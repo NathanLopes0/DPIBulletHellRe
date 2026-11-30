@@ -86,4 +86,25 @@ namespace PontoExtra {
     constexpr float kRapidezDaOnda = 1500.0f;
     constexpr float kDuracaoDaOnda = 1.0f;
     [[nodiscard]] inline float RaioDaOnda(const float t) { return t * kRapidezDaOnda; }
+
+    // ---- A estrela que cai (ExtraPointItem) ----
+
+    /// A estrela nasce com um pulinho para longe do chao e cai acelerando kGravidadeDaEstrela por
+    /// segundo, ate kQuedaDaEstrela: devagar, para dar tempo de ir busca-la.
+    constexpr float kPuloDaEstrela = 150.0f;
+    constexpr float kGravidadeDaEstrela = 300.0f;
+    constexpr float kQuedaDaEstrela = 100.0f;
+
+    struct Estrela {
+        Vector2 posicao;
+        Vector2 velocidade;
+    };
+
+    /// O jogo de plataforma do Lucas Ferreira (Plataforma.h, INF 216): a estrela cai para o lado da
+    /// gravidade 'g' (unitario) e para no chao, em vez de sair do campo. 'chao' e onde o centro dela
+    /// para, contado ao longo de 'g' - Vector2::Dot(ponto, g) - e e o mesmo do centro do aluno em pe,
+    /// para que andar ate ela baste. Recebe a estrela depois do quadro de 'dt' (o corpo ja a moveu) e
+    /// devolve a velocidade do quadro seguinte; a que chegou ao chao (meio pixel de folga) ou passou
+    /// dele fica nele, parada.
+    [[nodiscard]] Estrela CairAteOChao(Estrela e, Vector2 g, float chao, float dt);
 }

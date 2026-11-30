@@ -9,6 +9,7 @@
 #include <array>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 #include "../Scene.h"
@@ -16,6 +17,7 @@
 #include "../../Regras/Papeis.h"
 #include "../../Regras/Cobertura.h"
 #include "../../Regras/PontoExtra.h"
+#include "../../Regras/Plataforma.h"
 #include "../../Regras/ContaDaNota.h"
 #include "../../Aluno/ProvaDaSemana.h"
 #include "../../Pesquisa/Experimento.h"
@@ -184,6 +186,15 @@ public:
     /// O outro aluno em campo, ou nullptr se este estiver sozinho.
     [[nodiscard]] Player* OutroJogador(const Player* quem) const;
     void SoltarPontoExtra(Vector2 position);
+
+    /// O jogo de plataforma do Lucas Ferreira (INF 216): a estrela do Ponto Extra cai para o lado
+    /// 'lado' e para no chao, a 'margem' da borda (ExtraPointItem::DefinirChao) - as que ja estao no
+    /// campo e as que nascerem. Sem lado, ela volta a cair para baixo.
+    void DefinirChaoDosPontosExtras(std::optional<Plataforma::Lado> lado, float margem);
+    /// A camera dele move o mundo 'passo' na tela: a estrela anda com o mundo.
+    void MoverPontosExtras(Vector2 passo);
+    /// O menu da camera dele pausa o campo: a estrela para junto, e volta com a velocidade que tinha.
+    void CongelarPontosExtras(bool parada);
 
     void EncerrarBatalha(bool aprovado);
 
@@ -362,6 +373,11 @@ private:
 
 
     std::vector<ExtraPointItem*> mPontosExtras;
+    /// O chao das estrelas no jogo de plataforma, e se o menu da camera as parou: valem tambem para
+    /// as que nascerem depois (SoltarPontoExtra).
+    std::optional<Plataforma::Lado> mChaoDosPontosExtras;
+    float mMargemDosPontosExtras = 0.0f;
+    bool mPontosExtrasParados = false;
 
     // ---- O fim da luta ----
 

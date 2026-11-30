@@ -4,6 +4,7 @@
 
 #include "doctest.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "../Source/Regras/PontoExtra.h"
@@ -97,4 +98,73 @@ TEST_CASE("PontoExtra: os dois gastando juntos, dentro da janela, e a sincronia"
     // A janela cabe um "Agora!" falado, e e bem menor que a espera entre dois gastos do mesmo aluno.
     CHECK(PontoExtra::kJanelaDaSincronia >= 0.3f);
     CHECK(PontoExtra::kJanelaDaSincronia < PontoExtra::kImunidadeDoPresente);
+}
+
+namespace {
+
+    /// Os quatro lados da gravidade do jogo de plataforma (Plataforma::Direcao).
+    const Vector2 kGravidades[4] = {Vector2(0.0f, 1.0f), Vector2(-1.0f, 0.0f), Vector2(0.0f, -1.0f), Vector2(1.0f, 0.0f)};
+    constexpr float kQuadro = 0.016f;
+
+    /// Um quadro da estrela como o jogo o faz: o corpo a move com a velocidade de agora, e a queda
+    /// decide a do quadro seguinte (ExtraPointItem::CairNoChao).
+    PontoExtra::Estrela Quadro(PontoExtra::Estrela e, const Vector2 g, const float chao, const float dt = kQuadro) {
+        e.posicao = e.posicao + e.velocidade * dt;
+        return PontoExtra::CairAteOChao(e, g, chao, dt);
+    }
+}
+
+TEST_CASE("PontoExtra: no jogo de plataforma a estrela cai para o lado da gravidade e para no chao, nos quatro lados") {
+    constexpr float kChao = 300.0f;
+    for (const Vector2 g : kGravidades) {
+        CAPTURE(g.x);
+        CAPTURE(g.y);
+        const Vector2 lado(-g.y, g.x);
+        // Nasce longe do chao, a 123 px ao longo dele, com o pulinho para longe do chao.
+        PontoExtra::Estrela e{g * -200.0f + lado * 123.0f, g * -PontoExtra::kPuloDaEstrela};
+        float maisLonge = 0.0f, maisPerto = -1.0e9f;
+        int quadros = 0;
+        while (quadros < 2000 && !(e.velocidade.Length() == 0.0f && Vector2::Dot(e.posicao, g) > kChao - 1.0f)) {
+            e = Quadro(e, g, kChao);
+            maisLonge = std::min(maisLonge, Vector2::Dot(e.posicao, g) + 200.0f);
+            maisPerto = std::max(maisPerto, Vector2::Dot(e.posicao, g));
+            // Nunca mais rapida que a queda maxima, e nunca de lado.
+            CHECK(Vector2::Dot(e.velocidade, g) <= PontoExtra::kQuedaDaEstrela + PontoExtra::kGravidadeDaEstrela * kQuadro + 1e-3f);
+            CHECK(Vector2::Dot(e.velocidade, lado) == doctest::Approx(0.0f));
+            ++quadros;
+        }
+        // O pulinho a afasta do chao antes de cair; ela chega, nao passa dele, e fica onde nasceu ao
+        // longo dele - e la que o aluno anda.
+        CHECK(maisLonge < -10.0f);
+        CHECK(quadros < 2000);
+        CHECK(maisPerto <= kChao + 1e-3f);
+        CHECK(Vector2::Dot(e.posicao, g) == doctest::Approx(kChao));
+        CHECK(Vector2::Dot(e.posicao, lado) == doctest::Approx(123.0f));
+        CHECK(e.velocidade.Length() == doctest::Approx(0.0f));
+    }
+}
+
+TEST_CASE("PontoExtra: a estrela no chao fica nele, e a que passa dele num quadro longo volta, parada") {
+    const Vector2 g(-1.0f, 0.0f);   // a parede esquerda, a 40 px da origem
+    constexpr float kChao = -40.0f;
+    PontoExtra::Estrela e{Vector2(40.0f, 250.0f), Vector2::Zero};
+    for (int q = 0; q < 300; ++q) e = Quadro(e, g, kChao);
+    CHECK(e.posicao.x == doctest::Approx(40.0f));
+    CHECK(e.posicao.y == doctest::Approx(250.0f));
+    CHECK(e.velocidade.Length() == doctest::Approx(0.0f));
+    // Um quadro de meio segundo, a 10 px do chao e na queda maxima: andaria 50, e para no chao.
+    PontoExtra::Estrela longo{Vector2(50.0f, 250.0f), g * PontoExtra::kQuedaDaEstrela};
+    longo = Quadro(longo, g, kChao, 0.5f);
+    CHECK(longo.posicao.x == doctest::Approx(40.0f));
+    CHECK(longo.velocidade.Length() == doctest::Approx(0.0f));
+}
+
+TEST_CASE("PontoExtra: com o chao embaixo, a queda e a conta de sempre da estrela") {
+    // Longe do chao, um quadro com a gravidade de Baixo faz o mesmo que a queda fora do jogo de
+    // plataforma (ExtraPointItem::OnUpdate): acelera ate a queda maxima.
+    const Vector2 baixo(0.0f, 1.0f);
+    const auto subindo = PontoExtra::CairAteOChao({Vector2(0.0f, 0.0f), Vector2(0.0f, -PontoExtra::kPuloDaEstrela)}, baixo, 1.0e6f, kQuadro);
+    CHECK(subindo.velocidade.y == doctest::Approx(-PontoExtra::kPuloDaEstrela + PontoExtra::kGravidadeDaEstrela * kQuadro));
+    const auto noMaximo = PontoExtra::CairAteOChao({Vector2(0.0f, 0.0f), Vector2(0.0f, PontoExtra::kQuedaDaEstrela)}, baixo, 1.0e6f, kQuadro);
+    CHECK(noMaximo.velocidade.y == doctest::Approx(PontoExtra::kQuedaDaEstrela));
 }

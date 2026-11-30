@@ -107,6 +107,8 @@ void Ferreira::PausarOCampo() {
     // O jogo pausa: cada tiro do campo para onde esta, e guarda a velocidade que tinha.
     mCongelados.clear();
     Battle* b = Batalha();
+    // A estrela do Ponto Extra para junto com o resto do campo.
+    if (b) b->CongelarPontosExtras(true);
     ProjectileManager* tiros = b ? b->GerenteDeProjeteis() : nullptr;
     if (!tiros) return;
     for (const auto& p : tiros->GetBossProjectiles()) {
@@ -121,6 +123,7 @@ void Ferreira::RetomarOCampo() {
         if (Vivo(c.p)) Andar(c.p, c.v);
     }
     mCongelados.clear();
+    if (Battle* b = Batalha()) b->CongelarPontosExtras(false);
 }
 
 void Ferreira::FecharOMenuDaCamera() {
@@ -305,6 +308,9 @@ void Ferreira::MoverOMundo(const float te, const float deltaTime) {
                 if (p && p->GetState() == ActorState::Active) p->SetPosition(p->GetPosition() + passo);
             }
         }
+        // A estrela do Ponto Extra e do mundo tambem: sem andar com ele, o aluno preso na camera so
+        // a pegava se ela nascesse em cima dele.
+        b->MoverPontosExtras(passo);
     }
     // O professor anda com o mundo (e a varredura dele tambem), sem sair da tela.
     const Vector2 solto = GetPosition() + passo;

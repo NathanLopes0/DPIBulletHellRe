@@ -3,7 +3,10 @@
 //
 
 #pragma once
+#include <optional>
+
 #include "../Actor.h"
+#include "../../Regras/Plataforma.h"
 
 class ExtraPointItem : public Actor {
 public:
@@ -11,6 +14,22 @@ public:
 
     void OnUpdate(float deltaTime) override;
 
+    /// O jogo de plataforma do Lucas Ferreira (INF 216): com 'lado', a estrela cai para o lado da
+    /// gravidade, como o aluno, e para no chao - com o centro a 'margem' da borda, onde fica o centro
+    /// do aluno em pe (Player::AndarNaPlataforma) -, em vez de sair do campo. Sem lado, ela volta a
+    /// cair para baixo. A cada troca de lado, ela da o pulinho de quando nasce, para longe do chao novo.
+    void DefinirChao(std::optional<Plataforma::Lado> lado, float margem);
+
+    /// O jogo pausado por dentro (o menu da camera do Lucas Ferreira): parada, ela nao cai, e volta
+    /// com a velocidade que tinha.
+    void Congelar(bool parada);
+
 private:
-    const float FALL_SPEED = 100.0f; // Velocidade de queda
+    /// A queda no jogo de plataforma (PontoExtra::CairAteOChao).
+    void CairNoChao(float deltaTime);
+
+    std::optional<Plataforma::Lado> mChao;
+    float mMargem = 0.0f;
+    bool mParada = false;
+    Vector2 mVelocidadeAntes = Vector2::Zero;
 };

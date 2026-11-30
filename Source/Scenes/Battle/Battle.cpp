@@ -948,10 +948,35 @@ void Battle::Faiscar(const Vector2& onde, const Hud::Faisca tipo) {
 void Battle::SoltarPontoExtra(Vector2 position) {
     auto item = std::make_unique<ExtraPointItem>(this);
     item->SetPosition(position);
+    // No jogo de plataforma do Lucas Ferreira, ja nasce caindo para o chao de agora; e, com o campo
+    // pausado pelo menu da camera, nasce parada.
+    if (mChaoDosPontosExtras) item->DefinirChao(mChaoDosPontosExtras, mMargemDosPontosExtras);
+    if (mPontosExtrasParados) item->Congelar(true);
 
     mPontosExtras.emplace_back(item.get());
 
     AddActor(std::move(item));
+}
+
+void Battle::DefinirChaoDosPontosExtras(const std::optional<Plataforma::Lado> lado, const float margem) {
+    mChaoDosPontosExtras = lado;
+    mMargemDosPontosExtras = margem;
+    for (ExtraPointItem* item : mPontosExtras) {
+        if (item && item->GetState() == ActorState::Active) item->DefinirChao(lado, margem);
+    }
+}
+
+void Battle::MoverPontosExtras(const Vector2 passo) {
+    for (ExtraPointItem* item : mPontosExtras) {
+        if (item && item->GetState() == ActorState::Active) item->SetPosition(item->GetPosition() + passo);
+    }
+}
+
+void Battle::CongelarPontosExtras(const bool parada) {
+    mPontosExtrasParados = parada;
+    for (ExtraPointItem* item : mPontosExtras) {
+        if (item && item->GetState() == ActorState::Active) item->Congelar(parada);
+    }
 }
 
 void Battle::DestruirANota(std::string frase) {

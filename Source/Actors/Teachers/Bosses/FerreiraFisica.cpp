@@ -29,6 +29,8 @@ using namespace FerreiraComum;
 
 void Ferreira::SoltarAGravidade() {
     for (Player* a : Jogadores()) a->DefinirChao(std::nullopt);
+    // A estrela do Ponto Extra tambem volta a cair para baixo.
+    if (Battle* b = Batalha()) b->DefinirChaoDosPontosExtras(std::nullopt, 0.0f);
 }
 
 float Ferreira::ChaoDoAluno() const {
@@ -96,6 +98,9 @@ void Ferreira::AtualizarFisica(const float t, const float deltaTime) {
     if (virou) vale = lado;
     else if (etapa > 0) vale = mOrdem[static_cast<size_t>(etapa - 1)];
     for (Player* a : Jogadores()) a->DefinirChao(vale);
+    // A estrela do Ponto Extra cai para o mesmo chao, e para onde o aluno anda: sem isso ela caia
+    // sempre para baixo, longe de quem esta na parede ou no teto.
+    if (Battle* b = Batalha()) b->DefinirChaoDosPontosExtras(vale, chao);
 
     // O professor fica no ceu do chao que vale; na virada, some e aparece no ceu novo.
     if (virou && mVirada != etapa) {

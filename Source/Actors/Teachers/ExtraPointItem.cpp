@@ -7,6 +7,7 @@
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Motor/Game.h"
+#include "../../Regras/PontoExtra.h"
 
 #include "../../Motor/CaminhosArquivo.h"
 
@@ -23,22 +24,70 @@ ExtraPointItem::ExtraPointItem(Scene* scene) : Actor(scene) {
 
     // Um empurrãozinho pra cima quando ele nasce, pra ficar bonitinho.
     auto rb = AddComponent<RigidBodyComponent>();
-    rb->SetVelocity(Vector2(0.0f, -150.0f)); // Pula pra cima inicial
+    rb->SetVelocity(Vector2(0.0f, -PontoExtra::kPuloDaEstrela)); // Pula pra cima inicial
 
     // Colisor (Para o Player pegar)
     auto radius = static_cast<float>(dc->GetSpriteWidth());
     AddComponent<CircleColliderComponent>(radius * GetScale());
 }
 
+void ExtraPointItem::DefinirChao(const std::optional<Plataforma::Lado> lado, const float margem) {
+    mMargem = margem;
+    if (lado == mChao) return;
+    mChao = lado;
+    // O pulinho de quando nasce, para longe do chao novo (sem lado, o de sempre: para cima).
+    const Vector2 pulo = Plataforma::Direcao(lado.value_or(Plataforma::Lado::Baixo)) * -PontoExtra::kPuloDaEstrela;
+    if (mParada) {
+        mVelocidadeAntes = pulo;
+        return;
+    }
+    if (auto* rb = GetComponent<RigidBodyComponent>()) rb->SetVelocity(pulo);
+}
+
+void ExtraPointItem::Congelar(const bool parada) {
+    if (parada == mParada) return;
+    mParada = parada;
+    auto* rb = GetComponent<RigidBodyComponent>();
+    if (!rb) return;
+    if (parada) {
+        mVelocidadeAntes = rb->GetVelocity();
+        rb->SetVelocity(Vector2::Zero);
+    } else {
+        rb->SetVelocity(mVelocidadeAntes);
+    }
+}
+
+void ExtraPointItem::CairNoChao(const float deltaTime) {
+    auto* rb = GetComponent<RigidBodyComponent>();
+    if (!rb || !mScene) return;
+    // O chao: ate onde o centro do aluno vai, do lado da gravidade (Player::AndarNaPlataforma).
+    const SDL_FRect campo = mScene->GetPlayfieldBounds();
+    const Vector2 g = Plataforma::Direcao(*mChao);
+    const Vector2 borda(g.x < 0.0f ? campo.x + mMargem : campo.x + campo.w - mMargem,
+                        g.y < 0.0f ? campo.y + mMargem : campo.y + campo.h - mMargem);
+    const PontoExtra::Estrela agora =
+        PontoExtra::CairAteOChao({GetPosition(), rb->GetVelocity()}, g, Vector2::Dot(borda, g), deltaTime);
+    SetPosition(agora.posicao);
+    rb->SetVelocity(agora.velocidade);
+}
+
 void ExtraPointItem::OnUpdate(float deltaTime) {
+    // Pausada, nao cai: o corpo ja esta parado (Congelar).
+    if (mParada) return;
+    // No jogo de plataforma, cai para o chao de agora e fica nele.
+    if (mChao) {
+        CairNoChao(deltaTime);
+        return;
+    }
+
     // Decidi fazer manualmente.
 
     auto rb = GetComponent<RigidBodyComponent>();
     Vector2 currentVel = rb->GetVelocity();
 
-    // Acelera para baixo até atingir a velocidade terminal (FALL_SPEED)
-    if (currentVel.y < FALL_SPEED) {
-        currentVel.y += 300.0f * deltaTime; // Gravidade
+    // Acelera para baixo até atingir a velocidade terminal (PontoExtra::kQuedaDaEstrela)
+    if (currentVel.y < PontoExtra::kQuedaDaEstrela) {
+        currentVel.y += PontoExtra::kGravidadeDaEstrela * deltaTime; // Gravidade
     }
     rb->SetVelocity(currentVel);
 
