@@ -108,6 +108,11 @@ public:
 
     [[nodiscard]] int PontosExtras() const { return mPontosExtras; }
     void GanharPontoExtra();
+    /// O branco da dupla (Branco.h, requisitos-coop-2.md D19): de branco, o Botao 1 nao lanca Duvidas
+    /// e o aluno fica cinza - mas continua andando. Quem decide entrar e sair e a batalha.
+    void DefinirDeBranco(bool deBranco) { mDeBranco = deBranco; }
+    [[nodiscard]] bool DeBranco() const { return mDeBranco; }
+
     /// Se o Botao 2 gastaria um Ponto Extra agora: ha um no estoque, e a espera do ultimo ja passou.
     /// E o que o convite da sincronia pergunta antes de acender (requisitos-coop-2.md, D17).
     [[nodiscard]] bool PodeGastarPontoExtra() const { return mPontosExtras > 0 && mEsperaDoPontoExtra <= 0.0f; }
@@ -209,6 +214,9 @@ private:
     SDL_Color mTintaDoReforco{255, 255, 255, 255};
     /// O foco segurado neste quadro: anda devagar e mostra a hitbox.
     bool mFocado = false;
+    /// De branco: nao pergunta (DefinirDeBranco).
+    bool mDeBranco = false;
+    float mPulsoDoBranco = 0.0f;
     float mPulsoDaCorrente = 0.0f;
     Acerto::Memoria mAcertos;
     Acerto::Memoria mRaspoes{Raspao::kMemoria};

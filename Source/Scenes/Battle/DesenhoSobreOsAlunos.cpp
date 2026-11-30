@@ -16,6 +16,7 @@
 #include "../../Interface/Botoes.h"
 #include "../../Interface/Comunicacao.h"
 #include "../../Interface/Hud.h"
+#include "../../Regras/Branco.h"
 #include "../../Regras/PontoExtra.h"
 
 namespace {
@@ -44,6 +45,11 @@ void DesenhoSobreOsAlunos::Valeu(const Player* coberto, const std::size_t cor) {
 
 void DesenhoSobreOsAlunos::Convite(const Player* quem, const float resto) {
     mConvites.push_back(ConviteNoQuadro{quem, resto});
+}
+
+void DesenhoSobreOsAlunos::Branco(const Player* quem, const std::size_t cor, const float resto, const Player* parceiro,
+                                  const float explicado, const std::size_t corDeQuemExplica) {
+    mBrancos.push_back(BrancoNoQuadro{quem, cor, resto, parceiro, explicado, corDeQuemExplica});
 }
 
 void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Player*>& jogadores, const int foco,
@@ -95,6 +101,7 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
 
     DesenharComunicacao(deltaTime);
     DesenharConvites();
+    DesenharBrancos();
 
     // A mira presa (Papeis.h): um "v" vermelho em cima de quem o professor esta olhando. So quando ela
     // esta presa - enquanto os dois revezam ele piscaria a cada disparo, e nao diria nada.
@@ -181,20 +188,11 @@ void DesenhoSobreOsAlunos::DesenharComunicacao(const float deltaTime) {
 void DesenhoSobreOsAlunos::DesenharConvites() {
     // O convite da sincronia: o anel dourado que se fecha no sentido do relogio a partir de cima - o
     // que falta dele e o tempo que falta para responder -, e o Botao 2 em cima.
-    constexpr int kLados = 32;
     const SDL_Color dourado{255, 214, 90, 235};
     for (const ConviteNoQuadro& c : mConvites) {
         if (!c.quem || c.resto <= 0.0f) continue;
         const Vector2 centro = CentroDe(c.quem);
-        const int lados = std::max(1, static_cast<int>(std::lround(static_cast<float>(kLados) * c.resto)));
-        for (int k = 0; k < lados; ++k) {
-            const float a0 = -Math::Pi / 2.0f + Math::TwoPi * static_cast<float>(k) / kLados;
-            const float a1 = -Math::Pi / 2.0f + Math::TwoPi * static_cast<float>(k + 1) / kLados;
-            for (float r = kRaioDoConvite - 1.0f; r <= kRaioDoConvite + 1.0f; r += 1.0f) {
-                mLinhas->Acrescentar(centro + Vector2(Math::Cos(a0), Math::Sin(a0)) * r,
-                                     centro + Vector2(Math::Cos(a1), Math::Sin(a1)) * r, dourado);
-            }
-        }
+        Arco(centro, kRaioDoConvite, c.resto, dourado);
         // O botao pisca no ritmo de quem aperta: aperte agora.
         const bool apertado = std::fmod(mPulso, 0.5f) < 0.25f;
         BotaoPequeno(centro + Vector2(0.0f, -kAlturaDoBotao), '2', apertado);
@@ -220,4 +218,87 @@ void DesenhoSobreOsAlunos::BotaoPequeno(const Vector2 centro, const char numero,
     disco(c, apertado ? aceso : apagado);
     for (const auto& [a, b] : PontoExtra::Anel(c, kRaioDoBotao, 20)) mLinhas->Acrescentar(a, b, branco);
     for (const auto& [a, b] : Botoes::Algarismo(numero, c, 14.0f)) mLinhas->Acrescentar(a, b, escuro);
+}
+
+void DesenhoSobreOsAlunos::Arco(const Vector2 centro, const float raio, const float fracao, const SDL_Color cor) {
+    constexpr int kLados = 32;
+    const int lados = std::max(1, static_cast<int>(std::lround(static_cast<float>(kLados) * std::clamp(fracao, 0.0f, 1.0f))));
+    for (int k = 0; k < lados; ++k) {
+        const float a0 = -Math::Pi / 2.0f + Math::TwoPi * static_cast<float>(k) / kLados;
+        const float a1 = -Math::Pi / 2.0f + Math::TwoPi * static_cast<float>(k + 1) / kLados;
+        for (float r = raio - 1.0f; r <= raio + 1.0f; r += 1.0f) {
+            mLinhas->Acrescentar(centro + Vector2(Math::Cos(a0), Math::Sin(a0)) * r,
+                                 centro + Vector2(Math::Cos(a1), Math::Sin(a1)) * r, cor);
+        }
+    }
+}
+
+void DesenhoSobreOsAlunos::DesenharBrancos() {
+    const SDL_Color nuvem{205, 210, 225, 230}, escuro{18, 20, 30, 240}, vermelho{255, 80, 70, 255},
+                    claro{235, 240, 255, 210};
+    const auto disco = [&](const Vector2 meio, const float r, const SDL_Color cor) {
+        for (float dy = -r; dy < r; dy += 1.0f) {
+            const float y = dy + 0.5f;
+            const float meia = std::sqrt(std::max(0.0f, r * r - y * y));
+            mLinhas->Preencher(meio + Vector2(-meia, dy), meio + Vector2(meia, dy + 1.0f), cor);
+        }
+    };
+    for (const BrancoNoQuadro& b : mBrancos) {
+        if (!b.quem) continue;
+        const Vector2 centro = CentroDe(b.quem);
+        const Hud::Rgb rgb = Hud::CorDoAluno(b.cor);
+
+        // Para o parceiro: a linha tracejada ate o colega, andando para ele, e o circulo de ate onde
+        // chegar para explicar (Branco::kAlcance), pulsando na cor de quem deu branco - "vem aqui".
+        if (b.parceiro) {
+            const Vector2 de = CentroDe(b.parceiro);
+            const Vector2 d = centro - de;
+            const float comprimento = d.Length();
+            const SDL_Color corDoColega{rgb.r, rgb.g, rgb.b, 220};
+            if (comprimento > 1.0f) {
+                const Vector2 u = d * (1.0f / comprimento);
+                constexpr float kTraco = 12.0f, kPasso = 24.0f;
+                const float desloca = std::fmod(mPulso * 70.0f, kPasso);
+                for (float s = 20.0f + desloca; s + kTraco < comprimento - 30.0f; s += kPasso) {
+                    mLinhas->Acrescentar(de + u * s, de + u * (s + kTraco), corDoColega);
+                }
+            }
+            const float pulso = 0.5f + 0.5f * Math::Sin(mPulso * 5.0f);
+            // O mesmo alcance da regra: o circulo nao promete o que nao explica.
+            for (const auto& [a, c] : PontoExtra::Anel(centro, ::Branco::kAlcance, 36)) {
+                mLinhas->Acrescentar(a, c, SDL_Color{rgb.r, rgb.g, rgb.b, static_cast<Uint8>(60.0f + 90.0f * pulso)});
+            }
+        }
+
+        // O tempo que falta para passar sozinho: o anel claro que se esvazia.
+        Arco(centro, kRaioDoConvite, b.resto, claro);
+        // A explicacao em curso: o anel na cor de quem explica, que se enche.
+        if (b.explicado > 0.0f) {
+            const Hud::Rgb e = Hud::CorDoAluno(b.corDeQuemExplica);
+            Arco(centro, kRaioDoConvite + 6.0f, b.explicado, SDL_Color{e.r, e.g, e.b, 255});
+        }
+
+        // Em cima: a nuvem com o "?" rabiscado...
+        const Vector2 n = centro + Vector2(0.0f, -kAlturaDoBotao);
+        disco(n + Vector2(-13.0f, 3.0f), 10.0f, nuvem);
+        disco(n + Vector2(13.0f, 3.0f), 10.0f, nuvem);
+        disco(n + Vector2(0.0f, -3.0f), 13.0f, nuvem);
+        const Vector2 q = n + Vector2(0.0f, -2.0f);
+        const Vector2 interrogacao[6] = {q + Vector2(-5.0f, -5.0f), q + Vector2(-2.0f, -8.0f), q + Vector2(3.0f, -8.0f),
+                                         q + Vector2(5.0f, -4.0f), q + Vector2(0.0f, 0.0f), q + Vector2(0.0f, 3.0f)};
+        for (int k = 0; k < 5; ++k) {
+            for (float s = -1.0f; s <= 0.0f; s += 1.0f) {
+                mLinhas->Acrescentar(interrogacao[k] + Vector2(s, 0.0f), interrogacao[k + 1] + Vector2(s, 0.0f), escuro);
+            }
+        }
+        mLinhas->Preencher(q + Vector2(-1.0f, 6.0f), q + Vector2(1.0f, 8.0f), escuro);
+        // ... e, ao lado dela, o Botao 1 riscado: perguntar, agora, nao da.
+        const Vector2 botao = n + Vector2(34.0f, 4.0f);
+        BotaoPequeno(botao, '1', false);
+        for (float s = -1.0f; s <= 1.0f; s += 1.0f) {
+            mLinhas->Acrescentar(botao + Vector2(-12.0f + s, -12.0f), botao + Vector2(12.0f + s, 12.0f), vermelho);
+            mLinhas->Acrescentar(botao + Vector2(12.0f + s, -12.0f), botao + Vector2(-12.0f + s, 12.0f), vermelho);
+        }
+    }
+    mBrancos.clear();
 }

@@ -33,6 +33,7 @@
 #include "OuvinteDaBatalha.h"
 #include "../../Regras/Ajuste.h"
 #include "../../Regras/Ajuda.h"
+#include "../../Regras/Branco.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
 
 class Font;
@@ -343,6 +344,17 @@ private:
     void ComecarOEstudoEmGrupo();
     /// Quanto vale cada Duvida respondida agora, pelo que a dupla conquistou: o estudo em grupo.
     [[nodiscard]] float FatorDaDupla() const;
+
+    // ---- O branco e o explicar a materia (Branco.h, requisitos-coop-2.md D19 e D20) ----
+    std::array<Branco::Estado, 2> mBrancos;
+    /// 'aluno' errou uma questao: na dupla, pode dar branco.
+    void ErrouNoBranco(Player& aluno);
+    /// Um quadro do branco dos dois: quem esta perto de quem, quem sai sozinho, quem foi explicado, e o
+    /// desenho de quem esta de branco.
+    void AtualizarOsBrancos(float deltaTime);
+    /// O aluno da posicao 'explicador' tirou o da posicao 'explicado' do branco: o aviso, o medidor
+    /// ('fracao' dos pontos da explicacao - metade quando os dois se lembraram juntos) e o valeu.
+    void ExplicouAMateria(std::size_t explicador, std::size_t explicado, float fracao);
 
     // ---- Ponteiros observadores do Boss e do Player, que vão estar dentro ----
     Boss* mChefe{};

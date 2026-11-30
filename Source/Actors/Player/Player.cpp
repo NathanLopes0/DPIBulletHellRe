@@ -99,6 +99,7 @@ void Player::OnUpdate(const float deltaTime) {
     AtualizarReforco(deltaTime);
     AtualizarSobrecarga(deltaTime);
     AtualizarImunidade(deltaTime);
+    if (mDeBranco) mPulsoDoBranco += deltaTime * 3.0f;
     AtualizarCorDoEstado();
 }
 
@@ -170,8 +171,8 @@ void Player::AndarNaPlataforma(const float deltaTime) {
 }
 
 void Player::LerBotaoDeTiro(const Uint8* keyState) {
-    // A sobrecarga trava o tiro. O piloto da simulacao atira sempre que pode (--atira).
-    if (mTempoDeSobrecarga > 0.0f) return;
+    // A sobrecarga trava o tiro, e o branco tambem. O piloto da simulacao atira sempre que pode (--atira).
+    if (mTempoDeSobrecarga > 0.0f || mDeBranco) return;
     const bool atira = GetScene()->GetGame()->ConfiguracaoDaSimulacao().atira ||
                        Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Um);
     if (atira) Atirar();
@@ -321,7 +322,14 @@ void Player::AtualizarCorrente(const float deltaTime) {
 
 void Player::AtualizarCorDoEstado() {
 
-    // A ordem e a prioridade: a imunidade, a sobrecarga, a corrente.
+    // A ordem e a prioridade: o branco, a imunidade, a sobrecarga, a corrente.
+    if (mDeBranco) {
+        // Cinza, respirando devagar: sem voz, mas ainda aqui.
+        const float osc = (Math::Sin(mPulsoDoBranco) + 1.0f) * 0.5f;
+        const auto cinza = static_cast<Uint8>(120.0f + osc * 40.0f);
+        mDesenho->SetColor(cinza, cinza, static_cast<Uint8>(cinza + 10));
+        return;
+    }
     if (mTempoDeImunidade > 0.0f) {
         const Uint8 rg = Onda(mPulsoDaImunidade);
         mDesenho->SetColor(rg, rg, 255);

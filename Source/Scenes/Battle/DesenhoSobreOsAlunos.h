@@ -8,6 +8,8 @@
 #include <cstddef>
 #include <vector>
 
+#include <SDL_pixels.h>
+
 #include "../../Motor/Math.h"
 
 class DrawLinhasComponent;
@@ -31,6 +33,12 @@ public:
     /// de 'quem', com 'resto' (de 1 a 0) ainda por fechar, e o Botao 2 piscando em cima dele. Quem
     /// chama, chama a cada quadro em que o convite vale.
     void Convite(const Player* quem, float resto);
+    /// O branco (requisitos-coop-2.md, D19), so neste quadro. Em 'quem', da posicao 'cor': a nuvem com
+    /// o "?", o Botao 1 riscado e o anel que se esvazia com 'resto' (o que falta para passar sozinho).
+    /// Se 'parceiro' pode explicar, a linha tracejada dele ate 'quem' e o circulo do alcance, na cor de
+    /// 'quem'; e 'explicado' (de 0 a 1), o anel que se enche na cor 'corDeQuemExplica'.
+    void Branco(const Player* quem, std::size_t cor, float resto, const Player* parceiro, float explicado,
+                std::size_t corDeQuemExplica);
 
     /// Um quadro: anda e redesenha tudo. 'foco': em quem a mira do professor esta presa (Papeis.h), -1
     /// se em ninguem. 'hitbox': a opcao da tela de Opcoes.
@@ -61,6 +69,18 @@ private:
         const Player* quem = nullptr;
         float resto = 0.0f;
     };
+    struct BrancoNoQuadro {
+        const Player* quem = nullptr;
+        std::size_t cor = 0;
+        float resto = 0.0f;
+        const Player* parceiro = nullptr;
+        float explicado = 0.0f;
+        std::size_t corDeQuemExplica = 0;
+    };
+    void DesenharBrancos();
+    /// Um arco de 'fracao' de volta, a partir de cima e no sentido do relogio, com tres pixels de
+    /// espessura em volta de 'raio'.
+    void Arco(Vector2 centro, float raio, float fracao, SDL_Color cor);
     void DesenharConvites();
     /// Um botao do painel, pequeno, com o numero dele: aceso quando 'apertado' (Botoes.h).
     void BotaoPequeno(Vector2 centro, char numero, bool apertado);
@@ -71,6 +91,7 @@ private:
     std::vector<SinalEmCampo> mSinais;
     std::vector<ValeuEmCampo> mValeus;
     std::vector<ConviteNoQuadro> mConvites;
+    std::vector<BrancoNoQuadro> mBrancos;
     float mPulso = 0.0f;
 
     /// Na frente do aluno (100) e atras dos efeitos (104).

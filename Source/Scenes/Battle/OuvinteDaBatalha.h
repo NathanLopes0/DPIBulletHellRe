@@ -71,6 +71,12 @@ public:
     virtual void AoConvidar(Battle&, const Player& quemGastou) {}
     /// Na dupla, o medidor da ajuda encheu e comecou o estudo em grupo (requisitos-coop-2.md, D18).
     virtual void AoEstudarEmGrupo(Battle&) {}
+    /// Na dupla, 'aluno' deu branco (Branco.h, requisitos-coop-2.md D19). Conta mesmo que a condicao do
+    /// experimento nao o aplique.
+    virtual void AoDarBranco(Battle&, const Player& aluno) {}
+    /// Na dupla, 'quemExplicou' tirou 'explicado' do branco (D19), ou os dois de branco se lembraram
+    /// juntos (D20): entao, um aviso para cada um.
+    virtual void AoExplicar(Battle&, const Player& quemExplicou, const Player& explicado) {}
 
     /// Na dupla, o aluno deu um sinal ao parceiro (Botao 3, Comunicacao.h). Conta mesmo que a
     /// condicao do experimento nao mostre o sinal.

@@ -462,6 +462,7 @@ void Battle::OnUpdate(float deltaTime) {
     VerificarColisoes();
     mMira.Avancar(deltaTime);
     MostrarOsConvites();
+    AtualizarOsBrancos(deltaTime);
     mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira(), mGame && mGame->MostrarHitbox());
     mEstudoEmGrupo = std::max(0.0f, mEstudoEmGrupo - deltaTime);
     if (mMedidorDaDupla && mCondicao.Ligada(Experimento::Mecanica::Medidor)) {
@@ -644,6 +645,74 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     const float perda = mConta.Descer(multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
+    ErrouNoBranco(aluno);
+}
+
+void Battle::ErrouNoBranco(Player& aluno) {
+    // So na dupla: sozinho nao ha quem explique, e o branco seria so castigo.
+    if (mJogadores.size() < 2) return;
+    const int i = PosicaoDoAluno(&aluno);
+    if (i < 0 || i > 1 || !mBrancos[static_cast<size_t>(i)].Errou(mRelogioDaLuta)) return;
+    // A medida conta sempre; o experimento sem branco so nao o aplica (Experimento.h).
+    Avisar([&](OuvinteDaBatalha& o) { o.AoDarBranco(*this, aluno); });
+    if (!mCondicao.Ligada(Experimento::Mecanica::Branco)) return;
+    aluno.DefinirDeBranco(true);
+    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("branco.wav", false);
+}
+
+void Battle::AtualizarOsBrancos(const float deltaTime) {
+    if (mJogadores.size() < 2 || !mJogadores[0] || !mJogadores[1]) return;
+    const bool ligado = mCondicao.Ligada(Experimento::Mecanica::Branco);
+    const auto centro = [&](const Player* p) {
+        const auto* c = ColisorDe(p);
+        return c ? c->GetCenter() : p->GetPosition();
+    };
+    const bool perto = (centro(mJogadores[0]) - centro(mJogadores[1])).Length() <= Branco::kAlcance;
+
+    bool explicou = false;
+    for (size_t i = 0; i < 2; ++i) {
+        const size_t j = 1 - i;
+        if (!mBrancos[i].DeBranco()) continue;
+        // Quem esta perto explica: depressa, de cabeca fresca; devagar, se tambem esta de branco. Sem o
+        // branco ligado, ninguem explica - ele so passa sozinho, e e contado.
+        const float tempo = !ligado || !perto ? 0.0f
+                                              : (mBrancos[j].DeBranco() ? Branco::kLembrarJuntos : Branco::kExplicar);
+        const Branco::Fim fim = mBrancos[i].Avancar(mRelogioDaLuta, deltaTime, tempo);
+        if (fim == Branco::Fim::Nao) continue;
+        mJogadores[i]->DefinirDeBranco(false);
+        if (fim == Branco::Fim::Sozinho) continue;
+        explicou = true;
+        if (mBrancos[j].DeBranco()) {
+            // Os dois de branco se lembraram juntos: saem no mesmo quadro, e cada um explicou o outro.
+            mBrancos[j].Acabar(mRelogioDaLuta);
+            mJogadores[j]->DefinirDeBranco(false);
+            ExplicouAMateria(j, i, 0.5f);
+            ExplicouAMateria(i, j, 0.5f);
+        } else {
+            ExplicouAMateria(j, i, 1.0f);
+        }
+    }
+    if (explicou && mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("explicou.wav", false);
+
+    // O desenho de quem ainda esta de branco: o que ele ve, e o caminho do parceiro ate ele.
+    if (!ligado) return;
+    for (size_t i = 0; i < 2; ++i) {
+        if (!mBrancos[i].DeBranco()) continue;
+        const size_t j = 1 - i;
+        mDesenhoSobreOsAlunos->Branco(mJogadores[i], i, mBrancos[i].Resto(), mJogadores[j], mBrancos[i].Explicado(), j);
+    }
+}
+
+void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t explicado, const float fracao) {
+    const Player* quem = mJogadores[explicador];
+    Player* colega = mJogadores[explicado];
+    Avisar([&](OuvinteDaBatalha& o) { o.AoExplicar(*this, *quem, *colega); });
+    const auto* c = ColisorDe(colega);
+    const Vector2 onde = c ? c->GetCenter() : colega->GetPosition();
+    EncherOMedidor(explicador, Ajuda::Pontos(Ajuda::Tipo::Explicacao) * fracao, onde);
+    mEfeitos->Faiscar(onde, Hud::Faisca::Coleta);
+    // O valeu: o coracao sobe de quem foi ajudado, na cor de quem ajudou.
+    if (mCondicao.Ligada(Experimento::Mecanica::Valeu)) mDesenhoSobreOsAlunos->Valeu(colega, explicador);
 }
 
 void Battle::AlunoRaspou(Player& aluno, const Vector2& onde) {

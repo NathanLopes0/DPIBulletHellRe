@@ -7,6 +7,10 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   musica e dos tiros, e tem de se ouvir sem assustar.
 - Assets/Sounds/toque.wav: o toca aqui do resultado da dupla aprovada. Uma palma: tres estalos de
   ruido em 15 ms, como as maos que se encontram, e uma cauda curta.
+- Assets/Sounds/branco.wav: o aluno deu branco na dupla (requisitos-coop-2.md, D19). Dois toques
+  graves descendo, "hm-hm?", mais longos e baixos que o sinal: e um aviso, nao um castigo.
+- Assets/Sounds/explicou.wav: o parceiro explicou a materia, e o branco acabou. Tres toques subindo
+  depressa, do-mi-sol: o "ah, entendi!".
 
 Uso:  python3 Ferramentas/gerar_sons.py [pasta de destino]
 """
@@ -30,18 +34,36 @@ TOQUES_DO_SINAL = [              # (frequencia em Hz, inicio em s, duracao em s)
 DURACAO_DO_SINAL = 0.20
 
 
-def amostra_do_sinal(t):
+def amostra_do_sinal(t, toques=TOQUES_DO_SINAL, volume=VOLUME_DO_SINAL, queda=28.0):
     total = 0.0
-    for freq, inicio, dur in TOQUES_DO_SINAL:
+    for freq, inicio, dur in toques:
         u = t - inicio
         if u < 0.0 or u > dur:
             continue
         # Ataque rapido e queda exponencial: um toque de sino, sem estalo no comeco.
-        envelope = min(1.0, u / 0.006) * math.exp(-u * 28.0)
+        envelope = min(1.0, u / 0.006) * math.exp(-u * queda)
         # Um harmonico leve dobra a frequencia e deixa o som mais "plim" que "bip".
         onda = math.sin(2 * math.pi * freq * u) + 0.25 * math.sin(4 * math.pi * freq * u)
         total += envelope * onda
-    return total * VOLUME_DO_SINAL / 1.25
+    return total * volume / 1.25
+
+
+# ---- O branco e o explicou ----
+
+TOQUES_DO_BRANCO = [             # sol e mi, mais graves e mais lentos que o sinal
+    (392.0, 0.00, 0.16),
+    (329.6, 0.14, 0.24),
+]
+DURACAO_DO_BRANCO = 0.40
+VOLUME_DO_BRANCO = 0.30
+
+TOQUES_DO_EXPLICOU = [           # do-mi-sol, depressa
+    (1046.5, 0.00, 0.08),
+    (1318.5, 0.05, 0.08),
+    (1568.0, 0.10, 0.14),
+]
+DURACAO_DO_EXPLICOU = 0.26
+VOLUME_DO_EXPLICOU = 0.28
 
 
 # ---- O toque ----
@@ -92,6 +114,12 @@ def main(pasta):
     sinal = [amostra_do_sinal(i / TAXA) for i in range(int(TAXA * DURACAO_DO_SINAL))]
     gravar(os.path.join(pasta, 'sinal.wav'), sinal)
     gravar(os.path.join(pasta, 'toque.wav'), amostras_do_toque())
+    branco = [amostra_do_sinal(i / TAXA, TOQUES_DO_BRANCO, VOLUME_DO_BRANCO, 12.0)
+              for i in range(int(TAXA * DURACAO_DO_BRANCO))]
+    gravar(os.path.join(pasta, 'branco.wav'), branco)
+    explicou = [amostra_do_sinal(i / TAXA, TOQUES_DO_EXPLICOU, VOLUME_DO_EXPLICOU)
+                for i in range(int(TAXA * DURACAO_DO_EXPLICOU))]
+    gravar(os.path.join(pasta, 'explicou.wav'), explicou)
 
 
 if __name__ == '__main__':
