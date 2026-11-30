@@ -1,0 +1,293 @@
+# Requisitos — Modo dois jogadores, parte 2: a ajuda que se vê
+
+Escrito em 30/11/2026, depois da coleta no gabinete (18 a 26/11), antes de
+escrever código. Continua o [`requisitos-coop.md`](requisitos-coop.md): a
+numeração das decisões segue de onde ele parou (D16).
+
+## 0. Por que uma parte 2
+
+A coleta respondeu à pergunta que a medição com pilotos não alcançava (8.4 da
+parte 1). As mecânicas **estruturais** funcionaram sem ninguém precisar
+descobri-las: a nota única, a mira que prende em quem mais pergunta (o aluno
+visado concentra 74% do tempo com a mira presa e pergunta mais, *r* = 0,80) e a
+proximidade (as duplas aprovadas jogaram, em mediana, a 223 px uma da outra; as
+reprovadas, a 286 px). As **explícitas**, que pedem uma ação, quase não
+apareceram. Entre as 326 tentativas concluídas em dupla:
+
+| Mecânica | Aconteceu em | Observação |
+|---|---|---|
+| Ponto Extra (o presente, D11) | 75% | |
+| Sinal do Botão 3 (D15) | 19% | |
+| Cobertura (D12) | 22% | 164 de 2.769 oportunidades (5,9%) |
+| Sincronia (D14) | 13% | |
+| Toca aqui (D16) | 2% das aprovadas | |
+
+E três coisas explicam o número:
+
+1. **Ninguém ensina.** O tutorial (INF 191) só tem etapas de solo; o que a dupla
+   tem de diferente só aparece no manual e em sinais na tela que nada explica.
+   O tutorial do solo mostrou o tamanho disso: na primeira tentativa da INF 110,
+   a aprovação foi de 56% para 88% depois que ele entrou.
+2. **Ajudar muda pouco.** Cobrir desfaz uma questão que talvez nem acertasse, e o
+   prêmio some dentro da nota única: o número de coberturas não se relaciona com
+   errar menos (ρ = 0,05).
+3. **Nada pede ajuda.** Desviar resolve tudo — e deve continuar resolvendo. Sem
+   um momento em que desviar sozinho não basta, o papel de proteger não aparece:
+   o aluno livre não cobre mais que o visado (p = 0,67).
+
+## 1. Princípios
+
+| # | Princípio |
+|---|---|
+| P1 | **Desviar continua sendo o principal.** Nenhuma mecânica nova tira do aluno o que desviar já resolve. |
+| P2 | **A ajuda é necessária em momentos marcados**, e não o tempo todo: o professor avisa, a dupla resolve, e resolver paga bem. |
+| P3 | **Toda ajuda se vê**: antes (o que fazer), durante (está dando certo) e depois (contou). |
+| P4 | **Sem palavras, e ensinado.** O que a dupla tem de diferente tem uma etapa no tutorial da dupla. |
+| P5 | **O solo não muda.** Tudo aqui é da dupla; com um aluno só, o jogo é o de sempre, byte a byte (a linha de base solo não muda). |
+| P6 | **Tudo se mede.** Cada mecânica nova tem colunas no `tentativas.csv` e uma `--condicao sem-...` (Experimento.h), para a próxima coleta comparar com e sem — a limitação que o texto do TCC apontou. |
+| P7 | **A dupla continua levemente mais fácil** (D4), medido com um piloto que também ajuda (8.1 da parte 1 mostrou o que um piloto que não coopera esconde). |
+
+## 2. Decisões
+
+| # | Questão | Decisão |
+|---|---|---|
+| D17 | Por que a sincronia é rara | **Vira resposta**: quem gasta o Ponto Extra acende o do parceiro, com um anel que se fecha em 1,2 s; responder dentro dele é a sincronia (2.1) |
+| D18 | Como ajudar passa a valer | **O medidor da dupla**: cada ajuda enche um lado de uma barra; cheia, o *estudo em grupo* (2.2) |
+| D19 | Uma ajuda que salva | **O branco e o explicar**: quem erra três questões em seis segundos dá branco; o parceiro que encosta explica a matéria (2.3) |
+| D20 | O que fazer quando os dois dão branco | **Um explica o outro, devagar**: juntos, se lembram em 2 s; sozinhos, cada branco passa no tempo dele (2.3) |
+| D21 | Agir junto, de perto | **O fio da explicação** (2.4) e **a turma**: perto um do outro, as Dúvidas saem maiores e valem mais (2.5) |
+| D22 | Um momento que pede os dois | **O trabalho em grupo**: o professor fecha um cadeado duplo, e cada metade só abre com as Dúvidas do dono (2.6) |
+| D23 | Um momento em que cobrir é necessário | **A prova oral**: o professor cerca o aluno visado, e só o parceiro, de fora, quebra o cerco (2.7) |
+| D24 | O prêmio de quem resolve | **O professor fica sem resposta**: depois do cadeado aberto ou do cerco quebrado, as Dúvidas valem o dobro por um tempo (2.6, 2.7) |
+| D25 | Como a dupla aprende | **O tutorial da dupla**, sem palavras, na primeira partida em dupla de cada matrícula (2.8) |
+
+Os números abaixo são o ponto de partida; os que mudarem com a medição são
+corrigidos aqui, com o porquê, como na parte 1.
+
+### 2.1 — A sincronia como resposta (D17)
+
+Hoje a sincronia pede que os dois gastem o Ponto Extra com até meio segundo de
+diferença — ou seja, que **combinem antes** ("Agora!"). Dois desconhecidos num
+corredor não combinam. A resposta é mais fácil que a combinação: **quando um
+aluno gasta o Ponto Extra, o do parceiro acende** — um anel na cor de quem
+gastou, que se fecha em `PontoExtra::kJanelaDaSincronia` (de 0,5 para **1,2 s**),
+em volta do parceiro, com o Botão 2 desenhado em cima dele. Apertar antes de o
+anel fechar é a sincronia, com tudo o que ela já dava (os dois escudos e a onda
+do meio dos dois). O convite só aparece para quem tem Ponto Extra e pode gastá-lo
+agora: não promete o que o aluno não tem.
+
+`--condicao sem-convite` volta ao jogo de antes: meio segundo e nenhum anel.
+
+### 2.2 — O medidor da dupla e o estudo em grupo (D18)
+
+**Cada ajuda enche um lado de uma barra**, logo acima da faixa da nota: a do
+aluno 1 cresce da esquerda, na cor dele; a do aluno 2, da direita, na dele. **Quando
+as duas se encontram**, a barra cheia acende em dourado e começa o **estudo em
+grupo**:
+
+- a onda dourada sai do meio dos dois e varre a tela;
+- cada um ganha um Ponto Extra (até o máximo de sempre, três);
+- por **6 s**, cada Dúvida respondida vale o **dobro**, e os dois ganham um anel
+  dourado.
+
+Depois, a barra esvazia e recomeça. O que enche, em pontos (capacidade 10):
+
+| Ajuda | Pontos |
+|---|---|
+| Cobertura (D12) | 1 |
+| Corte do fio (2.4) | 0,5 |
+| Dúvida da turma que acerta o professor (2.5) | 0,5 |
+| Sincronia (D17) | 3 |
+| Explicar a matéria (D19) | 3 |
+| Cadeado duplo aberto (2.6) | 3 |
+| Cerco quebrado (2.7) | 3 |
+
+Cada ajuda leva um "+" que voa do lugar dela até o lado de quem ajudou, como o
+"+" do tutorial voa até a nota: ajudar vira progresso visível (a lente do
+Progresso Visível), e as mecânicas se encadeiam — cobrir enche, cheio dá Ponto
+Extra, Ponto Extra convida à sincronia. `--condicao sem-medidor` tira a barra e o
+prêmio, e as ajudas continuam contadas.
+
+### 2.3 — O branco e o explicar a matéria (D19, D20)
+
+**Quem erra três questões em seis segundos dá branco** (`Branco::kErros`,
+`kJanela`). De branco, o aluno:
+
+- **não pergunta**: o Botão 1 não faz nada;
+- **continua andando**, na velocidade de sempre — o branco tira a voz, não o
+  controle do avatar (Emmerich e Masuch ligaram perder o controle do próprio
+  personagem a menos competência e autonomia percebidas);
+- **sai sozinho** em **6 s**.
+
+O parceiro que **encosta nele** (até 90 px de centro a centro) por **0,8 s**
+**explica a matéria**: o branco acaba, quem explicou solta o "valeu" (D15) ao
+contrário — o coração sobe de quem foi ajudado, na cor de quem ajudou — e o
+medidor ganha 3. Depois de sair do branco, explicado ou não, o aluno tem **6 s
+de calma**, em que não dá branco de novo. Só na dupla: sozinho não há quem
+explique, e o branco seria só castigo.
+
+**Como o aluno sabe o que aconteceu e como voltar** — o que a revisão do autor
+pediu, e sem palavras:
+
+| Quem | O que vê |
+|---|---|
+| O de branco | Fica cinza; uma nuvem com um "?" rabiscado em cima dele; o Botão 1 desenhado e riscado; e um **anel que se esvazia** em volta dele — o tempo que falta para passar sozinho |
+| O parceiro | Uma **linha tracejada** dele até o colega, na cor do colega, e um anel pulsando em volta do colega: "vem aqui" |
+| Os dois, explicando | Um segundo anel, na cor de quem explica, que **se enche** enquanto os dois estão juntos |
+
+E a primeira vez que se vê tudo isso é no tutorial da dupla (2.8), numa etapa em
+que o branco é provocado de propósito.
+
+**Os dois de branco (D20).** Ninguém de cabeça fresca para explicar — mas dois
+colegas de branco, juntos, se lembram da matéria **devagar**: encostados um no
+outro por **2 s**, os dois saem do branco. Separados, cada um espera o seu. A
+dupla nunca fica sem saída (o branco sempre passa sozinho), e o momento mais
+tenso do jogo vira um convite a se aproximar, em vez de um castigo duplo.
+
+`--condicao sem-branco` tira o branco; os erros seguidos continuam contados.
+
+### 2.4 — O fio da explicação (D21)
+
+Com **os dois segurando o foco** (Botão 4) **e a até 300 px um do outro**, uma
+linha liga os dois, com uma cor de cada lado. **Uma questão que pode ser desfeita
+(o contorno vermelho) e cruza a linha é desfeita** — a mesma regra de sempre do
+contorno, que agora vale também para o fio. Cada corte enche 0,5 do medidor. O
+preço é o do foco: os dois andam devagar. É o foco, que no solo é só precisão,
+ganhando um sentido de dupla; e é a posição dos dois virando defesa.
+
+`--condicao sem-fio` tira a linha; o tempo com os dois em foco e perto continua
+medido.
+
+### 2.5 — A turma (D21)
+
+**A até 70 px um do outro, os dois perguntam como turma**: cada Dúvida sai
+maior, com as duas cores, e vale **1,5 vez**. É o que os dados já diziam (as
+duplas que jogam perto passam mais) virando regra visível — com o preço
+natural de dois alvos juntos, que uma rajada mirada pega de uma vez. Cada Dúvida
+da turma que acerta o professor enche 0,5 do medidor.
+
+Na primeira ideia, duas Dúvidas que se encostassem no ar virariam uma só, mas a
+Dúvida sobe a 1.600 px/s e sai a cada 0,12 s: duas do mesmo instante quase nunca
+se encontram. A regra pela distância entre os alunos acontece sempre que eles
+estão juntos, e se vê.
+
+`--condicao sem-turma` tira a Dúvida da turma; o tempo perto continua medido.
+
+### 2.6 — O trabalho em grupo: o cadeado duplo (D22, D24)
+
+**Em dupla, o professor às vezes fecha um cadeado duplo** em volta de si: a
+metade esquerda na cor do aluno 1, a direita na do aluno 2, cada uma com oito
+marcas (doze no Difícil). Enquanto ele está fechado, o professor não ouve
+ninguém — **cada metade só abre com as Dúvidas do dono**, e cada Dúvida acende
+uma marca. Quem está livre também precisa perguntar.
+
+- **Aberto a tempo** (8 s), o cadeado estoura, e o professor **fica sem resposta**
+  por **5 s**: cada Dúvida respondida vale o dobro (D24). O medidor ganha 3.
+- **Não abriu**: o cadeado se desfaz sozinho, sem prêmio — a dupla só perdeu o
+  tempo em que não pontuou.
+
+A Dúvida que bate na metade do outro murcha, como a que bate num professor
+blindado: o sinal que o jogo já usa para "esta não conta".
+
+### 2.7 — A prova oral: o cerco (D23, D24)
+
+**Em dupla, o professor às vezes chama o aluno visado para a prova oral**: um
+cerco de dezesseis peças, na cor dele, fecha-se devagar em volta dele (de 120 px
+a 30 px em 5 s; 4 s no Difícil). Por dentro:
+
+- o cerco é **parede**: o aluno não sai por onde há peça, e **as questões do
+  professor também não entram** — a prova oral é só o cerco;
+- **as Dúvidas dele passam pelo cerco sem quebrá-lo**: sozinho, não há saída.
+
+Por fora, **as Dúvidas do parceiro quebram as peças** que tocam. Aberta uma
+brecha, o aluno sai por ela:
+
+- **saiu**: passou na oral — o professor fica sem resposta (D24) por 5 s, o
+  medidor ganha 3, e o coração sobe de quem saiu, na cor de quem quebrou;
+- **o cerco fechou com ele dentro**: duas questões erradas, e o cerco some.
+
+É o único momento do jogo em que desviar sozinho não basta (P1, P2): o parceiro
+precisa ir para baixo do cerco e perguntar para cima, e o visado precisa ir até a
+brecha. O resto da prova continua sendo desviar.
+
+**Quando o cadeado e o cerco acontecem.** Um por fase, nas três fases regulares
+(nunca no exame), sorteado da semente da prova (Variacao.h): o cadeado na
+primeira fase, o cerco na segunda, e um dos dois na terceira, a partir dos 6 s da
+fase. Não acontecem no TCC (o Hugo tem o escudo dele), na INF 216 (o Lucas
+Ferreira mexe no próprio jogo) nem no tutorial. O aviso é o de sempre: o contorno
+do cadeado (ou do cerco) pisca meio segundo antes de valer.
+
+`--condicao sem-cadeado` e `--condicao sem-cerco` tiram cada um; o resto da
+prova não muda.
+
+### 2.8 — O tutorial da dupla (D25)
+
+A primeira partida em dupla de uma matrícula passa por um tutorial da dupla, sem
+palavras, com o professor genérico da INF 191. Quem é novo faz o tutorial de
+sempre e, em dupla, o da dupla logo em seguida, na mesma prova; quem já jogou
+sozinho faz só o da dupla. Fica na ficha como uma atividade (`dupla@tutorial`),
+como a revelação da secreta: uma vez por matrícula, e o visitante não grava.
+
+| Etapa | O que ensina | Passa quando |
+|---|---|---|
+| O presente | O Ponto Extra é do parceiro: com a estrela na mão, o Botão 2 em cima, e um tracejado até o colega | um presente dado |
+| A resposta | O anel do convite (D17) acende no parceiro, com o Botão 2 | uma sincronia |
+| A oral | Um cerco num aluno; no outro, o Botão 1 e uma seta até a base do cerco | um cerco quebrado |
+| O branco | O professor provoca o branco num aluno; no outro, a linha até o colega | uma explicação |
+| Juntos | Os dois Botões 4 e a linha entre os dois; a chuva de questões desfeitas que cruzam o fio | três cortes |
+| O trabalho | O cadeado duplo, com o Botão 1 e uma seta de cada aluno até a sua metade | o cadeado aberto |
+| A festa | O medidor, que encheu ao longo das etapas, solta o estudo em grupo; os dois Botões 3 e os avatares de mão erguida | o toca aqui, ou 6 s |
+
+Cada etapa acaba antes do tempo quando a dupla já mostrou o que ela ensina, como
+no tutorial do solo.
+
+## 3. A medição
+
+O `tentativas.csv` passa ao **formato 6**, com as colunas no fim (dados-das-tentativas.md):
+
+| Coluna | Nível | O que conta |
+|---|---|---|
+| `convites` | tentativa | quantas vezes o anel da resposta acendeu (D17) |
+| `estudos_em_grupo` | tentativa | quantas vezes o medidor encheu (D18) |
+| `cadeados`, `cadeados_abertos` | tentativa | os cadeados duplos que o professor fechou, e os abertos a tempo (D22) |
+| `cercos`, `cercos_quebrados` | tentativa | as provas orais, e as que o aluno passou (D23) |
+| `brancos` | aluno | as vezes que ele deu branco (D19) |
+| `explicacoes` | aluno | as vezes que ele explicou a matéria ao colega (D19, D20) |
+| `cortes_do_fio` | aluno | as questões que o fio desfez enquanto ele segurava o foco (D21) |
+| `duvidas_da_turma` | aluno | as Dúvidas da turma dele que acertaram o professor (D21) |
+| `pecas_do_cerco` | aluno | as peças do cerco do colega que ele quebrou (D23) |
+
+E as condições: `sem-convite`, `sem-medidor`, `sem-branco`, `sem-fio`,
+`sem-turma`, `sem-cadeado` e `sem-cerco`.
+
+**O piloto parceiro.** O piloto que segue o professor não coopera, e por isso a
+medição da dupla com pilotos media a dupla errada (8.1 da parte 1). Ele ganha um
+modo de dupla: quando o colega está de branco, vai até ele; quando o colega está
+num cerco, vai para baixo do cerco e pergunta; quando é ele que está no cerco e
+há brecha, vai até ela. Com isso, a linha de base da dupla volta a dizer se a
+dupla está "levemente" mais fácil (P7).
+
+## 4. Riscos
+
+| Risco | O que se faz |
+|---|---|
+| A dupla ficar fácil demais (o dobro do cadeado, do cerco e do estudo em grupo) | Medir com o piloto parceiro; o alvo é o de D4: uns poucos pontos acima do solo |
+| O branco virar espiral (errou, não pergunta, erra mais) | Ele não aumenta a perda; passa sozinho em 6 s; 6 s de calma depois |
+| O cerco travar quem não sabe | O tutorial da dupla tem a etapa da oral; e o cerco fechado custa duas questões, não a prova |
+| Poluir a tela | Nada novo fica na tela o tempo todo: o medidor é uma linha fina sobre a faixa; o resto aparece só no momento dele |
+| Um professor em que o cadeado não combina | Ficam de fora o TCC, a INF 216 e o tutorial; os outros cabem, porque o cadeado e o cerco são do campo, e não do chefe |
+
+## 5. Plano de incrementos
+
+Cada incremento com os testes da camada pura, a linha de base (a solo intacta;
+a dupla regravada quando a mecânica muda o que o piloto faz, conferindo quanto)
+e um commit próprio.
+
+1. **A sincronia como resposta** (D17) — `PontoExtra`, o anel em `DesenhoSobreOsAlunos`.
+2. **O medidor e o estudo em grupo** (D18) — `Regras/Ajuda.h`, alimentado pelo que já existe (cobertura, sincronia).
+3. **O branco e o explicar** (D19, D20) — `Regras/Branco.h`.
+4. **O fio e a turma** (D21) — `Regras/Fio.h`.
+5. **O cadeado e o cerco** (D22, D23, D24) — `Regras/Cadeado.h`, `Regras/Cerco.h`, e o plano dos momentos.
+6. **O piloto parceiro** (P7) — e a medição da dupla de novo.
+7. **O tutorial da dupla** (D25) e o manual.
+8. **A pesquisa** — o formato 6, as condições e `dados-das-tentativas.md`.
