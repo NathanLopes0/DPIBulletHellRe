@@ -32,6 +32,7 @@
 #include "Colisoes.h"
 #include "OuvinteDaBatalha.h"
 #include "../../Regras/Ajuste.h"
+#include "../../Regras/Ajuda.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
 
 class Font;
@@ -44,6 +45,7 @@ class PlacarDaFase;
 class RelogioDaFase;
 class EfeitosDaBatalha;
 class DesenhoSobreOsAlunos;
+class MedidorDaDupla;
 class ExtraPointItem;
 class Orientador;
 class PausaDaBatalha;
@@ -196,6 +198,12 @@ public:
     /// O menu da camera dele pausa o campo: a estrela para junto, e volta com a velocidade que tinha.
     void CongelarPontosExtras(bool parada);
 
+    /// Na dupla, o aluno 'quem' (0 ou 1) ajudou com 'tipo' em 'onde': enche o lado dele do medidor
+    /// (Ajuda.h), com o "+" voando de 'onde' ate a barra; cheio, comeca o estudo em grupo.
+    void Ajudou(std::size_t quem, Ajuda::Tipo tipo, Vector2 onde);
+    /// Se o estudo em grupo esta valendo: cada Duvida respondida vale Ajuda::kFatorDoEstudo.
+    [[nodiscard]] bool EstudandoEmGrupo() const { return mEstudoEmGrupo > 0.0f; }
+
     void EncerrarBatalha(bool aprovado);
 
     /// A nota da batalha em curso. Quem precisa dela e a maquina de estados do chefe, para decidir
@@ -323,6 +331,18 @@ private:
     [[nodiscard]] float JanelaDaSincronia() const;
     /// O anel do convite (requisitos-coop-2.md, D17) em quem pode responder ao Ponto Extra do outro.
     void MostrarOsConvites();
+
+    // ---- O medidor da dupla e o estudo em grupo (Ajuda.h, requisitos-coop-2.md D18) ----
+    Ajuda::Medidor mMedidorDaAjuda;
+    std::unique_ptr<MedidorDaDupla> mMedidorDaDupla;
+    /// O que falta do estudo em grupo, em segundos; zero fora dele.
+    float mEstudoEmGrupo = 0.0f;
+    /// 'quem' encheu 'pontos' do medidor, com o "+" saindo de 'onde'.
+    void EncherOMedidor(std::size_t quem, float pontos, Vector2 onde);
+    /// O medidor encheu: a onda do meio dos dois, um Ponto Extra para cada, e as Duvidas em dobro.
+    void ComecarOEstudoEmGrupo();
+    /// Quanto vale cada Duvida respondida agora, pelo que a dupla conquistou: o estudo em grupo.
+    [[nodiscard]] float FatorDaDupla() const;
 
     // ---- Ponteiros observadores do Boss e do Player, que vão estar dentro ----
     Boss* mChefe{};

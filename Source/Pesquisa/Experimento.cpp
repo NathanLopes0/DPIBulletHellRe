@@ -21,6 +21,7 @@ namespace Experimento {
             case Mecanica::Titulos:    return "titulos";
             case Mecanica::Ajuste:     return "ajuste";
             case Mecanica::Convite:    return "convite";
+            case Mecanica::Medidor:    return "medidor";
         }
         return "";
     }

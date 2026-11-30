@@ -95,6 +95,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/ContaDaNota.h
         Source/Regras/PontoExtra.cpp
         Source/Regras/PontoExtra.h
+        Source/Regras/Ajuda.cpp
+        Source/Regras/Ajuda.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp
@@ -256,6 +258,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/Colisoes.cpp
         Source/Scenes/Battle/Colisoes.h
         Source/Scenes/Battle/DesenhoSobreOsAlunos.cpp
+        Source/Scenes/Battle/MedidorDaDupla.cpp
+        Source/Scenes/Battle/MedidorDaDupla.h
         Source/Scenes/Battle/DesenhoSobreOsAlunos.h
         Source/Scenes/Battle/ContagemDaProva.cpp
         Source/Scenes/Battle/ContagemDaProva.h
@@ -674,6 +678,7 @@ add_executable(dpi_tests
         tests/test_boletim.cpp
         tests/test_nota.cpp
         tests/test_ponto_extra.cpp
+        tests/test_ajuda.cpp
         tests/test_raspao.cpp
         tests/test_papeis.cpp
         tests/test_destrutivel.cpp
@@ -734,6 +739,8 @@ add_executable(dpi_tests
         Source/Regras/ContaDaNota.h
         Source/Regras/PontoExtra.cpp
         Source/Regras/PontoExtra.h
+        Source/Regras/Ajuda.cpp
+        Source/Regras/Ajuda.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp

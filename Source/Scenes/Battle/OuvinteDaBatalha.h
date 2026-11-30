@@ -69,6 +69,8 @@ public:
     /// Na dupla, o Ponto Extra de 'quemGastou' acendeu o do parceiro, que podia responder: o anel do
     /// convite (requisitos-coop-2.md, D17). Conta mesmo que a condicao do experimento nao o mostre.
     virtual void AoConvidar(Battle&, const Player& quemGastou) {}
+    /// Na dupla, o medidor da ajuda encheu e comecou o estudo em grupo (requisitos-coop-2.md, D18).
+    virtual void AoEstudarEmGrupo(Battle&) {}
 
     /// Na dupla, o aluno deu um sinal ao parceiro (Botao 3, Comunicacao.h). Conta mesmo que a
     /// condicao do experimento nao mostre o sinal.

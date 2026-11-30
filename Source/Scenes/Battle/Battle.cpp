@@ -34,6 +34,7 @@
 #include "../../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Actors/Teachers/ExtraPointItem.h"
+#include "MedidorDaDupla.h"
 #include "../../Regras/PontoExtra.h"
 #include "../../Regras/Raspao.h"
 #include "../../Regras/Cobertura.h"
@@ -162,6 +163,7 @@ void Battle::Load() {
     Colisoes::Regras& regras = *this;
     mColisoes = std::make_unique<Colisoes>(mJogadores, mCorpos, mPontosExtras, *mEfeitos, regras);
     mDesenhoSobreOsAlunos = std::make_unique<DesenhoSobreOsAlunos>(*this);
+    mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
     mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds());
 
     // Tocando desde o Load, ela comecava por cima de uma tela parada.
@@ -461,6 +463,11 @@ void Battle::OnUpdate(float deltaTime) {
     mMira.Avancar(deltaTime);
     MostrarOsConvites();
     mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira(), mGame && mGame->MostrarHitbox());
+    mEstudoEmGrupo = std::max(0.0f, mEstudoEmGrupo - deltaTime);
+    if (mMedidorDaDupla && mCondicao.Ligada(Experimento::Mecanica::Medidor)) {
+        mMedidorDaDupla->Atualizar(deltaTime, mMedidorDaAjuda.Fracao(0), mMedidorDaAjuda.Fracao(1),
+                                   mEstudoEmGrupo / Ajuda::kDuracaoDoEstudo, mJogadores);
+    }
     MarcarOCaminhoDosAlunos();
     if (mMoldura) mMoldura->Atualizar(mJogadores, mCorpos, mFonteDoPlacar.get());
     mEfeitos->AvancarOndas(deltaTime, mProjeteis->GetBossProjectiles());
@@ -666,7 +673,8 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
             Avisar([&](OuvinteDaBatalha& o) { o.AoAcertarDePerto(*this, aluno); });
         }
         const float fator = mCondicao.Ligada(Experimento::Mecanica::Perto) ? fatorDaDistancia : 1.0f;
-        mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f)));
+        mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f) *
+                                       FatorDaDupla()));
         // A duvida respondida: o "?" vira um "!" na cor de quem perguntou - "!!" de perto.
         mEfeitos->Faiscar(tiro.GetPosition(),
                           fator >= Nota::kFatorDaRespostaDupla ? Hud::Faisca::RespostaDePerto : Hud::Faisca::Resposta,
@@ -715,6 +723,7 @@ bool Battle::ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectil
     if (mCondicao.Ligada(Experimento::Mecanica::Valeu)) {
         mDesenhoSobreOsAlunos->Valeu(parceiro, static_cast<size_t>(quem));
     }
+    Ajudou(static_cast<size_t>(quem), Ajuda::Tipo::Cobertura, colisorDoProjetil->GetCenter());
     return true;
 }
 
@@ -937,6 +946,42 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
                           (b ? b->GetCenter() : oOutro->GetPosition())) * 0.5f;
     mEfeitos->SoltarOnda(meio);
     mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
+    // A sincronia e dos dois: metade para cada lado do medidor.
+    const float metade = Ajuda::Pontos(Ajuda::Tipo::Sincronia) / 2.0f;
+    EncherOMedidor(static_cast<size_t>(quem), metade, meio);
+    EncherOMedidor(static_cast<size_t>(outro), metade, meio);
+}
+
+void Battle::Ajudou(const std::size_t quem, const Ajuda::Tipo tipo, const Vector2 onde) {
+    EncherOMedidor(quem, Ajuda::Pontos(tipo), onde);
+}
+
+void Battle::EncherOMedidor(const std::size_t quem, const float pontos, const Vector2 onde) {
+    // So na dupla, e so com o medidor ligado (Experimento.h): a ajuda continua contada pelos ouvintes
+    // de cada mecanica.
+    if (mJogadores.size() < 2 || quem > 1 || !mCondicao.Ligada(Experimento::Mecanica::Medidor)) return;
+    if (mMedidorDaDupla) mMedidorDaDupla->Voar(quem, onde);
+    if (mMedidorDaAjuda.Somar(quem, pontos)) ComecarOEstudoEmGrupo();
+}
+
+void Battle::ComecarOEstudoEmGrupo() {
+    mEstudoEmGrupo = Ajuda::kDuracaoDoEstudo;
+    Avisar([&](OuvinteDaBatalha& o) { o.AoEstudarEmGrupo(*this); });
+    // A onda do meio dos dois varre a tela, cada um ganha um Ponto Extra, e as Duvidas valem em dobro.
+    Vector2 meio = Vector2::Zero;
+    for (Player* p : mJogadores) {
+        if (!p) continue;
+        const auto* c = ColisorDe(p);
+        meio += (c ? c->GetCenter() : p->GetPosition()) * (1.0f / static_cast<float>(mJogadores.size()));
+        p->GanharPontoExtra();
+    }
+    mEfeitos->SoltarOnda(meio);
+    mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
+    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("powerup.wav", false);
+}
+
+float Battle::FatorDaDupla() const {
+    return mEstudoEmGrupo > 0.0f ? Ajuda::kFatorDoEstudo : 1.0f;
 }
 
 float Battle::JanelaDaSincronia() const {

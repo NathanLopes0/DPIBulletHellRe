@@ -28,6 +28,7 @@ namespace Experimento {
         Titulos,     ///< no resultado da dupla, cada aluno ganha um titulo pelo que mais fez
         Ajuste,      ///< quem vem reprovando ganha uma prova um pouco mais leve (Ajuste.h)
         Convite,     ///< na dupla, quem gasta o Ponto Extra acende o do parceiro: a sincronia vira resposta
+        Medidor,     ///< na dupla, cada ajuda enche o medidor, e cheio ele solta o estudo em grupo
     };
 
     /// Todas, na ordem em que o nome da condicao as lista.
@@ -35,7 +36,7 @@ namespace Experimento {
                                    Mecanica::Raspao, Mecanica::Perto, Mecanica::Devolutiva,
                                    Mecanica::Sincronia, Mecanica::Valeu, Mecanica::Sinal,
                                    Mecanica::Toque, Mecanica::Titulos, Mecanica::Ajuste,
-                                   Mecanica::Convite};
+                                   Mecanica::Convite, Mecanica::Medidor};
 
     /// O nome na linha de comando, sem o "sem-": "brilho", "cobertura"...
     const char* Nome(Mecanica m);
