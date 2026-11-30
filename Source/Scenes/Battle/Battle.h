@@ -317,8 +317,12 @@ private:
     /// Segundos de luta: sem carregamento, sem pausa e sem o resultado.
     float mRelogioDaLuta = 0.0f;
     /// Na dupla, quando cada aluno gastou o Ponto Extra pela ultima vez (mRelogioDaLuta): dois gastos
-    /// em PontoExtra::kJanelaDaSincronia sao a sincronia.
+    /// dentro de JanelaDaSincronia sao a sincronia.
     std::array<float, 2> mUltimoPontoExtra{PontoExtra::kNuncaGastou, PontoExtra::kNuncaGastou};
+    /// A janela da sincronia: a da resposta, com o convite; a combinada, sem (Experimento.h).
+    [[nodiscard]] float JanelaDaSincronia() const;
+    /// O anel do convite (requisitos-coop-2.md, D17) em quem pode responder ao Ponto Extra do outro.
+    void MostrarOsConvites();
 
     // ---- Ponteiros observadores do Boss e do Player, que vão estar dentro ----
     Boss* mChefe{};

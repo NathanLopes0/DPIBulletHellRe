@@ -459,6 +459,7 @@ void Battle::OnUpdate(float deltaTime) {
     // Orquestra a checagem de colisões.
     VerificarColisoes();
     mMira.Avancar(deltaTime);
+    MostrarOsConvites();
     mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira(), mGame && mGame->MostrarHitbox());
     MarcarOCaminhoDosAlunos();
     if (mMoldura) mMoldura->Atualizar(mJogadores, mCorpos, mFonteDoPlacar.get());
@@ -913,12 +914,16 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     oOutro->Proteger(PontoExtra::kImunidadeDoPresente);
     mDesenhoSobreOsAlunos->Feixe(quemGastou, oOutro);
 
-    // A sincronia: os dois juntos, e a onda do solo sai do meio dos dois, alem dos escudos.
+    // A sincronia: os dois juntos, e a onda do solo sai do meio dos dois, alem dos escudos. Com o
+    // convite (requisitos-coop-2.md, D17), ela e a resposta ao anel que acendeu no parceiro, e a
+    // janela e a dele; sem, e so combinada, como antes.
     const int quem = PosicaoDoAluno(quemGastou);
     const int outro = PosicaoDoAluno(oOutro);
     if (quem < 0 || outro < 0 || quem > 1 || outro > 1) return;
-    if (!PontoExtra::EmSincronia(mRelogioDaLuta, mUltimoPontoExtra[static_cast<size_t>(outro)])) {
+    if (!PontoExtra::EmSincronia(mRelogioDaLuta, mUltimoPontoExtra[static_cast<size_t>(outro)], JanelaDaSincronia())) {
         mUltimoPontoExtra[static_cast<size_t>(quem)] = mRelogioDaLuta;
+        // O parceiro pode responder: e um convite - conte ele aparecer ou nao (Experimento.h).
+        if (oOutro->PodeGastarPontoExtra()) Avisar([&](OuvinteDaBatalha& o) { o.AoConvidar(*this, *quemGastou); });
         return;
     }
     // Cada gasto vale uma sincronia so.
@@ -932,6 +937,22 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
                           (b ? b->GetCenter() : oOutro->GetPosition())) * 0.5f;
     mEfeitos->SoltarOnda(meio);
     mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
+}
+
+float Battle::JanelaDaSincronia() const {
+    return mCondicao.Ligada(Experimento::Mecanica::Convite) ? PontoExtra::kJanelaDaResposta
+                                                           : PontoExtra::kJanelaDaSincronia;
+}
+
+void Battle::MostrarOsConvites() {
+    // O anel do convite em quem pode responder ao Ponto Extra que o outro acabou de gastar.
+    if (mJogadores.size() < 2 || !mCondicao.Ligada(Experimento::Mecanica::Convite)) return;
+    for (size_t i = 0; i < 2 && i < mJogadores.size(); ++i) {
+        Player* parceiro = mJogadores[1 - i];
+        const float resto = PontoExtra::RestoDoConvite(mRelogioDaLuta, mUltimoPontoExtra[i], JanelaDaSincronia());
+        if (!parceiro || resto <= 0.0f || !parceiro->PodeGastarPontoExtra()) continue;
+        mDesenhoSobreOsAlunos->Convite(parceiro, resto);
+    }
 }
 
 int Battle::PosicaoDoAluno(const Actor* ator) const {

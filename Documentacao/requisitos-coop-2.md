@@ -69,9 +69,11 @@ corrigidos aqui, com o porquê, como na parte 1.
 Hoje a sincronia pede que os dois gastem o Ponto Extra com até meio segundo de
 diferença — ou seja, que **combinem antes** ("Agora!"). Dois desconhecidos num
 corredor não combinam. A resposta é mais fácil que a combinação: **quando um
-aluno gasta o Ponto Extra, o do parceiro acende** — um anel na cor de quem
-gastou, que se fecha em `PontoExtra::kJanelaDaSincronia` (de 0,5 para **1,2 s**),
-em volta do parceiro, com o Botão 2 desenhado em cima dele. Apertar antes de o
+aluno gasta o Ponto Extra, o do parceiro acende** — um anel dourado, que se
+fecha em `PontoExtra::kJanelaDaResposta` (**1,2 s**, contra o meio segundo da
+sincronia combinada), em volta do parceiro, com o Botão 2 desenhado em cima
+dele. Dourado é a cor da estrela e da onda; a do aluno se confundiria com o azul
+do escudo do presente, que está no mesmo lugar nesse instante. Apertar antes de o
 anel fechar é a sincronia, com tudo o que ela já dava (os dois escudos e a onda
 do meio dos dois). O convite só aparece para quem tem Ponto Extra e pode gastá-lo
 agora: não promete o que o aluno não tem.

@@ -108,6 +108,9 @@ public:
 
     [[nodiscard]] int PontosExtras() const { return mPontosExtras; }
     void GanharPontoExtra();
+    /// Se o Botao 2 gastaria um Ponto Extra agora: ha um no estoque, e a espera do ultimo ja passou.
+    /// E o que o convite da sincronia pergunta antes de acender (requisitos-coop-2.md, D17).
+    [[nodiscard]] bool PodeGastarPontoExtra() const { return mPontosExtras > 0 && mEsperaDoPontoExtra <= 0.0f; }
 
     /// Quantos tiros ele ja deu na batalha. O Observer da Maria Lucia, como
     /// orientadora do TCC, atira a cada tantos (Golpe::Notificacoes).

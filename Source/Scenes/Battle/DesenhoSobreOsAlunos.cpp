@@ -13,6 +13,7 @@
 #include "../../Actors/Player/Player.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../Interface/Botoes.h"
 #include "../../Interface/Comunicacao.h"
 #include "../../Interface/Hud.h"
 #include "../../Regras/PontoExtra.h"
@@ -39,6 +40,10 @@ void DesenhoSobreOsAlunos::Sinal(const Player* quem, const std::size_t cor) {
 
 void DesenhoSobreOsAlunos::Valeu(const Player* coberto, const std::size_t cor) {
     mValeus.push_back(ValeuEmCampo{coberto, cor, 0.0f});
+}
+
+void DesenhoSobreOsAlunos::Convite(const Player* quem, const float resto) {
+    mConvites.push_back(ConviteNoQuadro{quem, resto});
 }
 
 void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Player*>& jogadores, const int foco,
@@ -89,6 +94,7 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
     }
 
     DesenharComunicacao(deltaTime);
+    DesenharConvites();
 
     // A mira presa (Papeis.h): um "v" vermelho em cima de quem o professor esta olhando. So quando ela
     // esta presa - enquanto os dois revezam ele piscaria a cada disparo, e nao diria nada.
@@ -170,4 +176,48 @@ void DesenhoSobreOsAlunos::DesenharComunicacao(const float deltaTime) {
             }
         }
     }
+}
+
+void DesenhoSobreOsAlunos::DesenharConvites() {
+    // O convite da sincronia: o anel dourado que se fecha no sentido do relogio a partir de cima - o
+    // que falta dele e o tempo que falta para responder -, e o Botao 2 em cima.
+    constexpr int kLados = 32;
+    const SDL_Color dourado{255, 214, 90, 235};
+    for (const ConviteNoQuadro& c : mConvites) {
+        if (!c.quem || c.resto <= 0.0f) continue;
+        const Vector2 centro = CentroDe(c.quem);
+        const int lados = std::max(1, static_cast<int>(std::lround(static_cast<float>(kLados) * c.resto)));
+        for (int k = 0; k < lados; ++k) {
+            const float a0 = -Math::Pi / 2.0f + Math::TwoPi * static_cast<float>(k) / kLados;
+            const float a1 = -Math::Pi / 2.0f + Math::TwoPi * static_cast<float>(k + 1) / kLados;
+            for (float r = kRaioDoConvite - 1.0f; r <= kRaioDoConvite + 1.0f; r += 1.0f) {
+                mLinhas->Acrescentar(centro + Vector2(Math::Cos(a0), Math::Sin(a0)) * r,
+                                     centro + Vector2(Math::Cos(a1), Math::Sin(a1)) * r, dourado);
+            }
+        }
+        // O botao pisca no ritmo de quem aperta: aperte agora.
+        const bool apertado = std::fmod(mPulso, 0.5f) < 0.25f;
+        BotaoPequeno(centro + Vector2(0.0f, -kAlturaDoBotao), '2', apertado);
+    }
+    mConvites.clear();
+}
+
+void DesenhoSobreOsAlunos::BotaoPequeno(const Vector2 centro, const char numero, const bool apertado) {
+    // Como o botao do tutorial, menor: a sombra embaixo, o disco (aceso quando apertado), a borda e o
+    // numero escuro.
+    const SDL_Color escuro{18, 20, 30, 235}, apagado{150, 156, 176, 220}, aceso{255, 214, 90, 255},
+                    branco{240, 244, 255, 255};
+    const Vector2 c = centro + Vector2(0.0f, apertado ? 2.0f : 0.0f);
+    const auto disco = [&](const Vector2 meio, const SDL_Color cor) {
+        const float r = kRaioDoBotao;
+        for (float dy = -r; dy < r; dy += 1.0f) {
+            const float y = dy + 0.5f;
+            const float meia = std::sqrt(std::max(0.0f, r * r - y * y));
+            mLinhas->Preencher(meio + Vector2(-meia, dy), meio + Vector2(meia, dy + 1.0f), cor);
+        }
+    };
+    if (!apertado) disco(centro + Vector2(0.0f, 2.0f), escuro);
+    disco(c, apertado ? aceso : apagado);
+    for (const auto& [a, b] : PontoExtra::Anel(c, kRaioDoBotao, 20)) mLinhas->Acrescentar(a, b, branco);
+    for (const auto& [a, b] : Botoes::Algarismo(numero, c, 14.0f)) mLinhas->Acrescentar(a, b, escuro);
 }

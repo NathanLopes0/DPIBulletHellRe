@@ -185,6 +185,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
+        Source/Interface/Botoes.cpp
+        Source/Interface/Botoes.h
         Source/Regras/Acerto.cpp
         Source/Regras/Acerto.h
         Source/Pesquisa/Tentativas.cpp
@@ -812,6 +814,8 @@ add_executable(dpi_tests
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
+        Source/Interface/Botoes.cpp
+        Source/Interface/Botoes.h
         Source/Regras/Acerto.cpp
         Source/Regras/Acerto.h
         Source/Pesquisa/Tentativas.cpp

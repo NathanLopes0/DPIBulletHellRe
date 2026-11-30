@@ -13,6 +13,7 @@
 #include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Entrada/Painel.h"
+#include "../../../Interface/Botoes.h"
 #include "../../../Motor/Game.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/FaixaDaNota.h"
@@ -336,30 +337,7 @@ void Generico::Seta(const Vector2 de, const Vector2 ate, const SDL_Color cor, co
 }
 
 void Generico::Algarismo(const char d, const Vector2 centro, const float altura, const SDL_Color cor) {
-    const float h = altura / 2.0f, w = altura * 0.3f;
-    const Vector2 a(centro.x - w, centro.y - h), b(centro.x + w, centro.y - h);
-    const Vector2 c(centro.x - w, centro.y), e(centro.x + w, centro.y);
-    const Vector2 f(centro.x - w, centro.y + h), g(centro.x + w, centro.y + h);
-    const auto grosso = [&](const Vector2 p, const Vector2 q) {
-        for (float s = -1.0f; s <= 1.0f; s += 1.0f) {
-            const Vector2 off = std::fabs(p.x - q.x) < 0.5f ? Vector2(s, 0.0f) : Vector2(0.0f, s);
-            Linha(p + off, q + off, cor);
-        }
-    };
-    if (d == '1') {
-        grosso(b, g);
-        Linha(b, b + Vector2(-w, w * 0.8f), cor);
-    } else if (d == '2') {
-        grosso(a, b);
-        grosso(b, e);
-        grosso(e, c);
-        grosso(c, f);
-        grosso(f, g);
-    } else if (d == '4') {
-        grosso(a, c);
-        grosso(c, e);
-        grosso(b, g);
-    }
+    for (const auto& [de, ate] : Botoes::Algarismo(d, centro, altura)) Linha(de, ate, cor);
 }
 
 void Generico::Manche(const Vector2 centro, const Vector2 lado) {

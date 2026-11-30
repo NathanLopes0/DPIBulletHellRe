@@ -26,6 +26,11 @@ public:
     void Sinal(const Player* quem, std::size_t cor);
     /// O valeu: o coracao sobe de quem foi coberto, na cor da posicao de quem cobriu.
     void Valeu(const Player* coberto, std::size_t cor);
+    /// O convite da sincronia (requisitos-coop-2.md, D17), so neste quadro: um anel dourado - a cor
+    /// do Ponto Extra e da onda, e nao a do aluno, que se confundiria com o azul do escudo - em volta
+    /// de 'quem', com 'resto' (de 1 a 0) ainda por fechar, e o Botao 2 piscando em cima dele. Quem
+    /// chama, chama a cada quadro em que o convite vale.
+    void Convite(const Player* quem, float resto);
 
     /// Um quadro: anda e redesenha tudo. 'foco': em quem a mira do professor esta presa (Papeis.h), -1
     /// se em ninguem. 'hitbox': a opcao da tela de Opcoes.
@@ -52,16 +57,28 @@ private:
         std::size_t cor = 0;             ///< a posicao de quem cobriu: a cor do coracao
         float t = 0.0f;
     };
+    struct ConviteNoQuadro {
+        const Player* quem = nullptr;
+        float resto = 0.0f;
+    };
+    void DesenharConvites();
+    /// Um botao do painel, pequeno, com o numero dele: aceso quando 'apertado' (Botoes.h).
+    void BotaoPequeno(Vector2 centro, char numero, bool apertado);
 
     Scene& mCena;
     DrawLinhasComponent* mLinhas = nullptr;
     std::vector<FeixeEmCampo> mFeixes;
     std::vector<SinalEmCampo> mSinais;
     std::vector<ValeuEmCampo> mValeus;
+    std::vector<ConviteNoQuadro> mConvites;
     float mPulso = 0.0f;
 
     /// Na frente do aluno (100) e atras dos efeitos (104).
     static constexpr int kOrdem = 102;
     /// O "v" da mira fica isto acima do centro do aluno: logo acima da cabeca (o desenho tem 64 px).
     static constexpr float kAlturaDaMira = 44.0f;
+    /// O anel do convite, em volta do aluno, e o botao em cima dele: acima do "v" da mira.
+    static constexpr float kRaioDoConvite = 40.0f;
+    static constexpr float kAlturaDoBotao = 80.0f;
+    static constexpr float kRaioDoBotao = 13.0f;
 };

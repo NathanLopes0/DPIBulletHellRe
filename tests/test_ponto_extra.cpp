@@ -100,6 +100,32 @@ TEST_CASE("PontoExtra: os dois gastando juntos, dentro da janela, e a sincronia"
     CHECK(PontoExtra::kJanelaDaSincronia < PontoExtra::kImunidadeDoPresente);
 }
 
+TEST_CASE("PontoExtra: com o convite, a sincronia e responder dentro do anel, que e maior que a combinada") {
+    using PontoExtra::kJanelaDaResposta;
+    // Quem responde dentro do anel sincroniza; o que passou dele, nao. E a mesma conta, com a janela da
+    // resposta: sem o convite, a mesma diferenca nao seria sincronia.
+    CHECK(PontoExtra::EmSincronia(10.0f + kJanelaDaResposta, 10.0f, kJanelaDaResposta));
+    CHECK_FALSE(PontoExtra::EmSincronia(10.0f + kJanelaDaResposta + 0.01f, 10.0f, kJanelaDaResposta));
+    CHECK_FALSE(PontoExtra::EmSincronia(10.0f + 1.0f, 10.0f));
+    CHECK(PontoExtra::EmSincronia(10.0f + 1.0f, 10.0f, kJanelaDaResposta));
+    // Responder e mais facil que combinar, mas o anel fecha antes do escudo do presente e da espera de
+    // quem gastou: cada gasto vale uma sincronia so.
+    CHECK(kJanelaDaResposta > PontoExtra::kJanelaDaSincronia);
+    CHECK(kJanelaDaResposta < PontoExtra::kImunidadeDoPresente);
+}
+
+TEST_CASE("PontoExtra: o anel do convite comeca cheio e se fecha na janela, e quem nunca gastou nao convida") {
+    using PontoExtra::RestoDoConvite;
+    using PontoExtra::kJanelaDaResposta;
+    CHECK(RestoDoConvite(5.0f, 5.0f) == doctest::Approx(1.0f));
+    CHECK(RestoDoConvite(5.0f + kJanelaDaResposta / 2.0f, 5.0f) == doctest::Approx(0.5f));
+    CHECK(RestoDoConvite(5.0f + kJanelaDaResposta, 5.0f) == doctest::Approx(0.0f));
+    CHECK(RestoDoConvite(5.0f + 3.0f, 5.0f) == doctest::Approx(0.0f));
+    CHECK(RestoDoConvite(5.0f, PontoExtra::kNuncaGastou) == doctest::Approx(0.0f));
+    // Fecha no ritmo da janela que se passa: a combinada fecha antes.
+    CHECK(RestoDoConvite(5.25f, 5.0f, PontoExtra::kJanelaDaSincronia) == doctest::Approx(0.5f));
+}
+
 namespace {
 
     /// Os quatro lados da gravidade do jogo de plataforma (Plataforma::Direcao).

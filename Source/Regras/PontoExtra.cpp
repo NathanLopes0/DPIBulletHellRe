@@ -44,8 +44,13 @@ namespace PontoExtra {
         return t < kViagemDoFeixe + kRastroDoFeixe;
     }
 
-    bool EmSincronia(const float agora, const float doParceiro) {
-        return doParceiro > kNuncaGastou && agora - doParceiro <= kJanelaDaSincronia;
+    bool EmSincronia(const float agora, const float doParceiro, const float janela) {
+        return doParceiro > kNuncaGastou && agora - doParceiro <= janela;
+    }
+
+    float RestoDoConvite(const float agora, const float deQuem, const float janela) {
+        if (deQuem <= kNuncaGastou || janela <= 0.0f) return 0.0f;
+        return std::clamp(1.0f - (agora - deQuem) / janela, 0.0f, 1.0f);
     }
 
     int TirosNaSobrecarga(const float sobrecarga, const float entreTiros) {
