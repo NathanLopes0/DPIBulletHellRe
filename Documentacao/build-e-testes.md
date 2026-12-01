@@ -224,6 +224,7 @@ servidor ou em paralelo.
 | `--atividades "virada,podio"` | com `--candidatos`, as horas complementares que o aluno já cumpriu — para fotografar a compra de uma optativa |
 | `--dificil` | o modo Difícil; sem ele, Normal |
 | `--estado <fase>` | o chefe começa nesta fase (`StateTwo`, `StateFinal`...) |
+| `--tutorial solo\|dupla\|os-dois` | com `--batalha 17` (o tutorial, INF 191), as partes dele: a de sempre, a da dupla (`TutorialDaDupla.h`) ou as duas em seguida. Sem ele, em dupla, as duas; sozinho, a de sempre |
 | `--semente <n>` | o sorteador global. Sem `--variacao`, é também a semente da batalha. A simulação nunca é a **prova da semana**: ela mede com a semente pedida, e não grava no ranking |
 | `--variacao <n>` | a semente da batalha (`Battle::SementeDaBatalha`), separada da do sorteio |
 | `--passo <s>` | segundos por quadro, sem esperar o relógio: `0.016` é igual a 62,5 quadros por segundo, só que na velocidade que a máquina der |

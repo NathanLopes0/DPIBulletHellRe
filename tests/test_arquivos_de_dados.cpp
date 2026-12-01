@@ -136,6 +136,15 @@ namespace {
 TEST_CASE("Dados: Assets/como-jogar.json nao tem problema nenhum") {
     const auto r = Manual::LerManual(LerArquivo("como-jogar.json"));
     CHECK_MESSAGE(r.problemas.empty(), "problemas em como-jogar.json:" << Juntar(r.problemas));
+    // A pagina da dupla existe, cabe na tela e explica o branco: quem da branco nao pergunta, e
+    // precisa saber como voltar (requisitos-coop-2.md, D19).
+    const int dupla = Manual::PaginaDaDupla(r.paginas);
+    REQUIRE(dupla >= 0);
+    const auto& linhas = r.paginas[static_cast<std::size_t>(dupla)].linhas;
+    CHECK(linhas.size() <= static_cast<std::size_t>(Manual::kLinhasNoMaximo));
+    bool branco = false;
+    for (const auto& linha : linhas) branco = branco || linha.find("branco") != std::string::npos;
+    CHECK(branco);
     CHECK(r.paginas.size() > 0);
     // Quem entra com uma matricula nova ve a pagina das mencoes antes das fases (Game::IrParaASelecao).
     CHECK(Manual::PaginaDasMencoes(r.paginas) >= 0);

@@ -158,10 +158,12 @@ void Battle::Load() {
 
     // 2.
     CriarJogadores();
-    // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start).
+    // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start). Sorteados
+    // so nas materias em que cabem; nas outras, so os que o tutorial da dupla pede.
     if (mJogadores.size() >= 2) {
         const Materias::Materia* m = Materias::Carregadas().Por(mMateria);
-        if (m && Momentos::Cabem(m->orientacao, m->secreta, m->tutorial)) mMomentos = std::make_unique<MomentosDaDupla>(*this, mGame->GetWindowWidth());
+        const bool sorteia = m && Momentos::Cabem(m->orientacao, m->secreta, m->tutorial);
+        mMomentos = std::make_unique<MomentosDaDupla>(*this, mGame->GetWindowWidth(), sorteia);
     }
     CriarChefe();
     CriarOrientador();
@@ -741,6 +743,28 @@ void Battle::LigarOsDois() {
     }
 }
 
+void Battle::ProvocarBranco(const std::size_t quem) {
+    if (mJogadores.size() < 2 || quem > 1 || !mJogadores[quem] || !mBrancos[quem].Forcar()) return;
+    Player& aluno = *mJogadores[quem];
+    Avisar([&](OuvinteDaBatalha& o) { o.AoDarBranco(*this, aluno); });
+    aluno.DefinirDeBranco(true);
+    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("branco.wav", false);
+}
+
+void Battle::SoltarOEstudoEmGrupo() {
+    if (mJogadores.size() < 2) return;
+    mMedidorDaAjuda.Esvaziar();
+    ComecarOEstudoEmGrupo();
+}
+
+void Battle::CancelarOsMomentos() {
+    if (mMomentos) mMomentos->Cancelar();
+}
+
+void Battle::RecomecarABarraDoTempo(const float duracao) {
+    if (mHUD) mHUD->ResetTimeBar(duracao);
+}
+
 std::pair<Vector2, float> Battle::CirculoDoCadeado() const {
     const auto* c = mChefe ? mChefe->GetComponent<CircleColliderComponent>() : nullptr;
     if (!c) return {mChefe ? mChefe->GetPosition() : Vector2::Zero, Cadeado::kFolga};
@@ -833,6 +857,11 @@ void Battle::AtualizarOsMomentos(const float deltaTime) {
 
 void Battle::FecharOCadeado() {
     if (!mCondicao.Ligada(Experimento::Mecanica::Cadeado)) return;
+    FecharOCadeadoAgora();
+}
+
+void Battle::FecharOCadeadoAgora() {
+    if (!mMomentos || mMomentos->AlgumValendo() || mJogadores.size() < 2) return;
     const bool dificil = mNivel == Dificuldade::Nivel::Dificil;
     mMomentos->OCadeado().Fechar(dificil ? Cadeado::kMarcasNoDificil : Cadeado::kMarcas);
     Avisar([&](OuvinteDaBatalha& o) { o.AoFecharOCadeado(*this); });
@@ -843,7 +872,11 @@ void Battle::ComecarOCerco() {
     if (!mCondicao.Ligada(Experimento::Mecanica::Cerco)) return;
     // O visado e quem a mira do professor escolheu (Papeis.h); com os dois revezando, o do sorteio.
     const int foco = FocoDaMira();
-    const std::size_t v = foco >= 0 && foco < 2 ? static_cast<std::size_t>(foco) : mMomentos->PlanoDaFase().visado;
+    ChamarParaAProvaOral(foco >= 0 && foco < 2 ? static_cast<std::size_t>(foco) : mMomentos->PlanoDaFase().visado);
+}
+
+void Battle::ChamarParaAProvaOral(const std::size_t v) {
+    if (!mMomentos || mMomentos->AlgumValendo() || mJogadores.size() < 2 || v > 1 || !mJogadores[v]) return;
     mMomentos->DefinirVisado(v);
     const bool dificil = mNivel == Dificuldade::Nivel::Dificil;
     const SDL_FRect c = GetPlayfieldBounds();
@@ -859,6 +892,7 @@ void Battle::AcabarOCadeado(const Cadeado::Fim fim) {
     const bool aberto = fim == Cadeado::Fim::Aberto;
     Avisar([&](OuvinteDaBatalha& o) { o.AoAcabarOCadeado(*this, aberto); });
     if (!aberto) return;
+    ++mFeitos.cadeadosAbertos;
     // Os dois fizeram a sua parte: o professor fica sem resposta, e o medidor enche dos dois lados.
     const Vector2 onde = CirculoDoCadeado().first;
     mMomentos->DeixarSemResposta();
@@ -876,6 +910,7 @@ void Battle::AcabarOCerco(const Cerco::Fim fim) {
     const bool saiu = fim == Cerco::Fim::Saiu;
     Avisar([&](OuvinteDaBatalha& o) { o.AoAcabarOCerco(*this, visado, saiu); });
     if (saiu) {
+        ++mFeitos.cercosQuebrados;
         // Passou na oral: o professor fica sem resposta, e a ajuda e de quem quebrou o cerco. O valeu
         // sobe de quem saiu, na cor de quem quebrou.
         mMomentos->DeixarSemResposta();
@@ -908,6 +943,7 @@ void Battle::PecaDoCercoQuebrada(const PlayerProjectile& tiro, const int peca, c
 
 void Battle::CortadoPeloFio(const BossProjectile& projetil) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoCortarComOFio(*this); });
+    ++mFeitos.cortes;
     // O corte e dos dois, que seguravam o foco: metade para cada lado do medidor.
     const auto* c = projetil.GetComponent<CircleColliderComponent>();
     const Vector2 onde = c ? c->GetCenter() : projetil.GetPosition();
@@ -920,6 +956,7 @@ void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t ex
     const Player* quem = mJogadores[explicador];
     Player* colega = mJogadores[explicado];
     Avisar([&](OuvinteDaBatalha& o) { o.AoExplicar(*this, *quem, *colega); });
+    ++mFeitos.explicacoes;
     const auto* c = ColisorDe(colega);
     const Vector2 onde = c ? c->GetCenter() : colega->GetPosition();
     EncherOMedidor(explicador, Ajuda::Pontos(Ajuda::Tipo::Explicacao) * fracao, onde);
@@ -1023,6 +1060,17 @@ void Battle::Sinalizar(const Player& quem) {
     if (i < 0 || i > 1) return;
     if (!Comunicacao::PodeSinalizar(mRelogioDaLuta, mUltimoSinal[static_cast<size_t>(i)])) return;
     mUltimoSinal[static_cast<size_t>(i)] = mRelogioDaLuta;
+    // Os dois sinais juntos sao o toca aqui (Comunicacao::Juntos): a festa do tutorial da dupla.
+    const bool toque = Comunicacao::Juntos(mUltimoSinal[0], mUltimoSinal[1]);
+    if (toque) {
+        ++mFeitos.tocaAqui;
+        // Cada toca aqui vale um so: o proximo precisa de dois sinais novos.
+        mUltimoSinal[static_cast<size_t>(1 - i)] = Comunicacao::kNuncaSinalizou;
+        // A palma do resultado, e o dourado entre os dois.
+        const Player* outro = mJogadores[static_cast<size_t>(1 - i)];
+        if (outro) mEfeitos->Faiscar((CentroDoAluno(&quem) + CentroDoAluno(outro)) * 0.5f, Hud::Faisca::Coleta);
+        if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("toque.wav", false);
+    }
     // A medida conta sempre; o experimento sem sinal so nao mostra nem toca.
     Avisar([&](OuvinteDaBatalha& o) { o.AoSinalizar(*this, quem); });
     if (!mCondicao.Ligada(Experimento::Mecanica::Sinal)) return;
@@ -1212,6 +1260,7 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
 
     // Em dupla, o Ponto Extra e do outro, e nao limpa a tela.
     oOutro->Proteger(PontoExtra::kImunidadeDoPresente);
+    ++mFeitos.presentes;
     mDesenhoSobreOsAlunos->Feixe(quemGastou, oOutro);
 
     // A sincronia: os dois juntos, e a onda do solo sai do meio dos dois, alem dos escudos. Com o
@@ -1230,6 +1279,7 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     mUltimoPontoExtra = {PontoExtra::kNuncaGastou, PontoExtra::kNuncaGastou};
     // A medida conta sempre; o experimento sem sincronia so nao solta a onda.
     Avisar([&](OuvinteDaBatalha& o) { o.AoSincronizar(*this); });
+    ++mFeitos.sincronias;
     if (!mCondicao.Ligada(Experimento::Mecanica::Sincronia)) return;
     const auto* a = ColisorDe(quemGastou);
     const auto* b = ColisorDe(oOutro);

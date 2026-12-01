@@ -9,5 +9,17 @@
     "animacaoInicial": "Acesa",
     "escala": 0.8,
     "ordemDeDesenho": 90
+  },
+
+  // A do fio, no tutorial da dupla (TutorialDaDupla.h): a mesma bolinha, maior e com o contorno
+  // vermelho - a que pode ser desfeita, pela Duvida ou pelo fio entre os dois.
+  "BolaDoFio": {
+    "sprite": "Teachers/Projectiles/DPIBHGenericoBola.png",
+    "dados":  "Teachers/Projectiles/DPIBHGenericoBola.json",
+    "animacoes": { "Acesa": [0, 1] },
+    "animacaoInicial": "Acesa",
+    "escala": 1.1,
+    "ordemDeDesenho": 90,
+    "derrubavel": true
   }
 }

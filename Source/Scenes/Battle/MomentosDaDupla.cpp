@@ -22,8 +22,8 @@ namespace {
     SDL_Color Cor(const Hud::Rgb c, const Uint8 alfa) { return SDL_Color{c.r, c.g, c.b, alfa}; }
 }
 
-MomentosDaDupla::MomentosDaDupla(Scene& cena, const int larguraDaTela)
-    : mCena(cena), mLargura(static_cast<float>(larguraDaTela)) {}
+MomentosDaDupla::MomentosDaDupla(Scene& cena, const int larguraDaTela, const bool sorteia)
+    : mCena(cena), mLargura(static_cast<float>(larguraDaTela)), mSorteia(sorteia) {}
 
 void MomentosDaDupla::TrocarDeFase(const std::uint32_t semente, const std::string& estado) {
     mCadeado.Cancelar();
@@ -31,7 +31,7 @@ void MomentosDaDupla::TrocarDeFase(const std::uint32_t semente, const std::strin
     mTempoNaFase = 0.0f;
     const int ordem = Momentos::Ordem(estado);
     const int vez = ordem >= 1 && ordem <= 3 ? mVezes[static_cast<std::size_t>(ordem)]++ : 0;
-    mPlano = Momentos::DaFase(semente, ordem, vez);
+    mPlano = mSorteia ? Momentos::DaFase(semente, ordem, vez) : Momentos::Plano{};
     mComecou = mPlano.tipo == Momentos::Tipo::Nenhum;
 }
 
@@ -74,6 +74,9 @@ void MomentosDaDupla::Arco(const Vector2 centro, const float raio, const float d
 void MomentosDaDupla::Desenhar(const float deltaTime, const Vector2 professor, const float raioDoCadeado,
                                const std::vector<Player*>& alunos) {
     if (alunos.size() < 2) return;
+    const bool algo = mCadeado.Fechado() || mCerco.Ativo() || SemResposta();
+    // Sem nada na tela, nem nasce: a luta sem momentos fica igual a de antes deles.
+    if (!mLinhas && !algo) return;
     if (!mLinhas) {
         auto ator = std::make_unique<Actor>(&mCena);
         mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdem);

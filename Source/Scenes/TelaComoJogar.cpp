@@ -137,15 +137,19 @@ void TelaComoJogar::MostrarAsMencoes(const bool mostrar) {
 
 void TelaComoJogar::Load() {
 
-    // Na entrada de uma matricula nova, so as mencoes. Sem a pagina delas, direto para as fases.
+    // Na entrada de uma matricula nova, so as mencoes; depois do tutorial da dupla, so a pagina da
+    // dupla. Sem a pagina, direto para as fases.
     mDaEntrada = mGame->TirarManualDaEntrada();
+    const bool daDupla = mGame->TirarManualDaDupla();
     if (mDaEntrada) {
-        const int mencoes = Manual::PaginaDasMencoes(Manual::Carregado().paginas);
-        if (mencoes < 0) {
+        const int dupla = daDupla ? Manual::PaginaDaDupla(Manual::Carregado().paginas) : -1;
+        const int pagina = dupla >= 0 ? dupla : Manual::PaginaDasMencoes(Manual::Carregado().paginas);
+        if (pagina < 0) {
             mGame->RequestSceneChange(SceneType::StageSelect);
             return;
         }
-        mPagina = mencoes;
+        mPagina = pagina;
+        mEntradaDaDupla = dupla >= 0;
     }
 
     CriarFundoDoCorredor(*this);
@@ -155,7 +159,8 @@ void TelaComoJogar::Load() {
     const float meio = largura / 2.0f;
     const float topo = altura * kTopoDaPlaca;
 
-    Texto(mDaEntrada ? "ANTES DE COMEÇAR: AS MENÇÕES" : "COMO JOGAR", meio, topo / 2.0f, 52, 1000);
+    Texto(!mDaEntrada ? "COMO JOGAR" : mEntradaDaDupla ? "ANTES DE COMEÇAR: EM DUPLA" : "ANTES DE COMEÇAR: AS MENÇÕES",
+          meio, topo / 2.0f, 52, 1000);
 
     auto placa = std::make_unique<Actor>(this);
     placa->SetPosition(Vector2(meio, topo + kAlturaDaPlaca / 2.0f));

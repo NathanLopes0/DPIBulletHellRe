@@ -52,7 +52,7 @@ namespace Simulacao {
         return !batalha.empty() || semente || variacao || passo > 0.0f || piloto != Piloto::Nenhum ||
                atira || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
-               !estado.empty() || ajuste >= 0;
+               !estado.empty() || ajuste >= 0 || !tutorial.empty();
     }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
@@ -223,6 +223,13 @@ namespace Simulacao {
             else if (a == "--cena") { valor(c.cena); }
             else if (a == "--atividades") { valor(c.atividades); }
             else if (a == "--estado") { valor(c.estado); }
+            else if (a == "--tutorial") {
+                if (!valor(c.tutorial)) continue;
+                if (c.tutorial != "solo" && c.tutorial != "dupla" && c.tutorial != "os-dois") {
+                    problema(a + " precisa ser solo, dupla ou os-dois");
+                    c.tutorial.clear();
+                }
+            }
             else if (a == "--fotos-em") { valor(c.pastaDasFotos); }
             else if (a == "--dificil") { c.dificil = true; }
             else if (a == "--ajuste") {

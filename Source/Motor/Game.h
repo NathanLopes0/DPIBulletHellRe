@@ -224,9 +224,22 @@ public:
     /// O fim da entrada: a selecao de fases - ou, se alguem entrou pela primeira vez, antes a pagina
     /// das mencoes, que leva a selecao.
     void IrParaASelecao();
-    /// O tutorial (INF 191) acabou, ou foi abandonado pela pausa: a pagina das mencoes, e dali as
-    /// materias - o resto da primeira entrada.
+    /// O tutorial (INF 191) acabou, ou foi abandonado pela pausa: a pagina das mencoes (ou a da dupla,
+    /// depois do tutorial da dupla), e dali as materias - o resto da entrada.
     void DepoisDoTutorial();
+
+    /// As partes do tutorial que vai comecar (o professor generico pergunta): a de sempre, para quem e
+    /// novo, e a da dupla (TutorialDaDupla.h), para a dupla em que alguem ainda nao a fez.
+    struct PartesDoTutorial {
+        bool solo = true;
+        bool dupla = false;
+    };
+    [[nodiscard]] PartesDoTutorial PartesDoTutorialAgora() const { return mPartesDoTutorial; }
+    /// A atividade de quem ja fez o tutorial da dupla (requisitos-coop-2.md, D25): uma vez por
+    /// matricula, como a revelacao da secreta; o visitante nao grava.
+    static constexpr const char* kTutorialDaDupla = "dupla@tutorial";
+    /// Se o manual abre na pagina da dupla (depois do tutorial da dupla). O pedido e tirado ao ler.
+    [[nodiscard]] bool TirarManualDaDupla();
     /// Se o aluno que esta entrando ainda nao passou na primeira materia do curso (a INF 110): ele
     /// escolhe entre personalizar a personagem e jogar agora (EscolhaDoComeco).
     [[nodiscard]] bool PrecisaEscolherOComeco() const;
@@ -353,6 +366,10 @@ private:
     bool mEditandoPersonagem = false;
     bool mMencoesAntesDaSelecao = false;
     bool mManualDaEntrada = false;
+    bool mManualDaDupla = false;
+    PartesDoTutorial mPartesDoTutorial;
+    /// Se a dupla em campo precisa do tutorial dela: alguem com matricula ainda nao o fez.
+    [[nodiscard]] bool PrecisaDoTutorialDaDupla() const;
     bool mCodigoSecreto = false;
     /// Grava o atalho das secretas na ficha de todos em jogo, se o codigo secreto entrou.
     void LevarOCodigoSecreto();

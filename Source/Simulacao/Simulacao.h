@@ -50,6 +50,8 @@ namespace Simulacao {
         std::string atividades;       ///< --atividades "virada,podio": com --candidatos, as horas que o aluno ja tem
         bool dificil = false;         ///< --dificil; sem ele, Normal
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")
+        std::string tutorial;         ///< --tutorial solo|dupla|os-dois: as partes do tutorial (INF 191); sem
+                                      ///< ele, em dupla, as duas, e sozinho, a de sempre
 
         // ---- O sorteio ----
         std::optional<unsigned> semente;    ///< --semente: o sorteador global; sem ela, o relogio

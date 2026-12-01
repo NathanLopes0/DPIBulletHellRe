@@ -4,11 +4,13 @@
 
 #pragma once
 
+#include <array>
 #include <string>
 #include <vector>
 
 #include "../Boss.h"
 #include "../../../Attacks/Tutorial.h"
+#include "../../../Attacks/TutorialDaDupla.h"
 
 class DrawLinhasComponent;
 class EtiquetaDeCodigo;
@@ -106,4 +108,33 @@ private:
                   SDL_Color cor = SDL_Color{255, 255, 255, 255}, float y = 0.0f);
     /// Onde o Ponto Extra de cada aluno caiu, na etapa dele: a seta aponta para la.
     std::vector<Vector2> mOndeDoPontoExtra;
+
+    // ---- A parte da dupla (TutorialDaDupla.h, requisitos-coop-2.md D25) ----
+    /// As partes desta prova (Game::PartesDoTutorial), decididas no primeiro quadro de luta: so a de
+    /// sempre, so a da dupla, ou as duas em seguida.
+    bool mPartesDecididas = false;
+    bool mComDupla = false;
+    /// A parte da dupla esta correndo: o relogio dela, a etapa e o que a dupla fez desde que a etapa
+    /// comecou (Battle::Feitos, menos o que ja tinha feito antes).
+    bool mNaDupla = false;
+    float mTempoDaDupla = 0.0f;
+    TutorialDaDupla::Etapa mEtapaDaDupla = TutorialDaDupla::Etapa::Chegada;
+    TutorialDaDupla::Desempenho mDesempenhoDaDupla;
+    TutorialDaDupla::Desempenho mFeitosNoComeco;
+    float mProximoTiroDaDupla = Tutorial::kPrimeiroTiro;
+    /// Quando o professor puxa o momento da etapa - e de novo, se a dupla nao conseguiu.
+    float mProximoMomento = TutorialDaDupla::kComecoDoMomento;
+    /// Quem ficou sem Ponto Extra no presente e na resposta ganha outro depois disto.
+    std::array<float, 2> mRecargaDoPresente{};
+    bool mLimpouNaDupla = false;
+    void DecidirAsPartes();
+    void ComecarADupla();
+    void ComecarEtapaDaDupla(TutorialDaDupla::Etapa e);
+    void AndarADupla(float deltaTime);
+    /// O cerco, o branco e o cadeado: o professor os puxa na etapa deles.
+    void PuxarOMomento();
+    void MostrarADupla(float te, bool noComputador, const std::vector<Player*>& alunos);
+    /// O tracejado de 'de' a 'ate', andando para la, e a ponta.
+    void Tracejado(Vector2 de, Vector2 ate, float te, SDL_Color cor);
+    [[nodiscard]] TutorialDaDupla::Desempenho FeitosAgora() const;
 };

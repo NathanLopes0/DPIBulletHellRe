@@ -90,3 +90,20 @@ TEST_CASE("Manual: a pagina que a matricula nova ve antes das fases e a das menc
     const auto semMencoes = LerManual(R"({"paginas":[{"titulo":"Objetivo","linhas":["a"]}]})");
     CHECK(PaginaDasMencoes(semMencoes.paginas) == -1);
 }
+
+TEST_CASE("Manual: a pagina da dupla e a que a dupla ve depois do tutorial dela, com as linhas de sempre") {
+    const auto lido = LerManual(R"({"paginas":[
+        {"titulo":"Objetivo","linhas":["a"]},
+        {"titulo":"Em dupla","mostrar":"dupla","linhas":["b","c"]},
+        {"titulo":"As mencoes","mostrar":"mencoes"} ]})");
+    REQUIRE(lido.paginas.size() == 3);
+    CHECK(lido.paginas[1].dupla);
+    CHECK_FALSE(lido.paginas[1].mencoes);
+    CHECK(lido.paginas[1].linhas.size() == 2);
+    CHECK(PaginaDaDupla(lido.paginas) == 1);
+    CHECK(PaginaDasMencoes(lido.paginas) == 2);
+    CHECK(PaginaDaDupla({}) == -1);
+    // Sem linhas, a da dupla nao serve: e uma pagina de texto.
+    const auto vazia = LerManual(R"({"paginas":[{"titulo":"Em dupla","mostrar":"dupla"}]})");
+    CHECK(vazia.paginas.empty());
+}

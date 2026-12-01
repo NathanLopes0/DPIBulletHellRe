@@ -99,3 +99,17 @@ TEST_CASE("Branco: os dois de branco, juntos, se lembram devagar, e Acabar tira 
     b.Acabar(agoraA + 1.0f);
     CHECK_FALSE(b.DeBranco());
 }
+
+TEST_CASE("Branco: o tutorial forca o branco, mesmo na calma, e quem ja esta de branco continua") {
+    Estado e;
+    CHECK(e.Forcar());
+    CHECK(e.DeBranco());
+    CHECK(e.Resto() == doctest::Approx(1.0f));
+    CHECK_FALSE(e.Forcar());
+    e.Acabar(2.0f);
+    CHECK_FALSE(e.DeBranco());
+    // Na calma, os erros nao dao branco, mas o tutorial da.
+    CHECK_FALSE(e.Errou(2.5f));
+    CHECK(e.Forcar());
+    CHECK(e.DeBranco());
+}

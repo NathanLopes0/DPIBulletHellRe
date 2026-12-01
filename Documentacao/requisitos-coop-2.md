@@ -308,6 +308,40 @@ como a revelação da secreta: uma vez por matrícula, e o visitante não grava.
 Cada etapa acaba antes do tempo quando a dupla já mostrou o que ela ensina, como
 no tutorial do solo.
 
+Na implementação (`Attacks/TutorialDaDupla.h`, no `Generico`):
+
+- as etapas têm, no máximo, 3, 14, 14, 16, 16, 16, 16, 6 e 6 s (a chegada, as
+  sete e o fim), e nenhuma passa antes de 3 s, para o desenho dela ser visto. O
+  professor puxa o momento de cada uma (o cerco, o branco, o cadeado) 1 s depois
+  de ela começar, e de novo a cada vez que a dupla não consegue, até a etapa
+  acabar; o momento de uma etapa não invade a seguinte;
+- o presente e a resposta dão um Ponto Extra a quem não tem, e de novo 1,5 s
+  depois de cada gasto: a dupla pode tentar quantas vezes quiser;
+- a etapa juntos tem a chuva vermelha dela (`fio`, a `BolaDoFio` de
+  `generico/projeteis.json`, com o contorno de sempre); as outras, uma garoa
+  rala (`garoa`), para haver o que desviar;
+- a festa solta o estudo em grupo cheio ou não, e o toca aqui é o de sempre:
+  os dois Botões 3 juntos (`Comunicacao::Juntos`), que agora valem na batalha
+  também;
+- o que a dupla fez vem da batalha (`Battle::Feitos`), e o professor pede o que
+  precisa por ela (`ProvocarBranco`, `ChamarParaAProvaOral`,
+  `FecharOCadeadoAgora`, `SoltarOEstudoEmGrupo`). No tutorial os momentos nunca
+  saem do sorteio: só os que ele pede;
+- a entrada: `Game::IrParaASelecao` leva ao tutorial quem é novo (a parte de
+  sempre) e a dupla em que alguém com matrícula ainda não tem `dupla@tutorial`
+  (a parte da dupla) — as duas, uma depois da outra, na mesma prova. O
+  visitante não pede o tutorial, como não pede o de sempre: no gabinete, cada
+  partida de dois visitantes seria um tutorial inteiro; ele o faz junto com o
+  colega que pede. No fim (ou abandonado
+  pela pausa), a atividade vai para a ficha dos dois, e o manual abre na página
+  nova **Em dupla** (`"mostrar": "dupla"` em `como-jogar.json`), com o branco, o
+  fio, a turma, o cadeado, a prova oral e o medidor em oito linhas.
+
+Com os pilotos da simulação (`--batalha 17 --jogadores 2 --tutorial dupla`), o
+cerco, o branco e o cadeado passam antes do tempo — o piloto parceiro sabe
+fazê-los —, e o presente, a resposta, o fio e a festa passam pelo tempo, porque
+o piloto não gasta Ponto Extra, não segura o foco nem dá sinal.
+
 ## 3. A medição
 
 O `tentativas.csv` passa ao **formato 6**, com as colunas no fim (dados-das-tentativas.md):

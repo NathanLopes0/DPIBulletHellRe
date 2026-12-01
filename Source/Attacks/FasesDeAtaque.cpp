@@ -96,8 +96,9 @@ namespace {
                                                 "bloco", "fagulha", "retorno", "sprite", "colisor", "disquete",
                                                 "botao", "credito", "vermelho", "azul",
                                                 // O professor generico do tutorial: o tiro mirado e a
-                                                // chuva cheia (a chuva e o anel ja existiam).
-                                                "mirado", "cheia",
+                                                // chuva cheia (a chuva e o anel ja existiam); e, no da
+                                                // dupla, a garoa e a chuva vermelha do fio.
+                                                "mirado", "cheia", "garoa", "fio",
                                                 // O Lucas: a <div> (a peca que machuca), a regra de
                                                 // CSS ou de JavaScript, o leque de tags, o anel do
                                                 // setInterval, a explosao do setTimeout, o revide do

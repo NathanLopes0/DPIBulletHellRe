@@ -63,6 +63,7 @@ namespace Comunicacao {
 
     /// No resultado da dupla aprovada, os dois apertando o Botao 3 com ate esta diferenca e o toca
     /// aqui: os avatares pulam e o sucesso estoura em dourado entre eles. Cabe um "um, dois, tres!".
+    /// Na batalha tambem: os dois sinais juntos (Battle::Sinalizar), a festa do tutorial da dupla.
     constexpr float kJanelaDoToque = 0.5f;
 
     /// Entre dois toca aqui: comemorar de novo vale, martelar o botao nao.

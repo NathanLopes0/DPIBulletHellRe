@@ -991,20 +991,44 @@ void Game::AvancarEntrada() {
 }
 
 void Game::IrParaASelecao() {
-    if (mMencoesAntesDaSelecao) {
+    // Quem e novo faz o tutorial de sempre; a dupla em que alguem ainda nao fez o dela, o da dupla -
+    // os dois, um depois do outro, na mesma prova (requisitos-coop-2.md, D25).
+    const bool novo = mMencoesAntesDaSelecao;
+    const bool dupla = PrecisaDoTutorialDaDupla();
+    if (novo || dupla) {
         mMencoesAntesDaSelecao = false;
-        // Primeiro a fase tutorial, com o professor generico (Generico.h); dela, as mencoes.
+        // A fase tutorial, com o professor generico (Generico.h); dela, o manual.
         const int tutorial = Materias::Carregadas().Tutorial();
         if (tutorial >= 0) {
+            mPartesDoTutorial = PartesDoTutorial{novo, dupla};
             mSelectedStage = tutorial;
             RequestSceneChange(Scene::SceneType::Battle);
             return;
         }
-        mManualDaEntrada = true;
-        RequestSceneChange(Scene::SceneType::ComoJogar);
-        return;
+        if (novo) {
+            mManualDaEntrada = true;
+            RequestSceneChange(Scene::SceneType::ComoJogar);
+            return;
+        }
     }
     RequestSceneChange(Scene::SceneType::StageSelect);
+}
+
+bool Game::PrecisaDoTutorialDaDupla() const {
+    if (mSessoes.size() < 2) return false;
+    // Como o de sempre, o tutorial da dupla e de quem tem matricula: o visitante nao o pede (no
+    // gabinete, cada partida de dois visitantes seria um tutorial inteiro), mas o faz junto com o
+    // colega que pede.
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        if (ProgressoEGravado(i) && mSessoes[i].progresso.Atividades().count(kTutorialDaDupla) == 0) return true;
+    }
+    return false;
+}
+
+bool Game::TirarManualDaDupla() {
+    const bool era = mManualDaDupla;
+    mManualDaDupla = false;
+    return era;
 }
 
 bool Game::PrecisaEscolherOComeco() const {
@@ -1014,6 +1038,15 @@ bool Game::PrecisaEscolherOComeco() const {
 }
 
 void Game::DepoisDoTutorial() {
+    // O tutorial da dupla vai para a ficha dos dois, uma vez por matricula (o visitante nao grava) -
+    // mesmo abandonado pela pausa, como o de sempre. E o manual abre na pagina da dupla.
+    if (mPartesDoTutorial.dupla) {
+        for (size_t i = 0; i < mSessoes.size(); ++i) {
+            if (mSessoes[i].progresso.RegistrarAtividade(kTutorialDaDupla) && ProgressoEGravado(i)) GravarFicha(i);
+        }
+        mManualDaDupla = true;
+    }
+    mPartesDoTutorial = PartesDoTutorial{};
     // A selecao nao abre na materia escondida: o foco volta ao comeco da grade.
     mSelectedStage = 0;
     mMateriaEmFoco = -1;

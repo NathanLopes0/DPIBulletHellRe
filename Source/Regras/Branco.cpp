@@ -43,6 +43,14 @@ namespace Branco {
         return Fim::Nao;
     }
 
+    bool Estado::Forcar() {
+        if (DeBranco()) return false;
+        mResto = kDuracao;
+        mExplicacao = 0.0f;
+        mQuantos = 0;
+        return true;
+    }
+
     void Estado::Acabar(const float agora) {
         if (DeBranco()) Sair(agora);
     }

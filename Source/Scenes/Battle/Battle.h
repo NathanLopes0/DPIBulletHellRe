@@ -212,9 +212,34 @@ public:
     /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto (Juntos.h).
     [[nodiscard]] bool NaTurma(const Player* quem) const;
 
-    /// O cadeado duplo e a prova oral (MomentosDaDupla.h): so na dupla, e so nas materias em que eles
-    /// cabem (Momentos::Cabem). Nada, fora disso.
+    /// O cadeado duplo e a prova oral (MomentosDaDupla.h): so na dupla. Sorteados so nas materias em
+    /// que cabem (Momentos::Cabem); nas outras, so os que o tutorial da dupla pede.
     [[nodiscard]] const MomentosDaDupla* MomentosEmCampo() const { return mMomentos.get(); }
+
+    // ---- O tutorial da dupla (TutorialDaDupla.h, no professor generico) ----
+    /// O que a dupla ja fez nesta luta: o tutorial passa as etapas olhando para isto.
+    struct FeitosDaDupla {
+        int presentes = 0;        ///< Pontos Extras dados ao parceiro
+        int sincronias = 0;
+        int cercosQuebrados = 0;  ///< provas orais em que o visado saiu
+        int explicacoes = 0;
+        int cortes = 0;           ///< questoes desfeitas pelo fio
+        int cadeadosAbertos = 0;
+        int tocaAqui = 0;         ///< os dois Botoes 3 juntos (Comunicacao::Juntos)
+    };
+    [[nodiscard]] const FeitosDaDupla& Feitos() const { return mFeitos; }
+    /// O branco em 'quem', agora, sem os erros (Branco::Estado::Forcar).
+    void ProvocarBranco(std::size_t quem);
+    /// A prova oral de 'visado', agora: sem o sorteio e sem a mira (nada se outro momento vale).
+    void ChamarParaAProvaOral(std::size_t visado);
+    /// O cadeado duplo, agora (nada se outro momento vale).
+    void FecharOCadeadoAgora();
+    /// O medidor cheio de uma vez: o estudo em grupo.
+    void SoltarOEstudoEmGrupo();
+    /// O cadeado e o cerco em curso somem, sem premio nem castigo.
+    void CancelarOsMomentos();
+    /// A barra do tempo recomeca com 'duracao' segundos: a parte da dupla do tutorial tem a dela.
+    void RecomecarABarraDoTempo(float duracao);
 
     void EncerrarBatalha(bool aprovado);
 
@@ -378,6 +403,7 @@ private:
 
     // ---- O cadeado duplo, a prova oral e o professor sem resposta (requisitos-coop-2.md, 2.6 e 2.7) ----
     std::unique_ptr<MomentosDaDupla> mMomentos;
+    FeitosDaDupla mFeitos;
     /// Antes das colisoes: a parede do cerco no visado, e o cadeado e o cerco deste quadro para elas.
     void PrepararOsMomentos();
     /// Depois das colisoes: o tempo, os fins, o comeco do momento da fase e o desenho.

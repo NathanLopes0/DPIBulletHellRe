@@ -32,7 +32,9 @@ class Scene;
 /// No aviso, o contorno pisca em branco. Sozinho, nada disso acontece.
 class MomentosDaDupla {
 public:
-    MomentosDaDupla(Scene& cena, int larguraDaTela);
+    /// 'sorteia': os momentos saem do sorteio de cada fase (Momentos::Cabem). Sem ele - o tutorial,
+    /// o TCC, a secreta -, so os que alguem pede (o tutorial da dupla).
+    MomentosDaDupla(Scene& cena, int larguraDaTela, bool sorteia);
 
     // ---- O relogio ----
     /// Uma fase nova: o que estava valendo some sem premio, e sai o plano dela (Momentos::DaFase).
@@ -60,6 +62,12 @@ public:
 
     /// A luta acabou: tudo some, sem premio nem castigo.
     void Encerrar();
+    /// O cadeado e o cerco em curso somem, sem premio nem castigo (a etapa do tutorial mudou). O
+    /// professor sem resposta continua.
+    void Cancelar() {
+        mCadeado.Cancelar();
+        mCerco.Cancelar();
+    }
 
     // ---- O desenho ----
     /// Um quadro: o cadeado em volta de 'professor', de raio 'raioDoCadeado'; o cerco; e o professor
@@ -79,6 +87,7 @@ private:
 
     Scene& mCena;
     float mLargura = 0.0f;
+    bool mSorteia = true;
     DrawLinhasComponent* mLinhas = nullptr;
     Cadeado::Estado mCadeado;
     Cerco::Estado mCerco;

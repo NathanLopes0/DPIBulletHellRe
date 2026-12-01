@@ -42,6 +42,10 @@ namespace Branco {
         /// juntos saem no mesmo quadro). Sem branco, nada.
         void Acabar(float agora);
 
+        /// Da o branco agora, sem os erros e mesmo na calma: o tutorial da dupla o provoca para o
+        /// parceiro aprender a explicar. Devolve se deu (quem ja esta de branco continua).
+        bool Forcar();
+
         [[nodiscard]] bool DeBranco() const { return mResto > 0.0f; }
         /// O que falta para o branco passar sozinho, de 1 (acabou de dar) a 0: o anel que se esvazia.
         [[nodiscard]] float Resto() const { return mResto / kDuracao; }

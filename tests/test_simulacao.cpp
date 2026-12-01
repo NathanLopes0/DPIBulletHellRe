@@ -260,3 +260,13 @@ TEST_CASE("Simulacao: na prova oral dele, o piloto espera a brecha, alinha com e
     d.deBranco = true;
     CHECK((AlvoNaDupla(d, Vector2(600.0f, 690.0f), true) - centro).Length() > cerco.Raio());
 }
+
+TEST_CASE("Simulacao: --tutorial escolhe as partes do tutorial, e so as que existem") {
+    CHECK(Ler({"--tutorial", "dupla"}).tutorial == "dupla");
+    CHECK(Ler({"--tutorial", "solo"}).tutorial == "solo");
+    CHECK(Ler({"--tutorial", "os-dois"}).tutorial == "os-dois");
+    CHECK(Ler({"--tutorial", "dupla"}).Ativa());
+    std::vector<std::string> problemas;
+    CHECK(Ler({"--tutorial", "trio"}, &problemas).tutorial.empty());
+    CHECK(problemas.size() == 1);
+}
