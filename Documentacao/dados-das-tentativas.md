@@ -108,6 +108,15 @@ o bônus do raspão. O que só existe na dupla fica **vazio** no solo.
 | `sincronias` | Desde o formato 3. Na dupla, quantas vezes os dois gastaram o Ponto Extra **juntos** — com até meio segundo de diferença (`PontoExtra::kJanelaDaSincronia`). A mesma nas duas linhas. |
 | `sinais` | Desde o formato 4. Na dupla, os sinais que **este** aluno deu ao parceiro com o Botão 3 (um por aperto, com um segundo de espera entre dois; fora do TCC). |
 | `ajuste` | Desde o formato 5. O degrau do **ajuste automático de dificuldade** desta tentativa (`Regras/Ajuste.h`): `0` é a prova de sempre; `1` e `2` vêm depois de 2 e 4 reprovações seguidas numa matéria ainda não aprovada, no Normal, com os tiros 6% e 12% mais lentos e a perda por acerto 15% e 30% menor. Na dupla, o menor dos dois, e o mesmo nas duas linhas. `0` também com `sem-ajuste`. Para comparar notas entre alunos, separe por esta coluna. |
+| `convites` | Desde o formato 6, e daqui para baixo só na dupla (vazio no solo). As vezes que o **anel da resposta** acendeu no parceiro: um aluno gastou o Ponto Extra e o outro podia responder (requisitos-coop-2.md, D17). Da tentativa: o mesmo nas duas linhas. |
+| `estudos_em_grupo` | As vezes que o **medidor da dupla** encheu e soltou o estudo em grupo (D18). Da tentativa. |
+| `cadeados`, `cadeados_abertos` | Os **cadeados duplos** que o professor fechou, e os que os dois abriram a tempo (D22). Da tentativa. `0` nas matérias sem os momentos (o TCC, a INF 216) e com `sem-cadeado`. |
+| `cercos`, `cercos_quebrados` | As **provas orais**, e as que o visado passou, saindo pela brecha (D23). Da tentativa. `0` nas matérias sem os momentos e com `sem-cerco`. |
+| `brancos` | As vezes que **este** aluno deu branco: três erros em seis segundos (D19). Contados mesmo com `sem-branco`, em que o branco não acontece. |
+| `explicacoes` | As vezes que **este** aluno explicou a matéria ao colega de branco — ou se lembrou com ele, os dois de branco (D19, D20). |
+| `cortes_do_fio` | As questões que o **fio da explicação** desfez enquanto os dois seguravam o foco (D21). O fio é dos dois: o mesmo número nas duas linhas. |
+| `duvidas_da_turma` | As Dúvidas da **turma** deste aluno (os dois a até 70 px) que acertaram o professor, e ele ouviu (D21). |
+| `pecas_do_cerco` | As peças do cerco do colega que **este** aluno quebrou (D23). |
 
 ## `tentativas_fases.csv`
 
@@ -195,6 +204,13 @@ variável do estudo —, o gabinete abre com `--condicao` (ver `gabinete.md`):
 | `sem-sinal` | O Botão 3 não mostra o anel nem toca o som na batalha em dupla. Os `sinais` continuam contados. |
 | `sem-toque` | No resultado da dupla aprovada, o Botão 3 dos dois não faz os avatares pularem, nem estoura, nem toca a palma, e o rodapé não ensina. Os toques continuam contados em `tentativas_toques.csv`. |
 | `sem-ajuste` | O ajuste automático de dificuldade não entra: quem vem reprovando joga a prova de sempre, e a coluna `ajuste` fica em `0`. As reprovações seguidas continuam contadas na ficha. |
+| `sem-convite` | O anel da resposta não aparece, e a sincronia volta a pedir meio segundo combinado. Os `convites` continuam contados. |
+| `sem-medidor` | O medidor da dupla e o estudo em grupo somem. Os `estudos_em_grupo` ficam em `0`; as ajudas continuam contadas nas colunas delas. |
+| `sem-branco` | Ninguém dá branco. Os `brancos` continuam contados: é quando teria dado. |
+| `sem-fio` | O fio entre os dois não aparece nem desfaz nada. |
+| `sem-turma` | As Dúvidas de perto saem as de sempre, valendo o de sempre. |
+| `sem-cadeado` | O professor não fecha o cadeado duplo. |
+| `sem-cerco` | O professor não chama para a prova oral. |
 | `sem-titulos` | No resultado da dupla, a parte de cada aluno volta a ser uma linha só, com os números lado a lado, sem o título do que cada um mais fez ("quem mais cobriu"...). Os títulos não vão para o CSV: saem das colunas de acertos, coberturas e acertos sofridos de cada aluno (`Devolutiva::Titulos`). |
 
 Sem `--condicao` (ou com `--condicao normal`), tudo funciona como sempre, e a

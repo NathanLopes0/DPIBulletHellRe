@@ -31,6 +31,18 @@ public:
     void AoSincronizar(Battle& b) override;
     void AoSinalizar(Battle& b, const Player& aluno) override;
     void AoTocarAqui(Battle& b) override;
+    // A dupla da parte 2 (formato 6).
+    void AoConvidar(Battle& b, const Player& quemGastou) override;
+    void AoEstudarEmGrupo(Battle& b) override;
+    void AoDarBranco(Battle& b, const Player& aluno) override;
+    void AoExplicar(Battle& b, const Player& quemExplicou, const Player& explicado) override;
+    void AoCortarComOFio(Battle& b) override;
+    void AoPerguntarEmTurma(Battle& b, const Player& aluno) override;
+    void AoFecharOCadeado(Battle& b) override;
+    void AoAcabarOCadeado(Battle& b, bool aberto) override;
+    void AoComecarOCerco(Battle& b, const Player& visado) override;
+    void AoQuebrarOCerco(Battle& b, const Player& aluno) override;
+    void AoAcabarOCerco(Battle& b, const Player& visado, bool saiu) override;
     void AoTerminar(Battle& b, Tentativas::Resultado resultado, bool ultimaFaseCompleta) override;
 
 private:

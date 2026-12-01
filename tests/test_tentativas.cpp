@@ -177,6 +177,55 @@ TEST_CASE("Tentativas: o formato 2 mede a dupla, e o que so existe nela fica vaz
     CHECK(Coluna(cabDasFases, LinhasDasFases(t)[1], "coberturas").empty());
 }
 
+TEST_CASE("Tentativas: o formato 6 mede a dupla da parte 2, no fim, e no solo fica vazio") {
+    Tentativa t = UmaDupla();
+    t.convites = 4;
+    t.estudosEmGrupo = 2;
+    t.cadeados = 3;
+    t.cadeadosAbertos = 2;
+    t.cercos = 2;
+    t.cercosQuebrados = 1;
+    t.jogadores[0].brancos = 1;
+    t.jogadores[1].explicacoes = 1;
+    t.jogadores[0].cortesDoFio = 6;
+    t.jogadores[1].cortesDoFio = 6;
+    t.jogadores[1].duvidasDaTurma = 40;
+    t.jogadores[1].pecasDoCerco = 3;
+    const std::string cab = CabecalhoDasTentativas();
+    // As colunas novas vem depois do ajuste, a ultima do formato 5.
+    REQUIRE(cab.find(",ajuste,convites,estudos_em_grupo,cadeados,cadeados_abertos,cercos,cercos_quebrados,"
+                     "brancos,explicacoes,cortes_do_fio,duvidas_da_turma,pecas_do_cerco") != std::string::npos);
+    CHECK(kVersaoDoFormato == 6);
+    auto linhas = LinhasDaTentativa(t, {1, 1});
+    // As da tentativa sao as mesmas nas duas linhas.
+    for (const auto& linha : linhas) {
+        CHECK(Coluna(cab, linha, "convites") == "4");
+        CHECK(Coluna(cab, linha, "estudos_em_grupo") == "2");
+        CHECK(Coluna(cab, linha, "cadeados") == "3");
+        CHECK(Coluna(cab, linha, "cadeados_abertos") == "2");
+        CHECK(Coluna(cab, linha, "cercos") == "2");
+        CHECK(Coluna(cab, linha, "cercos_quebrados") == "1");
+    }
+    // As do aluno, de cada um.
+    CHECK(Coluna(cab, linhas[0], "brancos") == "1");
+    CHECK(Coluna(cab, linhas[1], "brancos") == "0");
+    CHECK(Coluna(cab, linhas[1], "explicacoes") == "1");
+    CHECK(Coluna(cab, linhas[0], "cortes_do_fio") == "6");
+    CHECK(Coluna(cab, linhas[1], "duvidas_da_turma") == "40");
+    CHECK(Coluna(cab, linhas[0], "duvidas_da_turma") == "0");
+    CHECK(Coluna(cab, linhas[1], "pecas_do_cerco") == "3");
+    CHECK(Coluna(cab, linhas[1], "formato") == "6");
+    // No solo nada disso existe: vazio, e nao zero.
+    t.jogadores.resize(1);
+    linhas = LinhasDaTentativa(t, {1});
+    for (const char* nome : {"convites", "estudos_em_grupo", "cadeados", "cadeados_abertos", "cercos",
+                             "cercos_quebrados", "brancos", "explicacoes", "cortes_do_fio", "duvidas_da_turma",
+                             "pecas_do_cerco"}) {
+        CAPTURE(nome);
+        CHECK(Coluna(cab, linhas[0], nome).empty());
+    }
+}
+
 TEST_CASE("Tentativas: o formato novo so acrescenta colunas no fim, e o arquivo antigo ganha o cabecalho novo") {
     // O cabecalho do formato 1, como os arquivos que ja existem o tem.
     const std::string formato1 =

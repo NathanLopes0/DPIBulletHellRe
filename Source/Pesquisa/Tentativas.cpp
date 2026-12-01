@@ -90,6 +90,10 @@ namespace Tentativas {
             "sinais",
             // Formato 5.
             "ajuste",
+            // Formato 6: a dupla da parte 2 (requisitos-coop-2.md, 3). As seis primeiras sao da
+            // tentativa; as cinco ultimas, de cada aluno.
+            "convites", "estudos_em_grupo", "cadeados", "cadeados_abertos", "cercos", "cercos_quebrados",
+            "brancos", "explicacoes", "cortes_do_fio", "duvidas_da_turma", "pecas_do_cerco",
         };
 
         const std::vector<std::string> kColunasDosToques = {
@@ -167,6 +171,12 @@ namespace Tentativas {
                 t.comPapeis ? daDupla(Num(j.tempoNaMira)) : "", daDupla(Num(t.distanciaMedia, 1)),
                 daDupla(std::to_string(t.sincronias)), daDupla(std::to_string(j.sinais)),
                 std::to_string(t.ajuste),
+                daDupla(std::to_string(t.convites)), daDupla(std::to_string(t.estudosEmGrupo)),
+                daDupla(std::to_string(t.cadeados)), daDupla(std::to_string(t.cadeadosAbertos)),
+                daDupla(std::to_string(t.cercos)), daDupla(std::to_string(t.cercosQuebrados)),
+                daDupla(std::to_string(j.brancos)), daDupla(std::to_string(j.explicacoes)),
+                daDupla(std::to_string(j.cortesDoFio)), daDupla(std::to_string(j.duvidasDaTurma)),
+                daDupla(std::to_string(j.pecasDoCerco)),
             }));
         }
         return linhas;

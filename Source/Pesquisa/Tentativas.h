@@ -14,7 +14,7 @@ namespace Tentativas {
 
     /// A versao do formato, gravada em toda linha: mudar uma coluna e mudar isto. Coluna nova vai
     /// sempre no fim (TrocarCabecalho).
-    constexpr int kVersaoDoFormato = 5;
+    constexpr int kVersaoDoFormato = 6;
 
     enum class Resultado { Aprovado, Reprovado, Abandonou };
     const char* Nome(Resultado r);
@@ -56,6 +56,13 @@ namespace Tentativas {
         int oportunidadesDeCobertura = 0;  ///< na dupla, projeteis destrutiveis que foram no parceiro
         float tempoNaMira = 0.0f;    ///< na dupla, segundos com a mira presa nele (Papeis.h)
         int sinais = 0;              ///< na dupla, os sinais que ele deu ao parceiro (Botao 3; formato 4)
+
+        // Desde o formato 6: as mecanicas da dupla da parte 2 (requisitos-coop-2.md, 3).
+        int brancos = 0;             ///< as vezes que ele deu branco (D19)
+        int explicacoes = 0;         ///< as vezes que ele explicou a materia ao colega de branco (D19, D20)
+        int cortesDoFio = 0;         ///< as questoes que o fio desfez enquanto ele segurava o foco (D21)
+        int duvidasDaTurma = 0;      ///< as Duvidas da turma dele que acertaram o professor (D21)
+        int pecasDoCerco = 0;        ///< as pecas do cerco do colega que ele quebrou (D23)
     };
 
     struct Tentativa {
@@ -88,6 +95,13 @@ namespace Tentativas {
         bool comPapeis = true;
         float distanciaMedia = 0.0f; ///< na dupla, a distancia media entre os dois alunos, em pixels
         int sincronias = 0;          ///< na dupla, as vezes que os dois gastaram o Ponto Extra juntos (formato 3)
+        // Desde o formato 6 (requisitos-coop-2.md, 3).
+        int convites = 0;            ///< na dupla, as vezes que o anel da resposta acendeu no parceiro (D17)
+        int estudosEmGrupo = 0;      ///< as vezes que o medidor da dupla encheu (D18)
+        int cadeados = 0;            ///< os cadeados duplos que o professor fechou (D22)
+        int cadeadosAbertos = 0;     ///< os abertos a tempo
+        int cercos = 0;              ///< as provas orais (D23)
+        int cercosQuebrados = 0;     ///< as que o visado passou, saindo pela brecha
         std::vector<Jogador> jogadores;
         std::vector<Fase> fases;
     };
