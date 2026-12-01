@@ -3,6 +3,7 @@
 //
 
 #include "Resultado.h"
+#include "../Regras/Nota.h"
 
 #include <cstdio>
 
@@ -18,10 +19,9 @@ namespace Resultado {
     }
 
     const char* Texto(const Opcao o) {
-        // \xc3\xa0 e \xc3\xa9 sao a crase e o e agudo: o MSVC nao le acento em literal.
         switch (o) {
             case Opcao::TentarDeNovo: return "Tentar de novo";
-            case Opcao::Voltar:       return "Voltar \xc3\xa0s mat\xc3\xa9rias";
+            case Opcao::Voltar:       return "Voltar às matérias";
         }
         return "";
     }
@@ -44,35 +44,53 @@ namespace Resultado {
         return Formou(r) ? "FORMADE!" : Titulo(r.aprovado);
     }
 
+    namespace {
+        /// A linha logo antes das causas: a fase em que a nota mais caiu, ou a frase do chefe.
+        bool TemLinhaDaFase(const Resumo& r) {
+            return !r.aprovado && (r.piorFase || !r.fraseDoFim.empty());
+        }
+    }
+
     bool NovoRecorde(const Resumo& r) {
-        return r.temFicha && r.nota >= r.recordeAntes + 0.01f;
+        if (!r.temFicha) return false;
+        if (::Nota::ECheia(r.nota) && ::Nota::ECheia(r.recordeAntes)) return r.extra >= r.extraAntes + 0.05f;
+        return r.nota >= r.recordeAntes + 0.01f;
+    }
+
+    namespace {
+        /// A nota com a extra ao lado, quando ela e um 100 com extra: "100.00  +37.5".
+        std::string ComExtra(const float nota, const float extra) {
+            if (!::Nota::ECheia(nota) || extra <= 0.0f) return Nota(nota);
+            return Nota(nota) + "  " + ::Nota::TextoDaExtra(extra);
+        }
     }
 
     std::vector<std::string> Linhas(const Resumo& r) {
         std::vector<std::string> linhas;
-        // \xc2\xb7 e o ponto do meio.
-        linhas.push_back("Nota final: " + Nota(r.nota) +
-                         (r.provaDaSemana.empty() ? "" : "  \xc2\xb7  prova da semana: " + r.provaDaSemana));
+        linhas.push_back("Nota final: " + ComExtra(r.nota, r.extra) +
+                         (r.provaDaSemana.empty() ? "" : "  ·  prova da semana: " + r.provaDaSemana));
         if (NovoRecorde(r)) {
             linhas.push_back("NOVO RECORDE!");
         } else if (r.temFicha) {
-            linhas.push_back("Recorde: " + Nota(r.recordeAntes));
+            linhas.push_back("Recorde: " + ComExtra(r.recordeAntes, r.extraAntes));
         }
         linhas.push_back("Fases limpas: " + std::to_string(r.fasesLimpas));
         linhas.push_back("Acertos sofridos: " + std::to_string(r.acertosSofridos));
         if (Formou(r)) {
             // No solo e "voce"; na dupla, os dois ou o nome de quem se formou agora (o outro ja tinha).
-            const std::string quem = r.partes.size() < 2 ? "Voc\xc3\xaa"
+            const std::string quem = r.partes.size() < 2 ? "Você"
                                    : r.formados.size() >= 2 ? "A dupla" : r.formados.front();
-            // \xc3\xaa e o e circunflexo. "Para sempre" so quando ficou na ficha.
-            linhas.push_back(quem + " ganhou o chap\xc3\xa9u de formatura" +
+            // "Para sempre" so quando ficou na ficha.
+            linhas.push_back(quem + " ganhou o chapéu de formatura" +
                              (r.formaturaGravada ? ", para sempre." : "."));
         }
         if (LinhaDasMencoes(r) >= 0) linhas.push_back(r.mencoes);
         if (LinhaDasHoras(r) >= 0) linhas.push_back(r.horas);
         if (LinhaDoRival(r) >= 0) linhas.push_back(r.rival);
         // A devolutiva: so de quem reprovou.
-        if (!r.aprovado && r.piorFase) linhas.push_back(Devolutiva::LinhaDaFase(*r.piorFase));
+        if (TemLinhaDaFase(r)) {
+            linhas.push_back(!r.fraseDoFim.empty() ? r.fraseDoFim : Devolutiva::LinhaDaFase(*r.piorFase));
+        }
         if (LinhaDasCausas(r) >= 0) linhas.emplace_back("");
         for (size_t i = 0; i < r.partes.size(); ++i) {
             const Devolutiva::Parte& p = r.partes[i];
@@ -94,13 +112,18 @@ namespace Resultado {
         if (r.aprovado || r.causas.empty()) return -1;
         // Depois das de sempre (tres sem ficha, quatro com) e da fase.
         const int base = r.temFicha ? 4 : 3;
-        return base + (LinhaDoRival(r) >= 0 ? 1 : 0) + (r.piorFase ? 1 : 0);
+        return base + (LinhaDoRival(r) >= 0 ? 1 : 0) + (TemLinhaDaFase(r) ? 1 : 0);
+    }
+
+    int LinhaDaFraseDoFim(const Resumo& r) {
+        if (r.aprovado || r.fraseDoFim.empty()) return -1;
+        return (r.temFicha ? 4 : 3) + (LinhaDoRival(r) >= 0 ? 1 : 0);
     }
 
     int LinhaDaParte(const Resumo& r, const size_t quem) {
         if (quem >= r.partes.size()) return -1;
         const int causas = LinhaDasCausas(r);
-        const int antes = (r.temFicha ? 4 : 3) + (!r.aprovado && r.piorFase ? 1 : 0) + (causas >= 0 ? 1 : 0) +
+        const int antes = (r.temFicha ? 4 : 3) + (TemLinhaDaFase(r) ? 1 : 0) + (causas >= 0 ? 1 : 0) +
                           (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) + (LinhaDasHoras(r) >= 0 ? 1 : 0) +
                           (LinhaDoRival(r) >= 0 ? 1 : 0);
         return antes + static_cast<int>(quem) * LinhasPorParte(r);

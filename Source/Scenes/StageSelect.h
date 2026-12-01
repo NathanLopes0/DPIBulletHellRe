@@ -14,8 +14,12 @@
 #include <memory>
 #include "../Aluno/Exportacao.h"
 #include "../Curso/MapaDaGrade.h"
+#include "PainelDeMenu.h"
+#include "Battle/LeitorDoMenu.h"
 
+class DrawAnimatedComponent;
 class DrawCaixaComponent;
+class DrawLinhasComponent;
 
 class Font;
 class StageSelectButton;
@@ -135,9 +139,100 @@ private:
 
     void UpdateStageInfo() const;
 
+    // ---- O cartao da materia secreta: a cara de fliperama ----
+    /// Com o cursor na secreta (aberta), o cartao vira outro: a moldura em neon que troca de cor, as
+    /// linhas de varredura de uma tela de tubo, um glitch de vez em quando, os cantos de mira, as
+    /// faiscas de pixel e o titulo com aberracao cromatica - e as linhas falam como jogo: CHEFE
+    /// SECRETO, HI-SCORE, NOVO DESAFIANTE. Algo diferente vai acontecer.
+    [[nodiscard]] bool CartaoGamer() const;
+    void AtualizarCartaoGamer(float deltaTime);
+    DrawCaixaComponent* mMolduraDoCartao = nullptr;
+    DrawLinhasComponent* mNeonDoCartao = nullptr;
+    Actor* mSombraVermelha = nullptr;
+    Actor* mSombraCiano = nullptr;
+    Actor* mSeloSecreto = nullptr;
+    /// A medalha do 100 no Dificil, no canto de cima a esquerda do cartao: so quando o aluno tirou a
+    /// nota cheia na materia no Dificil (Progresso::CemNoDificil). Pixel art de
+    /// Ferramentas/gerar_interface.py (DPIBHMedalha), com um reflexo que passa de vez em quando.
+    DrawAnimatedComponent* mMedalha = nullptr;
+    static constexpr int kOrdemDaMedalha = 260;
+    float mTempoGamer = 0.0f;
+    bool mEraGamer = false;
+    static constexpr int kOrdemDoNeon = 72;
+
     // ---- A compra das optativas com horas (Horas::PodeComprar) ----
     /// Todos os que ainda nao tem a optativa em foco podem compra-la agora?
     [[nodiscard]] bool DaParaComprar() const;
+    [[nodiscard]] bool DaParaComprar(int materia) const;
+
+    // ---- A matricula na optativa: o painel ao lado do cartao ----
+    /// Com o cursor numa optativa fechada com preco: o que ela pede, item por item, cumprido (verde)
+    /// ou nao (rosa); as horas do aluno em blocos, um por hora do preco; o botao de comprar, que acende
+    /// quando da e pede a confirmacao; e o premio, o orientador novo.
+    void CriarMatricula();
+    void AtualizarMatricula() const;
+    void MostrarMatricula(bool mostrar) const;
+    /// O rodape com a acao do botao 1 da vez: "jogar", "comprar", "confirmar a compra".
+    void AtualizarRodape(const std::string& acao) const;
+    static constexpr float kMatriculaX = 700.0f;
+    static constexpr float kMatriculaY = 616.0f;
+    static constexpr float kMatriculaLargura = 400.0f;
+    static constexpr float kMatriculaAltura = 266.0f;
+    static constexpr int kItensDaMatricula = 5;
+    static constexpr int kBlocosDaMatricula = 20;
+    std::vector<Actor*> mMatricula;
+    DrawCaixaComponent* mMolduraDaMatricula = nullptr;
+    DrawCaixaComponent* mAbaDaMatricula = nullptr;
+    Actor* mTituloDaMatricula = nullptr;
+    std::vector<DrawCaixaComponent*> mMarcas;
+    std::vector<Actor*> mItens;
+    std::vector<DrawCaixaComponent*> mBlocos;
+    Actor* mHorasDaMatricula = nullptr;
+    DrawCaixaComponent* mBotaoDaMatricula = nullptr;
+    Actor* mTextoDoBotao = nullptr;
+    Actor* mPremioDaMatricula = nullptr;
+    /// O selo "A VENDA" em cima do losango da optativa que ja pode ser comprada, piscando.
+    std::vector<Actor*> mAVenda;
+    float mPulso = 0.0f;
+    /// A faixa de "matriculado" depois da compra, e ate quando ela fica.
+    Actor* mFaixaDaCompra = nullptr;
+    float mFaixaAte = -1.0f;
+    /// A festa da matricula (FestaDaMatricula.h): as fichas douradas saltam dos blocos de horas ate o
+    /// losango da optativa comprada, e ele da dois pulinhos com o anel e as faiscas.
+    /// 'soOCarimbo': sem as fichas - so o pulinho, o anel e as faiscas (o fim da revelacao).
+    void ComecarAFesta(int materia, bool soOCarimbo = false);
+    void AtualizarAFesta(float deltaTime);
+    DrawLinhasComponent* mFesta = nullptr;
+    StageSelectButton* mBotaoDaFesta = nullptr;
+    size_t mNoDaFesta = 0;
+    float mTempoDaFesta = -1.0f;
+    int mFichasDaFesta = 0;
+    bool mCarimbou = false;
+    static constexpr int kOrdemDaFesta = 260;
+
+    // ---- A revelacao da materia secreta (Curso/Revelacao.h) ----
+    // No dia em que ela aparece, a tela para tudo: escurece, a carga gira ate o meio, estoura, e o
+    // losango dela nasce grande, com os parabens; o botao 1 o manda para o lugar dele na grade.
+    void ComecarARevelacao(int materia);
+    void AtualizarARevelacao(float deltaTime);
+    void TerminarARevelacao();
+    /// Le o botao durante a revelacao; o resto da tela nao anda.
+    void LerARevelacao(const Uint8* keyState);
+    [[nodiscard]] bool Revelando() const { return mMateriaRevelada >= 0; }
+    int mMateriaRevelada = -1;
+    float mTempoDaRevelacao = 0.0f;
+    float mDesdeOBotao = -1.0f;
+    StageSelectButton* mBotaoRevelado = nullptr;
+    Actor* mLosangoGrande = nullptr;
+    DrawLinhasComponent* mFundoDaRevelacao = nullptr;   ///< o veu, a carga e as ondas
+    DrawLinhasComponent* mFrenteDaRevelacao = nullptr;  ///< o halo, as faiscas e o clarao
+    Actor* mTituloDaRevelacao = nullptr;
+    Actor* mAvisoDaRevelacao = nullptr;
+    std::vector<Actor*> mNomeDaRevelacao;               ///< o nome, o professor e os parabens
+    bool mSoouACarga = false;
+    bool mSoouOEstouro = false;
+    Borda mBordaDaRevelacao{true};
+    static constexpr int kOrdemDaRevelacao = 400;
     /// A frase do cartao de uma optativa fechada com preco: quanto custa, quanto falta, ou o pedido
     /// de confirmacao.
     [[nodiscard]] std::string FraseDaCompra() const;
@@ -209,6 +304,26 @@ private:
     /// Com a borda em false, voltar do ranking com o botao ainda apertado jogava o aluno direto
     /// para a tela de matricula.
     Borda mBordaTrocar{true};
+    /// O START (no computador, o ESC) pergunta se o aluno quer voltar ao menu principal: o painel,
+    /// com o foco no "nao", e o Botao 2 ou o START de novo fecham sem sair.
+    Borda mBordaDoStart{true};
+    Borda mBordaDoNao{true};
+    std::unique_ptr<PainelDeMenu> mPainelDeSaida;
+    std::unique_ptr<LeitorDoMenu> mLeitorDaSaida;
+    bool mPerguntandoSaida = false;
+    int mOpcaoDeSaida = 0;   ///< 0: ficar; 1: voltar ao menu
+    void AbrirASaida();
+    void FecharASaida();
+    void LerASaida(const Uint8* keyState, bool startNovo);
+    /// O Botao 4: a troca de aluno(s) (TrocaDeAlunos).
+    Borda mBordaTrocarAlunos{true};
+
+    /// F9, para quem desenvolve: desfaz as matriculas nas optativas (Game::DesfazerMatriculas), para
+    /// ver a compra e a festa de novo.
+    Borda mBordaDesfazer{true};
+
+    /// F10, para quem desenvolve: abre as materias secretas sem a regra (Game::LiberarSecretas).
+    Borda mBordaLiberar{true};
 
     /// Borda do enter, e comeca em true. A cena anterior (identificacao) termina com o enter
     /// apertado - e ele que manda para ca.

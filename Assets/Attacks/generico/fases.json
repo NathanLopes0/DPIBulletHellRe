@@ -1,0 +1,54 @@
+{
+  // A fase tutorial (INF 191), com o professor generico. Uma pasta por chefe: Assets/Attacks/generico/.
+  // Uma fase so, sem texto na tela. As etapas (Tutorial::kDuracoes, e TutorialDaDupla::kDuracoes na
+  // parte da dupla) correm no relogio do proprio
+  // Generico, que as encurta para quem ja desvia e acerta (Tutorial::PodeAvancar): por isso os
+  // ataques sao todos de gatilho, puxados por ele no ritmo da etapa (Tutorial::CadenciaDe), e o
+  // desenho de cada uma (o manche, o Botao 1, a nota que sobe e desce, o Botao 4, o Ponto Extra e o
+  // Botao 2) e dele tambem. A duracao da fase e a soma das etapas; o professor encerra a prova antes.
+
+  "StateOne": {
+    "duracao": 78,
+    "proximo": "",
+    "movimento": { "tipo": "RandomWander", "a": 3.5, "b": 115 },
+    "ataques": [
+      // Desviar: uma chuva lenta e rala, que da para ver chegando.
+      { "gatilho": "chuva", "estrategia": "WaveAttack", "projetil": "Bola",
+        "projeteis": 7, "velocidade": 150, "angulo": 110, "anguloCentral": 90, "intervalo": 0,
+        "variar": { "giro": 15 } },
+      // Sobe e desce: tres bolas miradas no aluno (o Generico as mira), enquanto ele atira de volta.
+      { "gatilho": "mirado", "estrategia": "WaveAttack", "projetil": "Bola",
+        "projeteis": 3, "velocidade": 190, "angulo": 24, "anguloCentral": 90, "intervalo": 0 },
+      // Foco: aneis cheios e lentos, com os vaos estreitos - segurando o foco, cabe.
+      { "gatilho": "anel", "estrategia": "CircleSpreadAttack", "projetil": "Bola",
+        "projeteis": 26, "velocidade": 115, "variar": { "giro": 7 } },
+      // Ponto Extra: uma chuva cheia e lenta - a que o Botao 2 limpa de uma vez.
+      { "gatilho": "cheia", "estrategia": "WaveAttack", "projetil": "Bola",
+        "projeteis": 13, "velocidade": 120, "angulo": 150, "anguloCentral": 90, "intervalo": 0,
+        "variar": { "giro": 10 } },
+      // O tutorial da dupla (TutorialDaDupla.h). A garoa das etapas que ensinam outra coisa: rala,
+      // so para haver o que desviar.
+      { "gatilho": "garoa", "estrategia": "WaveAttack", "projetil": "Bola",
+        "projeteis": 4, "velocidade": 130, "angulo": 100, "anguloCentral": 90, "intervalo": 0,
+        "variar": { "giro": 20 } },
+      // Juntos: a chuva vermelha, larga e lenta, que o fio entre os dois desfaz.
+      { "gatilho": "fio", "estrategia": "WaveAttack", "projetil": "BolaDoFio",
+        "projeteis": 11, "velocidade": 110, "angulo": 140, "anguloCentral": 90, "intervalo": 0,
+        "variar": { "giro": 12 } }
+    ]
+  },
+
+  // A final que todo chefe tem (a maquina de estados vai para ela se a nota terminar a fase entre
+  // 40 e 59). No tutorial ela nao chega a ser vista: o professor encerra a prova antes de a fase
+  // acabar. Se for, e so a chuva mansa do comeco.
+  "StateFinal": {
+    "duracao": 20,
+    "proximo": "",
+    "movimento": { "tipo": "RandomWander", "a": 3.5, "b": 115 },
+    "ataques": [
+      { "estrategia": "WaveAttack", "projetil": "Bola",
+        "projeteis": 5, "velocidade": 150, "angulo": 110, "anguloCentral": 90, "intervalo": 0,
+        "cooldown": 1.4 }
+    ]
+  }
+}

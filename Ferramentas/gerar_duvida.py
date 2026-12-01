@@ -12,6 +12,10 @@ Hud::CorDoAluno). Em dupla da para ver de quem e cada pergunta.
 
 Oito quadros de 24x24 numa folha de 72x72, tres por linha - o formato que o
 PlayerProjectile1.json ja descrevia. O balao quica de leve.
+
+E UMA FOLHA DA TURMA (requisitos-coop-2.md, D21): a Duvida dos dois juntos, de
+perto. O "?" dourado, como o estudo em grupo, e o contorno metade azul,
+metade laranja - a pergunta e dos dois. O jogo a desenha uma vez e meia maior.
 """
 from PIL import Image, ImageDraw
 import json, os
@@ -69,6 +73,28 @@ def folha(cor, contorno):
     return im
 
 
+OURO = (232, 168, 20, 255)
+
+
+def quadro_da_turma(i):
+    # O mesmo balao, com o contorno de cada aluno numa metade: a esquerda do 1, a direita do 2.
+    # As cores vivas dos dois, e nao as escuras do contorno de cada um: escuras, azul e marrom quase
+    # nao se distinguem.
+    esquerda = quadro(i, OURO, JOGADORES[1][0])
+    direita = quadro(i, OURO, JOGADORES[2][0])
+    f = esquerda.copy()
+    f.paste(direita.crop((12, 0, 24, 24)), (12, 0))
+    return f
+
+
+def folha_da_turma():
+    im = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
+    for i in range(8):
+        q = quadro_da_turma(i)
+        im.paste(q, ((i % 3) * 24, (i // 3) * 24), q)
+    return im
+
+
 def descricao(imagem):
     frames = {}
     for i in range(8):
@@ -90,3 +116,8 @@ if __name__ == "__main__":
         with open(os.path.join(PASTA, nome + ".json"), "w") as saida:
             json.dump(descricao(nome + ".png"), saida)
         print("gravado", nome)
+    nome = "PlayerProjectileTurma"
+    folha_da_turma().save(os.path.join(PASTA, nome + ".png"))
+    with open(os.path.join(PASTA, nome + ".json"), "w") as saida:
+        json.dump(descricao(nome + ".png"), saida)
+    print("gravado", nome)

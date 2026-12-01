@@ -4,9 +4,14 @@
 
 #pragma once
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
+
+#include "../Regras/Plataforma.h"
+
+namespace Cerco { class Estado; }
 
 /// Semente presa, passo de tempo fixo, um piloto no lugar do aluno, a batalha direto e o relatorio da
 /// nota - tudo pela linha de comando, e desligado por padrao: sem nenhum destes parametros, o jogo e o
@@ -21,6 +26,7 @@ namespace Simulacao {
         Segue,    ///< persegue o x do chefe (no TCC, o objetivo e o lugar da etapa)
         Parado,   ///< nao sai do lugar
         VaiVem,   ///< varre a largura de um lado ao outro, sem mirar
+        Esquiva,  ///< segue o chefe como o Segue, mas olha adiante e desvia (o perfil das optativas)
     };
 
     /// Uma tecla do roteiro: o nome dela no SDL ("Space", "B", "Return") e o quadro em que e apertada.
@@ -38,10 +44,14 @@ namespace Simulacao {
         int jogadores = 1;            ///< --jogadores 1|2
         std::string orientador;       ///< --orientador: o codigo da materia do orientador do TCC
         std::string candidatos;       ///< --candidatos "INF110,INF213": abre a tela que escolhe o orientador,
-                                      ///< como se o aluno tivesse passado nessas materias (para fotografa-la)
-        std::string cena;             ///< --cena selecao|boletim: com --candidatos, abre essa tela no lugar
+                                      ///< como se o aluno tivesse passado nessas materias (para fotografa-la),
+                                      ///< no nivel de --dificil: o 100 da primeira no Dificil e a medalha do cartao
+        std::string cena;             ///< --cena selecao|boletim|horas|atracao|entrada|personagem|comojogar|troca|comeco: com --candidatos, abre essa tela no lugar
+        std::string atividades;       ///< --atividades "virada,podio": com --candidatos, as horas que o aluno ja tem
         bool dificil = false;         ///< --dificil; sem ele, Normal
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")
+        std::string tutorial;         ///< --tutorial solo|dupla|os-dois: as partes do tutorial (INF 191); sem
+                                      ///< ele, em dupla, as duas, e sozinho, a de sempre
 
         // ---- O sorteio ----
         std::optional<unsigned> semente;    ///< --semente: o sorteador global; sem ela, o relogio
@@ -99,4 +109,89 @@ namespace Simulacao {
     float SentidoDoVaiVem(float x, float sentido);
     constexpr float kVaiVemEsquerda = 140.0f;
     constexpr float kVaiVemDireita = 1060.0f;
+
+    // ---- O piloto que desvia ----
+
+    /// Um tiro que o piloto que desvia ve: onde esta, para onde anda (por segundo) e o raio.
+    struct Ameaca {
+        float x = 0.0f;
+        float y = 0.0f;
+        float vx = 0.0f;
+        float vy = 0.0f;
+        float raio = 8.0f;
+    };
+    /// Um dos nove rumos: parado (0, 0) ou uma das oito direcoes.
+    struct Rumo {
+        int dx = 0;
+        int dy = 0;
+    };
+    /// A faixa em que o piloto anda.
+    struct Faixa {
+        float esquerda = 0.0f;
+        float topo = 0.0f;
+        float direita = 0.0f;
+        float chao = 0.0f;
+    };
+    /// O piloto que desvia: dos nove rumos, o de menor custo - o perigo de cada tiro nos proximos
+    /// kOlharAdiante segundos (cada tiro anda em linha reta), mais a distancia ate o alvo e a parede.
+    /// O rumo de antes ganha um empate apertado, para ele nao tremer.
+    Rumo Desviar(float x, float y, float raio, float rapidez, const std::vector<Ameaca>& ameacas, float alvoX,
+                 float alvoY, const Faixa& faixa, Rumo anterior);
+    constexpr float kOlharAdiante = 0.45f;
+    /// Os tiros mais longe que isto nem entram na conta.
+    constexpr float kAlcanceDoOlhar = 260.0f;
+
+    // ---- O piloto que desvia, no jogo de plataforma ----
+
+    /// Um dos seis jeitos de jogar plataforma: andar para um lado ou para o outro ao longo do chao, ou
+    /// ficar - pulando (segurando o pulo) ou nao.
+    struct Salto {
+        int anda = 0;
+        bool pula = false;
+    };
+    /// Onde o aluno pode estar no jogo de plataforma: 'limite' e ate onde ele vai na direcao da
+    /// gravidade (o produto escalar com Plataforma::Direcao), e 'de' e 'ate', ao longo do chao (com
+    /// Plataforma::AoLongo).
+    struct Chao {
+        float limite = 0.0f;
+        float de = 0.0f;
+        float ate = 0.0f;
+    };
+    /// O piloto que desvia quando o jogo e de plataforma: dos seis jeitos, o de menor custo nos
+    /// proximos kOlharAdiante segundos, com a fisica do pulo (Plataforma::Passo) e cada tiro em linha
+    /// reta - o mesmo custo de Desviar. 'queda' e a velocidade dele ao longo da gravidade, e 'alvo',
+    /// para onde ele quer ir ao longo do chao. O jeito de antes ganha um empate apertado.
+    Salto Saltar(Vector2 p, float queda, bool noChao, Plataforma::Lado l, const Chao& chao, float raio, float rapidez,
+                 const std::vector<Ameaca>& ameacas, float alvo, Salto anterior);
+
+    // ---- O piloto parceiro (requisitos-coop-2.md, 3) ----
+
+    /// Na dupla, cada piloto fica para o seu lado do x do professor - o aluno 1 a esquerda, o 2 a
+    /// direita -, a esta distancia dele: os dois embaixo do professor (as Duvidas sobem retas), cada um
+    /// na sua metade do cadeado duplo, e longe o bastante um do outro para nao serem turma
+    /// (Juntos::kAlcanceDaTurma) nem estarem ao alcance da explicacao (Branco::kAlcance) sem ir ate la.
+    /// Antes, os dois pilotos seguiam o mesmo x e andavam colados: mediam a dupla empilhada.
+    constexpr float kLadoNaDupla = 50.0f;
+
+    /// O que o piloto da dupla ve neste quadro. Os pontos sao os centros dos colisores.
+    struct NaDupla {
+        std::size_t eu = 0;                    ///< a posicao dele: 0 o aluno 1, 1 o aluno 2
+        Vector2 onde;                          ///< onde ele esta
+        Vector2 parceiro;                      ///< onde o parceiro esta
+        bool deBranco = false;
+        bool parceiroDeBranco = false;
+        const Cerco::Estado* cerco = nullptr;  ///< a prova oral valendo, ou nenhuma
+        bool visado = false;                   ///< a prova oral e dele
+    };
+
+    /// Para onde o piloto da dupla vai, saindo do lugar de sempre ('alvo': o x do professor e a casa,
+    /// em y). Na ordem:
+    ///   1. na prova oral dele: com brecha, alinha com ela por dentro e sai; sem, espera;
+    ///   2. de branco: vai ate o parceiro (que explica, ou os dois se lembram juntos);
+    ///   3. na prova oral do parceiro: fica na casa, embaixo da peca inteira mais perto - acima da
+    ///      casa, para a Duvida subir nela -, e pergunta;
+    ///   4. com o parceiro de branco: vai ate ele, e explica;
+    ///   5. senao, o de sempre - para o seu lado do professor, se 'segueOChefe' (o objetivo do TCC
+    ///      e o lugar da etapa sao lugares exatos, e nao se desviam).
+    Vector2 AlvoNaDupla(const NaDupla& d, Vector2 alvo, bool segueOChefe);
 }

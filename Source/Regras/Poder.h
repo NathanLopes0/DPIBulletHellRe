@@ -18,7 +18,7 @@ namespace Poder {
 
     enum class Tipo {
         Nenhum, Matriz, Pilha, Congelar, Transacao, TryCatch, Converter, Agentes, BalaDePrata, PromiseAll, Mutex,
-        BuscaBinaria
+        BuscaBinaria, Rodizio, KMedias, CameraEscura, Helice, ModoDeus
     };
 
     struct Descricao {
@@ -34,11 +34,17 @@ namespace Poder {
     /// O poder do orientador da materia 'm'.
     Descricao Da(Golpe::Materia m);
 
-    /// Acertos no Hugo para encher.
-    constexpr int kCarga = 70;
+    /// Acertos de aluno no Hugo para encher. So o tiro do aluno carrega: o do orientador - o do golpe
+    /// e o do proprio poder - nao, senao o poder que ataca se recarregaria sozinho.
+    constexpr float kCarga = 70.0f;
+    /// O poder tambem enche com o tempo de luta: sem acertar nada, em kEncheSozinhoEm segundos.
+    /// Acertar adianta - e assim da para solta-lo em toda fase do TCC, a primeira inclusive.
+    constexpr float kEncheSozinhoEm = 24.0f;
+    /// A carga (em acertos) que 'segundos' de luta dao.
+    float CargaDoTempo(float segundos);
 
     /// Quanto do poder esta carregado, de 0 a 1.
-    float Fracao(int carga);
+    float Fracao(float carga);
 
     /// Se ele ataca (e entao so paga nota com o escudo do Hugo aberto).
     bool Ataca(Tipo t);
@@ -116,13 +122,111 @@ namespace Poder {
     /// Quantos dos 'n' tiros um passo da busca leva (a metade de cima).
     int LevaNoPasso(int n);
 
+    // ---- Goulart: o Round Robin ----
+
+    /// Os tiros do Hugo em kGruposDoRodizio grupos, e so um anda por vez, por kQuantumDoRodizio
+    /// segundos - os outros esperam a vez, parados: o campo inteiro anda a um quarto da rapidez, aos
+    /// trancos.
+    constexpr int kGruposDoRodizio = 4;
+    constexpr float kQuantumDoRodizio = 0.35f;
+
+    /// O grupo que tem a CPU 't' segundos depois de o poder sair.
+    int GrupoDaVez(float t);
+
+    // ---- Daniel: as k-medias ----
+
+    /// Os tiros do Hugo em campo viram kGruposDasKMedias grupos (as k-medias, Agrupamento.h), e cada
+    /// grupo vira um tiro so, no centroide: dezenas de tiros, de uma vez, viram quatro. E de novo: na
+    /// hora e a cada kEntreRodadasDasKMedias segundos, kRodadasDasKMedias vezes.
+    constexpr int kGruposDasKMedias = 4;
+    constexpr int kRodadasDasKMedias = 4;
+    constexpr float kEntreRodadasDasKMedias = 2.0f;
+    /// Quanto dura a atribuicao em campo: os tiros param, uma linha liga cada um ao centroide dele, e
+    /// eles sao puxados ate la - so entao cada grupo vira um tiro so.
+    constexpr float kJuntaDasKMedias = 0.4f;
+    constexpr int kIteracoesDasKMedias = 6;
+    /// Os centroides das k-medias dos 'pontos': as sementes espalhadas (de ponta a ponta, pelo x), e
+    /// kIteracoesDasKMedias rodadas. Devolve tambem o grupo de cada ponto.
+    std::vector<Vector2> KMedias(const std::vector<Vector2>& pontos, int k, std::vector<int>& grupos);
+
+    // ---- Michel: a camera escura ----
+
+    /// Uma parede com um furo vai com o aluno, kDistanciaDaParede acima dele: o tiro do Hugo que a
+    /// cruza descendo sai do outro lado do furo, de cabeca para baixo - o lugar espelhado no furo, e
+    /// a velocidade ao contrario. Ele volta para cima.
+    constexpr float kDistanciaDaParede = 110.0f;
+    /// A faixa logo abaixo da parede em que o tiro e pego (um quadro de voo do tiro mais rapido).
+    constexpr float kFaixaDaParede = 26.0f;
+    /// Se o tiro em 'y', descendo a 'vy', acabou de cruzar a parede em 'parede'.
+    bool CruzouAParede(float y, float vy, float parede);
+    /// O lugar de 'p' do outro lado do furo.
+    Vector2 PeloFuro(const Vector2& p, const Vector2& furo);
+
+    // ---- Sabrina: a dupla helice ----
+
+    /// Uma dupla helice de tiros sobe do aluno: a cada kEntrePares segundos sai um par de bases - um
+    /// tiro em cada fita, dos dois lados da helice -, e os dois sobem girando em volta do eixo, que
+    /// fica onde o aluno estava. A base da frente cresce e varre o tiro do Hugo que encosta nela; a de
+    /// tras, menor, passa por tras. Cada par tem a ligacao das duas bases (A-T ou C-G), cada fita o
+    /// esqueleto dela, e quem anda enquanto a helice sai a entorta: ela e o rastro do aluno.
+    constexpr float kDuracaoDaHelice = 4.0f;
+    constexpr float kEntrePares = 0.12f;
+    constexpr float kRaioDaHelice = 40.0f;
+    constexpr float kVoltaDaHelice = 0.9f;        ///< segundos por volta
+    constexpr float kSubidaDaHelice = 360.0f;     ///< px por segundo
+    constexpr float kVarreduraDaHelice = 18.0f;   ///< o alcance da base da frente nos tiros do Hugo
+    /// Quanto da frente (de -1 a 1) a base precisa estar para varrer.
+    constexpr float kFrenteQueVarre = 0.2f;
+    struct NaHelice {
+        float dx = 0.0f;       ///< o desvio do eixo, de -kRaioDaHelice a kRaioDaHelice
+        float frente = 0.0f;   ///< de -1 (atras) a 1 (na frente)
+    };
+    /// Onde a base da fita 'fita' (0 ou 1) esta 'idade' segundos depois de sair: as duas fitas sempre
+    /// em lados opostos.
+    NaHelice Base(int fita, float idade);
+    /// As bases: 0 e A, 1 e T, 2 e C, 3 e G. O par de cada uma: A-T, C-G.
+    int Par(int base);
+    char LetraDaBase(int base);
+    /// A base do par 'k' do gene que a helice escreve (5' ATGGATTACA... 3').
+    int BaseDoGene(int k);
+
+    // ---- Lucas Ferreira: o modo deus ----
+
+    /// O professor de jogos digitais conhece os codigos do jogo, e o TCC vira trapaca: por
+    /// kDuracaoDoModoDeus os alunos ficam invenciveis e deixam um rastro de sombras coloridas, as
+    /// bordas do campo brilham, e a cada kEntreRaios sai de um deles (na dupla, um de cada vez) um raio
+    /// que apaga o tiro do Hugo mais perto - e cada tiro apagado vale kNotaPorRaio. A chuva do Hugo e
+    /// grossa: em 18 s sao 300 raios, e a nota vai la para cima. Enquanto isso o orientador nao carrega
+    /// (CarregaDuranteOPoder).
+    constexpr float kDuracaoDoModoDeus = 18.0f;
+    constexpr float kEntreRaios = 0.06f;
+    constexpr float kNotaPorRaio = 0.30f;
+    /// Quanto o raio fica aceso depois de sair.
+    constexpr float kVidaDoRaio = 0.18f;
+    /// Quantos raios saem no modo deus inteiro.
+    int RaiosDoModoDeus();
+    /// Os raios que ja sairam 't' segundos depois de o poder sair: o primeiro sai na hora, e nenhum
+    /// depois do fim.
+    int RaiosAte(float t);
+    /// O tiro mais perto de 'de' entre 'tiros' (o indice), ou -1 sem nenhum.
+    int MaisPerto(const std::vector<Vector2>& tiros, const Vector2& de);
+    /// Se o acerto do aluno carrega o poder 't' enquanto ele esta em curso. O tempo de luta nunca
+    /// carrega nesse meio-tempo; o acerto, sim - menos no modo deus, em que cada raio paga nota.
+    bool CarregaDuranteOPoder(Tipo t);
+
     // ---- A cara ----
 
     /// A folha com o projetil de cada professor (Ferramentas/gerar_hugo.py): o
     /// tiro do orientador tem a cara da materia dele.
     constexpr const char* kFolhaDasMaterias = "Teachers/Projectiles/DPIBHHugoTcc";
-    /// O ladrilho do Arroyo na folha: o quadro 22, depois da Caixa.
+    /// O ladrilho do Arroyo na folha: o quadro 22, depois da Caixa; o do Goulart, o 23; o do Daniel, o 24;
+    /// o do Michel, o 25; o da Sabrina, o 26; o do Lucas Ferreira, o 27.
     constexpr int kQuadroDoArroyo = 22;
+    constexpr int kQuadroDoGoulart = 23;
+    constexpr int kQuadroDoDaniel = 24;
+    constexpr int kQuadroDoMichel = 25;
+    constexpr int kQuadroDaSabrina = 26;
+    constexpr int kQuadroDoFerreira = 27;
 
     /// O quadro da materia 'm' em kFolhaDasMaterias; -1 sem materia (o tiro de sempre).
     int QuadroDaMateria(Golpe::Materia m);

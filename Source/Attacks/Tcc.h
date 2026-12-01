@@ -50,11 +50,12 @@ namespace Tcc {
     /// qualquer um), sorteados.
     std::array<Materia, 2> Banca(Materia orientador, Variacao::Sorteio& s);
 
-    /// As onze materias com professor, na ordem do enum.
-    constexpr std::array<Materia, 11> kMaterias = {
+    /// As doze materias obrigatorias com professor, na ordem do enum: a banca sai delas. As optativas
+    /// (o Daniel e o Michel) orientam quem passou nelas, mas nao sentam na banca.
+    constexpr std::array<Materia, 12> kMaterias = {
         Materia::Andre, Materia::Salles, Materia::Ricardo, Materia::Thiago, Materia::Luizinho,
         Materia::Vladimir, Materia::Julio, Materia::MariaLucia, Materia::Lucas, Materia::Vitor,
-        Materia::Arroyo};
+        Materia::Arroyo, Materia::Goulart};
 
     /// Onde mirar o tiro que sai de 'de' a 'velocidade', no aluno em 'aluno' andando a 'andando'
     /// px/s: onde ele vai estar, se continuar andando.

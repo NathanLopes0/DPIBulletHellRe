@@ -1,0 +1,118 @@
+{
+  // As fases do Daniel (INF 425 - Ciencia de Dados, optativa). Quase tudo e de gatilho: quem decide
+  // quando cada coisa nasce, onde e com que tipo e o Daniel.cpp (Ecossistema.h, Agrupamento.h e
+  // Sobreajuste.h dizem as contas), e aqui fica so a forma de cada disparo.
+
+  // Fase 1 - a coleta: a escolha do monstrinho, e as amostras que pousam no grafico.
+  "StateOne": {
+    "duracao": 20,
+    "proximo": "StateTwo",
+    "anuncio": "Coleta: o ecossistema dos dados",
+    "etapas": [
+      { "nome": "Escolha", "duracao": 6.0, "anuncio": "Escolha: fique em cima de um monstrinho" },
+      { "nome": "Coleta",  "duracao": 14.0, "anuncio": "Coleta: absorva, atravesse, desvie" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 200 },
+    "ataques": [
+      { "som": false, "gatilho": "selo", "estrategia": "WaveAttack", "projetil": "Selo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "amostra", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "fonte", "estrategia": "WaveAttack", "projetil": "Fonte",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+    ]
+  },
+
+  // Fase 2 - as k-medias: os pontos da coleta viram grupos, e cada grupo ataca com o tipo dele.
+  "StateTwo": {
+    "duracao": 20,
+    "proximo": "StateThree",
+    "anuncio": "k-médias: os grupos",
+    "etapas": [
+      { "nome": "Agrupando", "duracao": 12.0, "anuncio": "k-médias: cada grupo ataca com o seu tipo" },
+      { "nome": "Outliers",  "duracao": 8.0,  "anuncio": "Outliers: derrube quem puxa o grupo" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 220 },
+    "ataques": [
+      { "som": false, "gatilho": "selo", "estrategia": "WaveAttack", "projetil": "Selo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "amostra", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "fonte", "estrategia": "WaveAttack", "projetil": "Fonte",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "centroide", "estrategia": "WaveAttack", "projetil": "Centroide",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // O anel de cada grupo, no tipo da maioria dele (a cara e a classe vem do Daniel.cpp).
+      { "gatilho": "convergiu", "estrategia": "CircleSpreadAttack", "projetil": "Monstrinho",
+        "projeteis": 10, "velocidade": 110, "variar": { "giro": 18 },
+        "regras": "anel" },
+      // O outlier: voa da fonte ate longe de tudo, e la pesa na media.
+      { "som": false, "gatilho": "outlier", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 170, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+    ]
+  },
+
+  // Fase 3 - o overfitting: o modelo decora os passos do aluno, e na validacao nao generaliza.
+  "StateThree": {
+    "duracao": 20,
+    "proximo": "",
+    "anuncio": "Overfitting: o modelo decorou você",
+    "etapas": [
+      { "nome": "Treino",    "duracao": 4.0,  "anuncio": "Treino: ele grava os seus passos" },
+      { "nome": "Previsao",  "duracao": 10.0, "anuncio": "Previsão: mude o caminho" },
+      { "nome": "Validacao", "duracao": 6.0,  "anuncio": "Validação: quebre os núcleos" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 200 },
+    "ataques": [
+      { "som": false, "gatilho": "selo", "estrategia": "WaveAttack", "projetil": "Selo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "amostra", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "nucleo", "estrategia": "WaveAttack", "projetil": "Nucleo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // A previsao: um nucleo atira para onde o aluno estava indo, no tipo dele.
+      { "gatilho": "previsao", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 220, "angulo": 0, "intervalo": 0 },
+      // O que o modelo decorou: os nucleos atiram no lugar por onde o aluno mais passou.
+      { "som": false, "gatilho": "decorado", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 200, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+    ]
+  },
+
+  // Fase final - a matriz de confusao: o modelo classifica dados novos, e cada erro dele ataca.
+  "StateFinal": {
+    "duracao": 20,
+    "proximo": "StateOne",
+    "anuncio": "Matriz de confusão: onde o modelo erra",
+    "etapas": [
+      { "nome": "Classificar", "duracao": 11.0, "anuncio": "Matriz de confusão: corrija os erros" },
+      { "nome": "Acuracia",    "duracao": 9.0,  "anuncio": "Acurácia: o modelo acelera" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 200 },
+    "ataques": [
+      { "som": false, "gatilho": "selo", "estrategia": "WaveAttack", "projetil": "Selo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // Os monstrinhos do triangulo do canto.
+      { "som": false, "gatilho": "amostra", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // O monstrinho que o modelo classifica: voa do professor ate a casa da matriz.
+      { "som": false, "gatilho": "classificar", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // O tiro de um erro do modelo, fora da diagonal, no tipo de verdade dele.
+      { "som": false, "gatilho": "erro", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 200, "angulo": 0, "intervalo": 0 },
+      // O erro que ninguem corrigiu vaza para a producao: um anel do tipo dele.
+      { "gatilho": "vazou", "estrategia": "CircleSpreadAttack", "projetil": "Monstrinho",
+        "projeteis": 10, "velocidade": 130, "variar": { "giro": 18 },
+        "regras": "anel" },
+      { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+    ]
+  }
+}

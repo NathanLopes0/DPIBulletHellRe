@@ -41,11 +41,16 @@ namespace Tempera {
         return Vector2(x.x + r * std::cos(angulo), x.y + r * std::sin(angulo));
     }
 
-    std::string Placar(const float temperatura) {
-        const int pior = static_cast<int>(std::lround(100.0f * ChanceDePior(kPiorDeReferencia, temperatura)));
-        // \xc2\xb7 e o ponto do meio.
-        return "T = " + std::to_string(static_cast<int>(std::lround(temperatura))) + "  \xc2\xb7  aceita pior: " +
-               std::to_string(pior) + "%";
+    Estagio EstagioDe(const float temperatura) {
+        const float chance = ChanceDePior(kPiorDeReferencia, temperatura);
+        if (chance >= kChanceQuente) return Estagio::Quente;
+        if (chance >= kChanceFria) return Estagio::Esfriando;
+        return Estagio::Frio;
+    }
+
+    float Nivel(const float temperatura) {
+        const float t = std::clamp(temperatura, kFrio, kQuente);
+        return std::log(t / kFrio) / std::log(kQuente / kFrio);
     }
 
     Degrau DegrauDo(const Dificuldade::Nivel n) {

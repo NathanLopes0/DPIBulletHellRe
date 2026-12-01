@@ -10,8 +10,9 @@
 #include <string>
 #include <vector>
 
-/// O painel de controle do gabinete: duas posicoes, cada uma com um manche e tres botoes. Nao ha
-/// mais nada la - nem teclado, nem mouse.
+/// O painel de controle do gabinete: duas posicoes, cada uma com um manche, os botoes de jogo e os
+/// dois de sistema (START e SELECT). O jogo usa tres dos botoes de jogo. Nao ha mais nada la - nem
+/// teclado, nem mouse.
 namespace Painel {
 
 /// A posicao no painel. O gabinete tem duas, uma ao lado da outra.
@@ -24,8 +25,13 @@ enum class Botao { Um, Dois, Tres };
 /// soma as duas, como o jogador faz.
 enum class Direcao { Cima, Baixo, Esquerda, Direita };
 
+/// Os dois botoes de sistema de cada posicao, fora dos de jogo: o START pausa a batalha, e o SELECT
+/// abre as opcoes.
+enum class Sistema { Start, Select };
+
 /// Tudo o que existe, para quem precisa percorrer.
 constexpr Jogador kJogadores[] = {Jogador::Um, Jogador::Dois};
+constexpr Sistema kSistemas[] = {Sistema::Start, Sistema::Select};
 constexpr Botao kBotoes[] = {Botao::Um, Botao::Dois, Botao::Tres};
 constexpr Direcao kDirecoes[] = {Direcao::Cima, Direcao::Baixo,
                                  Direcao::Esquerda, Direcao::Direita};
@@ -53,6 +59,39 @@ constexpr Direcao kDirecoes[] = {Direcao::Cima, Direcao::Baixo,
 /// Se o manche esta empurrado para este lado neste quadro.
 [[nodiscard]] bool Apertado(const Uint8* teclado, Jogador quem, Direcao direcao);
 
+// ---- Os botoes de sistema ----
+// O START pausa a batalha (Pausa.h) - no computador o ESC faz o mesmo, sem aparecer escrito -, e o
+// SELECT abre as opcoes (Game::AbrirOpcoes). Valem de qualquer das duas posicoes.
+
+/// A tecla que esta posicao manda por este botao de sistema.
+[[nodiscard]] SDL_Scancode Tecla(Jogador quem, Sistema botao);
+
+/// "START", "SELECT": o mesmo nas duas posicoes.
+[[nodiscard]] const char* Nome(Sistema botao);
+
+/// Como a tecla dele se chama na tela: "P".
+[[nodiscard]] const char* NomeDaTecla(Jogador quem, Sistema botao);
+
+/// Se esta posicao aperta este botao de sistema neste quadro.
+[[nodiscard]] bool Apertado(const Uint8* teclado, Jogador quem, Sistema botao);
+
+/// Se qualquer das duas posicoes o aperta.
+[[nodiscard]] bool AlgumApertado(const Uint8* teclado, Sistema botao);
+
+// ---- O botao de foco ----
+// Segurado, o aluno anda mais devagar (Player::kFatorDoFoco) e ve a propria hitbox - o classico dos
+// bullet hell, para passar por um vao apertado. No gabinete, o botao de jogo mais perto do manche.
+
+/// A tecla que esta posicao manda pelo botao de foco.
+[[nodiscard]] SDL_Scancode TeclaDoFoco(Jogador quem);
+
+/// "FOCO", e a tecla dele: "SHIFT", "Q".
+[[nodiscard]] const char* NomeDoFoco();
+[[nodiscard]] const char* NomeDaTeclaDoFoco(Jogador quem);
+
+/// Se esta posicao segura o foco neste quadro.
+[[nodiscard]] bool FocoApertado(const Uint8* teclado, Jogador quem);
+
 /// Como o rodape nomeia o que apertar. No gabinete nao ha teclado, entao dizer a tecla seria ruido.
 enum class Jeito {
     SoOPainel,   ///< "BOTAO 1  jogar"
@@ -74,6 +113,13 @@ struct Acao {
 /// O manche como item de rodape: Manche(Jogador::Um, "escolher") ->
 /// "MANCHE  escolher", e com a tecla "MANCHE (SETAS)  escolher".
 [[nodiscard]] Acao Manche(Jogador quem, std::string oQueFaz);
+
+/// O botao de foco (o Botao 4 do painel) como item de rodape: "BOTAO 4  trocar", e com a tecla
+/// "BOTAO 4 (SHIFT)  trocar". Na batalha ele e o foco; nas telas, um botao como os outros.
+[[nodiscard]] Acao BotaoQuatro(Jogador quem, std::string oQueFaz);
+
+/// Um botao de sistema como item de rodape: "START  continuar", e com a tecla "START (P)  continuar".
+[[nodiscard]] Acao BotaoDeSistema(Jogador quem, Sistema botao, std::string oQueFaz);
 
 /// O espaco entre o nome e o que ele faz.
 constexpr const char* kEntreNomeEAcao = "  ";

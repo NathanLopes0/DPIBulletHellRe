@@ -5,6 +5,7 @@
 #include "Boss.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "../../Scenes/Battle/Battle.h"
 #include "../Projectile.h"
@@ -20,6 +21,8 @@
 #include "../../Attacks/AttackParameters/PontosAttackParams.h"
 #include "SDL_log.h"
 #include "../Player/PlayerProjectile.h"
+#include "../../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../../Components/DrawComponents/DrawLinhasComponent.h"
 
 Boss::Boss(Scene* scene) : Actor(scene), mBatalha(dynamic_cast<Battle*>(scene)) {
 
@@ -140,9 +143,10 @@ void Boss::OnUpdate(float deltaTime) {
 
 void Boss::AddAttackPattern(const std::string &stateName, std::unique_ptr<IAttackStrategy> strategy, std::unique_ptr<AttackParams> params, float cooldown, ProjectileConfigurator config,
                             const float janelaDe, const float janelaAte, std::string gatilho,
-                            std::optional<Variacao::DoDisparo> variar) {
+                            std::optional<Variacao::DoDisparo> variar, const bool som) {
     AttackDefinition def;
     def.variar = variar;
+    def.som = som;
     def.indice = mAttacksMap[stateName].size();
     def.janelaDe = janelaDe;
     def.janelaAte = janelaAte;
@@ -256,15 +260,30 @@ void Boss::ExecuteAttack(const AttackDefinition& attackDef, const std::string& s
     }
 
     // ---- Lidando com o audio do ataque -- // ----
+    // O sorteio vem antes de tudo, mesmo no disparo calado: o Random e o mesmo da luta, e tirar
+    // uma chamada dele mudaria todas as batalhas da linha de base.
     std::string attackAudio;
     {
         if (auto choose = Random::GetIntRange(0,1)) attackAudio = "tan00.wav";
         else attackAudio = "tan01.wav";
     }
-    auto handler = mScene->GetGame()->GetAudio()->PlaySound(attackAudio, false);
-    mScene->GetGame()->GetAudio()->SetSoundVolume(handler, 10);
+    if (!attackDef.som) return;
+    // O grupo do disparo: duas copias no maximo (LimiteDeSom.h), para a musica ainda se ouvir.
+    if (auto* audio = mScene->GetGame()->GetAudio()) {
+        audio->SetSoundVolume(audio->PlaySound(attackAudio, false, "disparo", LimiteDeSom::kDisparo), kVolumeDoDisparo);
+    }
     // ---- // ----
 
+}
+
+void Boss::SomDoDisparo() {
+    // Sem o Random: o som de um fluxo nao pode mudar a luta. Os dois disparos se revezam.
+    mSomDaVez = !mSomDaVez;
+    if (auto* audio = mScene->GetGame()->GetAudio()) {
+        audio->SetSoundVolume(audio->PlaySound(mSomDaVez ? "tan00.wav" : "tan01.wav", false, "disparo",
+                                               LimiteDeSom::kDisparo),
+                              kVolumeDoDisparo);
+    }
 }
 
 float Boss::GetDistanceToPlayer() const {
@@ -385,10 +404,101 @@ std::vector<std::string> Boss::GetProjectileFactoryNames() const {
 // nos projeteis depois de criados, entao herda este corpo vazio.
 void Boss::OnProjectilesCreated(std::vector<std::unique_ptr<Projectile>>& projectiles,
                                 const std::string& stateName) {
+    (void)stateName;
+    if (!mDirigido) return;
+    for (auto& p : projectiles) {
+        if (auto* b = dynamic_cast<BossProjectile*>(p.get())) mCriadosNoDirigido.push_back(b);
+    }
+}
+
+std::vector<BossProjectile*> Boss::DispararEm(const char* gatilho, const Vector2 onde, const int quantos,
+                                             const std::optional<float> centro, const std::optional<float> abertura,
+                                             const std::optional<float> velocidade, const int alvo, const float rapidez) {
+    mDirigido = Dirigido{onde, quantos, centro, abertura, velocidade};
+    mCriadosNoDirigido.clear();
+    Disparar(gatilho, alvo, rapidez);
+    mDirigido.reset();
+    return mCriadosNoDirigido;
+}
+
+// ---- Os projeteis que o chefe segura ----
+
+bool Boss::Vivo(const BossProjectile* p) {
+    return p && p->GetState() == ActorState::Active;
+}
+
+void Boss::Matar(BossProjectile*& p) {
+    if (Vivo(p)) p->Kill();
+    p = nullptr;
+}
+
+void Boss::MatarTodos(std::vector<BossProjectile*>& ps) {
+    for (BossProjectile*& p : ps) Matar(p);
+    ps.clear();
+}
+
+void Boss::Cara(BossProjectile* p, const std::string& cara) {
+    if (!p || cara.empty()) return;
+    if (auto* anim = p->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) anim->SetAnimation(cara);
+}
+
+void Boss::Andar(BossProjectile* p, const Vector2 velocidade) {
+    if (!p) return;
+    if (auto* rb = p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(velocidade);
+}
+
+void Boss::Parar(BossProjectile* p) {
+    Andar(p, Vector2::Zero);
+}
+
+// ---- O desenho de linhas ----
+
+void Boss::Linha(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
+    if (mLinhas) mLinhas->Acrescentar(de, ate, cor);
+}
+
+void Boss::Tracejada(const Vector2 de, const Vector2 ate, const SDL_Color cor, const float traco) {
+    const Vector2 d = ate - de;
+    const float comprimento = d.Length();
+    if (comprimento < 1.0f) return;
+    const Vector2 u = d * (1.0f / comprimento);
+    for (float s = 0.0f; s < comprimento; s += 2.0f * traco) Linha(de + u * s, de + u * std::min(comprimento, s + traco), cor);
+}
+
+void Boss::Circulo(const Vector2 centro, const float raio, const SDL_Color cor, const int lados) {
+    for (int k = 0; k < lados; ++k) {
+        const float a0 = Math::TwoPi * static_cast<float>(k) / static_cast<float>(lados);
+        const float a1 = Math::TwoPi * static_cast<float>(k + 1) / static_cast<float>(lados);
+        Linha(centro + Vector2(Math::Cos(a0), Math::Sin(a0)) * raio, centro + Vector2(Math::Cos(a1), Math::Sin(a1)) * raio, cor);
+    }
+}
+
+void Boss::Disco(const Vector2 centro, const float raio, const SDL_Color cor) {
+    for (float dy = -raio; dy <= raio; dy += 1.0f) {
+        const float dx = std::sqrt(std::max(0.0f, raio * raio - dy * dy));
+        Linha(centro + Vector2(-dx, dy), centro + Vector2(dx, dy), cor);
+    }
+}
+
+void Boss::Retangulo(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
+    const Vector2 cantos[4] = {de, Vector2(ate.x, de.y), ate, Vector2(de.x, ate.y)};
+    for (int k = 0; k < 4; ++k) Linha(cantos[k], cantos[(k + 1) % 4], cor);
+}
+
+void Boss::Retangulo(const Vector2 centro, const float largura, const float altura, const SDL_Color cor) {
+    const Vector2 meia(largura / 2.0f, altura / 2.0f);
+    Retangulo(centro - meia, centro + meia, cor);
 }
 
 void Boss::CustomizeAttackParams(AttackParams &params, const std::string &stateName) {
-
+    (void)stateName;
+    // O disparo dirigido: nasce onde o chefe disse, no numero, no rumo e na velocidade que ele pediu.
+    if (!mDirigido) return;
+    params.firePosition = mDirigido->onde;
+    if (mDirigido->quantos > 0) params.numProjectiles = mDirigido->quantos;
+    if (mDirigido->centro) params.centralAngle = *mDirigido->centro;
+    if (mDirigido->abertura) params.angle = *mDirigido->abertura;
+    if (mDirigido->velocidade) params.projectileSpeed = *mDirigido->velocidade;
 }
 
 void Boss::RegistrarClone(const std::string& fase, const std::string& ataquesDoClone) {
@@ -422,7 +532,38 @@ std::string Boss::AnuncioDaFaseEm(const std::string& fase, const float t) const 
     return it == mAnuncioPorFase.end() ? std::string{} : it->second;
 }
 
+void Boss::RegistrarTitulo(const std::string& fase, const std::string& texto) {
+    mTituloPorFase[fase] = texto;
+}
+
+std::string Boss::TituloDaFase(const std::string& fase) const {
+    // A etapa em curso, se for uma parte de verdade (longa o bastante para ser lida).
+    const auto etapas = mEtapasPorFase.find(fase);
+    const auto* fsm = GetComponent<FSMComponent>();
+    if (etapas != mEtapasPorFase.end() && fsm && fase == mLastStateName) {
+        const float t = fsm->GetStateTime();
+        const auto titulos = mTitulosDasEtapas.find(fase);
+        float inicio = 0.0f;
+        for (size_t i = 0; i < etapas->second.size(); ++i) {
+            const float fim = etapas->second[i].first;
+            if (t < fim) {
+                const std::string* texto = titulos != mTitulosDasEtapas.end() && i < titulos->second.size()
+                                               ? &titulos->second[i] : nullptr;
+                if (texto && fim - inicio >= kEtapaLegivel && !texto->empty()) return *texto;
+                break;
+            }
+            inicio = fim;
+        }
+    }
+    if (const auto it = mTituloPorFase.find(fase); it != mTituloPorFase.end()) return it->second;
+    if (const auto it = mAnunciosDoArquivo.find(fase); it != mAnunciosDoArquivo.end()) return it->second;
+    return AnuncioDaFaseEm(fase, -1.0f);
+}
+
 void Boss::RegistrarEtapas(const std::string& fase, std::vector<std::pair<float, std::string>> fimETexto) {
+    auto& titulos = mTitulosDasEtapas[fase];
+    titulos.clear();
+    for (const auto& e : fimETexto) titulos.push_back(e.second);
     mEtapasPorFase[fase] = std::move(fimETexto);
 }
 

@@ -312,3 +312,42 @@ TEST_CASE("Progresso: a primeira aprovacao fica datada, e nao muda depois") {
     CHECK(copia.AprovadaEm(3) == "2026-09-02 10:00:00");
     CHECK(copia.AprovadaEm(4).empty());
 }
+
+TEST_CASE("Progresso: a maior nota de um nivel nao olha o outro nivel") {
+    Progresso p;
+    p.RegistrarNota(2, 90.0f, Dificuldade::Nivel::Normal);
+    p.RegistrarNota(2, 55.0f, Dificuldade::Nivel::Dificil);
+    p.RegistrarNotaDeDupla(2, 70.0f, Dificuldade::Nivel::Dificil, "parceiro");
+    CHECK(p.MelhorNota(2) == doctest::Approx(90.0f));
+    CHECK(p.MelhorNotaNoNivel(2, Dificuldade::Nivel::Normal) == doctest::Approx(90.0f));
+    CHECK(p.MelhorNotaNoNivel(2, Dificuldade::Nivel::Dificil) == doctest::Approx(70.0f));   // a da dupla conta
+    CHECK(p.MelhorNotaNoNivel(3, Dificuldade::Nivel::Dificil) == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Progresso: a medalha do 100 no Dificil e so do Dificil, sozinho ou em dupla") {
+    Progresso p;
+    p.RegistrarNota(2, 100.0f, Dificuldade::Nivel::Normal);
+    p.RegistrarNota(2, 99.5f, Dificuldade::Nivel::Dificil);
+    CHECK_FALSE(p.CemNoDificil(2));   // o 100 do Normal nao vale, e o quase tambem nao
+    p.RegistrarNotaDeDupla(2, 100.0f, Dificuldade::Nivel::Dificil, "parceiro");
+    CHECK(p.CemNoDificil(2));         // a dupla vale
+
+    p.RegistrarNota(3, 100.0f, Dificuldade::Nivel::Dificil);
+    p.RegistrarNota(3, 20.0f, Dificuldade::Nivel::Dificil);
+    CHECK(p.CemNoDificil(3));         // uma prova ruim depois nao tira a medalha
+    CHECK_FALSE(p.CemNoDificil(4));   // nunca jogada
+}
+
+TEST_CASE("Progresso: entre dois 100, o recorde e o de nota extra maior") {
+    Progresso p;
+    p.RegistrarNota(2, 100.0f, Dificuldade::Nivel::Dificil, "", 12.0f);
+    p.RegistrarNota(2, 100.0f, Dificuldade::Nivel::Dificil, "", 8.0f);    // menor: fica o de antes
+    CHECK(p.Recorde(2, Progresso::Modo::Solo, Dificuldade::Nivel::Dificil).extra == doctest::Approx(12.0f));
+    p.RegistrarNota(2, 100.0f, Dificuldade::Nivel::Dificil, "", 30.0f);
+    CHECK(p.Recorde(2, Progresso::Modo::Solo, Dificuldade::Nivel::Dificil).extra == doctest::Approx(30.0f));
+    // Abaixo do 100 a extra nao existe, nem vale para bater um 100.
+    p.RegistrarNota(3, 90.0f, Dificuldade::Nivel::Normal, "", 50.0f);
+    CHECK(p.Recorde(3, Progresso::Modo::Solo, Dificuldade::Nivel::Normal).extra == doctest::Approx(0.0f));
+    p.RegistrarNotaDeDupla(4, 100.0f, Dificuldade::Nivel::Normal, "parceiro", "", 5.0f);
+    CHECK(p.Recorde(4, Progresso::Modo::Dupla, Dificuldade::Nivel::Normal).extra == doctest::Approx(5.0f));
+}

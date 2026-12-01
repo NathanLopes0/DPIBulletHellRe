@@ -82,6 +82,15 @@ grep -c "Source/Regras/Nota.cpp" CMakeLists.txt     # tem de dar 2
 Esquecer o segundo dá erro de link só no `dpi_tests`, com uma mensagem que não
 menciona o CMake.
 
+### Acentos e fim de linha
+
+Os fontes são **UTF-8**, e os acentos vão direto nos literais (`"Matéria"`,
+`" · "`, `"→"`): o CMake passa `/utf-8` ao MSVC, que sem isso lê o arquivo na
+página de código do Windows. Os `.cpp`, `.h` e o `CMakeLists.txt` ficam em CRLF
+na cópia de trabalho (`.gitattributes`); os dados, a documentação e as
+ferramentas, em LF. O `.editorconfig` diz isso ao editor. Só o `Json.h` e o
+`doctest.h`, de terceiros, ficam como vieram.
+
 ---
 
 ## Rodar os testes
@@ -118,6 +127,31 @@ alguém acrescenta um professor pela metade.
 
 O que **não** é coberto: desenho, áudio, entrada e o laço principal. Para esses
 há a instrumentação da última seção.
+
+### Sanitizers e clang-tidy
+
+```bash
+bash Ferramentas/qualidade.sh            # os dois
+bash Ferramentas/qualidade.sh testes     # só os testes com AddressSanitizer e UBSan
+bash Ferramentas/qualidade.sh tidy       # só o clang-tidy
+```
+
+`testes` compila a suíte em `build-qualidade/` com `-DDPI_SANITIZE=ON` (a opção
+está no `CMakeLists.txt`; fica desligada nos builds normais) e roda inteira. Um
+acesso a memória liberada, um estouro de vetor ou uma conta com comportamento
+indefinido param a suíte com a pilha de onde aconteceu — coisas que o teste
+comum deixa passar, porque o resultado às vezes sai certo por sorte.
+
+`tidy` roda o clang-tidy com as checagens de `.clang-tidy` sobre `Source/` e
+`tests/` e grava `build-qualidade/clang-tidy.txt`, com a contagem por checagem.
+São as checagens de bug (`bugprone-*`, o analisador estático), as de desempenho
+que valem a pena, e `readability-function-size`: **uma função com mais de 150
+linhas aparece no relatório**, como pedido para ser quebrada em passos com nome.
+O próprio `.clang-tidy` diz, em comentário, o que ficou de fora e por quê.
+Leva uns 40 minutos numa máquina de 4 núcleos; vale rodar antes de uma entrega
+grande, não a cada commit.
+
+Precisa de `clang-tidy` (e `run-clang-tidy`), além do que o build normal pede.
 
 ---
 
@@ -186,13 +220,15 @@ servidor ou em paralelo.
 | `--jogadores 1\|2` | solo ou dupla; os alunos são visitantes |
 | `--orientador <código>` | o orientador do TCC, como se escolhido na tela |
 | `--candidatos <códigos>` | abre a **tela que escolhe o orientador**, como se o aluno tivesse passado nessas matérias (`INF110,INF213,INF310`; a primeira com a maior nota). Com `--fotos`, é como se confere a prévia animada dos poderes |
-| `--cena selecao\|boletim\|horas` | com `--candidatos`, abre a seleção de fases, o boletim ou as horas complementares no lugar da tela do orientador — a primeira matéria da lista com 100, e cada uma 8 a menos |
+| `--cena selecao\|boletim\|horas\|entrada\|personagem\|comojogar\|troca\|comeco` | com `--candidatos`, abre a seleção de fases (com o cursor na matéria de `--batalha`), o boletim, as horas complementares, a página das menções que a matrícula nova vê antes da seleção (`entrada`, que leva à seleção) a criação de personagem do aluno 1 (`personagem`) o "Como Jogar" do menu (`comojogar`) a troca de aluno(s) do Botão 4 da seleção (`troca`) ou a escolha entre personalizar e jogar agora (`comeco`) no lugar da tela do orientador — a primeira matéria da lista com 100, e cada uma 8 a menos |
+| `--atividades "virada,podio"` | com `--candidatos`, as horas complementares que o aluno já cumpriu — para fotografar a compra de uma optativa |
 | `--dificil` | o modo Difícil; sem ele, Normal |
 | `--estado <fase>` | o chefe começa nesta fase (`StateTwo`, `StateFinal`...) |
+| `--tutorial solo\|dupla\|os-dois` | com `--batalha 17` (o tutorial, INF 191), as partes dele: a de sempre, a da dupla (`TutorialDaDupla.h`) ou as duas em seguida. Sem ele, em dupla, as duas; sozinho, a de sempre |
 | `--semente <n>` | o sorteador global. Sem `--variacao`, é também a semente da batalha. A simulação nunca é a **prova da semana**: ela mede com a semente pedida, e não grava no ranking |
 | `--variacao <n>` | a semente da batalha (`Battle::SementeDaBatalha`), separada da do sorteio |
 | `--passo <s>` | segundos por quadro, sem esperar o relógio: `0.016` é igual a 62,5 quadros por segundo, só que na velocidade que a máquina der |
-| `--piloto segue\|parado\|vaivem` | quem joga no lugar do aluno (os vieses de cada um estão em `Ferramentas/medir-dificuldade.sh`) |
+| `--piloto segue\|parado\|vaivem\|esquiva` | quem joga no lugar do aluno (os vieses de cada um estão em `Ferramentas/medir-dificuldade.sh`; o `esquiva` é o perfil das optativas, abaixo) |
 | `--atira` | o piloto atira sempre que pode |
 | `--poder` | no TCC, o orientador solta o poder sozinho quando ele serve |
 | `--relatorio` | escreve a nota a cada 60 quadros de luta e a linha `FIM` |
@@ -232,16 +268,17 @@ dois jogadores há mais colisões, e cada uma consome números do mesmo sorteado
 
 ### A linha de base
 
-`Ferramentas/linha-de-base.sh` roda **59 batalhas** — as doze matérias, solo e
-dupla, Normal e Difícil, e o TCC com cada um dos onze orientadores — e compara
+`Ferramentas/linha-de-base.sh` roda **84 batalhas** — as dezessete matérias (as
+optativas INF 425, INF 429 e INF 491 e a secreta INF 216 inclusive), solo e
+dupla, Normal e Difícil, e o TCC com cada um dos dezesseis orientadores — e compara
 a nota, quadro a quadro, com a gravada em `Ferramentas/linha-de-base/`:
 
 ```bash
-bash Ferramentas/linha-de-base.sh               # identicas=59 diferentes=0
+bash Ferramentas/linha-de-base.sh               # identicas=84 diferentes=0
 bash Ferramentas/linha-de-base.sh --atualizar   # grava a de agora
 ```
 
-**Uma refatoração tem de dar 59 idênticas, byte a byte.** Uma mudança de
+**Uma refatoração tem de dar 84 idênticas, byte a byte.** Uma mudança de
 balanceamento muda algumas de propósito: confira quais mudaram, e quanto — o
 script mostra a linha `FIM` de antes e de agora —, e só então grave a nova com
 `--atualizar`, no mesmo commit. Cada batalha ocupa uns 2,5 GB; `PARALELO=3` é o
@@ -249,6 +286,177 @@ padrão.
 
 `Ferramentas/parado-reprova.sh` é o outro portão: o piloto parado não pode
 aprovar em professor nenhum.
+
+### O perfil das optativas
+
+O piloto que segue o chefe é um mau termômetro para as optativas: elas pedem
+que se pense na mecânica (a imagem que vem de baixo, os próprios tiros que
+acendem a convolução, o neurônio que se derruba, a hora de ficar quieto), e ele
+só anda atrás do professor, atirando. Para elas há um segundo perfil,
+`--piloto esquiva`: o mesmo alvo do `segue`, mas a cada quadro ele olha os tiros
+que machucam — meio segundo adiante — e escolhe o rumo mais seguro
+(`Simulacao::Desviar`). É o teto de quem **só desvia**: vê tudo e reage na hora.
+A linha de base continua com o `segue`; o `esquiva` é a segunda leitura de uma
+optativa. Na INF 429, sozinho, com as sementes 101 a 106 no `esquiva` e 101 a
+103 no `segue`:
+
+| Piloto | Normal | Difícil |
+|---|---|---|
+| `segue` | 30 a 35 (reprova) | 0 (zera na fase 2) |
+| `esquiva` | 67 a 82 (aprova nas seis) | 31 a 66 (aprova em três, raspando; uma vai à repescagem e reprova nela) |
+
+Quem joga de verdade fica entre os dois: desvia pior que o `esquiva`, mas pode
+entender a fase — e é isso que a INF 429 cobra. Antes, o `esquiva` passava sem
+ser acertado nas fases 2 e 3 (82 a 88 no Normal, 70 a 72 no Difícil): a rede só
+propagava tiros soltos e lentos. Agora o neurônio que dispara manda **pulsos**
+— trens de tiros rápidos, depois do aviso da ligação acesa —, e o dropout os
+corta; no Difícil, a convolução tem o **filtro de borda**, que dispara ao lado
+de onde se atirou, e o vetor do pooling sai em dois anéis. O `esquiva` não para
+de atirar na convolução (acende os dois mapas), só derruba os neurônios que
+estão em cima dele e não se esconde do detector: o que ele perde, perde por não
+entender a fase. Em dupla, o `esquiva` tira 75 a 83 no Normal e aprova em duas
+de três no Difícil (62 e 63); na terceira, os dois sobem até o professor na rede
+e a segmentação do MaVIlab os prende contra a parede de cima — quem joga sai da
+célula que enche, e o `esquiva` não a vê encher.
+
+A INF 491, da Sabrina, é mais dura que a INF 429 nos dois modos. Sozinho, com
+as sementes 101 a 106 no `esquiva` e 101 a 103 no `segue`:
+
+| Piloto | Normal | Difícil |
+|---|---|---|
+| `segue` | 9 a 21 (reprova; as fases 1 e 2 o derrubam) | 0 |
+| `esquiva` | 60 a 81 (aprova nas seis) | 26 a 64 (aprova em uma; quatro vão à repescagem e reprovam nela) |
+
+O `esquiva` não carrega a base que pareia (não pega as cápsulas), não se
+encaixa no sítio ativo e não lê o guia do CRISPR: a parede do genoma o acerta a
+cada fita. São três coisas que quem entende a fase faz, e o número dele é o de
+quem só desvia. Por isso o encaixe mais fácil não aparece nele: quem entra no
+sítio é que ganha o encaixe induzido (`Dobramento::kEncaixeInduzido`: a boca
+gira e o sítio passeia a 45% da rapidez), a dessolvatação (`Dessolvata`: a água
+que entra no sítio ocupado evapora) e os inibidores mais fracos
+(`InibidoresNoOcupado`, `kInibidorNoOcupado`); fora dele, só a água ficou mais
+rala (uma gota a cada 0,055 s, e não 0,045).
+
+Na INF 425, do Daniel, o `esquiva` vai melhor que o `segue`. Sozinho, com as
+sementes 101 a 103:
+
+| Piloto | Normal | Difícil |
+|---|---|---|
+| `segue` | 72 a 77 (aprova nas três) | 30 a 74 (aprova em duas) |
+| `esquiva` | 78 a 88 (aprova nas três) | 84 a 94 (aprova nas três) |
+
+A luta é feita de tiros com tipo, e o `esquiva` desvia de todos (ele só sabe
+que o do próprio tipo passa: não absorve nada). O `segue` fica embaixo do
+professor, no caminho dos leques e dos tiros que o modelo da fase 3 manda para
+onde ele estava indo. Nenhum dos dois faz o que a fase pede: absorver o que o
+seu tipo vence, derrubar os outliers e quebrar os núcleos na validação, com o
+tipo certo.
+
+A INF 216, do Lucas Ferreira — a secreta —, é a mais dura de todas, e de
+longe. Sozinho, com as sementes 101 a 103:
+
+| Piloto | Normal | Difícil |
+|---|---|---|
+| `segue` | 0 (zera na fase 2) | 0 (zera na fase 1) |
+| `esquiva` | 0 (zera na fase 3 nas três) | 0 (zera na fase 3 nas três) |
+
+Na fase 2 o jogo vira de plataforma, e os dois pilotos andam nela. O `segue`
+vai pelo chão atrás do professor, sem pular, e as pilhas de caixas e as lanças
+o pegam até zerar. O `esquiva` simula, a cada quadro, seis escolhas — ficar ou
+andar para um lado ou para o outro, com e sem pulo — com a física do próprio
+aluno (`Plataforma::Passo`), e fica com a mais segura (`Simulacao::Saltar`).
+É a fase em que ele vai melhor: no Normal, sobe de 10 a 21 pontos e apanha de
+0 a 2 vezes.
+
+A fase 1 cobra 3 acertos no Normal: a barra varre o campo
+mais rápido do que o `esquiva` enxerga, e o inimigo gigante o pega uma vez. Ele
+não pega o power-up nem mira no olho — o que vira o jogo contra o gigante —,
+então o número dele é o de quem só foge. Sem o recuo depois do acerto
+(`IaDoInimigo::kRecuo`), o gigante prendia o `esquiva` na parede e o acertava
+a cada fim de invencibilidade: quatro acertos seguidos, e o Difícil zerava na
+fase 2 nas três sementes.
+
+A câmera (`HudHostil::Camera`) era a parte mais folgada da prova: medindo só a
+fase 1 (`--estado StateOne --imortal`, sementes 101 a 103), o `esquiva` passava
+pelos 10 s dela sem apanhar e ainda subia 13 pontos — e o fantasma, outros 9
+a 11. Agora ela dura 22 s, em tomadas: a livre, a invertida (o professor pausa o
+jogo e liga *Inverter eixos*) e a suave (90% de suavização e o tremor), com as
+paredes do cenário, que só se passam levando o vão até o aluno, e com a câmera
+presa no mundo (`CameraNoMundo`) — sem isso, segurar o manche para baixo fazia
+o mundo subir mais rápido que as paredes, e elas nunca chegavam. O `esquiva`
+apanha 3 ou 4 vezes nela no Normal (a nota da etapa vai de +13 para −2 a −9) e
+6 no Difícil (−17). E ele é o teto: com os eixos invertidos, o piloto já pede o
+contrário (`InverterNaCamera`, em `PilotoDoAluno.cpp` — quem já se acostumou),
+e a suavização ele não compensa, como ninguém. O fantasma ganhou o hot reload
+(`IaDoInimigo::kRecargas`: a investida, depois a previsão); o `esquiva`, que vê
+os blocos meio segundo adiante, ainda escapa dele, e quem joga tem de ler a
+linha da mira.
+Na repescagem, a frota de bugs põe o professor em god mode enquanto houver bug
+(`Ferreira::AceitaDano`): o `esquiva`, que atira para cima atrás do professor,
+mata os bugs da coluna dele sem querer e às vezes zera a frota, mas não gasta o
+Ponto Extra. Medindo só a repescagem (`--estado StateFinal`, começando com 40),
+ele fica em 45 a 52 no Normal e 10 a 23 no Difícil (eram 45 a 63 e 5 a 27, com
+o professor sempre aberto ao tiro); gastando um Ponto Extra na chegada da
+frota (`--teclas "B@1270"`), a semente 101 passa de 52 para 62 e aprova.
+
+A abertura não machuca: o professor reescreve a nota para 15
+(`HudHostil::NumeroEm`, `kNotaDaAbertura`) e só então a luta começa. Antes ela
+era um golpe de três anéis que pegava quase todo mundo; sem ele, a fase 1 custa
+ao `esquiva` 3 ou 4 acertos, e ele chega às fases 2 e 3 com 14 a 18.
+
+A brincadeira da barra: a onda do Ponto Extra que dissolve um segmento da barra
+em campo (`EfeitosDaBatalha::DissolvidoPelaOnda`, que o `Ferreira::Sanear`
+consulta antes de esquecer o segmento morto) a quebra. Os cacos
+(`HudHostil::Cacos`, sem sorteio) caem por `kQuebraDaBarra` (1,6 s) enquanto a
+nota escorre (`NotaNaQuebra`, que só é zero no fim), os acertos não contam, e
+então `Battle::DestruirANota` zera a nota sem pagar a fase limpa, encerra a luta
+reprovada e põe a frase (`Resultado::Resumo::fraseDoFim`) no lugar da devolutiva.
+Para ver: `--batalha 16 --semente 101 --piloto esquiva --atira --teclas "B@560"`
+termina com `FIM nota=0.0000`. Os pilotos não usam o Ponto Extra, e as linhas
+de base não mudam.
+
+O modo deus do Lucas Ferreira no TCC (`Poder::Tipo::ModoDeus`) não crava mais a
+nota em 100: a cada `kEntreRaios` (0,06 s) um raio apaga o tiro do Hugo mais
+perto de um aluno (`Poder::MaisPerto`, um aluno por vez na dupla) e paga
+`kNotaPorRaio` (0,30) por `Battle::Conquistar`. O rastro é o
+`DrawAnimatedComponent::DefinirRastro` (cópias do desenho somadas na cor de
+`Hud::ArcoIris`), e o acerto não carrega o poder em curso
+(`Poder::CarregaDuranteOPoder`). Na linha de base `tcc_INF216` (semente 11,
+`segue`), o primeiro modo deus leva a nota de 44 a 91, e a luta termina em
+87,99 (antes, 99,74 com a nota cravada).
+
+Na fase 3, a inversão: cada dúvida que chega ao professor custa 1,3, e os dois
+pilotos atiram sem parar. Quem entende a inversão — os tiros do professor viram
+moedas — para de atirar e cata as moedas. O `esquiva` também não pega as moedas
+da chuva nem mira o botão ESPERAR do crash: são os pontos que a prova dá a quem
+entende o jogo. As fases duram 40 s, o dobro das outras (a das regras, 48 s), e
+cada acerto no professor vale 0,55 do de uma matéria comum
+(`JogosDigitais::kFatorDoGanho`): sem isso, o tempo dobrado dobraria a nota de
+quem só atira.
+
+A etapa do FPS, na fase 3, é a que mais separa quem entende de quem só desvia:
+os pilotos nunca seguram o foco (`Player::LerManche` o desliga para eles), então
+o jogo fica no teto — 144 FPS no Normal, 240 no Difícil —, e a espiral vermelha
+e o fantasma, feitos sem deltaTime, andam 2,4 vezes (ou 4 vezes) o que está
+escrito neles. O `esquiva` apanha ali de 5 a 9 vezes, quase sempre do
+fantasma, e foi isso que o levou de 0 a 71 para 0 a 22 no Normal e de 32 a 38
+para 0 no Difícil; começando com 15 (a abertura), ele zera na fase 3 nos dois. Segurando o foco, o vermelho e o fantasma andam à metade, e
+só a parede azul — com deltaTime — pede para soltá-lo (e soltar tem um respiro
+de 0,4 s, `RegrasTrocadas::kFolgaAoSoltar`, antes de o FPS voltar a subir, e um
+impulso de velocidade, `kImpulso`, para quem segurou o foco ao menos 0,3 s): o vão novo fica longe o
+bastante para não ser alcançado com foco e perto o bastante para ser alcançado
+sem ele (`RegrasTrocadas::VaoAlcancavel`). Para ver o foco numa foto, rode sem
+piloto e segure a tecla com o roteiro — uma a cada 3 quadros, que é o que uma
+tecla do roteiro dura (`Simulacao::kQuadrosDeTecla`). A fase tutorial é a
+`--batalha 17` (INF 191): com `--piloto segue --atira`, ela acaba sozinha perto
+de 58 s de fase (`Tutorial::Acabou`) com `FIM ... aprovado=1`, e o jogo segue para
+a página das menções.
+
+```bash
+TECLAS=$(python3 -c "print(','.join(f'Left Shift@{q}' for q in range(1500, 1800, 3)))")
+./build/DPIBulletHellRe --batalha 16 --estado StateThree --imortal --passo 0.016 \
+    --teclas "$TECLAS" --fotos 1560,1900 --fotos-em /tmp/fotos --fim-em 1950
+```
 
 ### Fotografar
 

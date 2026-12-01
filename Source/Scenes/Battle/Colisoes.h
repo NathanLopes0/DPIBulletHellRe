@@ -4,6 +4,9 @@
 
 #pragma once
 
+#include <optional>
+#include <utility>
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -17,6 +20,7 @@ class EfeitosDaBatalha;
 class ExtraPointItem;
 class Player;
 class PlayerProjectile;
+namespace Cerco { class Estado; }
 
 /// As regras de contato da batalha, na ordem em que valem - cada uma ve o que a anterior ja
 /// derrubou: o abrigo e o escudo comem projeteis; o projetil do chefe acerta o aluno, ou passa
@@ -52,6 +56,13 @@ public:
 
         /// O aluno pegou um Ponto Extra. 'primeiroDoQuadro': o primeiro deste quadro (o som toca um so).
         virtual void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) = 0;
+        /// Na dupla, o fio da explicacao desfez 'projetil' (Juntos.h).
+        virtual void CortadoPeloFio(const BossProjectile& projetil) = 0;
+        /// A Duvida 'tiro' bateu na metade 'metade' do cadeado duplo (Cadeado.h). Devolve se acendeu
+        /// uma marca; a que nao acende murcha.
+        virtual bool CadeadoAcertado(const PlayerProjectile& tiro, std::size_t metade) = 0;
+        /// A Duvida 'tiro', do parceiro do visado, quebrou a peca 'peca' do cerco (Cerco.h), em 'onde'.
+        virtual void PecaDoCercoQuebrada(const PlayerProjectile& tiro, int peca, Vector2 onde) = 0;
     };
 
     /// Os vetores sao os da batalha: valem enquanto ela vive, e as colisoes os leem a cada quadro.
@@ -62,11 +73,32 @@ public:
     void Verificar(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile>>& doChefe,
                    const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos);
 
+    /// O fio da explicacao deste quadro, de um aluno ao outro (Juntos::FioLigado), ou nenhum. Quem
+    /// decide e a batalha, antes de Verificar.
+    void DefinirFio(std::optional<std::pair<Vector2, Vector2>> fio) { mFio = fio; }
+
+    /// O cadeado duplo deste quadro (Cadeado.h): o centro e o raio, ou nenhum.
+    void DefinirCadeado(std::optional<std::pair<Vector2, float>> cadeado) { mCadeado = cadeado; }
+
+    /// O cerco deste quadro (Cerco.h) e quem esta dentro dele, ou nenhum.
+    void DefinirCerco(const Cerco::Estado* cerco, const Player* visado) {
+        mCerco = cerco;
+        mVisado = visado;
+    }
+
 private:
     /// O abrigo come os projeteis do chefe.
     void Abrigo(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
     /// O escudo do Ponto Extra come os projeteis do chefe.
     void Escudo(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
+    /// O fio da explicacao golpeia o que pode ser desfeito e o cruza: um golpe por disparo.
+    void Fio(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
+    /// O cerco e parede: as questoes do professor que batem nele nao entram.
+    void ParedeDoCerco(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
+    /// As Duvidas do parceiro quebram as pecas do cerco; as do visado passam.
+    void TiroDoAlunoNoCerco(const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos);
+    /// O cadeado fica entre as Duvidas e o professor: cada uma acende uma marca, ou murcha.
+    void TiroDoAlunoNoCadeado(const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos);
     /// Os projeteis do chefe acertam os alunos, ou passam rente.
     void TiroDoChefeNoAluno(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
     void Raspar(Player& aluno, const CircleColliderComponent& colisor, BossProjectile& projetil,
@@ -88,4 +120,8 @@ private:
     const std::vector<ExtraPointItem*>& mPontosExtras;
     EfeitosDaBatalha& mEfeitos;
     Regras& mRegras;
+    std::optional<std::pair<Vector2, Vector2>> mFio;
+    std::optional<std::pair<Vector2, float>> mCadeado;
+    const Cerco::Estado* mCerco = nullptr;
+    const Player* mVisado = nullptr;
 };

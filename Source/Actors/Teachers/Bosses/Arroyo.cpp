@@ -39,26 +39,6 @@ void Arroyo::SortearALuta() {
 
 // ---- O que as fases dividem ----
 
-std::vector<BossProjectile*> Arroyo::DispararEm(const char* gatilho, const Vector2 onde, const int quantos,
-                                                const std::optional<float> centro,
-                                                const std::optional<float> abertura,
-                                                const std::optional<float> velocidade) {
-    mDisparandoEm = true;
-    mOndeDisparar = onde;
-    mQuantos = quantos;
-    mCentroEm = centro;
-    mAberturaEm = abertura;
-    mVelocidadeEm = velocidade;
-    mCriados.clear();
-    Disparar(gatilho);
-    mDisparandoEm = false;
-    mQuantos = 0;
-    mCentroEm.reset();
-    mAberturaEm.reset();
-    mVelocidadeEm.reset();
-    return mCriados;
-}
-
 BossProjectile* Arroyo::Um(const char* gatilho, const Vector2 onde, const std::string& cara, const float escala,
                            const std::optional<Vector2> velocidade) {
     std::optional<float> centro, rapidez;
@@ -78,52 +58,9 @@ BossProjectile* Arroyo::Um(const char* gatilho, const Vector2 onde, const std::s
     return p;
 }
 
-void Arroyo::CustomizeAttackParams(AttackParams& params, const std::string& stateName) {
-    Boss::CustomizeAttackParams(params, stateName);
-    if (!mDisparandoEm) return;
-    params.firePosition = mOndeDisparar;
-    if (mQuantos > 0) params.numProjectiles = mQuantos;
-    if (mCentroEm) params.centralAngle = *mCentroEm;
-    if (mAberturaEm) params.angle = *mAberturaEm;
-    if (mVelocidadeEm) params.projectileSpeed = *mVelocidadeEm;
-}
-
-void Arroyo::OnProjectilesCreated(std::vector<std::unique_ptr<Projectile>>& projectiles,
-                                  const std::string& stateName) {
-    Boss::OnProjectilesCreated(projectiles, stateName);
-    if (!mDisparandoEm) return;
-    for (auto& p : projectiles) {
-        if (auto* b = dynamic_cast<BossProjectile*>(p.get())) mCriados.push_back(b);
-    }
-}
-
 float Arroyo::AnguloAteOAluno(const Vector2 de) const {
     const Vector2 d = PosicaoDoAluno() - de;
     return Math::ToDegrees(Math::Atan2(d.y, d.x));
-}
-
-bool Arroyo::Vivo(const BossProjectile* p) {
-    return p && p->GetState() == ActorState::Active;
-}
-
-void Arroyo::Matar(BossProjectile*& p) {
-    if (Vivo(p)) p->Kill();
-    p = nullptr;
-}
-
-void Arroyo::Linha(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
-    if (mLinhas) mLinhas->Acrescentar(de, ate, cor);
-}
-
-void Arroyo::PlacarDaEtapa(const std::string& fase, const size_t etapa, const std::string& texto) {
-    auto etapas = EtapasDa(fase);
-    if (etapa >= etapas.size() || etapas[etapa].second == texto) return;
-    etapas[etapa].second = texto;
-    RegistrarEtapas(fase, etapas);
-}
-
-void Arroyo::PlacarDaFase(const std::string& fase, const std::string& texto) {
-    if (AnuncioDaFase(fase) != texto) RegistrarAnuncio(fase, texto);
 }
 
 std::optional<Vector2> Arroyo::AlvoDoMovimento() const {
@@ -194,7 +131,7 @@ void Arroyo::AtualizarArvore(const float t) {
         Vector2 rumo(0.0f, 1.0f);
         ApontarParaOAluno(onde, rumo);
         rumo = rumo * mDegrauDaArvore.velocidade;
-        if (BossProjectile* raiz = Um(kGatilhoDoNo, onde, Cara(caso, 0), 1.3f, rumo)) {
+        if (BossProjectile* raiz = Um(kGatilhoDoNo, onde, Recorrencia::Cara(caso, 0), 1.3f, rumo)) {
             raiz->DefinirResistencia(Resistencia(0));
             mNos.push_back(No{raiz, 0, t, rumo, onde});
         }
@@ -224,7 +161,7 @@ void Arroyo::AtualizarArvore(const float t) {
             const float a = base + Math::ToRadians(desvio);
             const float escala = n.nivel + 1 >= Niveis(caso) ? 0.85f : 1.05f;
             const Vector2 v(Math::Cos(a) * rapidez, Math::Sin(a) * rapidez);
-            BossProjectile* filho = Um(kGatilhoDoNo, onde, Cara(caso, n.nivel + 1), escala, v);
+            BossProjectile* filho = Um(kGatilhoDoNo, onde, Recorrencia::Cara(caso, n.nivel + 1), escala, v);
             if (!filho) continue;
             filho->DefinirResistencia(Resistencia(n.nivel + 1));
             seguem.push_back(No{filho, n.nivel + 1, t, v, onde});
@@ -238,7 +175,6 @@ void Arroyo::AtualizarArvore(const float t) {
     // Toda a arvore resolvida (ou podada): o Teorema Mestre entra no placar.
     if (mRaizSaiu && mNos.empty() && !mArvorePronta) {
         mArvorePronta = true;
-        PlacarDaEtapa(kFase, static_cast<size_t>(rodada), Placar(caso, true));
     }
 }
 
@@ -292,7 +228,6 @@ void Arroyo::AtualizarParadigmas(const float t) {
             mMoedas = Guloso(Trocos()[static_cast<size_t>(troco)]);
             mMoedaDaVez = 0;
             mProximaMoeda = static_cast<float>(troco) * kDuracaoDoTroco + 0.25f;
-            PlacarDaEtapa(kFase, 0, PlacarDoTroco(Trocos()[static_cast<size_t>(troco)]));
         }
         const float lado = (mTrocoDaVez % 2 == 0) ? -1.0f : 1.0f;
         mAlvo = Vector2(campo.x + campo.w / 2.0f + lado * campo.w * 0.22f, campo.y + 70.0f);
@@ -336,8 +271,6 @@ void Arroyo::AtualizarParadigmas(const float t) {
         }
         if (mOndaDaVez >= mOndas.size() && !mTabelaPronta) {
             mTabelaPronta = true;
-            PlacarDaEtapa(kFase, 1, "LCS(" + std::string(kPalavraA) + ", " + kPalavraB + ") = " +
-                                     std::to_string(mTabela.back().back()));
         }
         // Ao lado da tabela, e nao em cima da chuva dela: quem atira na professora nao precisa
         // ficar embaixo da onda.
@@ -371,10 +304,6 @@ void Arroyo::AtualizarParadigmas(const float t) {
             if (deP[static_cast<size_t>(l)] < 0) continue;
             DispararEm(kGatilhoDaSolucao, LugarNoTabuleiro(l, deP[static_cast<size_t>(l)], kRainhas, centro));
         }
-        int voltas = 0;
-        for (const Passo& p : mBusca) if (!p.coloca) ++voltas;
-        PlacarDaEtapa(kFase, 2, "Solu\xc3\xa7\xc3\xa3o! " + std::to_string(mBusca.size()) + " passos, " +
-                                 std::to_string(voltas) + " voltas atr\xc3\xa1s");
     }
     // O tabuleiro, e o que cada rainha de pe ataca (a linha, a coluna e as diagonais).
     const float meia = kCasaDoTabuleiro * static_cast<float>(kRainhas) / 2.0f;
@@ -444,7 +373,6 @@ void Arroyo::AtualizarIntratavel(const float t) {
                 Linha(Vector2(XDoFio(i), YDaCamada(k)), Vector2(XDoFio(j), YDaCamada(k)), kComparador);
             }
         }
-        PlacarDaEtapa(kFase, 0, PlacarDaRede());
         mAlvo = Vector2(campo.x + campo.w / 2.0f, campo.y + 55.0f);
 
         if (t >= mProximaLeva && t < kFimDaRede - 2.5f) {
@@ -567,7 +495,6 @@ void Arroyo::AtualizarIntratavel(const float t) {
     if (!mMelhor.empty()) desenhar(mMelhor, kMelhorRota);
     desenhar(mRota, kRotaDaVez);
     const int n = static_cast<int>(mOndeCidades.size());
-    PlacarDaEtapa(kFase, 1, PlacarDoCaixeiro(n, mTentativa, mMelhor.empty() ? 0.0f : mMelhorComprimento));
     // O professor confere as rotas andando de um lado ao outro, por cima do mapa.
     const float onda = Math::Sin(Math::TwoPi * (t - kFimDaRede) / kVaiVemDoCaixeiro);
     mAlvo = Vector2(campo.x + campo.w * (0.5f + 0.25f * onda), campo.y + 55.0f);
@@ -581,8 +508,28 @@ void Arroyo::DesmontarTempera() {
     for (BossProjectile*& p : mVales) Matar(p);
     mVales.clear();
     mOndeVales.clear();
-    mUltimoPlacar = -1.0f;
     mMetadeCongelada = -1;
+    mSaltos.clear();
+}
+
+void Arroyo::Termometro(const float temperatura) {
+    // Na borda direita do campo: o tubo, o bulbo e o liquido, do azul do frio ao vermelho do quente.
+    const SDL_FRect campo = Campo();
+    const float x = campo.x + campo.w - 24.0f, topo = campo.y + 110.0f, fundo = campo.y + 300.0f;
+    Linha(Vector2(x - 6.0f, topo), Vector2(x - 6.0f, fundo), kBordaDoTermometro);
+    Linha(Vector2(x + 6.0f, topo), Vector2(x + 6.0f, fundo), kBordaDoTermometro);
+    Linha(Vector2(x - 6.0f, topo), Vector2(x + 6.0f, topo), kBordaDoTermometro);
+    Circulo(Vector2(x, fundo + 9.0f), 10.0f, kBordaDoTermometro, 20);
+    const float nivel = Tempera::Nivel(temperatura);
+    const auto cor = [](const float u) {
+        return SDL_Color{static_cast<Uint8>(90.0f + 165.0f * u), static_cast<Uint8>(130.0f - 40.0f * u),
+                         static_cast<Uint8>(255.0f - 205.0f * u), 220};
+    };
+    for (float y = fundo + 9.0f; y >= fundo - nivel * (fundo - topo); y -= 2.0f) {
+        const float u = std::clamp((fundo - y) / (fundo - topo), 0.0f, 1.0f);
+        const float meia = y > fundo ? 7.0f : 4.0f;
+        Linha(Vector2(x - meia, y), Vector2(x + meia, y), cor(u));
+    }
 }
 
 void Arroyo::AtualizarTempera(const float t, const float deltaTime) {
@@ -615,6 +562,14 @@ void Arroyo::AtualizarTempera(const float t, const float deltaTime) {
     const float temperatura = Temperatura(t);
     const Vector2 aluno = PosicaoDoAluno();
     const char* cara = temperatura > 600.0f ? "Q4" : temperatura > 250.0f ? "Q3" : temperatura > 60.0f ? "Q2" : "Q1";
+
+    // A paisagem de energia: os aneis dos dois otimos locais, rasos, e os do aluno, mais fundos.
+    for (const Vector2& v : mOndeVales) {
+        for (int k = 1; k <= kNiveisRasos; ++k) Circulo(v, kRaioDoNivelRaso * static_cast<float>(k), kNivelRaso);
+    }
+    for (int k = 1; k <= kNiveisFundos; ++k) Circulo(aluno, kRaioDoNivelFundo * static_cast<float>(k), kNivelFundo, 44);
+    Termometro(temperatura);
+
     for (Solucao& s : mSolucoes) {
         const Vector2 aqui = s.p->GetPosition();
         if (t >= s.proxima) {
@@ -623,7 +578,11 @@ void Arroyo::AtualizarTempera(const float t, const float deltaTime) {
             proposta.x = std::clamp(proposta.x, campo.x + 16.0f, campo.x + campo.w - 16.0f);
             proposta.y = std::clamp(proposta.y, campo.y + 16.0f, campo.y + campo.h - 16.0f);
             const float delta = Energia(proposta, aluno, mOndeVales) - Energia(s.alvo, aluno, mOndeVales);
-            if (Aceita(delta, temperatura, mSorteio.Real(0.0f, 1.0f))) s.alvo = proposta;
+            if (Aceita(delta, temperatura, mSorteio.Real(0.0f, 1.0f))) {
+                // O passo para pior aceito e o coracao da tempera: fica riscado.
+                if (delta > 0.0f) mSaltos.push_back(Salto{s.alvo, proposta, t + kDuracaoDoSalto});
+                s.alvo = proposta;
+            }
         }
         // Vai ao ponto aceito sem passar da rapidez maxima.
         Vector2 falta = s.alvo - aqui;
@@ -634,19 +593,22 @@ void Arroyo::AtualizarTempera(const float t, const float deltaTime) {
         if (auto* anim = s.p->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) anim->SetAnimation(cara);
     }
 
+    mSaltos.erase(std::remove_if(mSaltos.begin(), mSaltos.end(), [t](const Salto& s) { return t >= s.ate; }), mSaltos.end());
+    for (const Salto& s : mSaltos) Linha(s.de, s.para, kSaltoPior);
+
     // No fim de cada esfriamento, quem ficou preso num otimo local estoura.
-    const int metade = t < kReaquecimento ? 0 : 1;
-    const float fimDaMetade = static_cast<float>(metade + 1) * kReaquecimento - 0.35f;
+    const int metade = std::min(kEtapas - 1, static_cast<int>(t / kReaquecimento));
+    const float inicioDaMetade = static_cast<float>(metade) * kReaquecimento;
+    const float fimDaMetade = inicioDaMetade + kReaquecimento - kAntesDoReaquecimento;
     if (t >= fimDaMetade && mMetadeCongelada < metade) {
         mMetadeCongelada = metade;
         for (const Solucao& s : mSolucoes) {
             for (const Vector2& v : mOndeVales) {
-                if ((s.p->GetPosition() - v).Length() < 60.0f) { DispararEm(kGatilhoDoCongelado, s.p->GetPosition()); break; }
+                if ((s.p->GetPosition() - v).Length() < kPresa) {
+                    DispararEm(kGatilhoDoCongelado, s.p->GetPosition());
+                    break;
+                }
             }
         }
-    }
-    if (std::fabs(temperatura - mUltimoPlacar) > 4.0f) {
-        mUltimoPlacar = temperatura;
-        PlacarDaFase(kFase, "T\xc3\xaampera simulada  \xc2\xb7  " + Placar(temperatura));
     }
 }

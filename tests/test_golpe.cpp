@@ -17,7 +17,9 @@ using namespace Golpe;
 namespace {
     const Materia kTodas[] = {Materia::Generico, Materia::Andre, Materia::Salles, Materia::Ricardo,
                               Materia::Thiago, Materia::Luizinho, Materia::Vladimir, Materia::Julio,
-                              Materia::MariaLucia, Materia::Lucas, Materia::Vitor, Materia::Arroyo};
+                              Materia::MariaLucia, Materia::Lucas, Materia::Vitor, Materia::Arroyo,
+                              Materia::Goulart, Materia::Daniel, Materia::Michel, Materia::Sabrina,
+                              Materia::Ferreira};
 
     /// Quantos tiros chegam a voar de um: a gramatica divide.
     int Finais(const Tiro& t) {
@@ -26,16 +28,22 @@ namespace {
 }
 
 TEST_CASE("Golpe: cada professor de materias.json tem o golpe dele") {
-    CHECK(DoProfessor("Andr\xc3\xa9") == Materia::Andre);
+    CHECK(DoProfessor("André") == Materia::Andre);
     CHECK(DoProfessor("Salles") == Materia::Salles);
     CHECK(DoProfessor("Ricardo") == Materia::Ricardo);
     CHECK(DoProfessor("Thiago") == Materia::Thiago);
     CHECK(DoProfessor("Luizinho") == Materia::Luizinho);
     CHECK(DoProfessor("Vladimir") == Materia::Vladimir);
-    CHECK(DoProfessor("J\xc3\xbalio") == Materia::Julio);
-    CHECK(DoProfessor("Maria L\xc3\xba" "cia") == Materia::MariaLucia);
+    CHECK(DoProfessor("Júlio") == Materia::Julio);
+    CHECK(DoProfessor("Maria Lúcia") == Materia::MariaLucia);
     CHECK(DoProfessor("Lucas") == Materia::Lucas);
     CHECK(DoProfessor("Vitor") == Materia::Vitor);
+    CHECK(DoProfessor("Daniel") == Materia::Daniel);
+    CHECK(DoProfessor("Michel") == Materia::Michel);
+    CHECK(DoProfessor("Sabrina") == Materia::Sabrina);
+    // O Lucas da web e o Lucas Ferreira dos jogos sao dois professores.
+    CHECK(DoProfessor("Lucas Ferreira") == Materia::Ferreira);
+    CHECK(DoProfessor("Lucas") == Materia::Lucas);
     CHECK(DoProfessor("Hugo") == Materia::Generico);
     CHECK(DoProfessor("") == Materia::Generico);
 }

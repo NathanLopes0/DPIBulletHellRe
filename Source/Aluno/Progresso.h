@@ -29,6 +29,8 @@ public:
     /// Um recorde: a nota, e - na dupla - com quem e quando foi feito.
     struct Marca {
         float nota = 0.0f;
+        /// A nota extra do recorde (Nota::Conta::Extra): so na nota cheia, e so desempata os 100.
+        float extra = 0.0f;
         std::string parceiro;
         /// Quando a dupla fez o recorde: e ele que data a linha do ranking de duplas. No solo fica
         /// vazio - "quando jogou" e Entrada::quando.
@@ -36,15 +38,25 @@ public:
     };
 
     /// Registra o resultado de uma batalha jogada sozinho.
-    void RegistrarNota(int materia, float nota, Dificuldade::Nivel nivel, const std::string& quando = "");
+    /// 'extra' e a nota extra escondida depois do 100: entre dois 100, o recorde e o de extra maior.
+    void RegistrarNota(int materia, float nota, Dificuldade::Nivel nivel, const std::string& quando = "",
+                       float extra = 0.0f);
 
     /// Registra o resultado de uma batalha jogada em dupla.
     void RegistrarNotaDeDupla(int materia, float nota, Dificuldade::Nivel nivel,
-                              const std::string& parceiro, const std::string& quando = "");
+                              const std::string& parceiro, const std::string& quando = "", float extra = 0.0f);
 
     /// A maior nota que o jogador ja tirou nesta materia, em qualquer modo e nivel. Zero quando
     /// nunca jogou.
     [[nodiscard]] float MelhorNota(int materia) const;
+
+    /// A maior nota nesta materia num nivel so (sozinho ou em dupla): a do cartao da selecao de fases,
+    /// no nivel em que o jogador esta. Zero quando nunca jogou nele.
+    [[nodiscard]] float MelhorNotaNoNivel(int materia, Dificuldade::Nivel nivel) const;
+
+    /// Tirou a nota cheia (Nota::ECheia) nesta materia no Dificil, sozinho ou em dupla: a medalha do
+    /// cartao da selecao de fases.
+    [[nodiscard]] bool CemNoDificil(int materia) const;
 
     /// O recorde de um modo e nivel. Nota zero quando nunca jogou assim.
     [[nodiscard]] const Marca& Recorde(int materia, Modo modo, Dificuldade::Nivel nivel) const;
@@ -71,6 +83,8 @@ public:
 
     /// As atividades complementares cumpridas (Horas.h), pela chave. Devolve se a chave e nova.
     bool RegistrarAtividade(const std::string& chave) { return !chave.empty() && mAtividades.insert(chave).second; }
+    /// Tira uma atividade (a tecla de desenvolvedor que desfaz as matriculas). Devolve se havia.
+    bool EsquecerAtividade(const std::string& chave) { return mAtividades.erase(chave) > 0; }
     [[nodiscard]] const std::set<std::string>& Atividades() const { return mAtividades; }
     void RestaurarAtividades(std::set<std::string> chaves) { mAtividades = std::move(chaves); }
 
@@ -130,7 +144,7 @@ private:
 
     /// O que as duas formas de registrar tem em comum.
     void Registrar(int materia, float nota, Modo modo, Dificuldade::Nivel nivel,
-                   const std::string& parceiro, const std::string& quando);
+                   const std::string& parceiro, const std::string& quando, float extra);
 
     /// Um registro por materia, e nao mapas paralelos.
     std::map<int, Entrada> mPorMateria;

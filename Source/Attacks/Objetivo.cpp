@@ -118,6 +118,21 @@ namespace Objetivo {
             case Golpe::Materia::Vitor:
                 q.pergunta = "E se der deadlock?";
                 r = {"ordeno as travas", "reinicio o servidor", "torço para não dar"}; break;
+            case Golpe::Materia::Goulart:
+                q.pergunta = "Quanto custa uma troca de contexto?";
+                r = {"bem menos que o quantum", "um café", "nada, a CPU é rápida"}; break;
+            case Golpe::Materia::Daniel:
+                q.pergunta = "Cadê o conjunto de teste?";
+                r = {"separei 20% antes de treinar", "testei no de treino", "o modelo acertou tudo"}; break;
+            case Golpe::Materia::Michel:
+                q.pergunta = "Por que não uma rede pré-treinada?";
+                r = {"fiz fine-tuning de uma", "treinei do zero no notebook", "o que é pré-treinada?"}; break;
+            case Golpe::Materia::Sabrina:
+                q.pergunta = "Cadê o controle negativo?";
+                r = {"embaralhei as sequências", "não precisava", "o positivo já deu certo"}; break;
+            case Golpe::Materia::Ferreira:
+                q.pergunta = "Cadê o playtest?";
+                r = {"cinco pessoas jogaram, anotei tudo", "eu joguei, tá ótimo", "o jogo é intuitivo"}; break;
             case Golpe::Materia::Arroyo:
                 q.pergunta = "Qual é a complexidade disso?";
                 r = {"Θ(n log n), pelo Teorema Mestre", "roda rápido no meu PC", "é polinomial, acho"}; break;

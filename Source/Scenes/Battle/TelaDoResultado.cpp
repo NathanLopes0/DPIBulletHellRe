@@ -73,6 +73,7 @@ void TelaDoResultado::Mostrar(const Resultado::Resumo& resumo, Boss* chefe) {
     if (Resultado::LinhaDasMencoes(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDasMencoes(resumo), Color::Gold);
     if (Resultado::LinhaDasHoras(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDasHoras(resumo), Color::Gold);
     if (Resultado::LinhaDoRival(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDoRival(resumo), Color::LightGreen);
+    if (Resultado::LinhaDaFraseDoFim(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDaFraseDoFim(resumo), Color::LightPink);
     if (formou || duplaAprovada) MostrarAlunos();
     // A justica: cada aluno na cor dele, com o titulo e os numeros.
     for (size_t i = 0; i < resumo.partes.size(); ++i) {
@@ -118,8 +119,14 @@ void TelaDoResultado::MostrarCausas(const std::vector<Devolutiva::Causa>& causas
     CriarTexto(mCena, mFonte, "Mais te acertou:", onde + Vector2(-150.0f, 0.0f), 26, 230, 34, ordem);
     float x = onde.x - 10.0f;
     for (const Devolutiva::Causa& c : causas) {
-        const std::string vezes = "\xc3\x97" + std::to_string(c.acertos);
+        const std::string vezes = "×" + std::to_string(c.acertos);
         const auto* fabrica = chefe ? dynamic_cast<FabricaDeProjetil*>(chefe->GetProjectileFactory(c.causa)) : nullptr;
+        if (c.causa == Devolutiva::kProvaOral) {
+            // A prova oral tambem nao: o nome dela.
+            CriarTexto(mCena, mFonte, "prova oral " + vezes, Vector2(x + 60.0f, onde.y), 26, 170, 34, ordem);
+            x += 190.0f;
+            continue;
+        }
         if (c.causa == Devolutiva::kEsbarrao || !fabrica) {
             // O esbarrao nao tem desenho de projetil: o nome dele.
             CriarTexto(mCena, mFonte, "encostar " + vezes, Vector2(x + 50.0f, onde.y), 26, 150, 34, ordem);
@@ -164,6 +171,11 @@ void TelaDoResultado::Processar(const Uint8* keyState) {
 
 void TelaDoResultado::Escolher() {
     // A nota ja esta na ficha e a tentativa ja esta nos dados (Battle::EncerrarBatalha).
+    // A luta que abriu a materia secreta leva a selecao de qualquer jeito: a revelacao e la.
+    if (mJogo.SecretaParaRevelar() >= 0) {
+        mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
+        return;
+    }
     switch (Resultado::kOpcoes[mSelecionada]) {
         case Resultado::Opcao::TentarDeNovo:
             mJogo.RequestSceneChange(Scene::SceneType::Battle);

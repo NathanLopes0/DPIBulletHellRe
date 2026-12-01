@@ -62,9 +62,11 @@ void Atracao::Load() {
 
     mCartazes.push_back(CriarChamada());
 
-    // O painel dos melhores e o mural so existem se houver quem mostrar.
-    Cartaz melhores = CriarMelhores(fichas);
-    if (!melhores.empty()) mCartazes.push_back(std::move(melhores));
+    // Os paineis dos melhores (um por lista) e o mural so existem se houver quem mostrar.
+    for (const Ranking::Lista& lista : Ranking::kListas) {
+        Cartaz melhores = CriarMelhores(fichas, dados, lista);
+        if (!melhores.empty()) mCartazes.push_back(std::move(melhores));
+    }
     Cartaz mural = CriarMural(fichas, dados);
     if (!mural.empty()) mCartazes.push_back(std::move(mural));
 
@@ -86,7 +88,7 @@ Atracao::Cartaz Atracao::CriarChamada() {
     AddActor(std::move(titulo));
 
     // A arte do titulo ocupa ate y = 607 de 800, entao as duas linhas vivem na faixa de baixo.
-    cartaz.push_back(Texto("Voce e o aluno. Os professores sao os chefes.",
+    cartaz.push_back(Texto("Uma graduação em formato de Arcade",
                            largura / 2.0f, altura * 0.86f, 28, 1000, Color::White));
 
     cartaz.push_back(Texto(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "jogar"}},
@@ -96,7 +98,8 @@ Atracao::Cartaz Atracao::CriarChamada() {
     return cartaz;
 }
 
-Atracao::Cartaz Atracao::CriarMelhores(const std::vector<Exportacao::FichaDeAluno>& fichas) {
+Atracao::Cartaz Atracao::CriarMelhores(const std::vector<Exportacao::FichaDeAluno>& fichas,
+                                       const std::vector<Ficha::Dados>& dados, const Ranking::Lista lista) {
 
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
     const auto altura = static_cast<float>(mGame->GetWindowHeight());
@@ -104,37 +107,82 @@ Atracao::Cartaz Atracao::CriarMelhores(const std::vector<Exportacao::FichaDeAlun
     const Materias::Lista& materias = Materias::Carregadas();
 
     // A mesma conta do ranking do menu, e pelo mesmo caminho.
-    const std::vector<Ranking::Linha> linhas =
-        Ranking::Geral(fichas, materias.Quantas(), Dificuldade::Nivel::Normal, kQuantasLinhas);
-
+    const std::vector<int> contadas = materias.DoGeral();
+    const bool dupla = lista.modo == Progresso::Modo::Dupla;
+    struct Linha { int posicao; std::string um, dois; float nota; };
+    std::vector<Linha> linhas;
+    if (dupla) {
+        for (const auto& l : Ranking::DuplasGeral(fichas, contadas, lista.nivel, kQuantasLinhas)) {
+            linhas.push_back({l.posicao, l.um, l.dois, l.nota});
+        }
+    } else {
+        for (const auto& l : Ranking::Geral(fichas, contadas, lista.nivel, kQuantasLinhas)) {
+            linhas.push_back({l.posicao, l.matricula, "", l.nota});
+        }
+    }
     if (linhas.empty()) return {};
 
     Cartaz cartaz;
 
-    cartaz.push_back(Texto("MELHORES DO CURSO", largura / 2.0f, altura * 0.14f,
-                           44, 900, Color::White));
-    cartaz.push_back(Texto("media das melhores notas no Normal, sobre as "
-                           + std::to_string(materias.Quantas()) + " materias",
+    const bool dificil = lista.nivel == Dificuldade::Nivel::Dificil;
+    const std::string titulo = std::string(dupla ? "MELHORES DUPLAS" : "MELHORES DO CURSO") +
+                               (dificil ? " · DIFÍCIL" : "");
+    cartaz.push_back(Texto(titulo, largura / 2.0f, altura * 0.14f, 44, 1000, dificil ? Color::LightPink : Color::White));
+    cartaz.push_back(Texto("media das melhores notas " + std::string(dupla ? "em dupla " : "") + "no " +
+                               (dificil ? "Difícil" : "Normal") + ", sobre as " +
+                               std::to_string(contadas.size()) + " materias",
                            largura / 2.0f, altura * 0.21f, 22, 1100, Color::LightBlue));
 
     constexpr float kPrimeira = 0.32f;
     constexpr float kEspaco = 0.082f;
 
+    // Quem ja se formou aparece de capelo, como no ranking e no mural.
+    const Personagens::Catalogo& catalogo = Personagens::Carregado();
+    const int formatura = catalogo.formatura.Existe() ? materias.IndiceDe(catalogo.formatura.materia) : -1;
+
     for (size_t i = 0; i < linhas.size(); ++i) {
 
         const float y = altura * (kPrimeira + kEspaco * static_cast<float>(i));
-        const Ranking::Linha& l = linhas[i];
+        const Linha& l = linhas[i];
 
-        cartaz.push_back(Texto(std::to_string(l.posicao) + ".", largura * 0.34f, y,
+        cartaz.push_back(Texto(std::to_string(l.posicao) + ".", largura * (dupla ? 0.25f : 0.31f), y,
                                32, 90, Color::White));
-        cartaz.push_back(Texto(Matricula::ParaExibir(l.matricula), largura * 0.47f, y,
-                               32, 240, Color::White));
+        if (dupla) {
+            Avatar(cartaz, dados, l.um, Vector2(largura * 0.30f, y), formatura);
+            Avatar(cartaz, dados, l.dois, Vector2(largura * 0.335f, y), formatura);
+            cartaz.push_back(Texto(Matricula::ParaExibir(l.um) + " + " + Matricula::ParaExibir(l.dois),
+                                   largura * 0.50f, y, 30, 420, Color::White));
+        } else {
+            Avatar(cartaz, dados, l.um, Vector2(largura * 0.375f, y), formatura);
+            cartaz.push_back(Texto(Matricula::ParaExibir(l.um), largura * 0.50f, y, 32, 240, Color::White));
+        }
         // Sem dourado por nota cheia aqui, e sem verde de aprovacao.
-        cartaz.push_back(Texto(ComDuasCasas(l.nota), largura * 0.64f, y, 32, 200,
+        cartaz.push_back(Texto(ComDuasCasas(l.nota), largura * (dupla ? 0.69f : 0.64f), y, 32, 200,
                                l.posicao == 1 ? Color::Gold : Color::White));
     }
 
     return cartaz;
+}
+
+void Atracao::Avatar(Cartaz& cartaz, const std::vector<Ficha::Dados>& dados, const std::string& matricula,
+                     const Vector2 onde, const int formatura) {
+    // A personagem de quem esta ali, parada: numa lista, seis andando distrairiam do que ela diz.
+    const Personagens::Catalogo& catalogo = Personagens::Carregado();
+    for (const Ficha::Dados& d : dados) {
+        if (d.matricula != matricula || d.aparencia.Vazia()) continue;
+        const bool formado = formatura >= 0 && d.progresso.Aprovado(formatura);
+        const Personagens::Composta c = Personagens::Compor(mGame, catalogo, d.aparencia, formado);
+        if (!c.ok) return;
+        auto ator = std::make_unique<Actor>(this);
+        ator->SetPosition(onde);
+        ator->SetScale(kEscalaNosMelhores);
+        auto* desenho = ator->AddComponent<DrawAnimatedComponent>(c.chaveDaTextura, c.atlas, 100);
+        desenho->AddAnimation("Parado", {0});
+        desenho->SetAnimation("Parado");
+        cartaz.push_back(desenho);
+        AddActor(std::move(ator));
+        return;
+    }
 }
 
 Atracao::Cartaz Atracao::CriarMural(const std::vector<Exportacao::FichaDeAluno>& fichas,

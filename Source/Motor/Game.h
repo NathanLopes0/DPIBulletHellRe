@@ -17,6 +17,8 @@
 #include "../Pesquisa/Experimento.h"
 #include "../Simulacao/Simulacao.h"
 #include "../Entrada/Painel.h"
+#include "../Entrada/Manches.h"
+#include "../Entrada/Borda.h"
 #include "../Aluno/Sessao.h"
 #include "Configuracao.h"
 #include "../Regras/Dificuldade.h"
@@ -52,6 +54,9 @@ public:
     /// A silhueta da imagem: o mesmo desenho, todo branco e opaco onde ha pixel, transparente onde
     /// nao ha (Destrutivel::AlfaDaSilhueta).
     class SDL_Texture* LoadSilhueta(const std::string& texturePath);
+    /// Monta e guarda a silhueta de 'superficie' na chave de 'texturePath': a da personagem composta,
+    /// que nao tem arquivo para LoadSilhueta ler. Se ja havia uma guardada, devolve a de antes.
+    class SDL_Texture* GuardarSilhueta(const std::string& texturePath, struct SDL_Surface* superficie);
 
     /// A textura guardada sob esta chave, ou nullptr. Para texturas que nao vem de arquivo - a
     /// personagem composta e a primeira delas.
@@ -81,6 +86,11 @@ public:
     [[nodiscard]] Scene* GetScene() const { return mScene.get(); }
     void RequestSceneChange(Scene::SceneType nextScene);
 
+    /// Abre as opcoes lembrando de onde veio: e para la que VoltarDasOpcoes leva. O SELECT do painel
+    /// abre por aqui, e o menu principal tambem.
+    void AbrirOpcoes();
+    void VoltarDasOpcoes();
+
     [[nodiscard]] Scene::SceneType GetCurrSceneType() const;
 
     IBossFactory* GetFactory(size_t n);
@@ -106,9 +116,19 @@ public:
         return ProgressoDoMapa().MelhorNota(materia);
     }
 
+    /// O 100 no Dificil nesta materia: a medalha do cartao da selecao de fases.
+    [[nodiscard]] bool CemNoDificil(const int materia) const { return ProgressoDoMapa().CemNoDificil(materia); }
+
+    /// A maior nota no nivel de dificuldade de agora (o cartao da selecao de fases).
+    [[nodiscard]] float GetMelhorNotaNoNivel(const int materia) const {
+        return ProgressoDoMapa().MelhorNotaNoNivel(materia, mDificuldade);
+    }
+
     /// O recorde do jogador 1 no modo e no nivel desta partida: o que a tela de resultado compara
     /// para dizer "NOVO RECORDE!".
     [[nodiscard]] float RecordeDaPartida(int materia) const;
+    /// E a nota extra desse recorde (Progresso::Marca::extra): zero se ele nao e um 100.
+    [[nodiscard]] float ExtraDoRecordeDaPartida(int materia) const;
 
     /// Como os rodapes nomeiam os botoes nesta sessao.
     [[nodiscard]] Painel::Jeito JeitoDoRodape() const {
@@ -145,6 +165,10 @@ public:
     void DefinirVolumeDosEfeitos(int volume);
     void DefinirTelaCheia(bool cheia);
     void DefinirHitbox(bool mostrar);
+    /// O modo daltonismo. As linhas, as caixas e o texto mudam na hora; as imagens ja carregadas sao
+    /// refeitas na proxima troca de tela (LimparTexturas).
+    void DefinirDaltonismo(Daltonismo::Modo modo);
+    [[nodiscard]] Daltonismo::Modo ModoDeDaltonismo() const { return mConfiguracao.daltonismo; }
 
     /// A mesma regra que o desbloqueio le, e nao uma comparacao com 60 repetida em quem desenha. Do
     /// jogador 1.
@@ -154,7 +178,8 @@ public:
 
     /// Registra o resultado de uma batalha: a retomada passa a ser esta nota, e o recorde so sobe.
     /// Chamado uma vez, ao fim da batalha.
-    void RegistrarNota(int subject, float nota);
+    /// 'extra': a nota extra escondida depois do 100 (Nota::Conta::Extra), que desempata os 100.
+    void RegistrarNota(int subject, float nota, float extra = 0.0f);
 
     /// Passa a jogar como este aluno, carregando a ficha dele do disco. A matricula ja deve vir
     /// canonica.
@@ -192,6 +217,35 @@ public:
 
     /// Desiste da entrada em curso e volta a ser uma partida de um.
     void CancelarEntrada();
+
+    /// Uma matricula entrou pela primeira vez (ainda nao tinha ficha): antes da selecao de fases, a
+    /// pagina das mencoes do "Como Jogar" (IrParaASelecao).
+    void MarcarPrimeiraEntrada() { mMencoesAntesDaSelecao = true; }
+    /// O fim da entrada: a selecao de fases - ou, se alguem entrou pela primeira vez, antes a pagina
+    /// das mencoes, que leva a selecao.
+    void IrParaASelecao();
+    /// O tutorial (INF 191) acabou, ou foi abandonado pela pausa: a pagina das mencoes (ou a da dupla,
+    /// depois do tutorial da dupla), e dali as materias - o resto da entrada.
+    void DepoisDoTutorial();
+
+    /// As partes do tutorial que vai comecar (o professor generico pergunta): a de sempre, para quem e
+    /// novo, e a da dupla (TutorialDaDupla.h), para a dupla em que alguem ainda nao a fez.
+    struct PartesDoTutorial {
+        bool solo = true;
+        bool dupla = false;
+    };
+    [[nodiscard]] PartesDoTutorial PartesDoTutorialAgora() const { return mPartesDoTutorial; }
+    /// A atividade de quem ja fez o tutorial da dupla (requisitos-coop-2.md, D25): uma vez por
+    /// matricula, como a revelacao da secreta; o visitante nao grava.
+    static constexpr const char* kTutorialDaDupla = "dupla@tutorial";
+    /// Se o manual abre na pagina da dupla (depois do tutorial da dupla). O pedido e tirado ao ler.
+    [[nodiscard]] bool TirarManualDaDupla();
+    /// Se o aluno que esta entrando ainda nao passou na primeira materia do curso (a INF 110): ele
+    /// escolhe entre personalizar a personagem e jogar agora (EscolhaDoComeco).
+    [[nodiscard]] bool PrecisaEscolherOComeco() const;
+    /// Se o "Como Jogar" que abre agora e o da entrada (so a pagina das mencoes, e depois a selecao).
+    /// Vale uma vez: quem pergunta ja o consome.
+    [[nodiscard]] bool TirarManualDaEntrada();
 
     /// O que a proxima tela de ranking deve mostrar, e para onde ela volta.
     struct PedidoDeRanking {
@@ -231,6 +285,28 @@ public:
     /// o preco com o proprio saldo, e a ficha vai para o disco. Compra para todos ou para ninguem:
     /// se um da dupla nao pode, nada muda. Devolve se comprou.
     bool ComprarMateria(int subject);
+    /// Para quem desenvolve (F9 na selecao de fases): desfaz a matricula em todas as optativas de
+    /// todos os alunos em jogo - as horas voltam, e a optativa fecha de novo. Grava a ficha.
+    /// Devolve quantas matriculas desfez.
+    int DesfazerMatriculas();
+    /// Para quem desenvolve (F10 na selecao de fases): abre as materias secretas para todos os
+    /// alunos em jogo, sem a regra (Materias::ChaveDaLiberacao). Grava a ficha; o F9 fecha de novo.
+    /// Devolve quantas abriu.
+    int LiberarSecretas();
+    /// Se a materia e secreta e ainda esta fechada para alguem em jogo: a selecao de fases nao a mostra.
+    [[nodiscard]] bool MateriaEscondida(int subject) const;
+    /// A materia secreta que acabou de aparecer e ainda nao foi revelada para alguem em jogo
+    /// (Materias::ChaveDaRevelacao): a selecao de fases faz a revelacao dela. -1 quando nao ha.
+    [[nodiscard]] int SecretaParaRevelar() const;
+    /// A revelacao terminou: grava na ficha de todos em jogo, e ela nao se repete.
+    void MarcarRevelada(int subject);
+
+    /// O codigo secreto entrou no menu inicial (Entrada/CodigoSecreto.h): quem entrar na proxima
+    /// partida leva o atalho de cada materia secreta para a ficha (Materias::ChaveDoAtalho), e ela
+    /// abre assim que o aluno passa na materia do atalho. Vale para uma partida so: a atracao do
+    /// gabinete o esquece, e o proximo grupo nao o herda.
+    void AceitarCodigoSecreto() { mCodigoSecreto = true; }
+    [[nodiscard]] bool CodigoSecretoAceito() const { return mCodigoSecreto; }
 
 private:
     /// Passam as opcoes de som e de janela para o AudioSystem e o SDL.
@@ -268,7 +344,7 @@ private:
     int mWindowHeight;
 
     // Track elapsed time since game start.
-    Uint32 mTicksCount;
+    Uint64 mTicksCount;
 
     // Track if game is running.
     bool mIsGameRunning;
@@ -288,6 +364,15 @@ private:
 
     size_t mPosicaoEntrando = 0;
     bool mEditandoPersonagem = false;
+    bool mMencoesAntesDaSelecao = false;
+    bool mManualDaEntrada = false;
+    bool mManualDaDupla = false;
+    PartesDoTutorial mPartesDoTutorial;
+    /// Se a dupla em campo precisa do tutorial dela: alguem com matricula ainda nao o fez.
+    [[nodiscard]] bool PrecisaDoTutorialDaDupla() const;
+    bool mCodigoSecreto = false;
+    /// Grava o atalho das secretas na ficha de todos em jogo, se o codigo secreto entrou.
+    void LevarOCodigoSecreto();
     size_t mPosicaoAntesDaEdicao = 0;
     /// Para onde a criacao de personagem volta: a dificuldade (na entrada) ou o boletim.
     Scene::SceneType mVoltarDaEdicao = Scene::SceneType::EscolhaDaDificuldade;
@@ -311,12 +396,22 @@ private:
     Configuracao::Dados mConfiguracao{};
 
     bool mPendingSceneChange;
+    /// O modo daltonismo mudou: na proxima troca de tela, depois de a de agora sair, o cache de texturas
+    /// e esvaziado e cada imagem e lida de novo, ja corrigida.
+    bool mRecarregarTexturas = false;
+    void LimparTexturas();
     Scene::SceneType mNextScene;
 
     // ---- Gabinete ----
 
     Gabinete::Configuracao mGabinete;
     Experimento::Condicao mCondicao;
+    /// O encoder do painel quando ele e joystick (Manches.h), e o teclado com o que ele aperta.
+    Manches mManches;
+    std::vector<Uint8> mTecladoComManche;
+    /// O SELECT do painel (Painel::Sistema::Select), e a tela para onde as opcoes voltam.
+    Borda mBordaDoSelect;
+    Scene::SceneType mVoltarDasOpcoes = Scene::SceneType::MainMenu;
 
     // ---- A simulacao (Simulacao.h) ----
     Simulacao::Configuracao mSimulacao;

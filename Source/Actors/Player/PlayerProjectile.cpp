@@ -15,14 +15,15 @@
 #include "../../Motor/CaminhosArquivo.h"
 #include "../../Interface/Hud.h"
 #include "../../Regras/Acerto.h"
+#include "../../Regras/Juntos.h"
 
 PlayerProjectile::PlayerProjectile(Scene *scene, Actor *owner) :
         PlayerProjectile(scene, owner, 0)
 {
 }
 
-PlayerProjectile::PlayerProjectile(Scene *scene, Actor *owner, const size_t quem) :
-        Projectile(scene, owner)
+PlayerProjectile::PlayerProjectile(Scene *scene, Actor *owner, const size_t quem, const bool daTurma) :
+        Projectile(scene, owner), mDaTurma(daTurma)
 
 {
 
@@ -30,8 +31,10 @@ PlayerProjectile::PlayerProjectile(Scene *scene, Actor *owner, const size_t quem
     static std::uint64_t proximo = 0;
     mId = ++proximo;
 
-    // A folha do aluno: PlayerProjectile1 o primeiro, PlayerProjectile2 o segundo.
-    const std::string folha = quem == 1 ? "Player/PlayerProjectile2" : "Player/PlayerProjectile1";
+    // A folha do aluno: PlayerProjectile1 o primeiro, PlayerProjectile2 o segundo - e a da turma,
+    // com as duas cores, quando os dois perguntam juntos.
+    const std::string folha = daTurma ? "Player/PlayerProjectileTurma"
+                                      : (quem == 1 ? "Player/PlayerProjectile2" : "Player/PlayerProjectile1");
     std::string spritePath = Caminhos::Asset(folha + ".png");
     std::string dataPath = Caminhos::Asset(folha + ".json");
 
@@ -45,7 +48,10 @@ PlayerProjectile::PlayerProjectile(Scene *scene, Actor *owner, const size_t quem
     rigidComp->DefinirVelocidadeMaxima(kVelocidade);
     drawComp->SetIsVisible(false);
 
-    auto collider = AddComponent<CircleColliderComponent>(static_cast<float>(drawComp->GetSpriteWidth()) / 2.f);
+    // A da turma e maior, no desenho e no alcance.
+    const float escala = daTurma ? Juntos::kEscalaDaTurma : 1.0f;
+    if (daTurma) SetScale(escala);
+    auto collider = AddComponent<CircleColliderComponent>(static_cast<float>(drawComp->GetSpriteWidth()) / 2.f * escala);
     collider->SetEnabled(false);
     collider->SetTag(ColliderTag::PlayerProjectile);
 
@@ -125,10 +131,14 @@ void PlayerProjectile::OnUpdate(float deltaTime) {
 }
 
 bool PlayerProjectile::Alcanca(const CircleColliderComponent& alvo) const {
+    if (!alvo.IsEnabled()) return false;
+    return AlcancaCirculo(alvo.GetCenter(), alvo.GetRadius());
+}
+
+bool PlayerProjectile::AlcancaCirculo(const Vector2 centro, const float raio) const {
     const auto* tiro = GetComponent<CircleColliderComponent>();
-    if (!tiro || !tiro->IsEnabled() || !alvo.IsEnabled()) return false;
-    return Acerto::NoCaminho(mTemCaminho ? mDe : GetPosition(), GetPosition(), alvo.GetCenter(),
-                             tiro->GetRadius() + alvo.GetRadius());
+    if (!tiro || !tiro->IsEnabled()) return false;
+    return Acerto::NoCaminho(mTemCaminho ? mDe : GetPosition(), GetPosition(), centro, tiro->GetRadius() + raio);
 }
 
 void PlayerProjectile::ActivateProjectile() {

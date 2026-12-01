@@ -55,7 +55,8 @@ namespace Manual {
             p.noComputador = Textos(item, "no_computador", onde, lido.problemas);
             if (item.contains("mostrar")) {
                 if (item.at("mostrar") == "mencoes") p.mencoes = true;
-                else lido.problemas.push_back(onde + ": \"mostrar\" so conhece \"mencoes\", e foi ignorado.");
+                else if (item.at("mostrar") == "dupla") p.dupla = true;
+                else lido.problemas.push_back(onde + ": \"mostrar\" so conhece \"mencoes\" e \"dupla\", e foi ignorado.");
             }
 
             if (p.titulo.empty() || (p.linhas.empty() && !p.mencoes)) {
@@ -76,6 +77,20 @@ namespace Manual {
         if (!arcade) saida.insert(saida.end(), p.noComputador.begin(), p.noComputador.end());
         if (static_cast<int>(saida.size()) > kLinhasNoMaximo) saida.resize(kLinhasNoMaximo);
         return saida;
+    }
+
+    int PaginaDasMencoes(const std::vector<Pagina>& paginas) {
+        for (size_t k = 0; k < paginas.size(); ++k) {
+            if (paginas[k].mencoes) return static_cast<int>(k);
+        }
+        return -1;
+    }
+
+    int PaginaDaDupla(const std::vector<Pagina>& paginas) {
+        for (size_t k = 0; k < paginas.size(); ++k) {
+            if (paginas[k].dupla) return static_cast<int>(k);
+        }
+        return -1;
     }
 
     int Virar(const int atual, const int passo, const int quantas) {

@@ -22,6 +22,8 @@
 #endif
 
 void RegistroDaTentativa::AoComecar(Battle& b) {
+    // O tutorial nao e uma tentativa: nao entra nos dados.
+    if (b.EhTutorial()) return;
     Tentativas::Tentativa& t = mTentativa;
     t.inicio = Relogio::Agora();
     t.id = Tentativas::NovoId(t.inicio, b.SementeDaBatalha());
@@ -180,6 +182,58 @@ void RegistroDaTentativa::AoTocarAqui(Battle& b) {
     if (!mGravada) return;
     ++mToques;
     if (mGrava) TentativasArquivo::GravarToque(mTentativa, mToques, b.TempoNoResultado());
+}
+
+// ---- A dupla da parte 2 (formato 6) ----
+
+void RegistroDaTentativa::AoConvidar(Battle&, const Player&) {
+    if (Anotando()) ++mTentativa.convites;
+}
+
+void RegistroDaTentativa::AoEstudarEmGrupo(Battle&) {
+    if (Anotando()) ++mTentativa.estudosEmGrupo;
+}
+
+void RegistroDaTentativa::AoDarBranco(Battle& b, const Player& aluno) {
+    if (!Anotando()) return;
+    if (auto* r = De(b, &aluno)) ++r->brancos;
+}
+
+void RegistroDaTentativa::AoExplicar(Battle& b, const Player& quemExplicou, const Player&) {
+    if (!Anotando()) return;
+    if (auto* r = De(b, &quemExplicou)) ++r->explicacoes;
+}
+
+void RegistroDaTentativa::AoCortarComOFio(Battle&) {
+    // O fio e dos dois: os dois seguravam o foco.
+    if (!Anotando()) return;
+    for (Tentativas::Jogador& j : mTentativa.jogadores) ++j.cortesDoFio;
+}
+
+void RegistroDaTentativa::AoPerguntarEmTurma(Battle& b, const Player& aluno) {
+    if (!Anotando()) return;
+    if (auto* r = De(b, &aluno)) ++r->duvidasDaTurma;
+}
+
+void RegistroDaTentativa::AoFecharOCadeado(Battle&) {
+    if (Anotando()) ++mTentativa.cadeados;
+}
+
+void RegistroDaTentativa::AoAcabarOCadeado(Battle&, const bool aberto) {
+    if (Anotando() && aberto) ++mTentativa.cadeadosAbertos;
+}
+
+void RegistroDaTentativa::AoComecarOCerco(Battle&, const Player&) {
+    if (Anotando()) ++mTentativa.cercos;
+}
+
+void RegistroDaTentativa::AoQuebrarOCerco(Battle& b, const Player& aluno) {
+    if (!Anotando()) return;
+    if (auto* r = De(b, &aluno)) ++r->pecasDoCerco;
+}
+
+void RegistroDaTentativa::AoAcabarOCerco(Battle&, const Player&, const bool saiu) {
+    if (Anotando() && saiu) ++mTentativa.cercosQuebrados;
 }
 
 void RegistroDaTentativa::AoTerminar(Battle& b, const Tentativas::Resultado resultado, const bool ultimaFaseCompleta) {

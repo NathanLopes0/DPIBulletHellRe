@@ -44,9 +44,6 @@ public:
     static constexpr const char* kFaseDaBala = "StateFinal";
 
 protected:
-    void CustomizeAttackParams(AttackParams& params, const std::string& stateName) override;
-    void OnProjectilesCreated(std::vector<std::unique_ptr<Projectile>>& projectiles,
-                              const std::string& stateName) override;
 
 private:
     // ---- A luta sorteada ----
@@ -62,18 +59,6 @@ private:
 
     // ---- O que as fases dividem ----
 
-    std::vector<BossProjectile*> DispararEm(const char* gatilho, Vector2 onde, int quantos = 0,
-                                            std::optional<float> centro = std::nullopt,
-                                            std::optional<float> abertura = std::nullopt,
-                                            std::optional<float> velocidade = std::nullopt,
-                                            int alvo = -1);
-    bool mDisparandoEm = false;
-    Vector2 mOndeDisparar;
-    int mQuantos = 0;
-    std::optional<float> mCentroEm;
-    std::optional<float> mAberturaEm;
-    std::optional<float> mVelocidadeEm;
-    std::vector<BossProjectile*> mCriados;
 
     /// O primeiro que nasceu, ja com a cara e a escala. Com 'velocidade', nasce andando (o
     /// WaveAttack poe a do disparo no primeiro quadro do projetil).
@@ -81,18 +66,14 @@ private:
                        std::optional<Vector2> velocidade = std::nullopt);
 
     [[nodiscard]] float AnguloAte(Vector2 de, Vector2 para) const;
-    [[nodiscard]] static bool Vivo(const BossProjectile* p);
-    static void Matar(BossProjectile*& p);
-    static void Cara(BossProjectile* p, const std::string& cara);
 
     std::string mFase;
     void Desmontar();
 
-    DrawLinhasComponent* mLinhas = nullptr;
     static constexpr int kOrdemDasLinhas = 85;
-    void Linha(Vector2 de, Vector2 ate, SDL_Color cor);
+    /// Os circulos dela sao mais redondos que o padrao (Boss::Circulo).
+    void Circulo(Vector2 centro, float raio, SDL_Color cor, int lados = 40) { Boss::Circulo(centro, raio, cor, lados); }
 
-    void PlacarDaEtapa(const std::string& fase, size_t etapa, const std::string& texto);
     void PlacarDaFase(const std::string& fase, const std::string& texto);
     /// Um texto no placar por um instante, e depois volta ao da etapa.
     std::string mAvisoNoPlacar;
@@ -151,6 +132,13 @@ private:
     float mProximaInscricao = 0.0f;
     std::vector<Observer::Sujeito> mSujeitos;
     float mPiscando = 0.0f;
+    float mPerguntando = 0.0f;
+    /// A onda de cada notifyAll: o anel que sai do aluno.
+    struct Onda {
+        Vector2 centro;
+        float desde = 0.0f;
+    };
+    std::vector<Onda> mOndas;
 
     struct Decorada {
         BossProjectile* p = nullptr;
@@ -163,6 +151,8 @@ private:
     std::vector<Decorada> mDecoradas;
     float mProximoComponente = 0.0f;
     float mLadoDoComponente = 1.0f;
+    /// Cada decorador e explicado no placar da primeira vez que aparece.
+    std::array<bool, Decorator::kCamadas> mExplicado{};
 
     // ---- A repescagem: o lobisomem ----
 
@@ -176,6 +166,7 @@ private:
     struct Bala {
         BossProjectile* p = nullptr;
         int promessa = 0;
+        float guiaAte = 0.0f;    ///< ate quando ela vira para o aluno
     };
     std::vector<Bala> mBalas;
     float mProximaBala = 0.0f;
@@ -188,4 +179,6 @@ private:
     static constexpr SDL_Color kEixo = {150, 180, 220, 120};
     static constexpr SDL_Color kAssinatura = {130, 200, 250, 70};
     static constexpr SDL_Color kNotificando = {210, 240, 255, 210};
+    static constexpr SDL_Color kPerguntando = {255, 200, 90, 190};
+    static constexpr SDL_Color kMiraDaTeleguiada = {255, 90, 90, 80};
 };

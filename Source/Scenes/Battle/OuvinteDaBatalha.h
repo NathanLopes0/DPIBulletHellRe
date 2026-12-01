@@ -66,6 +66,31 @@ public:
     /// Na dupla, os dois gastaram o Ponto Extra juntos (PontoExtra::EmSincronia). Conta mesmo que a
     /// condicao do experimento nao solte a onda.
     virtual void AoSincronizar(Battle&) {}
+    /// Na dupla, o Ponto Extra de 'quemGastou' acendeu o do parceiro, que podia responder: o anel do
+    /// convite (requisitos-coop-2.md, D17). Conta mesmo que a condicao do experimento nao o mostre.
+    virtual void AoConvidar(Battle&, const Player& quemGastou) {}
+    /// Na dupla, o medidor da ajuda encheu e comecou o estudo em grupo (requisitos-coop-2.md, D18).
+    virtual void AoEstudarEmGrupo(Battle&) {}
+    /// Na dupla, 'aluno' deu branco (Branco.h, requisitos-coop-2.md D19). Conta mesmo que a condicao do
+    /// experimento nao o aplique.
+    virtual void AoDarBranco(Battle&, const Player& aluno) {}
+    /// Na dupla, 'quemExplicou' tirou 'explicado' do branco (D19), ou os dois de branco se lembraram
+    /// juntos (D20): entao, um aviso para cada um.
+    virtual void AoExplicar(Battle&, const Player& quemExplicou, const Player& explicado) {}
+    /// Na dupla, o fio da explicacao desfez uma questao (Juntos.h): e dos dois, que seguravam o foco.
+    virtual void AoCortarComOFio(Battle&) {}
+    /// Na dupla, uma Duvida da turma de 'aluno' acertou o professor, e ele ouviu (Juntos.h).
+    virtual void AoPerguntarEmTurma(Battle&, const Player& aluno) {}
+    /// Na dupla, o professor fechou o cadeado duplo (Cadeado.h): o aviso comecou.
+    virtual void AoFecharOCadeado(Battle&) {}
+    /// O cadeado acabou: 'aberto' a tempo, pelos dois, ou desfeito sem premio.
+    virtual void AoAcabarOCadeado(Battle&, bool aberto) {}
+    /// Na dupla, o professor chamou 'visado' para a prova oral (Cerco.h): o aviso comecou.
+    virtual void AoComecarOCerco(Battle&, const Player& visado) {}
+    /// Uma Duvida de 'aluno', o parceiro do visado, quebrou uma peca do cerco.
+    virtual void AoQuebrarOCerco(Battle&, const Player& aluno) {}
+    /// A prova oral acabou: 'saiu' pela brecha, ou o cerco fechou com 'visado' dentro.
+    virtual void AoAcabarOCerco(Battle&, const Player& visado, bool saiu) {}
 
     /// Na dupla, o aluno deu um sinal ao parceiro (Botao 3, Comunicacao.h). Conta mesmo que a
     /// condicao do experimento nao mostre o sinal.

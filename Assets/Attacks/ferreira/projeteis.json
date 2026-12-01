@@ -1,0 +1,119 @@
+{
+  // Os projeteis do Lucas Ferreira (INF 216 - Projeto e Implementacao de Jogos Digitais, a optativa
+  // secreta). As folhas saem de Ferramentas/gerar_ferreira.py; as animacoes, de
+  // gerar_ferreira.py --animacoes.
+
+  // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda das regras invertidas (e
+  // a da chuva), a duvida do aluno que volta contra ele, o fragmento da travada, a cara vazia (a da
+  // hitbox que descolou do desenho) - e os dois do FPS: o vermelho feito sem deltaTime, que corre
+  // com o FPS, e o azul com deltaTime (o relogio), que nao muda.
+  "Tiro": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraTiros.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraTiros.json",
+    "animacoes": { "Tiro": [0], "Moeda": [1], "Seu": [2], "Vazio": [3], "Fragmento": [4], "SemDt": [5], "ComDt": [6] },
+    "animacaoInicial": "Tiro",
+    "ordemDeDesenho": 91,
+    "colisorDivisor": 2.6
+  },
+
+  // Um segmento da barra da nota em campo: sem cara, porque o desenho e o da barra de verdade, a da
+  // HUD (FaixaDaNota). Os segmentos se encostam embaixo do pedaco cheio.
+  "Barra": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraFisica.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraFisica.json",
+    "animacoes": { "Vazia": [5] },
+    "animacaoInicial": "Vazia",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 2.0
+  },
+
+  // As pecas do jogo de plataforma: a caixa de colisao das pilhas (e do moedor), o espinho dos
+  // buracos da esteira, a lanca, o bloco da chuva e a fagulha em que ele estilhaca.
+  "Peca": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraFisica.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraFisica.json",
+    "animacoes": { "Caixa": [0], "Espinho": [1], "Lanca": [2], "Bloco": [3], "Fagulha": [4] },
+    "animacaoInicial": "Caixa",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 2.0
+  },
+
+  // Um bloco do inimigo gigante: a textura que faltou (o xadrez magenta e preto), ou a moeda em que
+  // ele vira quando foge do power-up. O tiro do aluno passa pelo corpo.
+  "Inimigo": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraInimigo.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraInimigo.json",
+    "animacoes": { "Textura": [0], "Moeda": [1] },
+    "animacaoInicial": "Textura",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 2.6
+  },
+
+  // Um olho do inimigo, o ponto fraco: dois tiros o derrubam, e ele fica atordoado. A pupila olha
+  // para o aluno; fugindo, ele arregala.
+  "Olho": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraInimigo.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraInimigo.json",
+    "animacoes": { "Olho": [2], "OlhoEsquerda": [3], "OlhoDireita": [4], "Assustado": [5] },
+    "animacaoInicial": "Olho",
+    "ordemDeDesenho": 93,
+    "colisorDivisor": 2.0,
+    "derrubavel": true,
+    "resistencia": 2
+  },
+
+  // O power-up: a estrela que pulsa. Quem encosta nela faz o inimigo fugir.
+  "Poder": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraInimigo.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraInimigo.json",
+    "animacoes": { "Poder": [6, 7] },
+    "animacaoInicial": "Poder",
+    "ordemDeDesenho": 94,
+    "colisorDivisor": 2.4
+  },
+
+  // O disquete do save, vivo: o de sempre, o que foge (a nota dele e maior que a de agora) e o que
+  // persegue (e menor). Quem ele encosta volta para o save.
+  "Save": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraSave.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraSave.json",
+    "animacoes": { "Save": [0], "Foge": [1], "Persegue": [2] },
+    "animacaoInicial": "Save",
+    "ordemDeDesenho": 94,
+    "colisorDivisor": 2.0
+  },
+
+  // Os botoes do dialogo "o jogo nao esta respondendo": o aluno escolhe a tiro.
+  "Botao": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraBotoes.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraBotoes.json",
+    "animacoes": { "Esperar": [0], "Fechar": [1] },
+    "animacaoInicial": "Esperar",
+    "ordemDeDesenho": 94,
+    "colisorDivisor": 2.6,
+    "derrubavel": true,
+    "resistencia": 1
+  },
+
+  // Um bug da frota do lancamento: um besouro, que cai com um tiro.
+  "Bug": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraBugs.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraBugs.json",
+    "animacoes": { "Bug": [0, 1] },
+    "animacaoInicial": "Bug",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 2.5,
+    "derrubavel": true,
+    "resistencia": 1
+  },
+
+  // Um bloco de uma linha dos creditos.
+  "Bloco": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraBlocos.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraBlocos.json",
+    "animacoes": { "Bloco": [0] },
+    "animacaoInicial": "Bloco",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 2.0
+  }
+}

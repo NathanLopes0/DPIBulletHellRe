@@ -1,4 +1,5 @@
 #include "Font.h"
+#include "Daltonizar.h"
 
 #include <algorithm>
 #include <cmath>
@@ -45,6 +46,7 @@ SDL_Texture* Font::RenderText(SDL_Renderer* renderer, const std::string& text, c
 	sdlColor.g = static_cast<Uint8>(color.y * 255);
 	sdlColor.b = static_cast<Uint8>(color.z * 255);
 	sdlColor.a = 255;
+	sdlColor = Daltonizar::NaTela(sdlColor);
 
 	// O tamanho na tela de verdade: o texto nasce nitido, em vez de ser ampliado depois.
 	const int tamanho = std::max(1, static_cast<int>(std::lround(static_cast<float>(pointSize) * escala)));
@@ -70,4 +72,11 @@ SDL_Texture* Font::RenderText(SDL_Renderer* renderer, const std::string& text, c
 	// Linear: a caixa que encolhe o texto (SetAjustarAoTexto) o reduz sem serrilhar.
 	SDL_SetTextureScaleMode(texture, SDL_ScaleModeLinear);
 	return texture;
+}
+
+int Font::LarguraDe(const std::string& text, const int pointSize) {
+	TTF_Font* fonte = NoTamanho(pointSize);
+	int w = 0, h = 0;
+	if (!fonte || text.empty() || TTF_SizeUTF8(fonte, text.c_str(), &w, &h) != 0) return 0;
+	return w;
 }

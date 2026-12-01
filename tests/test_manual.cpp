@@ -79,3 +79,31 @@ TEST_CASE("Manual: a pagina das mencoes nao precisa de linhas") {
     CHECK_FALSE(lido.paginas[1].mencoes);   // "tabela" nao existe: avisado, e a pagina fica com as linhas
     CHECK(lido.problemas.size() == 2u);     // o "mostrar" desconhecido e a pagina sem nada
 }
+
+TEST_CASE("Manual: a pagina que a matricula nova ve antes das fases e a das mencoes") {
+    const auto lido = LerManual(R"({"paginas":[
+        {"titulo":"Objetivo","linhas":["a"]},
+        {"titulo":"Controles","linhas":["b"]},
+        {"titulo":"As mencoes","mostrar":"mencoes"} ]})");
+    CHECK(PaginaDasMencoes(lido.paginas) == 2);
+    CHECK(PaginaDasMencoes({}) == -1);
+    const auto semMencoes = LerManual(R"({"paginas":[{"titulo":"Objetivo","linhas":["a"]}]})");
+    CHECK(PaginaDasMencoes(semMencoes.paginas) == -1);
+}
+
+TEST_CASE("Manual: a pagina da dupla e a que a dupla ve depois do tutorial dela, com as linhas de sempre") {
+    const auto lido = LerManual(R"({"paginas":[
+        {"titulo":"Objetivo","linhas":["a"]},
+        {"titulo":"Em dupla","mostrar":"dupla","linhas":["b","c"]},
+        {"titulo":"As mencoes","mostrar":"mencoes"} ]})");
+    REQUIRE(lido.paginas.size() == 3);
+    CHECK(lido.paginas[1].dupla);
+    CHECK_FALSE(lido.paginas[1].mencoes);
+    CHECK(lido.paginas[1].linhas.size() == 2);
+    CHECK(PaginaDaDupla(lido.paginas) == 1);
+    CHECK(PaginaDasMencoes(lido.paginas) == 2);
+    CHECK(PaginaDaDupla({}) == -1);
+    // Sem linhas, a da dupla nao serve: e uma pagina de texto.
+    const auto vazia = LerManual(R"({"paginas":[{"titulo":"Em dupla","mostrar":"dupla"}]})");
+    CHECK(vazia.paginas.empty());
+}

@@ -9,13 +9,48 @@ não precisa de nada daqui: **o padrão é a janela**, do jeito que o CLion abre
 
 ---
 
+## O pacote do gabinete
+
+O gabinete é um Ubuntu 20.04 **sem internet**. O pacote dele sai pronto de
+
+```bash
+bash Ferramentas/executavel-gabinete.sh   # dist/DPIBulletHellRe-gabinete.tar.gz
+```
+
+e é compilado com `DPI_GABINETE` (no `CMakeLists.txt`). Esse executável **já abre no
+modo gabinete**, sem precisar do `--arcade`, e não tem nada do que é para quem
+desenvolve: o modo de simulação (a batalha direta, os pilotos, as fotos) é
+ignorado, e as teclas F9 e F10 da seleção de fases não existem. Ele leva o SDL2
+junto (em `lib/`) e não pede nada além do que o Ubuntu já tem.
+
+**Rode o script num Ubuntu 20.04** — uma máquina, um container ou um chroot
+(`debootstrap focal`): o executável funciona na glibc de quem compilou ou numa
+mais nova, e o feito num Ubuntu mais novo não abre no gabinete. O cabeçalho do
+script lista o que instalar antes.
+
+No gabinete:
+
+```bash
+tar -xzf DPIBulletHellRe-gabinete.tar.gz
+cd DPIBulletHellRe-gabinete
+./jogar.sh                        # abre o jogo
+./instalar.sh --abrir-ao-ligar    # o ícone, e o jogo abre sozinho no login
+```
+
+O `jogar.sh` **reabre o jogo se ele cair** (e anota a queda em
+`Saves/quedas.log`); só a saída do operador (abaixo) o fecha de vez. Para o jogo
+abrir quando a máquina liga, a sessão também precisa entrar sozinha:
+Configurações › Usuários › Login automático. O progresso, o ranking e os
+registros das tentativas ficam em `Saves/`, ao lado do jogo.
+
 ## Como abrir
 
 ```bash
 ./DPIBulletHellRe --arcade
 ```
 
-É essa linha que vai no script de inicialização da máquina.
+É essa linha que vai no script de inicialização de uma máquina com o executável
+comum — o do pacote do gabinete já abre assim.
 
 | | |
 |---|---|
@@ -58,11 +93,12 @@ a tela volta ao menu principal **e o perfil do aluno é solto**. Sem isso, quem
 chegasse depois encontraria a sessão de outra pessoa e jogaria no nome dela.
 
 A **batalha não volta sozinha**: ficar parado é uma forma legítima de desviar, e
-ela já termina por tempo.
+ela já termina por tempo. A exceção é a batalha **pausada**, que ninguém retomou
+(ver a pausa, abaixo).
 
 **Do menu a ociosidade leva para a frente**, não de volta: passado o mesmo tempo
 parado no menu principal, entra a **tela de atração** — o título com a chamada,
-os melhores do curso e o mural dos formados (quem passou no TCC, de capelo, dos
+os melhores do curso (no Normal, no Difícil e as duplas de cada um, com a personagem de cada aluno) e o mural dos formados (quem passou no TCC, de capelo, dos
 mais recentes), alternando a cada seis segundos. Um cartaz sem ninguém para
 mostrar não entra. Qualquer tecla volta ao menu; não há o que escolher ali,
 então não há botão certo.
@@ -84,21 +120,58 @@ lá, e é por isso que nenhuma tela pode exigir outra tecla.
 |---|---|---|---|
 | **Manche** | setas | `W A S D` | andar, escolher |
 | **Botão 1** | `Espaço` | `F` | confirmar, atirar, digitar |
-| **Botão 2** | `B` | `G` | voltar, apagar, sobrecarga |
+| **Botão 2** | `B` | `E` | voltar, apagar, sobrecarga |
 | **Botão 3** | `N` | `H` | o extra de cada tela (hoje, o ranking da matéria) |
+| **Start** | `P` | `T` | pausa a batalha (abaixo) |
+| **Select** | `O` | `R` | abre as opções, das telas de menu (abaixo) |
+| **Foco** | `Shift` esquerdo | `Q` | segurado, o aluno anda devagar e vê a hitbox |
 
-São essas as teclas que o encoder do painel precisa mandar — **catorze, não
-sete**, e nenhuma repetida entre as duas posições. Uma tecla repetida faria os
+São essas as teclas que o encoder do painel manda quando ele se apresenta como
+**teclado** — **vinte, e não dez**, e nenhuma repetida entre as duas posições.
+O painel tem sete botões ao lado de cada manche; o jogo usa quatro — os três de
+jogo e o **foco** —, e os outros três ficam livres. O foco é, de preferência, o
+mais perto do manche: segurado, o aluno anda na metade da velocidade
+(`Player::kFatorDoFoco`) e vê a própria hitbox. No encoder de joystick, ele é o
+`"foco"` do `Assets/painel.json` (no padrão, o botão 3). Uma tecla repetida faria os
 dois manches moverem o mesmo aluno, que era o estado do código antes de a
 segunda posição existir: o `W A S D` era atalho das setas.
 
 As teclas moram numa tabela só, em `Source/Entrada/Painel.cpp`. É ela que muda no dia
-em que o encoder chegar e mandar outra coisa; nenhuma cena e nenhum jogador
-guarda tecla própria.
+em que o encoder mandar outras teclas; nenhuma cena e nenhum jogador guarda tecla
+própria.
 
-**O JOGO AINDA USA UMA POSIÇÃO.** A segunda já tem teclas e já é lida pelo
-módulo do painel, mas nenhuma tela coloca um segundo jogador em campo. O
-caminho até lá está em `requisitos-coop.md`.
+### O encoder que é joystick
+
+Muitos encoders de arcade (os USB "zero delay", por exemplo) não se apresentam
+como teclado, e sim como **joystick**: o manche vira eixos ou um direcional, e
+os botões viram botões de joystick. O jogo lê os dois. Cada joystick que o
+sistema mostra é aberto, inclusive o que é ligado com o jogo aberto
+(`Source/Entrada/Manches.h`), e a cada quadro o que ele aperta vira **as mesmas
+teclas da tabela acima** (`Source/Entrada/MapaDoManche.h`). Por isso nenhuma tela
+precisou mudar: elas continuam lendo só o teclado.
+
+Qual joystick é de qual posição, e quais eixos e botões são o manche e os Botões
+1, 2 e 3, está em **`Assets/painel.json`**. Ele pode ser editado no gabinete, sem
+compilar. O padrão: o primeiro joystick é o jogador 1, o segundo é o jogador 2,
+o manche é o eixo 0/1 ou o direcional 0, e os Botões 1, 2 e 3 são os botões 0, 1
+e 2. O arquivo também cobre o encoder único para as duas posições (o mesmo
+`dispositivo` nas duas, com eixos e botões diferentes) e o que manda o manche
+como botões (`direcoes`).
+
+Para acertar um encoder novo:
+1. Abra o jogo pelo `jogar.sh`.
+2. Mexa cada manche para os quatro lados e aperte cada botão.
+3. Saia com Ctrl + Esc.
+4. Leia `Saves/jogo.log`. As linhas `MANCHE:` dizem cada joystick ligado (nome,
+   eixos, direcionais, botões) e cada coisa que se mexeu, por exemplo
+   `MANCHE: joystick 0, botao 3`, `MANCHE: joystick 0, eixo 1 -` ou
+   `MANCHE: joystick 0, direcional 0 = cima`. Esses números são os do
+   `painel.json`.
+
+Um erro no arquivo não impede o jogo de abrir: o que não se lê fica no padrão, e
+o log diz o que foi.
+
+**As duas posições são usadas** no Modo Dupla; no Modo Solo, só a do jogador 1.
 
 **Toda tela é inteiramente operável com os três.** Nenhuma ação fica só no
 teclado, e nenhum rodapé anuncia tecla que o painel não tem — `Painel::Rodape`
@@ -106,13 +179,33 @@ monta o texto a partir do próprio botão que a cena escuta, então as duas cois
 não têm como divergir. `ENTER` e `ESC` continuam valendo para quem desenvolve,
 mas **não aparecem escritos em lugar nenhum**.
 
-**A exceção é a pausa da batalha**, e ela confirma a regra: o `ESC` abre um menu
-(continuar, recomeçar a fase, sair dela) que **só existe no computador**, e o
-rodapé desse menu escreve "ESC continuar". No gabinete a pausa não abre
-(`Pausa::PodePausar`) — o painel não tem `ESC`, e uma batalha congelada no
-corredor seria uma tela morta para quem chega depois. Pela mesma razão, perder
-o foco da janela também não pausa no gabinete. O `Ctrl + Esc` de quem
-mantém a máquina continua sendo o de sempre.
+**Cada posição tem um Start e um Select** (`Painel::Sistema`), fora dos botões
+de jogo. Pelo encoder de teclado são as teclas da tabela; pelo de joystick, os
+botões `"start"` e `"select"` do `Assets/painel.json` (no padrão, o 9 e o 8, a
+numeração comum dos encoders "zero delay"; o nome antigo `"pausa"` ainda vale
+como o Start).
+
+**O Start pausa a batalha**, de qualquer jogador: abre o mesmo menu do
+computador — continuar, recomeçar a fase, sair dela —, o rodapé diz
+"START continuar", e apertá-lo de novo também continua, com a contagem 3, 2, 1.
+No computador o `ESC` faz o mesmo, sem aparecer escrito.
+
+**O Select abre as opções**, de qualquer jogador, nas telas de menu — o menu
+principal, a seleção de fases, a dificuldade, o boletim, as horas e o Como
+Jogar —, e voltar delas (o Botão 2, ou o Select de novo) leva à mesma tela de
+onde se veio (`Game::AbrirOpcoes`). Na batalha ele não faz nada, e também não
+no meio de uma escolha — a matrícula sendo digitada, a personagem sendo
+montada, o orientador sendo votado —, que se perderia. No gabinete as opções
+não têm a linha da tela cheia: o jogo está sempre em tela cheia.
+
+Uma batalha congelada no corredor seria uma tela morta para quem chega depois,
+então **a pausa esquecida conta como ociosidade**: passado o tempo de
+`--ociosidade` com o menu da pausa aberto e ninguém mexendo, o jogo volta ao
+menu principal, solta o perfil e registra a tentativa como abandonada
+(`Scene::Pausada`, `ParaOndeAOciosidadeLeva`). A luta em andamento continua
+sem ser interrompida. Perder o foco da janela não pausa no gabinete: lá ninguém
+troca de janela. O `Ctrl + Esc` de quem mantém a máquina continua sendo o de
+sempre.
 
 **A tela de resultado volta sozinha.** A ociosidade do gabinete não vale dentro
 da batalha — uma luta em andamento não pode ser interrompida —, e a tela de
@@ -146,14 +239,6 @@ derruba o jogo no meio do corredor.
 
 ---
 
-## O que ainda falta
-
-A recuperação se o jogo cair. Nada desta página adianta se um `crash` deixa a
-área de trabalho à vista até alguém passar no corredor. É script de sistema, não
-código — um laço que reabre.
-
----
-
 ## Onde isso está no código
 
 `Source/Motor/Gabinete.h` tem a camada pura: a leitura da linha de comando e a
@@ -174,4 +259,5 @@ condição sempre verdadeira.
 aparece escrito, e o montador de rodapé. Nenhuma cena escreve `SDL_SCANCODE_`
 para os botões do painel.
 
-Os testes estão em `tests/test_gabinete.cpp` e `tests/test_painel.cpp`.
+Os testes estão em `tests/test_gabinete.cpp`, `tests/test_painel.cpp` e
+`tests/test_mapa_do_manche.cpp`.

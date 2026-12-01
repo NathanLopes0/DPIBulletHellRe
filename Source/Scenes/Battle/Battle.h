@@ -9,6 +9,7 @@
 #include <array>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 #include "../Scene.h"
@@ -16,6 +17,7 @@
 #include "../../Regras/Papeis.h"
 #include "../../Regras/Cobertura.h"
 #include "../../Regras/PontoExtra.h"
+#include "../../Regras/Plataforma.h"
 #include "../../Regras/ContaDaNota.h"
 #include "../../Aluno/ProvaDaSemana.h"
 #include "../../Pesquisa/Experimento.h"
@@ -30,6 +32,11 @@
 #include "Colisoes.h"
 #include "OuvinteDaBatalha.h"
 #include "../../Regras/Ajuste.h"
+#include "../../Regras/Ajuda.h"
+#include "../../Regras/Branco.h"
+#include "../../Regras/Cadeado.h"
+#include "../../Regras/Cerco.h"
+#include "../../Regras/Juntos.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
 
 class Font;
@@ -42,10 +49,14 @@ class PlacarDaFase;
 class RelogioDaFase;
 class EfeitosDaBatalha;
 class DesenhoSobreOsAlunos;
+class MedidorDaDupla;
+class MomentosDaDupla;
 class ExtraPointItem;
 class Orientador;
 class PausaDaBatalha;
 class TelaDoResultado;
+namespace Resultado { struct Resumo; }
+namespace Mencoes { struct DaMateria; }
 class DevolutivaDaBatalha;
 class BossProjectile;
 class PlayerProjectile;
@@ -74,6 +85,29 @@ public:
     /// Paga uma conquista da dupla: um ganho bruto, inteiro (nao passa por Nota::PorJogador - ver
     /// Nota::Conta::Subir).
     void Conquistar(const float bruto) { if (EmCombate()) mConta.Subir(bruto); }
+
+    /// A nota desce 'perda' sem ser um acerto sofrido: o teto e a fase limpa nao mudam (as regras
+    /// invertidas do Lucas Ferreira, em que o acerto no professor cobra).
+    void Cobrar(const float perda) { if (EmCombate()) mConta.Definir(Nota::Subtrair(mConta.Valor(), perda)); }
+
+    /// A nota passa a ser 'nota', sem conta nenhuma: o quick load do Lucas Ferreira, e o modo deus
+    /// dele no TCC.
+    void DefinirNota(const float nota) { if (EmCombate()) mConta.Definir(nota); }
+
+    /// A nota foi destruida (o Ponto Extra do aluno na barra do Lucas Ferreira): ela e zero, a luta
+    /// acaba sem pagar a fase limpa, e 'frase' vai na tela do resultado, no lugar da devolutiva
+    /// (Resultado::Resumo::fraseDoFim).
+    void DestruirANota(std::string frase);
+
+    /// Se a onda do Ponto Extra dissolveu 'p' no ultimo quadro (EfeitosDaBatalha::DissolvidoPelaOnda).
+    [[nodiscard]] bool DissolvidoPelaOnda(const BossProjectile* p) const;
+
+    /// Uma faisca que o chefe pede: o que a fase dele faz brilhar (a base que encaixa no aluno, na
+    /// Sabrina).
+    void Faiscar(const Vector2& onde, Hud::Faisca tipo);
+
+    /// A faixa da nota: o Lucas Ferreira arranca a barra dela e a usa de golpe (FaixaDaNota::Soltar).
+    [[nodiscard]] FaixaDaNota* Faixa() const { return mFaixa.get(); }
 
     /// A transacao do Thiago (Poder.h): o ponto de volta da nota, e o fim - ROLLBACK se ela caiu
     /// (devolve true), COMMIT se nao.
@@ -141,6 +175,8 @@ public:
     /// A fonte do placar (Carlito), para quem escreve codigo no campo (EtiquetaDeCodigo). E da
     /// batalha, que vive mais que os atores dela.
     [[nodiscard]] Font* FonteDoPlacar() const { return mFonteDoPlacar.get(); }
+    /// A fonte da pausa (e da nota): quem imita a pausa (o menu do Lucas Ferreira) usa a mesma.
+    [[nodiscard]] Font* FonteDaNota() const { return mFonteDaNota.get(); }
 
     SDL_FRect GetPlayfieldBounds() const override;
     /// Um aluno gastou um Ponto Extra. Recebe quem gastou porque em dupla o efeito e no outro: a
@@ -158,6 +194,53 @@ public:
     [[nodiscard]] Player* OutroJogador(const Player* quem) const;
     void SoltarPontoExtra(Vector2 position);
 
+    /// O jogo de plataforma do Lucas Ferreira (INF 216): a estrela do Ponto Extra cai para o lado
+    /// 'lado' e para no chao, a 'margem' da borda (ExtraPointItem::DefinirChao) - as que ja estao no
+    /// campo e as que nascerem. Sem lado, ela volta a cair para baixo.
+    void DefinirChaoDosPontosExtras(std::optional<Plataforma::Lado> lado, float margem);
+    /// A camera dele move o mundo 'passo' na tela: a estrela anda com o mundo.
+    void MoverPontosExtras(Vector2 passo);
+    /// O menu da camera dele pausa o campo: a estrela para junto, e volta com a velocidade que tinha.
+    void CongelarPontosExtras(bool parada);
+
+    /// Na dupla, o aluno 'quem' (0 ou 1) ajudou com 'tipo' em 'onde': enche o lado dele do medidor
+    /// (Ajuda.h), com o "+" voando de 'onde' ate a barra; cheio, comeca o estudo em grupo.
+    void Ajudou(std::size_t quem, Ajuda::Tipo tipo, Vector2 onde);
+    /// Se o estudo em grupo esta valendo: cada Duvida respondida vale Ajuda::kFatorDoEstudo.
+    [[nodiscard]] bool EstudandoEmGrupo() const { return mEstudoEmGrupo > 0.0f; }
+
+    /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto (Juntos.h).
+    [[nodiscard]] bool NaTurma(const Player* quem) const;
+
+    /// O cadeado duplo e a prova oral (MomentosDaDupla.h): so na dupla. Sorteados so nas materias em
+    /// que cabem (Momentos::Cabem); nas outras, so os que o tutorial da dupla pede.
+    [[nodiscard]] const MomentosDaDupla* MomentosEmCampo() const { return mMomentos.get(); }
+
+    // ---- O tutorial da dupla (TutorialDaDupla.h, no professor generico) ----
+    /// O que a dupla ja fez nesta luta: o tutorial passa as etapas olhando para isto.
+    struct FeitosDaDupla {
+        int presentes = 0;        ///< Pontos Extras dados ao parceiro
+        int sincronias = 0;
+        int cercosQuebrados = 0;  ///< provas orais em que o visado saiu
+        int explicacoes = 0;
+        int cortes = 0;           ///< questoes desfeitas pelo fio
+        int cadeadosAbertos = 0;
+        int tocaAqui = 0;         ///< os dois Botoes 3 juntos (Comunicacao::Juntos)
+    };
+    [[nodiscard]] const FeitosDaDupla& Feitos() const { return mFeitos; }
+    /// O branco em 'quem', agora, sem os erros (Branco::Estado::Forcar).
+    void ProvocarBranco(std::size_t quem);
+    /// A prova oral de 'visado', agora: sem o sorteio e sem a mira (nada se outro momento vale).
+    void ChamarParaAProvaOral(std::size_t visado);
+    /// O cadeado duplo, agora (nada se outro momento vale).
+    void FecharOCadeadoAgora();
+    /// O medidor cheio de uma vez: o estudo em grupo.
+    void SoltarOEstudoEmGrupo();
+    /// O cadeado e o cerco em curso somem, sem premio nem castigo.
+    void CancelarOsMomentos();
+    /// A barra do tempo recomeca com 'duracao' segundos: a parte da dupla do tutorial tem a dela.
+    void RecomecarABarraDoTempo(float duracao);
+
     void EncerrarBatalha(bool aprovado);
 
     /// A nota da batalha em curso. Quem precisa dela e a maquina de estados do chefe, para decidir
@@ -167,9 +250,16 @@ public:
     [[nodiscard]] int AcertosSofridos() const { return mConta.AcertosSofridos(); }
     /// O indice da materia desta batalha (Materias::Lista).
     [[nodiscard]] int MateriaDaBatalha() const { return mMateria; }
+    /// A fase tutorial (INF 191): acaba sem tela de resultado e sem ir para a ficha.
+    [[nodiscard]] bool EhTutorial() const;
 
     /// A janela perdeu o foco: a luta pausa sozinha (Pausa::PausaAoPerderOFoco).
     void AoPerderOFoco() override;
+
+    /// O menu da pausa esta aberto: no gabinete, a ociosidade vale (Game::AtualizarGabinete).
+    [[nodiscard]] bool Pausada() const override;
+    /// A pausa ficou aberta sem ninguem: a tentativa conta como abandonada.
+    void AoSairPorOciosidade() override;
 
 protected:
     void OnUpdate(float deltaTime) override;
@@ -185,6 +275,9 @@ private:
     bool ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectile& projetil) override;
     void ProfessorAcertado(const PlayerProjectile& tiro, const CircleColliderComponent& corpo, bool ouviu) override;
     void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) override;
+    void CortadoPeloFio(const BossProjectile& projetil) override;
+    bool CadeadoAcertado(const PlayerProjectile& tiro, std::size_t metade) override;
+    void PecaDoCercoQuebrada(const PlayerProjectile& tiro, int peca, Vector2 onde) override;
 
     // ---- Funções Auxiliares de Lógica Interna ----
     void CriarHUD();
@@ -272,8 +365,60 @@ private:
     /// Segundos de luta: sem carregamento, sem pausa e sem o resultado.
     float mRelogioDaLuta = 0.0f;
     /// Na dupla, quando cada aluno gastou o Ponto Extra pela ultima vez (mRelogioDaLuta): dois gastos
-    /// em PontoExtra::kJanelaDaSincronia sao a sincronia.
+    /// dentro de JanelaDaSincronia sao a sincronia.
     std::array<float, 2> mUltimoPontoExtra{PontoExtra::kNuncaGastou, PontoExtra::kNuncaGastou};
+    /// A janela da sincronia: a da resposta, com o convite; a combinada, sem (Experimento.h).
+    [[nodiscard]] float JanelaDaSincronia() const;
+    /// O anel do convite (requisitos-coop-2.md, D17) em quem pode responder ao Ponto Extra do outro.
+    void MostrarOsConvites();
+
+    // ---- O medidor da dupla e o estudo em grupo (Ajuda.h, requisitos-coop-2.md D18) ----
+    Ajuda::Medidor mMedidorDaAjuda;
+    std::unique_ptr<MedidorDaDupla> mMedidorDaDupla;
+    /// O que falta do estudo em grupo, em segundos; zero fora dele.
+    float mEstudoEmGrupo = 0.0f;
+    /// 'quem' encheu 'pontos' do medidor, com o "+" saindo de 'onde' ('miuda': espacado, MedidorDaDupla::Voar).
+    void EncherOMedidor(std::size_t quem, float pontos, Vector2 onde, bool miuda = false);
+    /// O medidor encheu: a onda do meio dos dois, um Ponto Extra para cada, e as Duvidas em dobro.
+    void ComecarOEstudoEmGrupo();
+    /// Quanto vale cada Duvida respondida agora, pelo que a dupla conquistou: o estudo em grupo.
+    [[nodiscard]] float FatorDaDupla() const;
+
+    // ---- O branco e o explicar a materia (Branco.h, requisitos-coop-2.md D19 e D20) ----
+    std::array<Branco::Estado, 2> mBrancos;
+    /// 'aluno' errou uma questao: na dupla, pode dar branco.
+    void ErrouNoBranco(Player& aluno);
+    /// Um quadro do branco dos dois: quem esta perto de quem, quem sai sozinho, quem foi explicado, e o
+    /// desenho de quem esta de branco.
+    void AtualizarOsBrancos(float deltaTime);
+    /// O aluno da posicao 'explicador' tirou o da posicao 'explicado' do branco: o aviso, o medidor
+    /// ('fracao' dos pontos da explicacao - metade quando os dois se lembraram juntos) e o valeu.
+    void ExplicouAMateria(std::size_t explicador, std::size_t explicado, float fracao);
+
+    // ---- O fio da explicacao e a turma (Juntos.h, requisitos-coop-2.md D21) ----
+    /// O fio deste quadro, para as colisoes, e o desenho do fio e da turma.
+    void LigarOsDois();
+    /// O centro do colisor do aluno, ou a posicao dele.
+    [[nodiscard]] Vector2 CentroDoAluno(const Player* p) const;
+
+    // ---- O cadeado duplo, a prova oral e o professor sem resposta (requisitos-coop-2.md, 2.6 e 2.7) ----
+    std::unique_ptr<MomentosDaDupla> mMomentos;
+    FeitosDaDupla mFeitos;
+    /// Onde o professor fechou o cadeado: ele fica ali enquanto o cadeado vale, e as metades nao andam.
+    Vector2 mAncoraDoCadeado;
+    /// Antes das colisoes: a parede do cerco no visado, e o cadeado e o cerco deste quadro para elas.
+    void PrepararOsMomentos();
+    /// Depois das colisoes: o tempo, os fins, o comeco do momento da fase e o desenho.
+    void AtualizarOsMomentos(float deltaTime);
+    /// Se um momento pode comecar agora: a luta em curso, os dois em campo e de cabeca fresca, um
+    /// professor so (sem o clone) e nada valendo.
+    [[nodiscard]] bool PodeComecarUmMomento() const;
+    void FecharOCadeado();
+    void ComecarOCerco();
+    void AcabarOCadeado(Cadeado::Fim fim);
+    void AcabarOCerco(Cerco::Fim fim);
+    /// O centro e o raio do cadeado: em volta do corpo do professor.
+    [[nodiscard]] std::pair<Vector2, float> CirculoDoCadeado() const;
 
     // ---- Ponteiros observadores do Boss e do Player, que vão estar dentro ----
     Boss* mChefe{};
@@ -313,6 +458,8 @@ private:
     /// A fase de que o relogio e. Trocar de fase zera o relogio: o periodo
     /// conta do comeco de cada fase, e nao da batalha.
     std::string mFaseDoIntercambio;
+    std::string mFraseDoFim;
+    bool mNotaDestruida = false;
 
     /// Um marcador por aluno, no lugar onde ele vai cair. So aparecem durante
     /// o aviso, e andam junto com o destino - que muda quando os alunos andam.
@@ -326,6 +473,11 @@ private:
 
 
     std::vector<ExtraPointItem*> mPontosExtras;
+    /// O chao das estrelas no jogo de plataforma, e se o menu da camera as parou: valem tambem para
+    /// as que nascerem depois (SoltarPontoExtra).
+    std::optional<Plataforma::Lado> mChaoDosPontosExtras;
+    float mMargemDosPontosExtras = 0.0f;
+    bool mPontosExtrasParados = false;
 
     // ---- O fim da luta ----
 
@@ -348,7 +500,27 @@ private:
     /// visitante. 'posicao' sai com o lugar, ou zero.
     std::string EntrarNoRankingDaSemana(int& posicao);
 
+    // ---- O fim da batalha (EncerrarBatalha), em pedacos ----
+    /// A matricula do aluno da posicao 'i'; o visitante e "Aluno 1" ou "Aluno 2".
+    [[nodiscard]] std::string NomeDoAluno(size_t i) const;
+    /// O resumo da tela de resultado: a nota, o recorde de antes, a devolutiva e a parte de cada um.
+    [[nodiscard]] Resultado::Resumo ResumoDaLuta(bool aprovado) const;
+    /// As horas complementares e os desafios que esta prova cumpriu (Horas.h, Mencoes.h), na ficha de
+    /// cada aluno; devolve a frase das horas novas.
+    std::string RegistrarHorasEDesafios(int lugarNaSemana);
+    /// O rival da turma (Rival.h), antes de a nota entrar: o recorde de antes contra o de agora.
+    [[nodiscard]] std::string FraseDoRival(bool temFicha) const;
+    /// As mencoes novas de quem jogou e o orientador novo no curriculo, depois de a nota entrar.
+    [[nodiscard]] std::string FraseDasMencoesNovas(const std::vector<Mencoes::DaMateria>& antes,
+                                                   const std::vector<Mencoes::DaMateria>& orientouAntes) const;
+    /// Quem se formou agora ganha o capelo ali mesmo, e o resumo diz.
+    void Formar(const std::vector<bool>& formadoAntes, Resultado::Resumo& resumo);
+    /// O campo para: os atores, os projeteis do chefe, o que ele desenhou, e os alunos invenciveis.
+    void CongelarOCampo();
+
     SoundHandle mMusica;
+    /// O volume da musica (de 128): acima do disparo do chefe, que e limitado (LimiteDeSom.h).
+    static constexpr int kVolumeDaMusica = 40;
 
     // ---- Tela de Carregamento (pré-aquecimento dos pools de projétil) ----
     bool mCarregando = false;
@@ -373,6 +545,8 @@ private:
 
     /// Sai da batalha no meio, para 'destino', sem registrar a nota.
     void SairDaBatalha(SceneType destino);
+    /// O que sair da luta antes do fim faz, menos a troca de cena.
+    void Abandonar();
 
     /// O ESC e borda, e nao estado: segurado, ele abriria e fecharia a pausa a cada quadro.
     Borda mBordaEsc{true};

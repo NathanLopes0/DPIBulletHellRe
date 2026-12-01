@@ -63,14 +63,26 @@ namespace PontoExtra {
 
     /// Na dupla, os dois gastando o Ponto Extra com ate esta diferenca e a sincronia: alem dos dois
     /// escudos, a onda do solo sai do meio dos dois (Battle::AoGastarPontoExtra). Folgada o
-    /// bastante para um "Agora!" falado em voz alta.
+    /// bastante para um "Agora!" falado em voz alta. E a janela de quando a sincronia era so
+    /// combinada, sem convite - a da condicao sem-convite.
     constexpr float kJanelaDaSincronia = 0.5f;
+
+    /// A sincronia como resposta (requisitos-coop-2.md, D17): quem gasta o Ponto Extra acende o do
+    /// parceiro, e o anel do convite se fecha nesta janela. Responder e mais facil que combinar - por
+    /// isso ela e maior -, e ainda cabe com folga no escudo do presente e na espera entre dois gastos
+    /// do mesmo aluno: cada gasto continua valendo uma sincronia so.
+    constexpr float kJanelaDaResposta = 1.2f;
 
     /// O instante de quem ainda nao gastou nenhum.
     constexpr float kNuncaGastou = -1.0e9f;
 
-    /// Quem gasta em 'agora' sincroniza com o parceiro, que gastou o dele em 'doParceiro'?
-    bool EmSincronia(float agora, float doParceiro);
+    /// Quem gasta em 'agora' sincroniza com o parceiro, que gastou o dele em 'doParceiro', se a
+    /// diferenca cabe em 'janela'?
+    bool EmSincronia(float agora, float doParceiro, float janela = kJanelaDaSincronia);
+
+    /// O convite de quem gastou em 'deQuem', 'agora': quanto do anel ainda falta fechar, de 1 (acabou
+    /// de acender) a 0 (fechou - ou nunca acendeu).
+    [[nodiscard]] float RestoDoConvite(float agora, float deQuem, float janela = kJanelaDaResposta);
 
     /// O intervalo entre dois tiros do aluno (Player::Atirar).
     constexpr float kEntreTiros = 0.12f;
@@ -86,4 +98,25 @@ namespace PontoExtra {
     constexpr float kRapidezDaOnda = 1500.0f;
     constexpr float kDuracaoDaOnda = 1.0f;
     [[nodiscard]] inline float RaioDaOnda(const float t) { return t * kRapidezDaOnda; }
+
+    // ---- A estrela que cai (ExtraPointItem) ----
+
+    /// A estrela nasce com um pulinho para longe do chao e cai acelerando kGravidadeDaEstrela por
+    /// segundo, ate kQuedaDaEstrela: devagar, para dar tempo de ir busca-la.
+    constexpr float kPuloDaEstrela = 150.0f;
+    constexpr float kGravidadeDaEstrela = 300.0f;
+    constexpr float kQuedaDaEstrela = 100.0f;
+
+    struct Estrela {
+        Vector2 posicao;
+        Vector2 velocidade;
+    };
+
+    /// O jogo de plataforma do Lucas Ferreira (Plataforma.h, INF 216): a estrela cai para o lado da
+    /// gravidade 'g' (unitario) e para no chao, em vez de sair do campo. 'chao' e onde o centro dela
+    /// para, contado ao longo de 'g' - Vector2::Dot(ponto, g) - e e o mesmo do centro do aluno em pe,
+    /// para que andar ate ela baste. Recebe a estrela depois do quadro de 'dt' (o corpo ja a moveu) e
+    /// devolve a velocidade do quadro seguinte; a que chegou ao chao (meio pixel de folga) ou passou
+    /// dele fica nele, parada.
+    [[nodiscard]] Estrela CairAteOChao(Estrela e, Vector2 g, float chao, float dt);
 }

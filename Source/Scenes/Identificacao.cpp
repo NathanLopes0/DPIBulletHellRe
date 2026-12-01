@@ -114,7 +114,7 @@ void Identificacao::CriarTextos() {
     // Linhas proprias em vez de uma longa.
     Texto(Painel::Rodape({Painel::Manche(PainelDaVez(), "escolher"),
                           {PainelDaVez(), Painel::Botao::Um,   "digitar"},
-                          {PainelDaVez(), Painel::Botao::Dois, "apagar"}},
+                          {PainelDaVez(), Painel::Botao::Dois, "apagar / voltar"}},
                          mGame->JeitoDoRodape()),
           altura * 0.955f, 22, 1100, 34);
 
@@ -141,11 +141,15 @@ void Identificacao::CriarTeclado() {
         const bool ehAcao = (tecla.acao != Teclado::Acao::Digito);
 
         const int larguraDaTecla = ehAcao ? kAcaoLargura : kTeclaLargura;
+        // O meio da tecla em pixels inteiros: a divisao e inteira de proposito.
+        const int meioDaAcao = kAcaoLargura / 2;
+        const int meioDaTecla = kTeclaLargura / 2;
+        const int meioDaAltura = kTeclaAltura / 2;
         const float cx = ehAcao
-            ? x0 + static_cast<float>(blocoDeDigitos + kVaoDaColuna + kAcaoLargura / 2)
-            : x0 + static_cast<float>(tecla.coluna * (kTeclaLargura + kVao) + kTeclaLargura / 2);
+            ? x0 + static_cast<float>(blocoDeDigitos + kVaoDaColuna + meioDaAcao)
+            : x0 + static_cast<float>(tecla.coluna * (kTeclaLargura + kVao) + meioDaTecla);
         const float cy = static_cast<float>(kTopoDoTeclado + tecla.linha * (kTeclaAltura + kVao)
-                                            + kTeclaAltura / 2);
+                                            + meioDaAltura);
 
         auto caixa = std::make_unique<Actor>(this);
         caixa->SetPosition(Vector2(cx, cy));
@@ -217,10 +221,13 @@ void Identificacao::Confirmar(const std::string& canonica) {
     // IdentificarAluno vale nos dois casos.
     mGame->IdentificarAluno(canonica);
 
-    // Quem nao tem perfil monta a personagem.
-    if (!jaTemPerfil) {
-        // Ainda nao grava nada.
-        mGame->RequestSceneChange(SceneType::CriacaoDePersonagem);
+    // Quem nao tem perfil faz, antes das fases, o tutorial e conhece as mencoes.
+    if (!jaTemPerfil) mGame->MarcarPrimeiraEntrada();
+
+    // Quem ainda nao passou na INF 110 - o novo inclusive - escolhe entre montar a personagem e
+    // jogar agora. Ainda nao grava nada.
+    if (mGame->PrecisaEscolherOComeco()) {
+        mGame->RequestSceneChange(SceneType::EscolhaDoComeco);
         return;
     }
 
@@ -253,7 +260,7 @@ void Identificacao::Acionar(const Teclado::Tecla& tecla) {
 
         case Teclado::Acao::Visitante:
             mGame->JogarComoVisitante();
-            mGame->AvancarEntrada();
+            mGame->RequestSceneChange(SceneType::EscolhaDoComeco);
             break;
 
         case Teclado::Acao::Voltar:
@@ -309,10 +316,16 @@ void Identificacao::LerTeclado(const Uint8* keyState) {
         }
     }
 
-    // Botao 2 do gabinete, junto com o backspace.
-    const bool apagar = Painel::Apertado(keyState, PainelDaVez(), Painel::Botao::Dois)
-                        || keyState[SDL_SCANCODE_BACKSPACE] || keyState[SDL_SCANCODE_DELETE];
+    // Botao 2 do gabinete, junto com o backspace. Com o campo vazio, o Botao 2 volta (como o Esc):
+    // no gabinete nao ha outra saida desta tela.
+    const bool botaoDois = Painel::Apertado(keyState, PainelDaVez(), Painel::Botao::Dois);
+    const bool apagar = botaoDois || keyState[SDL_SCANCODE_BACKSPACE] || keyState[SDL_SCANCODE_DELETE];
     if (mBordaApagar.Bateu(apagar)) {
+        if (mDigitado.empty() && botaoDois) {
+            mGame->CancelarEntrada();
+            mGame->RequestSceneChange(SceneType::MainMenu);
+            return;
+        }
         mDigitado = Matricula::Apagar(mDigitado);
         mErro.clear();
     }
@@ -334,7 +347,7 @@ void Identificacao::LerTeclado(const Uint8* keyState) {
     const bool visitante = keyState[SDL_SCANCODE_TAB];
     if (mBordaVisitante.Bateu(visitante)) {
         mGame->JogarComoVisitante();
-        mGame->AvancarEntrada();
+        mGame->RequestSceneChange(SceneType::EscolhaDoComeco);
     }
 }
 

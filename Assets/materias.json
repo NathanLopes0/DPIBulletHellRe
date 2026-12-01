@@ -93,6 +93,87 @@
       "nomeCompleto": "Projeto e Análise de Algoritmos", "professor": "Arroyo",
       "coluna": 2, "chefe": "arroyo",
       "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"] }
+    },
+
+    // ---- Coluna 3, de novo: a INF 451 entrou depois ----
+    // Tambem no fim da lista, pelo mesmo motivo da INF 332 (--batalha 12 e ela). Na grade, ela fica
+    // embaixo da INF 310, a ultima da coluna - a direita da INF 332.
+    {
+      "codigo": "INF451", "nome": "INF 451",
+      "nomeCompleto": "Sistemas Operacionais", "professor": "Goulart",
+      "coluna": 3, "chefe": "goulart",
+      "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "coluna": 2 }
+    },
+
+    // ---- As optativas: a direita do TCC, compradas com horas ----
+    // Mais dificeis que as obrigatorias, e o professor de cada uma vira orientador do TCC de quem
+    // passa nela. Tambem no fim da lista (--batalha 13 e a INF 425). Uma optativa nao pede outra, nem
+    // materia alem da INF 213: pede menções, e as horas da compra.
+    // As tres pedem mais ou menos o mesmo esforco - nove ou dez menções e de 20 a 25 h -, cada uma
+    // puxando para um jeito de jogar: nenhuma e "a proxima" da outra. Todas pedem o Dificil.
+    {
+      "codigo": "INF425", "nome": "INF 425",
+      "nomeCompleto": "Ciência de Dados", "professor": "Daniel",
+      "coluna": 5, "chefe": "daniel", "optativa": true,
+      // Os dados pedem precisao: o ouro e o "prestando atencao".
+      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 25,
+                       "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 5 },
+                                       { "tipo": "mencao", "mencao": "mira", "quantas": 3 },
+                                       { "tipo": "mencao", "mencao": "dificil", "quantas": 1 } ] }
+    },
+
+    // A visao pede ver de perto: o "sentar na frente", e as horas mais baratas. Nenhuma optativa
+    // pede a nota cheia. --batalha 14 e ela.
+    {
+      "codigo": "INF429", "nome": "INF 429",
+      "nomeCompleto": "Visão Computacional", "professor": "Michel",
+      "coluna": 6, "chefe": "michel", "optativa": true,
+      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 20,
+                       "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 4 },
+                                       { "tipo": "mencao", "mencao": "dePerto", "quantas": 3 },
+                                       { "tipo": "mencao", "mencao": "dificil", "quantas": 2 } ] }
+    },
+
+    // A bioinformatica pede o Dificil, mais que as outras, e um pouco de tudo: menos ouro,
+    // e os dois desafios. --batalha 15 e ela.
+    {
+      "codigo": "INF491", "nome": "INF 491",
+      "nomeCompleto": "Tópicos Especiais, Bioinformática", "professor": "Sabrina",
+      "coluna": 7, "chefe": "sabrina", "optativa": true,
+      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 22,
+                       "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 3 },
+                                       { "tipo": "mencao", "mencao": "dificil", "quantas": 3 },
+                                       { "tipo": "mencao", "mencao": "mira", "quantas": 2 },
+                                       { "tipo": "mencao", "mencao": "dePerto", "quantas": 2 } ] }
+    },
+
+    // A optativa secreta: nem aparece na grade ate o aluno passar em 10 materias no Dificil e ter a
+    // nota cheia (o 100) em 6 - quaisquer, as optativas inclusive. No dia em que aparece, a selecao
+    // de fases faz a revelacao (Curso/Revelacao.h). Nao custa horas: quem chegou ate
+    // aqui ja pagou. E a mais dificil do jogo, e mexe nos sistemas do proprio jogo. --batalha 16 e ela;
+    // o F10 da selecao de fases a abre para quem desenvolve (e o F9 a fecha de novo).
+    // O "atalho": quem digita o codigo secreto no menu inicial (cima, cima, baixo, baixo, esquerda,
+    // direita, esquerda, direita, B, A) a ve aparecer assim que passa na INF 213, sem a regra.
+    // A "musica": a dela, no lugar da de sempre (Assets/Sounds).
+    {
+      "codigo": "INF216", "nome": "INF 216",
+      "nomeCompleto": "Projeto e Implementação de Jogos Digitais", "professor": "Lucas Ferreira",
+      "coluna": 8, "chefe": "ferreira", "optativa": true, "secreta": true, "atalho": "INF213",
+      "musica": "secret_stage_bgmusic.ogg",
+      "desbloqueio": { "tipo": "sempre",
+                       "requisitos": [ { "tipo": "mencao", "mencao": "dificil", "quantas": 10 },
+                                       { "tipo": "mencao", "mencao": "notaCheia", "quantas": 6 } ] }
+    },
+
+    // A fase tutorial, com um professor generico: so a primeira entrada de uma matricula a joga
+    // (Game::IrParaASelecao), sem texto - desviar, atirar, a nota que sobe e desce, e o foco -, e
+    // depois a pagina das mencoes e as materias. Fora do curso ("tutorial"): nao aparece na grade
+    // nem no boletim, nao conta em nada e a nota dela nao vai para a ficha. --batalha 17 e ela.
+    {
+      "codigo": "INF191", "nome": "INF 191",
+      "nomeCompleto": "Introdução à Ciência da Computação", "professor": "Silva",
+      "coluna": 0, "chefe": "generico", "tutorial": true,
+      "desbloqueio": { "tipo": "sempre" }
     }
   ]
 }

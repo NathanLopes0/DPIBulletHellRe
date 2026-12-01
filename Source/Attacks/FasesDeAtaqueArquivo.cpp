@@ -238,7 +238,7 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
             }
 
             boss->AddAttackPattern(fase.nome, std::move(estrategia), CriarParams(a),
-                                   a.cooldown, configurator, janelaDe, janelaAte, a.gatilho, a.variar);
+                                   a.cooldown, configurator, janelaDe, janelaAte, a.gatilho, a.variar, a.som);
         }
 
         auto estado = std::make_unique<BossAttackState>(fsm, fase.nome, fase.duracao, fase.proximo);
@@ -254,6 +254,7 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
         // O anuncio tambem.
         if (!fase.anuncio.empty()) {
             boss->RegistrarAnuncio(fase.nome, fase.anuncio);
+            boss->RegistrarTitulo(fase.nome, fase.anuncio);
         }
 
         // E as etapas: onde cada uma acaba, e o que o placar diz durante ela.

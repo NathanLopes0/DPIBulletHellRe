@@ -47,7 +47,7 @@ namespace {
                                                 "contador", "estagios", "buscar", "lw", "sw", "add", "addi",
                                                 "acender", "estados", "diagrama", "ler_a", "ler_b",
                                                 "aceita", "rejeita", "metade", "triplo",
-                                                "parou", "escrever", "apagar", "reescrever", "reler", "pare", "cursor", "clique", "spinner", "carregar", "marquee", "navegar", "digitar", "repintar", "escorrer", "worker", "cast", "handle_cast", "crash", "pipe", "ficha", "log", "then", "fetch", "timeout", "tarefa", "questao", "rascunho", "alvo", "capivara", "push", "estourar", "baldes",
+                                                "parou", "escrever", "apagar", "reescrever", "reler", "pare", "cursor", "tarefa", "questao", "rascunho", "alvo", "capivara", "push", "estourar", "baldes",
                                                 "chave", "percorrer", "nulo", "no", "visitar", "folha_nula",
                                                 "achado", "aresta", "elemento", "trocar", "assentar",
                                                 "cabecalho", "registro", "marcar", "selecionar",
@@ -66,11 +66,49 @@ namespace {
                                                 "trabalho", "folha", "moeda", "chuva", "casou", "rainha",
                                                 "ataque", "solucao", "cidade", "caixeiro", "visita", "rota",
                                                 "vale", "congelou",
+                                                // O Goulart: o escalonador, a paginacao, o disco e a
+                                                // nuvem.
+                                                "processo", "instrucao", "moldura", "entrada", "acesso",
+                                                "vitima", "pagina", "requisicao", "leitura", "vm", "kernel",
+                                                "trap", "emulacao",
                                                 // A Maria Lucia refeita: a cascata, o Scrum, o Observer, o
                                                 // Decorator e o lobisomem.
                                                 "queda", "custo", "estouro", "historia", "titulo", "entrega",
                                                 "daily", "inscrever", "componente", "dividida", "lobisomem",
-                                                "uivo"};
+                                                "uivo",
+                                                // O Daniel: a coleta, as k-medias e o overfitting.
+                                                "fonte", "amostra", "centroide", "convergiu", "outlier",
+                                                "nucleo", "previsao", "decorado", "classificar", "vazou", "barra", "caixa",
+                                                // O Michel: a camera escura, a convolucao, a rede e o
+                                                // MaVIlab.
+                                                "objeto", "imagem", "enfeite", "fluxo", "ativacao", "vetor",
+                                                "neuronio", "sinal", "saida", "pixel", "colega", "cerco",
+                                                "ruido",
+                                                // A Sabrina: a dupla helice, o codigo, a proteina e o
+                                                // sequenciamento.
+                                                "fita", "base", "onda", "rna", "codon", "cadeia", "capsula",
+                                                "letra", "maquina", "residuo", "solto", "atomo", "agua", "sitio",
+                                                "inibidor", "aminoacido", "copia", "primer", "read", "contig",
+                                                "genoma", "tesoura",
+                                                // O Lucas Ferreira: a interface, a fisica, as regras e
+                                                // o lancamento.
+                                                "abertura", "inimigo", "olho", "poder", "tiro", "espinho", "lanca",
+                                                "bloco", "fagulha", "retorno", "sprite", "colisor", "disquete",
+                                                "botao", "credito", "vermelho", "azul",
+                                                // O professor generico do tutorial: o tiro mirado e a
+                                                // chuva cheia (a chuva e o anel ja existiam); e, no da
+                                                // dupla, a garoa e a chuva vermelha do fio.
+                                                "mirado", "cheia", "garoa", "fio",
+                                                // O Lucas: a <div> (a peca que machuca), a regra de
+                                                // CSS ou de JavaScript, o leque de tags, o anel do
+                                                // setInterval, a explosao do setTimeout, o revide do
+                                                // onclick; a sala do Elixir (a gosma, o item - a chave,
+                                                // o bau, o Elixir -, a furia e o anel dela); e o
+                                                // Phoenix (a fenix, as cinzas, a pena, o socket e o
+                                                // renascimento).
+                                                "peca", "regra", "tag", "transbordo", "setinterval", "foreach", "mouseover", "explosao", "revide", "tocha",
+                                                "gosma", "item", "furia", "anel_furia",
+                                                "fenix", "cinzas", "pena", "socket", "renascer"};
     /// Os nomes que a maquina de estados procura por texto. Nao sao livres.
     const std::vector<std::string> kNomesDeFase = {
         "StateOne", "StateTwo", "StateThree", "StateFinal"
@@ -305,6 +343,15 @@ namespace {
                 return false;
             }
             saida.gatilho = j["gatilho"].get<std::string>();
+        }
+
+        // O barulho do disparo: true (o padrao) ou false.
+        if (j.contains("som")) {
+            if (!j["som"].is_boolean()) {
+                problemas.emplace_back(onde + "\"som\" precisa ser true ou false");
+                return false;
+            }
+            saida.som = j["som"].get<bool>();
         }
 
         saida.velocidade    = Opcional(j, "velocidade");
@@ -963,8 +1010,8 @@ float PrimeiroDisparoNaJanela(const float de) {
 DescricaoDeAtaque NoNivel(const DescricaoDeAtaque& a, const Dificuldade::Nivel n) {
     DescricaoDeAtaque saida = a;
     if (n != Dificuldade::Nivel::Dificil || !a.dificil) return saida;
-    if (a.dificil->projeteis) saida.projeteis = *a.dificil->projeteis;
-    if (a.dificil->velocidade) saida.velocidade = *a.dificil->velocidade;
+    if (a.dificil->projeteis) saida.projeteis = a.dificil->projeteis;
+    if (a.dificil->velocidade) saida.velocidade = a.dificil->velocidade;
     if (a.dificil->cooldown) saida.cooldown = *a.dificil->cooldown;
     return saida;
 }

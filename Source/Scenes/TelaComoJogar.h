@@ -47,6 +47,13 @@ private:
     std::unique_ptr<Font> mFonte;
 
     int mPagina = 0;
+    /// O manual da entrada (Game::TirarManualDaEntrada): so a pagina das mencoes, e os dois botoes
+    /// levam a selecao de fases, e nao ao menu.
+    bool mDaEntrada = false;
+    /// A entrada e a da dupla, depois do tutorial dela: a pagina da dupla, e nao a das mencoes.
+    bool mEntradaDaDupla = false;
+    /// Para onde a tela sai: o menu, ou a selecao na entrada.
+    void Sair();
 
     DrawTextComponent* mTitulo = nullptr;
     std::vector<DrawTextComponent*> mLinhas;

@@ -35,28 +35,60 @@ namespace Hud {
         return u * u;   // some depressa e termina devagar
     }
 
-    Rgb CorDoRelogio(const float fracao) {
+    Rgb CorDaAreia(const float fracao) {
         const float f = std::clamp(fracao, 0.0f, 1.0f);
-        const auto mistura = [](const Rgb a, const Rgb b, const float t) {
-            const auto m = [t](const unsigned char x, const unsigned char y) {
-                return static_cast<unsigned char>(static_cast<float>(x) + (static_cast<float>(y) - static_cast<float>(x)) * t);
-            };
-            return Rgb{m(a.r, b.r), m(a.g, b.g), m(a.b, b.b)};
+        constexpr Rgb kAreia{236, 204, 128}, kQuente{255, 150, 70};
+        if (f >= 0.25f) return kAreia;
+        const float t = 1.0f - f / 0.25f;
+        const auto m = [t](const unsigned char x, const unsigned char y) {
+            return static_cast<unsigned char>(static_cast<float>(x) + (static_cast<float>(y) - static_cast<float>(x)) * t);
         };
-        constexpr Rgb kVerde{150, 230, 110}, kAmbar{255, 190, 30}, kVermelho{255, 70, 60};
-        if (f >= 0.5f) return mistura(kAmbar, kVerde, (f - 0.5f) / 0.5f);
-        if (f >= 0.2f) return mistura(kVermelho, kAmbar, (f - 0.2f) / 0.3f);
-        return kVermelho;
+        return Rgb{m(kAreia.r, kQuente.r), m(kAreia.g, kQuente.g), m(kAreia.b, kQuente.b)};
     }
+
+    float MeiaLarguraDoVidro(const float v) {
+        const float d = std::fabs(2.0f * std::clamp(v, 0.0f, 1.0f) - 1.0f);   // 0 no gargalo, 1 nas pontas
+        return std::max(kGargalo, std::sqrt(d));
+    }
+
+    namespace {
+        /// A area de um bulbo do gargalo ate 'a' (0 a 1 da altura dele), numa soma de fatias.
+        float AreaAte(const float a) {
+            constexpr int kFatias = 64;
+            float soma = 0.0f;
+            const float topo = std::clamp(a, 0.0f, 1.0f);
+            for (int i = 0; i < kFatias; ++i) {
+                const float d = (static_cast<float>(i) + 0.5f) / kFatias * topo;
+                soma += std::max(kGargalo, std::sqrt(d)) * topo / kFatias;
+            }
+            return soma;
+        }
+        /// A altura (do gargalo para fora) que guarda 'parte' da area do bulbo.
+        float AlturaComArea(const float parte) {
+            const float alvo = std::clamp(parte, 0.0f, 1.0f) * AreaAte(1.0f);
+            float de = 0.0f, ate = 1.0f;
+            for (int k = 0; k < 24; ++k) {
+                const float meio = (de + ate) / 2.0f;
+                (AreaAte(meio) < alvo ? de : ate) = meio;
+            }
+            return (de + ate) / 2.0f;
+        }
+    }
+
+    float AreiaDeCima(const float fracao) { return AlturaComArea(fracao); }
+    float AreiaDeBaixo(const float fracao) {
+        // O monte sobe do fundo (a ponta larga): e o que sobra do bulbo acima da areia que falta cair.
+        return 1.0f - AlturaComArea(std::clamp(fracao, 0.0f, 1.0f));
+    }
+
+    float EscalaDaVirada(const float desde) {
+        if (desde < 0.0f || desde >= kVirada) return 1.0f;
+        return std::fabs(std::cos(3.14159265f * desde / kVirada));
+    }
+
+    bool JaVirou(const float desde) { return desde >= kVirada * 0.5f; }
 
     bool Urgente(const float restante) { return restante > 0.0f && restante <= kUrgente; }
-
-    std::vector<float> Marcas(const float duracao) {
-        std::vector<float> m;
-        if (duracao <= 0.0f) return m;
-        for (float t = kEntreMarcas; t < duracao - 0.5f; t += kEntreMarcas) m.push_back(t / duracao);
-        return m;
-    }
 
     float Vida(const Faisca f) {
         switch (f) {
@@ -65,7 +97,7 @@ namespace Hud {
             case Faisca::Dano:      return 0.45f;
             case Faisca::Coleta:    return 0.5f;
             case Faisca::Dissolvido: return 0.35f;
-            case Faisca::Resposta:  return 0.45f;
+            case Faisca::Resposta:
             case Faisca::RespostaDePerto: return 0.45f;
             case Faisca::Raspao:    return 0.25f;
             case Faisca::Cobertura: return 0.4f;
@@ -82,7 +114,7 @@ namespace Hud {
             case Faisca::Dano:      return 14.0f + 46.0f * abre;
             case Faisca::Coleta:    return 10.0f + 40.0f * abre;
             case Faisca::Dissolvido: return 3.0f + 13.0f * abre;
-            case Faisca::Resposta:  return 2.0f + 16.0f * abre;   // o quanto o "!" ja subiu
+            case Faisca::Resposta:          // o quanto o "!" ja subiu
             case Faisca::RespostaDePerto: return 2.0f + 16.0f * abre;
             case Faisca::Raspao:    return 5.0f + 11.0f * abre;
             case Faisca::Cobertura: return 8.0f + 24.0f * abre;
@@ -99,6 +131,19 @@ namespace Hud {
         if (quem == 0) return {110, 190, 255};
         if (quem == 1) return {255, 160, 80};
         return {255, 255, 255};
+    }
+
+    Rgb ArcoIris(const float matiz) {
+        const float h = (matiz - std::floor(matiz)) * 6.0f;
+        // Saturado mas nao puro: o branco do campo escuro nao estoura.
+        constexpr float kAlto = 255.0f, kBaixo = 60.0f;
+        const auto canal = [&](const float centro) {
+            float d = std::fabs(h - centro);
+            d = std::min(d, 6.0f - d);
+            const float u = std::clamp(2.0f - d, 0.0f, 1.0f);
+            return static_cast<unsigned char>(kBaixo + (kAlto - kBaixo) * u);
+        };
+        return {canal(0.0f), canal(2.0f), canal(4.0f)};
     }
 
     float Murcho(const float idade) {

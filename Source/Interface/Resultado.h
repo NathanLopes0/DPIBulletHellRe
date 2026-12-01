@@ -13,9 +13,11 @@
 /// a batalha mostra o resumo dela.
 namespace Resultado {
 
-    /// As opcoes, na ordem da tela. A primeira e a que abre em foco.
+    /// As opcoes, na ordem da tela. A primeira e a que abre em foco: voltar as materias. Quem acaba a
+    /// fase e ja aperta o botao quase sempre quer outra fase, e nao a mesma de novo - tentar de novo
+    /// pede ir ate ela.
     enum class Opcao { TentarDeNovo, Voltar };
-    constexpr Opcao kOpcoes[] = {Opcao::TentarDeNovo, Opcao::Voltar};
+    constexpr Opcao kOpcoes[] = {Opcao::Voltar, Opcao::TentarDeNovo};
     constexpr int kQuantas = static_cast<int>(sizeof(kOpcoes) / sizeof(kOpcoes[0]));
 
     const char* Texto(Opcao o);
@@ -30,6 +32,10 @@ namespace Resultado {
         /// O aluno tem ficha gravada (o visitante nao tem recorde a bater).
         bool temFicha = false;
         float recordeAntes = 0.0f;
+        /// A nota extra escondida depois do 100 (Nota::Conta::Extra), desta luta e do recorde de
+        /// antes: so vale na nota cheia, e e ela que decide entre dois 100.
+        float extra = 0.0f;
+        float extraAntes = 0.0f;
         int fasesLimpas = 0;
         int acertosSofridos = 0;
 
@@ -58,12 +64,16 @@ namespace Resultado {
         /// da das mencoes. Vazia sem nenhuma.
         std::string horas;
 
-        /// Na prova da semana, o lugar de quem jogou no ranking dela ("2\xc2\xba de 5"), que vai ao
+        /// Na prova da semana, o lugar de quem jogou no ranking dela ("2º de 5"), que vai ao
         /// lado da nota; vazio fora dela, e para o visitante.
         std::string provaDaSemana;
         /// O rival da turma (Rival::FraseDoResultado): quem esta nota passou no ranking da materia, ou
         /// quanto faltou para o mais perto. Vazia quando nao ha o que dizer.
         std::string rival;
+
+        /// O que o chefe quis dizer no fim (Battle::DefinirFraseDoFim): toma o lugar da linha da
+        /// devolutiva, em quem reprovou. Vazia, a devolutiva de sempre.
+        std::string fraseDoFim;
     };
 
     /// O titulo: "APROVADE!" ou "REPROVADE".
@@ -76,7 +86,7 @@ namespace Resultado {
     bool Formou(const Resumo& r);
 
     /// A nota desta luta passou o recorde? So para quem tem ficha, e por mais que o arredondamento
-    /// da tela (0,01).
+    /// da tela (0,01). Entre dois 100, passa quem tem a extra maior (por mais que 0,05, a casa dela).
     bool NovoRecorde(const Resumo& r);
 
     /// As linhas do resumo, de cima para baixo: a nota, o recorde (ou o aviso de recorde novo), as
@@ -104,6 +114,9 @@ namespace Resultado {
     int LinhaDasHoras(const Resumo& r);
     /// A linha do rival da turma, dourada, depois das horas (e antes da devolutiva); -1 sem ela.
     int LinhaDoRival(const Resumo& r);
+
+    /// A linha da frase do chefe (Resumo::fraseDoFim), que vai vermelha no lugar da da fase; -1 sem ela.
+    int LinhaDaFraseDoFim(const Resumo& r);
 
     /// A linha (vazia) em que a batalha desenha o que mais acertou o aluno; -1 quando nao ha.
     int LinhaDasCausas(const Resumo& r);

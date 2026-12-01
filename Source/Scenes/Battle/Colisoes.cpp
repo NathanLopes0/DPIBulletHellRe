@@ -4,6 +4,10 @@
 
 #include "Colisoes.h"
 
+#include "../../Regras/Cadeado.h"
+#include "../../Regras/Cerco.h"
+#include "../../Regras/Juntos.h"
+
 #include "EfeitosDaBatalha.h"
 #include "../../Actors/Player/Player.h"
 #include "../../Actors/Player/PlayerProjectile.h"
@@ -38,8 +42,13 @@ void Colisoes::Verificar(Boss* chefe, const std::vector<std::unique_ptr<BossProj
     // A ordem das regras importa: cada uma ve o que a anterior ja derrubou.
     Abrigo(doChefe);
     Escudo(doChefe);
+    Fio(chefe, doChefe);
+    ParedeDoCerco(doChefe);
     TiroDoChefeNoAluno(doChefe);
+    // A peca do cerco antes do projetil: no quadro em que a Duvida toca os dois, a prova oral manda.
+    TiroDoAlunoNoCerco(dosAlunos);
     TiroDoAlunoNosProjeteis(chefe, dosAlunos, doChefe);
+    TiroDoAlunoNoCadeado(dosAlunos);
     TiroDoAlunoNoChefe(dosAlunos);
     Contato();
     PontosExtras();
@@ -73,6 +82,81 @@ void Colisoes::Escudo(const std::vector<std::unique_ptr<BossProjectile>>& doChef
     }
 }
 
+void Colisoes::Fio(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile>>& doChefe) {
+    if (!mFio) return;
+    const auto [de, ate] = *mFio;
+    for (const auto& projetil : doChefe) {
+        if (projetil->GetState() != ActorState::Active) continue;
+        // So o que tem o contorno vermelho: a mesma regra de sempre do que se desfaz (Destrutivel.h).
+        if (!Destrutivel::Pode(projetil->Derrubavel(), projetil->Blindado(), projetil->Abrigo(), projetil->Enfeite())) continue;
+        if (!projetil->Posto().empty()) continue;
+        const auto* colisor = projetil->GetComponent<CircleColliderComponent>();
+        if (!colisor || !Juntos::Cruza(de, ate, colisor->GetCenter(), colisor->GetRadius())) continue;
+        if (!projetil->PrimeiroGolpeDoFio()) continue;
+        // A resistencia vale para o fio tambem: so o ultimo golpe desfaz.
+        if (!projetil->Golpear()) {
+            mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Acerto);
+            continue;
+        }
+        mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Derrubada);
+        mRegras.CortadoPeloFio(*projetil);
+        projetil->Kill();
+        if (chefe) {
+            chefe->OnProjetilDerrubado();
+            chefe->OnDerrubou(projetil.get());
+        }
+    }
+}
+
+void Colisoes::ParedeDoCerco(const std::vector<std::unique_ptr<BossProjectile>>& doChefe) {
+    if (!mCerco || !mCerco->Valendo()) return;
+    for (const auto& projetil : doChefe) {
+        if (projetil->GetState() != ActorState::Active) continue;
+        if (projetil->Abrigo() || projetil->Enfeite() || !projetil->Posto().empty()) continue;
+        const auto* colisor = projetil->GetComponent<CircleColliderComponent>();
+        if (!colisor || !mCerco->Barra(colisor->GetCenter(), colisor->GetRadius())) continue;
+        mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Acerto);
+        projetil->Kill();
+    }
+}
+
+void Colisoes::TiroDoAlunoNoCerco(const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos) {
+    if (!mCerco || !mCerco->Valendo()) return;
+    for (const auto& tiro : dosAlunos) {
+        if (tiro->GetState() != ActorState::Active || tiro->Murchando()) continue;
+        // So o parceiro quebra: as Duvidas do visado passam pelo cerco, e a do orientador tambem.
+        const auto* dono = dynamic_cast<const Player*>(tiro->Dono());
+        if (!dono || dono == mVisado) continue;
+        for (int peca = 0; peca < Cerco::kPecas; ++peca) {
+            if (!mCerco->Inteira(peca)) continue;
+            const Vector2 onde = mCerco->Peca(peca);
+            if (!tiro->AlcancaCirculo(onde, Cerco::kRaioDaPeca)) continue;
+            mEfeitos.Faiscar(onde, Hud::Faisca::Derrubada);
+            mRegras.PecaDoCercoQuebrada(*tiro, peca, onde);
+            tiro->Gastar();
+            // Uma Duvida quebra uma peca so.
+            break;
+        }
+    }
+}
+
+void Colisoes::TiroDoAlunoNoCadeado(const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos) {
+    if (!mCadeado) return;
+    const auto [centro, raio] = *mCadeado;
+    for (const auto& tiro : dosAlunos) {
+        if (tiro->GetState() != ActorState::Active || tiro->Murchando()) continue;
+        if (!tiro->AlcancaCirculo(centro, raio)) continue;
+        const std::size_t metade = Cadeado::Metade(tiro->GetPosition().x, centro.x);
+        if (mRegras.CadeadoAcertado(*tiro, metade)) {
+            mEfeitos.Faiscar(tiro->GetPosition(), Hud::Faisca::Acerto);
+            tiro->Gastar();
+        } else {
+            // A da metade do outro (ou a que sobra) nao conta: murcha, como no professor blindado.
+            tiro->Murchar();
+        }
+    }
+}
+
 void Colisoes::TiroDoChefeNoAluno(const std::vector<std::unique_ptr<BossProjectile>>& doChefe) {
     for (Player* jogador : mJogadores) {
         const auto* colisor = ColisorDe(jogador);
@@ -82,6 +166,8 @@ void Colisoes::TiroDoChefeNoAluno(const std::vector<std::unique_ptr<BossProjecti
             if (projetil->GetState() != ActorState::Active) continue;
             if (projetil->Enfeite()) continue;   // o cursor da sprint e a mao, nao um tiro
             if (projetil->Abrigo()) continue;    // a capivara nao machuca ninguem
+            // A classe do aluno: o tiro da mesma classe passa por ele (BossProjectile::Classe).
+            if (projetil->Classe() >= 0 && projetil->Classe() == jogador->Classe()) continue;
             const auto* colisorDoProjetil = projetil->GetComponent<CircleColliderComponent>();
             if (!colisorDoProjetil) continue;
 

@@ -3,6 +3,24 @@ project(DPIBulletHellRe)
 
 set(CMAKE_CXX_STANDARD 17)
 
+# Os fontes sao UTF-8: os acentos vao direto nos literais ("Matéria", "→"). O GCC e o Clang ja
+# leem UTF-8; o MSVC, sem /utf-8, le o arquivo na pagina de codigo do Windows e troca os acentos.
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
+# O compile_commands.json, para o clang-tidy (Ferramentas/qualidade.sh) e para os editores.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# DPI_SANITIZE: o jogo e os testes com AddressSanitizer e UBSan (GCC e Clang): o uso de memoria
+# liberada, o ponteiro de projetil que o pool ja reaproveitou, o estouro de vetor e o comportamento
+# indefinido aparecem na hora, com a pilha. Mais lento: so para investigar (Ferramentas/qualidade.sh).
+option(DPI_SANITIZE "Compila com AddressSanitizer e UBSan" OFF)
+if(DPI_SANITIZE AND NOT MSVC)
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Game.cpp
         Source/Motor/Game.h
@@ -39,6 +57,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/TelaDoBoletim.cpp
         Source/Scenes/TelaDoBoletim.h
         Source/Scenes/TelaComoJogar.cpp
+        Source/Scenes/TrocaDeAlunos.cpp
+        Source/Scenes/EscolhaDoComeco.cpp
+        Source/Scenes/EscolhaDoComeco.h
+        Source/Actors/Teachers/Bosses/Generico.cpp
+        Source/Actors/Teachers/Bosses/Generico.h
+        Source/Attacks/Tutorial.cpp
+        Source/Attacks/Tutorial.h
+        Source/Attacks/TutorialDaDupla.cpp
+        Source/Attacks/TutorialDaDupla.h
+        Source/Scenes/TrocaDeAlunos.h
         Source/Scenes/TelaComoJogar.h
         Source/Scenes/Atracao.cpp
         Source/Scenes/Atracao.h
@@ -56,6 +84,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Font.h
         Source/Motor/AudioSystem.cpp
         Source/Motor/AudioSystem.h
+        Source/Motor/LimiteDeSom.cpp
+        Source/Motor/LimiteDeSom.h
         Source/Motor/Random.cpp
         Source/Motor/Math.cpp
         Source/Aluno/Progresso.cpp
@@ -67,6 +97,18 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/ContaDaNota.h
         Source/Regras/PontoExtra.cpp
         Source/Regras/PontoExtra.h
+        Source/Regras/Ajuda.cpp
+        Source/Regras/Ajuda.h
+        Source/Regras/Branco.cpp
+        Source/Regras/Branco.h
+        Source/Regras/Juntos.cpp
+        Source/Regras/Juntos.h
+        Source/Regras/Cadeado.cpp
+        Source/Regras/Cadeado.h
+        Source/Regras/Cerco.cpp
+        Source/Regras/Cerco.h
+        Source/Regras/Momentos.cpp
+        Source/Regras/Momentos.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp
@@ -103,6 +145,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Configuracao.h
         Source/Entrada/Painel.cpp
         Source/Entrada/Painel.h
+        Source/Entrada/MapaDoManche.cpp
+        Source/Entrada/MapaDoManche.h
+        Source/Entrada/CodigoSecreto.cpp
+        Source/Entrada/CodigoSecreto.h
+        Source/Entrada/Manches.cpp
+        Source/Entrada/Manches.h
         Source/Entrada/Borda.h
         Source/Aluno/Sessao.cpp
         Source/Aluno/Sessao.h
@@ -123,6 +171,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Materias.cpp
         Source/Curso/MapaDaGrade.cpp
         Source/Curso/MapaDaGrade.h
+        Source/Curso/FestaDaMatricula.cpp
+        Source/Curso/FestaDaMatricula.h
+        Source/Curso/Revelacao.cpp
+        Source/Curso/Revelacao.h
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
@@ -132,15 +184,23 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Golpe.h
         Source/Regras/Poder.cpp
         Source/Regras/Poder.h
+        Source/Regras/Plataforma.cpp
+        Source/Regras/Plataforma.h
         Source/Interface/BarraDaNota.cpp
         Source/Interface/BarraDaNota.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Hud.cpp
+        Source/Interface/Daltonismo.cpp
+        Source/Interface/Daltonismo.h
+        Source/Motor/Daltonizar.cpp
+        Source/Motor/Daltonizar.h
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
+        Source/Interface/Botoes.cpp
+        Source/Interface/Botoes.h
         Source/Regras/Acerto.cpp
         Source/Regras/Acerto.h
         Source/Pesquisa/Tentativas.cpp
@@ -210,6 +270,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/Colisoes.cpp
         Source/Scenes/Battle/Colisoes.h
         Source/Scenes/Battle/DesenhoSobreOsAlunos.cpp
+        Source/Scenes/Battle/MedidorDaDupla.cpp
+        Source/Scenes/Battle/MedidorDaDupla.h
+        Source/Scenes/Battle/MomentosDaDupla.cpp
+        Source/Scenes/Battle/MomentosDaDupla.h
         Source/Scenes/Battle/DesenhoSobreOsAlunos.h
         Source/Scenes/Battle/ContagemDaProva.cpp
         Source/Scenes/Battle/ContagemDaProva.h
@@ -291,14 +355,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/ReAct.h
         Source/Attacks/Guardrail.cpp
         Source/Attacks/Guardrail.h
-        Source/Attacks/Elixir.cpp
-        Source/Attacks/Elixir.h
-        Source/Attacks/Pagina.cpp
-        Source/Attacks/Pagina.h
-        Source/Attacks/Estilo.cpp
-        Source/Attacks/Estilo.h
-        Source/Attacks/EventLoop.cpp
-        Source/Attacks/EventLoop.h
+        Source/Attacks/Dom.cpp
+        Source/Attacks/Dom.h
+        Source/Attacks/Masmorra.cpp
+        Source/Attacks/Masmorra.h
+        Source/Attacks/Fenix.cpp
+        Source/Attacks/Fenix.h
         Source/Attacks/Tcc.cpp
         Source/Attacks/Tcc.h
         Source/Attacks/Cronograma.cpp
@@ -373,6 +435,42 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Intratavel.h
         Source/Attacks/Tempera.cpp
         Source/Attacks/Tempera.h
+        Source/Attacks/Escalonador.cpp
+        Source/Attacks/Escalonador.h
+        Source/Attacks/Paginacao.cpp
+        Source/Attacks/Paginacao.h
+        Source/Attacks/Disco.cpp
+        Source/Attacks/Disco.h
+        Source/Attacks/Agrupamento.cpp
+        Source/Attacks/Agrupamento.h
+        Source/Attacks/Tipos.cpp
+        Source/Attacks/Tipos.h
+        Source/Attacks/Ecossistema.cpp
+        Source/Attacks/Ecossistema.h
+        Source/Attacks/Sobreajuste.cpp
+        Source/Attacks/Sobreajuste.h
+        Source/Attacks/Confusao.cpp
+        Source/Attacks/Confusao.h
+        Source/Attacks/CameraEscura.cpp
+        Source/Attacks/CameraEscura.h
+        Source/Attacks/Convolucao.cpp
+        Source/Attacks/Convolucao.h
+        Source/Attacks/RedeNeural.cpp
+        Source/Attacks/RedeNeural.h
+        Source/Attacks/Laboratorio.cpp
+        Source/Attacks/Laboratorio.h
+        Source/Attacks/Pareamento.cpp
+        Source/Attacks/Pareamento.h
+        Source/Attacks/Helice.cpp
+        Source/Attacks/Helice.h
+        Source/Attacks/Dobramento.cpp
+        Source/Attacks/Dobramento.h
+        Source/Attacks/Sequenciamento.cpp
+        Source/Attacks/Sequenciamento.h
+        Source/Attacks/JogosDigitais.cpp
+        Source/Attacks/JogosDigitais.h
+        Source/Attacks/Virtualizacao.cpp
+        Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp
         Source/Attacks/Excecao.h
         Source/Regras/Intercambio.cpp
@@ -423,6 +521,21 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/Andre.cpp
         Source/Actors/Teachers/Bosses/Arroyo.cpp
         Source/Actors/Teachers/Bosses/Arroyo.h
+        Source/Actors/Teachers/Bosses/Goulart.cpp
+        Source/Actors/Teachers/Bosses/Daniel.cpp
+        Source/Actors/Teachers/Bosses/Daniel.h
+        Source/Actors/Teachers/Bosses/Michel.cpp
+        Source/Actors/Teachers/Bosses/Michel.h
+        Source/Actors/Teachers/Bosses/Sabrina.cpp
+        Source/Actors/Teachers/Bosses/Sabrina.h
+        Source/Actors/Teachers/Bosses/Ferreira.cpp
+        Source/Actors/Teachers/Bosses/FerreiraInterface.cpp
+        Source/Actors/Teachers/Bosses/FerreiraFisica.cpp
+        Source/Actors/Teachers/Bosses/FerreiraRegras.cpp
+        Source/Actors/Teachers/Bosses/FerreiraLancamento.cpp
+        Source/Actors/Teachers/Bosses/FerreiraComum.h
+        Source/Actors/Teachers/Bosses/Ferreira.h
+        Source/Actors/Teachers/Bosses/Goulart.h
         Source/Actors/Teachers/Bosses/Andre.h
         Source/Actors/Teachers/Bosses/Julio.cpp
         Source/Actors/Teachers/Bosses/Thiago.cpp
@@ -484,6 +597,13 @@ option(DPI_SEM_CONSOLE "Windows: abrir o jogo sem a janela do console" OFF)
 if(WIN32 AND DPI_SEM_CONSOLE)
     set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE ON)
 endif()
+# DPI_GABINETE: o executavel do gabinete (Ferramentas/executavel-gabinete.sh). Sempre abre no
+# modo gabinete (--arcade), ignora os parametros do modo de simulacao e nao tem as teclas de
+# desenvolvedor (F9 e F10 na selecao de fases); sem os testes.
+option(DPI_GABINETE "O executavel do gabinete: sempre --arcade, sem simulacao nem teclas de desenvolvedor" OFF)
+if(DPI_GABINETE)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE DPI_GABINETE)
+endif()
 # Com o MinGW e o GCC, o runtime do C++ entra no executavel: um arquivo a menos para
 # levar junto e nenhum conflito com a versao instalada na maquina de quem joga.
 if(NOT MSVC AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -498,11 +618,19 @@ endif()
 #
 # O jogo continua compilando normalmente mesmo que este alvo seja removido.
 # =============================================================================
+if(NOT DPI_GABINETE)
 enable_testing()
 
 add_executable(dpi_tests
         tests/test_main.cpp
         tests/test_arroyo.cpp
+        tests/test_goulart.cpp
+        tests/test_daniel.cpp
+        tests/test_michel.cpp
+        tests/test_sabrina.cpp
+        tests/test_ferreira.cpp
+        tests/test_festa_da_matricula.cpp
+        tests/test_limite_de_som.cpp
         tests/test_path_aim.cpp
         tests/test_motion_contract.cpp
         tests/test_investida.cpp
@@ -523,10 +651,9 @@ add_executable(dpi_tests
         tests/test_compilador.cpp
         tests/test_react.cpp
         tests/test_guardrail.cpp
-        tests/test_elixir.cpp
-        tests/test_pagina.cpp
-        tests/test_estilo.cpp
-        tests/test_event_loop.cpp
+        tests/test_dom.cpp
+        tests/test_masmorra.cpp
+        tests/test_fenix.cpp
         tests/test_nuvem.cpp
         tests/test_semaforo.cpp
         tests/test_tcp.cpp
@@ -565,6 +692,12 @@ add_executable(dpi_tests
         tests/test_boletim.cpp
         tests/test_nota.cpp
         tests/test_ponto_extra.cpp
+        tests/test_ajuda.cpp
+        tests/test_branco.cpp
+        tests/test_juntos.cpp
+        tests/test_cadeado.cpp
+        tests/test_cerco.cpp
+        tests/test_momentos.cpp
         tests/test_raspao.cpp
         tests/test_papeis.cpp
         tests/test_destrutivel.cpp
@@ -573,6 +706,9 @@ add_executable(dpi_tests
         tests/test_teclado.cpp
         tests/test_gabinete.cpp
         tests/test_painel.cpp
+        tests/test_mapa_do_manche.cpp
+        tests/test_codigo_secreto.cpp
+        tests/test_revelacao.cpp
         tests/test_pausa.cpp
         tests/test_dificuldade.cpp
         tests/test_variacao.cpp
@@ -587,6 +723,10 @@ add_executable(dpi_tests
         tests/test_tcc.cpp
         tests/test_cronograma.cpp
         tests/test_poder.cpp
+        tests/test_daltonismo.cpp
+        tests/test_tutorial.cpp
+        tests/test_tutorial_da_dupla.cpp
+        tests/test_plataforma.cpp
         tests/test_objetivo.cpp
         tests/test_tentativas.cpp
         tests/test_experimento.cpp
@@ -619,6 +759,18 @@ add_executable(dpi_tests
         Source/Regras/ContaDaNota.h
         Source/Regras/PontoExtra.cpp
         Source/Regras/PontoExtra.h
+        Source/Regras/Ajuda.cpp
+        Source/Regras/Ajuda.h
+        Source/Regras/Branco.cpp
+        Source/Regras/Branco.h
+        Source/Regras/Juntos.cpp
+        Source/Regras/Juntos.h
+        Source/Regras/Cadeado.cpp
+        Source/Regras/Cadeado.h
+        Source/Regras/Cerco.cpp
+        Source/Regras/Cerco.h
+        Source/Regras/Momentos.cpp
+        Source/Regras/Momentos.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp
@@ -653,6 +805,10 @@ add_executable(dpi_tests
         Source/Entrada/Painel.cpp
         Source/Scenes/Battle/LeitorDoMenu.cpp
         Source/Entrada/Painel.h
+        Source/Entrada/MapaDoManche.cpp
+        Source/Entrada/MapaDoManche.h
+        Source/Entrada/CodigoSecreto.cpp
+        Source/Entrada/CodigoSecreto.h
         Source/Aluno/Sessao.cpp
         Source/Aluno/Sessao.h
         Source/Aluno/Ranking.cpp
@@ -670,6 +826,8 @@ add_executable(dpi_tests
         Source/Aluno/Matricula.h
         Source/Curso/Materias.cpp
         Source/Curso/MapaDaGrade.cpp
+        Source/Curso/FestaDaMatricula.cpp
+        Source/Curso/Revelacao.cpp
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
@@ -679,15 +837,23 @@ add_executable(dpi_tests
         Source/Regras/Golpe.h
         Source/Regras/Poder.cpp
         Source/Regras/Poder.h
+        Source/Regras/Plataforma.cpp
+        Source/Regras/Plataforma.h
         Source/Interface/BarraDaNota.cpp
         Source/Interface/BarraDaNota.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Hud.cpp
+        Source/Attacks/Tutorial.cpp
+        Source/Attacks/TutorialDaDupla.cpp
+        Source/Interface/Daltonismo.cpp
+        Source/Interface/Daltonismo.h
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
+        Source/Interface/Botoes.cpp
+        Source/Interface/Botoes.h
         Source/Regras/Acerto.cpp
         Source/Regras/Acerto.h
         Source/Pesquisa/Tentativas.cpp
@@ -700,6 +866,8 @@ add_executable(dpi_tests
         Source/Personagem/Personagens.h
         Source/Motor/Relogio.cpp
         Source/Motor/Relogio.h
+        Source/Motor/LimiteDeSom.cpp
+        Source/Motor/LimiteDeSom.h
         Source/Aluno/Exportacao.cpp
         Source/Aluno/Exportacao.h
         Source/Aluno/Ficha.cpp
@@ -738,14 +906,12 @@ add_executable(dpi_tests
         Source/Attacks/ReAct.h
         Source/Attacks/Guardrail.cpp
         Source/Attacks/Guardrail.h
-        Source/Attacks/Elixir.cpp
-        Source/Attacks/Elixir.h
-        Source/Attacks/Pagina.cpp
-        Source/Attacks/Pagina.h
-        Source/Attacks/Estilo.cpp
-        Source/Attacks/Estilo.h
-        Source/Attacks/EventLoop.cpp
-        Source/Attacks/EventLoop.h
+        Source/Attacks/Dom.cpp
+        Source/Attacks/Dom.h
+        Source/Attacks/Masmorra.cpp
+        Source/Attacks/Masmorra.h
+        Source/Attacks/Fenix.cpp
+        Source/Attacks/Fenix.h
         Source/Attacks/Tcc.cpp
         Source/Attacks/Tcc.h
         Source/Attacks/Cronograma.cpp
@@ -820,6 +986,42 @@ add_executable(dpi_tests
         Source/Attacks/Intratavel.h
         Source/Attacks/Tempera.cpp
         Source/Attacks/Tempera.h
+        Source/Attacks/Escalonador.cpp
+        Source/Attacks/Escalonador.h
+        Source/Attacks/Paginacao.cpp
+        Source/Attacks/Paginacao.h
+        Source/Attacks/Disco.cpp
+        Source/Attacks/Disco.h
+        Source/Attacks/Agrupamento.cpp
+        Source/Attacks/Agrupamento.h
+        Source/Attacks/Tipos.cpp
+        Source/Attacks/Tipos.h
+        Source/Attacks/Ecossistema.cpp
+        Source/Attacks/Ecossistema.h
+        Source/Attacks/Sobreajuste.cpp
+        Source/Attacks/Sobreajuste.h
+        Source/Attacks/Confusao.cpp
+        Source/Attacks/Confusao.h
+        Source/Attacks/CameraEscura.cpp
+        Source/Attacks/CameraEscura.h
+        Source/Attacks/Convolucao.cpp
+        Source/Attacks/Convolucao.h
+        Source/Attacks/RedeNeural.cpp
+        Source/Attacks/RedeNeural.h
+        Source/Attacks/Laboratorio.cpp
+        Source/Attacks/Laboratorio.h
+        Source/Attacks/Pareamento.cpp
+        Source/Attacks/Pareamento.h
+        Source/Attacks/Helice.cpp
+        Source/Attacks/Helice.h
+        Source/Attacks/Dobramento.cpp
+        Source/Attacks/Dobramento.h
+        Source/Attacks/Sequenciamento.cpp
+        Source/Attacks/Sequenciamento.h
+        Source/Attacks/JogosDigitais.cpp
+        Source/Attacks/JogosDigitais.h
+        Source/Attacks/Virtualizacao.cpp
+        Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp
         Source/Attacks/Excecao.h
         Source/Regras/Intercambio.cpp
@@ -857,3 +1059,4 @@ target_compile_definitions(dpi_tests PRIVATE DOCTEST_CONFIG_USE_STD_HEADERS)
 target_compile_definitions(dpi_tests PRIVATE DPI_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Assets")
 
 add_test(NAME unidade COMMAND dpi_tests)
+endif()

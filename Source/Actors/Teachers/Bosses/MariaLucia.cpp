@@ -21,7 +21,6 @@
 namespace {
     /// A fase dos padroes: o Observer e o Decorator, as duas etapas dela em fases.json.
     constexpr const char* kFaseDosPadroes = Observer::kFaseDosPadroes;
-    constexpr size_t kEtapaDoDecorator = 1;
     /// O que o placar mostra de um aviso (a mudanca que estourou, a bala que nao matou).
     constexpr float kAviso = 1.3f;
 }
@@ -44,26 +43,6 @@ void MariaLucia::SortearALuta() {
 
 // ---- O que as fases dividem ----
 
-std::vector<BossProjectile*> MariaLucia::DispararEm(const char* gatilho, const Vector2 onde, const int quantos,
-                                                    const std::optional<float> centro,
-                                                    const std::optional<float> abertura,
-                                                    const std::optional<float> velocidade, const int alvo) {
-    mDisparandoEm = true;
-    mOndeDisparar = onde;
-    mQuantos = quantos;
-    mCentroEm = centro;
-    mAberturaEm = abertura;
-    mVelocidadeEm = velocidade;
-    mCriados.clear();
-    Disparar(gatilho, alvo);
-    mDisparandoEm = false;
-    mQuantos = 0;
-    mCentroEm.reset();
-    mAberturaEm.reset();
-    mVelocidadeEm.reset();
-    return mCriados;
-}
-
 BossProjectile* MariaLucia::Um(const char* gatilho, const Vector2 onde, const std::string& cara, const float escala,
                                const std::optional<Vector2> velocidade) {
     std::optional<float> centro, rapidez;
@@ -81,53 +60,9 @@ BossProjectile* MariaLucia::Um(const char* gatilho, const Vector2 onde, const st
     return p;
 }
 
-void MariaLucia::CustomizeAttackParams(AttackParams& params, const std::string& stateName) {
-    Boss::CustomizeAttackParams(params, stateName);
-    if (!mDisparandoEm) return;
-    params.firePosition = mOndeDisparar;
-    if (mQuantos > 0) params.numProjectiles = mQuantos;
-    if (mCentroEm) params.centralAngle = *mCentroEm;
-    if (mAberturaEm) params.angle = *mAberturaEm;
-    if (mVelocidadeEm) params.projectileSpeed = *mVelocidadeEm;
-}
-
-void MariaLucia::OnProjectilesCreated(std::vector<std::unique_ptr<Projectile>>& projectiles,
-                                      const std::string& stateName) {
-    Boss::OnProjectilesCreated(projectiles, stateName);
-    if (!mDisparandoEm) return;
-    for (auto& p : projectiles) {
-        if (auto* b = dynamic_cast<BossProjectile*>(p.get())) mCriados.push_back(b);
-    }
-}
-
 float MariaLucia::AnguloAte(const Vector2 de, const Vector2 para) const {
     const Vector2 d = para - de;
     return Math::ToDegrees(Math::Atan2(d.y, d.x));
-}
-
-bool MariaLucia::Vivo(const BossProjectile* p) {
-    return p && p->GetState() == ActorState::Active;
-}
-
-void MariaLucia::Matar(BossProjectile*& p) {
-    if (Vivo(p)) p->Kill();
-    p = nullptr;
-}
-
-void MariaLucia::Cara(BossProjectile* p, const std::string& cara) {
-    if (!p || cara.empty()) return;
-    if (auto* anim = p->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) anim->SetAnimation(cara);
-}
-
-void MariaLucia::Linha(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
-    if (mLinhas) mLinhas->Acrescentar(de, ate, cor);
-}
-
-void MariaLucia::PlacarDaEtapa(const std::string& fase, const size_t etapa, const std::string& texto) {
-    auto etapas = EtapasDa(fase);
-    if (etapa >= etapas.size() || etapas[etapa].second == texto) return;
-    etapas[etapa].second = texto;
-    RegistrarEtapas(fase, etapas);
 }
 
 void MariaLucia::PlacarDaFase(const std::string& fase, const std::string& texto) {
@@ -154,6 +89,8 @@ void MariaLucia::Desmontar() {
     mOlhos.clear();
     for (Decorada& d : mDecoradas) Matar(d.p);
     mDecoradas.clear();
+    mExplicado = {};
+    mOndas.clear();
     Matar(mLobo);
     for (Bala& b : mBalas) Matar(b.p);
     mBalas.clear();
@@ -199,6 +136,9 @@ void MariaLucia::OnDerrubou(BossProjectile* qual) {
         const Decorada antes = *it;
         mDecoradas.erase(it);
         if (antes.camadas <= 0) return;
+        // O placar diz o que saiu com o decorador de fora.
+        mAvisoNoPlacar = Decorator::OQueSai(Decorator::kOrdem[static_cast<size_t>(antes.camadas - 1)]);
+        mAvisoAte = mRelogio + 0.9f;
         Vector2 v = antes.velocidade;
         if (antes.camadas == 1) v = v * (1.0f / Decorator::kFatorDaRapida);   // sai a Rapida
         if (BossProjectile* p = Um(Decorator::kGatilhoDaBala, qual->GetPosition(), Decorator::Cara(antes.camadas - 1), 1.0f, v)) {
@@ -374,8 +314,6 @@ void MariaLucia::AtualizarScrum(const float t) {
             }
             mFaltavam = {mPontosDaSprint};
             mOndeOCursor = Vaga(0, 0, esquerda, largura, topo);
-        } else if (sprint == kSprints) {
-            PlacarDaEtapa(kFase, static_cast<size_t>(kSprints) + 1, "Retrospectiva: o que aprendemos?");
         }
     }
 
@@ -423,9 +361,6 @@ void MariaLucia::AtualizarScrum(const float t) {
                 DispararEm(kGatilhoDoTrabalho, aqui, tiros, AnguloAte(aqui, PosicaoDoAluno()), static_cast<float>(12 * (tiros - 1)));
             }
         }
-        int faltam = 0;
-        for (const Historia& h : mHistorias) faltam += h.pontos;
-        PlacarDaEtapa(kFase, static_cast<size_t>(sprint) + 1, Placar(sprint, mDailiesDaVez, faltam));
     }
 
     // A entrega: o incremento cai no campo do aluno e estoura embaixo.
@@ -487,13 +422,17 @@ void MariaLucia::AtualizarPadroes(const float t, const float deltaTime) {
             olho->SetPosition(aqui + (lugar - aqui) * std::min(1.0f, 6.0f * deltaTime));
             if (auto* rb = olho->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
         }
-        // O sujeito: cada aluno avisa quando o estado dele muda, e todos os olhos respondem.
+        // O sujeito: cada aluno avisa quando o estado dele muda (quando vira), e todos os olhos
+        // respondem; sem aviso por um tempo, os olhos perguntam (o polling).
         if (mSujeitos.size() != alunos.size()) mSujeitos.assign(alunos.size(), mSujeitoDaLuta);
         mPiscando = std::max(0.0f, mPiscando - deltaTime);
+        mPerguntando = std::max(0.0f, mPerguntando - deltaTime);
+        const int inscritos = static_cast<int>(mOlhos.size());
         for (size_t i = 0; i < alunos.size(); ++i) {
             const Player* quem = alunos[i];
             if (!quem) continue;
             const auto* rb = quem->GetComponent<RigidBodyComponent>();
+            const Observer::Estado antes = mSujeitos[i].notificado;
             const auto aviso = Observer::Avancar(mSujeitos[i], rb ? rb->GetVelocity() : Vector2::Zero, deltaTime);
             if (aviso == Observer::Aviso::Nenhum) continue;
             const bool consulta = aviso == Observer::Aviso::Consulta;
@@ -501,20 +440,35 @@ void MariaLucia::AtualizarPadroes(const float t, const float deltaTime) {
                 DispararEm(consulta ? Observer::kGatilhoDaConsulta : Observer::kGatilhoDaNotificacao, o.p->GetPosition(), 0,
                            AnguloAte(o.p->GetPosition(), quem->GetPosition()), std::nullopt, std::nullopt, static_cast<int>(i));
             }
-            mPiscando = 0.2f;
-            mAvisoNoPlacar = consulta ? "polling: aluno.getEstado()" : "notifyAll()";
-            mAvisoAte = mRelogio + 0.8f;
+            if (consulta) {
+                mPerguntando = 0.3f;
+                mAvisoNoPlacar = Observer::PlacarDaConsulta(mSujeitos[i].consulta, inscritos);
+            } else {
+                mPiscando = 0.2f;
+                mOndas.push_back(Onda{quem->GetPosition(), t});
+                mAvisoNoPlacar = Observer::PlacarDaNotificacao(antes, mSujeitos[i].agora, inscritos);
+            }
+            mAvisoAte = mRelogio + 1.2f;
+        }
+        // A onda do notifyAll: um anel que sai de quem virou.
+        mOndas.erase(std::remove_if(mOndas.begin(), mOndas.end(), [t](const Onda& o) { return t - o.desde > Observer::kOnda; }),
+                     mOndas.end());
+        for (const Onda& o : mOndas) {
+            const float u = (t - o.desde) / Observer::kOnda;
+            SDL_Color cor = kNotificando;
+            cor.a = static_cast<Uint8>(210.0f * (1.0f - u));
+            Circulo(o.centro, 24.0f + 260.0f * u, cor);
         }
         for (const Olho& o : mOlhos) {
             for (const Player* quem : alunos) {
-                if (quem) Linha(o.p->GetPosition(), quem->GetPosition(), mPiscando > 0.0f ? kNotificando : kAssinatura);
+                if (!quem) continue;
+                Linha(o.p->GetPosition(), quem->GetPosition(),
+                      mPiscando > 0.0f ? kNotificando : mPerguntando > 0.0f ? kPerguntando : kAssinatura);
             }
             const int lado = Observer::Olhar(o.p->GetPosition(), aluno);
             Cara(o.p, mPiscando > 0.0f ? Observer::kPisca
                                        : (lado < 0 ? Observer::kOlhaEsquerda : lado > 0 ? Observer::kOlhaDireita : Observer::kOlhaFrente));
         }
-        PlacarDaEtapa(kFaseDosPadroes, 0, mRelogio < mAvisoAte ? mAvisoNoPlacar
-                                                                : "Observer: " + std::to_string(mOlhos.size()) + " inscritos");
         mAlvo = Vector2(Campo().x + Campo().w / 2.0f, Campo().y + 70.0f);
         return;
     }
@@ -543,6 +497,12 @@ void MariaLucia::AtualizarPadroes(const float t, const float deltaTime) {
         if (!d.descascada && d.camadas < Decorator::kCamadas && t >= d.proxima) {
             d.proxima = t + Decorator::kEntreCamadas;
             const Decorator::Camada c = Decorator::kOrdem[static_cast<size_t>(d.camadas)];
+            // Da primeira vez, o placar diz o que o decorador faz.
+            if (!mExplicado[static_cast<size_t>(d.camadas)]) {
+                mExplicado[static_cast<size_t>(d.camadas)] = true;
+                mAvisoNoPlacar = Decorator::OQueFaz(c);
+                mAvisoAte = mRelogio + 1.6f;
+            }
             ++d.camadas;
             if (c == Decorator::Camada::Rapida) d.velocidade = d.velocidade * Decorator::kFatorDaRapida;
             if (c == Decorator::Camada::Teleguiada) d.guiaAte = t + Decorator::kGuia;
@@ -567,14 +527,11 @@ void MariaLucia::AtualizarPadroes(const float t, const float deltaTime) {
             const float rumo = Decorator::Guiar(agora, aluno - d.p->GetPosition(), deltaTime);
             const float r = d.velocidade.Length();
             d.velocidade = Vector2(Math::Cos(rumo) * r, Math::Sin(rumo) * r);
+            Linha(d.p->GetPosition(), aluno, kMiraDaTeleguiada);   // a mira: ela vem em voce
         }
         if (auto* rb = d.p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(d.velocidade);
     }
     for (const Decorada& d : novas) mDecoradas.push_back(d);
-    // O placar: a composicao da bala mais decorada em campo.
-    int camadas = -1;
-    for (const Decorada& d : mDecoradas) camadas = std::max(camadas, d.camadas);
-    PlacarDaEtapa(kFaseDosPadroes, kEtapaDoDecorator, camadas < 0 ? std::string("Decorator") : Decorator::Placar(camadas));
     mAlvo = Vector2(Campo().x + Campo().w / 2.0f + 220.0f * std::sin(t * 0.6f), Campo().y + 70.0f);
 }
 
@@ -618,19 +575,30 @@ void MariaLucia::AtualizarLobisomem(const float t, const float deltaTime) {
         Cara(mLobo, t < mUivandoAte ? "Uivo" : "Lobo");
     }
 
-    // As balas de prata: a professora atira as promessas no lobisomem.
+    // As balas de prata: a professora atira as promessas, e elas perseguem o aluno - cada uma sai
+    // para um lado da mira e faz a curva.
+    const Vector2 aluno = PosicaoDoAluno();
     if (t >= mProximaBala && Vivo(mLobo)) {
         mProximaBala = t + mDegrauDaBala.entreBalas;
         const Vector2 de = GetPosition() + Vector2(0.0f, 30.0f);
-        const float a = Math::ToRadians(AnguloAte(de, mLobo->GetPosition()));
-        if (BossProjectile* b = Um(kGatilhoDaBala, de, "", 1.0f, Vector2(Math::Cos(a), Math::Sin(a)) * 270.0f)) {
-            mBalas.push_back(Bala{b, mProximaPromessa});
+        const float lado = (mProximaPromessa % 2 == 0) ? 1.0f : -1.0f;
+        const float a = Math::ToRadians(AnguloAte(de, aluno) + lado * kDesvioDaSaida);
+        if (BossProjectile* b = Um(kGatilhoDaBala, de, "", 1.0f, Vector2(Math::Cos(a), Math::Sin(a)) * kVelocidadeDaBala)) {
+            mBalas.push_back(Bala{b, mProximaPromessa, t + kGuiaDaBala});
             mAvisoNoPlacar = Promessa(mProximaPromessa) + "?";
             mAvisoAte = mRelogio + kAviso;
         }
         ++mProximaPromessa;
     }
     mBalas.erase(std::remove_if(mBalas.begin(), mBalas.end(), [](const Bala& b) { return !Vivo(b.p); }), mBalas.end());
+    for (Bala& b : mBalas) {
+        if (t >= b.guiaAte) continue;
+        auto* rb = b.p->GetComponent<RigidBodyComponent>();
+        if (!rb) continue;
+        const Vector2 v = rb->GetVelocity();
+        const float rumo = Guiar(Math::Atan2(v.y, v.x), aluno - b.p->GetPosition(), mDegrauDaBala.giro, deltaTime);
+        rb->SetVelocity(Vector2(Math::Cos(rumo), Math::Sin(rumo)) * kVelocidadeDaBala);
+    }
     for (auto it = mBalas.begin(); it != mBalas.end();) {
         if (!Vivo(mLobo) || !Atingiu(it->p->GetPosition(), mLobo->GetPosition(), mLobo->GetScale())) { ++it; continue; }
         // A bala chega e nao mata: se desfaz em bugs, e o lobisomem cresce.
@@ -644,6 +612,6 @@ void MariaLucia::AtualizarLobisomem(const float t, const float deltaTime) {
         mAvisoAte = mRelogio + kAviso;
         it = mBalas.erase(it);
     }
-    PlacarDaFase(kFaseDaBala, mRelogio < mAvisoAte ? mAvisoNoPlacar : std::string("N\xc3\xa3o h\xc3\xa1 bala de prata"));
+    PlacarDaFase(kFaseDaBala, mRelogio < mAvisoAte ? mAvisoNoPlacar : std::string("Não há bala de prata"));
     mAlvo.reset();
 }

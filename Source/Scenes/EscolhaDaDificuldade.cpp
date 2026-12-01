@@ -57,8 +57,8 @@ void EscolhaDaDificuldade::Load() {
     const float yDosCartoes = altura * 0.50f;
 
     Texto("DIFICULDADE", meio, altura * 0.15f, 52, 760);
-    Texto(mGame->QuantosJogadores() > 1 ? "Escolham juntos como v\xc3\xa3o encarar o semestre."
-                                        : "Como voc\xc3\xaa vai encarar o semestre?",
+    Texto(mGame->QuantosJogadores() > 1 ? "Escolham juntos como vão encarar o semestre."
+                                        : "Como você vai encarar o semestre?",
           meio, altura * 0.24f, 24, 900);
 
     for (int k = 0; k < Dificuldade::kQuantos; ++k) {
@@ -78,7 +78,11 @@ void EscolhaDaDificuldade::Load() {
             const float* c = Dificuldade::kCorDoDificil;
             nome->SetColor(Vector3(c[0], c[1], c[2]));
         }
-        Texto(Dificuldade::Descricao(n), x, yDosCartoes - 5.0f, 22, 360, 3);
+        Texto(Dificuldade::Descricao(n), x, yDosCartoes - 28.0f, 22, 360, 3);
+        // O que o nivel da a mais, dourado: no Dificil, o caminho para as optativas.
+        if (const std::string vantagem = Dificuldade::Vantagem(n); !vantagem.empty()) {
+            Texto(vantagem, x, yDosCartoes + 46.0f, 20, 360, 2)->GetComponent<DrawTextComponent>()->SetColor(Color::Gold);
+        }
         Texto("Depois de um acerto, " + Segundos(Dificuldade::Invencibilidade(n)) + " piscando.",
               x, yDosCartoes + 95.0f, 20, 360);
     }
@@ -153,7 +157,7 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
 
     if (mBordaConfirmar.Bateu(confirmar)) {
         mGame->DefinirDificuldade(mEscolhido);
-        mGame->RequestSceneChange(SceneType::StageSelect);
+        mGame->IrParaASelecao();
         return;
     }
 }

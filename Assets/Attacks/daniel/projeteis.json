@@ -1,0 +1,65 @@
+{
+  // Os projeteis do Daniel (INF 425 - Ciencia de Dados, optativa). As folhas sao de
+  // Ferramentas/gerar_daniel.py (arte provisoria).
+
+  // O monstrinho: a amostra da coleta (e o ponto em que ela vira ao pousar no grafico), o anel de
+  // cada grupo das k-medias, os tiros do modelo, os da escolha e os do triangulo do canto. A cara e
+  // o tipo; o Daniel.cpp poe a classe (a do aluno do mesmo tipo passa) e o tamanho.
+  "Monstrinho": {
+    "sprite": "Teachers/Projectiles/DPIBHDanielDados.png",
+    "dados":  "Teachers/Projectiles/DPIBHDanielDados.json",
+    "animacoes": { "Fogo": [0], "Agua": [1], "Planta": [2], "Outlier": [5] },
+    "animacaoInicial": "Fogo",
+    "colisorDivisor": 2.6,
+    "ordemDeDesenho": 90
+  },
+
+  // O selo do tipo do aluno, ao lado dele.
+  "Selo": {
+    "sprite": "Teachers/Projectiles/DPIBHDanielDados.png",
+    "dados":  "Teachers/Projectiles/DPIBHDanielDados.json",
+    "animacoes": { "Fogo": [0], "Agua": [1], "Planta": [2] },
+    "animacaoInicial": "Fogo",
+    "ordemDeDesenho": 97
+  },
+
+  // As fontes dos dados, no alto: o sensor, a planilha e a API (enfeites).
+  "Fonte": {
+    "sprite": "Teachers/Projectiles/DPIBHDanielFontes.png",
+    "dados":  "Teachers/Projectiles/DPIBHDanielFontes.json",
+    "animacoes": { "Sensor": [0], "Planilha": [1], "Api": [2] },
+    "animacaoInicial": "Sensor",
+    "ordemDeDesenho": 86
+  },
+
+  // O centroide de cada grupo das k-medias (enfeite), na cor do tipo do grupo (C4: ainda sem tipo).
+  "Centroide": {
+    "sprite": "Teachers/Projectiles/DPIBHDanielCentroides.png",
+    "dados":  "Teachers/Projectiles/DPIBHDanielCentroides.json",
+    "animacoes": { "C0": [0], "C1": [1], "C2": [2], "C4": [4] },
+    "animacaoInicial": "C4",
+    "ordemDeDesenho": 91
+  },
+
+  // Os tres nucleos do modelo da fase 3, em volta do professor (enfeites: o Daniel.cpp conta os
+  // acertos, com o fator do triangulo).
+  "Nucleo": {
+    "sprite": "Teachers/Projectiles/DPIBHDanielNucleos.png",
+    "dados":  "Teachers/Projectiles/DPIBHDanielNucleos.json",
+    "animacoes": { "FogoFechado": [0], "FogoAberto": [1], "AguaFechado": [2], "AguaAberto": [3],
+                   "PlantaFechado": [4], "PlantaAberto": [5] },
+    "animacaoInicial": "FogoFechado",
+    "escala": 1.8,
+    "ordemDeDesenho": 92
+  },
+
+  // O leque do proprio professor: sem tipo, machuca todo mundo.
+  "Tiro": {
+    "sprite": "Teachers/Projectiles/DPIBHDanielTiros.png",
+    "dados":  "Teachers/Projectiles/DPIBHDanielTiros.json",
+    "animacoes": { "Estouro": [0] },
+    "animacaoInicial": "Estouro",
+    "escala": 1.6,
+    "ordemDeDesenho": 90
+  }
+}

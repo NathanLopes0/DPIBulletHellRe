@@ -26,8 +26,9 @@ public:
     PlayerProjectile(class Scene* scene, class Actor* owner);
 
     /// A duvida de um aluno: o balao com o "?" na cor dele (0 o primeiro, 1 o segundo -
-    /// Ferramentas/gerar_duvida.py).
-    PlayerProjectile(class Scene* scene, class Actor* owner, size_t quem);
+    /// Ferramentas/gerar_duvida.py). 'daTurma': a Duvida dos dois juntos, de perto (Juntos.h) - o
+    /// balao da turma, maior, que vale Juntos::kFatorDaTurma.
+    PlayerProjectile(class Scene* scene, class Actor* owner, size_t quem, bool daTurma = false);
 
     /// O tiro com outra cara: o quadro 'quadro' da folha 'folha' (caminho em Assets, sem extensao),
     /// na 'escala', com o contorno 'contorno'.
@@ -49,12 +50,20 @@ public:
 
     /// Se o tiro acertou 'alvo' em algum ponto do caminho deste quadro, e nao so onde parou.
     [[nodiscard]] bool Alcanca(const CircleColliderComponent& alvo) const;
+    /// O mesmo, contra um circulo que nao e de ator nenhum: o cadeado duplo, uma peca do cerco.
+    [[nodiscard]] bool AlcancaCirculo(Vector2 centro, float raio) const;
+    /// A pergunta foi gasta numa coisa que nao e ator (a marca do cadeado, a peca do cerco): some,
+    /// como quando acerta o professor.
+    void Gastar() { DeactivateProjectile(); }
     void OnUpdate(float deltaTime) override;
     [[nodiscard]] bool IsOffScreen() const override;
     void OnCollision(Actor* other) override;
 
     /// Um numero que nenhum outro tiro da partida tem.
     [[nodiscard]] std::uint64_t Id() const { return mId; }
+
+    /// A Duvida da turma (requisitos-coop-2.md, D21): os dois perguntaram juntos, de perto.
+    [[nodiscard]] bool DaTurma() const { return mDaTurma; }
 
     /// Quem atirou: um Player, ou o Orientador. O registro da tentativa
     /// (Tentativas.h) separa os acertos de cada um por aqui.
@@ -78,6 +87,7 @@ public:
     bool DesfazPelaPrimeiraVez(const void* tiro) { return mDesfeitos.insert(tiro).second; }
 
 private:
+    bool mDaTurma = false;
 
     Actor* mOwner;
     std::uint64_t mId;

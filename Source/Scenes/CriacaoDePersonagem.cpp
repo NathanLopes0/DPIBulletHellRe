@@ -26,23 +26,38 @@ namespace {
     /// tamanho que tem em jogo - pequena demais para escolher olhando.
     constexpr float kAmpliacao = 4.0f;
 
-    // A personagem fica a esquerda e a lista a direita: as duas juntas no centro
+    // A personagem fica a esquerda e a tabela a direita: as duas juntas no centro
     // nao caberiam sem encolher uma delas.
-    constexpr float kPersonagemX = 0.28f;
+    constexpr float kPersonagemX = 0.24f;
     constexpr float kPersonagemY = 0.48f;
 
-    // Onze linhas - um tom de pele, e peca e cor de cabelo, camisa, calca, sapato e mochila - entre
-    // o titulo e o rodape.
-    constexpr float kListaX = 0.66f;
-    constexpr float kPrimeiraLinha = 0.20f;
-    constexpr float kEspacoEntreLinhas = 0.054f;
+    // A tabela: uma linha por categoria (tom de pele, cabelo, camisa, calca, sapato, mochila), o
+    // objeto numa coluna e a cor na do lado.
+    constexpr float kObjetoX = 0.555f;
+    constexpr float kCorX = 0.82f;
+    constexpr float kCabecalho = 0.20f;
+    constexpr float kPrimeiraLinha = 0.28f;
+    constexpr float kEspacoEntreLinhas = 0.088f;
 
-    constexpr int kTamanhoDaLinha = 26;
-    constexpr int kSelecaoLargura = 500;
-    constexpr int kSelecaoAltura = 42;
+    constexpr int kTamanhoDaLinha = 24;
+    constexpr int kSelecaoLargura = 304;
+    constexpr int kSelecaoAltura = 50;
+    constexpr int kLadoDaAmostra = 28;
+    /// Do meio da celula da cor ao meio da amostra, a esquerda do nome.
+    constexpr float kAmostraX = -120.0f;
 
     constexpr SDL_Color kBordaDaSelecao = {235, 235, 235, 255};
     constexpr SDL_Color kFundoDaSelecao = { 34,  38,  48, 170};
+
+    /// O botao CONFIRMAR: no meio das duas colunas, uma linha depois da ultima. Dourado quando o foco
+    /// esta nele.
+    constexpr float kBotaoX = (kObjetoX + kCorX) / 2.0f;
+    constexpr int kBotaoLargura = 304;
+    constexpr int kBotaoAltura = 50;
+    constexpr SDL_Color kBordaDoBotao = {150, 150, 160, 255};
+    constexpr SDL_Color kFundoDoBotao = { 34,  38,  48, 200};
+    constexpr SDL_Color kBordaDoBotaoEmFoco = {255, 214, 72, 255};
+    constexpr SDL_Color kFundoDoBotaoEmFoco = { 70,  58,  20, 230};
 
     std::string NomeDaPeca(const Personagens::Categoria& c, const std::string& id) {
         const Personagens::Peca* p = c.PecaPor(id);
@@ -80,17 +95,21 @@ Actor* CriacaoDePersonagem::Texto(const std::string& conteudo, const float x, co
 void CriacaoDePersonagem::MontarLinhas() {
 
     for (const auto& c : Personagens::Carregado().categorias) {
-
-        // Categoria de uma peca so nao rende linha de tipo.
-        if (c.pecas.size() > 1) {
-            mLinhas.push_back(Linha{c.id, false, c.nome});
-        }
-        if (c.cores.size() > 1) {
-            // Quando a categoria tem linha de tipo, a de cor vem logo abaixo e se chama so "Cor".
-            const bool temLinhaDeTipo = c.pecas.size() > 1;
-            mLinhas.push_back(Linha{c.id, true, temLinhaDeTipo ? "Cor" : c.nome});
-        }
+        // Categoria sem nada para trocar nao rende linha.
+        if (c.pecas.size() <= 1 && c.cores.size() <= 1) continue;
+        mLinhas.push_back(Linha{c.id, c.nome, c.pecas.size() > 1, c.cores.size() > 1});
     }
+}
+
+bool CriacaoDePersonagem::Editavel(const int linha, const int coluna) const {
+    if (linha < 0 || linha >= static_cast<int>(mLinhas.size())) return false;
+    const Linha& l = mLinhas[static_cast<size_t>(linha)];
+    return coluna == kObjeto ? l.temPeca : l.temCor;
+}
+
+void CriacaoDePersonagem::AjustarColuna() {
+    mColunaEmFoco = mColunaPreferida;
+    if (!Editavel(mLinhaEmFoco, mColunaEmFoco)) mColunaEmFoco = mColunaEmFoco == kObjeto ? kCor : kObjeto;
 }
 
 void CriacaoDePersonagem::Load() {
@@ -121,16 +140,38 @@ void CriacaoDePersonagem::Load() {
 
     // A moldura entra antes dos rotulos e com ordem menor, para ficar atras.
     auto selecao = std::make_unique<Actor>(this);
-    selecao->SetPosition(Vector2(largura * kListaX, altura * kPrimeiraLinha));
+    selecao->SetPosition(Vector2(largura * kObjetoX, altura * kPrimeiraLinha));
     selecao->AddComponent<DrawCaixaComponent>(kSelecaoLargura, kSelecaoAltura,
                                               kBordaDaSelecao, kFundoDaSelecao, 3, 90);
     mSelecaoAtor = selecao.get();
     AddActor(std::move(selecao));
 
+    Texto("OBJETO", largura * kObjetoX, altura * kCabecalho, 24, kSelecaoLargura);
+    Texto("COR", largura * kCorX, altura * kCabecalho, 24, kSelecaoLargura);
+
     for (size_t i = 0; i < mLinhas.size(); ++i) {
         const float y = altura * (kPrimeiraLinha + static_cast<float>(i) * kEspacoEntreLinhas);
-        mLinhaAtores.push_back(Texto(" ", largura * kListaX, y, kTamanhoDaLinha,
-                                     kSelecaoLargura - 30));
+        mObjetoAtores.push_back(Texto(" ", largura * kObjetoX, y, kTamanhoDaLinha, kSelecaoLargura - 24));
+        // O nome da cor fica a direita da amostra.
+        mCorAtores.push_back(Texto(" ", largura * kCorX + 18.0f, y, kTamanhoDaLinha, kSelecaoLargura - 80));
+        auto amostra = std::make_unique<Actor>(this);
+        amostra->SetPosition(Vector2(largura * kCorX + kAmostraX, y));
+        amostra->AddComponent<DrawCaixaComponent>(kLadoDaAmostra, kLadoDaAmostra, SDL_Color{235, 235, 235, 255},
+                                                  SDL_Color{0, 0, 0, 0}, 2, 95);
+        mAmostras.push_back(amostra.get());
+        AddActor(std::move(amostra));
+    }
+    AjustarColuna();
+
+    // O CONFIRMAR, uma linha depois da ultima: a personagem so e gravada nele.
+    {
+        const float y = altura * (kPrimeiraLinha + static_cast<float>(mLinhas.size()) * kEspacoEntreLinhas);
+        auto botao = std::make_unique<Actor>(this);
+        botao->SetPosition(Vector2(largura * kBotaoX, y));
+        botao->AddComponent<DrawCaixaComponent>(kBotaoLargura, kBotaoAltura, kBordaDoBotao, kFundoDoBotao, 3, 92);
+        mBotaoAtor = botao.get();
+        AddActor(std::move(botao));
+        Texto("CONFIRMAR", largura * kBotaoX, y, 26, kBotaoLargura - 24);
     }
 
     if (mLinhas.empty()) {
@@ -139,12 +180,13 @@ void CriacaoDePersonagem::Load() {
     }
 
     // Uma linha so para o manche, e o rodape saindo dos botoes.
-    Texto("MANCHE  cima e baixo escolhem o que mudar - os lados trocam",
-          largura / 2.0f, altura * 0.86f, 22, 900);
-    Texto(Painel::Rodape({{PainelDaVez(), Painel::Botao::Um,   "confirmar"},
+    Texto("MANCHE  cima e baixo escolhem a linha - os lados trocam",
+          largura / 2.0f, altura * 0.88f, 22, 1100);
+    Texto(Painel::Rodape({{PainelDaVez(), Painel::Botao::Tres, "objeto / cor"},
+                          {PainelDaVez(), Painel::Botao::Um,   "confirmar"},
                           {PainelDaVez(), Painel::Botao::Dois, "voltar"}},
                          mGame->JeitoDoRodape()),
-          largura / 2.0f, altura * 0.92f, 22, 700);
+          largura / 2.0f, altura * 0.92f, 22, 1000);
 
     Recompor();
     Redesenhar();
@@ -185,27 +227,49 @@ void CriacaoDePersonagem::Redesenhar() const {
 
     const Personagens::Catalogo& catalogo = Personagens::Carregado();
 
-    for (size_t i = 0; i < mLinhaAtores.size() && i < mLinhas.size(); ++i) {
+    for (size_t i = 0; i < mObjetoAtores.size() && i < mLinhas.size(); ++i) {
 
         const Linha& linha = mLinhas[i];
         const Personagens::Categoria* c = catalogo.Por(linha.categoria);
         const Personagens::Escolha* e = mAparencia.Por(linha.categoria);
         if (c == nullptr || e == nullptr) continue;
 
-        const std::string valor = linha.ehCor ? NomeDaCor(*c, e->cor)
-                                              : NomeDaPeca(*c, e->peca);
-        const std::string onde = linha.ehCor ? Posicao(c->cores, e->cor) : Posicao(c->pecas, e->peca);
+        // O objeto: "Cabelo: Moicano (3 de 15)"; a categoria de uma peca so (o tom de pele) e so o
+        // nome dela.
+        const std::string peca = NomeDaPeca(*c, e->peca);
+        const std::string objeto = linha.temPeca
+            ? linha.rotulo + ": " + (peca.empty() ? "?" : peca) + "  " + Posicao(c->pecas, e->peca)
+            : linha.rotulo;
+        if (auto dc = mObjetoAtores[i]->GetComponent<DrawTextComponent>()) dc->SetText(objeto);
 
-        if (auto dc = mLinhaAtores[i]->GetComponent<DrawTextComponent>()) {
-            dc->SetText(linha.rotulo + ":  " + (valor.empty() ? "?" : valor) + "   " + onde);
+        // A cor: a amostra e o nome, "Castanho (2 de 16)".
+        const Personagens::Cor* cor = c->CorPor(e->cor);
+        const std::string nome = NomeDaCor(*c, e->cor);
+        if (auto dc = mCorAtores[i]->GetComponent<DrawTextComponent>()) {
+            dc->SetText(linha.temCor ? (nome.empty() ? "?" : nome) + "  " + Posicao(c->cores, e->cor) : std::string("-"));
+        }
+        if (auto* caixa = mAmostras[i]->GetComponent<DrawCaixaComponent>()) {
+            caixa->SetIsVisible(linha.temCor && cor != nullptr);
+            if (cor) caixa->SetFundo(SDL_Color{cor->r, cor->g, cor->b, 255});
         }
     }
 
-    if (mSelecaoAtor && !mLinhas.empty()) {
+    // No botao, a moldura da tabela some e o botao acende.
+    if (mBotaoAtor) {
+        if (auto* caixa = mBotaoAtor->GetComponent<DrawCaixaComponent>()) {
+            caixa->SetMoldura(NoBotao() ? kBordaDoBotaoEmFoco : kBordaDoBotao);
+            caixa->SetFundo(NoBotao() ? kFundoDoBotaoEmFoco : kFundoDoBotao);
+        }
+    }
+    if (mSelecaoAtor) {
+        if (auto* caixa = mSelecaoAtor->GetComponent<DrawCaixaComponent>()) caixa->SetIsVisible(!NoBotao());
+    }
+
+    if (mSelecaoAtor && !mLinhas.empty() && !NoBotao()) {
         const auto largura = static_cast<float>(mGame->GetWindowWidth());
         const auto altura  = static_cast<float>(mGame->GetWindowHeight());
         mSelecaoAtor->SetPosition(Vector2(
-            largura * kListaX,
+            largura * (mColunaEmFoco == kCor ? kCorX : kObjetoX),
             altura * (kPrimeiraLinha + static_cast<float>(mLinhaEmFoco) * kEspacoEntreLinhas)));
     }
 }
@@ -214,6 +278,7 @@ void CriacaoDePersonagem::Trocar(const int passo) {
 
     if (mLinhas.empty()) return;
 
+    if (!Editavel(mLinhaEmFoco, mColunaEmFoco)) return;
     const Linha& linha = mLinhas[static_cast<size_t>(mLinhaEmFoco)];
     const Personagens::Categoria* c = Personagens::Carregado().Por(linha.categoria);
     if (c == nullptr) return;
@@ -221,14 +286,16 @@ void CriacaoDePersonagem::Trocar(const int passo) {
     Personagens::Escolha e = *mAparencia.Por(linha.categoria);
 
     // Anda na lista de ids da categoria, dando a volta nas pontas.
-    if (linha.ehCor) {
+    if (mColunaEmFoco == kCor) {
         const int n = static_cast<int>(c->cores.size());
+        if (n == 0) return;   // uma categoria sem cores no arquivo: nao ha para onde andar
         int atual = 0;
         for (int i = 0; i < n; ++i) if (c->cores[static_cast<size_t>(i)].id == e.cor) atual = i;
         e.cor = c->cores[static_cast<size_t>((atual + passo + n) % n)].id;
     }
     else {
         const int n = static_cast<int>(c->pecas.size());
+        if (n == 0) return;
         int atual = 0;
         for (int i = 0; i < n; ++i) if (c->pecas[static_cast<size_t>(i)].id == e.peca) atual = i;
         e.peca = c->pecas[static_cast<size_t>((atual + passo + n) % n)].id;
@@ -241,7 +308,9 @@ void CriacaoDePersonagem::Trocar(const int passo) {
 
 void CriacaoDePersonagem::OnProcessInput(const Uint8* keyState) {
 
-    const int quantas = static_cast<int>(mLinhas.size());
+    // As linhas e, depois da ultima, o botao CONFIRMAR. O manche para nas pontas, sem dar a volta:
+    // do topo, para cima nao pula para o botao.
+    const int quantas = static_cast<int>(mLinhas.size()) + 1;
 
     // O painel da vez: quem monta a personagem do jogador 2 e o jogador 2, no manche dele.
     const Painel::Jogador kQuem = PainelDaVez();
@@ -256,14 +325,26 @@ void CriacaoDePersonagem::OnProcessInput(const Uint8* keyState) {
     const bool desceu = mBordaBaixo.Bateu(baixo);
     const bool paraEsquerda = mBordaEsquerda.Bateu(esquerda);
     const bool paraDireita = mBordaDireita.Bateu(direita);
-    if (quantas > 0) {
+    const bool trocouDeColuna = mBordaColuna.Bateu(Painel::Apertado(keyState, kQuem, Painel::Botao::Tres));
+    {
         if (subiu) {
-            mLinhaEmFoco = (mLinhaEmFoco - 1 + quantas) % quantas;
+            mLinhaEmFoco = std::max(0, mLinhaEmFoco - 1);
+            AjustarColuna();
             Redesenhar();
         }
         if (desceu) {
-            mLinhaEmFoco = (mLinhaEmFoco + 1) % quantas;
+            mLinhaEmFoco = std::min(quantas - 1, mLinhaEmFoco + 1);
+            AjustarColuna();
             Redesenhar();
+        }
+        // O Botao 3 passa para a outra coluna, se ela troca alguma coisa nesta linha.
+        if (trocouDeColuna) {
+            const int outra = mColunaEmFoco == kObjeto ? kCor : kObjeto;
+            if (Editavel(mLinhaEmFoco, outra)) {
+                mColunaPreferida = outra;
+                mColunaEmFoco = outra;
+                Redesenhar();
+            }
         }
         if (paraEsquerda) Trocar(-1);
         if (paraDireita) Trocar(+1);
@@ -272,16 +353,8 @@ void CriacaoDePersonagem::OnProcessInput(const Uint8* keyState) {
     const bool confirmar = Painel::Apertado(keyState, kQuem, Painel::Botao::Um)
                         || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     if (mBordaConfirmar.Bateu(confirmar)) {
-        mGame->DefinirAparencia(mAparencia);
-
-        // Quem veio da dificuldade ou do boletim - um perfil que ja existia - volta para la.
-        if (mGame->EditandoPersonagem()) {
-            mGame->TerminarEdicaoDePersonagem();
-            return;
-        }
-
-        // Nao vai direto para a selecao.
-        mGame->AvancarEntrada();
+        // So no CONFIRMAR: para chegar nele, o aluno passa por todas as linhas da personagem.
+        if (NoBotao()) Confirmar();
         return;
     }
 
@@ -293,7 +366,21 @@ void CriacaoDePersonagem::OnProcessInput(const Uint8* keyState) {
             mGame->TerminarEdicaoDePersonagem();
             return;
         }
-        mGame->RequestSceneChange(SceneType::Identificacao);
+        // Na entrada, de volta a escolha entre personalizar e jogar agora.
+        mGame->RequestSceneChange(SceneType::EscolhaDoComeco);
         return;
     }
+}
+
+void CriacaoDePersonagem::Confirmar() {
+    mGame->DefinirAparencia(mAparencia);
+
+    // Quem veio da dificuldade ou do boletim - um perfil que ja existia - volta para la.
+    if (mGame->EditandoPersonagem()) {
+        mGame->TerminarEdicaoDePersonagem();
+        return;
+    }
+
+    // Nao vai direto para a selecao.
+    mGame->AvancarEntrada();
 }

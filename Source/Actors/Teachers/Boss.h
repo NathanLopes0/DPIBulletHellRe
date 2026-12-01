@@ -5,6 +5,7 @@
 #pragma once
 
 #include <functional>
+#include <SDL_pixels.h>
 #include <SDL_rect.h>
 
 #include "../Actor.h"
@@ -29,6 +30,7 @@ class ProjectileManager;
 class Player;
 class ProjectileFactory;
 class Projectile;
+class DrawLinhasComponent;
 
 using ProjectileConfigurator = std::function<void(Projectile* projectile, int index)>;
 
@@ -68,6 +70,9 @@ public:
         mutable std::optional<Variacao::Sorteio> sorteio;
         /// O que multiplica o cooldown ate o proximo disparo, do ultimo sorteio.
         mutable float espera = 1.0f;
+        /// Se o disparo faz barulho ("som" em fases.json): o fluxo continuo (a chuva, os pedacos que
+        /// caem) e o enfeite ficam calados, para nao cobrir a musica.
+        bool som = true;
     };
 
     // Quando sai o primeiro disparo de cada ataque (kPrimeiroDisparoDaFase e
@@ -81,7 +86,8 @@ public:
                           float janelaDe = 0.0f,
                           float janelaAte = 1.0e9f,
                           std::string gatilho = "",
-                          std::optional<Variacao::DoDisparo> variar = std::nullopt);
+                          std::optional<Variacao::DoDisparo> variar = std::nullopt,
+                          bool som = true);
 
     void SetInitialState(const std::string& stateName);
 
@@ -125,11 +131,17 @@ public:
     /// O mesmo aviso de OnProjetilDerrubado, dizendo qual projetil caiu. Chamado logo depois de
     /// OnProjetilDerrubado; o padrao nao faz nada.
     virtual void OnDerrubou(BossProjectile* /*qual*/) {}
+    /// A duvida de um aluno acertou o professor e ele ouviu (Battle::ProfessorAcertado): a
+    /// caixa-preta do Daniel conta as perguntas.
+    virtual void AoSerPerguntado() {}
 
     // ---- O escudo ----
 
     /// O padrao e sim.
     [[nodiscard]] virtual bool AceitaDano() const { return true; }
+    /// Quanto do ganho de sempre (Nota::kGanhoPorAcerto) cada acerto nele paga. As fases do Lucas
+    /// Ferreira duram o dobro: o acerto vale pouco mais que a metade, e a nota anda no ritmo das outras.
+    [[nodiscard]] virtual float FatorDoGanho() const { return 1.0f; }
 
     /// Alguem de fora quebrou o escudo - a bala de prata da Maria Lucia, como orientadora. Devolve
     /// se havia escudo para quebrar.
@@ -155,6 +167,16 @@ public:
     /// Com 't' negativo, o da fase.
     [[nodiscard]] std::string AnuncioDaFaseEm(const std::string& fase, float t) const;
 
+    /// O titulo da fase, como o arquivo o escreveu ("anuncio" em fases.json): e so ele que o quadro da
+    /// batalha mostra. O que o professor reescreve durante a luta (RegistrarAnuncio, TrocarAnuncio) nao
+    /// vai para o quadro - mudava rapido demais para alguem ler desviando.
+    void RegistrarTitulo(const std::string& fase, const std::string& texto);
+    /// O que o quadro mostra agora: o texto da etapa em curso, se ela dura ao menos kEtapaLegivel
+    /// segundos (uma parte da fase, como "Programacao dinamica"); senao, o titulo da fase. Sem titulo
+    /// registrado, o anuncio do arquivo de antes de qualquer troca.
+    [[nodiscard]] std::string TituloDaFase(const std::string& fase) const;
+    static constexpr float kEtapaLegivel = 6.0f;
+
     /// Anota as etapas da fase: onde cada uma acaba, em segundos desde o comeco da fase, e o que o
     /// placar diz durante ela.
     void RegistrarEtapas(const std::string& fase, std::vector<std::pair<float, std::string>> fimETexto);
@@ -174,7 +196,7 @@ public:
 
     /// O que o placar diz durante o aviso do intercambio, quando o chefe nao
     /// diz outra coisa.
-    static inline const std::string kAvisoDoIntercambio = "Programa de Interc\xC3\xA2mbio";
+    static inline const std::string kAvisoDoIntercambio = "Programa de Intercâmbio";
 
     /// O que o placar diz durante o aviso do intercambio. O padrao e o nome do programa; o Vladimir
     /// avisa tambem o que a troca faz com as letras.
@@ -214,6 +236,13 @@ public:
 
 protected:
     // ---- O que todo chefe usa da batalha (Subclass Sandbox) ----
+
+    /// O som do disparo, fora de um disparo: o chefe que cala um fluxo ("som": false) marca com ele
+    /// o comeco do fluxo - a faixa que comeca a chover, a coluna que comeca a cair. Passa pelo mesmo
+    /// limite do disparo (LimiteDeSom::kDisparo).
+    void SomDoDisparo();
+    bool mSomDaVez = false;
+    static constexpr int kVolumeDoDisparo = 10;
 
     /// A batalha em que este chefe luta.
     [[nodiscard]] Battle* Batalha() const { return mBatalha; }
@@ -255,7 +284,57 @@ protected:
     /// aluno mudar de estado (Observer.h).
     void Disparar(const std::string& gatilho, int alvo = -1, float rapidez = 1.0f);
 
+    // ---- O disparo dirigido ----
+
+    /// Puxa 'gatilho' com o ataque nascendo em 'onde', e devolve os projeteis que nasceram. 'quantos',
+    /// 'centro' e 'abertura' (graus) e 'velocidade' trocam o que fases.json diz, quando dados; 'alvo' e
+    /// 'rapidez' vao para Disparar. E o caminho de quem decide no codigo onde cada tiro nasce.
+    std::vector<BossProjectile*> DispararEm(const char* gatilho, Vector2 onde, int quantos = 0,
+                                            std::optional<float> centro = std::nullopt,
+                                            std::optional<float> abertura = std::nullopt,
+                                            std::optional<float> velocidade = std::nullopt, int alvo = -1,
+                                            float rapidez = 1.0f);
+    /// Se um disparo dirigido esta em curso: o chefe que acrescenta algo a ele, no CustomizeAttackParams.
+    [[nodiscard]] bool EmDisparoDirigido() const { return mDirigido.has_value(); }
+
+    // ---- Os projeteis que o chefe segura (pelo ponteiro cru, enquanto vivem) ----
+
+    /// Se 'p' ainda esta no campo: o pool reaproveita o morto, e o ponteiro passa a ser de outro.
+    [[nodiscard]] static bool Vivo(const BossProjectile* p);
+    /// Mata 'p' se ainda vive, e esquece o ponteiro.
+    static void Matar(BossProjectile*& p);
+    static void MatarTodos(std::vector<BossProjectile*>& ps);
+    /// Troca a animacao (a cara) de 'p', se ela e outra.
+    static void Cara(BossProjectile* p, const std::string& cara);
+    static void Andar(BossProjectile* p, Vector2 velocidade);
+    static void Parar(BossProjectile* p);
+
+    // ---- O desenho de linhas no campo ----
+
+    /// As linhas do quadro: o chefe que desenha a cria na primeira vez e a limpa a cada quadro.
+    DrawLinhasComponent* mLinhas = nullptr;
+    void Linha(Vector2 de, Vector2 ate, SDL_Color cor);
+    void Tracejada(Vector2 de, Vector2 ate, SDL_Color cor, float traco = 8.0f);
+    void Circulo(Vector2 centro, float raio, SDL_Color cor, int lados = 16);
+    /// O disco cheio: uma linha horizontal por pixel.
+    void Disco(Vector2 centro, float raio, SDL_Color cor);
+    /// O contorno, pelos cantos opostos - ou pelo centro e o tamanho.
+    void Retangulo(Vector2 de, Vector2 ate, SDL_Color cor);
+    void Retangulo(Vector2 centro, float largura, float altura, SDL_Color cor);
+
 private:
+    /// O disparo dirigido em curso: CustomizeAttackParams o aplica, OnProjectilesCreated guarda o que
+    /// nasceu.
+    struct Dirigido {
+        Vector2 onde;
+        int quantos = 0;
+        std::optional<float> centro;
+        std::optional<float> abertura;
+        std::optional<float> velocidade;
+    };
+    std::optional<Dirigido> mDirigido;
+    std::vector<BossProjectile*> mCriadosNoDirigido;
+
     Battle* mBatalha = nullptr;
 
     // Função interna para executar um ataque específico.
@@ -276,6 +355,8 @@ private:
 
     /// Por fase, o texto do placar.
     std::map<std::string, std::string> mAnuncioPorFase;
+    std::map<std::string, std::string> mTituloPorFase;
+    std::map<std::string, std::vector<std::string>> mTitulosDasEtapas;
 
     /// Por fase, as etapas: onde cada uma acaba e o texto dela.
     std::map<std::string, std::vector<std::pair<float, std::string>>> mEtapasPorFase;

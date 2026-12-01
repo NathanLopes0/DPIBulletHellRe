@@ -81,9 +81,18 @@ public:
     void DefinirEnfeite(const bool enfeite) { mEnfeite = enfeite; }
     [[nodiscard]] bool Enfeite() const { return mEnfeite; }
 
+    /// A classe deste tiro (-1: nenhuma). O tiro da classe do aluno (Player::Classe) passa por ele:
+    /// a fronteira de decisao do Daniel diz de que classe cada aluno e, e so a outra o acerta.
+    void DefinirClasse(const int classe) { mClasse = classe; }
+    [[nodiscard]] int Classe() const { return mClasse; }
+
     /// Na dupla, se e a primeira vez que este disparo vai no aluno 'aluno' (Battle::MarcarOCaminhoDosAlunos):
     /// cada projetil conta uma chance de cobertura por aluno, por mais quadros que passe indo nele.
     bool PrimeiraVezNoCaminhoDe(size_t aluno);
+
+    /// Na dupla, se e a primeira vez que o fio da explicacao pega este disparo (Juntos.h): a questao
+    /// que fica varios quadros cruzando a linha leva um golpe so, e nao um por quadro.
+    bool PrimeiroGolpeDoFio();
 
     /// O posto em que este projetil esta: um lugar de onde o chefe atira (PontosAttack,
     /// Boss::PontosDoPosto). Vazio = nenhum.
@@ -127,8 +136,12 @@ protected:
 
     /// Do disparo: volta a falso no Reset.
     bool mEnfeite = false;
+    /// Do disparo: volta a -1 no Reset.
+    int mClasse = -1;
     /// Em quais alunos este disparo ja foi (um bit por posicao): PrimeiraVezNoCaminhoDe.
     unsigned mCaminhos = 0;
+    /// Do disparo: o fio ja o golpeou (PrimeiroGolpeDoFio). Volta a falso no Reset.
+    bool mGolpeadoPeloFio = false;
 
     /// Do disparo: volta a vazio no Reset.
     std::string mPosto;

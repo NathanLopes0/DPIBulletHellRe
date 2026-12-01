@@ -7,7 +7,13 @@
 #include "FabricaDeChefe.h"
 #include "../Bosses/Andre.h"
 #include "../Bosses/Arroyo.h"
+#include "../Bosses/Daniel.h"
+#include "../Bosses/Goulart.h"
 #include "../Bosses/Hugo.h"
+#include "../Bosses/Michel.h"
+#include "../Bosses/Sabrina.h"
+#include "../Bosses/Ferreira.h"
+#include "../Bosses/Generico.h"
 #include "../Bosses/Julio.h"
 #include "../Bosses/Lucas.h"
 #include "../Bosses/Luizinho.h"
@@ -44,6 +50,12 @@ std::map<std::string, std::unique_ptr<IBossFactory>> Fabricas(Game* game) {
     Registrar<Luizinho>  (f, game, "luizinho",   "Luizinho");
     Registrar<Hugo>      (f, game, "hugo",       "Hugo");
     Registrar<Arroyo>    (f, game, "arroyo",     "Arroyo");
+    Registrar<Goulart>   (f, game, "goulart",    "Goulart");
+    Registrar<Daniel>    (f, game, "daniel",     "Daniel");
+    Registrar<Michel>    (f, game, "michel",     "Michel");
+    Registrar<Sabrina>   (f, game, "sabrina",    "Sabrina");
+    Registrar<Ferreira>  (f, game, "ferreira",   "Ferreira");
+    Registrar<Generico>  (f, game, "generico",   "Generico");
     return f;
 }
 

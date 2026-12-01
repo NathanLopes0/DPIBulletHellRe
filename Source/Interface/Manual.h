@@ -18,6 +18,9 @@ namespace Manual {
         /// "mostrar": "mencoes" - a pagina e a grade dos selos, com o nome e como ganhar cada um
         /// (Mencoes::ComoGanhar), e as linhas, se houver, ficam de fora.
         bool mencoes = false;
+        /// "mostrar": "dupla" - a pagina do Modo Dupla, a que a dupla ve depois do tutorial dela. As
+        /// linhas sao as de sempre.
+        bool dupla = false;
     };
 
     struct Lido {
@@ -43,4 +46,11 @@ namespace Manual {
 
     /// "3 de 6": onde o leitor esta.
     std::string Indicador(int atual, int quantas);
+
+    /// A pagina das mencoes (Pagina::mencoes), a que quem entra com uma matricula nova ve antes da
+    /// selecao de fases; -1 quando o manual nao tem nenhuma.
+    int PaginaDasMencoes(const std::vector<Pagina>& paginas);
+
+    /// A pagina da dupla (Pagina::dupla), ou -1 se nao houver.
+    int PaginaDaDupla(const std::vector<Pagina>& paginas);
 }

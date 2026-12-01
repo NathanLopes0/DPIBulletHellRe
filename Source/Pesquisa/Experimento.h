@@ -27,13 +27,22 @@ namespace Experimento {
         Toque,       ///< no resultado da dupla aprovada, o toca aqui com o Botao 3 dos dois
         Titulos,     ///< no resultado da dupla, cada aluno ganha um titulo pelo que mais fez
         Ajuste,      ///< quem vem reprovando ganha uma prova um pouco mais leve (Ajuste.h)
+        Convite,     ///< na dupla, quem gasta o Ponto Extra acende o do parceiro: a sincronia vira resposta
+        Medidor,     ///< na dupla, cada ajuda enche o medidor, e cheio ele solta o estudo em grupo
+        Branco,      ///< na dupla, quem erra demais em pouco tempo da branco, e o parceiro explica
+        Fio,         ///< na dupla, os dois em foco e perto: a linha entre eles desfaz o que a cruza
+        Turma,       ///< na dupla, os dois de perto perguntam como turma: a Duvida maior, valendo mais
+        Cadeado,     ///< na dupla, o professor fecha o cadeado duplo, que cada um abre pela sua metade
+        Cerco,       ///< na dupla, a prova oral: o cerco que so o parceiro quebra
     };
 
     /// Todas, na ordem em que o nome da condicao as lista.
     constexpr Mecanica kTodas[] = {Mecanica::Brilho, Mecanica::Cobertura, Mecanica::Papeis,
                                    Mecanica::Raspao, Mecanica::Perto, Mecanica::Devolutiva,
                                    Mecanica::Sincronia, Mecanica::Valeu, Mecanica::Sinal,
-                                   Mecanica::Toque, Mecanica::Titulos, Mecanica::Ajuste};
+                                   Mecanica::Toque, Mecanica::Titulos, Mecanica::Ajuste,
+                                   Mecanica::Convite, Mecanica::Medidor, Mecanica::Branco,
+                                   Mecanica::Fio, Mecanica::Turma, Mecanica::Cadeado, Mecanica::Cerco};
 
     /// O nome na linha de comando, sem o "sem-": "brilho", "cobertura"...
     const char* Nome(Mecanica m);

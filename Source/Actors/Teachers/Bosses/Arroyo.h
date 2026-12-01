@@ -39,9 +39,6 @@ public:
     void AoTerminarABatalha() override;
 
 protected:
-    void CustomizeAttackParams(AttackParams& params, const std::string& stateName) override;
-    void OnProjectilesCreated(std::vector<std::unique_ptr<Projectile>>& projectiles,
-                              const std::string& stateName) override;
 
 private:
     // ---- A luta sorteada ----
@@ -58,19 +55,6 @@ private:
 
     // ---- O que as fases dividem ----
 
-    /// Dispara 'gatilho' em 'onde' e devolve os projeteis que nasceram. 'quantos', 'centro'
-    /// (graus), 'abertura' (graus) e 'velocidade' trocam o que fases.json diz, quando dados.
-    std::vector<BossProjectile*> DispararEm(const char* gatilho, Vector2 onde, int quantos = 0,
-                                            std::optional<float> centro = std::nullopt,
-                                            std::optional<float> abertura = std::nullopt,
-                                            std::optional<float> velocidade = std::nullopt);
-    bool mDisparandoEm = false;
-    Vector2 mOndeDisparar;
-    int mQuantos = 0;
-    std::optional<float> mCentroEm;
-    std::optional<float> mAberturaEm;
-    std::optional<float> mVelocidadeEm;
-    std::vector<BossProjectile*> mCriados;
 
     /// O primeiro que nasceu, ja com a cara e a escala; nullptr se nao nasceu nada. Com 'velocidade',
     /// nasce andando: o WaveAttack poe a velocidade do disparo no primeiro quadro do projetil
@@ -79,20 +63,14 @@ private:
                        std::optional<Vector2> velocidade = std::nullopt);
 
     [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
-    [[nodiscard]] static bool Vivo(const BossProjectile* p);
-    static void Matar(BossProjectile*& p);
 
     /// A fase em que o professor estava no quadro anterior: a troca desmonta a anterior.
     std::string mFase;
     void Desmontar();
 
-    DrawLinhasComponent* mLinhas = nullptr;
     static constexpr int kOrdemDasLinhas = 82;
-    void Linha(Vector2 de, Vector2 ate, SDL_Color cor);
-
-    /// O placar de uma etapa da fase, so quando muda.
-    void PlacarDaEtapa(const std::string& fase, size_t etapa, const std::string& texto);
-    void PlacarDaFase(const std::string& fase, const std::string& texto);
+    /// Os circulos dele sao mais redondos que o padrao (Boss::Circulo).
+    void Circulo(Vector2 centro, float raio, SDL_Color cor, int lados = 36) { Boss::Circulo(centro, raio, cor, lados); }
 
     std::optional<Vector2> mAlvo;
 
@@ -184,8 +162,16 @@ private:
     std::vector<Vector2> mOndeVales;
     std::vector<BossProjectile*> mVales;
     float mProximaSolucao = 0.0f;
-    float mUltimoPlacar = -1.0f;
     int mMetadeCongelada = -1;
+    /// Cada passo para pior que o Metropolis aceitou, riscado em vermelho por um instante.
+    struct Salto {
+        Vector2 de;
+        Vector2 para;
+        float ate = 0.0f;
+    };
+    std::vector<Salto> mSaltos;
+    static constexpr float kDuracaoDoSalto = 0.45f;
+    void Termometro(float temperatura);
 
     static constexpr SDL_Color kAresta = {150, 220, 200, 120};
     static constexpr SDL_Color kAtaqueDaRainha = {255, 120, 150, 70};
@@ -195,5 +181,9 @@ private:
     /// Os segundos de uma ida e volta do professor por cima do mapa do caixeiro.
     static constexpr float kVaiVemDoCaixeiro = 8.0f;
     static constexpr SDL_Color kMelhorRota = {250, 214, 110, 170};
+    static constexpr SDL_Color kNivelRaso = {170, 130, 255, 55};
+    static constexpr SDL_Color kNivelFundo = {255, 200, 90, 70};
+    static constexpr SDL_Color kSaltoPior = {255, 95, 70, 170};
+    static constexpr SDL_Color kBordaDoTermometro = {220, 225, 240, 150};
     static constexpr SDL_Color kRotaDaVez = {230, 240, 255, 60};
 };

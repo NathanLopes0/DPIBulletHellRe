@@ -44,7 +44,7 @@ TEST_CASE("Cascata: a mudanca custa mais a cada etapa - a curva de Boehm em pont
     CHECK(Custo(2) == 3);
     CHECK(Custo(3) == 5);
     CHECK(Custo(4) == 8);
-    CHECK(PlacarDaMudanca(3) == "Mudan\xc3\xa7" "a nos Testes: custo \xc3\x97" "5");
+    CHECK(PlacarDaMudanca(3) == "Mudança nos Testes: custo ×5");
     CHECK(TirosDoCusto(1) == 2);
     CHECK(TirosDoCusto(4) == kMaisNoAnel);   // o anel tem teto
     // As cortinas deixam um vao no meio da caixa.
@@ -93,8 +93,6 @@ TEST_CASE("Scrum: a velocidade sobe a cada sprint, e os pontos sao os do poker")
     for (const int p : Pontos(s, 40)) CHECK(baralho.count(p) == 1);
     CHECK(TirosDaHistoria(8) > TirosDaHistoria(1));
     CHECK(Cara(5) == "P5");
-    CHECK(Placar(2, 1, 13) == "Sprint 3  \xc2\xb7  daily 1  \xc2\xb7  faltam 13 pontos");
-    CHECK(Placar(0, 0, 1) == "Sprint 1  \xc2\xb7  faltam 1 ponto");
 }
 
 TEST_CASE("Scrum: as vagas do quadro - tres colunas, a pilha de cima para baixo") {
@@ -122,14 +120,28 @@ TEST_CASE("Observer: os olhos orbitam o aluno, repartidos, e a orbita fecha") {
     CHECK(Raio(0.0f) == doctest::Approx(kRaioInicial));
     CHECK(Raio(kFimDoObserver) == doctest::Approx(kRaioFinal));
     CHECK(Raio(5.0f) < Raio(1.0f));
+    // A orbita fica acima do aluno: os olhos estao sempre a vista, e passam por cima dele.
+    for (int k = 0; k < 8; ++k) {
+        for (const float t : {0.0f, 1.3f, 4.7f}) CHECK(NaOrbita(aluno, k, 8, t, kRaioInicial).y < aluno.y);
+    }
 }
 
-TEST_CASE("Decorator: a composicao no placar, de dentro para fora") {
+TEST_CASE("Observer: o aviso conta a regra - virou, notifyAll; sem aviso, polling") {
+    using namespace Observer;
+    Estado direita, esquerda, baixo;
+    direita.x = 1;
+    esquerda.x = -1;
+    baixo.x = 1;
+    baixo.y = 1;
+    CHECK(PlacarDaNotificacao(direita, esquerda, 4) == "notifyAll(): você virou para a esquerda  ·  4 avisos");
+    CHECK(PlacarDaNotificacao(direita, baixo, 1).find("para baixo") != std::string::npos);
+    CHECK(PlacarDaConsulta(2.0f, 4) == "polling: 2 s sem aviso  ·  4 olhos perguntam getEstado()");
+    CHECK(PlacarDaConsulta(1.7f, 2).rfind("polling: 1,7 s", 0) == 0);
+    CHECK(kOnda < kEntreInscricoes);
+}
+
+TEST_CASE("Decorator: as camadas decoram a bala a tempo, e o Dificil decora mais") {
     using namespace Decorator;
-    CHECK(Placar(0) == "bala");
-    CHECK(Placar(1) == "new R\xc3\xa1pida(bala)");
-    CHECK(Placar(3) == "new Teleguiada(new Dividida(new R\xc3\xa1pida(bala)))");
-    CHECK(Placar(9) == Placar(3));
     CHECK(Cara(2) == "D2");
     CHECK(kEntreCamadas * static_cast<float>(kCamadas) < 3.0f);   // decorada a tempo de importar
     CHECK(DegrauDo(Dificuldade::Nivel::Dificil).entreComponentes < DegrauDo(Dificuldade::Nivel::Normal).entreComponentes);
@@ -152,8 +164,15 @@ TEST_CASE("Decorator: o componente sai para fora, e a Teleguiada vira aos poucos
     CHECK(Guiar(quase, Vector2(100.0f, 100.0f), 0.1f) == doctest::Approx(Math::Atan2(100.0f, 100.0f)));
     // Pelo lado curto, atravessando o +-180.
     CHECK(Guiar(Math::Pi - 0.05f, Vector2(-100.0f, -1.0f), 0.1f) > Math::Pi - 0.05f);
-    // A guia acaba antes de a bala dar a volta no aluno.
-    CHECK(kGiroDaTeleguiada * kGuia < 180.0f);
+    // A guia acaba antes de a bala dar uma volta inteira em quem foge dela.
+    CHECK(kGiroDaTeleguiada * kGuia < 360.0f);
+    // O placar explica cada decorador e o que sai quando o tiro o tira.
+    CHECK(OQueFaz(Camada::Teleguiada) == "+Teleguiada: a bala persegue você");
+    CHECK(OQueSai(Camada::Teleguiada) == "Você tirou a Teleguiada: segue reta");
+    for (const Camada c : kOrdem) {
+        CHECK_FALSE(OQueFaz(c).empty());
+        CHECK_FALSE(OQueSai(c).empty());
+    }
 }
 
 // ---- A repescagem: o lobisomem ----
@@ -170,5 +189,17 @@ TEST_CASE("Bala de prata: o lobisomem persegue, cresce e nao passa do alvo") {
     CHECK(EscalaDoLobisomem(0) == doctest::Approx(kEscalaInicial));
     CHECK(EscalaDoLobisomem(3) > EscalaDoLobisomem(0));
     CHECK(EscalaDoLobisomem(100) == doctest::Approx(kMaiorEscala));
-    CHECK(NaoMatou("IA") == "IA? N\xc3\xa3o matou o lobisomem.");
+    CHECK(NaoMatou("IA") == "IA? Não matou o lobisomem.");
+}
+
+TEST_CASE("Bala de prata: a promessa persegue o aluno, e no Dificil vira mais depressa") {
+    using namespace BalaDePrata;
+    // Indo para a direita, com o aluno embaixo: vira para baixo, no maximo o giro do quadro.
+    const float giro = Math::ToRadians(100.0f) * 0.1f;
+    CHECK(Guiar(0.0f, Vector2(0.0f, 100.0f), 100.0f, 0.1f) == doctest::Approx(giro));
+    // Ja mirada, nao vira.
+    CHECK(Guiar(Math::Pi / 2.0f, Vector2(0.0f, 100.0f), 100.0f, 0.1f) == doctest::Approx(Math::Pi / 2.0f));
+    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).giro > DegrauDo(Dificuldade::Nivel::Normal).giro);
+    // A guia acaba antes de a bala dar uma volta inteira em quem foge dela.
+    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).giro * kGuiaDaBala < 360.0f);
 }

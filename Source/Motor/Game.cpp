@@ -14,6 +14,7 @@
 #include "../Regras/Destrutivel.h"
 #include "AudioSystem.h"
 #include "Font.h"
+#include "Daltonizar.h"
 #include "../Components/DrawComponents/DrawComponent.h"
 #include "../Scenes/MainMenu.h"
 #include "../Aluno/FichaArquivo.h"
@@ -32,6 +33,8 @@
 #include "../Scenes/Atracao.h"
 #include "../Scenes/CriacaoDePersonagem.h"
 #include "../Scenes/StageSelect.h"
+#include "../Scenes/TrocaDeAlunos.h"
+#include "../Scenes/EscolhaDoComeco.h"
 #include "../Scenes/EscolhaDoOrientador.h"
 #include "../Scenes/EscolhaDaDificuldade.h"
 #include "../Scenes/Battle/Battle.h"
@@ -76,7 +79,10 @@ bool Game::Initialize() {
     }
     if (mSimulacao.Ativa()) SDL_Log("SIMULACAO: o jogo esta rodando com parametros de simulacao.");
 
-    if(SDL_Init(SDL_INIT_VIDEO) != 0)
+    // O joystick e o encoder do painel, quando ele nao se apresenta como teclado (Manches.h). Sem
+    // foco ele continua valendo: no gabinete, nao ha quem clique de volta na janela.
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK) != 0)
     {
         SDL_Log("Unable to initialize SDL: %s", SDL_GetError());
         return false;
@@ -130,7 +136,7 @@ bool Game::Initialize() {
     else Random::Init();
 
     // Start counter for deltaTime.
-    mTicksCount = SDL_GetTicks();
+    mTicksCount = SDL_GetTicks64();
 
     LoadInitialScene();
 
@@ -147,8 +153,13 @@ void Game::LoadInitialScene()
                 "sprite, sem fonte e sem som, e nao vai salvar progresso.");
     }
 
+    // O mapa do joystick do painel (MapaDoManche.h); os joysticks em si chegam como eventos.
+    mManches.Carregar(Caminhos::Asset("painel.json"));
+
     // As opcoes depois da base: o arquivo mora em Saves, que e relativa a ela.
     mConfiguracao = ConfiguracaoArquivo::Carregar();
+    // Antes de qualquer textura: a primeira imagem ja nasce corrigida.
+    Daltonismo::Definir(mConfiguracao.daltonismo);
     AplicarVolumes();
     AplicarTelaCheia();
 
@@ -170,21 +181,42 @@ void Game::LoadInitialScene()
         // O modo e sempre escrito: a batalha da simulacao nao passa pela tela de dificuldade.
         DefinirDificuldade(mSimulacao.dificil ? Dificuldade::Nivel::Dificil : Dificuldade::Nivel::Normal);
         // --candidatos: a tela do orientador (ou a de --cena), com quem passou nessas materias - a
-        // primeira com 100, e cada uma 8 a menos que a anterior.
+        // primeira com 100, e cada uma 8 a menos que a anterior, no nivel da simulacao.
         if (!mSimulacao.candidatos.empty() && !mSessoes.empty()) {
             float nota = 100.0f;
             std::string resto = mSimulacao.candidatos;
             while (!resto.empty()) {
                 const size_t virgula = resto.find(',');
                 const int materia = Materias::Carregadas().IndiceDe(resto.substr(0, virgula));
-                if (materia >= 0) mSessoes.front().progresso.RegistrarNota(materia, nota, Dificuldade::Nivel::Normal);
+                if (materia >= 0) mSessoes.front().progresso.RegistrarNota(materia, nota, NivelDeDificuldade());
                 nota -= 8.0f;
                 resto = virgula == std::string::npos ? std::string() : resto.substr(virgula + 1);
             }
+            // --atividades: as horas complementares que ele ja cumpriu (para fotografar a compra).
+            for (std::string resto2 = mSimulacao.atividades; !resto2.empty();) {
+                const size_t virgula = resto2.find(',');
+                mSessoes.front().progresso.RegistrarAtividade(resto2.substr(0, virgula));
+                resto2 = virgula == std::string::npos ? std::string() : resto2.substr(virgula + 1);
+            }
             // Com --orientador a batalha comeca direto, ja com as notas: e como se confere o resultado.
-            if (mSimulacao.cena == "selecao") ChangeScene(Scene::SceneType::StageSelect);
+            // Na selecao, o cursor ja comeca na materia de --batalha (para fotografar uma optativa).
+            if (mSimulacao.cena == "selecao") {
+                FocarMateria(mSelectedStage);
+                ChangeScene(Scene::SceneType::StageSelect);
+            }
             else if (mSimulacao.cena == "boletim") ChangeScene(Scene::SceneType::Boletim);
             else if (mSimulacao.cena == "horas") ChangeScene(Scene::SceneType::Horas);
+            // A atracao do gabinete, com as fichas que estiverem na pasta dos saves.
+            else if (mSimulacao.cena == "atracao") ChangeScene(Scene::SceneType::Atracao);
+            // A pagina das mencoes que a matricula nova ve antes da selecao (IrParaASelecao).
+            else if (mSimulacao.cena == "comojogar") ChangeScene(Scene::SceneType::ComoJogar);
+            else if (mSimulacao.cena == "troca") ChangeScene(Scene::SceneType::TrocaDeAlunos);
+            else if (mSimulacao.cena == "comeco") ChangeScene(Scene::SceneType::EscolhaDoComeco);
+            else if (mSimulacao.cena == "personagem") ChangeScene(Scene::SceneType::CriacaoDePersonagem);
+            else if (mSimulacao.cena == "entrada") {
+                mManualDaEntrada = true;
+                ChangeScene(Scene::SceneType::ComoJogar);
+            }
             else if (mSimulacao.orientador.empty()) ChangeScene(Scene::SceneType::EscolhaDoOrientador);
             else ChangeScene(Scene::SceneType::Battle);
             return;
@@ -204,11 +236,16 @@ void Game::RunLoop() {
         GenerateOutput();
     }
 }
+namespace {
+    bool SelectAbreAsOpcoes(Scene::SceneType atual);   // com a tabela da ociosidade, mais abaixo
+}
+
 void Game::ProcessInput()
 {
     SDL_Event event;
     while (SDL_PollEvent(&event))
     {
+        mManches.AoEvento(event);
         switch (event.type)
         {
             case SDL_QUIT:
@@ -228,15 +265,28 @@ void Game::ProcessInput()
     // depois do SDL_GetKeyboardState.
     const Uint8* real = SDL_GetKeyboardState(&quantasTeclas);
     const Uint8* state = TecladoDoQuadro(real, quantasTeclas);
+    // O joystick aperta as mesmas teclas do painel: as cenas so leem o teclado.
+    if (mManches.AlgumLigado() && state && quantasTeclas > 0) {
+        mTecladoComManche.assign(state, state + quantasTeclas);
+        mManches.Apertar(mTecladoComManche.data(), quantasTeclas);
+        state = mTecladoComManche.data();
+    }
 
     mHouveEntrada = false;
-    for (int i = 0; i < quantasTeclas; ++i) {
+    for (int i = 0; state && i < quantasTeclas; ++i) {
         if (state[i]) {
             mHouveEntrada = true;
             break;
         }
     }
     mSaidaSegurada = state[SDL_SCANCODE_LCTRL] && state[SDL_SCANCODE_ESCAPE];
+
+    // O SELECT de qualquer jogador abre as opcoes - nas opcoes, quem volta e a propria tela.
+    if (mBordaDoSelect.Bateu(Painel::AlgumApertado(state, Painel::Sistema::Select)) && mScene &&
+        !mPendingSceneChange && SelectAbreAsOpcoes(GetCurrSceneType())) {
+        AbrirOpcoes();
+        return;
+    }
 
     if (mScene) {
         mScene->ProcessInput(state);
@@ -245,20 +295,36 @@ void Game::ProcessInput()
 
 void Game::UpdateGame()
 {
-    float deltaTime = 0;
+    float deltaTime = 0.0f;
     // Calculo de deltaTime pro resto do jogo.
     {
         // Com passo fixo (--passo), nao ha relogio a esperar: o quadro anda o quanto a maquina der.
-        if (mSimulacao.passo <= 0.0f) while(!SDL_TICKS_PASSED(SDL_GetTicks(), mTicksCount + 16)) {}
-
-        deltaTime = (static_cast<float>(SDL_GetTicks()) - static_cast<float>(mTicksCount)) / 1000.0f;
-        if(deltaTime > 0.05f)
+        if (mSimulacao.passo <= 0.0f)
         {
-            deltaTime = 0.05f;
+            // Espera pelo menos 16 ms desde o quadro anterior.
+            const Uint64 limite = mTicksCount + 16;
+
+            while (SDL_GetTicks64() < limite) {}
         }
 
-        mTicksCount = SDL_GetTicks();
-        if (mSimulacao.passo > 0.0f) deltaTime = mSimulacao.passo;
+        // Lê o relógio uma única vez.
+        const Uint64 agora = SDL_GetTicks64();
+
+        // Faz a subtração ainda em inteiro.
+        const Uint64 decorridoMs = agora - mTicksCount;
+
+        mTicksCount = agora;
+
+        // Somente o intervalo pequeno entre quadros vira float.
+        const double segundos =
+            static_cast<double>(decorridoMs) / 1000.0;
+
+        deltaTime = static_cast<float>(
+            std::clamp(segundos, 0.0, 0.05)
+        );
+
+        if (mSimulacao.passo > 0.0f)
+            deltaTime = mSimulacao.passo;
     }
 
     if (mScene) {
@@ -284,9 +350,27 @@ namespace {
 
     /// Para onde a ociosidade leva, conforme a tela em que ela acontece. None quer dizer "fica onde
     /// esta".
-    Scene::SceneType ParaOndeAOciosidadeLeva(const Scene::SceneType atual) {
+    /// De onde o SELECT abre as opcoes: das telas de menu, que se refazem iguais na volta. Nao da
+    /// batalha (o START e que pausa), nem do meio de uma escolha - a matricula sendo digitada, a
+    /// personagem sendo montada, o orientador sendo votado -, que se perderia.
+    bool SelectAbreAsOpcoes(const Scene::SceneType atual) {
         switch (atual) {
-            case Scene::SceneType::Battle:
+            case Scene::SceneType::MainMenu:
+            case Scene::SceneType::StageSelect:
+            case Scene::SceneType::EscolhaDaDificuldade:
+            case Scene::SceneType::Boletim:
+            case Scene::SceneType::Horas:
+            case Scene::SceneType::ComoJogar:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    Scene::SceneType ParaOndeAOciosidadeLeva(const Scene::SceneType atual, const bool pausada) {
+        switch (atual) {
+            // A luta em andamento nao e interrompida; a pausada que ninguem retomou, sim.
+            case Scene::SceneType::Battle:   return pausada ? Scene::SceneType::MainMenu : Scene::SceneType::None;
             case Scene::SceneType::Atracao:  return Scene::SceneType::None;
             case Scene::SceneType::MainMenu: return Scene::SceneType::Atracao;
             default:                         return Scene::SceneType::MainMenu;
@@ -306,7 +390,7 @@ void Game::AtualizarGabinete(const float deltaTime)
 
     if (!mOciosidade.Ligada() || !mScene) return;
 
-    const Scene::SceneType destino = ParaOndeAOciosidadeLeva(GetCurrSceneType());
+    const Scene::SceneType destino = ParaOndeAOciosidadeLeva(GetCurrSceneType(), mScene->Pausada());
 
     // Um pedido de troca ja feito pela cena nao pode ser atropelado por este.
     if (destino == Scene::SceneType::None || mPendingSceneChange) {
@@ -318,6 +402,7 @@ void Game::AtualizarGabinete(const float deltaTime)
         // O perfil de quem jogou nao pode ficar pendurado.
         SDL_Log("GABINETE: %.0fs parado, indo para a cena %d.",
                 static_cast<double>(mGabinete.ociosidade), static_cast<int>(destino));
+        mScene->AoSairPorOciosidade();
         JogarComoVisitante();
         RequestSceneChange(destino);
     }
@@ -448,6 +533,12 @@ void Game::GuardarTextura(const std::string& chave, SDL_Texture* textura) {
 
 void Game::EsquecerTextura(const std::string& chave) {
 
+    // A silhueta dela vai junto (LoadSilhueta, GuardarSilhueta).
+    static const std::string kSilhueta = "#silhueta";
+    const bool ehSilhueta = chave.size() >= kSilhueta.size() &&
+                            chave.compare(chave.size() - kSilhueta.size(), kSilhueta.size(), kSilhueta) == 0;
+    if (!ehSilhueta) EsquecerTextura(chave + kSilhueta);
+
     const auto it = mTextureCache.find(chave);
     if (it == mTextureCache.end()) return;
 
@@ -498,6 +589,8 @@ SDL_Texture* Game::LoadTexture(const std::string& texturePath) {
         return placeholder;
     }
 
+    // O modo daltonismo corrige a imagem antes de ela virar textura (Daltonizar::Superficie).
+    Daltonizar::Superficie(loadedIMG);
     auto textureFromSur = SDL_CreateTextureFromSurface(mRenderer, loadedIMG);
     SDL_FreeSurface(loadedIMG);
     if (!textureFromSur)
@@ -517,14 +610,22 @@ SDL_Texture* Game::LoadTexture(const std::string& texturePath) {
 }
 
 SDL_Texture* Game::LoadSilhueta(const std::string& texturePath) {
-    const std::string chave = texturePath + "#silhueta";
-    if (SDL_Texture* pronta = TexturaGuardada(chave)) return pronta;
+    if (SDL_Texture* pronta = TexturaGuardada(texturePath + "#silhueta")) return pronta;
 
     SDL_Surface* lida = IMG_Load(texturePath.c_str());
     if (!lida) return nullptr;
-    // RGBA32 e R, G, B, A nessa ordem na memoria, em qualquer maquina.
-    SDL_Surface* rgba = SDL_ConvertSurfaceFormat(lida, SDL_PIXELFORMAT_RGBA32, 0);
+    SDL_Texture* silhueta = GuardarSilhueta(texturePath, lida);
     SDL_FreeSurface(lida);
+    return silhueta;
+}
+
+SDL_Texture* Game::GuardarSilhueta(const std::string& texturePath, SDL_Surface* superficie) {
+    const std::string chave = texturePath + "#silhueta";
+    if (SDL_Texture* pronta = TexturaGuardada(chave)) return pronta;
+    if (!superficie) return nullptr;
+
+    // RGBA32 e R, G, B, A nessa ordem na memoria, em qualquer maquina.
+    SDL_Surface* rgba = SDL_ConvertSurfaceFormat(superficie, SDL_PIXELFORMAT_RGBA32, 0);
     if (!rgba) return nullptr;
 
     if (SDL_LockSurface(rgba) == 0) {
@@ -551,14 +652,10 @@ void Game::Shutdown()
     // ---- 1. limpeza dos recursos do jogo ----
 
     mScene.reset();
+    mManches.Fechar();
 
     // Precisa ser antes de SDL_DestroyRenderer.
-    for (auto& [path, texture] : mTextureCache) {
-        if (texture && texture != mPlaceholderTexture) {
-            SDL_DestroyTexture(texture);
-        }
-    }
-    mTextureCache.clear();
+    LimparTexturas();
 
     if (mPlaceholderTexture) {
         SDL_DestroyTexture(mPlaceholderTexture);
@@ -578,6 +675,14 @@ void Game::Shutdown()
 void Game::ChangeScene(const Scene::SceneType sceneType)
 {
     mAudio->StopAllSounds();
+
+    // O daltonismo mudou: a tela de agora sai primeiro (ninguem mais usa as texturas dela), e a
+    // proxima le as imagens de novo, corrigidas.
+    if (mRecarregarTexturas) {
+        mRecarregarTexturas = false;
+        mScene.reset();
+        LimparTexturas();
+    }
 
     switch (sceneType) {
         case Scene::SceneType::MainMenu:
@@ -604,7 +709,15 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
         case Scene::SceneType::ComoJogar:
             mScene = std::make_unique<TelaComoJogar>(this);
             break;
+        case Scene::SceneType::TrocaDeAlunos:
+            mScene = std::make_unique<TrocaDeAlunos>(this);
+            break;
+        case Scene::SceneType::EscolhaDoComeco:
+            mScene = std::make_unique<EscolhaDoComeco>(this);
+            break;
         case Scene::SceneType::Atracao:
+            // O codigo secreto e de quem o digitou: quem chegar depois da atracao nao o herda.
+            mCodigoSecreto = false;
             mScene = std::make_unique<Atracao>(this);
             break;
         case Scene::SceneType::StageSelect:
@@ -663,6 +776,16 @@ void Game::RequestSceneChange(const Scene::SceneType nextScene) {
     mNextScene = nextScene;
 }
 
+void Game::AbrirOpcoes() {
+    mVoltarDasOpcoes = mScene ? GetCurrSceneType() : Scene::SceneType::MainMenu;
+    if (mVoltarDasOpcoes == Scene::SceneType::Opcoes) mVoltarDasOpcoes = Scene::SceneType::MainMenu;
+    RequestSceneChange(Scene::SceneType::Opcoes);
+}
+
+void Game::VoltarDasOpcoes() {
+    RequestSceneChange(mVoltarDasOpcoes);
+}
+
 bool Game::IsStageUnlocked(const int subject) {
 
     // As regras vivem em materias.json, nao mais aqui. Na dupla, a materia abre so se estiver aberta para
@@ -697,6 +820,79 @@ bool Game::ComprarMateria(const int subject) {
     }
     SDL_Log("GAME: %s comprada com %d h por %zu aluno(s).", chave.c_str(), materias.PrecoDe(subject), quem.size());
     return true;
+}
+
+int Game::DesfazerMatriculas() {
+    const Materias::Lista& materias = Materias::Carregadas();
+    int desfeitas = 0;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        bool mudou = false;
+        for (const Materias::Materia& m : materias.materias) {
+            // A secreta aberta a mao (F10) fecha junto - e a revelacao volta a acontecer.
+            if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaLiberacao(m.codigo))) {
+                mudou = true;
+                ++desfeitas;
+            }
+            if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaRevelacao(m.codigo))) mudou = true;
+            if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDoAtalho(m.codigo))) mudou = true;
+            if (!m.optativa) continue;
+            if (mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaCompra(m.codigo))) {
+                mudou = true;
+                ++desfeitas;
+            }
+        }
+        if (mudou && ProgressoEGravado(i)) GravarFicha(i);
+    }
+    SDL_Log("GAME: (dev) %d matricula(s) em optativa desfeita(s).", desfeitas);
+    return desfeitas;
+}
+
+int Game::LiberarSecretas() {
+    const Materias::Lista& materias = Materias::Carregadas();
+    int abertas = 0;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        bool mudou = false;
+        for (const Materias::Materia& m : materias.materias) {
+            if (!m.secreta) continue;
+            if (mSessoes[i].progresso.RegistrarAtividade(Materias::ChaveDaLiberacao(m.codigo))) {
+                mudou = true;
+                ++abertas;
+            }
+        }
+        if (mudou && ProgressoEGravado(i)) GravarFicha(i);
+    }
+    SDL_Log("GAME: (dev) %d materia(s) secreta(s) aberta(s).", abertas);
+    return abertas;
+}
+
+int Game::SecretaParaRevelar() const {
+    const Materias::Lista& materias = Materias::Carregadas();
+    for (int i = 0; i < materias.Quantas(); ++i) {
+        const Materias::Materia* m = materias.Por(i);
+        if (!m || !m->secreta || MateriaEscondida(i)) continue;
+        const std::string chave = Materias::ChaveDaRevelacao(m->codigo);
+        for (const Sessao::Dados& s : mSessoes) {
+            if (s.progresso.Atividades().count(chave) == 0) return i;
+        }
+    }
+    return -1;
+}
+
+void Game::MarcarRevelada(const int subject) {
+    const std::string codigo = Materias::Carregadas().CodigoDe(subject);
+    if (codigo.empty()) return;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        if (mSessoes[i].progresso.RegistrarAtividade(Materias::ChaveDaRevelacao(codigo)) && ProgressoEGravado(i)) {
+            GravarFicha(i);
+        }
+    }
+}
+
+bool Game::MateriaEscondida(const int subject) const {
+    for (const Sessao::Dados& s : mSessoes) {
+        if (Materias::Carregadas().Escondida(subject, s.progresso)) return true;
+    }
+    return false;
 }
 
 // Quem esta jogando.
@@ -748,6 +944,22 @@ void Game::DefinirTelaCheia(const bool cheia) {
     ConfiguracaoArquivo::Gravar(mConfiguracao);
 }
 
+void Game::DefinirDaltonismo(const Daltonismo::Modo modo) {
+    if (mConfiguracao.daltonismo == modo) return;
+    mConfiguracao.daltonismo = modo;
+    Daltonismo::Definir(modo);
+    mRecarregarTexturas = true;
+    ConfiguracaoArquivo::Gravar(mConfiguracao);
+}
+
+void Game::LimparTexturas() {
+    // O placeholder e compartilhado por todo caminho que falhou e tem dono proprio.
+    for (auto& [path, texture] : mTextureCache) {
+        if (texture && texture != mPlaceholderTexture) SDL_DestroyTexture(texture);
+    }
+    mTextureCache.clear();
+}
+
 void Game::DefinirHitbox(const bool mostrar) {
     if (mConfiguracao.mostrarHitbox == mostrar) return;
     mConfiguracao.mostrarHitbox = mostrar;
@@ -774,11 +986,98 @@ void Game::AvancarEntrada() {
     }
 
     // Depois de todos entrarem, a dificuldade - e so entao as fases.
+    LevarOCodigoSecreto();
     RequestSceneChange(Scene::SceneType::EscolhaDaDificuldade);
+}
+
+void Game::IrParaASelecao() {
+    // Quem e novo faz o tutorial de sempre; a dupla em que alguem ainda nao fez o dela, o da dupla -
+    // os dois, um depois do outro, na mesma prova (requisitos-coop-2.md, D25).
+    const bool novo = mMencoesAntesDaSelecao;
+    const bool dupla = PrecisaDoTutorialDaDupla();
+    if (novo || dupla) {
+        mMencoesAntesDaSelecao = false;
+        // A fase tutorial, com o professor generico (Generico.h); dela, o manual.
+        const int tutorial = Materias::Carregadas().Tutorial();
+        if (tutorial >= 0) {
+            mPartesDoTutorial = PartesDoTutorial{novo, dupla};
+            mSelectedStage = tutorial;
+            RequestSceneChange(Scene::SceneType::Battle);
+            return;
+        }
+        if (novo) {
+            mManualDaEntrada = true;
+            RequestSceneChange(Scene::SceneType::ComoJogar);
+            return;
+        }
+    }
+    RequestSceneChange(Scene::SceneType::StageSelect);
+}
+
+bool Game::PrecisaDoTutorialDaDupla() const {
+    if (mSessoes.size() < 2) return false;
+    // Como o de sempre, o tutorial da dupla e de quem tem matricula: o visitante nao o pede (no
+    // gabinete, cada partida de dois visitantes seria um tutorial inteiro), mas o faz junto com o
+    // colega que pede.
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        if (ProgressoEGravado(i) && mSessoes[i].progresso.Atividades().count(kTutorialDaDupla) == 0) return true;
+    }
+    return false;
+}
+
+bool Game::TirarManualDaDupla() {
+    const bool era = mManualDaDupla;
+    mManualDaDupla = false;
+    return era;
+}
+
+bool Game::PrecisaEscolherOComeco() const {
+    if (mPosicaoEntrando >= mSessoes.size()) return false;
+    const int primeira = Materias::Carregadas().Primeira();
+    return primeira >= 0 && !mSessoes[mPosicaoEntrando].progresso.Aprovado(primeira);
+}
+
+void Game::DepoisDoTutorial() {
+    // O tutorial da dupla vai para a ficha dos dois, uma vez por matricula (o visitante nao grava) -
+    // mesmo abandonado pela pausa, como o de sempre. E o manual abre na pagina da dupla.
+    if (mPartesDoTutorial.dupla) {
+        for (size_t i = 0; i < mSessoes.size(); ++i) {
+            if (mSessoes[i].progresso.RegistrarAtividade(kTutorialDaDupla) && ProgressoEGravado(i)) GravarFicha(i);
+        }
+        mManualDaDupla = true;
+    }
+    mPartesDoTutorial = PartesDoTutorial{};
+    // A selecao nao abre na materia escondida: o foco volta ao comeco da grade.
+    mSelectedStage = 0;
+    mMateriaEmFoco = -1;
+    mManualDaEntrada = true;
+    RequestSceneChange(Scene::SceneType::ComoJogar);
+}
+
+bool Game::TirarManualDaEntrada() {
+    const bool era = mManualDaEntrada;
+    mManualDaEntrada = false;
+    return era;
+}
+
+void Game::LevarOCodigoSecreto() {
+    if (!mCodigoSecreto) return;
+    mCodigoSecreto = false;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        bool mudou = false;
+        for (const Materias::Materia& m : Materias::Carregadas().materias) {
+            if (m.secreta && !m.atalho.empty() && mSessoes[i].progresso.RegistrarAtividade(Materias::ChaveDoAtalho(m.codigo))) {
+                mudou = true;
+            }
+        }
+        if (mudou && ProgressoEGravado(i)) GravarFicha(i);
+    }
+    SDL_Log("GAME: o codigo secreto foi para a ficha de %zu aluno(s).", mSessoes.size());
 }
 
 void Game::CancelarEntrada() {
     mEditandoPersonagem = false;
+    mMencoesAntesDaSelecao = false;
     DefinirModoDeJogo(Sessao::Modo::Um);
 }
 
@@ -810,6 +1109,11 @@ float Game::RecordeDaPartida(const int materia) const {
     return ProgressoDoMapa().Recorde(materia, modo, NivelDeDificuldade()).nota;
 }
 
+float Game::ExtraDoRecordeDaPartida(const int materia) const {
+    const auto modo = QuantosJogadores() > 1 ? Progresso::Modo::Dupla : Progresso::Modo::Solo;
+    return ProgressoDoMapa().Recorde(materia, modo, NivelDeDificuldade()).extra;
+}
+
 std::vector<std::string> Game::RegistrarAtividades(const size_t posicao, const std::vector<std::string>& chaves) {
     std::vector<std::string> novas;
     if (posicao >= mSessoes.size()) return novas;
@@ -819,7 +1123,7 @@ std::vector<std::string> Game::RegistrarAtividades(const size_t posicao, const s
     return novas;
 }
 
-void Game::RegistrarNota(const int subject, const float nota) {
+void Game::RegistrarNota(const int subject, const float nota, const float extra) {
 
     // A mesma nota na ficha de cada um.
     const std::string quando = Relogio::Agora();
@@ -832,10 +1136,10 @@ void Game::RegistrarNota(const int subject, const float nota) {
 
         if (emDupla) {
             mSessoes[quem].progresso.RegistrarNotaDeDupla(
-                subject, nota, NivelDeDificuldade(), Sessao::ParceiroDe(mSessoes, quem), quando);
+                subject, nota, NivelDeDificuldade(), Sessao::ParceiroDe(mSessoes, quem), quando, extra);
         }
         else {
-            mSessoes[quem].progresso.RegistrarNota(subject, nota, NivelDeDificuldade(), quando);
+            mSessoes[quem].progresso.RegistrarNota(subject, nota, NivelDeDificuldade(), quando, extra);
         }
 
         // Aprovado na materia que pede orientador: o professor que orientou entra no curriculo.

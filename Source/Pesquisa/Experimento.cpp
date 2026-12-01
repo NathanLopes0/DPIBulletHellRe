@@ -20,6 +20,13 @@ namespace Experimento {
             case Mecanica::Toque:      return "toque";
             case Mecanica::Titulos:    return "titulos";
             case Mecanica::Ajuste:     return "ajuste";
+            case Mecanica::Convite:    return "convite";
+            case Mecanica::Medidor:    return "medidor";
+            case Mecanica::Branco:     return "branco";
+            case Mecanica::Fio:        return "fio";
+            case Mecanica::Turma:      return "turma";
+            case Mecanica::Cadeado:    return "cadeado";
+            case Mecanica::Cerco:      return "cerco";
         }
         return "";
     }

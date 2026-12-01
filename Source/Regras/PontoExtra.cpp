@@ -44,8 +44,13 @@ namespace PontoExtra {
         return t < kViagemDoFeixe + kRastroDoFeixe;
     }
 
-    bool EmSincronia(const float agora, const float doParceiro) {
-        return doParceiro > kNuncaGastou && agora - doParceiro <= kJanelaDaSincronia;
+    bool EmSincronia(const float agora, const float doParceiro, const float janela) {
+        return doParceiro > kNuncaGastou && agora - doParceiro <= janela;
+    }
+
+    float RestoDoConvite(const float agora, const float deQuem, const float janela) {
+        if (deQuem <= kNuncaGastou || janela <= 0.0f) return 0.0f;
+        return std::clamp(1.0f - (agora - deQuem) / janela, 0.0f, 1.0f);
     }
 
     int TirosNaSobrecarga(const float sobrecarga, const float entreTiros) {
@@ -56,5 +61,23 @@ namespace PontoExtra {
     float NotaDepois(float nota, const int acertosSofridos, const float porAcerto, const int tiros) {
         for (int i = 0; i < tiros; ++i) nota = Nota::Somar(nota, porAcerto, acertosSofridos);
         return nota;
+    }
+
+    Estrela CairAteOChao(Estrela e, const Vector2 g, const float chao, const float dt) {
+        const float fundo = Vector2::Dot(e.posicao, g);
+        // Meio pixel de folga, como a do aluno (Player::AndarNaPlataforma): a que ja esta no chao nao
+        // volta a cair por um erro de arredondamento.
+        if (fundo >= chao - 0.5f) {
+            // Chegou (ou passou neste quadro): fica no chao, parada, onde o aluno anda.
+            e.posicao = e.posicao - g * (fundo - chao);
+            e.velocidade = Vector2::Zero;
+            return e;
+        }
+        // Caindo: so ao longo da gravidade. A conta e a da queda de sempre (ExtraPointItem), so que
+        // na direcao do chao de agora.
+        float queda = Vector2::Dot(e.velocidade, g);
+        if (queda < kQuedaDaEstrela) queda += kGravidadeDaEstrela * dt;
+        e.velocidade = g * queda;
+        return e;
     }
 }

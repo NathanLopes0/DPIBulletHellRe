@@ -3,6 +3,7 @@
 //
 
 #include <algorithm>
+#include <cmath>
 
 #include "Player.h"
 
@@ -89,11 +90,16 @@ void Player::OnUpdate(const float deltaTime) {
     mRaspoes.Avancar(deltaTime);
     AtualizarAnimacao();
     DescontarRecarga(deltaTime);
+    AtualizarCamera();
     PrenderNoCampo();
+    AndarNaPlataforma(deltaTime);
     // Cada um so anda o relogio dele; quem pinta e um so.
     AtualizarCorrente(deltaTime);
+    mTempoDeImpulso = std::max(0.0f, mTempoDeImpulso - deltaTime);
+    AtualizarReforco(deltaTime);
     AtualizarSobrecarga(deltaTime);
     AtualizarImunidade(deltaTime);
+    if (mDeBranco) mPulsoDoBranco += deltaTime * 3.0f;
     AtualizarCorDoEstado();
 }
 
@@ -101,11 +107,23 @@ void Player::OnUpdate(const float deltaTime) {
 
 void Player::LerManche(const Uint8* keyState) {
 
-    if (mPiloto.Dirigir(*this, *mCorpo, mAndando)) return;
+    // No modo de plataforma o manche e so uma intencao: quem decide a velocidade e AndarNaPlataforma,
+    // e o piloto da simulacao, que a escreve direto, a devolve.
+    const Vector2 daPlataforma = mCorpo->GetVelocity();
+    // O piloto da simulacao nao segura o foco: a medida e a de sempre.
+    mFocado = false;
+    if (mPiloto.Dirigir(*this, *mCorpo, mAndando)) {
+        if (mChao) {
+            mIntencao = mCorpo->GetVelocity();
+            mCorpo->SetVelocity(daPlataforma);
+        }
+        return;
+    }
 
-    // A velocidade e lida com o fator da corrente; kVelocidade fica intacta.
-    const float velocidade = VelocidadeDeAndar();
+    // A velocidade e lida com o fator da corrente e o do foco; kVelocidade fica intacta.
     const Painel::Jogador eu = MeuPainel();
+    mFocado = Painel::FocoApertado(keyState, eu);
+    const float velocidade = VelocidadeDeAndar();
 
     float vx = 0.0f;
     float vy = 0.0f;
@@ -115,12 +133,46 @@ void Player::LerManche(const Uint8* keyState) {
     else if (Painel::Apertado(keyState, eu, Painel::Direcao::Direita)) vx += velocidade;
 
     mAndando = vx != 0.0f || vy != 0.0f;
+    if (mChao) {
+        mIntencao = Vector2(vx, vy);
+        return;
+    }
     mCorpo->SetVelocity(Vector2(vx, vy));
 }
 
+void Player::DefinirChao(const std::optional<Plataforma::Lado> lado) {
+    if (lado == mChao) return;
+    mChao = lado;
+    mIntencao = Vector2::Zero;
+    if (!lado) {
+        mPlataforma = Plataforma::Estado{};
+        SetRotation(0.0f);
+        if (mCorpo) mCorpo->SetVelocity(Vector2::Zero);
+        return;
+    }
+    Plataforma::Virar(mPlataforma);
+    // Giro e horario (como o SDL); a rotacao do ator e anti-horaria (DrawAnimatedComponent).
+    SetRotation(-Math::ToRadians(Plataforma::Giro(*lado)));
+}
+
+void Player::AndarNaPlataforma(const float deltaTime) {
+    if (!mChao || !mScene) return;
+    // O chao e ate onde PrenderNoCampo deixa o centro ir, do lado da gravidade.
+    const SDL_FRect campo = mScene->GetPlayfieldBounds();
+    const auto largura = static_cast<float>(mDesenho->GetSpriteWidth());
+    const auto altura = static_cast<float>(mDesenho->GetSpriteHeight());
+    const Vector2 g = Plataforma::Direcao(*mChao);
+    const Vector2 borda(g.x < 0.0f ? campo.x + largura : campo.x + campo.w - largura,
+                        g.y < 0.0f ? campo.y + altura : campo.y + campo.h - altura);
+    const bool encostou = Vector2::Dot(GetPosition(), g) >= Vector2::Dot(borda, g) - 0.5f;
+    const Vector2 v = Plataforma::Passo(mPlataforma, *mChao, mIntencao, encostou, deltaTime, VelocidadeDeAndar());
+    mCorpo->SetVelocity(v);
+    mAndando = std::fabs(Vector2::Dot(v, Plataforma::AoLongo(*mChao))) > 1.0f;
+}
+
 void Player::LerBotaoDeTiro(const Uint8* keyState) {
-    // A sobrecarga trava o tiro. O piloto da simulacao atira sempre que pode (--atira).
-    if (mTempoDeSobrecarga > 0.0f) return;
+    // A sobrecarga trava o tiro, e o branco tambem. O piloto da simulacao atira sempre que pode (--atira).
+    if (mTempoDeSobrecarga > 0.0f || mDeBranco) return;
     const bool atira = GetScene()->GetGame()->ConfiguracaoDaSimulacao().atira ||
                        Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Um);
     if (atira) Atirar();
@@ -135,16 +187,34 @@ void Player::Atirar() {
     auto* projeteis = battle->GerenteDeProjeteis();
     if (!projeteis) return;
 
-    // TODO: o tiro do aluno ainda nao usa o pool de projeteis (ProjectilePool.h), como os do chefe.
-    auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem);
-    tiro->SetPosition(GetPosition());
-    tiro->GetComponent<RigidBodyComponent>()->SetVelocity(Vector2(0.0f, -PlayerProjectile::kVelocidade));
-    tiro->ActivateProjectile();
-    projeteis->AddPlayerProjectile(std::move(tiro));
-    ++mDisparos;
+    // Para cima - ou, no modo de plataforma, para longe do chao, onde o professor esta.
+    const Vector2 rumo = mChao ? Plataforma::Direcao(*mChao) * -1.0f : Vector2(0.0f, -1.0f);
+    // Com o reforco (o Elixir do Lucas), duas duvidas lado a lado, na tinta dele. Cada uma conta como
+    // um tiro: a conta dos desafios (acertos por tiro) nao muda.
+    const bool reforcado = mTempoDeReforco > 0.0f;
+    const Vector2 lado(-rumo.y, rumo.x);
+    const float desvios[2] = {reforcado ? -kAfastamentoDoReforco : 0.0f, kAfastamentoDoReforco};
+    // Na dupla, de perto, a Duvida sai da turma: maior, e valendo mais (Juntos.h).
+    const bool daTurma = battle->NaTurma(this);
+    for (int k = 0; k < (reforcado ? 2 : 1); ++k) {
+        // TODO: o tiro do aluno ainda nao usa o pool de projeteis (ProjectilePool.h), como os do chefe.
+        auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem, daTurma);
+        tiro->SetPosition(GetPosition());
+        tiro->GetComponent<RigidBodyComponent>()->SetVelocity(rumo * PlayerProjectile::kVelocidade);
+        tiro->ActivateProjectile();
+        if (reforcado) {
+            // Depois de ativar, que poe o tiro onde o dono esta.
+            tiro->SetPosition(GetPosition() + lado * desvios[k]);
+            if (auto* dc = tiro->GetComponent<DrawAnimatedComponent>()) {
+                dc->SetColor(mTintaDoReforco.r, mTintaDoReforco.g, mTintaDoReforco.b);
+            }
+        }
+        projeteis->AddPlayerProjectile(std::move(tiro));
+        ++mDisparos;
+    }
 
     auto* audio = mScene->GetGame()->GetAudio();
-    audio->SetSoundVolume(audio->PlaySound("plst00.wav", false), kVolumeDoTiro);
+    audio->SetSoundVolume(audio->PlaySound("plst00.wav", false, "tiro", LimiteDeSom::kTiro), kVolumeDoTiro);
 
     mRecargaDoTiro = kEntreTiros;
 }
@@ -254,7 +324,14 @@ void Player::AtualizarCorrente(const float deltaTime) {
 
 void Player::AtualizarCorDoEstado() {
 
-    // A ordem e a prioridade: a imunidade, a sobrecarga, a corrente.
+    // A ordem e a prioridade: o branco, a imunidade, a sobrecarga, a corrente.
+    if (mDeBranco) {
+        // Cinza, respirando devagar: sem voz, mas ainda aqui.
+        const float osc = (Math::Sin(mPulsoDoBranco) + 1.0f) * 0.5f;
+        const auto cinza = static_cast<Uint8>(120.0f + osc * 40.0f);
+        mDesenho->SetColor(cinza, cinza, static_cast<Uint8>(cinza + 10));
+        return;
+    }
     if (mTempoDeImunidade > 0.0f) {
         const Uint8 rg = Onda(mPulsoDaImunidade);
         mDesenho->SetColor(rg, rg, 255);
@@ -278,6 +355,10 @@ void Player::AtualizarCorDoEstado() {
 
 // ---- Os efeitos de fora ----
 
+void Player::LigarRastro(const bool ligado) {
+    if (mDesenho) mDesenho->DefinirRastro(ligado);
+}
+
 void Player::Proteger(const float segundos) {
     // O maior dos dois, e nao a soma.
     mTempoDeImunidade = std::max(mTempoDeImunidade, segundos);
@@ -289,6 +370,42 @@ void Player::Acorrentar(const float segundos, const float fatorDeVelocidade) {
         mTempoDeCorrente = segundos;
         mFatorDaCorrente = fatorDeVelocidade;
     }
+}
+
+void Player::Impulsionar(const float segundos, const float fator) {
+    mTempoDeImpulso = std::max(mTempoDeImpulso, segundos);
+    mFatorDoImpulso = fator;
+}
+
+void Player::Reforcar(const float segundos, const SDL_Color tinta, const SDL_Color rastro) {
+    mTempoDeReforco = std::max(mTempoDeReforco, segundos);
+    mTintaDoReforco = tinta;
+    if (mDesenho && mTempoDeReforco > 0.0f) mDesenho->DefinirRastroDeCor(true, rastro);
+}
+
+void Player::SegurarNaCamera(const Vector2 ancora) {
+    mSeguradoNaCamera = true;
+    mAncoraDaCamera = ancora;
+}
+
+void Player::AtualizarCamera() {
+    // O pedido vale um quadro: quem nao o renova solta o aluno.
+    mNaCamera = mSeguradoNaCamera;
+    mSeguradoNaCamera = false;
+    if (!mNaCamera) {
+        mIntencaoDaCamera = Vector2::Zero;
+        return;
+    }
+    // O manche vira intencao: a velocidade que ele teria vai para a camera, e ele fica na ancora.
+    mIntencaoDaCamera = mCorpo ? mCorpo->GetVelocity() : Vector2::Zero;
+    if (mCorpo) mCorpo->SetVelocity(Vector2::Zero);
+    SetPosition(mAncoraDaCamera);
+}
+
+void Player::AtualizarReforco(const float deltaTime) {
+    if (mTempoDeReforco <= 0.0f) return;
+    mTempoDeReforco = std::max(0.0f, mTempoDeReforco - deltaTime);
+    if (mTempoDeReforco <= 0.0f && mDesenho) mDesenho->DefinirRastroDeCor(false, SDL_Color{});
 }
 
 void Player::GanharPontoExtra() {
