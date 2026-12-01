@@ -396,6 +396,96 @@ O objetivo do TCC e o lugar da etapa são lugares exatos: lá o piloto não se
 desvia. O piloto continua sem segurar o foco e sem gastar Ponto Extra, então o
 fio, o presente e a sincronia ficam fora da medida — eles só aparecem com gente.
 
+### 3.1 — A medida (P7)
+
+As 34 batalhas da dupla da linha de base (as mesmas sementes), com o piloto
+parceiro, de dois jeitos: com tudo, e com as sete mecânicas da parte 2
+desligadas (`--condicao sem-convite,sem-medidor,sem-branco,sem-fio,sem-turma,sem-cadeado,sem-cerco`).
+Cada uma contra a batalha do solo da mesma matéria, que a parte 2 não muda.
+A coluna "antes da parte 2" é a linha de base da dupla de antes do incremento 3,
+com os dois pilotos colados.
+
+**Normal** (nota final; a semente de cada matéria é a da linha de base)
+
+| Matéria | Solo | Dupla antes da parte 2 (colada) | Parceira, sem a parte 2 | Parceira, com a parte 2 |
+|---|---|---|---|---|
+| INF 110 | 74,5 | 77,9 | 74,9 | 84,0 |
+| INF 213 | 85,1 | 89,7 | 78,4 | 84,7 |
+| INF 250 | 81,1 | 88,8 | 81,2 | 89,3 |
+| INF 220 | 88,2 | 91,8 | 90,5 | 99,3 |
+| INF 340 | 77,1 | 83,1 | 74,1 | 77,8 |
+| INF 331 | 82,5 | 89,5 | 76,5 | 84,5 |
+| INF 420 | 67,1 | 85,9 | 78,4 | 83,1 |
+| INF 221 | 63,3 | 88,0 | 83,4 | 89,7 |
+| INF 321 | 82,2 | 89,9 | 78,6 | 84,0 |
+| INF 310 | 68,9 | 79,3 | 81,7 | 86,9 |
+| TCC | 94,2 | 97,8 | 88,4 | 85,6 |
+| INF 332 | 79,8 | 87,8 | 76,1 | 84,0 |
+| INF 451 | 63,2 | 69,1 | 65,6 | 68,5 |
+| INF 425 | 75,5 | 85,7 | 74,4 | 78,0 |
+| INF 429 | 35,0 | 64,9 | 81,4 | 81,9 |
+| INF 491 | 4,0 | 65,6 | 74,9 | 82,0 |
+| INF 216 | 0,0 | 0,0 | 0,0 | 0,0 |
+| **Dupla − solo**, média nas 16 com batalha | | +13,1 (mediana +7,7) | +8,9 (mediana +0,2) | +14,4 (mediana +6,8) |
+
+O efeito das mecânicas da parte 2, com o mesmo piloto parceiro (com − sem): +5,5 (mediana +5,8); de +0,0 a +9,1.
+
+**Difícil** (nota final; a semente de cada matéria é a da linha de base)
+
+| Matéria | Solo | Dupla antes da parte 2 (colada) | Parceira, sem a parte 2 | Parceira, com a parte 2 |
+|---|---|---|---|---|
+| INF 110 | 0,0 | 62,6 | 63,1 | 66,2 |
+| INF 213 | 70,2 | 79,7 | 64,3 | 72,3 |
+| INF 250 | 77,1 | 82,6 | 71,4 | 85,9 |
+| INF 220 | 73,4 | 78,5 | 76,5 | 83,5 |
+| INF 340 | 65,2 | 83,9 | 73,3 | 76,4 |
+| INF 331 | 0,0 | 70,3 | 31,3 | 62,8 |
+| INF 420 | 31,3 | 70,8 | 73,0 | 74,1 |
+| INF 221 | 67,0 | 81,1 | 73,5 | 81,0 |
+| INF 321 | 33,4 | 74,5 | 64,6 | 85,6 |
+| INF 310 | 33,9 | 70,8 | 67,5 | 70,6 |
+| TCC | 0,0 | 94,4 | 0,0 | 83,8 |
+| INF 332 | 64,4 | 83,3 | 73,0 | 72,6 |
+| INF 451 | 36,0 | 71,0 | 69,3 | 68,0 |
+| INF 425 | 30,9 | 79,2 | 71,1 | 66,1 |
+| INF 429 | 0,0 | 0,0 | 48,8 | 75,3 |
+| INF 491 | 0,0 | 5,8 | 55,9 | 65,2 |
+| INF 216 | 0,0 | 0,0 | 0,0 | 0,0 |
+| **Dupla − solo**, média nas 16 com batalha | | +25,7 (mediana +18,8) | +24,6 (mediana +31,3) | +32,7 (mediana +33,5) |
+
+O efeito das mecânicas da parte 2, com o mesmo piloto parceiro (com − sem): +8,1 (mediana +5,1); de -5,0 a +31,4.
+
+**O que a parte 2 faz, sozinha: uns poucos pontos.** Com o mesmo piloto, ligar
+as mecânicas novas sobe a dupla **5,5 pontos no Normal** (mediana 5,8, de 0 a
+9,1 nas dezesseis matérias com batalha) e **8,1 no Difícil** (mediana 5,1). No
+TCC, que não tem o cadeado nem a prova oral, a dupla fica 2,8 abaixo no Normal. É o "levemente"
+de D4: a parte 2 deixa a dupla mais diferente sem deixá-la muito mais fácil.
+Os casos de muito mais (a INF 331 e a INF 429 no Difícil, +31 e +27) são de
+duplas que, sem ela, reprovavam ou passavam raspando: o cadeado aberto e a
+prova oral passada deixam o professor sem resposta, e isso decide a prova.
+
+**O que não é da parte 2: o tamanho da diferença para o solo.** A dupla já
+terminava 13 pontos acima do solo no Normal e 26 no Difícil antes da parte 2.
+Quase tudo isso é do piloto: o do solo não desvia, e no Difícil reprova em
+cinco das dezesseis matérias com zero. A conta da dupla contra o solo mede o
+piloto, e não gente; quem diz se, com gente, a dupla ficou só "levemente" mais
+fácil são os dados do gabinete, agora com as colunas da parte 2 (formato 6,
+`dados-das-tentativas.md`).
+
+**O piloto colado media a dupla errada**, como a parte 1 já tinha visto (8.1):
+com a parte 2, ele fechava 26 pontos acima do solo no Normal (e 48 no Difícil),
+porque andava sempre de turma; o parceiro, cada um do seu lado, fecha 14 (e 33).
+E sem a parte 2 o parceiro fica perto do solo no Normal (mediana +0,2): a dupla
+que se espalha não ganha nada de graça.
+
+**A medida achou um defeito**, e ele foi corrigido antes de fechá-la: na
+Sabrina, no Difícil, o cadeado tirava 30 pontos da dupla, porque andava com a
+professora e as metades escorregavam para baixo do aluno errado (2.6). Com o
+professor parado enquanto o cadeado vale, a mesma dupla passa.
+
+O que fica de fora: o piloto não segura o foco, não gasta Ponto Extra e não dá
+sinal, então o fio, o presente, a sincronia e o toca aqui não entram na conta.
+
 ## 4. Riscos
 
 | Risco | O que se faz |
