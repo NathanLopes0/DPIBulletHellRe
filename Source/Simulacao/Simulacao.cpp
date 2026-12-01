@@ -4,6 +4,8 @@
 
 #include "Simulacao.h"
 
+#include "../Regras/Cerco.h"
+
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
@@ -297,5 +299,53 @@ namespace Simulacao {
             // O resto e de outro leitor (Gabinete::Ler), ou de ninguem.
         }
         return c;
+    }
+
+    Vector2 AlvoNaDupla(const NaDupla& d, const Vector2 alvo, const bool segueOChefe) {
+        const Cerco::Estado* cerco = d.cerco && d.cerco->Valendo() ? d.cerco : nullptr;
+        // 1. A prova oral dele: a brecha mais perto, alinhando por dentro antes de sair.
+        if (cerco && d.visado) {
+            int melhor = -1;
+            float menor = 0.0f;
+            for (int i = 0; i < Cerco::kPecas; ++i) {
+                if (cerco->Inteira(i)) continue;
+                const float dist = (cerco->Peca(i) - d.onde).LengthSq();
+                if (melhor < 0 || dist < menor) {
+                    melhor = i;
+                    menor = dist;
+                }
+            }
+            if (melhor < 0) return d.onde;
+            const Vector2 brecha = cerco->Peca(melhor);
+            Vector2 rumo = brecha - cerco->Centro();
+            const float r = rumo.Length();
+            rumo = r > 0.0f ? rumo * (1.0f / r) : Vector2(0.0f, 1.0f);
+            if (!cerco->NaBrecha(d.onde)) return cerco->Centro() + rumo * (cerco->Raio() * 0.6f);
+            return brecha + rumo * 40.0f;
+        }
+        // 2. De branco: ate o parceiro.
+        if (d.deBranco) return d.parceiro;
+        // 3. A prova oral do parceiro: embaixo da peca mais perto, na casa.
+        if (cerco) {
+            int melhor = -1;
+            float menor = 0.0f;
+            for (int i = 0; i < Cerco::kPecas; ++i) {
+                if (!cerco->Inteira(i)) continue;
+                const Vector2 p = cerco->Peca(i);
+                // A peca tem de estar acima da casa, com folga: a Duvida sobe.
+                if (p.y > alvo.y - 10.0f) continue;
+                const float dx = std::fabs(p.x - d.onde.x);
+                if (melhor < 0 || dx < menor) {
+                    melhor = i;
+                    menor = dx;
+                }
+            }
+            if (melhor >= 0) return Vector2(cerco->Peca(melhor).x, alvo.y);
+        }
+        // 4. O parceiro de branco: ate ele.
+        if (d.parceiroDeBranco) return d.parceiro;
+        // 5. O de sempre, cada um para o seu lado.
+        if (!segueOChefe) return alvo;
+        return Vector2(alvo.x + (d.eu == 0 ? -kLadoNaDupla : kLadoNaDupla), alvo.y);
     }
 }

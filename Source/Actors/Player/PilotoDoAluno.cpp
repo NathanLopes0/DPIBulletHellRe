@@ -14,6 +14,7 @@
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Motor/Game.h"
 #include "../../Scenes/Battle/Battle.h"
+#include "../../Scenes/Battle/MomentosDaDupla.h"
 #include "../../Scenes/Battle/ProjectileManager.h"
 #include "../Teachers/Boss.h"
 #include "../Teachers/Bosses/BossesProjectiles/BossProjectile.h"
@@ -89,10 +90,37 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
         if (mCasa < 0.0f) mCasa = aluno.GetPosition().y;
         float alvo = aluno.GetPosition().x, alvoY = mCasa;
         if (const auto b = dynamic_cast<Battle*>(aluno.GetScene())) {
-            if (const auto chefe = b->Chefe()) alvo = chefe->GetPosition().x;
+            bool segueOChefe = false;
+            if (const auto chefe = b->Chefe()) {
+                alvo = chefe->GetPosition().x;
+                segueOChefe = true;
+            }
             if (auto* hugo = dynamic_cast<Hugo*>(b->Chefe())) {
-                if (auto o = hugo->ObjetivoAtual()) alvo = o->x;
-                if (auto o = hugo->LugarDeIr()) { alvo = o->x; alvoY = o->y; }
+                if (auto o = hugo->ObjetivoAtual()) { alvo = o->x; segueOChefe = false; }
+                if (auto o = hugo->LugarDeIr()) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
+            }
+            // Na dupla, o piloto parceiro (Simulacao::AlvoNaDupla): cada um do seu lado, e indo ate o
+            // colega que precisa dele. As contas sao nos centros dos colisores; o alvo volta para a
+            // posicao do ator, que e o que o piloto compara.
+            if (const Player* outro = b->JogadorEm(1) ? b->OutroJogador(&aluno) : nullptr) {
+                const auto centro = [](const Player& p) {
+                    const auto* c = p.GetComponent<CircleColliderComponent>();
+                    return c ? c->GetCenter() : p.GetPosition();
+                };
+                const Vector2 desvio = centro(aluno) - aluno.GetPosition();
+                Simulacao::NaDupla d;
+                d.eu = b->JogadorEm(1) == &aluno ? 1 : 0;
+                d.onde = centro(aluno);
+                d.parceiro = centro(*outro);
+                d.deBranco = aluno.DeBranco();
+                d.parceiroDeBranco = outro->DeBranco();
+                if (const MomentosDaDupla* m = b->MomentosEmCampo(); m && m->OCerco().Valendo()) {
+                    d.cerco = &m->OCerco();
+                    d.visado = m->Visado() == d.eu;
+                }
+                const Vector2 quer = Simulacao::AlvoNaDupla(d, Vector2(alvo, alvoY) + desvio, segueOChefe) - desvio;
+                alvo = quer.x;
+                alvoY = quer.y;
             }
         }
         if (piloto == Simulacao::Piloto::Esquiva) {

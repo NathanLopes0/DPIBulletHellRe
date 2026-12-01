@@ -334,6 +334,26 @@ num cerco, vai para baixo do cerco e pergunta; quando é ele que está no cerco 
 há brecha, vai até ela. Com isso, a linha de base da dupla volta a dizer se a
 dupla está "levemente" mais fácil (P7).
 
+Na implementação (`Simulacao::AlvoNaDupla`), o piloto parceiro decide, nesta
+ordem:
+
+1. na prova oral dele: com brecha, alinha com ela por dentro e sai; sem, espera;
+2. de branco: vai até o parceiro (que explica, ou os dois se lembram juntos);
+3. na prova oral do parceiro: fica na casa, embaixo da peça inteira mais perto
+   dele que esteja acima da casa, e pergunta;
+4. com o parceiro de branco: vai até ele;
+5. senão, cada um para o seu lado do professor, a `Simulacao::kLadoNaDupla`
+   (50 px) do x dele — o aluno 1 à esquerda, o 2 à direita. É o que mais muda a
+   medida: antes os dois seguiam o mesmo x e andavam colados, sempre de turma, e
+   a linha de base media a dupla empilhada. A 100 px um do outro, os dois ainda
+   acertam o professor (as Dúvidas sobem retas), cada um na sua metade do
+   cadeado, mas não são turma (70 px) nem estão ao alcance da explicação (90 px)
+   sem ir até lá.
+
+O objetivo do TCC e o lugar da etapa são lugares exatos: lá o piloto não se
+desvia. O piloto continua sem segurar o foco e sem gastar Ponto Extra, então o
+fio, o presente e a sincronia ficam fora da medida — eles só aparecem com gente.
+
 ## 4. Riscos
 
 | Risco | O que se faz |

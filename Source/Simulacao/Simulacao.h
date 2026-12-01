@@ -4,11 +4,14 @@
 
 #pragma once
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "../Regras/Plataforma.h"
+
+namespace Cerco { class Estado; }
 
 /// Semente presa, passo de tempo fixo, um piloto no lugar do aluno, a batalha direto e o relatorio da
 /// nota - tudo pela linha de comando, e desligado por padrao: sem nenhum destes parametros, o jogo e o
@@ -158,4 +161,35 @@ namespace Simulacao {
     /// para onde ele quer ir ao longo do chao. O jeito de antes ganha um empate apertado.
     Salto Saltar(Vector2 p, float queda, bool noChao, Plataforma::Lado l, const Chao& chao, float raio, float rapidez,
                  const std::vector<Ameaca>& ameacas, float alvo, Salto anterior);
+
+    // ---- O piloto parceiro (requisitos-coop-2.md, 3) ----
+
+    /// Na dupla, cada piloto fica para o seu lado do x do professor - o aluno 1 a esquerda, o 2 a
+    /// direita -, a esta distancia dele: os dois embaixo do professor (as Duvidas sobem retas), cada um
+    /// na sua metade do cadeado duplo, e longe o bastante um do outro para nao serem turma
+    /// (Juntos::kAlcanceDaTurma) nem estarem ao alcance da explicacao (Branco::kAlcance) sem ir ate la.
+    /// Antes, os dois pilotos seguiam o mesmo x e andavam colados: mediam a dupla empilhada.
+    constexpr float kLadoNaDupla = 50.0f;
+
+    /// O que o piloto da dupla ve neste quadro. Os pontos sao os centros dos colisores.
+    struct NaDupla {
+        std::size_t eu = 0;                    ///< a posicao dele: 0 o aluno 1, 1 o aluno 2
+        Vector2 onde;                          ///< onde ele esta
+        Vector2 parceiro;                      ///< onde o parceiro esta
+        bool deBranco = false;
+        bool parceiroDeBranco = false;
+        const Cerco::Estado* cerco = nullptr;  ///< a prova oral valendo, ou nenhuma
+        bool visado = false;                   ///< a prova oral e dele
+    };
+
+    /// Para onde o piloto da dupla vai, saindo do lugar de sempre ('alvo': o x do professor e a casa,
+    /// em y). Na ordem:
+    ///   1. na prova oral dele: com brecha, alinha com ela por dentro e sai; sem, espera;
+    ///   2. de branco: vai ate o parceiro (que explica, ou os dois se lembram juntos);
+    ///   3. na prova oral do parceiro: fica na casa, embaixo da peca inteira mais perto - acima da
+    ///      casa, para a Duvida subir nela -, e pergunta;
+    ///   4. com o parceiro de branco: vai ate ele, e explica;
+    ///   5. senao, o de sempre - para o seu lado do professor, se 'segueOChefe' (o objetivo do TCC
+    ///      e o lugar da etapa sao lugares exatos, e nao se desviam).
+    Vector2 AlvoNaDupla(const NaDupla& d, Vector2 alvo, bool segueOChefe);
 }
