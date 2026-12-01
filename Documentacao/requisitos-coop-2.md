@@ -218,7 +218,15 @@ Na implementação (`Regras/Cadeado.h`, `MomentosDaDupla`):
 - as marcas acendem de baixo para cima, por fora do anel; por dentro, um arco
   fino mostra o tempo que falta; em cima, o desenho de um cadeado;
 - o cadeado não fecha com o clone do professor em campo (dois corpos, um
-  cadeado só não faria sentido).
+  cadeado só não faria sentido);
+- **com o cadeado fechado, o professor para no lugar** — e continua atacando.
+  A medida com o piloto parceiro mostrou por quê: na Sabrina (INF 491), no
+  Difícil, a dupla fechava a prova com 26 e, sem o cadeado, com 62. Das 123
+  Dúvidas que bateram nele, 74 foram na metade do outro, com os dois cada um do
+  seu lado. A Dúvida leva uns 0,3 s até o cadeado, e a professora, andando a
+  230 px/s, levava as metades uns 70 px nesse tempo: quem estava 50 px à direita
+  do centro acertava a metade da esquerda. Parado, o cadeado é o que se vê — as
+  metades ficam embaixo de quem é dono delas.
 
 ### 2.7 — A prova oral: o cerco (D23, D24)
 

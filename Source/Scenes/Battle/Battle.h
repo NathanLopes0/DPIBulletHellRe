@@ -404,6 +404,8 @@ private:
     // ---- O cadeado duplo, a prova oral e o professor sem resposta (requisitos-coop-2.md, 2.6 e 2.7) ----
     std::unique_ptr<MomentosDaDupla> mMomentos;
     FeitosDaDupla mFeitos;
+    /// Onde o professor fechou o cadeado: ele fica ali enquanto o cadeado vale, e as metades nao andam.
+    Vector2 mAncoraDoCadeado;
     /// Antes das colisoes: a parede do cerco no visado, e o cadeado e o cerco deste quadro para elas.
     void PrepararOsMomentos();
     /// Depois das colisoes: o tempo, os fins, o comeco do momento da fase e o desenho.

@@ -776,6 +776,10 @@ void Battle::PrepararOsMomentos() {
     mColisoes->DefinirCadeado(std::nullopt);
     mColisoes->DefinirCerco(nullptr, nullptr);
     if (!mMomentos || mJogadores.size() < 2) return;
+    // Com o cadeado fechado, o professor para onde estava (e continua atacando). A Duvida leva uns
+    // 0,3 s ate o cadeado, e o professor que anda a 230 px/s leva as metades 70 px nesse tempo: a do
+    // aluno que estava do seu lado chegava na metade do outro (requisitos-coop-2.md, 2.6).
+    if (mMomentos->OCadeado().Fechado() && mChefe) mChefe->SetPosition(mAncoraDoCadeado);
     if (mMomentos->OCadeado().Valendo()) mColisoes->DefinirCadeado(CirculoDoCadeado());
     Cerco::Estado& cerco = mMomentos->OCerco();
     if (!cerco.Ativo()) return;
@@ -864,6 +868,7 @@ void Battle::FecharOCadeadoAgora() {
     if (!mMomentos || mMomentos->AlgumValendo() || mJogadores.size() < 2) return;
     const bool dificil = mNivel == Dificuldade::Nivel::Dificil;
     mMomentos->OCadeado().Fechar(dificil ? Cadeado::kMarcasNoDificil : Cadeado::kMarcas);
+    if (mChefe) mAncoraDoCadeado = mChefe->GetPosition();
     Avisar([&](OuvinteDaBatalha& o) { o.AoFecharOCadeado(*this); });
     if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("cadeado.wav", false);
 }
