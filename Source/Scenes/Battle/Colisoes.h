@@ -4,6 +4,9 @@
 
 #pragma once
 
+#include <optional>
+#include <utility>
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -52,6 +55,8 @@ public:
 
         /// O aluno pegou um Ponto Extra. 'primeiroDoQuadro': o primeiro deste quadro (o som toca um so).
         virtual void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) = 0;
+        /// Na dupla, o fio da explicacao desfez 'projetil' (Juntos.h).
+        virtual void CortadoPeloFio(const BossProjectile& projetil) = 0;
     };
 
     /// Os vetores sao os da batalha: valem enquanto ela vive, e as colisoes os leem a cada quadro.
@@ -62,11 +67,17 @@ public:
     void Verificar(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile>>& doChefe,
                    const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos);
 
+    /// O fio da explicacao deste quadro, de um aluno ao outro (Juntos::FioLigado), ou nenhum. Quem
+    /// decide e a batalha, antes de Verificar.
+    void DefinirFio(std::optional<std::pair<Vector2, Vector2>> fio) { mFio = fio; }
+
 private:
     /// O abrigo come os projeteis do chefe.
     void Abrigo(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
     /// O escudo do Ponto Extra come os projeteis do chefe.
     void Escudo(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
+    /// O fio da explicacao golpeia o que pode ser desfeito e o cruza: um golpe por disparo.
+    void Fio(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
     /// Os projeteis do chefe acertam os alunos, ou passam rente.
     void TiroDoChefeNoAluno(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
     void Raspar(Player& aluno, const CircleColliderComponent& colisor, BossProjectile& projetil,
@@ -88,4 +99,5 @@ private:
     const std::vector<ExtraPointItem*>& mPontosExtras;
     EfeitosDaBatalha& mEfeitos;
     Regras& mRegras;
+    std::optional<std::pair<Vector2, Vector2>> mFio;
 };

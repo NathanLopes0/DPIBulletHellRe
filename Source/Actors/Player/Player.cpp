@@ -194,9 +194,11 @@ void Player::Atirar() {
     const bool reforcado = mTempoDeReforco > 0.0f;
     const Vector2 lado(-rumo.y, rumo.x);
     const float desvios[2] = {reforcado ? -kAfastamentoDoReforco : 0.0f, kAfastamentoDoReforco};
+    // Na dupla, de perto, a Duvida sai da turma: maior, e valendo mais (Juntos.h).
+    const bool daTurma = battle->NaTurma(this);
     for (int k = 0; k < (reforcado ? 2 : 1); ++k) {
         // TODO: o tiro do aluno ainda nao usa o pool de projeteis (ProjectilePool.h), como os do chefe.
-        auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem);
+        auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem, daTurma);
         tiro->SetPosition(GetPosition());
         tiro->GetComponent<RigidBodyComponent>()->SetVelocity(rumo * PlayerProjectile::kVelocidade);
         tiro->ActivateProjectile();

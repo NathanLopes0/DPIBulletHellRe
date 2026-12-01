@@ -458,6 +458,8 @@ void Battle::OnUpdate(float deltaTime) {
     // Atualiza os sistemas principais apenas da Battle (os atores são atualizados pela Scene)
     if (mProjeteis) mProjeteis->Update(deltaTime);
 
+    // O fio da explicacao e a turma, antes das colisoes: o fio desfaz neste mesmo quadro.
+    LigarOsDois();
     // Orquestra a checagem de colisões.
     VerificarColisoes();
     mMira.Avancar(deltaTime);
@@ -703,6 +705,42 @@ void Battle::AtualizarOsBrancos(const float deltaTime) {
     }
 }
 
+Vector2 Battle::CentroDoAluno(const Player* p) const {
+    const auto* c = p ? ColisorDe(p) : nullptr;
+    return c ? c->GetCenter() : (p ? p->GetPosition() : Vector2::Zero);
+}
+
+bool Battle::NaTurma(const Player* quem) const {
+    if (mJogadores.size() < 2 || !mCondicao.Ligada(Experimento::Mecanica::Turma)) return false;
+    const Player* outro = OutroJogador(quem);
+    return outro && Juntos::DeTurma(CentroDoAluno(quem), CentroDoAluno(outro));
+}
+
+void Battle::LigarOsDois() {
+    if (!mColisoes) return;
+    mColisoes->DefinirFio(std::nullopt);
+    if (mJogadores.size() < 2 || !mJogadores[0] || !mJogadores[1]) return;
+    const Vector2 a = CentroDoAluno(mJogadores[0]), b = CentroDoAluno(mJogadores[1]);
+    if (mCondicao.Ligada(Experimento::Mecanica::Fio) &&
+        Juntos::FioLigado(mJogadores[0]->Focado(), mJogadores[1]->Focado(), a, b)) {
+        const Juntos::Trecho fio = Juntos::Aparado(a, b);
+        mColisoes->DefinirFio(std::make_pair(fio.de, fio.ate));
+        mDesenhoSobreOsAlunos->Fio(mJogadores[0], mJogadores[1]);
+    } else if (NaTurma(mJogadores[0])) {
+        mDesenhoSobreOsAlunos->Turma(mJogadores[0], mJogadores[1]);
+    }
+}
+
+void Battle::CortadoPeloFio(const BossProjectile& projetil) {
+    Avisar([&](OuvinteDaBatalha& o) { o.AoCortarComOFio(*this); });
+    // O corte e dos dois, que seguravam o foco: metade para cada lado do medidor.
+    const auto* c = projetil.GetComponent<CircleColliderComponent>();
+    const Vector2 onde = c ? c->GetCenter() : projetil.GetPosition();
+    const float metade = Ajuda::Pontos(Ajuda::Tipo::Corte) / 2.0f;
+    EncherOMedidor(0, metade, onde);
+    EncherOMedidor(1, metade, onde);
+}
+
 void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t explicado, const float fracao) {
     const Player* quem = mJogadores[explicador];
     Player* colega = mJogadores[explicado];
@@ -742,8 +780,15 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
             Avisar([&](OuvinteDaBatalha& o) { o.AoAcertarDePerto(*this, aluno); });
         }
         const float fator = mCondicao.Ligada(Experimento::Mecanica::Perto) ? fatorDaDistancia : 1.0f;
+        // A Duvida da turma vale mais, e e uma ajuda: enche o lado de quem perguntou.
+        const float turma = tiro.DaTurma() ? Juntos::kFatorDaTurma : 1.0f;
         mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f) *
-                                       FatorDaDupla()));
+                                       FatorDaDupla() * turma));
+        if (tiro.DaTurma() && quem >= 0) {
+            const Player& aluno = *mJogadores[static_cast<size_t>(quem)];
+            Avisar([&](OuvinteDaBatalha& o) { o.AoPerguntarEmTurma(*this, aluno); });
+            Ajudou(static_cast<size_t>(quem), Ajuda::Tipo::Turma, tiro.GetPosition());
+        }
         // A duvida respondida: o "?" vira um "!" na cor de quem perguntou - "!!" de perto.
         mEfeitos->Faiscar(tiro.GetPosition(),
                           fator >= Nota::kFatorDaRespostaDupla ? Hud::Faisca::RespostaDePerto : Hud::Faisca::Resposta,
@@ -1022,14 +1067,15 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
 }
 
 void Battle::Ajudou(const std::size_t quem, const Ajuda::Tipo tipo, const Vector2 onde) {
-    EncherOMedidor(quem, Ajuda::Pontos(tipo), onde);
+    // A turma e de toda hora: o "+" dela sai mais espacado (MedidorDaDupla::Voar).
+    EncherOMedidor(quem, Ajuda::Pontos(tipo), onde, tipo == Ajuda::Tipo::Turma);
 }
 
-void Battle::EncherOMedidor(const std::size_t quem, const float pontos, const Vector2 onde) {
+void Battle::EncherOMedidor(const std::size_t quem, const float pontos, const Vector2 onde, const bool miuda) {
     // So na dupla, e so com o medidor ligado (Experimento.h): a ajuda continua contada pelos ouvintes
     // de cada mecanica.
     if (mJogadores.size() < 2 || quem > 1 || !mCondicao.Ligada(Experimento::Mecanica::Medidor)) return;
-    if (mMedidorDaDupla) mMedidorDaDupla->Voar(quem, onde);
+    if (mMedidorDaDupla) mMedidorDaDupla->Voar(quem, onde, miuda);
     if (mMedidorDaAjuda.Somar(quem, pontos)) ComecarOEstudoEmGrupo();
 }
 

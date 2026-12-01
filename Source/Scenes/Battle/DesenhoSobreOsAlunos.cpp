@@ -17,6 +17,7 @@
 #include "../../Interface/Comunicacao.h"
 #include "../../Interface/Hud.h"
 #include "../../Regras/Branco.h"
+#include "../../Regras/Juntos.h"
 #include "../../Regras/PontoExtra.h"
 
 namespace {
@@ -102,6 +103,7 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
     DesenharComunicacao(deltaTime);
     DesenharConvites();
     DesenharBrancos();
+    DesenharJuntos();
 
     // A mira presa (Papeis.h): um "v" vermelho em cima de quem o professor esta olhando. So quando ela
     // esta presa - enquanto os dois revezam ele piscaria a cada disparo, e nao diria nada.
@@ -301,4 +303,44 @@ void DesenhoSobreOsAlunos::DesenharBrancos() {
         }
     }
     mBrancos.clear();
+}
+
+void DesenhoSobreOsAlunos::Fio(const Player* um, const Player* outro) {
+    mFioDe = um;
+    mFioAte = outro;
+}
+
+void DesenhoSobreOsAlunos::Turma(const Player* um, const Player* outro) {
+    mTurmaDe = um;
+    mTurmaAte = outro;
+}
+
+void DesenhoSobreOsAlunos::DesenharJuntos() {
+    const Hud::Rgb c0 = Hud::CorDoAluno(0), c1 = Hud::CorDoAluno(1);
+    if (mFioDe && mFioAte) {
+        // O fio: cinco linhas paralelas, de borda a borda dos dois (Juntos::Aparado), cada metade na
+        // cor de um aluno, com um brilho que corre nele.
+        const Juntos::Trecho fio = Juntos::Aparado(CentroDe(mFioDe), CentroDe(mFioAte));
+        const Vector2 a = fio.de, b = fio.ate;
+        const Vector2 meio = (a + b) * 0.5f;
+        Vector2 lado(a.y - b.y, b.x - a.x);
+        if (lado.LengthSq() > 0.0f) lado.Normalize();
+        const auto alfa = static_cast<Uint8>(190.0f + 65.0f * (0.5f + 0.5f * Math::Sin(mPulso * 12.0f)));
+        for (float s = -2.0f; s <= 2.0f; s += 1.0f) {
+            mLinhas->Acrescentar(a + lado * s, meio + lado * s, SDL_Color{c0.r, c0.g, c0.b, alfa});
+            mLinhas->Acrescentar(meio + lado * s, b + lado * s, SDL_Color{c1.r, c1.g, c1.b, alfa});
+        }
+        const float u = std::fmod(mPulso * 1.5f, 1.0f);
+        const Vector2 brilho = a + (b - a) * u;
+        mLinhas->Acrescentar(brilho - lado * 4.0f, brilho + lado * 4.0f, SDL_Color{255, 255, 255, 230});
+    } else if (mTurmaDe && mTurmaAte) {
+        // A turma: pontinhos entre os dois, alternando as cores, na altura da cabeca.
+        const Vector2 a = CentroDe(mTurmaDe) + Vector2(0.0f, -30.0f), b = CentroDe(mTurmaAte) + Vector2(0.0f, -30.0f);
+        for (int k = 1; k < 6; ++k) {
+            const Vector2 p = a + (b - a) * (static_cast<float>(k) / 6.0f);
+            const Hud::Rgb c = k % 2 ? c0 : c1;
+            mLinhas->Preencher(p - Vector2(1.5f, 1.5f), p + Vector2(1.5f, 1.5f), SDL_Color{c.r, c.g, c.b, 230});
+        }
+    }
+    mFioDe = mFioAte = mTurmaDe = mTurmaAte = nullptr;
 }

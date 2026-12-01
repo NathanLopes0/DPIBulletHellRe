@@ -34,6 +34,7 @@
 #include "../../Regras/Ajuste.h"
 #include "../../Regras/Ajuda.h"
 #include "../../Regras/Branco.h"
+#include "../../Regras/Juntos.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
 
 class Font;
@@ -205,6 +206,9 @@ public:
     /// Se o estudo em grupo esta valendo: cada Duvida respondida vale Ajuda::kFatorDoEstudo.
     [[nodiscard]] bool EstudandoEmGrupo() const { return mEstudoEmGrupo > 0.0f; }
 
+    /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto (Juntos.h).
+    [[nodiscard]] bool NaTurma(const Player* quem) const;
+
     void EncerrarBatalha(bool aprovado);
 
     /// A nota da batalha em curso. Quem precisa dela e a maquina de estados do chefe, para decidir
@@ -239,6 +243,7 @@ private:
     bool ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectile& projetil) override;
     void ProfessorAcertado(const PlayerProjectile& tiro, const CircleColliderComponent& corpo, bool ouviu) override;
     void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) override;
+    void CortadoPeloFio(const BossProjectile& projetil) override;
 
     // ---- Funções Auxiliares de Lógica Interna ----
     void CriarHUD();
@@ -338,8 +343,8 @@ private:
     std::unique_ptr<MedidorDaDupla> mMedidorDaDupla;
     /// O que falta do estudo em grupo, em segundos; zero fora dele.
     float mEstudoEmGrupo = 0.0f;
-    /// 'quem' encheu 'pontos' do medidor, com o "+" saindo de 'onde'.
-    void EncherOMedidor(std::size_t quem, float pontos, Vector2 onde);
+    /// 'quem' encheu 'pontos' do medidor, com o "+" saindo de 'onde' ('miuda': espacado, MedidorDaDupla::Voar).
+    void EncherOMedidor(std::size_t quem, float pontos, Vector2 onde, bool miuda = false);
     /// O medidor encheu: a onda do meio dos dois, um Ponto Extra para cada, e as Duvidas em dobro.
     void ComecarOEstudoEmGrupo();
     /// Quanto vale cada Duvida respondida agora, pelo que a dupla conquistou: o estudo em grupo.
@@ -355,6 +360,12 @@ private:
     /// O aluno da posicao 'explicador' tirou o da posicao 'explicado' do branco: o aviso, o medidor
     /// ('fracao' dos pontos da explicacao - metade quando os dois se lembraram juntos) e o valeu.
     void ExplicouAMateria(std::size_t explicador, std::size_t explicado, float fracao);
+
+    // ---- O fio da explicacao e a turma (Juntos.h, requisitos-coop-2.md D21) ----
+    /// O fio deste quadro, para as colisoes, e o desenho do fio e da turma.
+    void LigarOsDois();
+    /// O centro do colisor do aluno, ou a posicao dele.
+    [[nodiscard]] Vector2 CentroDoAluno(const Player* p) const;
 
     // ---- Ponteiros observadores do Boss e do Player, que vão estar dentro ----
     Boss* mChefe{};

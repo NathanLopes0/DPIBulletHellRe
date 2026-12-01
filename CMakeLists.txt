@@ -99,6 +99,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Ajuda.h
         Source/Regras/Branco.cpp
         Source/Regras/Branco.h
+        Source/Regras/Juntos.cpp
+        Source/Regras/Juntos.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp
@@ -682,6 +684,7 @@ add_executable(dpi_tests
         tests/test_ponto_extra.cpp
         tests/test_ajuda.cpp
         tests/test_branco.cpp
+        tests/test_juntos.cpp
         tests/test_raspao.cpp
         tests/test_papeis.cpp
         tests/test_destrutivel.cpp
@@ -746,6 +749,8 @@ add_executable(dpi_tests
         Source/Regras/Ajuda.h
         Source/Regras/Branco.cpp
         Source/Regras/Branco.h
+        Source/Regras/Juntos.cpp
+        Source/Regras/Juntos.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp

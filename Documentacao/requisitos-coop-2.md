@@ -98,7 +98,7 @@ Depois, a barra esvazia e recomeça. O que enche, em pontos (capacidade 10):
 |---|---|
 | Cobertura (D12) | 1 |
 | Corte do fio (2.4) | 0,5 |
-| Dúvida da turma que acerta o professor (2.5) | 0,5 |
+| Dúvida da turma que acerta o professor (2.5) | 0,05 |
 | Sincronia (D17) | 3 |
 | Explicar a matéria (D19) | 3 |
 | Cadeado duplo aberto (2.6) | 3 |
@@ -157,6 +157,18 @@ contorno, que agora vale também para o fio. Cada corte enche 0,5 do medidor. O
 preço é o do foco: os dois andam devagar. É o foco, que no solo é só precisão,
 ganhando um sentido de dupla; e é a posição dos dois virando defesa.
 
+**O fio vai de borda a borda**, e não de centro a centro: começa
+`Juntos::kPontaDoFio` (24 px) para dentro de cada aluno, e os dois encostados
+(a até 48 px) não têm fio — estão de turma. Na primeira versão, de centro a
+centro, a ponta do fio ficava dentro do corpo do aluno, e a questão mirada nele,
+rápida, entrava no fio no mesmo quadro em que chegava ao aluno: as colisões olham
+o fio antes, e o fio virava um escudo em cima de cada um. Na Sabrina, com os dois
+parados e em foco, foram 21 cortes em 45 s, todos na ponta, em cima do aluno
+mirado. De borda a borda, a questão mirada num aluno chega nele antes, e o fio
+fica sendo o que se quer: uma rede **entre** os dois (3 cortes no mesmo teste,
+no meio do fio). Nas fases sem contorno vermelho o fio aparece, mas não tem o
+que desfazer, como as Dúvidas.
+
 `--condicao sem-fio` tira a linha; o tempo com os dois em foco e perto continua
 medido.
 
@@ -166,7 +178,12 @@ medido.
 maior, com as duas cores, e vale **1,5 vez**. É o que os dados já diziam (as
 duplas que jogam perto passam mais) virando regra visível — com o preço
 natural de dois alvos juntos, que uma rajada mirada pega de uma vez. Cada Dúvida
-da turma que acerta o professor enche 0,5 do medidor.
+da turma que acerta o professor enche **0,05** do medidor. A primeira conta, 0,5,
+era a de uma ajuda rara, mas a turma é de toda hora: com os dois pilotos juntos
+foram uns 6 acertos da turma por segundo, e a 0,5 o medidor enchia a cada 3 s —
+o estudo em grupo não acabava nunca. A 0,05, juntos o tempo todo e acertando sem
+parar, ele enche em uns 30 s: a turma ajuda, e o medidor continua sendo o das
+ajudas.
 
 Na primeira ideia, duas Dúvidas que se encostassem no ar virariam uma só, mas a
 Dúvida sobe a 1.600 px/s e sai a cada 0,12 s: duas do mesmo instante quase nunca

@@ -39,6 +39,11 @@ public:
     /// 'quem'; e 'explicado' (de 0 a 1), o anel que se enche na cor 'corDeQuemExplica'.
     void Branco(const Player* quem, std::size_t cor, float resto, const Player* parceiro, float explicado,
                 std::size_t corDeQuemExplica);
+    /// O fio da explicacao (Juntos.h), so neste quadro: a linha de 'um' (aluno 1) a 'outro' (aluno 2),
+    /// cada metade na cor de um, grossa e pulsando.
+    void Fio(const Player* um, const Player* outro);
+    /// A turma (Juntos.h), so neste quadro: os pontinhos que ligam os dois, nas duas cores.
+    void Turma(const Player* um, const Player* outro);
 
     /// Um quadro: anda e redesenha tudo. 'foco': em quem a mira do professor esta presa (Papeis.h), -1
     /// se em ninguem. 'hitbox': a opcao da tela de Opcoes.
@@ -78,6 +83,11 @@ private:
         std::size_t corDeQuemExplica = 0;
     };
     void DesenharBrancos();
+    void DesenharJuntos();
+    const Player* mFioDe = nullptr;
+    const Player* mFioAte = nullptr;
+    const Player* mTurmaDe = nullptr;
+    const Player* mTurmaAte = nullptr;
     /// Um arco de 'fracao' de volta, a partir de cima e no sentido do relogio, com tres pixels de
     /// espessura em volta de 'raio'.
     void Arco(Vector2 centro, float raio, float fracao, SDL_Color cor);

@@ -49,6 +49,9 @@ TEST_CASE("Ajuda: as ajudas decisivas valem um terco do medidor, e as do dia a d
         CHECK(Ajuda::Pontos(t) > 0.0f);
         CHECK(Ajuda::Pontos(t) < decisiva);
     }
+    // A turma acerta varias vezes por segundo (uns 6, com os dois juntos): nem 20 s seguidos dela
+    // enchem o medidor, que continua sendo o das ajudas.
+    CHECK(Ajuda::kCapacidade / Ajuda::Pontos(Tipo::Turma) > 6.0f * 20.0f);
     // O premio vale a pena: as Duvidas em dobro, por um tempo.
     CHECK(Ajuda::kFatorDoEstudo > 1.0f);
     CHECK(Ajuda::kDuracaoDoEstudo > 0.0f);

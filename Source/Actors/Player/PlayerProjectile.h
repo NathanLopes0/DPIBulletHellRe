@@ -26,8 +26,9 @@ public:
     PlayerProjectile(class Scene* scene, class Actor* owner);
 
     /// A duvida de um aluno: o balao com o "?" na cor dele (0 o primeiro, 1 o segundo -
-    /// Ferramentas/gerar_duvida.py).
-    PlayerProjectile(class Scene* scene, class Actor* owner, size_t quem);
+    /// Ferramentas/gerar_duvida.py). 'daTurma': a Duvida dos dois juntos, de perto (Juntos.h) - o
+    /// balao da turma, maior, que vale Juntos::kFatorDaTurma.
+    PlayerProjectile(class Scene* scene, class Actor* owner, size_t quem, bool daTurma = false);
 
     /// O tiro com outra cara: o quadro 'quadro' da folha 'folha' (caminho em Assets, sem extensao),
     /// na 'escala', com o contorno 'contorno'.
@@ -56,6 +57,9 @@ public:
     /// Um numero que nenhum outro tiro da partida tem.
     [[nodiscard]] std::uint64_t Id() const { return mId; }
 
+    /// A Duvida da turma (requisitos-coop-2.md, D21): os dois perguntaram juntos, de perto.
+    [[nodiscard]] bool DaTurma() const { return mDaTurma; }
+
     /// Quem atirou: um Player, ou o Orientador. O registro da tentativa
     /// (Tentativas.h) separa os acertos de cada um por aqui.
     [[nodiscard]] Actor* Dono() const { return mOwner; }
@@ -78,6 +82,7 @@ public:
     bool DesfazPelaPrimeiraVez(const void* tiro) { return mDesfeitos.insert(tiro).second; }
 
 private:
+    bool mDaTurma = false;
 
     Actor* mOwner;
     std::uint64_t mId;

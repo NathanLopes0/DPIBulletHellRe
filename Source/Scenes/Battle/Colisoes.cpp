@@ -4,6 +4,8 @@
 
 #include "Colisoes.h"
 
+#include "../../Regras/Juntos.h"
+
 #include "EfeitosDaBatalha.h"
 #include "../../Actors/Player/Player.h"
 #include "../../Actors/Player/PlayerProjectile.h"
@@ -38,6 +40,7 @@ void Colisoes::Verificar(Boss* chefe, const std::vector<std::unique_ptr<BossProj
     // A ordem das regras importa: cada uma ve o que a anterior ja derrubou.
     Abrigo(doChefe);
     Escudo(doChefe);
+    Fio(chefe, doChefe);
     TiroDoChefeNoAluno(doChefe);
     TiroDoAlunoNosProjeteis(chefe, dosAlunos, doChefe);
     TiroDoAlunoNoChefe(dosAlunos);
@@ -69,6 +72,32 @@ void Colisoes::Escudo(const std::vector<std::unique_ptr<BossProjectile>>& doChef
             if (projetil->Abrigo() || projetil->Enfeite() || !projetil->Posto().empty()) continue;
             const auto* outro = projetil->GetComponent<CircleColliderComponent>();
             if (outro && PontoExtra::NoEscudo(centro, outro->GetCenter(), outro->GetRadius())) projetil->Kill();
+        }
+    }
+}
+
+void Colisoes::Fio(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile>>& doChefe) {
+    if (!mFio) return;
+    const auto [de, ate] = *mFio;
+    for (const auto& projetil : doChefe) {
+        if (projetil->GetState() != ActorState::Active) continue;
+        // So o que tem o contorno vermelho: a mesma regra de sempre do que se desfaz (Destrutivel.h).
+        if (!Destrutivel::Pode(projetil->Derrubavel(), projetil->Blindado(), projetil->Abrigo(), projetil->Enfeite())) continue;
+        if (!projetil->Posto().empty()) continue;
+        const auto* colisor = projetil->GetComponent<CircleColliderComponent>();
+        if (!colisor || !Juntos::Cruza(de, ate, colisor->GetCenter(), colisor->GetRadius())) continue;
+        if (!projetil->PrimeiroGolpeDoFio()) continue;
+        // A resistencia vale para o fio tambem: so o ultimo golpe desfaz.
+        if (!projetil->Golpear()) {
+            mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Acerto);
+            continue;
+        }
+        mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Derrubada);
+        mRegras.CortadoPeloFio(*projetil);
+        projetil->Kill();
+        if (chefe) {
+            chefe->OnProjetilDerrubado();
+            chefe->OnDerrubou(projetil.get());
         }
     }
 }

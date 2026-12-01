@@ -10,7 +10,8 @@ namespace Ajuda {
         switch (t) {
             case Tipo::Cobertura:  return 1.0f;
             case Tipo::Corte:      return 0.5f;
-            case Tipo::Turma:      return 0.5f;
+            // A turma acerta varias vezes por segundo: cada Duvida enche pouco (requisitos-coop-2.md, 2.5).
+            case Tipo::Turma:      return 0.05f;
             case Tipo::Sincronia:  return 3.0f;
             case Tipo::Explicacao: return 3.0f;
             case Tipo::Cadeado:    return 3.0f;

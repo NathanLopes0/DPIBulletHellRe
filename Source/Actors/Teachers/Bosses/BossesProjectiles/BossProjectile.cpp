@@ -39,6 +39,7 @@ void BossProjectile::Reset() {
     mPosto.clear();
 
     mGolpes = 0;
+    mGolpeadoPeloFio = false;
 
     if (auto* anim = GetComponent<DrawAnimatedComponent>()) {
         anim->SetColor(255, 255, 255);
@@ -53,6 +54,12 @@ bool BossProjectile::PrimeiraVezNoCaminhoDe(const size_t aluno) {
     const unsigned bit = 1u << aluno;
     if (mCaminhos & bit) return false;
     mCaminhos |= bit;
+    return true;
+}
+
+bool BossProjectile::PrimeiroGolpeDoFio() {
+    if (mGolpeadoPeloFio) return false;
+    mGolpeadoPeloFio = true;
     return true;
 }
 

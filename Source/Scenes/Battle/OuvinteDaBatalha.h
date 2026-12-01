@@ -77,6 +77,10 @@ public:
     /// Na dupla, 'quemExplicou' tirou 'explicado' do branco (D19), ou os dois de branco se lembraram
     /// juntos (D20): entao, um aviso para cada um.
     virtual void AoExplicar(Battle&, const Player& quemExplicou, const Player& explicado) {}
+    /// Na dupla, o fio da explicacao desfez uma questao (Juntos.h): e dos dois, que seguravam o foco.
+    virtual void AoCortarComOFio(Battle&) {}
+    /// Na dupla, uma Duvida da turma de 'aluno' acertou o professor, e ele ouviu (Juntos.h).
+    virtual void AoPerguntarEmTurma(Battle&, const Player& aluno) {}
 
     /// Na dupla, o aluno deu um sinal ao parceiro (Botao 3, Comunicacao.h). Conta mesmo que a
     /// condicao do experimento nao mostre o sinal.

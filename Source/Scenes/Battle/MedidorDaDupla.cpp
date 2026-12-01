@@ -35,8 +35,13 @@ MedidorDaDupla::MedidorDaDupla(Scene& cena, const int larguraDaTela, const int a
       mEsquerda((static_cast<float>(larguraDaTela) - kLargura) / 2.0f),
       mTopo(static_cast<float>(alturaDaTela - FaixaDaNota::kDoFundo) - kAcimaDaFaixa - kAltura) {}
 
-void MedidorDaDupla::Voar(const std::size_t quem, const Vector2 onde) {
-    mVoos.push_back(Voo{std::min<std::size_t>(quem, 1), onde, 0.0f});
+void MedidorDaDupla::Voar(const std::size_t quem, const Vector2 onde, const bool miuda) {
+    const std::size_t lado = std::min<std::size_t>(quem, 1);
+    if (miuda) {
+        if (mDesdeAMiuda[lado] < kEntreMiudas) return;
+        mDesdeAMiuda[lado] = 0.0f;
+    }
+    mVoos.push_back(Voo{lado, onde, 0.0f});
 }
 
 Vector2 MedidorDaDupla::Ponta(const std::size_t quem, const float fracao) const {
@@ -55,6 +60,7 @@ void MedidorDaDupla::Atualizar(const float deltaTime, const float ladoDo1, const
     }
     mLinhas->Limpar();
     mPulso += deltaTime;
+    for (float& d : mDesdeAMiuda) d += deltaTime;
     mLados[0] = std::clamp(ladoDo1, 0.0f, 1.0f);
     mLados[1] = std::clamp(ladoDo2, 0.0f, 1.0f);
 
