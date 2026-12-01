@@ -50,6 +50,11 @@ public:
 
     /// Se o tiro acertou 'alvo' em algum ponto do caminho deste quadro, e nao so onde parou.
     [[nodiscard]] bool Alcanca(const CircleColliderComponent& alvo) const;
+    /// O mesmo, contra um circulo que nao e de ator nenhum: o cadeado duplo, uma peca do cerco.
+    [[nodiscard]] bool AlcancaCirculo(Vector2 centro, float raio) const;
+    /// A pergunta foi gasta numa coisa que nao e ator (a marca do cadeado, a peca do cerco): some,
+    /// como quando acerta o professor.
+    void Gastar() { DeactivateProjectile(); }
     void OnUpdate(float deltaTime) override;
     [[nodiscard]] bool IsOffScreen() const override;
     void OnCollision(Actor* other) override;

@@ -81,6 +81,16 @@ public:
     virtual void AoCortarComOFio(Battle&) {}
     /// Na dupla, uma Duvida da turma de 'aluno' acertou o professor, e ele ouviu (Juntos.h).
     virtual void AoPerguntarEmTurma(Battle&, const Player& aluno) {}
+    /// Na dupla, o professor fechou o cadeado duplo (Cadeado.h): o aviso comecou.
+    virtual void AoFecharOCadeado(Battle&) {}
+    /// O cadeado acabou: 'aberto' a tempo, pelos dois, ou desfeito sem premio.
+    virtual void AoAcabarOCadeado(Battle&, bool aberto) {}
+    /// Na dupla, o professor chamou 'visado' para a prova oral (Cerco.h): o aviso comecou.
+    virtual void AoComecarOCerco(Battle&, const Player& visado) {}
+    /// Uma Duvida de 'aluno', o parceiro do visado, quebrou uma peca do cerco.
+    virtual void AoQuebrarOCerco(Battle&, const Player& aluno) {}
+    /// A prova oral acabou: 'saiu' pela brecha, ou o cerco fechou com 'visado' dentro.
+    virtual void AoAcabarOCerco(Battle&, const Player& visado, bool saiu) {}
 
     /// Na dupla, o aluno deu um sinal ao parceiro (Botao 3, Comunicacao.h). Conta mesmo que a
     /// condicao do experimento nao mostre o sinal.

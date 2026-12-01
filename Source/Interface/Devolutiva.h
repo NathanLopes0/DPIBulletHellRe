@@ -18,6 +18,8 @@ namespace Devolutiva {
 
     /// A causa de um acerto sofrido que nao foi um projetil: o aluno encostou no professor.
     inline const std::string kEsbarrao = "esbarrao";
+    /// A outra: na dupla, o cerco da prova oral fechou com o aluno dentro (Cerco.h).
+    inline const std::string kProvaOral = "prova oral";
 
     /// O que custou nota numa fase.
     struct Fase {

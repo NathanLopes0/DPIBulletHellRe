@@ -206,7 +206,19 @@ uma marca. Quem está livre também precisa perguntar.
   tempo em que não pontuou.
 
 A Dúvida que bate na metade do outro murcha, como a que bate num professor
-blindado: o sinal que o jogo já usa para "esta não conta".
+blindado: o sinal que o jogo já usa para "esta não conta". A que bate na própria
+metade já toda acesa também murcha: não há mais o que acender ali.
+
+Na implementação (`Regras/Cadeado.h`, `MomentosDaDupla`):
+
+- o cadeado é um círculo de `Cadeado::kFolga` (36 px) além do corpo do
+  professor, e fica entre as Dúvidas e ele: nas colisões, depois das Dúvidas que
+  desfazem questões e antes do acerto no professor. A metade é a do lado em que a
+  Dúvida chega, à esquerda ou à direita do centro dele;
+- as marcas acendem de baixo para cima, por fora do anel; por dentro, um arco
+  fino mostra o tempo que falta; em cima, o desenho de um cadeado;
+- o cadeado não fecha com o clone do professor em campo (dois corpos, um
+  cadeado só não faria sentido).
 
 ### 2.7 — A prova oral: o cerco (D23, D24)
 
@@ -229,12 +241,48 @@ brecha, o aluno sai por ela:
 precisa ir para baixo do cerco e perguntar para cima, e o visado precisa ir até a
 brecha. O resto da prova continua sendo desviar.
 
+Na implementação (`Regras/Cerco.h`, `MomentosDaDupla`):
+
+- **a roda inteira cabe no campo** (`Cerco::CentroNoCampo`). O aluno vive no
+  fundo do campo, e na primeira foto o cerco centrado nele tinha as peças de
+  baixo embaixo da faixa da nota, onde ninguém as alcança. O centro sobe (ou se
+  afasta da parede) o bastante para a roda caber, e o visado continua dentro;
+- no aviso, o cerco acompanha o visado: ninguém foge antes de ele valer;
+- a brecha é o setor da peça quebrada: o visado passa por ele, e as questões do
+  professor também entram por ele. Fora da brecha, a parede segura o visado
+  (`Cerco::kRaioDoCorpo`) antes das colisões de cada quadro;
+- **a prova se explica sozinha**: enquanto o cerco vale, o parceiro vê o Botão 1
+  piscando e uma seta tracejada até a peça de baixo mais perto dele; aberta a
+  brecha, o visado vê a seta até ela. É o pedido de quem testou o branco: o
+  jogador não pode ficar preso sem saber o que fazer;
+- o visado é quem está com a mira do professor (Papeis.h); com os dois
+  revezando, o do sorteio da fase;
+- se o visado vai parar fora sem brecha nenhuma (a troca de lugar do
+  intercâmbio), o cerco só some, sem prêmio nem castigo;
+- o cerco fechado custa `Cerco::kErros` (2) acertos de uma vez, com a causa
+  "prova oral" na devolutiva, e conta como um erro só para o branco.
+
+**O professor sem resposta** é um anel dourado em volta dele, que se esvazia em
+5 s, e um "×2" ao lado — ao lado, e não em cima: o professor vive no alto da tela,
+e em cima o "×2" saía dela. Ele não se soma ao estudo em grupo: com os dois
+valendo, cada Dúvida vale o dobro, e não o quádruplo.
+
 **Quando o cadeado e o cerco acontecem.** Um por fase, nas três fases regulares
 (nunca no exame), sorteado da semente da prova (Variacao.h): o cadeado na
 primeira fase, o cerco na segunda, e um dos dois na terceira, a partir dos 6 s da
 fase. Não acontecem no TCC (o Hugo tem o escudo dele), na INF 216 (o Lucas
 Ferreira mexe no próprio jogo) nem no tutorial. O aviso é o de sempre: o contorno
 do cadeado (ou do cerco) pisca meio segundo antes de valer.
+
+O instante é `Momentos::kComeco` (6 s) mais até `Momentos::kFolga` (3 s)
+sorteados, e cada volta da luta (ela volta à primeira fase depois da final)
+sorteia de novo. Quem decide quais matérias têm os momentos são as marcas que a
+matéria já tem em `materias.json` — `orientacao` (o TCC), `secreta` (a INF 216)
+e `tutorial` —, e não uma lista de códigos. O momento só começa com a luta
+correndo, os dois em campo e de cabeça fresca (ninguém de branco), o professor
+sozinho e descongelado, e nada valendo; senão, espera, quadro a quadro, até a
+fase acabar. O relógio da fase para com o professor congelado, como o da própria
+fase.
 
 `--condicao sem-cadeado` e `--condicao sem-cerco` tiram cada um; o resto da
 prova não muda.
@@ -305,8 +353,8 @@ e um commit próprio.
 1. **A sincronia como resposta** (D17) — `PontoExtra`, o anel em `DesenhoSobreOsAlunos`.
 2. **O medidor e o estudo em grupo** (D18) — `Regras/Ajuda.h`, alimentado pelo que já existe (cobertura, sincronia).
 3. **O branco e o explicar** (D19, D20) — `Regras/Branco.h`.
-4. **O fio e a turma** (D21) — `Regras/Fio.h`.
-5. **O cadeado e o cerco** (D22, D23, D24) — `Regras/Cadeado.h`, `Regras/Cerco.h`, e o plano dos momentos.
+4. **O fio e a turma** (D21) — `Regras/Juntos.h`.
+5. **O cadeado e o cerco** (D22, D23, D24) — `Regras/Cadeado.h`, `Regras/Cerco.h`, e o plano dos momentos (`Regras/Momentos.h`).
 6. **O piloto parceiro** (P7) — e a medição da dupla de novo.
 7. **O tutorial da dupla** (D25) e o manual.
 8. **A pesquisa** — o formato 6, as condições e `dados-das-tentativas.md`.

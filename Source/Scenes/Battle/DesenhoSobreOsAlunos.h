@@ -44,6 +44,10 @@ public:
     void Fio(const Player* um, const Player* outro);
     /// A turma (Juntos.h), so neste quadro: os pontinhos que ligam os dois, nas duas cores.
     void Turma(const Player* um, const Player* outro);
+    /// Uma seta, so neste quadro: de 'quem' ate 'alvo', tracejada e correndo para la, na cor da posicao
+    /// 'cor', e o botao 'botao' piscando em cima de 'quem' ('\0': nenhum). A prova oral mostra assim
+    /// ao parceiro onde perguntar, e ao visado por onde sair (requisitos-coop-2.md, 2.7).
+    void Seta(const Player* quem, Vector2 alvo, std::size_t cor, char botao);
 
     /// Um quadro: anda e redesenha tudo. 'foco': em quem a mira do professor esta presa (Papeis.h), -1
     /// se em ninguem. 'hitbox': a opcao da tela de Opcoes.
@@ -84,6 +88,14 @@ private:
     };
     void DesenharBrancos();
     void DesenharJuntos();
+    void DesenharSetas();
+    struct SetaNoQuadro {
+        const Player* quem = nullptr;
+        Vector2 alvo;
+        std::size_t cor = 0;
+        char botao = '\0';
+    };
+    std::vector<SetaNoQuadro> mSetas;
     const Player* mFioDe = nullptr;
     const Player* mFioAte = nullptr;
     const Player* mTurmaDe = nullptr;

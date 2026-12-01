@@ -32,6 +32,8 @@ namespace Experimento {
         Branco,      ///< na dupla, quem erra demais em pouco tempo da branco, e o parceiro explica
         Fio,         ///< na dupla, os dois em foco e perto: a linha entre eles desfaz o que a cruza
         Turma,       ///< na dupla, os dois de perto perguntam como turma: a Duvida maior, valendo mais
+        Cadeado,     ///< na dupla, o professor fecha o cadeado duplo, que cada um abre pela sua metade
+        Cerco,       ///< na dupla, a prova oral: o cerco que so o parceiro quebra
     };
 
     /// Todas, na ordem em que o nome da condicao as lista.
@@ -40,7 +42,7 @@ namespace Experimento {
                                    Mecanica::Sincronia, Mecanica::Valeu, Mecanica::Sinal,
                                    Mecanica::Toque, Mecanica::Titulos, Mecanica::Ajuste,
                                    Mecanica::Convite, Mecanica::Medidor, Mecanica::Branco,
-                                   Mecanica::Fio, Mecanica::Turma};
+                                   Mecanica::Fio, Mecanica::Turma, Mecanica::Cadeado, Mecanica::Cerco};
 
     /// O nome na linha de comando, sem o "sem-": "brilho", "cobertura"...
     const char* Nome(Mecanica m);

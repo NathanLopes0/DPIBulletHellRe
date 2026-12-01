@@ -34,6 +34,8 @@
 #include "../../Regras/Ajuste.h"
 #include "../../Regras/Ajuda.h"
 #include "../../Regras/Branco.h"
+#include "../../Regras/Cadeado.h"
+#include "../../Regras/Cerco.h"
 #include "../../Regras/Juntos.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
 
@@ -48,6 +50,7 @@ class RelogioDaFase;
 class EfeitosDaBatalha;
 class DesenhoSobreOsAlunos;
 class MedidorDaDupla;
+class MomentosDaDupla;
 class ExtraPointItem;
 class Orientador;
 class PausaDaBatalha;
@@ -209,6 +212,10 @@ public:
     /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto (Juntos.h).
     [[nodiscard]] bool NaTurma(const Player* quem) const;
 
+    /// O cadeado duplo e a prova oral (MomentosDaDupla.h): so na dupla, e so nas materias em que eles
+    /// cabem (Momentos::Cabem). Nada, fora disso.
+    [[nodiscard]] const MomentosDaDupla* MomentosEmCampo() const { return mMomentos.get(); }
+
     void EncerrarBatalha(bool aprovado);
 
     /// A nota da batalha em curso. Quem precisa dela e a maquina de estados do chefe, para decidir
@@ -244,6 +251,8 @@ private:
     void ProfessorAcertado(const PlayerProjectile& tiro, const CircleColliderComponent& corpo, bool ouviu) override;
     void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) override;
     void CortadoPeloFio(const BossProjectile& projetil) override;
+    bool CadeadoAcertado(const PlayerProjectile& tiro, std::size_t metade) override;
+    void PecaDoCercoQuebrada(const PlayerProjectile& tiro, int peca, Vector2 onde) override;
 
     // ---- Funções Auxiliares de Lógica Interna ----
     void CriarHUD();
@@ -366,6 +375,22 @@ private:
     void LigarOsDois();
     /// O centro do colisor do aluno, ou a posicao dele.
     [[nodiscard]] Vector2 CentroDoAluno(const Player* p) const;
+
+    // ---- O cadeado duplo, a prova oral e o professor sem resposta (requisitos-coop-2.md, 2.6 e 2.7) ----
+    std::unique_ptr<MomentosDaDupla> mMomentos;
+    /// Antes das colisoes: a parede do cerco no visado, e o cadeado e o cerco deste quadro para elas.
+    void PrepararOsMomentos();
+    /// Depois das colisoes: o tempo, os fins, o comeco do momento da fase e o desenho.
+    void AtualizarOsMomentos(float deltaTime);
+    /// Se um momento pode comecar agora: a luta em curso, os dois em campo e de cabeca fresca, um
+    /// professor so (sem o clone) e nada valendo.
+    [[nodiscard]] bool PodeComecarUmMomento() const;
+    void FecharOCadeado();
+    void ComecarOCerco();
+    void AcabarOCadeado(Cadeado::Fim fim);
+    void AcabarOCerco(Cerco::Fim fim);
+    /// O centro e o raio do cadeado: em volta do corpo do professor.
+    [[nodiscard]] std::pair<Vector2, float> CirculoDoCadeado() const;
 
     // ---- Ponteiros observadores do Boss e do Player, que vão estar dentro ----
     Boss* mChefe{};

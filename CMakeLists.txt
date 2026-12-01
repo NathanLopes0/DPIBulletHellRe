@@ -101,6 +101,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Branco.h
         Source/Regras/Juntos.cpp
         Source/Regras/Juntos.h
+        Source/Regras/Cadeado.cpp
+        Source/Regras/Cadeado.h
+        Source/Regras/Cerco.cpp
+        Source/Regras/Cerco.h
+        Source/Regras/Momentos.cpp
+        Source/Regras/Momentos.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp
@@ -264,6 +270,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/DesenhoSobreOsAlunos.cpp
         Source/Scenes/Battle/MedidorDaDupla.cpp
         Source/Scenes/Battle/MedidorDaDupla.h
+        Source/Scenes/Battle/MomentosDaDupla.cpp
+        Source/Scenes/Battle/MomentosDaDupla.h
         Source/Scenes/Battle/DesenhoSobreOsAlunos.h
         Source/Scenes/Battle/ContagemDaProva.cpp
         Source/Scenes/Battle/ContagemDaProva.h
@@ -685,6 +693,9 @@ add_executable(dpi_tests
         tests/test_ajuda.cpp
         tests/test_branco.cpp
         tests/test_juntos.cpp
+        tests/test_cadeado.cpp
+        tests/test_cerco.cpp
+        tests/test_momentos.cpp
         tests/test_raspao.cpp
         tests/test_papeis.cpp
         tests/test_destrutivel.cpp
@@ -751,6 +762,12 @@ add_executable(dpi_tests
         Source/Regras/Branco.h
         Source/Regras/Juntos.cpp
         Source/Regras/Juntos.h
+        Source/Regras/Cadeado.cpp
+        Source/Regras/Cadeado.h
+        Source/Regras/Cerco.cpp
+        Source/Regras/Cerco.h
+        Source/Regras/Momentos.cpp
+        Source/Regras/Momentos.h
         Source/Regras/Raspao.cpp
         Source/Regras/Raspao.h
         Source/Regras/Papeis.cpp

@@ -131,10 +131,14 @@ void PlayerProjectile::OnUpdate(float deltaTime) {
 }
 
 bool PlayerProjectile::Alcanca(const CircleColliderComponent& alvo) const {
+    if (!alvo.IsEnabled()) return false;
+    return AlcancaCirculo(alvo.GetCenter(), alvo.GetRadius());
+}
+
+bool PlayerProjectile::AlcancaCirculo(const Vector2 centro, const float raio) const {
     const auto* tiro = GetComponent<CircleColliderComponent>();
-    if (!tiro || !tiro->IsEnabled() || !alvo.IsEnabled()) return false;
-    return Acerto::NoCaminho(mTemCaminho ? mDe : GetPosition(), GetPosition(), alvo.GetCenter(),
-                             tiro->GetRadius() + alvo.GetRadius());
+    if (!tiro || !tiro->IsEnabled()) return false;
+    return Acerto::NoCaminho(mTemCaminho ? mDe : GetPosition(), GetPosition(), centro, tiro->GetRadius() + raio);
 }
 
 void PlayerProjectile::ActivateProjectile() {
