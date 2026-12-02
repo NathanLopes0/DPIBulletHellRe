@@ -49,6 +49,18 @@ namespace Matricula {
     /// Como a matricula aparece na tela e nos arquivos. Hoje e a propria canonica.
     std::string ParaExibir(const std::string& canonica);
 
+    /// Quantos digitos do fim ficam borrados quando a matricula e de OUTRO aluno.
+    inline constexpr int kDigitosBorrados = 2;
+    /// O que fica no lugar de cada um (U+2022, que as duas fontes do jogo desenham).
+    inline const char* kBorrado = "\u2022";
+
+    /// Como a matricula de OUTRO aluno aparece nas listas - os rankings, o rival da turma, a atracao
+    /// e o mural dos formados: os dois ultimos digitos borrados, "893••". No gabinete a matricula e a
+    /// unica identificacao, e quem copiava a do primeiro do ranking entrava na ficha dele. A do
+    /// proprio aluno, no alto da tela, continua inteira (ParaExibir). Uma matricula de ate dois
+    /// digitos fica toda borrada; o que nao e matricula (o visitante) passa como esta.
+    std::string ParaOutros(const std::string& canonica);
+
     /// O rotulo de quem escolheu jogar sem se identificar.
     inline const char* kVisitante = "visitante";
 }

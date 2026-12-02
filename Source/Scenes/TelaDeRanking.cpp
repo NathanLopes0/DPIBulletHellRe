@@ -19,6 +19,7 @@
 #include "../Curso/MateriasArquivo.h"
 #include "../Regras/Nota.h"
 #include "../Aluno/Ranking.h"
+#include "../Aluno/Matricula.h"
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
@@ -243,9 +244,12 @@ void TelaDeRanking::Redesenhar() {
         escrever(mNotaAtores[i],    temLinha ? ComDuasCasas(nota) : "");
 
         // Uma das duas colunas de nome fica vazia.
-        escrever(mMatriculaAtores[i], (temLinha && !duplas) ? linhas[i].matricula : "");
+        // As matriculas dos outros saem borradas (Matricula::ParaOutros): o ranking e publico.
+        escrever(mMatriculaAtores[i], (temLinha && !duplas) ? Matricula::ParaOutros(linhas[i].matricula) : "");
         escrever(mDuplaAtores[i],
-                 (temLinha && duplas) ? deDupla[i].um + kEntreOsDois + deDupla[i].dois : "");
+                 (temLinha && duplas)
+                     ? Matricula::ParaOutros(deDupla[i].um) + kEntreOsDois + Matricula::ParaOutros(deDupla[i].dois)
+                     : "");
 
         // So no geral: no ranking de uma materia a contagem seria sempre "1 de
         // 11" e nao diria nada. La, a coluna mostra a nota extra de quem tirou 100: "+37.5".
