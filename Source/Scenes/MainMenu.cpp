@@ -13,7 +13,7 @@
 #include "../Components/DrawComponents/DrawSpriteComponent.h"
 
 #include "../Motor/CaminhosArquivo.h"
-#include "../Regras/NatalArquivo.h"
+#include "TituloDeCena.h"
 #include "../Motor/Fontes.h"
 #include "TextoDeCena.h"
 
@@ -240,25 +240,11 @@ void MainMenu::LoadBackground() {
     AddActor(std::move(background));
 }
 void MainMenu::LoadTitle() {
-    auto title = std::make_unique<Actor>(this);
-    title->SetPosition(Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
-                                    static_cast<float>(mGame->GetWindowHeight()) / 2.2f));
-
-    const std::string imagem = Caminhos::Asset("DPIBHTitleMainMenu.png");
-    auto* desenho = title->AddComponent<DrawSpriteComponent>(imagem, 75);
-
-    // Em dezembro, o D de "DPI" de gorro (Natal.h). A imagem passa da borda de cima da tela: o
-    // gorro precisa saber que linha dela fica na borda, para nao sair cortado.
-    if (mGame->EmNatal()) {
-        const float escala = title->GetScale();
-        const float topoVisivel = escala > 0.0f
-            ? static_cast<float>(desenho->GetSpriteHeight()) / 2.0f - title->GetPosition().y / escala
-            : 0.0f;
-        if (const auto gorro = NatalArquivo::DoTitulo(imagem, std::max(0.0f, topoVisivel))) desenho->DefinirGorro(*gorro);
-    }
-
-    mTitleActor = title.get();
-    AddActor(std::move(title));
+    // Em pecas (TituloDeCena): em dezembro, o DPI desce e o D ganha o gorro.
+    const std::vector<DrawComponent*> pecas =
+        CriarTitulo(*this, Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
+                                   static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75);
+    mTitleActor = pecas.empty() ? nullptr : pecas.front()->GetOwner();
 }
 
 void MainMenu::CriarOpcoes() {

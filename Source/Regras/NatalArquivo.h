@@ -18,7 +18,7 @@ namespace NatalArquivo {
     /// abrir ou o quadro for transparente.
     std::optional<Natal::Gorro> DoProfessor(const std::string& caminho, int x, int y, int w, int h);
 
-    /// O gorro do titulo, na primeira letra da imagem inteira (Natal::NaPrimeiraLetra), com a linha
-    /// da imagem que fica na borda de cima da tela.
-    std::optional<Natal::Gorro> DoTitulo(const std::string& caminho, float topoVisivel);
+    /// O gorro de uma letra que e um quadro (x, y, w, h) da imagem (o titulo em pecas, TituloDeCena),
+    /// em pixels do quadro, com a linha do quadro que fica na borda de cima da tela.
+    std::optional<Natal::Gorro> NaLetra(const std::string& caminho, int x, int y, int w, int h, float topoVisivel);
 }

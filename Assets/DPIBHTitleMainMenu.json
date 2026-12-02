@@ -1,0 +1,48 @@
+{
+  "frames": [
+    {
+      "filename": "D",
+      "frame": {
+        "x": 232,
+        "y": 48,
+        "w": 184,
+        "h": 336
+      }
+    },
+    {
+      "filename": "P",
+      "frame": {
+        "x": 480,
+        "y": 48,
+        "w": 224,
+        "h": 336
+      }
+    },
+    {
+      "filename": "I",
+      "frame": {
+        "x": 744,
+        "y": 48,
+        "w": 240,
+        "h": 336
+      }
+    },
+    {
+      "filename": "BulletHell",
+      "frame": {
+        "x": 288,
+        "y": 480,
+        "w": 632,
+        "h": 128
+      }
+    }
+  ],
+  "meta": {
+    "image": "DPIBHTitleMainMenu.png",
+    "size": {
+      "w": 1200,
+      "h": 800
+    },
+    "gerado_por": "Ferramentas/gerar_titulo.py"
+  }
+}

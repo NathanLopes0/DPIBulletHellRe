@@ -1,0 +1,62 @@
+//
+// O titulo do menu em pecas: o D, o P, o I e o "Bullet Hell", cada um no seu lugar.
+//
+
+#include "Titulo.h"
+
+#include <algorithm>
+#include <limits>
+
+namespace Titulo {
+
+namespace {
+    /// A linha de cima: o quadro comeca na metade de cima da imagem.
+    bool EmCima(const Retangulo& q, const float altura) {
+        return q.y < altura / 2.0f;
+    }
+}
+
+std::vector<Colocada> Montar(const std::vector<Retangulo>& quadros, const float largura, const float altura,
+                             const bool natal) {
+    std::vector<Colocada> saida;
+    saida.reserve(quadros.size());
+    for (const Retangulo& q : quadros) {
+        saida.push_back({q.x + q.w / 2.0f - largura / 2.0f, q.y + q.h / 2.0f - altura / 2.0f, 1.0f});
+    }
+    if (!natal) return saida;
+
+    // A caixa da linha de cima: ela encolhe em volta do meio dela e o topo desce.
+    float esquerda = std::numeric_limits<float>::max(), direita = std::numeric_limits<float>::lowest();
+    float topo = std::numeric_limits<float>::max();
+    for (const Retangulo& q : quadros) {
+        if (!EmCima(q, altura)) continue;
+        esquerda = std::min(esquerda, q.x);
+        direita = std::max(direita, q.x + q.w);
+        topo = std::min(topo, q.y);
+    }
+    if (esquerda > direita) return saida;
+    const float meio = (esquerda + direita) / 2.0f;
+    const float topoNovo = topo + kDescidaNoNatal;
+
+    for (size_t i = 0; i < quadros.size(); ++i) {
+        const Retangulo& q = quadros[i];
+        if (!EmCima(q, altura)) continue;
+        const float cx = q.x + q.w / 2.0f;
+        const float cy = q.y + q.h / 2.0f;
+        saida[i].x = meio + (cx - meio) * kEscalaNoNatal - largura / 2.0f;
+        saida[i].y = topoNovo + (cy - topo) * kEscalaNoNatal - altura / 2.0f;
+        saida[i].escala = kEscalaNoNatal;
+    }
+    return saida;
+}
+
+size_t PrimeiraLetra(const std::vector<Retangulo>& quadros, const float altura) {
+    size_t melhor = quadros.size();
+    for (size_t i = 0; i < quadros.size(); ++i) {
+        if (!EmCima(quadros[i], altura)) continue;
+        if (melhor == quadros.size() || quadros[i].x < quadros[melhor].x) melhor = i;
+    }
+    return melhor;
+}
+
+}

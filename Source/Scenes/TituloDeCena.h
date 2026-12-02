@@ -1,0 +1,18 @@
+//
+// O titulo "DPI Bullet Hell" das telas de menu, em pecas.
+//
+
+#pragma once
+
+#include <vector>
+
+#include "../Motor/Math.h"
+
+class Scene;
+class DrawComponent;
+
+/// Poe o titulo na cena com o meio da imagem em 'centro': um ator por quadro (o D, o P, o I e o
+/// "Bullet Hell", Interface/Titulo.h), para as letras poderem se mexer sozinhas. Em dezembro a linha
+/// do DPI desce e o D ganha o gorro (Natal.h). Devolve os desenhos, para quem precisa acende-los e
+/// apaga-los juntos (a Atracao). Sem o arquivo dos quadros, a imagem inteira, como antes.
+std::vector<DrawComponent*> CriarTitulo(Scene& cena, const Vector2& centro, int ordem);
