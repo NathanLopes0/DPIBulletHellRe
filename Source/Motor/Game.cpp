@@ -42,6 +42,8 @@
 #include "../Actors/Actor.h"
 
 #include "CaminhosArquivo.h"
+#include "Relogio.h"
+#include "../Regras/Natal.h"
 #include "ConfiguracaoArquivo.h"
 
 Game::Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabinete,
@@ -78,6 +80,8 @@ bool Game::Initialize() {
         SDL_Log("EXPERIMENTO: condicao %s.", mCondicao.Nome().c_str());
     }
     if (mSimulacao.Ativa()) SDL_Log("SIMULACAO: o jogo esta rodando com parametros de simulacao.");
+    mEmNatal = ::Natal::Ativo(Relogio::Mes(std::time(nullptr)), mSimulacao.natal, mSimulacao.Ativa());
+    if (mEmNatal) SDL_Log("NATAL: os professores estao de gorro, e neva na selecao de fases.");
 
     // O joystick e o encoder do painel, quando ele nao se apresenta como teclado (Manches.h). Sem
     // foco ele continua valendo: no gabinete, nao ha quem clique de volta na janela.

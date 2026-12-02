@@ -16,6 +16,8 @@
 #include "../Curso/MapaDaGrade.h"
 #include "PainelDeMenu.h"
 #include "Battle/LeitorDoMenu.h"
+#include "../Regras/Natal.h"
+#include <optional>
 
 class DrawAnimatedComponent;
 class DrawCaixaComponent;
@@ -203,6 +205,14 @@ private:
     void ComecarAFesta(int materia, bool soOCarimbo = false);
     void AtualizarAFesta(float deltaTime);
     DrawLinhasComponent* mFesta = nullptr;
+
+    // ---- A neve de dezembro (Natal.h) ----
+    /// Por cima da foto do corredor e do veu, por baixo das ligacoes e dos cartoes: nao cobre texto.
+    static constexpr int kOrdemDaNeve = 50;
+    std::optional<Natal::Neve> mNeve;
+    DrawLinhasComponent* mDesenhoDaNeve = nullptr;
+    void CriarANeve();
+    void DesenharANeve();
     StageSelectButton* mBotaoDaFesta = nullptr;
     size_t mNoDaFesta = 0;
     float mTempoDaFesta = -1.0f;

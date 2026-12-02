@@ -93,6 +93,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Aluno/Boletim.h
         Source/Regras/Nota.cpp
         Source/Regras/Nota.h
+        Source/Regras/Natal.cpp
+        Source/Regras/Natal.h
+        Source/Regras/NatalArquivo.cpp
+        Source/Regras/NatalArquivo.h
         Source/Regras/ContaDaNota.cpp
         Source/Regras/ContaDaNota.h
         Source/Regras/PontoExtra.cpp
@@ -691,6 +695,7 @@ add_executable(dpi_tests
         tests/test_progresso.cpp
         tests/test_boletim.cpp
         tests/test_nota.cpp
+        tests/test_natal.cpp
         tests/test_ponto_extra.cpp
         tests/test_ajuda.cpp
         tests/test_branco.cpp
@@ -755,6 +760,8 @@ add_executable(dpi_tests
         Source/Aluno/Boletim.h
         Source/Regras/Nota.cpp
         Source/Regras/Nota.h
+        Source/Regras/Natal.cpp
+        Source/Regras/Natal.h
         Source/Regras/ContaDaNota.cpp
         Source/Regras/ContaDaNota.h
         Source/Regras/PontoExtra.cpp

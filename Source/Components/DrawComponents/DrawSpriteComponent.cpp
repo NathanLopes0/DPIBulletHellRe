@@ -7,6 +7,8 @@
 #include "../../Scenes/Scene.h"
 #include "../../Actors/Actor.h"
 #include "../../Motor/Game.h"
+#include "../../Motor/CaminhosArquivo.h"
+#include "../../Regras/NatalArquivo.h"
 
 // Construtor quando você quer especificar o tamanho da imagem.
 DrawSpriteComponent::DrawSpriteComponent(class Actor *owner, const std::string &texturePath, const int width, const int height, const int drawOrder)
@@ -15,6 +17,7 @@ DrawSpriteComponent::DrawSpriteComponent(class Actor *owner, const std::string &
         mHeight(height)
 {
     mSpriteSheetSurface = GetScene()->GetGame()->LoadTexture(texturePath);
+    PrepararGorro(texturePath);
 }
 
 // Construtor quando você quer usar o tamanho original da imagem.
@@ -27,6 +30,7 @@ DrawSpriteComponent::DrawSpriteComponent(Actor *owner, const std::string &textur
     if (mSpriteSheetSurface) {
         SDL_QueryTexture(mSpriteSheetSurface, nullptr, nullptr, &mWidth, &mHeight);
     }
+    PrepararGorro(texturePath);
 }
 
 void DrawSpriteComponent::Draw(SDL_Renderer *renderer)
@@ -53,6 +57,61 @@ void DrawSpriteComponent::Draw(SDL_Renderer *renderer)
 
     SDL_RenderCopyEx(renderer, mSpriteSheetSurface, &srcrect, &dstrect,
                      0.0, nullptr, flipflag);
+
+    DesenharGorro(renderer, srcrect, dstrect, 0.0, flipflag == SDL_FLIP_HORIZONTAL);
+}
+
+void DrawSpriteComponent::DefinirGorro(const Natal::Gorro& gorro) {
+    mGorroDefinido = gorro;
+}
+
+void DrawSpriteComponent::PrepararGorro(const std::string& caminho) {
+    mFolhaDoGorro.clear();
+    mQuadroDoGorro = SDL_Rect{-1, -1, 0, 0};
+    mGorroDoQuadro.reset();
+    if (GetScene()->GetGame()->EmNatal() && Natal::FolhaDeProfessor(caminho)) mFolhaDoGorro = caminho;
+}
+
+void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_Rect& destino,
+                                        const double angulo, const bool espelhado) {
+    if (mFolhaDoGorro.empty() && !mGorroDefinido) return;
+
+    std::optional<Natal::Gorro> gorro = mGorroDefinido;
+    if (!gorro) {
+        // O quadro mudou: pergunta onde fica a cabeca nele (lido uma vez por quadro, NatalArquivo).
+        if (quadro.x != mQuadroDoGorro.x || quadro.y != mQuadroDoGorro.y || quadro.w != mQuadroDoGorro.w ||
+            quadro.h != mQuadroDoGorro.h) {
+            mQuadroDoGorro = quadro;
+            mGorroDoQuadro = NatalArquivo::DoProfessor(mFolhaDoGorro, quadro.x, quadro.y, quadro.w, quadro.h);
+        }
+        gorro = mGorroDoQuadro;
+    }
+    if (!gorro) return;
+
+    if (!mTexturaDoGorro) mTexturaDoGorro = GetScene()->GetGame()->LoadTexture(Caminhos::Asset(Natal::kFolhaDoGorro));
+    if (!mTexturaDoGorro) return;
+    int largura = 0, altura = 0;
+    SDL_QueryTexture(mTexturaDoGorro, nullptr, nullptr, &largura, &altura);
+
+    Natal::Desenho desenho;
+    desenho.x = static_cast<float>(destino.x);
+    desenho.y = static_cast<float>(destino.y);
+    desenho.w = static_cast<float>(destino.w);
+    desenho.h = static_cast<float>(destino.h);
+    desenho.larguraDoQuadro = static_cast<float>(quadro.w);
+    desenho.angulo = angulo;
+    desenho.espelhado = espelhado;
+    const Natal::NaTelaDoGorro r = Natal::NaTela(*gorro, desenho, largura, altura);
+
+    // O gorro segue a cor e a transparencia do desenho: o professor congelado, sumindo ou piscando.
+    Uint8 alfa = 255;
+    if (mSpriteSheetSurface) SDL_GetTextureAlphaMod(mSpriteSheetSurface, &alfa);
+    Daltonizar::Tinto(mTexturaDoGorro, mColorR, mColorG, mColorB);
+    SDL_SetTextureAlphaMod(mTexturaDoGorro, alfa);
+
+    const SDL_Rect onde{r.x, r.y, r.w, r.h};
+    const SDL_Point pivo{r.pivoX, r.pivoY};
+    SDL_RenderCopyEx(renderer, mTexturaDoGorro, nullptr, &onde, r.angulo, &pivo, SDL_FLIP_NONE);
 }
 
 void DrawSpriteComponent::SetColor(Uint8 red, Uint8 green, Uint8 blue) {

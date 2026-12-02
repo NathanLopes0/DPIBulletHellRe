@@ -232,6 +232,8 @@ namespace Simulacao {
             }
             else if (a == "--fotos-em") { valor(c.pastaDasFotos); }
             else if (a == "--dificil") { c.dificil = true; }
+            else if (a == "--natal") { c.natal = true; }
+            else if (a == "--sem-natal") { c.natal = false; }
             else if (a == "--ajuste") {
                 unsigned n = 0;
                 if (!valor(v)) continue;

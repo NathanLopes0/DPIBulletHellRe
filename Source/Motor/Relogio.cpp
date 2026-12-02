@@ -31,4 +31,15 @@ std::string Agora() {
     return Formatar(std::time(nullptr));
 }
 
+int Mes(const std::time_t instante) {
+
+    std::tm local{};
+#ifdef _WIN32
+    if (localtime_s(&local, &instante) != 0) return 0;
+#else
+    if (localtime_r(&instante, &local) == nullptr) return 0;
+#endif
+    return local.tm_mon + 1;
+}
+
 }
