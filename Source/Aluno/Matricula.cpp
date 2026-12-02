@@ -4,6 +4,8 @@
 
 #include "Matricula.h"
 
+#include <algorithm>
+
 namespace {
 
     bool EhDigito(const char c) { return c >= '0' && c <= '9'; }
@@ -102,6 +104,17 @@ std::string Apagar(const std::string& atual) {
 
 std::string ParaExibir(const std::string& canonica) {
     return canonica;
+}
+
+std::string ParaOutros(const std::string& canonica) {
+    if (canonica.empty()) return canonica;
+    for (const char c : canonica) {
+        if (c < '0' || c > '9') return canonica;
+    }
+    const size_t borrados = std::min(canonica.size(), static_cast<size_t>(kDigitosBorrados));
+    std::string exibida = canonica.substr(0, canonica.size() - borrados);
+    for (size_t i = 0; i < borrados; ++i) exibida += kBorrado;
+    return exibida;
 }
 
 }

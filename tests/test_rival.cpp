@@ -4,6 +4,7 @@
 
 #include "doctest.h"
 #include "../Source/Aluno/Rival.h"
+#include "../Source/Aluno/Matricula.h"
 
 using namespace Rival;
 
@@ -72,12 +73,12 @@ TEST_CASE("rival: os colegas saem do ranking sem o proprio aluno") {
     solo[1].matricula = "2"; solo[1].nota = 70.0f;
     const auto c = DoRanking(solo, "1");
     REQUIRE(c.size() == 1);
-    CHECK(c[0].quem == "2");
+    CHECK(c[0].quem == Matricula::ParaOutros("2"));
 
     std::vector<Ranking::LinhaDeDupla> duplas(2);
     duplas[0].um = "1"; duplas[0].dois = "2"; duplas[0].nota = 80.0f;
     duplas[1].um = "3"; duplas[1].dois = "4"; duplas[1].nota = 70.0f;
     const auto d = DoRanking(duplas, "2", "1");
     REQUIRE(d.size() == 1);
-    CHECK(d[0].quem == "3 + 4");
+    CHECK(d[0].quem == Matricula::ParaOutros("3") + " + " + Matricula::ParaOutros("4"));
 }

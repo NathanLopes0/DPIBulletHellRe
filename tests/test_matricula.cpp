@@ -186,3 +186,17 @@ TEST_CASE("Matricula: ParaExibir devolve a canonica") {
     CHECK(Matricula::ParaExibir("89384") == "89384");
     CHECK(Matricula::ParaExibir(Validar("089384").canonica) == "89384");
 }
+
+TEST_CASE("Matricula: a dos outros aparece com os dois ultimos digitos borrados") {
+    const std::string b = Matricula::kBorrado;
+    CHECK(Matricula::ParaOutros("89384") == "893" + b + b);
+    CHECK(Matricula::ParaOutros("115849") == "1158" + b + b);
+    // A propria continua inteira.
+    CHECK(Matricula::ParaExibir("89384") == "89384");
+    // Curta demais: toda borrada, sem sobrar digito.
+    CHECK(Matricula::ParaOutros("12") == b + b);
+    CHECK(Matricula::ParaOutros("7") == b);
+    // O que nao e matricula passa como esta.
+    CHECK(Matricula::ParaOutros(Matricula::kVisitante) == Matricula::kVisitante);
+    CHECK(Matricula::ParaOutros("").empty());
+}

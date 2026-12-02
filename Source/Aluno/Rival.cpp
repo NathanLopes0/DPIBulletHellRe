@@ -3,6 +3,7 @@
 //
 
 #include "Rival.h"
+#include "Matricula.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -132,7 +133,8 @@ Turma DaTurma(const std::vector<Exportacao::FichaDeAluno>& fichas, const int mat
 
 std::vector<Colega> DoRanking(const std::vector<Ranking::Linha>& linhas, const std::string& eu) {
     std::vector<Colega> out;
-    for (const auto& l : linhas) if (l.matricula != eu) out.push_back({l.matricula, l.nota});
+    // O colega aparece borrado: o nome dele e so para ler (Matricula::ParaOutros).
+    for (const auto& l : linhas) if (l.matricula != eu) out.push_back({Matricula::ParaOutros(l.matricula), l.nota});
     return out;
 }
 
@@ -141,7 +143,7 @@ std::vector<Colega> DoRanking(const std::vector<Ranking::LinhaDeDupla>& linhas, 
     std::vector<Colega> out;
     for (const auto& l : linhas) {
         const bool nos = (l.um == um && l.dois == dois) || (l.um == dois && l.dois == um);
-        if (!nos) out.push_back({l.um + " + " + l.dois, l.nota});
+        if (!nos) out.push_back({Matricula::ParaOutros(l.um) + " + " + Matricula::ParaOutros(l.dois), l.nota});
     }
     return out;
 }

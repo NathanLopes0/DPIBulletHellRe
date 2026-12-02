@@ -150,11 +150,11 @@ Atracao::Cartaz Atracao::CriarMelhores(const std::vector<Exportacao::FichaDeAlun
         if (dupla) {
             Avatar(cartaz, dados, l.um, Vector2(largura * 0.30f, y), formatura);
             Avatar(cartaz, dados, l.dois, Vector2(largura * 0.335f, y), formatura);
-            cartaz.push_back(Texto(Matricula::ParaExibir(l.um) + " + " + Matricula::ParaExibir(l.dois),
+            cartaz.push_back(Texto(Matricula::ParaOutros(l.um) + " + " + Matricula::ParaOutros(l.dois),
                                    largura * 0.50f, y, 30, 420, Color::White));
         } else {
             Avatar(cartaz, dados, l.um, Vector2(largura * 0.375f, y), formatura);
-            cartaz.push_back(Texto(Matricula::ParaExibir(l.um), largura * 0.50f, y, 32, 240, Color::White));
+            cartaz.push_back(Texto(Matricula::ParaOutros(l.um), largura * 0.50f, y, 32, 240, Color::White));
         }
         // Sem dourado por nota cheia aqui, e sem verde de aprovacao.
         cartaz.push_back(Texto(ComDuasCasas(l.nota), largura * (dupla ? 0.69f : 0.64f), y, 32, 200,
@@ -228,7 +228,7 @@ Atracao::Cartaz Atracao::CriarMural(const std::vector<Exportacao::FichaDeAluno>&
             AddActor(std::move(ator));
             break;
         }
-        cartaz.push_back(Texto(Matricula::ParaExibir(f.matricula), x, y + 78.0f, 26, 230, Color::White));
+        cartaz.push_back(Texto(Matricula::ParaOutros(f.matricula), x, y + 78.0f, 26, 230, Color::White));
         const std::string data = Mural::Data(f.quando);
         if (!data.empty()) cartaz.push_back(Texto(data, x, y + 106.0f, 20, 230, Color::LightBlue));
     }
