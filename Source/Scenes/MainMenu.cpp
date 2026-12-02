@@ -13,9 +13,11 @@
 #include "../Components/DrawComponents/DrawSpriteComponent.h"
 
 #include "../Motor/CaminhosArquivo.h"
+#include "../Regras/NatalArquivo.h"
 #include "../Motor/Fontes.h"
 #include "TextoDeCena.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace {
@@ -242,7 +244,18 @@ void MainMenu::LoadTitle() {
     title->SetPosition(Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
                                     static_cast<float>(mGame->GetWindowHeight()) / 2.2f));
 
-    title->AddComponent<DrawSpriteComponent>(Caminhos::Asset("DPIBHTitleMainMenu.png"), 75);
+    const std::string imagem = Caminhos::Asset("DPIBHTitleMainMenu.png");
+    auto* desenho = title->AddComponent<DrawSpriteComponent>(imagem, 75);
+
+    // Em dezembro, o D de "DPI" de gorro (Natal.h). A imagem passa da borda de cima da tela: o
+    // gorro precisa saber que linha dela fica na borda, para nao sair cortado.
+    if (mGame->EmNatal()) {
+        const float escala = title->GetScale();
+        const float topoVisivel = escala > 0.0f
+            ? static_cast<float>(desenho->GetSpriteHeight()) / 2.0f - title->GetPosition().y / escala
+            : 0.0f;
+        if (const auto gorro = NatalArquivo::DoTitulo(imagem, std::max(0.0f, topoVisivel))) desenho->DefinirGorro(*gorro);
+    }
 
     mTitleActor = title.get();
     AddActor(std::move(title));

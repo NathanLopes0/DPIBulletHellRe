@@ -83,6 +83,12 @@ namespace Simulacao {
         int pausaNoQuadro = -1;       ///< --pausa-em: a pausa abre neste quadro
         int focoNoQuadro = -1;        ///< --foco-em: a janela perde o foco neste quadro
 
+        // ---- O enfeite ----
+        /// --natal / --sem-natal: o enfeite de dezembro (Natal.h) ligado ou desligado em qualquer mes.
+        /// Nao conta em Ativa(): da para jogar com ele. Sem nenhum, ele liga em dezembro, menos na
+        /// simulacao.
+        std::optional<bool> natal;
+
         /// Algum parametro de simulacao veio? So para o log de quem abriu o jogo.
         [[nodiscard]] bool Ativa() const;
     };

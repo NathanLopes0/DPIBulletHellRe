@@ -58,6 +58,7 @@ StageSelect::StageSelect(Game *game) : Scene(game, SceneType::StageSelect)
 void StageSelect::Load() {
 
     CriarFundoDoCorredor(*this);
+    if (mGame->EmNatal()) CriarANeve();
     mFichas = FichaArquivo::TodasAsFichas(Materias::Carregadas());
     CreateStageButtons();
     CriarLigacoes();          // depois dos botoes: as linhas saem das posicoes deles
@@ -870,9 +871,39 @@ size_t StageSelect::HandleSelectedChange(const Uint8 *keyState, const size_t cur
     return currSelected;
 }
 
+void StageSelect::CriarANeve() {
+    const auto largura = static_cast<float>(mGame->GetWindowWidth());
+    const auto altura = static_cast<float>(mGame->GetWindowHeight());
+    // Na simulacao, a mesma neve toda vez, para as fotos se repetirem; no jogo, uma nova a cada visita.
+    const std::uint32_t semente = mGame->ConfiguracaoDaSimulacao().Ativa() ? 2512u : SDL_GetTicks() ^ 0x2512u;
+    mNeve.emplace(largura, altura, Natal::FlocosPara(largura, altura), semente);
+
+    auto ator = std::make_unique<Actor>(this);
+    mDesenhoDaNeve = ator->AddComponent<DrawLinhasComponent>(kOrdemDaNeve);
+    AddActor(std::move(ator));
+    DesenharANeve();
+}
+
+void StageSelect::DesenharANeve() {
+    if (!mNeve || !mDesenhoDaNeve) return;
+    mDesenhoDaNeve->Limpar();
+    for (const Natal::Neve::Floco& f : mNeve->Flocos()) {
+        // Quadrados inteiros, como o resto da pixel art.
+        const float lado = std::round(f.lado);
+        const float x = std::round(f.X());
+        const float y = std::round(f.y);
+        mDesenhoDaNeve->Preencher(Vector2(x, y), Vector2(x + lado, y + lado),
+                                  SDL_Color{255, 255, 255, static_cast<Uint8>(std::clamp(f.luz, 0.0f, 255.0f))});
+    }
+}
+
 void StageSelect::OnUpdate(float deltaTime) {
 
     if(mInputTimer < INPUT_DELAY) mInputTimer += deltaTime;
+    if (mNeve) {
+        mNeve->Atualizar(deltaTime);
+        DesenharANeve();
+    }
     AtualizarAsLigacoes(deltaTime);
 
     // O que pede atencao pisca: o selo "MATRICULAS ABERTAS" e o botao de comprar aceso.

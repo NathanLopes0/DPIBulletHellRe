@@ -25,6 +25,17 @@ TEST_CASE("Simulacao: sem parametros, o jogo de sempre") {
     CHECK_FALSE(Ler({"--arcade", "--ociosidade", "30", "--condicao", "sem-brilho"}).Ativa());
 }
 
+TEST_CASE("Simulacao: o enfeite de dezembro se liga e desliga, sem virar simulacao") {
+    CHECK_FALSE(Ler({}).natal.has_value());
+    const Configuracao liga = Ler({"--natal"});
+    REQUIRE(liga.natal.has_value());
+    CHECK(*liga.natal);
+    CHECK_FALSE(liga.Ativa());
+    const Configuracao desliga = Ler({"--sem-natal"});
+    REQUIRE(desliga.natal.has_value());
+    CHECK_FALSE(*desliga.natal);
+}
+
 TEST_CASE("Simulacao: a linha da medicao se le inteira") {
     std::vector<std::string> problemas;
     const Configuracao c = Ler({"--batalha", "10", "--jogadores", "2", "--orientador", "INF213", "--dificil",

@@ -32,6 +32,7 @@ void DrawAnimatedComponent::LoadSpriteSheet(const std::string& texturePath, cons
     // Load sprite sheet texture.
     mSpriteSheetSurface = mOwner->GetScene()->GetGame()->LoadTexture(texturePath);
     mCaminhoDaFolha = texturePath;
+    PrepararGorro(texturePath);
     mSilhueta = nullptr;
     mSilhuetaTentada = false;
 
@@ -117,6 +118,8 @@ void DrawAnimatedComponent::Draw(SDL_Renderer *renderer) {
         // MRotation e guardado em radianos; SDL_RenderCopyEx espera graus.
         SDL_RenderCopyEx(renderer, mSpriteSheetSurface, &clipRect, &renderQuad,
                          -Math::ToDegrees(mOwner->GetRotation()), nullptr, flip);
+
+        DesenharGorro(renderer, clipRect, renderQuad, angulo, false);
     }
 }
 

@@ -146,6 +146,10 @@ public:
     /// O jogo rodando sozinho, para medir e fotografar (Simulacao.h): vazia, o jogo de sempre.
     [[nodiscard]] const Simulacao::Configuracao& ConfiguracaoDaSimulacao() const { return mSimulacao; }
 
+    /// O enfeite de dezembro (Regras/Natal.h): os professores de gorro e a neve na selecao de fases.
+    /// Decidido uma vez, ao abrir o jogo.
+    [[nodiscard]] bool EmNatal() const { return mEmNatal; }
+
     /// Quantos quadros ja foram desenhados. E o relogio do roteiro de teclas, das fotos e do fim
     /// forcado da simulacao.
     [[nodiscard]] int Quadro() const { return mQuadro; }
@@ -415,6 +419,7 @@ private:
 
     // ---- A simulacao (Simulacao.h) ----
     Simulacao::Configuracao mSimulacao;
+    bool mEmNatal = false;
     int mQuadro = 0;
     /// O teclado de verdade, com as teclas do roteiro apertadas por cima.
     std::vector<Uint8> mTecladoDoRoteiro;

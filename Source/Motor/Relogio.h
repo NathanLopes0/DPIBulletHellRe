@@ -15,4 +15,7 @@ namespace Relogio {
     std::string Formatar(std::time_t instante);
 
     std::string Agora();
+
+    /// O mes do instante, de 1 a 12, em hora local; 0 se o relogio do sistema nao responder.
+    int Mes(std::time_t instante);
 }
