@@ -633,10 +633,6 @@ namespace HudHostil {
         return UltimoCliqueDoVolume(r, de) + r.volta + r.fecha + r.respiro;
     }
 
-    bool MostraADica(const int volume, const bool menuAberto, const float desdeOMenu) {
-        return volume >= kVolumeMaximo && !menuAberto && desdeOMenu >= kDicaDaPausa;
-    }
-
     // ---- A pausa de verdade: o aluno desfaz, mas nao tudo ----
 
     GrausDaCamera GrausDe(const OpcoesDaCamera& o) {
@@ -655,7 +651,8 @@ namespace HudHostil {
     }
 
     int PisoDoVolume(const int doProfessor) {
-        return std::min(doProfessor, kPisoDoVolume);
+        // Enquanto ele nao subiu, nao ha nada a desfazer: o piso e o proprio volume dele.
+        return doProfessor <= kVolumeDeSempre ? doProfessor : kPisoDoVolume;
     }
 
     namespace {

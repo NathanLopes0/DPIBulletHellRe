@@ -253,12 +253,6 @@ private:
     /// O menu dele (HudHostil::MenuDaMusica): o jogo pausa, e ele sobe o volume ate 10.
     void AtualizarOMenuDaMusica(float te, float deltaTime);
     void FecharOMenuDaMusica();
-    /// A dica, se o aluno nao acha a saida: o simbolo da pausa piscando, e o botao dela.
-    void MostrarADica();
-    /// A pausa de verdade abriu: a dica ja foi seguida, e nao fica por tras da placa nem da contagem
-    /// da volta. Quando a luta volta, MostrarADica decide de novo.
-    void EsconderADica();
-    bool mDicaAcesa = false;
     void DesmontarAMusica();
     /// A musica da batalha no volume 'fator' (Battle::DefinirVolumeDaMusica), se mudou.
     void AplicarOVolume(float fator);
@@ -293,16 +287,14 @@ private:
     int mMenusDaMusica = 0;
     float mMenuDaMusicaAbriu = 0.0f;
     int mVolumeQuandoAbriu = HudHostil::kVolumeDeSempre;
-    /// Segundos de jogo desde que o menu dele fechou (a dica), e desde que o aluno mexeu no volume
-    /// (o segundo menu espera ele jogar um pouco no volume novo).
-    float mDesdeOMenuDaMusica = 0.0f;
+    /// Segundos de jogo desde que o aluno mexeu no volume (o segundo menu espera ele jogar um pouco
+    /// no volume novo).
     float mDesdeQueOAlunoMexeu = 0.0f;
     /// Onde cada aluno estava quando o menu abriu: o jogo pausou, e ele fica ali.
     std::vector<Vector2> mAlunosNoMenu;
     std::unique_ptr<PainelDeMenu> mPausaDaMusica;
     /// O numero ao lado da barra, no menu dele (por cima do painel).
     class Actor* mNumeroDaMusica = nullptr;
-    std::vector<EtiquetaDeCodigo*> mEtiquetasDaMusica;
 
     // ---- A pausa de verdade: o aluno desfaz o que ele mexeu, mas nao tudo ----
 
@@ -318,7 +310,6 @@ private:
         [[nodiscard]] std::string TituloDe(int /*linha*/) const override { return HudHostil::kTituloDasOpcoes; }
         [[nodiscard]] std::vector<Linha> OpcoesDe(int /*linha*/) const override { return mF.OpcoesDaPausaDeVerdade(); }
         Resposta Ajustar(int /*linha*/, const int sub, const int passo) override { return mF.AjustarNaPausaDeVerdade(sub, passo); }
-        void AoAbrir() override { mF.EsconderADica(); }
 
     private:
         Ferreira& mF;
