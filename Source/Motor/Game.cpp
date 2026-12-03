@@ -1080,6 +1080,20 @@ void Game::CancelarEntrada() {
     DefinirModoDeJogo(Sessao::Modo::Um);
 }
 
+void Game::VoltarDaMatricula() {
+    if (Sessao::VoltarDaMatricula(mPosicaoEntrando) == Sessao::Volta::Menu || mPosicaoEntrando >= mSessoes.size()) {
+        CancelarEntrada();
+        RequestSceneChange(Scene::SceneType::MainMenu);
+        return;
+    }
+    // A matricula que este jogador ja tivesse posto (e voltado dela) nao fica presa na sessao: ela
+    // recusaria o jogador 1, se ele a digitasse (Sessao::JaEstaEmUso).
+    mSessoes[mPosicaoEntrando] = Sessao::Dados{};
+    --mPosicaoEntrando;
+    SDL_Log("GAME: o jogador %zu voltou; a vez e do jogador %zu de novo.", mPosicaoEntrando + 2, mPosicaoEntrando + 1);
+    RequestSceneChange(PrecisaEscolherOComeco() ? Scene::SceneType::EscolhaDoComeco : Scene::SceneType::Identificacao);
+}
+
 bool Game::Formado(const size_t posicao) const {
     if (posicao >= mSessoes.size()) return false;
     const Personagens::Formatura& f = Personagens::Carregado().formatura;

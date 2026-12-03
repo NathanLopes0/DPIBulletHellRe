@@ -85,14 +85,18 @@ private:
     /// A frase de erro em exibicao, vazia quando nao ha erro.
     std::string mErro;
 
-    /// Estado do teclado no quadro anterior, para detectar borda.
+    /// Estado do teclado no quadro anterior, para detectar borda. Toda borda desta tela nasce
+    /// apertada (o construtor segura as dos digitos): o botao que ja vinha segurado quando ela abriu
+    /// so conta depois de solto. Na vez do jogador 2 e isso que segura a dupla - o colega que
+    /// esperava apertando o Botao 2 voltava ao menu no primeiro quadro, sem a tela aparecer.
     Borda mBordaDigito[10]{};
 
     /// Em false, o primeiro quadro validaria a matricula vazia e a tela ja abriria com a frase de
     /// erro. E o mesmo vazamento que a selecao de fase teve.
     Borda mBordaEnter{true};
-    Borda mBordaApagar;
-    Borda mBordaVisitante;
+    Borda mBordaBotaoDois{true};
+    Borda mBordaApagar{true};
+    Borda mBordaVisitante{true};
     Borda mBordaVoltar{true};
 
     // ---- O teclado digital ----

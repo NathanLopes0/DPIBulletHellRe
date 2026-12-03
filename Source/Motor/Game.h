@@ -222,6 +222,12 @@ public:
     /// Desiste da entrada em curso e volta a ser uma partida de um.
     void CancelarEntrada();
 
+    /// O voltar da tela da matricula (Sessao::VoltarDaMatricula): na vez do jogador 1, desiste da
+    /// entrada e vai ao menu principal; na do jogador 2, a vez volta para o jogador 1, na ultima tela
+    /// dele (a escolha do comeco, se ele passou por ela, ou a matricula) - o que o 2 tinha posto na
+    /// sessao sai, e o que o 1 fez fica.
+    void VoltarDaMatricula();
+
     /// Uma matricula entrou pela primeira vez (ainda nao tinha ficha): antes da selecao de fases, a
     /// pagina das mencoes do "Como Jogar" (IrParaASelecao).
     void MarcarPrimeiraEntrada() { mMencoesAntesDaSelecao = true; }

@@ -37,8 +37,9 @@ private:
     int mSelecionada = 0;
     size_t mQuem = 0;
 
-    Borda mBordaCima;
-    Borda mBordaBaixo;
+    /// Todas nascem apertadas: o que ja vinha segurado da tela anterior nao conta.
+    Borda mBordaCima{true};
+    Borda mBordaBaixo{true};
     Borda mBordaConfirmar{true};
     Borda mBordaVoltar{true};
 };

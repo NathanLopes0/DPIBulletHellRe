@@ -48,6 +48,16 @@ enum class Passo {
 /// entrada.
 [[nodiscard]] Passo Proximo(Modo modo, size_t posicaoQueTerminou);
 
+/// O que o "voltar" da tela da matricula faz (o Botao 2 com o campo vazio, a tecla VOLTAR, o Esc).
+enum class Volta {
+    Menu,               ///< na vez do primeiro: desiste da entrada e volta ao menu principal
+    JogadorAnterior     ///< na vez do segundo: a vez volta para o primeiro, na ultima tela dele
+};
+
+/// Na vez do segundo, voltar e um passo so: o colega que apertou sem querer nao derruba a dupla
+/// inteira, e o jogador 1 nao perde o que ja fez. So o jogador 1 desiste da entrada.
+[[nodiscard]] Volta VoltarDaMatricula(size_t posicaoDaVez);
+
 /// O tutorial da dupla (requisitos-coop-2.md, D25) abre so para a dupla em que nenhum dos dois ja o
 /// fez: quem ja fez ensina o colega jogando, e nao passa por ele de novo. E de quem tem matricula,
 /// como o de sempre - o visitante nao grava, entao nao pede nem conta como quem ja fez; dois

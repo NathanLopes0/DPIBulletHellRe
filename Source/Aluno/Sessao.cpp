@@ -55,4 +55,8 @@ Passo Proximo(const Modo modo, const size_t posicaoQueTerminou) {
     return posicaoQueTerminou + 1 < Quantos(modo) ? Passo::OutroJogador : Passo::Jogar;
 }
 
+Volta VoltarDaMatricula(const size_t posicaoDaVez) {
+    return posicaoDaVez == 0 ? Volta::Menu : Volta::JogadorAnterior;
+}
+
 } // namespace Sessao
