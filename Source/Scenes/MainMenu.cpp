@@ -136,6 +136,7 @@ MainMenu::MainMenu(Game* game)
 void MainMenu::Load() {
 
     LoadBackground();
+    if (mGame->EmNatal()) mNeve = std::make_unique<NeveDeCena>(*this, kOrdemDaNeve);
     LoadTitle();
     CriarOpcoes();
     PosicionarSelecao();
@@ -218,6 +219,7 @@ void MainMenu::MostrarOSegredo() {
 }
 
 void MainMenu::OnUpdate(const float deltaTime) {
+    if (mNeve) mNeve->Atualizar(deltaTime);
     mPulso += deltaTime;
     PintarSelecao();
     if (mTempoDoAviso <= 0.0f || !mAvisoDoSegredo) return;

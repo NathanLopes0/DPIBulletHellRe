@@ -72,13 +72,15 @@ namespace Titulo {
     };
 
     /// Em volta do "Bullet Hell": em cima dele (o vao ate o DPI) para a direita, embaixo dele (antes
-    /// da placa do menu) de volta para a esquerda, e - so no menu - atras das opcoes, mais devagar e
-    /// com menos balas. A placa e escura e quase opaca: atras dela, a bala quase some e a letra
-    /// continua legivel. Na atracao a frase fica onde passaria a terceira, e ela nao entra.
+    /// da placa do menu) de volta para a esquerda, e - so no menu - atras das opcoes, mais devagar. A
+    /// placa e escura e quase opaca: atras dela, a bala quase some e a letra continua legivel. Na
+    /// atracao a frase fica onde passaria a terceira, e ela nao entra.
+    /// Poucas de cada vez - quatro no menu, tres na atracao -, uma ou duas por faixa: mais que isso
+    /// e informacao demais na tela.
     inline constexpr Faixa kFaixas[] = {
-        {0.0f, true, 3, 260.0f, 0.0f, false},
-        {164.0f, false, 3, 260.0f, 0.5f, false},
-        {306.0f, true, 2, 170.0f, 0.25f, true},
+        {0.0f, true, 2, 260.0f, 0.0f, false},
+        {164.0f, false, 1, 260.0f, 0.3f, false},
+        {306.0f, true, 1, 170.0f, 0.65f, true},
     };
 
     /// O canto esquerdo da bala 'bala' da faixa na tela, em pixels inteiros, sempre entre fora da

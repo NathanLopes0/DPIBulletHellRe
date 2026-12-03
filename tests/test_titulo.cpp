@@ -183,4 +183,12 @@ TEST_CASE("Titulo: as faixas dao a volta no Bullet Hell, e so uma passa atras do
     CHECK(atras == 1);
     CHECK(Titulo::kFaixas[2].atrasDoMenu);
     CHECK(Titulo::kFaixas[2].balas < Titulo::kFaixas[0].balas);
+    // Poucas de cada vez: quatro no menu, tres na atracao.
+    int noMenu = 0, naAtracao = 0;
+    for (const Titulo::Faixa& f : Titulo::kFaixas) {
+        noMenu += f.balas;
+        naAtracao += f.atrasDoMenu ? 0 : f.balas;
+    }
+    CHECK(noMenu == 4);
+    CHECK(naAtracao == 3);
 }
