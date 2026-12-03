@@ -233,14 +233,15 @@ public:
     void DepoisDoTutorial();
 
     /// As partes do tutorial que vai comecar (o professor generico pergunta): a de sempre, para quem e
-    /// novo, e a da dupla (TutorialDaDupla.h), para a dupla em que alguem ainda nao a fez.
+    /// novo, e a da dupla (TutorialDaDupla.h), para a dupla em que nenhum dos dois a fez.
     struct PartesDoTutorial {
         bool solo = true;
         bool dupla = false;
     };
     [[nodiscard]] PartesDoTutorial PartesDoTutorialAgora() const { return mPartesDoTutorial; }
-    /// A atividade de quem ja fez o tutorial da dupla (requisitos-coop-2.md, D25): uma vez por
-    /// matricula, como a revelacao da secreta; o visitante nao grava.
+    /// A atividade de quem ja fez o tutorial da dupla (requisitos-coop-2.md, D25): vai para a ficha
+    /// dos dois, como a revelacao da secreta; o visitante nao grava. Com ela em um dos dois, a dupla
+    /// nao passa pelo tutorial (Sessao::PrecisaDoTutorialDaDupla).
     static constexpr const char* kTutorialDaDupla = "dupla@tutorial";
     /// Se o manual abre na pagina da dupla (depois do tutorial da dupla). O pedido e tirado ao ler.
     [[nodiscard]] bool TirarManualDaDupla();

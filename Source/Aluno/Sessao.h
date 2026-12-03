@@ -48,4 +48,10 @@ enum class Passo {
 /// entrada.
 [[nodiscard]] Passo Proximo(Modo modo, size_t posicaoQueTerminou);
 
+/// O tutorial da dupla (requisitos-coop-2.md, D25) abre so para a dupla em que nenhum dos dois ja o
+/// fez: quem ja fez ensina o colega jogando, e nao passa por ele de novo. E de quem tem matricula,
+/// como o de sempre - o visitante nao grava, entao nao pede nem conta como quem ja fez; dois
+/// visitantes nao o veem. 'atividade' e a que fica na ficha de quem fez (Game::kTutorialDaDupla).
+[[nodiscard]] bool PrecisaDoTutorialDaDupla(const std::vector<Dados>& sessoes, const std::string& atividade);
+
 } // namespace Sessao
