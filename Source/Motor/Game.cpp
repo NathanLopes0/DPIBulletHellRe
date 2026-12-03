@@ -285,6 +285,10 @@ void Game::ProcessInput()
     }
     mSaidaSegurada = state[SDL_SCANCODE_LCTRL] && state[SDL_SCANCODE_ESCAPE];
 
+    // Enquanto a tela cobre para trocar, a cena velha nao le botoes: um segundo aperto nao pede
+    // outra troca no meio desta.
+    if (mTransicao.Cobrindo()) return;
+
     // O SELECT de qualquer jogador abre as opcoes - nas opcoes, quem volta e a propria tela.
     if (mBordaDoSelect.Bateu(Painel::AlgumApertado(state, Painel::Sistema::Select)) && mScene &&
         !mPendingSceneChange && SelectAbreAsOpcoes(GetCurrSceneType())) {
@@ -331,14 +335,22 @@ void Game::UpdateGame()
             deltaTime = mSimulacao.passo;
     }
 
-    if (mScene) {
+    // A cena velha fica parada enquanto a tela cobre (Transicao.h).
+    if (mScene && !mTransicao.Cobrindo()) {
         mScene->Update(deltaTime);
     }
     // Os canais de som que terminaram voltam a ficar livres.
     if (mAudio) mAudio->Update();
     AtualizarGabinete(deltaTime);
 
-    if (mPendingSceneChange)
+    mTransicao.Atualizar(deltaTime);
+
+    // A troca espera a tela cobrir; na simulacao, e na hora.
+    if (mPendingSceneChange && ComTransicao() && !mTransicao.Coberta())
+    {
+        if (!mTransicao.Cobrindo()) mTransicao.Cobrir();
+    }
+    else if (mPendingSceneChange)
     {
         // O pedido e consumido antes da troca, e nao depois.
         const Scene::SceneType proxima = mNextScene;
@@ -346,6 +358,7 @@ void Game::UpdateGame()
         mNextScene = Scene::SceneType::None;
 
         ChangeScene(proxima);
+        if (ComTransicao()) mTransicao.Revelar();
     }
 
 }
@@ -426,12 +439,36 @@ void Game::GenerateOutput()
             drawable->Draw(mRenderer);
         }
     }
+    DesenharTransicao();
 
     ++mQuadro;
     FotografarSePedido();
 
     // Swap front buffer and back buffer.
     SDL_RenderPresent(mRenderer);
+}
+
+void Game::DesenharTransicao() {
+    const float cobertura = mTransicao.Cobertura();
+    if (cobertura <= 0.0f) return;
+    const int lado = Transicao::kLadoDoBloco;
+    const int colunas = (mWindowWidth + lado - 1) / lado;
+    const int linhas = (mWindowHeight + lado - 1) / lado;
+    std::vector<SDL_Rect> blocos;
+    blocos.reserve(static_cast<size_t>(colunas) * static_cast<size_t>(linhas));
+    for (int l = 0; l < linhas; ++l) {
+        for (int c = 0; c < colunas; ++c) {
+            if (Transicao::Coberto(c, l, colunas, linhas, cobertura)) blocos.push_back({c * lado, l * lado, lado, lado});
+        }
+    }
+    if (blocos.empty()) return;
+    // O escuro do contorno do titulo, opaco; o modo de mistura de antes volta para quem desenha depois.
+    SDL_BlendMode antes = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(mRenderer, &antes);
+    SDL_SetRenderDrawBlendMode(mRenderer, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(mRenderer, 16, 24, 48, 255);
+    SDL_RenderFillRects(mRenderer, blocos.data(), static_cast<int>(blocos.size()));
+    SDL_SetRenderDrawBlendMode(mRenderer, antes);
 }
 
 const Uint8* Game::TecladoDoQuadro(const Uint8* real, const int quantasTeclas) {
