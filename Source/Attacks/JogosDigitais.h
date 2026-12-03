@@ -548,6 +548,10 @@ namespace Gravidade {
     /// gravidade puxa. Cada etapa e um lado: a seta aparece no comeco, a gravidade vira em kVirada e
     /// arremessa o aluno no chao novo, e o desafio do lado vai de kComecaODesafio a kAcabaODesafio.
     constexpr float kVirada = 0.9f;
+    /// Na virada, os tiros roxos do professor (a cara "Tiro") somem do campo, para qualquer lado que
+    /// a gravidade vire: quem e arremessado no chao novo nao cai em cima de um tiro que ja estava la,
+    /// sem tempo de desviar. As pecas do desafio (caixas, lancas, blocos...) tem outras caras e ficam.
+    constexpr const char* kCaraQueAViradaLimpa = "Tiro";
     constexpr float kComecaODesafio = 1.5f;
     constexpr float kAcabaODesafio = 9.2f;
 
