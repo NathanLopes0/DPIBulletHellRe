@@ -57,6 +57,8 @@ ESCURO = (16, 24, 48)       # o contorno
 TEXTO = "BULLET HELL"
 TEXTO_X, TEXTO_Y = 9, 59
 INCLINACAO = 2
+# Os furos do B: None deixa brancos, como os vaos das outras letras.
+COR_DOS_FUROS = None
 
 # As estrelinhas, com a letra em cujo quadro cada uma vai.
 ESTRELAS = [((19, 42), "D"), ((128, 7), "I"), ((141, 34), "I")]
@@ -193,8 +195,23 @@ def furos(m):
         fora = r
 
 
+def cintura_do_b(m):
+    """A cintura do B, do lado direito: as duas linhas do meio da letra, os dois ultimos pixels
+    dela e a coluna de fora. Sem ela, com a borda branca em volta, o B vira um D."""
+    ys, xs = np.nonzero(m)
+    y = ys.min() + 4
+    x = xs[ys == y].min()
+    while m[y, x + 1]:
+        x += 1
+    cintura = np.zeros_like(m)
+    cintura[y: y + 2, x - 1: x + 2] = True
+    return cintura
+
+
 def bullet_hell():
     m = texto()
+    cintura = cintura_do_b(m)
+    m &= ~cintura
     c = vazio()
     linhas = np.nonzero(m.any(axis=1))[0]
     y0, y1 = linhas.min(), linhas.max()
@@ -204,7 +221,9 @@ def bullet_hell():
     embaixo[y1 - (y1 - y0 + 1) // 3 + 1: y1 + 1] = True
     pinta(c, m & embaixo, AZUL)
     pinta(c, cresce(m) & ~m, BRANCO)
-    pinta(c, furos(m), ESCURO)        # os furos do B: com a borda branca, ele virava um D
+    c[cintura] = 0                    # o contorno escuro entra ali
+    if COR_DOS_FUROS:
+        pinta(c, furos(m), COR_DOS_FUROS)
     c = contorno(c, 1)
 
     for y, de, ate, cor in RASTROS:
