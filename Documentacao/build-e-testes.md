@@ -403,12 +403,14 @@ etapa que nenhum piloto passa. As notas nascem no volume 6, grandes e com vão
 entre elas; o professor pausa o jogo, sobe o volume da música até 10
 (`MenuDaMusica`), e elas crescem até virar uma parede de blocos. A saída é a
 pausa de verdade, que ganha a linha da música (`ExtrasDaPausa`): o aluno abaixa
-o volume e as notas encolhem na hora — mas só até o 7, o cadeado que o
-professor trancou (`PisoDoVolume`). No 7 há por onde passar, e os testes
-conferem isso com um flood fill (`AtravessaAFileira`). Se o aluno abaixou, o
-professor pausa de novo e sobe outra vez (`kSegundoMenuDaMusica`). Quem não
-acha a saída ganha a dica — o símbolo da pausa piscando, e o START — quando a
-primeira fileira grande chega nele. Medindo só a fase 1 (`--estado StateOne
+o volume e as notas encolhem na hora — mas só até o 4, o cadeado que o
+professor trancou (`PisoDoVolume`). O 4 fica abaixo do volume em que elas
+nasceram: quem acha a pausa sai com as notas menores do que no começo, com
+folga para passar, e os testes conferem isso com um flood fill
+(`AtravessaAFileira`). Antes de o professor subir, a linha não desce do 6 —
+não há nada a desfazer. Se o aluno abaixou, o professor pausa de novo e sobe
+outra vez (`kSegundoMenuDaMusica`). Ninguém avisa que a saída é a pausa: a
+pista é o próprio professor, que abre a pausa na frente do aluno. Medindo só a fase 1 (`--estado StateOne
 --imortal`; a fase 1 não sorteia nada, e as sementes 101 a 103 dão o mesmo), o
 `esquiva` apanha 5 vezes na música no Normal (a nota vai de 17 a 7) e 14 no
 Difícil (de 17 a 0,5); o `segue`, 7 e 16. No Difícil a invencibilidade é um
@@ -418,8 +420,9 @@ terço da do Normal (`Dificuldade::Invencibilidade`), e dentro da parede o aluno
 quem levava uns três segundos para achar a pausa zerava no meio da etapa. Para
 ver a pausa de verdade: `--batalha 16 --semente 45 --passo 0.016 --piloto
 parado --imortal --pausa-em 2200 --teclas
-"Down@2215,Down@2230,Down@2245,Left@2265,Left@2280,Left@2295,Left@2320"` desce
-até a linha da música e abaixa de 10 a 7; o último toque bate no cadeado.
+"Down@2215,Down@2230,Down@2245,Left@2265,Left@2280,Left@2295,Left@2310,Left@2325,Left@2340,Left@2360"`
+desce até a linha da música e abaixa de 10 a 4; o último toque bate no
+cadeado.
 
 A câmera também se desfaz em parte: depois que o professor mexeu nas opções
 dela, a pausa de verdade ganha a linha *Opções da câmera*, que abre as mesmas

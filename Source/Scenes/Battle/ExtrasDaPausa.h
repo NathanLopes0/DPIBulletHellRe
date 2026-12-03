@@ -47,7 +47,4 @@ public:
     /// O aluno mexeu ('passo': -1 ou +1) na linha 'linha' da pausa - ou, com 'sub' >= 0, na linha
     /// 'sub' do submenu dela.
     virtual Resposta Ajustar(int linha, int sub, int passo) = 0;
-    /// A pausa abriu. A luta parou, e o chefe nao se redesenha ate ela voltar: o que ele mostra por
-    /// cima dela e so vale com ela andando (a dica do Lucas Ferreira) sai da frente aqui.
-    virtual void AoAbrir() {}
 };

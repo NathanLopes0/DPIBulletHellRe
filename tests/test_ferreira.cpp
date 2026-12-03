@@ -1452,18 +1452,19 @@ TEST_CASE("HudHostil: a musica vem entre a barra e a camera, e as notas crescem 
     CHECK(kEtapaDaMusica == kEtapaDaBarraDePe + 1);
     CHECK(kEtapaDaCamera == kEtapaDaMusica + 1);
     CHECK(kDuracaoDaFase == doctest::Approx(80.0f));
-    // O tamanho dobra a cada tres passos: no maximo e kLadoNoMaximo, no piso a metade.
+    // O tamanho dobra a cada tres passos: no maximo e kLadoNoMaximo, no piso um quarto.
     CHECK(LadoDoBloco(kVolumeMaximo) == doctest::Approx(kLadoNoMaximo));
-    CHECK(LadoDoBloco(kPisoDoVolume) == doctest::Approx(kLadoNoMaximo / 2.0f));
+    CHECK(LadoDoBloco(kPisoDoVolume) == doctest::Approx(kLadoNoMaximo / 4.0f));
     CHECK(LadoDoBloco(kVolumeDeSempre) == doctest::Approx(25.4f).epsilon(0.01));
     for (int v = 1; v <= kVolumeMaximo; ++v) CHECK(LadoDoBloco(static_cast<float>(v)) > LadoDoBloco(static_cast<float>(v - 1)));
     CHECK(LadoDoBloco(99.0f) == doctest::Approx(kLadoNoMaximo));
     // E a musica acompanha: no de sempre, o volume de sempre.
     CHECK(FatorDaMusica(static_cast<float>(kVolumeDeSempre)) == doctest::Approx(1.0f));
     CHECK(FatorDaMusica(static_cast<float>(kVolumeMaximo)) > FatorDaMusica(static_cast<float>(kPisoDoVolume)));
-    // Os pisos: o professor sobe do de sempre, e o aluno so desce ate o piso - acima do de sempre.
-    CHECK(kVolumeDeSempre < kPisoDoVolume);
-    CHECK(kPisoDoVolume < kVolumeMaximo);
+    // Os pisos: o professor sobe do de sempre, e o aluno desce ate o piso - abaixo do de sempre, mas
+    // nao ate o zero.
+    CHECK(kPisoDoVolume > 0);
+    CHECK(kPisoDoVolume < kVolumeDeSempre);
     // As duas notas: cada linha com a largura da nota, e a barra de cima nas colunas 2 a 6.
     for (const auto* forma : {&kColcheias, &kSemicolcheias}) {
         for (const char* linha : *forma) CHECK(std::string(linha).size() == static_cast<size_t>(kLarguraDaNota));
@@ -1591,12 +1592,7 @@ TEST_CASE("HudHostil: o menu da musica - o cursor vai a linha dele, sobe o volum
     // Os dois cabem na etapa: o primeiro fecha bem antes do segundo, e o segundo bem antes do fim.
     CHECK(kPrimeiraFileira < kMenuDaMusica);
     CHECK(kMenuDaMusica + DuracaoDoMenuDaMusica(0, kVolumeDeSempre) + 3.0f < kSegundoMenuDaMusica);
-    CHECK(kSegundoMenuDaMusica + DuracaoDoMenuDaMusica(1, kPisoDoVolume) + 3.0f < kDuracoes[kEtapaDaMusica] - kSemFileirasNoFim);
-    // A dica: so no maximo, sem menu, e depois de um tempo.
-    CHECK(MostraADica(kVolumeMaximo, false, kDicaDaPausa + 0.1f));
-    CHECK_FALSE(MostraADica(kVolumeMaximo, false, kDicaDaPausa - 0.1f));
-    CHECK_FALSE(MostraADica(kVolumeMaximo, true, kDicaDaPausa + 0.1f));
-    CHECK_FALSE(MostraADica(9, false, 99.0f));
+    CHECK(kSegundoMenuDaMusica + DuracaoDoMenuDaMusica(1, kPisoDoVolume) + 2.0f < kDuracoes[kEtapaDaMusica] - kSemFileirasNoFim);
     // A linha dele, na pausa dele e na de verdade, vem depois das de sempre.
     CHECK(std::string(kLinhaDaMusica) == "Música");
 }

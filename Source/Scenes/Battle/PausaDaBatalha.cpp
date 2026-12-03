@@ -88,7 +88,6 @@ void PausaDaBatalha::Abrir(ExtrasDaPausa* extras) {
     mRetomada = 0.0f;
     MostrarNumero(false);
     mExtras = extras;
-    if (mExtras) mExtras->AoAbrir();
     mSubmenu = -1;
     mTremor = 0.0f;
     if (mSubAberto) mSubAberto->Mostrar(false);

@@ -390,11 +390,13 @@ namespace HudHostil {
     /// - e sobe o volume ate kVolumeMaximo, e elas crescem ate se encostar: no 10, a barra de cima de
     /// cada par encosta na do vizinho, e nao ha por onde passar. A pausa de verdade, a do aluno, tem a
     /// mesma linha: quem abaixa o volume encolhe as notas na hora - mas so ate kPisoDoVolume, que o
-    /// professor trancou (o aluno desfaz, mas nao tudo). Se o aluno ja abaixou quando chega
-    /// kSegundoMenuDaMusica, ele pausa de novo e sobe outra vez.
+    /// professor trancou (o aluno desfaz, mas nao tudo). O piso fica abaixo do volume de sempre:
+    /// quem acha a pausa sai com as notas menores do que elas nasceram. Ninguem avisa que a saida e a
+    /// pausa - a pista e o proprio professor, que abre a pausa na frente do aluno. Se o aluno ja
+    /// abaixou quando chega kSegundoMenuDaMusica, ele pausa de novo e sobe outra vez.
     constexpr int kVolumeDeSempre = 6;
     constexpr int kVolumeMaximo = 10;
-    constexpr int kPisoDoVolume = 7;
+    constexpr int kPisoDoVolume = 4;
     /// A primeira fileira, e quando o primeiro menu abre (quanto cada um dura: DuracaoDoMenuDaMusica).
     constexpr float kPrimeiraFileira = 1.0f;
     constexpr float kMenuDaMusica = 3.0f;
@@ -409,9 +411,6 @@ namespace HudHostil {
     /// Fechado o menu, as notas andam ate o tamanho do volume novo nesta rapidez (volume por segundo):
     /// de 6 a 10 em meio segundo. O que o aluno muda na pausa vale na hora.
     constexpr float kRapidezDoVolume = 8.0f;
-    /// A dica - o simbolo da pausa piscando, e o START -, se o volume continua no maximo kDicaDaPausa
-    /// segundos depois de o menu fechar: quando a primeira fileira grande chega no aluno.
-    constexpr float kDicaDaPausa = 1.5f;
     /// O lado do bloco de uma nota no volume 'volume' (0 a 10): dobra a cada tres passos, e no maximo e
     /// kLadoNoMaximo.
     constexpr float kLadoNoMaximo = 64.0f;
@@ -467,8 +466,6 @@ namespace HudHostil {
     float DuracaoDoMenuDaMusica(int menu, int de);
     /// A linha da musica, na pausa dele e na de verdade.
     constexpr const char* kLinhaDaMusica = "Música";
-    /// Se a dica aparece: o volume no maximo, sem menu aberto, e ja 'desdeOMenu' >= kDicaDaPausa.
-    bool MostraADica(int volume, bool menuAberto, float desdeOMenu);
 
     // ---- A pausa de verdade: o aluno desfaz, mas nao tudo ----
 
@@ -496,7 +493,7 @@ namespace HudHostil {
     /// O piso: o grau 1 do inverter e do tremor, e kPisoDaSuavizacao da suavizacao - nunca acima do que
     /// o professor pos.
     GrausDaCamera PisoDe(const GrausDaCamera& doProfessor);
-    /// O do volume: kPisoDoVolume, ou o do professor, se ele pos menos.
+    /// O do volume: kPisoDoVolume, depois que o professor subiu acima do de sempre; antes, o dele.
     int PisoDoVolume(int doProfessor);
     /// O aluno moveu o manche ('passo': -1 esquerda, +1 direita) numa opcao: ela anda entre o piso e o
     /// que o professor pos. 'travou' e o cadeado: tentou descer do piso.

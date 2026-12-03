@@ -13,9 +13,7 @@
 
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
-#include "../../../Entrada/Painel.h"
 #include "../../../Interface/Pausa.h"
-#include "../../../Motor/Game.h"
 #include "../../../Scenes/Battle/BarraDoVolume.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/PainelDeMenu.h"
@@ -48,7 +46,6 @@ void Ferreira::AtualizarMusica(const float te, const float deltaTime) {
     AtualizarOMenuDaMusica(te, deltaTime);
     if (mMenuDaMusica < 0) {
         mRelogioDaMusica += deltaTime;
-        mDesdeOMenuDaMusica += deltaTime;
         mDesdeQueOAlunoMexeu += deltaTime;
         // Fechado o menu, as notas andam ate o tamanho do volume que vale.
         const float alvo = static_cast<float>(mVolume), passo = kRapidezDoVolume * deltaTime;
@@ -60,7 +57,6 @@ void Ferreira::AtualizarMusica(const float te, const float deltaTime) {
         AplicarOVolume(FatorDaMusicaAgora(mVolume));
     }
     PorAsNotasNoLugar(te);
-    MostrarADica();
 }
 
 float Ferreira::FatorDaMusicaAgora(const int volume) const {
@@ -193,7 +189,6 @@ void Ferreira::AtualizarOMenuDaMusica(const float te, const float deltaTime) {
         FecharOMenuDaMusica();
         mVolumeDoProfessor = kVolumeMaximo;
         mVolume = kVolumeMaximo;
-        mDesdeOMenuDaMusica = 0.0f;
         mDesdeQueOAlunoMexeu = 0.0f;
         return;
     }
@@ -246,51 +241,6 @@ void Ferreira::FecharOMenuDaMusica() {
     mAlunosNoMenu.clear();
 }
 
-void Ferreira::MostrarADica() {
-    using namespace HudHostil;
-    if (mMenusDaMusica == 0 || !MostraADica(mVolume, mMenuDaMusica >= 0, mDesdeOMenuDaMusica) ||
-        mTeDaMusica >= kDuracoes[kEtapaDaMusica] - kSemFileirasNoFim) {
-        Esconder(mEtiquetasDaMusica);
-        mDicaAcesa = false;
-        return;
-    }
-    mDicaAcesa = true;
-    // O simbolo da pausa, piscando no meio do campo (por cima das notas), e o botao embaixo dele. O
-    // fundo nao pisca: em cima dos blocos coloridos, so o fundo escuro deixa o simbolo legivel.
-    const SDL_FRect c = Campo();
-    const Vector2 meio(c.x + c.w / 2.0f, c.y + c.h * 0.42f);
-    const bool aceso = Aceso(mRelogio, 0.4f);
-    if (mLinhasDoContador) {
-        const SDL_Color fundo{10, 12, 24, 235};
-        const SDL_Color barra{255, 255, 255, static_cast<Uint8>(aceso ? 255 : 120)};
-        const SDL_Color borda{255, 214, 90, static_cast<Uint8>(aceso ? 255 : 120)};
-        mLinhasDoContador->Preencher(meio + Vector2(-46.0f, -46.0f), meio + Vector2(46.0f, 46.0f), fundo);
-        for (int e = 0; e < 3; ++e) {
-            const float o = static_cast<float>(e);
-            const Vector2 a = meio + Vector2(-46.0f + o, -46.0f + o), b = meio + Vector2(46.0f - o, 46.0f - o);
-            mLinhasDoContador->Acrescentar(Vector2(a.x, a.y), Vector2(b.x, a.y), borda);
-            mLinhasDoContador->Acrescentar(Vector2(b.x, a.y), Vector2(b.x, b.y), borda);
-            mLinhasDoContador->Acrescentar(Vector2(b.x, b.y), Vector2(a.x, b.y), borda);
-            mLinhasDoContador->Acrescentar(Vector2(a.x, b.y), Vector2(a.x, a.y), borda);
-        }
-        mLinhasDoContador->Preencher(meio + Vector2(-22.0f, -26.0f), meio + Vector2(-7.0f, 26.0f), barra);
-        mLinhasDoContador->Preencher(meio + Vector2(7.0f, -26.0f), meio + Vector2(22.0f, 26.0f), barra);
-    }
-    std::string botao = Painel::Nome(Painel::Sistema::Start);
-    if (mScene && mScene->GetGame() && mScene->GetGame()->JeitoDoRodape() == Painel::Jeito::ComATecla) {
-        botao += std::string(" (") + Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Sistema::Start) + ")";
-    }
-    Escrever(Etiqueta(mEtiquetasDaMusica, 0, 320, 30), botao + ": abaixe o volume", meio + Vector2(0.0f, 76.0f));
-}
-
-void Ferreira::EsconderADica() {
-    if (!mDicaAcesa) return;
-    mDicaAcesa = false;
-    Esconder(mEtiquetasDaMusica);
-    // Na etapa da musica, a camada de cima so tem a dica.
-    if (mLinhasDoContador) mLinhasDoContador->Limpar();
-}
-
 void Ferreira::DesmontarAMusica() {
     FecharOMenuDaMusica();
     for (FileiraViva& f : mFileiras) {
@@ -307,10 +257,7 @@ void Ferreira::DesmontarAMusica() {
     mVolumeDoProfessor = HudHostil::kVolumeDeSempre;
     mVolumeVisto = static_cast<float>(HudHostil::kVolumeDeSempre);
     mMenusDaMusica = 0;
-    mDesdeOMenuDaMusica = 0.0f;
     mDesdeQueOAlunoMexeu = 0.0f;
-    Esconder(mEtiquetasDaMusica);
-    mDicaAcesa = false;
     // A musica da batalha volta ao volume de sempre.
     if (mVolumeTocando >= 0.0f) {
         mVolumeTocando = -1.0f;
