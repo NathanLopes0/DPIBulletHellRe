@@ -14,9 +14,14 @@
 # balanceamento muda algumas de proposito: confira QUAIS mudaram e quanto (o diff
 # mostra a linha FIM), e so entao grave com --atualizar, no mesmo commit da mudanca.
 #
+#   SO='^b16_' bash Ferramentas/linha-de-base.sh          # so as partidas cujo nome casa
+#
 # JOGO     o executavel (padrao: build/DPIBulletHellRe, ou cmake-build-debug/...)
 # PARALELO quantas batalhas ao mesmo tempo (padrao: 3; cada uma usa uns 2,5 GB)
 # SAIDA    onde ficam as saidas desta rodada (padrao: uma pasta temporaria)
+# SO       uma expressao regular (grep -E) sobre o nome da partida: roda, compara e grava so as que
+#          casam (b16_N_1, tcc_INF216...). Para conferir uma mudanca que so mexe num professor, sem
+#          esperar as 84; antes de juntar no master, as 84.
 #
 # Cada batalha: --semente B*7+3 (11 no TCC), --passo 0.016, o piloto que segue o
 # chefe, atirando sempre e com o poder do orientador solto sozinho. O piloto e a
@@ -38,6 +43,7 @@ JOGO="$(cd "$(dirname "$JOGO")" && pwd)/$(basename "$JOGO")"
 
 SAIDA="${SAIDA:-$(mktemp -d)}"; mkdir -p "$SAIDA"
 PARALELO="${PARALELO:-3}"
+SO="${SO:-.}"
 
 # A lista: "nome parametros...", uma batalha por linha. NENHUMA LINHA PODE TERMINAR EM
 # ESPACO: para o xargs -L, o espaco no fim emenda a linha com a seguinte, e as duas
@@ -61,8 +67,10 @@ rodar() {  # nome parametros...
 }
 export -f rodar; export JOGO SAIDA RAIZ
 
-echo "rodando 84 batalhas com $JOGO ($PARALELO por vez) em $SAIDA..."
-lista | xargs -P "$PARALELO" -L 1 bash -c 'rodar "$@"' _
+quantas=$(lista | awk '{print $1}' | grep -cE "$SO")
+[ "$quantas" -gt 0 ] || { echo "!!! nenhuma partida casa com SO='$SO'"; exit 2; }
+echo "rodando $quantas batalhas com $JOGO ($PARALELO por vez) em $SAIDA..."
+lista | awk -v so="$SO" '$1 ~ so' | xargs -P "$PARALELO" -L 1 bash -c 'rodar "$@"' _
 
 sem_fim=0
 for f in "$SAIDA"/*.txt; do grep -q '^FIM' "$f" || { echo "!!! sem FIM: $(basename "$f" .txt)"; sem_fim=$((sem_fim+1)); }; done
@@ -78,6 +86,7 @@ fi
 iguais=0; diferentes=0
 for f in "$BASE"/*.txt; do
     n=$(basename "$f")
+    [[ "${n%.txt}" =~ $SO ]] || continue
     if cmp -s <(tr -d '\r' < "$f") "$SAIDA/$n"; then iguais=$((iguais+1))
     else
         diferentes=$((diferentes+1))

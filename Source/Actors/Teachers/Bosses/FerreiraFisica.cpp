@@ -33,6 +33,19 @@ void Ferreira::SoltarAGravidade() {
     if (Battle* b = Batalha()) b->DefinirChaoDosPontosExtras(std::nullopt, 0.0f);
 }
 
+void Ferreira::LimparOsTirosRoxos() {
+    Battle* b = Batalha();
+    ProjectileManager* tiros = b ? b->GerenteDeProjeteis() : nullptr;
+    if (!tiros) return;
+    // Pela cara, e nao por uma lista guardada: o pool recicla os tiros, e um ponteiro antigo pode
+    // ser hoje uma caixa do desafio. Kill so marca; a lista nao muda durante a volta.
+    for (const auto& p : tiros->GetBossProjectiles()) {
+        if (!p || p->GetState() != ActorState::Active) continue;
+        const auto* anim = p->GetComponent<DrawAnimatedComponent>();
+        if (anim && anim->GetAnimation() == Gravidade::kCaraQueAViradaLimpa) p->Kill();
+    }
+}
+
 float Ferreira::ChaoDoAluno() const {
     for (const Player* a : Jogadores()) {
         if (const auto* d = a->GetComponent<DrawAnimatedComponent>()) return static_cast<float>(d->GetSpriteHeight());
@@ -106,6 +119,8 @@ void Ferreira::AtualizarFisica(const float t, const float deltaTime) {
     if (virou && mVirada != etapa) {
         mVirada = etapa;
         SetPosition(Ponto(lado, c, chao, Comprimento(lado, c) / 2.0f, Profundidade(lado, c, chao) - 60.0f));
+        // O clarao da virada leva os tiros roxos: o aluno arremessado nao cai em cima de um deles.
+        LimparOsTirosRoxos();
         mClarao = 0.15f;
         mCorDoClarao = SDL_Color{200, 170, 255, 255};
         SomDoDisparo();
