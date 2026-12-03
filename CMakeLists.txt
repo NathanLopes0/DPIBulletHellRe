@@ -73,6 +73,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/FundoDeCena.cpp
         Source/Scenes/TituloDeCena.cpp
         Source/Scenes/TituloDeCena.h
+        Source/Scenes/NeveDeCena.cpp
+        Source/Scenes/NeveDeCena.h
         Source/Scenes/FundoDeCena.h
         Source/Scenes/PainelDeMenu.cpp
         Source/Scenes/PainelDeMenu.h
