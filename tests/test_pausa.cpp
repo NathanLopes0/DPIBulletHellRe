@@ -37,6 +37,13 @@ TEST_CASE("Pausa: o menu abre no Continuar, e da a volta nas pontas") {
     CHECK_FALSE(m.aberto);
     Abrir(m);
     CHECK(Escolhida(m) == Opcao::Continuar);
+
+    // Com as linhas do chefe depois das de sempre (a INF 216), a volta passa por elas.
+    Mover(m, -1, kQuantas + 1);
+    CHECK(m.selecionada == kQuantas);
+    CHECK(Escolhida(m) == Opcao::Continuar);   // a linha dele nao e uma das de sempre
+    Mover(m, 1, kQuantas + 1);
+    CHECK(m.selecionada == 0);
 }
 
 TEST_CASE("Pausa: cada opcao tem um texto, e nenhum se repete") {

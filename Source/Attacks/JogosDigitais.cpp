@@ -146,6 +146,9 @@ namespace HudHostil {
         d.tremorDaCamera = 14.0f;
         d.entreParedes = 2.0f;
         d.velocidadeDaParede = 130.0f;
+        d.entreFileiras = 1.8f;
+        d.quedaDasNotas = 240.0f;
+        d.pesoDaNota = 0.25f;
         return d;
     }
 
@@ -293,12 +296,22 @@ namespace HudHostil {
     }
 
     Vector2 VelocidadeDaCamera(const Vector2 atual, const Vector2 intencao, const OpcoesDaCamera& o, const float dt) {
-        const Vector2 alvo = o.inverter ? intencao * -1.0f : intencao;
-        if (o.suavizacao <= 0) return alvo;
+        return VelocidadeDaCamera(atual, intencao, GrausDe(o), dt);
+    }
+
+    Vector2 VelocidadeDaCamera(const Vector2 atual, const Vector2 intencao, const GrausDaCamera& g, const float dt) {
+        // O inverter cheio troca os dois eixos; o do meio, so o horizontal.
+        const Vector2 alvo(g.inverter >= 1 ? -intencao.x : intencao.x, g.inverter >= 2 ? -intencao.y : intencao.y);
+        if (g.suavizacao <= 0) return alvo;
         // A meia-vida cresce com a suavizacao: em 90%, a kMeiaVidaDaSuavizacao.
-        const float meiaVida = kMeiaVidaDaSuavizacao * static_cast<float>(o.suavizacao) / 90.0f;
+        const float meiaVida = kMeiaVidaDaSuavizacao * static_cast<float>(g.suavizacao) / 90.0f;
         const float fica = std::pow(0.5f, dt / std::max(meiaVida, 1e-3f));
         return alvo + (atual - alvo) * fica;
+    }
+
+    float AmplitudeDoTremor(const int grau, const float amplitude) {
+        if (grau <= 0) return 0.0f;
+        return grau == 1 ? amplitude * kTremorFraco : amplitude;
     }
 
     float ForcaDoTremor(const float s) {
@@ -507,6 +520,207 @@ namespace HudHostil {
         // nota, ja mostra zero quando a luta acaba.
         const float u = std::clamp(t / (kQuebraDaBarra * kEscorreAte), 0.0f, 1.0f);
         return std::max(0.01f, antes * (1.0f - u * u));
+    }
+
+    // ---- A musica ----
+
+    float LadoDoBloco(const float volume) {
+        const float v = std::clamp(volume, 0.0f, static_cast<float>(kVolumeMaximo));
+        // Dobra a cada tres passos: no piso (7) e a metade do maximo, e no 10 a barra de cada par (5
+        // blocos, 320 px) passa do passo entre as notas (300) - encosta na do vizinho.
+        return kLadoNoMaximo * std::pow(2.0f, (v - static_cast<float>(kVolumeMaximo)) / 3.0f);
+    }
+
+    float FimDaMusica(const float te) {
+        const float fim = kDuracoes[kEtapaDaMusica];
+        return std::clamp((fim - te) / kSemFileirasNoFim, 0.0f, 1.0f);
+    }
+
+    float FatorDaMusica(const float volume) {
+        return std::clamp(volume, 0.0f, static_cast<float>(kVolumeMaximo)) / static_cast<float>(kVolumeDeSempre);
+    }
+
+    std::vector<Vector2> BlocosDaNota(const int forma, const Vector2 centro, const float lado) {
+        const auto& mapa = forma == 0 ? kColcheias : kSemicolcheias;
+        std::vector<Vector2> blocos;
+        for (int j = 0; j < kAlturaDaNota; ++j) {
+            for (int i = 0; i < kLarguraDaNota; ++i) {
+                if (mapa[static_cast<size_t>(j)][i] != '#') continue;
+                blocos.emplace_back(centro.x + (static_cast<float>(i) - static_cast<float>(kLarguraDaNota - 1) / 2.0f) * lado,
+                                    centro.y + (static_cast<float>(j) - static_cast<float>(kAlturaDaNota - 1) / 2.0f) * lado);
+            }
+        }
+        return blocos;
+    }
+
+    float PassoDasNotas(const JogosDigitais::Campo& c) {
+        return c.w / 4.0f;
+    }
+
+    std::vector<float> NotasDaFileira(const JogosDigitais::Campo& c, const int fileira) {
+        const float passo = PassoDasNotas(c);
+        if (passo <= 0.0f) return {};
+        // A metade da largura no maior tamanho: a nota que ainda entra no campo assim fica na fileira.
+        const float meia = 0.5f * static_cast<float>(kLarguraDaNota) * kLadoNoMaximo;
+        const float desvio = fileira % 2 == 0 ? 0.5f * passo : 0.0f;
+        const int de = static_cast<int>(std::floor((-meia - desvio) / passo));
+        const int ate = static_cast<int>(std::ceil((c.w + meia - desvio) / passo));
+        std::vector<float> xs;
+        for (int n = de; n <= ate; ++n) {
+            const float x = c.x + desvio + static_cast<float>(n) * passo;
+            if (x + meia <= c.x || x - meia >= c.x + c.w) continue;
+            xs.push_back(x);
+        }
+        return xs;
+    }
+
+    namespace {
+        /// O roteiro de um menu da musica: quando o cursor chega na linha dela, o primeiro clique e o
+        /// tempo entre os cliques, e os tempos da volta ao Continuar, do clique que fecha e do respiro
+        /// antes de o jogo voltar.
+        struct RoteiroDaMusica {
+            float naLinha;
+            float primeiro;
+            float entre;
+            float volta;
+            float fecha;
+            float respiro;
+        };
+        constexpr std::array<RoteiroDaMusica, 2> kRoteirosDaMusica = {{
+            {0.55f, 0.85f, 0.25f, 0.35f, 0.25f, 0.20f},
+            {0.15f, 0.35f, 0.15f, 0.25f, 0.20f, 0.20f},
+        }};
+
+        const RoteiroDaMusica& RoteiroDaMusicaDo(const int menu) {
+            return kRoteirosDaMusica[menu <= 0 ? 0 : 1];
+        }
+
+        int CliquesAteOMaximo(const int de) {
+            return std::max(0, kVolumeMaximo - std::clamp(de, 0, kVolumeMaximo));
+        }
+
+        float UltimoCliqueDoVolume(const RoteiroDaMusica& r, const int de) {
+            const int n = CliquesAteOMaximo(de);
+            return n > 0 ? r.primeiro + r.entre * static_cast<float>(n - 1) : r.naLinha;
+        }
+    }
+
+    QuadroDaMusica MenuDaMusica(const int menu, const float s, const int de) {
+        const RoteiroDaMusica& r = RoteiroDaMusicaDo(menu);
+        QuadroDaMusica q;
+        q.volume = std::clamp(de, 0, kVolumeMaximo);
+        // O cursor: no primeiro, desce linha por linha; no segundo, vai direto.
+        if (menu <= 0 && s >= 0.25f) q.foco = 1;
+        if (menu <= 0 && s >= 0.40f) q.foco = 2;
+        if (s >= r.naLinha) q.foco = kLinhaDoProfessor;
+        const int n = CliquesAteOMaximo(de);
+        for (int k = 0; k < n; ++k) {
+            if (s < r.primeiro + r.entre * static_cast<float>(k)) break;
+            ++q.volume;
+            ++q.cliques;
+        }
+        const float volta = UltimoCliqueDoVolume(r, de) + r.volta;
+        if (s >= volta) q.foco = 0;
+        if (s >= volta + r.fecha) {
+            q.aberto = false;
+            ++q.cliques;
+        }
+        return q;
+    }
+
+    float DuracaoDoMenuDaMusica(const int menu, const int de) {
+        const RoteiroDaMusica& r = RoteiroDaMusicaDo(menu);
+        return UltimoCliqueDoVolume(r, de) + r.volta + r.fecha + r.respiro;
+    }
+
+    bool MostraADica(const int volume, const bool menuAberto, const float desdeOMenu) {
+        return volume >= kVolumeMaximo && !menuAberto && desdeOMenu >= kDicaDaPausa;
+    }
+
+    // ---- A pausa de verdade: o aluno desfaz, mas nao tudo ----
+
+    GrausDaCamera GrausDe(const OpcoesDaCamera& o) {
+        return GrausDaCamera{o.inverter ? 2 : 0, o.suavizacao, o.tremor ? 2 : 0};
+    }
+
+    GrausDaCamera GrausDepoisDoMenu(const GrausDaCamera& doAluno, const GrausDaCamera& antes, const GrausDaCamera& depois) {
+        const auto uma = [](const int aluno, const int a, const int d) { return a != d ? d : std::min(aluno, d); };
+        return GrausDaCamera{uma(doAluno.inverter, antes.inverter, depois.inverter),
+                             uma(doAluno.suavizacao, antes.suavizacao, depois.suavizacao),
+                             uma(doAluno.tremor, antes.tremor, depois.tremor)};
+    }
+
+    GrausDaCamera PisoDe(const GrausDaCamera& p) {
+        return GrausDaCamera{std::min(p.inverter, 1), std::min(p.suavizacao, kPisoDaSuavizacao), std::min(p.tremor, 1)};
+    }
+
+    int PisoDoVolume(const int doProfessor) {
+        return std::min(doProfessor, kPisoDoVolume);
+    }
+
+    namespace {
+        /// Onde mora cada opcao, o piso dela e o passo de um empurrao no manche.
+        struct OpcaoDoAluno {
+            int* valor = nullptr;
+            int piso = 0;
+            int teto = 0;
+            int passo = 1;
+        };
+
+        OpcaoDoAluno OpcaoDa(GrausDaCamera& g, const GrausDaCamera& doProfessor, const int linha) {
+            const GrausDaCamera piso = PisoDe(doProfessor);
+            switch (linha) {
+                case 0: return {&g.inverter, piso.inverter, doProfessor.inverter, 1};
+                case 1: return {&g.suavizacao, piso.suavizacao, doProfessor.suavizacao, kPassoDaSuavizacao};
+                case 2: return {&g.tremor, piso.tremor, doProfessor.tremor, 1};
+                default: return {};
+            }
+        }
+    }
+
+    AjusteDaCamera AjustarACamera(const GrausDaCamera& agora, const GrausDaCamera& doProfessor, const int linha,
+                                  const int passo) {
+        AjusteDaCamera a;
+        a.graus = agora;
+        const OpcaoDoAluno o = OpcaoDa(a.graus, doProfessor, linha);
+        if (!o.valor || passo == 0) return a;
+        const int pedido = *o.valor + (passo < 0 ? -o.passo : o.passo);
+        const int novo = std::clamp(pedido, o.piso, std::max(o.teto, o.piso));
+        // O cadeado: quem tenta descer do piso que o professor trancou.
+        a.travou = pedido < o.piso && o.piso > 0;
+        a.mudou = novo != *o.valor;
+        *o.valor = novo;
+        return a;
+    }
+
+    AjusteDoVolume AjustarOVolume(const int agora, const int doProfessor, const int passo) {
+        AjusteDoVolume a;
+        a.volume = agora;
+        if (passo == 0) return a;
+        const int piso = PisoDoVolume(doProfessor);
+        const int pedido = agora + (passo < 0 ? -1 : 1);
+        const int novo = std::clamp(pedido, piso, std::max(doProfessor, piso));
+        a.travou = pedido < piso && piso > 0;
+        a.mudou = novo != agora;
+        a.volume = novo;
+        return a;
+    }
+
+    bool Travada(const GrausDaCamera& agora, const GrausDaCamera& doProfessor, const int linha) {
+        GrausDaCamera g = agora;
+        const OpcaoDoAluno o = OpcaoDa(g, doProfessor, linha);
+        return o.valor && o.piso > 0 && *o.valor <= o.piso;
+    }
+
+    std::array<std::string, 4> LinhasDoAluno(const GrausDaCamera& g) {
+        // "SÓ O X", e nao "SÓ HORIZONTAL": a linha tem de caber na moldura do menu com o cadeado ao
+        // lado, e a mais longa quebrava em duas e encolhia.
+        static constexpr std::array<const char*, 3> kInverter = {"NÃO", "SÓ O X", "SIM"};
+        static constexpr std::array<const char*, 3> kTremor = {"NÃO", "FRACO", "SIM"};
+        return {std::string("Inverter eixos: ") + kInverter[static_cast<size_t>(std::clamp(g.inverter, 0, 2))],
+                "Suavização: " + std::to_string(g.suavizacao) + "%",
+                std::string("Tremor de tela: ") + kTremor[static_cast<size_t>(std::clamp(g.tremor, 0, 2))],
+                "Voltar"};
     }
 
 }

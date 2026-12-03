@@ -115,5 +115,19 @@
     "animacaoInicial": "Bloco",
     "ordemDeDesenho": 92,
     "colisorDivisor": 2.0
+  },
+
+  // Um "pixel" das notas musicais da etapa da musica: cada nota e feita deles, do tamanho do volume
+  // (o professor escala cada bloco). Uma cor por nota, do vermelho ao rosa. O tiro do aluno passa.
+  // Sao 30 por nota, e umas 500 no campo de uma vez: o carregamento ja deixa 600 prontos.
+  "Nota": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraNotas.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraNotas.json",
+    "animacoes": { "Vermelha": [0], "Laranja": [1], "Amarela": [2], "Verde": [3], "Ciano": [4], "Azul": [5],
+                   "Roxa": [6], "Rosa": [7] },
+    "animacaoInicial": "Vermelha",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 2.2,
+    "preAquecidos": 600
   }
 }

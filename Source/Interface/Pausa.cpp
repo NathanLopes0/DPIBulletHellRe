@@ -30,10 +30,11 @@ namespace Pausa {
         m.aberto = false;
     }
 
-    void Mover(Menu& m, const int passo) {
-        // O resto de um negativo e negativo em C++: soma kQuantas antes.
-        const int r = (m.selecionada + passo) % kQuantas;
-        m.selecionada = r < 0 ? r + kQuantas : r;
+    void Mover(Menu& m, const int passo, const int quantas) {
+        if (quantas <= 0) return;
+        // O resto de um negativo e negativo em C++: soma 'quantas' antes.
+        const int r = (m.selecionada + passo) % quantas;
+        m.selecionada = r < 0 ? r + quantas : r;
     }
 
     Opcao Escolhida(const Menu& m) {

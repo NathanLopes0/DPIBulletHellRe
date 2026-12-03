@@ -36,6 +36,12 @@ public:
     /// Troca o texto da opcao 'indice' (o menu que muda com o que se escolhe).
     void SetOpcao(int indice, const std::string& texto);
 
+    /// Tira o texto da opcao 'indice' do meio: 'dx' px para o lado (o que divide a linha com uma barra).
+    void DeslocarOpcao(int indice, float dx);
+
+    /// A altura da placa para 'opcoes' opcoes: a de sempre tem tres, e cada uma a mais pede um passo.
+    [[nodiscard]] static int AlturaParaOpcoes(int opcoes);
+
     /// O centro da opcao 'indice': o que aponta para ela desenha ali.
     [[nodiscard]] Vector2 OndeDaOpcao(int indice) const;
 

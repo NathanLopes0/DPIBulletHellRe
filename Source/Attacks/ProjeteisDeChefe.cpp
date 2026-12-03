@@ -274,6 +274,14 @@ namespace {
 
         LerColisor(j, onde, problemas, saida);
 
+        if (j.contains("preAquecidos")) {
+            if (j["preAquecidos"].is_number_integer() && j["preAquecidos"].get<int>() >= 0) {
+                saida.preAquecidos = j["preAquecidos"].get<int>();
+            } else {
+                problemas.emplace_back(onde + "\"preAquecidos\" precisa ser um inteiro de 0 para cima; usando 0");
+            }
+        }
+
         saida.posicionarNoDono = Booleano(j, "posicionarNoDono", true);
         saida.rotacionarComAVelocidade = Booleano(j, "rotacionarComAVelocidade", false);
 

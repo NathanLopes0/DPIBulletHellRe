@@ -32,8 +32,9 @@ namespace Pausa {
     void Abrir(Menu& m);
     void Fechar(Menu& m);
 
-    /// Anda 'passo' opcoes, dando a volta nas pontas.
-    void Mover(Menu& m, int passo);
+    /// Anda 'passo' opcoes, dando a volta nas pontas. 'quantas': com as linhas que o chefe poe depois
+    /// das de sempre (ExtrasDaPausa), mais que kQuantas.
+    void Mover(Menu& m, int passo, int quantas = kQuantas);
 
     Opcao Escolhida(const Menu& m);
 

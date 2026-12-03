@@ -7,6 +7,8 @@
 #include "../../Aluno/Progresso.h"
 #include "../../Regras/Nota.h"
 
+#include <algorithm>
+#include <cmath>
 #include <random>
 
 #include "BattleHUD.h"
@@ -552,7 +554,7 @@ void Battle::AoPerderOFoco() {
 //region Pausa
 void Battle::AbrirPausa() {
     if (!mPausa) return;
-    mPausa->Abrir();
+    mPausa->Abrir(mChefe ? mChefe->Extras() : nullptr);
     mAtoresCongelados = true;
 
     // O aluno para onde esta.
@@ -1387,6 +1389,12 @@ void Battle::MoverPontosExtras(const Vector2 passo) {
     for (ExtraPointItem* item : mPontosExtras) {
         if (item && item->GetState() == ActorState::Active) item->SetPosition(item->GetPosition() + passo);
     }
+}
+
+void Battle::DefinirVolumeDaMusica(const float fator) {
+    if (!mGame->GetAudio() || !mMusica.IsValid()) return;
+    const int volume = static_cast<int>(std::lround(static_cast<float>(kVolumeDaMusica) * std::max(0.0f, fator)));
+    mGame->GetAudio()->SetSoundVolume(mMusica, std::clamp(volume, 0, 128));
 }
 
 void Battle::CongelarPontosExtras(const bool parada) {

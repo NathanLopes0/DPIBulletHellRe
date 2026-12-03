@@ -77,6 +77,11 @@ struct DescricaoDeProjetil {
     /// Este projetil e um abrigo: os projeteis do chefe que encostam nele somem, ele nao machuca o
     /// aluno, e o tiro do aluno some nele.
     bool abrigo = false;
+
+    /// Quantos o carregamento da batalha deixa prontos, se mais que os de sempre: o tipo de que o
+    /// chefe poe centenas no campo de uma vez (os pixels das notas do Lucas Ferreira) nao engasga
+    /// o jogo criando os que faltam no meio da luta. 0: os de sempre.
+    int preAquecidos = 0;
 };
 
 /// O resultado da leitura: os projeteis de um chefe e a lista de problemas. Indexados pelo nome que

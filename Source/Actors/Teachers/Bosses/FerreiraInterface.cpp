@@ -52,6 +52,10 @@ void Ferreira::AtualizarHud(const float t, const float deltaTime) {
         AtualizarCamera(te, deltaTime);
         return;
     }
+    if (etapa == kEtapaDaMusica) {
+        AtualizarMusica(te, deltaTime);
+        return;
+    }
     AtualizarBarra(etapa, te);
     // Os leques so comecam com a barra no campo: o susto do rodape e so dela.
     const bool arrancada = etapa == kEtapaDaBarraDeitada && te < kTremorDaBarra + kArrancadaDaBarra;
@@ -91,7 +95,14 @@ void Ferreira::AtualizarCamera(const float te, const float deltaTime) {
         mCamera = Vector2::Zero;
         TocarSom("sinal.wav");
     }
-    mOpcoesDaCamera = OpcoesDaCameraEm(te, mDificil);
+    const OpcoesDaCamera novas = OpcoesDaCameraEm(te, mDificil);
+    if (novas.inverter != mOpcoesDaCamera.inverter || novas.suavizacao != mOpcoesDaCamera.suavizacao ||
+        novas.tremor != mOpcoesDaCamera.tremor) {
+        // O menu dele fechou (ou a camera voltou): o que ele mexeu vale por cima do que o aluno tinha
+        // desfeito na pausa; o que ele nao tocou fica como o aluno deixou.
+        mGrausDaCamera = GrausDepoisDoMenu(mGrausDaCamera, GrausDe(mOpcoesDaCamera), GrausDe(novas));
+        mOpcoesDaCamera = novas;
+    }
 
     // O menu dele pausa o jogo. Fora dele, o aluno fica preso, o manche move o mundo, e a camera se
     // desenha, atira e poe as caixas.
@@ -175,7 +186,7 @@ void Ferreira::AtualizarOMenuDaCamera(const float te, const float deltaTime) {
         // camera, no mesmo painel. Por baixo da pausa de verdade, se o aluno a abrir junto.
         PainelDeMenu::Medidas medidas;
         medidas.ordem = kOrdemDoMenu;
-        medidas.alturaDaPlaca = 450;
+        medidas.alturaDaPlaca = PainelDeMenu::AlturaParaOpcoes(Pausa::kQuantas + 1);
         std::vector<std::string> pausa;
         for (const Pausa::Opcao o : Pausa::kOpcoes) pausa.emplace_back(Pausa::Texto(o));
         pausa.emplace_back(kOpcaoDoProfessor);
@@ -276,9 +287,9 @@ void Ferreira::MoverOMundo(const float te, const float deltaTime) {
         }
     }
     if (presos > 0) intencao = intencao * (1.0f / static_cast<float>(presos));
-    // As opcoes do menu: os eixos invertidos, a suavizacao (a camera escorrega) e o tremor - a tela
-    // treme, e o mundo inteiro treme com ela.
-    mVelocidadeDaCamera = VelocidadeDaCamera(mVelocidadeDaCamera, intencao, mOpcoesDaCamera, deltaTime);
+    // As opcoes do menu, nos graus que valem (o aluno desfaz parte pela pausa): os eixos invertidos,
+    // a suavizacao (a camera escorrega) e o tremor - a tela treme, e o mundo inteiro treme com ela.
+    mVelocidadeDaCamera = VelocidadeDaCamera(mVelocidadeDaCamera, intencao, mGrausDaCamera, deltaTime);
     // A camera nao sai do mundo: na borda ela para - e a inercia para junto -, e a borda acende.
     const Vector2 querida = mCameraNoMundo - PassoDoMundo(mVelocidadeDaCamera, deltaTime);
     const Vector2 presa = CameraNoMundo(querida);
@@ -295,9 +306,9 @@ void Ferreira::MoverOMundo(const float te, const float deltaTime) {
     }
     Vector2 passo = mCameraNoMundo - presa;
     mCameraNoMundo = presa;
-    if (mOpcoesDaCamera.tremor) {
+    if (mGrausDaCamera.tremor > 0) {
         if (mTremorDesde < 0.0f) mTremorDesde = te;
-        const Vector2 agora = Tremor(te - mTremorDesde, mDegrauDoHud.tremorDaCamera);
+        const Vector2 agora = Tremor(te - mTremorDesde, AmplitudeDoTremor(mGrausDaCamera.tremor, mDegrauDoHud.tremorDaCamera));
         passo += mTremorAntes - agora;
         mTremorAntes = agora;
     }
@@ -400,7 +411,7 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
     // Os tiros: o anel do professor e o leque mirado; e as caixas paradas do mundo, que so a camera move.
     // Com o tremor, o anel sai no pisao dele: a tela da o tranco, e o anel vem junto.
     if (te >= kAvisoDaCamera + 0.3f) {
-        if (mOpcoesDaCamera.tremor && mTremorDesde >= 0.0f) {
+        if (mGrausDaCamera.tremor > 0 && mTremorDesde >= 0.0f) {
             const float s = te - mTremorDesde;
             if (Pisou(mUltimoTremor, s)) {
                 Anel(kGatilhoDoAnelDaCamera, g.tirosDoAnelDaCamera, g.velocidadeDaCamera, "Tiro");

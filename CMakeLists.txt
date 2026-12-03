@@ -299,6 +299,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/LeitorDoMenu.h
         Source/Scenes/Battle/PausaDaBatalha.cpp
         Source/Scenes/Battle/PausaDaBatalha.h
+        Source/Scenes/Battle/ExtrasDaPausa.h
+        Source/Scenes/Battle/BarraDoVolume.cpp
+        Source/Scenes/Battle/BarraDoVolume.h
         Source/Scenes/Battle/PlacarDaFase.cpp
         Source/Scenes/Battle/PlacarDaFase.h
         Source/Scenes/Battle/RelogioDaFase.cpp
@@ -540,6 +543,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/Sabrina.h
         Source/Actors/Teachers/Bosses/Ferreira.cpp
         Source/Actors/Teachers/Bosses/FerreiraInterface.cpp
+        Source/Actors/Teachers/Bosses/FerreiraMusica.cpp
         Source/Actors/Teachers/Bosses/FerreiraFisica.cpp
         Source/Actors/Teachers/Bosses/FerreiraRegras.cpp
         Source/Actors/Teachers/Bosses/FerreiraLancamento.cpp

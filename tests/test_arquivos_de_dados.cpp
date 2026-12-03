@@ -2647,6 +2647,7 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
         {HudHostil::kFase, HudHostil::kGatilhoDaBarra},
         {HudHostil::kFase, HudHostil::kGatilhoDoLeque}, {HudHostil::kFase, HudHostil::kGatilhoDoInimigo},
         {HudHostil::kFase, HudHostil::kGatilhoDoOlho}, {HudHostil::kFase, HudHostil::kGatilhoDoPoder},
+        {HudHostil::kFase, HudHostil::kGatilhoDaNota},
         {Gravidade::kFase, Gravidade::kGatilhoDaCaixa}, {Gravidade::kFase, Gravidade::kGatilhoDoEspinho},
         {Gravidade::kFase, Gravidade::kGatilhoDaLanca}, {Gravidade::kFase, Gravidade::kGatilhoDoBloco},
         {Gravidade::kFase, Gravidade::kGatilhoDaFagulha}, {Gravidade::kFase, Gravidade::kGatilhoDaMoeda},
@@ -2710,6 +2711,9 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
         CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDoOlho)).count(c) == 1);
     }
     CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDoPoder)).count("Poder") == 1);
+    // As notas da musica: uma cara por cor da roda, e o tiro do aluno passa por elas.
+    for (const char* c : HudHostil::kCoresDasNotas) CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDaNota)).count(c) == 1);
+    CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDaNota)).derrubavel);
     // O tiro de sempre e as caras que ele ganha quando o jogo muda - e as duas do FPS: o vermelho sem
     // deltaTime e o azul com ele.
     for (const char* c : {"Tiro", "Moeda", "Seu", "Vazio", "Fragmento", "SemDt", "ComDt"}) {

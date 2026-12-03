@@ -3,6 +3,7 @@
 optativa secreta): o cartao do professor e as folhas dos projeteis das quatro provas.
 
     python3 Ferramentas/gerar_ferreira.py              # grava os PNG e os JSON em Assets/
+    python3 Ferramentas/gerar_ferreira.py --so Notas   # so as folhas nomeadas (virgula entre elas)
     python3 Ferramentas/gerar_ferreira.py --animacoes  # so imprime o mapa nome -> quadros
 
 As provas dele mexem nos sistemas do proprio jogo, e a arte e a da interface e a do motor: o
@@ -21,6 +22,8 @@ folha: no campo, ela e a da HUD, de verdade.
   DPIBHFerreiraBotoes     64x40    Esperar Fechar
   DPIBHFerreiraBugs       32x32    Bug (um besouro visto de cima; dois quadros: as patas mexem)
   DPIBHFerreiraBlocos     28x28    Bloco (um tijolo de uma linha dos creditos)
+  DPIBHFerreiraNotas      16x16    Vermelha Laranja Amarela Verde Ciano Azul Roxa Rosa: um "pixel" das
+                                   notas musicais da etapa da musica, em relevo (a nota e feita deles)
 
 Os nomes das animacoes sao os que Ferreira.cpp e JogosDigitais.h usam; um teste confere cada um.
 """
@@ -350,6 +353,32 @@ def bloco():
     return im
 
 
+# ---- Os pixels das notas da musica (16 x 16) -------------------------------------------
+
+NW = 16
+NOTAS = ["Vermelha", "Laranja", "Amarela", "Verde", "Ciano", "Azul", "Roxa", "Rosa"]
+CORES_DAS_NOTAS = {
+    "Vermelha": (236, 64, 70), "Laranja": (255, 138, 40), "Amarela": (250, 212, 56), "Verde": (76, 212, 108),
+    "Ciano": (56, 212, 232), "Azul": (72, 118, 255), "Roxa": (162, 92, 255), "Rosa": (255, 88, 190),
+}
+
+
+def nota(nome):
+    # Um ladrilho em relevo: o contorno escuro, a luz em cima e a esquerda, a sombra embaixo e a
+    # direita, e o brilho na quina. Lado a lado, eles desenham a nota de pixel grande.
+    c = CORES_DAS_NOTAS[nome]
+    im = Image.new("RGBA", (NW, NW), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, NW - 1, NW - 1], fill=cheia(escuro(c, 0.6)))
+    d.rectangle([1, 1, NW - 2, NW - 2], fill=cheia(c))
+    d.rectangle([1, 1, NW - 2, 2], fill=cheia(claro(c, 0.45)))
+    d.rectangle([1, 1, 2, NW - 2], fill=cheia(claro(c, 0.45)))
+    d.rectangle([1, NW - 3, NW - 2, NW - 2], fill=cheia(escuro(c, 0.3)))
+    d.rectangle([NW - 3, 3, NW - 2, NW - 2], fill=cheia(escuro(c, 0.3)))
+    d.rectangle([3, 3, 4, 4], fill=(255, 255, 255, 235))
+    return im
+
+
 # ---- Gravar ----------------------------------------------------------------------------
 
 def quadro_json(nome, w, h):
@@ -417,18 +446,34 @@ def animacoes():
         "Botoes": {nome: [i] for i, nome in enumerate(BOTOES)},
         "Bugs": {"Bug": [0, 1]},
         "Blocos": {"Bloco": [0]},
+        "Notas": {nome: [i] for i, nome in enumerate(NOTAS)},
     }
+
+
+FOLHAS = {
+    "Cartao": lambda: grava(ferreira(), "DPIBHFerreira", "Assets/Teachers"),
+    "Tiros": lambda: grava_tira([tiro(n) for n in TIROS], "DPIBHFerreiraTiros", TW, TW, len(TIROS)),
+    "Fisica": lambda: grava_tira([fisica(n) for n in FISICA], "DPIBHFerreiraFisica", FW, FW, len(FISICA)),
+    "Inimigo": lambda: grava_tira([inimigo(n) for n in INIMIGO], "DPIBHFerreiraInimigo", IW, IW, len(INIMIGO)),
+    "Save": lambda: grava_tira([save(n) for n in SAVE], "DPIBHFerreiraSave", SW, SW, len(SAVE)),
+    "Botoes": lambda: grava_tira([botao(n) for n in BOTOES], "DPIBHFerreiraBotoes", QW, QH, len(BOTOES)),
+    "Bugs": lambda: grava_tira([bug(0), bug(1)], "DPIBHFerreiraBugs", GW, GW, 2),
+    "Blocos": lambda: grava_tira([bloco()], "DPIBHFerreiraBlocos", CW, CW, 1),
+    "Notas": lambda: grava_tira([nota(n) for n in NOTAS], "DPIBHFerreiraNotas", NW, NW, len(NOTAS)),
+}
 
 
 if __name__ == "__main__":
     if "--animacoes" in sys.argv:
         print(json.dumps(animacoes(), ensure_ascii=False))
         sys.exit(0)
-    grava(ferreira(), "DPIBHFerreira", "Assets/Teachers")
-    grava_tira([tiro(n) for n in TIROS], "DPIBHFerreiraTiros", TW, TW, len(TIROS))
-    grava_tira([fisica(n) for n in FISICA], "DPIBHFerreiraFisica", FW, FW, len(FISICA))
-    grava_tira([inimigo(n) for n in INIMIGO], "DPIBHFerreiraInimigo", IW, IW, len(INIMIGO))
-    grava_tira([save(n) for n in SAVE], "DPIBHFerreiraSave", SW, SW, len(SAVE))
-    grava_tira([botao(n) for n in BOTOES], "DPIBHFerreiraBotoes", QW, QH, len(BOTOES))
-    grava_tira([bug(0), bug(1)], "DPIBHFerreiraBugs", GW, GW, 2)
-    grava_tira([bloco()], "DPIBHFerreiraBlocos", CW, CW, 1)
+    if "--so" in sys.argv:
+        i = sys.argv.index("--so")
+        pedidas = sys.argv[i + 1].split(",") if i + 1 < len(sys.argv) else []
+        if not pedidas or any(nome not in FOLHAS for nome in pedidas):
+            sys.exit("--so pede nomes de folha, separados por virgula: " + ",".join(FOLHAS))
+        for nome in pedidas:
+            FOLHAS[nome]()
+        sys.exit(0)
+    for gravar in FOLHAS.values():
+        gravar()

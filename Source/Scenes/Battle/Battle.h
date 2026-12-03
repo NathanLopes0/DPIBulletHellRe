@@ -202,6 +202,9 @@ public:
     void MoverPontosExtras(Vector2 passo);
     /// O menu da camera dele pausa o campo: a estrela para junto, e volta com a velocidade que tinha.
     void CongelarPontosExtras(bool parada);
+    /// A musica dele: o volume dela vezes 'fator' (1: o de sempre, kVolumeDaMusica). Vale ate outra
+    /// chamada - a dele volta ao 1 no fim da etapa.
+    void DefinirVolumeDaMusica(float fator);
 
     /// Na dupla, o aluno 'quem' (0 ou 1) ajudou com 'tipo' em 'onde': enche o lado dele do medidor
     /// (Ajuda.h), com o "+" voando de 'onde' ate a barra; cheio, comeca o estudo em grupo.
