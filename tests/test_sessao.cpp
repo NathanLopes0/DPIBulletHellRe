@@ -152,3 +152,31 @@ TEST_CASE("Sessao: tres posicoes nao tem O parceiro") {
         CHECK(Sessao::ParceiroDe(tres, i).empty());
     }
 }
+
+TEST_CASE("Sessao: o tutorial da dupla, so para a dupla em que nenhum dos dois o fez") {
+    const std::string fez = "dupla@tutorial";
+    const auto comTutorial = [&](std::vector<Sessao::Dados> sessoes, const std::vector<size_t>& quem) {
+        for (const size_t i : quem) sessoes[i].progresso.RegistrarAtividade(fez);
+        return sessoes;
+    };
+
+    // Hoje: ninguem fez, e qualquer dupla com matricula o ve.
+    CHECK(Sessao::PrecisaDoTutorialDaDupla(Dupla("89384", "90112"), fez));
+    // Um dos dois ja fez: ele ensina o colega jogando, e ninguem repete.
+    CHECK_FALSE(Sessao::PrecisaDoTutorialDaDupla(comTutorial(Dupla("89384", "90112"), {0}), fez));
+    CHECK_FALSE(Sessao::PrecisaDoTutorialDaDupla(comTutorial(Dupla("89384", "90112"), {1}), fez));
+    CHECK_FALSE(Sessao::PrecisaDoTutorialDaDupla(comTutorial(Dupla("89384", "90112"), {0, 1}), fez));
+
+    // O visitante nao pede nem conta como quem fez.
+    CHECK(Sessao::PrecisaDoTutorialDaDupla(Dupla("89384", Matricula::kVisitante), fez));
+    CHECK(Sessao::PrecisaDoTutorialDaDupla(Dupla(Matricula::kVisitante, "90112"), fez));
+    CHECK_FALSE(Sessao::PrecisaDoTutorialDaDupla(comTutorial(Dupla("89384", Matricula::kVisitante), {0}), fez));
+    CHECK_FALSE(Sessao::PrecisaDoTutorialDaDupla(Dupla(Matricula::kVisitante, Matricula::kVisitante), fez));
+    // Mesmo que a ficha (que nao grava) de um visitante diga que fez, o colega novo o ve.
+    CHECK(Sessao::PrecisaDoTutorialDaDupla(comTutorial(Dupla("89384", Matricula::kVisitante), {1}), fez));
+
+    // Sozinho, nunca.
+    std::vector<Sessao::Dados> so(1);
+    so[0].matricula = "89384";
+    CHECK_FALSE(Sessao::PrecisaDoTutorialDaDupla(so, fez));
+}

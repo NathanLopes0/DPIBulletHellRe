@@ -59,7 +59,7 @@ E três coisas explicam o número:
 | D22 | Um momento que pede os dois | **O trabalho em grupo**: o professor fecha um cadeado duplo, e cada metade só abre com as Dúvidas do dono (2.6) |
 | D23 | Um momento em que cobrir é necessário | **A prova oral**: o professor cerca o aluno visado, e só o parceiro, de fora, quebra o cerco (2.7) |
 | D24 | O prêmio de quem resolve | **O professor fica sem resposta**: depois do cadeado aberto ou do cerco quebrado, as Dúvidas valem o dobro por um tempo (2.6, 2.7) |
-| D25 | Como a dupla aprende | **O tutorial da dupla**, sem palavras, na primeira partida em dupla de cada matrícula (2.8) |
+| D25 | Como a dupla aprende | **O tutorial da dupla**, sem palavras, na primeira partida de uma dupla em que nenhum dos dois o fez (2.8) |
 
 Os números abaixo são o ponto de partida; os que mudarem com a medição são
 corrigidos aqui, com o porquê, como na parte 1.
@@ -297,11 +297,17 @@ prova não muda.
 
 ### 2.8 — O tutorial da dupla (D25)
 
-A primeira partida em dupla de uma matrícula passa por um tutorial da dupla, sem
-palavras, com o professor genérico da INF 191. Quem é novo faz o tutorial de
-sempre e, em dupla, o da dupla logo em seguida, na mesma prova; quem já jogou
-sozinho faz só o da dupla. Fica na ficha como uma atividade (`dupla@tutorial`),
-como a revelação da secreta: uma vez por matrícula, e o visitante não grava.
+A primeira partida de uma dupla em que **nenhum dos dois** fez o tutorial da
+dupla passa por ele, sem palavras, com o professor genérico da INF 191. Quem é
+novo faz o tutorial de sempre e, em dupla, o da dupla logo em seguida, na mesma
+prova; quem já jogou sozinho faz só o da dupla. Fica na ficha dos dois como uma
+atividade (`dupla@tutorial`), como a revelação da secreta, e o visitante não
+grava. Se um dos dois já o fez, a dupla vai direto às matérias: quem sabe
+ensina o colega jogando, e ninguém repete o tutorial. (Antes bastava um dos
+dois não o ter feito; quem já sabia passava por ele de novo a cada colega
+novo.) A regra é `Sessao::PrecisaDoTutorialDaDupla`, com testes. O visitante
+não pede o tutorial nem conta como quem o fez: dois visitantes não o veem, e
+uma matrícula nova com um visitante o vê.
 
 | Etapa | O que ensina | Passa quando |
 |---|---|---|

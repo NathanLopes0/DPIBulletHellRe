@@ -995,7 +995,7 @@ void Game::AvancarEntrada() {
 }
 
 void Game::IrParaASelecao() {
-    // Quem e novo faz o tutorial de sempre; a dupla em que alguem ainda nao fez o dela, o da dupla -
+    // Quem e novo faz o tutorial de sempre; a dupla em que nenhum dos dois fez o dela, o da dupla -
     // os dois, um depois do outro, na mesma prova (requisitos-coop-2.md, D25).
     const bool novo = mMencoesAntesDaSelecao;
     const bool dupla = PrecisaDoTutorialDaDupla();
@@ -1019,14 +1019,9 @@ void Game::IrParaASelecao() {
 }
 
 bool Game::PrecisaDoTutorialDaDupla() const {
-    if (mSessoes.size() < 2) return false;
-    // Como o de sempre, o tutorial da dupla e de quem tem matricula: o visitante nao o pede (no
-    // gabinete, cada partida de dois visitantes seria um tutorial inteiro), mas o faz junto com o
-    // colega que pede.
-    for (size_t i = 0; i < mSessoes.size(); ++i) {
-        if (ProgressoEGravado(i) && mSessoes[i].progresso.Atividades().count(kTutorialDaDupla) == 0) return true;
-    }
-    return false;
+    // So a dupla em que nenhum dos dois ja o fez (Sessao.h). O visitante nao o pede (no gabinete,
+    // cada partida de dois visitantes seria um tutorial inteiro), mas o faz junto com o colega.
+    return Sessao::PrecisaDoTutorialDaDupla(mSessoes, kTutorialDaDupla);
 }
 
 bool Game::TirarManualDaDupla() {

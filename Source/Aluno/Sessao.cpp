@@ -29,6 +29,17 @@ bool JaEstaEmUso(const std::vector<Dados>& sessoes, const size_t posicao,
     return false;
 }
 
+bool PrecisaDoTutorialDaDupla(const std::vector<Dados>& sessoes, const std::string& atividade) {
+    if (sessoes.size() < 2) return false;
+    bool alguemComMatricula = false;
+    for (const Dados& s : sessoes) {
+        if (!Matricula::Validar(s.matricula).valida) continue;   // o visitante nao conta
+        if (s.progresso.Atividades().count(atividade) > 0) return false;
+        alguemComMatricula = true;
+    }
+    return alguemComMatricula;
+}
+
 std::string ParceiroDe(const std::vector<Dados>& sessoes, const size_t posicao) {
 
     // So uma dupla tem parceiro.
