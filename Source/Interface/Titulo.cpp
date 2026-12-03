@@ -58,13 +58,17 @@ int Balanco(const float tempo, const size_t letra) {
     return static_cast<int>(std::lround(-kAlturaDoBalanco * std::sin(kVolta * fase)));
 }
 
-int XDaBala(const float tempo, const int bala, const float larguraDaTela, const float larguraDaBala) {
+int XDaBala(const float tempo, const Faixa& faixa, const int bala, const float larguraDaTela,
+            const float larguraDaBala) {
     const float caminho = larguraDaTela + larguraDaBala;
-    if (caminho <= 0.0f) return 0;
-    const float andado = tempo * kVelocidadeDasBalas + caminho * static_cast<float>(bala) / static_cast<float>(kBalas);
+    if (caminho <= 0.0f || faixa.balas <= 0) return 0;
+    const float andado = tempo * faixa.velocidade +
+                         caminho * (faixa.atraso + static_cast<float>(bala) / static_cast<float>(faixa.balas));
     float noCaminho = std::fmod(andado, caminho);
     if (noCaminho < 0.0f) noCaminho += caminho;
-    return static_cast<int>(std::floor(noCaminho - larguraDaBala));
+    // Para a direita, entra pela esquerda; para a esquerda, pela direita.
+    const float x = faixa.paraDireita ? noCaminho - larguraDaBala : larguraDaTela - noCaminho;
+    return static_cast<int>(std::floor(x));
 }
 
 size_t PrimeiraLetra(const std::vector<Retangulo>& quadros, const float altura) {

@@ -129,34 +129,58 @@ TEST_CASE("Titulo: o DPI balancando nao encosta na bala, nem em dezembro") {
     }
 }
 
-TEST_CASE("Titulo: as balas cruzam a tela da esquerda para a direita e voltam por tras") {
+TEST_CASE("Titulo: as balas de cada faixa cruzam a tela e voltam pelo outro lado") {
     constexpr float kTela = 1200.0f;
     constexpr float kBala = 88.0f;
-    // Sempre entre fora pela esquerda e a borda direita.
-    for (int passo = 0; passo < 2000; ++passo) {
-        const float t = static_cast<float>(passo) * 0.016f;
-        for (int b = 0; b < Titulo::kBalas; ++b) {
-            const int x = Titulo::XDaBala(t, b, kTela, kBala);
-            CHECK(x >= -static_cast<int>(kBala));
-            CHECK(x < static_cast<int>(kTela));
+    for (const Titulo::Faixa& f : Titulo::kFaixas) {
+        CAPTURE(f.descida);
+        // Sempre entre fora pela esquerda e fora pela direita.
+        for (int passo = 0; passo < 2000; ++passo) {
+            const float t = static_cast<float>(passo) * 0.016f;
+            for (int b = 0; b < f.balas; ++b) {
+                const int x = Titulo::XDaBala(t, f, b, kTela, kBala);
+                CHECK(x >= -static_cast<int>(kBala));
+                CHECK(x <= static_cast<int>(kTela));
+            }
+        }
+        // No sentido da faixa, na velocidade dela.
+        const int antes = Titulo::XDaBala(0.3f, f, 0, kTela, kBala);
+        const int depois = Titulo::XDaBala(0.8f, f, 0, kTela, kBala);
+        CHECK((depois - antes) * (f.paraDireita ? 1 : -1) == doctest::Approx(0.5f * f.velocidade).epsilon(0.02));
+        // Igualmente espacadas: uma nunca alcanca a outra.
+        for (int passo = 0; passo < 500; ++passo) {
+            const float t = static_cast<float>(passo) * 0.05f;
+            std::vector<int> xs;
+            for (int b = 0; b < f.balas; ++b) xs.push_back(Titulo::XDaBala(t, f, b, kTela, kBala));
+            std::sort(xs.begin(), xs.end());
+            for (size_t k = 1; k < xs.size(); ++k) CHECK(xs[k] - xs[k - 1] >= static_cast<int>(kBala));
         }
     }
-    // Para a direita, na velocidade delas.
-    const int antes = Titulo::XDaBala(0.0f, 0, kTela, kBala);
-    const int depois = Titulo::XDaBala(1.0f, 0, kTela, kBala);
-    CHECK(depois - antes == doctest::Approx(Titulo::kVelocidadeDasBalas).epsilon(0.01));
-    // Comeca fora da tela, pela esquerda.
-    CHECK(antes == -static_cast<int>(kBala));
-    // Saindo pela direita, volta pela esquerda.
-    const float volta = (kTela + kBala) / Titulo::kVelocidadeDasBalas;
-    CHECK(Titulo::XDaBala(volta - 0.01f, 0, kTela, kBala) > 1100);
-    CHECK(Titulo::XDaBala(volta + 0.01f, 0, kTela, kBala) < -80);
-    // Igualmente espacadas: uma nunca alcanca a outra.
-    for (int passo = 0; passo < 500; ++passo) {
-        const float t = static_cast<float>(passo) * 0.05f;
-        std::vector<int> xs;
-        for (int b = 0; b < Titulo::kBalas; ++b) xs.push_back(Titulo::XDaBala(t, b, kTela, kBala));
-        std::sort(xs.begin(), xs.end());
-        for (size_t k = 1; k < xs.size(); ++k) CHECK(xs[k] - xs[k - 1] >= static_cast<int>(kBala));
-    }
+    // A primeira faixa comeca fora da tela pela esquerda, e saindo pela direita volta pela esquerda.
+    const Titulo::Faixa& cima = Titulo::kFaixas[0];
+    CHECK(Titulo::XDaBala(0.0f, cima, 0, kTela, kBala) == -static_cast<int>(kBala));
+    const float volta = (kTela + kBala) / cima.velocidade;
+    CHECK(Titulo::XDaBala(volta - 0.01f, cima, 0, kTela, kBala) > 1100);
+    CHECK(Titulo::XDaBala(volta + 0.01f, cima, 0, kTela, kBala) < -80);
+}
+
+TEST_CASE("Titulo: as faixas dao a volta no Bullet Hell, e so uma passa atras do menu") {
+    const auto lugares = Titulo::Montar(kQuadros, kLargura, kAltura, false);
+    const float topoDaBala = Topo(kQuadros[4], lugares[4]);
+    const float alturaDaBala = kQuadros[4].h;
+    const float topoDoTexto = Topo(kQuadros[3], lugares[3]);
+    const float baseDoTexto = Base(kQuadros[3], lugares[3]);
+    // A de cima, em cima do texto; a de baixo, embaixo dele e indo para o outro lado.
+    CHECK(topoDaBala + Titulo::kFaixas[0].descida + alturaDaBala <= topoDoTexto);
+    CHECK(topoDaBala + Titulo::kFaixas[1].descida >= baseDoTexto);
+    CHECK(Titulo::kFaixas[0].paraDireita != Titulo::kFaixas[1].paraDireita);
+    // No menu a imagem comeca 36 pixels acima da tela, e a placa das opcoes, por volta de 595:
+    // a faixa de baixo passa antes dela.
+    const float acimaDaTela = kAltura / 2.0f - 800.0f / 2.2f;
+    CHECK(topoDaBala + Titulo::kFaixas[1].descida + alturaDaBala - acimaDaTela < 595.0f);
+    int atras = 0;
+    for (const Titulo::Faixa& f : Titulo::kFaixas) atras += f.atrasDoMenu ? 1 : 0;
+    CHECK(atras == 1);
+    CHECK(Titulo::kFaixas[2].atrasDoMenu);
+    CHECK(Titulo::kFaixas[2].balas < Titulo::kFaixas[0].balas);
 }

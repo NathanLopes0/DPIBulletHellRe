@@ -41,8 +41,8 @@ namespace {
     };
     constexpr int kQuantasOpcoes = static_cast<int>(sizeof(kOpcoes) / sizeof(kOpcoes[0]));
 
-    // A arte do titulo ocupa ate y = 607 numa imagem de 800 de altura, entao as opcoes vivem na
-    // faixa de baixo.
+    // A arte do titulo ocupa ate y = 576 numa imagem de 800 de altura, entao as opcoes vivem na
+    // faixa de baixo. (Por baixo da placa delas passa uma faixa de balas do titulo, Titulo::kFaixas.)
     constexpr float kTopoDasOpcoes  = 0.775f;   // logo abaixo da arte do titulo
     constexpr float kFundoDasOpcoes = 0.948f;   // com folga para a moldura e a placa
 
@@ -243,7 +243,8 @@ void MainMenu::LoadTitle() {
     // Em pecas (TituloDeCena): em dezembro, o DPI desce e o D ganha o gorro.
     const std::vector<DrawComponent*> pecas =
         CriarTitulo(*this, Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
-                                   static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75);
+                                   static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75,
+                    /*balasAtrasDoMenu=*/true);
     mTitleActor = pecas.empty() ? nullptr : pecas.front()->GetOwner();
 }
 

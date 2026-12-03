@@ -60,13 +60,28 @@ namespace Titulo {
     /// inteiros de tela - a pixel art nao fica borrada. Zero no comeco.
     int Balanco(float tempo, size_t letra);
 
-    /// As balas cruzam a tela da esquerda para a direita, no vao entre o DPI e o "Bullet Hell", e
-    /// voltam por tras: todas na mesma velocidade, igualmente espacadas, para uma nunca passar por
-    /// cima da outra.
-    constexpr int kBalas = 3;
-    constexpr float kVelocidadeDasBalas = 260.0f;   ///< pixels de tela por segundo
+    /// As balas cruzam a tela em faixas, e saem por um lado para voltar pelo outro. Numa faixa,
+    /// todas na mesma velocidade e igualmente espacadas: uma nunca passa por cima da outra.
+    struct Faixa {
+        float descida;      ///< pixels de tela abaixo do lugar da bala na folha
+        bool paraDireita;   ///< para a esquerda, a bala vai virada
+        int balas;
+        float velocidade;   ///< pixels de tela por segundo
+        float atraso;       ///< da volta, para as faixas nao andarem emparelhadas
+        bool atrasDoMenu;   ///< so no menu principal, por baixo da placa das opcoes
+    };
 
-    /// O canto esquerdo da bala 'bala' na tela, em pixels inteiros: de fora pela esquerda
-    /// (-larguraDaBala) ate a borda direita, e de novo.
-    int XDaBala(float tempo, int bala, float larguraDaTela, float larguraDaBala);
+    /// Em volta do "Bullet Hell": em cima dele (o vao ate o DPI) para a direita, embaixo dele (antes
+    /// da placa do menu) de volta para a esquerda, e - so no menu - atras das opcoes, mais devagar e
+    /// com menos balas. A placa e escura e quase opaca: atras dela, a bala quase some e a letra
+    /// continua legivel. Na atracao a frase fica onde passaria a terceira, e ela nao entra.
+    inline constexpr Faixa kFaixas[] = {
+        {0.0f, true, 3, 260.0f, 0.0f, false},
+        {164.0f, false, 3, 260.0f, 0.5f, false},
+        {306.0f, true, 2, 170.0f, 0.25f, true},
+    };
+
+    /// O canto esquerdo da bala 'bala' da faixa na tela, em pixels inteiros, sempre entre fora da
+    /// tela pela esquerda (-larguraDaBala) e a borda direita.
+    int XDaBala(float tempo, const Faixa& faixa, int bala, float larguraDaTela, float larguraDaBala);
 }
