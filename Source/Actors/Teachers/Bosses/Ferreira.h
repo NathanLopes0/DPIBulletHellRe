@@ -311,6 +311,8 @@ private:
     void PrepararLado(int etapa);
     /// Todos os alunos voltam a voar.
     void SoltarAGravidade();
+    /// A gravidade virou: os tiros roxos do campo somem (Gravidade::kCaraQueAViradaLimpa).
+    void LimparOsTirosRoxos();
     /// O tamanho do desenho do aluno: o centro dele para a isto da borda (Player::PrenderNoCampo).
     [[nodiscard]] float ChaoDoAluno() const;
     void DesenharOChao(Plataforma::Lado l, float chao, float pes, SDL_Color cor, bool aviso);
