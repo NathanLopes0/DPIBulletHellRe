@@ -5,6 +5,7 @@
 #include "Titulo.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace Titulo {
@@ -48,6 +49,22 @@ std::vector<Colocada> Montar(const std::vector<Retangulo>& quadros, const float 
         saida[i].escala = kEscalaNoNatal;
     }
     return saida;
+}
+
+int Balanco(const float tempo, const size_t letra) {
+    constexpr float kVolta = 6.28318530718f;
+    const float fase = tempo / kPeriodoDoBalanco - kAtrasoEntreLetras * static_cast<float>(letra);
+    // Para cima primeiro, e em pixels inteiros.
+    return static_cast<int>(std::lround(-kAlturaDoBalanco * std::sin(kVolta * fase)));
+}
+
+int XDaBala(const float tempo, const int bala, const float larguraDaTela, const float larguraDaBala) {
+    const float caminho = larguraDaTela + larguraDaBala;
+    if (caminho <= 0.0f) return 0;
+    const float andado = tempo * kVelocidadeDasBalas + caminho * static_cast<float>(bala) / static_cast<float>(kBalas);
+    float noCaminho = std::fmod(andado, caminho);
+    if (noCaminho < 0.0f) noCaminho += caminho;
+    return static_cast<int>(std::floor(noCaminho - larguraDaBala));
 }
 
 size_t PrimeiraLetra(const std::vector<Retangulo>& quadros, const float altura) {

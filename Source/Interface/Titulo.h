@@ -42,4 +42,31 @@ namespace Titulo {
     /// O quadro da primeira letra - o mais a esquerda da linha de cima -, onde vai o gorro. O
     /// tamanho da lista se nao houver nenhum.
     size_t PrimeiraLetra(const std::vector<Retangulo>& quadros, float altura);
+
+    // ---- O titulo parado nao fica parado ----
+
+    /// Os quadros que vem depois destes sao a bala (Ferramentas/gerar_titulo.py): o D, o P, o I e o
+    /// "Bullet Hell" sao os quatro primeiros.
+    constexpr size_t kPecasFixas = 4;
+
+    /// As letras do DPI sobem e descem, uma atras da outra, como uma onda: ate tantos pixels de
+    /// tela para cada lado, uma volta a cada tantos segundos, e cada letra um tanto da volta atras
+    /// da anterior. Pouco: o vao ate a bala tem 8 pixels, e o DPI de dezembro desce ate quase ela.
+    constexpr float kAlturaDoBalanco = 4.0f;
+    constexpr float kPeriodoDoBalanco = 2.4f;
+    constexpr float kAtrasoEntreLetras = 0.15f;   ///< da volta
+
+    /// Quanto a letra 'letra' (0 e o D) esta acima (negativo) ou abaixo do lugar dela, em pixels
+    /// inteiros de tela - a pixel art nao fica borrada. Zero no comeco.
+    int Balanco(float tempo, size_t letra);
+
+    /// As balas cruzam a tela da esquerda para a direita, no vao entre o DPI e o "Bullet Hell", e
+    /// voltam por tras: todas na mesma velocidade, igualmente espacadas, para uma nunca passar por
+    /// cima da outra.
+    constexpr int kBalas = 3;
+    constexpr float kVelocidadeDasBalas = 260.0f;   ///< pixels de tela por segundo
+
+    /// O canto esquerdo da bala 'bala' na tela, em pixels inteiros: de fora pela esquerda
+    /// (-larguraDaBala) ate a borda direita, e de novo.
+    int XDaBala(float tempo, int bala, float larguraDaTela, float larguraDaBala);
 }

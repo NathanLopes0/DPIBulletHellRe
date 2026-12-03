@@ -2,7 +2,9 @@
 
 #include "doctest.h"
 
+#include <algorithm>
 #include <cmath>
+#include <vector>
 
 #include "../Source/Interface/Titulo.h"
 #include "../Source/Regras/Natal.h"
@@ -13,7 +15,8 @@ namespace {
         {144.0f, 40.0f, 280.0f, 368.0f},   // D, com a estrelinha de baixo
         {472.0f, 40.0f, 240.0f, 368.0f},   // P
         {736.0f, 40.0f, 408.0f, 368.0f},   // I, com as duas estrelinhas
-        {0.0f, 424.0f, 1128.0f, 152.0f},   // Bullet Hell, com os rastros e as balas
+        {0.0f, 456.0f, 1128.0f, 120.0f},   // Bullet Hell, com os rastros
+        {224.0f, 416.0f, 88.0f, 40.0f},    // a bala, que o menu repete e faz andar
     };
     constexpr float kLargura = 1200.0f;
     constexpr float kAltura = 800.0f;
@@ -88,4 +91,72 @@ TEST_CASE("Titulo: a primeira letra e a mais a esquerda da linha de cima") {
     const std::vector<Titulo::Retangulo> trocados{kQuadros[2], {100.0f, 480.0f, 900.0f, 128.0f}, kQuadros[0], kQuadros[1]};
     CHECK(Titulo::PrimeiraLetra(trocados, kAltura) == 2);
     CHECK(Titulo::PrimeiraLetra({}, kAltura) == 0);
+}
+
+TEST_CASE("Titulo: as letras balancam pouco, em pixels inteiros, uma atras da outra") {
+    // Paradas no comeco: o primeiro quadro e o titulo de sempre.
+    CHECK(Titulo::Balanco(0.0f, 0) == 0);
+    int menor = 0, maior = 0;
+    bool diferentes = false;
+    for (int passo = 0; passo < 600; ++passo) {
+        const float t = static_cast<float>(passo) * 0.016f;
+        for (size_t letra = 0; letra < 3; ++letra) {
+            const int y = Titulo::Balanco(t, letra);
+            menor = std::min(menor, y);
+            maior = std::max(maior, y);
+        }
+        diferentes = diferentes || Titulo::Balanco(t, 0) != Titulo::Balanco(t, 2);
+    }
+    CHECK(menor == -static_cast<int>(Titulo::kAlturaDoBalanco));
+    CHECK(maior == static_cast<int>(Titulo::kAlturaDoBalanco));
+    CHECK(diferentes);
+    // Uma volta inteira depois, de novo no mesmo lugar.
+    CHECK(Titulo::Balanco(0.7f + Titulo::kPeriodoDoBalanco, 1) == Titulo::Balanco(0.7f, 1));
+    // Primeiro para cima.
+    CHECK(Titulo::Balanco(0.1f, 0) < 0);
+}
+
+TEST_CASE("Titulo: o DPI balancando nao encosta na bala, nem em dezembro") {
+    for (const bool natal : {false, true}) {
+        CAPTURE(natal);
+        const auto lugares = Titulo::Montar(kQuadros, kLargura, kAltura, natal);
+        const float topoDaBala = Topo(kQuadros[4], lugares[4]);
+        for (size_t i = 0; i < 3; ++i) {
+            CHECK(Base(kQuadros[i], lugares[i]) + Titulo::kAlturaDoBalanco <= topoDaBala);
+        }
+        // E a bala nao entra no Bullet Hell.
+        CHECK(Base(kQuadros[4], lugares[4]) <= Topo(kQuadros[3], lugares[3]));
+    }
+}
+
+TEST_CASE("Titulo: as balas cruzam a tela da esquerda para a direita e voltam por tras") {
+    constexpr float kTela = 1200.0f;
+    constexpr float kBala = 88.0f;
+    // Sempre entre fora pela esquerda e a borda direita.
+    for (int passo = 0; passo < 2000; ++passo) {
+        const float t = static_cast<float>(passo) * 0.016f;
+        for (int b = 0; b < Titulo::kBalas; ++b) {
+            const int x = Titulo::XDaBala(t, b, kTela, kBala);
+            CHECK(x >= -static_cast<int>(kBala));
+            CHECK(x < static_cast<int>(kTela));
+        }
+    }
+    // Para a direita, na velocidade delas.
+    const int antes = Titulo::XDaBala(0.0f, 0, kTela, kBala);
+    const int depois = Titulo::XDaBala(1.0f, 0, kTela, kBala);
+    CHECK(depois - antes == doctest::Approx(Titulo::kVelocidadeDasBalas).epsilon(0.01));
+    // Comeca fora da tela, pela esquerda.
+    CHECK(antes == -static_cast<int>(kBala));
+    // Saindo pela direita, volta pela esquerda.
+    const float volta = (kTela + kBala) / Titulo::kVelocidadeDasBalas;
+    CHECK(Titulo::XDaBala(volta - 0.01f, 0, kTela, kBala) > 1100);
+    CHECK(Titulo::XDaBala(volta + 0.01f, 0, kTela, kBala) < -80);
+    // Igualmente espacadas: uma nunca alcanca a outra.
+    for (int passo = 0; passo < 500; ++passo) {
+        const float t = static_cast<float>(passo) * 0.05f;
+        std::vector<int> xs;
+        for (int b = 0; b < Titulo::kBalas; ++b) xs.push_back(Titulo::XDaBala(t, b, kTela, kBala));
+        std::sort(xs.begin(), xs.end());
+        for (size_t k = 1; k < xs.size(); ++k) CHECK(xs[k] - xs[k - 1] >= static_cast<int>(kBala));
+    }
 }
