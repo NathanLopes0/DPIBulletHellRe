@@ -385,6 +385,14 @@ A tela de matrícula roda duas vezes, anunciando de quem é a vez. Cada uma acei
 visitante (D7). A mesma matrícula nas duas posições é **recusada**: duas sessões
 do mesmo aluno gravariam uma por cima da outra.
 
+**Voltar na vez do jogador 2 é um passo só**: a vez volta para o jogador 1, na
+última tela dele (a escolha do começo, se ele passou por ela, ou a matrícula), e
+o que ele já fez fica. Só o voltar do jogador 1 desiste da dupla e leva ao menu
+principal (`Sessao::VoltarDaMatricula`). E a tela da matrícula não conta o botão
+que já vinha apertado quando ela abriu: antes, o colega que esperava a vez com o
+Botão 2 apertado mandava a dupla inteira para o menu no primeiro quadro, sem a
+tela do jogador 2 aparecer.
+
 ### RF3 — Seleção de fases
 Uma só, feita pelo jogador 1. O desbloqueio é o **do jogador 1**: a matéria que
 ele abriu é a que a dupla joga.

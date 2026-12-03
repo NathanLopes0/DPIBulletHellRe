@@ -77,6 +77,13 @@ TEST_CASE("Sessao: com dois, o primeiro chama o segundo e o segundo joga") {
     CHECK(Sessao::Proximo(Sessao::Modo::Dois, 1) == Sessao::Passo::Jogar);
 }
 
+TEST_CASE("Sessao: o voltar da matricula do jogador 2 devolve a vez ao 1, e o do 1 vai ao menu") {
+
+    // O jogador 1 desiste da entrada; o 2 so volta um passo - a dupla nao cai inteira.
+    CHECK(Sessao::VoltarDaMatricula(0) == Sessao::Volta::Menu);
+    CHECK(Sessao::VoltarDaMatricula(1) == Sessao::Volta::JogadorAnterior);
+}
+
 TEST_CASE("Sessao: uma posicao alem do fim nao pede mais ninguem") {
 
     // Nao deveria acontecer, e se acontecer o caminho seguro e jogar.

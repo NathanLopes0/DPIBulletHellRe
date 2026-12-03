@@ -70,6 +70,8 @@ Identificacao::Identificacao(Game* game)
       mEmDupla(game->QuantosJogadores() > 1)
 {
     mFonte->Load(Caminhos::Asset(Fontes::kJogo));
+    // O digito que ja vinha apertado tambem nao conta (Identificacao.h).
+    for (Borda& digito : mBordaDigito) digito.Segurar();
 }
 
 void Identificacao::Load() {
@@ -264,9 +266,8 @@ void Identificacao::Acionar(const Teclado::Tecla& tecla) {
             break;
 
         case Teclado::Acao::Voltar:
-            // Desistir desliga a dupla.
-            mGame->CancelarEntrada();
-            mGame->RequestSceneChange(SceneType::MainMenu);
+            // Na vez do jogador 1, desistir desliga a dupla; na do 2, a vez volta para o 1.
+            mGame->VoltarDaMatricula();
             break;
     }
 }
@@ -316,16 +317,16 @@ void Identificacao::LerTeclado(const Uint8* keyState) {
         }
     }
 
-    // Botao 2 do gabinete, junto com o backspace. Com o campo vazio, o Botao 2 volta (como o Esc):
-    // no gabinete nao ha outra saida desta tela.
-    const bool botaoDois = Painel::Apertado(keyState, PainelDaVez(), Painel::Botao::Dois);
-    const bool apagar = botaoDois || keyState[SDL_SCANCODE_BACKSPACE] || keyState[SDL_SCANCODE_DELETE];
-    if (mBordaApagar.Bateu(apagar)) {
-        if (mDigitado.empty() && botaoDois) {
-            mGame->CancelarEntrada();
-            mGame->RequestSceneChange(SceneType::MainMenu);
-            return;
-        }
+    // O Botao 2 do painel da vez apaga, como o backspace; com o campo vazio, ele volta (como o Esc):
+    // no gabinete nao ha outra saida desta tela. Cada um com a sua borda: um Botao 2 preso nao
+    // trava o backspace.
+    const bool botaoDois = mBordaBotaoDois.Bateu(Painel::Apertado(keyState, PainelDaVez(), Painel::Botao::Dois));
+    const bool apagar = mBordaApagar.Bateu(keyState[SDL_SCANCODE_BACKSPACE] || keyState[SDL_SCANCODE_DELETE]);
+    if (botaoDois && mDigitado.empty()) {
+        mGame->VoltarDaMatricula();
+        return;
+    }
+    if (botaoDois || apagar) {
         mDigitado = Matricula::Apagar(mDigitado);
         mErro.clear();
     }
@@ -339,8 +340,7 @@ void Identificacao::LerTeclado(const Uint8* keyState) {
 
     const bool voltar = keyState[SDL_SCANCODE_ESCAPE];
     if (mBordaVoltar.Bateu(voltar)) {
-        mGame->CancelarEntrada();
-        mGame->RequestSceneChange(SceneType::MainMenu);
+        mGame->VoltarDaMatricula();
         return;
     }
 
