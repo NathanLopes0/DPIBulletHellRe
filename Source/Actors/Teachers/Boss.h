@@ -31,6 +31,7 @@ class Player;
 class ProjectileFactory;
 class Projectile;
 class DrawLinhasComponent;
+class ExtrasDaPausa;
 
 using ProjectileConfigurator = std::function<void(Projectile* projectile, int index)>;
 
@@ -208,6 +209,10 @@ public:
     /// A batalha acabou: a tela da nota vai entrar. Quem chama e Battle::EncerrarBatalha, depois de
     /// limpar os projeteis.
     virtual void AoTerminarABatalha() {}
+
+    /// As linhas que ele poe na pausa de verdade, depois das de sempre (ExtrasDaPausa.h). O padrao e
+    /// nenhuma; o Lucas Ferreira poe o que ele mexeu pelo menu dele.
+    [[nodiscard]] virtual ExtrasDaPausa* Extras() { return nullptr; }
 
     /// Para onde o professor quer ir, quando e ele quem diz - o movimento "Conduzido" de fases.json
     /// o leva ate la. Sem alvo, o Conduzido o deixa parado.

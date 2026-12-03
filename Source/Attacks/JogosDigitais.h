@@ -17,11 +17,13 @@
 /// A optativa secreta nao tem materia para ensinar: o professor de Projeto e Implementacao de Jogos
 /// Digitais pega o jogo que o aluno ja conhece e mexe nele. Cada prova e um sistema:
 ///   1. a interface (HudHostil): o professor reescreve a sua nota para 15; depois a barra da nota -
-///      a da HUD, de verdade - sai do rodape e varre o campo, cheia ate a nota do aluno; depois ele
-///      liga o manche na camera (o aluno fica fixo, e o mundo e que anda), pausa o jogo para mexer
-///      nas opcoes dela e faz o cenario rolar; e por fim o primeiro inimigo, um fantasma de fliperama
-///      gigante, com a IA dele a mostra (IaDoInimigo), que o professor reescreve com o jogo rodando -
-///      ele volta na fase das regras;
+///      a da HUD, de verdade - sai do rodape e varre o campo, cheia ate a nota do aluno; depois a
+///      musica: as notas dela descem do tamanho do volume, e ele pausa o jogo para subir o volume -
+///      o aluno abaixa pela pausa de verdade, mas nao tudo; depois ele liga o manche na camera (o
+///      aluno fica fixo, e o mundo e que anda), pausa o jogo para mexer nas opcoes dela (que o aluno
+///      tambem desfaz em parte) e faz o cenario rolar; e por fim o primeiro inimigo, um fantasma de
+///      fliperama gigante, com a IA dele a mostra (IaDoInimigo), que o professor reescreve com o jogo
+///      rodando - ele volta na fase das regras;
 ///   2. a fisica (Gravidade): a prova inteira vira jogo de plataforma, e o professor escolhe para que
 ///      lado a gravidade puxa - cada lado com o seu desafio;
 ///   3. as regras (RegrasTrocadas): a nota (acertar tira, os tiros dao), o campo (o tiro que erra
@@ -87,14 +89,15 @@ namespace HudHostil {
 
     /// Os nomes que o codigo e os dados dividem. Um teste confere cada um.
     constexpr const char* kFase = "StateOne";
-    constexpr std::array<const char*, 5> kEtapas = {"Abertura", "BarraSobe", "BarraJoga", "Camera", "Inimigo"};
-    constexpr std::array<float, 5> kDuracoes = {4.5f, 11.0f, 11.0f, 22.0f, 15.5f};
-    constexpr float kDuracaoDaFase = 64.0f;
+    constexpr std::array<const char*, 6> kEtapas = {"Abertura", "BarraSobe", "BarraJoga", "Musica", "Camera", "Inimigo"};
+    constexpr std::array<float, 6> kDuracoes = {4.5f, 11.0f, 11.0f, 16.0f, 22.0f, 15.5f};
+    constexpr float kDuracaoDaFase = 80.0f;
     constexpr int kEtapaDaAbertura = 0;
     constexpr int kEtapaDaBarraDeitada = 1;
     constexpr int kEtapaDaBarraDePe = 2;
-    constexpr int kEtapaDaCamera = 3;
-    constexpr int kEtapaDoInimigo = 4;
+    constexpr int kEtapaDaMusica = 3;
+    constexpr int kEtapaDaCamera = 4;
+    constexpr int kEtapaDoInimigo = 5;
     constexpr const char* kGatilhoDaBarra = "barra";
     constexpr const char* kGatilhoDoLeque = "leque";
     /// O inimigo (IaDoInimigo): cada bloco do corpo, cada olho e o power-up.
@@ -104,6 +107,8 @@ namespace HudHostil {
     /// A camera: o anel do professor e as caixas paradas do mundo.
     constexpr const char* kGatilhoDoAnelDaCamera = "anel";
     constexpr const char* kGatilhoDaCaixa = "caixa";
+    /// A musica: cada bloco de cada nota.
+    constexpr const char* kGatilhoDaNota = "nota";
 
     // ---- A abertura: a nota editada ----
 
@@ -169,6 +174,7 @@ namespace HudHostil {
     ///     depois de solto -, e a tela treme, com um tranco a cada pisao do professor;
     ///   - a volta: o visor pisca, e o manche volta para o aluno no fim da etapa.
     /// Com o menu aberto o jogo esta pausado: nada anda, nada machuca, e o professor nao leva tiro.
+    /// O aluno, pela pausa de verdade, desfaz o que ele mexeu - mas so ate o piso (GrausDaCamera).
     constexpr float kAvisoDaCamera = 2.4f;
     constexpr float kDeslizaAteAAncora = 0.6f;
     /// Quando cada menu abre, e quanto ele fica aberto.
@@ -288,6 +294,15 @@ namespace HudHostil {
         float velocidadeDaParede = 105.0f;
         int vaoDaParede = 3;
         float primeiraParede = 3.0f;
+        /// A musica: de quanto em quanto tempo nasce uma fileira de notas, e a que velocidade elas descem.
+        float entreFileiras = 2.0f;
+        float quedaDasNotas = 220.0f;
+        /// Uma nota no 10 nao tem como ser desviada: cada bloco que acerta tira so uma parte do de
+        /// sempre. A licao e a pausa, e quem demora a acha-la nao sai zerado. No Dificil a
+        /// invencibilidade e um terco da do Normal (Dificuldade::Invencibilidade), e quem fica dentro
+        /// da parede e acertado tres vezes mais: la cada bloco tira a metade, e a parede custa uma vez e
+        /// meia a do Normal - e nao o triplo, que zerava quem estava descobrindo a pausa.
+        float pesoDaNota = 0.5f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 
@@ -365,6 +380,149 @@ namespace HudHostil {
     /// e zero, para a luta nao acabar antes de os cacos cairem.
     float NotaNaQuebra(float antes, float t);
     [[nodiscard]] inline bool QuebraAcabou(const float t) { return t >= kQuebraDaBarra; }
+
+    // ---- A musica ----
+
+    /// O professor toca a musica dele, e cada nota e um tiro: um par de colcheias de pixel, feito de
+    /// blocos coloridos e do tamanho do volume da musica. As notas descem em fileiras, desencontradas
+    /// meio passo de uma fileira para a outra. Elas nascem no volume de sempre (kVolumeDeSempre),
+    /// grandes mas com vao entre elas; logo ele PAUSA o jogo - a pausa da batalha, com a linha da musica
+    /// - e sobe o volume ate kVolumeMaximo, e elas crescem ate se encostar: no 10, a barra de cima de
+    /// cada par encosta na do vizinho, e nao ha por onde passar. A pausa de verdade, a do aluno, tem a
+    /// mesma linha: quem abaixa o volume encolhe as notas na hora - mas so ate kPisoDoVolume, que o
+    /// professor trancou (o aluno desfaz, mas nao tudo). Se o aluno ja abaixou quando chega
+    /// kSegundoMenuDaMusica, ele pausa de novo e sobe outra vez.
+    constexpr int kVolumeDeSempre = 6;
+    constexpr int kVolumeMaximo = 10;
+    constexpr int kPisoDoVolume = 7;
+    /// A primeira fileira, e quando o primeiro menu abre (quanto cada um dura: DuracaoDoMenuDaMusica).
+    constexpr float kPrimeiraFileira = 1.0f;
+    constexpr float kMenuDaMusica = 3.0f;
+    constexpr float kSegundoMenuDaMusica = 9.5f;
+    /// O segundo abre de kSegundoMenuDaMusica em diante, com o volume abaixo do maximo, depois de o aluno
+    /// jogar kReacaoDoProfessor segundos no volume novo - e so se ainda cabe antes do fim das fileiras.
+    constexpr float kReacaoDoProfessor = 1.5f;
+    /// Nos ultimos segundos nenhuma fileira nasce, e a musica acaba: as notas que sobraram encolhem
+    /// ate sumir (FimDaMusica), e o campo chega vazio na camera.
+    constexpr float kSemFileirasNoFim = 2.0f;
+    float FimDaMusica(float te);
+    /// Fechado o menu, as notas andam ate o tamanho do volume novo nesta rapidez (volume por segundo):
+    /// de 6 a 10 em meio segundo. O que o aluno muda na pausa vale na hora.
+    constexpr float kRapidezDoVolume = 8.0f;
+    /// A dica - o simbolo da pausa piscando, e o START -, se o volume continua no maximo kDicaDaPausa
+    /// segundos depois de o menu fechar: quando a primeira fileira grande chega no aluno.
+    constexpr float kDicaDaPausa = 1.5f;
+    /// O lado do bloco de uma nota no volume 'volume' (0 a 10): dobra a cada tres passos, e no maximo e
+    /// kLadoNoMaximo.
+    constexpr float kLadoNoMaximo = 64.0f;
+    float LadoDoBloco(float volume);
+    /// O volume da musica da batalha, relativo ao de sempre (Battle::kVolumeDaMusica): ela acompanha o
+    /// volume das notas.
+    float FatorDaMusica(float volume);
+    /// As duas notas, em blocos ('#'), de cima para baixo: o par de colcheias (a barra de cima e
+    /// grossa) e o de semicolcheias (duas barras). A barra vai da coluna 2 a 6 nas duas.
+    constexpr int kLarguraDaNota = 7;
+    constexpr int kAlturaDaNota = 8;
+    constexpr std::array<const char*, kAlturaDaNota> kColcheias = {
+        "..#####",
+        "..#####",
+        "..#...#",
+        "..#...#",
+        "..#...#",
+        ".##..##",
+        "###.###",
+        "##..##.",
+    };
+    constexpr std::array<const char*, kAlturaDaNota> kSemicolcheias = {
+        "..#####",
+        "..#...#",
+        "..#####",
+        "..#...#",
+        "..#...#",
+        ".##..##",
+        "###.###",
+        "##..##.",
+    };
+    /// As cores das notas (as caras do projetil Nota), uma por nota, em roda: do vermelho ao rosa.
+    constexpr std::array<const char*, 8> kCoresDasNotas = {"Vermelha", "Laranja", "Amarela", "Verde",
+                                                           "Ciano", "Azul", "Roxa", "Rosa"};
+    /// Os centros dos blocos da nota 'forma' (0: colcheias; 1: semicolcheias) com o meio em 'centro'.
+    std::vector<Vector2> BlocosDaNota(int forma, Vector2 centro, float lado);
+    /// A distancia entre os meios de duas notas da mesma fileira: um quarto do campo.
+    float PassoDasNotas(const JogosDigitais::Campo& c);
+    /// Os meios (x) das notas da fileira 'fileira' no campo 'c': as pares meio passo para o lado, e so
+    /// as que, no tamanho maximo, ainda entram no campo.
+    std::vector<float> NotasDaFileira(const JogosDigitais::Campo& c, int fileira);
+
+    /// O menu da musica 's' segundos depois de abrir, com o volume em 'de': o cursor desce ate a linha
+    /// da musica (kLinhaDoProfessor, a dele), clica para a direita ate o maximo e volta ao Continuar,
+    /// que fecha. No segundo (menu 1) ele ja sabe o caminho, e e mais rapido.
+    struct QuadroDaMusica {
+        bool aberto = true;
+        int foco = 0;
+        int volume = kVolumeDeSempre;   ///< o que a barra do volume mostra agora
+        int cliques = 0;                ///< quem desenha faz o som quando muda
+    };
+    QuadroDaMusica MenuDaMusica(int menu, float s, int de);
+    float DuracaoDoMenuDaMusica(int menu, int de);
+    /// A linha da musica, na pausa dele e na de verdade.
+    constexpr const char* kLinhaDaMusica = "Música";
+    /// Se a dica aparece: o volume no maximo, sem menu aberto, e ja 'desdeOMenu' >= kDicaDaPausa.
+    bool MostraADica(int volume, bool menuAberto, float desdeOMenu);
+
+    // ---- A pausa de verdade: o aluno desfaz, mas nao tudo ----
+
+    /// A pausa da batalha, a do aluno, ganha a linha do que o professor mexeu - a da musica na etapa
+    /// dela, e as opcoes da camera na da camera -, e por ela o aluno desfaz o que ele fez. Mas nao tudo:
+    /// cada opcao tem um piso, que o professor trancou (o cadeado). O menu seguinte dele vale por cima
+    /// do que o aluno tinha ajustado.
+    /// O grau de cada opcao da camera: o inverter e o tremor tem tres (0 nao; 1 so o eixo
+    /// horizontal, o X, ou o tremor fraco; 2 os dois eixos, ou o tremor forte - o SIM do professor);
+    /// a suavizacao vai de 0 a 90%, de kPassoDaSuavizacao em kPassoDaSuavizacao.
+    struct GrausDaCamera {
+        int inverter = 0;
+        int suavizacao = 0;
+        int tremor = 0;
+    };
+    constexpr int kPassoDaSuavizacao = 10;
+    constexpr int kPisoDaSuavizacao = 40;
+    /// O tremor fraco treme isto do forte.
+    constexpr float kTremorFraco = 0.4f;
+    /// Os graus do que o professor escolheu: o SIM e o grau cheio.
+    GrausDaCamera GrausDe(const OpcoesDaCamera& o);
+    /// Os que valem depois de um menu dele, que mudou as opcoes de 'antes' para 'depois': a opcao
+    /// que ele mexeu volta ao que ele pos; a que ele nao tocou fica como o aluno deixou.
+    GrausDaCamera GrausDepoisDoMenu(const GrausDaCamera& doAluno, const GrausDaCamera& antes, const GrausDaCamera& depois);
+    /// O piso: o grau 1 do inverter e do tremor, e kPisoDaSuavizacao da suavizacao - nunca acima do que
+    /// o professor pos.
+    GrausDaCamera PisoDe(const GrausDaCamera& doProfessor);
+    /// O do volume: kPisoDoVolume, ou o do professor, se ele pos menos.
+    int PisoDoVolume(int doProfessor);
+    /// O aluno moveu o manche ('passo': -1 esquerda, +1 direita) numa opcao: ela anda entre o piso e o
+    /// que o professor pos. 'travou' e o cadeado: tentou descer do piso.
+    struct AjusteDaCamera {
+        GrausDaCamera graus;
+        bool mudou = false;
+        bool travou = false;
+    };
+    /// 'linha': 0 inverter, 1 suavizacao, 2 tremor (as de LinhasDoAluno).
+    AjusteDaCamera AjustarACamera(const GrausDaCamera& agora, const GrausDaCamera& doProfessor, int linha, int passo);
+    struct AjusteDoVolume {
+        int volume = kVolumeDeSempre;
+        bool mudou = false;
+        bool travou = false;
+    };
+    AjusteDoVolume AjustarOVolume(int agora, int doProfessor, int passo);
+    /// Se a opcao 'linha' esta no piso, com o cadeado: so quando ha piso (o professor mexeu nela).
+    bool Travada(const GrausDaCamera& agora, const GrausDaCamera& doProfessor, int linha);
+    /// As linhas das opcoes da camera na pausa do aluno, de cima para baixo; a ultima volta a pausa.
+    std::array<std::string, 4> LinhasDoAluno(const GrausDaCamera& g);
+    /// O titulo do submenu, e o que o rodape da pausa diz na linha que abre.
+    constexpr const char* kTituloDasOpcoes = "OPÇÕES DA CÂMERA";
+    /// A velocidade da camera nestes graus: o inverter 1 so inverte o eixo horizontal.
+    Vector2 VelocidadeDaCamera(Vector2 atual, Vector2 intencao, const GrausDaCamera& g, float dt);
+    /// A amplitude do tremor no grau 'grau', de 'amplitude' no forte.
+    float AmplitudeDoTremor(int grau, float amplitude);
 }
 
 // ---- Fase 1, a ultima etapa: a IA do inimigo ----

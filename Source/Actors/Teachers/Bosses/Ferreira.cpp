@@ -218,6 +218,9 @@ void Ferreira::Sanear() {
     }
     Sanear(mFrota, false);
     for (LinhaDeCredito& l : mCreditos) Sanear(l.blocos, false);
+    for (FileiraViva& f : mFileiras) {
+        for (NotaViva& n : f.notas) Sanear(n.blocos, false);
+    }
     for (ParedeDaCamera& p : mParedesDaCamera) Sanear(p.caixas, true);
     mParedesDaCamera.erase(std::remove_if(mParedesDaCamera.begin(), mParedesDaCamera.end(),
                                           [](const ParedeDaCamera& p) { return p.caixas.empty(); }),
@@ -335,6 +338,8 @@ void Ferreira::DesmontarEtapa() {
     mCameraLigada = false;
     FecharOMenuDaCamera();
     mOpcoesDaCamera = HudHostil::OpcoesDaCamera{};
+    mGrausDaCamera = HudHostil::GrausDaCamera{};
+    DesmontarAMusica();
     mVelocidadeDaCamera = Vector2::Zero;
     mTremorAntes = Vector2::Zero;
     mTremorDesde = -1.0f;

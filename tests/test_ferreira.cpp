@@ -45,6 +45,67 @@ namespace {
         }
         CHECK(JogosDigitais::Etapa(d, 999.0f) == static_cast<int>(N) - 1);
     }
+
+    /// As notas da fileira 'fileira' no volume 'volume', em blocos: a forma de cada nota e 'formas'
+    /// (bit k: a nota k e de semicolcheias).
+    std::vector<Vector2> BlocosDaFileira(const float volume, const int fileira, const unsigned formas) {
+        using namespace HudHostil;
+        std::vector<Vector2> blocos;
+        unsigned k = 0;
+        for (const float x : NotasDaFileira(kCampo, fileira)) {
+            const int forma = static_cast<int>((formas >> k++) & 1u);
+            for (const Vector2& b : BlocosDaNota(forma, Vector2(x, 0.0f), LadoDoBloco(volume))) blocos.push_back(b);
+        }
+        return blocos;
+    }
+
+    /// Se o aluno atravessa a fileira de cima para baixo: o centro dele anda de 2 em 2 px entre
+    /// 'margem' e a outra borda do campo, sem encostar o colisor (kRaioDoAluno) no de nenhum bloco - o
+    /// de um bloco de lado L e L / 2,2 (o colisorDivisor do quadro de 16 px das notas).
+    bool AtravessaAFileira(const std::vector<Vector2>& blocos, const float lado, const float margem) {
+        constexpr float kPasso = 2.0f;
+        const float alcance = lado / 2.2f + kRaioDoAluno;
+        const float x0 = kCampo.x + margem;
+        const float x1 = kCampo.x + kCampo.w - margem;
+        const float meia = 0.5f * static_cast<float>(HudHostil::kAlturaDaNota) * lado + alcance + 2.0f * kPasso;
+        const int nx = static_cast<int>((x1 - x0) / kPasso) + 1;
+        const int ny = static_cast<int>(2.0f * meia / kPasso) + 1;
+        std::vector<char> livre(static_cast<size_t>(nx * ny), 1);
+        for (const Vector2& b : blocos) {
+            const int i0 = std::max(0, static_cast<int>(std::floor((b.x - alcance - x0) / kPasso)));
+            const int i1 = std::min(nx - 1, static_cast<int>(std::ceil((b.x + alcance - x0) / kPasso)));
+            const int j0 = std::max(0, static_cast<int>(std::floor((b.y - alcance + meia) / kPasso)));
+            const int j1 = std::min(ny - 1, static_cast<int>(std::ceil((b.y + alcance + meia) / kPasso)));
+            for (int j = j0; j <= j1; ++j) {
+                for (int i = i0; i <= i1; ++i) {
+                    const Vector2 p(x0 + static_cast<float>(i) * kPasso, -meia + static_cast<float>(j) * kPasso);
+                    if ((p - b).LengthSq() < alcance * alcance) livre[static_cast<size_t>(j * nx + i)] = 0;
+                }
+            }
+        }
+        std::vector<int> fila;
+        std::vector<char> visto(livre.size(), 0);
+        for (int i = 0; i < nx; ++i) {
+            if (livre[static_cast<size_t>(i)]) {
+                visto[static_cast<size_t>(i)] = 1;
+                fila.push_back(i);
+            }
+        }
+        for (size_t k = 0; k < fila.size(); ++k) {
+            const int i = fila[k] % nx, j = fila[k] / nx;
+            if (j == ny - 1) return true;
+            const int vizinhos[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (const auto& d : vizinhos) {
+                const int a = i + d[0], b = j + d[1];
+                if (a < 0 || a >= nx || b < 0 || b >= ny) continue;
+                const auto n = static_cast<size_t>(b * nx + a);
+                if (!livre[n] || visto[n]) continue;
+                visto[n] = 1;
+                fila.push_back(b * nx + a);
+            }
+        }
+        return false;
+    }
 }
 
 TEST_CASE("JogosDigitais: as fases dele duram o dobro - a das regras, mais -, e as etapas somam a fase") {
@@ -1381,4 +1442,296 @@ TEST_CASE("HudHostil: a parede do cenario tem um vao que a camera alcanca, e a c
     CHECK(d.entreParedes < g.entreParedes);
     CHECK(d.velocidadeDaParede > g.velocidadeDaParede);
     CHECK(g.primeiraParede < kMenusDaCamera[0] - kAvisoDaCamera);
+}
+
+// ---- A musica: as notas do tamanho do volume, e a pausa de verdade que desfaz em parte ----
+
+TEST_CASE("HudHostil: a musica vem entre a barra e a camera, e as notas crescem com o volume") {
+    using namespace HudHostil;
+    CHECK(std::string(kEtapas[kEtapaDaMusica]) == "Musica");
+    CHECK(kEtapaDaMusica == kEtapaDaBarraDePe + 1);
+    CHECK(kEtapaDaCamera == kEtapaDaMusica + 1);
+    CHECK(kDuracaoDaFase == doctest::Approx(80.0f));
+    // O tamanho dobra a cada tres passos: no maximo e kLadoNoMaximo, no piso a metade.
+    CHECK(LadoDoBloco(kVolumeMaximo) == doctest::Approx(kLadoNoMaximo));
+    CHECK(LadoDoBloco(kPisoDoVolume) == doctest::Approx(kLadoNoMaximo / 2.0f));
+    CHECK(LadoDoBloco(kVolumeDeSempre) == doctest::Approx(25.4f).epsilon(0.01));
+    for (int v = 1; v <= kVolumeMaximo; ++v) CHECK(LadoDoBloco(static_cast<float>(v)) > LadoDoBloco(static_cast<float>(v - 1)));
+    CHECK(LadoDoBloco(99.0f) == doctest::Approx(kLadoNoMaximo));
+    // E a musica acompanha: no de sempre, o volume de sempre.
+    CHECK(FatorDaMusica(static_cast<float>(kVolumeDeSempre)) == doctest::Approx(1.0f));
+    CHECK(FatorDaMusica(static_cast<float>(kVolumeMaximo)) > FatorDaMusica(static_cast<float>(kPisoDoVolume)));
+    // Os pisos: o professor sobe do de sempre, e o aluno so desce ate o piso - acima do de sempre.
+    CHECK(kVolumeDeSempre < kPisoDoVolume);
+    CHECK(kPisoDoVolume < kVolumeMaximo);
+    // As duas notas: cada linha com a largura da nota, e a barra de cima nas colunas 2 a 6.
+    for (const auto* forma : {&kColcheias, &kSemicolcheias}) {
+        for (const char* linha : *forma) CHECK(std::string(linha).size() == static_cast<size_t>(kLarguraDaNota));
+        CHECK(std::string((*forma)[0]) == "..#####");
+    }
+    // Os blocos: um por '#', no lado pedido, e a nota centrada na caixa de 7 x 8.
+    for (int forma = 0; forma < 2; ++forma) {
+        const auto& mapa = forma == 0 ? kColcheias : kSemicolcheias;
+        int cheios = 0;
+        for (const char* linha : mapa) cheios += static_cast<int>(std::count(linha, linha + kLarguraDaNota, '#'));
+        const auto blocos = BlocosDaNota(forma, Vector2(500.0f, 300.0f), 10.0f);
+        CHECK(static_cast<int>(blocos.size()) == cheios);
+        float xmin = 1e9f, xmax = -1e9f, ymin = 1e9f, ymax = -1e9f;
+        for (const Vector2& b : blocos) {
+            xmin = std::min(xmin, b.x);
+            xmax = std::max(xmax, b.x);
+            ymin = std::min(ymin, b.y);
+            ymax = std::max(ymax, b.y);
+        }
+        CHECK(xmin == doctest::Approx(470.0f));
+        CHECK(xmax == doctest::Approx(530.0f));
+        CHECK(ymin == doctest::Approx(265.0f));
+        CHECK(ymax == doctest::Approx(335.0f));
+    }
+    // A fileira: um quarto do campo entre as notas, as pares meio passo para o lado, e todas ainda no
+    // campo no tamanho maximo.
+    const float passo = PassoDasNotas(kCampo);
+    const float meia = 0.5f * static_cast<float>(kLarguraDaNota) * kLadoNoMaximo;
+    for (int fileira = 0; fileira < 4; ++fileira) {
+        const auto xs = NotasDaFileira(kCampo, fileira);
+        REQUIRE(xs.size() >= 4u);
+        for (size_t k = 1; k < xs.size(); ++k) CHECK(xs[k] - xs[k - 1] == doctest::Approx(passo));
+        for (const float x : xs) {
+            CHECK(x + meia > kCampo.x);
+            CHECK(x - meia < kCampo.x + kCampo.w);
+        }
+        // Cobre o campo de ponta a ponta.
+        CHECK(xs.front() - meia <= kCampo.x);
+        CHECK(xs.back() + meia >= kCampo.x + kCampo.w);
+        const float desvio = std::fmod(xs.front() - kCampo.x + 10.0f * passo, passo);
+        CHECK(desvio == doctest::Approx(fileira % 2 == 0 ? 0.5f * passo : 0.0f).epsilon(0.001));
+    }
+    // No fim da etapa a musica acaba: as notas encolhem ate sumir.
+    CHECK(FimDaMusica(0.0f) == doctest::Approx(1.0f));
+    CHECK(FimDaMusica(kDuracoes[kEtapaDaMusica] - kSemFileirasNoFim) == doctest::Approx(1.0f));
+    CHECK(FimDaMusica(kDuracoes[kEtapaDaMusica] - 0.5f * kSemFileirasNoFim) == doctest::Approx(0.5f));
+    CHECK(FimDaMusica(kDuracoes[kEtapaDaMusica]) == doctest::Approx(0.0f));
+    // O Dificil manda as fileiras mais juntas e mais rapidas.
+    const Degrau g = DegrauDo(Dificuldade::Nivel::Normal), d = DegrauDo(Dificuldade::Nivel::Dificil);
+    CHECK(d.entreFileiras < g.entreFileiras);
+    CHECK(d.quedaDasNotas > g.quedaDasNotas);
+    // Cada bloco tira menos que um tiro. Dentro da parede, o aluno e acertado a cada fim de
+    // invencibilidade: por segundo, ela custa mais no Dificil, mas nao o triplo do Normal.
+    CHECK(g.pesoDaNota > 0.0f);
+    CHECK(g.pesoDaNota < 1.0f);
+    CHECK(d.pesoDaNota > 0.0f);
+    const float porSegundoNoNormal = g.pesoDaNota / Dificuldade::Invencibilidade(Dificuldade::Nivel::Normal);
+    const float porSegundoNoDificil = d.pesoDaNota / Dificuldade::Invencibilidade(Dificuldade::Nivel::Dificil);
+    CHECK(porSegundoNoDificil > porSegundoNoNormal);
+    CHECK(porSegundoNoDificil <= 2.0f * porSegundoNoNormal);
+}
+
+TEST_CASE("HudHostil: no 10 a fileira de notas e uma parede; no piso que o aluno alcanca, ha por onde passar") {
+    using namespace HudHostil;
+    // Todo jeito de misturar as duas notas, nas duas fileiras.
+    for (int fileira = 0; fileira < 2; ++fileira) {
+        for (const unsigned formas : {0x00u, 0x3Fu, 0x15u, 0x2Au}) {
+            CAPTURE(fileira);
+            CAPTURE(formas);
+            // No maximo, nem com o campo inteiro (o aluno so chega a um desenho da borda).
+            CHECK_FALSE(AtravessaAFileira(BlocosDaFileira(kVolumeMaximo, fileira, formas), LadoDoBloco(kVolumeMaximo), 0.0f));
+            CHECK_FALSE(AtravessaAFileira(BlocosDaFileira(9.0f, fileira, formas), LadoDoBloco(9.0f), 0.0f));
+            // No piso, e no de sempre, passa - mesmo preso a um desenho da borda.
+            CHECK(AtravessaAFileira(BlocosDaFileira(kPisoDoVolume, fileira, formas), LadoDoBloco(kPisoDoVolume), kChao));
+            CHECK(AtravessaAFileira(BlocosDaFileira(kVolumeDeSempre, fileira, formas), LadoDoBloco(kVolumeDeSempre), kChao));
+        }
+    }
+    // Entre uma fileira e a seguinte, no piso, sobra mais de meio segundo de campo livre.
+    for (const auto nivel : {Dificuldade::Nivel::Normal, Dificuldade::Nivel::Dificil}) {
+        const Degrau g = DegrauDo(nivel);
+        const float altura = static_cast<float>(kAlturaDaNota) * LadoDoBloco(kPisoDoVolume);
+        CHECK((g.entreFileiras * g.quedaDasNotas - altura) / g.quedaDasNotas > 0.5f);
+        // No 10, as fileiras se encostam: nem entre elas ha onde ficar.
+        CHECK(static_cast<float>(kAlturaDaNota) * LadoDoBloco(kVolumeMaximo) > g.entreFileiras * g.quedaDasNotas);
+    }
+}
+
+TEST_CASE("HudHostil: o menu da musica - o cursor vai a linha dele, sobe o volume ate 10 e fecha") {
+    using namespace HudHostil;
+    for (int menu = 0; menu < 2; ++menu) {
+        for (const int de : {kVolumeDeSempre, kPisoDoVolume, 8, 9}) {
+            CAPTURE(menu);
+            CAPTURE(de);
+            const float dura = DuracaoDoMenuDaMusica(menu, de);
+            const QuadroDaMusica abre = MenuDaMusica(menu, 0.0f, de);
+            CHECK(abre.aberto);
+            CHECK(abre.foco == 0);
+            CHECK(abre.volume == de);
+            int cliques = 0, volume = de;
+            bool naLinha = false;
+            for (float s = 0.0f; s <= dura; s += 0.005f) {
+                const QuadroDaMusica q = MenuDaMusica(menu, s, de);
+                CHECK(q.cliques >= cliques);
+                CHECK(q.cliques <= cliques + 1);   // um clique de cada vez
+                CHECK(q.volume >= volume);
+                CHECK(q.volume <= volume + 1);
+                // O volume so sobe com o cursor na linha dele.
+                if (q.volume != volume) CHECK(q.foco == kLinhaDoProfessor);
+                if (q.foco == kLinhaDoProfessor) naLinha = true;
+                cliques = q.cliques;
+                volume = q.volume;
+            }
+            CHECK(naLinha);
+            CHECK(volume == kVolumeMaximo);
+            CHECK(cliques == kVolumeMaximo - de + 1);   // os do volume e o do Continuar
+            // Fecha no Continuar, com um respiro antes de o jogo voltar.
+            const QuadroDaMusica fim = MenuDaMusica(menu, dura - 0.05f, de);
+            CHECK_FALSE(fim.aberto);
+            CHECK(fim.foco == 0);
+            CHECK(MenuDaMusica(menu, dura - 0.3f, de).aberto);
+        }
+    }
+    // O segundo ja sabe o caminho: e mais rapido.
+    CHECK(DuracaoDoMenuDaMusica(1, kPisoDoVolume) < DuracaoDoMenuDaMusica(0, kPisoDoVolume));
+    // Os dois cabem na etapa: o primeiro fecha bem antes do segundo, e o segundo bem antes do fim.
+    CHECK(kPrimeiraFileira < kMenuDaMusica);
+    CHECK(kMenuDaMusica + DuracaoDoMenuDaMusica(0, kVolumeDeSempre) + 3.0f < kSegundoMenuDaMusica);
+    CHECK(kSegundoMenuDaMusica + DuracaoDoMenuDaMusica(1, kPisoDoVolume) + 3.0f < kDuracoes[kEtapaDaMusica] - kSemFileirasNoFim);
+    // A dica: so no maximo, sem menu, e depois de um tempo.
+    CHECK(MostraADica(kVolumeMaximo, false, kDicaDaPausa + 0.1f));
+    CHECK_FALSE(MostraADica(kVolumeMaximo, false, kDicaDaPausa - 0.1f));
+    CHECK_FALSE(MostraADica(kVolumeMaximo, true, kDicaDaPausa + 0.1f));
+    CHECK_FALSE(MostraADica(9, false, 99.0f));
+    // A linha dele, na pausa dele e na de verdade, vem depois das de sempre.
+    CHECK(std::string(kLinhaDaMusica) == "Música");
+}
+
+TEST_CASE("HudHostil: na pausa de verdade o aluno desfaz o que o professor fez - mas so ate o piso") {
+    using namespace HudHostil;
+    // O SIM do professor e o grau cheio; o piso e o grau do meio.
+    const GrausDaCamera tudo = GrausDe(OpcoesDaCamera{true, 90, true});
+    CHECK(tudo.inverter == 2);
+    CHECK(tudo.suavizacao == 90);
+    CHECK(tudo.tremor == 2);
+    const GrausDaCamera piso = PisoDe(tudo);
+    CHECK(piso.inverter == 1);
+    CHECK(piso.suavizacao == kPisoDaSuavizacao);
+    CHECK(piso.tremor == 1);
+    // O que o professor nao mexeu nao tem piso, nem cadeado.
+    const GrausDaCamera nada = GrausDe(OpcoesDaCamera{});
+    CHECK(PisoDe(nada).inverter == 0);
+    CHECK(PisoDe(nada).suavizacao == 0);
+    CHECK_FALSE(Travada(nada, nada, 0));
+    const AjusteDaCamera parado = AjustarACamera(nada, nada, 1, -1);
+    CHECK_FALSE(parado.mudou);
+    CHECK_FALSE(parado.travou);
+
+    // O inverter: do SIM ao "so horizontal", e dai nao passa - o cadeado.
+    AjusteDaCamera a = AjustarACamera(tudo, tudo, 0, -1);
+    CHECK(a.mudou);
+    CHECK_FALSE(a.travou);
+    CHECK(a.graus.inverter == 1);
+    CHECK(Travada(a.graus, tudo, 0));
+    a = AjustarACamera(a.graus, tudo, 0, -1);
+    CHECK_FALSE(a.mudou);
+    CHECK(a.travou);
+    CHECK(a.graus.inverter == 1);
+    // E volta para cima, mas so ate o que o professor pos.
+    a = AjustarACamera(a.graus, tudo, 0, +1);
+    CHECK(a.graus.inverter == 2);
+    a = AjustarACamera(a.graus, tudo, 0, +1);
+    CHECK_FALSE(a.mudou);
+    CHECK_FALSE(a.travou);
+    // A suavizacao desce de 10 em 10 ate o piso; o tremor, ao fraco.
+    GrausDaCamera g = tudo;
+    int passos = 0;
+    for (;;) {
+        const AjusteDaCamera s = AjustarACamera(g, tudo, 1, -1);
+        if (!s.mudou) {
+            CHECK(s.travou);
+            break;
+        }
+        g = s.graus;
+        ++passos;
+    }
+    CHECK(g.suavizacao == kPisoDaSuavizacao);
+    CHECK(passos == (90 - kPisoDaSuavizacao) / kPassoDaSuavizacao);
+    g = AjustarACamera(g, tudo, 2, -1).graus;
+    CHECK(g.tremor == 1);
+    CHECK(AjustarACamera(g, tudo, 2, -1).travou);
+    // As outras opcoes nao mexem quando uma muda.
+    CHECK(g.inverter == 2);
+    CHECK_FALSE(Travada(g, tudo, 0));
+    CHECK(Travada(g, tudo, 1));
+    CHECK(Travada(g, tudo, 2));
+
+    // As linhas que o aluno ve.
+    const auto linhas = LinhasDoAluno(GrausDaCamera{1, 40, 1});
+    CHECK(linhas[0] == "Inverter eixos: SÓ O X");
+    CHECK(linhas[1] == "Suavização: 40%");
+    CHECK(linhas[2] == "Tremor de tela: FRACO");
+    CHECK(linhas[3] == "Voltar");
+    CHECK(LinhasDoAluno(tudo)[0] == "Inverter eixos: SIM");
+    CHECK(LinhasDoAluno(nada)[2] == "Tremor de tela: NÃO");
+
+    // O volume: do 10 ao piso, e o cadeado; para cima, ate o que o professor pos.
+    AjusteDoVolume v{kVolumeMaximo};
+    int descidas = 0;
+    for (;;) {
+        const AjusteDoVolume s = AjustarOVolume(v.volume, kVolumeMaximo, -1);
+        if (!s.mudou) {
+            CHECK(s.travou);
+            break;
+        }
+        v = s;
+        ++descidas;
+    }
+    CHECK(v.volume == kPisoDoVolume);
+    CHECK(descidas == kVolumeMaximo - kPisoDoVolume);
+    CHECK(AjustarOVolume(kPisoDoVolume, kVolumeMaximo, +1).volume == kPisoDoVolume + 1);
+    CHECK_FALSE(AjustarOVolume(kVolumeMaximo, kVolumeMaximo, +1).mudou);
+    CHECK_FALSE(AjustarOVolume(kVolumeMaximo, kVolumeMaximo, +1).travou);
+    CHECK(PisoDoVolume(kVolumeMaximo) == kPisoDoVolume);
+    // Antes de o professor subir, o de sempre: nada a desfazer, e nada a travar.
+    CHECK(PisoDoVolume(kVolumeDeSempre) == kVolumeDeSempre);
+    CHECK_FALSE(AjustarOVolume(kVolumeDeSempre, kVolumeDeSempre, -1).mudou);
+
+    // O menu seguinte dele vale por cima - mas so no que ele mexeu.
+    const GrausDaCamera antes = GrausDe(OpcoesDaCamera{true, 0, false});
+    const GrausDaCamera doAluno{1, 0, 0};
+    // No Normal ele desinverte e liga o resto: o inverter vai a zero, o resto ao que ele pos.
+    const GrausDaCamera normal = GrausDepoisDoMenu(doAluno, antes, GrausDe(OpcoesDaCamera{false, 90, true}));
+    CHECK(normal.inverter == 0);
+    CHECK(normal.suavizacao == 90);
+    CHECK(normal.tremor == 2);
+    // No Dificil ele nao toca no inverter: fica como o aluno deixou.
+    const GrausDaCamera dificil = GrausDepoisDoMenu(doAluno, antes, GrausDe(OpcoesDaCamera{true, 90, true}));
+    CHECK(dificil.inverter == 1);
+    CHECK(dificil.suavizacao == 90);
+    // A devolucao da camera zera tudo.
+    const GrausDaCamera volta = GrausDepoisDoMenu(GrausDaCamera{1, 40, 1}, tudo, nada);
+    CHECK(volta.inverter == 0);
+    CHECK(volta.suavizacao == 0);
+    CHECK(volta.tremor == 0);
+}
+
+TEST_CASE("HudHostil: o inverter do meio so troca o eixo horizontal, e o tremor fraco treme menos") {
+    using namespace HudHostil;
+    const Vector2 manche(300.0f, -120.0f);
+    const Vector2 meio = VelocidadeDaCamera(Vector2::Zero, manche, GrausDaCamera{1, 0, 0}, 0.016f);
+    CHECK(meio.x == doctest::Approx(-300.0f));
+    CHECK(meio.y == doctest::Approx(-120.0f));
+    const Vector2 cheio = VelocidadeDaCamera(Vector2::Zero, manche, GrausDaCamera{2, 0, 0}, 0.016f);
+    CHECK(cheio.x == doctest::Approx(-300.0f));
+    CHECK(cheio.y == doctest::Approx(120.0f));
+    // As opcoes do professor sao os graus cheios, quadro a quadro.
+    Vector2 a = Vector2::Zero, b = Vector2::Zero;
+    const OpcoesDaCamera o{true, 90, true};
+    for (int k = 0; k < 50; ++k) {
+        a = VelocidadeDaCamera(a, manche, o, 0.016f);
+        b = VelocidadeDaCamera(b, manche, GrausDe(o), 0.016f);
+        CHECK(a.x == b.x);
+        CHECK(a.y == b.y);
+    }
+    // Menos suavizacao, menos escorrega: o piso ja ajuda.
+    CHECK(VelocidadeDaCamera(Vector2::Zero, manche, GrausDaCamera{0, kPisoDaSuavizacao, 0}, 0.1f).x >
+          VelocidadeDaCamera(Vector2::Zero, manche, GrausDaCamera{0, 90, 0}, 0.1f).x);
+    CHECK(AmplitudeDoTremor(0, 10.0f) == doctest::Approx(0.0f));
+    CHECK(AmplitudeDoTremor(1, 10.0f) == doctest::Approx(10.0f * kTremorFraco));
+    CHECK(AmplitudeDoTremor(2, 10.0f) == doctest::Approx(10.0f));
 }

@@ -46,6 +46,14 @@ TEST_CASE("LeitorDoMenu: qualquer um dos dois paineis mexe no menu, e o Enter co
         CHECK(leitor.Ler(Com(Painel::Tecla(quem, Painel::Direcao::Baixo)).data()).baixo);
         leitor.Ler(Solto().data());
         CHECK(leitor.Ler(Com(Painel::Tecla(quem, Painel::Botao::Um)).data()).confirmar);
+        // Os lados: as linhas que tem valor (a musica da INF 216) se ajustam por eles.
+        leitor.Ler(Solto().data());
+        const auto esquerda = leitor.Ler(Com(Painel::Tecla(quem, Painel::Direcao::Esquerda)).data());
+        CHECK(esquerda.esquerda);
+        CHECK_FALSE(esquerda.direita);
+        CHECK_FALSE(leitor.Ler(Com(Painel::Tecla(quem, Painel::Direcao::Esquerda)).data()).esquerda);   // segurado
+        leitor.Ler(Solto().data());
+        CHECK(leitor.Ler(Com(Painel::Tecla(quem, Painel::Direcao::Direita)).data()).direita);
     }
     for (const SDL_Scancode enter : {SDL_SCANCODE_RETURN, SDL_SCANCODE_KP_ENTER}) {
         LeitorDoMenu leitor;

@@ -107,6 +107,16 @@ void PainelDeMenu::SetOpcao(const int indice, const std::string& texto) {
     if (auto* t = mOpcoes[static_cast<size_t>(indice)]->GetComponent<DrawTextComponent>()) t->SetText(texto);
 }
 
+void PainelDeMenu::DeslocarOpcao(const int indice, const float dx) {
+    if (indice < 0 || indice >= static_cast<int>(mOpcoes.size())) return;
+    mOpcoes[static_cast<size_t>(indice)]->SetPosition(Vector2(mMeio.x + dx, YDaOpcao(indice)));
+}
+
+int PainelDeMenu::AlturaParaOpcoes(const int opcoes) {
+    // Tres opcoes cabem nos 380 de sempre (Medidas); a quarta, em 450.
+    return 380 + 70 * std::max(0, opcoes - 3);
+}
+
 Vector2 PainelDeMenu::OndeDaOpcao(const int indice) const {
     return Vector2(mMeio.x, YDaOpcao(indice));
 }

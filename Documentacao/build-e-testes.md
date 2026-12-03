@@ -358,8 +358,13 @@ longe. Sozinho, com as sementes 101 a 103:
 
 | Piloto | Normal | Difícil |
 |---|---|---|
-| `segue` | 0 (zera na fase 2) | 0 (zera na fase 1) |
-| `esquiva` | 0 (zera na fase 3 nas três) | 0 (zera na fase 3 nas três) |
+| `segue` | 0 (zera na fase 1, na música) | 0 (zera na fase 1, na música) |
+| `esquiva` | 0 (zera na fase 1, na câmera, nas três) | 0 (zera na fase 1, na câmera, nas três) |
+
+Nenhum dos dois pausa, e a etapa da música só se passa pela pausa (ver abaixo):
+o número deles é o do aluno que nunca acha a saída. Antes dela, o `segue`
+zerava na fase 2 no Normal, e o `esquiva` chegava à fase 3 nos dois níveis. As
+medidas das fases 2 e 3 abaixo são com `--estado`.
 
 Na fase 2 o jogo vira de plataforma, e os dois pilotos andam nela. O `segue`
 vai pelo chão atrás do professor, sem pular, e as pilhas de caixas e as lanças
@@ -392,6 +397,36 @@ e a suavização ele não compensa, como ninguém. O fantasma ganhou o hot reloa
 (`IaDoInimigo::kRecargas`: a investida, depois a previsão); o `esquiva`, que vê
 os blocos meio segundo adiante, ainda escapa dele, e quem joga tem de ler a
 linha da mira.
+
+A música (`HudHostil::kEtapaDaMusica`, 16 s entre a barra e a câmera) é uma
+etapa que nenhum piloto passa. As notas nascem no volume 6, grandes e com vão
+entre elas; o professor pausa o jogo, sobe o volume da música até 10
+(`MenuDaMusica`), e elas crescem até virar uma parede de blocos. A saída é a
+pausa de verdade, que ganha a linha da música (`ExtrasDaPausa`): o aluno abaixa
+o volume e as notas encolhem na hora — mas só até o 7, o cadeado que o
+professor trancou (`PisoDoVolume`). No 7 há por onde passar, e os testes
+conferem isso com um flood fill (`AtravessaAFileira`). Se o aluno abaixou, o
+professor pausa de novo e sobe outra vez (`kSegundoMenuDaMusica`). Quem não
+acha a saída ganha a dica — o símbolo da pausa piscando, e o START — quando a
+primeira fileira grande chega nele. Medindo só a fase 1 (`--estado StateOne
+--imortal`; a fase 1 não sorteia nada, e as sementes 101 a 103 dão o mesmo), o
+`esquiva` apanha 5 vezes na música no Normal (a nota vai de 17 a 7) e 14 no
+Difícil (de 17 a 0,5); o `segue`, 7 e 16. No Difícil a invencibilidade é um
+terço da do Normal (`Dificuldade::Invencibilidade`), e dentro da parede o aluno
+é acertado três vezes mais: lá cada bloco tira a metade (`Degrau::pesoDaNota`,
+0,25 contra 0,5). Com o peso do Normal, os 14 acertos tiravam 42 pontos, e
+quem levava uns três segundos para achar a pausa zerava no meio da etapa. Para
+ver a pausa de verdade: `--batalha 16 --semente 45 --passo 0.016 --piloto
+parado --imortal --pausa-em 2200 --teclas
+"Down@2215,Down@2230,Down@2245,Left@2265,Left@2280,Left@2295,Left@2320"` desce
+até a linha da música e abaixa de 10 a 7; o último toque bate no cadeado.
+
+A câmera também se desfaz em parte: depois que o professor mexeu nas opções
+dela, a pausa de verdade ganha a linha *Opções da câmera*, que abre as mesmas
+três. O inverter desce até SÓ O X, a suavização até 40% e o tremor até FRACO
+(`HudHostil::PisoDe`); o menu seguinte dele vale por cima, só nas opções que
+ele muda (`GrausDepoisDoMenu`).
+
 Na repescagem, a frota de bugs põe o professor em god mode enquanto houver bug
 (`Ferreira::AceitaDano`): o `esquiva`, que atira para cima atrás do professor,
 mata os bugs da coluna dele sem querer e às vezes zera a frota, mas não gasta o
@@ -402,8 +437,9 @@ frota (`--teclas "B@1270"`), a semente 101 passa de 52 para 62 e aprova.
 
 A abertura não machuca: o professor reescreve a nota para 15
 (`HudHostil::NumeroEm`, `kNotaDaAbertura`) e só então a luta começa. Antes ela
-era um golpe de três anéis que pegava quase todo mundo; sem ele, a fase 1 custa
-ao `esquiva` 3 ou 4 acertos, e ele chega às fases 2 e 3 com 14 a 18.
+era um golpe de três anéis que pegava quase todo mundo; sem ele, a fase 1
+custava ao `esquiva` 3 ou 4 acertos, e ele chegava às fases 2 e 3 com 14 a 18 —
+isso antes da música, que ele não passa.
 
 A brincadeira da barra: a onda do Ponto Extra que dissolve um segmento da barra
 em campo (`EfeitosDaBatalha::DissolvidoPelaOnda`, que o `Ferreira::Sanear`

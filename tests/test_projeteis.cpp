@@ -493,3 +493,23 @@ TEST_CASE("Projeteis: o bloco dificil recusa o que nao e uma resistencia valida"
         CHECK(r.problemas[0].find("dificil") != std::string::npos);
     }
 }
+
+TEST_CASE("Projeteis: o tipo que pede mais projeteis prontos ganha, e o padrao e o de sempre") {
+    const auto p = LerProjeteis(R"({
+      "Tiro": { "sprite": "s.png", "dados": "s.json", "animacoes": { "A": [0] } },
+      "Nota": { "sprite": "s.png", "dados": "s.json", "animacoes": { "A": [0] }, "preAquecidos": 600 }
+    })");
+    CHECK(p.problemas.empty());
+    CHECK(p.projeteis.at("Tiro").preAquecidos == 0);
+    CHECK(p.projeteis.at("Nota").preAquecidos == 600);
+    // Negativo ou quebrado: reclama e fica no de sempre.
+    for (const char* resto : { R"("preAquecidos": -1)", R"("preAquecidos": 2.5)" }) {
+        CAPTURE(resto);
+        const auto r = LerProjeteis(std::string(R"({ "P": { "sprite": "s.png", "dados": "s.json",
+            "animacoes": { "A": [0] }, )") + resto + " } }");
+        REQUIRE(r.projeteis.count("P") == 1);
+        CHECK(r.projeteis.at("P").preAquecidos == 0);
+        REQUIRE(r.problemas.size() == 1);
+        CHECK(r.problemas[0].find("preAquecidos") != std::string::npos);
+    }
+}

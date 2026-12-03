@@ -4,6 +4,7 @@
 
 #include "FabricaDeProjetil.h"
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 #include <SDL_log.h>
@@ -127,6 +128,9 @@ void FabricaDeProjetil::Release(std::unique_ptr<Projectile> projectile) {
 }
 
 void FabricaDeProjetil::Prewarm(Scene* scene, Actor* owner, int count) {
+
+    // O tipo que pede mais (DescricaoDeProjetil::preAquecidos) ganha mais.
+    count = std::max(count, mDescricao.preAquecidos);
 
     std::vector<std::unique_ptr<Projectile>> held;
     held.reserve(static_cast<size_t>(count > 0 ? count : 0));

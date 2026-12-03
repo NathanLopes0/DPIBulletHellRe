@@ -90,11 +90,11 @@ namespace {
                                                 "letra", "maquina", "residuo", "solto", "atomo", "agua", "sitio",
                                                 "inibidor", "aminoacido", "copia", "primer", "read", "contig",
                                                 "genoma", "tesoura",
-                                                // O Lucas Ferreira: a interface, a fisica, as regras e
-                                                // o lancamento.
+                                                // O Lucas Ferreira: a interface (e a musica dela), a
+                                                // fisica, as regras e o lancamento.
                                                 "abertura", "inimigo", "olho", "poder", "tiro", "espinho", "lanca",
                                                 "bloco", "fagulha", "retorno", "sprite", "colisor", "disquete",
-                                                "botao", "credito", "vermelho", "azul",
+                                                "botao", "credito", "vermelho", "azul", "nota",
                                                 // O professor generico do tutorial: o tiro mirado e a
                                                 // chuva cheia (a chuva e o anel ja existiam); e, no da
                                                 // dupla, a garoa e a chuva vermelha do fio.

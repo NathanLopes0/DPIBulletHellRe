@@ -16,6 +16,7 @@
 
 #include "../Boss.h"
 #include "../../../Attacks/JogosDigitais.h"
+#include "../../../Scenes/Battle/ExtrasDaPausa.h"
 
 class BossProjectile;
 class DrawLinhasComponent;
@@ -61,13 +62,16 @@ public:
     [[nodiscard]] float FatorDoGanho() const override {
         return JogosDigitais::kFatorDoGanho * (mJanelaAberta ? Lancamento::kFatorDaJanela : 1.0f);
     }
-    /// O god mode da frota: enquanto houver bug, o tiro nele nao conta. Com o menu da camera aberto
-    /// o jogo esta pausado, e ele tambem nao leva tiro.
-    [[nodiscard]] bool AceitaDano() const override { return !mGodMode && mMenuDaCamera < 0; }
-    /// Se o manche move a camera ao contrario agora: o piloto da simulacao (PilotoDoAluno) inverte o
-    /// que pede, como quem ja se acostumou - a medida do 'esquiva' e o teto de quem so desvia.
-    [[nodiscard]] bool CameraInvertida() const { return mCameraLigada && mMenuDaCamera < 0 && mOpcoesDaCamera.inverter; }
+    /// O god mode da frota: enquanto houver bug, o tiro nele nao conta. Com o menu dele aberto (o da
+    /// camera, o da musica) o jogo esta pausado, e ele tambem nao leva tiro.
+    [[nodiscard]] bool AceitaDano() const override { return !mGodMode && mMenuDaCamera < 0 && mMenuDaMusica < 0; }
+    /// Se o manche move a camera ao contrario agora, nos dois eixos: o piloto da simulacao
+    /// (PilotoDoAluno) inverte o que pede, como quem ja se acostumou - a medida do 'esquiva' e o teto
+    /// de quem so desvia. Ele nunca pausa: os graus dele sao sempre os do professor.
+    [[nodiscard]] bool CameraInvertida() const { return mCameraLigada && mMenuDaCamera < 0 && mGrausDaCamera.inverter >= 2; }
     void AoTerminarABatalha() override;
+    /// A pausa de verdade ganha a linha do que ele mexeu (PausaDeVerdade).
+    [[nodiscard]] ExtrasDaPausa* Extras() override { return &mPausaDeVerdade; }
 
 protected:
 
@@ -187,8 +191,11 @@ private:
     void FecharOMenuDaCamera();
     /// O ponteiro do mouse dele, ao lado da linha em foco, por cima do menu.
     void DesenharOPonteiro(Vector2 ponta, bool clicando);
-    /// As opcoes que valem agora, a velocidade da camera (com a suavizacao, ela escorrega) e o tremor.
+    /// As opcoes que ele pos (o menu dele as muda), e os graus que valem agora: os dele, menos o que o
+    /// aluno desfez pela pausa de verdade (HudHostil::AjustarACamera). Com eles, a velocidade da camera
+    /// (com a suavizacao, ela escorrega) e o tremor.
     HudHostil::OpcoesDaCamera mOpcoesDaCamera;
+    HudHostil::GrausDaCamera mGrausDaCamera;
     Vector2 mVelocidadeDaCamera = Vector2::Zero;
     Vector2 mTremorAntes = Vector2::Zero;
     float mTremorDesde = -1.0f;
@@ -234,6 +241,89 @@ private:
     std::vector<EtiquetaDeCodigo*> mEtiquetasDaCamera;
     /// O visor nas quinas do campo, na cor 'cor'.
     void DesenharOVisor(SDL_Color cor);
+
+    // ---- A musica (HudHostil, a etapa da musica) ----
+
+    void AtualizarMusica(float te, float deltaTime);
+    /// Uma fileira nova de notas, no alto, ainda fora do campo.
+    void MontarAFileira();
+    /// Cada bloco de cada nota no lugar e no tamanho de agora: o relogio da musica diz a altura de
+    /// cada fileira, e o volume que se ve, o lado dos blocos. Quem passou do pe do campo sai.
+    void PorAsNotasNoLugar(float te);
+    /// O menu dele (HudHostil::MenuDaMusica): o jogo pausa, e ele sobe o volume ate 10.
+    void AtualizarOMenuDaMusica(float te, float deltaTime);
+    void FecharOMenuDaMusica();
+    /// A dica, se o aluno nao acha a saida: o simbolo da pausa piscando, e o botao dela.
+    void MostrarADica();
+    /// A pausa de verdade abriu: a dica ja foi seguida, e nao fica por tras da placa nem da contagem
+    /// da volta. Quando a luta volta, MostrarADica decide de novo.
+    void EsconderADica();
+    bool mDicaAcesa = false;
+    void DesmontarAMusica();
+    /// A musica da batalha no volume 'fator' (Battle::DefinirVolumeDaMusica), se mudou.
+    void AplicarOVolume(float fator);
+    /// O fator da musica da batalha agora: o do volume que vale, e no fim da etapa de volta ao 1.
+    [[nodiscard]] float FatorDaMusicaAgora(int volume) const;
+    struct NotaViva {
+        std::vector<BossProjectile*> blocos;   ///< na ordem de HudHostil::BlocosDaNota
+        int forma = 0;
+        float x = 0.0f;
+    };
+    struct FileiraViva {
+        std::vector<NotaViva> notas;
+        float nasceu = 0.0f;   ///< no relogio da musica
+    };
+    std::vector<FileiraViva> mFileiras;
+    int mFileirasFeitas = 0;
+    int mNotasFeitas = 0;
+    /// O relogio da musica para no menu dele: as notas congelam junto com o jogo.
+    float mRelogioDaMusica = 0.0f;
+    float mProximaFileira = 0.0f;
+    float mTeDaMusica = 0.0f;
+    bool mMusicaComecou = false;
+    /// O volume que vale (o aluno o abaixa na pausa), o que o professor pos (o teto, e o piso vem
+    /// dele), e o que as notas mostram (elas crescem ate o que vale, depois do menu dele).
+    int mVolume = HudHostil::kVolumeDeSempre;
+    int mVolumeDoProfessor = HudHostil::kVolumeDeSempre;
+    float mVolumeVisto = static_cast<float>(HudHostil::kVolumeDeSempre);
+    /// O fator que a musica da batalha tem agora (-1: o de sempre, sem mexer).
+    float mVolumeTocando = -1.0f;
+    /// O menu dele aberto (-1: nenhum), quantos ja abriram, quando abriu e com que volume.
+    int mMenuDaMusica = -1;
+    int mMenusDaMusica = 0;
+    float mMenuDaMusicaAbriu = 0.0f;
+    int mVolumeQuandoAbriu = HudHostil::kVolumeDeSempre;
+    /// Segundos de jogo desde que o menu dele fechou (a dica), e desde que o aluno mexeu no volume
+    /// (o segundo menu espera ele jogar um pouco no volume novo).
+    float mDesdeOMenuDaMusica = 0.0f;
+    float mDesdeQueOAlunoMexeu = 0.0f;
+    /// Onde cada aluno estava quando o menu abriu: o jogo pausou, e ele fica ali.
+    std::vector<Vector2> mAlunosNoMenu;
+    std::unique_ptr<PainelDeMenu> mPausaDaMusica;
+    /// O numero ao lado da barra, no menu dele (por cima do painel).
+    class Actor* mNumeroDaMusica = nullptr;
+    std::vector<EtiquetaDeCodigo*> mEtiquetasDaMusica;
+
+    // ---- A pausa de verdade: o aluno desfaz o que ele mexeu, mas nao tudo ----
+
+    /// O que a pausa de verdade pergunta (ExtrasDaPausa): na etapa da musica, a linha dela; na da
+    /// camera, depois que ele mexeu, as opcoes dela - num submenu, como no menu dele.
+    [[nodiscard]] std::vector<ExtrasDaPausa::Linha> LinhasDaPausaDeVerdade() const;
+    [[nodiscard]] std::vector<ExtrasDaPausa::Linha> OpcoesDaPausaDeVerdade() const;
+    ExtrasDaPausa::Resposta AjustarNaPausaDeVerdade(int sub, int passo);
+    class PausaDeVerdade final : public ExtrasDaPausa {
+    public:
+        explicit PausaDeVerdade(Ferreira& f) : mF(f) {}
+        [[nodiscard]] std::vector<Linha> LinhasDaPausa() const override { return mF.LinhasDaPausaDeVerdade(); }
+        [[nodiscard]] std::string TituloDe(int /*linha*/) const override { return HudHostil::kTituloDasOpcoes; }
+        [[nodiscard]] std::vector<Linha> OpcoesDe(int /*linha*/) const override { return mF.OpcoesDaPausaDeVerdade(); }
+        Resposta Ajustar(int /*linha*/, const int sub, const int passo) override { return mF.AjustarNaPausaDeVerdade(sub, passo); }
+        void AoAbrir() override { mF.EsconderADica(); }
+
+    private:
+        Ferreira& mF;
+    };
+    PausaDeVerdade mPausaDeVerdade{*this};
     void TocarSom(const char* som);
     /// A barra volta para o rodape, e os segmentos embaixo dela somem.
     void DevolverABarra();
