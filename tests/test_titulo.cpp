@@ -10,10 +10,10 @@
 namespace {
     // Os quadros de Assets/DPIBHTitleMainMenu.json (Ferramentas/gerar_titulo.py), numa imagem de 1200x800.
     const std::vector<Titulo::Retangulo> kQuadros{
-        {232.0f, 48.0f, 184.0f, 336.0f},   // D
-        {480.0f, 48.0f, 224.0f, 336.0f},   // P
-        {744.0f, 48.0f, 240.0f, 336.0f},   // I
-        {288.0f, 480.0f, 632.0f, 128.0f},  // Bullet Hell
+        {144.0f, 40.0f, 280.0f, 368.0f},   // D, com a estrelinha de baixo
+        {472.0f, 40.0f, 240.0f, 368.0f},   // P
+        {736.0f, 40.0f, 408.0f, 368.0f},   // I, com as duas estrelinhas
+        {0.0f, 424.0f, 1128.0f, 152.0f},   // Bullet Hell, com os rastros e as balas
     };
     constexpr float kLargura = 1200.0f;
     constexpr float kAltura = 800.0f;
@@ -44,7 +44,7 @@ TEST_CASE("Titulo: no Natal, o DPI encolhe e desce, e o Bullet Hell fica") {
     for (size_t i = 0; i < 3; ++i) {
         CAPTURE(i);
         CHECK(natal[i].escala == doctest::Approx(Titulo::kEscalaNoNatal));
-        CHECK(Topo(kQuadros[i], natal[i]) == doctest::Approx(48.0f + Titulo::kDescidaNoNatal));
+        CHECK(Topo(kQuadros[i], natal[i]) == doctest::Approx(40.0f + Titulo::kDescidaNoNatal));
     }
     CHECK(natal[3].x == doctest::Approx(antes[3].x));
     CHECK(natal[3].y == doctest::Approx(antes[3].y));
@@ -57,8 +57,8 @@ TEST_CASE("Titulo: no Natal, o DPI encolhe e desce, e o Bullet Hell fica") {
     // A caixa do DPI encolhe em volta do proprio meio.
     const float esquerda = natal[0].x - kQuadros[0].w * natal[0].escala / 2.0f;
     const float direita = natal[2].x + kQuadros[2].w * natal[2].escala / 2.0f;
-    CHECK((esquerda + direita) / 2.0f == doctest::Approx((232.0f + 984.0f) / 2.0f - kLargura / 2.0f));
-    CHECK(direita - esquerda == doctest::Approx((984.0f - 232.0f) * Titulo::kEscalaNoNatal));
+    CHECK((esquerda + direita) / 2.0f == doctest::Approx((144.0f + 1144.0f) / 2.0f - kLargura / 2.0f));
+    CHECK(direita - esquerda == doctest::Approx((1144.0f - 144.0f) * Titulo::kEscalaNoNatal));
 }
 
 TEST_CASE("Titulo: no Natal, o gorro do D cabe inteiro em cima da letra") {
@@ -70,13 +70,13 @@ TEST_CASE("Titulo: no Natal, o gorro do D cabe inteiro em cima da letra") {
 
     // Um D cheio, para o gorro achar a letra.
     Natal::Alfa d;
-    d.largura = 184;
-    d.altura = 336;
-    d.valores.assign(184 * 336, 255);
+    d.largura = 280;
+    d.altura = 368;
+    d.valores.assign(280 * 368, 255);
     const auto gorro = Natal::NaPrimeiraLetra(d, -topoDoD / natal[0].escala);
     REQUIRE(gorro);
     // Em cima da letra, e nao descido sobre ela.
-    CHECK(gorro->baseY < 0.25f * 184.0f);
+    CHECK(gorro->baseY < 0.25f * 280.0f);
     const float alturaDoGorro = gorro->largura * Natal::kAlturaDaImagem / (Natal::kAbaAte - Natal::kAbaDe);
     const float pontaNaTela = topoDoD + (gorro->baseY - alturaDoGorro) * natal[0].escala;
     CHECK(pontaNaTela > 0.0f);
