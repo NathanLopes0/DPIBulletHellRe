@@ -6,8 +6,9 @@ Escreve duas coisas:
   - Assets/DPIBHTitleMainMenu.png, a arte, em pixel art de blocos de 8 (150 x 100 blocos, 1200 x 800
     pixels, o tamanho de sempre);
   - Assets/DPIBHTitleMainMenu.json, os quadros dela, no formato que Game::QuadrosDaFolha le - uma
-    lista, na ordem D, P, I, Bullet Hell. Cada quadro vira um ator (Scenes/TituloDeCena), e as
-    letras andam sozinhas em dezembro (Interface/Titulo.h): o DPI desce para o gorro do D caber.
+    lista, na ordem D, P, I, Bullet Hell e Bala. Cada quadro vira um ator (Scenes/TituloDeCena), e
+    as pecas andam sozinhas (Interface/Titulo.h): as letras do DPI balancam, as balas cruzam a tela
+    e, em dezembro, o DPI desce para o gorro do D caber.
 
 O desenho:
 
@@ -16,14 +17,14 @@ O desenho:
     embaixo, um contorno escuro e estrelinhas em volta;
   - o "Bullet Hell" e a Silkscreen Bold (Ferramentas/titulo, licenca OFL) inclinada, cheia como as
     letras do DPI - corpo ciano, brilho em cima, azul embaixo, borda branca -, com rastros a esquerda
-    e balas passando por cima.
+    e balas passando por cima - uma bala so na folha, que o menu repete e faz andar.
 
 As cores sao so as da arte antiga (branco, ciano, azul e azul-claro) e duas mais escuras para a
 espessura e o contorno.
 
 Cuidados com as pecas: uma estrelinha vai no quadro de uma letra, e nunca a esquerda do D (o gorro
-iria nela, Natal::NaPrimeiraLetra); as balas vao no quadro do "Bullet Hell", perto dele, para o DPI
-de dezembro, mais baixo, nao chegar nelas. O script confere que os quadros nao se cruzam.
+iria nela, Natal::NaPrimeiraLetra); a bala fica no vao entre o DPI e o "Bullet Hell", sem encostar
+em nenhum dos dois, para o DPI de dezembro, mais baixo e balancando, nao chegar nela. O script confere que os quadros nao se cruzam.
 
 Rodar de novo depois de mudar o desenho:
 
@@ -62,8 +63,9 @@ COR_DOS_FUROS = None
 
 # As estrelinhas, com a letra em cujo quadro cada uma vai.
 ESTRELAS = [((19, 42), "D"), ((128, 7), "I"), ((141, 34), "I")]
-# As balas: o meio e o comprimento do rastro.
-BALAS = [((36, 55), 3), ((84, 55), 2), ((122, 55), 3)]
+# A bala: o meio e o comprimento do rastro. Onde ela fica na folha so importa para a altura: o
+# menu a faz andar pela tela toda (Titulo::XDaBala).
+BALA = ((36, 54), 3)
 # Os rastros a esquerda do texto: a linha, de onde ate onde (pontilhado) e a cor.
 RASTROS = [(61, 0, 7, CLARO), (65, 1, 8, CIANO), (69, 0, 6, AZUL)]
 
@@ -230,16 +232,20 @@ def bullet_hell():
         for x in range(de, ate, 2):
             c[y, x] = cor + (255,)
 
-    balas = vazio()
-    for (x, y), rastro in BALAS:
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                balas[y + dy, x + dx] = (CIANO if (dx or dy) else BRANCO) + (255,)
-        for k in range(rastro):
-            balas[y, x - 3 - 2 * k] = (CIANO if k == 0 else AZUL) + (255,)
-    silhueta = balas[..., 3] > 0
-    pinta(balas, cresce(silhueta) & ~silhueta & (c[..., 3] == 0), ESCURO)
-    return por_cima(c, balas)
+    return c
+
+
+def bala():
+    c = vazio()
+    (x, y), rastro = BALA
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            c[y + dy, x + dx] = (CIANO if (dx or dy) else BRANCO) + (255,)
+    for k in range(rastro):
+        c[y, x - 3 - 2 * k] = (CIANO if k == 0 else AZUL) + (255,)
+    silhueta = c[..., 3] > 0
+    pinta(c, cresce(silhueta) & ~silhueta, ESCURO)
+    return c
 
 
 def caixa(camada):
@@ -252,6 +258,7 @@ def main():
     for (x, y), letra in ESTRELAS:
         estrela(camadas[letra], x, y)
     camadas["BulletHell"] = bullet_hell()
+    camadas["Bala"] = bala()
 
     # Cada pixel e de uma camada so, e o quadro de uma nao pega pixel de outra.
     arte = vazio()

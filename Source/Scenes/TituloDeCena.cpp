@@ -7,17 +7,67 @@
 #include <algorithm>
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "Scene.h"
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Game.h"
 #include "../Actors/Actor.h"
+#include "../Components/Component.h"
 #include "../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../Components/DrawComponents/DrawSpriteComponent.h"
 #include "../Interface/Titulo.h"
 #include "../Regras/NatalArquivo.h"
 
-std::vector<DrawComponent*> CriarTitulo(Scene& cena, const Vector2& centro, const int ordem) {
+namespace {
+
+    /// Leva a peca, a cada quadro, para onde Titulo.h manda: a letra balancando em volta do lugar
+    /// dela, a bala cruzando a tela na altura dela.
+    class PecaQueAnda : public Component {
+    public:
+        /// 'letra' e a ordem da letra no DPI; sem ela ('faixa' nao nula), a peca e a bala 'bala'
+        /// da faixa.
+        PecaQueAnda(Actor* dono, const Vector2& lugar, const int letra, const Titulo::Faixa* faixa, const int bala,
+                    const float larguraDaTela, const float larguraDaPeca)
+            : Component(dono), mLugar(lugar), mLetra(letra), mFaixa(faixa), mBala(bala),
+              mLarguraDaTela(larguraDaTela), mLarguraDaPeca(larguraDaPeca) {
+            if (mFaixa) {
+                mLugar.y += mFaixa->descida;
+                // A bala aponta para a direita; voltando, ela vai virada.
+                if (!mFaixa->paraDireita) mOwner->SetRotation(Math::Pi);
+            }
+            Mover();
+        }
+
+        void Update(const float deltaTime) override {
+            mTempo += deltaTime;
+            Mover();
+        }
+
+    private:
+        void Mover() {
+            Vector2 p = mLugar;
+            if (mFaixa) {
+                p.x = static_cast<float>(Titulo::XDaBala(mTempo, *mFaixa, mBala, mLarguraDaTela, mLarguraDaPeca)) +
+                      mLarguraDaPeca / 2.0f;
+            } else {
+                p.y += static_cast<float>(Titulo::Balanco(mTempo, static_cast<size_t>(mLetra)));
+            }
+            mOwner->SetPosition(p);
+        }
+
+        Vector2 mLugar;
+        int mLetra;
+        const Titulo::Faixa* mFaixa;
+        int mBala;
+        float mLarguraDaTela;
+        float mLarguraDaPeca;
+        float mTempo = 0.0f;
+    };
+}
+
+std::vector<DrawComponent*> CriarTitulo(Scene& cena, const Vector2& centro, const int ordem,
+                                        const bool balasAtrasDoMenu) {
     Game* game = cena.GetGame();
     const std::string imagem = Caminhos::Asset("DPIBHTitleMainMenu.png");
     const std::string folha = Caminhos::Asset("DPIBHTitleMainMenu.json");
@@ -53,26 +103,50 @@ std::vector<DrawComponent*> CriarTitulo(Scene& cena, const Vector2& centro, cons
                        static_cast<float>(static_cast<int>(centro.y - static_cast<float>(altura) / 2.0f)) +
                            static_cast<float>(altura) / 2.0f);
 
+    const auto larguraDaTela = static_cast<float>(game->GetWindowWidth());
+    int letra = 0;
     for (size_t i = 0; i < quadros.size(); ++i) {
-        auto ator = std::make_unique<Actor>(&cena);
-        ator->SetPosition(meio + Vector2(lugares[i].x, lugares[i].y));
-        ator->SetScale(lugares[i].escala);
-        auto* desenho = ator->AddComponent<DrawAnimatedComponent>(imagem, folha, ordem);
-        desenho->AddAnimation("peca", {static_cast<int>(i)});
-        desenho->SetAnimation("peca");
+        const Vector2 lugar = meio + Vector2(lugares[i].x, lugares[i].y);
+        const bool bala = i >= Titulo::kPecasFixas;
+        // As letras do DPI (a linha de cima) balancam; o "Bullet Hell" fica.
+        const bool balanca = !bala && retangulos[i].y < static_cast<float>(altura) / 2.0f;
 
-        // O gorro do D (Natal.h), em pixels do quadro. Se a letra passar da borda de cima da tela, o
-        // gorro desce ate caber; com a linha do DPI mais baixa, ele fica em cima dela.
-        if (natal && i == primeira) {
-            const SDL_Rect& q = quadros[i];
-            const float topoNaTela = ator->GetPosition().y - static_cast<float>(q.h) * lugares[i].escala / 2.0f;
-            const float topoVisivel = -topoNaTela / lugares[i].escala;   // negativo: sobra tela acima
-            if (const auto gorro = NatalArquivo::NaLetra(imagem, q.x, q.y, q.w, q.h, topoVisivel)) {
-                desenho->DefinirGorro(*gorro);
+        // A bala e um quadro so, repetido em cada faixa (a de tras do menu, so no menu).
+        std::vector<std::pair<const Titulo::Faixa*, int>> copias{{nullptr, 0}};
+        if (bala) {
+            copias.clear();
+            for (const Titulo::Faixa& f : Titulo::kFaixas) {
+                if (f.atrasDoMenu && !balasAtrasDoMenu) continue;
+                for (int b = 0; b < f.balas; ++b) copias.emplace_back(&f, b);
             }
         }
-        desenhos.push_back(desenho);
-        cena.AddActor(std::move(ator));
+        for (const auto& [faixa, b] : copias) {
+            auto ator = std::make_unique<Actor>(&cena);
+            ator->SetPosition(lugar);
+            ator->SetScale(lugares[i].escala);
+            auto* desenho = ator->AddComponent<DrawAnimatedComponent>(imagem, folha, ordem);
+            desenho->AddAnimation("peca", {static_cast<int>(i)});
+            desenho->SetAnimation("peca");
+
+            // O gorro do D (Natal.h), em pixels do quadro. Se a letra passar da borda de cima da
+            // tela, o gorro desce ate caber; com a linha do DPI mais baixa, ele fica em cima dela. Ele
+            // anda com a letra, que balanca.
+            if (natal && i == primeira) {
+                const SDL_Rect& q = quadros[i];
+                const float topoNaTela = lugar.y - static_cast<float>(q.h) * lugares[i].escala / 2.0f;
+                const float topoVisivel = -topoNaTela / lugares[i].escala;   // negativo: sobra tela acima
+                if (const auto gorro = NatalArquivo::NaLetra(imagem, q.x, q.y, q.w, q.h, topoVisivel)) {
+                    desenho->DefinirGorro(*gorro);
+                }
+            }
+            if (bala || balanca) {
+                ator->AddComponent<PecaQueAnda>(lugar, balanca ? letra : -1, faixa, b, larguraDaTela,
+                                                static_cast<float>(quadros[i].w) * lugares[i].escala);
+            }
+            desenhos.push_back(desenho);
+            cena.AddActor(std::move(ator));
+        }
+        if (balanca) ++letra;
     }
     return desenhos;
 }

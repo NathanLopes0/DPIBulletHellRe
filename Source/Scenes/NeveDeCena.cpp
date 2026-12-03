@@ -22,13 +22,13 @@ namespace {
     }
 }
 
-NeveDeCena::NeveDeCena(Scene& cena)
+NeveDeCena::NeveDeCena(Scene& cena, const int ordem)
     : mNeve(static_cast<float>(cena.GetGame()->GetWindowWidth()), static_cast<float>(cena.GetGame()->GetWindowHeight()),
             Natal::FlocosPara(static_cast<float>(cena.GetGame()->GetWindowWidth()),
                               static_cast<float>(cena.GetGame()->GetWindowHeight())),
             Semente(*cena.GetGame())) {
     auto ator = std::make_unique<Actor>(&cena);
-    mDesenho = ator->AddComponent<DrawLinhasComponent>(kOrdem);
+    mDesenho = ator->AddComponent<DrawLinhasComponent>(ordem);
     cena.AddActor(std::move(ator));
     Desenhar();
 }
