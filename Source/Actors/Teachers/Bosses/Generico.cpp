@@ -141,7 +141,8 @@ void Generico::MostrarOsControles(const Tutorial::Etapa etapa, const float te, c
                 if (noComputador) EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(0.0f, kTeclaAbaixo));
                 break;
             case Tutorial::Etapa::Atirar: {
-                Botao(sobre, '1', Tutorial::BotaoApertado(te));
+                // O Botao 1 segurado: as Duvidas saem sozinhas, sem precisar apertar de novo.
+                BotaoSegurado(sobre, '1', te);
                 if (noComputador) EscreverTecla(tecla, Painel::NomeDaTecla(quem, Painel::Botao::Um), sobre + Vector2(0.0f, kTeclaAbaixo));
                 LinhaAteOProfessor(sobre, te);
                 break;
@@ -149,17 +150,14 @@ void Generico::MostrarOsControles(const Tutorial::Etapa etapa, const float te, c
             case Tutorial::Etapa::SobeEDesce:
                 // Os dois juntos: desviar e atirar.
                 Manche(sobre + Vector2(-kLadoALado, 0.0f), Tutorial::LadoDoManche(te));
-                Botao(sobre + Vector2(kLadoALado, 0.0f), '1', Tutorial::BotaoApertado(te));
+                BotaoSegurado(sobre + Vector2(kLadoALado, 0.0f), '1', te);
                 if (noComputador) {
                     EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(-kLadoALado, kTeclaAbaixo));
                     EscreverTecla(tecla, Painel::NomeDaTecla(quem, Painel::Botao::Um), sobre + Vector2(kLadoALado, kTeclaAbaixo));
                 }
                 break;
             case Tutorial::Etapa::Foco: {
-                // O Botao 4 segurado: sempre aceso, com o anel de quem segura.
-                Botao(sobre, '4', true);
-                Circulo(sobre, kRaioDoBotao + 7.0f + 3.0f * std::sin(te * 6.0f), kAmarelo, 28);
-                Circulo(sobre, kRaioDoBotao + 8.0f + 3.0f * std::sin(te * 6.0f), kAmarelo, 28);
+                BotaoSegurado(sobre, '4', te);
                 if (noComputador) EscreverTecla(tecla, Painel::NomeDaTeclaDoFoco(quem), sobre + Vector2(0.0f, kTeclaAbaixo));
                 break;
             }
@@ -524,8 +522,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             // Os dois Botoes 4 segurados, e a linha entre os dois: o fio, que a chuva vermelha cruza.
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
-                Botao(acima(a), '4', true);
-                Circulo(acima(a), kRaioDoBotao + 7.0f + 3.0f * std::sin(te * 6.0f), kAmarelo, 28);
+                BotaoSegurado(acima(a), '4', te);
                 if (noComputador) {
                     EscreverTecla(tecla, Painel::NomeDaTeclaDoFoco(Painel::kJogadores[i]), acima(a) + Vector2(0.0f, kTeclaAbaixo));
                 }
@@ -549,7 +546,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             const float raio = (corpo ? corpo->GetRadius() : 40.0f) + Cadeado::kFolga;
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
-                Botao(acima(a), '1', Tutorial::BotaoApertado(te));
+                BotaoSegurado(acima(a), '1', te);
                 if (noComputador) {
                     EscreverTecla(tecla, Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Um),
                                   acima(a) + Vector2(0.0f, kTeclaAbaixo));
@@ -662,6 +659,15 @@ void Generico::Botao(const Vector2 centro, const char numero, const bool apertad
     Disco(c, kRaioDoBotao, apertado ? kAmarelo : kApagado);
     Circulo(c, kRaioDoBotao, kBranco, 24);
     Algarismo(numero, c, 24.0f, kEscuro);
+}
+
+void Generico::BotaoSegurado(const Vector2 centro, const char numero, const float te) {
+    // Segurado: sempre aceso, com o anel de quem segura pulsando em volta. E o desenho do tiro
+    // (o Botao 1 segurado atira sem parar) e o do foco.
+    Botao(centro, numero, true);
+    const float raio = kRaioDoBotao + 7.0f + 3.0f * std::sin(te * 6.0f);
+    Circulo(centro, raio, kAmarelo, 28);
+    Circulo(centro, raio + 1.0f, kAmarelo, 28);
 }
 
 void Generico::Sinal(const Vector2 centro, const bool mais, const float tamanho) {
