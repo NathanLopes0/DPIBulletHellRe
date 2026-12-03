@@ -21,6 +21,7 @@
 #include "../Aluno/Matricula.h"
 #include "../Entrada/Painel.h"
 #include "FundoDeCena.h"
+#include "NeveDeCena.h"
 #include "../Aluno/Mural.h"
 #include "../Aluno/Ranking.h"
 #include "../Actors/Actor.h"
@@ -49,6 +50,7 @@ Atracao::Atracao(Game* game)
 void Atracao::Load() {
 
     CriarFundoDoCorredor(*this);
+    if (mGame->EmNatal()) mNeve = std::make_unique<NeveDeCena>(*this);
 
     // As fichas sao lidas uma vez, para os dois cartazes que as usam.
     const Materias::Lista& materias = Materias::Carregadas();
@@ -88,7 +90,8 @@ Atracao::Cartaz Atracao::CriarChamada() {
     AddActor(std::move(titulo));
 
     // A arte do titulo ocupa ate y = 607 de 800, entao as duas linhas vivem na faixa de baixo.
-    cartaz.push_back(Texto("Uma graduação em formato de Arcade",
+    // Em dezembro, os votos de fim de ano no lugar da chamada (Natal.h).
+    cartaz.push_back(Texto(mGame->EmNatal() ? Natal::kFraseDaAtracao : "Uma graduação em formato de Arcade",
                            largura / 2.0f, altura * 0.86f, 28, 1000, Color::White));
 
     cartaz.push_back(Texto(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "jogar"}},
@@ -254,6 +257,7 @@ void Atracao::MostrarSomente(const size_t qual) const {
 
 void Atracao::OnUpdate(const float deltaTime) {
 
+    if (mNeve) mNeve->Atualizar(deltaTime);
     if (mCartazes.size() <= 1) return;
 
     // A condicao e sempre verdadeira: o que a Contagem mede aqui e so a passagem do tempo.
