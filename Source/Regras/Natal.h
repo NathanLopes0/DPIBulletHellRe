@@ -135,6 +135,9 @@ namespace Natal {
         std::vector<Floco> mFlocos;
     };
 
+    /// A chamada da tela de atracao em dezembro, no lugar de "Uma graduacao em formato de Arcade".
+    inline const char* kFraseDaAtracao = "Boas festas, DPI! Uma graduação em formato de Arcade";
+
     /// Quantos flocos uma tela deste tamanho leva: um a cada 6.000 pixels, 160 em 1200x800.
     int FlocosPara(float largura, float altura);
 }
