@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <random>
 #include <string>
@@ -62,10 +63,12 @@ namespace Natal {
     std::optional<Gorro> NaCabeca(const Alfa& quadro);
 
     /// O gorro do titulo: na primeira letra (o D de "DPI"), no canto de cima, torto para a esquerda.
-    /// So a metade de cima da imagem conta - embaixo fica o "Bullet Hell". 'topoVisivel' e a primeira
-    /// linha da imagem que aparece na tela: sem espaco acima da letra, o gorro desce sobre ela ate
-    /// caber inteiro. Vazio sem letra.
-    std::optional<Gorro> NaPrimeiraLetra(const Alfa& imagem, float topoVisivel = 0.0f);
+    /// So a metade de cima da imagem conta - embaixo fica o "Bullet Hell". 'topoVisivel' e a linha da
+    /// imagem que fica na borda de cima da tela (negativa quando sobra tela acima dela): sem espaco
+    /// acima da letra, o gorro desce sobre ela ate caber inteiro. Sem limite, ele fica em cima. Vazio
+    /// sem letra.
+    std::optional<Gorro> NaPrimeiraLetra(const Alfa& imagem,
+                                         float topoVisivel = -std::numeric_limits<float>::infinity());
 
     /// O gorro na tela: o retangulo da imagem dele, o angulo e o pivo (o pe da aba, relativo ao
     /// retangulo), para o SDL_RenderCopyEx.

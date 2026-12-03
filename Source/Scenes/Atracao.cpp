@@ -21,6 +21,7 @@
 #include "../Aluno/Matricula.h"
 #include "../Entrada/Painel.h"
 #include "FundoDeCena.h"
+#include "TituloDeCena.h"
 #include "../Aluno/Mural.h"
 #include "../Aluno/Ranking.h"
 #include "../Actors/Actor.h"
@@ -80,12 +81,8 @@ Atracao::Cartaz Atracao::CriarChamada() {
 
     Cartaz cartaz;
 
-    // Centrada na tela, e nao mais em cima.
-    auto titulo = std::make_unique<Actor>(this);
-    titulo->SetPosition(Vector2(largura / 2.0f, altura / 2.0f));
-    cartaz.push_back(titulo->AddComponent<DrawSpriteComponent>(
-        Caminhos::Asset("DPIBHTitleMainMenu.png"), 75));
-    AddActor(std::move(titulo));
+    // Centrado na tela, e nao mais em cima; em pecas, como no menu (TituloDeCena).
+    for (DrawComponent* peca : CriarTitulo(*this, Vector2(largura / 2.0f, altura / 2.0f), 75)) cartaz.push_back(peca);
 
     // A arte do titulo ocupa ate y = 607 de 800, entao as duas linhas vivem na faixa de baixo.
     cartaz.push_back(Texto("Uma graduação em formato de Arcade",

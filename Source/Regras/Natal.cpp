@@ -24,11 +24,12 @@ namespace {
     constexpr float kAbaNoCartao = 0.34f;
     constexpr float kInclinacaoNoCartao = -20.0f;
 
-    /// A primeira letra do titulo, em fracoes da largura dela.
-    constexpr float kMeioNaLetra = 0.34f;
-    constexpr float kDescidaNaLetra = 0.18f;
-    constexpr float kAbaNaLetra = 0.5f;
-    constexpr float kInclinacaoNaLetra = -20.0f;
+    /// A primeira letra do titulo, em fracoes da largura dela: o gorro em cima da letra, um pouco
+    /// para a esquerda e pouco torto, como na cabeca de um professor.
+    constexpr float kMeioNaLetra = 0.4f;
+    constexpr float kDescidaNaLetra = 0.2f;
+    constexpr float kAbaNaLetra = 0.62f;
+    constexpr float kInclinacaoNaLetra = -12.0f;
     /// O que sobra entre a ponta do gorro e a borda de cima da tela, em pixels da imagem.
     constexpr float kFolgaNoAlto = 4.0f;
 }

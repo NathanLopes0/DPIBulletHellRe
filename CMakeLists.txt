@@ -71,6 +71,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Atracao.cpp
         Source/Scenes/Atracao.h
         Source/Scenes/FundoDeCena.cpp
+        Source/Scenes/TituloDeCena.cpp
+        Source/Scenes/TituloDeCena.h
         Source/Scenes/FundoDeCena.h
         Source/Scenes/PainelDeMenu.cpp
         Source/Scenes/PainelDeMenu.h
@@ -194,6 +196,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/BarraDaNota.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
+        Source/Interface/Titulo.cpp
+        Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
@@ -696,6 +700,7 @@ add_executable(dpi_tests
         tests/test_boletim.cpp
         tests/test_nota.cpp
         tests/test_natal.cpp
+        tests/test_titulo.cpp
         tests/test_ponto_extra.cpp
         tests/test_ajuda.cpp
         tests/test_branco.cpp
@@ -850,6 +855,8 @@ add_executable(dpi_tests
         Source/Interface/BarraDaNota.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
+        Source/Interface/Titulo.cpp
+        Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
         Source/Attacks/Tutorial.cpp
         Source/Attacks/TutorialDaDupla.cpp
