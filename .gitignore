@@ -1,4 +1,7 @@
 cmake-build*/
+# Qualquer pasta de compilacao (build/, build-windows-release/...): o executavel do gabinete sai
+# do pacote (Ferramentas/executavel-*.sh ou o GitHub Actions), e nao do repositorio.
+/build*/
 .idea/
 /Assets/ideias.txt
 Saves
