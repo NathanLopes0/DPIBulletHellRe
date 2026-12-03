@@ -1331,7 +1331,9 @@ Assets/          sprites, fontes, sons e os JSON que descrevem o jogo
   como-jogar.json  o texto da tela Como Jogar, uma página por vez
   personagens.json o catálogo de peças do personagem
 Documentacao/    receitas para quem for mexer no código
-Ferramentas/     geradores de arte e de som provisórios, e as medições: o jogo
+Ferramentas/     geradores de arte e de som provisórios, o do título do menu
+                 (gerar_titulo.py, com a fonte Silkscreen em titulo/, de
+                 licença OFL), e as medições: o jogo
                  rodando sozinho (medir-dificuldade.sh), o portão do aluno
                  parado (parado-reprova.sh), as 79 batalhas que uma
                  refatoração não pode mudar (linha-de-base.sh), os

@@ -1,71 +1,262 @@
 #!/usr/bin/env python3
-"""AS PECAS DO TITULO: o "DPI Bullet Hell" do menu como quatro quadros de uma folha de sprites.
+"""O TITULO DO MENU: desenha o "DPI Bullet Hell" e diz onde esta cada peca dele.
 
-A arte continua uma imagem so (Assets/DPIBHTitleMainMenu.png); este script acha, pelo alfa, onde
-estao o D, o P, o I e o "Bullet Hell", e escreve Assets/DPIBHTitleMainMenu.json no formato que
-Game::QuadrosDaFolha le - uma lista, para a ordem ser a da leitura: a linha de cima da esquerda
-para a direita, depois a de baixo inteira. Cada quadro vira um ator (Scenes/TituloDeCena), e as
-letras podem andar sozinhas (Interface/Titulo.h): em dezembro, o DPI desce para o gorro caber.
+Escreve duas coisas:
 
-Rodar de novo depois de mudar a arte:
+  - Assets/DPIBHTitleMainMenu.png, a arte, em pixel art de blocos de 8 (150 x 100 blocos, 1200 x 800
+    pixels, o tamanho de sempre);
+  - Assets/DPIBHTitleMainMenu.json, os quadros dela, no formato que Game::QuadrosDaFolha le - uma
+    lista, na ordem D, P, I, Bullet Hell. Cada quadro vira um ator (Scenes/TituloDeCena), e as
+    letras andam sozinhas em dezembro (Interface/Titulo.h): o DPI desce para o gorro do D caber.
+
+O desenho:
+
+  - o DPI sao as letras de sempre (Ferramentas/titulo/letras-dpi.png, um pixel por bloco), com o
+    miolo num degrade em faixas do azul-claro ao azul, a passagem em xadrez, uma espessura azul
+    embaixo, um contorno escuro e estrelinhas em volta;
+  - o "Bullet Hell" e a Silkscreen Bold (Ferramentas/titulo, licenca OFL) inclinada, cheia como as
+    letras do DPI - corpo ciano, brilho em cima, azul embaixo, borda branca -, com rastros a esquerda
+    e balas passando por cima.
+
+As cores sao so as da arte antiga (branco, ciano, azul e azul-claro) e duas mais escuras para a
+espessura e o contorno.
+
+Cuidados com as pecas: uma estrelinha vai no quadro de uma letra, e nunca a esquerda do D (o gorro
+iria nela, Natal::NaPrimeiraLetra); as balas vao no quadro do "Bullet Hell", perto dele, para o DPI
+de dezembro, mais baixo, nao chegar nelas. O script confere que os quadros nao se cruzam.
+
+Rodar de novo depois de mudar o desenho:
 
     python3 Ferramentas/gerar_titulo.py
 """
-from PIL import Image
-import json, os
+import json
+import os
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PASTA = os.path.join(RAIZ, "Ferramentas", "titulo")
+LETRAS = os.path.join(PASTA, "letras-dpi.png")
+FONTE = os.path.join(PASTA, "Silkscreen-Bold.ttf")
 IMAGEM = os.path.join(RAIZ, "Assets", "DPIBHTitleMainMenu.png")
 SAIDA = os.path.join(RAIZ, "Assets", "DPIBHTitleMainMenu.json")
 
-# Um pixel conta com alfa de metade para cima (Natal::Alfa::Cheio usa o mesmo corte).
-CHEIO = 128
+BLOCO = 8
+LARGURA, ALTURA = 150, 100
+
+BRANCO = (255, 255, 255)
+CIANO = (95, 205, 228)
+AZUL = (65, 155, 207)
+CLARO = (203, 219, 252)
+FUNDO = (38, 92, 156)       # a espessura
+ESCURO = (16, 24, 48)       # o contorno
+
+# O "Bullet Hell": onde o texto comeca, em blocos, e a inclinacao - um bloco para o lado a cada
+# INCLINACAO linhas (de 2 em 2, a Silkscreen de 16 tem pixels de 2 blocos e eles ficam inteiros).
+TEXTO = "BULLET HELL"
+TEXTO_X, TEXTO_Y = 9, 59
+INCLINACAO = 2
+
+# As estrelinhas, com a letra em cujo quadro cada uma vai.
+ESTRELAS = [((19, 42), "D"), ((128, 7), "I"), ((141, 34), "I")]
+# As balas: o meio e o comprimento do rastro.
+BALAS = [((36, 55), 3), ((84, 55), 2), ((122, 55), 3)]
+# Os rastros a esquerda do texto: a linha, de onde ate onde (pontilhado) e a cor.
+RASTROS = [(61, 0, 7, CLARO), (65, 1, 8, CIANO), (69, 0, 6, AZUL)]
 
 
-def faixas(cheios):
-    """Os trechos seguidos de True: [(de, ate)], 'ate' incluso."""
-    saida, comeco = [], None
-    for i, c in enumerate(list(cheios) + [False]):
+def vazio():
+    return np.zeros((ALTURA, LARGURA, 4), np.uint8)
+
+
+def pinta(camada, mascara, cor):
+    camada[mascara] = cor + (255,)
+
+
+def desloca(m, dy=0, dx=0):
+    """A mascara andada dy linhas e dx colunas, sem dar a volta pela outra borda."""
+    s = np.zeros_like(m)
+    ys = slice(max(dy, 0), m.shape[0] + min(dy, 0))
+    yo = slice(max(-dy, 0), m.shape[0] + min(-dy, 0))
+    xs = slice(max(dx, 0), m.shape[1] + min(dx, 0))
+    xo = slice(max(-dx, 0), m.shape[1] + min(-dx, 0))
+    s[ys, xs] = m[yo, xo]
+    return s
+
+
+def cresce(m):
+    """Um bloco a mais em volta, nas oito direcoes."""
+    r = m.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            r |= desloca(m, dy, dx)
+    return r
+
+
+def por_cima(baixo, cima):
+    r = baixo.copy()
+    m = cima[..., 3] > 0
+    r[m] = cima[m]
+    return r
+
+
+def contorno(camada, espessura):
+    """A espessura azul embaixo e o contorno escuro em volta de tudo."""
+    silhueta = camada[..., 3] > 0
+    embaixo = vazio()
+    for k in range(1, espessura + 1):
+        pinta(embaixo, desloca(silhueta, k) & ~silhueta, FUNDO)
+    r = por_cima(embaixo, camada)
+    silhueta = r[..., 3] > 0
+    pinta(r, cresce(silhueta) & ~silhueta, ESCURO)
+    return r
+
+
+def letras_do_dpi():
+    """As tres letras, cada uma numa camada, com o degrade no miolo."""
+    arte = np.array(Image.open(LETRAS).convert("RGBA"))
+    base = np.zeros((ALTURA, LARGURA, 4), np.uint8)
+    base[: arte.shape[0]] = arte
+    cheio = base[..., 3] > 0
+    branco = cheio & (base[..., :3] == 255).all(axis=2)
+    miolo = cheio & ~branco
+    for y, x in zip(*np.nonzero(miolo)):
+        t = (y - 8) / 36.0
+        xadrez = (x + y) % 2
+        if t < 0.18 or (t < 0.24 and xadrez):
+            cor = CLARO
+        elif t < 0.62 or (t < 0.70 and xadrez):
+            cor = CIANO
+        else:
+            cor = AZUL
+        base[y, x] = cor + (255,)
+
+    colunas = cheio.any(axis=0)
+    faixas, comeco = [], None
+    for x, c in enumerate(list(colunas) + [False]):
         if c and comeco is None:
-            comeco = i
+            comeco = x
         elif not c and comeco is not None:
-            saida.append((comeco, i - 1))
+            faixas.append((comeco, x))
             comeco = None
+    if len(faixas) != 3:
+        raise SystemExit(f"esperava tres letras em {LETRAS}, achei {len(faixas)}")
+
+    camadas = {}
+    for nome, (x0, x1) in zip("DPI", faixas):
+        c = vazio()
+        c[:, x0:x1] = base[:, x0:x1]
+        camadas[nome] = contorno(c, 2)
+    return camadas
+
+
+def estrela(camada, x, y):
+    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        camada[y + dy, x + dx] = BRANCO + (255,)
+
+
+def texto():
+    """A mascara do texto, inclinada, no lugar dele."""
+    fonte = ImageFont.truetype(FONTE, 16)
+    im = Image.new("L", (LARGURA * 2, 40), 0)
+    d = ImageDraw.Draw(im)
+    d.fontmode = "1"
+    d.text((4, 4), TEXTO, font=fonte, fill=255)
+    m = np.array(im) > 127
+    ys, xs = np.nonzero(m)
+    m = m[ys.min(): ys.max() + 1, xs.min(): xs.max() + 1]
+    h, w = m.shape
+    inclinado = np.zeros((h, w + (h - 1) // INCLINACAO + 1), bool)
+    for linha in range(h):
+        s = (h - 1 - linha) // INCLINACAO
+        inclinado[linha, s: s + w] = m[linha]
+    saida = np.zeros((ALTURA, LARGURA), bool)
+    h, w = inclinado.shape
+    saida[TEXTO_Y: TEXTO_Y + h, TEXTO_X: TEXTO_X + w] = inclinado
     return saida
 
 
-def caixa(alfa, x0, y0, x1, y1):
-    """O menor retangulo com desenho dentro de (x0..x1, y0..y1)."""
-    xs = [x for x in range(x0, x1 + 1) if any(alfa[y][x] for y in range(y0, y1 + 1))]
-    ys = [y for y in range(y0, y1 + 1) if any(alfa[y][x] for x in range(x0, x1 + 1))]
-    return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+def furos(m):
+    """O que nao e desenho e nao chega na borda da imagem andando por fora dele."""
+    fora = np.zeros_like(m)
+    fora[0, :] = fora[-1, :] = True
+    fora[:, 0] = fora[:, -1] = True
+    fora &= ~m
+    while True:
+        r = fora.copy()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            r |= desloca(fora, dy, dx)
+        r &= ~m
+        if (r == fora).all():
+            return ~m & ~fora
+        fora = r
+
+
+def bullet_hell():
+    m = texto()
+    c = vazio()
+    linhas = np.nonzero(m.any(axis=1))[0]
+    y0, y1 = linhas.min(), linhas.max()
+    pinta(c, m, CIANO)
+    pinta(c, m & ~desloca(m, 1), CLARO)                 # o brilho em cima de cada traco
+    embaixo = np.zeros_like(m)
+    embaixo[y1 - (y1 - y0 + 1) // 3 + 1: y1 + 1] = True
+    pinta(c, m & embaixo, AZUL)
+    pinta(c, cresce(m) & ~m, BRANCO)
+    pinta(c, furos(m), ESCURO)        # os furos do B: com a borda branca, ele virava um D
+    c = contorno(c, 1)
+
+    for y, de, ate, cor in RASTROS:
+        for x in range(de, ate, 2):
+            c[y, x] = cor + (255,)
+
+    balas = vazio()
+    for (x, y), rastro in BALAS:
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                balas[y + dy, x + dx] = (CIANO if (dx or dy) else BRANCO) + (255,)
+        for k in range(rastro):
+            balas[y, x - 3 - 2 * k] = (CIANO if k == 0 else AZUL) + (255,)
+    silhueta = balas[..., 3] > 0
+    pinta(balas, cresce(silhueta) & ~silhueta & (c[..., 3] == 0), ESCURO)
+    return por_cima(c, balas)
+
+
+def caixa(camada):
+    ys, xs = np.nonzero(camada[..., 3])
+    return int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
 
 
 def main():
-    img = Image.open(IMAGEM).convert("RGBA")
-    largura, altura = img.size
-    a = img.split()[3].load()
-    alfa = [[a[x, y] >= CHEIO for x in range(largura)] for y in range(altura)]
+    camadas = letras_do_dpi()
+    for (x, y), letra in ESTRELAS:
+        estrela(camadas[letra], x, y)
+    camadas["BulletHell"] = bullet_hell()
 
-    linhas = faixas(any(alfa[y]) for y in range(altura))
-    if len(linhas) != 2:
-        raise SystemExit(f"esperava duas linhas de desenho (DPI e Bullet Hell), achei {len(linhas)}")
-
+    # Cada pixel e de uma camada so, e o quadro de uma nao pega pixel de outra.
+    arte = vazio()
+    dono = np.full((ALTURA, LARGURA), "", object)
+    for nome, c in camadas.items():
+        m = c[..., 3] > 0
+        if (dono[m] != "").any():
+            raise SystemExit(f"{nome} desenha em cima de outra peca")
+        dono[m] = nome
+        arte = por_cima(arte, c)
     quadros = []
-    # A de cima: uma peca por letra, separadas por colunas vazias.
-    y0, y1 = linhas[0]
-    colunas = faixas(any(alfa[y][x] for y in range(y0, y1 + 1)) for x in range(largura))
-    for nome, (x0, x1) in zip(["D", "P", "I"], colunas):
-        quadros.append((nome, caixa(alfa, x0, y0, x1, y1)))
-    if len(colunas) != 3:
-        raise SystemExit(f"esperava tres letras na linha de cima, achei {len(colunas)}")
-    # A de baixo: inteira.
-    y0, y1 = linhas[1]
-    quadros.append(("BulletHell", caixa(alfa, 0, y0, largura - 1, y1)))
+    for nome, c in camadas.items():
+        x, y, w, h = caixa(c)
+        outros = set(dono[y: y + h, x: x + w].ravel()) - {"", nome}
+        if outros:
+            raise SystemExit(f"o quadro de {nome} pega pixels de {sorted(outros)}")
+        quadros.append((nome, (x * BLOCO, y * BLOCO, w * BLOCO, h * BLOCO)))
+
+    imagem = Image.fromarray(arte).resize((LARGURA * BLOCO, ALTURA * BLOCO), Image.NEAREST)
+    imagem.save(IMAGEM, optimize=True)
 
     folha = {
         "frames": [{"filename": nome, "frame": {"x": x, "y": y, "w": w, "h": h}} for nome, (x, y, w, h) in quadros],
-        "meta": {"image": os.path.basename(IMAGEM), "size": {"w": largura, "h": altura},
+        "meta": {"image": os.path.basename(IMAGEM), "size": {"w": imagem.width, "h": imagem.height},
                  "gerado_por": "Ferramentas/gerar_titulo.py"},
     }
     with open(SAIDA, "w", encoding="utf-8") as f:

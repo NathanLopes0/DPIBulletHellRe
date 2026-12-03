@@ -86,7 +86,7 @@ Atracao::Cartaz Atracao::CriarChamada() {
     // Centrado na tela, e nao mais em cima; em pecas, como no menu (TituloDeCena).
     for (DrawComponent* peca : CriarTitulo(*this, Vector2(largura / 2.0f, altura / 2.0f), 75)) cartaz.push_back(peca);
 
-    // A arte do titulo ocupa ate y = 607 de 800, entao as duas linhas vivem na faixa de baixo.
+    // A arte do titulo ocupa ate y = 576 de 800, entao as duas linhas vivem na faixa de baixo.
     // Em dezembro, os votos de fim de ano no lugar da chamada (Natal.h).
     cartaz.push_back(Texto(mGame->EmNatal() ? Natal::kFraseDaAtracao : "Uma graduação em formato de Arcade",
                            largura / 2.0f, altura * 0.86f, 28, 1000, Color::White));
