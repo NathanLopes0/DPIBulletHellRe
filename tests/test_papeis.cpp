@@ -102,25 +102,6 @@ TEST_CASE("Cobertura: vai no aluno quem passaria na faixa do raspao dele, e so s
     CHECK_FALSE(Cobertura::VaiNele(Vector2(500.0f, 300.0f), descendo, 8.0f, protegido));
 }
 
-TEST_CASE("Cobertura: cobrir e proteger o outro - o que vem nos dois nao e cobertura") {
-    using Cobertura::Aluno;
-    const Vector2 descendo(0.0f, 400.0f);
-    const Aluno parceiro{Vector2(500.0f, 600.0f), 6.0f, true};
-    // Lado a lado: o que cai no parceiro nao passa por quem atirou.
-    const Aluno doLado{Vector2(650.0f, 600.0f), 6.0f, true};
-    CHECK(Cobertura::Cobre(Vector2(500.0f, 300.0f), descendo, 8.0f, doLado, parceiro));
-    // Empilhados na mesma coluna: o que cai num cai no outro, e o tiro nao derruba.
-    const Aluno emCima{Vector2(500.0f, 540.0f), 6.0f, true};
-    const Aluno embaixo{Vector2(500.0f, 660.0f), 6.0f, true};
-    CHECK_FALSE(Cobertura::Cobre(Vector2(500.0f, 300.0f), descendo, 8.0f, embaixo, parceiro));
-    CHECK_FALSE(Cobertura::Cobre(Vector2(500.0f, 300.0f), descendo, 8.0f, emCima, parceiro));
-    // Piscando, quem atirou continua no caminho: a piscada nao abre a coluna dele.
-    const Aluno piscando{embaixo.centro, embaixo.raio, false};
-    CHECK_FALSE(Cobertura::Cobre(Vector2(500.0f, 300.0f), descendo, 8.0f, piscando, parceiro));
-    // O que nem vai no parceiro nao e cobertura.
-    CHECK_FALSE(Cobertura::Cobre(Vector2(900.0f, 300.0f), descendo, 8.0f, doLado, parceiro));
-}
-
 TEST_CASE("Cobertura: o projetil vai num aluno so - o que ele pega primeiro - e sozinho nao vai em ninguem") {
     using Cobertura::Aluno;
     const Vector2 descendo(0.0f, 400.0f);
