@@ -136,6 +136,34 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
         return true;
     }
 
+    // O colado: no x do chefe, e o perto tambem logo abaixo dele. Sem plataforma, sem TCC, sem
+    // colega: so grudado no professor.
+    if (piloto == Simulacao::Piloto::Colado || piloto == Simulacao::Piloto::ColadoPerto) {
+        if (mCasa < 0.0f) mCasa = aluno.GetPosition().y;
+        Vector2 alvo(aluno.GetPosition().x, mCasa);
+        if (const auto b = dynamic_cast<Battle*>(aluno.GetScene())) {
+            if (const auto chefe = b->Chefe()) {
+                alvo.x = chefe->GetPosition().x;
+                if (piloto == Simulacao::Piloto::ColadoPerto) {
+                    alvo.y = std::min(mCasa, chefe->GetPosition().y + Simulacao::kAlturaDoColado);
+                }
+            }
+        }
+        if (const auto chao = aluno.Chao()) {
+            const Vector2 t = Plataforma::AoLongo(*chao);
+            const int d = Simulacao::Direcao(Vector2::Dot(aluno.GetPosition(), t), Vector2::Dot(alvo, t));
+            corpo.SetVelocity(t * (static_cast<float>(d) * aluno.VelocidadeDeAndar()));
+            andando = d != 0;
+            return true;
+        }
+        const float v = static_cast<float>(Simulacao::Direcao(aluno.GetPosition().x, alvo.x)) * aluno.VelocidadeDeAndar();
+        const float vy = static_cast<float>(Simulacao::Direcao(aluno.GetPosition().y, alvo.y)) * aluno.VelocidadeDeAndar();
+        corpo.SetVelocity(Vector2(v, vy));
+        InverterNaCamera(aluno, corpo);
+        andando = v != 0.0f;
+        return true;
+    }
+
     // Parado.
     corpo.SetVelocity(Vector2(0, 0));
     andando = false;

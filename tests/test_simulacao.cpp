@@ -126,6 +126,8 @@ TEST_CASE("Simulacao: o piloto anda para o alvo e para perto dele; o vai e vem v
 
 TEST_CASE("Simulacao: o piloto que desvia sai da frente do tiro, e sem tiro vai ao alvo") {
     CHECK(Ler({"--piloto", "esquiva"}).piloto == Piloto::Esquiva);
+    CHECK(Ler({"--piloto", "colado"}).piloto == Piloto::Colado);
+    CHECK(Ler({"--piloto", "colado-perto"}).piloto == Piloto::ColadoPerto);
     const Faixa faixa{0.0f, 0.0f, 1000.0f, 800.0f};
     // Sem tiro nenhum, anda para o alvo (a direita) - e, em cima dele, fica.
     const Rumo livre = Desviar(500.0f, 600.0f, 6.0f, 300.0f, {}, 800.0f, 600.0f, faixa, Rumo{});

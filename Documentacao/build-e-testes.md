@@ -229,7 +229,7 @@ servidor ou em paralelo.
 | `--semente <n>` | o sorteador global. Sem `--variacao`, é também a semente da batalha. A simulação nunca é a **prova da semana**: ela mede com a semente pedida, e não grava no ranking |
 | `--variacao <n>` | a semente da batalha (`Battle::SementeDaBatalha`), separada da do sorteio |
 | `--passo <s>` | segundos por quadro, sem esperar o relógio: `0.016` é igual a 62,5 quadros por segundo, só que na velocidade que a máquina der |
-| `--piloto segue\|parado\|vaivem\|esquiva` | quem joga no lugar do aluno (os vieses de cada um estão em `Ferramentas/medir-dificuldade.sh`; o `esquiva` é o perfil das optativas, abaixo) |
+| `--piloto segue\|parado\|vaivem\|esquiva\|colado\|colado-perto` | quem joga no lugar do aluno (os vieses de cada um estão em `Ferramentas/medir-dificuldade.sh`; o `esquiva` é o perfil das optativas, abaixo). Os dois `colado` são o termômetro do atalho da dupla: os dois alunos no x do professor, um em cima do outro, sem desviar e sem ir ao colega — o `colado-perto` sobe até 150 px abaixo dele |
 | `--atira` | o piloto atira sempre que pode |
 | `--poder` | no TCC, o orientador solta o poder sozinho quando ele serve |
 | `--relatorio` | escreve a nota a cada 60 quadros de luta e a linha `FIM` |

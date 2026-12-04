@@ -27,7 +27,15 @@ namespace Simulacao {
         Parado,   ///< nao sai do lugar
         VaiVem,   ///< varre a largura de um lado ao outro, sem mirar
         Esquiva,  ///< segue o chefe como o Segue, mas olha adiante e desvia (o perfil das optativas)
+        /// Na dupla, os dois no x do chefe, um em cima do outro, sem desviar e sem ir ao colega: a
+        /// dupla que so se gruda no professor. O termometro do atalho - ela nao pode passar com folga.
+        Colado,
+        /// O Colado, mas subindo ate kAlturaDoColado abaixo do chefe: a pergunta de perto, sempre.
+        ColadoPerto,
     };
+
+    /// Quanto o ColadoPerto fica abaixo do chefe, de centro a centro: dentro de Nota::kPerto.
+    constexpr float kAlturaDoColado = 150.0f;
 
     /// Uma tecla do roteiro: o nome dela no SDL ("Space", "B", "Return") e o quadro em que e apertada.
     struct Tecla {
@@ -61,7 +69,7 @@ namespace Simulacao {
         float passo = 0.0f;           ///< --passo: segundos por quadro, sem esperar o relogio
 
         // ---- O piloto ----
-        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem
+        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|colado|colado-perto
         bool atira = false;           ///< --atira: atira sempre que pode
         bool poder = false;           ///< --poder: no TCC, o orientador solta o poder quando ele serve
 

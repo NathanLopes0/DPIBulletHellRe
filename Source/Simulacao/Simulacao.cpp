@@ -284,6 +284,8 @@ namespace Simulacao {
                 else if (v == "parado") c.piloto = Piloto::Parado;
                 else if (v == "vaivem") c.piloto = Piloto::VaiVem;
                 else if (v == "esquiva") c.piloto = Piloto::Esquiva;
+                else if (v == "colado") c.piloto = Piloto::Colado;
+                else if (v == "colado-perto") c.piloto = Piloto::ColadoPerto;
                 else problema("piloto desconhecido: \"" + v + "\"");
             }
             else if (a == "--teclas") {
