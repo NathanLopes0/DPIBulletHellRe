@@ -14,6 +14,10 @@ essas partes no desenho e as move, sem desenhar nada novo:
                        levantada, de quem pede a vez - sem tremer nem piscar,
                        para nao parecer que doeu
 
+Quem usa rabo de cavalo (RABOS: o Hugo) tem o rabo numa camada a parte, achada
+pelas cores so dele: ele anda com a cabeca e balanca no passo, no ataque e no
+aceno.
+
 O quadro 0 e o desenho de sempre. Todo deslocamento e de 2 px: a grade do
 desenho nao quebra. A folha (4x4 quadros de 128) vai para
 Assets/Teachers/DPIBH<Nome>Animado.png e .json; o retrato parado continua sendo
@@ -31,9 +35,15 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+from desenhar_retratos import RABO_DO_HUGO  # noqa: E402
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, "Assets", "Teachers")
 # Os de arte final, no molde de corpo inteiro.
+# Quem tem rabo de cavalo, e as cores dele (as mesmas do desenho, que so o rabo usa).
+RABOS = {"Hugo": RABO_DO_HUGO}
 PROFESSORES = ["Andre", "Arroyo", "Goulart", "Hugo", "Julio", "Lucas", "Luizinho", "MariaLucia", "Michel", "Ricardo",
                "Salles", "Thiago"]
 
@@ -48,7 +58,7 @@ def opaco(px, x, y):
 class Partes:
     """O desenho cortado em camadas: cada uma e um dicionario (x, y) -> cor."""
 
-    def __init__(self, im):
+    def __init__(self, im, rabo=()):
         px = im.load()
         self.px = px
         cols = lambda y: [x for x in range(LADO) if opaco(px, x, y)]
@@ -135,6 +145,12 @@ class Partes:
                 self.corpo[(x, y)] = self.corpo[(xi, y)]
         # O fim do tronco (a barra da camisa, a bermuda): vai por baixo, parado, para que o vao
         # nao abra quando o corpo de cima sobe.
+        # O rabo de cavalo (o do Hugo): as cores so dele viram uma camada a parte, que balanca.
+        self.rabo = {}
+        for camada in (self.corpo, self.bracoE, self.bracoD):
+            for k, c in list(camada.items()):
+                if c in rabo:
+                    self.rabo[k] = camada.pop(k)
         self.barra = {k: c for k, c in self.corpo.items() if k[1] >= self.pernas - 8}
 
 
@@ -170,36 +186,46 @@ def compor(*camadas):
     return im
 
 
-def quadros(base):
-    p = Partes(base.convert("RGBA"))
+def quadros(base, rabo=()):
+    p = Partes(base.convert("RGBA"), rabo)
     cabecaTronco = p.corpo
     e, d = p.bracoE, p.bracoD
     pe, pd = p.pernaE, p.pernaD
     q = []
     barra = p.barra
+    # O rabo de cavalo anda com a cabeca e, da altura do elastico para baixo, balanca 'lado' pixels
+    # (positivo = para fora do corpo). Sem rabo, a camada e vazia.
+    preso = min((y for (_, y) in p.rabo), default=0) + 8
+    fora = 1 if sum(x for (x, _) in p.rabo) >= 64 * len(p.rabo) else -1
+
+    def balanco(lado, dy):
+        return {(x + (fora * lado if y >= preso else 0), y + dy): c for (x, y), c in p.rabo.items()}
+
     # Idle: a respiracao.
     for dy in (0, 0, 2, 2):
-        q.append(compor(barra, pe, pd, mover(cabecaTronco, 0, dy), mover(e, 0, dy), mover(d, 0, dy)))
-    # Andando: o passo. A perna que sobe some um pouco por baixo do tronco.
+        q.append(compor(barra, pe, pd, mover(cabecaTronco, 0, dy), balanco(0, dy), mover(e, 0, dy),
+                        mover(d, 0, dy)))
+    # Andando: o passo. A perna que sobe some um pouco por baixo do tronco; o rabo vai e volta.
     passos = [(-2, 0, -2, 2), (0, 0, 0, 0), (0, -2, 2, -2), (0, 0, 0, 0)]
     for i, (sobeE, sobeD, bE, bD) in enumerate(passos):
         bob = -2 if i in (1, 3) else 0
         q.append(compor(barra, mover(pe, 0, sobeE), mover(pd, 0, sobeD), mover(cabecaTronco, 0, bob),
-                        mover(e, 0, bob + bE), mover(d, 0, bob + bD)))
-    # Atacando: os bracos sobem e voltam.
+                        balanco((2, 0, -2, 0)[i], bob), mover(e, 0, bob + bE), mover(d, 0, bob + bD)))
+    # Atacando: os bracos sobem e voltam; no alto, o rabo abre para fora.
     for quanto, dy in ((1, 0), (2, -2), (2, -2), (1, 0)):
-        q.append(compor(barra, pe, pd, mover(cabecaTronco, 0, dy), mover(erguer(e, p.ombro, quanto), 0, dy),
-                        mover(erguer(d, p.ombro, quanto), 0, dy)))
-    # Perguntado: o aceno, e a mao (a da direita de quem olha) levantada.
+        q.append(compor(barra, pe, pd, mover(cabecaTronco, 0, dy), balanco(2 if quanto == 2 else 0, dy),
+                        mover(erguer(e, p.ombro, quanto), 0, dy), mover(erguer(d, p.ombro, quanto), 0, dy)))
+    # Perguntado: o aceno, e a mao (a da direita de quem olha) levantada; o rabo segue a cabeca.
     for aceno, quanto in ((2, 1), (0, 2), (2, 1), (0, 2)):
         cabeca = {k: c for k, c in cabecaTronco.items() if k[1] < p.ombro - 12}
         resto = {k: c for k, c in cabecaTronco.items() if k[1] >= p.ombro - 12}
-        q.append(compor(barra, pe, pd, resto, mover(cabeca, 0, aceno), e, erguer(d, p.ombro, quanto)))
+        q.append(compor(barra, pe, pd, resto, mover(cabeca, 0, aceno), balanco(2 if aceno else 0, aceno), e,
+                        erguer(d, p.ombro, quanto)))
     return q
 
 
-def folha(base, nome, app="animar_professores.py"):
-    qs = quadros(base)
+def folha(base, nome, app="animar_professores.py", rabo=()):
+    qs = quadros(base, rabo)
     colunas = 4
     linhas = (len(qs) + colunas - 1) // colunas
     f = Image.new("RGBA", (colunas * LADO, linhas * LADO), (0, 0, 0, 0))
@@ -223,7 +249,7 @@ def folha(base, nome, app="animar_professores.py"):
 def grava(professor):
     base = Image.open(os.path.join(PASTA, f"DPIBH{professor}.png"))
     nome = f"DPIBH{professor}Animado"
-    f, js, _ = folha(base, nome)
+    f, js, _ = folha(base, nome, rabo=RABOS.get(professor, ()))
     f.save(os.path.join(PASTA, nome + ".png"))
     with open(os.path.join(PASTA, nome + ".json"), "w", encoding="utf-8") as arq:
         json.dump(js, arq, indent=1)
