@@ -16,6 +16,7 @@
 #include "Gabinete.h"
 #include "../Pesquisa/Experimento.h"
 #include "../Simulacao/Simulacao.h"
+#include "../Interface/Transicao.h"
 #include "../Entrada/Painel.h"
 #include "../Entrada/Manches.h"
 #include "../Entrada/Borda.h"
@@ -436,6 +437,14 @@ private:
     const Uint8* TecladoDoQuadro(const Uint8* real, int quantasTeclas);
     /// Fotografa a tela, se este quadro esta na lista; depois da ultima, sai.
     void FotografarSePedido();
+
+    // ---- A troca de tela em blocos (Interface/Transicao.h) ----
+    /// Cobrindo, a cena velha fica parada e sem botoes; coberta, a cena troca; e a nova e revelada.
+    Transicao::Andamento mTransicao;
+    /// Na simulacao, a troca e seca, como sempre foi: as fotos, os roteiros de teclas e a linha de
+    /// base contam quadros, e a transicao atrasaria cada troca.
+    [[nodiscard]] bool ComTransicao() const { return !mSimulacao.Ativa(); }
+    void DesenharTransicao();
 
     /// Tempo sem ninguem mexer. Esgotando, volta ao menu.
     Gabinete::Contagem mOciosidade;

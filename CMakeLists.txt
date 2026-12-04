@@ -199,6 +199,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
         Source/Interface/Daltonismo.cpp
@@ -707,6 +708,7 @@ add_executable(dpi_tests
         tests/test_nota.cpp
         tests/test_natal.cpp
         tests/test_titulo.cpp
+        tests/test_transicao.cpp
         tests/test_ponto_extra.cpp
         tests/test_ajuda.cpp
         tests/test_branco.cpp
@@ -862,6 +864,7 @@ add_executable(dpi_tests
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
         Source/Attacks/Tutorial.cpp
