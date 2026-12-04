@@ -64,6 +64,7 @@ void Boss::Congelar(const float segundos) {
 
 void Boss::OnUpdate(float deltaTime) {
     Actor::OnUpdate(deltaTime);
+    AtualizarPose(deltaTime);
 
     // Congelado (o hlt): nada anda e nada sai.
     if (mCongelado > 0.0f) {
@@ -138,6 +139,24 @@ void Boss::OnUpdate(float deltaTime) {
                 attackDefinition.currentTimer = attackDefinition.cooldownTotal * attackDefinition.espera;
             }
         }
+    }
+}
+
+void Boss::AtualizarPose(const float deltaTime) {
+    if (!mComPoses) return;
+    auto* desenho = GetComponent<DrawAnimatedComponent>();
+    if (!desenho) return;
+    // Congelado (o hlt), ate o desenho para.
+    desenho->SetIsPaused(Congelado());
+    if (Congelado()) return;
+    const Vector2 aqui = GetPosition();
+    const float andou = mOndeEstava ? (aqui - *mOndeEstava).Length() : 0.0f;
+    mOndeEstava = aqui;
+    mPose.Passar(deltaTime, andou);
+    const PoseDoProfessor::Animacao agora = mPose.Agora();
+    if (desenho->GetAnimation() != PoseDoProfessor::Nome(agora)) {
+        desenho->SetAnimFPS(PoseDoProfessor::Ritmo(agora));
+        desenho->SetAnimation(PoseDoProfessor::Nome(agora));
     }
 }
 
@@ -268,6 +287,8 @@ void Boss::ExecuteAttack(const AttackDefinition& attackDef, const std::string& s
         else attackAudio = "tan01.wav";
     }
     if (!attackDef.som) return;
+    // O fluxo calado nao levanta os bracos; o disparo que se ouve, sim.
+    mPose.Atacou();
     // O grupo do disparo: duas copias no maximo (LimiteDeSom.h), para a musica ainda se ouvir.
     if (auto* audio = mScene->GetGame()->GetAudio()) {
         audio->SetSoundVolume(audio->PlaySound(attackAudio, false, "disparo", LimiteDeSom::kDisparo), kVolumeDoDisparo);
@@ -277,6 +298,7 @@ void Boss::ExecuteAttack(const AttackDefinition& attackDef, const std::string& s
 }
 
 void Boss::SomDoDisparo() {
+    mPose.Atacou();
     // Sem o Random: o som de um fluxo nao pode mudar a luta. Os dois disparos se revezam.
     mSomDaVez = !mSomDaVez;
     if (auto* audio = mScene->GetGame()->GetAudio()) {

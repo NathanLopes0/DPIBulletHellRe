@@ -985,6 +985,10 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
     Avisar([&](OuvinteDaBatalha& o) { o.AoAcertarOProfessor(*this, tiro.Dono(), ouviu); });
 
     if (ouviu && mChefe) mChefe->AoSerPerguntado();
+    // A pose de quem recebe a pergunta, no corpo que ela acertou (o clone tambem ouve).
+    if (ouviu) {
+        if (auto* quem = dynamic_cast<Boss*>(corpo.GetOwner())) quem->FoiPerguntado();
+    }
     if (ouviu) {
         // A duvida perguntada de perto vale mais (Nota::FatorDePerto) - a do aluno; a do orientador, nao.
         const int quem = PosicaoDoAluno(tiro.Dono());

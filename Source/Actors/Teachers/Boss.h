@@ -22,6 +22,7 @@
 #include "Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Regras/Dificuldade.h"
 #include "../../Regras/Variacao.h"
+#include "../../Regras/PoseDoProfessor.h"
 
 class Battle;
 class IMovementStrategy;
@@ -135,6 +136,15 @@ public:
     /// A duvida de um aluno acertou o professor e ele ouviu (Battle::ProfessorAcertado): a
     /// caixa-preta do Daniel conta as perguntas.
     virtual void AoSerPerguntado() {}
+
+    // ---- A pose (PoseDoProfessor.h) ----
+
+    /// O desenho e uma folha animada (IBossFactory): a pose passa a seguir o que o professor faz.
+    /// Sem isso, ele fica no quadro unico de sempre.
+    void LigarPoses() { mComPoses = true; }
+    /// Uma pergunta chegou neste corpo e ele ouviu: a pose de quem recebe a pergunta. Nao e
+    /// virtual, e nao passa pelo AoSerPerguntado de cada professor - e so o desenho.
+    void FoiPerguntado() { mPose.FoiPerguntado(); }
 
     // ---- O escudo ----
 
@@ -370,6 +380,11 @@ private:
     std::map<std::string, std::pair<float, float>> mIntercambioPorFase;
 
     bool mEhClone = false;
+    /// A pose: o que ela decide e onde o desenho estava no quadro anterior, para medir o passo.
+    PoseDoProfessor::Estado mPose;
+    bool mComPoses = false;
+    std::optional<Vector2> mOndeEstava;
+    void AtualizarPose(float deltaTime);
     float mCongelado = 0.0f;   ///< Os segundos de hlt que faltam.
 
     // Mapeia: Nome do projétil -> Fábrica dele (Populado na Fábrica)
