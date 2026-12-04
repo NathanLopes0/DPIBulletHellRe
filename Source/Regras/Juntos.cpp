@@ -37,7 +37,7 @@ namespace Juntos {
         return (um - outro).Length() <= kAlcanceDaTurma;
     }
 
-    float FatorDaPerda(const bool deTurma) {
-        return deTurma ? kPerdaNaTurma : 1.0f;
+    bool TurmaValendo(const bool deTurma, const float desdeOAcerto) {
+        return deTurma && desdeOAcerto >= kTurmaDesfeita;
     }
 }

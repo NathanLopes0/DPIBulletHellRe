@@ -212,7 +212,8 @@ public:
     /// Se o estudo em grupo esta valendo: cada Duvida respondida vale Ajuda::kFatorDoEstudo.
     [[nodiscard]] bool EstudandoEmGrupo() const { return mEstudoEmGrupo > 0.0f; }
 
-    /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto (Juntos.h).
+    /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto, e sem
+    /// acerto sofrido pela dupla ha pouco (Juntos::TurmaValendo).
     [[nodiscard]] bool NaTurma(const Player* quem) const;
 
     /// O cadeado duplo e a prova oral (MomentosDaDupla.h): so na dupla. Sorteados so nas materias em
@@ -380,6 +381,8 @@ private:
     std::unique_ptr<MedidorDaDupla> mMedidorDaDupla;
     /// O que falta do estudo em grupo, em segundos; zero fora dele.
     float mEstudoEmGrupo = 0.0f;
+    /// Segundos desde o ultimo acerto sofrido por um dos alunos: a turma espera Juntos::kTurmaDesfeita.
+    float mDesdeOAcertoDaDupla = Juntos::kTurmaDesfeita;
     /// 'quem' encheu 'pontos' do medidor, com o "+" saindo de 'onde' ('miuda': espacado, MedidorDaDupla::Voar).
     void EncherOMedidor(std::size_t quem, float pontos, Vector2 onde, bool miuda = false);
     /// O medidor encheu: a onda do meio dos dois, um Ponto Extra para cada, e as Duvidas em dobro.

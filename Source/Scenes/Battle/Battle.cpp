@@ -481,6 +481,7 @@ void Battle::OnUpdate(float deltaTime) {
     AtualizarOsMomentos(deltaTime);
     mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira(), mGame && mGame->MostrarHitbox());
     mEstudoEmGrupo = std::max(0.0f, mEstudoEmGrupo - deltaTime);
+    mDesdeOAcertoDaDupla += deltaTime;
     if (mMedidorDaDupla && mCondicao.Ligada(Experimento::Mecanica::Medidor)) {
         mMedidorDaDupla->Atualizar(deltaTime, mMedidorDaAjuda.Fracao(0), mMedidorDaAjuda.Fracao(1),
                                    mEstudoEmGrupo / Ajuda::kDuracaoDoEstudo, mJogadores);
@@ -658,8 +659,9 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
         if (mAoCapturar) mAoCapturar(aluno);
         return;
     }
-    // A turma apanha junto (Juntos::kPerdaNaTurma).
-    const float perda = mConta.Descer(multiplicador * Juntos::FatorDaPerda(NaTurma(&aluno)));
+    const float perda = mConta.Descer(multiplicador);
+    // O acerto desfaz a turma por um tempo (Juntos::kTurmaDesfeita).
+    mDesdeOAcertoDaDupla = 0.0f;
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
     ErrouNoBranco(aluno);
@@ -728,7 +730,8 @@ Vector2 Battle::CentroDoAluno(const Player* p) const {
 bool Battle::NaTurma(const Player* quem) const {
     if (mJogadores.size() < 2 || !mCondicao.Ligada(Experimento::Mecanica::Turma)) return false;
     const Player* outro = OutroJogador(quem);
-    return outro && Juntos::DeTurma(CentroDoAluno(quem), CentroDoAluno(outro));
+    return outro && Juntos::TurmaValendo(Juntos::DeTurma(CentroDoAluno(quem), CentroDoAluno(outro)),
+                                         mDesdeOAcertoDaDupla);
 }
 
 void Battle::LigarOsDois() {

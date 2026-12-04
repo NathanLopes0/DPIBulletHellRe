@@ -23,15 +23,15 @@ namespace Juntos {
     constexpr float kFatorDaTurma = 1.5f;
     /// A Duvida da turma: o tamanho do desenho e do alcance, em relacao a de sempre.
     constexpr float kEscalaDaTurma = 1.5f;
-    /// A turma pergunta junto e apanha junto: o acerto sofrido por quem esta de turma custa
-    /// kPerdaNaTurma vezes o da dupla - a divisao por dois desfeita, e so o alivio do grupo fica. A
-    /// perda da dupla e dividida porque dois alvos espalhados levam o dobro de tiros; colados, os
-    /// dois sao um alvo so, e levam os tiros do solo. Sem isto, a dupla grudada embaixo do professor
-    /// ganhava a turma e a perda dividida sem precisar desviar.
-    constexpr float kPerdaNaTurma = 2.0f;
+    /// A turma e de quem joga junto e desvia: qualquer acerto sofrido, de um ou do outro, a desfaz
+    /// por kTurmaDesfeita segundos - as Duvidas voltam ao tamanho e ao valor de sempre. Sem isto, a
+    /// dupla grudada embaixo do professor, sem desviar, ganhava o x1,5 o tempo todo, e passava as
+    /// materias com 85 ou mais.
+    constexpr float kTurmaDesfeita = 3.0f;
 
-    /// Quanto o acerto sofrido de quem esta, ou nao, 'deTurma' multiplica a perda da dupla.
-    float FatorDaPerda(bool deTurma);
+    /// Se a turma vale agora: os dois 'deTurma' (DeTurma), e ja 'desdeOAcerto' segundos desde o
+    /// ultimo acerto sofrido pela dupla - pelo menos kTurmaDesfeita.
+    bool TurmaValendo(bool deTurma, float desdeOAcerto);
 
     /// Se o fio liga os dois agora: os dois em foco, e a ate kAlcanceDoFio de centro a centro - mas
     /// nao encostados (ate 2 * kPontaDoFio), quando nao sobra fio entre os corpos.

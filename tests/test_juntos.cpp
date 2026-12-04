@@ -5,7 +5,6 @@
 #include "doctest.h"
 
 #include "../Source/Regras/Juntos.h"
-#include "../Source/Regras/Nota.h"
 
 using Juntos::Cruza;
 using Juntos::DeTurma;
@@ -82,14 +81,11 @@ TEST_CASE("Juntos: a turma e de perto, e vale mais") {
     CHECK(Juntos::kEscalaDaTurma > 1.0f);
 }
 
-TEST_CASE("Juntos: a turma apanha junto - o acerto de quem esta de turma custa o do grupo sem a divisao") {
-    CHECK(Juntos::FatorDaPerda(false) == doctest::Approx(1.0f));
-    CHECK(Juntos::FatorDaPerda(true) == doctest::Approx(Juntos::kPerdaNaTurma));
-    // A divisao por dois desfeita: o acerto da turma custa mais que o da dupla espalhada, e menos
-    // que o do solo (o alivio do grupo fica).
-    const float daDupla = Nota::PerdaPorJogador(Nota::kPerdaPorAcerto, 2);
-    const float daTurma = daDupla * Juntos::FatorDaPerda(true);
-    CHECK(daTurma > daDupla);
-    CHECK(daTurma < Nota::kPerdaPorAcerto);
-    CHECK(daTurma == doctest::Approx(Nota::kPerdaPorAcerto * Nota::kAlivioDaPerdaEmGrupo));
+TEST_CASE("Juntos: a turma e de quem desvia - o acerto sofrido a desfaz por kTurmaDesfeita") {
+    CHECK(Juntos::TurmaValendo(true, Juntos::kTurmaDesfeita));
+    CHECK(Juntos::TurmaValendo(true, Juntos::kTurmaDesfeita + 10.0f));
+    CHECK_FALSE(Juntos::TurmaValendo(true, Juntos::kTurmaDesfeita - 0.1f));
+    CHECK_FALSE(Juntos::TurmaValendo(true, 0.0f));
+    // Longe, nunca.
+    CHECK_FALSE(Juntos::TurmaValendo(false, 99.0f));
 }
