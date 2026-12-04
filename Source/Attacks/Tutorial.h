@@ -12,7 +12,7 @@
 /// A primeira prova de quem acabou de criar o perfil, com um professor generico. Nao ha uma palavra
 /// na tela: cada etapa ensina uma coisa com desenho - o manche ao lado do aluno enquanto chove
 /// (desviar), o Botao 1 e a linha ate o professor (atirar), a nota que sobe a cada acerto e desce a
-/// cada tiro levado, o Botao 4 segurado nos aneis apertados (o foco) e o Ponto Extra: a seta ate ele
+/// cada tiro levado (o Botao 1 desenhado segurado: segurar atira sem parar), o Botao 4 segurado nos aneis apertados (o foco) e o Ponto Extra: a seta ate ele
 /// no campo, e com ele na mao o Botao 2, que limpa a chuva cheia.
 namespace Tutorial {
 
@@ -80,7 +80,8 @@ namespace Tutorial {
     constexpr float kPorLado = 0.5f;
     Vector2 LadoDoManche(float t);
 
-    /// O botao desenhado e apertado e solto, num ritmo de quem atira: aceso metade de cada kToque.
+    /// O botao de um toque so (o 2 e o 3) e apertado e solto: aceso metade de cada kToque. O 1 e o 4
+    /// sao desenhados segurados (Generico::BotaoSegurado).
     constexpr float kToque = 0.5f;
     bool BotaoApertado(float t);
 }

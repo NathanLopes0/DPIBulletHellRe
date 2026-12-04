@@ -73,6 +73,8 @@ private:
     void Manche(Vector2 centro, Vector2 lado);
     /// Um botao do painel com o numero dele, aceso quando apertado.
     void Botao(Vector2 centro, char numero, bool apertado);
+    /// O botao segurado: aceso, com o anel pulsando - o Botao 1 (atira sem parar) e o 4 (o foco).
+    void BotaoSegurado(Vector2 centro, char numero, float te);
     /// O "+" verde ou o "-" vermelho.
     void Sinal(Vector2 centro, bool mais, float tamanho);
     void Visto(Vector2 centro, float tamanho);
