@@ -41,6 +41,14 @@ namespace Cobertura {
     bool VaiNele(const Vector2& pos, const Vector2& vel, float raioDoProjetil, const Aluno& aluno,
                  float horizonte = kHorizonte);
 
+    /// O tiro de 'atirador' que derruba este projetil cobre 'parceiro': ele vai no parceiro
+    /// (VaiNele), e nao vem tambem em quem atirou. Cobrir e proteger o outro - o que vem nos dois e
+    /// defesa propria, e o tiro nao derruba, como no solo. Sem isto, a dupla empilhada embaixo do
+    /// professor era um escudo: cada um derrubava o que caia no outro, e nenhum precisava desviar. O
+    /// caminho de quem atirou conta mesmo com ele piscando: a piscada nao abre a coluna dele.
+    bool Cobre(const Vector2& pos, const Vector2& vel, float raioDoProjetil, const Aluno& atirador,
+               const Aluno& parceiro, float horizonte = kHorizonte);
+
     /// Em qual dos alunos o projetil vai (VaiNele): o indice do mais perto dele, entre os que ele
     /// pegaria, ou -1. Sozinho tambem e -1: sem parceiro, nao ha quem cubra. E o que diz a cor do
     /// brilho do projetil que vai num aluno - derruba-lo, para o outro, e a cobertura.

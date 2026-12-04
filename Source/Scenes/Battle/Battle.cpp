@@ -1042,8 +1042,14 @@ bool Battle::ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectil
     const auto* rb = projetil.GetComponent<RigidBodyComponent>();
     const Vector2 velocidade = rb ? rb->GetVelocity() : Vector2::Zero;
     // "Ia nele": passaria na faixa do raspao dele, ou mais perto.
-    if (!Cobertura::VaiNele(colisorDoProjetil->GetCenter(), velocidade, colisorDoProjetil->GetRadius(),
-                            AlunoDaCobertura(parceiro))) return false;
+    // Vai no parceiro, e nao em quem atirou (Cobertura::Cobre): o centro e o raio de quem atirou,
+    // mesmo piscando.
+    const Player* atirador = mJogadores[static_cast<size_t>(quem)];
+    const auto* colisorDoAtirador = ColisorDe(atirador);
+    const Cobertura::Aluno quemAtirou{colisorDoAtirador ? colisorDoAtirador->GetCenter() : atirador->GetPosition(),
+                                      colisorDoAtirador ? colisorDoAtirador->GetRadius() : 0.0f, true};
+    if (!Cobertura::Cobre(colisorDoProjetil->GetCenter(), velocidade, colisorDoProjetil->GetRadius(), quemAtirou,
+                          AlunoDaCobertura(parceiro))) return false;
 
     // A medida conta sempre; o experimento sem cobertura so nao paga (Experimento.h).
     Avisar([&](OuvinteDaBatalha& o) { o.AoCobrir(*this, *mJogadores[static_cast<size_t>(quem)], *parceiro); });

@@ -23,6 +23,13 @@ namespace Cobertura {
                IaPassarPerto(pos, vel, aluno.centro, aluno.raio + raioDoProjetil + Raspao::kAlcance, horizonte);
     }
 
+    bool Cobre(const Vector2& pos, const Vector2& vel, const float raioDoProjetil, const Aluno& atirador,
+               const Aluno& parceiro, const float horizonte) {
+        if (!VaiNele(pos, vel, raioDoProjetil, parceiro, horizonte)) return false;
+        const Aluno noCaminho{atirador.centro, atirador.raio, true};
+        return !VaiNele(pos, vel, raioDoProjetil, noCaminho, horizonte);
+    }
+
     int AlunoNoCaminho(const Vector2& pos, const Vector2& vel, const float raioDoProjetil,
                        const std::vector<Aluno>& alunos, const float horizonte) {
         if (alunos.size() < 2) return -1;
