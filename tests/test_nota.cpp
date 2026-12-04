@@ -325,11 +325,11 @@ TEST_CASE("Nota: repartir e proporcional, e nunca inverte o sinal do efeito") {
 
 // ---- O alivio da perda em grupo ----
 
-TEST_CASE("Nota: apanhar em dupla custa 2,4, e nao 3,0") {
+TEST_CASE("Nota: apanhar em dupla custa 3,0 - a metade do solo, sem desconto a mais") {
 
-    // O que o alivio trata nao e o total, e a frequencia.
-    CHECK(Nota::PerdaPorJogador(6.0f, 2) == doctest::Approx(2.4f));
-    CHECK(Nota::PerdaPorJogador(6.0f, 2) < Nota::PorJogador(6.0f, 2));
+    // Ja foi 2,4 (alivio 0,8): com ele, a dupla grudada que nao desviava passava com 85 ou mais.
+    CHECK(Nota::PerdaPorJogador(6.0f, 2) == doctest::Approx(3.0f));
+    CHECK(Nota::PerdaPorJogador(6.0f, 2) == doctest::Approx(Nota::PorJogador(6.0f, 2)));
 }
 
 TEST_CASE("Nota: o solo nao ganha alivio nenhum") {
@@ -349,23 +349,21 @@ TEST_CASE("Nota: o alivio e SO da perda, e o ganho continua inteiro na divisao")
     CHECK(Nota::PorJogador(10.0f, 2) == doctest::Approx(5.0f));    // o Ponto Extra tambem
 }
 
-TEST_CASE("Nota: os dois atingidos no mesmo quadro custam menos que um acerto de solo") {
+TEST_CASE("Nota: os dois atingidos no mesmo quadro custam um acerto de solo") {
 
     const float osDoisDeUmaVez = 2.0f * Nota::PerdaPorJogador(6.0f, 2);
 
-    CHECK(osDoisDeUmaVez == doctest::Approx(4.8f));
-    CHECK(osDoisDeUmaVez < 6.0f);
+    CHECK(osDoisDeUmaVez == doctest::Approx(6.0f));
 }
 
 TEST_CASE("Nota: a dupla ainda paga pelo erro - o alivio nao e imunidade") {
 
-    // Metade do dano e o piso.
+    // A metade do dano, cada acerto.
     for (const float bruto : {6.0f, 3.0f, 12.0f}) {
         CAPTURE(bruto);
         const float emDupla = Nota::PerdaPorJogador(bruto, 2);
         CHECK(emDupla > 0.0f);
-        CHECK(emDupla > bruto * 0.25f);     // continua doendo
-        CHECK(emDupla < bruto * 0.5f);      // e e menos que a divisao pura
+        CHECK(emDupla == doctest::Approx(bruto * 0.5f));
     }
 }
 

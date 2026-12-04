@@ -89,8 +89,11 @@ namespace Nota {
     /// isto ela seria outra coisa em cada direcao.
     float PorJogador(float bruto, size_t quantosJogadores);
 
-    /// O alivio que a perda - e so a perda - ganha em grupo, alem da divisao.
-    constexpr float kAlivioDaPerdaEmGrupo = 0.8f;
+    /// O alivio que a perda - e so a perda - ganha em grupo, alem da divisao. Foi 0,8 (2,4 por
+    /// acerto); voltou a 1 (3,0, a metade do solo) quando a dupla grudada embaixo do professor, sem
+    /// desviar, passava com 85 ou mais: colados, os dois sao um alvo so e levam os tiros do solo, e a
+    /// perda dividida e aliviada era desconto em dobro.
+    constexpr float kAlivioDaPerdaEmGrupo = 1.0f;
 
     /// O que um acerto sofrido custa, com a divisao e o alivio.
     float PerdaPorJogador(float bruto, size_t quantosJogadores);

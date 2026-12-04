@@ -26,8 +26,9 @@ namespace Juntos {
     /// A turma e de quem joga junto e desvia: qualquer acerto sofrido, de um ou do outro, a desfaz
     /// por kTurmaDesfeita segundos - as Duvidas voltam ao tamanho e ao valor de sempre. Sem isto, a
     /// dupla grudada embaixo do professor, sem desviar, ganhava o x1,5 o tempo todo, e passava as
-    /// materias com 85 ou mais.
-    constexpr float kTurmaDesfeita = 3.0f;
+    /// materias com 85 ou mais. Com 3 s ela ainda ficava em 95 no Normal: quem leva um tiro a cada
+    /// poucos segundos tem de ficar quase sempre sem a turma.
+    constexpr float kTurmaDesfeita = 8.0f;
 
     /// Se a turma vale agora: os dois 'deTurma' (DeTurma), e ja 'desdeOAcerto' segundos desde o
     /// ultimo acerto sofrido pela dupla - pelo menos kTurmaDesfeita.
