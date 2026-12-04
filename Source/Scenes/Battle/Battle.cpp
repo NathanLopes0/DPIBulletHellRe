@@ -658,7 +658,8 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
         if (mAoCapturar) mAoCapturar(aluno);
         return;
     }
-    const float perda = mConta.Descer(multiplicador);
+    // A turma apanha junto (Juntos::kPerdaNaTurma).
+    const float perda = mConta.Descer(multiplicador * Juntos::FatorDaPerda(NaTurma(&aluno)));
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
     ErrouNoBranco(aluno);

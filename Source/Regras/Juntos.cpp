@@ -36,4 +36,8 @@ namespace Juntos {
     bool DeTurma(const Vector2 um, const Vector2 outro) {
         return (um - outro).Length() <= kAlcanceDaTurma;
     }
+
+    float FatorDaPerda(const bool deTurma) {
+        return deTurma ? kPerdaNaTurma : 1.0f;
+    }
 }
