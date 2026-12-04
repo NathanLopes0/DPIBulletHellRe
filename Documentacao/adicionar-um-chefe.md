@@ -82,9 +82,24 @@ python3 Ferramentas/animar_professores.py Goulart    # só um
   a mesma.
 - **Menus:** mostram o retrato de um quadro só, e não a folha animada.
 
-O retrato do Goulart é a arte final de `Ferramentas/desenhar_goulart.py`,
-feita a partir de uma foto no molde do Luizinho. O `gerar_goulart.py` chama esse
-script, então rodar um ou o outro dá o mesmo retrato.
+### Retratos feitos a partir de foto
+
+| Professores | Script | Molde |
+|---|---|---|
+| Goulart | `Ferramentas/desenhar_goulart.py` | Luizinho |
+| Thiago, Michel e Hugo | `Ferramentas/desenhar_retratos.py` | Arroyo |
+
+Esses retratos são arte final. Em cima do molde vem o que é de cada um:
+cabelo, barba, boca e as cores da roupa.
+
+- **Como é escrito:** em `desenhar_retratos.py` cada rosto é um desenho de
+  texto na grade de 2×2 do molde. Cada letra é uma cor, `.` mantém o pixel do
+  molde e espaço apaga o pixel.
+- **Os `gerar_*.py`:** o `gerar_<nome>.py` de cada um chama esses scripts para
+  o retrato, então rodar um ou o outro dá o mesmo resultado. Os projéteis desses
+  professores continuam provisórios.
+- **Depois de mexer num retrato:** rode `animar_professores.py` de novo, como
+  explicado acima.
 
 > **O quadro é o quadro, não a textura.** `GetSpriteWidth()` devolve a largura de
 > **um quadro** (64 numa folha de 128 com dois quadros), e é esse número que o

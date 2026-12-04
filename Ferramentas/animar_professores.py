@@ -34,7 +34,8 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, "Assets", "Teachers")
 # Os de arte final, no molde de corpo inteiro.
-PROFESSORES = ["Andre", "Arroyo", "Goulart", "Julio", "Lucas", "Luizinho", "MariaLucia", "Ricardo", "Salles"]
+PROFESSORES = ["Andre", "Arroyo", "Goulart", "Hugo", "Julio", "Lucas", "Luizinho", "MariaLucia", "Michel", "Ricardo",
+               "Salles", "Thiago"]
 
 LADO = 128
 ANIMACOES = [("Idle", 4), ("Andando", 4), ("Atacando", 4), ("Perguntado", 4)]
