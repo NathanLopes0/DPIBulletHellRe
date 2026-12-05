@@ -45,7 +45,7 @@ PASTA = os.path.join(RAIZ, "Assets", "Teachers")
 # Quem tem rabo de cavalo, e as cores dele (as mesmas do desenho, que so o rabo usa).
 RABOS = {"Hugo": RABO_DO_HUGO}
 PROFESSORES = ["Andre", "Arroyo", "Goulart", "Hugo", "Julio", "Lucas", "Luizinho", "MariaLucia", "Michel", "Ricardo",
-               "Salles", "Thiago"]
+               "Sabrina", "Salles", "Thiago"]
 
 LADO = 128
 ANIMACOES = [("Idle", 4), ("Andando", 4), ("Atacando", 4), ("Perguntado", 4)]
@@ -106,7 +106,9 @@ class Partes:
         # O cabelo comprido que cai pelos lados (o da Maria Lucia) nao e braco: e o que tem cor de
         # cabelo (as cores da cabeca que nao estao na roupa nem na mao) e vem descendo, encostado,
         # do cabelo que ja e do corpo. Uma sombra solta no meio do braco nao encosta: fica no braco.
-        roupa = {c for (x, y), c in self.corpo.items() if 64 <= y < self.pernas}
+        # A roupa e a do meio do tronco: o cabelo que desce ate o peito (o da Sabrina) passa pelas
+        # beiradas dele e nao pode virar roupa.
+        roupa = {c for (x, y), c in self.corpo.items() if 64 <= y < self.pernas and 54 <= x <= 73}
         vizinhos = ((1, 0), (-1, 0), (0, 1), (0, -1))
         for braco in (self.bracoE, self.bracoD):
             fundo = max(y for (_, y) in braco)

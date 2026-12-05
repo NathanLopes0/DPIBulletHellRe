@@ -87,7 +87,7 @@ python3 Ferramentas/animar_professores.py Goulart    # só um
 | Professores | Script | Molde |
 |---|---|---|
 | Goulart | `Ferramentas/desenhar_goulart.py` | Luizinho |
-| Thiago, Michel e Hugo | `Ferramentas/desenhar_retratos.py` | Arroyo |
+| Thiago, Michel, Hugo e Sabrina | `Ferramentas/desenhar_retratos.py` | Arroyo |
 
 Esses retratos são arte final. Em cima do molde vem o que é de cada um:
 cabelo, barba, boca e as cores da roupa.
@@ -98,6 +98,10 @@ cabelo, barba, boca e as cores da roupa.
 - **Os `gerar_*.py`:** o `gerar_<nome>.py` de cada um chama esses scripts para
   o retrato, então rodar um ou o outro dá o mesmo resultado. Os projéteis desses
   professores continuam provisórios.
+- **Cabelo comprido:** o que desce ao lado dos braços (o da Maria Lúcia, o da
+  Sabrina) fica parado com a cabeça. O script o separa do braço pelas cores. O
+  rabo de cavalo do Hugo é uma camada à parte, que passa por trás da cabeça e
+  balança.
 - **Depois de mexer num retrato:** rode `animar_professores.py` de novo, como
   explicado acima.
 

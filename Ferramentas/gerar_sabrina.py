@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA da Sabrina (INF 491 - Topicos Especiais: Bioinformatica,
-optativa) e dos projeteis dela.
+"""A Sabrina (INF 491 - Topicos Especiais: Bioinformatica, optativa): o retrato
+e os projeteis.
 
-Mesmo estilo de cartao dos outros professores: e deliberadamente um
-placeholder, para nao se passar por arte final. Trocar o PNG basta - o json de
-quadro continua valendo.
-
-O MOTIVO DO CARTAO E A DUPLA HELICE EM 3D: as duas fitas, a da frente clara e a
-de tras apagada, os degraus na cor de cada base, e uma molecula de bolas e
-varetas no canto.
+O RETRATO e arte final, feito de uma foto, e quem o desenha e
+desenhar_retratos.py; este script so o grava junto com o resto. Os projeteis
+continuam PROVISORIOS, no estilo de placeholder dos outros gerar_*.py: trocar os
+PNG basta - os json de quadro continuam valendo.
 
 AS CORES DAS BASES sao as dos cromatogramas: A verde, C azul, G ambar, T e U
 vermelho (as mesmas de Sabrina::CorDa).
@@ -43,6 +40,10 @@ import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_retratos  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARLITO = os.path.join(RAIZ, "Assets", "Fonts", "Carlito-Regular.ttf")
@@ -104,49 +105,8 @@ def esfera(d, cx, cy, r, cor, contorno=None):
 
 
 def sabrina():
-    """O cartao da professora: a dupla helice em 3D e uma molecula de bolas e varetas."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-    # A dupla helice, de pe, na esquerda: primeiro o que esta atras, depois a frente.
-    pontos = []
-    for i in range(15):
-        y = 14 + i * 4.8
-        for fita, fase in ((0, 0.0), (1, 2.5)):
-            a = 0.62 * i + fase
-            x = 34 + 18 * math.cos(a)
-            z = math.sin(a)
-            pontos.append((z, x, y, fita, i))
-    for i in range(15):
-        y = 14 + i * 4.8
-        a0, a1 = 0.62 * i, 0.62 * i + 2.5
-        x0, x1 = 34 + 18 * math.cos(a0), 34 + 18 * math.cos(a1)
-        base = "ACGT"[(i * 7) % 4]
-        par = {"A": "T", "T": "A", "C": "G", "G": "C"}[base]
-        d.line([(x0, y), ((x0 + x1) / 2, y)], fill=CORES[base] + (220,), width=2)
-        d.line([((x0 + x1) / 2, y), (x1, y)], fill=CORES[par] + (220,), width=2)
-    for z, x, y, fita, i in sorted(pontos):
-        cor = (170, 200, 255) if fita == 0 else (200, 160, 255)
-        r = 2.4 + 1.4 * (z + 1) / 2
-        if z < 0:
-            d.ellipse([x - r, y - r, x + r, y + r], outline=cor + (110,))
-        else:
-            esfera(d, x, y, r, cor)
-    # A molecula no canto: um anel de seis e duas varetas.
-    cx, cy = 88, 40
-    anel = [(cx + 15 * math.cos(math.pi / 3 * k + 0.5), cy + 15 * math.sin(math.pi / 3 * k + 0.5)) for k in range(6)]
-    for k in range(6):
-        d.line([anel[k], anel[(k + 1) % 6]], fill=(200, 205, 220, 255), width=2)
-    d.line([anel[0], (cx + 28, cy + 16)], fill=(200, 205, 220, 255), width=2)
-    d.line([anel[3], (cx - 26, cy - 14)], fill=(200, 205, 220, 255), width=2)
-    for k, (x, y) in enumerate(anel):
-        esfera(d, x, y, 4, (120, 230, 160) if k % 3 else (110, 160, 255))
-    esfera(d, cx + 28, cy + 16, 4, (255, 110, 110))
-    esfera(d, cx - 26, cy - 14, 4, (255, 210, 90))
-    centrado(d, "INF 491", 64, 92, fonte(12, True), AMBAR)
-    centrado(d, "SABRINA", 64, 106, fonte(11), TINTA)
-    centrado(d, "Bioinfo", 64, 117, fonte(8), claro(BORDA, 0.2))
-    return im
+    """O retrato da professora: a arte final, de desenhar_retratos.py (o cartao ficou para tras)."""
+    return desenhar_retratos.retrato("Sabrina")
 
 
 # ---- As bases ---------------------------------------------------------------------
@@ -388,7 +348,7 @@ if __name__ == "__main__":
     if "--animacoes" in sys.argv:
         print(json.dumps(animacoes(), ensure_ascii=False))
         sys.exit(0)
-    grava(sabrina(), "DPIBHSabrina", "Assets/Teachers")
+    desenhar_retratos.grava("Sabrina")
     grava_tira([base(b) for b in BASES] + [letra_da_fita(b) for b in BASES], "DPIBHSabrinaBases", BW, BW, 10)
     grava_tira([capsula(b) for b in BASES], "DPIBHSabrinaCapsulas", KW, KW, len(BASES))
     grava_tira([selo(b) for b in BASES], "DPIBHSabrinaSelos", SW, SW, len(BASES))
