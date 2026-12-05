@@ -236,10 +236,11 @@ def michel(g):
 
 
 # ---- Hugo ---------------------------------------------------------------------------------------
-# O cabelo comprido, escuro, puxado para tras e preso num rabo de cavalo, que cai pelo ombro direito
-# (o da esquerda de quem olha e o dele, de frente: aqui, a direita da imagem) com o elastico a
-# mostra; a barba cheia e escura; a polo azul-marinho; calca e sapato pretos. O rabo tem cores so
-# dele (RABO_DO_HUGO): e por elas que animar_professores.py o acha e o faz balancar.
+# O cabelo comprido, escuro, puxado para tras e preso num rabo de cavalo, que fica atras da cabeca:
+# de frente, so aparece a ponta do elastico atras da orelha e o rabo descendo atras do pescoco, do
+# lado direito da imagem. A barba cheia e escura; a polo azul-marinho; calca e sapato pretos. O rabo
+# tem cores so dele (RABO_DO_HUGO): e por elas que animar_professores.py o acha e o faz balancar,
+# por tras do corpo.
 
 RABO_DO_HUGO = [(34, 26, 23, 255), (60, 45, 38, 255), (92, 70, 58, 255), (168, 56, 50, 255)]
 
@@ -257,28 +258,19 @@ def hugo(g):
         5:  linha((6, "HHHHHGGGHHHHGGGHHHHH"), fundo="."),
         6:  linha((5, "HHGGGHHHHHHHHHHHHGGGHH"), fundo="."),
         7:  linha((4, "HHHHHHGGGHHHHHHGGGHHHHHH"), fundo="."),
-        8:  linha((4, "HHGHHHHHHHHHHHHHHHHHHGHH"), (28, "PP"), fundo="."),
-        9:  linha((4, "HHHH"), (8, "s" * 16), (24, "HHHH"), (28, "PQP"), fundo="."),
-        10: linha((4, "HHH"), (7, "s" * 18), (25, "HHH"), (28, "PQP"), fundo="."),
-        11: linha((4, "HH"), (6, "s" * 20), (26, "HH"), (28, "TTT"), fundo="."),
-        12: linha((4, "HH"), (6, "s" * 20), (26, "HH"), (28, "TTT"), fundo="."),
+        8:  linha((4, "HHGHHHHHHHHHHHHHHHHHHGHH"), fundo="."),
+        9:  linha((4, "HHHH"), (8, "s" * 16), (24, "HHHH"), fundo="."),
+        10: linha((4, "HHH"), (7, "s" * 18), (25, "HHH"), fundo="."),
+        11: linha((4, "HH"), (6, "s" * 20), (26, "HH"), fundo="."),
+        12: linha((4, "HH"), (6, "s" * 20), (26, "HH"), fundo="."),
         13: linha((4, "HH"), (6, "ss"), (8, "bbbbb"), (13, "s" * 6), (19, "bbbbb"), (24, "ss"), (26, "HH"),
-                  (29, "PQP"), fundo="."),
-        14: linha((4, "HD"), (6, "s" * 20), (26, "DH"), (29, "PQUQP"), fundo="."),
+                  fundo="."),
+        14: linha((4, "HD"), (6, "s" * 20), (26, "DH"), fundo="."),
     }
-    # o rabo: engrossa logo abaixo do elastico e afina na ponta, com a luz em ondas
-    onda = ["PUQQP", "PQUQP", "PQQUP"]
-    for Y in range(15, 27):
-        desenho[Y] = linha((30, onda[Y % 3]), fundo=".")
-    desenho[15] = linha((30, "PQUP"), fundo=".")
-    desenho[27] = linha((30, "PQUP"), fundo=".")
-    desenho[28] = linha((30, "PUQP"), fundo=".")
-    desenho[29] = linha((31, "PQP"), fundo=".")
-    desenho[30] = linha((31, "PP"), fundo=".")
-    desenho[31] = linha((31, "P"), fundo=".")
     # as costeletas e a barba cheia
     for Y in range(15, 21):
-        desenho[Y] = desenho[Y][:4] + "D" + desenho[Y][5:27] + "D" + desenho[Y][28:]
+        l = desenho.get(Y, linha(fundo="."))
+        desenho[Y] = l[:4] + "D" + l[5:27] + "D" + l[28:]
     barba = {
         21: [(4, "DD"), (26, "DD")],
         22: [(4, "DDDD"), (24, "DDDD")],
@@ -298,6 +290,19 @@ def hugo(g):
             l[coluna:coluna + len(texto)] = texto
         desenho[Y] = "".join(l)
     pinta(g, desenho, pal)
+    # O rabo, atras da cabeca: o desenho dele inteiro, mas so vai para a grade onde ela esta vazia -
+    # o que a cabeca, a orelha e a barba cobrem nao aparece. Fica o elastico atras da orelha e o rabo
+    # descendo atras do pescoco.
+    rabo = {Y: (25, "PQUQP") for Y in range(15, 21)}
+    rabo.update({11: (26, "PQP"), 12: (26, "TTT"), 13: (26, "TTT"), 14: (25, "PQUQP")})
+    onda = ["PUQQ", "PQUQ", "PQQU"]
+    rabo.update({Y: (26, onda[Y % 3] + "P") for Y in range(21, 28)})
+    rabo.update({28: (26, "PQUP"), 29: (27, "PQP"), 30: (27, "PP"), 31: (28, "P")})
+    for Y, (x0, texto) in rabo.items():
+        for i, ch in enumerate(texto):
+            X = COLUNA + x0 + i
+            if g[Y][X][3] == 0:
+                g[Y][X] = pal[ch]
     marinho = ((40, 50, 92, 255), (28, 34, 66, 255), (34, 42, 80, 255))
     roupa(g, marinho, ((54, 54, 62, 255), (30, 30, 36, 255)), ((18, 18, 22, 255), (48, 48, 56, 255)))
 

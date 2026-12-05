@@ -15,8 +15,8 @@ essas partes no desenho e as move, sem desenhar nada novo:
                        para nao parecer que doeu
 
 Quem usa rabo de cavalo (RABOS: o Hugo) tem o rabo numa camada a parte, achada
-pelas cores so dele: ele anda com a cabeca e balanca no passo, no ataque e no
-aceno.
+pelas cores so dele: ela vai por tras do corpo, anda com a cabeca e balanca no
+passo, no ataque e no aceno.
 
 O quadro 0 e o desenho de sempre. Todo deslocamento e de 2 px: a grade do
 desenho nao quebra. A folha (4x4 quadros de 128) vai para
@@ -194,32 +194,36 @@ def quadros(base, rabo=()):
     q = []
     barra = p.barra
     # O rabo de cavalo anda com a cabeca e, da altura do elastico para baixo, balanca 'lado' pixels
-    # (positivo = para fora do corpo). Sem rabo, a camada e vazia.
+    # (positivo = para fora do corpo). Ele fica atras da cabeca: a camada vai por baixo do corpo, e o
+    # rabo parado fica por baixo do que balancou, para nao abrir buraco entre ele e a cabeca. Sem
+    # rabo, a camada e vazia.
     preso = min((y for (_, y) in p.rabo), default=0) + 8
     fora = 1 if sum(x for (x, _) in p.rabo) >= 64 * len(p.rabo) else -1
 
     def balanco(lado, dy):
-        return {(x + (fora * lado if y >= preso else 0), y + dy): c for (x, y), c in p.rabo.items()}
+        parado = mover(p.rabo, 0, dy)
+        parado.update({(x + (fora * lado if y >= preso else 0), y + dy): c for (x, y), c in p.rabo.items()})
+        return parado
 
     # Idle: a respiracao.
     for dy in (0, 0, 2, 2):
-        q.append(compor(barra, pe, pd, mover(cabecaTronco, 0, dy), balanco(0, dy), mover(e, 0, dy),
+        q.append(compor(barra, pe, pd, balanco(0, dy), mover(cabecaTronco, 0, dy), mover(e, 0, dy),
                         mover(d, 0, dy)))
     # Andando: o passo. A perna que sobe some um pouco por baixo do tronco; o rabo vai e volta.
     passos = [(-2, 0, -2, 2), (0, 0, 0, 0), (0, -2, 2, -2), (0, 0, 0, 0)]
     for i, (sobeE, sobeD, bE, bD) in enumerate(passos):
         bob = -2 if i in (1, 3) else 0
-        q.append(compor(barra, mover(pe, 0, sobeE), mover(pd, 0, sobeD), mover(cabecaTronco, 0, bob),
-                        balanco((2, 0, -2, 0)[i], bob), mover(e, 0, bob + bE), mover(d, 0, bob + bD)))
+        q.append(compor(barra, mover(pe, 0, sobeE), mover(pd, 0, sobeD), balanco((2, 0, -2, 0)[i], bob),
+                        mover(cabecaTronco, 0, bob), mover(e, 0, bob + bE), mover(d, 0, bob + bD)))
     # Atacando: os bracos sobem e voltam; no alto, o rabo abre para fora.
     for quanto, dy in ((1, 0), (2, -2), (2, -2), (1, 0)):
-        q.append(compor(barra, pe, pd, mover(cabecaTronco, 0, dy), balanco(2 if quanto == 2 else 0, dy),
+        q.append(compor(barra, pe, pd, balanco(2 if quanto == 2 else 0, dy), mover(cabecaTronco, 0, dy),
                         mover(erguer(e, p.ombro, quanto), 0, dy), mover(erguer(d, p.ombro, quanto), 0, dy)))
     # Perguntado: o aceno, e a mao (a da direita de quem olha) levantada; o rabo segue a cabeca.
     for aceno, quanto in ((2, 1), (0, 2), (2, 1), (0, 2)):
         cabeca = {k: c for k, c in cabecaTronco.items() if k[1] < p.ombro - 12}
         resto = {k: c for k, c in cabecaTronco.items() if k[1] >= p.ombro - 12}
-        q.append(compor(barra, pe, pd, resto, mover(cabeca, 0, aceno), balanco(2 if aceno else 0, aceno), e,
+        q.append(compor(barra, pe, pd, balanco(2 if aceno else 0, aceno), resto, mover(cabeca, 0, aceno), e,
                         erguer(d, p.ombro, quanto)))
     return q
 
