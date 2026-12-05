@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Vitor (INF 310) e dos projeteis dele.
+"""O Vitor (INF 310 - Programacao Concorrente e Distribuida): o retrato e os projeteis.
 
-Mesmo estilo de cartao do Julio, do Thiago e do Vladimir: e deliberadamente um
-placeholder, para nao se passar por arte final. Trocar o PNG basta - o json de
-quadro continua valendo.
-
-O MOTIVO DO CARTAO E UM FORK/JOIN: um fluxo que se abre em dois e volta a se
-juntar. E para programacao concorrente o que o automato de dois estados e para
-linguagens formais - qualquer pessoa que cursou a materia reconhece de longe, e
-ele ja anuncia a fase 3, em que o chefe se divide de verdade.
+O RETRATO e arte final, feito de uma foto, e quem o desenha e
+desenhar_retratos.py; este script so o grava junto com o resto. O motivo
+do antigo cartao provisorio (o fork/join) virou a estampa da
+camiseta. Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
+gerar_*.py: trocar os PNG basta - os json de quadro continuam valendo.
 
 OS PROJETEIS SAO AS DUAS COISAS QUE A MATERIA TRATA, e eles se comportam
 diferente (a licao que o Vladimir custou a aprender - dois simbolos que diferem
@@ -54,7 +51,11 @@ AS LINHAS SEGUINTES SAO AS REDES, a outra materia que ele da (do 127 em diante):
               pacote partido (as duas linhas do fim da folha, do 167 em diante).
 """
 from PIL import Image, ImageDraw, ImageFont
-import json, os
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_retratos  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARLITO = os.path.join(RAIZ, "Assets", "Fonts", "Carlito-Regular.ttf")
@@ -132,30 +133,8 @@ def quadro_json(nome, w, h, quadros=1, lado=None):
 
 
 def vitor():
-    """O cartao do professor: um fork/join."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-
-    # O tronco de entrada.
-    d.line([16, 56, 40, 56], fill=TINTA, width=3)
-
-    # A barra de FORK: onde um fluxo vira dois.
-    d.rectangle([40, 30, 46, 82], fill=COR_TAREFA, outline=TRACO)
-
-    # Os dois ramos, correndo em paralelo.
-    d.line([46, 40, 82, 40], fill=TINTA, width=3)
-    d.line([46, 72, 82, 72], fill=TINTA, width=3)
-
-    # A barra de JOIN: onde os dois voltam a ser um.
-    d.rectangle([82, 30, 88, 82], fill=COR_TAREFA, outline=TRACO)
-
-    # O tronco de saida.
-    d.line([88, 56, 112, 56], fill=TINTA, width=3)
-    d.polygon([(106, 50), (114, 56), (106, 62)], fill=TINTA)
-
-    d.text((42, 96), "VITOR", fill=TINTA)
-    return im
+    """O retrato do professor: a arte final, de desenhar_retratos.py (o cartao ficou para tras)."""
+    return desenhar_retratos.retrato("Vitor")
 
 
 def tarefa():
@@ -404,7 +383,7 @@ def grava(im, nome, pasta, quadros=1, lado=None):
 
 
 if __name__ == "__main__":
-    grava(vitor(), "DPIBHVitor", "Assets/Teachers")
+    desenhar_retratos.grava("Vitor")
     grava(folha(), "DPIBHVitorTarefa", "Assets/Teachers/Projectiles", quadros=32, lado=32)
     grava(folha_das_threads(), "DPIBHVitorThreads", "Assets/Teachers/Projectiles", quadros=20, lado=32)
     grava(folha_dos_filosofos(), "DPIBHVitorFilosofos", "Assets/Teachers/Projectiles", quadros=12, lado=32)

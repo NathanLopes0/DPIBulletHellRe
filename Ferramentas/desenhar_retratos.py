@@ -348,7 +348,9 @@ def sabrina(g):
         l = ["."] * LARGURA_MAXIMA
         r0, r1 = rosto.get(Y, (99, -1))
         for X in range(x0, x1 + 1):
-            if r0 <= X <= r1 and X not in franja.get(Y, ()):
+            molde = g[Y][COLUNA + X][3] > 0
+            # dentro do rosto fica o molde - menos a franja e os buracos que o cabelo dele deixou
+            if r0 <= X <= r1 and X not in franja.get(Y, ()) and (molde or Y > 28):
                 continue
             borda = X in (x0, x1) or Y == 3 or Y == max(fora) or (Y > 30 and (X + Y) % 3 == 0)
             if Y >= 35 and (X % 3 == 1) and Y == 37:
@@ -396,7 +398,242 @@ def sabrina(g):
     ], base, 27, 40)
 
 
-QUEM = {"Thiago": thiago, "Michel": michel, "Hugo": hugo, "Sabrina": sabrina}
+# ---- Vladimir, Vitor e Daniel: o que os tres tem em comum ---------------------------------------
+
+def junta(desenho, trechos_por_linha):
+    """Poe trechos (coluna, texto) por cima das linhas de desenho que ja existem (ou de linhas
+    vazias, que deixam o molde)."""
+    for Y, trechos in trechos_por_linha.items():
+        l = list(desenho.get(Y, linha(fundo=".")))
+        for coluna, texto in trechos:
+            l[coluna:coluna + len(texto)] = texto
+        desenho[Y] = "".join(l)
+
+
+def barba_cheia(boca, queixo="D"):
+    """A barba cheia, das costeletas ao queixo, com o bigode 'B' e a 'boca' (tres linhas: 24, 25 e
+    26, cada uma uma lista de trechos). 'queixo' e a cor do meio do queixo (o branco de quem ja e
+    grisalho)."""
+    q = queixo
+    b = {Y: [(5, "D"), (28, "D")] for Y in range(15, 21)}
+    b.update({
+        21: [(4, "DD"), (28, "DD")],
+        22: [(4, "DDDD"), (26, "DDDD")],
+        23: [(4, "DDDDD"), (11, "B" * 12), (25, "DDDDD")],
+    })
+    b.update(boca)
+    b.update({
+        27: [(6, "DDD"), (9, "EE"), (11, q * 12), (23, "EE"), (25, "DDD")],
+        28: [(7, "DD"), (9, "E"), (10, q * 14), (24, "E"), (25, "DD")],
+        29: [(9, "E"), (10, q * 14), (24, "E")],
+        30: [(10, "E"), (11, q * 12), (23, "E")],
+        31: [(12, q * 10)],
+    })
+    return b
+
+
+def salpica(desenho, de, para, passo=4, linhas=range(64)):
+    """Os fios claros no meio dos escuros (o grisalho): mais ou menos uma letra 'de' em cada
+    'passo', espalhadas sem formar listra, vira 'para'."""
+    for Y in linhas:
+        if Y not in desenho:
+            continue
+        l = list(desenho[Y])
+        for X, ch in enumerate(l):
+            if ch == de and (X * 7 + Y * 13 + (X * Y) % 5) % passo == 0:
+                l[X] = para
+        desenho[Y] = "".join(l)
+
+
+# ---- Vladimir -----------------------------------------------------------------------------------
+# O cabelo grisalho bem curto, rente, com as entradas; a barba grisalha cheia, aparada, com o queixo
+# branco; a pele morena de sol e o sorriso fechado; a camiseta cinza-chumbo, a bermuda azul-acinzentada
+# e a sandalia. A estampa e de Linguagens Formais: o automato de dois estados, com a seta de inicio
+# no primeiro e o circulo duplo (o estado de aceitacao) no segundo - o motivo do cartao dele.
+
+def vladimir(g):
+    pele, sombra = (226, 176, 134, 255), (206, 152, 112, 255)
+    troca(g, {PELE: pele, PELE_SOMBRA: sombra, (224, 172, 134, 255): (192, 138, 102, 255)})
+    pal = dict(PALETA, s=pele, o=sombra, H=(118, 116, 114, 255), G=(156, 154, 150, 255),
+               b=(104, 98, 94, 255), D=(124, 120, 116, 255), E=(170, 166, 160, 255),
+               B=(98, 94, 90, 255), W=(222, 220, 214, 255))
+    sem_cabelo(g)
+    desenho = {
+        4:  linha((10, "GHGHHGHHGHGH"), fundo="."),
+        5:  linha((8, "HGHHGHHGHHGHGHHG"), fundo="."),
+        6:  linha((6, "HGHHGHGHHGHHGHHGHGHH"), fundo="."),
+        7:  linha((5, "HGHGHHGHHGHHGHHGHHGHGHHG"), fundo="."),
+        8:  linha((5, "HGHG"), (9, "ss"), (11, "HGHGHGHGHGHG"), (23, "ss"), (25, "GHGH"), fundo="."),
+        9:  linha((5, "HGH"), (8, "s" * 18), (26, "HGH"), fundo="."),
+        10: linha((5, "HG"), (7, "s" * 20), (27, "GH"), fundo="."),
+        11: linha((5, "H"), (6, "s" * 22), (28, "H"), fundo="."),
+        12: linha((5, "H"), (6, "s" * 22), (28, "H"), fundo="."),
+        13: linha((5, "H"), (6, "ss"), (8, "bbbbbb"), (14, "s" * 5), (19, "bbbbbb"), (25, "sss"), (28, "H"),
+                  fundo="."),
+        14: linha((5, "H"), (6, "s" * 22), (28, "H"), fundo="."),
+    }
+    junta(desenho, barba_cheia({
+        24: [(4, "DDDDDD"), (10, "BB"), (12, "B" * 10), (22, "BB"), (24, "DDDDD")],
+        25: [(4, "DDDDDDDDD"), (13, "kmmmmmmk"), (21, "DDDDDDDD")],
+        26: [(5, "DDDDDDDD"), (13, "WWWWWWWW"), (21, "DDDDDDDD")],
+    }, queixo="W"))
+    salpica(desenho, "D", "E", 4, range(15, 32))
+    salpica(desenho, "W", "E", 7, range(26, 32))
+    pinta(g, desenho, pal)
+    chumbo = ((80, 84, 92, 255), (60, 63, 71, 255), (70, 74, 82, 255))
+    roupa(g, chumbo, ((138, 156, 174, 255), (110, 126, 146, 255)), ((118, 82, 54, 255), (150, 108, 74, 255)))
+    bermuda(g, pele, pele)
+    automato = dict(a=(236, 236, 232, 255), w=(236, 236, 232, 255), y=(244, 200, 84, 255))
+    estampa(g, [
+        ".........yyy..",
+        "........y...y.",
+        "..ww...y.yyy.y",
+        "aw..waay.y.y.y",
+        ".w..w..y.yyy.y",
+        "..ww....y...y.",
+        ".........yyy..",
+    ], automato, 26, 41)
+
+
+# ---- Vitor --------------------------------------------------------------------------------------
+# O cabelo grisalho, cheio e ondulado, mais volumoso em cima e cobrindo as orelhas; a barba grisalha,
+# mais escura nas bochechas e branca no queixo; o sorriso aberto, com os dentes; a camiseta
+# cinza-clara, o jeans e o sapato marrom. A estampa e de Programacao Concorrente: o fork/join - o
+# fluxo que se abre em tres threads e volta a se juntar, o motivo do cartao dele.
+
+def vitor(g):
+    pele, sombra = (244, 208, 176, 255), (228, 184, 150, 255)
+    troca(g, {PELE: pele, PELE_SOMBRA: sombra, (224, 172, 134, 255): (214, 168, 136, 255)})
+    pal = dict(PALETA, s=pele, o=sombra, H=(66, 64, 66, 255), G=(112, 110, 112, 255),
+               L=(166, 164, 164, 255), W=(214, 212, 208, 255), b=(64, 58, 56, 255),
+               D=(80, 76, 74, 255), E=(150, 146, 142, 255), B=(118, 114, 112, 255))
+    sem_cabelo(g)
+    # O cabelo: a silhueta, ondulada nas beiradas, e o que fica de fora - a testa e o rosto.
+    fora = {1: (11, 22), 2: (7, 26), 3: (4, 29), 4: (3, 30), 5: (2, 31)}
+    for Y in range(6, 20):
+        fora[Y] = (2 - (Y % 3 == 0), 31 + (Y % 3 == 1))
+    fora[20] = (3, 30)
+    rosto = {9: (9, 24), 10: (7, 26), 11: (6, 27), 12: (6, 27), 13: (6, 27)}
+    for Y in range(14, 21):
+        rosto[Y] = (5, 28)
+    franja = {9: [9, 10, 11, 16, 17, 18], 10: [7, 8, 17]}
+
+    def fio(X, Y):
+        v = (X * 7 + Y * 13 + (X * Y) % 5) % 11
+        return "W" if v == 6 else ("L" if v in (0, 4, 9) else ("H" if v in (2, 7) else "G"))
+    desenho = {}
+    for Y, (x0, x1) in fora.items():
+        l = ["."] * LARGURA_MAXIMA
+        r0, r1 = rosto.get(Y, (99, -1))
+        for X in range(x0, x1 + 1):
+            molde = g[Y][COLUNA + X][3] > 0
+            # dentro do rosto fica o molde - menos a franja e os buracos que o cabelo dele deixou
+            if r0 <= X <= r1 and X not in franja.get(Y, ()) and (molde or Y > 28):
+                continue
+            l[X] = "H" if X in (x0, x1) or Y == 1 else fio(X, Y)
+        desenho[Y] = "".join(l)
+    junta(desenho, {13: [(8, "bbbbbb"), (19, "bbbbbb")]})
+    junta(desenho, barba_cheia({
+        24: [(4, "DDDDDD"), (10, "B"), (11, "mttttttttm"), (21, "B"), (22, "DDDDDD")],
+        25: [(4, "DDDDDDDD"), (12, "mmttttttmm"), (22, "DDDDDDDD")],
+        26: [(5, "DDDDDDD"), (12, "EmmmmmmmmE"), (22, "DDDDDDD")],
+    }, queixo="W"))
+    salpica(desenho, "D", "E", 3, range(15, 32))
+    salpica(desenho, "W", "E", 6, range(27, 32))
+    pinta(g, desenho, pal)
+    cinza = ((210, 212, 214, 255), (178, 180, 186, 255), (196, 198, 202, 255))
+    roupa(g, cinza, ((64, 88, 128, 255), (46, 64, 96, 255)), ((92, 58, 38, 255), (126, 84, 58, 255)))
+    fios = dict(k=(44, 52, 76, 255), r=(214, 76, 66, 255), v=(52, 150, 84, 255), z=(56, 104, 204, 255))
+    estampa(g, [
+        ".....kk.....",
+        "....kkkk....",
+        "...r.vv.z...",
+        "..r..vv..z..",
+        "..r..vv.....",
+        "..r..vv..z..",
+        "...r.vv.z...",
+        "....kkkk....",
+        ".....kk.....",
+    ], fios, 27, 40)
+
+
+# ---- Daniel -------------------------------------------------------------------------------------
+# A cabeca raspada, so com a sombra clara do cabelo rente; os oculos escuros; a barba curta,
+# castanho-clara, mais clara no queixo; o sorriso aberto; a pele morena de sol; a camiseta laranja com
+# o casaco marrom jogado nos ombros, as mangas caindo na frente; o jeans e o tenis escuro. A estampa e
+# de Ciencia de Dados: o grafico de dispersao, tres grupos de pontos e a fronteira de decisao
+# tracejada entre eles - o motivo do cartao dele.
+
+def daniel(g):
+    pele, sombra = (230, 180, 140, 255), (208, 156, 116, 255)
+    troca(g, {PELE: pele, PELE_SOMBRA: sombra, (224, 172, 134, 255): (194, 142, 104, 255)})
+    pal = dict(PALETA, s=pele, o=sombra, H=(170, 146, 120, 255), G=(192, 166, 138, 255),
+               b=(150, 116, 86, 255), D=(158, 126, 96, 255), E=(192, 170, 146, 255),
+               B=(138, 106, 78, 255), P=(22, 22, 26, 255), p=(40, 40, 48, 255), w=(120, 124, 140, 255))
+    sem_cabelo(g)
+    desenho = {
+        4:  linha((10, "GHGGHGGHGGHG"), fundo="."),
+        5:  linha((8, "sGHGGsGHGGHGsGHG"), fundo="."),
+        6:  linha((6, "HGsGGHGsGGHGsGGHGGsG"), fundo="."),
+        7:  linha((5, "HGGsGHGGsGGHGsGGHGsGGHGH"), fundo="."),
+        8:  linha((5, "HGH"), (8, "s" * 18), (26, "HGH"), fundo="."),
+        9:  linha((5, "HG"), (7, "s" * 20), (27, "GH"), fundo="."),
+        10: linha((5, "H"), (6, "s" * 22), (28, "H"), fundo="."),
+        11: linha((5, "H"), (6, "s" * 22), (28, "H"), fundo="."),
+        12: linha((5, "H"), (6, "s" * 22), (28, "H"), fundo="."),
+        13: linha((5, "H"), (6, "ss"), (8, "bbbbbb"), (14, "s" * 5), (19, "bbbbbb"), (25, "sss"), (28, "H"),
+                  fundo="."),
+        14: linha((5, "H"), (6, "s" * 22), (28, "H"), fundo="."),
+        # os oculos escuros, de armacao grossa, com o reflexo
+        15: linha((7, "P" * 20), fundo="."),
+        16: linha((7, "PpwpppP"), (20, "PpwpppP"), fundo="."),
+        17: linha((7, "PppwppP"), (20, "PppwppP"), fundo="."),
+        18: linha((8, "PPPPP"), (21, "PPPPP"), fundo="."),
+    }
+    # A barba curta: as costeletas finas e o queixo, sem descer tanto quanto as cheias.
+    junta(desenho, {Y: [(5, "D"), (28, "D")] for Y in range(16, 21)})
+    junta(desenho, {
+        21: [(5, "DD"), (27, "DD")],
+        22: [(5, "DDD"), (26, "DDD")],
+        23: [(5, "DDDD"), (10, "B" * 14), (25, "DDDD")],
+        24: [(5, "DDDD"), (9, "B"), (10, "mttttttttttttm"), (24, "B"), (25, "DDDD")],
+        25: [(5, "DDDDDDD"), (12, "mmttttttmm"), (22, "DDDDDDD")],
+        26: [(6, "DDDDDD"), (12, "DmmmmmmmmD"), (22, "DDDDDD")],
+        27: [(7, "DDDD"), (11, "E" * 12), (23, "DDDD")],
+        28: [(8, "DD"), (10, "E" * 14), (24, "DD")],
+        29: [(11, "D"), (12, "E" * 10), (22, "D")],
+    })
+    salpica(desenho, "D", "E", 5, range(16, 30))
+    pinta(g, desenho, pal)
+    laranja = ((226, 98, 46, 255), (188, 72, 32, 255), (208, 86, 38, 255))
+    roupa(g, laranja, ((70, 100, 150, 255), (52, 76, 116, 255)), ((44, 44, 50, 255), (226, 226, 226, 255)))
+    # O casaco nos ombros: a gola em volta do pescoco e as mangas caindo pelo peito.
+    marrom, dobra = (78, 52, 36, 255), (58, 38, 26, 255)
+    for Y in range(32, 36):
+        for X in range(64):
+            if g[Y][X] in laranja:
+                g[Y][X] = marrom if Y < 35 else dobra
+    for X0 in (26, 38):
+        for Y in range(35, 47):
+            for X in (X0, X0 + 1):
+                if g[Y][X] in laranja:
+                    g[Y][X] = dobra if (X == X0 + (X0 > 30)) else marrom
+    dados = dict(e=(250, 236, 220, 255), a=(40, 86, 196, 255), v=(36, 128, 64, 255), w=(252, 252, 246, 255),
+                 d=(88, 34, 16, 255))
+    estampa(g, [
+        "e....d....",
+        "ea.a..d.w.",
+        "e.aa..d.ww",
+        "ea....d.w.",
+        "e......d..",
+        "evv....d.w",
+        "e.v.v...d.",
+        "eeeeeeeeee",
+    ], dados, 28, 40)
+
+
+QUEM = {"Thiago": thiago, "Michel": michel, "Hugo": hugo, "Sabrina": sabrina,
+        "Vladimir": vladimir, "Vitor": vitor, "Daniel": daniel}
 
 
 def retrato(nome):

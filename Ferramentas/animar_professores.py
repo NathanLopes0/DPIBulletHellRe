@@ -45,7 +45,7 @@ PASTA = os.path.join(RAIZ, "Assets", "Teachers")
 # Quem tem rabo de cavalo, e as cores dele (as mesmas do desenho, que so o rabo usa).
 RABOS = {"Hugo": RABO_DO_HUGO}
 PROFESSORES = ["Andre", "Arroyo", "Goulart", "Hugo", "Julio", "Lucas", "Luizinho", "MariaLucia", "Michel", "Ricardo",
-               "Sabrina", "Salles", "Thiago"]
+               "Sabrina", "Salles", "Thiago", "Vitor", "Vladimir", "Daniel"]
 
 LADO = 128
 ANIMACOES = [("Idle", 4), ("Andando", 4), ("Atacando", 4), ("Perguntado", 4)]

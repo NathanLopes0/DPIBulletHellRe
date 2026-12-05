@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Vladimir (INF 331) e dos projeteis dele.
+"""O Vladimir (INF 331 - Linguagens Formais e Automatos): o retrato e os projeteis.
 
-Mesmo estilo de cartao do DPIBHJulio.png e do DPIBHThiago.png: e deliberadamente
-um placeholder, para nao se passar por arte final. Trocar o PNG basta - o json
-de quadro continua valendo.
-
-O MOTIVO DO CARTAO E UM AUTOMATO: dois estados, uma transicao, e o da direita
-com circulo duplo (estado de aceitacao). E o desenho que qualquer pessoa que
-cursou Linguagens Formais reconhece de longe, e diz a materia sem escrever.
+O RETRATO e arte final, feito de uma foto, e quem o desenha e
+desenhar_retratos.py; este script so o grava junto com o resto. O motivo
+do antigo cartao provisorio (o automato de dois estados) virou a estampa da
+camiseta. Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
+gerar_*.py: trocar os PNG basta - os json de quadro continuam valendo.
 
 OS PROJETEIS SAO OS SIMBOLOS DO ALFABETO. Num chefe de linguagens formais, a
 rajada E uma palavra, e cada tiro e uma letra dela - entao "a" e "b" nao sao
@@ -15,7 +13,11 @@ enfeite de placeholder, sao o desenho certo. A folha tem oito quadros de 32x32
 em 4x2, no mesmo arranjo dos projeteis do Salles.
 """
 from PIL import Image, ImageDraw, ImageFont
-import json, os
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_retratos  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -62,28 +64,8 @@ def quadro_json(nome, w, h, quadros=1, lado=None):
 
 
 def vladimir():
-    """O cartao do professor: um automato de dois estados."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-
-    # A seta de entrada, que marca o estado inicial.
-    d.line([14, 52, 28, 52], fill=TINTA, width=2)
-    d.polygon([(28, 48), (34, 52), (28, 56)], fill=TINTA)
-
-    # q0: o estado inicial.
-    d.ellipse([34, 34, 70, 70], fill=ESTADO, outline=TRACO, width=2)
-
-    # A transicao q0 -> q1.
-    d.line([70, 52, 84, 52], fill=TINTA, width=2)
-    d.polygon([(84, 48), (90, 52), (84, 56)], fill=TINTA)
-
-    # q1: o estado de ACEITACAO, e por isso o circulo duplo.
-    d.ellipse([90, 34, 122, 66], fill=ACEITA, outline=TRACO, width=2)
-    d.ellipse([95, 39, 117, 61], outline=TRACO, width=2)
-
-    d.text((34, 92), "VLADIMIR", fill=TINTA)
-    return im
+    """O retrato do professor: a arte final, de desenhar_retratos.py (o cartao ficou para tras)."""
+    return desenhar_retratos.retrato("Vladimir")
 
 
 def simbolo(letra, cor):
@@ -348,7 +330,7 @@ def fichas():
 
 
 if __name__ == "__main__":
-    grava(vladimir(), "DPIBHVladimir", "Assets/Teachers")
+    desenhar_retratos.grava("Vladimir")
     grava(alfabeto(), "DPIBHVladimirSimbolo", "Assets/Teachers/Projectiles",
           quadros=16, lado=32)
     grava(estados(), "DPIBHVladimirEstado", "Assets/Teachers/Projectiles",
