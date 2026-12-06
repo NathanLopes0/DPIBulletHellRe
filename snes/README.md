@@ -16,6 +16,25 @@ versão de PC (`Source/Regras/`, `Source/Attacks/Dom.h`, `Masmorra.h`, `Fenix.h`
 `Laco.h`, `Funcao.h`, `Prova.h`, `Assets/materias.json`), e a arte e os sons são convertidos dos
 PNGs e WAVs de `Assets/`.
 
+## Capturas
+
+Tiradas do emulador (snes9x), com o bot jogando.
+
+| | |
+|:---:|:---:|
+| ![Tela de título](docs/prints/01-titulo.png) | ![A grade do curso](docs/prints/02-grade.png) |
+| Título | A grade do curso, com o foco em INF 321 |
+| ![André: condicionais](docs/prints/03-andre-condicionais.png) | ![André: laços](docs/prints/04-andre-lacos.png) |
+| André, condicionais: o `switch` sem `break`, o confete em cascata | André, laços: o `while (1)` morto pelo juiz |
+| ![André: funções](docs/prints/05-andre-funcoes.png) | ![André: maratona](docs/prints/06-andre-maratona.png) |
+| André, funções: `dobro(2)` avaliado no placar | André, maratona: o problema E dá *Runtime error* |
+| ![Lucas: CSS](docs/prints/07-lucas-css.png) | ![Lucas: JavaScript](docs/prints/08-lucas-javascript.png) |
+| Lucas, CSS: a `<div>` com `display: grid` e cantos redondos | Lucas, JavaScript: a mesma `<div>`, agora atirando |
+| ![Lucas: Elixir](docs/prints/09-lucas-elixir.png) | ![Lucas: Phoenix](docs/prints/10-lucas-phoenix.png) |
+| Lucas, Elixir: a masmorra, com a tocha acesa, o baú e a fadinha | Lucas, Phoenix: a fênix e o aviso do broadcast |
+| ![Modo dupla](docs/prints/11-dupla.png) | ![Resultado](docs/prints/12-resultado.png) |
+| Dupla: os Pontos Extras gastos juntos (sincronia) e os escudos | O resultado, com a nota cheia |
+
 ## Como jogar
 
 | Botão (SNES) | Ação |
@@ -145,6 +164,7 @@ Para atualizar a ROM pronta, copie `build/dpibh.sfc` para `rom/DPI-Bullet-Hell-S
 snes/
   build.sh         monta a ROM (Python -> cc65 -> ca65 -> ld65 -> bancos)
   rom/             a ROM pronta
+  docs/prints/     as capturas deste README
   src/
     main.c         banco 0: título, grade, resultado e o laço da batalha
     lucas.c        banco 1: a prova do Lucas (a <div>, a masmorra, a fênix)
@@ -164,6 +184,7 @@ snes/
     assets.py      põe cada gráfico num banco da ROM
     bancos.py      copia o código compartilhado para os bancos de código
     checksum.py    corrige a soma de verificação do cabeçalho
+    prints.py      tira capturas da ROM rodando (o bot joga)
     retro.py       frontend libretro sem janela, para os testes
     bot.py         um jogador automático que desvia lendo a RAM
 ```
