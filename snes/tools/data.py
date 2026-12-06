@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from font import encode, CODE
+import curso
 
 OUT = sys.argv[1]
 
@@ -74,6 +75,35 @@ S = {
     'S_NOVO': 'NOVO RECORDE!',
     'S_VOLTA': 'START VOLTA AO MENU',
     'S_SINCRONIA': 'SINCRONIA!',
+    'S_GRADE': 'GRADE DO CURSO',
+    'S_OPTATIVAS': 'OPTATIVAS',
+    'S_APROVADAS': 'Aprovadas:',
+    'S_DE': 'de',
+    'S_EM_BREVE': 'Em breve na versão SNES',
+    'S_GRADE_DICA': 'B joga · Y volta',
+    'S_MAIS': 'OPTATIVAS ▶',
+    'S_VOLTA_OBRIG': '◀ OBRIGATÓRIAS',
+    'S_PROF_': 'Prof.',
+    'S_MELHOR_SOLO': 'Solo',
+    'S_MELHOR_DUPLA': 'Dupla',
+    'S_SEM_NOTA': '--',
+    # o Lucas
+    'S_L1': 'CSS', 'S_L1B': 'as regras mudam a forma',
+    'S_L2': 'JAVASCRIPT', 'S_L2B': 'as regras mudam o comportamento',
+    'S_L3': 'ELIXIR', 'S_L3B': 'é perigoso ir sozinho!',
+    'S_L4': 'PHOENIX', 'S_L4B': 'a fênix renasce',
+    'S_CHAVE': 'Você pegou a chave pequena!',
+    'S_ELIXIR': 'Você bebeu o Elixir!',
+    'S_BEBEU': 'O professor bebeu o Elixir!',
+    'S_FENIX_CAIU': 'A fênix virou cinzas!',
+    'S_CINZAS': 'As cinzas se apagaram!',
+    'S_RENASCE': 'A fênix renasceu!',
+    'S_BROADCAST': 'PubSub.broadcast',
+    # o Andre
+    'S_A1': 'CONDICIONAIS', 'S_A1B': 'if / else',
+    'S_A2': 'LAÇOS', 'S_A2B': 'for / while',
+    'S_A3': 'FUNÇÕES', 'S_A3B': 'chamada e retorno',
+    'S_A4': 'MARATONA', 'S_A4B': 'a prova no BOCA',
 }
 S['S_CJ_D'] = 'DIRECIONAL  MOVER'
 S['S_CJ_B'] = 'B           LANÇAR DÚVIDAS'
@@ -92,5 +122,24 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
         h.write(f'extern const char {k}[];\n#define {k}_LEN {len(b)}\n')
     for name, ch in (('CH_TRI_R', '▶'), ('CH_TRI_L', '◀'), ('CH_STAR', '★'), ('CH_HEART', '♥'), ('CH_DOT', '·')):
         h.write(f'#define {name} {CODE[ch]}\n')
+    lay = curso.layout()
+    n = len(curso.MATERIAS)
+    h.write(f'#define NMATERIAS {n}\n')
+    h.write('extern const char* const mat_rotulo[]; extern const char* const mat_nome[];\n')
+    h.write('extern const char* const mat_prof[]; extern const char* const mat_abre[];\n')
+    h.write('extern const char* const mat_codigo[];\n')
+    h.write('extern const unsigned char mat_coluna[], mat_pagina[], mat_k[], mat_r[], mat_chefe[];\n')
+    for i, m in enumerate(curso.MATERIAS):
+        for j, (tag, txt) in enumerate((('R', m[1]), ('N', m[2]), ('P', m[3]), ('A', m[6]), ('C', m[0][:3] + ' ' + m[0][3:] if m[0] != 'TCC' else 'TCC'))):
+            b = encode(txt)
+            assert len(b) <= 31, txt
+            f.write(f'static const char M{tag}{i}[] = {{{", ".join(str(x) for x in b)}, 0}}; /* {txt} */\n')
+    for tag, name in (('R', 'mat_rotulo'), ('N', 'mat_nome'), ('P', 'mat_prof'), ('A', 'mat_abre'), ('C', 'mat_codigo')):
+        f.write(f'const char* const {name}[] = {{' + ', '.join(f'M{tag}{i}' for i in range(n)) + '};\n')
+    f.write('const unsigned char mat_coluna[] = {' + ', '.join(str(m[4]) for m in curso.MATERIAS) + '};\n')
+    f.write('const unsigned char mat_pagina[] = {' + ', '.join(str(l[1]) for l in lay) + '};\n')
+    f.write('const unsigned char mat_k[] = {' + ', '.join(str(l[2]) for l in lay) + '};\n')
+    f.write('const unsigned char mat_r[] = {' + ', '.join(str(l[3]) for l in lay) + '};\n')
+    f.write('const unsigned char mat_chefe[] = {' + ', '.join(str(curso.CHEFES.get(m[5], 255)) for m in curso.MATERIAS) + '};\n')
     h.write('#endif\n')
 print('ok')

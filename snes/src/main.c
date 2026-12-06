@@ -1,34 +1,25 @@
 /*
- * DPI Bullet Hell - versao Super Nintendo.
+ * DPI Bullet Hell - versao Super Nintendo (em desenvolvimento).
  *
- * Uma prova do original: a INF 321 (Programacao Web) com o professor Lucas, em quatro fases
- * (CSS, JavaScript, Elixir e o exame do Phoenix), com a Nota no lugar das vidas, o foco, o Ponto
- * Extra, os projeteis destrutiveis e o modo dupla. As contas da nota sao as do Regras/Nota.h.
+ * As telas (titulo, grade do curso, resultado) e o laco da batalha. O que e de cada professor -
+ * movimento, ataques, o que aparece no campo - mora no banco dele (lucas.c, andre.c) e e chamado
+ * pelas entradas far_*. A nota segue Regras/Nota.h do original.
  */
 #pragma static-locals(on)
+#pragma code-name("MAINCODE")
 
 #include <string.h>
-#include "snes.h"
-#include "gfx.h"
-#include "sfx.h"
-#include "strings.h"
+#include "game.h"
 
-/* ------------------------------------------------------------------ tiles prontos */
-#define TA(t, a) ((t) | ((u16)(a) << 8))
-#define K_TAGB    TA(T_TAG, A_TAG)
-#define K_REGRA   TA(T_REGRA, A_REGRA)
-#define K_REGRAD  TA(T_REGRA_D, A_REGRA_D)
-#define K_PROM    TA(T_PROMESSA, A_PROMESSA)
-#define K_MSG     TA(T_MENSAGEM, A_MENSAGEM)
-#define K_PIPE    TA(T_PIPE, A_PIPE)
-#define K_PENA    TA(T_PENA, A_PENA)
-#define K_GOTA    TA(T_GOTA, A_GOTA)
-
-#define FASE_QUADROS 1200      /* Fase::kDuracao = 20 s */
+/* ------------------------------------------------------------------ chefes: as entradas */
+static void b_begin(void)  { if (boss_id) far_andre_begin(); else far_lucas_begin(); }
+static void b_phase(void)  { if (boss_id) far_andre_phase(); else far_lucas_phase(); }
+static void b_update(void) { if (boss_id) far_andre_update(); else far_lucas_update(); }
+static void b_draw(void)   { if (boss_id) far_andre_draw(); else far_lucas_draw(); }
+static void b_event(void)  { if (boss_id) far_andre_event(); else far_lucas_event(); }
+static void b_end(void)    { if (boss_id) far_andre_end(); else far_lucas_end(); }
 
 /* ------------------------------------------------------------------ controles */
-static u16 pad[2], pad_old[2], pad_new[2];
-
 static void read_pads(void) {
     pad_old[0] = pad[0];
     pad_old[1] = pad[1];
@@ -36,77 +27,6 @@ static void read_pads(void) {
     pad[1] = joy2;
     pad_new[0] = pad[0] & ~pad_old[0];
     pad_new[1] = pad[1] & ~pad_old[1];
-}
-
-/* ------------------------------------------------------------------ texto (BG3) */
-static char nbuf[8];
-
-static u8 slen(const char* s) {
-    u8 n = 0;
-    while (s[n]) ++n;
-    return n;
-}
-
-static void txt(u8 x, u8 y, u8 pal, const char* s) {
-    u16* p = &bg3_map[((u16)y << 5) + x];
-    u16 attr = ((u16)pal << 10) | 0x2000;
-    while (*s) {
-        *p++ = (u8)(*s++ - 32) | attr;
-    }
-    bg3_dirty[y] = 1;
-}
-
-static void txtc(u8 y, u8 pal, const char* s) {
-    txt((u8)((32 - slen(s)) >> 1), y, pal, s);
-}
-
-static void putch(u8 x, u8 y, u8 pal, u8 ch) {
-    bg3_map[((u16)y << 5) + x] = (u8)(ch - 32) | ((u16)pal << 10) | 0x2000;
-    bg3_dirty[y] = 1;
-}
-
-static void clear_row(u8 y) {
-    memset(&bg3_map[(u16)y << 5], 0, 64);
-    bg3_dirty[y] = 1;
-}
-
-static void clear_cols(u8 x, u8 y, u8 n) {
-    memset(&bg3_map[((u16)y << 5) + x], 0, (u16)n << 1);
-    bg3_dirty[y] = 1;
-}
-
-static void clear_text(void) {
-    memset(bg3_map, 0, sizeof bg3_map);
-}
-
-/* nota em centesimos -> "47.5" (sem dividir) */
-static void fmt_nota(u16 n) {
-    u8 c = 0, d = 0, u = 0, t = 0, i = 0;
-    while (n >= 10000) { n -= 10000; ++c; }
-    while (n >= 1000) { n -= 1000; ++d; }
-    while (n >= 100) { n -= 100; ++u; }
-    while (n >= 10) { n -= 10; ++t; }
-    if (c) {
-        nbuf[i++] = '0' + c;
-        nbuf[i++] = '0' + d;
-    } else if (d) {
-        nbuf[i++] = '0' + d;
-    }
-    nbuf[i++] = '0' + u;
-    nbuf[i++] = '.';
-    nbuf[i++] = '0' + t;
-    nbuf[i] = 0;
-}
-
-static void fmt_u(u16 v) {
-    char tmp[6];
-    u8 n = 0, i = 0;
-    do {
-        tmp[n++] = '0' + (u8)(v % 10);
-        v /= 10;
-    } while (v);
-    while (n) nbuf[i++] = tmp[--n];
-    nbuf[i] = 0;
 }
 
 /* ------------------------------------------------------------------ video */
@@ -136,7 +56,13 @@ static void fade_out(void) {
     wait_frame();
 }
 
-static void video_common(void) {
+static void load(u8 asset, u16 vram) {
+    arg0 = asset;
+    arg1 = vram;
+    vram_load();
+}
+
+static void video_common(u8 obj) {
     REG(0x2105) = 0x09;     /* modo 1, BG3 por cima de tudo */
     REG(0x2101) = 0x03;     /* sprites 8x8 e 16x16, tiles em $6000 */
     REG(0x2107) = 0x58;     /* BG1 mapa $5800 */
@@ -146,19 +72,14 @@ static void video_common(void) {
     REG(0x210C) = 0x05;     /* BG3 tiles $5000 */
     REG(0x2130) = 0x00;
     REG(0x2131) = 0x3F;     /* soma a cor fixa (os lampejos) em tudo */
-    arg0 = AS_FONT; arg1 = 0x5000; vram_load();
-    arg0 = AS_OBJ; arg1 = 0x6000; vram_load();
+    load(AS_FONT, 0x5000);
+    load(obj, 0x6000);
     flash_r = flash_g = flash_b = 0;
     bg1_hofs = bg2_hofs = 0;
     bg1_vofs = bg2_vofs = 0xFFFF;
-}
-
-static void spr(s16 x, s16 y, u16 ta, u8 big) {
-    ox = x;
-    oy = y;
-    ot = ta;
-    osz = big;
-    oam_put();
+    arg0 = 0; arg1 = 0x5C00; arg2 = 0x400;     /* o BG2 limpo */
+    vram_fill();
+    memset(bg3_map, 0, sizeof bg3_map);
 }
 
 static void clear_engine(void) {
@@ -169,37 +90,41 @@ static void clear_engine(void) {
     wave_r = 0;
     boss_on = 0;
     need_aim = 0;
+    t2_on = 0;
 }
 
-#define MUSICA_LIGA 0xF0
-#define MUSICA_PARA 0xF1
-
-static void play(u8 id, u8 ch) {
-    sfx_id = id;
-    sfx_ch = ch;
-    sfx();
-}
-
-/* ------------------------------------------------------------------ recorde (SRAM) */
-static u16 best[2];
+/* ------------------------------------------------------------------ o boletim (SRAM) */
+static u16 best[NMATERIAS][2];
 
 static void load_save(void) {
+    u8 i;
     sram_read();
-    if (save_buf[0] == 'D' && save_buf[1] == 'P' && save_buf[2] == 'I' && save_buf[3] == 'B') {
-        best[0] = save_buf[4] | ((u16)save_buf[5] << 8);
-        best[1] = save_buf[6] | ((u16)save_buf[7] << 8);
-        if (best[0] > 10000) best[0] = 0;
-        if (best[1] > 10000) best[1] = 0;
+    if (save_buf[0] == 'D' && save_buf[1] == 'P' && save_buf[2] == 'I' && save_buf[3] == '3') {
+        memcpy(best, &save_buf[4], sizeof best);
+        for (i = 0; i < NMATERIAS; ++i) {
+            if (best[i][0] > 10000) best[i][0] = 0;
+            if (best[i][1] > 10000) best[i][1] = 0;
+        }
     } else {
-        best[0] = best[1] = 0;
+        memset(best, 0, sizeof best);
     }
 }
 
 static void store_save(void) {
-    save_buf[0] = 'D'; save_buf[1] = 'P'; save_buf[2] = 'I'; save_buf[3] = 'B';
-    save_buf[4] = (u8)best[0]; save_buf[5] = (u8)(best[0] >> 8);
-    save_buf[6] = (u8)best[1]; save_buf[7] = (u8)(best[1] >> 8);
+    save_buf[0] = 'D'; save_buf[1] = 'P'; save_buf[2] = 'I'; save_buf[3] = '3';
+    memcpy(&save_buf[4], best, sizeof best);
     sram_write();
+}
+
+static u8 aprovada(u8 i) {
+    return best[i][0] >= 6000 || best[i][1] >= 6000;
+}
+
+static u8 aprovadas(void) {
+    u8 i, n = 0;
+    for (i = 0; i < NMATERIAS; ++i)
+        if (aprovada(i)) ++n;
+    return n;
 }
 
 /* ------------------------------------------------------------------ desenho comum */
@@ -212,31 +137,36 @@ static void draw_player(u8 p, s16 x, s16 y, u8 frame) {
     spr(x - 8, y - 6, TA(t + 32, attr), 1);
 }
 
-static void draw_boss(s16 x, s16 y, u8 pal) {
-    u8 attr = 0x30 | (pal << 1);
-    s16 l = x - 16, t = y - 24;
-    spr(l, t, TA(T_BOSS, attr), 1);
-    spr(l + 16, t, TA(T_BOSS + 2, attr), 1);
-    spr(l, t + 16, TA(T_BOSS + 32, attr), 1);
-    spr(l + 16, t + 16, TA(T_BOSS + 34, attr), 1);
-    spr(l, t + 32, TA(T_BOSS + 64, attr), 1);
-    spr(l + 16, t + 32, TA(T_BOSS + 66, attr), 1);
+/* uma linha com varios pedacos (texto codificado) */
+static char line[40];
+static u8 line_n;
+
+static void ln_reset(void) { line_n = 0; line[0] = 0; }
+static void ln_add(const char* s) {
+    while (*s && line_n < 39) line[line_n++] = *s++;
+    line[line_n] = 0;
+}
+static void ln_ch(u8 c) {
+    if (line_n < 39) line[line_n++] = c;
+    line[line_n] = 0;
+}
+
+static void aprovadas_line(u8 x, u8 y) {
+    ln_reset();
+    ln_add(S_APROVADAS);
+    ln_ch(' ');
+    fmt_u(aprovadas());
+    ln_add(nbuf);
+    ln_ch(' ');
+    ln_add(S_DE);
+    ln_ch(' ');
+    fmt_u(NMATERIAS);
+    ln_add(nbuf);
+    txt(x, y, 6, line);
 }
 
 /* ================================================================== titulo */
 static u8 menu_sel;
-
-static void draw_record_line(void) {
-    clear_row(24);
-    clear_row(25);
-    txtc(24, 6, S_RECORDE);
-    txt(6, 25, 2, S_SOLO_C);
-    fmt_nota(best[0]);
-    txt(11, 25, 0, nbuf);
-    txt(18, 25, 3, S_DUPLA_C);
-    fmt_nota(best[1]);
-    txt(24, 25, 0, nbuf);
-}
 
 static void draw_menu(void) {
     u8 i;
@@ -278,22 +208,21 @@ static void como_jogar(void) {
 static void title_text(void) {
     txtc(12, 7, S_SUBTITULO);
     draw_menu();
-    txtc(22, 6, S_MATERIA);
-    draw_record_line();
+    clear_row(23);
+    aprovadas_line(9, 23);
 }
 
 static u8 title(void) {
     u16 t = 0;
     screen_off();
     clear_engine();
-    video_common();
-    arg0 = AS_CGRAM_TITLE; cgram_load();
-    arg0 = AS_CORREDOR; arg1 = 0x0000; vram_load();
-    arg0 = AS_CORREDOR_MAP; arg1 = 0x5800; vram_load();
-    arg0 = AS_LOGO; arg1 = 0x4000; vram_load();
-    arg0 = AS_LOGO_MAP; arg1 = 0x5C00; vram_load();
+    video_common(AS_OBJ_LUCAS);
+    arg0 = AS_CG_TITLE; cgram_load();
+    load(AS_CORREDOR, 0x0000);
+    load(AS_CORREDOR_MAP, 0x5800);
+    load(AS_LOGO, 0x4000);
+    load(AS_LOGO_MAP, 0x5C00);
     REG(0x212C) = 0x17;
-    clear_text();
     title_text();
     bg3_upload();
     oam_begin();
@@ -303,14 +232,13 @@ static u8 title(void) {
     for (;;) {
         ++t;
         oam_begin();
-        /* o aluno e o professor, pequenos, na beira do corredor */
         draw_player(0, 40, 160, (u8)((t >> 4) & 3));
         draw_boss(216, 150, 2);
         oam_finish();
-        /* o logo respira */
         bg2_vofs = 0xFFFF - ((costab[(u8)(t << 1)] + 64) >> 6);
         wait_frame();
         read_pads();
+        rnd();
         if (pad_new[0] & K_UP) {
             menu_sel = menu_sel ? menu_sel - 1 : 2;
             draw_menu();
@@ -336,50 +264,177 @@ static u8 title(void) {
     return menu_sel + 1;
 }
 
-/* ================================================================== batalha */
-u8 nplayers;
-u16 nota;                 /* centesimos */
-u8 hits_taken;            /* acertos sofridos (a dupla toda) */
-u8 phase, phase_hit;
-u16 phase_t, boss_t;
-u8 extra[2], inv[2], fire_cd[2], nofire[2];
-static u16 last_extra[2];
-u16 team_hits, answered, covers, spent;
-static u8 hr[2], alt, target;
-static u8 boss_flash;
-static s16 boss_px, boss_py;
-static u8 star_on, star_cnt;
-static s16 star_x, star_y;
-static u8 msg_t, announce_t;
-static u8 hud_dirty;
-static u8 sec_left, sec_frames;
-static u8 moving[2];
-static u8 focus[2];
-u8 result;                /* 0 jogando, 1 aprovado, 2 reprovado, 3 desistiu */
+/* ================================================================== a grade do curso */
+static u8 grade_sel;
+static u8 grade_page;
 
-/* ---- efeitos */
-#define MAXFX 12
-#define FX_RISE 1
-#define FX_HEART 2
-#define FX_SPARK 3
-#define FX_SINAL 4
-static u8 fx_type[MAXFX], fx_t[MAXFX];
-static s16 fx_x[MAXFX], fx_y[MAXFX];
-static u16 fx_tile[MAXFX];
+static const u8 los_tile[12] = { GT_LOS0, GT_LOS1, GT_LOS2, GT_LOS3, GT_LOS4, GT_LOS5, GT_LOS6, GT_LOS7,
+                                 GT_LOS7, GT_LOS9, GT_LOS10, GT_LOS11 };
+static const u8 los_attr[12] = { GA_LOS0, GA_LOS1, GA_LOS2, GA_LOS3, GA_LOS4, GA_LOS5, GA_LOS6, GA_LOS7,
+                                 GA_LOS7, GA_LOS9, GA_LOS10, GA_LOS11 };
 
-static void fx_add(u8 type, s16 x, s16 y, u16 tile, u8 life) {
-    u8 i;
-    for (i = 0; i < MAXFX; ++i) {
-        if (!fx_t[i]) {
-            fx_type[i] = type;
-            fx_x[i] = x;
-            fx_y[i] = y;
-            fx_tile[i] = tile;
-            fx_t[i] = life;
-            return;
+static u8 jogavel(u8 i) {
+    return mat_chefe[i] != 255;
+}
+
+static void grade_labels(void) {
+    u8 i, pal;
+    for (i = 1; i < 24; ++i) clear_row(i);
+    txtc(1, 1, grade_page ? S_OPTATIVAS : S_GRADE);
+    clear_row(2);
+    aprovadas_line(1, 2);
+    txt(1, 3, 6, S_GRADE_DICA);
+    if (grade_page == 0) txt(20, 3, 7, S_MAIS);
+    else txt(18, 3, 7, S_VOLTA_OBRIG);
+    for (i = 0; i < NMATERIAS; ++i) {
+        if (mat_pagina[i] != grade_page) continue;
+        pal = !jogavel(i) ? 6 : aprovada(i) ? 5 : 0;
+        if (i == grade_sel) pal = 1;
+        txt(mat_k[i], mat_r[i] + 2, pal, mat_rotulo[i]);
+    }
+    REG(0x212C) = grade_page ? 0x15 : 0x17;    /* as ligacoes so na primeira pagina */
+}
+
+static void grade_panel(void) {
+    u8 i = grade_sel;
+    clear_row(24);
+    clear_row(25);
+    clear_row(26);
+    txtc(24, 0, mat_nome[i]);
+    ln_reset();
+    ln_add(mat_codigo[i]);
+    ln_ch(' ');
+    ln_ch(CH_DOT);
+    ln_ch(' ');
+    ln_add(S_PROF_);
+    ln_ch(' ');
+    ln_add(mat_prof[i]);
+    txtc(25, 7, line);
+    if (!jogavel(i)) {
+        txtc(26, 6, S_EM_BREVE);
+        return;
+    }
+    ln_reset();
+    ln_add(S_MELHOR_SOLO);
+    ln_ch(' ');
+    if (best[i][0]) { fmt_nota(best[i][0]); ln_add(nbuf); } else ln_add(S_SEM_NOTA);
+    ln_add("  ");
+    ln_ch(CH_DOT);
+    ln_add("  ");
+    ln_add(S_MELHOR_DUPLA);
+    ln_ch(' ');
+    if (best[i][1]) { fmt_nota(best[i][1]); ln_add(nbuf); } else ln_add(S_SEM_NOTA);
+    txtc(26, aprovada(i) ? 5 : 0, line);
+}
+
+/* a materia mais perto da linha r na coluna c */
+static u8 in_column(u8 c, u8 r) {
+    u8 i, best_i = 255, d, best_d = 255;
+    for (i = 0; i < NMATERIAS; ++i) {
+        if (mat_coluna[i] != c) continue;
+        d = mat_r[i] > r ? mat_r[i] - r : r - mat_r[i];
+        if (d < best_d) {
+            best_d = d;
+            best_i = i;
         }
     }
+    return best_i;
 }
+
+static void grade_move(s8 dc, s8 dr) {
+    u8 c = mat_coluna[grade_sel], r = mat_r[grade_sel], i, n = 255, best_r;
+    if (dr) {
+        best_r = dr < 0 ? 0 : 255;
+        for (i = 0; i < NMATERIAS; ++i) {
+            if (mat_coluna[i] != c) continue;
+            if (dr < 0 && mat_r[i] < r && mat_r[i] >= best_r) { best_r = mat_r[i]; n = i; }
+            if (dr > 0 && mat_r[i] > r && mat_r[i] <= best_r) { best_r = mat_r[i]; n = i; }
+        }
+    } else {
+        if (dc < 0 && c > 0) n = in_column(c - 1, r);
+        if (dc > 0 && c < 7) n = in_column(c + 1, r);
+    }
+    if (n == 255) return;
+    play(SFX_TOQUE, 3);
+    grade_sel = n;
+    if (mat_pagina[n] != grade_page) {
+        grade_page = mat_pagina[n];
+    }
+    grade_labels();
+    grade_panel();
+}
+
+static void grade_draw(u16 t) {
+    u8 i, f;
+    s16 x, y;
+    oam_begin();
+    for (i = 0; i < NMATERIAS; ++i) {
+        if (mat_pagina[i] != grade_page) continue;
+        if (!jogavel(i)) f = i == grade_sel ? 11 : 10;
+        else if (i == grade_sel) {
+            f = (u8)((t >> 2) & 15);
+            f = f < 7 ? f + 1 : 7;
+        } else f = aprovada(i) ? 9 : 0;
+        x = ((s16)mat_k[i] << 3) - 4;
+        y = (s16)mat_r[i] << 3;
+        if (i == grade_sel) y -= (t & 16) ? 1 : 0;
+        spr(x, y, TA(los_tile[f], los_attr[f]), 1);
+        spr(x + 16, y, TA(los_tile[f] + 2, los_attr[f]), 1);
+    }
+    oam_finish();
+}
+
+/* devolve a materia escolhida, ou 255 para voltar ao titulo */
+static u8 grade(void) {
+    u16 t = 0;
+    u8 escolha = 255;
+    screen_off();
+    clear_engine();
+    video_common(AS_OBJ_GRADE);
+    arg0 = AS_CG_GRADE; cgram_load();
+    load(AS_CORREDOR, 0x0000);
+    load(AS_CORREDOR_MAP, 0x5800);
+    load(AS_GRADE_LIN, 0x4000);
+    load(AS_GRADE_LIN_MAP, 0x5C00);
+    grade_page = mat_pagina[grade_sel];
+    grade_labels();
+    grade_panel();
+    bg3_upload();
+    grade_draw(0);
+    fade_in();
+    for (;;) {
+        ++t;
+        grade_draw(t);
+        wait_frame();
+        read_pads();
+        rnd();
+        if (pad_new[0] & K_UP) grade_move(0, -1);
+        else if (pad_new[0] & K_DOWN) grade_move(0, 1);
+        else if (pad_new[0] & K_LEFT) grade_move(-1, 0);
+        else if (pad_new[0] & K_RIGHT) grade_move(1, 0);
+        else if (pad_new[0] & (K_B | K_START | K_A)) {
+            if (jogavel(grade_sel)) {
+                play(SFX_PONTO_EXTRA, 3);
+                escolha = grade_sel;
+                break;
+            }
+            play(SFX_REPROVADO, 3);
+        } else if (pad_new[0] & (K_Y | K_SELECT | K_X)) {
+            play(SFX_TOQUE, 3);
+            break;
+        }
+    }
+    fade_out();
+    return escolha;
+}
+
+/* ================================================================== batalha */
+static u8 fire_cd[2], nofire[2];
+static u16 last_extra[2];
+static u8 star_on, star_cnt;
+static s16 star_x, star_y;
+static u8 announce_t;
+static u8 sec_left, sec_frames;
 
 static void fx_draw(void) {
     u8 i, k;
@@ -403,51 +458,28 @@ static void fx_draw(void) {
             r = 30 - fx_t[i];
             for (k = 0; k < 8; ++k) {
                 u8 a = (u8)(k << 5);
-                spr(fx_x[i] - 4 + ((costab[a] * r) >> 7),
-                    fx_y[i] - 4 + ((costab[(u8)(a - 64)] * r) >> 7), fx_tile[i], 0);
+                spr(fx_x[i] - 4 + cosm(a, r), fx_y[i] - 4 + sinm(a, r), fx_tile[i], 0);
             }
             break;
         }
     }
 }
 
-/* posicoes prontas dos aneis (sem multiplicar a cada quadro) */
+/* as posicoes prontas dos aneis (sem multiplicar a cada quadro) */
 static s8 shield_dx[16], shield_dy[16];
-static s16 wave_ix[12], wave_iy[12];      /* incremento por quadro, 8.8 */
+static s16 wave_ix[12], wave_iy[12];
 static s16 wave_ox[12], wave_oy[12];
 
 static void make_tables(void) {
     u8 k;
     for (k = 0; k < 16; ++k) {
-        shield_dx[k] = (s8)((costab[(u8)(k << 4)] * 13) >> 7);
-        shield_dy[k] = (s8)((costab[(u8)((k << 4) - 64)] * 13) >> 7);
+        shield_dx[k] = (s8)cosm((u8)(k << 4), 13);
+        shield_dy[k] = (s8)sinm((u8)(k << 4), 13);
     }
     for (k = 0; k < 12; ++k) {
         wave_ix[k] = costab[(u8)(k * 21)] * 12;
         wave_iy[k] = costab[(u8)(k * 21 - 64)] * 12;
     }
-}
-
-/* ---- a nota (Regras/Nota.cpp) */
-static void add_nota(u16 raw) {
-    u16 g = raw, cap;
-    u8 idx, f;
-    if (nota >= 6000) {
-        idx = (u8)((((nota - 6000) >> 2) * 41) >> 10);
-        if (idx > 50) idx = 50;
-        f = curvatab[idx];
-        if (raw > 255) g = (u16)(((unsigned long)raw * f) >> 8);
-        else g = (raw * f) >> 8;
-    }
-    nota += g;
-    cap = hits_taken >= 3 ? 9999 : 10000;     /* a nota cheia fica para quem quase nao apanhou */
-    if (nota > cap) nota = cap;
-    hud_dirty = 1;
-}
-
-static void sub_nota(u16 loss) {
-    nota = nota > loss ? nota - loss : 0;
-    hud_dirty = 1;
 }
 
 /* o ganho de quem pergunta de perto (Nota::FatorDePerto): 1,5 ate 45 px, 1 a partir de 125 */
@@ -471,12 +503,9 @@ static void hud_nota(void) {
     txt(6, 1, pal, nbuf);
 }
 
-static const char* const fase_nome[4] = { S_F1, S_F2, S_F3, S_F4 };
-static const char* const fase_sub[4] = { S_F1B, S_F2B, S_F3B, S_F4B };
-
 static void hud_phase(void) {
-    clear_cols(12, 1, 12);
-    txt(12, 1, 7, fase_nome[phase]);
+    clear_cols(12, 1, 14);
+    txt(12, 1, 7, phase_name[phase]);
 }
 
 static void hud_time(void) {
@@ -502,229 +531,17 @@ static void hud_extras(void) {
 static void announce(void) {
     clear_row(12);
     clear_row(13);
-    txtc(12, 1, fase_nome[phase]);
-    txtc(13, 0, fase_sub[phase]);
+    txtc(12, 1, phase_name[phase]);
+    txtc(13, 0, phase_sub[phase]);
     announce_t = 120;
 }
 
-static void message(const char* s, u8 pal) {
-    clear_row(15);
-    txtc(15, pal, s);
-    msg_t = 100;
-}
-
-/* ---- disparos */
-static void fire1(s16 x, s16 y, u8 ang, u8 spd, u16 kind, u16 flags) {
-    sp_x = x << 4;
-    sp_y = y << 4;
-    sp_ang = ang;
-    sp_spd = spd;
-    sp_kind = kind;
-    sp_flags = flags;
-    spawn();
-}
-
-static u8 aim_at(s16 x, s16 y, u8 p) {
-    aim_x0 = x;
-    aim_y0 = y;
-    aim_x1 = px[p] >> 4;
-    aim_y1 = py[p] >> 4;
-    aim_angle();
-    return (u8)aim_ret;
-}
-
-static void fan(s16 x, s16 y, u8 center, u8 n, u8 step, u8 spd, u16 kind, u16 flags) {
-    u8 i, a = (u8)(center - (u8)((step * (n - 1)) >> 1));
-    for (i = 0; i < n; ++i) {
-        fire1(x, y, a, spd, kind, flags);
-        a += step;
-    }
-}
-
-static void ring(s16 x, s16 y, u8 n, u8 start, u8 spd, u16 kind, u16 flags) {
-    u8 i;
-    for (i = 0; i < n; ++i)
-        fire1(x, y, (u8)(start + (u8)(((u16)i << 8) / n)), spd, kind, flags);
-}
-
-/* quem o professor mira: quem mais acerta; parecidos, um disparo para cada */
-static u8 pick_target(void) {
-    if (nplayers == 1) return 0;
-    if (hr[0] > hr[1] + 4) target = 0;
-    else if (hr[1] > hr[0] + 4) target = 1;
-    else target = (alt ^= 1);
-    return target;
-}
-
-#define TGT(p) ((u16)((p) + 1) << 8)
-
-static void boss_sound(void) {
-    play((boss_t & 64) ? SFX_DISPARO_A : SFX_DISPARO_B, 1);
-}
-
-/* as promessas que pararam: then() - partem no aluno */
-static void resolve_promises(void) {
-    u8 i, p, a;
-    s16 c, s;
-    for (i = 0; i < MAXB; ++i) {
-        if (!(bf[i] & F_NEEDAIM)) continue;
-        p = (u8)(bf[i] >> 8) & 3;
-        p = p ? p - 1 : 0;
-        aim_x0 = bx[i] >> 4;
-        aim_y0 = by[i] >> 4;
-        aim_x1 = px[p] >> 4;
-        aim_y1 = py[p] >> 4;
-        aim_angle();
-        a = (u8)aim_ret;
-        c = costab[a];
-        s = costab[(u8)(a - 64)];
-        bvx[i] = (c * 22) >> 7;
-        bvy[i] = (s * 22) >> 7;
-        bf[i] &= ~F_NEEDAIM;
-    }
-    need_aim = 0;
-}
-
-/* ---- o professor: cada fase. Cronometros que descem (o 65816 nao divide de graca). */
-static u8 tm[4];
-
-static u8 tick(u8 i, u8 period) {
-    if (tm[i]) {
-        --tm[i];
-        return 0;
-    }
-    tm[i] = period - 1;
-    return 1;
-}
-
-static void phase_css(void) {
-    u8 p;
-    u16 t = phase_t;
-    /* o leque de tags, mirado */
-    if (tick(0, 72)) {
-        p = pick_target();
-        fan(boss_px, boss_py + 6, aim_at(boss_px, boss_py + 6, p), 5, 7, 15, K_TAGB, TGT(p));
-        boss_sound();
-    }
-    /* as regras de CSS que ele joga no campo: destrutiveis */
-    if (tick(1, 34)) {
-        p = pick_target();
-        fire1(boss_px + ((t & 32) ? 10 : -10), boss_py,
-              aim_at(boss_px, boss_py, p) + (u8)((frame_count & 15) - 8), 11, K_REGRAD, F_DESTR | TGT(p));
-    }
-    /* o overflow: as gotas que transbordam */
-    if (tick(2, 13)) {
-        fire1(boss_px - 14 + (s16)(frame_count & 31) - 2, boss_py + 10, 64 - 12 + (u8)(frame_count & 7) * 3,
-              5, K_GOTA, F_GRAV);
-    }
-}
-
-static void phase_js(void) {
-    u8 p;
-    u16 t = phase_t;
-    /* tiros.forEach(mirar) */
-    if (tick(0, 80)) {
-        p = pick_target();
-        fan(boss_px, boss_py + 6, aim_at(boss_px, boss_py + 6, p), 4, 6, 16, K_REGRA, TGT(p));
-        boss_sound();
-    }
-    /* setInterval(atirar): o anel de promessas que para e depois parte */
-    if (tick(1, 110)) {
-        p = pick_target();
-        ring(boss_px, boss_py, 8, (u8)(t >> 2), 20, K_PROM, F_PROMISE | TGT(p));
-        boss_sound();
-    }
-    /* div.onmouseover: com o aluno embaixo, despeja uma coluna */
-    if ((t & 7) == 0) {
-        s16 d0 = (px[0] >> 4) - boss_px, d1 = (px[1] >> 4) - boss_px;
-        if (d0 < 0) d0 = -d0;
-        if (d1 < 0) d1 = -d1;
-        if (d0 < 14 || (nplayers == 2 && d1 < 14))
-            fire1(boss_px, boss_py + 12, 64, 22, K_GOTA, 0);
-    }
-    /* o leque de tags, de vez em quando */
-    if (tick(2, 150)) {
-        p = pick_target();
-        fan(boss_px, boss_py + 6, aim_at(boss_px, boss_py + 6, p), 5, 7, 14, K_TAGB, TGT(p));
-    }
-    /* setTimeout(explodir) */
-    if (t == 640) {
-        ring(boss_px, boss_py, 14, 0, 13, K_TAGB, 0);
-        boss_sound();
-    }
-}
-
-static u8 spiral_a;
-
-static void phase_elixir(void) {
-    u8 p;
-    u16 t = phase_t;
-    /* a furia: a espiral de pipes */
-    if (tick(0, 11)) {
-        fire1(boss_px, boss_py, spiral_a, 12, K_PIPE, 0);
-        fire1(boss_px, boss_py, spiral_a + 128, 12, K_PIPE, 0);
-        spiral_a += 13;
-    }
-    /* o anel de mensagens */
-    if (tick(1, 160)) {
-        ring(boss_px, boss_py, 12, spiral_a, 11, K_MSG, 0);
-        boss_sound();
-    }
-    /* o leque com que ele atrapalha */
-    if (tick(2, 95)) {
-        p = pick_target();
-        fan(boss_px, boss_py + 6, aim_at(boss_px, boss_py + 6, p), 3, 9, 15, K_TAGB, TGT(p));
-    }
-}
-
-static void phase_phoenix(void) {
-    u8 p;
-    u16 t = phase_t;
-    /* as penas de fogo, num leque para baixo */
-    if (tick(0, 44))
-        fan(boss_px, boss_py + 10, 64, 4, 12, 13, K_PENA, 0);
-    /* o broadcast do PubSub */
-    if (tick(1, 96)) {
-        ring(boss_px, boss_py, 8, (u8)(t >> 1), 10, K_MSG, 0);
-        boss_sound();
-    }
-    /* o renascimento */
-    if (tick(2, 250)) {
-        ring(boss_px, boss_py, 16, (u8)t, 12, K_PENA, 0);
-        boss_sound();
-    }
-    if (tick(3, 115)) {
-        p = pick_target();
-        fan(boss_px, boss_py + 6, aim_at(boss_px, boss_py + 6, p), 3, 9, 15, K_TAGB, TGT(p));
-    }
-}
-
-static void boss_update(void) {
-    u8 a;
-    ++boss_t;
-    switch (phase) {
-    case 2:  a = (u8)(boss_t >> 1); boss_px = 128 + ((costab[a] * 56) >> 7); break;
-    case 3:  a = (u8)boss_t; boss_px = 128 + ((costab[a] * 48) >> 7); break;
-    default: a = (u8)boss_t; boss_px = 128 + ((costab[a] * 76) >> 7); break;
-    }
-    boss_py = 46 + (costab[(u8)(boss_t << 1)] >> 5);
-    bossx = boss_px << 4;
-    bossy = (boss_py + 2) << 4;
-    if (phase_t < 70) return;          /* o anuncio da fase: ninguem atira ainda */
-    switch (phase) {
-    case 0: phase_css(); break;
-    case 1: phase_js(); break;
-    case 2: phase_elixir(); break;
-    default: phase_phoenix(); break;
-    }
-}
-
 /* ---- os alunos */
-static void spawn_shot(u8 p) {
+static void spawn_shot(u8 p, s16 dx) {
     u8 i = p ? 6 : 0, end = i + 6;
     for (; i < end; ++i) {
         if (!sa[i]) {
-            sx[i] = px[p];
+            sx[i] = px[p] + (dx << 4);
             sy[i] = py[p] - (10 << 4);
             sk[i] = p ? TA(T_DUVIDA2, A_DUVIDA2) : TA(T_DUVIDA1, A_DUVIDA1);
             sa[i] = p + 1;
@@ -749,6 +566,9 @@ static void player_update(u8 p) {
     s16 dx = 0, dy = 0, sp;
     focus[p] = (k & (K_L | K_R)) ? 1 : 0;
     sp = focus[p] ? 12 : 24;           /* 1,5 px por quadro; metade no foco */
+    if (p_freeze[p]) { sp = sp / 5; --p_freeze[p]; }
+    else if (p_slow[p]) { sp = (sp * 3) / 5; --p_slow[p]; }
+    if (p_elixir[p]) { sp += sp >> 2; --p_elixir[p]; }
     if (k & K_LEFT) dx = -sp;
     if (k & K_RIGHT) dx = sp;
     if (k & K_UP) dy = -sp;
@@ -767,27 +587,29 @@ static void player_update(u8 p) {
 
     if (fire_cd[p]) --fire_cd[p];
     if (nofire[p]) --nofire[p];
-    if ((k & K_B) && !fire_cd[p] && !nofire[p]) {
-        spawn_shot(p);
+    if ((k & K_B) && !fire_cd[p] && !nofire[p] && !p_freeze[p]) {
+        if (p_elixir[p]) {              /* o Elixir: as Duvidas saem em duas */
+            spawn_shot(p, -4);
+            spawn_shot(p, 4);
+        } else {
+            spawn_shot(p, 0);
+        }
         fire_cd[p] = 7;                /* PontoExtra::kEntreTiros = 0,12 s */
         if (p == 0 || !(frame_count & 1)) play(SFX_TIRO, (u8)p * 4);
     }
 
-    /* o Ponto Extra */
     if ((pad_new[p] & K_A) && extra[p]) {
         --extra[p];
         ++spent;
         hud_extras();
         play(SFX_PONTO_EXTRA, 3);
         if (nplayers == 1) {
-            /* sozinho: a onda dourada, e 1,5 s sem perguntar em troca da nota desses tiros */
-            start_wave(px[p] >> 4, py[p] >> 4);
+            start_wave(ppx(p), ppy(p));
             nofire[p] = 90;
             add_nota(12 * 48);
         } else {
-            /* em dupla: o escudo vai para o parceiro */
             pshield[p ^ 1] = 180;
-            fx_add(FX_SPARK, px[p ^ 1] >> 4, (py[p ^ 1] >> 4) - 14, TA(T_ESCUDO, A_ESCUDO), 20);
+            fx_add(FX_SPARK, ppx(p ^ 1), ppy(p ^ 1) - 14, TA(T_ESCUDO, A_ESCUDO), 20);
             if ((u16)(frame_count - last_extra[p ^ 1]) <= 30) {
                 start_wave(((px[0] + px[1]) >> 5), ((py[0] + py[1]) >> 5));
                 message(S_SINCRONIA, 1);
@@ -795,27 +617,14 @@ static void player_update(u8 p) {
             last_extra[p] = frame_count;
         }
     }
-    /* o sinal */
     if (nplayers == 2 && (pad_new[p] & (K_Y | K_X))) {
-        fx_add(FX_SINAL, px[p] >> 4, (py[p] >> 4) - 4, TA(T_ANEL, A_ANEL), 30);
+        fx_add(FX_SINAL, ppx(p), ppy(p) - 4, TA(T_ANEL, A_ANEL), 30);
         play(SFX_SINAL, 3);
     }
 
     if (inv[p]) --inv[p];
-    pcol[p] = inv[p] ? 0 : 1;
+    pcol[p] = (inv[p] || p_elixir[p]) ? 0 : 1;
     if (pshield[p]) --pshield[p];
-}
-
-static void take_hit(u8 p) {
-    sub_nota(nplayers == 1 ? 600 : 240);   /* kPerdaPorAcerto, repartido e aliviado em dupla */
-    if (hits_taken < 255) ++hits_taken;
-    phase_hit = 1;
-    inv[p] = 120;
-    pcol[p] = 0;
-    flash_r = 10;
-    flash_g = 0;
-    flash_b = 0;
-    play(SFX_DANO, 2);
 }
 
 static void process_events(void) {
@@ -823,16 +632,24 @@ static void process_events(void) {
     u16 f, raw;
     for (i = 0; i < (u8)(ev_n >> 1); ++i) {
         p = (u8)ev_a[i];
-        switch ((u8)ev_t[i]) {
+        evc_t = (u8)ev_t[i];
+        evc_a = p;
+        evc_b = ev_b[i];
+        evc_x = ev_x[i] >> 4;
+        evc_y = ev_y[i] >> 4;
+        evc_used = 0;
+        switch (evc_t) {
         case EV_BOSSHIT:
             raw = nplayers == 1 ? 48 : 24;          /* kGanhoPorAcerto, repartido */
             f = near_factor(p);
-            add_nota((raw * f) >> 8);
+            raw = (raw * f) >> 8;
+            if (p_elixir[p]) raw += raw >> 1;       /* o Elixir: cada acerto vale mais */
+            add_nota(raw);
             ++answered;
             ++team_hits;
             if (hr[p] < 250) ++hr[p];
             boss_flash = 3;
-            fx_add(FX_RISE, ev_x[i] >> 4, ev_y[i] >> 4,
+            fx_add(FX_RISE, evc_x, evc_y,
                    f >= 346 ? (p ? TA(T_RESP22, A_RESP22) : TA(T_RESP21, A_RESP21))
                             : (p ? TA(T_RESP2, A_RESP2) : TA(T_RESP1, A_RESP1)), 20);
             if (++star_cnt >= 80 && !star_on) {      /* PontoExtra::kAcertosParaCair */
@@ -843,21 +660,26 @@ static void process_events(void) {
             }
             break;
         case EV_PLAYERHIT:
-            take_hit(p);
+            b_event();
+            if (!evc_used) take_hit(p);
             break;
         case EV_DESTR:
-            tgt = (u8)ev_b[i];
-            fx_add(FX_SPARK, ev_x[i] >> 4, ev_y[i] >> 4, TA(T_BRILHO, A_BRILHO), 10);
+            b_event();
+            if (evc_used) break;
+            tgt = (u8)(evc_b >> 8);
+            fx_add(FX_SPARK, evc_x, evc_y, TA(T_BRILHO, A_BRILHO), 10);
             if (nplayers == 2 && tgt && tgt != p + 1) {
-                /* a cobertura: o projetil ia no parceiro - vale inteira */
                 add_nota(48);
                 ++covers;
-                fx_add(FX_HEART, px[tgt - 1] >> 4, (py[tgt - 1] >> 4) - 18,
+                fx_add(FX_HEART, ppx(tgt - 1), ppy(tgt - 1) - 18,
                        p ? TA(T_CORACAO2, A_CORACAO2) : TA(T_CORACAO1, A_CORACAO1), 40);
             } else {
                 add_nota(nplayers == 1 ? 48 : 24);
             }
             play(SFX_PECA, 2);
+            break;
+        default:
+            b_event();
             break;
         }
     }
@@ -873,10 +695,10 @@ static void star_update(void) {
         return;
     }
     for (p = 0; p < nplayers; ++p) {
-        dx = (px[p] >> 4) - star_x;
-        dy = (py[p] >> 4) - star_y;
+        dx = ppx(p) - star_x;
+        dy = ppy(p) - star_y;
         if (dx > -11 && dx < 11 && dy > -14 && dy < 14) {
-            if (extra[p] < 3) ++extra[p];     /* kMaximoDePontosExtras */
+            if (extra[p] < 3) ++extra[p];
             star_on = 0;
             hud_extras();
             play(SFX_PONTO_EXTRA, 3);
@@ -890,17 +712,17 @@ static void draw_battle(void) {
     u8 p, k;
     oam_begin();
     for (p = 0; p < nplayers; ++p)
-        if (focus[p]) spr((px[p] >> 4) - 4, (py[p] >> 4) - 4, TA(T_HITBOX, A_HITBOX), 0);
+        if (focus[p]) spr(ppx(p) - 4, ppy(p) - 4, TA(T_HITBOX, A_HITBOX), 0);
     if (nplayers == 2 && boss_on)
-        spr((px[target] >> 4) - 4, (py[target] >> 4) - 32, TA(T_MIRA, A_MIRA), 0);
+        spr(ppx(target) - 4, ppy(target) - 32, TA(T_MIRA, A_MIRA), 0);
     fx_draw();
     for (p = 0; p < nplayers; ++p) {
-        if (inv[p] && (inv[p] & 4)) continue;          /* pisca depois de apanhar */
-        draw_player(p, px[p] >> 4, py[p] >> 4, moving[p] ? (u8)((anim >> 3) & 3) : 0);
+        if (inv[p] && (inv[p] & 4)) continue;
+        draw_player(p, ppx(p), ppy(p), moving[p] ? (u8)((anim >> 3) & 3) : 0);
         if (pshield[p] && (pshield[p] > 40 || (pshield[p] & 4))) {
             for (k = 0; k < 6; ++k) {
                 u8 a = (u8)((k * 3 + (frame_count >> 2)) & 15);
-                spr((px[p] >> 4) - 4 + shield_dx[a], (py[p] >> 4) - 4 + shield_dy[a], TA(T_ESCUDO, A_ESCUDO), 0);
+                spr(ppx(p) - 4 + shield_dx[a], ppy(p) - 4 + shield_dy[a], TA(T_ESCUDO, A_ESCUDO), 0);
             }
         }
     }
@@ -914,19 +736,19 @@ static void draw_battle(void) {
             if (x > -8 && x < 256 && y > -8 && y < 224) spr(x, y, TA(T_BRILHO, A_BRILHO), 0);
         }
     }
-    if (boss_on) draw_boss(boss_px, boss_py, boss_flash ? 7 : 2);
+    if (boss_on || result) b_draw();
+    if (boss_on && !boss_hidden) draw_boss(boss_px, boss_py, boss_flash ? 7 : boss_pal);
     oam_finish();
 }
 
 static void start_phase(u8 ph) {
-    u8 i;
     phase = ph;
     phase_t = 0;
     phase_hit = 0;
-    for (i = 0; i < MAXB; ++i) bf[i] = 0;
+    kill_bullets();
     sec_left = 20;
     sec_frames = 0;
-    tm[0] = 30; tm[1] = 50; tm[2] = 10; tm[3] = 60;
+    b_phase();
     hud_phase();
     announce();
 }
@@ -953,15 +775,22 @@ static u8 pause_menu(void) {
 }
 
 static void battle_setup(void) {
+    u8 p;
     screen_off();
     clear_engine();
-    video_common();
-    arg0 = AS_CGRAM_BATTLE; cgram_load();
-    arg0 = AS_EDITOR; arg1 = 0x0000; vram_load();
-    arg0 = AS_EDITOR_MAP; arg1 = 0x5800; vram_load();
-    REG(0x212C) = 0x15;     /* BG1, BG3 e sprites */
-    clear_text();
+    video_common(boss_id ? AS_OBJ_ANDRE : AS_OBJ_LUCAS);
+    arg0 = boss_id ? AS_CG_ANDRE : AS_CG_LUCAS; cgram_load();
+    load(boss_id ? AS_ED_ANDRE : AS_ED_LUCAS, 0x0000);
+    load(boss_id ? AS_ED_ANDRE_MAP : AS_ED_LUCAS_MAP, 0x5800);
+    if (boss_id) {
+        load(AS_VETOR, 0x4000);
+        load(AS_VETOR_MAP, 0x5C00);
+    } else {
+        load(AS_DIV, 0x4000);
+    }
+    REG(0x212C) = 0x15;     /* BG1, BG3 e sprites; o chefe liga o BG2 quando quer */
     memset(fx_t, 0, sizeof fx_t);
+    memset(bg2_patch, 0, sizeof bg2_patch);
     nota = 0;
     hits_taken = 0;
     team_hits = answered = covers = spent = 0;
@@ -972,14 +801,15 @@ static void battle_setup(void) {
     boss_t = 0;
     msg_t = 0;
     result = 0;
+    boss_hidden = 0;
+    boss_pal = 2;
+    gain_mult = 256;
     extra[0] = extra[1] = 1;
     last_extra[0] = last_extra[1] = 0x8000;
-    for (anim = 0; anim < 2; ++anim) {
-        inv[anim] = 0;
-        fire_cd[anim] = 0;
-        nofire[anim] = 0;
-        focus[anim] = 0;
-        moving[anim] = 0;
+    for (p = 0; p < 2; ++p) {
+        inv[p] = fire_cd[p] = nofire[p] = focus[p] = moving[p] = 0;
+        p_slow[p] = p_freeze[p] = 0;
+        p_elixir[p] = 0;
     }
     anim = 0;
     if (nplayers == 1) {
@@ -993,6 +823,9 @@ static void battle_setup(void) {
     boss_on = 1;
     boss_px = 128;
     boss_py = 46;
+    bossx = boss_px << 4;
+    bossy = (boss_py + 2) << 4;
+    b_begin();
     start_phase(0);
     hud_nota();
     hud_extras();
@@ -1016,16 +849,18 @@ static void battle(void) {
                 break;
             }
         }
-        /* o editor rola devagar por tras */
         if (!(anim & 3)) --bg1_vofs;
 
         for (p = 0; p < nplayers; ++p) player_update(p);
         if (!result) {
-            boss_update();
+            ++boss_t;
+            b_update();
+            bossx = boss_px << 4;
+            bossy = (boss_py + 2) << 4;
             ++phase_t;
         }
         engine_update();
-        if (need_aim) resolve_promises();
+        if (need_aim) { evc_t = 0; b_event(); }   /* as promessas do Lucas */
         process_events();
         star_update();
 
@@ -1040,7 +875,6 @@ static void battle(void) {
             hr[0] >>= 1;
             hr[1] >>= 1;
         }
-
         if (hud_dirty) {
             hud_dirty = 0;
             hud_nota();
@@ -1067,8 +901,7 @@ static void battle(void) {
             if (phase < 2) {
                 start_phase(phase + 1);
             } else if (phase == 2) {
-                /* Nota::AposTerceiraFase */
-                if (nota >= 10000) {
+                if (nota >= 10000) {            /* Nota::AposTerceiraFase */
                     message(S_CHEIA, 1);
                     start_phase(3);
                 } else if (nota >= 6000) {
@@ -1084,13 +917,16 @@ static void battle(void) {
             }
             if (result) {
                 play(MUSICA_PARA, 0);
-                memset(bf, 0, sizeof bf);
+                kill_bullets();
                 clear_cols(29, 1, 2);
                 boss_on = 0;
+                t2_on = 0;
+                b_end();
                 play(result == 1 ? SFX_APROVADO : SFX_REPROVADO, 2);
             }
         }
     }
+    if (result == 3) b_end();
     fade_out();
     clear_engine();
 }
@@ -1105,20 +941,29 @@ static void stat_line(u8 y, const char* label, u16 v) {
 static void result_screen(void) {
     u8 rec = 0;
     u16 t = 0;
-    if (nota > best[nplayers - 1]) {
-        best[nplayers - 1] = nota;
+    if (nota > best[materia][nplayers - 1]) {
+        best[materia][nplayers - 1] = nota;
         store_save();
         rec = 1;
     }
     screen_off();
-    video_common();
-    arg0 = AS_CGRAM_TITLE; cgram_load();
-    arg0 = AS_CORREDOR; arg1 = 0x0000; vram_load();
-    arg0 = AS_CORREDOR_MAP; arg1 = 0x5800; vram_load();
+    video_common(boss_id ? AS_OBJ_ANDRE : AS_OBJ_LUCAS);
+    arg0 = AS_CG_TITLE; cgram_load();
+    load(AS_CORREDOR, 0x0000);
+    load(AS_CORREDOR_MAP, 0x5800);
     REG(0x212C) = 0x15;
-    clear_text();
-    txtc(3, 6, S_MATERIA);
-    txtc(4, 6, S_PROF);
+    ln_reset();
+    ln_add(mat_codigo[materia]);
+    ln_ch(' ');
+    ln_ch(CH_DOT);
+    ln_ch(' ');
+    ln_add(mat_nome[materia]);
+    txtc(3, 6, line);
+    ln_reset();
+    ln_add(S_PROF_);
+    ln_ch(' ');
+    ln_add(mat_prof[materia]);
+    txtc(4, 6, line);
     if (result == 1) txtc(7, 5, nplayers == 2 ? S_APROVADA : S_APROVADO);
     else txtc(7, 4, nplayers == 2 ? S_REPROVADA : S_REPROVADO);
     txtc(10, 0, S_NOTA_FINAL);
@@ -1151,11 +996,19 @@ static void result_screen(void) {
 
 /* ================================================================== */
 void main(void) {
+    u8 m;
     make_tables();
     load_save();
     for (;;) {
         nplayers = title();
-        battle();
-        if (result != 3) result_screen();
+        for (;;) {
+            m = grade();
+            if (m == 255) break;
+            materia = m;
+            grade_sel = m;
+            boss_id = mat_chefe[m];
+            battle();
+            if (result != 3) result_screen();
+        }
     }
 }
