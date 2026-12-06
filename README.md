@@ -14,6 +14,11 @@ Autor: Nathan da Silva Lopes
 Esta é uma reescrita do [projeto original](https://github.com/ufv-inf216/projeto-final-NathanLopes0),
 feito na disciplina INF 216.
 
+**Versão Super Nintendo (em desenvolvimento):** a pasta [`snes/`](snes/README.md) tem uma
+versão experimental do jogo para o SNES, com a prova de INF 321 contra o professor Lucas em modo
+solo e dupla. A ROM pronta roda em emulador ou em flash card (EverDrive, FXPAK Pro). Detalhes e o
+que ainda falta estão no [README dela](snes/README.md).
+
 ---
 
 ## Como jogar
