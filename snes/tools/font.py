@@ -1,7 +1,7 @@
-"""Fonte 5x7 desenhada a mao, maiusculas com os acentos do portugues.
+"""Fonte 5x7 desenhada a mao, com os acentos do portugues.
 
-O codigo de cada glifo e o do ASCII de 32 a 95; os acentos e simbolos vem de 96 em diante
-(ver EXTRA). O tile da fonte e codigo - 32.
+O codigo de cada glifo e o do ASCII de 32 a 126 (minusculas inclusive, para o codigo que aparece
+no jogo); os acentos e simbolos vem de 128 em diante (ver EXTRA). O tile da fonte e codigo - 32.
 """
 
 G = {}
@@ -95,9 +95,7 @@ g('◀', '...#.', '..##.', '.###.', '####.', '.###.', '..##.', '...#.')
 g('▲', '.....', '..#..', '.###.', '#####', '.....', '.....', '.....')
 g('▼', '.....', '#####', '.###.', '..#..', '.....', '.....', '.....')
 
-EXTRA = 'ÁÂÃÀÉÊÍÓÔÕÚÇ·★♥▶◀▲▼'
-
-# Minusculas: so para o fundo de codigo da batalha (nao entram na fonte do texto).
+# Minusculas e o resto do ASCII.
 LOWER = {}
 def lw(ch, *rows):
     assert len(rows) == 7 and all(len(r) == 5 for r in rows), ch
@@ -132,14 +130,35 @@ lw('z', '.....', '.....', '#####', '...#.', '..#..', '.#...', '#####')
 lw('{', '...##', '..#..', '..#..', '##...', '..#..', '..#..', '...##')
 lw('}', '##...', '..#..', '..#..', '...##', '..#..', '..#..', '##...')
 lw('|', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..')
-CHARS = [chr(c) for c in range(32, 96)] + list(EXTRA)
+
+lw('`', '.#...', '..#..', '.....', '.....', '.....', '.....', '.....')
+lw('~', '.....', '.....', '.#..#', '#.##.', '.....', '.....', '.....')
+lw('á', '...#.', '..#..', '.###.', '....#', '.####', '#...#', '.####')
+lw('â', '..#..', '.#.#.', '.###.', '....#', '.####', '#...#', '.####')
+lw('ã', '.#.#.', '#.#..', '.###.', '....#', '.####', '#...#', '.####')
+lw('à', '.#...', '..#..', '.###.', '....#', '.####', '#...#', '.####')
+lw('é', '...#.', '..#..', '.###.', '#...#', '#####', '#....', '.###.')
+lw('ê', '..#..', '.#.#.', '.###.', '#...#', '#####', '#....', '.###.')
+lw('í', '...#.', '..#..', '.....', '.##..', '..#..', '..#..', '.###.')
+lw('ó', '...#.', '..#..', '.....', '.###.', '#...#', '#...#', '.###.')
+lw('ô', '..#..', '.#.#.', '.....', '.###.', '#...#', '#...#', '.###.')
+lw('õ', '.#.#.', '#.#..', '.....', '.###.', '#...#', '#...#', '.###.')
+lw('ú', '...#.', '..#..', '.....', '#...#', '#...#', '#..##', '.##.#')
+lw('ç', '.....', '.....', '.####', '#....', '#....', '.####', '..##.')
+for _ch, _rows in LOWER.items():
+    G[_ch] = _rows
+G[chr(127)] = G[' ']
+
+EXTRA = 'ÁÂÃÀÉÊÍÓÔÕÚÇ·★♥▶◀▲▼áâãàéêíóôõúç'
+CHARS = [chr(c) for c in range(32, 128)] + list(EXTRA)
 CODE = {ch: (32 + i) for i, ch in enumerate(CHARS)}
+CODE[chr(127)] = 32
 
 
 def encode(s):
-    """Texto -> bytes do jogo (maiusculas)."""
+    """Texto -> bytes do jogo."""
     out = []
-    for ch in s.upper().replace('ç'.upper(), 'Ç'):
+    for ch in s:
         if ch not in CODE:
             raise KeyError(f'caractere sem glifo: {ch!r} em {s!r}')
         out.append(CODE[ch])

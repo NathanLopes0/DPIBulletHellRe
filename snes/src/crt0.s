@@ -49,12 +49,16 @@
 MAXB     = 72          ; projeteis do professor
 MAXS     = 12          ; Duvidas dos alunos
 MAXEV    = 16          ; eventos por quadro para o C
+DATABANK = $83         ; o banco das constantes do C (RODATA) - fica sempre no DB
 
 F_ALIVE   = $0001
 F_DESTR   = $0002
 F_PROMISE = $0004
 F_NEEDAIM = $0008
 F_GRAV    = $0010
+F_BIG     = $0020      ; 16x16
+F_HARMLESS = $0040     ; nao machuca (a tocha)
+F_SOLID   = $0080      ; nem a onda nem o escudo desfazem (gosmas, tochas)
 F_TGT1    = $0100      ; mirado no jogador 1
 F_TGT2    = $0200      ; mirado no jogador 2
 
@@ -62,14 +66,18 @@ EV_BOSSHIT = 1
 EV_PLAYERHIT = 2
 EV_DESTR = 3
 EV_SHIELD = 4
+EV_T2HIT = 5           ; o segundo alvo (a fenix, as cinzas)
 
 HB_PLAYER = 52         ; meio lado da caixa de colisao bala x aluno (12.4: 3,25 px)
+HB_BIG    = 112        ; o mesmo, com um 16x16 (7 px)
 HB_SHIELD = 208        ; 13 px
 SHOT_DY   = 96         ; 6 px por quadro
 BOSS_HW   = 176        ; 11 px
 BOSS_HH   = 304        ; 19 px
 SHOT_HX   = 96         ; Duvida x projetil destrutivel
 SHOT_HY   = 128
+SHOT_HXB  = 144        ; Duvida x destrutivel grande
+SHOT_HYB  = 160
 
 ; ---------------------------------------------------------------- variaveis
 .segment "BSS"
@@ -84,6 +92,7 @@ SHOT_HY   = 128
 .export _sp_x, _sp_y, _sp_ang, _sp_spd, _sp_kind, _sp_flags, _sp_ret
 .export _aim_x0, _aim_y0, _aim_x1, _aim_y1, _aim_ret
 .export _ox, _oy, _ot, _osz, _sfx_id, _sfx_ch, _save_buf, _bullet_count
+.export _t2_on, _t2x, _t2y, _t2hw, _t2hh, _bg2_patch, _bg2_dirty, _cg_buf, _cg_index, _cg_len, _cg_dirty
 
 _frame_count: .res 2
 _lag_frames:  .res 2
@@ -159,7 +168,21 @@ _osz: .res 2
 _sfx_id: .res 2
 _sfx_ch: .res 2
 sfx_cnt: .res 2
-_save_buf: .res 32
+_save_buf: .res 80
+_t2_on: .res 2            ; o segundo alvo das Duvidas (12.4 e meias larguras)
+_t2x:   .res 2
+_t2y:   .res 2
+_t2hw:  .res 2
+_t2hh:  .res 2
+_bg2_patch: .res 16*10*2  ; o canto do mapa do BG2 (a <div>), 16x10
+_bg2_dirty: .res 2
+_cg_buf:   .res 32        ; cores para a CGRAM no proximo vblank
+_cg_index: .res 2
+_cg_len:   .res 2
+_cg_dirty: .res 2
+hb:     .res 2
+dhx:    .res 2
+dhy:    .res 2
 
 ; temporarios do motor
 dlist:  .res 32
@@ -185,9 +208,9 @@ reset:
         jml f:$800000 + fast_reset   ; FastROM: roda no banco $80
 fast_reset:
         A8
-        lda #$80
+        lda #DATABANK
         pha
-        plb                     ; DB = $80 (RAM baixa, registradores e ROM)
+        plb                     ; DB = $83: RAM baixa, registradores e os dados (RODATA)
         lda #$8F
         sta $2100               ; tela apagada
         stz $4200
@@ -393,7 +416,7 @@ nmi_fast:
         phb
         phd
         A8
-        lda #$80
+        lda #DATABANK
         pha
         plb
         A16
@@ -469,6 +492,65 @@ nmi_fast:
         bne @row
 @nobg3:
         A8
+        ; o canto do BG2 (a <div>): 10 linhas de 16 palavras em $5C00
+        lda _bg2_dirty
+        beq @nobg2
+        stz _bg2_dirty
+        lda #$80
+        sta $2115
+        lda #$01
+        sta $4300
+        lda #$18
+        sta $4301
+        lda #$80
+        sta $4304
+        ldx #0
+@b2:    A16
+        txa
+        asl a
+        asl a
+        asl a
+        asl a
+        asl a                   ; linha * 32
+        clc
+        adc #$5C00
+        sta $2116
+        txa
+        asl a
+        asl a
+        asl a
+        asl a
+        asl a                   ; linha * 32 bytes
+        clc
+        adc #.loword(_bg2_patch)
+        sta $4302
+        lda #32
+        sta $4305
+        A8
+        lda #$01
+        sta $420B
+        inx
+        cpx #10
+        bne @b2
+@nobg2:
+        ; cores pedidas pelo C
+        lda _cg_dirty
+        beq @nocg
+        stz _cg_dirty
+        lda _cg_index
+        sta $2121
+        stz $4300
+        lda #$22
+        sta $4301
+        ldx #.loword(_cg_buf)
+        stx $4302
+        lda #$80
+        sta $4304
+        ldx _cg_len
+        stx $4305
+        lda #$01
+        sta $420B
+@nocg:
         ; rolagem
         lda _bg1_hofs
         sta $210D
@@ -667,7 +749,7 @@ _bg3_upload:
 .export _sram_read, _sram_write
 _sram_read:
         AXY16
-        ldx #30
+        ldx #78
 @l:     lda f:$700000,x
         sta _save_buf,x
         dex
@@ -676,7 +758,7 @@ _sram_read:
         RET8
 _sram_write:
         AXY16
-        ldx #30
+        ldx #78
 @l:     lda _save_buf,x
         sta f:$700000,x
         dex
@@ -813,7 +895,11 @@ _oam_finish:
 .a16
 .i16
 put_small_b:
-        lda _by,x
+        lda _bf,x
+        bit #F_BIG
+        beq :+
+        jmp put_big_b
+:       lda _by,x
         jsr asr4
         sec
         sbc #4
@@ -891,7 +977,72 @@ put_hi: lda tmp1
         iny
         rts
 
+; o mesmo, 16x16 (grande): canto = centro - 8, liga o bit de tamanho
+put_big_b:
+        lda _by,x
+        jsr asr4
+        sec
+        sbc #8
+        cmp #224
+        bcc @yok
+        cmp #$FFF0
+        bcs @yok
+        rts
+@yok:   sta tmp0
+        lda _bx,x
+        jsr asr4
+        sec
+        sbc #8
+        sta tmp1
+        A8
+        lda tmp0
+        xba
+        lda tmp1
+        A16
+        sta _oam,y
+        lda _bk,x
+        sta _oam+2,y
+        phx
+        lda #2                  ; tamanho
+        sta wr16
+        lda tmp1
+        and #$0100
+        beq :+
+        lda #3
+        sta wr16
+:       tya
+        lsr a
+        lsr a
+        pha
+        and #$0003
+        tax
+        lda wr16
+@sh:    dex
+        bmi @shd
+        asl a
+        asl a
+        bra @sh
+@shd:   sta tmp0
+        pla
+        lsr a
+        lsr a
+        tax
+        A8
+        lda _oam+512,x
+        ora tmp0
+        sta _oam+512,x
+        A16
+        plx
+        iny
+        iny
+        iny
+        iny
+        rts
+
+.pushseg
+.segment "RODATA"
 himask: .byte 1, 4, 16, 64, 0
+.popseg
 
 ; A >>= 4 com sinal
 .a16
@@ -1136,6 +1287,11 @@ _engine_update:
         bne @alive
         jmp @bnext
 @alive: inc _bullet_count
+        ldy #HB_PLAYER
+        bit #F_BIG
+        beq :+
+        ldy #HB_BIG
+:       sty hb
         bit #F_PROMISE|F_GRAV
         beq @move
         bit #F_GRAV
@@ -1210,6 +1366,9 @@ _engine_update:
         iny
         sty dcount
 @nod:
+        lda _bf,x
+        bit #F_SOLID
+        bne @nowave
         ; a onda dourada
         lda _wave_r
         beq @nowave
@@ -1246,9 +1405,17 @@ _engine_update:
         inc _wave_cleared
         jmp @kill
 @nowave:
+        lda _bf,x
+        bit #F_HARMLESS
+        beq :+
+        jmp @bnext
+:
         ; os alunos (0 e 1)
         ldy #0
-@pl:    lda _pshield,y
+@pl:    lda _bf,x
+        bit #F_SOLID
+        bne @noshield
+        lda _pshield,y
         beq @noshield
         lda _bx,x
         sec
@@ -1277,7 +1444,7 @@ _engine_update:
         bpl :+
         eor #$FFFF
         inc a
-:       cmp #HB_PLAYER
+:       cmp hb
         bcs @pnext
         lda _by,x
         sec
@@ -1285,7 +1452,7 @@ _engine_update:
         bpl :+
         eor #$FFFF
         inc a
-:       cmp #HB_PLAYER
+:       cmp hb
         bcs @pnext
         ; atingiu: o C decide o resto
         lda #0
@@ -1294,7 +1461,7 @@ _engine_update:
         lda tmp2
         lsr a
         sta tmp2
-        PUSH_EV #EV_PLAYERHIT, tmp2, #0, {_bx,x}, {_by,x}
+        PUSH_EV #EV_PLAYERHIT, tmp2, {_bk,x}, {_bx,x}, {_by,x}
         jmp @kill
 @pnext: iny
         iny
@@ -1350,7 +1517,32 @@ _engine_update:
         PUSH_EV #EV_BOSSHIT, tmp2, #0, {_sx,x}, {_sy,x}
 @sfree: stz _sa,x
         jmp @snext
-@nob:   ; projeteis destrutiveis
+@nob:   ; o segundo alvo
+        lda _t2_on
+        beq @not2
+        lda _sx,x
+        sec
+        sbc _t2x
+        bpl :+
+        eor #$FFFF
+        inc a
+:       cmp _t2hw
+        bcs @not2
+        lda _sy,x
+        sec
+        sbc _t2y
+        bpl :+
+        eor #$FFFF
+        inc a
+:       cmp _t2hh
+        bcs @not2
+        lda _sa,x
+        dec a
+        sta tmp2
+        PUSH_EV #EV_T2HIT, tmp2, #0, {_sx,x}, {_sy,x}
+        stz _sa,x
+        jmp @snext
+@not2:  ; projeteis destrutiveis
         ldy #0
 @dl:    cpy dcount
         bcc :+
@@ -1362,13 +1554,24 @@ _engine_update:
         jmp @dskip
 :
         tay
-        lda _sx,x
+        lda #SHOT_HX
+        sta dhx
+        lda #SHOT_HY
+        sta dhy
+        lda _bf,y
+        bit #F_BIG
+        beq :+
+        lda #SHOT_HXB
+        sta dhx
+        lda #SHOT_HYB
+        sta dhy
+:       lda _sx,x
         sec
         sbc _bx,y
         bpl :+
         eor #$FFFF
         inc a
-:       cmp #SHOT_HX
+:       cmp dhx
         bcs @dskip
         lda _sy,x
         sec
@@ -1376,12 +1579,15 @@ _engine_update:
         bpl :+
         eor #$FFFF
         inc a
-:       cmp #SHOT_HY
+:       cmp dhy
         bcs @dskip
         ; derrubou
         lda _bf,y
-        xba
-        and #$0003              ; alvo: 1 ou 2 (0 = ninguem)
+        and #$0300              ; alvo << 8 | indice do projetil
+        sta tmp1
+        tya
+        lsr a
+        ora tmp1
         sta tmp1
         lda #0
         sta _bf,y
@@ -1428,7 +1634,7 @@ asr3:   cmp #$8000
         .byte "DPI BULLET HELL      "   ; 21 bytes
         .byte $30               ; LoROM + FastROM
         .byte $02               ; ROM + RAM + bateria
-        .byte $08               ; 256 KB
+        .byte $09               ; 512 KB
         .byte $01               ; 2 KB de SRAM
         .byte $01               ; NTSC
         .byte $00

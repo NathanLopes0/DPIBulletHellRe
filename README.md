@@ -15,9 +15,9 @@ Esta é uma reescrita do [projeto original](https://github.com/ufv-inf216/projet
 feito na disciplina INF 216.
 
 **Versão Super Nintendo (em desenvolvimento):** a pasta [`snes/`](snes/README.md) tem uma
-versão experimental do jogo para o SNES, com a prova de INF 321 contra o professor Lucas em modo
-solo e dupla. A ROM pronta roda em emulador ou em flash card (EverDrive, FXPAK Pro). Detalhes e o
-que ainda falta estão no [README dela](snes/README.md).
+versão experimental do jogo para o SNES, com a grade do curso e duas provas, INF 110 (André) e
+INF 321 (Lucas), em modo solo e dupla. A ROM pronta roda em emulador ou em flash card (EverDrive,
+FXPAK Pro). Detalhes e o que ainda falta estão no [README dela](snes/README.md).
 
 ---
 
