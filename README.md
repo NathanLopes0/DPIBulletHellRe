@@ -19,6 +19,12 @@ versão experimental do jogo para o SNES, com a grade do curso e duas provas, IN
 INF 321 (Lucas), em modo solo e dupla. A ROM pronta roda em emulador ou em flash card (EverDrive,
 FXPAK Pro). Detalhes e o que ainda falta estão no [README dela](snes/README.md).
 
+<p align="center">
+  <img src="snes/docs/prints/02-grade.png" width="32%" alt="A grade do curso na versão SNES">
+  <img src="snes/docs/prints/03-andre-condicionais.png" width="32%" alt="A prova do André na versão SNES">
+  <img src="snes/docs/prints/10-lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
+</p>
+
 ---
 
 ## Como jogar
