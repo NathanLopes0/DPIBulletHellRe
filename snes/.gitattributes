@@ -1,0 +1,4 @@
+*.sfc binary
+*.s   text eol=lf
+*.c   text eol=lf
+*.py  text eol=lf

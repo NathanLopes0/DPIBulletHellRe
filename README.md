@@ -14,6 +14,17 @@ Autor: Nathan da Silva Lopes
 Esta é uma reescrita do [projeto original](https://github.com/ufv-inf216/projeto-final-NathanLopes0),
 feito na disciplina INF 216.
 
+**Versão Super Nintendo (em desenvolvimento):** a pasta [`snes/`](snes/README.md) tem uma
+versão experimental do jogo para o SNES, com a grade do curso e duas provas, INF 110 (André) e
+INF 321 (Lucas), em modo solo e dupla. A ROM pronta roda em emulador ou em flash card (EverDrive,
+FXPAK Pro). Detalhes e o que ainda falta estão no [README dela](snes/README.md).
+
+<p align="center">
+  <img src="snes/docs/prints/02-grade.png" width="32%" alt="A grade do curso na versão SNES">
+  <img src="snes/docs/prints/03-andre-condicionais.png" width="32%" alt="A prova do André na versão SNES">
+  <img src="snes/docs/prints/10-lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
+</p>
+
 ---
 
 ## Como jogar
