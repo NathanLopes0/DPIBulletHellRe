@@ -502,25 +502,32 @@ void Ferreira::AtualizarAbertura(const float te) {
     using namespace HudHostil;
     FaixaDaNota* faixa = Faixa();
     const Vector2 placa = faixa ? faixa->LugarDoNumero() : Vector2(Campo().x + Campo().w / 2.0f, Campo().y + Campo().h);
-    // Uma vez por luta: se a fase 1 voltar (o ciclo das fases), a nota ja foi reescrita.
-    if (mNotaEditada) {
-        if (faixa) faixa->EsconderNumero(false);
+    // Uma vez por luta: se a fase 1 voltar (o ciclo das fases), a nota ja foi reescrita e o golpe, dado.
+    if (mGolpeDado) {
+        if (faixa) {
+            faixa->EsconderNumero(false);
+            faixa->MostrarNoLugar(std::nullopt);
+        }
         return;
     }
     if (mNotaAntesDaEdicao < 0.0f) mNotaAntesDaEdicao = Nota();
     const NumeroDaAbertura n = NumeroEm(te, placa, GetPosition(), mNotaAntesDaEdicao);
 
     if (n.momento == Momento::Devolvido) {
-        // O numero novo encaixa na placa: dali em diante, a nota e 15.
-        mNotaEditada = true;
-        if (Battle* b = Batalha()) {
-            b->DefinirNota(kNotaDaAbertura);
-            b->Faiscar(placa, Hud::Faisca::Coleta);
+        if (!mNotaEditada) {
+            // O 100 encaixa na placa: ela fica dourada, e o teste final acende - a prova final vem.
+            // A conta nao muda: o golpe derruba o 100 antes de ela o ter.
+            mNotaEditada = true;
+            if (Battle* b = Batalha()) {
+                b->DesbloquearAFinal();
+                b->Faiscar(placa, Hud::Faisca::Coleta);
+            }
+            mClarao = 0.2f;
+            mCorDoClarao = kOuro;
+            SomDoDisparo();
         }
         if (faixa) faixa->EsconderNumero(false);
-        mClarao = 0.2f;
-        mCorDoClarao = kMagenta;
-        SomDoDisparo();
+        AtualizarGolpe(te);
         return;
     }
     if (faixa) faixa->EsconderNumero(n.momento != Momento::NaPlaca || Aceso(te, 0.08f));
@@ -552,6 +559,68 @@ void Ferreira::AtualizarAbertura(const float te) {
     // O fio: o professor puxa o numero da HUD ate ele, e o empurra de volta.
     if (n.momento == Momento::Indo || n.momento == Momento::Voltando || n.momento == Momento::NaPlaca) {
         Tracejada(GetPosition() + Vector2(0.0f, 40.0f), n.onde, kMagenta, 10.0f);
+    }
+}
+
+void Ferreira::AtualizarGolpe(const float te) {
+    using namespace HudHostil;
+    const GolpeDaAbertura g = GolpeEm(te);
+    FaixaDaNota* faixa = Faixa();
+    if (faixa) faixa->MostrarNoLugar(g.momento == MomentoDoGolpe::Feito ? std::nullopt : std::optional<float>(g.numero));
+    const Vector2 mao = GetPosition() + Vector2(26.0f, 18.0f);
+    const std::vector<Player*> alunos = Jogadores();
+
+    if (g.momento == MomentoDoGolpe::Mirando) {
+        // A mira fecha em cada aluno e nao o larga: anda com ele, e pisca mais depressa no fim.
+        const float raio = Mistura(96.0f, 24.0f, g.u * g.u);
+        const bool aceso = Aceso(te, g.u < 0.6f ? 0.12f : 0.05f);
+        for (const Player* a : alunos) {
+            const Vector2 alvo = a->GetPosition();
+            Tracejada(mao, alvo, kMagentaFraco, 9.0f);
+            if (!aceso) continue;
+            Circulo(alvo, raio, kMagenta, 28);
+            Circulo(alvo, raio * 0.55f, kMagentaFraco, 20);
+            for (const Vector2 d : {Vector2(1.0f, 0.0f), Vector2(-1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(0.0f, -1.0f)}) {
+                Linha(alvo + d * (raio + 4.0f), alvo + d * (raio + 22.0f), kMagenta);
+            }
+        }
+        // E o professor carrega: um anel que encolhe na mao dele.
+        Circulo(mao, Mistura(40.0f, 6.0f, g.u), SDL_Color{255, 240, 255, 230}, 18);
+        return;
+    }
+    if (g.momento == MomentoDoGolpe::Raio) {
+        // O raio: grosso, magenta com o miolo branco, e a ponta chega no aluno onde quer que ele va.
+        for (const Player* a : alunos) {
+            const Vector2 alvo = a->GetPosition();
+            const Vector2 ponta = mao + (alvo - mao) * std::min(1.0f, g.u * 1.6f);
+            Vector2 lado = alvo - mao;
+            lado = lado.Length() > 0.01f ? Vector2(-lado.y, lado.x) * (1.0f / lado.Length()) : Vector2(1.0f, 0.0f);
+            for (int k = -4; k <= 4; ++k) {
+                const Vector2 o = lado * static_cast<float>(k) * 1.5f;
+                Linha(mao + o, ponta + o, std::abs(k) <= 1 ? SDL_Color{255, 250, 255, 255} : kMagenta);
+            }
+            Circulo(ponta, 14.0f, SDL_Color{255, 250, 255, 240}, 14);
+        }
+        return;
+    }
+    if (g.momento == MomentoDoGolpe::Caindo || g.momento == MomentoDoGolpe::Feito) {
+        if (!mGolpeAplicado) {
+            // O impacto: nao e um acerto sofrido - nao conta para a nota cheia nem tira a fase limpa.
+            mGolpeAplicado = true;
+            if (Battle* b = Batalha()) {
+                for (Player* a : alunos) b->GolpearSemContar(*a, kNotaDoGolpe);
+            }
+            mClarao = 0.3f;
+            mCorDoClarao = SDL_Color{255, 240, 255, 255};
+            SomDoDisparo();
+        }
+        // A onda do impacto, que se abre em volta de cada aluno.
+        if (g.momento == MomentoDoGolpe::Caindo) {
+            for (const Player* a : alunos) {
+                Circulo(a->GetPosition(), Mistura(20.0f, 150.0f, g.u), SDL_Color{255, 60, 230, static_cast<Uint8>(220.0f * (1.0f - g.u))}, 32);
+            }
+        }
+        if (g.momento == MomentoDoGolpe::Feito) mGolpeDado = true;
     }
 }
 

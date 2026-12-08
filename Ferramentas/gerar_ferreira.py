@@ -24,7 +24,11 @@ folha: no campo, ela e a da HUD, de verdade.
   DPIBHFerreiraSave       34x34    Save Foge Persegue: o disquete do save, vivo
   DPIBHFerreiraBotoes     64x40    Esperar Fechar
   DPIBHFerreiraBugs       32x32    Bug (um besouro visto de cima; dois quadros: as patas mexem)
-  DPIBHFerreiraBlocos     28x28    Bloco (um tijolo de uma linha dos creditos)
+  DPIBHFerreiraBarreiras  24x24    Barreira Rachada Quebrando: um bloco das barreiras da frota, inteiro e
+                                   gasto pelos tiros
+  DPIBHFerreiraLetras     32x32    uma letra dos creditos por quadro, branca ("L65", pelo codigo do
+                                   caractere) e dourada ("O65", a do obrigado): os glifos de
+                                   Lancamento::kGlifos, na mesma ordem
   DPIBHFerreiraNotas      16x16    Vermelha Laranja Amarela Verde Ciano Azul Roxa Rosa: um "pixel" das
                                    notas musicais da etapa da musica, em relevo (a nota e feita deles)
 
@@ -314,21 +318,76 @@ def bug(quadro):
     return im
 
 
-# ---- Os blocos dos creditos (28 x 28) -------------------------------------------------
+# ---- As barreiras da frota (24 x 24) ---------------------------------------------------
 
-CW = 28
+BW = 24
+BARREIRAS = ["Barreira", "Rachada", "Quebrando"]
 
 
-def bloco():
-    im = Image.new("RGBA", (CW, CW), (0, 0, 0, 0))
+def barreira(nome):
+    """Um bloco verde de fliperama, que racha a cada tiro que leva."""
+    im = Image.new("RGBA", (BW, BW), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 3, CW - 1, CW - 4], fill=(34, 34, 48, 255))
-    d.rectangle([1, 5, CW - 2, CW - 6], fill=(226, 228, 238, 255))
-    d.line([(0, 3), (CW - 1, 3)], fill=(120, 124, 150, 255))
-    d.line([(0, CW - 4), (CW - 1, CW - 4)], fill=(120, 124, 150, 255))
-    d.rectangle([11, 0, 16, 2], fill=(34, 34, 48, 255))
-    d.rectangle([11, CW - 3, 16, CW - 1], fill=(34, 34, 48, 255))
+    verde, luz, sombra = (90, 230, 120, 255), (170, 255, 190, 255), (30, 110, 60, 255)
+    d.rectangle([1, 1, BW - 2, BW - 2], fill=verde, outline=sombra)
+    d.line([(2, 2), (BW - 3, 2)], fill=luz)
+    d.line([(2, 2), (2, BW - 3)], fill=luz)
+    # Os pixels do fliperama: uma grade de quadradinhos mais escuros.
+    for y in range(5, BW - 3, 6):
+        for x in range(5, BW - 3, 6):
+            d.rectangle([x, y, x + 1, y + 1], fill=sombra)
+    furos = {"Barreira": [], "Rachada": [(4, 14, 9, 21), (15, 3, 20, 7)],
+             "Quebrando": [(3, 12, 11, 22), (13, 2, 21, 9), (14, 15, 20, 21), (2, 2, 6, 6)]}[nome]
+    for x0, y0, x1, y1 in furos:
+        d.rectangle([x0, y0, x1, y1], fill=(0, 0, 0, 0))
+    if nome != "Barreira":
+        d.line([(6, 6), (12, 12), (10, 18)], fill=sombra)
     return im
+
+
+# ---- As letras dos creditos (32 x 32) ---------------------------------------------------
+
+LW = 32
+# Os mesmos de Lancamento::kGlifos (JogosDigitais.h), na mesma ordem.
+GLIFOS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÁÉÍÓÚÂÊÔÃÕÇ+,.-·"
+DOURADO = (255, 214, 90, 255)
+
+
+def letra(ch, cor):
+    """A letra na fonte da HUD (Saira), sem meio-tom - pixel cheio ou nada -, com o contorno escuro."""
+    f = fonte(26, negrito=True)
+    masc = Image.new("L", (LW, LW), 0)
+    d = ImageDraw.Draw(masc)
+    caixa = d.textbbox((0, 0), ch, font=f)
+    x = (LW - (caixa[2] - caixa[0])) // 2 - caixa[0]
+    # Todas na mesma linha de base, a da maiuscula sem acento: a virgula e o ponto ficam embaixo,
+    # o acento sobe e a cedilha desce, como na linha de texto.
+    h = d.textbbox((0, 0), "H", font=f)
+    y = (LW - (h[3] - h[1])) // 2 - h[1]
+    y = max(y, 2 - caixa[1])
+    y = min(y, LW - 3 - caixa[3])
+    d.text((x, y), ch, font=f, fill=255)
+    cheio = [[masc.getpixel((i, j)) >= 120 for i in range(LW)] for j in range(LW)]
+    im = Image.new("RGBA", (LW, LW), (0, 0, 0, 0))
+    px = im.load()
+    for j in range(LW):
+        for i in range(LW):
+            if cheio[j][i]:
+                continue
+            perto = any(0 <= j + b < LW and 0 <= i + a < LW and cheio[j + b][i + a]
+                        for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2) if abs(a) + abs(b) <= 2)
+            if perto:
+                px[i, j] = (14, 12, 30, 255)
+    for j in range(LW):
+        for i in range(LW):
+            if cheio[j][i]:
+                # Um degrau de luz em cima, como as letras de fliperama.
+                px[i, j] = cor if j >= LW // 2 else tuple(min(255, c + 20) for c in cor[:3]) + (255,)
+    return im
+
+
+def letras():
+    return [letra(ch, TINTA) for ch in GLIFOS] + [letra(ch, DOURADO) for ch in GLIFOS]
 
 
 # ---- Os pixels das notas da musica (16 x 16) -------------------------------------------
@@ -415,7 +474,9 @@ def animacoes():
         "Save": {nome: [i] for i, nome in enumerate(SAVE)},
         "Botoes": {nome: [i] for i, nome in enumerate(BOTOES)},
         "Bugs": {"Bug": [0, 1]},
-        "Blocos": {"Bloco": [0]},
+        "Barreiras": {nome: [i] for i, nome in enumerate(BARREIRAS)},
+        "Letras": dict([("L%d" % ord(ch), [i]) for i, ch in enumerate(GLIFOS)] +
+                       [("O%d" % ord(ch), [len(GLIFOS) + i]) for i, ch in enumerate(GLIFOS)]),
         "Notas": {nome: [i] for i, nome in enumerate(NOTAS)},
     }
 
@@ -428,7 +489,8 @@ FOLHAS = {
     "Save": lambda: grava_tira([save(n) for n in SAVE], "DPIBHFerreiraSave", SW, SW, len(SAVE)),
     "Botoes": lambda: grava_tira([botao(n) for n in BOTOES], "DPIBHFerreiraBotoes", QW, QH, len(BOTOES)),
     "Bugs": lambda: grava_tira([bug(0), bug(1)], "DPIBHFerreiraBugs", GW, GW, 2),
-    "Blocos": lambda: grava_tira([bloco()], "DPIBHFerreiraBlocos", CW, CW, 1),
+    "Barreiras": lambda: grava_tira([barreira(n) for n in BARREIRAS], "DPIBHFerreiraBarreiras", BW, BW, len(BARREIRAS)),
+    "Letras": lambda: grava_tira(letras(), "DPIBHFerreiraLetras", LW, LW, len(GLIFOS)),
     "Notas": lambda: grava_tira([nota(n) for n in NOTAS], "DPIBHFerreiraNotas", NW, NW, len(NOTAS)),
 }
 

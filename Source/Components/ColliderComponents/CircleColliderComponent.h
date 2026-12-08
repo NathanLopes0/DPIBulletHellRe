@@ -19,8 +19,15 @@ public:
     [[nodiscard]] const Vector2& GetCenter() const;
     [[nodiscard]] bool Intersect(const CircleColliderComponent& b) const;
 
+    /// O centro do circulo fica a 'deslocamento' do dono, e nao em cima dele: a hitbox que descola do
+    /// desenho (o lancamento do Lucas Ferreira). Zero, o de sempre.
+    void DefinirDeslocamento(const Vector2& deslocamento) { mDeslocamento = deslocamento; }
+    [[nodiscard]] const Vector2& Deslocamento() const { return mDeslocamento; }
+
 private:
     float mRadius;
+    Vector2 mDeslocamento = Vector2::Zero;
+    mutable Vector2 mCentro = Vector2::Zero;
 };
 
 #endif // DPIBULLETHELLRE_CIRCLECOLLIDERCOMPONENT_H.

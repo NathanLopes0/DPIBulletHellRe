@@ -94,7 +94,7 @@ namespace {
                                                 // fisica, as regras e o lancamento.
                                                 "abertura", "inimigo", "olho", "poder", "tiro", "espinho", "lanca",
                                                 "bloco", "fagulha", "retorno", "sprite", "colisor", "disquete",
-                                                "botao", "credito", "vermelho", "azul", "nota",
+                                                "botao", "barreira", "vermelho", "azul", "nota",
                                                 // O professor generico do tutorial: o tiro mirado e a
                                                 // chuva cheia (a chuva e o anel ja existiam); e, no da
                                                 // dupla, a garoa e a chuva vermelha do fio.

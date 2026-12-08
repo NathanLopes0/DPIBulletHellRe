@@ -73,8 +73,10 @@ namespace Nota {
         VaiParaFinal   ///< a batalha continua na StateFinal
     };
 
-    /// Para onde a batalha vai quando a terceira fase termina.
-    Desfecho AposTerceiraFase(float nota);
+    /// Para onde a batalha vai quando a terceira fase termina. 'finalDesbloqueada': a prova final ja
+    /// foi garantida antes (a nota do Lucas Ferreira, que esteve em 100 na abertura): ela vem, seja
+    /// qual for a nota.
+    Desfecho AposTerceiraFase(float nota, bool finalDesbloqueada = false);
 
     /// O maior valor que a nota pode atingir com este tanto de dano.
     float TetoCom(int acertosSofridos);

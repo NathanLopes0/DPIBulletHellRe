@@ -939,17 +939,21 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
   ache o alvo, atire nele, e a fita abre ali.
 - **Lucas Ferreira — INF 216, a optativa secreta.** Projeto e Implementação de
   Jogos Digitais — a batalha mais difícil do jogo, e a mais longa:
-  cada fase dura 40 s, o dobro das outras — a da interface, com a câmera, 50 s;
-  a das regras, 48 s; o lançamento, com os créditos, 51 s — (e cada acerto
+  cada fase dura 40 s, o dobro das outras — a da interface, com a câmera e a
+  música, 82 s; a das regras, 48 s; o lançamento, com os créditos, 56 s — (e cada acerto
   nele vale um pouco mais que a metade, para a nota andar no ritmo de sempre
   enquanto o perigo dura o dobro). Ele não ensina matéria: **mexe nos sistemas do próprio jogo**,
   nas peças que até ali eram só a interface e as regras de sempre.
   A prova começa com ele mostrando **quem manda no jogo**: antes de qualquer
   tiro, o número da sua nota treme na placa da HUD e sai dela — a placa fica
   vazia —, puxado por um fio até o professor; na frente dele, o número é
-  **reescrito**, dígito a dígito, de 40 até **15**, com o cursor piscando, e
-  volta para a placa. A INF 216 começa com 15 de nota, e só então a luta
-  começa. Depois, na **interface**, ele
+  **reescrito**, dígito a dígito, de 40 até **100**, com o cursor piscando, e
+  volta para a placa — dourado, com a placa do TESTE FINAL acesa. Dura meio
+  segundo: ele mira, uma retícula se fecha em você, e um raio que não dá para
+  escapar derruba o 100 para **20**, o número despencando na placa. Esse golpe
+  não conta entre os dois acertos que se pode tomar antes de perder o 100 — e,
+  como a nota esteve em 100, a **prova final fica desbloqueada**: a INF 216
+  sempre termina nela, com a nota que for. Só então a luta começa. Depois, na **interface**, ele
   **arranca a barra da nota da HUD**: a barra de verdade treme no rodapé, voa
   campo acima (o lugar dela fica vazio, só o contorno) e varre o campo cheia
   até a **sua** nota, com o número junto. Ela continua sendo a nota — acertar o
@@ -1062,30 +1066,39 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
   seu o faz **engasgar** (o drive lendo, um arco que gira): atirar sem parar faz
   o save andar aos trancos. O tiro segura também o save que te persegue. Depois
   de cada load, um save novo.
-  O exame é o **lançamento**, e o jogo sai com bugs: primeiro a **hitbox**
-  descola — o desenho de cada tiro vira enfeite, e o modo debug mostra o
-  círculo verde que machuca de verdade, que se afasta e gira em volta do
-  desenho. Depois o jogo **trava** ("não está respondendo") e os tiros
-  congelam; atire em ESPERAR (vale nota) e ele volta de onde parou, em FECHAR e
-  cada tiro congelado estilhaça — e sem escolha, ele volta acelerado; da
-  segunda vez, os botões trocam de lado. Depois o gênero muda: uma **frota de
+  O exame é o **lançamento**, e o jogo sai com bugs — sem nenhum recado no
+  quadro: cada etapa entra com um *glitch* na tela, e o que acontece se vê no
+  campo. Primeiro a **hitbox** descola — o desenho de cada tiro vira enfeite, e
+  o modo debug mostra o círculo verde que machuca de verdade, que se afasta e
+  gira em volta do desenho. E a do professor também: o círculo dele desce e
+  balança embaixo do desenho — atirar no desenho não adianta, é o círculo que
+  conta, e encostar nele machuca. Depois o jogo **trava** ("não está
+  respondendo"), a tela embranquece e os tiros congelam; atire em ESPERAR (vale
+  nota) e ele volta de onde parou, em FECHAR e cada tiro congelado estilhaça —
+  e sem escolha, ele volta acelerado. Da segunda vez, as janelas abrem em
+  **cascata**: três, uma atrás da outra, e cada ESPERAR fecha uma e revela a de
+  trás, com os botões trocando de lado. Depois o gênero muda: uma **frota de
   bugs** marcha de um lado ao outro, desce a cada batida na borda e solta
-  tiros — cada bug cai com um tiro. E ele é dono do jogo: enquanto houver bug,
-  o professor está em **god mode** — uma gaiola verde do modo debug em volta
-  dele, um fio de cada bug até ele, e o seu tiro **murcha** nele sem contar —,
-  então não adianta ignorar a frota. Ele ainda **recompila** os bugs mortos (o
-  *hotfix*: um lugar vazio pisca, o fio dele vai até lá e o bug volta), protege
-  a frota com leques mirados, e a frota acelera quanto menos bugs sobram. Zerada
-  a frota, o god mode cai por uns segundos — a barra dourada embaixo dele — e
-  **cada acerto nele vale o dobro**; depois vem uma onda nova, mais rápida, e o
-  god mode volta. O **Ponto Extra** guardado desfaz a frota inteira de uma vez:
-  gastá-lo na chegada de uma onda é abrir a janela na hora. No fim, os
-  **créditos** sobem do rodapé, linha por linha, cada uma uma parede de blocos
-  com um vão fora do texto, devagar e com espaço entre uma e outra. São os
-  créditos do próprio jogo: uma paródia da vida acadêmica, a programação de
-  Nathan Lopes, a arte feita no Aseprite, o CLion, a INF 216 em que ele
-  começou e os professores do DPI no elenco — e o "obrigado por jogar" sobe
-  sozinho, sem parede.
+  tiros — cada bug cai com um tiro —, e o aluno se esconde atrás de quatro
+  **barreiras** verdes, que racham e se desfazem bloco a bloco com cada tiro,
+  dele ou seu. E o professor é dono do jogo: enquanto houver bug, está em
+  **god mode** — uma gaiola verde do modo debug em volta dele, um fio de cada
+  bug até ele, e o seu tiro **murcha** nele sem contar —, então não adianta
+  ignorar a frota. Ele ainda **recompila** os bugs mortos (o *hotfix*: um lugar
+  vazio pisca, o fio dele vai até lá e o bug volta), protege a frota com leques
+  mirados, e a frota acelera quanto menos bugs sobram. Zerada a frota, o god
+  mode cai por uns segundos — a barra dourada embaixo dele — e **cada acerto
+  nele vale o dobro**; depois vem uma onda nova, mais rápida, e o god mode
+  volta. O **Ponto Extra** guardado desfaz a frota inteira de uma vez: gastá-lo
+  na chegada de uma onda é abrir a janela na hora. No fim, os **créditos**
+  descem do alto como uma chuva de letras: cada letra machuca, e o vão entre as
+  palavras é o caminho. Dois tiros quebram uma letra (vale um pouco de nota), e
+  ela cai em dois cacos, um para cada lado — abrir caminho a tiro custa
+  desviar dos cacos. São os créditos do próprio jogo: uma paródia da vida
+  acadêmica, a programação de Nathan Lopes, a arte feita no Aseprite, o CLion,
+  a INF 216 em que ele começou e os professores do DPI no elenco — e o
+  "OBRIGADO POR JOGAR", dourado, desce por último, para no meio do campo e não
+  machuca.
 - **Lucas — INF 321.** Programação Web, na ordem da matéria, e tudo gira em
   torno de uma `<div>`, que nunca some e nunca é destruída. No CSS ele a
   invoca pequena e previsível, quicando pela parte de cima do campo, e ela já

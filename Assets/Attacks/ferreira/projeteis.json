@@ -107,14 +107,41 @@
     "resistencia": 1
   },
 
-  // Um bloco de uma linha dos creditos.
-  "Bloco": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraBlocos.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraBlocos.json",
-    "animacoes": { "Bloco": [0] },
-    "animacaoInicial": "Bloco",
-    "ordemDeDesenho": 92,
+  // Um bloco das barreiras da frota: o professor o poe como enfeite e cuida dele - ele segura os
+  // tiros dos dois lados e se gasta (Rachada, Quebrando) com Lancamento::kVidaDoBloco.
+  "Barreira": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraBarreiras.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraBarreiras.json",
+    "animacoes": { "Barreira": [0], "Rachada": [1], "Quebrando": [2] },
+    "animacaoInicial": "Barreira",
+    "ordemDeDesenho": 91,
     "colisorDivisor": 2.0
+  },
+
+  // Uma letra dos creditos, que rolam ao contrario: cai com dois tiros, e quebrada vira cacos. A
+  // cara e o codigo do caractere ("L65" e o A; "O65", o A dourado do obrigado).
+  "Letra": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraLetras.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraLetras.json",
+    "animacoes": { "L65": [0], "L66": [1], "L67": [2], "L68": [3], "L69": [4], "L70": [5], "L71": [6], "L72": [7],
+                   "L73": [8], "L74": [9], "L75": [10], "L76": [11], "L77": [12], "L78": [13], "L79": [14], "L80": [15],
+                   "L81": [16], "L82": [17], "L83": [18], "L84": [19], "L85": [20], "L86": [21], "L87": [22], "L88": [23],
+                   "L89": [24], "L90": [25], "L48": [26], "L49": [27], "L50": [28], "L51": [29], "L52": [30], "L53": [31],
+                   "L54": [32], "L55": [33], "L56": [34], "L57": [35], "L193": [36], "L201": [37], "L205": [38], "L211": [39],
+                   "L218": [40], "L194": [41], "L202": [42], "L212": [43], "L195": [44], "L213": [45], "L199": [46], "L43": [47],
+                   "L44": [48], "L46": [49], "L45": [50], "L183": [51], "O65": [52], "O66": [53], "O67": [54], "O68": [55],
+                   "O69": [56], "O70": [57], "O71": [58], "O72": [59], "O73": [60], "O74": [61], "O75": [62], "O76": [63],
+                   "O77": [64], "O78": [65], "O79": [66], "O80": [67], "O81": [68], "O82": [69], "O83": [70], "O84": [71],
+                   "O85": [72], "O86": [73], "O87": [74], "O88": [75], "O89": [76], "O90": [77], "O48": [78], "O49": [79],
+                   "O50": [80], "O51": [81], "O52": [82], "O53": [83], "O54": [84], "O55": [85], "O56": [86], "O57": [87],
+                   "O193": [88], "O201": [89], "O205": [90], "O211": [91], "O218": [92], "O194": [93], "O202": [94], "O212": [95],
+                   "O195": [96], "O213": [97], "O199": [98], "O43": [99], "O44": [100], "O46": [101], "O45": [102], "O183": [103] },
+    "animacaoInicial": "L65",
+    "ordemDeDesenho": 93,
+    "colisorDivisor": 3.4,
+    "derrubavel": true,
+    "resistencia": 2,
+    "preAquecidos": 300
   },
 
   // Um "pixel" das notas musicais da etapa da musica: cada nota e feita deles, do tamanho do volume

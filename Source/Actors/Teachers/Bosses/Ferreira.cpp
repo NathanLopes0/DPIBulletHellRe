@@ -50,6 +50,10 @@ void Ferreira::SortearALuta() {
     auto etapas = EtapasDa(Gravidade::kFase);
     for (size_t k = 0; k < etapas.size() && k < mOrdem.size(); ++k) etapas[k].second = AnuncioDoLado(mOrdem[k]);
     if (!etapas.empty()) RegistrarEtapas(Gravidade::kFase, etapas);
+    // A prova final nao se explica no placar: o que acontece se ve no campo.
+    auto finais = EtapasDa(Lancamento::kFase);
+    for (auto& e : finais) e.second.clear();
+    if (!finais.empty()) RegistrarEtapas(Lancamento::kFase, finais);
 }
 
 // ---- O que as fases dividem ----
@@ -217,7 +221,10 @@ void Ferreira::Sanear() {
         if (!Vivo(b)) b = nullptr;
     }
     Sanear(mFrota, false);
-    for (LinhaDeCredito& l : mCreditos) Sanear(l.blocos, false);
+    for (LinhaDeCredito& l : mCreditos) Sanear(l.letras, false);
+    for (BlocoDaBarreira& b : mBarreiras) {
+        if (!Vivo(b.p)) b.p = nullptr;
+    }
     for (FileiraViva& f : mFileiras) {
         for (NotaViva& n : f.notas) Sanear(n.blocos, false);
     }
@@ -241,8 +248,12 @@ void Ferreira::LimparClasses() {
 void Ferreira::DesmontarEtapa() {
     // Os tiros soltos seguem o caminho deles; o que a etapa montou sai com ela.
     mTiros.clear();
-    if (FaixaDaNota* faixa = Faixa()) faixa->EsconderNumero(false);
+    if (FaixaDaNota* faixa = Faixa()) {
+        faixa->EsconderNumero(false);
+        faixa->MostrarNoLugar(std::nullopt);
+    }
     mNotaAntesDaEdicao = -1.0f;
+    if (mGolpeAplicado) mGolpeDado = true;
     DevolverABarra();
     // Nas regras, o inimigo passa de uma etapa para a outra (mInimigoFica).
     if (!mInimigoFica) DesmontarOInimigo();
@@ -300,7 +311,9 @@ void Ferreira::DesmontarEtapa() {
     mTravados.clear();
     mTravou = {};
     mTravadaAberta = -1;
+    mJanelaDaVez = 0;
     mEscolhaPendente = Lancamento::Escolha::Nenhuma;
+    ColarAHitbox();
     for (BossProjectile*& b : mBotoes) Matar(b);
     MatarTodos(mFrota);
     mFrotaMontada = false;
@@ -312,10 +325,12 @@ void Ferreira::DesmontarEtapa() {
     mPassosDaFrota = 0.0f;
     mProximoHotfix = 0.0f;
     mHotfixLugar = -1;
-    Esconder(mEtiquetasDaFrota);
     mBugsDerrubados = 0;
     mProximaQueda = 0.0f;
-    for (LinhaDeCredito& l : mCreditos) MatarTodos(l.blocos);
+    for (BlocoDaBarreira& b : mBarreiras) Matar(b.p);
+    mBarreiras.clear();
+    mBarreirasMontadas = false;
+    for (LinhaDeCredito& l : mCreditos) MatarTodos(l.letras);
     mCreditos.clear();
     mLinhasFeitas = 0;
     mProximaLinha = 0.0f;
@@ -324,7 +339,6 @@ void Ferreira::DesmontarEtapa() {
     mInimigoBateu = false;
     Esconder(mEtiquetasDoSave);
     Esconder(mEtiquetasDoDialogo);
-    Esconder(mEtiquetasDosCreditos);
     for (CaixaDaCamera& cx : mCaixasDaCamera) Matar(cx.p);
     mCaixasDaCamera.clear();
     mProximaCaixa = 0.0f;
@@ -524,6 +538,15 @@ void Ferreira::OnDerrubou(BossProjectile* qual) {
         ++mBugsDerrubados;
         if (b) b->Conquistar(Lancamento::kPremioPorBug);
         return;
+    }
+    // Uma letra dos creditos: ela cai em cacos.
+    for (LinhaDeCredito& l : mCreditos) {
+        for (BossProjectile*& letra : l.letras) {
+            if (letra != qual) continue;
+            letra = nullptr;
+            QuebrarLetra(qual);
+            return;
+        }
     }
 }
 

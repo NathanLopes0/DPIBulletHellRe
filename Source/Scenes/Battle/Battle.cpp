@@ -34,6 +34,7 @@
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../../Components/DrawComponents/DrawMolduraDoCampoComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Actors/Teachers/ExtraPointItem.h"
 #include "MedidorDaDupla.h"
@@ -662,6 +663,15 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
     ErrouNoBranco(aluno);
+}
+
+void Battle::GolpearSemContar(Player& aluno, const float nota) {
+    if (!EmCombate()) return;
+    mConta.Definir(nota);
+    aluno.DefinirInvencivel(true);
+    const auto* colisor = ColisorDe(&aluno);
+    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    if (mMoldura) mMoldura->Desenho().Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
 }
 
 void Battle::ErrouNoBranco(Player& aluno) {

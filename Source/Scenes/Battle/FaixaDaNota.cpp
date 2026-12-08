@@ -112,7 +112,8 @@ FaixaDaNota::FaixaDaNota(Scene& cena, Font* fonte, const int larguraDaTela, cons
     }
 }
 
-void FaixaDaNota::Atualizar(const float nota, const bool faseLimpa) {
+void FaixaDaNota::Atualizar(const float daConta, const bool faseLimpa) {
+    const float nota = mNoLugar.value_or(daConta);
     auto* barra = mBarra ? mBarra->GetComponent<DrawBarraDaNotaComponent>() : nullptr;
     if (!barra) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "GradeBarActor not found");

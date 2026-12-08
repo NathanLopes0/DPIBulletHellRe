@@ -1,0 +1,81 @@
+{
+ "frames": [
+  {
+   "filename": "DPIBHFerreiraBarreiras 0.placeholder",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   },
+   "duration": 120
+  },
+  {
+   "filename": "DPIBHFerreiraBarreiras 1.placeholder",
+   "frame": {
+    "x": 24,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   },
+   "duration": 120
+  },
+  {
+   "filename": "DPIBHFerreiraBarreiras 2.placeholder",
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   },
+   "duration": 120
+  }
+ ],
+ "meta": {
+  "app": "gerar_ferreira.py",
+  "version": "1.0",
+  "image": "DPIBHFerreiraBarreiras.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 72,
+   "h": 24
+  },
+  "scale": "1"
+ }
+}

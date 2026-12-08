@@ -25,18 +25,55 @@
 
 using namespace FerreiraComum;
 
-// ---- A repescagem: o lancamento ----
+// ---- A prova final: o lancamento ----
+
+namespace {
+    /// Um numero de 0 a 1 que parece sorteado, de 'k' e do quadro: so para o desenho do glitch, sem
+    /// mexer no sorteio da luta.
+    float Ruido(const int k, const float relogio) {
+        const float x = std::sin(static_cast<float>(k) * 12.9898f + std::floor(relogio * 30.0f) * 78.233f) * 43758.5453f;
+        return x - std::floor(x);
+    }
+}
 
 void Ferreira::AtualizarLancamento(const float t, const float deltaTime) {
     using namespace Lancamento;
     const int etapa = JogosDigitais::Etapa(kDuracoes, t);
     const float te = JogosDigitais::NaEtapa(kDuracoes, t);
-    TrocouDeEtapa(etapa);
+    // Cada troca de etapa e um bug na tela.
+    if (TrocouDeEtapa(etapa)) mGlitch = kGlitch;
     Varrer(t, 0.3f, 8.0f);
     if (etapa == 0) AtualizarHitbox(te);
     else if (etapa == 1) AtualizarCrash(te);
     else if (etapa == 2) AtualizarFrota(te, deltaTime);
     else AtualizarCreditos(te, deltaTime);
+    DesenharOGlitch(deltaTime);
+}
+
+void Ferreira::DesenharOGlitch(const float deltaTime) {
+    if (mGlitch <= 0.0f) return;
+    const float forca = std::clamp(mGlitch / Lancamento::kGlitch, 0.0f, 1.0f);
+    mGlitch -= deltaTime;
+    const SDL_FRect c = Campo();
+    // Faixas da tela que saem do lugar, em magenta e ciano, e uns blocos de pixel morto.
+    for (int k = 0; k < 9; ++k) {
+        const float y = c.y + c.h * Ruido(k, mRelogio);
+        const float h = 4.0f + 22.0f * Ruido(k + 40, mRelogio);
+        const float dx = (Ruido(k + 80, mRelogio) - 0.5f) * 90.0f;
+        const SDL_Color cor = k % 3 == 0 ? SDL_Color{255, 60, 230, static_cast<Uint8>(110.0f * forca)}
+                            : k % 3 == 1 ? SDL_Color{60, 240, 255, static_cast<Uint8>(90.0f * forca)}
+                                         : SDL_Color{240, 244, 255, static_cast<Uint8>(60.0f * forca)};
+        Preencher(Vector2(c.x + std::max(0.0f, dx), y), Vector2(c.x + c.w + std::min(0.0f, dx), y + h), cor);
+    }
+    for (int k = 0; k < 14; ++k) {
+        const Vector2 p(c.x + c.w * Ruido(k + 120, mRelogio), c.y + c.h * Ruido(k + 160, mRelogio));
+        const float lado = 6.0f + 18.0f * Ruido(k + 200, mRelogio);
+        Preencher(p, p + Vector2(lado, lado * 0.6f), SDL_Color{10, 10, 18, static_cast<Uint8>(200.0f * forca)});
+    }
+}
+
+void Ferreira::ColarAHitbox() {
+    if (auto* colisor = GetComponent<CircleColliderComponent>()) colisor->DefinirDeslocamento(Vector2::Zero);
 }
 
 void Ferreira::AtualizarHitbox(const float te) {
@@ -77,15 +114,36 @@ void Ferreira::AtualizarHitbox(const float te) {
     mDescolados.erase(std::remove_if(mDescolados.begin(), mDescolados.end(),
                                      [](const Descolado& d) { return !d.desenho && !d.colisor; }), mDescolados.end());
 
-    // O modo debug mostra todo colisor: o do aluno e o do professor tambem.
+    // A do professor tambem descola: o circulo dele balanca embaixo do desenho. O tiro no desenho
+    // passa; o que conta e o tiro no circulo - e encostar no circulo machuca.
+    if (auto* colisor = GetComponent<CircleColliderComponent>()) {
+        colisor->DefinirDeslocamento(DescolamentoDoProfessor(te));
+        const Vector2 centro = colisor->GetCenter();
+        Circulo(centro, colisor->GetRadius(), kDebug, 28);
+        Circulo(centro, 4.0f, kDebug, 8);
+        Linha(GetPosition(), centro, kDebugFraco);
+    }
+
+    // O modo debug mostra todo colisor: o do aluno tambem.
     for (const Player* a : Jogadores()) Circulo(a->GetPosition(), RaioDe(a) + 1.0f, kDebug, 10);
-    Circulo(GetPosition(), 56.0f, kDebugFraco, 20);
+}
+
+Vector2 Ferreira::CentroDaJanela(const int janela) const {
+    using namespace Lancamento;
+    const SDL_FRect c = Campo();
+    const int k = std::max(0, mTravadaAberta);
+    const int n = kJanelas[static_cast<size_t>(k)];
+    // A cascata e centrada no campo; a da frente e a mais para baixo e para a direita.
+    const Vector2 meio(c.x + c.w / 2.0f, c.y + c.h * 0.42f);
+    const Vector2 base = meio - DeslocamentoDaJanela(n - 1) * 0.5f;
+    return base + DeslocamentoDaJanela(n - 1 - janela);
 }
 
 void Ferreira::Travar(const int k) {
     using namespace Lancamento;
     mTravou[static_cast<size_t>(k)] = true;
     mTravadaAberta = k;
+    mJanelaDaVez = 0;
     mEscolhaPendente = Escolha::Nenhuma;
     mTravados.clear();
     for (BossProjectile* p : mTiros) {
@@ -93,17 +151,22 @@ void Ferreira::Travar(const int k) {
         mTravados.push_back({p, VelocidadeDe(p)});
         Parar(p);
     }
-    // Os dois botoes, embaixo da mensagem: ESPERAR troca de lado de uma travada para a outra.
-    const SDL_FRect c = Campo();
-    const Vector2 meio(c.x + c.w / 2.0f, c.y + c.h * 0.42f);
-    const Vector2 esquerda = meio + Vector2(-110.0f, 44.0f), direita = meio + Vector2(110.0f, 44.0f);
-    const bool esperarAEsquerda = LadoDoEsperar(k) == 0;
-    mBotoes[0] = Peca(kGatilhoDoBotao, esperarAEsquerda ? esquerda : direita, "Esperar");
-    mBotoes[1] = Peca(kGatilhoDoBotao, esperarAEsquerda ? direita : esquerda, "Fechar");
-    Escrever(Etiqueta(mEtiquetasDoDialogo, 0, 440, 26), "DPIBulletHell não está respondendo", meio + Vector2(0.0f, -28.0f));
+    AbrirJanela();
     mClarao = 0.18f;
     mCorDoClarao = SDL_Color{255, 255, 255, 255};
     SomDoDisparo();
+}
+
+void Ferreira::AbrirJanela() {
+    using namespace Lancamento;
+    for (BossProjectile*& botao : mBotoes) Matar(botao);
+    // Os dois botoes, embaixo da mensagem: ESPERAR troca de lado de uma janela para a outra.
+    const Vector2 meio = CentroDaJanela(mJanelaDaVez);
+    const Vector2 esquerda = meio + Vector2(-110.0f, 44.0f), direita = meio + Vector2(110.0f, 44.0f);
+    const bool esperarAEsquerda = LadoDoEsperar(mTravadaAberta, mJanelaDaVez) == 0;
+    mBotoes[0] = Peca(kGatilhoDoBotao, esperarAEsquerda ? esquerda : direita, "Esperar");
+    mBotoes[1] = Peca(kGatilhoDoBotao, esperarAEsquerda ? direita : esquerda, "Fechar");
+    Escrever(Etiqueta(mEtiquetasDoDialogo, 0, 440, 26), "DPIBulletHell não está respondendo", meio + Vector2(0.0f, -28.0f));
 }
 
 void Ferreira::Destravar(const Lancamento::Escolha escolha) {
@@ -130,10 +193,7 @@ void Ferreira::Destravar(const Lancamento::Escolha escolha) {
         for (const Travado& t : mTravados) {
             if (Vivo(t.p)) Andar(t.p, t.v * fator);
         }
-        if (escolha == Escolha::Esperar) {
-            if (b) b->Conquistar(kPremioPorEsperar);
-        } else {
-        }
+        if (escolha == Escolha::Esperar && b) b->Conquistar(kPremioPorEsperar);
     }
     mTravados.clear();
     SomDoDisparo();
@@ -146,20 +206,42 @@ void Ferreira::AtualizarCrash(const float te) {
 
     const int k = TravadaEm(te);
     if (k >= 0 && !mTravou[static_cast<size_t>(k)]) Travar(k);
+    if (mTravadaAberta >= 0 && mEscolhaPendente == Escolha::Esperar &&
+        mJanelaDaVez + 1 < kJanelas[static_cast<size_t>(mTravadaAberta)]) {
+        // A cascata: o ESPERAR fecha a janela da frente, e a de tras passa a valer.
+        ++mJanelaDaVez;
+        AbrirJanela();
+        mEscolhaPendente = Escolha::Nenhuma;
+        SomDoDisparo();
+    }
     if (mTravadaAberta >= 0 && mEscolhaPendente != Escolha::Nenhuma) Destravar(mEscolhaPendente);
     if (mTravadaAberta >= 0 && k != mTravadaAberta) Destravar(Escolha::Nenhuma);
     mEscolhaPendente = Escolha::Nenhuma;
 
     if (mTravadaAberta >= 0) {
-        // Travado: nada anda, e o dialogo espera no meio do campo.
+        // Travado: nada anda, a tela embranquece, e as janelas esperam no meio do campo.
         for (const Travado& t : mTravados) Parar(t.p);
-        const Vector2 meio(c.x + c.w / 2.0f, c.y + c.h * 0.42f);
+        const size_t kk = static_cast<size_t>(mTravadaAberta);
+        const float desde = te - kTravadas[kk];
+        const float branco = std::clamp(desde / 1.2f, 0.0f, 1.0f);
+        Preencher(Vector2(c.x, c.y), Vector2(c.x + c.w, c.y + c.h), SDL_Color{235, 238, 248, static_cast<Uint8>(20.0f + 70.0f * branco)});
         const Vector2 meia(250.0f, 86.0f);
-        Preencher(meio - meia, meio + meia, SDL_Color{16, 18, 34, 235});
-        Preencher(meio - meia, Vector2(meio.x + meia.x, meio.y - meia.y + 20.0f), SDL_Color{40, 70, 190, 235});
-        Retangulo(meio - meia, meio + meia, kGuia);
-        // O tempo que resta para escolher.
-        const float resta = std::clamp(1.0f - (te - kTravadas[static_cast<size_t>(mTravadaAberta)]) / kEspera, 0.0f, 1.0f);
+        const int n = kJanelas[kk];
+        for (int j = n - 1; j >= mJanelaDaVez; --j) {
+            const Vector2 meio = CentroDaJanela(j);
+            const bool daFrente = j == mJanelaDaVez;
+            Preencher(meio - meia, meio + meia, daFrente ? SDL_Color{16, 18, 34, 240} : SDL_Color{60, 62, 78, 235});
+            Preencher(meio - meia, Vector2(meio.x + meia.x, meio.y - meia.y + 20.0f),
+                      daFrente ? SDL_Color{40, 70, 190, 240} : SDL_Color{110, 116, 140, 235});
+            Retangulo(meio - meia, meio + meia, kGuia);
+            // O X da janela, na barra do titulo.
+            const Vector2 x(meio.x + meia.x - 14.0f, meio.y - meia.y + 10.0f);
+            Linha(x + Vector2(-5.0f, -5.0f), x + Vector2(5.0f, 5.0f), kGuia);
+            Linha(x + Vector2(-5.0f, 5.0f), x + Vector2(5.0f, -5.0f), kGuia);
+        }
+        // O tempo que resta para escolher, na janela da frente.
+        const float resta = std::clamp(1.0f - desde / kEsperas[kk], 0.0f, 1.0f);
+        const Vector2 meio = CentroDaJanela(mJanelaDaVez);
         Preencher(Vector2(meio.x - 200.0f, meio.y - 2.0f), Vector2(meio.x - 200.0f + 400.0f * resta, meio.y + 4.0f), kPerigo);
         return;
     }
@@ -175,6 +257,77 @@ void Ferreira::AtualizarCrash(const float te) {
     }
 }
 
+void Ferreira::GastarBloco(BlocoDaBarreira& b) {
+    if (!b.p) return;
+    --b.vida;
+    Battle* batalha = Batalha();
+    if (b.vida <= 0) {
+        if (batalha) batalha->Faiscar(b.onde, Hud::Faisca::Derrubada);
+        Matar(b.p);
+        return;
+    }
+    Cara(b.p, Lancamento::CaraDaBarreira(b.vida));
+    if (batalha) batalha->Faiscar(b.onde, Hud::Faisca::Acerto);
+}
+
+void Ferreira::AtualizarBarreiras() {
+    using namespace Lancamento;
+    const JogosDigitais::Campo c = CampoPuro();
+    if (!mBarreirasMontadas) {
+        mBarreirasMontadas = true;
+        for (int b = 0; b < kBarreiras; ++b) {
+            for (int f = 0; f < kFileirasDaBarreira; ++f) {
+                for (int col = 0; col < kColunasDaBarreira; ++col) {
+                    const Vector2 onde = LugarNaBarreira(b, f, col, c);
+                    BossProjectile* p = Peca(kGatilhoDaBarreira, onde, CaraDaBarreira(kVidaDoBloco));
+                    // Enfeite: quem cuida da colisao dele e o professor, aqui.
+                    if (p) p->DefinirEnfeite(true);
+                    mBarreiras.push_back({p, onde, kVidaDoBloco});
+                }
+            }
+        }
+    }
+    const float meio = kBlocoDaBarreira / 2.0f;
+    const auto dentro = [meio](const Vector2 bloco, const Vector2 p, const float raio) {
+        return std::fabs(p.x - bloco.x) <= meio + raio && std::fabs(p.y - bloco.y) <= meio + raio;
+    };
+    const auto raioDe = [](const Actor* a) {
+        const auto* col = a ? a->GetComponent<CircleColliderComponent>() : nullptr;
+        return col ? col->GetRadius() : 6.0f;
+    };
+    const Battle* b = Batalha();
+    ProjectileManager* gerente = b ? b->GerenteDeProjeteis() : nullptr;
+    for (BlocoDaBarreira& bloco : mBarreiras) {
+        if (!bloco.p) continue;
+        bloco.p->SetPosition(bloco.onde);
+        bloco.p->RenovarTempoDeVida();
+        Parar(bloco.p);
+        // Os tiros do professor (os da frota e os leques) param nela.
+        for (BossProjectile*& tiro : mTiros) {
+            if (!tiro || !bloco.p || !dentro(bloco.onde, tiro->GetPosition(), raioDe(tiro))) continue;
+            tiro->Kill();
+            tiro = nullptr;
+            GastarBloco(bloco);
+        }
+        // Os do aluno tambem.
+        if (gerente && bloco.p) {
+            for (const auto& seu : gerente->GetPlayerProjectiles()) {
+                if (!seu || seu->GetState() != ActorState::Active || seu->Murchando()) continue;
+                if (!dentro(bloco.onde, seu->GetPosition(), raioDe(seu.get()))) continue;
+                seu->Kill();
+                GastarBloco(bloco);
+                if (!bloco.p) break;
+            }
+        }
+        // E a frota que desce ate ela a derruba.
+        for (const BossProjectile* bug : mFrota) {
+            if (!bug || !bloco.p || !dentro(bloco.onde, bug->GetPosition(), 12.0f)) continue;
+            bloco.vida = 1;
+            GastarBloco(bloco);
+        }
+    }
+}
+
 void Ferreira::AtualizarFrota(const float te, const float deltaTime) {
     using namespace Lancamento;
     const Degrau& g = mDegrauDoLancamento;
@@ -185,6 +338,7 @@ void Ferreira::AtualizarFrota(const float te, const float deltaTime) {
     const int total = kFileiras * kColunasDaFrota;
     const auto indice = [](const int fileira, const int coluna) { return static_cast<size_t>(fileira * kColunasDaFrota + coluna); };
     const Vector2 eu = GetPosition();
+    AtualizarBarreiras();
 
     // A chegada de uma onda: os lugares piscam e os bugs aparecem - ja com o god mode ligado.
     if (!mFrotaMontada && !mJanelaAberta) {
@@ -237,11 +391,13 @@ void Ferreira::AtualizarFrota(const float te, const float deltaTime) {
     if (!deBaixo.empty() && te >= mProximaQueda) {
         mProximaQueda = te + g.entreQuedas * std::pow(0.85f, static_cast<float>(mOndaDaFrota));
         const size_t qual = deBaixo[static_cast<size_t>(mSorteio.Inteiro(0, static_cast<int>(deBaixo.size()) - 1))];
-        Um(kGatilhoDaQueda, mFrota[qual]->GetPosition() + Vector2(0.0f, 18.0f), "Tiro", Vector2(0.0f, g.velocidadeDaQueda));
+        if (BossProjectile* p = Um(kGatilhoDaQueda, mFrota[qual]->GetPosition() + Vector2(0.0f, 18.0f), "Tiro",
+                                   Vector2(0.0f, g.velocidadeDaQueda))) {
+            mTiros.push_back(p);
+        }
     }
 
     // O god mode: cada bug vivo o segura por um fio, e a gaiola do modo debug fica em volta dele.
-    EtiquetaDeCodigo* rotulo = Etiqueta(mEtiquetasDaFrota, 0, 180, 26);
     if (vivos > 0) {
         mGodMode = true;
         for (const BossProjectile* p : mFrota) {
@@ -252,11 +408,7 @@ void Ferreira::AtualizarFrota(const float te, const float deltaTime) {
         // Em god mode ele protege a frota: um leque mirado de tanto em tanto, mais rapido a cada onda.
         if (te >= mProximoLeque) {
             mProximoLeque = te + g.entreLequesDaFrota * std::pow(0.85f, static_cast<float>(mOndaDaFrota));
-            Leque(kGatilhoDoTiro, g.tirosDoLequeDaFrota, 34.0f, g.velocidade + 20.0f, "Tiro");
-        }
-        if (rotulo) {
-            rotulo->Pintar(SDL_Color{120, 255, 120, 160}, SDL_Color{10, 12, 24, 215}, SDL_Color{150, 255, 170, 255});
-            Escrever(rotulo, "godMode = true", eu + Vector2(eu.x > Campo().x + Campo().w - 260.0f ? -170.0f : 170.0f, 10.0f));
+            for (BossProjectile* p : Leque(kGatilhoDoTiro, g.tirosDoLequeDaFrota, 34.0f, g.velocidade + 20.0f, "Tiro")) mTiros.push_back(p);
         }
     }
 
@@ -296,17 +448,13 @@ void Ferreira::AtualizarFrota(const float te, const float deltaTime) {
         // Sem frota, ele se defende atirando; a barra embaixo dele e o tempo da janela.
         if (te >= mProximoLeque) {
             mProximoLeque = te + 0.9f;
-            Leque(kGatilhoDoTiro, 4, 30.0f, g.velocidade + 40.0f, "Tiro");
+            for (BossProjectile* p : Leque(kGatilhoDoTiro, 4, 30.0f, g.velocidade + 40.0f, "Tiro")) mTiros.push_back(p);
         }
         const float u = std::clamp((mJanelaAte - te) / std::max(g.janela, 0.1f), 0.0f, 1.0f);
         const Vector2 a(eu.x - 70.0f, eu.y + 66.0f), z(eu.x + 70.0f, eu.y + 74.0f);
         Retangulo(a, z, kOuro);
         Preencher(a, Vector2(Mistura(a.x, z.x, u), z.y), kOuro);
         if (Aceso(te, 0.15f)) Circulo(eu, 70.0f, kPerigo, 24);
-        if (rotulo) {
-            rotulo->Pintar(SDL_Color{255, 214, 90, 160}, SDL_Color{10, 12, 24, 215}, SDL_Color{255, 214, 90, 255});
-            Escrever(rotulo, "godMode = false", eu + Vector2(eu.x > Campo().x + Campo().w - 260.0f ? -170.0f : 170.0f, 10.0f));
-        }
         if (te >= mJanelaAte) {
             // A onda seguinte: mais rapida, e o god mode de volta.
             mJanelaAberta = false;
@@ -319,61 +467,68 @@ void Ferreira::AtualizarFrota(const float te, const float deltaTime) {
     }
 }
 
+void Ferreira::QuebrarLetra(BossProjectile* letra) {
+    using namespace Lancamento;
+    if (!letra) return;
+    const Vector2 onde = letra->GetPosition();
+    // Os cacos caem em quem a quebrou: para baixo, abrindo um pouco.
+    for (const float graus : {72.0f, 108.0f}) {
+        const float a = Math::ToRadians(graus);
+        Um(kGatilhoDoCaco, onde, "Fragmento", Vector2(Math::Cos(a), Math::Sin(a)) * mDegrauDoLancamento.velocidadeDosCacos);
+    }
+    if (Battle* b = Batalha()) b->Conquistar(kPremioPorLetra);
+}
+
 void Ferreira::AtualizarCreditos(const float te, const float deltaTime) {
     using namespace Lancamento;
     const Degrau& g = mDegrauDoLancamento;
     const SDL_FRect c = Campo();
-    const int blocos = std::max(1, static_cast<int>(c.w / kBloco));
-    const float sobra = (c.w - static_cast<float>(blocos) * kBloco) / 2.0f;
-    const auto xDoBloco = [&](const int bloco) { return c.x + sobra + (static_cast<float>(bloco) + 0.5f) * kBloco; };
+    const float meio = c.x + c.w / 2.0f;
+    const float parada = c.y + c.h * kParadaDoObrigado;
 
-    // Uma linha nova sobe do rodape: uma parede de blocos com um vao, e o texto no meio.
+    // Uma linha nova desce do alto: cada letra, um bloco; o espaco e o ponto do meio deixam passar.
     if (te >= 0.8f && te >= mProximaLinha && mLinhasFeitas < static_cast<int>(kCreditos.size())) {
         mProximaLinha = te + g.entreLinhas;
         LinhaDeCredito l;
-        l.y = c.y + c.h + 26.0f;
-        l.vao = VaoDaLinha(blocos, mSorteio);
+        l.y = c.y - 18.0f;
         l.texto = mLinhasFeitas++;
-        l.etiqueta = static_cast<size_t>(l.texto) % kEtiquetasDosCreditos;
-        // A ultima linha (o obrigado) sobe sozinha, sem parede.
-        const bool comParede = !UltimaLinha(l.texto);
-        for (int bloco = 0; comParede && bloco < blocos; ++bloco) {
-            if (NoVao(bloco, l.vao)) continue;
-            if (BossProjectile* p = Peca(kGatilhoDoCredito, Vector2(xDoBloco(bloco), l.y), "Bloco")) {
-                l.blocos.push_back(p);
-                l.lugares.push_back(bloco);
-            }
+        const bool obrigado = UltimaLinha(l.texto);
+        const std::vector<char32_t> letras = Letras(kCreditos[static_cast<size_t>(l.texto)]);
+        const int n = static_cast<int>(letras.size());
+        for (int i = 0; i < n; ++i) {
+            const std::string cara = CaraDaLetra(letras[static_cast<size_t>(i)], obrigado);
+            if (cara.empty()) continue;
+            const float x = XDaLetra(i, n, meio);
+            BossProjectile* p = Peca(kGatilhoDaLetra, Vector2(x, l.y), cara);
+            if (!p) continue;
+            // O obrigado nao machuca, e o ponto do meio nao e um bloco.
+            if (obrigado || !LetraSolida(letras[static_cast<size_t>(i)])) p->DefinirEnfeite(true);
+            l.letras.push_back(p);
+            l.xs.push_back(x);
         }
-        Escrever(Etiqueta(mEtiquetasDosCreditos, l.etiqueta, 388, 26), kCreditos[static_cast<size_t>(l.texto)],
-                 Vector2(c.x + c.w / 2.0f, l.y));
         mCreditos.push_back(std::move(l));
     }
 
     for (LinhaDeCredito& l : mCreditos) {
-        l.y -= g.subida * deltaTime;
-        for (size_t i = 0; i < l.blocos.size(); ++i) {
-            if (!l.blocos[i]) continue;
-            l.blocos[i]->SetPosition(Vector2(xDoBloco(l.lugares[i]), l.y));
-            Parar(l.blocos[i]);
+        const bool obrigado = UltimaLinha(l.texto);
+        l.y += g.descida * deltaTime;
+        if (obrigado) l.y = std::min(l.y, parada);
+        for (size_t i = 0; i < l.letras.size(); ++i) {
+            if (!l.letras[i]) continue;
+            // O obrigado, parado, respira.
+            const float onda = obrigado && l.y >= parada ? 4.0f * Math::Sin(mRelogio * 3.0f + static_cast<float>(i) * 0.45f) : 0.0f;
+            l.letras[i]->SetPosition(Vector2(l.xs[i], l.y + onda));
+            l.letras[i]->RenovarTempoDeVida();
+            Parar(l.letras[i]);
         }
-        if (l.etiqueta < mEtiquetasDosCreditos.size() && mEtiquetasDosCreditos[l.etiqueta]) {
-            mEtiquetasDosCreditos[l.etiqueta]->SetPosition(Vector2(c.x + c.w / 2.0f, l.y));
-            mEtiquetasDosCreditos[l.etiqueta]->Mostrar(l.y > c.y + 20.0f);
-        }
-        // O vao, marcado.
-        if (l.blocos.empty()) continue;
-        const float x0 = c.x + sobra + static_cast<float>(l.vao) * kBloco;
-        Preencher(Vector2(x0, l.y - 12.0f), Vector2(x0 + static_cast<float>(kVaoDosCreditos) * kBloco, l.y + 12.0f), kSeguro);
     }
-    // A linha que passou do alto sai.
-    while (!mCreditos.empty() && mCreditos.front().y < c.y - 20.0f) {
-        const size_t etiqueta = mCreditos.front().etiqueta;
-        if (etiqueta < mEtiquetasDosCreditos.size() && mEtiquetasDosCreditos[etiqueta]) mEtiquetasDosCreditos[etiqueta]->Mostrar(false);
-        MatarTodos(mCreditos.front().blocos);
+    // A linha que passou do fundo sai.
+    while (!mCreditos.empty() && mCreditos.front().y > c.y + c.h + 24.0f) {
+        MatarTodos(mCreditos.front().letras);
         mCreditos.erase(mCreditos.begin());
     }
 
-    if (te >= 2.0f && te >= mProximoLeque) {
+    if (te >= 2.0f && te >= mProximoLeque && mLinhasFeitas < static_cast<int>(kCreditos.size())) {
         mProximoLeque = te + 1.5f;
         Leque(kGatilhoDoTiro, 1, 0.0f, g.velocidade, "Tiro");
     }

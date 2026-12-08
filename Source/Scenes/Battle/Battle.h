@@ -94,6 +94,16 @@ public:
     /// dele no TCC.
     void DefinirNota(const float nota) { if (EmCombate()) mConta.Definir(nota); }
 
+    /// Um golpe que nao e acerto sofrido - o primeiro do Lucas Ferreira, que nao ha como evitar: o
+    /// aluno pisca e o campo acende como num acerto, e a nota vai a 'nota'. Nao conta para os acertos
+    /// que custam a nota cheia, nao tira a fase limpa e nao entra na devolutiva.
+    void GolpearSemContar(Player& aluno, float nota);
+
+    /// A prova final vem ao fim da terceira fase, seja qual for a nota (Nota::AposTerceiraFase): a
+    /// nota do Lucas Ferreira esteve em 100.
+    void DesbloquearAFinal() { mFinalDesbloqueada = true; }
+    [[nodiscard]] bool FinalDesbloqueada() const { return mFinalDesbloqueada; }
+
     /// A nota foi destruida (o Ponto Extra do aluno na barra do Lucas Ferreira): ela e zero, a luta
     /// acaba sem pagar a fase limpa, e 'frase' vai na tela do resultado, no lugar da devolutiva
     /// (Resultado::Resumo::fraseDoFim).
@@ -344,6 +354,7 @@ private:
 
     /// O fundo, os trilhos e o "prof" (MolduraDoCampo.h).
     std::unique_ptr<MolduraDoCampo> mMoldura;
+    bool mFinalDesbloqueada = false;
     /// A capsula do tempo da fase e o reloginho, ao lado do professor (RelogioDaFase.h).
     std::unique_ptr<RelogioDaFase> mRelogio;
     /// O quadro com o anuncio da fase (PlacarDaFase.h).

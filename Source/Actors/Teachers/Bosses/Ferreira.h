@@ -156,7 +156,6 @@ private:
     std::vector<EtiquetaDeCodigo*> mEtiquetasDoInimigo;   ///< o estado em cima dele, e o "POWER-UP"
     std::vector<EtiquetaDeCodigo*> mEtiquetasDoSave;
     std::vector<EtiquetaDeCodigo*> mEtiquetasDoDialogo;
-    std::vector<EtiquetaDeCodigo*> mEtiquetasDosCreditos;
     static constexpr int kOrdemDasEtiquetas = 98;
 
     float mRelogio = 0.0f;
@@ -179,6 +178,10 @@ private:
     /// A abertura reescreve a nota uma vez por luta; a de antes e a que o numero mostra saindo.
     bool mNotaEditada = false;
     float mNotaAntesDaEdicao = -1.0f;
+    /// O primeiro golpe (HudHostil::GolpeEm): a mira, o raio e a queda do numero na placa.
+    void AtualizarGolpe(float te);
+    bool mGolpeAplicado = false;
+    bool mGolpeDado = false;
     void AtualizarBarra(int etapa, float te);
 
     // ---- A camera (HudHostil::Camera) ----
@@ -512,18 +515,27 @@ private:
     RegrasTrocadas::Fuga mFuga;
     float mUltimoLoad = -1.0f;
 
-    // ---- A repescagem: o lancamento ----
+    // ---- A prova final: o lancamento ----
 
     void AtualizarLancamento(float t, float deltaTime);
+    /// O glitch da troca de etapa (Lancamento::kGlitch): faixas coloridas pela tela, que se apagam.
+    float mGlitch = 0.0f;
+    void DesenharOGlitch(float deltaTime);
     void AtualizarHitbox(float te);
     struct Descolado {
         BossProjectile* desenho = nullptr;
         BossProjectile* colisor = nullptr;
     };
     std::vector<Descolado> mDescolados;
+    /// A hitbox do professor no lugar (o colisor sem deslocamento), fora da etapa da hitbox.
+    void ColarAHitbox();
     void AtualizarCrash(float te);
     void Travar(int k);
+    /// A janela da vez da cascata: os botoes dela, com ESPERAR do lado de Lancamento::LadoDoEsperar.
+    void AbrirJanela();
     void Destravar(Lancamento::Escolha escolha);
+    /// O centro da janela 'janela' da travada em curso (a da frente e a de indice mJanelaDaVez).
+    [[nodiscard]] Vector2 CentroDaJanela(int janela) const;
     struct Travado {
         BossProjectile* p = nullptr;
         Vector2 v;
@@ -531,6 +543,7 @@ private:
     std::vector<Travado> mTravados;
     std::array<bool, 2> mTravou{};
     int mTravadaAberta = -1;
+    int mJanelaDaVez = 0;
     /// O botao que o tiro derrubou (OnDerrubou): a escolha vale no quadro seguinte.
     Lancamento::Escolha mEscolhaPendente = Lancamento::Escolha::Nenhuma;
     std::array<BossProjectile*, 2> mBotoes{};   ///< 0: ESPERAR; 1: FECHAR
@@ -548,23 +561,31 @@ private:
     float mProximoHotfix = 0.0f;
     int mHotfixLugar = -1;
     float mHotfixEm = 0.0f;
-    std::vector<EtiquetaDeCodigo*> mEtiquetasDaFrota;
     int mBugsDerrubados = 0;
     float mProximaQueda = 0.0f;
+    /// As barreiras: cada bloco, onde ele fica e quantos tiros ainda aguenta.
+    struct BlocoDaBarreira {
+        BossProjectile* p = nullptr;
+        Vector2 onde;
+        int vida = 0;
+    };
+    std::vector<BlocoDaBarreira> mBarreiras;
+    bool mBarreirasMontadas = false;
+    void AtualizarBarreiras();
+    /// Um tiro gastou o bloco 'b': ele racha, e no ultimo tiro cai.
+    void GastarBloco(BlocoDaBarreira& b);
     void AtualizarCreditos(float te, float deltaTime);
     struct LinhaDeCredito {
         float y = 0.0f;
-        int vao = 0;
         int texto = 0;
-        size_t etiqueta = 0;
-        std::vector<BossProjectile*> blocos;
-        std::vector<int> lugares;   ///< o indice do bloco de cada projetil
+        std::vector<BossProjectile*> letras;
+        std::vector<float> xs;   ///< o x de cada letra
     };
     std::vector<LinhaDeCredito> mCreditos;
     int mLinhasFeitas = 0;
     float mProximaLinha = 0.0f;
-    /// Quantas linhas dos creditos cabem no campo de uma vez (com folga).
-    static constexpr size_t kEtiquetasDosCreditos = 8;
+    /// A letra quebrada a tiro cai em cacos (OnDerrubou).
+    void QuebrarLetra(BossProjectile* letra);
 
     // ---- As cores ----
 

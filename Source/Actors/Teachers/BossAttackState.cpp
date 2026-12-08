@@ -41,7 +41,7 @@ void BossAttackState::HandleStateTransition(float stateTime)
             // A nota vem do Battle: e a da batalha em curso, nao a gravada - e com o que estava
             // pendente ja resolvido (a transacao aberta fecha antes de a nota decidir).
             battle->FecharPendencias();
-            switch (Nota::AposTerceiraFase(battle->NotaAtual())) {
+            switch (Nota::AposTerceiraFase(battle->NotaAtual(), battle->FinalDesbloqueada())) {
 
                 case Nota::Desfecho::VaiParaFinal:
                     mNextStateName = "StateFinal";

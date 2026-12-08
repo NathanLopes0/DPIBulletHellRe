@@ -2661,7 +2661,8 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
         {Lancamento::kFase, Lancamento::kGatilhoDoSprite}, {Lancamento::kFase, Lancamento::kGatilhoDoColisor},
         {Lancamento::kFase, Lancamento::kGatilhoDoBotao}, {Lancamento::kFase, Lancamento::kGatilhoDoEstilhaco},
         {Lancamento::kFase, Lancamento::kGatilhoDoBug}, {Lancamento::kFase, Lancamento::kGatilhoDaQueda},
-        {Lancamento::kFase, Lancamento::kGatilhoDoCredito},
+        {Lancamento::kFase, Lancamento::kGatilhoDaBarreira}, {Lancamento::kFase, Lancamento::kGatilhoDaLetra},
+        {Lancamento::kFase, Lancamento::kGatilhoDoCaco},
     };
     const auto lidas = FasesDoChefe("ferreira");
     REQUIRE(lidas.problemas.empty());
@@ -2736,17 +2737,31 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
     }
     for (const char* c : {"Esperar", "Fechar"}) CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoBotao)).count(c) == 1);
     CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoBug)).count("Bug") == 1);
-    CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoCredito)).count("Bloco") == 1);
+    for (int vida = 1; vida <= Lancamento::kVidaDoBloco; ++vida) {
+        CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDaBarreira)).count(Lancamento::CaraDaBarreira(vida)) == 1);
+    }
+    CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoCaco)).count("Fragmento") == 1);
+    // Cada letra de cada linha dos creditos tem a cara dela, branca e dourada.
+    for (const char* linha : Lancamento::kCreditos) {
+        for (const char32_t ch : Lancamento::Letras(linha)) {
+            if (!Lancamento::LetraSolida(ch)) continue;
+            CAPTURE(static_cast<int>(ch));
+            CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDaLetra)).count(Lancamento::CaraDaLetra(ch, false)) == 1);
+            CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDaLetra)).count(Lancamento::CaraDaLetra(ch, true)) == 1);
+        }
+    }
 
-    // O que o tiro do aluno derruba: o olho do inimigo (o ponto fraco), os botoes do dialogo, os bugs.
-    // A barra, o corpo do inimigo, o power-up e os blocos dos creditos, nao - o tiro passa.
+    // O que o tiro do aluno derruba: o olho do inimigo (o ponto fraco), os botoes do dialogo, os bugs
+    // e as letras dos creditos. A barra, o corpo do inimigo, o power-up e as barreiras, nao (a barreira
+    // gasta na mao, no Ferreira).
     CHECK(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoOlho)).derrubavel);
     CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDoBotao)).derrubavel);
     CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDoBug)).derrubavel);
     CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDaBarra)).derrubavel);
     CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoInimigo)).derrubavel);
     CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoPoder)).derrubavel);
-    CHECK_FALSE(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDoCredito)).derrubavel);
+    CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDaLetra)).derrubavel);
+    CHECK_FALSE(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDaBarreira)).derrubavel);
 }
 
 TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com a nota cheia") {

@@ -438,11 +438,15 @@ ele fica em 45 a 52 no Normal e 10 a 23 no Difícil (eram 45 a 63 e 5 a 27, com
 o professor sempre aberto ao tiro); gastando um Ponto Extra na chegada da
 frota (`--teclas "B@1270"`), a semente 101 passa de 52 para 62 e aprova.
 
-A abertura não machuca: o professor reescreve a nota para 15
-(`HudHostil::NumeroEm`, `kNotaDaAbertura`) e só então a luta começa. Antes ela
-era um golpe de três anéis que pegava quase todo mundo; sem ele, a fase 1
-custava ao `esquiva` 3 ou 4 acertos, e ele chegava às fases 2 e 3 com 14 a 18 —
-isso antes da música, que ele não passa.
+Na abertura, o professor reescreve a nota para 100 (`HudHostil::NumeroEm`,
+`kNotaDaAbertura`) e, meio segundo depois, um golpe inevitável a derruba para
+20 (`HudHostil::GolpeEm`, `kNotaDoGolpe`). O 100 é só da placa
+(`FaixaDaNota::MostrarNoLugar`): a conta nunca o guarda, então o registro da
+pesquisa não marca nota cheia nem nota máxima por causa dele. O golpe usa
+`Battle::GolpearSemContar`, que define a nota sem contar o acerto (não gasta os
+dois que se pode tomar antes de perder o 100), e a batalha guarda a final
+desbloqueada (`Battle::DesbloquearAFinal`): `Nota::AposTerceiraFase` manda à
+prova final com qualquer nota. Toda partida da INF 216 termina na final.
 
 A brincadeira da barra: a onda do Ponto Extra que dissolve um segmento da barra
 em campo (`EfeitosDaBatalha::DissolvidoPelaOnda`, que o `Ferreira::Sanear`
