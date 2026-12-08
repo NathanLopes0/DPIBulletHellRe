@@ -82,6 +82,27 @@ python3 Ferramentas/animar_professores.py Goulart    # só um
   a mesma.
 - **Menus:** mostram o retrato de um quadro só, e não a folha animada.
 
+### Animações a mais: o Ferreira
+
+O Ferreira (INF 216) não é recortado do retrato. `Ferramentas/desenhar_ferreira.py`
+monta um boneco em camadas (cabeça, tronco, pernas, braços) e desenha cada pose
+com o objeto na mão e os efeitos em volta. A folha dele tem as quatro animações
+de todo professor e, depois delas, **uma por comando**: cada etapa das quatro
+provas (a barra da nota, a guitarra, a câmera, os lados da gravidade, o FPS, o
+disquete, a hitbox, a travada, a frota, os créditos). São 22 animações de
+4 quadros.
+
+- **Como entram no jogo:** `IBossFactory` registra toda `frameTag` da folha
+  `Animado.json` que não é uma das quatro, com o nome dela.
+- **Qual toca:** `Source/Regras/PoseDoFerreira.h` dá o nome do comando pela
+  prova e a etapa; o chefe o devolve em `Boss::AnimacaoPropria()`. Ela vale no
+  lugar de parado, andando e atacando; quando o aluno pergunta, volta a pose
+  `Perguntado`. Fora das provas, valem as poses de sempre.
+- **Um outro chefe** pode fazer o mesmo: ponha as `frameTags` novas na folha e
+  sobrescreva `AnimacaoPropria()` e `RitmoProprio()`.
+- **Gorro de Natal:** nada de efeito acima da cabeça nas linhas de cima do
+  quadro. O gorro procura a primeira linha opaca do desenho.
+
 ### Retratos feitos a partir de foto
 
 | Professores | Script | Molde |

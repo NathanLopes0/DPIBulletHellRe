@@ -113,6 +113,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Juntos.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
+        Source/Regras/PoseDoFerreira.cpp
+        Source/Regras/PoseDoFerreira.h
         Source/Regras/Cadeado.cpp
         Source/Regras/Cadeado.h
         Source/Regras/Cerco.cpp
@@ -716,6 +718,7 @@ add_executable(dpi_tests
         tests/test_branco.cpp
         tests/test_juntos.cpp
         tests/test_pose_do_professor.cpp
+        tests/test_pose_do_ferreira.cpp
         tests/test_cadeado.cpp
         tests/test_cerco.cpp
         tests/test_momentos.cpp
@@ -790,6 +793,8 @@ add_executable(dpi_tests
         Source/Regras/Juntos.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
+        Source/Regras/PoseDoFerreira.cpp
+        Source/Regras/PoseDoFerreira.h
         Source/Regras/Cadeado.cpp
         Source/Regras/Cadeado.h
         Source/Regras/Cerco.cpp

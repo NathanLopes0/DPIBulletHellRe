@@ -145,6 +145,12 @@ public:
     /// Uma pergunta chegou neste corpo e ele ouviu: a pose de quem recebe a pergunta. Nao e
     /// virtual, e nao passa pelo AoSerPerguntado de cada professor - e so o desenho.
     void FoiPerguntado() { mPose.FoiPerguntado(); }
+    /// O professor que tem uma animacao para o que esta fazendo agora (o Ferreira, uma por comando,
+    /// PoseDoFerreira.h): o nome dela na folha e o ritmo. Vazio, valem as poses de sempre. Ela vale
+    /// por cima do parado, do andando e do atacando - o gesto do comando ja e o ataque -, mas nao da
+    /// pergunta ouvida.
+    [[nodiscard]] virtual std::string AnimacaoPropria() const { return {}; }
+    [[nodiscard]] virtual float RitmoProprio() const { return 8.0f; }
 
     // ---- O escudo ----
 

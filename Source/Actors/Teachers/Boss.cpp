@@ -154,9 +154,18 @@ void Boss::AtualizarPose(const float deltaTime) {
     mOndeEstava = aqui;
     mPose.Passar(deltaTime, andou);
     const PoseDoProfessor::Animacao agora = mPose.Agora();
-    if (desenho->GetAnimation() != PoseDoProfessor::Nome(agora)) {
-        desenho->SetAnimFPS(PoseDoProfessor::Ritmo(agora));
-        desenho->SetAnimation(PoseDoProfessor::Nome(agora));
+    std::string nome = PoseDoProfessor::Nome(agora);
+    float ritmo = PoseDoProfessor::Ritmo(agora);
+    if (agora != PoseDoProfessor::Animacao::Perguntado) {
+        const std::string propria = AnimacaoPropria();
+        if (!propria.empty() && desenho->TemAnimacao(propria)) {
+            nome = propria;
+            ritmo = RitmoProprio();
+        }
+    }
+    if (desenho->GetAnimation() != nome) {
+        desenho->SetAnimFPS(ritmo);
+        desenho->SetAnimation(nome);
     }
 }
 
