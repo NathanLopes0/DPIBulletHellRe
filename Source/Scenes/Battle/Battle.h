@@ -134,6 +134,11 @@ public:
     /// nota - vira uma excecao capturada, e 'aoCapturar' fica sabendo de quem.
     void CapturarAcertos(float segundos, std::function<void(Player&)> aoCapturar);
 
+    /// Um golpe do professor que nao e um projetil (o rastro da janela travada, a frota que invade -
+    /// o lancamento do Lucas Ferreira): o acerto de sempre, se o aluno nao esta invencivel - a nota
+    /// desce, conta, e ele pisca. Diz se acertou.
+    bool AcertarOAluno(Player& aluno, const std::string& causa);
+
     /// Se a luta esta valendo: nem carregando os projeteis, nem na tela de fim.
     /// Quem age por conta propria (o orientador) so age enquanto isto vale.
     [[nodiscard]] bool EmCombate() const { return !mCarregando && !mAcabando; }

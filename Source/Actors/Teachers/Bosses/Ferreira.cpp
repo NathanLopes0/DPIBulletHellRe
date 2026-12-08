@@ -209,10 +209,6 @@ void Ferreira::Sanear() {
                                        [](const QueDaAVolta& q) { return !Vivo(q.p); }), mQueDaoAVolta.end());
     mVermelhos.erase(std::remove_if(mVermelhos.begin(), mVermelhos.end(), [](const Vermelho& v) { return !Vivo(v.p); }),
                      mVermelhos.end());
-    for (Descolado& d : mDescolados) {
-        if (!Vivo(d.desenho)) d.desenho = nullptr;
-        if (!Vivo(d.colisor)) d.colisor = nullptr;
-    }
     mTravados.erase(std::remove_if(mTravados.begin(), mTravados.end(), [](const Travado& t) { return !Vivo(t.p); }),
                     mTravados.end());
     mCongelados.erase(std::remove_if(mCongelados.begin(), mCongelados.end(), [](const Congelado& c) { return !Vivo(c.p); }),
@@ -223,6 +219,9 @@ void Ferreira::Sanear() {
     Sanear(mFrota, false);
     for (LinhaDeCredito& l : mCreditos) Sanear(l.letras, false);
     for (BlocoDaBarreira& b : mBarreiras) {
+        if (!Vivo(b.p)) b.p = nullptr;
+    }
+    for (BugConhecido& b : mBugsConhecidos) {
         if (!Vivo(b.p)) b.p = nullptr;
     }
     for (FileiraViva& f : mFileiras) {
@@ -250,10 +249,10 @@ void Ferreira::DesmontarEtapa() {
     mTiros.clear();
     if (FaixaDaNota* faixa = Faixa()) {
         faixa->EsconderNumero(false);
-        faixa->MostrarNoLugar(std::nullopt);
+        // O 100 da abertura atravessa a troca de etapa: ele espera a barra bater.
+        if (!mCemNaPlaca) faixa->MostrarNoLugar(std::nullopt);
     }
     mNotaAntesDaEdicao = -1.0f;
-    if (mGolpeAplicado) mGolpeDado = true;
     DevolverABarra();
     // Nas regras, o inimigo passa de uma etapa para a outra (mInimigoFica).
     if (!mInimigoFica) DesmontarOInimigo();
@@ -296,11 +295,6 @@ void Ferreira::DesmontarEtapa() {
     mGiroDaEspiral = 0.0f;
     mProximaParede = 0.0f;
     mVaoDaParede = -1.0f;
-    for (Descolado& d : mDescolados) {
-        Matar(d.colisor);
-        Matar(d.desenho);
-    }
-    mDescolados.clear();
     mSalvo = Salvo{};
     Matar(mSave);
     mFuga = RegrasTrocadas::Fuga{};
@@ -311,29 +305,38 @@ void Ferreira::DesmontarEtapa() {
     mTravados.clear();
     mTravou = {};
     mTravadaAberta = -1;
-    mJanelaDaVez = 0;
     mEscolhaPendente = Lancamento::Escolha::Nenhuma;
-    ColarAHitbox();
+    mRastro.clear();
     for (BossProjectile*& b : mBotoes) Matar(b);
+    // O gemeo e o trilho sao de uma etapa so: o aluno volta a ser um, e solto.
+    Duplicar(std::nullopt, false);
+    mTrocasFeitas = -1;
+    mLadoDaChuva = 1;
+    mProximaGota = 0.0f;
+    for (Player* a : Jogadores()) a->PrenderNoTrilho(std::nullopt);
+    mTrilhoDe.clear();
     MatarTodos(mFrota);
     mFrotaMontada = false;
-    mGodMode = false;
-    mJanelaAberta = false;
-    mJanelaAte = -1.0f;
     mOndaDaFrota = 0;
     mFrotaChegaEm = -1.0f;
     mPassosDaFrota = 0.0f;
-    mProximoHotfix = 0.0f;
-    mHotfixLugar = -1;
-    mBugsDerrubados = 0;
     mProximaQueda = 0.0f;
+    mTirosDaFrota = 0;
+    mProximaBomba = 0.0f;
     for (BlocoDaBarreira& b : mBarreiras) Matar(b.p);
     mBarreiras.clear();
     mBarreirasMontadas = false;
+    mSemLevarTiro = false;
+    mDisco = false;
     for (LinhaDeCredito& l : mCreditos) MatarTodos(l.letras);
     mCreditos.clear();
-    mLinhasFeitas = 0;
-    mProximaLinha = 0.0f;
+    mCreditosParados = false;
+    for (BugConhecido& b : mBugsConhecidos) Matar(b.p);
+    mBugsConhecidos.clear();
+    mProximoBug = 0.0f;
+    mRevoadas = 0;
+    mConfete.clear();
+    mProximoConfete = 0.0f;
     Esconder(mEtiquetasDoInimigo);
     Esconder(mEtiquetasDaRecarga);
     mInimigoBateu = false;
@@ -364,8 +367,10 @@ void Ferreira::DesmontarEtapa() {
 }
 
 void Ferreira::Desmontar() {
-    // A troca de fase leva tudo, o inimigo tambem.
+    // A troca de fase leva tudo, o inimigo tambem - e o 100 da placa, se a barra nao chegou a bater.
     mInimigoFica = false;
+    mCemNaPlaca = false;
+    mFolgaDoPrimeiroAcerto = 0.0f;
     DesmontarEtapa();
     // A gravidade e da fase inteira: so a troca de fase (ou o fim da luta) a desliga.
     SoltarAGravidade();
@@ -535,18 +540,15 @@ void Ferreira::OnDerrubou(BossProjectile* qual) {
     for (BossProjectile*& bug : mFrota) {
         if (bug != qual) continue;
         bug = nullptr;
-        ++mBugsDerrubados;
         if (b) b->Conquistar(Lancamento::kPremioPorBug);
         return;
     }
-    // Uma letra dos creditos: ela cai em cacos.
-    for (LinhaDeCredito& l : mCreditos) {
-        for (BossProjectile*& letra : l.letras) {
-            if (letra != qual) continue;
-            letra = nullptr;
-            QuebrarLetra(qual);
-            return;
-        }
+    // Um bug conhecido, nos creditos.
+    for (BugConhecido& bug : mBugsConhecidos) {
+        if (bug.p != qual) continue;
+        bug.p = nullptr;
+        if (b) b->Conquistar(Lancamento::kPremioPorBugConhecido);
+        return;
     }
 }
 

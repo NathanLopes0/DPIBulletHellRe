@@ -3,10 +3,10 @@
   // secreta). As folhas saem de Ferramentas/gerar_ferreira.py; as animacoes, de
   // gerar_ferreira.py --animacoes.
 
-  // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda das regras invertidas (e
-  // a da chuva), a duvida do aluno que volta contra ele, o fragmento da travada, a cara vazia (a da
-  // hitbox que descolou do desenho) - e os dois do FPS: o vermelho feito sem deltaTime, que corre
-  // com o FPS, e o azul com deltaTime (o relogio), que nao muda.
+  // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda das regras invertidas, a
+  // duvida do aluno que volta contra ele, o fragmento do crash, a cara vazia (so o contorno, hoje
+  // sem uso) - e os dois do FPS: o vermelho feito sem deltaTime, que corre com o FPS, e o azul com
+  // deltaTime (o relogio), que nao muda.
   "Tiro": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraTiros.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraTiros.json",
@@ -95,7 +95,8 @@
     "resistencia": 1
   },
 
-  // Um bug da frota do lancamento: um besouro, que cai com um tiro.
+  // Um bug do lancamento: um besouro, que cai com um tiro - o da frota do Space Invaders, e o bug
+  // conhecido que mergulha no aluno nos creditos.
   "Bug": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraBugs.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraBugs.json",
@@ -118,7 +119,7 @@
     "colisorDivisor": 2.0
   },
 
-  // Uma letra dos creditos, que rolam ao contrario: cai com dois tiros, e quebrada vira cacos. A
+  // Uma letra dos creditos, que sobem como no cinema: e enfeite, e o tiro do aluno passa por ela. A
   // cara e o codigo do caractere ("L65" e o A; "O65", o A dourado do obrigado).
   "Letra": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraLetras.png",
@@ -139,8 +140,6 @@
     "animacaoInicial": "L65",
     "ordemDeDesenho": 93,
     "colisorDivisor": 3.4,
-    "derrubavel": true,
-    "resistencia": 2,
     "preAquecidos": 300
   },
 

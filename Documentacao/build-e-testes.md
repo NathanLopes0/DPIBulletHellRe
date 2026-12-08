@@ -430,27 +430,37 @@ três. O inverter desce até SÓ O X, a suavização até 40% e o tremor até FR
 (`HudHostil::PisoDe`); o menu seguinte dele vale por cima, só nas opções que
 ele muda (`GrausDepoisDoMenu`).
 
-Na repescagem, a frota de bugs põe o professor em god mode enquanto houver bug
-(`Ferreira::AceitaDano`): o `esquiva`, que atira para cima atrás do professor,
-mata os bugs da coluna dele sem querer e às vezes zera a frota, mas não gasta o
-Ponto Extra. Medindo só a prova final refeita (`--estado StateFinal`, começando
-com 40, sementes 101 a 103), ele fica em 52 a 60 no Normal e 29 a 48 no Difícil
-(a final antiga, com os créditos em paredes de blocos, dava 45 a 52 e 10 a 23).
-Por etapa, no Normal: a hitbox rende uns 10 pontos, a travada uns 5 e a frota
-outros 5 — atrás das barreiras ele não apanha —, e os créditos tiram de 2 a 9:
-é nas letras que ele apanha (no Difícil, até 18). Gastando um Ponto Extra na
-chegada da frota (`--teclas "B@1460"`), a semente 101 passa de 53 para 72 e
-aprova.
+Na prova final, o `esquiva` mira o que o professor aponta
+(`Ferreira::MiraDoPiloto`): o ESPERAR da janela travada, o bug da frota mais
+perto no x e, nos créditos, o bug conhecido mais perto. Ele desvia também da
+janela e do rastro dela, que machucam sem ser tiros
+(`Ferreira::PerigosDesenhados`), e, com a hitbox no gêmeo, desvia pelo gêmeo,
+com o alvo espelhado (`PilotoDoAluno::Desviar`). Medindo só a prova final
+refeita (`--estado StateFinal`, começando com 40, sementes 101 a 103), ele fica
+em 52 a 59 no Normal, apanhando uma ou duas vezes, e em 43 a 61 no Difícil, de
+nenhuma a quatro (a final anterior, com os recados no quadro e o god mode da
+frota, dava 52 a 60 e 29 a 48). Por etapa, no Normal: sem acerto, a hitbox rende
+uns 9 pontos e a travada uns 6 — é nelas que ele apanha, e com um acerto a
+etapa rende 3,5 ou menos —, a frota de 4 a 7 — atrás das barreiras ele não
+apanha — e os créditos uns 2. No Difícil, os bugs a mais são alvos a mais, e os
+créditos sem acerto rendem de 3,5 a 5; o que pesa são os acertos: a semente
+103 apanha três vezes na hitbox e cai a 30, e o mergulho mais fechado dos bugs
+conhecidos (`Degrau::giroDoBug`) pega a 101 nos créditos. A 102 não apanha
+nenhuma vez e aprova com 61.
 
 Na abertura, o professor reescreve a nota para 100 (`HudHostil::NumeroEm`,
-`kNotaDaAbertura`) e, meio segundo depois, um golpe inevitável a derruba para
-20 (`HudHostil::GolpeEm`, `kNotaDoGolpe`). O 100 é só da placa
+`kNotaDaAbertura`), e o 100 fica na placa até a barra que ele arranca em
+seguida — cheia de ponta a ponta, sem vão — acertar o aluno pela primeira vez:
+esse acerto leva a nota a 15 (`HudHostil::kNotaDoPrimeiroAcerto`,
+`Ferreira::DarOPrimeiroAcerto`). O 100 é só da placa
 (`FaixaDaNota::MostrarNoLugar`): a conta nunca o guarda, então o registro da
-pesquisa não marca nota cheia nem nota máxima por causa dele. O golpe usa
-`Battle::GolpearSemContar`, que define a nota sem contar o acerto (não gasta os
-dois que se pode tomar antes de perder o 100), e a batalha guarda a final
-desbloqueada (`Battle::DesbloquearAFinal`): `Nota::AposTerceiraFase` manda à
-prova final com qualquer nota. Toda partida da INF 216 termina na final.
+pesquisa não marca nota cheia nem nota máxima por causa dele. O primeiro acerto
+usa `Battle::GolpearSemContar`, que define a nota sem contar o acerto (não gasta
+os dois que se pode tomar antes de perder o 100) — na dupla, a barra que pega o
+outro aluno logo depois também não conta (`kFolgaDoPrimeiroAcerto`) —, e a
+batalha guarda a final desbloqueada (`Battle::DesbloquearAFinal`):
+`Nota::AposTerceiraFase` manda à prova final com qualquer nota. Toda partida da
+INF 216 termina na final.
 
 A brincadeira da barra: a onda do Ponto Extra que dissolve um segmento da barra
 em campo (`EfeitosDaBatalha::DissolvidoPelaOnda`, que o `Ferreira::Sanear`

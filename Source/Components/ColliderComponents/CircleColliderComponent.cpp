@@ -12,8 +12,9 @@ CircleColliderComponent::CircleColliderComponent(class Actor *owner, float radiu
 }
 
 const Vector2& CircleColliderComponent::GetCenter() const {
-    if (mDeslocamento.x == 0.0f && mDeslocamento.y == 0.0f) return mOwner->GetPosition();
-    mCentro = mOwner->GetPosition() + mDeslocamento;
+    if (!mEspelho) return mOwner->GetPosition();
+    const Vector2& dono = mOwner->GetPosition();
+    mCentro = Vector2(2.0f * *mEspelho - dono.x, dono.y);
     return mCentro;
 }
 

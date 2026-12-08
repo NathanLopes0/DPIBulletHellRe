@@ -57,7 +57,16 @@ public:
     /// arco-iris passa na frente; quando ele desliga, este volta.
     void DefinirRastroDeCor(bool ligado, SDL_Color cor);
 
+    /// O gemeo do Ctrl+D (a prova final do Lucas Ferreira, Player::DefinirGemeo): o quadro de agora
+    /// desenhado outra vez, virado, do outro lado da linha x = 'meio'. 'luzDoOriginal' e 'luzDoGemeo'
+    /// sao a opacidade de cada um - o que tem a hitbox aceso, o outro apagado. Sem 'meio', nao ha
+    /// gemeo.
+    void DefinirGemeo(std::optional<float> meio, Uint8 luzDoOriginal = 255, Uint8 luzDoGemeo = 255);
+
 private:
+    std::optional<float> mMeioDoGemeo;
+    Uint8 mLuzDoOriginal = 255;
+    Uint8 mLuzDoGemeo = 255;
     /// O quadro da folha e o retangulo na tela do desenho de agora; false sem desenho.
     bool QuadroAtual(SDL_Rect& quadro, SDL_Rect& destino) const;
     void DesenharEcos(SDL_Renderer* renderer);

@@ -9,6 +9,8 @@
 #include "../Component.h"
 #include "../../Motor/Math.h"
 
+#include <optional>
+
 class CircleColliderComponent : public ColliderComponent {
 
 public:
@@ -19,14 +21,15 @@ public:
     [[nodiscard]] const Vector2& GetCenter() const;
     [[nodiscard]] bool Intersect(const CircleColliderComponent& b) const;
 
-    /// O centro do circulo fica a 'deslocamento' do dono, e nao em cima dele: a hitbox que descola do
-    /// desenho (o lancamento do Lucas Ferreira). Zero, o de sempre.
-    void DefinirDeslocamento(const Vector2& deslocamento) { mDeslocamento = deslocamento; }
-    [[nodiscard]] const Vector2& Deslocamento() const { return mDeslocamento; }
+    /// O centro do circulo fica no espelho do dono, do outro lado da linha x = 'meio': a hitbox que
+    /// foi para o gemeo (o Ctrl+D da prova final do Lucas Ferreira, Player::DefinirGemeo). Sem
+    /// 'meio', o de sempre: em cima do dono.
+    void DefinirEspelho(const std::optional<float> meio) { mEspelho = meio; }
+    [[nodiscard]] std::optional<float> Espelho() const { return mEspelho; }
 
 private:
     float mRadius;
-    Vector2 mDeslocamento = Vector2::Zero;
+    std::optional<float> mEspelho;
     mutable Vector2 mCentro = Vector2::Zero;
 };
 

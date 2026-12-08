@@ -16,8 +16,8 @@
 
 /// A optativa secreta nao tem materia para ensinar: o professor de Projeto e Implementacao de Jogos
 /// Digitais pega o jogo que o aluno ja conhece e mexe nele. Cada prova e um sistema:
-///   1. a interface (HudHostil): o professor reescreve a sua nota para 100 - e o primeiro golpe dele,
-///      que nao ha como evitar, a derruba para 20 -; depois a barra da nota -
+///   1. a interface (HudHostil): o professor reescreve a sua nota para 100 - e o primeiro acerto da
+///      barra, que nao ha como evitar, a derruba para 15 -; a barra da nota -
 ///      a da HUD, de verdade - sai do rodape e varre o campo, cheia ate a nota do aluno; depois a
 ///      musica: as notas dela descem do tamanho do volume, e ele pausa o jogo para subir o volume -
 ///      o aluno abaixa pela pausa de verdade, mas nao tudo; depois ele liga o manche na camera (o
@@ -30,8 +30,9 @@
 ///   3. as regras (RegrasTrocadas): a nota (acertar tira, os tiros dao), o campo (o tiro que erra
 ///      volta), o tempo (o FPS: o que foi feito sem deltaTime corre com ele) e o estado (o save que
 ///      foge ou persegue, e o quick load);
-///   4. o lancamento (Lancamento, a repescagem): a hitbox descola, o jogo trava, os bugs marcham, os
-///      creditos sobem.
+///   4. o lancamento (Lancamento, a repescagem): o Ctrl+D duplica o aluno e a hitbox pula entre os
+///      dois, o jogo trava (e a janela travada e arrastada), o jogo vira Space Invaders com o
+///      professor de disco voador, e os creditos sobem e ficam.
 /// Aqui ficam as contas; quem poe os tiros no campo e o Ferreira (Ferreira.cpp e um arquivo por fase).
 namespace JogosDigitais {
 
@@ -91,8 +92,8 @@ namespace HudHostil {
     /// Os nomes que o codigo e os dados dividem. Um teste confere cada um.
     constexpr const char* kFase = "StateOne";
     constexpr std::array<const char*, 6> kEtapas = {"Abertura", "BarraSobe", "BarraJoga", "Musica", "Camera", "Inimigo"};
-    constexpr std::array<float, 6> kDuracoes = {6.5f, 11.0f, 11.0f, 16.0f, 22.0f, 15.5f};
-    constexpr float kDuracaoDaFase = 82.0f;
+    constexpr std::array<float, 6> kDuracoes = {4.5f, 11.0f, 11.0f, 16.0f, 22.0f, 15.5f};
+    constexpr float kDuracaoDaFase = 80.0f;
     constexpr int kEtapaDaAbertura = 0;
     constexpr int kEtapaDaBarraDeitada = 1;
     constexpr int kEtapaDaBarraDePe = 2;
@@ -116,12 +117,16 @@ namespace HudHostil {
     /// Antes de qualquer tiro, o professor mostra quem manda no jogo: tira o numero da sua nota da
     /// placa da HUD, leva ate ele, reescreve - o numero vai ate kNotaDaAbertura, a nota cheia - e o
     /// devolve. A placa fica dourada, e o teste final acende (Battle::DesbloquearAFinal): a nota
-    /// esteve em 100, e a prova final vem, seja qual for a nota no fim da terceira fase. Logo depois
-    /// vem o primeiro golpe dele (GolpeEm), que nao ha como evitar: a nota cai para kNotaDoGolpe. Ele
-    /// nao e um acerto sofrido - nao conta para os que custam a nota cheia nem tira a fase limpa
-    /// (Battle::GolpearSemContar). So entao a luta comeca.
+    /// esteve em 100, e a prova final vem, seja qual for a nota no fim da terceira fase. O 100 e so
+    /// da placa (FaixaDaNota::MostrarNoLugar): a conta nao o guarda. E a barra que ele arranca em
+    /// seguida e a da placa - cheia de ponta a ponta, sem vao por onde passar: o primeiro acerto dela
+    /// e certo, e leva a nota a kNotaDoPrimeiroAcerto. Ele nao e um acerto sofrido - nao conta para os
+    /// que custam a nota cheia nem tira a fase limpa (Battle::GolpearSemContar).
     constexpr float kNotaDaAbertura = 100.0f;
-    constexpr float kNotaDoGolpe = 20.0f;
+    constexpr float kNotaDoPrimeiroAcerto = 15.0f;
+    /// Depois do primeiro acerto, o tempo em que a barra ainda nao conta - a que acerta o outro aluno
+    /// da dupla logo depois tambem nao -, enquanto ela esvazia ate a nota nova.
+    constexpr float kFolgaDoPrimeiroAcerto = 0.8f;
     constexpr float kTremeNaPlaca = 0.6f;   ///< o numero treme na placa: ele vai sair
     constexpr float kVaiAteEle = 0.9f;
     constexpr float kReescreve = 1.5f;
@@ -140,26 +145,6 @@ namespace HudHostil {
     /// O numero 'te' segundos depois do comeco da prova: sai da 'placa', vai ate 'professor' (para
     /// baixo dele) por um arco, vai de 'nota' a kNotaDaAbertura e volta.
     NumeroDaAbertura NumeroEm(float te, Vector2 placa, Vector2 professor, float nota);
-
-    /// O primeiro golpe: o 100 fica um instante na placa; ele mira cada aluno (a mira fecha nele e
-    /// nao o larga), e o raio sai e chega - nao ha como desviar. No impacto a nota vai a kNotaDoGolpe,
-    /// e o numero da placa desce ate ela, rolando.
-    constexpr float kSeguraOCem = 0.5f;
-    constexpr float kMiraDoGolpe = 0.7f;
-    constexpr float kRaioDoGolpe = 0.16f;
-    constexpr float kQuedaDoNumero = 0.6f;
-    /// Os instantes, da abertura: quando a mira comeca, quando o raio sai e quando ele acerta.
-    constexpr float kComecaAMira = kNotaEditada + kSeguraOCem;
-    constexpr float kSaiORaio = kComecaAMira + kMiraDoGolpe;
-    constexpr float kGolpe = kSaiORaio + kRaioDoGolpe;
-    enum class MomentoDoGolpe { Antes, Mirando, Raio, Caindo, Feito };
-    struct GolpeDaAbertura {
-        MomentoDoGolpe momento = MomentoDoGolpe::Antes;
-        float u = 0.0f;            ///< de 0 a 1, dentro do momento
-        float numero = 0.0f;       ///< o que a placa mostra (so de Mirando em diante)
-    };
-    /// O golpe 'te' segundos depois do comeco da prova.
-    GolpeDaAbertura GolpeEm(float te);
 
     // ---- A barra da nota: a de verdade ----
 
@@ -1057,110 +1042,156 @@ namespace RegrasTrocadas {
 // ---- A repescagem: o lancamento ----
 
 /// O dia do lancamento: o jogo vai ao ar com bugs, e cada etapa e um. O placar fica apagado - o que
-/// acontece se ve no campo, e nao se le - e cada troca de etapa e um glitch na tela.
+/// acontece se ve no campo, e nao se le - e cada troca de etapa e um glitch na tela:
+///   1. a hitbox: o Ctrl+D duplica o aluno, e a hitbox pula de um para o outro;
+///   2. o crash: o jogo para de responder e o aluno escolhe a tiro - na segunda vez, com a janela
+///      arrastada pelo campo;
+///   3. a frota: o jogo vira Space Invaders, com o aluno no trilho e o professor de disco voador;
+///   4. os creditos: sobem, param inteiros na tela, e ficam ate o fim.
 namespace Lancamento {
 
     constexpr const char* kFase = "StateFinal";
     constexpr std::array<const char*, 4> kEtapas = {"Hitbox", "Crash", "Frota", "Creditos"};
-    /// A frota e os creditos sao as etapas mais longas: e preciso tempo para zerar a frota, e de
-    /// novo; e os creditos descem devagar, com espaco entre as linhas.
-    constexpr std::array<float, 4> kDuracoes = {10.0f, 11.0f, 18.0f, 17.0f};
-    constexpr float kDuracaoDaFase = 56.0f;
+    /// A frota e a mais longa: zerar uma onda leva tempo, e vale zerar mais de uma. Os creditos sobem
+    /// devagar e ficam parados na tela antes do fim (kSegurarOsCreditos).
+    constexpr std::array<float, 4> kDuracoes = {14.0f, 14.0f, 24.0f, 18.0f};
+    constexpr float kDuracaoDaFase = 70.0f;
     /// O glitch da troca de etapa: faixas da tela deslocadas, por este tempo.
     constexpr float kGlitch = 0.4f;
     constexpr const char* kGatilhoDoAnel = "anel";
     constexpr const char* kGatilhoDoTiro = "tiro";
-    constexpr const char* kGatilhoDoSprite = "sprite";
-    constexpr const char* kGatilhoDoColisor = "colisor";
+    constexpr const char* kGatilhoDaChuva = "chuva";
     constexpr const char* kGatilhoDoBotao = "botao";
     constexpr const char* kGatilhoDoEstilhaco = "estilhaco";
     constexpr const char* kGatilhoDoBug = "bug";
     constexpr const char* kGatilhoDaQueda = "queda";
     constexpr const char* kGatilhoDaBarreira = "barreira";
     constexpr const char* kGatilhoDaLetra = "letra";
-    constexpr const char* kGatilhoDoCaco = "caco";
 
-    // ---- A hitbox ----
+    // ---- A hitbox: o Ctrl+D ----
 
-    /// O jogo sai com o bug de colisao: o desenho de cada tiro vira enfeite, e a hitbox dele descola -
-    /// fica a Descolamento(t) do desenho, com o circulo do modo debug em volta. O descolamento abre em
-    /// kAbreODescolamento segundos e gira kGiroDoDescolamento graus por segundo.
-    constexpr float kDescolamento = 56.0f;
-    constexpr float kAbreODescolamento = 2.2f;
-    constexpr float kGiroDoDescolamento = 38.0f;
-    Vector2 Descolamento(float t);
-    /// A do professor tambem descola: o circulo dele balanca embaixo do desenho, a
-    /// kDescolamentoDoProfessor, kBalancoDoProfessor graus para cada lado. O tiro no desenho passa
-    /// por ele; o que conta e o tiro no circulo - e e o circulo que machuca quem encosta.
-    constexpr float kDescolamentoDoProfessor = 130.0f;
-    constexpr float kBalancoDoProfessor = 60.0f;
-    constexpr float kPeriodoDoBalanco = 4.2f;
-    Vector2 DescolamentoDoProfessor(float t);
+    /// Em kDuplica o jogo duplica o aluno: o gemeo e o espelho dele na linha do meio do campo, e anda
+    /// junto - ao contrario, no x. So um dos dois tem a hitbox (o circulo do modo debug): o tiro
+    /// machuca esse e atravessa o outro, apagado. A hitbox comeca no aluno e pula para o outro em
+    /// cada uma das kTrocas, com kAvisoDaTroca de aviso; sao quatro, e ela termina com o aluno.
+    /// A chuva cai na metade do campo de quem acabou de receber a hitbox: a cada troca, o aluno cruza
+    /// o meio. Ela comeca kAtrasoDaChuva depois da troca e para no aviso da seguinte - na troca so
+    /// cai o que ja estava caindo.
+    constexpr float kDuplica = 0.6f;
+    constexpr std::array<float, 4> kTrocas = {3.8f, 6.6f, 9.2f, 11.6f};
+    constexpr float kAvisoDaTroca = 0.9f;
+    constexpr float kAtrasoDaChuva = 0.3f;
+    /// A chuva seca este tempo antes do fim da etapa: o crash comeca com o campo limpo de gotas.
+    constexpr float kSecaDaHitbox = 1.6f;
+    /// Quantas trocas ja houve em 'te'; -1 antes de kDuplica (ainda sem gemeo).
+    int TrocasAte(float te);
+    /// Se a hitbox esta no gemeo em 'te'.
+    bool HitboxNoGemeo(float te);
+    /// O aviso da proxima troca em 'te': de 0 (comecou) ate 1 (a troca); -1 fora do aviso.
+    float AvisoDaTroca(float te);
+    /// Se a chuva cai em 'te'.
+    bool ChoveEm(float te);
+    /// O espelho de 'x' na linha x = 'meio'.
+    float Espelhar(float x, float meio);
+    /// A metade da chuva: 0 a esquerda do meio, 1 a direita - a de quem esta em 'x'.
+    int LadoDaChuva(float x, float meio);
 
-    // ---- A travada ----
+    // ---- O crash ----
 
-    /// O jogo "para de responder": os tiros congelam, a tela embranquece e uma janela abre, com dois
-    /// botoes que se derrubam a tiro. ESPERAR destrava do jeito que estava (e vale nota); FECHAR
-    /// estilhaca cada tiro congelado; e quem nao escolhe a tempo ve o jogo voltar acelerado. A
-    /// segunda travada abre uma cascata de janelas, uma sobre a outra: cada ESPERAR fecha a de cima,
-    /// e a de baixo - com os botoes trocados de lado - passa a valer.
-    constexpr std::array<float, 2> kTravadas = {1.2f, 5.6f};
-    constexpr std::array<int, 2> kJanelas = {1, 3};
-    /// Quanto cada travada espera, inteira (a cascata, por todas as janelas).
-    constexpr std::array<float, 2> kEsperas = {3.0f, 4.4f};
-    /// A travada em curso em 't' (0 ou 1), ou -1.
-    int TravadaEm(float t);
+    /// O jogo "para de responder": os tiros congelam, a tela embranquece e a janela do sistema abre,
+    /// com dois botoes que se derrubam a tiro. ESPERAR destrava do jeito que estava (e vale nota);
+    /// FECHAR estilhaca cada tiro congelado; e quem nao escolhe a tempo ve o jogo voltar acelerado.
+    /// A janela travada machuca quem encosta. Na segunda travada o professor a pega pela barra do
+    /// titulo e a arrasta pelo campo - e ela deixa o rastro do programa que nao redesenha: uma copia
+    /// a cada kPassoDoRastro px, que dura kVidaDoRastro e machuca tambem. A escolha redesenha a tela,
+    /// e o rastro some.
+    constexpr std::array<float, 2> kTravadas = {1.4f, 6.6f};
+    constexpr std::array<float, 2> kEsperas = {3.2f, 5.6f};
+    /// A travada em curso em 'te' (0 ou 1), ou -1.
+    int TravadaEm(float te);
     enum class Escolha { Nenhuma, Esperar, Fechar };
     /// Por quanto a velocidade dos tiros e multiplicada na volta.
     float FatorDaVolta(Escolha e);
-    /// De que lado o botao ESPERAR fica na janela 'janela' da travada 'k' (0: esquerda; 1: direita):
-    /// troca de uma janela para a outra, e de uma travada para a outra.
-    int LadoDoEsperar(int k, int janela);
-    /// Onde a janela 'janela' da cascata fica, a partir da primeira: cada uma mais para baixo e para
-    /// a direita, como as janelas de erro que ficam para tras quando o programa trava.
-    Vector2 DeslocamentoDaJanela(int janela);
-    constexpr float kPremioPorEsperar = 2.0f;
+    /// De que lado o ESPERAR fica na travada 'k' (0: esquerda; 1: direita): troca de uma para a outra.
+    int LadoDoEsperar(int k);
+    constexpr float kPremioPorEsperar = 1.5f;
+    /// A janela: as meias medidas, onde os botoes ficam a partir do meio dela, e o retangulo que
+    /// machuca (o dela, kFolgaDaJanela para dentro de cada lado).
+    constexpr float kMeiaLarguraDaJanela = 220.0f;
+    constexpr float kMeiaAlturaDaJanela = 78.0f;
+    constexpr float kBotaoX = 105.0f;
+    constexpr float kBotaoY = 40.0f;
+    constexpr float kFolgaDaJanela = 10.0f;
+    /// Se o circulo de centro 'p' e raio 'raio' encosta na janela de meio 'meio'.
+    bool NaJanela(Vector2 p, float raio, Vector2 meio);
+    /// O arrasto: o ponteiro chega em kPegaAJanela; depois a janela vai de um ponto do kCaminho (em
+    /// fracoes do campo) ao seguinte em kArraste segundos, e para kPausaDoArraste antes do outro. O
+    /// primeiro ponto e onde a janela abre, nas duas travadas.
+    constexpr float kPegaAJanela = 0.5f;
+    constexpr float kArraste = 0.85f;
+    constexpr float kPausaDoArraste = 0.35f;
+    constexpr std::array<std::array<float, 2>, 5> kCaminho = {{{0.50f, 0.42f}, {0.27f, 0.60f}, {0.70f, 0.72f},
+                                                                {0.66f, 0.36f}, {0.36f, 0.50f}}};
+    /// O meio da janela 'desde' segundos depois que a travada abriu, no campo 'c'.
+    Vector2 JanelaArrastada(float desde, const JogosDigitais::Campo& c);
+    /// Se o ponteiro esta arrastando a janela 'desde' segundos depois que a travada abriu.
+    bool Arrastando(float desde);
+    constexpr float kPassoDoRastro = 36.0f;
+    constexpr float kVidaDoRastro = 1.6f;
+    /// O que machuca e nao e projetil, como o piloto da simulacao o ve: circulos.
+    struct Perigo {
+        Vector2 onde;
+        float raio = 0.0f;
+    };
+    /// A janela de meio 'meio' em circulos que cobrem o retangulo que machuca.
+    std::vector<Perigo> CirculosDaJanela(Vector2 meio);
 
-    // ---- A frota de bugs ----
+    // ---- A frota: o Space Invaders ----
 
-    /// O jogo troca de genero: uma frota de bugs marcha de um lado ao outro, desce a cada batida na
-    /// borda, e solta tiros. Cada bug cai com um tiro do aluno. E o professor e dono do jogo:
-    ///   - enquanto houver bug, ele esta em GOD MODE - o tiro nele nao conta (Boss::AceitaDano), e
-    ///     cada bug segura o god mode por um fio: ignorar a frota nao adianta;
-    ///   - a cada 'hotfix' segundos ele recompila um bug morto no lugar dele (o lugar pisca
-    ///     kAvisoDoHotfix antes, com o fio dele ate la): matar devagar nao adianta;
-    ///   - a frota anda mais rapido quanto menos bugs sobram, e a cada onda;
-    ///   - zerada a frota, o god mode cai por 'janela' segundos, e cada acerto nele vale
-    ///     kFatorDaJanela; depois vem a onda seguinte.
-    /// Na frente do aluno ficam as barreiras, como no fliperama: elas seguram os tiros da frota - e
-    /// os do aluno tambem -, e cada bloco se gasta com kVidaDoBloco tiros, de qualquer lado. A frota
-    /// que desce ate elas as derruba.
-    /// O Ponto Extra guardado (a onda que limpa a tela) desfaz a frota inteira de uma vez: e a hora de
-    /// gasta-lo.
+    /// O jogo troca de genero. O aluno desliza para o trilho (kDescidaAoTrilho segundos) e la fica:
+    /// so anda para os lados. A frota de bugs marcha de um lado ao outro, desce a cada batida na
+    /// borda e solta tiros - um em kMiraDaFrota da coluna mais perto do aluno. Na frente do aluno ficam
+    /// as barreiras, como no fliperama: elas seguram os tiros da frota - e os do aluno tambem -, e cada
+    /// bloco se gasta com kVidaDoBloco tiros, de qualquer lado.
+    /// Cada bug vale kPremioPorBug, e zerar a frota vale kPremioDaFrotaLimpa; a onda seguinte chega
+    /// mais baixa e marcha mais rapido. A frota que chega nas barreiras invade: acerta o aluno e
+    /// volta para o alto. O Ponto Extra ajuda - a onda dele desfaz os bugs que alcanca -, mas nao e
+    /// preciso: todo bug cai a tiro.
+    /// E o professor e o disco voador do fliperama: sai pelo lado e, de kEntreDiscos em kEntreDiscos
+    /// segundos, cruza o alto do campo, por cima da frota, soltando bombas. So entao o tiro nele conta
+    /// - e vale kFatorDoDisco.
+    constexpr float kDescidaAoTrilho = 0.8f;
+    /// O trilho fica a isto do fundo do campo.
+    constexpr float kTrilhoDoFundo = 58.0f;
+    float AlturaDoTrilho(const JogosDigitais::Campo& c);
     constexpr int kFileiras = 3;
     constexpr int kColunasDaFrota = 9;
     constexpr float kEspacoX = 74.0f;
     constexpr float kEspacoY = 50.0f;
     constexpr float kPassoDaFrota = 30.0f;
-    constexpr float kDescidaDaFrota = 56.0f;
+    constexpr float kDescidaDaFrota = 40.0f;
     constexpr float kChegadaDaFrota = 0.9f;
+    /// O meio do desenho de um bug ate a borda dele.
+    constexpr float kMeioDoBug = 16.0f;
     struct Marcha {
         float dx = 0.0f;
         int descidas = 0;
     };
     /// Onde a frota esta depois de 'passos' passos, com 'folga' px livres de cada lado.
     Marcha MarchaEm(int passos, float folga);
+    /// A altura da primeira fileira da onda 'onda' (0 e a primeira): cada onda, uma descida mais baixa.
+    constexpr float kTopoDaFrota = 150.0f;
+    constexpr int kOndasMaisBaixas = 3;
+    float TopoDaFrota(int onda, const JogosDigitais::Campo& c);
     Vector2 LugarNaFrota(int fileira, int coluna, Vector2 centroDoTopo, const Marcha& m);
-    /// O bug vale pouco: ele e o obstaculo, e o premio e a janela.
-    constexpr float kPremioPorBug = 0.15f;
-    constexpr float kPremioDaFrotaLimpa = 3.0f;
-    constexpr float kAvisoDoHotfix = 0.45f;
-    constexpr float kFatorDaJanela = 2.0f;
     /// O intervalo entre dois passos da frota com 'vivos' de 'total' bugs na onda 'onda' (0 e a
     /// primeira): a frota cheia anda no 'base'; a de um bug so, a 40% dele; cada onda, 80% da anterior.
     float EntrePassos(float base, int vivos, int total, int onda);
-    /// O lugar vazio que o hotfix recompila: um ao acaso entre os 'vazios' (indices); -1 sem nenhum.
-    int LugarDoHotfix(const std::vector<int>& vazios, Variacao::Sorteio& s);
+    /// Se o bug mais baixo, com o meio em 'y', ja chegou nas barreiras: a invasao.
+    bool Invadiu(float y, const JogosDigitais::Campo& c);
+    constexpr int kMiraDaFrota = 3;
+    constexpr float kPremioPorBug = 0.1f;
+    constexpr float kPremioDaFrotaLimpa = 1.5f;
     /// As barreiras: kBarreiras delas, de kFileirasDaBarreira x kColunasDaBarreira blocos de
     /// kBlocoDaBarreira px, espalhadas pela largura do campo, a kAlturaDasBarreiras do fundo.
     constexpr int kBarreiras = 4;
@@ -1173,62 +1204,111 @@ namespace Lancamento {
     Vector2 LugarNaBarreira(int barreira, int fileira, int coluna, const JogosDigitais::Campo& c);
     /// A cara do bloco com 'vida' tiros de vida: inteiro, rachado e quase caindo.
     const char* CaraDaBarreira(int vida);
+    /// O disco: a primeira travessia comeca em kPrimeiroDisco, e cada uma leva kTravessiaDoDisco, de
+    /// kForaDoCampo px fora de um lado ate kForaDoCampo px fora do outro, a kAlturaDoDisco do alto. A
+    /// travessia que nao acabaria antes do fim da etapa nao comeca.
+    constexpr float kPrimeiroDisco = 3.5f;
+    constexpr float kEntreDiscos = 6.5f;
+    constexpr float kTravessiaDoDisco = 3.0f;
+    constexpr float kFatorDoDisco = 2.0f;
+    constexpr float kAlturaDoDisco = 52.0f;
+    constexpr float kForaDoCampo = 150.0f;
+    /// A travessia em curso em 'te' (0, 1, ...), ou -1; em 'u', quanto dela ja foi (de 0 a 1).
+    int DiscoEm(float te, float* u = nullptr);
+    /// A ultima travessia que ja comecou em 'te' (-1: nenhuma ainda).
+    int UltimoDisco(float te);
+    /// Onde o disco esta na travessia 'k', 'u' dela: as pares vao da esquerda para a direita.
+    Vector2 LugarDoDisco(int k, float u, const JogosDigitais::Campo& c);
 
     // ---- Os creditos ----
 
-    /// Os creditos rolam ao contrario - o ultimo bug: descem do alto, e cada letra e um bloco. O
-    /// espaco entre as palavras e o ponto do meio deixam passar; o resto, o aluno abre a tiro - mas a
-    /// letra quebrada cai em cacos, para baixo, em quem a quebrou. A ultima linha, o obrigado, desce
-    /// dourada ate o meio do campo, sem machucar, e fica: e o fim.
-    constexpr std::array<const char*, 7> kCreditos = {
+    /// Os creditos sobem de baixo, como no cinema, e cada letra e uma peca de enfeite: o tiro passa.
+    /// Sobem juntos ate o obrigado, dourado, chegar a kParadaDoObrigado da altura do campo; ai param
+    /// inteiros na tela, e ficam ate o fim - pelo menos kSegurarOsCreditos. E os bugs conhecidos
+    /// mergulham no aluno: primeiro um a um, do alto; depois que a linha deles (a que diz que nao ha
+    /// nenhum) sobe, em revoadas que saem das letras do NENHUM. Cada um vale kPremioPorBugConhecido,
+    /// e encostar machuca. O professor fica de lado, sem levar tiro.
+    constexpr std::array<const char*, 8> kCreditos = {
         "UMA PARÓDIA DA VIDA ACADÊMICA",
         "PROGRAMAÇÃO · NATHAN LOPES",
         "ARTE · FEITA NO ASEPRITE",
         "IDE · CLION, EM C++17 E SDL2",
         "COMEÇOU NA · INF 216, JOGOS DIGITAIS",
         "ELENCO · OS PROFESSORES DO DPI",
+        "BUGS CONHECIDOS · NENHUM",
         "OBRIGADO POR JOGAR"};
     /// A ultima linha dos creditos: o obrigado.
     constexpr bool UltimaLinha(const int linha) { return linha == static_cast<int>(kCreditos.size()) - 1; }
+    /// A linha dos bugs conhecidos, e quantas letras do fim dela ("NENHUM") soltam os bugs.
+    constexpr int kLinhaDosBugs = 6;
+    constexpr int kLetrasQueSoltamBugs = 6;
     /// Os glifos da folha das letras (Ferramentas/gerar_ferreira.py desenha os mesmos, na mesma ordem).
     constexpr const char* kGlifos = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÁÉÍÓÚÂÊÔÃÕÇ+,.-·";
     /// A distancia de uma letra a seguinte, na linha.
     constexpr float kPassoDaLetra = 26.0f;
     /// As letras de um texto em UTF-8, uma por caractere.
     std::vector<char32_t> Letras(const std::string& texto);
-    /// Se a letra 'c' e um bloco: o espaco e o ponto do meio nao sao - por eles o aluno passa.
+    /// Se a letra 'c' tem desenho: o espaco e o ponto do meio nao tem bloco.
     bool LetraSolida(char32_t c);
     /// O nome da animacao da letra 'c' na folha (Letra: "L65"; dourada, "O65"); vazio sem glifo.
     std::string CaraDaLetra(char32_t c, bool dourada);
     /// O x da letra 'i' de uma linha de 'n' letras, centrada em 'meio'.
     float XDaLetra(int i, int n, float meio);
-    /// Onde a ultima linha para: a esta fracao da altura do campo.
-    constexpr float kParadaDoObrigado = 0.42f;
-    constexpr float kPremioPorLetra = 0.05f;
+    /// O espaco de uma linha a seguinte; antes do obrigado, maior. A primeira linha nasce
+    /// kEntradaDosCreditos px abaixo do campo, em kComecoDosCreditos.
+    constexpr float kEntreLinhas = 50.0f;
+    constexpr float kAntesDoObrigado = 88.0f;
+    constexpr float kEntradaDosCreditos = 24.0f;
+    constexpr float kComecoDosCreditos = 0.6f;
+    constexpr float kParadaDoObrigado = 0.66f;
+    constexpr float kSegurarOsCreditos = 5.0f;
+    /// O quanto a linha 'linha' fica abaixo da primeira.
+    float DeslocamentoDaLinha(int linha);
+    /// Quando os creditos param: o obrigado chega a parada dele, subindo a 'subida' px/s.
+    float ParadaDosCreditos(float subida, const JogosDigitais::Campo& c);
+    /// O y da linha 'linha' em 'te'.
+    float YDaLinha(int linha, float te, float subida, const JogosDigitais::Campo& c);
+    constexpr float kPremioPorBugConhecido = 0.08f;
+    /// O mergulho: o bug conhecido vira ate Degrau::giroDoBug graus por segundo para o aluno por
+    /// Degrau::cacaDoBug segundos, e depois segue reto. Eles param de sair kFimDosBugs antes do fim.
+    constexpr float kFimDosBugs = 1.5f;
+    /// O rumo (graus) de quem anda em 'rumo' e quer 'alvo', virando no maximo 'giro' graus.
+    float Virar(float rumo, float alvo, float giro);
+    /// A revoada sai da linha dos bugs quando ela passa desta fracao da altura do campo, para cima.
+    constexpr float kRevoadaDesde = 0.7f;
+    /// A letra (de 0, o primeiro N, a kLetrasQueSoltamBugs - 1, o M) de onde sai o bug 'k' de uma
+    /// revoada de 'quantos': espalhados pelo NENHUM, e cada revoada comeca uma letra adiante.
+    int LetraDaRevoada(int k, int quantos, int revoada);
+    /// O rumo de saida do bug da letra 'letra' do NENHUM, com o aluno em 'rumoAoAluno' (graus): a
+    /// revoada abre em leque, cada letra kPassoDaRevoada graus para fora, sem um bug cruzar o outro.
+    constexpr float kPassoDaRevoada = 18.0f;
+    float RumoDaRevoada(int letra, float rumoAoAluno);
 
     struct Degrau {
-        float entreAneis = 0.95f;
-        int tirosDoAnel = 16;
-        float velocidade = 185.0f;
+        // O que ele atira solto na hitbox e no crash: aneis, e leques mirados em quem tem a hitbox.
+        float entreAneis = 1.25f;
+        int tirosDoAnel = 14;
+        float velocidade = 175.0f;
+        float entreLeques = 1.4f;
+        int tirosDoLeque = 5;
+        // A chuva da hitbox.
+        float entreGotas = 0.08f;
+        float velocidadeDaChuva = 290.0f;
+        // A frota e as bombas do disco.
         float entrePassos = 0.3f;
-        float entreQuedas = 0.42f;
-        float velocidadeDaQueda = 230.0f;
-        /// Os creditos: uma linha a cada 'entreLinhas', descendo a 'descida' px/s; a letra quebrada
-        /// cai em cacos a 'velocidadeDosCacos'.
-        float entreLinhas = 1.55f;
-        float descida = 78.0f;
-        float velocidadeDosCacos = 250.0f;
-        // A frota: o hotfix, a janela sem god mode, e o leque com que ele protege a frota.
-        float hotfix = 1.2f;
-        float janela = 3.5f;
-        float entreLequesDaFrota = 1.7f;
-        int tirosDoLequeDaFrota = 3;
-        // A hitbox.
-        float entreAneisDaHitbox = 1.15f;
-        int tirosDoAnelDaHitbox = 12;
-        float velocidadeDaHitbox = 175.0f;
-        float entreLequesDaHitbox = 1.6f;
-        int tirosDoLequeDaHitbox = 3;
+        float entreQuedas = 0.36f;
+        float velocidadeDaQueda = 250.0f;
+        float entreBombas = 0.5f;
+        // Os creditos: a subida e os bugs conhecidos - os do alto, um a um, e as revoadas do NENHUM.
+        float subida = 64.0f;
+        float entreBugs = 0.9f;
+        float entreRevoadas = 1.6f;
+        int bugsDaRevoada = 3;
+        float velocidadeDosBugs = 200.0f;
+        // O mergulho (graus por segundo, por quantos segundos): mais rapido, o bug vira mais, para a
+        // curva nao abrir - mas nunca o bastante para dar a volta.
+        float giroDoBug = 80.0f;
+        float cacaDoBug = 1.4f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 }

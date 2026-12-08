@@ -129,34 +129,6 @@ namespace HudHostil {
         return n;
     }
 
-    GolpeDaAbertura GolpeEm(const float te) {
-        GolpeDaAbertura g;
-        const auto entre = [&](const float de, const float dura) { return std::clamp((te - de) / dura, 0.0f, 1.0f); };
-        if (te < kComecaAMira) {
-            g.momento = MomentoDoGolpe::Antes;
-            g.numero = kNotaDaAbertura;
-        } else if (te < kSaiORaio) {
-            g.momento = MomentoDoGolpe::Mirando;
-            g.u = entre(kComecaAMira, kMiraDoGolpe);
-            g.numero = kNotaDaAbertura;
-        } else if (te < kGolpe) {
-            g.momento = MomentoDoGolpe::Raio;
-            g.u = entre(kSaiORaio, kRaioDoGolpe);
-            g.numero = kNotaDaAbertura;
-        } else if (te < kGolpe + kQuedaDoNumero) {
-            // A queda: rapida no comeco, e assenta.
-            g.momento = MomentoDoGolpe::Caindo;
-            g.u = entre(kGolpe, kQuedaDoNumero);
-            const float v = 1.0f - g.u;
-            g.numero = std::round(kNotaDoGolpe + (kNotaDaAbertura - kNotaDoGolpe) * v * v);
-        } else {
-            g.momento = MomentoDoGolpe::Feito;
-            g.u = 1.0f;
-            g.numero = kNotaDoGolpe;
-        }
-        return g;
-    }
-
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
@@ -1420,22 +1392,42 @@ namespace RegrasTrocadas {
 
 namespace Lancamento {
 
-    Vector2 Descolamento(const float t) {
-        const float abre = std::clamp(t / kAbreODescolamento, 0.0f, 1.0f);
-        const float a = Math::ToRadians(kGiroDoDescolamento * std::max(0.0f, t));
-        return Vector2(std::cos(a), std::sin(a)) * (kDescolamento * abre);
+    int TrocasAte(const float te) {
+        if (te < kDuplica) return -1;
+        int n = 0;
+        for (const float t : kTrocas) n += te >= t ? 1 : 0;
+        return n;
     }
 
-    Vector2 DescolamentoDoProfessor(const float t) {
-        const float abre = std::clamp(t / kAbreODescolamento, 0.0f, 1.0f);
-        // Embaixo dele (90 graus, com o y para baixo), balancando para os lados.
-        const float a = Math::ToRadians(90.0f + kBalancoDoProfessor * std::sin(2.0f * Math::Pi * std::max(0.0f, t) / kPeriodoDoBalanco));
-        return Vector2(std::cos(a), std::sin(a)) * (kDescolamentoDoProfessor * abre);
+    bool HitboxNoGemeo(const float te) {
+        return TrocasAte(te) % 2 == 1;
     }
 
-    int TravadaEm(const float t) {
+    float AvisoDaTroca(const float te) {
+        for (const float t : kTrocas) {
+            if (te >= t - kAvisoDaTroca && te < t) return (te - (t - kAvisoDaTroca)) / kAvisoDaTroca;
+        }
+        return -1.0f;
+    }
+
+    bool ChoveEm(const float te) {
+        const int n = TrocasAte(te);
+        if (n < 0) return false;
+        const float desde = n == 0 ? kDuplica : kTrocas[static_cast<size_t>(n - 1)];
+        return te >= desde + kAtrasoDaChuva && AvisoDaTroca(te) < 0.0f && te < kDuracoes[0] - kSecaDaHitbox;
+    }
+
+    float Espelhar(const float x, const float meio) {
+        return 2.0f * meio - x;
+    }
+
+    int LadoDaChuva(const float x, const float meio) {
+        return x < meio ? 0 : 1;
+    }
+
+    int TravadaEm(const float te) {
         for (size_t k = 0; k < kTravadas.size(); ++k) {
-            if (t >= kTravadas[k] && t < kTravadas[k] + kEsperas[k]) return static_cast<int>(k);
+            if (te >= kTravadas[k] && te < kTravadas[k] + kEsperas[k]) return static_cast<int>(k);
         }
         return -1;
     }
@@ -1444,12 +1436,73 @@ namespace Lancamento {
         return e == Escolha::Nenhuma ? 1.6f : 1.0f;
     }
 
-    int LadoDoEsperar(const int k, const int janela) {
-        return (((k + janela) % 2) + 2) % 2;
+    int LadoDoEsperar(const int k) {
+        return ((k % 2) + 2) % 2;
     }
 
-    Vector2 DeslocamentoDaJanela(const int janela) {
-        return Vector2(38.0f, 30.0f) * static_cast<float>(std::max(0, janela));
+    bool NaJanela(const Vector2 p, const float raio, const Vector2 meio) {
+        const float dx = std::max(std::fabs(p.x - meio.x) - (kMeiaLarguraDaJanela - kFolgaDaJanela), 0.0f);
+        const float dy = std::max(std::fabs(p.y - meio.y) - (kMeiaAlturaDaJanela - kFolgaDaJanela), 0.0f);
+        return dx * dx + dy * dy <= raio * raio;
+    }
+
+    namespace {
+        /// O trecho do arrasto em que 'desde' cai, e quanto dele ja foi (de 0 a 1, contando a pausa
+        /// no fim como 1). Antes do ponteiro pegar a janela, o trecho e -1.
+        int TrechoDoArraste(const float desde, float& u, bool& andando) {
+            u = 0.0f;
+            andando = false;
+            if (desde < kPegaAJanela) return -1;
+            const float trecho = kArraste + kPausaDoArraste;
+            const float t = desde - kPegaAJanela;
+            const int i = static_cast<int>(t / trecho);
+            if (i + 1 >= static_cast<int>(kCaminho.size())) {
+                u = 1.0f;
+                return static_cast<int>(kCaminho.size()) - 2;
+            }
+            const float dentro = t - static_cast<float>(i) * trecho;
+            andando = dentro < kArraste;
+            u = std::clamp(dentro / kArraste, 0.0f, 1.0f);
+            return i;
+        }
+    }
+
+    Vector2 JanelaArrastada(const float desde, const JogosDigitais::Campo& c) {
+        const auto ponto = [&](const int i) {
+            const auto& p = kCaminho[static_cast<size_t>(i)];
+            return Vector2(c.x + c.w * p[0], c.y + c.h * p[1]);
+        };
+        float u = 0.0f;
+        bool andando = false;
+        const int i = TrechoDoArraste(desde, u, andando);
+        if (i < 0) return ponto(0);
+        // Como a mao de gente: sai devagar, corre e chega devagar.
+        const float suave = u * u * (3.0f - 2.0f * u);
+        return ponto(i) + (ponto(i + 1) - ponto(i)) * suave;
+    }
+
+    bool Arrastando(const float desde) {
+        float u = 0.0f;
+        bool andando = false;
+        TrechoDoArraste(desde, u, andando);
+        return andando;
+    }
+
+    std::vector<Perigo> CirculosDaJanela(const Vector2 meio) {
+        // Circulos da altura do retangulo, em fila pela largura: cobrem o meio dele e quase as quinas.
+        const float hx = kMeiaLarguraDaJanela - kFolgaDaJanela, hy = kMeiaAlturaDaJanela - kFolgaDaJanela;
+        const float vai = std::max(0.0f, hx - hy);
+        const int n = static_cast<int>(std::ceil(2.0f * vai / hy)) + 1;
+        std::vector<Perigo> v;
+        for (int i = 0; i < n; ++i) {
+            const float x = n > 1 ? -vai + 2.0f * vai * static_cast<float>(i) / static_cast<float>(n - 1) : 0.0f;
+            v.push_back(Perigo{meio + Vector2(x, 0.0f), hy});
+        }
+        return v;
+    }
+
+    float AlturaDoTrilho(const JogosDigitais::Campo& c) {
+        return c.y + c.h - kTrilhoDoFundo;
     }
 
     Marcha MarchaEm(const int passos, const float folga) {
@@ -1466,20 +1519,23 @@ namespace Lancamento {
         return m;
     }
 
-    float EntrePassos(const float base, const int vivos, const int total, const int onda) {
-        const float u = total > 0 ? std::clamp(static_cast<float>(vivos) / static_cast<float>(total), 0.0f, 1.0f) : 1.0f;
-        return base * (0.4f + 0.6f * u) * std::pow(0.8f, static_cast<float>(std::max(0, onda)));
-    }
-
-    int LugarDoHotfix(const std::vector<int>& vazios, Variacao::Sorteio& s) {
-        if (vazios.empty()) return -1;
-        return vazios[static_cast<size_t>(s.Inteiro(0, static_cast<int>(vazios.size()) - 1))];
+    float TopoDaFrota(const int onda, const JogosDigitais::Campo& c) {
+        return c.y + kTopoDaFrota + static_cast<float>(std::clamp(onda, 0, kOndasMaisBaixas)) * kDescidaDaFrota;
     }
 
     Vector2 LugarNaFrota(const int fileira, const int coluna, const Vector2 centroDoTopo, const Marcha& m) {
         const float meio = static_cast<float>(kColunasDaFrota - 1) / 2.0f;
         return Vector2(centroDoTopo.x + (static_cast<float>(coluna) - meio) * kEspacoX + m.dx,
                        centroDoTopo.y + static_cast<float>(fileira) * kEspacoY + static_cast<float>(m.descidas) * kDescidaDaFrota);
+    }
+
+    float EntrePassos(const float base, const int vivos, const int total, const int onda) {
+        const float u = total > 0 ? std::clamp(static_cast<float>(vivos) / static_cast<float>(total), 0.0f, 1.0f) : 1.0f;
+        return base * (0.4f + 0.6f * u) * std::pow(0.8f, static_cast<float>(std::max(0, onda)));
+    }
+
+    bool Invadiu(const float y, const JogosDigitais::Campo& c) {
+        return y + kMeioDoBug >= c.y + c.h - kAlturaDasBarreiras;
     }
 
     Vector2 LugarNaBarreira(const int barreira, const int fileira, const int coluna, const JogosDigitais::Campo& c) {
@@ -1495,6 +1551,33 @@ namespace Lancamento {
     const char* CaraDaBarreira(const int vida) {
         if (vida >= kVidaDoBloco) return "Barreira";
         return vida == kVidaDoBloco - 1 ? "Rachada" : "Quebrando";
+    }
+
+    int DiscoEm(const float te, float* u) {
+        if (te < kPrimeiroDisco) return -1;
+        const int k = static_cast<int>((te - kPrimeiroDisco) / kEntreDiscos);
+        const float comeco = kPrimeiroDisco + static_cast<float>(k) * kEntreDiscos;
+        if (te >= comeco + kTravessiaDoDisco || comeco + kTravessiaDoDisco > kDuracoes[2]) return -1;
+        if (u) *u = (te - comeco) / kTravessiaDoDisco;
+        return k;
+    }
+
+    int UltimoDisco(const float te) {
+        if (te < kPrimeiroDisco) return -1;
+        const int k = static_cast<int>((te - kPrimeiroDisco) / kEntreDiscos);
+        // A que nao acabaria antes do fim da etapa nao comeca.
+        for (int j = k; j >= 0; --j) {
+            if (kPrimeiroDisco + static_cast<float>(j) * kEntreDiscos + kTravessiaDoDisco <= kDuracoes[2]) return j;
+        }
+        return -1;
+    }
+
+    Vector2 LugarDoDisco(const int k, const float u, const JogosDigitais::Campo& c) {
+        const float s = std::clamp(u, 0.0f, 1.0f);
+        const float de = c.x - kForaDoCampo, ate = c.x + c.w + kForaDoCampo;
+        const float x = k % 2 == 0 ? de + (ate - de) * s : ate + (de - ate) * s;
+        // Ele balanca um pouco no caminho, como o disco do fliperama nunca balancou.
+        return Vector2(x, c.y + kAlturaDoDisco + 8.0f * std::sin(s * 4.0f * Math::Pi));
     }
 
     std::vector<char32_t> Letras(const std::string& texto) {
@@ -1515,7 +1598,7 @@ namespace Lancamento {
     }
 
     bool LetraSolida(const char32_t c) {
-        return c != U' ' && c != U'\u00B7';
+        return c != U' ' && c != U'·';
     }
 
     std::string CaraDaLetra(const char32_t c, const bool dourada) {
@@ -1528,27 +1611,63 @@ namespace Lancamento {
         return meio + (static_cast<float>(i) - static_cast<float>(n - 1) / 2.0f) * kPassoDaLetra;
     }
 
+    float DeslocamentoDaLinha(const int linha) {
+        const int ultima = static_cast<int>(kCreditos.size()) - 1;
+        const int i = std::clamp(linha, 0, ultima);
+        if (i < ultima) return static_cast<float>(i) * kEntreLinhas;
+        return static_cast<float>(ultima - 1) * kEntreLinhas + kAntesDoObrigado;
+    }
+
+    float ParadaDosCreditos(const float subida, const JogosDigitais::Campo& c) {
+        const float ultima = DeslocamentoDaLinha(static_cast<int>(kCreditos.size()) - 1);
+        const float caminho = c.h + kEntradaDosCreditos + ultima - c.h * kParadaDoObrigado;
+        return kComecoDosCreditos + caminho / std::max(subida, 1.0f);
+    }
+
+    float YDaLinha(const int linha, const float te, const float subida, const JogosDigitais::Campo& c) {
+        const float parada = ParadaDosCreditos(subida, c);
+        const float andou = std::max(0.0f, std::min(te, parada) - kComecoDosCreditos) * subida;
+        return c.y + c.h + kEntradaDosCreditos + DeslocamentoDaLinha(linha) - andou;
+    }
+
+    float Virar(const float rumo, const float alvo, const float giro) {
+        const float falta = std::fmod(alvo - rumo + 540.0f, 360.0f) - 180.0f;
+        return rumo + std::clamp(falta, -std::fabs(giro), std::fabs(giro));
+    }
+
+    int LetraDaRevoada(const int k, const int quantos, const int revoada) {
+        const int passo = std::max(1, kLetrasQueSoltamBugs / std::max(1, quantos));
+        return ((k * passo + revoada) % kLetrasQueSoltamBugs + kLetrasQueSoltamBugs) % kLetrasQueSoltamBugs;
+    }
+
+    float RumoDaRevoada(const int letra, const float rumoAoAluno) {
+        // O aluno esta embaixo da linha: quanto maior o rumo, mais para a esquerda. A letra da
+        // esquerda sai mais para a esquerda, e o leque abre.
+        const float meio = static_cast<float>(kLetrasQueSoltamBugs - 1) / 2.0f;
+        return rumoAoAluno - (static_cast<float>(letra) - meio) * kPassoDaRevoada;
+    }
+
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.entreAneis = 0.75f;
-        d.tirosDoAnel = 20;
-        d.velocidade = 215.0f;
+        d.entreAneis = 1.0f;
+        d.tirosDoAnel = 22;
+        d.velocidade = 225.0f;
+        d.entreLeques = 0.95f;
+        d.tirosDoLeque = 7;
+        d.entreGotas = 0.04f;
+        d.velocidadeDaChuva = 380.0f;
         d.entrePassos = 0.24f;
-        d.entreQuedas = 0.3f;
-        d.velocidadeDaQueda = 270.0f;
-        d.entreLinhas = 1.3f;
-        d.descida = 90.0f;
-        d.velocidadeDosCacos = 290.0f;
-        d.hotfix = 0.85f;
-        d.janela = 2.8f;
-        d.entreLequesDaFrota = 1.25f;
-        d.tirosDoLequeDaFrota = 5;
-        d.entreAneisDaHitbox = 0.9f;
-        d.tirosDoAnelDaHitbox = 16;
-        d.velocidadeDaHitbox = 205.0f;
-        d.entreLequesDaHitbox = 1.2f;
-        d.tirosDoLequeDaHitbox = 5;
+        d.entreQuedas = 0.2f;
+        d.velocidadeDaQueda = 350.0f;
+        d.entreBombas = 0.28f;
+        d.subida = 70.0f;
+        d.entreBugs = 0.55f;
+        d.entreRevoadas = 1.05f;
+        d.bugsDaRevoada = 6;
+        d.velocidadeDosBugs = 240.0f;
+        d.giroDoBug = 115.0f;
+        d.cacaDoBug = 1.5f;
         return d;
     }
 }

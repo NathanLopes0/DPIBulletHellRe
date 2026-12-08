@@ -940,7 +940,7 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
 - **Lucas Ferreira — INF 216, a optativa secreta.** Projeto e Implementação de
   Jogos Digitais — a batalha mais difícil do jogo, e a mais longa:
   cada fase dura 40 s, o dobro das outras — a da interface, com a câmera e a
-  música, 82 s; a das regras, 48 s; o lançamento, com os créditos, 56 s — (e cada acerto
+  música, 80 s; a das regras, 48 s; o lançamento, com os créditos, 70 s — (e cada acerto
   nele vale um pouco mais que a metade, para a nota andar no ritmo de sempre
   enquanto o perigo dura o dobro). Ele não ensina matéria: **mexe nos sistemas do próprio jogo**,
   nas peças que até ali eram só a interface e as regras de sempre.
@@ -948,17 +948,17 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
   tiro, o número da sua nota treme na placa da HUD e sai dela — a placa fica
   vazia —, puxado por um fio até o professor; na frente dele, o número é
   **reescrito**, dígito a dígito, de 40 até **100**, com o cursor piscando, e
-  volta para a placa — dourado, com a placa do TESTE FINAL acesa. Dura meio
-  segundo: ele mira, uma retícula se fecha em você, e um raio que não dá para
-  escapar derruba o 100 para **20**, o número despencando na placa. Esse golpe
-  não conta entre os dois acertos que se pode tomar antes de perder o 100 — e,
-  como a nota esteve em 100, a **prova final fica desbloqueada**: a INF 216
-  sempre termina nela, com a nota que for. Só então a luta começa. Depois, na **interface**, ele
+  volta para a placa — dourado, com a placa do TESTE FINAL acesa. Como a nota
+  esteve em 100, a **prova final fica desbloqueada**: a INF 216 sempre termina
+  nela, com a nota que for. Só então a luta começa. Na **interface**, ele
   **arranca a barra da nota da HUD**: a barra de verdade treme no rodapé, voa
   campo acima (o lugar dela fica vazio, só o contorno) e varre o campo cheia
-  até a **sua** nota, com o número junto. Ela continua sendo a nota — acertar o
-  professor a enche, apanhar a esvazia —, e só o pedaço vazio deixa passar:
-  com 100, não há por onde. Primeiro ela sobe e desce, deitada; depois gira,
+  até a **sua** nota, com o número junto. Na primeira passada a nota é o 100 —
+  a barra cheia de ponta a ponta, sem vão por onde passar —, e o primeiro
+  acerto dela derruba o 100 para **15**, o número despencando na placa. Esse
+  acerto não conta entre os dois que se pode tomar antes de perder o 100.
+  Depois, ela continua sendo a nota — acertar o professor a enche, apanhar a
+  esvazia —, e só o pedaço vazio deixa passar. Primeiro ela sobe e desce, deitada; depois gira,
   fica de pé e é jogada de um lado ao outro; a cada passada espelha — quem
   passou por um lado tem de passar pelo outro na volta —, e no fim ela volta
   para o rodapé. O pedaço vazio fica marcado em verde, e uma linha mostra onde
@@ -1068,37 +1068,41 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
   de cada load, um save novo.
   O exame é o **lançamento**, e o jogo sai com bugs — sem nenhum recado no
   quadro: cada etapa entra com um *glitch* na tela, e o que acontece se vê no
-  campo. Primeiro a **hitbox** descola — o desenho de cada tiro vira enfeite, e
-  o modo debug mostra o círculo verde que machuca de verdade, que se afasta e
-  gira em volta do desenho. E a do professor também: o círculo dele desce e
-  balança embaixo do desenho — atirar no desenho não adianta, é o círculo que
-  conta, e encostar nele machuca. Depois o jogo **trava** ("não está
-  respondendo"), a tela embranquece e os tiros congelam; atire em ESPERAR (vale
-  nota) e ele volta de onde parou, em FECHAR e cada tiro congelado estilhaça —
-  e sem escolha, ele volta acelerado. Da segunda vez, as janelas abrem em
-  **cascata**: três, uma atrás da outra, e cada ESPERAR fecha uma e revela a de
-  trás, com os botões trocando de lado. Depois o gênero muda: uma **frota de
-  bugs** marcha de um lado ao outro, desce a cada batida na borda e solta
-  tiros — cada bug cai com um tiro —, e o aluno se esconde atrás de quatro
-  **barreiras** verdes, que racham e se desfazem bloco a bloco com cada tiro,
-  dele ou seu. E o professor é dono do jogo: enquanto houver bug, está em
-  **god mode** — uma gaiola verde do modo debug em volta dele, um fio de cada
-  bug até ele, e o seu tiro **murcha** nele sem contar —, então não adianta
-  ignorar a frota. Ele ainda **recompila** os bugs mortos (o *hotfix*: um lugar
-  vazio pisca, o fio dele vai até lá e o bug volta), protege a frota com leques
-  mirados, e a frota acelera quanto menos bugs sobram. Zerada a frota, o god
-  mode cai por uns segundos — a barra dourada embaixo dele — e **cada acerto
-  nele vale o dobro**; depois vem uma onda nova, mais rápida, e o god mode
-  volta. O **Ponto Extra** guardado desfaz a frota inteira de uma vez: gastá-lo
-  na chegada de uma onda é abrir a janela na hora. No fim, os **créditos**
-  descem do alto como uma chuva de letras: cada letra machuca, e o vão entre as
-  palavras é o caminho. Dois tiros quebram uma letra (vale um pouco de nota), e
-  ela cai em dois cacos, um para cada lado — abrir caminho a tiro custa
-  desviar dos cacos. São os créditos do próprio jogo: uma paródia da vida
+  campo. Primeiro o **Ctrl+D**: o jogo duplica você, e o **gêmeo** é o seu
+  espelho na linha do meio do campo — você anda para um lado, ele para o outro.
+  Só um dos dois tem a **hitbox** (o círculo do modo debug, com a caixa de
+  seleção do editor em volta): o tiro machuca esse e atravessa o outro, apagado.
+  Ela pula de um para o outro quatro vezes — um fio tracejado e o círculo
+  piscando avisam antes — e termina com você. E chove, em vermelho, na metade de
+  quem acabou de receber a hitbox: a cada troca, quem a tem cruza o meio, e o
+  outro cruza junto, ao contrário. Depois o jogo **trava** ("não está
+  respondendo"): a tela embranquece, todo tiro congela e a janela do sistema abre
+  no campo — encostar nela machuca. Atire em ESPERAR (vale nota) e ele volta de
+  onde parou; em FECHAR, cada tiro congelado estilhaça; sem escolha, ele volta
+  acelerado. Da segunda vez, o ESPERAR troca de lado, e o ponteiro do professor
+  pega a janela pela barra de título e a **arrasta** pelo campo — e ela deixa o
+  rastro de quem não redesenha, cópias que também machucam e somem aos poucos.
+  A escolha redesenha a tela. Depois o gênero muda: é **Space Invaders**. Você
+  desce a um trilho no fundo e só anda para os lados; uma **frota de bugs**
+  marcha de um lado ao outro, desce a cada batida na borda e atira, e quatro
+  **barreiras** verdes seguram os tiros — os dela e os seus —, rachando e se
+  desfazendo bloco a bloco. Cada bug cai com um tiro e vale nota, zerar a frota
+  vale um bônus, e a onda seguinte chega mais baixa e mais rápida; a frota que
+  alcança as barreiras **invade**: acerta você e volta para o alto. O **Ponto
+  Extra** ajuda — a onda dele desfaz os bugs que alcança —, mas não é preciso.
+  E o professor é o **disco voador** do fliperama: sai pelo lado e, de tempos em
+  tempos, cruza o alto do campo por cima da frota soltando bombas — só aí o
+  tiro nele conta, e vale o **dobro**. No fim, os **créditos** sobem de baixo,
+  como no cinema — são enfeite, o tiro passa —, e param inteiros na tela, com o
+  "OBRIGADO POR JOGAR" dourado e uma chuva de confete, uns 7 s antes do fim
+  para ler tudo. São os créditos do próprio jogo: uma paródia da vida
   acadêmica, a programação de Nathan Lopes, a arte feita no Aseprite, o CLion,
-  a INF 216 em que ele começou e os professores do DPI no elenco — e o
-  "OBRIGADO POR JOGAR", dourado, desce por último, para no meio do campo e não
-  machuca.
+  a INF 216 em que ele começou, os professores do DPI no elenco — e "BUGS
+  CONHECIDOS · NENHUM". Os bugs conhecidos mergulham em você: primeiro um a um,
+  do alto; depois, em **revoadas** que saem dali mesmo, das letras do NENHUM,
+  abrindo em leque (no Difícil, de todas as seis, mais rápidos e com a curva
+  mais fechada). Cada um vale um pouco de nota, e encostar machuca. O professor
+  assiste do canto, sem levar tiro.
 - **Lucas — INF 321.** Programação Web, na ordem da matéria, e tudo gira em
   torno de uma `<div>`, que nunca some e nunca é destruída. No CSS ele a
   invoca pequena e previsível, quicando pela parte de cima do campo, e ela já

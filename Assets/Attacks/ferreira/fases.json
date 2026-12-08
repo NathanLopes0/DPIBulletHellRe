@@ -3,7 +3,7 @@
   // secreta). Elas nao ensinam materia: mexem nos sistemas do proprio jogo. O que cada uma faz mora
   // no C++ (Ferreira*.cpp, um por fase) e na camada pura (JogosDigitais.h); aqui ficam os tiros que ele puxa pelo
   // gatilho e os nomes que o placar mostra. Cada fase dura 40 s, o dobro das dos outros professores
-  // (a da interface, com a musica, a camera e o inimigo, 82; a das regras, 48; o lancamento, com os
+  // (a da interface, com a musica, a camera e o inimigo, 80; a das regras, 48; o lancamento, com os
   // creditos, mais).
 
   // ==========================================================================
@@ -11,10 +11,10 @@
   // Fase 1 - a interface | gesto: o professor anda no alto. Antes de qualquer tiro, ele tira o
   // numero da nota da placa da HUD, leva ate ele, reescreve para 100 e o devolve: a placa fica
   // dourada e o teste final acende (a nota esteve em 100: a prova final vem, seja qual for a nota no
-  // fim da terceira fase). E logo vem o primeiro golpe dele, que nao ha como evitar: a mira fecha no
-  // aluno, o raio sai, e a nota cai para 20 - sem contar como acerto sofrido. Depois o professor
+  // fim da terceira fase). Depois o professor
   // arranca a barra da nota da HUD - a de verdade - e varre o campo com ela, cheia ate a nota do
-  // aluno: so se passa pelo pedaco vazio (e com 100 nao ha vazio). Primeiro deitada, sobe e desce;
+  // aluno: so se passa pelo pedaco vazio (e com 100 nao ha vazio: o primeiro acerto dela e certo, e
+  // leva a nota a 15, sem contar como acerto sofrido). Primeiro deitada, sobe e desce;
   // depois, de pe, vai de um lado ao outro, e volta para o rodape. Depois ele toca a musica dele:
   // cada nota e um tiro de pixel, do tamanho do volume. Elas nascem no 6, e logo ele PAUSA o jogo (a
   // pausa da batalha, com a linha da musica) e sobe o volume para 10 - e elas crescem ate nao haver
@@ -30,11 +30,11 @@
   // onde o aluno VAI estar). O power-up faz ele fugir (e cada bloco dele vira nota), e um tiro no olho
   // o atordoa.
   "StateOne": {
-    "duracao": 82,
+    "duracao": 80,
     "proximo": "StateTwo",
     "anuncio": "A interface ataca: nada na tela esta a salvo",
     "etapas": [
-      { "nome": "Abertura",  "duracao": 6.5,  "anuncio": "hud.nota: este número é meu" },
+      { "nome": "Abertura",  "duracao": 4.5,  "anuncio": "hud.nota: este número é meu" },
       { "nome": "BarraSobe", "duracao": 11.0, "anuncio": "hud.nota.soltar(): passe pelo pedaço VAZIO" },
       { "nome": "BarraJoga", "duracao": 11.0, "anuncio": "hud.nota.girar(): agora ela vem de lado" },
       { "nome": "Musica",    "duracao": 16.0, "anuncio": "musica.tocar(): AUMENTA O SOM!" },
@@ -143,37 +143,36 @@
 
   // A prova final - o lancamento | gesto: o professor anda no alto. O jogo vai ao ar com bugs, e o
   // placar fica apagado: o que acontece se ve no campo (Ferreira::SortearALuta apaga o texto das
-  // etapas), e cada troca de etapa e um glitch na tela. Primeiro a hitbox descola do desenho - a de
-  // cada tiro, e a do professor tambem: machuca o circulo do modo debug, e e no circulo dele que o
-  // tiro conta. Depois o jogo "para de responder": os tiros congelam, a tela embranquece e uma
-  // janela abre, com os botoes ESPERAR e FECHAR, que se derrubam a tiro; na segunda travada, uma
-  // cascata de janelas, uma ESPERAR por janela. Depois o genero troca: uma frota de bugs marcha e
-  // desce, e cada bug cai com um tiro - enquanto houver bug o professor esta em god mode (o tiro
-  // nele nao conta), recompila os bugs mortos (o hotfix) e, zerada a frota, fica sem god mode por
-  // uns segundos (o acerto vale o dobro) antes da onda seguinte, mais rapida. As barreiras verdes
-  // seguram os tiros dos dois lados, e se gastam. O Ponto Extra guardado desfaz a frota de uma vez.
-  // No fim os creditos rolam ao contrario: descem do alto, e cada letra e um bloco - os espacos
-  // deixam passar, e a letra quebrada a tiro cai em cacos. O obrigado desce dourado e fica.
+  // etapas), e cada troca de etapa e um glitch na tela. Primeiro o Ctrl+D: o aluno ganha um gemeo,
+  // o espelho dele na linha do meio, e so um dos dois tem a hitbox (o circulo do modo debug) - o
+  // tiro machuca esse e atravessa o outro. A hitbox pula de um para o outro, com aviso, e a chuva
+  // cai na metade de quem acabou de recebe-la: a cada troca, o aluno cruza o meio. Depois o jogo
+  // "para de responder": os tiros congelam, a tela embranquece e a janela abre, com os botoes
+  // ESPERAR e FECHAR, que se derrubam a tiro; na segunda travada ele arrasta a janela pelo campo, e
+  // ela deixa o rastro de quem nao redesenha - a janela e o rastro machucam. Depois o genero troca:
+  // o aluno desce ao trilho, e uma frota de bugs marcha e desce, atras das barreiras verdes; cada
+  // bug cai com um tiro e vale nota, zerar a frota vale mais, e a frota que chega nas barreiras
+  // invade. O professor e o disco voador: cruza o alto, e so entao o tiro nele conta (em dobro). O
+  // Ponto Extra ajuda, sem ser preciso. No fim os creditos sobem como no cinema, param inteiros na
+  // tela com o obrigado dourado, e ficam; os bugs conhecidos mergulham no aluno.
   "StateFinal": {
-    "duracao": 56,
+    "duracao": 70,
     "proximo": "StateOne",
     "anuncio": "Dia de lançamento: o jogo vai ao ar",
     "etapas": [
-      { "nome": "Hitbox",   "duracao": 10.0 },
-      { "nome": "Crash",    "duracao": 11.0 },
-      { "nome": "Frota",    "duracao": 18.0 },
-      { "nome": "Creditos", "duracao": 17.0 }
+      { "nome": "Hitbox",   "duracao": 14.0 },
+      { "nome": "Crash",    "duracao": 14.0 },
+      { "nome": "Frota",    "duracao": 24.0 },
+      { "nome": "Creditos", "duracao": 18.0 }
     ],
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 16, "velocidade": 185, "angulo": 337, "intervalo": 0 },
+        "projeteis": 14, "velocidade": 175, "angulo": 334, "intervalo": 0 },
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 },
-      { "gatilho": "sprite", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 12, "velocidade": 170, "angulo": 330, "intervalo": 0 },
-      { "som": false, "gatilho": "colisor", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+        "projeteis": 3, "velocidade": 225, "angulo": 24, "intervalo": 0 },
+      { "som": false, "gatilho": "chuva", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 1, "velocidade": 280, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "botao", "estrategia": "WaveAttack", "projetil": "Botao",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "estilhaco", "estrategia": "WaveAttack", "projetil": "Tiro",
@@ -185,8 +184,6 @@
       { "som": false, "gatilho": "barreira", "estrategia": "WaveAttack", "projetil": "Barreira",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "letra", "estrategia": "WaveAttack", "projetil": "Letra",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "caco", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   }

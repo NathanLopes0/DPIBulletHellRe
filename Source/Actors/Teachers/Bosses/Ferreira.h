@@ -28,9 +28,9 @@ class Player;
 
 /// O professor de jogos digitais (INF 216, a optativa secreta), o mais dificil de todos. Ele nao
 /// ensina materia: pega o jogo que o aluno ja conhece e mexe nos sistemas dele.
-///   1. a interface - a abertura: ele tira o numero da sua nota da HUD, reescreve para 15 e o
-///      devolve (a materia comeca com 15); a barra da nota, a da HUD de
-///      verdade, arrancada do rodape para varrer o campo (cheia ate a nota do aluno: deitada sobe e
+///   1. a interface - a abertura: ele tira o numero da sua nota da HUD, reescreve para 100 e o
+///      devolve, e o primeiro acerto da barra, que nao ha como evitar, leva a 15; a barra da nota, a da
+///      HUD de verdade, arrancada do rodape para varrer o campo (cheia ate a nota do aluno: deitada sobe e
 ///      desce, de pe vai de um lado ao outro, e volta para o lugar); a camera, no manche (o aluno
 ///      fica fixo e o mundo anda), em tomadas: ele pausa o jogo - a pausa da batalha, com a linha
 ///      dele - e mexe nas opcoes (inverte os eixos; depois a suavizacao e o tremor), e o cenario
@@ -47,8 +47,9 @@ class Player;
 ///      derruba o FPS, e o fantasma tambem anda sem deltaTime) e o quick save: o disquete guarda a
 ///      nota e anda - foge se ela e maior que a de agora (encurralado num canto ele trava, e o tiro o
 ///      faz engasgar), persegue se e menor -, e quem ele encosta volta para o save, com a nota dele;
-///   e a repescagem, o lancamento: a hitbox descola do desenho, o jogo trava e pede uma escolha, uma
-///   frota de bugs marcha, e os creditos sobem.
+///   e a repescagem, o lancamento: o Ctrl+D duplica o aluno e a hitbox pula entre os dois, o jogo
+///   trava e pede uma escolha (e na segunda vez arrasta a janela pelo campo), o jogo vira Space
+///   Invaders com ele de disco voador, e os creditos sobem e ficam.
 /// As contas estao em JogosDigitais.h; aqui, os tiros no campo.
 class Ferreira : public Boss {
 public:
@@ -59,13 +60,20 @@ public:
     [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void OnDerrubou(BossProjectile* qual) override;
     void AoSerPerguntado() override;
-    /// Na janela da frota (o god mode caiu), cada acerto vale Lancamento::kFatorDaJanela.
+    /// Na travessia do disco voador (a frota do lancamento), cada acerto vale Lancamento::kFatorDoDisco.
     [[nodiscard]] float FatorDoGanho() const override {
-        return JogosDigitais::kFatorDoGanho * (mJanelaAberta ? Lancamento::kFatorDaJanela : 1.0f);
+        return JogosDigitais::kFatorDoGanho * (mDisco ? Lancamento::kFatorDoDisco : 1.0f);
     }
-    /// O god mode da frota: enquanto houver bug, o tiro nele nao conta. Com o menu dele aberto (o da
-    /// camera, o da musica) o jogo esta pausado, e ele tambem nao leva tiro.
-    [[nodiscard]] bool AceitaDano() const override { return !mGodMode && mMenuDaCamera < 0 && mMenuDaMusica < 0; }
+    /// Fora de alcance (fora do campo na frota, de lado nos creditos) o tiro nele nao conta. Com o menu
+    /// dele aberto (o da camera, o da musica) o jogo esta pausado, e ele tambem nao leva tiro.
+    [[nodiscard]] bool AceitaDano() const override { return !mSemLevarTiro && mMenuDaCamera < 0 && mMenuDaMusica < 0; }
+    /// O que o piloto da simulacao (PilotoDoAluno) mira na prova final, no x: o ESPERAR da janela
+    /// travada, o bug da frota mais perto do aluno em 'aluno', o bug conhecido mais perto. Sem nada,
+    /// o professor, como sempre.
+    [[nodiscard]] std::optional<float> MiraDoPiloto(Vector2 aluno) const;
+    /// O que machuca na prova final e nao e projetil - a janela travada e o rastro dela -, como o
+    /// piloto da simulacao o ve.
+    [[nodiscard]] std::vector<Lancamento::Perigo> PerigosDesenhados() const;
     /// Se o manche move a camera ao contrario agora, nos dois eixos: o piloto da simulacao
     /// (PilotoDoAluno) inverte o que pede, como quem ja se acostumou - a medida do 'esquiva' e o teto
     /// de quem so desvia. Ele nunca pausa: os graus dele sao sempre os do professor.
@@ -178,10 +186,14 @@ private:
     /// A abertura reescreve a nota uma vez por luta; a de antes e a que o numero mostra saindo.
     bool mNotaEditada = false;
     float mNotaAntesDaEdicao = -1.0f;
-    /// O primeiro golpe (HudHostil::GolpeEm): a mira, o raio e a queda do numero na placa.
-    void AtualizarGolpe(float te);
-    bool mGolpeAplicado = false;
-    bool mGolpeDado = false;
+    /// O 100 da abertura: so na placa (e na barra que sai dela), ate o primeiro acerto da barra, que
+    /// leva a nota a HudHostil::kNotaDoPrimeiroAcerto sem contar (Battle::CapturarAcertos).
+    bool mCemNaPlaca = false;
+    bool mPrimeiroAcertoDado = false;
+    float mFolgaDoPrimeiroAcerto = 0.0f;
+    void SegurarOCem();
+    void DarOPrimeiroAcerto(Player& aluno);
+    void AtualizarOPrimeiroAcerto(int etapa, float deltaTime);
     void AtualizarBarra(int etapa, float te);
 
     // ---- A camera (HudHostil::Camera) ----
@@ -521,21 +533,45 @@ private:
     /// O glitch da troca de etapa (Lancamento::kGlitch): faixas coloridas pela tela, que se apagam.
     float mGlitch = 0.0f;
     void DesenharOGlitch(float deltaTime);
+    /// O que ele atira solto na hitbox e no crash, de 'desde' em diante: aneis, e leques mirados em
+    /// quem tem a hitbox. Ficam em mTiros: no crash, e o que congela.
+    void AtirarSolto(float te, float desde);
+    /// Um leque de 'quantos' tiros de 'abertura' graus, saindo dele, mirado em 'alvo'.
+    std::vector<BossProjectile*> LequeEm(const char* gatilho, int quantos, float abertura, float velocidade, Vector2 alvo);
+    /// Onde o tiro machuca o aluno: em cima dele, ou no gemeo, se a hitbox esta la.
+    [[nodiscard]] static Vector2 OndeApanha(const Player* aluno);
+    /// Onde ele mira: em quem tem a hitbox, do aluno da vez.
+    [[nodiscard]] Vector2 OndeMirar() const;
+
+    // A hitbox: o Ctrl+D (Lancamento::kTrocas).
     void AtualizarHitbox(float te);
-    struct Descolado {
-        BossProjectile* desenho = nullptr;
-        BossProjectile* colisor = nullptr;
-    };
-    std::vector<Descolado> mDescolados;
-    /// A hitbox do professor no lugar (o colisor sem deslocamento), fora da etapa da hitbox.
-    void ColarAHitbox();
+    /// Cada aluno ganha o gemeo, na linha x = 'meio', com a hitbox em quem 'noGemeo' diz - ou o
+    /// perde, sem 'meio'. Quem tem a hitbox fica aceso; o outro, apagado.
+    void Duplicar(std::optional<float> meio, bool noGemeo);
+    /// As trocas que ja valeram (-1: ainda sem gemeo), a metade em que chove, e a proxima gota.
+    int mTrocasFeitas = -1;
+    int mLadoDaChuva = 1;
+    float mProximaGota = 0.0f;
+
+    // O crash (Lancamento::kTravadas).
     void AtualizarCrash(float te);
     void Travar(int k);
-    /// A janela da vez da cascata: os botoes dela, com ESPERAR do lado de Lancamento::LadoDoEsperar.
-    void AbrirJanela();
     void Destravar(Lancamento::Escolha escolha);
-    /// O centro da janela 'janela' da travada em curso (a da frente e a de indice mJanelaDaVez).
-    [[nodiscard]] Vector2 CentroDaJanela(int janela) const;
+    /// Os botoes e o texto da janela, no meio 'meio' dela.
+    void PorAJanela(Vector2 meio);
+    /// A janela do sistema no meio 'meio': a de verdade, ou uma copia do rastro - sem o texto, que a
+    /// copia nao redesenha -, com 'luz' de opacidade.
+    void DesenharAJanela(Vector2 meio, float luz, bool deVerdade);
+    /// A janela travada e o rastro dela machucam quem encosta.
+    void MachucarNaJanela();
+    struct CopiaDaJanela {
+        Vector2 meio;
+        float desde = 0.0f;
+    };
+    std::vector<CopiaDaJanela> mRastro;
+    /// O meio da janela agora, e onde ficou a ultima copia do rastro.
+    Vector2 mJanela = Vector2::Zero;
+    Vector2 mUltimaCopia = Vector2::Zero;
     struct Travado {
         BossProjectile* p = nullptr;
         Vector2 v;
@@ -543,26 +579,14 @@ private:
     std::vector<Travado> mTravados;
     std::array<bool, 2> mTravou{};
     int mTravadaAberta = -1;
-    int mJanelaDaVez = 0;
     /// O botao que o tiro derrubou (OnDerrubou): a escolha vale no quadro seguinte.
     Lancamento::Escolha mEscolhaPendente = Lancamento::Escolha::Nenhuma;
     std::array<BossProjectile*, 2> mBotoes{};   ///< 0: ESPERAR; 1: FECHAR
+
+    // A frota: o Space Invaders, e ele de disco voador.
     void AtualizarFrota(float te, float deltaTime);
-    std::vector<BossProjectile*> mFrota;
-    bool mFrotaMontada = false;
-    /// O god mode (enquanto houver bug) e a janela sem ele, depois de zerada a frota.
-    bool mGodMode = false;
-    bool mJanelaAberta = false;
-    float mJanelaAte = -1.0f;
-    int mOndaDaFrota = 0;
-    float mFrotaChegaEm = -1.0f;
-    float mPassosDaFrota = 0.0f;
-    /// O hotfix: quando o proximo bug morto volta, e o lugar que ja pisca para ele.
-    float mProximoHotfix = 0.0f;
-    int mHotfixLugar = -1;
-    float mHotfixEm = 0.0f;
-    int mBugsDerrubados = 0;
-    float mProximaQueda = 0.0f;
+    /// Cada aluno desliza ate o trilho (Lancamento::kDescidaAoTrilho) e la fica.
+    void DescerAoTrilho(float te);
     /// As barreiras: cada bloco, onde ele fica e quantos tiros ainda aguenta.
     struct BlocoDaBarreira {
         BossProjectile* p = nullptr;
@@ -574,18 +598,60 @@ private:
     void AtualizarBarreiras();
     /// Um tiro gastou o bloco 'b': ele racha, e no ultimo tiro cai.
     void GastarBloco(BlocoDaBarreira& b);
+    /// O professor: sai pelo lado, e cruza o alto de disco voador soltando bombas.
+    void AtualizarDisco(float te);
+    void DesenharODisco(Vector2 onde);
+    /// A frota chegou nas barreiras: acerta todo aluno, e volta para o alto.
+    void Invadir();
+    std::vector<BossProjectile*> mFrota;
+    bool mFrotaMontada = false;
+    int mOndaDaFrota = 0;
+    float mFrotaChegaEm = -1.0f;
+    float mPassosDaFrota = 0.0f;
+    float mProximaQueda = 0.0f;
+    /// Quantos tiros a frota ja soltou: um em Lancamento::kMiraDaFrota e mirado.
+    int mTirosDaFrota = 0;
+    float mProximaBomba = 0.0f;
+    /// A altura de onde cada aluno desceu ao trilho.
+    std::vector<float> mTrilhoDe;
+    /// Ele fora de alcance (fora do campo na frota, de lado nos creditos): o tiro nele nao conta.
+    bool mSemLevarTiro = false;
+    /// O disco cruzando: cada acerto vale Lancamento::kFatorDoDisco.
+    bool mDisco = false;
+
+    // Os creditos.
     void AtualizarCreditos(float te, float deltaTime);
+    /// Um bug conhecido sai de 'de' no rumo 'rumo' (graus) e mergulha no aluno.
+    void SoltarBugConhecido(float te, Vector2 de, float rumo);
+    /// Uma revoada sai das letras do NENHUM, na linha dos bugs, em 'y' (Lancamento::LetraDaRevoada).
+    void SoltarRevoada(float te, float y);
+    void AtualizarConfete(float deltaTime);
+    /// Um punhado de confete de 'onde', para cima.
+    void EstourarConfete(Vector2 onde, int quantos);
     struct LinhaDeCredito {
-        float y = 0.0f;
-        int texto = 0;
         std::vector<BossProjectile*> letras;
         std::vector<float> xs;   ///< o x de cada letra
+        bool montada = false;
     };
     std::vector<LinhaDeCredito> mCreditos;
-    int mLinhasFeitas = 0;
-    float mProximaLinha = 0.0f;
-    /// A letra quebrada a tiro cai em cacos (OnDerrubou).
-    void QuebrarLetra(BossProjectile* letra);
+    bool mCreditosParados = false;
+    struct BugConhecido {
+        BossProjectile* p = nullptr;
+        float rumo = 0.0f;     ///< graus
+        float nasceu = 0.0f;
+    };
+    std::vector<BugConhecido> mBugsConhecidos;
+    float mProximoBug = 0.0f;
+    int mRevoadas = 0;
+    struct Confete {
+        Vector2 p;
+        Vector2 v;
+        SDL_Color cor{255, 255, 255, 255};
+        float vida = 0.0f;
+    };
+    std::vector<Confete> mConfete;
+    float mProximoConfete = 0.0f;
+    int mConfetesFeitos = 0;
 
     // ---- As cores ----
 

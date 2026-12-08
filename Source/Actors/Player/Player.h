@@ -90,6 +90,21 @@ public:
     [[nodiscard]] bool NaCamera() const { return mNaCamera; }
     /// O que o manche pediu neste quadro, preso na camera: a velocidade que ele teria (px/s). Zero fora.
     [[nodiscard]] Vector2 IntencaoDaCamera() const { return mIntencaoDaCamera; }
+
+    /// O Ctrl+D da prova final do Lucas Ferreira (Lancamento): o aluno ganha um gemeo, o espelho dele
+    /// do outro lado da linha x = 'meio', que anda junto - ao contrario, no x. So um dos dois tem a
+    /// hitbox: com ela no gemeo, o colisor do aluno vai para la (CircleColliderComponent::
+    /// DefinirEspelho). 'luzDoOriginal' e 'luzDoGemeo' sao a opacidade de cada desenho. Sem 'meio',
+    /// nao ha gemeo.
+    void DefinirGemeo(std::optional<float> meio, bool hitboxNoGemeo, Uint8 luzDoOriginal, Uint8 luzDoGemeo);
+    [[nodiscard]] std::optional<float> MeioDoGemeo() const { return mMeioDoGemeo; }
+    [[nodiscard]] bool HitboxNoGemeo() const { return mMeioDoGemeo.has_value() && mHitboxNoGemeo; }
+    /// Onde o gemeo esta (sem gemeo, onde o aluno esta).
+    [[nodiscard]] Vector2 OndeDoGemeo() const;
+    /// O trilho do Space Invaders da mesma prova: enquanto houver, o aluno so anda para os lados, na
+    /// altura 'y'. Sem 'y', solto.
+    void PrenderNoTrilho(std::optional<float> y) { mTrilho = y; }
+    [[nodiscard]] std::optional<float> Trilho() const { return mTrilho; }
     [[nodiscard]] bool Reforcado() const { return mTempoDeReforco > 0.0f; }
     /// Quanto cada duvida do reforco sai para o lado (px): as duas ainda cabem no professor.
     static constexpr float kAfastamentoDoReforco = 9.0f;
@@ -211,6 +226,10 @@ private:
     Vector2 mAncoraDaCamera = Vector2::Zero;
     Vector2 mIntencaoDaCamera = Vector2::Zero;
     void AtualizarCamera();
+    /// O gemeo e o trilho (DefinirGemeo, PrenderNoTrilho).
+    std::optional<float> mMeioDoGemeo;
+    bool mHitboxNoGemeo = false;
+    std::optional<float> mTrilho;
     SDL_Color mTintaDoReforco{255, 255, 255, 255};
     /// O foco segurado neste quadro: anda devagar e mostra a hitbox.
     bool mFocado = false;

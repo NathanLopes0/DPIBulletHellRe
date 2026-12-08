@@ -173,32 +173,20 @@ TEST_CASE("HudHostil: a abertura tira o numero da placa, leva ao professor, rees
     CHECK(NumeroEm(kNotaEditada + 1.0f, placa, professor, 5.0f).valor == doctest::Approx(100.0f));
 }
 
-TEST_CASE("HudHostil: o primeiro golpe mira, acerta e derruba o 100 para 20, tudo dentro da abertura") {
+TEST_CASE("HudHostil: o 100 da abertura fica na placa, e o primeiro acerto da barra, que nao tem vao, leva a 15") {
     using namespace HudHostil;
-    // A ordem: o 100 na placa, a mira, o raio, a queda do numero - e a luta so comeca depois.
-    CHECK(kNotaEditada < kComecaAMira);
-    CHECK(kComecaAMira < kSaiORaio);
-    CHECK(kSaiORaio < kGolpe);
-    CHECK(kGolpe + kQuedaDoNumero < kDuracoes[kEtapaDaAbertura] - 0.3f);
-    CHECK(kNotaDoGolpe == doctest::Approx(20.0f));
-    CHECK(GolpeEm(kNotaEditada + 0.1f).momento == MomentoDoGolpe::Antes);
-    CHECK(GolpeEm(kNotaEditada + 0.1f).numero == doctest::Approx(100.0f));
-    CHECK(GolpeEm(kComecaAMira + 0.01f).momento == MomentoDoGolpe::Mirando);
-    CHECK(GolpeEm(kSaiORaio + 0.01f).momento == MomentoDoGolpe::Raio);
-    CHECK(GolpeEm(kSaiORaio + 0.01f).numero == doctest::Approx(100.0f));
-    // Do impacto em diante, o numero desce sem voltar, em inteiros, ate 20.
-    CHECK(GolpeEm(kGolpe + 0.001f).momento == MomentoDoGolpe::Caindo);
-    float anterior = 101.0f;
-    for (float te = kGolpe; te < kGolpe + kQuedaDoNumero; te += 0.02f) {
-        const GolpeDaAbertura g = GolpeEm(te);
-        CHECK(g.numero <= anterior);
-        CHECK(g.numero >= kNotaDoGolpe);
-        CHECK(g.numero == doctest::Approx(std::round(g.numero)));
-        anterior = g.numero;
-    }
-    const GolpeDaAbertura feito = GolpeEm(kGolpe + kQuedaDoNumero + 0.01f);
-    CHECK(feito.momento == MomentoDoGolpe::Feito);
-    CHECK(feito.numero == doctest::Approx(kNotaDoGolpe));
+    // O numero volta a placa ainda na abertura, e a barra sai dela na etapa seguinte.
+    CHECK(kNotaEditada < kDuracoes[kEtapaDaAbertura]);
+    CHECK(kEtapaDaBarraDeitada == kEtapaDaAbertura + 1);
+    CHECK(kNotaDaAbertura == doctest::Approx(Nota::kNotaMaxima));
+    // Com o 100 na placa, a barra em campo e cheia de ponta a ponta: nao ha por onde passar.
+    for (int n = 1; n <= 60; ++n) CHECK(Cheios(kNotaDaAbertura, n) == n);
+    // Depois, com 15, ela e quase toda vazia.
+    CHECK(kNotaDoPrimeiroAcerto == doctest::Approx(15.0f));
+    CHECK(Cheios(kNotaDoPrimeiroAcerto, 40) <= 6);
+    // A folga (o outro da dupla) e curta: a barra deitada segue machucando depois dela.
+    CHECK(kFolgaDoPrimeiroAcerto > 0.3f);
+    CHECK(kFolgaDoPrimeiroAcerto < kDuracoes[kEtapaDaBarraDeitada] / 4.0f);
 }
 
 TEST_CASE("HudHostil: a barra enche ate a nota, e com 100 nao ha por onde passar") {
@@ -1027,32 +1015,60 @@ TEST_CASE("RegrasTrocadas: o save que foge e alcancavel - encurralado ele trava,
 
 // ---- O lancamento ----
 
-TEST_CASE("Lancamento: a hitbox descola do desenho") {
+TEST_CASE("Lancamento: o Ctrl+D duplica o aluno, e a hitbox pula quatro vezes, com aviso, e termina com ele") {
     using namespace Lancamento;
-    CHECK(Descolamento(0.0f).Length() == doctest::Approx(0.0f));
-    CHECK(Descolamento(kAbreODescolamento / 2.0f).Length() == doctest::Approx(kDescolamento / 2.0f).epsilon(1e-3));
-    CHECK(Descolamento(kAbreODescolamento + 1.0f).Length() == doctest::Approx(kDescolamento).epsilon(1e-3));
-    CHECK(Descolamento(9.0f).Length() == doctest::Approx(kDescolamento).epsilon(1e-3));
-    CHECK((Descolamento(5.0f) - Descolamento(8.0f)).Length() > 10.0f);
-    CHECK(kDescolamento > 2.0f * 10.0f);
-}
-
-TEST_CASE("Lancamento: a hitbox do professor descola para baixo dele e balanca, sem sair do campo") {
-    using namespace Lancamento;
-    CHECK(DescolamentoDoProfessor(0.0f).Length() == doctest::Approx(0.0f));
-    bool esquerda = false, direita = false;
-    for (float t = kAbreODescolamento; t < kDuracoes[0]; t += 0.1f) {
-        const Vector2 d = DescolamentoDoProfessor(t);
-        CHECK(d.Length() == doctest::Approx(kDescolamentoDoProfessor).epsilon(1e-3));
-        CHECK(d.y > 0.0f);   // sempre embaixo do desenho: o tiro do aluno, que sobe, alcanca
-        esquerda = esquerda || d.x < -40.0f;
-        direita = direita || d.x > 40.0f;
+    CHECK(TrocasAte(0.0f) == -1);
+    CHECK(TrocasAte(kDuplica) == 0);
+    CHECK_FALSE(HitboxNoGemeo(0.0f));
+    CHECK_FALSE(HitboxNoGemeo(kDuplica + 0.1f));
+    for (size_t k = 0; k < kTrocas.size(); ++k) {
+        CAPTURE(k);
+        CHECK(TrocasAte(kTrocas[k] - 0.01f) == static_cast<int>(k));
+        CHECK(TrocasAte(kTrocas[k] + 0.01f) == static_cast<int>(k) + 1);
+        // A hitbox pula de quem estava para o outro.
+        CHECK(HitboxNoGemeo(kTrocas[k] + 0.01f) != HitboxNoGemeo(kTrocas[k] - 0.01f));
+        // O aviso vem antes, de 0 a 1, e acaba na troca.
+        CHECK(AvisoDaTroca(kTrocas[k] - kAvisoDaTroca - 0.01f) < 0.0f);
+        CHECK(AvisoDaTroca(kTrocas[k] - kAvisoDaTroca + 0.01f) >= 0.0f);
+        CHECK(AvisoDaTroca(kTrocas[k] - kAvisoDaTroca + 0.01f) < 0.05f);
+        CHECK(AvisoDaTroca(kTrocas[k] - 0.01f) > 0.95f);
+        CHECK(AvisoDaTroca(kTrocas[k] + 0.01f) < 0.0f);
+        // Entre uma troca e o aviso da seguinte, a chuva cai mais de um segundo.
+        const float antes = k == 0 ? kDuplica : kTrocas[k - 1];
+        CHECK(kTrocas[k] - kAvisoDaTroca > antes + kAtrasoDaChuva + 1.0f);
     }
-    CHECK(esquerda);
-    CHECK(direita);
+    // Ela termina com o aluno, e a ultima troca vem antes de a chuva secar.
+    CHECK(kTrocas.size() % 2 == 0);
+    CHECK_FALSE(HitboxNoGemeo(kDuracoes[0] - 0.01f));
+    CHECK(kTrocas.back() + kAtrasoDaChuva < kDuracoes[0] - kSecaDaHitbox);
+    // A chuva para no aviso, volta pouco depois da troca e seca antes do crash.
+    CHECK_FALSE(ChoveEm(0.0f));
+    CHECK_FALSE(ChoveEm(kDuplica + kAtrasoDaChuva / 2.0f));
+    CHECK(ChoveEm(kDuplica + kAtrasoDaChuva + 0.1f));
+    for (const float t : kTrocas) {
+        CHECK_FALSE(ChoveEm(t - 0.1f));
+        CHECK_FALSE(ChoveEm(t + kAtrasoDaChuva / 2.0f));
+        CHECK(ChoveEm(t + kAtrasoDaChuva + 0.05f));
+    }
+    CHECK_FALSE(ChoveEm(kDuracoes[0] - kSecaDaHitbox + 0.01f));
 }
 
-TEST_CASE("Lancamento: a travada abre janelas em cascata, e cada Esperar muda de lado") {
+TEST_CASE("Lancamento: o gemeo e o espelho do aluno no meio do campo, e a chuva troca de metade com a hitbox") {
+    using namespace Lancamento;
+    const float meio = kCampo.x + kCampo.w / 2.0f;
+    CHECK(Espelhar(meio, meio) == doctest::Approx(meio));
+    CHECK(Espelhar(kCampo.x + 100.0f, meio) == doctest::Approx(kCampo.x + kCampo.w - 100.0f));
+    CHECK(Espelhar(Espelhar(321.0f, meio), meio) == doctest::Approx(321.0f));
+    CHECK(LadoDaChuva(kCampo.x + 100.0f, meio) == 0);
+    CHECK(LadoDaChuva(kCampo.x + kCampo.w - 100.0f, meio) == 1);
+    // O gemeo esta sempre do outro lado: a chuva da troca cai onde o aluno nao estava, e ele cruza.
+    for (float x = kCampo.x + 40.0f; x < kCampo.x + kCampo.w - 40.0f; x += 37.0f) {
+        if (std::fabs(x - meio) < 1.0f) continue;
+        CHECK(LadoDaChuva(x, meio) != LadoDaChuva(Espelhar(x, meio), meio));
+    }
+}
+
+TEST_CASE("Lancamento: o crash trava duas vezes, quem nao escolhe ve o jogo voltar acelerado, e o Esperar muda de lado") {
     using namespace Lancamento;
     CHECK(TravadaEm(0.0f) == -1);
     CHECK(TravadaEm(kTravadas[0] + 0.1f) == 0);
@@ -1060,24 +1076,83 @@ TEST_CASE("Lancamento: a travada abre janelas em cascata, e cada Esperar muda de
     CHECK(TravadaEm(kTravadas[1] + 0.1f) == 1);
     CHECK(kTravadas[1] > kTravadas[0] + kEsperas[0]);
     CHECK(kTravadas[1] + kEsperas[1] < kDuracoes[1]);
-    // A segunda travada e a cascata: mais janelas, e mais tempo para fechar todas.
-    CHECK(kJanelas[1] > kJanelas[0]);
-    CHECK(kEsperas[1] > kEsperas[0]);
-    CHECK(kEsperas[1] / static_cast<float>(kJanelas[1]) > 1.0f);   // cada janela, mais de um segundo
+    CHECK(kEsperas[1] > kEsperas[0]);   // a janela arrastada da mais trabalho
     CHECK(FatorDaVolta(Escolha::Esperar) == doctest::Approx(1.0f));
     CHECK(FatorDaVolta(Escolha::Fechar) == doctest::Approx(1.0f));
     CHECK(FatorDaVolta(Escolha::Nenhuma) > 1.3f);
-    for (int k = 0; k < 2; ++k) {
-        CHECK(LadoDoEsperar(k, 0) != LadoDoEsperar(1 - k, 0));
-        for (int j = 0; j + 1 < kJanelas[1]; ++j) {
-            CHECK(LadoDoEsperar(k, j) != LadoDoEsperar(k, j + 1));
-            CHECK(LadoDoEsperar(k, j) >= 0);
-            CHECK(LadoDoEsperar(k, j) <= 1);
+    CHECK(LadoDoEsperar(0) != LadoDoEsperar(1));
+    CHECK(LadoDoEsperar(0) >= 0);
+    CHECK(LadoDoEsperar(1) <= 1);
+    CHECK(kPremioPorEsperar > 0.0f);
+    // Os botoes cabem na janela.
+    CHECK(kBotaoX + 40.0f < kMeiaLarguraDaJanela);
+    CHECK(kBotaoY + 16.0f < kMeiaAlturaDaJanela);
+}
+
+TEST_CASE("Lancamento: na segunda travada a janela e arrastada pelo campo, sem saltos e sem sair dele") {
+    using namespace Lancamento;
+    // Antes do ponteiro pegar, a janela esta no primeiro ponto do caminho: onde as duas travadas abrem.
+    const Vector2 abre = JanelaArrastada(0.0f, kCampo);
+    CHECK(abre.x == doctest::Approx(kCampo.x + kCampo.w * kCaminho[0][0]));
+    CHECK(abre.y == doctest::Approx(kCampo.y + kCampo.h * kCaminho[0][1]));
+    CHECK_FALSE(Arrastando(0.0f));
+    CHECK((JanelaArrastada(kPegaAJanela, kCampo) - abre).Length() < 1e-3f);
+    // Ela anda sem saltos (menos de 1200 px/s), sempre inteira no campo, e cada trecho acaba parado.
+    Vector2 antes = abre;
+    bool arrastou = false, parou = false;
+    for (float t = 0.0f; t < kEsperas[1]; t += 0.01f) {
+        const Vector2 j = JanelaArrastada(t, kCampo);
+        CHECK((j - antes).Length() < 12.0f);
+        CHECK(j.x - kMeiaLarguraDaJanela >= kCampo.x);
+        CHECK(j.x + kMeiaLarguraDaJanela <= kCampo.x + kCampo.w);
+        CHECK(j.y - kMeiaAlturaDaJanela >= kCampo.y);
+        CHECK(j.y + kMeiaAlturaDaJanela <= kCampo.y + kCampo.h);
+        // E longe do chao do aluno: ha sempre por onde passar embaixo dela.
+        CHECK(j.y + kMeiaAlturaDaJanela < kCampo.y + kCampo.h - 2.0f * kChao);
+        if (t > kPegaAJanela) {
+            arrastou = arrastou || Arrastando(t);
+            parou = parou || !Arrastando(t);
         }
+        antes = j;
     }
-    // As janelas de tras ficam a mostra atras da da frente.
-    CHECK(DeslocamentoDaJanela(0).Length() == doctest::Approx(0.0f));
-    CHECK(DeslocamentoDaJanela(2).Length() > DeslocamentoDaJanela(1).Length());
+    CHECK(arrastou);
+    CHECK(parou);
+    // O arrasto acaba dentro da travada, no ultimo ponto do caminho.
+    const float fim = kPegaAJanela + static_cast<float>(kCaminho.size() - 1) * (kArraste + kPausaDoArraste);
+    CHECK(fim <= kEsperas[1]);
+    CHECK_FALSE(Arrastando(fim + 0.01f));
+    CHECK(JanelaArrastada(fim + 0.01f, kCampo).x == doctest::Approx(kCampo.x + kCampo.w * kCaminho.back()[0]));
+    CHECK(JanelaArrastada(fim + 0.01f, kCampo).y == doctest::Approx(kCampo.y + kCampo.h * kCaminho.back()[1]));
+    // O rastro: uma copia a cada passo dura o bastante para virar parede, mas some.
+    CHECK(kPassoDoRastro < kMeiaLarguraDaJanela);
+    CHECK(kVidaDoRastro > kArraste);
+    CHECK(kVidaDoRastro < kEsperas[1]);
+}
+
+TEST_CASE("Lancamento: a janela machuca dentro do retangulo dela, e os circulos do piloto a cobrem") {
+    using namespace Lancamento;
+    const Vector2 meio(600.0f, 300.0f);
+    const float hx = kMeiaLarguraDaJanela - kFolgaDaJanela, hy = kMeiaAlturaDaJanela - kFolgaDaJanela;
+    CHECK(NaJanela(meio, 1.0f, meio));
+    CHECK(NaJanela(meio + Vector2(hx + 5.0f, 0.0f), 6.0f, meio));
+    CHECK_FALSE(NaJanela(meio + Vector2(hx + 7.0f, 0.0f), 6.0f, meio));
+    CHECK(NaJanela(meio - Vector2(0.0f, hy + 5.0f), 6.0f, meio));
+    CHECK_FALSE(NaJanela(meio + Vector2(0.0f, hy + 7.0f), 6.0f, meio));
+    // A quina e redonda: na diagonal, o circulo so encosta se chegar nela.
+    CHECK_FALSE(NaJanela(meio + Vector2(hx + 5.0f, hy + 5.0f), 6.0f, meio));
+    // Os circulos que o piloto ve ficam dentro do retangulo e cobrem a linha do meio de ponta a ponta.
+    const std::vector<Perigo> circulos = CirculosDaJanela(meio);
+    REQUIRE(circulos.size() >= 3);
+    for (const Perigo& c : circulos) {
+        CHECK(std::fabs(c.onde.x - meio.x) + c.raio <= hx + 1e-3f);
+        CHECK(c.raio <= hy + 1e-3f);
+    }
+    for (float x = -hx + 1.0f; x <= hx - 1.0f; x += 4.0f) {
+        const Vector2 p = meio + Vector2(x, 0.0f);
+        bool coberto = false;
+        for (const Perigo& c : circulos) coberto = coberto || (p - c.onde).Length() <= c.raio;
+        CHECK(coberto);
+    }
 }
 
 TEST_CASE("Lancamento: a frota marcha, bate na borda, desce e volta") {
@@ -1109,32 +1184,32 @@ TEST_CASE("Lancamento: a frota marcha, bate na borda, desce e volta") {
     CHECK(LugarNaFrota(1, 3, topo, andou).y == doctest::Approx(LugarNaFrota(1, 3, topo, parada).y + 2.0f * kDescidaDaFrota));
 }
 
-TEST_CASE("Lancamento: a frota acelera quando encolhe e a cada onda, e o hotfix so recompila lugar vazio") {
+TEST_CASE("Lancamento: a frota acelera quando encolhe e a cada onda, que chega mais baixa; a que chega nas barreiras invade") {
     using namespace Lancamento;
     const int total = kFileiras * kColunasDaFrota;
     CHECK(EntrePassos(0.3f, total, total, 0) == doctest::Approx(0.3f));
     CHECK(EntrePassos(0.3f, 1, total, 0) < EntrePassos(0.3f, total / 2, total, 0));
     CHECK(EntrePassos(0.3f, total, total, 1) < EntrePassos(0.3f, total, total, 0));
     CHECK(EntrePassos(0.3f, 1, total, 3) > 0.02f);   // nunca para de andar
-    Variacao::Sorteio s(9u);
-    CHECK(LugarDoHotfix({}, s) == -1);
-    const std::vector<int> vazios = {2, 7, 19};
-    for (int k = 0; k < 30; ++k) {
-        const int lugar = LugarDoHotfix(vazios, s);
-        CHECK(std::find(vazios.begin(), vazios.end(), lugar) != vazios.end());
-    }
-    // O hotfix e mais rapido que matar um bug por vez sem pressa, mas nao tanto que nao se zere a
-    // frota a tiro: um tiro a cada PontoExtra::kEntreTiros mata um bug.
+    CHECK(TopoDaFrota(1, kCampo) == doctest::Approx(TopoDaFrota(0, kCampo) + kDescidaDaFrota));
+    CHECK(TopoDaFrota(kOndasMaisBaixas + 5, kCampo) == doctest::Approx(TopoDaFrota(kOndasMaisBaixas, kCampo)));
+    // A frota nasce longe das barreiras: mesmo a onda mais baixa desce duas vezes antes de invadir.
+    const float baixa = TopoDaFrota(kOndasMaisBaixas, kCampo) + static_cast<float>(kFileiras - 1) * kEspacoY;
+    CHECK_FALSE(Invadiu(baixa + 2.0f * kDescidaDaFrota, kCampo));
+    CHECK(Invadiu(kCampo.y + kCampo.h - kAlturaDasBarreiras, kCampo));
+    CHECK_FALSE(Invadiu(kCampo.y + kCampo.h - kAlturaDasBarreiras - kMeioDoBug - 1.0f, kCampo));
+    // O trilho do aluno fica abaixo das barreiras, e dentro do campo.
+    const float fundoDasBarreiras = LugarNaBarreira(0, kFileirasDaBarreira - 1, 0, kCampo).y + kBlocoDaBarreira / 2.0f;
+    CHECK(AlturaDoTrilho(kCampo) - kPes > fundoDasBarreiras);
+    CHECK(AlturaDoTrilho(kCampo) < kCampo.y + kCampo.h);
+    // O Ponto Extra ajuda, mas nao e preciso: acertando um tiro em cada tres, a frota cheia cai em
+    // menos de meia etapa.
+    CHECK(kChegadaDaFrota + 3.0f * static_cast<float>(total) * PontoExtra::kEntreTiros < kDuracoes[2] / 2.0f);
+    CHECK(kPremioDaFrotaLimpa > kPremioPorBug);
     const Degrau n = DegrauDo(Dificuldade::Nivel::Normal), d = DegrauDo(Dificuldade::Nivel::Dificil);
-    CHECK(n.hotfix > 8.0f * PontoExtra::kEntreTiros);
-    CHECK(kAvisoDoHotfix < n.hotfix);
-    CHECK(d.hotfix < n.hotfix);
-    CHECK(d.janela < n.janela);
-    CHECK(kFatorDaJanela > 1.0f);
-    CHECK(d.entreLequesDaFrota < n.entreLequesDaFrota);
-    CHECK(d.tirosDoLequeDaFrota >= n.tirosDoLequeDaFrota);
-    // Cabe zerar a frota mais de uma vez na etapa: a chegada, a janela e mais.
-    CHECK(kChegadaDaFrota + n.janela < kDuracoes[2] / 2.0f);
+    CHECK(d.entrePassos < n.entrePassos);
+    CHECK(d.entreQuedas < n.entreQuedas);
+    CHECK(d.velocidadeDaQueda > n.velocidadeDaQueda);
 }
 
 TEST_CASE("Lancamento: as barreiras ficam embaixo, lado a lado, sem se encostar, e racham antes de cair") {
@@ -1163,21 +1238,58 @@ TEST_CASE("Lancamento: as barreiras ficam embaixo, lado a lado, sem se encostar,
     CHECK(std::string(CaraDaBarreira(1)) == "Quebrando");
 }
 
-TEST_CASE("Lancamento: os creditos descem em letras, cada letra tem a sua cara, e todas cabem no campo") {
+TEST_CASE("Lancamento: o disco cruza o alto do campo de tempos em tempos, de cada lado uma vez, e so dentro da etapa") {
+    using namespace Lancamento;
+    CHECK(DiscoEm(0.0f) == -1);
+    CHECK(UltimoDisco(0.0f) == -1);
+    float u = -1.0f;
+    CHECK(DiscoEm(kPrimeiroDisco + kTravessiaDoDisco / 2.0f, &u) == 0);
+    CHECK(u == doctest::Approx(0.5f));
+    CHECK(DiscoEm(kPrimeiroDisco + kTravessiaDoDisco + 0.1f) == -1);
+    CHECK(UltimoDisco(kPrimeiroDisco + kTravessiaDoDisco + 0.1f) == 0);
+    CHECK(DiscoEm(kPrimeiroDisco + kEntreDiscos + 0.1f) == 1);
+    CHECK(kEntreDiscos > kTravessiaDoDisco);
+    // Toda travessia que comeca acaba dentro da etapa, e ha pelo menos tres.
+    int travessias = 0, antes = -1;
+    for (float t = 0.0f; t < kDuracoes[2]; t += 0.01f) {
+        const int k = DiscoEm(t, &u);
+        if (k >= 0 && k != antes) ++travessias;
+        if (k >= 0) {
+            antes = k;
+            CHECK(kPrimeiroDisco + static_cast<float>(k) * kEntreDiscos + kTravessiaDoDisco <= kDuracoes[2]);
+            CHECK(u >= 0.0f);
+            CHECK(u <= 1.0f);
+        }
+        CHECK(UltimoDisco(t) >= k);
+    }
+    CHECK(travessias >= 3);
+    // De fora a fora: as pares saem da esquerda, as impares da direita.
+    CHECK(LugarDoDisco(0, 0.0f, kCampo).x < kCampo.x - 64.0f);
+    CHECK(LugarDoDisco(0, 1.0f, kCampo).x > kCampo.x + kCampo.w + 64.0f);
+    CHECK(LugarDoDisco(1, 0.0f, kCampo).x > kCampo.x + kCampo.w + 64.0f);
+    CHECK(LugarDoDisco(1, 1.0f, kCampo).x < kCampo.x - 64.0f);
+    // No alto, por cima da frota: o desenho dele e o disco embaixo nao encostam na primeira fileira.
+    for (float s = 0.0f; s <= 1.0f; s += 0.05f) {
+        CHECK(std::fabs(LugarDoDisco(0, s, kCampo).y - (kCampo.y + kAlturaDoDisco)) <= 8.0f + 1e-3f);
+    }
+    CHECK(kCampo.y + kAlturaDoDisco + 8.0f + 64.0f < TopoDaFrota(0, kCampo) - kMeioDoBug);
+    CHECK(kFatorDoDisco > 1.0f);
+}
+
+TEST_CASE("Lancamento: os creditos sao letras, cada letra tem a sua cara, e todas cabem no campo") {
     using namespace Lancamento;
     // As letras sao lidas em UTF-8: o acento e uma letra so.
     CHECK(Letras("ÇA").size() == 2);
     CHECK(Letras("A · B").size() == 5);
     CHECK_FALSE(LetraSolida(U' '));
-    CHECK_FALSE(LetraSolida(U'\u00B7'));
+    CHECK_FALSE(LetraSolida(U'·'));
     CHECK(LetraSolida(U'A'));
     CHECK(CaraDaLetra(U'A', false) == "L65");
     CHECK(CaraDaLetra(U'A', true) == "O65");
     CHECK(CaraDaLetra(U' ', false).empty());
     std::set<std::string> linhas(kCreditos.begin(), kCreditos.end());
     CHECK(linhas.size() == kCreditos.size());
-    const JogosDigitais::Campo c{40.0f, 20.0f, 1200.0f, 746.0f};
-    const float meio = c.x + c.w / 2.0f;
+    const float meio = kCampo.x + kCampo.w / 2.0f;
     for (const char* linha : kCreditos) {
         CAPTURE(linha);
         const std::vector<char32_t> letras = Letras(linha);
@@ -1187,23 +1299,109 @@ TEST_CASE("Lancamento: os creditos descem em letras, cada letra tem a sua cara, 
             if (LetraSolida(ch)) CHECK_FALSE(CaraDaLetra(ch, false).empty());
         }
         // Cabe no campo, com a meia letra de cada ponta.
-        CHECK(XDaLetra(0, n, meio) - kPassoDaLetra / 2.0f > c.x);
-        CHECK(XDaLetra(n - 1, n, meio) + kPassoDaLetra / 2.0f < c.x + c.w);
+        CHECK(XDaLetra(0, n, meio) - kPassoDaLetra / 2.0f > kCampo.x);
+        CHECK(XDaLetra(n - 1, n, meio) + kPassoDaLetra / 2.0f < kCampo.x + kCampo.w);
         CHECK(XDaLetra(n / 2, n, meio) == doctest::Approx(meio).epsilon(kPassoDaLetra / meio));
     }
-    // O obrigado e a ultima linha, e e o que fica.
+    // O obrigado e a ultima linha; os bugs conhecidos saem do NENHUM da linha deles.
     CHECK(UltimaLinha(static_cast<int>(kCreditos.size()) - 1));
     CHECK_FALSE(UltimaLinha(0));
-    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).descida > DegrauDo(Dificuldade::Nivel::Normal).descida);
-    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).velocidadeDosCacos > DegrauDo(Dificuldade::Nivel::Normal).velocidadeDosCacos);
-    // Todas as linhas saem, e o obrigado chega na parada dele, antes do fim da etapa.
+    const std::vector<char32_t> bugs = Letras(kCreditos[static_cast<size_t>(kLinhaDosBugs)]);
+    const std::vector<char32_t> nenhum = Letras("NENHUM");
+    REQUIRE(bugs.size() >= static_cast<size_t>(kLetrasQueSoltamBugs));
+    CHECK(std::equal(nenhum.begin(), nenhum.end(), bugs.end() - kLetrasQueSoltamBugs));
+}
+
+TEST_CASE("Lancamento: os creditos sobem, param inteiros na tela, longe do aluno, e ficam ate o fim") {
+    using namespace Lancamento;
+    const int ultima = static_cast<int>(kCreditos.size()) - 1;
+    for (const Dificuldade::Nivel nivel : {Dificuldade::Nivel::Normal, Dificuldade::Nivel::Dificil}) {
+        CAPTURE(static_cast<int>(nivel));
+        const Degrau g = DegrauDo(nivel);
+        const float parada = ParadaDosCreditos(g.subida, kCampo);
+        // Param com folga: o obrigado fica parado na tela kSegurarOsCreditos, pelo menos.
+        CHECK(parada + kSegurarOsCreditos <= kDuracoes[3]);
+        // Antes de comecar, estao abaixo do campo; e sobem sem saltos, ate parar.
+        CHECK(YDaLinha(0, 0.0f, g.subida, kCampo) > kCampo.y + kCampo.h);
+        CHECK(YDaLinha(0, kComecoDosCreditos, g.subida, kCampo) > kCampo.y + kCampo.h);
+        float antes = YDaLinha(3, 0.0f, g.subida, kCampo);
+        for (float t = 0.0f; t < kDuracoes[3]; t += 0.05f) {
+            const float y = YDaLinha(3, t, g.subida, kCampo);
+            CHECK(y <= antes + 1e-3f);
+            CHECK(antes - y <= g.subida * 0.05f + 1e-3f);
+            antes = y;
+        }
+        CHECK(YDaLinha(3, parada + 3.0f, g.subida, kCampo) == doctest::Approx(YDaLinha(3, parada, g.subida, kCampo)));
+        // Parados, cabem todos: a primeira linha abaixo do alto, e o obrigado na parada dele - longe
+        // do chao do aluno.
+        CHECK(YDaLinha(0, parada, g.subida, kCampo) > kCampo.y + 40.0f);
+        CHECK(YDaLinha(ultima, parada, g.subida, kCampo) == doctest::Approx(kCampo.y + kCampo.h * kParadaDoObrigado));
+        CHECK(YDaLinha(ultima, parada, g.subida, kCampo) < kCampo.y + kCampo.h - 3.0f * kChao);
+        // As linhas nao se encostam: entre uma e outra cabe uma letra e meia.
+        for (int i = 0; i < ultima; ++i) {
+            CHECK(YDaLinha(i + 1, parada, g.subida, kCampo) - YDaLinha(i, parada, g.subida, kCampo) > 1.5f * kPassoDaLetra);
+        }
+    }
+    const Degrau n = DegrauDo(Dificuldade::Nivel::Normal), d = DegrauDo(Dificuldade::Nivel::Dificil);
+    // Os bugs param de sair antes do fim, com tempo para o ultimo fazer a curva.
+    CHECK(kFimDosBugs >= n.cacaDoBug);
+    CHECK(kFimDosBugs >= d.cacaDoBug);
+    CHECK(d.entreBugs < n.entreBugs);
+    CHECK(d.entreRevoadas < n.entreRevoadas);
+    CHECK(d.bugsDaRevoada > n.bugsDaRevoada);
+    CHECK(d.velocidadeDosBugs > n.velocidadeDosBugs);
+    // No Dificil o bug corre mais e vira mais: a curva dele fecha mais que a do Normal.
+    CHECK(d.velocidadeDosBugs / d.giroDoBug < n.velocidadeDosBugs / n.giroDoBug);
+    CHECK(kPremioPorBugConhecido > 0.0f);
+}
+
+TEST_CASE("Lancamento: os bugs conhecidos saem do NENHUM em revoadas, em leque, sem um cruzar o outro") {
+    using namespace Lancamento;
     for (const Dificuldade::Nivel nivel : {Dificuldade::Nivel::Normal, Dificuldade::Nivel::Dificil}) {
         const Degrau g = DegrauDo(nivel);
-        const float sai = 0.8f + static_cast<float>(kCreditos.size() - 1) * g.entreLinhas;
-        const float chega = sai + (c.h * kParadaDoObrigado + 18.0f) / g.descida;
-        CHECK(chega < kDuracoes[3]);
-        // As linhas nao se atropelam: entre uma e outra cabe uma letra e meia.
-        CHECK(g.entreLinhas * g.descida > 1.5f * kPassoDaLetra);
+        REQUIRE(g.bugsDaRevoada >= 1);
+        REQUIRE(g.bugsDaRevoada <= kLetrasQueSoltamBugs);
+        for (int r = 0; r < 8; ++r) {
+            // Cada bug da revoada sai de uma letra do NENHUM, e nenhuma letra solta dois.
+            std::set<int> letras;
+            for (int k = 0; k < g.bugsDaRevoada; ++k) {
+                const int l = LetraDaRevoada(k, g.bugsDaRevoada, r);
+                CHECK(l >= 0);
+                CHECK(l < kLetrasQueSoltamBugs);
+                letras.insert(l);
+            }
+            CHECK(letras.size() == static_cast<size_t>(g.bugsDaRevoada));
+        }
+    }
+    // Com menos bugs que letras, a revoada seguinte sai de outras letras.
+    CHECK(LetraDaRevoada(0, 3, 0) != LetraDaRevoada(0, 3, 1));
+    // O leque: com o aluno embaixo, a letra da esquerda sai mais para a esquerda, e todas descem...
+    for (int l = 0; l + 1 < kLetrasQueSoltamBugs; ++l) {
+        const float a = Math::ToRadians(RumoDaRevoada(l, 90.0f)), b = Math::ToRadians(RumoDaRevoada(l + 1, 90.0f));
+        CHECK(Math::Cos(a) < Math::Cos(b));
+        CHECK(Math::Sin(a) > 0.0f);
+        CHECK(Math::Sin(b) > 0.0f);
+    }
+    // ... e o leque e simetrico em volta do rumo ao aluno.
+    CHECK(RumoDaRevoada(0, 90.0f) - 90.0f == doctest::Approx(90.0f - RumoDaRevoada(kLetrasQueSoltamBugs - 1, 90.0f)));
+    // A revoada so sai quando a linha ja subiu, bem acima do chao do aluno.
+    CHECK(kRevoadaDesde < 1.0f - 2.0f * kChao / kCampo.h);
+}
+
+TEST_CASE("Lancamento: o bug conhecido vira aos poucos para o aluno, pelo lado mais curto") {
+    using namespace Lancamento;
+    CHECK(Virar(0.0f, 10.0f, 5.0f) == doctest::Approx(5.0f));
+    CHECK(Virar(0.0f, 3.0f, 5.0f) == doctest::Approx(3.0f));
+    CHECK(Virar(0.0f, -10.0f, 5.0f) == doctest::Approx(-5.0f));
+    CHECK(Virar(90.0f, 90.0f, 5.0f) == doctest::Approx(90.0f));
+    // De 350 para 10 sao 20 graus para a frente, e nao 340 para tras.
+    CHECK(Virar(350.0f, 10.0f, 5.0f) == doctest::Approx(355.0f));
+    CHECK(Virar(10.0f, 350.0f, 5.0f) == doctest::Approx(5.0f));
+    // Na caca, ele vira o bastante para fazer a curva, mas nao para dar a volta.
+    for (const Dificuldade::Nivel nivel : {Dificuldade::Nivel::Normal, Dificuldade::Nivel::Dificil}) {
+        const Degrau g = DegrauDo(nivel);
+        CHECK(g.giroDoBug * g.cacaDoBug > 90.0f);
+        CHECK(g.giroDoBug * g.cacaDoBug < 180.0f);
     }
 }
 
@@ -1549,7 +1747,7 @@ TEST_CASE("HudHostil: a musica vem entre a barra e a camera, e as notas crescem 
     CHECK(std::string(kEtapas[kEtapaDaMusica]) == "Musica");
     CHECK(kEtapaDaMusica == kEtapaDaBarraDePe + 1);
     CHECK(kEtapaDaCamera == kEtapaDaMusica + 1);
-    CHECK(kDuracaoDaFase == doctest::Approx(82.0f));
+    CHECK(kDuracaoDaFase == doctest::Approx(80.0f));
     // O tamanho dobra a cada tres passos: no maximo e kLadoNoMaximo, no piso um quarto.
     CHECK(LadoDoBloco(kVolumeMaximo) == doctest::Approx(kLadoNoMaximo));
     CHECK(LadoDoBloco(kPisoDoVolume) == doctest::Approx(kLadoNoMaximo / 4.0f));

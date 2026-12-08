@@ -3,6 +3,7 @@
 //
 
 #include <algorithm>
+#include <cmath>
 
 #include "../../Motor/Game.h"
 #include "../../Interface/Hud.h"
@@ -115,12 +116,29 @@ void DrawAnimatedComponent::Draw(SDL_Renderer *renderer) {
 
         ApplyColorMod();
 
-        // MRotation e guardado em radianos; SDL_RenderCopyEx espera graus.
+        // MRotation e guardado em radianos; SDL_RenderCopyEx espera graus. Com o gemeo, cada um na
+        // luz dele - a textura e da personagem, e outro aluno pode usa-la: a luz volta a cheia.
+        if (mMeioDoGemeo) SDL_SetTextureAlphaMod(mSpriteSheetSurface, mLuzDoOriginal);
         SDL_RenderCopyEx(renderer, mSpriteSheetSurface, &clipRect, &renderQuad,
                          -Math::ToDegrees(mOwner->GetRotation()), nullptr, flip);
 
         DesenharGorro(renderer, clipRect, renderQuad, angulo, false);
+
+        if (mMeioDoGemeo) {
+            SDL_Rect gemeo = renderQuad;
+            gemeo.x = static_cast<int>(std::lround(2.0f * *mMeioDoGemeo)) - (renderQuad.x + renderQuad.w);
+            SDL_SetTextureAlphaMod(mSpriteSheetSurface, mLuzDoGemeo);
+            SDL_RenderCopyEx(renderer, mSpriteSheetSurface, &clipRect, &gemeo, angulo, nullptr, SDL_FLIP_HORIZONTAL);
+            SDL_SetTextureAlphaMod(mSpriteSheetSurface, 255);
+            DesenharGorro(renderer, clipRect, gemeo, angulo, true);
+        }
     }
+}
+
+void DrawAnimatedComponent::DefinirGemeo(const std::optional<float> meio, const Uint8 luzDoOriginal, const Uint8 luzDoGemeo) {
+    mMeioDoGemeo = meio;
+    mLuzDoOriginal = luzDoOriginal;
+    mLuzDoGemeo = luzDoGemeo;
 }
 
 void DrawAnimatedComponent::DefinirRastro(const bool ligado) {

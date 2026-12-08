@@ -57,9 +57,12 @@ void Ferreira::AtualizarHud(const float t, const float deltaTime) {
         return;
     }
     AtualizarBarra(etapa, te);
-    // Os leques so comecam com a barra no campo: o susto do rodape e so dela.
+    AtualizarOPrimeiroAcerto(etapa, deltaTime);
+    // Os leques so comecam com a barra no campo, e depois do primeiro acerto dela: o susto do rodape e
+    // o 100 que cai sao so dela.
     const bool arrancada = etapa == kEtapaDaBarraDeitada && te < kTremorDaBarra + kArrancadaDaBarra;
-    if (!arrancada && te >= mProximoLeque) {
+    if (mCemNaPlaca) mProximoLeque = te + 0.8f;
+    if (!arrancada && !mCemNaPlaca && te >= mProximoLeque) {
         mProximoLeque = te + g.entreLeques;
         Leque(kGatilhoDoLeque, g.tirosDoLeque, 26.0f, g.velocidade, "Tiro");
     }
@@ -502,8 +505,9 @@ void Ferreira::AtualizarAbertura(const float te) {
     using namespace HudHostil;
     FaixaDaNota* faixa = Faixa();
     const Vector2 placa = faixa ? faixa->LugarDoNumero() : Vector2(Campo().x + Campo().w / 2.0f, Campo().y + Campo().h);
-    // Uma vez por luta: se a fase 1 voltar (o ciclo das fases), a nota ja foi reescrita e o golpe, dado.
-    if (mGolpeDado) {
+    // Uma vez por luta: se a fase 1 voltar (o ciclo das fases), a nota ja foi reescrita e a barra ja
+    // bateu.
+    if (mPrimeiroAcertoDado) {
         if (faixa) {
             faixa->EsconderNumero(false);
             faixa->MostrarNoLugar(std::nullopt);
@@ -516,8 +520,9 @@ void Ferreira::AtualizarAbertura(const float te) {
     if (n.momento == Momento::Devolvido) {
         if (!mNotaEditada) {
             // O 100 encaixa na placa: ela fica dourada, e o teste final acende - a prova final vem.
-            // A conta nao muda: o golpe derruba o 100 antes de ela o ter.
+            // A conta nao muda: e so a placa (e a barra dela) que mostra 100, ate a barra bater.
             mNotaEditada = true;
+            mCemNaPlaca = true;
             if (Battle* b = Batalha()) {
                 b->DesbloquearAFinal();
                 b->Faiscar(placa, Hud::Faisca::Coleta);
@@ -526,8 +531,10 @@ void Ferreira::AtualizarAbertura(const float te) {
             mCorDoClarao = kOuro;
             SomDoDisparo();
         }
-        if (faixa) faixa->EsconderNumero(false);
-        AtualizarGolpe(te);
+        if (faixa) {
+            faixa->EsconderNumero(false);
+            faixa->MostrarNoLugar(kNotaDaAbertura);
+        }
         return;
     }
     if (faixa) faixa->EsconderNumero(n.momento != Momento::NaPlaca || Aceso(te, 0.08f));
@@ -562,66 +569,54 @@ void Ferreira::AtualizarAbertura(const float te) {
     }
 }
 
-void Ferreira::AtualizarGolpe(const float te) {
+void Ferreira::SegurarOCem() {
     using namespace HudHostil;
-    const GolpeDaAbertura g = GolpeEm(te);
-    FaixaDaNota* faixa = Faixa();
-    if (faixa) faixa->MostrarNoLugar(g.momento == MomentoDoGolpe::Feito ? std::nullopt : std::optional<float>(g.numero));
-    const Vector2 mao = GetPosition() + Vector2(26.0f, 18.0f);
-    const std::vector<Player*> alunos = Jogadores();
+    Battle* b = Batalha();
+    if (!b) return;
+    if (FaixaDaNota* faixa = Faixa()) faixa->MostrarNoLugar(kNotaDaAbertura);
+    // Cheia de ponta a ponta, a barra nao tem vao: o acerto dela e certo, e e capturado - em vez de
+    // descer a nota, ele a define (DarOPrimeiroAcerto). Renovado a cada quadro, enquanto o 100 durar.
+    b->CapturarAcertos(0.25f, [this](Player& aluno) { DarOPrimeiroAcerto(aluno); });
+}
 
-    if (g.momento == MomentoDoGolpe::Mirando) {
-        // A mira fecha em cada aluno e nao o larga: anda com ele, e pisca mais depressa no fim.
-        const float raio = Mistura(96.0f, 24.0f, g.u * g.u);
-        const bool aceso = Aceso(te, g.u < 0.6f ? 0.12f : 0.05f);
-        for (const Player* a : alunos) {
-            const Vector2 alvo = a->GetPosition();
-            Tracejada(mao, alvo, kMagentaFraco, 9.0f);
-            if (!aceso) continue;
-            Circulo(alvo, raio, kMagenta, 28);
-            Circulo(alvo, raio * 0.55f, kMagentaFraco, 20);
-            for (const Vector2 d : {Vector2(1.0f, 0.0f), Vector2(-1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(0.0f, -1.0f)}) {
-                Linha(alvo + d * (raio + 4.0f), alvo + d * (raio + 22.0f), kMagenta);
-            }
-        }
-        // E o professor carrega: um anel que encolhe na mao dele.
-        Circulo(mao, Mistura(40.0f, 6.0f, g.u), SDL_Color{255, 240, 255, 230}, 18);
+void Ferreira::DarOPrimeiroAcerto(Player& aluno) {
+    using namespace HudHostil;
+    Battle* b = Batalha();
+    if (!b) return;
+    if (!mCemNaPlaca) {
+        // Dentro da folga: a barra ainda esvaziando pega o outro aluno da dupla, e nao conta.
+        aluno.DefinirInvencivel(true);
         return;
     }
-    if (g.momento == MomentoDoGolpe::Raio) {
-        // O raio: grosso, magenta com o miolo branco, e a ponta chega no aluno onde quer que ele va.
-        for (const Player* a : alunos) {
-            const Vector2 alvo = a->GetPosition();
-            const Vector2 ponta = mao + (alvo - mao) * std::min(1.0f, g.u * 1.6f);
-            Vector2 lado = alvo - mao;
-            lado = lado.Length() > 0.01f ? Vector2(-lado.y, lado.x) * (1.0f / lado.Length()) : Vector2(1.0f, 0.0f);
-            for (int k = -4; k <= 4; ++k) {
-                const Vector2 o = lado * static_cast<float>(k) * 1.5f;
-                Linha(mao + o, ponta + o, std::abs(k) <= 1 ? SDL_Color{255, 250, 255, 255} : kMagenta);
-            }
-            Circulo(ponta, 14.0f, SDL_Color{255, 250, 255, 240}, 14);
+    // Nao e um acerto sofrido: a nota vai a 15 sem contar para os que custam a nota cheia.
+    mCemNaPlaca = false;
+    mPrimeiroAcertoDado = true;
+    mFolgaDoPrimeiroAcerto = kFolgaDoPrimeiroAcerto;
+    b->GolpearSemContar(aluno, kNotaDoPrimeiroAcerto);
+    if (FaixaDaNota* faixa = Faixa()) faixa->MostrarNoLugar(std::nullopt);
+    mClarao = 0.3f;
+    mCorDoClarao = SDL_Color{255, 60, 50, 255};
+    SomDoDisparo();
+}
+
+void Ferreira::AtualizarOPrimeiroAcerto(const int etapa, const float deltaTime) {
+    using namespace HudHostil;
+    Battle* b = Batalha();
+    if (!b) return;
+    if (mCemNaPlaca) {
+        // Quem passou a varredura deitada invencivel (o do Ponto Extra, o que acabou de apanhar) nao
+        // escapa: de pe, ela ja o pegou.
+        if (etapa >= kEtapaDaBarraDePe) {
+            for (Player* a : Jogadores()) DarOPrimeiroAcerto(*a);
+            return;
         }
+        SegurarOCem();
         return;
     }
-    if (g.momento == MomentoDoGolpe::Caindo || g.momento == MomentoDoGolpe::Feito) {
-        if (!mGolpeAplicado) {
-            // O impacto: nao e um acerto sofrido - nao conta para a nota cheia nem tira a fase limpa.
-            mGolpeAplicado = true;
-            if (Battle* b = Batalha()) {
-                for (Player* a : alunos) b->GolpearSemContar(*a, kNotaDoGolpe);
-            }
-            mClarao = 0.3f;
-            mCorDoClarao = SDL_Color{255, 240, 255, 255};
-            SomDoDisparo();
-        }
-        // A onda do impacto, que se abre em volta de cada aluno.
-        if (g.momento == MomentoDoGolpe::Caindo) {
-            for (const Player* a : alunos) {
-                Circulo(a->GetPosition(), Mistura(20.0f, 150.0f, g.u), SDL_Color{255, 60, 230, static_cast<Uint8>(220.0f * (1.0f - g.u))}, 32);
-            }
-        }
-        if (g.momento == MomentoDoGolpe::Feito) mGolpeDado = true;
-    }
+    if (mFolgaDoPrimeiroAcerto <= 0.0f) return;
+    mFolgaDoPrimeiroAcerto -= deltaTime;
+    // Fora do callback da captura (que nao se troca enquanto roda): a folga da dupla.
+    b->CapturarAcertos(std::max(0.0f, mFolgaDoPrimeiroAcerto), [](Player& a) { a.DefinirInvencivel(true); });
 }
 
 void Ferreira::DevolverABarra() {
@@ -633,6 +628,7 @@ void Ferreira::AtualizarBarra(const int etapa, const float te) {
     using namespace HudHostil;
     FaixaDaNota* faixa = Faixa();
     if (!faixa) return;
+    if (mCemNaPlaca) faixa->MostrarNoLugar(kNotaDaAbertura);
     const PoseDaBarra pose = Pose(etapa, te, CampoPuro(), faixa->CentroDoEncaixe(), faixa->ComprimentoNoEncaixe(), mDegrauDoHud);
     if (pose.noEncaixe && etapa == kEtapaDaBarraDePe) {
         // De volta ao rodape: a HUD tem a barra de novo.

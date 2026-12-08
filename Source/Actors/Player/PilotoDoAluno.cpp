@@ -23,12 +23,17 @@
 
 namespace {
 
+    /// Onde o aluno apanha: em cima dele - ou no gemeo, se a hitbox foi para la (Player::DefinirGemeo).
+    Vector2 OndeApanha(const Player& aluno) {
+        return aluno.HitboxNoGemeo() ? aluno.OndeDoGemeo() : aluno.GetPosition();
+    }
+
     /// Os tiros do chefe que machucam este aluno, perto dele: o que o piloto que desvia olha.
     std::vector<Simulacao::Ameaca> AmeacasPerto(const Player& aluno, Battle* batalha) {
         std::vector<Simulacao::Ameaca> ameacas;
         ProjectileManager* gerente = batalha ? batalha->GerenteDeProjeteis() : nullptr;
         if (!gerente) return ameacas;
-        const Vector2 eu = aluno.GetPosition();
+        const Vector2 eu = OndeApanha(aluno);
         for (const auto& p : gerente->GetBossProjectiles()) {
             if (!p || p->GetState() != ActorState::Active) continue;
             // O que nao machuca: o enfeite, o abrigo e o tiro da classe do aluno.
@@ -45,6 +50,17 @@ namespace {
             }
             if (const auto* colisor = p->GetComponent<CircleColliderComponent>()) a.raio = colisor->GetRadius();
             ameacas.push_back(a);
+        }
+        // O que machuca e nao e projetil: a janela travada do Lucas Ferreira, e o rastro dela.
+        if (const auto* f = dynamic_cast<const Ferreira*>(batalha->Chefe())) {
+            for (const Lancamento::Perigo& p : f->PerigosDesenhados()) {
+                if ((p.onde - eu).Length() - p.raio > Simulacao::kAlcanceDoOlhar) continue;
+                Simulacao::Ameaca a;
+                a.x = p.onde.x;
+                a.y = p.onde.y;
+                a.raio = p.raio;
+                ameacas.push_back(a);
+            }
         }
         return ameacas;
     }
@@ -99,6 +115,10 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
                 if (auto o = hugo->ObjetivoAtual()) { alvo = o->x; segueOChefe = false; }
                 if (auto o = hugo->LugarDeIr()) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
             }
+            // Na prova final do Lucas Ferreira, o que se mira nao e ele: o ESPERAR, o bug mais perto.
+            if (const auto* ferreira = dynamic_cast<const Ferreira*>(b->Chefe())) {
+                if (auto x = ferreira->MiraDoPiloto(aluno.GetPosition())) { alvo = *x; segueOChefe = false; }
+            }
             // Na dupla, o piloto parceiro (Simulacao::AlvoNaDupla): cada um do seu lado, e indo ate o
             // colega que precisa dele. As contas sao nos centros dos colisores; o alvo volta para a
             // posicao do ator, que e o que o piloto compara.
@@ -144,22 +164,32 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
 
 bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& andando, const float alvoX, const float alvoY) {
     auto* batalha = dynamic_cast<Battle*>(aluno.GetScene());
-    const Vector2 eu = aluno.GetPosition();
+    // Com a hitbox no gemeo, quem desvia e ele: o piloto pensa no lugar do gemeo, com o alvo
+    // espelhado, e anda ao contrario no x - como quem entendeu o espelho.
+    const bool espelhado = aluno.HitboxNoGemeo();
+    const float meio = aluno.MeioDoGemeo().value_or(0.0f);
+    const auto espelho = [&](const float x) { return espelhado ? 2.0f * meio - x : x; };
+    const Vector2 eu = OndeApanha(aluno);
     const std::vector<Simulacao::Ameaca> ameacas = AmeacasPerto(aluno, batalha);
     Simulacao::Faixa faixa{eu.x - 1.0f, eu.y - 1.0f, eu.x + 1.0f, eu.y + 1.0f};
     if (batalha) {
         const SDL_FRect c = batalha->GetPlayfieldBounds();
-        // Nao sobe ate o professor: do terco de cima para baixo.
+        // Nao sobe ate o professor: do terco de cima para baixo. No trilho, so a altura dele.
         faixa = Simulacao::Faixa{c.x + 16.0f, c.y + c.h * 0.3f, c.x + c.w - 16.0f, c.y + c.h - 16.0f};
+        if (const auto trilho = aluno.Trilho()) {
+            faixa.topo = *trilho - 1.0f;
+            faixa.chao = *trilho + 1.0f;
+        }
     }
     float raio = 6.0f;
     if (const auto* colisor = aluno.GetComponent<CircleColliderComponent>()) raio = colisor->GetRadius();
-    const Simulacao::Rumo r = Simulacao::Desviar(eu.x, eu.y, raio, aluno.VelocidadeDeAndar(), ameacas, alvoX, alvoY, faixa,
-                                                 Simulacao::Rumo{mRumoX, mRumoY});
-    mRumoX = r.dx;
+    const Simulacao::Rumo r = Simulacao::Desviar(eu.x, eu.y, raio, aluno.VelocidadeDeAndar(), ameacas, espelho(alvoX), alvoY, faixa,
+                                                 Simulacao::Rumo{espelhado ? -mRumoX : mRumoX, mRumoY});
+    const int dx = espelhado ? -r.dx : r.dx;
+    mRumoX = dx;
     mRumoY = r.dy;
-    const float n = (r.dx != 0 && r.dy != 0) ? 0.70710678f : 1.0f;
-    corpo.SetVelocity(Vector2(static_cast<float>(r.dx), static_cast<float>(r.dy)) * (n * aluno.VelocidadeDeAndar()));
+    const float n = (dx != 0 && r.dy != 0) ? 0.70710678f : 1.0f;
+    corpo.SetVelocity(Vector2(static_cast<float>(dx), static_cast<float>(r.dy)) * (n * aluno.VelocidadeDeAndar()));
     andando = r.dx != 0 || r.dy != 0;
     return true;
 }

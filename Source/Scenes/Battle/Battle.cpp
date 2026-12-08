@@ -665,6 +665,15 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     ErrouNoBranco(aluno);
 }
 
+bool Battle::AcertarOAluno(Player& aluno, const std::string& causa) {
+    if (!EmCombate() || aluno.EstaInvencivel()) return false;
+    aluno.DefinirInvencivel(true);
+    const auto* colisor = ColisorDe(&aluno);
+    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    AlunoAcertado(aluno, causa, 1.0f, false);
+    return true;
+}
+
 void Battle::GolpearSemContar(Player& aluno, const float nota) {
     if (!EmCombate()) return;
     mConta.Definir(nota);

@@ -2658,11 +2658,10 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
         // O fantasma da fase 1 volta nas regras, com os gatilhos dele.
         {RegrasTrocadas::kFase, HudHostil::kGatilhoDoInimigo}, {RegrasTrocadas::kFase, HudHostil::kGatilhoDoOlho},
         {Lancamento::kFase, Lancamento::kGatilhoDoAnel}, {Lancamento::kFase, Lancamento::kGatilhoDoTiro},
-        {Lancamento::kFase, Lancamento::kGatilhoDoSprite}, {Lancamento::kFase, Lancamento::kGatilhoDoColisor},
-        {Lancamento::kFase, Lancamento::kGatilhoDoBotao}, {Lancamento::kFase, Lancamento::kGatilhoDoEstilhaco},
-        {Lancamento::kFase, Lancamento::kGatilhoDoBug}, {Lancamento::kFase, Lancamento::kGatilhoDaQueda},
-        {Lancamento::kFase, Lancamento::kGatilhoDaBarreira}, {Lancamento::kFase, Lancamento::kGatilhoDaLetra},
-        {Lancamento::kFase, Lancamento::kGatilhoDoCaco},
+        {Lancamento::kFase, Lancamento::kGatilhoDaChuva}, {Lancamento::kFase, Lancamento::kGatilhoDoBotao},
+        {Lancamento::kFase, Lancamento::kGatilhoDoEstilhaco}, {Lancamento::kFase, Lancamento::kGatilhoDoBug},
+        {Lancamento::kFase, Lancamento::kGatilhoDaQueda}, {Lancamento::kFase, Lancamento::kGatilhoDaBarreira},
+        {Lancamento::kFase, Lancamento::kGatilhoDaLetra},
     };
     const auto lidas = FasesDoChefe("ferreira");
     REQUIRE(lidas.problemas.empty());
@@ -2740,7 +2739,8 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
     for (int vida = 1; vida <= Lancamento::kVidaDoBloco; ++vida) {
         CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDaBarreira)).count(Lancamento::CaraDaBarreira(vida)) == 1);
     }
-    CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoCaco)).count("Fragmento") == 1);
+    // O que a travada estilhaca vira fragmento.
+    CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoEstilhaco)).count("Fragmento") == 1);
     // Cada letra de cada linha dos creditos tem a cara dela, branca e dourada.
     for (const char* linha : Lancamento::kCreditos) {
         for (const char32_t ch : Lancamento::Letras(linha)) {
@@ -2751,16 +2751,16 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
         }
     }
 
-    // O que o tiro do aluno derruba: o olho do inimigo (o ponto fraco), os botoes do dialogo, os bugs
-    // e as letras dos creditos. A barra, o corpo do inimigo, o power-up e as barreiras, nao (a barreira
-    // gasta na mao, no Ferreira).
+    // O que o tiro do aluno derruba: o olho do inimigo (o ponto fraco), os botoes do dialogo e os bugs.
+    // A barra, o corpo do inimigo, o power-up, as barreiras (que se gastam na mao, no Ferreira) e as
+    // letras dos creditos (que o tiro atravessa), nao.
     CHECK(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoOlho)).derrubavel);
     CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDoBotao)).derrubavel);
     CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDoBug)).derrubavel);
     CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDaBarra)).derrubavel);
     CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoInimigo)).derrubavel);
     CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoPoder)).derrubavel);
-    CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDaLetra)).derrubavel);
+    CHECK_FALSE(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDaLetra)).derrubavel);
     CHECK_FALSE(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDaBarreira)).derrubavel);
 }
 
