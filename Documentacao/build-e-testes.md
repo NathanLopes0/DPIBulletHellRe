@@ -433,10 +433,14 @@ ele muda (`GrausDepoisDoMenu`).
 Na repescagem, a frota de bugs põe o professor em god mode enquanto houver bug
 (`Ferreira::AceitaDano`): o `esquiva`, que atira para cima atrás do professor,
 mata os bugs da coluna dele sem querer e às vezes zera a frota, mas não gasta o
-Ponto Extra. Medindo só a repescagem (`--estado StateFinal`, começando com 40),
-ele fica em 45 a 52 no Normal e 10 a 23 no Difícil (eram 45 a 63 e 5 a 27, com
-o professor sempre aberto ao tiro); gastando um Ponto Extra na chegada da
-frota (`--teclas "B@1270"`), a semente 101 passa de 52 para 62 e aprova.
+Ponto Extra. Medindo só a prova final refeita (`--estado StateFinal`, começando
+com 40, sementes 101 a 103), ele fica em 52 a 60 no Normal e 29 a 48 no Difícil
+(a final antiga, com os créditos em paredes de blocos, dava 45 a 52 e 10 a 23).
+Por etapa, no Normal: a hitbox rende uns 10 pontos, a travada uns 5 e a frota
+outros 5 — atrás das barreiras ele não apanha —, e os créditos tiram de 2 a 9:
+é nas letras que ele apanha (no Difícil, até 18). Gastando um Ponto Extra na
+chegada da frota (`--teclas "B@1460"`), a semente 101 passa de 53 para 72 e
+aprova.
 
 Na abertura, o professor reescreve a nota para 100 (`HudHostil::NumeroEm`,
 `kNotaDaAbertura`) e, meio segundo depois, um golpe inevitável a derruba para
