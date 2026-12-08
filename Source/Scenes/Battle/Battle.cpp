@@ -1180,10 +1180,15 @@ void Battle::AoMudarDeFase(const float novaDuracao) {
     // O FSM ja esta na fase nova quando avisa (FSMComponent::SetState).
     const auto* fsm = mChefe ? mChefe->GetComponent<FSMComponent>() : nullptr;
     const std::string fase = fsm ? fsm->GetStateName() : "";
+    mFaseEmCurso = fase;
     const std::string anuncio = mChefe ? mChefe->AnuncioDaFase(fase) : "";
     Avisar([&](OuvinteDaBatalha& o) { o.AoTrocarDeFase(*this, fase, anuncio); });
     // O que estava valendo acaba com a fase, sem premio; e sai o momento da nova.
     if (mMomentos) mMomentos->TrocarDeFase(mSemente, fase);
+}
+
+void Battle::DeslocarOFundo(const Vector2 d) {
+    if (mMoldura) mMoldura->DeslocarOFundo(d);
 }
 
 void Battle::EncerrarFase() {
@@ -1191,8 +1196,10 @@ void Battle::EncerrarFase() {
     // Depois que a batalha acabou, nao ha mais fase a fechar.
     if (mAcabando) return;
 
-    // A conta paga o bonus da fase limpa (e nao paga nada na entrada da primeira).
-    if (!mConta.FecharFase()) return;
+    // A conta paga o bonus da fase limpa (e nao paga nada na entrada da primeira) - o que o chefe
+    // diz que a fase que acaba vale dele.
+    const float fator = mChefe ? mChefe->FatorDaFaseLimpa(mFaseEmCurso) : 1.0f;
+    if (!mConta.FecharFase(fator)) return;
     Avisar([&](OuvinteDaBatalha& o) { o.AoLimparFase(*this); });
 
     // O aviso existe para a nota nao subir por motivo invisivel.

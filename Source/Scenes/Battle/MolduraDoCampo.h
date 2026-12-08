@@ -12,6 +12,7 @@
 
 class Actor;
 class Boss;
+class DrawFundoDoCampoComponent;
 class DrawMolduraDoCampoComponent;
 class Font;
 class Player;
@@ -34,10 +35,13 @@ public:
     [[nodiscard]] DrawMolduraDoCampoComponent& Desenho() const { return *mDesenho; }
     /// Ate onde o desenho do aluno chega.
     [[nodiscard]] const Hud::Caixa& AreaDoAluno() const { return mAreaDoAluno; }
+    /// A camera andou 'd' (DrawFundoDoCampoComponent::Deslocar): o caderno anda com ela.
+    void DeslocarOFundo(Vector2 d);
 
 private:
     Scene& mCena;
     DrawMolduraDoCampoComponent* mDesenho = nullptr;
+    DrawFundoDoCampoComponent* mFundo = nullptr;
     Hud::Caixa mAreaDoAluno;
     std::vector<Actor*> mRotulos;
 

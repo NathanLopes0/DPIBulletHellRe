@@ -3,10 +3,10 @@
   // secreta). As folhas saem de Ferramentas/gerar_ferreira.py; as animacoes, de
   // gerar_ferreira.py --animacoes.
 
-  // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda das regras invertidas, a
-  // duvida do aluno que volta contra ele, o fragmento do crash, a cara vazia (so o contorno, hoje
-  // sem uso) - e os dois do FPS: o vermelho feito sem deltaTime, que corre com o FPS, e o azul com
-  // deltaTime (o relogio), que nao muda.
+  // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda da chuva da fisica, a
+  // duvida do aluno que volta contra ele (o fogo amigo) e os dois do FPS: o vermelho feito sem
+  // deltaTime, que corre com o FPS, e o azul com deltaTime (o relogio), que nao muda. O fragmento e
+  // a cara vazia ficaram na folha, sem uso.
   "Tiro": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraTiros.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraTiros.json",
@@ -16,8 +16,9 @@
     "colisorDivisor": 2.6
   },
 
-  // Um segmento da barra da nota em campo: sem cara, porque o desenho e o da barra de verdade, a da
-  // HUD (FaixaDaNota). Os segmentos se encostam embaixo do pedaco cheio.
+  // Um colisor sem cara, embaixo de um desenho que o professor faz: um segmento da barra da nota em
+  // campo (o desenho e o da barra de verdade, a da HUD - FaixaDaNota; os segmentos se encostam
+  // embaixo do pedaco cheio) e cada celula do corpo da cobrinha do fogo amigo.
   "Barra": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraFisica.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraFisica.json",
@@ -38,31 +39,8 @@
     "colisorDivisor": 2.0
   },
 
-  // Um bloco do inimigo gigante: a textura que faltou (o xadrez magenta e preto), ou a moeda em que
-  // ele vira quando foge do power-up. O tiro do aluno passa pelo corpo.
-  "Inimigo": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraInimigo.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraInimigo.json",
-    "animacoes": { "Textura": [0], "Moeda": [1] },
-    "animacaoInicial": "Textura",
-    "ordemDeDesenho": 92,
-    "colisorDivisor": 2.6
-  },
-
-  // Um olho do inimigo, o ponto fraco: dois tiros o derrubam, e ele fica atordoado. A pupila olha
-  // para o aluno; fugindo, ele arregala.
-  "Olho": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraInimigo.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraInimigo.json",
-    "animacoes": { "Olho": [2], "OlhoEsquerda": [3], "OlhoDireita": [4], "Assustado": [5] },
-    "animacaoInicial": "Olho",
-    "ordemDeDesenho": 93,
-    "colisorDivisor": 2.0,
-    "derrubavel": true,
-    "resistencia": 2
-  },
-
-  // O power-up: a estrela que pulsa. Quem encosta nela faz o inimigo fugir.
+  // A capsula de um poder: a estrela que pulsa, de enfeite. Quem encosta nela fica com o poder dela;
+  // a que ninguem pega voa para o professor.
   "Poder": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraInimigo.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraInimigo.json",
@@ -83,44 +61,8 @@
     "colisorDivisor": 2.0
   },
 
-  // Os botoes do dialogo "o jogo nao esta respondendo": o aluno escolhe a tiro.
-  "Botao": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraBotoes.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraBotoes.json",
-    "animacoes": { "Esperar": [0], "Fechar": [1] },
-    "animacaoInicial": "Esperar",
-    "ordemDeDesenho": 94,
-    "colisorDivisor": 2.6,
-    "derrubavel": true,
-    "resistencia": 1
-  },
-
-  // Um bug do lancamento: um besouro, que cai com um tiro - o da frota do Space Invaders, e o bug
-  // conhecido que mergulha no aluno nos creditos.
-  "Bug": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraBugs.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraBugs.json",
-    "animacoes": { "Bug": [0, 1] },
-    "animacaoInicial": "Bug",
-    "ordemDeDesenho": 92,
-    "colisorDivisor": 2.5,
-    "derrubavel": true,
-    "resistencia": 1
-  },
-
-  // Um bloco das barreiras da frota: o professor o poe como enfeite e cuida dele - ele segura os
-  // tiros dos dois lados e se gasta (Rachada, Quebrando) com Lancamento::kVidaDoBloco.
-  "Barreira": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraBarreiras.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraBarreiras.json",
-    "animacoes": { "Barreira": [0], "Rachada": [1], "Quebrando": [2] },
-    "animacaoInicial": "Barreira",
-    "ordemDeDesenho": 91,
-    "colisorDivisor": 2.0
-  },
-
-  // Uma letra dos creditos, que sobem como no cinema: e enfeite, e o tiro do aluno passa por ela. A
-  // cara e o codigo do caractere ("L65" e o A; "O65", o A dourado do obrigado).
+  // Uma letra dos creditos, que sobem como no cinema: e enfeite, e o tiro do aluno que encosta nela a
+  // acende. A cara e o codigo do caractere ("L65" e o A; "O65", o A dourado - aceso, ou do obrigado).
   "Letra": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraLetras.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraLetras.json",
@@ -141,19 +83,5 @@
     "ordemDeDesenho": 93,
     "colisorDivisor": 3.4,
     "preAquecidos": 300
-  },
-
-  // Um "pixel" das notas musicais da etapa da musica: cada nota e feita deles, do tamanho do volume
-  // (o professor escala cada bloco). Uma cor por nota, do vermelho ao rosa. O tiro do aluno passa.
-  // Sao 30 por nota, e umas 500 no campo de uma vez: o carregamento ja deixa 600 prontos.
-  "Nota": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraNotas.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraNotas.json",
-    "animacoes": { "Vermelha": [0], "Laranja": [1], "Amarela": [2], "Verde": [3], "Ciano": [4], "Azul": [5],
-                   "Roxa": [6], "Rosa": [7] },
-    "animacaoInicial": "Vermelha",
-    "ordemDeDesenho": 92,
-    "colisorDivisor": 2.2,
-    "preAquecidos": 600
   }
 }

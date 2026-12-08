@@ -358,95 +358,101 @@ longe. Sozinho, com as sementes 101 a 103:
 
 | Piloto | Normal | Difícil |
 |---|---|---|
-| `segue` | 0 (zera na fase 1, na música) | 0 (zera na fase 1, na música) |
-| `esquiva` | 0 (zera na fase 1, na câmera, nas três) | 0 (zera na fase 1, na câmera, nas três) |
+| `segue` | 0 (zera na prova 2, a câmera, nas três) | 0 (zera na câmera, nas três) |
+| `esquiva` | 0 (zera na câmera em duas; a 102 zera no FPS, a prova 5) | 0 (zera na câmera, nas três) |
 
-Nenhum dos dois pausa, e a etapa da música só se passa pela pausa (ver abaixo):
-o número deles é o do aluno que nunca acha a saída. Antes dela, o `segue`
-zerava na fase 2 no Normal, e o `esquiva` chegava à fase 3 nos dois níveis. As
-medidas das fases 2 e 3 abaixo são com `--estado`.
+São sete provas e os créditos, um padrão de ataque por State (`StateOne` a
+`StateSeven`, e o `StateFinal`), e a câmera é a segunda: a nota chega nela com
+o que sobrou da abertura e da barra — 14 ou 15, e 9 para o `segue` no
+Difícil —, e três ou quatro acertos a zeram. Com `--imortal` (a nota a zero não encerra
+a luta), o `esquiva` passa pela luta inteira e mostra o que cada prova cobra.
+Acertos sofridos, sementes 101 a 103:
 
-Na fase 2 o jogo vira de plataforma, e os dois pilotos andam nela. O `segue`
-vai pelo chão atrás do professor, sem pular, e as pilhas de caixas e as lanças
-o pegam até zerar. O `esquiva` simula, a cada quadro, seis escolhas — ficar ou
+| Prova | Normal | Difícil |
+|---|---|---|
+| 1. A barra (`StateOne`) | 2 | 2 |
+| 2. A câmera (`StateTwo`) | 3 a 6 | 4 a 7 |
+| 3. A física (`StateThree`) | 1 | 0 a 4 |
+| 4. O fogo amigo (`StateFour`) | 1 a 4 | 16 a 23 |
+| 5. O FPS (`StateFive`) | 5 ou 6 | 4 a 7 |
+| 6. O save (`StateSix`) | 0 | 0 ou 1 |
+| 7. Os poderes (`StateSeven`) | 0 | 0 |
+| Os créditos (`StateFinal`) | 0 | 0 |
+
+Assim ele termina com 28 a 60 no Normal (a 103 aprova, com 60,4) e com 24 a
+60 no Difícil (a 103 fica em 59,8). Na barra, os dois acertos da tabela vêm
+depois do primeiro: o da barra cheia, que leva o 100 a 15, não conta (ver
+abaixo).
+
+A câmera (`HudHostil::Camera`, a prova 2) é onde os dois zeram. O aluno fica
+preso na âncora e o manche move a câmera: o mundo anda ao contrário na tela, e
+o piloto pede ao manche o que pediria sem ela — com o aluno parado e o mundo
+andando ao contrário, dá no mesmo para quem desvia. Com os eixos invertidos,
+ele já pede o contrário (`InverterNaCamera`, em `PilotoDoAluno.cpp` — quem já
+se acostumou); a suavização ele não compensa, como ninguém, e ele nunca pausa:
+os graus da câmera dele são sempre os do professor. As paredes do cenário só
+se passam levando o vão até o aluno, e a câmera fica presa no mundo
+(`CameraNoMundo`) — sem isso, segurar o manche para baixo fazia o mundo subir
+mais rápido que as paredes, e elas nunca chegavam. Quem pausa de verdade
+desfaz parte do que o professor mexeu: depois do primeiro menu dele, a pausa
+ganha a linha *Opções da câmera*, que abre as mesmas três. O inverter desce até
+SÓ O X, a suavização até 40% e o tremor até FRACO (`HudHostil::PisoDe`); o
+menu seguinte dele vale por cima, só nas opções que ele muda
+(`GrausDepoisDoMenu`).
+
+Na física (a prova 3) o jogo vira de plataforma, e os dois pilotos andam nela.
+O `segue` vai pelo chão atrás do professor, sem pular, e as pilhas de caixas e
+as lanças o pegam. O `esquiva` simula, a cada quadro, seis escolhas — ficar ou
 andar para um lado ou para o outro, com e sem pulo — com a física do próprio
-aluno (`Plataforma::Passo`), e fica com a mais segura (`Simulacao::Saltar`).
-É a fase em que ele vai melhor: no Normal, sobe de 10 a 21 pontos e apanha de
-0 a 2 vezes.
+aluno (`Plataforma::Passo`), e fica com a mais segura (`Simulacao::Saltar`):
+no Normal, sobe de 0 a uns 15 pontos nela, apanhando uma vez.
 
-A fase 1 cobra 3 acertos no Normal: a barra varre o campo
-mais rápido do que o `esquiva` enxerga, e o inimigo gigante o pega uma vez. Ele
-não pega o power-up nem mira no olho — o que vira o jogo contra o gigante —,
-então o número dele é o de quem só foge. Sem o recuo depois do acerto
-(`IaDoInimigo::kRecuo`), o gigante prendia o `esquiva` na parede e o acertava
-a cada fim de invencibilidade: quatro acertos seguidos, e o Difícil zerava na
-fase 2 nas três sementes.
+No fogo amigo (a prova 4), o `esquiva` vê cada bloco da cobrinha parado — ela
+anda aos saltos, uma célula por passo — e não antecipa a cabeça: fica no fundo
+do campo, e a cobra o cerca. No Difícil são duas, mais rápidas, e a
+invencibilidade é um terço da do Normal (`Dificuldade::Invencibilidade`): quem
+fica dentro do corpo apanha a cada 0,4 s. Mesmo sem atirar — sem o próprio
+tiro voltando por baixo —, ele apanha de 11 a 15 vezes só nessa prova
+(`--estado StateFour --dificil --imortal`, sementes 101 a 103).
 
-A câmera (`HudHostil::Camera`) era a parte mais folgada da prova: medindo só a
-fase 1 (`--estado StateOne --imortal`, sementes 101 a 103), o `esquiva` passava
-pelos 10 s dela sem apanhar e ainda subia 13 pontos — e o fantasma, outros 9
-a 11. Agora ela dura 22 s, em tomadas: a livre, a invertida (o professor pausa o
-jogo e liga *Inverter eixos*) e a suave (90% de suavização e o tremor), com as
-paredes do cenário, que só se passam levando o vão até o aluno, e com a câmera
-presa no mundo (`CameraNoMundo`) — sem isso, segurar o manche para baixo fazia
-o mundo subir mais rápido que as paredes, e elas nunca chegavam. O `esquiva`
-apanha 3 ou 4 vezes nela no Normal (a nota da etapa vai de +13 para −2 a −9) e
-6 no Difícil (−17). E ele é o teto: com os eixos invertidos, o piloto já pede o
-contrário (`InverterNaCamera`, em `PilotoDoAluno.cpp` — quem já se acostumou),
-e a suavização ele não compensa, como ninguém. O fantasma ganhou o hot reload
-(`IaDoInimigo::kRecargas`: a investida, depois a previsão); o `esquiva`, que vê
-os blocos meio segundo adiante, ainda escapa dele, e quem joga tem de ler a
-linha da mira.
+O FPS (a prova 5) é a que mais separa quem entende de quem só desvia: os
+pilotos nunca seguram o foco (`Player::LerManche` o desliga para eles), então o
+jogo fica no teto — 144 FPS no Normal, 240 no Difícil —, e a espiral vermelha,
+feita sem deltaTime, anda 2,4 vezes (ou 4 vezes) o que está escrito nela.
+Segurando o foco, o vermelho anda à metade, e só a parede azul — com deltaTime
+— pede para soltá-lo (e soltar tem um respiro de 0,4 s,
+`RegrasTrocadas::kFolgaAoSoltar`, antes de o FPS voltar a subir, e um impulso
+de velocidade, `kImpulso`, para quem segurou o foco ao menos 0,3 s): o vão novo
+fica longe o bastante para não ser alcançado com foco e perto o bastante para
+ser alcançado sem ele (`RegrasTrocadas::VaoAlcancavel`). Para ver o foco numa
+foto, rode sem piloto e segure a tecla com o roteiro — uma a cada 3 quadros,
+que é o que uma tecla do roteiro dura (`Simulacao::kQuadrosDeTecla`):
 
-A música (`HudHostil::kEtapaDaMusica`, 16 s entre a barra e a câmera) é uma
-etapa que nenhum piloto passa. As notas nascem no volume 6, grandes e com vão
-entre elas; o professor pausa o jogo, sobe o volume da música até 10
-(`MenuDaMusica`), e elas crescem até virar uma parede de blocos. A saída é a
-pausa de verdade, que ganha a linha da música (`ExtrasDaPausa`): o aluno abaixa
-o volume e as notas encolhem na hora — mas só até o 4, o cadeado que o
-professor trancou (`PisoDoVolume`). O 4 fica abaixo do volume em que elas
-nasceram: quem acha a pausa sai com as notas menores do que no começo, com
-folga para passar, e os testes conferem isso com um flood fill
-(`AtravessaAFileira`). Antes de o professor subir, a linha não desce do 6 —
-não há nada a desfazer. Se o aluno abaixou, o professor pausa de novo e sobe
-outra vez (`kSegundoMenuDaMusica`). Ninguém avisa que a saída é a pausa: a
-pista é o próprio professor, que abre a pausa na frente do aluno. Medindo só a fase 1 (`--estado StateOne
---imortal`; a fase 1 não sorteia nada, e as sementes 101 a 103 dão o mesmo), o
-`esquiva` apanha 5 vezes na música no Normal (a nota vai de 17 a 7) e 14 no
-Difícil (de 17 a 0,5); o `segue`, 7 e 16. No Difícil a invencibilidade é um
-terço da do Normal (`Dificuldade::Invencibilidade`), e dentro da parede o aluno
-é acertado três vezes mais: lá cada bloco tira a metade (`Degrau::pesoDaNota`,
-0,25 contra 0,5). Com o peso do Normal, os 14 acertos tiravam 42 pontos, e
-quem levava uns três segundos para achar a pausa zerava no meio da etapa. Para
-ver a pausa de verdade: `--batalha 16 --semente 45 --passo 0.016 --piloto
-parado --imortal --pausa-em 2200 --teclas
-"Down@2215,Down@2230,Down@2245,Left@2265,Left@2280,Left@2295,Left@2310,Left@2325,Left@2340,Left@2360"`
-desce até a linha da música e abaixa de 10 a 4; o último toque bate no
-cadeado.
+```bash
+TECLAS=$(python3 -c "print(','.join(f'Left Shift@{q}' for q in range(275, 588, 3)))")
+./build/DPIBulletHellRe --batalha 16 --estado StateFive --imortal --passo 0.016 \
+    --teclas "$TECLAS" --fotos 400,713 --fotos-em /tmp/fotos --fim-em 760
+```
 
-A câmera também se desfaz em parte: depois que o professor mexeu nas opções
-dela, a pausa de verdade ganha a linha *Opções da câmera*, que abre as mesmas
-três. O inverter desce até SÓ O X, a suavização até 40% e o tremor até FRACO
-(`HudHostil::PisoDe`); o menu seguinte dele vale por cima, só nas opções que
-ele muda (`GrausDepoisDoMenu`).
+Nos poderes (a prova 7), o piloto vai até a cápsula mais perto que ainda espera
+um dono (`Ferreira::LugarDoPiloto`), e é a prova que mais paga: o `esquiva`
+sobe de 14 a 50 pontos nos 26 s dela, sem apanhar nenhuma vez — o poder dele
+multiplica os tiros que chegam no professor (o teleguiado os vira para ele, o
+leque e o drone atiram mais), e os dois que o professor ganha não o alcançam.
 
-Na prova final, o `esquiva` mira o que o professor aponta
-(`Ferreira::MiraDoPiloto`): o ESPERAR da janela travada, o bug da frota mais
-perto no x e, nos créditos, o bug conhecido mais perto. Ele desvia também da
-janela e do rastro dela, que machucam sem ser tiros
-(`Ferreira::PerigosDesenhados`), e, com a hitbox no gêmeo, desvia pelo gêmeo,
-com o alvo espelhado (`PilotoDoAluno::Desviar`). Medindo só a prova final
-refeita (`--estado StateFinal`, começando com 40, sementes 101 a 103), ele fica
-em 52 a 59 no Normal, apanhando uma ou duas vezes, e em 43 a 61 no Difícil, de
-nenhuma a quatro (a final anterior, com os recados no quadro e o god mode da
-frota, dava 52 a 60 e 29 a 48). Por etapa, no Normal: sem acerto, a hitbox rende
-uns 9 pontos e a travada uns 6 — é nelas que ele apanha, e com um acerto a
-etapa rende 3,5 ou menos —, a frota de 4 a 7 — atrás das barreiras ele não
-apanha — e os créditos uns 2. No Difícil, os bugs a mais são alvos a mais, e os
-créditos sem acerto rendem de 3,5 a 5; o que pesa são os acertos: a semente
-103 apanha três vezes na hitbox e cai a 30, e o mergulho mais fechado dos bugs
-conhecidos (`Degrau::giroDoBug`) pega a 101 nos créditos. A 102 não apanha
-nenhuma vez e aprova com 61.
+Nos créditos nada machuca, e cada letra acesa paga 0,03
+(`Lancamento::kPremioPorLetra`): as 160 juntas, 4,8. O piloto mira a letra
+apagada mais perto, no x (`Ferreira::MiraDoPiloto`). Começando nos créditos
+(`--estado StateFinal`, semente 101), o `segue` acende 89 delas (+2,67) e o
+`esquiva`, 12 (+0,36): o alvo o puxa de leve, e a letra vizinha, a 26 px, fica
+dentro do que ele não anda para corrigir — ele para numa coluna e acende só as
+letras dela.
+
+As provas duram de 16 s a 40 s (190 s ao todo, com os créditos), e cada acerto
+no professor vale 0,55 do de uma matéria comum (`JogosDigitais::kFatorDoGanho`):
+sem isso, o tempo a mais multiplicaria a nota de quem só atira. O bônus de fase
+limpa se divide (`JogosDigitais::FatorDaFaseLimpa`): as sete provas juntas pagam
+o das três fases de um professor, e os créditos não pagam.
 
 Na abertura, o professor reescreve a nota para 100 (`HudHostil::NumeroEm`,
 `kNotaDaAbertura`), e o 100 fica na placa até a barra que ele arranca em
@@ -469,9 +475,9 @@ consulta antes de esquecer o segmento morto) a quebra. Os cacos
 nota escorre (`NotaNaQuebra`, que só é zero no fim), os acertos não contam, e
 então `Battle::DestruirANota` zera a nota sem pagar a fase limpa, encerra a luta
 reprovada e põe a frase (`Resultado::Resumo::fraseDoFim`) no lugar da devolutiva.
-Para ver: `--batalha 16 --semente 101 --piloto esquiva --atira --teclas "B@560"`
-termina com `FIM nota=0.0000`. Os pilotos não usam o Ponto Extra, e as linhas
-de base não mudam.
+Para ver: `--batalha 16 --semente 101 --passo 0.016 --piloto esquiva --atira
+--relatorio --sair-no-fim --teclas "B@560"` termina com `FIM nota=0.0000`. Os
+pilotos não usam o Ponto Extra, e as linhas de base não mudam.
 
 O modo deus do Lucas Ferreira no TCC (`Poder::Tipo::ModoDeus`) não crava mais a
 nota em 100: a cada `kEntreRaios` (0,06 s) um raio apaga o tiro do Hugo mais
@@ -483,38 +489,9 @@ perto de um aluno (`Poder::MaisPerto`, um aluno por vez na dupla) e paga
 `segue`), o primeiro modo deus leva a nota de 44 a 91, e a luta termina em
 87,99 (antes, 99,74 com a nota cravada).
 
-Na fase 3, a inversão: cada dúvida que chega ao professor custa 1,3, e os dois
-pilotos atiram sem parar. Quem entende a inversão — os tiros do professor viram
-moedas — para de atirar e cata as moedas. O `esquiva` também não pega as moedas
-da chuva nem mira o botão ESPERAR do crash: são os pontos que a prova dá a quem
-entende o jogo. As fases duram 40 s, o dobro das outras (a das regras, 48 s), e
-cada acerto no professor vale 0,55 do de uma matéria comum
-(`JogosDigitais::kFatorDoGanho`): sem isso, o tempo dobrado dobraria a nota de
-quem só atira.
-
-A etapa do FPS, na fase 3, é a que mais separa quem entende de quem só desvia:
-os pilotos nunca seguram o foco (`Player::LerManche` o desliga para eles), então
-o jogo fica no teto — 144 FPS no Normal, 240 no Difícil —, e a espiral vermelha
-e o fantasma, feitos sem deltaTime, andam 2,4 vezes (ou 4 vezes) o que está
-escrito neles. O `esquiva` apanha ali de 5 a 9 vezes, quase sempre do
-fantasma, e foi isso que o levou de 0 a 71 para 0 a 22 no Normal e de 32 a 38
-para 0 no Difícil; começando com 15 (a abertura), ele zera na fase 3 nos dois. Segurando o foco, o vermelho e o fantasma andam à metade, e
-só a parede azul — com deltaTime — pede para soltá-lo (e soltar tem um respiro
-de 0,4 s, `RegrasTrocadas::kFolgaAoSoltar`, antes de o FPS voltar a subir, e um
-impulso de velocidade, `kImpulso`, para quem segurou o foco ao menos 0,3 s): o vão novo fica longe o
-bastante para não ser alcançado com foco e perto o bastante para ser alcançado
-sem ele (`RegrasTrocadas::VaoAlcancavel`). Para ver o foco numa foto, rode sem
-piloto e segure a tecla com o roteiro — uma a cada 3 quadros, que é o que uma
-tecla do roteiro dura (`Simulacao::kQuadrosDeTecla`). A fase tutorial é a
-`--batalha 17` (INF 191): com `--piloto segue --atira`, ela acaba sozinha perto
-de 58 s de fase (`Tutorial::Acabou`) com `FIM ... aprovado=1`, e o jogo segue para
-a página das menções.
-
-```bash
-TECLAS=$(python3 -c "print(','.join(f'Left Shift@{q}' for q in range(1500, 1800, 3)))")
-./build/DPIBulletHellRe --batalha 16 --estado StateThree --imortal --passo 0.016 \
-    --teclas "$TECLAS" --fotos 1560,1900 --fotos-em /tmp/fotos --fim-em 1950
-```
+A fase tutorial é a `--batalha 17` (INF 191): com `--piloto segue --atira`, ela
+acaba sozinha perto de 58 s de fase (`Tutorial::Acabou`) com `FIM ...
+aprovado=1`, e o jogo segue para a página das menções.
 
 ### Fotografar
 

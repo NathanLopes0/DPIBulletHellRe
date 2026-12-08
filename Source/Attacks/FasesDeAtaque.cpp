@@ -90,11 +90,11 @@ namespace {
                                                 "letra", "maquina", "residuo", "solto", "atomo", "agua", "sitio",
                                                 "inibidor", "aminoacido", "copia", "primer", "read", "contig",
                                                 "genoma", "tesoura",
-                                                // O Lucas Ferreira: a interface (e a musica dela), a
-                                                // fisica, as regras e o lancamento.
-                                                "abertura", "inimigo", "olho", "poder", "tiro", "espinho", "lanca",
-                                                "bloco", "fagulha", "retorno", "disquete",
-                                                "botao", "barreira", "vermelho", "azul", "nota",
+                                                // O Lucas Ferreira: a barra e a camera, a fisica, o
+                                                // fogo amigo (e a cobrinha), o FPS, o save, os poderes
+                                                // e os creditos.
+                                                "tiro", "espinho", "lanca", "bloco", "fagulha", "retorno",
+                                                "disquete", "vermelho", "azul", "cobra", "drone",
                                                 // O professor generico do tutorial: o tiro mirado e a
                                                 // chuva cheia (a chuva e o anel ja existiam); e, no da
                                                 // dupla, a garoa e a chuva vermelha do fio.
@@ -109,9 +109,10 @@ namespace {
                                                 "peca", "regra", "tag", "transbordo", "setinterval", "foreach", "mouseover", "explosao", "revide", "tocha",
                                                 "gosma", "item", "furia", "anel_furia",
                                                 "fenix", "cinzas", "pena", "socket", "renascer"};
-    /// Os nomes que a maquina de estados procura por texto. Nao sao livres.
+    /// Os nomes que a maquina de estados procura por texto. Nao sao livres. Os professores tem tres
+    /// fases e a prova final; o Lucas Ferreira, sete (Boss::UltimaFaseRegular).
     const std::vector<std::string> kNomesDeFase = {
-        "StateOne", "StateTwo", "StateThree", "StateFinal"
+        "StateOne", "StateTwo", "StateThree", "StateFour", "StateFive", "StateSix", "StateSeven", "StateFinal"
     };
 
     bool Contem(const std::vector<std::string>& lista, const std::string& v) {
@@ -823,7 +824,7 @@ namespace {
         }
         if (!NomeDeFaseExiste(nomeFase)) {
             problemas.emplace_back(onde + "nome de fase invalido. Use StateOne, "
-                                          "StateTwo, StateThree ou StateFinal");
+                                          "StateTwo, StateThree (ate StateSeven) ou StateFinal");
             return std::nullopt;
         }
 

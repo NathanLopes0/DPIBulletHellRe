@@ -183,8 +183,9 @@ TEST_CASE("Dados: o regras.json de cada chefe nao tem problema nenhum") {
         const auto r = RegrasDoChefe(chefe);
         CHECK_MESSAGE(r.problemas.empty(), "problemas em " << chefe << "/regras.json:"
                                                            << Juntar(r.problemas));
-        // O professor generico do tutorial nao tem regra nenhuma: a bolinha dele so anda reto.
-        if (chefe != "generico") CHECK(r.conjuntos.size() > 0);
+        // O professor generico do tutorial nao tem regra nenhuma: a bolinha dele so anda reto. Nem o
+        // Lucas Ferreira: o que dele se mexe de um jeito especial, o C++ conduz (Ferreira*.cpp).
+        if (chefe != "generico" && chefe != "ferreira") CHECK(r.conjuntos.size() > 0);
     }
 }
 
@@ -1890,8 +1891,8 @@ TEST_CASE("Dados: toda fase de todo chefe dura Fase::kDuracao (o TCC, kDuracaoDo
         for (const auto& f : FasesDoChefe(chefe).fases) {
             CAPTURE(chefe);
             CAPTURE(f.nome);
-            // As excecoes declaradas: o TCC (Fase::kDuracaoDoTcc) e o Lucas Ferreira, cujas fases
-            // duram o dobro - e a das regras, mais (JogosDigitais::DuracaoDa).
+            // As excecoes declaradas: o TCC (Fase::kDuracaoDoTcc) e o Lucas Ferreira, cujas oito
+            // provas tem cada uma a sua duracao (JogosDigitais::DuracaoDa).
             // E o tutorial, que dura o que as etapas de Tutorial::kDuracoes somam.
             float doTutorial = 0.0f;
             for (const float d : Tutorial::kDuracoes) doTutorial += d;
@@ -2642,25 +2643,25 @@ TEST_CASE("Dados: so o TCC pede orientacao, e quem abre o TCC sempre tem tres or
 
 TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele, e cada cara que ele poe existe") {
 
-    // A fase de cada gatilho, como o C++ os puxa (Ferreira.cpp).
+    // A fase de cada gatilho, como o C++ os puxa (Ferreira*.cpp): uma prova por padrao de ataque.
     const std::vector<std::pair<std::string, const char*>> gatilhos = {
-        {HudHostil::kFase, HudHostil::kGatilhoDaBarra},
-        {HudHostil::kFase, HudHostil::kGatilhoDoLeque}, {HudHostil::kFase, HudHostil::kGatilhoDoInimigo},
-        {HudHostil::kFase, HudHostil::kGatilhoDoOlho}, {HudHostil::kFase, HudHostil::kGatilhoDoPoder},
-        {HudHostil::kFase, HudHostil::kGatilhoDaNota},
+        {HudHostil::kFase, HudHostil::kGatilhoDaBarra}, {HudHostil::kFase, HudHostil::kGatilhoDoLeque},
+        {HudHostil::kFaseDaCamera, HudHostil::kGatilhoDoAnelDaCamera}, {HudHostil::kFaseDaCamera, HudHostil::kGatilhoDoLeque},
+        {HudHostil::kFaseDaCamera, HudHostil::kGatilhoDaCaixa},
         {Gravidade::kFase, Gravidade::kGatilhoDaCaixa}, {Gravidade::kFase, Gravidade::kGatilhoDoEspinho},
         {Gravidade::kFase, Gravidade::kGatilhoDaLanca}, {Gravidade::kFase, Gravidade::kGatilhoDoBloco},
         {Gravidade::kFase, Gravidade::kGatilhoDaFagulha}, {Gravidade::kFase, Gravidade::kGatilhoDaMoeda},
         {Gravidade::kFase, Gravidade::kGatilhoDoTiro},
-        {RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoAnel}, {RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoTiro},
-        {RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoRetorno}, {RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoDisquete},
-        {RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoVermelho}, {RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoAzul},
-        // O fantasma da fase 1 volta nas regras, com os gatilhos dele.
-        {RegrasTrocadas::kFase, HudHostil::kGatilhoDoInimigo}, {RegrasTrocadas::kFase, HudHostil::kGatilhoDoOlho},
-        {Lancamento::kFase, Lancamento::kGatilhoDoAnel}, {Lancamento::kFase, Lancamento::kGatilhoDoTiro},
-        {Lancamento::kFase, Lancamento::kGatilhoDaChuva}, {Lancamento::kFase, Lancamento::kGatilhoDoBotao},
-        {Lancamento::kFase, Lancamento::kGatilhoDoEstilhaco}, {Lancamento::kFase, Lancamento::kGatilhoDoBug},
-        {Lancamento::kFase, Lancamento::kGatilhoDaQueda}, {Lancamento::kFase, Lancamento::kGatilhoDaBarreira},
+        {RegrasTrocadas::kFaseDoFogoAmigo, RegrasTrocadas::kGatilhoDoTiro},
+        {RegrasTrocadas::kFaseDoFogoAmigo, RegrasTrocadas::kGatilhoDoRetorno},
+        {RegrasTrocadas::kFaseDoFogoAmigo, RegrasTrocadas::kGatilhoDaCobra},
+        {RegrasTrocadas::kFaseDoFps, RegrasTrocadas::kGatilhoDoVermelho},
+        {RegrasTrocadas::kFaseDoFps, RegrasTrocadas::kGatilhoDoAzul},
+        {RegrasTrocadas::kFaseDoSave, RegrasTrocadas::kGatilhoDoAnel},
+        {RegrasTrocadas::kFaseDoSave, RegrasTrocadas::kGatilhoDoTiro},
+        {RegrasTrocadas::kFaseDoSave, RegrasTrocadas::kGatilhoDoDisquete},
+        {TresPoderes::kFase, TresPoderes::kGatilhoDaCapsula}, {TresPoderes::kFase, TresPoderes::kGatilhoDoAnel},
+        {TresPoderes::kFase, TresPoderes::kGatilhoDoTiro}, {TresPoderes::kFase, TresPoderes::kGatilhoDoDrone},
         {Lancamento::kFase, Lancamento::kGatilhoDaLetra},
     };
     const auto lidas = FasesDoChefe("ferreira");
@@ -2673,6 +2674,7 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
     };
     // O gatilho de cada fase e o projetil dele: o mesmo nome em duas fases e dois projeteis.
     std::map<std::string, std::string> projetil;
+    std::map<std::string, int> puxados;
     for (const auto& [fase, g] : gatilhos) {
         CAPTURE(fase);
         CAPTURE(g);
@@ -2683,15 +2685,36 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
             for (const auto& a : f.ataques) if (a.gatilho == g) { ++quantos; projetil[fase + "/" + g] = a.projetil; }
         }
         CHECK(quantos == 1);
+        ++puxados[fase];
+    }
+    // E nao sobra ataque no arquivo que o C++ nao puxe.
+    for (const auto& f : lidas.fases) {
+        CAPTURE(f.nome);
+        CHECK(static_cast<int>(f.ataques.size()) == puxados[f.nome]);
     }
     const auto de = [&](const std::string& fase, const char* g) { return projetil[fase + "/" + g]; };
 
-    // As etapas de cada fase sao as da camada pura, com as mesmas duracoes.
+    // As oito provas, na ordem do 'proximo', com as duracoes da camada pura: a setima nao tem proxima
+    // (a nota decide ali), e os creditos voltam para a primeira. As etapas da barra e da gravidade sao
+    // as dela, e as outras provas nao tem etapa.
+    const std::vector<std::string> ordem = {HudHostil::kFase, HudHostil::kFaseDaCamera, Gravidade::kFase,
+                                            RegrasTrocadas::kFaseDoFogoAmigo, RegrasTrocadas::kFaseDoFps,
+                                            RegrasTrocadas::kFaseDoSave, TresPoderes::kFase, Lancamento::kFase};
+    REQUIRE(lidas.fases.size() == ordem.size());
+    for (size_t k = 0; k < ordem.size(); ++k) {
+        CAPTURE(ordem[k]);
+        const DescricaoDeFase* f = nullptr;
+        for (const auto& l : lidas.fases) if (l.nome == ordem[k]) f = &l;
+        REQUIRE(f != nullptr);
+        CHECK(f->duracao == doctest::Approx(JogosDigitais::DuracaoDa(ordem[k])));
+        const std::string seguinte = ordem[k] == TresPoderes::kFase ? ""
+                                   : (k + 1 < ordem.size() ? ordem[k + 1] : ordem[0]);
+        CHECK(f->proximo == seguinte);
+    }
     const auto etapas = [&](const std::string& fase, const auto& nomes, const auto& duracoes) {
         const DescricaoDeFase* d = nullptr;
         for (const auto& f : lidas.fases) if (f.nome == fase) d = &f;
         REQUIRE(d != nullptr);
-        CHECK(d->duracao == doctest::Approx(JogosDigitais::DuracaoDa(fase)));
         REQUIRE(d->etapas.size() == nomes.size());
         for (size_t k = 0; k < nomes.size(); ++k) {
             CHECK(d->etapas[k].nome == nomes[k]);
@@ -2700,47 +2723,36 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
     };
     etapas(HudHostil::kFase, HudHostil::kEtapas, HudHostil::kDuracoes);
     etapas(Gravidade::kFase, Gravidade::kEtapas, Gravidade::kDuracoes);
-    etapas(RegrasTrocadas::kFase, RegrasTrocadas::kEtapas, RegrasTrocadas::kDuracoes);
-    etapas(Lancamento::kFase, Lancamento::kEtapas, Lancamento::kDuracoes);
+    for (const auto& f : lidas.fases) {
+        CAPTURE(f.nome);
+        if (f.nome != HudHostil::kFase && f.nome != Gravidade::kFase) CHECK(f.etapas.empty());
+    }
 
-    // A barra em campo e a da HUD: o segmento embaixo dela nao tem cara.
+    // A barra em campo e a da HUD, e a cobrinha e desenhada pelo professor: os segmentos nao tem cara.
     CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDaBarra)).count("Vazia") == 1);
-    // O inimigo: o bloco sem textura (que vira moeda), os olhos que olham e o power-up.
-    for (const char* c : {"Textura", "Moeda"}) CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDoInimigo)).count(c) == 1);
-    for (const char* c : {"Olho", "OlhoEsquerda", "OlhoDireita", "Assustado"}) {
-        CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDoOlho)).count(c) == 1);
+    CHECK(caras(de(RegrasTrocadas::kFaseDoFogoAmigo, RegrasTrocadas::kGatilhoDaCobra)).count("Vazia") == 1);
+    // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda da fisica, a duvida que
+    // volta (o fogo amigo) e as duas do FPS - o vermelho sem deltaTime e o azul com ele.
+    for (const char* c : {"Tiro", "Moeda", "Seu", "SemDt", "ComDt"}) {
+        CHECK(caras(de(RegrasTrocadas::kFaseDoFogoAmigo, RegrasTrocadas::kGatilhoDoTiro)).count(c) == 1);
     }
-    CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDoPoder)).count("Poder") == 1);
-    // As notas da musica: uma cara por cor da roda, e o tiro do aluno passa por elas.
-    for (const char* c : HudHostil::kCoresDasNotas) CHECK(caras(de(HudHostil::kFase, HudHostil::kGatilhoDaNota)).count(c) == 1);
-    CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDaNota)).derrubavel);
-    // O tiro de sempre e as caras que ele ganha quando o jogo muda - e as duas do FPS: o vermelho sem
-    // deltaTime e o azul com ele.
-    for (const char* c : {"Tiro", "Moeda", "Seu", "Vazio", "Fragmento", "SemDt", "ComDt"}) {
-        CHECK(caras(de(RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoAnel)).count(c) == 1);
-    }
-    CHECK(caras(de(RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoVermelho)).count("SemDt") == 1);
-    CHECK(caras(de(RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoAzul)).count("ComDt") == 1);
-    // O fantasma nas regras e o mesmo da fase 1: vira moeda, e o olho cai com o tiro.
-    for (const char* c : {"Textura", "Moeda"}) CHECK(caras(de(RegrasTrocadas::kFase, HudHostil::kGatilhoDoInimigo)).count(c) == 1);
-    CHECK(tipos.at(de(RegrasTrocadas::kFase, HudHostil::kGatilhoDoOlho)).derrubavel);
-    CHECK_FALSE(tipos.at(de(RegrasTrocadas::kFase, HudHostil::kGatilhoDoInimigo)).derrubavel);
-    // O disquete do save: o de sempre, o que foge (vale mais) e o que persegue (vale menos).
-    for (const char* c : {"Save", "Foge", "Persegue"}) CHECK(caras(de(RegrasTrocadas::kFase, RegrasTrocadas::kGatilhoDoDisquete)).count(c) == 1);
     CHECK(caras(de(Gravidade::kFase, Gravidade::kGatilhoDaMoeda)).count("Moeda") == 1);
-    // As pecas da plataforma.
+    CHECK(caras(de(RegrasTrocadas::kFaseDoFogoAmigo, RegrasTrocadas::kGatilhoDoRetorno)).count("Seu") == 1);
+    CHECK(caras(de(RegrasTrocadas::kFaseDoFps, RegrasTrocadas::kGatilhoDoVermelho)).count("SemDt") == 1);
+    CHECK(caras(de(RegrasTrocadas::kFaseDoFps, RegrasTrocadas::kGatilhoDoAzul)).count("ComDt") == 1);
+    CHECK(caras(de(TresPoderes::kFase, TresPoderes::kGatilhoDoDrone)).count("Tiro") == 1);
+    // O disquete do save: o de sempre, o que foge (vale mais) e o que persegue (vale menos).
+    for (const char* c : {"Save", "Foge", "Persegue"}) {
+        CHECK(caras(de(RegrasTrocadas::kFaseDoSave, RegrasTrocadas::kGatilhoDoDisquete)).count(c) == 1);
+    }
+    // A capsula de um poder.
+    CHECK(caras(de(TresPoderes::kFase, TresPoderes::kGatilhoDaCapsula)).count("Poder") == 1);
+    // As pecas da plataforma - e a caixa que cai na camera.
     for (const char* g : {Gravidade::kGatilhoDaCaixa, Gravidade::kGatilhoDoEspinho, Gravidade::kGatilhoDaLanca,
                           Gravidade::kGatilhoDoBloco, Gravidade::kGatilhoDaFagulha}) {
         for (const char* c : {"Caixa", "Espinho", "Lanca", "Bloco", "Fagulha"}) CHECK(caras(de(Gravidade::kFase, g)).count(c) == 1);
-        CHECK_FALSE(tipos.at(de(Gravidade::kFase, g)).derrubavel);
     }
-    for (const char* c : {"Esperar", "Fechar"}) CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoBotao)).count(c) == 1);
-    CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoBug)).count("Bug") == 1);
-    for (int vida = 1; vida <= Lancamento::kVidaDoBloco; ++vida) {
-        CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDaBarreira)).count(Lancamento::CaraDaBarreira(vida)) == 1);
-    }
-    // O que a travada estilhaca vira fragmento.
-    CHECK(caras(de(Lancamento::kFase, Lancamento::kGatilhoDoEstilhaco)).count("Fragmento") == 1);
+    CHECK(caras(de(HudHostil::kFaseDaCamera, HudHostil::kGatilhoDaCaixa)).count("Caixa") == 1);
     // Cada letra de cada linha dos creditos tem a cara dela, branca e dourada.
     for (const char* linha : Lancamento::kCreditos) {
         for (const char32_t ch : Lancamento::Letras(linha)) {
@@ -2751,17 +2763,12 @@ TEST_CASE("Dados: o Lucas Ferreira - cada gatilho que ele puxa esta na fase dele
         }
     }
 
-    // O que o tiro do aluno derruba: o olho do inimigo (o ponto fraco), os botoes do dialogo e os bugs.
-    // A barra, o corpo do inimigo, o power-up, as barreiras (que se gastam na mao, no Ferreira) e as
-    // letras dos creditos (que o tiro atravessa), nao.
-    CHECK(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoOlho)).derrubavel);
-    CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDoBotao)).derrubavel);
-    CHECK(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDoBug)).derrubavel);
-    CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDaBarra)).derrubavel);
-    CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoInimigo)).derrubavel);
-    CHECK_FALSE(tipos.at(de(HudHostil::kFase, HudHostil::kGatilhoDoPoder)).derrubavel);
-    CHECK_FALSE(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDaLetra)).derrubavel);
-    CHECK_FALSE(tipos.at(de(Lancamento::kFase, Lancamento::kGatilhoDaBarreira)).derrubavel);
+    // Nada dele cai com o tiro do aluno: a barra, as pecas, a cobrinha, o save, as capsulas e as letras
+    // (que o tiro acende) se gastam na mao, no Ferreira.
+    for (const auto& [tipo, d] : tipos) {
+        CAPTURE(tipo);
+        CHECK_FALSE(d.derrubavel);
+    }
 }
 
 TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com a nota cheia") {

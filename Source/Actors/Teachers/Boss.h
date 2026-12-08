@@ -160,6 +160,15 @@ public:
     /// Ferreira duram o dobro: o acerto vale pouco mais que a metade, e a nota anda no ritmo das outras.
     [[nodiscard]] virtual float FatorDoGanho() const { return 1.0f; }
 
+    // ---- As fases ----
+
+    /// A fase em cujo fim a nota decide (Nota::AposTerceiraFase): a terceira, para quase todos; o
+    /// Lucas Ferreira tem sete.
+    [[nodiscard]] virtual const char* UltimaFaseRegular() const { return "StateThree"; }
+    /// Quanto do bonus de fase limpa (Nota::kBonusDeFaseLimpa) a fase 'fase' paga. Quem tem mais
+    /// fases paga menos em cada uma, para o bonus da luta inteira ser o mesmo.
+    [[nodiscard]] virtual float FatorDaFaseLimpa(const std::string& /*fase*/) const { return 1.0f; }
+
     /// Alguem de fora quebrou o escudo - a bala de prata da Maria Lucia, como orientadora. Devolve
     /// se havia escudo para quebrar.
     virtual bool QuebrarEscudo() { return false; }

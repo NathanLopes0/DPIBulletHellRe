@@ -119,6 +119,10 @@ public:
     /// A faixa da nota: o Lucas Ferreira arranca a barra dela e a usa de golpe (FaixaDaNota::Soltar).
     [[nodiscard]] FaixaDaNota* Faixa() const { return mFaixa.get(); }
 
+    /// A camera do Lucas Ferreira andou 'd' desde que ele a ligou: o caderno do fundo anda com ela
+    /// (MolduraDoCampo::DeslocarOFundo). Zero, o fundo de sempre.
+    void DeslocarOFundo(Vector2 d);
+
     /// A transacao do Thiago (Poder.h): o ponto de volta da nota, e o fim - ROLLBACK se ela caiu
     /// (devolve true), COMMIT se nao.
     [[nodiscard]] Nota::Conta::Marca MarcarNota() const { return mConta.Marcar(); }
@@ -477,6 +481,8 @@ private:
     /// A fase de que o relogio e. Trocar de fase zera o relogio: o periodo
     /// conta do comeco de cada fase, e nao da batalha.
     std::string mFaseDoIntercambio;
+    /// A fase que corre agora (a que EncerrarFase fecha): o FSM ja esta na nova quando avisa.
+    std::string mFaseEmCurso;
     std::string mFraseDoFim;
     bool mNotaDestruida = false;
 

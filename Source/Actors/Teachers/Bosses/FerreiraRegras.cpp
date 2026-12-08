@@ -1,5 +1,6 @@
 //
-// A INF 216, fase 3: as regras - a nota, o campo, o tempo e o estado.
+// A INF 216, provas 4 a 6: as regras do jogo - o campo (o fogo amigo, com a cobrinha), o tempo
+// (o FPS) e o estado (o quick save).
 //
 
 #include "Ferreira.h"
@@ -7,7 +8,6 @@
 #include <algorithm>
 #include <cmath>
 
-#include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
@@ -25,105 +25,13 @@
 
 using namespace FerreiraComum;
 
-// ---- Fase 3: as regras ----
+// ---- Prova 4: o fogo amigo e a cobrinha ----
 
-void Ferreira::AtualizarRegras(const float t, const float deltaTime) {
-    using namespace RegrasTrocadas;
-    const int etapa = JogosDigitais::Etapa(kDuracoes, t);
-    const float te = JogosDigitais::NaEtapa(kDuracoes, t);
-    // O fantasma da fase 1 volta e passa de uma etapa para a outra; o save fica sem ele.
-    if (etapa >= kInimigoAte && mInimigoFica && mCorpoMontado) {
-        if (Battle* b = Batalha()) {
-            for (BossProjectile* bloco : mCorpo) {
-                if (Vivo(bloco)) b->Faiscar(bloco->GetPosition(), Hud::Faisca::Dissolvido);
-            }
-        }
-    }
-    mInimigoFica = etapa < kInimigoAte;
-    TrocouDeEtapa(etapa);
-    Varrer(t, 0.32f, 8.0f);
-    if (etapa == kEtapaDaInversao) AtualizarInversao(te);
-    else if (etapa == kEtapaDoFogoAmigo) AtualizarFogoAmigo(te);
-    else if (etapa == kEtapaDoFps) AtualizarFps(te, deltaTime);
-    else AtualizarSaveLoad(te, deltaTime);
-    if (etapa < kInimigoAte) {
-        ComoOInimigo como;
-        como.fase1 = false;
-        // Invertidas as regras, o tiro e moeda - e o fantasma tambem: ele foge ate elas voltarem.
-        if (etapa == kEtapaDaInversao && RegraEm(te) == Regra::Invertida && mIa.estado != IaDoInimigo::Estado::Fugindo) {
-            como.susto = std::max(0.5f, kVoltou - te);
-        }
-        // No FPS, ele anda sem deltaTime.
-        if (etapa == kEtapaDoFps) como.passo = SemDeltaTime(mFps);
-        AtualizarInimigo(t, deltaTime, como);
-    }
-}
-
-void Ferreira::AtualizarInversao(const float te) {
-    using namespace RegrasTrocadas;
-    const Degrau& g = mDegrauDasRegras;
-    const Regra r = RegraEm(te);
-    const bool moeda = TiroEMoeda(r);
-    const bool pisca = MoedaPisca(r, te);
-    mCobrando = AcertoCobra(r);
-    Battle* b = Batalha();
-    const std::vector<Player*> alunos = Jogadores();
-
-    // Invertido, o tiro e moeda: tem a classe do aluno (passa por ele) e paga a quem encosta.
-    for (Player* a : alunos) a->DefinirClasse(moeda ? kClasseDaMoeda : -1);
-    for (BossProjectile*& p : mTiros) {
-        if (!p) continue;
-        p->DefinirClasse(moeda ? kClasseDaMoeda : -1);
-        Cara(p, moeda && !pisca ? "Moeda" : "Tiro");
-        if (!moeda) continue;
-        for (const Player* a : alunos) {
-            if ((p->GetPosition() - a->GetPosition()).Length() > RaioDe(a) + kToqueDaMoeda + 8.0f) continue;
-            if (b) b->Faiscar(p->GetPosition(), Hud::Faisca::Coleta);
-            mPremioDasMoedas += kPremioDaMoeda;
-            Matar(p);
-            break;
-        }
-    }
-    if (mPremioDasMoedas >= 0.9f) {
-        if (b) b->Conquistar(mPremioDasMoedas);
-        mPremioDasMoedas = 0.0f;
-    }
-
-    // O professor atira igual nas duas regras: o que muda e o que o tiro vale.
-    if (te >= 0.6f && te >= mProximoAnel) {
-        mProximoAnel = te + g.entreAneis;
-        for (BossProjectile* p : Anel(kGatilhoDoAnel, g.tirosDoAnel, g.velocidade, moeda ? "Moeda" : "Tiro")) {
-            p->DefinirClasse(moeda ? kClasseDaMoeda : -1);
-            mTiros.push_back(p);
-        }
-    }
-    if (te >= 1.0f && te >= mProximoLeque) {
-        mProximoLeque = te + g.entreLeques;
-        for (BossProjectile* p : Leque(kGatilhoDoTiro, g.tirosDoLeque, 40.0f, g.velocidade + 30.0f, moeda ? "Moeda" : "Tiro")) {
-            p->DefinirClasse(moeda ? kClasseDaMoeda : -1);
-            mTiros.push_back(p);
-        }
-    }
-
-    // Sem texto: o professor fica vermelho, com um sinal de menos (acertar custa), e o aluno ganha
-    // um anel dourado com um mais (pegar paga). No aviso, os dois piscam.
-    if (mCobrando || (r == Regra::Aviso && Aceso(te, 0.15f))) {
-        const Vector2 eu = GetPosition();
-        Circulo(eu, 76.0f + 3.0f * Math::Sin(mRelogio * 9.0f), kPerigo, 24);
-        Preencher(eu + Vector2(-24.0f, 80.0f), eu + Vector2(24.0f, 88.0f), kPerigo);
-        for (const Player* a : alunos) {
-            const Vector2 onde = a->GetPosition();
-            Circulo(onde, 26.0f + 2.0f * Math::Sin(mRelogio * 9.0f), kOuro, 16);
-            Preencher(onde + Vector2(-9.0f, -44.0f), onde + Vector2(9.0f, -40.0f), kOuro);
-            Preencher(onde + Vector2(-2.0f, -51.0f), onde + Vector2(2.0f, -33.0f), kOuro);
-        }
-    }
-}
-
-void Ferreira::AtualizarFogoAmigo(const float te) {
+void Ferreira::AtualizarFogoAmigo(const float te, const float /*deltaTime*/) {
     using namespace RegrasTrocadas;
     const Degrau& g = mDegrauDasRegras;
     const SDL_FRect c = Campo();
+    Varrer(te, 0.32f, 8.0f);
     const bool ligado = te >= kAvisoDoFogoAmigo;
     const Battle* b = Batalha();
     ProjectileManager* gerente = b ? b->GerenteDeProjeteis() : nullptr;
@@ -141,7 +49,7 @@ void Ferreira::AtualizarFogoAmigo(const float te) {
     // Os leques do professor tambem dao a volta: o que sai por baixo reaparece em cima, uma vez.
     if (ligado && te >= mProximoLeque) {
         mProximoLeque = te + g.entreTiros;
-        for (BossProjectile* p : Leque(kGatilhoDoTiro, 3, 30.0f, g.velocidade, "Tiro")) {
+        for (BossProjectile* p : Leque(kGatilhoDoTiro, g.tirosDoLeque, 30.0f, g.velocidade, "Tiro")) {
             p->DefinirMargemDeSaida(2.0f, 1.0f);
             mQueDaoAVolta.push_back({p, false});
         }
@@ -166,6 +74,122 @@ void Ferreira::AtualizarFogoAmigo(const float te) {
         const float x = c.x + c.w * (static_cast<float>(k) + 0.5f) / 8.0f;
         Seta(Vector2(x, c.y + 28.0f), Vector2(x, c.y + 8.0f), cor);
         Seta(Vector2(x, c.y + c.h - 6.0f), Vector2(x, c.y + c.h - 26.0f), cor);
+    }
+    // Para a cobrinha, os lados tambem: tracejados no verde escuro dela.
+    if (te >= kEntraACobra - 1.0f) {
+        Tracejada(Vector2(c.x + 4.0f, c.y), Vector2(c.x + 4.0f, c.y + c.h), kCobraEscura, 10.0f);
+        Tracejada(Vector2(c.x + c.w - 4.0f, c.y), Vector2(c.x + c.w - 4.0f, c.y + c.h), kCobraEscura, 10.0f);
+    }
+    AtualizarCobras(te);
+}
+
+void Ferreira::AtualizarCobras(const float te) {
+    using namespace RegrasTrocadas;
+    const Degrau& g = mDegrauDasRegras;
+    const JogosDigitais::Campo campo = CampoPuro();
+    const Grade grade = GradeDo(campo);
+    Battle* b = Batalha();
+    // A linha por onde cada uma entra: no meio do campo, longe do alto (o professor) e do rodape.
+    const auto linhaDaEntrada = [&]() {
+        const int de = std::max(0, grade.linhas / 4), ate = std::max(de, grade.linhas * 2 / 3);
+        return mSorteio.Inteiro(de, ate);
+    };
+    if (mCobras.empty()) {
+        for (int k = 0; k < std::max(1, g.cobras); ++k) {
+            CobraViva c;
+            c.cobra = CobraNova(k, linhaDaEntrada(), g.comprimentoDaCobra, grade);
+            c.entraEm = kEntraACobra + kEntreCobras * static_cast<float>(k);
+            mCobras.push_back(std::move(c));
+        }
+    }
+    // O aluno mais perto da cabeca e o alvo dela.
+    const std::vector<Player*> alunos = Jogadores();
+    const auto alvoDe = [&](const Vector2 cabeca) {
+        Vector2 alvo = PosicaoDoAluno();
+        float perto = 1e9f;
+        for (const Player* a : alunos) {
+            const float d = (a->GetPosition() - cabeca).Length();
+            if (d < perto) {
+                perto = d;
+                alvo = a->GetPosition();
+            }
+        }
+        return CelulaDe(alvo, campo);
+    };
+
+    for (size_t k = 0; k < mCobras.size(); ++k) {
+        CobraViva& c = mCobras[k];
+        // A onda do Ponto Extra a desfez: ela some inteira e volta, do comeco, pela borda dela.
+        if (c.dissolvida) {
+            for (const BossProjectile* p : c.blocos) {
+                if (b && Vivo(p)) b->Faiscar(p->GetPosition(), Hud::Faisca::Dissolvido);
+            }
+            MatarTodos(c.blocos);
+            c = CobraViva{};
+            c.cobra = CobraNova(static_cast<int>(k), linhaDaEntrada(), g.comprimentoDaCobra, grade);
+            c.entraEm = te + kVoltaDaCobra;
+        }
+        if (!c.viva) {
+            // O aviso: a celula da entrada pisca, com a seta para dentro.
+            if (c.cobra.corpo.empty()) continue;
+            const Vector2 o = CentroDa(c.cobra.corpo.front(), campo);
+            const float meio = kCelula / 2.0f;
+            if (te < c.entraEm) {
+                if (te >= c.entraEm - kAvisoDaCobra && Aceso(te, 0.12f)) {
+                    Retangulo(o - Vector2(meio - 1.0f, meio - 1.0f), o + Vector2(meio - 1.0f, meio - 1.0f), kCobra);
+                    const float para = c.cobra.rumo == 0 ? 1.0f : -1.0f;
+                    Seta(o + Vector2(para * (meio + 4.0f), 0.0f), o + Vector2(para * (meio + 30.0f), 0.0f), kCobra);
+                }
+                continue;
+            }
+            c.viva = true;
+            c.proximoPasso = te + g.passoDaCobra;
+            c.proximoCrescer = te + g.crescer;
+        }
+        // Um passo por vez: a cobra le-se de longe, celula a celula.
+        if (te >= c.proximoPasso) {
+            c.proximoPasso = std::max(c.proximoPasso + g.passoDaCobra, te);
+            RegrasTrocadas::Andar(c.cobra, alvoDe(CentroDa(c.cobra.corpo.front(), campo)), grade, mSorteio);
+            // Os blocos seguem o corpo; o que o escudo de um aluno imune desfez volta neste passo.
+            c.blocos.resize(c.cobra.corpo.size(), nullptr);
+            for (size_t i = 0; i < c.cobra.corpo.size(); ++i) {
+                const Vector2 onde = CentroDa(c.cobra.corpo[i], campo);
+                if (Vivo(c.blocos[i])) {
+                    c.blocos[i]->SetPosition(onde);
+                } else {
+                    c.blocos[i] = Peca(kGatilhoDaCobra, onde, "Vazia");
+                }
+            }
+        }
+        if (te >= c.proximoCrescer) {
+            c.proximoCrescer += g.crescer;
+            c.cobra.comprimento = std::min(g.maximoDaCobra, c.cobra.comprimento + 1);
+        }
+        DesenharACobra(c);
+    }
+}
+
+void Ferreira::DesenharACobra(const CobraViva& c) {
+    using namespace RegrasTrocadas;
+    if (c.cobra.corpo.empty()) return;
+    const JogosDigitais::Campo campo = CampoPuro();
+    const float meio = kCelula / 2.0f;
+    // Do rabo para a cabeca: blocos de fliperama, com a borda escura.
+    for (size_t i = c.cobra.corpo.size(); i-- > 0;) {
+        const Vector2 o = CentroDa(c.cobra.corpo[i], campo);
+        Preencher(o - Vector2(meio - 1.0f, meio - 1.0f), o + Vector2(meio - 1.0f, meio - 1.0f), kCobraEscura);
+        Preencher(o - Vector2(meio - 5.0f, meio - 5.0f), o + Vector2(meio - 5.0f, meio - 5.0f), kCobra);
+    }
+    // A cabeca olha para onde vai.
+    const Vector2 o = CentroDa(c.cobra.corpo.front(), campo);
+    const Vector2 frente = c.cobra.rumo == 0 ? Vector2(1.0f, 0.0f)
+                         : c.cobra.rumo == 1 ? Vector2(0.0f, 1.0f)
+                         : c.cobra.rumo == 2 ? Vector2(-1.0f, 0.0f)
+                                             : Vector2(0.0f, -1.0f);
+    const Vector2 lado(-frente.y, frente.x);
+    for (const float s : {-1.0f, 1.0f}) {
+        const Vector2 olho = o + frente * 5.0f + lado * (6.0f * s);
+        Preencher(olho - Vector2(3.0f, 3.0f), olho + Vector2(3.0f, 3.0f), SDL_Color{12, 20, 14, 255});
     }
 }
 
@@ -197,11 +221,14 @@ float Ferreira::SeteSegmentos(const std::string& texto, const Vector2 canto, con
     return x - canto.x;
 }
 
+// ---- Prova 5: o FPS ----
+
 void Ferreira::AtualizarFps(const float te, const float deltaTime) {
     using namespace RegrasTrocadas;
     const Degrau& g = mDegrauDasRegras;
     const SDL_FRect c = Campo();
     const std::vector<Player*> alunos = Jogadores();
+    Varrer(te, 0.32f, 8.0f);
 
     // O FPS e do aluno: quem segura o foco liga o modo economia. Em dupla, ele so cai inteiro com os
     // dois focados.
@@ -315,11 +342,14 @@ void Ferreira::AtualizarFps(const float te, const float deltaTime) {
     mLinhas = doCampo;
 }
 
+// ---- Prova 6: o quick save ----
+
 void Ferreira::AtualizarSaveLoad(const float te, const float deltaTime) {
     using namespace RegrasTrocadas;
     const Degrau& g = mDegrauDasRegras;
     const JogosDigitais::Campo campo = CampoPuro();
     const std::vector<Player*> alunos = Jogadores();
+    Varrer(te, 0.32f, 8.0f);
 
     if (te >= 0.5f && te >= mProximoAnel) {
         mProximoAnel = te + g.entreAneisDoMotor;
@@ -331,10 +361,10 @@ void Ferreira::AtualizarSaveLoad(const float te, const float deltaTime) {
     }
 
     const float agora = Nota();
-    // Onde o disquete anda: o campo sem a faixa do professor, com a folga do raio dele. A fuga conhece
-    // essas bordas, e escorrega por elas.
-    const float folga = kRaioDoSave + 4.0f;
-    const JogosDigitais::Campo area{campo.x + folga, campo.y + 150.0f, campo.w - 2.0f * folga, campo.h - 150.0f - folga};
+    // Onde o disquete anda: o campo sem a faixa do professor, e so ate onde o centro do aluno chega
+    // (Player::PrenderNoCampo) - encostado na borda, ele ainda e alcancavel. A fuga conhece essas
+    // bordas, e escorrega por elas.
+    const JogosDigitais::Campo area = AreaDoSave(campo, TamanhoDoAluno());
     // O save: a nota de agora e onde cada aluno esta. O disquete nasce um pouco acima do aluno.
     if (!mSalvo.tem && HoraDeSalvar(te, mUltimoLoad)) {
         mSalvo = Salvo{};

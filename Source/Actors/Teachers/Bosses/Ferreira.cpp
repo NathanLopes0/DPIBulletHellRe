@@ -1,7 +1,8 @@
 //
 // O chefe da INF 216 - Projeto e Implementacao de Jogos Digitais, a optativa secreta. O que as
-// fases dividem mora aqui; cada fase, no seu arquivo (FerreiraInterface, FerreiraFisica,
-// FerreiraRegras e FerreiraLancamento).
+// provas dividem mora aqui; cada prova, no seu arquivo (FerreiraInterface: a barra e a camera;
+// FerreiraFisica; FerreiraRegras: o fogo amigo, o FPS e o save; FerreiraPoderes; e FerreiraLancamento,
+// os creditos).
 //
 
 #include "Ferreira.h"
@@ -39,9 +40,9 @@ void Ferreira::SortearALuta() {
     const Dificuldade::Nivel n = NivelDeDificuldade();
     mDificil = n == Dificuldade::Nivel::Dificil;
     mDegrauDoHud = HudHostil::DegrauDo(n);
-    mDegrauDoInimigo = IaDoInimigo::DegrauDo(n);
     mDegrauDaGravidade = Gravidade::DegrauDo(n);
     mDegrauDasRegras = RegrasTrocadas::DegrauDo(n);
+    mDegrauDosPoderes = TresPoderes::DegrauDo(n);
     mDegrauDoLancamento = Lancamento::DegrauDo(n);
 
     // A ordem dos lados: o placar de cada etapa da fisica diz o lado que ela vai ter.
@@ -50,10 +51,6 @@ void Ferreira::SortearALuta() {
     auto etapas = EtapasDa(Gravidade::kFase);
     for (size_t k = 0; k < etapas.size() && k < mOrdem.size(); ++k) etapas[k].second = AnuncioDoLado(mOrdem[k]);
     if (!etapas.empty()) RegistrarEtapas(Gravidade::kFase, etapas);
-    // A prova final nao se explica no placar: o que acontece se ve no campo.
-    auto finais = EtapasDa(Lancamento::kFase);
-    for (auto& e : finais) e.second.clear();
-    if (!finais.empty()) RegistrarEtapas(Lancamento::kFase, finais);
 }
 
 // ---- O que as fases dividem ----
@@ -166,6 +163,15 @@ FaixaDaNota* Ferreira::Faixa() const {
     return b ? b->Faixa() : nullptr;
 }
 
+Vector2 Ferreira::TamanhoDoAluno() const {
+    for (const Player* a : Jogadores()) {
+        if (const auto* d = a->GetComponent<DrawAnimatedComponent>()) {
+            return Vector2(static_cast<float>(d->GetSpriteWidth()), static_cast<float>(d->GetSpriteHeight()));
+        }
+    }
+    return Vector2(64.0f, 64.0f);
+}
+
 void Ferreira::Sanear(std::vector<BossProjectile*>& ps, const bool encolher) {
     for (BossProjectile*& p : ps) {
         if (!Vivo(p)) p = nullptr;
@@ -174,24 +180,17 @@ void Ferreira::Sanear(std::vector<BossProjectile*>& ps, const bool encolher) {
 }
 
 void Ferreira::Sanear() {
-    // As listas soltas encolhem; as que tem lugar marcado (a barra, as pilhas, a frota, os botoes) so
-    // esquecem.
+    // As listas soltas encolhem; as que tem lugar marcado (a barra, as pilhas, as letras) so esquecem.
     Sanear(mTiros, true);
     // Quem tira um segmento da barra e o proprio professor (Matar ja o esquece); morto e ainda
     // guardado, so a onda do Ponto Extra o levou.
-    if (mQuebrada < 0.0f) {
-        if (const Battle* b = Batalha()) {
-            for (const BossProjectile* p : mBarra) {
-                if (p && !Vivo(p) && b->DissolvidoPelaOnda(p)) mBarraAcertada = true;
-            }
+    const Battle* batalha = Batalha();
+    if (mQuebrada < 0.0f && batalha) {
+        for (const BossProjectile* p : mBarra) {
+            if (p && !Vivo(p) && batalha->DissolvidoPelaOnda(p)) mBarraAcertada = true;
         }
     }
     Sanear(mBarra, false);
-    Sanear(mCorpo, false);
-    for (BossProjectile*& o : mOlhos) {
-        if (!Vivo(o)) o = nullptr;
-    }
-    if (!Vivo(mPoder)) mPoder = nullptr;
     if (!Vivo(mSave)) mSave = nullptr;
     for (PilhaViva& p : mPilhas) Sanear(p.caixas, false);
     for (LancaViva& l : mLancas) {
@@ -207,26 +206,24 @@ void Ferreira::Sanear() {
     Sanear(mMoedor, false);
     mQueDaoAVolta.erase(std::remove_if(mQueDaoAVolta.begin(), mQueDaoAVolta.end(),
                                        [](const QueDaAVolta& q) { return !Vivo(q.p); }), mQueDaoAVolta.end());
+    // A cobrinha que a onda do Ponto Extra levou se desfaz inteira (e volta pela borda); o bloco que
+    // o escudo levou volta no lugar.
+    for (CobraViva& c : mCobras) {
+        for (const BossProjectile* p : c.blocos) {
+            if (p && !Vivo(p) && batalha && batalha->DissolvidoPelaOnda(p)) c.dissolvida = true;
+        }
+        Sanear(c.blocos, false);
+    }
     mVermelhos.erase(std::remove_if(mVermelhos.begin(), mVermelhos.end(), [](const Vermelho& v) { return !Vivo(v.p); }),
                      mVermelhos.end());
-    mTravados.erase(std::remove_if(mTravados.begin(), mTravados.end(), [](const Travado& t) { return !Vivo(t.p); }),
-                    mTravados.end());
     mCongelados.erase(std::remove_if(mCongelados.begin(), mCongelados.end(), [](const Congelado& c) { return !Vivo(c.p); }),
                       mCongelados.end());
-    for (BossProjectile*& b : mBotoes) {
-        if (!Vivo(b)) b = nullptr;
+    for (Capsula& c : mCapsulas) {
+        if (!Vivo(c.p)) c.p = nullptr;
     }
-    Sanear(mFrota, false);
+    mTirosComPoder.erase(std::remove_if(mTirosComPoder.begin(), mTirosComPoder.end(),
+                                        [](const TiroComPoder& t) { return !Vivo(t.p); }), mTirosComPoder.end());
     for (LinhaDeCredito& l : mCreditos) Sanear(l.letras, false);
-    for (BlocoDaBarreira& b : mBarreiras) {
-        if (!Vivo(b.p)) b.p = nullptr;
-    }
-    for (BugConhecido& b : mBugsConhecidos) {
-        if (!Vivo(b.p)) b.p = nullptr;
-    }
-    for (FileiraViva& f : mFileiras) {
-        for (NotaViva& n : f.notas) Sanear(n.blocos, false);
-    }
     for (ParedeDaCamera& p : mParedesDaCamera) Sanear(p.caixas, true);
     mParedesDaCamera.erase(std::remove_if(mParedesDaCamera.begin(), mParedesDaCamera.end(),
                                           [](const ParedeDaCamera& p) { return p.caixas.empty(); }),
@@ -240,10 +237,6 @@ bool Ferreira::TrocouDeEtapa(const int etapa) {
     return true;
 }
 
-void Ferreira::LimparClasses() {
-    for (Player* a : Jogadores()) a->DefinirClasse(-1);
-}
-
 void Ferreira::DesmontarEtapa() {
     // Os tiros soltos seguem o caminho deles; o que a etapa montou sai com ela.
     mTiros.clear();
@@ -254,8 +247,6 @@ void Ferreira::DesmontarEtapa() {
     }
     mNotaAntesDaEdicao = -1.0f;
     DevolverABarra();
-    // Nas regras, o inimigo passa de uma etapa para a outra (mInimigoFica).
-    if (!mInimigoFica) DesmontarOInimigo();
     for (PilhaViva& p : mPilhas) MatarTodos(p.caixas);
     mPilhas.clear();
     mPilhasPorVir.clear();
@@ -275,11 +266,47 @@ void Ferreira::DesmontarEtapa() {
     mBuracosPorVir.clear();
     mProximoBuraco = 0;
     MatarTodos(mMoedor);
-    mCobrando = false;
-    mPremioDasMoedas = 0.0f;
-    LimparClasses();
+    mProximoAnel = 0.0f;
+    mProximoLeque = 0.0f;
+}
+
+void Ferreira::Desmontar() {
+    // A troca de prova leva tudo - e o 100 da placa, se a barra nao chegou a bater.
+    mCemNaPlaca = false;
+    mFolgaDoPrimeiroAcerto = 0.0f;
+    DesmontarEtapa();
+    // A gravidade e da prova inteira: so a troca de prova (ou o fim da luta) a desliga.
+    SoltarAGravidade();
+    mVirada = -1;
+
+    // A camera: o fundo volta ao lugar, o menu fecha, e o aluno, que ninguem mais segura, e solto.
+    for (CaixaDaCamera& cx : mCaixasDaCamera) Matar(cx.p);
+    mCaixasDaCamera.clear();
+    mProximaCaixa = 0.0f;
+    for (ParedeDaCamera& p : mParedesDaCamera) MatarTodos(p.caixas);
+    mParedesDaCamera.clear();
+    mProximaParedeDaCamera = 0.0f;
+    mCamera = Vector2::Zero;
+    mCameraNoMundo = Vector2::Zero;
+    mDeslizaDe.clear();
+    mEnquadrado = Vector2::Zero;
+    mVoltaDe.reset();
+    mCameraAvisada = false;
+    mCameraLigada = false;
+    FecharOMenuDaCamera();
+    mOpcoesDaCamera = HudHostil::OpcoesDaCamera{};
+    mGrausDaCamera = HudHostil::GrausDaCamera{};
+    mVelocidadeDaCamera = Vector2::Zero;
+    mTremorAntes = Vector2::Zero;
+    mTremorDesde = -1.0f;
+    mUltimoTremor = -1.0f;
+    if (Battle* b = Batalha()) b->DeslocarOFundo(Vector2::Zero);
+
+    // As regras: o fogo amigo e a cobrinha, o FPS e o save.
     mVoltaram.clear();
     mQueDaoAVolta.clear();
+    for (CobraViva& c : mCobras) MatarTodos(c.blocos);
+    mCobras.clear();
     for (Vermelho& v : mVermelhos) {
         // Fora do FPS, o vermelho volta a andar o que foi escrito nele.
         if (Vivo(v.p)) Andar(v.p, v.v);
@@ -299,82 +326,33 @@ void Ferreira::DesmontarEtapa() {
     Matar(mSave);
     mFuga = RegrasTrocadas::Fuga{};
     mUltimoLoad = -1.0f;
-    for (Travado& t : mTravados) {
-        if (Vivo(t.p)) Andar(t.p, t.v);
-    }
-    mTravados.clear();
-    mTravou = {};
-    mTravadaAberta = -1;
-    mEscolhaPendente = Lancamento::Escolha::Nenhuma;
-    mRastro.clear();
-    for (BossProjectile*& b : mBotoes) Matar(b);
-    // O gemeo e o trilho sao de uma etapa so: o aluno volta a ser um, e solto.
-    Duplicar(std::nullopt, false);
-    mTrocasFeitas = -1;
-    mLadoDaChuva = 1;
-    mProximaGota = 0.0f;
-    for (Player* a : Jogadores()) a->PrenderNoTrilho(std::nullopt);
-    mTrilhoDe.clear();
-    MatarTodos(mFrota);
-    mFrotaMontada = false;
-    mOndaDaFrota = 0;
-    mFrotaChegaEm = -1.0f;
-    mPassosDaFrota = 0.0f;
-    mProximaQueda = 0.0f;
-    mTirosDaFrota = 0;
-    mProximaBomba = 0.0f;
-    for (BlocoDaBarreira& b : mBarreiras) Matar(b.p);
-    mBarreiras.clear();
-    mBarreirasMontadas = false;
+    Esconder(mEtiquetasDoSave);
+
+    // Os poderes sao da setima prova: acabam com ela, no aluno e no professor.
+    for (Capsula& c : mCapsulas) Matar(c.p);
+    mCapsulas = {};
+    mCapsulasMontadas = false;
+    mEscolhaAcabou = -1.0f;
+    mPoderesDeleDesde = -1.0f;
+    mPoderDoAluno = {};
+    mPoderesDoProfessor.clear();
+    mTirosVistos.clear();
+    mQuiquesDoAluno.clear();
+    mTirosComPoder.clear();
+    mSegundoLeque = -1.0f;
+    mProximoTiroDoDrone = {};
+    mProximoTiroDoDroneDele = 0.0f;
+    Esconder(mEtiquetasDosPoderes);
+
+    // Os creditos.
     mSemLevarTiro = false;
-    mDisco = false;
     for (LinhaDeCredito& l : mCreditos) MatarTodos(l.letras);
     mCreditos.clear();
     mCreditosParados = false;
-    for (BugConhecido& b : mBugsConhecidos) Matar(b.p);
-    mBugsConhecidos.clear();
-    mProximoBug = 0.0f;
-    mRevoadas = 0;
+    mLetrasAcesas = 0;
     mConfete.clear();
     mProximoConfete = 0.0f;
-    Esconder(mEtiquetasDoInimigo);
-    Esconder(mEtiquetasDaRecarga);
-    mInimigoBateu = false;
-    Esconder(mEtiquetasDoSave);
-    Esconder(mEtiquetasDoDialogo);
-    for (CaixaDaCamera& cx : mCaixasDaCamera) Matar(cx.p);
-    mCaixasDaCamera.clear();
-    mProximaCaixa = 0.0f;
-    for (ParedeDaCamera& p : mParedesDaCamera) MatarTodos(p.caixas);
-    mParedesDaCamera.clear();
-    mProximaParedeDaCamera = 0.0f;
-    mCamera = Vector2::Zero;
-    mCameraNoMundo = Vector2::Zero;
-    mDeslizaDe.clear();
-    mCameraAvisada = false;
-    mCameraLigada = false;
-    FecharOMenuDaCamera();
-    mOpcoesDaCamera = HudHostil::OpcoesDaCamera{};
-    mGrausDaCamera = HudHostil::GrausDaCamera{};
-    DesmontarAMusica();
-    mVelocidadeDaCamera = Vector2::Zero;
-    mTremorAntes = Vector2::Zero;
-    mTremorDesde = -1.0f;
-    mUltimoTremor = -1.0f;
-    Esconder(mEtiquetasDaCamera);
-    mProximoAnel = 0.0f;
-    mProximoLeque = 0.0f;
-}
 
-void Ferreira::Desmontar() {
-    // A troca de fase leva tudo, o inimigo tambem - e o 100 da placa, se a barra nao chegou a bater.
-    mInimigoFica = false;
-    mCemNaPlaca = false;
-    mFolgaDoPrimeiroAcerto = 0.0f;
-    DesmontarEtapa();
-    // A gravidade e da fase inteira: so a troca de fase (ou o fim da luta) a desliga.
-    SoltarAGravidade();
-    mVirada = -1;
     if (mLinhas) mLinhas->Limpar();
     if (mLinhasDoChao) mLinhasDoChao->Limpar();
     if (mLinhasDoContador) mLinhasDoContador->Limpar();
@@ -453,15 +431,23 @@ void Ferreira::Varrer(const float t, const float amplitude, const float periodo)
 
 std::string Ferreira::ComandoDaEtapa(const std::string& fase, const float t) const {
     using PoseDoFerreira::Prova;
-    if (fase == HudHostil::kFase) return PoseDoFerreira::Comando(Prova::Interface, JogosDigitais::Etapa(HudHostil::kDuracoes, t));
+    if (fase == HudHostil::kFase) return PoseDoFerreira::Comando(Prova::Barra, JogosDigitais::Etapa(HudHostil::kDuracoes, t));
+    if (fase == HudHostil::kFaseDaCamera) return PoseDoFerreira::Comando(Prova::Camera);
     if (fase == Gravidade::kFase) {
         const int etapa = JogosDigitais::Etapa(Gravidade::kDuracoes, t);
         if (etapa < 0 || etapa >= static_cast<int>(mOrdem.size())) return {};
         return PoseDoFerreira::Comando(Prova::Fisica, etapa, mOrdem[static_cast<size_t>(etapa)]);
     }
-    if (fase == RegrasTrocadas::kFase) return PoseDoFerreira::Comando(Prova::Regras, JogosDigitais::Etapa(RegrasTrocadas::kDuracoes, t));
-    if (fase == Lancamento::kFase) return PoseDoFerreira::Comando(Prova::Lancamento, JogosDigitais::Etapa(Lancamento::kDuracoes, t));
+    if (fase == RegrasTrocadas::kFaseDoFogoAmigo) return PoseDoFerreira::Comando(Prova::FogoAmigo);
+    if (fase == RegrasTrocadas::kFaseDoFps) return PoseDoFerreira::Comando(Prova::Fps);
+    if (fase == RegrasTrocadas::kFaseDoSave) return PoseDoFerreira::Comando(Prova::Save);
+    if (fase == TresPoderes::kFase) return PoseDoFerreira::Comando(Prova::Poderes);
+    if (fase == Lancamento::kFase) return PoseDoFerreira::Comando(Prova::Creditos);
     return {};
+}
+
+bool Ferreira::AceitaDano() const {
+    return !mSemLevarTiro && mMenuDaCamera < 0 && !EscudoDoProfessor();
 }
 
 void Ferreira::OnUpdate(const float deltaTime) {
@@ -476,8 +462,13 @@ void Ferreira::OnUpdate(const float deltaTime) {
     const std::string fase = fsm ? fsm->GetStateName() : std::string();
     const float t = fsm ? fsm->GetStateTime() : 0.0f;
     if (fase != mFase) {
+        // Cada prova abre com o glitch, e sorteia do seu: o que muda numa nao muda as outras.
         Desmontar();
         mFase = fase;
+        if (!fase.empty()) {
+            mGlitch = JogosDigitais::kGlitch;
+            mSorteio = SorteioDaFase(fase);
+        }
     }
     mComando = ComandoDaEtapa(fase, t);
     if (!mLinhas && mScene) {
@@ -495,10 +486,14 @@ void Ferreira::OnUpdate(const float deltaTime) {
 
     if (mBarraAcertada && mQuebrada < 0.0f) QuebrarABarra();
     if (mQuebrada >= 0.0f) AtualizarQuebra(deltaTime);
-    else if (fase == HudHostil::kFase) AtualizarHud(t, deltaTime);
+    else if (fase == HudHostil::kFase) AtualizarABarraDaNota(t, deltaTime);
+    else if (fase == HudHostil::kFaseDaCamera) AtualizarCamera(t, deltaTime);
     else if (fase == Gravidade::kFase) AtualizarFisica(t, deltaTime);
-    else if (fase == RegrasTrocadas::kFase) AtualizarRegras(t, deltaTime);
-    else if (fase == Lancamento::kFase) AtualizarLancamento(t, deltaTime);
+    else if (fase == RegrasTrocadas::kFaseDoFogoAmigo) AtualizarFogoAmigo(t, deltaTime);
+    else if (fase == RegrasTrocadas::kFaseDoFps) AtualizarFps(t, deltaTime);
+    else if (fase == RegrasTrocadas::kFaseDoSave) AtualizarSaveLoad(t, deltaTime);
+    else if (fase == TresPoderes::kFase) AtualizarPoderes(t, deltaTime);
+    else if (fase == Lancamento::kFase) AtualizarCreditos(t, deltaTime);
 
     // O clarao de um instante, por cima do campo.
     if (mClarao > 0.0f) {
@@ -508,55 +503,31 @@ void Ferreira::OnUpdate(const float deltaTime) {
         Preencher(Vector2(c.x, c.y), Vector2(c.x + c.w, c.y + c.h), cor);
         mClarao -= deltaTime;
     }
+    DesenharOGlitch(deltaTime);
 }
 
-// ---- O que o tiro do aluno faz ----
-
-void Ferreira::OnDerrubou(BossProjectile* qual) {
-    if (!qual) return;
-    Battle* b = Batalha();
-    // Um olho do inimigo, o ponto fraco: ele fica atordoado (a IA percebe no quadro seguinte).
-    for (BossProjectile*& o : mOlhos) {
-        if (o != qual) continue;
-        o = nullptr;
-        mOlhoAtingido = true;
-        if (b) b->Conquistar(IaDoInimigo::kPremioPorOlho);
-        return;
+void Ferreira::DesenharOGlitch(const float deltaTime) {
+    if (mGlitch <= 0.0f) return;
+    const float forca = std::clamp(mGlitch / JogosDigitais::kGlitch, 0.0f, 1.0f);
+    mGlitch -= deltaTime;
+    const SDL_FRect c = Campo();
+    // Por cima de tudo, como o contador: a tela inteira falha.
+    DrawLinhasComponent* doCampo = mLinhas;
+    if (mLinhasDoContador) mLinhas = mLinhasDoContador;
+    // Faixas da tela que saem do lugar, em magenta e ciano, e uns blocos de pixel morto.
+    for (int k = 0; k < 9; ++k) {
+        const float y = c.y + c.h * Ruido(k, mRelogio);
+        const float h = 4.0f + 22.0f * Ruido(k + 40, mRelogio);
+        const float dx = (Ruido(k + 80, mRelogio) - 0.5f) * 90.0f;
+        const SDL_Color cor = k % 3 == 0 ? SDL_Color{255, 60, 230, static_cast<Uint8>(110.0f * forca)}
+                            : k % 3 == 1 ? SDL_Color{60, 240, 255, static_cast<Uint8>(90.0f * forca)}
+                                         : SDL_Color{240, 244, 255, static_cast<Uint8>(60.0f * forca)};
+        Preencher(Vector2(c.x + std::max(0.0f, dx), y), Vector2(c.x + c.w + std::min(0.0f, dx), y + h), cor);
     }
-    // Um botao do dialogo: a escolha vale no quadro seguinte (AtualizarCrash).
-    if (mTravadaAberta >= 0) {
-        if (qual == mBotoes[0]) {
-            mBotoes[0] = nullptr;
-            mEscolhaPendente = Lancamento::Escolha::Esperar;
-            return;
-        }
-        if (qual == mBotoes[1]) {
-            mBotoes[1] = nullptr;
-            mEscolhaPendente = Lancamento::Escolha::Fechar;
-            return;
-        }
+    for (int k = 0; k < 14; ++k) {
+        const Vector2 p(c.x + c.w * Ruido(k + 120, mRelogio), c.y + c.h * Ruido(k + 160, mRelogio));
+        const float lado = 6.0f + 18.0f * Ruido(k + 200, mRelogio);
+        Preencher(p, p + Vector2(lado, lado * 0.6f), SDL_Color{10, 10, 18, static_cast<Uint8>(200.0f * forca)});
     }
-    // Um bug da frota.
-    for (BossProjectile*& bug : mFrota) {
-        if (bug != qual) continue;
-        bug = nullptr;
-        if (b) b->Conquistar(Lancamento::kPremioPorBug);
-        return;
-    }
-    // Um bug conhecido, nos creditos.
-    for (BugConhecido& bug : mBugsConhecidos) {
-        if (bug.p != qual) continue;
-        bug.p = nullptr;
-        if (b) b->Conquistar(Lancamento::kPremioPorBugConhecido);
-        return;
-    }
-}
-
-void Ferreira::AoSerPerguntado() {
-    // Nas regras invertidas, o acerto no professor cobra.
-    if (!mCobrando) return;
-    if (Battle* b = Batalha()) {
-        b->Cobrar(RegrasTrocadas::kMultaPorAcerto);
-        b->Faiscar(GetPosition() + Vector2(0.0f, 70.0f), Hud::Faisca::Dano);
-    }
+    mLinhas = doCampo;
 }

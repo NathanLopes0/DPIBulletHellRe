@@ -71,19 +71,6 @@ void Player::RecomporPersonagem() {
     mDesenho->SetIsVisible(true);
 }
 
-void Player::DefinirGemeo(const std::optional<float> meio, const bool hitboxNoGemeo, const Uint8 luzDoOriginal,
-                          const Uint8 luzDoGemeo) {
-    mMeioDoGemeo = meio;
-    mHitboxNoGemeo = hitboxNoGemeo;
-    if (auto* colisor = GetComponent<CircleColliderComponent>()) colisor->DefinirEspelho(meio && hitboxNoGemeo ? meio : std::nullopt);
-    if (mDesenho) mDesenho->DefinirGemeo(meio, luzDoOriginal, luzDoGemeo);
-}
-
-Vector2 Player::OndeDoGemeo() const {
-    if (!mMeioDoGemeo) return GetPosition();
-    return Vector2(2.0f * *mMeioDoGemeo - GetPosition().x, GetPosition().y);
-}
-
 void Player::DefinirInvencivel(const bool invencivel) {
     // Comecar a invencibilidade recomeca o pisca: a primeira troca e ja no quadro seguinte.
     if (invencivel && !mInvencivel) mTempoDePiscar = kPiscar;
@@ -105,11 +92,6 @@ void Player::OnUpdate(const float deltaTime) {
     DescontarRecarga(deltaTime);
     AtualizarCamera();
     PrenderNoCampo();
-    if (mTrilho) {
-        // No trilho, so para os lados: o que o manche pediu para cima ou para baixo nao anda.
-        SetPosition(Vector2(GetPosition().x, *mTrilho));
-        if (mCorpo) mCorpo->SetVelocity(Vector2(mCorpo->GetVelocity().x, 0.0f));
-    }
     AndarNaPlataforma(deltaTime);
     // Cada um so anda o relogio dele; quem pinta e um so.
     AtualizarCorrente(deltaTime);
@@ -393,6 +375,21 @@ void Player::Acorrentar(const float segundos, const float fatorDeVelocidade) {
 void Player::Impulsionar(const float segundos, const float fator) {
     mTempoDeImpulso = std::max(mTempoDeImpulso, segundos);
     mFatorDoImpulso = fator;
+}
+
+PlayerProjectile* Player::DispararExtra(const Vector2 onde, const Vector2 rumo) {
+    auto* battle = dynamic_cast<Battle*>(GetScene());
+    auto* projeteis = battle ? battle->GerenteDeProjeteis() : nullptr;
+    if (!projeteis) return nullptr;
+    auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem, false);
+    // Ativar poe o tiro onde o dono esta: o lugar dele vem depois.
+    tiro->ActivateProjectile();
+    tiro->SetPosition(onde);
+    tiro->GetComponent<RigidBodyComponent>()->SetVelocity(rumo * PlayerProjectile::kVelocidade);
+    PlayerProjectile* feito = tiro.get();
+    projeteis->AddPlayerProjectile(std::move(tiro));
+    ++mDisparos;
+    return feito;
 }
 
 void Player::Reforcar(const float segundos, const SDL_Color tinta, const SDL_Color rastro) {

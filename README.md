@@ -938,171 +938,139 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
   a Cas9 só corta onde o guia casa e logo depois vem o PAM (N G G, sublinhado):
   ache o alvo, atire nele, e a fita abre ali.
 - **Lucas Ferreira — INF 216, a optativa secreta.** Projeto e Implementação de
-  Jogos Digitais — a batalha mais difícil do jogo, e a mais longa:
-  cada fase dura 40 s, o dobro das outras — a da interface, com a câmera e a
-  música, 80 s; a das regras, 48 s; o lançamento, com os créditos, 70 s — (e cada acerto
-  nele vale um pouco mais que a metade, para a nota andar no ritmo de sempre
-  enquanto o perigo dura o dobro). Ele não ensina matéria: **mexe nos sistemas do próprio jogo**,
-  nas peças que até ali eram só a interface e as regras de sempre.
+  Jogos Digitais — a batalha mais difícil do jogo, e a mais longa: em vez de
+  três fases, **sete provas e os créditos**, cada prova um padrão de ataque, com
+  o seu tempo (de 16 s a 40 s; 190 s ao todo) — e cada acerto nele vale um pouco
+  mais que a metade, para a nota andar no ritmo de sempre enquanto o perigo dura
+  o dobro. O bônus de fase limpa também se divide: as sete provas juntas pagam o
+  das três fases de um professor, e os créditos não pagam. Ele não ensina
+  matéria: **mexe nos sistemas do próprio jogo**, nas peças que até ali eram só
+  a interface e as regras de sempre. Cada prova abre com um **glitch**: por
+  0,4 s, faixas da tela se deslocam, como um jogo que travou e voltou — e então
+  o sistema seguinte já mudou.
   A prova começa com ele mostrando **quem manda no jogo**: antes de qualquer
   tiro, o número da sua nota treme na placa da HUD e sai dela — a placa fica
   vazia —, puxado por um fio até o professor; na frente dele, o número é
   **reescrito**, dígito a dígito, de 40 até **100**, com o cursor piscando, e
   volta para a placa — dourado, com a placa do TESTE FINAL acesa. Como a nota
   esteve em 100, a **prova final fica desbloqueada**: a INF 216 sempre termina
-  nela, com a nota que for. Só então a luta começa. Na **interface**, ele
-  **arranca a barra da nota da HUD**: a barra de verdade treme no rodapé, voa
-  campo acima (o lugar dela fica vazio, só o contorno) e varre o campo cheia
-  até a **sua** nota, com o número junto. Na primeira passada a nota é o 100 —
-  a barra cheia de ponta a ponta, sem vão por onde passar —, e o primeiro
-  acerto dela derruba o 100 para **15**, o número despencando na placa. Esse
-  acerto não conta entre os dois que se pode tomar antes de perder o 100.
-  Depois, ela continua sendo a nota — acertar o professor a enche, apanhar a
-  esvazia —, e só o pedaço vazio deixa passar. Primeiro ela sobe e desce, deitada; depois gira,
-  fica de pé e é jogada de um lado ao outro; a cada passada espelha — quem
-  passou por um lado tem de passar pelo outro na volta —, e no fim ela volta
-  para o rodapé. O pedaço vazio fica marcado em verde, e uma linha mostra onde
-  o cheio acaba. *Cuidado com o Ponto Extra aqui:* a onda dele limpa tudo o
-  que é golpe do professor — e a barra em campo é um golpe dele. Se a onda a
-  alcança, a barra **se quebra** em cacos, a nota escorre até **0** e a luta
-  acaba; a tela de tentar de novo avisa, em vermelho: *"Você destruiu a sua
-  própria nota."* Depois ele **liga o manche na câmera**. O aviso é forte: as
-  quinas de um visor de câmera piscam em vermelho em volta do campo, o REC
-  acende, um ícone de câmera aparece no meio com uma contagem 3-2-1, e um pino
-  dourado mostra onde você vai ficar — sem uma palavra sobre o que muda. No fim da
-  contagem você desliza até lá e **fica fixo** (num tripé), e o manche passa a
-  mover a **câmera**: o mundo inteiro — os tiros, as caixas e o próprio
-  professor — anda ao contrário na tela, e a grade do fundo anda junto. Para
-  desviar, mova a câmera; para pôr o professor na mira do seu tiro, traga-o com
-  ela — ele não sai da tela, e a borda o segura. A câmera também não sai do
-  mundo: na borda dela ela para, e a borda acende. Ele atira anéis e leques,
-  caixas paradas aparecem pelo mundo (o contorno pisca antes de elas machucarem),
-  e o **cenário rola**: paredes de caixas, presas no mundo, descem com um vão — e
-  como você não sai do lugar, só passa levando o vão até você com a câmera (na
-  dupla, cada parede tem dois vãos, um para cada um). E no meio disso ele
-  **pausa o jogo**: abre a pausa da batalha — a de verdade, com uma linha a mais,
-  *Opções da câmera* —, e o ponteiro dele entra nas opções e liga *Inverter
-  eixos*. A câmera passa a ir ao contrário do manche. Na segunda pausa ele
-  desinverte (no Difícil, não), põe a *Suavização* em 90% e liga o *Tremor de
-  tela*: a câmera escorrega — demora a pegar velocidade e continua depois que
-  você solta — e a tela treme, com um tranco a cada pisão dele, que solta um
-  anel. O visor muda de cor a cada tomada (branco, magenta, ciano), e no fim
-  pisca em âmbar, e o manche volta para você.
-  Por fim vem o **primeiro inimigo do jogo**: um **fantasma de
-  fliperama** grande (o dobro de você), feito de blocos de **textura que faltou** — o xadrez
-  magenta e preto que o motor põe no lugar da arte que não carregou —: a cúpula,
-  dois olhos que seguem você e, embaixo, a barra de quatro pés que ondula
-  enquanto ele flutua. E a
-  **IA dele aparece**, como no modo debug de quem faz o jogo: o estado fica
-  escrito em cima dele, e cada troca tem o seu aviso. Ele nasce no canto mais
-  longe de você e **patrulha** os cantos, com o raio de visão desenhado; quem
-  entra no raio leva um **"!"** — ele treme, em **alerta** — e então ele
-  **persegue**, cada vez mais rápido (sempre mais devagar que você). De longe
-  por um tempo, ele desiste ("?") e volta a rondar; e depois de acertar você,
-  recua para o canto mais longe, como todo inimigo justo. Os **olhos** são o
-  **ponto fraco**: dois tiros num olho e ele fica **atordoado** (e vale nota).
-  E um **power-up** — a estrela — aparece longe dele: pegue-o e os papéis se
-  invertem, os blocos viram **moedas** e é **ele que foge**; cada bloco que
-  você encosta é nota, e pegar todos o derrota (com bônus) até o respawn, no
-  canto dele. No fim do power-up os blocos piscam: é a hora de se afastar. E
-  no meio da etapa o professor **reescreve a IA com o jogo rodando** — o *hot
-  reload*: um painel de código escreve, letra por letra, a diff do que mudou.
-  Na primeira, o fantasma ganha a **investida**: quando você está perto, ele
-  para, treme e **mira** — uma linha vermelha que segue você e trava no fim —, e
-  então **avança em linha reta**, muito rápido; se bate na parede, fica
-  **atordoado** ("PAREDE!"), e é a hora de atirar no olho. Na segunda, ganha a
-  **previsão**: ele persegue (e mira) onde você **vai** estar, e a mira
-  magenta mostra esse lugar, à sua frente — mudar de rumo é o que o engana. E
-  ele não fica só aí: o fantasma **volta nas regras** (sem as recargas).
-  A **física** é a prova inteira: o jogo vira **de plataforma**, e é ele quem
-  escolhe para que lado a gravidade puxa. Uma seta avisa, e a virada arremessa
-  você no chão novo — o desenho gira com os pés nele, o seu tiro sai para o
-  lado oposto e o professor some e reaparece lá, no "céu". No chão você anda,
-  e empurrar para longe dele **pula** (segurar pula mais alto, soltar corta o
-  pulo). O primeiro lado é sempre o chão de sempre; os outros três, sorteados,
-  e cada um tem o seu desafio: no **chão**, pilhas de caixas de colisão
-  deslizam de um lado e do outro, de alturas diferentes — pule; na **parede
-  esquerda**, lanças correm rente a ela em duas alturas, avisadas na ponta de
-  onde vêm — pule a de baixo, fique para a de cima; no **teto**, chovem blocos
-  (a sombra avisa onde) que estilhaçam no chão em fagulhas, uma para cada
-  lado, e moedas, que pagam a quem as pega; na **parede direita**, o chão é uma
-  **esteira** que leva você até o moedor, na ponta, e os buracos de espinhos
-  vêm com ela — ande contra ela e pule.
-  Nas **regras** — a fase mais longa — o fantasma da interface volta e passa
-  pelas três primeiras etapas, e cada regra mexe nele também. A da nota: a
-  **inversão** — acertar o professor passa a **tirar** nota, e os tiros dele
-  viram **moedas**, que passam por você e dão nota (o professor fica vermelho
-  com um "−", você ganha um anel dourado com um "+") —, e o fantasma também
-  vira moedas e foge, até as regras voltarem e as moedas que sobraram piscarem
-  de volta em tiros. A do campo: no **fogo amigo**, o seu tiro que **erra** o
-  professor sai por cima e volta por baixo, no mesmo lugar — quem atira parado
-  acerta a si mesmo —, e o tiro dele que sai por baixo reaparece em cima,
-  enquanto o fantasma volta a caçar. A do tempo: o **FPS**. O jogo perde o
-  limite de quadros, e um contador de FPS — em sete segmentos, como o de quem
-  mede o jogo, com o gráfico dos últimos segundos — fica no canto, por cima de
-  tudo. O professor atira de dois jeitos: o tiro **vermelho** foi programado
-  **sem deltaTime** — anda tantos pixels por quadro —, então **corre com o
-  FPS**, numa espiral de dois braços (a 144 FPS, duas vezes e meia mais rápido,
-  e o rastro dele mostra o quanto); o **azul**, um relógio, usa o deltaTime e
-  desce sempre na mesma velocidade, em paredes de ponta a ponta com um vão só,
-  cada um longe do anterior. O FPS é **seu**: segurar o **foco** liga o modo
-  economia e o jogo cai para **30 FPS** — o vermelho em câmera lenta, e você
-  ganha o anel frio —, mas focado você anda devagar, e para chegar ao vão da
-  parede azul é preciso soltar o foco e correr. Soltar tem um respiro: por 0,4 s
-  o jogo segura a câmera lenta, e só então o FPS volta a subir — e quem soltou
-  depois de segurar o foco um instante ganha um **impulso** (0,6 s a 1,7 vez a
-  velocidade, com um rastro ciano) para atravessar o campo até o vão. O fantasma também foi feito sem
-  deltaTime: a 144 FPS ele te alcança, a 30 você o despista. No Difícil, o
-  teto é 240. Ao fim do FPS, o fantasma se desfaz em faíscas — por enquanto. A
-  do estado: o **quick save** guarda a sua nota num disquete — e o disquete fica
-  vivo no campo, com a nota dele em cima, comparando-a com a sua. Se a do save é
-  **maior** (você perdeu nota desde então), ele vale mais e **foge** de você,
-  verde e assustado; se é **menor** (você ganhou), ele fica vermelho e bravo e
-  **te persegue** — quanto maior a diferença, mais rápido. Quando ele
-  **encosta** em você, é o quick load: você volta para onde estava no save, com
-  a **nota do save**, para o bem e para o mal. Pegue o save que vale mais; fuja
-  do que vale menos. Fugindo, ele é alcançável: **encurralado num canto**, ele
-  **trava** — numa gaiola dourada — antes de escorregar pela parede, e cada tiro
-  seu o faz **engasgar** (o drive lendo, um arco que gira): atirar sem parar faz
-  o save andar aos trancos. O tiro segura também o save que te persegue. Depois
-  de cada load, um save novo.
-  O exame é o **lançamento**, e o jogo sai com bugs — sem nenhum recado no
-  quadro: cada etapa entra com um *glitch* na tela, e o que acontece se vê no
-  campo. Primeiro o **Ctrl+D**: o jogo duplica você, e o **gêmeo** é o seu
-  espelho na linha do meio do campo — você anda para um lado, ele para o outro.
-  Só um dos dois tem a **hitbox** (o círculo do modo debug, com a caixa de
-  seleção do editor em volta): o tiro machuca esse e atravessa o outro, apagado.
-  Ela pula de um para o outro quatro vezes — um fio tracejado e o círculo
-  piscando avisam antes — e termina com você. E chove, em vermelho, na metade de
-  quem acabou de receber a hitbox: a cada troca, quem a tem cruza o meio, e o
-  outro cruza junto, ao contrário. Depois o jogo **trava** ("não está
-  respondendo"): a tela embranquece, todo tiro congela e a janela do sistema abre
-  no campo — encostar nela machuca. Atire em ESPERAR (vale nota) e ele volta de
-  onde parou; em FECHAR, cada tiro congelado estilhaça; sem escolha, ele volta
-  acelerado. Da segunda vez, o ESPERAR troca de lado, e o ponteiro do professor
-  pega a janela pela barra de título e a **arrasta** pelo campo — e ela deixa o
-  rastro de quem não redesenha, cópias que também machucam e somem aos poucos.
-  A escolha redesenha a tela. Depois o gênero muda: é **Space Invaders**. Você
-  desce a um trilho no fundo e só anda para os lados; uma **frota de bugs**
-  marcha de um lado ao outro, desce a cada batida na borda e atira, e quatro
-  **barreiras** verdes seguram os tiros — os dela e os seus —, rachando e se
-  desfazendo bloco a bloco. Cada bug cai com um tiro e vale nota, zerar a frota
-  vale um bônus, e a onda seguinte chega mais baixa e mais rápida; a frota que
-  alcança as barreiras **invade**: acerta você e volta para o alto. O **Ponto
-  Extra** ajuda — a onda dele desfaz os bugs que alcança —, mas não é preciso.
-  E o professor é o **disco voador** do fliperama: sai pelo lado e, de tempos em
-  tempos, cruza o alto do campo por cima da frota soltando bombas — só aí o
-  tiro nele conta, e vale o **dobro**. No fim, os **créditos** sobem de baixo,
-  como no cinema — são enfeite, o tiro passa —, e param inteiros na tela, com o
-  "OBRIGADO POR JOGAR" dourado e uma chuva de confete, uns 7 s antes do fim
-  para ler tudo. São os créditos do próprio jogo: uma paródia da vida
-  acadêmica, a programação de Nathan Lopes, a arte feita no Aseprite, o CLion,
-  a INF 216 em que ele começou, os professores do DPI no elenco — e "BUGS
-  CONHECIDOS · NENHUM". Os bugs conhecidos mergulham em você: primeiro um a um,
-  do alto; depois, em **revoadas** que saem dali mesmo, das letras do NENHUM,
-  abrindo em leque (no Difícil, de todas as seis, mais rápidos e com a curva
-  mais fechada). Cada um vale um pouco de nota, e encostar machuca. O professor
-  assiste do canto, sem levar tiro.
+  nela, com a nota que for. Só então a luta começa.
+  1. **A barra da nota.** Ele **arranca a barra da nota da HUD**: a barra de
+     verdade treme no rodapé, voa campo acima (o lugar dela fica vazio, só o
+     contorno) e varre o campo cheia até a **sua** nota, com o número junto. Na
+     primeira passada a nota é o 100 — a barra cheia de ponta a ponta, sem vão
+     por onde passar —, e o primeiro acerto dela derruba o 100 para **15**, o
+     número despencando na placa. Esse acerto não conta entre os dois que se
+     pode tomar antes de perder o 100. Depois, ela continua sendo a nota —
+     acertar o professor a enche, apanhar a esvazia —, e só o pedaço vazio deixa
+     passar. Primeiro ela sobe e desce, deitada; depois gira, fica de pé e é
+     jogada de um lado ao outro; a cada passada espelha — quem passou por um
+     lado tem de passar pelo outro na volta —, e no fim ela volta para o
+     rodapé. O pedaço vazio fica marcado em verde, e uma linha mostra onde o
+     cheio acaba. *Cuidado com o Ponto Extra aqui:* a onda dele limpa tudo o que
+     é golpe do professor — e a barra em campo é um golpe dele. Se a onda a
+     alcança, a barra **se quebra** em cacos, a nota escorre até **0** e a luta
+     acaba; a tela de tentar de novo avisa, em vermelho: *"Você destruiu a sua
+     própria nota."*
+  2. **A câmera.** Ele **liga o manche na câmera** — e não escreve nem desenha
+     nada sobre isso: a mecânica é que conta. Primeiro a tela inteira, com o
+     caderno quadriculado do fundo, desliza até você ficar embaixo e no meio
+     (o enquadramento); dali você **não sai mais do lugar** na tela, e o manche
+     passa a mover a **câmera**: o mundo inteiro — o fundo, os tiros, as caixas
+     e o próprio professor — anda ao contrário na tela, no ritmo do manche.
+     Para desviar, mova a câmera; para pôr o professor na mira do seu tiro,
+     traga-o com ela — ele não sai da tela, e a borda o segura. A câmera também
+     não sai do mundo: na borda dele o fundo para. Ele atira anéis e leques,
+     caixas paradas aparecem pelo mundo (o contorno pisca antes de elas
+     machucarem), e o **cenário rola**: paredes de caixas, presas no mundo,
+     descem com um vão — e como você não sai do lugar, só passa levando o vão
+     até você com a câmera (na dupla, cada parede tem dois vãos, um para cada
+     um). E no meio disso ele **pausa o jogo**: abre a pausa da batalha — a de
+     verdade, com uma linha a mais, *Opções da câmera* —, e o ponteiro dele
+     entra nas opções e liga *Inverter eixos*. A câmera passa a ir ao contrário
+     do manche. Na segunda pausa ele desinverte (no Difícil, não), põe a
+     *Suavização* em 90% e liga o *Tremor de tela*: a câmera escorrega — demora
+     a pegar velocidade e continua depois que você solta — e a tela treme, com
+     um tranco a cada pisão dele, que solta um anel. Pela sua própria pausa você
+     desfaz parte do que ele mexeu. No fim, a câmera volta sozinha para casa, e
+     o manche volta para você.
+  3. **A física.** O jogo vira **de plataforma**, e é ele quem escolhe para que
+     lado a gravidade puxa. Uma seta avisa, e a virada arremessa você no chão
+     novo — o desenho gira com os pés nele, o seu tiro sai para o lado oposto e
+     o professor some e reaparece lá, no "céu". No chão você anda, e empurrar
+     para longe dele **pula** (segurar pula mais alto, soltar corta o pulo). O
+     primeiro lado é sempre o chão de sempre; os outros três, sorteados, e cada
+     um tem o seu desafio: no **chão**, pilhas de caixas de colisão deslizam de
+     um lado e do outro, de alturas diferentes — pule; na **parede esquerda**,
+     lanças correm rente a ela em duas alturas, avisadas na ponta de onde vêm —
+     pule a de baixo, fique para a de cima; no **teto**, chovem blocos (a sombra
+     avisa onde) que estilhaçam no chão em fagulhas, uma para cada lado, e
+     moedas, que pagam a quem as pega; na **parede direita**, o chão é uma
+     **esteira** que leva você até o moedor, na ponta, e os buracos de espinhos
+     vêm com ela — ande contra ela e pule.
+  4. **O fogo amigo.** O campo **dá a volta**: o seu tiro que **erra** o
+     professor sai por cima e volta por baixo, no mesmo lugar — quem atira
+     parado acerta a si mesmo —, e o leque dele que sai por baixo reaparece em
+     cima. E quem dá a volta também é a **cobrinha**: uma cobra de blocos, do
+     jogo da cobrinha, entra por uma borda (a célula da entrada pisca antes) e
+     anda numa grade, uma célula por passo, atrás de você — pelo caminho mais
+     curto, dando a volta pelas bordas quando é mais perto. Ela anda ao menos
+     três células antes de virar e nunca entra no próprio corpo, então dá para
+     lê-la de longe e sair da frente; e **cresce** com o tempo. O corpo
+     machuca; o seu tiro passa por ele. A onda do Ponto Extra a desfaz, e ela
+     volta do começo pouco depois. No Difícil são duas.
+  5. **O FPS.** O jogo perde o limite de quadros, e um contador de FPS — em
+     sete segmentos, como o de quem mede o jogo, com o gráfico dos últimos
+     segundos — fica no canto, por cima de tudo. O professor atira de dois
+     jeitos: o tiro **vermelho** foi programado **sem deltaTime** — anda tantos
+     pixels por quadro —, então **corre com o FPS**, numa espiral de dois braços
+     (a 144 FPS, duas vezes e meia mais rápido, e o rastro dele mostra o
+     quanto); o **azul**, um relógio, usa o deltaTime e desce sempre na mesma
+     velocidade, em paredes de ponta a ponta com um vão só, cada um longe do
+     anterior. O FPS é **seu**: segurar o **foco** liga o modo economia e o jogo
+     cai para **30 FPS** — o vermelho em câmera lenta, e você ganha o anel frio
+     —, mas focado você anda devagar, e para chegar ao vão da parede azul é
+     preciso soltar o foco e correr. Soltar tem um respiro: por 0,4 s o jogo
+     segura a câmera lenta, e só então o FPS volta a subir — e quem soltou
+     depois de segurar o foco um instante ganha um **impulso** (0,6 s a 1,7 vez
+     a velocidade, com um rastro ciano) para atravessar o campo até o vão. No
+     Difícil, o teto é 240.
+  6. **O save.** O **quick save** guarda a sua nota num disquete — e o disquete
+     fica vivo no campo, com a nota dele em cima, comparando-a com a sua. Se a
+     do save é **maior** (você perdeu nota desde então), ele vale mais e
+     **foge** de você, verde e assustado; se é **menor** (você ganhou), ele fica
+     vermelho e bravo e **te persegue** — quanto maior a diferença, mais rápido,
+     mas sempre bem mais devagar que você. Quando ele **encosta** em você, é o
+     quick load: você volta para onde estava no save, com a **nota do save**,
+     para o bem e para o mal. Pegue o save que vale mais; fuja do que vale
+     menos. Fugindo, ele é alcançável: ele só anda por onde você alcança (nunca
+     colado na borda), **encurralado num canto** ele **trava** — numa gaiola
+     dourada — antes de escorregar pela parede, e cada tiro seu o faz
+     **engasgar** (o drive lendo, um arco que gira): atirar sem parar faz o save
+     andar aos trancos. O tiro segura também o save que te persegue. Depois de
+     cada load, um save novo.
+  7. **Os poderes.** O jogo ganha um sistema de poderes, e o professor o usa
+     contra você: **três cápsulas** descem no campo, cada uma com um poder
+     sorteado entre sete — tiro duplo, leque (o tiro sai em cinco), escudo
+     (invencível 1,5 s a cada 4 s), teleguiado, ricochete (o tiro quica nas
+     bordas), gigante e um **drone** que orbita e atira —, e você escolhe **um**,
+     encostando nele. **O que você não escolher, o Lucas Ferreira ganha**: as
+     outras duas voam para ele, e cada poder tem a versão dele — o tiro duplo
+     solta cada leque duas vezes, o leque engrossa o anel e abre o leque, o
+     escudo faz o seu tiro não contar de tempos em tempos, o teleguiado caça
+     você no começo de cada tiro, o ricochete quica nos lados e no fundo, o
+     gigante engorda os tiros, e o drone dele atira em você. Quem não escolhe a
+     tempo deixa os três para ele; na dupla, cada um pega o seu, e ele fica com
+     o que sobrar. Enquanto as cápsulas estão no campo, ele não leva tiro.
+  8. **Os créditos.** A prova final é o **lançamento** do jogo, sem perigo
+     nenhum: os **créditos** sobem de baixo, como no cinema, e param inteiros
+     na tela, com o "OBRIGADO POR JOGAR" dourado e uma chuva de confete. São os
+     créditos do próprio jogo: uma paródia da vida acadêmica, a programação de
+     Nathan Lopes, a arte feita no Aseprite, o CLion, a INF 216 em que ele
+     começou, os professores do DPI no elenco — e "BUGS CONHECIDOS · NENHUM".
+     Cada letra que o seu tiro acerta **acende**, dourada, e vale um pouco de
+     nota — pouco, porque ali nada machuca: todas juntas, uns cinco pontos
+     crus. O professor assiste do canto, sem levar tiro.
 - **Lucas — INF 321.** Programação Web, na ordem da matéria, e tudo gira em
   torno de uma `<div>`, que nunca some e nunca é destruída. No CSS ele a
   invoca pequena e previsível, quicando pela parte de cima do campo, e ela já

@@ -27,14 +27,13 @@ q01560 nota=6.3986 sofridos=4
 q01620 nota=8.2312 sofridos=4
 q01680 nota=8.6517 sofridos=4
 q01740 nota=8.6517 sofridos=4
-q01800 nota=9.4371 sofridos=4
-q01860 nota=10.7461 sofridos=4
-q01920 nota=10.7461 sofridos=4
-q01980 nota=10.7461 sofridos=4
-q02040 nota=11.2697 sofridos=4
-q02100 nota=8.2697 sofridos=6
-q02160 nota=6.7697 sofridos=7
-q02220 nota=3.0551 sofridos=10
-q02280 nota=0.0551 sofridos=12
-q02340 nota=0.0551 sofridos=12
-FIM nota=0.0000 acertos_sofridos=13 acertos_dados=107 aprovado=0
+q01800 nota=8.6517 sofridos=4
+q01860 nota=9.9607 sofridos=4
+q01920 nota=4.9047 sofridos=5
+q01980 nota=4.9047 sofridos=5
+q02040 nota=5.4283 sofridos=5
+q02100 nota=6.7373 sofridos=5
+q02160 nota=6.7373 sofridos=5
+q02220 nota=6.7373 sofridos=5
+q02280 nota=1.8956 sofridos=6
+FIM nota=0.0000 acertos_sofridos=7 acertos_dados=111 aprovado=0

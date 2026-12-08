@@ -66,7 +66,8 @@ namespace Nota {
     /// mostram: "+37.5", com uma casa.
     std::string TextoDaExtra(float extra);
 
-    /// O que acontece ao fim da terceira fase de um chefe.
+    /// O que acontece ao fim da terceira fase de um chefe (a ultima regular: Boss::UltimaFaseRegular;
+    /// a do Lucas Ferreira e a setima).
     enum class Desfecho {
         Reprovado,     ///< abaixo de 40: a batalha acaba e o aluno nao passou
         Aprovado,      ///< 60 ou mais, sem ser a nota cheia: acaba e passou

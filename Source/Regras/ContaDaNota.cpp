@@ -52,16 +52,16 @@ namespace Nota {
         return true;
     }
 
-    bool Conta::FecharFase() {
+    bool Conta::FecharFase(const float fator) {
         if (mPrimeiraFase) {
             mPrimeiraFase = false;
             mAcertosNaFase = 0;
             return false;
         }
-        const bool limpa = mAcertosNaFase == 0;
+        const bool limpa = mAcertosNaFase == 0 && fator > 0.0f;
         if (limpa) {
             // Da fase, e nao de um jogador: pago inteiro.
-            Subir(kBonusDeFaseLimpa);
+            Subir(kBonusDeFaseLimpa * fator);
             ++mFasesLimpas;
         }
         mAcertosNaFase = 0;
