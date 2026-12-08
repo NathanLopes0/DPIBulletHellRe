@@ -12,7 +12,7 @@ ombro ate onde a pose pede. Assim cada comando tem o gesto dele, o objeto na mao
 
 O desenho: o cabelo castanho-escuro, baguncado e espetado; a barba cheia e escura; o fone branco na
 orelha; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
-o coracao de pixel (a vida do jogo) e o texto em cima; o jeans escuro.
+um controle de videogame e o texto em cima; o jeans escuro.
 
 A FOLHA (Assets/Teachers/DPIBHFerreiraAnimado.png/.json) tem quadros de 128x128, 8 por linha. Os 16
 primeiros sao os de todo professor, na ordem de PoseDoProfessor.h (Idle, Andando, Atacando,
@@ -149,6 +149,25 @@ def _rosto(g):
     })
     dr.salpica(desenho, "D", "B", 5, range(14, 34))
     dr.pinta(g, desenho, pal)
+    _de_frente(g)
+    # o fone, depois do espelho
+    g[18][dr.COLUNA + 30], g[19][dr.COLUNA + 30] = BRANCO, (170, 170, 176, 255)
+
+
+def _de_frente(g):
+    """O rosto de frente, com a barba no meio. A foto e um pouco de lado, e o molde tem a sombra do
+    queixo so do lado esquerdo: a pele que sobrava ali, ao lado da barba, a puxava para a direita.
+    A barba desce ate a beira do rosto (a sombra do queixo vira barba) e o lado direito e o espelho
+    do esquerdo - das orelhas para fora em cima, e o rosto inteiro da boca para baixo."""
+    C = dr.COLUNA
+    for y in range(20, 29):
+        for x in range(0, 8):
+            if g[y][C + x] == PELE_SOMBRA:
+                g[y][C + x] = BARBA_ESCURA if (x * 7 + y * 13 + (x * y) % 5) % 3 else BARBA
+    for y in range(13, 34):
+        for x in range(0, 17):
+            if y >= 22 or x <= 6:
+                g[y][C + 33 - x] = g[y][C + x]
 
 
 def _roupa(g):
@@ -180,17 +199,16 @@ def _roupa(g):
                 g[y][x] = FORRO if x in (27, 28, 37, 38) else JAQUETA
     dr.troca(g, {dr.CALCA: JEANS, dr.CALCA_SOMBRA: JEANS_SOMBRA, dr.FIVELA: JEANS_SOMBRA}, range(53, 62))
     dr.troca(g, {dr.SAPATO: TENIS, dr.SAPATO_LUZ: TENIS_LUZ}, range(60, 64))
-    # a estampa: o texto branco em cima e o coracao de pixel (a vida)
+    # a estampa: o texto branco em cima e um controle de videogame (o direcional e dois botoes)
     dr.estampa(g, [
         "w.ww.ww",
         ".......",
-        ".rr.rr.",
-        "rRrrrrr",
-        "rrrrrrr",
-        ".rrrrr.",
-        "..rrr..",
-        "...r...",
-    ], dict(w=(210, 210, 214, 255), r=VERMELHO, R=(255, 150, 150, 255)), 30, 38)
+        ".ggggg.",
+        "ggwggrg",
+        "gwwwbgg",
+        "ggwgggg",
+        "gg...gg",
+    ], dict(w=(210, 210, 214, 255), g=(150, 150, 162, 255), r=VERMELHO, b=(80, 150, 235, 255)), 30, 38)
 
 
 def corpo():
