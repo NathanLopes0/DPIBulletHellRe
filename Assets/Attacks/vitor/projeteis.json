@@ -17,24 +17,39 @@
   },
 
   // A piada de "CONCORRENTES": programacao concorrente, e o chefe atira correntes. E a unica piada
-  // do jogo que tambem e uma mecanica.
+  // do jogo que tambem e uma mecanica. Nas fases 1 e 2 a algema e a ponta da corrente que sai de um
+  // canto do campo (Correntes.h): quem ela pega quase nao perde nota, mas fica parado - e os tiros
+  // da fase vao atras dele.
   "Corrente": {
     "sprite": "Teachers/Projectiles/DPIBHVitorTarefa.png",
     "dados":  "Teachers/Projectiles/DPIBHVitorTarefa.json",
     "animacoes": {
-      "Arrastando": [8, 9, 10, 11]
+      "Algema": [32, 33, 34, 35]
     },
-    "animacaoInicial": "Arrastando",
+    "animacaoInicial": "Algema",
     "ordemDeDesenho": 92,
 
     "acorrenta": {
-      "segundos": 3.5,
-      "fatorDeVelocidade": 0.45,
+      "segundos": 2.2,
+      "fatorDeVelocidade": 0.1,
       "multiplicadorDaPerda": 0.15
     }
   },
 
-  // As nuvens da fase 2: a computacao em nuvem, em cima do professor.
+  // As copias do professor na fase 2: as threads T2, T3 e T4, que saem dele no pthread_create e voltam
+  // no pthread_join. Enfeite - nao machucam, o Ponto Extra nao as leva -, e quem as move e o Vitor.
+  "Copia": {
+    "sprite": "Teachers/DPIBHVitor.png",
+    "dados":  "Teachers/DPIBHVitor.json",
+    "animacoes": {
+      "Copia": [0]
+    },
+    "animacaoInicial": "Copia",
+    "ordemDeDesenho": 99,
+    "escala": 0.75
+  },
+
+  // As nuvens do fork da fase 3: saem do professor, se juntam em cima dele, e o dividem em dois.
   "Nuvem": {
     "sprite": "Teachers/Projectiles/DPIBHVitorTarefa.png",
     "dados":  "Teachers/Projectiles/DPIBHVitorTarefa.json",
@@ -47,17 +62,15 @@
     "escala": 2.2
   },
 
-  // O pacote: o segmento TCP da fase 2 - o que a nuvem manda ao roteador e o que o roteador
-  // encaminha ao aluno.
+  // Os cacos do envelope descartado na fase 3: o que chega com a caixa postal cheia estoura na
+  // porta - o limite de pacotes de um roteador.
   "Pacote": {
     "sprite": "Teachers/Projectiles/DPIBHVitorTarefa.png",
     "dados":  "Teachers/Projectiles/DPIBHVitorTarefa.json",
     "animacoes": {
-      "Piscando": [20, 21, 22, 23],
-      "Retransmitido": [24, 25, 26, 27],
       "Descartado": [28, 29, 30, 31]
     },
-    "animacaoInicial": "Piscando",
+    "animacaoInicial": "Descartado",
     "ordemDeDesenho": 91,
     "escala": 1.2,
     "colisorDivisor": 4

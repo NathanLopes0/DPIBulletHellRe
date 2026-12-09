@@ -17,7 +17,7 @@ using namespace Mensagens;
 
 TEST_CASE("Mensagens: as rodadas cabem na fase, e comecam depois do fork") {
     CHECK(kComeca + static_cast<float>(kRodadas) * kPorRodada == doctest::Approx(Fase::kDuracao));
-    CHECK(kComeca >= 1.6f);   // Nuvem::Fork acaba em 1,6 s
+    CHECK(kComeca >= 1.9f);   // Nuvem::Fork acaba em 1,9 s
     CHECK(RodadaDaVez(kRodadas) == RodadaDaVez(0));
     for (int k = 0; k < kRodadas; ++k) {
         CAPTURE(k);
@@ -39,7 +39,7 @@ TEST_CASE("Mensagens: na assincrona a caixa do cliente enche e esvazia, e ele nu
     }
     CHECK(maior >= 3);                                 // ela enche: o servidor nao espera
     CHECK(NaCaixa(r, kCliente, kPorRodada) == 0);          // e esvazia
-    CHECK(Placar(Rodada::Assincrona, 3, 0, false, false) == "send sem esperar · caixa do cliente: 3");
+    CHECK(Placar(Rodada::Assincrona, 3, 0, false, false) == "send sem esperar · caixa do cliente: 3/4");
 }
 
 TEST_CASE("Mensagens: na sincrona cada envio tem o seu rendezvous, quando o envelope chega") {
@@ -163,6 +163,27 @@ namespace {
             CHECK(NaCaixa(roteiro, kServidor, kPorRodada) == 0);
         }
         if (r == Rodada::Assincrona) CHECK(maior >= 3);
+
+        // A caixa de quem recebe nunca passa do limite; o descartado chegou com ela cheia, e ninguem
+        // o recebe. So a assincrona e o impasse mandam sem esperar.
+        for (const int quem : {kCliente, kServidor}) {
+            CAPTURE(quem);
+            const bool comCaixa = (r == Rodada::Assincrona && quem == kCliente) || r == Rodada::Impasse;
+            int chegaram = 0, recebidos = 0;
+            for (const Evento& e : roteiro) {
+                if (e.o == Acontece::Recebe && e.de == quem) ++recebidos;
+                if (e.o != Acontece::Envia || e.de == quem || e.paraNaPorta) continue;
+                if (!comCaixa) {
+                    CHECK_FALSE(e.descartado);
+                    continue;
+                }
+                if (e.descartado) CHECK(NaCaixa(roteiro, quem, e.quando + e.voo) >= p.limiteDaCaixa);
+                else ++chegaram;
+            }
+            if (!comCaixa) continue;
+            CHECK(recebidos == chegaram);
+            for (float u = 0.0f; u < kPorRodada; u += 0.01f) CHECK(NaCaixa(roteiro, quem, u) <= p.limiteDaCaixa);
+        }
         if (r == Rodada::Rpc) CHECK(resultados == kChamadas);
         if (r == Rodada::Sincrona) {
             // Cada envio tem o seu rendezvous, quando o envelope chega.
@@ -287,6 +308,76 @@ TEST_CASE("Mensagens: em toda luta a assincrona abre, as contas sao outras, e as
     CHECK(Placar(Rodada::Rpc, 0, 1, false, false, p) == "return 7");
 }
 
+TEST_CASE("Mensagens: a caixa postal tem limite - na assincrona o que chega com ela cheia se perde") {
+    // No roteiro de sempre ja se perde um.
+    int deSempre = 0;
+    for (const Evento& e : Roteiro(Rodada::Assincrona)) deSempre += e.descartado ? 1 : 0;
+    CHECK(deSempre >= 1);
+
+    std::set<int> limites;
+    for (const Dificuldade::Nivel n : Dificuldade::kNiveis) {
+        CAPTURE(static_cast<int>(n));
+        const Degrau d = DegrauDo(n);
+        int perdidos = 0, lutas = 0, semPerda = 0;
+        for (std::uint32_t semente = 0; semente < 200; ++semente) {
+            CAPTURE(semente);
+            Variacao::Sorteio s(semente);
+            const Plano p = Sortear(s);
+            limites.insert(p.limiteDaCaixa);
+            CHECK(std::find(std::begin(kLimitesDaCaixa), std::end(kLimitesDaCaixa), p.limiteDaCaixa) !=
+                  std::end(kLimitesDaCaixa));
+            const auto roteiro = Roteiro(Rodada::Assincrona, p, d, &s);
+            int aqui = 0, chegaram = 0;
+            for (const Evento& e : roteiro) {
+                if (e.o != Acontece::Envia) continue;
+                if (e.descartado) ++aqui;
+                else ++chegaram;
+            }
+            // A caixa e usada inteira: chegam pelo menos tantos quanto cabem.
+            CHECK(chegaram >= p.limiteDaCaixa);
+            CHECK(aqui < d.assincronos / 2);
+            perdidos += aqui;
+            semPerda += aqui == 0 ? 1 : 0;
+            ++lutas;
+            // A rpc e a sincrona nao mandam sem esperar: nada se perde.
+            for (const Rodada r : {Rodada::Sincrona, Rodada::Rpc}) {
+                for (const Evento& e : Roteiro(r, p, d, &s)) CHECK_FALSE(e.descartado);
+            }
+        }
+        // Quase toda luta perde algum, e o Dificil, que manda mais depressa, perde mais.
+        const float media = static_cast<float>(perdidos) / static_cast<float>(lutas);
+        CHECK(media >= (n == Dificuldade::Nivel::Dificil ? 2.0f : 1.0f));
+        CHECK(semPerda < lutas / 4);
+    }
+    CHECK(limites.size() == std::size(kLimitesDaCaixa));
+    CHECK(Placar(Rodada::Assincrona, 3, 0, false, false, Plano{}) == "send sem esperar · caixa do cliente: 3/4");
+}
+
+TEST_CASE("Mensagens: a mira adiante de quem anda, e em cima de quem para; e o giro do anel de cacos") {
+    const Ponto de{600.0f, 400.0f};
+    const Ponto aluno{600.0f, 720.0f};      // 320 px: um segundo de voo a 320 px/s
+    const Ponto parado = Mira(de, aluno, {0.0f, 0.0f}, 320.0f, 1.0f);
+    CHECK(parado.x == doctest::Approx(aluno.x));
+    CHECK(parado.y == doctest::Approx(aluno.y));
+    CHECK(Mira(de, aluno, {100.0f, 0.0f}, 320.0f, 1.0f).x == doctest::Approx(700.0f));
+    CHECK(Mira(de, aluno, {100.0f, 0.0f}, 320.0f, 0.5f).x == doctest::Approx(650.0f));
+    CHECK(Mira(de, aluno, {100.0f, 0.0f}, 0.0f, 1.0f).x == doctest::Approx(aluno.x));
+    // Os tiros se alternam entre onde ele esta e onde estara.
+    CHECK(Antecipacao(0) == doctest::Approx(0.0f));
+    CHECK(Antecipacao(1) == doctest::Approx(1.0f));
+    CHECK(Antecipacao(2) == doctest::Approx(0.0f));
+
+    // Tres aneis em tercos diferentes fecham o circulo.
+    for (const int anel : {8, 10}) {
+        CHECK(GiroDoDescarte(0, anel) == doctest::Approx(0.0f));
+        CHECK(GiroDoDescarte(3, anel) == doctest::Approx(0.0f));
+        CHECK(GiroDoDescarte(1, anel) * 3.0f == doctest::Approx(360.0f / static_cast<float>(anel)));
+        CHECK(GiroDoDescarte(2, anel) == doctest::Approx(2.0f * GiroDoDescarte(1, anel)));
+    }
+    CHECK(DegrauDo(Dificuldade::Nivel::Normal).anelDoDescarte == kAnelDoDescarte);
+    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).anelDoDescarte > kAnelDoDescarte);
+}
+
 TEST_CASE("Mensagens: com a latencia sorteada as regras valem, e os envelopes chegam fora de ordem") {
     bool foraDeOrdem = false;
     bool encolheu = false;
@@ -338,12 +429,18 @@ TEST_CASE("Mensagens: o degrau - o Dificil enche mais a caixa e atira mais") {
     CHECK(d.depoisDoTimeout > n.depoisDoTimeout);
     CHECK(d.anelDoEncontro > n.anelDoEncontro);
     CHECK(d.rapidez > n.rapidez);
-    // A caixa do cliente enche mais no Dificil.
+    // A caixa do cliente enche ate o limite nos dois, e o Dificil perde mais envelopes.
     auto maiorCaixa = [](const Degrau& g) {
         const auto r = Roteiro(Rodada::Assincrona, PlanoDeSempre(), g);
         int maior = 0;
         for (float u = 0.0f; u < kPorRodada; u += 0.01f) maior = std::max(maior, NaCaixa(r, kCliente, u));
         return maior;
     };
-    CHECK(maiorCaixa(d) > maiorCaixa(n));
+    auto descartados = [](const Degrau& g) {
+        const auto r = Roteiro(Rodada::Assincrona, PlanoDeSempre(), g);
+        return std::count_if(r.begin(), r.end(), [](const Evento& e) { return e.descartado; });
+    };
+    CHECK(maiorCaixa(n) == PlanoDeSempre().limiteDaCaixa);
+    CHECK(maiorCaixa(d) == PlanoDeSempre().limiteDaCaixa);
+    CHECK(descartados(d) > descartados(n));
 }

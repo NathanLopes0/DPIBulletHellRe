@@ -5,6 +5,7 @@
 #pragma once
 
 #include <array>
+#include <deque>
 #include <map>
 #include <optional>
 #include <string>
@@ -13,9 +14,10 @@
 #include <SDL_rect.h>
 
 #include "../Boss.h"
+#include "../../../Attacks/Correntes.h"
 #include "../../../Attacks/Nuvem.h"
 #include "../../../Attacks/Semaforo.h"
-#include "../../../Attacks/Tcp.h"
+#include "../../../Attacks/Threads.h"
 #include "../../../Attacks/Filosofos.h"
 #include "../../../Attacks/Mensagens.h"
 
@@ -35,8 +37,7 @@ public:
     [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void AoTerminarABatalha() override;
 
-    /// A fase das nuvens, e a do fork, que a nuvem abre (Nuvem.h).
-    static constexpr const char* kFaseDasNuvens = Nuvem::kFaseDasNuvens;
+    /// A fase do fork, que a nuvem abre (Nuvem.h).
     static constexpr const char* kFaseDoFork = Nuvem::kFaseDoFork;
 
 protected:
@@ -64,13 +65,42 @@ private:
     /// Para onde o movimento "Conduzido" leva o professor.
     std::optional<Vector2> mAlvo;
 
-    /// O acaso de cada fase nesta luta - o escalonador, a rede, a latencia, o jantar -, da semente
+    /// O acaso de cada fase nesta luta - o escalonador, as threads, a latencia, o jantar -, da semente
     /// da batalha. Criado na primeira vez e nunca recomecado: a volta seguinte pela fase continua a
     /// sequencia, e nao a repete.
     Variacao::Sorteio& Acaso(const std::string& fase);
     std::map<std::string, Variacao::Sorteio> mAcasos;
 
     static constexpr int kOrdemDasLinhas = 80;
+
+    // ---- As correntes: nas fases 1 e 2, dos quatro cantos (Correntes.h) ----
+
+    void AtualizarCorrentes(float deltaTime);
+    void ComecarRajada(float agora);
+    void DesenharCorrentes();
+
+    /// O aluno livre (nao acorrentado) mais perto de 'de', pela posicao em Battle::Jogadores; -1 se
+    /// todos estao presos.
+    [[nodiscard]] int AlunoLivreMaisPerto(Correntes::Ponto de) const;
+    [[nodiscard]] bool AlunoLivre(int i) const;
+
+    /// Uma corrente em campo, e a ponta dela: o projetil que acorrenta. A ponta nasce quando ela
+    /// aparece e nao volta - a que pega ou quebra segue sem ela.
+    struct CorrenteEmCampo {
+        Correntes::Corrente c;
+        BossProjectile* ponta = nullptr;
+        bool teveAPonta = false;
+    };
+    std::vector<CorrenteEmCampo> mCorrentes;
+    Correntes::Degrau mDegrauDasCorrentes;
+
+    /// O que fica por cima dos alunos (a algema no tornozelo): mLinhas fica por baixo deles.
+    DrawLinhasComponent* mLinhasPorCima = nullptr;
+    static constexpr int kOrdemDasLinhasPorCima = 105;
+    std::string mFaseDasCorrentes;
+    float mProximaRajada = 0.0f;
+    bool mRajadaSaindo = false;
+    static constexpr const char* kAcasoDasCorrentes = "correntes";
 
     // ---- A fase 1: os semaforos ----
 
@@ -136,6 +166,89 @@ private:
 
     static constexpr int kOrdemDaSecao = 52;
     static constexpr int kOrdemDosNomes = 57;
+
+    // ---- A fase 2: as threads (Threads.h) ----
+
+    void AtualizarThreads(float deltaTime);
+    void MontarThreads();
+    void DesmontarThreads();
+    /// O que a thread 'i' fez no processador.
+    void ExecutarNaThread(int i, const Threads::Acontecimento& a);
+    /// A thread 'i' perde (ou ganha) o processador: os tiros dela param onde estao (ou voltam a andar
+    /// com a velocidade que tinham).
+    void CongelarThread(int i, bool congelar);
+    /// O pthread_join: tudo volta a andar, o que ficou no buffer sai, e a barreira e o join terminam.
+    void JuntarAsThreads();
+    void MoverAsCopias(float t);
+    void MoverOsItens(float deltaTime);
+    void PintarAsThreads(float t);
+    void DesenharThreads();
+
+    /// Onde fica a thread 'i' (T1 e o proprio professor), a caixa 'k' do buffer, e o que a barreira da
+    /// thread 'i' precisa saber.
+    [[nodiscard]] Vector2 VagaDaThread(int i) const;
+    /// A vaga mais o balanco de quem esta rodando.
+    [[nodiscard]] Vector2 LugarDaThread(int i) const;
+    [[nodiscard]] Vector2 CaixaDoBuffer(int k) const;
+    [[nodiscard]] Threads::Geometria GeometriaDaThread(int i) const;
+    [[nodiscard]] Vector2 PosicaoDaThread(int i) const;
+
+    /// Algum aluno acorrentado? Os tiros que saem enquanto isso vao atras dele.
+    [[nodiscard]] bool AlgumAlunoPreso() const;
+    void PerseguirSePreso(BossProjectile* p) const;
+    /// Atira 'p' (um chip ja em campo) no aluno, na cor da thread 'i', e o poe entre os tiros dela.
+    void AtirarNoAluno(int i, BossProjectile* p, float velocidade);
+
+    /// Um tiro de uma thread: a velocidade que ele tinha quando ela perdeu o processador, o ciclo do
+    /// fork/join de que ele e, e o trabalhador da barreira que ele e (-1: nenhum, ou ja solto).
+    struct TiroDaThread {
+        BossProjectile* p = nullptr;
+        Vector2 velocidade;
+        int ciclo = -1;
+        bool juntou = false;
+        int trabalhador = -1;
+    };
+
+    /// Uma das quatro threads: o programa dela, os tiros, a copia do professor que ela e (T1 e ele
+    /// mesmo), o nome embaixo, e a mira do join.
+    struct Fio {
+        Threads::Rotina rotina;
+        std::vector<TiroDaThread> tiros;
+        BossProjectile* copia = nullptr;
+        EtiquetaDeCodigo* nome = nullptr;
+        bool congelada = true;
+        int ciclo = -1;
+        bool mirando = false;
+        Vector2 mira;
+    };
+    std::array<Fio, Threads::kThreads> mFios{};
+
+    /// Um item do buffer: o chip, e se ja chegou na caixa dele. O mais velho na frente.
+    struct Item {
+        BossProjectile* p = nullptr;
+        bool chegou = false;
+    };
+    std::deque<Item> mItens;
+
+    bool mNasThreads = false;
+    bool mJuntouAsThreads = false;
+    Threads::Plano mPlanoDasThreads;
+    Threads::Degrau mDegrauDasThreads;
+    Threads::Escalonador mEscalonadorDasThreads;
+    Threads::Buffer mBuffer;
+    EtiquetaDeCodigo* mNomeDoBuffer = nullptr;
+
+    /// O alto do campo, onde as quatro ficam; o nome embaixo de cada uma; o buffer; a barreira.
+    static constexpr float kAlturaDasThreads = 118.0f;
+    static constexpr float kAbaixoDaThread = 72.0f;
+    static constexpr float kAlturaDoBuffer = 244.0f;
+    static constexpr float kEntreCaixas = 36.0f;
+    static constexpr float kMeiaCaixa = 15.0f;
+    static constexpr float kAlturaDaBarreira = 0.47f;
+    static constexpr float kMargemDaBarreira = 70.0f;
+    /// O item anda do produtor ate a caixa dele a kVelocidadeDoItem.
+    static constexpr float kVelocidadeDoItem = 520.0f;
+    static constexpr float kRaioDaMira = 22.0f;
     // ---- A fase 3: a troca de mensagens ----
 
     void AtualizarMensagens();
@@ -148,6 +261,10 @@ private:
 
     /// O outro corpo do fork, o servidor - o clone em campo, ou nulo.
     [[nodiscard]] Vitor* Servidor() const;
+
+    /// O plano e o degrau da fase, sorteados no comeco dela: o fork ja leva cada corpo para o lugar
+    /// da primeira rodada.
+    void SortearMensagens();
 
     [[nodiscard]] Vector2 PosicaoDe(int processo) const;
 
@@ -167,19 +284,22 @@ private:
     bool mEsperandoRpc = false;
     bool mEstourou = false;
 
-    /// Um envelope no canal: de quem saiu, quando, quanto leva, e se para na
-    /// porta (o impasse).
+    /// Um envelope no canal: de quem saiu, quando, quanto leva, se para na porta (o impasse), e se
+    /// chega com a caixa de quem recebe cheia - e estoura na porta.
     struct Envelope {
         BossProjectile* p = nullptr;
         int de = Mensagens::kCliente;
         float saiu = 0.0f;
         float voo = 1.0f;
         bool paraNaPorta = false;
+        bool descartado = false;
     };
     std::vector<Envelope> mEnvelopes;
 
-    /// "cliente" e "servidor", embaixo de cada corpo.
+    /// "cliente" e "servidor", embaixo de cada corpo - com a caixa postal, quando ele recebe sem
+    /// esperar.
     std::array<EtiquetaDeCodigo*, 2> mNomesDosProcessos{};
+    void EscreverOsNomesDosProcessos(float u);
     static constexpr float kAbaixoDoProcesso = 78.0f;
     static constexpr float kAberturaPorDado = 9.0f;
 
@@ -240,17 +360,15 @@ private:
     static constexpr float kPertoDoEscolhido = 0.45f;
     static constexpr float kAbertoDaGarfada = 16.0f;
 
-    // ---- A fase 2: as nuvens e o TCP ----
+    // ---- O fork pela nuvem, no comeco da fase 3 ----
 
-    void AtualizarNuvens(float deltaTime);
-    void MontarRede();
-    void DesmontarRede();
-    void MandarSegmentos(float agora);
-    void ChegarNoRoteador(float agora);
-    void Encaminhar(float agora);
-    /// O anel de cacos de um segmento perdido em 'onde': no roteador cheio, ou no caminho (o ruido).
+    /// No comeco da fase 3, uma vez por visita: as nuvens saem dele, se juntam, e o processo se divide
+    /// por elas.
+    void AtualizarOFork();
+    bool mNoFork = false;
+
+    /// O anel de cacos do envelope descartado em 'onde': a caixa de quem recebia estava cheia.
     void Estilhacar(Vector2 onde);
-    void DesenharGrafico();
 
     /// As nuvens em campo: os projeteis no posto das nuvens.
     [[nodiscard]] std::vector<BossProjectile*> Nuvens() const;
@@ -263,10 +381,8 @@ private:
 
     [[nodiscard]] float AnguloAdiante(Vector2 de, float rapidez, float quanto) const;
 
-    [[nodiscard]] Vector2 PosicaoDoRoteador() const;
-
-    /// O fork pela nuvem, no corpo original: junta as nuvens em cima dele,
-    /// manda os dois corpos para dentro dela, e a desfaz quando eles saem.
+    /// O fork pela nuvem, no corpo original: forma as nuvens, manda os dois corpos para dentro dela,
+    /// e a desfaz quando eles saem.
     void ComecarOFork();
     void AtualizarANuvemDoFork();
     void SairDaNuvem();
@@ -281,62 +397,10 @@ private:
     bool mNasceuDentro = false;
     Vector2 mSaiDe;
     Vector2 mVaiPara;
-    float mEscalaDaNuvem = 1.0f;
-
-    /// O RTT e o ciclo da nuvem, com os tempos do TCP.
-    Nuvem::Ciclo mChuva{Tcp::kProcessa, Tcp::kDescansa, 0.0f};
-    bool mNasNuvens = false;
-    bool mNuvensFormadas = false;
-    float mTempoNasNuvens = 0.0f;
-    float mSemNuvensHa = 0.0f;
-    std::string mNomeDaFaseDasNuvens;
-
-    /// A conexao e a janela em voo.
-    Tcp::Conexao mConexao;
-
-    /// A rede desta batalha (a capacidade, o ssthresh, onde fica o roteador) e
-    /// o degrau do modo. Sorteados quando a fase abre.
-    Tcp::Plano mPlanoDaRede = Tcp::PlanoDeSempre();
-    Tcp::Degrau mDegrauDaRede;
-    Tcp::Janela mJanela;
-    bool mMandando = false;
-    int mMandados = 0;
-    float mInicioDaJanela = 0.0f;
-    bool mJanelaReconhecida = true;
-
-    /// Um segmento em voo: o descartado no roteador cheio, o retransmitido, e o que o ruido leva -
-    /// esse estoura a 'quebraEm' px de onde saiu.
-    struct Segmento {
-        BossProjectile* p = nullptr;
-        bool perdido = false;
-        bool retransmitido = false;
-        bool ruido = false;
-        Vector2 de;
-        float quebraEm = 0.0f;
-    };
-    std::vector<Segmento> mEmVoo;
-
-    /// A fila do roteador: os que ele ainda vai encaminhar (se cada um e retransmitido), e quando
-    /// sai o proximo.
-    std::vector<bool> mFila;
-    int mRecebidosNaJanela = 0;
-    float mProximoEncaminhado = 0.0f;
-
-    /// O que o placar diz ate a janela seguinte sair: o estado da conexao, ou
-    /// a perda, ou o timeout.
-    std::string mTextoDaConexao;
-    bool mAvisoPendente = false;
-
-    /// O que o grafico ja desenhou: o cwnd de cada janela mandada, e onde a
-    /// conexao recomecou (o timeout).
-    std::vector<int> mJanelasDoGrafico;
-
-    PainelDeCodigo* mRoteador = nullptr;
-    EtiquetaDeCodigo* mFilaDoRoteador = nullptr;
-    PainelDeCodigo* mQuadroDoGrafico = nullptr;
-    EtiquetaDeCodigo* mNomeDoGrafico = nullptr;
-
-    static constexpr const char* kForaDoAr = "nuvem: fora do ar";
+    /// O tamanho de cada nuvem quando ela chegou (negativo: ainda nao chegou), e se elas ja voltaram
+    /// para cima dele.
+    float mEscalaDaNuvem = -1.0f;
+    bool mNuvensJuntas = false;
 
     /// O fork: os tempos dele, e o tamanho da nuvem juntada - as duas viram uma maior que o
     /// professor.

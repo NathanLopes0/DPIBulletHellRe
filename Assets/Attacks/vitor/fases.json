@@ -12,35 +12,43 @@
       { "gatilho": "instrucao", "estrategia": "WaveAttack", "projetil": "Instrucao",
         "projeteis": 1, "velocidade": 200, "angulo": 0, "anguloCentral": 90, "intervalo": 0 },
 
-      // As correntes: duas a cada 4,4s em media - o escalonador nao avisa quando.
-      { "estrategia": "WaveAttack", "projetil": "Corrente",
-        "projeteis": 2, "velocidade": 260, "angulo": 20, "intervalo": 0.18,
-        "cooldown": 4.4, "variar": { "cadencia": 0.3, "giro": 15 },
-        "regras": "correntes" }
+      // As correntes: saem dos quatro cantos, em rajadas sorteadas (Correntes.h). A corrente que pega
+      // tambem e o P(s): o aluno preso esta bloqueado, e a coluna em cima dele fura a fila
+      // (Semaforo::Furar).
+      { "gatilho": "corrente", "estrategia": "WaveAttack", "projetil": "Corrente",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   },
 
-  // Fase 2 - O TCP nas nuvens | gesto: a orbita lenta. Redes, a camada de transporte (Tcp.h).
+  // Fase 2 - as threads | gesto: o professor e as tres copias no alto. Ele se divide em quatro
+  // threads (pthread_create), cada uma com um programa - o produtor e o consumidor de um buffer
+  // limitado, o fork/join e a barreira -, e o escalonador as poe para rodar: num nucleo, uma de cada
+  // vez (round-robin); em dois; nos quatro, todas juntas. A que perde o processador congela, ela e os
+  // tiros dela (Threads.h). As correntes dos cantos continuam.
   "StateTwo": {
     "duracao": 20,
     "proximo": "StateThree",
-    "anuncio": "TCP: controle de congestionamento",
-    "movimento": { "tipo": "Varredura", "a": 90, "b": 380 },
+    "anuncio": "Threads e escalonamento",
+    "movimento": { "tipo": "Conduzido", "a": 520 },
     "ataques": [
-      { "gatilho": "nuvens", "estrategia": "WaveAttack", "projetil": "Nuvem",
-        "projeteis": 2, "velocidade": 150, "angulo": 90, "intervalo": 0,
-        "regras": "nuvens" },
-      { "gatilho": "segmento", "estrategia": "WaveAttack", "projetil": "Pacote",
-        "projeteis": 1, "velocidade": 320, "angulo": 0, "intervalo": 0 },
-      { "gatilho": "encaminhar", "estrategia": "WaveAttack", "projetil": "Pacote",
-        "projeteis": 1, "velocidade": 340, "angulo": 0, "intervalo": 0 },
-      { "gatilho": "descarte", "estrategia": "WaveAttack", "projetil": "Pacote",
-        "projeteis": 8, "velocidade": 220, "angulo": 315, "intervalo": 0,
-        "variar": { "velocidade": 0.1 } }
+      { "gatilho": "corrente", "estrategia": "WaveAttack", "projetil": "Corrente",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // As copias dele (T2, T3 e T4) e o item do produtor nascem parados: quem os move e o Vitor.
+      { "gatilho": "copia", "estrategia": "WaveAttack", "projetil": "Copia",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "produzir", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // A tarefa do fork/join e o trabalhador da barreira: o Vitor da o rumo e a velocidade de cada um.
+      { "gatilho": "fork", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 1, "velocidade": 160, "angulo": 0, "anguloCentral": 90, "intervalo": 0 },
+      { "gatilho": "trabalhador", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 1, "velocidade": 200, "angulo": 0, "anguloCentral": 90, "intervalo": 0 }
     ]
   },
 
-  // Fase 3 - fork e troca de mensagens | gesto: os dois no alto. A fase que decide ("proximo"
+  // Fase 3 - fork e troca de mensagens | gesto: os dois no alto. Ele se divide pela nuvem (Nuvem.h)
+  // em cliente e servidor, que trocam mensagens; a caixa postal de quem recebe tem limite, e o
+  // envelope que chega com ela cheia estoura na porta (Mensagens.h). A fase que decide ("proximo"
   // vazio).
   "StateThree": {
     "duracao": 20,
@@ -48,13 +56,19 @@
     "anuncio": "Processos: fork e troca de mensagens",
     "movimento": { "tipo": "Conduzido", "a": 420 },
     "ataques": [
+      { "gatilho": "nuvens", "estrategia": "WaveAttack", "projetil": "Nuvem",
+        "projeteis": 2, "velocidade": 150, "angulo": 90, "intervalo": 0,
+        "regras": "nuvens" },
       { "gatilho": "envelope", "estrategia": "WaveAttack", "projetil": "Envelope",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "processar", "estrategia": "WaveAttack", "projetil": "Dado",
         "projeteis": 1, "velocidade": 320, "angulo": 0, "intervalo": 0 },
       { "gatilho": "encontro", "estrategia": "WaveAttack", "projetil": "Dado",
         "projeteis": 8, "velocidade": 220, "angulo": 315, "intervalo": 0,
-        "variar": { "velocidade": 0.15 } }
+        "variar": { "velocidade": 0.15 } },
+      { "gatilho": "descarte", "estrategia": "WaveAttack", "projetil": "Pacote",
+        "projeteis": 8, "velocidade": 220, "angulo": 315, "intervalo": 0,
+        "variar": { "velocidade": 0.1 } }
     ],
     "clone": { "ataquesDe": "StateFinal" }
   },

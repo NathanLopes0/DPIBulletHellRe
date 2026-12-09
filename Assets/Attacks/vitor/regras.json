@@ -1,19 +1,13 @@
 {
   // As regras de projetil do Vitor. Cada conjunto veste uma ideia da materia.
 
-  // As correntes - fase 1. Na fase 1 a corrente tambem e o P(s): o aluno preso esta bloqueado, e a
-  // coluna em cima dele fura a fila (Semaforo::Furar).
-  "correntes": [
-    { "animacao": "Arrastando",
-      "motion": { "tipo": "Tracking", "atraso": 0.2, "forca": 6.0, "duracao": 4.4 } }
-  ],
-
-  // As nuvens da fase 2: nascem ja no posto das nuvens - e por ele que o Vitor as acha, para mandar
-  // a janela delas.
+  // As nuvens do fork da fase 3: nascem ja no posto das nuvens - e por ele que o Vitor as acha - e
+  // vao para os lados dele; o fork as junta de novo em cima dele (Nuvem::Fork) e as desfaz quando os
+  // dois saem. Se o fork nao as desfizer, elas caem sozinhas.
   "nuvens": [
     { "indices": [0], "posto": "nuvens",
-      "motion": { "tipo": "Ancorar", "dx": -125, "dy": -55, "duracao": 19.6, "velocidade": 200 } },
+      "motion": { "tipo": "Ancorar", "dx": -125, "dy": -55, "duracao": 3.0, "velocidade": 200 } },
     { "indices": [1], "posto": "nuvens",
-      "motion": { "tipo": "Ancorar", "dx": 125,  "dy": -55, "duracao": 19.6, "velocidade": 200 } }
+      "motion": { "tipo": "Ancorar", "dx": 125,  "dy": -55, "duracao": 3.0, "velocidade": 200 } }
   ]
 }

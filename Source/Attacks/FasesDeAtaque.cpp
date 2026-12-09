@@ -57,7 +57,7 @@ namespace {
                                                 "trofeu", "resposta", "operador", "operando",
                                                 "anel", "texto", "erro", "compilacao",
                                                 "celula", "volta", "contradicao", "excecao", "destroco", "finally",
-                                                "instrucao", "segmento", "encaminhar", "descarte",
+                                                "instrucao", "corrente", "produzir", "fork", "trabalhador", "descarte",
                                                 "garfo", "garfada", "espera", "envelope", "processar", "encontro",
                                                 "token", "bala", "estilhaco",
                                                 "lexema", "arvore", "reduzir", "emitir", "store",
