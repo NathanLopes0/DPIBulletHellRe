@@ -21,20 +21,14 @@ Perguntado); depois vem um comando por animacao, com o nome que PoseDoFerreira.h
     Abertura          hud.nota: o lapis que reescreve a nota para 15, com o cursor piscando
     BarraSobe         hud.nota.soltar(): a barra da nota erguida nas duas maos, sobe e desce
     BarraJoga         hud.nota.girar(): a barra de pe, girada de um lado ao outro
-    Musica            musica.tocar(): a guitarra de pixel, a cabeca batendo, as notas das 8 cores
     Camera            camera.ligar(): o controle nas duas maos, o REC piscando e o visor nos cantos
-    Inimigo           new Inimigo(): o cubo sem textura (o xadrez magenta e preto) crescendo nas maos
     GravidadeBaixo    fisica.gravidade: flutuando, o cabelo em pe, apontando para o chao da vez,
     GravidadeEsquerda  com a seta grande e os cacos caindo para la
     GravidadeCima
     GravidadeDireita
-    Inversao          regras.inverter(): espelhado e em negativo, com as moedas girando
     FogoAmigo         fogoAmigo = true: bracos cruzados, e o tiro que da a volta nele
     Fps               fps.limite = off: o quadro rasgado, o fantasma vermelho e azul, o contador
     SaveLoad          quicksave(): o disquete erguido, o fantasma do save e o "carregando"
-    Hitbox            debug: as caixas verdes do modo debug e o circulo vermelho descolado
-    Crash             o jogo travou: parado, a tela esbranquicada, os blocos corrompidos, a ampulheta
-    Frota             godMode = true: o contorno dourado piscando e os bugs subindo nele
     Creditos          creditos: o tchau, com o confete
 
 O quadro 0 e o retrato (DPIBHFerreira.png, o dos menus). Tudo e desenhado na grade de 64x64 do
@@ -73,13 +67,10 @@ TENIS, TENIS_LUZ = (34, 34, 40, 255), (200, 200, 206, 255)
 BRANCO = (246, 246, 242, 255)
 VERMELHO = (226, 58, 66, 255)
 
-# As notas da etapa da musica (as mesmas cores de DPIBHFerreiraNotas): vermelha a rosa.
-NOTAS = [(235, 70, 70, 255), (245, 140, 50, 255), (240, 210, 60, 255), (100, 210, 110, 255),
+# As cores do confete dos creditos: vermelha a rosa.
+CONFETE = [(235, 70, 70, 255), (245, 140, 50, 255), (240, 210, 60, 255), (100, 210, 110, 255),
          (70, 210, 220, 255), (70, 120, 235, 255), (150, 90, 235, 255), (235, 110, 190, 255)]
-MAGENTA, PRETO = (255, 0, 220, 255), (16, 12, 22, 255)
-VERDE_DEBUG, VERMELHO_DEBUG = (80, 255, 120, 255), (255, 70, 70, 255)
 OURO, OURO_CLARO = (255, 196, 40, 255), (255, 240, 150, 255)
-MOEDA, MOEDA_SOMBRA = (255, 210, 60, 255), (200, 140, 20, 255)
 
 # Os ombros e as maos em repouso (na grade).
 OMBRO_E, OMBRO_D = (24.5, 38.0), (39.5, 38.0)
@@ -376,32 +367,6 @@ def barra_da_nota(x0, y0, x1, y1, cheia=0.6):
     return camada
 
 
-def guitarra(x, y):
-    """A guitarra de pixel, atravessada no peito: o corpo vermelho embaixo, a esquerda (na mao que
-    palheta), e o braco subindo para a direita, ate a cabeca com as tarraxas."""
-    return mapa([
-        "....................kk",
-        "...................kwk",
-        ".................mmk..",
-        "...............mmw....",
-        ".............mmw......",
-        "...........mmw........",
-        ".rrr.....mmw..........",
-        "rrRrr..mmw............",
-        "rrrRrrmw..............",
-        ".rrrkkkrrr............",
-        "rrrkwwkrrr............",
-        "rrrrkkrrrr............",
-        ".rrrrrrrr.............",
-        "..rrrrrr..............",
-    ], x, y, dict(k=(40, 30, 26, 255), w=(236, 220, 170, 255), m=(150, 96, 52, 255), r=(220, 50, 60, 255),
-                  R=(255, 120, 120, 255)))
-
-
-def nota(x, y, cor):
-    return mapa([".cc", ".c.", "cc.", "cc."], x, y, dict(c=cor))
-
-
 def controle(x, y, apertado):
     return mapa([
         ".gggggggg.",
@@ -410,16 +375,6 @@ def controle(x, y, apertado):
         "ggwggggbgg",
         "gg......gg",
     ], x, y, dict(g=(70, 74, 90, 255), w=(230, 230, 236, 255), r=(230, 70, 70, 255), b=(80, 140, 240, 255)))
-
-
-def xadrez(cx, cy, lado):
-    """O cubo sem textura: o xadrez magenta e preto da arte que nao carregou."""
-    camada = {}
-    x0, y0 = cx - lado // 2, cy - lado // 2
-    for j in range(lado):
-        for i in range(lado):
-            camada[(x0 + i, y0 + j)] = MAGENTA if ((i // 2) + (j // 2)) % 2 == 0 else PRETO
-    return camada
 
 
 def faisca(x, y, cor=BRANCO):
@@ -446,12 +401,6 @@ def seta(lado, x, y, cor):
     return mapa(SETAS[lado], x, y, dict(a=cor, k=(60, 40, 10, 255)))
 
 
-def moeda(x, y, fase):
-    formas = [[".yy.", "yYyy", "yYyy", ".yy."], [".y.", "yYy", "yYy", ".y."], ["y", "Y", "Y", "y"],
-              [".y.", "yYy", "yYy", ".y."]]
-    return mapa(formas[fase % 4], x, y, dict(y=MOEDA, Y=MOEDA_SOMBRA))
-
-
 def disquete(x, y):
     return mapa([
         "bbbbbbb",
@@ -465,27 +414,7 @@ def disquete(x, y):
                   s=(60, 60, 70, 255)))
 
 
-def besouro(x, y, passo):
-    pernas = ["k.k", ".k."] if passo % 2 == 0 else [".k.", "k.k"]
-    return mapa([pernas[0], "kgk", "ggg", pernas[1]], x, y, dict(k=(30, 30, 36, 255), g=(120, 210, 90, 255)))
-
-
-def ampulheta(x, y, fase):
-    """A ampulheta do 'nao esta respondendo': a areia cai de cima para baixo."""
-    forma = (["wwwww", "waaaw", ".waw.", "..a..", ".w.w.", "w...w", "wwwww"] if fase < 2 else
-             ["wwwww", "w...w", ".w.w.", "..a..", ".waw.", "waaaw", "wwwww"])
-    return mapa(forma, x, y, dict(w=BRANCO, a=MOEDA))
-
-
 # ---- Os filtros (o que o comando faz com o desenho inteiro) ----------------------------------------
-
-def negativo(camada):
-    return {k: (255 - c[0], 255 - c[1], 255 - c[2], c[3]) for k, c in camada.items()}
-
-
-def espelho(camada):
-    return {(63 - x, y): c for (x, y), c in camada.items()}
-
 
 def tingido(camada, cor, quanto):
     return {k: (int(c[0] + (cor[0] - c[0]) * quanto), int(c[1] + (cor[1] - c[1]) * quanto),
@@ -503,39 +432,6 @@ def rasgado(camada, faixas):
 
 def silhueta(camada, cor):
     return {k: cor for k in camada}
-
-
-def contorno(camada, cor, so_contorno=False):
-    """O contorno de fora (uma celula em volta). Com 'so_contorno', fica so a linha de dentro: o
-    desenho em arame."""
-    fora = {}
-    for (x, y) in camada:
-        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if (x + a, y + b) not in camada:
-                fora[(x + a, y + b)] = cor
-    if so_contorno:
-        return {k: cor for k in camada
-                if any((k[0] + a, k[1] + b) not in camada for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
-    return fora
-
-
-def caixa(x0, y0, x1, y1, cor):
-    camada = {}
-    for x in range(x0, x1 + 1):
-        camada[(x, y0)] = cor
-        camada[(x, y1)] = cor
-    for y in range(y0, y1 + 1):
-        camada[(x0, y)] = cor
-        camada[(x1, y)] = cor
-    return camada
-
-
-def anel(cx, cy, r, cor):
-    camada = {}
-    for i in range(72):
-        a = i * math.pi / 36
-        camada[(round(cx + r * math.cos(a)), round(cy + r * math.sin(a)))] = cor
-    return camada
 
 
 def opaco(camada):
@@ -596,17 +492,6 @@ def animacoes(b):
         A["BarraJoga"].append(b.pose(maoD=(mx, 32.0), cotoveloD=(46.0, 41.0), maoE=(mx - 1.5, 36.0),
                                      cotoveloE=(30.0, 44.0), bracoE_na_frente=False,
                                      atras=[barra_da_nota(topo[0], topo[1], pe[0], pe[1], 0.55)]))
-    # Musica: a guitarra, a cabeca batendo e as notas subindo, das oito cores.
-    A["Musica"] = []
-    for i in range(4):
-        notas_ = [nota(4 + (i * 3 + k * 7) % 10, 40 - ((i * 4 + k * 9) % 22), NOTAS[(i + k * 3) % 8]) for k in range(3)]
-        notas_ += [nota(50 + (i * 5 + k * 6) % 9, 42 - ((i * 5 + k * 11) % 22), NOTAS[(i * 2 + k * 5) % 8])
-                   for k in range(3)]
-        mexe = i % 2
-        A["Musica"].append(b.pose(cabeca=(0, 1 - mexe), dy=mexe, atras=notas_,
-                                  meio=[guitarra(18, 31 + mexe)],
-                                  maoE=(24.0, 45.0 + mexe), cotoveloE=(19.0, 44.0),
-                                  maoD=(43.0 + mexe, 35.0), cotoveloD=(47.0, 42.0)))
     # Camera: o controle nas duas maos, o polegar alternando; o REC pisca e o visor marca os cantos.
     A["Camera"] = []
     visor = junto(*[mapa(m, x, y, dict(v=BRANCO)) for m, x, y in (
@@ -617,13 +502,6 @@ def animacoes(b):
             if i < 2 else texto("REC", 4, 18, BRANCO)
         A["Camera"].append(b.pose(maoE=(28.0, 44.0), maoD=(36.0, 44.0), cotoveloE=(22.0, 46.0), cotoveloD=(42.0, 46.0),
                                   dy=i % 2, frente=[controle(27, 42 + i % 2, i % 2 == 1), visor, rec]))
-    # Inimigo: as maos para a frente, e o cubo sem textura crescendo entre elas.
-    A["Inimigo"] = []
-    for i, lado in enumerate((2, 4, 6, 8)):
-        A["Inimigo"].append(b.pose(maoE=(26.0, 44.0), maoD=(38.0, 44.0), cotoveloE=(21.0, 44.0), cotoveloD=(43.0, 44.0),
-                                   frente=[xadrez(32, 49 - lado // 2 + 1, lado), faisca(32 + (i * 5) % 9 - 4, 39 - i, MAGENTA),
-                                           brilho(24 + i * 3, 40 + (i % 2) * 2, MAGENTA)]))
-
     # ---- Prova 2: a fisica ----
     for lado in ("Baixo", "Esquerda", "Cima", "Direita"):
         rx, ry = RUMO[lado]
@@ -658,18 +536,6 @@ def animacoes(b):
                                                                            cor_seta)]))
 
     # ---- Prova 3: as regras ----
-    # Inversao: o desenho espelha e fica em negativo, e as moedas giram em volta.
-    A["Inversao"] = []
-    for i in range(4):
-        moedas = junto(moeda(6, 30 + (i * 4) % 12, i), moeda(54, 40 - (i * 4) % 12, i + 2), moeda(10, 50, i + 1))
-        quadro = b.pose(maoE=(16.0, 34.0), maoD=(48.0, 34.0), cotoveloE=(20.0, 42.0), cotoveloD=(44.0, 42.0))
-        if i == 1:
-            quadro = negativo(quadro)
-        elif i == 2:
-            quadro = negativo(espelho(quadro))
-        elif i == 3:
-            quadro = espelho(quadro)
-        A["Inversao"].append(junto(moedas, quadro))
     # FogoAmigo: os bracos cruzados, e o tiro que da a volta nele, deixando o rastro.
     A["FogoAmigo"] = []
     volta = [(52, 52), (56, 34), (46, 18), (12, 30)]
@@ -712,39 +578,7 @@ def animacoes(b):
         A["SaveLoad"].append(junto(fantasma, quadro, disquete(44, 18 + (i % 2)),
                                    faisca(52, 17, BRANCO) if i % 2 == 0 else brilho(43, 17), girando))
 
-    # ---- A repescagem: o lancamento ----
-    # Hitbox: as caixas do modo debug em volta das partes e o circulo vermelho, descolado.
-    A["Hitbox"] = []
-    for i in range(4):
-        quadro = b.pose()
-        if i % 2:
-            quadro = contorno(quadro, VERDE_DEBUG, so_contorno=True)
-        caixas = junto(caixa(19, 0, 46, 33, VERDE_DEBUG), caixa(23, 33, 42, 53, VERDE_DEBUG),
-                       caixa(25, 54, 39, 63, VERDE_DEBUG))
-        A["Hitbox"].append(junto(quadro, caixas, anel(32 + (6, 8, 6, 4)[i], 34, 14, VERMELHO_DEBUG),
-                                 {(32 + (6, 8, 6, 4)[i], 34): VERMELHO_DEBUG}))
-    # Crash: parado no meio de um gesto; a tela esbranquicada; os blocos corrompidos; a ampulheta.
-    A["Crash"] = []
-    congelado = b.pose(maoD=(48.0, 33.0), cotoveloD=(45.0, 41.0), cabeca=(1, 0))
-    for i in range(4):
-        quadro = congelado
-        if i in (1, 2):
-            quadro = tingido(quadro, (255, 255, 255, 255), 0.45)
-        corrompido = {}
-        if i == 2:
-            for k, (x, y) in enumerate(((20, 12), (36, 40), (12, 30), (44, 22))):
-                for a in range(5):
-                    for c in range(3):
-                        corrompido[(x + a, y + c)] = (MAGENTA, (80, 255, 120, 255), PRETO, (60, 200, 255, 255))[k]
-        espera = ampulheta(52, 50, i)
-        A["Crash"].append(junto(quadro, corrompido, espera))
-    # Frota: o contorno dourado do god mode, piscando, e os bugs subindo nele.
-    A["Frota"] = []
-    for i in range(4):
-        quadro = b.pose(maoE=(23.0, 50.0), cotoveloE=(18.0, 44.0), maoD=(41.0, 50.0), cotoveloD=(46.0, 44.0))
-        aura = contorno(quadro, OURO if i % 2 == 0 else OURO_CLARO)
-        bugs = junto(besouro(21, 44 - i * 2, i), besouro(40, 38 + i, i + 1), besouro(30, 58 - i, i))
-        A["Frota"].append(junto(aura, quadro, bugs))
+    # ---- A prova final: os creditos ----
     # Creditos: o tchau, e o confete caindo.
     A["Creditos"] = []
     for i in range(4):
@@ -752,18 +586,17 @@ def animacoes(b):
         for k in range(10):
             x = (k * 13 + 5) % 60 + 2
             y = (k * 7 + i * 4) % 30 + 30
-            confete[(x, y)] = NOTAS[k % 8]
-            confete[(x + (1 if (k + i) % 2 else 0), y + (0 if (k + i) % 2 else 1))] = NOTAS[k % 8]
+            confete[(x, y)] = CONFETE[k % 8]
+            confete[(x + (1 if (k + i) % 2 else 0), y + (0 if (k + i) % 2 else 1))] = CONFETE[k % 8]
         mao = (49.0 + (i % 2) * 3, 24.0)
         A["Creditos"].append(b.pose(maoD=mao, cotoveloD=(46.0, 34.0), atras=[confete]))
     return A
 
 
 ORDEM = ["Idle", "Andando", "Atacando", "Perguntado",
-         "Abertura", "BarraSobe", "BarraJoga", "Musica", "Camera", "Inimigo",
+         "Abertura", "BarraSobe", "BarraJoga", "Camera",
          "GravidadeBaixo", "GravidadeEsquerda", "GravidadeCima", "GravidadeDireita",
-         "Inversao", "FogoAmigo", "Fps", "SaveLoad",
-         "Hitbox", "Crash", "Frota", "Creditos"]
+         "FogoAmigo", "Fps", "SaveLoad", "Creditos"]
 COLUNAS = 8
 
 

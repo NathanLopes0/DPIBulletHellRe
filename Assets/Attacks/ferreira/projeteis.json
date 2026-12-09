@@ -5,12 +5,11 @@
 
   // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda da chuva da fisica, a
   // duvida do aluno que volta contra ele (o fogo amigo) e os dois do FPS: o vermelho feito sem
-  // deltaTime, que corre com o FPS, e o azul com deltaTime (o relogio), que nao muda. O fragmento e
-  // a cara vazia ficaram na folha, sem uso.
+  // deltaTime, que corre com o FPS, e o azul com deltaTime (o relogio), que nao muda.
   "Tiro": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraTiros.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraTiros.json",
-    "animacoes": { "Tiro": [0], "Moeda": [1], "Seu": [2], "Vazio": [3], "Fragmento": [4], "SemDt": [5], "ComDt": [6] },
+    "animacoes": { "Tiro": [0], "Moeda": [1], "Seu": [2], "SemDt": [3], "ComDt": [4] },
     "animacaoInicial": "Tiro",
     "ordemDeDesenho": 91,
     "colisorDivisor": 2.6
@@ -42,9 +41,9 @@
   // A capsula de um poder: a estrela que pulsa, de enfeite. Quem encosta nela fica com o poder dela;
   // a que ninguem pega voa para o professor.
   "Poder": {
-    "sprite": "Teachers/Projectiles/DPIBHFerreiraInimigo.png",
-    "dados":  "Teachers/Projectiles/DPIBHFerreiraInimigo.json",
-    "animacoes": { "Poder": [6, 7] },
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraPoder.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraPoder.json",
+    "animacoes": { "Poder": [0, 1] },
     "animacaoInicial": "Poder",
     "ordemDeDesenho": 94,
     "colisorDivisor": 2.4

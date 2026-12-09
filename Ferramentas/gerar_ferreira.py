@@ -1,36 +1,28 @@
 #!/usr/bin/env python3
 """Arte do Lucas Ferreira (INF 216 - Projeto e Implementacao de Jogos Digitais, a optativa
 secreta): o retrato e a folha animada do professor (os de Ferramentas/desenhar_ferreira.py, com uma
-animacao por comando) e as folhas dos projeteis das quatro provas.
+animacao por comando) e as folhas dos projeteis das provas.
 
     python3 Ferramentas/gerar_ferreira.py              # grava os PNG e os JSON em Assets/
-    python3 Ferramentas/gerar_ferreira.py --so Notas   # so as folhas nomeadas (virgula entre elas)
+    python3 Ferramentas/gerar_ferreira.py --so Tiros   # so as folhas nomeadas (virgula entre elas)
     python3 Ferramentas/gerar_ferreira.py --animacoes  # so imprime o mapa nome -> quadros
 
-As provas dele mexem nos sistemas do proprio jogo, e a arte e a da interface e a do motor: o
-inimigo sem textura (o xadrez magenta e preto da arte que nao carregou), os botoes de um dialogo,
-a moeda, o disquete do save, as caixas de colisao do jogo de plataforma. A barra da nota nao tem
-folha: no campo, ela e a da HUD, de verdade.
+As provas dele mexem nos sistemas do proprio jogo, e a arte e a da interface e a do motor: a
+moeda, o disquete do save, as caixas de colisao do jogo de plataforma, o power-up e as letras dos
+creditos. A barra da nota nao tem folha: no campo, ela e a da HUD, de verdade.
 
   DPIBHFerreira          128x128   o retrato (desenhar_ferreira.py)
   DPIBHFerreiraAnimado   128x128   a folha animada: as quatro poses de todo professor e um comando
                                    por etapa das provas (PoseDoFerreira.h)
-  DPIBHFerreiraTiros      20x20    Tiro Moeda Seu Vazio Fragmento SemDt ComDt (o vermelho feito sem
-                                   deltaTime e o azul com ele, os dois do FPS)
+  DPIBHFerreiraTiros      20x20    Tiro Moeda Seu SemDt ComDt (o vermelho feito sem deltaTime e o
+                                   azul com ele, os dois do FPS)
   DPIBHFerreiraFisica     28x28    Caixa Espinho Lanca Bloco Fagulha Vazia (a plataforma; a Vazia
                                    e o segmento sem cara embaixo da barra da nota)
-  DPIBHFerreiraInimigo    24x24    Textura Moeda Olho OlhoEsquerda OlhoDireita Assustado Poder (dois
-                                   quadros): cada bloco do inimigo gigante, os olhos e o power-up
+  DPIBHFerreiraPoder      20x20    Poder (dois quadros): a estrela do power-up, que pulsa
   DPIBHFerreiraSave       34x34    Save Foge Persegue: o disquete do save, vivo
-  DPIBHFerreiraBotoes     64x40    Esperar Fechar
-  DPIBHFerreiraBugs       32x32    Bug (um besouro visto de cima; dois quadros: as patas mexem)
-  DPIBHFerreiraBarreiras  24x24    Barreira Rachada Quebrando: um bloco das barreiras da frota, inteiro e
-                                   gasto pelos tiros
   DPIBHFerreiraLetras     32x32    uma letra dos creditos por quadro, branca ("L65", pelo codigo do
                                    caractere) e dourada ("O65", a do obrigado): os glifos de
                                    Lancamento::kGlifos, na mesma ordem
-  DPIBHFerreiraNotas      16x16    Vermelha Laranja Amarela Verde Ciano Azul Roxa Rosa: um "pixel" das
-                                   notas musicais da etapa da musica, em relevo (a nota e feita deles)
 
 Os nomes das animacoes sao os que Ferreira.cpp e JogosDigitais.h usam; um teste confere cada um.
 """
@@ -54,7 +46,6 @@ AMBAR = (255, 205, 90, 255)
 ROXO = (170, 110, 255)
 VERMELHO = (235, 70, 70)
 AMARELO = (240, 200, 60)
-VERDE = (110, 220, 130)
 
 
 def fonte(tamanho, negrito=False):
@@ -99,7 +90,7 @@ def ferreira():
 # ---- Os tiros (20 x 20) -------------------------------------------------------------
 
 TW = 20
-TIROS = ["Tiro", "Moeda", "Seu", "Vazio", "Fragmento", "SemDt", "ComDt"]
+TIROS = ["Tiro", "Moeda", "Seu", "SemDt", "ComDt"]
 AZUL = (90, 160, 255)
 
 
@@ -120,8 +111,6 @@ def tiro(nome):
         d.rounded_rectangle([2, 2, 17, 14], radius=4, fill=cheia(VERMELHO), outline=TRACO)
         d.polygon([(6, 14), (10, 14), (5, 18)], fill=cheia(VERMELHO))
         centrado(d, "?", 10, 8, fonte(11, True), TINTA)
-    elif nome == "Fragmento":
-        d.polygon([(10, 3), (16, 10), (10, 17), (4, 10)], fill=claro(ROXO, 0.3), outline=escuro(ROXO, 0.4))
     elif nome == "SemDt":
         # O vermelho, feito sem deltaTime: a bolinha quente, com o miolo branco - corre com o FPS.
         mapa = ["..####..", ".#rrrr#.", "#rrRRrr#", "#rRWWRr#", "#rRWWRr#", "#rrRRrr#", ".#rrrr#.", "..####.."]
@@ -184,12 +173,9 @@ def fisica(nome):
     return im
 
 
-# ---- O inimigo gigante (24 x 24) ------------------------------------------------------
+# ---- O power-up (20 x 20) ------------------------------------------------------------
 
-IW = 20
-INIMIGO = ["Textura", "Moeda", "Olho", "OlhoEsquerda", "OlhoDireita", "Assustado", "Poder0", "Poder1"]
-MAGENTA = (255, 0, 220, 255)
-PRETO_DA_TEXTURA = (58, 12, 72, 255)
+PW = 20
 
 
 def estrela(d, cx, cy, r_fora, r_dentro, cor, contorno):
@@ -202,43 +188,16 @@ def estrela(d, cx, cy, r_fora, r_dentro, cor, contorno):
     d.polygon(pontas, fill=cor, outline=contorno)
 
 
-def inimigo(nome):
-    """Um bloco do inimigo gigante: a textura que faltou (o xadrez magenta e preto que se repete de
-    bloco em bloco), a moeda em que ele vira quando foge, os olhos e o power-up."""
-    im = Image.new("RGBA", (IW, IW), (0, 0, 0, 0))
+def poder(quadro):
+    """O power-up: uma estrela de pixel, que pulsa entre os dois quadros (o 1 e o grande)."""
+    im = Image.new("RGBA", (PW, PW), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    m = IW // 2
-    if nome == "Textura":
-        d.rectangle([0, 0, m - 1, m - 1], fill=MAGENTA)
-        d.rectangle([m, 0, IW - 1, m - 1], fill=PRETO_DA_TEXTURA)
-        d.rectangle([0, m, m - 1, IW - 1], fill=PRETO_DA_TEXTURA)
-        d.rectangle([m, m, IW - 1, IW - 1], fill=MAGENTA)
-        # Um brilho de um pixel no canto de cada quadrado magenta: a textura tem relevo de pixel.
-        d.line([(1, 1), (m - 3, 1)], fill=(255, 150, 245, 255))
-        d.line([(m + 1, m + 1), (IW - 3, m + 1)], fill=(255, 150, 245, 255))
-    elif nome == "Moeda":
-        d.ellipse([1, 1, IW - 2, IW - 2], fill=cheia(AMARELO), outline=escuro(AMARELO, 0.5), width=2)
-        d.ellipse([4, 4, IW - 5, IW - 5], outline=claro(AMARELO, 0.6))
-        d.rectangle([m - 1, 6, m, IW - 7], fill=escuro(AMARELO, 0.45))
-        d.rectangle([6, m - 1, IW - 7, m], fill=escuro(AMARELO, 0.45))
-    elif nome.startswith("Olho") or nome == "Assustado":
-        # O olho e um bloco tambem: o branco ocupa o bloco inteiro, e a pupila olha para o aluno.
-        d.rectangle([0, 0, IW - 1, IW - 1], fill=(250, 250, 255, 255), outline=PRETO_DA_TEXTURA, width=2)
-        if nome == "Assustado":
-            d.rectangle([m - 2, m - 1, m + 1, m + 2], fill=TRACO)
-            d.line([(4, 6), (m - 2, 3)], fill=TRACO, width=2)
-            d.line([(m + 1, 3), (IW - 5, 6)], fill=TRACO, width=2)
-        else:
-            dx = {"Olho": 0, "OlhoEsquerda": -4, "OlhoDireita": 4}[nome]
-            d.rectangle([m - 3 + dx, m - 3, m + 2 + dx, m + 4], fill=TRACO)
-            d.rectangle([m - 3 + dx, m - 2, m - 2 + dx, m - 1], fill=(250, 250, 255, 255))
-    elif nome in ("Poder0", "Poder1"):
-        # O power-up: uma estrela de pixel, que pulsa entre os dois quadros.
-        grande = nome == "Poder1"
-        if grande:
-            d.ellipse([0, 0, IW - 1, IW - 1], fill=(255, 230, 120, 90))
-        estrela(d, m, m, m if grande else m - 1, 4.0, cheia(AMARELO), escuro(AMARELO, 0.4))
-        estrela(d, m, m, 4.5, 2.0, claro(AMARELO, 0.7), None)
+    m = PW // 2
+    grande = quadro == 1
+    if grande:
+        d.ellipse([0, 0, PW - 1, PW - 1], fill=(255, 230, 120, 90))
+    estrela(d, m, m, m if grande else m - 1, 4.0, cheia(AMARELO), escuro(AMARELO, 0.4))
+    estrela(d, m, m, 4.5, 2.0, claro(AMARELO, 0.7), None)
     return im
 
 
@@ -273,75 +232,6 @@ def save(nome):
     else:
         for y in (21, 25, 29):
             d.line([(10, y), (SW - 11, y)], fill=(150, 156, 180, 255))
-    return im
-
-
-# ---- Os botoes do dialogo (64 x 40) ---------------------------------------------------
-
-QW, QH = 64, 40
-BOTOES = {"Esperar": ("ESPERAR", VERDE), "Fechar": ("FECHAR", VERMELHO)}
-
-
-def botao(nome):
-    texto, cor = BOTOES[nome]
-    im = Image.new("RGBA", (QW, QH), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([1, 5, QW - 2, QH - 6], radius=5, fill=escuro(cor, 0.5), outline=TINTA, width=2)
-    d.rounded_rectangle([4, 8, QW - 5, QH - 9], radius=3, fill=cheia(cor))
-    centrado(d, texto, QW / 2, QH / 2 - 1, fonte(12, True), TRACO)
-    return im
-
-
-# ---- Os bugs do lancamento (32 x 32) --------------------------------------------------
-
-GW = 32
-
-
-def bug(quadro):
-    """Um besouro visto de cima: o bug de software. As patas trocam de um quadro para o outro."""
-    im = Image.new("RGBA", (GW, GW), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    casca = (120, 235, 120)
-    # As seis patas, tres de cada lado, abertas num quadro e recolhidas no outro.
-    abre = 3 if quadro == 0 else -2
-    for k, y in enumerate((11, 16, 21)):
-        dy = abre * (k - 1)
-        d.line([(9, y), (3, y + dy - 2)], fill=escuro(casca, 0.55), width=2)
-        d.line([(22, y), (28, y + dy - 2)], fill=escuro(casca, 0.55), width=2)
-    # A cabeca, a casca partida ao meio e duas pintas.
-    d.ellipse([11, 3, 20, 11], fill=escuro(casca, 0.4), outline=TRACO)
-    d.ellipse([7, 7, 24, 27], fill=cheia(casca), outline=TRACO)
-    d.line([(15, 8), (15, 26)], fill=escuro(casca, 0.5), width=2)
-    d.ellipse([10, 13, 13, 16], fill=escuro(casca, 0.45))
-    d.ellipse([18, 18, 21, 21], fill=escuro(casca, 0.45))
-    d.arc([9, 9, 22, 22], 200, 260, fill=claro(casca, 0.6))
-    return im
-
-
-# ---- As barreiras da frota (24 x 24) ---------------------------------------------------
-
-BW = 24
-BARREIRAS = ["Barreira", "Rachada", "Quebrando"]
-
-
-def barreira(nome):
-    """Um bloco verde de fliperama, que racha a cada tiro que leva."""
-    im = Image.new("RGBA", (BW, BW), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    verde, luz, sombra = (90, 230, 120, 255), (170, 255, 190, 255), (30, 110, 60, 255)
-    d.rectangle([1, 1, BW - 2, BW - 2], fill=verde, outline=sombra)
-    d.line([(2, 2), (BW - 3, 2)], fill=luz)
-    d.line([(2, 2), (2, BW - 3)], fill=luz)
-    # Os pixels do fliperama: uma grade de quadradinhos mais escuros.
-    for y in range(5, BW - 3, 6):
-        for x in range(5, BW - 3, 6):
-            d.rectangle([x, y, x + 1, y + 1], fill=sombra)
-    furos = {"Barreira": [], "Rachada": [(4, 14, 9, 21), (15, 3, 20, 7)],
-             "Quebrando": [(3, 12, 11, 22), (13, 2, 21, 9), (14, 15, 20, 21), (2, 2, 6, 6)]}[nome]
-    for x0, y0, x1, y1 in furos:
-        d.rectangle([x0, y0, x1, y1], fill=(0, 0, 0, 0))
-    if nome != "Barreira":
-        d.line([(6, 6), (12, 12), (10, 18)], fill=sombra)
     return im
 
 
@@ -388,32 +278,6 @@ def letra(ch, cor):
 
 def letras():
     return [letra(ch, TINTA) for ch in GLIFOS] + [letra(ch, DOURADO) for ch in GLIFOS]
-
-
-# ---- Os pixels das notas da musica (16 x 16) -------------------------------------------
-
-NW = 16
-NOTAS = ["Vermelha", "Laranja", "Amarela", "Verde", "Ciano", "Azul", "Roxa", "Rosa"]
-CORES_DAS_NOTAS = {
-    "Vermelha": (236, 64, 70), "Laranja": (255, 138, 40), "Amarela": (250, 212, 56), "Verde": (76, 212, 108),
-    "Ciano": (56, 212, 232), "Azul": (72, 118, 255), "Roxa": (162, 92, 255), "Rosa": (255, 88, 190),
-}
-
-
-def nota(nome):
-    # Um ladrilho em relevo: o contorno escuro, a luz em cima e a esquerda, a sombra embaixo e a
-    # direita, e o brilho na quina. Lado a lado, eles desenham a nota de pixel grande.
-    c = CORES_DAS_NOTAS[nome]
-    im = Image.new("RGBA", (NW, NW), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, NW - 1, NW - 1], fill=cheia(escuro(c, 0.6)))
-    d.rectangle([1, 1, NW - 2, NW - 2], fill=cheia(c))
-    d.rectangle([1, 1, NW - 2, 2], fill=cheia(claro(c, 0.45)))
-    d.rectangle([1, 1, 2, NW - 2], fill=cheia(claro(c, 0.45)))
-    d.rectangle([1, NW - 3, NW - 2, NW - 2], fill=cheia(escuro(c, 0.3)))
-    d.rectangle([NW - 3, 3, NW - 2, NW - 2], fill=cheia(escuro(c, 0.3)))
-    d.rectangle([3, 3, 4, 4], fill=(255, 255, 255, 235))
-    return im
 
 
 # ---- Gravar ----------------------------------------------------------------------------
@@ -469,15 +333,10 @@ def animacoes():
     return {
         "Tiros": {nome: [i] for i, nome in enumerate(TIROS)},
         "Fisica": {nome: [i] for i, nome in enumerate(FISICA)},
-        "Inimigo": {"Textura": [0], "Moeda": [1], "Olho": [2], "OlhoEsquerda": [3], "OlhoDireita": [4],
-                    "Assustado": [5], "Poder": [6, 7]},
+        "Poder": {"Poder": [0, 1]},
         "Save": {nome: [i] for i, nome in enumerate(SAVE)},
-        "Botoes": {nome: [i] for i, nome in enumerate(BOTOES)},
-        "Bugs": {"Bug": [0, 1]},
-        "Barreiras": {nome: [i] for i, nome in enumerate(BARREIRAS)},
         "Letras": dict([("L%d" % ord(ch), [i]) for i, ch in enumerate(GLIFOS)] +
                        [("O%d" % ord(ch), [len(GLIFOS) + i]) for i, ch in enumerate(GLIFOS)]),
-        "Notas": {nome: [i] for i, nome in enumerate(NOTAS)},
     }
 
 
@@ -485,13 +344,9 @@ FOLHAS = {
     "Cartao": lambda: desenhar_ferreira.grava(),
     "Tiros": lambda: grava_tira([tiro(n) for n in TIROS], "DPIBHFerreiraTiros", TW, TW, len(TIROS)),
     "Fisica": lambda: grava_tira([fisica(n) for n in FISICA], "DPIBHFerreiraFisica", FW, FW, len(FISICA)),
-    "Inimigo": lambda: grava_tira([inimigo(n) for n in INIMIGO], "DPIBHFerreiraInimigo", IW, IW, len(INIMIGO)),
+    "Poder": lambda: grava_tira([poder(0), poder(1)], "DPIBHFerreiraPoder", PW, PW, 2),
     "Save": lambda: grava_tira([save(n) for n in SAVE], "DPIBHFerreiraSave", SW, SW, len(SAVE)),
-    "Botoes": lambda: grava_tira([botao(n) for n in BOTOES], "DPIBHFerreiraBotoes", QW, QH, len(BOTOES)),
-    "Bugs": lambda: grava_tira([bug(0), bug(1)], "DPIBHFerreiraBugs", GW, GW, 2),
-    "Barreiras": lambda: grava_tira([barreira(n) for n in BARREIRAS], "DPIBHFerreiraBarreiras", BW, BW, len(BARREIRAS)),
     "Letras": lambda: grava_tira(letras(), "DPIBHFerreiraLetras", LW, LW, len(GLIFOS)),
-    "Notas": lambda: grava_tira([nota(n) for n in NOTAS], "DPIBHFerreiraNotas", NW, NW, len(NOTAS)),
 }
 
 

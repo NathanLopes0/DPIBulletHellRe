@@ -87,10 +87,10 @@ python3 Ferramentas/animar_professores.py Goulart    # só um
 O Ferreira (INF 216) não é recortado do retrato. `Ferramentas/desenhar_ferreira.py`
 monta um boneco em camadas (cabeça, tronco, pernas, braços) e desenha cada pose
 com o objeto na mão e os efeitos em volta. A folha dele tem as quatro animações
-de todo professor e, depois delas, **uma por comando**: cada etapa das quatro
-provas (a barra da nota, a guitarra, a câmera, os lados da gravidade, o FPS, o
-disquete, a hitbox, a travada, a frota, os créditos). São 22 animações de
-4 quadros.
+de todo professor e, depois delas, **uma por comando**: cada etapa das provas
+(a barra da nota, a câmera, os lados da gravidade, o fogo amigo, o FPS, o
+disquete, os créditos). São 16 animações de 4 quadros. Os poderes não têm
+animação própria: valem as poses de sempre.
 
 - **Como entram no jogo:** `IBossFactory` registra toda `frameTag` da folha
   `Animado.json` que não é uma das quatro, com o nome dela.

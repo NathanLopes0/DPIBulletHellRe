@@ -1407,534 +1407,6 @@
     "h": 128
    },
    "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 64.png",
-   "frame": {
-    "x": 0,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 65.png",
-   "frame": {
-    "x": 128,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 66.png",
-   "frame": {
-    "x": 256,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 67.png",
-   "frame": {
-    "x": 384,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 68.png",
-   "frame": {
-    "x": 512,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 69.png",
-   "frame": {
-    "x": 640,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 70.png",
-   "frame": {
-    "x": 768,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 71.png",
-   "frame": {
-    "x": 896,
-    "y": 1024,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 72.png",
-   "frame": {
-    "x": 0,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 73.png",
-   "frame": {
-    "x": 128,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 74.png",
-   "frame": {
-    "x": 256,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 75.png",
-   "frame": {
-    "x": 384,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 76.png",
-   "frame": {
-    "x": 512,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 77.png",
-   "frame": {
-    "x": 640,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 78.png",
-   "frame": {
-    "x": 768,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 79.png",
-   "frame": {
-    "x": 896,
-    "y": 1152,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 80.png",
-   "frame": {
-    "x": 0,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 81.png",
-   "frame": {
-    "x": 128,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 82.png",
-   "frame": {
-    "x": 256,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 83.png",
-   "frame": {
-    "x": 384,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 84.png",
-   "frame": {
-    "x": 512,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 85.png",
-   "frame": {
-    "x": 640,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 86.png",
-   "frame": {
-    "x": 768,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
-  },
-  {
-   "filename": "DPIBHFerreiraAnimado 87.png",
-   "frame": {
-    "x": 896,
-    "y": 1280,
-    "w": 128,
-    "h": 128
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 128
-   },
-   "duration": 125
   }
  ],
  "meta": {
@@ -1944,7 +1416,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 1024,
-   "h": 1408
+   "h": 1024
   },
   "scale": "1",
   "frameTags": [
@@ -1991,93 +1463,57 @@
     "direction": "forward"
    },
    {
-    "name": "Musica",
+    "name": "Camera",
     "from": 28,
     "to": 31,
     "direction": "forward"
    },
    {
-    "name": "Camera",
+    "name": "GravidadeBaixo",
     "from": 32,
     "to": 35,
     "direction": "forward"
    },
    {
-    "name": "Inimigo",
+    "name": "GravidadeEsquerda",
     "from": 36,
     "to": 39,
     "direction": "forward"
    },
    {
-    "name": "GravidadeBaixo",
+    "name": "GravidadeCima",
     "from": 40,
     "to": 43,
     "direction": "forward"
    },
    {
-    "name": "GravidadeEsquerda",
+    "name": "GravidadeDireita",
     "from": 44,
     "to": 47,
     "direction": "forward"
    },
    {
-    "name": "GravidadeCima",
+    "name": "FogoAmigo",
     "from": 48,
     "to": 51,
     "direction": "forward"
    },
    {
-    "name": "GravidadeDireita",
+    "name": "Fps",
     "from": 52,
     "to": 55,
     "direction": "forward"
    },
    {
-    "name": "Inversao",
+    "name": "SaveLoad",
     "from": 56,
     "to": 59,
     "direction": "forward"
    },
    {
-    "name": "FogoAmigo",
+    "name": "Creditos",
     "from": 60,
     "to": 63,
-    "direction": "forward"
-   },
-   {
-    "name": "Fps",
-    "from": 64,
-    "to": 67,
-    "direction": "forward"
-   },
-   {
-    "name": "SaveLoad",
-    "from": 68,
-    "to": 71,
-    "direction": "forward"
-   },
-   {
-    "name": "Hitbox",
-    "from": 72,
-    "to": 75,
-    "direction": "forward"
-   },
-   {
-    "name": "Crash",
-    "from": 76,
-    "to": 79,
-    "direction": "forward"
-   },
-   {
-    "name": "Frota",
-    "from": 80,
-    "to": 83,
-    "direction": "forward"
-   },
-   {
-    "name": "Creditos",
-    "from": 84,
-    "to": 87,
     "direction": "forward"
    }
   ]
