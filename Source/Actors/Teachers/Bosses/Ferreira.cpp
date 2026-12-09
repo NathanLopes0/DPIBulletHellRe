@@ -432,6 +432,19 @@ void Ferreira::Varrer(const float t, const float amplitude, const float periodo)
     mAlvo = Vector2(c.x + c.w * (0.5f + amplitude * Math::Sin(Math::TwoPi * t / periodo)), c.y + 62.0f);
 }
 
+std::string Ferreira::ComandoDaEtapa(const std::string& fase, const float t) const {
+    using PoseDoFerreira::Prova;
+    if (fase == HudHostil::kFase) return PoseDoFerreira::Comando(Prova::Interface, JogosDigitais::Etapa(HudHostil::kDuracoes, t));
+    if (fase == Gravidade::kFase) {
+        const int etapa = JogosDigitais::Etapa(Gravidade::kDuracoes, t);
+        if (etapa < 0 || etapa >= static_cast<int>(mOrdem.size())) return {};
+        return PoseDoFerreira::Comando(Prova::Fisica, etapa, mOrdem[static_cast<size_t>(etapa)]);
+    }
+    if (fase == RegrasTrocadas::kFase) return PoseDoFerreira::Comando(Prova::Regras, JogosDigitais::Etapa(RegrasTrocadas::kDuracoes, t));
+    if (fase == Lancamento::kFase) return PoseDoFerreira::Comando(Prova::Lancamento, JogosDigitais::Etapa(Lancamento::kDuracoes, t));
+    return {};
+}
+
 void Ferreira::OnUpdate(const float deltaTime) {
     if (!mLutaSorteada && !EhClone()) SortearALuta();
     // Antes de qualquer disparo deste quadro: o que morreu no quadro passado e esquecido.
@@ -447,6 +460,7 @@ void Ferreira::OnUpdate(const float deltaTime) {
         Desmontar();
         mFase = fase;
     }
+    mComando = ComandoDaEtapa(fase, t);
     if (!mLinhas && mScene) {
         auto ator = std::make_unique<Actor>(mScene);
         mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);

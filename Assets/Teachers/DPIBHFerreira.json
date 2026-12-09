@@ -1,7 +1,7 @@
 {
  "frames": [
   {
-   "filename": "DPIBHFerreira 0.placeholder",
+   "filename": "DPIBHFerreira 0.png",
    "frame": {
     "x": 0,
     "y": 0,
@@ -20,11 +20,11 @@
     "w": 128,
     "h": 128
    },
-   "duration": 120
+   "duration": 100
   }
  ],
  "meta": {
-  "app": "gerar_ferreira.py",
+  "app": "desenhar_retratos.py",
   "version": "1.0",
   "image": "DPIBHFerreira.png",
   "format": "RGBA8888",

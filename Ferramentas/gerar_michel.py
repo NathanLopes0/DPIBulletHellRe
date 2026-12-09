@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Michel (INF 429 - Visao Computacional,
-optativa) e dos projeteis dele.
+"""O Michel (INF 429 - Visao Computacional, optativa): o retrato e os
+projeteis dele.
 
-Mesmo estilo de cartao dos outros professores: e deliberadamente um
-placeholder, para nao se passar por arte final. Trocar o PNG basta - o json de
-quadro continua valendo.
-
-O MOTIVO DO CARTAO E A CAMERA QUE VE EM CAMADAS: a lente, o filtro 3x3 por
-cima dela e os mapas de features, cada vez menores, saindo de lado.
+O RETRATO e arte final, feito de uma foto, e quem o desenha e
+desenhar_retratos.py; o reflexo do professor do outro lado do furo (um dos
+enfeites) e esse retrato em miniatura. Os projeteis continuam PROVISORIOS, no
+estilo de cartao dos outros: trocar o PNG basta - o json de quadro continua
+valendo.
 
 OS PROJETEIS (Assets/Teachers/Projectiles/DPIBHMichel*), uma folha por assunto:
 
@@ -36,6 +35,10 @@ import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_retratos  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARLITO = os.path.join(RAIZ, "Assets", "Fonts", "Carlito-Regular.ttf")
@@ -86,27 +89,8 @@ def quadro_json(nome, w, h):
 
 
 def michel():
-    """O cartao do professor: a lente, o filtro 3x3 e os mapas de features."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-    # Os mapas de features, cada vez menores, saindo para a direita.
-    for k, (x, y, lado) in enumerate([(70, 20, 40), (84, 30, 28), (96, 38, 18), (106, 43, 10)]):
-        cor = claro(CIANO, 0.15 * k)
-        d.rectangle([x, y, x + lado, y + lado], fill=escuro(CIANO, 0.25 + 0.1 * k), outline=cor)
-    # A lente.
-    d.ellipse([14, 16, 66, 68], fill=(30, 40, 64, 255), outline=TINTA, width=2)
-    d.ellipse([24, 26, 56, 58], fill=(16, 22, 36, 255), outline=claro(CIANO, 0.3), width=2)
-    d.ellipse([34, 36, 46, 48], fill=(8, 10, 18, 255))
-    d.ellipse([28, 29, 35, 36], fill=(220, 240, 255, 200))
-    # O filtro 3x3 por cima, em ambar.
-    for i in range(4):
-        d.line([(22 + 12 * i, 24), (22 + 12 * i, 60)], fill=AMBAR, width=1)
-        d.line([(22, 24 + 12 * i), (58, 24 + 12 * i)], fill=AMBAR, width=1)
-    centrado(d, "INF 429", 64, 92, fonte(12, True), AMBAR)
-    centrado(d, "MICHEL", 64, 106, fonte(11), TINTA)
-    centrado(d, "MaVIlab", 64, 117, fonte(8), claro(CIANO, 0.2))
-    return im
+    """O retrato do professor: a arte final, de desenhar_retratos.py (o cartao ficou para tras)."""
+    return desenhar_retratos.retrato("Michel")
 
 
 # ---- A cena: os objetos e as imagens --------------------------------------------
@@ -374,7 +358,7 @@ if __name__ == "__main__":
     if "--animacoes" in sys.argv:
         print(json.dumps(animacoes(), ensure_ascii=False))
         sys.exit(0)
-    grava(michel(), "DPIBHMichel", "Assets/Teachers")
+    desenhar_retratos.grava("Michel")
     grava_tira([da_cena(n) for n in CENA], "DPIBHMichelCena", SW, SW, len(CENA))
     grava_tira([enfeite(n) for n in ENFEITES], "DPIBHMichelEnfeites", EW, EW, len(ENFEITES))
     grava_tira([tiro(t) for t in TIROS], "DPIBHMichelTiros", TW, TW, len(TIROS))

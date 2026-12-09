@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Goulart (INF 451 - Sistemas Operacionais) e dos projeteis
-dele.
+"""O Goulart (INF 451 - Sistemas Operacionais): o retrato e os projeteis dele.
 
-Mesmo estilo de cartao dos outros professores: e deliberadamente um
-placeholder, para nao se passar por arte final. Trocar o PNG basta - o json de
-quadro continua valendo.
+O RETRATO e arte final, feito de uma foto: quem desenha e desenhar_goulart.py, e
+este script so o grava junto com o resto. As animacoes dele (DPIBHGoulartAnimado)
+saem de animar_professores.py, depois.
 
-O MOTIVO DO CARTAO E O TERMINAL: o professor do sistema operacional e a tela
-de texto com o prompt e a lista de processos.
+OS PROJETEIS continuam PROVISORIOS, no estilo de cartao dos outros gerar_*.py:
+trocar o PNG basta - o json de quadro continua valendo.
 
 OS PROJETEIS (Assets/Teachers/Projectiles/DPIBHGoulart*), uma folha por assunto:
 
@@ -77,30 +76,6 @@ def quadro_json(nome, w, h):
                 "duration": 120}],
             "meta": {"app": "gerar_goulart.py", "version": "1.0", "image": f"{nome}.png",
                      "format": "RGBA8888", "size": {"w": w, "h": h}, "scale": "1"}}
-
-
-def goulart():
-    """O cartao do professor: o terminal, com o prompt e os processos."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-    # A janela do terminal: a barra, os tres botoes e a tela preta.
-    d.rounded_rectangle([14, 14, 113, 84], radius=5, fill=(10, 12, 20, 255), outline=BORDA, width=1)
-    d.rectangle([15, 15, 112, 24], fill=(52, 60, 90, 255))
-    for i, c in enumerate(((255, 110, 100), (255, 200, 90), (130, 230, 140))):
-        d.ellipse([19 + 9 * i, 17, 24 + 9 * i, 22], fill=c + (255,))
-    f = fonte(9, True)
-    d.text((19, 28), "$ ps", font=f, fill=VERDE)
-    d.text((19, 40), "PID  CPU", font=fonte(8), fill=TINTA)
-    linhas = (("1", 0.95, CORES[0]), ("2", 0.40, CORES[1]), ("3", 0.70, CORES[2]))
-    for k, (pid, uso, cor) in enumerate(linhas):
-        y = 51 + 10 * k
-        d.text((22, y - 1), pid, font=fonte(8, True), fill=cor + (255,))
-        d.rectangle([40, y + 1, 40 + int(64 * uso), y + 6], fill=cor + (255,))
-    d.rectangle([20, 78, 25, 81], fill=VERDE)   # o cursor
-    centrado(d, "INF 451", 64, 96, fonte(12, True), AMBAR)
-    centrado(d, "GOULART", 64, 110, fonte(11), TINTA)
-    return im
 
 
 # ---- A fase 1: o escalonador ---------------------------------------------------
@@ -318,7 +293,10 @@ if __name__ == "__main__":
     if "--animacoes" in sys.argv:
         print(json.dumps(animacoes(), ensure_ascii=False))
         sys.exit(0)
-    grava(goulart(), "DPIBHGoulart", "Assets/Teachers")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.dont_write_bytecode = True
+    import desenhar_goulart
+    desenhar_goulart.grava()
     grava_tira([processo(k) for k in range(9)], "DPIBHGoulartProcessos", PW, PH, 9)
     grava_tira([titulo("PRONTOS"), titulo("E/S")], "DPIBHGoulartTitulos", TW, TH, 2)
     grava_tira([tiro(t) for t in TIROS], "DPIBHGoulartTiros", SW, SW, len(TIROS))

@@ -16,6 +16,7 @@
 
 #include "../Boss.h"
 #include "../../../Attacks/JogosDigitais.h"
+#include "../../../Regras/PoseDoFerreira.h"
 #include "../../../Scenes/Battle/ExtrasDaPausa.h"
 
 class BossProjectile;
@@ -70,8 +71,13 @@ public:
     /// de quem so desvia. Ele nunca pausa: os graus dele sao sempre os do professor.
     [[nodiscard]] bool CameraInvertida() const { return mCameraLigada && mMenuDaCamera < 0 && mGrausDaCamera.inverter >= 2; }
     void AoTerminarABatalha() override;
+    /// O nome da animacao do comando da etapa de 'fase' no instante 't' dela.
+    [[nodiscard]] std::string ComandoDaEtapa(const std::string& fase, float t) const;
     /// A pausa de verdade ganha a linha do que ele mexeu (PausaDeVerdade).
     [[nodiscard]] ExtrasDaPausa* Extras() override { return &mPausaDeVerdade; }
+    /// A animacao do comando da etapa de agora (PoseDoFerreira.h); vazia fora das quatro provas.
+    [[nodiscard]] std::string AnimacaoPropria() const override { return mComando; }
+    [[nodiscard]] float RitmoProprio() const override { return PoseDoFerreira::Ritmo(mComando); }
 
 protected:
 
@@ -402,6 +408,8 @@ private:
     void AtualizarChuva(float te, float dt, Plataforma::Lado l, float chao, float pes);
     void AtualizarEsteira(float te, float dt, Plataforma::Lado l, float chao, float pes);
     std::array<Plataforma::Lado, 4> mOrdem{};
+    /// O comando da etapa de agora, so para o desenho (AnimacaoPropria).
+    std::string mComando;
     /// A etapa cuja gravidade ja vale - a virada em que o professor ja pulou para o ceu dela.
     int mVirada = -1;
     struct PilhaViva {

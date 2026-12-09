@@ -41,6 +41,91 @@ Para arte provisória há `Ferramentas/gerar_thiago.py`, que desenha um cartão 
 grava o PNG e o JSON juntos. Copiar e adaptar é mais rápido que escrever o JSON
 na mão.
 
+### As animações do professor na batalha
+
+O professor de **arte final**, aquele que tem corpo inteiro no molde dos outros
+(cabeça, tronco, os dois braços abertos para baixo e as pernas com o vão no meio),
+ganha quatro animações:
+
+| Animação | O que mexe | Quando toca |
+|---|---|---|
+| `Idle` | a respiração: o corpo de cima desce 2 px e volta | parado |
+| `Andando` | o passo: as pernas se revezam e os braços vão ao contrário | quando anda |
+| `Atacando` | os dois braços sobem e voltam, como quem lança as questões | a cada disparo que faz barulho, uma vez, com folga entre um e outro |
+| `Perguntado` | um aceno com a cabeça e uma das mãos levantada | quando a pergunta do aluno chega e ele ouve |
+
+`Perguntado` não pisca, não treme e não muda de cor, para não parecer que o
+professor se machucou.
+
+Elas **não são desenhadas à mão**. `Ferramentas/animar_professores.py` recorta
+as partes do retrato parado e só as desloca, de 2 em 2 px, para manter a grade
+do desenho. A saída é uma folha de 4×4 quadros:
+
+```
+Assets/Teachers/DPIBH<Nome>Animado.png   512x512: Idle 0-3, Andando 4-7, Atacando 8-11, Perguntado 12-15
+Assets/Teachers/DPIBH<Nome>Animado.json
+```
+
+```bash
+python3 Ferramentas/animar_professores.py            # todos os da lista do script
+python3 Ferramentas/animar_professores.py Goulart    # só um
+```
+
+- **Quando rodar:** ao desenhar um professor novo de arte final, ponha o nome
+  dele na lista `PROFESSORES` do script e rode. Ao mexer no retrato de alguém,
+  rode de novo, senão a batalha mostra o desenho antigo.
+- **O quadro 0 é sempre o retrato:** a folha começa igual ao `DPIBH<Nome>.png`.
+- **Quem fica de fora:** cartões e arte provisória não têm corpo para mexer.
+  Sem a folha `Animado`, `IBossFactory` usa o retrato parado, como sempre.
+- **Qual animação toca:** quem escolhe é `Source/Regras/PoseDoProfessor.h`.
+  É só enfeite: não muda colisão, tiro nem sorteio, e a linha de base continua
+  a mesma.
+- **Menus:** mostram o retrato de um quadro só, e não a folha animada.
+
+### Animações a mais: o Ferreira
+
+O Ferreira (INF 216) não é recortado do retrato. `Ferramentas/desenhar_ferreira.py`
+monta um boneco em camadas (cabeça, tronco, pernas, braços) e desenha cada pose
+com o objeto na mão e os efeitos em volta. A folha dele tem as quatro animações
+de todo professor e, depois delas, **uma por comando**: cada etapa das quatro
+provas (a barra da nota, a guitarra, a câmera, os lados da gravidade, o FPS, o
+disquete, a hitbox, a travada, a frota, os créditos). São 22 animações de
+4 quadros.
+
+- **Como entram no jogo:** `IBossFactory` registra toda `frameTag` da folha
+  `Animado.json` que não é uma das quatro, com o nome dela.
+- **Qual toca:** `Source/Regras/PoseDoFerreira.h` dá o nome do comando pela
+  prova e a etapa; o chefe o devolve em `Boss::AnimacaoPropria()`. Ela vale no
+  lugar de parado, andando e atacando; quando o aluno pergunta, volta a pose
+  `Perguntado`. Fora das provas, valem as poses de sempre.
+- **Um outro chefe** pode fazer o mesmo: ponha as `frameTags` novas na folha e
+  sobrescreva `AnimacaoPropria()` e `RitmoProprio()`.
+- **Gorro de Natal:** nada de efeito acima da cabeça nas linhas de cima do
+  quadro. O gorro procura a primeira linha opaca do desenho.
+
+### Retratos feitos a partir de foto
+
+| Professores | Script | Molde |
+|---|---|---|
+| Goulart | `Ferramentas/desenhar_goulart.py` | Luizinho |
+| Thiago, Michel, Hugo, Sabrina, Vladimir, Vitor e Daniel | `Ferramentas/desenhar_retratos.py` | Arroyo |
+
+Esses retratos são arte final. Em cima do molde vem o que é de cada um:
+cabelo, barba, boca e as cores da roupa.
+
+- **Como é escrito:** em `desenhar_retratos.py` cada rosto é um desenho de
+  texto na grade de 2×2 do molde. Cada letra é uma cor, `.` mantém o pixel do
+  molde e espaço apaga o pixel.
+- **Os `gerar_*.py`:** o `gerar_<nome>.py` de cada um chama esses scripts para
+  o retrato, então rodar um ou o outro dá o mesmo resultado. Os projéteis desses
+  professores continuam provisórios.
+- **Cabelo comprido:** o que desce ao lado dos braços (o da Maria Lúcia, o da
+  Sabrina) fica parado com a cabeça. O script o separa do braço pelas cores. O
+  rabo de cavalo do Hugo é uma camada à parte, que passa por trás da cabeça e
+  balança.
+- **Depois de mexer num retrato:** rode `animar_professores.py` de novo, como
+  explicado acima.
+
 > **O quadro é o quadro, não a textura.** `GetSpriteWidth()` devolve a largura de
 > **um quadro** (64 numa folha de 128 com dois quadros), e é esse número que o
 > raio do colisor usa. Já custou uma hitbox do dobro do tamanho.

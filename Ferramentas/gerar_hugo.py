@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Hugo (TCC - Trabalho de Conclusao de Curso).
+"""O Hugo (TCC - Trabalho de Conclusao de Curso): o retrato e os projeteis.
 
-O Hugo nao tem arte no repositorio: este script desenha o cartao dele e a folha
-de projeteis, no estilo de placeholder dos outros gerar_*.py. Trocar os PNG
-basta - os json de quadro continuam valendo.
+O RETRATO e arte final, feito de uma foto, e quem o desenha e
+desenhar_retratos.py; este script so o grava junto com o resto. Os projeteis
+continuam PROVISORIOS, no estilo de placeholder dos outros gerar_*.py: trocar os
+PNG basta - os json de quadro continuam valendo.
 
     Hugo        o cartao do professor: o capelo da formatura em cima de uma
                 monografia encadernada.
@@ -16,7 +17,11 @@ basta - os json de quadro continuam valendo.
                 pelo projetil que o aluno ja enfrentou.
 """
 from PIL import Image, ImageDraw, ImageFont
-import json, os
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_retratos  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,25 +61,8 @@ def quadro_json(nome, w, h, quadros=1, lado=None):
 
 
 def hugo():
-    """O cartao do professor: o capelo em cima da monografia."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-
-    # A MONOGRAFIA: o volume deitado, capa azul e lombada dourada.
-    d.rectangle([28, 58, 100, 84], fill=CAPA, outline=PRETO)
-    d.rectangle([28, 58, 36, 84], fill=CAPA_CLARA, outline=PRETO)
-    d.rectangle([36, 82, 100, 86], fill=PAPEL, outline=PRETO)
-    d.text((54, 64), "TCC", fill=DOURADO)
-
-    # O CAPELO: o quadrado do topo, a copa e a borla.
-    d.polygon([(64, 22), (100, 34), (64, 46), (28, 34)], fill=PRETO)
-    d.rectangle([48, 38, 80, 52], fill=PRETO)
-    d.line([96, 35, 98, 52], fill=DOURADO, width=2)
-    d.ellipse([95, 50, 101, 56], fill=DOURADO)
-
-    d.text((48, 98), "HUGO", fill=TINTA)
-    return im
+    """O retrato do professor: a arte final, de desenhar_retratos.py (o cartao ficou para tras)."""
+    return desenhar_retratos.retrato("Hugo")
 
 
 def pagina():
@@ -291,6 +279,6 @@ def grava(im, nome, pasta, quadros=1, lado=None):
 
 
 if __name__ == "__main__":
-    grava(hugo(), "DPIBHHugo", "Assets/Teachers")
+    desenhar_retratos.grava("Hugo")
     f, n = folha()
     grava(f, "DPIBHHugoTcc", "Assets/Teachers/Projectiles", quadros=n, lado=32)

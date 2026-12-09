@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Thiago (INF 220) e do projetil dele.
+"""O Thiago (INF 220): o retrato e os projeteis dele.
 
-Segue o mesmo estilo de cartao que o DPIBHJulio.png ja usa no repositorio: e
-deliberadamente um placeholder, para nao se passar por arte final. Quando o
-sprite de verdade existir, basta trocar o PNG - o json de quadro continua valendo.
+O RETRATO e arte final, feito de uma foto, e quem o desenha e
+desenhar_retratos.py. Os projeteis continuam PROVISORIOS, no estilo de cartao:
+trocar o PNG basta - o json de quadro continua valendo.
 """
 from PIL import Image, ImageDraw
 import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_retratos  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -34,22 +38,8 @@ def quadro_json(nome, w, h):
 
 
 def thiago():
-    """O cartao do professor: uma tabela de 3x3 com a primeira linha realcada."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-
-    # A tabela, com cabecalho - o icone que diz "banco de dados" sem escrever.
-    x0, y0, cw, ch, cols, rows = 24, 26, 27, 16, 3, 3
-    for r in range(rows):
-        for c in range(cols):
-            x, y = x0 + c * cw, y0 + r * ch
-            d.rectangle([x, y, x + cw - 3, y + ch - 3],
-                        fill=CABECALHO if r == 0 else CELULA,
-                        outline=(40, 52, 70, 255))
-
-    d.text((40, 92), "THIAGO", fill=TINTA)
-    return im
+    """O retrato do professor: a arte final, de desenhar_retratos.py (o cartao ficou para tras)."""
+    return desenhar_retratos.retrato("Thiago")
 
 
 def celula():
@@ -257,7 +247,7 @@ def grava_folha(im, nome, pasta, largo, alto, quadros):
 
 
 if __name__ == "__main__":
-    grava(thiago(), "DPIBHThiago", "Assets/Teachers")
+    desenhar_retratos.grava("Thiago")
     grava(celula(), "DPIBHThiagoCelula", "Assets/Teachers/Projectiles")
     folha, n = dados()
     grava_folha(folha, "DPIBHThiagoDados", "Assets/Teachers/Projectiles", LARGO, ALTO, n)

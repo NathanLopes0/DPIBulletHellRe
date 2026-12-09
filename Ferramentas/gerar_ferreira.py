@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Lucas Ferreira (INF 216 - Projeto e Implementacao de Jogos Digitais, a
-optativa secreta): o cartao do professor e as folhas dos projeteis das quatro provas.
+"""Arte do Lucas Ferreira (INF 216 - Projeto e Implementacao de Jogos Digitais, a optativa
+secreta): o retrato e a folha animada do professor (os de Ferramentas/desenhar_ferreira.py, com uma
+animacao por comando) e as folhas dos projeteis das quatro provas.
 
     python3 Ferramentas/gerar_ferreira.py              # grava os PNG e os JSON em Assets/
     python3 Ferramentas/gerar_ferreira.py --so Notas   # so as folhas nomeadas (virgula entre elas)
@@ -11,7 +12,9 @@ inimigo sem textura (o xadrez magenta e preto da arte que nao carregou), os boto
 a moeda, o disquete do save, as caixas de colisao do jogo de plataforma. A barra da nota nao tem
 folha: no campo, ela e a da HUD, de verdade.
 
-  DPIBHFerreira          128x128   o cartao: o controle, o coracao de pixel e a barra de nota
+  DPIBHFerreira          128x128   o retrato (desenhar_ferreira.py)
+  DPIBHFerreiraAnimado   128x128   a folha animada: as quatro poses de todo professor e um comando
+                                   por etapa das provas (PoseDoFerreira.h)
   DPIBHFerreiraTiros      20x20    Tiro Moeda Seu Vazio Fragmento SemDt ComDt (o vermelho feito sem
                                    deltaTime e o azul com ele, os dois do FPS)
   DPIBHFerreiraFisica     28x28    Caixa Espinho Lanca Bloco Fagulha Vazia (a plataforma; a Vazia
@@ -34,12 +37,13 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import desenhar_ferreira  # noqa: E402
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARLITO = os.path.join(RAIZ, "Assets", "Fonts", "Carlito-Regular.ttf")
 SAIRA = os.path.join(RAIZ, "Assets", "Fonts", "SairaSemiCondensed-SemiBold.ttf")
 
-CARTAO = (24, 20, 44, 255)
-BORDA = (255, 110, 200, 255)
 TINTA = (236, 240, 250, 255)
 TRACO = (12, 12, 22, 255)
 AMBAR = (255, 205, 90, 255)
@@ -83,35 +87,9 @@ def pixels(d, mapa, x0, y0, lado, cores):
                 d.rectangle([x0 + i * lado, y0 + j * lado, x0 + (i + 1) * lado - 1, y0 + (j + 1) * lado - 1], fill=cores[ch])
 
 
-CORACAO = [".##.##.",
-           "#######",
-           "#######",
-           ".#####.",
-           "..###..",
-           "...#..."]
-
-
 def ferreira():
-    """O cartao do professor: um controle, um coracao de pixel e uma barra de nota pela metade."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-    # O controle.
-    d.rounded_rectangle([22, 26, 106, 66], radius=14, fill=(52, 48, 84, 255), outline=(150, 140, 210, 255), width=2)
-    d.rectangle([34, 42, 50, 48], fill=TINTA)
-    d.rectangle([39, 37, 45, 53], fill=TINTA)
-    for cx, cy, cor in ((84, 38, VERDE), (94, 46, VERMELHO), (74, 46, (110, 170, 255)), (84, 54, AMARELO)):
-        d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=cheia(cor), outline=TRACO)
-    d.rectangle([58, 50, 62, 53], fill=(150, 140, 210, 255))
-    d.rectangle([66, 50, 70, 53], fill=(150, 140, 210, 255))
-    # O coracao de pixel e a barra de nota.
-    pixels(d, CORACAO, 16, 72, 2, {"#": cheia(VERMELHO)})
-    d.rectangle([36, 74, 110, 82], fill=(10, 10, 20, 255), outline=(200, 200, 220, 255))
-    d.rectangle([38, 76, 80, 80], fill=cheia(AMARELO))
-    centrado(d, "INF 216", 64, 95, fonte(12, True), AMBAR)
-    centrado(d, "L. FERREIRA", 64, 108, fonte(11), TINTA)
-    centrado(d, "Jogos Digitais", 64, 118, fonte(8), claro(BORDA, 0.2))
-    return im
+    """O retrato do professor, o boneco de Ferramentas/desenhar_ferreira.py."""
+    return desenhar_ferreira.retrato()
 
 
 # ---- Os tiros (20 x 20) -------------------------------------------------------------
@@ -428,14 +406,6 @@ def grava_tira(quadros, nome, w, h, colunas):
     print(f"  Assets/Teachers/Projectiles/{nome}.png  {f.width}x{f.height}  ({len(quadros)} quadro(s))")
 
 
-def grava(im, nome, pasta):
-    destino = os.path.join(RAIZ, pasta)
-    im.save(os.path.join(destino, nome + ".png"))
-    with open(os.path.join(destino, nome + ".json"), "w", encoding="utf-8") as f:
-        json.dump(quadro_json(nome, im.width, im.height), f, indent=1)
-    print(f"  {pasta}/{nome}.png  {im.width}x{im.height}")
-
-
 def animacoes():
     return {
         "Tiros": {nome: [i] for i, nome in enumerate(TIROS)},
@@ -451,7 +421,7 @@ def animacoes():
 
 
 FOLHAS = {
-    "Cartao": lambda: grava(ferreira(), "DPIBHFerreira", "Assets/Teachers"),
+    "Cartao": lambda: desenhar_ferreira.grava(),
     "Tiros": lambda: grava_tira([tiro(n) for n in TIROS], "DPIBHFerreiraTiros", TW, TW, len(TIROS)),
     "Fisica": lambda: grava_tira([fisica(n) for n in FISICA], "DPIBHFerreiraFisica", FW, FW, len(FISICA)),
     "Inimigo": lambda: grava_tira([inimigo(n) for n in INIMIGO], "DPIBHFerreiraInimigo", IW, IW, len(INIMIGO)),

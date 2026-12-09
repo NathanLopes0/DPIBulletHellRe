@@ -32,6 +32,8 @@ public:
     void SetIsPaused(bool pause) { mIsPaused = pause; }
 
     void AddAnimation(const std::string& name, const std::vector<int>& images);
+    /// Se a folha tem uma animacao com esse nome (AddAnimation).
+    [[nodiscard]] bool TemAnimacao(const std::string& name) const { return mAnimations.count(name) > 0; }
 
     /// Troca a folha de sprites desta componente.
     void LoadSpriteSheet(const std::string& texturePath, const std::string& dataPath);

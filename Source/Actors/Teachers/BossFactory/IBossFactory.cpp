@@ -5,6 +5,8 @@
 #include "IBossFactory.h"
 
 #include <SDL_log.h>
+#include <fstream>
+#include <sstream>
 
 #include "../Boss.h"
 #include "../../../Attacks/FasesDeAtaqueArquivo.h"
@@ -14,6 +16,8 @@
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Motor/CaminhosArquivo.h"
 #include "../../../Motor/Game.h"
+#include "../../../Motor/JsonDeDados.h"
+#include "../../../Regras/PoseDoProfessor.h"
 
 IBossFactory::IBossFactory(Game* game) : mGame(game) {
 }
@@ -34,11 +38,45 @@ std::unique_ptr<Boss> IBossFactory::CreateBoss(Scene *scene) {
 
 void IBossFactory::ConfigureComponents(Boss* boss) {
 
-    // O desenho: o cartao do professor, parado no primeiro quadro.
+    // O desenho: a folha animada do professor, quando ele tem uma (Ferramentas/animar_professores.py) -
+    // parado, andando, atacando e ouvindo as perguntas, escolhidos por PoseDoProfessor.h -; sem ela, o cartao
+    // parado no primeiro quadro. O retrato de sempre continua sendo o dos menus.
+    const std::string animada = Caminhos::Asset(Retrato() + "Animado.json");
+    const bool temAnimacao = std::ifstream(animada).good();
     auto drawComp = boss->AddComponent<DrawAnimatedComponent>(
-        Caminhos::Asset(Retrato() + ".png"),
-        Caminhos::Asset(Retrato() + ".json"));
-    drawComp->AddAnimation("Idle", {0});
+        Caminhos::Asset(Retrato() + (temAnimacao ? "Animado.png" : ".png")),
+        temAnimacao ? animada : Caminhos::Asset(Retrato() + ".json"));
+    if (temAnimacao) {
+        for (const auto a : {PoseDoProfessor::Animacao::Parado, PoseDoProfessor::Animacao::Andando, PoseDoProfessor::Animacao::Atacando,
+                             PoseDoProfessor::Animacao::Perguntado}) {
+            std::vector<int> quadros;
+            for (int i = 0; i < PoseDoProfessor::kQuadros; ++i) quadros.push_back(PoseDoProfessor::PrimeiroQuadro(a) + i);
+            drawComp->AddAnimation(PoseDoProfessor::Nome(a), quadros);
+        }
+        // As animacoes a mais da folha - as do Ferreira, uma por comando (Ferramentas/desenhar_ferreira.py):
+        // toda frameTag que nao e uma das quatro vira uma animacao com o nome dela.
+        std::stringstream texto;
+        texto << std::ifstream(animada).rdbuf();
+        try {
+            const auto folha = LerJsonDeDados(texto.str());
+            if (folha.contains("meta") && folha["meta"].contains("frameTags")) {
+                for (const auto& tag : folha["meta"]["frameTags"]) {
+                    const std::string nome = tag.value("name", std::string());
+                    const int de = tag.value("from", 0), ate = tag.value("to", -1);
+                    if (nome.empty() || ate < de || drawComp->TemAnimacao(nome)) continue;
+                    std::vector<int> quadros;
+                    for (int i = de; i <= ate; ++i) quadros.push_back(i);
+                    drawComp->AddAnimation(nome, quadros);
+                }
+            }
+        } catch (const std::exception& e) {
+            SDL_Log("FABRICA: as animacoes de \"%s\" nao foram lidas: %s", animada.c_str(), e.what());
+        }
+        drawComp->SetAnimFPS(PoseDoProfessor::Ritmo(PoseDoProfessor::Animacao::Parado));
+        boss->LigarPoses();
+    } else {
+        drawComp->AddAnimation("Idle", {0});
+    }
     drawComp->SetAnimation("Idle");
 
     // O colisor, do tamanho do desenho.

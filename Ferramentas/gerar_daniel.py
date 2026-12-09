@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Daniel (INF 425 - Ciencia de Dados, optativa) e dos
-projeteis dele.
+"""O Daniel (INF 425 - Ciencia de Dados, optativa): o retrato e os projeteis.
 
-Mesmo estilo de cartao dos outros professores: e deliberadamente um
-placeholder, para nao se passar por arte final. Trocar o PNG basta - o json de
-quadro continua valendo.
-
-O MOTIVO DO CARTAO E O GRAFICO DE DISPERSAO: tres grupos de pontos coloridos e
-a fronteira de decisao tracejada entre eles.
+O RETRATO e arte final, feito de uma foto, e quem o desenha e
+desenhar_retratos.py; este script so o grava junto com o resto. O motivo
+do antigo cartao provisorio (o grafico de dispersao) virou a estampa da
+camiseta. Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
+gerar_*.py: trocar os PNG basta - os json de quadro continuam valendo.
 
 OS PROJETEIS (Assets/Teachers/Projectiles/DPIBHDaniel*), uma folha por assunto:
 
@@ -36,6 +34,10 @@ import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_retratos  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARLITO = os.path.join(RAIZ, "Assets", "Fonts", "Carlito-Regular.ttf")
@@ -87,29 +89,8 @@ def quadro_json(nome, w, h):
 
 
 def daniel():
-    """O cartao do professor: o grafico de dispersao com tres grupos e a fronteira."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-    # Os eixos.
-    d.line([(18, 14), (18, 84), (112, 84)], fill=TINTA, width=1)
-    for k in range(4):
-        d.line([(18 + 24 * (k + 1), 84), (18 + 24 * (k + 1), 86)], fill=TINTA)
-        d.line([(16, 84 - 17 * (k + 1)), (18, 84 - 17 * (k + 1))], fill=TINTA)
-    # Tres grupos de pontos, cada um na cor da especie.
-    grupos = [((40, 64), CORES[0]), ((86, 66), CORES[1]), ((64, 32), CORES[2])]
-    desvios = [(-7, -3), (5, 4), (-2, 7), (8, -6), (0, 0), (-6, 6), (6, 1), (2, -8)]
-    for (cx, cy), cor in grupos:
-        for dx, dy in desvios:
-            x, y = cx + dx, cy + dy
-            d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=cor + (255,), outline=escuro(cor))
-    # A fronteira de decisao, tracejada.
-    for k in range(9):
-        x0 = 22 + 10 * k
-        d.line([(x0, 18 + 7 * k), (x0 + 5, 18 + 7 * k + 3)], fill=AMBAR, width=2)
-    centrado(d, "INF 425", 64, 98, fonte(12, True), AMBAR)
-    centrado(d, "DANIEL", 64, 111, fonte(11), TINTA)
-    return im
+    """O retrato do professor: a arte final, de desenhar_retratos.py (o cartao ficou para tras)."""
+    return desenhar_retratos.retrato("Daniel")
 
 
 # ---- Os dados: os monstrinhos ---------------------------------------------------
@@ -335,7 +316,7 @@ if __name__ == "__main__":
     if "--animacoes" in sys.argv:
         print(json.dumps(animacoes(), ensure_ascii=False))
         sys.exit(0)
-    grava(daniel(), "DPIBHDaniel", "Assets/Teachers")
+    desenhar_retratos.grava("Daniel")
     grava_tira([dado(n) for n in DADOS], "DPIBHDanielDados", DW, DW, len(DADOS))
     grava_tira([fonte_de_dados(q) for q in FONTES], "DPIBHDanielFontes", FW, FH, len(FONTES))
     grava_tira([centroide(k) for k in range(len(CORES))], "DPIBHDanielCentroides", CW, CW, len(CORES))
