@@ -59,16 +59,40 @@ namespace {
 
     SDL_Color ComAlfa(SDL_Color c, const Uint8 a) { c.a = a; return c; }
 
-    // A fase 2: o roteador e o grafico do cwnd.
-    constexpr SDL_Color kMolduraDoRoteador{90, 140, 220, 240};
-    constexpr SDL_Color kFundoDoRoteador{18, 28, 52, 230};
-    constexpr SDL_Color kTintaDoRoteador{200, 222, 255, 255};
-    constexpr SDL_Color kMolduraDoGrafico{100, 120, 165, 190};
-    constexpr SDL_Color kFundoDoGrafico{14, 18, 30, 170};
-    constexpr SDL_Color kEixoDoGrafico{120, 130, 160, 200};
-    constexpr SDL_Color kCorDaCapacidade{230, 92, 92, 220};
-    constexpr SDL_Color kCorDaSerra{250, 190, 70, 255};
-    constexpr int kAlturaDaCaixaDoRoteador = 30;
+    // As correntes: o ferro nas cores de Ferramentas/gerar_vitor.py (COR_ELO e COR_ELO_ESCURO), a chapa
+    // do canto onde ela esta presa, e a mira tracejada do aviso.
+    constexpr SDL_Color kElo{186, 192, 208, 255};
+    constexpr SDL_Color kEloEscuro{120, 128, 148, 255};
+    constexpr SDL_Color kChapaDaCorrente{60, 66, 82, 235};
+    constexpr SDL_Color kMiraDaCorrente{235, 96, 96, 220};
+    constexpr float kMeiaChapa = 7.0f;
+
+    // A fase 2: a thread fora do processador escurece - ela e os tiros dela -, a bloqueada fica
+    // vermelha, e o buffer.
+    constexpr float kApagada = 0.5f;
+    constexpr float kTintaDaCopia = 0.4f;
+    constexpr SDL_Color kBranco{255, 255, 255, 255};
+    constexpr SDL_Color kBloqueada{235, 96, 96, 255};
+    constexpr SDL_Color kFundoDaBloqueada{70, 24, 28, 235};
+    constexpr SDL_Color kCaixaDoBuffer{150, 160, 190, 210};
+    constexpr SDL_Color kMolduraDoBuffer{150, 160, 190, 230};
+    constexpr SDL_Color kTintaDoBuffer{220, 228, 245, 255};
+
+    /// O desenho na cor 'cor' (o tanto 'quanto' dela, de 0 a 1), e escurecido se 'apagado'.
+    void Tingir(DrawAnimatedComponent* d, const SDL_Color cor, const float quanto, const bool apagado) {
+        if (!d) return;
+        const float luz = apagado ? kApagada : 1.0f;
+        const auto canal = [quanto, luz](const Uint8 c) {
+            const float tinta = 255.0f + (static_cast<float>(c) - 255.0f) * quanto;
+            return static_cast<Uint8>(std::clamp(tinta * luz, 0.0f, 255.0f));
+        };
+        d->SetColor(canal(cor.r), canal(cor.g), canal(cor.b));
+    }
+
+    float Suave(const float u) {
+        const float v = std::clamp(u, 0.0f, 1.0f);
+        return v * v * (3.0f - 2.0f * v);
+    }
 
     // A final: a mesa, os filosofos conforme o que fazem, e as esperas.
     constexpr SDL_Color kCorDaMesa{186, 130, 80, 230};
@@ -112,12 +136,12 @@ void Vitor::AoTerminarABatalha() {
     if (mSecao) mSecao->Mostrar(false);
     if (mCodigoDaSecao) mCodigoDaSecao->Mostrar(false);
     for (const Thread& th : mThreads) if (th.nome) th.nome->Mostrar(false);
-    if (mFilaDoRoteador) mFilaDoRoteador->Mostrar(false);
-    if (mQuadroDoGrafico) mQuadroDoGrafico->Mostrar(false);
-    if (mNomeDoGrafico) mNomeDoGrafico->Mostrar(false);
+    for (const Fio& fio : mFios) if (fio.nome) fio.nome->Mostrar(false);
+    if (mNomeDoBuffer) mNomeDoBuffer->Mostrar(false);
     for (EtiquetaDeCodigo* nome : mNomesDosFilosofos) if (nome) nome->Mostrar(false);
     for (EtiquetaDeCodigo* nome : mNomesDosProcessos) if (nome) nome->Mostrar(false);
     if (mLinhas) mLinhas->Limpar();
+    if (mLinhasPorCima) mLinhasPorCima->Limpar();
 }
 
 std::vector<BossProjectile*> Vitor::DispararEm(const char* gatilho, const Vector2 onde, const int quantos,
@@ -138,6 +162,193 @@ void Vitor::AcompanharOAluno(const float deltaTime) {
     }
     mUltimaDoAluno = agora;
     mViuOAluno = true;
+}
+
+// As correntes: nas fases 1 e 2, dos quatro cantos.
+
+bool Vitor::AlunoLivre(const int i) const {
+    if (!Batalha() || i < 0) return false;
+    const auto& alunos = Batalha()->Jogadores();
+    if (i >= static_cast<int>(alunos.size())) return false;
+    const Player* aluno = alunos[static_cast<size_t>(i)];
+    return aluno && !aluno->EstaAcorrentado();
+}
+
+int Vitor::AlunoLivreMaisPerto(const Correntes::Ponto de) const {
+    if (!Batalha()) return -1;
+    const auto& alunos = Batalha()->Jogadores();
+    int melhor = -1;
+    float menor = std::numeric_limits<float>::max();
+    for (size_t i = 0; i < alunos.size(); ++i) {
+        if (!AlunoLivre(static_cast<int>(i))) continue;
+        const float d = (alunos[i]->GetPosition() - Vector2(de.x, de.y)).LengthSq();
+        if (d < menor) {
+            menor = d;
+            melhor = static_cast<int>(i);
+        }
+    }
+    return melhor;
+}
+
+void Vitor::ComecarRajada(const float agora) {
+    const Correntes::Rajada r = Correntes::SortearRajada(Acaso(kAcasoDasCorrentes), mDegrauDasCorrentes);
+    if (!Correntes::CabeNaFase(r, agora, Fase::kDuracao)) {
+        // Nao cabe: a fase acaba sem outra rajada.
+        mProximaRajada = std::numeric_limits<float>::max();
+        return;
+    }
+    const SDL_FRect f = Campo();
+    const Correntes::Campo campo{f.x, f.y, f.w, f.h};
+    for (int k = 0; k < Correntes::kCantos; ++k) {
+        mCorrentes.push_back({Correntes::Nova(r, k, mDegrauDasCorrentes, campo), nullptr, false});
+    }
+    mRajadaSaindo = true;
+}
+
+void Vitor::AtualizarCorrentes(const float deltaTime) {
+    if (EhClone()) return;
+    const auto* fsm = GetComponent<FSMComponent>();
+    if (!fsm) return;
+    const std::string fase = fsm->GetStateName();
+    const float agora = fsm->GetStateTime();
+    const bool aqui = Correntes::FaseDasCorrentes(fase);
+    const SDL_FRect f = Campo();
+    const Correntes::Campo campo{f.x, f.y, f.w, f.h};
+    const std::vector<Player*> alunos = Batalha() ? Batalha()->Jogadores() : std::vector<Player*>{};
+    const auto existe = [&alunos](const int i) {
+        return i >= 0 && i < static_cast<int>(alunos.size()) && alunos[static_cast<size_t>(i)];
+    };
+    const auto onde = [&alunos](const int i) {
+        const Vector2 p = alunos[static_cast<size_t>(i)]->GetPosition();
+        return Correntes::Ponto{p.x, p.y};
+    };
+
+    // A fase mudou: o degrau do modo, e quando sai a primeira rajada. Fora das fases delas, a rajada
+    // que ainda nao saiu desiste - a que ja saiu termina o que comecou.
+    if (fase != mFaseDasCorrentes) {
+        mFaseDasCorrentes = fase;
+        mDegrauDasCorrentes = Correntes::DegrauDo(NivelDeDificuldade());
+        mProximaRajada = mDegrauDasCorrentes.primeira +
+                         Acaso(kAcasoDasCorrentes).Real(0.0f, Correntes::kFolgaDaPrimeira);
+        if (!aqui) {
+            for (CorrenteEmCampo& e : mCorrentes) if (!Correntes::Saiu(e.c)) Correntes::Recolher(e.c);
+        }
+    }
+
+    // A ponta que sumiu avancando: se alguem esta acorrentado ali perto, ela pegou (Colisoes acorrenta
+    // quem ela acerta); se nao, a corrente quebrou e volta sem ela.
+    bool pegou = false;
+    for (CorrenteEmCampo& e : mCorrentes) {
+        if (!e.ponta || Vivo(e.ponta)) continue;
+        e.ponta = nullptr;
+        // Sem a ponta, a que ainda avisava desiste.
+        if (e.c.estado == Correntes::Estado::Avisando) Correntes::Recolher(e.c);
+        if (e.c.estado != Correntes::Estado::Avancando) continue;
+        int quem = -1;
+        float menor = Correntes::kPegaAte;
+        for (int i = 0; i < static_cast<int>(alunos.size()); ++i) {
+            if (!existe(i) || !alunos[static_cast<size_t>(i)]->EstaAcorrentado()) continue;
+            const Correntes::Ponto p = onde(i);
+            const float d = std::hypot(p.x - e.c.ponta.x, p.y - e.c.ponta.y);
+            if (d < menor) {
+                menor = d;
+                quem = i;
+            }
+        }
+        if (quem >= 0) {
+            Correntes::Prender(e.c, quem, Correntes::Tornozelo(onde(quem)));
+            pegou = true;
+        } else {
+            Correntes::Recolher(e.c);
+        }
+    }
+    // O aluno sozinho e preso nao leva o resto da rajada: as que ainda nao sairam desistem. Na dupla,
+    // elas vao atras do outro (logo abaixo).
+    if (pegou && AlunoLivreMaisPerto(Correntes::Ponto{}) < 0) {
+        for (CorrenteEmCampo& e : mCorrentes) if (!Correntes::Saiu(e.c)) Correntes::Recolher(e.c);
+    }
+
+    for (CorrenteEmCampo& e : mCorrentes) {
+        Correntes::Corrente& c = e.c;
+        // Presa enquanto o aluno esta acorrentado; solto, ela volta para o canto.
+        if (c.estado == Correntes::Estado::Presa) {
+            if (existe(c.aluno) && alunos[static_cast<size_t>(c.aluno)]->EstaAcorrentado()) {
+                Correntes::Puxar(c, Correntes::Tornozelo(onde(c.aluno)));
+            } else {
+                Correntes::Recolher(c);
+            }
+        }
+        // A que ainda nao saiu mira o aluno livre mais perto do canto dela; ninguem livre, desiste.
+        if (!Correntes::Saiu(c) && !AlunoLivre(c.aluno)) {
+            c.aluno = AlunoLivreMaisPerto(c.de);
+            if (c.aluno < 0) Correntes::Recolher(c);
+        }
+        Correntes::Avancar(c, deltaTime, existe(c.aluno) ? onde(c.aluno) : c.mira, mDegrauDasCorrentes, campo);
+
+        // A ponta nasce quando a corrente aparece, e acompanha o desenho. So machuca avancando.
+        if (!e.teveAPonta && c.estado == Correntes::Estado::Avisando) {
+            e.teveAPonta = true;
+            const auto criadas = DispararEm(Correntes::kGatilhoDaCorrente, Vector2(c.ponta.x, c.ponta.y), 1);
+            if (!criadas.empty()) e.ponta = criadas.front();
+        }
+        if (!e.ponta) continue;
+        if (!Correntes::Aparece(c)) {
+            e.ponta->Kill();
+            e.ponta = nullptr;
+            continue;
+        }
+        e.ponta->SetPosition(Vector2(c.ponta.x, c.ponta.y));
+        e.ponta->RenovarTempoDeVida();
+        const bool machuca = Correntes::Machuca(c);
+        e.ponta->DefinirEnfeite(!machuca);
+        const Vector2 rumo(c.alvo.x - c.de.x, c.alvo.y - c.de.y);
+        if (machuca && rumo.LengthSq() > 0.0f) {
+            Andar(e.ponta, Vector2::Normalize(rumo) * mDegrauDasCorrentes.velocidade);
+        } else {
+            Parar(e.ponta);
+        }
+    }
+    mCorrentes.erase(std::remove_if(mCorrentes.begin(), mCorrentes.end(),
+                                    [](const CorrenteEmCampo& e) { return e.c.estado == Correntes::Estado::Acabou; }),
+                     mCorrentes.end());
+
+    // A rajada acabou de sair: a seguinte vem depois de um intervalo sorteado.
+    const bool saindo = std::any_of(mCorrentes.begin(), mCorrentes.end(),
+                                    [](const CorrenteEmCampo& e) { return !Correntes::Saiu(e.c); });
+    if (mRajadaSaindo && !saindo) {
+        mProximaRajada = agora + Correntes::EntreRajadas(Acaso(kAcasoDasCorrentes), mDegrauDasCorrentes);
+    }
+    mRajadaSaindo = saindo;
+    if (aqui && !saindo && agora >= mProximaRajada && AlunoLivreMaisPerto(Correntes::Ponto{}) >= 0) {
+        ComecarRajada(agora);
+    }
+}
+
+void Vitor::DesenharCorrentes() {
+    if (!mLinhas) return;
+    const auto riscar = [this](const std::vector<Correntes::Traco>& tracos, const SDL_Color escuro,
+                               const SDL_Color claro) {
+        for (const Correntes::Traco& t : tracos) {
+            mLinhas->Acrescentar(Vector2(t.de.x, t.de.y), Vector2(t.ate.x, t.ate.y), t.claro ? claro : escuro);
+        }
+    };
+    for (const CorrenteEmCampo& e : mCorrentes) {
+        const Correntes::Corrente& c = e.c;
+        if (!Correntes::Aparece(c)) continue;
+        // A chapa do canto, onde a corrente esta presa.
+        mLinhas->Preencher(Vector2(c.de.x - kMeiaChapa, c.de.y - kMeiaChapa),
+                           Vector2(c.de.x + kMeiaChapa, c.de.y + kMeiaChapa), kChapaDaCorrente);
+        if (c.estado == Correntes::Estado::Avisando && Correntes::MiraAcesa(c.t, mDegrauDasCorrentes.aviso)) {
+            riscar(Correntes::Tracejado(c.ponta, c.mira), kMiraDaCorrente, kMiraDaCorrente);
+        }
+        riscar(Correntes::Tracos(c.de, c.ponta), kEloEscuro, kElo);
+        if (c.estado == Correntes::Estado::Presa && mLinhasPorCima) {
+            for (const Correntes::Traco& t : Correntes::Algema(c.ponta)) {
+                mLinhasPorCima->Acrescentar(Vector2(t.de.x, t.de.y), Vector2(t.ate.x, t.ate.y),
+                                            t.claro ? kElo : kEloEscuro);
+            }
+        }
+    }
 }
 
 // A fase 1: os semaforos.
@@ -429,6 +640,488 @@ void Vitor::AtualizarSemaforos() {
     TrocarAnuncio(Semaforo::kFaseDosSemaforos, Semaforo::Placar(mEscalonador, preso));
 }
 
+// A fase 2: as threads.
+
+Vector2 Vitor::VagaDaThread(const int i) const {
+    const SDL_FRect campo = Campo();
+    const int v = mPlanoDasThreads.vaga[static_cast<size_t>(std::clamp(i, 0, Threads::kThreads - 1))];
+    return Vector2(campo.x + campo.w * Threads::XDaVaga(v), campo.y + kAlturaDasThreads);
+}
+
+Vector2 Vitor::LugarDaThread(const int i) const {
+    const int j = std::clamp(i, 0, Threads::kThreads - 1);
+    return VagaDaThread(j) + Vector2(Threads::Balanco(mFios[static_cast<size_t>(j)].rotina.cpu), 0.0f);
+}
+
+Vector2 Vitor::PosicaoDaThread(const int i) const {
+    if (i == 0) return GetPosition();
+    const BossProjectile* copia = mFios[static_cast<size_t>(i)].copia;
+    return Vivo(copia) ? copia->GetPosition() : VagaDaThread(i);
+}
+
+Vector2 Vitor::CaixaDoBuffer(const int k) const {
+    const SDL_FRect campo = Campo();
+    const float largura = static_cast<float>(mBuffer.capacidade - 1) * kEntreCaixas;
+    const int caixa = std::clamp(k, 0, std::max(0, mBuffer.capacidade - 1));
+    return Vector2(campo.x + campo.w / 2.0f - largura / 2.0f + static_cast<float>(caixa) * kEntreCaixas,
+                   campo.y + kAlturaDoBuffer);
+}
+
+Threads::Geometria Vitor::GeometriaDaThread(const int i) const {
+    const SDL_FRect campo = Campo();
+    const Vector2 de = PosicaoDaThread(i);
+    return Threads::Geometria{de.x, de.y, campo.y + campo.h * kAlturaDaBarreira, campo.x + kMargemDaBarreira,
+                              campo.x + campo.w - kMargemDaBarreira};
+}
+
+bool Vitor::AlgumAlunoPreso() const {
+    if (!Batalha()) return false;
+    const auto& alunos = Batalha()->Jogadores();
+    return std::any_of(alunos.begin(), alunos.end(), [](const Player* a) { return a && a->EstaAcorrentado(); });
+}
+
+void Vitor::PerseguirSePreso(BossProjectile* p) const {
+    if (Vivo(p) && AlgumAlunoPreso()) {
+        p->insertMotion<TrackingBehavior>(kAtrasoDaPerseguicao, kForcaDaPerseguicao, kDuracaoDaPerseguicao);
+    }
+}
+
+void Vitor::AtirarNoAluno(const int i, BossProjectile* p, const float velocidade) {
+    if (!Vivo(p) || i < 0 || i >= Threads::kThreads) return;
+    p->DefinirEnfeite(false);
+    Cara(p, Threads::Nome(i));
+    const Vector2 rumo = PosicaoDoAluno() - p->GetPosition();
+    Andar(p, rumo.LengthSq() > 0.0f ? Vector2::Normalize(rumo) * velocidade : Vector2(0.0f, velocidade));
+    PerseguirSePreso(p);
+    mFios[static_cast<size_t>(i)].tiros.push_back({p, Vector2::Zero, -1, false, -1});
+}
+
+void Vitor::MontarThreads() {
+    mNasThreads = true;
+    mJuntouAsThreads = false;
+
+    // O que esta luta sorteia: o programa e a vaga de cada thread, os trechos do escalonador, o buffer.
+    Variacao::Sorteio& acaso = Acaso(Threads::kFaseDasThreads);
+    mDegrauDasThreads = Threads::DegrauDo(NivelDeDificuldade());
+    mPlanoDasThreads = Threads::Sortear(acaso, mDegrauDasThreads);
+    mEscalonadorDasThreads = Threads::Comecar(acaso);
+    mBuffer = Threads::Buffer{0, mPlanoDasThreads.capacidade};
+    mItens.clear();
+
+    // O nome de cada uma cabe o mais comprido que ele pode ter.
+    int largura = 0;
+    for (const Threads::Programa p : {Threads::Programa::Produtor, Threads::Programa::Consumidor,
+                                      Threads::Programa::ForkJoin, Threads::Programa::Barreira}) {
+        largura = std::max(largura, LarguraDoTexto(Threads::Rotulo(Threads::kThreads - 1, p, Threads::Estado::Bloqueada)));
+    }
+    largura = std::max(largura, LarguraDoTexto(Threads::Rotulo(Threads::kThreads - 1, Threads::Programa::Barreira,
+                                                               Threads::Estado::Rodando) + " 8/8"));
+
+    for (int i = 0; i < Threads::kThreads; ++i) {
+        Fio& fio = mFios[static_cast<size_t>(i)];
+        fio = Fio{};
+        fio.rotina = Threads::NovaRotina(mPlanoDasThreads.programa[static_cast<size_t>(i)], mDegrauDasThreads);
+        auto etiqueta = std::make_unique<EtiquetaDeCodigo>(
+            mScene, Threads::Rotulo(i, fio.rotina.programa, Threads::Estado::Pronta), largura, kAlturaDoNome,
+            kOrdemDosNomes);
+        etiqueta->SetPosition(GetPosition() + Vector2(0.0f, kAbaixoDaThread));
+        fio.nome = etiqueta.get();
+        mScene->AddActor(std::move(etiqueta));
+        // T1 e o proprio professor; as outras saem dele.
+        if (i == 0) continue;
+        const auto criadas = DispararEm(Threads::kGatilhoDaCopia, GetPosition(), 1);
+        if (criadas.empty()) continue;
+        fio.copia = criadas.front();
+        fio.copia->DefinirEnfeite(true);
+        Cara(fio.copia, Threads::kCaraDaCopia);
+        Parar(fio.copia);
+    }
+
+    // O buffer: o nome dele a esquerda das caixas.
+    const std::string cheio = Threads::TextoDoBuffer(Threads::Buffer{mBuffer.capacidade, mBuffer.capacidade});
+    const int larguraDoBuffer = LarguraDoTexto(cheio);
+    auto buffer = std::make_unique<EtiquetaDeCodigo>(mScene, Threads::TextoDoBuffer(mBuffer), larguraDoBuffer,
+                                                     kAlturaDoNome, kOrdemDosNomes);
+    buffer->SetPosition(CaixaDoBuffer(0) -
+                        Vector2(kMeiaCaixa + 12.0f + static_cast<float>(larguraDoBuffer) / 2.0f, 0.0f));
+    buffer->Pintar(kMolduraDoBuffer, kFundoDoNome, kTintaDoBuffer);
+    mNomeDoBuffer = buffer.get();
+    mScene->AddActor(std::move(buffer));
+}
+
+void Vitor::DesmontarThreads() {
+    // O que ainda voa termina o caminho - ninguem fica congelado no ar -, e quem esperava na barreira
+    // desce.
+    for (int i = 0; i < Threads::kThreads; ++i) CongelarThread(i, false);
+    for (Fio& fio : mFios) {
+        for (TiroDaThread& t : fio.tiros) {
+            if (!Vivo(t.p)) continue;
+            Tingir(t.p->GetComponent<DrawAnimatedComponent>(), kBranco, 0.0f, false);
+            if (t.trabalhador >= 0) Andar(t.p, Vector2(0.0f, mDegrauDasThreads.velocidadeDaBarreira));
+        }
+        fio.tiros.clear();
+        Matar(fio.copia);
+        if (fio.nome) fio.nome->SetState(ActorState::Destroy);
+        fio.nome = nullptr;
+        fio.mirando = false;
+    }
+    for (Item& item : mItens) Matar(item.p);
+    mItens.clear();
+    if (mNomeDoBuffer) mNomeDoBuffer->SetState(ActorState::Destroy);
+    mNomeDoBuffer = nullptr;
+    Tingir(GetComponent<DrawAnimatedComponent>(), kBranco, 0.0f, false);
+    RestaurarAnuncio(Threads::kFaseDasThreads);
+    mNasThreads = false;
+    mAlvo.reset();
+}
+
+void Vitor::CongelarThread(const int i, const bool congelar) {
+    Fio& fio = mFios[static_cast<size_t>(i)];
+    if (fio.congelada == congelar) return;
+    fio.congelada = congelar;
+    for (TiroDaThread& t : fio.tiros) {
+        if (!Vivo(t.p)) continue;
+        auto* rb = t.p->GetComponent<RigidBodyComponent>();
+        if (!rb) continue;
+        if (congelar) {
+            t.velocidade = rb->GetVelocity();
+            rb->SetVelocity(Vector2::Zero);
+        } else {
+            rb->SetVelocity(t.velocidade);
+            t.velocidade = Vector2::Zero;
+        }
+    }
+}
+
+void Vitor::ExecutarNaThread(const int i, const Threads::Acontecimento& a) {
+    Fio& fio = mFios[static_cast<size_t>(i)];
+    const Threads::Degrau& d = mDegrauDasThreads;
+    const Vector2 de = PosicaoDaThread(i);
+    const std::string cara = Threads::Nome(i);
+    switch (a.evento) {
+        case Threads::Evento::Produziu: {
+            // O item sai do produtor e anda ate a caixa dele (MoverOsItens). No buffer, ele nao machuca.
+            BossProjectile* p = nullptr;
+            const auto criados = DispararEm(Threads::kGatilhoDoItem, de, 1);
+            if (!criados.empty()) {
+                p = criados.front();
+                p->DefinirEnfeite(true);
+                Cara(p, cara);
+                Parar(p);
+            }
+            mItens.push_back({p, false});
+            break;
+        }
+        case Threads::Evento::Consumiu: {
+            // O mais velho sai do buffer, na cor de quem o consumiu, no aluno.
+            if (mItens.empty()) break;
+            BossProjectile* p = mItens.front().p;
+            mItens.pop_front();
+            if (!Vivo(p)) {
+                const auto criados = DispararEm(Threads::kGatilhoDoItem, CaixaDoBuffer(0), 1);
+                p = criados.empty() ? nullptr : criados.front();
+            }
+            AtirarNoAluno(i, p, d.velocidadeDoConsumo);
+            break;
+        }
+        case Threads::Evento::Lancou: {
+            // A tarefa inteira sai da thread, para baixo e um pouco torta.
+            ++fio.ciclo;
+            fio.mirando = false;
+            const float rumo = 90.0f + Acaso(Threads::kFaseDasThreads).Real(-20.0f, 20.0f);
+            for (BossProjectile* p : Boss::DispararEm(Threads::kGatilhoDaTarefa, de, 1, rumo, std::nullopt,
+                                                      d.velocidadeDoFork)) {
+                Cara(p, cara);
+                fio.tiros.push_back({p, Vector2::Zero, fio.ciclo, false, -1});
+            }
+            break;
+        }
+        case Threads::Evento::Dividiu: {
+            // Cada tarefa do ciclo vira duas, abertas para os lados.
+            const float abertura = Threads::AberturaDaDivisao(d, a.n);
+            std::vector<TiroDaThread> filhas;
+            for (TiroDaThread& t : fio.tiros) {
+                if (t.ciclo != fio.ciclo || t.juntou || !Vivo(t.p)) continue;
+                Vector2 v(0.0f, d.velocidadeDoFork);
+                if (const auto* rb = t.p->GetComponent<RigidBodyComponent>(); rb && rb->GetVelocity().LengthSq() > 0.0f) {
+                    v = rb->GetVelocity();
+                }
+                const float rumo = Math::ToDegrees(Math::Atan2(v.y, v.x));
+                const Vector2 onde = t.p->GetPosition();
+                Matar(t.p);
+                for (const float lado : {-0.5f, 0.5f}) {
+                    for (BossProjectile* p : Boss::DispararEm(Threads::kGatilhoDaTarefa, onde, 1, rumo + lado * abertura,
+                                                              std::nullopt, d.velocidadeDoFork)) {
+                        Cara(p, cara);
+                        filhas.push_back({p, Vector2::Zero, fio.ciclo, false, -1});
+                    }
+                }
+            }
+            fio.tiros.insert(fio.tiros.end(), filhas.begin(), filhas.end());
+            break;
+        }
+        case Threads::Evento::Mirou:
+            // O ponto do join aparece onde o aluno esta.
+            fio.mira = PosicaoDoAluno();
+            fio.mirando = true;
+            break;
+        case Threads::Evento::Juntou:
+            for (TiroDaThread& t : fio.tiros) {
+                if (t.ciclo != fio.ciclo || t.juntou || !Vivo(t.p)) continue;
+                t.juntou = true;
+                const Vector2 rumo = fio.mira - t.p->GetPosition();
+                Andar(t.p, rumo.LengthSq() > 0.0f ? Vector2::Normalize(rumo) * d.velocidadeDoJoin
+                                                  : Vector2(0.0f, d.velocidadeDoJoin));
+            }
+            break;
+        case Threads::Evento::Soltou: {
+            // O trabalhador sai da thread para o lugar dele na barreira, na velocidade dele.
+            if (a.n < 0 || a.n >= static_cast<int>(fio.rotina.trabalhadores.size())) break;
+            const Threads::Trabalhador& w = fio.rotina.trabalhadores[static_cast<size_t>(a.n)];
+            const Vector2 lugar(w.x, GeometriaDaThread(i).yDaBarreira);
+            for (BossProjectile* p : Boss::DispararEm(Threads::kGatilhoDoTrabalhador, de, 1, Angulo(de, lugar),
+                                                      std::nullopt, w.velocidade)) {
+                Cara(p, cara);
+                fio.tiros.push_back({p, Vector2::Zero, -1, false, a.n});
+            }
+            break;
+        }
+        case Threads::Evento::Chegou: {
+            // Chegou: espera, parado na barreira.
+            if (a.n < 0 || a.n >= static_cast<int>(fio.rotina.trabalhadores.size())) break;
+            const Vector2 lugar(fio.rotina.trabalhadores[static_cast<size_t>(a.n)].x, GeometriaDaThread(i).yDaBarreira);
+            for (TiroDaThread& t : fio.tiros) {
+                if (t.trabalhador != a.n || !Vivo(t.p)) continue;
+                t.p->SetPosition(lugar);
+                Parar(t.p);
+            }
+            break;
+        }
+        case Threads::Evento::Liberou:
+            // Chegaram todos: descem juntos.
+            for (TiroDaThread& t : fio.tiros) {
+                if (t.trabalhador < 0 || !Vivo(t.p)) continue;
+                t.trabalhador = -1;
+                Andar(t.p, Vector2(0.0f, d.velocidadeDaBarreira));
+                PerseguirSePreso(t.p);
+            }
+            break;
+    }
+}
+
+void Vitor::JuntarAsThreads() {
+    mJuntouAsThreads = true;
+    for (int i = 0; i < Threads::kThreads; ++i) CongelarThread(i, false);
+    const Threads::Degrau& d = mDegrauDasThreads;
+
+    // O que ficou no buffer sai de uma vez, no aluno, na cor do consumidor.
+    const int consumidor = Threads::QuemRoda(mPlanoDasThreads, Threads::Programa::Consumidor);
+    while (!mItens.empty()) {
+        BossProjectile* p = mItens.front().p;
+        mItens.pop_front();
+        AtirarNoAluno(consumidor, p, d.velocidadeDoConsumo);
+    }
+    mBuffer.itens = 0;
+
+    // A barreira e o fork/join terminam: quem espera na barreira desce, e as tarefas que ainda nao se
+    // juntaram vao para o aluno.
+    for (Fio& fio : mFios) {
+        for (TiroDaThread& t : fio.tiros) {
+            if (!Vivo(t.p)) continue;
+            if (t.trabalhador >= 0) {
+                t.trabalhador = -1;
+                Andar(t.p, Vector2(0.0f, d.velocidadeDaBarreira));
+                PerseguirSePreso(t.p);
+            } else if (t.ciclo >= 0 && !t.juntou) {
+                t.juntou = true;
+                const Vector2 rumo = PosicaoDoAluno() - t.p->GetPosition();
+                Andar(t.p, rumo.LengthSq() > 0.0f ? Vector2::Normalize(rumo) * d.velocidadeDoJoin
+                                                  : Vector2(0.0f, d.velocidadeDoJoin));
+            }
+        }
+        fio.mirando = false;
+    }
+}
+
+void Vitor::MoverAsCopias(const float t) {
+    // No pthread_create as copias saem dele ate a vaga de cada uma; no pthread_join elas voltam.
+    for (int i = 1; i < Threads::kThreads; ++i) {
+        Fio& fio = mFios[static_cast<size_t>(i)];
+        if (!Vivo(fio.copia)) continue;
+        const Vector2 vaga = LugarDaThread(i);
+        Vector2 onde = vaga;
+        if (t < Threads::kDivide) {
+            onde = GetPosition() + (vaga - GetPosition()) * Suave(t / Threads::kDivide);
+        } else if (t >= Threads::kJunta) {
+            onde = vaga + (GetPosition() - vaga) * Suave((t - Threads::kJunta) / (Threads::kJuntou - Threads::kJunta));
+        }
+        fio.copia->SetPosition(onde);
+        Parar(fio.copia);
+        fio.copia->RenovarTempoDeVida();
+        if (t >= Threads::kJuntou) Matar(fio.copia);
+    }
+}
+
+void Vitor::MoverOsItens(const float deltaTime) {
+    // A caminho do buffer, o item e do produtor: so anda com ele no processador. No buffer, ele
+    // escorrega para a caixa da vez dele quando o da frente sai.
+    const int produtor = Threads::QuemRoda(mPlanoDasThreads, Threads::Programa::Produtor);
+    const bool andando = produtor >= 0 && !mFios[static_cast<size_t>(produtor)].congelada;
+    for (size_t k = 0; k < mItens.size(); ++k) {
+        Item& item = mItens[k];
+        if (!Vivo(item.p)) continue;
+        item.p->RenovarTempoDeVida();
+        Parar(item.p);
+        Tingir(item.p->GetComponent<DrawAnimatedComponent>(), kBranco, 0.0f, !item.chegou && !andando);
+        if (!item.chegou && !andando) continue;
+        const Vector2 alvo = CaixaDoBuffer(static_cast<int>(k));
+        const Vector2 falta = alvo - item.p->GetPosition();
+        const float passo = kVelocidadeDoItem * deltaTime;
+        if (falta.Length() <= passo) {
+            item.p->SetPosition(alvo);
+            item.chegou = true;
+        } else {
+            item.p->SetPosition(item.p->GetPosition() + Vector2::Normalize(falta) * passo);
+        }
+    }
+}
+
+void Vitor::PintarAsThreads(const float t) {
+    const bool escalonando = t >= Threads::kDivide && t < Threads::kJunta;
+    for (int i = 0; i < Threads::kThreads; ++i) {
+        Fio& fio = mFios[static_cast<size_t>(i)];
+        const Threads::Estado estado = escalonando ? mEscalonadorDasThreads.estado[static_cast<size_t>(i)]
+                                                   : Threads::Estado::Rodando;
+        const bool apagada = estado != Threads::Estado::Rodando;
+        const SDL_Color cor = kCorDaThread[i % Semaforo::kMaisThreads];
+
+        // O nome: na cor dela rodando, apagado na fila, vermelho bloqueada; a barreira conta quem chegou.
+        if (fio.nome) {
+            std::string texto = Threads::Rotulo(i, fio.rotina.programa, estado);
+            if (fio.rotina.programa == Threads::Programa::Barreira && !fio.rotina.trabalhadores.empty()) {
+                const auto chegaram = std::count_if(fio.rotina.trabalhadores.begin(), fio.rotina.trabalhadores.end(),
+                                                    [](const Threads::Trabalhador& w) { return w.chegou; });
+                texto += " " + std::to_string(chegaram) + "/" + std::to_string(fio.rotina.trabalhadores.size());
+            }
+            fio.nome->Escrever(texto);
+            if (estado == Threads::Estado::Bloqueada) fio.nome->Pintar(kBloqueada, kFundoDaBloqueada, kBloqueada);
+            else if (apagada) fio.nome->Pintar(ComAlfa(cor, 120), kFundoDoNome, ComAlfa(cor, 140));
+            else fio.nome->Pintar(cor, kFundoDoNome, cor);
+            // O nome fica na vaga: quem balanca e a thread.
+            fio.nome->SetPosition(PosicaoDaThread(i) + Vector2(-Threads::Balanco(fio.rotina.cpu), kAbaixoDaThread));
+        }
+
+        // O corpo (T1 e o professor; as outras, as copias) e os tiros escurecem fora do processador.
+        DrawAnimatedComponent* corpo = i == 0 ? GetComponent<DrawAnimatedComponent>()
+                                              : (Vivo(fio.copia) ? fio.copia->GetComponent<DrawAnimatedComponent>() : nullptr);
+        Tingir(corpo, cor, i == 0 ? 0.0f : kTintaDaCopia, apagada);
+        for (const TiroDaThread& tiro : fio.tiros) {
+            if (Vivo(tiro.p)) Tingir(tiro.p->GetComponent<DrawAnimatedComponent>(), kBranco, 0.0f, apagada);
+        }
+    }
+    if (mNomeDoBuffer) mNomeDoBuffer->Escrever(Threads::TextoDoBuffer(mBuffer));
+}
+
+void Vitor::DesenharThreads() {
+    if (!mLinhas) return;
+    const auto* fsm = GetComponent<FSMComponent>();
+    const float t = fsm ? fsm->GetStateTime() : 0.0f;
+
+    // O buffer: as caixas.
+    for (int k = 0; k < mBuffer.capacidade; ++k) {
+        Retangulo(CaixaDoBuffer(k), 2.0f * kMeiaCaixa, 2.0f * kMeiaCaixa, kCaixaDoBuffer);
+    }
+
+    // A barreira: a linha tracejada na cor da thread dela, apagada fora do processador.
+    const int barreira = Threads::QuemRoda(mPlanoDasThreads, Threads::Programa::Barreira);
+    if (barreira >= 0 && t >= Threads::kDivide && t < Threads::kJunta) {
+        const Threads::Geometria g = GeometriaDaThread(barreira);
+        SDL_Color cor = kCorDaThread[barreira % Semaforo::kMaisThreads];
+        if (mFios[static_cast<size_t>(barreira)].congelada) cor = ComAlfa(cor, 90);
+        Tracejada(Vector2(g.xMenor - 30.0f, g.yDaBarreira), Vector2(g.xMaior + 30.0f, g.yDaBarreira), cor, 12.0f);
+    }
+
+    // A mira do join: um alvo na cor da thread do fork.
+    for (int i = 0; i < Threads::kThreads; ++i) {
+        const Fio& fio = mFios[static_cast<size_t>(i)];
+        if (!fio.mirando) continue;
+        SDL_Color cor = kCorDaThread[i % Semaforo::kMaisThreads];
+        if (fio.congelada && t < Threads::kJunta) cor = ComAlfa(cor, 110);
+        Circulo(fio.mira, kRaioDaMira, cor, 20);
+        Circulo(fio.mira, kRaioDaMira * 0.4f, cor, 12);
+        Linha(fio.mira - Vector2(kRaioDaMira + 8.0f, 0.0f), fio.mira - Vector2(kRaioDaMira * 0.4f, 0.0f), cor);
+        Linha(fio.mira + Vector2(kRaioDaMira * 0.4f, 0.0f), fio.mira + Vector2(kRaioDaMira + 8.0f, 0.0f), cor);
+        Linha(fio.mira - Vector2(0.0f, kRaioDaMira + 8.0f), fio.mira - Vector2(0.0f, kRaioDaMira * 0.4f), cor);
+        Linha(fio.mira + Vector2(0.0f, kRaioDaMira * 0.4f), fio.mira + Vector2(0.0f, kRaioDaMira + 8.0f), cor);
+    }
+}
+
+void Vitor::AtualizarThreads(const float deltaTime) {
+    // Os mortos saem das listas antes de tudo: o pool reaproveita o ponteiro.
+    for (Fio& fio : mFios) {
+        fio.tiros.erase(std::remove_if(fio.tiros.begin(), fio.tiros.end(),
+                                       [](const TiroDaThread& t) { return !Vivo(t.p); }), fio.tiros.end());
+        if (fio.copia && !Vivo(fio.copia)) fio.copia = nullptr;
+    }
+    for (Item& item : mItens) if (item.p && !Vivo(item.p)) item.p = nullptr;
+
+    const auto* fsm = GetComponent<FSMComponent>();
+    const bool aqui = fsm && fsm->GetStateName() == Threads::kFaseDasThreads && !EhClone();
+    if (!aqui) {
+        if (mNasThreads) DesmontarThreads();
+        return;
+    }
+    if (!mNasThreads) MontarThreads();
+    const float t = fsm->GetStateTime();
+    Variacao::Sorteio& acaso = Acaso(Threads::kFaseDasThreads);
+
+    if (t >= Threads::kDivide && t < Threads::kJunta) {
+        // O escalonador: quem tem o processador roda; quem nao tem congela, com os tiros dela.
+        std::array<bool, Threads::kThreads> bloqueada{};
+        for (int i = 0; i < Threads::kThreads; ++i) {
+            bloqueada[static_cast<size_t>(i)] = Threads::Bloqueada(mFios[static_cast<size_t>(i)].rotina, mBuffer);
+        }
+        Threads::Escalar(mEscalonadorDasThreads, t, Threads::NucleosEm(mPlanoDasThreads, t), bloqueada, acaso,
+                         mDegrauDasThreads);
+        for (int i = 0; i < Threads::kThreads; ++i) CongelarThread(i, !Threads::Rodando(mEscalonadorDasThreads, i));
+        for (int i = 0; i < Threads::kThreads; ++i) {
+            if (!Threads::Rodando(mEscalonadorDasThreads, i)) continue;
+            Fio& fio = mFios[static_cast<size_t>(i)];
+            for (const Threads::Acontecimento& a :
+                 Threads::Rodar(fio.rotina, deltaTime, mBuffer, mDegrauDasThreads, acaso, GeometriaDaThread(i))) {
+                ExecutarNaThread(i, a);
+            }
+        }
+    } else if (t >= Threads::kJunta && !mJuntouAsThreads) {
+        JuntarAsThreads();
+    }
+
+    // O tiro congelado nao anda: a velocidade que um comportamento der a ele fica guardada para quando
+    // a thread voltar. E o congelado nao morre de velho.
+    for (Fio& fio : mFios) {
+        if (!fio.congelada) continue;
+        for (TiroDaThread& tiro : fio.tiros) {
+            // A divisao mata a mae no meio do quadro: ela so sai da lista no seguinte.
+            if (!Vivo(tiro.p)) continue;
+            tiro.p->RenovarTempoDeVida();
+            auto* rb = tiro.p->GetComponent<RigidBodyComponent>();
+            if (!rb || rb->GetVelocity().LengthSq() <= 0.0f) continue;
+            tiro.velocidade = rb->GetVelocity();
+            rb->SetVelocity(Vector2::Zero);
+        }
+    }
+
+    // T1 e o professor: vai para a vaga dele - balancando enquanto roda -, e no pthread_join para o meio,
+    // onde as copias voltam.
+    const SDL_FRect campo = Campo();
+    mAlvo = t < Threads::kJunta ? LugarDaThread(0) : Vector2(campo.x + campo.w / 2.0f, campo.y + kAlturaDasThreads);
+    MoverAsCopias(t);
+    MoverOsItens(deltaTime);
+    PintarAsThreads(t);
+    DesenharThreads();
+    TrocarAnuncio(Threads::kFaseDasThreads, Threads::Placar(mEscalonadorDasThreads, t));
+}
+
 void Vitor::OnUpdate(const float deltaTime) {
 
     // No fork o corpo nao anda sozinho nem ataca.
@@ -441,6 +1134,14 @@ void Vitor::OnUpdate(const float deltaTime) {
         SetPosition(mSaiDe + (mVaiPara - mSaiDe) * Nuvem::Saida(kFork, mTempoNoFork));
         if (!mNasceuDentro) AtualizarANuvemDoFork();
         if (mTempoNoFork >= kFork.sai) SairDaNuvem();
+        // As correntes da fase 2 que ainda estavam no campo terminam o que comecaram, mesmo com ele
+        // dentro da nuvem.
+        if (!EhClone()) {
+            if (mLinhas) mLinhas->Limpar();
+            if (mLinhasPorCima) mLinhasPorCima->Limpar();
+            AtualizarCorrentes(deltaTime);
+            DesenharCorrentes();
+        }
         return;
     }
 
@@ -449,15 +1150,20 @@ void Vitor::OnUpdate(const float deltaTime) {
     if (!mLinhas && mScene && !EhClone()) {
         auto ator = std::make_unique<Actor>(mScene);
         mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
+        mLinhasPorCima = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhasPorCima);
         mScene->AddActor(std::move(ator));
     }
     if (mLinhas) mLinhas->Limpar();
+    if (mLinhasPorCima) mLinhasPorCima->Limpar();
 
     if (!EhClone()) AcompanharOAluno(deltaTime);
-    AtualizarNuvens(deltaTime);
     AtualizarSemaforos();
+    AtualizarThreads(deltaTime);
+    AtualizarOFork();
     AtualizarMensagens();
     AtualizarJantar(deltaTime);
+    AtualizarCorrentes(deltaTime);
+    DesenharCorrentes();
 }
 
 void Vitor::EntrarNaNuvem(const Vector2 onde, const Vector2 destino, const bool nasceuDentro) {
@@ -481,25 +1187,40 @@ void Vitor::SairDaNuvem() {
     if (!mNomeDaFaseDoFork.empty()) RegistrarAnuncio(kFaseDoFork, mNomeDaFaseDoFork);
 }
 
+void Vitor::AtualizarOFork() {
+    const auto* fsm = GetComponent<FSMComponent>();
+    const bool aqui = fsm && fsm->GetStateName() == kFaseDoFork && !EhClone();
+    if (!aqui) {
+        mNoFork = false;
+        return;
+    }
+    if (mNoFork) return;
+    mNoFork = true;
+    ComecarOFork();
+}
+
 void Vitor::ComecarOFork() {
     auto* batalha = Batalha();
-    const auto nuvens = Nuvens();
-    if (!batalha || nuvens.empty()) return;   // sem nuvem, o fork de sempre
+    if (!batalha) return;
 
-    // As duas nuvens se juntam em cima dele (AtualizarANuvemDoFork as faz crescer e processar).
-    mEscalaDaNuvem = nuvens.front()->GetScale();
-    for (BossProjectile* nuvem : nuvens) {
-        // Elas vivem a fase 2 inteira, e o fork e na 3.
-        nuvem->RenovarTempoDeVida();
-        nuvem->insertMotion<AncorarBehavior>(Vector2::Zero, kFork.sai + 0.5f, 200.0f);
-    }
+    // A fase das mensagens desta luta: cada corpo sai da nuvem para o lugar da primeira rodada.
+    SortearMensagens();
+    const SDL_FRect campo = Campo();
+    const auto lugar = [this, &campo](const int processo) {
+        const Mensagens::Ponto p = Mensagens::Lugar(processo, 0, campo.w, mPlanoDasMensagens);
+        return Vector2(campo.x + p.x, campo.y + p.y);
+    };
 
-    // Ele entra quando a nuvem chega, e fica onde esta.
+    // As duas nuvens saem dele e vao para os lados (vitor/regras.json); AtualizarANuvemDoFork as
+    // junta em cima dele. Ele entra quando ela o cobre; o outro corpo ja nasce dentro dela.
+    DispararNuvem(Nuvem::kGatilhoDasNuvens);
+    mEscalaDaNuvem = -1.0f;
+    mNuvensJuntas = false;
     const Vector2 aqui = GetPosition();
-    EntrarNaNuvem(aqui, aqui, false);
+    EntrarNaNuvem(aqui, lugar(Mensagens::kCliente), false);
     for (Boss* corpo : batalha->Corpos()) {
         if (corpo == this) continue;
-        if (auto* outro = dynamic_cast<Vitor*>(corpo)) outro->EntrarNaNuvem(aqui, outro->GetPosition(), true);
+        if (auto* outro = dynamic_cast<Vitor*>(corpo)) outro->EntrarNaNuvem(aqui, lugar(Mensagens::kServidor), true);
     }
 
     if (mNomeDaFaseDoFork.empty()) mNomeDaFaseDoFork = AnuncioDaFase(kFaseDoFork);
@@ -507,15 +1228,24 @@ void Vitor::ComecarOFork() {
 }
 
 void Vitor::AtualizarANuvemDoFork() {
-    // A nuvem cresce enquanto as duas se juntam, e cobre o professor quando ele entra.
-    const float u = kFork.entra > 0.0f ? std::min(1.0f, mTempoNoFork / kFork.entra) : 1.0f;
-    const float escala = mEscalaDaNuvem + (kEscalaDaNuvemJunta - mEscalaDaNuvem) * u;
-    const char* cara = mTempoNoFork < kFork.abre ? Nuvem::kCaraProcessando : Nuvem::kCaraOciosa;
-    for (BossProjectile* nuvem : Nuvens()) {
-        nuvem->SetScale(escala);
-        if (auto* anim = nuvem->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) {
-            anim->SetAnimation(cara);
+    // As nuvens recem-disparadas so entram no campo no quadro seguinte.
+    const auto nuvens = Nuvens();
+    if (nuvens.empty()) return;
+    if (mEscalaDaNuvem < 0.0f) mEscalaDaNuvem = nuvens.front()->GetScale();
+
+    // Em 'junta' as duas voltam para cima dele, e crescem ate cobri-lo.
+    if (!mNuvensJuntas && mTempoNoFork >= kFork.junta) {
+        mNuvensJuntas = true;
+        for (BossProjectile* nuvem : nuvens) {
+            nuvem->RenovarTempoDeVida();
+            nuvem->insertMotion<AncorarBehavior>(Vector2::Zero, kFork.sai + 0.5f, 200.0f);
         }
+    }
+    const float escala = mEscalaDaNuvem + (kEscalaDaNuvemJunta - mEscalaDaNuvem) * Nuvem::Crescimento(kFork, mTempoNoFork);
+    const char* cara = mTempoNoFork < kFork.abre ? Nuvem::kCaraProcessando : Nuvem::kCaraOciosa;
+    for (BossProjectile* nuvem : nuvens) {
+        nuvem->SetScale(escala);
+        PorCara(nuvem, cara);
     }
 }
 
@@ -542,291 +1272,20 @@ float Vitor::Angulo(const Vector2 de, const Vector2 para) {
 
 float Vitor::AnguloAdiante(const Vector2 de, const float rapidez, const float quanto) const {
     const Vector2 aluno = PosicaoDoAluno();
-    const Tcp::Ponto alvo = Tcp::Mira({de.x, de.y}, {aluno.x, aluno.y},
-                                      {mVelocidadeDoAluno.x, mVelocidadeDoAluno.y}, rapidez, quanto);
+    const Mensagens::Ponto alvo = Mensagens::Mira({de.x, de.y}, {aluno.x, aluno.y},
+                                                  {mVelocidadeDoAluno.x, mVelocidadeDoAluno.y}, rapidez, quanto);
     return Angulo(de, Vector2(alvo.x, alvo.y));
 }
 
-Vector2 Vitor::PosicaoDoRoteador() const {
-    const SDL_FRect campo = Campo();
-    const Tcp::Ponto r = Tcp::Roteador(campo.w, mPlanoDaRede.fracaoDoRoteador);
-    return Vector2(campo.x + r.x, campo.y + r.y);
-}
-
-void Vitor::MontarRede() {
-    const SDL_FRect campo = Campo();
-
-    // O roteador: a caixa no meio do campo, com a fila dele escrita.
-    const std::string fila = Tcp::Fila(mPlanoDaRede.capacidade, mPlanoDaRede.capacidade);
-    auto roteador = std::make_unique<EtiquetaDeCodigo>(mScene, fila, LarguraDoTexto(fila), kAlturaDaCaixaDoRoteador,
-                                                       kOrdemDosNomes);
-    roteador->SetPosition(PosicaoDoRoteador());
-    roteador->Pintar(kMolduraDoRoteador, kFundoDoRoteador, kTintaDoRoteador);
-    roteador->Escrever(Tcp::Fila(0, mPlanoDaRede.capacidade));
-    mFilaDoRoteador = roteador.get();
-    mScene->AddActor(std::move(roteador));
-
-    // O grafico do cwnd, no canto de cima a direita.
-    const Tcp::Retangulo g = Tcp::Grafico(campo.w);
-    auto quadro = std::make_unique<PainelDeCodigo>(mScene, static_cast<int>(g.w), static_cast<int>(g.h), kOrdemDaSecao);
-    quadro->SetPosition(Vector2(campo.x + g.x + g.w / 2.0f, campo.y + g.y + g.h / 2.0f));
-    quadro->Pintar(kMolduraDoGrafico, kFundoDoGrafico);
-    mQuadroDoGrafico = quadro.get();
-    mScene->AddActor(std::move(quadro));
-
-    const std::string nome = "cwnd";
-    auto etiqueta = std::make_unique<EtiquetaDeCodigo>(mScene, nome, LarguraDoTexto(nome), kAlturaDoNome, kOrdemDosNomes);
-    etiqueta->SetPosition(Vector2(campo.x + g.x + 8.0f + static_cast<float>(LarguraDoTexto(nome)) / 2.0f,
-                                  campo.y + g.y + 4.0f + static_cast<float>(kAlturaDoNome) / 2.0f));
-    etiqueta->Pintar(kMolduraDoGrafico, kFundoDoNome, kCorDaSerra);
-    mNomeDoGrafico = etiqueta.get();
-    mScene->AddActor(std::move(etiqueta));
-}
-
-void Vitor::DesmontarRede() {
-    for (Actor* a : {static_cast<Actor*>(mFilaDoRoteador), static_cast<Actor*>(mQuadroDoGrafico),
-                     static_cast<Actor*>(mNomeDoGrafico)}) {
-        if (a) a->SetState(ActorState::Destroy);
-    }
-    mFilaDoRoteador = nullptr;
-    mQuadroDoGrafico = nullptr;
-    mNomeDoGrafico = nullptr;
-    mEmVoo.clear();
-    mFila.clear();
-    mMandando = false;
-    mJanelasDoGrafico.clear();
-}
-
-void Vitor::MandarSegmentos(const float agora) {
-    // A janela sai aos poucos, um segmento a cada kEntreSegmentos, alternando as nuvens.
-    const auto nuvens = Nuvens();
-    if (nuvens.empty()) {
-        mMandando = false;
-        return;
-    }
-    const Vector2 roteador = PosicaoDoRoteador();
-    while (mMandados < mJanela.Total()
-           && agora >= mInicioDaJanela + static_cast<float>(mMandados) * Tcp::kEntreSegmentos) {
-        const Vector2 de = nuvens[static_cast<size_t>(mMandados) % nuvens.size()]->GetPosition();
-        for (BossProjectile* p : DispararEm(Tcp::kGatilhoDoSegmento, de, 1, Angulo(de, roteador))) {
-            PorCara(p, mJanela.Retransmitido(mMandados) ? Tcp::kCaraDoRetransmitido : Tcp::kCaraDoNovo);
-            Segmento s{p, mJanela.Perdido(mMandados), mJanela.Retransmitido(mMandados)};
-            if (mJanela.NoRuido(mMandados)) {
-                s.ruido = true;
-                s.de = de;
-                s.quebraEm = (roteador - de).Length() *
-                             Acaso(kFaseDasNuvens).Real(Tcp::kMenorQuebra, Tcp::kMaiorQuebra);
-            }
-            mEmVoo.push_back(s);
-        }
-        ++mMandados;
-    }
-    if (mMandados >= mJanela.Total()) mMandando = false;
-}
-
-void Vitor::ChegarNoRoteador(const float agora) {
-    const Vector2 r = PosicaoDoRoteador();
-    for (auto it = mEmVoo.begin(); it != mEmVoo.end();) {
-        BossProjectile* p = it->p;
-        if (it->ruido && (p->GetPosition() - it->de).Length() >= it->quebraEm) {
-            // O ruido do enlace: o segmento se perde no caminho, e estoura onde estava.
-            Estilhacar(p->GetPosition());
-            p->Kill();
-            it = mEmVoo.erase(it);
-            continue;
-        }
-        const Vector2 falta = r - p->GetPosition();
-        Vector2 v = Vector2::Zero;
-        if (auto* rb = p->GetComponent<RigidBodyComponent>()) v = rb->GetVelocity();
-        const bool chegou = falta.Length() < Tcp::kChegou || Vector2::Dot(falta, v) < 0.0f;
-        if (!chegou) { ++it; continue; }
-
-        if (it->perdido) {
-            // O roteador estava cheio: o segmento e descartado ali mesmo, e estoura num anel de cacos.
-            Estilhacar(r);
-        } else {
-            if (mFila.empty()) mProximoEncaminhado = std::max(mProximoEncaminhado, agora);
-            mFila.push_back(it->retransmitido);
-            ++mRecebidosNaJanela;
-        }
-        p->Kill();
-        it = mEmVoo.erase(it);
-    }
-}
-
 void Vitor::Estilhacar(const Vector2 onde) {
-    // Um anel em tres sai com um caco no aluno, como sempre - so que ninguem sabe qual.
-    const int n = mDegrauDaRede.anelDoDescarte;
-    const int terco = Acaso(kFaseDasNuvens).Inteiro(0, 2);
-    const float centro = Coercao::CentroDoAnel(n, Angulo(onde, PosicaoDoAluno()) + Tcp::GiroDoDescarte(terco, n));
-    for (BossProjectile* caco : DispararEm(Tcp::kGatilhoDoDescarte, onde, n, centro, Coercao::AberturaDoAnel(n),
-                                           mDegrauDaRede.rapidez)) {
-        PorCara(caco, Tcp::kCaraDoDescartado);
+    // Um anel em tres sai com um caco no aluno - so que ninguem sabe qual.
+    const int n = mDegrauDasMensagens.anelDoDescarte;
+    const int terco = Acaso(Mensagens::kFaseDasMensagens).Inteiro(0, 2);
+    const float centro = Coercao::CentroDoAnel(n, Angulo(onde, PosicaoDoAluno()) + Mensagens::GiroDoDescarte(terco, n));
+    for (BossProjectile* caco : DispararEm(Mensagens::kGatilhoDoDescarte, onde, n, centro, Coercao::AberturaDoAnel(n),
+                                           mDegrauDasMensagens.rapidez)) {
+        PorCara(caco, Mensagens::kCaraDoDescartado);
     }
-}
-
-void Vitor::Encaminhar(const float agora) {
-    // O enlace de saida: um a cada kEntreEncaminhados, mirado adiante do aluno.
-    if (mFila.empty() || agora < mProximoEncaminhado) return;
-    const bool retransmitido = mFila.front();
-    mFila.erase(mFila.begin());
-
-    // Mira em cima ou adiante, na sorte: quem conta os tiros nao sabe qual vem.
-    Variacao::Sorteio& acaso = Acaso(kFaseDasNuvens);
-    const Vector2 r = PosicaoDoRoteador();
-    const Vector2 aluno = PosicaoDoAluno();
-    const Vector2 andando = mVelocidadeDoAluno;
-    const Tcp::Ponto alvo = Tcp::Mira({r.x, r.y}, {aluno.x, aluno.y}, {andando.x, andando.y},
-                                      Tcp::kVelocidadeDoEncaminhado * mDegrauDaRede.rapidez,
-                                      Tcp::Antecipacao(acaso.Inteiro(0, 1), retransmitido));
-    for (BossProjectile* p : DispararEm(Tcp::kGatilhoDoEncaminhado, r, 1, Angulo(r, Vector2(alvo.x, alvo.y)),
-                                        std::nullopt, mDegrauDaRede.rapidez)) {
-        PorCara(p, retransmitido ? Tcp::kCaraDoRetransmitido : Tcp::kCaraDoNovo);
-    }
-    mProximoEncaminhado = agora + mDegrauDaRede.entreEncaminhados *
-                                  acaso.Real(1.0f - Tcp::kDesvioDoEnlace, 1.0f + Tcp::kDesvioDoEnlace);
-}
-
-void Vitor::DesenharGrafico() {
-    if (!mLinhas || !mQuadroDoGrafico) return;
-    const float w = Campo().w;
-    const float x0 = Campo().x;
-    const float y0 = Campo().y;
-    auto ponto = [w, x0, y0](const int rtt, const int cwnd) {
-        const Tcp::Ponto p = Tcp::NoGrafico(rtt, cwnd, w);
-        return Vector2(x0 + p.x, y0 + p.y);
-    };
-    // O eixo e a capacidade do roteador: o que passa da linha vermelha se perde.
-    mLinhas->Acrescentar(ponto(0, 0), ponto(Tcp::kRttsNoGrafico - 1, 0), kEixoDoGrafico);
-    const int capacidade = mPlanoDaRede.capacidade;
-    mLinhas->Acrescentar(ponto(0, capacidade), ponto(Tcp::kRttsNoGrafico - 1, capacidade), kCorDaCapacidade);
-    // O dente de serra: o tamanho de cada janela mandada.
-    for (size_t i = 1; i < mJanelasDoGrafico.size(); ++i) {
-        mLinhas->Acrescentar(ponto(static_cast<int>(i) - 1, mJanelasDoGrafico[i - 1]),
-                             ponto(static_cast<int>(i), mJanelasDoGrafico[i]), kCorDaSerra);
-    }
-    if (!mJanelasDoGrafico.empty()) {
-        const Vector2 u = ponto(static_cast<int>(mJanelasDoGrafico.size()) - 1, mJanelasDoGrafico.back());
-        mLinhas->Acrescentar(u + Vector2(-3.0f, 0.0f), u + Vector2(3.0f, 0.0f), kCorDaSerra);
-        mLinhas->Acrescentar(u + Vector2(0.0f, -3.0f), u + Vector2(0.0f, 3.0f), kCorDaSerra);
-    }
-}
-
-void Vitor::AtualizarNuvens(const float deltaTime) {
-    mEmVoo.erase(std::remove_if(mEmVoo.begin(), mEmVoo.end(),
-                                [](const Segmento& s) { return !Vivo(s.p); }), mEmVoo.end());
-
-    const auto* fsm = GetComponent<FSMComponent>();
-    const bool nasNuvens = fsm && fsm->GetStateName() == kFaseDasNuvens && !EhClone();
-
-    if (!nasNuvens) {
-        if (mNasNuvens) {
-            // A fase acabou.
-            RestaurarAnuncio(kFaseDasNuvens);
-            DesmontarRede();
-            mNasNuvens = false;
-            if (fsm && fsm->GetStateName() == kFaseDoFork && !EhClone()) {
-                ComecarOFork();
-            } else {
-                for (BossProjectile* nuvem : Nuvens()) nuvem->Kill();
-            }
-        }
-        return;
-    }
-    if (!mNasNuvens) {
-        mNasNuvens = true;
-        mNuvensFormadas = false;
-        mTempoNasNuvens = 0.0f;
-        mSemNuvensHa = 0.0f;
-        mChuva.t = 0.0f;
-        // A rede desta luta: sorteada aqui, antes de o roteador ser montado.
-        Variacao::Sorteio sorteio = SorteioDaFase(kFaseDasNuvens);
-        mDegrauDaRede = Tcp::DegrauDo(NivelDeDificuldade());
-        mPlanoDaRede = Tcp::NoDegrau(Tcp::Sortear(sorteio), mDegrauDaRede);
-        mConexao = Tcp::Abrir(mPlanoDaRede);
-        mJanela = Tcp::Janela{};
-        mJanelaReconhecida = true;
-        mAvisoPendente = false;
-        mMandando = false;
-        mFila.clear();
-        mTextoDaConexao = Tcp::Placar(mConexao);
-        MontarRede();
-    }
-
-    mTempoNasNuvens += deltaTime;
-    const float agora = mTempoNasNuvens;
-
-    // O que ja esta na rede continua andando, com ou sem nuvem.
-    ChegarNoRoteador(agora);
-    Encaminhar(agora);
-    if (mFilaDoRoteador) mFilaDoRoteador->Escrever(Tcp::Fila(mRecebidosNaJanela, mPlanoDaRede.capacidade));
-    DesenharGrafico();
-
-    if (!mNuvensFormadas) {
-        if (mTempoNasNuvens < Tcp::kFormam) return;
-        DispararNuvem(Nuvem::kGatilhoDasNuvens);
-        mNuvensFormadas = true;
-        mChuva.t = 0.0f;
-        return;     // as nuvens recem-disparadas so entram no campo no quadro seguinte
-    }
-
-    // A nuvem fora do ar: o Ponto Extra levou as duas, e o que estava na rede com elas.
-    if (Nuvens().empty()) {
-        mSemNuvensHa += deltaTime;
-        mMandando = false;
-        mFila.clear();
-        TrocarAnuncio(kFaseDasNuvens, kForaDoAr);
-        if (mSemNuvensHa < Nuvem::kVoltaDasNuvens) return;
-        Tcp::Timeout(mConexao);
-        mJanelaReconhecida = true;
-        mTextoDaConexao = Tcp::PlacarDoTimeout(mConexao);
-        mAvisoPendente = true;
-        DispararNuvem(Nuvem::kGatilhoDasNuvens);
-        mChuva.t = 0.0f;
-        mSemNuvensHa = 0.0f;
-        return;
-    }
-    mSemNuvensHa = 0.0f;
-
-    if (mMandando) MandarSegmentos(agora);
-
-    // O fim do processamento: a janela sai.
-    if (Nuvem::Avancar(mChuva, deltaTime)) {
-        if (!mJanelaReconhecida) {
-            if (Tcp::Reconhecer(mConexao, mJanela) == Tcp::Desfecho::Cortou) {
-                mTextoDaConexao = Tcp::PlacarDaPerda(mConexao);
-                mAvisoPendente = true;
-            }
-        }
-        // A janela, o ruido do enlace nela, e quanto a nuvem descansa ate a proxima: o RTT varia.
-        mJanela = Tcp::Enviar(mConexao);
-        Tcp::Ruido(mJanela, mConexao, Acaso(kFaseDasNuvens), mDegrauDaRede.chanceDoRuido);
-        mChuva.descansa = Tcp::Descanso(Acaso(kFaseDasNuvens), mJanela.Total());
-        mJanelasDoGrafico.push_back(mJanela.Total());
-        mRecebidosNaJanela = 0;
-        mMandando = true;
-        mMandados = 0;
-        mInicioDaJanela = agora;
-        mJanelaReconhecida = false;
-        // A perda e o timeout ficam escritos na janela que eles cortaram.
-        if (!mAvisoPendente) mTextoDaConexao = Tcp::Placar(mConexao);
-        mAvisoPendente = false;
-        MandarSegmentos(agora);
-    }
-
-    // Os acks voltam quando a janela inteira saiu e chegou ao roteador - ou se perdeu nele.
-    if (!mJanelaReconhecida && !mMandando && mEmVoo.empty()) {
-        mJanelaReconhecida = true;
-        if (Tcp::Reconhecer(mConexao, mJanela) == Tcp::Desfecho::Cortou) {
-            mTextoDaConexao = Tcp::PlacarDaPerda(mConexao);
-            mAvisoPendente = true;
-        }
-    }
-
-    TrocarAnuncio(kFaseDasNuvens, mTextoDaConexao);
-
-    const char* cara = Nuvem::Processando(mChuva) ? Nuvem::kCaraProcessando : Nuvem::kCaraOciosa;
-    for (BossProjectile* nuvem : Nuvens()) PorCara(nuvem, cara);
 }
 
 // A final: o jantar dos filosofos.
@@ -1115,17 +1574,23 @@ Mensagens::Rodada Vitor::RodadaDasMensagens(const int k) const {
                                                           Mensagens::kRodadas)];
 }
 
-void Vitor::MontarMensagens() {
-    mNasMensagens = true;
-    mRodadaDasMensagens = -1;
-
+void Vitor::SortearMensagens() {
     // O que esta luta sorteia para a fase, e o degrau do modo.
     Variacao::Sorteio sorteio = SorteioDaFase(Mensagens::kFaseDasMensagens);
     mPlanoDasMensagens = Mensagens::Sortear(sorteio);
     mDegrauDasMensagens = Mensagens::DegrauDo(NivelDeDificuldade());
+}
+
+void Vitor::MontarMensagens() {
+    mNasMensagens = true;
+    mRodadaDasMensagens = -1;
+
+    // O nome cabe a caixa postal cheia ao lado.
     for (int processo = 0; processo < 2; ++processo) {
         const std::string nome = Mensagens::Nome(processo);
-        auto etiqueta = std::make_unique<EtiquetaDeCodigo>(mScene, nome, LarguraDoTexto(nome), kAlturaDoNome,
+        const std::string comACaixa = nome + " " + std::to_string(mPlanoDasMensagens.limiteDaCaixa) + "/" +
+                                      std::to_string(mPlanoDasMensagens.limiteDaCaixa);
+        auto etiqueta = std::make_unique<EtiquetaDeCodigo>(mScene, nome, LarguraDoTexto(comACaixa), kAlturaDoNome,
                                                            kOrdemDosFilosofos);
         etiqueta->SetPosition(PosicaoDe(processo) + Vector2(0.0f, kAbaixoDoProcesso));
         etiqueta->Pintar(kMolduraDoProcesso, kFundoDoNome, kTintaDoProcesso);
@@ -1188,7 +1653,7 @@ void Vitor::ExecutarMensagem(const Mensagens::Evento& e) {
             for (BossProjectile* p : criados) {
                 Parar(p);
                 PorCara(p, Mensagens::kCaraDoEnvelope);
-                mEnvelopes.push_back({p, e.de, mRelogioDasMensagens, e.voo, e.paraNaPorta});
+                mEnvelopes.push_back({p, e.de, mRelogioDasMensagens, e.voo, e.paraNaPorta, e.descartado});
             }
             if (e.o == Mensagens::Acontece::Envia && rodada == Mensagens::Rodada::Rpc) mEsperandoRpc = true;
             break;
@@ -1199,7 +1664,7 @@ void Vitor::ExecutarMensagem(const Mensagens::Evento& e) {
             const int leque = mDegrauDasMensagens.lequeDoRecebido;
             DispararEm(Mensagens::kGatilhoDoProcessado, de, leque,
                        AnguloAdiante(de, processado,
-                                     Tcp::Antecipacao(Acaso(Mensagens::kFaseDasMensagens).Inteiro(0, 1), false)),
+                                     Mensagens::Antecipacao(Acaso(Mensagens::kFaseDasMensagens).Inteiro(0, 1))),
                        leque > 1 ? std::optional<float>(mDegrauDasMensagens.aberturaDoRecebido) : std::nullopt, rapidez);
             break;
         }
@@ -1240,8 +1705,10 @@ void Vitor::MoverEnvelopes(const float u) {
         }
         const Vector2 de = PosicaoDe(it->de);
         const Vector2 para = PosicaoDe(it->de == Mensagens::kCliente ? Mensagens::kServidor : Mensagens::kCliente);
-        // Chegou: entra na caixa postal de quem recebe - o roteiro conta.
+        // Chegou: entra na caixa postal de quem recebe - o roteiro conta. Com a caixa cheia, ele e
+        // descartado e estoura na porta.
         if (s >= 1.0f) {
+            if (it->descartado) Estilhacar(para);
             it->p->Kill();
             it = mEnvelopes.erase(it);
             continue;
@@ -1268,6 +1735,29 @@ void Vitor::DesenharCanal() {
     }
 }
 
+void Vitor::EscreverOsNomesDosProcessos(const float u) {
+    // Quem recebe sem esperar mostra a caixa postal - vermelha quando esta cheia, e o proximo envelope
+    // estoura na porta: o cliente na assincrona, os dois no impasse depois do timeout.
+    const Mensagens::Rodada rodada = RodadaDasMensagens(mRodadaDasMensagens);
+    for (int processo = 0; processo < 2; ++processo) {
+        EtiquetaDeCodigo* nome = mNomesDosProcessos[static_cast<size_t>(processo)];
+        if (!nome) continue;
+        nome->SetPosition(PosicaoDe(processo) + Vector2(0.0f, kAbaixoDoProcesso));
+        const bool comCaixa = u >= 0.0f && ((rodada == Mensagens::Rodada::Assincrona && processo == Mensagens::kCliente) ||
+                                            (rodada == Mensagens::Rodada::Impasse && mEstourou));
+        if (!comCaixa) {
+            nome->Escrever(Mensagens::Nome(processo));
+            nome->Pintar(kMolduraDoProcesso, kFundoDoNome, kTintaDoProcesso);
+            continue;
+        }
+        const int naCaixa = Mensagens::NaCaixa(mRoteiroDasMensagens, processo, u);
+        nome->Escrever(Mensagens::Nome(processo) + " " + std::to_string(naCaixa) + "/" +
+                       std::to_string(mPlanoDasMensagens.limiteDaCaixa));
+        if (naCaixa >= mPlanoDasMensagens.limiteDaCaixa) nome->Pintar(kBloqueada, kFundoDaBloqueada, kBloqueada);
+        else nome->Pintar(kMolduraDoProcesso, kFundoDoNome, kTintaDoProcesso);
+    }
+}
+
 void Vitor::AtualizarMensagens() {
     mEnvelopes.erase(std::remove_if(mEnvelopes.begin(), mEnvelopes.end(),
                                     [](const Envelope& e) { return !Vivo(e.p); }), mEnvelopes.end());
@@ -1282,14 +1772,11 @@ void Vitor::AtualizarMensagens() {
     if (mTempoNoFork >= 0.0f) return;
     if (!mNasMensagens) MontarMensagens();
 
-    for (int processo = 0; processo < 2; ++processo) {
-        if (EtiquetaDeCodigo* nome = mNomesDosProcessos[static_cast<size_t>(processo)]) {
-            nome->SetPosition(PosicaoDe(processo) + Vector2(0.0f, kAbaixoDoProcesso));
-        }
-    }
-
     const float t = fsm->GetStateTime();
-    if (t < Mensagens::kComeca) return;
+    if (t < Mensagens::kComeca) {
+        EscreverOsNomesDosProcessos(-1.0f);
+        return;
+    }
     const int k = std::min(Mensagens::kRodadas - 1,
                            static_cast<int>((t - Mensagens::kComeca) / Mensagens::kPorRodada));
     if (k != mRodadaDasMensagens) ComecarRodadaDasMensagens(k);
@@ -1308,6 +1795,7 @@ void Vitor::AtualizarMensagens() {
     }
     MoverEnvelopes(u);
     DesenharCanal();
+    EscreverOsNomesDosProcessos(u);
 
     // O placar: a caixa do cliente na assincrona.
     const Mensagens::Rodada rodada = RodadaDasMensagens(k);

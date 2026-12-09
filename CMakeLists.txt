@@ -388,9 +388,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Nuvem.cpp
         Source/Attacks/Nuvem.h
         Source/Attacks/Semaforo.cpp
+        Source/Attacks/Correntes.cpp
+        Source/Attacks/Threads.cpp
         Source/Attacks/Semaforo.h
-        Source/Attacks/Tcp.cpp
-        Source/Attacks/Tcp.h
         Source/Attacks/Filosofos.cpp
         Source/Attacks/Filosofos.h
         Source/Attacks/Mensagens.cpp
@@ -675,7 +675,8 @@ add_executable(dpi_tests
         tests/test_fenix.cpp
         tests/test_nuvem.cpp
         tests/test_semaforo.cpp
-        tests/test_tcp.cpp
+        tests/test_correntes.cpp
+        tests/test_threads.cpp
         tests/test_filosofos.cpp
         tests/test_mensagens.cpp
         tests/test_logica.cpp
@@ -954,9 +955,9 @@ add_executable(dpi_tests
         Source/Attacks/Nuvem.cpp
         Source/Attacks/Nuvem.h
         Source/Attacks/Semaforo.cpp
+        Source/Attacks/Correntes.cpp
+        Source/Attacks/Threads.cpp
         Source/Attacks/Semaforo.h
-        Source/Attacks/Tcp.cpp
-        Source/Attacks/Tcp.h
         Source/Attacks/Filosofos.cpp
         Source/Attacks/Filosofos.h
         Source/Attacks/Mensagens.cpp

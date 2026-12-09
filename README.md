@@ -753,21 +753,28 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
   se refaz sozinha: o que o Ponto Extra limpa volta na rodada seguinte, porque
   o que anda é o algoritmo, e não os projéteis (`Recorrencia.h`,
   `Paradigmas.h`, `Intratavel.h`, `Tempera.h`).
-- **Vitor — INF 310.** Programação Concorrente e Distribuída — e Redes, que
-  ele também dá. Na primeira, semáforos: cada thread é uma coluna de
-  instruções descendo até a seção crítica, quem não tem o semáforo se empilha
-  na porta (a fila do `P(s)`, que o placar mostra) e o `V(s)` solta a pilha
-  seguinte em leque, com mutex, semáforo de 2, espera ocupada e uma condição
-  de corrida em que o saldo dá errado. As correntes prendem: preso, você fica
-  lento, e a coluna em cima de você fura a fila. Na segunda, as nuvens mandam
-  janelas TCP ao roteador do meio do campo, que só dá conta de 10 por RTT e
-  descarta o resto em cacos; a janela segue o dente de serra do controle de
-  congestionamento, desenhado num gráfico, e o Ponto Extra vira um timeout. Na
-  terceira ele se divide pela nuvem em cliente e servidor, que trocam mensagens por
-  um canal em arco: a caixa postal que enche, o rendezvous, a RPC que devolve
-  um leque e o impasse dos dois mandando ao mesmo tempo. O exame é o jantar
-  dos filósofos — os garfos andam de mão em mão, e o deadlock vira um cerco
-  até o `kill -9`.
+- **Vitor — INF 310.** Programação Concorrente e Distribuída. Na primeira,
+  semáforos: cada thread é uma coluna de instruções descendo até a seção
+  crítica, quem não tem o semáforo se empilha na porta (a fila do `P(s)`, que
+  o placar mostra) e o `V(s)` solta a pilha seguinte em leque, com mutex,
+  semáforo de 2, espera ocupada e uma condição de corrida em que o saldo dá
+  errado. As correntes saem dos cantos do campo: cada uma mostra para onde vai
+  e avança depressa até onde você estava quando ela saiu — não segue. Se pega,
+  você fica preso, e os tiros vêm até você; se erra, ela recolhe. Na segunda
+  (e as correntes continuam), ele se divide em quatro threads
+  (`pthread_create`), cada uma com um programa: o produtor e o consumidor de
+  um buffer limitado, o fork/join, que se divide em leque e se junta numa mira
+  onde você estava, e a barreira, que segura os trabalhadores até chegarem
+  todos e os solta juntos. O escalonador as põe para rodar às vezes num núcleo
+  só, uma de cada vez em round-robin, às vezes em dois, às vezes nas quatro ao
+  mesmo tempo: a thread que perde o processador congela — ela e os tiros dela
+  — até voltar, e no fim o `pthread_join` as junta de novo. Na terceira ele se
+  divide pela nuvem em cliente e servidor, que trocam mensagens por um canal em
+  arco: a caixa postal tem limite, e o envelope que chega com ela cheia estoura
+  em cacos, como o pacote que o roteador descarta; o rendezvous, a RPC que
+  devolve um leque e o impasse dos dois mandando ao mesmo tempo. O exame é o
+  jantar dos filósofos — os garfos andam de mão em mão, e o deadlock vira um
+  cerco até o `kill -9`.
 - **Goulart — INF 451.** Sistemas Operacionais, com o sistema inteiro em
   campo — e cada prova muda o lugar para onde você olha. Nos **processos**,
   ele é a CPU, e os processos são cartões que andam entre a fila de PRONTOS, à

@@ -21,9 +21,10 @@
 #include "../Source/Attacks/ProjeteisDeChefe.h"
 #include "../Source/Attacks/Observer.h"
 #include "../Source/Attacks/ReAct.h"
+#include "../Source/Attacks/Correntes.h"
 #include "../Source/Attacks/Nuvem.h"
 #include "../Source/Attacks/Semaforo.h"
-#include "../Source/Attacks/Tcp.h"
+#include "../Source/Attacks/Threads.h"
 #include "../Source/Attacks/Filosofos.h"
 #include "../Source/Attacks/Mensagens.h"
 #include "../Source/Attacks/Logica.h"
@@ -2344,53 +2345,49 @@ TEST_CASE("Dados: as nuvens do Vitor - gatilhos, posto e caras sao nomes que os 
     }
 }
 
-TEST_CASE("Dados: a nuvem que o Ponto Extra derruba volta a tempo de mandar janela na fase dela") {
+TEST_CASE("Dados: as nuvens do Vitor esperam ao lado dele ate o fork as juntar") {
 
+    // As duas nuvens saem no comeco da fase do fork, no posto delas, e a ancora de cada uma dura ate o
+    // fork as pegar de volta (Nuvem::Fork): antes disso nenhuma cai.
     const auto lidas = FasesDoChefe("vitor");
     const DescricaoDeFase* fase = nullptr;
-    for (const auto& f : lidas.fases) if (f.nome == Nuvem::kFaseDasNuvens) fase = &f;
-    REQUIRE(fase != nullptr);
-    CHECK(Nuvem::kVoltaDasNuvens + Tcp::kProcessa <= fase->duracao / 2.0f);
-}
-
-TEST_CASE("Dados: as nuvens do Vitor ficam presas a ele a fase inteira") {
-
-    // A ancora das nuvens cobre a fase.
-    const auto lidas = FasesDoChefe("vitor");
-    const DescricaoDeFase* fase = nullptr;
-    for (const auto& f : lidas.fases) if (f.nome == Nuvem::kFaseDasNuvens) fase = &f;
+    for (const auto& f : lidas.fases) if (f.nome == Nuvem::kFaseDoFork) fase = &f;
     REQUIRE(fase != nullptr);
     std::string conjunto;
-    for (const auto& a : fase->ataques) if (a.gatilho == Nuvem::kGatilhoDasNuvens) conjunto = a.regrasNome;
+    int quantos = 0;
+    for (const auto& a : fase->ataques) {
+        if (a.gatilho != Nuvem::kGatilhoDasNuvens) continue;
+        ++quantos;
+        conjunto = a.regrasNome;
+        CHECK(a.projeteis.value_or(0) == 2);
+    }
+    CHECK(quantos == 1);
     REQUIRE(!conjunto.empty());
     const auto regras = RegrasDoChefe("vitor");
     REQUIRE(regras.conjuntos.count(conjunto) == 1);
     int ancoras = 0;
     for (const Regra& r : regras.conjuntos.at(conjunto)) {
+        CHECK(r.posto == Nuvem::kPostoDasNuvens);
         if (!r.temMotion || r.motion.tipo != "Ancorar") continue;
         ++ancoras;
-        CHECK(r.motion.duracao >= fase->duracao - Tcp::kFormam);
+        CHECK(r.motion.duracao >= Nuvem::Fork{}.sai);
     }
     CHECK(ancoras == 2);
 }
 
-TEST_CASE("Dados: o fork do Vitor e pela nuvem - a fase do fork vem logo depois da das nuvens, e se divide") {
-    // O Vitor so junta as nuvens se a fase delas acaba na do fork.
+TEST_CASE("Dados: o fork do Vitor e pela nuvem - so a fase do fork forma nuvens, e ela tem o outro corpo") {
     const auto lidas = FasesDoChefe("vitor");
-    const DescricaoDeFase* nuvens = nullptr;
     const DescricaoDeFase* fork = nullptr;
     for (const auto& f : lidas.fases) {
-        if (f.nome == Nuvem::kFaseDasNuvens) nuvens = &f;
-        if (f.nome == Nuvem::kFaseDoFork) fork = &f;
+        if (f.nome == Nuvem::kFaseDoFork) {
+            fork = &f;
+            continue;
+        }
+        CAPTURE(f.nome);
+        for (const auto& a : f.ataques) CHECK(a.gatilho != Nuvem::kGatilhoDasNuvens);
     }
-    REQUIRE(nuvens);
     REQUIRE(fork);
-    CHECK(nuvens->proximo == Nuvem::kFaseDoFork);
     CHECK(fork->clone.existe);
-
-    bool formaNuvens = false;
-    for (const auto& a : nuvens->ataques) if (a.gatilho == Nuvem::kGatilhoDasNuvens) formaNuvens = true;
-    CHECK(formaNuvens);
 }
 
 TEST_CASE("Dados: as portas do Ricardo - gatilho, postos e caras sao nomes que os dados tem") {
@@ -3090,29 +3087,55 @@ TEST_CASE("Dados: os semaforos do Vitor - o gatilho, a velocidade e a cara de ca
     std::set<std::string> caras;
     for (const auto& a : tipos.at(tipo).animacoes) caras.insert(a.nome);
     for (int i = 0; i < Semaforo::kMaisThreads; ++i) CHECK(caras.count(Semaforo::Nome(i)) == 1);
-
-    // As correntes continuam na fase: um ataque de relogio de um projetil que acorrenta.
-    bool corrente = false;
-    for (const auto& a : fase->ataques) {
-        if (!a.gatilho.empty() || tipos.count(a.projetil) == 0) continue;
-        corrente = corrente || tipos.at(a.projetil).acorrenta.segundos > 0.0f;
-    }
-    CHECK(corrente);
 }
 
-TEST_CASE("Dados: o TCP do Vitor - gatilhos, velocidades e caras sao os de Tcp.h") {
+TEST_CASE("Dados: as correntes do Vitor - o gatilho nas fases 1 e 2, e a algema que acorrenta") {
 
-    // A fase do TCP E a das nuvens: sao elas que mandam a janela.
-    CHECK(std::string(Tcp::kFaseDoTcp) == Nuvem::kFaseDasNuvens);
+    // O Vitor puxa o gatilho para criar a ponta de cada corrente, parada: quem a move e ele.
+    CHECK(GatilhoExiste(Correntes::kGatilhoDaCorrente));
+    const auto lidas = FasesDoChefe("vitor");
+    const auto& tipos = ProjeteisDoChefe("vitor").projeteis;
+    int fases = 0;
+    for (const auto& f : lidas.fases) {
+        CAPTURE(f.nome);
+        int quantos = 0;
+        for (const auto& a : f.ataques) {
+            if (a.gatilho != Correntes::kGatilhoDaCorrente) continue;
+            ++quantos;
+            CHECK(a.projeteis.value_or(0) == 1);
+            REQUIRE(tipos.count(a.projetil) == 1);
+            const auto& tipo = tipos.at(a.projetil);
+            // A ponta acorrenta: quase nao tira nota, e deixa o aluno parado por mais tempo que os
+            // quadros de graca do acerto - e os tiros chegam nele.
+            CHECK(tipo.acorrenta.segundos > 1.5f);
+            CHECK(tipo.acorrenta.fatorDeVelocidade <= 0.15f);
+            CHECK(tipo.acorrenta.multiplicadorDaPerda < 0.5f);
+            std::set<std::string> caras;
+            for (const auto& anim : tipo.animacoes) caras.insert(anim.nome);
+            CHECK(caras.count(Correntes::kCaraDaCorrente) == 1);
+        }
+        CHECK(quantos == (Correntes::FaseDasCorrentes(f.nome) ? 1 : 0));
+        if (quantos > 0) ++fases;
+    }
+    CHECK(fases == static_cast<int>(Correntes::kFases.size()));
+}
+
+TEST_CASE("Dados: as threads do Vitor - gatilhos, velocidades e caras sao os de Threads.h") {
+
     const auto lidas = FasesDoChefe("vitor");
     const DescricaoDeFase* fase = nullptr;
-    for (const auto& f : lidas.fases) if (f.nome == Tcp::kFaseDoTcp) fase = &f;
+    for (const auto& f : lidas.fases) if (f.nome == Threads::kFaseDasThreads) fase = &f;
     REQUIRE(fase != nullptr);
+    // Quem leva o professor para a vaga de T1 e o Vitor.
+    CHECK(fase->movimento.tipo == "Conduzido");
 
-    const std::map<std::string, float> velocidades = {
-        {Tcp::kGatilhoDoSegmento, Tcp::kVelocidadeDoSegmento},
-        {Tcp::kGatilhoDoEncaminhado, Tcp::kVelocidadeDoEncaminhado},
-        {Tcp::kGatilhoDoDescarte, Tcp::kVelocidadeDoDescarte},
+    // A copia e o item nascem parados - quem os move e o Vitor. A tarefa e o trabalhador saem na
+    // velocidade que o Vitor da a cada um (Threads::Degrau), nao na do arquivo.
+    const std::map<std::string, std::optional<float>> velocidades = {
+        {Threads::kGatilhoDaCopia, 0.0f},
+        {Threads::kGatilhoDoItem, 0.0f},
+        {Threads::kGatilhoDaTarefa, std::nullopt},
+        {Threads::kGatilhoDoTrabalhador, std::nullopt},
     };
     std::map<std::string, std::string> projetilDe;
     for (const auto& [g, v] : velocidades) {
@@ -3123,13 +3146,14 @@ TEST_CASE("Dados: o TCP do Vitor - gatilhos, velocidades e caras sao os de Tcp.h
             if (a.gatilho != g) continue;
             ++quantos;
             projetilDe[g] = a.projetil;
+            CHECK(a.projeteis.value_or(0) == 1);
+            if (!v) continue;
             REQUIRE(a.velocidade.has_value());
-            CHECK(*a.velocidade == doctest::Approx(v));
-            if (g == Tcp::kGatilhoDoDescarte) CHECK(a.projeteis.value_or(0) == Tcp::kAnelDoDescarte);
+            CHECK(*a.velocidade == doctest::Approx(*v));
         }
         CHECK(quantos == 1);
     }
-    // Todo ataque da fase e de gatilho: o relogio dela e o RTT.
+    // Todo ataque da fase e de gatilho: o relogio dela e o escalonador.
     for (const auto& a : fase->ataques) CHECK(!a.gatilho.empty());
 
     const auto& tipos = ProjeteisDoChefe("vitor").projeteis;
@@ -3139,11 +3163,13 @@ TEST_CASE("Dados: o TCP do Vitor - gatilhos, velocidades e caras sao os de Tcp.h
         for (const auto& a : tipos.at(tipo).animacoes) nomes.insert(a.nome);
         return nomes;
     };
-    const auto doSegmento = caras(projetilDe[Tcp::kGatilhoDoSegmento]);
-    CHECK(doSegmento.count(Tcp::kCaraDoNovo) == 1);
-    CHECK(doSegmento.count(Tcp::kCaraDoRetransmitido) == 1);
-    CHECK(caras(projetilDe[Tcp::kGatilhoDoEncaminhado]).count(Tcp::kCaraDoNovo) == 1);
-    CHECK(caras(projetilDe[Tcp::kGatilhoDoDescarte]).count(Tcp::kCaraDoDescartado) == 1);
+    CHECK(caras(projetilDe[Threads::kGatilhoDaCopia]).count(Threads::kCaraDaCopia) == 1);
+    // Cada tiro sai com a cara da thread que o fez: T1 a T4.
+    for (const char* g : {Threads::kGatilhoDoItem, Threads::kGatilhoDaTarefa, Threads::kGatilhoDoTrabalhador}) {
+        CAPTURE(g);
+        const auto nomes = caras(projetilDe[g]);
+        for (int i = 0; i < Threads::kThreads; ++i) CHECK(nomes.count(Threads::Nome(i)) == 1);
+    }
 }
 
 TEST_CASE("Dados: o jantar dos filosofos do Vitor - gatilhos e velocidades sao os de Filosofos.h") {
@@ -3195,6 +3221,7 @@ TEST_CASE("Dados: a troca de mensagens do Vitor - gatilhos, velocidades e caras 
         {Mensagens::kGatilhoDoEnvelope, 0.0f},
         {Mensagens::kGatilhoDoProcessado, Mensagens::kVelocidadeDoProcessado},
         {Mensagens::kGatilhoDoEncontro, Mensagens::kVelocidadeDoEncontro},
+        {Mensagens::kGatilhoDoDescarte, Mensagens::kVelocidadeDoDescarte},
     };
     std::map<std::string, std::string> projetilDe;
     for (const auto& [g, v] : velocidades) {
@@ -3208,6 +3235,7 @@ TEST_CASE("Dados: a troca de mensagens do Vitor - gatilhos, velocidades e caras 
             REQUIRE(a.velocidade.has_value());
             CHECK(*a.velocidade == doctest::Approx(v));
             if (g == Mensagens::kGatilhoDoEncontro) CHECK(a.projeteis.value_or(0) == Mensagens::kAnelDoEncontro);
+            if (g == Mensagens::kGatilhoDoDescarte) CHECK(a.projeteis.value_or(0) == Mensagens::kAnelDoDescarte);
         }
         CHECK(quantos == 1);
     }
@@ -3220,6 +3248,13 @@ TEST_CASE("Dados: a troca de mensagens do Vitor - gatilhos, velocidades e caras 
     for (const auto& a : tipos.at(envelope).animacoes) caras.insert(a.nome);
     CHECK(caras.count(Mensagens::kCaraDoEnvelope) == 1);
     CHECK(caras.count(Mensagens::kCaraDoEsperando) == 1);
+
+    // O envelope que chega com a caixa postal cheia estoura em cacos.
+    const std::string descarte = projetilDe[Mensagens::kGatilhoDoDescarte];
+    REQUIRE(tipos.count(descarte) == 1);
+    bool temCaco = false;
+    for (const auto& a : tipos.at(descarte).animacoes) temCaco = temCaco || a.nome == Mensagens::kCaraDoDescartado;
+    CHECK(temCaco);
 
     // O resultado da rpc e um leque com o do meio no aluno: as somas sao impares.
     for (int i = 0; i < Mensagens::kChamadas; ++i) CHECK(Mensagens::Soma(Mensagens::ChamadaDaVez(i)) % 2 == 1);

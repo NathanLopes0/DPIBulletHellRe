@@ -17,6 +17,10 @@ so na cor sao pintura):
     Corrente  os elos que PERSEGUEM. Sao a piada de "concorrentes": quem leva
               uma quase nao perde nota e fica PRESO - andando a menos da
               metade da velocidade por alguns segundos.
+    Algema    a ponta da corrente das fases 1 e 2 (a ultima linha da folha):
+              o aro aberto em cima e a trava embaixo, com o brilho correndo
+              pelo ferro. A corrente sai de um canto do campo, e o corpo dela
+              o Vitor desenha em linhas, elo por elo (Correntes.h).
 
 AS INSTRUCOES DA FASE 1 (DPIBHVitorThreads), uma cor por thread:
 
@@ -343,6 +347,31 @@ def descartado(fase):
     return im
 
 
+def algema(fase):
+    """A ALGEMA: a ponta da corrente. Um aro de ferro aberto em cima, com a
+    trava embaixo - e ela que fecha no aluno. O brilho corre pelo aro: e ferro,
+    e nao uma bolha, mesmo de longe."""
+    import math
+    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # O aro, aberto em cima: o contorno escuro e o ferro por dentro.
+    d.arc([3, 4, 28, 29], start=-55, end=235, fill=TRACO, width=7)
+    d.arc([4, 5, 27, 28], start=-50, end=230, fill=COR_ELO, width=5)
+    d.arc([6, 7, 25, 26], start=-45, end=225, fill=COR_ELO_ESCURO, width=1)
+    # Os dentes nas duas pontas do aro.
+    for x in (8, 22):
+        d.rectangle([x - 1, 5, x + 2, 9], fill=COR_ELO_ESCURO, outline=TRACO)
+    # A trava, embaixo, com o buraco da chave.
+    d.rectangle([11, 21, 20, 30], fill=COR_ELO_ESCURO, outline=TRACO)
+    d.rectangle([15, 24, 16, 27], fill=TRACO)
+    # O brilho: um ponto claro que corre pelo aro, um quarto de volta por quadro.
+    angulo = math.radians(150 + fase * 25)
+    cx, cy, r = 15.5, 16.5, 10.5
+    x, y = cx + r * math.cos(angulo), cy + r * math.sin(angulo)
+    d.ellipse([x - 1.5, y - 1.5, x + 1.5, y + 1.5], fill=(255, 255, 255, 235))
+    return im
+
+
 def folha():
     """Quatro quadros de cada, uma coisa por linha - o mesmo arranjo dos
     outros chefes.
@@ -353,7 +382,7 @@ def folha():
 
     As linhas novas vao sempre no FIM: os quadros de antes ficam onde estavam.
     """
-    f = Image.new("RGBA", (128, 256), (0, 0, 0, 0))
+    f = Image.new("RGBA", (128, 288), (0, 0, 0, 0))
     for i in range(4):
         f.alpha_composite(tarefa(), (i * 32, 0))
     for i in range(4):
@@ -370,6 +399,8 @@ def folha():
         f.alpha_composite(retransmitido(i), (i * 32, 192))
     for i in range(4):
         f.alpha_composite(descartado(i), (i * 32, 224))
+    for i in range(4):
+        f.alpha_composite(algema(i), (i * 32, 256))
     return f
 
 
@@ -384,7 +415,7 @@ def grava(im, nome, pasta, quadros=1, lado=None):
 
 if __name__ == "__main__":
     desenhar_retratos.grava("Vitor")
-    grava(folha(), "DPIBHVitorTarefa", "Assets/Teachers/Projectiles", quadros=32, lado=32)
+    grava(folha(), "DPIBHVitorTarefa", "Assets/Teachers/Projectiles", quadros=36, lado=32)
     grava(folha_das_threads(), "DPIBHVitorThreads", "Assets/Teachers/Projectiles", quadros=20, lado=32)
     grava(folha_dos_filosofos(), "DPIBHVitorFilosofos", "Assets/Teachers/Projectiles", quadros=12, lado=32)
     grava(folha_das_mensagens(), "DPIBHVitorMensagens", "Assets/Teachers/Projectiles", quadros=12, lado=32)

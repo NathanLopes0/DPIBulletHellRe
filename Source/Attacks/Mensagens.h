@@ -20,11 +20,14 @@ namespace Mensagens {
     constexpr const char* kGatilhoDoEnvelope = "envelope";
     constexpr const char* kGatilhoDoProcessado = "processar";
     constexpr const char* kGatilhoDoEncontro = "encontro";
+    constexpr const char* kGatilhoDoDescarte = "descarte";
 
     /// As caras do envelope (o tipo "Envelope"): correndo, e parado na porta
     /// de quem nao recebe.
     constexpr const char* kCaraDoEnvelope = "Voando";
     constexpr const char* kCaraDoEsperando = "Esperando";
+    /// A cara dos cacos do envelope descartado (o tipo "Pacote").
+    constexpr const char* kCaraDoDescartado = "Descartado";
 
     constexpr int kCliente = 0;
     constexpr int kServidor = 1;
@@ -52,6 +55,7 @@ namespace Mensagens {
         int valor = 0;               ///< o resultado da rpc
         float voo = 0.0f;            ///< Envia e Responde: quanto o envelope leva
         bool paraNaPorta = false;    ///< Envia do impasse: ninguem recebe
+        bool descartado = false;     ///< Envia: chegou com a caixa de quem recebe cheia
     };
 
     /// A rpc: as duas chamadas e o que elas devolvem.
@@ -70,10 +74,19 @@ namespace Mensagens {
         std::array<Rodada, kRodadas> rodadas{};
         std::array<Chamada, kChamadas> chamadas{};
         std::array<std::array<Ponto, 2>, kRodadas> lugares{};   ///< x em fracao da largura, y em px
+        int limiteDaCaixa = 4;                                  ///< quantos cabem na caixa postal
     };
     Plano PlanoDeSempre();
     Plano Sortear(Variacao::Sorteio& s);
     constexpr int kSomas[] = {5, 7, 9};
+
+    // ---- A caixa postal tem limite ----
+
+    /// Quem manda sem esperar - a assincrona, e o impasse depois do timeout - enche a caixa de quem
+    /// recebe, e ela tem limite: o envelope que chega com ela cheia e descartado, e estoura na porta
+    /// num anel de cacos. E o limite de pacotes do roteador, agora na troca de mensagens. O limite de
+    /// cada luta sai de kLimitesDaCaixa.
+    constexpr int kLimitesDaCaixa[] = {3, 4};
 
     // ---- O degrau (Dificuldade.h) ----
 
@@ -83,12 +96,13 @@ namespace Mensagens {
         float entreSincronos = 1.45f;
         int lequeDoRecebido = 1;       ///< cada receive() atira um leque deste tamanho
         float aberturaDoRecebido = 0.0f;
-        int assincronos = 12;
-        float entreEnvios = 0.18f;
+        int assincronos = 11;
+        float entreEnvios = 0.16f;
         float entreRecebidos = 0.25f;
         int depoisDoTimeout = 4;
         float entreDepoisDoTimeout = 0.25f;
         int anelDoEncontro = 8;
+        int anelDoDescarte = 8;
         float rapidez = 1.0f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
@@ -105,6 +119,8 @@ namespace Mensagens {
     /// Quem recebe tira o envelope da caixa um pouco depois de ele chegar; o cliente da sincrona
     /// manda de novo um pouco depois do rendezvous.
     constexpr float kDepoisDeChegar = 0.05f;
+    /// Na assincrona o cliente comeca a tirar da caixa em kRecebeDesde: antes disso ela enche.
+    constexpr float kRecebeDesde = 1.9f;
     constexpr float kDepoisDoEncontro = 0.1f;
     /// O fim do roteiro sorteado: um pouco antes do fim da rodada.
     constexpr float kFolgaDoFim = 0.05f;
@@ -116,8 +132,8 @@ namespace Mensagens {
     // ---- O relogio ----
 
     /// As rodadas comecam kComeca depois de a fase abrir: antes disso e o fork
-    /// pela nuvem (Nuvem::Fork, que acaba em 1,6 s).
-    constexpr float kComeca = 1.8f;
+    /// pela nuvem (Nuvem::Fork, que acaba em 1,9 s).
+    constexpr float kComeca = 2.0f;
     constexpr float kPorRodada = (Fase::kDuracao - kComeca) / static_cast<float>(kRodadas);
 
     // ---- O campo ----
@@ -135,8 +151,8 @@ namespace Mensagens {
 
     // ---- A caixa postal ----
 
-    /// Quantos envelopes ha na caixa de 'processo' em 'u': os que ja chegaram menos os que ele ja
-    /// recebeu. Pelo roteiro, para o placar.
+    /// Quantos envelopes ha na caixa de 'processo' em 'u': os que ja chegaram (e nao foram
+    /// descartados) menos os que ele ja recebeu. Pelo roteiro, para o placar.
     int NaCaixa(const std::vector<Evento>& roteiro, int processo, float u);
 
     // ---- As velocidades ----
@@ -145,6 +161,21 @@ namespace Mensagens {
     constexpr float kVelocidadeDoProcessado = 320.0f;
     constexpr float kVelocidadeDoEncontro = 220.0f;
     constexpr int kAnelDoEncontro = 8;
+    constexpr float kVelocidadeDoDescarte = 220.0f;
+    constexpr int kAnelDoDescarte = 8;
+
+    // ---- A mira ----
+
+    /// Para onde mirar: o aluno em 'aluno', andando a 'velocidade', um tiro saindo de 'de' a 'rapidez'
+    /// px/s, antecipando 'quanto' do caminho.
+    Ponto Mira(Ponto de, Ponto aluno, Ponto velocidade, float rapidez, float quanto);
+    /// Quem fica parado leva um, quem anda sempre igual leva o outro: o tiro i mira em cima (0) ou
+    /// adiante (1). Quem muda de rumo no meio do caminho escapa dos dois.
+    float Antecipacao(int i);
+    /// O giro do anel de cacos no terco k: no 0 um caco vai no aluno, no 1 e no 2 ele fica a um e a
+    /// dois tercos do espaco entre dois cacos - tres aneis em tercos diferentes fecham o circulo. O
+    /// Vitor sorteia o terco de cada anel.
+    float GiroDoDescarte(int k, int anel = kAnelDoDescarte);
 
     // ---- Os textos ----
 

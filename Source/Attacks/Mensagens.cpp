@@ -5,6 +5,7 @@
 #include "Mensagens.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace Mensagens {
 
@@ -12,6 +13,31 @@ namespace Mensagens {
         const char* const kPonto = " · ";
 
         int Outro(const int processo) { return processo == kCliente ? kServidor : kCliente; }
+
+        /// Quem recebe tira da caixa um envelope de cada vez, o k-esimo a partir de 'de + entre * k' - e
+        /// so o que ja chegou. A caixa cabe 'limite': o envio que chega com ela cheia e descartado.
+        /// 'envios' sao os indices, em 'e', dos envelopes que vao para essa caixa. Devolve quando sai
+        /// cada receive, em ordem.
+        std::vector<float> Receber(std::vector<Evento>& e, const std::vector<size_t>& envios, const float de,
+                                   const float entre, const int limite) {
+            std::vector<size_t> ordem = envios;
+            std::stable_sort(ordem.begin(), ordem.end(), [&e](const size_t a, const size_t b) {
+                return e[a].quando + e[a].voo < e[b].quando + e[b].voo;
+            });
+            std::vector<float> recebe;
+            for (const size_t i : ordem) {
+                const float chega = e[i].quando + e[i].voo;
+                const auto tirados = std::count_if(recebe.begin(), recebe.end(), [chega](const float r) { return r <= chega; });
+                const int naCaixa = static_cast<int>(recebe.size()) - static_cast<int>(tirados);
+                if (naCaixa >= std::max(1, limite)) {
+                    e[i].descartado = true;
+                    continue;
+                }
+                const float k = static_cast<float>(recebe.size());
+                recebe.push_back(std::max(de + entre * k, chega + kDepoisDeChegar));
+            }
+            return recebe;
+        }
 
         /// O roteiro sorteado que passou do fim encolhe por igual: os instantes e os voos, e cada
         /// chegada continua antes de quem a espera.
@@ -55,18 +81,15 @@ namespace Mensagens {
         switch (r) {
             case Rodada::Assincrona: {
                 // O servidor manda sem esperar, mais depressa do que o cliente recebe; o cliente tira
-                // da caixa o que ja chegou - na ordem em que chegou.
-                std::vector<float> chegam;
+                // da caixa o que ja chegou - na ordem em que chegou -, e o que chega com ela cheia se
+                // perde.
+                std::vector<size_t> envios;
                 for (int i = 0; i < d.assincronos; ++i) {
                     const float t = 0.3f + d.entreEnvios * static_cast<float>(i);
-                    const float voo = latencia(1.3f);
-                    e.push_back({t, Acontece::Envia, kServidor, 0, voo, false});
-                    chegam.push_back(t + voo);
+                    e.push_back({t, Acontece::Envia, kServidor, 0, latencia(1.3f), false});
+                    envios.push_back(e.size() - 1);
                 }
-                std::sort(chegam.begin(), chegam.end());
-                for (int j = 0; j < d.assincronos; ++j) {
-                    const float t = std::max(1.7f + d.entreRecebidos * static_cast<float>(j),
-                                             chegam[static_cast<size_t>(j)] + kDepoisDeChegar);
+                for (const float t : Receber(e, envios, kRecebeDesde, d.entreRecebidos, plano.limiteDaCaixa)) {
                     e.push_back({t, Acontece::Recebe, kCliente});
                 }
                 break;
@@ -114,25 +137,22 @@ namespace Mensagens {
                 e.push_back({0.3f, Acontece::Envia, kCliente, 0, latencia(1.1f), true});
                 e.push_back({0.3f, Acontece::Envia, kServidor, 0, latencia(1.1f), true});
                 e.push_back({2.3f, Acontece::Estoura, kCliente});
-                // E depois do timeout, os dois mandam sem esperar, e cada um tira da caixa o que chegou.
-                std::vector<float> noServidor;
-                std::vector<float> noCliente;
+                // E depois do timeout, os dois mandam sem esperar, e cada um tira da caixa o que chegou
+                // - a caixa de cada um com o mesmo limite.
+                std::vector<size_t> doCliente;
+                std::vector<size_t> doServidor;
                 for (int i = 0; i < d.depoisDoTimeout; ++i) {
                     const float t = 2.6f + d.entreDepoisDoTimeout * static_cast<float>(i);
-                    const float doCliente = latencia(1.0f);
-                    const float doServidor = latencia(1.0f);
-                    e.push_back({t, Acontece::Envia, kCliente, 0, doCliente, false});
-                    e.push_back({t, Acontece::Envia, kServidor, 0, doServidor, false});
-                    noServidor.push_back(t + doCliente);
-                    noCliente.push_back(t + doServidor);
+                    e.push_back({t, Acontece::Envia, kCliente, 0, latencia(1.0f), false});
+                    doCliente.push_back(e.size() - 1);
+                    e.push_back({t, Acontece::Envia, kServidor, 0, latencia(1.0f), false});
+                    doServidor.push_back(e.size() - 1);
                 }
-                std::sort(noServidor.begin(), noServidor.end());
-                std::sort(noCliente.begin(), noCliente.end());
-                for (int j = 0; j < d.depoisDoTimeout; ++j) {
-                    const float t = 3.7f + d.entreDepoisDoTimeout * static_cast<float>(j);
-                    const auto i = static_cast<size_t>(j);
-                    e.push_back({std::max(t, noCliente[i] + kDepoisDeChegar), Acontece::Recebe, kCliente});
-                    e.push_back({std::max(t, noServidor[i] + kDepoisDeChegar), Acontece::Recebe, kServidor});
+                for (const float t : Receber(e, doServidor, 3.7f, d.entreDepoisDoTimeout, plano.limiteDaCaixa)) {
+                    e.push_back({t, Acontece::Recebe, kCliente});
+                }
+                for (const float t : Receber(e, doCliente, 3.7f, d.entreDepoisDoTimeout, plano.limiteDaCaixa)) {
+                    e.push_back({t, Acontece::Recebe, kServidor});
                 }
                 break;
             }
@@ -199,6 +219,7 @@ namespace Mensagens {
                 l.y = std::clamp(l.y + s.Real(-kFolgaEmY, kFolgaEmY), kMaisAlto, kMaisBaixo);
             }
         }
+        p.limiteDaCaixa = s.Um(std::vector<int>(std::begin(kLimitesDaCaixa), std::end(kLimitesDaCaixa)));
         return p;
     }
 
@@ -216,9 +237,25 @@ namespace Mensagens {
             d.depoisDoTimeout = 6;
             d.entreDepoisDoTimeout = 0.15f;
             d.anelDoEncontro = 10;
+            d.anelDoDescarte = 10;
             d.rapidez = 1.25f;
         }
         return d;
+    }
+
+    Ponto Mira(const Ponto de, const Ponto aluno, const Ponto velocidade, const float rapidez, const float quanto) {
+        if (rapidez <= 0.0f) return aluno;
+        const float dx = aluno.x - de.x;
+        const float dy = aluno.y - de.y;
+        const float voo = std::sqrt(dx * dx + dy * dy) / rapidez;
+        return {aluno.x + velocidade.x * voo * quanto, aluno.y + velocidade.y * voo * quanto};
+    }
+
+    float Antecipacao(const int i) { return (i % 2 == 0) ? 0.0f : 1.0f; }
+
+    float GiroDoDescarte(const int k, const int anel) {
+        // Um terco do espaco entre dois cacos a cada anel: tres perdas seguidas fecham o circulo.
+        return static_cast<float>(((k % 3) + 3) % 3) * (360.0f / static_cast<float>(std::max(1, anel))) / 3.0f;
     }
 
     Ponto NoArco(const Ponto de, const Ponto para, const float s, const float fundo) {
@@ -241,7 +278,10 @@ namespace Mensagens {
     int NaCaixa(const std::vector<Evento>& roteiro, const int processo, const float u) {
         int n = 0;
         for (const Evento& e : roteiro) {
-            if (e.o == Acontece::Envia && e.de == Outro(processo) && !e.paraNaPorta && e.quando + e.voo <= u) ++n;
+            if (e.o == Acontece::Envia && e.de == Outro(processo) && !e.paraNaPorta && !e.descartado &&
+                e.quando + e.voo <= u) {
+                ++n;
+            }
             if (e.o == Acontece::Recebe && e.de == processo && e.quando <= u) --n;
         }
         return std::max(0, n);
@@ -251,7 +291,8 @@ namespace Mensagens {
                        const Plano& plano) {
         switch (r) {
             case Rodada::Assincrona:
-                return "send sem esperar" + std::string(kPonto) + "caixa do cliente: " + std::to_string(naCaixa);
+                return "send sem esperar" + std::string(kPonto) + "caixa do cliente: " + std::to_string(naCaixa) + "/" +
+                       std::to_string(plano.limiteDaCaixa);
             case Rodada::Sincrona:
                 return bloqueado ? "send síncrono" + std::string(kPonto) + "cliente bloqueado" : std::string("rendezvous");
             case Rodada::Rpc: {
