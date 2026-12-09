@@ -52,7 +52,8 @@ public:
 
     void OnUpdate(float deltaTime) override;
     [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
-    [[nodiscard]] float FatorDoGanho() const override { return JogosDigitais::kFatorDoGanho; }
+    /// O de cada prova: na dos poderes, menos (o poder ja multiplica os acertos).
+    [[nodiscard]] float FatorDoGanho() const override { return JogosDigitais::FatorDoGanhoDa(mFase); }
     /// De lado nos creditos o tiro nele nao conta; com o menu dele aberto o jogo esta pausado; e com o
     /// escudo dos poderes ligado, ele tambem nao leva tiro.
     [[nodiscard]] bool AceitaDano() const override;
@@ -286,6 +287,9 @@ private:
     };
     std::vector<ParedeDaCamera> mParedesDaCamera;
     float mProximaParedeDaCamera = 0.0f;
+    /// O meio do vao da ultima parede, no mundo (HudHostil::AlcanceEntreVaos): o da seguinte fica ao
+    /// alcance dele.
+    std::optional<float> mVaoAnteriorDaCamera;
     bool mCameraAvisada = false;
     bool mCameraLigada = false;
 

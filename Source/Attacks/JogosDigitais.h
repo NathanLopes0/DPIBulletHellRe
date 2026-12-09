@@ -42,6 +42,9 @@ namespace JogosDigitais {
     /// quase o dobro do tempo das tres fases dos outros, e assim a nota anda no ritmo das outras
     /// materias.
     constexpr float kFatorDoGanho = 0.55f;
+    /// O fator da fase de nome 'fase': o de cima, e na prova dos poderes so uma parte dele
+    /// (TresPoderes::kFatorDoGanhoNosPoderes).
+    float FatorDoGanhoDa(const std::string& fase);
     /// As provas regulares. O bonus de fase limpa de cada uma (Boss::FatorDaFaseLimpa) e uma parte do
     /// de sempre: as sete juntas pagam o das tres fases de um professor. Os creditos nao tem perigo, e
     /// nao pagam.
@@ -285,28 +288,43 @@ namespace HudHostil {
     int ComecoDoVao(Variacao::Sorteio& s, const JogosDigitais::Campo& c, int vao, bool dupla, float deX, float ateX);
     /// O meio do vao que comeca na caixa 'primeira' (na dupla, o meio entre os dois).
     float MeioDoVao(const JogosDigitais::Campo& c, int primeira, int vao, bool dupla);
+    /// E o vao de uma parede fica ao alcance do da anterior: duas paredes seguidas chegam no aluno
+    /// 'entreParedes' segundos uma da outra, e nesse tempo a camera tem de sair de um vao e chegar no
+    /// outro - parte dele ainda preso no vao de agora (kPresoNoVao), e com a suavizacao no caminho.
+    /// Sem isso, dois vaos sorteados nas pontas da camera pediam mais do que ela anda: um acerto certo.
+    /// kRapidezDaCamera e a do aluno sem foco (Player::kVelocidade): e o manche dele que a move.
+    constexpr float kRapidezDaCamera = 300.0f;
+    constexpr float kPresoNoVao = 0.5f;
+    constexpr float kFolgaDoAlcance = 0.7f;
+    /// A maior distancia, no mundo, entre os meios de dois vaos seguidos.
+    float AlcanceEntreVaos(float entreParedes);
+    /// Aperta a faixa [de, ate] (na tela) onde pode ficar o meio do proximo vao para o alcance de
+    /// 'antes', o meio do vao anterior na tela de agora. Se nada da faixa esta ao alcance (o aluno longe
+    /// de onde devia estar), ela vira o ponto dela mais perto de 'antes'.
+    void PertoDoVaoAnterior(float& de, float& ate, float antes, float entreParedes);
 
     struct Degrau {
-        int passadasDeitada = 3;
-        int passadasDePe = 4;
-        float entreLeques = 1.25f;
-        int tirosDoLeque = 3;
-        float velocidade = 230.0f;
+        int passadasDeitada = 4;
+        int passadasDePe = 5;
+        float entreLeques = 0.95f;
+        int tirosDoLeque = 5;
+        float velocidade = 255.0f;
         // A camera: o anel do professor, as caixas paradas do mundo, e quanto cada uma dura.
-        float entreAneisDaCamera = 1.5f;
-        int tirosDoAnelDaCamera = 14;
-        float velocidadeDaCamera = 160.0f;
-        float entreCaixas = 0.9f;
+        float entreAneisDaCamera = 1.2f;
+        int tirosDoAnelDaCamera = 16;
+        float velocidadeDaCamera = 180.0f;
+        float entreCaixas = 0.7f;
         float vidaDaCaixa = 4.5f;
-        float entreLequesDaCamera = 1.7f;
+        float entreLequesDaCamera = 1.3f;
+        int tirosDoLequeDaCamera = 5;
         /// O tremor da camera suave, em px no pisao.
         float tremorDaCamera = 10.0f;
         /// As paredes do cenario: de quanto em quanto tempo, a que velocidade descem e de quantas caixas
         /// e o vao. A primeira so vem depois de 'primeiraParede' segundos de camera livre.
-        float entreParedes = 2.6f;
-        float velocidadeDaParede = 105.0f;
+        float entreParedes = 2.2f;
+        float velocidadeDaParede = 120.0f;
         int vaoDaParede = 3;
-        float primeiraParede = 3.0f;
+        float primeiraParede = 2.5f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 
@@ -544,24 +562,24 @@ namespace Gravidade {
     constexpr int kPecasDoMoedor = 9;
 
     struct Degrau {
-        float entrePilhasDe = 0.85f;
-        float entrePilhasAte = 1.25f;
-        float pilhaDe = 300.0f;
-        float pilhaAte = 360.0f;
-        float entreLancasDe = 0.6f;
-        float entreLancasAte = 0.85f;
-        float lanca = 540.0f;
-        float entreQuedasDe = 0.55f;
-        float entreQuedasAte = 0.85f;
-        float queda = 360.0f;
-        float fagulha = 300.0f;
-        float esteira = 130.0f;
-        float entreBuracosDe = 0.9f;
-        float entreBuracosAte = 1.4f;
+        float entrePilhasDe = 0.72f;
+        float entrePilhasAte = 1.05f;
+        float pilhaDe = 330.0f;
+        float pilhaAte = 390.0f;
+        float entreLancasDe = 0.5f;
+        float entreLancasAte = 0.72f;
+        float lanca = 590.0f;
+        float entreQuedasDe = 0.45f;
+        float entreQuedasAte = 0.7f;
+        float queda = 400.0f;
+        float fagulha = 330.0f;
+        float esteira = 150.0f;
+        float entreBuracosDe = 0.75f;
+        float entreBuracosAte = 1.15f;
         /// O professor, do ceu: um leque mirado no aluno de tanto em tanto.
-        float entreLeques = 2.2f;
-        int tirosDoLeque = 3;
-        float velocidade = 200.0f;
+        float entreLeques = 1.5f;
+        int tirosDoLeque = 5;
+        float velocidade = 220.0f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 
@@ -617,7 +635,7 @@ namespace RegrasTrocadas {
     /// mas anda ao menos kReta celulas antes de virar e nunca entra no proprio corpo: ela e lida de
     /// longe, e o aluno tem tempo de sair da frente. O corpo machuca; o tiro do aluno passa por ele. Ela
     /// entra por uma borda em kEntraACobra e cresce uma celula a cada Degrau::crescer, ate
-    /// Degrau::maximoDaCobra. No Dificil sao duas.
+    /// Degrau::maximoDaCobra. Sao duas, e no Dificil andam mais rapido e crescem mais.
     constexpr float kCelula = 32.0f;
     constexpr int kReta = 3;
     constexpr float kEntraACobra = 1.6f;
@@ -784,28 +802,28 @@ namespace RegrasTrocadas {
     bool HoraDeSalvar(float te, float ultimoLoad);
 
     struct Degrau {
-        // O fogo amigo: os leques do professor que dao a volta, e a cobrinha.
-        float velocidade = 190.0f;
-        float entreTiros = 1.3f;
-        int tirosDoLeque = 3;
-        int cobras = 1;
-        float passoDaCobra = 0.15f;   ///< segundos por celula
+        // O fogo amigo: os leques do professor que dao a volta, e as cobrinhas.
+        float velocidade = 205.0f;
+        float entreTiros = 1.05f;
+        int tirosDoLeque = 5;
+        int cobras = 2;
+        float passoDaCobra = 0.14f;   ///< segundos por celula
         int comprimentoDaCobra = 9;
-        float crescer = 2.0f;         ///< uma celula a mais a cada
-        int maximoDaCobra = 16;
+        float crescer = 1.8f;         ///< uma celula a mais a cada
+        int maximoDaCobra = 17;
         // O save/load.
-        float entreAneisDoMotor = 1.15f;
-        int tirosDoAnelDoMotor = 12;
-        float velocidadeDoMotor = 175.0f;
-        float entreLequesDoMotor = 1.6f;
-        int tirosDoLequeDoMotor = 3;
+        float entreAneisDoMotor = 0.64f;
+        int tirosDoAnelDoMotor = 22;
+        float velocidadeDoMotor = 215.0f;
+        float entreLequesDoMotor = 0.8f;
+        int tirosDoLequeDoMotor = 8;
         // O FPS: a espiral vermelha (sem deltaTime, em quadros de kFpsDeReferencia) e as paredes azuis.
-        float fpsMaximo = 144.0f;          ///< sem foco, o FPS sobe ate aqui
-        float entreEspirais = 0.12f;       ///< um par de tiros a cada (a 60 FPS)
-        float giroDaEspiral = 17.0f;       ///< graus a cada par
-        float velocidadeVermelha = 120.0f; ///< px/s a 60 FPS
-        float entreParedes = 2.3f;
-        float velocidadeAzul = 205.0f;     ///< px/s, em qualquer FPS
+        float fpsMaximo = 165.0f;          ///< sem foco, o FPS sobe ate aqui
+        float entreEspirais = 0.1f;        ///< um par de tiros a cada (a 60 FPS)
+        float giroDaEspiral = 16.0f;       ///< graus a cada par
+        float velocidadeVermelha = 130.0f; ///< px/s a 60 FPS
+        float entreParedes = 2.0f;
+        float velocidadeAzul = 225.0f;     ///< px/s, em qualquer FPS
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 }
@@ -890,13 +908,19 @@ namespace TresPoderes {
     constexpr float kTiroDoDroneDoProfessor = 0.9f;
     Vector2 LugarDoDrone(Vector2 dono, float s);
 
+    /// Com o poder o aluno acerta mais - o leque, o drone e o tiro duplo multiplicam os tiros, e o
+    /// teleguiado nao erra -, e cada acerto nesta prova paga so esta parte do de sempre dele
+    /// (JogosDigitais::FatorDoGanhoDa). Sem isso, a prova dos poderes era a que mais pagava: ficar
+    /// parado embaixo do professor, com o poder trabalhando, valia dezenas de pontos.
+    constexpr float kFatorDoGanhoNosPoderes = 0.55f;
+
     struct Degrau {
         // O que o professor atira, antes dos poderes dele: o anel e o leque mirado.
-        float entreAneis = 1.6f;
-        int tirosDoAnel = 12;
-        float velocidade = 175.0f;
-        float entreLeques = 1.8f;
-        int tirosDoLeque = 3;
+        float entreAneis = 0.9f;
+        int tirosDoAnel = 20;
+        float velocidade = 205.0f;
+        float entreLeques = 1.0f;
+        int tirosDoLeque = 7;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 }

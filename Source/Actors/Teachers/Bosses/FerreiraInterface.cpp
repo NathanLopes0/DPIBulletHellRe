@@ -52,7 +52,7 @@ void Ferreira::AtualizarABarraDaNota(const float t, const float deltaTime) {
     if (mCemNaPlaca) mProximoLeque = te + 0.8f;
     if (!arrancada && !mCemNaPlaca && te >= mProximoLeque) {
         mProximoLeque = te + g.entreLeques;
-        Leque(kGatilhoDoLeque, g.tirosDoLeque, 26.0f, g.velocidade, "Tiro");
+        Leque(kGatilhoDoLeque, g.tirosDoLeque, 36.0f, g.velocidade, "Tiro");
     }
 }
 
@@ -348,7 +348,7 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
         }
         if (te >= mProximoLeque) {
             mProximoLeque = te + g.entreLequesDaCamera;
-            Leque(kGatilhoDoLeque, 3, 22.0f, g.velocidade, "Tiro");
+            Leque(kGatilhoDoLeque, g.tirosDoLequeDaCamera, 30.0f, g.velocidade, "Tiro");
         }
         if (momento != Camera::Volta && te >= mProximaCaixa) {
             mProximaCaixa = te + g.entreCaixas;
@@ -396,8 +396,13 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
         // para cada um - e a camera e uma so.
         const bool dupla = alunos.size() > 1;
         const float ancora = AncoraDaCamera(cp, 0, 1).x;
-        const int primeira = ComecoDoVao(mSorteio, cp, g.vaoDaParede, dupla, ancora - kLimiteDaCameraX - mCameraNoMundo.x + 40.0f,
-                                         ancora + kLimiteDaCameraX - mCameraNoMundo.x - 40.0f);
+        float deX = ancora - kLimiteDaCameraX - mCameraNoMundo.x + 40.0f;
+        float ateX = ancora + kLimiteDaCameraX - mCameraNoMundo.x - 40.0f;
+        // E perto do vao da parede anterior: o que a camera anda entre as duas (no mundo; na tela de
+        // agora, ele esta onde a camera o deixou).
+        if (mVaoAnteriorDaCamera) PertoDoVaoAnterior(deX, ateX, *mVaoAnteriorDaCamera - mCameraNoMundo.x, g.entreParedes);
+        const int primeira = ComecoDoVao(mSorteio, cp, g.vaoDaParede, dupla, deX, ateX);
+        mVaoAnteriorDaCamera = MeioDoVao(cp, primeira, g.vaoDaParede, dupla) + mCameraNoMundo.x;
         ParedeDaCamera parede;
         parede.nasceu = te;
         for (const Vector2& onde : CaixasDaParede(cp, c.y + 150.0f, primeira, g.vaoDaParede, dupla)) {

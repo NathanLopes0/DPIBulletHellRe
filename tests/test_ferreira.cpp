@@ -82,6 +82,17 @@ TEST_CASE("JogosDigitais: sete provas e os creditos, cada padrao uma fase, e so 
     CHECK(JogosDigitais::FatorDaFaseLimpa(Lancamento::kFase) == doctest::Approx(0.0f));
     // Sete provas pagam, juntas, o que as tres de um professor de sempre pagam.
     CHECK(7.0f * JogosDigitais::kFatorDaFaseLimpa == doctest::Approx(3.0f));
+    // Cada acerto paga o fator dele - menos na prova dos poderes, em que o poder ja multiplica os acertos.
+    for (const std::string& f : ordem) {
+        CAPTURE(f);
+        const float fator = JogosDigitais::FatorDoGanhoDa(f);
+        if (f == TresPoderes::kFase) {
+            CHECK(fator == doctest::Approx(JogosDigitais::kFatorDoGanho * TresPoderes::kFatorDoGanhoNosPoderes));
+            CHECK(fator < JogosDigitais::kFatorDoGanho);
+        } else {
+            CHECK(fator == doctest::Approx(JogosDigitais::kFatorDoGanho));
+        }
+    }
 }
 
 // ---- A barra da nota: a abertura ----
@@ -197,7 +208,7 @@ TEST_CASE("HudHostil: a varredura vai e volta, e a barra espelha antes de cada p
     CHECK(d.passadasDePe > n.passadasDePe);
     CHECK(IdaDeitada(d) < IdaDeitada(n));
     CHECK(IdaDePe(d) < IdaDePe(n));
-    CHECK(IdaDePe(d) > 1.0f);
+    CHECK(IdaDePe(d) >= doctest::Approx(1.0f));
 }
 
 TEST_CASE("HudHostil: a barra sai do rodape, varre o campo deitada, gira, varre de pe e volta - sem saltos") {
@@ -609,10 +620,11 @@ TEST_CASE("RegrasTrocadas: a cobrinha anda na grade, da a volta nas bordas e nun
         CHECK(chegou <= 2 * DistanciaNaVolta(Celula{0, 2}, alvo, g));
         CHECK(longe <= 3 * kReta);
     }
-    // No Dificil sao duas, e crescem mais.
+    // Sao duas, e no Dificil andam mais rapido e crescem mais.
     const Degrau n = DegrauDo(Dificuldade::Nivel::Normal), d = DegrauDo(Dificuldade::Nivel::Dificil);
-    CHECK(n.cobras == 1);
+    CHECK(n.cobras == 2);
     CHECK(d.cobras == 2);
+    CHECK(d.passoDaCobra < n.passoDaCobra);
     CHECK(d.maximoDaCobra >= n.maximoDaCobra);
     CHECK(n.comprimentoDaCobra <= n.maximoDaCobra);
     CHECK(kEntraACobra > kAvisoDaCobra);
@@ -1227,6 +1239,53 @@ TEST_CASE("HudHostil: a parede do cenario tem um vao que a camera alcanca, e a c
     CHECK(d.entreParedes < g.entreParedes);
     CHECK(d.velocidadeDaParede > g.velocidadeDaParede);
     CHECK(g.primeiraParede < kMenusDaCamera[0] - kAvisoDaCamera);
+}
+
+TEST_CASE("HudHostil: o vao de cada parede fica ao alcance do da anterior - a camera chega a tempo") {
+    using namespace HudHostil;
+    const JogosDigitais::Campo c{0.0f, 0.0f, 1200.0f, 720.0f};
+    const float ancora = AncoraDaCamera(c, 0, 1).x;
+    // A camera anda com o manche do aluno sem foco.
+    CHECK(kRapidezDaCamera == doctest::Approx(RegrasTrocadas::kAlunoSemFoco));
+    // A faixa so aperta; e, sem nada ao alcance, vira o ponto mais perto do vao de antes.
+    float de = 100.0f, ate = 900.0f;
+    PertoDoVaoAnterior(de, ate, 500.0f, 2.0f);
+    CHECK(de == doctest::Approx(500.0f - AlcanceEntreVaos(2.0f)));
+    CHECK(ate == doctest::Approx(500.0f + AlcanceEntreVaos(2.0f)));
+    de = 100.0f;
+    ate = 300.0f;
+    PertoDoVaoAnterior(de, ate, 2000.0f, 2.0f);
+    CHECK(de == doctest::Approx(300.0f));
+    CHECK(ate == doctest::Approx(300.0f));
+    for (const Dificuldade::Nivel nivel : {Dificuldade::Nivel::Normal, Dificuldade::Nivel::Dificil}) {
+        CAPTURE(static_cast<int>(nivel));
+        const Degrau g = DegrauDo(nivel);
+        const float alcance = AlcanceEntreVaos(g.entreParedes);
+        // O vao ainda varia (dois vaos para cada lado), e a camera anda isso entre as paredes, mesmo
+        // presa um pouco no vao de agora.
+        CHECK(alcance >= 2.0f * static_cast<float>(g.vaoDaParede) * kLadoDaCaixaDaParede);
+        CHECK(alcance < kRapidezDaCamera * (g.entreParedes - kPresoNoVao));
+        // Paredes seguidas, com a camera a caminho do vao de antes (o aluno indo para ele): cada vao novo
+        // fica onde a camera o leva ao aluno, e perto do anterior, no mundo.
+        Variacao::Sorteio s(11u);
+        float camera = 0.0f;
+        float vao = 0.0f;
+        for (int k = 0; k < 300; ++k) {
+            const float de0 = ancora - kLimiteDaCameraX - camera + 40.0f, ate0 = ancora + kLimiteDaCameraX - camera - 40.0f;
+            float deX = de0, ateX = ate0;
+            if (k > 0) PertoDoVaoAnterior(deX, ateX, vao - camera, g.entreParedes);
+            CHECK(deX >= de0 - 1e-3f);
+            CHECK(ateX <= ate0 + 1e-3f);
+            const int primeira = ComecoDoVao(s, c, g.vaoDaParede, false, deX, ateX);
+            const float meio = MeioDoVao(c, primeira, g.vaoDaParede, false);
+            CHECK(meio >= de0 - 1e-3f);
+            CHECK(meio <= ate0 + 1e-3f);
+            if (k > 0) CHECK(std::fabs(meio + camera - vao) <= alcance + 1e-3f);
+            vao = meio + camera;
+            // Ate a proxima parede, a camera faz parte do caminho ate este vao.
+            camera += (CameraNoMundo(Vector2(vao - ancora, 0.0f)).x - camera) * s.Real(0.0f, 1.0f);
+        }
+    }
 }
 
 // ---- A pausa de verdade, que desfaz em parte o que ele mexeu na camera ----

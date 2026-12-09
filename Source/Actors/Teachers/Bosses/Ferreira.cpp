@@ -286,6 +286,7 @@ void Ferreira::Desmontar() {
     for (ParedeDaCamera& p : mParedesDaCamera) MatarTodos(p.caixas);
     mParedesDaCamera.clear();
     mProximaParedeDaCamera = 0.0f;
+    mVaoAnteriorDaCamera.reset();
     mCamera = Vector2::Zero;
     mCameraNoMundo = Vector2::Zero;
     mDeslizaDe.clear();

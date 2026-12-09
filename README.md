@@ -1011,20 +1011,21 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
   4. **O fogo amigo.** O campo **dá a volta**: o seu tiro que **erra** o
      professor sai por cima e volta por baixo, no mesmo lugar — quem atira
      parado acerta a si mesmo —, e o leque dele que sai por baixo reaparece em
-     cima. E quem dá a volta também é a **cobrinha**: uma cobra de blocos, do
-     jogo da cobrinha, entra por uma borda (a célula da entrada pisca antes) e
-     anda numa grade, uma célula por passo, atrás de você — pelo caminho mais
-     curto, dando a volta pelas bordas quando é mais perto. Ela anda ao menos
-     três células antes de virar e nunca entra no próprio corpo, então dá para
-     lê-la de longe e sair da frente; e **cresce** com o tempo. O corpo
-     machuca; o seu tiro passa por ele. A onda do Ponto Extra a desfaz, e ela
-     volta do começo pouco depois. No Difícil são duas.
+     cima. E quem dá a volta também são as **cobrinhas**: duas cobras de
+     blocos, do jogo da cobrinha, entram uma por cada lado (a célula da entrada
+     pisca antes) e andam numa grade, uma célula por passo, atrás de você —
+     pelo caminho mais curto, dando a volta pelas bordas quando é mais perto.
+     Cada uma anda ao menos três células antes de virar e nunca entra no
+     próprio corpo, então dá para lê-las de longe e sair da frente; e elas
+     **crescem** com o tempo. O corpo machuca; o seu tiro passa por ele. A
+     onda do Ponto Extra as desfaz, e elas voltam do começo pouco depois. No
+     Difícil andam mais rápido e crescem mais.
   5. **O FPS.** O jogo perde o limite de quadros, e um contador de FPS — em
      sete segmentos, como o de quem mede o jogo, com o gráfico dos últimos
      segundos — fica no canto, por cima de tudo. O professor atira de dois
      jeitos: o tiro **vermelho** foi programado **sem deltaTime** — anda tantos
      pixels por quadro —, então **corre com o FPS**, numa espiral de dois braços
-     (a 144 FPS, duas vezes e meia mais rápido, e o rastro dele mostra o
+     (a 165 FPS, quase três vezes mais rápido, e o rastro dele mostra o
      quanto); o **azul**, um relógio, usa o deltaTime e desce sempre na mesma
      velocidade, em paredes de ponta a ponta com um vão só, cada um longe do
      anterior. O FPS é **seu**: segurar o **foco** liga o modo economia e o jogo
@@ -1061,7 +1062,9 @@ quem desvia ainda passa. O Normal continua sendo as fases como foram pensadas.
      você no começo de cada tiro, o ricochete quica nos lados e no fundo, o
      gigante engorda os tiros, e o drone dele atira em você. Quem não escolhe a
      tempo deixa os três para ele; na dupla, cada um pega o seu, e ele fica com
-     o que sobrar. Enquanto as cápsulas estão no campo, ele não leva tiro.
+     o que sobrar. Enquanto as cápsulas estão no campo, ele não leva tiro. E,
+     como o seu poder multiplica os acertos, cada acerto nele, nesta prova,
+     vale só pouco mais da metade.
   8. **Os créditos.** A prova final é o **lançamento** do jogo, sem perigo
      nenhum: os **créditos** sobem de baixo, como no cinema, e param inteiros
      na tela, com o "OBRIGADO POR JOGAR" dourado e uma chuva de confete. São os

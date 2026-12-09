@@ -359,30 +359,38 @@ longe. Sozinho, com as sementes 101 a 103:
 | Piloto | Normal | Difícil |
 |---|---|---|
 | `segue` | 0 (zera na prova 2, a câmera, nas três) | 0 (zera na câmera, nas três) |
-| `esquiva` | 0 (zera na câmera em duas; a 102 zera no FPS, a prova 5) | 0 (zera na câmera, nas três) |
+| `esquiva` | 0 (zera na câmera, nas três) | 0 (zera na câmera, nas três) |
 
 São sete provas e os créditos, um padrão de ataque por State (`StateOne` a
-`StateSeven`, e o `StateFinal`), e a câmera é a segunda: a nota chega nela com
-o que sobrou da abertura e da barra — 14 ou 15, e 9 para o `segue` no
-Difícil —, e três ou quatro acertos a zeram. Com `--imortal` (a nota a zero não encerra
-a luta), o `esquiva` passa pela luta inteira e mostra o que cada prova cobra.
-Acertos sofridos, sementes 101 a 103:
+`StateSeven`, e o `StateFinal`), e a câmera é a segunda: pouco antes dela, a
+nota tem o que sobrou da abertura e da barra — 15 para o `esquiva` no Normal
+e 10 no Difícil, 8 e 4 para o `segue` —, e de dois a quatro acertos a zeram.
+Com `--imortal` (a nota a zero não encerra a luta), o `esquiva` passa pela
+luta inteira: termina com 6 a 19 no Normal e com 0 a 4 no Difícil. Cada prova
+sozinha, começando com 40 (`--estado`, com `--imortal`), mostra o que cada uma
+cobra. Acertos sofridos, sementes 101 a 103:
 
 | Prova | Normal | Difícil |
 |---|---|---|
-| 1. A barra (`StateOne`) | 2 | 2 |
-| 2. A câmera (`StateTwo`) | 3 a 6 | 4 a 7 |
-| 3. A física (`StateThree`) | 1 | 0 a 4 |
-| 4. O fogo amigo (`StateFour`) | 1 a 4 | 16 a 23 |
-| 5. O FPS (`StateFive`) | 5 ou 6 | 4 a 7 |
-| 6. O save (`StateSix`) | 0 | 0 ou 1 |
-| 7. Os poderes (`StateSeven`) | 0 | 0 |
+| 1. A barra (`StateOne`) | 2 | 4 |
+| 2. A câmera (`StateTwo`) | 5 ou 6 | 7 a 9 |
+| 3. A física (`StateThree`) | 0 a 7 | 3 ou 4 |
+| 4. O fogo amigo (`StateFour`) | 4 a 7 | 13 a 19 |
+| 5. O FPS (`StateFive`) | 0 a 7 | 6 a 9 |
+| 6. O save (`StateSix`) | 0 a 2 | 2 ou 3 |
+| 7. Os poderes (`StateSeven`) | 0 a 5 | 0 a 9 |
 | Os créditos (`StateFinal`) | 0 | 0 |
 
-Assim ele termina com 28 a 60 no Normal (a 103 aprova, com 60,4) e com 24 a
-60 no Difícil (a 103 fica em 59,8). Na barra, os dois acertos da tabela vêm
-depois do primeiro: o da barra cheia, que leva o 100 a 15, não conta (ver
-abaixo).
+Somadas, são de 21 a 30 no Normal e de 38 a 53 no Difícil — de 6,6 a 9,4 por
+minuto no Normal. Para comparar, no TCC, a última e a mais difícil do curso, o
+mesmo piloto leva 4 em 88 s (semente 101): 2,7 por minuto. A INF 216 é a que
+pede 6 notas cheias para aparecer, e é feita para ser a mais difícil do jogo
+também para quem entende o que cada prova pede — e não só para os pilotos, que
+nem mexem na câmera direito nem seguram o foco no FPS: nenhuma prova é calma.
+Mas todo acerto continua desviável (a barra deixa passar pelo pedaço vazio, o
+vão de cada parede está ao alcance, e o vão novo do FPS também), e o 100 segue
+possível para quem quase não apanha. Na barra, os acertos da tabela vêm depois
+do primeiro: o da barra cheia, que leva o 100 a 15, não conta (ver abaixo).
 
 A câmera (`HudHostil::Camera`, a prova 2) é onde os dois zeram. O aluno fica
 preso na âncora e o manche move a câmera: o mundo anda ao contrário na tela, e
@@ -393,7 +401,12 @@ se acostumou); a suavização ele não compensa, como ninguém, e ele nunca paus
 os graus da câmera dele são sempre os do professor. As paredes do cenário só
 se passam levando o vão até o aluno, e a câmera fica presa no mundo
 (`CameraNoMundo`) — sem isso, segurar o manche para baixo fazia o mundo subir
-mais rápido que as paredes, e elas nunca chegavam. Quem pausa de verdade
+mais rápido que as paredes, e elas nunca chegavam. E o vão de cada parede fica
+ao alcance do da anterior (`HudHostil::PertoDoVaoAnterior`): no mundo, os dois
+meios ficam a no máximo `AlcanceEntreVaos` — 70% do que o manche sem foco leva
+a câmera no intervalo entre as paredes, tirado meio segundo preso no vão de
+agora. Sem isso, dois vãos sorteados nas pontas do que a câmera alcança pediam
+mais do que ela anda até a parede seguinte: um acerto certo. Quem pausa de verdade
 desfaz parte do que o professor mexeu: depois do primeiro menu dele, a pausa
 ganha a linha *Opções da câmera*, que abre as mesmas três. O inverter desce até
 SÓ O X, a suavização até 40% e o tremor até FRACO (`HudHostil::PisoDe`); o
@@ -405,20 +418,20 @@ O `segue` vai pelo chão atrás do professor, sem pular, e as pilhas de caixas e
 as lanças o pegam. O `esquiva` simula, a cada quadro, seis escolhas — ficar ou
 andar para um lado ou para o outro, com e sem pulo — com a física do próprio
 aluno (`Plataforma::Passo`), e fica com a mais segura (`Simulacao::Saltar`):
-no Normal, sobe de 0 a uns 15 pontos nela, apanhando uma vez.
+começando nela com 40, no Normal ele sai com 20 a 65, apanhando de 0 a 7 vezes.
 
 No fogo amigo (a prova 4), o `esquiva` vê cada bloco da cobrinha parado — ela
 anda aos saltos, uma célula por passo — e não antecipa a cabeça: fica no fundo
-do campo, e a cobra o cerca. No Difícil são duas, mais rápidas, e a
-invencibilidade é um terço da do Normal (`Dificuldade::Invencibilidade`): quem
+do campo, e as cobras o cercam. São duas — no Difícil, mais rápidas —, e no
+Difícil a invencibilidade é um terço da do Normal (`Dificuldade::Invencibilidade`): quem
 fica dentro do corpo apanha a cada 0,4 s. Mesmo sem atirar — sem o próprio
-tiro voltando por baixo —, ele apanha de 11 a 15 vezes só nessa prova
+tiro voltando por baixo —, ele apanha de 14 a 22 vezes só nessa prova
 (`--estado StateFour --dificil --imortal`, sementes 101 a 103).
 
 O FPS (a prova 5) é a que mais separa quem entende de quem só desvia: os
 pilotos nunca seguram o foco (`Player::LerManche` o desliga para eles), então o
-jogo fica no teto — 144 FPS no Normal, 240 no Difícil —, e a espiral vermelha,
-feita sem deltaTime, anda 2,4 vezes (ou 4 vezes) o que está escrito nela.
+jogo fica no teto — 165 FPS no Normal, 240 no Difícil —, e a espiral vermelha,
+feita sem deltaTime, anda 2,75 vezes (ou 4 vezes) o que está escrito nela.
 Segurando o foco, o vermelho anda à metade, e só a parede azul — com deltaTime
 — pede para soltá-lo (e soltar tem um respiro de 0,4 s,
 `RegrasTrocadas::kFolgaAoSoltar`, antes de o FPS voltar a subir, e um impulso
@@ -435,10 +448,13 @@ TECLAS=$(python3 -c "print(','.join(f'Left Shift@{q}' for q in range(275, 588, 3
 ```
 
 Nos poderes (a prova 7), o piloto vai até a cápsula mais perto que ainda espera
-um dono (`Ferreira::LugarDoPiloto`), e é a prova que mais paga: o `esquiva`
-sobe de 14 a 50 pontos nos 26 s dela, sem apanhar nenhuma vez — o poder dele
-multiplica os tiros que chegam no professor (o teleguiado os vira para ele, o
-leque e o drone atiram mais), e os dois que o professor ganha não o alcançam.
+um dono (`Ferreira::LugarDoPiloto`). O poder dele multiplica os tiros que chegam
+no professor (o teleguiado os vira para ele, o leque e o drone atiram mais), e
+ela era a prova que mais pagava: o `esquiva` subia de 14 a 50 pontos nos 26 s
+dela, sem apanhar nenhuma vez. Com cada acerto pagando 0,55 do de sempre e os
+anéis e os leques do professor bem mais cheios, começando nela com 40
+(`--estado StateSeven --imortal`, sementes 101 a 103), ele termina com 33 a 52
+no Normal, apanhando de 0 a 5 vezes, e com 6 a 54 no Difícil, apanhando até 9.
 
 Nos créditos nada machuca, e cada letra acesa paga 0,03
 (`Lancamento::kPremioPorLetra`): as 160 juntas, 4,8. O piloto mira a letra
@@ -450,7 +466,11 @@ letras dela.
 
 As provas duram de 16 s a 40 s (190 s ao todo, com os créditos), e cada acerto
 no professor vale 0,55 do de uma matéria comum (`JogosDigitais::kFatorDoGanho`):
-sem isso, o tempo a mais multiplicaria a nota de quem só atira. O bônus de fase
+sem isso, o tempo a mais multiplicaria a nota de quem só atira. Na prova dos
+poderes, só 0,55 disso (`TresPoderes::kFatorDoGanhoNosPoderes`, por
+`JogosDigitais::FatorDoGanhoDa`): o poder já multiplica os acertos, e antes
+ela era a que mais pagava — ficar embaixo do professor com o poder trabalhando
+valia dezenas de pontos. O bônus de fase
 limpa se divide (`JogosDigitais::FatorDaFaseLimpa`): as sete provas juntas pagam
 o das três fases de um professor, e os créditos não pagam.
 

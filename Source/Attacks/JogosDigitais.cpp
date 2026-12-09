@@ -92,6 +92,10 @@ namespace JogosDigitais {
     float FatorDaFaseLimpa(const std::string& fase) {
         return fase == Lancamento::kFase ? 0.0f : kFatorDaFaseLimpa;
     }
+
+    float FatorDoGanhoDa(const std::string& fase) {
+        return fase == TresPoderes::kFase ? kFatorDoGanho * TresPoderes::kFatorDoGanhoNosPoderes : kFatorDoGanho;
+    }
 }
 
 // ---- Provas 1 e 2: a interface (a barra e a camera) ----
@@ -146,20 +150,21 @@ namespace HudHostil {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.passadasDeitada = 4;
-        d.passadasDePe = 5;
-        d.entreLeques = 0.95f;
-        d.tirosDoLeque = 5;
-        d.velocidade = 270.0f;
-        d.entreAneisDaCamera = 1.15f;
-        d.tirosDoAnelDaCamera = 18;
-        d.velocidadeDaCamera = 185.0f;
-        d.entreCaixas = 0.65f;
+        d.passadasDeitada = 5;
+        d.passadasDePe = 6;
+        d.entreLeques = 0.75f;
+        d.tirosDoLeque = 7;
+        d.velocidade = 285.0f;
+        d.entreAneisDaCamera = 0.95f;
+        d.tirosDoAnelDaCamera = 20;
+        d.velocidadeDaCamera = 205.0f;
+        d.entreCaixas = 0.5f;
         d.vidaDaCaixa = 5.0f;
-        d.entreLequesDaCamera = 1.3f;
+        d.entreLequesDaCamera = 1.0f;
+        d.tirosDoLequeDaCamera = 7;
         d.tremorDaCamera = 14.0f;
-        d.entreParedes = 2.0f;
-        d.velocidadeDaParede = 130.0f;
+        d.entreParedes = 1.8f;
+        d.velocidadeDaParede = 145.0f;
         return d;
     }
 
@@ -218,6 +223,21 @@ namespace HudHostil {
             return melhor;
         }
         return podem[static_cast<size_t>(s.Inteiro(0, static_cast<int>(podem.size()) - 1))];
+    }
+
+    float AlcanceEntreVaos(const float entreParedes) {
+        return kFolgaDoAlcance * kRapidezDaCamera * std::max(0.0f, entreParedes - kPresoNoVao);
+    }
+
+    void PertoDoVaoAnterior(float& de, float& ate, const float antes, const float entreParedes) {
+        const float alcance = AlcanceEntreVaos(entreParedes);
+        const float perto = std::max(de, antes - alcance), longe = std::min(ate, antes + alcance);
+        if (perto <= longe) {
+            de = perto;
+            ate = longe;
+        } else {
+            de = ate = std::clamp(antes, de, ate);
+        }
     }
 
     bool CameraAnda(const Camera c) {
@@ -673,23 +693,23 @@ namespace Gravidade {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.entrePilhasDe = 0.7f;
-        d.entrePilhasAte = 1.05f;
-        d.pilhaDe = 350.0f;
-        d.pilhaAte = 420.0f;
-        d.entreLancasDe = 0.5f;
-        d.entreLancasAte = 0.72f;
-        d.lanca = 620.0f;
-        d.entreQuedasDe = 0.45f;
-        d.entreQuedasAte = 0.7f;
-        d.queda = 420.0f;
-        d.fagulha = 360.0f;
-        d.esteira = 165.0f;
-        d.entreBuracosDe = 0.75f;
-        d.entreBuracosAte = 1.15f;
-        d.entreLeques = 1.7f;
-        d.tirosDoLeque = 5;
-        d.velocidade = 240.0f;
+        d.entrePilhasDe = 0.62f;
+        d.entrePilhasAte = 0.9f;
+        d.pilhaDe = 370.0f;
+        d.pilhaAte = 440.0f;
+        d.entreLancasDe = 0.42f;
+        d.entreLancasAte = 0.62f;
+        d.lanca = 660.0f;
+        d.entreQuedasDe = 0.38f;
+        d.entreQuedasAte = 0.58f;
+        d.queda = 450.0f;
+        d.fagulha = 385.0f;
+        d.esteira = 180.0f;
+        d.entreBuracosDe = 0.65f;
+        d.entreBuracosAte = 0.95f;
+        d.entreLeques = 1.15f;
+        d.tirosDoLeque = 7;
+        d.velocidade = 255.0f;
         return d;
     }
 
@@ -1046,25 +1066,25 @@ namespace RegrasTrocadas {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.velocidade = 215.0f;
-        d.entreTiros = 1.0f;
-        d.tirosDoLeque = 5;
+        d.velocidade = 230.0f;
+        d.entreTiros = 0.8f;
+        d.tirosDoLeque = 7;
         d.cobras = 2;
-        d.passoDaCobra = 0.12f;
+        d.passoDaCobra = 0.11f;
         d.comprimentoDaCobra = 12;
-        d.crescer = 1.6f;
-        d.maximoDaCobra = 20;
-        d.entreAneisDoMotor = 0.9f;
-        d.tirosDoAnelDoMotor = 16;
-        d.velocidadeDoMotor = 205.0f;
-        d.entreLequesDoMotor = 1.2f;
-        d.tirosDoLequeDoMotor = 5;
+        d.crescer = 1.4f;
+        d.maximoDaCobra = 22;
+        d.entreAneisDoMotor = 0.6f;
+        d.tirosDoAnelDoMotor = 24;
+        d.velocidadeDoMotor = 225.0f;
+        d.entreLequesDoMotor = 0.72f;
+        d.tirosDoLequeDoMotor = 9;
         d.fpsMaximo = 240.0f;
-        d.entreEspirais = 0.1f;
-        d.giroDaEspiral = 15.0f;
-        d.velocidadeVermelha = 130.0f;
-        d.entreParedes = 1.9f;
-        d.velocidadeAzul = 235.0f;
+        d.entreEspirais = 0.085f;
+        d.giroDaEspiral = 14.0f;
+        d.velocidadeVermelha = 140.0f;
+        d.entreParedes = 1.7f;
+        d.velocidadeAzul = 250.0f;
         return d;
     }
 }
@@ -1136,11 +1156,11 @@ namespace TresPoderes {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.entreAneis = 1.2f;
-        d.tirosDoAnel = 16;
-        d.velocidade = 205.0f;
-        d.entreLeques = 1.35f;
-        d.tirosDoLeque = 5;
+        d.entreAneis = 0.72f;
+        d.tirosDoAnel = 24;
+        d.velocidade = 230.0f;
+        d.entreLeques = 0.8f;
+        d.tirosDoLeque = 9;
         return d;
     }
 }
