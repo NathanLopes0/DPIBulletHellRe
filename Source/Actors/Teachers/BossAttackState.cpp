@@ -28,12 +28,14 @@ void BossAttackState::HandleStateTransition(float stateTime)
     }
 
     // O segundo corpo nao transiciona, e nao decide a batalha.
-    if (const auto corpo = dynamic_cast<Boss*>(mFSM->GetOwner()); corpo && corpo->EhClone()) {
+    const auto* corpo = dynamic_cast<Boss*>(mFSM->GetOwner());
+    if (corpo && corpo->EhClone()) {
         return;
     }
 
-    // Adicionar aqui lógicas personalizadas de mudança de estado.
-    if (mName == "StateThree") {
+    // Adicionar aqui lógicas personalizadas de mudança de estado. A nota decide no fim da ultima
+    // fase regular: a terceira, ou a setima do Lucas Ferreira.
+    if (mName == (corpo ? corpo->UltimaFaseRegular() : "StateThree")) {
         const auto scene = mFSM->GetOwner()->GetScene();
 
         if (const auto battle = dynamic_cast<Battle*>(scene)) {
@@ -41,7 +43,7 @@ void BossAttackState::HandleStateTransition(float stateTime)
             // A nota vem do Battle: e a da batalha em curso, nao a gravada - e com o que estava
             // pendente ja resolvido (a transacao aberta fecha antes de a nota decidir).
             battle->FecharPendencias();
-            switch (Nota::AposTerceiraFase(battle->NotaAtual())) {
+            switch (Nota::AposTerceiraFase(battle->NotaAtual(), battle->FinalDesbloqueada())) {
 
                 case Nota::Desfecho::VaiParaFinal:
                     mNextStateName = "StateFinal";

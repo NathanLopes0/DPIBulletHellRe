@@ -548,7 +548,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/Sabrina.h
         Source/Actors/Teachers/Bosses/Ferreira.cpp
         Source/Actors/Teachers/Bosses/FerreiraInterface.cpp
-        Source/Actors/Teachers/Bosses/FerreiraMusica.cpp
+        Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp
         Source/Actors/Teachers/Bosses/FerreiraFisica.cpp
         Source/Actors/Teachers/Bosses/FerreiraRegras.cpp
         Source/Actors/Teachers/Bosses/FerreiraLancamento.cpp

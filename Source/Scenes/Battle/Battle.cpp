@@ -34,6 +34,7 @@
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../../Components/DrawComponents/DrawMolduraDoCampoComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Actors/Teachers/ExtraPointItem.h"
 #include "MedidorDaDupla.h"
@@ -664,6 +665,24 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     ErrouNoBranco(aluno);
 }
 
+bool Battle::AcertarOAluno(Player& aluno, const std::string& causa) {
+    if (!EmCombate() || aluno.EstaInvencivel()) return false;
+    aluno.DefinirInvencivel(true);
+    const auto* colisor = ColisorDe(&aluno);
+    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    AlunoAcertado(aluno, causa, 1.0f, false);
+    return true;
+}
+
+void Battle::GolpearSemContar(Player& aluno, const float nota) {
+    if (!EmCombate()) return;
+    mConta.Definir(nota);
+    aluno.DefinirInvencivel(true);
+    const auto* colisor = ColisorDe(&aluno);
+    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    if (mMoldura) mMoldura->Desenho().Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
+}
+
 void Battle::ErrouNoBranco(Player& aluno) {
     // So na dupla: sozinho nao ha quem explique, e o branco seria so castigo.
     if (mJogadores.size() < 2) return;
@@ -1161,10 +1180,15 @@ void Battle::AoMudarDeFase(const float novaDuracao) {
     // O FSM ja esta na fase nova quando avisa (FSMComponent::SetState).
     const auto* fsm = mChefe ? mChefe->GetComponent<FSMComponent>() : nullptr;
     const std::string fase = fsm ? fsm->GetStateName() : "";
+    mFaseEmCurso = fase;
     const std::string anuncio = mChefe ? mChefe->AnuncioDaFase(fase) : "";
     Avisar([&](OuvinteDaBatalha& o) { o.AoTrocarDeFase(*this, fase, anuncio); });
     // O que estava valendo acaba com a fase, sem premio; e sai o momento da nova.
     if (mMomentos) mMomentos->TrocarDeFase(mSemente, fase);
+}
+
+void Battle::DeslocarOFundo(const Vector2 d) {
+    if (mMoldura) mMoldura->DeslocarOFundo(d);
 }
 
 void Battle::EncerrarFase() {
@@ -1172,8 +1196,10 @@ void Battle::EncerrarFase() {
     // Depois que a batalha acabou, nao ha mais fase a fechar.
     if (mAcabando) return;
 
-    // A conta paga o bonus da fase limpa (e nao paga nada na entrada da primeira).
-    if (!mConta.FecharFase()) return;
+    // A conta paga o bonus da fase limpa (e nao paga nada na entrada da primeira) - o que o chefe
+    // diz que a fase que acaba vale dele.
+    const float fator = mChefe ? mChefe->FatorDaFaseLimpa(mFaseEmCurso) : 1.0f;
+    if (!mConta.FecharFase(fator)) return;
     Avisar([&](OuvinteDaBatalha& o) { o.AoLimparFase(*this); });
 
     // O aviso existe para a nota nao subir por motivo invisivel.

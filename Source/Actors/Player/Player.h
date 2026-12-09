@@ -83,6 +83,11 @@ public:
     /// (DrawAnimatedComponent::DefinirRastroDeCor). Renova, nao acumula.
     void Reforcar(float segundos, SDL_Color tinta, SDL_Color rastro);
 
+    /// Um tiro a mais, fora do ritmo do botao (os poderes da INF 216: o leque, o drone): uma duvida
+    /// deste aluno sai de 'onde' no rumo 'rumo' (unitario) e conta como um tiro. Devolve o tiro, para
+    /// quem o pediu o reconhecer; nulo fora da batalha.
+    class PlayerProjectile* DispararExtra(Vector2 onde, Vector2 rumo);
+
     /// A camera do Lucas Ferreira (HudHostil::Camera): enquanto alguem chamar isto a cada quadro, o
     /// aluno fica preso em 'ancora' e o manche nao o move - vira so a intencao (IntencaoDaCamera), que
     /// a camera usa. Quem para de chamar o solta.

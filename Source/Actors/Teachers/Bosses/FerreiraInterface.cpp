@@ -1,5 +1,6 @@
 //
-// A INF 216, fase 1: a interface - a nota editada, a barra, a camera e o inimigo.
+// A INF 216, provas 1 e 2: a interface - a nota editada e a barra (StateOne), e a camera
+// (StateTwo), com a pausa de verdade, por onde o aluno desfaz o que ele mexeu nela.
 //
 
 #include "Ferreira.h"
@@ -24,15 +25,14 @@
 #include "../../Player/Player.h"
 #include "../../Player/PlayerProjectile.h"
 #include "BossesProjectiles/BossProjectile.h"
-#include "PainelDeCodigo.h"
 
 #include "FerreiraComum.h"
 
 using namespace FerreiraComum;
 
-// ---- Fase 1: a interface ----
+// ---- Prova 1: a barra da nota ----
 
-void Ferreira::AtualizarHud(const float t, const float deltaTime) {
+void Ferreira::AtualizarABarraDaNota(const float t, const float deltaTime) {
     using namespace HudHostil;
     const Degrau& g = mDegrauDoHud;
     const int etapa = JogosDigitais::Etapa(kDuracoes, t);
@@ -44,24 +44,15 @@ void Ferreira::AtualizarHud(const float t, const float deltaTime) {
         AtualizarAbertura(te);
         return;
     }
-    if (etapa == kEtapaDoInimigo) {
-        AtualizarInimigo(te, deltaTime, ComoOInimigo{});
-        return;
-    }
-    if (etapa == kEtapaDaCamera) {
-        AtualizarCamera(te, deltaTime);
-        return;
-    }
-    if (etapa == kEtapaDaMusica) {
-        AtualizarMusica(te, deltaTime);
-        return;
-    }
     AtualizarBarra(etapa, te);
-    // Os leques so comecam com a barra no campo: o susto do rodape e so dela.
+    AtualizarOPrimeiroAcerto(etapa, deltaTime);
+    // Os leques so comecam com a barra no campo, e depois do primeiro acerto dela: o susto do rodape e
+    // o 100 que cai sao so dela.
     const bool arrancada = etapa == kEtapaDaBarraDeitada && te < kTremorDaBarra + kArrancadaDaBarra;
-    if (!arrancada && te >= mProximoLeque) {
+    if (mCemNaPlaca) mProximoLeque = te + 0.8f;
+    if (!arrancada && !mCemNaPlaca && te >= mProximoLeque) {
         mProximoLeque = te + g.entreLeques;
-        Leque(kGatilhoDoLeque, g.tirosDoLeque, 26.0f, g.velocidade, "Tiro");
+        Leque(kGatilhoDoLeque, g.tirosDoLeque, 36.0f, g.velocidade, "Tiro");
     }
 }
 
@@ -69,30 +60,15 @@ void Ferreira::TocarSom(const char* som) {
     if (mScene && mScene->GetGame() && mScene->GetGame()->GetAudio()) mScene->GetGame()->GetAudio()->PlaySound(som, false);
 }
 
-void Ferreira::DesenharOVisor(const SDL_Color cor) {
-    // As quatro quinas do visor de uma camera, grossas: o campo inteiro e o que ela filma.
-    const SDL_FRect c = Campo();
-    constexpr float kDentro = 14.0f, kBraco = 74.0f;
-    const Vector2 quinas[4] = {Vector2(c.x + kDentro, c.y + kDentro), Vector2(c.x + c.w - kDentro, c.y + kDentro),
-                               Vector2(c.x + c.w - kDentro, c.y + c.h - kDentro), Vector2(c.x + kDentro, c.y + c.h - kDentro)};
-    for (int k = 0; k < 4; ++k) {
-        const float sx = (k == 0 || k == 3) ? 1.0f : -1.0f, sy = k < 2 ? 1.0f : -1.0f;
-        for (int e = 0; e < 4; ++e) {
-            const float o = static_cast<float>(e);
-            Linha(quinas[k] + Vector2(0.0f, sy * o), quinas[k] + Vector2(sx * kBraco, sy * o), cor);
-            Linha(quinas[k] + Vector2(sx * o, 0.0f), quinas[k] + Vector2(sx * o, sy * kBraco), cor);
-        }
-    }
-}
+// ---- Prova 2: a camera ----
 
 void Ferreira::AtualizarCamera(const float te, const float deltaTime) {
     using namespace HudHostil;
     const Camera momento = CameraEm(te);
-    Esconder(mEtiquetasDaCamera);
+    Varrer(te, 0.3f, 9.0f);
     if (!mCameraAvisada) {
         // O aviso tem som: ninguem pode ser pego de surpresa.
         mCameraAvisada = true;
-        mCamera = Vector2::Zero;
         TocarSom("sinal.wav");
     }
     const OpcoesDaCamera novas = OpcoesDaCameraEm(te, mDificil);
@@ -104,13 +80,20 @@ void Ferreira::AtualizarCamera(const float te, const float deltaTime) {
         mOpcoesDaCamera = novas;
     }
 
-    // O menu dele pausa o jogo. Fora dele, o aluno fica preso, o manche move o mundo, e a camera se
-    // desenha, atira e poe as caixas.
+    // O menu dele pausa o jogo. Fora dele, a camera enquadra o aluno e o prende, o manche a move (e o
+    // mundo anda o contrario), e ela atira e poe as caixas. Nada se escreve nem se desenha para
+    // explicar: o fundo quadriculado da batalha anda com a camera, e e ele que diz o que o manche faz.
     AtualizarOMenuDaCamera(te, deltaTime);
-    PrenderNaCamera(te);
-    if (CameraAnda(momento)) MoverOMundo(te, deltaTime);
-    else mVelocidadeDaCamera = Vector2::Zero;
-    DesenharACamera(te, momento);
+    EnquadrarOAluno(te);
+    if (CameraAnda(momento)) {
+        MoverOMundo(te, deltaTime);
+    } else {
+        mVelocidadeDaCamera = Vector2::Zero;
+        if (momento == Camera::Volta) VoltarACamera(te);
+    }
+    if (Battle* b = Batalha()) b->DeslocarOFundo(mCamera);
+    // O professor varre o alto da tela, levado pela camera - e parado, com o jogo pausado.
+    if (momento != Camera::Menu && mAlvo) mAlvo = ProfessorNaTela(*mAlvo - mCamera, CampoPuro(), 48.0f, kFundoDoProfessor);
     if (momento != Camera::Menu) AtirarNaCamera(te, momento);
 }
 
@@ -236,42 +219,45 @@ void Ferreira::AtualizarOMenuDaCamera(const float te, const float deltaTime) {
     DesenharOPonteiro(mPonteiro, mClique > 0.0f);
 }
 
-void Ferreira::PrenderNaCamera(const float te) {
+void Ferreira::EnquadrarOAluno(const float te) {
     using namespace HudHostil;
     const JogosDigitais::Campo cp = CampoPuro();
     const std::vector<Player*> alunos = Jogadores();
-    // O aluno: no aviso ele ainda anda; no fim dele, desliza ate a ancora, e dali nao sai.
+    if (alunos.empty()) return;
     if (mDeslizaDe.size() != alunos.size()) {
         mDeslizaDe.clear();
         for (const Player* a : alunos) mDeslizaDe.push_back(a ? a->GetPosition() : Vector2::Zero);
     }
+    // No aviso o aluno ainda anda; de onde ele estiver, a camera vai busca-lo.
     const float desliza = kAvisoDaCamera - kDeslizaAteAAncora;
-    for (size_t i = 0; i < alunos.size(); ++i) {
-        Player* a = alunos[i];
-        if (!a) continue;
-        const Vector2 ancora = AncoraDaCamera(cp, i, alunos.size());
-        if (te < desliza) {
-            mDeslizaDe[i] = a->GetPosition();
-            // Onde ele vai ficar: o pino na ancora, e o tracejado ate ela.
-            Circulo(ancora, 20.0f + 3.0f * std::sin(mRelogio * 10.0f), kOuro, 20);
-            Linha(ancora + Vector2(-8.0f, 0.0f), ancora + Vector2(8.0f, 0.0f), kOuro);
-            Linha(ancora + Vector2(0.0f, -8.0f), ancora + Vector2(0.0f, 8.0f), kOuro);
-            Tracejada(a->GetPosition(), ancora, kOuro, 8.0f);
-            continue;
+    if (te < desliza) {
+        for (size_t i = 0; i < alunos.size(); ++i) {
+            if (alunos[i]) mDeslizaDe[i] = alunos[i]->GetPosition();
         }
-        const float u = std::clamp((te - desliza) / kDeslizaAteAAncora, 0.0f, 1.0f);
-        a->SegurarNaCamera(mDeslizaDe[i] + (ancora - mDeslizaDe[i]) * (u * u * (3.0f - 2.0f * u)));
-        // Preso: o tripe embaixo dele.
-        const Vector2 pe = a->GetPosition() + Vector2(0.0f, 30.0f);
-        Linha(pe, pe + Vector2(-16.0f, 18.0f), kGuia);
-        Linha(pe, pe + Vector2(16.0f, 18.0f), kGuia);
-        Linha(pe, pe + Vector2(0.0f, 20.0f), kGuia);
+        return;
     }
+    const float v = std::clamp((te - desliza) / kDeslizaAteAAncora, 0.0f, 1.0f);
+    const float u = v * v * (3.0f - 2.0f * v);
+    // O aluno desliza ate a ancora e fica; o mundo desliza o mesmo (na dupla, a media dos dois): e a
+    // camera que vai ate ele, e nao ele que anda.
+    Vector2 total = Vector2::Zero;
+    for (size_t i = 0; i < alunos.size(); ++i) {
+        if (!alunos[i]) continue;
+        const Vector2 ancora = AncoraDaCamera(cp, i, alunos.size());
+        alunos[i]->SegurarNaCamera(mDeslizaDe[i] + (ancora - mDeslizaDe[i]) * u);
+        total += ancora - mDeslizaDe[i];
+    }
+    // A camera nao sai do mundo, nem para enquadrar.
+    total = CameraNoMundo(total * (-1.0f / static_cast<float>(alunos.size()))) * -1.0f;
+    const Vector2 passo = total * u - mEnquadrado;
+    if (passo.Length() < 1e-4f) return;
+    mEnquadrado += passo;
+    mCameraNoMundo -= passo;
+    DeslocarOMundo(passo);
 }
 
 void Ferreira::MoverOMundo(const float te, const float deltaTime) {
     using namespace HudHostil;
-    const JogosDigitais::Campo cp = CampoPuro();
     const std::vector<Player*> alunos = Jogadores();
     // A camera: o manche (na dupla, a media dos dois) a move, e o mundo anda o contrario na tela.
     if (!mCameraLigada) {
@@ -290,20 +276,11 @@ void Ferreira::MoverOMundo(const float te, const float deltaTime) {
     // As opcoes do menu, nos graus que valem (o aluno desfaz parte pela pausa): os eixos invertidos,
     // a suavizacao (a camera escorrega) e o tremor - a tela treme, e o mundo inteiro treme com ela.
     mVelocidadeDaCamera = VelocidadeDaCamera(mVelocidadeDaCamera, intencao, mGrausDaCamera, deltaTime);
-    // A camera nao sai do mundo: na borda ela para - e a inercia para junto -, e a borda acende.
+    // A camera nao sai do mundo: na borda ela para - e a inercia para junto -, e o fundo para com ela.
     const Vector2 querida = mCameraNoMundo - PassoDoMundo(mVelocidadeDaCamera, deltaTime);
     const Vector2 presa = CameraNoMundo(querida);
-    const SDL_FRect campo = Campo();
-    if (presa.x != querida.x) {
-        mVelocidadeDaCamera.x = 0.0f;
-        const float x = querida.x > presa.x ? campo.x + campo.w - 6.0f : campo.x + 6.0f;
-        for (int k = 0; k < 4; ++k) Linha(Vector2(x + static_cast<float>(k), campo.y), Vector2(x + static_cast<float>(k), campo.y + campo.h), kPerigo);
-    }
-    if (presa.y != querida.y) {
-        mVelocidadeDaCamera.y = 0.0f;
-        const float y = querida.y > presa.y ? campo.y + campo.h - 6.0f : campo.y + 6.0f;
-        for (int k = 0; k < 4; ++k) Linha(Vector2(campo.x, y + static_cast<float>(k)), Vector2(campo.x + campo.w, y + static_cast<float>(k)), kPerigo);
-    }
+    if (presa.x != querida.x) mVelocidadeDaCamera.x = 0.0f;
+    if (presa.y != querida.y) mVelocidadeDaCamera.y = 0.0f;
     Vector2 passo = mCameraNoMundo - presa;
     mCameraNoMundo = presa;
     if (mGrausDaCamera.tremor > 0) {
@@ -312,10 +289,31 @@ void Ferreira::MoverOMundo(const float te, const float deltaTime) {
         passo += mTremorAntes - agora;
         mTremorAntes = agora;
     }
+    DeslocarOMundo(passo);
+}
+
+void Ferreira::VoltarACamera(const float te) {
+    using namespace HudHostil;
+    // O manche ja nao move nada: a camera volta sozinha para onde comecou, e o tremor se apaga.
+    if (!mVoltaDe) mVoltaDe = mCameraNoMundo;
+    const Vector2 casa = CameraNaVolta(*mVoltaDe, te - kDevolveACamera);
+    const Vector2 passo = mCameraNoMundo - casa + mTremorAntes;
+    mCameraNoMundo = casa;
+    mTremorAntes = Vector2::Zero;
+    DeslocarOMundo(passo);
+}
+
+void Ferreira::DeslocarOMundo(const Vector2 passo) {
+    using namespace HudHostil;
     mCamera -= passo;
+    if (passo.Length() < 1e-4f) return;
     if (Battle* b = Batalha()) {
         if (ProjectileManager* tiros = b->GerenteDeProjeteis()) {
             for (const auto& p : tiros->GetBossProjectiles()) {
+                if (p && p->GetState() == ActorState::Active) p->SetPosition(p->GetPosition() + passo);
+            }
+            // Os tiros do aluno sao do mundo tambem.
+            for (const auto& p : tiros->GetPlayerProjectiles()) {
                 if (p && p->GetState() == ActorState::Active) p->SetPosition(p->GetPosition() + passo);
             }
         }
@@ -323,83 +321,8 @@ void Ferreira::MoverOMundo(const float te, const float deltaTime) {
         // a pegava se ela nascesse em cima dele.
         b->MoverPontosExtras(passo);
     }
-    // O professor anda com o mundo (e a varredura dele tambem), sem sair da tela.
-    const Vector2 solto = GetPosition() + passo;
-    const Vector2 preso = ProfessorNaTela(solto, cp, 48.0f, kFundoDoProfessor);
-    SetPosition(preso);
-    if (mAlvo) mAlvo = ProfessorNaTela(*mAlvo - mCamera, cp, 48.0f, kFundoDoProfessor);
-    if ((solto - preso).Length() > 0.5f) {
-        // A borda segura o professor: a camera nao sai da arena.
-        const Vector2 d = JogosDigitais::Rumo(preso, solto);
-        const Vector2 lado(-d.y, d.x);
-        const Vector2 na = preso + d * 34.0f;
-        for (int k = -1; k <= 1; ++k) Linha(na + lado * 28.0f + d * (2.0f * k), na - lado * 28.0f + d * (2.0f * k), kPerigo);
-    }
-}
-
-void Ferreira::DesenharACamera(const float te, const HudHostil::Camera momento) {
-    using namespace HudHostil;
-    const SDL_FRect c = Campo();
-    // A grade do fundo anda com a camera: e ela que mostra que o mundo e que se move.
-    {
-        constexpr float kPasso = 90.0f;
-        const float forca = momento == Camera::Aviso ? std::clamp(te / kAvisoDaCamera, 0.0f, 1.0f) : 1.0f;
-        const SDL_Color grade{150, 200, 255, static_cast<Uint8>(38.0f * forca)};
-        const float ox = kPasso - std::fmod(std::fmod(mCamera.x, kPasso) + kPasso, kPasso);
-        const float oy = kPasso - std::fmod(std::fmod(mCamera.y, kPasso) + kPasso, kPasso);
-        for (float x = c.x + ox; x < c.x + c.w; x += kPasso) Linha(Vector2(x, c.y), Vector2(x, c.y + c.h), grade);
-        for (float y = c.y + oy; y < c.y + c.h; y += kPasso) Linha(Vector2(c.x, y), Vector2(c.x + c.w, y), grade);
-    }
-
-    // O visor: vermelho e piscando no aviso, branco com a camera livre, magenta invertida, ciano
-    // suave, cinza no menu (o jogo esta pausado), ambar na volta.
-    const bool pisca = std::fmod(mRelogio, 0.3f) < 0.18f;
-    const SDL_Color vermelho{255, 70, 60, 240}, branco{235, 240, 255, 210}, ambar{255, 190, 70, 240};
-    switch (momento) {
-        case Camera::Aviso:     DesenharOVisor(pisca ? vermelho : SDL_Color{255, 70, 60, 110}); break;
-        case Camera::Livre:     DesenharOVisor(branco); break;
-        case Camera::Menu:      DesenharOVisor(SDL_Color{150, 155, 170, 160}); break;
-        case Camera::Invertida: DesenharOVisor(SDL_Color{255, 80, 230, 220}); break;
-        case Camera::Suave:     DesenharOVisor(SDL_Color{90, 230, 255, 220}); break;
-        case Camera::Volta:     DesenharOVisor(pisca ? ambar : SDL_Color{255, 190, 70, 90}); break;
-    }
-    // O REC, no canto de baixo (o de cima e do quadro), e o centro da camera. Pausado, as duas barras.
-    const Vector2 rec(c.x + 46.0f, c.y + c.h - 76.0f);
-    if (momento == Camera::Menu) {
-        Retangulo(rec + Vector2(-7.0f, -8.0f), rec + Vector2(-2.0f, 8.0f), branco);
-        Retangulo(rec + Vector2(2.0f, -8.0f), rec + Vector2(7.0f, 8.0f), branco);
-    } else if (std::fmod(mRelogio, 1.0f) < 0.6f) {
-        for (float r = 1.0f; r <= 8.0f; r += 1.0f) Circulo(rec, r, vermelho, 14);
-    }
-    Escrever(Etiqueta(mEtiquetasDaCamera, 0, 150, 24), momento == Camera::Menu ? "PAUSA · CÂMERA" : "REC · CÂMERA",
-             rec + Vector2(92.0f, 0.0f));
-    if (momento != Camera::Aviso) {
-        const Vector2 meio(c.x + c.w / 2.0f, c.y + c.h / 2.0f);
-        Linha(meio + Vector2(-12.0f, 0.0f), meio + Vector2(12.0f, 0.0f), kGuia);
-        Linha(meio + Vector2(0.0f, -12.0f), meio + Vector2(0.0f, 12.0f), kGuia);
-        const auto numero = [](const float v) {
-            const int n = static_cast<int>(std::lround(v));
-            return (n > 0 ? "+" : "") + std::to_string(n);
-        };
-        Escrever(Etiqueta(mEtiquetasDaCamera, 2, 170, 24), "x " + numero(mCamera.x) + "  y " + numero(mCamera.y),
-                 rec + Vector2(92.0f, -28.0f));
-    }
-
-    // O aviso: a contagem e um icone de camera, sem uma palavra - o que muda, o aluno descobre.
-    if (momento == Camera::Aviso) {
-        const Vector2 meio(c.x + c.w / 2.0f, c.y + c.h * 0.42f);
-        if (const int n = ContagemDaCamera(te); n > 0) SeteSegmentos(std::to_string(n), meio + Vector2(-28.0f, -80.0f), 110.0f, vermelho);
-        // A camera: o corpo, o visor em cima, a lente e a luz do REC.
-        const Vector2 icone = meio + Vector2(0.0f, 100.0f);
-        for (int e = 0; e < 3; ++e) {
-            const float o = static_cast<float>(e);
-            Retangulo(icone + Vector2(-46.0f + o, -28.0f + o), icone + Vector2(46.0f - o, 28.0f - o), branco);
-            Retangulo(icone + Vector2(-18.0f + o, -40.0f + o), icone + Vector2(10.0f - o, -28.0f), branco);
-        }
-        for (float r = 15.0f; r <= 18.0f; r += 1.0f) Circulo(icone, r, branco, 24);
-        Circulo(icone, 8.0f + 1.5f * std::sin(mRelogio * 8.0f), branco, 16);
-        if (pisca) for (float r = 1.0f; r <= 5.0f; r += 1.0f) Circulo(icone + Vector2(34.0f, -16.0f), r, vermelho, 12);
-    }
+    // O professor anda com o mundo, sem sair da tela.
+    SetPosition(ProfessorNaTela(GetPosition() + passo, CampoPuro(), 48.0f, kFundoDoProfessor));
 }
 
 void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
@@ -425,7 +348,7 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
         }
         if (te >= mProximoLeque) {
             mProximoLeque = te + g.entreLequesDaCamera;
-            Leque(kGatilhoDoLeque, 3, 22.0f, g.velocidade, "Tiro");
+            Leque(kGatilhoDoLeque, g.tirosDoLequeDaCamera, 30.0f, g.velocidade, "Tiro");
         }
         if (momento != Camera::Volta && te >= mProximaCaixa) {
             mProximaCaixa = te + g.entreCaixas;
@@ -473,8 +396,13 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
         // para cada um - e a camera e uma so.
         const bool dupla = alunos.size() > 1;
         const float ancora = AncoraDaCamera(cp, 0, 1).x;
-        const int primeira = ComecoDoVao(mSorteio, cp, g.vaoDaParede, dupla, ancora - kLimiteDaCameraX - mCameraNoMundo.x + 40.0f,
-                                         ancora + kLimiteDaCameraX - mCameraNoMundo.x - 40.0f);
+        float deX = ancora - kLimiteDaCameraX - mCameraNoMundo.x + 40.0f;
+        float ateX = ancora + kLimiteDaCameraX - mCameraNoMundo.x - 40.0f;
+        // E perto do vao da parede anterior: o que a camera anda entre as duas (no mundo; na tela de
+        // agora, ele esta onde a camera o deixou).
+        if (mVaoAnteriorDaCamera) PertoDoVaoAnterior(deX, ateX, *mVaoAnteriorDaCamera - mCameraNoMundo.x, g.entreParedes);
+        const int primeira = ComecoDoVao(mSorteio, cp, g.vaoDaParede, dupla, deX, ateX);
+        mVaoAnteriorDaCamera = MeioDoVao(cp, primeira, g.vaoDaParede, dupla) + mCameraNoMundo.x;
         ParedeDaCamera parede;
         parede.nasceu = te;
         for (const Vector2& onde : CaixasDaParede(cp, c.y + 150.0f, primeira, g.vaoDaParede, dupla)) {
@@ -502,25 +430,36 @@ void Ferreira::AtualizarAbertura(const float te) {
     using namespace HudHostil;
     FaixaDaNota* faixa = Faixa();
     const Vector2 placa = faixa ? faixa->LugarDoNumero() : Vector2(Campo().x + Campo().w / 2.0f, Campo().y + Campo().h);
-    // Uma vez por luta: se a fase 1 voltar (o ciclo das fases), a nota ja foi reescrita.
-    if (mNotaEditada) {
-        if (faixa) faixa->EsconderNumero(false);
+    // Uma vez por luta: se a fase 1 voltar (o ciclo das fases), a nota ja foi reescrita e a barra ja
+    // bateu.
+    if (mPrimeiroAcertoDado) {
+        if (faixa) {
+            faixa->EsconderNumero(false);
+            faixa->MostrarNoLugar(std::nullopt);
+        }
         return;
     }
     if (mNotaAntesDaEdicao < 0.0f) mNotaAntesDaEdicao = Nota();
     const NumeroDaAbertura n = NumeroEm(te, placa, GetPosition(), mNotaAntesDaEdicao);
 
     if (n.momento == Momento::Devolvido) {
-        // O numero novo encaixa na placa: dali em diante, a nota e 15.
-        mNotaEditada = true;
-        if (Battle* b = Batalha()) {
-            b->DefinirNota(kNotaDaAbertura);
-            b->Faiscar(placa, Hud::Faisca::Coleta);
+        if (!mNotaEditada) {
+            // O 100 encaixa na placa: ela fica dourada, e o teste final acende - a prova final vem.
+            // A conta nao muda: e so a placa (e a barra dela) que mostra 100, ate a barra bater.
+            mNotaEditada = true;
+            mCemNaPlaca = true;
+            if (Battle* b = Batalha()) {
+                b->DesbloquearAFinal();
+                b->Faiscar(placa, Hud::Faisca::Coleta);
+            }
+            mClarao = 0.2f;
+            mCorDoClarao = kOuro;
+            SomDoDisparo();
         }
-        if (faixa) faixa->EsconderNumero(false);
-        mClarao = 0.2f;
-        mCorDoClarao = kMagenta;
-        SomDoDisparo();
+        if (faixa) {
+            faixa->EsconderNumero(false);
+            faixa->MostrarNoLugar(kNotaDaAbertura);
+        }
         return;
     }
     if (faixa) faixa->EsconderNumero(n.momento != Momento::NaPlaca || Aceso(te, 0.08f));
@@ -555,6 +494,56 @@ void Ferreira::AtualizarAbertura(const float te) {
     }
 }
 
+void Ferreira::SegurarOCem() {
+    using namespace HudHostil;
+    Battle* b = Batalha();
+    if (!b) return;
+    if (FaixaDaNota* faixa = Faixa()) faixa->MostrarNoLugar(kNotaDaAbertura);
+    // Cheia de ponta a ponta, a barra nao tem vao: o acerto dela e certo, e e capturado - em vez de
+    // descer a nota, ele a define (DarOPrimeiroAcerto). Renovado a cada quadro, enquanto o 100 durar.
+    b->CapturarAcertos(0.25f, [this](Player& aluno) { DarOPrimeiroAcerto(aluno); });
+}
+
+void Ferreira::DarOPrimeiroAcerto(Player& aluno) {
+    using namespace HudHostil;
+    Battle* b = Batalha();
+    if (!b) return;
+    if (!mCemNaPlaca) {
+        // Dentro da folga: a barra ainda esvaziando pega o outro aluno da dupla, e nao conta.
+        aluno.DefinirInvencivel(true);
+        return;
+    }
+    // Nao e um acerto sofrido: a nota vai a 15 sem contar para os que custam a nota cheia.
+    mCemNaPlaca = false;
+    mPrimeiroAcertoDado = true;
+    mFolgaDoPrimeiroAcerto = kFolgaDoPrimeiroAcerto;
+    b->GolpearSemContar(aluno, kNotaDoPrimeiroAcerto);
+    if (FaixaDaNota* faixa = Faixa()) faixa->MostrarNoLugar(std::nullopt);
+    mClarao = 0.3f;
+    mCorDoClarao = SDL_Color{255, 60, 50, 255};
+    SomDoDisparo();
+}
+
+void Ferreira::AtualizarOPrimeiroAcerto(const int etapa, const float deltaTime) {
+    using namespace HudHostil;
+    Battle* b = Batalha();
+    if (!b) return;
+    if (mCemNaPlaca) {
+        // Quem passou a varredura deitada invencivel (o do Ponto Extra, o que acabou de apanhar) nao
+        // escapa: de pe, ela ja o pegou.
+        if (etapa >= kEtapaDaBarraDePe) {
+            for (Player* a : Jogadores()) DarOPrimeiroAcerto(*a);
+            return;
+        }
+        SegurarOCem();
+        return;
+    }
+    if (mFolgaDoPrimeiroAcerto <= 0.0f) return;
+    mFolgaDoPrimeiroAcerto -= deltaTime;
+    // Fora do callback da captura (que nao se troca enquanto roda): a folga da dupla.
+    b->CapturarAcertos(std::max(0.0f, mFolgaDoPrimeiroAcerto), [](Player& a) { a.DefinirInvencivel(true); });
+}
+
 void Ferreira::DevolverABarra() {
     MatarTodos(mBarra);
     if (FaixaDaNota* faixa = Faixa(); faixa && faixa->Solta()) faixa->Devolver();
@@ -564,6 +553,7 @@ void Ferreira::AtualizarBarra(const int etapa, const float te) {
     using namespace HudHostil;
     FaixaDaNota* faixa = Faixa();
     if (!faixa) return;
+    if (mCemNaPlaca) faixa->MostrarNoLugar(kNotaDaAbertura);
     const PoseDaBarra pose = Pose(etapa, te, CampoPuro(), faixa->CentroDoEncaixe(), faixa->ComprimentoNoEncaixe(), mDegrauDoHud);
     if (pose.noEncaixe && etapa == kEtapaDaBarraDePe) {
         // De volta ao rodape: a HUD tem a barra de novo.
@@ -677,472 +667,49 @@ void Ferreira::AtualizarQuebra(const float deltaTime) {
     }
 }
 
-// ---- Fase 1, a ultima etapa: o inimigo e a IA dele ----
+// ---- A pausa de verdade: o aluno desfaz, mas nao tudo ----
 
-int Ferreira::BlocosVivos() const {
-    int n = 0;
-    for (const BossProjectile* p : mCorpo) n += Vivo(p) ? 1 : 0;
-    return n;
+std::vector<ExtrasDaPausa::Linha> Ferreira::LinhasDaPausaDeVerdade() const {
+    using namespace HudHostil;
+    if (mFase != kFaseDaCamera || mQuebrada >= 0.0f) return {};
+    // As opcoes da camera, depois que ele mexeu nelas: o mesmo caminho do menu dele.
+    const GrausDaCamera dele = GrausDe(mOpcoesDaCamera);
+    if (dele.inverter == 0 && dele.suavizacao == 0 && dele.tremor == 0) return {};
+    ExtrasDaPausa::Linha l;
+    l.texto = kOpcaoDoProfessor;
+    l.abre = true;
+    return {l};
 }
 
-void Ferreira::MontarOInimigo() {
-    using namespace IaDoInimigo;
-    MatarTodos(mCorpo);
-    for (const Vector2& lugar : LugaresDosBlocos()) {
-        BossProjectile* p = Peca(HudHostil::kGatilhoDoInimigo, mCentroDoInimigo + lugar, "Textura");
-        // Nascendo, os blocos ainda se juntam: nao machucam.
-        if (p) p->DefinirEnfeite(true);
-        mCorpo.push_back(p);
+std::vector<ExtrasDaPausa::Linha> Ferreira::OpcoesDaPausaDeVerdade() const {
+    using namespace HudHostil;
+    const GrausDaCamera dele = GrausDe(mOpcoesDaCamera);
+    const auto linhas = LinhasDoAluno(mGrausDaCamera);
+    std::vector<ExtrasDaPausa::Linha> v;
+    for (int k = 0; k < kLinhaDeVoltar; ++k) {
+        ExtrasDaPausa::Linha l;
+        l.texto = linhas[static_cast<size_t>(k)];
+        l.ajustavel = true;
+        l.travada = Travada(mGrausDaCamera, dele, k);
+        l.desce = AjustarACamera(mGrausDaCamera, dele, k, -1).mudou;
+        l.sobe = AjustarACamera(mGrausDaCamera, dele, k, +1).mudou;
+        v.push_back(l);
     }
-    for (BossProjectile*& o : mOlhos) Matar(o);
-    PorOsOlhos();
-    mCorpoMontado = true;
+    return v;
 }
 
-void Ferreira::PorOsOlhos() {
-    using namespace IaDoInimigo;
-    const auto lugares = LugaresDosOlhos();
-    for (size_t k = 0; k < mOlhos.size() && k < lugares.size(); ++k) {
-        if (Vivo(mOlhos[k])) continue;
-        mOlhos[k] = Peca(HudHostil::kGatilhoDoOlho, mCentroDoInimigo + lugares[k], "Olho");
-        if (mOlhos[k]) mOlhos[k]->DefinirEnfeite(!Machuca(mIa.estado));
+ExtrasDaPausa::Resposta Ferreira::AjustarNaPausaDeVerdade(const int sub, const int passo) {
+    using namespace HudHostil;
+    ExtrasDaPausa::Resposta r;
+    if (mFase != kFaseDaCamera || mQuebrada >= 0.0f || sub < 0) return r;
+    // Com o menu dele aberto, quem esta com o controle e ele.
+    if (mMenuDaCamera >= 0) {
+        r.travou = true;
+        return r;
     }
-}
-
-void Ferreira::DesmontarOInimigo() {
-    // O que ele pagou e ainda nao entrou na nota entra agora.
-    if (mPremioDoInimigo > 0.0f) {
-        if (Battle* b = Batalha()) b->Conquistar(mPremioDoInimigo);
-        mPremioDoInimigo = 0.0f;
-    }
-    MatarTodos(mCorpo);
-    for (BossProjectile*& o : mOlhos) Matar(o);
-    Matar(mPoder);
-    mCorpoMontado = false;
-    mIa = IaDoInimigo::Ia{};
-    mVelocidadeDoInimigo = Vector2::Zero;
-    mOlhoAtingido = false;
-    mApanhava = {};
-    mProximoPoder = -1.0f;
-    mMarca.clear();
-    mMarcaAte = -1.0f;
-}
-
-void Ferreira::AoTrocarDeEstado(const IaDoInimigo::Estado de, const IaDoInimigo::Estado para, const float te) {
-    using namespace IaDoInimigo;
-    Battle* b = Batalha();
-    if (para == Estado::Alerta) {
-        mMarca = "!";
-        mMarcaAte = mRelogio + kAlerta;
-        SomDoDisparo();
-    }
-    if (de == Estado::Persegue && para == Estado::Patrulha) {
-        mMarca = "?";
-        mMarcaAte = mRelogio + 1.0f;
-    }
-    if (para == Estado::Atordoado) {
-        mClarao = 0.1f;
-        mCorDoClarao = SDL_Color{255, 230, 120, 255};
-    }
-    // A investida: a mira avisa com som, a investida sai com um clarao, e a parede o deixa tonto.
-    if (para == Estado::Mira) SomDoDisparo();
-    if (para == Estado::Investida) {
-        mClarao = 0.06f;
-        mCorDoClarao = SDL_Color{255, 90, 90, 255};
-        SomDoDisparo();
-    }
-    if (de == Estado::Investida && para == Estado::Atordoado) {
-        mClarao = 0.16f;
-        mCorDoClarao = SDL_Color{255, 255, 255, 255};
-        mMarca = "PAREDE!";
-        mMarcaAte = mRelogio + 0.8f;
-        if (b) b->Faiscar(mCentroDoInimigo + mIa.rumoDaInvestida * IaDoInimigo::kMeiaLargura, Hud::Faisca::Dano);
-        TocarSom("tan01.wav");
-    }
-    // Os olhos voltam quando ele acorda.
-    if (de == Estado::Atordoado) PorOsOlhos();
-    if (para == Estado::Fugindo) {
-        mClarao = 0.15f;
-        mCorDoClarao = SDL_Color{255, 214, 90, 255};
-        SomDoDisparo();
-    }
-    if (de == Estado::Fugindo) {
-        // O power-up acabou (ou ele foi derrotado): o proximo vem depois de um respiro.
-        mProximoPoder = te + mDegrauDoInimigo.entrePoderes;
-        PorOsOlhos();
-    }
-    if (para == Estado::Derrotado) {
-        if (b) b->Conquistar(mPremioDoInimigo + kPremioPorDerrotar);
-        mPremioDoInimigo = 0.0f;
-        for (BossProjectile*& o : mOlhos) {
-            if (Vivo(o) && b) b->Faiscar(o->GetPosition(), Hud::Faisca::Coleta);
-            Matar(o);
-        }
-        MatarTodos(mCorpo);
-        mCorpoMontado = false;
-        mClarao = 0.25f;
-        mCorDoClarao = SDL_Color{255, 214, 90, 255};
-        SomDoDisparo();
-    }
-}
-
-void Ferreira::AtualizarInimigo(const float te, const float deltaTime, const ComoOInimigo& como) {
-    using namespace IaDoInimigo;
-    const IaDoInimigo::Degrau& g = mDegrauDoInimigo;
-    const JogosDigitais::Campo campo = CampoPuro();
-    const auto ronda = Ronda(campo);
-    const std::vector<Player*> alunos = Jogadores();
-
-    // O alvo da IA: o aluno mais perto.
-    const Player* alvo = nullptr;
-    float distancia = 1e9f;
-    for (const Player* a : alunos) {
-        const float d = (a->GetPosition() - mCentroDoInimigo).Length();
-        if (d < distancia) {
-            distancia = d;
-            alvo = a;
-        }
-    }
-    const Vector2 ondeAluno = alvo ? alvo->GetPosition() : PosicaoDoAluno();
-
-    // O hot reload: na fase 1 o professor reescreve a IA com o jogo rodando.
-    if (como.fase1) {
-        const int versao = VersaoEm(te);
-        if (versao != mIa.versao) {
-            mIa.versao = versao;
-            AoRecarregarAIa(versao);
-        }
-        MostrarARecarga(te);
-    }
-    // O alvo: o aluno - ou, com a previsao, onde ele vai estar.
-    Vector2 alvoDaIa = ondeAluno;
-    if (mIa.versao >= 2 && alvo) {
-        const auto* corpo = alvo->GetComponent<RigidBodyComponent>();
-        alvoDaIa = Previsao(ondeAluno, corpo ? corpo->GetVelocity() : Vector2::Zero, g.previsao, campo);
-    }
-
-    // Nascendo, o corpo aparece no canto mais longe do aluno.
-    if (mIa.estado == Estado::Nascendo && !mCorpoMontado) {
-        mCantoDaRonda = Ninho(campo, ondeAluno);
-        mCentroDoInimigo = ronda[static_cast<size_t>(mCantoDaRonda)];
-        distancia = alunos.empty() ? 1e9f : (ondeAluno - mCentroDoInimigo).Length();
-        MontarOInimigo();
-        mClarao = 0.08f;
-        mCorDoClarao = SDL_Color{255, 60, 230, 255};
-        SomDoDisparo();
-    }
-    if (como.fase1 && mProximoPoder < 0.0f) mProximoPoder = g.primeiroPoder;
-
-    const bool pegou = PegarOPoderDoInimigo(te, como);
-    const bool acertou = CorpoDoInimigoAcertou();
-
-    // A IA percebe e decide.
-    Percepcao p;
-    p.distancia = distancia;
-    // O susto de fora (a inversao) faz o mesmo que o power-up, com o tempo dele.
-    p.pegouOPoder = pegou || como.susto > 0.0f;
-    p.susto = pegou ? 0.0f : como.susto;
-    p.olhoAtingido = mOlhoAtingido;
-    p.acertouOAluno = acertou && Machuca(mIa.estado);
-    p.blocos = mCorpoMontado ? BlocosVivos() : 0;
-    p.rumo = JogosDigitais::Rumo(mCentroDoInimigo, alvoDaIa);
-    p.bateuNaParede = mInimigoBateu;
-    mOlhoAtingido = false;
-    mInimigoBateu = false;
-    const Estado antes = mIa.estado;
-    if (Passo(mIa, p, deltaTime, g)) {
-        AoTrocarDeEstado(antes, mIa.estado, te);
-        // Quem acertou o aluno recua: a ronda segue para o canto mais longe dele.
-        if (p.acertouOAluno && mIa.estado == Estado::Patrulha) {
-            mCantoDaRonda = (Ninho(campo, ondeAluno) + 3) % 4;
-            mMarca.clear();
-        }
-    }
-
-    // Ele anda, o corpo vai para o lugar, a IA aparece, e o professor atira os leques dele.
-    AndarOInimigo(alvoDaIa, deltaTime, como);
-    PorOInimigoNoLugar(ondeAluno);
-    MostrarAIaDoInimigo(te, alvo, ondeAluno, alvoDaIa);
-    LequesDoInimigo(te, como);
-}
-
-bool Ferreira::PegarOPoderDoInimigo(const float te, const ComoOInimigo& como) {
-    using namespace IaDoInimigo;
-    const IaDoInimigo::Degrau& g = mDegrauDoInimigo;
-    const JogosDigitais::Campo campo = CampoPuro();
-    Battle* b = Batalha();
-    const std::vector<Player*> alunos = Jogadores();
-    // O power-up: nasce longe dele e espera; quem encosta faz ele fugir. Enquanto ele nasce, ou
-    // depois de derrotado, o power-up espera.
-    bool pegou = false;
-    if (Vivo(mPoder)) {
-        const bool valeAgora = mIa.estado != Estado::Nascendo && mIa.estado != Estado::Derrotado;
-        for (const Player* a : alunos) {
-            if (!valeAgora || (a->GetPosition() - mPoder->GetPosition()).Length() > RaioDe(a) + kToque + 6.0f) continue;
-            pegou = true;
-            if (b) b->Faiscar(mPoder->GetPosition(), Hud::Faisca::Coleta);
-            Matar(mPoder);
-            break;
-        }
-    } else if (como.fase1 && te >= mProximoPoder && mIa.estado != Estado::Fugindo &&
-               te < HudHostil::kDuracoes[HudHostil::kEtapaDoInimigo] - 1.5f) {
-        mPoder = Peca(HudHostil::kGatilhoDoPoder, LugarDoPoder(mSorteio, campo, mCentroDoInimigo), "Poder");
-        if (mPoder) mPoder->DefinirEnfeite(true);
-        mProximoPoder = 1e9f;
-    }
-    return pegou;
-}
-
-bool Ferreira::CorpoDoInimigoAcertou() {
-    using namespace IaDoInimigo;
-    const std::vector<Player*> alunos = Jogadores();
-    // O corpo acabou de acertar alguem: o aluno que comecou a piscar agora, encostado nele.
-    bool acertou = false;
-    for (size_t i = 0; i < alunos.size() && i < mApanhava.size(); ++i) {
-        const bool apanha = alunos[i]->AcabouDeApanhar();
-        const Vector2 d = alunos[i]->GetPosition() - mCentroDoInimigo;
-        if (apanha && !mApanhava[i] && std::fabs(d.x) <= kMeiaLargura + 10.0f && std::fabs(d.y) <= kMeiaAltura + 10.0f) {
-            acertou = true;
-        }
-        mApanhava[i] = apanha;
-    }
-    return acertou;
-}
-
-void Ferreira::AndarOInimigo(const Vector2 alvoDaIa, const float deltaTime, const ComoOInimigo& como) {
-    using namespace IaDoInimigo;
-    const IaDoInimigo::Degrau& g = mDegrauDoInimigo;
-    const JogosDigitais::Campo campo = CampoPuro();
-    const auto ronda = Ronda(campo);
-    // Onde ele anda: a ronda pelos cantos, atras do aluno, ou para longe dele.
-    Vector2 rumo = Vector2::Zero;
-    if (mIa.estado == Estado::Patrulha) {
-        const Vector2 proximo = ronda[static_cast<size_t>((mCantoDaRonda + 1) % 4)];
-        if ((proximo - mCentroDoInimigo).Length() < 14.0f) mCantoDaRonda = (mCantoDaRonda + 1) % 4;
-        rumo = JogosDigitais::Rumo(mCentroDoInimigo, ronda[static_cast<size_t>((mCantoDaRonda + 1) % 4)]);
-    } else if (mIa.estado == Estado::Persegue) {
-        rumo = JogosDigitais::Rumo(mCentroDoInimigo, alvoDaIa);
-    } else if (mIa.estado == Estado::Investida) {
-        rumo = mIa.rumoDaInvestida;
-    } else if (mIa.estado == Estado::Fugindo) {
-        const JogosDigitais::Campo arena{ronda[0].x, ronda[0].y, ronda[2].x - ronda[0].x, ronda[2].y - ronda[0].y};
-        rumo = JogosDigitais::Fugir(mCentroDoInimigo, alvoDaIa, arena, 10.0f);
-    }
-    // No FPS ele anda sem deltaTime: o passo dele e o do quadro.
-    mVelocidadeDoInimigo = rumo * (Rapidez(mIa, g) * como.passo);
-    if (!mCorpoMontado) return;
-    const Vector2 quer = mCentroDoInimigo + mVelocidadeDoInimigo * deltaTime;
-    mCentroDoInimigo = NaArena(quer, campo);
-    // A investida que a borda segura bateu na parede.
-    if (mIa.estado == Estado::Investida && (quer - mCentroDoInimigo).Length() > 0.5f) mInimigoBateu = true;
-}
-
-void Ferreira::PorOInimigoNoLugar(const Vector2 ondeAluno) {
-    using namespace IaDoInimigo;
-    Battle* b = Batalha();
-    const std::vector<Player*> alunos = Jogadores();
-    const bool fugindo = mIa.estado == Estado::Fugindo;
-    // O corpo e os olhos no lugar. Nascendo, os blocos vem do meio para o lugar; no alerta, ele treme.
-    const bool pisca = Pisca(mIa, mRelogio);
-    const bool machuca = Machuca(mIa.estado);
-    const float junta = mIa.estado == Estado::Nascendo ? std::clamp(mIa.noEstado / kNascendo, 0.0f, 1.0f) : 1.0f;
-    // O fantasma flutua - o corpo sobe e desce, e a barra ondula embaixo.
-    // Na mira ele treme cada vez mais, ate a linha travar.
-    const float miraU = mIa.estado == Estado::Mira ? std::clamp(mIa.noEstado / std::max(mDegrauDoInimigo.mira, 0.1f), 0.0f, 1.0f) : 0.0f;
-    const float treme = mIa.estado == Estado::Alerta ? 4.0f : (mIa.estado == Estado::Mira ? 2.0f + 5.0f * miraU : 0.0f);
-    const Vector2 tremor = Vector2(treme * Math::Sin(mRelogio * 70.0f), 0.0f) + Vector2(0.0f, Flutua(mRelogio));
-    const auto lugares = LugaresDosBlocos();
-    for (size_t k = 0; k < mCorpo.size() && k < lugares.size(); ++k) {
-        BossProjectile* bloco = mCorpo[k];
-        if (!bloco) continue;
-        const Vector2 onda(0.0f, NaBarra(lugares[k]) ? Onda(Coluna(lugares[k]), mRelogio) : 0.0f);
-        bloco->SetPosition(mCentroDoInimigo + tremor + onda + lugares[k] * (0.2f + 0.8f * junta));
-        // Nas regras ele vive mais que um tiro (Projectile::kTempoDeVidaMaximo): o corpo nao expira.
-        bloco->RenovarTempoDeVida();
-        Andar(bloco, mVelocidadeDoInimigo);
-        Cara(bloco, fugindo && !pisca ? "Moeda" : "Textura");
-        bloco->DefinirEnfeite(!machuca);
-    }
-    const auto lugaresDosOlhos = LugaresDosOlhos();
-    for (size_t k = 0; k < mOlhos.size() && k < lugaresDosOlhos.size(); ++k) {
-        BossProjectile* olho = mOlhos[k];
-        if (!olho) continue;
-        olho->SetPosition(mCentroDoInimigo + tremor + lugaresDosOlhos[k] * (0.2f + 0.8f * junta));
-        olho->RenovarTempoDeVida();
-        Andar(olho, mVelocidadeDoInimigo);
-        // Os olhos seguem o aluno - e, na mira e na investida, a linha.
-        const bool naLinha = mIa.estado == Estado::Mira || mIa.estado == Estado::Investida;
-        const float dx = naLinha ? mIa.rumoDaInvestida.x * 100.0f : ondeAluno.x - olho->GetPosition().x;
-        const bool tonto = fugindo || mIa.estado == Estado::Atordoado;
-        Cara(olho, tonto ? "Assustado" : (dx < -40.0f ? "OlhoEsquerda" : (dx > 40.0f ? "OlhoDireita" : "Olho")));
-        // Fugindo, o olho e moeda tambem: o tiro passa.
-        olho->DefinirEnfeite(!machuca);
-    }
-
-    // Fugindo, cada bloco que o aluno encosta e dele.
-    if (fugindo) {
-        for (BossProjectile*& bloco : mCorpo) {
-            if (!bloco) continue;
-            for (const Player* a : alunos) {
-                if ((bloco->GetPosition() - a->GetPosition()).Length() > RaioDe(a) + kToque) continue;
-                if (b) b->Faiscar(bloco->GetPosition(), Hud::Faisca::Coleta);
-                mPremioDoInimigo += kPremioPorBloco;
-                Matar(bloco);
-                break;
-            }
-        }
-        if (mPremioDoInimigo >= 0.75f) {
-            if (b) b->Conquistar(mPremioDoInimigo);
-            mPremioDoInimigo = 0.0f;
-        }
-    }
-}
-
-void Ferreira::MostrarAIaDoInimigo(const float te, const Player* alvo, const Vector2 ondeAluno, const Vector2 alvoDaIa) {
-    using namespace IaDoInimigo;
-    const IaDoInimigo::Degrau& g = mDegrauDoInimigo;
-    const JogosDigitais::Campo campo = CampoPuro();
-    const auto ronda = Ronda(campo);
-    const std::vector<Player*> alunos = Jogadores();
-    const bool fugindo = mIa.estado == Estado::Fugindo;
-    // A IA a mostra, como no modo debug de quem faz o jogo: o raio de visao na ronda, a linha ate o
-    // alvo na perseguicao, o tempo do power-up na fuga, as estrelas do atordoado.
-    const Vector2 eu = mCentroDoInimigo;
-    if (mIa.estado == Estado::Patrulha) {
-        for (int k = 0; k < 40; k += 2) {
-            const float a0 = Math::TwoPi * static_cast<float>(k) / 40.0f, a1 = Math::TwoPi * static_cast<float>(k + 1) / 40.0f;
-            Linha(eu + Vector2(Math::Cos(a0), Math::Sin(a0)) * g.raioDeVisao, eu + Vector2(Math::Cos(a1), Math::Sin(a1)) * g.raioDeVisao,
-                  kMagentaFraco);
-        }
-    } else if (mIa.estado == Estado::Persegue && alvo) {
-        Tracejada(eu, alvoDaIa, kMagentaFraco, 10.0f);
-        if (mIa.versao >= 2) {
-            // A previsao: a mira onde o aluno vai estar, e o rastro dele ate la.
-            Tracejada(ondeAluno, alvoDaIa, kMagenta, 6.0f);
-            Circulo(alvoDaIa, 22.0f, kMagenta, 20);
-            Circulo(alvoDaIa, 23.0f, kMagenta, 20);
-            for (const Vector2 d : {Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f)}) {
-                Linha(alvoDaIa + d * 12.0f, alvoDaIa + d * 30.0f, kMagenta);
-                Linha(alvoDaIa - d * 12.0f, alvoDaIa - d * 30.0f, kMagenta);
-            }
-        }
-    } else if (mIa.estado == Estado::Mira) {
-        // A linha da investida: pisca cada vez mais rapido, e trava (cheia) no fim.
-        const float u = std::clamp(mIa.noEstado / std::max(g.mira, 0.1f), 0.0f, 1.0f);
-        const bool travada = mIa.noEstado >= g.mira - kTravaDaMira;
-        const Vector2 d = mIa.rumoDaInvestida;
-        const Vector2 lado(-d.y, d.x);
-        if (travada || Aceso(mRelogio, 0.18f - 0.12f * u)) {
-            for (int k = -2; k <= 2; ++k) {
-                const Vector2 o = lado * (static_cast<float>(k) * (kMeiaLargura * 0.45f));
-                if (travada) Linha(eu + o, eu + o + d * 1400.0f, kPerigo);
-                else Tracejada(eu + o, eu + o + d * 1400.0f, kPerigo, 14.0f);
-            }
-        }
-    } else if (mIa.estado == Estado::Investida) {
-        // O vulto da velocidade, atras dele.
-        const Vector2 d = mIa.rumoDaInvestida;
-        const Vector2 lado(-d.y, d.x);
-        for (int k = -3; k <= 3; ++k) {
-            const Vector2 de = eu - d * (kMeiaAltura + 6.0f) + lado * (static_cast<float>(k) * 18.0f);
-            Linha(de, de - d * (60.0f + 25.0f * static_cast<float>(3 - std::abs(k))), kMagentaFraco);
-        }
-    } else if (fugindo) {
-        const float u = std::clamp(mIa.susto / std::max(g.susto, 0.1f), 0.0f, 1.0f);
-        const Vector2 a(eu.x - kMeiaLargura, eu.y + kMeiaAltura + 10.0f), z(eu.x + kMeiaLargura, eu.y + kMeiaAltura + 16.0f);
-        Retangulo(a, z, kOuro);
-        Preencher(a, Vector2(Mistura(a.x, z.x, u), z.y), kOuro);
-        for (const Player* aluno : alunos) Circulo(aluno->GetPosition(), 24.0f + 2.0f * Math::Sin(mRelogio * 10.0f), kOuro, 16);
-    } else if (mIa.estado == Estado::Atordoado) {
-        for (int k = 0; k < 3; ++k) {
-            const float a = mRelogio * 5.0f + Math::TwoPi * static_cast<float>(k) / 3.0f;
-            Circulo(eu + Vector2(Math::Cos(a) * 46.0f, -kMeiaAltura - 8.0f + Math::Sin(a) * 9.0f), 5.0f, kOuro, 6);
-        }
-    } else if (mIa.estado == Estado::Derrotado) {
-        // O respawn: o contorno do corpo no canto onde ele vai nascer.
-        const Vector2 ninho = ronda[static_cast<size_t>(Ninho(campo, ondeAluno))];
-        if (Aceso(te, 0.25f)) {
-            const Vector2 a = ninho - Vector2(kMeiaLargura, kMeiaAltura), z = ninho + Vector2(kMeiaLargura, kMeiaAltura);
-            Tracejada(a, Vector2(z.x, a.y), kMagenta);
-            Tracejada(Vector2(z.x, a.y), z, kMagenta);
-            Tracejada(z, Vector2(a.x, z.y), kMagenta);
-            Tracejada(Vector2(a.x, z.y), a, kMagenta);
-        }
-    }
-    if (Vivo(mPoder)) Circulo(mPoder->GetPosition(), 20.0f + 4.0f * Math::Sin(mRelogio * 8.0f), kOuro, 14);
-
-    // O estado em cima dele (ou o "!" e o "?" de um instante), e o rotulo do power-up.
-    const bool comCorpo = mCorpoMontado && mIa.estado != Estado::Derrotado;
-    EtiquetaDeCodigo* estado = Etiqueta(mEtiquetasDoInimigo, 0, 150, 26);
-    if (estado && comCorpo) {
-        const bool marca = mRelogio < mMarcaAte && !mMarca.empty();
-        const SDL_Color tinta = marca || mIa.estado == Estado::Persegue || mIa.estado == Estado::Alerta ||
-                                        mIa.estado == Estado::Mira || mIa.estado == Estado::Investida
-                                    ? SDL_Color{255, 110, 110, 255}
-                                    : (fugindo ? SDL_Color{255, 214, 90, 255}
-                                               : (mIa.estado == Estado::Atordoado ? SDL_Color{255, 240, 150, 255}
-                                                                                   : SDL_Color{150, 255, 170, 255}));
-        estado->Pintar(SDL_Color{255, 60, 230, 160}, SDL_Color{10, 12, 24, 215}, tinta);
-        Escrever(estado, marca ? mMarca : std::string(Nome(mIa.estado)), eu + Vector2(0.0f, -kMeiaAltura - 22.0f));
-    } else if (estado) {
-        estado->Mostrar(false);
-    }
-    EtiquetaDeCodigo* rotulo = Etiqueta(mEtiquetasDoInimigo, 1, 120, 24);
-    if (rotulo && Vivo(mPoder)) {
-        rotulo->Pintar(SDL_Color{255, 214, 90, 160}, SDL_Color{10, 12, 24, 215}, SDL_Color{255, 214, 90, 255});
-        Escrever(rotulo, "POWER-UP", mPoder->GetPosition() + Vector2(0.0f, -34.0f));
-    } else if (rotulo) {
-        rotulo->Mostrar(false);
-    }
-}
-
-void Ferreira::LequesDoInimigo(const float te, const ComoOInimigo& como) {
-    // Na fase 1, o professor continua: os leques, menos que no resto da prova. Nas regras, quem atira
-    // e a etapa.
-    if (!como.fase1) return;
-    if (te >= 1.0f && te >= mProximoLeque) {
-        mProximoLeque = te + mDegrauDoHud.entreLeques * 1.4f;
-        Leque(HudHostil::kGatilhoDoLeque, mDegrauDoHud.tirosDoLeque, 26.0f, mDegrauDoHud.velocidade, "Tiro");
-    }
-}
-
-void Ferreira::AoRecarregarAIa(const int versao) {
-    // A IA trocou com o jogo rodando: o corpo pisca em magenta, e o som do salvar.
-    mClarao = 0.12f;
-    mCorDoClarao = SDL_Color{255, 60, 230, 255};
-    mMarca = "v" + std::to_string(versao);
-    mMarcaAte = mRelogio + 1.2f;
-    TocarSom("toque.wav");
-}
-
-void Ferreira::MostrarARecarga(const float te) {
-    using namespace IaDoInimigo;
-    // O painel de codigo, no canto de cima: a diff da IA, escrita letra por letra.
-    int aberta = -1;
-    for (size_t k = 0; k < kRecargas.size(); ++k) {
-        if (te >= kRecargas[k] && te < kRecargas[k] + kMostraARecarga) aberta = static_cast<int>(k);
-    }
-    if (aberta < 0) {
-        Esconder(mEtiquetasDaRecarga);
-        return;
-    }
-    const SDL_FRect c = Campo();
-    const auto linhas = CodigoEscrito(CodigoDaRecarga(aberta, mDegrauDoInimigo), te - kRecargas[static_cast<size_t>(aberta)]);
-    constexpr int kLargura = 470, kAltura = 26;
-    const float x = c.x + 20.0f + static_cast<float>(kLargura) / 2.0f;
-    for (size_t k = 0; k < linhas.size(); ++k) {
-        EtiquetaDeCodigo* e = Etiqueta(mEtiquetasDaRecarga, k, kLargura, kAltura);
-        if (!e) continue;
-        e->AEsquerda(true);
-        const std::string& l = linhas[k];
-        const char sinal = l.empty() ? ' ' : l.front();
-        const SDL_Color tinta = sinal == '+' ? SDL_Color{120, 255, 150, 255}
-                                : (sinal == '-' ? SDL_Color{255, 120, 120, 255} : SDL_Color{200, 160, 255, 255});
-        const SDL_Color moldura = k == 0 ? SDL_Color{255, 60, 230, 200} : SDL_Color{0, 0, 0, 0};
-        e->Pintar(moldura, SDL_Color{10, 12, 24, 225}, tinta);
-        Escrever(e, l.empty() ? " " : l, Vector2(x, c.y + 92.0f + static_cast<float>(k) * static_cast<float>(kAltura)));
-    }
-    for (size_t k = linhas.size(); k < mEtiquetasDaRecarga.size(); ++k) {
-        if (mEtiquetasDaRecarga[k]) mEtiquetasDaRecarga[k]->Mostrar(false);
-    }
+    const AjusteDaCamera a = AjustarACamera(mGrausDaCamera, GrausDe(mOpcoesDaCamera), sub, passo);
+    mGrausDaCamera = a.graus;
+    r.mudou = a.mudou;
+    r.travou = a.travou;
+    return r;
 }

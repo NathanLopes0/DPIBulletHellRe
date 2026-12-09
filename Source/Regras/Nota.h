@@ -66,15 +66,18 @@ namespace Nota {
     /// mostram: "+37.5", com uma casa.
     std::string TextoDaExtra(float extra);
 
-    /// O que acontece ao fim da terceira fase de um chefe.
+    /// O que acontece ao fim da terceira fase de um chefe (a ultima regular: Boss::UltimaFaseRegular;
+    /// a do Lucas Ferreira e a setima).
     enum class Desfecho {
         Reprovado,     ///< abaixo de 40: a batalha acaba e o aluno nao passou
         Aprovado,      ///< 60 ou mais, sem ser a nota cheia: acaba e passou
         VaiParaFinal   ///< a batalha continua na StateFinal
     };
 
-    /// Para onde a batalha vai quando a terceira fase termina.
-    Desfecho AposTerceiraFase(float nota);
+    /// Para onde a batalha vai quando a terceira fase termina. 'finalDesbloqueada': a prova final ja
+    /// foi garantida antes (a nota do Lucas Ferreira, que esteve em 100 na abertura): ela vem, seja
+    /// qual for a nota.
+    Desfecho AposTerceiraFase(float nota, bool finalDesbloqueada = false);
 
     /// O maior valor que a nota pode atingir com este tanto de dano.
     float TetoCom(int acertosSofridos);

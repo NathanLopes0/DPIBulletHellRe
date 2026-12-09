@@ -1,77 +1,72 @@
 {
   // As fases do Lucas Ferreira (INF 216 - Projeto e Implementacao de Jogos Digitais, a optativa
-  // secreta). Elas nao ensinam materia: mexem nos sistemas do proprio jogo. O que cada uma faz mora
-  // no C++ (Ferreira*.cpp, um por fase) e na camada pura (JogosDigitais.h); aqui ficam os tiros que ele puxa pelo
-  // gatilho e os nomes que o placar mostra. Cada fase dura 40 s, o dobro das dos outros professores
-  // (a da interface, com a musica, a camera e o inimigo, 80; a das regras, 48; o lancamento, com os
-  // creditos, mais).
+  // secreta). Elas nao ensinam materia: mexem nos sistemas do proprio jogo. Cada padrao de ataque e
+  // uma fase inteira (um State), e cada uma abre com um glitch na tela (JogosDigitais::kGlitch). O que
+  // cada uma faz mora no C++ (Ferreira*.cpp) e na camada pura (JogosDigitais.h); aqui ficam os tiros
+  // que ele puxa pelo gatilho e os nomes que o placar mostra. Sao sete provas e, se a nota chegou
+  // la, os creditos.
 
   // ==========================================================================
 
-  // Fase 1 - a interface | gesto: o professor anda no alto. Antes de qualquer tiro, ele tira o
-  // numero da nota da placa da HUD, leva ate ele, reescreve para 15 e o devolve: a materia comeca
-  // com 15, e o jogo e dele. Depois o professor
-  // arranca a barra da nota da HUD - a de verdade - e varre o campo com ela, cheia ate a nota do
-  // aluno: so se passa pelo pedaco vazio (e com 100 nao ha vazio). Primeiro deitada, sobe e desce;
-  // depois, de pe, vai de um lado ao outro, e volta para o rodape. Depois ele toca a musica dele:
-  // cada nota e um tiro de pixel, do tamanho do volume. Elas nascem no 6, e logo ele PAUSA o jogo (a
-  // pausa da batalha, com a linha da musica) e sobe o volume para 10 - e elas crescem ate nao haver
-  // por onde passar. A pausa de verdade, a do aluno, tem a mesma linha: quem abaixa encolhe as notas,
-  // mas so ate o 7, que ele trancou. Depois ele liga o manche na
-  // camera: o aluno fica fixo, e o manche move o mundo - os tiros, as caixas e o proprio professor.
-  // Entre as tomadas ele PAUSA o jogo e mexe nas opcoes (a pausa da batalha, com uma linha a mais):
-  // primeiro inverte os eixos; depois a camera escorrega (suavizacao) e a tela treme a cada pisao. Pela
-  // pausa de verdade o aluno desfaz cada opcao - ate a metade.
-  // Por fim o primeiro inimigo do jogo, gigante e sem textura, persegue o aluno - e a IA dele se ve:
-  // patrulha, alerta, persegue. No meio da etapa o professor reescreve a IA (o hot reload): ela ganha
-  // a investida (mira, avanca em linha reta e, se bate na parede, fica tonta) e depois a previsao (mira
-  // onde o aluno VAI estar). O power-up faz ele fugir (e cada bloco dele vira nota), e um tiro no olho
-  // o atordoa.
+  // Prova 1 - a barra da nota | gesto: o professor anda no alto. Antes de qualquer tiro, ele tira o
+  // numero da nota da placa da HUD, leva ate ele, reescreve para 100 e o devolve: a placa fica
+  // dourada e o teste final acende (a nota esteve em 100: a prova final vem, seja qual for a nota no
+  // fim da setima prova). Depois ele arranca a barra da nota da HUD - a de verdade - e varre o campo
+  // com ela, cheia ate a nota do aluno: so se passa pelo pedaco vazio (e com 100 nao ha vazio: o
+  // primeiro acerto dela e certo, e leva a nota a 15, sem contar como acerto sofrido). Primeiro
+  // deitada, sobe e desce; depois, de pe, vai de um lado ao outro, e volta para o rodape.
   "StateOne": {
-    "duracao": 80,
+    "duracao": 26.5,
     "proximo": "StateTwo",
     "anuncio": "A interface ataca: nada na tela esta a salvo",
     "etapas": [
       { "nome": "Abertura",  "duracao": 4.5,  "anuncio": "hud.nota: este número é meu" },
       { "nome": "BarraSobe", "duracao": 11.0, "anuncio": "hud.nota.soltar(): passe pelo pedaço VAZIO" },
-      { "nome": "BarraJoga", "duracao": 11.0, "anuncio": "hud.nota.girar(): agora ela vem de lado" },
-      { "nome": "Musica",    "duracao": 16.0, "anuncio": "musica.tocar(): AUMENTA O SOM!" },
-      { "nome": "Camera",    "duracao": 22.0, "anuncio": "camera.ligar()" },
-      { "nome": "Inimigo",   "duracao": 15.5, "anuncio": "new Inimigo(): a IA dele é uma máquina de estados" }
+      { "nome": "BarraJoga", "duracao": 11.0, "anuncio": "hud.nota.girar(): agora ela vem de lado" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "som": false, "gatilho": "barra", "estrategia": "WaveAttack", "projetil": "Barra",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 },
-      { "som": false, "gatilho": "inimigo", "estrategia": "WaveAttack", "projetil": "Inimigo",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "olho", "estrategia": "WaveAttack", "projetil": "Olho",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "poder", "estrategia": "WaveAttack", "projetil": "Poder",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      // A camera: o anel do professor, e as caixas paradas do mundo, que so a camera move.
+        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 }
+    ]
+  },
+
+  // Prova 2 - a camera | gesto: o professor anda no alto. O manche passa a mover a camera, e nao o
+  // aluno: no fim do aviso a camera vai busca-lo - ele desliza ate o lugar dele e fica -, e dali o
+  // manche move o mundo inteiro na tela, ao contrario - o fundo quadriculado, os tiros (os do aluno
+  // tambem), as caixas e o proprio professor. Nada se escreve nem se desenha para explicar: e o
+  // mundo andando que diz. Entre as tomadas ele PAUSA o jogo e mexe nas opcoes (a pausa da batalha,
+  // com uma linha a mais): primeiro inverte os eixos; depois a camera escorrega (suavizacao) e a
+  // tela treme. Pela pausa de verdade o aluno desfaz cada opcao - ate a metade. No fim a camera
+  // volta sozinha para onde comecou.
+  "StateTwo": {
+    "duracao": 22,
+    "proximo": "StateThree",
+    "anuncio": "camera.ligar()",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
       { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 12, "velocidade": 150, "angulo": 330, "intervalo": 0 },
+      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 },
+      // As caixas paradas do mundo, que so a camera move.
       { "som": false, "gatilho": "caixa", "estrategia": "WaveAttack", "projetil": "Peca",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      // A musica: cada bloco de cada nota, que o professor poe no lugar (e no tamanho) a cada quadro.
-      { "som": false, "gatilho": "nota", "estrategia": "WaveAttack", "projetil": "Nota",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   },
 
-  // Fase 2 - a fisica | gesto: o professor fica no lado oposto ao chao. A prova inteira e jogo de
+  // Prova 3 - a fisica | gesto: o professor fica no lado oposto ao chao. A prova inteira e jogo de
   // plataforma: o aluno cai, anda pelo chao e pula para longe dele, e o professor escolhe para que
   // lado a gravidade puxa - a seta avisa, e a virada arremessa o aluno no chao novo. Cada lado tem o
   // seu desafio: no chao de sempre, pular as pilhas de caixas; na parede esquerda, as lancas em duas
   // alturas; no teto, a chuva de blocos e moedas; na parede direita, a esteira que leva ao moedor.
   // O primeiro lado e sempre o chao; os outros tres, sorteados (o placar de cada etapa e escrito na
   // hora).
-  "StateTwo": {
+  "StateThree": {
     "duracao": 40,
-    "proximo": "StateThree",
+    "proximo": "StateFour",
     "anuncio": "A fisica muda: o jogo virou plataforma",
     "etapas": [
       { "nome": "Lado1", "duracao": 10.0, "anuncio": "fisica.gravidade = (0, 1): PULE as caixas" },
@@ -98,40 +93,37 @@
     ]
   },
 
-  // Fase 3 - as regras | gesto: o professor anda no alto. E a mais longa (48 s), e o primeiro
-  // inimigo - o fantasma da fase 1 - volta nas tres primeiras etapas. A da nota: na inversao, acertar
-  // o professor tira nota e os tiros dele viram moedas, que passam pelo aluno e dao nota - e o
-  // fantasma vira moeda e foge - ate as regras voltarem. A do campo: no fogo amigo, o tiro do aluno
-  // que erra o professor volta por baixo. A do tempo: no FPS, o jogo perde o limite de quadros; o
-  // tiro vermelho foi feito sem deltaTime e corre com o FPS, o azul nao; segurar o foco derruba o
-  // FPS para 30 - e o fantasma tambem anda sem deltaTime. A do estado: no save/load ele salva a nota
-  // num disquete que anda: se a nota do save e maior que a de agora, ele foge do aluno (encurralado
-  // num canto, trava; o tiro do aluno o faz engasgar); se e menor, persegue - e quem ele encosta volta
-  // para o save, com a nota dele.
-  "StateThree": {
-    "duracao": 48,
-    "proximo": "",
-    "anuncio": "As regras mudam: nada vale como antes",
-    "etapas": [
-      { "nome": "Inversao",  "duracao": 10.0, "anuncio": "regras.inverter(): acertar TIRA, tiro DÁ nota" },
-      { "nome": "FogoAmigo", "duracao": 10.0, "anuncio": "fogoAmigo = true: tiro que erra volta" },
-      { "nome": "Fps",       "duracao": 16.0, "anuncio": "fps.limite = off: o vermelho não usa deltaTime" },
-      { "nome": "SaveLoad",  "duracao": 12.0, "anuncio": "quicksave(): o save foge ou te persegue" }
-    ],
+  // Prova 4 - o fogo amigo | gesto: o professor anda no alto. O campo da a volta: o tiro do aluno que
+  // erra o professor (sai por cima) volta por baixo e machuca, e os leques do professor que saem por
+  // baixo reaparecem em cima. E a cobrinha: uma cobra de blocos verdes anda na grade, celula a
+  // celula, atras do aluno - e atravessa as bordas tambem, pelos quatro lados. Ela anda reto um pouco
+  // antes de cada curva, e cresce com o tempo; o tiro passa por ela, entao e desviar. No Dificil sao
+  // duas.
+  "StateFour": {
+    "duracao": 22,
+    "proximo": "StateFive",
+    "anuncio": "fogoAmigo = true: o campo dá a volta",
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
-      { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 14, "velocidade": 190, "angulo": 334, "intervalo": 0 },
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 5, "velocidade": 210, "angulo": 40, "intervalo": 0 },
+        "projeteis": 3, "velocidade": 190, "angulo": 30, "intervalo": 0 },
       { "som": false, "gatilho": "retorno", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "disquete", "estrategia": "WaveAttack", "projetil": "Save",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "inimigo", "estrategia": "WaveAttack", "projetil": "Inimigo",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "olho", "estrategia": "WaveAttack", "projetil": "Olho",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // Cada celula do corpo da cobra: um colisor sem cara, embaixo do desenho dela.
+      { "som": false, "gatilho": "cobra", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // Prova 5 - o FPS | gesto: o professor anda no alto. O jogo perde o limite de quadros: o tiro
+  // vermelho foi feito sem deltaTime e corre com o FPS, o azul nao; segurar o foco derruba o FPS para
+  // 30 (a camera lenta), e quem solta o foco arranca.
+  "StateFive": {
+    "duracao": 18,
+    "proximo": "StateSix",
+    "anuncio": "fps.limite = off: o vermelho não usa deltaTime",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
       { "som": false, "gatilho": "vermelho", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 2, "velocidade": 120, "angulo": 180, "intervalo": 0 },
       { "som": false, "gatilho": "azul", "estrategia": "WaveAttack", "projetil": "Tiro",
@@ -139,43 +131,58 @@
     ]
   },
 
-  // Repescagem - o lancamento | gesto: o professor anda no alto. O jogo sai com bugs: primeiro a
-  // hitbox descola do desenho - machuca o circulo do modo debug. Depois ele "para de responder": os
-  // tiros congelam e um dialogo abre, com os botoes ESPERAR e FECHAR, que se derrubam a tiro. Depois
-  // o genero troca: uma frota de bugs marcha e desce, e cada bug cai com um tiro - e enquanto houver
-  // bug o professor esta em god mode (o tiro nele nao conta), recompila os bugs mortos (o hotfix) e,
-  // zerada a frota, fica sem god mode por uns segundos (o acerto vale o dobro) antes da onda
-  // seguinte, mais rapida. O Ponto Extra guardado desfaz a frota de uma vez. No fim os creditos
-  // sobem do rodape, linha por linha, cada uma uma parede com um vao.
-  "StateFinal": {
-    "duracao": 51,
-    "proximo": "StateOne",
-    "anuncio": "Dia de lançamento: o jogo vai ao ar",
-    "etapas": [
-      { "nome": "Hitbox",   "duracao": 9.0,  "anuncio": "debug: desvie do CÍRCULO, não do desenho" },
-      { "nome": "Crash",    "duracao": 9.0,  "anuncio": "O jogo travou: atire em ESPERAR" },
-      { "nome": "Frota",    "duracao": 16.0, "anuncio": "godMode = true enquanto houver bug" },
-      { "nome": "Creditos", "duracao": 17.0, "anuncio": "créditos: passe pelos vãos" }
-    ],
+  // Prova 6 - o quick save | gesto: o professor anda no alto. Ele salva a nota num disquete que anda:
+  // se a nota do save e maior que a de agora, ele foge do aluno (encurralado num canto, trava; o tiro
+  // do aluno o faz engasgar); se e menor, persegue - e quem ele encosta volta para o save, com a nota
+  // dele. O disquete so anda ate onde o aluno alcanca, mesmo encostado na borda.
+  "StateSix": {
+    "duracao": 16,
+    "proximo": "StateSeven",
+    "anuncio": "quicksave(): o save foge ou te persegue",
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 16, "velocidade": 185, "angulo": 337, "intervalo": 0 },
+        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0 },
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 },
-      { "gatilho": "sprite", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 12, "velocidade": 170, "angulo": 330, "intervalo": 0 },
-      { "som": false, "gatilho": "colisor", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 245, "angulo": 28, "intervalo": 0 },
+      { "som": false, "gatilho": "disquete", "estrategia": "WaveAttack", "projetil": "Save",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // Prova 7 - os poderes | gesto: o professor anda no alto. Tres capsulas descem, cada uma com um
+  // poder sorteado (tiro duplo, leque, escudo, teleguiado, ricochete, gigante, drone), e o aluno
+  // escolhe uma encostando nela. O que ele nao escolher, o professor ganha - e quem nao escolhe a
+  // tempo deixa as tres para ele. Na escolha o professor espera de escudo: nem atira, nem leva tiro.
+  // Na dupla, cada um pega a sua.
+  "StateSeven": {
+    "duracao": 26,
+    "proximo": "",
+    "anuncio": "poderes.sortear(3): o que você não pegar é meu",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "som": false, "gatilho": "capsula", "estrategia": "WaveAttack", "projetil": "Poder",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "botao", "estrategia": "WaveAttack", "projetil": "Botao",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "estilhaco", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 2, "velocidade": 210, "angulo": 180, "intervalo": 0 },
-      { "som": false, "gatilho": "bug", "estrategia": "WaveAttack", "projetil": "Bug",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "som": false, "gatilho": "queda", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 1, "velocidade": 230, "angulo": 0, "intervalo": 0, "regras": "balancar" },
-      { "som": false, "gatilho": "credito", "estrategia": "WaveAttack", "projetil": "Bloco",
+      { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0 },
+      { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 235, "angulo": 28, "intervalo": 0 },
+      { "som": false, "gatilho": "drone", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 1, "velocidade": 215, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // A prova final - os creditos | gesto: o professor fica de lado, num canto do alto, sem levar
+  // tiro. O jogo foi lancado: os creditos sobem como no cinema, param inteiros na tela com o
+  // obrigado dourado, e ficam. Nada machuca - e, sem perigo, o que se ganha e pouco: cada letra que o
+  // tiro do aluno acende (ela fica dourada) vale um pouco de nota, uma vez.
+  "StateFinal": {
+    "duracao": 20,
+    "proximo": "StateOne",
+    "anuncio": "creditos.rolar(): cada letra acesa vale nota",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "som": false, "gatilho": "letra", "estrategia": "WaveAttack", "projetil": "Letra",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   }

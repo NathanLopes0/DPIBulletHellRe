@@ -94,6 +94,16 @@ public:
     /// dele no TCC.
     void DefinirNota(const float nota) { if (EmCombate()) mConta.Definir(nota); }
 
+    /// Um golpe que nao e acerto sofrido - o primeiro do Lucas Ferreira, que nao ha como evitar: o
+    /// aluno pisca e o campo acende como num acerto, e a nota vai a 'nota'. Nao conta para os acertos
+    /// que custam a nota cheia, nao tira a fase limpa e nao entra na devolutiva.
+    void GolpearSemContar(Player& aluno, float nota);
+
+    /// A prova final vem ao fim da terceira fase, seja qual for a nota (Nota::AposTerceiraFase): a
+    /// nota do Lucas Ferreira esteve em 100.
+    void DesbloquearAFinal() { mFinalDesbloqueada = true; }
+    [[nodiscard]] bool FinalDesbloqueada() const { return mFinalDesbloqueada; }
+
     /// A nota foi destruida (o Ponto Extra do aluno na barra do Lucas Ferreira): ela e zero, a luta
     /// acaba sem pagar a fase limpa, e 'frase' vai na tela do resultado, no lugar da devolutiva
     /// (Resultado::Resumo::fraseDoFim).
@@ -109,6 +119,10 @@ public:
     /// A faixa da nota: o Lucas Ferreira arranca a barra dela e a usa de golpe (FaixaDaNota::Soltar).
     [[nodiscard]] FaixaDaNota* Faixa() const { return mFaixa.get(); }
 
+    /// A camera do Lucas Ferreira andou 'd' desde que ele a ligou: o caderno do fundo anda com ela
+    /// (MolduraDoCampo::DeslocarOFundo). Zero, o fundo de sempre.
+    void DeslocarOFundo(Vector2 d);
+
     /// A transacao do Thiago (Poder.h): o ponto de volta da nota, e o fim - ROLLBACK se ela caiu
     /// (devolve true), COMMIT se nao.
     [[nodiscard]] Nota::Conta::Marca MarcarNota() const { return mConta.Marcar(); }
@@ -123,6 +137,11 @@ public:
     /// O try/catch do Luizinho (Poder.h): por 'segundos', o acerto que um aluno levaria nao tira
     /// nota - vira uma excecao capturada, e 'aoCapturar' fica sabendo de quem.
     void CapturarAcertos(float segundos, std::function<void(Player&)> aoCapturar);
+
+    /// Um golpe do professor que nao e um projetil (o rastro da janela travada, a frota que invade -
+    /// o lancamento do Lucas Ferreira): o acerto de sempre, se o aluno nao esta invencivel - a nota
+    /// desce, conta, e ele pisca. Diz se acertou.
+    bool AcertarOAluno(Player& aluno, const std::string& causa);
 
     /// Se a luta esta valendo: nem carregando os projeteis, nem na tela de fim.
     /// Quem age por conta propria (o orientador) so age enquanto isto vale.
@@ -344,6 +363,7 @@ private:
 
     /// O fundo, os trilhos e o "prof" (MolduraDoCampo.h).
     std::unique_ptr<MolduraDoCampo> mMoldura;
+    bool mFinalDesbloqueada = false;
     /// A capsula do tempo da fase e o reloginho, ao lado do professor (RelogioDaFase.h).
     std::unique_ptr<RelogioDaFase> mRelogio;
     /// O quadro com o anuncio da fase (PlacarDaFase.h).
@@ -461,6 +481,8 @@ private:
     /// A fase de que o relogio e. Trocar de fase zera o relogio: o periodo
     /// conta do comeco de cada fase, e nao da batalha.
     std::string mFaseDoIntercambio;
+    /// A fase que corre agora (a que EncerrarFase fecha): o FSM ja esta na nova quando avisa.
+    std::string mFaseEmCurso;
     std::string mFraseDoFim;
     bool mNotaDestruida = false;
 

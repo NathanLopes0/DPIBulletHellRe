@@ -43,9 +43,11 @@ namespace Nota {
         /// (PontoExtra::NotaDepois), repartidos como os de um jogador.
         void GastarPontoExtra();
 
-        /// A fase em curso acabou. Sem acerto sofrido nela, paga o bonus de fase limpa, inteiro, e
-        /// devolve true. A primeira chamada e a entrada na primeira fase: nao fecha nada.
-        bool FecharFase();
+        /// A fase em curso acabou. Sem acerto sofrido nela, paga o bonus de fase limpa vezes 'fator'
+        /// (Boss::FatorDaFaseLimpa: 1, a nao ser num chefe de mais fases) e devolve true. Com 'fator'
+        /// zero, a fase nao paga nem conta como limpa. A primeira chamada e a entrada na primeira
+        /// fase: nao fecha nada.
+        bool FecharFase(float fator = 1.0f);
 
         /// O ponto de volta de uma transacao (o poder do Thiago, Poder.h): a nota e os acertos de
         /// agora.

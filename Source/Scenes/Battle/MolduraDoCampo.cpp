@@ -22,7 +22,7 @@ MolduraDoCampo::MolduraDoCampo(Scene& cena, const SDL_FRect& campo, const int la
     : mCena(cena) {
     // O caderno quadriculado embaixo de tudo, do tamanho do campo.
     auto fundo = std::make_unique<Actor>(&cena);
-    fundo->AddComponent<DrawFundoDoCampoComponent>(campo, kOrdemDoFundo);
+    mFundo = fundo->AddComponent<DrawFundoDoCampoComponent>(campo, kOrdemDoFundo);
     cena.AddActor(std::move(fundo));
 
     float largura = 32.0f, altura = 48.0f;
@@ -38,6 +38,10 @@ MolduraDoCampo::MolduraDoCampo(Scene& cena, const SDL_FRect& campo, const int la
     mDesenho = moldura->AddComponent<DrawMolduraDoCampoComponent>(kOrdemDaMoldura);
     mDesenho->Definir(static_cast<float>(larguraDaTela), static_cast<float>(alturaDaTela), mAreaDoAluno);
     cena.AddActor(std::move(moldura));
+}
+
+void MolduraDoCampo::DeslocarOFundo(const Vector2 d) {
+    if (mFundo) mFundo->Deslocar(d);
 }
 
 void MolduraDoCampo::Atualizar(const std::vector<Player*>& jogadores, const std::vector<Boss*>& corpos,

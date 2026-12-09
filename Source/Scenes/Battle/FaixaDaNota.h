@@ -5,6 +5,7 @@
 #pragma once
 
 #include <SDL.h>
+#include <optional>
 
 #include "../../Motor/Math.h"
 #include "../../Regras/Dificuldade.h"
@@ -51,6 +52,10 @@ public:
     [[nodiscard]] float Mostrada() const;
     /// O numero da placa some (o Lucas Ferreira o tirou dali para reescreve-lo), e a placa fica vazia.
     void EsconderNumero(bool esconder);
+    /// A faixa mostra 'nota' no lugar da de verdade, enquanto houver: o 100 que o Lucas Ferreira
+    /// escreve na abertura, e que o golpe dele derruba antes de a conta o ter. Com 100 a placa fica
+    /// dourada e o teste final acende, como com a nota cheia de verdade.
+    void MostrarNoLugar(std::optional<float> nota) { mNoLugar = nota; }
     /// A barra se quebrou (o Ponto Extra do aluno no golpe do Lucas Ferreira): ela some, e o rodape
     /// fica so com o lugar vazio dela e o numero.
     void Quebrar();
@@ -66,6 +71,7 @@ private:
 
     int mLarguraDaTela;
     int mAlturaDaTela;
+    std::optional<float> mNoLugar;
     Actor* mBarra = nullptr;
     Actor* mTexto = nullptr;
     /// O "TESTE FINAL": escondido ate a nota chegar a 100, e dali em diante fica.

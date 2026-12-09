@@ -226,7 +226,11 @@ TEST_CASE("Fases: as listas de nomes validos") {
 
     CHECK(NomeDeFaseExiste("StateOne"));
     CHECK(NomeDeFaseExiste("StateFinal"));
-    CHECK_FALSE(NomeDeFaseExiste("StateFive"));
+    // As fases a mais existem para quem tem mais de tres (o Lucas Ferreira tem sete e os creditos).
+    CHECK(NomeDeFaseExiste("StateFive"));
+    CHECK(NomeDeFaseExiste("StateSeven"));
+    CHECK_FALSE(NomeDeFaseExiste("StateEight"));
+    CHECK_FALSE(NomeDeFaseExiste("statefive"));
 }
 
 // Transicoes.

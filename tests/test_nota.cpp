@@ -175,6 +175,16 @@ TEST_CASE("Nota: a nota cheia leva ao teste final, e nao ao fim da batalha") {
     CHECK(Nota::AposTerceiraFase(Nota::kNotaMaxima) == Nota::Desfecho::VaiParaFinal);
 }
 
+TEST_CASE("Nota: com a final desbloqueada (a nota esteve em 100), ela vem com qualquer nota") {
+
+    for (const float nota : {0.0f, 20.0f, 39.9f, 45.0f, 60.0f, 99.9f, 100.0f}) {
+        CHECK(Nota::AposTerceiraFase(nota, true) == Nota::Desfecho::VaiParaFinal);
+    }
+    // Sem ela, nada muda.
+    CHECK(Nota::AposTerceiraFase(20.0f, false) == Nota::Desfecho::Reprovado);
+    CHECK(Nota::AposTerceiraFase(80.0f, false) == Nota::Desfecho::Aprovado);
+}
+
 TEST_CASE("Nota: o teto por dano NAO leva ao teste final") {
 
     // 99,99 e a nota de quem foi atingido demais.

@@ -377,6 +377,21 @@ void Player::Impulsionar(const float segundos, const float fator) {
     mFatorDoImpulso = fator;
 }
 
+PlayerProjectile* Player::DispararExtra(const Vector2 onde, const Vector2 rumo) {
+    auto* battle = dynamic_cast<Battle*>(GetScene());
+    auto* projeteis = battle ? battle->GerenteDeProjeteis() : nullptr;
+    if (!projeteis) return nullptr;
+    auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem, false);
+    // Ativar poe o tiro onde o dono esta: o lugar dele vem depois.
+    tiro->ActivateProjectile();
+    tiro->SetPosition(onde);
+    tiro->GetComponent<RigidBodyComponent>()->SetVelocity(rumo * PlayerProjectile::kVelocidade);
+    PlayerProjectile* feito = tiro.get();
+    projeteis->AddPlayerProjectile(std::move(tiro));
+    ++mDisparos;
+    return feito;
+}
+
 void Player::Reforcar(const float segundos, const SDL_Color tinta, const SDL_Color rastro) {
     mTempoDeReforco = std::max(mTempoDeReforco, segundos);
     mTintaDoReforco = tinta;

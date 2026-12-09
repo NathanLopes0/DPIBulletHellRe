@@ -41,8 +41,9 @@ float TetoCom(const int acertosSofridos) {
     return PerdeuACheia(acertosSofridos) ? kTetoComDano : kNotaMaxima;
 }
 
-Desfecho AposTerceiraFase(const float nota) {
+Desfecho AposTerceiraFase(const float nota, const bool finalDesbloqueada) {
 
+    if (finalDesbloqueada)        return Desfecho::VaiParaFinal;
     if (ECheia(nota))             return Desfecho::VaiParaFinal;
     if (nota >= kNotaAprovacao)   return Desfecho::Aprovado;
     if (nota >= kNotaDeExame)     return Desfecho::VaiParaFinal;

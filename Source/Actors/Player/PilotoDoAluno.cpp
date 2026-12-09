@@ -99,6 +99,12 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
                 if (auto o = hugo->ObjetivoAtual()) { alvo = o->x; segueOChefe = false; }
                 if (auto o = hugo->LugarDeIr()) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
             }
+            // Com o Lucas Ferreira, o que se mira nem sempre e ele: nos creditos, a letra apagada mais
+            // perto; e na escolha dos poderes o piloto vai ate a capsula mais perto (em x e em y).
+            if (const auto* ferreira = dynamic_cast<const Ferreira*>(b->Chefe())) {
+                if (auto x = ferreira->MiraDoPiloto(aluno.GetPosition())) { alvo = *x; segueOChefe = false; }
+                if (auto o = ferreira->LugarDoPiloto(aluno.GetPosition())) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
+            }
             // Na dupla, o piloto parceiro (Simulacao::AlvoNaDupla): cada um do seu lado, e indo ate o
             // colega que precisa dele. As contas sao nos centros dos colisores; o alvo volta para a
             // posicao do ator, que e o que o piloto compara.
