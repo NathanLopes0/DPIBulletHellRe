@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <array>
 #include <set>
 #include <sstream>
 #include <string>
@@ -1043,19 +1044,22 @@ TEST_CASE("Dados: o sapato e a mochila novos nao mudam a personagem de quem ja t
     // padrao tem de ser o que ela ja mostrava.
     const Personagens::Catalogo c = Personagens::LerCatalogo(LerArquivo("personagens.json"));
 
-    // O sapato era uma camada fixa grafite (74, 70, 92): o padrao e o tenis nessa cor.
+    // O sapato era uma camada fixa grafite (74, 70, 92): o padrao e o tenis nessa cor. O padrao, e
+    // nao a primeira da lista: as cores vao em ordem de tom, e o grafite nao e a primeira.
     const Personagens::Categoria* sapato = c.Por("sapato");
     REQUIRE(sapato != nullptr);
-    CHECK(sapato->pecas.front().id == "tenis");
-    CHECK(sapato->cores.front().r == 74);
-    CHECK(sapato->cores.front().g == 70);
-    CHECK(sapato->cores.front().b == 92);
+    CHECK(sapato->PecaPadrao() == "tenis");
+    const Personagens::Cor* grafite = sapato->CorPor(sapato->CorPadrao());
+    REQUIRE(grafite != nullptr);
+    CHECK(grafite->r == 74);
+    CHECK(grafite->g == 70);
+    CHECK(grafite->b == 92);
     CHECK(c.fixas.empty());
 
     // E ninguem ganha uma mochila sem escolher.
     const Personagens::Categoria* mochila = c.Por("mochila");
     REQUIRE(mochila != nullptr);
-    CHECK(mochila->pecas.front().id == "nenhuma");
+    CHECK(mochila->PecaPadrao() == "nenhuma");
 
     // O resto da ficha de antes continua o mesmo: as pecas e as cores antigas seguem no catalogo.
     const Personagens::Aparencia antiga = c.Resolver(c.predefinidas.front().aparencia);
@@ -1063,6 +1067,36 @@ TEST_CASE("Dados: o sapato e a mochila novos nao mudam a personagem de quem ja t
     CHECK(antiga.Por("mochila")->peca == "nenhuma");
     for (const char* cabelo : {"curto", "longo", "coque", "espetado", "raspado"}) {
         CHECK(c.Por("cabelo")->PecaPor(cabelo) != nullptr);
+    }
+}
+
+TEST_CASE("Dados: a personagem padrao continua a de antes de as cores irem em ordem de tom") {
+    // Quem nao escolheu (o visitante, e cada categoria que uma ficha antiga nao tem) ve o mesmo boneco
+    // de sempre: o "padrao" de cada categoria, e nao a primeira cor da lista.
+    const Personagens::Catalogo c = Personagens::LerCatalogo(LerArquivo("personagens.json"));
+    const Personagens::Aparencia a = Ajudantes::Padrao(c);
+    const std::vector<std::array<const char*, 3>> antes = {
+        {"pele", "corpo", "tom1"}, {"cabelo", "curto", "castanho"}, {"camisa", "camiseta", "azul"},
+        {"calca", "longa", "jeans"}, {"sapato", "tenis", "grafite"}, {"mochila", "nenhuma", "preto"}};
+    for (const auto& [categoria, peca, cor] : antes) {
+        CAPTURE(categoria);
+        REQUIRE(a.Por(categoria) != nullptr);
+        CHECK(a.Por(categoria)->peca == peca);
+        CHECK(a.Por(categoria)->cor == cor);
+    }
+}
+
+TEST_CASE("Dados: o tom de pele vai do mais claro ao mais escuro, sem voltar") {
+    // Era Tom 1 a 6 escurecendo, e depois tres que clareavam de novo. A luminancia (Rec. 709) desce
+    // a cada passo da lista; o "nome" segue a posicao, "Tom 1" a "Tom N".
+    const Personagens::Catalogo c = Personagens::LerCatalogo(LerArquivo("personagens.json"));
+    const Personagens::Categoria* pele = c.Por("pele");
+    REQUIRE(pele != nullptr);
+    const auto luz = [](const Personagens::Cor& k) { return 0.2126f * k.r + 0.7152f * k.g + 0.0722f * k.b; };
+    for (size_t i = 0; i < pele->cores.size(); ++i) {
+        CAPTURE(pele->cores[i].id);
+        CHECK(pele->cores[i].nome == "Tom " + std::to_string(i + 1));
+        if (i > 0) CHECK(luz(pele->cores[i]) < luz(pele->cores[i - 1]));
     }
 }
 
@@ -1076,6 +1110,26 @@ TEST_CASE("Dados: ha o que escolher em toda categoria, e o cabelo tem mais que t
     }
     CHECK(c.Por("cabelo")->pecas.size() >= 15);
     CHECK(c.Por("cabelo")->cores.size() >= 15);
+}
+
+TEST_CASE("Dados: o cabelo tem o cacheado curto e o calvo, e o cacheado curto vem logo depois dos curtos") {
+    // Pedidos pelos jogadores. A lista do cabelo vai do careca ao longo: o calvo fica entre o careca
+    // e o raspado, e o cacheado curto antes dos cabelos de volume.
+    const Personagens::Catalogo c = Personagens::LerCatalogo(LerArquivo("personagens.json"));
+    const Personagens::Categoria* cabelo = c.Por("cabelo");
+    REQUIRE(cabelo != nullptr);
+    const auto onde = [&](const std::string& id) {
+        for (size_t i = 0; i < cabelo->pecas.size(); ++i) if (cabelo->pecas[i].id == id) return static_cast<int>(i);
+        return -1;
+    };
+    REQUIRE(onde("cacheado_curto") >= 0);
+    REQUIRE(onde("calvo") >= 0);
+    CHECK(onde("careca") == 0);
+    CHECK(onde("calvo") == onde("careca") + 1);
+    CHECK(onde("calvo") < onde("raspado"));
+    CHECK(onde("cacheado_curto") > onde("curto"));
+    CHECK(onde("cacheado_curto") < onde("cacheado"));
+    CHECK(onde("longo") == static_cast<int>(cabelo->pecas.size()) - 1);
 }
 
 TEST_CASE("Dados: toda arte citada no catalogo existe em disco") {

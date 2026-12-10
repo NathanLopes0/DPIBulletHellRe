@@ -93,6 +93,55 @@ TEST_CASE("Personagens: a aparencia padrao e a primeira peca e a primeira cor") 
     CHECK(a.Por("cabelo")->cor == "preto");
 }
 
+namespace {
+    /// O basico, com o cabelo dizendo o padrao dele: a segunda peca e a segunda cor.
+    std::string CatalogoComPadrao(const std::string& padrao) {
+        std::string s = CatalogoBasico();
+        const std::string ancora = R"("id": "cabelo", "nome": "Cabelo", "ordem": 30,)";
+        s.insert(s.find(ancora) + ancora.size(), " \"padrao\": " + padrao + ",");
+        return s;
+    }
+}
+
+TEST_CASE("Personagens: o \"padrao\" da categoria vale no lugar da primeira da lista") {
+
+    // As cores vao na tela em ordem de tom; o padrao e quem nao escolheu continuam os de antes.
+    const Catalogo c = LerCatalogo(CatalogoComPadrao(R"({ "peca": "longo", "cor": "loiro" })"));
+    CHECK(c.problemas.empty());
+
+    const Aparencia a = Ajudantes::Padrao(c);
+    CHECK(a.Por("cabelo")->peca == "longo");
+    CHECK(a.Por("cabelo")->cor == "loiro");
+    // A categoria sem padrao continua na primeira.
+    CHECK(a.Por("pele")->cor == "claro");
+
+    // E o que caiu de um save cai no padrao, e nao na primeira.
+    Aparencia pedida;
+    pedida.Definir("cabelo", Escolha{"moicano", "verde"});
+    const Aparencia r = c.Resolver(pedida);
+    CHECK(r.Por("cabelo")->peca == "longo");
+    CHECK(r.Por("cabelo")->cor == "loiro");
+}
+
+TEST_CASE("Personagens: um \"padrao\" pela metade so troca a metade que diz") {
+    const Catalogo c = LerCatalogo(CatalogoComPadrao(R"({ "cor": "loiro" })"));
+    CHECK(c.problemas.empty());
+    const Aparencia a = Ajudantes::Padrao(c);
+    CHECK(a.Por("cabelo")->peca == "curto");
+    CHECK(a.Por("cabelo")->cor == "loiro");
+}
+
+TEST_CASE("Personagens: um \"padrao\" que nao existe e dito, e cai na primeira") {
+    const Catalogo c = LerCatalogo(CatalogoComPadrao(R"({ "peca": "moicano", "cor": "verde" })"));
+    CHECK(Menciona(c.problemas, "moicano"));
+    CHECK(Menciona(c.problemas, "verde"));
+    // A categoria nao e descartada por isso.
+    REQUIRE(c.Por("cabelo") != nullptr);
+    const Aparencia a = Ajudantes::Padrao(c);
+    CHECK(a.Por("cabelo")->peca == "curto");
+    CHECK(a.Por("cabelo")->cor == "preto");
+}
+
 // ---- Cores ----
 
 TEST_CASE("Personagens: cor hexadecimal com e sem cerquilha") {

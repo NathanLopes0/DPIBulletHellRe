@@ -10,23 +10,34 @@
   // dela em materias.json.
   "formatura": { "materia": "TCC", "arte": "Player/Camadas/capelo", "ordem": 70 },
 
+  // ---- A ordem das listas e a ordem da tela ----
+  // As pecas vao do menor para o maior: o cabelo, do careca ao longo; a camisa, da regata ao
+  // agasalho; a calca, do short a saia longa; o sapato, do chinelo a bota; a mochila, da nenhuma a
+  // mochila. Uma peca nova entra no lugar dela, e nao no fim.
+  // As cores vao em ordem de tom: a pele, da mais clara para a mais escura; as outras, os neutros
+  // (do escuro para o claro), os terrosos e depois a roda de cores - vermelho, laranja, amarelo,
+  // verde, azul, roxo e rosa, o tom escuro antes do claro. Uma cor nova entra no lugar dela na roda,
+  // e nao no fim. O "id" e o que vai para o save e NUNCA muda (por isso o "tom7" e o "Tom 1"): o
+  // "nome" e o que aparece. O "padrao" de cada categoria e o de quem nao escolheu (o visitante, a
+  // ficha de antes de a categoria existir) e nao depende da ordem.
   "categorias": [
 
     // ---- Pele ----
     {
       "id": "pele", "nome": "Tom de pele", "ordem": 10,
+      "padrao": { "peca": "corpo", "cor": "tom1" },
       "pecas": [
         { "id": "corpo", "nome": "Corpo", "arte": "Player/Camadas/corpo" }
       ],
       "cores": [
-        { "id": "tom1", "nome": "Tom 1", "rgb": "f6cfa6" },
-        { "id": "tom2", "nome": "Tom 2", "rgb": "e6b485" },
-        { "id": "tom3", "nome": "Tom 3", "rgb": "cd9465" },
-        { "id": "tom4", "nome": "Tom 4", "rgb": "a8714a" },
-        { "id": "tom5", "nome": "Tom 5", "rgb": "7c5034" },
-        { "id": "tom6", "nome": "Tom 6", "rgb": "563826" },
-        { "id": "tom7", "nome": "Tom 7", "rgb": "fbe3cf" },
-        { "id": "tom8", "nome": "Tom 8", "rgb": "c9a27a" },
+        { "id": "tom7", "nome": "Tom 1", "rgb": "fbe3cf" },
+        { "id": "tom1", "nome": "Tom 2", "rgb": "f6cfa6" },
+        { "id": "tom2", "nome": "Tom 3", "rgb": "e6b485" },
+        { "id": "tom8", "nome": "Tom 4", "rgb": "c9a27a" },
+        { "id": "tom3", "nome": "Tom 5", "rgb": "cd9465" },
+        { "id": "tom4", "nome": "Tom 6", "rgb": "a8714a" },
+        { "id": "tom5", "nome": "Tom 7", "rgb": "7c5034" },
+        { "id": "tom6", "nome": "Tom 8", "rgb": "563826" },
         { "id": "tom9", "nome": "Tom 9", "rgb": "3f2a1e" }
       ]
     },
@@ -34,145 +45,165 @@
     // ---- Cabelo ----
     {
       "id": "cabelo", "nome": "Cabelo", "ordem": 60,
+      "padrao": { "peca": "curto", "cor": "castanho" },
       "pecas": [
-        { "id": "curto",    "nome": "Curto",          "arte": "Player/Camadas/cabelo_curto" },
-        { "id": "longo",    "nome": "Longo",          "arte": "Player/Camadas/cabelo_longo" },
-        { "id": "coque",    "nome": "Coque",          "arte": "Player/Camadas/cabelo_coque" },
-        { "id": "espetado", "nome": "Espetado",       "arte": "Player/Camadas/cabelo_espetado" },
-        { "id": "raspado",  "nome": "Raspado",        "arte": "Player/Camadas/cabelo_raspado" },
-        { "id": "medio",    "nome": "Médio",          "arte": "Player/Camadas/cabelo_medio" },
-        { "id": "chanel",   "nome": "Chanel",         "arte": "Player/Camadas/cabelo_chanel" },
-        { "id": "rabo",     "nome": "Rabo de cavalo", "arte": "Player/Camadas/cabelo_rabo" },
-        { "id": "marias",   "nome": "Maria-chiquinha", "arte": "Player/Camadas/cabelo_marias" },
-        { "id": "tranca",   "nome": "Trança",         "arte": "Player/Camadas/cabelo_tranca" },
-        { "id": "cacheado", "nome": "Cacheado",       "arte": "Player/Camadas/cabelo_cacheado" },
-        { "id": "black",    "nome": "Black power",    "arte": "Player/Camadas/cabelo_black" },
-        { "id": "dreads",   "nome": "Dreads",         "arte": "Player/Camadas/cabelo_dreads" },
-        { "id": "moicano",  "nome": "Moicano",        "arte": "Player/Camadas/cabelo_moicano" },
-        { "id": "careca",   "nome": "Careca",         "arte": "Player/Camadas/cabelo_careca" }
+        { "id": "careca",         "nome": "Careca",          "arte": "Player/Camadas/cabelo_careca" },
+        { "id": "calvo",          "nome": "Calvo",           "arte": "Player/Camadas/cabelo_calvo" },
+        { "id": "raspado",        "nome": "Raspado",         "arte": "Player/Camadas/cabelo_raspado" },
+        { "id": "curto",          "nome": "Curto",           "arte": "Player/Camadas/cabelo_curto" },
+        { "id": "espetado",       "nome": "Espetado",        "arte": "Player/Camadas/cabelo_espetado" },
+        { "id": "moicano",        "nome": "Moicano",         "arte": "Player/Camadas/cabelo_moicano" },
+        { "id": "cacheado_curto", "nome": "Cacheado curto",  "arte": "Player/Camadas/cabelo_cacheado_curto" },
+        { "id": "nago",           "nome": "Nagô",            "arte": "Player/Camadas/cabelo_nago" },
+        { "id": "black",          "nome": "Black power",     "arte": "Player/Camadas/cabelo_black" },
+        { "id": "coque",          "nome": "Coque",           "arte": "Player/Camadas/cabelo_coque" },
+        { "id": "coques",         "nome": "Dois coques",     "arte": "Player/Camadas/cabelo_coques" },
+        { "id": "medio",          "nome": "Médio",           "arte": "Player/Camadas/cabelo_medio" },
+        { "id": "chanel",         "nome": "Chanel",          "arte": "Player/Camadas/cabelo_chanel" },
+        { "id": "cacheado",       "nome": "Cacheado",        "arte": "Player/Camadas/cabelo_cacheado" },
+        { "id": "marias",         "nome": "Maria-chiquinha", "arte": "Player/Camadas/cabelo_marias" },
+        { "id": "dreads",         "nome": "Dreads",          "arte": "Player/Camadas/cabelo_dreads" },
+        { "id": "rabo",           "nome": "Rabo de cavalo",  "arte": "Player/Camadas/cabelo_rabo" },
+        { "id": "tranca",         "nome": "Trança",          "arte": "Player/Camadas/cabelo_tranca" },
+        { "id": "longo",          "nome": "Longo",           "arte": "Player/Camadas/cabelo_longo" }
       ],
       "cores": [
-        { "id": "castanho",        "nome": "Castanho",        "rgb": "784e34" },
         { "id": "preto",           "nome": "Preto",           "rgb": "3a3440" },
-        { "id": "loiro",           "nome": "Loiro",           "rgb": "deba6e" },
-        { "id": "ruivo",           "nome": "Ruivo",           "rgb": "ba5634" },
-        { "id": "grisalho",        "nome": "Grisalho",        "rgb": "b4b2b8" },
-        { "id": "colorido",        "nome": "Colorido",        "rgb": "4fa8c8" },
-        { "id": "castanho_claro",  "nome": "Castanho claro",  "rgb": "a47a52" },
         { "id": "castanho_escuro", "nome": "Castanho escuro", "rgb": "4e3424" },
+        { "id": "castanho",        "nome": "Castanho",        "rgb": "784e34" },
+        { "id": "castanho_claro",  "nome": "Castanho claro",  "rgb": "a47a52" },
+        { "id": "loiro",           "nome": "Loiro",           "rgb": "deba6e" },
         { "id": "platinado",       "nome": "Platinado",       "rgb": "efe4c2" },
+        { "id": "grisalho",        "nome": "Grisalho",        "rgb": "b4b2b8" },
+        { "id": "branco",          "nome": "Branco",          "rgb": "ecebee" },
         { "id": "acaju",           "nome": "Acaju",           "rgb": "7c3036" },
-        { "id": "rosa",            "nome": "Rosa",            "rgb": "e889b4" },
-        { "id": "roxo",            "nome": "Roxo",            "rgb": "8c62c8" },
-        { "id": "verde",           "nome": "Verde",           "rgb": "5eb06a" },
-        { "id": "azul",            "nome": "Azul",            "rgb": "466ed6" },
+        { "id": "ruivo",           "nome": "Ruivo",           "rgb": "ba5634" },
         { "id": "laranja",         "nome": "Laranja",         "rgb": "e48a3c" },
-        { "id": "branco",          "nome": "Branco",          "rgb": "ecebee" }
+        { "id": "verde",           "nome": "Verde",           "rgb": "5eb06a" },
+        { "id": "colorido",        "nome": "Colorido",        "rgb": "4fa8c8" },
+        { "id": "azul",            "nome": "Azul",            "rgb": "466ed6" },
+        { "id": "roxo",            "nome": "Roxo",            "rgb": "8c62c8" },
+        { "id": "rosa",            "nome": "Rosa",            "rgb": "e889b4" }
       ]
     },
 
     // ---- Camisa ----
     {
       "id": "camisa", "nome": "Camisa", "ordem": 50,
+      "padrao": { "peca": "camiseta", "cor": "azul" },
       "pecas": [
-        { "id": "camiseta",    "nome": "Camiseta",    "arte": "Player/Camadas/camisa_camiseta" },
-        { "id": "regata",      "nome": "Regata",      "arte": "Player/Camadas/camisa_regata" },
-        { "id": "moletom",     "nome": "Moletom",     "arte": "Player/Camadas/camisa_moletom" },
-        { "id": "manga_longa", "nome": "Manga longa", "arte": "Player/Camadas/camisa_manga_longa" },
-        { "id": "listrada",    "nome": "Listrada",    "arte": "Player/Camadas/camisa_listrada" },
-        { "id": "social",      "nome": "Social",      "arte": "Player/Camadas/camisa_social" },
-        { "id": "jaqueta",     "nome": "Jaqueta",     "arte": "Player/Camadas/camisa_jaqueta" },
-        { "id": "time",        "nome": "Camisa 10",   "arte": "Player/Camadas/camisa_time" }
+        { "id": "regata",      "nome": "Regata",        "arte": "Player/Camadas/camisa_regata" },
+        { "id": "camiseta",    "nome": "Camiseta",      "arte": "Player/Camadas/camisa_camiseta" },
+        { "id": "listrada",    "nome": "Listrada",      "arte": "Player/Camadas/camisa_listrada" },
+        { "id": "time",        "nome": "Camisa 10",     "arte": "Player/Camadas/camisa_time" },
+        { "id": "dpi",         "nome": "Camisa do DPI", "arte": "Player/Camadas/camisa_dpi" },
+        { "id": "manga_longa", "nome": "Manga longa",   "arte": "Player/Camadas/camisa_manga_longa" },
+        { "id": "social",      "nome": "Social",        "arte": "Player/Camadas/camisa_social" },
+        { "id": "xadrez",      "nome": "Xadrez",        "arte": "Player/Camadas/camisa_xadrez" },
+        { "id": "sueter",      "nome": "Suéter",        "arte": "Player/Camadas/camisa_sueter" },
+        { "id": "moletom",     "nome": "Moletom",       "arte": "Player/Camadas/camisa_moletom" },
+        { "id": "jaqueta",     "nome": "Jaqueta",       "arte": "Player/Camadas/camisa_jaqueta" },
+        { "id": "jaleco",      "nome": "Jaleco",        "arte": "Player/Camadas/camisa_jaleco" }
       ],
       "cores": [
-        { "id": "azul",         "nome": "Azul",         "rgb": "4e76ce" },
-        { "id": "verde",        "nome": "Verde",        "rgb": "56a060" },
-        { "id": "vermelho",     "nome": "Vermelho",     "rgb": "c64c4c" },
-        { "id": "roxo",         "nome": "Roxo",         "rgb": "885cba" },
-        { "id": "cinza",        "nome": "Cinza",        "rgb": "6c6e78" },
-        { "id": "bege",         "nome": "Bege",         "rgb": "c4b08a" },
         { "id": "preto",        "nome": "Preto",        "rgb": "3a3640" },
+        { "id": "cinza",        "nome": "Cinza",        "rgb": "6c6e78" },
         { "id": "branco",       "nome": "Branco",       "rgb": "e8e6e2" },
-        { "id": "amarelo",      "nome": "Amarelo",      "rgb": "e6c34a" },
-        { "id": "laranja",      "nome": "Laranja",      "rgb": "e08a3a" },
-        { "id": "rosa",         "nome": "Rosa",         "rgb": "e07aa8" },
-        { "id": "azul_claro",   "nome": "Azul claro",   "rgb": "7cb6e8" },
-        { "id": "verde_escuro", "nome": "Verde escuro", "rgb": "2f6e48" },
         { "id": "marrom",       "nome": "Marrom",       "rgb": "7a5236" },
-        { "id": "vinho",        "nome": "Vinho",        "rgb": "843642" }
+        { "id": "bege",         "nome": "Bege",         "rgb": "c4b08a" },
+        { "id": "vinho",        "nome": "Vinho",        "rgb": "843642" },
+        { "id": "vermelho",     "nome": "Vermelho",     "rgb": "c64c4c" },
+        { "id": "laranja",      "nome": "Laranja",      "rgb": "e08a3a" },
+        { "id": "amarelo",      "nome": "Amarelo",      "rgb": "e6c34a" },
+        { "id": "verde_escuro", "nome": "Verde escuro", "rgb": "2f6e48" },
+        { "id": "verde",        "nome": "Verde",        "rgb": "56a060" },
+        { "id": "azul",         "nome": "Azul",         "rgb": "4e76ce" },
+        { "id": "azul_claro",   "nome": "Azul claro",   "rgb": "7cb6e8" },
+        { "id": "roxo",         "nome": "Roxo",         "rgb": "885cba" },
+        { "id": "rosa",         "nome": "Rosa",         "rgb": "e07aa8" }
       ]
     },
 
     // ---- Calca ----
     {
       "id": "calca", "nome": "Calça", "ordem": 40,
+      "padrao": { "peca": "longa", "cor": "jeans" },
       "pecas": [
-        { "id": "longa",      "nome": "Comprida",   "arte": "Player/Camadas/calca_longa" },
-        { "id": "bermuda",    "nome": "Bermuda",    "arte": "Player/Camadas/calca_bermuda" },
-        { "id": "saia",       "nome": "Saia",       "arte": "Player/Camadas/calca_saia" },
-        { "id": "short",      "nome": "Short",      "arte": "Player/Camadas/calca_short" },
-        { "id": "pantalona",  "nome": "Pantalona",  "arte": "Player/Camadas/calca_pantalona" },
-        { "id": "rasgada",    "nome": "Rasgada",    "arte": "Player/Camadas/calca_rasgada" },
-        { "id": "saia_longa", "nome": "Saia longa", "arte": "Player/Camadas/calca_saia_longa" }
+        { "id": "short",         "nome": "Short",         "arte": "Player/Camadas/calca_short" },
+        { "id": "bermuda",       "nome": "Bermuda",       "arte": "Player/Camadas/calca_bermuda" },
+        { "id": "saia",          "nome": "Saia",          "arte": "Player/Camadas/calca_saia" },
+        { "id": "saia_plissada", "nome": "Saia plissada", "arte": "Player/Camadas/calca_saia_plissada" },
+        { "id": "longa",         "nome": "Comprida",      "arte": "Player/Camadas/calca_longa" },
+        { "id": "rasgada",       "nome": "Rasgada",       "arte": "Player/Camadas/calca_rasgada" },
+        { "id": "cargo",         "nome": "Cargo",         "arte": "Player/Camadas/calca_cargo" },
+        { "id": "jogger",        "nome": "Jogger",        "arte": "Player/Camadas/calca_jogger" },
+        { "id": "pantalona",     "nome": "Pantalona",     "arte": "Player/Camadas/calca_pantalona" },
+        { "id": "saia_longa",    "nome": "Saia longa",    "arte": "Player/Camadas/calca_saia_longa" }
       ],
       "cores": [
-        { "id": "jeans",       "nome": "Jeans",       "rgb": "485c8e" },
         { "id": "preto",       "nome": "Preto",       "rgb": "3a3640" },
         { "id": "cinza",       "nome": "Cinza",       "rgb": "6c6e78" },
-        { "id": "bege",        "nome": "Bege",        "rgb": "c4b08a" },
-        { "id": "vinho",       "nome": "Vinho",       "rgb": "843642" },
-        { "id": "verde",       "nome": "Verde",       "rgb": "56a060" },
-        { "id": "azul",        "nome": "Azul",        "rgb": "4e76ce" },
-        { "id": "vermelho",    "nome": "Vermelho",    "rgb": "c64c4c" },
-        { "id": "jeans_claro", "nome": "Jeans claro", "rgb": "7c94c4" },
+        { "id": "branco",      "nome": "Branco",      "rgb": "e8e6e2" },
         { "id": "marrom",      "nome": "Marrom",      "rgb": "7a5236" },
         { "id": "caqui",       "nome": "Caqui",       "rgb": "a8925c" },
-        { "id": "rosa",        "nome": "Rosa",        "rgb": "e07aa8" },
+        { "id": "bege",        "nome": "Bege",        "rgb": "c4b08a" },
+        { "id": "vinho",       "nome": "Vinho",       "rgb": "843642" },
+        { "id": "vermelho",    "nome": "Vermelho",    "rgb": "c64c4c" },
+        { "id": "verde",       "nome": "Verde",       "rgb": "56a060" },
+        { "id": "jeans",       "nome": "Jeans",       "rgb": "485c8e" },
+        { "id": "azul",        "nome": "Azul",        "rgb": "4e76ce" },
+        { "id": "jeans_claro", "nome": "Jeans claro", "rgb": "7c94c4" },
         { "id": "roxo",        "nome": "Roxo",        "rgb": "885cba" },
-        { "id": "branco",      "nome": "Branco",      "rgb": "e8e6e2" }
+        { "id": "rosa",        "nome": "Rosa",        "rgb": "e07aa8" }
       ]
     },
 
     // ---- Sapato ----
     {
       "id": "sapato", "nome": "Sapato", "ordem": 30,
+      "padrao": { "peca": "tenis", "cor": "grafite" },
       "pecas": [
-        { "id": "tenis",     "nome": "Tênis",        "arte": "Player/Camadas/sapato_tenis" },
-        { "id": "cano_alto", "nome": "Cano alto",    "arte": "Player/Camadas/sapato_cano_alto" },
-        { "id": "bota",      "nome": "Bota",         "arte": "Player/Camadas/sapato_bota" },
-        { "id": "chinelo",   "nome": "Chinelo",      "arte": "Player/Camadas/sapato_chinelo" }
+        { "id": "chinelo",   "nome": "Chinelo",   "arte": "Player/Camadas/sapato_chinelo" },
+        { "id": "sandalia",  "nome": "Sandália",  "arte": "Player/Camadas/sapato_sandalia" },
+        { "id": "tenis",     "nome": "Tênis",     "arte": "Player/Camadas/sapato_tenis" },
+        { "id": "social",    "nome": "Social",    "arte": "Player/Camadas/sapato_social" },
+        { "id": "cano_alto", "nome": "Cano alto", "arte": "Player/Camadas/sapato_cano_alto" },
+        { "id": "bota",      "nome": "Bota",      "arte": "Player/Camadas/sapato_bota" }
       ],
       "cores": [
-        { "id": "grafite",  "nome": "Grafite",  "rgb": "4a465c" },
         { "id": "preto",    "nome": "Preto",    "rgb": "2e2a34" },
+        { "id": "grafite",  "nome": "Grafite",  "rgb": "4a465c" },
         { "id": "branco",   "nome": "Branco",   "rgb": "ecebe6" },
         { "id": "marrom",   "nome": "Marrom",   "rgb": "7a5236" },
         { "id": "vermelho", "nome": "Vermelho", "rgb": "c64c4c" },
-        { "id": "azul",     "nome": "Azul",     "rgb": "4e76ce" },
+        { "id": "amarelo",  "nome": "Amarelo",  "rgb": "e6c34a" },
         { "id": "verde",    "nome": "Verde",    "rgb": "56a060" },
-        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" },
-        { "id": "amarelo",  "nome": "Amarelo",  "rgb": "e6c34a" }
+        { "id": "azul",     "nome": "Azul",     "rgb": "4e76ce" },
+        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" }
       ]
     },
 
     // ---- Mochila ----
     {
       "id": "mochila", "nome": "Mochila", "ordem": 55,
+      "padrao": { "peca": "nenhuma", "cor": "preto" },
       "pecas": [
         { "id": "nenhuma", "nome": "Nenhuma", "arte": "Player/Camadas/mochila_nenhuma" },
-        { "id": "mochila", "nome": "Mochila", "arte": "Player/Camadas/mochila_mochila" },
-        { "id": "bolsa",   "nome": "Bolsa",   "arte": "Player/Camadas/mochila_bolsa" }
+        { "id": "pochete", "nome": "Pochete", "arte": "Player/Camadas/mochila_pochete" },
+        { "id": "bolsa",   "nome": "Bolsa",   "arte": "Player/Camadas/mochila_bolsa" },
+        { "id": "ecobag",  "nome": "Ecobag",  "arte": "Player/Camadas/mochila_ecobag" },
+        { "id": "mochila", "nome": "Mochila", "arte": "Player/Camadas/mochila_mochila" }
       ],
       "cores": [
         { "id": "preto",    "nome": "Preto",    "rgb": "3a3640" },
-        { "id": "azul",     "nome": "Azul",     "rgb": "4e76ce" },
-        { "id": "vermelho", "nome": "Vermelho", "rgb": "c64c4c" },
-        { "id": "verde",    "nome": "Verde",    "rgb": "56a060" },
         { "id": "cinza",    "nome": "Cinza",    "rgb": "6c6e78" },
-        { "id": "roxo",     "nome": "Roxo",     "rgb": "885cba" },
+        { "id": "bege",     "nome": "Bege",     "rgb": "c4b08a" },
+        { "id": "vermelho", "nome": "Vermelho", "rgb": "c64c4c" },
         { "id": "amarelo",  "nome": "Amarelo",  "rgb": "e6c34a" },
-        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" },
-        { "id": "bege",     "nome": "Bege",     "rgb": "c4b08a" }
+        { "id": "verde",    "nome": "Verde",    "rgb": "56a060" },
+        { "id": "azul",     "nome": "Azul",     "rgb": "4e76ce" },
+        { "id": "roxo",     "nome": "Roxo",     "rgb": "885cba" },
+        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" }
       ]
     }
   ],

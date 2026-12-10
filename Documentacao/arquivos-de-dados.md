@@ -769,6 +769,7 @@ camada de arte, e a aparência final é a pilha dessas camadas tingidas.
   "formatura": { "materia": "TCC", "arte": "Player/Camadas/capelo", "ordem": 70 },
   "categorias": [
     { "id": "pele", "nome": "Tom de pele", "ordem": 10,
+      "padrao": { "peca": "corpo", "cor": "tom1" },
       "cores": [ { "id": "tom1", "nome": "Tom 1", "rgb": "f6cfa6" } ],
       "pecas": [ { "id": "corpo", "nome": "Corpo", "arte": "Player/Camadas/corpo" } ] }
   ],
@@ -787,6 +788,7 @@ camada de arte, e a aparência final é a pilha dessas camadas tingidas.
 | `ordem` | a ordem de empilhamento; maior fica por cima |
 | `cores` | a paleta daquela categoria, com `rgb` em hexadecimal sem `#` |
 | `pecas` | as formas daquela categoria, cada uma com a sua `arte` |
+| `padrao` | opcional: a `peca` e a `cor` de quem não escolheu, cada metade opcional. Sem ele (ou com um id que não existe, que vira aviso), vale o primeiro item da lista |
 | `predefinidas` | combinações prontas, usadas como ponto de partida |
 
 As ordens hoje são pele 10, sapato 30, calça 40, camisa 50, mochila 55, cabelo
@@ -796,11 +798,17 @@ sem renumerar as outras (a mochila entrou assim, entre a camisa e o cabelo: o
 cabelo comprido cai por cima dela). A **ordem da lista** de categorias é outra
 coisa: é a ordem das linhas na tela de criação.
 
-O sapato já foi uma camada fixa, em cor final; virou categoria, e o primeiro
-item de cada categoria é o padrão de quem não escolheu — o tênis grafite é o
-sapato de antes, e a primeira mochila é "nenhuma". Quem tem uma ficha de antes de
-uma categoria existir cai nesse padrão, e por isso a personagem não muda sozinha.
-A arte das peças sai de `Ferramentas/gerar_camadas.py`.
+O sapato já foi uma camada fixa, em cor final; virou categoria, e o `padrao` de
+cada categoria é o de quem não escolheu — o tênis grafite é o sapato de antes, e
+a mochila padrão é "nenhuma". Quem tem uma ficha de antes de uma categoria
+existir cai nesse padrão, e por isso a personagem não muda sozinha. O padrão é
+separado da ordem de propósito: a **ordem das listas é a ordem da tela**, e as
+listas andam em ordem — as peças da menor para a maior, o tom de pele do mais
+claro ao mais escuro, as outras cores dos neutros (do escuro para o claro) aos
+terrosos e depois à roda de cores, vermelho, laranja, amarelo, verde, azul, roxo
+e rosa. Uma peça ou cor nova entra no lugar dela, e não no fim; reordenar não
+muda o padrão de ninguém. O `id` nunca muda (por isso o `tom7` se chama "Tom 1"):
+o `nome` é o que aparece. A arte das peças sai de `Ferramentas/gerar_camadas.py`.
 
 > **A ficha guarda o `id` da peça, nunca a posição dela na lista.** Acrescentar
 > uma peça no meio de uma categoria não troca o cabelo de ninguém.

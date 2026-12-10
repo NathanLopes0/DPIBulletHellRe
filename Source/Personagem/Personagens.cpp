@@ -84,6 +84,14 @@ const Cor* Categoria::CorPor(const std::string& id) const {
     return nullptr;
 }
 
+const std::string& Categoria::PecaPadrao() const {
+    return PecaPor(pecaPadrao) ? pecaPadrao : pecas.front().id;
+}
+
+const std::string& Categoria::CorPadrao() const {
+    return CorPor(corPadrao) ? corPadrao : cores.front().id;
+}
+
 const Escolha* Aparencia::Por(const std::string& categoria) const {
     const auto it = escolhas.find(categoria);
     return it == escolhas.end() ? nullptr : &it->second;
@@ -124,7 +132,7 @@ Aparencia Catalogo::Resolver(const Aparencia& pedida, std::vector<std::string>* 
 
         // Cai no padrao sem reclamar, porque nao ha nada de errado nisso.
         if (pedido == nullptr) {
-            saida.Definir(c.id, Escolha{c.pecas.front().id, c.cores.front().id});
+            saida.Definir(c.id, Escolha{c.PecaPadrao(), c.CorPadrao()});
             continue;
         }
 
@@ -134,17 +142,17 @@ Aparencia Catalogo::Resolver(const Aparencia& pedida, std::vector<std::string>* 
         if (c.PecaPor(e.peca) == nullptr) {
             if (trocas) {
                 trocas->emplace_back("a peca \"" + e.peca + "\" nao existe mais em \"" + c.id +
-                                     "\"; usando \"" + c.pecas.front().id + "\"");
+                                     "\"; usando \"" + c.PecaPadrao() + "\"");
             }
-            e.peca = c.pecas.front().id;
+            e.peca = c.PecaPadrao();
         }
 
         if (c.CorPor(e.cor) == nullptr) {
             if (trocas) {
                 trocas->emplace_back("a cor \"" + e.cor + "\" nao existe mais em \"" + c.id +
-                                     "\"; usando \"" + c.cores.front().id + "\"");
+                                     "\"; usando \"" + c.CorPadrao() + "\"");
             }
-            e.cor = c.cores.front().id;
+            e.cor = c.CorPadrao();
         }
 
         saida.Definir(c.id, e);
@@ -296,6 +304,28 @@ namespace {
 
 namespace {
 
+    /// O "padrao" da categoria: { "peca": ..., "cor": ... }, cada metade opcional. A que nao existe
+    /// na categoria e dita e cai na primeira da lista, como sem o campo.
+    void LerPadrao(const nlohmann::json& j, Categoria& cat, const std::string& onde,
+                   std::vector<std::string>& problemas) {
+        if (!j.contains("padrao")) return;
+        const auto& jp = j["padrao"];
+        if (!jp.is_object()) {
+            problemas.emplace_back(onde + "\"padrao\" nao e um objeto; ignorado");
+            return;
+        }
+        const std::string peca = Texto(jp, "peca");
+        const std::string cor = Texto(jp, "cor");
+        if (!peca.empty()) {
+            if (cat.PecaPor(peca)) cat.pecaPadrao = peca;
+            else problemas.emplace_back(onde + "a peca padrao \"" + peca + "\" nao existe; vale a primeira");
+        }
+        if (!cor.empty()) {
+            if (cat.CorPor(cor)) cat.corPadrao = cor;
+            else problemas.emplace_back(onde + "a cor padrao \"" + cor + "\" nao existe; vale a primeira");
+        }
+    }
+
     /// As categorias: cada uma com as pecas e as cores dela.
     void LerCategorias(const nlohmann::json& raiz, Catalogo& cat) {
         std::set<std::string> idsVistos;
@@ -331,6 +361,7 @@ namespace {
                                            " foi descartada");
                 continue;
             }
+            LerPadrao(jc, c, onde, cat.problemas);
 
             cat.categorias.push_back(c);
         }

@@ -216,6 +216,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Comunicacao.h
         Source/Interface/Botoes.cpp
         Source/Interface/Botoes.h
+        Source/Interface/DicaDaColuna.cpp
+        Source/Interface/DicaDaColuna.h
         Source/Regras/Acerto.cpp
         Source/Regras/Acerto.h
         Source/Pesquisa/Tentativas.cpp
@@ -774,6 +776,7 @@ add_executable(dpi_tests
         tests/test_hud.cpp
         tests/test_fundo_do_campo.cpp
         tests/test_personagens.cpp
+        tests/test_dica_da_coluna.cpp
         tests/test_exportacao.cpp
         Source/Aluno/Progresso.cpp
         Source/Aluno/Boletim.cpp
@@ -888,6 +891,8 @@ add_executable(dpi_tests
         Source/Interface/Comunicacao.h
         Source/Interface/Botoes.cpp
         Source/Interface/Botoes.h
+        Source/Interface/DicaDaColuna.cpp
+        Source/Interface/DicaDaColuna.h
         Source/Regras/Acerto.cpp
         Source/Regras/Acerto.h
         Source/Pesquisa/Tentativas.cpp
