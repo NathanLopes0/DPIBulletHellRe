@@ -472,7 +472,7 @@ void Battle::OnUpdate(float deltaTime) {
 
     // O fio da explicacao e a turma, antes das colisoes: o fio desfaz neste mesmo quadro.
     LigarOsDois();
-    // O cadeado e o cerco tambem: a parede do cerco segura o visado antes de alguem acerta-lo.
+    // O cadeado tambem: o professor fica onde o fechou antes de alguem acertar uma metade.
     PrepararOsMomentos();
     // Orquestra a checagem de colisões.
     VerificarColisoes();
@@ -795,25 +795,12 @@ std::pair<Vector2, float> Battle::CirculoDoCadeado() const {
 void Battle::PrepararOsMomentos() {
     if (!mColisoes) return;
     mColisoes->DefinirCadeado(std::nullopt);
-    mColisoes->DefinirCerco(nullptr, nullptr);
     if (!mMomentos || mJogadores.size() < 2) return;
     // Com o cadeado fechado, o professor para onde estava (e continua atacando). A Duvida leva uns
     // 0,3 s ate o cadeado, e o professor que anda a 230 px/s leva as metades 70 px nesse tempo: a do
     // aluno que estava do seu lado chegava na metade do outro (requisitos-coop-2.md, 2.6).
     if (mMomentos->OCadeado().Fechado() && mChefe) mChefe->SetPosition(mAncoraDoCadeado);
     if (mMomentos->OCadeado().Valendo()) mColisoes->DefinirCadeado(CirculoDoCadeado());
-    Cerco::Estado& cerco = mMomentos->OCerco();
-    if (!cerco.Ativo()) return;
-    Player* visado = mJogadores[mMomentos->Visado()];
-    if (!visado) return;
-    if (cerco.Valendo()) {
-        // A parede: fora da brecha, o visado nao passa dela. Ele andou neste quadro; a parede o
-        // devolve antes de qualquer colisao.
-        const Vector2 centro = CentroDoAluno(visado);
-        const Vector2 preso = cerco.Prender(centro, Cerco::kRaioDoCorpo);
-        if ((preso - centro).LengthSq() > 0.0f) visado->SetPosition(visado->GetPosition() + (preso - centro));
-    }
-    mColisoes->DefinirCerco(&cerco, visado);
 }
 
 bool Battle::PodeComecarUmMomento() const {
@@ -828,53 +815,9 @@ void Battle::AtualizarOsMomentos(const float deltaTime) {
     // O relogio da fase para com o professor congelado, como o da propria fase.
     mMomentos->Avancar(mChefe && mChefe->Congelado() ? 0.0f : deltaTime);
 
-    // Os fins antes dos comecos: um momento por vez.
+    // O fim antes do comeco: um momento por vez.
     AcabarOCadeado(mMomentos->OCadeado().Avancar(deltaTime));
-    Cerco::Estado& cerco = mMomentos->OCerco();
-    if (cerco.Ativo()) {
-        const Player* visado = mJogadores[mMomentos->Visado()];
-        AcabarOCerco(cerco.Avancar(deltaTime, visado ? CentroDoAluno(visado) : cerco.Centro()));
-    }
-    switch (mMomentos->Hora(PodeComecarUmMomento())) {
-        case Momentos::Tipo::Cadeado: FecharOCadeado(); break;
-        case Momentos::Tipo::Cerco:   ComecarOCerco(); break;
-        case Momentos::Tipo::Nenhum:  break;
-    }
-
-    // A prova oral se explica sozinha: o parceiro ve o Botao 1 e a seta ate a base do cerco; aberta a
-    // brecha, o visado ve a seta ate ela.
-    if (cerco.Valendo() && mDesenhoSobreOsAlunos) {
-        const std::size_t v = mMomentos->Visado(), p = 1 - v;
-        const Player* visado = mJogadores[v];
-        const Player* parceiro = mJogadores[p];
-        if (parceiro && !mBrancos[p].DeBranco()) {
-            // A peca inteira da metade de baixo mais perto do parceiro: a Duvida sobe nela.
-            const Vector2 eu = CentroDoAluno(parceiro);
-            int alvo = -1;
-            float menor = 0.0f;
-            for (int i = 0; i < Cerco::kPecas; ++i) {
-                if (!cerco.Inteira(i) || cerco.Peca(i).y < cerco.Centro().y) continue;
-                const float d = (cerco.Peca(i) - eu).LengthSq();
-                if (alvo < 0 || d < menor) { alvo = i; menor = d; }
-            }
-            if (alvo >= 0) mDesenhoSobreOsAlunos->Seta(parceiro, cerco.Peca(alvo), p, '1');
-        }
-        if (visado && cerco.Quebradas() > 0) {
-            const Vector2 eu = CentroDoAluno(visado);
-            int melhor = -1;
-            float menor = 0.0f;
-            for (int i = 0; i < Cerco::kPecas; ++i) {
-                if (cerco.Inteira(i)) continue;
-                const float d = (cerco.Peca(i) - eu).LengthSq();
-                if (melhor < 0 || d < menor) { melhor = i; menor = d; }
-            }
-            if (melhor >= 0) {
-                const Vector2 brecha = cerco.Peca(melhor);
-                const Vector2 fora = brecha + (brecha - cerco.Centro()) * (30.0f / std::max(1.0f, cerco.Raio()));
-                mDesenhoSobreOsAlunos->Seta(visado, fora, v, '\0');
-            }
-        }
-    }
+    if (mMomentos->Hora(PodeComecarUmMomento()) == Momentos::Tipo::Cadeado) FecharOCadeado();
 
     const auto [centro, raio] = CirculoDoCadeado();
     mMomentos->Desenhar(deltaTime, centro, raio, mJogadores);
@@ -894,25 +837,6 @@ void Battle::FecharOCadeadoAgora() {
     if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("cadeado.wav", false);
 }
 
-void Battle::ComecarOCerco() {
-    if (!mCondicao.Ligada(Experimento::Mecanica::Cerco)) return;
-    // O visado e quem a mira do professor escolheu (Papeis.h); com os dois revezando, o do sorteio.
-    const int foco = FocoDaMira();
-    ChamarParaAProvaOral(foco >= 0 && foco < 2 ? static_cast<std::size_t>(foco) : mMomentos->PlanoDaFase().visado);
-}
-
-void Battle::ChamarParaAProvaOral(const std::size_t v) {
-    if (!mMomentos || mMomentos->AlgumValendo() || mJogadores.size() < 2 || v > 1 || !mJogadores[v]) return;
-    mMomentos->DefinirVisado(v);
-    const bool dificil = mNivel == Dificuldade::Nivel::Dificil;
-    const SDL_FRect c = GetPlayfieldBounds();
-    mMomentos->OCerco().Comecar(CentroDoAluno(mJogadores[v]), dificil ? Cerco::kTempoNoDificil : Cerco::kTempo,
-                                Cerco::Campo{c.x, c.y, c.x + c.w, c.y + c.h});
-    const Player& visado = *mJogadores[v];
-    Avisar([&](OuvinteDaBatalha& o) { o.AoComecarOCerco(*this, visado); });
-    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("cerco.wav", false);
-}
-
 void Battle::AcabarOCadeado(const Cadeado::Fim fim) {
     if (fim == Cadeado::Fim::Nao) return;
     const bool aberto = fim == Cadeado::Fim::Aberto;
@@ -929,42 +853,10 @@ void Battle::AcabarOCadeado(const Cadeado::Fim fim) {
     if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("destrancou.wav", false);
 }
 
-void Battle::AcabarOCerco(const Cerco::Fim fim) {
-    if (fim == Cerco::Fim::Nao || fim == Cerco::Fim::Desfeito) return;
-    const std::size_t v = mMomentos->Visado(), p = 1 - v;
-    Player& visado = *mJogadores[v];
-    const bool saiu = fim == Cerco::Fim::Saiu;
-    Avisar([&](OuvinteDaBatalha& o) { o.AoAcabarOCerco(*this, visado, saiu); });
-    if (saiu) {
-        ++mFeitos.cercosQuebrados;
-        // Passou na oral: o professor fica sem resposta, e a ajuda e de quem quebrou o cerco. O valeu
-        // sobe de quem saiu, na cor de quem quebrou.
-        mMomentos->DeixarSemResposta();
-        Ajudou(p, Ajuda::Tipo::Cerco, CentroDoAluno(&visado));
-        if (mDesenhoSobreOsAlunos) mDesenhoSobreOsAlunos->Valeu(&visado, p);
-        if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("oral.wav", false);
-        return;
-    }
-    // Fechou com ele dentro: as questoes erradas da oral, de uma vez.
-    mEfeitos->Faiscar(CentroDoAluno(&visado), Hud::Faisca::Dano);
-    AlunoAcertado(visado, Devolutiva::kProvaOral, Cerco::kErros, false);
-}
-
 bool Battle::CadeadoAcertado(const PlayerProjectile& tiro, const std::size_t metade) {
     if (!mMomentos) return false;
     const int quem = PosicaoDoAluno(tiro.Dono());
     return quem >= 0 && mMomentos->OCadeado().Acertar(static_cast<std::size_t>(quem), metade);
-}
-
-void Battle::PecaDoCercoQuebrada(const PlayerProjectile& tiro, const int peca, const Vector2 onde) {
-    if (!mMomentos || !mMomentos->OCerco().Quebrar(peca)) return;
-    const int quem = PosicaoDoAluno(tiro.Dono());
-    if (quem >= 0) {
-        const Player& aluno = *mJogadores[static_cast<std::size_t>(quem)];
-        Avisar([&](OuvinteDaBatalha& o) { o.AoQuebrarOCerco(*this, aluno); });
-    }
-    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("peca.wav", false);
-    (void)onde;
 }
 
 void Battle::CortadoPeloFio(const BossProjectile& projetil) {

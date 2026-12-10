@@ -44,7 +44,7 @@ TEST_CASE("Ajuda: as ajudas decisivas valem um terco do medidor, e as do dia a d
     // Tres decisivas quase enchem; a quarta enche.
     CHECK(3.0f * decisiva < Ajuda::kCapacidade);
     CHECK(4.0f * decisiva >= Ajuda::kCapacidade);
-    for (const Tipo t : {Tipo::Sincronia, Tipo::Cadeado, Tipo::Cerco}) CHECK(Ajuda::Pontos(t) == doctest::Approx(decisiva));
+    for (const Tipo t : {Tipo::Sincronia, Tipo::Cadeado}) CHECK(Ajuda::Pontos(t) == doctest::Approx(decisiva));
     for (const Tipo t : {Tipo::Cobertura, Tipo::Corte, Tipo::Turma}) {
         CHECK(Ajuda::Pontos(t) > 0.0f);
         CHECK(Ajuda::Pontos(t) < decisiva);

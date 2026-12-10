@@ -25,10 +25,10 @@ namespace Momentos {
         Variacao::Sorteio sorteio(Variacao::Misturar(Variacao::Misturar(semente, Variacao::Rotulo("momentos")), daFase));
         Plano plano;
         plano.quando = kComeco + sorteio.Real(0.0f, kFolga);
-        plano.visado = static_cast<std::size_t>(sorteio.Inteiro(0, 1));
-        // O sorteio da terceira sai sempre, para o instante e o visado nao dependerem da fase.
+        // O sorteio da terceira sai sempre, para o instante nao depender da fase.
         const bool cadeadoNaTerceira = sorteio.Chance(0.5f);
-        plano.tipo = ordem == 1 ? Tipo::Cadeado : ordem == 2 ? Tipo::Cerco : (cadeadoNaTerceira ? Tipo::Cadeado : Tipo::Cerco);
+        const bool temCadeado = ordem == 1 || (ordem == 3 && cadeadoNaTerceira);
+        plano.tipo = temCadeado ? Tipo::Cadeado : Tipo::Nenhum;
         return plano;
     }
 }

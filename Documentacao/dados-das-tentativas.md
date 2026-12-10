@@ -111,12 +111,12 @@ o bônus do raspão. O que só existe na dupla fica **vazio** no solo.
 | `convites` | Desde o formato 6, e daqui para baixo só na dupla (vazio no solo). As vezes que o **anel da resposta** acendeu no parceiro: um aluno gastou o Ponto Extra e o outro podia responder (requisitos-coop-2.md, D17). Da tentativa: o mesmo nas duas linhas. |
 | `estudos_em_grupo` | As vezes que o **medidor da dupla** encheu e soltou o estudo em grupo (D18). Da tentativa. |
 | `cadeados`, `cadeados_abertos` | Os **cadeados duplos** que o professor fechou, e os que os dois abriram a tempo (D22). Da tentativa. `0` nas matérias sem os momentos (o TCC, a INF 216) e com `sem-cadeado`. |
-| `cercos`, `cercos_quebrados` | As **provas orais**, e as que o visado passou, saindo pela brecha (D23). Da tentativa. `0` nas matérias sem os momentos e com `sem-cerco`. |
+| `cercos`, `cercos_quebrados` | **Sempre vazias.** Eram as **provas orais** e as que o visado passou, saindo pela brecha (D23); a prova oral saiu do jogo, e as colunas ficaram para o cabeçalho continuar o do formato 6 e os arquivos já coletados seguirem abrindo. Nas linhas gravadas antes da saída, valem o que diziam. |
 | `brancos` | As vezes que **este** aluno deu branco: três erros em seis segundos (D19). Contados mesmo com `sem-branco`, em que o branco não acontece. |
 | `explicacoes` | As vezes que **este** aluno explicou a matéria ao colega de branco — ou se lembrou com ele, os dois de branco (D19, D20). |
 | `cortes_do_fio` | As questões que o **fio da explicação** desfez enquanto os dois seguravam o foco (D21). O fio é dos dois: o mesmo número nas duas linhas. |
 | `duvidas_da_turma` | As Dúvidas da **turma** deste aluno (os dois a até 70 px) que acertaram o professor, e ele ouviu (D21). |
-| `pecas_do_cerco` | As peças do cerco do colega que **este** aluno quebrou (D23). |
+| `pecas_do_cerco` | **Sempre vazia**, como `cercos`. Era o número de peças do cerco do colega que **este** aluno quebrou (D23). |
 
 ## `tentativas_fases.csv`
 
@@ -210,7 +210,6 @@ variável do estudo —, o gabinete abre com `--condicao` (ver `gabinete.md`):
 | `sem-fio` | O fio entre os dois não aparece nem desfaz nada. |
 | `sem-turma` | As Dúvidas de perto saem as de sempre, valendo o de sempre. |
 | `sem-cadeado` | O professor não fecha o cadeado duplo. |
-| `sem-cerco` | O professor não chama para a prova oral. |
 | `sem-titulos` | No resultado da dupla, a parte de cada aluno volta a ser uma linha só, com os números lado a lado, sem o título do que cada um mais fez ("quem mais cobriu"...). Os títulos não vão para o CSV: saem das colunas de acertos, coberturas e acertos sofridos de cada aluno (`Devolutiva::Titulos`). |
 
 Sem `--condicao` (ou com `--condicao normal`), tudo funciona como sempre, e a

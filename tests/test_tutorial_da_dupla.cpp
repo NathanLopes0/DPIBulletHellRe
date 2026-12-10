@@ -21,7 +21,7 @@ TEST_CASE("TutorialDaDupla: as etapas vem na ordem, e o fim vem depois de todas"
     }
     CHECK(TutorialDaDupla::EtapaEm(t + 100.0f) == Etapa::Fim);
     CHECK(TutorialDaDupla::Duracao() == doctest::Approx(t));
-    CHECK(TutorialDaDupla::NaEtapa(TutorialDaDupla::ComecoDa(Etapa::Oral) + 2.0f) == doctest::Approx(2.0f));
+    CHECK(TutorialDaDupla::NaEtapa(TutorialDaDupla::ComecoDa(Etapa::Branco) + 2.0f) == doctest::Approx(2.0f));
     // O professor encerra a prova antes de o fim acabar, com os aplausos.
     const float fim = TutorialDaDupla::ComecoDa(Etapa::Fim);
     CHECK_FALSE(TutorialDaDupla::Acabou(fim));
@@ -39,8 +39,8 @@ TEST_CASE("TutorialDaDupla: cada etapa passa quando a dupla mostra o que ela ens
     CHECK_FALSE(TutorialDaDupla::PodeAvancar(Etapa::Resposta, d));
     d.sincronias = 1;
     CHECK(TutorialDaDupla::PodeAvancar(Etapa::Resposta, d));
-    d.cercosQuebrados = 1;
-    CHECK(TutorialDaDupla::PodeAvancar(Etapa::Oral, d));
+    // A sincronia nao passa o branco: ele pede a explicacao.
+    CHECK_FALSE(TutorialDaDupla::PodeAvancar(Etapa::Branco, d));
     d.explicacoes = 1;
     CHECK(TutorialDaDupla::PodeAvancar(Etapa::Branco, d));
     d.cortes = TutorialDaDupla::kCortesParaPassar - 1;
@@ -63,7 +63,7 @@ TEST_CASE("TutorialDaDupla: o fio tem a chuva dele; a chegada, a festa e o fim n
     CHECK(TutorialDaDupla::GatilhoDe(Etapa::Chegada) == nullptr);
     CHECK(TutorialDaDupla::GatilhoDe(Etapa::Festa) == nullptr);
     CHECK(TutorialDaDupla::GatilhoDe(Etapa::Fim) == nullptr);
-    CHECK(TutorialDaDupla::CadenciaDe(Etapa::Juntos) < TutorialDaDupla::CadenciaDe(Etapa::Oral));
+    CHECK(TutorialDaDupla::CadenciaDe(Etapa::Juntos) < TutorialDaDupla::CadenciaDe(Etapa::Branco));
     // O momento de cada etapa espera o desenho dela, mas comeca bem antes de a etapa acabar.
     CHECK(TutorialDaDupla::kComecoDoMomento < TutorialDaDupla::kMinimoNaEtapa);
 }

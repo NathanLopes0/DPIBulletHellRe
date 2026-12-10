@@ -104,7 +104,6 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
     DesenharConvites();
     DesenharBrancos();
     DesenharJuntos();
-    DesenharSetas();
 
     // A mira presa (Papeis.h): um "v" vermelho em cima de quem o professor esta olhando. So quando ela
     // esta presa - enquanto os dois revezam ele piscaria a cada disparo, e nao diria nada.
@@ -344,48 +343,4 @@ void DesenhoSobreOsAlunos::DesenharJuntos() {
         }
     }
     mFioDe = mFioAte = mTurmaDe = mTurmaAte = nullptr;
-}
-
-void DesenhoSobreOsAlunos::Seta(const Player* quem, const Vector2 alvo, const std::size_t cor, const char botao) {
-    mSetas.push_back(SetaNoQuadro{quem, alvo, cor, botao});
-}
-
-void DesenhoSobreOsAlunos::DesenharSetas() {
-    for (const SetaNoQuadro& s : mSetas) {
-        if (!s.quem) continue;
-        const Hud::Rgb c = Hud::CorDoAluno(s.cor);
-        const SDL_Color cor{c.r, c.g, c.b, 230};
-        const Vector2 de = CentroDe(s.quem);
-        Vector2 rumo = s.alvo - de;
-        const float comprimento = rumo.Length();
-        // Encostado no alvo, a seta nao tem o que mostrar: so o botao.
-        if (comprimento > 40.0f) {
-            rumo = rumo * (1.0f / comprimento);
-            const Vector2 lado(-rumo.y, rumo.x);
-            const Vector2 comeco = de + rumo * 30.0f, fim = s.alvo - rumo * 14.0f;
-            const float total = (fim - comeco).Length();
-            // Os tracos andam para o alvo: o desenho diz "va para la".
-            constexpr float kTraco = 9.0f, kVao = 7.0f;
-            for (float u = std::fmod(mPulso * 40.0f, kTraco + kVao) - kVao; u < total; u += kTraco + kVao) {
-                const float a = std::max(0.0f, u), b = std::min(total, u + kTraco);
-                if (b <= a) continue;
-                for (float d = -1.0f; d <= 1.0f; d += 1.0f) {
-                    mLinhas->Acrescentar(comeco + rumo * a + lado * d, comeco + rumo * b + lado * d, cor);
-                }
-            }
-            // A ponta: dois tracos abertos em 30 graus.
-            const float c30 = 0.866f, s30 = 0.5f;
-            const Vector2 asa1(-rumo.x * c30 + lado.x * s30, -rumo.y * c30 + lado.y * s30);
-            const Vector2 asa2(-rumo.x * c30 - lado.x * s30, -rumo.y * c30 - lado.y * s30);
-            for (float d = -1.0f; d <= 1.0f; d += 1.0f) {
-                mLinhas->Acrescentar(fim + lado * d, fim + asa1 * 12.0f + lado * d, cor);
-                mLinhas->Acrescentar(fim + lado * d, fim + asa2 * 12.0f + lado * d, cor);
-            }
-        }
-        if (s.botao != '\0') {
-            const bool apertado = std::fmod(mPulso, 0.6f) < 0.3f;
-            BotaoPequeno(de + Vector2(0.0f, -kAlturaDoBotao), s.botao, apertado);
-        }
-    }
-    mSetas.clear();
 }

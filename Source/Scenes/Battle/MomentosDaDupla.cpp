@@ -27,7 +27,6 @@ MomentosDaDupla::MomentosDaDupla(Scene& cena, const int larguraDaTela, const boo
 
 void MomentosDaDupla::TrocarDeFase(const std::uint32_t semente, const std::string& estado) {
     mCadeado.Cancelar();
-    mCerco.Cancelar();
     mTempoNaFase = 0.0f;
     const int ordem = Momentos::Ordem(estado);
     const int vez = ordem >= 1 && ordem <= 3 ? mVezes[static_cast<std::size_t>(ordem)]++ : 0;
@@ -48,7 +47,6 @@ Momentos::Tipo MomentosDaDupla::Hora(const bool pode) {
 
 void MomentosDaDupla::Encerrar() {
     mCadeado.Cancelar();
-    mCerco.Cancelar();
     mSemResposta = 0.0f;
     mComecou = true;
     // Depois da luta ninguem mais desenha: o ultimo quadro nao fica por cima do resultado.
@@ -74,7 +72,7 @@ void MomentosDaDupla::Arco(const Vector2 centro, const float raio, const float d
 void MomentosDaDupla::Desenhar(const float deltaTime, const Vector2 professor, const float raioDoCadeado,
                                const std::vector<Player*>& alunos) {
     if (alunos.size() < 2) return;
-    const bool algo = mCadeado.Fechado() || mCerco.Ativo() || SemResposta();
+    const bool algo = mCadeado.Fechado() || SemResposta();
     // Sem nada na tela, nem nasce: a luta sem momentos fica igual a de antes deles.
     if (!mLinhas && !algo) return;
     if (!mLinhas) {
@@ -85,7 +83,6 @@ void MomentosDaDupla::Desenhar(const float deltaTime, const Vector2 professor, c
     mLinhas->Limpar();
     mPulso += deltaTime;
     if (mCadeado.Fechado()) DesenharOCadeado(professor, raioDoCadeado);
-    if (mCerco.Ativo()) DesenharOCerco();
     if (SemResposta()) DesenharSemResposta(professor, raioDoCadeado);
 }
 
@@ -123,35 +120,6 @@ void MomentosDaDupla::DesenharOCadeado(const Vector2 professor, const float raio
     mLinhas->Preencher(c + Vector2(-9.0f, -5.0f), c + Vector2(9.0f, 8.0f), kOuro);
     mLinhas->Preencher(c + Vector2(-1.5f, -1.0f), c + Vector2(1.5f, 4.0f), kEscuro);
     for (float r = 5.0f; r <= 7.0f; r += 1.0f) Arco(c + Vector2(0.0f, -5.0f), r, pi, Math::TwoPi, kOuro, 10);
-}
-
-void MomentosDaDupla::DesenharOCerco() {
-    const Hud::Rgb c = Hud::CorDoAluno(mVisado);
-    const float lado = Cerco::kRaioDaPeca - 1.0f;
-    if (mCerco.EmAviso()) {
-        if (!Piscando()) return;
-        for (int i = 0; i < Cerco::kPecas; ++i) {
-            const Vector2 p = mCerco.Peca(i);
-            mLinhas->Preencher(p - Vector2(lado, lado), p + Vector2(lado, lado), kBranco);
-        }
-        return;
-    }
-    const auto brilho = static_cast<Uint8>(150.0f + 105.0f * (0.5f + 0.5f * Math::Sin(mPulso * 14.0f)));
-    for (int i = 0; i < Cerco::kPecas; ++i) {
-        const Vector2 p = mCerco.Peca(i);
-        if (mCerco.Inteira(i)) {
-            // A peca: cheia na cor do visado, com a borda escura para se ver em cima de qualquer fundo.
-            mLinhas->Preencher(p - Vector2(lado, lado), p + Vector2(lado, lado), Cor(c, 235));
-            const Vector2 a = p - Vector2(lado, lado), b = p + Vector2(lado, lado);
-            mLinhas->Acrescentar(a, Vector2(b.x, a.y), kEscuro);
-            mLinhas->Acrescentar(Vector2(b.x, a.y), b, kEscuro);
-            mLinhas->Acrescentar(b, Vector2(a.x, b.y), kEscuro);
-            mLinhas->Acrescentar(Vector2(a.x, b.y), a, kEscuro);
-        } else {
-            // A brecha: um ponto branco piscando onde a peca estava - e por ali que se sai.
-            mLinhas->Preencher(p - Vector2(3.0f, 3.0f), p + Vector2(3.0f, 3.0f), SDL_Color{255, 255, 255, brilho});
-        }
-    }
 }
 
 void MomentosDaDupla::DesenharSemResposta(const Vector2 professor, const float raio) {

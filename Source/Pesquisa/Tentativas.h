@@ -62,7 +62,6 @@ namespace Tentativas {
         int explicacoes = 0;         ///< as vezes que ele explicou a materia ao colega de branco (D19, D20)
         int cortesDoFio = 0;         ///< as questoes que o fio desfez enquanto ele segurava o foco (D21)
         int duvidasDaTurma = 0;      ///< as Duvidas da turma dele que acertaram o professor (D21)
-        int pecasDoCerco = 0;        ///< as pecas do cerco do colega que ele quebrou (D23)
     };
 
     struct Tentativa {
@@ -100,8 +99,6 @@ namespace Tentativas {
         int estudosEmGrupo = 0;      ///< as vezes que o medidor da dupla encheu (D18)
         int cadeados = 0;            ///< os cadeados duplos que o professor fechou (D22)
         int cadeadosAbertos = 0;     ///< os abertos a tempo
-        int cercos = 0;              ///< as provas orais (D23)
-        int cercosQuebrados = 0;     ///< as que o visado passou, saindo pela brecha
         std::vector<Jogador> jogadores;
         std::vector<Fase> fases;
     };

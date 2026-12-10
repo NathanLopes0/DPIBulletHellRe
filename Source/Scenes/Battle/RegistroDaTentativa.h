@@ -40,9 +40,6 @@ public:
     void AoPerguntarEmTurma(Battle& b, const Player& aluno) override;
     void AoFecharOCadeado(Battle& b) override;
     void AoAcabarOCadeado(Battle& b, bool aberto) override;
-    void AoComecarOCerco(Battle& b, const Player& visado) override;
-    void AoQuebrarOCerco(Battle& b, const Player& aluno) override;
-    void AoAcabarOCerco(Battle& b, const Player& visado, bool saiu) override;
     void AoTerminar(Battle& b, Tentativas::Resultado resultado, bool ultimaFaseCompleta) override;
 
 private:

@@ -1,25 +1,24 @@
 //
-// Os momentos da dupla: quando o professor fecha o cadeado duplo, ou chama alguem para a prova oral.
+// Os momentos da dupla: quando o professor fecha o cadeado duplo.
 //
 
 #pragma once
 
-#include <cstddef>
 #include <cstdint>
 #include <string>
 
-/// Um momento por fase regular (requisitos-coop-2.md, 2.7): o cadeado na primeira, o cerco na
-/// segunda, e um dos dois, sorteado, na terceira - nunca na prova final. Cada um a partir de kComeco
-/// segundos da fase, mais ate kFolga sorteados, para a dupla nao decorar o instante. Tudo sai da
-/// semente da luta (Variacao.h): a mesma semente, os mesmos momentos. Nao conhece batalha nem SDL.
+/// O cadeado duplo (requisitos-coop-2.md, 2.7) sempre na primeira fase regular, em metade das lutas
+/// na terceira, e nunca na segunda nem na prova final. Cada um a partir de kComeco segundos da fase,
+/// mais ate kFolga sorteados, para a dupla nao decorar o instante. Tudo sai da semente da luta
+/// (Variacao.h): a mesma semente, os mesmos momentos. Nao conhece batalha nem SDL.
 namespace Momentos {
 
-    enum class Tipo { Nenhum, Cadeado, Cerco };
+    enum class Tipo { Nenhum, Cadeado };
 
     constexpr float kComeco = 6.0f;
     constexpr float kFolga = 3.0f;
 
-    /// O professor sem resposta (D24): depois do cadeado aberto ou do cerco quebrado, por kSemResposta
+    /// O professor sem resposta (D24): depois do cadeado aberto, por kSemResposta
     /// segundos cada Duvida respondida vale kFatorSemResposta. Nao soma com o estudo em grupo: vale o
     /// maior dos dois.
     constexpr float kSemResposta = 5.0f;
@@ -37,8 +36,6 @@ namespace Momentos {
         Tipo tipo = Tipo::Nenhum;
         /// Segundos desde o comeco da fase.
         float quando = 0.0f;
-        /// O aluno da prova oral, se a mira do professor nao estiver presa em ninguem.
-        std::size_t visado = 0;
     };
 
     /// O momento da 'vez'-esima fase de ordem 'ordem' (a luta volta a primeira depois da final) na

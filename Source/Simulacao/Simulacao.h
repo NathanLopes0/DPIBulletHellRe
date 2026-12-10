@@ -11,7 +11,6 @@
 
 #include "../Regras/Plataforma.h"
 
-namespace Cerco { class Estado; }
 
 /// Semente presa, passo de tempo fixo, um piloto no lugar do aluno, a batalha direto e o relatorio da
 /// nota - tudo pela linha de comando, e desligado por padrao: sem nenhum destes parametros, o jogo e o
@@ -186,18 +185,13 @@ namespace Simulacao {
         Vector2 parceiro;                      ///< onde o parceiro esta
         bool deBranco = false;
         bool parceiroDeBranco = false;
-        const Cerco::Estado* cerco = nullptr;  ///< a prova oral valendo, ou nenhuma
-        bool visado = false;                   ///< a prova oral e dele
     };
 
     /// Para onde o piloto da dupla vai, saindo do lugar de sempre ('alvo': o x do professor e a casa,
     /// em y). Na ordem:
-    ///   1. na prova oral dele: com brecha, alinha com ela por dentro e sai; sem, espera;
-    ///   2. de branco: vai ate o parceiro (que explica, ou os dois se lembram juntos);
-    ///   3. na prova oral do parceiro: fica na casa, embaixo da peca inteira mais perto - acima da
-    ///      casa, para a Duvida subir nela -, e pergunta;
-    ///   4. com o parceiro de branco: vai ate ele, e explica;
-    ///   5. senao, o de sempre - para o seu lado do professor, se 'segueOChefe' (o objetivo do TCC
+    ///   1. de branco: vai ate o parceiro (que explica, ou os dois se lembram juntos);
+    ///   2. com o parceiro de branco: vai ate ele, e explica;
+    ///   3. senao, o de sempre - para o seu lado do professor, se 'segueOChefe' (o objetivo do TCC
     ///      e o lugar da etapa sao lugares exatos, e nao se desviam).
     Vector2 AlvoNaDupla(const NaDupla& d, Vector2 alvo, bool segueOChefe);
 }

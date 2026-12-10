@@ -36,7 +36,6 @@ namespace TutorialDaDupla {
         switch (e) {
             case Etapa::Presente: return d.presentes > 0;
             case Etapa::Resposta: return d.sincronias > 0;
-            case Etapa::Oral:     return d.cercosQuebrados > 0;
             case Etapa::Branco:   return d.explicacoes > 0;
             case Etapa::Juntos:   return d.cortes >= kCortesParaPassar;
             case Etapa::Trabalho: return d.cadeadosAbertos > 0;
@@ -52,7 +51,6 @@ namespace TutorialDaDupla {
             case Etapa::Juntos:   return "fio";
             case Etapa::Presente:
             case Etapa::Resposta:
-            case Etapa::Oral:
             case Etapa::Branco:
             case Etapa::Trabalho: return "garoa";
             default:              return nullptr;

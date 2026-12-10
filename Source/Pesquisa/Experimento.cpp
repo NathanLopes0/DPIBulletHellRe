@@ -26,7 +26,6 @@ namespace Experimento {
             case Mecanica::Fio:        return "fio";
             case Mecanica::Turma:      return "turma";
             case Mecanica::Cadeado:    return "cadeado";
-            case Mecanica::Cerco:      return "cerco";
         }
         return "";
     }

@@ -5,7 +5,6 @@
 #include "Colisoes.h"
 
 #include "../../Regras/Cadeado.h"
-#include "../../Regras/Cerco.h"
 #include "../../Regras/Juntos.h"
 
 #include "EfeitosDaBatalha.h"
@@ -43,10 +42,7 @@ void Colisoes::Verificar(Boss* chefe, const std::vector<std::unique_ptr<BossProj
     Abrigo(doChefe);
     Escudo(doChefe);
     Fio(chefe, doChefe);
-    ParedeDoCerco(doChefe);
     TiroDoChefeNoAluno(doChefe);
-    // A peca do cerco antes do projetil: no quadro em que a Duvida toca os dois, a prova oral manda.
-    TiroDoAlunoNoCerco(dosAlunos);
     TiroDoAlunoNosProjeteis(chefe, dosAlunos, doChefe);
     TiroDoAlunoNoCadeado(dosAlunos);
     TiroDoAlunoNoChefe(dosAlunos);
@@ -104,38 +100,6 @@ void Colisoes::Fio(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile
         if (chefe) {
             chefe->OnProjetilDerrubado();
             chefe->OnDerrubou(projetil.get());
-        }
-    }
-}
-
-void Colisoes::ParedeDoCerco(const std::vector<std::unique_ptr<BossProjectile>>& doChefe) {
-    if (!mCerco || !mCerco->Valendo()) return;
-    for (const auto& projetil : doChefe) {
-        if (projetil->GetState() != ActorState::Active) continue;
-        if (projetil->Abrigo() || projetil->Enfeite() || !projetil->Posto().empty()) continue;
-        const auto* colisor = projetil->GetComponent<CircleColliderComponent>();
-        if (!colisor || !mCerco->Barra(colisor->GetCenter(), colisor->GetRadius())) continue;
-        mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Acerto);
-        projetil->Kill();
-    }
-}
-
-void Colisoes::TiroDoAlunoNoCerco(const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos) {
-    if (!mCerco || !mCerco->Valendo()) return;
-    for (const auto& tiro : dosAlunos) {
-        if (tiro->GetState() != ActorState::Active || tiro->Murchando()) continue;
-        // So o parceiro quebra: as Duvidas do visado passam pelo cerco, e a do orientador tambem.
-        const auto* dono = dynamic_cast<const Player*>(tiro->Dono());
-        if (!dono || dono == mVisado) continue;
-        for (int peca = 0; peca < Cerco::kPecas; ++peca) {
-            if (!mCerco->Inteira(peca)) continue;
-            const Vector2 onde = mCerco->Peca(peca);
-            if (!tiro->AlcancaCirculo(onde, Cerco::kRaioDaPeca)) continue;
-            mEfeitos.Faiscar(onde, Hud::Faisca::Derrubada);
-            mRegras.PecaDoCercoQuebrada(*tiro, peca, onde);
-            tiro->Gastar();
-            // Uma Duvida quebra uma peca so.
-            break;
         }
     }
 }

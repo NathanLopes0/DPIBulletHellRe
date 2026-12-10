@@ -183,14 +183,11 @@ TEST_CASE("Tentativas: o formato 6 mede a dupla da parte 2, no fim, e no solo fi
     t.estudosEmGrupo = 2;
     t.cadeados = 3;
     t.cadeadosAbertos = 2;
-    t.cercos = 2;
-    t.cercosQuebrados = 1;
     t.jogadores[0].brancos = 1;
     t.jogadores[1].explicacoes = 1;
     t.jogadores[0].cortesDoFio = 6;
     t.jogadores[1].cortesDoFio = 6;
     t.jogadores[1].duvidasDaTurma = 40;
-    t.jogadores[1].pecasDoCerco = 3;
     const std::string cab = CabecalhoDasTentativas();
     // As colunas novas vem depois do ajuste, a ultima do formato 5.
     REQUIRE(cab.find(",ajuste,convites,estudos_em_grupo,cadeados,cadeados_abertos,cercos,cercos_quebrados,"
@@ -203,8 +200,11 @@ TEST_CASE("Tentativas: o formato 6 mede a dupla da parte 2, no fim, e no solo fi
         CHECK(Coluna(cab, linha, "estudos_em_grupo") == "2");
         CHECK(Coluna(cab, linha, "cadeados") == "3");
         CHECK(Coluna(cab, linha, "cadeados_abertos") == "2");
-        CHECK(Coluna(cab, linha, "cercos") == "2");
-        CHECK(Coluna(cab, linha, "cercos_quebrados") == "1");
+        // As da prova oral, que saiu do jogo, ficam no cabecalho e vazias: os arquivos ja coletados
+        // continuam no formato 6.
+        CHECK(Coluna(cab, linha, "cercos").empty());
+        CHECK(Coluna(cab, linha, "cercos_quebrados").empty());
+        CHECK(Coluna(cab, linha, "pecas_do_cerco").empty());
     }
     // As do aluno, de cada um.
     CHECK(Coluna(cab, linhas[0], "brancos") == "1");
@@ -213,7 +213,6 @@ TEST_CASE("Tentativas: o formato 6 mede a dupla da parte 2, no fim, e no solo fi
     CHECK(Coluna(cab, linhas[0], "cortes_do_fio") == "6");
     CHECK(Coluna(cab, linhas[1], "duvidas_da_turma") == "40");
     CHECK(Coluna(cab, linhas[0], "duvidas_da_turma") == "0");
-    CHECK(Coluna(cab, linhas[1], "pecas_do_cerco") == "3");
     CHECK(Coluna(cab, linhas[1], "formato") == "6");
     // No solo nada disso existe: vazio, e nao zero.
     t.jogadores.resize(1);
