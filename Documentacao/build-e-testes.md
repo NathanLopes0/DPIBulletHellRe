@@ -309,6 +309,11 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--fim-em <q>`, `--fim-aprovado`, `--fim-nota <n>` | encerra a luta no quadro `q`, aprovada ou não, com aquela nota |
 | `--pausa-em <q>`, `--foco-em <q>` | abre a pausa, ou faz a janela perder o foco, no quadro `q` |
 
+As fotos do README saem daqui: `bash Ferramentas/fotos-do-readme.sh` roda cada uma
+(a tela, o quadro e os parâmetros estão numa tabela no próprio script) e grava os PNG
+em `Documentacao/imagens/`. Quando uma fase ou uma tela muda, rode de novo; `SO='^prof-'`
+refaz só as que casam.
+
 Um parâmetro de simulação que não se lê é dito no log e ignorado. Eles não vão
 no script do gabinete. Com qualquer um deles, a tentativa não vai para os CSV da
 pesquisa (`dados-das-tentativas.md`): uma foto que termina a luta com `--fim-em`
