@@ -127,11 +127,10 @@ def passo(quadro):
 # qualquer outra cor. Por isso os olhos saem numa peca separada: tingidos junto
 # com a pele, eles clareariam ou escureceriam com ela e deixariam de ser olhos.
 # Os sapatos saem separados pelo mesmo motivo.
-def corpo(quadro):
+def _cabeca():
+    """Os pixels da cabeca do corpo: um bloco com os cantos comidos, para arredondar. Sem o contorno,
+    que o contornar() do corpo poe em volta."""
     d = {}
-    p = passo(quadro)
-
-    # cabeca: um bloco com os cantos comidos, para arredondar
     ret(d, CABECA_X0, CABECA_Y0, CABECA_X1, CABECA_Y1, BASE)
     for canto_x, canto_y in ((CABECA_X0, CABECA_Y0), (CABECA_X1, CABECA_Y0),
                              (CABECA_X0, CABECA_Y1), (CABECA_X1, CABECA_Y1)):
@@ -140,6 +139,16 @@ def corpo(quadro):
         for i in range(3):
             for j in range(3 - i):
                 d.pop((canto_x + sx * i, canto_y + sy * j), None)
+    return set(d)
+
+
+def corpo(quadro):
+    d = {}
+    p = passo(quadro)
+
+    # cabeca
+    for pixel in _cabeca():
+        d[pixel] = BASE
 
     # orelhas
     ret(d, CABECA_X0 - 2, 17, CABECA_X0 - 1, 21, BASE)
@@ -187,6 +196,19 @@ def _calota(d, y0=CABECA_Y0 - 2, y1=CABELO_Y1):
         for i in range(3):
             for j in range(3 - i):
                 d.pop((canto + s * i, y0 + j), None)
+    return d
+
+
+def _cobrir_cabeca(d, cor, ate=CABELO_Y1):
+    """Poe cabelo, na cor dada, em todo pixel da cabeca ate a linha `ate` que o corte deixou de fora.
+
+    O cabelo que cobre a cabeca inteira esconde tambem o contorno dela: o contornar() do cabelo,
+    um pixel para fora, cai em cima do contorno do corpo. Um corte que deixa um pixel da cabeca de
+    fora - uma onda que desce, uma carreira de tranca que nao chega a borda - deixa aparecer ali o
+    contorno do cranio, por cima do cabelo."""
+    for pixel in _cabeca():
+        if pixel[1] <= ate and pixel not in d:
+            d[pixel] = cor
     return d
 
 
@@ -381,14 +403,9 @@ def cabelo_dreads():
 
 def cabelo_moicano():
     """Moicano: as laterais raspadas, e a crista no meio, espetada para cima."""
-    d = {}
-    # o raspado dos lados, bem escuro: so a sombra do cabelo
-    ret(d, CABECA_X0, CABECA_Y0 + 1, CABECA_X1, CABELO_Y1 - 2, BORDA)
-    for canto in (CABECA_X0, CABECA_X1):
-        s = 1 if canto == CABECA_X0 else -1
-        for i in range(3):
-            for j in range(3 - i):
-                d.pop((canto + s * i, CABECA_Y0 + 1 + j), None)
+    # o raspado dos lados, bem escuro: so a sombra do cabelo, cobrindo a cabeca ate o alto - comecando
+    # uma linha abaixo, o contorno do cranio aparecia por cima dele
+    d = _cobrir_cabeca({}, BORDA, ate=CABELO_Y1 - 2)
     # a crista: do alto da cabeca ate a nuca, com as pontas acima
     ret(d, CX - 3, CABECA_Y0 - 1, CX + 2, CABELO_Y1, BASE)
     for x, h in ((CX - 3, 3), (CX - 1, 5), (CX + 1, 4)):
@@ -412,6 +429,8 @@ def cabelo_cacheado_curto():
             ang = math.atan2(dy, dx)
             if math.hypot(dx, dy) <= r + 1.1 * math.cos(ang * 9.0):
                 d[(x, y)] = BASE
+    # onde a onda desce, nos cantos de cima, a cabeca ficava de fora
+    _cobrir_cabeca(d, BASE)
     # as ondas deixam um pixel solto aqui e ali, fora da massa: sai quem tem menos de dois vizinhos
     for p in [p for p in d if sum((p[0] + ax, p[1] + ay) in d for ax, ay in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 2]:
         d.pop(p)
@@ -449,6 +468,8 @@ def cabelo_coques():
     # a calota comeca mais baixo que a dos outros cortes: os coques ficam POR CIMA da cabeca, e nao
     # afundados nela (afundados, liam como orelhas de gato)
     d = _calota({}, y0=CABECA_Y0 + 1)
+    # ...mas cobre a cabeca inteira: entre os dois coques, o alto dela aparecia
+    _cobrir_cabeca(d, BASE)
     for cx in (CABECA_X0 + 4, CABECA_X1 - 4):
         cy, r = 4.6, 4.7
         bola = [(x, y) for y in range(0, 10) for x in range(cx - 5, cx + 6)
@@ -473,10 +494,16 @@ def cabelo_nago():
         # a carreira acompanha a curva da cabeca: nas pontas ela comeca mais baixo
         dist = min(x - CABECA_X0, CABECA_X1 - 1 - x)
         y0 = CABECA_Y0 - 1 + max(0, 3 - dist)
-        ret(d, x, y0, x + 1, CABELO_Y1 + 2, BASE)
+        # a ultima vai ate a borda da cabeca: as carreiras de dois com vao de um nao fecham os 24
+        # pixels dela, e sem isto o lado direito da cabeca aparecia de alto a baixo
+        x1 = CABECA_X1 if x + 1 >= CABECA_X1 - 1 else x + 1
+        ret(d, x, y0, x1, CABELO_Y1 + 2, BASE)
         # o trancado: um ponto escuro a cada dois, trocando de lado
         for y in range(y0 + i % 2, CABELO_Y1 + 2, 2):
             d[(x + (y // 2) % 2, y)] = SOMBRA
+    # o couro entre as carreiras, escuro como as linhas da divisao: com ele, nenhum pixel da cabeca
+    # fica de fora
+    _cobrir_cabeca(d, BORDA, ate=CABELO_Y1 + 2)
     # o contorno entra no vao de um pixel entre as carreiras: sao as linhas da divisao
     return contornar(d, BORDA)
 
