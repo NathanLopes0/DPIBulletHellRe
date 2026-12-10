@@ -16,6 +16,7 @@
 class Font;
 class Actor;
 class DrawCaixaComponent;
+class DrawLinhasComponent;
 
 /// Monta a aparencia que vai ficar gravada no perfil da matricula. Esta tela nao sabe compor nada.
 class CriacaoDePersonagem : public Scene {
@@ -25,6 +26,7 @@ public:
 
     void Load() override;
     void OnProcessInput(const Uint8* keyState) override;
+    void OnUpdate(float deltaTime) override;
 
 private:
 
@@ -61,6 +63,16 @@ private:
     void Redesenhar() const;
 
     void AtualizarRodape() const;
+
+    /// A moldura na celula em foco - ou no caminho ate ela, logo depois do Botao 3.
+    void PosicionarSelecao() const;
+
+    /// Se o Botao 3 faz alguma coisa na linha em foco: as duas colunas trocam.
+    [[nodiscard]] bool PodeAlternar() const;
+
+    /// A dica do Botao 3 na linha em foco: o disco com o 3 entre as duas colunas e, na outra
+    /// celula, a moldura tracejada de para onde ele leva. Refeita a cada quadro, porque pisca.
+    void DesenharDica();
 
     std::unique_ptr<Font> mFonte;
 
@@ -102,6 +114,18 @@ private:
     /// A coluna que o aluno escolheu com o Botao 3: ao mudar de linha, o foco fica nela quando ela
     /// troca alguma coisa (o tom de pele so tem cor).
     int mColunaPreferida = kObjeto;
+
+    /// Onde a dica do Botao 3 e desenhada.
+    DrawLinhasComponent* mDica{};
+    /// Segundos desde que a dica chegou na linha em foco, ou desde a ultima troca de peca: e quando
+    /// o disco pisca (DicaDaColuna::Aceso).
+    float mDesdeQueChegou = 0.0f;
+    /// Segundos desde o ultimo Botao 3 que trocou de coluna: a moldura desliza, o disco acende.
+    float mDesdeQueApertou = 1000.0f;
+    /// O aluno ja usou o Botao 3 nesta tela: a dica fica, mas para de piscar.
+    bool mJaUsouOTres = false;
+    /// A coluna de onde a moldura saiu no ultimo Botao 3.
+    int mColunaDeOnde = kObjeto;
 
     Borda mBordaCima;
     Borda mBordaBaixo;

@@ -9,6 +9,9 @@
 
 #include <SDL_scancode.h>
 
+#include <algorithm>
+#include <cmath>
+
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
 #include "../Motor/CaminhosArquivo.h"
@@ -18,7 +21,11 @@
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Interface/Botoes.h"
+#include "../Interface/DicaDaColuna.h"
+#include "../Regras/PontoExtra.h"
 
 namespace {
 
@@ -32,9 +39,9 @@ namespace {
     constexpr float kPersonagemY = 0.48f;
 
     // A tabela: uma linha por categoria (tom de pele, cabelo, camisa, calca, sapato, mochila), o
-    // objeto numa coluna e a cor na do lado.
-    constexpr float kObjetoX = 0.555f;
-    constexpr float kCorX = 0.82f;
+    // objeto numa coluna e a cor na do lado. Entre as duas fica o vao do disco do Botao 3.
+    constexpr float kObjetoX = 0.545f;
+    constexpr float kCorX = 0.835f;
     constexpr float kCabecalho = 0.20f;
     constexpr float kPrimeiraLinha = 0.28f;
     constexpr float kEspacoEntreLinhas = 0.088f;
@@ -43,11 +50,25 @@ namespace {
     constexpr int kSelecaoLargura = 304;
     constexpr int kSelecaoAltura = 50;
     constexpr int kLadoDaAmostra = 28;
+    /// Uma largura de quebra que nenhum rotulo da tabela alcanca.
+    constexpr unsigned kSemQuebra = 4096;
     /// Do meio da celula da cor ao meio da amostra, a esquerda do nome.
     constexpr float kAmostraX = -120.0f;
 
     constexpr SDL_Color kBordaDaSelecao = {235, 235, 235, 255};
     constexpr SDL_Color kFundoDaSelecao = { 34,  38,  48, 170};
+
+    // A dica do Botao 3: o disco do botao do painel, como o do tutorial e o dos convites da dupla,
+    // no vao entre as colunas; e a moldura tracejada da celula para onde ele leva.
+    constexpr float kRaioDoDisco = 15.0f;
+    constexpr float kAlturaDoAlgarismo = 17.0f;
+    constexpr SDL_Color kSombraDoDisco = { 18,  20,  30, 235};
+    constexpr SDL_Color kDiscoApagado  = {184, 190, 206, 240};
+    constexpr SDL_Color kDiscoAceso    = {255, 214,  90, 255};
+    constexpr SDL_Color kAnelDoDisco   = {240, 244, 255, 255};
+    constexpr SDL_Color kTracejado     = {235, 235, 235, 110};
+    constexpr float kTraco = 9.0f;
+    constexpr float kVaoDoTraco = 6.0f;
 
     /// O botao CONFIRMAR: no meio das duas colunas, uma linha depois da ultima. Dourado quando o foco
     /// esta nele.
@@ -146,6 +167,11 @@ void CriacaoDePersonagem::Load() {
     mSelecaoAtor = selecao.get();
     AddActor(std::move(selecao));
 
+    // A dica do Botao 3: por cima da moldura e das amostras, por baixo dos rotulos.
+    auto dica = std::make_unique<Actor>(this);
+    mDica = dica->AddComponent<DrawLinhasComponent>(96);
+    AddActor(std::move(dica));
+
     Texto("OBJETO", largura * kObjetoX, altura * kCabecalho, 24, kSelecaoLargura);
     Texto("COR", largura * kCorX, altura * kCabecalho, 24, kSelecaoLargura);
 
@@ -154,6 +180,11 @@ void CriacaoDePersonagem::Load() {
         mObjetoAtores.push_back(Texto(" ", largura * kObjetoX, y, kTamanhoDaLinha, kSelecaoLargura - 24));
         // O nome da cor fica a direita da amostra.
         mCorAtores.push_back(Texto(" ", largura * kCorX + 18.0f, y, kTamanhoDaLinha, kSelecaoLargura - 80));
+        // Numa linha so: o rotulo comprido ("Cabelo: Maria-chiquinha  (15 de 19)") encolhe um pouco
+        // para caber, em vez de quebrar em duas linhas e encolher pela metade para caber na altura.
+        for (Actor* rotulo : {mObjetoAtores.back(), mCorAtores.back()}) {
+            if (auto* dc = rotulo->GetComponent<DrawTextComponent>()) dc->SetLarguraDeQuebra(kSemQuebra);
+        }
         auto amostra = std::make_unique<Actor>(this);
         amostra->SetPosition(Vector2(largura * kCorX + kAmostraX, y));
         amostra->AddComponent<DrawCaixaComponent>(kLadoDaAmostra, kLadoDaAmostra, SDL_Color{235, 235, 235, 255},
@@ -162,6 +193,7 @@ void CriacaoDePersonagem::Load() {
         AddActor(std::move(amostra));
     }
     AjustarColuna();
+    mColunaDeOnde = mColunaEmFoco;
 
     // O CONFIRMAR, uma linha depois da ultima: a personagem so e gravada nele.
     {
@@ -265,15 +297,74 @@ void CriacaoDePersonagem::Redesenhar() const {
         if (auto* caixa = mSelecaoAtor->GetComponent<DrawCaixaComponent>()) caixa->SetIsVisible(!NoBotao());
     }
 
-    if (mSelecaoAtor && !mLinhas.empty() && !NoBotao()) {
-        const auto largura = static_cast<float>(mGame->GetWindowWidth());
-        const auto altura  = static_cast<float>(mGame->GetWindowHeight());
-        mSelecaoAtor->SetPosition(Vector2(
-            largura * (mColunaEmFoco == kCor ? kCorX : kObjetoX),
-            altura * (kPrimeiraLinha + static_cast<float>(mLinhaEmFoco) * kEspacoEntreLinhas)));
+    PosicionarSelecao();
+    AtualizarRodape();
+}
+
+void CriacaoDePersonagem::PosicionarSelecao() const {
+
+    if (!mSelecaoAtor || mLinhas.empty() || NoBotao()) return;
+
+    const auto largura = static_cast<float>(mGame->GetWindowWidth());
+    const auto altura  = static_cast<float>(mGame->GetWindowHeight());
+    // Logo depois do Botao 3, a moldura ainda esta no caminho de uma coluna para a outra: ver a
+    // moldura andar e o que ensina o que o botao faz.
+    const float de   = largura * (mColunaDeOnde == kCor ? kCorX : kObjetoX);
+    const float para = largura * (mColunaEmFoco == kCor ? kCorX : kObjetoX);
+    mSelecaoAtor->SetPosition(Vector2(
+        de + (para - de) * DicaDaColuna::Deslize(mDesdeQueApertou),
+        altura * (kPrimeiraLinha + static_cast<float>(mLinhaEmFoco) * kEspacoEntreLinhas)));
+}
+
+bool CriacaoDePersonagem::PodeAlternar() const {
+    return !NoBotao() && Editavel(mLinhaEmFoco, kObjeto) && Editavel(mLinhaEmFoco, kCor);
+}
+
+void CriacaoDePersonagem::DesenharDica() {
+
+    if (!mDica) return;
+    mDica->Limpar();
+    if (!PodeAlternar()) return;
+
+    const auto largura = static_cast<float>(mGame->GetWindowWidth());
+    const auto altura  = static_cast<float>(mGame->GetWindowHeight());
+    const float y = altura * (kPrimeiraLinha + static_cast<float>(mLinhaEmFoco) * kEspacoEntreLinhas);
+
+    // A outra celula da linha, tracejada: e para la que o 3 leva. Tracejada, e nao cheia, para nao
+    // parecer selecionada tambem.
+    {
+        const float meio = largura * (mColunaEmFoco == kCor ? kObjetoX : kCorX);
+        const float x0 = meio - kSelecaoLargura / 2.0f, x1 = meio + kSelecaoLargura / 2.0f;
+        const float y0 = y - kSelecaoAltura / 2.0f, y1 = y + kSelecaoAltura / 2.0f;
+        const auto tracejar = [&](const Vector2 de, const Vector2 ate) {
+            const Vector2 d = ate - de;
+            const float total = d.Length();
+            const Vector2 u = d * (1.0f / total);
+            for (float s = 0.0f; s < total; s += kTraco + kVaoDoTraco) {
+                mDica->Acrescentar(de + u * s, de + u * std::min(total, s + kTraco), kTracejado);
+            }
+        };
+        tracejar(Vector2(x0, y0), Vector2(x1, y0));
+        tracejar(Vector2(x0, y1), Vector2(x1, y1));
+        tracejar(Vector2(x0, y0), Vector2(x0, y1));
+        tracejar(Vector2(x1 - 1.0f, y0), Vector2(x1 - 1.0f, y1));
     }
 
-    AtualizarRodape();
+    // O disco do 3, no vao entre as colunas. Apertado, afunda e acende, como o do tutorial.
+    const bool aceso = DicaDaColuna::Aceso(mDesdeQueChegou, mDesdeQueApertou, mJaUsouOTres);
+    const Vector2 centro(largura * kBotaoX, y);
+    const Vector2 c = centro + Vector2(0.0f, aceso ? 2.0f : 0.0f);
+    const auto disco = [&](const Vector2 meio, const SDL_Color cor) {
+        for (float dy = -kRaioDoDisco; dy < kRaioDoDisco; dy += 1.0f) {
+            const float yy = dy + 0.5f;
+            const float meia = std::sqrt(std::max(0.0f, kRaioDoDisco * kRaioDoDisco - yy * yy));
+            mDica->Preencher(meio + Vector2(-meia, dy), meio + Vector2(meia, dy + 1.0f), cor);
+        }
+    };
+    if (!aceso) disco(centro + Vector2(0.0f, 2.0f), kSombraDoDisco);
+    disco(c, aceso ? kDiscoAceso : kDiscoApagado);
+    for (const auto& [a, b] : PontoExtra::Anel(c, kRaioDoDisco, 20)) mDica->Acrescentar(a, b, kAnelDoDisco);
+    for (const auto& [a, b] : Botoes::Algarismo('3', c, kAlturaDoAlgarismo)) mDica->Acrescentar(a, b, kSombraDoDisco);
 }
 
 void CriacaoDePersonagem::AtualizarRodape() const {
@@ -284,12 +375,7 @@ void CriacaoDePersonagem::AtualizarRodape() const {
 
     // O Botao 3 so aparece quando as duas colunas
     // permitem alguma alteracao nesta categoria.
-    const bool podeAlternar =
-        !NoBotao() &&
-        Editavel(mLinhaEmFoco, kObjeto) &&
-        Editavel(mLinhaEmFoco, kCor);
-
-    if (podeAlternar) {
+    if (PodeAlternar()) {
         const std::string destino =
             mColunaEmFoco == kCor ? "OBJETO" : "COR";
 
@@ -351,6 +437,9 @@ void CriacaoDePersonagem::Trocar(const int passo) {
     }
 
     mAparencia.Definir(linha.categoria, e);
+    // Quem esta trocando a peca pode estar procurando a cor: o disco pisca de novo (so ate o aluno
+    // usar o 3 uma vez - DicaDaColuna::Aceso).
+    if (mColunaEmFoco == kObjeto) mDesdeQueChegou = 0.0f;
     Recompor();
     Redesenhar();
 }
@@ -376,22 +465,25 @@ void CriacaoDePersonagem::OnProcessInput(const Uint8* keyState) {
     const bool paraDireita = mBordaDireita.Bateu(direita);
     const bool trocouDeColuna = mBordaColuna.Bateu(Painel::Apertado(keyState, kQuem, Painel::Botao::Tres));
     {
-        if (subiu) {
-            mLinhaEmFoco = std::max(0, mLinhaEmFoco - 1);
+        if (subiu || desceu) {
+            const int antes = mLinhaEmFoco;
+            if (subiu) mLinhaEmFoco = std::max(0, mLinhaEmFoco - 1);
+            if (desceu) mLinhaEmFoco = std::min(quantas - 1, mLinhaEmFoco + 1);
             AjustarColuna();
-            Redesenhar();
-        }
-        if (desceu) {
-            mLinhaEmFoco = std::min(quantas - 1, mLinhaEmFoco + 1);
-            AjustarColuna();
+            // De linha nova, a moldura so pula (desliza so no Botao 3), e a dica chega piscando.
+            mColunaDeOnde = mColunaEmFoco;
+            if (mLinhaEmFoco != antes) mDesdeQueChegou = 0.0f;
             Redesenhar();
         }
         // O Botao 3 passa para a outra coluna, se ela troca alguma coisa nesta linha.
         if (trocouDeColuna) {
             const int outra = mColunaEmFoco == kObjeto ? kCor : kObjeto;
             if (Editavel(mLinhaEmFoco, outra)) {
+                mColunaDeOnde = mColunaEmFoco;
                 mColunaPreferida = outra;
                 mColunaEmFoco = outra;
+                mDesdeQueApertou = 0.0f;
+                mJaUsouOTres = true;
                 Redesenhar();
             }
         }
@@ -419,6 +511,13 @@ void CriacaoDePersonagem::OnProcessInput(const Uint8* keyState) {
         mGame->RequestSceneChange(SceneType::EscolhaDoComeco);
         return;
     }
+}
+
+void CriacaoDePersonagem::OnUpdate(const float deltaTime) {
+    mDesdeQueChegou += deltaTime;
+    mDesdeQueApertou += deltaTime;
+    PosicionarSelecao();
+    DesenharDica();
 }
 
 void CriacaoDePersonagem::Confirmar() {

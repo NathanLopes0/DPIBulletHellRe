@@ -332,12 +332,20 @@ caminho). A tecla
 **VISITANTE** entra sem se identificar, e nesse caso nada é gravado.
 
 A personagem é vista de costas, olhando para o professor, e é montada peça por
-peça: **15 cabelos** em 16 cores, 9 tons de pele, 8 camisas, 7 calças, 4
-sapatos e mochila ou bolsa, cada peça na cor que você quiser. A tela é uma
+peça: **19 cabelos** em 16 cores, 9 tons de pele, 12 camisas, 10 calças e
+saias, 6 sapatos e 4 jeitos de carregar o material (ou nenhum), cada peça na
+cor que você quiser. As listas andam em ordem: as peças da menor para a maior
+(do careca ao cabelo longo, do short à saia longa, do chinelo à bota), o tom
+de pele do mais claro ao mais escuro, e as outras cores dos neutros para a roda
+de cores. A tela é uma
 tabela: uma linha por parte, com o **objeto** numa coluna e a **cor** na do lado
 (com a amostra dela). O manche para cima e para baixo escolhe a linha, para os
 lados percorre as opções da coluna em foco — a célula diz em qual delas você
-está ("3 de 15") —, e o **Botão 3** passa do objeto para a cor e de volta.
+está ("3 de 19") —, e o **Botão 3** passa do objeto para a cor e de volta. A
+própria linha ensina isso: entre as duas colunas fica o disco do botão 3, e a
+outra célula aparece tracejada — é para lá que ele leva. O disco pisca ao
+chegar numa linha e a cada peça trocada, até você usar o 3 pela primeira vez, e
+a moldura desliza de uma coluna para a outra quando você aperta.
 Para terminar, há o botão **CONFIRMAR** depois da última linha: o manche desce até
 ele passando por todas as linhas, e o **Botão 1** só vale nele — a personagem
 só é gravada quando se aperta o Botão 1 com o CONFIRMAR aceso.
