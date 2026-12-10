@@ -199,8 +199,9 @@ void Colisoes::TiroDoAlunoNosProjeteis(Boss* chefe, const std::vector<std::uniqu
 
         for (const auto& projetil : doChefe) {
             if (projetil->GetState() != ActorState::Active) continue;
-            if (!projetil->Derrubavel() && !projetil->Blindado() && !projetil->Abrigo()) continue;
-            if (projetil->Enfeite()) continue;   // o tiro passa pelo cursor
+            // O tiro passa pela bala comum e pelo enfeite (o cursor), mas nao pela pilha de Hanoi.
+            if (!Destrutivel::Para(projetil->Derrubavel(), projetil->Blindado(), projetil->Abrigo(),
+                                   projetil->Enfeite())) continue;
             const auto* alvo = projetil->GetComponent<CircleColliderComponent>();
             if (!alvo || !tiro->Alcanca(*alvo)) continue;
 

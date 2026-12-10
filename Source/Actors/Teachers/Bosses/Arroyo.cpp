@@ -172,8 +172,10 @@ void Arroyo::PorODisco(const int disco, const Vector2 centro, const bool voando)
             conta = Um(Hanoi::kGatilhoDaConta, onde, parte + cor);
             if (!conta) continue;
         }
-        // So o disco no ar machuca, e aceso; o que esta na pilha e cenario, apagado.
+        // So o disco no ar machuca, e aceso; o que esta na pilha e cenario, apagado - e tapa o tiro:
+        // quem se esconde no pe da torre nao alcanca o professor.
         conta->DefinirEnfeite(!voando);
+        conta->DefinirBlindado(!voando);
         if (auto* anim = conta->GetComponent<DrawAnimatedComponent>()) {
             if (voando) anim->SetColor(255, 255, 255);
             else anim->SetColor(kApagado, kApagado, kApagado);
@@ -270,10 +272,10 @@ void Arroyo::AtualizarTorre(const float t) {
         }
     }
 
-    // O aviso do proximo lance: o caminho aparece tracejado e vai se enchendo; o disco sai quando
-    // ele enche.
+    // O aviso do proximo lance: o caminho aparece tracejado e vai se enchendo, as vezes com o disco
+    // anterior ainda no ar; o disco sai quando ele enche.
     const int proximo = vez + 1;
-    if (proximo < lances && mAplicados == proximo) {
+    if (proximo < lances) {
         const float sai = mInicios[static_cast<size_t>(proximo)];
         if (t >= sai - mDegrauDaTorre.aviso) {
             const Lance& l = mPlano.lances[static_cast<size_t>(proximo)];

@@ -12,6 +12,11 @@ namespace Destrutivel {
     /// O tiro do aluno destroi este projetil?
     bool Pode(bool derrubavel, bool blindado, bool abrigo, bool enfeite);
 
+    /// O tiro do aluno para neste projetil (derruba-o, ou some nele)? A bala comum e o enfeite deixam o
+    /// tiro passar - a nao ser o enfeite blindado: a pilha de Hanoi nao machuca o aluno, mas tapa o
+    /// professor de quem se esconde nela.
+    bool Para(bool derrubavel, bool blindado, bool abrigo, bool enfeite);
+
     /// A espessura do contorno, em pixels de tela, e a cor: um vermelho que se
     /// le no fundo escuro sem gritar.
     constexpr int kEspessura = 2;

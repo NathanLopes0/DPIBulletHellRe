@@ -11,7 +11,9 @@
   // Fase 1 - as Torres de Hanoi | gesto: o professor fica em cima do pino para onde a torre vai. O
   // plano de lances sai da semente da luta, com desvios (um lance fora do plano, e o algoritmo
   // recalcula) e erros (um disco maior sobre um menor, que bate e volta pelo mesmo caminho). O perigo
-  // sao os proprios discos, no caminho de um pino ao outro: nenhum tiro sai deles.
+  // sao os proprios discos, no caminho de um pino ao outro: nenhum tiro sai deles. Os caminhos sobem
+  // ate logo abaixo do professor (Hanoi.h): parado, ninguem fica seguro - e as pilhas, que nao
+  // machucam, tapam o tiro de quem se esconde no pe delas.
   "StateOne": {
     "duracao": 20,
     "proximo": "StateTwo",

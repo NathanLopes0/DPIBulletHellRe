@@ -10,6 +10,10 @@ namespace Destrutivel {
         return derrubavel && !blindado && !abrigo && !enfeite;
     }
 
+    bool Para(const bool derrubavel, const bool blindado, const bool abrigo, const bool enfeite) {
+        return (derrubavel || blindado || abrigo) && (!enfeite || blindado);
+    }
+
     std::uint8_t AlfaDaSilhueta(const std::uint8_t a) {
         return a >= kLimiarDaSilhueta ? 255 : 0;
     }
