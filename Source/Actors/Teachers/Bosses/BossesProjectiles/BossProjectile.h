@@ -77,7 +77,7 @@ public:
     [[nodiscard]] bool Blindado() const { return mBlindado; }
 
     /// Este projetil e so um enfeite: nao acerta o aluno, e o tiro do aluno passa por ele, mesmo
-    /// que o tipo seja derrubavel.
+    /// que o tipo seja derrubavel - a nao ser que seja blindado (Destrutivel::Para).
     void DefinirEnfeite(const bool enfeite) { mEnfeite = enfeite; }
     [[nodiscard]] bool Enfeite() const { return mEnfeite; }
 

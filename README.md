@@ -543,17 +543,20 @@ estoura. O exame é o jantar dos filósofos, e o deadlock vira um cerco até o `
 
 ### Arroyo — INF 332
 
-<img src="Documentacao/imagens/prof-arroyo.png" width="480" alt="A prova do Arroyo: as Torres de Hanói, com um disco no ar no caminho dele e as pilhas no chão">
+<img src="Documentacao/imagens/prof-arroyo.png" width="480" alt="A prova do Arroyo: as Torres de Hanói, com o disco 3 no alto de um arco que atravessa o campo e o aluno lançando Dúvidas embaixo do professor">
 
 Projeto e Análise de Algoritmos, e nenhuma luta é igual à outra. A fase 1 são as
 **Torres de Hanói**: três pinos no chão do campo e uma torre de discos. O professor
 resolve a torre como em sala, em 2ⁿ − 1 lances, mas às vezes se distrai: faz um
 lance fora do plano, e o algoritmo recalcula dali, ou tenta pôr um disco maior
-sobre um menor, que bate e volta. Ninguém atira: o perigo é o disco no ar, no
-caminho que ele faz até o lugar dele. Cada lance sorteia o caminho (rente às
-pilhas, alto no campo ou mergulhando no vão entre dois pinos), que aparece
-tracejado um instante antes de o disco sair; os discos parados nas pilhas são
-cenário, e a torre nem sempre fica pronta. Na fase 2, o aluno tem de
+sobre um menor, que bate e volta. Ninguém atira: o perigo é o disco no ar, grande
+e rápido, no caminho que ele faz até o lugar dele. Cada lance sorteia o caminho
+(rente às pilhas, alto no campo, num arco ou rente aos pés do professor), que
+aparece tracejado um instante antes de o disco sair, às vezes com o anterior ainda
+no ar: o campo inteiro é varrido, e quem fica parado embaixo do professor lançando
+Dúvidas leva disco. Os discos parados nas pilhas não machucam, mas tapam a Dúvida
+de quem se esconde no pé da torre, e a torre nem sempre fica pronta. Na fase 2, o
+aluno tem de
 lembrar **uma técnica**, sorteada por luta: o **guloso** (o troco, que cai do alto
 e erra nos sistemas de moedas ruins), a **divisão e conquista** (o quicksort com o
 pivô sorteado, um nível da recursão por linha) ou a **programação dinâmica** (a
@@ -775,7 +778,7 @@ revelação.
 ./build/dpi_tests
 ```
 
-São **1517 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
+São **1519 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
 (a aritmética da nota, as regras de desbloqueio, a navegação da seleção, a
 montagem da personagem, as regras da dupla, o poder do orientador) e também **leem
 os arquivos de `Assets/` de verdade**: um JSON com erro de digitação, um chefe sem

@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 
 namespace Hanoi {
 
@@ -114,6 +113,7 @@ namespace Hanoi {
         Torres t = Inicio(discos, plano.origem);
         int destino = (plano.origem + s.Inteiro(1, kPinos - 1)) % kPinos;
         bool tortoAntes = false;
+        int foraDoTeto = 0;
         Lance anterior;
         for (int i = 0; i < lances; ++i) {
             if (Pronta(t, discos, destino)) destino = (destino + s.Inteiro(1, kPinos - 1)) % kPinos;
@@ -147,9 +147,15 @@ namespace Hanoi {
                 }
                 if (!opcoes.empty()) l = s.Um(opcoes);
             }
-            const float forma = s.Real(0.0f, 1.0f);
-            l.forma = forma < 0.35f ? Forma::Alta : (forma < 0.7f ? Forma::Mergulho : Forma::Rasante);
+            const bool peloProfessor = std::min(l.de, l.para) <= destino && destino <= std::max(l.de, l.para);
+            float forma = s.Real(0.0f, 1.0f);
+            if (peloProfessor && foraDoTeto >= kForaDoTeto) forma = 0.0f;
+            l.forma = forma < kChanceDoTeto                                  ? Forma::Teto
+                    : forma < kChanceDoTeto + kChanceDaAlta                  ? Forma::Alta
+                    : forma < kChanceDoTeto + kChanceDaAlta + kChanceDoArco  ? Forma::Arco
+                                                                             : Forma::Rasante;
             l.folga = s.Real(0.0f, 1.0f);
+            if (peloProfessor) foraDoTeto = l.forma == Forma::Teto ? 0 : foraDoTeto + 1;
             tortoAntes = l.tipo != Tipo::Certo;
             Aplicar(t, l);
             l.completou = l.tipo != Tipo::Erro && Pronta(t, discos, destino);
@@ -180,18 +186,13 @@ namespace Hanoi {
         p.esquerda = x;
         p.largura = largura;
         p.base = y + altura - kChao;
-        p.teto = y + altura * kTeto;
+        p.teto = y + std::min(kTeto, altura / 2.0f);
         p.discos = discos;
         return p;
     }
 
     float Saida(const Palco& p) {
         return p.base - kAlturaDoDisco * static_cast<float>(p.discos) - kFolgaDaSaida;
-    }
-
-    bool CabeNoVao(const int disco, const Palco& p) {
-        const float meioVao = p.largura / static_cast<float>(2 * kPinos) - MeiaLargura(p.discos);
-        return MeiaLargura(disco) + kLarguraDoMergulho + 4.0f <= meioVao;
     }
 
     Rota Tracar(const Torres& t, const Lance& l, const Palco& p) {
@@ -204,24 +205,23 @@ namespace Hanoi {
         const float saida = Saida(p);
         const float folga = std::clamp(l.folga, 0.0f, 1.0f);
 
+        // O mais baixo que o alto e o arco passam; o mais alto e o teto, logo abaixo do professor.
+        const float baixo = std::max(p.teto, saida - kAltaMinima);
+
         std::vector<Vector2> quinas{de};
-        if (l.forma == Forma::Mergulho && std::abs(l.para - l.de) == 1 && CabeNoVao(l.disco, p)) {
-            // Rente as pilhas ate o vao, desce, atravessa o vao la embaixo, sobe e segue.
-            const float meio = (xDe + xPara) / 2.0f;
-            const float lado = xPara > xDe ? 1.0f : -1.0f;
-            const float fundo = p.base - kAlturaDoDisco * (0.5f + 2.0f * (1.0f - folga));
+        if (l.forma == Forma::Arco) {
+            // Sobe ate a saida, faz a parabola por cima de tudo, com o alto no meio, e desce no lugar.
+            const float alto = p.teto + folga * (baixo - p.teto);
             quinas.emplace_back(xDe, saida);
-            quinas.emplace_back(meio - lado * kLarguraDoMergulho, saida);
-            quinas.emplace_back(meio - lado * kLarguraDoMergulho, fundo);
-            quinas.emplace_back(meio + lado * kLarguraDoMergulho, fundo);
-            quinas.emplace_back(meio + lado * kLarguraDoMergulho, saida);
+            for (int k = 1; k < kPassosDoArco; ++k) {
+                const float u = static_cast<float>(k) / static_cast<float>(kPassosDoArco);
+                quinas.emplace_back(xDe + (xPara - xDe) * u, saida - 4.0f * (saida - alto) * u * (1.0f - u));
+            }
             quinas.emplace_back(xPara, saida);
         } else {
-            float y = saida - folga * kSubidaRasante;
-            if (l.forma == Forma::Alta) {
-                const float baixo = saida - kAltaMinima;
-                y = std::min(baixo, baixo + folga * (p.teto - baixo));
-            }
+            float y = saida - (1.0f - folga) * kSubidaRasante;
+            if (l.forma == Forma::Teto) y = p.teto;
+            else if (l.forma == Forma::Alta) y = p.teto + folga * (baixo - p.teto);
             quinas.emplace_back(xDe, y);
             quinas.emplace_back(xPara, y);
         }
@@ -262,9 +262,10 @@ namespace Hanoi {
         if (n != Dificuldade::Nivel::Dificil) return d;
         d.discos = 4;
         d.chanceDeErro = 0.2f;
-        d.porLance = 0.34f;
-        d.velocidade = 950.0f;
-        d.aviso = 0.48f;
+        d.porLance = 0.15f;
+        d.velocidade = 1700.0f;
+        d.aviso = 0.55f;   // o disco 4 pede ate 166 px de lado para sair da frente: 0,55 s a pe
+        d.pausa = 0.15f;
         return d;
     }
 
@@ -290,7 +291,7 @@ namespace Hanoi {
             const Lance& l = p.lances[i];
             inicios.push_back(t);
             const float ida = i < rotas.size() ? Ida(rotas[i], d) : 0.0f;
-            t += Duracao(l, ida) + d.aviso + (l.completou ? kTorrePronta : 0.0f);
+            t += Duracao(l, ida) + d.pausa + (l.completou ? kTorrePronta : 0.0f);
         }
         return inicios;
     }

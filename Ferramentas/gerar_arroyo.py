@@ -55,33 +55,34 @@ def centrado(d, texto, cx, cy, f, cor):
 
 # ---- A fase 1: as Torres de Hanoi --------------------------------------------
 
-DW = 24   # a conta do disco: as contas lado a lado fazem o disco (Hanoi::kLarguraDaConta)
+DW = 36   # a conta do disco: as contas lado a lado fazem o disco (Hanoi::kLarguraDaConta)
 CORES_DOS_DISCOS = [(90, 140, 255), (90, 200, 240), (110, 220, 150), (240, 220, 90), (250, 150, 70), (240, 80, 90)]
 PARTES = ["E", "M", "D", "N"]
 
 
 def conta(parte, disco):
     """Um pedaco do disco 'disco': a ponta esquerda (E), o meio (M), a ponta direita (D) ou o meio
-    com o numero (N). O corpo tem 20 px de altura, centrado no quadro de 24."""
+    com o numero (N). O corpo tem 30 px de altura (as linhas 3 a 32), centrado no quadro de 36
+    (Hanoi::kMeiaAlturaDoCorpo)."""
     im = Image.new("RGBA", (DW, DW), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cor = CORES_DOS_DISCOS[disco - 1]
     claro = tuple(min(255, int(c * 0.6 + 255 * 0.4)) for c in cor)
-    topo, fundo = 2, 21
+    topo, fundo = 3, 32
     if parte == "E":
-        d.rounded_rectangle([1, topo, DW + 6, fundo], radius=7, fill=cor + (255,), outline=TRACO, width=1)
+        d.rounded_rectangle([1, topo, DW + 10, fundo], radius=10, fill=cor + (255,), outline=TRACO, width=2)
     elif parte == "D":
-        d.rounded_rectangle([-7, topo, DW - 2, fundo], radius=7, fill=cor + (255,), outline=TRACO, width=1)
+        d.rounded_rectangle([-11, topo, DW - 2, fundo], radius=10, fill=cor + (255,), outline=TRACO, width=2)
     else:
         d.rectangle([0, topo, DW - 1, fundo], fill=cor + (255,))
-        d.line([(0, topo), (DW - 1, topo)], fill=TRACO)
-        d.line([(0, fundo), (DW - 1, fundo)], fill=TRACO)
+        d.line([(0, topo), (DW - 1, topo)], fill=TRACO, width=2)
+        d.line([(0, fundo - 1), (DW - 1, fundo - 1)], fill=TRACO, width=2)
     # O brilho de cima.
-    x0 = 4 if parte == "E" else 0
-    x1 = DW - 5 if parte == "D" else DW - 1
-    d.line([(x0, topo + 2), (x1, topo + 2)], fill=claro + (255,))
+    x0 = 6 if parte == "E" else 0
+    x1 = DW - 7 if parte == "D" else DW - 1
+    d.line([(x0, topo + 4), (x1, topo + 4)], fill=claro + (255,), width=2)
     if parte == "N":
-        centrado(d, str(disco), DW / 2, (topo + fundo) / 2 + 1, fonte(15, True), TRACO)
+        centrado(d, str(disco), DW / 2, (topo + fundo) / 2 + 1, fonte(22, True), TRACO)
     return im
 
 

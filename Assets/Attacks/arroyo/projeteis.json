@@ -3,8 +3,9 @@
   // Ferramentas/gerar_arroyo.py; as animacoes, de gerar_arroyo.py --animacoes.
 
   // Fase 1 - a conta de um disco da Torre de Hanoi: a ponta esquerda (E), o meio (M), a ponta
-  // direita (D) e o meio com o numero (N), na cor do disco. O disco e uma fileira delas, e machuca.
-  // O colisor e menor que o quadro: o corpo do disco tem 12 px de altura.
+  // direita (D) e o meio com o numero (N), na cor do disco. O disco e uma fileira delas: o do ar
+  // machuca; os das pilhas nao, mas tapam o tiro do aluno. O colisor (o quadro de 36 / 2,3: raio de
+  // 16 px) cobre o corpo do disco, de 30 px de altura.
   "Disco": {
     "sprite": "Teachers/Projectiles/DPIBHArroyoDiscos.png",
     "dados":  "Teachers/Projectiles/DPIBHArroyoDiscos.json",
