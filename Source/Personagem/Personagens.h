@@ -37,8 +37,19 @@ namespace Personagens {
         std::vector<Peca> pecas;
         std::vector<Cor> cores;
 
+        /// O que vale para quem nao escolheu (o visitante, a ficha de antes de a categoria existir):
+        /// o "padrao" do arquivo. Vazio, a primeira peca e a primeira cor. Separado da ordem das
+        /// listas, que e a ordem em que a tela as mostra - as cores vao em ordem de tom, e o padrao
+        /// nao precisa ser a primeira delas.
+        std::string pecaPadrao;
+        std::string corPadrao;
+
         [[nodiscard]] const Peca* PecaPor(const std::string& id) const;
         [[nodiscard]] const Cor*  CorPor(const std::string& id) const;
+        /// O id da peca e o da cor padrao. So chamadas numa categoria com peca e cor (o leitor
+        /// descarta as que ficam sem).
+        [[nodiscard]] const std::string& PecaPadrao() const;
+        [[nodiscard]] const std::string& CorPadrao() const;
     };
 
     /// Camada que todo mundo tem e ninguem escolhe, em cor final.
