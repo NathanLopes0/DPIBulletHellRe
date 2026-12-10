@@ -113,7 +113,6 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Juntos.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
-        Source/Regras/AndaEPara.h
         Source/Regras/PoseDoFerreira.cpp
         Source/Regras/PoseDoFerreira.h
         Source/Regras/Cadeado.cpp
@@ -363,6 +362,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Amarra.h
         Source/Movements/Escada.cpp
         Source/Movements/Escada.h
+        Source/Movements/Conduzido.h
         Source/Attacks/Observer.cpp
         Source/Attacks/Observer.h
         Source/Attacks/Ancora.cpp
@@ -798,7 +798,6 @@ add_executable(dpi_tests
         Source/Regras/Juntos.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
-        Source/Regras/AndaEPara.h
         Source/Regras/PoseDoFerreira.cpp
         Source/Regras/PoseDoFerreira.h
         Source/Regras/Cadeado.cpp
@@ -934,6 +933,7 @@ add_executable(dpi_tests
         Source/Attacks/Amarra.h
         Source/Movements/Escada.cpp
         Source/Movements/Escada.h
+        Source/Movements/Conduzido.h
         Source/Attacks/Observer.cpp
         Source/Attacks/Observer.h
         Source/Attacks/Ancora.cpp

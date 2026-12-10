@@ -21,7 +21,7 @@
 #include "../Source/Attacks/Hanoi.h"
 #include "../Source/Attacks/Paradigmas.h"
 #include "../Source/Attacks/Rainhas.h"
-#include "../Source/Regras/AndaEPara.h"
+#include "../Source/Movements/Conduzido.h"
 
 namespace {
     std::vector<int> DeUmA(const int n) {
@@ -47,43 +47,48 @@ namespace {
 
 // ---- O passo do professor ----
 
-TEST_CASE("AndaEPara: ele vai ate o lugar, fica parado, e so depois atende o pedido de agora") {
-    using namespace AndaEPara;
+TEST_CASE("Conduzido: com parada, ele vai ate o lugar, fica parado, e so depois atende o pedido de agora") {
+    using namespace Conduzido;
     Passo p;
     const float parado = 2.0f;
+    // Sem parada, e o Conduzido de sempre: vai atras do pedido de agora, quadro a quadro.
+    Passo semParada;
+    CHECK(Destino(semParada, Vector2(0.0f, 0.0f), Vector2(900.0f, 0.0f), 0.0f, 0.0f)->x == doctest::Approx(900.0f));
+    CHECK(Destino(semParada, Vector2(10.0f, 0.0f), Vector2(-900.0f, 0.0f), 0.1f, 0.0f)->x == doctest::Approx(-900.0f));
+
     // Sem pedido, fica onde esta.
-    CHECK_FALSE(Atualizar(p, Vector2(0.0f, 0.0f), std::nullopt, 0.0f, parado).has_value());
+    CHECK_FALSE(Destino(p, Vector2(0.0f, 0.0f), std::nullopt, 0.0f, parado).has_value());
 
     // O primeiro pedido, perto: vai direto. No caminho ele nao muda de ideia.
-    auto d = Atualizar(p, Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), 0.0f, parado);
+    auto d = Destino(p, Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), 0.0f, parado);
     REQUIRE(d.has_value());
     CHECK(d->x == doctest::Approx(100.0f));
-    d = Atualizar(p, Vector2(50.0f, 0.0f), Vector2(-200.0f, 0.0f), 0.5f, parado);
+    d = Destino(p, Vector2(50.0f, 0.0f), Vector2(-200.0f, 0.0f), 0.5f, parado);
     CHECK(d->x == doctest::Approx(100.0f));
 
     // Chegou em t = 1: ate t = 3 ele fica, por mais que o pedido mude.
-    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 1.0f, parado);
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 1.0f, parado);
     CHECK(d->x == doctest::Approx(100.0f));
-    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 2.9f, parado);
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 2.9f, parado);
     CHECK(d->x == doctest::Approx(100.0f));
     // Um pedido perto demais nao vale a viagem, nem depois da parada.
-    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(100.0f + kPassoMinimo / 2.0f, 0.0f), 3.1f, parado);
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(100.0f + kPassoMinimo / 2.0f, 0.0f), 3.1f, parado);
     CHECK(d->x == doctest::Approx(100.0f));
     // Um longe vira uma caminhada em trechos iguais: 400 px sao dois de 200.
-    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(500.0f, 0.0f), 3.2f, parado);
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(500.0f, 0.0f), 3.2f, parado);
     CHECK(d->x == doctest::Approx(300.0f));
-    d = Atualizar(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 4.0f, parado);
+    d = Destino(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 4.0f, parado);
     CHECK(d->x == doctest::Approx(300.0f));   // chegou ao fim do trecho: para de novo
-    d = Atualizar(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 6.0f, parado);
+    d = Destino(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 6.0f, parado);
     CHECK(d->x == doctest::Approx(500.0f));
 
     // Sem pedido, o passo recomeca.
-    CHECK_FALSE(Atualizar(p, Vector2(500.0f, 0.0f), std::nullopt, 7.0f, parado).has_value());
+    CHECK_FALSE(Destino(p, Vector2(500.0f, 0.0f), std::nullopt, 7.0f, parado).has_value());
     CHECK_FALSE(p.destino.has_value());
 }
 
-TEST_CASE("AndaEPara: atras de um pedido que pula o tempo todo, ele passa boa parte da fase parado") {
-    using namespace AndaEPara;
+TEST_CASE("Conduzido: com parada, atras de um pedido que pula o tempo todo, ele passa boa parte da fase parado") {
+    using namespace Conduzido;
     // O professor a 190 px/s (o Conduzido do Arroyo), com o pedido pulando pelo campo a cada 0,3 s.
     Variacao::Sorteio s(3u);
     for (const float parado : {2.0f, 1.5f}) {
@@ -98,7 +103,7 @@ TEST_CASE("AndaEPara: atras de um pedido que pula o tempo todo, ele passa boa pa
         for (int q = 0; q < 1200; ++q) {
             const float t = static_cast<float>(q) * dt;
             if (q % 18 == 0) pedido = Vector2(s.Real(60.0f, 1140.0f), 62.0f);
-            const auto destino = Atualizar(p, aqui, pedido, t, parado);
+            const auto destino = Destino(p, aqui, pedido, t, parado);
             REQUIRE(destino.has_value());
             const Vector2 falta = *destino - aqui;
             const float passo = 190.0f * dt;

@@ -97,12 +97,8 @@ float Arroyo::AlturaDoProfessor() const {
     return Campo().y + 62.0f;
 }
 
-float Arroyo::Parado() const {
-    return NivelDeDificuldade() == Dificuldade::Nivel::Dificil ? 1.5f : 2.0f;
-}
-
 std::optional<Vector2> Arroyo::AlvoDoMovimento() const {
-    return mDestino;
+    return mAlvo;
 }
 
 void Arroyo::Desmontar() {
@@ -113,8 +109,6 @@ void Arroyo::Desmontar() {
     mComecou = false;
     if (mLinhas) mLinhas->Limpar();
     mAlvo.reset();
-    mDestino.reset();
-    mPasso = AndaEPara::Passo{};
 }
 
 void Arroyo::AoTerminarABatalha() {
@@ -146,9 +140,6 @@ void Arroyo::OnUpdate(const float deltaTime) {
     else if (fase == Paradigmas::kFase) AtualizarParadigmas(t);
     else if (fase == Rainhas::kFase) AtualizarRainhas(t);
     else if (fase == Caixeiro::kFase) AtualizarCaixeiro(t, deltaTime);
-
-    // A prova pede um lugar a cada quadro; ele vai, fica la um tempo, e so entao vai ao pedido novo.
-    mDestino = AndaEPara::Atualizar(mPasso, GetPosition(), mAlvo, t, Parado());
 }
 
 // ---- Fase 1: as Torres de Hanoi ----

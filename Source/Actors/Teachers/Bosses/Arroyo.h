@@ -17,7 +17,6 @@
 #include "../../../Attacks/Hanoi.h"
 #include "../../../Attacks/Paradigmas.h"
 #include "../../../Attacks/Rainhas.h"
-#include "../../../Regras/AndaEPara.h"
 
 class BossProjectile;
 
@@ -31,8 +30,8 @@ class BossProjectile;
 /// Toda prova se refaz sozinha: o que o Ponto Extra limpa volta no quadro seguinte, porque o que
 /// anda e o algoritmo, e nao os projeteis.
 ///
-/// Ele anda conforme a prova pede, mas devagar e parando (AndaEPara): em cada lugar fica um tempo
-/// parado - a vez de o aluno acerta-lo.
+/// Ele anda conforme a prova pede, mas devagar e parando (o movimento Conduzido com parada, em
+/// fases.json): em cada lugar fica um tempo parado - a vez de o aluno acerta-lo.
 class Arroyo : public Boss {
 public:
     explicit Arroyo(Scene* scene);
@@ -75,12 +74,7 @@ private:
     /// Uma linha grossa: tres lado a lado.
     void Grossa(Vector2 de, Vector2 ate, SDL_Color cor);
 
-    /// Para onde a prova quer o professor (o pedido), e para onde ele de fato vai: ele so troca de
-    /// lugar depois de ficar parado um tempo no anterior.
     std::optional<Vector2> mAlvo;
-    std::optional<Vector2> mDestino;
-    AndaEPara::Passo mPasso;
-    [[nodiscard]] float Parado() const;
     [[nodiscard]] float AlturaDoProfessor() const;
 
     /// A fase da vez ja tirou os sorteios dela? A troca de fase (Desmontar) zera.

@@ -215,9 +215,12 @@ sempre parando no meio de uma das colunas da palavra de bits. A `OndaQuadrada`
 (`a` = amplitude, `b` = velocidade de lado a lado) é o clock dele: em cima no
 nível alto, embaixo no baixo, saltando nas bordas da frequência que o placar da
 fase anuncia (`Relogio::LerFrequencia`; 1 Hz se ele não disser). O `Conduzido`
-(`a` = velocidade) leva o professor aonde ele mesmo diz (`Boss::AlvoDoMovimento`)
-e para lá: é o autômato do Vladimir, que voa de estado em estado conforme a
-palavra que lê.
+(`a` = velocidade, `b` = segundos parado) leva o professor aonde ele mesmo diz
+(`Boss::AlvoDoMovimento`) e para lá: é o autômato do Vladimir, que voa de estado
+em estado conforme a palavra que lê. Com `b` maior que zero ele anda e para: fica
+`b` segundos em cada lugar antes de ir ao pedido seguinte, e anda em trechos de no
+máximo 280 px (`Movements/Conduzido.h`) — é o Arroyo, que vai aonde a prova pede
+mas dá ao aluno a vez de acertá-lo.
 
 > **Um chefe que anda o tempo todo não leva tiro do piloto que persegue.** O
 > tiro leva quase 1 s até o professor; andando uma coluna a cada 0,6 s, o

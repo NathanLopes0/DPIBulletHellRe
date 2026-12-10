@@ -3,7 +3,8 @@
   // (Arroyo.cpp) e na camada pura (Hanoi.h, Paradigmas.h, Rainhas.h, Caixeiro.h); aqui ficam os
   // tiros que ele puxa pelo gatilho, e os nomes que o quadro mostra. Nenhuma fase atira pelo
   // relogio: tudo sai do algoritmo, e cada luta sorteia o algoritmo dela. Ele anda para onde a prova
-  // pede, mas devagar (o "a" de cada fase) e parando um tempo em cada lugar (AndaEPara.h).
+  // pede, mas devagar (o "a" de cada fase) e parando um tempo em cada lugar (o "b": os segundos
+  // parado, Movements/Conduzido.h).
 
   // ==========================================================================
 
@@ -15,7 +16,7 @@
     "duracao": 20,
     "proximo": "StateTwo",
     "anuncio": "Torres de Hanói",
-    "movimento": { "tipo": "Conduzido", "a": 150 },
+    "movimento": { "tipo": "Conduzido", "a": 150, "b": 2.0, "dificil": { "b": 1.5 } },
     "ataques": [
       // Cada conta de um disco: o disco e uma fileira delas, e machuca.
       { "gatilho": "bloco", "estrategia": "WaveAttack", "projetil": "Disco",
@@ -33,7 +34,7 @@
     "duracao": 20,
     "proximo": "StateThree",
     "anuncio": "Paradigmas de projeto",
-    "movimento": { "tipo": "Conduzido", "a": 170 },
+    "movimento": { "tipo": "Conduzido", "a": 170, "b": 2.0, "dificil": { "b": 1.5 } },
     "ataques": [
       // O guloso: a moeda que persegue, e o desperdicio do troco que o guloso errou.
       { "gatilho": "moeda", "estrategia": "WaveAttack", "projetil": "Moeda",
@@ -70,7 +71,7 @@
     "duracao": 20,
     "proximo": "",
     "anuncio": "Backtracking: as rainhas",
-    "movimento": { "tipo": "Conduzido", "a": 190 },
+    "movimento": { "tipo": "Conduzido", "a": 190, "b": 2.0, "dificil": { "b": 1.5 } },
     "ataques": [
       { "gatilho": "rainha", "estrategia": "WaveAttack", "projetil": "Rainha",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
@@ -92,7 +93,7 @@
     "duracao": 20,
     "proximo": "StateOne",
     "anuncio": "NP-difícil: o caixeiro viajante",
-    "movimento": { "tipo": "Conduzido", "a": 190 },
+    "movimento": { "tipo": "Conduzido", "a": 190, "b": 2.0, "dificil": { "b": 1.5 } },
     "ataques": [
       { "gatilho": "cidade", "estrategia": "WaveAttack", "projetil": "Cidade",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },

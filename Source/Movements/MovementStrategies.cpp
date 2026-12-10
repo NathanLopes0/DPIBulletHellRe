@@ -363,9 +363,14 @@ void OndaQuadradaStrategy::Update(Boss* boss, const float deltaTime) {
 
 // Conduzido strategy - vai aonde o professor diz.
 
-ConduzidoStrategy::ConduzidoStrategy(const float velocidade)
-    : mVelocidade(velocidade)
+ConduzidoStrategy::ConduzidoStrategy(const float velocidade, const float parada)
+    : mVelocidade(velocidade), mParada(parada)
 {
+}
+
+void ConduzidoStrategy::Initialize(Boss* /*boss*/) {
+    mRelogio = 0.0f;
+    mPasso = Conduzido::Passo{};
 }
 
 void ConduzidoStrategy::Update(Boss* boss, const float deltaTime) {
@@ -375,7 +380,8 @@ void ConduzidoStrategy::Update(Boss* boss, const float deltaTime) {
     auto rb = boss->GetComponent<RigidBodyComponent>();
     if (!rb) return;
 
-    const auto alvo = boss->AlvoDoMovimento();
+    mRelogio += deltaTime;
+    const auto alvo = Conduzido::Destino(mPasso, boss->GetPosition(), boss->AlvoDoMovimento(), mRelogio, mParada);
 
     if (!alvo || mVelocidade <= 0.0f) {
         rb->SetVelocity(Vector2::Zero);
