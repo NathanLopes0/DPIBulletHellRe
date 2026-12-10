@@ -7,13 +7,26 @@
 #                C++ (um professor acrescentado pela metade falha aqui).
 #   Sanitizers   a mesma suite com AddressSanitizer e UBSan (Ferramentas/qualidade.sh testes):
 #                uso de memoria liberada, estouro, comportamento indefinido.
-#   Batalhas     o jogo rodando sozinho, sem tela e sem som (o modo de simulacao): as 84
-#                batalhas da linha de base (Ferramentas/linha-de-base.sh), comparadas quadro a
-#                quadro com as gravadas em Ferramentas/linha-de-base/, e o portao do piloto
-#                parado (Ferramentas/parado-reprova.sh): ficar parado atirando nao aprova em
-#                professor nenhum.
+#   Batalhas     o jogo rodando sozinho, sem tela e sem som (o modo de simulacao): as batalhas
+#                da linha de base (Ferramentas/linha-de-base.sh), comparadas quadro a quadro com
+#                as gravadas em Ferramentas/linha-de-base/, e o portao do piloto parado
+#                (Ferramentas/parado-reprova.sh): ficar parado atirando nao aprova em professor
+#                nenhum.
 #
-# QUANDO AS BATALHAS FICAM VERMELHAS. Uma refatoracao tem de dar as 84 identicas. Uma mudanca
+# SO AS BATALHAS QUE A MUDANCA PODE TER MEXIDO. As 84 levam meia hora; o
+# Ferramentas/batalhas-afetadas.py le os arquivos que mudaram e escolhe (as regras estao nele):
+# a documentacao e os testes nao rodam batalha nenhuma; a criacao de personagem, as telas e as
+# imagens rodam uma, para ver o jogo abrir e o aluno lutar; um professor roda as dele (as quatro
+# da materia e o TCC com ele); o motor, as regras e a batalha rodam as 84. "Mudou" e contado a
+# partir de:
+#   push na master     o commit de antes do push (as execucoes da master nunca sao canceladas,
+#                      para nenhum push ficar sem teste);
+#   push noutra branch o ponto em que ela saiu da master: a branch inteira, a cada push;
+#   pull request       o ponto em que ele sai da branch de destino.
+# Para rodar as 84 a mao: aba Actions, Testes, "Run workflow" (ja vem marcado "todas"). E todo
+# domingo a master roda as 84, para pegar o que a escolha deixasse passar.
+#
+# QUANDO AS BATALHAS FICAM VERMELHAS. Uma refatoracao tem de dar as batalhas identicas. Uma mudanca
 # de fase ou de balanceamento muda algumas de proposito: o resumo da execucao (a pagina dela, na
 # aba Actions) mostra quais mudaram, com a linha FIM de antes e de agora, e as saidas inteiras
 # ficam nos Artifacts. Se a mudanca era a querida, grave a linha de base nova
@@ -29,11 +42,19 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      todas:
+        description: "Rodar as 84 batalhas (desmarcado: so as que a mudanca mexe)"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "17 6 * * 0"   # domingo, 3h17 em Brasilia: as 84, na master
 
-# Um push novo na mesma branch cancela a execucao que ainda rodava: ela ja nao interessa.
+# Um push novo na mesma branch cancela a execucao que ainda rodava: ela ja nao interessa (a
+# proxima testa a branch inteira de novo). Na master, nao: cada push so testa o que ele trouxe.
 concurrency:
   group: testes-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 permissions:
   contents: read
@@ -88,10 +109,49 @@ jobs:
       PARALELO: 3
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # a historia inteira, para achar o ponto de partida da mudanca
+
+      - name: Escolher as batalhas
+        id: escolha
+        shell: bash
+        env:
+          EVENTO: ${{ github.event_name }}
+          ANTES: ${{ github.event.before }}
+          BASE_DO_PR: ${{ github.event.pull_request.base.sha }}
+          PRINCIPAL: ${{ github.event.repository.default_branch }}
+          REF: ${{ github.ref }}
+          TODAS: ${{ inputs.todas }}
+        run: |
+          base=""
+          case "$EVENTO" in
+            pull_request)
+              base=$(git merge-base "$BASE_DO_PR" HEAD 2>/dev/null) || base="" ;;
+            push)
+              if [ "$REF" = "refs/heads/$PRINCIPAL" ]; then
+                # O commit de antes do push; num push forcado ele pode nem existir mais.
+                git cat-file -e "${ANTES}^{commit}" 2>/dev/null && base="$ANTES"
+              else
+                base=$(git merge-base "origin/$PRINCIPAL" HEAD 2>/dev/null) || base=""
+              fi ;;
+            workflow_dispatch)
+              if [ "$TODAS" = false ]; then
+                base=$(git merge-base "origin/$PRINCIPAL" HEAD 2>/dev/null) || base=""
+                [ "$base" = "$(git rev-parse HEAD)" ] && base="HEAD~1"
+              fi ;;
+          esac
+          mkdir -p saidas
+          if [ -n "$base" ]; then
+            echo "Mudancas desde $(git log -1 --format='%h %s' "$base")"
+            python3 Ferramentas/batalhas-afetadas.py "$base" HEAD --github | tee saidas/escolha.txt
+          else
+            python3 Ferramentas/batalhas-afetadas.py --todas --github | tee saidas/escolha.txt
+          fi
 
       # O driver de video "offscreen" do SDL, o que os scripts usam, precisa do EGL do Mesa para
       # criar o renderizador sem tela.
       - name: Ferramentas
+        if: ${{ steps.escolha.outputs.quantas != '0' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build \
@@ -100,20 +160,23 @@ jobs:
           g++ --version
 
       - name: Compilar
+        if: ${{ steps.escolha.outputs.quantas != '0' }}
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build --target DPIBulletHellRe
 
-      - name: Linha de base (84 batalhas)
+      - name: Linha de base (${{ steps.escolha.outputs.quantas }} batalhas)
         id: linha
+        if: ${{ steps.escolha.outputs.quantas != '0' }}
         shell: bash
+        env:
+          SO: ${{ steps.escolha.outputs.so }}
         run: |
-          mkdir -p saidas
           bash Ferramentas/linha-de-base.sh 2>&1 | tee saidas/linha-de-base.txt
 
       - name: Piloto parado
         id: parado
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.escolha.outputs.parado == 'true' }}
         shell: bash
         run: |
           mkdir -p saidas
@@ -124,9 +187,16 @@ jobs:
         shell: bash
         run: |
           {
+            echo "## Quais batalhas"
+            echo '```'
+            cat saidas/escolha.txt 2>/dev/null || echo "(a escolha nao rodou)"
+            echo '```'
+            echo
             echo "## Linha de base"
-            if [ "${{ steps.linha.outcome }}" = success ]; then
-              echo "As 84 batalhas deram identicas as gravadas."
+            if [ "${{ steps.linha.outcome }}" = skipped ]; then
+              echo "Nenhuma batalha: a mudanca nao mexe no jogo."
+            elif [ "${{ steps.linha.outcome }}" = success ]; then
+              echo "As ${{ steps.escolha.outputs.quantas }} batalhas deram identicas as gravadas."
             else
               echo "Alguma batalha mudou (ou nao terminou). Se a mudanca era a querida, rode"
               echo "\`bash Ferramentas/linha-de-base.sh --atualizar\` e mande a linha de base nova no"
@@ -139,7 +209,7 @@ jobs:
             echo
             echo "## Piloto parado"
             echo '```'
-            cat saidas/piloto-parado.txt 2>/dev/null || echo "(nao rodou)"
+            cat saidas/piloto-parado.txt 2>/dev/null || echo "(nao precisou: nenhum dos dez professores do portao mudou)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

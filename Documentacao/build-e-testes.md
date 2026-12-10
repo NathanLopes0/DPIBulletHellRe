@@ -164,7 +164,7 @@ uma numa máquina Ubuntu 24.04 limpa:
 |---|---|
 | **Suíte (dpi_tests)** | a suíte inteira, no build Release |
 | **Suíte com AddressSanitizer e UBSan** | `bash Ferramentas/qualidade.sh testes` |
-| **Batalhas** | as 84 batalhas da [linha de base](#a-linha-de-base) e o portão do piloto parado, com o jogo rodando sem tela |
+| **Batalhas** | as batalhas da [linha de base](#a-linha-de-base) que a mudança pode ter mexido e, se for o caso, o portão do piloto parado, com o jogo rodando sem tela |
 
 O resultado aparece ao lado de cada commit (o ✓ verde ou o ✗ vermelho) e na
 aba **Actions**. A página de uma execução das Batalhas tem um resumo: quais
@@ -172,9 +172,37 @@ batalhas mudaram, com a linha `FIM` de antes e de agora, e a tabela do piloto
 parado; quando algo falha, as saídas de cada batalha ficam nos *Artifacts*.
 Pela aba Actions também dá para rodar de novo à mão (**Run workflow**).
 
-As duas Suítes levam uns 3 minutos cada; as Batalhas, uns 30 (as 84 batalhas,
-3 por vez, são quase tudo). Um push novo na mesma branch cancela a execução
-anterior, que ainda rodava.
+#### Só as batalhas que a mudança mexe
+
+As 84 batalhas levam uns 30 minutos; por isso as Batalhas não rodam todas a
+cada push. O `Ferramentas/batalhas-afetadas.py` lê os arquivos que mudaram e
+escolhe — vale a regra mais forte entre os arquivos:
+
+| O que mudou | Batalhas | Tempo |
+|---|---|---|
+| documentação, `tests/`, os scripts que geram arte, o `CMakeLists.txt` só acrescentando ou tirando arquivos da lista | nenhuma | segundos |
+| a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | uma (`b0_N_1`), para ver o jogo abrir e o aluno lutar | ~5 min |
+| um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele de orientador (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | ~6 min |
+| uma batalha gravada em `Ferramentas/linha-de-base/` | ela | ~5 min |
+| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake de verdade — e tudo o que não cai acima | as 84 | ~30 min |
+
+Na dúvida, o script escolhe todas: errar para mais só custa tempo. O resumo
+da execução começa pela escolha, arquivo por arquivo, para dar para conferir.
+Para ver a escolha antes do push:
+
+```bash
+python3 Ferramentas/batalhas-afetadas.py origin/master
+```
+
+"Mudou" conta a partir de: num push na master, o commit de antes do push; num
+push noutra branch, o ponto em que ela saiu da master (a branch inteira, a cada
+push); num pull request, o ponto em que ele sai da branch de destino. Um push
+novo numa branch cancela a execução anterior, que ainda rodava; na master não,
+para nenhum push ficar sem teste. As 84 rodam inteiras quando se pede à mão
+(**Run workflow**, que já vem com "todas" marcado) e todo domingo de
+madrugada, na master, para pegar o que a escolha deixasse passar.
+
+As duas Suítes levam uns 3 minutos cada.
 
 > **Uma mudança de fase ou de balanceamento deixa as Batalhas vermelhas de
 > propósito.** É o aviso de que as notas mudaram, e não um erro: confira no
