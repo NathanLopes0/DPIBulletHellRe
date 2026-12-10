@@ -153,7 +153,7 @@ escudo do Hugo, um cadeado da dupla), o balão **murcha e fica cinza**: a pergun
 não foi ouvida e não vale nota.
 
 Alguns projéteis o tiro **destrói**: os workers do Elixir, os agentes do Júlio, os
-blocos da pilha do Salles, os nós da árvore do Arroyo... Todos têm o mesmo sinal,
+blocos da pilha do Salles, as moedas do troco do Arroyo... Todos têm o mesmo sinal,
 um **contorno vermelho** em volta do desenho. Sem contorno, o tiro passa direto.
 
 **O Ponto Extra.** A cada uns 80 acertos no professor cai uma estrela, e quem a
@@ -545,17 +545,23 @@ estoura. O exame é o jantar dos filósofos, e o deadlock vira um cerco até o `
 
 ### Arroyo — INF 332
 
-<img src="Documentacao/imagens/prof-arroyo.png" width="480" alt="A prova do Arroyo: a tabela da programação dinâmica chovendo">
+<img src="Documentacao/imagens/prof-arroyo.png" width="480" alt="A prova do Arroyo: as Torres de Hanói, com o disco 1 no alto do arco e a torre no pino B">
 
-Projeto e Análise de Algoritmos. Na **análise**, a árvore de recursão: T(n) se
-divide em subproblemas até as folhas, cada nó paga o trabalho em tiros, e o placar
-fecha com o Teorema Mestre; dá para **podar a árvore** derrubando os nós. Nos
-**paradigmas**, o troco guloso (que erra nos sistemas ruins), a tabela da
-programação dinâmica (a maior subsequência comum de ALGORITMO e LOGARITMO,
-preenchida em ondas) e o backtracking das seis rainhas. Nos **limites**, a rede de
-ordenação e o **caixeiro viajante**, em que o número de rotas explode. A final é a
-**têmpera simulada**: um enxame de soluções procura o mínimo de uma energia cujo
-vale mais fundo é o aluno, aceitando passos para pior pelo critério de Metropolis.
+Projeto e Análise de Algoritmos, e nenhuma luta é igual à outra. A fase 1 são as
+**Torres de Hanói**: três pinos e uma torre de discos que machucam. O professor
+resolve a torre como em sala, em 2ⁿ − 1 lances, mas às vezes se distrai: faz um
+lance fora do plano, e o algoritmo recalcula dali, ou tenta pôr um disco maior
+sobre um menor, que bate e estoura. O disco no ar pinga, o pouso vem com um leque
+do tamanho dele, e a torre nem sempre fica pronta. Na fase 2, o aluno tem de
+lembrar **uma técnica**, sorteada por luta: o **guloso** (o troco, que cai do alto
+e erra nos sistemas de moedas ruins), a **divisão e conquista** (o quicksort com o
+pivô sorteado, um nível da recursão por linha) ou a **programação dinâmica** (a
+tabela da maior subsequência comum, em ondas). Na fase 3, o **backtracking das N
+rainhas** é o campo inteiro: 6, 7 ou 8 casas de lado, cada rainha atira pelas oito
+direções, e a casa segura encolhe conforme a busca afunda. O exame é o **caixeiro
+viajante**: o vizinho mais próximo monta a rota, o 2-opt a descruza troca a troca,
+e no ótimo local um cliente se muda ou chega um novo, enquanto os caixeiros correm
+a rota da vez.
 
 ### Goulart — INF 451
 
@@ -767,7 +773,7 @@ revelação.
 ./build/dpi_tests
 ```
 
-São **1516 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
+São **1521 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
 (a aritmética da nota, as regras de desbloqueio, a navegação da seleção, a
 montagem da personagem, as regras da dupla, o poder do orientador) e também **leem
 os arquivos de `Assets/` de verdade**: um JSON com erro de digitação, um chefe sem

@@ -2,18 +2,31 @@
   // Os projeteis do Arroyo (INF 332 - Projeto e Analise de Algoritmos). As folhas saem de
   // Ferramentas/gerar_arroyo.py; as animacoes, de gerar_arroyo.py --animacoes.
 
-  // Fase 1 - o no da arvore de recursao, com o tamanho do subproblema escrito. O tiro do aluno o
-  // derruba, e o no que cai leva a subarvore junto: podar a arvore.
-  "No": {
-    "sprite": "Teachers/Projectiles/DPIBHArroyoNos.png",
-    "dados":  "Teachers/Projectiles/DPIBHArroyoNos.json",
-    "animacoes": { "N": [0], "N2": [1], "N4": [2], "N3": [3], "Um": [4] },
-    "animacaoInicial": "N",
+  // Fase 1 - a conta de um disco da Torre de Hanoi: a ponta esquerda (E), o meio (M), a ponta
+  // direita (D) e o meio com o numero (N), na cor do disco. O disco e uma fileira delas, e machuca.
+  // O colisor e menor que o quadro: o corpo do disco tem 12 px de altura.
+  "Disco": {
+    "sprite": "Teachers/Projectiles/DPIBHArroyoDiscos.png",
+    "dados":  "Teachers/Projectiles/DPIBHArroyoDiscos.json",
+    "animacoes": { "E1": [0], "M1": [1], "D1": [2], "N1": [3], "E2": [4], "M2": [5], "D2": [6], "N2": [7],
+                   "E3": [8], "M3": [9], "D3": [10], "N3": [11], "E4": [12], "M4": [13], "D4": [14], "N4": [15],
+                   "E5": [16], "M5": [17], "D5": [18], "N5": [19], "E6": [20], "M6": [21], "D6": [22], "N6": [23] },
+    "animacaoInicial": "M1",
     "ordemDeDesenho": 91,
-    "derrubavel": true
+    "colisorDivisor": 2.3
   },
 
-  // O trabalho f(n) que cada no paga ao se dividir, e o de cada folha.
+  // O nome do pino (enfeite).
+  "Pino": {
+    "sprite": "Teachers/Projectiles/DPIBHArroyoPinos.png",
+    "dados":  "Teachers/Projectiles/DPIBHArroyoPinos.json",
+    "animacoes": { "PA": [0], "PB": [1], "PC": [2] },
+    "animacaoInicial": "PA",
+    "ordemDeDesenho": 84
+  },
+
+  // O tiro de sempre: o pouso do disco, o estouro do erro, as comparacoes do pivo, a visita do
+  // caixeiro.
   "Trabalho": {
     "sprite": "Teachers/Projectiles/DPIBHArroyoTrabalho.png",
     "dados":  "Teachers/Projectiles/DPIBHArroyoTrabalho.json",
@@ -22,17 +35,27 @@
     "ordemDeDesenho": 90
   },
 
-  // Fase 2 - a moeda do troco guloso: persegue o aluno, e a maior e a maior.
+  // Fase 2, o guloso - a moeda do troco: persegue o aluno, e a maior e a maior.
   "Moeda": {
     "sprite": "Teachers/Projectiles/DPIBHArroyoMoedas.png",
     "dados":  "Teachers/Projectiles/DPIBHArroyoMoedas.json",
-    "animacoes": { "M100": [0], "M50": [1], "M25": [2], "M10": [3], "M5": [4], "M4": [5], "M3": [6], "M1": [7] },
+    "animacoes": { "M100": [0], "M50": [1], "M25": [2], "M10": [3], "M9": [4], "M6": [5], "M5": [6], "M4": [7],
+                   "M3": [8], "M1": [9] },
     "animacaoInicial": "M100",
     "ordemDeDesenho": 91,
     "derrubavel": true
   },
 
-  // A casa da tabela da programacao dinamica (enfeite): o valor calculado, ou o que casou.
+  // Fase 2, a divisao e conquista - o valor do vetor do quicksort, do frio (1) ao quente (8).
+  "Valor": {
+    "sprite": "Teachers/Projectiles/DPIBHArroyoValores.png",
+    "dados":  "Teachers/Projectiles/DPIBHArroyoValores.json",
+    "animacoes": { "V1": [0], "V2": [1], "V3": [2], "V4": [3], "V5": [4], "V6": [5], "V7": [6], "V8": [7] },
+    "animacaoInicial": "V1",
+    "ordemDeDesenho": 91
+  },
+
+  // Fase 2, a programacao dinamica - a casa da tabela (enfeite): o valor calculado, ou o que casou.
   "Celula": {
     "sprite": "Teachers/Projectiles/DPIBHArroyoCelulas.png",
     "dados":  "Teachers/Projectiles/DPIBHArroyoCelulas.json",
@@ -43,7 +66,7 @@
     "ordemDeDesenho": 86
   },
 
-  // A chuva da tabela.
+  // A gota: a chuva da tabela, o pingo do disco no ar e a queda de quem chegou ao lugar.
   "Gota": {
     "sprite": "Teachers/Projectiles/DPIBHArroyoGota.png",
     "dados":  "Teachers/Projectiles/DPIBHArroyoGota.json",
@@ -52,7 +75,7 @@
     "ordemDeDesenho": 90
   },
 
-  // A rainha do backtracking (enfeite) e o tiro dela.
+  // Fase 3 - a rainha do backtracking (enfeite) e o tiro dela.
   "Rainha": {
     "sprite": "Teachers/Projectiles/DPIBHArroyoRainha.png",
     "dados":  "Teachers/Projectiles/DPIBHArroyoRainha.json",
@@ -68,16 +91,7 @@
     "ordemDeDesenho": 91
   },
 
-  // Fase 3 - o valor que desce a rede de ordenacao, do frio (1) ao quente (6).
-  "Valor": {
-    "sprite": "Teachers/Projectiles/DPIBHArroyoValores.png",
-    "dados":  "Teachers/Projectiles/DPIBHArroyoValores.json",
-    "animacoes": { "V1": [0], "V2": [1], "V3": [2], "V4": [3], "V5": [4], "V6": [5] },
-    "animacaoInicial": "V1",
-    "ordemDeDesenho": 91
-  },
-
-  // A cidade do caixeiro (enfeite) e o caixeiro que corre a rota.
+  // O exame - a cidade do caixeiro (enfeite) e o caixeiro que corre a rota, que machuca.
   "Cidade": {
     "sprite": "Teachers/Projectiles/DPIBHArroyoCidades.png",
     "dados":  "Teachers/Projectiles/DPIBHArroyoCidades.json",
@@ -91,21 +105,5 @@
     "animacoes": { "Caixeiro": [0] },
     "animacaoInicial": "Caixeiro",
     "ordemDeDesenho": 92
-  },
-
-  // A repescagem - a solucao da tempera, da quente (Q4) a fria (Q1), e o otimo local (enfeite).
-  "Solucao": {
-    "sprite": "Teachers/Projectiles/DPIBHArroyoSolucoes.png",
-    "dados":  "Teachers/Projectiles/DPIBHArroyoSolucoes.json",
-    "animacoes": { "Q4": [0], "Q3": [1], "Q2": [2], "Q1": [3] },
-    "animacaoInicial": "Q4",
-    "ordemDeDesenho": 91
-  },
-  "Vale": {
-    "sprite": "Teachers/Projectiles/DPIBHArroyoVale.png",
-    "dados":  "Teachers/Projectiles/DPIBHArroyoVale.json",
-    "animacoes": { "Vale": [0] },
-    "animacaoInicial": "Vale",
-    "ordemDeDesenho": 84
   }
 }

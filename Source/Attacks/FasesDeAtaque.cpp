@@ -61,11 +61,11 @@ namespace {
                                                 "garfo", "garfada", "espera", "envelope", "processar", "encontro",
                                                 "token", "bala", "estilhaco",
                                                 "lexema", "arvore", "reduzir", "emitir", "store",
-                                                // O Arroyo: a arvore de recursao, os paradigmas, a rede, o
-                                                // caixeiro e a tempera.
-                                                "trabalho", "folha", "moeda", "chuva", "casou", "rainha",
-                                                "ataque", "solucao", "cidade", "caixeiro", "visita", "rota",
-                                                "vale", "congelou",
+                                                // O Arroyo: as Torres de Hanoi, a tecnica sorteada, as
+                                                // rainhas e o caixeiro viajante (os outros nomes dele sao
+                                                // de outros professores tambem).
+                                                "moeda", "chuva", "casou", "rainha", "ataque", "solucao",
+                                                "cidade", "caixeiro", "visita", "rota",
                                                 // O Goulart: o escalonador, a paginacao, o disco e a
                                                 // nuvem.
                                                 "processo", "instrucao", "moldura", "entrada", "acesso",
@@ -73,7 +73,7 @@ namespace {
                                                 "trap", "emulacao",
                                                 // A Maria Lucia refeita: a cascata, o Scrum, o Observer, o
                                                 // Decorator e o lobisomem.
-                                                "queda", "custo", "estouro", "historia", "titulo", "entrega",
+                                                "queda", "custo", "estouro", "historia", "titulo", "entrega", "trabalho",
                                                 "daily", "inscrever", "componente", "dividida", "lobisomem",
                                                 "uivo",
                                                 // O Daniel: a coleta, as k-medias e o overfitting.

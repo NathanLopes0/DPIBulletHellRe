@@ -6,35 +6,52 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 #include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
-#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "BossesProjectiles/BossProjectile.h"
+
+namespace {
+    /// Comeca e termina devagar: o passo que o olho acompanha.
+    float Suave(const float u) {
+        const float v = std::clamp(u, 0.0f, 1.0f);
+        return v * v * (3.0f - 2.0f * v);
+    }
+
+    Vector2 Entre(const Vector2& a, const Vector2& b, const float u) {
+        return a + (b - a) * u;
+    }
+}
 
 Arroyo::Arroyo(Scene* scene) : Boss(scene) {
 }
 
 void Arroyo::SortearALuta() {
     mLutaSorteada = true;
-    Variacao::Sorteio arvore = SorteioDaFase(Recorrencia::kFase);
-    mOrdemDasRecorrencias = Recorrencia::Sortear(arvore);
-    mSorteio = SorteioDaFase(Intratavel::kFase);
     const Dificuldade::Nivel n = NivelDeDificuldade();
-    mDegrauDaArvore = Recorrencia::DegrauDo(n);
+    mDegrauDaTorre = Hanoi::DegrauDo(n);
     mDegrauDosParadigmas = Paradigmas::DegrauDo(n);
-    mDegrauDoIntratavel = Intratavel::DegrauDo(n);
-    mDegrauDaTempera = Tempera::DegrauDo(n);
+    mDegrauDasRainhas = Rainhas::DegrauDo(n);
+    mDegrauDoCaixeiro = Caixeiro::DegrauDo(n);
 
-    // O placar de cada rodada da arvore: a recorrencia sorteada.
-    auto etapas = EtapasDa(Recorrencia::kFase);
-    for (size_t r = 0; r < etapas.size() && r < mOrdemDasRecorrencias.size(); ++r) {
-        etapas[r].second = Recorrencia::Placar(Recorrencia::Casos()[static_cast<size_t>(mOrdemDasRecorrencias[r])], false);
-    }
-    RegistrarEtapas(Recorrencia::kFase, etapas);
+    // A tecnica e o tabuleiro sao da luta, e o quadro os mostra desde o comeco da fase.
+    Variacao::Sorteio tecnica = SorteioDaFase(std::string(Paradigmas::kFase) + "#tecnica");
+    mTecnica = Paradigmas::Sortear(tecnica);
+    Variacao::Sorteio tabuleiro = SorteioDaFase(std::string(Rainhas::kFase) + "#tamanho");
+    mTamanho = Rainhas::SortearTamanho(tabuleiro);
+
+    const std::string daTecnica = Paradigmas::Titulo(mTecnica);
+    RegistrarAnuncio(Paradigmas::kFase, daTecnica);
+    RegistrarTitulo(Paradigmas::kFase, daTecnica);
+    const std::string dasRainhas = "Backtracking: " + std::to_string(mTamanho) + " rainhas";
+    RegistrarAnuncio(Rainhas::kFase, dasRainhas);
+    RegistrarTitulo(Rainhas::kFase, dasRainhas);
+}
+
+Variacao::Sorteio Arroyo::SorteioDaVez(const char* fase) const {
+    return SorteioDaFase(std::string(fase) + "#" + std::to_string(mVez));
 }
 
 // ---- O que as fases dividem ----
@@ -63,17 +80,33 @@ float Arroyo::AnguloAteOAluno(const Vector2 de) const {
     return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
+void Arroyo::LequeNoAluno(const char* gatilho, const Vector2 de, const int quantos) {
+    if (quantos <= 0) return;
+    DispararEm(gatilho, de, quantos, AnguloAteOAluno(de), std::min(110.0f, 15.0f * static_cast<float>(quantos - 1)));
+}
+
+void Arroyo::Grossa(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
+    const Vector2 d = ate - de;
+    const Vector2 lado = std::fabs(d.x) > std::fabs(d.y) ? Vector2(0.0f, 1.0f) : Vector2(1.0f, 0.0f);
+    Linha(de, ate, cor);
+    Linha(de + lado, ate + lado, cor);
+    Linha(de - lado, ate - lado, cor);
+}
+
+float Arroyo::AlturaDoProfessor() const {
+    return Campo().y + 62.0f;
+}
+
 std::optional<Vector2> Arroyo::AlvoDoMovimento() const {
     return mAlvo;
 }
 
 void Arroyo::Desmontar() {
-    for (No& n : mNos) Matar(n.p);
-    mNos.clear();
-    mRodada = -1;
+    DesmontarTorre();
     DesmontarParadigmas();
-    DesmontarIntratavel();
-    DesmontarTempera();
+    DesmontarRainhas();
+    DesmontarCaixeiro();
+    mComecou = false;
     if (mLinhas) mLinhas->Limpar();
     mAlvo.reset();
 }
@@ -92,6 +125,8 @@ void Arroyo::OnUpdate(const float deltaTime) {
     const float t = fsm ? fsm->GetStateTime() : 0.0f;
     if (fase != mFase) {
         Desmontar();
+        // A volta depois do exame: as provas recomecam, com outros sorteios.
+        if (fase == Hanoi::kFase && !mFase.empty()) ++mVez;
         mFase = fase;
     }
     if (!mLinhas && mScene) {
@@ -101,514 +136,689 @@ void Arroyo::OnUpdate(const float deltaTime) {
     }
     if (mLinhas) mLinhas->Limpar();
 
-    if (fase == Recorrencia::kFase) AtualizarArvore(t);
+    if (fase == Hanoi::kFase) AtualizarTorre(t);
     else if (fase == Paradigmas::kFase) AtualizarParadigmas(t);
-    else if (fase == Intratavel::kFase) AtualizarIntratavel(t);
-    else if (fase == Tempera::kFase) AtualizarTempera(t, deltaTime);
+    else if (fase == Rainhas::kFase) AtualizarRainhas(t);
+    else if (fase == Caixeiro::kFase) AtualizarCaixeiro(t, deltaTime);
 }
 
-// ---- Fase 1: a arvore de recursao ----
+// ---- Fase 1: as Torres de Hanoi ----
 
-void Arroyo::AtualizarArvore(const float t) {
-    using namespace Recorrencia;
-    if (mOrdemDasRecorrencias.empty()) return;
-    const int rodada = std::min(kRodadas - 1, static_cast<int>(t / kDuracaoDaRodada));
-    if (rodada != mRodada) {
-        mRodada = rodada;
-        mRaizSaiu = false;
-        mArvorePronta = false;
-    }
-    const Caso& caso = Casos()[static_cast<size_t>(mOrdemDasRecorrencias[static_cast<size_t>(rodada)])];
-    const float inicio = static_cast<float>(rodada) * kDuracaoDaRodada;
+float Arroyo::XDoPino(const int pino) const {
+    const SDL_FRect c = Campo();
+    return Hanoi::XDoPino(pino, c.x, c.w);
+}
 
-    // O que o aluno derrubou (ou o Ponto Extra limpou) sai antes de qualquer no nascer: o projetil
-    // morto volta ao pool, e o que nasce agora pode ser ele.
-    mNos.erase(std::remove_if(mNos.begin(), mNos.end(), [](const No& n) { return !Vivo(n.p); }), mNos.end());
+float Arroyo::BaseDaTorre() const {
+    const SDL_FRect c = Campo();
+    return c.y + c.h * 0.56f;
+}
 
-    if (!mRaizSaiu && t - inicio >= 0.15f) {
-        mRaizSaiu = true;
-        const Vector2 onde = GetPosition() + Vector2(0.0f, 46.0f);
-        Vector2 rumo(0.0f, 1.0f);
-        ApontarParaOAluno(onde, rumo);
-        rumo = rumo * mDegrauDaArvore.velocidade;
-        if (BossProjectile* raiz = Um(kGatilhoDoNo, onde, Recorrencia::Cara(caso, 0), 1.3f, rumo)) {
-            raiz->DefinirResistencia(Resistencia(0));
-            mNos.push_back(No{raiz, 0, t, rumo, onde});
-        }
-    }
+float Arroyo::TopoDoArco() const {
+    return Campo().y + 150.0f;
+}
 
-    // Cada no, na hora dele, paga o trabalho e se divide - ou, folha, paga o Θ(1) e acaba.
-    std::vector<No> seguem;
-    for (No& n : mNos) {
-        if (t - n.nasceu < mDegrauDaArvore.porNivel) {
-            seguem.push_back(n);
+Vector2 Arroyo::EmRepouso(const int disco) const {
+    const int pino = Hanoi::PinoDo(mTorres, disco);
+    if (pino < 0) return Vector2(XDoPino(1), BaseDaTorre());
+    const auto& pilha = mTorres[static_cast<size_t>(pino)];
+    const auto altura = static_cast<int>(std::find(pilha.begin(), pilha.end(), disco) - pilha.begin());
+    return Vector2(XDoPino(pino), Hanoi::YNaAltura(altura, BaseDaTorre()));
+}
+
+void Arroyo::PorODisco(const int disco, const Vector2 centro) {
+    if (disco < 1 || disco > static_cast<int>(mContas.size())) return;
+    auto& contas = mContas[static_cast<size_t>(disco - 1)];
+    contas.resize(static_cast<size_t>(Hanoi::Contas(disco)), nullptr);
+    const std::string cor = std::to_string(disco);
+    for (int j = 0; j < Hanoi::Contas(disco); ++j) {
+        const Vector2 onde(Hanoi::XDaConta(j, disco, centro.x), centro.y);
+        BossProjectile*& conta = contas[static_cast<size_t>(j)];
+        if (Vivo(conta)) {
+            conta->SetPosition(onde);
             continue;
         }
-        const Vector2 onde = n.p->GetPosition();
-        Vector2 rumo = n.rumo;
-        if (rumo.LengthSq() < 1.0f) rumo = Vector2(0.0f, mDegrauDaArvore.velocidade);
-        n.p->Kill();
-        if (n.nivel >= Niveis(caso)) {
-            DispararEm(kGatilhoDaFolha, onde, 1, AnguloAteOAluno(onde));
-            continue;
-        }
-        const int trabalho = Trabalho(caso, n.nivel);
-        DispararEm(kGatilhoDoTrabalho, onde, trabalho, AnguloAteOAluno(onde),
-                   std::min(110.0f, 14.0f * static_cast<float>(trabalho - 1)), mDegrauDaArvore.doTrabalho);
-        const float base = Math::Atan2(rumo.y, rumo.x);
-        const float rapidez = rumo.Length();
-        for (const float desvio : Desvios(caso.a)) {
-            const float a = base + Math::ToRadians(desvio);
-            const float escala = n.nivel + 1 >= Niveis(caso) ? 0.85f : 1.05f;
-            const Vector2 v(Math::Cos(a) * rapidez, Math::Sin(a) * rapidez);
-            BossProjectile* filho = Um(kGatilhoDoNo, onde, Recorrencia::Cara(caso, n.nivel + 1), escala, v);
-            if (!filho) continue;
-            filho->DefinirResistencia(Resistencia(n.nivel + 1));
-            seguem.push_back(No{filho, n.nivel + 1, t, v, onde});
-        }
-    }
-    mNos = std::move(seguem);
-
-    // A arvore na tela: de onde cada no saiu ate onde ele esta.
-    for (const No& n : mNos) Linha(n.origem, n.p->GetPosition(), kAresta);
-
-    // Toda a arvore resolvida (ou podada): o Teorema Mestre entra no placar.
-    if (mRaizSaiu && mNos.empty() && !mArvorePronta) {
-        mArvorePronta = true;
+        // As pontas arredondadas, o numero no meio: o disco se le como um disco.
+        const char* parte = j == 0 ? "E" : (j == 2 * disco ? "D" : (j == disco ? "N" : "M"));
+        conta = Um(Hanoi::kGatilhoDaConta, onde, parte + cor);
     }
 }
 
-// ---- Fase 2: os paradigmas ----
-
-Vector2 Arroyo::CentroDoTabuleiro() const {
-    const SDL_FRect c = Campo();
-    return Vector2(c.x + c.w / 2.0f, c.y + c.h * 0.56f);
+void Arroyo::DesmontarTorre() {
+    for (auto& contas : mContas) MatarTodos(contas);
+    mContas.clear();
+    for (BossProjectile*& p : mRotulos) Matar(p);
+    mPlano = Hanoi::Plano{};
+    mInicios.clear();
+    mAplicados = 0;
+    mBateu = false;
+    mProximaGota = 0.0f;
 }
 
-float Arroyo::TopoDaTabela() const {
-    const SDL_FRect c = Campo();
-    return c.y + 122.0f;
+void Arroyo::AtualizarTorre(const float t) {
+    using namespace Hanoi;
+    if (!mComecou) {
+        mComecou = true;
+        Variacao::Sorteio plano = SorteioDaVez(kFase);
+        mPlano = Planejar(plano, mDegrauDaTorre.discos, mDegrauDaTorre.chanceDeErro, 64);
+        mInicios = Inicios(mPlano, mDegrauDaTorre);
+        mSorteioDasGotas = SorteioDaVez("StateOne#gotas");
+        mTorres = Inicio(mPlano.discos, mPlano.origem);
+        mAplicados = 0;
+        mBateu = false;
+        mContas.assign(static_cast<size_t>(mPlano.discos), {});
+    }
+    const SDL_FRect campo = Campo();
+    const float base = BaseDaTorre();
+    const float topo = TopoDoArco();
+
+    // O lance da vez e o ultimo que ja comecou; os de antes que ninguem viu pousar entram nas torres.
+    int vez = -1;
+    while (vez + 1 < static_cast<int>(mInicios.size()) && mInicios[static_cast<size_t>(vez + 1)] <= t) ++vez;
+    while (mAplicados < vez) {
+        Aplicar(mTorres, mPlano.lances[static_cast<size_t>(mAplicados)]);
+        ++mAplicados;
+        mBateu = false;
+    }
+
+    int noAr = 0;
+    Vector2 ondeNoAr;
+    if (vez >= 0 && mAplicados == vez) {
+        const Lance& l = mPlano.lances[static_cast<size_t>(vez)];
+        const float inicio = mInicios[static_cast<size_t>(vez)];
+        const float u = (t - inicio) / Duracao(l, mDegrauDaTorre);
+        const auto& origem = mTorres[static_cast<size_t>(l.de)];
+        const Vector2 de(XDoPino(l.de), YNaAltura(static_cast<int>(origem.size()) - 1, base));
+        const Vector2 para(XDoPino(l.para), YNaAltura(static_cast<int>(mTorres[static_cast<size_t>(l.para)].size()), base));
+        if (u >= 1.0f) {
+            // Pousou: o lance se paga com um leque do tamanho do disco. A torre pronta comemora.
+            if (l.tipo != Tipo::Erro) LequeNoAluno(kGatilhoDoPouso, para, TirosNoPouso(l.disco));
+            Aplicar(mTorres, l);
+            ++mAplicados;
+            mBateu = false;
+            if (l.completou) {
+                for (int d = 1; d <= mPlano.discos; ++d) DispararEm(kGatilhoDaTorre, EmRepouso(d));
+            }
+        } else {
+            noAr = l.disco;
+            if (l.tipo == Tipo::Erro) {
+                // O disco maior sobre o menor: bate, estoura e volta para onde estava.
+                if (u < kBatida) {
+                    ondeNoAr = NoArco(de, para, topo, u / kBatida);
+                } else {
+                    if (!mBateu) {
+                        mBateu = true;
+                        DispararEm(kGatilhoDoTombo, para);
+                    }
+                    ondeNoAr = NoArco(para, de, topo, (u - kBatida) / (1.0f - kBatida));
+                }
+            } else {
+                ondeNoAr = NoArco(de, para, topo, u);
+            }
+            // No ar, o disco pinga de uma conta qualquer.
+            if (mProximaGota < inicio) mProximaGota = inicio + mDegrauDaTorre.entreGotas;
+            while (t >= mProximaGota) {
+                mProximaGota += mDegrauDaTorre.entreGotas;
+                const int j = mSorteioDasGotas.Inteiro(0, Contas(l.disco) - 1);
+                DispararEm(kGatilhoDaGota, Vector2(XDaConta(j, l.disco, ondeNoAr.x), ondeNoAr.y + 8.0f));
+            }
+            // O caminho do lance, desenhado: para onde o disco vai.
+            const SDL_Color cor = l.tipo == Tipo::Erro ? kArcoErrado : kArcoCerto;
+            Vector2 antes = de;
+            for (int k = 1; k <= 16; ++k) {
+                const Vector2 agora = NoArco(de, para, topo, static_cast<float>(k) / 16.0f);
+                Linha(antes, agora, cor);
+                antes = agora;
+            }
+        }
+    }
+
+    // Os pinos, as bases e o nome de cada pino.
+    const float alturaDoPino = kAlturaDoDisco * static_cast<float>(mPlano.discos + 1) + 14.0f;
+    for (int p = 0; p < kPinos; ++p) {
+        const float x = XDoPino(p);
+        Grossa(Vector2(x, base), Vector2(x, base - alturaDoPino), kPino);
+        Grossa(Vector2(x - 105.0f, base + 2.0f), Vector2(x + 105.0f, base + 2.0f), kPino);
+        BossProjectile*& rotulo = mRotulos[static_cast<size_t>(p)];
+        if (!Vivo(rotulo)) {
+            rotulo = Um(kGatilhoDoPino, Vector2(x, base + 24.0f), "P" + NomeDoPino(p));
+            if (rotulo) rotulo->DefinirEnfeite(true);
+        }
+    }
+
+    // Os discos: o do lance no ar, e os outros nas pilhas.
+    for (int d = 1; d <= mPlano.discos; ++d) PorODisco(d, d == noAr ? ondeNoAr : EmRepouso(d));
+
+    // O professor leva o disco; entre um lance e outro, espera em cima do pino do proximo.
+    float x = campo.x + campo.w / 2.0f;
+    if (noAr != 0) x = ondeNoAr.x;
+    else if (vez + 1 < static_cast<int>(mPlano.lances.size())) x = XDoPino(mPlano.lances[static_cast<size_t>(vez + 1)].de);
+    mAlvo = Vector2(x, AlturaDoProfessor());
 }
+
+// ---- Fase 2: a tecnica sorteada ----
 
 void Arroyo::DesmontarParadigmas() {
-    for (BossProjectile*& p : mCasas) Matar(p);
+    for (BossProjectile*& p : mElementos) Matar(p);
+    for (auto& linha : mCasas) MatarTodos(linha);
     mCasas.clear();
-    for (BossProjectile*& p : mRainhas) Matar(p);
-    mEtapaDosParadigmas = -1;
     mTrocoDaVez = -1;
+    mMoedas.clear();
+    mInicioDaOrdenacao = -1.0f;
+    mNivelDaVez = -1;
+    mTabelaDaVez = -1;
+    mOrdemDosPares.clear();
+    mLugarDaTabela = -1;
 }
 
 void Arroyo::AtualizarParadigmas(const float t) {
+    if (!mComecou) {
+        mComecou = true;
+        mSorteioDosParadigmas = SorteioDaVez(Paradigmas::kFase);
+    }
+    switch (mTecnica) {
+        case Paradigmas::Tecnica::Guloso: AtualizarGuloso(t); break;
+        case Paradigmas::Tecnica::DivisaoEConquista: AtualizarQuicksort(t); break;
+        case Paradigmas::Tecnica::Dinamica: AtualizarTabela(t); break;
+    }
+}
+
+void Arroyo::AtualizarGuloso(const float t) {
     using namespace Paradigmas;
     const SDL_FRect campo = Campo();
-    const int etapa = EtapaNoTempo(t);
-    if (etapa != mEtapaDosParadigmas) {
-        DesmontarParadigmas();
-        mEtapaDosParadigmas = etapa;
-        if (etapa == 1) {
-            mTabela = Tabela(kPalavraA, kPalavraB);
-            mOndas = Ondas(static_cast<int>(std::string(kPalavraA).size()), static_cast<int>(std::string(kPalavraB).size()));
-            mOndaDaVez = 0;
-            mProximaOnda = kInicio[1] + 0.35f;
-            mTabelaPronta = false;
-            mXDaOnda = campo.x + campo.w / 2.0f;
-        } else if (etapa == 2) {
-            mBusca = Busca(kRainhas);
-            mPassoDaVez = 0;
-            mProximoPasso = kInicio[2] + 0.35f;
-            mSolucaoAtirou = false;
-        }
+    const int vez = std::min(kTrocos - 1, static_cast<int>(t / kDuracaoDoTroco));
+    if (vez != mTrocoDaVez) {
+        mTrocoDaVez = vez;
+        mTroco = SortearTroco(mSorteioDosParadigmas, vez);
+        mMoedas = Guloso(mTroco);
+        mMoedaDaVez = 0;
+        mProximaMoeda = static_cast<float>(vez) * kDuracaoDoTroco + kPrimeiraMoeda;
+        mDesperdicioPago = false;
     }
+    // O professor tambem e guloso: vai sempre para o melhor agora, em cima do aluno.
+    const Vector2 aluno = PosicaoDoAluno();
+    mAlvo = Vector2(std::clamp(aluno.x, campo.x + 80.0f, campo.x + campo.w - 80.0f), AlturaDoProfessor());
 
-    if (etapa == 0) {
-        // O guloso: tres trocos, cada um com as moedas da maior para a menor.
-        const int troco = std::min(static_cast<int>(Trocos().size()) - 1, static_cast<int>(t / kDuracaoDoTroco));
-        if (troco != mTrocoDaVez) {
-            mTrocoDaVez = troco;
-            mMoedas = Guloso(Trocos()[static_cast<size_t>(troco)]);
-            mMoedaDaVez = 0;
-            mProximaMoeda = static_cast<float>(troco) * kDuracaoDoTroco + 0.25f;
-        }
-        const float lado = (mTrocoDaVez % 2 == 0) ? -1.0f : 1.0f;
-        mAlvo = Vector2(campo.x + campo.w / 2.0f + lado * campo.w * 0.22f, campo.y + 70.0f);
-        if (mMoedaDaVez < mMoedas.size() && t >= mProximaMoeda) {
-            const int valor = mMoedas[mMoedaDaVez++];
-            mProximaMoeda += kEntreMoedas;
-            const Vector2 onde = GetPosition() + Vector2(0.0f, 40.0f);
-            // A moeda grande e lenta; as pequenas, ligeiras.
-            const float rapidez = mDegrauDosParadigmas.velocidadeDaMoeda * (valor >= 50 ? 0.8f : 1.0f);
-            for (BossProjectile* m : DispararEm(kGatilhoDaMoeda, onde, 1, AnguloAteOAluno(onde), std::nullopt, rapidez)) {
-                m->SetScale(EscalaDaMoeda(valor));
-                if (auto* anim = m->GetComponent<DrawAnimatedComponent>()) anim->SetAnimation(CaraDaMoeda(valor));
-            }
-        }
-        return;
-    }
-
-    if (etapa == 1) {
-        // A programacao dinamica: uma onda da tabela por vez, cada casa chovendo.
-        const int linhas = static_cast<int>(mTabela.size()) - 1;
-        const int colunas = linhas >= 0 ? static_cast<int>(mTabela.front().size()) - 1 : 0;
-        const float topo = TopoDaTabela();
-        const float centroX = campo.x + campo.w / 2.0f;
-        mCasas.erase(std::remove_if(mCasas.begin(), mCasas.end(), [](const BossProjectile* p) { return !Vivo(p); }), mCasas.end());
-        if (mOndaDaVez < mOndas.size() && t >= mProximaOnda) {
-            float soma = 0.0f;
-            for (const auto& [i, j] : mOndas[mOndaDaVez]) {
-                const Vector2 lugar = LugarDaCasa(i, j, linhas, colunas, centroX, topo);
-                soma += lugar.x;
-                const bool casou = Casou(kPalavraA, kPalavraB, i, j);
-                const int valor = mTabela[static_cast<size_t>(i)][static_cast<size_t>(j)];
-                if (BossProjectile* casa = Um(kGatilhoDaCelula, lugar, CaraDaCasa(valor, casou))) {
-                    casa->DefinirEnfeite(true);
-                    mCasas.push_back(casa);
-                }
-                DispararEm(casou ? kGatilhoDoLeque : kGatilhoDaChuva, lugar + Vector2(0.0f, 14.0f));
-            }
-            mXDaOnda = soma / static_cast<float>(std::max<size_t>(1, mOndas[mOndaDaVez].size()));
-            ++mOndaDaVez;
-            mProximaOnda += mDegrauDosParadigmas.porOnda;
-        }
-        if (mOndaDaVez >= mOndas.size() && !mTabelaPronta) {
-            mTabelaPronta = true;
-        }
-        // Ao lado da tabela, e nao em cima da chuva dela: quem atira na professora nao precisa
-        // ficar embaixo da onda.
-        const float metade = kLarguraDaCasa * static_cast<float>(colunas) / 2.0f;
-        mAlvo = Vector2(centroX + (mXDaOnda < centroX ? 1.0f : -1.0f) * (metade + 120.0f), topo + 30.0f);
-        return;
-    }
-
-    // O backtracking: um passo da busca por vez.
-    const Vector2 centro = CentroDoTabuleiro();
-    if (mPassoDaVez < mBusca.size() && t >= mProximoPasso) {
-        const Passo& p = mBusca[mPassoDaVez++];
-        mProximoPasso += mDegrauDosParadigmas.porPasso;
-        BossProjectile*& rainha = mRainhas[static_cast<size_t>(p.linha)];
-        const Vector2 lugar = LugarNoTabuleiro(p.linha, p.coluna, kRainhas, centro);
-        if (p.coloca) {
-            Matar(rainha);
-            rainha = Um(kGatilhoDaRainha, lugar, "");
-            if (rainha) rainha->DefinirEnfeite(true);
-            mUltimaColuna = p.coluna;
-            // A rainha atira pela coluna e pelas diagonais de baixo.
-            DispararEm(kGatilhoDaColuna, lugar, 3, 90.0f, 90.0f);
-        } else {
-            Matar(rainha);
+    if (mMoedaDaVez < mMoedas.size() && t >= mProximaMoeda) {
+        const int valor = mMoedas[mMoedaDaVez++];
+        mProximaMoeda += kEntreMoedas;
+        // O caixa despeja o troco: cada moeda cai de um ponto do alto do campo, e corre para o aluno.
+        const float margem = 60.0f;
+        const Vector2 onde(campo.x + mSorteioDosParadigmas.Real(margem, campo.w - margem), campo.y + 24.0f);
+        // A moeda grande e lenta; as pequenas, ligeiras.
+        const float rapidez = mDegrauDosParadigmas.velocidadeDaMoeda * (valor >= 50 ? 0.8f : 1.0f);
+        for (BossProjectile* m : DispararEm(kGatilhoDaMoeda, onde, 1, AnguloAteOAluno(onde), std::nullopt, rapidez)) {
+            m->SetScale(EscalaDaMoeda(valor));
+            if (auto* anim = m->GetComponent<DrawAnimatedComponent>()) anim->SetAnimation(CaraDaMoeda(valor));
         }
     }
-    const std::vector<int> deP = NoTabuleiro(mBusca, static_cast<int>(mPassoDaVez), kRainhas);
-    if (mPassoDaVez >= mBusca.size() && !mSolucaoAtirou) {
-        mSolucaoAtirou = true;
-        for (int l = 0; l < kRainhas; ++l) {
-            if (deP[static_cast<size_t>(l)] < 0) continue;
-            DispararEm(kGatilhoDaSolucao, LugarNoTabuleiro(l, deP[static_cast<size_t>(l)], kRainhas, centro));
-        }
+    // O troco dado: se o guloso pagou moeda a mais que o otimo, o desperdicio estoura.
+    if (!mDesperdicioPago && mMoedaDaVez >= mMoedas.size() && t >= mProximaMoeda + kAntesDoDesperdicio) {
+        mDesperdicioPago = true;
+        const int aMais = static_cast<int>(mMoedas.size()) - Otimo(mTroco);
+        if (aMais > 0) DispararEm(kGatilhoDoDesperdicio, GetPosition() + Vector2(0.0f, 30.0f), 8 + 4 * aMais);
     }
-    // O tabuleiro, e o que cada rainha de pe ataca (a linha, a coluna e as diagonais).
-    const float meia = kCasaDoTabuleiro * static_cast<float>(kRainhas) / 2.0f;
-    for (int k = 0; k <= kRainhas; ++k) {
-        const float d = -meia + kCasaDoTabuleiro * static_cast<float>(k);
-        Linha(centro + Vector2(-meia, d), centro + Vector2(meia, d), kTabuleiro);
-        Linha(centro + Vector2(d, -meia), centro + Vector2(d, meia), kTabuleiro);
-    }
-    for (int l = 0; l < kRainhas; ++l) {
-        const int c = deP[static_cast<size_t>(l)];
-        if (c < 0) continue;
-        const Vector2 q = LugarNoTabuleiro(l, c, kRainhas, centro);
-        Linha(Vector2(centro.x - meia, q.y), Vector2(centro.x + meia, q.y), kAtaqueDaRainha);
-        Linha(Vector2(q.x, centro.y - meia), Vector2(q.x, centro.y + meia), kAtaqueDaRainha);
-        for (const float sx : {-1.0f, 1.0f}) {
-            // A diagonal ate a borda do tabuleiro.
-            const float ate = std::min(sx > 0 ? (centro.x + meia - q.x) : (q.x - (centro.x - meia)), centro.y + meia - q.y);
-            const float antes = std::min(sx > 0 ? (q.x - (centro.x - meia)) : (centro.x + meia - q.x), q.y - (centro.y - meia));
-            Linha(q + Vector2(-sx * antes, -antes), q + Vector2(sx * ate, ate), kAtaqueDaRainha);
-        }
-    }
-    // Ao lado do tabuleiro, do lado oposto ao da ultima rainha: a coluna dela atira para baixo.
-    const float lado = mUltimaColuna < kRainhas / 2 ? 1.0f : -1.0f;
-    mAlvo = Vector2(centro.x + lado * (meia + 110.0f), centro.y - meia + 20.0f);
 }
 
-// ---- Fase 3: o limite inferior e o caixeiro ----
-
-float Arroyo::XDoFio(const int i) const {
-    const SDL_FRect c = Campo();
-    return Intratavel::XDoFio(i, c.x + 70.0f, c.w - 140.0f);
-}
-
-float Arroyo::YDaCamada(const int k) const {
-    const SDL_FRect c = Campo();
-    return Intratavel::YDaCamada(k, c.y + 150.0f, c.y + c.h * 0.66f);
-}
-
-void Arroyo::DesmontarIntratavel() {
-    for (Leva& l : mLevas) for (BossProjectile*& p : l.porFio) Matar(p);
-    mLevas.clear();
-    for (BossProjectile*& p : mCidades) Matar(p);
-    mCidades.clear();
-    Matar(mCaixeiro);
-    mRodadaDoCaixeiro = -1;
-    mProximaLeva = 0.0f;
-}
-
-void Arroyo::ComecarVolta(const float t) {
-    mRota = Intratavel::Tentativa(mSorteio, static_cast<int>(mOndeCidades.size()));
-    mInicioDaVolta = t;
-    mProximaParada = 1;
-    ++mTentativa;
-}
-
-void Arroyo::AtualizarIntratavel(const float t) {
-    using namespace Intratavel;
+Vector2 Arroyo::LugarDoValor(const int valor, const int nivel) const {
+    using namespace Paradigmas;
     const SDL_FRect campo = Campo();
+    const bool doInicio = nivel < 0 || mOrdenacao.niveis.empty();
+    const auto& vetor = doInicio ? mOrdenacao.inicio
+                                 : mOrdenacao.niveis[static_cast<size_t>(std::min<int>(nivel, static_cast<int>(mOrdenacao.niveis.size()) - 1))].depois;
+    const int linha = doInicio ? 0
+                               : mOrdenacao.niveis[static_cast<size_t>(std::min<int>(nivel, static_cast<int>(mOrdenacao.niveis.size()) - 1))].linha[static_cast<size_t>(valor - 1)];
+    const auto casa = static_cast<int>(std::find(vetor.begin(), vetor.end(), valor) - vetor.begin());
+    return Vector2(XDaCasa(casa, campo.x, campo.w), YDaLinha(linha, campo.y + 135.0f));
+}
 
-    if (t < kFimDaRede) {
-        // A rede: os fios e os comparadores desenhados, e as levas descendo.
-        const float topo = campo.y + 110.0f;
-        const float fundo = campo.y + campo.h;
-        for (int i = 0; i < kFios; ++i) Linha(Vector2(XDoFio(i), topo), Vector2(XDoFio(i), fundo), kFio);
-        for (int k = 0; k < static_cast<int>(Camadas().size()); ++k) {
-            for (const auto& [i, j] : Camadas()[static_cast<size_t>(k)]) {
-                Linha(Vector2(XDoFio(i), YDaCamada(k)), Vector2(XDoFio(j), YDaCamada(k)), kComparador);
-            }
-        }
-        mAlvo = Vector2(campo.x + campo.w / 2.0f, campo.y + 55.0f);
+void Arroyo::AtualizarQuicksort(const float t) {
+    using namespace Paradigmas;
+    const SDL_FRect campo = Campo();
+    if (mInicioDaOrdenacao < 0.0f) {
+        mOrdenacao = Quicksort(mSorteioDosParadigmas, Embaralhado(mSorteioDosParadigmas));
+        mInicioDaOrdenacao = t + 0.4f;
+        mNivelDaVez = -1;
+        for (BossProjectile*& p : mElementos) Matar(p);
+    }
+    const int niveis = static_cast<int>(mOrdenacao.niveis.size());
+    const float porNivel = mDegrauDosParadigmas.porNivel;
+    const float dt = t - mInicioDaOrdenacao;
+    const int nivel = dt < 0.0f ? -1 : static_cast<int>(dt / porNivel);
 
-        if (t >= mProximaLeva && t < kFimDaRede - 2.5f) {
-            mProximaLeva = t + kEntreOndas;
-            Leva leva;
-            std::vector<int> valores = {1, 2, 3, 4, 5, 6};
-            mSorteio.Embaralhar(valores);
-            for (int i = 0; i < kFios; ++i) {
-                leva.valores[static_cast<size_t>(i)] = valores[static_cast<size_t>(i)];
-                leva.porFio[static_cast<size_t>(i)] = Um(kGatilhoDoValor, Vector2(XDoFio(i), topo),
-                                                        "V" + std::to_string(valores[static_cast<size_t>(i)]), 1.0f,
-                                                        Vector2(0.0f, mDegrauDoIntratavel.queda));
+    if (nivel != mNivelDaVez) {
+        // O nivel que acabou: quem chegou ao lugar dele atira para baixo.
+        if (mNivelDaVez >= 0 && mNivelDaVez < niveis) {
+            for (const int v : mOrdenacao.niveis[static_cast<size_t>(mNivelDaVez)].finais) {
+                DispararEm(kGatilhoDoLugar, LugarDoValor(v, mNivelDaVez) + Vector2(0.0f, 14.0f));
             }
-            mLevas.push_back(leva);
         }
-        for (Leva& leva : mLevas) {
-            // A troca de fio terminou: cada valor assenta no fio novo, e volta a cair reto.
-            if (leva.trocandoAte >= 0.0f && t >= leva.trocandoAte) {
-                leva.trocandoAte = -1.0f;
-                for (int i = 0; i < kFios; ++i) {
-                    BossProjectile* v = leva.porFio[static_cast<size_t>(i)];
-                    if (!Vivo(v)) continue;
-                    v->SetPosition(Vector2(XDoFio(i), v->GetPosition().y));
-                    if (auto* rb = v->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2(0.0f, mDegrauDoIntratavel.queda));
-                }
+        mNivelDaVez = nivel;
+        // O nivel que comeca: cada pivo sorteado atira as comparacoes da particao dele.
+        if (nivel >= 0 && nivel < niveis) {
+            const Nivel& nv = mOrdenacao.niveis[static_cast<size_t>(nivel)];
+            for (size_t k = 0; k < nv.pivos.size(); ++k) {
+                LequeNoAluno(kGatilhoDoPivo, LugarDoValor(nv.pivos[k], nivel - 1),
+                             nv.comparacoes[k] + mDegrauDosParadigmas.tirosAMais);
             }
-            if (leva.trocandoAte >= 0.0f || leva.camada >= static_cast<int>(Camadas().size())) continue;
-            // A leva cai junta: a altura dela e a de qualquer valor vivo.
-            float y = -1.0f;
-            for (BossProjectile* v : leva.porFio) if (Vivo(v)) { y = v->GetPosition().y; break; }
-            if (y < 0.0f || y < YDaCamada(leva.camada)) continue;
-            // O comparador: o par fora de ordem troca de fio, na diagonal.
-            bool trocou = false;
-            for (const auto& [i, j] : Camadas()[static_cast<size_t>(leva.camada)]) {
-                auto& vi = leva.valores[static_cast<size_t>(i)];
-                auto& vj = leva.valores[static_cast<size_t>(j)];
-                if (vi <= vj) continue;
-                std::swap(vi, vj);
-                std::swap(leva.porFio[static_cast<size_t>(i)], leva.porFio[static_cast<size_t>(j)]);
-                for (const int fio : {i, j}) {
-                    BossProjectile* v = leva.porFio[static_cast<size_t>(fio)];
-                    if (!Vivo(v)) continue;
-                    const float vx = (XDoFio(fio) - v->GetPosition().x) / kTroca;
-                    if (auto* rb = v->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2(vx, mDegrauDoIntratavel.queda));
-                }
-                trocou = true;
-            }
-            if (trocou) leva.trocandoAte = t + kTroca;
-            ++leva.camada;
         }
-        mLevas.erase(std::remove_if(mLevas.begin(), mLevas.end(), [](const Leva& l) {
-            return std::none_of(l.porFio.begin(), l.porFio.end(), [](const BossProjectile* p) { return Vivo(p); });
-        }), mLevas.end());
-        return;
     }
 
-    // O caixeiro: uma rodada por numero de cidades.
-    const int rodada = std::min(static_cast<int>(kCidades.size()) - 1, static_cast<int>((t - kFimDaRede) / kDuracaoDaRodada));
-    if (rodada != mRodadaDoCaixeiro) {
-        for (Leva& l : mLevas) for (BossProjectile*& p : l.porFio) Matar(p);
-        mLevas.clear();
-        for (BossProjectile*& p : mCidades) Matar(p);
-        mCidades.clear();
-        mRodadaDoCaixeiro = rodada;
-        const int n = kCidades[static_cast<size_t>(rodada)];
-        mOndeCidades = Cidades(mSorteio, n, campo.x + 90.0f, campo.y + 115.0f, campo.w - 180.0f, campo.h * 0.48f);
-        mMelhor.clear();
-        mMelhorComprimento = std::numeric_limits<float>::max();
-        mTentativa = 0;
-        ComecarVolta(t);
+    // Onde cada valor esta: parado com o pivo aceso, e depois descendo para a linha de baixo.
+    const float local = nivel >= 0 && nivel < niveis ? dt - static_cast<float>(nivel) * porNivel : 0.0f;
+    const float u = Suave((local - kAcender) / std::max(0.05f, porNivel - kAcender));
+    float somaDosPivos = 0.0f;
+    int pivos = 0;
+    for (int v = 1; v <= kElementos; ++v) {
+        Vector2 onde;
+        if (nivel < 0) {
+            onde = LugarDoValor(v, -1);
+        } else if (nivel >= niveis) {
+            onde = LugarDoValor(v, niveis - 1);
+        } else {
+            const Vector2 de = LugarDoValor(v, nivel - 1);
+            const Vector2 para = LugarDoValor(v, nivel);
+            onde = local < kAcender ? de : Entre(de, para, u);
+            if ((para - de).LengthSq() > 1.0f) Linha(de, onde, kGalho);
+        }
+        BossProjectile*& e = mElementos[static_cast<size_t>(v - 1)];
+        if (Vivo(e)) e->SetPosition(onde);
+        else e = Um(kGatilhoDoValor, onde, "V" + std::to_string(v));
+    }
+    if (nivel >= 0 && nivel < niveis) {
+        for (const int pivo : mOrdenacao.niveis[static_cast<size_t>(nivel)].pivos) {
+            const Vector2 p = LugarDoValor(pivo, local < kAcender ? nivel - 1 : nivel);
+            if (local < kAcender) Circulo(p, 24.0f, kPivo, 24);
+            somaDosPivos += p.x;
+            ++pivos;
+        }
+    }
+
+    // Ordenado: cada valor estoura no lugar, e vem outro vetor.
+    if (nivel >= niveis && dt >= static_cast<float>(niveis) * porNivel + kOrdenado) {
+        for (int v = 1; v <= kElementos; ++v) {
+            DispararEm(kGatilhoDoDesperdicio, LugarDoValor(v, niveis - 1), 5);
+            Matar(mElementos[static_cast<size_t>(v - 1)]);
+        }
+        mInicioDaOrdenacao = -1.0f;
+    }
+
+    const float x = pivos > 0 ? somaDosPivos / static_cast<float>(pivos) : campo.x + campo.w / 2.0f;
+    mAlvo = Vector2(x, AlturaDoProfessor());
+}
+
+float Arroyo::TopoDaTabela() const {
+    return Campo().y + 115.0f;
+}
+
+float Arroyo::FimDaTabela() const {
+    using namespace Paradigmas;
+    return mInicioDaTabela + mDegrauDosParadigmas.porOnda * static_cast<float>(mOndas.size()) + 0.3f +
+           kPorCasaDoCaminho * static_cast<float>(mCaminho.size()) + kEntreTabelas;
+}
+
+void Arroyo::AtualizarTabela(const float t) {
+    using namespace Paradigmas;
+    const SDL_FRect campo = Campo();
+    if (mTabelaDaVez < 0 || t >= FimDaTabela()) {
+        for (auto& linha : mCasas) MatarTodos(linha);
+        if (mOrdemDosPares.empty()) mOrdemDosPares = OrdemDosPares(mSorteioDosParadigmas);
+        ++mTabelaDaVez;
+        const Par& par = Pares()[static_cast<size_t>(mOrdemDosPares[static_cast<size_t>(mTabelaDaVez) % mOrdemDosPares.size()])];
+        mPalavraA = par.a;
+        mPalavraB = par.b;
+        mTabela = Tabela(mPalavraA, mPalavraB);
+        mOndas = Ondas(static_cast<int>(mPalavraA.size()), static_cast<int>(mPalavraB.size()));
+        mCaminho = Caminho(mPalavraA, mPalavraB);
+        mOndaDaVez = 0;
+        mCasaDoCaminho = 0;
+        mInicioDaTabela = mTabelaDaVez == 0 ? 0.3f : t;
+        // A tabela muda de lugar a cada vez: quem fugiu da chuva da anterior nao fica a salvo.
+        int lugar = mSorteioDosParadigmas.Inteiro(0, static_cast<int>(kLugaresDaTabela.size()) - 1);
+        if (lugar == mLugarDaTabela) lugar = (lugar + mSorteioDosParadigmas.Inteiro(1, 2)) % static_cast<int>(kLugaresDaTabela.size());
+        mLugarDaTabela = lugar;
+        mCentroDaTabela = campo.x + campo.w * kLugaresDaTabela[static_cast<size_t>(lugar)];
+        mXDaOnda = mCentroDaTabela;
+        mCasas.assign(mPalavraA.size() + 1, std::vector<BossProjectile*>(mPalavraB.size() + 1, nullptr));
+    }
+    const int colunas = static_cast<int>(mPalavraB.size());
+    const float topo = TopoDaTabela();
+    auto lugar = [&](const int i, const int j) { return LugarDaCasa(i, j, colunas, mCentroDaTabela, topo); };
+
+    // Uma onda por vez: cada casa calculada chove, e a que casou chove em leque no aluno.
+    while (mOndaDaVez < mOndas.size() &&
+           t >= mInicioDaTabela + mDegrauDosParadigmas.porOnda * static_cast<float>(mOndaDaVez)) {
+        float soma = 0.0f;
+        for (const auto& [i, j] : mOndas[mOndaDaVez]) {
+            const Vector2 onde = lugar(i, j);
+            soma += onde.x;
+            const bool casou = Casou(mPalavraA, mPalavraB, i, j);
+            if (casou) LequeNoAluno(kGatilhoDoCasou, onde + Vector2(0.0f, 14.0f), 3);
+            else DispararEm(kGatilhoDaChuva, onde + Vector2(0.0f, 14.0f));
+        }
+        mXDaOnda = soma / static_cast<float>(std::max<size_t>(1, mOndas[mOndaDaVez].size()));
+        ++mOndaDaVez;
+    }
+    // As casas ja calculadas (as que o Ponto Extra levou voltam).
+    for (size_t w = 0; w < mOndaDaVez; ++w) {
+        for (const auto& [i, j] : mOndas[w]) {
+            BossProjectile*& casa = mCasas[static_cast<size_t>(i)][static_cast<size_t>(j)];
+            if (Vivo(casa)) continue;
+            const int valor = mTabela[static_cast<size_t>(i)][static_cast<size_t>(j)];
+            casa = Um(kGatilhoDaCelula, lugar(i, j), CaraDaCasa(valor, Casou(mPalavraA, mPalavraB, i, j)));
+            if (casa) casa->DefinirEnfeite(true);
+        }
+    }
+    // Pronta a tabela, o caminho de volta acende a resposta, casa por casa, e cada uma estoura.
+    const float fimDasOndas = mInicioDaTabela + mDegrauDosParadigmas.porOnda * static_cast<float>(mOndas.size()) + 0.3f;
+    while (mOndaDaVez >= mOndas.size() && mCasaDoCaminho < mCaminho.size() &&
+           t >= fimDasOndas + kPorCasaDoCaminho * static_cast<float>(mCasaDoCaminho)) {
+        const auto [i, j] = mCaminho[mCasaDoCaminho++];
+        if (BossProjectile* casa = mCasas[static_cast<size_t>(i)][static_cast<size_t>(j)]; Vivo(casa)) casa->SetScale(1.3f);
+        DispararEm(kGatilhoDoCaminho, lugar(i, j));
+    }
+    for (size_t k = 1; k < mCasaDoCaminho; ++k) {
+        Linha(lugar(mCaminho[k - 1].first, mCaminho[k - 1].second), lugar(mCaminho[k].first, mCaminho[k].second), kCaminho);
+    }
+    // Ao lado da tabela, do lado oposto ao da onda.
+    const float metade = kLarguraDaCasa * static_cast<float>(colunas) / 2.0f;
+    const float x = mCentroDaTabela + (mXDaOnda < mCentroDaTabela ? 1.0f : -1.0f) * (metade + 110.0f);
+    mAlvo = Vector2(std::clamp(x, campo.x + 60.0f, campo.x + campo.w - 60.0f), AlturaDoProfessor());
+}
+
+// ---- Fase 3: as N rainhas ----
+
+SDL_FRect Arroyo::Tabuleiro() const {
+    const SDL_FRect c = Campo();
+    return SDL_FRect{c.x + 14.0f, c.y + 100.0f, c.w - 28.0f, c.h - 108.0f};
+}
+
+Vector2 Arroyo::Casa(const int linha, const int coluna) const {
+    const SDL_FRect b = Tabuleiro();
+    return Rainhas::Lugar(linha, coluna, mTamanho, b.x, b.y, b.w, b.h);
+}
+
+void Arroyo::Pulso(const char* gatilho, const Vector2 de, const float velocidade) {
+    const SDL_FRect b = Tabuleiro();
+    const float n = static_cast<float>(mTamanho);
+    for (const float a : Rainhas::Direcoes(b.w / n, b.h / n)) DispararEm(gatilho, de, 1, a, 0.0f, velocidade);
+}
+
+void Arroyo::LinhasDaRainha(const int linha, const int coluna, const SDL_Color cor, const bool tracejada) {
+    const SDL_FRect b = Tabuleiro();
+    const int n = mTamanho;
+    const Vector2 meia(b.w / static_cast<float>(2 * n), b.h / static_cast<float>(2 * n));
+    auto riscar = [&](const Vector2 de, const Vector2 ate) {
+        if (tracejada) Tracejada(de, ate, cor, 10.0f);
+        else Linha(de, ate, cor);
+    };
+    const Vector2 q = Casa(linha, coluna);
+    riscar(Vector2(b.x, q.y), Vector2(b.x + b.w, q.y));
+    riscar(Vector2(q.x, b.y), Vector2(q.x, b.y + b.h));
+    // As diagonais, de borda a borda do tabuleiro.
+    const int a1 = std::min(linha, coluna), b1 = std::min(n - 1 - linha, n - 1 - coluna);
+    riscar(Casa(linha - a1, coluna - a1) - meia, Casa(linha + b1, coluna + b1) + meia);
+    const int a2 = std::min(linha, n - 1 - coluna), b2 = std::min(n - 1 - linha, coluna);
+    riscar(Casa(linha - a2, coluna + a2) + Vector2(meia.x, -meia.y), Casa(linha + b2, coluna - b2) + Vector2(-meia.x, meia.y));
+}
+
+void Arroyo::DesmontarRainhas() {
+    for (Rainha& r : mRainhas) Matar(r.p);
+    mRainhas.clear();
+    mInicioDaProcura = -1.0f;
+    mPassosFeitos = 0;
+    mSolucaoAtirou = false;
+}
+
+void Arroyo::AtualizarRainhas(const float t) {
+    using namespace Rainhas;
+    const SDL_FRect campo = Campo();
+    if (!mComecou) {
+        mComecou = true;
+        mSorteioDasRainhas = SorteioDaVez(kFase);
+    }
+    if (mInicioDaProcura < 0.0f) {
+        const bool primeira = mRainhas.empty();
+        mProcura = Sortear(mSorteioDasRainhas, mTamanho, kMinimoDePassos, kMaximoDePassos);
+        mInicioDaProcura = primeira ? kPrimeiroPasso : t + 0.35f;
+        mPassosFeitos = 0;
+        mSolucaoAtirou = false;
+        for (Rainha& r : mRainhas) Matar(r.p);
+        mRainhas.assign(static_cast<size_t>(mTamanho), Rainha{});
+    }
+    const auto& passos = mProcura.passos;
+    const float porPasso = mDegrauDasRainhas.porPasso;
+
+    // Os passos que ja chegaram: a rainha posta aparece; a tirada some com um X de tiros.
+    while (mPassosFeitos < static_cast<int>(passos.size()) &&
+           t >= mInicioDaProcura + porPasso * static_cast<float>(mPassosFeitos)) {
+        const Passo& p = passos[static_cast<size_t>(mPassosFeitos++)];
+        Rainha& r = mRainhas[static_cast<size_t>(p.linha)];
+        if (p.coloca) {
+            Matar(r.p);
+            r.p = Um(kGatilhoDaRainha, Casa(p.linha, p.coluna), "");
+            if (r.p) r.p->DefinirEnfeite(true);
+            r.coluna = p.coluna;
+            r.nasceu = t;
+            r.ultimoPulso = -1.0f;
+            mUltimaColuna = p.coluna;
+        } else {
+            if (r.coluna >= 0) DispararEm(kGatilhoDaRetirada, Casa(p.linha, r.coluna));
+            Matar(r.p);
+            r.coluna = -1;
+        }
+    }
+
+    // A solucao: depois do aviso da ultima rainha, todas atiram juntas; um tempo depois, a busca
+    // recomeca com outra ordem.
+    const bool achou = mPassosFeitos >= static_cast<int>(passos.size());
+    const float ultimoPasso = mInicioDaProcura + porPasso * static_cast<float>(std::max<int>(0, static_cast<int>(passos.size()) - 1));
+    if (achou && !mSolucaoAtirou && t >= ultimoPasso + mDegrauDasRainhas.aviso) {
+        mSolucaoAtirou = true;
+        for (int l = 0; l < mTamanho; ++l) {
+            Rainha& r = mRainhas[static_cast<size_t>(l)];
+            if (r.coluna < 0) continue;
+            Pulso(kGatilhoDaSolucao, Casa(l, r.coluna), mDegrauDasRainhas.velocidade * kRapidezDaSolucao);
+            r.ultimoPulso = t;
+        }
+    }
+    if (achou && t >= ultimoPasso + mDegrauDasRainhas.aviso + kSolucaoNaTela) {
+        for (Rainha& r : mRainhas) Matar(r.p);
+        mInicioDaProcura = -1.0f;
+        mRainhas.assign(static_cast<size_t>(mTamanho), Rainha{});
+    }
+
+    // As rainhas de pe: o Ponto Extra pode leva-las, e elas voltam; passado o aviso, atiram de tempos
+    // em tempos pelas oito direcoes.
+    for (int l = 0; l < static_cast<int>(mRainhas.size()); ++l) {
+        Rainha& r = mRainhas[static_cast<size_t>(l)];
+        if (r.coluna < 0) continue;
+        if (!Vivo(r.p)) {
+            r.p = Um(kGatilhoDaRainha, Casa(l, r.coluna), "");
+            if (r.p) r.p->DefinirEnfeite(true);
+        }
+        if (t - r.nasceu < mDegrauDasRainhas.aviso) continue;
+        if (r.ultimoPulso < 0.0f || t - r.ultimoPulso >= mDegrauDasRainhas.entrePulsos) {
+            r.ultimoPulso = t;
+            Pulso(kGatilhoDoAtaque, Casa(l, r.coluna), mDegrauDasRainhas.velocidade);
+        }
+    }
+
+    // O tabuleiro, e o que cada rainha ataca: tracejado no aviso, cheio depois.
+    const SDL_FRect b = Tabuleiro();
+    for (int k = 0; k <= mTamanho; ++k) {
+        const float y = b.y + b.h * static_cast<float>(k) / static_cast<float>(mTamanho);
+        const float x = b.x + b.w * static_cast<float>(k) / static_cast<float>(mTamanho);
+        Linha(Vector2(b.x, y), Vector2(b.x + b.w, y), kTabuleiro);
+        Linha(Vector2(x, b.y), Vector2(x, b.y + b.h), kTabuleiro);
+    }
+    for (int l = 0; l < static_cast<int>(mRainhas.size()); ++l) {
+        const Rainha& r = mRainhas[static_cast<size_t>(l)];
+        if (r.coluna < 0) continue;
+        const bool avisando = t - r.nasceu < mDegrauDasRainhas.aviso;
+        LinhasDaRainha(l, r.coluna, avisando ? kAvisoDaRainha : kAtaqueDaRainha, avisando);
+    }
+
+    // Em cima do tabuleiro, na coluna da ultima rainha posta.
+    mAlvo = Vector2(std::clamp(Casa(0, mUltimaColuna).x, campo.x + 60.0f, campo.x + campo.w - 60.0f), campo.y + 52.0f);
+}
+
+// ---- O exame: o caixeiro viajante ----
+
+SDL_FRect Arroyo::Mapa() const {
+    const SDL_FRect c = Campo();
+    return SDL_FRect{c.x + 70.0f, c.y + 140.0f, c.w - 140.0f, c.h - 200.0f};
+}
+
+void Arroyo::DesmontarCaixeiro() {
+    MatarTodos(mCidades);
+    mCidades.clear();
+    for (Vendedor& v : mVendedores) Matar(v.p);
+    mVendedores.clear();
+    mOndeCidades.clear();
+    mVizinho.clear();
+    mRota.clear();
+    mRiscos.clear();
+    mMudanca.reset();
+    mArestasMontadas = 0;
+    mClientesQueChegaram = 0;
+}
+
+void Arroyo::SairOsVendedores() {
+    const int n = static_cast<int>(mRota.size());
+    if (n == 0) return;
+    for (int k = 0; k < mDegrauDoCaixeiro.caixeiros; ++k) {
+        Vendedor v;
+        const int i = (k * n / std::max(1, mDegrauDoCaixeiro.caixeiros)) % n;
+        v.sentido = k % 2 == 0 ? 1 : -1;
+        v.onde = mOndeCidades[static_cast<size_t>(mRota[static_cast<size_t>(i)])];
+        v.alvo = mRota[static_cast<size_t>((i + v.sentido + n) % n)];
+        v.p = Um(Caixeiro::kGatilhoDoCaixeiro, v.onde, "");
+        mVendedores.push_back(v);
+    }
+}
+
+void Arroyo::AtualizarCaixeiro(const float t, const float deltaTime) {
+    using namespace Caixeiro;
+    const SDL_FRect campo = Campo();
+    const SDL_FRect mapa = Mapa();
+    if (!mComecou) {
+        mComecou = true;
+        mSorteioDoCaixeiro = SorteioDaVez(kFase);
+        mOndeCidades = Cidades(mSorteioDoCaixeiro, mDegrauDoCaixeiro.cidades, mapa.x, mapa.y, mapa.w, mapa.h);
+        mVizinho = VizinhoMaisProximo(mOndeCidades, mSorteioDoCaixeiro.Inteiro(0, static_cast<int>(mOndeCidades.size()) - 1));
+        mOndeMexeu = mOndeCidades[static_cast<size_t>(mVizinho.front())];
+    }
+    auto cidade = [&](const int k) { return mOndeCidades[static_cast<size_t>(k)]; };
+
+    // O cliente que se muda desliza ate o endereco novo.
+    if (mMudanca) {
+        const float u = (t - mMudanca->comeco) / kMudanca;
+        mOndeCidades[static_cast<size_t>(mMudanca->cidade)] = Entre(mMudanca->de, mMudanca->para, Suave(u));
+        if (u >= 1.0f) mMudanca.reset();
     }
     // As cidades: o Ponto Extra pode leva-las, e elas voltam.
     mCidades.resize(mOndeCidades.size(), nullptr);
     for (size_t k = 0; k < mOndeCidades.size(); ++k) {
-        if (Vivo(mCidades[k])) continue;
+        if (Vivo(mCidades[k])) {
+            mCidades[k]->SetPosition(mOndeCidades[k]);
+            continue;
+        }
         mCidades[k] = Um(kGatilhoDaCidade, mOndeCidades[k], "Cidade");
         if (mCidades[k]) mCidades[k]->DefinirEnfeite(true);
     }
-    if (!Vivo(mCaixeiro)) {
-        mCaixeiro = Um(kGatilhoDoCaixeiro, mOndeCidades.front(), "");
-        if (mCaixeiro) mCaixeiro->DefinirEnfeite(true);
-    }
 
-    const float u = (t - mInicioDaVolta) / mDegrauDoIntratavel.porTentativa;
-    if (mCaixeiro) mCaixeiro->SetPosition(NaRota(mOndeCidades, mRota, std::min(u, 1.0f)));
-    // A visita: cada cidade em que o caixeiro chega atira.
-    const float total = Comprimento(mOndeCidades, mRota);
-    float andado = 0.0f;
-    for (size_t k = 1; k < mRota.size() && total > 0.0f; ++k) {
-        andado += (mOndeCidades[static_cast<size_t>(mRota[k])] - mOndeCidades[static_cast<size_t>(mRota[k - 1])]).Length();
-        if (k == mProximaParada && u * total >= andado) {
-            const Vector2 cidade = mOndeCidades[static_cast<size_t>(mRota[k])];
-            DispararEm(kGatilhoDaVisita, cidade, 0, AnguloAteOAluno(cidade));
-            if (auto* c = mCidades[static_cast<size_t>(mRota[k])]) {
-                if (auto* anim = c->GetComponent<DrawAnimatedComponent>()) anim->SetAnimation("Acesa");
-            }
-            ++mProximaParada;
-        }
-    }
-    if (u >= 1.0f) {
-        const float comprimento = total;
-        for (BossProjectile* c : mCidades) {
-            if (!Vivo(c)) continue;
-            if (auto* anim = c->GetComponent<DrawAnimatedComponent>()) anim->SetAnimation("Cidade");
-        }
-        if (comprimento < mMelhorComprimento) {
-            // A melhor rota ate agora: verificar e facil, e cada cidade comemora.
-            mMelhorComprimento = comprimento;
-            mMelhor = mRota;
-            for (const Vector2& c : mOndeCidades) DispararEm(kGatilhoDaRotaNova, c);
-        }
-        ComecarVolta(t);
-    }
-    // A melhor rota em ouro, a da vez apagada.
-    auto desenhar = [&](const std::vector<int>& rota, const SDL_Color cor) {
-        for (size_t k = 0; k < rota.size(); ++k) {
-            Linha(mOndeCidades[static_cast<size_t>(rota[k])], mOndeCidades[static_cast<size_t>(rota[(k + 1) % rota.size()])], cor);
-        }
-    };
-    if (!mMelhor.empty()) desenhar(mMelhor, kMelhorRota);
-    desenhar(mRota, kRotaDaVez);
     const int n = static_cast<int>(mOndeCidades.size());
-    // O professor confere as rotas andando de um lado ao outro, por cima do mapa.
-    const float onda = Math::Sin(Math::TwoPi * (t - kFimDaRede) / kVaiVemDoCaixeiro);
-    mAlvo = Vector2(campo.x + campo.w * (0.5f + 0.25f * onda), campo.y + 55.0f);
-}
-
-// ---- A repescagem: a tempera simulada ----
-
-void Arroyo::DesmontarTempera() {
-    for (Solucao& s : mSolucoes) Matar(s.p);
-    mSolucoes.clear();
-    for (BossProjectile*& p : mVales) Matar(p);
-    mVales.clear();
-    mOndeVales.clear();
-    mMetadeCongelada = -1;
-    mSaltos.clear();
-}
-
-void Arroyo::Termometro(const float temperatura) {
-    // Na borda direita do campo: o tubo, o bulbo e o liquido, do azul do frio ao vermelho do quente.
-    const SDL_FRect campo = Campo();
-    const float x = campo.x + campo.w - 24.0f, topo = campo.y + 110.0f, fundo = campo.y + 300.0f;
-    Linha(Vector2(x - 6.0f, topo), Vector2(x - 6.0f, fundo), kBordaDoTermometro);
-    Linha(Vector2(x + 6.0f, topo), Vector2(x + 6.0f, fundo), kBordaDoTermometro);
-    Linha(Vector2(x - 6.0f, topo), Vector2(x + 6.0f, topo), kBordaDoTermometro);
-    Circulo(Vector2(x, fundo + 9.0f), 10.0f, kBordaDoTermometro, 20);
-    const float nivel = Tempera::Nivel(temperatura);
-    const auto cor = [](const float u) {
-        return SDL_Color{static_cast<Uint8>(90.0f + 165.0f * u), static_cast<Uint8>(130.0f - 40.0f * u),
-                         static_cast<Uint8>(255.0f - 205.0f * u), 220};
-    };
-    for (float y = fundo + 9.0f; y >= fundo - nivel * (fundo - topo); y -= 2.0f) {
-        const float u = std::clamp((fundo - y) / (fundo - topo), 0.0f, 1.0f);
-        const float meia = y > fundo ? 7.0f : 4.0f;
-        Linha(Vector2(x - meia, y), Vector2(x + meia, y), cor(u));
-    }
-}
-
-void Arroyo::AtualizarTempera(const float t, const float deltaTime) {
-    using namespace Tempera;
-    const SDL_FRect campo = Campo();
-    if (mOndeVales.empty()) {
-        // Os dois otimos locais, rasos, um de cada lado.
-        mOndeVales = {Vector2(campo.x + campo.w * 0.2f, campo.y + campo.h * 0.42f),
-                      Vector2(campo.x + campo.w * 0.8f, campo.y + campo.h * 0.42f)};
-        mProximaSolucao = t;
-    }
-    mVales.resize(mOndeVales.size(), nullptr);
-    for (size_t k = 0; k < mOndeVales.size(); ++k) {
-        if (Vivo(mVales[k])) continue;
-        mVales[k] = Um(kGatilhoDoVale, mOndeVales[k], "");
-        if (mVales[k]) mVales[k]->DefinirEnfeite(true);
-    }
-
-    // O enxame: falta solucao (o Ponto Extra as leva), nasce outra do professor.
-    mSolucoes.erase(std::remove_if(mSolucoes.begin(), mSolucoes.end(), [](const Solucao& s) { return !Vivo(s.p); }),
-                    mSolucoes.end());
-    if (static_cast<int>(mSolucoes.size()) < mDegrauDaTempera.solucoes && t >= mProximaSolucao) {
-        mProximaSolucao = t + 0.25f;
-        const Vector2 onde = GetPosition() + Vector2(0.0f, 40.0f);
-        if (BossProjectile* p = Um(kGatilhoDaSolucao, onde, "Q4")) {
-            mSolucoes.push_back(Solucao{p, onde, t + mSorteio.Real(0.0f, mDegrauDaTempera.porPasso)});
+    if (mRota.empty()) {
+        // O vizinho mais proximo, aresta por aresta; cada cidade a que ele chega atira.
+        while (mArestasMontadas < n && t >= kComeco + mDegrauDoCaixeiro.porAresta * static_cast<float>(mArestasMontadas + 1)) {
+            ++mArestasMontadas;
+            const int chegou = mVizinho[static_cast<size_t>(mArestasMontadas % n)];
+            DispararEm(kGatilhoDaVisita, cidade(chegou), 0, AnguloAteOAluno(cidade(chegou)));
+            Cara(mCidades[static_cast<size_t>(chegou)], "Acesa");
+            mOndeMexeu = cidade(chegou);
         }
-    }
-
-    const float temperatura = Temperatura(t);
-    const Vector2 aluno = PosicaoDoAluno();
-    const char* cara = temperatura > 600.0f ? "Q4" : temperatura > 250.0f ? "Q3" : temperatura > 60.0f ? "Q2" : "Q1";
-
-    // A paisagem de energia: os aneis dos dois otimos locais, rasos, e os do aluno, mais fundos.
-    for (const Vector2& v : mOndeVales) {
-        for (int k = 1; k <= kNiveisRasos; ++k) Circulo(v, kRaioDoNivelRaso * static_cast<float>(k), kNivelRaso);
-    }
-    for (int k = 1; k <= kNiveisFundos; ++k) Circulo(aluno, kRaioDoNivelFundo * static_cast<float>(k), kNivelFundo, 44);
-    Termometro(temperatura);
-
-    for (Solucao& s : mSolucoes) {
-        const Vector2 aqui = s.p->GetPosition();
-        if (t >= s.proxima) {
-            s.proxima = t + mDegrauDaTempera.porPasso;
-            Vector2 proposta = Proposta(s.alvo, temperatura, mSorteio);
-            proposta.x = std::clamp(proposta.x, campo.x + 16.0f, campo.x + campo.w - 16.0f);
-            proposta.y = std::clamp(proposta.y, campo.y + 16.0f, campo.y + campo.h - 16.0f);
-            const float delta = Energia(proposta, aluno, mOndeVales) - Energia(s.alvo, aluno, mOndeVales);
-            if (Aceita(delta, temperatura, mSorteio.Real(0.0f, 1.0f))) {
-                // O passo para pior aceito e o coracao da tempera: fica riscado.
-                if (delta > 0.0f) mSaltos.push_back(Salto{s.alvo, proposta, t + kDuracaoDoSalto});
-                s.alvo = proposta;
-            }
+        for (int k = 0; k < mArestasMontadas; ++k) {
+            Linha(cidade(mVizinho[static_cast<size_t>(k)]), cidade(mVizinho[static_cast<size_t>((k + 1) % n)]), kMontando);
         }
-        // Vai ao ponto aceito sem passar da rapidez maxima.
-        Vector2 falta = s.alvo - aqui;
-        const float d = falta.Length();
-        Vector2 v = Vector2::Zero;
-        if (d > 1.0f) v = falta * (std::min(mDegrauDaTempera.rapidez, d / std::max(deltaTime, 1.0e-3f)) / d);
-        if (auto* rb = s.p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(v);
-        if (auto* anim = s.p->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) anim->SetAnimation(cara);
-    }
-
-    mSaltos.erase(std::remove_if(mSaltos.begin(), mSaltos.end(), [t](const Salto& s) { return t >= s.ate; }), mSaltos.end());
-    for (const Salto& s : mSaltos) Linha(s.de, s.para, kSaltoPior);
-
-    // No fim de cada esfriamento, quem ficou preso num otimo local estoura.
-    const int metade = std::min(kEtapas - 1, static_cast<int>(t / kReaquecimento));
-    const float inicioDaMetade = static_cast<float>(metade) * kReaquecimento;
-    const float fimDaMetade = inicioDaMetade + kReaquecimento - kAntesDoReaquecimento;
-    if (t >= fimDaMetade && mMetadeCongelada < metade) {
-        mMetadeCongelada = metade;
-        for (const Solucao& s : mSolucoes) {
-            for (const Vector2& v : mOndeVales) {
-                if ((s.p->GetPosition() - v).Length() < kPresa) {
-                    DispararEm(kGatilhoDoCongelado, s.p->GetPosition());
-                    break;
+        if (mArestasMontadas >= n) {
+            mRota = mVizinho;
+            mProximaTroca = t + mDegrauDoCaixeiro.porTroca;
+            for (BossProjectile* c : mCidades) Cara(c, "Cidade");
+            SairOsVendedores();
+        }
+    } else {
+        // Os clientes novos entram na rota onde ela cresce menos.
+        while (mClientesQueChegaram < std::size(kClientesNovos) && t >= kClientesNovos[mClientesQueChegaram]) {
+            ++mClientesQueChegaram;
+            const Vector2 nova = LugarNovo(mSorteioDoCaixeiro, mOndeCidades, -1, mapa.x, mapa.y, mapa.w, mapa.h);
+            mOndeCidades.push_back(nova);
+            const int indice = static_cast<int>(mOndeCidades.size()) - 1;
+            mRota.insert(mRota.begin() + OndeInserir(mOndeCidades, mRota, indice), indice);
+            if ((PosicaoDoAluno() - nova).Length() > kPertoDoAluno) DispararEm(kGatilhoDoOtimoLocal, nova);
+            mOndeMexeu = nova;
+            mProximaTroca = std::max(mProximaTroca, t + mDegrauDoCaixeiro.porTroca * 0.5f);
+        }
+        // O 2-opt: uma troca que encurta, sorteada entre as que existem. Sem nenhuma, a rota e um
+        // otimo local - cada cidade estoura, e um cliente se muda.
+        if (t >= mProximaTroca && !mMudanca) {
+            mProximaTroca = t + mDegrauDoCaixeiro.porTroca;
+            const auto melhoras = Melhoras(mOndeCidades, mRota);
+            const int m = static_cast<int>(mRota.size());
+            if (!melhoras.empty()) {
+                const Troca& troca = mSorteioDoCaixeiro.Um(melhoras);
+                const Vector2 a = cidade(mRota[static_cast<size_t>(troca.i)]);
+                const Vector2 b = cidade(mRota[static_cast<size_t>(troca.i + 1)]);
+                const Vector2 c = cidade(mRota[static_cast<size_t>(troca.j)]);
+                const Vector2 d = cidade(mRota[static_cast<size_t>((troca.j + 1) % m)]);
+                mRiscos.push_back({a, b, t + 0.45f});
+                mRiscos.push_back({c, d, t + 0.45f});
+                Vector2 onde;
+                if (!Cruzam(a, b, c, d, &onde)) onde = (a + b + c + d) * 0.25f;
+                DispararEm(kGatilhoDaTroca, onde);
+                mOndeMexeu = onde;
+                Aplicar(mRota, troca);
+            } else {
+                for (const Vector2& c : mOndeCidades) {
+                    if ((PosicaoDoAluno() - c).Length() > kPertoDoAluno) DispararEm(kGatilhoDoOtimoLocal, c);
                 }
+                Mudanca mudanca;
+                mudanca.cidade = mSorteioDoCaixeiro.Inteiro(0, static_cast<int>(mOndeCidades.size()) - 1);
+                mudanca.de = cidade(mudanca.cidade);
+                mudanca.para = LugarNovo(mSorteioDoCaixeiro, mOndeCidades, mudanca.cidade, mapa.x, mapa.y, mapa.w, mapa.h);
+                mudanca.comeco = t;
+                mMudanca = mudanca;
+                mOndeMexeu = mudanca.para;
+                mProximaTroca = t + kMudanca + mDegrauDoCaixeiro.porTroca * 0.5f;
             }
         }
+        // Os caixeiros correm a rota da vez; a cidade a que um chega atira no aluno - menos a que
+        // esta em cima dele, onde o caixeiro ja e a ameaca.
+        const int m = static_cast<int>(mRota.size());
+        const float passo = mDegrauDoCaixeiro.velocidade * deltaTime;
+        for (Vendedor& v : mVendedores) {
+            const Vector2 destino = cidade(v.alvo);
+            const Vector2 falta = destino - v.onde;
+            if (falta.Length() <= passo) {
+                v.onde = destino;
+                if ((PosicaoDoAluno() - destino).Length() > kPertoDoAluno) {
+                    DispararEm(kGatilhoDaVisita, destino, 0, AnguloAteOAluno(destino));
+                }
+                const auto i = static_cast<int>(std::find(mRota.begin(), mRota.end(), v.alvo) - mRota.begin());
+                v.alvo = mRota[static_cast<size_t>((i + v.sentido + m) % m)];
+            } else {
+                v.onde = v.onde + falta * (passo / falta.Length());
+            }
+            if (Vivo(v.p)) v.p->SetPosition(v.onde);
+            else v.p = Um(kGatilhoDoCaixeiro, v.onde, "");
+        }
+        for (size_t k = 0; k < mRota.size(); ++k) {
+            Linha(cidade(mRota[k]), cidade(mRota[(k + 1) % mRota.size()]), kRota);
+        }
     }
+    mRiscos.erase(std::remove_if(mRiscos.begin(), mRiscos.end(), [t](const Risco& r) { return t >= r.ate; }), mRiscos.end());
+    for (const Risco& r : mRiscos) Grossa(r.de, r.para, kRiscada);
+
+    // O professor vai para cima de onde a rota mexeu por ultimo.
+    mAlvo = Vector2(std::clamp(mOndeMexeu.x, campo.x + 60.0f, campo.x + campo.w - 60.0f), AlturaDoProfessor());
 }

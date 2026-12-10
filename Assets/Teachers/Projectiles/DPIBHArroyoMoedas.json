@@ -175,6 +175,50 @@
     "h": 30
    },
    "duration": 120
+  },
+  {
+   "filename": "DPIBHArroyoMoedas 8.placeholder",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 120
+  },
+  {
+   "filename": "DPIBHArroyoMoedas 9.placeholder",
+   "frame": {
+    "x": 270,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 30
+   },
+   "duration": 120
   }
  ],
  "meta": {
@@ -183,7 +227,7 @@
   "image": "DPIBHArroyoMoedas.png",
   "format": "RGBA8888",
   "size": {
-   "w": 240,
+   "w": 300,
    "h": 30
   },
   "scale": "1"

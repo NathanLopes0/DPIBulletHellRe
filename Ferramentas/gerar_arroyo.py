@@ -1,30 +1,27 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA do Arroyo (INF 332 - Projeto e Analise de Algoritmos) e dos
-projeteis dele.
+"""Os projeteis do Arroyo (INF 332 - Projeto e Analise de Algoritmos).
 
-Mesmo estilo de cartao do Julio, do Thiago, do Vladimir, do Vitor, da Maria
-Lucia, do Lucas e do Luizinho: e deliberadamente um placeholder, para nao se
-passar por arte final. Trocar o PNG basta - o json de quadro continua valendo.
-
-O MOTIVO DO CARTAO E A ARVORE DE RECURSAO: o professor que divide o problema
-ate ele ficar pequeno, com o Teta do Teorema Mestre embaixo.
+O retrato do professor (Assets/Teachers/DPIBHArroyo.png) e arte final, desenhada
+no Aseprite, e e o molde dos retratos de Ferramentas/desenhar_retratos.py: este
+script NAO o toca. Aqui so saem os projeteis - placeholders no estilo de cartao,
+que se trocam pelo PNG; o json de quadro continua valendo.
 
 OS PROJETEIS (Assets/Teachers/Projectiles/DPIBHArroyo*), uma folha por assunto:
 
-    No         N N2 N4 N3 Um   o no da arvore de recursao, com o tamanho do
-                               subproblema escrito (DPIBHArroyoNos)
-    Trabalho   C               o tiro de trabalho f(n), e o de cada folha
+    Disco      E1..E6 M1..M6   as contas de cada disco da Torre de Hanoi: a ponta
+               D1..D6 N1..N6   esquerda, o meio, a ponta direita e o meio com o
+                               numero do disco, do 1 (frio) ao 6 (quente)
+    Pino       PA PB PC        o nome de cada pino (enfeite)
+    Trabalho   C               o tiro de sempre
     Moeda      M100 .. M1      as moedas do troco guloso (DPIBHArroyoMoedas)
+    Valor      V1..V8          o valor do vetor do quicksort
     Celula     V0..V9 C1..C9   a casa da tabela da programacao dinamica:
                                calculada, e a que casou letra com letra
-    Gota       Gota            a chuva da tabela
+    Gota       Gota            a chuva da tabela, do disco e do quicksort
     Rainha     Rainha          a rainha do backtracking (enfeite)
     Ataque     Ataque          o tiro da rainha
-    Valor      V1..V6          o valor que desce a rede de ordenacao
     Cidade     Cidade Acesa    a cidade do caixeiro viajante
     Caixeiro   Caixeiro        o caixeiro, que corre a rota
-    Solucao    Q4 Q3 Q2 Q1     a solucao da tempera, da quente a fria
-    Vale       Vale            um otimo local (enfeite)
 
     python3 Ferramentas/gerar_arroyo.py               # grava as folhas
     python3 Ferramentas/gerar_arroyo.py --animacoes   # as animacoes de projeteis.json
@@ -56,63 +53,46 @@ def centrado(d, texto, cx, cy, f, cor):
     d.text((cx - w / 2 - caixa[0], cy - h / 2 - caixa[1]), texto, font=f, fill=cor)
 
 
-def quadro_json(nome, w, h, quadros=1, lado=None):
-    lado = lado or w
-    colunas = max(1, w // lado)
-    frames = []
-    for i in range(quadros):
-        x, y = (i % colunas) * lado, (i // colunas) * lado
-        frames.append({
-            "filename": f"{nome} {i}.placeholder",
-            "frame": {"x": x, "y": y, "w": lado, "h": lado},
-            "rotated": False, "trimmed": False,
-            "spriteSourceSize": {"x": 0, "y": 0, "w": lado, "h": lado},
-            "sourceSize": {"w": lado, "h": lado},
-            "duration": 120,
-        })
-    return {"frames": frames,
-            "meta": {"app": "gerar_arroyo.py", "version": "1.0", "image": f"{nome}.png",
-                     "format": "RGBA8888", "size": {"w": w, "h": h}, "scale": "1"}}
+# ---- A fase 1: as Torres de Hanoi --------------------------------------------
+
+DW = 16   # a conta do disco: as contas lado a lado fazem o disco
+CORES_DOS_DISCOS = [(90, 140, 255), (90, 200, 240), (110, 220, 150), (240, 220, 90), (250, 150, 70), (240, 80, 90)]
+PARTES = ["E", "M", "D", "N"]
 
 
-def arroyo():
-    """O cartao do professor: a arvore de recursao e o Teta."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+def conta(parte, disco):
+    """Um pedaco do disco 'disco': a ponta esquerda (E), o meio (M), a ponta direita (D) ou o meio
+    com o numero (N). O corpo tem 12 px de altura, centrado no quadro de 16."""
+    im = Image.new("RGBA", (DW, DW), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-    # A arvore: a raiz, dois filhos, quatro netos - as arestas primeiro, os nos por cima.
-    nos = [(64, 22)] + [(40, 46), (88, 46)] + [(26, 70), (54, 70), (74, 70), (102, 70)]
-    for pai, filhos in ((0, (1, 2)), (1, (3, 4)), (2, (5, 6))):
-        for f in filhos:
-            d.line([nos[pai], nos[f]], fill=BORDA, width=2)
-    for i, (x, y) in enumerate(nos):
-        r = 9 if i == 0 else (7 if i < 3 else 6)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=TINTA if i < 3 else FOLHA, outline=TRACO, width=2)
-    f = fonte(10, True)
-    centrado(d, "n", 64, 22, f, TRACO)
-    centrado(d, "n/2", 40, 46, fonte(8, True), TRACO)
-    centrado(d, "n/2", 88, 46, fonte(8, True), TRACO)
-    centrado(d, "Θ(n log n)", 64, 90, fonte(13, True), FOLHA)
-    centrado(d, "ARROYO", 64, 108, fonte(11), TINTA)
+    cor = CORES_DOS_DISCOS[disco - 1]
+    claro = tuple(min(255, int(c * 0.6 + 255 * 0.4)) for c in cor)
+    topo, fundo = 2, 13
+    if parte == "E":
+        d.rounded_rectangle([1, topo, DW + 6, fundo], radius=5, fill=cor + (255,), outline=TRACO, width=1)
+    elif parte == "D":
+        d.rounded_rectangle([-7, topo, DW - 2, fundo], radius=5, fill=cor + (255,), outline=TRACO, width=1)
+    else:
+        d.rectangle([0, topo, DW - 1, fundo], fill=cor + (255,))
+        d.line([(0, topo), (DW - 1, topo)], fill=TRACO)
+        d.line([(0, fundo), (DW - 1, fundo)], fill=TRACO)
+    # O brilho de cima.
+    x0 = 4 if parte == "E" else 0
+    x1 = DW - 5 if parte == "D" else DW - 1
+    d.line([(x0, topo + 2), (x1, topo + 2)], fill=claro + (255,))
+    if parte == "N":
+        centrado(d, str(disco), DW / 2, (topo + fundo) / 2 + 1, fonte(11, True), TRACO)
     return im
 
 
-# ---- A fase 1: a arvore de recursao ------------------------------------------
-
-NW = 34   # o no: o colisor e metade disto
-
-NOS = [("N", "n", (232, 246, 240)), ("N2", "n/2", (206, 232, 250)), ("N4", "n/4", (178, 214, 250)),
-       ("N3", "n/3", (206, 232, 250)), ("Um", "1", (250, 214, 110))]
+PW, PH = 30, 22
 
 
-def no(texto, cor):
-    im = Image.new("RGBA", (NW, NW), (0, 0, 0, 0))
+def pino(nome):
+    im = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    escuro = tuple(int(c * 0.35) for c in cor)
-    d.ellipse([1, 1, NW - 2, NW - 2], fill=escuro + (255,))
-    d.ellipse([3, 3, NW - 4, NW - 4], fill=cor + (255,), outline=TRACO, width=2)
-    d.arc([6, 6, NW - 7, NW - 7], 200, 290, fill=(255, 255, 255, 255), width=2)   # o brilho
-    centrado(d, texto, NW / 2, NW / 2 + 1, fonte(13 if len(texto) < 3 else 11, True), TRACO)
+    d.rounded_rectangle([1, 1, PW - 2, PH - 2], radius=5, fill=CARTAO, outline=BORDA, width=2)
+    centrado(d, nome, PW / 2, PH / 2, fonte(14, True), TINTA)
     return im
 
 
@@ -127,13 +107,13 @@ def trabalho():
 # ---- A fase 2: os paradigmas -------------------------------------------------
 
 MW = 30
-MOEDAS = [100, 50, 25, 10, 5, 4, 3, 1]
+MOEDAS = [100, 50, 25, 10, 9, 6, 5, 4, 3, 1]
 
 
 def moeda(valor):
     im = Image.new("RGBA", (MW, MW), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    ouro = valor in (100, 25, 4)
+    ouro = valor in (100, 25, 9, 4)
     face = (236, 196, 84) if ouro else (206, 212, 222)
     borda = (140, 96, 30) if ouro else (110, 116, 130)
     d.ellipse([1, 1, MW - 2, MW - 2], fill=borda + (255,))
@@ -190,7 +170,7 @@ def ataque():
     return im
 
 
-# ---- A fase 3: a rede de ordenacao e o caixeiro --------------------------------
+# ---- O quicksort e o caixeiro ------------------------------------------------
 
 VW = 28
 
@@ -198,8 +178,9 @@ VW = 28
 def valor(v):
     im = Image.new("RGBA", (VW, VW), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    # Cada valor numa cor, do frio (1) ao quente (6): ordenado, a fila vira um degrade.
-    cores = [(90, 140, 255), (90, 200, 240), (110, 220, 150), (240, 220, 90), (250, 150, 70), (240, 80, 90)]
+    # Cada valor numa cor, do frio (1) ao quente (8): ordenado, o vetor vira um degrade.
+    cores = [(90, 120, 255), (90, 170, 250), (90, 210, 230), (110, 220, 150), (190, 225, 100),
+             (240, 210, 90), (250, 150, 70), (240, 80, 90)]
     c = cores[v - 1]
     d.rounded_rectangle([1, 1, VW - 2, VW - 2], radius=6, fill=c + (255,), outline=TRACO, width=2)
     d.line([(5, 5), (12, 5)], fill=(255, 255, 255, 255), width=2)
@@ -226,36 +207,6 @@ def caixeiro():
     d.rectangle([3, 8, 20, 20], fill=(170, 100, 50, 255), outline=(60, 30, 10, 255))
     d.rectangle([8, 4, 15, 8], outline=(60, 30, 10, 255), width=2)
     d.line([(3, 13), (20, 13)], fill=(220, 170, 90, 255))
-    return im
-
-
-# ---- A repescagem: a tempera -------------------------------------------------
-
-SW = 22
-
-
-def solucao(calor):
-    im = Image.new("RGBA", (SW, SW), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    cores = {4: (255, 90, 50), 3: (255, 170, 60), 2: (150, 210, 255), 1: (90, 130, 255)}
-    c = cores[calor]
-    d.ellipse([1, 1, SW - 2, SW - 2], fill=tuple(int(x * 0.4) for x in c) + (255,))
-    d.ellipse([3, 3, SW - 4, SW - 4], fill=c + (255,))
-    d.ellipse([6, 6, 10, 10], fill=(255, 255, 255, 230))
-    return im
-
-
-VALE_W, VALE_H = 96, 80
-
-
-def vale():
-    # O otimo local: os aneis no centro do quadro (o centro do projetil) e o nome embaixo.
-    im = Image.new("RGBA", (VALE_W, VALE_H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    cx, cy = VALE_W // 2, VALE_H // 2
-    for r, a in ((22, 120), (15, 160), (8, 200)):
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(160, 120, 255, a), width=2)
-    centrado(d, "ótimo local", cx, cy + 32, fonte(13, True), (200, 175, 255, 235))
     return im
 
 
@@ -296,25 +247,17 @@ def grava_tira(quadros, nome, w, h, colunas):
     print(f"  Assets/Teachers/Projectiles/{nome}.png  {f.width}x{f.height}  ({len(quadros)} quadro(s))")
 
 
-def grava(im, nome, pasta):
-    destino = os.path.join(RAIZ, pasta)
-    im.save(os.path.join(destino, nome + ".png"))
-    with open(os.path.join(destino, nome + ".json"), "w", encoding="utf-8") as f:
-        json.dump(quadro_json(nome, im.width, im.height), f, indent=1)
-    print(f"  {pasta}/{nome}.png  {im.width}x{im.height}")
-
-
 CELULAS = [(f"V{v}", v, False) for v in range(10)] + [(f"C{v}", v, True) for v in range(1, 10)]
 
 
 def animacoes():
     return {
-        "No": {nome: [i] for i, (nome, _, _) in enumerate(NOS)},
+        "Disco": {f"{p}{k}": [(k - 1) * len(PARTES) + i] for k in range(1, 7) for i, p in enumerate(PARTES)},
+        "Pino": {f"P{n}": [i] for i, n in enumerate("ABC")},
         "Moeda": {f"M{v}": [i] for i, v in enumerate(MOEDAS)},
         "Celula": {nome: [i] for i, (nome, _, _) in enumerate(CELULAS)},
-        "Valor": {f"V{v}": [v - 1] for v in range(1, 7)},
+        "Valor": {f"V{v}": [v - 1] for v in range(1, 9)},
         "Cidade": {"Cidade": [0], "Acesa": [1]},
-        "Solucao": {f"Q{c}": [i] for i, c in enumerate((4, 3, 2, 1))},
     }
 
 
@@ -322,16 +265,14 @@ if __name__ == "__main__":
     if "--animacoes" in sys.argv:
         print(json.dumps(animacoes(), ensure_ascii=False))
         sys.exit(0)
-    grava(arroyo(), "DPIBHArroyo", "Assets/Teachers")
-    grava_tira([no(t, c) for _, t, c in NOS], "DPIBHArroyoNos", NW, NW, len(NOS))
+    grava_tira([conta(p, k) for k in range(1, 7) for p in PARTES], "DPIBHArroyoDiscos", DW, DW, len(PARTES))
+    grava_tira([pino(n) for n in "ABC"], "DPIBHArroyoPinos", PW, PH, 3)
     grava_tira([trabalho()], "DPIBHArroyoTrabalho", 16, 16, 1)
     grava_tira([moeda(v) for v in MOEDAS], "DPIBHArroyoMoedas", MW, MW, len(MOEDAS))
     grava_tira([celula(v, c) for _, v, c in CELULAS], "DPIBHArroyoCelulas", CW, CH, 10)
     grava_tira([gota()], "DPIBHArroyoGota", 14, 18, 1)
     grava_tira([rainha()], "DPIBHArroyoRainha", RW, RW, 1)
     grava_tira([ataque()], "DPIBHArroyoAtaque", 16, 16, 1)
-    grava_tira([valor(v) for v in range(1, 7)], "DPIBHArroyoValores", VW, VW, 6)
+    grava_tira([valor(v) for v in range(1, 9)], "DPIBHArroyoValores", VW, VW, 8)
     grava_tira([cidade(False), cidade(True)], "DPIBHArroyoCidades", CI, CI, 2)
     grava_tira([caixeiro()], "DPIBHArroyoCaixeiro", 24, 24, 1)
-    grava_tira([solucao(c) for c in (4, 3, 2, 1)], "DPIBHArroyoSolucoes", SW, SW, 4)
-    grava_tira([vale()], "DPIBHArroyoVale", VALE_W, VALE_H, 1)
