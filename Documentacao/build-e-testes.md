@@ -153,6 +153,42 @@ grande, não a cada commit.
 
 Precisa de `clang-tidy` (e `run-clang-tidy`), além do que o build normal pede.
 
+### No GitHub, a cada push
+
+O workflow `.github/workflows/testes.yml` roda sozinho a cada push, em qualquer
+branch, e a cada pull request: não é preciso rodar nada disto à mão para saber
+se uma mudança quebrou alguma coisa. São três verificações em paralelo, cada
+uma numa máquina Ubuntu 24.04 limpa:
+
+| | |
+|---|---|
+| **Suíte (dpi_tests)** | a suíte inteira, no build Release |
+| **Suíte com AddressSanitizer e UBSan** | `bash Ferramentas/qualidade.sh testes` |
+| **Batalhas** | as 84 batalhas da [linha de base](#a-linha-de-base) e o portão do piloto parado, com o jogo rodando sem tela |
+
+O resultado aparece ao lado de cada commit (o ✓ verde ou o ✗ vermelho) e na
+aba **Actions**. A página de uma execução das Batalhas tem um resumo: quais
+batalhas mudaram, com a linha `FIM` de antes e de agora, e a tabela do piloto
+parado; quando algo falha, as saídas de cada batalha ficam nos *Artifacts*.
+Pela aba Actions também dá para rodar de novo à mão (**Run workflow**).
+
+As duas Suítes levam uns 3 minutos cada; as Batalhas, uns 25 (as 84 batalhas,
+3 por vez, são quase tudo). Um push novo na mesma branch cancela a execução
+anterior, que ainda rodava.
+
+> **Uma mudança de fase ou de balanceamento deixa as Batalhas vermelhas de
+> propósito.** É o aviso de que as notas mudaram, e não um erro: confira no
+> resumo se mudaram as batalhas que você queria mudar, grave a linha de base
+> nova com `bash Ferramentas/linha-de-base.sh --atualizar` e mande-a no mesmo
+> commit — o próximo push fica verde.
+
+A linha de base só bate byte a byte com o mesmo compilador e a mesma
+otimização: o workflow usa o GCC 13 do Ubuntu 24.04 e o build Release. Gravada
+noutra máquina (outro GCC, o MSVC, um build Debug), uma conta de ponto
+flutuante pode arredondar diferente e mudar uma nota na quarta casa — e então
+todas as batalhas acusam diferença sem que nada tenha mudado de verdade. Grave
+a linha de base num Linux com o GCC 13, como o do workflow.
+
 ---
 
 ## A disciplina de teste
@@ -210,7 +246,10 @@ export SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
 ```
 
 O jogo roda inteiro, desenha e não abre janela. É o que permite medir num
-servidor ou em paralelo.
+servidor ou em paralelo. O driver `offscreen` cria o renderizador pelo EGL: numa
+máquina Linux sem ele, o jogo sai na hora com `Couldn't find matching render
+driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
+`libegl-mesa0`).
 
 ### Os parâmetros
 

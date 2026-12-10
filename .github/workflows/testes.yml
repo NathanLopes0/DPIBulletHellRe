@@ -1,0 +1,152 @@
+# OS TESTES DO JOGO, sozinhos, a cada push (em qualquer branch) e a cada pull request.
+#
+# Tres verificacoes, em paralelo, cada uma numa maquina Ubuntu 24.04 limpa:
+#
+#   Suite        os testes de unidade (tests/, o alvo dpi_tests): a aritmetica da nota, as
+#                regras, a leitura dos JSON de Assets/ de verdade, os guardas que espelham o
+#                C++ (um professor acrescentado pela metade falha aqui).
+#   Sanitizers   a mesma suite com AddressSanitizer e UBSan (Ferramentas/qualidade.sh testes):
+#                uso de memoria liberada, estouro, comportamento indefinido.
+#   Batalhas     o jogo rodando sozinho, sem tela e sem som (o modo de simulacao): as 84
+#                batalhas da linha de base (Ferramentas/linha-de-base.sh), comparadas quadro a
+#                quadro com as gravadas em Ferramentas/linha-de-base/, e o portao do piloto
+#                parado (Ferramentas/parado-reprova.sh): ficar parado atirando nao aprova em
+#                professor nenhum.
+#
+# QUANDO AS BATALHAS FICAM VERMELHAS. Uma refatoracao tem de dar as 84 identicas. Uma mudanca
+# de fase ou de balanceamento muda algumas de proposito: o resumo da execucao (a pagina dela, na
+# aba Actions) mostra quais mudaram, com a linha FIM de antes e de agora, e as saidas inteiras
+# ficam nos Artifacts. Se a mudanca era a querida, grave a linha de base nova
+# (bash Ferramentas/linha-de-base.sh --atualizar) e mande-a no mesmo commit da mudanca.
+#
+# POR QUE O UBUNTU 24.04, O GCC 13 E O BUILD RELEASE: e a combinacao em que a linha de base
+# gravada bate byte a byte. Outro compilador, ou outro nivel de otimizacao, pode arredondar uma
+# conta de ponto flutuante de outro jeito e mudar uma nota na quarta casa.
+name: Testes
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# Um push novo na mesma branch cancela a execucao que ainda rodava: ela ja nao interessa.
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    name: Suite (dpi_tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ferramentas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build \
+            libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev
+          cmake --version
+          g++ --version
+
+      - name: Compilar
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target dpi_tests
+
+      - name: Testar
+        run: ./build/dpi_tests
+
+  sanitizers:
+    name: Suite com AddressSanitizer e UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ferramentas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build \
+            libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev
+
+      - name: Compilar e testar
+        run: bash Ferramentas/qualidade.sh testes
+
+  batalhas:
+    name: Batalhas (linha de base e piloto parado)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SAIDA: ${{ github.workspace }}/saidas/linha-de-base
+      # Cada batalha ocupa uns 2,5 GB; a maquina tem 4 nucleos e 16 GB.
+      PARALELO: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      # O driver de video "offscreen" do SDL, o que os scripts usam, precisa do EGL do Mesa para
+      # criar o renderizador sem tela.
+      - name: Ferramentas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build \
+            libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
+            libegl1 libegl-mesa0 libgl1-mesa-dri
+          g++ --version
+
+      - name: Compilar
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target DPIBulletHellRe
+
+      - name: Linha de base (84 batalhas)
+        id: linha
+        shell: bash
+        run: |
+          mkdir -p saidas
+          bash Ferramentas/linha-de-base.sh 2>&1 | tee saidas/linha-de-base.txt
+
+      - name: Piloto parado
+        id: parado
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          mkdir -p saidas
+          bash Ferramentas/parado-reprova.sh 2>&1 | tee saidas/piloto-parado.txt
+
+      - name: Resumo
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          {
+            echo "## Linha de base"
+            if [ "${{ steps.linha.outcome }}" = success ]; then
+              echo "As 84 batalhas deram identicas as gravadas."
+            else
+              echo "Alguma batalha mudou (ou nao terminou). Se a mudanca era a querida, rode"
+              echo "\`bash Ferramentas/linha-de-base.sh --atualizar\` e mande a linha de base nova no"
+              echo "mesmo commit. As saidas de cada batalha estao nos Artifacts desta execucao."
+            fi
+            echo
+            echo '```'
+            grep -E "^(---|    antes|    agora|!!!|identicas)" saidas/linha-de-base.txt 2>/dev/null || echo "(sem saida)"
+            echo '```'
+            echo
+            echo "## Piloto parado"
+            echo '```'
+            cat saidas/piloto-parado.txt 2>/dev/null || echo "(nao rodou)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar as saidas
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: saidas-das-batalhas
+          path: saidas/
+          retention-days: 14
