@@ -1970,9 +1970,7 @@ TEST_CASE("Dados: o Arroyo - cada gatilho que ele puxa esta na fase dele, e cada
 
     // A fase de cada gatilho, como o C++ os puxa (Arroyo.cpp).
     const std::vector<std::pair<std::string, const char*>> gatilhos = {
-        {Hanoi::kFase, Hanoi::kGatilhoDaConta}, {Hanoi::kFase, Hanoi::kGatilhoDaGota},
-        {Hanoi::kFase, Hanoi::kGatilhoDoPouso}, {Hanoi::kFase, Hanoi::kGatilhoDoTombo},
-        {Hanoi::kFase, Hanoi::kGatilhoDaTorre}, {Hanoi::kFase, Hanoi::kGatilhoDoPino},
+        {Hanoi::kFase, Hanoi::kGatilhoDaConta}, {Hanoi::kFase, Hanoi::kGatilhoDoPino},
         {Paradigmas::kFase, Paradigmas::kGatilhoDaMoeda}, {Paradigmas::kFase, Paradigmas::kGatilhoDoDesperdicio},
         {Paradigmas::kFase, Paradigmas::kGatilhoDoValor}, {Paradigmas::kFase, Paradigmas::kGatilhoDoPivo},
         {Paradigmas::kFase, Paradigmas::kGatilhoDoLugar}, {Paradigmas::kFase, Paradigmas::kGatilhoDaCelula},
@@ -2018,6 +2016,17 @@ TEST_CASE("Dados: o Arroyo - cada gatilho que ele puxa esta na fase dele, e cada
         for (const char* parte : {"E", "M", "D", "N"}) CHECK(discos.count(parte + std::to_string(d)) == 1);
     }
     for (int p = 0; p < Hanoi::kPinos; ++p) CHECK(carasDo(Hanoi::kFase, Hanoi::kGatilhoDoPino).count("P" + Hanoi::NomeDoPino(p)) == 1);
+    // As contas lado a lado fazem o disco: o quadro da conta tem a largura que o C++ poe entre elas.
+    const auto& conta = tipos.at(projetilDoGatilho[{Hanoi::kFase, Hanoi::kGatilhoDaConta}]);
+    const auto atlas = LerJsonDeDados(LerArquivo(conta.dados));
+    REQUIRE(atlas.contains("frames"));
+    for (const auto& quadro : atlas["frames"]) {
+        CHECK(quadro["frame"]["w"].get<float>() == doctest::Approx(Hanoi::kLarguraDaConta));
+    }
+    // E so os discos machucam: a fase nao tem outro ataque alem das contas e dos nomes dos pinos.
+    for (const auto& f : lidas.fases) {
+        if (f.nome == Hanoi::kFase) CHECK(f.ataques.size() == 2u);
+    }
 
     // Paradigmas: toda moeda de todo sistema, todo valor do quicksort e toda casa da tabela.
     const auto moedas = carasDo(Paradigmas::kFase, Paradigmas::kGatilhoDaMoeda);

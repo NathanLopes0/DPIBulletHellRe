@@ -17,6 +17,7 @@
 #include "../../../Attacks/Hanoi.h"
 #include "../../../Attacks/Paradigmas.h"
 #include "../../../Attacks/Rainhas.h"
+#include "../../../Regras/AndaEPara.h"
 
 class BossProjectile;
 
@@ -29,6 +30,9 @@ class BossProjectile;
 ///
 /// Toda prova se refaz sozinha: o que o Ponto Extra limpa volta no quadro seguinte, porque o que
 /// anda e o algoritmo, e nao os projeteis.
+///
+/// Ele anda conforme a prova pede, mas devagar e parando (AndaEPara): em cada lugar fica um tempo
+/// parado - a vez de o aluno acerta-lo.
 class Arroyo : public Boss {
 public:
     explicit Arroyo(Scene* scene);
@@ -71,7 +75,12 @@ private:
     /// Uma linha grossa: tres lado a lado.
     void Grossa(Vector2 de, Vector2 ate, SDL_Color cor);
 
+    /// Para onde a prova quer o professor (o pedido), e para onde ele de fato vai: ele so troca de
+    /// lugar depois de ficar parado um tempo no anterior.
     std::optional<Vector2> mAlvo;
+    std::optional<Vector2> mDestino;
+    AndaEPara::Passo mPasso;
+    [[nodiscard]] float Parado() const;
     [[nodiscard]] float AlturaDoProfessor() const;
 
     /// A fase da vez ja tirou os sorteios dela? A troca de fase (Desmontar) zera.
@@ -83,20 +92,26 @@ private:
     void DesmontarTorre();
     Hanoi::Degrau mDegrauDaTorre;
     Hanoi::Plano mPlano;
+    Hanoi::Palco mPalco;
+    std::vector<Hanoi::Rota> mRotas;
     std::vector<float> mInicios;
-    Variacao::Sorteio mSorteioDasGotas{0u};
     Hanoi::Torres mTorres;
     int mAplicados = 0;            ///< os lances do plano que ja estao nas torres
     bool mBateu = false;           ///< o erro da vez ja bateu
-    float mProximaGota = 0.0f;
+    Vector2 mOndeBateu;
+    float mQuandoBateu = -10.0f;
+    float mQuandoFicouPronta = -10.0f;
+    int mOndeFicouPronta = 0;
     std::vector<std::vector<BossProjectile*>> mContas;   ///< por disco (o indice e disco - 1)
     std::array<BossProjectile*, Hanoi::kPinos> mRotulos{};
     [[nodiscard]] float XDoPino(int pino) const;
-    [[nodiscard]] float BaseDaTorre() const;
-    [[nodiscard]] float TopoDoArco() const;
     /// O centro do disco 'disco' em repouso, pelas torres de agora.
     [[nodiscard]] Vector2 EmRepouso(int disco) const;
-    void PorODisco(int disco, Vector2 centro);
+    /// Poe as contas do disco em 'centro'. So o disco 'voando' machuca; os das pilhas sao cenario.
+    void PorODisco(int disco, Vector2 centro, bool voando);
+    static constexpr Uint8 kApagado = 150;
+    /// A rota; tracejada (o aviso), com o trecho 'cheio' (0 a 1) ja firme: o disco sai quando enche.
+    void DesenharRota(const Hanoi::Rota& rota, SDL_Color cor, float cheio);
 
     // ---- Fase 2: a tecnica sorteada ----
 
@@ -207,8 +222,8 @@ private:
     void SairOsVendedores();
 
     static constexpr SDL_Color kPino = {200, 214, 235, 150};
-    static constexpr SDL_Color kArcoCerto = {150, 220, 200, 70};
-    static constexpr SDL_Color kArcoErrado = {255, 110, 90, 110};
+    static constexpr SDL_Color kArcoCerto = {150, 220, 200, 120};
+    static constexpr SDL_Color kArcoErrado = {255, 110, 90, 150};
     static constexpr SDL_Color kPivo = {250, 214, 110, 190};
     static constexpr SDL_Color kGalho = {150, 220, 200, 60};
     static constexpr SDL_Color kCaminho = {150, 240, 160, 170};

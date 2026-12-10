@@ -21,6 +21,7 @@
 #include "../Source/Attacks/Hanoi.h"
 #include "../Source/Attacks/Paradigmas.h"
 #include "../Source/Attacks/Rainhas.h"
+#include "../Source/Regras/AndaEPara.h"
 
 namespace {
     std::vector<int> DeUmA(const int n) {
@@ -41,6 +42,82 @@ namespace {
         return static_cast<size_t>(std::count_if(s.begin(), s.end(), [](const char c) {
             return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u;
         }));
+    }
+}
+
+// ---- O passo do professor ----
+
+TEST_CASE("AndaEPara: ele vai ate o lugar, fica parado, e so depois atende o pedido de agora") {
+    using namespace AndaEPara;
+    Passo p;
+    const float parado = 2.0f;
+    // Sem pedido, fica onde esta.
+    CHECK_FALSE(Atualizar(p, Vector2(0.0f, 0.0f), std::nullopt, 0.0f, parado).has_value());
+
+    // O primeiro pedido, perto: vai direto. No caminho ele nao muda de ideia.
+    auto d = Atualizar(p, Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), 0.0f, parado);
+    REQUIRE(d.has_value());
+    CHECK(d->x == doctest::Approx(100.0f));
+    d = Atualizar(p, Vector2(50.0f, 0.0f), Vector2(-200.0f, 0.0f), 0.5f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+
+    // Chegou em t = 1: ate t = 3 ele fica, por mais que o pedido mude.
+    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 1.0f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 2.9f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+    // Um pedido perto demais nao vale a viagem, nem depois da parada.
+    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(100.0f + kPassoMinimo / 2.0f, 0.0f), 3.1f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+    // Um longe vira uma caminhada em trechos iguais: 400 px sao dois de 200.
+    d = Atualizar(p, Vector2(100.0f, 0.0f), Vector2(500.0f, 0.0f), 3.2f, parado);
+    CHECK(d->x == doctest::Approx(300.0f));
+    d = Atualizar(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 4.0f, parado);
+    CHECK(d->x == doctest::Approx(300.0f));   // chegou ao fim do trecho: para de novo
+    d = Atualizar(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 6.0f, parado);
+    CHECK(d->x == doctest::Approx(500.0f));
+
+    // Sem pedido, o passo recomeca.
+    CHECK_FALSE(Atualizar(p, Vector2(500.0f, 0.0f), std::nullopt, 7.0f, parado).has_value());
+    CHECK_FALSE(p.destino.has_value());
+}
+
+TEST_CASE("AndaEPara: atras de um pedido que pula o tempo todo, ele passa boa parte da fase parado") {
+    using namespace AndaEPara;
+    // O professor a 190 px/s (o Conduzido do Arroyo), com o pedido pulando pelo campo a cada 0,3 s.
+    Variacao::Sorteio s(3u);
+    for (const float parado : {2.0f, 1.5f}) {
+        CAPTURE(parado);
+        Passo p;
+        Vector2 aqui(600.0f, 62.0f);
+        Vector2 pedido = aqui;
+        const float dt = 1.0f / 60.0f;
+        float tempoParado = 0.0f;
+        float paradaDaVez = 0.0f;
+        float menorParada = 1e9f;
+        for (int q = 0; q < 1200; ++q) {
+            const float t = static_cast<float>(q) * dt;
+            if (q % 18 == 0) pedido = Vector2(s.Real(60.0f, 1140.0f), 62.0f);
+            const auto destino = Atualizar(p, aqui, pedido, t, parado);
+            REQUIRE(destino.has_value());
+            const Vector2 falta = *destino - aqui;
+            const float passo = 190.0f * dt;
+            if (falta.Length() <= passo) {
+                const bool andou = falta.Length() > 1e-3f;
+                aqui = *destino;
+                if (!andou) {
+                    tempoParado += dt;
+                    paradaDaVez += dt;
+                    continue;
+                }
+            } else {
+                aqui = aqui + falta * (passo / falta.Length());
+            }
+            if (paradaDaVez > 0.0f && q > 0) menorParada = std::min(menorParada, paradaDaVez);
+            paradaDaVez = 0.0f;
+        }
+        CHECK(tempoParado > 0.45f * 20.0f);
+        CHECK(menorParada >= parado - 2.0f * dt);
     }
 }
 
@@ -101,6 +178,7 @@ TEST_CASE("Hanoi: sem erro, o plano e o algoritmo, e cada torre pronta vai para 
     const Plano p = Planejar(s, 4, 0.0f, 40);
     REQUIRE(p.lances.size() == 40u);
     CHECK(p.discos == 4);
+    CHECK((p.origem == 0 || p.origem == kPinos - 1));   // o aluno nasce em cima do B
     CHECK(p.lances.front().destino != p.origem);
     Torres t = Inicio(4, p.origem);
     std::vector<size_t> prontas;
@@ -127,6 +205,7 @@ TEST_CASE("Hanoi: com erros, a torre segue valida - o desvio vale, o erro bate e
     using namespace Hanoi;
     int erros = 0;
     int desvios = 0;
+    std::set<Forma> formas;
     std::set<std::vector<int>> sequencias;
     for (std::uint32_t semente = 1; semente <= 30; ++semente) {
         Variacao::Sorteio s(semente);
@@ -166,61 +245,19 @@ TEST_CASE("Hanoi: com erros, a torre segue valida - o desvio vale, o erro bate e
             CHECK(l.completou == (l.tipo != Tipo::Erro && Pronta(t, discos, l.destino)));
             if (l.tipo != Tipo::Erro) valido = &l;
             sequencia.push_back(l.disco * 100 + l.de * 10 + l.para);
+            formas.insert(l.forma);
+            CHECK(l.folga >= 0.0f);
+            CHECK(l.folga <= 1.0f);
         }
         sequencias.insert(sequencia);
     }
     CHECK(erros > 10);
     CHECK(desvios > 10);
     CHECK(sequencias.size() == 30u);   // cada luta, a sua torre
+    CHECK(formas.size() == 3u);        // e cada lance, o seu caminho
 }
 
-TEST_CASE("Hanoi: o tempo - o erro demora mais, o Dificil aperta, e o plano nunca acaba antes da fase") {
-    using namespace Hanoi;
-    const Degrau normal = DegrauDo(Dificuldade::Nivel::Normal);
-    const Degrau dificil = DegrauDo(Dificuldade::Nivel::Dificil);
-    CHECK(dificil.discos > normal.discos);
-    CHECK(dificil.discos <= 6);   // a folha tem as cores de seis discos
-    CHECK(dificil.chanceDeErro >= normal.chanceDeErro);
-    CHECK(dificil.porLance < normal.porLance);
-    CHECK(dificil.entreGotas < normal.entreGotas);
-    CHECK(TirosNoPouso(1) == 0);   // o menor pousa quieto
-    CHECK(TirosNoPouso(dificil.discos) == dificil.discos - 1);
-
-    Lance vizinho;
-    vizinho.disco = 1;
-    vizinho.de = 0;
-    vizinho.para = 1;
-    Lance longe = vizinho;
-    longe.para = 2;
-    Lance erro = vizinho;
-    erro.tipo = Tipo::Erro;
-    CHECK(Duracao(longe, normal) > Duracao(vizinho, normal));
-    CHECK(Duracao(erro, normal) == doctest::Approx(Duracao(vizinho, normal) * kIdaEVolta));
-    CHECK(kBatida > 0.0f);
-    CHECK(kBatida < 1.0f);
-
-    for (const Degrau& d : {normal, dificil}) {
-        CAPTURE(d.discos);
-        // O Arroyo planeja 64 lances: sobram para os 20 s, com qualquer sorte.
-        Variacao::Sorteio s(5u);
-        const Plano p = Planejar(s, d.discos, d.chanceDeErro, 64);
-        const auto inicios = Inicios(p, d);
-        REQUIRE(inicios.size() == p.lances.size());
-        CHECK(inicios.front() == doctest::Approx(kPrimeiroLance));
-        CHECK(std::is_sorted(inicios.begin(), inicios.end()));
-        CHECK(inicios.back() > Fase::kDuracao);
-    }
-    // No Normal, sem erro, a primeira torre fica pronta dentro da fase: o aluno ve o algoritmo dar certo.
-    for (std::uint32_t semente = 1; semente <= 10; ++semente) {
-        Variacao::Sorteio s(semente);
-        const Plano p = Planejar(s, normal.discos, 0.0f, Minimo(normal.discos));
-        const auto inicios = Inicios(p, normal);
-        REQUIRE(p.lances.back().completou);
-        CHECK(inicios.back() + Duracao(p.lances.back(), normal) < Fase::kDuracao);
-    }
-}
-
-TEST_CASE("Hanoi: a geometria - os pinos, as contas do disco e o arco do lance") {
+TEST_CASE("Hanoi: a geometria - os pinos no chao, as contas do disco, o palco e o vao") {
     using namespace Hanoi;
     CHECK(XDoPino(0, 0.0f, 1200.0f) == doctest::Approx(200.0f));
     CHECK(XDoPino(1, 0.0f, 1200.0f) == doctest::Approx(600.0f));
@@ -231,17 +268,171 @@ TEST_CASE("Hanoi: a geometria - os pinos, as contas do disco e o arco do lance")
     // O disco e centrado no pino, e o maior nao encosta no vizinho.
     CHECK(XDaConta(0, 3, 500.0f) + XDaConta(Contas(3) - 1, 3, 500.0f) == doctest::Approx(1000.0f));
     CHECK(XDaConta(3, 3, 500.0f) == doctest::Approx(500.0f));
-    CHECK(static_cast<float>(Contas(6)) * kLarguraDaConta < XDoPino(1, 0.0f, 1200.0f) - XDoPino(0, 0.0f, 1200.0f));
+    CHECK(MeiaLargura(3) == doctest::Approx(3.5f * kLarguraDaConta));
+    CHECK(2.0f * MeiaLargura(6) < XDoPino(1, 0.0f, 1200.0f) - XDoPino(0, 0.0f, 1200.0f));
     CHECK(YNaAltura(1, 500.0f) < YNaAltura(0, 500.0f));
-    // O arco sai do pino, passa no alto a meio caminho e chega no outro.
-    const Vector2 de(200.0f, 400.0f);
-    const Vector2 para(1000.0f, 380.0f);
-    CHECK((NoArco(de, para, 150.0f, 0.0f) - de).Length() < 1e-3f);
-    CHECK((NoArco(de, para, 150.0f, 1.0f) - para).Length() < 1e-3f);
-    const Vector2 meio = NoArco(de, para, 150.0f, 0.5f);
-    CHECK(meio.y == doctest::Approx(150.0f));
-    CHECK(meio.x == doctest::Approx(600.0f));
-    for (int k = 1; k < 10; ++k) CHECK(NoArco(de, para, 150.0f, 0.1f * static_cast<float>(k)).y < de.y);
+
+    // O palco: os pinos no chao do campo, com lugar para o nome deles embaixo; a saida acima de uma
+    // torre inteira, e o teto bem acima dela.
+    const Palco p = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, 4);
+    CHECK(p.base == doctest::Approx(746.0f - kChao));
+    CHECK(p.base > 686.0f);   // o aluno nasce em y = 686: a torre e o chao dele
+    CHECK(Saida(p) < YNaAltura(p.discos - 1, p.base) - kAlturaDoDisco);
+    CHECK(p.teto < Saida(p) - kAltaMinima);
+
+    // O vao: no Normal todo disco mergulha; no Dificil, com pilhas mais largas, so os dois menores.
+    const Palco normal = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, DegrauDo(Dificuldade::Nivel::Normal).discos);
+    const Palco dificil = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, DegrauDo(Dificuldade::Nivel::Dificil).discos);
+    for (int d = 1; d <= normal.discos; ++d) CHECK(CabeNoVao(d, normal));
+    CHECK(CabeNoVao(1, dificil));
+    CHECK(CabeNoVao(2, dificil));
+    CHECK_FALSE(CabeNoVao(dificil.discos, dificil));
+
+    // A rota se percorre pelo comprimento: a metade do caminho e a metade da distancia.
+    const Rota r{Vector2(0.0f, 0.0f), Vector2(0.0f, 100.0f), Vector2(300.0f, 100.0f)};
+    CHECK(Comprimento(r) == doctest::Approx(400.0f));
+    CHECK((NaRota(r, 0.0f) - r.front()).Length() < 1e-3f);
+    CHECK((NaRota(r, 1.0f) - r.back()).Length() < 1e-3f);
+    CHECK((NaRota(r, 0.25f) - Vector2(0.0f, 100.0f)).Length() < 1e-3f);
+    CHECK((NaRota(r, 0.5f) - Vector2(100.0f, 100.0f)).Length() < 1e-3f);
+}
+
+TEST_CASE("Hanoi: o caminho de cada lance sai do disco, chega ao lugar dele e nunca atravessa uma pilha") {
+    using namespace Hanoi;
+    // O corpo da conta (gerar_arroyo.py): 20 px de altura no quadro de 24.
+    constexpr float kMeiaAltura = 10.0f;
+    int mergulhos = 0;
+    int altas = 0;
+    for (const Dificuldade::Nivel n : Dificuldade::kNiveis) {
+        const Degrau d = DegrauDo(n);
+        const Palco palco = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, d.discos);
+        for (std::uint32_t semente = 1; semente <= 30; ++semente) {
+            Variacao::Sorteio s(semente);
+            const Plano p = Planejar(s, d.discos, 0.3f, 40);
+            const auto rotas = Rotas(p, palco);
+            REQUIRE(rotas.size() == p.lances.size());
+            Torres t = Inicio(p.discos, p.origem);
+            for (size_t i = 0; i < p.lances.size(); ++i) {
+                const Lance& l = p.lances[i];
+                const Rota& r = rotas[i];
+                CAPTURE(semente);
+                CAPTURE(i);
+                REQUIRE(r.size() >= 2u);
+                // Sai de onde o disco esta, e chega no topo do pino de destino (no erro, onde bate).
+                const auto& origem = t[static_cast<size_t>(l.de)];
+                const auto& alvo = t[static_cast<size_t>(l.para)];
+                const Vector2 de(XDoPino(l.de, palco.esquerda, palco.largura),
+                                 YNaAltura(static_cast<int>(origem.size()) - 1, palco.base));
+                const Vector2 para(XDoPino(l.para, palco.esquerda, palco.largura),
+                                   YNaAltura(static_cast<int>(alvo.size()), palco.base));
+                CHECK((r.front() - de).Length() < 1e-3f);
+                CHECK((r.back() - para).Length() < 1e-3f);
+
+                // Ao longo do caminho, o disco nao entra em nenhuma pilha (sem ele mesmo) nem no chao,
+                // e nao sai do campo.
+                Torres semEle = t;
+                semEle[static_cast<size_t>(l.de)].pop_back();
+                float maisAlto = 1e9f;
+                for (int k = 0; k <= 200; ++k) {
+                    const Vector2 q = NaRota(r, static_cast<float>(k) / 200.0f);
+                    maisAlto = std::min(maisAlto, q.y);
+                    CHECK(q.y + kMeiaAltura <= palco.base + 0.5f);
+                    CHECK(q.y >= palco.teto - 0.5f);
+                    CHECK(q.x - MeiaLargura(l.disco) >= 0.0f);
+                    CHECK(q.x + MeiaLargura(l.disco) <= 1200.0f);
+                    for (int pino = 0; pino < kPinos; ++pino) {
+                        const auto& pilha = semEle[static_cast<size_t>(pino)];
+                        if (pilha.empty()) continue;
+                        const float x = XDoPino(pino, palco.esquerda, palco.largura);
+                        if (std::fabs(q.x - x) >= MeiaLargura(l.disco) + MeiaLargura(pilha.back())) continue;
+                        const float topoDaPilha = YNaAltura(static_cast<int>(pilha.size()) - 1, palco.base) - kMeiaAltura;
+                        CHECK(q.y + kMeiaAltura <= topoDaPilha + 0.5f);
+                    }
+                }
+                // O alto sobe mais que o rente; o mergulho desce no vao, abaixo da saida.
+                if (l.forma == Forma::Alta) {
+                    ++altas;
+                    CHECK(maisAlto <= Saida(palco) - kAltaMinima + 0.5f);
+                } else {
+                    CHECK(maisAlto >= Saida(palco) - kSubidaRasante - 0.5f);
+                }
+                const bool vizinhos = std::abs(l.para - l.de) == 1;
+                if (l.forma == Forma::Mergulho && vizinhos && CabeNoVao(l.disco, palco)) {
+                    ++mergulhos;
+                    float fundo = -1e9f;
+                    for (int k = 0; k <= 200; ++k) fundo = std::max(fundo, NaRota(r, static_cast<float>(k) / 200.0f).y);
+                    CHECK(fundo > Saida(palco) + kAlturaDoDisco);
+                }
+                Aplicar(t, l);
+            }
+        }
+    }
+    CHECK(mergulhos > 50);
+    CHECK(altas > 50);
+}
+
+TEST_CASE("Hanoi: o tempo - o erro vai, bate e volta, o Dificil aperta, e o plano nunca acaba antes da fase") {
+    using namespace Hanoi;
+    const Degrau normal = DegrauDo(Dificuldade::Nivel::Normal);
+    const Degrau dificil = DegrauDo(Dificuldade::Nivel::Dificil);
+    CHECK(dificil.discos > normal.discos);
+    CHECK(dificil.discos <= 6);   // a folha tem as cores de seis discos
+    CHECK(dificil.chanceDeErro >= normal.chanceDeErro);
+    CHECK(dificil.velocidade > normal.velocidade);
+    CHECK(dificil.porLance <= normal.porLance);
+    CHECK(dificil.aviso < normal.aviso);
+    CHECK(dificil.aviso >= 0.3f);   // o caminho sempre aparece antes do disco
+    CHECK(kPrimeiroLance >= normal.aviso);
+
+    // O lance certo vai de 0 a 1; o erro vai, para em cima do menor, e volta.
+    Lance certo;
+    Lance erro;
+    erro.tipo = Tipo::Erro;
+    const float ida = 0.8f;
+    CHECK(Duracao(certo, ida) == doctest::Approx(ida));
+    CHECK(Duracao(erro, ida) == doctest::Approx(ida + kPausaDaBatida + ida / kVolta));
+    CHECK(Avanco(certo, 0.0f, ida) == doctest::Approx(0.0f));
+    CHECK(Avanco(certo, ida / 2.0f, ida) == doctest::Approx(0.5f));
+    CHECK(Avanco(certo, ida * 2.0f, ida) == doctest::Approx(1.0f));
+    CHECK(Avanco(erro, ida / 2.0f, ida) == doctest::Approx(0.5f));
+    CHECK(Avanco(erro, ida + kPausaDaBatida / 2.0f, ida) == doctest::Approx(1.0f));
+    CHECK(Avanco(erro, ida + kPausaDaBatida + ida / kVolta / 2.0f, ida) == doctest::Approx(0.5f));
+    CHECK(Avanco(erro, Duracao(erro, ida), ida) == doctest::Approx(0.0f));
+
+    for (const Degrau& d : {normal, dificil}) {
+        CAPTURE(d.discos);
+        const Palco palco = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, d.discos);
+        // O Arroyo planeja 64 lances: sobram para os 20 s, com qualquer sorte.
+        Variacao::Sorteio s(5u);
+        const Plano p = Planejar(s, d.discos, d.chanceDeErro, 64);
+        const auto rotas = Rotas(p, palco);
+        const auto inicios = Inicios(p, rotas, d);
+        REQUIRE(inicios.size() == p.lances.size());
+        CHECK(inicios.front() == doctest::Approx(kPrimeiroLance));
+        CHECK(inicios.back() > Fase::kDuracao);
+        // Entre um lance e o seguinte cabem o voo inteiro e o aviso do proximo caminho.
+        for (size_t i = 1; i < inicios.size(); ++i) {
+            CAPTURE(i);
+            const float voo = Duracao(p.lances[i - 1], Ida(rotas[i - 1], d));
+            CHECK(inicios[i] - inicios[i - 1] >= voo + d.aviso - 1e-4f);
+            // Nenhum voo e tao rapido que nao se veja, nem tao lento que pare a fase.
+            CHECK(voo > 0.3f);
+            CHECK(voo < 5.0f);
+        }
+    }
+    // No Normal, sem erro, a primeira torre quase sempre fica pronta dentro da fase: o aluno ve o
+    // algoritmo dar certo.
+    const Palco palco = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, normal.discos);
+    int prontas = 0;
+    for (std::uint32_t semente = 1; semente <= 30; ++semente) {
+        Variacao::Sorteio s(semente);
+        const Plano p = Planejar(s, normal.discos, 0.0f, Minimo(normal.discos));
+        const auto rotas = Rotas(p, palco);
+        const auto inicios = Inicios(p, rotas, normal);
+        REQUIRE(p.lances.back().completou);
+        if (inicios.back() + Duracao(p.lances.back(), Ida(rotas.back(), normal)) < Fase::kDuracao) ++prontas;
+    }
+    CHECK(prontas >= 24);
 }
 
 // ---- Fase 2: uma tecnica de projeto, sorteada ----

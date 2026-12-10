@@ -2,41 +2,27 @@
   // As fases do Arroyo (INF 332 - Projeto e Analise de Algoritmos). O que cada uma faz mora no C++
   // (Arroyo.cpp) e na camada pura (Hanoi.h, Paradigmas.h, Rainhas.h, Caixeiro.h); aqui ficam os
   // tiros que ele puxa pelo gatilho, e os nomes que o quadro mostra. Nenhuma fase atira pelo
-  // relogio: tudo sai do algoritmo, e cada luta sorteia o algoritmo dela.
+  // relogio: tudo sai do algoritmo, e cada luta sorteia o algoritmo dela. Ele anda para onde a prova
+  // pede, mas devagar (o "a" de cada fase) e parando um tempo em cada lugar (AndaEPara.h).
 
   // ==========================================================================
 
-  // Fase 1 - as Torres de Hanoi | gesto: o professor leva o disco. O plano de lances sai da semente
-  // da luta, com desvios (um lance fora do plano, e o algoritmo recalcula) e erros (um disco maior
-  // sobre um menor, que bate e volta).
+  // Fase 1 - as Torres de Hanoi | gesto: o professor fica em cima do pino para onde a torre vai. O
+  // plano de lances sai da semente da luta, com desvios (um lance fora do plano, e o algoritmo
+  // recalcula) e erros (um disco maior sobre um menor, que bate e volta pelo mesmo caminho). O perigo
+  // sao os proprios discos, no caminho de um pino ao outro: nenhum tiro sai deles.
   "StateOne": {
     "duracao": 20,
     "proximo": "StateTwo",
     "anuncio": "Torres de Hanói",
-    "movimento": { "tipo": "Conduzido", "a": 700 },
+    "movimento": { "tipo": "Conduzido", "a": 150 },
     "ataques": [
       // Cada conta de um disco: o disco e uma fileira delas, e machuca.
       { "gatilho": "bloco", "estrategia": "WaveAttack", "projetil": "Disco",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
       // O pino com o nome dele (enfeite).
       { "gatilho": "rotulo", "estrategia": "WaveAttack", "projetil": "Pino",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
-      // O disco no ar pinga.
-      { "gatilho": "chuva", "estrategia": "WaveAttack", "projetil": "Gota",
-        "projeteis": 1, "velocidade": 175, "angulo": 0, "anguloCentral": 90, "intervalo": 0, "som": false,
-        "dificil": { "velocidade": 195 } },
-      // O pouso paga o lance: um leque mirado do tamanho do disco (o C++ diz quantos).
-      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Trabalho",
-        "projeteis": 1, "velocidade": 140, "angulo": 30, "intervalo": 0,
-        "dificil": { "velocidade": 160 } },
-      // O erro: o disco maior bate no menor e estoura.
-      { "gatilho": "estouro", "estrategia": "CircleSpreadAttack", "projetil": "Trabalho",
-        "projeteis": 10, "velocidade": 150, "variar": { "giro": 18 },
-        "dificil": { "projeteis": 12 } },
-      // A torre pronta: cada disco comemora.
-      { "gatilho": "anel", "estrategia": "CircleSpreadAttack", "projetil": "Trabalho",
-        "projeteis": 4, "velocidade": 140, "variar": { "giro": 45 },
-        "dificil": { "projeteis": 6 } }
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false }
     ]
   },
 
@@ -47,7 +33,7 @@
     "duracao": 20,
     "proximo": "StateThree",
     "anuncio": "Paradigmas de projeto",
-    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "movimento": { "tipo": "Conduzido", "a": 170 },
     "ataques": [
       // O guloso: a moeda que persegue, e o desperdicio do troco que o guloso errou.
       { "gatilho": "moeda", "estrategia": "WaveAttack", "projetil": "Moeda",
@@ -84,7 +70,7 @@
     "duracao": 20,
     "proximo": "",
     "anuncio": "Backtracking: as rainhas",
-    "movimento": { "tipo": "Conduzido", "a": 300 },
+    "movimento": { "tipo": "Conduzido", "a": 190 },
     "ataques": [
       { "gatilho": "rainha", "estrategia": "WaveAttack", "projetil": "Rainha",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
@@ -106,7 +92,7 @@
     "duracao": 20,
     "proximo": "StateOne",
     "anuncio": "NP-difícil: o caixeiro viajante",
-    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "movimento": { "tipo": "Conduzido", "a": 190 },
     "ataques": [
       { "gatilho": "cidade", "estrategia": "WaveAttack", "projetil": "Cidade",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },

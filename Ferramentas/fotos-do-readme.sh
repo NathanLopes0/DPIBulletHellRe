@@ -64,7 +64,7 @@ prof-marialucia|1900|--batalha 7
 prof-lucas|1900|--batalha 8
 prof-vitor|700|--batalha 9
 prof-hugo|4600|--batalha 10 --orientador INF213 --poder
-prof-arroyo|1060|--batalha 11
+prof-arroyo|820|--batalha 11
 prof-goulart|1900|--batalha 12
 prof-daniel|700|--batalha 13
 prof-michel|3100|--batalha 14

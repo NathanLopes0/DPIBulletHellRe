@@ -17,7 +17,7 @@ OS PROJETEIS (Assets/Teachers/Projectiles/DPIBHArroyo*), uma folha por assunto:
     Valor      V1..V8          o valor do vetor do quicksort
     Celula     V0..V9 C1..C9   a casa da tabela da programacao dinamica:
                                calculada, e a que casou letra com letra
-    Gota       Gota            a chuva da tabela, do disco e do quicksort
+    Gota       Gota            a chuva da tabela e do quicksort
     Rainha     Rainha          a rainha do backtracking (enfeite)
     Ataque     Ataque          o tiro da rainha
     Cidade     Cidade Acesa    a cidade do caixeiro viajante
@@ -55,23 +55,23 @@ def centrado(d, texto, cx, cy, f, cor):
 
 # ---- A fase 1: as Torres de Hanoi --------------------------------------------
 
-DW = 16   # a conta do disco: as contas lado a lado fazem o disco
+DW = 24   # a conta do disco: as contas lado a lado fazem o disco (Hanoi::kLarguraDaConta)
 CORES_DOS_DISCOS = [(90, 140, 255), (90, 200, 240), (110, 220, 150), (240, 220, 90), (250, 150, 70), (240, 80, 90)]
 PARTES = ["E", "M", "D", "N"]
 
 
 def conta(parte, disco):
     """Um pedaco do disco 'disco': a ponta esquerda (E), o meio (M), a ponta direita (D) ou o meio
-    com o numero (N). O corpo tem 12 px de altura, centrado no quadro de 16."""
+    com o numero (N). O corpo tem 20 px de altura, centrado no quadro de 24."""
     im = Image.new("RGBA", (DW, DW), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cor = CORES_DOS_DISCOS[disco - 1]
     claro = tuple(min(255, int(c * 0.6 + 255 * 0.4)) for c in cor)
-    topo, fundo = 2, 13
+    topo, fundo = 2, 21
     if parte == "E":
-        d.rounded_rectangle([1, topo, DW + 6, fundo], radius=5, fill=cor + (255,), outline=TRACO, width=1)
+        d.rounded_rectangle([1, topo, DW + 6, fundo], radius=7, fill=cor + (255,), outline=TRACO, width=1)
     elif parte == "D":
-        d.rounded_rectangle([-7, topo, DW - 2, fundo], radius=5, fill=cor + (255,), outline=TRACO, width=1)
+        d.rounded_rectangle([-7, topo, DW - 2, fundo], radius=7, fill=cor + (255,), outline=TRACO, width=1)
     else:
         d.rectangle([0, topo, DW - 1, fundo], fill=cor + (255,))
         d.line([(0, topo), (DW - 1, topo)], fill=TRACO)
@@ -81,7 +81,7 @@ def conta(parte, disco):
     x1 = DW - 5 if parte == "D" else DW - 1
     d.line([(x0, topo + 2), (x1, topo + 2)], fill=claro + (255,))
     if parte == "N":
-        centrado(d, str(disco), DW / 2, (topo + fundo) / 2 + 1, fonte(11, True), TRACO)
+        centrado(d, str(disco), DW / 2, (topo + fundo) / 2 + 1, fonte(15, True), TRACO)
     return im
 
 

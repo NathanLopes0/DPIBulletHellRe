@@ -113,6 +113,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Juntos.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
+        Source/Regras/AndaEPara.h
         Source/Regras/PoseDoFerreira.cpp
         Source/Regras/PoseDoFerreira.h
         Source/Regras/Cadeado.cpp
@@ -797,6 +798,7 @@ add_executable(dpi_tests
         Source/Regras/Juntos.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
+        Source/Regras/AndaEPara.h
         Source/Regras/PoseDoFerreira.cpp
         Source/Regras/PoseDoFerreira.h
         Source/Regras/Cadeado.cpp

@@ -545,14 +545,17 @@ estoura. O exame é o jantar dos filósofos, e o deadlock vira um cerco até o `
 
 ### Arroyo — INF 332
 
-<img src="Documentacao/imagens/prof-arroyo.png" width="480" alt="A prova do Arroyo: as Torres de Hanói, com o disco 1 no alto do arco e a torre no pino B">
+<img src="Documentacao/imagens/prof-arroyo.png" width="480" alt="A prova do Arroyo: as Torres de Hanói, com um disco no ar no caminho dele e as pilhas no chão">
 
 Projeto e Análise de Algoritmos, e nenhuma luta é igual à outra. A fase 1 são as
-**Torres de Hanói**: três pinos e uma torre de discos que machucam. O professor
+**Torres de Hanói**: três pinos no chão do campo e uma torre de discos. O professor
 resolve a torre como em sala, em 2ⁿ − 1 lances, mas às vezes se distrai: faz um
 lance fora do plano, e o algoritmo recalcula dali, ou tenta pôr um disco maior
-sobre um menor, que bate e estoura. O disco no ar pinga, o pouso vem com um leque
-do tamanho dele, e a torre nem sempre fica pronta. Na fase 2, o aluno tem de
+sobre um menor, que bate e volta. Ninguém atira: o perigo é o disco no ar, no
+caminho que ele faz até o lugar dele. Cada lance sorteia o caminho (rente às
+pilhas, alto no campo ou mergulhando no vão entre dois pinos), que aparece
+tracejado um instante antes de o disco sair; os discos parados nas pilhas são
+cenário, e a torre nem sempre fica pronta. Na fase 2, o aluno tem de
 lembrar **uma técnica**, sorteada por luta: o **guloso** (o troco, que cai do alto
 e erra nos sistemas de moedas ruins), a **divisão e conquista** (o quicksort com o
 pivô sorteado, um nível da recursão por linha) ou a **programação dinâmica** (a
@@ -561,7 +564,8 @@ rainhas** é o campo inteiro: 6, 7 ou 8 casas de lado, cada rainha atira pelas o
 direções, e a casa segura encolhe conforme a busca afunda. O exame é o **caixeiro
 viajante**: o vizinho mais próximo monta a rota, o 2-opt a descruza troca a troca,
 e no ótimo local um cliente se muda ou chega um novo, enquanto os caixeiros correm
-a rota da vez.
+a rota da vez. Em todas, ele anda para onde a prova pede, mas devagar, um trecho
+por vez, e para um pouco em cada lugar: é a vez de acertá-lo.
 
 ### Goulart — INF 451
 
@@ -773,7 +777,7 @@ revelação.
 ./build/dpi_tests
 ```
 
-São **1521 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
+São **1524 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
 (a aritmética da nota, as regras de desbloqueio, a navegação da seleção, a
 montagem da personagem, as regras da dupla, o poder do orientador) e também **leem
 os arquivos de `Assets/` de verdade**: um JSON com erro de digitação, um chefe sem

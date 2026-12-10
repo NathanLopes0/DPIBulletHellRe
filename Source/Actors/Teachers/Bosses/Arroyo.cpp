@@ -97,8 +97,12 @@ float Arroyo::AlturaDoProfessor() const {
     return Campo().y + 62.0f;
 }
 
+float Arroyo::Parado() const {
+    return NivelDeDificuldade() == Dificuldade::Nivel::Dificil ? 1.5f : 2.0f;
+}
+
 std::optional<Vector2> Arroyo::AlvoDoMovimento() const {
-    return mAlvo;
+    return mDestino;
 }
 
 void Arroyo::Desmontar() {
@@ -109,6 +113,8 @@ void Arroyo::Desmontar() {
     mComecou = false;
     if (mLinhas) mLinhas->Limpar();
     mAlvo.reset();
+    mDestino.reset();
+    mPasso = AndaEPara::Passo{};
 }
 
 void Arroyo::AoTerminarABatalha() {
@@ -140,33 +146,26 @@ void Arroyo::OnUpdate(const float deltaTime) {
     else if (fase == Paradigmas::kFase) AtualizarParadigmas(t);
     else if (fase == Rainhas::kFase) AtualizarRainhas(t);
     else if (fase == Caixeiro::kFase) AtualizarCaixeiro(t, deltaTime);
+
+    // A prova pede um lugar a cada quadro; ele vai, fica la um tempo, e so entao vai ao pedido novo.
+    mDestino = AndaEPara::Atualizar(mPasso, GetPosition(), mAlvo, t, Parado());
 }
 
 // ---- Fase 1: as Torres de Hanoi ----
 
 float Arroyo::XDoPino(const int pino) const {
-    const SDL_FRect c = Campo();
-    return Hanoi::XDoPino(pino, c.x, c.w);
-}
-
-float Arroyo::BaseDaTorre() const {
-    const SDL_FRect c = Campo();
-    return c.y + c.h * 0.56f;
-}
-
-float Arroyo::TopoDoArco() const {
-    return Campo().y + 150.0f;
+    return Hanoi::XDoPino(pino, mPalco.esquerda, mPalco.largura);
 }
 
 Vector2 Arroyo::EmRepouso(const int disco) const {
     const int pino = Hanoi::PinoDo(mTorres, disco);
-    if (pino < 0) return Vector2(XDoPino(1), BaseDaTorre());
+    if (pino < 0) return Vector2(XDoPino(1), mPalco.base);
     const auto& pilha = mTorres[static_cast<size_t>(pino)];
     const auto altura = static_cast<int>(std::find(pilha.begin(), pilha.end(), disco) - pilha.begin());
-    return Vector2(XDoPino(pino), Hanoi::YNaAltura(altura, BaseDaTorre()));
+    return Vector2(XDoPino(pino), Hanoi::YNaAltura(altura, mPalco.base));
 }
 
-void Arroyo::PorODisco(const int disco, const Vector2 centro) {
+void Arroyo::PorODisco(const int disco, const Vector2 centro, const bool voando) {
     if (disco < 1 || disco > static_cast<int>(mContas.size())) return;
     auto& contas = mContas[static_cast<size_t>(disco - 1)];
     contas.resize(static_cast<size_t>(Hanoi::Contas(disco)), nullptr);
@@ -176,11 +175,39 @@ void Arroyo::PorODisco(const int disco, const Vector2 centro) {
         BossProjectile*& conta = contas[static_cast<size_t>(j)];
         if (Vivo(conta)) {
             conta->SetPosition(onde);
-            continue;
+        } else {
+            // As pontas arredondadas, o numero no meio: o disco se le como um disco.
+            const char* parte = j == 0 ? "E" : (j == 2 * disco ? "D" : (j == disco ? "N" : "M"));
+            conta = Um(Hanoi::kGatilhoDaConta, onde, parte + cor);
+            if (!conta) continue;
         }
-        // As pontas arredondadas, o numero no meio: o disco se le como um disco.
-        const char* parte = j == 0 ? "E" : (j == 2 * disco ? "D" : (j == disco ? "N" : "M"));
-        conta = Um(Hanoi::kGatilhoDaConta, onde, parte + cor);
+        // So o disco no ar machuca, e aceso; o que esta na pilha e cenario, apagado.
+        conta->DefinirEnfeite(!voando);
+        if (auto* anim = conta->GetComponent<DrawAnimatedComponent>()) {
+            if (voando) anim->SetColor(255, 255, 255);
+            else anim->SetColor(kApagado, kApagado, kApagado);
+        }
+    }
+}
+
+void Arroyo::DesenharRota(const Hanoi::Rota& rota, const SDL_Color cor, const float cheio) {
+    const float total = Hanoi::Comprimento(rota);
+    float andado = 0.0f;
+    const float ate = std::clamp(cheio, 0.0f, 1.0f) * total;
+    for (size_t i = 1; i < rota.size(); ++i) {
+        const Vector2 de = rota[i - 1];
+        const Vector2 para = rota[i];
+        const float lado = (para - de).Length();
+        if (andado + lado <= ate) {
+            Grossa(de, para, cor);
+        } else if (andado >= ate) {
+            Tracejada(de, para, cor, 6.0f);
+        } else {
+            const Vector2 meio = Entre(de, para, (ate - andado) / lado);
+            Grossa(de, meio, cor);
+            Tracejada(meio, para, cor, 6.0f);
+        }
+        andado += lado;
     }
 }
 
@@ -189,10 +216,12 @@ void Arroyo::DesmontarTorre() {
     mContas.clear();
     for (BossProjectile*& p : mRotulos) Matar(p);
     mPlano = Hanoi::Plano{};
+    mRotas.clear();
     mInicios.clear();
     mAplicados = 0;
     mBateu = false;
-    mProximaGota = 0.0f;
+    mQuandoBateu = -10.0f;
+    mQuandoFicouPronta = -10.0f;
 }
 
 void Arroyo::AtualizarTorre(const float t) {
@@ -201,20 +230,21 @@ void Arroyo::AtualizarTorre(const float t) {
         mComecou = true;
         Variacao::Sorteio plano = SorteioDaVez(kFase);
         mPlano = Planejar(plano, mDegrauDaTorre.discos, mDegrauDaTorre.chanceDeErro, 64);
-        mInicios = Inicios(mPlano, mDegrauDaTorre);
-        mSorteioDasGotas = SorteioDaVez("StateOne#gotas");
+        const SDL_FRect c = Campo();
+        mPalco = PalcoDo(c.x, c.y, c.w, c.h, mPlano.discos);
+        mRotas = Rotas(mPlano, mPalco);
+        mInicios = Inicios(mPlano, mRotas, mDegrauDaTorre);
         mTorres = Inicio(mPlano.discos, mPlano.origem);
         mAplicados = 0;
         mBateu = false;
         mContas.assign(static_cast<size_t>(mPlano.discos), {});
     }
-    const SDL_FRect campo = Campo();
-    const float base = BaseDaTorre();
-    const float topo = TopoDoArco();
+    const float base = mPalco.base;
+    const int lances = static_cast<int>(mPlano.lances.size());
 
-    // O lance da vez e o ultimo que ja comecou; os de antes que ninguem viu pousar entram nas torres.
+    // O lance da vez e o ultimo que ja saiu; os de antes que ninguem viu pousar entram nas torres.
     int vez = -1;
-    while (vez + 1 < static_cast<int>(mInicios.size()) && mInicios[static_cast<size_t>(vez + 1)] <= t) ++vez;
+    while (vez + 1 < lances && mInicios[static_cast<size_t>(vez + 1)] <= t) ++vez;
     while (mAplicados < vez) {
         Aplicar(mTorres, mPlano.lances[static_cast<size_t>(mAplicados)]);
         ++mAplicados;
@@ -225,75 +255,76 @@ void Arroyo::AtualizarTorre(const float t) {
     Vector2 ondeNoAr;
     if (vez >= 0 && mAplicados == vez) {
         const Lance& l = mPlano.lances[static_cast<size_t>(vez)];
-        const float inicio = mInicios[static_cast<size_t>(vez)];
-        const float u = (t - inicio) / Duracao(l, mDegrauDaTorre);
-        const auto& origem = mTorres[static_cast<size_t>(l.de)];
-        const Vector2 de(XDoPino(l.de), YNaAltura(static_cast<int>(origem.size()) - 1, base));
-        const Vector2 para(XDoPino(l.para), YNaAltura(static_cast<int>(mTorres[static_cast<size_t>(l.para)].size()), base));
-        if (u >= 1.0f) {
-            // Pousou: o lance se paga com um leque do tamanho do disco. A torre pronta comemora.
-            if (l.tipo != Tipo::Erro) LequeNoAluno(kGatilhoDoPouso, para, TirosNoPouso(l.disco));
+        const Rota& rota = mRotas[static_cast<size_t>(vez)];
+        const float ida = Ida(rota, mDegrauDaTorre);
+        const float decorrido = t - mInicios[static_cast<size_t>(vez)];
+        if (decorrido >= Duracao(l, ida)) {
             Aplicar(mTorres, l);
             ++mAplicados;
             mBateu = false;
             if (l.completou) {
-                for (int d = 1; d <= mPlano.discos; ++d) DispararEm(kGatilhoDaTorre, EmRepouso(d));
+                mQuandoFicouPronta = t;
+                mOndeFicouPronta = l.para;
             }
         } else {
             noAr = l.disco;
-            if (l.tipo == Tipo::Erro) {
-                // O disco maior sobre o menor: bate, estoura e volta para onde estava.
-                if (u < kBatida) {
-                    ondeNoAr = NoArco(de, para, topo, u / kBatida);
-                } else {
-                    if (!mBateu) {
-                        mBateu = true;
-                        DispararEm(kGatilhoDoTombo, para);
-                    }
-                    ondeNoAr = NoArco(para, de, topo, (u - kBatida) / (1.0f - kBatida));
-                }
-            } else {
-                ondeNoAr = NoArco(de, para, topo, u);
+            ondeNoAr = NaRota(rota, Avanco(l, decorrido, ida));
+            // O erro: o disco maior chega em cima do menor, bate e volta pelo mesmo caminho.
+            if (l.tipo == Tipo::Erro && decorrido >= ida && !mBateu) {
+                mBateu = true;
+                mQuandoBateu = t;
+                mOndeBateu = rota.back();
             }
-            // No ar, o disco pinga de uma conta qualquer.
-            if (mProximaGota < inicio) mProximaGota = inicio + mDegrauDaTorre.entreGotas;
-            while (t >= mProximaGota) {
-                mProximaGota += mDegrauDaTorre.entreGotas;
-                const int j = mSorteioDasGotas.Inteiro(0, Contas(l.disco) - 1);
-                DispararEm(kGatilhoDaGota, Vector2(XDaConta(j, l.disco, ondeNoAr.x), ondeNoAr.y + 8.0f));
-            }
-            // O caminho do lance, desenhado: para onde o disco vai.
-            const SDL_Color cor = l.tipo == Tipo::Erro ? kArcoErrado : kArcoCerto;
-            Vector2 antes = de;
-            for (int k = 1; k <= 16; ++k) {
-                const Vector2 agora = NoArco(de, para, topo, static_cast<float>(k) / 16.0f);
-                Linha(antes, agora, cor);
-                antes = agora;
-            }
+            DesenharRota(rota, l.tipo == Tipo::Erro ? kArcoErrado : kArcoCerto, 1.0f);
         }
     }
 
+    // O aviso do proximo lance: o caminho aparece tracejado e vai se enchendo; o disco sai quando
+    // ele enche.
+    const int proximo = vez + 1;
+    if (proximo < lances && mAplicados == proximo) {
+        const float sai = mInicios[static_cast<size_t>(proximo)];
+        if (t >= sai - mDegrauDaTorre.aviso) {
+            const Lance& l = mPlano.lances[static_cast<size_t>(proximo)];
+            DesenharRota(mRotas[static_cast<size_t>(proximo)], l.tipo == Tipo::Erro ? kArcoErrado : kArcoCerto,
+                         1.0f - (sai - t) / mDegrauDaTorre.aviso);
+        }
+    }
+
+    // A batida do erro, e a torre pronta: so desenho.
+    if (t - mQuandoBateu < 0.45f) {
+        const float r = 14.0f + 40.0f * (t - mQuandoBateu);
+        Grossa(mOndeBateu + Vector2(-r, -r), mOndeBateu + Vector2(r, r), kArcoErrado);
+        Grossa(mOndeBateu + Vector2(-r, r), mOndeBateu + Vector2(r, -r), kArcoErrado);
+    }
+    if (t - mQuandoFicouPronta < kTorrePronta) {
+        const float u = (t - mQuandoFicouPronta) / kTorrePronta;
+        const Vector2 meio(XDoPino(mOndeFicouPronta), base - kAlturaDoDisco * static_cast<float>(mPlano.discos) / 2.0f);
+        Circulo(meio, MeiaLargura(mPlano.discos) + 10.0f + 60.0f * u, kCaminho);
+    }
+
     // Os pinos, as bases e o nome de cada pino.
-    const float alturaDoPino = kAlturaDoDisco * static_cast<float>(mPlano.discos + 1) + 14.0f;
+    const float alturaDoPino = kAlturaDoDisco * (static_cast<float>(mPlano.discos) + 0.7f);
     for (int p = 0; p < kPinos; ++p) {
         const float x = XDoPino(p);
         Grossa(Vector2(x, base), Vector2(x, base - alturaDoPino), kPino);
-        Grossa(Vector2(x - 105.0f, base + 2.0f), Vector2(x + 105.0f, base + 2.0f), kPino);
+        Grossa(Vector2(x - MeiaLargura(mPlano.discos) - 14.0f, base + 2.0f),
+               Vector2(x + MeiaLargura(mPlano.discos) + 14.0f, base + 2.0f), kPino);
         BossProjectile*& rotulo = mRotulos[static_cast<size_t>(p)];
         if (!Vivo(rotulo)) {
-            rotulo = Um(kGatilhoDoPino, Vector2(x, base + 24.0f), "P" + NomeDoPino(p));
+            rotulo = Um(kGatilhoDoPino, Vector2(x, base + 16.0f), "P" + NomeDoPino(p));
             if (rotulo) rotulo->DefinirEnfeite(true);
         }
     }
 
     // Os discos: o do lance no ar, e os outros nas pilhas.
-    for (int d = 1; d <= mPlano.discos; ++d) PorODisco(d, d == noAr ? ondeNoAr : EmRepouso(d));
+    for (int d = 1; d <= mPlano.discos; ++d) PorODisco(d, d == noAr ? ondeNoAr : EmRepouso(d), d == noAr);
 
-    // O professor leva o disco; entre um lance e outro, espera em cima do pino do proximo.
-    float x = campo.x + campo.w / 2.0f;
-    if (noAr != 0) x = ondeNoAr.x;
-    else if (vez + 1 < static_cast<int>(mPlano.lances.size())) x = XDoPino(mPlano.lances[static_cast<size_t>(vez + 1)].de);
-    mAlvo = Vector2(x, AlturaDoProfessor());
+    // O professor fica em cima do pino para onde a torre vai (o do lance no ar, ou o do proximo): so
+    // anda quando a torre muda de destino.
+    const int daVez = std::clamp(mAplicados, 0, std::max(0, lances - 1));
+    const int destino = lances > 0 ? mPlano.lances[static_cast<size_t>(daVez)].destino : 1;
+    mAlvo = Vector2(XDoPino(destino), AlturaDoProfessor());
 }
 
 // ---- Fase 2: a tecnica sorteada ----
