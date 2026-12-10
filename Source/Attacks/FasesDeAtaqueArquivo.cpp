@@ -90,7 +90,7 @@ namespace {
         if (m.tipo == "Escada")           return std::make_unique<EscadaStrategy>(m.a, m.b);
         if (m.tipo == "Deslocamento")     return std::make_unique<DeslocamentoStrategy>(m.a, m.b);
         if (m.tipo == "OndaQuadrada")     return std::make_unique<OndaQuadradaStrategy>(m.a, m.b);
-        if (m.tipo == "Conduzido")        return std::make_unique<ConduzidoStrategy>(m.a);
+        if (m.tipo == "Conduzido")        return std::make_unique<ConduzidoStrategy>(m.a, m.b);
         return std::make_unique<GoToCenterStrategy>();
     }
 

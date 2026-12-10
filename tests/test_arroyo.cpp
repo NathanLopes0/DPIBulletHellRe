@@ -1,127 +1,608 @@
 //
-// O Arroyo (INF 332 - Projeto e Analise de Algoritmos): a arvore de recursao, os paradigmas, a rede
-// de ordenacao, o caixeiro e a tempera simulada.
+// O Arroyo (INF 332 - Projeto e Analise de Algoritmos): as Torres de Hanoi, a tecnica sorteada (o
+// troco guloso, o quicksort, a tabela da subsequencia comum), o backtracking das rainhas e o
+// caixeiro viajante.
 //
 
 #include "doctest.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cmath>
+#include <cstdint>
+#include <functional>
 #include <numeric>
 #include <set>
 #include <string>
 #include <vector>
 
-#include "../Source/Attacks/Intratavel.h"
+#include "../Source/Attacks/Caixeiro.h"
+#include "../Source/Attacks/Hanoi.h"
 #include "../Source/Attacks/Paradigmas.h"
-#include "../Source/Attacks/Recorrencia.h"
-#include "../Source/Attacks/Tempera.h"
-
-// ---- Fase 1: a arvore de recursao ----
+#include "../Source/Attacks/Rainhas.h"
+#include "../Source/Movements/Conduzido.h"
 
 namespace {
-    Recorrencia::Caso Achar(const std::string& algoritmo) {
-        for (const auto& c : Recorrencia::Casos()) if (algoritmo == c.algoritmo) return c;
-        FAIL("recorrencia que nao existe: " << algoritmo);
-        return {};
+    std::vector<int> DeUmA(const int n) {
+        std::vector<int> v(static_cast<size_t>(n));
+        std::iota(v.begin(), v.end(), 1);
+        return v;
+    }
+
+    /// 's' e subsequencia de 'de'?
+    bool EhSubsequencia(const std::string& s, const std::string& de) {
+        size_t k = 0;
+        for (const char c : de) if (k < s.size() && s[k] == c) ++k;
+        return k == s.size();
+    }
+
+    /// Os caracteres (e nao os bytes) de um texto em UTF-8.
+    size_t Caracteres(const std::string& s) {
+        return static_cast<size_t>(std::count_if(s.begin(), s.end(), [](const char c) {
+            return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u;
+        }));
     }
 }
 
-TEST_CASE("Recorrencia: o Teorema Mestre nos tres casos") {
-    using namespace Recorrencia;
-    CHECK(Solucao(Achar("merge sort")) == "Θ(n log n)");                       // caso 2
-    CHECK(Solucao(Achar("busca binária")) == "Θ(log n)");              // caso 2, k = 0
-    CHECK(Solucao(Achar("Karatsuba")) == "Θ(n^1,58)");                        // caso 1
-    CHECK(Solucao(Achar("percurso em árvore")) == "Θ(n)");             // caso 1
-    CHECK(Solucao(Achar("seleção linear")) == "Θ(n)");          // caso 3
-    CHECK(Solucao(Achar("multiplicação ingênua")) == "Θ(n²)");
-    CHECK(Solucao(Achar("pares mais distantes")) == "Θ(n²)");          // caso 3
-    CHECK(Solucao(Achar("merge sort ternário")) == "Θ(n log n)");
+// ---- O passo do professor ----
+
+TEST_CASE("Conduzido: com parada, ele vai ate o lugar, fica parado, e so depois atende o pedido de agora") {
+    using namespace Conduzido;
+    Passo p;
+    const float parado = 2.0f;
+    // Sem parada, e o Conduzido de sempre: vai atras do pedido de agora, quadro a quadro.
+    Passo semParada;
+    CHECK(Destino(semParada, Vector2(0.0f, 0.0f), Vector2(900.0f, 0.0f), 0.0f, 0.0f)->x == doctest::Approx(900.0f));
+    CHECK(Destino(semParada, Vector2(10.0f, 0.0f), Vector2(-900.0f, 0.0f), 0.1f, 0.0f)->x == doctest::Approx(-900.0f));
+
+    // Sem pedido, fica onde esta.
+    CHECK_FALSE(Destino(p, Vector2(0.0f, 0.0f), std::nullopt, 0.0f, parado).has_value());
+
+    // O primeiro pedido, perto: vai direto. No caminho ele nao muda de ideia.
+    auto d = Destino(p, Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), 0.0f, parado);
+    REQUIRE(d.has_value());
+    CHECK(d->x == doctest::Approx(100.0f));
+    d = Destino(p, Vector2(50.0f, 0.0f), Vector2(-200.0f, 0.0f), 0.5f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+
+    // Chegou em t = 1: ate t = 3 ele fica, por mais que o pedido mude.
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 1.0f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(-200.0f, 0.0f), 2.9f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+    // Um pedido perto demais nao vale a viagem, nem depois da parada.
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(100.0f + kPassoMinimo / 2.0f, 0.0f), 3.1f, parado);
+    CHECK(d->x == doctest::Approx(100.0f));
+    // Um longe vira uma caminhada em trechos iguais: 400 px sao dois de 200.
+    d = Destino(p, Vector2(100.0f, 0.0f), Vector2(500.0f, 0.0f), 3.2f, parado);
+    CHECK(d->x == doctest::Approx(300.0f));
+    d = Destino(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 4.0f, parado);
+    CHECK(d->x == doctest::Approx(300.0f));   // chegou ao fim do trecho: para de novo
+    d = Destino(p, Vector2(300.0f, 0.0f), Vector2(500.0f, 0.0f), 6.0f, parado);
+    CHECK(d->x == doctest::Approx(500.0f));
+
+    // Sem pedido, o passo recomeca.
+    CHECK_FALSE(Destino(p, Vector2(500.0f, 0.0f), std::nullopt, 7.0f, parado).has_value());
+    CHECK_FALSE(p.destino.has_value());
 }
 
-TEST_CASE("Recorrencia: a formula, o rotulo e a cara de cada no") {
-    using namespace Recorrencia;
-    CHECK(Formula(Achar("merge sort")) == "T(n) = 2T(n/2) + n");
-    CHECK(Formula(Achar("busca binária")) == "T(n) = T(n/2) + 1");
-    CHECK(Placar(Achar("merge sort"), true) == "T(n) = 2T(n/2) + n = Θ(n log n)");
-    const Caso ms = Achar("merge sort");
-    CHECK(Rotulo(ms, 0) == "n");
-    CHECK(Rotulo(ms, 2) == "n/4");
-    CHECK(Rotulo(ms, Niveis(ms)) == "1");
-    CHECK(Cara(ms, 1) == "N2");
-    CHECK(Cara(ms, Niveis(ms)) == "Um");
-    CHECK(Cara(Achar("merge sort ternário"), 1) == "N3");
-    CHECK(Resistencia(0) > Resistencia(1));
-    CHECK(Resistencia(2) == 1);
-}
-
-TEST_CASE("Recorrencia: o trabalho de cada nivel conta a historia do Teorema Mestre") {
-    using namespace Recorrencia;
-    auto doNivel = [](const Caso& c, const int nivel) {
-        int nos = 1;
-        for (int i = 0; i < nivel; ++i) nos *= c.a;
-        return nos * Trabalho(c, nivel);
-    };
-    // Merge sort: todo nivel custa o mesmo.
-    const Caso ms = Achar("merge sort");
-    for (int d = 0; d < Niveis(ms); ++d) CHECK(doNivel(ms, d) == kN);
-    // Karatsuba: o custo cresce para as folhas.
-    const Caso ka = Achar("Karatsuba");
-    CHECK(doNivel(ka, 1) > doNivel(ka, 0));
-    // Selecao linear: o custo cai, e a raiz domina.
-    const Caso se = Achar("seleção linear");
-    CHECK(doNivel(se, 1) < doNivel(se, 0));
-    // Busca binaria: um tiro por nivel.
-    const Caso bb = Achar("busca binária");
-    for (int d = 0; d < Niveis(bb); ++d) CHECK(doNivel(bb, d) == 1);
-    // Nenhuma arvore passa de 16 folhas.
-    for (const Caso& c : Casos()) {
-        int folhas = 1;
-        for (int i = 0; i < Niveis(c); ++i) folhas *= c.a;
-        CHECK(folhas <= 16);
-        CHECK(Desvios(c.a).size() == static_cast<size_t>(c.a));
+TEST_CASE("Conduzido: com parada, atras de um pedido que pula o tempo todo, ele passa boa parte da fase parado") {
+    using namespace Conduzido;
+    // O professor a 190 px/s (o Conduzido do Arroyo), com o pedido pulando pelo campo a cada 0,3 s.
+    Variacao::Sorteio s(3u);
+    for (const float parado : {2.0f, 1.5f}) {
+        CAPTURE(parado);
+        Passo p;
+        Vector2 aqui(600.0f, 62.0f);
+        Vector2 pedido = aqui;
+        const float dt = 1.0f / 60.0f;
+        float tempoParado = 0.0f;
+        float paradaDaVez = 0.0f;
+        float menorParada = 1e9f;
+        for (int q = 0; q < 1200; ++q) {
+            const float t = static_cast<float>(q) * dt;
+            if (q % 18 == 0) pedido = Vector2(s.Real(60.0f, 1140.0f), 62.0f);
+            const auto destino = Destino(p, aqui, pedido, t, parado);
+            REQUIRE(destino.has_value());
+            const Vector2 falta = *destino - aqui;
+            const float passo = 190.0f * dt;
+            if (falta.Length() <= passo) {
+                const bool andou = falta.Length() > 1e-3f;
+                aqui = *destino;
+                if (!andou) {
+                    tempoParado += dt;
+                    paradaDaVez += dt;
+                    continue;
+                }
+            } else {
+                aqui = aqui + falta * (passo / falta.Length());
+            }
+            if (paradaDaVez > 0.0f && q > 0) menorParada = std::min(menorParada, paradaDaVez);
+            paradaDaVez = 0.0f;
+        }
+        CHECK(tempoParado > 0.45f * 20.0f);
+        CHECK(menorParada >= parado - 2.0f * dt);
     }
-    CHECK(Desvios(1) == std::vector<float>{0.0f});
 }
 
-TEST_CASE("Recorrencia: a ordem da luta tem o merge sort primeiro e nao repete") {
-    Variacao::Sorteio s(17u);
-    const auto ordem = Recorrencia::Sortear(s);
-    REQUIRE(ordem.size() == static_cast<size_t>(Recorrencia::kRodadas));
-    CHECK(ordem.front() == 0);
-    CHECK(std::set<int>(ordem.begin(), ordem.end()).size() == ordem.size());
-    const auto difi = Recorrencia::DegrauDo(Dificuldade::Nivel::Dificil);
-    const auto normal = Recorrencia::DegrauDo(Dificuldade::Nivel::Normal);
-    CHECK(difi.porNivel < normal.porNivel);
+// ---- Fase 1: as Torres de Hanoi ----
+
+TEST_CASE("Hanoi: o algoritmo leva a torre ao destino em 2^n - 1 lances, sem nunca por maior sobre menor") {
+    using namespace Hanoi;
+    CHECK(Minimo(4) == 15);
+    CHECK(Minimo(5) == 31);
+    for (int n = 1; n <= 6; ++n) {
+        CAPTURE(n);
+        Torres t = Inicio(n, 0);
+        CHECK(Pronta(t, n, 0));
+        CHECK(Faltam(t, n, 0) == 0);
+        CHECK(Faltam(t, n, 2) == Minimo(n));
+        int lances = 0;
+        while (!Pronta(t, n, 2) && lances <= Minimo(n)) {
+            const Lance l = Proximo(t, n, 2);
+            REQUIRE(Cabe(t, l.de, l.para));
+            Aplicar(t, l);
+            ++lances;
+            CHECK(Faltam(t, n, 2) == Minimo(n) - lances);
+        }
+        CHECK(lances == Minimo(n));
+    }
 }
 
-// ---- Fase 2: os paradigmas ----
+TEST_CASE("Hanoi: de qualquer arrumacao, o algoritmo recalcula e chega ao destino no que Faltam diz") {
+    using namespace Hanoi;
+    // Toda arrumacao dos discos nos pinos e valida - o maior de cada pino embaixo. E o que o algoritmo
+    // encontra depois de um desvio.
+    Variacao::Sorteio s(21u);
+    for (int vez = 0; vez < 200; ++vez) {
+        const int n = s.Inteiro(1, 6);
+        Torres t;
+        for (int d = n; d >= 1; --d) t[static_cast<size_t>(s.Inteiro(0, kPinos - 1))].push_back(d);
+        const int destino = s.Inteiro(0, kPinos - 1);
+        const int faltam = Faltam(t, n, destino);
+        CAPTURE(n);
+        CAPTURE(destino);
+        CHECK(faltam <= Minimo(n));
+        int lances = 0;
+        while (!Pronta(t, n, destino) && lances <= Minimo(n)) {
+            const Lance l = Proximo(t, n, destino);
+            REQUIRE(l.disco != 0);
+            REQUIRE(Cabe(t, l.de, l.para));
+            Aplicar(t, l);
+            ++lances;
+        }
+        CHECK(lances == faltam);
+        CHECK(Proximo(t, n, destino).disco == 0);   // pronta: nada mais a fazer
+    }
+}
 
-TEST_CASE("Paradigmas: o troco guloso acerta no real e erra nos sistemas ruins") {
+TEST_CASE("Hanoi: sem erro, o plano e o algoritmo, e cada torre pronta vai para outro pino") {
+    using namespace Hanoi;
+    Variacao::Sorteio s(11u);
+    const Plano p = Planejar(s, 4, 0.0f, 40);
+    REQUIRE(p.lances.size() == 40u);
+    CHECK(p.discos == 4);
+    CHECK((p.origem == 0 || p.origem == kPinos - 1));   // o aluno nasce em cima do B
+    CHECK(p.lances.front().destino != p.origem);
+    Torres t = Inicio(4, p.origem);
+    std::vector<size_t> prontas;
+    for (size_t i = 0; i < p.lances.size(); ++i) {
+        const Lance& l = p.lances[i];
+        CAPTURE(i);
+        CHECK(l.tipo == Tipo::Certo);
+        const Lance certo = Proximo(t, 4, l.destino);
+        CHECK(l.disco == certo.disco);
+        CHECK(l.de == certo.de);
+        CHECK(l.para == certo.para);
+        Aplicar(t, l);
+        CHECK(l.completou == Pronta(t, 4, l.destino));
+        if (l.completou) prontas.push_back(i);
+    }
+    // 40 lances: duas torres inteiras de 15 e um pedaco da terceira.
+    REQUIRE(prontas.size() == 2u);
+    CHECK(prontas[0] == static_cast<size_t>(Minimo(4) - 1));
+    CHECK(prontas[1] == static_cast<size_t>(2 * Minimo(4) - 1));
+    CHECK(p.lances[prontas[0] + 1].destino != p.lances[prontas[0]].destino);
+}
+
+TEST_CASE("Hanoi: com erros, a torre segue valida - o desvio vale, o erro bate e volta, e nunca dois seguidos") {
+    using namespace Hanoi;
+    int erros = 0;
+    int desvios = 0;
+    std::set<Forma> formas;
+    std::set<std::vector<int>> sequencias;
+    for (std::uint32_t semente = 1; semente <= 30; ++semente) {
+        Variacao::Sorteio s(semente);
+        const int discos = 5;
+        const Plano p = Planejar(s, discos, 0.3f, 60);
+        Torres t = Inicio(discos, p.origem);
+        const Lance* valido = nullptr;   // o ultimo lance que mudou a torre
+        bool tortoAntes = false;
+        std::vector<int> sequencia;
+        for (size_t i = 0; i < p.lances.size(); ++i) {
+            const Lance& l = p.lances[i];
+            CAPTURE(semente);
+            CAPTURE(i);
+            const bool torto = l.tipo != Tipo::Certo;
+            if (i < static_cast<size_t>(kSemErro)) CHECK_FALSE(torto);
+            CHECK_FALSE((torto && tortoAntes));
+            tortoAntes = torto;
+            REQUIRE_FALSE(t[static_cast<size_t>(l.de)].empty());
+            CHECK(t[static_cast<size_t>(l.de)].back() == l.disco);
+            const Lance certo = Proximo(t, discos, l.destino);
+            const bool doAlgoritmo = l.de == certo.de && l.para == certo.para;
+            if (l.tipo == Tipo::Certo) CHECK(doAlgoritmo);
+            if (l.tipo == Tipo::Desvio) {
+                ++desvios;
+                CHECK(Cabe(t, l.de, l.para));
+                CHECK_FALSE(doAlgoritmo);
+                if (valido) CHECK_FALSE((l.disco == valido->disco && l.de == valido->para && l.para == valido->de));
+            }
+            if (l.tipo == Tipo::Erro) {
+                ++erros;
+                CHECK_FALSE(Cabe(t, l.de, l.para));
+            }
+            const Torres antes = t;
+            Aplicar(t, l);
+            if (l.tipo == Tipo::Erro) CHECK(t == antes);
+            for (const auto& pilha : t) CHECK(std::is_sorted(pilha.begin(), pilha.end(), std::greater<int>()));
+            CHECK(l.completou == (l.tipo != Tipo::Erro && Pronta(t, discos, l.destino)));
+            if (l.tipo != Tipo::Erro) valido = &l;
+            sequencia.push_back(l.disco * 100 + l.de * 10 + l.para);
+            formas.insert(l.forma);
+            CHECK(l.folga >= 0.0f);
+            CHECK(l.folga <= 1.0f);
+        }
+        sequencias.insert(sequencia);
+    }
+    CHECK(erros > 10);
+    CHECK(desvios > 10);
+    CHECK(sequencias.size() == 30u);   // cada luta, a sua torre
+    CHECK(formas.size() == 3u);        // e cada lance, o seu caminho
+}
+
+TEST_CASE("Hanoi: a geometria - os pinos no chao, as contas do disco, o palco e o vao") {
+    using namespace Hanoi;
+    CHECK(XDoPino(0, 0.0f, 1200.0f) == doctest::Approx(200.0f));
+    CHECK(XDoPino(1, 0.0f, 1200.0f) == doctest::Approx(600.0f));
+    CHECK(XDoPino(2, 0.0f, 1200.0f) == doctest::Approx(1000.0f));
+    CHECK(NomeDoPino(0) == "A");
+    CHECK(NomeDoPino(2) == "C");
+    CHECK(Contas(1) == 3);
+    // O disco e centrado no pino, e o maior nao encosta no vizinho.
+    CHECK(XDaConta(0, 3, 500.0f) + XDaConta(Contas(3) - 1, 3, 500.0f) == doctest::Approx(1000.0f));
+    CHECK(XDaConta(3, 3, 500.0f) == doctest::Approx(500.0f));
+    CHECK(MeiaLargura(3) == doctest::Approx(3.5f * kLarguraDaConta));
+    CHECK(2.0f * MeiaLargura(6) < XDoPino(1, 0.0f, 1200.0f) - XDoPino(0, 0.0f, 1200.0f));
+    CHECK(YNaAltura(1, 500.0f) < YNaAltura(0, 500.0f));
+
+    // O palco: os pinos no chao do campo, com lugar para o nome deles embaixo; a saida acima de uma
+    // torre inteira, e o teto bem acima dela.
+    const Palco p = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, 4);
+    CHECK(p.base == doctest::Approx(746.0f - kChao));
+    CHECK(p.base > 686.0f);   // o aluno nasce em y = 686: a torre e o chao dele
+    CHECK(Saida(p) < YNaAltura(p.discos - 1, p.base) - kAlturaDoDisco);
+    CHECK(p.teto < Saida(p) - kAltaMinima);
+
+    // O vao: no Normal todo disco mergulha; no Dificil, com pilhas mais largas, so os dois menores.
+    const Palco normal = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, DegrauDo(Dificuldade::Nivel::Normal).discos);
+    const Palco dificil = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, DegrauDo(Dificuldade::Nivel::Dificil).discos);
+    for (int d = 1; d <= normal.discos; ++d) CHECK(CabeNoVao(d, normal));
+    CHECK(CabeNoVao(1, dificil));
+    CHECK(CabeNoVao(2, dificil));
+    CHECK_FALSE(CabeNoVao(dificil.discos, dificil));
+
+    // A rota se percorre pelo comprimento: a metade do caminho e a metade da distancia.
+    const Rota r{Vector2(0.0f, 0.0f), Vector2(0.0f, 100.0f), Vector2(300.0f, 100.0f)};
+    CHECK(Comprimento(r) == doctest::Approx(400.0f));
+    CHECK((NaRota(r, 0.0f) - r.front()).Length() < 1e-3f);
+    CHECK((NaRota(r, 1.0f) - r.back()).Length() < 1e-3f);
+    CHECK((NaRota(r, 0.25f) - Vector2(0.0f, 100.0f)).Length() < 1e-3f);
+    CHECK((NaRota(r, 0.5f) - Vector2(100.0f, 100.0f)).Length() < 1e-3f);
+}
+
+TEST_CASE("Hanoi: o caminho de cada lance sai do disco, chega ao lugar dele e nunca atravessa uma pilha") {
+    using namespace Hanoi;
+    // O corpo da conta (gerar_arroyo.py): 20 px de altura no quadro de 24.
+    constexpr float kMeiaAltura = 10.0f;
+    int mergulhos = 0;
+    int altas = 0;
+    for (const Dificuldade::Nivel n : Dificuldade::kNiveis) {
+        const Degrau d = DegrauDo(n);
+        const Palco palco = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, d.discos);
+        for (std::uint32_t semente = 1; semente <= 30; ++semente) {
+            Variacao::Sorteio s(semente);
+            const Plano p = Planejar(s, d.discos, 0.3f, 40);
+            const auto rotas = Rotas(p, palco);
+            REQUIRE(rotas.size() == p.lances.size());
+            Torres t = Inicio(p.discos, p.origem);
+            for (size_t i = 0; i < p.lances.size(); ++i) {
+                const Lance& l = p.lances[i];
+                const Rota& r = rotas[i];
+                CAPTURE(semente);
+                CAPTURE(i);
+                REQUIRE(r.size() >= 2u);
+                // Sai de onde o disco esta, e chega no topo do pino de destino (no erro, onde bate).
+                const auto& origem = t[static_cast<size_t>(l.de)];
+                const auto& alvo = t[static_cast<size_t>(l.para)];
+                const Vector2 de(XDoPino(l.de, palco.esquerda, palco.largura),
+                                 YNaAltura(static_cast<int>(origem.size()) - 1, palco.base));
+                const Vector2 para(XDoPino(l.para, palco.esquerda, palco.largura),
+                                   YNaAltura(static_cast<int>(alvo.size()), palco.base));
+                CHECK((r.front() - de).Length() < 1e-3f);
+                CHECK((r.back() - para).Length() < 1e-3f);
+
+                // Ao longo do caminho, o disco nao entra em nenhuma pilha (sem ele mesmo) nem no chao,
+                // e nao sai do campo.
+                Torres semEle = t;
+                semEle[static_cast<size_t>(l.de)].pop_back();
+                float maisAlto = 1e9f;
+                for (int k = 0; k <= 200; ++k) {
+                    const Vector2 q = NaRota(r, static_cast<float>(k) / 200.0f);
+                    maisAlto = std::min(maisAlto, q.y);
+                    CHECK(q.y + kMeiaAltura <= palco.base + 0.5f);
+                    CHECK(q.y >= palco.teto - 0.5f);
+                    CHECK(q.x - MeiaLargura(l.disco) >= 0.0f);
+                    CHECK(q.x + MeiaLargura(l.disco) <= 1200.0f);
+                    for (int pino = 0; pino < kPinos; ++pino) {
+                        const auto& pilha = semEle[static_cast<size_t>(pino)];
+                        if (pilha.empty()) continue;
+                        const float x = XDoPino(pino, palco.esquerda, palco.largura);
+                        if (std::fabs(q.x - x) >= MeiaLargura(l.disco) + MeiaLargura(pilha.back())) continue;
+                        const float topoDaPilha = YNaAltura(static_cast<int>(pilha.size()) - 1, palco.base) - kMeiaAltura;
+                        CHECK(q.y + kMeiaAltura <= topoDaPilha + 0.5f);
+                    }
+                }
+                // O alto sobe mais que o rente; o mergulho desce no vao, abaixo da saida.
+                if (l.forma == Forma::Alta) {
+                    ++altas;
+                    CHECK(maisAlto <= Saida(palco) - kAltaMinima + 0.5f);
+                } else {
+                    CHECK(maisAlto >= Saida(palco) - kSubidaRasante - 0.5f);
+                }
+                const bool vizinhos = std::abs(l.para - l.de) == 1;
+                if (l.forma == Forma::Mergulho && vizinhos && CabeNoVao(l.disco, palco)) {
+                    ++mergulhos;
+                    float fundo = -1e9f;
+                    for (int k = 0; k <= 200; ++k) fundo = std::max(fundo, NaRota(r, static_cast<float>(k) / 200.0f).y);
+                    CHECK(fundo > Saida(palco) + kAlturaDoDisco);
+                }
+                Aplicar(t, l);
+            }
+        }
+    }
+    CHECK(mergulhos > 50);
+    CHECK(altas > 50);
+}
+
+TEST_CASE("Hanoi: o tempo - o erro vai, bate e volta, o Dificil aperta, e o plano nunca acaba antes da fase") {
+    using namespace Hanoi;
+    const Degrau normal = DegrauDo(Dificuldade::Nivel::Normal);
+    const Degrau dificil = DegrauDo(Dificuldade::Nivel::Dificil);
+    CHECK(dificil.discos > normal.discos);
+    CHECK(dificil.discos <= 6);   // a folha tem as cores de seis discos
+    CHECK(dificil.chanceDeErro >= normal.chanceDeErro);
+    CHECK(dificil.velocidade > normal.velocidade);
+    CHECK(dificil.porLance <= normal.porLance);
+    CHECK(dificil.aviso < normal.aviso);
+    CHECK(dificil.aviso >= 0.3f);   // o caminho sempre aparece antes do disco
+    CHECK(kPrimeiroLance >= normal.aviso);
+
+    // O lance certo vai de 0 a 1; o erro vai, para em cima do menor, e volta.
+    Lance certo;
+    Lance erro;
+    erro.tipo = Tipo::Erro;
+    const float ida = 0.8f;
+    CHECK(Duracao(certo, ida) == doctest::Approx(ida));
+    CHECK(Duracao(erro, ida) == doctest::Approx(ida + kPausaDaBatida + ida / kVolta));
+    CHECK(Avanco(certo, 0.0f, ida) == doctest::Approx(0.0f));
+    CHECK(Avanco(certo, ida / 2.0f, ida) == doctest::Approx(0.5f));
+    CHECK(Avanco(certo, ida * 2.0f, ida) == doctest::Approx(1.0f));
+    CHECK(Avanco(erro, ida / 2.0f, ida) == doctest::Approx(0.5f));
+    CHECK(Avanco(erro, ida + kPausaDaBatida / 2.0f, ida) == doctest::Approx(1.0f));
+    CHECK(Avanco(erro, ida + kPausaDaBatida + ida / kVolta / 2.0f, ida) == doctest::Approx(0.5f));
+    CHECK(Avanco(erro, Duracao(erro, ida), ida) == doctest::Approx(0.0f));
+
+    for (const Degrau& d : {normal, dificil}) {
+        CAPTURE(d.discos);
+        const Palco palco = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, d.discos);
+        // O Arroyo planeja 64 lances: sobram para os 20 s, com qualquer sorte.
+        Variacao::Sorteio s(5u);
+        const Plano p = Planejar(s, d.discos, d.chanceDeErro, 64);
+        const auto rotas = Rotas(p, palco);
+        const auto inicios = Inicios(p, rotas, d);
+        REQUIRE(inicios.size() == p.lances.size());
+        CHECK(inicios.front() == doctest::Approx(kPrimeiroLance));
+        CHECK(inicios.back() > Fase::kDuracao);
+        // Entre um lance e o seguinte cabem o voo inteiro e o aviso do proximo caminho.
+        for (size_t i = 1; i < inicios.size(); ++i) {
+            CAPTURE(i);
+            const float voo = Duracao(p.lances[i - 1], Ida(rotas[i - 1], d));
+            CHECK(inicios[i] - inicios[i - 1] >= voo + d.aviso - 1e-4f);
+            // Nenhum voo e tao rapido que nao se veja, nem tao lento que pare a fase.
+            CHECK(voo > 0.3f);
+            CHECK(voo < 5.0f);
+        }
+    }
+    // No Normal, sem erro, a primeira torre quase sempre fica pronta dentro da fase: o aluno ve o
+    // algoritmo dar certo.
+    const Palco palco = PalcoDo(0.0f, 0.0f, 1200.0f, 746.0f, normal.discos);
+    int prontas = 0;
+    for (std::uint32_t semente = 1; semente <= 30; ++semente) {
+        Variacao::Sorteio s(semente);
+        const Plano p = Planejar(s, normal.discos, 0.0f, Minimo(normal.discos));
+        const auto rotas = Rotas(p, palco);
+        const auto inicios = Inicios(p, rotas, normal);
+        REQUIRE(p.lances.back().completou);
+        if (inicios.back() + Duracao(p.lances.back(), Ida(rotas.back(), normal)) < Fase::kDuracao) ++prontas;
+    }
+    CHECK(prontas >= 24);
+}
+
+// ---- Fase 2: uma tecnica de projeto, sorteada ----
+
+TEST_CASE("Paradigmas: uma tecnica por luta, as tres saem, e cada titulo cabe numa linha do quadro") {
     using namespace Paradigmas;
-    const auto& t = Trocos();
-    REQUIRE(t.size() == 3u);
-    CHECK(Guloso(t[0]) == std::vector<int>{100, 100, 100, 50, 25, 10});
-    CHECK(Otimo(t[0]) == 6);
-    CHECK(Guloso(t[1]) == std::vector<int>{25, 1, 1, 1, 1, 1, 1});
-    CHECK(Otimo(t[1]) == 4);
-    CHECK(Guloso(t[2]) == std::vector<int>{9, 1, 1, 1});
-    CHECK(Otimo(t[2]) == 2);
-    // As moedas de um troco cabem no tempo dele.
-    for (const auto& troco : t) CHECK(0.25f + kEntreMoedas * static_cast<float>(Guloso(troco).size()) < kDuracaoDoTroco);
-    CHECK(EscalaDaMoeda(100) > EscalaDaMoeda(1));
+    std::set<int> vistas;
+    for (std::uint32_t semente = 1; semente <= 60; ++semente) {
+        Variacao::Sorteio s(semente);
+        vistas.insert(static_cast<int>(Sortear(s)));
+    }
+    CHECK(vistas.size() == static_cast<size_t>(kTecnicas));
+    std::set<std::string> titulos;
+    for (int k = 0; k < kTecnicas; ++k) {
+        const std::string t = Titulo(static_cast<Tecnica>(k));
+        CAPTURE(t);
+        CHECK_FALSE(t.empty());
+        // O mais comprido que cabe numa linha do quadro, nas fotos.
+        CHECK(Caracteres(t) <= 32u);
+        titulos.insert(t);
+    }
+    CHECK(titulos.size() == static_cast<size_t>(kTecnicas));
+}
+
+TEST_CASE("Paradigmas: o troco - o guloso acerta no real, erra nos ruins, e cada rodada cabe no tempo dela") {
+    using namespace Paradigmas;
+    const auto& sistemas = Sistemas();
+    REQUIRE(sistemas.size() == 4u);
+    // No real, o guloso e otimo para qualquer valor.
+    for (int v = 1; v <= 400; ++v) {
+        const Troco t{v, sistemas[0]};
+        CHECK(static_cast<int>(Guloso(t).size()) == Otimo(t));
+    }
+    // Nos ruins, os exemplos de sala.
+    CHECK(Guloso(Troco{30, sistemas[1]}) == std::vector<int>{25, 1, 1, 1, 1, 1});
+    CHECK(Otimo(Troco{30, sistemas[1]}) == 3);
+    CHECK(Guloso(Troco{12, sistemas[2]}) == std::vector<int>{9, 1, 1, 1});
+    CHECK(Otimo(Troco{12, sistemas[2]}) == 2);
+    CHECK(Guloso(Troco{6, sistemas[3]}) == std::vector<int>{4, 1, 1});
+    CHECK(Otimo(Troco{6, sistemas[3]}) == 2);
+
+    std::set<std::vector<int>> vistos;
+    for (std::uint32_t semente = 1; semente <= 40; ++semente) {
+        Variacao::Sorteio s(semente);
+        for (int vez = 0; vez < kTrocos; ++vez) {
+            const Troco t = SortearTroco(s, vez);
+            CAPTURE(semente);
+            CAPTURE(vez);
+            CAPTURE(t.valor);
+            if (vez == 0) CHECK(t.moedas == sistemas[0]);   // o conceito primeiro
+            vistos.insert(t.moedas);
+            const auto dadas = Guloso(t);
+            CHECK_FALSE(dadas.empty());
+            CHECK(std::accumulate(dadas.begin(), dadas.end(), 0) == t.valor);
+            CHECK(std::is_sorted(dadas.begin(), dadas.end(), std::greater<int>()));
+            CHECK(static_cast<int>(dadas.size()) <= kMaximoDeMoedas);
+            // No sistema ruim, a rodada mostra o guloso errando.
+            if (t.moedas != sistemas[0]) CHECK(static_cast<int>(dadas.size()) > Otimo(t));
+        }
+    }
+    CHECK(vistos.size() == sistemas.size());
+
+    // As moedas e o estouro do desperdicio cabem na rodada, e as rodadas cobrem a fase.
+    CHECK(kPrimeiraMoeda + kEntreMoedas * static_cast<float>(kMaximoDeMoedas) + kAntesDoDesperdicio < kDuracaoDoTroco);
+    CHECK(static_cast<float>(kTrocos) * kDuracaoDoTroco >= Fase::kDuracao);
     CHECK(CaraDaMoeda(25) == "M25");
-    // Os tres trocos cabem na etapa.
-    CHECK(kDuracaoDoTroco * 3.0f <= kDuracao[0] + 1e-4f);
+    for (size_t k = 1; k < sistemas[0].size(); ++k) CHECK(EscalaDaMoeda(sistemas[0][k - 1]) >= EscalaDaMoeda(sistemas[0][k]));
+    CHECK(EscalaDaMoeda(100) > EscalaDaMoeda(1));
 }
 
-TEST_CASE("Paradigmas: a tabela da subsequencia comum e as ondas") {
+TEST_CASE("Paradigmas: o quicksort ordena nivel a nivel, e cada valor chega ao lugar uma vez") {
     using namespace Paradigmas;
-    const std::string a = kPalavraA, b = kPalavraB;
-    const auto t = Tabela(a, b);
-    CHECK(t[a.size()][b.size()] == 7);   // LGRITMO
-    CHECK(Casou(a, b, 1, 4));            // o A de ALGORITMO e o A de LOGARITMO
-    CHECK_FALSE(Casou(a, b, 1, 1));
+    std::set<size_t> profundidades;
+    std::set<std::vector<int>> primeirosPivos;
+    for (std::uint32_t semente = 1; semente <= 40; ++semente) {
+        CAPTURE(semente);
+        Variacao::Sorteio s(semente);
+        const auto v = Embaralhado(s);
+        CHECK_FALSE(std::is_sorted(v.begin(), v.end()));
+        auto ordenado = v;
+        std::sort(ordenado.begin(), ordenado.end());
+        CHECK(ordenado == DeUmA(kElementos));
+
+        const Ordenacao o = Quicksort(s, v);
+        CHECK(o.inicio == v);
+        REQUIRE_FALSE(o.niveis.empty());
+        CHECK(o.niveis.size() <= static_cast<size_t>(kElementos - 1));   // o pior caso: n - 1 niveis
+        CHECK(o.niveis.back().depois == DeUmA(kElementos));
+        std::vector<int> finais;
+        for (size_t k = 0; k < o.niveis.size(); ++k) {
+            const Nivel& nv = o.niveis[k];
+            CAPTURE(k);
+            REQUIRE(nv.pivos.size() == nv.comparacoes.size());
+            auto depois = nv.depois;
+            std::sort(depois.begin(), depois.end());
+            CHECK(depois == DeUmA(kElementos));
+            for (size_t p = 0; p < nv.pivos.size(); ++p) {
+                CHECK(nv.comparacoes[p] >= 1);
+                CHECK(std::count(nv.finais.begin(), nv.finais.end(), nv.pivos[p]) == 1);
+            }
+            // Quem chegou ao lugar esta na casa dele - e nao sai mais.
+            for (const int f : nv.finais) {
+                CHECK(nv.depois[static_cast<size_t>(f - 1)] == f);
+                finais.push_back(f);
+            }
+            for (int valor = 1; valor <= kElementos; ++valor) CHECK(nv.linha[static_cast<size_t>(valor - 1)] <= static_cast<int>(k) + 1);
+        }
+        std::sort(finais.begin(), finais.end());
+        CHECK(finais == DeUmA(kElementos));
+        profundidades.insert(o.niveis.size());
+        primeirosPivos.insert(o.niveis.front().pivos);
+    }
+    // Pivo bom, recursao rasa; pivo ruim, funda: a ordenacao muda de luta para luta.
+    CHECK(profundidades.size() > 2u);
+    CHECK(primeirosPivos.size() > 4u);
+
+    // Ate o pior caso cabe na fase, e a linha mais funda fica acima do aluno.
+    const Degrau normal = DegrauDo(Dificuldade::Nivel::Normal);
+    const Degrau dificil = DegrauDo(Dificuldade::Nivel::Dificil);
+    CHECK(kAcender + normal.porNivel * static_cast<float>(kElementos - 1) + kOrdenado < Fase::kDuracao);
+    CHECK(YDaLinha(kElementos - 1, 135.0f) < 746.0f - 120.0f);
+    CHECK(XDaCasa(0, 0.0f, 800.0f) == doctest::Approx(50.0f));
+    CHECK(dificil.porNivel < normal.porNivel);
+    CHECK(dificil.tirosAMais >= normal.tirosAMais);
+}
+
+TEST_CASE("Paradigmas: a tabela da subsequencia comum, as ondas e o caminho de volta") {
+    using namespace Paradigmas;
+    const std::string algoritmo = "ALGORITMO";
+    const std::string logaritmo = "LOGARITMO";
+    CHECK(Tabela(algoritmo, logaritmo)[9][9] == 7);   // LGRITMO
+    CHECK(Subsequencia(algoritmo, logaritmo).size() == 7u);
+    CHECK(Casou(algoritmo, logaritmo, 1, 4));         // o A de ALGORITMO e o A de LOGARITMO
+    CHECK_FALSE(Casou(algoritmo, logaritmo, 1, 1));
+    CHECK_FALSE(Casou(algoritmo, logaritmo, 0, 0));
+
+    REQUIRE_FALSE(Pares().empty());
+    CHECK(std::string(Pares().front().a) == algoritmo);   // a piada de sala abre toda luta
+    CHECK(std::string(Pares().front().b) == logaritmo);
+    for (const Par& par : Pares()) {
+        const std::string a = par.a;
+        const std::string b = par.b;
+        CAPTURE(a);
+        CAPTURE(b);
+        CHECK(a.size() <= 9u);   // a casa mostra de 0 a 9
+        CHECK(b.size() <= 9u);
+        const auto t = Tabela(a, b);
+        const std::string comum = Subsequencia(a, b);
+        CHECK(static_cast<int>(comum.size()) == t[a.size()][b.size()]);
+        CHECK(EhSubsequencia(comum, a));
+        CHECK(EhSubsequencia(comum, b));
+        CHECK(comum.size() >= 3u);
+        // O caminho de volta: so casas que casam, subindo na diagonal.
+        const auto caminho = Caminho(a, b);
+        CHECK(caminho.size() == comum.size());
+        for (size_t k = 0; k < caminho.size(); ++k) {
+            CHECK(Casou(a, b, caminho[k].first, caminho[k].second));
+            if (k > 0) {
+                CHECK(caminho[k].first < caminho[k - 1].first);
+                CHECK(caminho[k].second < caminho[k - 1].second);
+            }
+        }
+    }
+
+    // As ondas: cada casa depende so de casas de ondas anteriores.
     const auto ondas = Ondas(9, 9);
     CHECK(ondas.size() == 17u);
     size_t casas = 0;
@@ -132,121 +613,251 @@ TEST_CASE("Paradigmas: a tabela da subsequencia comum e as ondas") {
         }
     }
     CHECK(casas == 81u);
+
+    // A ordem das tabelas: a primeira fixa, as outras mudam de luta para luta.
+    std::set<std::vector<int>> ordens;
+    for (std::uint32_t semente = 1; semente <= 10; ++semente) {
+        Variacao::Sorteio s(semente);
+        const auto ordem = OrdemDosPares(s);
+        REQUIRE(ordem.size() == Pares().size());
+        CHECK(ordem.front() == 0);
+        auto ordenada = ordem;
+        std::sort(ordenada.begin(), ordenada.end());
+        for (size_t k = 0; k < ordenada.size(); ++k) CHECK(ordenada[k] == static_cast<int>(k));
+        ordens.insert(ordem);
+    }
+    CHECK(ordens.size() > 5u);
+
     CHECK(CaraDaCasa(3, false) == "V3");
     CHECK(CaraDaCasa(7, true) == "C7");
-    // A onda inteira cabe na etapa, com folga.
-    const auto d = DegrauDo(Dificuldade::Nivel::Normal);
-    CHECK(d.porOnda * static_cast<float>(ondas.size()) < kDuracao[1]);
+    CHECK(CaraDaCasa(12, false) == "V9");
+    // A tabela e centrada, e desce linha a linha.
+    CHECK(LugarDaCasa(1, 1, 9, 600.0f, 100.0f).x + LugarDaCasa(1, 9, 9, 600.0f, 100.0f).x == doctest::Approx(1200.0f));
+    CHECK(LugarDaCasa(2, 1, 9, 600.0f, 100.0f).y > LugarDaCasa(1, 1, 9, 600.0f, 100.0f).y);
+    // A tabela mais larga, no lugar mais da ponta, fica dentro do campo - com a coluna das letras.
+    CHECK(LugarDaCasa(1, 0, 9, kLugaresDaTabela.front() * 1200.0f, 100.0f).x - kLarguraDaCasa > 0.0f);
+    CHECK(LugarDaCasa(1, 9, 9, kLugaresDaTabela.back() * 1200.0f, 100.0f).x + kLarguraDaCasa < 1200.0f);
+    // A primeira tabela, preenchida e lida, cabe na fase.
+    const Degrau normal = DegrauDo(Dificuldade::Nivel::Normal);
+    CHECK(normal.porOnda * static_cast<float>(ondas.size()) + kPorCasaDoCaminho * 7.0f + kEntreTabelas < Fase::kDuracao);
+    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).porOnda < normal.porOnda);
 }
 
-TEST_CASE("Paradigmas: a busca das seis rainhas acha a primeira solucao em 56 passos") {
-    using namespace Paradigmas;
-    const auto busca = Busca(kRainhas);
+// ---- Fase 3: o backtracking das rainhas ----
+
+TEST_CASE("Rainhas: com a ordem natural, a busca das seis acha a primeira solucao em 56 passos") {
+    using namespace Rainhas;
+    const int n = 6;
+    std::vector<std::vector<int>> ordens(static_cast<size_t>(n), std::vector<int>(static_cast<size_t>(n)));
+    for (auto& o : ordens) std::iota(o.begin(), o.end(), 0);
+    bool achou = false;
+    const auto busca = Busca(ordens, 100000, &achou);
+    CHECK(achou);
     CHECK(busca.size() == 56u);
     CHECK(std::count_if(busca.begin(), busca.end(), [](const Passo& p) { return p.coloca; }) == 31);
-    const auto fim = NoTabuleiro(busca, static_cast<int>(busca.size()), kRainhas);
-    CHECK(fim == std::vector<int>{1, 3, 5, 0, 2, 4});
-    // Nenhuma rainha ataca outra no fim.
-    for (int i = 0; i < kRainhas; ++i)
-        for (int j = i + 1; j < kRainhas; ++j) {
-            CHECK(fim[static_cast<size_t>(i)] != fim[static_cast<size_t>(j)]);
-            CHECK(std::abs(fim[static_cast<size_t>(i)] - fim[static_cast<size_t>(j)]) != j - i);
-        }
-    // A busca inteira cabe na etapa.
-    const auto d = DegrauDo(Dificuldade::Nivel::Normal);
-    CHECK(d.porPasso * static_cast<float>(busca.size()) < kDuracao[2] - 0.3f);
-    CHECK(EtapaNoTempo(0.0f) == 0);
-    CHECK(EtapaNoTempo(7.0f) == 1);
-    CHECK(EtapaNoTempo(19.0f) == 2);
+    CHECK(Voltas(busca, static_cast<int>(busca.size())) == 25);
+    CHECK(NoTabuleiro(busca, static_cast<int>(busca.size()), n) == std::vector<int>{1, 3, 5, 0, 2, 4});
+    // Com limite, ela para no meio, sem solucao.
+    const auto curta = Busca(ordens, 10, &achou);
+    CHECK(curta.size() == 10u);
+    CHECK_FALSE(achou);
 }
 
-// ---- Fase 3: os limites inferiores e a NP-completude ----
-
-TEST_CASE("Intratavel: a rede ordena todas as permutacoes de 6, com 12 comparadores") {
-    using namespace Intratavel;
-    CHECK(Comparadores() == 12);
-    CHECK(LimiteInferior(6) == 10);
-    CHECK(LimiteInferior(6) <= Comparadores());
-    std::vector<int> v = {0, 1, 2, 3, 4, 5};
-    int todas = 0;
-    do {
-        CHECK(Ordenar(v) == std::vector<int>{0, 1, 2, 3, 4, 5});
-        ++todas;
-    } while (std::next_permutation(v.begin(), v.end()));
-    CHECK(todas == 720);
-    for (const auto& camada : Camadas()) {
-        std::set<int> fios;
-        for (const auto& [i, j] : camada) {
-            CHECK(i < j);
-            CHECK(fios.insert(i).second);   // um fio so entra uma vez por camada
-            CHECK(fios.insert(j).second);
+TEST_CASE("Rainhas: cada procura sorteada acha uma solucao valida dentro da faixa, e elas mudam de luta para luta") {
+    using namespace Rainhas;
+    for (const int n : kTamanhos) {
+        std::set<std::vector<int>> solucoes;
+        for (std::uint32_t semente = 1; semente <= 25; ++semente) {
+            CAPTURE(n);
+            CAPTURE(semente);
+            Variacao::Sorteio s(semente * 7u + static_cast<std::uint32_t>(n));
+            const Procura p = Sortear(s, n, kMinimoDePassos, kMaximoDePassos);
+            CHECK(p.n == n);
+            const int passos = static_cast<int>(p.passos.size());
+            CHECK(passos >= kMinimoDePassos);
+            CHECK(passos <= kMaximoDePassos);
+            // A cada passo, nenhuma rainha de pe ataca outra, e a rainha nova entra na linha seguinte.
+            int dePe = 0;
+            for (int k = 1; k <= passos; ++k) {
+                const Passo& passo = p.passos[static_cast<size_t>(k - 1)];
+                if (passo.coloca) CHECK(passo.linha == dePe);
+                else CHECK(passo.linha == dePe - 1);
+                dePe += passo.coloca ? 1 : -1;
+                const auto tab = NoTabuleiro(p.passos, k, n);
+                for (int a = 0; a < n; ++a) {
+                    for (int b = a + 1; b < n; ++b) {
+                        const int ca = tab[static_cast<size_t>(a)];
+                        const int cb = tab[static_cast<size_t>(b)];
+                        if (ca >= 0 && cb >= 0) CHECK_FALSE(Ataca(a, ca, b, cb));
+                    }
+                }
+            }
+            // No fim, as n de pe: uma solucao. E houve backtracking de verdade.
+            const auto fim = NoTabuleiro(p.passos, passos, n);
+            CHECK(std::count(fim.begin(), fim.end(), -1) == 0);
+            CHECK(Voltas(p.passos, passos) == (passos - n) / 2);
+            CHECK(Voltas(p.passos, passos) > 0);
+            solucoes.insert(fim);
         }
+        CHECK(solucoes.size() > 3u);
     }
-    CHECK(XDoFio(0, 0.0f, 600.0f) < XDoFio(5, 0.0f, 600.0f));
+    std::set<int> tamanhos;
+    for (std::uint32_t semente = 1; semente <= 30; ++semente) {
+        Variacao::Sorteio s(semente);
+        tamanhos.insert(SortearTamanho(s));
+    }
+    CHECK(tamanhos.size() == kTamanhos.size());
 }
 
-TEST_CASE("Intratavel: o caixeiro conta as rotas e anda na rota") {
-    using namespace Intratavel;
-    CHECK(Rotas(5) == 12);
-    CHECK(Rotas(6) == 60);
-    CHECK(Rotas(7) == 360);
-    Variacao::Sorteio s(5u);
-    const auto c = Cidades(s, 6, 100.0f, 100.0f, 800.0f, 400.0f);
-    REQUIRE(c.size() == 6u);
-    for (const auto& p : c) {
-        CHECK(p.x >= 100.0f);
-        CHECK(p.x <= 900.0f);
+TEST_CASE("Rainhas: o ataque, as casas, as oito direcoes, e a busca mais longa cabe na fase") {
+    using namespace Rainhas;
+    CHECK(Ataca(0, 0, 3, 3));
+    CHECK(Ataca(0, 4, 4, 0));
+    CHECK(Ataca(2, 5, 2, 0));
+    CHECK(Ataca(1, 4, 6, 4));
+    CHECK_FALSE(Ataca(0, 0, 1, 2));
+    const Vector2 primeira = Lugar(0, 0, 8, 0.0f, 0.0f, 800.0f, 400.0f);
+    const Vector2 ultima = Lugar(7, 7, 8, 0.0f, 0.0f, 800.0f, 400.0f);
+    CHECK(primeira.x == doctest::Approx(50.0f));
+    CHECK(primeira.y == doctest::Approx(25.0f));
+    CHECK(ultima.x == doctest::Approx(750.0f));
+    CHECK(ultima.y == doctest::Approx(375.0f));
+    const auto quadradas = Direcoes(100.0f, 100.0f);
+    const std::array<float, 8> esperadas = {0.0f, 45.0f, 90.0f, 135.0f, 180.0f, 225.0f, 270.0f, 315.0f};
+    for (size_t k = 0; k < 8; ++k) CHECK(quadradas[k] == doctest::Approx(esperadas[k]));
+    // Casas largas: a diagonal do tiro passa pelo centro das casas da diagonal do tabuleiro.
+    const auto largas = Direcoes(150.0f, 75.0f);
+    CHECK(std::tan(largas[1] * 3.14159265f / 180.0f) == doctest::Approx(0.5f));
+
+    for (const Dificuldade::Nivel nivel : {Dificuldade::Nivel::Normal, Dificuldade::Nivel::Dificil}) {
+        const Degrau d = DegrauDo(nivel);
+        CHECK(kPrimeiroPasso + d.porPasso * static_cast<float>(kMaximoDePassos) + d.aviso + kSolucaoNaTela < Fase::kDuracao);
+        CHECK(d.aviso < d.entrePulsos);
     }
-    const auto rota = Tentativa(s, 6);
-    CHECK(rota.front() == 0);
-    std::vector<int> ordenada = rota;
-    std::sort(ordenada.begin(), ordenada.end());
-    CHECK(ordenada == std::vector<int>{0, 1, 2, 3, 4, 5});
-    // O caixeiro comeca e termina na cidade 0, e no meio esta em algum trecho.
-    CHECK((NaRota(c, rota, 0.0f) - c[0]).Length() < 1e-3f);
-    CHECK((NaRota(c, rota, 1.0f) - c[0]).Length() < 1e-2f);
-    // Um quadrado de lado 1: a volta mede 4.
+    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).porPasso < DegrauDo(Dificuldade::Nivel::Normal).porPasso);
+    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).velocidade > DegrauDo(Dificuldade::Nivel::Normal).velocidade);
+    CHECK(kRapidezDaSolucao > 1.0f);
+}
+
+// ---- O exame: o caixeiro viajante ----
+
+TEST_CASE("Caixeiro: as cidades se espalham no mapa, e o lugar novo fica dentro dele e longe das outras") {
+    using namespace Caixeiro;
+    const float x = 70.0f, y = 140.0f, w = 1060.0f, h = 546.0f;
+    for (std::uint32_t semente = 1; semente <= 20; ++semente) {
+        CAPTURE(semente);
+        Variacao::Sorteio s(semente);
+        const auto cidades = Cidades(s, 8, x, y, w, h);
+        REQUIRE(cidades.size() == 8u);
+        float perto = 1.0e9f;
+        for (size_t a = 0; a < cidades.size(); ++a) {
+            CHECK(cidades[a].x >= x);
+            CHECK(cidades[a].x <= x + w);
+            CHECK(cidades[a].y >= y);
+            CHECK(cidades[a].y <= y + h);
+            for (size_t b = a + 1; b < cidades.size(); ++b) perto = std::min(perto, (cidades[a] - cidades[b]).Length());
+        }
+        CHECK(perto > 90.0f);   // nenhuma cidade em cima da outra
+        const Vector2 novo = LugarNovo(s, cidades, 3, x, y, w, h);
+        CHECK(novo.x >= x);
+        CHECK(novo.x <= x + w);
+        CHECK(novo.y >= y);
+        CHECK(novo.y <= y + h);
+        for (size_t k = 0; k < cidades.size(); ++k) if (k != 3) CHECK((novo - cidades[k]).Length() > 60.0f);
+    }
+}
+
+TEST_CASE("Caixeiro: o vizinho mais proximo, e o 2-opt so encurta e termina numa rota sem cruzamento") {
+    using namespace Caixeiro;
+    // Um quadrado de lado 1: a volta mede 4, e a rota cruzada se desfaz numa troca.
     const std::vector<Vector2> q = {Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)};
     CHECK(Comprimento(q, {0, 1, 2, 3}) == doctest::Approx(4.0f));
-    CHECK(Comprimento(q, {0, 2, 1, 3}) > 4.0f);
-    CHECK(kFimDaRede + kDuracaoDaRodada * 3.0f == doctest::Approx(Fase::kDuracao));
-}
+    CHECK(Melhoras(q, {0, 1, 2, 3}).empty());
+    std::vector<int> cruzada = {0, 2, 1, 3};
+    const auto trocas = Melhoras(q, cruzada);
+    REQUIRE(trocas.size() == 1u);
+    Aplicar(cruzada, trocas.front());
+    CHECK(Comprimento(q, cruzada) == doctest::Approx(4.0f));
 
-// ---- A repescagem: a tempera simulada ----
-
-TEST_CASE("Tempera: esfria, reaquece, e o Metropolis aceita pior so quando quente") {
-    using namespace Tempera;
-    CHECK(Temperatura(0.0f) == doctest::Approx(kQuente));
-    CHECK(Temperatura(kReaquecimento - 0.01f) < 10.0f);
-    CHECK(Temperatura(kReaquecimento) == doctest::Approx(kQuente));   // o reaquecimento
-    CHECK(Temperatura(3.0f) < Temperatura(1.0f));
-    CHECK(Aceita(-5.0f, 1.0f, 0.99f));                 // melhorar sempre passa
-    CHECK(Aceita(40.0f, kQuente, 0.5f));               // quente, aceita pior
-    CHECK_FALSE(Aceita(40.0f, kFrio, 0.01f));          // frio, nao
-    CHECK(ChanceDePior(40.0f, kQuente) > 0.6f);
-    CHECK(ChanceDePior(40.0f, kFrio) < 0.01f);
-    CHECK(EstagioDe(kQuente) == Estagio::Quente);
-    CHECK(EstagioDe(kFrio) == Estagio::Frio);
-    // O termometro: cheio no quente, vazio no frio, e no meio na media geometrica.
-    CHECK(Nivel(kQuente) == doctest::Approx(1.0f));
-    CHECK(Nivel(kFrio) == doctest::Approx(0.0f));
-    CHECK(Nivel(std::sqrt(kQuente * kFrio)) == doctest::Approx(0.5f));
-    // O vale do aluno tem mais aneis: e o mais fundo.
-    CHECK(kNiveisFundos > kNiveisRasos);
-}
-
-TEST_CASE("Tempera: o vale do aluno e o mais fundo, e o passo encolhe no frio") {
-    using namespace Tempera;
-    const Vector2 aluno(600.0f, 600.0f);
-    const std::vector<Vector2> vales = {Vector2(200.0f, 300.0f), Vector2(1000.0f, 300.0f)};
-    CHECK(Energia(aluno, aluno, vales) < Energia(vales[0], aluno, vales));
-    CHECK(Energia(vales[0], aluno, vales) == doctest::Approx(0.0f));
-    Variacao::Sorteio s(3u);
-    float quente = 0.0f, frio = 0.0f;
-    for (int i = 0; i < 200; ++i) {
-        quente += (Proposta(aluno, kQuente, s) - aluno).Length();
-        frio += (Proposta(aluno, kFrio, s) - aluno).Length();
+    int trocasFeitas = 0;
+    for (std::uint32_t semente = 1; semente <= 20; ++semente) {
+        CAPTURE(semente);
+        Variacao::Sorteio s(semente);
+        const auto cidades = Cidades(s, 8, 70.0f, 140.0f, 1060.0f, 546.0f);
+        const int inicio = s.Inteiro(0, 7);
+        std::vector<int> rota = VizinhoMaisProximo(cidades, inicio);
+        REQUIRE(rota.size() == cidades.size());
+        CHECK(rota.front() == inicio);
+        // Cada passo vai para a mais perto das que faltam.
+        for (size_t k = 0; k + 1 < rota.size(); ++k) {
+            const Vector2& aqui = cidades[static_cast<size_t>(rota[k])];
+            const float dada = (cidades[static_cast<size_t>(rota[k + 1])] - aqui).Length();
+            for (size_t m = k + 1; m < rota.size(); ++m) CHECK(dada <= (cidades[static_cast<size_t>(rota[m])] - aqui).Length() + 1e-3f);
+        }
+        float comprimento = Comprimento(cidades, rota);
+        for (int vez = 0; vez < 200; ++vez) {
+            const auto melhoras = Melhoras(cidades, rota);
+            if (melhoras.empty()) break;
+            const Troca& t = melhoras[static_cast<size_t>(s.Inteiro(0, static_cast<int>(melhoras.size()) - 1))];
+            CHECK(t.ganho > kGanhoMinimo);
+            Aplicar(rota, t);
+            const float depois = Comprimento(cidades, rota);
+            CHECK(depois == doctest::Approx(comprimento - t.ganho).epsilon(1e-3));
+            CHECK(depois < comprimento);
+            comprimento = depois;
+            ++trocasFeitas;
+        }
+        CHECK(Melhoras(cidades, rota).empty());
+        auto ordenada = rota;
+        std::sort(ordenada.begin(), ordenada.end());
+        for (size_t k = 0; k < ordenada.size(); ++k) CHECK(ordenada[k] == static_cast<int>(k));
+        // O otimo local do 2-opt nao tem aresta cruzando outra.
+        const size_t n = rota.size();
+        for (size_t i = 0; i < n; ++i) {
+            for (size_t j = i + 2; j < n; ++j) {
+                if (i == 0 && j == n - 1) continue;
+                CHECK_FALSE(Cruzam(cidades[static_cast<size_t>(rota[i])], cidades[static_cast<size_t>(rota[i + 1])],
+                                   cidades[static_cast<size_t>(rota[j])], cidades[static_cast<size_t>(rota[(j + 1) % n])]));
+            }
+        }
     }
-    CHECK(quente > 3.0f * frio);
-    CHECK(DegrauDo(Dificuldade::Nivel::Dificil).solucoes > DegrauDo(Dificuldade::Nivel::Normal).solucoes);
+    CHECK(trocasFeitas > 10);   // o guloso deixa o que melhorar
+}
+
+TEST_CASE("Caixeiro: o cruzamento, o cliente novo no lugar mais barato, e o tempo do exame") {
+    using namespace Caixeiro;
+    Vector2 onde;
+    CHECK(Cruzam(Vector2(0, 0), Vector2(2, 2), Vector2(0, 2), Vector2(2, 0), &onde));
+    CHECK(onde.x == doctest::Approx(1.0f));
+    CHECK(onde.y == doctest::Approx(1.0f));
+    CHECK_FALSE(Cruzam(Vector2(0, 0), Vector2(2, 0), Vector2(0, 1), Vector2(2, 1)));   // paralelas
+    CHECK_FALSE(Cruzam(Vector2(0, 0), Vector2(1, 1), Vector2(1, 1), Vector2(2, 0)));   // so se tocam na ponta
+
+    std::vector<Vector2> c = {Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10), Vector2(5, -1), Vector2(-1, 5)};
+    const std::vector<int> rota = {0, 1, 2, 3};
+    CHECK(OndeInserir(c, rota, 4) == 1);   // entre 0 e 1
+    CHECK(OndeInserir(c, rota, 5) == 4);   // entre 3 e 0, no fim
+    // E o mais barato de todos os lugares.
+    for (const int nova : {4, 5}) {
+        auto melhor = rota;
+        melhor.insert(melhor.begin() + OndeInserir(c, rota, nova), nova);
+        for (size_t k = 0; k <= rota.size(); ++k) {
+            auto outra = rota;
+            outra.insert(outra.begin() + static_cast<std::ptrdiff_t>(k), nova);
+            CHECK(Comprimento(c, melhor) <= Comprimento(c, outra) + 1e-4f);
+        }
+    }
+
+    const Degrau normal = DegrauDo(Dificuldade::Nivel::Normal);
+    const Degrau dificil = DegrauDo(Dificuldade::Nivel::Dificil);
+    CHECK(dificil.cidades > normal.cidades);
+    CHECK(dificil.caixeiros > normal.caixeiros);
+    CHECK(dificil.velocidade > normal.velocidade);
+    CHECK(dificil.porTroca < normal.porTroca);
+    // O vizinho mais proximo termina bem antes do primeiro cliente novo, e o ultimo chega na fase.
+    for (const Degrau& d : {normal, dificil}) {
+        CHECK(kComeco + d.porAresta * static_cast<float>(d.cidades) < kClientesNovos.front());
+    }
+    CHECK(std::is_sorted(kClientesNovos.begin(), kClientesNovos.end()));
+    CHECK(kClientesNovos.back() + kMudanca < Fase::kDuracao);
 }

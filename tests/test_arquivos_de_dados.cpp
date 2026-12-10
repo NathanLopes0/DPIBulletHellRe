@@ -49,7 +49,10 @@
 #include "../Source/Attacks/BalaDePrata.h"
 #include "../Source/Attacks/Decorator.h"
 #include "../Source/Attacks/Scrum.h"
-#include "../Source/Attacks/Tempera.h"
+#include "../Source/Attacks/Hanoi.h"
+#include "../Source/Attacks/Paradigmas.h"
+#include "../Source/Attacks/Rainhas.h"
+#include "../Source/Attacks/Caixeiro.h"
 #include "../Source/Attacks/Condicional.h"
 #include "../Source/Attacks/Laco.h"
 #include "../Source/Attacks/Funcao.h"
@@ -1963,19 +1966,83 @@ TEST_CASE("Dados: toda fase de todo chefe dura Fase::kDuracao (o TCC, kDuracaoDo
     }
 }
 
-TEST_CASE("Dados: a tempera do Arroyo tem uma etapa por esfriamento, com anuncio") {
+TEST_CASE("Dados: o Arroyo - cada gatilho que ele puxa esta na fase dele, e cada cara que ele poe existe") {
 
-    // O placar da tempera escreve na etapa da metade em que a fase esta.
-    const DescricaoDeFase* final = nullptr;
+    // A fase de cada gatilho, como o C++ os puxa (Arroyo.cpp).
+    const std::vector<std::pair<std::string, const char*>> gatilhos = {
+        {Hanoi::kFase, Hanoi::kGatilhoDaConta}, {Hanoi::kFase, Hanoi::kGatilhoDoPino},
+        {Paradigmas::kFase, Paradigmas::kGatilhoDaMoeda}, {Paradigmas::kFase, Paradigmas::kGatilhoDoDesperdicio},
+        {Paradigmas::kFase, Paradigmas::kGatilhoDoValor}, {Paradigmas::kFase, Paradigmas::kGatilhoDoPivo},
+        {Paradigmas::kFase, Paradigmas::kGatilhoDoLugar}, {Paradigmas::kFase, Paradigmas::kGatilhoDaCelula},
+        {Paradigmas::kFase, Paradigmas::kGatilhoDaChuva}, {Paradigmas::kFase, Paradigmas::kGatilhoDoCasou},
+        {Paradigmas::kFase, Paradigmas::kGatilhoDoCaminho},
+        {Rainhas::kFase, Rainhas::kGatilhoDaRainha}, {Rainhas::kFase, Rainhas::kGatilhoDoAtaque},
+        {Rainhas::kFase, Rainhas::kGatilhoDaSolucao}, {Rainhas::kFase, Rainhas::kGatilhoDaRetirada},
+        {Caixeiro::kFase, Caixeiro::kGatilhoDaCidade}, {Caixeiro::kFase, Caixeiro::kGatilhoDoCaixeiro},
+        {Caixeiro::kFase, Caixeiro::kGatilhoDaVisita}, {Caixeiro::kFase, Caixeiro::kGatilhoDoOtimoLocal},
+        {Caixeiro::kFase, Caixeiro::kGatilhoDaTroca},
+    };
     const auto lidas = FasesDoChefe("arroyo");
-    for (const auto& f : lidas.fases) if (f.nome == Tempera::kFase) final = &f;
-    REQUIRE(final != nullptr);
-    REQUIRE(final->etapas.size() == static_cast<size_t>(Tempera::kEtapas));
-    for (const auto& e : final->etapas) {
-        CHECK(e.duracao == doctest::Approx(Tempera::kReaquecimento));
-        CHECK_FALSE(e.anuncio.empty());
+    const auto& tipos = ProjeteisDoChefe("arroyo").projeteis;
+    auto caras = [&](const std::string& tipo) {
+        std::set<std::string> c;
+        if (tipos.count(tipo)) for (const auto& a : tipos.at(tipo).animacoes) c.insert(a.nome);
+        return c;
+    };
+    // O gatilho e unico na fase dele; o mesmo nome em outra fase e outro ataque.
+    std::map<std::pair<std::string, std::string>, std::string> projetilDoGatilho;
+    for (const auto& [fase, g] : gatilhos) {
+        CAPTURE(fase);
+        CAPTURE(g);
+        CHECK(GatilhoExiste(g));
+        int quantos = 0;
+        for (const auto& f : lidas.fases) {
+            if (f.nome != fase) continue;
+            for (const auto& a : f.ataques) if (a.gatilho == g) { ++quantos; projetilDoGatilho[{fase, g}] = a.projetil; }
+        }
+        CHECK(quantos == 1);
     }
-    CHECK(Tempera::kTempoDoAnuncio + Tempera::kAntesDoReaquecimento < Tempera::kReaquecimento);
+    auto carasDo = [&](const std::string& fase, const char* g) { return caras(projetilDoGatilho[{fase, g}]); };
+
+    // As fases nao tem etapa: o titulo do quadro e o que o C++ registra (a tecnica, o tamanho do tabuleiro).
+    for (const auto& f : lidas.fases) {
+        CAPTURE(f.nome);
+        CHECK(f.etapas.empty());
+    }
+
+    // Hanoi: as quatro partes da conta de cada disco, ate o maior do Dificil, e os nomes dos pinos.
+    const auto discos = carasDo(Hanoi::kFase, Hanoi::kGatilhoDaConta);
+    for (int d = 1; d <= Hanoi::DegrauDo(Dificuldade::Nivel::Dificil).discos; ++d) {
+        for (const char* parte : {"E", "M", "D", "N"}) CHECK(discos.count(parte + std::to_string(d)) == 1);
+    }
+    for (int p = 0; p < Hanoi::kPinos; ++p) CHECK(carasDo(Hanoi::kFase, Hanoi::kGatilhoDoPino).count("P" + Hanoi::NomeDoPino(p)) == 1);
+    // As contas lado a lado fazem o disco: o quadro da conta tem a largura que o C++ poe entre elas.
+    const auto& conta = tipos.at(projetilDoGatilho[{Hanoi::kFase, Hanoi::kGatilhoDaConta}]);
+    const auto atlas = LerJsonDeDados(LerArquivo(conta.dados));
+    REQUIRE(atlas.contains("frames"));
+    for (const auto& quadro : atlas["frames"]) {
+        CHECK(quadro["frame"]["w"].get<float>() == doctest::Approx(Hanoi::kLarguraDaConta));
+    }
+    // E so os discos machucam: a fase nao tem outro ataque alem das contas e dos nomes dos pinos.
+    for (const auto& f : lidas.fases) {
+        if (f.nome == Hanoi::kFase) CHECK(f.ataques.size() == 2u);
+    }
+
+    // Paradigmas: toda moeda de todo sistema, todo valor do quicksort e toda casa da tabela.
+    const auto moedas = carasDo(Paradigmas::kFase, Paradigmas::kGatilhoDaMoeda);
+    for (const auto& sistema : Paradigmas::Sistemas()) {
+        for (const int m : sistema) CHECK(moedas.count(Paradigmas::CaraDaMoeda(m)) == 1);
+    }
+    const auto valores = carasDo(Paradigmas::kFase, Paradigmas::kGatilhoDoValor);
+    for (int v = 1; v <= Paradigmas::kElementos; ++v) CHECK(valores.count("V" + std::to_string(v)) == 1);
+    const auto casas = carasDo(Paradigmas::kFase, Paradigmas::kGatilhoDaCelula);
+    for (int v = 0; v <= 9; ++v) {
+        CHECK(casas.count(Paradigmas::CaraDaCasa(v, false)) == 1);
+        if (v > 0) CHECK(casas.count(Paradigmas::CaraDaCasa(v, true)) == 1);
+    }
+
+    // O caixeiro: a cidade apagada e a acesa.
+    for (const char* c : {"Cidade", "Acesa"}) CHECK(carasDo(Caixeiro::kFase, Caixeiro::kGatilhoDaCidade).count(c) == 1);
 }
 
 TEST_CASE("Dados: a escada tem um degrau por etapa, do tamanho da etapa") {

@@ -121,7 +121,8 @@ MATERIAS = [
 # quadro de antes mudar de numero (Poder::kQuadroDoArroyo, kQuadroDoGoulart, kQuadroDoDaniel, kQuadroDoMichel,
 # kQuadroDaSabrina, kQuadroDoFerreira).
 MATERIAS_NOVAS = [
-    ("Arroyo",     "DPIBHArroyoNos",           0),   # o no da arvore de recursao
+    ("Arroyo",     "DPIBHArroyoNos",           0),   # o no da arvore de recursao (a folha saiu com as
+                                                     # fases novas: fica o ladrilho que ja esta aqui)
     ("Goulart",    "DPIBHGoulartProcessos",    0),   # o cartao do processo P1
     ("Daniel",     "DPIBHDanielDados",         0),   # o monstrinho de fogo, um dado do catalogo
     ("Michel",     "DPIBHMichelNeuronios",     0),   # o neuronio da rede
@@ -262,7 +263,7 @@ def folha():
     """
     desenhos = ([pagina(), monografia(), pergunta()] + [ladrilho(f, q, 3 + i) for i, (_, f, q) in enumerate(MATERIAS)] +
                 [assinatura(), resposta("A"), resposta("B"), resposta("C"), correcao(), bug()] +
-                [referencia(), versao(), caixa()] + [ladrilho(f, q) for _, f, q in MATERIAS_NOVAS])
+                [referencia(), versao(), caixa()] + [ladrilho(f, q, 22 + i) for i, (_, f, q) in enumerate(MATERIAS_NOVAS)])
     f = Image.new("RGBA", (128, 32 * ((len(desenhos) + 3) // 4)), (0, 0, 0, 0))
     for i, im in enumerate(desenhos):
         f.alpha_composite(im, ((i % 4) * 32, (i // 4) * 32))

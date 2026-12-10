@@ -362,6 +362,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Amarra.h
         Source/Movements/Escada.cpp
         Source/Movements/Escada.h
+        Source/Movements/Conduzido.h
         Source/Attacks/Observer.cpp
         Source/Attacks/Observer.h
         Source/Attacks/Ancora.cpp
@@ -447,14 +448,14 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Coercao.h
         Source/Attacks/Termina.cpp
         Source/Attacks/Termina.h
-        Source/Attacks/Recorrencia.cpp
-        Source/Attacks/Recorrencia.h
+        Source/Attacks/Hanoi.cpp
+        Source/Attacks/Hanoi.h
         Source/Attacks/Paradigmas.cpp
         Source/Attacks/Paradigmas.h
-        Source/Attacks/Intratavel.cpp
-        Source/Attacks/Intratavel.h
-        Source/Attacks/Tempera.cpp
-        Source/Attacks/Tempera.h
+        Source/Attacks/Rainhas.cpp
+        Source/Attacks/Rainhas.h
+        Source/Attacks/Caixeiro.cpp
+        Source/Attacks/Caixeiro.h
         Source/Attacks/Escalonador.cpp
         Source/Attacks/Escalonador.h
         Source/Attacks/Paginacao.cpp
@@ -932,6 +933,7 @@ add_executable(dpi_tests
         Source/Attacks/Amarra.h
         Source/Movements/Escada.cpp
         Source/Movements/Escada.h
+        Source/Movements/Conduzido.h
         Source/Attacks/Observer.cpp
         Source/Attacks/Observer.h
         Source/Attacks/Ancora.cpp
@@ -1017,14 +1019,14 @@ add_executable(dpi_tests
         Source/Attacks/Coercao.h
         Source/Attacks/Termina.cpp
         Source/Attacks/Termina.h
-        Source/Attacks/Recorrencia.cpp
-        Source/Attacks/Recorrencia.h
+        Source/Attacks/Hanoi.cpp
+        Source/Attacks/Hanoi.h
         Source/Attacks/Paradigmas.cpp
         Source/Attacks/Paradigmas.h
-        Source/Attacks/Intratavel.cpp
-        Source/Attacks/Intratavel.h
-        Source/Attacks/Tempera.cpp
-        Source/Attacks/Tempera.h
+        Source/Attacks/Rainhas.cpp
+        Source/Attacks/Rainhas.h
+        Source/Attacks/Caixeiro.cpp
+        Source/Attacks/Caixeiro.h
         Source/Attacks/Escalonador.cpp
         Source/Attacks/Escalonador.h
         Source/Attacks/Paginacao.cpp

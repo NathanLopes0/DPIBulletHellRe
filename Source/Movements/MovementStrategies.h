@@ -4,6 +4,7 @@
 #include "../Components/RigidBodyComponent.h"
 #include "../Actors/Teachers/Boss.h"
 #include "../Motor/Random.h"
+#include "Conduzido.h"
 
 // ---- Interface ----
 class IMovementStrategy {
@@ -171,11 +172,16 @@ private:
     static constexpr float kRapidezDaBorda = 30.0f;
 };
 
-/// Vai aonde o proprio professor diz (Boss::AlvoDoMovimento), e para la.
+/// Vai aonde o proprio professor diz (Boss::AlvoDoMovimento), e para la. Com 'parada' (segundos), anda
+/// e para: fica um tempo em cada lugar antes de ir ao pedido seguinte (Conduzido.h).
 class ConduzidoStrategy : public IMovementStrategy {
 public:
-    explicit ConduzidoStrategy(float velocidade = 900.0f);
+    explicit ConduzidoStrategy(float velocidade = 900.0f, float parada = 0.0f);
+    void Initialize(Boss* boss) override;
     void Update(Boss* boss, float deltaTime) override;
 private:
     float mVelocidade;
+    float mParada;
+    float mRelogio = 0.0f;
+    Conduzido::Passo mPasso;
 };
