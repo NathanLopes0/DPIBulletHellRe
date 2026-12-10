@@ -243,9 +243,8 @@ números. Decorar o padrão não serve.
 ## Em dupla
 
 <p align="center">
-  <img src="Documentacao/imagens/dupla-cadeado.png" width="32%" alt="O cadeado duplo em volta do Salles, metade azul e metade laranja">
-  <img src="Documentacao/imagens/dupla-prova-oral.png" width="32%" alt="A prova oral: o cerco de peças laranja em volta de um dos alunos">
-  <img src="Documentacao/imagens/resultado-dupla.png" width="32%" alt="O resultado da dupla aprovada, com os dois avatares e o título de cada aluno">
+  <img src="Documentacao/imagens/dupla-cadeado.png" width="45%" alt="O cadeado duplo em volta do Salles, metade azul e metade laranja">
+  <img src="Documentacao/imagens/resultado-dupla.png" width="45%" alt="O resultado da dupla aprovada, com os dois avatares e o título de cada aluno">
 </p>
 
 No **Modo Dupla** cada aluno se identifica, os dois jogam a mesma batalha e a
@@ -280,16 +279,15 @@ solo sai do meio dos dois.
 | **O fio da explicação** | Com os dois segurando o foco a até 300 px, uma linha liga os dois, e a questão de contorno vermelho que a cruza é desfeita |
 | **O branco** | Quem erra três questões em seis segundos dá branco: fica cinza, com uma nuvem de "?", e não pergunta por até 6 s. O parceiro que **encosta nele** por 0,8 s explica a matéria e acaba com o branco; dois de branco juntos se lembram em 2 s |
 | **O cadeado duplo** | O professor para e se fecha num cadeado de duas metades, cada uma na cor de um aluno, que só abre com as Dúvidas do dono: oito marcas cada (doze no Difícil), em 8 s |
-| **A prova oral** | Um cerco de dezesseis peças se fecha em volta do aluno visado. As questões do professor não entram, e as Dúvidas dele passam sem quebrar nada: **só o parceiro, de fora, abre uma brecha**. Ficar preso custa dois acertos |
-| **O professor sem resposta** | Cadeado aberto ou cerco quebrado: por 5 s, cada Dúvida vale o **dobro**, com um "×2" ao lado dele |
+| **O professor sem resposta** | Cadeado aberto: por 5 s, cada Dúvida vale o **dobro**, com um "×2" ao lado dele |
 | **O medidor da dupla** | Cada ajuda enche um lado de uma barra fina, acima da nota, com um "+" que voa até ela. Cheia, vem o **estudo em grupo**: a onda dourada do meio dos dois, um Ponto Extra para cada e 6 s de Dúvidas valendo o dobro |
 
-O cadeado e a prova oral acontecem uma vez por fase, nas três regulares, sorteados
-da semente da prova; não acontecem no TCC, na INF 216 nem no tutorial.
+O cadeado fecha sempre na primeira fase e, em metade das provas, na terceira, no
+instante sorteado da semente; não fecha no TCC, na INF 216 nem no tutorial.
 
 **O tutorial da dupla.** A primeira partida de uma dupla em que nenhum dos dois o
 fez passa por ele, sem palavras, com o Prof. Silva: o presente do Ponto Extra, a
-resposta, a prova oral, o branco, o fio, o cadeado e, no fim, a festa (o medidor
+resposta, o branco, o fio, o cadeado e, no fim, a festa (o medidor
 cheio e o toca aqui). Cada etapa acaba quando a dupla mostra o que ela ensina.
 
 **No resultado**, cada aluno ganha um **título** pelo que mais fez (**quem mais
@@ -777,7 +775,7 @@ revelação.
 ./build/dpi_tests
 ```
 
-São **1524 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
+São **1517 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
 (a aritmética da nota, as regras de desbloqueio, a navegação da seleção, a
 montagem da personagem, as regras da dupla, o poder do orientador) e também **leem
 os arquivos de `Assets/` de verdade**: um JSON com erro de digitação, um chefe sem
@@ -814,7 +812,7 @@ Source/          o jogo
   Curso/           as matérias, o mapa, a revelação e quem pode orientar o TCC
   Personagem/      o catálogo de peças e a montagem da personagem
   Regras/          as regras puras: a nota, o Ponto Extra, o raspão, o ajuste, a
-                   dupla (o branco, o fio, a turma, o cadeado, o cerco), o poder
+                   dupla (o branco, o fio, a turma, o cadeado), o poder
                    do orientador, o Natal
   Interface/       as contas da HUD, da barra da nota, da pausa, do resultado, do
                    título, da troca de tela e o manual do Como Jogar
@@ -868,7 +866,7 @@ mora em colaboradores, um por assunto:
 | `EfeitosDaBatalha` | as faíscas, a onda do Ponto Extra e as moedas |
 | `DesenhoSobreOsAlunos` | o feixe e o escudo da dupla, o sinal, o valeu, a mira presa |
 | `MedidorDaDupla` | a barra das ajudas e o estudo em grupo |
-| `MomentosDaDupla` | o cadeado duplo e a prova oral |
+| `MomentosDaDupla` | o cadeado duplo e o professor sem resposta |
 | `PausaDaBatalha` | o menu da pausa e a contagem 3-2-1 |
 | `TelaDoResultado` | o resumo, a devolutiva e o toca aqui |
 | `TelaDeCarregamento` | o véu enquanto os projéteis são preparados |

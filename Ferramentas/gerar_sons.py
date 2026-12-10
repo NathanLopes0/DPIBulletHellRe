@@ -15,11 +15,8 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   toques curtos e secos descendo, "tric-trac": a tranca.
 - Assets/Sounds/destrancou.wav: o cadeado abriu a tempo. Quatro toques subindo, do-mi-sol-do: o
   explicou com mais um degrau, porque foram os dois.
-- Assets/Sounds/cerco.wav: o professor chamou para a prova oral (2.7). Dois toques iguais e graves e
-  um mais alto, "tum-tum-tam": o chamado.
-- Assets/Sounds/peca.wav: uma peca do cerco quebrou. Um estalo so, mais curto que a palma.
-- Assets/Sounds/oral.wav: o aluno saiu do cerco - passou na oral. Tres toques subindo, sol-do-mi, mais
-  agudos que o explicou.
+- Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
+  que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
 
 Uso:  python3 Ferramentas/gerar_sons.py [pasta de destino]
 """
@@ -75,7 +72,7 @@ DURACAO_DO_EXPLICOU = 0.26
 VOLUME_DO_EXPLICOU = 0.28
 
 
-# ---- O cadeado e o cerco ----
+# ---- O cadeado ----
 
 TOQUES_DO_CADEADO = [            # do e sol, curtos e secos
     (523.3, 0.00, 0.06),
@@ -92,22 +89,6 @@ TOQUES_DO_DESTRANCOU = [         # do-mi-sol-do
 ]
 DURACAO_DO_DESTRANCOU = 0.33
 VOLUME_DO_DESTRANCOU = 0.28
-
-TOQUES_DO_CERCO = [              # re, re e la, graves
-    (293.7, 0.00, 0.11),
-    (293.7, 0.13, 0.11),
-    (440.0, 0.26, 0.20),
-]
-DURACAO_DO_CERCO = 0.48
-VOLUME_DO_CERCO = 0.32
-
-TOQUES_DA_ORAL = [               # sol-do-mi, agudos
-    (1568.0, 0.00, 0.08),
-    (2093.0, 0.05, 0.08),
-    (2637.0, 0.10, 0.16),
-]
-DURACAO_DA_ORAL = 0.28
-VOLUME_DA_ORAL = 0.24
 
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
@@ -144,7 +125,7 @@ def amostras_do_toque():
 
 
 def amostras_da_peca():
-    # O mesmo estalo da palma, um so e mais curto: a peca que racha.
+    # O mesmo estalo da palma, um so e mais curto.
     sorteio = random.Random(20261201)
     n = int(TAXA * DURACAO_DA_PECA)
     saida = []
@@ -189,13 +170,7 @@ def main(pasta):
     destrancou = [amostra_do_sinal(i / TAXA, TOQUES_DO_DESTRANCOU, VOLUME_DO_DESTRANCOU)
                   for i in range(int(TAXA * DURACAO_DO_DESTRANCOU))]
     gravar(os.path.join(pasta, 'destrancou.wav'), destrancou)
-    cerco = [amostra_do_sinal(i / TAXA, TOQUES_DO_CERCO, VOLUME_DO_CERCO, 14.0)
-             for i in range(int(TAXA * DURACAO_DO_CERCO))]
-    gravar(os.path.join(pasta, 'cerco.wav'), cerco)
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
-    oral = [amostra_do_sinal(i / TAXA, TOQUES_DA_ORAL, VOLUME_DA_ORAL)
-            for i in range(int(TAXA * DURACAO_DA_ORAL))]
-    gravar(os.path.join(pasta, 'oral.wav'), oral)
 
 
 if __name__ == '__main__':

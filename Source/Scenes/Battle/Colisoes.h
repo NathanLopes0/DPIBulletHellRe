@@ -20,7 +20,6 @@ class EfeitosDaBatalha;
 class ExtraPointItem;
 class Player;
 class PlayerProjectile;
-namespace Cerco { class Estado; }
 
 /// As regras de contato da batalha, na ordem em que valem - cada uma ve o que a anterior ja
 /// derrubou: o abrigo e o escudo comem projeteis; o projetil do chefe acerta o aluno, ou passa
@@ -61,8 +60,6 @@ public:
         /// A Duvida 'tiro' bateu na metade 'metade' do cadeado duplo (Cadeado.h). Devolve se acendeu
         /// uma marca; a que nao acende murcha.
         virtual bool CadeadoAcertado(const PlayerProjectile& tiro, std::size_t metade) = 0;
-        /// A Duvida 'tiro', do parceiro do visado, quebrou a peca 'peca' do cerco (Cerco.h), em 'onde'.
-        virtual void PecaDoCercoQuebrada(const PlayerProjectile& tiro, int peca, Vector2 onde) = 0;
     };
 
     /// Os vetores sao os da batalha: valem enquanto ela vive, e as colisoes os leem a cada quadro.
@@ -80,12 +77,6 @@ public:
     /// O cadeado duplo deste quadro (Cadeado.h): o centro e o raio, ou nenhum.
     void DefinirCadeado(std::optional<std::pair<Vector2, float>> cadeado) { mCadeado = cadeado; }
 
-    /// O cerco deste quadro (Cerco.h) e quem esta dentro dele, ou nenhum.
-    void DefinirCerco(const Cerco::Estado* cerco, const Player* visado) {
-        mCerco = cerco;
-        mVisado = visado;
-    }
-
 private:
     /// O abrigo come os projeteis do chefe.
     void Abrigo(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
@@ -93,10 +84,6 @@ private:
     void Escudo(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
     /// O fio da explicacao golpeia o que pode ser desfeito e o cruza: um golpe por disparo.
     void Fio(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
-    /// O cerco e parede: as questoes do professor que batem nele nao entram.
-    void ParedeDoCerco(const std::vector<std::unique_ptr<BossProjectile>>& doChefe);
-    /// As Duvidas do parceiro quebram as pecas do cerco; as do visado passam.
-    void TiroDoAlunoNoCerco(const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos);
     /// O cadeado fica entre as Duvidas e o professor: cada uma acende uma marca, ou murcha.
     void TiroDoAlunoNoCadeado(const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos);
     /// Os projeteis do chefe acertam os alunos, ou passam rente.
@@ -122,6 +109,4 @@ private:
     Regras& mRegras;
     std::optional<std::pair<Vector2, Vector2>> mFio;
     std::optional<std::pair<Vector2, float>> mCadeado;
-    const Cerco::Estado* mCerco = nullptr;
-    const Player* mVisado = nullptr;
 };

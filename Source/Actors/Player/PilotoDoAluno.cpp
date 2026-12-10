@@ -14,7 +14,6 @@
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Motor/Game.h"
 #include "../../Scenes/Battle/Battle.h"
-#include "../../Scenes/Battle/MomentosDaDupla.h"
 #include "../../Scenes/Battle/ProjectileManager.h"
 #include "../Teachers/Boss.h"
 #include "../Teachers/Bosses/BossesProjectiles/BossProjectile.h"
@@ -120,10 +119,6 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
                 d.parceiro = centro(*outro);
                 d.deBranco = aluno.DeBranco();
                 d.parceiroDeBranco = outro->DeBranco();
-                if (const MomentosDaDupla* m = b->MomentosEmCampo(); m && m->OCerco().Valendo()) {
-                    d.cerco = &m->OCerco();
-                    d.visado = m->Visado() == d.eu;
-                }
                 const Vector2 quer = Simulacao::AlvoNaDupla(d, Vector2(alvo, alvoY) + desvio, segueOChefe) - desvio;
                 alvo = quer.x;
                 alvoY = quer.y;

@@ -22,7 +22,6 @@ namespace Ajuda {
         Sincronia,   ///< os dois Pontos Extras juntos - metade para cada um (D17)
         Explicacao,  ///< explicar a materia ao colega de branco (D19)
         Cadeado,     ///< o cadeado duplo aberto a tempo (D22)
-        Cerco,       ///< o colega saiu da prova oral (D23)
     };
 
     /// Quanto cada ajuda enche. As raras e decisivas (salvar o colega, abrir o cadeado) valem um

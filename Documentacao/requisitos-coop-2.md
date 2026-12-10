@@ -57,8 +57,8 @@ E três coisas explicam o número:
 | D20 | O que fazer quando os dois dão branco | **Um explica o outro, devagar**: juntos, se lembram em 2 s; sozinhos, cada branco passa no tempo dele (2.3) |
 | D21 | Agir junto, de perto | **O fio da explicação** (2.4) e **a turma**: perto um do outro, as Dúvidas saem maiores e valem mais (2.5) |
 | D22 | Um momento que pede os dois | **O trabalho em grupo**: o professor fecha um cadeado duplo, e cada metade só abre com as Dúvidas do dono (2.6) |
-| D23 | Um momento em que cobrir é necessário | **A prova oral**: o professor cerca o aluno visado, e só o parceiro, de fora, quebra o cerco (2.7) |
-| D24 | O prêmio de quem resolve | **O professor fica sem resposta**: depois do cadeado aberto ou do cerco quebrado, as Dúvidas valem o dobro por um tempo (2.6, 2.7) |
+| D23 | Um momento em que cobrir é necessário | **A prova oral** — **retirada em 10/12/2026** (2.7): o professor cercava o aluno visado, e só o parceiro, de fora, quebrava o cerco |
+| D24 | O prêmio de quem resolve | **O professor fica sem resposta**: depois do cadeado aberto, as Dúvidas valem o dobro por um tempo (2.6, 2.7) |
 | D25 | Como a dupla aprende | **O tutorial da dupla**, sem palavras, na primeira partida de uma dupla em que nenhum dos dois o fez (2.8) |
 
 Os números abaixo são o ponto de partida; os que mudarem com a medição são
@@ -102,7 +102,6 @@ Depois, a barra esvazia e recomeça. O que enche, em pontos (capacidade 10):
 | Sincronia (D17) | 3 |
 | Explicar a matéria (D19) | 3 |
 | Cadeado duplo aberto (2.6) | 3 |
-| Cerco quebrado (2.7) | 3 |
 
 Cada ajuda leva um "+" que voa do lugar dela até o lado de quem ajudou, como o
 "+" do tutorial voa até a nota: ajudar vira progresso visível (a lente do
@@ -228,59 +227,33 @@ Na implementação (`Regras/Cadeado.h`, `MomentosDaDupla`):
   do centro acertava a metade da esquerda. Parado, o cadeado é o que se vê — as
   metades ficam embaixo de quem é dono delas.
 
-### 2.7 — A prova oral: o cerco (D23, D24)
+### 2.7 — A prova oral (D23), retirada; o professor sem resposta (D24)
 
-**Em dupla, o professor às vezes chama o aluno visado para a prova oral**: um
-cerco de dezesseis peças, na cor dele, fecha-se devagar em volta dele (de 120 px
-a 30 px em 5 s; 4 s no Difícil). Por dentro:
-
-- o cerco é **parede**: o aluno não sai por onde há peça, e **as questões do
-  professor também não entram** — a prova oral é só o cerco;
-- **as Dúvidas dele passam pelo cerco sem quebrá-lo**: sozinho, não há saída.
-
-Por fora, **as Dúvidas do parceiro quebram as peças** que tocam. Aberta uma
-brecha, o aluno sai por ela:
-
-- **saiu**: passou na oral — o professor fica sem resposta (D24) por 5 s, o
-  medidor ganha 3, e o coração sobe de quem saiu, na cor de quem quebrou;
-- **o cerco fechou com ele dentro**: duas questões erradas, e o cerco some.
-
-É o único momento do jogo em que desviar sozinho não basta (P1, P2): o parceiro
-precisa ir para baixo do cerco e perguntar para cima, e o visado precisa ir até a
-brecha. O resto da prova continua sendo desviar.
-
-Na implementação (`Regras/Cerco.h`, `MomentosDaDupla`):
-
-- **a roda inteira cabe no campo** (`Cerco::CentroNoCampo`). O aluno vive no
-  fundo do campo, e na primeira foto o cerco centrado nele tinha as peças de
-  baixo embaixo da faixa da nota, onde ninguém as alcança. O centro sobe (ou se
-  afasta da parede) o bastante para a roda caber, e o visado continua dentro;
-- no aviso, o cerco acompanha o visado: ninguém foge antes de ele valer;
-- a brecha é o setor da peça quebrada: o visado passa por ele, e as questões do
-  professor também entram por ele. Fora da brecha, a parede segura o visado
-  (`Cerco::kRaioDoCorpo`) antes das colisões de cada quadro;
-- **a prova se explica sozinha**: enquanto o cerco vale, o parceiro vê o Botão 1
-  piscando e uma seta tracejada até a peça de baixo mais perto dele; aberta a
-  brecha, o visado vê a seta até ela. É o pedido de quem testou o branco: o
-  jogador não pode ficar preso sem saber o que fazer;
-- o visado é quem está com a mira do professor (Papeis.h); com os dois
-  revezando, o do sorteio da fase;
-- se o visado vai parar fora sem brecha nenhuma (a troca de lugar do
-  intercâmbio), o cerco só some, sem prêmio nem castigo;
-- o cerco fechado custa `Cerco::kErros` (2) acertos de uma vez, com a causa
-  "prova oral" na devolutiva, e conta como um erro só para o branco.
+**A prova oral saiu do jogo em 10/12/2026.** Era um cerco de dezesseis peças
+que fechava em volta do aluno visado: as Dúvidas dele passavam sem quebrá-lo, e
+só as do parceiro, de fora, abriam a brecha por onde ele saía; preso quando o
+cerco fechava, ele perdia duas questões. Saiu por decisão de design, e com ela
+o que só existia para ela: `Regras/Cerco.h`, a etapa da oral no tutorial da
+dupla (2.8), a ajuda "cerco quebrado" do medidor (2.2), a causa "prova oral" na
+devolutiva, os sons `cerco.wav` e `oral.wav`, as setas da prova no desenho sobre
+os alunos, a parte dela no piloto parceiro (3) e a condição `sem-cerco`, que,
+como qualquer nome que o jogo não conhece, agora é ignorada e dita no log. As
+colunas dela no `tentativas.csv` ficaram, sempre vazias, para os arquivos já
+coletados continuarem no formato 6 (3). A segunda fase regular, que era a dela,
+ficou sem momento; a terceira, que sorteava entre os dois, tem o cadeado em
+metade das provas.
 
 **O professor sem resposta** é um anel dourado em volta dele, que se esvazia em
 5 s, e um "×2" ao lado — ao lado, e não em cima: o professor vive no alto da tela,
 e em cima o "×2" saía dela. Ele não se soma ao estudo em grupo: com os dois
 valendo, cada Dúvida vale o dobro, e não o quádruplo.
 
-**Quando o cadeado e o cerco acontecem.** Um por fase, nas três fases regulares
-(nunca no exame), sorteado da semente da prova (Variacao.h): o cadeado na
-primeira fase, o cerco na segunda, e um dos dois na terceira, a partir dos 6 s da
-fase. Não acontecem no TCC (o Hugo tem o escudo dele), na INF 216 (o Lucas
-Ferreira mexe no próprio jogo) nem no tutorial. O aviso é o de sempre: o contorno
-do cadeado (ou do cerco) pisca meio segundo antes de valer.
+**Quando o cadeado acontece.** Sempre na primeira fase regular e, em metade das
+provas, na terceira (nunca na segunda nem no exame), sorteado da semente da
+prova (Variacao.h), a partir dos 6 s da fase. Não acontece no TCC (o Hugo tem o
+escudo dele), na INF 216 (o Lucas Ferreira mexe no próprio jogo) nem no
+tutorial. O aviso é o de sempre: o contorno do cadeado pisca meio segundo antes
+de valer.
 
 O instante é `Momentos::kComeco` (6 s) mais até `Momentos::kFolga` (3 s)
 sorteados, e cada volta da luta (ela volta à primeira fase depois da final)
@@ -292,8 +265,7 @@ sozinho e descongelado, e nada valendo; senão, espera, quadro a quadro, até a
 fase acabar. O relógio da fase para com o professor congelado, como o da própria
 fase.
 
-`--condicao sem-cadeado` e `--condicao sem-cerco` tiram cada um; o resto da
-prova não muda.
+`--condicao sem-cadeado` o tira; o resto da prova não muda.
 
 ### 2.8 — O tutorial da dupla (D25)
 
@@ -313,7 +285,6 @@ uma matrícula nova com um visitante o vê.
 |---|---|---|
 | O presente | O Ponto Extra é do parceiro: com a estrela na mão, o Botão 2 em cima, e um tracejado até o colega | um presente dado |
 | A resposta | O anel do convite (D17) acende no parceiro, com o Botão 2 | uma sincronia |
-| A oral | Um cerco num aluno; no outro, o Botão 1 e uma seta até a base do cerco | um cerco quebrado |
 | O branco | O professor provoca o branco num aluno; no outro, a linha até o colega | uma explicação |
 | Juntos | Os dois Botões 4 e a linha entre os dois; a chuva de questões desfeitas que cruzam o fio | três cortes |
 | O trabalho | O cadeado duplo, com o Botão 1 e uma seta de cada aluno até a sua metade | o cadeado aberto |
@@ -324,9 +295,9 @@ no tutorial do solo.
 
 Na implementação (`Attacks/TutorialDaDupla.h`, no `Generico`):
 
-- as etapas têm, no máximo, 3, 14, 14, 16, 16, 16, 16, 6 e 6 s (a chegada, as
-  sete e o fim), e nenhuma passa antes de 3 s, para o desenho dela ser visto. O
-  professor puxa o momento de cada uma (o cerco, o branco, o cadeado) 1 s depois
+- as etapas têm, no máximo, 3, 14, 14, 16, 16, 16, 6 e 6 s (a chegada, as seis
+  e o fim), e nenhuma passa antes de 3 s, para o desenho dela ser visto. O
+  professor puxa o momento de cada uma (o branco, o cadeado) 1 s depois
   de ela começar, e de novo a cada vez que a dupla não consegue, até a etapa
   acabar; o momento de uma etapa não invade a seguinte;
 - o presente e a resposta dão um Ponto Extra a quem não tem, e de novo 1,5 s
@@ -338,8 +309,8 @@ Na implementação (`Attacks/TutorialDaDupla.h`, no `Generico`):
   os dois Botões 3 juntos (`Comunicacao::Juntos`), que agora valem na batalha
   também;
 - o que a dupla fez vem da batalha (`Battle::Feitos`), e o professor pede o que
-  precisa por ela (`ProvocarBranco`, `ChamarParaAProvaOral`,
-  `FecharOCadeadoAgora`, `SoltarOEstudoEmGrupo`). No tutorial os momentos nunca
+  precisa por ela (`ProvocarBranco`, `FecharOCadeadoAgora`,
+  `SoltarOEstudoEmGrupo`). No tutorial os momentos nunca
   saem do sorteio: só os que ele pede;
 - a entrada: `Game::IrParaASelecao` leva ao tutorial quem é novo (a parte de
   sempre) e a dupla em que alguém com matrícula ainda não tem `dupla@tutorial`
@@ -349,10 +320,10 @@ Na implementação (`Attacks/TutorialDaDupla.h`, no `Generico`):
   colega que pede. No fim (ou abandonado
   pela pausa), a atividade vai para a ficha dos dois, e o manual abre na página
   nova **Em dupla** (`"mostrar": "dupla"` em `como-jogar.json`), com o branco, o
-  fio, a turma, o cadeado, a prova oral e o medidor em oito linhas.
+  fio, a turma, o cadeado e o medidor em sete linhas.
 
 Com os pilotos da simulação (`--batalha 17 --jogadores 2 --tutorial dupla`), o
-cerco, o branco e o cadeado passam antes do tempo — o piloto parceiro sabe
+branco e o cadeado passam antes do tempo — o piloto parceiro sabe
 fazê-los —, e o presente, a resposta, o fio e a festa passam pelo tempo, porque
 o piloto não gasta Ponto Extra, não segura o foco nem dá sinal.
 
@@ -365,32 +336,28 @@ O `tentativas.csv` passa ao **formato 6**, com as colunas no fim (dados-das-tent
 | `convites` | tentativa | quantas vezes o anel da resposta acendeu (D17) |
 | `estudos_em_grupo` | tentativa | quantas vezes o medidor encheu (D18) |
 | `cadeados`, `cadeados_abertos` | tentativa | os cadeados duplos que o professor fechou, e os abertos a tempo (D22) |
-| `cercos`, `cercos_quebrados` | tentativa | as provas orais, e as que o aluno passou (D23) |
+| `cercos`, `cercos_quebrados` | tentativa | as provas orais, e as que o aluno passou (D23); vazias desde que ela saiu (2.7) |
 | `brancos` | aluno | as vezes que ele deu branco (D19) |
 | `explicacoes` | aluno | as vezes que ele explicou a matéria ao colega (D19, D20) |
 | `cortes_do_fio` | aluno | as questões que o fio desfez enquanto ele segurava o foco (D21) |
 | `duvidas_da_turma` | aluno | as Dúvidas da turma dele que acertaram o professor (D21) |
-| `pecas_do_cerco` | aluno | as peças do cerco do colega que ele quebrou (D23) |
+| `pecas_do_cerco` | aluno | as peças do cerco do colega que ele quebrou (D23); vazia desde que a prova oral saiu (2.7) |
 
 E as condições: `sem-convite`, `sem-medidor`, `sem-branco`, `sem-fio`,
-`sem-turma`, `sem-cadeado` e `sem-cerco`.
+`sem-turma` e `sem-cadeado` (e `sem-cerco`, até a prova oral sair).
 
 **O piloto parceiro.** O piloto que segue o professor não coopera, e por isso a
 medição da dupla com pilotos media a dupla errada (8.1 da parte 1). Ele ganha um
-modo de dupla: quando o colega está de branco, vai até ele; quando o colega está
-num cerco, vai para baixo do cerco e pergunta; quando é ele que está no cerco e
-há brecha, vai até ela. Com isso, a linha de base da dupla volta a dizer se a
+modo de dupla: quando o colega está de branco, vai até ele. Com isso, a linha de
+base da dupla volta a dizer se a
 dupla está "levemente" mais fácil (P7).
 
 Na implementação (`Simulacao::AlvoNaDupla`), o piloto parceiro decide, nesta
 ordem:
 
-1. na prova oral dele: com brecha, alinha com ela por dentro e sai; sem, espera;
-2. de branco: vai até o parceiro (que explica, ou os dois se lembram juntos);
-3. na prova oral do parceiro: fica na casa, embaixo da peça inteira mais perto
-   dele que esteja acima da casa, e pergunta;
-4. com o parceiro de branco: vai até ele;
-5. senão, cada um para o seu lado do professor, a `Simulacao::kLadoNaDupla`
+1. de branco: vai até o parceiro (que explica, ou os dois se lembram juntos);
+2. com o parceiro de branco: vai até ele;
+3. senão, cada um para o seu lado do professor, a `Simulacao::kLadoNaDupla`
    (50 px) do x dele — o aluno 1 à esquerda, o 2 à direita. É o que mais muda a
    medida: antes os dois seguiam o mesmo x e andavam colados, sempre de turma, e
    a linha de base media a dupla empilhada. A 100 px um do outro, os dois ainda
@@ -403,6 +370,9 @@ desvia. O piloto continua sem segurar o foco e sem gastar Ponto Extra, então o
 fio, o presente e a sincronia ficam fora da medida — eles só aparecem com gente.
 
 ### 3.1 — A medida (P7)
+
+Esta medida é de antes de a prova oral sair (2.7): ela estava entre as
+mecânicas ligadas e desligadas. A linha de base da dupla foi regravada sem ela.
 
 As 34 batalhas da dupla da linha de base (as mesmas sementes), com o piloto
 parceiro, de dois jeitos: com tudo, e com as sete mecânicas da parte 2
@@ -496,11 +466,10 @@ sinal, então o fio, o presente, a sincronia e o toca aqui não entram na conta.
 
 | Risco | O que se faz |
 |---|---|
-| A dupla ficar fácil demais (o dobro do cadeado, do cerco e do estudo em grupo) | Medir com o piloto parceiro; o alvo é o de D4: uns poucos pontos acima do solo |
+| A dupla ficar fácil demais (o dobro do cadeado e do estudo em grupo) | Medir com o piloto parceiro; o alvo é o de D4: uns poucos pontos acima do solo |
 | O branco virar espiral (errou, não pergunta, erra mais) | Ele não aumenta a perda; passa sozinho em 6 s; 6 s de calma depois |
-| O cerco travar quem não sabe | O tutorial da dupla tem a etapa da oral; e o cerco fechado custa duas questões, não a prova |
 | Poluir a tela | Nada novo fica na tela o tempo todo: o medidor é uma linha fina sobre a faixa; o resto aparece só no momento dele |
-| Um professor em que o cadeado não combina | Ficam de fora o TCC, a INF 216 e o tutorial; os outros cabem, porque o cadeado e o cerco são do campo, e não do chefe |
+| Um professor em que o cadeado não combina | Ficam de fora o TCC, a INF 216 e o tutorial; os outros cabem, porque o cadeado é do campo, e não do chefe |
 
 ## 5. Plano de incrementos
 
@@ -512,7 +481,7 @@ e um commit próprio.
 2. **O medidor e o estudo em grupo** (D18) — `Regras/Ajuda.h`, alimentado pelo que já existe (cobertura, sincronia).
 3. **O branco e o explicar** (D19, D20) — `Regras/Branco.h`.
 4. **O fio e a turma** (D21) — `Regras/Juntos.h`.
-5. **O cadeado e o cerco** (D22, D23, D24) — `Regras/Cadeado.h`, `Regras/Cerco.h`, e o plano dos momentos (`Regras/Momentos.h`).
+5. **O cadeado e o cerco** (D22, D23, D24) — `Regras/Cadeado.h`, `Regras/Cerco.h`, e o plano dos momentos (`Regras/Momentos.h`). O cerco saiu depois (2.7).
 6. **O piloto parceiro** (P7) — e a medição da dupla de novo.
 7. **O tutorial da dupla** (D25) e o manual.
 8. **A pesquisa** — o formato 6, as condições e `dados-das-tentativas.md`.

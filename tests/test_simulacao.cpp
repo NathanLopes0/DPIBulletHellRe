@@ -9,7 +9,6 @@
 
 #include "../Source/Simulacao/Simulacao.h"
 #include "../Source/Regras/Branco.h"
-#include "../Source/Regras/Cerco.h"
 #include "../Source/Regras/Juntos.h"
 
 using namespace Simulacao;
@@ -181,16 +180,6 @@ TEST_CASE("Simulacao: no jogo de plataforma, o piloto que desvia pula o que vem 
 
 // ---- O piloto parceiro ----
 
-namespace {
-    /// Um cerco valendo em volta de 'centro', ja passado o aviso.
-    Cerco::Estado CercoValendo(const Vector2 centro) {
-        Cerco::Estado e;
-        e.Comecar(centro, Cerco::kTempo);
-        for (int q = 0; q < 40; ++q) e.Avancar(0.016f, centro);
-        return e;
-    }
-}
-
 TEST_CASE("Simulacao: na dupla, cada piloto fica do seu lado do professor, nem turma nem perto demais") {
     NaDupla d;
     d.onde = Vector2(600.0f, 690.0f);
@@ -218,58 +207,6 @@ TEST_CASE("Simulacao: o piloto vai ate o colega de branco, e de branco vai ate o
     d.parceiroDeBranco = false;
     d.deBranco = true;
     CHECK(AlvoNaDupla(d, Vector2(600.0f, 690.0f), true).x == doctest::Approx(800.0f));
-}
-
-TEST_CASE("Simulacao: na prova oral do colega, o piloto fica embaixo de uma peca e pergunta") {
-    const Vector2 centro(600.0f, 617.0f);
-    const Cerco::Estado cerco = CercoValendo(centro);
-    NaDupla d;
-    d.eu = 1;
-    d.onde = Vector2(760.0f, 690.0f);
-    d.parceiro = Vector2(600.0f, 690.0f);
-    d.cerco = &cerco;
-    const Vector2 alvo(600.0f, 690.0f);
-    const Vector2 quer = AlvoNaDupla(d, alvo, true);
-    // Fica na casa, em y, e vai para o x de uma peca que esta acima dela.
-    CHECK(quer.y == doctest::Approx(690.0f));
-    bool achou = false;
-    for (int i = 0; i < Cerco::kPecas; ++i) {
-        if (std::fabs(cerco.Peca(i).x - quer.x) < 0.01f) {
-            achou = true;
-            CHECK(cerco.Peca(i).y < 690.0f - 10.0f);
-        }
-    }
-    CHECK(achou);
-    // Mais perto dele que do outro lado da roda.
-    CHECK(quer.x > centro.x);
-    // A prova oral vem antes de ir ate o colega de branco.
-    d.parceiroDeBranco = true;
-    CHECK(AlvoNaDupla(d, alvo, true).y == doctest::Approx(690.0f));
-}
-
-TEST_CASE("Simulacao: na prova oral dele, o piloto espera a brecha, alinha com ela e sai") {
-    const Vector2 centro(600.0f, 617.0f);
-    Cerco::Estado cerco = CercoValendo(centro);
-    NaDupla d;
-    d.eu = 0;
-    d.onde = Vector2(600.0f, 690.0f);
-    d.parceiro = Vector2(760.0f, 690.0f);
-    d.cerco = &cerco;
-    d.visado = true;
-    // Sem brecha: espera onde esta.
-    CHECK(AlvoNaDupla(d, Vector2(600.0f, 690.0f), true).x == doctest::Approx(600.0f));
-    // A peca 1 quebrou (a direita, um pouco abaixo do meio): primeiro alinha por dentro...
-    CHECK(cerco.Quebrar(1));
-    const Vector2 alinha = AlvoNaDupla(d, Vector2(600.0f, 690.0f), true);
-    CHECK((alinha - centro).Length() < cerco.Raio());
-    CHECK(cerco.NaBrecha(alinha));
-    // ...e, alinhado, sai por ela.
-    d.onde = alinha;
-    const Vector2 sai = AlvoNaDupla(d, Vector2(600.0f, 690.0f), true);
-    CHECK((sai - centro).Length() > cerco.Raio() + Cerco::kRaioDaPeca);
-    // De branco tambem: sair da prova oral vem primeiro.
-    d.deBranco = true;
-    CHECK((AlvoNaDupla(d, Vector2(600.0f, 690.0f), true) - centro).Length() > cerco.Raio());
 }
 
 TEST_CASE("Simulacao: --tutorial escolhe as partes do tutorial, e so as que existem") {

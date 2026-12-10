@@ -223,19 +223,6 @@ void RegistroDaTentativa::AoAcabarOCadeado(Battle&, const bool aberto) {
     if (Anotando() && aberto) ++mTentativa.cadeadosAbertos;
 }
 
-void RegistroDaTentativa::AoComecarOCerco(Battle&, const Player&) {
-    if (Anotando()) ++mTentativa.cercos;
-}
-
-void RegistroDaTentativa::AoQuebrarOCerco(Battle& b, const Player& aluno) {
-    if (!Anotando()) return;
-    if (auto* r = De(b, &aluno)) ++r->pecasDoCerco;
-}
-
-void RegistroDaTentativa::AoAcabarOCerco(Battle&, const Player&, const bool saiu) {
-    if (Anotando() && saiu) ++mTentativa.cercosQuebrados;
-}
-
 void RegistroDaTentativa::AoTerminar(Battle& b, const Tentativas::Resultado resultado, const bool ultimaFaseCompleta) {
     if (!Anotando()) return;
     mGravada = true;

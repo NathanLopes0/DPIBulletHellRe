@@ -51,8 +51,7 @@ resultado|1100|--batalha 3 --fim-em 900 --fim-aprovado --fim-nota 87.4
 resultado-dupla|1100|--batalha 3 --jogadores 2 --fim-em 900 --fim-aprovado --fim-nota 91.2
 dificil|1200|--batalha 8 --dificil
 dupla-cadeado|650|--batalha 1 --jogadores 2
-dupla-prova-oral|1950|--batalha 1 --jogadores 2
-dupla-estudo-em-grupo|2700|--batalha 17 --jogadores 2 --tutorial dupla
+dupla-estudo-em-grupo|3420|--batalha 17 --jogadores 2 --tutorial dupla
 prof-andre|1900|--batalha 0
 prof-salles|1900|--batalha 1
 prof-ricardo|700|--batalha 2

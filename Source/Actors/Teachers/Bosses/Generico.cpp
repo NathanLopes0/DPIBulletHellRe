@@ -346,7 +346,6 @@ TutorialDaDupla::Desempenho Generico::FeitosAgora() const {
     const Battle::FeitosDaDupla& f = b->Feitos();
     d.presentes = f.presentes;
     d.sincronias = f.sincronias;
-    d.cercosQuebrados = f.cercosQuebrados;
     d.explicacoes = f.explicacoes;
     d.cortes = f.cortes;
     d.cadeadosAbertos = f.cadeadosAbertos;
@@ -396,7 +395,6 @@ void Generico::AndarADupla(const float deltaTime) {
     d.naEtapa += deltaTime;
     d.presentes = agora.presentes - mFeitosNoComeco.presentes;
     d.sincronias = agora.sincronias - mFeitosNoComeco.sincronias;
-    d.cercosQuebrados = agora.cercosQuebrados - mFeitosNoComeco.cercosQuebrados;
     d.explicacoes = agora.explicacoes - mFeitosNoComeco.explicacoes;
     d.cortes = agora.cortes - mFeitosNoComeco.cortes;
     d.cadeadosAbertos = agora.cadeadosAbertos - mFeitosNoComeco.cadeadosAbertos;
@@ -443,12 +441,6 @@ void Generico::PuxarOMomento() {
     if (alunos.size() < 2 || !alunos[0] || !alunos[1]) return;
     // Cada momento de novo quando o anterior acabou sem dar certo: a dupla tenta ate a etapa acabar.
     switch (mEtapaDaDupla) {
-        case E::Oral:
-            if (mDesempenhoDaDupla.cercosQuebrados == 0 && m && !m->AlgumValendo()) {
-                b->ChamarParaAProvaOral(0);
-                mProximoMomento = mDesempenhoDaDupla.naEtapa + 1.0f;
-            }
-            break;
         case E::Branco:
             if (mDesempenhoDaDupla.explicacoes == 0 && !alunos[0]->DeBranco() && !alunos[1]->DeBranco()) {
                 b->ProvocarBranco(1);
@@ -574,9 +566,8 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
                      SDL_Color{255, 215, 80, 255}, c.y + c.h * 0.5f + 115.0f);
             return;
         }
-        case E::Oral:
         case E::Branco:
-            // O desenho e o da batalha: a seta e o Botao 1 no parceiro, a brecha; a nuvem e a linha ate o colega.
+            // O desenho e o da batalha: a nuvem e a linha ate o colega.
             break;
     }
     Letreiro(false);

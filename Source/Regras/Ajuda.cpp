@@ -15,7 +15,6 @@ namespace Ajuda {
             case Tipo::Sincronia:  return 3.0f;
             case Tipo::Explicacao: return 3.0f;
             case Tipo::Cadeado:    return 3.0f;
-            case Tipo::Cerco:      return 3.0f;
         }
         return 0.0f;
     }

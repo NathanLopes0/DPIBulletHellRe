@@ -133,7 +133,7 @@ private:
     void ComecarADupla();
     void ComecarEtapaDaDupla(TutorialDaDupla::Etapa e);
     void AndarADupla(float deltaTime);
-    /// O cerco, o branco e o cadeado: o professor os puxa na etapa deles.
+    /// O branco e o cadeado: o professor os puxa na etapa deles.
     void PuxarOMomento();
     void MostrarADupla(float te, bool noComputador, const std::vector<Player*>& alunos);
     /// O tracejado de 'de' a 'ate', andando para la, e a ponta.
