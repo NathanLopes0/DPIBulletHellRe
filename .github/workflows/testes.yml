@@ -51,10 +51,12 @@ on:
     - cron: "17 6 * * 0"   # domingo, 3h17 em Brasilia: as 84, na master
 
 # Um push novo na mesma branch cancela a execucao que ainda rodava: ela ja nao interessa (a
-# proxima testa a branch inteira de novo). Na master, nao: cada push so testa o que ele trouxe.
+# proxima testa a branch inteira de novo). Na master, nao: cada push so testa o que ele trouxe, e
+# por isso cada execucao dela tem um grupo so seu. Um grupo compartilhado sem cancelar nao basta:
+# o GitHub deixa uma execucao rodando e uma esperando, e a terceira cancela a que esperava.
 concurrency:
-  group: testes-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+  group: testes-${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.run_id || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
