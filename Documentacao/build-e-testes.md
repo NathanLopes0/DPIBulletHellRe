@@ -172,7 +172,7 @@ batalhas mudaram, com a linha `FIM` de antes e de agora, e a tabela do piloto
 parado; quando algo falha, as saídas de cada batalha ficam nos *Artifacts*.
 Pela aba Actions também dá para rodar de novo à mão (**Run workflow**).
 
-As duas Suítes levam uns 3 minutos cada; as Batalhas, uns 25 (as 84 batalhas,
+As duas Suítes levam uns 3 minutos cada; as Batalhas, uns 30 (as 84 batalhas,
 3 por vez, são quase tudo). Um push novo na mesma branch cancela a execução
 anterior, que ainda rodava.
 
