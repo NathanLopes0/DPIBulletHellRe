@@ -257,9 +257,6 @@ TEST_CASE("Dados: na dupla, toda fase de todo chefe tem o que o fio desfazer") {
     const std::set<std::pair<std::string, std::string>> kPeloCodigo = {
         // As letras dos creditos sao de enfeite: o fio as acende como o tiro (FerreiraLancamento.cpp).
         {"ferreira", "StateFinal"},
-        // Os registradores do clock estao num posto, que o fio nao corta: o fio e a linha de CLEAR,
-        // e zera o que esta em 1 (Ricardo::ZerarNoFio).
-        {"ricardo", "StateTwo"},
         // A final do tutorial nao chega a ser vista (o professor encerra a prova antes); o fio e
         // ensinado no StateOne, com a chuva vermelha da etapa Juntos.
         {"generico", "StateFinal"},

@@ -26,6 +26,7 @@ namespace Simulacao {
         Parado,   ///< nao sai do lugar
         VaiVem,   ///< varre a largura de um lado ao outro, sem mirar
         Esquiva,  ///< segue o chefe como o Segue, mas olha adiante e desvia (o perfil das optativas)
+        Caca,     ///< desvia como o Esquiva, mas vai para baixo do contorno vermelho mais perto (MiraDaCaca)
     };
 
     /// Uma tecla do roteiro: o nome dela no SDL ("Space", "B", "Return") e o quadro em que e apertada.
@@ -60,7 +61,7 @@ namespace Simulacao {
         float passo = 0.0f;           ///< --passo: segundos por quadro, sem esperar o relogio
 
         // ---- O piloto ----
-        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem
+        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|caca
         bool atira = false;           ///< --atira: atira sempre que pode
         bool emFoco = false;          ///< --em-foco: segura o foco; na dupla, de onde o fio aparece
         bool poder = false;           ///< --poder: no TCC, o orientador solta o poder quando ele serve
@@ -146,6 +147,20 @@ namespace Simulacao {
     constexpr float kOlharAdiante = 0.45f;
     /// Os tiros mais longe que isto nem entram na conta.
     constexpr float kAlcanceDoOlhar = 260.0f;
+
+    // ---- O piloto que caca ----
+
+    /// O que o piloto que caca procura: um projetil de contorno vermelho (o que o tiro desfaz).
+    struct Presa {
+        float x = 0.0f;
+        float y = 0.0f;
+    };
+    /// O x que o piloto que caca (Piloto::Caca) quer: o da presa mais perto dele entre as que estao
+    /// acima (o tiro sobe reto) e a ate kAlcanceDaCaca. Sem presa assim, nenhum - e ele segue o
+    /// chefe, como o Esquiva. E o aluno que joga para quebrar o vermelho: a medida de quanto isso
+    /// o protege.
+    std::optional<float> MiraDaCaca(float x, float y, const std::vector<Presa>& presas);
+    constexpr float kAlcanceDaCaca = 450.0f;
 
     // ---- O piloto que desvia, no jogo de plataforma ----
 

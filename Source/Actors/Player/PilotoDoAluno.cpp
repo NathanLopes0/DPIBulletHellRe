@@ -13,6 +13,7 @@
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Motor/Game.h"
+#include "../../Regras/Destrutivel.h"
 #include "../../Scenes/Battle/Battle.h"
 #include "../../Scenes/Battle/ProjectileManager.h"
 #include "../Teachers/Boss.h"
@@ -48,6 +49,19 @@ namespace {
         return ameacas;
     }
 
+    /// Os projeteis de contorno vermelho em campo (Destrutivel::Pode): o que o piloto que caca procura.
+    std::vector<Simulacao::Presa> Presas(Battle* batalha) {
+        std::vector<Simulacao::Presa> presas;
+        ProjectileManager* gerente = batalha ? batalha->GerenteDeProjeteis() : nullptr;
+        if (!gerente) return presas;
+        for (const auto& p : gerente->GetBossProjectiles()) {
+            if (!p || p->GetState() != ActorState::Active) continue;
+            if (!Destrutivel::Pode(p->Derrubavel(), p->Blindado(), p->Abrigo(), p->Enfeite())) continue;
+            presas.push_back(Simulacao::Presa{p->GetPosition().x, p->GetPosition().y});
+        }
+        return presas;
+    }
+
     /// Com a camera de eixos invertidos (a do Lucas Ferreira), o piloto pede o contrario: e quem ja
     /// se acostumou. A suavizacao ele nao compensa - escorrega como todo mundo.
     void InverterNaCamera(Player& aluno, RigidBodyComponent& corpo) {
@@ -70,8 +84,10 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
     }
 
     // O que segue casa o x com o do chefe; no TCC, com o Hugo blindado, vai ao alvo do objetivo e ao
-    // lugar que a etapa pede (em x e em y). O que desvia quer o mesmo lugar, mas olha os tiros antes.
-    if (piloto == Simulacao::Piloto::Segue || piloto == Simulacao::Piloto::Esquiva) {
+    // lugar que a etapa pede (em x e em y). O que desvia quer o mesmo lugar, mas olha os tiros antes; o
+    // que caca desvia como ele, e vai antes para baixo do contorno vermelho mais perto.
+    const bool desvia = piloto == Simulacao::Piloto::Esquiva || piloto == Simulacao::Piloto::Caca;
+    if (piloto == Simulacao::Piloto::Segue || desvia) {
         // No jogo de plataforma, os dois andam pelo chao rumo ao chefe: o que segue so anda (e e
         // pego pelo que vem); o que desvia pula.
         if (const auto chao = aluno.Chao()) {
@@ -79,7 +95,7 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
             if (const auto b = dynamic_cast<Battle*>(aluno.GetScene())) {
                 if (const auto chefe = b->Chefe()) alvo = chefe->GetPosition();
             }
-            if (piloto == Simulacao::Piloto::Esquiva) return Saltar(aluno, corpo, andando, alvo);
+            if (desvia) return Saltar(aluno, corpo, andando, alvo);
             const Vector2 t = Plataforma::AoLongo(*chao);
             const int d = Simulacao::Direcao(Vector2::Dot(aluno.GetPosition(), t), Vector2::Dot(alvo, t));
             corpo.SetVelocity(t * (static_cast<float>(d) * aluno.VelocidadeDeAndar()));
@@ -125,7 +141,13 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
                 alvoY = quer.y;
             }
         }
-        if (piloto == Simulacao::Piloto::Esquiva) {
+        if (piloto == Simulacao::Piloto::Caca) {
+            const Vector2 eu = aluno.GetPosition();
+            if (const auto x = Simulacao::MiraDaCaca(eu.x, eu.y, Presas(dynamic_cast<Battle*>(aluno.GetScene())))) {
+                alvo = *x;
+            }
+        }
+        if (desvia) {
             Desviar(aluno, corpo, andando, alvo, alvoY);
             InverterNaCamera(aluno, corpo);
             return true;

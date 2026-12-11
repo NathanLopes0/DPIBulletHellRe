@@ -156,6 +156,17 @@ contorno, que agora vale também para o fio. Cada corte enche 0,5 do medidor. O
 preço é o do foco: os dois andam devagar. É o foco, que no solo é só precisão,
 ganhando um sentido de dupla; e é a posição dos dois virando defesa.
 
+**O contorno vermelho quer dizer uma coisa só, em toda fase: o tiro desfaz, e o
+fio também.** Os dois usam a mesma regra (`Destrutivel::Pode`), e o fio vale
+como um golpe: no que tem resistência (os blocos da pilha do Salles, que pedem
+dois ou três tiros), ele é um deles, uma vez por projétil. Isso vale também para
+o que está num posto — a pilha, as chaves e a árvore do Salles, os alvos do TCC,
+os agentes do Júlio, as instruções e as placas do Ricardo: o tiro sempre os
+desfez, e o fio, na primeira versão, os pulava. E o contrário também vale: nada
+sem contorno vermelho é desfeito pelo fio. A única coisa que o fio faz fora do
+vermelho é o que o tiro também faz ali — acender as letras dos créditos do Lucas
+Ferreira, que são de enfeite e não têm contorno.
+
 **O fio vai de borda a borda**, e não de centro a centro: começa
 `Juntos::kPontaDoFio` (24 px) para dentro de cada aluno, e os dois encostados
 (a até 48 px) não têm fio — estão de turma. Na primeira versão, de centro a
@@ -173,15 +184,15 @@ vermelho (o campo `"fio"` de um ataque em `fases.json`: todo projétil dele, ou
 um em cada N), e é sempre algo que, no assunto da aula, é sobra, ruído, erro ou
 ligação: o confete do `if`, os balões que sobem do vetor, a varredura do
 `SELECT`, os cacos do `DELETE`, o produto cartesiano que a junção filtra, o
-`TypeError`, as lascas da pilha, a corrente do semáforo, o rascunho do TCC, o
-cerco do deadlock, o ruído do MaVIlab. E vem por onde o
+`TypeError`, as lascas da pilha, os registradores em 1 do clock, a corrente do
+semáforo, o rascunho do TCC, o cerco do deadlock, o ruído do MaVIlab. E vem por onde o
 tiro não resolve e o fio resolve: em fileira, em cortina, em anel, em chuva, de
 lado ou de baixo — a Dúvida sobe reta, o fio é deitado e pega muitos de uma vez.
 O incentivo é indireto: cada corte enche o medidor (e o estudo em grupo vem
 antes), o vermelho também come a Dúvida que ia no professor (o fio limpa o
 caminho de graça), e o que o fio desfaz não machuca ninguém. Sozinho, nada
 muda: a marca só vale com os dois (`Battle::FioNaDupla`), e a linha de base
-solo fica idêntica. Quatro fases têm o alvo no código, porque o que se desfaz
+solo fica idêntica. Três fases têm o alvo no código, porque o que se desfaz
 ali não é um projétil comum:
 
 - **o Hanói do Arroyo**: parte das contas do disco **no ar** fica vermelha; a
@@ -191,11 +202,7 @@ ali não é um projétil comum:
   objeto da cena junto, e a imagem não volta;
 - **os créditos do Lucas Ferreira**: as letras sobem pelo campo inteiro, e o fio
   acende as que cruza, como o tiro — cada letra paga uma vez, e enche o medidor
-  sem contar como questão desfeita;
-- **o clock do Ricardo**: os registradores andam num posto, que o fio não corta
-  (e o tiro sim: por isso eles não levam a marca). Ali o fio é a linha de
-  *CLEAR* — o registrador em 1 que o cruza vira 0, de enfeite, sem contorno
-  vermelho nenhum, e conta como corte (`Ricardo::ZerarNoFio`).
+  sem contar como questão desfeita.
 
 Um teste (`test_arquivos_de_dados.cpp`) confere que toda fase de todo chefe tem,
 na dupla, o que o fio desfazer.

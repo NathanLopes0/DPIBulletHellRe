@@ -296,7 +296,7 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--semente <n>` | o sorteador global. Sem `--variacao`, é também a semente da batalha. A simulação nunca é a **prova da semana**: ela mede com a semente pedida, e não grava no ranking |
 | `--variacao <n>` | a semente da batalha (`Battle::SementeDaBatalha`), separada da do sorteio |
 | `--passo <s>` | segundos por quadro, sem esperar o relógio: `0.016` é igual a 62,5 quadros por segundo, só que na velocidade que a máquina der |
-| `--piloto segue\|parado\|vaivem\|esquiva` | quem joga no lugar do aluno (os vieses de cada um estão em `Ferramentas/medir-dificuldade.sh`; o `esquiva` é o perfil das optativas, abaixo) |
+| `--piloto segue\|parado\|vaivem\|esquiva\|caca` | quem joga no lugar do aluno (os vieses de cada um estão em `Ferramentas/medir-dificuldade.sh`; o `esquiva` é o perfil das optativas, abaixo). O `caca` desvia como o `esquiva`, mas antes vai para baixo do contorno vermelho mais perto acima dele (`Simulacao::MiraDaCaca`): o aluno que joga para quebrar o vermelho, e a medida de quanto isso o protege |
 | `--atira` | o piloto atira sempre que pode |
 | `--em-foco` | o piloto segura o foco (Botão 4). Na dupla, os dois ficam mais longe um do outro (`Simulacao::kLadoNoFio`, ao alcance do fio da explicação) — um de cada lado do professor, ou do lugar exato a que o piloto iria (o objetivo do TCC), sem empilhar —, e a linha `FIO cortes=N` do relatório diz quanto o fio desfez na luta — ela só aparece quando o fio desfez alguma coisa, e por isso a saída de sempre não muda |
 | `--poder` | no TCC, o orientador solta o poder sozinho quando ele serve |

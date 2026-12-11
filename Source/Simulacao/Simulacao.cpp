@@ -108,6 +108,21 @@ namespace Simulacao {
         return sentido;
     }
 
+    std::optional<float> MiraDaCaca(const float x, const float y, const std::vector<Presa>& presas) {
+        std::optional<float> mira;
+        float melhor = kAlcanceDaCaca * kAlcanceDaCaca;
+        for (const Presa& p : presas) {
+            // O tiro sobe reto: o que ja passou por ele nao se pega mais.
+            if (p.y >= y) continue;
+            const float dx = p.x - x, dy = p.y - y;
+            const float d = dx * dx + dy * dy;
+            if (d > melhor || (mira && d == melhor)) continue;
+            melhor = d;
+            mira = p.x;
+        }
+        return mira;
+    }
+
     Rumo Desviar(const float x, const float y, const float raio, const float rapidez, const std::vector<Ameaca>& ameacas,
                  const float alvoX, const float alvoY, const Faixa& faixa, const Rumo anterior) {
         // Olha quatro instantes adiante; o mais perto pesa mais. A folga e a distancia em que um tiro
@@ -284,6 +299,7 @@ namespace Simulacao {
                 else if (v == "parado") c.piloto = Piloto::Parado;
                 else if (v == "vaivem") c.piloto = Piloto::VaiVem;
                 else if (v == "esquiva") c.piloto = Piloto::Esquiva;
+                else if (v == "caca") c.piloto = Piloto::Caca;
                 else problema("piloto desconhecido: \"" + v + "\"");
             }
             else if (a == "--teclas") {

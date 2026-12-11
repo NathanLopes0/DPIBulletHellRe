@@ -41,7 +41,7 @@
     "ataques": [
       { "gatilho": "contador", "estrategia": "WaveAttack", "projetil": "Bit",
         "projeteis": 8, "velocidade": 72, "angulo": 90, "intervalo": 0,
-        "regras": "registradores" }
+        "regras": "registradores", "fio": 2 }
     ]
   },
 

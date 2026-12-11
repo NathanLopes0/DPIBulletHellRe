@@ -152,6 +152,23 @@ TEST_CASE("Simulacao: o piloto que desvia sai da frente do tiro, e sem tiro vai 
     CHECK(Desviar(990.0f, 600.0f, 6.0f, 300.0f, deLado, 990.0f, 600.0f, faixa, Rumo{}).dx <= 0);
 }
 
+TEST_CASE("Simulacao: o piloto que caca mira o contorno vermelho mais perto acima dele") {
+    CHECK(Ler({"--piloto", "caca"}).piloto == Piloto::Caca);
+    // Sem presa, nenhuma mira: ele segue o chefe.
+    CHECK_FALSE(MiraDaCaca(500.0f, 600.0f, {}).has_value());
+    // A mais perto das que estao acima.
+    const auto mira = MiraDaCaca(500.0f, 600.0f, {{300.0f, 200.0f}, {560.0f, 400.0f}, {900.0f, 500.0f}});
+    REQUIRE(mira.has_value());
+    CHECK(*mira == 560.0f);
+    // A que ja passou (abaixo dele, ou na altura dele) nao conta, nem a que esta longe demais.
+    CHECK_FALSE(MiraDaCaca(500.0f, 600.0f, {{510.0f, 650.0f}, {490.0f, 600.0f}}).has_value());
+    CHECK_FALSE(MiraDaCaca(500.0f, 600.0f, {{500.0f, 600.0f - kAlcanceDaCaca - 1.0f}}).has_value());
+    // No empate, a primeira.
+    const auto empate = MiraDaCaca(500.0f, 600.0f, {{400.0f, 500.0f}, {600.0f, 500.0f}});
+    REQUIRE(empate.has_value());
+    CHECK(*empate == 400.0f);
+}
+
 TEST_CASE("Simulacao: no jogo de plataforma, o piloto que desvia pula o que vem rente ao chao, e fica para o que vem alto") {
     using Plataforma::Lado;
     // O chao de sempre: o centro do aluno para em y = 682, e anda de x = 64 a 1136.
