@@ -70,8 +70,11 @@ namespace Objetivo {
     /// Aberto, a monografia se desfaz: as paginas escorrem retas embaixo do Hugo, uma a cada tanto.
     float EntrePaginasSoltas(Dificuldade::Nivel n);
 
-    /// Quantos segundos o Hugo fica aberto depois de um objetivo.
+    /// Quantos segundos o Hugo fica aberto depois de um objetivo: 9 no Normal (10 nas correcoes, a
+    /// repescagem) e 6,5 no Dificil (7,5).
     float Janela(Etapa etapa, Dificuldade::Nivel n);
+    /// O que o Normal tem a mais na janela: o TCC um pouco menos duro, sem mexer no perigo.
+    constexpr float kJanelaAMaisNoNormal = 1.0f;
     constexpr float kRecomeco = 0.8f;    ///< da janela fechada ao objetivo seguinte
 
     /// O que o placar diz do objetivo, faltando 'faltam' alvos.

@@ -159,9 +159,11 @@ namespace Objetivo {
     float PorJanela(const Dificuldade::Nivel n) { (void)n; return 3.0f; }
 
     float Janela(const Etapa etapa, const Dificuldade::Nivel n) {
-        // As correcoes sao a repescagem: a janela e mais longa.
+        // As correcoes sao a repescagem: a janela e mais longa. No Normal, um segundo a mais que a
+        // base: o TCC continua tao perigoso quanto era (os ataques nao mudam), mas cada objetivo
+        // entendido paga um pouco mais. No Dificil, o de sempre.
         const float base = etapa == Etapa::Correcoes ? 9.0f : 8.0f;
-        return Dificuldade::Escolher(n, base, base - 1.5f);
+        return Dificuldade::Escolher(n, base + kJanelaAMaisNoNormal, base - 1.5f);
     }
 
     std::string Falta(const Etapa etapa, const int faltam) {

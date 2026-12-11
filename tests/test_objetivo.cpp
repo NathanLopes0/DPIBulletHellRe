@@ -82,6 +82,11 @@ TEST_CASE("Objetivo: a banca pergunta, e a resposta certa e embaralhada entre A,
 TEST_CASE("Objetivo: a janela e mais curta no Dificil, e mais longa nas correcoes") {
     CHECK(Janela(Etapa::Proposta, Dificuldade::Nivel::Dificil) < Janela(Etapa::Proposta, Dificuldade::Nivel::Normal));
     CHECK(Janela(Etapa::Correcoes, Dificuldade::Nivel::Normal) > Janela(Etapa::Defesa, Dificuldade::Nivel::Normal));
+    // O Normal tem um segundo a mais (o TCC um pouco menos duro); o Dificil, o de sempre.
+    CHECK(Janela(Etapa::Proposta, Dificuldade::Nivel::Normal) == doctest::Approx(9.0f));
+    CHECK(Janela(Etapa::Correcoes, Dificuldade::Nivel::Normal) == doctest::Approx(10.0f));
+    CHECK(Janela(Etapa::Proposta, Dificuldade::Nivel::Dificil) == doctest::Approx(6.5f));
+    CHECK(Janela(Etapa::Correcoes, Dificuldade::Nivel::Dificil) == doctest::Approx(7.5f));
     CHECK(Falta(Etapa::Proposta, 1) == "falta 1 assinatura");
     CHECK(Falta(Etapa::Desenvolvimento, 3) == "faltam 3 bugs");
     CHECK(Falta(Etapa::Correcoes, 2) == "faltam 2 correções");

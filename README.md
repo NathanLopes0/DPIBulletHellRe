@@ -690,7 +690,8 @@ objetivos que abrem uma janela em que ele toma dano. Uma maneira é derrubar a t
 é **andar** no meio dos tiros (a reunião de orientação, as referências, a arguição,
 a entrega da versão final). Blindado, ele fica escuro, com um cadeado no peito e um
 escudo de placas, uma por coisa a fazer; aberto, uma mira dourada o cerca com o
-tempo que falta.
+tempo que falta — 9 s no Normal (10 nas correções, a repescagem) e 6,5 s no
+Difícil.
 
 ## O visual
 
