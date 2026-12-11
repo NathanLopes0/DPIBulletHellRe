@@ -17,11 +17,11 @@
       { "gatilho": "selecionar", "estrategia": "ConsultaAttack", "projetil": "Celula",
         "projeteis": 7, "velocidade": 700,
         "consulta": { "eixo": "Linha", "linhas": 4, "aviso": 1.0 },
-        "regras": "varredura" },
+        "regras": "varredura", "fio": 2 },
       { "gatilho": "projetar", "estrategia": "ConsultaAttack", "projetil": "Celula",
         "projeteis": 8, "velocidade": 640,
         "consulta": { "eixo": "Coluna", "colunas": 5, "aviso": 1.2 },
-        "regras": "varredura" },
+        "regras": "varredura", "fio": 2 },
       { "gatilho": "celula", "estrategia": "WaveAttack", "projetil": "Celula",
         "projeteis": 12, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "clarao" }
     ]
@@ -46,7 +46,7 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "aviso" },
       { "gatilho": "caco", "estrategia": "WaveAttack", "projetil": "Caco",
         "projeteis": 3, "velocidade": 330, "angulo": 80, "anguloCentral": 270, "intervalo": 0,
-        "dificil": { "projeteis": 5, "velocidade": 380 } }
+        "dificil": { "projeteis": 5, "velocidade": 380 }, "fio": 1 }
     ]
   },
 
@@ -67,18 +67,18 @@
       { "gatilho": "selecionar", "estrategia": "ConsultaAttack", "projetil": "Celula",
         "projeteis": 7, "velocidade": 700,
         "consulta": { "eixo": "Linha", "linhas": 4, "aviso": 1.0 },
-        "regras": "varredura" },
+        "regras": "varredura", "fio": 2 },
       { "gatilho": "projetar", "estrategia": "ConsultaAttack", "projetil": "Celula",
         "projeteis": 8, "velocidade": 640,
         "consulta": { "eixo": "Coluna", "colunas": 5, "aviso": 1.2 },
-        "regras": "varredura" },
+        "regras": "varredura", "fio": 2 },
       { "gatilho": "rascunho", "estrategia": "WaveAttack", "projetil": "Rascunho",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "aviso" },
       { "gatilho": "selo", "estrategia": "WaveAttack", "projetil": "Selo",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "caco", "estrategia": "WaveAttack", "projetil": "Caco",
         "projeteis": 3, "velocidade": 330, "angulo": 80, "anguloCentral": 270, "intervalo": 0,
-        "dificil": { "projeteis": 5, "velocidade": 380 } }
+        "dificil": { "projeteis": 5, "velocidade": 380 }, "fio": 1 }
     ]
   },
 
@@ -96,7 +96,7 @@
       { "gatilho": "marcar", "estrategia": "WaveAttack", "projetil": "Aviso",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "aviso" },
       { "gatilho": "celula", "estrategia": "WaveAttack", "projetil": "Celula",
-        "projeteis": 12, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "clarao" }
+        "projeteis": 12, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "clarao", "fio": 3 }
     ]
   }
 }

@@ -250,6 +250,45 @@ TEST_CASE("Dados: toda fase tem de onde tirar pelo menos um ataque") {
     }
 }
 
+// O fio da dupla (requisitos-coop-2 §2.4): o que os dois, em foco, desfazem entre eles.
+
+TEST_CASE("Dados: na dupla, toda fase de todo chefe tem o que o fio desfazer") {
+    // O que o codigo poe no fio sem estar escrito no arquivo, fase a fase, e por que.
+    const std::set<std::pair<std::string, std::string>> kPeloCodigo = {
+        // As letras dos creditos sao de enfeite: o fio as acende como o tiro (FerreiraLancamento.cpp).
+        {"ferreira", "StateFinal"},
+        // Os registradores do clock estao num posto, que o fio nao corta: o fio e a linha de CLEAR,
+        // e zera o que esta em 1 (Ricardo::ZerarNoFio).
+        {"ricardo", "StateTwo"},
+        // A final do tutorial nao chega a ser vista (o professor encerra a prova antes); o fio e
+        // ensinado no StateOne, com a chuva vermelha da etapa Juntos.
+        {"generico", "StateFinal"},
+    };
+    for (const auto& chefe : Chefes()) {
+        const auto& projeteis = ProjeteisDoChefe(chefe).projeteis;
+        const auto& fases = FasesDoChefe(chefe).fases;
+        for (const auto& f : fases) {
+            // A fase que repete os ataques de outra ("ataquesDe") tem o que a outra tem.
+            const std::vector<DescricaoDeAtaque>* ataques = &f.ataques;
+            if (!f.ataquesDe.empty()) {
+                for (const auto& origem : fases) {
+                    if (origem.nome == f.ataquesDe) ataques = &origem.ataques;
+                }
+            }
+            bool tem = kPeloCodigo.count({chefe, f.nome}) == 1;
+            for (const auto& a : *ataques) {
+                const auto d = projeteis.find(a.projetil);
+                if (d == projeteis.end() || d->second.abrigo) continue;
+                // O fio golpeia cada projetil uma vez so: com resistencia 2 ou mais, ele nunca o desfaz.
+                if (d->second.resistencia > 1) continue;
+                if (a.fio > 0 || d->second.derrubavel) tem = true;
+            }
+            CHECK_MESSAGE(tem, chefe << "/" << f.nome << ": na dupla, o fio nao tem o que desfazer (ponha "
+                                     "\"fio\" num ataque dela, ou explique em kPeloCodigo)");
+        }
+    }
+}
+
 // As referencias entre os arquivos. E aqui que moram os erros que o jogo nao denuncia em tela.
 
 TEST_CASE("Dados: todo conjunto de regras citado em fases.json existe em regras.json") {

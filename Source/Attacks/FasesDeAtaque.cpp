@@ -355,6 +355,20 @@ namespace {
             saida.som = j["som"].get<bool>();
         }
 
+        // O fio da dupla: true (todo projetil do ataque), false, ou N (um em cada N).
+        if (j.contains("fio")) {
+            const auto& f = j["fio"];
+            if (f.is_boolean()) {
+                saida.fio = f.get<bool>() ? 1 : 0;
+            } else if (f.is_number_integer() && f.get<int>() >= 1) {
+                saida.fio = f.get<int>();
+            } else {
+                problemas.emplace_back(onde + "\"fio\" precisa ser true, false ou um inteiro, 1 ou "
+                                              "mais (um em cada quantos projeteis)");
+                return false;
+            }
+        }
+
         saida.velocidade    = Opcional(j, "velocidade");
         saida.angulo        = Opcional(j, "angulo");
         saida.anguloCentral = Opcional(j, "anguloCentral");

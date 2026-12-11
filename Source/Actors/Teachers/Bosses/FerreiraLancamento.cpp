@@ -12,6 +12,7 @@
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
+#include "../../../Regras/Juntos.h"
 #include "../../Player/Player.h"
 #include "../../Player/PlayerProjectile.h"
 #include "BossesProjectiles/BossProjectile.h"
@@ -151,6 +152,25 @@ void Ferreira::AcenderAsLetras() {
                 gastou = true;
             }
             if (gastou) break;
+        }
+    }
+    // Na dupla, o fio da explicacao acende o que cruza, como o tiro: os creditos sobem pelo campo
+    // inteiro, e os dois juntos, em foco, acendem a linha que passa. Cada letra paga uma vez, e enche
+    // o medidor da dupla como um corte.
+    if (const auto fio = b->FioAgora()) {
+        for (LinhaDeCredito& l : mCreditos) {
+            for (size_t j = 0; j < l.letras.size() && j < l.acesas.size(); ++j) {
+                BossProjectile* p = l.letras[j];
+                if (!p || l.acesas[j]) continue;
+                const auto* colisor = p->GetComponent<CircleColliderComponent>();
+                if (!Juntos::Cruza(fio->first, fio->second, p->GetPosition(), colisor ? colisor->GetRadius() : 8.0f)) continue;
+                l.acesas[j] = true;
+                ++mLetrasAcesas;
+                Cara(p, CaraDaLetra(l.codigos[j], true));
+                b->Faiscar(p->GetPosition(), Hud::Faisca::Coleta);
+                b->Conquistar(kPremioPorLetra);
+                b->AcendeuComOFio(p->GetPosition());
+            }
         }
     }
 }

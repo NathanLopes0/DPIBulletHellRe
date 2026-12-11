@@ -40,6 +40,9 @@ public:
     void OnUpdate(float deltaTime) override;
     [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void AoTerminarABatalha() override;
+    /// No Hanoi, a conta do disco no ar que caiu (na dupla, o fio da explicacao): fica de fora ate
+    /// o disco pousar.
+    void OnDerrubou(BossProjectile* qual) override;
 
 private:
     // ---- A luta sorteada ----
@@ -97,6 +100,9 @@ private:
     float mQuandoFicouPronta = -10.0f;
     int mOndeFicouPronta = 0;
     std::vector<std::vector<BossProjectile*>> mContas;   ///< por disco (o indice e disco - 1)
+    /// As contas lascadas de cada disco no ar (na dupla, pelo fio ou pelo tiro): nao voltam ate ele
+    /// pousar - o disco atravessa o campo com o buraco, e pousa inteiro.
+    std::vector<std::vector<bool>> mLascadas;
     std::array<BossProjectile*, Hanoi::kPinos> mRotulos{};
     [[nodiscard]] float XDoPino(int pino) const;
     /// O centro do disco 'disco' em repouso, pelas torres de agora.

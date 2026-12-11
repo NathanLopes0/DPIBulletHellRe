@@ -152,6 +152,16 @@ void Michel::OnUpdate(const float deltaTime) {
 }
 
 void Michel::OnDerrubou(BossProjectile* qual) {
+    // A imagem tapada (na dupla, o fio da explicacao a desfaz): sem a luz dele, o objeto some da cena,
+    // e as imagens com ele - e a imagem nao volta, porque nao ha mais de onde a luz vir.
+    for (ObjetoNaCena& o : mCena) {
+        if (std::find(o.imagens.begin(), o.imagens.end(), qual) == o.imagens.end()) continue;
+        for (BossProjectile*& i : o.imagens) {
+            if (i == qual) i = nullptr;
+        }
+        Matar(o.objeto);
+        return;
+    }
     // Um neuronio derrubado e o dropout: sai da rede por um tempo, e os pulsos dele se perdem.
     for (size_t k = 0; k < mNeuronios.size(); ++k) {
         for (size_t i = 0; i < mNeuronios[k].size(); ++i) {

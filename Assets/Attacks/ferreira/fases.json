@@ -29,7 +29,7 @@
       { "som": false, "gatilho": "barra", "estrategia": "WaveAttack", "projetil": "Barra",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 }
+        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0, "fio": 1 }
     ]
   },
 
@@ -48,7 +48,7 @@
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 12, "velocidade": 150, "angulo": 330, "intervalo": 0 },
+        "projeteis": 12, "velocidade": 150, "angulo": 330, "intervalo": 0, "fio": 3 },
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 },
       // As caixas paradas do mundo, que so a camera move.
@@ -89,7 +89,7 @@
       { "som": false, "gatilho": "moeda", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 3, "velocidade": 200, "angulo": 30, "intervalo": 0 }
+        "projeteis": 3, "velocidade": 200, "angulo": 30, "intervalo": 0, "fio": 1 }
     ]
   },
 
@@ -108,7 +108,7 @@
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 3, "velocidade": 190, "angulo": 30, "intervalo": 0 },
       { "som": false, "gatilho": "retorno", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 3 },
       // Cada celula do corpo da cobra: um colisor sem cara, embaixo do desenho dela.
       { "som": false, "gatilho": "cobra", "estrategia": "WaveAttack", "projetil": "Barra",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
@@ -125,7 +125,7 @@
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "som": false, "gatilho": "vermelho", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 2, "velocidade": 120, "angulo": 180, "intervalo": 0 },
+        "projeteis": 2, "velocidade": 120, "angulo": 180, "intervalo": 0, "fio": 1 },
       { "som": false, "gatilho": "azul", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 1, "velocidade": 205, "angulo": 0, "intervalo": 0 }
     ]
@@ -142,7 +142,7 @@
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0 },
+        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0, "fio": 3 },
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 3, "velocidade": 245, "angulo": 28, "intervalo": 0 },
       { "som": false, "gatilho": "disquete", "estrategia": "WaveAttack", "projetil": "Save",
@@ -164,11 +164,11 @@
       { "som": false, "gatilho": "capsula", "estrategia": "WaveAttack", "projetil": "Poder",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0 },
+        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0, "fio": 3 },
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 3, "velocidade": 235, "angulo": 28, "intervalo": 0 },
       { "som": false, "gatilho": "drone", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 1, "velocidade": 215, "angulo": 0, "intervalo": 0 }
+        "projeteis": 1, "velocidade": 215, "angulo": 0, "intervalo": 0, "fio": 1 }
     ]
   },
 

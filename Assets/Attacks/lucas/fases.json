@@ -15,7 +15,7 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
       // O overflow: cada gota que transborda da <div> (o rumo vem do Lucas.cpp).
       { "gatilho": "transbordo", "estrategia": "WaveAttack", "projetil": "Gota",
-        "projeteis": 1, "velocidade": 130, "angulo": 0, "intervalo": 0, "som": false },
+        "projeteis": 1, "velocidade": 130, "angulo": 0, "intervalo": 0, "som": false, "fio": 1 },
       // A regra de CSS que ele joga no campo (o rumo e a velocidade vem do Lucas.cpp).
       { "gatilho": "regra", "estrategia": "WaveAttack", "projetil": "Regra",
         "projeteis": 1, "velocidade": 170, "angulo": 0, "intervalo": 0 },
@@ -42,14 +42,14 @@
         "regras": "html" },
       // A mesma <div> da fase 1, que continua transbordando.
       { "gatilho": "transbordo", "estrategia": "WaveAttack", "projetil": "Gota",
-        "projeteis": 1, "velocidade": 130, "angulo": 0, "intervalo": 0, "som": false },
+        "projeteis": 1, "velocidade": 130, "angulo": 0, "intervalo": 0, "som": false, "fio": 1 },
       // tiros.forEach(mirar): o leque mirado no aluno, de dentro da <div>.
       { "gatilho": "foreach", "estrategia": "WaveAttack", "projetil": "Codigo",
         "projeteis": 4, "velocidade": 240, "angulo": 36, "intervalo": 0,
         "regras": "css" },
       // div.onmouseover = despejar: com o aluno embaixo, a <div> despeja uma coluna.
       { "gatilho": "mouseover", "estrategia": "WaveAttack", "projetil": "Gota",
-        "projeteis": 1, "velocidade": 300, "angulo": 0, "intervalo": 0, "som": false },
+        "projeteis": 1, "velocidade": 300, "angulo": 0, "intervalo": 0, "som": false, "fio": 1 },
       // setInterval(atirar): o anel de promessas que sai da <div>, para e acelera.
       { "gatilho": "setinterval", "estrategia": "CircleSpreadAttack", "projetil": "Codigo",
         "projeteis": 8, "velocidade": 170, "variar": { "giro": 20 },
@@ -83,14 +83,14 @@
       // O leque com que ele atrapalha a cacada.
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Codigo",
         "projeteis": 3, "velocidade": 230, "angulo": 30, "intervalo": 0,
-        "regras": "mensagem" },
+        "regras": "mensagem", "fio": 1 },
       // A furia de quem bebeu o Elixir: cada braco da espiral e o anel.
       { "gatilho": "furia", "estrategia": "WaveAttack", "projetil": "Codigo",
         "projeteis": 1, "velocidade": 170, "angulo": 0, "intervalo": 0, "som": false,
         "regras": "pipe" },
       { "gatilho": "anel_furia", "estrategia": "CircleSpreadAttack", "projetil": "Codigo",
         "projeteis": 12, "velocidade": 170, "variar": { "giro": 15 },
-        "regras": "mensagem" }
+        "regras": "mensagem", "fio": 3 }
     ]
   },
 
@@ -107,14 +107,14 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
       // As penas de fogo, num leque para baixo.
       { "gatilho": "pena", "estrategia": "WaveAttack", "projetil": "Pena",
-        "projeteis": 4, "velocidade": 200, "angulo": 50, "anguloCentral": 90, "intervalo": 0 },
+        "projeteis": 4, "velocidade": 200, "angulo": 50, "anguloCentral": 90, "intervalo": 0, "fio": 2 },
       // O broadcast do PubSub: o anel de cada socket.
       { "gatilho": "socket", "estrategia": "CircleSpreadAttack", "projetil": "Codigo",
         "projeteis": 8, "velocidade": 150, "variar": { "giro": 22.5 },
         "regras": "mensagem" },
       // O renascimento: o anel de fogo que sai das cinzas.
       { "gatilho": "renascer", "estrategia": "CircleSpreadAttack", "projetil": "Pena",
-        "projeteis": 16, "velocidade": 190, "variar": { "giro": 11 } },
+        "projeteis": 16, "velocidade": 190, "variar": { "giro": 11 }, "fio": 4 },
       { "gatilho": "tag", "estrategia": "WaveAttack", "projetil": "Codigo",
         "projeteis": 3, "velocidade": 230, "angulo": 30, "intervalo": 0,
         "regras": "html" }

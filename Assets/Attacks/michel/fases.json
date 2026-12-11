@@ -23,7 +23,7 @@
       { "som": false, "gatilho": "objeto", "estrategia": "WaveAttack", "projetil": "Objeto",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "imagem", "estrategia": "WaveAttack", "projetil": "Imagem",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 2 },
       { "som": false, "gatilho": "enfeite", "estrategia": "WaveAttack", "projetil": "Enfeite",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
@@ -47,9 +47,9 @@
       { "som": false, "gatilho": "fluxo", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "ativacao", "estrategia": "WaveAttack", "projetil": "Ativacao",
-        "projeteis": 5, "velocidade": 175, "angulo": 40, "intervalo": 0 },
+        "projeteis": 5, "velocidade": 175, "angulo": 40, "intervalo": 0, "fio": 2 },
       { "gatilho": "vetor", "estrategia": "WaveAttack", "projetil": "Vetor",
-        "projeteis": 36, "velocidade": 165, "angulo": 350, "intervalo": 0 },
+        "projeteis": 36, "velocidade": 165, "angulo": 350, "intervalo": 0, "fio": 6 },
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 5, "velocidade": 210, "angulo": 40, "intervalo": 0 }
     ]
@@ -73,9 +73,9 @@
       { "som": false, "gatilho": "neuronio", "estrategia": "WaveAttack", "projetil": "Neuronio",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "sinal", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 2 },
       { "som": false, "gatilho": "saida", "estrategia": "WaveAttack", "projetil": "Saida",
-        "projeteis": 3, "velocidade": 200, "angulo": 24, "intervalo": 0 }
+        "projeteis": 3, "velocidade": 200, "angulo": 24, "intervalo": 0, "fio": 1 }
     ]
   },
 
@@ -103,7 +103,7 @@
       { "som": false, "gatilho": "cerco", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "ruido", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "ruido" }
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "regras": "ruido", "fio": 1 }
     ]
   }
 }

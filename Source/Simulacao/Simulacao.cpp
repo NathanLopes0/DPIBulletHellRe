@@ -49,7 +49,7 @@ namespace Simulacao {
 
     bool Configuracao::Ativa() const {
         return !batalha.empty() || semente || variacao || passo > 0.0f || piloto != Piloto::Nenhum ||
-               atira || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
+               atira || emFoco || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
                !estado.empty() || ajuste >= 0 || !tutorial.empty();
     }
@@ -240,6 +240,7 @@ namespace Simulacao {
                 else problema(a + " precisa de um numero inteiro sem sinal");
             }
             else if (a == "--atira") { c.atira = true; }
+            else if (a == "--em-foco") { c.emFoco = true; }
             else if (a == "--poder") { c.poder = true; }
             else if (a == "--relatorio") { c.relatorio = true; }
             else if (a == "--sair-no-fim") { c.sairNoFim = true; }
@@ -314,8 +315,10 @@ namespace Simulacao {
         if (d.deBranco) return d.parceiro;
         // 2. O parceiro de branco: ate ele.
         if (d.parceiroDeBranco) return d.parceiro;
-        // 3. O de sempre, cada um para o seu lado.
-        if (!segueOChefe) return alvo;
-        return Vector2(alvo.x + (d.eu == 0 ? -kLadoNaDupla : kLadoNaDupla), alvo.y);
+        // 3. O de sempre, cada um para o seu lado. O lugar exato nao se desvia - menos com --em-foco,
+        // que mede o fio: ali os dois ficam um de cada lado dele, e nao empilhados no mesmo ponto.
+        if (!segueOChefe && !d.emFoco) return alvo;
+        const float lado = d.emFoco ? kLadoNoFio : kLadoNaDupla;
+        return Vector2(alvo.x + (d.eu == 0 ? -lado : lado), alvo.y);
     }
 }

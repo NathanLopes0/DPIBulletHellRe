@@ -68,6 +68,10 @@ private:
     /// dele (zero: parado).
     void MoverRegistradores(float velocidade);
 
+    /// Na dupla, o fio da explicacao e a linha de CLEAR: o registrador em 1
+    /// que o cruza vira 0, e conta como corte (Battle::CortouComOFio).
+    void ZerarNoFio();
+
     /// A direcao de cada registrador, anotada aqui e nao no vetor velocidade.
     std::unordered_map<const BossProjectile*, Vector2> mDirecoes;
 

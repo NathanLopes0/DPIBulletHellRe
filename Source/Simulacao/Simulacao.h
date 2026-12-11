@@ -62,6 +62,7 @@ namespace Simulacao {
         // ---- O piloto ----
         Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem
         bool atira = false;           ///< --atira: atira sempre que pode
+        bool emFoco = false;          ///< --em-foco: segura o foco; na dupla, de onde o fio aparece
         bool poder = false;           ///< --poder: no TCC, o orientador solta o poder quando ele serve
 
         // ---- O relatorio ----
@@ -177,6 +178,9 @@ namespace Simulacao {
     /// (Juntos::kAlcanceDaTurma) nem estarem ao alcance da explicacao (Branco::kAlcance) sem ir ate la.
     /// Antes, os dois pilotos seguiam o mesmo x e andavam colados: mediam a dupla empilhada.
     constexpr float kLadoNaDupla = 50.0f;
+    /// Com --em-foco, os dois seguram o foco e ficam mais longe: ao alcance do fio da explicacao
+    /// (Juntos::kAlcanceDoFio), com fio de sobra entre os corpos - a medida do que o fio desfaz.
+    constexpr float kLadoNoFio = 110.0f;
 
     /// O que o piloto da dupla ve neste quadro. Os pontos sao os centros dos colisores.
     struct NaDupla {
@@ -185,6 +189,7 @@ namespace Simulacao {
         Vector2 parceiro;                      ///< onde o parceiro esta
         bool deBranco = false;
         bool parceiroDeBranco = false;
+        bool emFoco = false;                   ///< --em-foco: os dois ligados pelo fio (kLadoNoFio)
     };
 
     /// Para onde o piloto da dupla vai, saindo do lugar de sempre ('alvo': o x do professor e a casa,
@@ -192,6 +197,7 @@ namespace Simulacao {
     ///   1. de branco: vai ate o parceiro (que explica, ou os dois se lembram juntos);
     ///   2. com o parceiro de branco: vai ate ele, e explica;
     ///   3. senao, o de sempre - para o seu lado do professor, se 'segueOChefe' (o objetivo do TCC
-    ///      e o lugar da etapa sao lugares exatos, e nao se desviam).
+    ///      e o lugar da etapa sao lugares exatos, e nao se desviam - menos com --em-foco, em que os
+    ///      dois ficam um de cada lado deles, ligados pelo fio).
     Vector2 AlvoNaDupla(const NaDupla& d, Vector2 alvo, bool segueOChefe);
 }

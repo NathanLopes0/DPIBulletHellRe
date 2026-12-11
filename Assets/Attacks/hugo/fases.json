@@ -23,7 +23,7 @@
       { "estrategia": "WaveAttack", "projetil": "Pagina",
         "projeteis": 5, "velocidade": 230, "angulo": 40, "intervalo": 0,
         "cooldown": 1.7, "variar": { "cadencia": 0.2 },
-        "dificil": { "projeteis": 6, "cooldown": 1.15 } }
+        "dificil": { "projeteis": 6, "cooldown": 1.15 }, "fio": 2 }
     ]
   },
 
@@ -44,11 +44,11 @@
         "projeteis": 1, "velocidade": 250, "angulo": 0, "intervalo": 0 },
       { "gatilho": "rascunho", "estrategia": "WaveAttack", "projetil": "Pagina",
         "projeteis": 1, "velocidade": 420, "angulo": 0, "intervalo": 0,
-        "dificil": { "velocidade": 450 } },
+        "dificil": { "velocidade": 450 }, "fio": 2 },
       { "estrategia": "WaveAttack", "projetil": "Monografia",
         "projeteis": 1, "velocidade": 150, "angulo": 0, "intervalo": 0,
         "cooldown": 3.0, "variar": { "cadencia": 0.2 },
-        "dificil": { "cooldown": 2.6 } }
+        "dificil": { "cooldown": 2.6 }, "fio": 1 }
     ]
   },
 
@@ -74,7 +74,7 @@
         "projeteis": 3, "velocidade": 200, "angulo": 40, "intervalo": 0.05,
         "cooldown": 2.0, "variar": { "cadencia": 0.2 },
         "dificil": { "cooldown": 1.8 },
-        "regras": "perguntas" }
+        "regras": "perguntas", "fio": 2 }
     ]
   },
 
@@ -95,10 +95,10 @@
         "projeteis": 1, "velocidade": 250, "angulo": 0, "intervalo": 0 },
       { "gatilho": "rascunho", "estrategia": "WaveAttack", "projetil": "Pagina",
         "projeteis": 1, "velocidade": 420, "angulo": 0, "intervalo": 0,
-        "dificil": { "velocidade": 450 } },
+        "dificil": { "velocidade": 450 }, "fio": 2 },
       { "estrategia": "CircleSpreadAttack", "projetil": "Pagina",
         "projeteis": 12, "velocidade": 140,
-        "cooldown": 2.6, "variar": { "giro": 15, "cadencia": 0.2 } }
+        "cooldown": 2.6, "variar": { "giro": 15, "cadencia": 0.2 }, "fio": 3 }
     ]
   }
 }

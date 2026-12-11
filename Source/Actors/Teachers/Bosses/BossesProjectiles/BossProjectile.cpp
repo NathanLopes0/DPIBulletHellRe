@@ -21,6 +21,7 @@ BossProjectile::BossProjectile(Scene* scene, Boss* owner)
 void BossProjectile::MarcarPadraoDeFabrica() {
     Projectile::MarcarPadraoDeFabrica();
     mRotacaoPadrao = mRotacionarComAVelocidade;
+    mDerrubavelPadrao = mDerrubavel;
 }
 
 void BossProjectile::Reset() {
@@ -40,6 +41,10 @@ void BossProjectile::Reset() {
 
     mGolpes = 0;
     mGolpeadoPeloFio = false;
+
+    // O derrubavel e do tipo, mas um disparo pode mudar o dele (o "fio" da dupla, a Sabrina): o
+    // que volta do pool volta como a fabrica o fez, e nao como o ultimo disparo o deixou.
+    mDerrubavel = mDerrubavelPadrao;
 
     if (auto* anim = GetComponent<DrawAnimatedComponent>()) {
         anim->SetColor(255, 255, 255);

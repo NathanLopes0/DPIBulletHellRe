@@ -22,7 +22,7 @@
         "projeteis": 16, "velocidade": 140,
         "cooldown": 1.5,
         "dificil": { "cooldown": 1.25, "velocidade": 160 },
-        "regras": "palavra" }
+        "regras": "palavra", "fio": 4 }
     ]
   },
 
@@ -67,10 +67,10 @@
         "regras": "resultado" },
       { "gatilho": "lw", "estrategia": "PalavraAttack", "projetil": "Bit",
         "projeteis": 16, "velocidade": 150,
-        "palavra": { "altura": 330 } },
+        "palavra": { "altura": 330 }, "fio": 2 },
       { "gatilho": "sw", "estrategia": "WaveAttack", "projetil": "Bit",
         "projeteis": 3, "velocidade": 260, "angulo": 0, "anguloCentral": 90, "intervalo": 0.12,
-        "regras": "resultado" }
+        "regras": "resultado", "fio": 1 }
     ]
   },
 
@@ -92,7 +92,7 @@
         "regras": "placas" },
       { "gatilho": "acender", "estrategia": "PontosAttack", "projetil": "Led",
         "projeteis": 3, "velocidade": 210, "angulo": 24,
-        "pontos": { "posto": "acesas", "mirar": true } }
+        "pontos": { "posto": "acesas", "mirar": true }, "fio": 2 }
     ]
   }
 }

@@ -122,7 +122,7 @@ protected:
     float mFatorDaCorrente = 1.0f;
     float mMultiplicadorDaPerda = 1.0f;
 
-    /// Do tipo, como a corrente: nao volta no Reset.
+    /// Do tipo: um disparo pode muda-lo, e o Reset o devolve ao da fabrica (mDerrubavelPadrao).
     bool mDerrubavel = false;
 
     bool mAbrigo = false;
@@ -151,6 +151,8 @@ protected:
 
     /// O valor com que a fabrica construiu este projetil.
     bool mRotacaoPadrao = false;
+    /// O derrubavel com que a fabrica construiu este projetil.
+    bool mDerrubavelPadrao = false;
 
     /// A posicao do jogador que este projetil persegue.
     size_t mAlvo = 0;

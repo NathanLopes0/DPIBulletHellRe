@@ -25,11 +25,11 @@
         "regras": "letra_b" },
       { "gatilho": "aceita", "estrategia": "CircleSpreadAttack", "projetil": "Simbolo",
         "projeteis": 14, "velocidade": 200, "variar": { "giro": 12.5 },
-        "regras": "letra_a" },
+        "regras": "letra_a", "fio": 2 },
       { "gatilho": "rejeita", "estrategia": "WaveAttack", "projetil": "Simbolo",
         "projeteis": 4, "velocidade": 220, "angulo": 60, "intervalo": 0,
         "dificil": { "projeteis": 6 },
-        "regras": "letra_b" }
+        "regras": "letra_b", "fio": 1 }
     ]
   },
 
@@ -58,13 +58,13 @@
         "regras": "arvore" },
       { "gatilho": "reduzir", "estrategia": "WaveAttack", "projetil": "Lexema",
         "projeteis": 3, "velocidade": 220, "angulo": 40, "intervalo": 0,
-        "dificil": { "projeteis": 7 } },
+        "dificil": { "projeteis": 7 }, "fio": 2 },
       { "gatilho": "emitir", "estrategia": "WaveAttack", "projetil": "Instrucao",
         "projeteis": 1, "velocidade": 220, "angulo": 16, "intervalo": 0,
         "dificil": { "projeteis": 2, "velocidade": 280 } },
       { "gatilho": "store", "estrategia": "CircleSpreadAttack", "projetil": "Instrucao",
         "projeteis": 10, "velocidade": 190, "variar": { "giro": 18 },
-        "dificil": { "projeteis": 16 } }
+        "dificil": { "projeteis": 16 }, "fio": 2 }
     ]
   },
 
@@ -82,7 +82,7 @@
         "regras": "fita" },
       { "gatilho": "apagar", "estrategia": "WaveAttack", "projetil": "Simbolo",
         "projeteis": 1, "velocidade": 200, "angulo": 0, "intervalo": 0,
-        "regras": "letra_a" },
+        "regras": "letra_a", "fio": 1 },
       { "gatilho": "reescrever", "estrategia": "WaveAttack", "projetil": "Simbolo",
         "projeteis": 1, "velocidade": 240, "angulo": 0, "intervalo": 0,
         "regras": "letra_b" },
@@ -91,7 +91,7 @@
         "regras": "letra_a" },
       { "gatilho": "pare", "estrategia": "CircleSpreadAttack", "projetil": "Simbolo",
         "projeteis": 14, "velocidade": 200, "variar": { "giro": 12.5 },
-        "regras": "letra_a" }
+        "regras": "letra_a", "fio": 2 }
     ]
   },
 
@@ -110,10 +110,10 @@
       { "gatilho": "triplo", "estrategia": "WaveAttack", "projetil": "Simbolo",
         "projeteis": 2, "velocidade": 210, "angulo": 40, "intervalo": 0,
         "dificil": { "projeteis": 3 },
-        "regras": "letra_b" },
+        "regras": "letra_b", "fio": 1 },
       { "gatilho": "parou", "estrategia": "CircleSpreadAttack", "projetil": "Simbolo",
         "projeteis": 16, "velocidade": 190, "variar": { "giro": 11.25 },
-        "regras": "letra_a" }
+        "regras": "letra_a", "fio": 2 }
     ]
   }
 }

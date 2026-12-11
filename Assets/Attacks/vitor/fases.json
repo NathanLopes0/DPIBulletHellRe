@@ -16,7 +16,7 @@
       // tambem e o P(s): o aluno preso esta bloqueado, e a coluna em cima dele fura a fila
       // (Semaforo::Furar).
       { "gatilho": "corrente", "estrategia": "WaveAttack", "projetil": "Corrente",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 1 }
     ]
   },
 
@@ -32,7 +32,7 @@
     "movimento": { "tipo": "Conduzido", "a": 520 },
     "ataques": [
       { "gatilho": "corrente", "estrategia": "WaveAttack", "projetil": "Corrente",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 1 },
       // As copias dele (T2, T3 e T4) e o item do produtor nascem parados: quem os move e o Vitor.
       { "gatilho": "copia", "estrategia": "WaveAttack", "projetil": "Copia",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
@@ -62,13 +62,13 @@
       { "gatilho": "envelope", "estrategia": "WaveAttack", "projetil": "Envelope",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "processar", "estrategia": "WaveAttack", "projetil": "Dado",
-        "projeteis": 1, "velocidade": 320, "angulo": 0, "intervalo": 0 },
+        "projeteis": 1, "velocidade": 320, "angulo": 0, "intervalo": 0, "fio": 1 },
       { "gatilho": "encontro", "estrategia": "WaveAttack", "projetil": "Dado",
         "projeteis": 8, "velocidade": 220, "angulo": 315, "intervalo": 0,
         "variar": { "velocidade": 0.15 } },
       { "gatilho": "descarte", "estrategia": "WaveAttack", "projetil": "Pacote",
         "projeteis": 8, "velocidade": 220, "angulo": 315, "intervalo": 0,
-        "variar": { "velocidade": 0.1 } }
+        "variar": { "velocidade": 0.1 }, "fio": 2 }
     ],
     "clone": { "ataquesDe": "StateFinal" }
   },
@@ -86,7 +86,7 @@
         "projeteis": 3, "velocidade": 210, "angulo": 16, "intervalo": 0,
         "variar": { "velocidade": 0.15 } },
       { "gatilho": "espera", "estrategia": "WaveAttack", "projetil": "Espera",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 1 }
     ]
   }
 }

@@ -15,7 +15,7 @@
     "ataques": [
       { "gatilho": "token", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 1, "velocidade": 300, "angulo": 0, "intervalo": 0,
-        "dificil": { "velocidade": 320 } }
+        "dificil": { "velocidade": 320 }, "fio": 3 }
     ]
   },
 
@@ -33,7 +33,7 @@
       { "gatilho": "agir", "estrategia": "PontosAttack", "projetil": "Ferramenta",
         "projeteis": 1, "velocidade": 250, "angulo": 26,
         "dificil": { "projeteis": 5, "velocidade": 320 },
-        "pontos": { "posto": "agentes", "mirar": true } }
+        "pontos": { "posto": "agentes", "mirar": true }, "fio": 1 }
     ]
   },
 
@@ -51,7 +51,7 @@
       { "estrategia": "TokenAttack", "projetil": "Token",
         "projeteis": 1, "velocidade": 300, "cooldown": 0.35, "intervalo": 0.06,
         "dificil": { "projeteis": 2, "cooldown": 0.3, "velocidade": 350 },
-        "tokens": { "temperatura": 0, "frase": ["o", "mo", "de", "lo", "te", "pre", "diz"] } }
+        "tokens": { "temperatura": 0, "frase": ["o", "mo", "de", "lo", "te", "pre", "diz"] }, "fio": 3 }
     ]
   },
 
@@ -67,11 +67,11 @@
         "projeteis": 10, "velocidade": 150,
         "cooldown": 1.6, "variar": { "giro": 18, "cadencia": 0.2 },
         "dificil": { "cooldown": 1.3 },
-        "regras": "final_laco" },
+        "regras": "final_laco", "fio": 2 },
       { "estrategia": "TokenAttack", "projetil": "Token",
         "projeteis": 5, "velocidade": 280, "intervalo": 0.08, "cooldown": 2.2, "variar": { "cadencia": 0.2 },
         "dificil": { "cooldown": 1.7, "velocidade": 320 },
-        "tokens": { "temperatura": 0.3, "frase": ["e"] } }
+        "tokens": { "temperatura": 0.3, "frase": ["e"] }, "fio": 3 }
     ]
   }
 }

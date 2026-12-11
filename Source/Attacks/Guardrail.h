@@ -13,6 +13,10 @@ namespace Guardrail {
     constexpr float kRapidezMaxima = 1.5f;   ///< fator sobre a velocidade do arquivo
     constexpr float kPorRetreino = 0.15f;
 
+    /// O guardrail em julio/projeteis.json. So ele derrubado e jailbreak: na dupla, o fio tambem
+    /// desfaz os tokens da fase, e um token desfeito nao fura guardrail nenhum.
+    constexpr const char* kProjetil = "Guardrail";
+
     struct Onda {
         float comprimento = kFechado;
         bool horario = true;

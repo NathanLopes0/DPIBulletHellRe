@@ -119,6 +119,7 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
                 d.parceiro = centro(*outro);
                 d.deBranco = aluno.DeBranco();
                 d.parceiroDeBranco = outro->DeBranco();
+                d.emFoco = aluno.GetScene()->GetGame()->ConfiguracaoDaSimulacao().emFoco;
                 const Vector2 quer = Simulacao::AlvoNaDupla(d, Vector2(alvo, alvoY) + desvio, segueOChefe) - desvio;
                 alvo = quer.x;
                 alvoY = quer.y;

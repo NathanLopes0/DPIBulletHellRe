@@ -298,6 +298,7 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--passo <s>` | segundos por quadro, sem esperar o relógio: `0.016` é igual a 62,5 quadros por segundo, só que na velocidade que a máquina der |
 | `--piloto segue\|parado\|vaivem\|esquiva` | quem joga no lugar do aluno (os vieses de cada um estão em `Ferramentas/medir-dificuldade.sh`; o `esquiva` é o perfil das optativas, abaixo) |
 | `--atira` | o piloto atira sempre que pode |
+| `--em-foco` | o piloto segura o foco (Botão 4). Na dupla, os dois ficam mais longe um do outro (`Simulacao::kLadoNoFio`, ao alcance do fio da explicação) — um de cada lado do professor, ou do lugar exato a que o piloto iria (o objetivo do TCC), sem empilhar —, e a linha `FIO cortes=N` do relatório diz quanto o fio desfez na luta — ela só aparece quando o fio desfez alguma coisa, e por isso a saída de sempre não muda |
 | `--poder` | no TCC, o orientador solta o poder sozinho quando ele serve |
 | `--relatorio` | escreve a nota a cada 60 quadros de luta e a linha `FIM` |
 | `--sair-no-fim` | fecha o jogo assim que a luta se decide, antes de gravar ficha ou tentativa |

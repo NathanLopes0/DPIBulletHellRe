@@ -197,6 +197,30 @@ TEST_CASE("Simulacao: na dupla, cada piloto fica do seu lado do professor, nem t
     CHECK(2.0f * kLadoNaDupla > Branco::kAlcance);
 }
 
+TEST_CASE("Simulacao: com --em-foco, os dois ficam ao alcance do fio, e com fio entre eles") {
+    std::vector<std::string> problemas;
+    const Configuracao c = Ler({"--em-foco"}, &problemas);
+    CHECK(problemas.empty());
+    CHECK(c.emFoco);
+    CHECK(c.Ativa());
+    CHECK_FALSE(Ler({}).emFoco);
+
+    NaDupla d;
+    d.emFoco = true;
+    const Vector2 alvo(600.0f, 690.0f);
+    d.eu = 0;
+    CHECK(AlvoNaDupla(d, alvo, true).x == doctest::Approx(600.0f - kLadoNoFio));
+    d.eu = 1;
+    CHECK(AlvoNaDupla(d, alvo, true).x == doctest::Approx(600.0f + kLadoNoFio));
+    // O lugar exato (o objetivo do TCC) tambem: um de cada lado dele, e nao os dois empilhados.
+    CHECK(AlvoNaDupla(d, alvo, false).x == doctest::Approx(600.0f + kLadoNoFio));
+    d.eu = 0;
+    CHECK(AlvoNaDupla(d, alvo, false).x == doctest::Approx(600.0f - kLadoNoFio));
+    // Ligados: dentro do alcance, e longe o bastante para sobrar fio entre os corpos.
+    CHECK(2.0f * kLadoNoFio < Juntos::kAlcanceDoFio);
+    CHECK(2.0f * kLadoNoFio > 2.0f * Juntos::kPontaDoFio);
+}
+
 TEST_CASE("Simulacao: o piloto vai ate o colega de branco, e de branco vai ate o colega") {
     NaDupla d;
     d.onde = Vector2(400.0f, 690.0f);

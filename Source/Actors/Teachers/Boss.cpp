@@ -18,6 +18,7 @@
 #include "../../Components/AIComponents/FSMComponent.h"
 #include "../../Attacks/FasesDeAtaque.h"
 #include "../../Regras/PontoExtra.h"
+#include "../../Regras/Juntos.h"
 #include "../../Attacks/AttackParameters/PontosAttackParams.h"
 #include "SDL_log.h"
 #include "../Player/PlayerProjectile.h"
@@ -171,10 +172,11 @@ void Boss::AtualizarPose(const float deltaTime) {
 
 void Boss::AddAttackPattern(const std::string &stateName, std::unique_ptr<IAttackStrategy> strategy, std::unique_ptr<AttackParams> params, float cooldown, ProjectileConfigurator config,
                             const float janelaDe, const float janelaAte, std::string gatilho,
-                            std::optional<Variacao::DoDisparo> variar, const bool som) {
+                            std::optional<Variacao::DoDisparo> variar, const bool som, const int fio) {
     AttackDefinition def;
     def.variar = variar;
     def.som = som;
+    def.fio = fio;
     def.indice = mAttacksMap[stateName].size();
     def.janelaDe = janelaDe;
     def.janelaAte = janelaAte;
@@ -272,6 +274,16 @@ void Boss::ExecuteAttack(const AttackDefinition& attackDef, const std::string& s
 
     // Gancho para customizacoes do boss concreto sobre a leva inteira.
     OnProjectilesCreated(projectiles, stateName);
+
+    // O fio da dupla: depois do gancho, que pode ler o derrubavel de fabrica (o Julio amarra so o
+    // que se derruba). Sozinho, nada muda; o pool devolve o derrubavel da fabrica no Reset.
+    if (attackDef.fio > 0 && battleScene->FioNaDupla()) {
+        for (const auto& projetil : projectiles) {
+            auto* doChefe = dynamic_cast<BossProjectile*>(projetil.get());
+            if (!doChefe) continue;
+            if (Juntos::NoFio(attackDef.fio, attackDef.soltosNaDupla++)) doChefe->DefinirDerrubavel(true);
+        }
+    }
 
     // Converte pra BossProjectile e envia para o Manager.
     std::vector<std::unique_ptr<BossProjectile>> bossProjVector;

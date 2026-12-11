@@ -41,4 +41,10 @@ namespace Juntos {
 
     /// Se os dois estao de turma: a ate kAlcanceDaTurma de centro a centro.
     bool DeTurma(Vector2 um, Vector2 outro);
+
+    /// O "fio" de um ataque em fases.json: na luta em dupla, se o projetil numero 'soltos' dele
+    /// (contando de 0, na ordem em que o ataque os soltou na luta) se desfaz no fio. 'fio' 0 =
+    /// nenhum, 1 = todos, N = um em cada N, a comecar pelo primeiro. Uma conta, e nao um sorteio:
+    /// tirar um numero do Random mudaria a luta inteira.
+    bool NoFio(int fio, int soltos);
 }

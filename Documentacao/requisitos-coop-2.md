@@ -165,8 +165,52 @@ o fio antes, e o fio virava um escudo em cima de cada um. Na Sabrina, com os doi
 parados e em foco, foram 21 cortes em 45 s, todos na ponta, em cima do aluno
 mirado. De borda a borda, a questão mirada num aluno chega nele antes, e o fio
 fica sendo o que se quer: uma rede **entre** os dois (3 cortes no mesmo teste,
-no meio do fio). Nas fases sem contorno vermelho o fio aparece, mas não tem o
-que desfazer, como as Dúvidas.
+no meio do fio).
+
+**Em toda fase o fio tem o que desfazer** — sem aviso, sem texto: a dupla
+descobre sozinha. Na dupla, parte do que o professor lança ganha o contorno
+vermelho (o campo `"fio"` de um ataque em `fases.json`: todo projétil dele, ou
+um em cada N), e é sempre algo que, no assunto da aula, é sobra, ruído, erro ou
+ligação: o confete do `if`, os balões que sobem do vetor, a varredura do
+`SELECT`, os cacos do `DELETE`, o produto cartesiano que a junção filtra, o
+`TypeError`, as lascas da pilha, a corrente do semáforo, o rascunho do TCC, o
+cerco do deadlock, o ruído do MaVIlab. E vem por onde o
+tiro não resolve e o fio resolve: em fileira, em cortina, em anel, em chuva, de
+lado ou de baixo — a Dúvida sobe reta, o fio é deitado e pega muitos de uma vez.
+O incentivo é indireto: cada corte enche o medidor (e o estudo em grupo vem
+antes), o vermelho também come a Dúvida que ia no professor (o fio limpa o
+caminho de graça), e o que o fio desfaz não machuca ninguém. Sozinho, nada
+muda: a marca só vale com os dois (`Battle::FioNaDupla`), e a linha de base
+solo fica idêntica. Quatro fases têm o alvo no código, porque o que se desfaz
+ali não é um projétil comum:
+
+- **o Hanói do Arroyo**: parte das contas do disco **no ar** fica vermelha; a
+  conta lascada (pelo fio ou pelo tiro) fica de fora até o disco pousar — ele
+  atravessa o campo com o buraco, e pousa inteiro;
+- **a câmera escura do Michel**: o fio tapa a luz — a imagem desfeita leva o
+  objeto da cena junto, e a imagem não volta;
+- **os créditos do Lucas Ferreira**: as letras sobem pelo campo inteiro, e o fio
+  acende as que cruza, como o tiro — cada letra paga uma vez, e enche o medidor
+  sem contar como questão desfeita;
+- **o clock do Ricardo**: os registradores andam num posto, que o fio não corta
+  (e o tiro sim: por isso eles não levam a marca). Ali o fio é a linha de
+  *CLEAR* — o registrador em 1 que o cruza vira 0, de enfeite, sem contorno
+  vermelho nenhum, e conta como corte (`Ricardo::ZerarNoFio`).
+
+Um teste (`test_arquivos_de_dados.cpp`) confere que toda fase de todo chefe tem,
+na dupla, o que o fio desfazer.
+
+**A medida** (`--jogadores 2 --em-foco --imortal --estado F`, cada fase
+sozinha, 20 s): com os dados de antes, o fio cortava em 7 das 72 fases — as que
+já tinham contorno vermelho (Salles, Maria Lúcia, Arroyo, Goulart, Sabrina).
+Agora corta em 70, de 1 ou 2 a uns 20 cortes por fase. As duas que não marcam
+corte são do Lucas Ferreira, e por motivo do piloto, e não da fase: na de
+plataforma o piloto não segura os dois lado a lado, e nos créditos ele corre
+atrás da letra mais perto, e os dois se afastam além do alcance (as letras
+acesas pelo fio aparecem na nota, e não em `FIO cortes`). Atirando sem parar, a
+dupla derruba boa parte do vermelho antes de ele chegar ao fio; sem atirar, o
+fio pega mais. As frações (`"fio": N`) foram ajustadas por essa medida: nenhuma
+fase passa de uns 25 cortes, para o medidor não encher sozinho.
 
 `--condicao sem-fio` tira a linha; o tempo com os dois em foco e perto continua
 medido.

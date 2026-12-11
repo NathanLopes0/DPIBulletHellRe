@@ -15,6 +15,8 @@
 #include "../../../Attacks/Ancora.h"
 #include "../../Player/Player.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Regras/Juntos.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
 #include "BossesProjectiles/BossProjectile.h"
@@ -377,6 +379,25 @@ void Ricardo::AtualizarRelogio() {
         mFimDoPasso = -1.0f;
     }
     mAntesNoRelogio = agora;
+    ZerarNoFio();
+}
+
+void Ricardo::ZerarNoFio() {
+    // Na dupla, o fio da explicacao e a linha de CLEAR: o registrador em 1 que o cruza zera - vira 0,
+    // de enfeite, como os do contador. O registrador esta num posto, que Colisoes::Fio nao corta; e
+    // zerar, e nao sumir, e o que um clear faz.
+    Battle* b = Batalha();
+    const auto fio = b ? b->FioAgora() : std::nullopt;
+    if (!fio) return;
+    for (BossProjectile* r : NoPosto(Relogio::kPostoDosRegistradores)) {
+        if (r->Enfeite()) continue;
+        const auto* colisor = r->GetComponent<CircleColliderComponent>();
+        if (!colisor || !Juntos::Cruza(fio->first, fio->second, colisor->GetCenter(), colisor->GetRadius())) continue;
+        r->DefinirEnfeite(true);
+        if (auto* anim = r->GetComponent<DrawAnimatedComponent>()) anim->SetAnimation(Logica::kAnimacaoDoZero);
+        b->Faiscar(colisor->GetCenter(), Hud::Faisca::Derrubada);
+        b->CortouComOFio(colisor->GetCenter());
+    }
 }
 
 void Ricardo::OnProjectilesCreated(std::vector<std::unique_ptr<Projectile>>& projectiles,

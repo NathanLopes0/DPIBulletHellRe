@@ -1069,3 +1069,27 @@ TEST_CASE("Fases: a cadencia so varia no ataque do relogio") {
     for (const auto& p : r.problemas) if (p.find("variar.cadencia") != std::string::npos) avisou = true;
     CHECK(avisou);
 }
+
+// ---- O "fio": o que a dupla desfaz no fio da explicacao ----
+
+TEST_CASE("Fases: o fio e lido como todos, nenhum ou um em cada N, e o resto e recusado") {
+    const auto r = LerFases(R"({ "StateOne": { "ataques": [
+      { "estrategia": "CircleSpreadAttack", "projetil": "P", "cooldown": 1 },
+      { "estrategia": "CircleSpreadAttack", "projetil": "P", "cooldown": 1, "fio": true },
+      { "estrategia": "CircleSpreadAttack", "projetil": "P", "cooldown": 1, "fio": false },
+      { "estrategia": "CircleSpreadAttack", "projetil": "P", "cooldown": 1, "fio": 3 },
+      { "estrategia": "CircleSpreadAttack", "projetil": "P", "cooldown": 1, "fio": 0 },
+      { "estrategia": "CircleSpreadAttack", "projetil": "P", "cooldown": 1, "fio": 0.5 },
+      { "estrategia": "CircleSpreadAttack", "projetil": "P", "cooldown": 1, "fio": "sim" } ] }
+})");
+    REQUIRE(r.fases.size() == 1);
+    const auto& a = r.fases[0].ataques;
+    REQUIRE(a.size() == 4);
+    CHECK(a[0].fio == 0);   // sem o campo, nenhum
+    CHECK(a[1].fio == 1);
+    CHECK(a[2].fio == 0);
+    CHECK(a[3].fio == 3);
+    // Os tres que nao sao conta ficam de fora, cada um com o seu aviso.
+    CHECK(r.problemas.size() == 3);
+    for (const auto& p : r.problemas) CHECK(p.find("\"fio\"") != std::string::npos);
+}
