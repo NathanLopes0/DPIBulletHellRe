@@ -579,7 +579,25 @@ perto de um aluno (`Poder::MaisPerto`, um aluno por vez na dupla) e paga
 `Hud::ArcoIris`), e o acerto não carrega o poder em curso
 (`Poder::CarregaDuranteOPoder`). Na linha de base `tcc_INF216` (semente 11,
 `segue`), o primeiro modo deus leva a nota de 44 a 91, e a luta termina em
-87,99 (antes, 99,74 com a nota cravada).
+82,41 (antes, 99,74 com a nota cravada).
+
+O TCC é um pouco mais leve no Normal, e só nele: a janela em que o Hugo toma
+dano dura um segundo a mais (`Objetivo::kJanelaAMaisNoNormal`; 9 s, e 10 s nas
+correções), e as páginas que caem embaixo dele se espalham por ela
+(`Objetivo::EntrePaginasSoltas`, 0,27 s em vez de 0,24 s): caem as mesmas, e não
+mais. O Difícil e os ataques não mudaram. Com 16 orientadores e as sementes 101
+a 103, o piloto `esquiva` aprova as 48 lutas antes e depois, com média de 90,4
+para 92,0 e a pior nota de 66,9 para 81,0. Cada fase sozinha, começando em 40
+(`--estado`, `--imortal`, 30 s, 4 orientadores e 3 sementes), ganha de meio a
+seis pontos: com `esquiva`, a proposta vai de 50,2 a 54,4, o desenvolvimento de
+79,2 a 80,2, a defesa de 79,5 a 82,5 e as correções de 67,8 a 68,4. O `segue`,
+que fica embaixo do Hugo e toma uns dez acertos por fase, vive no fio da
+navalha: na semente 103 ele zera com 4 dos 16 orientadores (antes, com nenhum),
+e a linha de base `tcc_INF451` cai de 67,35 para zero nas correções. Com o
+Goulart em 20 sementes, o `segue` aprova 11 lutas antes e 11 depois, e as
+correções sozinhas, de 40, vão de 50,8 a 58,4 de média, sem zero. Os outros 15
+`tcc_*` da linha de base vão de 79,5 a 79,9 de média, e as `b10_D_*` não
+mudaram. O piloto parado continua zerando o TCC (7 acertos, sem abrir o escudo).
 
 A fase tutorial é a `--batalha 17` (INF 191): com `--piloto segue --atira`, ela
 acaba sozinha perto de 58 s de fase (`Tutorial::Acabou`) com `FIM ...
