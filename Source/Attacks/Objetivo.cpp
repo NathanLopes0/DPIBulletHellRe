@@ -151,7 +151,11 @@ namespace Objetivo {
     }
 
     float EntrePaginasSoltas(const Dificuldade::Nivel n) {
-        return Dificuldade::Escolher(n, 0.24f, 0.24f);
+        // No Normal a janela tem kJanelaAMaisNoNormal a mais, e as paginas se espalham por ela:
+        // caem as mesmas, e nao mais - o segundo a mais e premio, e nao perigo.
+        constexpr float kJanelaBase = 8.0f;
+        return Dificuldade::Escolher(n, kEntrePaginasSoltas * (kJanelaBase + kJanelaAMaisNoNormal) / kJanelaBase,
+                                     kEntrePaginasSoltas);
     }
 
     // No Dificil paga o mesmo que no Normal.

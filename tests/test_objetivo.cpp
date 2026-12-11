@@ -87,6 +87,14 @@ TEST_CASE("Objetivo: a janela e mais curta no Dificil, e mais longa nas correcoe
     CHECK(Janela(Etapa::Correcoes, Dificuldade::Nivel::Normal) == doctest::Approx(10.0f));
     CHECK(Janela(Etapa::Proposta, Dificuldade::Nivel::Dificil) == doctest::Approx(6.5f));
     CHECK(Janela(Etapa::Correcoes, Dificuldade::Nivel::Dificil) == doctest::Approx(7.5f));
+    // O segundo a mais nao solta mais paginas da monografia: elas se espalham pela janela.
+    for (const Etapa e : {Etapa::Proposta, Etapa::Correcoes}) {
+        const float normal = Janela(e, Dificuldade::Nivel::Normal);
+        const float paginas = normal / EntrePaginasSoltas(Dificuldade::Nivel::Normal);
+        const float antes = (normal - kJanelaAMaisNoNormal) / kEntrePaginasSoltas;
+        CHECK(paginas <= antes + 0.01f);
+    }
+    CHECK(EntrePaginasSoltas(Dificuldade::Nivel::Dificil) == doctest::Approx(kEntrePaginasSoltas));
     CHECK(Falta(Etapa::Proposta, 1) == "falta 1 assinatura");
     CHECK(Falta(Etapa::Desenvolvimento, 3) == "faltam 3 bugs");
     CHECK(Falta(Etapa::Correcoes, 2) == "faltam 2 correções");

@@ -67,8 +67,11 @@ namespace Objetivo {
     float PorAlvo(Dificuldade::Nivel n);
     float PorJanela(Dificuldade::Nivel n);
 
-    /// Aberto, a monografia se desfaz: as paginas escorrem retas embaixo do Hugo, uma a cada tanto.
+    /// Aberto, a monografia se desfaz: as paginas escorrem retas embaixo do Hugo, uma a cada tanto -
+    /// kEntrePaginasSoltas no Dificil, e um pouco mais espacadas no Normal, para a janela mais longa
+    /// dele soltar as mesmas paginas (Janela).
     float EntrePaginasSoltas(Dificuldade::Nivel n);
+    constexpr float kEntrePaginasSoltas = 0.24f;
 
     /// Quantos segundos o Hugo fica aberto depois de um objetivo: 9 no Normal (10 nas correcoes, a
     /// repescagem) e 6,5 no Dificil (7,5).
