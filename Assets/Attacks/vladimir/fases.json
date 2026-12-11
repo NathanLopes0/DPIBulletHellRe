@@ -82,7 +82,7 @@
         "regras": "fita" },
       { "gatilho": "apagar", "estrategia": "WaveAttack", "projetil": "Simbolo",
         "projeteis": 1, "velocidade": 200, "angulo": 0, "intervalo": 0,
-        "regras": "letra_a", "fio": 1 },
+        "regras": "letra_a", "fio": 3 },
       { "gatilho": "reescrever", "estrategia": "WaveAttack", "projetil": "Simbolo",
         "projeteis": 1, "velocidade": 240, "angulo": 0, "intervalo": 0,
         "regras": "letra_b" },

@@ -44,20 +44,20 @@ q02580 nota=82.7821 sofridos=19
 q02640 nota=83.2550 sofridos=19
 q02700 nota=84.0758 sofridos=19
 q02760 nota=85.2793 sofridos=19
-q02820 nota=86.3233 sofridos=19
-q02880 nota=87.0820 sofridos=19
-q02940 nota=87.8048 sofridos=19
-q03000 nota=88.8265 sofridos=19
-q03060 nota=89.7791 sofridos=19
-q03120 nota=88.2879 sofridos=20
-q03180 nota=89.2768 sofridos=20
-q03240 nota=89.6741 sofridos=20
-q03300 nota=90.5707 sofridos=20
-q03360 nota=91.4092 sofridos=20
-q03420 nota=92.2114 sofridos=20
-q03480 nota=90.7462 sofridos=21
-q03540 nota=91.4843 sofridos=21
-q03600 nota=87.5662 sofridos=23
-q03660 nota=88.0598 sofridos=23
-q03720 nota=86.5319 sofridos=24
-FIM nota=87.4295 acertos_sofridos=24 acertos_dados=614 aprovado=1
+q02820 nota=86.4781 sofridos=19
+q02880 nota=85.0466 sofridos=20
+q02940 nota=85.9468 sofridos=20
+q03000 nota=84.8511 sofridos=21
+q03060 nota=86.0808 sofridos=21
+q03120 nota=84.8468 sofridos=22
+q03180 nota=85.7996 sofridos=22
+q03240 nota=87.2618 sofridos=22
+q03300 nota=89.3119 sofridos=22
+q03360 nota=91.0964 sofridos=22
+q03420 nota=92.6755 sofridos=22
+q03480 nota=91.9392 sofridos=23
+q03540 nota=93.2471 sofridos=23
+q03600 nota=89.3432 sofridos=25
+q03660 nota=90.0228 sofridos=25
+q03720 nota=86.1854 sofridos=27
+FIM nota=86.7636 acertos_sofridos=27 acertos_dados=620 aprovado=1

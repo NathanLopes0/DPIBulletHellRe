@@ -41,7 +41,7 @@
     "ataques": [
       { "gatilho": "contador", "estrategia": "WaveAttack", "projetil": "Bit",
         "projeteis": 8, "velocidade": 72, "angulo": 90, "intervalo": 0,
-        "regras": "registradores", "fio": 2 }
+        "regras": "registradores", "fio": 4 }
     ]
   },
 
@@ -92,7 +92,7 @@
         "regras": "placas" },
       { "gatilho": "acender", "estrategia": "PontosAttack", "projetil": "Led",
         "projeteis": 3, "velocidade": 210, "angulo": 24,
-        "pontos": { "posto": "acesas", "mirar": true }, "fio": 2 }
+        "pontos": { "posto": "acesas", "mirar": true }, "fio": 3 }
     ]
   }
 }

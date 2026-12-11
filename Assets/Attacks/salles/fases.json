@@ -37,7 +37,7 @@
       { "gatilho": "percorrer", "estrategia": "WaveAttack", "projetil": "Percurso",
         "projeteis": 3, "velocidade": 280, "angulo": 30, "intervalo": 0, "fio": 3 },
       { "gatilho": "nulo", "estrategia": "WaveAttack", "projetil": "Nulo",
-        "projeteis": 1, "velocidade": 420, "angulo": 0, "anguloCentral": 90, "intervalo": 0, "fio": 1 }
+        "projeteis": 1, "velocidade": 420, "angulo": 0, "anguloCentral": 90, "intervalo": 0, "fio": 2 }
     ]
   },
 

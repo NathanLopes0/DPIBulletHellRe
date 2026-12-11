@@ -46,7 +46,7 @@
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "som": false, "gatilho": "onda", "estrategia": "WaveAttack", "projetil": "Base",
-        "projeteis": 1, "velocidade": 150, "angulo": 0, "intervalo": 0, "fio": 3 },
+        "projeteis": 1, "velocidade": 150, "angulo": 0, "intervalo": 0, "fio": 6 },
       { "som": false, "gatilho": "rna", "estrategia": "WaveAttack", "projetil": "Base",
         "projeteis": 3, "velocidade": 210, "angulo": 26, "intervalo": 0 },
       { "som": false, "gatilho": "codon", "estrategia": "WaveAttack", "projetil": "Base",

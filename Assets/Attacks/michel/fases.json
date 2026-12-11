@@ -75,7 +75,7 @@
       { "som": false, "gatilho": "sinal", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 2 },
       { "som": false, "gatilho": "saida", "estrategia": "WaveAttack", "projetil": "Saida",
-        "projeteis": 3, "velocidade": 200, "angulo": 24, "intervalo": 0, "fio": 1 }
+        "projeteis": 3, "velocidade": 200, "angulo": 24, "intervalo": 0, "fio": 3 }
     ]
   },
 

@@ -62,7 +62,7 @@
       { "gatilho": "envelope", "estrategia": "WaveAttack", "projetil": "Envelope",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "processar", "estrategia": "WaveAttack", "projetil": "Dado",
-        "projeteis": 1, "velocidade": 320, "angulo": 0, "intervalo": 0, "fio": 1 },
+        "projeteis": 1, "velocidade": 320, "angulo": 0, "intervalo": 0, "fio": 3 },
       { "gatilho": "encontro", "estrategia": "WaveAttack", "projetil": "Dado",
         "projeteis": 8, "velocidade": 220, "angulo": 315, "intervalo": 0,
         "variar": { "velocidade": 0.15 } },

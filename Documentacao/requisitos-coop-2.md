@@ -219,6 +219,35 @@ dupla derruba boa parte do vermelho antes de ele chegar ao fio; sem atirar, o
 fio pega mais. As frações (`"fio": N`) foram ajustadas por essa medida: nenhuma
 fase passa de uns 25 cortes, para o medidor não encher sozinho.
 
+**Quem joga para quebrar o vermelho não fica protegido demais?** Como o
+vermelho da dupla também para o tiro, a pergunta é se a dupla que atira — e,
+mais ainda, a que caça o vermelho — passa a apanhar pouco. A medida: as 72
+fases, a dupla sem foco e atirando, `--imortal`, 20 s, sementes 11 a 13, com os
+dados de antes e os de agora, em três pilotos — o `segue` (embaixo do professor,
+sem desviar, como na linha de base), o `esquiva` (desvia) e o `caca` (desvia e
+vai para baixo do vermelho mais perto, `--piloto caca`). Somando as 72 fases:
+
+| Piloto | Acertos sofridos (antes → agora) | Nota média | Acertos no professor, por fase |
+|---|---|---|---|
+| `segue` | 639 → 547 (−14%) | 60,4 → 60,5 | 166 → 152 |
+| `esquiva` | 147 → 108 (−26%) | 65,5 → 65,3 | 118 → 107 |
+| `caca` | 144 → 119 (−17%) | 64,2 → 62,4 | 108 → 84 |
+
+Caçar não compensa: o `caca` apanha quase o mesmo que o `esquiva` e tira nota
+menor, porque o vermelho come as Dúvidas que iriam no professor. A dupla que
+atira apanha menos, e acerta menos na mesma medida, e a nota fica onde estava.
+A primeira versão tinha fases que ficavam de graça para quem atira embaixo do
+professor — um ataque mirado inteiro de vermelho (`"fio": 1`) morria todo no
+tiro: no `segue`, o Vladimir 3 ia de 9 acertos a 0, o Júlio 2 de 5 a 0, o Lucas
+3 de 10 a 2, o Vitor 3 de 7 a 2; e o Thiago 1 e o Júlio 1 ficavam mais fáceis
+nos três pilotos. Doze frações de onze fases foram reduzidas (em geral de 1
+para 3), e essas fases voltaram para perto do que eram (Vladimir 3: 5; Júlio 2:
+5; Lucas 3: 9; Vitor 3: 6), com o fio ainda cortando nelas. O que sobra são
+diferenças de um ou dois acertos em fases quase deterministas para o piloto:
+no clock do Ricardo, o `esquiva` vai de 7 a 0–4 com um registrador em quatro
+marcado, de volta a 7 com um em oito e a 1–3 com um em dois — depende de qual
+registrador está vermelho no momento exato em que ele seria pego.
+
 `--condicao sem-fio` tira a linha; o tempo com os dois em foco e perto continua
 medido.
 

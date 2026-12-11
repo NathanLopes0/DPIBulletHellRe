@@ -15,7 +15,7 @@
     "ataques": [
       { "gatilho": "token", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 1, "velocidade": 300, "angulo": 0, "intervalo": 0,
-        "dificil": { "velocidade": 320 }, "fio": 3 }
+        "dificil": { "velocidade": 320 }, "fio": 5 }
     ]
   },
 
@@ -33,7 +33,7 @@
       { "gatilho": "agir", "estrategia": "PontosAttack", "projetil": "Ferramenta",
         "projeteis": 1, "velocidade": 250, "angulo": 26,
         "dificil": { "projeteis": 5, "velocidade": 320 },
-        "pontos": { "posto": "agentes", "mirar": true }, "fio": 1 }
+        "pontos": { "posto": "agentes", "mirar": true }, "fio": 3 }
     ]
   },
 

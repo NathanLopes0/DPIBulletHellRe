@@ -48,16 +48,16 @@ q02820 nota=55.7703 sofridos=28
 q02880 nota=56.0083 sofridos=28
 q02940 nota=56.2463 sofridos=28
 q03000 nota=56.2463 sofridos=28
-q03060 nota=55.4330 sofridos=29
-q03120 nota=55.4330 sofridos=29
-q03180 nota=57.3370 sofridos=29
-q03240 nota=59.3910 sofridos=29
-q03300 nota=61.2785 sofridos=29
-q03360 nota=63.6391 sofridos=29
-q03420 nota=65.8319 sofridos=29
-q03480 nota=66.6170 sofridos=29
-q03540 nota=66.9298 sofridos=29
-q03600 nota=67.0497 sofridos=29
-q03660 nota=67.4760 sofridos=29
-q03720 nota=68.5801 sofridos=29
-FIM nota=69.4475 acertos_sofridos=29 acertos_dados=271 aprovado=1
+q03060 nota=55.5830 sofridos=29
+q03120 nota=55.5830 sofridos=29
+q03180 nota=57.0110 sofridos=29
+q03240 nota=60.0170 sofridos=29
+q03300 nota=62.3293 sofridos=29
+q03360 nota=64.6147 sofridos=29
+q03420 nota=66.7393 sofridos=29
+q03480 nota=67.5003 sofridos=29
+q03540 nota=67.8036 sofridos=29
+q03600 nota=67.9199 sofridos=29
+q03660 nota=68.3333 sofridos=29
+q03720 nota=69.4044 sofridos=29
+FIM nota=70.2462 acertos_sofridos=29 acertos_dados=273 aprovado=1

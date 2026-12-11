@@ -54,10 +54,10 @@ q03180 nota=77.1514 sofridos=17
 q03240 nota=78.0571 sofridos=17
 q03300 nota=78.6899 sofridos=17
 q03360 nota=79.3459 sofridos=17
-q03420 nota=80.0874 sofridos=17
-q03480 nota=80.6320 sofridos=17
-q03540 nota=81.1502 sofridos=17
+q03420 nota=80.1568 sofridos=17
+q03480 nota=80.6995 sofridos=17
+q03540 nota=81.2160 sofridos=17
 q03600 nota=81.5906 sofridos=17
-q03660 nota=81.9840 sofridos=17
-q03720 nota=82.5390 sofridos=17
-FIM nota=82.8882 acertos_sofridos=17 acertos_dados=311 aprovado=1
+q03660 nota=82.0469 sofridos=17
+q03720 nota=82.6001 sofridos=17
+FIM nota=82.9481 acertos_sofridos=17 acertos_dados=311 aprovado=1

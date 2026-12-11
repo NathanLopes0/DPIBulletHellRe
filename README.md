@@ -276,7 +276,7 @@ solo sai do meio dos dois.
 |---|---|
 | **O sinal** | O Botão 3 solta um anel na cor do aluno e um som curto, para chamar o parceiro sem tirar o olho do campo |
 | **A turma** | A até 70 px um do outro, os dois perguntam como turma: cada Dúvida sai maior, com as duas cores, e vale **1,5 vez** |
-| **O fio da explicação** | Com os dois segurando o foco a até 300 px, uma linha liga os dois, e a questão de contorno vermelho que a cruza é desfeita. Em toda fase, na dupla, parte do que o professor lança tem o contorno — o que no assunto da aula é sobra, ruído ou erro, vindo em fileira, cortina ou anel —, sem aviso: a dupla descobre sozinha que o fio limpa o caminho e enche o medidor |
+| **O fio da explicação** | Com os dois segurando o foco a até 300 px, uma linha liga os dois, e a questão de contorno vermelho que a cruza é desfeita — o contorno quer dizer o mesmo em toda fase: o tiro desfaz, e o fio também. Em toda fase, na dupla, parte do que o professor lança tem o contorno — o que no assunto da aula é sobra, ruído ou erro, vindo em fileira, cortina ou anel —, sem aviso: a dupla descobre sozinha que o fio limpa o caminho e enche o medidor |
 | **O branco** | Quem erra três questões em seis segundos dá branco: fica cinza, com uma nuvem de "?", e não pergunta por até 6 s. O parceiro que **encosta nele** por 0,8 s explica a matéria e acaba com o branco; dois de branco juntos se lembram em 2 s |
 | **O cadeado duplo** | O professor para e se fecha num cadeado de duas metades, cada uma na cor de um aluno, que só abre com as Dúvidas do dono: oito marcas cada (doze no Difícil), em 8 s |
 | **O professor sem resposta** | Cadeado aberto: por 5 s, cada Dúvida vale o **dobro**, com um "×2" ao lado dele |

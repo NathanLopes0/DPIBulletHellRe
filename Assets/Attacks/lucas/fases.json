@@ -83,7 +83,7 @@
       // O leque com que ele atrapalha a cacada.
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Codigo",
         "projeteis": 3, "velocidade": 230, "angulo": 30, "intervalo": 0,
-        "regras": "mensagem", "fio": 1 },
+        "regras": "mensagem", "fio": 3 },
       // A furia de quem bebeu o Elixir: cada braco da espiral e o anel.
       { "gatilho": "furia", "estrategia": "WaveAttack", "projetil": "Codigo",
         "projeteis": 1, "velocidade": 170, "angulo": 0, "intervalo": 0, "som": false,
