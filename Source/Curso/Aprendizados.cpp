@@ -14,17 +14,17 @@ namespace Aprendizados {
 
     const std::vector<Descricao>& Catalogo() {
         static const std::vector<Descricao> catalogo = {
-            {Id::ArvoreDeBusca, "arvore", "INF213", "árvore de busca", Tipo::Tiro,
+            {Id::ArvoreDeBusca, "arvore", "INF213", "árvore de busca", "árvore", Tipo::Tiro,
              "A Dúvida busca o professor como a chave desce na árvore.",
              {"Uma Dúvida em cada três compara < ou > e vira, cada vez menos.",
               "Todas as Dúvidas buscam.",
               "Em cada comparação nasce o outro filho, que derruba o que achar."}},
-            {Id::Overclock, "overclock", "INF250", "overclock", Tipo::Movimento,
+            {Id::Overclock, "overclock", "INF250", "overclock", "overclock", Tipo::Movimento,
              "Segure o foco para subir o clock; solte para arrancar.",
              {"Quanto mais clock, mais longe e mais rápido o arranque.",
               "No arranque, uma Dúvida a mais em cada borda do clock.",
               "No primeiro ciclo do arranque, você atravessa os tiros."}},
-            {Id::Snapshot, "snapshot", "INF451", "snapshot", Tipo::Defesa,
+            {Id::Snapshot, "snapshot", "INF451", "snapshot", "snapshot", Tipo::Defesa,
              "A cada 5 s sem levar tiro, a VM guarda onde você está.",
              {"O acerto é desfeito: você volta ao snapshot, sem perder nota.",
               "A VM tira outro snapshot em 8 s, e não em 12.",

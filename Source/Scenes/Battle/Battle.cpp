@@ -19,6 +19,7 @@
 #include "MolduraDoCampo.h"
 #include "PausaDaBatalha.h"
 #include "PlacarDaFase.h"
+#include "GradeDoSemestre.h"
 #include "RelogioDaFase.h"
 #include "ProjectileManager.h"
 #include "TelaDoResultado.h"
@@ -275,6 +276,12 @@ void Battle::CriarHUD() {
     mFonteDoPlacar = std::make_unique<Font>();
     mFonteDoPlacar->Load(Caminhos::Asset(Fontes::kPlacar));
     mPlacar = std::make_unique<PlacarDaFase>(*this, mFonteDoPlacar.get(), mMoldura->AreaDoAluno().esquerda);
+    // No semestre, no canto de cima a direita, a grade das seis provas e o caderno (requisitos-semestre.md,
+    // S8). Fora dele, nada nasce.
+    if (const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr) {
+        mGradeDoSemestre = std::make_unique<GradeDoSemestre>(*this, mFonteDaNota.get(), mMoldura->AreaDoAluno().direita,
+                                                             *andamento, Materias::Carregadas());
+    }
     CriarIntercambio();
 
 }

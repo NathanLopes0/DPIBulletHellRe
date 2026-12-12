@@ -200,10 +200,33 @@ regras que mudam o campo. Ganchos: o chefe (`Boss`, as fases em `fases.json`) e
 a batalha. A seção 5.5 tem a primeira lista. Feito uma matéria por vez; enquanto
 uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 
-### S8. A tela da luta no semestre
+### S8. A tela da luta no semestre — *feito no passo 5, menos o especial*
 
 - A grade das seis provas (onde o aluno está), num canto.
 - Os aprendizados com o nível de cada um, e o especial carregando.
+
+Como ficou (`GradeDoSemestre`, o desenho em `DrawGradeDoSemestreComponent`, o
+que cada célula diz em `QuadroDoSemestre::Grade` e `Anotacoes`, puros e
+testados):
+
+- **No canto de cima à direita**, espelhando o placar da fase do outro lado, e
+  na mesma camada dele: atrás dos tiros, do professor e do aluno (V4). Onde uma
+  fase desenha no alto (a tabela das consultas, o professor passando), ela fica
+  por cima, como fica por cima do placar.
+- **A linha das provas**: seis células nas cores dos cartões da tela do
+  semestre — a nota das feitas em verde, a da vez com a moldura dourada e o
+  código da matéria, as que vêm apagadas. As do Difícil têm uma orelha vermelha
+  no canto, na cor do selo da barra: a forma diz também, e não só a cor (V8).
+- **Embaixo, os aprendizados**, na ordem em que foram aprendidos: os pontos do
+  nível (cheios até o nível, vazios até o 3) na cor do aluno (V2, V6) e o nome
+  curto de cada um (`Descricao::curto`: "árvore", "overclock", "snapshot"). Sem
+  nenhum, o que a prova vale: "Cada prova aprovada vale um aprendizado."
+- Nada nele muda durante a prova: é montado uma vez, no começo da luta. Só
+  desenha: a linha de base do semestre fica idêntica.
+- **Ficou para depois**: o especial carregando, que entra com ele (S5, passo 6);
+  e a linha de baixo com cinco aprendizados diferentes (S6, passo 8), em que o
+  nome curto tem de caber em menos de 30 px — um símbolo de cada um, no lugar do
+  nome, resolve.
 
 ### S9. O registro e o placar
 

@@ -45,6 +45,7 @@ class BattleHUD;
 class FaixaDaNota;
 class MolduraDoCampo;
 class PlacarDaFase;
+class GradeDoSemestre;
 class RelogioDaFase;
 class EfeitosDaBatalha;
 class AprendizadosEmCampo;
@@ -379,6 +380,8 @@ private:
     std::unique_ptr<RelogioDaFase> mRelogio;
     /// O quadro com o anuncio da fase (PlacarDaFase.h).
     std::unique_ptr<PlacarDaFase> mPlacar;
+    /// No semestre, a grade das seis provas e o caderno, no outro canto (GradeDoSemestre.h).
+    std::unique_ptr<GradeDoSemestre> mGradeDoSemestre;
 
     std::function<void()> mPendencia;
 

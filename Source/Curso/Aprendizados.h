@@ -34,6 +34,7 @@ namespace Aprendizados {
         std::string chave;     ///< "overclock": o nome na linha de comando (--aprendizados)
         std::string materia;   ///< "INF250": o codigo da materia de onde ele vem
         std::string nome;      ///< "overclock": o nome na carta
+        std::string curto;     ///< "árvore": o nome na grade do canto da luta (S8), que tem pouco lugar
         Tipo tipo = Tipo::Movimento;
         std::string linha;     ///< o que ele faz, numa frase
         /// O que cada nivel traz: o 1 e o poder; o 2 e o 3, o que eles somam.

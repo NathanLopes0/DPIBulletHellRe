@@ -25,6 +25,9 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e os tres niveis de
         CHECK(chaves.insert(d.chave).second);
         CHECK(materias.insert(d.materia).second);
         CHECK(!d.nome.empty());
+        // O nome curto cabe na celula da grade do canto da luta (GradeDoSemestre): ate 10 bytes.
+        CHECK(!d.curto.empty());
+        CHECK(d.curto.size() <= 10u);
         CHECK(!d.linha.empty());
         for (const std::string& n : d.niveis) CHECK(!n.empty());
         CHECK(Aprendizados::Da(d.id).chave == d.chave);
