@@ -340,6 +340,40 @@ TEST_CASE("Semestre: a tela diz a prova da vez e o CR ate ali") {
     CHECK(QuadroDoSemestre::EstadoDa(a, 1) == QuadroDoSemestre::Estado::DaVez);
 }
 
+TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, a materia da vez e das que vem") {
+    const Materias::Lista c = Curso();
+    Semestre::Andamento a = TresProvas(c);
+    std::vector<QuadroDoSemestre::Celula> g = QuadroDoSemestre::Grade(a, c);
+    REQUIRE(g.size() == 3u);
+    CHECK(g[0].estado == QuadroDoSemestre::Estado::DaVez);
+    CHECK(g[0].texto == "INF 1");
+    CHECK_FALSE(g[0].dificil);
+    CHECK(g[1].estado == QuadroDoSemestre::Estado::Futura);
+    CHECK(g[1].texto == "INF 2");
+    // A etapa das dificeis e no Dificil.
+    CHECK(g[2].dificil);
+
+    a.Registrar(75.5f);
+    g = QuadroDoSemestre::Grade(a, c);
+    CHECK(g[0].estado == QuadroDoSemestre::Estado::Aprovada);
+    CHECK(g[0].texto == "75.50");
+    CHECK(g[1].estado == QuadroDoSemestre::Estado::DaVez);
+    CHECK(g[1].texto == "INF 2");
+
+    // Embaixo, o caderno: o nome curto e o nivel de cada um, na ordem em que foi aprendido.
+    CHECK(QuadroDoSemestre::Anotacoes(Aprendizados::Caderno{}).empty());
+    Aprendizados::Caderno caderno;
+    caderno.Aprender(Aprendizados::Id::Snapshot);
+    caderno.Aprender(Aprendizados::Id::ArvoreDeBusca);
+    caderno.Aprender(Aprendizados::Id::ArvoreDeBusca);
+    const std::vector<QuadroDoSemestre::Anotacao> anotacoes = QuadroDoSemestre::Anotacoes(caderno);
+    REQUIRE(anotacoes.size() == 2u);
+    CHECK(anotacoes[0].nome == "snapshot");
+    CHECK(anotacoes[0].nivel == 1);
+    CHECK(anotacoes[1].nome == "árvore");
+    CHECK(anotacoes[1].nivel == 2);
+}
+
 TEST_CASE("Semestre: a tela do fim diz como ele acabou") {
     const Materias::Lista c = Curso();
 

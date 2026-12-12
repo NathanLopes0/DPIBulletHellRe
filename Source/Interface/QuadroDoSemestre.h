@@ -5,6 +5,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "../Curso/Materias.h"
 #include "../Curso/Semestre.h"
@@ -43,4 +44,22 @@ namespace QuadroDoSemestre {
 
     /// O nivel na carta e no caderno: "NOVO" no 1, "NÍVEL 2" e "NÍVEL 3" depois.
     std::string NivelDaCarta(int nivel);
+
+    // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
+
+    /// Uma das seis provas na grade: como ela esta, o que a celula diz e se e no Dificil.
+    struct Celula {
+        Estado estado = Estado::Futura;
+        std::string texto;      ///< a nota da feita ("74.34"); a materia ("INF 420") na da vez e nas outras
+        bool dificil = false;
+    };
+    /// As celulas, uma por prova, na ordem do semestre.
+    std::vector<Celula> Grade(const Semestre::Andamento& a, const Materias::Lista& materias);
+
+    /// Um aprendizado na linha de baixo da grade: o nome curto e o nivel, na ordem do caderno.
+    struct Anotacao {
+        std::string nome;
+        int nivel = 1;
+    };
+    std::vector<Anotacao> Anotacoes(const Aprendizados::Caderno& caderno);
 }

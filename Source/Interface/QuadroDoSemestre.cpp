@@ -23,6 +23,25 @@ namespace {
     }
 }
 
+std::vector<Celula> Grade(const Semestre::Andamento& a, const Materias::Lista& materias) {
+    std::vector<Celula> grade;
+    for (int prova = 0; prova < static_cast<int>(a.Provas().size()); ++prova) {
+        Celula c;
+        c.estado = EstadoDa(a, prova);
+        const bool feita = c.estado == Estado::Aprovada || c.estado == Estado::Reprovada;
+        c.texto = feita ? Boletim::Nota(a.Notas()[static_cast<size_t>(prova)]) : NomeDa(a, materias, prova);
+        c.dificil = a.Provas()[static_cast<size_t>(prova)].nivel == Dificuldade::Nivel::Dificil;
+        grade.push_back(std::move(c));
+    }
+    return grade;
+}
+
+std::vector<Anotacao> Anotacoes(const Aprendizados::Caderno& caderno) {
+    std::vector<Anotacao> anotacoes;
+    for (const auto& [id, nivel] : caderno.Itens()) anotacoes.push_back({Aprendizados::Da(id).curto, nivel});
+    return anotacoes;
+}
+
 std::string Caderno(const Aprendizados::Caderno& caderno) {
     if (caderno.Vazio()) return "Cada prova aprovada vale um aprendizado.";
     std::string linha = "Aprendizados: ";

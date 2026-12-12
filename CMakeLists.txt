@@ -321,6 +321,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/ExtrasDaPausa.h
         Source/Scenes/Battle/BarraDoVolume.cpp
         Source/Scenes/Battle/BarraDoVolume.h
+        Source/Scenes/Battle/GradeDoSemestre.cpp
+        Source/Scenes/Battle/GradeDoSemestre.h
         Source/Scenes/Battle/PlacarDaFase.cpp
         Source/Scenes/Battle/PlacarDaFase.h
         Source/Scenes/Battle/RelogioDaFase.cpp
@@ -541,6 +543,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.h
         Source/Components/DrawComponents/DrawRelogioDaFaseComponent.cpp
         Source/Components/DrawComponents/DrawRelogioDaFaseComponent.h
+        Source/Components/DrawComponents/DrawGradeDoSemestreComponent.cpp
+        Source/Components/DrawComponents/DrawGradeDoSemestreComponent.h
         Source/Components/DrawComponents/DrawQuadroComponent.cpp
         Source/Components/DrawComponents/DrawQuadroComponent.h
         Source/Components/DrawComponents/Pincel.h
