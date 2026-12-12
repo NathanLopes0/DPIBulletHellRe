@@ -112,7 +112,7 @@ void Player::LerManche(const Uint8* keyState) {
     const Vector2 daPlataforma = mCorpo->GetVelocity();
     // O piloto da simulacao nao segura o foco: a medida e a de sempre. Com --em-foco, segura - a
     // medida do fio da dupla. Sem piloto, o manche abaixo decide.
-    mFocado = GetScene()->GetGame()->ConfiguracaoDaSimulacao().emFoco;
+    mFocado = GetScene()->GetGame()->ConfiguracaoDaSimulacao().FocoDoPiloto(GetScene()->GetGame()->Quadro());
     if (mPiloto.Dirigir(*this, *mCorpo, mAndando)) {
         if (mChao) {
             mIntencao = mCorpo->GetVelocity();

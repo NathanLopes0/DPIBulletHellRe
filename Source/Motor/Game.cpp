@@ -1251,7 +1251,18 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         return false;
     }
     if (!mSemestre) mNivelAntesDoSemestre = mDificuldade;
-    mSemestre.emplace(std::move(provas));
+    // Na simulacao, o aluno pode ja comecar sabendo alguma coisa (--aprendizados): para fotografar e
+    // medir um poder sem jogar as provas antes dele.
+    Aprendizados::Caderno caderno;
+    std::string chaves = mSimulacao.aprendizados;
+    for (size_t de = 0; de < chaves.size();) {
+        const size_t ate = std::min(chaves.find(',', de), chaves.size());
+        const std::string chave = chaves.substr(de, ate - de);
+        if (const auto id = Aprendizados::DaChave(chave)) caderno.Aprender(*id);
+        else if (!chave.empty()) SDL_Log("SEMESTRE: --aprendizados: nao ha aprendizado '%s'.", chave.c_str());
+        de = ate + 1;
+    }
+    mSemestre.emplace(std::move(provas), caderno);
     mSementeDoSemestre = semente;
 
     std::string plano;

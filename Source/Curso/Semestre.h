@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "Aprendizados.h"
 #include "Materias.h"
 #include "../Aluno/Progresso.h"
 #include "../Regras/Dificuldade.h"
@@ -74,10 +75,15 @@ namespace Semestre {
     /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta.
     std::uint32_t SementeDaProva(std::uint32_t semente, int etapa);
 
-    /// O semestre em curso: as provas, as notas tiradas e a prova da vez.
+    /// A semente das cartas da escolha depois da prova 'etapa' (Aprendizados::Sortear): presa na do
+    /// semestre, como a de cada prova.
+    std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa);
+
+    /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno.
     class Andamento {
     public:
-        explicit Andamento(std::vector<Prova> provas);
+        /// 'caderno': o que o aluno ja sabe ao comecar - vazio, menos na simulacao (--aprendizados).
+        explicit Andamento(std::vector<Prova> provas, Aprendizados::Caderno caderno = {});
 
         [[nodiscard]] const std::vector<Prova>& Provas() const { return mProvas; }
         /// A prova da vez, ou nula se o semestre acabou.
@@ -103,10 +109,28 @@ namespace Semestre {
         [[nodiscard]] float CR() const;
         [[nodiscard]] const std::vector<float>& Notas() const { return mNotas; }
 
+        // ---- Os aprendizados (Aprendizados.h) ----
+
+        /// O que o aluno aprendeu no semestre, e em que nivel.
+        [[nodiscard]] const Aprendizados::Caderno& Caderno() const { return mCaderno; }
+        /// Se ha uma escolha de aprendizado por fazer: uma por prova aprovada, com o semestre ainda
+        /// andando - a ultima prova nao tem mais para onde levar o que se aprendeu (D8).
+        [[nodiscard]] bool EscolhaPendente() const;
+        /// A prova que deu a escolha pendente (a ultima feita), ou nula sem escolha pendente.
+        [[nodiscard]] const Prova* ProvaDaEscolha() const;
+        /// O aluno escolheu 'id' na escolha pendente: ele o aprende, ou sobe um nivel dele. Sem escolha
+        /// pendente, nada muda.
+        void Escolher(Aprendizados::Id id);
+        /// A escolha pendente nao tinha carta (o aluno ja tem tudo no maximo): passa sem nada.
+        void PularEscolha();
+
     private:
         std::vector<Prova> mProvas;
         std::vector<float> mNotas;
         bool mReprovou = false;
         bool mTrancado = false;
+        Aprendizados::Caderno mCaderno;
+        /// As escolhas feitas ou puladas: uma por prova aprovada.
+        int mEscolhas = 0;
     };
 }

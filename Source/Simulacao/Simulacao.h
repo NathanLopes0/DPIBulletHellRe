@@ -50,6 +50,8 @@ namespace Simulacao {
         std::string atividades;       ///< --atividades "virada,podio": com --candidatos, as horas que o aluno ja tem
         bool dificil = false;         ///< --dificil; sem ele, Normal
         bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
+        std::string aprendizados;     ///< --aprendizados "overclock,arvore,arvore": com --semestre, o que o aluno ja
+                                      ///< sabe ao comecar (Aprendizados::DaChave); cada repeticao sobe um nivel
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")
         std::string tutorial;         ///< --tutorial solo|dupla|os-dois: as partes do tutorial (INF 191); sem
                                       ///< ele, em dupla, as duas, e sozinho, a de sempre
@@ -65,6 +67,10 @@ namespace Simulacao {
         Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|caca
         bool atira = false;           ///< --atira: atira sempre que pode
         bool emFoco = false;          ///< --em-foco: segura o foco; na dupla, de onde o fio aparece
+        /// --foco-em-ciclos 1.2,0.8: o piloto segura o foco 1,2 s e solta 0,8 s, sem parar - o overclock
+        /// carrega e arranca. Zero: o foco e o do --em-foco.
+        float focoSegurado = 0.0f;
+        float focoSolto = 0.0f;
         bool poder = false;           ///< --poder: no TCC, o orientador solta o poder quando ele serve
 
         // ---- O relatorio ----
@@ -93,6 +99,10 @@ namespace Simulacao {
 
         /// Algum parametro de simulacao veio? So para o log de quem abriu o jogo.
         [[nodiscard]] bool Ativa() const;
+
+        /// Se o piloto segura o foco no quadro 'quadro': o --em-foco sempre, ou o ciclo do
+        /// --foco-em-ciclos.
+        [[nodiscard]] bool FocoDoPiloto(int quadro) const;
     };
 
     /// Le a linha de comando. O que nao e daqui e ignorado (Gabinete::Ler le o resto); o que e daqui

@@ -36,4 +36,11 @@ namespace QuadroDoSemestre {
 
     /// "1 aprovação", "3 aprovações".
     std::string Aprovacoes(int n);
+
+    /// A linha dos aprendizados: "Aprendizados: overclock, árvore de busca (nível 2)."; sem nenhum,
+    /// o que se ganha.
+    std::string Caderno(const Aprendizados::Caderno& caderno);
+
+    /// O nivel na carta e no caderno: "NOVO" no 1, "NÍVEL 2" e "NÍVEL 3" depois.
+    std::string NivelDaCarta(int nivel);
 }

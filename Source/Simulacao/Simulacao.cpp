@@ -51,7 +51,16 @@ namespace Simulacao {
         return !batalha.empty() || semente || variacao || passo > 0.0f || piloto != Piloto::Nenhum ||
                atira || emFoco || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
-               !estado.empty() || ajuste >= 0 || !tutorial.empty() || semestre;
+               !estado.empty() || ajuste >= 0 || !tutorial.empty() || semestre || !aprendizados.empty() ||
+               focoSegurado > 0.0f;
+    }
+
+    bool Configuracao::FocoDoPiloto(const int quadro) const {
+        if (emFoco) return true;
+        if (focoSegurado <= 0.0f) return false;
+        // Sem --passo, o relogio de verdade anda uns 60 quadros por segundo.
+        const float segundos = static_cast<float>(quadro) * (passo > 0.0f ? passo : 1.0f / 60.0f);
+        return std::fmod(segundos, focoSegurado + std::max(0.0f, focoSolto)) < focoSegurado;
     }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
@@ -247,6 +256,18 @@ namespace Simulacao {
             else if (a == "--fotos-em") { valor(c.pastaDasFotos); }
             else if (a == "--dificil") { c.dificil = true; }
             else if (a == "--semestre") { c.semestre = true; }
+            else if (a == "--aprendizados") { valor(c.aprendizados); }
+            else if (a == "--foco-em-ciclos") {
+                if (!valor(v)) continue;
+                float segurado = 0.0f;
+                float solto = 0.0f;
+                if (std::sscanf(v.c_str(), "%f,%f", &segurado, &solto) == 2 && segurado > 0.0f && solto > 0.0f) {
+                    c.focoSegurado = segurado;
+                    c.focoSolto = solto;
+                } else {
+                    problema(a + " precisa de dois tempos positivos, como 1.2,0.8");
+                }
+            }
             else if (a == "--natal") { c.natal = true; }
             else if (a == "--sem-natal") { c.natal = false; }
             else if (a == "--ajuste") {

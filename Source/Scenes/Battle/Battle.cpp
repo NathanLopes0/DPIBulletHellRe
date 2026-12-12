@@ -12,6 +12,7 @@
 #include <random>
 
 #include "BattleHUD.h"
+#include "AprendizadosEmCampo.h"
 #include "DesenhoSobreOsAlunos.h"
 #include "EfeitosDaBatalha.h"
 #include "FaixaDaNota.h"
@@ -189,6 +190,14 @@ void Battle::Load() {
     mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
     mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds(),
                                               mGame->EmSemestre());
+    // O que o aluno aprendeu no semestre vale na luta (AprendizadosEmCampo.h): so no semestre, e so
+    // com algum aprendizado - fora dele, nada disto nasce (requisitos-semestre.md, P1).
+    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
+        andamento && !andamento->Caderno().Vazio() && !mJogadores.empty() && mJogadores[0]) {
+        auto aprendizados = std::make_unique<AprendizadosEmCampo>(*this, *mJogadores[0], andamento->Caderno());
+        mAprendizados = aprendizados.get();
+        mOuvintes.push_back(std::move(aprendizados));
+    }
 
     // Tocando desde o Load, ela comecava por cima de uma tela parada.
 
@@ -677,6 +686,8 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
         if (mAoCapturar) mAoCapturar(aluno);
         return;
     }
+    // O snapshot do semestre desfaz o acerto: a VM restaura, e a nota fica (AprendizadosEmCampo.h).
+    if (mAprendizados && mAprendizados->DesfazerOAcerto(aluno)) return;
     const float perda = mConta.Descer(multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });

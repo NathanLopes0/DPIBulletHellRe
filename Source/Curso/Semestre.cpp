@@ -212,7 +212,12 @@ std::uint32_t SementeDaProva(const std::uint32_t semente, const int etapa) {
     return Variacao::Misturar(semente, Variacao::Rotulo("semestre, prova " + std::to_string(etapa)));
 }
 
-Andamento::Andamento(std::vector<Prova> provas) : mProvas(std::move(provas)) {}
+std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa) {
+    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa)));
+}
+
+Andamento::Andamento(std::vector<Prova> provas, Aprendizados::Caderno caderno)
+    : mProvas(std::move(provas)), mCaderno(std::move(caderno)) {}
 
 const Prova* Andamento::Atual() const {
     return Acabou() ? nullptr : &mProvas[mNotas.size()];
@@ -247,6 +252,24 @@ float Andamento::CR() const {
     float soma = 0.0f;
     for (const float n : mNotas) soma += n;
     return soma / static_cast<float>(mNotas.size());
+}
+
+bool Andamento::EscolhaPendente() const {
+    return !Acabou() && mEscolhas < Aprovadas();
+}
+
+const Prova* Andamento::ProvaDaEscolha() const {
+    return EscolhaPendente() ? &mProvas[mNotas.size() - 1] : nullptr;
+}
+
+void Andamento::Escolher(const Aprendizados::Id id) {
+    if (!EscolhaPendente()) return;
+    mCaderno.Aprender(id);
+    ++mEscolhas;
+}
+
+void Andamento::PularEscolha() {
+    if (EscolhaPendente()) ++mEscolhas;
 }
 
 }

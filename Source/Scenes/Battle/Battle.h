@@ -47,6 +47,7 @@ class MolduraDoCampo;
 class PlacarDaFase;
 class RelogioDaFase;
 class EfeitosDaBatalha;
+class AprendizadosEmCampo;
 class DesenhoSobreOsAlunos;
 class MedidorDaDupla;
 class MomentosDaDupla;
@@ -348,6 +349,8 @@ private:
     // ---- Quem ouve a batalha (OuvinteDaBatalha) ----
 
     std::vector<std::unique_ptr<OuvinteDaBatalha>> mOuvintes;
+    /// Os aprendizados do semestre (um dos ouvintes): so no semestre e com algum; nulo fora dele.
+    AprendizadosEmCampo* mAprendizados = nullptr;
 
     /// Anuncia a todos os ouvintes, na ordem em que entraram:
     /// Avisar([&](OuvinteDaBatalha& o) { o.AoLimparFase(*this); }).

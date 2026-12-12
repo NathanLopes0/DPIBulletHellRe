@@ -187,6 +187,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/FestaDaMatricula.h
         Source/Curso/Revelacao.cpp
         Source/Curso/Revelacao.h
+        Source/Curso/Aprendizados.cpp
+        Source/Curso/Aprendizados.h
         Source/Curso/Semestre.cpp
         Source/Curso/Semestre.h
         Source/Curso/SemestreArquivo.cpp
@@ -304,6 +306,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/DevolutivaDaBatalha.h
         Source/Scenes/Battle/EfeitosDaBatalha.cpp
         Source/Scenes/Battle/EfeitosDaBatalha.h
+        Source/Scenes/Battle/AprendizadosEmCampo.cpp
+        Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/FaixaDaNota.cpp
         Source/Scenes/Battle/FaixaDaNota.h
         Source/Scenes/Battle/MolduraDoCampo.cpp
@@ -773,6 +777,7 @@ add_executable(dpi_tests
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
+        tests/test_aprendizados.cpp
         tests/test_mencoes.cpp
         tests/test_mural.cpp
         tests/test_resultado.cpp
@@ -869,6 +874,7 @@ add_executable(dpi_tests
         Source/Curso/MapaDaGrade.cpp
         Source/Curso/FestaDaMatricula.cpp
         Source/Curso/Revelacao.cpp
+        Source/Curso/Aprendizados.cpp
         Source/Curso/Semestre.cpp
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp

@@ -198,6 +198,23 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
     }
 }
 
+TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        CAPTURE(d.chave);
+        const auto m = std::find_if(materias.materias.begin(), materias.materias.end(),
+                                    [&d](const auto& x) { return x.codigo == d.materia; });
+        REQUIRE(m != materias.materias.end());
+        const int indice = static_cast<int>(m - materias.materias.begin());
+        // A carta da materia (a primeira da escolha, D8) so sai se o semestre pode sortea-la.
+        const bool noSemestre = std::any_of(r.grupos.begin(), r.grupos.end(), [indice](const auto& g) {
+            return std::find(g.materias.begin(), g.materias.end(), indice) != g.materias.end();
+        });
+        CHECK(noSemestre);
+    }
+}
+
 TEST_CASE("Dados: Assets/Paths/formas.json nao tem problema nenhum") {
     const auto r = PathShapes::LerFormas(LerArquivo("Paths/formas.json"));
     CHECK_MESSAGE(r.problemas.empty(), "problemas em formas.json:" << Juntar(r.problemas));
