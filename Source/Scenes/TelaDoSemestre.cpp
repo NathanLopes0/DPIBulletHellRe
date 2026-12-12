@@ -80,12 +80,15 @@ void TelaDoSemestre::Load() {
         CriarCartao(k, x, yDosCartoes);
     }
 
+    // O que o aluno ja aprendeu, que vai com ele para a proxima (Curso/Aprendizados.h).
+    Texto(QuadroDoSemestre::Caderno(a->Caderno()), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
+
     // As tres primeiras aquecem; as tres ultimas sobem (requisitos-semestre.md, D3 e D4).
     if (!a->Acabou()) {
-        Texto("Reprovar numa matéria encerra o semestre.", meio, altura * 0.72f, 22, 900)->SetColor(kApagado);
+        Texto("Reprovar numa matéria encerra o semestre.", meio, altura * 0.76f, 22, 900)->SetColor(kApagado);
     }
 
-    mAviso = Texto(" ", meio, altura * 0.79f, 24, 1000);
+    mAviso = Texto(" ", meio, altura * 0.815f, 24, 1000);
     mAviso->SetColor(kVermelho);
     mRodape = Texto(" ", meio, altura * 0.89f, 22, static_cast<int>(largura * 0.96f));
     MostrarRodape();

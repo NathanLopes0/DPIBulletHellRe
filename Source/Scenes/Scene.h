@@ -34,7 +34,8 @@ public:
         TrocaDeAlunos,
         EscolhaDoOrientador,
         Battle,
-        Semestre   ///< o Modo Semestre entre as provas, e o fim dele (TelaDoSemestre)
+        Semestre,   ///< o Modo Semestre entre as provas, e o fim dele (TelaDoSemestre)
+        Aprendizado ///< a escolha do aprendizado depois de cada prova aprovada (EscolhaDoAprendizado)
     };
 
     explicit Scene(Game* game, SceneType sceneType);

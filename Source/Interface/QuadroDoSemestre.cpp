@@ -23,6 +23,23 @@ namespace {
     }
 }
 
+std::string Caderno(const Aprendizados::Caderno& caderno) {
+    if (caderno.Vazio()) return "Cada prova aprovada vale um aprendizado.";
+    std::string linha = "Aprendizados: ";
+    bool primeiro = true;
+    for (const auto& [id, nivel] : caderno.Itens()) {
+        if (!primeiro) linha += ", ";
+        primeiro = false;
+        linha += Aprendizados::Da(id).nome;
+        if (nivel > 1) linha += " (nível " + std::to_string(nivel) + ")";
+    }
+    return linha + ".";
+}
+
+std::string NivelDaCarta(const int nivel) {
+    return nivel <= 1 ? "NOVO" : "NÍVEL " + std::to_string(nivel);
+}
+
 std::string Aprovacoes(const int n) {
     return std::to_string(n) + (n == 1 ? " aprovação" : " aprovações");
 }

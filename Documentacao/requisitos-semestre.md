@@ -99,14 +99,15 @@ o andamento (D5, D7).
   embaixo, para quem não separa as cores — e o Botão 1 leva à próxima. A batalha
   da prova usa o nível da etapa, sem orientador e sem o ajuste das reprovações,
   com uma semente por prova (`Semestre::SementeDaProva`); o painel do fim dela só
-  tem **Continuar**, que volta à tela do semestre. A escolha do aprendizado (S4)
-  entra entre as duas no passo 3.
+  tem **Continuar**, que volta à tela do semestre — depois de uma aprovada,
+  passando antes pela escolha do aprendizado (S4, `Game::SeguirNoSemestre`).
 - **Trancar**: na pausa da prova, as opções são **Continuar** e **Trancar o
   semestre** (recomeçar a fase seria a segunda chance que D5 não dá); na tela do
   semestre, o Botão 2 apertado duas vezes em 3 segundos. O semestre trancado
   acaba com as notas que tinha, e a prova do meio não conta.
 - **O fim**: a mesma tela, com o título do fim (concluído, trancado ou "fim do
-  semestre"), as notas e o CR. Os aprendizados juntados entram nela com o S3.
+  semestre"), as notas, o CR e a linha dos aprendizados juntados (a mesma das
+  telas entre as provas).
 - **O curso intacto (D11)**: a prova do semestre não grava nada na ficha (nota,
   recorde, horas, menções, rival, capelo), nunca é a prova da semana e não entra
   no `tentativas.csv` — este, até ganhar a coluna que separa as provas do
@@ -117,20 +118,30 @@ o andamento (D5, D7).
   jogo fecha no fim do semestre com a linha `SEMESTRE provas=… aprovadas=… cr=…
   concluido=… trancado=…` (`build-e-testes.md`).
 
-### S3. Os aprendizados: o motor dos poderes do aluno
+### S3. Os aprendizados: o motor dos poderes do aluno — *feito no passo 3, com três do catálogo*
 
-O coração do modo. O molde vem da INF 216: hoje os poderes do aluno moram
-dentro do chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
+O coração do modo. O molde vem da INF 216: os poderes do aluno moram dentro do
+chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 
-- Eles viram um colaborador da batalha, que vale em qualquer luta: o que o aluno
-  tem fica em `Player` (o que ele aprendeu e em que nível), e os ganchos ficam
-  onde as coisas acontecem — o tiro que sai (`Player::Atirar`, `DispararExtra`),
-  o tiro que voa (`PlayerProjectile`), o andar e o foco
-  (`Player::VelocidadeDeAndar`, o impulso), o acerto sofrido (`Colisoes`, as
-  regras da batalha).
-- O Ferreira passa a usar o mesmo motor na prova 7 dele, e ela não muda (P1).
-  Os sete poderes de lá (tiro duplo, leque, escudo, teleguiado, ricochete,
-  gigante e drone) continuam só nela: o semestre usa o motor, e não o conteúdo.
+- **O que é regra** (`Source/Curso/Aprendizados.h`, puro e testado): o catálogo,
+  o caderno do aluno (o que ele aprendeu e em que nível, D9), o sorteio das
+  cartas de S4 e as contas de cada poder — o clock do *overclock*, os passos da
+  busca, as esperas da VM. O caderno mora no `Semestre::Andamento`, e não no
+  `Player`: ele é do semestre, e a batalha o recebe pronto.
+- **Quem joga** (`Source/Scenes/Battle/AprendizadosEmCampo.h`): um colaborador
+  da batalha (um `OuvinteDaBatalha`), criado só no semestre e só com o caderno
+  cheio. Ele usa os ganchos que já existiam — o foco (`Player::Focado`), o
+  impulso (`Player::Impulsionar`), a proteção (`Player::Proteger`), o tiro a mais
+  (`Player::DispararExtra`) e as Dúvidas no ar, que ele vira a cada quadro, no
+  molde do Ferreira — e um novo: `Battle::AlunoAcertado` pergunta a ele antes de
+  tirar a nota, e o *snapshot* desfaz o acerto ali. Fora do semestre nada muda:
+  as batalhas da linha de base ficam idênticas.
+- Os efeitos são de traço, ponto e texto (V9), numa camada de linhas embaixo dos
+  tiros e do aluno.
+- **Ficou para depois**: o Ferreira passar para o mesmo motor. O semestre não
+  precisa disso, e a mudança mexeria na prova 7 dele (P1); os sete poderes de lá
+  (tiro duplo, leque, escudo, teleguiado, ricochete, gigante e drone) continuam
+  só nela.
 - Os ganchos de que o catálogo (seção 5) precisa: o tiro que sai e o que voa; o
   foco (segurar, soltar, dois toques); o raspão; o acerto que viria (para
   desfazê-lo, ou para segurar o tiro antes); o tiro derrubado; o professor
@@ -139,18 +150,26 @@ dentro do chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   rastro (`Player::LigarRastro`), o guiar dos agentes (`Poder::Guiar`, na árvore
   de busca) e o raspão (`Raspao.h`, no plantão de dúvidas).
 
-### S4. A escolha: um de três
+### S4. A escolha: um de três — *feito no passo 3*
 
-- A tela entre as provas: três cartas, cada uma com nome, efeito e uma **prévia
-  animada** — a mesma ideia da escolha do orientador (`Poder::Previa`, o poder
-  em miniatura, em pontos e traços).
-- O sorteio das três (puro, testável): uma da matéria que acabou de ser
-  aprovada e duas do resto do catálogo, de tipos diferentes da primeira quando
-  der (tiro, defesa, movimento, campo), sem repetir o que o aluno já tem no nível
-  máximo.
-- Escolher é um momento: a carta voa até o aluno, e o símbolo da matéria gira em
-  volta dele por um instante (V5 e V6, seção 5.1).
-- No gabinete, a escolha tem tempo (D13).
+- A tela (`EscolhaDoAprendizado`), depois do resultado de cada prova aprovada,
+  menos a última: três cartas no molde das do orientador, cada uma com o tipo, o
+  nível que o aluno terá (`NOVO`, `NÍVEL 2`, `NÍVEL 3`), o nome, a matéria e o
+  professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
+  poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
+  passo, o que ele faz e o que o nível traz. O manche escolhe e o Botão 1 aprende.
+- O sorteio das três (`Aprendizados::Sortear`, puro e testado): primeiro a da
+  matéria que acabou de ser aprovada, quando ela tem um aprendizado fora do
+  máximo (a carta vem com a moldura azul clara e "da matéria em que você
+  passou"); depois as do resto do catálogo, de tipos que ainda não saíram quando
+  der, nunca as do nível máximo. A semente sai da do semestre e da prova
+  (`Semestre::SementeDaEscolha`): o mesmo semestre, as mesmas cartas. Sem carta
+  nenhuma (tudo no máximo), a escolha é pulada.
+- Escolher é um momento: a carta escolhida pisca, as outras apagam, o carimbo
+  `APRENDIDO!` (ou `NÍVEL 2!`) cai no campo dela, e a tela do semestre vem depois.
+- **Ficou para depois**: a carta voando até o aluno e o símbolo da matéria
+  girando em volta dele (V5 e V6, seção 5.1); e o tempo da escolha no gabinete
+  (D13) — por enquanto, a ociosidade de sempre encerra o semestre largado ali.
 
 ### S5. O especial do Botão 3
 
@@ -317,9 +336,9 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 - **Se vê**: enquanto ele foca, uma onda quadrada embaixo dele acelera, com o
   mostrador `4 GHz`. No arranque, o aluno fica branco de quente, o ar em volta
   treme (linhas onduladas subindo), e o rastro é a própria onda quadrada.
-- **Níveis**: 2: no arranque, as Dúvidas saem em cada borda do clock, e a
-  cadência dobra. 3: no primeiro ciclo do arranque o aluno atravessa os tiros, e
-  o rastro vira cópias dele em fila, como as instruções no pipeline.
+- **Níveis**: 2: no arranque, sai uma Dúvida a mais em cada borda do clock. 3: no
+  primeiro ciclo do arranque o aluno atravessa os tiros, e o rastro vira cópias
+  dele em fila, como as instruções no pipeline.
 
 #### INF 220 · Thiago: `SELECT`
 
@@ -442,8 +461,9 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
   lembrar onde ele está.
 - **Se vê**: o *snapshot* é o aluno em contorno dentro de uma janela de VM (a
   moldura com a barra de título `aluno · snapshot 3`), parada no campo. A
-  restauração puxa o aluno de volta pelo rastro, com uma barra de progresso
-  `restaurando... 100%`, e a nota sobe de volta na barra.
+  restauração puxa o aluno de volta pelo rastro, em verde; a barra de título vira
+  a de progresso e o título diz `restaurando... 100%`. A nota nem chega a cair, e
+  o aluno chega com meio segundo sem levar tiro.
 - **Níveis**: 2: os doze segundos viram oito. 3: a restauração dá um *reboot*:
   uma onda pequena em volta do *snapshot* apaga os tiros que estiverem lá quando o
   aluno chega.
