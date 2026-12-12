@@ -409,7 +409,8 @@ namespace Aprendizados {
                 if (reboot > 0.0f && reboot < 1.0f) Circulo(q, Marca::Efeito, sx, sy, 0.13f * reboot, 16);
             }
 
-            // A janela da VM, com o aluno em contorno dentro, enquanto o snapshot existe.
+            // A janela da VM, com o aluno em contorno dentro, enquanto o snapshot existe. Restaurando,
+            // a barra de titulo enche, como a de progresso, e o titulo diz quanto - como na batalha.
             if (t >= kTirou && t < kChegou) {
                 const float w = 0.075f;
                 const float topo = sy - 0.09f;
@@ -420,13 +421,16 @@ namespace Aprendizados {
                 Tracar(q, Marca::Efeito, sx - w, baixo, sx - w, topo);
                 Tracar(q, Marca::Efeito, sx - w, topo + 0.025f, sx + w, topo + 0.025f);
                 q.pontos.push_back({Marca::Apagado, sx, sy});
-                q.rotulos.push_back({"snapshot " + std::to_string(nivel), sx, topo - 0.04f});
-            }
-            if (t >= kAcerto && t < kChegou) {
-                // A barra de progresso da restauracao, embaixo da janela.
-                const float p = Fase(t, kAcerto, kChegou);
-                Tracar(q, Marca::Efeito, sx - 0.07f, sy + 0.1f, sx - 0.07f + 0.14f * p, sy + 0.1f);
-                q.rotulos.push_back({"restaurando... " + std::to_string(static_cast<int>(p * 100.0f)) + "%", sx, sy + 0.15f});
+                if (t >= kAcerto) {
+                    const float p = Fase(t, kAcerto, kChegou);
+                    for (int k = 1; k <= 3; ++k) {
+                        const float y = topo + 0.00625f * static_cast<float>(k);
+                        Tracar(q, Marca::Efeito, sx - w, y, sx - w + 2.0f * w * p, y);
+                    }
+                    q.rotulos.push_back({"restaurando... " + std::to_string(static_cast<int>(p * 100.0f)) + "%", sx, topo - 0.04f});
+                } else {
+                    q.rotulos.push_back({"snapshot 1", sx, topo - 0.04f});
+                }
             } else if (t >= kChegou && t < kChegou + 0.8f) {
                 q.rotulos.push_back({"restaurado", sx, sy - 0.14f});
             }

@@ -157,7 +157,7 @@ void TelaDoResultado::Avancar(const float deltaTime) {
         const bool piloto = mJogo.ConfiguracaoDaSimulacao().piloto != Simulacao::Piloto::Nenhum;
         if (!mSeguiu && (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo) || (piloto && mTempo >= kEsperaNaSimulacao))) {
             mSeguiu = true;
-            mJogo.RequestSceneChange(Scene::SceneType::Semestre);
+            mJogo.SeguirNoSemestre();
         }
         return;
     }
@@ -181,9 +181,10 @@ void TelaDoResultado::Processar(const Uint8* keyState) {
 }
 
 void TelaDoResultado::Escolher() {
-    // No semestre, a nota ja esta no andamento dele (Game::RegistrarNotaDoSemestre).
+    // No semestre, a nota ja esta no andamento dele (Game::RegistrarNotaDoSemestre); a aprovada
+    // ainda passa pela escolha do aprendizado.
     if (mJogo.EmSemestre()) {
-        mJogo.RequestSceneChange(Scene::SceneType::Semestre);
+        mJogo.SeguirNoSemestre();
         return;
     }
     // A nota ja esta na ficha e a tentativa ja esta nos dados (Battle::EncerrarBatalha).

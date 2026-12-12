@@ -130,6 +130,14 @@ public:
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
     /// para a ficha (D11).
     void RegistrarNotaDoSemestre(float nota);
+    /// As cartas da escolha pendente (Aprendizados::Sortear), sorteadas pela semente do semestre e
+    /// pela prova; nenhuma sem escolha pendente.
+    [[nodiscard]] std::vector<Aprendizados::Carta> CartasDoSemestre() const;
+    /// O aluno aprendeu 'id' na escolha pendente (Semestre::Andamento::Escolher).
+    void AprenderNoSemestre(Aprendizados::Id id);
+    /// Depois do resultado de uma prova: a escolha do aprendizado, se ha uma e carta para ela (sem
+    /// carta, tudo no nivel maximo, ela e pulada); senao, a tela do semestre.
+    void SeguirNoSemestre();
     /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
     void TrancarSemestre();
     /// Sai do semestre, acabado ou nao: o nivel de antes volta.

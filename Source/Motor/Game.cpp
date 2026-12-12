@@ -38,6 +38,7 @@
 #include "../Scenes/EscolhaDoOrientador.h"
 #include "../Scenes/EscolhaDaDificuldade.h"
 #include "../Scenes/TelaDoSemestre.h"
+#include "../Scenes/EscolhaDoAprendizado.h"
 #include "../Curso/SemestreArquivo.h"
 #include "../Regras/Variacao.h"
 #include "../Scenes/Battle/Battle.h"
@@ -794,6 +795,9 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
         case Scene::SceneType::Semestre:
             mScene = std::make_unique<TelaDoSemestre>(this);
             break;
+        case Scene::SceneType::Aprendizado:
+            mScene = std::make_unique<EscolhaDoAprendizado>(this);
+            break;
         default:
             mScene = std::make_unique<MainMenu>(this);
             break;
@@ -1299,6 +1303,32 @@ void Game::RegistrarNotaDoSemestre(const float nota) {
             mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
 
     SairSeOSemestreAcabou();
+}
+
+std::vector<Aprendizados::Carta> Game::CartasDoSemestre() const {
+    if (!mSemestre || !mSemestre->EscolhaPendente()) return {};
+    const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
+    const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
+    return Aprendizados::Sortear(mSemestre->Caderno(), codigo,
+                                 Semestre::SementeDaEscolha(mSementeDoSemestre, mSemestre->Feitas() - 1));
+}
+
+void Game::AprenderNoSemestre(const Aprendizados::Id id) {
+    if (!mSemestre || !mSemestre->EscolhaPendente()) return;
+    mSemestre->Escolher(id);
+    SDL_Log("SEMESTRE: aprendeu %s (nivel %d)", Aprendizados::Da(id).chave.c_str(), mSemestre->Caderno().Nivel(id));
+}
+
+void Game::SeguirNoSemestre() {
+    if (mSemestre && mSemestre->EscolhaPendente()) {
+        if (!CartasDoSemestre().empty()) {
+            RequestSceneChange(Scene::SceneType::Aprendizado);
+            return;
+        }
+        // Tudo no nivel maximo: nao ha o que escolher, e o semestre segue.
+        mSemestre->PularEscolha();
+    }
+    RequestSceneChange(Scene::SceneType::Semestre);
 }
 
 void Game::TrancarSemestre() {

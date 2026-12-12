@@ -271,6 +271,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/EscolhaDaDificuldade.h
         Source/Scenes/TelaDoSemestre.cpp
         Source/Scenes/TelaDoSemestre.h
+        Source/Scenes/EscolhaDoAprendizado.cpp
+        Source/Scenes/EscolhaDoAprendizado.h
         Source/Actors/Orientador/Orientador.cpp
         Source/Actors/Orientador/PoderEmCampo.cpp
         Source/Actors/Orientador/PoderEmCampo.h
