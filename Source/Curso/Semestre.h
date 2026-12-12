@@ -1,0 +1,102 @@
+//
+// O Modo Semestre: quem o abre, o plano das seis provas e o andamento.
+//
+
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "Materias.h"
+#include "../Aluno/Progresso.h"
+#include "../Regras/Dificuldade.h"
+
+/// Seis materias seguidas, quase um roguelike: as tres primeiras para aquecer, as tres ultimas
+/// subindo rapido, e um aprendizado escolhido depois de cada aprovacao
+/// (Documentacao/requisitos-semestre.md). Aqui mora o que e regra - quem abre o modo, as provas do
+/// semestre e o andamento dele -; quem joga, mostra e grava e o resto do jogo. Nao conhece Game,
+/// Scene nem SDL.
+namespace Semestre {
+
+    /// O modo abre para quem ja passou numa materia secreta (a INF 216), sozinho ou em dupla, em
+    /// qualquer nivel (D1): e o recorde que conta, e nao a ultima nota.
+    bool Liberado(const Materias::Lista& materias, const Progresso& progresso);
+
+    /// O maior agravante de uma etapa: as tres ultimas tem o 1, o 2 e o 3 (D4).
+    constexpr int kMaiorAgravante = 3;
+
+    /// Um grupo de Assets/semestre.json: os indices das materias (Materias::Lista), da mais facil
+    /// para a mais dificil.
+    struct Grupo {
+        std::string nome;
+        std::vector<int> materias;
+    };
+
+    /// Uma etapa do semestre: de que grupo sai a materia, em que nivel ela e jogada e com que
+    /// agravante (0: a prova de sempre).
+    struct Etapa {
+        std::string grupo;
+        Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
+        int agravante = 0;
+    };
+
+    /// Assets/semestre.json lido.
+    struct Regras {
+        std::vector<Grupo> grupos;
+        std::vector<Etapa> etapas;
+        /// Frases prontas dizendo o que esta errado. Com alguma, nao ha semestre (Plano e vazio).
+        std::vector<std::string> problemas;
+
+        /// O grupo de nome 'nome', ou nulo.
+        [[nodiscard]] const Grupo* GrupoDe(const std::string& nome) const;
+    };
+
+    /// Le o texto de Assets/semestre.json. Toda materia citada tem de existir em 'materias' e ter
+    /// uma batalha que se joga sem mais nada: com chefe, sem orientador (o TCC) e fora do tutorial.
+    /// E as etapas tem de caber: ha sempre um plano em que nenhuma materia se repete. Nunca lanca.
+    Regras LerRegras(const std::string& texto, const Materias::Lista& materias);
+
+    /// Uma prova do semestre.
+    struct Prova {
+        int materia = -1;   ///< o indice em Materias::Lista
+        Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
+        int agravante = 0;
+    };
+
+    /// As provas do semestre da semente 'semente', uma por etapa: a materia sorteada do grupo da
+    /// etapa, sem repetir nenhuma no semestre. Nas etapas seguidas do mesmo grupo, as sorteadas vao
+    /// na ordem do grupo, da mais facil para a mais dificil - a dificuldade sobe ate nas tres
+    /// primeiras. A mesma semente da sempre o mesmo semestre. Vazio se as regras tem problema.
+    std::vector<Prova> Plano(const Regras& regras, std::uint32_t semente);
+
+    /// O semestre em curso: as provas, as notas tiradas e a prova da vez.
+    class Andamento {
+    public:
+        explicit Andamento(std::vector<Prova> provas);
+
+        [[nodiscard]] const std::vector<Prova>& Provas() const { return mProvas; }
+        /// A prova da vez, ou nula se o semestre acabou.
+        [[nodiscard]] const Prova* Atual() const;
+        /// Quantas provas o aluno ja fez: a da vez e a deste indice.
+        [[nodiscard]] int Feitas() const { return static_cast<int>(mNotas.size()); }
+
+        /// A nota da prova da vez. Reprovar encerra o semestre (D5). Depois do fim, nada muda.
+        void Registrar(float nota);
+
+        /// Reprovou numa prova, ou fez todas.
+        [[nodiscard]] bool Acabou() const;
+        /// Passou em todas.
+        [[nodiscard]] bool Concluido() const;
+        [[nodiscard]] int Aprovadas() const;
+        /// O coeficiente de rendimento: a media das notas tiradas, a da reprovada inclusive (D7).
+        /// Zero sem nenhuma.
+        [[nodiscard]] float CR() const;
+        [[nodiscard]] const std::vector<float>& Notas() const { return mNotas; }
+
+    private:
+        std::vector<Prova> mProvas;
+        std::vector<float> mNotas;
+        bool mReprovou = false;
+    };
+}

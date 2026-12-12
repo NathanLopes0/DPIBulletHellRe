@@ -1,0 +1,31 @@
+{
+  // O Modo Semestre (Documentacao/requisitos-semestre.md): seis provas seguidas, para quem ja
+  // passou na materia secreta.
+
+  // Os grupos, cada um da materia mais facil para a mais dificil - a ordem pela linha de base de
+  // 12/12/2026, sozinho, no Normal (requisitos-semestre.md, secao 6). Fora: o TCC (pede orientador),
+  // a INF 216 (a secreta) e a INF 191 (o tutorial).
+  "grupos": {
+    // Thiago 88,2 | Salles 85,1 | Arroyo 82,7 | Vladimir 82,5 | Lucas 82,2 | Ricardo 81,1
+    "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
+    // Luizinho 77,1 | Andre 74,5 | Vitor 72,4 | Julio 67,1
+    "medias": ["INF340", "INF110", "INF310", "INF420"],
+    // Daniel 75,5 (o Dificil dele e dos mais baixos, 30,9) | Maria Lucia 63,3 | Goulart 63,2
+    "dificeis": ["INF425", "INF221", "INF451"],
+    // Michel 35,0 | Sabrina 4,0
+    "optativas": ["INF429", "INF491"]
+  },
+
+  // As seis etapas, na ordem do semestre. "nivel": "normal" (o padrao) ou "dificil". "agravante":
+  // de 0 (a prova de sempre, o padrao) a 3 - as mecanicas a mais das ultimas etapas (S7), que ainda
+  // nao existem: ate existirem, a etapa vale so pelo nivel. Tres etapas seguidas do mesmo grupo
+  // sorteiam tres materias diferentes e as jogam na ordem do grupo.
+  "etapas": [
+    { "grupo": "faceis" },
+    { "grupo": "faceis" },
+    { "grupo": "faceis" },
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 1 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2 },
+    { "grupo": "optativas", "nivel": "dificil", "agravante": 3 }
+  ]
+}

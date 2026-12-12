@@ -185,6 +185,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/FestaDaMatricula.h
         Source/Curso/Revelacao.cpp
         Source/Curso/Revelacao.h
+        Source/Curso/Semestre.cpp
+        Source/Curso/Semestre.h
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
@@ -764,6 +766,7 @@ add_executable(dpi_tests
         tests/test_mapa_da_grade.cpp
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
+        tests/test_semestre.cpp
         tests/test_mencoes.cpp
         tests/test_mural.cpp
         tests/test_resultado.cpp
@@ -858,6 +861,7 @@ add_executable(dpi_tests
         Source/Curso/MapaDaGrade.cpp
         Source/Curso/FestaDaMatricula.cpp
         Source/Curso/Revelacao.cpp
+        Source/Curso/Semestre.cpp
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h

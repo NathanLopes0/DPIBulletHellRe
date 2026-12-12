@@ -17,6 +17,7 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 | `Assets/Attacks/<professor>/regras.json` | o que cada projétil daquele professor faz depois de criado |
 | `Assets/Attacks/<professor>/projeteis.json` | o catálogo de projéteis daquele professor |
 | `Assets/personagens.json` | as peças de que o personagem do aluno é montado |
+| `Assets/semestre.json` | o Modo Semestre: os grupos de matérias e as seis etapas |
 
 ---
 
@@ -825,6 +826,43 @@ o `nome` é o que aparece. A arte das peças sai de `Ferramentas/gerar_camadas.p
 
 ---
 
+## `semestre.json`
+
+As provas do Modo Semestre (`Documentacao/requisitos-semestre.md`): seis matérias
+seguidas, para quem já passou na matéria secreta.
+
+```json
+{
+  "grupos": {
+    "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
+    "medias": ["INF340", "INF110", "INF310", "INF420"]
+  },
+  "etapas": [
+    { "grupo": "faceis" },
+    { "grupo": "faceis" },
+    { "grupo": "medias", "nivel": "dificil", "agravante": 1 }
+  ]
+}
+```
+
+| | |
+|---|---|
+| `grupos` | cada grupo, uma lista de códigos de `materias.json`, **da matéria mais fácil para a mais difícil**. Só entra matéria que se joga sem mais nada: com `chefe`, sem `orientacao` (o TCC) e fora do `tutorial` |
+| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`) e o `agravante` (de 0, a prova de sempre e o padrão, a 3) |
+
+Cada semestre sorteia uma matéria do grupo de cada etapa, **sem repetir nenhuma**
+(`Semestre::Plano`). Etapas seguidas do mesmo grupo jogam as sorteadas na ordem
+do grupo: a mais fácil primeiro. A mesma semente dá sempre o mesmo semestre.
+
+> **As etapas têm de caber.** Três etapas de um grupo de duas matérias não têm
+> como não repetir, e isso é um problema de leitura, e não uma surpresa no meio do
+> semestre: a leitura confere que existe um sorteio que dá certo.
+
+O agravante ainda não faz nada: as mecânicas a mais das últimas etapas são um
+passo seguinte do modo, e até lá a etapa vale pelo nível.
+
+---
+
 ## Onde cada um é lido
 
 Todo arquivo tem um par: uma função **pura** que recebe o texto e devolve dados
@@ -838,6 +876,7 @@ motor.
 | `<professor>/regras.json` | `LerRegras` | `RegrasDeAtaqueArquivo.cpp` |
 | `<professor>/projeteis.json` | `LerProjeteis` | `ProjeteisDeChefeArquivo.cpp` |
 | `personagens.json` | `Personagens::LerCatalogo` | `PersonagensArquivo.cpp` |
+| `semestre.json` | `Semestre::LerRegras` | ainda nenhuma: o jogo só passa a ler no esqueleto do modo |
 
 É essa divisão que permite testar a leitura sem SDL e sem disco: os testes
 entregam o texto do JSON direto para a função pura.

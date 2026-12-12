@@ -1,0 +1,242 @@
+//
+// O Modo Semestre: as regras.
+//
+
+#include "Semestre.h"
+
+#include <algorithm>
+#include <functional>
+#include <map>
+#include <set>
+
+#include "../Motor/JsonDeDados.h"
+#include "../Regras/Variacao.h"
+
+namespace Semestre {
+
+namespace {
+
+    /// Por que esta materia nao entra no semestre; vazio se entra.
+    std::string PorQueFicaDeFora(const Materias::Materia& m) {
+        if (m.tutorial) return "e a fase tutorial";
+        if (m.orientacao) return "pede orientador";
+        if (m.chefe.empty()) return "nao tem batalha";
+        return "";
+    }
+
+    /// As materias que cada etapa pode ter: as do grupo dela, na ordem do grupo.
+    std::vector<std::vector<int>> Candidatos(const Regras& r) {
+        std::vector<std::vector<int>> candidatos;
+        for (const Etapa& e : r.etapas) {
+            const Grupo* g = r.GrupoDe(e.grupo);
+            candidatos.push_back(g ? g->materias : std::vector<int>{});
+        }
+        return candidatos;
+    }
+
+    /// Uma materia para cada etapa, sem repetir: o emparelhamento de Kuhn. Os candidatos de cada
+    /// etapa sao tentados na ordem dada, e uma etapa anterior troca de materia quando e o unico
+    /// jeito de a de agora ter uma. Devolve a materia de cada etapa, ou vazio se nao ha como.
+    std::vector<int> Emparelhar(const std::vector<std::vector<int>>& candidatos) {
+        std::map<int, int> etapaDa;   // materia -> etapa
+        std::function<bool(int, std::set<int>&)> tentar = [&](const int etapa, std::set<int>& vistas) {
+            for (const int m : candidatos[static_cast<size_t>(etapa)]) {
+                if (!vistas.insert(m).second) continue;
+                const auto it = etapaDa.find(m);
+                if (it == etapaDa.end() || tentar(it->second, vistas)) {
+                    etapaDa[m] = etapa;
+                    return true;
+                }
+            }
+            return false;
+        };
+        for (int e = 0; e < static_cast<int>(candidatos.size()); ++e) {
+            std::set<int> vistas;
+            if (!tentar(e, vistas)) return {};
+        }
+        std::vector<int> materias(candidatos.size(), -1);
+        for (const auto& [m, e] : etapaDa) materias[static_cast<size_t>(e)] = m;
+        return materias;
+    }
+
+    /// Nas etapas seguidas do mesmo grupo, as materias sorteadas passam para a ordem do grupo: da
+    /// mais facil para a mais dificil.
+    void OrdenarNoGrupo(std::vector<int>& materias, const Regras& r) {
+        size_t i = 0;
+        while (i < r.etapas.size()) {
+            size_t j = i + 1;
+            while (j < r.etapas.size() && r.etapas[j].grupo == r.etapas[i].grupo) ++j;
+            if (const Grupo* g = r.GrupoDe(r.etapas[i].grupo); g && j - i > 1) {
+                const auto posicao = [g](const int m) {
+                    return std::find(g->materias.begin(), g->materias.end(), m) - g->materias.begin();
+                };
+                std::sort(materias.begin() + static_cast<std::ptrdiff_t>(i),
+                          materias.begin() + static_cast<std::ptrdiff_t>(j),
+                          [&](const int a, const int b) { return posicao(a) < posicao(b); });
+            }
+            i = j;
+        }
+    }
+
+    void LerGrupos(const nlohmann::json& grupos, const Materias::Lista& materias, Regras& r) {
+        for (const auto& [nome, lista] : grupos.items()) {
+            Grupo g;
+            g.nome = nome;
+            const std::string oGrupo = "o grupo \"" + nome + "\"";
+            if (!lista.is_array() || lista.empty()) {
+                r.problemas.push_back(oGrupo + " deveria ser uma lista de codigos, com pelo menos um");
+                r.grupos.push_back(std::move(g));
+                continue;
+            }
+            for (const auto& item : lista) {
+                if (!item.is_string()) {
+                    r.problemas.push_back(oGrupo + " tem um item que nao e um codigo");
+                    continue;
+                }
+                const std::string codigo = item.get<std::string>();
+                const int indice = materias.IndiceDe(codigo);
+                if (indice < 0) {
+                    r.problemas.push_back(oGrupo + " cita \"" + codigo + "\", que nao existe em materias.json");
+                    continue;
+                }
+                if (const std::string porque = PorQueFicaDeFora(*materias.Por(indice)); !porque.empty()) {
+                    r.problemas.push_back(oGrupo + " cita \"" + codigo + "\", que " + porque +
+                                          ": ela nao entra no semestre");
+                    continue;
+                }
+                if (std::find(g.materias.begin(), g.materias.end(), indice) != g.materias.end()) {
+                    r.problemas.push_back(oGrupo + " cita \"" + codigo + "\" duas vezes");
+                    continue;
+                }
+                g.materias.push_back(indice);
+            }
+            r.grupos.push_back(std::move(g));
+        }
+    }
+
+    void LerEtapas(const nlohmann::json& etapas, Regras& r) {
+        int numero = 0;
+        for (const auto& j : etapas) {
+            const std::string aEtapa = "a etapa " + std::to_string(++numero);
+            if (!j.is_object()) {
+                r.problemas.push_back(aEtapa + " deveria ser um objeto");
+                continue;
+            }
+            Etapa e;
+            if (j.contains("grupo") && j["grupo"].is_string()) e.grupo = j["grupo"].get<std::string>();
+            if (!r.GrupoDe(e.grupo)) {
+                r.problemas.push_back(aEtapa + " cita o grupo \"" + e.grupo + "\", que nao existe em \"grupos\"");
+            }
+            if (j.contains("nivel")) {
+                const std::string nivel = j["nivel"].is_string() ? j["nivel"].get<std::string>() : "";
+                if (nivel == "normal") e.nivel = Dificuldade::Nivel::Normal;
+                else if (nivel == "dificil") e.nivel = Dificuldade::Nivel::Dificil;
+                else r.problemas.push_back(aEtapa + ": o \"nivel\" e \"normal\" ou \"dificil\"");
+            }
+            if (j.contains("agravante")) {
+                const auto& a = j["agravante"];
+                if (a.is_number_integer() && a.get<int>() >= 0 && a.get<int>() <= kMaiorAgravante) {
+                    e.agravante = a.get<int>();
+                } else {
+                    r.problemas.push_back(aEtapa + ": o \"agravante\" e um inteiro de 0 a " +
+                                          std::to_string(kMaiorAgravante));
+                }
+            }
+            r.etapas.push_back(std::move(e));
+        }
+    }
+}
+
+bool Liberado(const Materias::Lista& materias, const Progresso& progresso) {
+    for (int i = 0; i < materias.Quantas(); ++i) {
+        const Materias::Materia* m = materias.Por(i);
+        if (m && m->secreta && progresso.Aprovado(i)) return true;
+    }
+    return false;
+}
+
+const Grupo* Regras::GrupoDe(const std::string& nome) const {
+    for (const Grupo& g : grupos) {
+        if (g.nome == nome) return &g;
+    }
+    return nullptr;
+}
+
+Regras LerRegras(const std::string& texto, const Materias::Lista& materias) {
+    Regras r;
+    nlohmann::json raiz;
+    try {
+        raiz = LerJsonDeDados(texto);
+    } catch (const std::exception& e) {
+        r.problemas.push_back(std::string("o arquivo nao e JSON valido: ") + e.what());
+        return r;
+    }
+    if (!raiz.is_object() || !raiz.contains("grupos") || !raiz["grupos"].is_object()) {
+        r.problemas.emplace_back("o arquivo deveria ter um objeto \"grupos\"");
+        return r;
+    }
+    if (!raiz.contains("etapas") || !raiz["etapas"].is_array() || raiz["etapas"].empty()) {
+        r.problemas.emplace_back("o arquivo deveria ter uma lista \"etapas\", com pelo menos uma");
+        return r;
+    }
+    LerGrupos(raiz["grupos"], materias, r);
+    LerEtapas(raiz["etapas"], r);
+    if (r.problemas.empty() && Emparelhar(Candidatos(r)).empty()) {
+        r.problemas.emplace_back("as etapas nao cabem: os grupos nao tem materias diferentes para todas as "
+                                 "etapas que os usam");
+    }
+    return r;
+}
+
+std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
+    if (!regras.problemas.empty() || regras.etapas.empty()) return {};
+
+    // O rotulo separa o sorteio do semestre do das batalhas, que podem usar a mesma semente.
+    Variacao::Sorteio sorteio(Variacao::Misturar(semente, Variacao::Rotulo("semestre")));
+    std::vector<std::vector<int>> candidatos = Candidatos(regras);
+    for (std::vector<int>& c : candidatos) sorteio.Embaralhar(c);
+
+    std::vector<int> materias = Emparelhar(candidatos);
+    if (materias.empty()) return {};
+    OrdenarNoGrupo(materias, regras);
+
+    std::vector<Prova> provas;
+    for (size_t k = 0; k < regras.etapas.size(); ++k) {
+        provas.push_back(Prova{materias[k], regras.etapas[k].nivel, regras.etapas[k].agravante});
+    }
+    return provas;
+}
+
+Andamento::Andamento(std::vector<Prova> provas) : mProvas(std::move(provas)) {}
+
+const Prova* Andamento::Atual() const {
+    return Acabou() ? nullptr : &mProvas[mNotas.size()];
+}
+
+void Andamento::Registrar(const float nota) {
+    if (Acabou()) return;
+    mNotas.push_back(nota);
+    if (nota < Progresso::kNotaDeAprovacao) mReprovou = true;
+}
+
+bool Andamento::Acabou() const {
+    return mReprovou || mNotas.size() >= mProvas.size();
+}
+
+bool Andamento::Concluido() const {
+    return !mReprovou && !mProvas.empty() && mNotas.size() == mProvas.size();
+}
+
+int Andamento::Aprovadas() const {
+    return static_cast<int>(std::count_if(mNotas.begin(), mNotas.end(),
+                                          [](const float n) { return n >= Progresso::kNotaDeAprovacao; }));
+}
+
+float Andamento::CR() const {
+    if (mNotas.empty()) return 0.0f;
+    float soma = 0.0f;
+    for (const float n : mNotas) soma += n;
+    return soma / static_cast<float>(mNotas.size());
+}
+
+}

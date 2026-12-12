@@ -70,6 +70,7 @@
 #include "../Source/Attacks/PastaDoChefe.h"
 #include "../Source/Curso/Materias.h"
 #include "../Source/Curso/Orientacao.h"
+#include "../Source/Curso/Semestre.h"
 #include "../Source/Entrada/Navegacao.h"
 #include "../Source/Personagem/Personagens.h"
 #include "../Source/Aluno/Boletim.h"
@@ -173,6 +174,27 @@ TEST_CASE("Dados: Assets/como-jogar.json nao tem problema nenhum") {
             CAPTURE(linha);
             CHECK(linha.find_first_of("#$%&*+/;=@[\\]^_`{}~") == std::string::npos);
         }
+    }
+}
+
+TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre tem as seis provas") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    CHECK_MESSAGE(r.problemas.empty(), "problemas em semestre.json:" << Juntar(r.problemas));
+    REQUIRE(r.etapas.size() == 6);
+    for (std::uint32_t semente = 0; semente < 100; ++semente) {
+        CAPTURE(semente);
+        const auto plano = Semestre::Plano(r, semente);
+        REQUIRE(plano.size() == 6);
+        // As tres primeiras sao a prova de sempre, no Normal (requisitos-semestre.md, D3)...
+        for (std::size_t k = 0; k < 3; ++k) {
+            CHECK(plano[k].nivel == Dificuldade::Nivel::Normal);
+            CHECK(plano[k].agravante == 0);
+        }
+        // ...e as tres ultimas sobem: o agravante cresce a cada uma (D4).
+        CHECK(plano[2].agravante < plano[3].agravante);
+        CHECK(plano[3].agravante < plano[4].agravante);
+        CHECK(plano[4].agravante < plano[5].agravante);
     }
 }
 
