@@ -241,6 +241,50 @@ TEST_CASE("Semestre: cada prova aprovada deixa uma escolha, e a ultima nao") {
     CHECK_FALSE(c.EscolhaPendente());
 }
 
+TEST_CASE("Aprendizados: o caderno escrito em chaves, e lido de volta") {
+    Aprendizados::Caderno c;
+    CHECK(Aprendizados::Chaves(c).empty());
+    c.Aprender(Id::Overclock);
+    c.Aprender(Id::ArvoreDeBusca);
+    c.Aprender(Id::Overclock);
+    // Uma chave por nivel, na ordem em que cada um foi aprendido.
+    const std::string chaves = Aprendizados::Chaves(c);
+    CHECK(chaves == "overclock,overclock,arvore");
+    CHECK(Aprendizados::LerChaves(chaves).Itens() == c.Itens());
+    // O que nao e chave de nada volta para quem leu, e o resto se le assim mesmo.
+    std::vector<std::string> desconhecidas;
+    const Aprendizados::Caderno meio = Aprendizados::LerChaves("snapshot,,voar,snapshot", &desconhecidas);
+    CHECK(meio.Nivel(Id::Snapshot) == 2);
+    CHECK(meio.Itens().size() == 1u);
+    CHECK(desconhecidas == std::vector<std::string>{"voar"});
+    CHECK(Aprendizados::LerChaves("").Vazio());
+}
+
+TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, sempre a primeira carta") {
+    const std::vector<std::string> codigos{"INF213", "INF332", "INF250", "INF420", "INF451", "INF429"};
+    std::vector<Semestre::Prova> provas(codigos.size());
+    for (size_t k = 0; k < provas.size(); ++k) provas[k].materia = static_cast<int>(k);
+    for (const std::uint32_t semente : {1u, 7u, 12u}) {
+        CAPTURE(semente);
+        CHECK(Semestre::CadernoDoPiloto(codigos, semente, 0).Vazio());
+        // O semestre jogado: aprovado em cada prova, e a primeira carta das que a tela mostraria.
+        Semestre::Andamento a(provas);
+        for (int aprovadas = 1; aprovadas <= 5; ++aprovadas) {
+            a.Registrar(75.0f);
+            REQUIRE(a.EscolhaPendente());
+            const int k = a.Feitas() - 1;
+            const std::vector<Aprendizados::Carta> cartas = Aprendizados::Sortear(
+                a.Caderno(), codigos[static_cast<size_t>(k)], Semestre::SementeDaEscolha(semente, k));
+            REQUIRE_FALSE(cartas.empty());
+            a.Escolher(cartas.front().id);
+            CHECK(Semestre::CadernoDoPiloto(codigos, semente, aprovadas).Itens() == a.Caderno().Itens());
+        }
+        // A ultima prova nao deixa escolha: aprovado nas seis, sao as mesmas cinco.
+        CHECK(Semestre::CadernoDoPiloto(codigos, semente, 6).Itens() == a.Caderno().Itens());
+    }
+    CHECK(Semestre::CadernoDoPiloto({}, 7, 3).Vazio());
+}
+
 TEST_CASE("Semestre: cada escolha tem a sua semente, presa na do semestre") {
     std::set<std::uint32_t> sementes;
     for (int etapa = 0; etapa < 6; ++etapa) {

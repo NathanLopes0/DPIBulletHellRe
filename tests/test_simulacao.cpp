@@ -111,6 +111,43 @@ TEST_CASE("Simulacao: cada tecla do roteiro fica apertada tres quadros") {
     CHECK_FALSE(Apertada(t, 100 + kQuadrosDeTecla));
 }
 
+TEST_CASE("Simulacao: --etapa le a prova do semestre, de 1 em diante") {
+    std::vector<std::string> problemas;
+    const Configuracao c = Ler({"--semestre", "--etapa", "3", "--aprendizados", "piloto"}, &problemas);
+    CHECK(problemas.empty());
+    CHECK(c.etapa == 3);
+    CHECK(c.aprendizados == "piloto");
+    CHECK(Ler({"--etapa", "2"}).Ativa());
+    CHECK(Ler({}).etapa == 0);
+    for (const char* errado : {"0", "-1", "cem", "100"}) {
+        CAPTURE(errado);
+        std::vector<std::string> p;
+        CHECK(Ler({"--etapa", errado}, &p).etapa == 0);
+        CHECK(p.size() == 1u);
+    }
+}
+
+TEST_CASE("Simulacao: o ciclo do foco segura, solta e recomeca") {
+    // Um quarto de segundo por quadro: 1 s segurado sao os quadros 0 a 3, e 0,5 s solto, o 4 e o 5.
+    CHECK(NoCicloDoFoco(0, 0.25f, 1.0f, 0.5f));
+    CHECK(NoCicloDoFoco(3, 0.25f, 1.0f, 0.5f));
+    CHECK_FALSE(NoCicloDoFoco(4, 0.25f, 1.0f, 0.5f));
+    CHECK_FALSE(NoCicloDoFoco(5, 0.25f, 1.0f, 0.5f));
+    CHECK(NoCicloDoFoco(6, 0.25f, 1.0f, 0.5f));
+    // Sem tempo segurado, nunca; sem passo, o relogio de 60 quadros por segundo.
+    CHECK_FALSE(NoCicloDoFoco(0, 0.25f, 0.0f, 0.5f));
+    CHECK(NoCicloDoFoco(59, 0.0f, 1.0f, 0.5f));
+    CHECK_FALSE(NoCicloDoFoco(61, 0.0f, 1.0f, 0.5f));
+
+    // O foco pedido na linha de comando: --em-foco sempre, --foco-em-ciclos no ciclo.
+    CHECK_FALSE(Ler({}).FocoPedido());
+    CHECK(Ler({"--em-foco"}).FocoPedido());
+    const Configuracao c = Ler({"--foco-em-ciclos", "1,0.5", "--passo", "0.25"});
+    CHECK(c.FocoPedido());
+    CHECK(c.FocoDoPiloto(3));
+    CHECK_FALSE(c.FocoDoPiloto(4));
+}
+
 TEST_CASE("Simulacao: o piloto anda para o alvo e para perto dele; o vai e vem vira nas bordas") {
     CHECK(Direcao(100.0f, 300.0f) == 1);
     CHECK(Direcao(300.0f, 100.0f) == -1);

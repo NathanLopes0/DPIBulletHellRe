@@ -52,15 +52,19 @@ namespace Simulacao {
                atira || emFoco || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
                !estado.empty() || ajuste >= 0 || !tutorial.empty() || semestre || !aprendizados.empty() ||
-               focoSegurado > 0.0f;
+               focoSegurado > 0.0f || etapa > 0;
+    }
+
+    bool NoCicloDoFoco(const int quadro, const float passo, const float segurado, const float solto) {
+        if (segurado <= 0.0f) return false;
+        // Sem --passo, o relogio de verdade anda uns 60 quadros por segundo.
+        const float segundos = static_cast<float>(quadro) * (passo > 0.0f ? passo : 1.0f / 60.0f);
+        return std::fmod(segundos, segurado + std::max(0.0f, solto)) < segurado;
     }
 
     bool Configuracao::FocoDoPiloto(const int quadro) const {
         if (emFoco) return true;
-        if (focoSegurado <= 0.0f) return false;
-        // Sem --passo, o relogio de verdade anda uns 60 quadros por segundo.
-        const float segundos = static_cast<float>(quadro) * (passo > 0.0f ? passo : 1.0f / 60.0f);
-        return std::fmod(segundos, focoSegurado + std::max(0.0f, focoSolto)) < focoSegurado;
+        return NoCicloDoFoco(quadro, passo, focoSegurado, focoSolto);
     }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
@@ -257,6 +261,12 @@ namespace Simulacao {
             else if (a == "--dificil") { c.dificil = true; }
             else if (a == "--semestre") { c.semestre = true; }
             else if (a == "--aprendizados") { valor(c.aprendizados); }
+            else if (a == "--etapa") {
+                long n = 0;
+                if (!valor(v)) continue;
+                if (LerInteiro(v, n) && n >= 1 && n <= 99) c.etapa = static_cast<int>(n);
+                else problema("--etapa precisa de um numero de 1 em diante");
+            }
             else if (a == "--foco-em-ciclos") {
                 if (!valor(v)) continue;
                 float segurado = 0.0f;

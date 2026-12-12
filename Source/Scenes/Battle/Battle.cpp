@@ -104,10 +104,10 @@ void Battle::Load() {
     const bool semestre = mGame->EmSemestre();
     mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa() && !semestre));
     // E o relatorio da simulacao, quando pedido (--relatorio). No semestre, a luta nao fecha o jogo: quem
-    // sai no fim e o semestre (Game::RegistrarNotaDoSemestre).
+    // sai no fim e o semestre (Game::RegistrarNotaDoSemestre) - menos na medida de uma etapa so (--etapa).
     if (mGame->ConfiguracaoDaSimulacao().relatorio) {
-        mOuvintes.push_back(std::make_unique<RelatorioDaSimulacao>(mGame->ConfiguracaoDaSimulacao().sairNoFim &&
-                                                                   !semestre));
+        const auto& sim = mGame->ConfiguracaoDaSimulacao();
+        mOuvintes.push_back(std::make_unique<RelatorioDaSimulacao>(sim.sairNoFim && (!semestre || sim.etapa > 0)));
     }
     // E a devolutiva, que a tela do resultado mostra no fim.
     auto devolutiva = std::make_unique<DevolutivaDaBatalha>(mGame->QuantosJogadores(), mCondicao);

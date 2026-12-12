@@ -123,6 +123,9 @@ public:
     /// O semestre em curso (ou acabado, ate SairDoSemestre), ou nulo fora dele.
     [[nodiscard]] const Semestre::Andamento* SemestreEmCurso() const { return mSemestre ? &*mSemestre : nullptr; }
     [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
+    /// Se o piloto da simulacao segura o foco agora: o da linha de comando (Simulacao::FocoDoPiloto) ou,
+    /// no semestre, com o overclock aprendido, o ciclo que o usa (Semestre::kFocoSoltoDoPiloto).
+    [[nodiscard]] bool FocoDoPiloto() const;
     /// A semente da batalha da prova da vez (Semestre::SementeDaProva).
     [[nodiscard]] std::uint32_t SementeDaProvaDoSemestre() const;
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.

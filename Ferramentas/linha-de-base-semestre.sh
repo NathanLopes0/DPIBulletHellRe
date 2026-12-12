@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# A LINHA DE BASE DO SEMESTRE: cada prova do Modo Semestre, sozinha, sem e com os aprendizados.
+#
+# Roda o semestre direto numa prova (--etapa K: as de antes ficam aprovadas, raspando) de duas
+# sementes, com o aluno sem aprendizado nenhum ("sem") e com o que o piloto teria escolhido ate ali
+# ("com": --aprendizados piloto, Semestre::CadernoDoPiloto), e compara a nota quadro a quadro com a
+# gravada em Ferramentas/linha-de-base-semestre/. No fim, a conta de P4 (requisitos-semestre.md, S10):
+# a nota de cada etapa sem e com os aprendizados, e o que o caderno tinha.
+#
+#   bash Ferramentas/linha-de-base-semestre.sh                # compara, e a tabela desta rodada
+#   bash Ferramentas/linha-de-base-semestre.sh --atualizar    # grava a de agora como a linha de base
+#   bash Ferramentas/linha-de-base-semestre.sh --tabela       # so a tabela, da linha de base gravada
+#
+# A pasta e outra, e nao a Ferramentas/linha-de-base/, porque a linha-de-base.sh compara tudo o que
+# esta la. Uma mudanca que so mexe no semestre (o plano, os aprendizados, os agravantes) muda esta de
+# proposito, e as 84 batalhas nao: grave esta com --atualizar, no mesmo commit da mudanca. Uma mudanca
+# numa materia muda as duas.
+#
+# JOGO, PARALELO, SAIDA e SO como na linha-de-base.sh. As partidas sao s<semente>_e<etapa>_<sem|com>
+# (SO='^s7_' so a semente 7, SO='_e4_' so a quarta prova). Nao ha a e1_com: antes da primeira prova o
+# piloto nao escolheu nada, e ela seria a e1_sem.
+#
+# Cada uma: --semestre --semente S --etapa K, --passo 0.016, o piloto que segue o chefe e atira
+# sempre. Sem --poder: no semestre nao ha orientador. Com o overclock, o piloto segura o foco ate o
+# clock encher e solta (Game::FocoDoPiloto).
+
+set -uo pipefail
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
+BASE="$RAIZ/Ferramentas/linha-de-base-semestre"
+SEMENTES="1 7"
+ETAPAS="1 2 3 4 5 6"   # as seis provas de Assets/semestre.json
+modo="${1:-}"
+
+# A conta de P4, de uma pasta de saidas: uma linha por semente e etapa.
+campo() {  # arquivo linha chave: o valor de chave=valor na linha que comeca com 'linha'
+    tr -d '\r' < "$1" | awk -v l="$2" -v k="$3" '$1 == l { for (i = 2; i <= NF; i++) { n = index($i, "="); if (n && substr($i, 1, n - 1) == k) print substr($i, n + 1) } }'
+}
+tabela() {  # pasta
+    local d=$1 S K sem com
+    echo "a conta de P4 (! = reprovado; acertos = os que o aluno sofreu):"
+    printf '%-3s %-5s %-7s %-7s %-3s %9s %9s %7s %8s  %s\n' sem etapa materia nivel agr "nota sem" "nota com" dif acertos caderno
+    for S in $SEMENTES; do for K in $ETAPAS; do
+        sem="$d/s${S}_e${K}_sem.txt"; com="$d/s${S}_e${K}_com.txt"; [ "$K" = 1 ] && com="$sem"
+        [ -f "$sem" ] && [ -f "$com" ] || continue
+        awk -v s="$S" -v k="$K" -v m="$(campo "$sem" ETAPA materia)" -v nv="$(campo "$sem" ETAPA nivel)" \
+            -v ag="$(campo "$sem" ETAPA agravante)" -v ns="$(campo "$sem" FIM nota)" -v nc="$(campo "$com" FIM nota)" \
+            -v as="$(campo "$sem" FIM aprovado)" -v ac="$(campo "$com" FIM aprovado)" \
+            -v ss="$(campo "$sem" FIM acertos_sofridos)" -v sc="$(campo "$com" FIM acertos_sofridos)" \
+            -v cad="$(campo "$com" ETAPA aprendizados)" 'BEGIN {
+                if (ns == "" || nc == "") { printf "%-3s %-5s %-7s sem FIM\n", s, k, m; exit }
+                printf "%-3s %-5s %-7s %-7s %-3s %8.2f%1s %8.2f%1s %+7.2f %8s  %s\n", s, k, m, nv, ag,
+                       ns, (as == "1" ? "" : "!"), nc, (ac == "1" ? "" : "!"), nc - ns, ss "/" sc, cad }'
+    done; done
+}
+
+if [ "$modo" = "--tabela" ]; then tabela "$BASE"; exit 0; fi
+atualizar=0; [ "$modo" = "--atualizar" ] && atualizar=1
+
+JOGO="${JOGO:-}"
+if [ -z "$JOGO" ]; then
+    for c in "$RAIZ/build/DPIBulletHellRe" "$RAIZ/cmake-build-debug/DPIBulletHellRe" "$RAIZ/../build/DPIBulletHellRe"; do
+        [ -x "$c" ] && { JOGO="$c"; break; }
+    done
+fi
+[ -x "${JOGO:-}" ] || { echo "!!! nao achei o executavel; diga qual com JOGO=..."; exit 2; }
+JOGO="$(cd "$(dirname "$JOGO")" && pwd)/$(basename "$JOGO")"
+
+SAIDA="${SAIDA:-$(mktemp -d)}"; mkdir -p "$SAIDA"
+PARALELO="${PARALELO:-3}"
+SO="${SO:-.}"
+
+# A lista: "nome parametros...", uma etapa por linha, sem espaco no fim (o xargs -L emendaria a linha
+# com a seguinte; ver a linha-de-base.sh).
+lista() {
+    for S in $SEMENTES; do for K in $ETAPAS; do
+        echo "s${S}_e${K}_sem --semestre --semente $S --etapa $K"
+        if [ "$K" != 1 ]; then echo "s${S}_e${K}_com --semestre --semente $S --etapa $K --aprendizados piloto"; fi
+    done; done
+}
+
+rodar() {  # nome parametros...
+    local nome=$1; shift
+    ( cd "$RAIZ" && SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy timeout 900 "$JOGO" "$@" \
+        --passo 0.016 --piloto segue --atira --relatorio --sair-no-fim > "$SAIDA/$nome.log" 2>/dev/null )
+    # Para arquivo, e so depois o filtro: se o timeout matar o jogo, nada se perde num pipe.
+    grep -E "^ETAPA|^q|^FIM" "$SAIDA/$nome.log" | tr -d '\r' > "$SAIDA/$nome.txt"; rm -f "$SAIDA/$nome.log"
+}
+export -f rodar; export JOGO SAIDA RAIZ
+
+quantas=$(lista | awk '{print $1}' | grep -cE "$SO")
+[ "$quantas" -gt 0 ] || { echo "!!! nenhuma etapa casa com SO='$SO'"; exit 2; }
+echo "rodando $quantas etapas do semestre com $JOGO ($PARALELO por vez) em $SAIDA..."
+lista | awk -v so="$SO" '$1 ~ so' | xargs -P "$PARALELO" -L 1 bash -c 'rodar "$@"' _
+
+sem_fim=0
+for f in "$SAIDA"/*.txt; do grep -q '^FIM' "$f" || { echo "!!! sem FIM: $(basename "$f" .txt)"; sem_fim=$((sem_fim+1)); }; done
+
+if [ $atualizar = 1 ]; then
+    [ $sem_fim = 0 ] || { echo "!!! $sem_fim etapa(s) sem FIM: a linha de base nao foi gravada"; exit 1; }
+    mkdir -p "$BASE" && cp "$SAIDA"/*.txt "$BASE/"
+    echo "linha de base do semestre gravada em $BASE ($(ls "$BASE" | wc -l) etapas)"
+    tabela "$BASE"
+    exit 0
+fi
+
+# Sem o \r: o .gitattributes poe os .txt com CRLF no checkout, e o jogo escreve LF (no Linux).
+iguais=0; diferentes=0
+for f in "$BASE"/*.txt; do
+    [ -f "$f" ] || continue
+    n=$(basename "$f")
+    [[ "${n%.txt}" =~ $SO ]] || continue
+    if cmp -s <(tr -d '\r' < "$f") "$SAIDA/$n"; then iguais=$((iguais+1))
+    else
+        diferentes=$((diferentes+1))
+        echo "--- difere: ${n%.txt}"
+        echo "    antes: $(grep '^FIM' "$f" | tr -d '\r')"
+        echo "    agora: $(grep '^FIM' "$SAIDA/$n" 2>/dev/null)"
+    fi
+done
+tabela "$SAIDA"
+echo "identicas=$iguais diferentes=$diferentes (saidas em $SAIDA)"
+[ $diferentes = 0 ] && [ $sem_fim = 0 ]

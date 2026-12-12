@@ -65,6 +65,13 @@ namespace Aprendizados {
         std::vector<std::pair<Id, int>> mItens;
     };
 
+    /// O caderno escrito como na linha de comando (--aprendizados): a chave de cada um, repetida uma
+    /// vez por nivel, na ordem em que foi aprendido ("arvore,overclock,overclock"); vazio sem nenhum.
+    std::string Chaves(const Caderno& caderno);
+    /// O contrario de Chaves: cada chave aprende um nivel. As que nao existem ficam de fora, e vao para
+    /// 'desconhecidas' quando ele vem.
+    Caderno LerChaves(const std::string& chaves, std::vector<std::string>* desconhecidas = nullptr);
+
     /// Uma carta da escolha: o aprendizado e o nivel que o aluno tera se a escolher.
     struct Carta {
         Id id = Id::Overclock;
