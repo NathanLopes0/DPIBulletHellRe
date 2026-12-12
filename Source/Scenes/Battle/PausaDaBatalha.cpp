@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -34,8 +35,16 @@ namespace {
     const SDL_Color kVermelho{255, 70, 60, 255};
 }
 
-PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const Painel::Jeito jeito, const SDL_FRect& campo)
+PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const Painel::Jeito jeito, const SDL_FRect& campo,
+                               const bool noSemestre)
     : mCena(cena), mFonte(fonte), mJeito(jeito) {
+    // No semestre, a prova nao se refaz: continuar, ou trancar o semestre.
+    if (noSemestre) {
+        mOpcoes = {Pausa::Opcao::Continuar, Pausa::Opcao::Sair};
+        mTextoDoSair = "Trancar o semestre";
+    } else {
+        mOpcoes.assign(std::begin(Pausa::kOpcoes), std::end(Pausa::kOpcoes));
+    }
     // O painel de sempre, com as tres opcoes: o rodape sai do painel, como o de toda tela (Painel.h).
     mAberto = &PainelCom(0);
 
@@ -57,15 +66,22 @@ PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const Painel::Jeito jei
 
 PausaDaBatalha::~PausaDaBatalha() = default;
 
+Pausa::Opcao PausaDaBatalha::Escolhida() const {
+    if (mMenu.selecionada < 0 || mMenu.selecionada >= Quantas()) return Pausa::Opcao::Continuar;
+    return mOpcoes[static_cast<size_t>(mMenu.selecionada)];
+}
+
 PainelDeMenu& PausaDaBatalha::PainelCom(const size_t extras) {
     auto& p = mPaineis[extras];
     if (!p) {
         std::vector<std::string> opcoes;
-        for (const Pausa::Opcao o : Pausa::kOpcoes) opcoes.emplace_back(Pausa::Texto(o));
+        for (const Pausa::Opcao o : mOpcoes) {
+            opcoes.emplace_back(o == Pausa::Opcao::Sair && !mTextoDoSair.empty() ? mTextoDoSair : Pausa::Texto(o));
+        }
         for (size_t k = 0; k < extras; ++k) opcoes.emplace_back(" ");
         PainelDeMenu::Medidas medidas;
         medidas.ordem = kOrdem;
-        medidas.alturaDaPlaca = PainelDeMenu::AlturaParaOpcoes(static_cast<int>(opcoes.size()));
+        medidas.alturaDaPlaca = PainelDeMenu::AlturaJustaParaOpcoes(static_cast<int>(opcoes.size()));
         p = std::make_unique<PainelDeMenu>(mCena, mFonte, "PAUSA", opcoes, RodapeDaPausa(mJeito, extras > 0), 0, medidas);
     }
     return *p;
@@ -114,11 +130,11 @@ void PausaDaBatalha::LerAsLinhas() {
     }
     const float meia = PainelDeMenu::MeiaLarguraDaSelecao();
     for (size_t k = 0; k < mLinhas.size(); ++k) {
-        const int i = Pausa::kQuantas + static_cast<int>(k);
+        const int i = Quantas() + static_cast<int>(k);
         painel.SetOpcao(i, mLinhas[k].texto);
         painel.DeslocarOpcao(i, mLinhas[k].volume >= 0 ? BarraDoVolume::Arrumar(painel.OndeDaOpcao(i), meia).dxDoTexto : 0.0f);
     }
-    const int quantas = Pausa::kQuantas + static_cast<int>(mLinhas.size());
+    const int quantas = Quantas() + static_cast<int>(mLinhas.size());
     if (mMenu.selecionada >= quantas) mMenu.selecionada = 0;
 
     if (mSubmenu < 0 || !mExtras) return;
@@ -145,14 +161,14 @@ PausaDaBatalha::Pedido PausaDaBatalha::Processar(const Uint8* keyState, const bo
         ProcessarOSubmenu(b);
         return Pedido::Nada;
     }
-    const int quantas = Pausa::kQuantas + static_cast<int>(mLinhas.size());
+    const int quantas = Quantas() + static_cast<int>(mLinhas.size());
     if (b.cima) Pausa::Mover(mMenu, -1, quantas);
     if (b.baixo) Pausa::Mover(mMenu, 1, quantas);
     if (b.cima || b.baixo) Tocar("toque.wav");
     mAberto->Selecionar(mMenu.selecionada);
 
     // Uma linha do chefe: os lados ajustam, e o confirmar abaixa um passo (ou abre o submenu).
-    const int extra = mMenu.selecionada - Pausa::kQuantas;
+    const int extra = mMenu.selecionada - Quantas();
     if (extra >= 0 && extra < static_cast<int>(mLinhas.size())) {
         const ExtrasDaPausa::Linha& l = mLinhas[static_cast<size_t>(extra)];
         if (l.ajustavel && (b.esquerda || b.direita)) Ajustar(extra, -1, b.esquerda ? -1 : 1);
@@ -162,7 +178,7 @@ PausaDaBatalha::Pedido PausaDaBatalha::Processar(const Uint8* keyState, const bo
     }
     if (!b.confirmar) return Pedido::Nada;
 
-    switch (Pausa::Escolhida(mMenu)) {
+    switch (Escolhida()) {
         case Pausa::Opcao::Continuar:
             Fechar();
             break;
@@ -191,7 +207,7 @@ void PausaDaBatalha::FecharOSubmenu() {
     if (mSubAberto) mSubAberto->Mostrar(false);
     mSubAberto = nullptr;
     // De volta a pausa, na linha que abriu o submenu.
-    mMenu.selecionada = Pausa::kQuantas + mSubmenu;
+    mMenu.selecionada = Quantas() + mSubmenu;
     mSubmenu = -1;
     LerAsLinhas();
     mAberto->Selecionar(mMenu.selecionada);
@@ -283,7 +299,7 @@ void PausaDaBatalha::Desenhar() {
     size_t barras = 0;
     for (size_t k = 0; k < mLinhas.size(); ++k) {
         const ExtrasDaPausa::Linha& l = mLinhas[k];
-        const int i = Pausa::kQuantas + static_cast<int>(k);
+        const int i = Quantas() + static_cast<int>(k);
         const Vector2 meio = mAberto->OndeDaOpcao(i);
         const BarraDoVolume::NaLinha onde = BarraDoVolume::Arrumar(meio, meia);
         const bool treme = mTremor > 0.0f && !mTremeNoSub && mTremeEm == static_cast<int>(k);

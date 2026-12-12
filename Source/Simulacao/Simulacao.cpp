@@ -51,7 +51,7 @@ namespace Simulacao {
         return !batalha.empty() || semente || variacao || passo > 0.0f || piloto != Piloto::Nenhum ||
                atira || emFoco || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
-               !estado.empty() || ajuste >= 0 || !tutorial.empty();
+               !estado.empty() || ajuste >= 0 || !tutorial.empty() || semestre;
     }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
@@ -246,6 +246,7 @@ namespace Simulacao {
             }
             else if (a == "--fotos-em") { valor(c.pastaDasFotos); }
             else if (a == "--dificil") { c.dificil = true; }
+            else if (a == "--semestre") { c.semestre = true; }
             else if (a == "--natal") { c.natal = true; }
             else if (a == "--sem-natal") { c.natal = false; }
             else if (a == "--ajuste") {

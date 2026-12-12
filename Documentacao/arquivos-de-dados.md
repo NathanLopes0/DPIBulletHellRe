@@ -876,7 +876,7 @@ motor.
 | `<professor>/regras.json` | `LerRegras` | `RegrasDeAtaqueArquivo.cpp` |
 | `<professor>/projeteis.json` | `LerProjeteis` | `ProjeteisDeChefeArquivo.cpp` |
 | `personagens.json` | `Personagens::LerCatalogo` | `PersonagensArquivo.cpp` |
-| `semestre.json` | `Semestre::LerRegras` | ainda nenhuma: o jogo só passa a ler no esqueleto do modo |
+| `semestre.json` | `Semestre::LerRegras` | `SemestreArquivo.cpp` (`Semestre::Carregadas`) |
 
 É essa divisão que permite testar a leitura sem SDL e sem disco: os testes
 entregam o texto do JSON direto para a função pura.

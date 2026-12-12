@@ -140,6 +140,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Devolutiva.cpp
         Source/Interface/Devolutiva.h
         Source/Interface/Resultado.h
+        Source/Interface/QuadroDoSemestre.cpp
+        Source/Interface/QuadroDoSemestre.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/ManualArquivo.cpp
@@ -187,6 +189,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Revelacao.h
         Source/Curso/Semestre.cpp
         Source/Curso/Semestre.h
+        Source/Curso/SemestreArquivo.cpp
+        Source/Curso/SemestreArquivo.h
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
@@ -263,6 +267,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/SelosDeMencao.h
         Source/Scenes/EscolhaDaDificuldade.cpp
         Source/Scenes/EscolhaDaDificuldade.h
+        Source/Scenes/TelaDoSemestre.cpp
+        Source/Scenes/TelaDoSemestre.h
         Source/Actors/Orientador/Orientador.cpp
         Source/Actors/Orientador/PoderEmCampo.cpp
         Source/Actors/Orientador/PoderEmCampo.h
@@ -825,6 +831,8 @@ add_executable(dpi_tests
         Source/Interface/Devolutiva.cpp
         Source/Interface/Devolutiva.h
         Source/Interface/Resultado.h
+        Source/Interface/QuadroDoSemestre.cpp
+        Source/Interface/QuadroDoSemestre.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/Pausa.h

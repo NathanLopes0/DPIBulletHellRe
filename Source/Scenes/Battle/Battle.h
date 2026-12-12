@@ -536,6 +536,8 @@ private:
     [[nodiscard]] std::string NomeDoAluno(size_t i) const;
     /// O resumo da tela de resultado: a nota, o recorde de antes, a devolutiva e a parte de cada um.
     [[nodiscard]] Resultado::Resumo ResumoDaLuta(bool aprovado) const;
+    /// O fim de EncerrarBatalha: a tentativa avisada, o campo parado e a tela do resultado.
+    void MostrarOResultado(bool aprovado, const Resultado::Resumo& resumo);
     /// As horas complementares e os desafios que esta prova cumpriu (Horas.h, Mencoes.h), na ficha de
     /// cada aluno; devolve a frase das horas novas.
     std::string RegistrarHorasEDesafios(int lugarNaSemana);

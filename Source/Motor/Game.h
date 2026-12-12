@@ -4,7 +4,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <memory>
 #include <vector>
@@ -23,6 +25,7 @@
 #include "../Aluno/Sessao.h"
 #include "Configuracao.h"
 #include "../Regras/Dificuldade.h"
+#include "../Curso/Semestre.h"
 
 class IBossFactory;
 class Actor;
@@ -109,6 +112,28 @@ public:
     /// batalha sem orientador.
     void DefinirOrientador(const int materia) { mOrientador = materia; }
     [[nodiscard]] int Orientador() const { return mOrientador; }
+
+    // ---- O Modo Semestre (Curso/Semestre.h) ----
+
+    /// Se esta partida pode abrir o semestre: um aluno so (D12), que ja passou numa secreta (D1).
+    [[nodiscard]] bool SemestreLiberado() const;
+    /// Comeca um semestre com a semente 'semente' (Semestre::Plano), guardando o nivel de agora, que
+    /// volta no fim. Falso se as regras tem problema: o modo nao comeca.
+    bool ComecarSemestre(std::uint32_t semente);
+    /// O semestre em curso (ou acabado, ate SairDoSemestre), ou nulo fora dele.
+    [[nodiscard]] const Semestre::Andamento* SemestreEmCurso() const { return mSemestre ? &*mSemestre : nullptr; }
+    [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
+    /// A semente da batalha da prova da vez (Semestre::SementeDaProva).
+    [[nodiscard]] std::uint32_t SementeDaProvaDoSemestre() const;
+    /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
+    void IrParaAProvaDoSemestre();
+    /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
+    /// para a ficha (D11).
+    void RegistrarNotaDoSemestre(float nota);
+    /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
+    void TrancarSemestre();
+    /// Sai do semestre, acabado ou nao: o nivel de antes volta.
+    void SairDoSemestre();
 
     // ---- Notas ----
 
@@ -402,6 +427,14 @@ private:
     int mMateriaEmFoco = -1;
 
     int mOrientador = -1;
+
+    /// O semestre (Curso/Semestre.h): vazio fora dele. O nivel e trocado a cada prova, e o de antes
+    /// volta em SairDoSemestre.
+    std::optional<Semestre::Andamento> mSemestre;
+    std::uint32_t mSementeDoSemestre = 0;
+    /// A simulacao com --sair-no-fim, no semestre que acabou (numa nota ou trancado): a linha SEMESTRE, e sai.
+    void SairSeOSemestreAcabou() const;
+    Dificuldade::Nivel mNivelAntesDoSemestre = Dificuldade::Nivel::Normal;
 
     /// As opcoes da maquina (Configuracao.h). Lidas do disco em
     /// LoadInitialScene, depois que a pasta base e descoberta.

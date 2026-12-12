@@ -1,0 +1,84 @@
+//
+// O que a tela do semestre diz.
+//
+
+#include "QuadroDoSemestre.h"
+
+#include "../Aluno/Boletim.h"
+
+namespace QuadroDoSemestre {
+
+namespace {
+    /// "INF 340": o nome curto da materia da prova 'prova', ou "?" sem ela.
+    std::string NomeDa(const Semestre::Andamento& a, const Materias::Lista& materias, const int prova) {
+        if (prova < 0 || prova >= static_cast<int>(a.Provas().size())) return "?";
+        const Materias::Materia* m = materias.Por(a.Provas()[static_cast<size_t>(prova)].materia);
+        return m ? m->nome : "?";
+    }
+
+    std::string NomeCompletoDa(const Semestre::Andamento& a, const Materias::Lista& materias, const int prova) {
+        if (prova < 0 || prova >= static_cast<int>(a.Provas().size())) return "";
+        const Materias::Materia* m = materias.Por(a.Provas()[static_cast<size_t>(prova)].materia);
+        return m ? m->nomeCompleto : "";
+    }
+}
+
+std::string Aprovacoes(const int n) {
+    return std::to_string(n) + (n == 1 ? " aprovação" : " aprovações");
+}
+
+std::string Titulo(const Semestre::Andamento& a) {
+    if (!a.Acabou()) return "SEMESTRE";
+    if (a.Concluido()) return "SEMESTRE CONCLUÍDO";
+    if (a.Trancado()) return "SEMESTRE TRANCADO";
+    return "FIM DO SEMESTRE";
+}
+
+std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias) {
+    const int total = static_cast<int>(a.Provas().size());
+    const std::string cr = "CR " + Boletim::Nota(a.CR());
+    if (!a.Acabou()) {
+        const int k = a.Feitas();
+        const std::string completo = NomeCompletoDa(a, materias, k);
+        const std::string qual = NomeDa(a, materias, k) + (completo.empty() ? "" : ", " + completo);
+        if (k == 0) return std::to_string(total) + " matérias seguidas. A primeira: " + qual + ".";
+        return "Prova " + std::to_string(k + 1) + " de " + std::to_string(total) + ": " + qual + ".  " + cr +
+               " até aqui.";
+    }
+    if (a.Concluido()) return std::to_string(total) + " de " + std::to_string(total) + ", com " + cr + ".";
+    if (a.Trancado()) {
+        if (a.Feitas() == 0) return "Trancado antes da primeira prova.";
+        return "Trancado depois de " + std::to_string(a.Feitas()) + (a.Feitas() == 1 ? " prova" : " provas") +
+               ": " + Aprovacoes(a.Aprovadas()) + ", " + cr + ".";
+    }
+    const int reprovada = a.Feitas() - 1;
+    return NomeDa(a, materias, reprovada) + " ficou abaixo de 60, na prova " + std::to_string(reprovada + 1) +
+           ": " + Aprovacoes(a.Aprovadas()) + ", " + cr + ".";
+}
+
+Estado EstadoDa(const Semestre::Andamento& a, const int prova) {
+    const int feitas = a.Feitas();
+    if (prova < feitas) {
+        return a.Notas()[static_cast<size_t>(prova)] >= Progresso::kNotaDeAprovacao ? Estado::Aprovada
+                                                                                      : Estado::Reprovada;
+    }
+    if (a.Acabou()) return Estado::Fora;
+    return prova == feitas ? Estado::DaVez : Estado::Futura;
+}
+
+std::string FimDoCartao(const Semestre::Andamento& a, const int prova) {
+    switch (EstadoDa(a, prova)) {
+        case Estado::Aprovada:
+        case Estado::Reprovada:
+            return Boletim::Nota(a.Notas()[static_cast<size_t>(prova)]);
+        case Estado::DaVez:
+            return "PRÓXIMA";
+        case Estado::Fora:
+            return "-";
+        case Estado::Futura:
+            break;
+    }
+    return "";
+}
+
+}

@@ -81,18 +81,41 @@ o andamento (D5, D7).
   semente, o mesmo semestre — para a simulação e para um ranking de "semestre da
   semana", se um dia ele existir.
 
-### S2. A entrada e o caminho entre as provas
+### S2. A entrada e o caminho entre as provas — *feito no esqueleto*
 
-- **A porta**: a seleção de fases ganha a entrada do semestre quando
-  `Semestre::Liberado` vale — e, no dia em que ele abre, uma revelação, como a da
-  secreta (`Curso/Revelacao.h`).
-- **O caminho**: o `Game` guarda o `Andamento` (como guarda o orientador). A
-  batalha, ao acabar, não volta à seleção: vai para a tela **entre as provas** (a
-  escolha do aprendizado, S4), e dela para a próxima batalha.
-- **O fim**: uma tela do semestre — as seis provas, as notas, o CR e os
-  aprendizados juntados.
-- **A simulação**: `--semestre` entra direto no semestre, como `--batalha` entra
-  numa luta.
+- **A porta**: a escolha da dificuldade (`EscolhaDaDificuldade`) ganha uma
+  terceira resposta, a faixa **MODO SEMESTRE** embaixo dos dois cartões, quando
+  `Game::SemestreLiberado` vale: um aluno só (D12) que já passou numa secreta
+  (D1). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
+  "Como você vai encarar o semestre?", e o semestre é uma terceira resposta, com
+  a curva dele (D3, D4); a seleção de fases é uma grade de matérias, com os
+  quatro botões ocupados. A revelação do dia em que o modo abre (como a da
+  secreta, `Curso/Revelacao.h`) fica para depois.
+- **O caminho**: o `Game` guarda o `Andamento` e o nível de antes
+  (`ComecarSemestre`, `IrParaAProvaDoSemestre`, `RegistrarNotaDoSemestre`,
+  `SairDoSemestre`). A tela do semestre (`TelaDoSemestre`, com os textos em
+  `Interface/QuadroDoSemestre.h`) mostra as seis provas em cartões — a da vez em
+  dourado, as aprovadas em verde com a nota, a reprovada em vermelho, e a palavra
+  embaixo, para quem não separa as cores — e o Botão 1 leva à próxima. A batalha
+  da prova usa o nível da etapa, sem orientador e sem o ajuste das reprovações,
+  com uma semente por prova (`Semestre::SementeDaProva`); o painel do fim dela só
+  tem **Continuar**, que volta à tela do semestre. A escolha do aprendizado (S4)
+  entra entre as duas no passo 3.
+- **Trancar**: na pausa da prova, as opções são **Continuar** e **Trancar o
+  semestre** (recomeçar a fase seria a segunda chance que D5 não dá); na tela do
+  semestre, o Botão 2 apertado duas vezes em 3 segundos. O semestre trancado
+  acaba com as notas que tinha, e a prova do meio não conta.
+- **O fim**: a mesma tela, com o título do fim (concluído, trancado ou "fim do
+  semestre"), as notas e o CR. Os aprendizados juntados entram nela com o S3.
+- **O curso intacto (D11)**: a prova do semestre não grava nada na ficha (nota,
+  recorde, horas, menções, rival, capelo), nunca é a prova da semana e não entra
+  no `tentativas.csv` — este, até ganhar a coluna que separa as provas do
+  semestre (S9). No gabinete, a ociosidade que devolve o jogo ao visitante também
+  encerra o semestre.
+- **A simulação**: `--semestre` entra direto na tela do semestre, com as provas
+  da `--semente`; com piloto, as telas seguem sozinhas, e com `--sair-no-fim` o
+  jogo fecha no fim do semestre com a linha `SEMESTRE provas=… aprovadas=… cr=…
+  concluido=… trancado=…` (`build-e-testes.md`).
 
 ### S3. Os aprendizados: o motor dos poderes do aluno
 

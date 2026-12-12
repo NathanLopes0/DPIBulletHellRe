@@ -8,6 +8,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <string>
 
 #include "../Motor/JsonDeDados.h"
 #include "../Regras/Variacao.h"
@@ -207,6 +208,10 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
     return provas;
 }
 
+std::uint32_t SementeDaProva(const std::uint32_t semente, const int etapa) {
+    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, prova " + std::to_string(etapa)));
+}
+
 Andamento::Andamento(std::vector<Prova> provas) : mProvas(std::move(provas)) {}
 
 const Prova* Andamento::Atual() const {
@@ -219,12 +224,17 @@ void Andamento::Registrar(const float nota) {
     if (nota < Progresso::kNotaDeAprovacao) mReprovou = true;
 }
 
+void Andamento::Trancar() {
+    if (Acabou()) return;
+    mTrancado = true;
+}
+
 bool Andamento::Acabou() const {
-    return mReprovou || mNotas.size() >= mProvas.size();
+    return mReprovou || mTrancado || mNotas.size() >= mProvas.size();
 }
 
 bool Andamento::Concluido() const {
-    return !mReprovou && !mProvas.empty() && mNotas.size() == mProvas.size();
+    return !mReprovou && !mTrancado && !mProvas.empty() && mNotas.size() == mProvas.size();
 }
 
 int Andamento::Aprovadas() const {

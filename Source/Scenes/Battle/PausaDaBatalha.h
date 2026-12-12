@@ -32,7 +32,8 @@ public:
     enum class Pedido { Nada, Recomecar, Sair };
 
     /// 'jeito': como o rodape mostra as teclas (Painel.h). 'campo': a contagem fica no meio dele.
-    PausaDaBatalha(Scene& cena, Font* fonte, Painel::Jeito jeito, const SDL_FRect& campo);
+    /// 'noSemestre': sem o Recomecar (a prova do semestre nao se refaz), e o Sair tranca o semestre.
+    PausaDaBatalha(Scene& cena, Font* fonte, Painel::Jeito jeito, const SDL_FRect& campo, bool noSemestre = false);
     ~PausaDaBatalha();
 
     /// Abre o menu com o foco no Continuar. A contagem, se corria, para: ao fechar de novo ela
@@ -71,9 +72,15 @@ private:
     /// O texto do numero ao lado da barra 'k' (criado na primeira vez).
     Actor* NumeroDaBarra(size_t k);
 
+    /// As opcoes de sempre (Pausa::kOpcoes), ou as do semestre; e o nome do Sair.
+    [[nodiscard]] int Quantas() const { return static_cast<int>(mOpcoes.size()); }
+    [[nodiscard]] Pausa::Opcao Escolhida() const;
+
     Scene& mCena;
     Font* mFonte = nullptr;
     Painel::Jeito mJeito;
+    std::vector<Pausa::Opcao> mOpcoes;
+    std::string mTextoDoSair;
     ExtrasDaPausa* mExtras = nullptr;
     std::vector<ExtrasDaPausa::Linha> mLinhas;
     /// O submenu aberto: a linha da pausa que o abriu (-1: nenhum), o foco e as linhas dele.

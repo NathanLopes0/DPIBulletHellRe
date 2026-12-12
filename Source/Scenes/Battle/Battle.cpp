@@ -98,11 +98,15 @@ void Battle::Load() {
     mProjeteis = std::make_unique<ProjectileManager>(this);
 
     // O registro da tentativa ouve a batalha desde o comeco. Na simulacao ele nao grava: os dados da
-    // pesquisa sao so de gente jogando.
-    mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa()));
-    // E o relatorio da simulacao, quando pedido (--relatorio).
+    // pesquisa sao so de gente jogando. No semestre tambem nao, por enquanto: as provas dele nao se
+    // misturam com as do curso ate o tentativas.csv ter a coluna que as separa (requisitos-semestre.md, S9).
+    const bool semestre = mGame->EmSemestre();
+    mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa() && !semestre));
+    // E o relatorio da simulacao, quando pedido (--relatorio). No semestre, a luta nao fecha o jogo: quem
+    // sai no fim e o semestre (Game::RegistrarNotaDoSemestre).
     if (mGame->ConfiguracaoDaSimulacao().relatorio) {
-        mOuvintes.push_back(std::make_unique<RelatorioDaSimulacao>(mGame->ConfiguracaoDaSimulacao().sairNoFim));
+        mOuvintes.push_back(std::make_unique<RelatorioDaSimulacao>(mGame->ConfiguracaoDaSimulacao().sairNoFim &&
+                                                                   !semestre));
     }
     // E a devolutiva, que a tela do resultado mostra no fim.
     auto devolutiva = std::make_unique<DevolutivaDaBatalha>(mGame->QuantosJogadores(), mCondicao);
@@ -131,6 +135,8 @@ void Battle::Load() {
         }
         int degrau = Ajuste::DaDupla(degraus);
         if (!mCondicao.Ligada(Experimento::Mecanica::Ajuste)) degrau = 0;
+        // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo.
+        if (semestre) degrau = 0;
         if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
         mAjuste = Ajuste::Do(degrau);
         mConta.DefinirAlivio(mAjuste.perda);
@@ -147,7 +153,12 @@ void Battle::Load() {
     // A prova da semana: na materia dela, a semente e a da semana - a mesma luta para todo mundo -, e
     // o sorteador global comeca dela tambem. A simulacao nao a faz: mede com a semente que pediu.
     mProvaDaSemana = false;
-    if (!sim.Ativa()) {
+    if (semestre) {
+        // A prova do semestre tem a semente dela, presa na do semestre (Semestre::SementeDaProva), e o
+        // sorteador global comeca dela: a mesma semente, o mesmo semestre. E nunca e a prova da semana.
+        mSemente = mGame->SementeDaProvaDoSemestre();
+        Random::Seed(mSemente);
+    } else if (!sim.Ativa()) {
         const ProvaDaSemana::Semana semana = ProvaDaSemana::Da(Relogio::Agora());
         if (ProvaDaSemana::MateriaDa(semana, Materias::Carregadas()) == mMateria) {
             mProvaDaSemana = true;
@@ -157,7 +168,7 @@ void Battle::Load() {
         }
     }
     SDL_Log("BATALHA: semente %u, modo %s%s", mSemente, Dificuldade::Chave(mNivel),
-            mProvaDaSemana ? " (prova da semana)" : "");
+            mProvaDaSemana ? " (prova da semana)" : semestre ? " (semestre)" : "");
 
     // 2.
     CriarJogadores();
@@ -176,7 +187,8 @@ void Battle::Load() {
     mColisoes = std::make_unique<Colisoes>(mJogadores, mCorpos, mPontosExtras, *mEfeitos, regras);
     mDesenhoSobreOsAlunos = std::make_unique<DesenhoSobreOsAlunos>(*this);
     mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
-    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds());
+    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds(),
+                                              mGame->EmSemestre());
 
     // Tocando desde o Load, ela comecava por cima de uma tela parada.
 
@@ -537,6 +549,12 @@ void Battle::OnProcessInput(const Uint8* keyState) {
                 SairDaBatalha(SceneType::Battle);
                 break;
             case PausaDaBatalha::Pedido::Sair:
+                // No semestre, quem sai pela pausa tranca o semestre, e ve o fim dele.
+                if (mGame->EmSemestre()) {
+                    mGame->TrancarSemestre();
+                    SairDaBatalha(SceneType::Semestre);
+                    break;
+                }
                 SairDaBatalha(SceneType::StageSelect);
                 break;
             case PausaDaBatalha::Pedido::Nada:
@@ -1381,6 +1399,15 @@ void Battle::EncerrarBatalha(bool aprovado) {
 
     Resultado::Resumo resumo = ResumoDaLuta(aprovado);
 
+    // O semestre se registra a parte (requisitos-semestre.md, D11): nada vai para a ficha - nem a nota,
+    // nem o recorde, as horas, as mencoes, o rival ou o capelo -, e a nota vai para o andamento dele.
+    if (mGame->EmSemestre()) {
+        resumo.temFicha = false;
+        mGame->RegistrarNotaDoSemestre(mConta.Valor());
+        MostrarOResultado(aprovado, resumo);
+        return;
+    }
+
     // Quem ja usava o capelo antes desta nota (Personagens::Formatura).
     std::vector<bool> formadoAntes;
     for (size_t i = 0; i < mJogadores.size(); ++i) formadoAntes.push_back(mGame->Formado(i));
@@ -1407,6 +1434,10 @@ void Battle::EncerrarBatalha(bool aprovado) {
         resumo.mencoes = FraseDasMencoesNovas(mencoesAntes, orientouAntes);
         Formar(formadoAntes, resumo);
     }
+    MostrarOResultado(aprovado, resumo);
+}
+
+void Battle::MostrarOResultado(const bool aprovado, const Resultado::Resumo& resumo) {
     // E a tentativa, com o resultado.
     Avisar([&](OuvinteDaBatalha& o) { o.AoFimDoQuadro(*this); });
     const auto resultado = aprovado ? Tentativas::Resultado::Aprovado : Tentativas::Resultado::Reprovado;
