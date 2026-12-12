@@ -22,7 +22,7 @@
     "ataques": [
       // Cada conta de um disco: o disco e uma fileira delas, e machuca.
       { "gatilho": "bloco", "estrategia": "WaveAttack", "projetil": "Disco",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false, "fio": 3 },
       // O pino com o nome dele (enfeite).
       { "gatilho": "rotulo", "estrategia": "WaveAttack", "projetil": "Pino",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false }
@@ -52,14 +52,14 @@
         "projeteis": 1, "velocidade": 175, "angulo": 30, "intervalo": 0,
         "dificil": { "velocidade": 195 } },
       { "gatilho": "queda", "estrategia": "WaveAttack", "projetil": "Gota",
-        "projeteis": 1, "velocidade": 200, "angulo": 0, "anguloCentral": 90, "intervalo": 0, "som": false },
+        "projeteis": 1, "velocidade": 200, "angulo": 0, "anguloCentral": 90, "intervalo": 0, "som": false, "fio": 1 },
       // A programacao dinamica: a casa da tabela, a chuva dela, o leque da que casou e o caminho de
       // volta.
       { "gatilho": "celula", "estrategia": "WaveAttack", "projetil": "Celula",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
       { "gatilho": "chuva", "estrategia": "WaveAttack", "projetil": "Gota",
         "projeteis": 1, "velocidade": 150, "angulo": 0, "anguloCentral": 90, "intervalo": 0, "som": false,
-        "dificil": { "velocidade": 170 } },
+        "dificil": { "velocidade": 170 }, "fio": 2 },
       { "gatilho": "casou", "estrategia": "WaveAttack", "projetil": "Gota",
         "projeteis": 3, "velocidade": 165, "angulo": 40, "intervalo": 0 },
       { "gatilho": "solucao", "estrategia": "CircleSpreadAttack", "projetil": "Trabalho",
@@ -85,7 +85,7 @@
         "projeteis": 1, "velocidade": 210, "angulo": 0, "intervalo": 0 },
       // A rainha tirada pelo backtracking se desfaz.
       { "gatilho": "trocar", "estrategia": "CircleSpreadAttack", "projetil": "Trabalho",
-        "projeteis": 4, "velocidade": 120, "variar": { "giro": 45 } }
+        "projeteis": 4, "velocidade": 120, "variar": { "giro": 45 }, "fio": 1 }
     ]
   },
 
@@ -104,11 +104,11 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "som": false },
       // A cidade a que um caixeiro chega atira no aluno.
       { "gatilho": "visita", "estrategia": "WaveAttack", "projetil": "Trabalho",
-        "projeteis": 2, "velocidade": 140, "angulo": 18, "intervalo": 0, "dificil": { "velocidade": 160 } },
+        "projeteis": 2, "velocidade": 140, "angulo": 18, "intervalo": 0, "dificil": { "velocidade": 160 }, "fio": 1 },
       // A troca do 2-opt, no cruzamento que ela desfez.
       { "gatilho": "trocar", "estrategia": "CircleSpreadAttack", "projetil": "Trabalho",
         "projeteis": 8, "velocidade": 145, "variar": { "giro": 22 },
-        "dificil": { "projeteis": 10 } },
+        "dificil": { "projeteis": 10 }, "fio": 2 },
       // O otimo local (cada cidade) e o cliente novo.
       { "gatilho": "rota", "estrategia": "CircleSpreadAttack", "projetil": "Trabalho",
         "projeteis": 3, "velocidade": 110, "variar": { "giro": 60 },

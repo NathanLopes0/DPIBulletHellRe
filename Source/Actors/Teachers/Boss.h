@@ -75,6 +75,10 @@ public:
         /// Se o disparo faz barulho ("som" em fases.json): o fluxo continuo (a chuva, os pedacos que
         /// caem) e o enfeite ficam calados, para nao cobrir a musica.
         bool som = true;
+        /// Na dupla, um em cada quantos projeteis deste ataque o fio desfaz ("fio" em fases.json);
+        /// 0 = nenhum. A conta e a dos projeteis que o ataque ja soltou nesta luta, sem o Random.
+        int fio = 0;
+        mutable int soltosNaDupla = 0;
     };
 
     // Quando sai o primeiro disparo de cada ataque (kPrimeiroDisparoDaFase e
@@ -89,7 +93,8 @@ public:
                           float janelaAte = 1.0e9f,
                           std::string gatilho = "",
                           std::optional<Variacao::DoDisparo> variar = std::nullopt,
-                          bool som = true);
+                          bool som = true,
+                          int fio = 0);
 
     void SetInitialState(const std::string& stateName);
 

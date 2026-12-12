@@ -23,6 +23,9 @@ void RelatorioDaSimulacao::AoAcertarOProfessor(Battle&, const Actor*, const bool
 void RelatorioDaSimulacao::AoDecidir(Battle& b, const bool aprovado) {
     std::printf("FIM nota=%.4f acertos_sofridos=%d acertos_dados=%d aprovado=%d\n",
                 static_cast<double>(b.NotaAtual()), b.AcertosSofridos(), mAcertosDados, aprovado ? 1 : 0);
+    // O que o fio da dupla desfez, so quando desfez (a dupla em foco, --em-foco): sem ele, a saida
+    // e a de sempre, e a linha de base nao muda.
+    if (b.Feitos().cortes > 0) std::printf("FIO cortes=%d\n", b.Feitos().cortes);
     std::fflush(stdout);
     // Antes de gravar: a medida e so da batalha, e seguir para o resultado gastaria tempo e
     // escreveria fichas e tentativas de teste na pasta de saves.

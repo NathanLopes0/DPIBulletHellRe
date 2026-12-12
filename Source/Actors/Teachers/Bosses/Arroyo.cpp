@@ -115,6 +115,19 @@ void Arroyo::AoTerminarABatalha() {
     Desmontar();
 }
 
+void Arroyo::OnDerrubou(BossProjectile* qual) {
+    // So conta do disco no ar se derruba (a de pilha e cenario, blindada): o buraco fica ate ele pousar.
+    for (size_t d = 0; d < mContas.size() && d < mLascadas.size(); ++d) {
+        auto& contas = mContas[d];
+        for (size_t j = 0; j < contas.size(); ++j) {
+            if (contas[j] != qual) continue;
+            contas[j] = nullptr;
+            if (j < mLascadas[d].size()) mLascadas[d][j] = true;
+            return;
+        }
+    }
+}
+
 void Arroyo::OnUpdate(const float deltaTime) {
     if (!mLutaSorteada && !EhClone()) SortearALuta();
     Boss::OnUpdate(deltaTime);
@@ -160,10 +173,16 @@ void Arroyo::PorODisco(const int disco, const Vector2 centro, const bool voando)
     if (disco < 1 || disco > static_cast<int>(mContas.size())) return;
     auto& contas = mContas[static_cast<size_t>(disco - 1)];
     contas.resize(static_cast<size_t>(Hanoi::Contas(disco)), nullptr);
+    mLascadas.resize(mContas.size());
+    auto& lascadas = mLascadas[static_cast<size_t>(disco - 1)];
+    lascadas.resize(contas.size(), false);
+    // O disco que pousou volta inteiro.
+    if (!voando) std::fill(lascadas.begin(), lascadas.end(), false);
     const std::string cor = std::to_string(disco);
     for (int j = 0; j < Hanoi::Contas(disco); ++j) {
         const Vector2 onde(Hanoi::XDaConta(j, disco, centro.x), centro.y);
         BossProjectile*& conta = contas[static_cast<size_t>(j)];
+        if (lascadas[static_cast<size_t>(j)]) continue;
         if (Vivo(conta)) {
             conta->SetPosition(onde);
         } else {
@@ -207,6 +226,7 @@ void Arroyo::DesenharRota(const Hanoi::Rota& rota, const SDL_Color cor, const fl
 void Arroyo::DesmontarTorre() {
     for (auto& contas : mContas) MatarTodos(contas);
     mContas.clear();
+    mLascadas.clear();
     for (BossProjectile*& p : mRotulos) Matar(p);
     mPlano = Hanoi::Plano{};
     mRotas.clear();
@@ -231,6 +251,7 @@ void Arroyo::AtualizarTorre(const float t) {
         mAplicados = 0;
         mBateu = false;
         mContas.assign(static_cast<size_t>(mPlano.discos), {});
+        mLascadas.assign(static_cast<size_t>(mPlano.discos), {});
     }
     const float base = mPalco.base;
     const int lances = static_cast<int>(mPlano.lances.size());

@@ -41,8 +41,8 @@ protected:
     /// Na fase 3, o guardrail que comeu o tiro diz que nao pode ajudar...
     void OnProjetilBarrado() override;
 
-    /// ...e o que caiu e um jailbreak.
-    void OnProjetilDerrubado() override;
+    /// ...e o guardrail que caiu e um jailbreak.
+    void OnDerrubou(BossProjectile* qual) override;
 
 private:
     // ---- A luta sorteada ----

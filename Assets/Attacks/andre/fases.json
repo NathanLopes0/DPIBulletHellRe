@@ -14,7 +14,7 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "confete", "estrategia": "WaveAttack", "projetil": "Confete",
         "projeteis": 12, "velocidade": 300, "angulo": 0, "anguloCentral": 90, "intervalo": 0,
-        "regras": "confete" }
+        "regras": "confete", "fio": 3 }
     ]
   },
 
@@ -28,9 +28,9 @@
       { "gatilho": "indice", "estrategia": "WaveAttack", "projetil": "Indice",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "subir", "estrategia": "WaveAttack", "projetil": "Baloes",
-        "projeteis": 3, "velocidade": 240, "angulo": 0, "anguloCentral": 270, "intervalo": 0 },
+        "projeteis": 3, "velocidade": 240, "angulo": 0, "anguloCentral": 270, "intervalo": 0, "fio": 3 },
       { "gatilho": "core", "estrategia": "WaveAttack", "projetil": "Byte",
-        "projeteis": 12, "velocidade": 280, "angulo": 90, "anguloCentral": 195, "intervalo": 0 }
+        "projeteis": 12, "velocidade": 280, "angulo": 90, "anguloCentral": 195, "intervalo": 0, "fio": 1 }
     ]
   },
 
@@ -44,13 +44,13 @@
       { "gatilho": "indice", "estrategia": "WaveAttack", "projetil": "Indice",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "subir", "estrategia": "WaveAttack", "projetil": "Baloes",
-        "projeteis": 3, "velocidade": 240, "angulo": 0, "anguloCentral": 270, "intervalo": 0 },
+        "projeteis": 3, "velocidade": 240, "angulo": 0, "anguloCentral": 270, "intervalo": 0, "fio": 3 },
       { "gatilho": "cartao", "estrategia": "WaveAttack", "projetil": "Cartao",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "valor", "estrategia": "WaveAttack", "projetil": "Valor",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Ponto",
-        "projeteis": 5, "velocidade": 320, "angulo": 50, "anguloCentral": 90, "intervalo": 0 }
+        "projeteis": 5, "velocidade": 320, "angulo": 50, "anguloCentral": 90, "intervalo": 0, "fio": 2 }
     ]
   },
 
@@ -67,19 +67,19 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "confete", "estrategia": "WaveAttack", "projetil": "Confete",
         "projeteis": 12, "velocidade": 300, "angulo": 0, "anguloCentral": 90, "intervalo": 0,
-        "regras": "confete" },
+        "regras": "confete", "fio": 3 },
       { "gatilho": "indice", "estrategia": "WaveAttack", "projetil": "Indice",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "subir", "estrategia": "WaveAttack", "projetil": "Baloes",
-        "projeteis": 3, "velocidade": 240, "angulo": 0, "anguloCentral": 270, "intervalo": 0 },
+        "projeteis": 3, "velocidade": 240, "angulo": 0, "anguloCentral": 270, "intervalo": 0, "fio": 3 },
       { "gatilho": "core", "estrategia": "WaveAttack", "projetil": "Byte",
-        "projeteis": 12, "velocidade": 280, "angulo": 90, "anguloCentral": 195, "intervalo": 0 },
+        "projeteis": 12, "velocidade": 280, "angulo": 90, "anguloCentral": 195, "intervalo": 0, "fio": 1 },
       { "gatilho": "cartao", "estrategia": "WaveAttack", "projetil": "Cartao",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "valor", "estrategia": "WaveAttack", "projetil": "Valor",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Ponto",
-        "projeteis": 5, "velocidade": 320, "angulo": 50, "anguloCentral": 90, "intervalo": 0 },
+        "projeteis": 5, "velocidade": 320, "angulo": 50, "anguloCentral": 90, "intervalo": 0, "fio": 2 },
       { "gatilho": "trofeu", "estrategia": "WaveAttack", "projetil": "Balao",
         "projeteis": 1, "velocidade": 90, "angulo": 0, "anguloCentral": 270, "intervalo": 0 }
     ]

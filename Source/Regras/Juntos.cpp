@@ -36,4 +36,8 @@ namespace Juntos {
     bool DeTurma(const Vector2 um, const Vector2 outro) {
         return (um - outro).Length() <= kAlcanceDaTurma;
     }
+
+    bool NoFio(const int fio, const int soltos) {
+        return fio > 0 && soltos >= 0 && soltos % fio == 0;
+    }
 }

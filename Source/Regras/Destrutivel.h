@@ -6,7 +6,9 @@
 
 #include <cstdint>
 
-/// Todo projetil que o tiro do aluno destroi ganha um contorno vermelho.
+/// Todo projetil que o tiro do aluno destroi ganha um contorno vermelho - e, na dupla, o fio da
+/// explicacao o desfaz tambem (Colisoes::Fio, com a mesma regra Pode). O contorno quer dizer isso em
+/// toda fase, e so isso.
 namespace Destrutivel {
 
     /// O tiro do aluno destroi este projetil?

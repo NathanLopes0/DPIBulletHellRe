@@ -127,6 +127,10 @@ struct DescricaoDeAtaque {
 
     /// Se o disparo faz barulho. false: o fluxo continuo e o enfeite, que nao devem cobrir a musica.
     bool som = true;
+
+    /// O fio da dupla (requisitos-coop-2 §2.4): na luta em dupla, quantos projeteis deste ataque se
+    /// desfazem no fio - 0 nenhum (o padrao), 1 todos, N um em cada N. Sozinho, nada muda.
+    int fio = 0;
 };
 
 /// O ataque no modo: no Dificil, com o que o bloco "dificil" troca; no Normal (ou sem bloco),

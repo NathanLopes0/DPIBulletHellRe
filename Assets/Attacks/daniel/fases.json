@@ -21,7 +21,7 @@
       { "som": false, "gatilho": "fonte", "estrategia": "WaveAttack", "projetil": "Fonte",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0, "fio": 2 }
     ]
   },
 
@@ -52,7 +52,7 @@
       { "som": false, "gatilho": "outlier", "estrategia": "WaveAttack", "projetil": "Monstrinho",
         "projeteis": 1, "velocidade": 170, "angulo": 0, "intervalo": 0 },
       { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0, "fio": 2 }
     ]
   },
 
@@ -81,7 +81,7 @@
       { "som": false, "gatilho": "decorado", "estrategia": "WaveAttack", "projetil": "Monstrinho",
         "projeteis": 1, "velocidade": 200, "angulo": 0, "intervalo": 0 },
       { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0, "fio": 2 }
     ]
   },
 
@@ -112,7 +112,7 @@
         "projeteis": 10, "velocidade": 130, "variar": { "giro": 18 },
         "regras": "anel" },
       { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
-        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0 }
+        "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0, "fio": 2 }
     ]
   }
 }

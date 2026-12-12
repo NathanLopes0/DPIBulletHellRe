@@ -79,8 +79,8 @@ void Julio::OnProjetilBarrado() {
     mTempoDaFala = kTempoDaFala;
 }
 
-void Julio::OnProjetilDerrubado() {
-    if (!NosGuardrails()) return;
+void Julio::OnDerrubou(BossProjectile* qual) {
+    if (!NosGuardrails() || !qual || qual->Tipo() != Guardrail::kProjetil) return;
     mFalaDoGuardrail = kJailbreak;
     mTempoDaFala = kTempoDaFala;
 }

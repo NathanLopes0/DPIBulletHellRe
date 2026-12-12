@@ -26,6 +26,7 @@ namespace Simulacao {
         Parado,   ///< nao sai do lugar
         VaiVem,   ///< varre a largura de um lado ao outro, sem mirar
         Esquiva,  ///< segue o chefe como o Segue, mas olha adiante e desvia (o perfil das optativas)
+        Caca,     ///< desvia como o Esquiva, mas vai para baixo do contorno vermelho mais perto (MiraDaCaca)
     };
 
     /// Uma tecla do roteiro: o nome dela no SDL ("Space", "B", "Return") e o quadro em que e apertada.
@@ -60,8 +61,9 @@ namespace Simulacao {
         float passo = 0.0f;           ///< --passo: segundos por quadro, sem esperar o relogio
 
         // ---- O piloto ----
-        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem
+        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|caca
         bool atira = false;           ///< --atira: atira sempre que pode
+        bool emFoco = false;          ///< --em-foco: segura o foco; na dupla, de onde o fio aparece
         bool poder = false;           ///< --poder: no TCC, o orientador solta o poder quando ele serve
 
         // ---- O relatorio ----
@@ -146,6 +148,20 @@ namespace Simulacao {
     /// Os tiros mais longe que isto nem entram na conta.
     constexpr float kAlcanceDoOlhar = 260.0f;
 
+    // ---- O piloto que caca ----
+
+    /// O que o piloto que caca procura: um projetil de contorno vermelho (o que o tiro desfaz).
+    struct Presa {
+        float x = 0.0f;
+        float y = 0.0f;
+    };
+    /// O x que o piloto que caca (Piloto::Caca) quer: o da presa mais perto dele entre as que estao
+    /// acima (o tiro sobe reto) e a ate kAlcanceDaCaca. Sem presa assim, nenhum - e ele segue o
+    /// chefe, como o Esquiva. E o aluno que joga para quebrar o vermelho: a medida de quanto isso
+    /// o protege.
+    std::optional<float> MiraDaCaca(float x, float y, const std::vector<Presa>& presas);
+    constexpr float kAlcanceDaCaca = 450.0f;
+
     // ---- O piloto que desvia, no jogo de plataforma ----
 
     /// Um dos seis jeitos de jogar plataforma: andar para um lado ou para o outro ao longo do chao, ou
@@ -177,6 +193,9 @@ namespace Simulacao {
     /// (Juntos::kAlcanceDaTurma) nem estarem ao alcance da explicacao (Branco::kAlcance) sem ir ate la.
     /// Antes, os dois pilotos seguiam o mesmo x e andavam colados: mediam a dupla empilhada.
     constexpr float kLadoNaDupla = 50.0f;
+    /// Com --em-foco, os dois seguram o foco e ficam mais longe: ao alcance do fio da explicacao
+    /// (Juntos::kAlcanceDoFio), com fio de sobra entre os corpos - a medida do que o fio desfaz.
+    constexpr float kLadoNoFio = 110.0f;
 
     /// O que o piloto da dupla ve neste quadro. Os pontos sao os centros dos colisores.
     struct NaDupla {
@@ -185,6 +204,7 @@ namespace Simulacao {
         Vector2 parceiro;                      ///< onde o parceiro esta
         bool deBranco = false;
         bool parceiroDeBranco = false;
+        bool emFoco = false;                   ///< --em-foco: os dois ligados pelo fio (kLadoNoFio)
     };
 
     /// Para onde o piloto da dupla vai, saindo do lugar de sempre ('alvo': o x do professor e a casa,
@@ -192,6 +212,7 @@ namespace Simulacao {
     ///   1. de branco: vai ate o parceiro (que explica, ou os dois se lembram juntos);
     ///   2. com o parceiro de branco: vai ate ele, e explica;
     ///   3. senao, o de sempre - para o seu lado do professor, se 'segueOChefe' (o objetivo do TCC
-    ///      e o lugar da etapa sao lugares exatos, e nao se desviam).
+    ///      e o lugar da etapa sao lugares exatos, e nao se desviam - menos com --em-foco, em que os
+    ///      dois ficam um de cada lado deles, ligados pelo fio).
     Vector2 AlvoNaDupla(const NaDupla& d, Vector2 alvo, bool segueOChefe);
 }

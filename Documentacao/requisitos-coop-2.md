@@ -156,6 +156,17 @@ contorno, que agora vale também para o fio. Cada corte enche 0,5 do medidor. O
 preço é o do foco: os dois andam devagar. É o foco, que no solo é só precisão,
 ganhando um sentido de dupla; e é a posição dos dois virando defesa.
 
+**O contorno vermelho quer dizer uma coisa só, em toda fase: o tiro desfaz, e o
+fio também.** Os dois usam a mesma regra (`Destrutivel::Pode`), e o fio vale
+como um golpe: no que tem resistência (os blocos da pilha do Salles, que pedem
+dois ou três tiros), ele é um deles, uma vez por projétil. Isso vale também para
+o que está num posto — a pilha, as chaves e a árvore do Salles, os alvos do TCC,
+os agentes do Júlio, as instruções e as placas do Ricardo: o tiro sempre os
+desfez, e o fio, na primeira versão, os pulava. E o contrário também vale: nada
+sem contorno vermelho é desfeito pelo fio. A única coisa que o fio faz fora do
+vermelho é o que o tiro também faz ali — acender as letras dos créditos do Lucas
+Ferreira, que são de enfeite e não têm contorno.
+
 **O fio vai de borda a borda**, e não de centro a centro: começa
 `Juntos::kPontaDoFio` (24 px) para dentro de cada aluno, e os dois encostados
 (a até 48 px) não têm fio — estão de turma. Na primeira versão, de centro a
@@ -165,8 +176,77 @@ o fio antes, e o fio virava um escudo em cima de cada um. Na Sabrina, com os doi
 parados e em foco, foram 21 cortes em 45 s, todos na ponta, em cima do aluno
 mirado. De borda a borda, a questão mirada num aluno chega nele antes, e o fio
 fica sendo o que se quer: uma rede **entre** os dois (3 cortes no mesmo teste,
-no meio do fio). Nas fases sem contorno vermelho o fio aparece, mas não tem o
-que desfazer, como as Dúvidas.
+no meio do fio).
+
+**Em toda fase o fio tem o que desfazer** — sem aviso, sem texto: a dupla
+descobre sozinha. Na dupla, parte do que o professor lança ganha o contorno
+vermelho (o campo `"fio"` de um ataque em `fases.json`: todo projétil dele, ou
+um em cada N), e é sempre algo que, no assunto da aula, é sobra, ruído, erro ou
+ligação: o confete do `if`, os balões que sobem do vetor, a varredura do
+`SELECT`, os cacos do `DELETE`, o produto cartesiano que a junção filtra, o
+`TypeError`, as lascas da pilha, os registradores em 1 do clock, a corrente do
+semáforo, o rascunho do TCC, o cerco do deadlock, o ruído do MaVIlab. E vem por onde o
+tiro não resolve e o fio resolve: em fileira, em cortina, em anel, em chuva, de
+lado ou de baixo — a Dúvida sobe reta, o fio é deitado e pega muitos de uma vez.
+O incentivo é indireto: cada corte enche o medidor (e o estudo em grupo vem
+antes), o vermelho também come a Dúvida que ia no professor (o fio limpa o
+caminho de graça), e o que o fio desfaz não machuca ninguém. Sozinho, nada
+muda: a marca só vale com os dois (`Battle::FioNaDupla`), e a linha de base
+solo fica idêntica. Três fases têm o alvo no código, porque o que se desfaz
+ali não é um projétil comum:
+
+- **o Hanói do Arroyo**: parte das contas do disco **no ar** fica vermelha; a
+  conta lascada (pelo fio ou pelo tiro) fica de fora até o disco pousar — ele
+  atravessa o campo com o buraco, e pousa inteiro;
+- **a câmera escura do Michel**: o fio tapa a luz — a imagem desfeita leva o
+  objeto da cena junto, e a imagem não volta;
+- **os créditos do Lucas Ferreira**: as letras sobem pelo campo inteiro, e o fio
+  acende as que cruza, como o tiro — cada letra paga uma vez, e enche o medidor
+  sem contar como questão desfeita.
+
+Um teste (`test_arquivos_de_dados.cpp`) confere que toda fase de todo chefe tem,
+na dupla, o que o fio desfazer.
+
+**A medida** (`--jogadores 2 --em-foco --imortal --estado F`, cada fase
+sozinha, 20 s): com os dados de antes, o fio cortava em 7 das 72 fases — as que
+já tinham contorno vermelho (Salles, Maria Lúcia, Arroyo, Goulart, Sabrina).
+Agora corta em 70, de 1 ou 2 a uns 20 cortes por fase. As duas que não marcam
+corte são do Lucas Ferreira, e por motivo do piloto, e não da fase: na de
+plataforma o piloto não segura os dois lado a lado, e nos créditos ele corre
+atrás da letra mais perto, e os dois se afastam além do alcance (as letras
+acesas pelo fio aparecem na nota, e não em `FIO cortes`). Atirando sem parar, a
+dupla derruba boa parte do vermelho antes de ele chegar ao fio; sem atirar, o
+fio pega mais. As frações (`"fio": N`) foram ajustadas por essa medida: nenhuma
+fase passa de uns 25 cortes, para o medidor não encher sozinho.
+
+**Quem joga para quebrar o vermelho não fica protegido demais?** Como o
+vermelho da dupla também para o tiro, a pergunta é se a dupla que atira — e,
+mais ainda, a que caça o vermelho — passa a apanhar pouco. A medida: as 72
+fases, a dupla sem foco e atirando, `--imortal`, 20 s, sementes 11 a 13, com os
+dados de antes e os de agora, em três pilotos — o `segue` (embaixo do professor,
+sem desviar, como na linha de base), o `esquiva` (desvia) e o `caca` (desvia e
+vai para baixo do vermelho mais perto, `--piloto caca`). Somando as 72 fases:
+
+| Piloto | Acertos sofridos (antes → agora) | Nota média | Acertos no professor, por fase |
+|---|---|---|---|
+| `segue` | 639 → 547 (−14%) | 60,4 → 60,5 | 166 → 152 |
+| `esquiva` | 147 → 108 (−26%) | 65,5 → 65,3 | 118 → 107 |
+| `caca` | 144 → 119 (−17%) | 64,2 → 62,4 | 108 → 84 |
+
+Caçar não compensa: o `caca` apanha quase o mesmo que o `esquiva` e tira nota
+menor, porque o vermelho come as Dúvidas que iriam no professor. A dupla que
+atira apanha menos, e acerta menos na mesma medida, e a nota fica onde estava.
+A primeira versão tinha fases que ficavam de graça para quem atira embaixo do
+professor — um ataque mirado inteiro de vermelho (`"fio": 1`) morria todo no
+tiro: no `segue`, o Vladimir 3 ia de 9 acertos a 0, o Júlio 2 de 5 a 0, o Lucas
+3 de 10 a 2, o Vitor 3 de 7 a 2; e o Thiago 1 e o Júlio 1 ficavam mais fáceis
+nos três pilotos. Doze frações de onze fases foram reduzidas (em geral de 1
+para 3), e essas fases voltaram para perto do que eram (Vladimir 3: 5; Júlio 2:
+5; Lucas 3: 9; Vitor 3: 6), com o fio ainda cortando nelas. O que sobra são
+diferenças de um ou dois acertos em fases quase deterministas para o piloto:
+no clock do Ricardo, o `esquiva` vai de 7 a 0–4 com um registrador em quatro
+marcado, de volta a 7 com um em oito e a 1–3 com um em dois — depende de qual
+registrador está vermelho no momento exato em que ele seria pego.
 
 `--condicao sem-fio` tira a linha; o tempo com os dois em foco e perto continua
 medido.

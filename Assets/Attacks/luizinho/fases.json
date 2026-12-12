@@ -10,7 +10,7 @@
     "movimento": { "tipo": "Conduzido", "a": 800 },
     "ataques": [
       { "gatilho": "resposta", "estrategia": "WaveAttack", "projetil": "Resposta",
-        "projeteis": 3, "velocidade": 225, "angulo": 18, "intervalo": 0 }
+        "projeteis": 3, "velocidade": 225, "angulo": 18, "intervalo": 0, "fio": 2 }
     ]
   },
 
@@ -31,7 +31,7 @@
       { "gatilho": "texto", "estrategia": "WaveAttack", "projetil": "Valor",
         "projeteis": 4, "velocidade": 420, "angulo": 0, "intervalo": 0 },
       { "gatilho": "erro", "estrategia": "WaveAttack", "projetil": "Erro",
-        "projeteis": 20, "velocidade": 260, "angulo": 342, "intervalo": 0 },
+        "projeteis": 20, "velocidade": 260, "angulo": 342, "intervalo": 0, "fio": 2 },
       { "gatilho": "compilacao", "estrategia": "WaveAttack", "projetil": "Erro",
         "projeteis": 10, "velocidade": 150, "angulo": 324, "intervalo": 0 }
     ]
@@ -47,9 +47,9 @@
     "movimento": { "tipo": "Conduzido", "a": 600 },
     "ataques": [
       { "gatilho": "volta", "estrategia": "WaveAttack", "projetil": "Volta",
-        "projeteis": 15, "velocidade": 180, "angulo": 336, "intervalo": 0 },
+        "projeteis": 15, "velocidade": 180, "angulo": 336, "intervalo": 0, "fio": 3 },
       { "gatilho": "contradicao", "estrategia": "WaveAttack", "projetil": "Contradicao",
-        "projeteis": 18, "velocidade": 180, "angulo": 340, "intervalo": 0, "regras": "contradicao" }
+        "projeteis": 18, "velocidade": 180, "angulo": 340, "intervalo": 0, "regras": "contradicao", "fio": 1 }
     ]
   },
 
@@ -63,7 +63,7 @@
       { "gatilho": "excecao", "estrategia": "WaveAttack", "projetil": "Excecao",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "destroco", "estrategia": "WaveAttack", "projetil": "Destroco",
-        "projeteis": 17, "velocidade": 280, "angulo": 0, "anguloCentral": 90, "intervalo": 0 },
+        "projeteis": 17, "velocidade": 280, "angulo": 0, "anguloCentral": 90, "intervalo": 0, "fio": 3 },
       { "gatilho": "finally", "estrategia": "WaveAttack", "projetil": "Destroco",
         "projeteis": 12, "velocidade": 220, "angulo": 330, "intervalo": 0 }
     ]

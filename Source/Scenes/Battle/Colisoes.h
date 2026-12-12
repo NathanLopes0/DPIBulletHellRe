@@ -73,6 +73,7 @@ public:
     /// O fio da explicacao deste quadro, de um aluno ao outro (Juntos::FioLigado), ou nenhum. Quem
     /// decide e a batalha, antes de Verificar.
     void DefinirFio(std::optional<std::pair<Vector2, Vector2>> fio) { mFio = fio; }
+    [[nodiscard]] const std::optional<std::pair<Vector2, Vector2>>& FioDoQuadro() const { return mFio; }
 
     /// O cadeado duplo deste quadro (Cadeado.h): o centro e o raio, ou nenhum.
     void DefinirCadeado(std::optional<std::pair<Vector2, float>> cadeado) { mCadeado = cadeado; }

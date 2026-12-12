@@ -233,6 +233,19 @@ public:
     /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto (Juntos.h).
     [[nodiscard]] bool NaTurma(const Player* quem) const;
 
+    /// Se esta luta tem o fio da explicacao (requisitos-coop-2 §2.4): dois alunos, com a mecanica
+    /// ligada. So entao o que um ataque com "fio" em fases.json solta se desfaz nele.
+    [[nodiscard]] bool FioNaDupla() const;
+    /// O fio deste quadro, de um aluno ao outro (ja aparado, Juntos::Aparado), ou nenhum: para o
+    /// chefe cujo alvo do fio nao e um projetil (as letras dos creditos do Lucas Ferreira).
+    [[nodiscard]] std::optional<std::pair<Vector2, Vector2>> FioAgora() const;
+    /// O fio acendeu em 'onde' o que nao e questao (a letra dos creditos): enche o medidor da dupla
+    /// como um corte, metade para cada lado, sem contar como questao desfeita (Feitos().cortes).
+    void AcendeuComOFio(Vector2 onde);
+    /// O fio desfez em 'onde' uma questao de que o codigo do professor cuida, e nao Colisoes::Fio (o
+    /// registrador do Ricardo, que o fio zera): conta como corte, e enche o medidor como um.
+    void CortouComOFio(Vector2 onde);
+
     /// O cadeado duplo (MomentosDaDupla.h): so na dupla. Sorteado so nas materias em que cabe
     /// (Momentos::Cabem); nas outras, so o que o tutorial da dupla pede.
     [[nodiscard]] const MomentosDaDupla* MomentosEmCampo() const { return mMomentos.get(); }

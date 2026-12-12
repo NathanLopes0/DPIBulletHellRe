@@ -749,6 +749,22 @@ bool Battle::NaTurma(const Player* quem) const {
     return outro && Juntos::DeTurma(CentroDoAluno(quem), CentroDoAluno(outro));
 }
 
+bool Battle::FioNaDupla() const {
+    return mJogadores.size() >= 2 && mCondicao.Ligada(Experimento::Mecanica::Fio);
+}
+
+std::optional<std::pair<Vector2, Vector2>> Battle::FioAgora() const {
+    if (!mColisoes) return std::nullopt;
+    return mColisoes->FioDoQuadro();
+}
+
+void Battle::AcendeuComOFio(const Vector2 onde) {
+    if (mJogadores.size() < 2) return;
+    const float metade = Ajuda::Pontos(Ajuda::Tipo::Corte) / 2.0f;
+    EncherOMedidor(0, metade, onde);
+    EncherOMedidor(1, metade, onde);
+}
+
 void Battle::LigarOsDois() {
     if (!mColisoes) return;
     mColisoes->DefinirFio(std::nullopt);
@@ -860,11 +876,14 @@ bool Battle::CadeadoAcertado(const PlayerProjectile& tiro, const std::size_t met
 }
 
 void Battle::CortadoPeloFio(const BossProjectile& projetil) {
+    const auto* c = projetil.GetComponent<CircleColliderComponent>();
+    CortouComOFio(c ? c->GetCenter() : projetil.GetPosition());
+}
+
+void Battle::CortouComOFio(const Vector2 onde) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoCortarComOFio(*this); });
     ++mFeitos.cortes;
     // O corte e dos dois, que seguravam o foco: metade para cada lado do medidor.
-    const auto* c = projetil.GetComponent<CircleColliderComponent>();
-    const Vector2 onde = c ? c->GetCenter() : projetil.GetPosition();
     const float metade = Ajuda::Pontos(Ajuda::Tipo::Corte) / 2.0f;
     EncherOMedidor(0, metade, onde);
     EncherOMedidor(1, metade, onde);

@@ -23,7 +23,7 @@
       { "gatilho": "placa", "estrategia": "WaveAttack", "projetil": "Placa",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "queda", "estrategia": "WaveAttack", "projetil": "Queda",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 3 },
       { "gatilho": "pedido", "estrategia": "WaveAttack", "projetil": "Mudanca",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "custo", "estrategia": "CircleSpreadAttack", "projetil": "Aviso",
@@ -59,12 +59,12 @@
       { "gatilho": "trabalho", "estrategia": "WaveAttack", "projetil": "Requisito",
         "projeteis": 1, "velocidade": 245, "angulo": 0, "intervalo": 0,
         "dificil": { "velocidade": 275 },
-        "regras": "codigo" },
+        "regras": "codigo", "fio": 2 },
       { "gatilho": "entrega", "estrategia": "CircleSpreadAttack", "projetil": "Requisito",
         "projeteis": 5, "velocidade": 150, "dificil": { "projeteis": 6 } },
       { "gatilho": "daily", "estrategia": "WaveAttack", "projetil": "Seta",
         "projeteis": 8, "velocidade": 250, "angulo": 0, "anguloCentral": 90, "intervalo": 0.05,
-        "regras": "diagrama" }
+        "regras": "diagrama", "fio": 2 }
     ]
   },
 
@@ -84,7 +84,7 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "etapa": "Observer", "gatilho": "notificacao", "estrategia": "WaveAttack", "projetil": "Aviso",
         "projeteis": 1, "velocidade": 255, "angulo": 14, "intervalo": 0,
-        "dificil": { "velocidade": 280 } },
+        "dificil": { "velocidade": 280 }, "fio": 1 },
       { "etapa": "Observer", "gatilho": "consulta", "estrategia": "WaveAttack", "projetil": "Aviso",
         "projeteis": 1, "velocidade": 265, "angulo": 0, "intervalo": 0 },
       { "etapa": "Decorator", "gatilho": "componente", "estrategia": "WaveAttack", "projetil": "Decorado",

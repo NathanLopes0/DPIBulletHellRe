@@ -83,9 +83,9 @@ void Colisoes::Fio(Boss* chefe, const std::vector<std::unique_ptr<BossProjectile
     const auto [de, ate] = *mFio;
     for (const auto& projetil : doChefe) {
         if (projetil->GetState() != ActorState::Active) continue;
-        // So o que tem o contorno vermelho: a mesma regra de sempre do que se desfaz (Destrutivel.h).
+        // So o que tem o contorno vermelho, e todo ele: o que o tiro desfaz, o fio desfaz - tambem o
+        // que esta num posto (a pilha, o alvo, o registrador). O contorno quer dizer o mesmo em toda fase.
         if (!Destrutivel::Pode(projetil->Derrubavel(), projetil->Blindado(), projetil->Abrigo(), projetil->Enfeite())) continue;
-        if (!projetil->Posto().empty()) continue;
         const auto* colisor = projetil->GetComponent<CircleColliderComponent>();
         if (!colisor || !Juntos::Cruza(de, ate, colisor->GetCenter(), colisor->GetRadius())) continue;
         if (!projetil->PrimeiroGolpeDoFio()) continue;

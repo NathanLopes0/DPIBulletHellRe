@@ -49,7 +49,7 @@ namespace Simulacao {
 
     bool Configuracao::Ativa() const {
         return !batalha.empty() || semente || variacao || passo > 0.0f || piloto != Piloto::Nenhum ||
-               atira || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
+               atira || emFoco || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
                !estado.empty() || ajuste >= 0 || !tutorial.empty();
     }
@@ -106,6 +106,21 @@ namespace Simulacao {
         if (x > kVaiVemDireita) return -1.0f;
         if (x < kVaiVemEsquerda) return 1.0f;
         return sentido;
+    }
+
+    std::optional<float> MiraDaCaca(const float x, const float y, const std::vector<Presa>& presas) {
+        std::optional<float> mira;
+        float melhor = kAlcanceDaCaca * kAlcanceDaCaca;
+        for (const Presa& p : presas) {
+            // O tiro sobe reto: o que ja passou por ele nao se pega mais.
+            if (p.y >= y) continue;
+            const float dx = p.x - x, dy = p.y - y;
+            const float d = dx * dx + dy * dy;
+            if (d > melhor || (mira && d == melhor)) continue;
+            melhor = d;
+            mira = p.x;
+        }
+        return mira;
     }
 
     Rumo Desviar(const float x, const float y, const float raio, const float rapidez, const std::vector<Ameaca>& ameacas,
@@ -240,6 +255,7 @@ namespace Simulacao {
                 else problema(a + " precisa de um numero inteiro sem sinal");
             }
             else if (a == "--atira") { c.atira = true; }
+            else if (a == "--em-foco") { c.emFoco = true; }
             else if (a == "--poder") { c.poder = true; }
             else if (a == "--relatorio") { c.relatorio = true; }
             else if (a == "--sair-no-fim") { c.sairNoFim = true; }
@@ -283,6 +299,7 @@ namespace Simulacao {
                 else if (v == "parado") c.piloto = Piloto::Parado;
                 else if (v == "vaivem") c.piloto = Piloto::VaiVem;
                 else if (v == "esquiva") c.piloto = Piloto::Esquiva;
+                else if (v == "caca") c.piloto = Piloto::Caca;
                 else problema("piloto desconhecido: \"" + v + "\"");
             }
             else if (a == "--teclas") {
@@ -314,8 +331,10 @@ namespace Simulacao {
         if (d.deBranco) return d.parceiro;
         // 2. O parceiro de branco: ate ele.
         if (d.parceiroDeBranco) return d.parceiro;
-        // 3. O de sempre, cada um para o seu lado.
-        if (!segueOChefe) return alvo;
-        return Vector2(alvo.x + (d.eu == 0 ? -kLadoNaDupla : kLadoNaDupla), alvo.y);
+        // 3. O de sempre, cada um para o seu lado. O lugar exato nao se desvia - menos com --em-foco,
+        // que mede o fio: ali os dois ficam um de cada lado dele, e nao empilhados no mesmo ponto.
+        if (!segueOChefe && !d.emFoco) return alvo;
+        const float lado = d.emFoco ? kLadoNoFio : kLadoNaDupla;
+        return Vector2(alvo.x + (d.eu == 0 ? -lado : lado), alvo.y);
     }
 }

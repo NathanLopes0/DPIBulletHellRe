@@ -80,3 +80,23 @@ TEST_CASE("Juntos: a turma e de perto, e vale mais") {
     CHECK(Juntos::kFatorDaTurma > 1.0f);
     CHECK(Juntos::kEscalaDaTurma > 1.0f);
 }
+
+TEST_CASE("Juntos: o fio de um ataque desfaz todos, nenhum ou um em cada N, pela conta") {
+    // 0: nenhum, por mais que o ataque solte.
+    for (int i = 0; i < 10; ++i) CHECK_FALSE(Juntos::NoFio(0, i));
+    // 1: todos.
+    for (int i = 0; i < 10; ++i) CHECK(Juntos::NoFio(1, i));
+    // 3: o primeiro, o quarto, o setimo - um em cada tres, a comecar pelo primeiro.
+    int desfeitos = 0;
+    for (int i = 0; i < 9; ++i) {
+        if (Juntos::NoFio(3, i)) ++desfeitos;
+    }
+    CHECK(desfeitos == 3);
+    CHECK(Juntos::NoFio(3, 0));
+    CHECK_FALSE(Juntos::NoFio(3, 1));
+    CHECK_FALSE(Juntos::NoFio(3, 2));
+    CHECK(Juntos::NoFio(3, 3));
+    // O que nao e conta de verdade nao desfaz nada.
+    CHECK_FALSE(Juntos::NoFio(-2, 0));
+    CHECK_FALSE(Juntos::NoFio(2, -2));
+}

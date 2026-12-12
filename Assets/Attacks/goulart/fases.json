@@ -19,7 +19,7 @@
       { "som": false, "gatilho": "titulo", "estrategia": "WaveAttack", "projetil": "Titulo",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "instrucao", "estrategia": "WaveAttack", "projetil": "Instrucao",
-        "projeteis": 1, "velocidade": 270, "angulo": 0, "intervalo": 0 }
+        "projeteis": 1, "velocidade": 270, "angulo": 0, "intervalo": 0, "fio": 2 }
     ]
   },
 
@@ -68,7 +68,7 @@
       { "gatilho": "requisicao", "estrategia": "WaveAttack", "projetil": "Pedido",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "leitura", "estrategia": "WaveAttack", "projetil": "Bloco",
-        "projeteis": 1, "velocidade": 330, "angulo": 0, "intervalo": 0 }
+        "projeteis": 1, "velocidade": 330, "angulo": 0, "intervalo": 0, "fio": 2 }
     ]
   },
 
@@ -93,7 +93,7 @@
       { "gatilho": "trap", "estrategia": "WaveAttack", "projetil": "Trap",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "gatilho": "emulacao", "estrategia": "WaveAttack", "projetil": "Instrucao",
-        "projeteis": 3, "velocidade": 215, "angulo": 22, "intervalo": 0 }
+        "projeteis": 3, "velocidade": 215, "angulo": 22, "intervalo": 0, "fio": 2 }
     ]
   }
 }
