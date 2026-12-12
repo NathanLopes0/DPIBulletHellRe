@@ -70,6 +70,10 @@ private:
     std::size_t mJogadores;
     bool mToque;
     std::function<void()> mAoTocarAqui;
+    /// No semestre, a tela ja pediu a tela do semestre (sozinha: no gabinete ou com o piloto).
+    bool mSeguiu = false;
+    /// Na simulacao com piloto, o resultado do semestre segue sozinho depois disto.
+    static constexpr float kEsperaNaSimulacao = 2.0f;
 
     std::unique_ptr<PainelDeMenu> mPainel;
     LeitorDoMenu mLeitor;

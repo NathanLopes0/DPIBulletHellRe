@@ -1,0 +1,39 @@
+//
+// O que a tela do semestre diz: o titulo, a linha de baixo dele e o cartao de cada prova.
+//
+
+#pragma once
+
+#include <string>
+
+#include "../Curso/Materias.h"
+#include "../Curso/Semestre.h"
+
+/// Os textos da tela entre as provas e da tela do fim do semestre (TelaDoSemestre), sem SDL: o que
+/// a cena desenha sai daqui, e os testes leem o mesmo.
+namespace QuadroDoSemestre {
+
+    /// "SEMESTRE" enquanto ele corre; no fim, "SEMESTRE CONCLUÍDO" (as seis aprovadas), "FIM DO
+    /// SEMESTRE" (reprovou numa) ou "SEMESTRE TRANCADO" (desistiu).
+    std::string Titulo(const Semestre::Andamento& a);
+
+    /// A linha de baixo do titulo: a prova da vez e o CR ate aqui; no fim, como acabou.
+    std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);
+
+    /// Como esta a prova 'prova' (0 a 5), para o cartao dela.
+    enum class Estado {
+        Aprovada,    ///< feita, com 60 ou mais
+        Reprovada,   ///< feita, abaixo de 60: o semestre acabou nela
+        DaVez,       ///< a proxima a fazer
+        Futura,      ///< ainda vem
+        Fora,        ///< o semestre acabou antes dela
+    };
+    Estado EstadoDa(const Semestre::Andamento& a, int prova);
+
+    /// A ultima linha do cartao: a nota da feita, "PRÓXIMA" na da vez, "-" na que ficou de fora e
+    /// nada na que ainda vem.
+    std::string FimDoCartao(const Semestre::Andamento& a, int prova);
+
+    /// "1 aprovação", "3 aprovações".
+    std::string Aprovacoes(int n);
+}

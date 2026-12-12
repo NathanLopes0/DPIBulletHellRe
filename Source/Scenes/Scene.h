@@ -33,7 +33,8 @@ public:
         StageSelect,
         TrocaDeAlunos,
         EscolhaDoOrientador,
-        Battle
+        Battle,
+        Semestre   ///< o Modo Semestre entre as provas, e o fim dele (TelaDoSemestre)
     };
 
     explicit Scene(Game* game, SceneType sceneType);

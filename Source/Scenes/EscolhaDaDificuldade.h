@@ -17,7 +17,9 @@ class Actor;
 class DrawCaixaComponent;
 
 /// Normal ou Dificil: quem vai jogar escolhe, depois de se identificar e antes da selecao de fases.
-/// A dificuldade e de quem joga.
+/// A dificuldade e de quem joga. Quem ja passou numa secreta, jogando sozinho, ve uma terceira
+/// escolha embaixo dos dois cartoes: o Modo Semestre (Curso/Semestre.h), que tem a curva de
+/// dificuldade dele.
 class EscolhaDaDificuldade : public Scene {
 public:
     explicit EscolhaDaDificuldade(Game* game);
@@ -35,9 +37,17 @@ private:
     /// Destaca o cartao escolhido.
     void Mostrar();
 
+    /// A escolha em foco: 0 o Normal, 1 o Dificil e 2 o semestre.
+    [[nodiscard]] int Indice() const;
+    void IrPara(int indice);
+
     std::unique_ptr<Font> mFonte;
     std::array<DrawCaixaComponent*, Dificuldade::kQuantos> mCartoes{};
     Dificuldade::Nivel mEscolhido = Dificuldade::Nivel::Normal;
+
+    /// A faixa do semestre: so existe com Game::SemestreLiberado.
+    DrawCaixaComponent* mFaixaDoSemestre = nullptr;
+    bool mNoSemestre = false;
 
     /// As bordas, para uma acao por toque. Comecam em true: o botao 1 que confirmou a matricula nao
     /// confirma a dificuldade junto.

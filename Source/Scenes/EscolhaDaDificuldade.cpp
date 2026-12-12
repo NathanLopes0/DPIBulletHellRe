@@ -18,11 +18,19 @@
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Regras/Variacao.h"
 
 namespace {
     constexpr int kLarguraDoCartao = 420;
     constexpr int kAlturaDoCartao = 300;
     constexpr float kEntreCartoes = 250.0f;   ///< do meio da tela ao meio de cada cartao
+
+    /// A faixa do semestre, embaixo dos dois cartoes e da largura deles juntos.
+    constexpr int kLarguraDaFaixa = 2 * static_cast<int>(kEntreCartoes) + kLarguraDoCartao;
+    constexpr int kAlturaDaFaixa = 92;
+    /// O azul do aluno (Hud::CorDoAluno): o semestre e um caminho dele.
+    const SDL_Color kMolduraDoSemestre{110, 190, 255, 150};
+    const SDL_Color kFundoDoSemestre{26, 40, 58, 190};
 
     // As cores da linha escolhida das Opcoes e do menu: o mesmo dourado.
     const SDL_Color kMolduraEscolhida{255, 214, 90, 255};
@@ -87,12 +95,26 @@ void EscolhaDaDificuldade::Load() {
               x, yDosCartoes + 95.0f, 20, 360);
     }
 
+    // O Modo Semestre, para quem ja passou numa secreta e joga sozinho (requisitos-semestre.md, D1).
+    if (mGame->SemestreLiberado()) {
+        const float yDaFaixa = yDosCartoes + kAlturaDoCartao / 2.0f + 22.0f + kAlturaDaFaixa / 2.0f;
+        auto faixa = std::make_unique<Actor>(this);
+        faixa->SetPosition(Vector2(meio, yDaFaixa));
+        mFaixaDoSemestre = faixa->AddComponent<DrawCaixaComponent>(kLarguraDaFaixa, kAlturaDaFaixa,
+                                                                  kMolduraDoSemestre, kFundoDoSemestre, 3, 100);
+        AddActor(std::move(faixa));
+        Texto("MODO SEMESTRE", meio, yDaFaixa - 18.0f, 34, 600)->GetComponent<DrawTextComponent>()->SetColor(
+            Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
+        Texto("Seis matérias seguidas, do Normal ao Difícil. Reprovar encerra o semestre.", meio,
+              yDaFaixa + 22.0f, 20, kLarguraDaFaixa - 40);
+    }
+
     Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
                           {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
                           {Painel::Jogador::Um, Painel::Botao::Dois, "trocar aluno"},
                           {Painel::Jogador::Um, Painel::Botao::Tres, "personagem"}},
                          mGame->JeitoDoRodape()),
-          meio, altura * 0.89f, 22, static_cast<int>(largura * 0.96f));
+          meio, altura * (mFaixaDoSemestre ? 0.93f : 0.89f), 22, static_cast<int>(largura * 0.96f));
 
     // O cursor comeca onde a partida esta.
     mEscolhido = mGame->NivelDeDificuldade();
@@ -109,10 +131,26 @@ void EscolhaDaDificuldade::Mostrar() {
     for (int k = 0; k < Dificuldade::kQuantos; ++k) {
         DrawCaixaComponent* c = mCartoes[static_cast<size_t>(k)];
         if (!c) continue;
-        const bool escolhido = Dificuldade::kNiveis[k] == mEscolhido;
+        const bool escolhido = !mNoSemestre && Dificuldade::kNiveis[k] == mEscolhido;
         c->SetMoldura(escolhido ? kMolduraEscolhida : kMoldura);
         c->SetFundo(escolhido ? kFundoEscolhido : kFundo);
     }
+    if (mFaixaDoSemestre) {
+        mFaixaDoSemestre->SetMoldura(mNoSemestre ? kMolduraEscolhida : kMolduraDoSemestre);
+        mFaixaDoSemestre->SetFundo(mNoSemestre ? kFundoEscolhido : kFundoDoSemestre);
+    }
+}
+
+int EscolhaDaDificuldade::Indice() const {
+    if (mNoSemestre) return Dificuldade::kQuantos;
+    int i = 0;
+    while (i < Dificuldade::kQuantos && Dificuldade::kNiveis[i] != mEscolhido) ++i;
+    return i;
+}
+
+void EscolhaDaDificuldade::IrPara(const int indice) {
+    mNoSemestre = indice >= Dificuldade::kQuantos;
+    if (!mNoSemestre) mEscolhido = Dificuldade::kNiveis[indice];
 }
 
 void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
@@ -151,11 +189,26 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
     if (mBordaEsquerda.Bateu(esquerda)) passo -= 1;
     if (mBordaDireita.Bateu(direita)) passo += 1;
     if (passo != 0) {
-        mEscolhido = Dificuldade::Mover(mEscolhido, passo);
+        if (mFaixaDoSemestre) {
+            // Tres escolhas, dando a volta como Dificuldade::Mover.
+            const int quantas = Dificuldade::kQuantos + 1;
+            int j = (Indice() + passo) % quantas;
+            if (j < 0) j += quantas;
+            IrPara(j);
+        } else {
+            mEscolhido = Dificuldade::Mover(mEscolhido, passo);
+        }
         Mostrar();
     }
 
     if (mBordaConfirmar.Bateu(confirmar)) {
+        if (mNoSemestre) {
+            // Cada semestre com a sua semente: o plano sorteado sai no log (Game::ComecarSemestre).
+            if (mGame->ComecarSemestre(Variacao::SementeNova())) {
+                mGame->RequestSceneChange(SceneType::Semestre);
+            }
+            return;
+        }
         mGame->DefinirDificuldade(mEscolhido);
         mGame->IrParaASelecao();
         return;

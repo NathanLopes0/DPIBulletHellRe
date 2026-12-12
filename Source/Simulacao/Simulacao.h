@@ -49,6 +49,7 @@ namespace Simulacao {
         std::string cena;             ///< --cena selecao|boletim|horas|atracao|entrada|personagem|comojogar|troca|comeco: com --candidatos, abre essa tela no lugar
         std::string atividades;       ///< --atividades "virada,podio": com --candidatos, as horas que o aluno ja tem
         bool dificil = false;         ///< --dificil; sem ele, Normal
+        bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")
         std::string tutorial;         ///< --tutorial solo|dupla|os-dois: as partes do tutorial (INF 191); sem
                                       ///< ele, em dupla, as duas, e sozinho, a de sempre

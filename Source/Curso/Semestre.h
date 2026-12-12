@@ -70,6 +70,10 @@ namespace Semestre {
     /// primeiras. A mesma semente da sempre o mesmo semestre. Vazio se as regras tem problema.
     std::vector<Prova> Plano(const Regras& regras, std::uint32_t semente);
 
+    /// A semente da batalha da prova 'etapa' (0 a 5) do semestre 'semente': cada prova com a sua, e
+    /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta.
+    std::uint32_t SementeDaProva(std::uint32_t semente, int etapa);
+
     /// O semestre em curso: as provas, as notas tiradas e a prova da vez.
     class Andamento {
     public:
@@ -84,7 +88,12 @@ namespace Semestre {
         /// A nota da prova da vez. Reprovar encerra o semestre (D5). Depois do fim, nada muda.
         void Registrar(float nota);
 
-        /// Reprovou numa prova, ou fez todas.
+        /// O aluno desistiu no meio (a pausa da batalha, ou a tela entre as provas): o semestre
+        /// acaba com as notas que tinha. Depois do fim, nada muda.
+        void Trancar();
+        [[nodiscard]] bool Trancado() const { return mTrancado; }
+
+        /// Reprovou numa prova, trancou, ou fez todas.
         [[nodiscard]] bool Acabou() const;
         /// Passou em todas.
         [[nodiscard]] bool Concluido() const;
@@ -98,5 +107,6 @@ namespace Semestre {
         std::vector<Prova> mProvas;
         std::vector<float> mNotas;
         bool mReprovou = false;
+        bool mTrancado = false;
     };
 }

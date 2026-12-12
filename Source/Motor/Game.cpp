@@ -37,6 +37,9 @@
 #include "../Scenes/EscolhaDoComeco.h"
 #include "../Scenes/EscolhaDoOrientador.h"
 #include "../Scenes/EscolhaDaDificuldade.h"
+#include "../Scenes/TelaDoSemestre.h"
+#include "../Curso/SemestreArquivo.h"
+#include "../Regras/Variacao.h"
 #include "../Scenes/Battle/Battle.h"
 #include "../Actors/Teachers/BossFactory/Chefes.h"
 #include "../Actors/Actor.h"
@@ -172,6 +175,17 @@ void Game::LoadInitialScene()
 
     InitializeBossFactory();
 
+    // --semestre: o Modo Semestre, direto na tela dele, com um aluno so. A semente do semestre e a
+    // --semente; sem ela, uma nova (e o log diz qual foi).
+    if (mSimulacao.semestre) {
+        DefinirModoDeJogo(Sessao::Modo::Um);
+        const std::uint32_t semente = mSimulacao.semente ? *mSimulacao.semente : Variacao::SementeNova();
+        if (ComecarSemestre(semente)) {
+            ChangeScene(Scene::SceneType::Semestre);
+            return;
+        }
+    }
+
     // A simulacao pode entrar direto numa batalha (--batalha), pelo mesmo caminho do jogo: as sessoes
     // refeitas por DefinirModoDeJogo, que e o que a batalha pergunta para criar os alunos.
     if (!mSimulacao.batalha.empty()) {
@@ -216,6 +230,8 @@ void Game::LoadInitialScene()
             else if (mSimulacao.cena == "comojogar") ChangeScene(Scene::SceneType::ComoJogar);
             else if (mSimulacao.cena == "troca") ChangeScene(Scene::SceneType::TrocaDeAlunos);
             else if (mSimulacao.cena == "comeco") ChangeScene(Scene::SceneType::EscolhaDoComeco);
+            // A escolha da dificuldade: com a INF 216 nos --candidatos, ela mostra a entrada do semestre.
+            else if (mSimulacao.cena == "dificuldade") ChangeScene(Scene::SceneType::EscolhaDaDificuldade);
             else if (mSimulacao.cena == "personagem") ChangeScene(Scene::SceneType::CriacaoDePersonagem);
             else if (mSimulacao.cena == "entrada") {
                 mManualDaEntrada = true;
@@ -420,6 +436,8 @@ void Game::AtualizarGabinete(const float deltaTime)
         SDL_Log("GABINETE: %.0fs parado, indo para a cena %d.",
                 static_cast<double>(mGabinete.ociosidade), static_cast<int>(destino));
         mScene->AoSairPorOciosidade();
+        // O semestre largado no meio acaba aqui (D13): o proximo aluno comeca do zero.
+        SairDoSemestre();
         JogarComoVisitante();
         RequestSceneChange(destino);
     }
@@ -772,6 +790,9 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
             break;
         case Scene::SceneType::Battle:
             mScene = std::make_unique<Battle>(this, mSelectedStage);
+            break;
+        case Scene::SceneType::Semestre:
+            mScene = std::make_unique<TelaDoSemestre>(this);
             break;
         default:
             mScene = std::make_unique<MainMenu>(this);
@@ -1214,6 +1235,83 @@ void Game::RegistrarNota(const int subject, const float nota, const float extra)
 
     // A planilha do professor e regravada uma vez, e nao uma por aluno.
     if (gravouAlguma) Exportacao::Regravar(Materias::Carregadas());
+}
+
+// ---- O Modo Semestre ----
+
+bool Game::SemestreLiberado() const {
+    if (QuantosJogadores() != 1 || mSessoes.empty()) return false;
+    return Semestre::Liberado(Materias::Carregadas(), mSessoes.front().progresso);
+}
+
+bool Game::ComecarSemestre(const std::uint32_t semente) {
+    std::vector<Semestre::Prova> provas = Semestre::Plano(Semestre::Carregadas(), semente);
+    if (provas.empty()) {
+        SDL_Log("SEMESTRE: as regras tem problema (Assets/semestre.json); o modo nao comeca.");
+        return false;
+    }
+    if (!mSemestre) mNivelAntesDoSemestre = mDificuldade;
+    mSemestre.emplace(std::move(provas));
+    mSementeDoSemestre = semente;
+
+    std::string plano;
+    for (const Semestre::Prova& p : mSemestre->Provas()) {
+        if (!plano.empty()) plano += ", ";
+        plano += Materias::Carregadas().CodigoDe(p.materia) + " " + Dificuldade::Chave(p.nivel);
+        if (p.agravante > 0) plano += " +" + std::to_string(p.agravante);
+    }
+    SDL_Log("SEMESTRE: semente %u: %s", semente, plano.c_str());
+    return true;
+}
+
+std::uint32_t Game::SementeDaProvaDoSemestre() const {
+    return Semestre::SementeDaProva(mSementeDoSemestre, mSemestre ? mSemestre->Feitas() : 0);
+}
+
+void Game::IrParaAProvaDoSemestre() {
+    const Semestre::Prova* prova = mSemestre ? mSemestre->Atual() : nullptr;
+    if (!prova) {
+        RequestSceneChange(Scene::SceneType::Semestre);
+        return;
+    }
+    mSelectedStage = prova->materia;
+    mOrientador = -1;
+    mDificuldade = prova->nivel;
+    RequestSceneChange(Scene::SceneType::Battle);
+}
+
+void Game::RegistrarNotaDoSemestre(const float nota) {
+    if (!mSemestre) return;
+    const int prova = mSemestre->Feitas() + 1;
+    mSemestre->Registrar(nota);
+    SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
+            mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
+
+    SairSeOSemestreAcabou();
+}
+
+void Game::TrancarSemestre() {
+    if (!mSemestre) return;
+    mSemestre->Trancar();
+    SDL_Log("SEMESTRE: trancado depois de %d prova(s).", mSemestre->Feitas());
+    SairSeOSemestreAcabou();
+}
+
+void Game::SairSeOSemestreAcabou() const {
+    // A simulacao com --sair-no-fim mede o semestre inteiro: a linha do fim, e sai (como a
+    // RelatorioDaSimulacao faz com a luta).
+    if (!mSemestre || !mSemestre->Acabou() || !mSimulacao.sairNoFim) return;
+    std::printf("SEMESTRE provas=%d aprovadas=%d cr=%.4f concluido=%d trancado=%d\n", mSemestre->Feitas(),
+                mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Concluido() ? 1 : 0,
+                mSemestre->Trancado() ? 1 : 0);
+    std::fflush(stdout);
+    std::exit(0);
+}
+
+void Game::SairDoSemestre() {
+    if (!mSemestre) return;
+    mSemestre.reset();
+    mDificuldade = mNivelAntesDoSemestre;
 }
 
 bool Game::GravarFicha(const size_t posicao) {

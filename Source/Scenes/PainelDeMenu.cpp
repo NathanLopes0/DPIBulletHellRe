@@ -117,6 +117,11 @@ int PainelDeMenu::AlturaParaOpcoes(const int opcoes) {
     return 380 + 70 * std::max(0, opcoes - 3);
 }
 
+int PainelDeMenu::AlturaJustaParaOpcoes(const int opcoes) {
+    // As opcoes se alinham por baixo (YDaOpcao): a que falta deixaria um vao embaixo do titulo.
+    return AlturaParaOpcoes(opcoes) - static_cast<int>(kPassoDasOpcoes) * std::max(0, 3 - opcoes);
+}
+
 Vector2 PainelDeMenu::OndeDaOpcao(const int indice) const {
     return Vector2(mMeio.x, YDaOpcao(indice));
 }

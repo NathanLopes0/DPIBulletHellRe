@@ -33,11 +33,15 @@ TelaDoResultado::~TelaDoResultado() = default;
 
 void TelaDoResultado::CriarPainel(const int linhas, const bool comToque) {
     std::vector<std::string> opcoes;
-    for (const Resultado::Opcao o : Resultado::kOpcoes) opcoes.emplace_back(Resultado::Texto(o));
+    // No semestre nao ha tentar de novo nem voltar as materias: a luta leva a tela do semestre.
+    if (mJogo.EmSemestre()) opcoes.emplace_back("Continuar");
+    else for (const Resultado::Opcao o : Resultado::kOpcoes) opcoes.emplace_back(Resultado::Texto(o));
 
-    // Sem o ESC no rodape: a luta acabou, e quem escolhe e o painel.
-    std::vector<Painel::Acao> acoes = {Painel::Manche(Painel::Jogador::Um, "escolher"),
-                                       {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"}};
+    // Sem o ESC no rodape: a luta acabou, e quem escolhe e o painel. No semestre a opcao e uma so,
+    // e o manche nao tem o que escolher.
+    std::vector<Painel::Acao> acoes;
+    if (!mJogo.EmSemestre()) acoes.push_back(Painel::Manche(Painel::Jogador::Um, "escolher"));
+    acoes.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, "confirmar");
     // O toca aqui se ensina no proprio rodape: o Botao 3 dos dois, juntos.
     if (comToque) {
         acoes.emplace_back("BOTAO 3 JUNTOS",
@@ -47,10 +51,12 @@ void TelaDoResultado::CriarPainel(const int linhas, const bool comToque) {
     }
     const std::string rodape = Painel::Rodape(acoes, mJogo.JeitoDoRodape());
 
-    // Mais alta que a da pausa: cabem as linhas do resumo entre o titulo e as opcoes.
+    // Mais alta que a da pausa: cabem as linhas do resumo entre o titulo e as opcoes. A do semestre
+    // tem uma opcao so: encolhe o passo da que falta, para o vao nao ficar acima dela.
     PainelDeMenu::Medidas medidas;
     medidas.larguraDaPlaca = kLargura;
-    medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(linhas);
+    const int faltam = std::max(0, Resultado::kQuantas - static_cast<int>(opcoes.size()));
+    medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(linhas) - PainelDeMenu::PassoDasOpcoes() * faltam;
     medidas.ordem = kOrdem;
     mPainel = std::make_unique<PainelDeMenu>(mCena, mFonte, " ", opcoes, rodape, linhas, medidas);
 }
@@ -145,6 +151,16 @@ void TelaDoResultado::MostrarCausas(const std::vector<Devolutiva::Causa>& causas
 void TelaDoResultado::Avancar(const float deltaTime) {
     mTempo += deltaTime;
     AtualizarToque(deltaTime);
+    if (mJogo.EmSemestre()) {
+        // O semestre segue sozinho no gabinete, como o resultado de sempre volta; e na simulacao com
+        // piloto, que joga o semestre inteiro (--semestre --piloto segue).
+        const bool piloto = mJogo.ConfiguracaoDaSimulacao().piloto != Simulacao::Piloto::Nenhum;
+        if (!mSeguiu && (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo) || (piloto && mTempo >= kEsperaNaSimulacao))) {
+            mSeguiu = true;
+            mJogo.RequestSceneChange(Scene::SceneType::Semestre);
+        }
+        return;
+    }
     if (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo)) {
         mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
     }
@@ -157,13 +173,19 @@ void TelaDoResultado::Processar(const Uint8* keyState) {
     if (mTempo < Resultado::kTravaDoMenu) return;
 
     if (!mPainel) return;
-    if (b.cima) mSelecionada = Resultado::Mover(mSelecionada, -1);
-    if (b.baixo) mSelecionada = Resultado::Mover(mSelecionada, 1);
+    // No semestre, uma opcao so.
+    if (b.cima && !mJogo.EmSemestre()) mSelecionada = Resultado::Mover(mSelecionada, -1);
+    if (b.baixo && !mJogo.EmSemestre()) mSelecionada = Resultado::Mover(mSelecionada, 1);
     mPainel->Selecionar(mSelecionada);
     if (b.confirmar) Escolher();
 }
 
 void TelaDoResultado::Escolher() {
+    // No semestre, a nota ja esta no andamento dele (Game::RegistrarNotaDoSemestre).
+    if (mJogo.EmSemestre()) {
+        mJogo.RequestSceneChange(Scene::SceneType::Semestre);
+        return;
+    }
     // A nota ja esta na ficha e a tentativa ja esta nos dados (Battle::EncerrarBatalha).
     // A luta que abriu a materia secreta leva a selecao de qualquer jeito: a revelacao e la.
     if (mJogo.SecretaParaRevelar() >= 0) {

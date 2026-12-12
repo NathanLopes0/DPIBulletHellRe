@@ -5,11 +5,13 @@
 #include "doctest.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <set>
 #include <string>
 #include <vector>
 
 #include "../Source/Curso/Semestre.h"
+#include "../Source/Interface/QuadroDoSemestre.h"
 
 namespace {
 
@@ -256,4 +258,115 @@ TEST_CASE("Semestre: sem provas, o semestre ja nasce acabado") {
     CHECK(a.CR() == 0.0f);
     a.Registrar(90.0f);
     CHECK(a.Feitas() == 0);
+}
+
+TEST_CASE("Semestre: trancar encerra o semestre com as notas que ele tinha") {
+    Semestre::Andamento a({{1, Dificuldade::Nivel::Normal, 0}, {2, Dificuldade::Nivel::Normal, 0},
+                           {3, Dificuldade::Nivel::Dificil, 2}});
+    a.Registrar(72.0f);
+    a.Trancar();
+    CHECK(a.Trancado());
+    CHECK(a.Acabou());
+    CHECK_FALSE(a.Concluido());
+    CHECK(a.Atual() == nullptr);
+    CHECK(a.Feitas() == 1);
+    CHECK(a.Aprovadas() == 1);
+    CHECK(a.CR() == doctest::Approx(72.0f));
+
+    // Depois de trancado, nada muda.
+    a.Registrar(100.0f);
+    CHECK(a.Feitas() == 1);
+}
+
+TEST_CASE("Semestre: o semestre que ja acabou nao se tranca") {
+    Semestre::Andamento concluido({{1, Dificuldade::Nivel::Normal, 0}});
+    concluido.Registrar(90.0f);
+    concluido.Trancar();
+    CHECK_FALSE(concluido.Trancado());
+    CHECK(concluido.Concluido());
+
+    Semestre::Andamento reprovado({{1, Dificuldade::Nivel::Normal, 0}, {2, Dificuldade::Nivel::Normal, 0}});
+    reprovado.Registrar(10.0f);
+    reprovado.Trancar();
+    CHECK_FALSE(reprovado.Trancado());
+
+    // E o que tranca antes da primeira prova acaba sem nota nenhuma.
+    Semestre::Andamento cedo({{1, Dificuldade::Nivel::Normal, 0}});
+    cedo.Trancar();
+    CHECK(cedo.Trancado());
+    CHECK(cedo.Acabou());
+    CHECK(cedo.CR() == 0.0f);
+}
+
+TEST_CASE("Semestre: cada prova tem a sua semente, presa na do semestre") {
+    std::set<std::uint32_t> sementes;
+    for (int etapa = 0; etapa < 6; ++etapa) {
+        sementes.insert(Semestre::SementeDaProva(1234u, etapa));
+        // A mesma semente, a mesma prova.
+        CHECK(Semestre::SementeDaProva(1234u, etapa) == Semestre::SementeDaProva(1234u, etapa));
+        // Outro semestre, outra prova.
+        CHECK(Semestre::SementeDaProva(1234u, etapa) != Semestre::SementeDaProva(1235u, etapa));
+    }
+    CHECK(sementes.size() == 6);
+}
+
+// ---- A tela (QuadroDoSemestre) ----
+
+namespace {
+    /// Tres provas do curso de mentira: A, B e D.
+    Semestre::Andamento TresProvas(const Materias::Lista& c) {
+        return Semestre::Andamento({{c.IndiceDe("A"), Dificuldade::Nivel::Normal, 0},
+                                    {c.IndiceDe("B"), Dificuldade::Nivel::Normal, 0},
+                                    {c.IndiceDe("D"), Dificuldade::Nivel::Dificil, 2}});
+    }
+}
+
+TEST_CASE("Semestre: a tela diz a prova da vez e o CR ate ali") {
+    const Materias::Lista c = Curso();
+    Semestre::Andamento a = TresProvas(c);
+    CHECK(QuadroDoSemestre::Titulo(a) == "SEMESTRE");
+    CHECK(QuadroDoSemestre::Subtitulo(a, c).find("A primeira: INF 1") != std::string::npos);
+    CHECK(QuadroDoSemestre::EstadoDa(a, 0) == QuadroDoSemestre::Estado::DaVez);
+    CHECK(QuadroDoSemestre::EstadoDa(a, 1) == QuadroDoSemestre::Estado::Futura);
+    CHECK(QuadroDoSemestre::FimDoCartao(a, 0) == "PRÓXIMA");
+    CHECK(QuadroDoSemestre::FimDoCartao(a, 2).empty());
+
+    a.Registrar(75.5f);
+    const std::string s = QuadroDoSemestre::Subtitulo(a, c);
+    CHECK(s.find("Prova 2 de 3: INF 2") != std::string::npos);
+    CHECK(s.find("CR 75.50") != std::string::npos);
+    CHECK(QuadroDoSemestre::EstadoDa(a, 0) == QuadroDoSemestre::Estado::Aprovada);
+    CHECK(QuadroDoSemestre::FimDoCartao(a, 0) == "75.50");
+    CHECK(QuadroDoSemestre::EstadoDa(a, 1) == QuadroDoSemestre::Estado::DaVez);
+}
+
+TEST_CASE("Semestre: a tela do fim diz como ele acabou") {
+    const Materias::Lista c = Curso();
+
+    Semestre::Andamento concluido = TresProvas(c);
+    for (const float n : {80.0f, 70.0f, 90.0f}) concluido.Registrar(n);
+    CHECK(QuadroDoSemestre::Titulo(concluido) == "SEMESTRE CONCLUÍDO");
+    CHECK(QuadroDoSemestre::Subtitulo(concluido, c) == "3 de 3, com CR 80.00.");
+
+    Semestre::Andamento reprovado = TresProvas(c);
+    reprovado.Registrar(80.0f);
+    reprovado.Registrar(40.0f);
+    CHECK(QuadroDoSemestre::Titulo(reprovado) == "FIM DO SEMESTRE");
+    CHECK(QuadroDoSemestre::Subtitulo(reprovado, c) ==
+          "INF 2 ficou abaixo de 60, na prova 2: 1 aprovação, CR 60.00.");
+    CHECK(QuadroDoSemestre::EstadoDa(reprovado, 1) == QuadroDoSemestre::Estado::Reprovada);
+    CHECK(QuadroDoSemestre::EstadoDa(reprovado, 2) == QuadroDoSemestre::Estado::Fora);
+    CHECK(QuadroDoSemestre::FimDoCartao(reprovado, 2) == "-");
+
+    Semestre::Andamento trancado = TresProvas(c);
+    trancado.Registrar(66.0f);
+    trancado.Registrar(70.0f);
+    trancado.Trancar();
+    CHECK(QuadroDoSemestre::Titulo(trancado) == "SEMESTRE TRANCADO");
+    CHECK(QuadroDoSemestre::Subtitulo(trancado, c) == "Trancado depois de 2 provas: 2 aprovações, CR 68.00.");
+
+    Semestre::Andamento cedo = TresProvas(c);
+    cedo.Trancar();
+    CHECK(QuadroDoSemestre::Subtitulo(cedo, c) == "Trancado antes da primeira prova.");
+    CHECK(QuadroDoSemestre::EstadoDa(cedo, 0) == QuadroDoSemestre::Estado::Fora);
 }
