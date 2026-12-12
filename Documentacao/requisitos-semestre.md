@@ -4,6 +4,11 @@ Escrito em 12/12/2026, antes do código do modo. A branch base é
 `feat/modo-semestre`; cada sistema da seção 3 sai dela numa branch própria e
 volta para ela, e só a base vai para a master, quando o modo estiver de pé.
 
+**Revisto depois do passo 5**: os poderes do semestre são **passivos** e vêm
+**três por matéria**. Cada matéria aprovada oferece três poderes dela, que agem
+sozinhos, de tempos em tempos ou quando algo acontece. Não há mais especial no
+Botão 3 (S5). O catálogo é o da seção 5, e a ordem dos passos é a da seção 4.
+
 ## 0. A ideia
 
 Um modo quase *roguelike*: **seis matérias seguidas**, e o aluno sai de cada uma
@@ -15,9 +20,10 @@ mais forte.
   de sempre, **agravantes** — mecânicas a mais, ligadas ao tema da matéria, que
   enchem a tela de tiros (muitos, e lentos, como num *touhou*) e apertam o
   espaço do aluno.
-- Depois de cada matéria aprovada o aluno **escolhe um aprendizado**: um poder
-  de movimento, de tiro ou de defesa. Um dos três da escolha é sempre o da
-  matéria que ele acabou de passar: o jogo dele ganha um conceito dela, como se a
+- Depois de cada matéria aprovada o aluno **escolhe um aprendizado** entre os
+  três dela: um de tiro, um de defesa e um de campo. Todos são **passivos**:
+  agem sozinhos, de X em X segundos, a cada tantas Dúvidas ou quando algo
+  acontece, sem botão nenhum. O jogo dele ganha um conceito da matéria, como se a
   tivesse aprendido. Ele chega às três últimas com três poderes e continua
   juntando.
 - O aluno tem de se sentir cada vez mais poderoso, e o desafio tem de
@@ -35,10 +41,10 @@ verdade.
 | # | Princípio |
 |---|---|
 | P1 | **O jogo de sempre não muda.** Fora do semestre tudo é byte a byte o de antes: a linha de base não muda com nada deste modo. |
-| P2 | **Todo poder muda o jeito de jogar**, e não só uma conta: ele se vê, e pede uma decisão (quando focar, onde ficar, quando soltar). Até os de defesa. |
-| P3 | **Todo poder é do curso**: os de matéria trazem um conceito dela; os do campus, a vida no curso. Nenhum é genérico (tiro duplo, leque, escudo). |
+| P2 | **Todo poder é passivo e muda o jeito de jogar.** Ele age sozinho: de X em X segundos, a cada tantas Dúvidas, ou quando algo acontece (um acerto, um raspão). O aluno não aperta nada para usá-lo, e o Botão 3 continua livre. Ele se vê, e muda onde vale a pena ficar: embaixo do professor, longe dos tiros, no caminho do retorno. |
+| P3 | **Todo poder é do curso**: traz um conceito da matéria de onde vem, no nome, na regra e no desenho. O efeito pode ser um dos de sempre (Dúvidas a mais, um escudo), desde que o conceito diga como: os agentes atiram sozinhos, os *guardrails* barram. |
 | P4 | **O desafio acompanha, e isso se mede**: a curva do semestre sai de pilotos que escolhem aprendizados (S10), como a do resto do jogo sai da linha de base. |
-| P5 | **Reaproveitar antes de criar**: o motor dos poderes do aluno da INF 216, os poderes dos orientadores do TCC, o impulso do foco, a prévia animada da escolha do orientador (seção 3). |
+| P5 | **Reaproveitar antes de criar**: o motor dos poderes do aluno da INF 216, os poderes dos orientadores do TCC como base de ideia (a pilha, o `HLT`, o rodízio, os agentes viram passivos), o impulso, a prévia animada da escolha do orientador (seção 3). |
 | P6 | **O semestre se registra à parte**: ele não mexe no curso do aluno (recordes, reprovações, ajuste), e as tentativas dele vão marcadas para a análise. |
 | P7 | **Aos poucos**: cada sistema numa branch, e cada passo testado ou jogável sozinho. |
 | P8 | **Cada poder tem a sua cara**: a forma do efeito é o conceito, e ela se lê no meio dos tiros sem esconder nenhum (seção 5.1). |
@@ -57,9 +63,9 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D5 | Reprovar | **Proposta**: reprovar uma matéria encerra o semestre. A repescagem de cada prova (a fase final, entre 40 e 60) continua sendo a segunda chance |
 | D6 | A nota de cada matéria | **Proposta**: começa em 40, como sempre. A alternativa — a nota passar de uma prova para a outra, como vida — fica para depois da medição |
 | D7 | O resultado do semestre | **Proposta**: quantas foram aprovadas e o CR (a média das notas tiradas, a reprovada inclusive) |
-| D8 | Quando se ganha poder | **Proposta**: um aprendizado por matéria aprovada, escolhido entre três cartas. Uma é o da matéria que acabou de ser aprovada; as outras duas vêm do resto do catálogo (seção 5), de tipos diferentes quando der. São cinco escolhas no semestre inteiro |
-| D9 | Repetir um aprendizado | **Proposta**: melhora o que já tem (nível 2, nível 3), em vez de ocupar outro lugar |
-| D10 | O Botão 3 | **Proposta**: no solo, fora do TCC, ele não faz nada hoje. No semestre ele solta o **especial**: um poder de orientador (`Poder.h`), que carrega com acertos e com o tempo, como no TCC |
+| D8 | Quando se ganha poder | **Decidido**: um aprendizado por matéria aprovada, escolhido entre os **três da matéria** que acabou de ser aprovada: um de tiro, um de defesa e um de campo (seção 5.2). São cinco escolhas no semestre inteiro, e a última prova não dá escolha |
+| D9 | Repetir um aprendizado | **Não acontece**: cada matéria cai uma vez no semestre, e as cartas são só dela. Por isso **não há níveis**: cada poder vem inteiro na primeira vez |
+| D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Proposta**: primeiro só o solo. Os dados já nascem por aluno, para a dupla entrar depois (cada um com os seus aprendizados) |
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
@@ -124,8 +130,8 @@ O coração do modo. O molde vem da INF 216: os poderes do aluno moram dentro do
 chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 
 - **O que é regra** (`Source/Curso/Aprendizados.h`, puro e testado): o catálogo,
-  o caderno do aluno (o que ele aprendeu e em que nível, D9), o sorteio das
-  cartas de S4 e as contas de cada poder — o clock do *overclock*, os passos da
+  o caderno do aluno (o que ele aprendeu e em que nível, D9 — os níveis saem no
+  passo 6), o sorteio das cartas de S4 e as contas de cada poder — o clock do *overclock*, os passos da
   busca, as esperas da VM. O caderno mora no `Semestre::Andamento`, e não no
   `Player`: ele é do semestre, e a batalha o recebe pronto.
 - **Quem joga** (`Source/Scenes/Battle/AprendizadosEmCampo.h`): um colaborador
@@ -168,28 +174,30 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 - Escolher é um momento: a carta escolhida pisca, as outras apagam, o carimbo
   `APRENDIDO!` (ou `NÍVEL 2!`) cai no campo dela, e a tela do semestre vem depois.
 - **Ficou para depois**: a carta voando até o aluno e o símbolo da matéria
-  girando em volta dele (V5 e V6, seção 5.1); e o tempo da escolha no gabinete
+  girando em volta dele (seção 5.1); e o tempo da escolha no gabinete
   (D13) — por enquanto, a ociosidade de sempre encerra o semestre largado ali.
+- **Muda no passo 6** (D8, D9): as três cartas são as da matéria aprovada, na
+  ordem tiro, defesa e campo, e a carta perde a etiqueta do nível (`NOVO`,
+  `NÍVEL 2`) e o carimbo `NÍVEL 2!`. Uma matéria que ainda não tem os três
+  oferece os que tem; sem nenhum, a escolha é pulada, como hoje.
 
-### S5. O especial do Botão 3
+### S5. O especial do Botão 3 — *descartado*
 
-- Os dezesseis poderes de orientador (`Poder.h`, `PoderEmCampo`) já são
-  conceitos de matéria, jogáveis e com prévia. Hoje eles dependem do
-  `Orientador` (a figura que voa do lado do aluno no TCC): o trabalho é soltá-los
-  do aluno.
-- Os que só fazem sentido contra o Hugo mudam no semestre: a bala de prata
-  (quebra o escudo dele) e os que "só pagam nota com o escudo aberto"
-  (`Poder::Ataca`).
-- Proposta: o especial do aluno é o da última matéria aprovada que tem um, ou
-  ele escolhe trocar na tela entre as provas.
-- O aprendizado de cada matéria usa outro conceito dela, e não o do poder do
-  orientador (seção 5): o especial e o aprendizado nunca se repetem.
+Era soltar do aluno os dezesseis poderes de orientador (`Poder.h`,
+`PoderEmCampo`), como um especial que carrega e sai no Botão 3. Saiu do plano
+na revisão depois do passo 5: os poderes do semestre são passivos (P2, D10), e
+os de orientador ficam no TCC. Eles servem de base de ideia: vários dos poderes
+da seção 5.2 são a versão passiva de um deles (a pilha, o `HLT`, o `ROLLBACK`,
+o `try`/`catch`, o rodízio, o semáforo, as k-médias, os agentes, o autômato que
+rejeita).
 
 ### S6. O catálogo dos aprendizados
 
-O conteúdo de S3: um aprendizado por matéria, três do campus e as regras de
-como eles se veem (seção 5). Cada um entra com teste do que é puro, a prévia da
-carta e a medição de S10.
+O conteúdo de S3: **três poderes passivos por matéria** — um de tiro, um de
+defesa e um de campo — para as treze matérias que podem dar escolha (seção 5.2).
+Cada um entra com o teste do que é puro, a prévia da carta, a recarga na grade
+do canto (S8) e a medição de S10. Entram em levas, matéria por matéria
+(seção 4).
 
 ### S7. Os agravantes
 
@@ -197,13 +205,13 @@ As mecânicas a mais das três últimas etapas, uma por matéria, com níveis (1
 e 3). Cada uma é uma camada por cima da prova de sempre: o chefe continua o
 mesmo, e o agravante põe mais coisa em campo — tiros lentos que fecham o espaço,
 regras que mudam o campo. Ganchos: o chefe (`Boss`, as fases em `fases.json`) e
-a batalha. A seção 5.5 tem a primeira lista. Feito uma matéria por vez; enquanto
+a batalha. A seção 5.4 tem a primeira lista. Feito uma matéria por vez; enquanto
 uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 
-### S8. A tela da luta no semestre — *feito no passo 5, menos o especial*
+### S8. A tela da luta no semestre — *feito no passo 5; a recarga entra no passo 6*
 
 - A grade das seis provas (onde o aluno está), num canto.
-- Os aprendizados com o nível de cada um, e o especial carregando.
+- Os aprendizados, e quando cada um vai agir de novo (a recarga, V6).
 
 Como ficou (`GradeDoSemestre`, o desenho em `DrawGradeDoSemestreComponent`, o
 que cada célula diz em `QuadroDoSemestre::Grade` e `Anotacoes`, puros e
@@ -218,15 +226,18 @@ testados):
   código da matéria, as que vêm apagadas. As do Difícil têm uma orelha vermelha
   no canto, na cor do selo da barra: a forma diz também, e não só a cor (V8).
 - **Embaixo, os aprendizados**, na ordem em que foram aprendidos: os pontos do
-  nível (cheios até o nível, vazios até o 3) na cor do aluno (V2, V6) e o nome
+  nível (cheios até o nível, vazios até o 3) na cor do aluno (V2) e o nome
   curto de cada um (`Descricao::curto`: "árvore", "overclock", "snapshot"). Sem
   nenhum, o que a prova vale: "Cada prova aprovada vale um aprendizado."
 - Nada nele muda durante a prova: é montado uma vez, no começo da luta. Só
   desenha: a linha de base do semestre fica idêntica.
-- **Ficou para depois**: o especial carregando, que entra com ele (S5, passo 6);
-  e a linha de baixo com cinco aprendizados diferentes (S6, passo 8), em que o
-  nome curto tem de caber em menos de 30 px — um símbolo de cada um, no lugar do
-  nome, resolve.
+- **Muda no passo 6**: sem níveis (D9), os pontos do nível viram a **recarga**
+  de cada poder — quanto falta para ele agir de novo, ou as Dúvidas que faltam,
+  e aceso enquanto ele age. É o que sobrou do "especial carregando", que saiu
+  com S5.
+- **Ficou para depois**: a linha de baixo com cinco aprendizados diferentes,
+  em que o nome curto tem de caber em menos de 30 px — um símbolo de cada um, no
+  lugar do nome, resolve.
 
 ### S9. O registro e o placar
 
@@ -268,6 +279,11 @@ testados):
   de uma etapa não mexe na das outras. O caderno de cada etapa só depende do
   plano e da semente, e não das notas de antes.
 - Entra cedo (logo depois de S3), para medir cada coisa que entra.
+- **Muda no passo 6**: com as três cartas da mesma matéria, "a primeira" seria
+  sempre a de tiro. O piloto passa a escolher em rodízio, pela etapa: tiro na
+  1ª, defesa na 2ª, campo na 3ª, tiro na 4ª, defesa na 5ª — a linha de base
+  exercita os três tipos. E o *overclock* deixa de pedir o foco
+  (`Game::FocoDoPiloto` sai).
 
 ### S11. A dupla — *depois*
 
@@ -283,11 +299,19 @@ os dois; o fio e o resto da dupla valendo dentro do semestre.
 | 3 | `feat/semestre-aprendizados` | S3 e S4, com os três primeiros do catálogo: o *overclock* (movimento), a árvore de busca (tiro) e o *snapshot* (defesa) | sim |
 | 4 | `feat/semestre-medir` | S10 | — |
 | 5 | `feat/semestre-tela` | S8 | sim |
-| 6 | `feat/semestre-especial` | S5 | sim |
-| 7 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |
-| 8 | `feat/semestre-catalogo` | S6: o resto do catálogo, uma matéria por vez | sim |
-| 9 | `feat/semestre-placar` | S9 | sim |
-| 10 | — | S11, a dupla | sim |
+| 6 | `feat/semestre-poderes` | o motor dos passivos: as três cartas da matéria, sem níveis (D8, D9), a recarga na grade do canto (S8), o piloto em rodízio (S10), os três de antes ajustados — o *overclock* sem o foco — e a **INF 420 inteira** (agentes, *guardrails*, alucinação) | sim |
+| 7 | `feat/semestre-poderes-faceis` | as seis fáceis, em duas levas: INF 220, INF 213 e INF 250; depois INF 331, INF 332 e INF 321 | sim |
+| 8 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310 | sim |
+| 9 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451 | sim |
+| 10 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |
+| 11 | `feat/semestre-placar` | S9 | sim |
+| 12 | — | S11, a dupla | sim |
+
+O passo 6 começa pela INF 420 porque é o exemplo que pediu a revisão (os agentes
+e os *guardrails*); as fáceis vêm logo depois porque todo semestre passa por
+três delas. Os agravantes ficaram depois do catálogo: eles existem para comer
+parte do que os poderes dão (P4), e só dá para medir isso com os poderes
+prontos.
 
 ## 5. O catálogo
 
@@ -295,12 +319,12 @@ O molde é o da prova 7 da INF 216: o aluno escolhe entre cartas, e o poder fica
 com ele. O conteúdo é novo. Os sete poderes de lá (tiro duplo, leque, escudo,
 teleguiado, ricochete, gigante e drone) são genéricos de propósito, porque a
 prova é sobre o sistema de poderes, e ficam só nela. Aqui cada aprendizado é um
-conceito do curso, com uma regra que muda o jeito de jogar e uma cara que não se
-confunde com nenhuma outra.
+conceito do curso, **passivo** (P2), com uma regra que muda o jeito de jogar e
+uma cara que não se confunde com nenhuma outra.
 
-O conceito de cada matéria é **outro** que o do poder do orientador dela
-(`Poder.h`). Por exemplo, o Thiago orientador dá o `ROLLBACK`, e o aprendizado do
-Thiago é o `SELECT`. Assim o especial (S5) e o aprendizado nunca se repetem.
+Os poderes dos orientadores do TCC (`Poder.h`) são base de ideia, e não o
+próprio poder: a versão do semestre age sozinha, de tempos em tempos, e não
+carrega nem sai num botão.
 
 Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 
@@ -308,310 +332,320 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 
 | # | Regra |
 |---|---|
-| V1 | **A forma é o conceito.** O efeito desenha a ideia da matéria (o galho da árvore, a onda do clock, o `λ`, o olho do *observer*, a caixa do detector), e não um brilho genérico ou um tiro de outra cor. |
+| V1 | **A forma é o conceito.** O efeito desenha a ideia da matéria (o galho da árvore, a onda do clock, o `λ`, o olho do *observer*, a fita da máquina de Turing), e não um brilho genérico ou um tiro de outra cor. |
 | V2 | **O que é do aluno tem a cor do aluno.** O miolo e o contorno de tudo o que um poder põe em campo são da cor do aluno (`Hud::CorDoAluno`: azul o primeiro, laranja o segundo), com branco e um acento próprio do poder. O vermelho fica com o perigo (o contorno do derrubável, o anel do dano) e o dourado com o Ponto Extra. |
 | V3 | **O contorno vermelho não muda de sentido.** Ele continua dizendo só o que o tiro do aluno derruba. O poder que apaga outros tiros apaga com o efeito dele, à vista, como a onda do Ponto Extra, e nunca pondo contorno. |
 | V4 | **Nada esconde o perigo.** Os efeitos ficam embaixo dos tiros do professor, transparentes nas áreas e finos nos traços; o aluno e o ponto de acerto dele ficam sempre por cima. |
-| V5 | **O momento tem carimbo.** Quando um poder dispara (o retorno pego, o *snapshot* restaurado, o ramo rejeitado), sai um carimbo curto na língua do conceito (`return 3`, `restaurado`, `× rejeitado`), que pula e some em menos de um segundo. Um por poder de cada vez. |
-| V6 | **O nível se vê.** Cada nível muda o desenho, e não só um número: mais galhos, a fila de cópias, o terceiro estado. A carta da escolha mostra o nível que o aluno vai ter. |
+| V5 | **O momento tem carimbo.** Quando um poder age (o retorno pego, o *snapshot* restaurado, o tiro barrado), sai um carimbo curto na língua do conceito (`return 3`, `restaurado`, `bloqueado`), que pula e some em menos de um segundo. Um por poder de cada vez. |
+| V6 | **A recarga se vê.** Todo poder mostra quando vai agir de novo: o contador de Dúvidas, o mostrador do clock, a casa que enche — no aluno ou na grade do canto (S8). O aluno nunca é pego de surpresa por um poder dele. |
 | V7 | **A Dúvida continua reconhecível.** O poder a muda (larga, em grade, com uma sílaba ao lado), mas o `?` fica, e tudo o que o poder solta tem a cor do aluno: ele sempre sabe o que é dele. |
-| V8 | **Sem depender só da cor.** Tudo passa por `Pincel::Cor` (o modo daltônico) e, quando a cor diz alguma coisa (as classes do Daniel), um símbolo diz também. |
-| V9 | **Feito de traço, ponto e texto**, como os golpes dos chefes e a prévia dos poderes (`Poder::Previa`). Quase nenhum aprendizado pede folha de sprite nova, e cada um tem uma prévia animada para a carta (S4). Os símbolos saem da fonte Carlito, que tem `λ`, `ε`, `÷`, `×` e `°`; o resto é desenhado em traço. |
+| V8 | **Sem depender só da cor.** Tudo passa por `Pincel::Cor` (o modo daltônico) e, quando a cor diz alguma coisa (os grupos das k-médias), um símbolo diz também. |
+| V9 | **Feito de traço, ponto e texto**, como os golpes dos chefes e a prévia dos poderes (`Poder::Previa`). As figuras que já existem (a capivara do Salles, os agentes do Júlio) podem voltar; folha nova, quase nunca. Cada poder tem uma prévia animada para a carta (S4). Os símbolos saem da fonte Carlito, que tem `λ`, `ε`, `÷`, `×` e `°`; o resto é desenhado em traço. |
 
-### 5.2 Os aprendizados de matéria
+### 5.2 Os três poderes de cada matéria
 
-| Matéria | Aprendizado | Tipo | Em uma linha |
+As treze matérias das cinco primeiras etapas — as fáceis, as médias e as
+difíceis — têm três poderes cada: um de **tiro** (o ataque), um de **defesa** (o
+aluno e o que chega nele) e um de **campo** (os tiros do professor, ou o próprio
+professor). A INF 250 troca a defesa pelo movimento. As optativas (INF 429 e
+INF 491) só caem na sexta etapa, que não dá escolha, e ficam sem poderes; se
+`semestre.json` as puser antes, a escolha delas é pulada até elas ganharem os
+seus (o detector e o PCR estão na reserva, seção 5.3).
+
+| Matéria | Tiro | Defesa | Campo |
 |---|---|---|---|
-| INF 110 (André) | `return` | tiro | uma chamada de função vai ao professor e volta; quem pega o retorno chama de novo |
-| INF 213 (Salles) | árvore de busca | tiro | a Dúvida desce até o professor comparando, em zigue-zague, e desenha o galho |
-| INF 250 (Ricardo) | *overclock* | movimento | segurar o foco carrega o clock; soltar dá um arranque |
-| INF 220 (Thiago) | `SELECT` | tiro | de tempos em tempos, a coluna inteira do aluno é consultada de uma vez |
-| INF 340 (Luizinho) | avaliação preguiçosa | campo | Dúvidas focadas ficam paradas e disparam quando o professor passa por cima |
-| INF 331 (Vladimir) | não-determinismo | defesa | o aluno está em dois lugares; o ramo que leva o tiro é rejeitado |
-| INF 420 (Júlio) | temperatura | tiro | focado, frio: uma fila certeira; solto, quente: um leque que alucina |
-| INF 221 (Maria Lúcia) | *observer* | campo | olhos inscritos no professor atiram toda vez que ele muda de direção |
-| INF 321 (Lucas) | CSS responsivo | tiro | o estilo da Dúvida muda com o jeito de jogar: parado, andando, focado |
-| INF 310 (Vitor) | `fork()` | tiro | processos filhos repetem o caminho do aluno, com atraso, e atiram junto |
-| INF 332 (Arroyo) | divisão e conquista | tiro | a Dúvida que derruba um tiro se divide em duas |
-| INF 451 (Goulart) | *snapshot* | defesa | a VM do aluno guarda um ponto; o acerto restaura, e ele volta para lá |
-| INF 425 (Daniel) | classificador | defesa | os tiros ganham classe pela cor; o aluno absorve a classe que ele vence |
-| INF 429 (Michel) | detector | defesa | o tiro que vai acertar ganha uma caixa (`bala 0.97`) e para por um instante |
-| INF 491 (Sabrina) | PCR | tiro | acertos seguidos amplificam a Dúvida: 2, 4, 8 cópias; errar desnatura |
+| INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` |
+| INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha |
+| INF 250 · Ricardo · Organização de Computadores | *pipeline* | *overclock* (movimento) | `HLT` |
+| INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita |
+| INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição |
+| INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` |
+| INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo |
+| INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação |
+| INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo |
+| INF 420 · Júlio · Inteligência Artificial | agentes | *guardrails* | alucinação |
+| INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias |
+| INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban |
+| INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin |
 
-#### INF 110 · André: `return`
+Onze vêm do catálogo de antes (o `return`, a árvore, o *overclock*, o
+`SELECT`, a avaliação preguiçosa, o não-determinismo, o CSS, o `fork()`, a
+divisão e conquista, o *observer* e o *snapshot*) e a regressão vem da reserva,
+agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
+são novos, e nove deles são a versão passiva de um poder de orientador.
 
-- **Joga**: a cada seis Dúvidas sai uma chamada, um cartão `f(x)` que sobe até o
-  professor, acerta e volta como retorno, derrubando o que for derrubável no
-  caminho. Quem encosta no retorno chama a função de novo na hora, e o cartão
-  sobe mais rápido. O retorno cai no meio do campo, embaixo do professor:
-  buscá-lo é uma escolha.
-- **Se vê**: um cartão branco com `f(x)` em letra de código, num arco tracejado.
-  Na volta ele diz `return 3` (as chamadas seguidas). Pegá-lo fecha um `{ }` em
-  volta do aluno por um instante.
-- **Níveis**: 2: a chamada leva dois argumentos, e saem dois cartões, um de cada
-  lado. 3: recursão. O cartão que acerta chama `f(x-1)` duas vezes: dois cartões
-  menores fazem a mesma viagem, ligados ao primeiro por traços, e a árvore da
-  recursão aparece no campo.
+#### INF 420 · Júlio · Inteligência Artificial (passo 6)
 
-#### INF 213 · Salles: árvore de busca
+- **agentes** (tiro). *Joga*: a cada 12 s, dois agentes nascem do lado do
+  aluno e voam com ele por 6 s. Cada um decide sozinho: mira no professor e
+  lança uma Dúvida a cada 0,4 s. *Se vê*: os agentes da fase do Júlio (a folha
+  dos *tokens*, a mesma do poder dele de orientador), cada um com um fio fino
+  até o alvo, e um `…` de quem está pensando antes de cada tiro.
+- ***guardrails*** (defesa). *Joga*: a cada 15 s, os *guardrails* sobem em volta
+  do aluno por 5 s e barram até três tiros: o tiro que encosta neles some.
+  Barrados os três, eles caem antes da hora. *Se vê*: uma grade de proteção de
+  estrada (a faixa com os postes) em volta do aluno; o trecho que barra acende,
+  sai o carimbo `bloqueado`, e um dos três pontos do contador apaga.
+- **alucinação** (campo). *Joga*: a cada 12 s, por 2,5 s, o professor alucina:
+  um em cada três tiros dele vira falso e passa pelo aluno sem acertar. Os que
+  nascem nesse tempo também. *Se vê*: o tiro falso treme e se desdobra em duas
+  cópias fantasmas, com um `?` pequeno; o carimbo `alucinação` sai em cima do
+  professor.
 
-- **Joga**: a Dúvida busca o professor como a chave desce na árvore binária da
-  fase dele. A cada trecho do voo ela compara a posição dela com a dele (`<` ou
-  `>`) e vira para aquele lado, com uma curva menor a cada vez. Chega em poucos
-  passos, em zigue-zague. O professor que troca de lado no meio do caminho faz a
-  busca errar.
-- **Se vê**: cada comparação deixa um nó (um círculo pequeno com `<` ou `>`)
-  ligado ao anterior por um traço. O caminho do tiro é um galho, que some em
-  meio segundo. Com várias Dúvidas no ar, aparece a árvore inteira crescendo do
-  aluno até o professor.
-- **Níveis**: 1: uma Dúvida em cada três busca. 2: todas buscam. 3: em cada
-  comparação nasce também o outro filho, uma Dúvida menor que sai para o outro
-  lado e derruba o que achar.
+#### INF 220 · Thiago · Banco de Dados
 
-#### INF 250 · Ricardo: *overclock*
+- **`SELECT`** (tiro). *Joga*: a cada oito Dúvidas, a próxima é uma consulta: a
+  coluna inteira do aluno, do pé ao alto do campo, é selecionada de uma vez. Sem
+  tempo de voo, ela acerta o professor se ele estiver na coluna, e derruba os
+  derrubáveis do caminho. O aluno vê o contador e se põe embaixo dele. *Se vê*: a
+  coluna acende como uma coluna da tabela `alunos` da fase do Thiago, com o
+  cabeçalho `SELECT` no alto, e se apaga de cima para baixo; o contador são as
+  oito casas de uma linha da tabela, enchendo embaixo do aluno.
+- **`ROLLBACK`** (defesa). *Joga*: a cada 20 s, `BEGIN`: uma transação de 5 s se
+  abre em volta do aluno. Se a nota cair até o fim, `ROLLBACK`: ela volta ao que
+  era no `BEGIN`; se não, `COMMIT`. Dentro da transação, dá para arriscar mais.
+  *Se vê*: a moldura tracejada da transação, correndo em volta do aluno, com o
+  tempo que falta; no fim, o carimbo `COMMIT` ou `ROLLBACK`.
+- **`DISTINCT`** (campo). *Joga*: a cada 8 s, `SELECT DISTINCT` no campo: de
+  cada par de tiros do professor a menos de 28 px um do outro, um some. As
+  rajadas de tiros colados abrem buracos. *Se vê*: os pares se ligam por um traço
+  por um instante, o repetido é riscado e some, e o carimbo `DISTINCT` sai em
+  cima do aluno.
 
-- **Joga**: segurar o foco carrega o clock, de 1 a 8 GHz (o clock da fase dele
-  vai de 1 a 8 Hz). Soltar dá um arranque, mais forte e mais longo quanto mais
-  carregou. É o impulso da prova do FPS da INF 216 (`Player::Impulsionar`), agora
-  com carga: o aluno escolhe a hora de sair do foco.
-- **Se vê**: enquanto ele foca, uma onda quadrada embaixo dele acelera, com o
-  mostrador `4 GHz`. No arranque, o aluno fica branco de quente, o ar em volta
-  treme (linhas onduladas subindo), e o rastro é a própria onda quadrada.
-- **Níveis**: 2: no arranque, sai uma Dúvida a mais em cada borda do clock. 3: no
-  primeiro ciclo do arranque o aluno atravessa os tiros, e o rastro vira cópias
-  dele em fila, como as instruções no pipeline.
+#### INF 213 · Salles · Estruturas de Dados
 
-#### INF 220 · Thiago: `SELECT`
+- **árvore de busca** (tiro) — *já em jogo* (passo 3). *Joga*: uma Dúvida em
+  cada duas busca o professor como a chave desce na árvore binária: a cada
+  trecho ela compara a posição dela com a dele (`<` ou `>`) e vira para aquele
+  lado, com uma curva menor a cada vez. *Se vê*: cada comparação deixa um nó com
+  `<` ou `>`, ligado ao anterior: o galho, que some em meio segundo. Sem os
+  níveis, fica uma em cada duas (eram uma em três, todas, e todas com o outro
+  filho).
+- **lista encadeada** (defesa). *Joga*: quatro nós em arco em cima do aluno, como
+  um guarda-chuva. O tiro que encosta num nó some, e o nó também (`free()`); a
+  cada 4 s um nó novo entra no fim da lista (`malloc()`). *Se vê*: quatro
+  caixinhas ligadas por setas, a última apontando para `NULL`; o nó que barra
+  some com o carimbo `free()`.
+- **pilha** (campo). *Joga*: a capivara do Salles anda no chão, embaixo do
+  aluno, e come o tiro do professor que encosta nela (`push`), até oito. A cada
+  10 s, ou com a pilha cheia, `pop`: ela devolve todos no professor, o último
+  que entrou primeiro. *Se vê*: a capivara da fase do Salles e os blocos da
+  pilha ao lado dela, como no poder dele de orientador; no `pop`, os blocos saem
+  de cima para baixo, como Dúvidas.
 
-- **Joga**: a cada oito Dúvidas, a próxima é uma consulta. A coluna inteira do
-  aluno, do pé ao alto do campo, é selecionada de uma vez: sem tempo de voo, ela
-  acerta o professor se ele estiver na coluna e derruba o que for derrubável no
-  caminho. Para a consulta pegar, o aluno tem de estar na coluna do professor na
-  hora: ele vê o contador e se posiciona.
-- **Se vê**: a coluna acende como uma coluna da tabela `alunos` da fase dele, uma
-  faixa com o cabeçalho `SELECT` no alto e as linhas da tabela cruzando-a, e se
-  apaga de cima para baixo. O contador são as oito casas de uma linha da tabela,
-  enchendo embaixo do aluno.
-- **Níveis**: 2: a faixa tem o dobro da largura. 3: `JOIN`. Se o professor não
-  está na coluna, a consulta dobra no alto e vai até ele num traço em L, a junção
-  das duas tabelas.
+#### INF 250 · Ricardo · Organização de Computadores
 
-#### INF 340 · Luizinho: avaliação preguiçosa
+- ***pipeline*** (tiro). *Joga*: atirando sem parar, os cinco estágios (`IF`,
+  `ID`, `EX`, `MEM`, `WB`) acendem, um por Dúvida. Com o *pipeline* cheio, as
+  Dúvidas saem uma vez e meia mais rápido. Levar tiro é um *hazard*: o
+  *pipeline* esvazia e começa a encher de novo. *Se vê*: as cinco casas com as
+  siglas embaixo do aluno, enchendo; cheio, elas piscam no ritmo dos tiros; no
+  *hazard* são riscadas, com o carimbo `flush`.
+- ***overclock*** (movimento) — *já em jogo* (passo 3), agora sem o foco.
+  *Joga*: o clock sobe sozinho, de 1 a 8 GHz em 8 s. Em 8 GHz ele arranca: por
+  1,5 s o aluno anda mais rápido e solta uma Dúvida a mais em cada borda do
+  clock; depois volta a 1 GHz. *Se vê*: a onda quadrada embaixo do aluno, que
+  acelera com o mostrador `4 GHz`; no arranque, o aluno fica branco de quente e
+  o rastro é a própria onda.
+- **`HLT`** (campo). *Joga*: a cada 18 s, `HLT`: por 1,5 s o professor e todos
+  os tiros dele param onde estão. *Se vê*: a onda do clock da fase do Ricardo
+  corre no alto do campo e vira uma linha reta com `HLT`; o campo escurece um
+  tom até o clock voltar.
 
-- **Joga**: uma em cada três Dúvidas atiradas com o foco apertado não é avaliada.
-  Ela fica parada onde saiu, como uma promessa de valor (um *thunk*, do Haskell da
-  fase dele). Quando o professor passa por cima dela, ela é forçada e dispara para
-  o alto. O aluno semeia o campo e vai desviar em outro canto enquanto as sementes
-  trabalham.
-- **Se vê**: cada *thunk* é um `λ` numa caixinha que pulsa devagar, com um
-  pontilhado subindo até o alto (por onde vai disparar). Forçada, o `λ` vira um
-  `!` (a avaliação estrita do Haskell) e a caixa solta a rajada.
-- **Níveis**: 1: até três *thunks*. 2: até seis, e cada uma solta três Dúvidas.
-  3: memoização. A *thunk* forçada guarda o valor e dispara de novo toda vez que o
-  professor passa, até o fim da fase.
+#### INF 331 · Vladimir · Linguagens Formais e Autômatos
 
-#### INF 331 · Vladimir: não-determinismo
+- **máquina de Turing** (tiro). *Joga*: uma fita de oito casas vai embaixo do
+  aluno, e a cabeça anda nela de um lado para o outro, uma casa a cada 0,12 s.
+  Cada `1` lido solta uma Dúvida daquela casa. O programa é um castor ocupado: a
+  cada volta ele escreve mais um `1`, e mais Dúvidas saem; com a fita cheia, ela
+  é apagada e o programa recomeça. *Se vê*: a fita, com `0` e `1` em letra de
+  código, e a cabeça, um triângulo com o estado (`q2`) em cima; o `1` lido pisca
+  quando a Dúvida sai.
+- **não-determinismo** (defesa) — *do catálogo de antes*, agora sozinho.
+  *Joga*: a cada 12 s, o aluno abre um ramo: por 2 s ele está em dois estados,
+  ele e o espelho dele, do outro lado do campo, que anda espelhado e atira junto.
+  Se o aluno leva um tiro, o ramo dele é rejeitado e ele segue no do espelho: o
+  acerto não conta, e ele aparece lá. O espelho que leva um tiro só some. *Se
+  vê*: o espelho é o aluno em contorno, ligado a ele por uma seta pontilhada com
+  `ε`, e cada um tem o rótulo do estado (`q1`, `q2`); o ramo rejeitado se quebra
+  num `×`, e o aluno reaparece num círculo duplo, o estado de aceitação.
+- **o autômato rejeita** (campo). *Joga*: a cada 10 s, o autômato lê os tiros do
+  professor a 160 px do aluno: cada um é rejeitado e volta como Dúvida no
+  professor. *Se vê*: o diagrama do autômato abre em volta do aluno (os estados e
+  as transições), um traço vai até cada tiro lido, e cada um vira `×` e sai como
+  Dúvida; o carimbo `rejeita`.
 
-- **Joga**: dois toques no foco abrem um ramo. Por dois segundos o aluno está em
-  dois estados: ele e o espelho dele, do outro lado do campo, que anda espelhado.
-  Os dois atiram. O ramo que leva um tiro é rejeitado, e o aluno segue no outro: o
-  acerto não conta. A decisão é onde deixar o espelho, sabendo que o aluno pode
-  acabar lá.
-- **Se vê**: o espelho é o aluno em contorno, ligado a ele por uma seta
-  pontilhada com `ε`, e cada um tem o rótulo do estado (`q1`, `q2`). O ramo
-  rejeitado se quebra num `×`, e o aluno reaparece no outro dentro de um círculo
-  duplo, o estado de aceitação.
-- **Níveis**: 1: dois segundos, a cada doze. 2: três segundos, a cada nove.
-  3: três estados. Além do espelho, um ramo fica parado onde o aluno abriu os
-  ramos.
+#### INF 332 · Arroyo · Projeto e Análise de Algoritmos
 
-#### INF 420 · Júlio: temperatura
+- **divisão e conquista** (tiro) — *do catálogo de antes*. *Joga*: a cada quatro
+  Dúvidas, uma se divide no meio do voo: vira duas, que viram quatro. A Dúvida
+  que derruba um tiro (o de contorno vermelho) também se divide. *Se vê*: cada
+  divisão deixa um `÷` pequeno e o traço da recursão até os filhos, que são
+  menores e levam `n/2`, `n/4`; os traços se apagam de cima para baixo, como os
+  níveis do quicksort da fase dele.
+- **n-rainhas** (defesa). *Joga*: a cada 10 s, quatro rainhas aparecem num
+  tabuleiro de 4 × 4 casas em volta do aluno, sem se atacar, e apagam os tiros do
+  professor nas linhas delas — a linha, a coluna e as diagonais, dentro do
+  tabuleiro. *Se vê*: as casas em pontilhado, as rainhas em traço (a coroa) e as
+  linhas de ataque acendendo por um instante: as rainhas da fase do Arroyo, desta
+  vez do lado do aluno.
+- **partição** (campo). *Joga*: a cada 12 s, o aluno vira o pivô do quicksort:
+  os tiros numa faixa de 240 px acima dele deslizam para os lados — os da
+  esquerda para a esquerda, os da direita para a direita — e abrem um corredor
+  até o professor por 1,5 s. *Se vê*: a linha do pivô sobe do aluno até o alto,
+  os tiros que deslizam deixam um `<` ou `>`, e as bordas do corredor ficam
+  marcadas enquanto ele dura.
 
-- **Joga**: o foco é o termostato do modelo. Focado, a temperatura cai: as
-  Dúvidas saem numa fila reta e mais rápida, todas no mesmo lugar (sempre o
-  *token* mais provável). Solto, ela sobe: as Dúvidas saem em leque, sorteadas, e
-  algumas alucinam, em ziguezague. É a escolha entre precisão e cobertura, a cada
-  momento.
-- **Se vê**: cada Dúvida sai com uma sílaba ao lado ("o", "mo", "de", "lo", "te",
-  "pre", "diz") e com o leque das chances da fase dele (raios finos, o mais
-  provável mais forte). Fria, a frase sobe como uma curva lisa; quente, ela se
-  espalha e ziguezagueia. Um termômetro fino ao lado do aluno sobe e desce.
-- **Níveis**: 2: fria, a fila atravessa o que é derrubável; quente, o leque abre
-  mais. 3: fria, a fila corrige a mira para o professor (*greedy*); quente, a
-  Dúvida que alucina se divide em duas.
+#### INF 321 · Lucas · Programação Web
 
-#### INF 221 · Maria Lúcia: *observer*
+- **CSS responsivo** (tiro) — *do catálogo de antes*. *Joga*: o estilo da Dúvida
+  muda com o jeito de jogar, como uma página responsiva. Em `@media (parado)`
+  vale `display: grid`: quatro Dúvidas pequenas, em bloco. Em `@media (andando)`
+  vale `transform: rotate`: as Dúvidas dão uma volta em torno do aluno antes de
+  subir e varrem o que é derrubável perto dele. Em `@media (foco)` vale `width:
+  200%`: Dúvidas largas. Não pede nada: lê o que o aluno já faz. *Se vê*: a regra
+  do momento escrita acima do aluno em letra de código (`{ width: 200% }`), que
+  troca com um piscar; a Dúvida muda de forma de verdade.
+- **`404`** (defesa). *Joga*: a cada 15 s, por 1,5 s, o aluno é `404 Not Found`:
+  os tiros passam por ele sem achar ninguém. *Se vê*: o aluno vira contorno, com
+  `404` em cima; o tiro que o atravessa deixa um `?` no lugar.
+- **`301`** (campo). *Joga*: a cada 10 s, os tiros do professor a 180 px do aluno
+  recebem um `301 Moved Permanently`: dão meia-volta e sobem. *Se vê*: cada tiro
+  redirecionado leva um `301` pequeno e uma seta curva na volta.
 
-- **Joga**: a cada quinze Dúvidas que acertam, um olho se inscreve no professor e
-  fica no campo, onde o aluno estava. Toda vez que o professor muda de direção,
-  ele notifica os inscritos, e cada olho atira nele. É o padrão da fase dela ao
-  contrário: lá, os olhos se inscreviam no aluno.
-- **Se vê**: o olho da fase dela, na cor do aluno, ligado ao professor por um fio
-  pontilhado (a inscrição). No `notify()`, um pulso corre do professor até cada
-  olho, que pisca e atira.
-- **Níveis**: 1: até três olhos. 2: até cinco. 3: o olho barra. O tiro do
-  professor que encosta nele some, e o olho fica fechado por três segundos.
+#### INF 340 · Luizinho · Linguagens de Programação
 
-#### INF 321 · Lucas: CSS responsivo
+- **avaliação preguiçosa** (tiro) — *do catálogo de antes*, sem o foco. *Joga*:
+  uma Dúvida em cada quatro não é avaliada: fica parada onde saiu, como um
+  *thunk*. Quando o professor passa em cima dela, ela é forçada e dispara três
+  Dúvidas para o alto. Cabem quatro no campo; a quinta força a mais velha. *Se
+  vê*: cada *thunk* é um `λ` numa caixinha que pulsa devagar, com um pontilhado
+  subindo até o alto; forçada, o `λ` vira um `!` e a caixa solta a rajada.
+- **`try`/`catch`** (defesa). *Joga*: a cada 15 s, um bloco `try` se abre em
+  volta do aluno por 3 s. O acerto que vier nele é capturado: não tira nota, e o
+  `finally` responde com um leque de cinco Dúvidas. *Se vê*: as chaves do bloco
+  nos dois lados do aluno, como no poder do Luizinho orientador; o acerto
+  capturado vira o carimbo `catch`, e o leque sai do lugar dele.
+- **coletor de lixo** (campo). *Joga*: a cada 10 s, o coletor passa: marca o
+  terço mais velho dos tiros do professor (os que estão no ar há mais tempo) e
+  uma varredura atravessa o campo e os leva. *Se vê*: um ponto em cada tiro
+  marcado (o *mark*) e uma linha vertical que corre da esquerda para a direita,
+  apagando cada marcado que alcança (o *sweep*); o carimbo `GC`.
 
-- **Joga**: o estilo da Dúvida depende de como o aluno joga, como uma página
-  responsiva. Em `@media (parado)` vale `display: grid`: quatro Dúvidas pequenas,
-  em bloco. Em `@media (andando)` vale `transform: rotate`: as Dúvidas dão uma
-  volta em torno do aluno antes de subir e varrem o que é derrubável perto dele.
-  Em `@media (foco)` vale `width: 200%`: Dúvidas largas, que derrubam numa faixa
-  maior.
-- **Se vê**: a regra do momento fica escrita acima do aluno em letra de código,
-  como as regras da fase dele (`{ width: 200% }`), e troca com um piscar. A Dúvida
-  muda de forma de verdade: esticada, em grade, girando com rastro.
-- **Níveis**: 1: duas regras (parado e andando). 2: as três. 3: `!important`. A
-  regra do momento dobra: a grade é 3×3, o giro dá duas voltas, a largura vai a
-  300%.
+#### INF 110 · André · Programação 1
 
-#### INF 310 · Vitor: `fork()`
+- **`return`** (tiro) — *do catálogo de antes*. *Joga*: a cada seis Dúvidas sai
+  uma chamada, um cartão `f(x)` que sobe até o professor, acerta e volta como
+  retorno, derrubando o que for derrubável no caminho. Quem pega o retorno chama
+  a função de novo na hora, e o cartão sobe mais rápido. O retorno cai no meio do
+  campo: buscá-lo é uma escolha. *Se vê*: um cartão branco com `f(x)` em letra de
+  código, num arco tracejado; na volta ele diz `return 3` (as chamadas
+  seguidas); pegá-lo fecha um `{ }` em volta do aluno.
+- ***breakpoint*** (defesa). *Joga*: o primeiro tiro que chega a 60 px do aluno
+  para ali por 1,5 s, como num depurador; um a cada 2 s. O aluno sai do caminho
+  com calma, e o tiro segue depois. *Se vê*: o círculo do *breakpoint* (o da
+  margem do editor, na cor do aluno) em cima do tiro parado, com `‖` e o número
+  da linha ao lado (`linha 42`).
+- **erro de compilação** (campo). *Joga*: a cada 14 s, o professor esquece um
+  ponto e vírgula e trava por 1,5 s: não anda nem atira. Os tiros que já saíram
+  seguem. *Se vê*: `error: expected ';'` em cima do professor, com o sublinhado
+  ondulado do editor e um `^` apontando para ele.
 
-- **Joga**: o aluno tem processos filhos que rodam o mesmo código um pouco
-  depois. Eles repetem o caminho dele com atraso e atiram junto, e não levam tiro
-  (são só processo). Com o foco apertado vem o `join()`: os filhos se juntam ao
-  aluno, e o fogo se concentra. Solto, eles voltam a seguir o rastro e espalham o
-  fogo.
-- **Se vê**: os filhos são o aluno em contorno, com o `pid` em cima (`pid 2`,
-  `pid 3`), ligados ao pai por traços finos que pulsam. No `join()`, os traços se
-  recolhem e os filhos se encaixam no aluno.
-- **Níveis**: 1: um filho. 2: dois. 3: os filhos atiram a Dúvida dos outros
-  aprendizados do aluno (a árvore, a temperatura, o CSS...), e não a de sempre.
+#### INF 310 · Vitor · Programação Concorrente e Distribuída
 
-#### INF 332 · Arroyo: divisão e conquista
+- **`fork()`** (tiro) — *do catálogo de antes*, sem o `join()` do foco. *Joga*: a
+  cada 10 s, `fork()`: um processo filho nasce e repete o caminho do aluno com
+  meio segundo de atraso, por 6 s, atirando junto. Ele não leva tiro: é só
+  processo. *Se vê*: o filho é o aluno em contorno, com o `pid` em cima (`pid 2`),
+  ligado ao pai por um traço fino que pulsa; no fim, `exit(0)`.
+- **condição de corrida** (defesa). *Joga*: a cada 6 s, os quatro tiros do
+  professor mais perto do aluno (a até 120 px) correm, em pares, para o mesmo
+  lugar, e se destroem. *Se vê*: cada par ligado por um traço com uma seta em
+  cada ponta, o encontro no meio com uma faísca, e o carimbo `race`.
+- **semáforo** (campo). *Joga*: a cada 15 s, `P(s)`: uma porta se fecha acima do
+  aluno, de parede a parede, por 4 s. O tiro que chega nela para e espera; passa
+  um de cada vez. No `V(s)`, quem ainda esperava morre de inanição. *Se vê*: a
+  faixa da seção crítica, como na fase do Vitor, na cor do aluno; a fila dos
+  tiros parados, e o que passa pisca.
 
-- **Joga**: a Dúvida que derruba um tiro (o de contorno vermelho) se divide em
-  duas, que seguem em diagonal e podem se dividir de novo. Num campo cheio de
-  derrubáveis, uma Dúvida limpa um corredor em cadeia. A decisão é mirar nos
-  aglomerados.
-- **Se vê**: cada divisão deixa um `÷` pequeno e o traço da recursão até os
-  filhos, que são menores e levam `n/2`, `n/4`. Os traços se apagam de cima para
-  baixo, como os níveis do quicksort da fase dele.
-- **Níveis**: 1: divide uma vez. 2: duas vezes. 3: três, e os filhos viram de leve
-  para o derrubável mais perto (o subproblema da vez).
+#### INF 425 · Daniel · Ciência de Dados
 
-#### INF 451 · Goulart: *snapshot*
+- **regressão** (tiro) — *da reserva de antes*. *Joga*: uma Dúvida em cada três
+  mira onde o professor vai estar: a reta dos últimos lugares dele diz para onde
+  ele vai, e ela vai lá. *Se vê*: os pontos dos últimos lugares do professor, a
+  reta tracejada que passa por eles e segue adiante, e o `x` do previsto, onde a
+  Dúvida mira.
+- ***outlier*** (defesa). *Joga*: a cada 15 s, por 2,5 s, o aluno fica fora da
+  curva: os tiros que chegam a 90 px dele desviam. *Se vê*: o sino da gaussiana
+  embaixo do aluno, com ele lá na cauda (`3σ`); o tiro que desvia deixa um traço
+  curvo.
+- **k-médias** (campo). *Joga*: a cada 12 s, os tiros do professor a 220 px do
+  aluno viram três grupos, e cada grupo vira um tiro só, no centróide. *Se vê*:
+  como no poder do Daniel orientador: cada tiro ligado ao centróide por um traço
+  da cor do grupo, os losangos dos centróides e o puxão até lá; cada grupo com o
+  símbolo dele (V8).
 
-- **Joga**: a VM do aluno tira um *snapshot* a cada cinco segundos, mas só com
-  ele são: sem levar tiro nesse tempo e sem tiro colado nele. O acerto que viria é
-  desfeito: a VM restaura, e o aluno volta para onde estava no *snapshot*, pelo
-  caminho que fez, com a nota de antes. Depois disso, a VM leva doze segundos para
-  tirar outro. O lugar do *snapshot* pode ter ficado perigoso, e o aluno tem de
-  lembrar onde ele está.
-- **Se vê**: o *snapshot* é o aluno em contorno dentro de uma janela de VM (a
-  moldura com a barra de título `aluno · snapshot 3`), parada no campo. A
-  restauração puxa o aluno de volta pelo rastro, em verde; a barra de título vira
-  a de progresso e o título diz `restaurando... 100%`. A nota nem chega a cair, e
-  o aluno chega com meio segundo sem levar tiro.
-- **Níveis**: 2: os doze segundos viram oito. 3: a restauração dá um *reboot*:
-  uma onda pequena em volta do *snapshot* apaga os tiros que estiverem lá quando o
-  aluno chega.
+#### INF 221 · Maria Lúcia · Engenharia de Software
 
-#### INF 425 · Daniel: classificador
+- ***observer*** (tiro) — *do catálogo de antes*. *Joga*: a cada quinze Dúvidas
+  que acertam, um olho se inscreve no professor e fica no campo, onde o aluno
+  estava; até três. Toda vez que o professor muda de direção, ele notifica os
+  inscritos, e cada olho atira nele. *Se vê*: o olho da fase dela, na cor do
+  aluno, ligado ao professor por um fio pontilhado (a inscrição); no `notify()`,
+  um pulso corre do professor até cada olho, que pisca e atira.
+- **testes** (defesa). *Joga*: a cada 8 s sem levar tiro, um teste passa, até
+  três. O acerto que viria quebra um teste em vez de tirar nota. *Se vê*: os três
+  testes em cima do aluno, `✓` quando passam e `✗` quando quebram; o carimbo
+  `teste quebrou`.
+- **Kanban** (campo). *Joga*: o professor tem limite de trabalho em andamento:
+  com mais de 40 tiros dele em campo, os mais velhos são cancelados, um a um, até
+  sobrar 40. É o que segura as telas cheias das últimas etapas. *Se vê*: o
+  cartão `WIP 40/40` ao lado do professor; cada tiro cancelado é riscado e some.
 
-- **Joga**: os tiros do professor perto do aluno ganham classe pela cor: quente é
-  fogo, frio é água, verde é planta, os tipos dos monstrinhos da fase dele. O aluno
-  tem uma classe, que troca ao soltar o foco, e absorve os tiros da classe que ele
-  vence (fogo vence planta, planta vence água, água vence fogo). Cabem cinco de
-  cada vez (a amostra de treino), e cada vaga reabre dois segundos depois. Os
-  absorvidos enchem o especial. O aluno troca de classe conforme a cor do ataque da
-  vez.
-- **Se vê**: os tiros perto do aluno ganham o símbolo da classe e a confiança
-  (`0.91`), como a saída de um classificador. O absorvido gira para dentro do aluno
-  num redemoinho da cor dele. A classe do aluno é um anel em volta dele, com o
-  símbolo, e as cinco vagas são cinco pontos no anel.
-- **Níveis**: 2: o alcance cresce, e o tiro absorvido puxa os vizinhos da mesma
-  classe. 3: a cada vinte absorvidos, um retreino: por três segundos o aluno
-  absorve duas classes.
-- **Precisa de**: uma cor por quadro de projétil (a média do quadro, tirada ao
-  carregar a folha).
+#### INF 451 · Goulart · Sistemas Operacionais
 
-#### INF 429 · Michel: detector
+- ***swap*** (tiro). *Joga*: o tiro do professor que raspa o aluno (o raspão,
+  `Raspao.h`) vai para o *swap*: some, e 2 s depois volta do disco como Dúvida,
+  do pé do campo, direto no professor. Quanto mais cheia a tela, mais raspões e
+  mais Dúvidas. *Se vê*: o tiro raspado encolhe num risco até o ícone do disco,
+  no pé do campo, que acende com o contador; na volta, a Dúvida sai do disco.
+- ***snapshot*** (defesa) — *já em jogo* (passo 3). *Joga*: a VM do aluno tira
+  um *snapshot* a cada 5 s em que ele não leva tiro. O acerto que viria é
+  desfeito: a VM restaura, o aluno volta para onde estava no *snapshot*, pelo
+  caminho que fez, com a nota de antes, e o *reboot* apaga os tiros em volta de
+  lá. Depois, a VM leva 8 s para tirar outro. Sem os níveis, fica o que eram o 2
+  e o 3; e "são" passa a ser só "sem levar tiro" — a regra do tiro a menos de
+  60 px não deixava o *snapshot* sair no Difícil (seção 7.1).
+- **Round Robin** (campo). *Joga*: a cada 15 s, por 4 s, os tiros do professor
+  entram no rodízio: só um quarto anda de cada vez, por 0,35 s, e os outros
+  esperam parados. *Se vê*: cada tiro ganha o número do grupo dele (1 a 4) por um
+  instante, o grupo da vez acende, e um relógio de quatro fatias, perto do aluno,
+  gira com o *quantum*.
 
-- **Joga**: o detector olha o campo o tempo todo, e o tiro que vai acertar o aluno
-  no próximo meio segundo ganha uma caixa. Ele fica preso nela por meio segundo,
-  enquanto o aluno sai do caminho. O detector pega um tiro por vez e descansa um
-  pouco entre um e outro: o aluno ainda tem de desviar, só que com tempo.
-- **Se vê**: a caixa delimitadora do detector, com os quatro cantos e um rótulo em
-  cima (`bala 0.97`), num verde de tela de detecção, piscando como a saída de um
-  modelo em tempo real. O tiro preso nela treme.
-- **Níveis**: 1: uma caixa a cada um segundo e meio. 2: duas ao mesmo tempo.
-  3: a caixa vira segmentação. Quando ela se fecha, o tiro preso some, recortado
-  pela máscara.
+### 5.3 Na reserva
 
-#### INF 491 · Sabrina: PCR
-
-- **Joga**: as Dúvidas que acertam o professor em sequência contam ciclos de PCR,
-  e a cada ciclo a Dúvida sai amplificada: duas cópias, depois quatro, depois oito.
-  A Dúvida que erra (sai do campo sem acertar) desnatura a amostra e derruba um
-  ciclo. O aluno se sente cada vez mais forte enquanto acerta, e é puxado a ficar
-  embaixo do professor, onde é mais perigoso.
-- **Se vê**: as cópias saem em pares de fitas, dois traços paralelos que se
-  separam e se completam no voo. Um mostrador de termociclador ao lado do aluno
-  conta os ciclos e a temperatura (`ciclo 3 · 72 °C`). Errar faz o mostrador
-  piscar `95 °C`, e uma das cópias se desfaz.
-- **Níveis**: 1: até quatro cópias. 2: até oito. 3: o *primer*. Só dois erros
-  seguidos derrubam um ciclo.
-
-### 5.3 Do campus
-
-Três que não são de uma matéria, mas da vida no curso, com as mesmas regras:
-mudam o jogo e têm cara própria.
-
-#### Plantão de dúvidas (raspão)
-
-- **Joga**: cada raspão (`Raspao.h`) vira uma Dúvida de graça, que sai do lugar do
-  raspão direto no professor. Quanto mais cheia a tela, mais raspões e mais
-  Dúvidas: é o aprendizado das telas de *touhou* das últimas etapas.
-- **Se vê**: o risco azul do raspão se enrola num `?` e voa até o professor, com
-  um traço fino.
-- **Níveis**: 2: a Dúvida do raspão vem em dobro. 3: três raspões seguidos, sem
-  levar tiro no meio, soltam uma rajada.
-
-#### Xerox (Ponto Extra)
-
-- **Joga**: o Ponto Extra sai com cópia. Um segundo depois da onda, uma segunda
-  onda abre de onde o aluno estiver, e ele escolhe onde a cópia vai abrir.
-- **Se vê**: a cópia é cinza de toner, com os riscos da fotocópia correndo por ela
-  e um carimbo `CÓPIA` no meio.
-- **Níveis**: 2: duas cópias. 3: a cópia sai ampliada (A3), numa onda maior.
-
-#### Biblioteca (foco)
-
-- **Joga**: com o foco apertado, um círculo de silêncio vai com o aluno, e o tiro
-  do professor que entra nele anda à metade da rapidez. É a passagem pelas
-  cortinas apertadas: devagar, com o foco.
-- **Se vê**: o círculo é o tapete da biblioteca (um pontilhado, um tom acima do
-  fundo), com a placa `Silêncio` no alto. O tiro que entra ganha um rastro borrado,
-  de câmera lenta.
-- **Níveis**: 2: o círculo cresce. 3: o tiro que passa mais de um segundo no
-  silêncio é emprestado: some, a caminho da estante.
-
-### 5.4 Na reserva
-
-Outro conceito para cada matéria, se o de cima não der certo na medição.
+Para trocar um poder que não der certo na medição.
 
 | Matéria | Outra ideia |
 |---|---|
 | INF 110 (André) | ponteiro (`&`): a Dúvida sabe onde o professor está, e não onde estava, e voa com a seta do ponteiro até ele |
 | INF 213 (Salles) | fila: os tiros derrubados entram na fila e saem dela, na ordem, como Dúvidas |
-| INF 250 (Ricardo) | *pipeline*: as Dúvidas saem em rajadas de quatro estágios, cada uma mais rápida |
-| INF 220 (Thiago) | `ORDER BY`: os tiros perto do aluno se reordenam por tamanho e abrem uma passagem |
-| INF 340 (Luizinho) | coerção de tipos: a Dúvida troca de tipo no voo, e cada tipo ataca de um jeito |
+| INF 250 (Ricardo) | interrupção: o tiro que chega perto gera um `IRQ`, e a rotina de tratamento o apaga |
+| INF 220 (Thiago) | `ORDER BY`: os tiros perto do aluno se reordenam e abrem uma passagem; *trigger*: levar tiro dispara um leque |
+| INF 340 (Luizinho) | JIT: atirando sem parar, o laço quente é compilado e as Dúvidas saem mais rápido |
 | INF 331 (Vladimir) | compilador: três Dúvidas viram *tokens*, a árvore sintática as junta, e sai uma instrução maior |
-| INF 420 (Júlio) | rede neural: as Dúvidas no ar se ligam por sinapses, e o tiro derrubável que cruza uma sinapse cai |
-| INF 221 (Maria Lúcia) | *decorator*: a Dúvida ganha uma camada a cada trecho de voo, e chega maior quanto mais de longe saiu |
-| INF 321 (Lucas) | Phoenix: a Dúvida barrada no caminho (pelos *guardrails*, pela pilha de Hanói) renasce das cinzas, mais rápida |
-| INF 310 (Vitor) | caixa postal: as Dúvidas são cartas, e a caixa do professor enche e estoura |
+| INF 420 (Júlio) | temperatura (do catálogo de antes, pelo foco); retropropagação: cada acerto sofrido ensina a rede, e o acerto dado vale mais |
+| INF 221 (Maria Lúcia) | a bala de prata: de tempos em tempos, um tiro grande que vale por vários; *sprint*: de tempos em tempos, anda e atira mais rápido |
+| INF 321 (Lucas) | *cookies*: cada acerto deixa um *cookie* no professor, e o próximo acerto vale mais; `Promise.all()` |
+| INF 310 (Vitor) | *deadlock*: os tiros perto do aluno travam em pares, cada um esperando o outro |
 | INF 332 (Arroyo) | guloso: a Dúvida vai sempre no derrubável mais perto |
-| INF 451 (Goulart) | *swap*: com o foco apertado, o tiro que encosta no aluno vai para o disco e volta mais tarde como Dúvida |
-| INF 425 (Daniel) | regressão: a reta dos últimos lugares do professor diz onde ele vai estar, e a Dúvida mira lá |
-| INF 429 (Michel) | *data augmentation*: cada Dúvida sai também espelhada, do outro lado do campo |
-| INF 491 (Sabrina) | CRISPR: a Dúvida que derruba um tiro corta também os iguais a ele, onde estiverem |
+| INF 451 (Goulart) | `kill -9` no tiro mais perto, de tempos em tempos |
+| INF 425 (Daniel) | classificador (do catálogo de antes, pelo foco); histograma: a coluna mais cheia do campo é cortada |
+| INF 429 (Michel) | detector: o tiro que vai acertar ganha uma caixa (`bala 0.97`) e para por um instante; *data augmentation* |
+| INF 491 (Sabrina) | PCR: acertos seguidos amplificam a Dúvida; CRISPR |
+| do campus | plantão de dúvidas (o raspão vira Dúvida), xerox (o Ponto Extra com cópia), biblioteca (o foco desacelera os tiros) — não são de matéria, e as cartas agora são só da matéria aprovada |
 
-### 5.5 Agravantes
+### 5.4 Agravantes
 
 Para as matérias dos grupos de cima (seção 6). Cada um tem três níveis: mais
 coisa, mais rápido, mais tempo. Parte dos tiros lentos de cada agravante é
@@ -668,6 +702,9 @@ de depois, como as mudanças de balanceamento do resto do jogo, e a linha de bas
 do semestre nova vai no mesmo commit.
 
 ### 7.1 A primeira conta de P4 (passo 4)
+
+De antes da revisão: o caderno ainda tinha níveis (`árvore 2`), e as cartas
+vinham do catálogo inteiro.
 
 Gravada em 12/12/2026, com os três aprendizados do passo 3 e **sem agravante
 nenhum**: o "+1", o "+2" e o "+3" das três últimas etapas ainda não fazem nada
