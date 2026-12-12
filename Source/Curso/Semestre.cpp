@@ -216,6 +216,19 @@ std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa) {
     return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa)));
 }
 
+Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, const std::uint32_t semente,
+                                      const int aprovadas) {
+    Aprendizados::Caderno caderno;
+    const int escolhas = std::min(aprovadas, static_cast<int>(codigos.size()) - 1);
+    for (int k = 0; k < escolhas; ++k) {
+        // As mesmas cartas da tela (Game::CartasDoSemestre): a semente da escolha depois da prova k.
+        const std::vector<Aprendizados::Carta> cartas =
+            Aprendizados::Sortear(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k));
+        if (!cartas.empty()) caderno.Aprender(cartas.front().id);
+    }
+    return caderno;
+}
+
 Andamento::Andamento(std::vector<Prova> provas, Aprendizados::Caderno caderno)
     : mProvas(std::move(provas)), mCaderno(std::move(caderno)) {}
 

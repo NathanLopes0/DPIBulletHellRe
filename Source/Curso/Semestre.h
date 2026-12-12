@@ -79,6 +79,15 @@ namespace Semestre {
     /// semestre, como a de cada prova.
     std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa);
 
+    /// A regra fixa do piloto da simulacao (requisitos-semestre.md, S10): em cada escolha, a primeira
+    /// carta - a da materia que acabou de passar, quando ela tem. O caderno dele depois de passar nas
+    /// 'aprovadas' primeiras provas do plano ('codigos': o codigo da materia de cada prova, na ordem),
+    /// no semestre de semente 'semente'. A ultima prova nao deixa escolha.
+    Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, std::uint32_t semente, int aprovadas);
+    /// E a regra do piloto para usar o overclock: segura o foco ate o clock encher
+    /// (Aprendizados::Overclock::kCargaCheia) e solta por este tempo (s), de novo e de novo.
+    constexpr float kFocoSoltoDoPiloto = 0.6f;
+
     /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno.
     class Andamento {
     public:

@@ -51,7 +51,10 @@ namespace Simulacao {
         bool dificil = false;         ///< --dificil; sem ele, Normal
         bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
         std::string aprendizados;     ///< --aprendizados "overclock,arvore,arvore": com --semestre, o que o aluno ja
-                                      ///< sabe ao comecar (Aprendizados::DaChave); cada repeticao sobe um nivel
+                                      ///< sabe ao comecar (Aprendizados::DaChave); cada repeticao sobe um nivel.
+                                      ///< "piloto": o que o piloto teria juntado ate a --etapa (Semestre::CadernoDoPiloto)
+        int etapa = 0;                ///< --etapa K: com --semestre, direto na prova K, com as de antes aprovadas; o
+                                      ///< relatorio sai no fim dela (a medida de uma etapa, requisitos-semestre.md S10)
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")
         std::string tutorial;         ///< --tutorial solo|dupla|os-dois: as partes do tutorial (INF 191); sem
                                       ///< ele, em dupla, as duas, e sozinho, a de sempre
@@ -103,7 +106,13 @@ namespace Simulacao {
         /// Se o piloto segura o foco no quadro 'quadro': o --em-foco sempre, ou o ciclo do
         /// --foco-em-ciclos.
         [[nodiscard]] bool FocoDoPiloto(int quadro) const;
+        /// Se o foco foi pedido na linha de comando (--em-foco, --foco-em-ciclos).
+        [[nodiscard]] bool FocoPedido() const { return emFoco || focoSegurado > 0.0f; }
     };
+
+    /// O ciclo do foco: segurado 'segurado' segundos, solto 'solto', sem parar, com 'passo' segundos por
+    /// quadro (zero: o relogio de verdade, uns 60 quadros por segundo). Se esta segurado no quadro 'quadro'.
+    [[nodiscard]] bool NoCicloDoFoco(int quadro, float passo, float segurado, float solto);
 
     /// Le a linha de comando. O que nao e daqui e ignorado (Gabinete::Ler le o resto); o que e daqui
     /// e nao se le vai para 'problemas'.

@@ -446,6 +446,29 @@ namespace Aprendizados {
         }
     }
 
+    std::string Chaves(const Caderno& caderno) {
+        std::string chaves;
+        for (const auto& [id, nivel] : caderno.Itens()) {
+            for (int k = 0; k < nivel; ++k) {
+                if (!chaves.empty()) chaves += ",";
+                chaves += Da(id).chave;
+            }
+        }
+        return chaves;
+    }
+
+    Caderno LerChaves(const std::string& chaves, std::vector<std::string>* desconhecidas) {
+        Caderno caderno;
+        for (size_t de = 0; de < chaves.size();) {
+            const size_t ate = std::min(chaves.find(',', de), chaves.size());
+            const std::string chave = chaves.substr(de, ate - de);
+            if (const auto id = DaChave(chave)) caderno.Aprender(*id);
+            else if (!chave.empty() && desconhecidas) desconhecidas->push_back(chave);
+            de = ate + 1;
+        }
+        return caderno;
+    }
+
     Quadro Previa(const Id id, const int nivel, const float tempo) {
         const float t = std::fmod(std::max(0.0f, tempo), kCicloDaPrevia);
         const int n = std::clamp(nivel, 1, kNivelMaximo);

@@ -1255,19 +1255,30 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         return false;
     }
     if (!mSemestre) mNivelAntesDoSemestre = mDificuldade;
+    std::vector<std::string> codigos;
+    for (const Semestre::Prova& p : provas) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
+
     // Na simulacao, o aluno pode ja comecar sabendo alguma coisa (--aprendizados): para fotografar e
-    // medir um poder sem jogar as provas antes dele.
+    // medir um poder sem jogar as provas antes dele. "piloto": o que o piloto teria juntado ate a
+    // --etapa, passando em todas as de antes (requisitos-semestre.md, S10).
+    const int etapa = std::clamp(mSimulacao.etapa, 0, static_cast<int>(provas.size()));
     Aprendizados::Caderno caderno;
-    std::string chaves = mSimulacao.aprendizados;
-    for (size_t de = 0; de < chaves.size();) {
-        const size_t ate = std::min(chaves.find(',', de), chaves.size());
-        const std::string chave = chaves.substr(de, ate - de);
-        if (const auto id = Aprendizados::DaChave(chave)) caderno.Aprender(*id);
-        else if (!chave.empty()) SDL_Log("SEMESTRE: --aprendizados: nao ha aprendizado '%s'.", chave.c_str());
-        de = ate + 1;
+    if (mSimulacao.aprendizados == "piloto") {
+        caderno = Semestre::CadernoDoPiloto(codigos, semente, std::max(0, etapa - 1));
+    } else {
+        std::vector<std::string> desconhecidas;
+        caderno = Aprendizados::LerChaves(mSimulacao.aprendizados, &desconhecidas);
+        for (const std::string& chave : desconhecidas) {
+            SDL_Log("SEMESTRE: --aprendizados: nao ha aprendizado '%s'.", chave.c_str());
+        }
     }
     mSemestre.emplace(std::move(provas), caderno);
     mSementeDoSemestre = semente;
+    // --etapa: as provas de antes ficam aprovadas, raspando, e o que se escolheu nelas ja esta no caderno.
+    for (int k = 1; k < etapa; ++k) {
+        mSemestre->Registrar(Progresso::kNotaDeAprovacao);
+        mSemestre->PularEscolha();
+    }
 
     std::string plano;
     for (const Semestre::Prova& p : mSemestre->Provas()) {
@@ -1276,7 +1287,27 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         if (p.agravante > 0) plano += " +" + std::to_string(p.agravante);
     }
     SDL_Log("SEMESTRE: semente %u: %s", semente, plano.c_str());
+
+    // A medida de uma etapa (Ferramentas/linha-de-base-semestre.sh) diz o que mediu: a prova e o caderno,
+    // escrito como o --aprendizados que o refaz.
+    if (const Semestre::Prova* p = etapa > 0 ? mSemestre->Atual() : nullptr) {
+        const std::string chaves = Aprendizados::Chaves(mSemestre->Caderno());
+        std::printf("ETAPA %d materia=%s nivel=%s agravante=%d aprendizados=%s\n", etapa,
+                    codigos[static_cast<size_t>(etapa - 1)].c_str(), Dificuldade::Chave(p->nivel), p->agravante,
+                    chaves.empty() ? "-" : chaves.c_str());
+        std::fflush(stdout);
+    }
     return true;
+}
+
+bool Game::FocoDoPiloto() const {
+    // O piloto que aprendeu o overclock o usa, com a regra fixa (S10): segura o foco ate o clock encher e
+    // solta. O foco pedido na linha de comando manda; fora do semestre, e so ele.
+    if (!mSimulacao.FocoPedido() && mSemestre && mSemestre->Caderno().Nivel(Aprendizados::Id::Overclock) > 0) {
+        return Simulacao::NoCicloDoFoco(mQuadro, mSimulacao.passo, Aprendizados::Overclock::kCargaCheia,
+                                        Semestre::kFocoSoltoDoPiloto);
+    }
+    return mSimulacao.FocoDoPiloto(mQuadro);
 }
 
 std::uint32_t Game::SementeDaProvaDoSemestre() const {

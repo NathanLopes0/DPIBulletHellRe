@@ -29,7 +29,8 @@ AS REGRAS, de cada arquivo mudado (vale a mais forte):
   gravada    Ferramentas/linha-de-base/<batalha>.txt: a propria batalha.
   fumaca     o que aparece em jogo mas nao mexe na nota - a personagem, as telas fora da batalha,
              a interface, as imagens e os sons: UMA batalha, para ver o jogo abrir e o aluno lutar.
-  nenhuma    o que nem entra no jogo: documentacao, testes, os scripts que geram arte. E o
+  nenhuma    o que nem entra no jogo: documentacao, testes, os scripts que geram arte, a linha de
+             base do semestre (Ferramentas/linha-de-base-semestre*: o semestre nao entra nas 84). E o
              CMakeLists.txt quando a mudanca nele so acrescenta ou tira arquivos da lista: quem
              decide sao os proprios arquivos.
 
@@ -52,7 +53,7 @@ CHEFES_DO_PARADO = {'andre', 'salles', 'ricardo', 'thiago', 'luizinho', 'vladimi
 # O que nao entra no jogo.
 NENHUMA = [r'.*\.md$', r'^Documentacao/', r'^tests/', r'^Ferramentas/.*\.py$', r'^\.gitignore$',
            r'^\.gitattributes$', r'^\.clang-tidy$', r'^LICENSE',
-           r'^Ferramentas/fotos-do-readme\.sh$']
+           r'^Ferramentas/fotos-do-readme\.sh$', r'^Ferramentas/linha-de-base-semestre(\.sh$|/)']
 # O que aparece em jogo mas nao mexe na nota.
 FUMACA_REGRAS = [r'^\.github/', r'^Source/Personagem/', r'^Source/Interface/', r'^Source/Pesquisa/',
                  r'^Source/Scenes/(?!Battle/)', r'^Assets/personagens\.json$', r'^Assets/Player/',

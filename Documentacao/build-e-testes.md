@@ -180,7 +180,7 @@ escolhe — vale a regra mais forte entre os arquivos:
 
 | O que mudou | Batalhas | Tempo |
 |---|---|---|
-| documentação, `tests/`, os scripts que geram arte, o `CMakeLists.txt` só acrescentando ou tirando arquivos da lista | nenhuma | segundos |
+| documentação, `tests/`, os scripts que geram arte, a [linha de base do semestre](#a-linha-de-base-do-semestre), o `CMakeLists.txt` só acrescentando ou tirando arquivos da lista | nenhuma | segundos |
 | a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | uma (`b0_N_1`), para ver o jogo abrir e o aluno lutar | ~5 min |
 | um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele de orientador (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | ~6 min |
 | uma batalha gravada em `Ferramentas/linha-de-base/` | ela | ~5 min |
@@ -303,8 +303,9 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--relatorio` | escreve a nota a cada 60 quadros de luta e a linha `FIM` |
 | `--sair-no-fim` | fecha o jogo assim que a luta se decide, antes de gravar ficha ou tentativa. No semestre, quando o semestre acaba |
 | `--semestre` | entra direto no Modo Semestre (`requisitos-semestre.md`), sozinho, na tela de antes da primeira prova; as seis provas saem da `--semente` (sem ela, de uma nova). Com um piloto, as telas entre as provas seguem sozinhas, e a escolha do aprendizado fica com a primeira carta; com `--relatorio`, cada prova escreve a sua linha `FIM`; com `--sair-no-fim`, o jogo fecha quando o semestre acaba, numa nota ou trancado, com a linha `SEMESTRE provas=4 aprovadas=3 cr=71.5900 concluido=0 trancado=0` |
-| `--aprendizados overclock,arvore,arvore` | com `--semestre`, o caderno já começa com esses aprendizados (`Aprendizados::DaChave`: `arvore`, `overclock`, `snapshot`); cada repetição sobe um nível, até o 3. Para fotografar e medir um poder sem jogar as provas antes dele |
-| `--foco-em-ciclos 1.2,0.6` | o piloto segura o foco 1,2 s e solta 0,6 s, de novo e de novo: o que carrega e solta o *overclock*. Sem ele, o foco é o de `--em-foco` |
+| `--aprendizados overclock,arvore,arvore` | com `--semestre`, o caderno já começa com esses aprendizados (`Aprendizados::DaChave`: `arvore`, `overclock`, `snapshot`); cada repetição sobe um nível, até o 3. Para fotografar e medir um poder sem jogar as provas antes dele. `--aprendizados piloto`: o caderno que o piloto teria juntado até a `--etapa`, escolhendo sempre a primeira carta (`Semestre::CadernoDoPiloto`) |
+| `--etapa K` | com `--semestre`, direto na prova `K` (de 1 a 6): as de antes ficam aprovadas, raspando, e a escolha de cada uma, feita. O log diz o que mediu — `ETAPA 3 materia=INF250 nivel=normal agravante=0 aprendizados=arvore,overclock`, o caderno escrito como o `--aprendizados` que o refaz —, e com `--sair-no-fim` o jogo fecha no fim dessa prova. É a medida de uma etapa da [linha de base do semestre](#a-linha-de-base-do-semestre) |
+| `--foco-em-ciclos 1.2,0.6` | o piloto segura o foco 1,2 s e solta 0,6 s, de novo e de novo: o que carrega e solta o *overclock*. Sem ele, o foco é o de `--em-foco`; no semestre, o piloto que aprendeu o *overclock* faz esse ciclo sozinho, segurando até o clock encher (`Game::FocoDoPiloto`) |
 | `--imortal` | a nota a zero não encerra a luta (para fotografar o fim de uma fase) |
 | `--ajuste <n>` | o degrau do ajuste automático de dificuldade (`Ajuste.h`, de 0 a 2), no lugar do que sairia das reprovações seguidas. Sem ele, a simulação não tem reprovação nenhuma, e o degrau é 0 |
 | `--teclas "Space@100,B@200"` | aperta teclas por roteiro: nome (do SDL) e quadro; cada uma fica apertada três quadros |
@@ -363,6 +364,29 @@ padrão.
 
 `Ferramentas/parado-reprova.sh` é o outro portão: o piloto parado não pode
 aprovar em professor nenhum.
+
+### A linha de base do semestre
+
+`Ferramentas/linha-de-base-semestre.sh` mede o Modo Semestre etapa por etapa
+(`requisitos-semestre.md`, S10): as seis provas das sementes 1 e 7, cada uma
+direto pela `--etapa`, sem aprendizado nenhum e com os que o piloto teria
+juntado até ali (`--aprendizados piloto`) — 22 lutas, uns 5 minutos. Compara a
+nota, quadro a quadro, com a gravada em `Ferramentas/linha-de-base-semestre/`, e
+termina com a conta de P4: em cada etapa, a nota sem e com, a diferença, os
+acertos sofridos e o caderno.
+
+```bash
+bash Ferramentas/linha-de-base-semestre.sh               # identicas=22 diferentes=0, e a tabela
+bash Ferramentas/linha-de-base-semestre.sh --atualizar   # grava a de agora
+bash Ferramentas/linha-de-base-semestre.sh --tabela      # só a tabela, da gravada
+SO='^s7_' bash Ferramentas/linha-de-base-semestre.sh     # só a semente 7
+```
+
+A pasta é outra porque o `linha-de-base.sh` compara tudo o que está na dele, e
+as duas mudam por razões diferentes: um aprendizado, um agravante ou uma regra
+do semestre mudam esta de propósito, e as 84 não podem mudar com nada do
+semestre. Uma mudança numa matéria do semestre muda as duas: grave as duas, no
+mesmo commit. O workflow do GitHub ainda não roda esta.
 
 ### O perfil das optativas
 

@@ -111,8 +111,9 @@ void Player::LerManche(const Uint8* keyState) {
     // e o piloto da simulacao, que a escreve direto, a devolve.
     const Vector2 daPlataforma = mCorpo->GetVelocity();
     // O piloto da simulacao nao segura o foco: a medida e a de sempre. Com --em-foco, segura - a
-    // medida do fio da dupla. Sem piloto, o manche abaixo decide.
-    mFocado = GetScene()->GetGame()->ConfiguracaoDaSimulacao().FocoDoPiloto(GetScene()->GetGame()->Quadro());
+    // medida do fio da dupla -, e no semestre, com o overclock, o usa (Game::FocoDoPiloto). Sem
+    // piloto, o manche abaixo decide.
+    mFocado = GetScene()->GetGame()->FocoDoPiloto();
     if (mPiloto.Dirigir(*this, *mCorpo, mAndando)) {
         if (mChao) {
             mIntencao = mCorpo->GetVelocity();

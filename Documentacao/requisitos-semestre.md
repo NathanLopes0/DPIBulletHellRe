@@ -216,16 +216,34 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 - Menções do semestre (as de sempre, ou novas: terminar o semestre, terminar sem
   reprovar, terminar com um aprendizado só...).
 
-### S10. Medir
+### S10. Medir — *feito no passo 4*
 
 - `Simulacao`: `--semestre` (o semestre inteiro numa linha de comando, com a
-  semente presa) e `--aprendizados "teleguiado,leque"` (forçar o que o piloto
-  tem). O piloto escolhe aprendizados com uma regra fixa.
-- Uma linha de base do semestre (`Ferramentas/linha-de-base/semestre_*.txt`): a
-  nota e os acertos sofridos de cada etapa.
-- A conta de P4: em cada etapa, a nota com os aprendizados que o piloto teria
-  naquela altura contra a nota sem nenhum — os aprendizados têm de fazer
-  diferença, e os agravantes têm de comer parte dela.
+  semente presa), `--aprendizados "overclock,arvore,arvore"` (o caderno com que
+  o aluno começa) e `--etapa K` (direto na prova K, com as de antes aprovadas,
+  raspando, e a escolha de cada uma já feita). `--aprendizados piloto` é o
+  caderno que o piloto teria juntado até ali (`Semestre::CadernoDoPiloto`).
+- **A regra fixa do piloto**: em cada escolha, a primeira carta — a da matéria
+  em que ele acabou de passar, quando ela tem uma. Com o *overclock*, ele segura
+  o foco até o clock encher (`Overclock::kCargaCheia`) e solta por 0,6 s
+  (`Semestre::kFocoSoltoDoPiloto`), de novo e de novo (`Game::FocoDoPiloto`); no
+  resto é o piloto de sempre (`segue`, atirando). Ele não escolhe bem: escolhe
+  sempre do mesmo jeito, e é isso que deixa a medida comparável de um passo para
+  o outro.
+- **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
+  seis etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
+  piloto — 22 lutas —, comparadas quadro a quadro com as gravadas em
+  `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
+  `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
+  pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
+  agravante novo muda esta de propósito, e as 84 não podem mudar (P1).
+- **A conta de P4** sai no fim de cada rodada do script (com `--tabela`, da
+  gravada): em cada etapa, a nota sem e com os aprendizados, os acertos
+  sofridos e o caderno. A primeira está na seção 7.
+- Cada etapa é medida sozinha, e não o semestre de ponta a ponta: uma
+  reprovação na etapa 4 não apaga a medida da 5 e da 6, e uma mudança na prova
+  de uma etapa não mexe na das outras. O caderno de cada etapa só depende do
+  plano e da semente, e não das notas de antes.
 - Entra cedo (logo depois de S3), para medir cada coisa que entra.
 
 ### S11. A dupla — *depois*
@@ -620,7 +638,54 @@ baixos.
 
 ## 7. Como medir
 
-Até S10 existir, cada passo mede o que der com as ferramentas de sempre (a
-suíte, e a linha de base, que não pode mudar — P1). Com S10, cada aprendizado e
-cada agravante novo entra com a curva do semestre antes e depois, como as
-mudanças de balanceamento do resto do jogo.
+Cada passo roda a suíte, a linha de base de sempre — que não pode mudar com nada
+do semestre (P1) — e a do semestre (`bash Ferramentas/linha-de-base-semestre.sh`,
+S10). Cada aprendizado e cada agravante novo entra com a conta de P4 de antes e
+de depois, como as mudanças de balanceamento do resto do jogo, e a linha de base
+do semestre nova vai no mesmo commit.
+
+### 7.1 A primeira conta de P4 (passo 4)
+
+Gravada em 12/12/2026, com os três aprendizados do passo 3 e **sem agravante
+nenhum**: o "+1", o "+2" e o "+3" das três últimas etapas ainda não fazem nada
+(S7 entra no passo 7), e elas são só a prova no Difícil. Em cada etapa, a nota
+sem aprendizado nenhum e com os que o piloto teria naquela altura; "!" é
+reprovado. Na primeira etapa o caderno ainda está vazio, e as duas são a mesma.
+
+| Semente | Etapa | Matéria | Nível | Sem | Com | Diferença | Acertos sofridos (sem/com) | O caderno |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | INF 213 | Normal | 74,3 | 74,3 | 0 | 12/12 | — |
+| 1 | 2 | INF 332 | Normal | 74,8 | 75,8 | +1,0 | 15/15 | árvore |
+| 1 | 3 | INF 321 | Normal | 82,0 | 84,4 | +2,4 | 10/11 | árvore 2 |
+| 1 | 4 | INF 110 | Difícil +1 | 29,0! | 37,7! | +8,7 | 33/34 | árvore 2, overclock |
+| 1 | 5 | INF 425 | Difícil +2 | 70,1 | 87,8 | +17,7 | 26/28 | árvore 2, overclock, snapshot |
+| 1 | 6 | INF 491 | Difícil +3 | 0,0! | 79,9 | +79,9 | 11/18 | árvore 2, overclock, snapshot 2 |
+| 7 | 1 | INF 220 | Normal | 87,0 | 87,0 | 0 | 9/9 | — |
+| 7 | 2 | INF 332 | Normal | 83,0 | 84,2 | +1,2 | 15/15 | árvore |
+| 7 | 3 | INF 250 | Normal | 78,2 | 77,7 | −0,6 | 16/16 | árvore, overclock |
+| 7 | 4 | INF 420 | Difícil +1 | 37,3! | 84,0 | +46,7 | 31/32 | árvore, overclock 2 |
+| 7 | 5 | INF 425 | Difícil +2 | 0,0! | 71,6 | +71,6 | 19/30 | árvore, overclock 2, snapshot |
+| 7 | 6 | INF 429 | Difícil +3 | 0,0! | 78,7 | +78,7 | 14/36 | árvore 2, overclock 2, snapshot |
+
+O que ela diz:
+
+- **Nas três primeiras, quase nada** (de −0,6 a +2,4): com um ou dois
+  aprendizados, numa prova que o piloto já passa, a nota mal se mexe.
+- **Nas três últimas, tudo**: sem aprendizado, o piloto reprova em cinco das
+  seis; com eles, passa em cinco, entre 71,6 e 87,8. A nota com eles sobe
+  porque o aluno acerta muito mais (na etapa 6 da semente 7, 610 acertos dados
+  contra 64) e aguenta a luta inteira; os acertos sofridos sobem junto, porque a
+  luta dura mais.
+- **Nenhum sozinho resolve**: na etapa 6 da semente 7, cada um sozinho zera, como
+  sem nenhum — a árvore 2 chega ao quadro 2340 de luta, o *overclock* 2 ao 2400
+  (sem nenhum, 2160) —, e os três juntos passam com 78,7. O *snapshot* sozinho
+  não disparou nenhuma vez, e a luta saiu igual à sem nada: ele só guarda o ponto
+  depois de 5 s sem tiro a menos de 60 px (`Snapshot::kIntervalo` e `kColado`), e
+  o piloto que segue o professor não fica assim no Difícil. É o primeiro a
+  conferir quando ele for ajustado.
+- Para P4, os aprendizados fazem diferença; a outra metade — os agravantes
+  comerem parte dela — é o trabalho de S7. **Proposta**: com os agravantes, o
+  piloto com aprendizados ainda passa nas três últimas, mais perto de 60 do que
+  de 80, e o sem continua reprovando.
+- Ela mede um piloto que escolhe sempre do mesmo jeito, em duas sementes: é a
+  régua para comparar um passo com o outro, e não a nota de um aluno de verdade.
