@@ -90,6 +90,7 @@ namespace {
                     campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
                     mLivres.push_back({no, 0.0f});
                     mCarimbo.Bater("free()", no + Vector2(0.0f, -22.0f), kBranco);
+                    Agiu();
                     mNos.erase(mNos.begin() + static_cast<std::ptrdiff_t>(k));
                     if (mNovo >= 0.0f && k == mNos.size()) mNovo = -1.0f;
                     campo.Tocar("destrancou.wav", 40);
@@ -147,6 +148,11 @@ namespace {
             const auto n = static_cast<float>(mNos.size());
             const float chegando = static_cast<int>(mNos.size()) < kNos ? mEspera / kMalloc : 0.0f;
             return {false, std::min(1.0f, (n + chegando) / static_cast<float>(kNos))};
+        }
+
+        /// Encher (a redundancia, S12): o proximo no chega mais cedo.
+        void Encher(Campo& /*campo*/, const float fracao) override {
+            if (static_cast<int>(mNos.size()) < kNos) mEspera = std::min(kMalloc, mEspera + fracao * kMalloc);
         }
 
     private:

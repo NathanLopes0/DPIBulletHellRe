@@ -28,7 +28,7 @@ namespace {
             mDesfeitos.erase(std::remove_if(mDesfeitos.begin(), mDesfeitos.end(),
                                             [](const Desfeito& d) { return d.idade > kRitmo.duracao; }),
                              mDesfeitos.end());
-            const int vezes = kRitmo.Vezes(campo.Relogio());
+            const int vezes = kRitmo.Vezes(Agora());
             if (vezes <= mVezes) return;
             mVezes = vezes;
             // SELECT DISTINCT: os repetidos - a menos de kPerto de um que fica - somem.
@@ -58,9 +58,11 @@ namespace {
             }
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

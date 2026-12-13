@@ -99,6 +99,11 @@ namespace {
             return {false, static_cast<float>(mDuvidas % 4) / 3.0f};
         }
 
+        /// Agir agora (a compilacao, S12): a proxima Duvida ja mira no encontro.
+        void AgirAgora(Campo& /*campo*/) override {
+            while (!Preve(mDuvidas)) ++mDuvidas;
+        }
+
     private:
         Carimbo mCarimbo;
         std::unordered_set<std::uint64_t> mVistas;

@@ -109,6 +109,11 @@ namespace {
             return {false, static_cast<float>(Cheias(mDuvidas)) / static_cast<float>(kCasas)};
         }
 
+        /// Agir agora (a compilacao, S12): a proxima Duvida ja e a consulta.
+        void AgirAgora(Campo& /*campo*/) override {
+            while (!Consulta(mDuvidas)) ++mDuvidas;
+        }
+
     private:
         DrawTextComponent* mCabecalho = nullptr;
         /// As Duvidas do aluno ja vistas (e as respostas da consulta, que nao contam).

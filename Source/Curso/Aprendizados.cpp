@@ -85,6 +85,20 @@ namespace Aprendizados {
              "A cada 5 s sem levar tiro, a VM guarda onde você está.",
              "O acerto é desfeito: você volta ao snapshot sem perder nota, e o reboot apaga os tiros em "
              "volta. Outro em 8 s."},
+            // Os combos (S12): sem materia e sem carta - vem junto com a terceira da classe.
+            {Id::Compilacao, "compilacao", "", "compilação", "compilação", Tipo::Tiro,
+             "Três de tiro: a cada 10 s eles agem juntos, e sai a Dúvida compilada.",
+             "A Dúvida compilada é grande e lenta, e vale uma Dúvida por poder de tiro do caderno."},
+            {Id::Cache, "cache", "", "cache", "cache", Tipo::Movimento,
+             "Três de movimento: o ritmo deles fica 30% mais rápido, e você guarda por onde passou.",
+             "Um lugar a cada 0,5 s sem levar tiro, até oito. A cada 10 s, com um tiro vindo, cache hit: "
+             "você volta ao lugar guardado mais livre."},
+            {Id::Redundancia, "redundancia", "", "redundância", "RAID 1", Tipo::Defesa,
+             "Três de defesa: quando um age, os outros enchem metade da recarga.",
+             "RAID 1, o disco espelhado: o primeiro acerto de cada prova é desfeito."},
+            {Id::Interrupcao, "interrupcao", "", "interrupção", "IRQ", Tipo::Campo,
+             "Três de campo: a cada 12 s, o professor para por 1 s, e eles agem juntos.",
+             "A vez de cada poder de campo fica 50% mais longa."},
         };
         return catalogo;
     }
@@ -99,7 +113,8 @@ namespace Aprendizados {
     std::vector<Id> DaMateria(const std::string& codigo) {
         std::vector<Id> daMateria;
         for (const Descricao& d : Catalogo()) {
-            if (d.materia == codigo) daMateria.push_back(d.id);
+            // O combo nao e de materia nenhuma, e nao sai em carta (S12).
+            if (d.materia == codigo && !Combos::E(d.id)) daMateria.push_back(d.id);
         }
         return daMateria;
     }
@@ -176,6 +191,63 @@ namespace Aprendizados {
         return cartas;
     }
 
+    // ---- Os combos ----
+
+    bool Combos::E(const Id id) {
+        return id == Id::Compilacao || id == Id::Cache || id == Id::Redundancia || id == Id::Interrupcao;
+    }
+
+    Id Combos::Do(const Tipo tipo) {
+        switch (tipo) {
+            case Tipo::Tiro:      return Id::Compilacao;
+            case Tipo::Movimento: return Id::Cache;
+            case Tipo::Defesa:    return Id::Redundancia;
+            case Tipo::Campo:     return Id::Interrupcao;
+        }
+        return Id::Compilacao;
+    }
+
+    int Combos::DaClasse(const Caderno& caderno, const Tipo tipo) {
+        return static_cast<int>(std::count_if(caderno.Itens().begin(), caderno.Itens().end(), [tipo](const Id id) {
+            return !E(id) && Da(id).tipo == tipo;
+        }));
+    }
+
+    std::optional<Id> Combos::Fecha(const Caderno& caderno, const Id carta) {
+        if (E(carta) || caderno.Tem(carta)) return std::nullopt;
+        const Tipo tipo = Da(carta).tipo;
+        if (DaClasse(caderno, tipo) + 1 != kParaCombo || caderno.Tem(Do(tipo))) return std::nullopt;
+        return Do(tipo);
+    }
+
+    std::optional<Id> Combos::Aprender(Caderno& caderno, const Id carta) {
+        const std::optional<Id> combo = Fecha(caderno, carta);
+        caderno.Aprender(carta);
+        if (combo) caderno.Aprender(*combo);
+        return combo;
+    }
+
+    std::string Combos::Etiqueta(const Caderno& caderno, const Tipo tipo) {
+        const int tem = std::min(DaClasse(caderno, tipo), kParaCombo);
+        return NomeDoTipo(tipo) + " " + std::to_string(tem) + "/" + std::to_string(kParaCombo);
+    }
+
+    std::vector<Tipo> Combos::Possiveis(const std::vector<std::string>& codigos) {
+        std::vector<Tipo> possiveis;
+        for (const Tipo tipo : {Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo}) {
+            int oferecem = 0;
+            // A ultima prova nao deixa escolha.
+            for (size_t k = 0; k + 1 < codigos.size(); ++k) {
+                const std::vector<Id> daMateria = DaMateria(codigos[k]);
+                const bool oferece = std::any_of(daMateria.begin(), daMateria.end(),
+                                                 [tipo](const Id id) { return Da(id).tipo == tipo; });
+                if (oferece) ++oferecem;
+            }
+            if (oferecem >= kParaCombo) possiveis.push_back(tipo);
+        }
+        return possiveis;
+    }
+
     // ---- O ritmo ----
 
     Recarga Enchendo(const float de, const float ate, const float t) {
@@ -203,6 +275,36 @@ namespace Aprendizados {
         const float comeco = Comeco(n - 1);
         if (t < comeco + duracao) return {true, std::clamp(1.0f - (t - comeco) / duracao, 0.0f, 1.0f)};
         return Enchendo(comeco + duracao, Comeco(n), t);
+    }
+
+    float Ritmo::Pular(const float t) const {
+        const int n = Vezes(t);
+        // Agindo, ou sem proxima vez (de periodo zero, ele age uma vez so): 't' mesmo.
+        if (Agindo(t) || (periodo <= 0.0f && n > 0)) return t;
+        // O comeco da vez n, em float, pode cair um tiquinho antes da conta de Vezes: o primeiro tempo
+        // em que ela ja conta mais uma.
+        float alvo = std::max(t, Comeco(n));
+        while (Vezes(alvo) <= n) alvo = std::nextafter(alvo, alvo + 1.0f);
+        return alvo;
+    }
+
+    float Ritmo::Adiantar(const float t, const float fracao) const {
+        if (Agindo(t) || fracao <= 0.0f || (periodo <= 0.0f && Vezes(t) > 0)) return t;
+        if (fracao >= 1.0f) return Pular(t);
+        const int n = Vezes(t);
+        // A espera inteira: ate a primeira vez, ou do fim da anterior ate a proxima.
+        const float espera = n == 0 ? primeiro : periodo - duracao;
+        const float alvo = t + espera * fracao;
+        return alvo >= Comeco(n) ? Pular(t) : alvo;
+    }
+
+    void RelogioDoPoder::Andar(const float dt, const bool agindo) {
+        // Sem alavanca, a mesma soma do relogio da luta (Campo::Andar).
+        if (naEspera == 1.0f && naVez == 1.0f) {
+            t += dt;
+            return;
+        }
+        t += agindo ? dt / naVez : dt * naEspera;
     }
 
     // ---- A arvore de busca ----
@@ -508,6 +610,49 @@ namespace Aprendizados {
         if (ultima >= 0.0f && t - ultima < kCorrigindo) return {true, std::clamp(1.0f - (t - ultima) / kCorrigindo, 0.0f, 1.0f)};
         if (Armado(t, ultima)) return {false, 1.0f};
         return ultima < 0.0f ? Enchendo(0.0f, kPrimeiro, t) : Enchendo(ultima + kCorrigindo, ultima + kRecarga, t);
+    }
+
+    // ---- Os combos em campo ----
+
+    int Compilacao::Vale(const Caderno& caderno) {
+        return std::max(Combos::kParaCombo, Combos::DaClasse(caderno, Tipo::Tiro));
+    }
+
+    int Cache::MaisLivre(const std::vector<Vector2>& lugares, const std::vector<Vector2>& tiros) {
+        int melhor = -1;
+        int menos = 0;
+        for (size_t k = 0; k < lugares.size(); ++k) {
+            const int perto = static_cast<int>(std::count_if(tiros.begin(), tiros.end(), [&](const Vector2& p) {
+                return (p - lugares[k]).LengthSq() < kVizinhanca * kVizinhanca;
+            }));
+            // No empate, o mais novo: os lugares vem do mais velho ao mais novo.
+            if (melhor < 0 || perto <= menos) {
+                melhor = static_cast<int>(k);
+                menos = perto;
+            }
+        }
+        return melhor;
+    }
+
+    int Cache::Destino(const std::vector<Vector2>& lugares, const Vector2 aqui, const std::vector<Vector2>& tiros) {
+        std::vector<Vector2> longe;
+        std::vector<int> qual;
+        for (size_t k = 0; k < lugares.size(); ++k) {
+            if ((lugares[k] - aqui).LengthSq() < kLonge * kLonge) continue;
+            longe.push_back(lugares[k]);
+            qual.push_back(static_cast<int>(k));
+        }
+        const int livre = MaisLivre(longe, tiros);
+        return livre < 0 ? -1 : qual[static_cast<size_t>(livre)];
+    }
+
+    bool Cache::Armado(const float t, const float ultimo) {
+        return t >= (ultimo < 0.0f ? kPrimeiro : ultimo + kRecarga);
+    }
+
+    Recarga Cache::EmT(const float t, const float ultimo) {
+        if (Armado(t, ultimo)) return {false, 1.0f};
+        return ultimo < 0.0f ? Enchendo(0.0f, kPrimeiro, t) : Enchendo(ultimo, ultimo + kRecarga, t);
     }
 
     // ---- A previa ----
@@ -1806,6 +1951,11 @@ namespace Aprendizados {
             case Id::Predicao:      return PreviaDaPredicao(t);
             case Id::Ecc:           return PreviaDoEcc(t);
             case Id::Hlt:           return PreviaDoHlt(t);
+            // O combo nao tem carta: vem junto com a terceira da classe (S12).
+            case Id::Compilacao:
+            case Id::Cache:
+            case Id::Redundancia:
+            case Id::Interrupcao:   return {};
         }
         return {};
     }

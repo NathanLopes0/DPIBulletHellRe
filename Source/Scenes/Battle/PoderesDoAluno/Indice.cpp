@@ -28,7 +28,7 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 mVezes = vezes;
@@ -74,9 +74,11 @@ namespace {
             }
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

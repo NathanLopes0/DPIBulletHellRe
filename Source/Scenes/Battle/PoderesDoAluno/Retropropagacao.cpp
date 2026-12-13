@@ -41,16 +41,14 @@ namespace {
 
         /// O acerto de verdade (o que o snapshot desfaz nao chega aqui): o erro volta, se a recarga deixa.
         void AoSerAcertado(Campo& campo) override {
-            const float t = campo.Relogio();
-            if (!Volta(t, mUltimo)) return;
-            mUltimo = t;
-            mFaltam = kDuvidas;
-            mProxima = 0.0f;
-            mCarimbo.Bater("backward()", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+            if (Volta(Agora(), mUltimo)) Voltar(campo);
         }
 
+        /// Agir agora (a compilacao, S12): o erro volta sem esperar o acerto.
+        void AgirAgora(Campo& campo) override { Voltar(campo); }
+
         void Desenhar(Campo& campo) override {
-            const float idade = campo.Relogio() - mUltimo;
+            const float idade = Agora() - mUltimo;
             if (mUltimo < 0.0f || idade >= kVidaDoFio) return;
             const Vector2 de = campo.Centro();
             const Boss* alvo = campo.ProfessorMaisPerto(de);
@@ -75,8 +73,8 @@ namespace {
         }
 
         /// Cheia esperando o acerto; com o fio no ar, acesa, esvaziando; e enchendo ate a recarga acabar.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return EmT(campo.Relogio(), mUltimo);
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return EmT(Agora(), mUltimo);
         }
 
     private:
@@ -86,6 +84,13 @@ namespace {
         /// As Duvidas da vez que ainda nao sairam, e o tempo ate a proxima (s).
         int mFaltam = 0;
         float mProxima = 0.0f;
+
+        void Voltar(Campo& campo) {
+            mUltimo = Agora();
+            mFaltam = kDuvidas;
+            mProxima = 0.0f;
+            mCarimbo.Bater("backward()", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+        }
     };
 }
 

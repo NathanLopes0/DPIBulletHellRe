@@ -56,12 +56,14 @@ private:
         std::array<std::string, Aprendizados::kRotulos> rotulosEscritos{};
         /// Os textos que apagam quando outra carta e escolhida.
         std::vector<DrawTextComponent*> textos;
+        /// As molduras das etiquetas (a classe, o combo), que apagam junto.
+        std::vector<DrawCaixaComponent*> etiquetas;
     };
 
     DrawTextComponent* Texto(const std::string& conteudo, const Vector2& onde, int tamanho, int largura,
                              const Vector3& cor, int linhas = 1, int ordem = kOrdemDoTexto);
-    /// Uma etiqueta: a caixinha com a moldura e o texto da mesma cor.
-    DrawTextComponent* Etiqueta(const std::string& conteudo, const Vector2& centro, int largura, SDL_Color cor);
+    /// Uma etiqueta da carta: a caixinha com a moldura e o texto da mesma cor, que apagam com ela.
+    void Etiqueta(CartaNaTela& carta, const std::string& conteudo, const Vector2& centro, int largura, SDL_Color cor);
     void CriarCabecalho();
     void CriarCarta(size_t indice);
     void CriarRodape();
@@ -95,6 +97,11 @@ private:
     static constexpr float kCartaY = 418.0f;
     /// O que a carta mostra, de cima para baixo, em px a partir do topo dela.
     static constexpr float kEtiquetasEm = 24.0f;
+    /// A etiqueta da classe com a conta ("MOVIMENTO 2/3"), e a do combo que a carta fecha, entre a
+    /// materia e o campo em miniatura (px).
+    static constexpr int kLarguraDaEtiqueta = 160;
+    static constexpr float kComboEm = 126.0f;
+    static constexpr int kLarguraDoCombo = 250;
     static constexpr float kNomeEm = 66.0f;
     static constexpr float kMateriaEm = 100.0f;
     static constexpr float kPreviaEm = 236.0f;   ///< o meio do campo em miniatura

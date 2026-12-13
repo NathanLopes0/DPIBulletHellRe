@@ -38,14 +38,16 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
-                // HLT: o professor para junto (Boss::Congelar) - a fase dele nao anda e nada sai.
+                // HLT: o professor para junto (Boss::Congelar) - a fase dele nao anda e nada sai -, a vez
+                // inteira, em segundos de luta: mais longa com a interrupcao (S12).
                 mVezes = vezes;
                 mCongelados.clear();
+                const float segundos = kRitmo.duracao * Relogio().naVez;
                 for (Boss* corpo : campo.batalha.Corpos()) {
-                    if (corpo && corpo->GetState() == ActorState::Active) corpo->Congelar(kRitmo.duracao);
+                    if (corpo && corpo->GetState() == ActorState::Active) corpo->Congelar(segundos);
                 }
                 const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
                 mCarimbo.Bater("HLT", Vector2(f.x + f.w / 2.0f, f.y + kAbaixoDoTopo + 24.0f), kBranco);
@@ -58,8 +60,9 @@ namespace {
         /// (Campo::TirosSoltos) sao tocados: o ponteiro guardado so serve de chave e nunca e seguido,
         /// porque o tiro pode ter voltado ao pool, ou o pool ter ido embora com o chefe.
         void AntesDasColisoes(Campo& campo) override {
+            // A vez e a do relogio do poder; a idade dos tiros (Mesmo), a do relogio da luta.
             const float t = campo.Relogio();
-            const bool agindo = kRitmo.Agindo(t);
+            const bool agindo = kRitmo.Agindo(Agora());
             if (!agindo && mCongelados.empty()) return;
             for (BossProjectile* p : campo.TirosSoltos()) {
                 auto* corpo = p->GetComponent<RigidBodyComponent>();
@@ -82,7 +85,7 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            const float t = campo.Relogio();
+            const float t = Agora();
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             DrawLinhasComponent& l = campo.Linhas();
             const float y = f.y + kAbaixoDoTopo;
@@ -100,9 +103,11 @@ namespace {
                          ComAlfa(Campo::Cor(), 0.5f + 0.4f * (1.0f - u)));
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

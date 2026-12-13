@@ -87,13 +87,14 @@ DrawTextComponent* EscolhaDoAprendizado::Texto(const std::string& conteudo, cons
     return t;
 }
 
-DrawTextComponent* EscolhaDoAprendizado::Etiqueta(const std::string& conteudo, const Vector2& centro,
-                                                  const int largura, const SDL_Color cor) {
+void EscolhaDoAprendizado::Etiqueta(CartaNaTela& carta, const std::string& conteudo, const Vector2& centro,
+                                    const int largura, const SDL_Color cor) {
     auto caixa = std::make_unique<Actor>(this);
     caixa->SetPosition(centro);
-    caixa->AddComponent<DrawCaixaComponent>(largura, 22, cor, kFundoDaPrevia, 1, kOrdemDaPrevia + 2);
+    carta.etiquetas.push_back(
+        caixa->AddComponent<DrawCaixaComponent>(largura, 22, cor, kFundoDaPrevia, 1, kOrdemDaPrevia + 2));
     AddActor(std::move(caixa));
-    return Texto(conteudo, centro, 14, largura - 6, ParaVector3(cor), 1, kOrdemDaPrevia + 3);
+    carta.textos.push_back(Texto(conteudo, centro, 14, largura - 6, ParaVector3(cor), 1, kOrdemDaPrevia + 3));
 }
 
 void EscolhaDoAprendizado::Load() {
@@ -162,9 +163,15 @@ void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
         kMolduraDaCarta, kFundoDaCarta, 2, kOrdemDaCarta);
     AddActor(std::move(fundo));
 
-    // Em cima, o tipo: as cartas de uma materia sao uma de cada.
-    carta.textos.push_back(Etiqueta(Aprendizados::NomeDoTipo(d.tipo), topo + Vector2(0.0f, kEtiquetasEm), 120,
-                                    CorDoTipo(d.tipo)));
+    // Em cima, a classe, e quantos dela o aluno ja tem (S12): tres da mesma dao o combo dela.
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    const std::string classe = a ? Aprendizados::Combos::Etiqueta(a->Caderno(), d.tipo) : Aprendizados::NomeDoTipo(d.tipo);
+    Etiqueta(carta, classe, topo + Vector2(0.0f, kEtiquetasEm), kLarguraDaEtiqueta, CorDoTipo(d.tipo));
+    // A carta que fecha a classe diz qual combo vem junto.
+    if (const auto combo = a ? Aprendizados::Combos::Fecha(a->Caderno(), carta.id) : std::nullopt) {
+        Etiqueta(carta, "+ COMBO: " + Aprendizados::Da(*combo).nome, topo + Vector2(0.0f, kComboEm), kLarguraDoCombo,
+                 kDourado);
+    }
 
     carta.textos.push_back(Texto(d.nome, topo + Vector2(0.0f, kNomeEm), 28, largura, Color::White));
 
@@ -283,6 +290,9 @@ void EscolhaDoAprendizado::Aprender() {
     mEscolhida = mCursor;
     mAnunciando = 0.0f;
     const CartaNaTela& carta = mCartas[static_cast<size_t>(mEscolhida)];
+    // A carta que fecha a classe traz o combo junto (S12): o andamento o poe no caderno.
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    const std::optional<Aprendizados::Id> combo = a ? Aprendizados::Combos::Fecha(a->Caderno(), carta.id) : std::nullopt;
     mGame->AprenderNoSemestre(carta.id);
     if (auto* audio = mGame->GetAudio()) audio->PlaySound("powerup.wav", false);
 
@@ -290,12 +300,15 @@ void EscolhaDoAprendizado::Aprender() {
     for (size_t i = 0; i < mCartas.size(); ++i) {
         if (static_cast<int>(i) == mEscolhida) continue;
         mCartas[i].caixa->SetMoldura(kMolduraApagada);
+        for (DrawCaixaComponent* e : mCartas[i].etiquetas) e->SetMoldura(kMolduraApagada);
         for (DrawTextComponent* t : mCartas[i].textos) t->SetColor(kApagado);
     }
-    mCarimbo->SetText("APRENDIDO!");
+    mCarimbo->SetText(combo ? "COMBO!" : "APRENDIDO!");
     mCarimbo->GetOwner()->SetPosition(carta.centro + Vector2(0.0f, -kAltura / 2.0f + kPreviaEm));
     mCarimbo->SetIsVisible(true);
-    mEstado->SetText("Você aprendeu " + Aprendizados::Da(carta.id).nome + ".");
+    mEstado->SetText(combo ? "Você aprendeu " + Aprendizados::Da(carta.id).nome + " e fechou o combo: " +
+                                 Aprendizados::Da(*combo).nome + "."
+                           : "Você aprendeu " + Aprendizados::Da(carta.id).nome + ".");
     mEstado->SetColor(ParaVector3(kDourado));
     Atualizar();
 }
@@ -343,11 +356,18 @@ void EscolhaDoAprendizado::OnUpdate(const float deltaTime) {
 
     DesenharPrevias();
 
-    // A simulacao com piloto joga o semestre inteiro sozinha: fica com a carta do rodizio (S10).
+    // A simulacao com piloto joga o semestre inteiro sozinha: fica com a carta do rodizio (S10), ou,
+    // com --aprendizados montador, com a da classe que ele mais tem (S12).
     const bool piloto = mGame->ConfiguracaoDaSimulacao().piloto != Simulacao::Piloto::Nenhum;
     if (piloto && mEscolhida < 0 && mTempo >= kEsperaNaSimulacao) {
         const Semestre::Andamento* a = mGame->SemestreEmCurso();
-        mCursor = std::max(0, Semestre::CartaDoPiloto(a ? a->Feitas() - 1 : 0, static_cast<int>(mCartas.size())));
+        if (a && mGame->ConfiguracaoDaSimulacao().aprendizados == "montador") {
+            std::vector<Aprendizados::Id> ids;
+            for (const CartaNaTela& c : mCartas) ids.push_back(c.id);
+            mCursor = std::max(0, Semestre::CartaDoMontador(a->Caderno(), ids));
+        } else {
+            mCursor = std::max(0, Semestre::CartaDoPiloto(a ? a->Feitas() - 1 : 0, static_cast<int>(mCartas.size())));
+        }
         Aprender();
     }
 

@@ -333,6 +333,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/Predicao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Ecc.cpp
         Source/Scenes/Battle/PoderesDoAluno/Hlt.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Interrupcao.cpp
         Source/Scenes/Battle/FaixaDaNota.cpp
         Source/Scenes/Battle/FaixaDaNota.h
         Source/Scenes/Battle/MolduraDoCampo.cpp

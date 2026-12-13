@@ -50,7 +50,9 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
         CAPTURE(d.chave);
         CHECK(chaves.insert(d.chave).second);
-        porMateria[d.materia].push_back(d.id);
+        // O combo (S12) e o unico sem materia: ele nao sai em carta.
+        CHECK(d.materia.empty() == Aprendizados::Combos::E(d.id));
+        if (!Aprendizados::Combos::E(d.id)) porMateria[d.materia].push_back(d.id);
         CHECK(!d.nome.empty());
         // O nome curto cabe na celula da grade do canto da luta (GradeDoSemestre): ate 10 letras.
         CHECK(!d.curto.empty());
@@ -208,6 +210,103 @@ TEST_CASE("Aprendizados: o ritmo age de tempos em tempos, e a barra enche e esva
     CHECK(Aprendizados::Enchendo(2.0f, 4.0f, 3.0f).cheia == doctest::Approx(0.5f));
     CHECK(Aprendizados::Enchendo(2.0f, 4.0f, 9.0f).cheia == doctest::Approx(1.0f));
     CHECK_FALSE(Aprendizados::Enchendo(2.0f, 4.0f, 3.0f).agindo);
+}
+
+TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do poder ate a vez") {
+    // Todos os ritmos do catalogo, e os dos combos.
+    const std::vector<Aprendizados::Ritmo> ritmos{
+        Aprendizados::Overclock::kRitmo, Aprendizados::Agentes::kRitmo,    Aprendizados::Gradiente::kRitmo,
+        Aprendizados::Guardrails::kRitmo, Aprendizados::Alucinacao::kRitmo, Aprendizados::Indice::kRitmo,
+        Aprendizados::Rollback::kRitmo,  Aprendizados::Distinct::kRitmo,   Aprendizados::Limit::kRitmo,
+        Aprendizados::FilaCircular::kRitmo, Aprendizados::Hlt::kRitmo,     Aprendizados::Compilacao::kRitmo,
+        Aprendizados::Interrupcao::kRitmo};
+    for (size_t k = 0; k < ritmos.size(); ++k) {
+        const Aprendizados::Ritmo& r = ritmos[k];
+        CAPTURE(k);
+        for (float t = 0.0f; t < 120.0f; t += 0.0137f) {
+            CAPTURE(t);
+            const float pulado = r.Pular(t);
+            if (r.Agindo(t)) {
+                // Agindo, nada muda.
+                CHECK(pulado == t);
+                CHECK(r.Adiantar(t, 0.5f) == t);
+                continue;
+            }
+            // Agir agora: a vez seguinte comeca ja - conta mais uma, e age -, e nada passa do comeco dela.
+            CHECK(r.Vezes(pulado) == r.Vezes(t) + 1);
+            CHECK(r.Agindo(pulado));
+            CHECK(pulado >= t);
+            CHECK(pulado == doctest::Approx(r.Comeco(r.Vezes(t))).epsilon(1e-5));
+            // Encher: a barra sobe a fracao pedida, ou enche e ele age.
+            const float meio = r.Adiantar(t, 0.5f);
+            CHECK(meio >= t);
+            CHECK(meio <= pulado);
+            if (meio < pulado) {
+                CHECK(r.Vezes(meio) == r.Vezes(t));
+                CHECK(r.EmT(meio).cheia == doctest::Approx(r.EmT(t).cheia + 0.5f).epsilon(1e-3));
+            } else {
+                CHECK(r.EmT(t).cheia >= 0.5f - 1e-3f);
+            }
+            CHECK(r.Adiantar(t, 0.0f) == t);
+            CHECK(r.Adiantar(t, 1.0f) == pulado);
+        }
+    }
+}
+
+TEST_CASE("Aprendizados: um ritmo de periodo zero age uma vez so, e as alavancas nao travam nele") {
+    // Nenhum do catalogo e assim, mas a conta nao pode travar: depois da primeira vez nao ha proxima.
+    const Aprendizados::Ritmo r{2.0f, 0.0f, 1.0f};
+    // Antes da primeira vez, as alavancas levam a ela.
+    CHECK(r.Vezes(r.Pular(0.5f)) == 1);
+    CHECK(r.Agindo(r.Pular(0.5f)));
+    CHECK(r.Adiantar(0.5f, 0.5f) == doctest::Approx(1.5f));
+    // Depois dela, nada a pular nem a adiantar: 't' mesmo.
+    for (const float t : {3.0f, 3.2f, 10.0f}) {
+        CAPTURE(t);
+        CHECK_FALSE(r.Agindo(t));
+        CHECK(r.Pular(t) == t);
+        CHECK(r.Adiantar(t, 0.5f) == t);
+        CHECK(r.Adiantar(t, 1.0f) == t);
+    }
+}
+
+TEST_CASE("Aprendizados: o relogio do poder e o da luta sem combo, mais depressa na espera e mais devagar na vez") {
+    // Sem alavanca, a mesma soma do relogio da luta, ate o ultimo bit: sem combo, nada muda (P1 do
+    // semestre).
+    Aprendizados::RelogioDoPoder relogio;
+    float daLuta = 0.0f;
+    for (int k = 0; k < 5000; ++k) {
+        const float dt = k % 7 == 0 ? 0.0167f : 0.016f;
+        relogio.Andar(dt, k % 3 == 0);
+        daLuta += dt;
+        REQUIRE(relogio.t == daLuta);
+    }
+    // O ritmo mais rapido (o cache): fora da vez, 1,3 s por segundo de luta; na vez, igual.
+    Aprendizados::RelogioDoPoder rapido;
+    rapido.naEspera = Aprendizados::Cache::kNaEspera;
+    rapido.Andar(1.0f, false);
+    CHECK(rapido.t == doctest::Approx(1.3f));
+    rapido.Andar(1.0f, true);
+    CHECK(rapido.t == doctest::Approx(2.3f));
+    // A vez mais longa (a interrupcao): na vez, 1 s do poder a cada 1,5 s de luta; fora dela, igual.
+    Aprendizados::RelogioDoPoder longo;
+    longo.naVez = Aprendizados::Interrupcao::kNaVez;
+    longo.Andar(1.5f, true);
+    CHECK(longo.t == doctest::Approx(1.0f));
+    longo.Andar(1.0f, false);
+    CHECK(longo.t == doctest::Approx(2.0f));
+    // Num ritmo, a vez dura 50% a mais em segundos de luta.
+    const Aprendizados::Ritmo r = Aprendizados::Limit::kRitmo;
+    Aprendizados::RelogioDoPoder poder;
+    poder.naVez = Aprendizados::Interrupcao::kNaVez;
+    float agindo = 0.0f;
+    for (int k = 0; k < 2000; ++k) {
+        const bool age = r.Agindo(poder.t);
+        if (age) agindo += 0.01f;
+        poder.Andar(0.01f, age);
+        if (r.Vezes(poder.t) >= 2) break;
+    }
+    CHECK(agindo == doctest::Approx(r.duracao * Aprendizados::Interrupcao::kNaVez).epsilon(0.01));
 }
 
 TEST_CASE("Aprendizados: o overclock sobe de 1 a 8 GHz sozinho, arranca e volta a 1") {
@@ -713,6 +812,8 @@ TEST_CASE("Aprendizados: o ECC arma aos 6 s, corrige um acerto e arma de novo 15
 
 TEST_CASE("Aprendizados: a previa de cada um tem desenho e legenda o ciclo inteiro, dentro do campo") {
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        // O combo nao tem carta, nem previa: vem junto com a terceira da classe (S12).
+        if (Aprendizados::Combos::E(d.id)) continue;
         std::set<std::string> legendas;
         for (float t = 0.0f; t < Aprendizados::kCicloDaPrevia; t += 0.05f) {
             CAPTURE(d.chave);
@@ -802,6 +903,120 @@ TEST_CASE("Aprendizados: o caderno escrito em chaves, e lido de volta") {
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) CHECK(Aprendizados::LerChaves(d.chave).Tem(d.id));
 }
 
+TEST_CASE("Aprendizados: tres da mesma classe dao o combo dela, que vem junto com a terceira") {
+    namespace C = Aprendizados::Combos;
+    using Aprendizados::Tipo;
+    // Um combo por classe, sem materia, da classe dele.
+    for (const Tipo tipo : {Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo}) {
+        CAPTURE(Lugar(tipo));
+        CHECK(C::E(C::Do(tipo)));
+        CHECK(Aprendizados::Da(C::Do(tipo)).tipo == tipo);
+        CHECK(Aprendizados::Da(C::Do(tipo)).materia.empty());
+    }
+    CHECK(C::Do(Tipo::Tiro) == Id::Compilacao);
+    CHECK(C::Do(Tipo::Movimento) == Id::Cache);
+    CHECK(C::Do(Tipo::Defesa) == Id::Redundancia);
+    CHECK(C::Do(Tipo::Campo) == Id::Interrupcao);
+    CHECK_FALSE(C::E(Id::Select));
+    CHECK_FALSE(C::E(Id::Snapshot));
+
+    Aprendizados::Caderno c;
+    CHECK(C::Etiqueta(c, Tipo::Tiro) == "TIRO 0/3");
+    // Dois de tiro e um de movimento: a etiqueta conta quantos o aluno ja tem.
+    CHECK_FALSE(C::Aprender(c, Id::Select).has_value());
+    CHECK_FALSE(C::Aprender(c, Id::Indice).has_value());
+    CHECK_FALSE(C::Aprender(c, Id::Pipeline).has_value());
+    CHECK(C::DaClasse(c, Tipo::Tiro) == 2);
+    CHECK(C::DaClasse(c, Tipo::Movimento) == 1);
+    CHECK(C::DaClasse(c, Tipo::Defesa) == 0);
+    CHECK(C::Etiqueta(c, Tipo::Tiro) == "TIRO 2/3");
+    CHECK(C::Etiqueta(c, Tipo::Movimento) == "MOVIMENTO 1/3");
+    // A terceira de tiro fecha a classe; a de outra classe, a que ele ja tem e o combo, nao.
+    CHECK(C::Fecha(c, Id::Agentes) == Id::Compilacao);
+    CHECK(C::Fecha(c, Id::Predicao) == Id::Compilacao);
+    CHECK_FALSE(C::Fecha(c, Id::Gradiente).has_value());
+    CHECK_FALSE(C::Fecha(c, Id::Select).has_value());
+    CHECK_FALSE(C::Fecha(c, Id::Compilacao).has_value());
+    // Aprendida, o combo vem junto, logo depois dela - e nao conta na classe.
+    CHECK(C::Aprender(c, Id::Agentes) == Id::Compilacao);
+    CHECK(c.Itens() == std::vector<Id>{Id::Select, Id::Indice, Id::Pipeline, Id::Agentes, Id::Compilacao});
+    CHECK(C::DaClasse(c, Tipo::Tiro) == 3);
+    CHECK(C::Etiqueta(c, Tipo::Tiro) == "TIRO 3/3");
+    // A quarta de tiro ja nao fecha nada, e a etiqueta para em 3/3.
+    CHECK_FALSE(C::Fecha(c, Id::Predicao).has_value());
+    CHECK_FALSE(C::Aprender(c, Id::Predicao).has_value());
+    CHECK(c.Itens().size() == 6u);
+    CHECK(C::DaClasse(c, Tipo::Tiro) == 4);
+    CHECK(C::Etiqueta(c, Tipo::Tiro) == "TIRO 3/3");
+    // O combo se escreve em chaves como os outros: a simulacao mede com e sem ele (S10).
+    CHECK(Aprendizados::Chaves(c) == "select,indice,pipeline,agentes,compilacao,predicao");
+    CHECK(Aprendizados::LerChaves(Aprendizados::Chaves(c)).Itens() == c.Itens());
+    // Quem ja tem o combo (pela linha de comando) nao o ganha de novo; o de outra classe nao conta.
+    CHECK_FALSE(C::Fecha(Aprendizados::LerChaves("rollback,redundancia,lista"), Id::Heap).has_value());
+    CHECK(C::Fecha(Aprendizados::LerChaves("rollback,interrupcao,lista"), Id::Heap) == Id::Redundancia);
+    // Nenhuma materia oferece o combo em carta.
+    CHECK(Aprendizados::DaMateria("").empty());
+    // Cada classe fecha o dela.
+    Aprendizados::Caderno defesa = Aprendizados::LerChaves("rollback,lista");
+    CHECK(C::Aprender(defesa, Id::Ecc) == Id::Redundancia);
+    Aprendizados::Caderno campo = Aprendizados::LerChaves("distinct,limit");
+    CHECK(C::Aprender(campo, Id::Hlt) == Id::Interrupcao);
+    Aprendizados::Caderno movimento = Aprendizados::LerChaves("indice,fila");
+    CHECK(C::Aprender(movimento, Id::Overclock) == Id::Cache);
+}
+
+TEST_CASE("Aprendizados: as classes que cada plano de semestre deixa fechar") {
+    namespace C = Aprendizados::Combos;
+    using Aprendizados::Tipo;
+    const std::vector<Tipo> todas{Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo};
+    // O semestre 7 da linha de base: tres materias com poderes antes da ultima - fecham todas.
+    CHECK(C::Possiveis({"INF220", "INF332", "INF250", "INF420", "INF425", "INF429"}) == todas);
+    // O semestre 1: so a INF 213 tem poderes - nenhuma.
+    CHECK(C::Possiveis({"INF213", "INF332", "INF321", "INF110", "INF425", "INF491"}).empty());
+    // A ultima prova nao deixa escolha: a terceira materia com poderes nela nao conta.
+    CHECK(C::Possiveis({"INF220", "INF250", "INF420"}).empty());
+    CHECK(C::Possiveis({"INF220", "INF250", "INF420", "INF110"}) == todas);
+    // A INF 451 so tem o snapshot: com duas de defesa, fecha so a defesa.
+    CHECK(C::Possiveis({"INF451", "INF220", "INF213", "INF110"}) == std::vector<Tipo>{Tipo::Defesa});
+    CHECK(C::Possiveis({}).empty());
+}
+
+TEST_CASE("Aprendizados: a Duvida compilada vale uma por poder de tiro, e o cache acha o lugar mais livre") {
+    using Aprendizados::Caderno;
+    // A compilacao vale uma Duvida por poder de tiro do caderno, e no minimo tres.
+    CHECK(Aprendizados::Compilacao::Vale(Caderno{}) == 3);
+    CHECK(Aprendizados::Compilacao::Vale(Aprendizados::LerChaves("select,pipeline,agentes,compilacao")) == 3);
+    CHECK(Aprendizados::Compilacao::Vale(Aprendizados::LerChaves("select,pipeline,agentes,compilacao,predicao")) == 4);
+
+    namespace K = Aprendizados::Cache;
+    // O lugar mais livre: o que tem menos tiros em volta; no empate, o mais novo (o ultimo).
+    const std::vector<Vector2> lugares{Vector2(0.0f, 0.0f), Vector2(500.0f, 0.0f), Vector2(1000.0f, 0.0f)};
+    CHECK(K::MaisLivre(lugares, {Vector2(10.0f, 0.0f), Vector2(510.0f, 0.0f)}) == 2);
+    CHECK(K::MaisLivre(lugares, {Vector2(990.0f, 0.0f), Vector2(1010.0f, 0.0f), Vector2(500.0f, 30.0f)}) == 0);
+    CHECK(K::MaisLivre(lugares, {}) == 2);
+    CHECK(K::MaisLivre({}, {Vector2(0.0f, 0.0f)}) == -1);
+    // O cache hit vai ao mais livre entre os lugares longe de onde o tiro pegou: o perto fica de fora,
+    // mesmo sendo o mais novo e o mais livre.
+    const Vector2 aqui(100.0f, 100.0f);
+    const std::vector<Vector2> guardados{Vector2(100.0f + K::kLonge - 1.0f, 100.0f),
+                                         Vector2(100.0f + K::kLonge + 50.0f, 100.0f),
+                                         Vector2(100.0f - K::kLonge - 10.0f, 100.0f)};
+    CHECK(K::Destino(guardados, aqui, {}) == 2);
+    CHECK(K::Destino(guardados, aqui, {Vector2(20.0f, 100.0f)}) == 1);
+    CHECK(K::Destino(guardados, aqui, {Vector2(20.0f, 100.0f), Vector2(220.0f, 100.0f)}) == 2);
+    CHECK(K::Destino({Vector2(100.0f + K::kLonge, 100.0f)}, aqui, {}) == 0);
+    CHECK(K::Destino({guardados[0]}, aqui, {}) == -1);
+    CHECK(K::Destino({}, aqui, {}) == -1);
+    // Arma aos 6 s, e de novo 10 s depois de cada hit; a barra enche ate armar.
+    CHECK_FALSE(K::Armado(K::kPrimeiro - 0.01f, -1.0f));
+    CHECK(K::Armado(K::kPrimeiro, -1.0f));
+    CHECK_FALSE(K::Armado(20.0f + K::kRecarga - 0.01f, 20.0f));
+    CHECK(K::Armado(20.0f + K::kRecarga, 20.0f));
+    CHECK(K::EmT(K::kPrimeiro / 2.0f, -1.0f).cheia == doctest::Approx(0.5f));
+    CHECK(K::EmT(20.0f + K::kRecarga / 2.0f, 20.0f).cheia == doctest::Approx(0.5f));
+    CHECK(K::EmT(40.0f, 20.0f).cheia == doctest::Approx(1.0f));
+}
+
 TEST_CASE("Semestre: cada escolha tem a sua semente, presa na do semestre") {
     std::set<std::uint32_t> sementes;
     for (int etapa = 0; etapa < 5; ++etapa) {
@@ -879,6 +1094,79 @@ TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, na carta do r
     CHECK(Semestre::CadernoDoPiloto({}, 3, 1u).Vazio());
 }
 
+TEST_CASE("Semestre: a escolha que fecha a classe traz o combo junto, e ele nao conta como escolha") {
+    std::vector<Semestre::Prova> provas(5);
+    for (int k = 0; k < 5; ++k) provas[static_cast<size_t>(k)].materia = k;
+    Semestre::Andamento a(provas);
+    for (const Id id : {Id::Select, Id::Pipeline}) {
+        a.Registrar(75.0f);
+        a.Escolher(id);
+    }
+    CHECK_FALSE(a.Caderno().Tem(Id::Compilacao));
+    a.Registrar(75.0f);
+    a.Escolher(Id::Agentes);
+    CHECK(a.Caderno().Itens() == std::vector<Id>{Id::Select, Id::Pipeline, Id::Agentes, Id::Compilacao});
+    CHECK_FALSE(a.EscolhaPendente());
+    a.Registrar(75.0f);
+    CHECK(a.EscolhaPendente());
+    a.Escolher(Id::Predicao);
+    CHECK(a.Caderno().Itens().size() == 5u);
+}
+
+TEST_CASE("Semestre: o piloto que monta build fica com a carta da classe que ele mais tem") {
+    using Aprendizados::LerChaves;
+    CHECK(Semestre::CartaDoMontador(Aprendizados::Caderno{}, {}) == -1);
+    // Sem nada, a primeira; com um de tiro, a de tiro.
+    CHECK(Semestre::CartaDoMontador(Aprendizados::Caderno{}, {Id::Select, Id::Indice, Id::Rollback}) == 0);
+    CHECK(Semestre::CartaDoMontador(LerChaves("agentes"), {Id::Indice, Id::Select, Id::Rollback}) == 1);
+    // Dois de defesa e um de tiro: a de defesa.
+    CHECK(Semestre::CartaDoMontador(LerChaves("agentes,lista,heap"), {Id::Select, Id::Rollback}) == 1);
+    // No empate, a primeira; e o combo nao conta na classe.
+    CHECK(Semestre::CartaDoMontador(LerChaves("agentes,gradiente"), {Id::Indice, Id::Select}) == 0);
+    CHECK(Semestre::CartaDoMontador(LerChaves("compilacao,gradiente"), {Id::Select, Id::Indice}) == 1);
+
+    // O semestre jogado pelo montador: as mesmas cartas da tela, e o caderno dele e o das escolhas.
+    const std::vector<std::string> codigos{"INF220", "INF332", "INF250", "INF420", "INF425", "INF429"};
+    std::vector<Semestre::Prova> provas(codigos.size());
+    for (size_t k = 0; k < provas.size(); ++k) provas[k].materia = static_cast<int>(k);
+    for (const std::uint32_t semente : {1u, 7u, 20u, 4242u}) {
+        CAPTURE(semente);
+        Semestre::Andamento a(provas);
+        for (int aprovadas = 1; aprovadas <= 5; ++aprovadas) {
+            a.Registrar(75.0f);
+            REQUIRE(a.EscolhaPendente());
+            const int k = a.Feitas() - 1;
+            const std::vector<Id> cartas = Aprendizados::Cartas(a.Caderno(), codigos[static_cast<size_t>(k)],
+                                                                Semestre::SementeDaEscolha(semente, k));
+            const int qual = Semestre::CartaDoMontador(a.Caderno(), cartas);
+            if (qual >= 0) a.Escolher(cartas[static_cast<size_t>(qual)]);
+            else a.PularEscolha();
+            CHECK(Semestre::CadernoDoPiloto(codigos, aprovadas, semente, Semestre::Escolha::Montador).Itens() ==
+                  a.Caderno().Itens());
+        }
+    }
+    // Montando, ele fecha combo bem mais que o rodizio; e o combo vem logo depois da terceira.
+    int montador = 0;
+    int rodizio = 0;
+    for (std::uint32_t semente = 1; semente <= 60; ++semente) {
+        CAPTURE(semente);
+        const Aprendizados::Caderno m = Semestre::CadernoDoPiloto(codigos, 5, semente, Semestre::Escolha::Montador);
+        const Aprendizados::Caderno r = Semestre::CadernoDoPiloto(codigos, 5, semente);
+        if (m.Itens().size() == 4u) {
+            ++montador;
+            const Aprendizados::Tipo tipo = Aprendizados::Da(m.Itens()[0]).tipo;
+            CHECK(m.Itens()[3] == Aprendizados::Combos::Do(tipo));
+            CHECK(Aprendizados::Combos::DaClasse(m, tipo) == 3);
+        } else {
+            CHECK(m.Itens().size() == 3u);
+        }
+        if (r.Itens().size() == 4u) ++rodizio;
+    }
+    MESSAGE("combos em 60 semestres: montador " << montador << ", rodizio " << rodizio);
+    CHECK(montador > rodizio);
+    CHECK(montador >= 15);
+}
+
 TEST_CASE("Semestre: a tela diz o que o aluno aprendeu") {
     Aprendizados::Caderno c;
     CHECK(QuadroDoSemestre::Caderno(c) == "Cada prova aprovada vale um aprendizado.");
@@ -886,4 +1174,9 @@ TEST_CASE("Semestre: a tela diz o que o aluno aprendeu") {
     c.Aprender(Id::ArvoreDeBusca);
     c.Aprender(Id::ArvoreDeBusca);
     CHECK(QuadroDoSemestre::Caderno(c) == "Aprendizados: overclock, árvore de busca.");
+    // O combo diz que e combo.
+    c.Aprender(Id::Select);
+    Aprendizados::Combos::Aprender(c, Id::Agentes);
+    CHECK(QuadroDoSemestre::Caderno(c) ==
+          "Aprendizados: overclock, árvore de busca, SELECT, agentes, compilação (combo).");
 }

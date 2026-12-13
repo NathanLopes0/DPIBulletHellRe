@@ -74,7 +74,7 @@ namespace {
             }
 
             // pop(): cheia, ou kPop s depois do primeiro push - o ultimo que entrou sai primeiro.
-            const float t = campo.Relogio();
+            const float t = Agora();
             if (!mDevolvendo && Devolve(mPilha, t - mDesde)) {
                 mDevolvendo = true;
                 mProximo = t;
@@ -108,7 +108,7 @@ namespace {
                 p->Kill();
                 campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
                 // O relogio do pop() conta do primeiro que entra na pilha vazia.
-                if (mPilha == 0) mDesde = campo.Relogio();
+                if (mPilha == 0) mDesde = Agora();
                 ++mPilha;
                 mCarimbo.Bater("push()", Topo(mPilha - 1) + Vector2(0.0f, -14.0f), Campo::Cor());
             }
@@ -130,11 +130,19 @@ namespace {
 
         /// Enchendo com a pilha - ou com o relogio do pop(), o que estiver mais perto -; devolvendo,
         /// esvaziando.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
             const float cheia = static_cast<float>(mPilha) / static_cast<float>(kMaior);
             if (mDevolvendo) return {true, cheia};
-            const float relogio = mPilha > 0 ? std::clamp((campo.Relogio() - mDesde) / kPop, 0.0f, 1.0f) : 0.0f;
+            const float relogio = mPilha > 0 ? std::clamp((Agora() - mDesde) / kPop, 0.0f, 1.0f) : 0.0f;
             return {false, std::max(cheia, relogio)};
+        }
+
+        /// Agir agora (a interrupcao, S12): pop() ja, se ha o que devolver.
+        void AgirAgora(Campo& /*campo*/) override {
+            if (mDevolvendo || mPilha == 0) return;
+            mDevolvendo = true;
+            mProximo = Agora();
+            mCarimbo.Bater("pop()", Topo(mPilha - 1) + Vector2(0.0f, -14.0f), kBranco);
         }
 
     private:

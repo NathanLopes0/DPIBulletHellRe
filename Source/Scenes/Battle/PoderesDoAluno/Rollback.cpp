@@ -29,7 +29,7 @@ namespace {
                 mVolta += deltaTime;
                 if (mVolta > kVidaDaVolta) mVolta = -1.0f;
             }
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 mVezes = vezes;
@@ -46,9 +46,9 @@ namespace {
             const Vector2 c = campo.Centro();
             if (mAberta) {
                 // O bloco aberto: a moldura tracejada, andando, que encolhe ate o fim da transacao.
-                const float meia = kMeiaMoldura * (0.6f + 0.4f * Resta(campo.Relogio()));
+                const float meia = kMeiaMoldura * (0.6f + 0.4f * Resta(Agora()));
                 const SDL_Color cor = Campo::Cor(230);
-                const float fase = std::fmod(campo.Relogio() * 40.0f, 2.0f * kTraco);
+                const float fase = std::fmod(Agora() * 40.0f, 2.0f * kTraco);
                 for (float d = -meia - fase; d < meia; d += 2.0f * kTraco) {
                     const float a = std::max(-meia, d);
                     const float z = std::min(meia, d + kTraco);
@@ -65,9 +65,11 @@ namespace {
             }
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

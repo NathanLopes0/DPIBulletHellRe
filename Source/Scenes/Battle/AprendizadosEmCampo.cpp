@@ -11,8 +11,24 @@
 
 AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno)
     : mAluno(aluno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)) {
+    std::vector<Aprendizados::Id> ids;
     for (const Aprendizados::Id id : caderno.Itens()) {
-        if (auto poder = PoderesDoAluno::Criar(id, *mCampo)) mPoderes.push_back(std::move(poder));
+        if (auto poder = PoderesDoAluno::Criar(id, *mCampo, caderno)) {
+            mPoderes.push_back(std::move(poder));
+            ids.push_back(id);
+        }
+    }
+    // Os combos (S12): cada um rege os poderes de materia da classe dele, para puxar as alavancas.
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        if (!Aprendizados::Combos::E(ids[k])) continue;
+        const Aprendizados::Tipo tipo = Aprendizados::Da(ids[k]).tipo;
+        std::vector<PoderesDoAluno::Poder*> classe;
+        for (size_t j = 0; j < mPoderes.size(); ++j) {
+            if (!Aprendizados::Combos::E(ids[j]) && Aprendizados::Da(ids[j]).tipo == tipo) {
+                classe.push_back(mPoderes[j].get());
+            }
+        }
+        mPoderes[k]->Reger(*mCampo, classe);
     }
 }
 
@@ -20,6 +36,8 @@ AprendizadosEmCampo::~AprendizadosEmCampo() = default;
 
 bool AprendizadosEmCampo::DesfazerOAcerto(const Player& aluno) {
     if (&aluno != &mAluno) return false;
+    // Na ordem do caderno (os combos depois da carta que os fechou): o primeiro que desfaz gasta a
+    // vez dele, e os outros guardam a sua para o proximo acerto.
     for (const auto& poder : mPoderes) {
         if (poder->DesfazerOAcerto(*mCampo)) return true;
     }
@@ -37,7 +55,15 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
     // So na luta valendo: a batalha nao avisa sem pausa no carregamento nem no fim.
     if (emPausa) return;
     mCampo->Andar(deltaTime);
-    for (const auto& poder : mPoderes) poder->Atualizar(*mCampo, deltaTime);
+    for (const auto& poder : mPoderes) {
+        // O relogio de cada poder anda com o da luta: com combo, mais depressa fora da vez ou mais
+        // devagar nela (S12). A vez e o que a Recarga diz que age - na pilha, devolvendo tambem. Sem
+        // alavanca, o agindo nem e perguntado.
+        Aprendizados::RelogioDoPoder& relogio = poder->Relogio();
+        const bool comAlavanca = relogio.naEspera != 1.0f || relogio.naVez != 1.0f;
+        relogio.Andar(deltaTime, comAlavanca && poder->Recarga(*mCampo).agindo);
+        poder->Atualizar(*mCampo, deltaTime);
+    }
 }
 
 void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {

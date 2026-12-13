@@ -49,7 +49,7 @@ namespace {
             for (Setinhas& s : mRastro) s.idade += deltaTime;
             while (!mRastro.empty() && mRastro.front().idade > kVidaDoRastro) mRastro.pop_front();
 
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 mVezes = vezes;
@@ -128,9 +128,11 @@ namespace {
         }
 
         /// Esperando, enche ate a proxima vez; no relevo, acesa, esvaziando.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         struct Setinhas {

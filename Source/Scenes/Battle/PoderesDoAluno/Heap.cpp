@@ -42,12 +42,13 @@ namespace {
         /// Pronta, a heap se forma quando ha tiro no alcance; na vez, sai a raiz - o mais perto - a cada
         /// kEntreExtracoes, antes das colisoes do quadro.
         void AntesDasColisoes(Campo& campo) override {
-            const float t = campo.Relogio();
+            const float t = Agora();
             if (mInicio < 0.0f) {
                 if (t < mPronta) return;
                 if (Montar(campo.Centro(), Centros(campo.TirosSoltos())).empty()) return;
                 mInicio = t;
                 mExtraidos = 0;
+                Agiu();
             }
             while (mExtraidos < kExtrai && t >= mInicio + kEntreExtracoes * static_cast<float>(mExtraidos)) {
                 ++mExtraidos;
@@ -91,10 +92,17 @@ namespace {
 
         /// Antes da primeira, enchendo; pronta, cheia esperando tiro; na vez, esvaziando; depois,
         /// enchendo de novo.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            const float t = campo.Relogio();
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            const float t = Agora();
             if (mInicio >= 0.0f) return {true, std::clamp(1.0f - (t - mInicio) / kVez, 0.0f, 1.0f)};
             return Aprendizados::Enchendo(mFim, mPronta, t);
+        }
+
+        /// Encher (a redundancia, S12): o relogio dela anda a fracao da espera inteira, sem passar de
+        /// pronta - duas metades enchem tudo.
+        void Encher(Campo& /*campo*/, const float fracao) override {
+            const float t = Agora();
+            if (mInicio < 0.0f && t < mPronta) Relogio().t = std::min(mPronta, t + fracao * (mPronta - mFim));
         }
 
     private:
