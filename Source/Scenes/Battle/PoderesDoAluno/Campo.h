@@ -186,6 +186,11 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarGoto(Campo& campo);
     std::unique_ptr<Poder> CriarBreakpoint(Campo& campo);
     std::unique_ptr<Poder> CriarErroDeCompilacao(Campo& campo);
+    std::unique_ptr<Poder> CriarFork(Campo& campo);
+    std::unique_ptr<Poder> CriarRpc(Campo& campo);
+    std::unique_ptr<Poder> CriarBalanceamento(Campo& campo);
+    std::unique_ptr<Poder> CriarCondicaoDeCorrida(Campo& campo);
+    std::unique_ptr<Poder> CriarSemaforo(Campo& campo);
     std::unique_ptr<Poder> CriarPreguicosa(Campo& campo);
     std::unique_ptr<Poder> CriarDespacho(Campo& campo);
     std::unique_ptr<Poder> CriarTryCatch(Campo& campo);

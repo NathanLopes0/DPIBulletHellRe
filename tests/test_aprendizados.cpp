@@ -109,6 +109,10 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
     CHECK(Aprendizados::DaMateria("INF110") ==
           std::vector<Id>{Id::Return, Id::Ponteiro, Id::Goto, Id::Breakpoint, Id::ErroDeCompilacao});
     CHECK(Aprendizados::DaChave("erro") == Id::ErroDeCompilacao);
+    CHECK(Aprendizados::DaMateria("INF310") ==
+          std::vector<Id>{Id::Fork, Id::Rpc, Id::Balanceamento, Id::CondicaoDeCorrida, Id::Semaforo});
+    CHECK(Aprendizados::DaChave("rpc") == Id::Rpc);
+    CHECK(Aprendizados::Da(Id::Semaforo).tipo == Aprendizados::Tipo::Campo);
     CHECK(Aprendizados::DaMateria("INF425").empty());
     CHECK(!Aprendizados::DaChave("nada").has_value());
 }
@@ -700,6 +704,117 @@ TEST_CASE("Aprendizados: a INF 110 - a chamada e o retorno, o ponteiro, o goto, 
     CHECK(E::kRitmo.Agindo(7.5f));
     CHECK_FALSE(E::kRitmo.Agindo(8.6f));
     CHECK(E::kRitmo.Vezes(21.0f) == 2);
+}
+
+TEST_CASE("Aprendizados: a INF 310 - o fork(), o RPC, o balanceamento, a condicao de corrida e o semaforo") {
+    namespace F = Aprendizados::Fork;
+    // O pai e o pid 1; o filho de cada vez, o seguinte.
+    CHECK(F::Pid(1) == 2);
+    CHECK(F::Pid(3) == 4);
+    // O rastro: sem nada, nada; entre dois guardados, na linha reta; fora deles, a ponta.
+    F::Rastro rastro;
+    CHECK_FALSE(rastro.Em(0.0f).has_value());
+    rastro.Guardar(0.0f, Vector2(0.0f, 0.0f));
+    rastro.Guardar(1.0f, Vector2(10.0f, 20.0f));
+    REQUIRE(rastro.Em(0.5f).has_value());
+    CHECK(rastro.Em(0.5f)->x == doctest::Approx(5.0f));
+    CHECK(rastro.Em(0.5f)->y == doctest::Approx(10.0f));
+    CHECK(rastro.Em(-1.0f)->x == doctest::Approx(0.0f));
+    CHECK(rastro.Em(3.0f)->y == doctest::Approx(20.0f));
+    // Guarda so o que o atraso ainda pede, e acha o caminho de kAtraso atras.
+    F::Rastro longo;
+    for (int k = 0; k <= 100; ++k) {
+        longo.Guardar(0.1f * static_cast<float>(k), Vector2(10.0f * static_cast<float>(k), 0.0f));
+    }
+    CHECK(longo.Tamanho() <= 12);
+    REQUIRE(longo.Em(10.0f - F::kAtraso).has_value());
+    CHECK(longo.Em(10.0f - F::kAtraso)->x == doctest::Approx(1000.0f - 100.0f * F::kAtraso).epsilon(0.001));
+    longo.Esquecer();
+    CHECK_FALSE(longo.Em(10.0f).has_value());
+
+    namespace R = Aprendizados::Rpc;
+    CHECK_FALSE(R::Remota(4));
+    CHECK(R::Remota(5));
+    CHECK(R::Remota(11));
+    CHECK_FALSE(R::Remota(-1));
+    // Aparece a kDoProfessor do professor, no rumo do aluno.
+    const auto onde = R::Onde(Vector2(300.0f, 600.0f), Vector2(300.0f, 100.0f));
+    REQUIRE(onde.has_value());
+    CHECK(onde->x == doctest::Approx(300.0f));
+    CHECK(onde->y == doctest::Approx(100.0f + R::kDoProfessor));
+    const auto diagonal = R::Onde(Vector2(400.0f, 400.0f), Vector2(100.0f, 100.0f));
+    REQUIRE(diagonal.has_value());
+    CHECK((*diagonal - Vector2(100.0f, 100.0f)).Length() == doctest::Approx(R::kDoProfessor));
+    CHECK(diagonal->x > 100.0f);
+    // Com o aluno ja mais perto, ela segue de onde esta.
+    CHECK_FALSE(R::Onde(Vector2(300.0f, 150.0f), Vector2(300.0f, 100.0f)).has_value());
+    CHECK_FALSE(R::Onde(Vector2(300.0f, 100.0f), Vector2(300.0f, 100.0f)).has_value());
+
+    namespace B = Aprendizados::Balanceamento;
+    CHECK(B::No(100.0f, 0.0f, 800.0f) == 0);
+    CHECK(B::No(500.0f, 0.0f, 800.0f) == 1);
+    CHECK(B::No(400.0f, 0.0f, 800.0f) == 1);
+    // Conta so a metade de baixo do campo.
+    const std::vector<Vector2> tiros{Vector2(100.0f, 500.0f), Vector2(150.0f, 600.0f), Vector2(700.0f, 500.0f),
+                                     Vector2(100.0f, 200.0f)};
+    CHECK(B::Cargas(tiros, 0.0f, 800.0f, 400.0f) == std::pair<int, int>{2, 1});
+    // Migra com pelo menos kMinimo e o dobro dos do outro.
+    CHECK(B::Migra(4, 2));
+    CHECK(B::Migra(6, 3));
+    CHECK(B::Migra(4, 0));
+    CHECK_FALSE(B::Migra(4, 3));
+    CHECK_FALSE(B::Migra(3, 0));
+    CHECK_FALSE(B::Livre(Vector2(0.0f, 0.0f), {{Vector2(39.0f, 0.0f), 0.0f}}));
+    CHECK(B::Livre(Vector2(0.0f, 0.0f), {{Vector2(41.0f, 0.0f), 0.0f}}));
+    CHECK(B::Livre(Vector2(0.0f, 0.0f), {}));
+    // O raio conta: o corpo grande do professor afasta mais.
+    CHECK_FALSE(B::Livre(Vector2(0.0f, 0.0f), {{Vector2(70.0f, 0.0f), 40.0f}}));
+    CHECK(B::Livre(Vector2(0.0f, 0.0f), {{Vector2(90.0f, 0.0f), 40.0f}}));
+    CHECK_FALSE(B::Armado(9.9f, -1.0f));
+    CHECK(B::Armado(10.0f, -1.0f));
+    CHECK_FALSE(B::Armado(19.9f, 10.0f));
+    CHECK(B::Armado(20.0f, 10.0f));
+    CHECK(B::EmT(15.0f, 10.0f).cheia == doctest::Approx(0.5f));
+    // Antes da primeira, enchendo desde o comeco.
+    CHECK(B::EmT(5.0f, -1.0f).cheia == doctest::Approx(0.5f));
+    CHECK_FALSE(B::EmT(5.0f, -1.0f).agindo);
+    CHECK(B::EmT(20.0f, 10.0f).agindo);
+
+    namespace C = Aprendizados::CondicaoDeCorrida;
+    // Os ate quatro mais perto, a ate kAlcance, do mais perto ao mais longe.
+    const std::vector<Vector2> perto{Vector2(130.0f, 0.0f), Vector2(10.0f, 0.0f), Vector2(50.0f, 0.0f),
+                                     Vector2(0.0f, 100.0f), Vector2(0.0f, -119.0f), Vector2(5.0f, 5.0f)};
+    CHECK(C::Correm(Vector2::Zero, perto) == std::vector<std::size_t>{5, 1, 2, 3});
+    CHECK(C::Correm(Vector2::Zero, {Vector2(200.0f, 0.0f)}).empty());
+    // Os pares: a combinacao de menor soma das distancias.
+    using Par = std::pair<std::size_t, std::size_t>;
+    CHECK(C::Pares({Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), Vector2(10.0f, 0.0f), Vector2(110.0f, 0.0f)}) ==
+          std::vector<Par>{{0, 2}, {1, 3}});
+    CHECK(C::Pares({Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), Vector2(105.0f, 0.0f)}) == std::vector<Par>{{1, 2}});
+    CHECK(C::Pares({Vector2(0.0f, 0.0f), Vector2(1.0f, 0.0f)}) == std::vector<Par>{{0, 1}});
+    CHECK(C::Pares({Vector2(0.0f, 0.0f)}).empty());
+    // Correr: kRapidez por segundo, sem passar do meio.
+    CHECK(C::Correr(Vector2::Zero, Vector2(100.0f, 0.0f), 0.1f).x == doctest::Approx(C::kRapidez * 0.1f));
+    CHECK(C::Correr(Vector2::Zero, Vector2(10.0f, 0.0f), 1.0f).x == doctest::Approx(10.0f));
+    // O par de lados opostos do aluno se encontraria em cima dele: cruza.
+    CHECK(C::Cruza(Vector2(-50.0f, 0.0f), Vector2(0.0f, 2.0f), Vector2::Zero, 20.0f));
+    CHECK(C::Cruza(Vector2(-50.0f, 10.0f), Vector2(50.0f, 10.0f), Vector2::Zero, 20.0f));
+    CHECK_FALSE(C::Cruza(Vector2(-50.0f, 30.0f), Vector2(50.0f, 30.0f), Vector2::Zero, 20.0f));
+    CHECK_FALSE(C::Cruza(Vector2(30.0f, 0.0f), Vector2(80.0f, 0.0f), Vector2::Zero, 20.0f));
+
+    namespace S = Aprendizados::Semaforo;
+    // Chega na porta quem desce e cruza a linha.
+    CHECK(S::Chegou(90.0f, 110.0f, 100.0f));
+    CHECK(S::Chegou(99.0f, 100.0f, 100.0f));
+    CHECK_FALSE(S::Chegou(110.0f, 120.0f, 100.0f));
+    CHECK_FALSE(S::Chegou(120.0f, 90.0f, 100.0f));
+    CHECK_FALSE(S::Chegou(80.0f, 90.0f, 100.0f));
+    // Passa um a cada kVez.
+    CHECK(S::Passaram(-1.0f) == 0);
+    CHECK(S::Passaram(0.0f) == 0);
+    CHECK(S::Passaram(S::kVez - 0.01f) == 0);
+    CHECK(S::Passaram(S::kVez) == 1);
+    CHECK(S::Passaram(3.0f * S::kVez + 0.1f) == 3);
 }
 
 TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima do de outro") {

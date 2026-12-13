@@ -423,7 +423,7 @@ o **combo** dela (D15).
 | 8 | `feat/semestre-poderes-faceis` | a primeira leva das fáceis, com cinco cada: INF 220, INF 213 e INF 250 (feito) | sim |
 | 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* (feito) | sim |
 | 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 (feito; depois dele, os aprendizados viraram uma pasta, S3) | sim |
-| 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310, com os cinco de cada | sim |
+| 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310, com os cinco de cada (feito) | sim |
 | 12 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451 | sim |
 | 13 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |
 | 14 | `feat/semestre-placar` | S9 | sim |
@@ -911,38 +911,51 @@ uma a cada duas.
   ponteiro. *Se vê*: o rótulo `*p` em cima dela, e uma seta fina e tracejada
   dela até o professor enquanto ela voa.
 
-#### INF 310 · Vitor · Programação Concorrente e Distribuída
+#### INF 310 · Vitor · Programação Concorrente e Distribuída (feito no passo 11)
 
-- **`fork()`** (tiro) — *do catálogo de antes*, sem o `join()` do foco. *Joga*: a
-  cada 10 s, `fork()`: um processo filho nasce e repete o caminho do aluno com
-  meio segundo de atraso, por 6 s, atirando junto. Ele não leva tiro: é só
-  processo. *Se vê*: o filho é o aluno em contorno, com o `pid` em cima (`pid 2`),
-  ligado ao pai por um traço fino que pulsa; no fim, `exit(0)`. Na compilação
-  (S12), o `fork()` é na hora.
+- **`fork()`** (tiro) — *do catálogo de antes*, sem o `join()` do foco. *Joga*:
+  a cada 10 s, `fork()`: um processo filho nasce e repete o caminho do aluno com
+  meio segundo de atraso, por 6 s, atirando junto: cada Dúvida do gatilho sai
+  também dele, no mesmo rumo (as dos outros poderes não se repetem). Ele não
+  leva tiro: é só processo. *Se vê*: o filho é o aluno em contorno, com o `pid`
+  em cima (`pid 2`), ligado ao pai por um traço fino que pulsa; no fim,
+  `exit(0)`. Na compilação (S12), o `fork()` é na hora.
 - **condição de corrida** (defesa). *Joga*: a cada 6 s, os quatro tiros do
   professor mais perto do aluno (a até 120 px) correm, em pares, para o mesmo
-  lugar, e se destroem. *Se vê*: cada par ligado por um traço com uma seta em
-  cada ponta, o encontro no meio com uma faísca, e o carimbo `race`. A
-  redundância (S12) adianta a próxima.
+  lugar, e se destroem. Só os tiros soltos (`Campo::TirosSoltos`) que
+  machucariam o aluno: o que está num posto do professor, o enfeite, o falso e o
+  da classe do aluno ficam fora. O par que se encontraria em cima do aluno não
+  larga. Só a posição de quem corre é tocada. *Se vê*: cada par ligado por um
+  traço com uma seta em cada ponta, o encontro no meio com uma faísca, e o
+  carimbo `race`. A redundância (S12) adianta a próxima.
 - **semáforo** (campo). *Joga*: a cada 15 s, `P(s)`: uma porta se fecha acima do
   aluno, de parede a parede, por 4 s. O tiro que chega nela para e espera; passa
-  um de cada vez. No `V(s)`, quem ainda esperava morre de inanição. *Se vê*: a
-  faixa da seção crítica, como na fase do Vitor, na cor do aluno; a fila dos
-  tiros parados, e o que passa pisca. Na interrupção (S12), ela fecha junto, e
-  a porta fica fechada 50% mais.
-- **balanceamento de carga** (movimento). *Joga*: a cada 10 s o balanceador
-  fica armado e olha a metade de baixo do campo como dois nós, o da esquerda e
-  o da direita: se o nó do aluno tem pelo menos quatro tiros do professor e o
-  dobro dos do outro, o aluno migra — é levado, na mesma altura, para o outro
-  nó, no espelho de onde estava (o lugar do espelho do não-determinismo), se lá
-  não há tiro a menos de 40 px. Senão, espera armado. No modo de plataforma e na
-  câmera do Lucas Ferreira não migra. A espera corre no relógio do poder, e o
-  *cache* (S12) a encurta. *Se vê*: embaixo, as duas barras de carga
-  (`nó 0`, `nó 1`), com a conta de tiros de cada um; na migração, uma seta do
-  lugar de antes ao novo, com `migrate`; o carimbo `migrou`.
+  um de cada vez, a cada 0,7 s de luta. No `V(s)`, quem ainda esperava morre de
+  inanição. Chega quem desce e cruza a linha; os que nascem abaixo dela seguem.
+  Na fila, só a posição fica presa. *Se vê*: a faixa da seção crítica, como na
+  fase do Vitor, na cor do aluno; a fila dos tiros parados, e o que passa pisca.
+  Na interrupção (S12), ela fecha junto, e a porta fica fechada 50% mais (a fila
+  não anda mais devagar).
+- **balanceamento de carga** (movimento). *Joga*: a cada 10 s o balanceador fica
+  armado e olha a metade de baixo do campo como dois nós, o da esquerda e o da
+  direita: se o nó do aluno tem pelo menos quatro tiros do professor e o dobro
+  dos do outro, o aluno migra — é levado, na mesma altura, para o outro nó, no
+  espelho de onde estava (o lugar do espelho do não-determinismo), se lá não há
+  perigo a menos de 40 px da borda dele (os tiros que o acertariam e o corpo do
+  professor). Senão, espera armado. Com o *snapshot* voltando, não migra. No
+  modo de plataforma e na câmera do Lucas Ferreira não migra. A espera corre no
+  relógio do poder, e o *cache* (S12) a encurta. *Se vê*: embaixo, as duas
+  barras de carga (`nó 0`, `nó 1`), rentes ao fundo da moldura, com a conta de
+  tiros de cada um; na migração, uma seta do lugar de antes ao novo, com
+  `migrate`; o carimbo `migrou`.
 - **RPC** (tiro; o quinto). *Joga*: uma Dúvida em cada seis é uma chamada
-  remota: some do aluno e aparece a 120 px do professor, entre ele e o aluno,
-  já voando para ele. Na compilação (S12), a próxima já é remota. *Se vê*: onde
+  remota: some do aluno e aparece a 120 px do professor, entre ele e o aluno, já
+  voando para ele, na mesma rapidez. Com o aluno já a menos de 120 px do
+  professor, ou com a Dúvida nas mãos de outro poder (o ponteiro, o `return`),
+  ela segue como estava: ela é chamada logo antes das colisões, depois de os
+  outros poderes andarem, e a que outro já pegou fica com ele. O salto não varre
+  o caminho (`PlayerProjectile::Saltar`): ela não acerta o que ficou entre o
+  aluno e o professor. Na compilação (S12), a próxima já é remota. *Se vê*: onde
   ela some, `rpc()`; onde aparece, `200 OK`; e um tracejado entre os dois
   lugares — a rede — que some em meio segundo.
 

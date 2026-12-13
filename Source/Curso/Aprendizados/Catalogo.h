@@ -26,6 +26,7 @@ namespace Aprendizados {
         Css, Promise, Transition, NaoEncontrado, Redirecionado,
         Preguicosa, Despacho, TryCatch, ColetorDeLixo, Escopo,
         Return, Ponteiro, Goto, Breakpoint, ErroDeCompilacao,
+        Fork, Rpc, Balanceamento, CondicaoDeCorrida, Semaforo,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
         Snapshot,
         Compilacao, Cache, Redundancia, Interrupcao

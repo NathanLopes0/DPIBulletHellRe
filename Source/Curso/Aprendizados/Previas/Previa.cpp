@@ -62,6 +62,11 @@ namespace Aprendizados {
             case Id::Goto:          return PreviaDoGoto(t);
             case Id::Breakpoint:    return PreviaDoBreakpoint(t);
             case Id::ErroDeCompilacao: return PreviaDoErro(t);
+            case Id::Fork:          return PreviaDoFork(t);
+            case Id::Rpc:           return PreviaDoRpc(t);
+            case Id::Balanceamento: return PreviaDoBalanceamento(t);
+            case Id::CondicaoDeCorrida: return PreviaDaCorrida(t);
+            case Id::Semaforo:      return PreviaDoSemaforo(t);
             // O combo nao tem carta: vem junto com a terceira da classe (S12).
             case Id::Compilacao:
             case Id::Cache:

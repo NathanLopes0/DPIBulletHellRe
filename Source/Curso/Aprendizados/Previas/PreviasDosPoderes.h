@@ -64,6 +64,13 @@ namespace Aprendizados {
         Quadro PreviaDoBreakpoint(float t);
         Quadro PreviaDoErro(float t);
 
+        // INF 310, o Vitor (INF310.cpp)
+        Quadro PreviaDoFork(float t);
+        Quadro PreviaDoRpc(float t);
+        Quadro PreviaDoBalanceamento(float t);
+        Quadro PreviaDaCorrida(float t);
+        Quadro PreviaDoSemaforo(float t);
+
         // INF 420, o Julio (INF420.cpp)
         Quadro PreviaDosAgentes(float t);
         Quadro PreviaDaRetropropagacao(float t);
