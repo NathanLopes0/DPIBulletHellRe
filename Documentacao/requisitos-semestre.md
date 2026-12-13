@@ -423,7 +423,7 @@ o **combo** dela (D15).
 | 8 | `feat/semestre-poderes-faceis` | a primeira leva das fáceis, com cinco cada: INF 220, INF 213 e INF 250 (feito) | sim |
 | 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* (feito) | sim |
 | 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 (feito; depois dele, os aprendizados viraram uma pasta, S3) | sim |
-| 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310 | sim |
+| 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310, com os cinco de cada | sim |
 | 12 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451 | sim |
 | 13 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |
 | 14 | `feat/semestre-placar` | S9 | sim |
@@ -494,9 +494,9 @@ seus (o detector e o PCR estão na reserva, seção 5.3).
 | INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | fecho de Kleene | estado morto (campo) |
 | INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | análise amortizada | algoritmo guloso (tiro) |
 | INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | `transition` | `Promise` (tiro) |
-| INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | — | — |
-| INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | — | — |
-| INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | — | — |
+| INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | despacho dinâmico | escopo (campo) |
+| INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | `goto` | ponteiro (tiro) |
+| INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | balanceamento de carga | RPC (tiro) |
 | INF 420 · Júlio · Inteligência Artificial | agentes | *guardrails* | alucinação | gradiente descendente | retropropagação (tiro) |
 | INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias | — | — |
 | INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban | — | — |
@@ -509,9 +509,11 @@ agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
 são novos, e nove deles são a versão passiva de um poder de orientador. Essa
 conta é a dos três primeiros de cada matéria; os das levas são todos novos: os
 dois da INF 420 no passo 7, seis no passo 8 (o índice, o `LIMIT`, a fila
-circular, a *heap*, a predição de desvio e o ECC) e seis no passo 10 (o fecho
+circular, a *heap*, a predição de desvio e o ECC), seis no passo 10 (o fecho
 de Kleene, o estado morto, a análise amortizada, a `transition`, a `Promise` e
-o guloso, que vem da reserva).
+o guloso, que vem da reserva) e seis no passo 11 (o despacho dinâmico, o
+escopo, o `goto`, o balanceamento de carga, o RPC e o ponteiro, que vem da
+reserva).
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
@@ -833,17 +835,38 @@ uma a cada duas.
   *thunk*. Quando o professor passa em cima dela, ela é forçada e dispara três
   Dúvidas para o alto. Cabem quatro no campo; a quinta força a mais velha. *Se
   vê*: cada *thunk* é um `λ` numa caixinha que pulsa devagar, com um pontilhado
-  subindo até o alto; forçada, o `λ` vira um `!` e a caixa solta a rajada.
+  subindo até o alto; forçada, o `λ` vira um `!` e a caixa solta a rajada. Na
+  compilação (S12), a análise de rigor do `-O2` força os *thunks* do campo todos
+  de uma vez.
 - **`try`/`catch`** (defesa). *Joga*: a cada 15 s, um bloco `try` se abre em
   volta do aluno por 3 s. O acerto que vier nele é capturado: não tira nota, e o
   `finally` responde com um leque de cinco Dúvidas. *Se vê*: as chaves do bloco
   nos dois lados do aluno, como no poder do Luizinho orientador; o acerto
-  capturado vira o carimbo `catch`, e o leque sai do lugar dele.
+  capturado vira o carimbo `catch`, e o leque sai do lugar dele. A redundância
+  (S12) adianta a próxima abertura.
 - **coletor de lixo** (campo). *Joga*: a cada 10 s, o coletor passa: marca o
   terço mais velho dos tiros do professor (os que estão no ar há mais tempo) e
   uma varredura atravessa o campo e os leva. *Se vê*: um ponto em cada tiro
   marcado (o *mark*) e uma linha vertical que corre da esquerda para a direita,
-  apagando cada marcado que alcança (o *sweep*); o carimbo `GC`.
+  apagando cada marcado que alcança (o *sweep*); o carimbo `GC`. Na
+  interrupção (S12), ele passa junto com o IRQ; a varredura, com a vez mais
+  longa, vai mais devagar, e leva o que foi marcado do mesmo jeito.
+- **despacho dinâmico** (movimento). *Joga*: quando um tiro do professor chega a
+  até 90 px do aluno, o despacho escolhe o método pelo tipo de agora: por 1,5 s
+  o aluno é um `AlunoComPressa`, e o `andar()` dele é 1,35 vez mais rápido;
+  depois, 3 s de `Aluno` até o despacho poder de novo. O impulso não soma com
+  outro (o índice, a análise amortizada…): com um deles valendo, o despacho
+  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta.
+  *Se vê*: o tipo em cima do aluno, como numa declaração
+  (`aluno : AlunoComPressa`), com `override` piscando na troca; de volta,
+  `aluno : Aluno`, apagado, até poder de novo.
+- **escopo** (campo; o quinto). *Joga*: a cada 12 s, por 3 s, um bloco `{ }` se
+  abre em volta do professor, de 240 por 170 px: o tiro que nasce dentro dele
+  morre ao sair do bloco — a variável sai do escopo —, e no `}` morrem os que
+  ainda estavam dentro. O que já estava no campo, ou nasce fora do bloco, segue.
+  Na interrupção (S12), o bloco dura 50% mais. *Se vê*: as chaves `{` e `}` dos
+  dois lados do professor e o retângulo do bloco, pontilhado; um `~` por um
+  instante onde cada tiro morreu (o destrutor); o carimbo `}` no fim.
 
 #### INF 110 · André · Programação 1
 
@@ -853,16 +876,33 @@ uma a cada duas.
   a função de novo na hora, e o cartão sobe mais rápido. O retorno cai no meio do
   campo: buscá-lo é uma escolha. *Se vê*: um cartão branco com `f(x)` em letra de
   código, num arco tracejado; na volta ele diz `return 3` (as chamadas
-  seguidas); pegá-lo fecha um `{ }` em volta do aluno.
+  seguidas); pegá-lo fecha um `{ }` em volta do aluno. Na compilação (S12), a
+  chamada sai na hora.
 - ***breakpoint*** (defesa). *Joga*: o primeiro tiro que chega a 60 px do aluno
   para ali por 1,5 s, como num depurador; um a cada 2 s. O aluno sai do caminho
   com calma, e o tiro segue depois. *Se vê*: o círculo do *breakpoint* (o da
   margem do editor, na cor do aluno) em cima do tiro parado, com `‖` e o número
-  da linha ao lado (`linha 42`).
+  da linha ao lado (`linha 42`). Cada tiro parado conta como uma vez dele; a
+  redundância (S12) enche metade da espera de 2 s.
 - **erro de compilação** (campo). *Joga*: a cada 14 s, o professor esquece um
   ponto e vírgula e trava por 1,5 s: não anda nem atira. Os tiros que já saíram
   seguem. *Se vê*: `error: expected ';'` em cima do professor, com o sublinhado
-  ondulado do editor e um `^` apontando para ele.
+  ondulado do editor e um `^` apontando para ele. Na interrupção (S12), ele
+  trava junto, e a trava dura 50% mais.
+- **`goto`** (movimento). *Joga*: a cada 8 s o `goto` fica armado, e o aluno
+  andando salta para o rótulo à frente: até 110 px no rumo em que anda (as oito
+  direções), no lugar mais longe sem tiro a menos de 28 px, de 22 em 22 px, e
+  dentro dos limites dele. Sem lugar livre, ou parado, ele espera armado. No
+  modo de plataforma e na câmera do Lucas Ferreira não há salto. A espera corre
+  no relógio do poder, e o *cache* (S12) a encurta. *Se vê*: `L1:` fica onde o
+  aluno estava e `L2:` onde ele chegou, ligados por uma seta tracejada com
+  `goto L2;`; o carimbo `goto`; armado, um `:` pisca ao lado do aluno.
+- **ponteiro** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em cada cinco
+  é um ponteiro: ela sabe onde o professor está, e não onde estava (`&prof`), e
+  voa atrás dele, virando até 240° por segundo, sem perder a rapidez. Se o
+  professor some, ela segue reta. Na compilação (S12), a próxima já é um
+  ponteiro. *Se vê*: o rótulo `*p` em cima dela, e uma seta fina e tracejada
+  dela até o professor enquanto ela voa.
 
 #### INF 310 · Vitor · Programação Concorrente e Distribuída
 
@@ -870,16 +910,34 @@ uma a cada duas.
   cada 10 s, `fork()`: um processo filho nasce e repete o caminho do aluno com
   meio segundo de atraso, por 6 s, atirando junto. Ele não leva tiro: é só
   processo. *Se vê*: o filho é o aluno em contorno, com o `pid` em cima (`pid 2`),
-  ligado ao pai por um traço fino que pulsa; no fim, `exit(0)`.
+  ligado ao pai por um traço fino que pulsa; no fim, `exit(0)`. Na compilação
+  (S12), o `fork()` é na hora.
 - **condição de corrida** (defesa). *Joga*: a cada 6 s, os quatro tiros do
   professor mais perto do aluno (a até 120 px) correm, em pares, para o mesmo
   lugar, e se destroem. *Se vê*: cada par ligado por um traço com uma seta em
-  cada ponta, o encontro no meio com uma faísca, e o carimbo `race`.
+  cada ponta, o encontro no meio com uma faísca, e o carimbo `race`. A
+  redundância (S12) adianta a próxima.
 - **semáforo** (campo). *Joga*: a cada 15 s, `P(s)`: uma porta se fecha acima do
   aluno, de parede a parede, por 4 s. O tiro que chega nela para e espera; passa
   um de cada vez. No `V(s)`, quem ainda esperava morre de inanição. *Se vê*: a
   faixa da seção crítica, como na fase do Vitor, na cor do aluno; a fila dos
-  tiros parados, e o que passa pisca.
+  tiros parados, e o que passa pisca. Na interrupção (S12), ela fecha junto, e
+  a porta fica fechada 50% mais.
+- **balanceamento de carga** (movimento). *Joga*: a cada 10 s o balanceador
+  fica armado e olha a metade de baixo do campo como dois nós, o da esquerda e
+  o da direita: se o nó do aluno tem pelo menos quatro tiros do professor e o
+  dobro dos do outro, o aluno migra — é levado, na mesma altura, para o outro
+  nó, no espelho de onde estava (o lugar do espelho do não-determinismo), se lá
+  não há tiro a menos de 40 px. Senão, espera armado. No modo de plataforma e na
+  câmera do Lucas Ferreira não migra. A espera corre no relógio do poder, e o
+  *cache* (S12) a encurta. *Se vê*: embaixo, as duas barras de carga
+  (`nó 0`, `nó 1`), com a conta de tiros de cada um; na migração, uma seta do
+  lugar de antes ao novo, com `migrate`; o carimbo `migrou`.
+- **RPC** (tiro; o quinto). *Joga*: uma Dúvida em cada seis é uma chamada
+  remota: some do aluno e aparece a 120 px do professor, entre ele e o aluno,
+  já voando para ele. Na compilação (S12), a próxima já é remota. *Se vê*: onde
+  ela some, `rpc()`; onde aparece, `200 OK`; e um tracejado entre os dois
+  lugares — a rede — que some em meio segundo.
 
 #### INF 425 · Daniel · Ciência de Dados
 
@@ -941,7 +999,7 @@ Para trocar um poder que não der certo na medição.
 
 | Matéria | Outra ideia |
 |---|---|
-| INF 110 (André) | ponteiro (`&`): a Dúvida sabe onde o professor está, e não onde estava, e voa com a seta do ponteiro até ele |
+| INF 110 (André) | laço `for`: a cada oito Dúvidas, as três seguintes saem juntas, em fila (`i = 0, 1, 2`) |
 | INF 213 (Salles) | fila: os tiros derrubados entram na fila e saem dela, na ordem, como Dúvidas |
 | INF 250 (Ricardo) | interrupção: o tiro que chega perto gera um `IRQ`, e a rotina de tratamento o apaga |
 | INF 220 (Thiago) | `ORDER BY`: os tiros perto do aluno se reordenam e abrem uma passagem; *trigger*: levar tiro dispara um leque |
