@@ -88,11 +88,13 @@ namespace Aprendizados {
             // Os combos (S12): sem materia e sem carta - vem junto com a terceira da classe.
             {Id::Compilacao, "compilacao", "", "compilação", "compilação", Tipo::Tiro,
              "Três de tiro: a cada 10 s eles agem juntos, e sai a Dúvida compilada.",
-             "A Dúvida compilada é grande e lenta, e vale uma Dúvida por poder de tiro do caderno."},
+             "Grande e lenta, ela mira onde o professor vai estar e vale uma Dúvida por poder de tiro do "
+             "caderno; no caminho, o -O2 apaga os tiros soltos que ela toca."},
             {Id::Cache, "cache", "", "cache", "cache", Tipo::Movimento,
              "Três de movimento: o ritmo deles fica 30% mais rápido, e você guarda por onde passou.",
-             "Um lugar a cada 0,5 s sem levar tiro, até oito. A cada 10 s, com um tiro vindo, cache hit: "
-             "você volta ao lugar guardado mais livre."},
+             "Um lugar a cada 0,5 s, até oito. Armado (aos 6 s, e 10 s depois de cada hit), o acerto vira "
+             "cache hit: não conta, e você volta ao lugar guardado mais livre. Levar tiro sem hit apaga os "
+             "lugares."},
             {Id::Redundancia, "redundancia", "", "redundância", "RAID 1", Tipo::Defesa,
              "Três de defesa: quando um age, os outros enchem metade da recarga.",
              "RAID 1, o disco espelhado: o primeiro acerto de cada prova é desfeito."},
