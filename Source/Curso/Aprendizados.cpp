@@ -2053,7 +2053,7 @@ namespace Aprendizados {
             Quadro q;
             constexpr float kProfY = 0.12f;
             constexpr float kRapidezDoProf = 0.2f;
-            const auto profX = [](const float s) { return 0.18f + kRapidezDoProf * s; };
+            const auto profX = [kRapidezDoProf](const float s) { return 0.18f + kRapidezDoProf * s; };
             q.pontos.push_back({Marca::Professor, profX(t), kProfY});
             constexpr float kAlunoX = 0.32f;
             constexpr float kAlunoY = 0.84f;
