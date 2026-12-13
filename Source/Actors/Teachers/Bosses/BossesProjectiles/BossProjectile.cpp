@@ -35,6 +35,7 @@ void BossProjectile::Reset() {
 
     mEnfeite = false;
     mClasse = -1;
+    mFalso = false;
 
     // E o posto: uma historia entregue no quadro voltaria do pool atirando.
     mPosto.clear();

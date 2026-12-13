@@ -85,6 +85,10 @@ public:
     /// a fronteira de decisao do Daniel diz de que classe cada aluno e, e so a outra o acerta.
     void DefinirClasse(const int classe) { mClasse = classe; }
     [[nodiscard]] int Classe() const { return mClasse; }
+    /// Este tiro e falso: a alucinacao do semestre (Aprendizados::Alucinacao) o fez, e ele passa pelo
+    /// aluno sem acertar nem raspar. Fora do semestre, nunca.
+    void DefinirFalso(const bool falso) { mFalso = falso; }
+    [[nodiscard]] bool Falso() const { return mFalso; }
 
     /// Na dupla, se e a primeira vez que este disparo vai no aluno 'aluno' (Battle::MarcarOCaminhoDosAlunos):
     /// cada projetil conta uma chance de cobertura por aluno, por mais quadros que passe indo nele.
@@ -138,6 +142,8 @@ protected:
     bool mEnfeite = false;
     /// Do disparo: volta a -1 no Reset.
     int mClasse = -1;
+    /// Do disparo: volta a falso no Reset.
+    bool mFalso = false;
     /// Em quais alunos este disparo ja foi (um bit por posicao): PrimeiraVezNoCaminhoDe.
     unsigned mCaminhos = 0;
     /// Do disparo: o fio ja o golpeou (PrimeiroGolpeDoFio). Volta a falso no Reset.

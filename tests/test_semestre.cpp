@@ -360,7 +360,8 @@ TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, a materia da 
     CHECK(g[1].estado == QuadroDoSemestre::Estado::DaVez);
     CHECK(g[1].texto == "INF 2");
 
-    // Embaixo, o caderno: o nome curto e o nivel de cada um, na ordem em que foi aprendido.
+    // Embaixo, o caderno: o nome curto de cada um, na ordem em que foi aprendido, e qual e - a
+    // recarga dele vem da luta.
     CHECK(QuadroDoSemestre::Anotacoes(Aprendizados::Caderno{}).empty());
     Aprendizados::Caderno caderno;
     caderno.Aprender(Aprendizados::Id::Snapshot);
@@ -369,9 +370,9 @@ TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, a materia da 
     const std::vector<QuadroDoSemestre::Anotacao> anotacoes = QuadroDoSemestre::Anotacoes(caderno);
     REQUIRE(anotacoes.size() == 2u);
     CHECK(anotacoes[0].nome == "snapshot");
-    CHECK(anotacoes[0].nivel == 1);
+    CHECK(anotacoes[0].id == Aprendizados::Id::Snapshot);
     CHECK(anotacoes[1].nome == "árvore");
-    CHECK(anotacoes[1].nivel == 2);
+    CHECK(anotacoes[1].id == Aprendizados::Id::ArvoreDeBusca);
 }
 
 TEST_CASE("Semestre: a tela do fim diz como ele acabou") {

@@ -28,7 +28,6 @@
 namespace {
     // As cores das cartas do orientador, para as duas escolhas parecerem da mesma familia.
     const SDL_Color kMolduraDaCarta{96, 118, 170, 220};
-    const SDL_Color kMolduraDaMateria{130, 200, 255, 240};   ///< a carta da materia que acabou de passar
     const SDL_Color kMolduraApagada{60, 66, 90, 120};
     const SDL_Color kFundoDaCarta{10, 14, 30, 215};
     const SDL_Color kMolduraDaPrevia{70, 86, 130, 230};
@@ -101,9 +100,9 @@ void EscolhaDoAprendizado::Load() {
 
     CriarFundoDoCorredor(*this);
 
-    for (const Aprendizados::Carta& c : mGame->CartasDoSemestre()) {
+    for (const Aprendizados::Id id : mGame->CartasDoSemestre()) {
         CartaNaTela carta;
-        carta.carta = c;
+        carta.id = id;
         mCartas.push_back(carta);
     }
 
@@ -152,7 +151,7 @@ void EscolhaDoAprendizado::CriarCabecalho() {
 void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
 
     CartaNaTela& carta = mCartas[indice];
-    const Aprendizados::Descricao& d = Aprendizados::Da(carta.carta.id);
+    const Aprendizados::Descricao& d = Aprendizados::Da(carta.id);
     const Vector2 topo = carta.centro + Vector2(0.0f, -kAltura / 2.0f);
     const int largura = static_cast<int>(kLargura) - 30;
 
@@ -160,15 +159,12 @@ void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
     fundo->SetPosition(carta.centro);
     carta.caixa = fundo->AddComponent<DrawCaixaComponent>(
         static_cast<int>(kLargura), static_cast<int>(kAltura),
-        carta.carta.daMateria ? kMolduraDaMateria : kMolduraDaCarta, kFundoDaCarta, 2, kOrdemDaCarta);
+        kMolduraDaCarta, kFundoDaCarta, 2, kOrdemDaCarta);
     AddActor(std::move(fundo));
 
-    // Em cima: o tipo a esquerda e o nivel a direita.
-    carta.textos.push_back(Etiqueta(Aprendizados::NomeDoTipo(d.tipo),
-                                    topo + Vector2(-kLargura / 2.0f + 62.0f, kEtiquetasEm), 104, CorDoTipo(d.tipo)));
-    const SDL_Color corDoNivel = carta.carta.nivel <= 1 ? kDourado : SDL_Color{150, 230, 160, 255};
-    carta.textos.push_back(Etiqueta(QuadroDoSemestre::NivelDaCarta(carta.carta.nivel),
-                                    topo + Vector2(kLargura / 2.0f - 52.0f, kEtiquetasEm), 84, corDoNivel));
+    // Em cima, o tipo: as cartas de uma materia sao uma de cada.
+    carta.textos.push_back(Etiqueta(Aprendizados::NomeDoTipo(d.tipo), topo + Vector2(0.0f, kEtiquetasEm), 120,
+                                    CorDoTipo(d.tipo)));
 
     carta.textos.push_back(Texto(d.nome, topo + Vector2(0.0f, kNomeEm), 28, largura, Color::White));
 
@@ -178,10 +174,6 @@ void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
     std::string deOnde = m ? m->nome : d.materia;
     if (m && !m->professor.empty()) deOnde += " · Prof. " + m->professor;
     carta.textos.push_back(Texto(deOnde, topo + Vector2(0.0f, kMateriaEm), 17, largura, Color::LightYellow));
-    if (carta.carta.daMateria) {
-        carta.textos.push_back(Texto("da matéria em que você passou", topo + Vector2(0.0f, kDaProvaEm), 15, largura,
-                                     ParaVector3(kMolduraDaMateria)));
-    }
 
     // O campo em miniatura, e o poder funcionando dentro dele.
     const Vector2 meio = topo + Vector2(0.0f, kPreviaEm);
@@ -201,11 +193,8 @@ void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
     carta.textos.push_back(carta.legenda);
     carta.textos.push_back(Texto(d.linha, topo + Vector2(0.0f, kLinhaEm), 16, largura, Color::LightYellow, 2));
 
-    // O que o nivel da carta traz: o 1 e o poder; o 2 e o 3, o que somam a ele.
-    const int nivel = std::clamp(carta.carta.nivel, 1, Aprendizados::kNivelMaximo);
-    const std::string& traz = d.niveis[static_cast<size_t>(nivel - 1)];
-    carta.textos.push_back(Texto(nivel <= 1 ? traz : "Nível " + std::to_string(nivel) + ": " + traz,
-                                 topo + Vector2(0.0f, kNivelEm), 15, largura, Color::LightBlue, 3));
+    // As contas: de quanto em quanto tempo, por quanto, quantos.
+    carta.textos.push_back(Texto(d.conta, topo + Vector2(0.0f, kContaEm), 15, largura, Color::LightBlue, 3));
 }
 
 void EscolhaDoAprendizado::CriarRodape() {
@@ -230,7 +219,7 @@ void EscolhaDoAprendizado::DesenharPrevias() {
         }
 
         const float tempo = std::max(0.0f, mTempo - kAtrasoEntrePrevias * static_cast<float>(i));
-        const Aprendizados::Quadro quadro = Aprendizados::Previa(carta.carta.id, carta.carta.nivel, tempo);
+        const Aprendizados::Quadro quadro = Aprendizados::Previa(carta.id, tempo);
         const auto noCampo = [&carta](const float x, const float y) {
             return carta.canto + Vector2(x * kPreviaLargura, y * kPreviaAltura);
         };
@@ -294,7 +283,7 @@ void EscolhaDoAprendizado::Aprender() {
     mEscolhida = mCursor;
     mAnunciando = 0.0f;
     const CartaNaTela& carta = mCartas[static_cast<size_t>(mEscolhida)];
-    mGame->AprenderNoSemestre(carta.carta.id);
+    mGame->AprenderNoSemestre(carta.id);
     if (auto* audio = mGame->GetAudio()) audio->PlaySound("powerup.wav", false);
 
     // As outras apagam; a escolhida ganha o carimbo, no meio do campo dela.
@@ -303,12 +292,10 @@ void EscolhaDoAprendizado::Aprender() {
         mCartas[i].caixa->SetMoldura(kMolduraApagada);
         for (DrawTextComponent* t : mCartas[i].textos) t->SetColor(kApagado);
     }
-    const std::string& nome = Aprendizados::Da(carta.carta.id).nome;
-    const bool novo = carta.carta.nivel <= 1;
-    mCarimbo->SetText(novo ? "APRENDIDO!" : "NÍVEL " + std::to_string(carta.carta.nivel) + "!");
+    mCarimbo->SetText("APRENDIDO!");
     mCarimbo->GetOwner()->SetPosition(carta.centro + Vector2(0.0f, -kAltura / 2.0f + kPreviaEm));
     mCarimbo->SetIsVisible(true);
-    mEstado->SetText(novo ? "Você aprendeu " + nome + "." : nome + " agora está no nível " + std::to_string(carta.carta.nivel) + ".");
+    mEstado->SetText("Você aprendeu " + Aprendizados::Da(carta.id).nome + ".");
     mEstado->SetColor(ParaVector3(kDourado));
     Atualizar();
 }
@@ -321,10 +308,7 @@ void EscolhaDoAprendizado::Atualizar() {
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
     mMolduraDoCursor->GetOwner()->SetPosition(mCartas[static_cast<size_t>(mCursor)].centro);
     if (mEscolhida >= 0) return;
-    // Quem ja tem algum ve a regra do nivel; o primeiro aprendizado nao precisa dela.
-    const Semestre::Andamento* a = mGame->SemestreEmCurso();
-    const bool temAlgum = a && !a->Caderno().Vazio();
-    mEstado->SetText(temAlgum ? "Escolher um que você já tem sobe o nível dele, até o 3." : " ");
+    mEstado->SetText("Os aprendizados agem sozinhos na luta, de tempos em tempos.");
 }
 
 void EscolhaDoAprendizado::OnProcessInput(const Uint8* keyState) {
@@ -359,10 +343,11 @@ void EscolhaDoAprendizado::OnUpdate(const float deltaTime) {
 
     DesenharPrevias();
 
-    // A simulacao com piloto joga o semestre inteiro sozinha: fica com a primeira carta.
+    // A simulacao com piloto joga o semestre inteiro sozinha: fica com a carta do rodizio (S10).
     const bool piloto = mGame->ConfiguracaoDaSimulacao().piloto != Simulacao::Piloto::Nenhum;
     if (piloto && mEscolhida < 0 && mTempo >= kEsperaNaSimulacao) {
-        mCursor = 0;
+        const Semestre::Andamento* a = mGame->SemestreEmCurso();
+        mCursor = std::max(0, Semestre::CartaDoPiloto(a ? a->Feitas() - 1 : 0, static_cast<int>(mCartas.size())));
         Aprender();
     }
 

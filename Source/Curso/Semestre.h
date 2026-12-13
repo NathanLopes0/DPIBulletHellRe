@@ -75,18 +75,14 @@ namespace Semestre {
     /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta.
     std::uint32_t SementeDaProva(std::uint32_t semente, int etapa);
 
-    /// A semente das cartas da escolha depois da prova 'etapa' (Aprendizados::Sortear): presa na do
-    /// semestre, como a de cada prova.
-    std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa);
-
-    /// A regra fixa do piloto da simulacao (requisitos-semestre.md, S10): em cada escolha, a primeira
-    /// carta - a da materia que acabou de passar, quando ela tem. O caderno dele depois de passar nas
-    /// 'aprovadas' primeiras provas do plano ('codigos': o codigo da materia de cada prova, na ordem),
-    /// no semestre de semente 'semente'. A ultima prova nao deixa escolha.
-    Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, std::uint32_t semente, int aprovadas);
-    /// E a regra do piloto para usar o overclock: segura o foco ate o clock encher
-    /// (Aprendizados::Overclock::kCargaCheia) e solta por este tempo (s), de novo e de novo.
-    constexpr float kFocoSoltoDoPiloto = 0.6f;
+    /// A regra fixa do piloto da simulacao (requisitos-semestre.md, S10): na escolha depois da prova
+    /// 'etapa' (0, 1, 2...), o rodizio - a primeira carta (a de tiro) depois da 1a prova, a segunda (a
+    /// de defesa) depois da 2a, a terceira (a de campo) depois da 3a, e de novo -, ou a ultima, quando
+    /// a materia tem menos. O indice dela entre as 'cartas' da escolha; -1 sem nenhuma.
+    int CartaDoPiloto(int etapa, int cartas);
+    /// O caderno do piloto depois de passar nas 'aprovadas' primeiras provas do plano ('codigos': o
+    /// codigo da materia de cada prova, na ordem). A ultima prova nao deixa escolha.
+    Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, int aprovadas);
 
     /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno.
     class Andamento {

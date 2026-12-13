@@ -7,28 +7,31 @@
 #include <algorithm>
 #include <cmath>
 #include <tuple>
-
-#include "../Regras/Variacao.h"
+#include <utility>
 
 namespace Aprendizados {
 
     const std::vector<Descricao>& Catalogo() {
         static const std::vector<Descricao> catalogo = {
             {Id::ArvoreDeBusca, "arvore", "INF213", "árvore de busca", "árvore", Tipo::Tiro,
-             "A Dúvida busca o professor como a chave desce na árvore.",
-             {"Uma Dúvida em cada três compara < ou > e vira, cada vez menos.",
-              "Todas as Dúvidas buscam.",
-              "Em cada comparação nasce o outro filho, que derruba o que achar."}},
+             "Uma Dúvida em cada duas busca o professor como a chave desce na árvore.",
+             "Em cada comparação, < ou >, ela vira para o lado dele, cada vez menos."},
             {Id::Overclock, "overclock", "INF250", "overclock", "overclock", Tipo::Movimento,
-             "Segure o foco para subir o clock; solte para arrancar.",
-             {"Quanto mais clock, mais longe e mais rápido o arranque.",
-              "No arranque, uma Dúvida a mais em cada borda do clock.",
-              "No primeiro ciclo do arranque, você atravessa os tiros."}},
+             "O clock sobe sozinho; em 8 GHz, você arranca.",
+             "De 1 a 8 GHz em 8 s. No arranque, 1,5 s mais rápido e uma Dúvida a mais em cada borda do clock."},
+            {Id::Agentes, "agentes", "INF420", "agentes", "agentes", Tipo::Tiro,
+             "Dois agentes voam com você e atiram sozinhos.",
+             "A cada 12 s, por 6 s. Cada um mira no professor e lança uma Dúvida a cada 0,4 s."},
+            {Id::Guardrails, "guardrails", "INF420", "guardrails", "guardrails", Tipo::Defesa,
+             "Os guardrails sobem em volta de você e barram tiros.",
+             "A cada 15 s, por 5 s. Barram até três tiros; barrados os três, caem antes da hora."},
+            {Id::Alucinacao, "alucinacao", "INF420", "alucinação", "alucinação", Tipo::Campo,
+             "O professor alucina: um em cada três tiros dele é falso.",
+             "A cada 12 s, por 2,5 s. O tiro falso passa por você sem acertar."},
             {Id::Snapshot, "snapshot", "INF451", "snapshot", "snapshot", Tipo::Defesa,
              "A cada 5 s sem levar tiro, a VM guarda onde você está.",
-             {"O acerto é desfeito: você volta ao snapshot, sem perder nota.",
-              "A VM tira outro snapshot em 8 s, e não em 12.",
-              "Ao restaurar, um reboot apaga os tiros em volta do snapshot."}},
+             "O acerto é desfeito: você volta ao snapshot sem perder nota, e o reboot apaga os tiros em "
+             "volta. Outro em 8 s."},
         };
         return catalogo;
     }
@@ -40,11 +43,12 @@ namespace Aprendizados {
         return Catalogo().front();
     }
 
-    std::optional<Id> DaMateria(const std::string& codigo) {
+    std::vector<Id> DaMateria(const std::string& codigo) {
+        std::vector<Id> daMateria;
         for (const Descricao& d : Catalogo()) {
-            if (d.materia == codigo) return d.id;
+            if (d.materia == codigo) daMateria.push_back(d.id);
         }
-        return std::nullopt;
+        return daMateria;
     }
 
     std::optional<Id> DaChave(const std::string& chave) {
@@ -66,67 +70,74 @@ namespace Aprendizados {
 
     // ---- O caderno ----
 
-    int Caderno::Nivel(const Id id) const {
-        for (const auto& [quem, nivel] : mItens) {
-            if (quem == id) return nivel;
-        }
-        return 0;
+    bool Caderno::Tem(const Id id) const {
+        return std::find(mItens.begin(), mItens.end(), id) != mItens.end();
     }
 
-    int Caderno::Aprender(const Id id) {
-        for (auto& [quem, nivel] : mItens) {
-            if (quem != id) continue;
-            nivel = std::min(kNivelMaximo, nivel + 1);
-            return nivel;
+    bool Caderno::Aprender(const Id id) {
+        if (Tem(id)) return false;
+        mItens.push_back(id);
+        return true;
+    }
+
+    std::string Chaves(const Caderno& caderno) {
+        std::string chaves;
+        for (const Id id : caderno.Itens()) {
+            if (!chaves.empty()) chaves += ",";
+            chaves += Da(id).chave;
         }
-        mItens.emplace_back(id, 1);
-        return 1;
+        return chaves;
+    }
+
+    Caderno LerChaves(const std::string& chaves, std::vector<std::string>* desconhecidas) {
+        Caderno caderno;
+        for (size_t de = 0; de < chaves.size();) {
+            const size_t ate = std::min(chaves.find(',', de), chaves.size());
+            const std::string chave = chaves.substr(de, ate - de);
+            if (const auto id = DaChave(chave)) caderno.Aprender(*id);
+            else if (!chave.empty() && desconhecidas) desconhecidas->push_back(chave);
+            de = ate + 1;
+        }
+        return caderno;
     }
 
     // ---- As cartas ----
 
-    std::vector<Carta> Sortear(const Caderno& caderno, const std::string& materia, const std::uint32_t semente) {
-        std::vector<Carta> cartas;
-        std::vector<Id> livres;
-        for (const Descricao& d : Catalogo()) {
-            if (!caderno.NoMaximo(d.id)) livres.push_back(d.id);
-        }
-
-        // A da materia que acabou de ser aprovada vem primeiro: o jogo dele ganha um conceito dela.
-        if (const std::optional<Id> propria = DaMateria(materia); propria && !caderno.NoMaximo(*propria)) {
-            cartas.push_back({*propria, caderno.Nivel(*propria) + 1, true});
-            livres.erase(std::remove(livres.begin(), livres.end(), *propria), livres.end());
-        }
-
-        // As outras, sorteadas; entre elas, primeiro as de um tipo que ainda nao saiu.
-        Variacao::Sorteio sorteio(semente);
-        sorteio.Embaralhar(livres);
-        while (static_cast<int>(cartas.size()) < kCartas && !livres.empty()) {
-            auto novo = std::find_if(livres.begin(), livres.end(), [&cartas](const Id id) {
-                return std::none_of(cartas.begin(), cartas.end(),
-                                    [id](const Carta& c) { return Da(c.id).tipo == Da(id).tipo; });
-            });
-            if (novo == livres.end()) novo = livres.begin();
-            cartas.push_back({*novo, caderno.Nivel(*novo) + 1, false});
-            livres.erase(novo);
+    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia) {
+        std::vector<Id> cartas;
+        for (const Id id : DaMateria(materia)) {
+            if (!caderno.Tem(id) && static_cast<int>(cartas.size()) < kCartas) cartas.push_back(id);
         }
         return cartas;
     }
 
-    // ---- O overclock ----
+    // ---- O ritmo ----
 
-    float Overclock::Clock(const float segurado) {
-        const float u = std::clamp(segurado / kCargaCheia, 0.0f, 1.0f);
-        return kClockMinimo + (kClockMaximo - kClockMinimo) * u;
+    Recarga Enchendo(const float de, const float ate, const float t) {
+        if (ate <= de) return {false, t >= ate ? 1.0f : 0.0f};
+        return {false, std::clamp((t - de) / (ate - de), 0.0f, 1.0f)};
     }
 
-    Overclock::Arranque Overclock::DoClock(const float clock) {
-        const float u = std::clamp((clock - kClockMinimo) / (kClockMaximo - kClockMinimo), 0.0f, 1.0f);
-        return {0.18f + 0.32f * u, 1.6f + 1.2f * u};
+    int Ritmo::Vezes(const float t) const {
+        if (t < primeiro || periodo <= 0.0f) return t < primeiro ? 0 : 1;
+        return 1 + static_cast<int>(std::floor((t - primeiro) / periodo));
     }
 
-    float Overclock::EntreBordas(const float clock) {
-        return 0.5f / std::max(kClockMinimo, clock);
+    float Ritmo::Comeco(const int n) const {
+        return primeiro + periodo * static_cast<float>(std::max(0, n));
+    }
+
+    bool Ritmo::Agindo(const float t) const {
+        const int n = Vezes(t);
+        return n > 0 && t < Comeco(n - 1) + duracao;
+    }
+
+    Recarga Ritmo::EmT(const float t) const {
+        const int n = Vezes(t);
+        if (n == 0) return Enchendo(0.0f, primeiro, t);
+        const float comeco = Comeco(n - 1);
+        if (t < comeco + duracao) return {true, std::clamp(1.0f - (t - comeco) / duracao, 0.0f, 1.0f)};
+        return Enchendo(comeco + duracao, Comeco(n), t);
     }
 
     // ---- A arvore de busca ----
@@ -135,9 +146,8 @@ namespace Aprendizados {
         return kAlcance * std::pow(0.5f, static_cast<float>(std::max(0, k) + 1));
     }
 
-    bool ArvoreDeBusca::Busca(const int nivel, const int n) {
-        if (nivel >= 2) return true;
-        return nivel == 1 && n % 3 == 0;
+    bool ArvoreDeBusca::Busca(const int n) {
+        return n >= 0 && n % 2 == 0;
     }
 
     int ArvoreDeBusca::Comparar(const float x, const float alvo) {
@@ -152,10 +162,54 @@ namespace Aprendizados {
         return v;
     }
 
-    // ---- O snapshot ----
+    // ---- O overclock ----
 
-    float Snapshot::Espera(const int nivel) {
-        return nivel >= 2 ? 8.0f : 12.0f;
+    float Overclock::Clock(const float t) {
+        const Recarga r = kRitmo.EmT(t);
+        if (r.agindo) return kClockMaximo;
+        return kClockMinimo + (kClockMaximo - kClockMinimo) * r.cheia;
+    }
+
+    // ---- Os agentes ----
+
+    Vector2 Agentes::Lugar(const int k, const float t) {
+        const float lado = (k % 2 == 0) ? -1.0f : 1.0f;
+        const float fase = static_cast<float>(k) * Math::Pi;
+        return Vector2(lado * kAoLado + 4.0f * std::sin(t * 2.1f + fase), -14.0f + 6.0f * std::sin(t * 3.3f + fase));
+    }
+
+    float Agentes::Tamanho(const float t, const float duracao) {
+        const float nascer = std::clamp(t / kNascer, 0.0f, 1.0f);
+        const float sair = std::clamp((duracao - t) / kNascer, 0.0f, 1.0f);
+        return std::min(nascer, sair);
+    }
+
+    int Agentes::Pensando(const float desde) {
+        return std::clamp(static_cast<int>(std::floor(desde / kEntreTiros * 4.0f)), 0, 3);
+    }
+
+    // ---- Os guardrails ----
+
+    bool Guardrails::Encosta(const Vector2 centro, const Vector2 onde, const float raio) {
+        const float alcance = kRaio + std::max(0.0f, raio);
+        return (onde - centro).LengthSq() <= alcance * alcance;
+    }
+
+    int Guardrails::Trecho(const Vector2 centro, const Vector2 onde) {
+        float a = std::atan2(onde.y - centro.y, onde.x - centro.x);
+        if (a < 0.0f) a += Math::TwoPi;
+        const int k = static_cast<int>(std::floor(a / (Math::TwoPi / static_cast<float>(kTrechos))));
+        return std::clamp(k, 0, kTrechos - 1);
+    }
+
+    // ---- A alucinacao ----
+
+    bool Alucinacao::Falso(const int n) {
+        return n >= 0 && n % 3 == 0;
+    }
+
+    float Alucinacao::Desdobrado(const float t) {
+        return std::clamp(t / kDesdobrar, 0.0f, 1.0f);
     }
 
     // ---- A previa ----
@@ -249,71 +303,7 @@ namespace Aprendizados {
             return {nos.back().x, nos.back().y};
         }
 
-        Quadro PreviaDoOverclock(const int nivel, const float t) {
-            Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
-            constexpr float kDe = 0.28f;
-            constexpr float kAte = 0.74f;
-            constexpr float kY = 0.78f;
-            constexpr float kCarga = 1.5f;
-            constexpr float kFimDoArranque = 2.1f;
-
-            const float clock = Overclock::Clock(std::min(t, kCarga) / kCarga * Overclock::kCargaCheia);
-            const float u = Fase(t, kCarga, kFimDoArranque);
-            const float x = kDe + (kAte - kDe) * (1.0f - (1.0f - u) * (1.0f - u));
-
-            // A coluna de tiros cai onde o aluno estava: o arranque sai dela.
-            for (int k = 0; k < 3; ++k) {
-                const float y = 0.2f + (t - 0.6f - 0.2f * static_cast<float>(k)) * 0.55f;
-                if (y > 0.2f && y < 0.98f) q.pontos.push_back({Marca::TiroDoProfessor, kDe, y});
-            }
-            // O nivel 3 atravessa o tiro que cruza o caminho.
-            if (nivel >= 3) {
-                const float y = 0.2f + (t - 0.6f) * 0.55f;
-                if (y > 0.2f && y < 0.98f) q.pontos.push_back({Marca::TiroDoProfessor, 0.5f, y});
-            }
-
-            if (t < kCarga) {
-                // Focado: a onda quadrada embaixo dele acelera, com o mostrador.
-                OndaQuadrada(q, x - 0.1f, x + 0.1f, kY + 0.1f, clock / 2.0f, 0.035f);
-                q.rotulos.push_back({std::to_string(static_cast<int>(std::lround(clock))) + " GHz", x + 0.2f, kY + 0.1f});
-                q.legenda = "segure o foco: o clock sobe até 8 GHz";
-            } else if (t < kFimDoArranque + 0.25f) {
-                // O arranque: o rastro e a propria onda, e o ar treme em cima dele.
-                if (x - kDe > 0.02f) OndaQuadrada(q, kDe, x, kY, (x - kDe) * 18.0f, 0.03f);
-                for (int k = -1; k <= 1; ++k) {
-                    const float bx = x + 0.025f * static_cast<float>(k);
-                    const float onda = 0.006f * std::sin(t * 30.0f + static_cast<float>(k));
-                    Tracar(q, Marca::Efeito, bx + onda, kY - 0.05f, bx - onda, kY - 0.09f);
-                }
-                if (nivel >= 2) {
-                    // Uma Duvida em cada borda: as que ja sairam do rastro sobem.
-                    for (int b = 1; b <= 5; ++b) {
-                        const float ub = static_cast<float>(b) / 6.0f;
-                        const float tb = kCarga + (1.0f - std::sqrt(1.0f - ub)) * (kFimDoArranque - kCarga);
-                        if (t < tb) continue;
-                        const float y = kY - (t - tb) * 1.6f;
-                        if (y > 0.05f) q.pontos.push_back({Marca::Duvida, kDe + (kAte - kDe) * ub, y});
-                    }
-                }
-                if (nivel >= 3) {
-                    // O rastro vira copias dele em fila, como as instrucoes no pipeline.
-                    for (int k = 1; k <= 3; ++k) {
-                        const float xc = x - 0.07f * static_cast<float>(k);
-                        if (xc > kDe) q.pontos.push_back({Marca::Apagado, xc, kY});
-                    }
-                }
-                q.legenda = nivel >= 3   ? "solte: o primeiro ciclo atravessa os tiros"
-                            : nivel == 2 ? "solte: uma Dúvida em cada borda do clock"
-                                         : "solte: o arranque";
-            } else {
-                q.legenda = "mais clock, mais longe";
-            }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            return q;
-        }
-
-        Quadro PreviaDaArvore(const int nivel, const float t) {
+        Quadro PreviaDaArvore(const float t) {
             Quadro q;
             constexpr float kProfessor = 0.7f;
             q.pontos.push_back({Marca::Professor, kProfessor, 0.14f});
@@ -323,11 +313,11 @@ namespace Aprendizados {
 
             const std::vector<NoDaBusca> caminho = CaminhoDaBusca(kAlunoX, kAlunoY - 0.04f, kProfessor);
             constexpr float kVoo = 0.75f;   // s do aluno ao professor
-            for (int n = 0; n < 3; ++n) {
+            for (int n = 0; n < 4; ++n) {
                 const float desde = 0.15f + 0.7f * static_cast<float>(n);
                 const float u = (t - desde) / kVoo;
                 if (u < 0.0f) continue;
-                if (!ArvoreDeBusca::Busca(nivel, n)) {
+                if (!ArvoreDeBusca::Busca(n)) {
                     // A que nao busca sobe reto, como sempre.
                     const float y = kAlunoY - 0.04f - u * 0.8f;
                     if (y > 0.04f) q.pontos.push_back({Marca::Duvida, kAlunoX, y});
@@ -344,31 +334,229 @@ namespace Aprendizados {
                     Tracar(q, Marca::Efeito, caminho[i].x, caminho[i].y, x1, y1);
                 }
                 if (u <= 1.0f) q.pontos.push_back({Marca::Duvida, x, y});
-
-                // O nivel 3: o outro filho sai das primeiras comparacoes para o outro lado.
-                if (nivel >= 3) {
-                    for (int k = 0; k < ArvoreDeBusca::kPassosComOutroFilho && k < static_cast<int>(ultimo); ++k) {
-                        const NoDaBusca& no = caminho[static_cast<size_t>(k)];
-                        const float uk = static_cast<float>(k) / static_cast<float>(caminho.size() - 1);
-                        const float s = (u - uk) * kVoo;
-                        const Vector2 r = ArvoreDeBusca::Rumo(k, -no.sinal);
-                        const float fx = no.x + r.x * s * 0.6f;
-                        const float fy = no.y + r.y * s * 0.6f;
-                        if (fx > 0.02f && fx < 0.98f && fy > 0.04f) q.pontos.push_back({Marca::Duvida, fx, fy});
-                    }
-                }
             }
-            // O tiro do professor que o outro filho derruba, no nivel 3.
-            if (nivel >= 3 && t < 0.15f + kVoo * 0.45f) q.pontos.push_back({Marca::TiroDoProfessor, 0.2f, 0.62f});
-
-            q.legenda = t < 0.9f     ? "a Dúvida compara < ou > e vira"
-                        : nivel >= 3 ? "o outro filho derruba o que achar"
-                        : nivel == 2 ? "todas buscam: a árvore cresce"
-                                     : "uma em cada três busca";
+            q.legenda = t < 0.9f ? "a Dúvida compara < ou > e vira" : "uma em cada duas busca o professor";
             return q;
         }
 
-        Quadro PreviaDoSnapshot(const int nivel, const float t) {
+        Quadro PreviaDoOverclock(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
+            constexpr float kDe = 0.28f;
+            constexpr float kAte = 0.74f;
+            constexpr float kY = 0.78f;
+            // Os 8 s da subida e o 1,5 s do arranque, apertados no ciclo da previa.
+            constexpr float kCarga = 1.6f;
+            constexpr float kFimDoArranque = 2.4f;
+
+            const float u = Fase(t, kCarga, kFimDoArranque);
+            const float x = kDe + (kAte - kDe) * (1.0f - (1.0f - u) * (1.0f - u));
+            // Na subida o aluno anda devagar no lugar; no arranque, dispara para o outro lado.
+            const float xAgora = t < kCarga ? kDe + 0.02f * std::sin(t * 4.0f) : x;
+
+            // A coluna de tiros cai onde o aluno estava: o arranque sai dela.
+            for (int k = 0; k < 3; ++k) {
+                const float y = 0.2f + (t - 0.9f - 0.2f * static_cast<float>(k)) * 0.55f;
+                if (y > 0.2f && y < 0.98f) q.pontos.push_back({Marca::TiroDoProfessor, kDe, y});
+            }
+
+            if (t < kCarga) {
+                // A onda quadrada embaixo dele acelera com o clock, e o mostrador diz quanto.
+                const float clock = Overclock::kClockMinimo +
+                                    (Overclock::kClockMaximo - Overclock::kClockMinimo) * (t / kCarga);
+                OndaQuadrada(q, xAgora - 0.1f, xAgora + 0.1f, kY + 0.1f, clock / 2.0f, 0.035f);
+                q.rotulos.push_back({std::to_string(static_cast<int>(std::floor(clock))) + " GHz", xAgora + 0.2f, kY + 0.1f});
+                q.legenda = "o clock sobe sozinho, até 8 GHz";
+            } else if (t < kFimDoArranque) {
+                // O arranque: o rastro e a propria onda, e o ar treme em cima dele.
+                if (x - kDe > 0.02f) OndaQuadrada(q, kDe, x, kY, (x - kDe) * 18.0f, 0.03f);
+                for (int k = -1; k <= 1; ++k) {
+                    const float bx = x + 0.025f * static_cast<float>(k);
+                    const float onda = 0.006f * std::sin(t * 30.0f + static_cast<float>(k));
+                    Tracar(q, Marca::Efeito, bx + onda, kY - 0.05f, bx - onda, kY - 0.09f);
+                }
+                q.rotulos.push_back({"8 GHz", x, kY + 0.12f});
+                q.legenda = "em 8 GHz, arranca e solta Dúvidas";
+            } else {
+                OndaQuadrada(q, kAte - 0.1f, kAte + 0.1f, kY + 0.1f, 0.5f, 0.035f);
+                q.rotulos.push_back({"1 GHz", kAte, kY + 0.17f});
+                q.legenda = "e volta a 1 GHz";
+            }
+            // Uma Duvida em cada borda do arranque: as que ja sairam do rastro sobem.
+            for (int b = 1; b <= 5; ++b) {
+                const float ub = static_cast<float>(b) / 6.0f;
+                const float tb = kCarga + (1.0f - std::sqrt(1.0f - ub)) * (kFimDoArranque - kCarga);
+                if (t < tb) continue;
+                const float y = kY - (t - tb) * 1.6f;
+                if (y > 0.05f) q.pontos.push_back({Marca::Duvida, kDe + (kAte - kDe) * ub, y});
+            }
+            q.pontos.push_back({Marca::Aluno, xAgora, kY});
+            return q;
+        }
+
+        Quadro PreviaDosAgentes(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.64f;
+            constexpr float kProfY = 0.14f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kAlunoX = 0.44f;
+            constexpr float kAlunoY = 0.82f;
+            q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
+
+            // A vez dos agentes, apertada no ciclo: nascem, voam com ele, atiram e somem.
+            constexpr float kNascem = 0.35f;
+            constexpr float kSomem = 2.85f;
+            constexpr float kEntreTiros = 0.36f;
+            constexpr float kVoo = 0.5f;
+            const float vida = t - kNascem;
+            const float tamanho = Agentes::Tamanho(vida, kSomem - kNascem);
+            for (int k = 0; k < Agentes::kQuantos; ++k) {
+                const float lado = (k == 0) ? -1.0f : 1.0f;
+                const float ax = kAlunoX + lado * 0.13f + 0.008f * std::sin(t * 2.1f + static_cast<float>(k) * 3.1f);
+                const float ay = kAlunoY - 0.05f + 0.012f * std::sin(t * 3.3f + static_cast<float>(k) * 3.1f);
+                if (vida >= 0.0f && t < kSomem) {
+                    // O agente: o losango do token, crescendo ao nascer e encolhendo ao sair, e o fio
+                    // fino ate o professor.
+                    Circulo(q, Marca::Efeito, ax, ay, 0.03f * tamanho, 8);
+                    q.pontos.push_back({Marca::Efeito, ax, ay});
+                    Tracar(q, Marca::Apagado, ax, ay, kProfX, kProfY + 0.04f);
+                    // Pensa (...) e atira.
+                    const float desde = std::fmod(vida + 0.13f * static_cast<float>(k), kEntreTiros);
+                    const int pontos = std::clamp(static_cast<int>(desde / kEntreTiros * 4.0f), 0, 3);
+                    if (pontos > 0) q.rotulos.push_back({std::string(static_cast<size_t>(pontos), '.'), ax, ay - 0.07f});
+                }
+                // As Duvidas de cada um, voando ate o professor.
+                for (int n = 0; n < 8; ++n) {
+                    const float sai = kNascem + kEntreTiros * static_cast<float>(n + 1) - 0.13f * static_cast<float>(k);
+                    if (sai >= kSomem || t < sai) continue;
+                    const float u = (t - sai) / kVoo;
+                    if (u >= 1.0f) continue;
+                    q.pontos.push_back({Marca::Duvida, ax + (kProfX - ax) * u, ay + (kProfY + 0.04f - ay) * u});
+                }
+            }
+            q.legenda = t < kNascem ? "a cada 12 s, dois agentes nascem"
+                        : t < 1.3f  ? "eles voam com você por 6 s"
+                        : t < kSomem ? "cada um mira no professor e atira"
+                                     : "e voltam daqui a 12 s";
+            return q;
+        }
+
+        Quadro PreviaDosGuardrails(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
+            constexpr float kAlunoX = 0.5f;
+            constexpr float kAlunoY = 0.78f;
+            constexpr float kRaio = 0.12f;
+            constexpr float kSobe = 0.25f;
+            // Os tres tiros chegam na grade nestes tempos, cada um de um lado.
+            constexpr float kChegam[Guardrails::kBarreiras] = {0.8f, 1.35f, 1.9f};
+            constexpr float kDe[Guardrails::kBarreiras] = {-0.75f, 0.0f, 0.75f};   // o angulo, do alto
+            constexpr float kCai = 0.3f;
+
+            int barrados = 0;
+            for (int k = 0; k < Guardrails::kBarreiras; ++k) {
+                const float a = kDe[k] - Math::Pi / 2.0f;
+                const float dx = std::cos(a);
+                const float dy = std::sin(a);
+                const float bate = kRaio + 0.015f;
+                const float falta = kChegam[k] - t;
+                if (falta > 0.0f) {
+                    // O tiro vindo: do alto, na direcao do aluno.
+                    const float d = bate + falta * 0.6f;
+                    const float x = kAlunoX + dx * d;
+                    const float y = kAlunoY + dy * d;
+                    if (y > 0.2f && x > 0.02f && x < 0.98f) q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+                    continue;
+                }
+                ++barrados;
+                // O trecho que barra acende, e sai o carimbo.
+                if (-falta < 0.3f) {
+                    const float a0 = a - 0.3f;
+                    const float a1 = a + 0.3f;
+                    Tracar(q, Marca::Aluno, kAlunoX + std::cos(a0) * kRaio, kAlunoY + std::sin(a0) * kRaio,
+                           kAlunoX + std::cos(a1) * kRaio, kAlunoY + std::sin(a1) * kRaio);
+                }
+                if (-falta < 0.45f) q.rotulos.push_back({"bloqueado", kAlunoX + dx * 0.2f, kAlunoY + dy * 0.2f - 0.03f});
+            }
+
+            // A grade: sobe, e cai depois do terceiro.
+            const float caiu = Fase(t, kChegam[Guardrails::kBarreiras - 1], kChegam[Guardrails::kBarreiras - 1] + kCai);
+            const float altura = Fase(t, 0.1f, 0.1f + kSobe) * (1.0f - caiu);
+            if (altura > 0.0f) {
+                const float r = kRaio * (0.7f + 0.3f * altura);
+                Circulo(q, Marca::Efeito, kAlunoX, kAlunoY, r, 20);
+                Circulo(q, Marca::Efeito, kAlunoX, kAlunoY, r - 0.016f, 20);
+                for (int p = 0; p < 10; ++p) {
+                    const float a = Math::TwoPi * static_cast<float>(p) / 10.0f;
+                    Tracar(q, Marca::Efeito, kAlunoX + std::cos(a) * (r - 0.024f), kAlunoY + std::sin(a) * (r - 0.024f),
+                           kAlunoX + std::cos(a) * (r + 0.008f), kAlunoY + std::sin(a) * (r + 0.008f));
+                }
+                // O contador: tres contas na faixa, no alto da grade, como na luta; cada tiro barrado
+                // apaga uma, que fica um traco cinza.
+                for (int k = 0; k < Guardrails::kBarreiras; ++k) {
+                    const float a = -Math::Pi / 2.0f + 0.35f * static_cast<float>(k - 1);
+                    const float x = kAlunoX + std::cos(a) * (r - 0.008f);
+                    const float y = kAlunoY + std::sin(a) * (r - 0.008f);
+                    if (k < Guardrails::kBarreiras - barrados) {
+                        q.pontos.push_back({Marca::Efeito, x, y});
+                    } else {
+                        Tracar(q, Marca::Apagado, x - 0.014f, y, x + 0.014f, y);
+                    }
+                }
+            }
+            q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
+            q.legenda = t < 0.5f   ? "a cada 15 s, os guardrails sobem"
+                        : t < 1.95f ? "e barram até três tiros"
+                                    : "barrados os três, caem antes da hora";
+            return q;
+        }
+
+        Quadro PreviaDaAlucinacao(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.5f;
+            constexpr float kProfY = 0.14f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kAlunoX = 0.5f;
+            constexpr float kAlunoY = 0.82f;
+            // A alucinacao, apertada no ciclo.
+            constexpr float kComeca = 0.45f;
+            constexpr float kAcaba = 2.6f;
+            if (t >= kComeca && t < kComeca + 0.6f) q.rotulos.push_back({"alucinação", kProfX, kProfY - 0.08f});
+
+            // Seis tiros em leque; os que vao no aluno sao os falsos: um em cada tres.
+            constexpr float kRapidez = 0.5f;
+            for (int n = 0; n < 6; ++n) {
+                const float sai = 0.15f + 0.3f * static_cast<float>(n);
+                if (t < sai) continue;
+                const bool falso = Alucinacao::Falso(n) && sai + 0.6f >= kComeca && sai < kAcaba;
+                const float rumoX = falso ? (kAlunoX - kProfX) : (n % 3 == 1 ? -0.32f : 0.32f);
+                const float rumoY = kAlunoY - kProfY;
+                const float norma = std::hypot(rumoX, rumoY);
+                const float d = (t - sai) * kRapidez;
+                const float x = kProfX + rumoX / norma * d;
+                const float y = kProfY + 0.05f + rumoY / norma * d;
+                if (y > 0.98f || x < 0.02f || x > 0.98f) continue;
+                if (!falso || t < kComeca) {
+                    q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+                    continue;
+                }
+                // O falso treme e se desdobra em duas copias fantasmas, com um '?'.
+                const float desdobra = 0.03f * Alucinacao::Desdobrado((t - std::max(sai, kComeca)) / 0.6f);
+                const float treme = 0.004f * std::sin(t * 60.0f + static_cast<float>(n));
+                q.pontos.push_back({Marca::TiroDoProfessor, x + treme, y});
+                q.pontos.push_back({Marca::Apagado, x - desdobra, y - 0.01f});
+                q.pontos.push_back({Marca::Apagado, x + desdobra, y - 0.01f});
+                q.rotulos.push_back({"?", x + 0.04f, y - 0.04f});
+            }
+            q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
+            if (q.rotulos.size() > static_cast<size_t>(kRotulos)) q.rotulos.resize(static_cast<size_t>(kRotulos));
+            q.legenda = t < kComeca ? "a cada 12 s, o professor alucina"
+                        : t < 1.6f  ? "um em cada três tiros dele é falso"
+                                    : "o falso passa por você sem acertar";
+            return q;
+        }
+
+        Quadro PreviaDoSnapshot(const float t) {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
             // O aluno anda da esquerda para a direita; o snapshot fica onde ele estava aos 0,35 s.
@@ -397,17 +585,15 @@ namespace Aprendizados {
                 const float y = hy - (kAcerto - t) * 0.5f;
                 if (y > 0.2f) q.pontos.push_back({Marca::TiroDoProfessor, hx, y});
             }
-            // No nivel 3, os tiros que chegam perto do snapshot e o reboot apaga.
+            // Os tiros que chegam perto do snapshot, e o reboot apaga.
             const float reboot = Fase(t, kChegou, kChegou + 0.3f);
-            if (nivel >= 3) {
-                for (const auto& [dx, dy] : {std::pair<float, float>{0.09f, -0.05f}, {-0.08f, -0.07f}}) {
-                    const float raio = std::hypot(dx, dy);
-                    if (reboot * 0.13f >= raio) continue;
-                    const float y = sy + dy + std::max(0.0f, t - 0.8f) * 0.04f;
-                    if (t > 0.8f) q.pontos.push_back({Marca::TiroDoProfessor, sx + dx, y});
-                }
-                if (reboot > 0.0f && reboot < 1.0f) Circulo(q, Marca::Efeito, sx, sy, 0.13f * reboot, 16);
+            for (const auto& [dx, dy] : {std::pair<float, float>{0.09f, -0.05f}, {-0.08f, -0.07f}}) {
+                const float raio = std::hypot(dx, dy);
+                if (reboot * 0.13f >= raio) continue;
+                const float y = sy + dy + std::max(0.0f, t - 0.8f) * 0.04f;
+                if (t > 0.8f) q.pontos.push_back({Marca::TiroDoProfessor, sx + dx, y});
             }
+            if (reboot > 0.0f && reboot < 1.0f) Circulo(q, Marca::Efeito, sx, sy, 0.13f * reboot, 16);
 
             // A janela da VM, com o aluno em contorno dentro, enquanto o snapshot existe. Restaurando,
             // a barra de titulo enche, como a de progresso, e o titulo diz quanto - como na batalha.
@@ -436,46 +622,24 @@ namespace Aprendizados {
             }
             q.pontos.push_back({Marca::Aluno, ax, ay});
 
-            q.legenda = t < kTirou   ? "5 s sem levar tiro: a VM tira um snapshot"
-                        : t < kAcerto ? "o snapshot fica onde você estava"
-                        : t < kChegou ? "o acerto é desfeito: de volta, sem perder nota"
-                        : nivel >= 3  ? "reboot: os tiros em volta somem"
-                        : nivel == 2  ? "outro snapshot em 8 s"
-                                      : "outro snapshot em 12 s";
+            q.legenda = t < kTirou             ? "5 s sem levar tiro: a VM tira um snapshot"
+                        : t < kAcerto          ? "o snapshot fica onde você estava"
+                        : t < kChegou          ? "o acerto é desfeito: de volta, sem perder nota"
+                        : t < kChegou + 0.8f   ? "reboot: os tiros em volta somem"
+                                               : "outro snapshot em 8 s";
             return q;
         }
     }
 
-    std::string Chaves(const Caderno& caderno) {
-        std::string chaves;
-        for (const auto& [id, nivel] : caderno.Itens()) {
-            for (int k = 0; k < nivel; ++k) {
-                if (!chaves.empty()) chaves += ",";
-                chaves += Da(id).chave;
-            }
-        }
-        return chaves;
-    }
-
-    Caderno LerChaves(const std::string& chaves, std::vector<std::string>* desconhecidas) {
-        Caderno caderno;
-        for (size_t de = 0; de < chaves.size();) {
-            const size_t ate = std::min(chaves.find(',', de), chaves.size());
-            const std::string chave = chaves.substr(de, ate - de);
-            if (const auto id = DaChave(chave)) caderno.Aprender(*id);
-            else if (!chave.empty() && desconhecidas) desconhecidas->push_back(chave);
-            de = ate + 1;
-        }
-        return caderno;
-    }
-
-    Quadro Previa(const Id id, const int nivel, const float tempo) {
+    Quadro Previa(const Id id, const float tempo) {
         const float t = std::fmod(std::max(0.0f, tempo), kCicloDaPrevia);
-        const int n = std::clamp(nivel, 1, kNivelMaximo);
         switch (id) {
-            case Id::Overclock:     return PreviaDoOverclock(n, t);
-            case Id::ArvoreDeBusca: return PreviaDaArvore(n, t);
-            case Id::Snapshot:      return PreviaDoSnapshot(n, t);
+            case Id::ArvoreDeBusca: return PreviaDaArvore(t);
+            case Id::Overclock:     return PreviaDoOverclock(t);
+            case Id::Agentes:       return PreviaDosAgentes(t);
+            case Id::Guardrails:    return PreviaDosGuardrails(t);
+            case Id::Alucinacao:    return PreviaDaAlucinacao(t);
+            case Id::Snapshot:      return PreviaDoSnapshot(t);
         }
         return {};
     }

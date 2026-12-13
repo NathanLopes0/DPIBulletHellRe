@@ -1,0 +1,178 @@
+//
+// O que os poderes do aluno dividem na luta (Campo.h).
+//
+
+#include "Campo.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "../Battle.h"
+#include "../ProjectileManager.h"
+#include "../../TextoDeCena.h"
+#include "../../../Actors/Actor.h"
+#include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Teachers/Boss.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Interface/Hud.h"
+#include "../../../Motor/AudioSystem.h"
+#include "../../../Motor/Game.h"
+
+namespace PoderesDoAluno {
+
+    Campo::Campo(Battle& b, Player& a, const int ordem) : batalha(b), aluno(a), mOrdem(ordem) {
+        auto efeitos = std::make_unique<Actor>(&b);
+        mLinhas = efeitos->AddComponent<DrawLinhasComponent>(ordem);
+        b.AddActor(std::move(efeitos));
+    }
+
+    Vector2 Campo::Centro() const {
+        const auto* c = aluno.GetComponent<CircleColliderComponent>();
+        return c ? c->GetCenter() : aluno.GetPosition();
+    }
+
+    SDL_Color Campo::Cor(const Uint8 alfa) {
+        const Hud::Rgb c = Hud::CorDoAluno(0);
+        return SDL_Color{c.r, c.g, c.b, alfa};
+    }
+
+    DrawTextComponent* Campo::Texto(const int tamanho, const int largura) const {
+        DrawTextComponent* t =
+            CriarTexto(batalha, batalha.FonteDoPlacar(), " ", Vector2::Zero, tamanho, largura, tamanho + 8, mOrdem + 2);
+        t->SetIsVisible(false);
+        return t;
+    }
+
+    std::vector<BossProjectile*> Campo::TirosSoltos() const {
+        std::vector<BossProjectile*> soltos;
+        if (ProjectileManager* gerente = batalha.GerenteDeProjeteis()) {
+            for (const auto& p : gerente->GetBossProjectiles()) {
+                if (!p || p->GetState() != ActorState::Active) continue;
+                if (!p->Posto().empty() || p->Enfeite() || p->Abrigo() || p->Falso()) continue;
+                soltos.push_back(p.get());
+            }
+        }
+        return soltos;
+    }
+
+    Boss* Campo::ProfessorMaisPerto(const Vector2 onde) const {
+        Boss* melhor = nullptr;
+        float perto = 0.0f;
+        for (Boss* corpo : batalha.Corpos()) {
+            if (!corpo || corpo->GetState() != ActorState::Active) continue;
+            const float d = (corpo->GetPosition() - onde).LengthSq();
+            if (!melhor || d < perto) {
+                melhor = corpo;
+                perto = d;
+            }
+        }
+        return melhor;
+    }
+
+    void Campo::Tocar(const std::string& som, const int volume) const {
+        auto* audio = batalha.GetGame() ? batalha.GetGame()->GetAudio() : nullptr;
+        if (!audio) return;
+        const auto toque = audio->PlaySound(som, false);
+        if (volume >= 0) audio->SetSoundVolume(toque, volume);
+    }
+
+    // ---- O carimbo ----
+
+    Carimbo::Carimbo(const Campo& campo) : mTexto(campo.Texto(18, 160)) {}
+
+    void Carimbo::Bater(const std::string& texto, const Vector2 onde, const SDL_Color cor) {
+        mTexto->SetText(texto);
+        mTexto->SetColor(ParaVector3(cor));
+        mTexto->SetIsVisible(true);
+        mOnde = onde;
+        mIdade = 0.0f;
+        mTexto->GetOwner()->SetPosition(onde);
+    }
+
+    void Carimbo::Andar(const float deltaTime) {
+        if (mIdade < 0.0f) return;
+        mIdade += deltaTime;
+        if (mIdade >= kVida) {
+            mIdade = -1.0f;
+            mTexto->SetIsVisible(false);
+            return;
+        }
+        // Pula: sobe depressa, quica de leve e para.
+        const float u = mIdade / kVida;
+        const float pulo = 22.0f * (1.0f - (1.0f - u) * (1.0f - u)) + 6.0f * Math::Sin(Math::Pi * std::min(1.0f, u * 3.0f));
+        mTexto->GetOwner()->SetPosition(mOnde - Vector2(0.0f, pulo));
+    }
+
+    // ---- Os poderes ----
+
+    std::unique_ptr<Poder> Criar(const Aprendizados::Id id, Campo& campo) {
+        switch (id) {
+            case Aprendizados::Id::ArvoreDeBusca: return CriarArvoreDeBusca(campo);
+            case Aprendizados::Id::Overclock:     return CriarOverclock(campo);
+            case Aprendizados::Id::Agentes:       return CriarAgentes(campo);
+            case Aprendizados::Id::Guardrails:    return CriarGuardrails(campo);
+            case Aprendizados::Id::Alucinacao:    return CriarAlucinacao(campo);
+            case Aprendizados::Id::Snapshot:      return CriarSnapshot(campo);
+        }
+        return nullptr;
+    }
+
+    // ---- Os tracos ----
+
+    SDL_Color ComAlfa(SDL_Color c, const float alfa) {
+        c.a = static_cast<Uint8>(std::clamp(static_cast<float>(c.a) * alfa, 0.0f, 255.0f));
+        return c;
+    }
+
+    Vector3 ParaVector3(const SDL_Color& c) {
+        return Vector3(static_cast<float>(c.r) / 255.0f, static_cast<float>(c.g) / 255.0f, static_cast<float>(c.b) / 255.0f);
+    }
+
+    void Circulo(DrawLinhasComponent& l, const Vector2 centro, const float raio, const SDL_Color cor, const int lados) {
+        for (int k = 0; k < lados; ++k) {
+            const float a0 = Math::TwoPi * static_cast<float>(k) / static_cast<float>(lados);
+            const float a1 = Math::TwoPi * static_cast<float>(k + 1) / static_cast<float>(lados);
+            l.Acrescentar(centro + Vector2(Math::Cos(a0), Math::Sin(a0)) * raio,
+                          centro + Vector2(Math::Cos(a1), Math::Sin(a1)) * raio, cor);
+        }
+    }
+
+    void Retangulo(DrawLinhasComponent& l, const Vector2 de, const Vector2 ate, const SDL_Color cor) {
+        l.Acrescentar(de, Vector2(ate.x, de.y), cor);
+        l.Acrescentar(Vector2(ate.x, de.y), ate, cor);
+        l.Acrescentar(ate, Vector2(de.x, ate.y), cor);
+        l.Acrescentar(Vector2(de.x, ate.y), de, cor);
+    }
+
+    void OndaQuadrada(DrawLinhasComponent& l, const float x0, const float x1, const float y, const float meio,
+                      const float altura, const float fase, const SDL_Color cor) {
+        if (meio <= 0.5f || x1 <= x0) return;
+        float desloc = std::fmod(fase, 2.0f * meio);
+        if (desloc < 0.0f) desloc += 2.0f * meio;
+        float borda = x0 - desloc;
+        int k = 0;
+        while (borda < x1) {
+            const float yNivel = (k % 2 == 0) ? y - altura / 2.0f : y + altura / 2.0f;
+            const float a = std::max(borda, x0);
+            const float b = std::min(borda + meio, x1);
+            if (b > a) l.Acrescentar(Vector2(a, yNivel), Vector2(b, yNivel), cor);
+            const float proxima = borda + meio;
+            if (proxima > x0 && proxima < x1) {
+                l.Acrescentar(Vector2(proxima, y - altura / 2.0f), Vector2(proxima, y + altura / 2.0f), cor);
+            }
+            borda = proxima;
+            ++k;
+        }
+    }
+
+    void Contorno(DrawLinhasComponent& l, const Vector2 c, const SDL_Color cor) {
+        Circulo(l, c + Vector2(0.0f, -9.0f), 6.0f, cor, 10);
+        l.Acrescentar(c + Vector2(-6.0f, -1.0f), c + Vector2(6.0f, -1.0f), cor);
+        l.Acrescentar(c + Vector2(-6.0f, -1.0f), c + Vector2(-10.0f, 15.0f), cor);
+        l.Acrescentar(c + Vector2(6.0f, -1.0f), c + Vector2(10.0f, 15.0f), cor);
+        l.Acrescentar(c + Vector2(-10.0f, 15.0f), c + Vector2(10.0f, 15.0f), cor);
+    }
+}

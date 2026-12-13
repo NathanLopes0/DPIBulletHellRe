@@ -38,12 +38,9 @@ namespace QuadroDoSemestre {
     /// "1 aprovação", "3 aprovações".
     std::string Aprovacoes(int n);
 
-    /// A linha dos aprendizados: "Aprendizados: overclock, árvore de busca (nível 2)."; sem nenhum,
-    /// o que se ganha.
+    /// A linha dos aprendizados: "Aprendizados: overclock, árvore de busca."; sem nenhum, o que se
+    /// ganha.
     std::string Caderno(const Aprendizados::Caderno& caderno);
-
-    /// O nivel na carta e no caderno: "NOVO" no 1, "NÍVEL 2" e "NÍVEL 3" depois.
-    std::string NivelDaCarta(int nivel);
 
     // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
 
@@ -56,10 +53,11 @@ namespace QuadroDoSemestre {
     /// As celulas, uma por prova, na ordem do semestre.
     std::vector<Celula> Grade(const Semestre::Andamento& a, const Materias::Lista& materias);
 
-    /// Um aprendizado na linha de baixo da grade: o nome curto e o nivel, na ordem do caderno.
+    /// Um aprendizado na linha de baixo da grade, na ordem do caderno: o nome curto, e qual e - a
+    /// barra da recarga dele vem da luta (AprendizadosEmCampo::Recarga).
     struct Anotacao {
         std::string nome;
-        int nivel = 1;
+        Aprendizados::Id id = Aprendizados::Id::Overclock;
     };
     std::vector<Anotacao> Anotacoes(const Aprendizados::Caderno& caderno);
 }
