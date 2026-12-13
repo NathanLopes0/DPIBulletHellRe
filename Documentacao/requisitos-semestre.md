@@ -441,6 +441,47 @@ nascer dizendo como o combo da classe dele o muda. Os agravantes ficaram depois 
 parte do que os poderes dão (P4), e só dá para medir isso com os poderes
 prontos.
 
+### 4.1 Depois do passo 11: o que ficou e os limites conhecidos
+
+O passo 11 seguiu o documento de design do *buildcraft*: sem piloto por poder e
+sem a conta de P4 de cada matéria (não há a seção 7.7). Cada poder foi visto na
+luta e em foto, com lutas de fumaça (`--aprendizados` com os cinco de cada
+matéria, os pilotos `caca` e `segue`), e o código passou por revisão. No marco:
+
+- a suíte inteira passa;
+- a fumaça da linha de base tradicional (`b0_N_1`) dá idêntica: o único arquivo
+  de fora do semestre que mudou é o `PlayerProjectile.h`, com o `Saltar` que só
+  o RPC chama;
+- a linha de base do semestre dá as mesmas 13 diferenças da base (a gravação
+  está velha desde antes deste passo), e só duas lutas mudam em relação à base:
+  `s1_e5_com` (36,32 → 68,92) e `s1_e6_com` (63,90 → 64,22). A INF 110, que não
+  tinha carta, agora dá cinco: na semente 1 o piloto pega o `return` na etapa 4
+  e fecha a compilação, e o caderno das etapas 5 e 6 muda. A gravação nova
+  espera a autorização para o `--atualizar`.
+
+**O que falta**, na ordem: o passo 12 (INF 425, INF 221 e INF 451), os
+agravantes (passo 13), o placar (passo 14), a dupla (passo 15), as outras
+conexões do documento de design e a medição de equilíbrio dos poderes novos no
+próximo marco.
+
+**Os limites conhecidos** (aceitos; nenhum trava a luta):
+
+- Os poderes que guardam um tiro do professor (HLT, *breakpoint*, condição de
+  corrida, semáforo) o reconhecem pelo endereço e pela idade. O tiro que o chefe
+  renova (`RenovarTempoDeVida`) deixa de ser reconhecido em 0,15 s e é solto;
+  pelo mesmo motivo, o coletor e o escopo o tratam como novo. Um tiro reciclado
+  com a mesma idade de outro é o caso raro que a folga não separa.
+- O *breakpoint*, a corrida e o semáforo só prendem a posição: o piloto vê a
+  velocidade de antes. Com dois deles no mesmo tiro, vale o último do quadro.
+- O semáforo calcula de onde o tiro veio pela velocidade: o tiro que outro poder
+  reposicionou pode entrar na fila sem cruzar a porta, ou furá-la.
+- O `return` que acerta o professor no mesmo quadro em que derruba um tiro
+  derrubável ainda vira retorno.
+- O erro de compilação trava o professor como o HLT: o chefe que atira por conta
+  própria depois do `Boss::OnUpdate` segue atirando.
+- Com o aluno parado, o filho do `fork()` fica embaixo dele: só o `pid` aparece.
+- O balanceamento usa o espelho do não-determinismo (`Poderes/INF331.h`).
+
 ## 5. O catálogo
 
 O molde é o da prova 7 da INF 216: o aluno escolhe entre cartas, e o poder fica
