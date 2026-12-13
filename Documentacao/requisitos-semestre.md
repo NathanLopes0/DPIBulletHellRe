@@ -466,8 +466,9 @@ qualquer uma: **tiro** (o ataque), **defesa** (o aluno e o que chega nele),
 **campo** (os tiros do professor, ou o próprio professor) e **movimento** (como
 o aluno anda). A escolha mostra três deles, sorteados. Os três primeiros de cada
 uma foram desenhados na revisão do passo 6; o movimento e o quinto (—) são
-desenhados na leva de cada matéria, e os da INF 420 (passo 7) e da primeira leva
-das fáceis — INF 220, INF 213 e INF 250 (passo 8) — já estão aqui. A INF 250 já
+desenhados na leva de cada matéria, e os da INF 420 (passo 7) e das duas levas
+das fáceis — INF 220, INF 213 e INF 250 (passo 8); INF 331, INF 332 e INF 321
+(passo 10) — já estão aqui. A INF 250 já
 tinha o movimento (o *overclock*), e a defesa dela saiu na leva (o ECC). As optativas (INF 429 e
 INF 491) só caem na sexta etapa, que não dá escolha, e ficam sem poderes; se
 `semestre.json` as puser antes, a escolha delas é pulada até elas ganharem os
@@ -478,9 +479,9 @@ seus (o detector e o PCR estão na reserva, seção 5.3).
 | INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | índice | `LIMIT` (campo) |
 | INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | fila circular | *heap* (defesa) |
 | INF 250 · Ricardo · Organização de Computadores | *pipeline* | ECC | `HLT` | *overclock* | predição de desvio (tiro) |
-| INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | — | — |
-| INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | — | — |
-| INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | — | — |
+| INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | fecho de Kleene | estado morto (campo) |
+| INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | análise amortizada | algoritmo guloso (tiro) |
+| INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | `transition` | `Promise` (tiro) |
 | INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | — | — |
 | INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | — | — |
 | INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | — | — |
@@ -664,26 +665,49 @@ uma a cada duas.
 
 #### INF 331 · Vladimir · Linguagens Formais e Autômatos
 
-- **máquina de Turing** (tiro). *Joga*: uma fita de oito casas vai embaixo do
-  aluno, e a cabeça anda nela de um lado para o outro, uma casa a cada 0,12 s.
-  Cada `1` lido solta uma Dúvida daquela casa. O programa é um castor ocupado: a
-  cada volta ele escreve mais um `1`, e mais Dúvidas saem; com a fita cheia, ela
-  é apagada e o programa recomeça. *Se vê*: a fita, com `0` e `1` em letra de
-  código, e a cabeça, um triângulo com o estado (`q2`) em cima; o `1` lido pisca
-  quando a Dúvida sai.
+- **máquina de Turing** (tiro). *Joga*: uma fita de oito casas vai em cima do
+  aluno — embaixo não cabe, que o aluno vive no fundo do campo —, e a cabeça
+  anda nela de um lado para o outro, uma casa a cada 0,2 s. Cada `1` lido solta
+  uma Dúvida daquela casa, para cima. O programa é um castor ocupado: a cada
+  volta ele escreve mais um `1`, do meio para as pontas, e mais Dúvidas saem;
+  com a fita cheia, ela é apagada e o programa recomeça. Na compilação (S12), a
+  cabeça lê a fita toda de uma vez. *Se vê*: a fita, com `0` e `1` em traço de
+  letra de código; a cabeça, um triângulo em cima da casa lida, e o estado
+  (`q2`) no fim da fita; o `1` lido pisca quando a Dúvida sai.
 - **não-determinismo** (defesa) — *do catálogo de antes*, agora sozinho.
   *Joga*: a cada 12 s, o aluno abre um ramo: por 2 s ele está em dois estados,
-  ele e o espelho dele, do outro lado do campo, que anda espelhado e atira junto.
-  Se o aluno leva um tiro, o ramo dele é rejeitado e ele segue no do espelho: o
-  acerto não conta, e ele aparece lá. O espelho que leva um tiro só some. *Se
-  vê*: o espelho é o aluno em contorno, ligado a ele por uma seta pontilhada com
-  `ε`, e cada um tem o rótulo do estado (`q1`, `q2`); o ramo rejeitado se quebra
-  num `×`, e o aluno reaparece num círculo duplo, o estado de aceitação.
+  ele e o espelho dele, do outro lado do campo (nos mesmos limites do aluno),
+  que anda espelhado e atira junto — cada Dúvida nova do aluno sai também do
+  espelho, espelhada. Se o aluno leva um tiro, o ramo dele é rejeitado e ele
+  segue no do espelho: o acerto não conta, e ele aparece lá, protegido por
+  0,5 s. O espelho que leva um tiro só some. No modo de plataforma e preso na
+  câmera do Lucas Ferreira não há o outro lado, e o ramo não abre. *Se vê*: o
+  espelho é o aluno em contorno, ligado a ele por uma seta pontilhada com `ε`,
+  e cada um tem o rótulo do estado (`q1`, `q2`); o carimbo `ε` quando o ramo
+  abre; o ramo rejeitado se quebra num `×`, e o aluno reaparece num círculo
+  duplo, o estado de aceitação, com o carimbo `aceita`.
 - **o autômato rejeita** (campo). *Joga*: a cada 10 s, o autômato lê os tiros do
-  professor a 160 px do aluno: cada um é rejeitado e volta como Dúvida no
-  professor. *Se vê*: o diagrama do autômato abre em volta do aluno (os estados e
-  as transições), um traço vai até cada tiro lido, e cada um vira `×` e sai como
-  Dúvida; o carimbo `rejeita`.
+  professor a até 160 px do aluno, até oito, do mais perto ao mais longe: cada
+  um é rejeitado e volta como Dúvida no professor mais perto. *Se vê*: o
+  diagrama do autômato abre em volta do aluno, na metade de cima — `q0`, `q1` e
+  o estado de rejeição, com um `×`, e as transições —; um traço vai até cada
+  tiro lido, que vira `×` e sai como Dúvida; o carimbo `rejeita`.
+- **fecho de Kleene** (movimento). *Joga*: andando para o mesmo lado (as oito
+  direções, de 45 em 45 graus), cada 0,4 s soma uma letra à palavra — `a`,
+  `aa`, `aaa` —, e com quatro o aluno arranca: anda 1,4 vez mais rápido enquanto
+  não virar nem parar. Virar ou parar por 0,12 s zera a palavra; menos que isso
+  — um toque solto no teclado, a diagonal de passagem — não. O arranque é
+  renovado a cada quadro e não soma com outro impulso (o índice, o
+  *overclock*): com um deles valendo, a palavra espera. A palavra cresce no
+  relógio do poder, e o cache (S12) a faz crescer mais depressa. *Se vê*: cada
+  letra fica no rastro, onde foi lida, e some com a palavra; no arranque, as
+  letras acendem e `a*` aparece em cima do aluno, acima da fita da Turing.
+- **estado morto** (campo; o quinto). *Joga*: a cada 14 s, o professor cai no
+  estado morto do autômato, de onde nada sai: por 1,5 s, nenhum tiro dele nasce
+  — o que nasceria some ao nascer, como no `LIMIT` —, e os que já estavam no
+  campo seguem. *Se vê*: o estado em volta do professor, um círculo com a volta
+  em si mesmo em cima e o rótulo `morto`; um `×` por um instante onde cada tiro
+  não nasceu; o carimbo `estado morto`.
 
 #### INF 332 · Arroyo · Projeto e Análise de Algoritmos
 

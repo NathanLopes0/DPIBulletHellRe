@@ -333,6 +333,11 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/Predicao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Ecc.cpp
         Source/Scenes/Battle/PoderesDoAluno/Hlt.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Turing.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Kleene.cpp
+        Source/Scenes/Battle/PoderesDoAluno/NaoDeterminismo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Rejeita.cpp
+        Source/Scenes/Battle/PoderesDoAluno/EstadoMorto.cpp
         Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp

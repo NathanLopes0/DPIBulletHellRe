@@ -146,6 +146,11 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Predicao:     return CriarPredicao(campo);
             case Aprendizados::Id::Ecc:          return CriarEcc(campo);
             case Aprendizados::Id::Hlt:          return CriarHlt(campo);
+            case Aprendizados::Id::Turing:       return CriarTuring(campo);
+            case Aprendizados::Id::Kleene:       return CriarKleene(campo);
+            case Aprendizados::Id::NaoDeterminismo: return CriarNaoDeterminismo(campo);
+            case Aprendizados::Id::Rejeita:      return CriarRejeita(campo);
+            case Aprendizados::Id::EstadoMorto:  return CriarEstadoMorto(campo);
             case Aprendizados::Id::Compilacao:   return CriarCompilacao(campo, caderno);
             case Aprendizados::Id::Cache:        return CriarCache(campo);
             case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);

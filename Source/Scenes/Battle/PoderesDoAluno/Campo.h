@@ -155,6 +155,11 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarPredicao(Campo& campo);
     std::unique_ptr<Poder> CriarEcc(Campo& campo);
     std::unique_ptr<Poder> CriarHlt(Campo& campo);
+    std::unique_ptr<Poder> CriarTuring(Campo& campo);
+    std::unique_ptr<Poder> CriarKleene(Campo& campo);
+    std::unique_ptr<Poder> CriarNaoDeterminismo(Campo& campo);
+    std::unique_ptr<Poder> CriarRejeita(Campo& campo);
+    std::unique_ptr<Poder> CriarEstadoMorto(Campo& campo);
     // Os combos (S12): o caderno inteiro, para contar a classe.
     std::unique_ptr<Poder> CriarCompilacao(Campo& campo, const Aprendizados::Caderno& caderno);
     std::unique_ptr<Poder> CriarCache(Campo& campo);

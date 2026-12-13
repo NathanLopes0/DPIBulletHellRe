@@ -85,6 +85,9 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
           std::vector<Id>{Id::ArvoreDeBusca, Id::FilaCircular, Id::Lista, Id::Heap, Id::Pilha});
     CHECK(Aprendizados::DaMateria("INF250") ==
           std::vector<Id>{Id::Pipeline, Id::Predicao, Id::Overclock, Id::Ecc, Id::Hlt});
+    // A segunda leva das faceis (passo 10).
+    CHECK(Aprendizados::DaMateria("INF331") ==
+          std::vector<Id>{Id::Turing, Id::Kleene, Id::NaoDeterminismo, Id::Rejeita, Id::EstadoMorto});
     CHECK(Aprendizados::Da(Id::Agentes).tipo == Aprendizados::Tipo::Tiro);
     CHECK(Aprendizados::Da(Id::Retropropagacao).tipo == Aprendizados::Tipo::Tiro);
     CHECK(Aprendizados::Da(Id::Gradiente).tipo == Aprendizados::Tipo::Movimento);
@@ -219,7 +222,8 @@ TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do p
         Aprendizados::Guardrails::kRitmo, Aprendizados::Alucinacao::kRitmo, Aprendizados::Indice::kRitmo,
         Aprendizados::Rollback::kRitmo,  Aprendizados::Distinct::kRitmo,   Aprendizados::Limit::kRitmo,
         Aprendizados::FilaCircular::kRitmo, Aprendizados::Hlt::kRitmo,     Aprendizados::Compilacao::kRitmo,
-        Aprendizados::Interrupcao::kRitmo};
+        Aprendizados::Interrupcao::kRitmo, Aprendizados::NaoDeterminismo::kRitmo, Aprendizados::Rejeita::kRitmo,
+        Aprendizados::EstadoMorto::kRitmo};
     for (size_t k = 0; k < ritmos.size(); ++k) {
         const Aprendizados::Ritmo& r = ritmos[k];
         CAPTURE(k);
@@ -251,6 +255,107 @@ TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do p
             CHECK(r.Adiantar(t, 1.0f) == pulado);
         }
     }
+}
+
+TEST_CASE("Aprendizados: a INF 331 - a fita de Turing, a palavra de Kleene, o espelho e a leitura do automato") {
+    namespace T = Aprendizados::Turing;
+    // A cabeca vai de ponta a ponta e volta, sem repetir as pontas, uma casa por passo.
+    std::vector<int> casas;
+    for (int p = 0; p <= T::kPassosPorVolta; ++p) casas.push_back(T::Cabeca(p));
+    CHECK(casas == std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0});
+    for (int p = 0; p < 100; ++p) CHECK(std::abs(T::Cabeca(p + 1) - T::Cabeca(p)) == 1);
+    // O castor ocupado: um 1 a mais por volta; cheia, a fita e apagada e recomeca.
+    CHECK(T::Uns(0) == 1);
+    CHECK(T::Uns(T::kCasas - 1) == T::kCasas);
+    CHECK(T::Uns(T::kCasas) == 1);
+    // Os 1 se escrevem do meio para as pontas, a esquerda antes; um escrito fica ate apagar.
+    for (int uns = 0; uns <= T::kCasas; ++uns) {
+        CAPTURE(uns);
+        int conta = 0;
+        for (int c = 0; c < T::kCasas; ++c) {
+            conta += T::Um(c, uns) ? 1 : 0;
+            if (uns > 0 && uns < T::kCasas && T::Um(c, uns)) CHECK(T::Um(c, uns + 1));
+        }
+        CHECK(conta == uns);
+    }
+    CHECK(T::Um(3, 1));
+    CHECK_FALSE(T::Um(4, 1));
+    CHECK(T::Um(4, 2));
+    CHECK(T::Um(0, T::kCasas - 1));
+    CHECK_FALSE(T::Um(T::kCasas - 1, T::kCasas - 1));
+    CHECK(T::Um(0, T::kCasas));
+    CHECK_FALSE(T::Um(-1, T::kCasas));
+    CHECK_FALSE(T::Um(T::kCasas, T::kCasas));
+    CHECK(T::Estado(0) == 0);
+    CHECK(T::Estado(T::kPassosPorVolta) == 1);
+
+    namespace K = Aprendizados::Kleene;
+    // As oito direcoes, e parado abaixo de kParado (o y cresce para baixo).
+    CHECK(K::Direcao(Vector2(0.0f, 0.0f)) == 0);
+    CHECK(K::Direcao(Vector2(K::kParado * 0.5f, 0.0f)) == 0);
+    CHECK(K::Direcao(Vector2(100.0f, 0.0f)) == 1);
+    CHECK(K::Direcao(Vector2(100.0f, 20.0f)) == 1);
+    CHECK(K::Direcao(Vector2(100.0f, 100.0f)) == 2);
+    CHECK(K::Direcao(Vector2(0.0f, 100.0f)) == 3);
+    CHECK(K::Direcao(Vector2(-100.0f, 0.0f)) == 5);
+    CHECK(K::Direcao(Vector2(0.0f, -100.0f)) == 7);
+    // A palavra cresce uma letra a cada kLetra para o mesmo lado, e arranca com kParaArrancar.
+    K::Palavra p = K::Ler(K::Palavra{}, 1, 0.016f);
+    CHECK(p.letras == 0);
+    float t = 0.0f;
+    while (t < K::kLetra * static_cast<float>(K::kParaArrancar) - 0.05f) {
+        p = K::Ler(p, 1, 0.016f);
+        t += 0.016f;
+    }
+    CHECK(p.letras == K::kParaArrancar - 1);
+    CHECK_FALSE(K::Arranca(p));
+    for (int k = 0; k < 10; ++k) p = K::Ler(p, 1, 0.016f);
+    CHECK(K::Arranca(p));
+    for (int k = 0; k < 1000; ++k) p = K::Ler(p, 1, 0.016f);
+    CHECK(p.letras == K::kMaximo);
+    // Virar ou parar por kTolerancia zera, e a palavra nova e do lado novo; menos que isso, ela segue.
+    p = K::Ler(p, 2, 0.016f);
+    CHECK(p.letras == K::kMaximo);
+    CHECK(p.direcao == 1);
+    p = K::Ler(p, 1, 0.016f);
+    CHECK(p.fora == 0.0f);
+    p = K::Ler(p, 2, K::kTolerancia * 0.6f);
+    CHECK(p.letras == K::kMaximo);
+    p = K::Ler(p, 2, K::kTolerancia * 0.6f);
+    CHECK(p.letras == 0);
+    CHECK(p.direcao == 2);
+    CHECK_FALSE(K::Arranca(p));
+    CHECK(K::Ler(K::Palavra{1, 5, 0.0f}, 0, 0.016f).letras == 5);
+    p = K::Ler(K::Palavra{1, 5, 0.0f}, 0, K::kTolerancia);
+    CHECK(p.letras == 0);
+    CHECK(p.direcao == 0);
+    // Andando aos trancos para o mesmo lado (um quadro sim, outro nao), a palavra cresce no tempo
+    // de sempre.
+    K::Palavra trancos;
+    for (int k = 0; k < 200; ++k) trancos = K::Ler(trancos, k % 2 == 0 ? 3 : 0, 0.016f);
+    CHECK(trancos.direcao == 3);
+    CHECK(trancos.letras == static_cast<int>(199 * 0.016f / K::kLetra));
+    // Um passo grande conta as letras dele.
+    CHECK(K::Ler(K::Palavra{1, 0, 0.0f}, 1, K::kLetra * 3.5f).letras == 3);
+
+    namespace N = Aprendizados::NaoDeterminismo;
+    const Vector2 espelho = N::Espelho(Vector2(100.0f, 500.0f), 50.0f, 850.0f);
+    CHECK(espelho.x == doctest::Approx(800.0f));
+    CHECK(espelho.y == doctest::Approx(500.0f));
+    CHECK(N::Espelho(espelho, 50.0f, 850.0f).x == doctest::Approx(100.0f));
+    CHECK(N::Espelho(Vector2(450.0f, 300.0f), 50.0f, 850.0f).x == doctest::Approx(450.0f));
+
+    namespace J = Aprendizados::Rejeita;
+    const Vector2 aluno(400.0f, 600.0f);
+    const std::vector<Vector2> tiros{Vector2(400.0f, 600.0f - J::kAlcance - 1.0f), Vector2(420.0f, 590.0f),
+                                     Vector2(400.0f, 600.0f - J::kAlcance + 1.0f), Vector2(300.0f, 600.0f)};
+    CHECK(J::Lidos(aluno, tiros) == std::vector<std::size_t>{1, 3, 2});
+    std::vector<Vector2> muitos;
+    for (int k = 0; k < 20; ++k) muitos.push_back(Vector2(400.0f + static_cast<float>(k), 600.0f));
+    const std::vector<std::size_t> lidos = J::Lidos(aluno, muitos);
+    CHECK(lidos.size() == static_cast<std::size_t>(J::kMaximo));
+    CHECK(lidos.front() == 0u);
+    CHECK(J::Lidos(aluno, {}).empty());
 }
 
 TEST_CASE("Aprendizados: um ritmo de periodo zero age uma vez so, e as alavancas nao travam nele") {

@@ -32,6 +32,7 @@ namespace Aprendizados {
         Select, Indice, Rollback, Distinct, Limit,
         ArvoreDeBusca, FilaCircular, Lista, Heap, Pilha,
         Pipeline, Predicao, Overclock, Ecc, Hlt,
+        Turing, Kleene, NaoDeterminismo, Rejeita, EstadoMorto,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
         Snapshot,
         Compilacao, Cache, Redundancia, Interrupcao
@@ -530,6 +531,86 @@ namespace Aprendizados {
         constexpr Ritmo kRitmo{10.0f, 18.0f, 1.5f};
         /// A onda do clock aparece este tempo (s) antes de parar.
         constexpr float kAntes = 0.6f;
+    }
+
+    // ---- A maquina de Turing (INF 331, o Vladimir): a fita embaixo do aluno, e cada 1 lido sai ----
+    namespace Turing {
+        /// A fita: tantas casas de tanto (px), embaixo do aluno. A cabeca anda uma casa a cada kPasso
+        /// (s), de uma ponta a outra e de volta - uma volta sem repetir as pontas.
+        constexpr int kCasas = 8;
+        constexpr float kCasa = 14.0f;
+        constexpr float kPasso = 0.2f;
+        constexpr int kPassosPorVolta = 2 * (kCasas - 1);
+        /// Quanto acima do centro do aluno fica o meio da fita (px): embaixo nao cabe, que o aluno vive
+        /// no fundo do campo.
+        constexpr float kAcima = 50.0f;
+        /// A casa da cabeca no passo 'passo' (0, 1, 2...): vai e volta na fita.
+        int Cabeca(int passo);
+        /// Quantos 1 a fita tem na volta 'volta' (0, 1, 2...): o castor ocupado escreve um a mais a cada
+        /// volta, e com a fita cheia ela e apagada e o programa recomeca.
+        int Uns(int volta);
+        /// Se a casa 'casa' e 1 com 'uns' escritos: os 1 se escrevem do meio para as pontas.
+        bool Um(int casa, int uns);
+        /// O estado da maquina no passo 'passo' (o q do rotulo): a volta, de 0 a kCasas - 1.
+        int Estado(int passo);
+    }
+
+    // ---- O fecho de Kleene (INF 331): andando para o mesmo lado, a palavra cresce e o aluno arranca ----
+    namespace Kleene {
+        /// Uma letra a cada tanto (s) andando para o mesmo lado; com kParaArrancar letras, o aluno anda
+        /// kFator vezes mais rapido ate virar ou parar. A palavra para de crescer em kMaximo.
+        constexpr float kLetra = 0.4f;
+        constexpr int kParaArrancar = 4;
+        constexpr int kMaximo = 8;
+        constexpr float kFator = 1.4f;
+        /// Abaixo disto (px/s), o aluno esta parado.
+        constexpr float kParado = 20.0f;
+        /// Parado ou para outro lado por menos que isto (s), a palavra segue: um toque solto no teclado,
+        /// ou a diagonal de passagem, nao a zera.
+        constexpr float kTolerancia = 0.12f;
+        /// O lado para onde o aluno anda: 0 parado, e de 1 a 8 as oito direcoes, a cada 45 graus.
+        int Direcao(Vector2 velocidade);
+        /// A palavra lida ate agora: a direcao, as letras, o tempo desde a ultima (s) e ha quanto tempo
+        /// o aluno esta fora do lado dela (s).
+        struct Palavra {
+            int direcao = 0;
+            int letras = 0;
+            float tempo = 0.0f;
+            float fora = 0.0f;
+        };
+        /// A palavra depois de 'dt' s andando para 'direcao': a mesma soma uma letra a cada kLetra;
+        /// outra, ou parado, por kTolerancia zera - e a palavra nova e do lado novo.
+        Palavra Ler(Palavra palavra, int direcao, float dt);
+        bool Arranca(const Palavra& palavra);
+    }
+
+    // ---- O nao-determinismo (INF 331): o aluno em dois estados, ele e o espelho ----
+    namespace NaoDeterminismo {
+        /// A cada 12 s, por 2 s, o ramo: o espelho anda espelhado do outro lado do campo e atira junto.
+        constexpr Ritmo kRitmo{6.0f, 12.0f, 2.0f};
+        /// O espelho acerta como o aluno: um circulo deste raio (px).
+        constexpr float kRaio = 12.0f;
+        /// O espelho de 'aluno' no campo de 'esquerda' a 'direita' (px): do outro lado do meio, na mesma
+        /// altura.
+        Vector2 Espelho(Vector2 aluno, float esquerda, float direita);
+    }
+
+    // ---- O automato rejeita (INF 331): os tiros perto do aluno sao rejeitados e voltam como Duvida ----
+    namespace Rejeita {
+        /// A cada 10 s; a vez e o diagrama aberto.
+        constexpr Ritmo kRitmo{5.0f, 10.0f, 0.6f};
+        /// O alcance da leitura (px), e no maximo tantos tiros por vez.
+        constexpr float kAlcance = 160.0f;
+        constexpr int kMaximo = 8;
+        /// Os tiros lidos, pelos indices em 'tiros': os de ate kAlcance de 'aluno', do mais perto ao mais
+        /// longe, ate kMaximo.
+        std::vector<std::size_t> Lidos(Vector2 aluno, const std::vector<Vector2>& tiros);
+    }
+
+    // ---- O estado morto (INF 331): o professor cai no estado de onde nada sai ----
+    namespace EstadoMorto {
+        /// A cada 14 s, por 1,5 s: nenhum tiro do professor nasce.
+        constexpr Ritmo kRitmo{7.0f, 14.0f, 1.5f};
     }
 
     // ---- Os combos em campo (S12): o efeito proprio de cada um, e as alavancas que ele puxa ----
