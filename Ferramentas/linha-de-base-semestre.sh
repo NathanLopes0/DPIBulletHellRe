@@ -10,6 +10,7 @@
 #   bash Ferramentas/linha-de-base-semestre.sh                # compara, e a tabela desta rodada
 #   bash Ferramentas/linha-de-base-semestre.sh --atualizar    # grava a de agora como a linha de base
 #   bash Ferramentas/linha-de-base-semestre.sh --tabela       # so a tabela, da linha de base gravada
+#   bash Ferramentas/linha-de-base-semestre.sh --lista        # so os nomes das lutas (com o SO)
 #
 # A pasta e outra, e nao a Ferramentas/linha-de-base/, porque a linha-de-base.sh compara tudo o que
 # esta la. Uma mudanca que so mexe no semestre (o plano, os aprendizados, os agravantes) muda esta de
@@ -75,19 +76,6 @@ tabela() {  # pasta
 if [ "$modo" = "--tabela" ]; then tabela "$BASE"; exit 0; fi
 atualizar=0; [ "$modo" = "--atualizar" ] && atualizar=1
 
-JOGO="${JOGO:-}"
-if [ -z "$JOGO" ]; then
-    for c in "$RAIZ/build/DPIBulletHellRe" "$RAIZ/cmake-build-debug/DPIBulletHellRe" "$RAIZ/../build/DPIBulletHellRe"; do
-        [ -x "$c" ] && { JOGO="$c"; break; }
-    done
-fi
-[ -x "${JOGO:-}" ] || { echo "!!! nao achei o executavel; diga qual com JOGO=..."; exit 2; }
-JOGO="$(cd "$(dirname "$JOGO")" && pwd)/$(basename "$JOGO")"
-
-SAIDA="${SAIDA:-$(mktemp -d)}"; mkdir -p "$SAIDA"
-PARALELO="${PARALELO:-3}"
-SO="${SO:-.}"
-
 # A lista: "nome parametros...", uma etapa por linha, sem espaco no fim (o xargs -L emendaria a linha
 # com a seguinte; ver a linha-de-base.sh).
 lista() {
@@ -101,6 +89,20 @@ lista() {
         echo "c${S}_e${K} --semestre --semente $S --etapa $K --aprendizados $A"
     done
 }
+if [ "$modo" = "--lista" ]; then lista | awk '{print $1}' | grep -E "${SO:-.}"; exit 0; fi
+
+JOGO="${JOGO:-}"
+if [ -z "$JOGO" ]; then
+    for c in "$RAIZ/build/DPIBulletHellRe" "$RAIZ/cmake-build-debug/DPIBulletHellRe" "$RAIZ/../build/DPIBulletHellRe"; do
+        [ -x "$c" ] && { JOGO="$c"; break; }
+    done
+fi
+[ -x "${JOGO:-}" ] || { echo "!!! nao achei o executavel; diga qual com JOGO=..."; exit 2; }
+JOGO="$(cd "$(dirname "$JOGO")" && pwd)/$(basename "$JOGO")"
+
+SAIDA="${SAIDA:-$(mktemp -d)}"; mkdir -p "$SAIDA"
+PARALELO="${PARALELO:-3}"
+SO="${SO:-.}"
 
 rodar() {  # nome parametros...
     local nome=$1; shift

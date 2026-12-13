@@ -164,43 +164,85 @@ uma numa máquina Ubuntu 24.04 limpa:
 |---|---|
 | **Suíte (dpi_tests)** | a suíte inteira, no build Release |
 | **Suíte com AddressSanitizer e UBSan** | `bash Ferramentas/qualidade.sh testes` |
-| **Batalhas** | as batalhas da [linha de base](#a-linha-de-base) que a mudança pode ter mexido e, se for o caso, o portão do piloto parado, com o jogo rodando sem tela |
+| **Batalhas** | o que a mudança pode ter mexido nas duas linhas de base — a [tradicional](#a-linha-de-base) e a [do semestre](#a-linha-de-base-do-semestre) —, o portão do piloto parado e o semestre inteiro, com o jogo rodando sem tela e compilado uma vez para tudo |
+
+A Suíte também roda os testes da própria escolha (`Ferramentas/testes/`, em
+Python): é ela que decide o que o CI deixa de rodar.
 
 O resultado aparece ao lado de cada commit (o ✓ verde ou o ✗ vermelho) e na
-aba **Actions**. A página de uma execução das Batalhas tem um resumo: quais
-batalhas mudaram, com a linha `FIM` de antes e de agora, e a tabela do piloto
-parado; quando algo falha, as saídas de cada batalha ficam nos *Artifacts*.
-Pela aba Actions também dá para rodar de novo à mão (**Run workflow**).
+aba **Actions**. A página de uma execução das Batalhas tem um resumo: o que foi
+escolhido e por quê, as lutas que mudaram, com a linha `FIM` de antes e de
+agora, a tabela do piloto parado e o fim do semestre inteiro; quando algo falha
+(ou uma luta do semestre muda), as saídas ficam nos *Artifacts*. Pela aba
+Actions também dá para rodar de novo à mão (**Run workflow**).
 
-#### Só as batalhas que a mudança mexe
+#### Só o que a mudança mexe, nas duas linhas de base
 
-As 84 batalhas levam uns 30 minutos; por isso as Batalhas não rodam todas a
-cada push. O `Ferramentas/batalhas-afetadas.py` lê os arquivos que mudaram e
-escolhe — vale a regra mais forte entre os arquivos:
+As 84 batalhas levam uns 36 minutos no GitHub (medido em 13/12/2026; o trabalho
+inteiro das Batalhas, com a compilação e o piloto parado, 42). Por isso elas não
+rodam todas a cada push. O `Ferramentas/batalhas-afetadas.py` lê os arquivos
+que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
 
-| O que mudou | Batalhas | Tempo |
+| O que mudou | Tradicional | Semestre |
 |---|---|---|
-| documentação, `tests/`, os scripts que geram arte, a [linha de base do semestre](#a-linha-de-base-do-semestre), o `CMakeLists.txt` só acrescentando ou tirando arquivos da lista | nenhuma | segundos |
-| a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | uma (`b0_N_1`), para ver o jogo abrir e o aluno lutar | ~5 min |
-| um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele de orientador (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | ~6 min |
-| uma batalha gravada em `Ferramentas/linha-de-base/` | ela | ~5 min |
-| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake de verdade — e tudo o que não cai acima | as 84 | ~30 min |
+| documentação, `tests/`, os scripts em Python, a configuração do Claude Code | nada | nada |
+| o que só o Modo Semestre executa: `Curso/Aprendizados*`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 26 lutas e o semestre inteiro |
+| as telas e o desenho do semestre: `TelaDoSemestre`, `EscolhaDoAprendizado`, `QuadroDoSemestre`, `GradeDoSemestre` | a fumaça | uma luta (`s1_e2_com`) e o semestre inteiro, que passa pelas telas |
+| a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | a fumaça | uma luta (`s1_e2_com`) |
+| um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |
+| uma gravada, ou o script de uma linha de base | ela, ou a linha de base toda | idem |
+| o `CMakeLists.txt` só na lista de fontes | o que os arquivos que entraram ou saíram escolhem | idem |
+| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 84 e o piloto parado | as 26 e o semestre inteiro |
 
-Na dúvida, o script escolhe todas: errar para mais só custa tempo. O resumo
-da execução começa pela escolha, arquivo por arquivo, para dar para conferir.
-Para ver a escolha antes do push:
+As regras, com o porquê de cada arquivo do semestre, estão no cabeçalho do
+script; na dúvida, ele escolhe tudo, porque errar para mais só custa tempo. O
+resumo da execução começa pela escolha, arquivo por arquivo. Para ver a escolha
+antes do push, e para rodar os testes dela:
 
 ```bash
-python3 Ferramentas/batalhas-afetadas.py origin/master
+python3 Ferramentas/batalhas-afetadas.py origin/feat/modo-semestre
+```
+```bash
+python3 -B -m unittest discover -s Ferramentas/testes -v
 ```
 
-"Mudou" conta a partir de: num push na master, o commit de antes do push; num
-push noutra branch, o ponto em que ela saiu da master (a branch inteira, a cada
-push); num pull request, o ponto em que ele sai da branch de destino. Um push
-novo numa branch cancela a execução anterior, que ainda rodava; na master não,
-para nenhum push ficar sem teste. As 84 rodam inteiras quando se pede à mão
+**O portão das `PORTAS`.** Um arquivo do semestre só pula as 84 se nada de fora
+do semestre o usar sem guarda. A cada execução, o script procura em `Source/`
+quem, fora da lista do semestre, cita um nome dele no código (`Semestre`,
+`Aprendizad…`, `PoderesDoAluno`; comentário não conta) ou inclui um arquivo
+dele, e compara com a lista `PORTAS`: o `Game`, a `Battle`, a `TelaDoResultado`
+e os outros que chamam o semestre só sob `EmSemestre()` ou `mAprendizados`,
+conferidos à mão. Se aparecer um arquivo que não está lá, o semestre deixa de
+ser exclusivo (tudo roda) até alguém conferir a guarda dele e acrescentá-lo,
+com o porquê; um teste da Suíte também acusa a diferença.
+
+"Mudou" conta a partir de:
+
+- num push na master, o commit de antes do push;
+- num push na `feat/modo-semestre` (a branch de integração, `INTEGRACAO` no
+  workflow), o ponto em que ela saiu da master: a branch inteira, a cada push.
+  Assim, cada merge de um passo nela roda tudo o que o semestre mexeu,
+  inclusive as 84;
+- num push noutra branch, o ponto em que ela saiu da master ou da
+  `feat/modo-semestre`, o mais recente: uma branch de passo testa só o passo;
+- num pull request, o ponto em que ele sai da branch de destino.
+
+Um push novo numa branch cancela a execução anterior, que ainda rodava; na
+master não, para nenhum push ficar sem teste. Tudo roda quando se pede à mão
 (**Run workflow**, que já vem com "todas" marcado) e todo domingo de
-madrugada, na master, para pegar o que a escolha deixasse passar.
+madrugada, na master.
+
+**A linha de base do semestre é informativa no CI** enquanto os passos do
+semestre mudam o balanceamento de propósito (`SEMESTRE_ESTRITO: nao` no
+workflow): uma luta diferente da gravada vira um aviso no resumo, e só reprova
+uma luta que não chega ao fim. Depois de regravada a do semestre, com os passos
+prontos, troque para `sim`. O semestre inteiro (`Ferramentas/semestre-inteiro.sh`)
+reprova sempre que não chega à linha `SEMESTRE`.
+
+**O que fica sem cobertura automática:** o desenho (o CI vê que as telas não
+quebram, e não que ficaram certas) e a entrada do semestre no menu
+(`EscolhaDaDificuldade`), que a simulação pula, porque `--semestre` começa na
+tela do semestre.
 
 As duas Suítes levam uns 3 minutos cada.
 
@@ -385,13 +427,21 @@ bash Ferramentas/linha-de-base-semestre.sh --atualizar   # grava a de agora
 bash Ferramentas/linha-de-base-semestre.sh --tabela      # só a tabela, da gravada
 SO='^s7_' bash Ferramentas/linha-de-base-semestre.sh     # só a semente 7
 SO='^c' bash Ferramentas/linha-de-base-semestre.sh       # só os combos
+bash Ferramentas/linha-de-base-semestre.sh --lista       # só os nomes das lutas
+bash Ferramentas/semestre-inteiro.sh                     # as seis provas seguidas, com as telas
 ```
+
+A linha de base vai direto a cada prova, e por isso pula as telas entre elas e
+a escolha do aprendizado. O `semestre-inteiro.sh` cobre esse caminho: joga o
+semestre da semente 1 inteiro com o piloto (143 s, medido em 13/12/2026) e só
+confere que ele chega à linha `SEMESTRE`, sem comparar nota com gravada nenhuma.
 
 A pasta é outra porque o `linha-de-base.sh` compara tudo o que está na dele, e
 as duas mudam por razões diferentes: um aprendizado, um agravante ou uma regra
 do semestre mudam esta de propósito, e as 84 não podem mudar com nada do
 semestre. Uma mudança numa matéria do semestre muda as duas: grave as duas, no
-mesmo commit. O workflow do GitHub ainda não roda esta.
+mesmo commit. O workflow do GitHub roda esta quando a mudança mexe no semestre,
+por enquanto só para informar ([No GitHub, a cada push](#no-github-a-cada-push)).
 
 ### O perfil das optativas
 

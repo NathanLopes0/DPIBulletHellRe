@@ -111,17 +111,22 @@ do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
   com `Ferramentas/linha-de-base-semestre/`. Use `SO='^s7_'`, `SO='_e4_'` ou `SO='^c'`;
   `--tabela` mostra a tabela da gravada sem rodar.
 - `Ferramentas/parado-reprova.sh` confere que o piloto parado não aprova com ninguém.
-- O CI roda a suíte, a suíte com sanitizers e as batalhas que
-  `Ferramentas/batalhas-afetadas.py` escolhe (o diff da branch inteira contra a master).
-  As 84 rodam todo domingo. A linha de base do semestre **não** roda no CI.
+- `Ferramentas/semestre-inteiro.sh` joga as seis provas seguidas, com as telas entre elas
+  (~2,5 min); só confere que o semestre chega ao fim.
+- O CI roda a suíte, os testes do classificador, os sanitizers e o que
+  `Ferramentas/batalhas-afetadas.py` escolhe nas duas linhas de base. Uma branch de passo
+  compara com a `feat/modo-semestre`; um push nela, com a master (roda tudo). A do semestre
+  é só informativa no CI (`SEMESTRE_ESTRITO`). Detalhes em `build-e-testes.md`
+  § "No GitHub, a cada push".
 
 ### Como escolher
 1. Veja o que mudou: `git status --short` e `git diff --stat`; da branch,
    `git diff master...HEAD --stat`.
 2. Classifique a mudança em uma de três:
-   - **Só semestre:** `Curso/Aprendizados*`, `Curso/Semestre*`, `PoderesDoAluno/`,
-     `AprendizadosEmCampo`, `GradeDoSemestre`, `DrawGradeDoSemestre*`, as telas do
-     semestre, `semestre.json` e os testes do semestre.
+   - **Só semestre:** as listas `SEMESTRE` e `SEMESTRE_TELAS` de
+     `batalhas-afetadas.py` (`Curso/Aprendizados*`, `Curso/Semestre*`, `PoderesDoAluno/`,
+     `AprendizadosEmCampo`, `semestre.json`, as telas e a grade) e os testes do semestre.
+     Arquivo de fora que passe a usar o semestre entra em `PORTAS`, com a guarda conferida.
    - **Compartilhada:** `Battle`, `Game`, `Player`, `PilotoDoAluno`, `Colisoes`,
      `ProjectileManager`, `BossProjectile`, `Components/`, `Regras/`, `Attacks/`,
      `Movements/`, `Simulacao/`, `TelaDoResultado`, `materias.json`, `Assets/Attacks/`, e
@@ -130,11 +135,13 @@ do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
 3. Vá do mais barato e específico ao mais caro: compilar o alvo, depois `dpi_tests`
    filtrado, a suíte toda, as linhas de base com `SO` e por fim as completas.
 4. **Só semestre:** a suíte, a linha de base do semestre (filtrada primeiro) e uma fumaça
-   tradicional (`SO='^b0_N_1$'`). Dispense as 84 só quando puder mostrar que o código novo
-   só roda em caminhos guardados pelo semestre, e diga quais são.
-5. **Compartilhada:** use `SO` com as batalhas que
+   tradicional (`SO='^b0_N_1$'`); numa tela do semestre, `semestre-inteiro.sh`. Dispense as
+   84 só quando puder mostrar que o código novo só roda em caminhos guardados pelo
+   semestre, e diga quais são.
+5. **Compartilhada:** use o `SO` de cada linha de base que
    `python3 Ferramentas/batalhas-afetadas.py <base> HEAD` escolhe. Ele compara commits, não
-   a cópia de trabalho, então para mudança não commitada escolha pela lista do item 2.
+   a cópia de trabalho, então para mudança não commitada escolha pela lista do item 2. Os
+   testes dele: `python3 -B -m unittest discover -s Ferramentas/testes`.
 6. Nunca rode `qualidade.sh` inteiro sem pedido. As validações completas (as 84, os
    sanitizers e o `tidy`) ficam para os marcos: fim de passo, antes de merge e antes de
    entrega.

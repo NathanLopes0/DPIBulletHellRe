@@ -4,24 +4,32 @@
 #
 #   Suite        os testes de unidade (tests/, o alvo dpi_tests): a aritmetica da nota, as
 #                regras, a leitura dos JSON de Assets/ de verdade, os guardas que espelham o
-#                C++ (um professor acrescentado pela metade falha aqui).
+#                C++ (um professor acrescentado pela metade falha aqui). E os testes da propria
+#                escolha das batalhas (Ferramentas/testes/, em Python).
 #   Sanitizers   a mesma suite com AddressSanitizer e UBSan (Ferramentas/qualidade.sh testes):
 #                uso de memoria liberada, estouro, comportamento indefinido.
-#   Batalhas     o jogo rodando sozinho, sem tela e sem som (o modo de simulacao): as batalhas
-#                da linha de base (Ferramentas/linha-de-base.sh), comparadas quadro a quadro com
-#                as gravadas em Ferramentas/linha-de-base/, e o portao do piloto parado
-#                (Ferramentas/parado-reprova.sh): ficar parado atirando nao aprova em professor
-#                nenhum.
+#   Batalhas     o jogo rodando sozinho, sem tela e sem som (o modo de simulacao), compilado uma
+#                vez para tudo: as batalhas da linha de base tradicional (Ferramentas/linha-de-base.sh),
+#                comparadas quadro a quadro com as gravadas em Ferramentas/linha-de-base/; o portao
+#                do piloto parado (Ferramentas/parado-reprova.sh): ficar parado atirando nao aprova
+#                em professor nenhum; as lutas da linha de base do semestre
+#                (Ferramentas/linha-de-base-semestre.sh); e o semestre inteiro, com as telas entre as
+#                provas (Ferramentas/semestre-inteiro.sh).
 #
-# SO AS BATALHAS QUE A MUDANCA PODE TER MEXIDO. As 84 levam meia hora; o
-# Ferramentas/batalhas-afetadas.py le os arquivos que mudaram e escolhe (as regras estao nele):
-# a documentacao e os testes nao rodam batalha nenhuma; a criacao de personagem, as telas e as
-# imagens rodam uma, para ver o jogo abrir e o aluno lutar; um professor roda as dele (as quatro
-# da materia e o TCC com ele); o motor, as regras e a batalha rodam as 84. "Mudou" e contado a
-# partir de:
+# SO O QUE A MUDANCA PODE TER MEXIDO. As 84 levam meia hora; o Ferramentas/batalhas-afetadas.py le
+# os arquivos que mudaram e escolhe, nas duas linhas de base (as regras estao nele): a documentacao e
+# os testes nao rodam nada; a criacao de personagem, as telas e as imagens rodam uma luta de cada,
+# para ver o jogo abrir e o aluno lutar; um professor roda as dele (as quatro da materia, o TCC com
+# ele e as lutas do semestre em que a materia dele cai); o que so o Modo Semestre executa roda as
+# lutas do semestre, o semestre inteiro e uma tradicional; o motor, as regras e a batalha rodam
+# tudo. "Mudou" e contado a partir de:
 #   push na master     o commit de antes do push (as execucoes da master nunca sao canceladas,
 #                      para nenhum push ficar sem teste);
-#   push noutra branch o ponto em que ela saiu da master: a branch inteira, a cada push;
+#   push numa branch   (INTEGRACAO, abaixo: a feat/modo-semestre) o ponto em que ela saiu da
+#   de integracao      master: a branch inteira, a cada push - e cada merge de um passo nela roda
+#                      tudo o que o semestre inteiro mexeu, inclusive as 84;
+#   push noutra branch o ponto em que ela saiu da master ou de uma branch de integracao, o mais
+#                      recente: uma branch de passo so testa o passo, e nao o semestre inteiro de novo;
 #   pull request       o ponto em que ele sai da branch de destino.
 # Para rodar as 84 a mao: aba Actions, Testes, "Run workflow" (ja vem marcado "todas"). E todo
 # domingo a master roda as 84, para pegar o que a escolha deixasse passar.
@@ -31,6 +39,12 @@
 # aba Actions) mostra quais mudaram, com a linha FIM de antes e de agora, e as saidas inteiras
 # ficam nos Artifacts. Se a mudanca era a querida, grave a linha de base nova
 # (bash Ferramentas/linha-de-base.sh --atualizar) e mande-a no mesmo commit da mudanca.
+#
+# A LINHA DE BASE DO SEMESTRE e informativa enquanto os passos do semestre mudam o balanceamento de
+# proposito (SEMESTRE_ESTRITO: nao): uma luta diferente da gravada vira um aviso no resumo, e as
+# saidas vao para os Artifacts; so uma luta que nao chega ao fim (o jogo quebrou ou travou) reprova.
+# Depois de regravada a do semestre, com os passos prontos, troque para "sim". O semestre inteiro
+# reprova sempre que nao chega ao fim.
 #
 # POR QUE O UBUNTU 24.04, O GCC 13 E O BUILD RELEASE: e a combinacao em que a linha de base
 # gravada bate byte a byte. Outro compilador, ou outro nivel de otimizacao, pode arredondar uma
@@ -85,6 +99,12 @@ jobs:
       - name: Testar
         run: ./build/dpi_tests
 
+      # A escolha das batalhas (Ferramentas/batalhas-afetadas.py) decide o que o CI deixa de rodar:
+      # os testes dela vem aqui, e rodam mesmo se a suite falhar.
+      - name: Testar a escolha das batalhas
+        if: ${{ !cancelled() }}
+        run: python3 -B -m unittest discover -s Ferramentas/testes -v
+
   sanitizers:
     name: Suite com AddressSanitizer e UBSan
     runs-on: ubuntu-24.04
@@ -102,13 +122,18 @@ jobs:
         run: bash Ferramentas/qualidade.sh testes
 
   batalhas:
-    name: Batalhas (linha de base e piloto parado)
+    name: Batalhas (as duas linhas de base e o piloto parado)
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 100
     env:
       SAIDA: ${{ github.workspace }}/saidas/linha-de-base
       # Cada batalha ocupa uns 2,5 GB; a maquina tem 4 nucleos e 16 GB.
       PARALELO: 3
+      # As branches que juntam passos (separadas por espaco): cada push nelas compara com a master, e
+      # uma branch que sai delas compara com elas.
+      INTEGRACAO: feat/modo-semestre
+      # "sim": uma luta do semestre diferente da gravada reprova (ver o cabecalho).
+      SEMESTRE_ESTRITO: nao
     steps:
       - uses: actions/checkout@v4
         with:
@@ -125,27 +150,44 @@ jobs:
           REF: ${{ github.ref }}
           TODAS: ${{ inputs.todas }}
         run: |
-          base=""
+          # Poe em base e de o ponto em que a branch saiu da master ou de uma branch de integracao, o
+          # mais recente. Uma branch de integracao nao conta para ela mesma: ela compara com a master.
+          base_da_branch() {
+            local b mb
+            base=$(git merge-base "origin/$PRINCIPAL" HEAD 2>/dev/null) || { base=""; return 0; }
+            de="$PRINCIPAL"
+            for b in $INTEGRACAO; do
+              [ "$REF" = "refs/heads/$b" ] && continue
+              git rev-parse -q --verify "origin/$b" > /dev/null || continue
+              mb=$(git merge-base "origin/$b" HEAD 2>/dev/null) || continue
+              if [ "$mb" != "$base" ] && git merge-base --is-ancestor "$base" "$mb"; then
+                base="$mb"; de="$b"
+              fi
+            done
+          }
+          base=""; de=""
           case "$EVENTO" in
             pull_request)
-              base=$(git merge-base "$BASE_DO_PR" HEAD 2>/dev/null) || base="" ;;
+              base=$(git merge-base "$BASE_DO_PR" HEAD 2>/dev/null) || base=""
+              de="a branch de destino" ;;
             push)
               if [ "$REF" = "refs/heads/$PRINCIPAL" ]; then
                 # O commit de antes do push; num push forcado ele pode nem existir mais.
                 git cat-file -e "${ANTES}^{commit}" 2>/dev/null && base="$ANTES"
+                de="o push anterior"
               else
-                base=$(git merge-base "origin/$PRINCIPAL" HEAD 2>/dev/null) || base=""
+                base_da_branch
               fi ;;
             workflow_dispatch)
               if [ "$TODAS" = false ]; then
-                base=$(git merge-base "origin/$PRINCIPAL" HEAD 2>/dev/null) || base=""
+                base_da_branch
                 [ "$base" = "$(git rev-parse HEAD)" ] && base="HEAD~1"
               fi ;;
           esac
           mkdir -p saidas
           if [ -n "$base" ]; then
-            echo "Mudancas desde $(git log -1 --format='%h %s' "$base")"
-            python3 Ferramentas/batalhas-afetadas.py "$base" HEAD --github | tee saidas/escolha.txt
+            echo "Mudancas desde $(git log -1 --format='%h %s' "$base") (de: $de)" | tee saidas/escolha.txt
+            python3 Ferramentas/batalhas-afetadas.py "$base" HEAD --github | tee -a saidas/escolha.txt
           else
             python3 Ferramentas/batalhas-afetadas.py --todas --github | tee saidas/escolha.txt
           fi
@@ -153,7 +195,7 @@ jobs:
       # O driver de video "offscreen" do SDL, o que os scripts usam, precisa do EGL do Mesa para
       # criar o renderizador sem tela.
       - name: Ferramentas
-        if: ${{ steps.escolha.outputs.quantas != '0' }}
+        if: ${{ steps.escolha.outputs.quantas != '0' || steps.escolha.outputs.quantas_semestre != '0' || steps.escolha.outputs.semestre_inteiro == 'true' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build \
@@ -162,12 +204,13 @@ jobs:
           g++ --version
 
       - name: Compilar
-        if: ${{ steps.escolha.outputs.quantas != '0' }}
+        id: compilar
+        if: ${{ steps.escolha.outputs.quantas != '0' || steps.escolha.outputs.quantas_semestre != '0' || steps.escolha.outputs.semestre_inteiro == 'true' }}
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build --target DPIBulletHellRe
 
-      - name: Linha de base (${{ steps.escolha.outputs.quantas }} batalhas)
+      - name: Linha de base tradicional (${{ steps.escolha.outputs.quantas }} batalhas)
         id: linha
         if: ${{ steps.escolha.outputs.quantas != '0' }}
         shell: bash
@@ -183,6 +226,39 @@ jobs:
         run: |
           mkdir -p saidas
           bash Ferramentas/parado-reprova.sh 2>&1 | tee saidas/piloto-parado.txt
+
+      # Informativa enquanto SEMESTRE_ESTRITO nao for "sim": so reprova uma luta que nao chega ao fim.
+      - name: Linha de base do semestre (${{ steps.escolha.outputs.quantas_semestre }} lutas)
+        id: semestre
+        if: ${{ !cancelled() && steps.compilar.outcome == 'success' && steps.escolha.outputs.quantas_semestre != '0' }}
+        shell: bash
+        env:
+          SO: ${{ steps.escolha.outputs.so_semestre }}
+          SAIDA: ${{ github.workspace }}/saidas/linha-de-base-semestre
+        run: |
+          set +e
+          bash Ferramentas/linha-de-base-semestre.sh 2>&1 | tee saidas/linha-de-base-semestre.txt
+          rc=${PIPESTATUS[0]}
+          set -e
+          if grep -q '^!!!' saidas/linha-de-base-semestre.txt; then
+            echo "resultado=quebrou" >> "$GITHUB_OUTPUT"
+            exit 1
+          elif [ "$rc" = 0 ]; then
+            echo "resultado=identica" >> "$GITHUB_OUTPUT"
+          else
+            echo "resultado=mudou" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Linha de base do semestre::alguma luta difere da gravada (veja o resumo)"
+            [ "$SEMESTRE_ESTRITO" != sim ] || exit 1
+          fi
+
+      - name: Semestre inteiro
+        id: inteiro
+        if: ${{ !cancelled() && steps.compilar.outcome == 'success' && steps.escolha.outputs.semestre_inteiro == 'true' }}
+        shell: bash
+        env:
+          SAIDA: ${{ github.workspace }}/saidas/semestre-inteiro
+        run: |
+          bash Ferramentas/semestre-inteiro.sh 2>&1 | tee saidas/semestre-inteiro.txt
 
       - name: Resumo
         if: ${{ !cancelled() }}
@@ -213,10 +289,27 @@ jobs:
             echo '```'
             cat saidas/piloto-parado.txt 2>/dev/null || echo "(nao precisou: nenhum dos dez professores do portao mudou)"
             echo '```'
+            echo
+            echo "## Linha de base do semestre"
+            case "${{ steps.semestre.outputs.resultado }}" in
+              identica) echo "As ${{ steps.escolha.outputs.quantas_semestre }} lutas deram identicas as gravadas." ;;
+              mudou) echo "Alguma luta difere da gravada (informativo enquanto SEMESTRE_ESTRITO=$SEMESTRE_ESTRITO)."
+                     echo "Se a mudanca era a querida, grave com \`bash Ferramentas/linha-de-base-semestre.sh --atualizar\`." ;;
+              quebrou) echo "Alguma luta nao chegou ao fim: o jogo quebrou ou travou. As saidas estao nos Artifacts." ;;
+              *) echo "Nao rodou: a mudanca nao mexe no semestre." ;;
+            esac
+            echo '```'
+            grep -E "^(---|    antes|    agora|!!!|identicas)" saidas/linha-de-base-semestre.txt 2>/dev/null || echo "(sem saida)"
+            echo '```'
+            echo
+            echo "## Semestre inteiro"
+            echo '```'
+            grep -E "^(semente|!!!|semestres=)" saidas/semestre-inteiro.txt 2>/dev/null || echo "(nao precisou: a mudanca nao mexe no semestre)"
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar as saidas
-        if: ${{ failure() }}
+        if: ${{ failure() || steps.semestre.outputs.resultado == 'mudou' }}
         uses: actions/upload-artifact@v4
         with:
           name: saidas-das-batalhas
