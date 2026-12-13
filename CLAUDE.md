@@ -76,9 +76,10 @@ Teste novo tem de ser visto falhando pelo motivo certo antes de valer (`build-e-
 
 ### Rodar sem tela e investigar
 - `SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy ./build/DPIBulletHellRe --batalha N
-  --semente S --passo 0.016 --piloto caca --atira --relatorio R --sair-no-fim`. No
-  semestre, acrescente `--semestre --etapa K --aprendizados piloto`. Todos os parâmetros
-  estão em `build-e-testes.md` § "Os parâmetros".
+  --semente S --passo 0.016 --piloto caca --atira --relatorio --sair-no-fim > LOG`. O
+  `--relatorio` não tem argumento: as linhas `q...` e `FIM` saem na saída padrão (`LOG` fora
+  do repositório). No semestre, troque `--batalha N` por `--semestre --etapa K
+  --aprendizados piloto`. Todos os parâmetros estão em `build-e-testes.md` § "Os parâmetros".
 - Medir, fotografar, contar e comparar versões está em `build-e-testes.md`
   § "Investigar o que não tem teste". As contas de P4 já feitas estão em
   `requisitos-semestre.md` §7. Não refaça investigação documentada.
@@ -171,10 +172,12 @@ do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
 ## Subagentes (`.claude/agents/`)
 - `test-runner` (Haiku) escolhe e roda as verificações de uma mudança e devolve só o
   resumo. Use-o depois de mudanças relevantes, sobretudo quando a saída for longa.
-- `code-reviewer` (Sonnet, só leitura) procura bugs, regressões (no jogo de sempre e no
-  semestre) e violações de arquitetura. Use-o em mudanças significativas ou antes de fechar
-  um passo importante. Não chame os dois a cada mudança pequena.
+- `code-reviewer` (Sonnet) procura bugs, regressões (no jogo de sempre e no semestre) e
+  violações de arquitetura. Só tem `Read`, `Grep` e `Glob`: sem terminal, passe o diff no
+  pedido ou num arquivo. Use-o em mudanças significativas ou antes de fechar um passo
+  importante. Não chame os dois a cada mudança pequena.
 - O agente principal responde pela arquitetura, pelas decisões e pelas edições. Os
-  subagentes não editam.
+  subagentes não editam. No `test-runner` isso é regra, e não trava: sem ferramenta de
+  edição, o Bash dele ainda pode escrever. Confira o `git status` depois dele.
 - Nunca deixe dois agentes editando os mesmos arquivos ao mesmo tempo.
 - Trabalhe com o resumo do subagente; não peça o log inteiro.
