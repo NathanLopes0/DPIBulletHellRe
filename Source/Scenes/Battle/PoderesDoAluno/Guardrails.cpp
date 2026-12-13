@@ -58,6 +58,7 @@ namespace {
                 const Vector2 onde = colisor->GetCenter();
                 p->Kill();
                 campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
+                campo.Avisar(Campo::Feito::Barrou, onde);
                 mBarrados.push_back({Trecho(centro, onde), 0.0f});
                 Vector2 fora = onde - centro;
                 if (fora.LengthSq() < 1.0f) fora = Vector2(0.0f, -1.0f);

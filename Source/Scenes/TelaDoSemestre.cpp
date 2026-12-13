@@ -82,6 +82,9 @@ void TelaDoSemestre::Load() {
 
     // O que o aluno ja aprendeu, que vai com ele para a proxima (Curso/Aprendizados/Caderno.h).
     Texto(QuadroDoSemestre::Caderno(a->Caderno()), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
+    // As conexoes, logo embaixo: e onde o aluno as consulta entre as provas (Aprendizados::Conexoes).
+    const std::string conexoes = QuadroDoSemestre::Conexoes(a->Caderno());
+    if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.738f, 18, 1100)->SetColor(Color::LightBlue);
 
     // As tres primeiras aquecem; as tres ultimas sobem (requisitos-semestre.md, D3 e D4).
     if (!a->Acabou()) {

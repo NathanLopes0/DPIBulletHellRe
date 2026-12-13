@@ -196,6 +196,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Cartas.h
         Source/Curso/Aprendizados/Combos.cpp
         Source/Curso/Aprendizados/Combos.h
+        Source/Curso/Aprendizados/Conexoes.cpp
+        Source/Curso/Aprendizados/Conexoes.h
         Source/Curso/Aprendizados/Ritmo.cpp
         Source/Curso/Aprendizados/Ritmo.h
         Source/Curso/Aprendizados/Impulso.cpp
@@ -393,6 +395,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
         Source/Scenes/Battle/PoderesDoAluno/Interrupcao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Conexoes.cpp
         Source/Scenes/Battle/FaixaDaNota.cpp
         Source/Scenes/Battle/FaixaDaNota.h
         Source/Scenes/Battle/MolduraDoCampo.cpp
@@ -867,6 +870,7 @@ add_executable(dpi_tests
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
         tests/test_aprendizados.cpp
+        tests/test_conexoes.cpp
         tests/test_mencoes.cpp
         tests/test_mural.cpp
         tests/test_resultado.cpp
@@ -967,6 +971,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Caderno.cpp
         Source/Curso/Aprendizados/Cartas.cpp
         Source/Curso/Aprendizados/Combos.cpp
+        Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Ritmo.cpp
         Source/Curso/Aprendizados/Impulso.cpp
         Source/Curso/Aprendizados/Poderes/INF213.cpp

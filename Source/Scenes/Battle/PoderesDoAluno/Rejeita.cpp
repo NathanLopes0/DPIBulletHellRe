@@ -114,6 +114,7 @@ namespace {
                 soltos[k]->Kill();
                 campo.batalha.Faiscar(onde[k], Hud::Faisca::Dissolvido);
                 mLidos.push_back(onde[k]);
+                campo.Avisar(Campo::Feito::Rejeitou, onde[k]);
                 Vector2 rumo(0.0f, -1.0f);
                 if (const Boss* professor = campo.ProfessorMaisPerto(onde[k])) {
                     const Vector2 ate = CentroDe(*professor) - onde[k];

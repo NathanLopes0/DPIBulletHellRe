@@ -31,6 +31,10 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
         }
         mPoderes[k]->Reger(*mCampo, classe);
     }
+    // As conexoes: saem do caderno, sem estar nele.
+    for (const Aprendizados::Conexao c : Aprendizados::Conexoes::Ativas(caderno)) {
+        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo)) mConexoes.push_back(std::move(conexao));
+    }
 }
 
 AprendizadosEmCampo::~AprendizadosEmCampo() = default;
@@ -65,15 +69,25 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
         relogio.Andar(deltaTime, comAlavanca && poder->Recarga(*mCampo).agindo);
         poder->Atualizar(*mCampo, deltaTime);
     }
+    // As conexoes leem o que os poderes avisaram no quadro - e o que o acerto do quadro anterior
+    // avisou -, e os avisos lidos se esquecem.
+    for (const auto& conexao : mConexoes) {
+        conexao->Relogio().Andar(deltaTime, false);
+        conexao->Atualizar(*mCampo, deltaTime);
+    }
+    mCampo->EsquecerAvisos();
 }
 
 void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {
     for (const auto& poder : mPoderes) poder->AntesDasColisoes(*mCampo);
+    for (const auto& conexao : mConexoes) conexao->AntesDasColisoes(*mCampo);
+    mCampo->EsquecerAvisos();
 }
 
 void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {
     mCampo->Linhas().Limpar();
     for (const auto& poder : mPoderes) poder->Desenhar(*mCampo);
+    for (const auto& conexao : mConexoes) conexao->Desenhar(*mCampo);
 }
 
 void AprendizadosEmCampo::AoSerAcertado(Battle& /*b*/, const Player& aluno, const bool /*porUmTiro*/) {

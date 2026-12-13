@@ -41,6 +41,9 @@ namespace QuadroDoSemestre {
     /// A linha dos aprendizados: "Aprendizados: overclock, árvore de busca."; sem nenhum, o que se
     /// ganha.
     std::string Caderno(const Aprendizados::Caderno& caderno);
+    /// A linha das conexoes que o caderno fecha, com as duas pecas de cada (Aprendizados::Conexoes):
+    /// "Conexão: desvio 301 (301 + guardrails)."; vazia sem nenhuma.
+    std::string Conexoes(const Aprendizados::Caderno& caderno);
 
     // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
 

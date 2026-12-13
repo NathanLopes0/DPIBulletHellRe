@@ -52,4 +52,7 @@ private:
     std::unique_ptr<PoderesDoAluno::Campo> mCampo;
     /// Um por aprendizado, na ordem do caderno.
     std::vector<std::unique_ptr<PoderesDoAluno::Poder>> mPoderes;
+    /// Uma por conexao que o caderno fecha (Aprendizados::Conexoes), na ordem da lista: agem depois dos
+    /// poderes, com o que eles avisaram no quadro, e nao tem barra na grade.
+    std::vector<std::unique_ptr<PoderesDoAluno::Poder>> mConexoes;
 };

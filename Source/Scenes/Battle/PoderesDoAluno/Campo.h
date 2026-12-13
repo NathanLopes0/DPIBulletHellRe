@@ -14,6 +14,7 @@
 #include <SDL_pixels.h>
 
 #include "../../../Curso/Aprendizados/Caderno.h"
+#include "../../../Curso/Aprendizados/Conexoes.h"
 #include "../../../Curso/Aprendizados/Ritmo.h"
 #include "../../../Motor/Math.h"
 
@@ -70,7 +71,24 @@ namespace PoderesDoAluno {
         void Soltar(std::uint64_t id) { mPresas.erase(id); }
         [[nodiscard]] bool Presa(std::uint64_t id) const { return mPresas.count(id) > 0; }
 
+        /// O que um poder fez no quadro e uma conexao pode querer saber (Aprendizados::Conexoes): o
+        /// poder avisa, e quem nao tem conexao nenhuma nao muda nada. O AprendizadosEmCampo esquece os
+        /// avisos depois que as conexoes os leram.
+        enum class Feito {
+            Barrou,         ///< os guardrails barraram um tiro, em 'onde'
+            Rejeitou,       ///< o automato rejeitou um tiro, em 'onde'
+            Retropropagou   ///< a retropropagacao comecou a devolver um acerto, de 'onde'
+        };
+        struct Aviso {
+            Feito feito = Feito::Barrou;
+            Vector2 onde;
+        };
+        void Avisar(const Feito feito, const Vector2 onde) { mAvisos.push_back({feito, onde}); }
+        [[nodiscard]] const std::vector<Aviso>& Avisos() const { return mAvisos; }
+        void EsquecerAvisos() { mAvisos.clear(); }
+
     private:
+        std::vector<Aviso> mAvisos;
         DrawLinhasComponent* mLinhas = nullptr;
         std::unordered_set<std::uint64_t> mPresas;
         int mOrdem = 0;
@@ -186,6 +204,10 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarCache(Campo& campo);
     std::unique_ptr<Poder> CriarRedundancia(Campo& campo);
     std::unique_ptr<Poder> CriarInterrupcao(Campo& campo);
+
+    /// A conexao 'id' (Aprendizados::Conexoes), valendo na luta: um Poder sem barra na grade, que le
+    /// os avisos do Campo e age sobre o que as duas pecas fizeram. Todas em Conexoes.cpp.
+    std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo);
 
     // ---- Os tracos que os poderes dividem ----
 

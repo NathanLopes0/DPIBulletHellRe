@@ -20,6 +20,7 @@
 #include "../Interface/Hud.h"
 #include "../Interface/QuadroDoSemestre.h"
 #include "../Curso/Aprendizados/Combos.h"
+#include "../Curso/Aprendizados/Conexoes.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
@@ -36,6 +37,8 @@ namespace {
     const SDL_Color kSemFundo{0, 0, 0, 0};
     const SDL_Color kDourado{255, 214, 0, 255};
     const SDL_Color kBranco{255, 255, 255, 255};
+    /// O ciano das conexoes: outro que o dourado do combo, para as duas nao se confundirem.
+    const SDL_Color kCiano{110, 225, 235, 255};
 
     const Vector3 kApagado(0.42f, 0.45f, 0.52f);
     const Vector3 kCinza(0.62f, 0.65f, 0.72f);
@@ -126,7 +129,7 @@ void EscolhaDoAprendizado::Load() {
 
     mCarimbo = Texto(" ", Vector2::Zero, 32, static_cast<int>(kLargura) - 20, ParaVector3(kDourado), 1, kOrdemDoCursor + 2);
     mCarimbo->SetIsVisible(false);
-    mEstado = Texto(" ", Vector2(meio, 712.0f), 22, 1000, kCinza);
+    mEstado = Texto(" ", Vector2(meio, 712.0f), 18, 1240, kCinza);
 
     CriarRodape();
     Atualizar();
@@ -148,6 +151,9 @@ void EscolhaDoAprendizado::CriarCabecalho() {
     }
     Texto(subtitulo, Vector2(meio, 72.0f), 20, 1100, Color::LightBlue);
     if (a) Texto(QuadroDoSemestre::Caderno(a->Caderno()), Vector2(meio, 102.0f), 18, 1100, Color::LightYellow);
+    // As conexoes que ele ja tem, logo embaixo.
+    const std::string conexoes = a ? QuadroDoSemestre::Conexoes(a->Caderno()) : "";
+    if (!conexoes.empty()) Texto(conexoes, Vector2(meio, 126.0f), 16, 1100, ParaVector3(kCiano));
 }
 
 void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
@@ -203,6 +209,31 @@ void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
 
     // As contas: de quanto em quanto tempo, por quanto, quantos.
     carta.textos.push_back(Texto(d.conta, topo + Vector2(0.0f, kContaEm), 15, largura, Color::LightBlue, 3));
+
+    // A carta que fecha uma conexao com o que o aluno ja tem diz qual, no pe dela.
+    const std::vector<Aprendizados::Conexao> conexoes =
+        a ? Aprendizados::Conexoes::Fecha(a->Caderno(), carta.id) : std::vector<Aprendizados::Conexao>{};
+    if (!conexoes.empty()) {
+        Etiqueta(carta, "ATIVA CONEXÃO: " + Aprendizados::Conexoes::Da(conexoes.front()).nome,
+                 topo + Vector2(0.0f, kConexaoEm), kLarguraDaConexao, kCiano);
+    }
+}
+
+std::string EscolhaDoAprendizado::ExplicacaoDaCarta(const CartaNaTela& carta) const {
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    if (!a) return "";
+    const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Fecha(a->Caderno(), carta.id);
+    const std::optional<Aprendizados::Id> combo = Aprendizados::Combos::Fecha(a->Caderno(), carta.id);
+    if (!conexoes.empty() && combo) {
+        return "Ativa a conexão " + Aprendizados::Conexoes::Da(conexoes.front()).nome + " e fecha o combo " +
+               Aprendizados::Da(*combo).nome + ".";
+    }
+    if (!conexoes.empty()) {
+        const Aprendizados::Conexoes::Descricao& c = Aprendizados::Conexoes::Da(conexoes.front());
+        return "ATIVA CONEXÃO " + c.nome + ": " + c.linha;
+    }
+    if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
+    return "";
 }
 
 void EscolhaDoAprendizado::CriarRodape() {
@@ -294,8 +325,14 @@ void EscolhaDoAprendizado::Aprender() {
     // A carta que fecha a classe traz o combo junto (S12): o andamento o poe no caderno.
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     const std::optional<Aprendizados::Id> combo = a ? Aprendizados::Combos::Fecha(a->Caderno(), carta.id) : std::nullopt;
+    const std::vector<Aprendizados::Conexao> conexoes =
+        a ? Aprendizados::Conexoes::Fecha(a->Caderno(), carta.id) : std::vector<Aprendizados::Conexao>{};
     mGame->AprenderNoSemestre(carta.id);
-    if (auto* audio = mGame->GetAudio()) audio->PlaySound("powerup.wav", false);
+    if (auto* audio = mGame->GetAudio()) {
+        audio->PlaySound("powerup.wav", false);
+        // A conexao tem o som dela, por cima.
+        if (!conexoes.empty()) audio->PlaySound("destrancou.wav", false);
+    }
 
     // As outras apagam; a escolhida ganha o carimbo, no meio do campo dela.
     for (size_t i = 0; i < mCartas.size(); ++i) {
@@ -304,12 +341,13 @@ void EscolhaDoAprendizado::Aprender() {
         for (DrawCaixaComponent* e : mCartas[i].etiquetas) e->SetMoldura(kMolduraApagada);
         for (DrawTextComponent* t : mCartas[i].textos) t->SetColor(kApagado);
     }
-    mCarimbo->SetText(combo ? "COMBO!" : "APRENDIDO!");
+    mCarimbo->SetText(!conexoes.empty() ? "CONEXÃO!" : combo ? "COMBO!" : "APRENDIDO!");
     mCarimbo->GetOwner()->SetPosition(carta.centro + Vector2(0.0f, -kAltura / 2.0f + kPreviaEm));
     mCarimbo->SetIsVisible(true);
-    mEstado->SetText(combo ? "Você aprendeu " + Aprendizados::Da(carta.id).nome + " e fechou o combo: " +
-                                 Aprendizados::Da(*combo).nome + "."
-                           : "Você aprendeu " + Aprendizados::Da(carta.id).nome + ".");
+    std::string feito = "Você aprendeu " + Aprendizados::Da(carta.id).nome;
+    if (combo) feito += (conexoes.empty() ? " e fechou o combo " : ", fechou o combo ") + Aprendizados::Da(*combo).nome;
+    if (!conexoes.empty()) feito += " e ativou a conexão " + Aprendizados::Conexoes::Da(conexoes.front()).nome;
+    mEstado->SetText(feito + ".");
     mEstado->SetColor(ParaVector3(kDourado));
     Atualizar();
 }
@@ -322,7 +360,13 @@ void EscolhaDoAprendizado::Atualizar() {
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
     mMolduraDoCursor->GetOwner()->SetPosition(mCartas[static_cast<size_t>(mCursor)].centro);
     if (mEscolhida >= 0) return;
-    mEstado->SetText("Os aprendizados agem sozinhos na luta, de tempos em tempos.");
+    // A carta no cursor que fecha conexao ou combo explica o que vem, antes da confirmacao.
+    const std::string explicacao = ExplicacaoDaCarta(mCartas[static_cast<size_t>(mCursor)]);
+    mEstado->SetText(explicacao.empty() ? "Os aprendizados agem sozinhos na luta, de tempos em tempos." : explicacao);
+    // Na cor da etiqueta: ciano a conexao, dourado o combo.
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    const bool conexao = a && !Aprendizados::Conexoes::Fecha(a->Caderno(), mCartas[static_cast<size_t>(mCursor)].id).empty();
+    mEstado->SetColor(explicacao.empty() ? kCinza : ParaVector3(conexao ? kCiano : kDourado));
 }
 
 void EscolhaDoAprendizado::OnProcessInput(const Uint8* keyState) {

@@ -71,6 +71,9 @@ private:
     void Aprender();
     /// O cursor, as molduras e a linha de estado.
     void Atualizar();
+    /// A linha de estado da carta no cursor, antes de escolher: o que a conexao e o combo que ela
+    /// fecha fazem, para o aluno saber antes de confirmar.
+    [[nodiscard]] std::string ExplicacaoDaCarta(const CartaNaTela& carta) const;
 
     std::unique_ptr<Font> mFonte;
     std::vector<CartaNaTela> mCartas;
@@ -102,6 +105,10 @@ private:
     static constexpr int kLarguraDaEtiqueta = 160;
     static constexpr float kComboEm = 126.0f;
     static constexpr int kLarguraDoCombo = 250;
+    /// A etiqueta da conexao que a carta ativa (Aprendizados::Conexoes), no pe da carta, embaixo das
+    /// contas (px).
+    static constexpr float kConexaoEm = 504.0f;
+    static constexpr int kLarguraDaConexao = 270;
     static constexpr float kNomeEm = 66.0f;
     static constexpr float kMateriaEm = 100.0f;
     static constexpr float kPreviaEm = 236.0f;   ///< o meio do campo em miniatura
