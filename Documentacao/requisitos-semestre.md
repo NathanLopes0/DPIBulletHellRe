@@ -1019,3 +1019,92 @@ O que ela diz:
   o escorregão (o `Simulacao::Desviar` somando a descida ao passo de cada
   direção); se o gradiente ainda piorar a luta, ele perde força
   (`kEscorregao`) ou muda de forma.
+
+### 7.4 A conta de P4 no passo 8
+
+Medida em 13/12/2026, com a primeira leva das fáceis: a INF 220, a INF 213 e a
+INF 250 com os cinco poderes cada, e o sorteio valendo para as três. Ainda sem
+agravante nenhum (S7) e sem combo (S12). A tabela é a da rodada de comparação
+com o passo 7; a gravada em `Ferramentas/linha-de-base-semestre/` só muda com
+`--atualizar`.
+
+| Semente | Etapa | Matéria | Nível | Sem | Com | Diferença | Acertos sofridos (sem/com) | O caderno |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | INF 213 | Normal | 74,3 | 74,3 | 0 | 12/12 | — |
+| 1 | 2 | INF 332 | Normal | 74,8 | 76,4 | +1,7 | 15/15 | árvore |
+| 1 | 3 | INF 321 | Normal | 82,0 | 80,7 | −1,3 | 10/14 | árvore |
+| 1 | 4 | INF 110 | Difícil +1 | 29,0! | 69,5 | +40,5 | 33/38 | árvore |
+| 1 | 5 | INF 425 | Difícil +2 | 70,1 | 0,0! | −70,1 | 26/25 | árvore |
+| 1 | 6 | INF 491 | Difícil +3 | 0,0! | 0,0! | 0 | 11/22 | árvore |
+| 7 | 1 | INF 220 | Normal | 87,0 | 87,0 | 0 | 9/9 | — |
+| 7 | 2 | INF 332 | Normal | 83,0 | 83,5 | +0,5 | 15/15 | `SELECT` |
+| 7 | 3 | INF 250 | Normal | 78,2 | 76,0 | −2,2 | 16/17 | `SELECT` |
+| 7 | 4 | INF 420 | Difícil +1 | 37,3! | 74,7 | +37,3 | 31/26 | `SELECT`, ECC |
+| 7 | 5 | INF 425 | Difícil +2 | 0,0! | 74,7 | +74,7 | 19/18 | `SELECT`, ECC, gradiente |
+| 7 | 6 | INF 429 | Difícil +3 | 0,0! | 0,0! | 0 | 14/19 | `SELECT`, ECC, gradiente |
+
+O que ela diz:
+
+- **Só mudou a semente 7 com o caderno**: as dezessete outras lutas são as do
+  passo 7, quadro a quadro. Na semente 1, a INF 213 agora sorteia três dos
+  cinco, e o rodízio da primeira escolha pegou a árvore de novo (ela é a
+  primeira da matéria no catálogo). Na semente 7, a INF 220, a primeira prova,
+  passou a dar carta — o `SELECT` —, e a INF 250 dá o ECC no lugar do
+  *overclock*, que era o único dela.
+- **O `SELECT` sozinho mal mexe no Normal**: +0,5 na INF 332 (os mesmos 15
+  acertos sofridos) e −2,2 na INF 250 (um a mais).
+- **Com o `SELECT` e o ECC, o Difícil passa com folga**: na quarta prova, 74,7 com 26
+  acertos sofridos (sem nada, 37,3! e 31; no passo 7, com o *overclock*, 78,9 e
+  38); na quinta, 74,7 com 18 (no passo 7, com o *overclock* e o gradiente,
+  64,7 e 30). O ECC desfaz um acerto a cada 15 s, e nas duas o piloto sofre
+  menos acertos do que sem nada (26 contra 31; 18 contra 19).
+- **A INF 429 segue zerando** (19 acertos sofridos), como nos passos 6 e 7: as
+  optativas pedem o piloto `esquiva`.
+- **Cada um sozinho**, na prova de referência das seções 7.2 e 7.3 (semente 7,
+  etapa 4: INF 420, Difícil +1), com o piloto `segue`:
+
+| Poder | Matéria | Classe | Nota | Acertos sofridos | Acertos dados |
+|---|---|---|---|---|---|
+| — (sem nada) | — | — | 37,3! | 31 | 356 |
+| `SELECT` | INF 220 | tiro | 65,2 | 41 | 546 |
+| índice | INF 220 | movimento | 0,0! | 36 | 342 |
+| `ROLLBACK` | INF 220 | defesa | 38,6! | 29 | 356 |
+| `DISTINCT` | INF 220 | campo | 63,1 | 38 | 492 |
+| `LIMIT` | INF 220 | campo | 65,3 | 40 | 534 |
+| fila circular | INF 213 | movimento | 37,3! | 31 | 356 |
+| lista encadeada | INF 213 | defesa | 72,9 | 31 | 492 |
+| *heap* | INF 213 | defesa | 61,9 | 38 | 492 |
+| pilha | INF 213 | campo | 86,1 | 38 | 578 |
+| *pipeline* | INF 250 | tiro | 73,4 | 30 | 526 |
+| predição de desvio | INF 250 | tiro | 30,7! | 32 | 355 |
+| ECC | INF 250 | defesa | 64,5 | 25 | 356 |
+| `HLT` | INF 250 | campo | 12,9! | 40 | 410 |
+| os quinze das três matérias juntos | — | — | 99,99 | 10 | 887 |
+
+- **Oito dos treze passam a prova sozinhos**, de 61,9 (a *heap*) a 86,1 (a
+  pilha, que barra e devolve: 578 acertos dados). O ECC é o que mais baixa os
+  acertos sofridos (25, contra 31), e a lista os mantém (31) com mais acertos
+  dados. O `ROLLBACK` mal mexe (38,6!, com 29 sofridos).
+- **A fila circular não mexe nada com o piloto**: a luta é a sem nada, quadro a
+  quadro. Nenhum piloto encosta na borda andando para fora — o `segue` fica
+  embaixo do professor, e o `vaivem` vira antes da borda
+  (`Simulacao::SentidoDoVaiVem`). Num teste à parte, com o `vaivem` sem virar (a
+  mudança não ficou no código), a fila deu 27,7 contra 9,4 sem ela, na primeira
+  prova da semente 7: ela funciona para quem empurra a borda, como o jogador
+  faz.
+- **O índice, a predição e o `HLT` pioram esta luta, mas não a outra**. Na
+  segunda amostra, a prova de Difícil da semente 1 (etapa 4: INF 110, Difícil
+  +1; sem nada, 29,0!, com 33 acertos sofridos e 380 dados), os três ajudam: o
+  índice dá 39,3! (33 e 397), a predição 61,1 (40 e 537) e o `HLT` 72,9 (38 e
+  576). Uma luta só é uma amostra só, como as seções 7.2 e 7.3 já diziam. O que
+  se vê nas duas: o desvio do piloto já conta com a rapidez do índice
+  (`Player::VelocidadeDeAndar`), e não é o caso do gradiente; e o `HLT` alonga a
+  luta, porque a fase do professor para com ele — na semente 7, 4080 quadros
+  contra 3720, os 6 s das quatro vezes —, com mais tempo para acertar e para ser
+  acertado.
+- **Os quinze juntos** (as três matérias inteiras, só para ver se convivem: um
+  semestre de verdade dá um por matéria) passam com 99,99 e 10 acertos
+  sofridos, sem erro.
+- **Proposta** para o passo 9, junto com o piloto que monta *build*: medir cada
+  poder novo em mais provas (as quatro de Difícil das duas sementes, e não uma
+  só), antes de mexer nos números de algum.
