@@ -1342,3 +1342,84 @@ O que elas dizem:
   INF 321) do mesmo jeito, nas quatro provas de Difícil, e ver se algum muda o
   que o combo da classe dele leva (a compilação leva o efeito de cada poder de
   tiro do caderno).
+
+### 7.6 A conta de P4 no passo 10
+
+Medida em 13/12/2026, com a segunda leva das fáceis: a INF 331, a INF 332 e a
+INF 321 com os cinco poderes cada. Ainda sem agravante nenhum (S7).
+
+- **Na linha de base do semestre, as doze lutas sem caderno não mudaram**, e os
+  quatro combos repetem os números da seção 7.5. Mudaram as nove com o caderno
+  em que a INF 332 ou a INF 321 entram: agora elas dão carta, e o rodízio pega
+  o guloso e o `301` na semente 1 e as rainhas na semente 7. Contra a seção 7.4
+  (nota e acertos sofridos com o caderno):
+
+| Semente | Etapa | Matéria | Nível | Passo 8 | Passo 10 | O caderno agora |
+|---|---|---|---|---|---|---|
+| 1 | 3 | INF 321 | Normal | 80,7 · 14 | 84,0 · 10 | árvore, guloso |
+| 1 | 4 | INF 110 | Difícil +1 | 69,5 · 38 | 69,4 · 38 | árvore, guloso, `301` |
+| 1 | 5 | INF 425 | Difícil +2 | 0,0! · 25 | 63,9 · 25 | árvore, guloso, `301` |
+| 1 | 6 | INF 491 | Difícil +3 | 0,0! · 22 | 36,3! · 23 | árvore, guloso, `301` |
+| 7 | 3 | INF 250 | Normal | 76,0 · 17 | 75,9 · 17 | `SELECT`, rainhas |
+| 7 | 4 | INF 420 | Difícil +1 | 74,7 · 26 | 76,1 · 23 | `SELECT`, rainhas, ECC |
+| 7 | 5 | INF 425 | Difícil +2 | 74,7 · 18 | 70,2 · 19 | `SELECT`, rainhas, ECC, gradiente |
+| 7 | 6 | INF 429 | Difícil +3 | 0,0! · 19 | 0,0! · 20 | `SELECT`, rainhas, ECC, gradiente |
+
+  A `s7_e2_com` também difere da gravada, que é a do passo 7 (seção 7.4); contra
+  o passo 8, é a mesma (83,5 · 15).
+
+- **Cada poder novo sozinho, nas quatro provas de Difícil** (a proposta da seção
+  7.5), com o piloto `segue`; a média é a diferença para sem nada:
+
+| Caderno | s1 e4: INF 110, Difícil +1 | s1 e5: INF 425, Difícil +2 | s7 e4: INF 420, Difícil +1 | s7 e5: INF 425, Difícil +2 | Média da nota | Acertos sofridos |
+|---|---|---|---|---|---|---|
+| — (sem nada) | 28,97! · 33 | 70,15 · 26 | 37,35! · 31 | 0,00! · 19 | — | 109 |
+| máquina de Turing | 78,85 · 39 | 77,41 · 23 | 70,21 · 30 | 75,12 · 35 | +41,3 | 127 |
+| fecho de Kleene | 38,31! · 32 | 75,05 · 25 | 20,98! · 34 | 0,00! · 19 | −0,5 | 110 |
+| não-determinismo | 70,84 · 34 | 63,55 · 21 | 64,32 · 35 | 24,02! · 27 | +21,6 | 117 |
+| o autômato rejeita | 68,14 · 38 | 76,79 · 26 | 25,47! · 34 | 0,00! · 21 | +8,5 | 119 |
+| estado morto | 35,48! · 30 | 65,72 · 20 | 70,54 · 36 | 0,00! · 22 | +8,8 | 108 |
+| divisão e conquista | 80,56 · 39 | 70,77 · 24 | 71,15 · 30 | 36,52! · 31 | +30,6 | 124 |
+| guloso | 69,00 · 38 | 63,09 · 24 | 31,49! · 32 | 0,00! · 24 | +6,8 | 118 |
+| análise amortizada | 26,43! · 35 | 67,70 · 27 | 0,00! · 34 | 0,00! · 21 | −10,6 | 117 |
+| n-rainhas | 30,43! · 32 | 73,13 · 25 | 65,79 · 36 | 0,00! · 21 | +8,2 | 114 |
+| partição | 31,45! · 31 | 34,40! · 26 | 63,45 · 25 | 57,66! · 28 | +12,6 | 110 |
+| CSS responsivo | 61,07 · 33 | 62,40 · 24 | 32,53! · 34 | 0,00! · 24 | +4,9 | 115 |
+| `Promise` | 68,60 · 38 | 81,78 · 26 | 36,38! · 31 | 0,00! · 22 | +12,6 | 117 |
+| `transition` | 67,93 · 37 | 0,00! · 22 | 0,00! · 35 | 0,00! · 22 | −17,1 | 116 |
+| `404` | 36,67! · 31 | 62,19 · 21 | 57,61! · 39 | 0,00! · 22 | +5,0 | 113 |
+| `301` | 30,56! · 32 | 69,80 · 26 | 37,51! · 31 | 0,00! · 19 | +0,4 | 108 |
+
+- **As *builds* de três da classe, só com poderes novos, sem e com o combo:**
+
+| Caderno | s1 e4: INF 110, Difícil +1 | s1 e5: INF 425, Difícil +2 | s7 e4: INF 420, Difícil +1 | s7 e5: INF 425, Difícil +2 | Média da nota | Acertos sofridos |
+|---|---|---|---|---|---|---|
+| Turing, divisão, CSS | 60,54 · 32 | 80,90 · 24 | 70,30 · 45 | 72,35 · 31 | +36,9 | 132 |
+| … e a compilação | 65,48 · 31 | 85,95 · 23 | 85,90 · 32 | 79,72 · 29 | +45,1 | 115 |
+| Kleene, amortizada, `transition` | 26,91! · 35 | 70,37 · 26 | 59,99! · 38 | 0,00! · 19 | +5,2 | 118 |
+| … e o *cache* | 73,23 · 36 | 78,87 · 23 | 36,90! · 31 | 17,97! · 28 | +17,6 | 118 |
+| não-determinismo, rainhas, `404` | 69,31 · 32 | 70,74 · 17 | 72,97 · 30 | 62,34 · 20 | +34,7 | 99 |
+| … e a redundância | 62,53 · 34 | 62,15 · 21 | 66,64 · 25 | 30,02! · 26 | +21,2 | 106 |
+| rejeita, partição, `301` | 73,95 · 34 | 68,04 · 28 | 71,58 · 36 | 62,36 · 29 | +34,9 | 127 |
+| … e a interrupção | 73,00 · 36 | 74,46 · 21 | 80,92 · 39 | 75,59 · 22 | +41,9 | 118 |
+
+O que elas dizem:
+
+- **A máquina de Turing é o mais forte da leva**: +41,3 na média, e passa nas
+  quatro; sozinha, chega perto da *build* de `SELECT`, árvore e *pipeline* da
+  seção 7.5 (+44,3). Depois vêm a divisão (+30,6) e o não-determinismo (+21,6).
+- **Os de movimento baixam a nota do piloto**: a `transition` (−17,1, zerando
+  três das quatro), a análise amortizada (−10,6) e o fecho de Kleene (−0,5). Os
+  acertos sofridos quase não mudam (116, 117 e 110, contra 109): o que cai é a
+  nota. Na s1 e5, com a `transition`, o piloto deu 162 acertos no professor,
+  contra 352 sem nada. **Ainda não está investigado** se é o piloto `segue` —
+  que casa o x com o do professor e, mais rápido, pode perder a mira — ou um
+  defeito dos poderes; é o primeiro a ver no passo seguinte, antes dos
+  agravantes.
+- **O combo da classe ajuda em três das quatro *builds***: a compilação (+36,9 →
+  +45,1), o *cache* (+5,2 → +17,6) e a interrupção (+34,9 → +41,9). **A
+  redundância, aqui, piora** (+34,7 → +21,2; 99 → 106 acertos sofridos), ao
+  contrário da seção 7.5. Também fica para investigar; uma hipótese, não
+  medida: o não-determinismo e o `404` agem pelo relógio, e encher a espera
+  deles pode fazê-los agir fora da hora em que o tiro chega.
+- **O guloso, o CSS, o `404` e o `301` mal mexem sozinhos** (+0,4 a +6,8).
