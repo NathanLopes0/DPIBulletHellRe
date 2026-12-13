@@ -181,6 +181,11 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarTransition(Campo& campo);
     std::unique_ptr<Poder> CriarNaoEncontrado(Campo& campo);
     std::unique_ptr<Poder> CriarRedirecionado(Campo& campo);
+    std::unique_ptr<Poder> CriarPreguicosa(Campo& campo);
+    std::unique_ptr<Poder> CriarDespacho(Campo& campo);
+    std::unique_ptr<Poder> CriarTryCatch(Campo& campo);
+    std::unique_ptr<Poder> CriarColetorDeLixo(Campo& campo);
+    std::unique_ptr<Poder> CriarEscopo(Campo& campo);
     // Os combos (S12): o caderno inteiro, para contar a classe.
     std::unique_ptr<Poder> CriarCompilacao(Campo& campo, const Aprendizados::Caderno& caderno);
     std::unique_ptr<Poder> CriarCache(Campo& campo);

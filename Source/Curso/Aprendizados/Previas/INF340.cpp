@@ -1,0 +1,226 @@
+//
+// As previas dos poderes da INF 340, o Luizinho: a avaliacao preguicosa, o despacho dinamico, o
+// try/catch, o coletor de lixo e o escopo. As regras deles estao em Poderes/INF340.h.
+//
+
+#include "PreviasDosPoderes.h"
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+#include "../../../Motor/Math.h"
+#include "../Poderes/INF340.h"
+#include "Desenho.h"
+
+namespace Aprendizados {
+    namespace Previas {
+        namespace {
+            /// A chave de um bloco em (x, y), de meia altura 'meia': '{' com 'lado' 1 (abre para a direita),
+            /// '}' com -1.
+            void Chave(Quadro& q, const Marca cor, const float x, const float y, const float meia, const float lado) {
+                const float aba = 0.014f * lado;
+                Tracar(q, cor, x + aba, y - meia, x, y - meia + 0.012f);
+                Tracar(q, cor, x, y - meia + 0.012f, x, y - 0.012f);
+                Tracar(q, cor, x, y - 0.012f, x - aba, y);
+                Tracar(q, cor, x - aba, y, x, y + 0.012f);
+                Tracar(q, cor, x, y + 0.012f, x, y + meia - 0.012f);
+                Tracar(q, cor, x, y + meia - 0.012f, x + aba, y + meia);
+            }
+        }
+
+        Quadro PreviaDaPreguicosa(const float t) {
+            Quadro q;
+            // O professor atravessa o alto, da esquerda para a direita.
+            constexpr float kProfY = 0.12f;
+            const float profX = 0.15f + 0.7f * t / kCicloDaPrevia;
+            q.pontos.push_back({Marca::Professor, profX, kProfY});
+            constexpr float kX = 0.62f;
+            constexpr float kY = 0.86f;
+            constexpr float kThunkY = kY - 0.1f;
+            // A quarta Duvida sai e nao e avaliada; o professor passa em cima dela em kForca.
+            constexpr float kAdia = 0.45f;
+            constexpr float kForca = (kX - 0.15f) / 0.7f * kCicloDaPrevia;
+            // As tres de antes, avaliadas, sobem.
+            for (int n = 0; n < 3; ++n) {
+                const float sai = kAdia - 0.15f * static_cast<float>(3 - n);
+                if (t >= sai) NoCampo(q, Marca::Duvida, kX, kY - 0.06f - 0.9f * (t - sai));
+            }
+            if (t >= kAdia && t < kForca + 0.35f) {
+                // O thunk: o lambda numa caixinha, e o pontilhado ate o alto.
+                const float pulsa = 0.004f * std::sin(t * 4.0f);
+                const float r = 0.024f + pulsa;
+                Retangulo(q, Marca::Efeito, kX - r, kThunkY - r * kAspecto, kX + r, kThunkY + r * kAspecto);
+                if (t < kForca) {
+                    for (float y = kThunkY - 0.06f; y > kProfY + 0.08f; y -= 0.05f) {
+                        Tracar(q, Marca::Apagado, kX, y, kX, y - 0.02f);
+                    }
+                }
+                // A fonte da carta nao tem o lambda: na previa, o nome dele.
+                q.rotulos.push_back({t < kForca ? "thunk" : "!", kX + 0.08f, kThunkY});
+                if (t < kForca) q.pontos.push_back({Marca::Duvida, kX, kThunkY});
+            }
+            if (t >= kForca) {
+                // Forcado: a rajada sobe em leque.
+                const float s = t - kForca;
+                for (int k = 0; k < Preguicosa::kRajada; ++k) {
+                    const Vector2 rumo = Preguicosa::Rumo(k);
+                    NoCampo(q, Marca::Duvida, kX + rumo.x * 2.2f * s, kThunkY + rumo.y * 0.8f * s);
+                }
+            }
+            const float alunoX = kX - 0.26f * Fase(t, 0.7f, 1.4f);
+            q.pontos.push_back({Marca::Aluno, alunoX, kY});
+            q.legenda = t < kAdia + 0.3f ? "uma Dúvida em cada quatro não é avaliada"
+                        : t < kForca     ? "o thunk espera o professor passar em cima"
+                                         : "forçado, ele solta três Dúvidas para o alto";
+            return q;
+        }
+
+        Quadro PreviaDoDespacho(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            constexpr float kY = 0.84f;
+            constexpr float kTroca = 1.0f;
+            constexpr float kRapidez = 0.12f;
+            const float comPressa = Fase(t, kTroca, kTroca + Despacho::kPressa) * Despacho::kPressa;
+            const float x = std::min(0.88f, 0.3f + kRapidez * std::min(t, kTroca) + kRapidez * Despacho::kFator * comPressa +
+                                                kRapidez * std::max(0.0f, t - kTroca - Despacho::kPressa));
+            // O tiro que chega perto, e passa.
+            NoCampo(q, Marca::TiroDoProfessor, 0.47f, 0.2f + 0.58f * t);
+            const bool pressa = t >= kTroca && t < kTroca + Despacho::kPressa;
+            if (t >= kTroca - 0.35f && t < kTroca + 0.25f) Circulo(q, Marca::Efeito, x, kY, 0.09f, 16);
+            if (pressa) {
+                // O rastro de quem anda depressa.
+                for (int k = 1; k <= 3; ++k) {
+                    q.pontos.push_back({Marca::Apagado, x - 0.025f * static_cast<float>(k), kY});
+                }
+            }
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            q.rotulos.push_back({pressa ? "AlunoComPressa" : "Aluno", x, kY - 0.1f});
+            if (t >= kTroca && t < kTroca + 0.5f) q.rotulos.push_back({"override", x, kY - 0.17f});
+            q.legenda = t < kTroca ? "um tiro chega a menos de 90 px"
+                        : pressa   ? "o despacho chama o andar() do AlunoComPressa"
+                                   : "depois, 3 s de Aluno até poder de novo";
+            return q;
+        }
+
+        Quadro PreviaDoTryCatch(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.84f;
+            constexpr float kAbre = 0.5f;
+            constexpr float kPega = 1.4f;
+            if (t >= kAbre && t < kPega) {
+                // O bloco try aberto em volta do aluno.
+                Chave(q, Marca::Efeito, kX - 0.07f, kY, 0.08f, 1.0f);
+                Chave(q, Marca::Efeito, kX + 0.07f, kY, 0.08f, -1.0f);
+                q.rotulos.push_back({"try", kX - 0.13f, kY - 0.1f});
+            }
+            if (t < kPega) {
+                NoCampo(q, Marca::TiroDoProfessor, kX + 0.01f, 0.2f + (kY - 0.24f) * Fase(t, 0.3f, kPega));
+            } else {
+                if (t < kPega + 0.3f) Xis(q, Marca::Efeito, kX + 0.01f, kY - 0.04f, 0.016f);
+                if (t < kPega + 0.9f) q.rotulos.push_back({"catch", kX, kY - 0.12f});
+                // O finally: o leque sobe do aluno.
+                const float s = t - kPega;
+                for (int k = 0; k < TryCatch::kDuvidas; ++k) {
+                    const Vector2 rumo = TryCatch::Rumo(k);
+                    NoCampo(q, Marca::Duvida, kX + rumo.x * 0.5f * s, kY - 0.06f + rumo.y * 0.7f * s);
+                }
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kAbre ? "a cada 15 s, um bloco try se abre"
+                        : t < kPega ? "o acerto que vier nele é capturado"
+                                    : "catch: sem perder nota, e o finally responde";
+            return q;
+        }
+
+        Quadro PreviaDoColetor(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Os tiros no ar: quanto mais baixo, mais velho.
+            const float xs[8] = {0.15f, 0.3f, 0.45f, 0.6f, 0.75f, 0.25f, 0.55f, 0.85f};
+            const float ys[8] = {0.62f, 0.4f, 0.66f, 0.3f, 0.58f, 0.28f, 0.45f, 0.35f};
+            const std::vector<float> idades(ys, ys + 8);
+            const std::vector<std::size_t> marcados = ColetorDeLixo::Marcados(idades);
+            constexpr float kMarca = 0.8f;
+            constexpr float kVarre = 1.4f;
+            constexpr float kVarreu = 2.4f;
+            const float linha = Fase(t, kVarre, kVarreu);
+            for (std::size_t k = 0; k < 8; ++k) {
+                const float y = ys[k] + 0.03f * t;
+                const bool marcado = std::find(marcados.begin(), marcados.end(), k) != marcados.end();
+                const bool levado = marcado && t >= kVarre && xs[k] <= linha;
+                if (levado) {
+                    if (t < kVarre + (kVarreu - kVarre) * xs[k] + 0.25f) Xis(q, Marca::Efeito, xs[k], y, 0.014f);
+                    continue;
+                }
+                NoCampo(q, Marca::TiroDoProfessor, xs[k], y);
+                if (marcado && t >= kMarca) Circulo(q, Marca::Efeito, xs[k], y, 0.025f, 10);
+            }
+            if (t >= kVarre && t < kVarreu) {
+                Tracar(q, Marca::Efeito, linha, 0.2f, linha, 0.95f);
+                q.rotulos.push_back({"sweep", std::clamp(linha, 0.08f, 0.92f), 0.18f});
+            } else if (t >= kMarca && t < kVarre) {
+                q.rotulos.push_back({"mark", 0.5f, 0.75f});
+            } else if (t >= kVarreu && t < kVarreu + 0.6f) {
+                q.rotulos.push_back({"GC", 0.5f, 0.75f});
+            }
+            q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
+            q.legenda = t < kMarca  ? "os tiros do professor envelhecem no campo"
+                        : t < kVarre ? "mark: o terço mais velho"
+                                     : "sweep: a varredura leva os marcados";
+            return q;
+        }
+
+        Quadro PreviaDoEscopo(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.5f;
+            constexpr float kProfY = 0.15f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kAbre = 0.7f;
+            constexpr float kFecha = 2.5f;
+            constexpr float kTopo = 0.04f;
+            constexpr float kFundo = 0.3f;
+            constexpr float kRapidez = 0.4f;
+            const bool aberto = t >= kAbre && t < kFecha;
+            if (aberto) {
+                Tracejado(q, Marca::Apagado, 0.36f, kTopo, 0.64f, kFundo, 0.02f);
+                Chave(q, Marca::Efeito, 0.35f, (kTopo + kFundo) / 2.0f, 0.1f, 1.0f);
+                Chave(q, Marca::Efeito, 0.65f, (kTopo + kFundo) / 2.0f, 0.1f, -1.0f);
+            }
+            // Um tiro a cada 0,3 s: o que nasce no bloco aberto morre ao sair dele, e no } morre dentro.
+            float ultimaMorte = -1.0f;
+            float morteX = 0.0f;
+            for (int n = -4; n < 11; ++n) {
+                const float sai = 0.3f * static_cast<float>(n);
+                if (t < sai) break;
+                const float x = kProfX + (n % 2 == 0 ? -0.04f : 0.04f);
+                const float y = kProfY + 0.05f + kRapidez * (t - sai);
+                const bool noEscopo = sai >= kAbre && sai < kFecha;
+                if (noEscopo) {
+                    const float sairia = sai + (kFundo - kProfY - 0.05f) / kRapidez;
+                    const float morre = std::min(sairia, kFecha);
+                    if (t >= morre) {
+                        const float onde = kProfY + 0.05f + kRapidez * (morre - sai);
+                        if (t < morre + 0.3f) Xis(q, Marca::Efeito, x, onde, 0.012f);
+                        if (morre > ultimaMorte) {
+                            ultimaMorte = morre;
+                            morteX = x;
+                        }
+                        continue;
+                    }
+                }
+                NoCampo(q, Marca::TiroDoProfessor, x, y);
+            }
+            if (ultimaMorte >= 0.0f && t < ultimaMorte + 0.3f) q.rotulos.push_back({"~", morteX + 0.04f, kFundo + 0.02f});
+            if (t >= kFecha && t < kFecha + 0.6f) q.rotulos.push_back({"}", 0.66f, kFundo});
+            q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
+            q.legenda = t < kAbre   ? "a cada 12 s, o professor ganha um bloco { }"
+                        : aberto    ? "o tiro que nasce nele morre ao sair"
+                                    : "no }, morrem os que ainda estavam dentro";
+            return q;
+        }
+    }
+}

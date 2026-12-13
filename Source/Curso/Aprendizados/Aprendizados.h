@@ -32,6 +32,7 @@
 #include "Poderes/INF321.h"
 #include "Poderes/INF331.h"
 #include "Poderes/INF332.h"
+#include "Poderes/INF340.h"
 #include "Poderes/INF420.h"
 #include "Poderes/INF451.h"
 #include "Poderes/CombosEmCampo.h"

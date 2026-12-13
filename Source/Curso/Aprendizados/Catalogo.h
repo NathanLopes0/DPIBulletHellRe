@@ -14,9 +14,9 @@ namespace Aprendizados {
     /// O que o poder mexe no jogo: a etiqueta da carta.
     enum class Tipo { Tiro, Movimento, Defesa, Campo };
 
-    /// Os aprendizados do catalogo, na ordem da secao 5.2: os cinco da INF 220, da INF 213, da INF 250
-    /// (passo 8) e da INF 420 (passos 6 e 7), o snapshot da INF 451 e, no fim, os combos (S12, passo
-    /// 9), um por classe, na ordem de Tipo.
+    /// Os aprendizados do catalogo, na ordem da secao 5.2: os cinco de cada materia facil (passos 8 e
+    /// 10), os das medias (passos 6, 7 e 11), o snapshot da INF 451 e, no fim, os combos (S12, passo 9),
+    /// um por classe, na ordem de Tipo.
     enum class Id {
         Select, Indice, Rollback, Distinct, Limit,
         ArvoreDeBusca, FilaCircular, Lista, Heap, Pilha,
@@ -24,6 +24,7 @@ namespace Aprendizados {
         Turing, Kleene, NaoDeterminismo, Rejeita, EstadoMorto,
         Divisao, Guloso, Amortizada, NRainhas, Particao,
         Css, Promise, Transition, NaoEncontrado, Redirecionado,
+        Preguicosa, Despacho, TryCatch, ColetorDeLixo, Escopo,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
         Snapshot,
         Compilacao, Cache, Redundancia, Interrupcao

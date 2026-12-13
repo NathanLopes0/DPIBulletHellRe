@@ -51,6 +51,13 @@ namespace Aprendizados {
         Quadro PreviaDo404(float t);
         Quadro PreviaDo301(float t);
 
+        // INF 340, o Luizinho (INF340.cpp)
+        Quadro PreviaDaPreguicosa(float t);
+        Quadro PreviaDoDespacho(float t);
+        Quadro PreviaDoTryCatch(float t);
+        Quadro PreviaDoColetor(float t);
+        Quadro PreviaDoEscopo(float t);
+
         // INF 420, o Julio (INF420.cpp)
         Quadro PreviaDosAgentes(float t);
         Quadro PreviaDaRetropropagacao(float t);

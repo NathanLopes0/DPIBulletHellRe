@@ -108,6 +108,26 @@ namespace Aprendizados {
             {Id::Redirecionado, "301", "INF321", "301", "301", Tipo::Campo,
              "Os tiros perto de você recebem um 301 Moved Permanently.",
              "A cada 10 s, os tiros a menos de 180 px dão meia-volta e sobem."},
+            {Id::Preguicosa, "preguicosa", "INF340", "avaliação preguiçosa", "preguiçosa", Tipo::Tiro,
+             "Uma Dúvida em cada quatro não é avaliada: fica parada onde saiu, como um thunk.",
+             "Quando o professor passa em cima, ela é forçada e solta três Dúvidas para o alto. Cabem "
+             "quatro no campo; a quinta força a mais velha."},
+            {Id::Despacho, "despacho", "INF340", "despacho dinâmico", "despacho", Tipo::Movimento,
+             "Com um tiro chegando perto, você vira um AlunoComPressa, e o andar() dele é mais rápido.",
+             "Um tiro a menos de 90 px: por 1,5 s, 1,35 vez mais rápido. Depois, 3 s de Aluno até poder "
+             "de novo."},
+            {Id::TryCatch, "trycatch", "INF340", "try/catch", "try/catch", Tipo::Defesa,
+             "Um bloco try se abre em volta de você: o acerto que vier nele é capturado.",
+             "A cada 15 s, por 3 s. O acerto capturado não tira nota, e o finally responde com cinco "
+             "Dúvidas em leque."},
+            {Id::ColetorDeLixo, "coletor", "INF340", "coletor de lixo", "coletor", Tipo::Campo,
+             "O coletor de lixo passa: marca os tiros mais velhos do professor e os varre do campo.",
+             "A cada 10 s. O terço mais velho é marcado, e a varredura os leva, da esquerda para a "
+             "direita."},
+            {Id::Escopo, "escopo", "INF340", "escopo", "escopo", Tipo::Campo,
+             "Um bloco { } se abre em volta do professor: o tiro que nasce nele morre ao sair.",
+             "A cada 12 s, por 3 s, um bloco de 240 por 170 px. No }, morrem também os que ainda estão "
+             "dentro."},
             {Id::Agentes, "agentes", "INF420", "agentes", "agentes", Tipo::Tiro,
              "Dois agentes voam com você e atiram sozinhos.",
              "A cada 12 s, por 6 s. Cada um mira no professor e lança uma Dúvida a cada 0,4 s."},
