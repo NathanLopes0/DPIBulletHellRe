@@ -31,7 +31,7 @@ namespace {
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             // Na metade da correcao, o bit volta: corrigido.
-            if (mUltima >= 0.0f && !mAvisouCorrigido && campo.Relogio() - mUltima >= kCorrigindo / 2.0f) {
+            if (mUltima >= 0.0f && !mAvisouCorrigido && Agora() - mUltima >= kCorrigindo / 2.0f) {
                 mAvisouCorrigido = true;
                 mCarimbo.Bater("ECC: corrigido", campo.Centro() + Vector2(0.0f, -kAcima - 20.0f), kVerde);
             }
@@ -39,9 +39,10 @@ namespace {
 
         /// Armado, o acerto nao tira nota: e um bit corrigido.
         bool DesfazerOAcerto(Campo& campo) override {
-            const float t = campo.Relogio();
+            const float t = Agora();
             if (!Armado(t, mUltima)) return false;
             mUltima = t;
+            Agiu();
             mAvisouCorrigido = false;
             mBit = (mBit + 3) % kBits;
             // O acerto nao houve: sem o pisca de quem apanhou (Colisoes ja o ligou), so uma protecao
@@ -55,7 +56,7 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            const float t = campo.Relogio();
+            const float t = Agora();
             const Vector2 c = campo.Centro();
             const Aprendizados::Recarga r = EmT(t, mUltima);
             const bool armado = Armado(t, mUltima);
@@ -79,8 +80,18 @@ namespace {
             }
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return EmT(campo.Relogio(), mUltima);
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return EmT(Agora(), mUltima);
+        }
+
+        /// Encher (a redundancia, S12): arma mais cedo - o relogio dele adianta, sem passar da hora de
+        /// armar. Corrigindo, nada muda.
+        void Encher(Campo& /*campo*/, const float fracao) override {
+            const float t = Agora();
+            if (Armado(t, mUltima) || EmT(t, mUltima).agindo) return;
+            const float arma = mUltima < 0.0f ? kPrimeiro : mUltima + kRecarga;
+            const float espera = mUltima < 0.0f ? kPrimeiro : kRecarga - kCorrigindo;
+            Relogio().t = std::min(arma, t + fracao * espera);
         }
 
     private:

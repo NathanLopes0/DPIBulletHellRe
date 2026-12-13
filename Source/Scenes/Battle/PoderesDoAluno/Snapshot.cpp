@@ -93,6 +93,7 @@ namespace {
             mVolta.push_back(*mSnapshot);
             mRestaurando = 0.0f;
             campo.restaurando = true;
+            Agiu();
             // O acerto nao houve: sem o pisca de quem apanhou (Colisoes ja o ligou), so a protecao da
             // volta e um pouco depois dela.
             campo.aluno.DefinirInvencivel(false);
@@ -154,6 +155,13 @@ namespace {
             const float sao = std::min(1.0f, mSao / kIntervalo);
             const float vm = 1.0f - std::min(1.0f, mEsperaDaVm / kEspera);
             return {false, std::min(sao, vm)};
+        }
+
+        /// Encher (a redundancia, S12): os segundos sao e a espera da VM andam mais.
+        void Encher(Campo& /*campo*/, const float fracao) override {
+            if (mSnapshot || mRestaurando >= 0.0f) return;
+            mSao = std::min(kIntervalo, mSao + fracao * kIntervalo);
+            mEsperaDaVm = std::max(0.0f, mEsperaDaVm - fracao * kEspera);
         }
 
     private:

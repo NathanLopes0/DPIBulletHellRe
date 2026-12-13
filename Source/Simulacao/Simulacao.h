@@ -52,7 +52,8 @@ namespace Simulacao {
         bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
         std::string aprendizados;     ///< --aprendizados "overclock,agentes": com --semestre, o que o aluno ja sabe
                                       ///< ao comecar (Aprendizados::DaChave); uma chave repetida vale uma vez.
-                                      ///< "piloto": o que o piloto teria juntado ate a --etapa (Semestre::CadernoDoPiloto)
+                                      ///< "piloto": o que o piloto teria juntado ate a --etapa (Semestre::CadernoDoPiloto);
+                                      ///< "montador": o do piloto que monta build (S12), que tambem escolhe assim
         int etapa = 0;                ///< --etapa K: com --semestre, direto na prova K, com as de antes aprovadas; o
                                       ///< relatorio sai no fim dela (a medida de uma etapa, requisitos-semestre.md S10)
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")

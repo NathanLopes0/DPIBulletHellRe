@@ -221,16 +221,30 @@ int CartaDoPiloto(const int etapa, const int cartas) {
     return std::min(std::max(0, etapa) % Aprendizados::kCartas, cartas - 1);
 }
 
+int CartaDoMontador(const Aprendizados::Caderno& caderno, const std::vector<Aprendizados::Id>& cartas) {
+    int melhor = -1;
+    int mais = -1;
+    for (size_t k = 0; k < cartas.size(); ++k) {
+        const int tem = Aprendizados::Combos::DaClasse(caderno, Aprendizados::Da(cartas[k]).tipo);
+        if (tem > mais) {
+            melhor = static_cast<int>(k);
+            mais = tem;
+        }
+    }
+    return melhor;
+}
+
 Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, const int aprovadas,
-                                      const std::uint32_t semente) {
+                                      const std::uint32_t semente, const Escolha escolha) {
     Aprendizados::Caderno caderno;
     const int escolhas = std::min(aprovadas, static_cast<int>(codigos.size()) - 1);
     for (int k = 0; k < escolhas; ++k) {
-        // As mesmas cartas sorteadas da tela (Game::CartasDoSemestre), e a do rodizio.
+        // As mesmas cartas sorteadas da tela (Game::CartasDoSemestre), e a de quem escolhe.
         const std::vector<Aprendizados::Id> cartas =
             Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k));
-        const int qual = CartaDoPiloto(k, static_cast<int>(cartas.size()));
-        if (qual >= 0) caderno.Aprender(cartas[static_cast<size_t>(qual)]);
+        const int qual = escolha == Escolha::Montador ? CartaDoMontador(caderno, cartas)
+                                                      : CartaDoPiloto(k, static_cast<int>(cartas.size()));
+        if (qual >= 0) Aprendizados::Combos::Aprender(caderno, cartas[static_cast<size_t>(qual)]);
     }
     return caderno;
 }
@@ -283,7 +297,8 @@ const Prova* Andamento::ProvaDaEscolha() const {
 
 void Andamento::Escolher(const Aprendizados::Id id) {
     if (!EscolhaPendente()) return;
-    mCaderno.Aprender(id);
+    // A carta que fecha a classe traz o combo junto (S12).
+    Aprendizados::Combos::Aprender(mCaderno, id);
     ++mEscolhas;
 }
 

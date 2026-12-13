@@ -31,13 +31,13 @@ namespace {
     public:
         explicit Guardrails(Campo& campo) : mCarimbo(campo) {}
 
-        void Atualizar(Campo& campo, const float deltaTime) override {
+        void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             for (Barrado& b : mBarrados) b.idade += deltaTime;
             mBarrados.erase(std::remove_if(mBarrados.begin(), mBarrados.end(),
                                            [](const Barrado& b) { return b.idade > kAceso; }),
                             mBarrados.end());
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 // Sobem, inteiros.
@@ -65,14 +65,14 @@ namespace {
                 campo.Tocar("destrancou.wav", 50);
                 if (--mRestam > 0) continue;
                 // Barrados os tres, caem antes da hora.
-                mCaiu = campo.Relogio();
+                mCaiu = Agora();
                 break;
             }
         }
 
         void Desenhar(Campo& campo) override {
             if (mVezes == 0) return;
-            const float t = campo.Relogio();
+            const float t = Agora();
             const bool emPe = EmPe(campo);
             // Caindo - no fim da vez, ou barrados os tres -, a grade afunda e some.
             const float fim = mCaiu ? *mCaiu : kRitmo.Comeco(mVezes - 1) + kRitmo.duracao;
@@ -119,11 +119,13 @@ namespace {
 
         /// Esperando, enche ate a proxima vez; de pe, acesa, esvaziando - e, caidos antes da hora,
         /// enchendo de novo ate a proxima.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            const float t = campo.Relogio();
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            const float t = Agora();
             if (mCaiu) return Aprendizados::Enchendo(*mCaiu, kRitmo.Comeco(mVezes), t);
             return kRitmo.EmT(t);
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;
@@ -138,8 +140,8 @@ namespace {
         };
         std::vector<Barrado> mBarrados;
 
-        [[nodiscard]] bool EmPe(const Campo& campo) const {
-            return kRitmo.Agindo(campo.Relogio()) && !mCaiu && mRestam > 0;
+        [[nodiscard]] bool EmPe(const Campo& /*campo*/) const {
+            return kRitmo.Agindo(Agora()) && !mCaiu && mRestam > 0;
         }
     };
 }

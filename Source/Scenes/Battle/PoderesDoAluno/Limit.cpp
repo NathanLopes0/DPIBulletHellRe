@@ -34,7 +34,7 @@ namespace {
             mBarrados.erase(std::remove_if(mBarrados.begin(), mBarrados.end(),
                                            [](const Barrado& b) { return b.idade > kVidaDoX; }),
                             mBarrados.end());
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 mVezes = vezes;
@@ -47,7 +47,7 @@ namespace {
         /// Depois de tudo andar no quadro, antes das colisoes: o tiro que nasceu agora e passaria do
         /// limite some antes de acertar alguem.
         void AntesDasColisoes(Campo& campo) override {
-            if (!kRitmo.Agindo(campo.Relogio())) return;
+            if (!kRitmo.Agindo(Agora())) return;
             const std::vector<BossProjectile*> soltos = campo.TirosSoltos();
             std::vector<BossProjectile*> nascendo;
             int jaNoCampo = 0;
@@ -80,7 +80,7 @@ namespace {
                 l.Acrescentar(b.onde + Vector2(-6.0f, 6.0f), b.onde + Vector2(6.0f, -6.0f), cor);
             }
             // A placa embaixo do professor enquanto vale.
-            const bool agindo = kRitmo.Agindo(campo.Relogio());
+            const bool agindo = kRitmo.Agindo(Agora());
             const Boss* professor = agindo ? campo.ProfessorMaisPerto(campo.Centro()) : nullptr;
             mPlaca->SetIsVisible(professor != nullptr);
             if (!professor) return;
@@ -90,9 +90,11 @@ namespace {
             mPlaca->GetOwner()->SetPosition(centro + Vector2(0.0f, raio + 18.0f));
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

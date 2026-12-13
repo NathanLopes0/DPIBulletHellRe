@@ -45,7 +45,7 @@ namespace {
             if (mFlush >= 0.0f && (mFlush += deltaTime) > kVidaDoFlush) mFlush = -1.0f;
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
             if (!gerente) return;
-            const float t = campo.Relogio();
+            const float t = Agora();
             // As Duvidas novas do aluno (as dele e as dos outros poderes; as que este solta nao contam).
             std::unordered_set<std::uint64_t> vivas;
             bool nova = false;
@@ -114,6 +114,12 @@ namespace {
         /// Os estagios cheios; cheio, aceso.
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
             return {mEstado.estagios >= kEstagios, static_cast<float>(mEstado.estagios) / static_cast<float>(kEstagios)};
+        }
+
+        /// Agir agora (a compilacao, S12): os cinco estagios ja cheios.
+        void AgirAgora(Campo& /*campo*/) override {
+            mEstado.estagios = Aprendizados::Pipeline::kEstagios;
+            mEstado.semDuvida = 0.0f;
         }
 
     private:

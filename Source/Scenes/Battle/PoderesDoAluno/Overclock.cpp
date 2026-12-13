@@ -42,7 +42,7 @@ namespace {
             for (PontoDoRastro& p : mRastro) p.idade += deltaTime;
             while (!mRastro.empty() && mRastro.front().idade > kVidaDoRastro) mRastro.pop_front();
 
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 // 8 GHz: arranca.
@@ -65,7 +65,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
-            const float t = campo.Relogio();
+            const float t = Agora();
             const bool arrancando = kRitmo.Agindo(t);
             const float clock = Clock(t);
 
@@ -130,9 +130,11 @@ namespace {
         }
 
         /// Enche com o clock, de 1 a 8 GHz; no arranque, acesa, esvaziando.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

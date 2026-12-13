@@ -47,7 +47,7 @@ namespace {
         /// Depois de tudo andar - e do Player::PrenderNoCampo -, antes das colisoes: encostado numa
         /// borda do lado e andando para fora, o aluno sai do outro lado.
         void AntesDasColisoes(Campo& campo) override {
-            if (!kRitmo.Agindo(campo.Relogio())) return;
+            if (!kRitmo.Agindo(Agora())) return;
             Player& aluno = campo.aluno;
             // No modo de plataforma, ou preso na camera do Lucas Ferreira, a borda e parede de verdade.
             if (aluno.Chao() || aluno.NaCamera()) return;
@@ -71,7 +71,7 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            const float t = campo.Relogio();
+            const float t = Agora();
             if (kRitmo.Agindo(t)) {
                 const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
                 const float fim = kRitmo.Comeco(kRitmo.Vezes(t) - 1) + kRitmo.duracao;
@@ -101,9 +101,11 @@ namespace {
             }
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

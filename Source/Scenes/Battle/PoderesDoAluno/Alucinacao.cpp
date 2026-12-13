@@ -30,7 +30,7 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            const float t = campo.Relogio();
+            const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 // O professor comeca a alucinar: o carimbo sai em cima dele.
@@ -53,7 +53,7 @@ namespace {
         void AntesDasColisoes(Campo& campo) override {
             // Enquanto ele alucina, cada tiro que aparece conta - os que ja estavam e os que nascem -,
             // e um em cada tres vira falso antes de chegar no aluno.
-            const float t = campo.Relogio();
+            const float t = Agora();
             if (!kRitmo.Agindo(t)) return;
             for (BossProjectile* p : campo.TirosSoltos()) {
                 const auto visto = mVistos.find(p);
@@ -68,7 +68,7 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            const float t = campo.Relogio();
+            const float t = Agora();
             for (size_t i = 0; i < mFalsos.size(); ++i) {
                 const Falso& f = mFalsos[i];
                 const auto* colisor = f.tiro->GetComponent<CircleColliderComponent>();
@@ -91,9 +91,11 @@ namespace {
         }
 
         /// Esperando, enche ate a proxima vez; alucinando, acesa, esvaziando.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            return kRitmo.EmT(campo.Relogio());
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return kRitmo.EmT(Agora());
         }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;

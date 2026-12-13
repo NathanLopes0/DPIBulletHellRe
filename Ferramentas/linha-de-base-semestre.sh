@@ -20,6 +20,11 @@
 # (SO='^s7_' so a semente 7, SO='_e4_' so a quarta prova). Nao ha a e1_com: antes da primeira prova o
 # piloto nao escolheu nada, e ela seria a e1_sem.
 #
+# E uma luta por combo (S12), c<semente>_e<etapa> (SO='^c' so elas): a etapa de um semestre em que o
+# piloto que monta build ja fechou o combo (--aprendizados montador). A interrupcao ele nao fecha - ele
+# comeca pela primeira carta, quase nunca de campo -, e o caderno dela e montado a mao, com um poder de
+# campo de cada materia facil.
+#
 # Cada uma: --semestre --semente S --etapa K, --passo 0.016, o piloto que segue o chefe e atira
 # sempre. Sem --poder: no semestre nao ha orientador. Com o overclock, o piloto segura o foco ate o
 # clock encher e solta (Game::FocoDoPiloto).
@@ -29,6 +34,8 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="$RAIZ/Ferramentas/linha-de-base-semestre"
 SEMENTES="1 7"
 ETAPAS="1 2 3 4 5 6"   # as seis provas de Assets/semestre.json
+# Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, cache, redundancia, interrupcao).
+COMBOS="166:4:montador 193:4:montador 296:4:montador 7:4:distinct,pilha,hlt,interrupcao"
 modo="${1:-}"
 
 # A conta de P4, de uma pasta de saidas: uma linha por semente e etapa.
@@ -51,6 +58,18 @@ tabela() {  # pasta
                 printf "%-3s %-5s %-7s %-7s %-3s %8.2f%1s %8.2f%1s %+7.2f %8s  %s\n", s, k, m, nv, ag,
                        ns, (as == "1" ? "" : "!"), nc, (ac == "1" ? "" : "!"), nc - ns, ss "/" sc, cad }'
     done; done
+    local C A f
+    echo "os combos (S12), com o caderno do piloto que monta build ou montado a mao:"
+    printf '%-4s %-5s %-7s %-7s %-3s %9s %8s  %s\n' sem etapa materia nivel agr nota acertos caderno
+    for C in $COMBOS; do
+        IFS=: read -r S K A <<< "$C"
+        f="$d/c${S}_e${K}.txt"; [ -f "$f" ] || continue
+        awk -v s="$S" -v k="$K" -v m="$(campo "$f" ETAPA materia)" -v nv="$(campo "$f" ETAPA nivel)" \
+            -v ag="$(campo "$f" ETAPA agravante)" -v n="$(campo "$f" FIM nota)" -v a="$(campo "$f" FIM aprovado)" \
+            -v ac="$(campo "$f" FIM acertos_sofridos)" -v cad="$(campo "$f" ETAPA aprendizados)" 'BEGIN {
+                if (n == "") { printf "%-4s %-5s %-7s sem FIM\n", s, k, m; exit }
+                printf "%-4s %-5s %-7s %-7s %-3s %8.2f%1s %8s  %s\n", s, k, m, nv, ag, n, (a == "1" ? "" : "!"), ac, cad }'
+    done
 }
 
 if [ "$modo" = "--tabela" ]; then tabela "$BASE"; exit 0; fi
@@ -76,6 +95,11 @@ lista() {
         echo "s${S}_e${K}_sem --semestre --semente $S --etapa $K"
         if [ "$K" != 1 ]; then echo "s${S}_e${K}_com --semestre --semente $S --etapa $K --aprendizados piloto"; fi
     done; done
+    local C A
+    for C in $COMBOS; do
+        IFS=: read -r S K A <<< "$C"
+        echo "c${S}_e${K} --semestre --semente $S --etapa $K --aprendizados $A"
+    done
 }
 
 rodar() {  # nome parametros...
@@ -116,6 +140,16 @@ for f in "$BASE"/*.txt; do
         echo "    antes: $(grep '^FIM' "$f" | tr -d '\r')"
         echo "    agora: $(grep '^FIM' "$SAIDA/$n" 2>/dev/null)"
     fi
+done
+# A luta da lista que nao tem gravada (uma nova, antes do --atualizar) tambem difere.
+for f in "$SAIDA"/*.txt; do
+    [ -f "$f" ] || continue
+    n=$(basename "$f")
+    [[ "${n%.txt}" =~ $SO ]] || continue
+    [ -f "$BASE/$n" ] && continue
+    diferentes=$((diferentes+1))
+    echo "--- sem gravada: ${n%.txt}"
+    echo "    agora: $(grep '^FIM' "$f")"
 done
 tabela "$SAIDA"
 echo "identicas=$iguais diferentes=$diferentes (saidas em $SAIDA)"

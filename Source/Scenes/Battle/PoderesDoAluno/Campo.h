@@ -97,10 +97,41 @@ namespace PoderesDoAluno {
         virtual void AoSerAcertado(Campo& /*campo*/) {}
         /// A barra dele na grade do canto (S8, V6).
         [[nodiscard]] virtual Aprendizados::Recarga Recarga(const Campo& campo) const = 0;
+
+        // ---- O relogio do poder e as alavancas dos combos (S12) ----
+
+        /// O tempo do poder (Aprendizados::RelogioDoPoder): o relogio da luta valendo, que os combos
+        /// aceleram, alongam e pulam. E por ele que o poder sabe quando age; o que se mede contra o
+        /// mundo - a idade de um tiro do professor - fica no relogio da luta (Campo::Relogio).
+        [[nodiscard]] float Agora() const { return mRelogio.t; }
+        [[nodiscard]] Aprendizados::RelogioDoPoder& Relogio() { return mRelogio; }
+        /// O ritmo dele, se age de tempos em tempos: por ele as alavancas pulam e adiantam o relogio, e
+        /// as vezes dele se contam.
+        [[nodiscard]] virtual const Aprendizados::Ritmo* SeuRitmo() const { return nullptr; }
+        /// Agir agora (a compilacao e a interrupcao): o de ritmo pula o relogio ate a proxima vez; os
+        /// outros dizem o que e agir.
+        virtual void AgirAgora(Campo& campo);
+        /// Encher 'fracao' (0 a 1) da recarga (a redundancia): o de ritmo adianta o relogio; os outros
+        /// dizem o que e encher.
+        virtual void Encher(Campo& campo, float fracao);
+        /// Quantas vezes ele ja agiu: as vezes do ritmo, ou as que ele contou (Agiu). A redundancia ve um
+        /// poder de defesa agir por aqui.
+        [[nodiscard]] int Vezes() const;
+        /// O combo recebe os poderes de materia da classe dele, para puxar as alavancas (S12): so o
+        /// combo faz alguma coisa.
+        virtual void Reger(Campo& /*campo*/, const std::vector<Poder*>& /*classe*/) {}
+
+    protected:
+        /// O poder sem ritmo agiu: barrou, extraiu ou desfez um acerto.
+        void Agiu() { ++mVezes; }
+
+    private:
+        Aprendizados::RelogioDoPoder mRelogio;
+        int mVezes = 0;
     };
 
-    /// O poder do aprendizado 'id'.
-    std::unique_ptr<Poder> Criar(Aprendizados::Id id, Campo& campo);
+    /// O poder do aprendizado 'id', de quem tem 'caderno'.
+    std::unique_ptr<Poder> Criar(Aprendizados::Id id, Campo& campo, const Aprendizados::Caderno& caderno);
 
     // Um por aprendizado, cada um no seu arquivo.
     std::unique_ptr<Poder> CriarArvoreDeBusca(Campo& campo);
@@ -124,6 +155,11 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarPredicao(Campo& campo);
     std::unique_ptr<Poder> CriarEcc(Campo& campo);
     std::unique_ptr<Poder> CriarHlt(Campo& campo);
+    // Os combos (S12): o caderno inteiro, para contar a classe.
+    std::unique_ptr<Poder> CriarCompilacao(Campo& campo, const Aprendizados::Caderno& caderno);
+    std::unique_ptr<Poder> CriarCache(Campo& campo);
+    std::unique_ptr<Poder> CriarRedundancia(Campo& campo);
+    std::unique_ptr<Poder> CriarInterrupcao(Campo& campo);
 
     // ---- Os tracos que os poderes dividem ----
 

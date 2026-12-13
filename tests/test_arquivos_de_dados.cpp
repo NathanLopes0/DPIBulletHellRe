@@ -203,6 +203,8 @@ TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
         CAPTURE(d.chave);
+        // O combo (S12) nao vem de materia: vem junto com a terceira da classe.
+        if (Aprendizados::Combos::E(d.id)) continue;
         const auto m = std::find_if(materias.materias.begin(), materias.materias.end(),
                                     [&d](const auto& x) { return x.codigo == d.materia; });
         REQUIRE(m != materias.materias.end());

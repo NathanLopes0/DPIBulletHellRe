@@ -1259,12 +1259,16 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     for (const Semestre::Prova& p : provas) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
 
     // Na simulacao, o aluno pode ja comecar sabendo alguma coisa (--aprendizados): para fotografar e
-    // medir um poder sem jogar as provas antes dele. "piloto": o que o piloto teria juntado ate a
-    // --etapa, passando em todas as de antes (requisitos-semestre.md, S10).
+    // medir um poder sem jogar as provas antes dele. "piloto": o que o piloto do rodizio teria juntado
+    // ate a --etapa, passando em todas as de antes (requisitos-semestre.md, S10); "montador": o mesmo,
+    // com o piloto que monta build (S12).
     const int etapa = std::clamp(mSimulacao.etapa, 0, static_cast<int>(provas.size()));
     Aprendizados::Caderno caderno;
     if (mSimulacao.aprendizados == "piloto") {
         caderno = Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1), semente);
+    } else if (mSimulacao.aprendizados == "montador") {
+        // O piloto que monta build (S12): a carta da classe que ele mais tem.
+        caderno = Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1), semente, Semestre::Escolha::Montador);
     } else {
         std::vector<std::string> desconhecidas;
         caderno = Aprendizados::LerChaves(mSimulacao.aprendizados, &desconhecidas);

@@ -97,6 +97,11 @@ namespace {
         /// Sempre agindo: uma Duvida em cada duas busca, a luta inteira.
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override { return {true, 1.0f}; }
 
+        /// Agir agora (a compilacao, S12): a proxima Duvida ja busca.
+        void AgirAgora(Campo& /*campo*/) override {
+            while (!Aprendizados::ArvoreDeBusca::Busca(mDuvidasVistas)) ++mDuvidasVistas;
+        }
+
     private:
         struct Busca {
             bool busca = false;

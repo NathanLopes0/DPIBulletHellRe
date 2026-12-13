@@ -1,0 +1,111 @@
+//
+// A redundancia (o combo de defesa, S12) valendo na luta: o RAID 1, o disco espelhado. Quando um poder
+// de defesa age (Poder::Vezes), os outros enchem metade da recarga (Poder::Encher) - o que um disco
+// escreve, o espelho tambem tem -; e o primeiro acerto de cada prova e desfeito.
+//
+
+#include "Campo.h"
+
+#include <vector>
+
+#include "../Battle.h"
+#include "../../../Actors/Player/Player.h"
+#include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+
+namespace PoderesDoAluno {
+namespace {
+
+    using namespace Aprendizados::Redundancia;
+
+    /// Quanto o espelho pisca depois de encher os outros (s).
+    constexpr float kPisca = 0.5f;
+    /// O acerto desfeito: a protecao curta, como a do ECC - o tiro que encostou nao acerta de novo
+    /// no quadro seguinte (s).
+    constexpr float kProtecao = 0.5f;
+    /// Os dois discos, ao lado do aluno, na altura das pernas - mais longe que a coluna do SELECT, do
+    /// lado esquerdo, e a do pipeline, do direito: o tamanho, o vao entre eles, e quanto o meio do par
+    /// fica do centro dele (px). Embaixo dos pes nao cabem: o aluno anda no chao do campo.
+    constexpr float kLargura = 9.0f;
+    constexpr float kAltura = 11.0f;
+    constexpr float kVao = 4.0f;
+    constexpr float kAoLado = 56.0f;
+    constexpr float kAbaixo = 6.0f;
+
+    /// O meio, em cima, do par de discos: do lado esquerdo do aluno, ou do direito perto da parede.
+    Vector2 OndeOsDiscos(Campo& campo) {
+        const Vector2 c = campo.Centro();
+        const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
+        const bool cabe = c.x - kAoLado - kLargura - kVao / 2.0f >= f.x;
+        return Vector2(cabe ? c.x - kAoLado : c.x + kAoLado, c.y + kAbaixo);
+    }
+
+    class Redundancia final : public Poder {
+    public:
+        explicit Redundancia(Campo& campo) : mCarimbo(campo) {}
+
+        void Reger(Campo& /*campo*/, const std::vector<Poder*>& classe) override {
+            mClasse = classe;
+            mVezes.clear();
+            for (const Poder* p : mClasse) mVezes.push_back(p->Vezes());
+        }
+
+        void Atualizar(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            if (mEspelhou >= 0.0f && (mEspelhou += deltaTime) > kPisca) mEspelhou = -1.0f;
+            // Quem agiu desde o quadro passado: os outros enchem metade da recarga.
+            for (size_t k = 0; k < mClasse.size(); ++k) {
+                const int vezes = mClasse[k]->Vezes();
+                if (vezes <= mVezes[k]) continue;
+                mVezes[k] = vezes;
+                for (size_t j = 0; j < mClasse.size(); ++j) {
+                    if (j != k) mClasse[j]->Encher(campo, kEncher);
+                }
+                if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", OndeOsDiscos(campo) + Vector2(0.0f, -14.0f), Campo::Cor());
+                mEspelhou = 0.0f;
+            }
+        }
+
+        /// O primeiro acerto da prova e desfeito: o espelho tinha a copia.
+        bool DesfazerOAcerto(Campo& campo) override {
+            if (mUsou) return false;
+            mUsou = true;
+            mEspelhou = 0.0f;
+            campo.aluno.DefinirInvencivel(false);
+            campo.aluno.Proteger(kProtecao);
+            mCarimbo.Bater("RAID 1", campo.Centro() + Vector2(0.0f, -60.0f), kBranco);
+            campo.Tocar("destrancou.wav");
+            return true;
+        }
+
+        void Desenhar(Campo& campo) override {
+            // Os dois discos espelhados ao lado do aluno: inteiros enquanto o espelho do primeiro acerto
+            // vale, e acesos quando espelham.
+            if (mUsou && mEspelhou < 0.0f) return;
+            DrawLinhasComponent& l = campo.Linhas();
+            const Vector2 c = OndeOsDiscos(campo);
+            const SDL_Color cor = mEspelhou >= 0.0f ? kBranco : Campo::Cor(200);
+            for (const float lado : {-1.0f, 1.0f}) {
+                const float x0 = c.x + lado * (kVao / 2.0f) - (lado < 0.0f ? kLargura : 0.0f);
+                Retangulo(l, Vector2(x0, c.y), Vector2(x0 + kLargura, c.y + kAltura), cor);
+                l.Acrescentar(Vector2(x0, c.y + 3.0f), Vector2(x0 + kLargura, c.y + 3.0f), cor);
+            }
+        }
+
+        /// Cheia enquanto o primeiro acerto ainda e desfeito; acesa quando espelha.
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            if (mEspelhou >= 0.0f) return {true, 1.0f - mEspelhou / kPisca};
+            return {false, mUsou ? 0.0f : 1.0f};
+        }
+
+    private:
+        Carimbo mCarimbo;
+        std::vector<Poder*> mClasse;
+        /// As vezes de cada um no quadro passado.
+        std::vector<int> mVezes;
+        bool mUsou = false;
+        float mEspelhou = -1.0f;
+    };
+}
+
+    std::unique_ptr<Poder> CriarRedundancia(Campo& campo) { return std::make_unique<Redundancia>(campo); }
+}

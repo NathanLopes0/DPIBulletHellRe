@@ -50,6 +50,8 @@ std::string Caderno(const Aprendizados::Caderno& caderno) {
         if (!primeiro) linha += ", ";
         primeiro = false;
         linha += Aprendizados::Da(id).nome;
+        // O combo veio junto com a terceira da classe, sem carta (S12).
+        if (Aprendizados::Combos::E(id)) linha += " (combo)";
     }
     return linha + ".";
 }

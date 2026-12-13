@@ -106,9 +106,24 @@ namespace PoderesDoAluno {
         mTexto->GetOwner()->SetPosition(mOnde - Vector2(0.0f, pulo));
     }
 
+    // ---- O relogio do poder e as alavancas ----
+
+    void Poder::AgirAgora(Campo& /*campo*/) {
+        if (const Aprendizados::Ritmo* ritmo = SeuRitmo()) mRelogio.t = ritmo->Pular(mRelogio.t);
+    }
+
+    void Poder::Encher(Campo& /*campo*/, const float fracao) {
+        if (const Aprendizados::Ritmo* ritmo = SeuRitmo()) mRelogio.t = ritmo->Adiantar(mRelogio.t, fracao);
+    }
+
+    int Poder::Vezes() const {
+        const Aprendizados::Ritmo* ritmo = SeuRitmo();
+        return ritmo ? ritmo->Vezes(mRelogio.t) : mVezes;
+    }
+
     // ---- Os poderes ----
 
-    std::unique_ptr<Poder> Criar(const Aprendizados::Id id, Campo& campo) {
+    std::unique_ptr<Poder> Criar(const Aprendizados::Id id, Campo& campo, const Aprendizados::Caderno& caderno) {
         switch (id) {
             case Aprendizados::Id::ArvoreDeBusca: return CriarArvoreDeBusca(campo);
             case Aprendizados::Id::Overclock:     return CriarOverclock(campo);
@@ -131,6 +146,10 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Predicao:     return CriarPredicao(campo);
             case Aprendizados::Id::Ecc:          return CriarEcc(campo);
             case Aprendizados::Id::Hlt:          return CriarHlt(campo);
+            case Aprendizados::Id::Compilacao:   return CriarCompilacao(campo, caderno);
+            case Aprendizados::Id::Cache:        return CriarCache(campo);
+            case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);
+            case Aprendizados::Id::Interrupcao:  return CriarInterrupcao(campo);
         }
         return nullptr;
     }

@@ -26,19 +26,21 @@ namespace Aprendizados {
     enum class Tipo { Tiro, Movimento, Defesa, Campo };
 
     /// Os aprendizados do catalogo, na ordem da secao 5.2: os cinco da INF 220, da INF 213, da INF 250
-    /// (passo 8) e da INF 420 (passos 6 e 7), e o snapshot da INF 451.
+    /// (passo 8) e da INF 420 (passos 6 e 7), o snapshot da INF 451 e, no fim, os combos (S12, passo
+    /// 9), um por classe, na ordem de Tipo.
     enum class Id {
         Select, Indice, Rollback, Distinct, Limit,
         ArvoreDeBusca, FilaCircular, Lista, Heap, Pilha,
         Pipeline, Predicao, Overclock, Ecc, Hlt,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
-        Snapshot
+        Snapshot,
+        Compilacao, Cache, Redundancia, Interrupcao
     };
 
     struct Descricao {
         Id id = Id::Overclock;
         std::string chave;     ///< "overclock": o nome na linha de comando (--aprendizados)
-        std::string materia;   ///< "INF250": o codigo da materia de onde ele vem
+        std::string materia;   ///< "INF250": o codigo da materia de onde ele vem; vazio no combo
         std::string nome;      ///< "overclock": o nome na carta
         std::string curto;     ///< "árvore": o nome na grade do canto da luta (S8), que tem pouco lugar
         Tipo tipo = Tipo::Movimento;
@@ -47,11 +49,11 @@ namespace Aprendizados {
     };
 
     /// Todos, na ordem do catalogo: os de cada materia juntos, pela classe - os de tiro, o de
-    /// movimento, os de defesa e os de campo.
+    /// movimento, os de defesa e os de campo -, e os combos no fim.
     const std::vector<Descricao>& Catalogo();
     const Descricao& Da(Id id);
     /// Os aprendizados da materia de codigo 'codigo' ("INF420"), na ordem do catalogo; vazio se ela
-    /// ainda nao tem nenhum.
+    /// ainda nao tem nenhum. O combo nao e de materia nenhuma.
     std::vector<Id> DaMateria(const std::string& codigo);
     /// O aprendizado de chave 'chave' ("overclock"), se existe.
     std::optional<Id> DaChave(const std::string& chave);
@@ -85,6 +87,36 @@ namespace Aprendizados {
     std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, std::uint32_t semente);
     constexpr int kCartas = 3;
 
+    // ---- Os combos (S12, D15): tres da mesma classe dao o combo dela ----
+
+    /// O combo de cada classe e um aprendizado a mais do catalogo, sem materia e sem carta: vem junto
+    /// com a carta que fecha a classe, entra no caderno logo depois dela e tem a sua barra na grade.
+    namespace Combos {
+        /// Quantos da mesma classe dao o combo.
+        constexpr int kParaCombo = 3;
+        /// Se 'id' e um combo, e nao um aprendizado de materia.
+        bool E(Id id);
+        /// O combo da classe 'tipo': a compilacao (tiro), o cache (movimento), a redundancia (defesa)
+        /// e a interrupcao (campo).
+        Id Do(Tipo tipo);
+        /// Quantos aprendizados de materia da classe 'tipo' o caderno tem: o combo nao conta.
+        int DaClasse(const Caderno& caderno, Tipo tipo);
+        /// O combo que vem junto se o aluno aprender 'carta' agora: ela e a kParaCombo-esima da classe
+        /// dela. Sem nada se nao fecha - ele ja a tem, a classe fica com menos, ou ja fechou.
+        std::optional<Id> Fecha(const Caderno& caderno, Id carta);
+        /// O aluno aprende 'carta' e, se ela fecha a classe, o combo logo depois dela. Devolve o combo
+        /// que veio junto.
+        std::optional<Id> Aprender(Caderno& caderno, Id carta);
+        /// A etiqueta da carta na escolha: a classe e quantos dela o aluno ja tem, ate kParaCombo
+        /// ("TIRO 2/3").
+        std::string Etiqueta(const Caderno& caderno, Tipo tipo);
+        /// As classes que o plano de um semestre deixa fechar, pelo que o catalogo ja tem: as que ao
+        /// menos kParaCombo das materias com escolha ('codigos', o codigo de cada prova, na ordem; a
+        /// ultima nao deixa escolha) oferecem. Na ordem de Tipo. O sorteio das cartas ainda decide se a
+        /// carta da classe sai em cada uma.
+        std::vector<Tipo> Possiveis(const std::vector<std::string>& codigos);
+    }
+
     // ---- O ritmo: os poderes que agem sozinhos de tempos em tempos ----
 
     /// O que a grade do canto da luta mostra de cada poder (S8, V6): se ele esta agindo, e quanto da
@@ -112,6 +144,28 @@ namespace Aprendizados {
         /// A barra aos 't' s: enche da primeira vez (ou do fim da anterior) ate a proxima, e esvazia
         /// enquanto ele age.
         [[nodiscard]] Recarga EmT(float t) const;
+
+        // ---- As alavancas dos combos (S12), no relogio do poder ----
+
+        /// Agir agora: 't' pulado ate o comeco da proxima vez - Vezes conta mais uma, e ele age. Se ele
+        /// ja esta agindo, ou se nao ha proxima vez (periodo zero, depois da primeira), 't' mesmo.
+        [[nodiscard]] float Pular(float t) const;
+        /// Encher 'fracao' (0 a 1) da espera inteira: 't' adiantado, sem passar do comeco da proxima
+        /// vez - cheia, ele age. Agindo, 't' mesmo.
+        [[nodiscard]] float Adiantar(float t, float fracao) const;
+    };
+
+    /// O relogio de um poder (S12): anda com o da luta valendo, e e nele que as alavancas dos combos
+    /// mexem - mais depressa fora da vez (o ritmo mais rapido), mais devagar na vez (a vez mais longa)
+    /// e aos pulos (Ritmo::Pular e Ritmo::Adiantar). Sem combo, ele e o relogio da luta.
+    struct RelogioDoPoder {
+        float t = 0.0f;
+        /// Quantas vezes mais depressa ele anda fora da vez.
+        float naEspera = 1.0f;
+        /// Quantas vezes mais longa fica a vez: nela, ele anda 1/naVez do tempo da luta.
+        float naVez = 1.0f;
+        /// 'dt' s de luta valendo, com o poder agindo ou nao.
+        void Andar(float dt, bool agindo);
     };
 
     // ---- A arvore de busca (INF 213, o Salles): a Duvida desce ate o professor comparando ----
@@ -476,6 +530,63 @@ namespace Aprendizados {
         constexpr Ritmo kRitmo{10.0f, 18.0f, 1.5f};
         /// A onda do clock aparece este tempo (s) antes de parar.
         constexpr float kAntes = 0.6f;
+    }
+
+    // ---- Os combos em campo (S12): o efeito proprio de cada um, e as alavancas que ele puxa ----
+
+    // ---- A compilacao (o combo de tiro): os de tiro agem juntos, e sai a Duvida compilada ----
+    namespace Compilacao {
+        /// A cada 10 s os poderes de tiro agem juntos (Ritmo::Pular), e sai a Duvida compilada; a vez e
+        /// o anel dela saindo.
+        constexpr Ritmo kRitmo{5.0f, 10.0f, 1.0f};
+        /// A Duvida compilada e grande e lenta (px/s), e vale uma Duvida por poder de tiro do caderno -
+        /// no minimo kParaCombo: sao tantas Duvidas juntas, uma em cima da outra.
+        constexpr float kRapidez = 520.0f;
+        /// Grande: o tamanho dela, e o do acerto, e este tanto o de uma Duvida.
+        constexpr float kEscala = 2.2f;
+        int Vale(const Caderno& caderno);
+    }
+
+    // ---- O cache (o combo de movimento): o ritmo mais rapido, e os lugares guardados ----
+    namespace Cache {
+        /// Os poderes de movimento andam o relogio 30% mais depressa fora da vez.
+        constexpr float kNaEspera = 1.3f;
+        /// Um lugar guardado a cada tanto (s) sem levar tiro, ate kLugares: sai o mais velho. Levar
+        /// tiro invalida o cache inteiro.
+        constexpr float kEntreLugares = 0.5f;
+        constexpr int kLugares = 8;
+        /// O cache hit: armado, o acerto nao conta - o aluno volta ao lugar guardado mais livre, a pelo
+        /// menos kLonge px de onde o tiro pegou (mais perto, o mesmo tiro pegaria de novo). Arma aos
+        /// kPrimeiro s de luta, e de novo kRecarga s depois de cada hit.
+        constexpr float kPrimeiro = 6.0f;
+        constexpr float kRecarga = 10.0f;
+        constexpr float kLonge = 70.0f;
+        /// O lugar mais livre: o que tem menos tiros a menos de kVizinhanca px - no empate, o mais novo.
+        constexpr float kVizinhanca = 120.0f;
+        /// O indice do lugar mais livre entre 'lugares' (do mais velho ao mais novo), com os tiros do
+        /// professor em 'tiros'; -1 sem lugar nenhum.
+        int MaisLivre(const std::vector<Vector2>& lugares, const std::vector<Vector2>& tiros);
+        /// O lugar do cache hit, com o tiro pegando em 'aqui': o indice, em 'lugares', do mais livre
+        /// entre os que ficam a pelo menos kLonge px dali; -1 sem nenhum.
+        int Destino(const std::vector<Vector2>& lugares, Vector2 aqui, const std::vector<Vector2>& tiros);
+        /// Se esta armado aos 't' s, com o ultimo hit aos 'ultimo' s (negativo: nenhum).
+        bool Armado(float t, float ultimo);
+        /// A barra aos 't' s: cheia armado; enchendo ate armar.
+        Recarga EmT(float t, float ultimo);
+    }
+
+    // ---- A redundancia (o combo de defesa): o RAID 1 ----
+    namespace Redundancia {
+        /// Quando um poder de defesa comeca a agir, os outros enchem esta fracao da recarga.
+        constexpr float kEncher = 0.5f;
+    }
+
+    // ---- A interrupcao (o combo de campo): o professor para, e os de campo agem juntos ----
+    namespace Interrupcao {
+        /// A cada 12 s, o professor para por 1 s, e os poderes de campo agem juntos (Ritmo::Pular).
+        constexpr Ritmo kRitmo{6.0f, 12.0f, 1.0f};
+        /// A vez dos poderes de campo fica 50% mais longa.
+        constexpr float kNaVez = 1.5f;
     }
 
     // ---- A previa das cartas ----

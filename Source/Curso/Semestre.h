@@ -83,10 +83,17 @@ namespace Semestre {
     /// depois da 2a, a terceira depois da 3a, e de novo -, ou a ultima, quando a materia tem menos. O
     /// indice dela entre as 'cartas' da escolha; -1 sem nenhuma.
     int CartaDoPiloto(int etapa, int cartas);
+    /// A regra do piloto que monta build (S10, S12): a carta da classe de que 'caderno' mais tem - para
+    /// fechar um combo -, e no empate a primeira das 'cartas'. O indice dela; -1 sem nenhuma.
+    int CartaDoMontador(const Aprendizados::Caderno& caderno, const std::vector<Aprendizados::Id>& cartas);
+    /// Quem escolhe na simulacao: o rodizio (CartaDoPiloto) ou o que monta build (CartaDoMontador).
+    enum class Escolha { Rodizio, Montador };
     /// O caderno do piloto depois de passar nas 'aprovadas' primeiras provas do plano do semestre
     /// 'semente' ('codigos': o codigo da materia de cada prova, na ordem): as mesmas cartas sorteadas
-    /// da tela, e a do rodizio. A ultima prova nao deixa escolha.
-    Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, int aprovadas, std::uint32_t semente);
+    /// da tela, e a de quem escolhe. A carta que fecha uma classe traz o combo junto (S12). A ultima
+    /// prova nao deixa escolha.
+    Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, int aprovadas, std::uint32_t semente,
+                                          Escolha escolha = Escolha::Rodizio);
 
     /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno.
     class Andamento {
@@ -127,7 +134,8 @@ namespace Semestre {
         [[nodiscard]] bool EscolhaPendente() const;
         /// A prova que deu a escolha pendente (a ultima feita), ou nula sem escolha pendente.
         [[nodiscard]] const Prova* ProvaDaEscolha() const;
-        /// O aluno escolheu 'id' na escolha pendente: ele o aprende. Sem escolha pendente, nada muda.
+        /// O aluno escolheu 'id' na escolha pendente: ele o aprende - e, se ela fecha a classe, o combo
+        /// junto (S12). Sem escolha pendente, nada muda.
         void Escolher(Aprendizados::Id id);
         /// A escolha pendente nao tinha carta (a materia ainda nao tem aprendizado, ou o aluno ja tem
         /// todos os dela): passa sem nada.
