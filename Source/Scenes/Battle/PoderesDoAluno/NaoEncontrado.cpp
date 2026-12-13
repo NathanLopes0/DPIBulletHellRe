@@ -1,6 +1,6 @@
 //
 // O 404 (INF 321, o Lucas) valendo na luta: a cada 15 s, por 1,5 s, o aluno e 404 Not Found - os tiros
-// do professor passam por ele sem acertar nem raspar.
+// do professor passam por ele sem acertar.
 //
 
 #include "Campo.h"
@@ -15,7 +15,6 @@
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
-#include "../../../Regras/Raspao.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -55,8 +54,9 @@ namespace {
             }
         }
 
-        /// Antes das colisoes, na vez: o tiro que encosta ou raspa ja e lembrado como se tivesse acertado
-        /// e raspado (Player::FoiAcertadoPor, Raspou) - Colisoes o deixa passar, sem dano nem raspao. O
+        /// Antes das colisoes, na vez: o tiro que encosta no aluno ja e lembrado como se tivesse acertado
+        /// e raspado (Player::FoiAcertadoPor, Raspou) - Colisoes o deixa passar, sem dano, e o que
+        /// atravessou nao vale raspao. O que so passa na faixa raspa como sempre: o aluno desviou dele. O
         /// escudo (Player::Proteger) nao serve: ele apaga os tiros.
         void AntesDasColisoes(Campo& campo) override {
             if (!kRitmo.Agindo(Agora()) || mVezes == 0) return;
@@ -67,11 +67,9 @@ namespace {
                 if (!p || p->GetState() != ActorState::Active || p->Enfeite() || p->Abrigo() || p->Falso()) continue;
                 const auto* outro = p->GetComponent<CircleColliderComponent>();
                 if (!outro) continue;
-                const bool encosta = colisor->Intersect(*outro);
-                if (!encosta && !Raspao::NaFaixa(colisor->GetCenter(), colisor->GetRadius(), outro->GetCenter(),
-                                                 outro->GetRadius())) continue;
+                if (!colisor->Intersect(*outro)) continue;
                 Player& aluno = campo.aluno;
-                if (encosta && !aluno.JaFoiAcertadoPor(p.get(), p->TempoDeVida())) {
+                if (!aluno.JaFoiAcertadoPor(p.get(), p->TempoDeVida())) {
                     mPassaram.push_back({outro->GetCenter(), 0.0f});
                 }
                 aluno.FoiAcertadoPor(p.get(), p->TempoDeVida());

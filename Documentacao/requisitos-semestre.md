@@ -724,7 +724,9 @@ uma a cada duas.
   poderes soltam (`PlayerProjectile::Extra`, marcado por
   `Player::DispararExtra`) — não se dividem, para um poder não multiplicar o
   que o outro soltou (com o CSS em grade, os dois contando tudo, seriam sete
-  Dúvidas por disparo, em média). Na
+  Dúvidas por disparo, em média). A Dúvida que outro poder segura (a
+  promessa no ar, a que gira no CSS; abaixo) espera para se dividir: o voo dela
+  conta de novo quando ela é solta. Na
   compilação (S12), a próxima Dúvida do gatilho já se divide. *Se vê*: cada
   divisão deixa um `÷` e o traço da recursão, de onde ela se dividiu até cada
   filha, que some em 0,3 s.
@@ -748,7 +750,8 @@ uma a cada duas.
   moeda que se gasta. Parado só conta depois de 0,12 s sem andar, o mesmo tempo
   do fecho de Kleene. A corrida é renovada a cada quadro e não soma com outro
   impulso; o do índice tem o mesmo fator, e por isso ela só se renova quando o
-  impulso valendo é dela. A conta anda no relógio do poder (o cache a acelera).
+  impulso valendo é dela (`Aprendizados::Impulso::PodeRenovar`). A conta anda
+  no relógio do poder (o cache a acelera).
   O piloto `segue` da simulação nunca fica 0,12 s parado, e por isso ela quase
   não age na linha de base. *Se vê*: a pilha de moedas à esquerda do aluno (à
   direita fica a estrela dele), a próxima aparecendo aos poucos, e `Φ = n`, o
@@ -756,7 +759,8 @@ uma a cada duas.
 - **algoritmo guloso** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em
   cada três (as do aluno e as dos outros poderes) é gulosa: a cada quadro ela
   vira, na mesma rapidez, para o derrubável mais perto dela, até 260 px; sem
-  nenhum à vista, vai no professor mais perto. *Se vê*: o tracejado de cada
+  nenhum à vista, vai no professor mais perto. A que outro poder segura não
+  vira. *Se vê*: o tracejado de cada
   gulosa até o alvo da vez, um círculo no derrubável escolhido e `min` no alvo
   da mais nova.
 
@@ -770,22 +774,29 @@ uma a cada duas.
   cima, no sentido do relógio — e sobe; na volta, derruba o derrubável perto
   dele. No foco, `width: 200%`: ela e uma cópia lado a lado, 9 px do meio. O
   foco vale sobre o resto, e andando sobre parado. As cópias são extras e não
-  contam, como na divisão. *Se vê*: a regra em letra de código acima do aluno
+  contam, como na divisão. Enquanto gira, a Dúvida é do CSS: os outros poderes
+  não mexem no rumo dela (`Campo::Prender`); a que a promessa já segura não
+  gira. *Se vê*: a regra em letra de código acima do aluno
   (`{ display: grid }`), quando o `@media` muda ou no máximo uma vez a cada
   3 s; uma caixa em volta do bloco novo; a volta tracejada enquanto alguma gira.
 - **`404`** (defesa). *Joga*: a cada 15 s, por 1,5 s, o tiro do professor que
-  encosta no aluno, ou passa na faixa do raspão, é lembrado como se já o tivesse
-  acertado e raspado (`Player::FoiAcertadoPor` e `Raspou`, antes das colisões):
-  passa sem dano e sem raspão. Não é o escudo (`Player::Proteger`), que apaga os
-  tiros: aqui eles seguem. A memória do acerto dura 1,2 s (a invencibilidade do
-  Normal) depois do último quadro em que o tiro encostou. *Se vê*: o aluno em
+  encosta no aluno é lembrado como se já o tivesse acertado e raspado
+  (`Player::FoiAcertadoPor` e `Raspou`, antes das colisões): passa sem dano. Não
+  é o escudo (`Player::Proteger`), que apaga os tiros: aqui eles seguem. A
+  memória do acerto dura 1,2 s (a invencibilidade do Normal) depois do último
+  quadro em que o tiro encostou; a do raspão, a vida do tiro: o que atravessou o
+  aluno não vale raspão, nem depois do 404. O que só passa na faixa raspa como
+  sempre: dele o aluno desviou. *Se vê*: o aluno em
   contorno, com `404` em cima; um `?` onde cada tiro o atravessou; o carimbo
   `Not Found`.
 - **`301`** (campo). *Joga*: a cada 10 s, os tiros soltos a menos de 180 px do
   aluno recebem um `301 Moved Permanently`: perdem o movimento próprio (a
   *Motion*) e seguem reto na volta — a mesma rapidez, para o outro lado e para
   cima, pelo menos 30 graus acima do horizonte; o que estava parado sobe a
-  200 px/s. O que cai reto volta reto para cima. *Se vê*: o alcance tracejado em
+  200 px/s. O que cai reto volta reto para cima. O tiro que tem um modificador
+  de velocidade (os `Modifier` de `Attacks/Behaviors.cpp`, como a promessa do
+  próprio Lucas, que espera e depois mira no aluno) se reaponta quando o
+  modificador age: para ele, o `301` não é permanente. *Se vê*: o alcance tracejado em
   volta do aluno e, onde estava cada tiro, uma seta curva do rumo antigo ao
   novo; o carimbo `301`.
 - **`transition`** (movimento). *Joga*: virar não freia — a meia-volta, de 135
@@ -797,8 +808,10 @@ uma a cada duas.
 - **`Promise`** (tiro; o quinto). *Joga*: uma Dúvida em cada quatro (as do aluno
   e as dos outros poderes) é uma promessa: voa 0,12 s, para no ar, pendente,
   por 0,6 s — e já derruba o que encostar —, e resolvida sai duas vezes mais
-  rápida (3200 px/s; o teto do corpo sobe junto) no professor mais perto. *Se
-  vê*: o anel de espera, um arco que gira e fecha até resolver, e `pending` na
+  rápida (3200 px/s; o teto do corpo sobe junto) no professor mais perto
+  (`Promise::EmQue`). Do nascer ao resolver, a Dúvida é dela
+  (`Campo::Prender`): o guloso não a vira, a divisão espera e o CSS não a gira;
+  a que o CSS já gira conta, mas não promete. *Se vê*: o anel de espera, um arco que gira e fecha até resolver, e `pending` na
   mais nova; o carimbo `.then()` quando ela resolve, no máximo um a cada 2 s.
 
 #### INF 340 · Luizinho · Linguagens de Programação

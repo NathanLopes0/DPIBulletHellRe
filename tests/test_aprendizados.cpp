@@ -467,7 +467,17 @@ TEST_CASE("Aprendizados: a INF 321 - o @media, a volta, a promessa, a meia-volta
 
     namespace P = Aprendizados::Promise;
     CHECK(P::Promete(3));
+    CHECK(P::Promete(7));
     CHECK_FALSE(P::Promete(0));
+    CHECK_FALSE(P::Promete(-1));
+    // Voa, fica pendente e resolve: cada fase no seu tempo, sem buraco entre elas.
+    using F = P::Fase;
+    CHECK(P::EmQue(0.0f) == F::Voando);
+    CHECK(P::EmQue(P::kVoo - 0.001f) == F::Voando);
+    CHECK(P::EmQue(P::kVoo) == F::Pendente);
+    CHECK(P::EmQue(P::kVoo + P::kPendente - 0.001f) == F::Pendente);
+    CHECK(P::EmQue(P::kVoo + P::kPendente) == F::Resolvida);
+    CHECK(P::EmQue(10.0f) == F::Resolvida);
 
     namespace T = Aprendizados::Transition;
     // De 1 (direita) para 5 (esquerda) e meia-volta; 4 e 6 tambem (135 graus); 3 e 7 nao (90).
@@ -494,6 +504,19 @@ TEST_CASE("Aprendizados: a INF 321 - o @media, a volta, a promessa, a meia-volta
     CHECK(deLado.Length() == doctest::Approx(400.0f));
     CHECK(R::Volta(Vector2(0.0f, 0.0f)).y == doctest::Approx(-R::kParado));
     CHECK(R::Volta(Vector2(0.0f, -200.0f)).y < 0.0f);
+}
+
+TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima do de outro") {
+    namespace I = Aprendizados::Impulso;
+    // Sem impulso valendo, qualquer um impulsiona.
+    CHECK(I::PodeRenovar(false, 1.0f, 1.5f, false));
+    CHECK(I::PodeRenovar(false, 1.0f, 1.5f, true));
+    // Com o proprio valendo, renova.
+    CHECK(I::PodeRenovar(true, 1.5f, 1.5f, true));
+    // O de outro com o mesmo fator (o indice e a amortizada, 1,5) nao e dele: espera.
+    CHECK_FALSE(I::PodeRenovar(true, 1.5f, 1.5f, false));
+    // O dono perdeu a vez - outro trocou o fator (o overclock nao pergunta) -: espera.
+    CHECK_FALSE(I::PodeRenovar(true, 1.6f, 1.5f, true));
 }
 
 TEST_CASE("Aprendizados: um ritmo de periodo zero age uma vez so, e as alavancas nao travam nele") {

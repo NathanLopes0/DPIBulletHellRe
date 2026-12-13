@@ -61,7 +61,12 @@ namespace {
                 it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
             }
             for (auto it = mGirando.begin(); it != mGirando.end();) {
-                it = vivas.count(it->first) ? std::next(it) : mGirando.erase(it);
+                if (vivas.count(it->first)) {
+                    ++it;
+                    continue;
+                }
+                campo.Soltar(it->first);
+                it = mGirando.erase(it);
             }
             for (PlayerProjectile* tiro : novas) Estilizar(campo, *tiro);
             Girar(campo, *gerente);
@@ -130,8 +135,10 @@ namespace {
                     mCaixas.push_back({onde, Vector2(kLargura + 14.0f, 14.0f), 0.0f});
                     break;
                 case Media::Andando:
-                    // transform: rotate - ela para de voar e da a volta no aluno.
-                    if (corpo) corpo->SetVelocity(Vector2::Zero);
+                    // transform: rotate - ela para de voar e da a volta no aluno. A que outro poder ja
+                    // segura (Campo::Prender: a promessa) fica com ele.
+                    if (!corpo || !campo.Prender(tiro.Id())) return;
+                    corpo->SetVelocity(Vector2::Zero);
                     mGirando[tiro.Id()] = Agora();
                     break;
             }
@@ -158,6 +165,7 @@ namespace {
                 if (auto* corpo = tiro->GetComponent<RigidBodyComponent>()) {
                     corpo->SetVelocity(Vector2(0.0f, -PlayerProjectile::kVelocidade));
                 }
+                campo.Soltar(it->first);
                 mGirando.erase(it);
             }
         }

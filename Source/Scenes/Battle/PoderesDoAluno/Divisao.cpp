@@ -58,28 +58,36 @@ namespace {
                           mGalhos.end());
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
             if (!gerente) return;
+            // As vivas: pelo Id, e na ordem do gerente (a da contagem).
             std::unordered_map<std::uint64_t, PlayerProjectile*> vivas;
+            std::vector<PlayerProjectile*> emOrdem;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
                 if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
                 if (tiro->Murchando()) continue;
                 vivas.emplace(tiro->Id(), tiro.get());
+                emOrdem.push_back(tiro.get());
             }
             Derrubadas(campo, vivas);
             // As Duvidas novas do gatilho: a quarta de cada quatro se divide. As extras - as filhas, e as
             // dos outros poderes - nao contam: um poder nao multiplica o que o outro soltou.
             const float t = Agora();
-            for (const auto& [id, tiro] : vivas) {
-                if (tiro->Extra() || !mVistas.insert(id).second) continue;
-                if (SeDivide(mDuvidas++)) mDividindo.push_back({id, 0, t});
+            for (const PlayerProjectile* tiro : emOrdem) {
+                if (tiro->Extra() || !mVistas.insert(tiro->Id()).second) continue;
+                if (SeDivide(mDuvidas++)) mDividindo.push_back({tiro->Id(), 0, t});
             }
             for (auto it = mVistas.begin(); it != mVistas.end();) {
                 it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
             }
-            // Cada uma, depois de kVoo do relogio do poder, vira duas.
+            // Cada uma, depois de kVoo do relogio do poder, vira duas. A que outro poder segura
+            // (Campo::Prender) espera: o voo dela conta de novo quando for solta.
             std::vector<Dividindo> proximas;
             for (const Dividindo& d : mDividindo) {
                 const auto it = vivas.find(d.id);
                 if (it == vivas.end()) continue;
+                if (campo.Presa(d.id)) {
+                    proximas.push_back({d.id, d.nivel, t});
+                    continue;
+                }
                 if (t - d.desde < kVoo) {
                     proximas.push_back(d);
                     continue;

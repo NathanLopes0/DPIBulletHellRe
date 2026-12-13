@@ -644,6 +644,15 @@ namespace Aprendizados {
         int Alvo(Vector2 duvida, const std::vector<Vector2>& derrubaveis);
     }
 
+    // ---- O impulso dos poderes de movimento ----
+    namespace Impulso {
+        /// Se o poder de fator 'meu' pode impulsionar o aluno neste quadro (Player::Impulsionar nao soma
+        /// dois impulsos): sem impulso valendo, ou com o impulso valendo sendo o dele - 'dele', ele o
+        /// renovou no quadro anterior, e o fator valendo ainda e o seu. Dois poderes podem ter o mesmo
+        /// fator (o indice e a analise amortizada, 1,5): por isso o dono, e nao so o fator.
+        bool PodeRenovar(bool impulsionado, float fatorValendo, float meu, bool dele);
+    }
+
     // ---- A analise amortizada (INF 332): parado, o aluno junta credito; andando, gasta e corre ----
     namespace Amortizada {
         /// Uma moeda a cada kJuntar (s) parado, ate kMoedas; cada uma paga kPorMoeda (s) de corrida kFator
@@ -728,6 +737,10 @@ namespace Aprendizados {
         /// Antes de parar, ela voa este tanto (s): fica pendente no ar, acima do aluno, e nao colada nele.
         constexpr float kVoo = 0.12f;
         bool Promete(int n);
+        enum class Fase { Voando, Pendente, Resolvida };
+        /// A fase da promessa 'idade' s (relogio do poder) depois de sair: voa kVoo, fica pendente
+        /// kPendente, e resolve.
+        Fase EmQue(float idade);
     }
 
     // ---- A transition (INF 321): virar nao freia, cada meia-volta e um impulso ----

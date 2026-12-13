@@ -74,7 +74,7 @@ namespace {
             // indice tem o mesmo fator, por isso o dono -, a moeda se gasta sem correr.
             Player& aluno = campo.aluno;
             const bool corre = mAndando && Corre(mConta);
-            const bool podia = !aluno.Impulsionado() || (mDono && aluno.FatorDoImpulso() == kFator);
+            const bool podia = Aprendizados::Impulso::PodeRenovar(aluno.Impulsionado(), aluno.FatorDoImpulso(), kFator, mDono);
             mDono = corre && podia;
             if (mDono) aluno.Impulsionar(kRenovar, kFator);
         }

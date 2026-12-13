@@ -61,6 +61,11 @@ namespace {
                 }
                 const auto it = mGulosas.find(tiro->Id());
                 if (it == mGulosas.end()) continue;
+                // A que outro poder segura (Campo::Prender: a promessa no ar, a que gira no CSS) nao vira.
+                if (campo.Presa(tiro->Id())) {
+                    it->second = Escolha{tiro->GetPosition(), tiro->GetPosition(), false};
+                    continue;
+                }
                 Seguir(campo, *tiro, derrubaveis, it->second);
             }
             for (auto it = mVistas.begin(); it != mVistas.end();) {

@@ -757,6 +757,10 @@ namespace Aprendizados {
         return melhor;
     }
 
+    bool Impulso::PodeRenovar(const bool impulsionado, const float fatorValendo, const float meu, const bool dele) {
+        return !impulsionado || (dele && fatorValendo == meu);
+    }
+
     Amortizada::Conta Amortizada::Passar(Conta c, const bool andando, const float dt) {
         if (andando) {
             if (c.gastando <= 0.0f && c.moedas > 0) {
@@ -840,6 +844,11 @@ namespace Aprendizados {
     }
 
     bool Promise::Promete(const int n) { return n >= 0 && n % kCadaQuantas == kCadaQuantas - 1; }
+
+    Promise::Fase Promise::EmQue(const float idade) {
+        if (idade < kVoo) return Fase::Voando;
+        return idade < kVoo + kPendente ? Fase::Pendente : Fase::Resolvida;
+    }
 
     bool Transition::MeiaVolta(const int antes, const int agora) {
         if (antes <= 0 || agora <= 0) return false;

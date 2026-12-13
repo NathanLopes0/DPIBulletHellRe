@@ -27,6 +27,9 @@ namespace {
 
     using namespace Aprendizados::Promise;
 
+    /// A fase da promessa (ha outro Fase no jogo, o das fases do professor).
+    using Momento = Aprendizados::Promise::Fase;
+
     /// O raio do anel de espera em volta da pendente (px).
     constexpr float kAnel = 16.0f;
     /// O ".then()" aparece no maximo uma vez a cada tanto (s): com muitas promessas, nao fica na tela.
@@ -55,7 +58,8 @@ namespace {
                 if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
-                if (mVistas.insert(tiro->Id()).second && Promete(mDuvidas++)) {
+                // A que outro poder ja segura (Campo::Prender) conta, mas fica com ele.
+                if (mVistas.insert(tiro->Id()).second && Promete(mDuvidas++) && campo.Prender(tiro->Id())) {
                     mPendentes[tiro->Id()] = t;
                     mUltima = tiro->Id();
                 }
@@ -63,21 +67,27 @@ namespace {
                 if (it == mPendentes.end()) continue;
                 auto* corpo = tiro->GetComponent<RigidBodyComponent>();
                 if (!corpo) continue;
-                const float idade = t - it->second;
-                if (idade < kVoo) continue;
-                if (idade < kVoo + kPendente) {
+                const Momento fase = EmQue(t - it->second);
+                if (fase == Momento::Voando) continue;
+                if (fase == Momento::Pendente) {
                     // Pendente: parada no ar.
                     corpo->SetVelocity(Vector2::Zero);
                     continue;
                 }
                 Resolver(campo, *tiro, *corpo);
+                campo.Soltar(it->first);
                 mPendentes.erase(it);
             }
             for (auto it = mVistas.begin(); it != mVistas.end();) {
                 it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
             }
             for (auto it = mPendentes.begin(); it != mPendentes.end();) {
-                it = vivas.count(it->first) ? std::next(it) : mPendentes.erase(it);
+                if (vivas.count(it->first)) {
+                    ++it;
+                    continue;
+                }
+                campo.Soltar(it->first);
+                it = mPendentes.erase(it);
             }
         }
 
@@ -90,7 +100,7 @@ namespace {
                 for (const auto& tiro : gerente->GetPlayerProjectiles()) {
                     if (!tiro) continue;
                     const auto it = mPendentes.find(tiro->Id());
-                    if (it == mPendentes.end() || t - it->second < kVoo) continue;
+                    if (it == mPendentes.end() || EmQue(t - it->second) == Momento::Voando) continue;
                     // O anel de espera: um arco que gira e fecha ate resolver.
                     const Vector2 c = tiro->GetPosition();
                     const float u = std::min(1.0f, (t - it->second - kVoo) / kPendente);
