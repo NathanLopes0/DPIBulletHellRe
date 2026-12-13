@@ -118,6 +118,19 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Guardrails:    return CriarGuardrails(campo);
             case Aprendizados::Id::Alucinacao:    return CriarAlucinacao(campo);
             case Aprendizados::Id::Snapshot:      return CriarSnapshot(campo);
+            case Aprendizados::Id::Select:       return CriarSelect(campo);
+            case Aprendizados::Id::Indice:       return CriarIndice(campo);
+            case Aprendizados::Id::Rollback:     return CriarRollback(campo);
+            case Aprendizados::Id::Distinct:     return CriarDistinct(campo);
+            case Aprendizados::Id::Limit:        return CriarLimit(campo);
+            case Aprendizados::Id::FilaCircular: return CriarFilaCircular(campo);
+            case Aprendizados::Id::Lista:        return CriarLista(campo);
+            case Aprendizados::Id::Heap:         return CriarHeap(campo);
+            case Aprendizados::Id::Pilha:        return CriarPilha(campo);
+            case Aprendizados::Id::Pipeline:     return CriarPipeline(campo);
+            case Aprendizados::Id::Predicao:     return CriarPredicao(campo);
+            case Aprendizados::Id::Ecc:          return CriarEcc(campo);
+            case Aprendizados::Id::Hlt:          return CriarHlt(campo);
         }
         return nullptr;
     }

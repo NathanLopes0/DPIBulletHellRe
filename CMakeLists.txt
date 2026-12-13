@@ -320,6 +320,19 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/Guardrails.cpp
         Source/Scenes/Battle/PoderesDoAluno/Alucinacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Snapshot.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Select.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Indice.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Rollback.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Distinct.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Limit.cpp
+        Source/Scenes/Battle/PoderesDoAluno/FilaCircular.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Lista.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Heap.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Pilha.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Pipeline.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Predicao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Ecc.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Hlt.cpp
         Source/Scenes/Battle/FaixaDaNota.cpp
         Source/Scenes/Battle/FaixaDaNota.h
         Source/Scenes/Battle/MolduraDoCampo.cpp

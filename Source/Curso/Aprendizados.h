@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -24,9 +25,15 @@ namespace Aprendizados {
     /// O que o poder mexe no jogo: a etiqueta da carta.
     enum class Tipo { Tiro, Movimento, Defesa, Campo };
 
-    /// Os aprendizados do catalogo, na ordem da secao 5.2. Por enquanto, os tres do passo 3 e os cinco
-    /// da INF 420 (passos 6 e 7).
-    enum class Id { ArvoreDeBusca, Overclock, Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao, Snapshot };
+    /// Os aprendizados do catalogo, na ordem da secao 5.2: os cinco da INF 220, da INF 213, da INF 250
+    /// (passo 8) e da INF 420 (passos 6 e 7), e o snapshot da INF 451.
+    enum class Id {
+        Select, Indice, Rollback, Distinct, Limit,
+        ArvoreDeBusca, FilaCircular, Lista, Heap, Pilha,
+        Pipeline, Predicao, Overclock, Ecc, Hlt,
+        Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
+        Snapshot
+    };
 
     struct Descricao {
         Id id = Id::Overclock;
@@ -266,6 +273,209 @@ namespace Aprendizados {
         /// De quanto em quanto tempo o rastro guarda um ponto (s), e quantos no maximo.
         constexpr float kPassoDoRastro = 0.05f;
         constexpr int kPontosDoRastro = 240;
+    }
+
+    // ---- O SELECT (INF 220, o Thiago): a cada oito Duvidas, a proxima e a coluna inteira ----
+    namespace Select {
+        /// As casas da linha da tabela que enchem embaixo do aluno: uma por Duvida.
+        constexpr int kCasas = 8;
+        /// Se a Duvida de numero 'n' (0, 1, 2... das que o aluno lancou) e a consulta: a que vem
+        /// depois de kCasas cheias.
+        bool Consulta(int n);
+        /// Quantas casas estao cheias depois de 'n' Duvidas: de 0 a kCasas.
+        int Cheias(int n);
+        /// A meia largura da coluna (px): a do aluno.
+        constexpr float kMeiaColuna = 22.0f;
+        /// Se um corpo em 'x', de raio 'raio', esta na coluna do aluno em 'xAluno'.
+        bool NaColuna(float xAluno, float x, float raio);
+        /// A coluna acende e se apaga de cima para baixo neste tempo (s).
+        constexpr float kVidaDaColuna = 0.45f;
+    }
+
+    // ---- O indice (INF 220): CREATE INDEX, e o aluno anda mais rapido ----
+    namespace Indice {
+        /// A cada 10 s, por 3 s.
+        constexpr Ritmo kRitmo{6.0f, 10.0f, 3.0f};
+        /// Quantas vezes a velocidade de sempre.
+        constexpr float kFator = 1.5f;
+        /// As folhas da arvore B+ do indice, sob os pes do aluno: uma a cada tanto (px), presas no
+        /// campo, e as que se veem de cada lado dele.
+        constexpr float kEntreFolhas = 44.0f;
+        constexpr int kFolhasDeCadaLado = 3;
+        /// Onde fica a folha mais perto de 'x', a esquerda dela (px): as folhas nao andam com o aluno.
+        float Folha(float x);
+    }
+
+    // ---- O ROLLBACK (INF 220): a transacao em volta do aluno; se a nota cair, ela volta ----
+    namespace Rollback {
+        /// A cada 20 s, por 5 s.
+        constexpr Ritmo kRitmo{8.0f, 20.0f, 5.0f};
+        /// Quanto da transacao ainda falta aos 't' s (1 no BEGIN, 0 no fim; 0 fora dela).
+        float Resta(float t);
+        /// A moldura tracejada: a meia largura (px) e o traco.
+        constexpr float kMeiaMoldura = 40.0f;
+        constexpr float kTraco = 8.0f;
+    }
+
+    // ---- O DISTINCT (INF 220): de cada par de tiros colados, um some ----
+    namespace Distinct {
+        /// A cada 8 s; a vez e o risco dos repetidos sumindo.
+        constexpr Ritmo kRitmo{4.0f, 8.0f, 0.5f};
+        /// Mais perto que isto (px), dois tiros sao o mesmo.
+        constexpr float kPerto = 28.0f;
+        /// Um repetido: o que fica e o que sai, pelos indices em 'tiros'.
+        struct Par {
+            std::size_t fica = 0;
+            std::size_t sai = 0;
+        };
+        /// Os repetidos de 'tiros', na ordem: cada um fica se nao ha outro que ficou a menos de
+        /// kPerto, e sai se ha - fica um de cada grupo.
+        std::vector<Par> Repetidos(const std::vector<Vector2>& tiros);
+    }
+
+    // ---- O LIMIT (INF 220): o professor nao passa de tantos tiros no campo ----
+    namespace Limit {
+        /// A cada 12 s, por 3 s.
+        constexpr Ritmo kRitmo{9.0f, 12.0f, 3.0f};
+        constexpr int kLimite = 16;
+        /// Quantos dos 'nascendo' tiros novos passam, com 'jaNoCampo' no campo: ate o limite.
+        int Passam(int jaNoCampo, int nascendo);
+        /// O X do que nasceu a mais fica este tempo (s).
+        constexpr float kVidaDoX = 0.35f;
+    }
+
+    // ---- A fila circular (INF 213, o Salles): as bordas do campo se ligam ----
+    namespace FilaCircular {
+        /// A cada 12 s, por 4 s.
+        constexpr Ritmo kRitmo{5.0f, 12.0f, 4.0f};
+        /// Encostado na borda e andando para fora (mais rapido que isto, px/s), o aluno sai do outro
+        /// lado.
+        constexpr float kAndando = 1.0f;
+        constexpr float kEncostado = 0.5f;
+        /// Para onde vai o aluno em 'x', andando a 'vx', com o campo dele de 'minimo' a 'maximo' (os
+        /// limites do Player::PrenderNoCampo): a outra borda, se ele encosta numa andando para fora.
+        std::optional<float> Volta(float x, float vx, float minimo, float maximo);
+        /// A volta deixa um anel na saida e na chegada por este tempo (s).
+        constexpr float kVidaDaVolta = 0.4f;
+    }
+
+    // ---- A lista encadeada (INF 213): quatro nos em arco barram tiros ----
+    namespace Lista {
+        constexpr int kNos = 4;
+        /// malloc(): um no novo a cada tanto (s), enquanto falta algum.
+        constexpr float kMalloc = 4.0f;
+        /// O arco: a distancia do centro do aluno (px), o angulo entre dois nos (rad) e o raio de cada no.
+        constexpr float kRaio = 52.0f;
+        constexpr float kEntreNos = 0.5f;
+        constexpr float kRaioDoNo = 10.0f;
+        /// Onde fica o no 'k' de 'n', do centro do aluno: em arco por cima dele, centrado, da esquerda
+        /// para a direita.
+        Vector2 Lugar(int k, int n);
+        /// Se o tiro em 'onde', de raio 'raio', encosta no no em 'no'.
+        bool Encosta(Vector2 no, Vector2 onde, float raio);
+    }
+
+    // ---- A heap (INF 213): os tiros mais perto viram uma heap, e o mais perto sai primeiro ----
+    namespace Heap {
+        /// Pronta a cada tanto (s), e a primeira vez cedo; age quando ha tiro no alcance (px).
+        constexpr float kRecarga = 9.0f;
+        constexpr float kPrimeira = 6.0f;
+        constexpr float kAlcance = 160.0f;
+        /// Os que entram na heap, os que saem (extractMin) e o tempo entre dois (s).
+        constexpr int kNaHeap = 7;
+        constexpr int kExtrai = 3;
+        constexpr float kEntreExtracoes = 0.25f;
+        /// A vez: a heap se forma, e sai um a cada kEntreExtracoes.
+        constexpr float kVez = kEntreExtracoes * static_cast<float>(kExtrai);
+        /// A heap dos tiros em 'tiros' perto de 'aluno': os indices dos kNaHeap mais perto, no
+        /// alcance, do mais perto ao mais longe - um vetor em ordem ja e uma heap de minimo.
+        std::vector<std::size_t> Montar(Vector2 aluno, const std::vector<Vector2>& tiros);
+        /// O pai do lugar 'k' da heap (o 0 e a raiz).
+        int Pai(int k);
+    }
+
+    // ---- A pilha (INF 213): a capivara empilha os tiros que encostam nela e devolve ----
+    namespace Pilha {
+        /// push() ate tantos; pop() a cada tanto (s), ou cheia - um a cada kEntrePops (s).
+        constexpr int kMaior = 8;
+        constexpr float kPop = 10.0f;
+        constexpr float kEntrePops = 0.12f;
+        /// A capivara: o alcance da boca (px), a rapidez (px/s) e quanto abaixo do aluno ela anda (px).
+        constexpr float kBoca = 30.0f;
+        constexpr float kRapidez = 420.0f;
+        constexpr float kAbaixo = 34.0f;
+        /// Se a pilha devolve: cheia, ou com algum e 'desde' s desde o primeiro push com ela vazia.
+        bool Devolve(int pilha, float desde);
+    }
+
+    // ---- O pipeline (INF 250, o Ricardo): os cinco estagios enchem, e as Duvidas saem mais rapido ----
+    namespace Pipeline {
+        constexpr int kEstagios = 5;
+        /// "IF", "ID", "EX", "MEM", "WB".
+        const char* Estagio(int k);
+        /// Cheio, quantas vezes as Duvidas de sempre: uma a mais a cada kCadaQuantas.
+        constexpr float kFator = 1.5f;
+        constexpr int kCadaQuantas = 2;
+        /// Sem Duvida por tanto tempo (s), uma bolha: um estagio esvazia.
+        constexpr float kBolha = 0.3f;
+        /// Os estagios depois de mais uma Duvida, com 'estagios' cheios.
+        int Encher(int estagios);
+        /// O pipeline na luta: os estagios cheios, as Duvidas desde que encheu (para a uma a mais a
+        /// cada kCadaQuantas) e o tempo sem Duvida (s), para a bolha.
+        struct Estado {
+            int estagios = 0;
+            int cheias = 0;
+            float semDuvida = 0.0f;
+        };
+        /// Mais uma Duvida: enche um estagio. Se ela puxa uma a mais - com o pipeline cheio, uma a
+        /// cada kCadaQuantas, e nao a que acabou de encher.
+        bool Duvida(Estado& e);
+        /// Um quadro de 'dt' s sem Duvida nova: passado kBolha sem nenhuma, a bolha esvazia um estagio,
+        /// e a conta das que puxam recomeca.
+        void SemDuvida(Estado& e, float dt);
+        /// Levar tiro e um hazard: o pipeline esvazia todo (flush). Se havia estagio cheio.
+        bool Hazard(Estado& e);
+    }
+
+    // ---- A predicao de desvio (INF 250): uma Duvida em cada quatro mira onde o professor vai estar ----
+    namespace Predicao {
+        /// Se a Duvida de numero 'n' (0, 1, 2...) preve: uma em cada quatro.
+        bool Preve(int n);
+        /// Onde a Duvida que sai de 'de' a 'rapidez' (px/s) encontra quem esta em 'alvo' andando a
+        /// 'velocidade': o encontro, se ha; sem ele (o alvo mais rapido que ela, fugindo), 'alvo'.
+        Vector2 Encontro(Vector2 de, Vector2 alvo, Vector2 velocidade, float rapidez);
+        /// A velocidade do professor e a media de tantos segundos (s) de passos dele.
+        constexpr float kMedia = 0.25f;
+        /// Um passo maior que isto (px) num quadro e o professor sumindo e aparecendo, e nao andando.
+        constexpr float kSalto = 40.0f;
+        /// A media da velocidade (px/s), 'media' ate aqui, depois de mais um 'passo' (px) em 'dt' s: a
+        /// de kMedia s de passos. O salto a recomeca do zero; sem tempo, nada muda.
+        Vector2 Media(Vector2 media, Vector2 passo, float dt);
+        /// O tracejado da predicao fica este tempo (s).
+        constexpr float kVidaDaMira = 0.5f;
+    }
+
+    // ---- O ECC (INF 250): o codigo de correcao de erro desfaz um acerto ----
+    namespace Ecc {
+        /// Arma pela primeira vez aos tantos s de luta, e de novo tantos s depois de corrigir.
+        constexpr float kPrimeiro = 6.0f;
+        constexpr float kRecarga = 15.0f;
+        /// Se esta armado aos 't' s, com a ultima correcao aos 'ultima' s (negativo: nenhuma).
+        bool Armado(float t, float ultima);
+        /// A barra aos 't' s: cheia armado; enchendo ate armar. 'corrigindo': o bit virando de volta.
+        Recarga EmT(float t, float ultima);
+        /// O bit que vira e e corrigido de volta, neste tempo (s).
+        constexpr float kCorrigindo = 0.5f;
+        /// A palavra em cima do aluno: os bits e a paridade.
+        constexpr int kBits = 8;
+    }
+
+    // ---- O HLT (INF 250): o clock para, e o professor e os tiros dele congelam ----
+    namespace Hlt {
+        /// A cada 18 s, por 1,5 s.
+        constexpr Ritmo kRitmo{10.0f, 18.0f, 1.5f};
+        /// A onda do clock aparece este tempo (s) antes de parar.
+        constexpr float kAntes = 0.6f;
     }
 
     // ---- A previa das cartas ----
