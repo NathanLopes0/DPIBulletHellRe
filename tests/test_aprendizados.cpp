@@ -106,7 +106,10 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
     CHECK(Aprendizados::Da(Id::Overclock).tipo == Aprendizados::Tipo::Movimento);
     CHECK(Aprendizados::Da(Id::ArvoreDeBusca).tipo == Aprendizados::Tipo::Tiro);
     CHECK(Aprendizados::Da(Id::Snapshot).tipo == Aprendizados::Tipo::Defesa);
-    CHECK(Aprendizados::DaMateria("INF110").empty());
+    CHECK(Aprendizados::DaMateria("INF110") ==
+          std::vector<Id>{Id::Return, Id::Ponteiro, Id::Goto, Id::Breakpoint, Id::ErroDeCompilacao});
+    CHECK(Aprendizados::DaChave("erro") == Id::ErroDeCompilacao);
+    CHECK(Aprendizados::DaMateria("INF425").empty());
     CHECK(!Aprendizados::DaChave("nada").has_value());
 }
 
@@ -160,7 +163,7 @@ TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem a
     for (const std::uint32_t semente : {0u, 7u, 123456u}) {
         CHECK(CartasDe("INF451", semente) == std::vector<Id>{Id::Snapshot});
         // Materia sem aprendizado ainda: nenhuma carta, e a escolha e pulada.
-        CHECK(CartasDe("INF110", semente).empty());
+        CHECK(CartasDe("INF425", semente).empty());
         CHECK(CartasDe("", semente).empty());
         Aprendizados::Caderno c;
         c.Aprender(Id::Guardrails);
@@ -234,7 +237,8 @@ TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do p
         Aprendizados::FilaCircular::kRitmo, Aprendizados::Hlt::kRitmo,     Aprendizados::Compilacao::kRitmo,
         Aprendizados::Interrupcao::kRitmo, Aprendizados::NaoDeterminismo::kRitmo, Aprendizados::Rejeita::kRitmo,
         Aprendizados::EstadoMorto::kRitmo, Aprendizados::NRainhas::kRitmo, Aprendizados::Particao::kRitmo,
-        Aprendizados::NaoEncontrado::kRitmo, Aprendizados::Redirecionado::kRitmo};
+        Aprendizados::NaoEncontrado::kRitmo, Aprendizados::Redirecionado::kRitmo, Aprendizados::TryCatch::kRitmo,
+        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Escopo::kRitmo, Aprendizados::ErroDeCompilacao::kRitmo};
     for (size_t k = 0; k < ritmos.size(); ++k) {
         const Aprendizados::Ritmo& r = ritmos[k];
         CAPTURE(k);
@@ -603,6 +607,99 @@ TEST_CASE("Aprendizados: a INF 340 - o thunk, o despacho, o leque do finally, o 
     CHECK_FALSE(E::Dentro(professor, professor - Vector2(E::kLargura / 2.0f + 1.0f, 0.0f)));
     CHECK_FALSE(E::Dentro(professor, professor + Vector2(0.0f, E::kAltura / 2.0f + 1.0f)));
     CHECK_FALSE(E::Dentro(professor, professor - Vector2(0.0f, E::kAltura / 2.0f + 1.0f)));
+}
+
+TEST_CASE("Aprendizados: a INF 110 - a chamada e o retorno, o ponteiro, o goto, o breakpoint e o erro") {
+    namespace R = Aprendizados::Return;
+    // A sexta de cada seis do gatilho e uma chamada.
+    CHECK_FALSE(R::Chama(0));
+    CHECK_FALSE(R::Chama(4));
+    CHECK(R::Chama(5));
+    CHECK(R::Chama(11));
+    CHECK_FALSE(R::Chama(-1));
+    // Cada chamada seguida e mais rapida, ate o teto.
+    CHECK(R::Rapidez(1) == doctest::Approx(R::kRapidez));
+    CHECK(R::Rapidez(0) == doctest::Approx(R::kRapidez));
+    CHECK(R::Rapidez(2) > R::Rapidez(1));
+    CHECK(R::Rapidez(3) > R::Rapidez(2));
+    CHECK(R::Rapidez(1000) == doctest::Approx(R::kTeto));
+    // O retorno cai ate o meio e para la; o que ja esta abaixo sobe ate ele.
+    CHECK(R::Queda(Vector2(300.0f, 100.0f), 400.0f, 0.0f).y == doctest::Approx(100.0f));
+    CHECK(R::Queda(Vector2(300.0f, 100.0f), 400.0f, 0.5f).y == doctest::Approx(100.0f + 0.5f * R::kQueda));
+    CHECK(R::Queda(Vector2(300.0f, 100.0f), 400.0f, 10.0f).y == doctest::Approx(400.0f));
+    CHECK(R::Queda(Vector2(300.0f, 100.0f), 400.0f, 10.0f).x == doctest::Approx(300.0f));
+    CHECK(R::Queda(Vector2(300.0f, 500.0f), 400.0f, 10.0f).y == doctest::Approx(400.0f));
+
+    namespace P = Aprendizados::Ponteiro;
+    CHECK_FALSE(P::Aponta(3));
+    CHECK(P::Aponta(4));
+    CHECK(P::Aponta(9));
+    // Vira para o professor no maximo kGiro por segundo, sem perder a rapidez.
+    const Vector2 sobe(0.0f, -1000.0f);
+    const Vector2 virada = P::Virar(sobe, Vector2(1.0f, 0.0f), 0.1f);
+    CHECK(virada.Length() == doctest::Approx(1000.0f));
+    const float giro = std::atan2(virada.x, -virada.y) * 180.0f / Math::Pi;
+    CHECK(giro == doctest::Approx(P::kGiro * 0.1f).epsilon(0.001));
+    // Perto do rumo, chega nele e nao passa.
+    const Vector2 chegou = P::Virar(sobe, Vector2(0.01f, -1.0f), 0.5f);
+    CHECK(chegou.x / chegou.Length() == doctest::Approx(0.01f / std::sqrt(1.0001f)).epsilon(0.01));
+    // Para a esquerda, vira para a esquerda; sem rumo, nao vira.
+    CHECK(P::Virar(sobe, Vector2(-1.0f, 0.0f), 0.1f).x < 0.0f);
+    CHECK(P::Virar(sobe, Vector2::Zero, 0.1f).x == doctest::Approx(0.0f));
+
+    namespace G = Aprendizados::Goto;
+    // As oito direcoes do Kleene, a cada 45 graus; parado, nenhuma.
+    CHECK(G::Rumo(1).x == doctest::Approx(1.0f));
+    CHECK(G::Rumo(3).y == doctest::Approx(1.0f));
+    CHECK(G::Rumo(7).y == doctest::Approx(-1.0f));
+    CHECK(G::Rumo(2).Length() == doctest::Approx(1.0f));
+    CHECK(G::Rumo(0).LengthSq() == doctest::Approx(0.0f));
+    const Vector2 de(300.0f, 500.0f);
+    const Vector2 minimo(50.0f, 300.0f);
+    const Vector2 maximo(800.0f, 700.0f);
+    // Sem tiro, o mais longe: kAlcance.
+    const auto longe = G::Destino(de, Vector2(1.0f, 0.0f), {}, minimo, maximo);
+    REQUIRE(longe.has_value());
+    CHECK(longe->x == doctest::Approx(300.0f + G::kAlcance));
+    // Um tiro no fim do salto: o lugar livre mais longe antes dele, de kPasso em kPasso.
+    const auto antes = G::Destino(de, Vector2(1.0f, 0.0f), {{Vector2(410.0f, 500.0f), 0.0f}}, minimo, maximo);
+    REQUIRE(antes.has_value());
+    CHECK(antes->x == doctest::Approx(300.0f + 3.0f * G::kPasso));
+    // O raio do perigo conta: um tiro grande (ou o corpo do professor) afasta mais o lugar livre.
+    const auto grande = G::Destino(de, Vector2(1.0f, 0.0f), {{Vector2(410.0f, 500.0f), 20.0f}}, minimo, maximo);
+    REQUIRE(grande.has_value());
+    CHECK(grande->x == doctest::Approx(300.0f + 2.0f * G::kPasso));
+    // A borda corta o salto; sem lugar nenhum, nada.
+    const auto borda = G::Destino(Vector2(750.0f, 500.0f), Vector2(1.0f, 0.0f), {}, minimo, maximo);
+    REQUIRE(borda.has_value());
+    CHECK(borda->x == doctest::Approx(750.0f + 2.0f * G::kPasso));
+    CHECK_FALSE(G::Destino(Vector2(800.0f, 500.0f), Vector2(1.0f, 0.0f), {}, minimo, maximo).has_value());
+    CHECK_FALSE(G::Destino(de, Vector2::Zero, {}, minimo, maximo).has_value());
+    // Armado a cada kEspera, contado do ultimo salto.
+    CHECK_FALSE(G::Armado(7.9f, -1.0f));
+    CHECK(G::Armado(8.0f, -1.0f));
+    CHECK_FALSE(G::Armado(15.0f, 8.0f));
+    CHECK(G::Armado(16.0f, 8.0f));
+    CHECK(G::EmT(9.0f, -1.0f).agindo);
+    CHECK(G::EmT(12.0f, 8.0f).cheia == doctest::Approx(0.5f));
+
+    namespace B = Aprendizados::Breakpoint;
+    CHECK(B::Pode(0.0f, -1.0f));
+    CHECK_FALSE(B::Pode(1.9f, 0.0f));
+    CHECK(B::Pode(2.0f, 0.0f));
+    CHECK(B::EmT(0.75f, 0.0f).agindo);
+    CHECK(B::EmT(0.75f, 0.0f).cheia == doctest::Approx(0.5f));
+    CHECK_FALSE(B::EmT(1.75f, 0.0f).agindo);
+    CHECK(B::EmT(1.0f, -1.0f).cheia == doctest::Approx(1.0f));
+    CHECK(B::Linha(0) == 42);
+    CHECK(B::Linha(1) != B::Linha(0));
+
+    // O erro de compilacao: a cada 14 s, por 1,5 s.
+    namespace E = Aprendizados::ErroDeCompilacao;
+    CHECK(E::kRitmo.Vezes(6.9f) == 0);
+    CHECK(E::kRitmo.Agindo(7.5f));
+    CHECK_FALSE(E::kRitmo.Agindo(8.6f));
+    CHECK(E::kRitmo.Vezes(21.0f) == 2);
 }
 
 TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima do de outro") {
@@ -1414,7 +1511,7 @@ TEST_CASE("Semestre: o piloto escolhe em rodizio entre as cartas sorteadas, ou a
         for (int etapa = 0; etapa < 3; ++etapa) {
             CAPTURE(semente);
             CAPTURE(etapa);
-            std::vector<std::string> codigos(static_cast<size_t>(etapa), "INF110");
+            std::vector<std::string> codigos(static_cast<size_t>(etapa), "INF491");
             codigos.emplace_back("INF420");
             codigos.emplace_back("INF213");
             const std::vector<Id> cartas = CartasDe("INF420", Semestre::SementeDaEscolha(semente, etapa));

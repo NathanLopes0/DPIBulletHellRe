@@ -214,6 +214,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Poderes/INF332.h
         Source/Curso/Aprendizados/Poderes/INF340.cpp
         Source/Curso/Aprendizados/Poderes/INF340.h
+        Source/Curso/Aprendizados/Poderes/INF110.cpp
+        Source/Curso/Aprendizados/Poderes/INF110.h
         Source/Curso/Aprendizados/Poderes/INF420.cpp
         Source/Curso/Aprendizados/Poderes/INF420.h
         Source/Curso/Aprendizados/Poderes/INF451.h
@@ -231,6 +233,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Previas/INF331.cpp
         Source/Curso/Aprendizados/Previas/INF332.cpp
         Source/Curso/Aprendizados/Previas/INF340.cpp
+        Source/Curso/Aprendizados/Previas/INF110.cpp
         Source/Curso/Aprendizados/Previas/INF420.cpp
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
@@ -397,6 +400,11 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/TryCatch.cpp
         Source/Scenes/Battle/PoderesDoAluno/ColetorDeLixo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Escopo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Return.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Ponteiro.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Goto.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Breakpoint.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ErroDeCompilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
@@ -984,6 +992,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Poderes/INF331.cpp
         Source/Curso/Aprendizados/Poderes/INF332.cpp
         Source/Curso/Aprendizados/Poderes/INF340.cpp
+        Source/Curso/Aprendizados/Poderes/INF110.cpp
         Source/Curso/Aprendizados/Poderes/INF420.cpp
         Source/Curso/Aprendizados/Poderes/CombosEmCampo.cpp
         Source/Curso/Aprendizados/Previas/Previa.cpp
@@ -995,6 +1004,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Previas/INF331.cpp
         Source/Curso/Aprendizados/Previas/INF332.cpp
         Source/Curso/Aprendizados/Previas/INF340.cpp
+        Source/Curso/Aprendizados/Previas/INF110.cpp
         Source/Curso/Aprendizados/Previas/INF420.cpp
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp

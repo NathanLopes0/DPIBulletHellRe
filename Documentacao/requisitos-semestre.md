@@ -828,7 +828,7 @@ uma a cada duas.
   a que o CSS já gira conta, mas não promete. *Se vê*: o anel de espera, um arco que gira e fecha até resolver, e `pending` na
   mais nova; o carimbo `.then()` quando ela resolve, no máximo um a cada 2 s.
 
-#### INF 340 · Luizinho · Linguagens de Programação
+#### INF 340 · Luizinho · Linguagens de Programação (feito no passo 11)
 
 - **avaliação preguiçosa** (tiro) — *do catálogo de antes*, sem o foco. *Joga*:
   uma Dúvida em cada quatro não é avaliada: fica parada onde saiu, como um
@@ -868,35 +868,42 @@ uma a cada duas.
   dois lados do professor e o retângulo do bloco, pontilhado; um `~` por um
   instante onde cada tiro morreu (o destrutor); o carimbo `}` no fim.
 
-#### INF 110 · André · Programação 1
+#### INF 110 · André · Programação 1 (feito no passo 11)
 
 - **`return`** (tiro) — *do catálogo de antes*. *Joga*: a cada seis Dúvidas sai
   uma chamada, um cartão `f(x)` que sobe até o professor, acerta e volta como
-  retorno, derrubando o que for derrubável no caminho. Quem pega o retorno chama
-  a função de novo na hora, e o cartão sobe mais rápido. O retorno cai no meio do
-  campo: buscá-lo é uma escolha. *Se vê*: um cartão branco com `f(x)` em letra de
-  código, num arco tracejado; na volta ele diz `return 3` (as chamadas
+  retorno, derrubando o que for derrubável no caminho; no chefe de escudo
+  erguido ela só murcha, sem retorno. Quem pega o retorno chama a função de novo
+  na hora, e o cartão sobe mais rápido. O retorno cai no meio do campo: buscá-lo
+  é uma escolha. Enquanto o retorno espera, não sai chamada nova: uma função por
+  vez. *Se vê*: um cartão branco com `f(x)` em letra de código, logo acima da
+  Dúvida (ela cobre o meio do cartão); na volta ele diz `return 3` (as chamadas
   seguidas); pegá-lo fecha um `{ }` em volta do aluno. Na compilação (S12), a
   chamada sai na hora.
 - ***breakpoint*** (defesa). *Joga*: o primeiro tiro que chega a 60 px do aluno
   para ali por 1,5 s, como num depurador; um a cada 2 s. O aluno sai do caminho
-  com calma, e o tiro segue depois. *Se vê*: o círculo do *breakpoint* (o da
-  margem do editor, na cor do aluno) em cima do tiro parado, com `‖` e o número
-  da linha ao lado (`linha 42`). Cada tiro parado conta como uma vez dele; a
-  redundância (S12) enche metade da espera de 2 s.
+  com calma, e o tiro segue depois. Só conta o tiro que vem na direção dele e o
+  machucaria; só a posição fica presa, e a velocidade não é tocada (assim o HLT,
+  que guarda e devolve a dele, nunca guarda um zero). *Se vê*: o círculo do
+  *breakpoint* (o da margem do editor, na cor do aluno) à esquerda do tiro
+  parado, como na margem (em cima, o desenho do tiro o cobriria), com `‖` e o
+  número da linha ao lado (`linha 42`). Cada tiro parado conta como uma vez
+  dele; a redundância (S12) enche metade da espera de 2 s.
 - **erro de compilação** (campo). *Joga*: a cada 14 s, o professor esquece um
   ponto e vírgula e trava por 1,5 s: não anda nem atira. Os tiros que já saíram
   seguem. *Se vê*: `error: expected ';'` em cima do professor, com o sublinhado
-  ondulado do editor e um `^` apontando para ele. Na interrupção (S12), ele
+  ondulado do editor e um `^` embaixo dele. Na interrupção (S12), ele
   trava junto, e a trava dura 50% mais.
 - **`goto`** (movimento). *Joga*: a cada 8 s o `goto` fica armado, e o aluno
   andando salta para o rótulo à frente: até 110 px no rumo em que anda (as oito
-  direções), no lugar mais longe sem tiro a menos de 28 px, de 22 em 22 px, e
-  dentro dos limites dele. Sem lugar livre, ou parado, ele espera armado. No
-  modo de plataforma e na câmera do Lucas Ferreira não há salto. A espera corre
-  no relógio do poder, e o *cache* (S12) a encurta. *Se vê*: `L1:` fica onde o
-  aluno estava e `L2:` onde ele chegou, ligados por uma seta tracejada com
-  `goto L2;`; o carimbo `goto`; armado, um `:` pisca ao lado do aluno.
+  direções), no lugar mais longe sem perigo a menos de 28 px da borda dele (os
+  tiros que o acertariam, os postos inclusive, e o corpo do professor), de 22 em
+  22 px, e dentro dos limites dele. Com o *snapshot* voltando, ele não salta.
+  Sem lugar livre, ou parado, ele espera armado. No modo de plataforma e na
+  câmera do Lucas Ferreira não há salto. A espera corre no relógio do poder, e o
+  *cache* (S12) a encurta. *Se vê*: `L1:` fica onde o aluno estava e `L2:` onde
+  ele chegou, ligados por uma seta tracejada; o carimbo `goto L2;`; armado, um
+  `:` pisca ao lado do aluno.
 - **ponteiro** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em cada cinco
   é um ponteiro: ela sabe onde o professor está, e não onde estava (`&prof`), e
   voa atrás dele, virando até 240° por segundo, sem perder a rapidez. Se o

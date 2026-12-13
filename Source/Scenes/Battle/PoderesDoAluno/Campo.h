@@ -181,6 +181,11 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarTransition(Campo& campo);
     std::unique_ptr<Poder> CriarNaoEncontrado(Campo& campo);
     std::unique_ptr<Poder> CriarRedirecionado(Campo& campo);
+    std::unique_ptr<Poder> CriarReturn(Campo& campo);
+    std::unique_ptr<Poder> CriarPonteiro(Campo& campo);
+    std::unique_ptr<Poder> CriarGoto(Campo& campo);
+    std::unique_ptr<Poder> CriarBreakpoint(Campo& campo);
+    std::unique_ptr<Poder> CriarErroDeCompilacao(Campo& campo);
     std::unique_ptr<Poder> CriarPreguicosa(Campo& campo);
     std::unique_ptr<Poder> CriarDespacho(Campo& campo);
     std::unique_ptr<Poder> CriarTryCatch(Campo& campo);

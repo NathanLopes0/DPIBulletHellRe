@@ -57,6 +57,12 @@ namespace Aprendizados {
         Quadro PreviaDoTryCatch(float t);
         Quadro PreviaDoColetor(float t);
         Quadro PreviaDoEscopo(float t);
+        // INF 110, o Andre (INF110.cpp)
+        Quadro PreviaDoReturn(float t);
+        Quadro PreviaDoPonteiro(float t);
+        Quadro PreviaDoGoto(float t);
+        Quadro PreviaDoBreakpoint(float t);
+        Quadro PreviaDoErro(float t);
 
         // INF 420, o Julio (INF420.cpp)
         Quadro PreviaDosAgentes(float t);

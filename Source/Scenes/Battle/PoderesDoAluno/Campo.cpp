@@ -166,6 +166,11 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::TryCatch:      return CriarTryCatch(campo);
             case Aprendizados::Id::ColetorDeLixo: return CriarColetorDeLixo(campo);
             case Aprendizados::Id::Escopo:        return CriarEscopo(campo);
+            case Aprendizados::Id::Return:        return CriarReturn(campo);
+            case Aprendizados::Id::Ponteiro:      return CriarPonteiro(campo);
+            case Aprendizados::Id::Goto:          return CriarGoto(campo);
+            case Aprendizados::Id::Breakpoint:    return CriarBreakpoint(campo);
+            case Aprendizados::Id::ErroDeCompilacao: return CriarErroDeCompilacao(campo);
             case Aprendizados::Id::Compilacao:   return CriarCompilacao(campo, caderno);
             case Aprendizados::Id::Cache:        return CriarCache(campo);
             case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);
