@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -13,18 +14,19 @@
 
 /// O que o aluno leva de cada materia aprovada no semestre (Documentacao/requisitos-semestre.md,
 /// secao 5): um poder passivo com um conceito dela, que age sozinho e tem a sua cara. Cada materia
-/// tem tres - um de tiro, um de defesa e um de campo -, e o aluno escolhe um deles (D8); cada um se
-/// aprende uma vez so (D9). Aqui mora o que e regra - quais existem, o que o aluno ja tem, as cartas
-/// de cada escolha e as contas de cada poder -; quem joga e o AprendizadosEmCampo, na batalha, e quem
-/// mostra as cartas e a EscolhaDoAprendizado. Nao conhece Game, Scene nem SDL.
+/// tem cinco - um de tiro, um de movimento, um de defesa, um de campo e um quinto de qualquer classe
+/// (D14) -, e o aluno escolhe um entre tres sorteados deles (D8); cada um se aprende uma vez so (D9).
+/// Aqui mora o que e regra - quais existem, o que o aluno ja tem, as cartas de cada escolha e as
+/// contas de cada poder -; quem joga e o AprendizadosEmCampo, na batalha, e quem mostra as cartas e a
+/// EscolhaDoAprendizado. Nao conhece Game, Scene nem SDL.
 namespace Aprendizados {
 
     /// O que o poder mexe no jogo: a etiqueta da carta.
     enum class Tipo { Tiro, Movimento, Defesa, Campo };
 
-    /// Os aprendizados do catalogo, na ordem da secao 5.2. Por enquanto, os tres do passo 3 e os da
-    /// INF 420 (passo 6).
-    enum class Id { ArvoreDeBusca, Overclock, Agentes, Guardrails, Alucinacao, Snapshot };
+    /// Os aprendizados do catalogo, na ordem da secao 5.2. Por enquanto, os tres do passo 3 e os cinco
+    /// da INF 420 (passos 6 e 7).
+    enum class Id { ArvoreDeBusca, Overclock, Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao, Snapshot };
 
     struct Descricao {
         Id id = Id::Overclock;
@@ -37,7 +39,8 @@ namespace Aprendizados {
         std::string conta;     ///< os numeros dele: de quanto em quanto tempo, por quanto, quantos
     };
 
-    /// Todos, na ordem do catalogo: os de cada materia juntos, o de tiro, o de defesa e o de campo.
+    /// Todos, na ordem do catalogo: os de cada materia juntos, pela classe - os de tiro, o de
+    /// movimento, os de defesa e os de campo.
     const std::vector<Descricao>& Catalogo();
     const Descricao& Da(Id id);
     /// Os aprendizados da materia de codigo 'codigo' ("INF420"), na ordem do catalogo; vazio se ela
@@ -69,9 +72,10 @@ namespace Aprendizados {
     Caderno LerChaves(const std::string& chaves, std::vector<std::string>* desconhecidas = nullptr);
 
     /// As cartas da escolha depois de aprovar a materia 'materia' (o codigo), para quem tem 'caderno'
-    /// (D8, S4): os aprendizados dela que ele ainda nao tem, na ordem do catalogo. No maximo kCartas;
-    /// vazio quando ela nao tem nenhum, e a escolha e pulada.
-    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia);
+    /// (D8, D14, S4): kCartas sorteadas com 'semente' entre os aprendizados dela que ele ainda nao tem,
+    /// e na ordem do catalogo. Com kCartas ou menos, saem todos, e a semente nao muda nada; sem
+    /// nenhum, vazio, e a escolha e pulada. A mesma semente da sempre as mesmas cartas.
+    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, std::uint32_t semente);
     constexpr int kCartas = 3;
 
     // ---- O ritmo: os poderes que agem sozinhos de tempos em tempos ----
@@ -164,6 +168,55 @@ namespace Aprendizados {
         constexpr float kNascer = 0.2f;
         /// O '…' de quem esta pensando: quantos pontos (0 a 3), 'desde' s depois do ultimo tiro.
         int Pensando(float desde);
+    }
+
+    // ---- A retropropagacao (INF 420): o acerto sofrido volta para o professor ----
+    namespace Retropropagacao {
+        /// Quantas Duvidas voltam a cada acerto, e o tempo entre duas (s).
+        constexpr int kDuvidas = 3;
+        constexpr float kEntreDuvidas = 0.1f;
+        /// No maximo uma vez a cada tanto (s), contado de um acerto que voltou.
+        constexpr float kRecarga = 1.5f;
+        /// O fio tracejado do aluno ate o professor some neste tempo (s): a vez, na grade do canto.
+        constexpr float kVidaDoFio = 0.6f;
+        /// O fio: o traco e o vao (px), andando para o professor a esta rapidez (px/s).
+        constexpr float kTraco = 10.0f;
+        constexpr float kVao = 7.0f;
+        constexpr float kCorrer = 140.0f;
+        /// Se o acerto aos 't' s volta, com o ultimo que voltou aos 'ultimo' s (negativo: nenhum).
+        bool Volta(float t, float ultimo);
+        /// A barra aos 't' s: cheia esperando o acerto; acesa, esvaziando com o fio; e enchendo ate a
+        /// recarga acabar.
+        Recarga EmT(float t, float ultimo);
+    }
+
+    // ---- O gradiente descendente (INF 420): os tiros viram relevo, e o aluno escorrega morro abaixo ----
+    namespace Gradiente {
+        /// A cada 10 s, por 3,5 s.
+        constexpr Ritmo kRitmo{4.0f, 10.0f, 3.5f};
+        /// O alcance do relevo (px): os tiros mais longe do aluno nao contam.
+        constexpr float kAlcance = 150.0f;
+        /// A maior rapidez do escorregao (px/s): a metade da do aluno andando, para ele ainda mandar.
+        constexpr float kEscorregao = 150.0f;
+        /// O relevo em 'onde' com os tiros em 'tiros': cada tiro perto soma (1 - d / kAlcance)^2 - um
+        /// morro em cada um, mais alto quanto mais perto.
+        float Relevo(Vector2 onde, const std::vector<Vector2>& tiros);
+        /// O contrario do gradiente do Relevo em 'onde', vezes kAlcance / 2: aponta para onde ele cai
+        /// mais rapido, e cada tiro perto soma 1 - d / kAlcance ao tamanho (1 com o tiro em cima).
+        /// Zero sem tiro perto.
+        Vector2 Declive(Vector2 onde, const std::vector<Vector2>& tiros);
+        /// A descida em 'onde': o Declive unitario, ou zero sem tiro perto (ou com eles equilibrados
+        /// em volta).
+        Vector2 Descida(Vector2 onde, const std::vector<Vector2>& tiros);
+        /// Quao ingreme (0 a 1): o tamanho do Declive, ate 1 - com um tiro so a 'd' px, 1 - d / kAlcance.
+        float Inclinacao(Vector2 onde, const std::vector<Vector2>& tiros);
+        /// O escorregao do aluno em 'onde' (px/s): na descida, kEscorregao vezes a Inclinacao.
+        Vector2 Escorregao(Vector2 onde, const std::vector<Vector2>& tiros);
+        /// O rastro do escorregao: uma seta pequena a cada tanto (s), que dura isto (s), enquanto ele
+        /// escorrega mais rapido que kRastroDesde (px/s).
+        constexpr float kPassoDoRastro = 0.08f;
+        constexpr float kVidaDoRastro = 0.4f;
+        constexpr float kRastroDesde = 25.0f;
     }
 
     // ---- Os guardrails (INF 420): a grade em volta do aluno barra tres tiros ----

@@ -113,6 +113,8 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::ArvoreDeBusca: return CriarArvoreDeBusca(campo);
             case Aprendizados::Id::Overclock:     return CriarOverclock(campo);
             case Aprendizados::Id::Agentes:       return CriarAgentes(campo);
+            case Aprendizados::Id::Retropropagacao: return CriarRetropropagacao(campo);
+            case Aprendizados::Id::Gradiente:     return CriarGradiente(campo);
             case Aprendizados::Id::Guardrails:    return CriarGuardrails(campo);
             case Aprendizados::Id::Alucinacao:    return CriarAlucinacao(campo);
             case Aprendizados::Id::Snapshot:      return CriarSnapshot(campo);

@@ -5,9 +5,11 @@ Escrito em 12/12/2026, antes do código do modo. A branch base é
 volta para ela, e só a base vai para a master, quando o modo estiver de pé.
 
 **Revisto depois do passo 5**: os poderes do semestre são **passivos** e vêm
-**três por matéria**. Cada matéria aprovada oferece três poderes dela, que agem
-sozinhos, de tempos em tempos ou quando algo acontece. Não há mais especial no
-Botão 3 (S5). O catálogo é o da seção 5, e a ordem dos passos é a da seção 4.
+**cinco por matéria** (revisto de novo depois do passo 6: eram três). Cada
+matéria aprovada oferece três poderes dela, sorteados entre os cinco, que agem
+sozinhos, de tempos em tempos ou quando algo acontece; três da mesma classe
+fecham um combo (S12). Não há mais especial no Botão 3 (S5). O catálogo é o da
+seção 5, e a ordem dos passos é a da seção 4.
 
 ## 0. A ideia
 
@@ -168,7 +170,7 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   rastro (`Player::LigarRastro`), o guiar dos agentes (`Poder::Guiar`, na árvore
   de busca) e o raspão (`Raspao.h`, no plantão de dúvidas).
 
-### S4. A escolha: um de três — *feito no passo 3; as cartas da matéria no passo 6*
+### S4. A escolha: um de três — *feito no passo 3; as cartas da matéria no passo 6; o sorteio no passo 7*
 
 - A tela (`EscolhaDoAprendizado`), depois do resultado de cada prova aprovada,
   menos a última: três cartas no molde das do orientador, cada uma com o tipo
@@ -179,20 +181,22 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Os
   aprendizados agem sozinhos na luta, de tempos em tempos." O manche escolhe e o
   Botão 1 aprende.
-- As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9): as da matéria que
-  acabou de ser aprovada, na ordem do catálogo — tiro, defesa e campo —, menos
-  as que o aluno já tem. Uma matéria que ainda não tem os três oferece os que
-  tem; sem nenhum, a escolha é pulada. Não há sorteio: o mesmo semestre, as
-  mesmas cartas.
+- As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
+  sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
+  ainda não tem, e na ordem do catálogo — os de tiro, o de movimento, os de
+  defesa e os de campo. O sorteio é o do jogo (`Variacao::Sorteio`, o mesmo em
+  qualquer máquina), com a semente do semestre e a prova
+  (`Semestre::SementeDaEscolha`): o mesmo semestre, as mesmas cartas. Com três
+  ou menos, saem todos, e a semente não muda nada; sem nenhum, a escolha é
+  pulada. A INF 420, a única com os cinco, dá as dez trincas possíveis; nas
+  sementes que têm a INF 420 na quarta etapa, a 32 e a 50 sorteiam os agentes, a
+  retropropagação e o gradiente, e a 7 sorteia o gradiente, os *guardrails* e a
+  alucinação.
 - Escolher é um momento: a carta escolhida pisca, as outras apagam, o carimbo
   `APRENDIDO!` cai no campo dela, e a tela do semestre vem depois.
 - **Ficou para depois**: a carta voando até o aluno e o símbolo da matéria
   girando em volta dele (seção 5.1); e o tempo da escolha no gabinete
   (D13) — por enquanto, a ociosidade de sempre encerra o semestre largado ali.
-- **Muda no passo 7** (D14): com cinco poderes na matéria, as cartas são três
-  sorteadas entre os que o aluno ainda não tem, e ficam na ordem do catálogo. O
-  sorteio usa a semente do semestre e a prova (`Semestre::SementeDaEscolha`, que
-  volta): o mesmo semestre, as mesmas cartas; com três ou menos, saem todos.
 - **Muda no passo 9** (S12): a etiqueta da classe diz quantos o aluno já tem
   dela (`TIRO 2/3`), e a carta que fecha um combo diz qual vem junto.
 
@@ -265,7 +269,7 @@ testados):
 - Menções do semestre (as de sempre, ou novas: terminar o semestre, terminar sem
   reprovar, terminar com um aprendizado só...).
 
-### S10. Medir — *feito no passo 4; o piloto em rodízio no passo 6*
+### S10. Medir — *feito no passo 4; o piloto em rodízio no passo 6; com o sorteio no passo 7*
 
 - `Simulacao`: `--semestre` (o semestre inteiro numa linha de comando, com a
   semente presa), `--aprendizados "overclock,arvore"` (o caderno com que o aluno
@@ -274,11 +278,14 @@ testados):
   `--aprendizados piloto` é o caderno que o piloto teria juntado até ali
   (`Semestre::CadernoDoPiloto`).
 - **A regra fixa do piloto**: em cada escolha, a carta do rodízio
-  (`Semestre::CartaDoPiloto`), pela etapa — a primeira na 1ª, a segunda na 2ª, a
-  terceira na 3ª, a primeira de novo na 4ª e a segunda na 5ª; com menos cartas, a
-  última que houver. Com as cartas na ordem tiro, defesa e campo, a linha de base
-  exercita os três tipos. Como os poderes são passivos, ele não faz nada de
-  diferente por causa deles: é o piloto de sempre (`segue`, atirando). Ele não
+  (`Semestre::CartaDoPiloto`), pela etapa, entre as três sorteadas — a primeira
+  na 1ª, a segunda na 2ª, a terceira na 3ª, a primeira de novo na 4ª e a segunda
+  na 5ª; com menos cartas, a última que houver. O caderno do piloto
+  (`Semestre::CadernoDoPiloto`) refaz o sorteio de cada escolha com a semente do
+  semestre: são as cartas que a tela mostraria. Com o sorteio e o rodízio, a
+  linha de base exercita classes diferentes de semente para semente. Como os
+  poderes são passivos, ele não faz nada de diferente por causa deles: é o
+  piloto de sempre (`segue`, atirando). Ele não
   escolhe bem: escolhe sempre do mesmo jeito, e é isso que deixa a medida
   comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
@@ -296,8 +303,6 @@ testados):
   de uma etapa não mexe na das outras. O caderno de cada etapa só depende do
   plano e da semente, e não das notas de antes.
 - Entra cedo (logo depois de S3), para medir cada coisa que entra.
-- **Muda no passo 7**: o caderno do piloto refaz o sorteio de cada escolha, com
-  a semente do semestre, e o rodízio pega entre as três sorteadas.
 - **Muda no passo 9**: um segundo piloto, o que monta *build* — escolhe a carta
   da classe que ele mais tem —, para medir os combos (S12); o do rodízio quase
   nunca fecha um.
@@ -352,7 +357,7 @@ o **combo** dela (D15).
 | 4 | `feat/semestre-medir` | S10 | — |
 | 5 | `feat/semestre-tela` | S8 | sim |
 | 6 | `feat/semestre-poderes` | o motor dos passivos: as três cartas da matéria, sem níveis (D8, D9), a recarga na grade do canto (S8), o piloto em rodízio (S10), os três de antes ajustados — o *overclock* sem o foco — e a **INF 420 inteira** (agentes, *guardrails*, alucinação) | sim |
-| 7 | `feat/semestre-sorteio` | cinco poderes por matéria, três sorteados na carta (D14): o sorteio com a semente do semestre, o piloto com ele, e a INF 420 com os cinco — mais a retropropagação e o gradiente descendente | sim |
+| 7 | `feat/semestre-sorteio` | cinco poderes por matéria, três sorteados na carta (D14): o sorteio com a semente do semestre, o piloto com ele, e a INF 420 com os cinco — mais a retropropagação e o gradiente descendente (feito) | sim |
 | 8 | `feat/semestre-poderes-faceis` | a primeira leva das fáceis, com cinco cada: INF 220, INF 213 e INF 250 | sim |
 | 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* | sim |
 | 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 | sim |
@@ -439,7 +444,7 @@ divisão e conquista, o *observer* e o *snapshot*) e a regressão vem da reserva
 agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
 são novos, e nove deles são a versão passiva de um poder de orientador.
 
-#### INF 420 · Júlio · Inteligência Artificial (feito no passo 6; os dois a mais no passo 7)
+#### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
 - **agentes** (tiro). *Joga*: a cada 12 s, dois agentes nascem do lado do
   aluno e voam com ele por 6 s. Cada um decide sozinho: mira no professor e
@@ -460,15 +465,24 @@ são novos, e nove deles são a versão passiva de um poder de orientador.
 - **retropropagação** (tiro; passo 7). *Joga*: cada acerto que o aluno sofre
   volta para o professor — o erro propagando para trás: três Dúvidas saem do
   aluno, uma a cada 0,1 s, miradas no professor mais perto. Uma vez a cada
-  1,5 s, no máximo. *Se vê*: o carimbo `backward()` no aluno e um fio tracejado
-  dele até o professor, por onde as três sobem; o fio some em 0,6 s.
+  1,5 s, no máximo; o acerto que o *snapshot* desfaz não volta, porque não foi
+  sofrido. *Se vê*: o carimbo `backward()` no aluno e um fio tracejado dele até
+  o professor, com os traços correndo para cima, por onde as três sobem; o fio
+  some em 0,6 s. Na grade, a barra fica cheia esperando o acerto, acende com o
+  fio e enche de novo até o fim da recarga.
 - **gradiente descendente** (movimento; passo 7). *Joga*: a cada 10 s, por
-  3,5 s, os tiros soltos perto do aluno (até 150 px) viram um relevo, e o aluno
-  desce o gradiente: andando para onde há menos tiros (a descida), anda 1,5 vez
-  mais rápido; nas outras direções, como sempre. *Se vê*: a seta da descida
-  saindo do aluno, com o `∇` (um triângulo de ponta para baixo) na base, e três
-  curvas de nível do lado dos tiros; descendo, um rastro de setas pequenas. O
-  carimbo `gradiente` sai no começo da vez.
+  3,5 s, os tiros soltos perto do aluno (até 150 px, dentro do campo) viram um
+  relevo — um morro em cada tiro, mais alto quanto mais perto —, e o aluno
+  escorrega sozinho morro abaixo, para onde há menos tiros, somado ao que ele
+  mesmo anda: até 150 px/s (a metade da rapidez dele, para ele ainda mandar),
+  mais rápido quanto mais perto os tiros. Não escorrega no chão do jogo de
+  plataforma, preso na câmera nem na volta do *snapshot*. *Se vê*: a seta da
+  descida saindo do aluno, com o `∇` (um triângulo de ponta para baixo) na
+  base, e três curvas de nível do lado dos tiros; escorregando, um rastro de
+  setas pequenas. O carimbo `gradiente` sai no começo da vez. No plano, era
+  andar 1,5 vez mais rápido descendo; medido, o bônus deixou as lutas do
+  piloto quase iguais ou piores (seção 7.3), e o escorregão age sozinho, como
+  os outros passivos.
 
 #### INF 220 · Thiago · Banco de Dados
 
@@ -877,3 +891,63 @@ O que ela diz:
   reprova —; os três juntos, 66,8. Com qualquer um, o aluno acerta mais (492 a
   498 acertos dados, contra 356 sem nada) e a luta chega às fases mais duras,
   em que ele apanha mais (de 32 a 40 acertos sofridos, contra 31).
+
+### 7.3 A conta de P4 no passo 7
+
+Gravada em 13/12/2026, com o sorteio (D14): as cartas de cada escolha são três
+sorteadas entre os poderes da matéria que o aluno ainda não tem, presas na
+semente do semestre, e a INF 420 tem os cinco. O piloto escolhe pelo rodízio
+entre as sorteadas (S10). A INF 213, a INF 250 e a INF 451 ainda têm um poder
+cada, e ele sai sempre. Ainda sem agravante nenhum (S7).
+
+| Semente | Etapa | Matéria | Nível | Sem | Com | Diferença | Acertos sofridos (sem/com) | O caderno |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | INF 213 | Normal | 74,3 | 74,3 | 0 | 12/12 | — |
+| 1 | 2 | INF 332 | Normal | 74,8 | 76,4 | +1,7 | 15/15 | árvore |
+| 1 | 3 | INF 321 | Normal | 82,0 | 80,7 | −1,3 | 10/14 | árvore |
+| 1 | 4 | INF 110 | Difícil +1 | 29,0! | 69,5 | +40,5 | 33/38 | árvore |
+| 1 | 5 | INF 425 | Difícil +2 | 70,1 | 0,0! | −70,1 | 26/25 | árvore |
+| 1 | 6 | INF 491 | Difícil +3 | 0,0! | 0,0! | 0 | 11/22 | árvore |
+| 7 | 1 | INF 220 | Normal | 87,0 | 87,0 | 0 | 9/9 | — |
+| 7 | 2 | INF 332 | Normal | 83,0 | 83,0 | 0 | 15/15 | — |
+| 7 | 3 | INF 250 | Normal | 78,2 | 78,2 | 0 | 16/16 | — |
+| 7 | 4 | INF 420 | Difícil +1 | 37,3! | 78,9 | +41,5 | 31/38 | overclock |
+| 7 | 5 | INF 425 | Difícil +2 | 0,0! | 64,7 | +64,7 | 19/30 | overclock, gradiente |
+| 7 | 6 | INF 429 | Difícil +3 | 0,0! | 0,0! | 0 | 14/15 | overclock, gradiente |
+
+O que ela diz:
+
+- **Só mudou o que o sorteio mudou**: as vinte outras lutas são as do passo 6,
+  quadro a quadro — as doze sem aprendizado, as da semente 1 (lá só a INF 213
+  dá aprendizado, e com um poder só na matéria a carta é sempre a árvore) e as
+  da semente 7 até a quarta etapa (o caderno vazio, ou só o *overclock*).
+- **Na semente 7, o gradiente entrou no lugar dos agentes**: as cartas da
+  INF 420 foram o gradiente, os *guardrails* e a alucinação, e o rodízio da
+  quarta escolha pega a primeira. Com o *overclock* e o gradiente, a INF 425
+  fica com 64,7 (com os agentes, no passo 6, 60,9), e o aluno sofre menos (30
+  acertos, contra 32). A INF 429 segue zerando (15 acertos sofridos, contra
+  18), como no passo 6: as optativas pedem o piloto `esquiva`.
+- **A retropropagação, medida à parte** na mesma prova da seção 7.2 (semente
+  7, etapa 4; sem nada, 37,3!), sozinha: 82,6, acima das três de lá
+  (alucinação 72,3, agentes 62,5, *guardrails* 56,5!). O aluno sofre um pouco
+  mais (36 acertos, contra 31), porque a luta vai mais longe, e cada acerto
+  volta: 579 acertos dados, contra 356 sem nada.
+- **O gradiente sozinho não ajuda o piloto**. Nas provas do Normal da semente
+  7, ele mal mexe (etapa 1, de 87,0 a 86,9; etapa 2, de 83,0 a 83,1, com os
+  mesmos acertos sofridos). No Difícil, piora: na etapa 4 da semente 7, de
+  37,3! a 0,0! (34 acertos sofridos, contra 31), e na da semente 20, de 0,0! a
+  5,3! (38, contra 34). O bônus do plano (andar 1,5 vez mais rápido na
+  descida) foi medido antes e saiu quase igual ou pior: semente 1, etapa 1, de
+  74,3 a 74,5; etapa 2, igual; etapa 3, de 82,0 a 81,7; semente 7, etapa 1, de
+  87,0 a 85,0; etapa 2, de 83,0 a 78,4; etapa 3, igual; etapa 4, de 37,3! a
+  0,0!.
+- **Por quê**: é o primeiro poder que mexe no aluno sem ele pedir, e o piloto
+  não sabe disso. Ele escolhe o desvio olhando até 0,5 s à frente, com a
+  rapidez dele, e o escorregão soma outro movimento por cima do plano. Um
+  jogador sente o empurrão e anda com ele; o piloto, não. Com o *overclock*, na
+  INF 425, o par foi melhor que o dos agentes — uma luta só, como na seção 7.2.
+  A conta do gradiente fica em aberto: a medida não diz se ele ajuda quem joga.
+  **Proposta**: no passo 9, com o segundo piloto, o desvio passa a contar com
+  o escorregão (o `Simulacao::Desviar` somando a descida ao passo de cada
+  direção); se o gradiente ainda piorar a luta, ele perde força
+  (`kEscorregao`) ou muda de forma.

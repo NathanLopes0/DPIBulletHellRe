@@ -74,15 +74,19 @@ namespace Semestre {
     /// A semente da batalha da prova 'etapa' (0 a 5) do semestre 'semente': cada prova com a sua, e
     /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta.
     std::uint32_t SementeDaProva(std::uint32_t semente, int etapa);
+    /// A semente do sorteio das cartas da escolha depois da prova 'etapa' (0 a 4) do semestre
+    /// 'semente' (Aprendizados::Cartas, D14): o mesmo semestre, as mesmas cartas.
+    std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa);
 
     /// A regra fixa do piloto da simulacao (requisitos-semestre.md, S10): na escolha depois da prova
-    /// 'etapa' (0, 1, 2...), o rodizio - a primeira carta (a de tiro) depois da 1a prova, a segunda (a
-    /// de defesa) depois da 2a, a terceira (a de campo) depois da 3a, e de novo -, ou a ultima, quando
-    /// a materia tem menos. O indice dela entre as 'cartas' da escolha; -1 sem nenhuma.
+    /// 'etapa' (0, 1, 2...), o rodizio - a primeira das cartas sorteadas depois da 1a prova, a segunda
+    /// depois da 2a, a terceira depois da 3a, e de novo -, ou a ultima, quando a materia tem menos. O
+    /// indice dela entre as 'cartas' da escolha; -1 sem nenhuma.
     int CartaDoPiloto(int etapa, int cartas);
-    /// O caderno do piloto depois de passar nas 'aprovadas' primeiras provas do plano ('codigos': o
-    /// codigo da materia de cada prova, na ordem). A ultima prova nao deixa escolha.
-    Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, int aprovadas);
+    /// O caderno do piloto depois de passar nas 'aprovadas' primeiras provas do plano do semestre
+    /// 'semente' ('codigos': o codigo da materia de cada prova, na ordem): as mesmas cartas sorteadas
+    /// da tela, e a do rodizio. A ultima prova nao deixa escolha.
+    Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, int aprovadas, std::uint32_t semente);
 
     /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno.
     class Andamento {
@@ -116,17 +120,17 @@ namespace Semestre {
 
         // ---- Os aprendizados (Aprendizados.h) ----
 
-        /// O que o aluno aprendeu no semestre, e em que nivel.
+        /// O que o aluno aprendeu no semestre, na ordem.
         [[nodiscard]] const Aprendizados::Caderno& Caderno() const { return mCaderno; }
         /// Se ha uma escolha de aprendizado por fazer: uma por prova aprovada, com o semestre ainda
         /// andando - a ultima prova nao tem mais para onde levar o que se aprendeu (D8).
         [[nodiscard]] bool EscolhaPendente() const;
         /// A prova que deu a escolha pendente (a ultima feita), ou nula sem escolha pendente.
         [[nodiscard]] const Prova* ProvaDaEscolha() const;
-        /// O aluno escolheu 'id' na escolha pendente: ele o aprende, ou sobe um nivel dele. Sem escolha
-        /// pendente, nada muda.
+        /// O aluno escolheu 'id' na escolha pendente: ele o aprende. Sem escolha pendente, nada muda.
         void Escolher(Aprendizados::Id id);
-        /// A escolha pendente nao tinha carta (o aluno ja tem tudo no maximo): passa sem nada.
+        /// A escolha pendente nao tinha carta (a materia ainda nao tem aprendizado, ou o aluno ja tem
+        /// todos os dela): passa sem nada.
         void PularEscolha();
 
     private:

@@ -106,6 +106,8 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarArvoreDeBusca(Campo& campo);
     std::unique_ptr<Poder> CriarOverclock(Campo& campo);
     std::unique_ptr<Poder> CriarAgentes(Campo& campo);
+    std::unique_ptr<Poder> CriarRetropropagacao(Campo& campo);
+    std::unique_ptr<Poder> CriarGradiente(Campo& campo);
     std::unique_ptr<Poder> CriarGuardrails(Campo& campo);
     std::unique_ptr<Poder> CriarAlucinacao(Campo& campo);
     std::unique_ptr<Poder> CriarSnapshot(Campo& campo);

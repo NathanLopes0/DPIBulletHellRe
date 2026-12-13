@@ -315,6 +315,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overclock.cpp
         Source/Scenes/Battle/PoderesDoAluno/Agentes.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Retropropagacao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Gradiente.cpp
         Source/Scenes/Battle/PoderesDoAluno/Guardrails.cpp
         Source/Scenes/Battle/PoderesDoAluno/Alucinacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Snapshot.cpp
