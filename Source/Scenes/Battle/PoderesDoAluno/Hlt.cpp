@@ -1,0 +1,129 @@
+//
+// O HLT (INF 250, o Ricardo) valendo na luta: o clock para, e o professor e os tiros dele congelam onde
+// estao; o aluno continua. A cada 18 s, por 1,5 s.
+//
+
+#include "Campo.h"
+
+#include <algorithm>
+#include <cmath>
+#include <unordered_map>
+
+#include "../Battle.h"
+#include "../../../Actors/Teachers/Boss.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
+
+namespace PoderesDoAluno {
+namespace {
+
+    using namespace Aprendizados::Hlt;
+
+    /// O tiro congelado: o ponteiro guardado so e o mesmo tiro se a idade bate - o pool o recicla. A
+    /// mesma folga do hlt do Ricardo orientador (PoderEmCampo).
+    constexpr float kFolgaDaIdade = 0.15f;
+    /// A onda do clock, no alto do campo: quanto abaixo do topo, meio periodo, a altura e a rapidez
+    /// (px, px/s).
+    constexpr float kAbaixoDoTopo = 16.0f;
+    constexpr float kMeioPeriodo = 14.0f;
+    constexpr float kAlturaDaOnda = 6.0f;
+    constexpr float kRapidezDaOnda = 120.0f;
+    /// O veu do campo parado (o alfa do preto): por baixo dos tiros, que continuam a vista (V4).
+    constexpr Uint8 kVeu = 60;
+
+    class Hlt final : public Poder {
+    public:
+        explicit Hlt(Campo& campo) : mCarimbo(campo) {}
+
+        void Atualizar(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            const float t = campo.Relogio();
+            const int vezes = kRitmo.Vezes(t);
+            if (vezes > mVezes) {
+                // HLT: o professor para junto (Boss::Congelar) - a fase dele nao anda e nada sai.
+                mVezes = vezes;
+                mCongelados.clear();
+                for (Boss* corpo : campo.batalha.Corpos()) {
+                    if (corpo && corpo->GetState() == ActorState::Active) corpo->Congelar(kRitmo.duracao);
+                }
+                const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
+                mCarimbo.Bater("HLT", Vector2(f.x + f.w / 2.0f, f.y + kAbaixoDoTopo + 24.0f), kBranco);
+                campo.Tocar("toque.wav", 50);
+            }
+        }
+
+        /// Antes das colisoes: cada tiro solto do professor volta para onde congelou - os que nascem
+        /// tambem. No fim, a velocidade de cada um volta. So os tiros vivos deste quadro
+        /// (Campo::TirosSoltos) sao tocados: o ponteiro guardado so serve de chave e nunca e seguido,
+        /// porque o tiro pode ter voltado ao pool, ou o pool ter ido embora com o chefe.
+        void AntesDasColisoes(Campo& campo) override {
+            const float t = campo.Relogio();
+            const bool agindo = kRitmo.Agindo(t);
+            if (!agindo && mCongelados.empty()) return;
+            for (BossProjectile* p : campo.TirosSoltos()) {
+                auto* corpo = p->GetComponent<RigidBodyComponent>();
+                auto achado = mCongelados.find(p);
+                const bool mesmo = achado != mCongelados.end() && Mesmo(achado->second, *p, t);
+                if (!agindo) {
+                    // O clock volta: a velocidade de cada um tambem.
+                    if (mesmo && corpo) corpo->SetVelocity(achado->second.velocidade);
+                    continue;
+                }
+                if (!mesmo) {
+                    // Novo, ou o pool o reciclou no mesmo endereco: congela onde esta agora.
+                    const Congelado novo{p->GetPosition(), corpo ? corpo->GetVelocity() : Vector2::Zero, p->TempoDeVida(), t};
+                    achado = mCongelados.insert_or_assign(p, novo).first;
+                }
+                p->SetPosition(achado->second.posicao);
+                if (corpo) corpo->SetVelocity(Vector2::Zero);
+            }
+            if (!agindo) mCongelados.clear();
+        }
+
+        void Desenhar(Campo& campo) override {
+            const float t = campo.Relogio();
+            const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
+            DrawLinhasComponent& l = campo.Linhas();
+            const float y = f.y + kAbaixoDoTopo;
+            if (kRitmo.Agindo(t)) {
+                // Parado: o campo escurece por baixo dos tiros, e o clock e uma linha reta.
+                l.Preencher(Vector2(f.x, f.y), Vector2(f.x + f.w, f.y + f.h), SDL_Color{0, 0, 0, kVeu});
+                l.Acrescentar(Vector2(f.x + 8.0f, y), Vector2(f.x + f.w - 8.0f, y), ComAlfa(kBranco, 0.8f));
+                return;
+            }
+            // Logo antes: a onda do clock aparece, batendo - e achata quando para.
+            const float proxima = kRitmo.Comeco(kRitmo.Vezes(t));
+            if (t < proxima - kAntes) return;
+            const float u = std::clamp((proxima - t) / kAntes, 0.0f, 1.0f);
+            OndaQuadrada(l, f.x + 8.0f, f.x + f.w - 8.0f, y, kMeioPeriodo, kAlturaDaOnda * u, t * kRapidezDaOnda,
+                         ComAlfa(Campo::Cor(), 0.5f + 0.4f * (1.0f - u)));
+        }
+
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
+            return kRitmo.EmT(campo.Relogio());
+        }
+
+    private:
+        Carimbo mCarimbo;
+        int mVezes = 0;
+        /// O tiro congelado: onde e com que velocidade parou, e a idade dele quando parou.
+        struct Congelado {
+            Vector2 posicao;
+            Vector2 velocidade;
+            float idade = 0.0f;
+            float desde = 0.0f;
+        };
+        /// Pelo endereco do tiro, so para achar (a ordem do mapa nunca decide nada).
+        std::unordered_map<const BossProjectile*, Congelado> mCongelados;
+
+        /// O pool recicla o projetil: o tiro vivo 'p' no endereco guardado so e o mesmo se a idade dele
+        /// bate com a de quando congelou.
+        static bool Mesmo(const Congelado& c, const BossProjectile& p, const float agora) {
+            return std::fabs(p.TempoDeVida() - (c.idade + (agora - c.desde))) <= kFolgaDaIdade;
+        }
+    };
+}
+
+    std::unique_ptr<Poder> CriarHlt(Campo& campo) { return std::make_unique<Hlt>(campo); }
+}

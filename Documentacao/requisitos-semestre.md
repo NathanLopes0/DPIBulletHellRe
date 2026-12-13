@@ -358,7 +358,7 @@ o **combo** dela (D15).
 | 5 | `feat/semestre-tela` | S8 | sim |
 | 6 | `feat/semestre-poderes` | o motor dos passivos: as três cartas da matéria, sem níveis (D8, D9), a recarga na grade do canto (S8), o piloto em rodízio (S10), os três de antes ajustados — o *overclock* sem o foco — e a **INF 420 inteira** (agentes, *guardrails*, alucinação) | sim |
 | 7 | `feat/semestre-sorteio` | cinco poderes por matéria, três sorteados na carta (D14): o sorteio com a semente do semestre, o piloto com ele, e a INF 420 com os cinco — mais a retropropagação e o gradiente descendente (feito) | sim |
-| 8 | `feat/semestre-poderes-faceis` | a primeira leva das fáceis, com cinco cada: INF 220, INF 213 e INF 250 | sim |
+| 8 | `feat/semestre-poderes-faceis` | a primeira leva das fáceis, com cinco cada: INF 220, INF 213 e INF 250 (feito) | sim |
 | 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* | sim |
 | 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 | sim |
 | 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310 | sim |
@@ -416,17 +416,18 @@ qualquer uma: **tiro** (o ataque), **defesa** (o aluno e o que chega nele),
 **campo** (os tiros do professor, ou o próprio professor) e **movimento** (como
 o aluno anda). A escolha mostra três deles, sorteados. Os três primeiros de cada
 uma foram desenhados na revisão do passo 6; o movimento e o quinto (—) são
-desenhados na leva de cada matéria, e os da INF 420 já estão aqui. A INF 250 já
-tem o movimento (o *overclock*), e a defesa dela também sai na leva. As optativas (INF 429 e
+desenhados na leva de cada matéria, e os da INF 420 (passo 7) e da primeira leva
+das fáceis — INF 220, INF 213 e INF 250 (passo 8) — já estão aqui. A INF 250 já
+tinha o movimento (o *overclock*), e a defesa dela saiu na leva (o ECC). As optativas (INF 429 e
 INF 491) só caem na sexta etapa, que não dá escolha, e ficam sem poderes; se
 `semestre.json` as puser antes, a escolha delas é pulada até elas ganharem os
 seus (o detector e o PCR estão na reserva, seção 5.3).
 
 | Matéria | Tiro | Defesa | Campo | Movimento | O quinto |
 |---|---|---|---|---|---|
-| INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | — | — |
-| INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | — | — |
-| INF 250 · Ricardo · Organização de Computadores | *pipeline* | — | `HLT` | *overclock* | — |
+| INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | índice | `LIMIT` (campo) |
+| INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | fila circular | *heap* (defesa) |
+| INF 250 · Ricardo · Organização de Computadores | *pipeline* | ECC | `HLT` | *overclock* | predição de desvio (tiro) |
 | INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | — | — |
 | INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | — | — |
 | INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | — | — |
@@ -442,7 +443,10 @@ Onze vêm do catálogo de antes (o `return`, a árvore, o *overclock*, o
 `SELECT`, a avaliação preguiçosa, o não-determinismo, o CSS, o `fork()`, a
 divisão e conquista, o *observer* e o *snapshot*) e a regressão vem da reserva,
 agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
-são novos, e nove deles são a versão passiva de um poder de orientador.
+são novos, e nove deles são a versão passiva de um poder de orientador. Essa
+conta é a dos três primeiros de cada matéria; os das levas são todos novos: os
+dois da INF 420 no passo 7 e seis no passo 8 (o índice, o `LIMIT`, a fila
+circular, a *heap*, a predição de desvio e o ECC).
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
@@ -484,27 +488,44 @@ são novos, e nove deles são a versão passiva de um poder de orientador.
   piloto quase iguais ou piores (seção 7.3), e o escorregão age sozinho, como
   os outros passivos.
 
-#### INF 220 · Thiago · Banco de Dados
+#### INF 220 · Thiago · Banco de Dados (feito no passo 8)
 
 - **`SELECT`** (tiro). *Joga*: a cada oito Dúvidas, a próxima é uma consulta: a
   coluna inteira do aluno, do pé ao alto do campo, é selecionada de uma vez. Sem
-  tempo de voo, ela acerta o professor se ele estiver na coluna, e derruba os
-  derrubáveis do caminho. O aluno vê o contador e se põe embaixo dele. *Se vê*: a
-  coluna acende como uma coluna da tabela `alunos` da fase do Thiago, com o
-  cabeçalho `SELECT` no alto, e se apaga de cima para baixo; o contador são as
-  oito casas de uma linha da tabela, enchendo embaixo do aluno.
+  tempo de voo, ela acerta o professor se ele estiver na coluna (a resposta nasce
+  nele), e derruba os derrubáveis do caminho. O aluno vê o contador e se põe
+  embaixo dele. *Se vê*: a coluna acende como uma coluna da tabela `alunos` da
+  fase do Thiago, com o cabeçalho `SELECT` e a linha dupla dele no alto, e se
+  apaga de cima para baixo em 0,45 s; o contador são oito casas numa coluna do
+  lado esquerdo do aluno (o *pipeline* fica do direito), enchendo de baixo para
+  cima.
+- **índice** (movimento). *Joga*: a cada 10 s, `CREATE INDEX`: por 3 s o aluno
+  anda 1,5 vez mais rápido, como a busca que deixa de varrer a tabela. O
+  impulso não soma com o arranque do *overclock*: se os dois caem juntos, o
+  índice espera o outro acabar e volta pelo que falta. *Se vê*: as folhas da
+  árvore B+ do índice, presas no campo sob os pés do aluno — cada uma com duas
+  chaves e o ponteiro para a próxima —, que vêm e vão enquanto ele corre por
+  cima delas; o carimbo `CREATE INDEX` no começo e `DROP INDEX` no fim.
 - **`ROLLBACK`** (defesa). *Joga*: a cada 20 s, `BEGIN`: uma transação de 5 s se
   abre em volta do aluno. Se a nota cair até o fim, `ROLLBACK`: ela volta ao que
   era no `BEGIN`; se não, `COMMIT`. Dentro da transação, dá para arriscar mais.
-  *Se vê*: a moldura tracejada da transação, correndo em volta do aluno, com o
-  tempo que falta; no fim, o carimbo `COMMIT` ou `ROLLBACK`.
-- **`DISTINCT`** (campo). *Joga*: a cada 8 s, `SELECT DISTINCT` no campo: de
-  cada par de tiros do professor a menos de 28 px um do outro, um some. As
-  rajadas de tiros colados abrem buracos. *Se vê*: os pares se ligam por um traço
-  por um instante, o repetido é riscado e some, e o carimbo `DISTINCT` sai em
-  cima do aluno.
+  Se a fase que decide a nota acabar antes do fim, a transação fecha ali
+  (`Battle::FecharPendencias`). *Se vê*: a moldura tracejada da transação,
+  correndo em volta do aluno e encolhendo até o fim; o carimbo `BEGIN` e, no fim,
+  `COMMIT` ou `ROLLBACK`, com um anel verde que fecha no aluno quando a nota
+  volta.
+- **`DISTINCT`** (campo). *Joga*: a cada 8 s, `SELECT DISTINCT` no campo: dos
+  tiros do professor a menos de 28 px um do outro, fica um de cada grupo, e os
+  outros somem. As rajadas de tiros colados abrem buracos. *Se vê*: por meio
+  segundo, cada par desfeito se liga por um traço, do que fica ao que saiu, com
+  um X no que saiu; o carimbo `DISTINCT` sai em cima do aluno.
+- **`LIMIT`** (campo; o quinto). *Joga*: a cada 12 s, por 3 s, `LIMIT 16`: o
+  professor não passa de 16 tiros no campo, e o tiro que nasceria a mais some ao
+  nascer, antes de acertar alguém. Os que já estavam no campo ficam. *Se vê*: a
+  placa `LIMIT 16` embaixo do professor enquanto vale, o carimbo dela em cima do
+  aluno no começo, e um X por 0,35 s onde nasceu cada tiro a mais.
 
-#### INF 213 · Salles · Estruturas de Dados
+#### INF 213 · Salles · Estruturas de Dados (feito nos passos 3 e 8)
 
 - **árvore de busca** (tiro) — *já em jogo* (passo 3). *Joga*: uma Dúvida em
   cada duas busca o professor como a chave desce na árvore binária: a cada
@@ -513,36 +534,83 @@ são novos, e nove deles são a versão passiva de um poder de orientador.
   `<` ou `>`, ligado ao anterior: o galho, que some em meio segundo. Sem os
   níveis, fica uma em cada duas (eram uma em três, todas, e todas com o outro
   filho).
+- **fila circular** (movimento). *Joga*: a cada 12 s, por 4 s, as bordas do lado
+  do campo se ligam: o aluno que encosta numa delas andando para fora sai pela
+  outra, como o índice que volta ao começo. Só pelos lados, e não no chão do jogo
+  de plataforma nem preso na câmera, onde a borda é parede de verdade. *Se vê*:
+  as duas bordas tracejadas, com os traços andando — a da esquerda desce e a da
+  direita sobe, a fila dando a volta —, que apagam no último meio segundo; a
+  volta deixa um anel que abre na saída e outro na chegada, com o carimbo
+  `(i + 1) % n`.
 - **lista encadeada** (defesa). *Joga*: quatro nós em arco em cima do aluno, como
   um guarda-chuva. O tiro que encosta num nó some, e o nó também (`free()`); a
-  cada 4 s um nó novo entra no fim da lista (`malloc()`). *Se vê*: quatro
-  caixinhas ligadas por setas, a última apontando para `NULL`; o nó que barra
-  some com o carimbo `free()`.
-- **pilha** (campo). *Joga*: a capivara do Salles anda no chão, embaixo do
-  aluno, e come o tiro do professor que encosta nela (`push`), até oito. A cada
-  10 s, ou com a pilha cheia, `pop`: ela devolve todos no professor, o último
-  que entrou primeiro. *Se vê*: a capivara da fase do Salles e os blocos da
-  pilha ao lado dela, como no poder dele de orientador; no `pop`, os blocos saem
-  de cima para baixo, como Dúvidas.
+  cada 4 s, enquanto falta algum, um nó novo entra no fim da lista (`malloc()`).
+  Os que restam escorregam para fechar o arco. *Se vê*: cada nó é a caixa do dado
+  com a do ponteiro colada; a seta `head` sai do aluno para o primeiro, cada
+  ponteiro aponta para o seguinte, e o do último é riscado (`NULL`). O lugar do
+  próximo `malloc()` fica tracejado, enchendo até ele chegar; o nó liberado
+  deixa um X que some, com o carimbo `free()`.
+- **pilha** (campo). *Joga*: a capivara do Salles anda embaixo do aluno, no
+  passo dela, e come o tiro do professor que encosta nela (`push`), até oito.
+  Cheia, ou 10 s depois do primeiro que entrou na pilha vazia, `pop`: ela
+  devolve todos no professor mais perto, o último que entrou primeiro, um a cada
+  0,12 s; devolvendo, ela não come. *Se vê*: a capivara da fase do Salles, menor,
+  e os blocos da pilha ao lado dela, como no poder dele de orientador, com o de
+  cima — o próximo a sair — aceso; os carimbos `push()` e `pop()`, e no `pop`
+  os blocos saem de cima para baixo, como Dúvidas.
+- ***heap*** (defesa; o quinto). *Joga*: a cada 9 s (a primeira aos 6 s), se há
+  tiros do professor a menos de 160 px, os sete mais perto do aluno viram uma
+  *heap* de mínimo pela distância, e o mais perto sai primeiro: `extractMin()`
+  três vezes, um a cada 0,25 s. Sem tiro no alcance, ela espera pronta. *Se vê*:
+  a árvore da *heap* desenhada nos próprios tiros — um nó em volta de cada um,
+  ligado ao pai, e a raiz, a próxima a sair, em branco —; cada um que sai some
+  numa faísca, com o carimbo `extractMin()`.
 
-#### INF 250 · Ricardo · Organização de Computadores
+#### INF 250 · Ricardo · Organização de Computadores (feito nos passos 3 e 8)
 
-- ***pipeline*** (tiro). *Joga*: atirando sem parar, os cinco estágios (`IF`,
-  `ID`, `EX`, `MEM`, `WB`) acendem, um por Dúvida. Com o *pipeline* cheio, as
-  Dúvidas saem uma vez e meia mais rápido. Levar tiro é um *hazard*: o
-  *pipeline* esvazia e começa a encher de novo. *Se vê*: as cinco casas com as
-  siglas embaixo do aluno, enchendo; cheio, elas piscam no ritmo dos tiros; no
-  *hazard* são riscadas, com o carimbo `flush`.
+- ***pipeline*** (tiro). *Joga*: cada Dúvida do aluno enche um dos cinco
+  estágios (`IF`, `ID`, `EX`, `MEM`, `WB`). Com o *pipeline* cheio, sai uma Dúvida
+  a mais a cada duas, logo atrás da que a puxou e no mesmo rumo: uma vez e meia
+  as Dúvidas de sempre. Sem atirar por 0,3 s, uma bolha esvazia um estágio. Levar
+  tiro é um *hazard*: o *pipeline* esvazia todo (`flush`). *Se vê*: as cinco
+  casas numa coluna do lado direito do aluno, de `IF` embaixo a `WB` em cima,
+  com a sigla do último estágio cheio ao lado; cheio, todas em branco; no
+  *hazard*, as cheias se apagam, com o carimbo `flush`.
+- **predição de desvio** (tiro; o quinto). *Joga*: uma Dúvida em cada quatro sai
+  no rumo de onde o professor vai estar, e não de onde ele está: o jogo mede a
+  velocidade dele (a média de um quarto de segundo de passos; o salto de quem
+  some e aparece recomeça a conta) e mira no encontro. Se ele foge mais rápido
+  que a Dúvida, ela vai para onde ele está. *Se vê*: por meio segundo, o
+  tracejado da Dúvida até o encontro e uma mira lá, com o carimbo `previsto`.
 - ***overclock*** (movimento) — *já em jogo* (passo 3), agora sem o foco.
   *Joga*: o clock sobe sozinho, de 1 a 8 GHz em 8 s. Em 8 GHz ele arranca: por
   1,5 s o aluno anda mais rápido e solta uma Dúvida a mais em cada borda do
   clock; depois volta a 1 GHz. *Se vê*: a onda quadrada embaixo do aluno, que
   acelera com o mostrador `4 GHz`; no arranque, o aluno fica branco de quente e
   o rastro é a própria onda.
+- **ECC** (defesa). *Joga*: armado — a primeira vez aos 6 s de luta, e de novo
+  15 s depois de cada correção —, o código de correção de erro desfaz o próximo
+  acerto: o acerto vira um bit virado, que o ECC desvira, e a nota não cai. Como
+  o acerto não houve, o aluno não pisca de quem apanhou: só fica protegido por
+  0,5 s, enquanto o bit volta (e o mesmo tiro não acerta de novo por 1,2 s,
+  `Acerto.h`).
+  *Se vê*: a palavra de oito bits e a paridade em cima do aluno — armado, todos
+  acesos; recarregando, acendendo um a um —; no acerto, um bit vira em vermelho
+  com o carimbo `bit virado`, e na metade da correção volta, com
+  `ECC: corrigido` em verde.
 - **`HLT`** (campo). *Joga*: a cada 18 s, `HLT`: por 1,5 s o professor e todos
-  os tiros dele param onde estão. *Se vê*: a onda do clock da fase do Ricardo
-  corre no alto do campo e vira uma linha reta com `HLT`; o campo escurece um
-  tom até o clock voltar.
+  os tiros dele param onde estão — a fase dele não anda e nada sai —, e o aluno
+  continua. Os tiros que nascem nesse tempo também param. *Se vê*: a onda do
+  clock da fase do Ricardo corre no alto do campo nos 0,6 s antes e achata numa
+  linha reta, com o carimbo `HLT`; o campo escurece um tom, por baixo dos tiros,
+  até o clock voltar.
+
+Os poderes que contam Dúvidas (o `SELECT`, o *pipeline* e a predição) contam
+também as que os outros poderes soltam — a resposta do `SELECT`, a a mais do
+*pipeline*, o que a pilha devolve: são todas Dúvidas do aluno (V7) —, mas não as
+que eles mesmos soltam, para a conta de um não alimentar a dele. Juntos, eles
+não disparam: o `SELECT` solta no máximo uma a cada nove Dúvidas, e o *pipeline*
+uma a cada duas.
 
 #### INF 331 · Vladimir · Linguagens Formais e Autômatos
 
@@ -951,3 +1019,92 @@ O que ela diz:
   o escorregão (o `Simulacao::Desviar` somando a descida ao passo de cada
   direção); se o gradiente ainda piorar a luta, ele perde força
   (`kEscorregao`) ou muda de forma.
+
+### 7.4 A conta de P4 no passo 8
+
+Medida em 13/12/2026, com a primeira leva das fáceis: a INF 220, a INF 213 e a
+INF 250 com os cinco poderes cada, e o sorteio valendo para as três. Ainda sem
+agravante nenhum (S7) e sem combo (S12). A tabela é a da rodada de comparação
+com o passo 7; a gravada em `Ferramentas/linha-de-base-semestre/` só muda com
+`--atualizar`.
+
+| Semente | Etapa | Matéria | Nível | Sem | Com | Diferença | Acertos sofridos (sem/com) | O caderno |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | INF 213 | Normal | 74,3 | 74,3 | 0 | 12/12 | — |
+| 1 | 2 | INF 332 | Normal | 74,8 | 76,4 | +1,7 | 15/15 | árvore |
+| 1 | 3 | INF 321 | Normal | 82,0 | 80,7 | −1,3 | 10/14 | árvore |
+| 1 | 4 | INF 110 | Difícil +1 | 29,0! | 69,5 | +40,5 | 33/38 | árvore |
+| 1 | 5 | INF 425 | Difícil +2 | 70,1 | 0,0! | −70,1 | 26/25 | árvore |
+| 1 | 6 | INF 491 | Difícil +3 | 0,0! | 0,0! | 0 | 11/22 | árvore |
+| 7 | 1 | INF 220 | Normal | 87,0 | 87,0 | 0 | 9/9 | — |
+| 7 | 2 | INF 332 | Normal | 83,0 | 83,5 | +0,5 | 15/15 | `SELECT` |
+| 7 | 3 | INF 250 | Normal | 78,2 | 76,0 | −2,2 | 16/17 | `SELECT` |
+| 7 | 4 | INF 420 | Difícil +1 | 37,3! | 74,7 | +37,3 | 31/26 | `SELECT`, ECC |
+| 7 | 5 | INF 425 | Difícil +2 | 0,0! | 74,7 | +74,7 | 19/18 | `SELECT`, ECC, gradiente |
+| 7 | 6 | INF 429 | Difícil +3 | 0,0! | 0,0! | 0 | 14/19 | `SELECT`, ECC, gradiente |
+
+O que ela diz:
+
+- **Só mudou a semente 7 com o caderno**: as dezessete outras lutas são as do
+  passo 7, quadro a quadro. Na semente 1, a INF 213 agora sorteia três dos
+  cinco, e o rodízio da primeira escolha pegou a árvore de novo (ela é a
+  primeira da matéria no catálogo). Na semente 7, a INF 220, a primeira prova,
+  passou a dar carta — o `SELECT` —, e a INF 250 dá o ECC no lugar do
+  *overclock*, que era o único dela.
+- **O `SELECT` sozinho mal mexe no Normal**: +0,5 na INF 332 (os mesmos 15
+  acertos sofridos) e −2,2 na INF 250 (um a mais).
+- **Com o `SELECT` e o ECC, o Difícil passa com folga**: na quarta prova, 74,7 com 26
+  acertos sofridos (sem nada, 37,3! e 31; no passo 7, com o *overclock*, 78,9 e
+  38); na quinta, 74,7 com 18 (no passo 7, com o *overclock* e o gradiente,
+  64,7 e 30). O ECC desfaz um acerto a cada 15 s, e nas duas o piloto sofre
+  menos acertos do que sem nada (26 contra 31; 18 contra 19).
+- **A INF 429 segue zerando** (19 acertos sofridos), como nos passos 6 e 7: as
+  optativas pedem o piloto `esquiva`.
+- **Cada um sozinho**, na prova de referência das seções 7.2 e 7.3 (semente 7,
+  etapa 4: INF 420, Difícil +1), com o piloto `segue`:
+
+| Poder | Matéria | Classe | Nota | Acertos sofridos | Acertos dados |
+|---|---|---|---|---|---|
+| — (sem nada) | — | — | 37,3! | 31 | 356 |
+| `SELECT` | INF 220 | tiro | 65,2 | 41 | 546 |
+| índice | INF 220 | movimento | 0,0! | 36 | 342 |
+| `ROLLBACK` | INF 220 | defesa | 38,6! | 29 | 356 |
+| `DISTINCT` | INF 220 | campo | 63,1 | 38 | 492 |
+| `LIMIT` | INF 220 | campo | 65,3 | 40 | 534 |
+| fila circular | INF 213 | movimento | 37,3! | 31 | 356 |
+| lista encadeada | INF 213 | defesa | 72,9 | 31 | 492 |
+| *heap* | INF 213 | defesa | 61,9 | 38 | 492 |
+| pilha | INF 213 | campo | 86,1 | 38 | 578 |
+| *pipeline* | INF 250 | tiro | 73,4 | 30 | 526 |
+| predição de desvio | INF 250 | tiro | 30,7! | 32 | 355 |
+| ECC | INF 250 | defesa | 64,5 | 25 | 356 |
+| `HLT` | INF 250 | campo | 12,9! | 40 | 410 |
+| os quinze das três matérias juntos | — | — | 99,99 | 10 | 887 |
+
+- **Oito dos treze passam a prova sozinhos**, de 61,9 (a *heap*) a 86,1 (a
+  pilha, que barra e devolve: 578 acertos dados). O ECC é o que mais baixa os
+  acertos sofridos (25, contra 31), e a lista os mantém (31) com mais acertos
+  dados. O `ROLLBACK` mal mexe (38,6!, com 29 sofridos).
+- **A fila circular não mexe nada com o piloto**: a luta é a sem nada, quadro a
+  quadro. Nenhum piloto encosta na borda andando para fora — o `segue` fica
+  embaixo do professor, e o `vaivem` vira antes da borda
+  (`Simulacao::SentidoDoVaiVem`). Num teste à parte, com o `vaivem` sem virar (a
+  mudança não ficou no código), a fila deu 27,7 contra 9,4 sem ela, na primeira
+  prova da semente 7: ela funciona para quem empurra a borda, como o jogador
+  faz.
+- **O índice, a predição e o `HLT` pioram esta luta, mas não a outra**. Na
+  segunda amostra, a prova de Difícil da semente 1 (etapa 4: INF 110, Difícil
+  +1; sem nada, 29,0!, com 33 acertos sofridos e 380 dados), os três ajudam: o
+  índice dá 39,3! (33 e 397), a predição 61,1 (40 e 537) e o `HLT` 72,9 (38 e
+  576). Uma luta só é uma amostra só, como as seções 7.2 e 7.3 já diziam. O que
+  se vê nas duas: o desvio do piloto já conta com a rapidez do índice
+  (`Player::VelocidadeDeAndar`), e não é o caso do gradiente; e o `HLT` alonga a
+  luta, porque a fase do professor para com ele — na semente 7, 4080 quadros
+  contra 3720, os 6 s das quatro vezes —, com mais tempo para acertar e para ser
+  acertado.
+- **Os quinze juntos** (as três matérias inteiras, só para ver se convivem: um
+  semestre de verdade dá um por matéria) passam com 99,99 e 10 acertos
+  sofridos, sem erro.
+- **Proposta** para o passo 9, junto com o piloto que monta *build*: medir cada
+  poder novo em mais provas (as quatro de Difícil das duas sementes, e não uma
+  só), antes de mexer nos números de algum.

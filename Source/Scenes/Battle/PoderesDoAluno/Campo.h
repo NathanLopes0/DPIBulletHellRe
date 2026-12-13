@@ -111,6 +111,19 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarGuardrails(Campo& campo);
     std::unique_ptr<Poder> CriarAlucinacao(Campo& campo);
     std::unique_ptr<Poder> CriarSnapshot(Campo& campo);
+    std::unique_ptr<Poder> CriarSelect(Campo& campo);
+    std::unique_ptr<Poder> CriarIndice(Campo& campo);
+    std::unique_ptr<Poder> CriarRollback(Campo& campo);
+    std::unique_ptr<Poder> CriarDistinct(Campo& campo);
+    std::unique_ptr<Poder> CriarLimit(Campo& campo);
+    std::unique_ptr<Poder> CriarFilaCircular(Campo& campo);
+    std::unique_ptr<Poder> CriarLista(Campo& campo);
+    std::unique_ptr<Poder> CriarHeap(Campo& campo);
+    std::unique_ptr<Poder> CriarPilha(Campo& campo);
+    std::unique_ptr<Poder> CriarPipeline(Campo& campo);
+    std::unique_ptr<Poder> CriarPredicao(Campo& campo);
+    std::unique_ptr<Poder> CriarEcc(Campo& campo);
+    std::unique_ptr<Poder> CriarHlt(Campo& campo);
 
     // ---- Os tracos que os poderes dividem ----
 

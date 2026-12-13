@@ -15,12 +15,55 @@ namespace Aprendizados {
 
     const std::vector<Descricao>& Catalogo() {
         static const std::vector<Descricao> catalogo = {
+            {Id::Select, "select", "INF220", "SELECT", "SELECT", Tipo::Tiro,
+             "A cada oito Dúvidas, a próxima é uma consulta: a sua coluna inteira, de uma vez.",
+             "Sem tempo de voo: acerta o professor se ele estiver na sua coluna, e derruba os derrubáveis "
+             "do caminho."},
+            {Id::Indice, "indice", "INF220", "índice", "índice", Tipo::Movimento,
+             "CREATE INDEX: de tempos em tempos, você anda bem mais rápido.",
+             "A cada 10 s, por 3 s, 1,5 vez mais rápido."},
+            {Id::Rollback, "rollback", "INF220", "ROLLBACK", "ROLLBACK", Tipo::Defesa,
+             "BEGIN: uma transação se abre em volta de você; se a nota cair, ela volta.",
+             "A cada 20 s, por 5 s. No fim, se a nota caiu, ROLLBACK: ela volta ao que era no BEGIN; se "
+             "não, COMMIT."},
+            {Id::Distinct, "distinct", "INF220", "DISTINCT", "DISTINCT", Tipo::Campo,
+             "SELECT DISTINCT no campo: de cada par de tiros colados, um some.",
+             "A cada 8 s. Os tiros do professor a menos de 28 px de outro somem; fica um de cada grupo."},
+            {Id::Limit, "limit", "INF220", "LIMIT", "LIMIT", Tipo::Campo,
+             "LIMIT 16: por um tempo, o professor não passa de 16 tiros no campo.",
+             "A cada 12 s, por 3 s. O tiro que nasceria a mais some ao nascer."},
             {Id::ArvoreDeBusca, "arvore", "INF213", "árvore de busca", "árvore", Tipo::Tiro,
              "Uma Dúvida em cada duas busca o professor como a chave desce na árvore.",
              "Em cada comparação, < ou >, ela vira para o lado dele, cada vez menos."},
+            {Id::FilaCircular, "fila", "INF213", "fila circular", "fila", Tipo::Movimento,
+             "As bordas do campo se ligam: saindo por um lado, você entra pelo outro.",
+             "A cada 12 s, por 4 s. Só pelos lados, como o índice que volta ao começo: (i + 1) % n."},
+            {Id::Lista, "lista", "INF213", "lista encadeada", "lista", Tipo::Defesa,
+             "Quatro nós em arco em cima de você barram tiros, como um guarda-chuva.",
+             "O tiro que encosta num nó some, e o nó também: free(). Um nó novo a cada 4 s: malloc()."},
+            {Id::Heap, "heap", "INF213", "heap", "heap", Tipo::Defesa,
+             "Os tiros mais perto de você viram uma heap, e o mais perto sai primeiro.",
+             "A cada 9 s, quando há tiros a menos de 160 px: extractMin() três vezes, um a cada 0,25 s."},
+            {Id::Pilha, "pilha", "INF213", "pilha", "pilha", Tipo::Campo,
+             "A capivara anda embaixo de você e empilha os tiros que encostam nela.",
+             "push() até oito. A cada 10 s, ou cheia, pop(): ela devolve todos no professor, o último "
+             "primeiro."},
+            {Id::Pipeline, "pipeline", "INF250", "pipeline", "pipeline", Tipo::Tiro,
+             "Atirando sem parar, os cinco estágios enchem, e as Dúvidas saem mais rápido.",
+             "IF, ID, EX, MEM e WB, um por Dúvida. Cheio, 1,5 vez mais Dúvidas. Levar tiro é um hazard: "
+             "flush."},
+            {Id::Predicao, "predicao", "INF250", "predição de desvio", "predição", Tipo::Tiro,
+             "Uma Dúvida em cada quatro mira onde o professor vai estar.",
+             "Ela vê para onde ele anda e sai no rumo do encontro, e não de onde ele está."},
             {Id::Overclock, "overclock", "INF250", "overclock", "overclock", Tipo::Movimento,
              "O clock sobe sozinho; em 8 GHz, você arranca.",
              "De 1 a 8 GHz em 8 s. No arranque, 1,5 s mais rápido e uma Dúvida a mais em cada borda do clock."},
+            {Id::Ecc, "ecc", "INF250", "ECC", "ECC", Tipo::Defesa,
+             "O código de correção de erro desfaz um acerto.",
+             "A cada 15 s ele arma, e o próximo acerto não tira nota: é um bit corrigido."},
+            {Id::Hlt, "hlt", "INF250", "HLT", "HLT", Tipo::Campo,
+             "HLT: o clock para, e o professor e os tiros dele congelam.",
+             "A cada 18 s, por 1,5 s. Tudo dele para onde está; você continua."},
             {Id::Agentes, "agentes", "INF420", "agentes", "agentes", Tipo::Tiro,
              "Dois agentes voam com você e atiram sozinhos.",
              "A cada 12 s, por 6 s. Cada um mira no professor e lança uma Dúvida a cada 0,4 s."},
@@ -287,6 +330,184 @@ namespace Aprendizados {
 
     float Alucinacao::Desdobrado(const float t) {
         return std::clamp(t / kDesdobrar, 0.0f, 1.0f);
+    }
+
+    // ---- O SELECT ----
+
+    bool Select::Consulta(const int n) {
+        return n >= 0 && n % (kCasas + 1) == kCasas;
+    }
+
+    int Select::Cheias(const int n) {
+        return n <= 0 ? 0 : n % (kCasas + 1);
+    }
+
+    bool Select::NaColuna(const float xAluno, const float x, const float raio) {
+        return std::fabs(x - xAluno) <= kMeiaColuna + std::max(0.0f, raio);
+    }
+
+    // ---- O indice ----
+
+    float Indice::Folha(const float x) {
+        return std::floor(x / kEntreFolhas) * kEntreFolhas;
+    }
+
+    // ---- O ROLLBACK ----
+
+    float Rollback::Resta(const float t) {
+        const Recarga r = kRitmo.EmT(t);
+        return r.agindo ? r.cheia : 0.0f;
+    }
+
+    // ---- O DISTINCT ----
+
+    std::vector<Distinct::Par> Distinct::Repetidos(const std::vector<Vector2>& tiros) {
+        std::vector<Par> repetidos;
+        std::vector<std::size_t> ficam;
+        for (std::size_t i = 0; i < tiros.size(); ++i) {
+            const auto igual = std::find_if(ficam.begin(), ficam.end(), [&](const std::size_t f) {
+                return (tiros[f] - tiros[i]).LengthSq() < kPerto * kPerto;
+            });
+            if (igual == ficam.end()) ficam.push_back(i);
+            else repetidos.push_back({*igual, i});
+        }
+        return repetidos;
+    }
+
+    // ---- O LIMIT ----
+
+    int Limit::Passam(const int jaNoCampo, const int nascendo) {
+        return std::clamp(kLimite - std::max(0, jaNoCampo), 0, std::max(0, nascendo));
+    }
+
+    // ---- A fila circular ----
+
+    std::optional<float> FilaCircular::Volta(const float x, const float vx, const float minimo, const float maximo) {
+        if (maximo <= minimo) return std::nullopt;
+        if (x <= minimo + kEncostado && vx < -kAndando) return maximo;
+        if (x >= maximo - kEncostado && vx > kAndando) return minimo;
+        return std::nullopt;
+    }
+
+    // ---- A lista encadeada ----
+
+    Vector2 Lista::Lugar(const int k, const int n) {
+        const float meio = static_cast<float>(std::max(1, n) - 1) / 2.0f;
+        const float a = -Math::Pi / 2.0f + kEntreNos * (static_cast<float>(k) - meio);
+        return Vector2(std::cos(a), std::sin(a)) * kRaio;
+    }
+
+    bool Lista::Encosta(const Vector2 no, const Vector2 onde, const float raio) {
+        const float alcance = kRaioDoNo + std::max(0.0f, raio);
+        return (onde - no).LengthSq() <= alcance * alcance;
+    }
+
+    // ---- A heap ----
+
+    std::vector<std::size_t> Heap::Montar(const Vector2 aluno, const std::vector<Vector2>& tiros) {
+        std::vector<std::pair<float, std::size_t>> perto;
+        for (std::size_t i = 0; i < tiros.size(); ++i) {
+            const float d = (tiros[i] - aluno).LengthSq();
+            if (d <= kAlcance * kAlcance) perto.emplace_back(d, i);
+        }
+        std::sort(perto.begin(), perto.end());
+        if (perto.size() > static_cast<std::size_t>(kNaHeap)) perto.resize(static_cast<std::size_t>(kNaHeap));
+        std::vector<std::size_t> heap;
+        heap.reserve(perto.size());
+        for (const auto& [d, i] : perto) heap.push_back(i);
+        return heap;
+    }
+
+    int Heap::Pai(const int k) {
+        return k <= 0 ? -1 : (k - 1) / 2;
+    }
+
+    // ---- A pilha ----
+
+    bool Pilha::Devolve(const int pilha, const float desde) {
+        return pilha >= kMaior || (pilha > 0 && desde >= kPop);
+    }
+
+    // ---- O pipeline ----
+
+    const char* Pipeline::Estagio(const int k) {
+        static const char* const kNomes[kEstagios] = {"IF", "ID", "EX", "MEM", "WB"};
+        return (k >= 0 && k < kEstagios) ? kNomes[k] : "";
+    }
+
+    int Pipeline::Encher(const int estagios) {
+        return std::clamp(estagios + 1, 0, kEstagios);
+    }
+
+    bool Pipeline::Duvida(Estado& e) {
+        e.semDuvida = 0.0f;
+        e.estagios = Encher(e.estagios);
+        if (e.estagios < kEstagios) return false;
+        return ++e.cheias % kCadaQuantas == 0;
+    }
+
+    void Pipeline::SemDuvida(Estado& e, const float dt) {
+        if (e.estagios <= 0) return;
+        e.semDuvida += dt;
+        if (e.semDuvida < kBolha) return;
+        --e.estagios;
+        e.semDuvida = 0.0f;
+        e.cheias = 0;
+    }
+
+    bool Pipeline::Hazard(Estado& e) {
+        const bool havia = e.estagios > 0;
+        e = Estado{};
+        return havia;
+    }
+
+    // ---- A predicao de desvio ----
+
+    bool Predicao::Preve(const int n) {
+        return n >= 0 && n % 4 == 3;
+    }
+
+    Vector2 Predicao::Encontro(const Vector2 de, const Vector2 alvo, const Vector2 velocidade, const float rapidez) {
+        // |alvo + v t - de| = rapidez t: a t^2 + b t + c = 0, com o menor t positivo.
+        const Vector2 r = alvo - de;
+        const float a = velocidade.LengthSq() - rapidez * rapidez;
+        const float b = 2.0f * Vector2::Dot(r, velocidade);
+        const float c = r.LengthSq();
+        float t = -1.0f;
+        if (std::fabs(a) < 1e-6f) {
+            if (std::fabs(b) > 1e-6f) t = -c / b;
+        } else {
+            const float delta = b * b - 4.0f * a * c;
+            if (delta >= 0.0f) {
+                const float raiz = std::sqrt(delta);
+                const float t1 = (-b - raiz) / (2.0f * a);
+                const float t2 = (-b + raiz) / (2.0f * a);
+                const float menor = std::min(t1, t2);
+                const float maior = std::max(t1, t2);
+                t = menor > 0.0f ? menor : maior;
+            }
+        }
+        if (t <= 0.0f) return alvo;
+        return alvo + velocidade * t;
+    }
+
+    Vector2 Predicao::Media(const Vector2 media, const Vector2 passo, const float dt) {
+        if (dt <= 0.0f) return media;
+        if (passo.LengthSq() > kSalto * kSalto) return Vector2::Zero;
+        const float peso = std::min(1.0f, dt / kMedia);
+        return media + (passo * (1.0f / dt) - media) * peso;
+    }
+
+    // ---- O ECC ----
+
+    bool Ecc::Armado(const float t, const float ultima) {
+        return t >= (ultima < 0.0f ? kPrimeiro : ultima + kRecarga);
+    }
+
+    Recarga Ecc::EmT(const float t, const float ultima) {
+        if (ultima >= 0.0f && t - ultima < kCorrigindo) return {true, std::clamp(1.0f - (t - ultima) / kCorrigindo, 0.0f, 1.0f)};
+        if (Armado(t, ultima)) return {false, 1.0f};
+        return ultima < 0.0f ? Enchendo(0.0f, kPrimeiro, t) : Enchendo(ultima + kCorrigindo, ultima + kRecarga, t);
     }
 
     // ---- A previa ----
@@ -845,6 +1066,720 @@ namespace Aprendizados {
                                                : "outro snapshot em 8 s";
             return q;
         }
+
+        // ---- As previas do passo 8: INF 220, INF 213 e INF 250 ----
+
+        /// O campo da previa e uns 1,4 vez mais largo que alto: um quadrado tem 1,4 vez mais de altura,
+        /// na conta, que de largura.
+        constexpr float kAspecto = 1.4f;
+
+        void Retangulo(Quadro& q, const Marca cor, const float x0, const float y0, const float x1, const float y1) {
+            Tracar(q, cor, x0, y0, x1, y0);
+            Tracar(q, cor, x1, y0, x1, y1);
+            Tracar(q, cor, x1, y1, x0, y1);
+            Tracar(q, cor, x0, y1, x0, y0);
+        }
+
+        void Xis(Quadro& q, const Marca cor, const float x, const float y, const float r) {
+            Tracar(q, cor, x - r, y - r * kAspecto, x + r, y + r * kAspecto);
+            Tracar(q, cor, x - r, y + r * kAspecto, x + r, y - r * kAspecto);
+        }
+
+        void Seta(Quadro& q, const Marca cor, const float x0, const float y0, const float x1, const float y1) {
+            Tracar(q, cor, x0, y0, x1, y1);
+            const float dx = x1 - x0;
+            const float dy = (y1 - y0) / kAspecto;
+            const float n = std::hypot(dx, dy);
+            if (n < 1e-4f) return;
+            constexpr float kPonta = 0.016f;
+            for (const float lado : {-1.0f, 1.0f}) {
+                const float c = std::cos(2.6f);
+                const float s = std::sin(2.6f) * lado;
+                const float wx = (dx * c - dy * s) / n;
+                const float wy = (dx * s + dy * c) / n;
+                Tracar(q, cor, x1, y1, x1 + wx * kPonta, y1 + wy * kPonta * kAspecto);
+            }
+        }
+
+        /// O retangulo tracejado de 'x0' a 'x1' e de 'y0' a 'y1': tracos de 'traco' com vaos iguais.
+        void Tracejado(Quadro& q, const Marca cor, const float x0, const float y0, const float x1, const float y1,
+                       const float traco) {
+            const auto lado = [&](const float ax, const float ay, const float bx, const float by) {
+                const float comprimento = std::hypot(bx - ax, (by - ay) / kAspecto);
+                if (comprimento < 1e-4f) return;
+                for (float d = 0.0f; d < comprimento; d += 2.0f * traco) {
+                    const float u0 = d / comprimento;
+                    const float u1 = std::min(1.0f, (d + traco) / comprimento);
+                    Tracar(q, cor, ax + (bx - ax) * u0, ay + (by - ay) * u0, ax + (bx - ax) * u1, ay + (by - ay) * u1);
+                }
+            };
+            lado(x0, y0, x1, y0);
+            lado(x1, y0, x1, y1);
+            lado(x1, y1, x0, y1);
+            lado(x0, y1, x0, y0);
+        }
+
+        /// Um ponto da previa so entra se estiver dentro do campo.
+        void NoCampo(Quadro& q, const Marca marca, const float x, const float y) {
+            if (x > 0.02f && x < 0.98f && y > 0.02f && y < 0.98f) q.pontos.push_back({marca, x, y});
+        }
+
+        Quadro PreviaDoSelect(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kAlunoY = 0.78f;
+            constexpr float kProfY = 0.14f;
+            constexpr float kEntre = 0.15f;
+            constexpr float kPrimeira = 0.1f;
+            constexpr float kConsulta = kPrimeira + kEntre * static_cast<float>(Select::kCasas);
+            constexpr float kColuna = 0.8f;
+            // O professor passa pela coluna do aluno bem na hora da consulta.
+            const float profX = kX + 0.3f * std::sin(Math::TwoPi * (t - kConsulta) / kCicloDaPrevia);
+            q.pontos.push_back({Marca::Professor, profX, kProfY});
+
+            // As oito Duvidas de sempre sobem; cada uma enche uma casa da consulta.
+            int saiu = 0;
+            for (int n = 0; n <= Select::kCasas; ++n) {
+                const float sai = kPrimeira + kEntre * static_cast<float>(n);
+                if (t < sai) break;
+                ++saiu;
+                if (Select::Consulta(n)) continue;
+                NoCampo(q, Marca::Duvida, kX, kAlunoY - 0.06f - (t - sai) * 1.1f);
+            }
+
+            // Os tiros do professor: um na coluna, derrubavel, e um fora dela.
+            const float desce = std::max(0.0f, t - 0.3f) * 0.12f;
+            if (t < kConsulta) NoCampo(q, Marca::TiroDoProfessor, kX + 0.01f, 0.36f + desce);
+            NoCampo(q, Marca::TiroDoProfessor, kX + 0.24f, 0.3f + desce);
+
+            // A consulta: a coluna inteira acende, com a linha do cabecalho, e apaga de cima para baixo.
+            const float u = Fase(t, kConsulta, kConsulta + kColuna);
+            if (t >= kConsulta && u < 1.0f) {
+                constexpr float kMeia = 0.07f;
+                constexpr float kBaixo = kAlunoY - 0.06f;
+                const float topo = 0.04f + (kBaixo - 0.04f) * u;
+                Tracar(q, Marca::Efeito, kX - kMeia, topo, kX - kMeia, kBaixo);
+                Tracar(q, Marca::Efeito, kX + kMeia, topo, kX + kMeia, kBaixo);
+                for (float y = 0.04f; y <= kBaixo; y += 0.08f) {
+                    if (y >= topo) Tracar(q, Marca::Efeito, kX - kMeia, y, kX + kMeia, y);
+                }
+                if (u < 0.5f) q.rotulos.push_back({"SELECT", kX, 0.04f + 0.035f});
+                // O professor, na coluna, leva na hora; o tiro derrubavel do caminho cai.
+                if (u < 0.4f) {
+                    Circulo(q, Marca::Efeito, profX, kProfY, 0.03f + 0.08f * u, 12);
+                    Xis(q, Marca::Efeito, kX + 0.01f, 0.36f + std::max(0.0f, kConsulta - 0.3f) * 0.12f, 0.02f);
+                }
+            }
+
+            // As casas da consulta embaixo do aluno, e quantas estao cheias.
+            const int cheias = Select::Cheias(saiu);
+            constexpr float kCasa = 0.028f;
+            const float x0 = kX - kCasa * static_cast<float>(Select::kCasas) / 2.0f;
+            for (int k = 0; k < Select::kCasas; ++k) {
+                const float xa = x0 + kCasa * static_cast<float>(k);
+                const Marca cor = k < cheias ? Marca::Efeito : Marca::Apagado;
+                Retangulo(q, cor, xa + 0.003f, 0.9f, xa + kCasa - 0.003f, 0.94f);
+                if (k < cheias) Tracar(q, cor, xa + 0.008f, 0.92f, xa + kCasa - 0.008f, 0.92f);
+            }
+            q.rotulos.push_back({std::to_string(cheias) + "/" + std::to_string(Select::kCasas), x0 - 0.07f, 0.92f});
+
+            q.pontos.push_back({Marca::Aluno, kX, kAlunoY});
+            q.legenda = t < kConsulta            ? "oito Dúvidas enchem a consulta"
+                        : t < kConsulta + kColuna ? "a nona é um SELECT na sua coluna"
+                                                  : "acerta na hora, sem tempo de voo";
+            return q;
+        }
+
+        Quadro PreviaDoIndice(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
+            constexpr float kY = 0.72f;
+            constexpr float kDevagar = 0.14f;
+            constexpr float kCria = 0.9f;
+            constexpr float kDropa = 2.5f;
+            constexpr float kRapido = kDevagar * Indice::kFator;
+            const float x = t < kCria    ? 0.2f + kDevagar * t
+                            : t < kDropa ? 0.2f + kDevagar * kCria + kRapido * (t - kCria)
+                                         : 0.2f + kDevagar * kCria + kRapido * (kDropa - kCria) + kDevagar * (t - kDropa);
+
+            // Os tiros caem atras dele.
+            for (int k = 0; k < 3; ++k) {
+                const float y = 0.2f + std::fmod(t * 0.3f + 0.27f * static_cast<float>(k), 0.62f);
+                NoCampo(q, Marca::TiroDoProfessor, 0.3f + 0.12f * static_cast<float>(k), y);
+            }
+
+            // O indice: as folhas da arvore B+ presas no chao, ligadas da esquerda para a direita.
+            const bool comIndice = t >= kCria && t < kDropa;
+            if (comIndice) {
+                constexpr float kEntre = 0.1f;
+                const float primeira = std::floor(x / kEntre) * kEntre - 2.0f * kEntre;
+                for (int k = 0; k < 5; ++k) {
+                    const float lx = primeira + kEntre * static_cast<float>(k);
+                    if (lx < 0.01f || lx + 0.08f > 0.99f) continue;
+                    Retangulo(q, Marca::Efeito, lx + 0.01f, kY + 0.1f, lx + 0.08f, kY + 0.15f);
+                    Tracar(q, Marca::Efeito, lx + 0.045f, kY + 0.1f, lx + 0.045f, kY + 0.15f);
+                    if (lx + kEntre + 0.08f <= 0.99f) Seta(q, Marca::Efeito, lx + 0.08f, kY + 0.125f, lx + kEntre + 0.01f, kY + 0.125f);
+                }
+                // O rastro da corrida.
+                for (int k = 0; k < 3; ++k) {
+                    const float y = kY - 0.03f + 0.03f * static_cast<float>(k);
+                    Tracar(q, Marca::Efeito, x - 0.05f - 0.02f * static_cast<float>(k % 2), y, x - 0.025f, y);
+                }
+            }
+            if (t >= kCria && t < kCria + 0.7f) q.rotulos.push_back({"CREATE INDEX", 0.5f, kY + 0.21f});
+            else if (t >= kDropa && t < kDropa + 0.6f) q.rotulos.push_back({"DROP INDEX", 0.5f, kY + 0.21f});
+            if (comIndice) q.rotulos.push_back({"1,5x", x, kY - 0.1f});
+
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            q.legenda = t < kCria    ? "a cada 10 s, CREATE INDEX"
+                        : t < kDropa ? "por 3 s, 1,5 vez mais rápido"
+                                     : "DROP INDEX: o passo de sempre";
+            return q;
+        }
+
+        Quadro PreviaDoRollback(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.74f;
+            q.pontos.push_back({Marca::Professor, kX, 0.14f});
+            constexpr float kBegin = 0.3f;
+            constexpr float kAcerto = 1.2f;
+            constexpr float kFim = 2.3f;
+
+            // O tiro que acerta, dentro da transacao.
+            if (t >= 0.4f && t < kAcerto) NoCampo(q, Marca::TiroDoProfessor, kX, 0.2f + (t - 0.4f) / (kAcerto - 0.4f) * (kY - 0.2f));
+            if (t >= kAcerto && t < kAcerto + 0.3f) Circulo(q, Marca::TiroDoProfessor, kX, kY, 0.03f + 0.1f * (t - kAcerto), 10);
+
+            // A moldura tracejada da transacao, que encolhe ate o fim.
+            if (t >= kBegin && t < kFim) {
+                const float resta = 1.0f - Fase(t, kBegin, kFim);
+                const float meia = 0.075f + 0.06f * resta;
+                Tracejado(q, Marca::Efeito, kX - meia, kY - meia * kAspecto, kX + meia, kY + meia * kAspecto, 0.018f);
+            }
+            if (t >= kFim && t < kFim + 0.35f) {
+                const float u = Fase(t, kFim, kFim + 0.35f);
+                Circulo(q, Marca::Efeito, kX, kY, 0.08f + 0.12f * u, 16);
+            }
+
+            // A nota cai no acerto e volta no ROLLBACK.
+            const bool caiu = t >= kAcerto && t < kFim;
+            q.rotulos.push_back({caiu ? "nota 72" : "nota 80", kX + 0.27f, kY});
+            if (t >= kBegin && t < kBegin + 0.6f) q.rotulos.push_back({"BEGIN", kX, kY - 0.27f});
+            else if (t >= kFim && t < kFim + 0.8f) q.rotulos.push_back({"ROLLBACK", kX, kY - 0.27f});
+
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kAcerto ? "BEGIN: a transação se abre em volta"
+                        : t < kFim  ? "o acerto tira nota, dentro dela"
+                                    : "no fim, ROLLBACK: a nota volta";
+            return q;
+        }
+
+        Quadro PreviaDoDistinct(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            constexpr float kDistinct = 1.2f;
+            constexpr float kSome = 0.5f;
+            // Os tiros: dois pares e um trio colados, e tres sozinhos; descem juntos.
+            const std::vector<std::pair<float, float>> tiros = {
+                {0.3f, 0.3f}, {0.34f, 0.33f}, {0.62f, 0.36f}, {0.65f, 0.4f}, {0.6f, 0.42f},
+                {0.45f, 0.52f}, {0.48f, 0.55f}, {0.2f, 0.5f}, {0.75f, 0.55f}, {0.5f, 0.22f}};
+            const float desce = t * 0.07f;
+            // A conta e a da luta, em px: o campo da previa tem uns 244 por 176.
+            std::vector<Vector2> emPx;
+            for (const auto& [x, y] : tiros) emPx.emplace_back(x * 244.0f, y * 176.0f);
+            const std::vector<Distinct::Par> repetidos = Distinct::Repetidos(emPx);
+            std::vector<bool> sai(tiros.size(), false);
+            for (const Distinct::Par& p : repetidos) sai[p.sai] = true;
+
+            int ficam = 0;
+            for (size_t i = 0; i < tiros.size(); ++i) {
+                const float x = tiros[i].first;
+                const float y = tiros[i].second + desce;
+                if (sai[i] && t >= kDistinct + kSome) continue;
+                ++ficam;
+                q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+                if (sai[i] && t >= kDistinct) Xis(q, Marca::Efeito, x, y, 0.018f);
+            }
+            if (t >= kDistinct && t < kDistinct + kSome) {
+                for (const Distinct::Par& p : repetidos) {
+                    Tracar(q, Marca::Efeito, tiros[p.fica].first, tiros[p.fica].second + desce, tiros[p.sai].first,
+                           tiros[p.sai].second + desce);
+                }
+            }
+            if (t >= kDistinct && t < kDistinct + 0.9f) q.rotulos.push_back({"DISTINCT", 0.5f, 0.2f});
+            q.rotulos.push_back({std::to_string(ficam) + " tiros", 0.84f, 0.1f});
+
+            q.pontos.push_back({Marca::Aluno, 0.5f, 0.88f});
+            q.legenda = t < kDistinct          ? "tiros colados, em pares e grupos"
+                        : t < kDistinct + 0.9f ? "DISTINCT: de cada grupo, fica um"
+                                               : "e de novo a cada 8 s";
+            return q;
+        }
+
+        Quadro PreviaDoLimit(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.5f;
+            constexpr float kProfY = 0.12f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kComeca = 1.2f;
+            constexpr float kAcaba = 2.6f;
+            constexpr float kEntre = 0.075f;
+            constexpr float kRapidez = 0.2f;
+            constexpr int kTiros = 42;
+            const auto onde = [&](const int n, const float s) {
+                const float a = Math::Pi / 2.0f + 1.0f * std::sin(static_cast<float>(n) * 1.7f);
+                const float d = (s - kEntre * static_cast<float>(n)) * kRapidez;
+                return std::pair<float, float>{kProfX + std::cos(a) * d, kProfY + 0.04f + std::sin(a) * d * kAspecto};
+            };
+            const auto dentro = [](const std::pair<float, float>& p) {
+                return p.first > 0.02f && p.first < 0.98f && p.second > 0.02f && p.second < 0.98f;
+            };
+            // Quem nasce na vez do LIMIT com o campo cheio some ao nascer.
+            std::vector<bool> sumiu(kTiros, false);
+            for (int n = 0; n < kTiros; ++n) {
+                const float nasce = kEntre * static_cast<float>(n);
+                if (nasce < kComeca || nasce >= kAcaba) continue;
+                int noCampo = 0;
+                for (int m = 0; m < n; ++m) {
+                    if (!sumiu[static_cast<size_t>(m)] && dentro(onde(m, nasce))) ++noCampo;
+                }
+                sumiu[static_cast<size_t>(n)] = Limit::Passam(noCampo, 1) == 0;
+            }
+            int noCampo = 0;
+            for (int n = 0; n < kTiros; ++n) {
+                const float nasce = kEntre * static_cast<float>(n);
+                if (t < nasce) break;
+                if (sumiu[static_cast<size_t>(n)]) {
+                    if (t - nasce < 0.3f) Xis(q, Marca::Efeito, kProfX, kProfY + 0.07f, 0.02f);
+                    continue;
+                }
+                const auto p = onde(n, t);
+                if (!dentro(p)) continue;
+                ++noCampo;
+                q.pontos.push_back({Marca::TiroDoProfessor, p.first, p.second});
+            }
+            const bool agindo = t >= kComeca && t < kAcaba;
+            if (agindo) q.rotulos.push_back({"LIMIT 16", 0.18f, 0.08f});
+            q.rotulos.push_back({std::to_string(noCampo) + " tiros", 0.82f, 0.08f});
+
+            q.pontos.push_back({Marca::Aluno, 0.5f + 0.25f * std::sin(Math::TwoPi * t / kCicloDaPrevia), 0.9f});
+            q.legenda = t < kComeca ? "o professor enche o campo de tiros"
+                        : agindo    ? "LIMIT 16: o tiro a mais some ao nascer"
+                                    : "por 3 s, a cada 12 s";
+            return q;
+        }
+
+        Quadro PreviaDaFila(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
+            constexpr float kY = 0.78f;
+            constexpr float kRapidez = 0.3f;
+            constexpr float kComeco = 0.32f;
+            constexpr float kMinimo = 0.04f;
+            constexpr float kMaximo = 0.96f;
+            constexpr float kVolta = (kComeco - kMinimo) / kRapidez;
+            constexpr float kLigou = 0.4f;
+            const float x = t < kVolta ? kComeco - kRapidez * t : kMaximo - kRapidez * (t - kVolta);
+
+            // Os tiros caem na esquerda: ele sai por ali e entra pela direita.
+            for (int k = 0; k < 3; ++k) {
+                NoCampo(q, Marca::TiroDoProfessor, 0.1f + 0.1f * static_cast<float>(k),
+                        0.25f + std::fmod(t * 0.25f + 0.2f * static_cast<float>(k), 0.7f));
+            }
+
+            // As bordas ligadas: tracejadas, de alto a baixo.
+            if (t >= kLigou) {
+                for (const float bx : {0.02f, 0.98f}) {
+                    for (float y = 0.06f; y < 0.94f; y += 0.08f) Tracar(q, Marca::Efeito, bx, y, bx, y + 0.04f);
+                }
+            }
+            // A volta: um anel onde ele sai e outro onde ele entra.
+            const float anel = Fase(t, kVolta, kVolta + 0.6f);
+            if (t >= kVolta && anel < 1.0f) {
+                Circulo(q, Marca::Efeito, kMinimo, kY, 0.02f + 0.06f * anel, 10);
+                Circulo(q, Marca::Efeito, kMaximo, kY, 0.08f - 0.06f * anel, 10);
+            }
+            if (t >= kVolta && t < kVolta + 0.9f) q.rotulos.push_back({"(i + 1) % n", 0.78f, kY - 0.12f});
+
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            q.legenda = t < kLigou          ? "a cada 12 s, as bordas se ligam"
+                        : t < kVolta + 0.9f ? "saindo de um lado, entra do outro"
+                                            : "por 4 s, só pelos lados";
+            return q;
+        }
+
+        Quadro PreviaDaLista(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.84f;
+            constexpr float kFree = 1.0f;
+            constexpr float kMalloc = 2.1f;
+            constexpr float kAnda = 0.3f;
+            // O lugar de cada no na previa: o da luta, em px, no campo de 244 por 176.
+            const auto lugar = [&](const int k, const int n) {
+                const Vector2 l = Lista::Lugar(k, n);
+                return std::pair<float, float>{kX + l.x / 244.0f, kY + l.y / 176.0f};
+            };
+            // Os nos: quatro; o do meio-direita (o 2) cai no free(); um novo chega no malloc().
+            std::vector<std::pair<float, float>> nos;
+            if (t < kFree) {
+                for (int k = 0; k < Lista::kNos; ++k) nos.push_back(lugar(k, Lista::kNos));
+            } else if (t < kMalloc) {
+                const float u = Fase(t, kFree + 0.15f, kFree + 0.15f + kAnda);
+                const int de[3] = {0, 1, 3};
+                for (int k = 0; k < 3; ++k) {
+                    const auto a = lugar(de[k], Lista::kNos);
+                    const auto b = lugar(k, 3);
+                    nos.emplace_back(a.first + (b.first - a.first) * u, a.second + (b.second - a.second) * u);
+                }
+            } else {
+                const float u = Fase(t, kMalloc, kMalloc + kAnda);
+                for (int k = 0; k < 3; ++k) {
+                    const auto a = lugar(k, 3);
+                    const auto b = lugar(k, Lista::kNos);
+                    nos.emplace_back(a.first + (b.first - a.first) * u, a.second + (b.second - a.second) * u);
+                }
+                nos.push_back(lugar(3, Lista::kNos));
+            }
+            const float raio = 0.028f;
+            for (size_t k = 0; k < nos.size(); ++k) {
+                const bool novo = t >= kMalloc && k + 1 == nos.size();
+                const float r = novo ? raio * Fase(t, kMalloc, kMalloc + 0.25f) : raio;
+                if (r > 0.002f) Circulo(q, Marca::Efeito, nos[k].first, nos[k].second, r, 10);
+                if (k + 1 < nos.size()) {
+                    const float dx = nos[k + 1].first - nos[k].first;
+                    const float dy = nos[k + 1].second - nos[k].second;
+                    const float d = std::hypot(dx, dy / kAspecto);
+                    if (d > 2.0f * raio) {
+                        const float f = raio / d;
+                        Seta(q, Marca::Efeito, nos[k].first + dx * f, nos[k].second + dy * f, nos[k + 1].first - dx * f,
+                             nos[k + 1].second - dy * f);
+                    }
+                }
+            }
+            // O tiro que encosta no no 2, e o no que ele leva junto.
+            const auto alvo = lugar(2, Lista::kNos);
+            if (t < kFree) NoCampo(q, Marca::TiroDoProfessor, alvo.first, 0.18f + (alvo.second - 0.18f) * (t / kFree));
+            if (t >= kFree && t < kFree + 0.35f) Xis(q, Marca::Efeito, alvo.first, alvo.second, 0.022f);
+            // Os outros tiros passam longe.
+            NoCampo(q, Marca::TiroDoProfessor, 0.15f, 0.3f + t * 0.15f);
+            NoCampo(q, Marca::TiroDoProfessor, 0.86f, 0.45f + t * 0.12f);
+
+            if (t >= kFree && t < kFree + 0.8f) q.rotulos.push_back({"free()", alvo.first + 0.13f, alvo.second - 0.08f});
+            if (t >= kMalloc && t < kMalloc + 0.8f) q.rotulos.push_back({"malloc()", nos.back().first + 0.13f, nos.back().second - 0.08f});
+
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kFree     ? "quatro nós em arco barram os tiros"
+                        : t < kMalloc ? "o tiro que encosta num nó some: free()"
+                                      : "um nó novo a cada 4 s: malloc()";
+            return q;
+        }
+
+        Quadro PreviaDaHeap(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.84f;
+            constexpr float kForma = 0.5f;
+            constexpr float kExtracoes[Heap::kExtrai] = {1.1f, 1.5f, 1.9f};
+            const std::vector<std::pair<float, float>> de = {
+                {0.38f, 0.6f}, {0.64f, 0.58f}, {0.5f, 0.5f}, {0.3f, 0.72f}, {0.72f, 0.74f},
+                {0.42f, 0.42f}, {0.62f, 0.4f}, {0.18f, 0.5f}, {0.84f, 0.48f}};
+            // Os tiros chegam devagar; os extraidos, um por vez, o mais perto primeiro.
+            std::vector<std::pair<float, float>> tiros;
+            for (const auto& [x, y] : de) {
+                tiros.emplace_back(x + (kX - x) * 0.05f * t, y + (kY - y) * 0.05f * t);
+            }
+            std::vector<bool> fora(tiros.size(), false);
+            std::size_t ultimo = tiros.size();
+            float desdeUltimo = -1.0f;
+            const auto montar = [&]() {
+                std::vector<Vector2> emPx;
+                std::vector<std::size_t> qual;
+                for (std::size_t i = 0; i < tiros.size(); ++i) {
+                    if (fora[i]) continue;
+                    emPx.emplace_back(tiros[i].first * 244.0f, tiros[i].second * 176.0f);
+                    qual.push_back(i);
+                }
+                std::vector<std::size_t> heap;
+                for (const std::size_t k : Heap::Montar(Vector2(kX * 244.0f, kY * 176.0f), emPx)) heap.push_back(qual[k]);
+                return heap;
+            };
+            for (const float e : kExtracoes) {
+                if (t < e) break;
+                const std::vector<std::size_t> heap = montar();
+                if (heap.empty()) break;
+                fora[heap.front()] = true;
+                ultimo = heap.front();
+                desdeUltimo = t - e;
+            }
+            for (std::size_t i = 0; i < tiros.size(); ++i) {
+                if (!fora[i]) q.pontos.push_back({Marca::TiroDoProfessor, tiros[i].first, tiros[i].second});
+            }
+            if (t >= kForma) {
+                const std::vector<std::size_t> heap = montar();
+                for (std::size_t k = 1; k < heap.size(); ++k) {
+                    const std::size_t pai = heap[static_cast<std::size_t>(Heap::Pai(static_cast<int>(k)))];
+                    Tracar(q, Marca::Apagado, tiros[heap[k]].first, tiros[heap[k]].second, tiros[pai].first, tiros[pai].second);
+                }
+                if (!heap.empty()) {
+                    Circulo(q, Marca::Efeito, tiros[heap.front()].first, tiros[heap.front()].second, 0.03f, 10);
+                    if (t < kExtracoes[0]) q.rotulos.push_back({"min", tiros[heap.front()].first + 0.07f, tiros[heap.front()].second});
+                }
+            }
+            if (ultimo < tiros.size() && desdeUltimo >= 0.0f && desdeUltimo < 0.3f) {
+                Xis(q, Marca::Efeito, tiros[ultimo].first, tiros[ultimo].second, 0.02f);
+                q.rotulos.push_back({"extractMin()", 0.5f, 0.24f});
+            }
+
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kExtracoes[0] ? "os tiros mais perto viram uma heap"
+                        : t < 2.3f        ? "extractMin(): o mais perto sai antes"
+                                          : "três de cada vez, a cada 9 s";
+            return q;
+        }
+
+        Quadro PreviaDaPilha(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.5f;
+            constexpr float kProfY = 0.12f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kY = 0.68f;
+            constexpr float kChegam[5] = {0.35f, 0.65f, 0.95f, 1.25f, 1.55f};
+            constexpr float kPop = 1.95f;
+            constexpr float kEntrePops = 0.18f;
+            constexpr float kVoo = 0.45f;
+            const float x = 0.5f + 0.1f * std::sin(Math::TwoPi * t / kCicloDaPrevia);
+            // A capivara, embaixo dele: o corpo, a cabeca e as patas.
+            const float cx = x;
+            const float cy = kY + 0.17f;
+            Retangulo(q, Marca::Efeito, cx - 0.06f, cy - 0.035f, cx + 0.05f, cy + 0.03f);
+            Retangulo(q, Marca::Efeito, cx + 0.05f, cy - 0.05f, cx + 0.085f, cy);
+            for (const float px : {-0.04f, 0.03f}) Tracar(q, Marca::Efeito, cx + px, cy + 0.03f, cx + px, cy + 0.06f);
+
+            // Os tiros encostam nela e viram a pilha, nas costas dela.
+            int naPilha = 0;
+            for (int n = 0; n < 5; ++n) {
+                if (t < kChegam[n]) {
+                    const float y = cy - 0.05f - (kChegam[n] - t) * 0.7f;
+                    NoCampo(q, Marca::TiroDoProfessor, cx - 0.035f + 0.02f * static_cast<float>(n % 2), y);
+                    continue;
+                }
+                ++naPilha;
+            }
+            int saiu = 0;
+            for (int n = 0; n < naPilha; ++n) {
+                const float sai = kPop + kEntrePops * static_cast<float>(n);
+                if (t >= sai) ++saiu;
+                // O pop(): o de cima primeiro, em Duvida, no professor.
+                if (t >= sai && t < sai + kVoo) {
+                    const float u = (t - sai) / kVoo;
+                    const int k = naPilha - 1 - n;
+                    const float y0 = cy - 0.06f - 0.045f * static_cast<float>(k);
+                    q.pontos.push_back({Marca::Duvida, cx - 0.01f + (kProfX - cx) * u, y0 + (kProfY + 0.04f - y0) * u});
+                }
+            }
+            for (int k = 0; k < naPilha - saiu; ++k) {
+                const float y = cy - 0.04f - 0.045f * static_cast<float>(k);
+                Retangulo(q, Marca::Efeito, cx - 0.045f, y - 0.035f, cx + 0.025f, y);
+            }
+            if (naPilha > saiu && t < kPop) q.rotulos.push_back({"push()", cx - 0.17f, cy - 0.04f - 0.045f * static_cast<float>(naPilha - 1)});
+            if (t >= kPop && saiu < naPilha + 2) q.rotulos.push_back({"pop()", cx - 0.17f, cy - 0.06f});
+
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            q.legenda = t < kPop ? "a capivara empilha os tiros: push()"
+                                 : "pop(): no professor, o último primeiro";
+            return q;
+        }
+
+        Quadro PreviaDoPipeline(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.45f, 0.12f});
+            constexpr float kX = 0.45f;
+            constexpr float kY = 0.82f;
+            constexpr float kEntre = 0.24f;
+            constexpr float kHazard = 2.3f;
+            // As Duvidas de sempre, uma a cada tanto; cada uma enche um estagio, e o tiro esvazia.
+            int estagios = 0;
+            bool cheio = false;
+            for (int n = 0; n < 14; ++n) {
+                const float sai = 0.1f + kEntre * static_cast<float>(n);
+                if (t < sai) break;
+                if (sai >= kHazard && estagios > 0 && sai - kEntre < kHazard) estagios = 0;
+                cheio = estagios >= Pipeline::kEstagios;
+                const float y = kY - 0.06f - (t - sai) * 1.1f;
+                NoCampo(q, Marca::Duvida, kX, y);
+                // Cheio: uma a mais a cada duas, logo depois.
+                if (cheio && n % Pipeline::kCadaQuantas == 0 && t >= sai + 0.08f) {
+                    NoCampo(q, Marca::Duvida, kX, kY - 0.06f - (t - sai - 0.08f) * 1.1f);
+                }
+                estagios = Pipeline::Encher(estagios);
+            }
+            if (t >= kHazard) {
+                // O hazard: o tiro que acertou, e o flush.
+                if (t < kHazard + 0.3f) Circulo(q, Marca::TiroDoProfessor, kX, kY, 0.03f + 0.1f * (t - kHazard), 10);
+            } else if (t >= kHazard - 0.6f) {
+                NoCampo(q, Marca::TiroDoProfessor, kX, kY - (kHazard - t) * 1.0f);
+            }
+            int aceso = estagios;
+            if (t >= kHazard) {
+                aceso = 0;
+                for (int n = 0; n < 14; ++n) {
+                    const float sai = 0.1f + kEntre * static_cast<float>(n);
+                    if (sai >= kHazard && sai <= t) aceso = Pipeline::Encher(aceso);
+                }
+            }
+            // Os cinco estagios, empilhados do lado dele.
+            for (int k = 0; k < Pipeline::kEstagios; ++k) {
+                const float y = kY - 0.2f + 0.065f * static_cast<float>(k);
+                const Marca cor = k < aceso ? Marca::Efeito : Marca::Apagado;
+                Retangulo(q, cor, kX + 0.08f, y, kX + 0.16f, y + 0.05f);
+                if (k < aceso) Tracar(q, cor, kX + 0.09f, y + 0.025f, kX + 0.15f, y + 0.025f);
+            }
+            if (t >= kHazard && t < kHazard + 0.6f) q.rotulos.push_back({"flush", kX + 0.28f, kY - 0.24f});
+            else if (aceso >= Pipeline::kEstagios) q.rotulos.push_back({"cheio: 1,5x", kX + 0.3f, kY - 0.24f});
+            else if (aceso > 0) q.rotulos.push_back({Pipeline::Estagio(aceso - 1), kX + 0.22f, kY - 0.2f + 0.065f * static_cast<float>(aceso - 1) + 0.025f});
+
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < 1.1f     ? "cada Dúvida enche um estágio"
+                        : t < kHazard ? "cheio: 1,5 vez mais Dúvidas"
+                                      : "levar tiro é um hazard: flush";
+            return q;
+        }
+
+        Quadro PreviaDaPredicao(const float t) {
+            Quadro q;
+            constexpr float kProfY = 0.12f;
+            constexpr float kRapidezDoProf = 0.2f;
+            const auto profX = [](const float s) { return 0.18f + kRapidezDoProf * s; };
+            q.pontos.push_back({Marca::Professor, profX(t), kProfY});
+            constexpr float kAlunoX = 0.32f;
+            constexpr float kAlunoY = 0.84f;
+            constexpr float kRapidez = 0.85f;
+            for (int n = 0; n < 5; ++n) {
+                const float sai = 0.15f + 0.5f * static_cast<float>(n);
+                if (t < sai) break;
+                const Vector2 de(kAlunoX, kAlunoY - 0.05f);
+                const Vector2 agora(profX(sai), kProfY);
+                const bool preve = Predicao::Preve(n);
+                const Vector2 alvo = preve ? Predicao::Encontro(de, agora, Vector2(kRapidezDoProf, 0.0f), kRapidez) : agora;
+                Vector2 rumo = alvo - de;
+                const float distancia = rumo.Length();
+                if (distancia < 1e-4f) continue;
+                rumo = rumo * (1.0f / distancia);
+                const float voo = (t - sai) * kRapidez;
+                if (preve && voo >= distancia) {
+                    if (voo < distancia + 0.25f) Circulo(q, Marca::Efeito, alvo.x, alvo.y, 0.03f + 0.3f * (voo - distancia), 10);
+                    continue;
+                }
+                const Vector2 p = de + rumo * voo;
+                NoCampo(q, Marca::Duvida, p.x, p.y);
+                if (preve) {
+                    // A previsao: o rumo tracejado e a mira onde ele vai estar.
+                    for (float d = voo; d < distancia; d += 0.06f) {
+                        const Vector2 a = de + rumo * d;
+                        const Vector2 b = de + rumo * std::min(distancia, d + 0.03f);
+                        Tracar(q, Marca::Efeito, a.x, a.y, b.x, b.y);
+                    }
+                    Circulo(q, Marca::Efeito, alvo.x, alvo.y, 0.025f, 10);
+                    Tracar(q, Marca::Efeito, alvo.x - 0.04f, alvo.y, alvo.x + 0.04f, alvo.y);
+                    Tracar(q, Marca::Efeito, alvo.x, alvo.y - 0.05f, alvo.x, alvo.y + 0.05f);
+                    q.rotulos.push_back({"previsto", alvo.x, alvo.y + 0.1f});
+                }
+            }
+            q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
+            q.legenda = t < 1.65f ? "a Dúvida reta chega onde ele estava"
+                        : t < 2.6f ? "uma em quatro mira onde ele vai estar"
+                                   : "e chega junto com ele";
+            return q;
+        }
+
+        Quadro PreviaDoEcc(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.82f;
+            q.pontos.push_back({Marca::Professor, kX, 0.12f});
+            constexpr float kAcerto = 1.2f;
+            constexpr float kCorrige = 0.6f;
+            constexpr float kVolta = 2.0f;
+            if (t >= 0.5f && t < kAcerto) NoCampo(q, Marca::TiroDoProfessor, kX, 0.2f + (t - 0.5f) / (kAcerto - 0.5f) * (kY - 0.2f));
+            if (t >= kAcerto && t < kAcerto + 0.3f) Circulo(q, Marca::TiroDoProfessor, kX, kY, 0.03f + 0.1f * (t - kAcerto), 10);
+
+            // O byte em cima dele, e o bit de paridade: o acerto vira um bit, e o ECC desvira.
+            constexpr int kValor[Ecc::kBits] = {1, 0, 1, 1, 0, 0, 1, 0};
+            constexpr int kVira = 3;
+            constexpr float kCasa = 0.036f;
+            const float x0 = kX - kCasa * (static_cast<float>(Ecc::kBits) + 1.5f) / 2.0f;
+            constexpr float kTopo = kY - 0.2f;
+            const bool armado = t < kAcerto;
+            const bool virado = t >= kAcerto && t < kAcerto + kCorrige;
+            for (int k = 0; k <= Ecc::kBits; ++k) {
+                const bool paridade = k == Ecc::kBits;
+                const float xa = x0 + kCasa * (static_cast<float>(k) + (paridade ? 0.5f : 0.0f));
+                Marca cor = armado || t < kVolta ? Marca::Efeito : Marca::Apagado;
+                int bit = paridade ? 0 : kValor[k];
+                if (k == kVira && virado) {
+                    cor = Marca::TiroDoProfessor;
+                    bit = 1 - bit;
+                }
+                Retangulo(q, cor, xa + 0.004f, kTopo, xa + kCasa - 0.004f, kTopo + 0.06f);
+                const float mx = xa + kCasa / 2.0f;
+                if (bit == 1) Tracar(q, cor, mx, kTopo + 0.012f, mx, kTopo + 0.048f);
+                else Circulo(q, cor, mx, kTopo + 0.03f, 0.007f, 6);
+            }
+            // Usado, ele enche de novo: a barra embaixo dos bits.
+            if (t >= kVolta) {
+                const float cheia = Fase(t, kVolta, kCicloDaPrevia + 0.6f);
+                const float xFim = x0 + kCasa * (static_cast<float>(Ecc::kBits) + 1.5f);
+                Tracar(q, Marca::Apagado, x0, kTopo + 0.085f, xFim, kTopo + 0.085f);
+                Tracar(q, Marca::Efeito, x0, kTopo + 0.085f, x0 + (xFim - x0) * cheia, kTopo + 0.085f);
+            }
+            if (t >= kAcerto && t < kVolta) q.rotulos.push_back({virado ? "bit virado" : "ECC: corrigido", kX, kTopo - 0.07f});
+            q.rotulos.push_back({"nota 80", kX + 0.3f, kY});
+
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kAcerto ? "armado, o ECC guarda o próximo acerto"
+                        : t < kVolta ? "o acerto vira um bit, e o ECC desvira"
+                                     : "sem perder nota; arma de novo em 15 s";
+            return q;
+        }
+
+        Quadro PreviaDoHlt(const float t) {
+            Quadro q;
+            constexpr float kParou = 1.0f;
+            constexpr float kVoltou = 2.3f;
+            // O relogio do professor para no HLT; o do aluno, nao.
+            const float relogio = t < kParou ? t : (t < kVoltou ? kParou : t - (kVoltou - kParou));
+            const auto profX = [](const float s) { return 0.5f + 0.15f * std::sin(s * 2.0f); };
+            constexpr float kProfY = 0.16f;
+            q.pontos.push_back({Marca::Professor, profX(relogio), kProfY});
+            const bool parado = t >= kParou && t < kVoltou;
+
+            // O clock em cima dele: a onda, que fica reta no HLT.
+            if (parado) {
+                Tracar(q, Marca::Efeito, 0.3f, 0.05f, 0.7f, 0.05f);
+                q.rotulos.push_back({"HLT", 0.82f, 0.05f});
+                Retangulo(q, Marca::Apagado, 0.01f, 0.01f, 0.99f, 0.99f);
+            } else {
+                OndaQuadrada(q, 0.3f, 0.7f, 0.05f, 4.0f, 0.04f);
+            }
+
+            // Os tiros em leque, no relogio dele: param onde estao.
+            for (int n = 0; n < 16; ++n) {
+                const float nasce = 0.12f * static_cast<float>(n);
+                if (relogio < nasce) break;
+                const float a = Math::Pi / 2.0f + 0.8f * std::sin(static_cast<float>(n) * 2.3f);
+                const float d = (relogio - nasce) * 0.3f;
+                NoCampo(q, Marca::TiroDoProfessor, profX(nasce) + std::cos(a) * d, kProfY + 0.05f + std::sin(a) * d * kAspecto);
+            }
+
+            q.pontos.push_back({Marca::Aluno, 0.5f + 0.22f * std::sin(Math::TwoPi * t / kCicloDaPrevia), 0.84f});
+            q.legenda = t < kParou ? "a cada 18 s, HLT: o clock para"
+                        : parado   ? "ele e os tiros dele congelam; você não"
+                                   : "por 1,5 s, e o clock volta";
+            return q;
+        }
     }
 
     Quadro Previa(const Id id, const float tempo) {
@@ -858,6 +1793,19 @@ namespace Aprendizados {
             case Id::Guardrails:    return PreviaDosGuardrails(t);
             case Id::Alucinacao:    return PreviaDaAlucinacao(t);
             case Id::Snapshot:      return PreviaDoSnapshot(t);
+            case Id::Select:        return PreviaDoSelect(t);
+            case Id::Indice:        return PreviaDoIndice(t);
+            case Id::Rollback:      return PreviaDoRollback(t);
+            case Id::Distinct:      return PreviaDoDistinct(t);
+            case Id::Limit:         return PreviaDoLimit(t);
+            case Id::FilaCircular:  return PreviaDaFila(t);
+            case Id::Lista:         return PreviaDaLista(t);
+            case Id::Heap:          return PreviaDaHeap(t);
+            case Id::Pilha:         return PreviaDaPilha(t);
+            case Id::Pipeline:      return PreviaDoPipeline(t);
+            case Id::Predicao:      return PreviaDaPredicao(t);
+            case Id::Ecc:           return PreviaDoEcc(t);
+            case Id::Hlt:           return PreviaDoHlt(t);
         }
         return {};
     }
