@@ -50,8 +50,8 @@ namespace Simulacao {
         std::string atividades;       ///< --atividades "virada,podio": com --candidatos, as horas que o aluno ja tem
         bool dificil = false;         ///< --dificil; sem ele, Normal
         bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
-        std::string aprendizados;     ///< --aprendizados "overclock,arvore,arvore": com --semestre, o que o aluno ja
-                                      ///< sabe ao comecar (Aprendizados::DaChave); cada repeticao sobe um nivel.
+        std::string aprendizados;     ///< --aprendizados "overclock,agentes": com --semestre, o que o aluno ja sabe
+                                      ///< ao comecar (Aprendizados::DaChave); uma chave repetida vale uma vez.
                                       ///< "piloto": o que o piloto teria juntado ate a --etapa (Semestre::CadernoDoPiloto)
         int etapa = 0;                ///< --etapa K: com --semestre, direto na prova K, com as de antes aprovadas; o
                                       ///< relatorio sai no fim dela (a medida de uma etapa, requisitos-semestre.md S10)
@@ -70,8 +70,8 @@ namespace Simulacao {
         Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|caca
         bool atira = false;           ///< --atira: atira sempre que pode
         bool emFoco = false;          ///< --em-foco: segura o foco; na dupla, de onde o fio aparece
-        /// --foco-em-ciclos 1.2,0.8: o piloto segura o foco 1,2 s e solta 0,8 s, sem parar - o overclock
-        /// carrega e arranca. Zero: o foco e o do --em-foco.
+        /// --foco-em-ciclos 1.2,0.8: o piloto segura o foco 1,2 s e solta 0,8 s, sem parar. Zero: o foco
+        /// e o do --em-foco.
         float focoSegurado = 0.0f;
         float focoSolto = 0.0f;
         bool poder = false;           ///< --poder: no TCC, o orientador solta o poder quando ele serve

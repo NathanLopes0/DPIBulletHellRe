@@ -124,26 +124,36 @@ o andamento (D5, D7).
   jogo fecha no fim do semestre com a linha `SEMESTRE provas=… aprovadas=… cr=…
   concluido=… trancado=…` (`build-e-testes.md`).
 
-### S3. Os aprendizados: o motor dos poderes do aluno — *feito no passo 3, com três do catálogo*
+### S3. Os aprendizados: o motor dos poderes do aluno — *feito no passo 3; passivo e sem níveis no passo 6*
 
 O coração do modo. O molde vem da INF 216: os poderes do aluno moram dentro do
 chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 
 - **O que é regra** (`Source/Curso/Aprendizados.h`, puro e testado): o catálogo,
-  o caderno do aluno (o que ele aprendeu e em que nível, D9 — os níveis saem no
-  passo 6), o sorteio das cartas de S4 e as contas de cada poder — o clock do *overclock*, os passos da
-  busca, as esperas da VM. O caderno mora no `Semestre::Andamento`, e não no
-  `Player`: ele é do semestre, e a batalha o recebe pronto.
+  o caderno do aluno (o que ele aprendeu: cada um uma vez, inteiro — D9, sem
+  níveis desde o passo 6), as cartas de S4 e as contas de cada poder: o ritmo de
+  quem age de tempos em tempos (`Ritmo`: quando age a primeira vez, de quanto em
+  quanto e por quanto tempo), a recarga que a grade desenha (`Recarga`), o clock
+  do *overclock*, os passos da busca, as esperas da VM, onde voam os agentes,
+  quais tiros a alucinação faz falsos. O caderno mora no `Semestre::Andamento`, e
+  não no `Player`: ele é do semestre, e a batalha o recebe pronto.
 - **Quem joga** (`Source/Scenes/Battle/AprendizadosEmCampo.h`): um colaborador
   da batalha (um `OuvinteDaBatalha`), criado só no semestre e só com o caderno
-  cheio. Ele usa os ganchos que já existiam — o foco (`Player::Focado`), o
-  impulso (`Player::Impulsionar`), a proteção (`Player::Proteger`), o tiro a mais
-  (`Player::DispararExtra`) e as Dúvidas no ar, que ele vira a cada quadro, no
-  molde do Ferreira — e um novo: `Battle::AlunoAcertado` pergunta a ele antes de
-  tirar a nota, e o *snapshot* desfaz o acerto ali. Fora do semestre nada muda:
-  as batalhas da linha de base ficam idênticas.
+  cheio, que passa cada quadro a um objeto por poder, na ordem do caderno. Os
+  poderes moram em `Source/Scenes/Battle/PoderesDoAluno/`, um arquivo cada,
+  criados por `PoderesDoAluno::Criar`; o que eles dividem está em `Campo.h` — a
+  batalha, o aluno, o relógio da luta (que só anda com a luta valendo), a camada
+  de linhas, o carimbo (V5) e os tiros soltos do professor. Os ganchos são os que
+  já existiam — o impulso (`Player::Impulsionar`), a proteção
+  (`Player::Proteger`), o tiro a mais (`Player::DispararExtra`), as Dúvidas no
+  ar, que ele vira a cada quadro, no molde do Ferreira, e `Battle::AlunoAcertado`,
+  que pergunta antes de tirar a nota (o *snapshot* desfaz o acerto ali) — e um
+  novo: o tiro falso (`BossProjectile::DefinirFalso`), que não acerta nem raspa
+  o aluno, e que o piloto não desvia (o da alucinação). Fora do semestre nada
+  muda: as batalhas da linha de base ficam idênticas.
 - Os efeitos são de traço, ponto e texto (V9), numa camada de linhas embaixo dos
-  tiros e do aluno.
+  tiros e do aluno; os agentes são a figura dos agentes do Júlio (a folha dos
+  *tokens*, a mesma do poder dele de orientador).
 - **Ficou para depois**: o Ferreira passar para o mesmo motor. O semestre não
   precisa disso, e a mudança mexeria na prova 7 dele (P1); os sete poderes de lá
   (tiro duplo, leque, escudo, teleguiado, ricochete, gigante e drone) continuam
@@ -156,30 +166,27 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   rastro (`Player::LigarRastro`), o guiar dos agentes (`Poder::Guiar`, na árvore
   de busca) e o raspão (`Raspao.h`, no plantão de dúvidas).
 
-### S4. A escolha: um de três — *feito no passo 3*
+### S4. A escolha: um de três — *feito no passo 3; as cartas da matéria no passo 6*
 
 - A tela (`EscolhaDoAprendizado`), depois do resultado de cada prova aprovada,
-  menos a última: três cartas no molde das do orientador, cada uma com o tipo, o
-  nível que o aluno terá (`NOVO`, `NÍVEL 2`, `NÍVEL 3`), o nome, a matéria e o
+  menos a última: três cartas no molde das do orientador, cada uma com o tipo
+  (tiro, defesa, campo; o *overclock* é movimento), o nome, a matéria e o
   professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
   poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
-  passo, o que ele faz e o que o nível traz. O manche escolhe e o Botão 1 aprende.
-- O sorteio das três (`Aprendizados::Sortear`, puro e testado): primeiro a da
-  matéria que acabou de ser aprovada, quando ela tem um aprendizado fora do
-  máximo (a carta vem com a moldura azul clara e "da matéria em que você
-  passou"); depois as do resto do catálogo, de tipos que ainda não saíram quando
-  der, nunca as do nível máximo. A semente sai da do semestre e da prova
-  (`Semestre::SementeDaEscolha`): o mesmo semestre, as mesmas cartas. Sem carta
-  nenhuma (tudo no máximo), a escolha é pulada.
+  passo, o que ele faz e, em azul claro, a conta dele (`Descricao::conta`: de
+  quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Os
+  aprendizados agem sozinhos na luta, de tempos em tempos." O manche escolhe e o
+  Botão 1 aprende.
+- As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9): as da matéria que
+  acabou de ser aprovada, na ordem do catálogo — tiro, defesa e campo —, menos
+  as que o aluno já tem. Uma matéria que ainda não tem os três oferece os que
+  tem; sem nenhum, a escolha é pulada. Não há sorteio: o mesmo semestre, as
+  mesmas cartas.
 - Escolher é um momento: a carta escolhida pisca, as outras apagam, o carimbo
-  `APRENDIDO!` (ou `NÍVEL 2!`) cai no campo dela, e a tela do semestre vem depois.
+  `APRENDIDO!` cai no campo dela, e a tela do semestre vem depois.
 - **Ficou para depois**: a carta voando até o aluno e o símbolo da matéria
   girando em volta dele (seção 5.1); e o tempo da escolha no gabinete
   (D13) — por enquanto, a ociosidade de sempre encerra o semestre largado ali.
-- **Muda no passo 6** (D8, D9): as três cartas são as da matéria aprovada, na
-  ordem tiro, defesa e campo, e a carta perde a etiqueta do nível (`NOVO`,
-  `NÍVEL 2`) e o carimbo `NÍVEL 2!`. Uma matéria que ainda não tem os três
-  oferece os que tem; sem nenhum, a escolha é pulada, como hoje.
 
 ### S5. O especial do Botão 3 — *descartado*
 
@@ -208,7 +215,7 @@ regras que mudam o campo. Ganchos: o chefe (`Boss`, as fases em `fases.json`) e
 a batalha. A seção 5.4 tem a primeira lista. Feito uma matéria por vez; enquanto
 uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 
-### S8. A tela da luta no semestre — *feito no passo 5; a recarga entra no passo 6*
+### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
 - A grade das seis provas (onde o aluno está), num canto.
 - Os aprendizados, e quando cada um vai agir de novo (a recarga, V6).
@@ -225,19 +232,18 @@ testados):
   semestre — a nota das feitas em verde, a da vez com a moldura dourada e o
   código da matéria, as que vêm apagadas. As do Difícil têm uma orelha vermelha
   no canto, na cor do selo da barra: a forma diz também, e não só a cor (V8).
-- **Embaixo, os aprendizados**, na ordem em que foram aprendidos: os pontos do
-  nível (cheios até o nível, vazios até o 3) na cor do aluno (V2) e o nome
-  curto de cada um (`Descricao::curto`: "árvore", "overclock", "snapshot"). Sem
-  nenhum, o que a prova vale: "Cada prova aprovada vale um aprendizado."
-- Nada nele muda durante a prova: é montado uma vez, no começo da luta. Só
-  desenha: a linha de base do semestre fica idêntica.
-- **Muda no passo 6**: sem níveis (D9), os pontos do nível viram a **recarga**
-  de cada poder — quanto falta para ele agir de novo, ou as Dúvidas que faltam,
-  e aceso enquanto ele age. É o que sobrou do "especial carregando", que saiu
-  com S5.
-- **Ficou para depois**: a linha de baixo com cinco aprendizados diferentes,
-  em que o nome curto tem de caber em menos de 30 px — um símbolo de cada um, no
-  lugar do nome, resolve.
+- **Embaixo, os aprendizados**, na ordem em que foram aprendidos, de três em
+  três por linha (com o quarto, o painel cresce uma linha; cinco é o máximo,
+  antes da sexta prova): a **recarga** de cada um, na cor do aluno (V2, V6), e o
+  nome curto (`Descricao::curto`: "árvore", "overclock", "agentes"). Esperando,
+  a barra enche até ele agir de novo; agindo, ela fica cheia da cor do aluno, e
+  o branco por cima esvazia até o fim da vez (`Aprendizados::Recarga`, que cada
+  poder dá a cada quadro). A árvore, que age sempre, fica acesa; os *guardrails*
+  que caem antes da hora voltam a encher dali. É o que sobrou do "especial
+  carregando", que saiu com S5. Sem nenhum aprendizado, o que a prova vale:
+  "Cada prova aprovada vale um aprendizado."
+- As células e os nomes são montados uma vez, no começo da luta; a recarga
+  anda a cada quadro. Só desenha: a medida de cada luta não muda por ela.
 
 ### S9. O registro e o placar
 
@@ -250,20 +256,22 @@ testados):
 - Menções do semestre (as de sempre, ou novas: terminar o semestre, terminar sem
   reprovar, terminar com um aprendizado só...).
 
-### S10. Medir — *feito no passo 4*
+### S10. Medir — *feito no passo 4; o piloto em rodízio no passo 6*
 
 - `Simulacao`: `--semestre` (o semestre inteiro numa linha de comando, com a
-  semente presa), `--aprendizados "overclock,arvore,arvore"` (o caderno com que
-  o aluno começa) e `--etapa K` (direto na prova K, com as de antes aprovadas,
-  raspando, e a escolha de cada uma já feita). `--aprendizados piloto` é o
-  caderno que o piloto teria juntado até ali (`Semestre::CadernoDoPiloto`).
-- **A regra fixa do piloto**: em cada escolha, a primeira carta — a da matéria
-  em que ele acabou de passar, quando ela tem uma. Com o *overclock*, ele segura
-  o foco até o clock encher (`Overclock::kCargaCheia`) e solta por 0,6 s
-  (`Semestre::kFocoSoltoDoPiloto`), de novo e de novo (`Game::FocoDoPiloto`); no
-  resto é o piloto de sempre (`segue`, atirando). Ele não escolhe bem: escolhe
-  sempre do mesmo jeito, e é isso que deixa a medida comparável de um passo para
-  o outro.
+  semente presa), `--aprendizados "overclock,arvore"` (o caderno com que o aluno
+  começa; uma chave repetida vale uma vez) e `--etapa K` (direto na prova K, com
+  as de antes aprovadas, raspando, e a escolha de cada uma já feita).
+  `--aprendizados piloto` é o caderno que o piloto teria juntado até ali
+  (`Semestre::CadernoDoPiloto`).
+- **A regra fixa do piloto**: em cada escolha, a carta do rodízio
+  (`Semestre::CartaDoPiloto`), pela etapa — a primeira na 1ª, a segunda na 2ª, a
+  terceira na 3ª, a primeira de novo na 4ª e a segunda na 5ª; com menos cartas, a
+  última que houver. Com as cartas na ordem tiro, defesa e campo, a linha de base
+  exercita os três tipos. Como os poderes são passivos, ele não faz nada de
+  diferente por causa deles: é o piloto de sempre (`segue`, atirando). Ele não
+  escolhe bem: escolhe sempre do mesmo jeito, e é isso que deixa a medida
+  comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
   seis etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
   piloto — 22 lutas —, comparadas quadro a quadro com as gravadas em
@@ -279,11 +287,6 @@ testados):
   de uma etapa não mexe na das outras. O caderno de cada etapa só depende do
   plano e da semente, e não das notas de antes.
 - Entra cedo (logo depois de S3), para medir cada coisa que entra.
-- **Muda no passo 6**: com as três cartas da mesma matéria, "a primeira" seria
-  sempre a de tiro. O piloto passa a escolher em rodízio, pela etapa: tiro na
-  1ª, defesa na 2ª, campo na 3ª, tiro na 4ª, defesa na 5ª — a linha de base
-  exercita os três tipos. E o *overclock* deixa de pedir o foco
-  (`Game::FocoDoPiloto` sai).
 
 ### S11. A dupla — *depois*
 
@@ -374,7 +377,7 @@ divisão e conquista, o *observer* e o *snapshot*) e a regressão vem da reserva
 agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
 são novos, e nove deles são a versão passiva de um poder de orientador.
 
-#### INF 420 · Júlio · Inteligência Artificial (passo 6)
+#### INF 420 · Júlio · Inteligência Artificial (feito no passo 6)
 
 - **agentes** (tiro). *Joga*: a cada 12 s, dois agentes nascem do lado do
   aluno e voam com ele por 6 s. Cada um decide sozinho: mira no professor e
@@ -385,7 +388,8 @@ são novos, e nove deles são a versão passiva de um poder de orientador.
   do aluno por 5 s e barram até três tiros: o tiro que encosta neles some.
   Barrados os três, eles caem antes da hora. *Se vê*: uma grade de proteção de
   estrada (a faixa com os postes) em volta do aluno; o trecho que barra acende,
-  sai o carimbo `bloqueado`, e um dos três pontos do contador apaga.
+  sai o carimbo `bloqueado`, e um dos três olhos-de-gato do contador — os
+  refletores âmbar no alto da faixa — apaga.
 - **alucinação** (campo). *Joga*: a cada 12 s, por 2,5 s, o professor alucina:
   um em cada três tiros dele vira falso e passa pelo aluno sem acertar. Os que
   nascem nesse tempo também. *Se vê*: o tiro falso treme e se desdobra em duas
@@ -749,3 +753,53 @@ O que ela diz:
   de 80, e o sem continua reprovando.
 - Ela mede um piloto que escolhe sempre do mesmo jeito, em duas sementes: é a
   régua para comparar um passo com o outro, e não a nota de um aluno de verdade.
+
+### 7.2 A conta de P4 no passo 6
+
+Gravada em 13/12/2026, com o motor dos passivos: as cartas são as da matéria
+aprovada, e por enquanto só quatro matérias têm poderes — a INF 213 (a árvore),
+a INF 250 (o *overclock*), a INF 420 (agentes, *guardrails* e alucinação) e a
+INF 451 (o *snapshot*). O piloto escolhe pelo rodízio (S10). Ainda sem agravante
+nenhum (S7).
+
+| Semente | Etapa | Matéria | Nível | Sem | Com | Diferença | Acertos sofridos (sem/com) | O caderno |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | INF 213 | Normal | 74,3 | 74,3 | 0 | 12/12 | — |
+| 1 | 2 | INF 332 | Normal | 74,8 | 76,4 | +1,7 | 15/15 | árvore |
+| 1 | 3 | INF 321 | Normal | 82,0 | 80,7 | −1,3 | 10/14 | árvore |
+| 1 | 4 | INF 110 | Difícil +1 | 29,0! | 69,5 | +40,5 | 33/38 | árvore |
+| 1 | 5 | INF 425 | Difícil +2 | 70,1 | 0,0! | −70,1 | 26/25 | árvore |
+| 1 | 6 | INF 491 | Difícil +3 | 0,0! | 0,0! | 0 | 11/22 | árvore |
+| 7 | 1 | INF 220 | Normal | 87,0 | 87,0 | 0 | 9/9 | — |
+| 7 | 2 | INF 332 | Normal | 83,0 | 83,0 | 0 | 15/15 | — |
+| 7 | 3 | INF 250 | Normal | 78,2 | 78,2 | 0 | 16/16 | — |
+| 7 | 4 | INF 420 | Difícil +1 | 37,3! | 78,9 | +41,5 | 31/38 | overclock |
+| 7 | 5 | INF 425 | Difícil +2 | 0,0! | 60,9 | +60,9 | 19/32 | overclock, agentes |
+| 7 | 6 | INF 429 | Difícil +3 | 0,0! | 0,0! | 0 | 14/18 | overclock, agentes |
+
+O que ela diz:
+
+- **As lutas sem aprendizado não mudaram**: as doze são as do passo 4, quadro a
+  quadro. O motor novo não mexe na luta de quem não aprendeu nada.
+- **O caderno ficou menor**: com as cartas da própria matéria, só passar numa
+  das quatro que têm poderes dá aprendizado. Na semente 1, só a INF 213 dá (a
+  árvore); na 7, só a INF 250 (o *overclock*) e a INF 420 (os agentes). O resto
+  vem com o catálogo (passos 7 a 9).
+- **Um aprendizado só já pesa onde a prova aperta**: a árvore leva a INF 110 de
+  29,0 a 69,5; o *overclock*, a INF 420 de 37,3 a 78,9; e o *overclock* com os
+  agentes, a INF 425 da semente 7 de 0 a 60,9.
+- **A árvore sozinha zera a INF 425 da semente 1** (de 70,1 a 0). Ela está na
+  frente até o quadro 1440 de luta (56,9 contra 48,5) — a busca acerta mais —, e
+  por isso o professor chega antes às fases do fim, em que o piloto que segue
+  apanha mais. A luta sem nada também quase zerou ali (13,2 no quadro 2640) e se
+  recuperou. É a fragilidade de medir com uma luta só, e não um defeito da
+  árvore; fica para conferir quando a medida tiver mais sementes.
+- **A sexta etapa segue zerando**, com ou sem: as optativas (INF 491 e INF 429)
+  pedem o piloto `esquiva` (`build-e-testes.md`, o perfil das optativas).
+- **Os *guardrails* e a alucinação não entram na tabela**: a INF 420 cai sempre
+  na quarta etapa, e ali o rodízio pega a primeira carta, os agentes. Medidos à
+  parte, na mesma prova (semente 7, etapa 4; sem nada, 37,3!), cada um sozinho:
+  alucinação 72,3, agentes 62,5 e *guardrails* 56,5! — o único que ainda
+  reprova —; os três juntos, 66,8. Com qualquer um, o aluno acerta mais (492 a
+  498 acertos dados, contra 356 sem nada) e a luta chega às fases mais duras,
+  em que ele apanha mais (de 32 a 40 acertos sofridos, contra 31).

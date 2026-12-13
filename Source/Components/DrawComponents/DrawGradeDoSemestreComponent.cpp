@@ -5,6 +5,7 @@
 #include "DrawGradeDoSemestreComponent.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 #include "../../Actors/Actor.h"
@@ -56,9 +57,9 @@ DrawGradeDoSemestreComponent::DrawGradeDoSemestreComponent(Actor* owner, const i
     : DrawComponent(owner, drawOrder) {
 }
 
-void DrawGradeDoSemestreComponent::Definir(std::vector<QuadroDoSemestre::Celula> celulas, std::vector<int> niveis) {
+void DrawGradeDoSemestreComponent::Definir(std::vector<QuadroDoSemestre::Celula> celulas, const int aprendizados) {
     mCelulas = std::move(celulas);
-    mNiveis = std::move(niveis);
+    mAprendizados = std::max(0, aprendizados);
 }
 
 float DrawGradeDoSemestreComponent::LarguraDaCelula(const int n) {
@@ -73,16 +74,17 @@ Vector2 DrawGradeDoSemestreComponent::MeioDaCelula(const int k, const int n) {
 }
 
 float DrawGradeDoSemestreComponent::LarguraDaAnotacao(const int n) {
-    return n <= 0 ? 0.0f : (kLargura - 2.0f * kMargem) / static_cast<float>(n);
+    return n <= 0 ? 0.0f : (kLargura - 2.0f * kMargem) / static_cast<float>(std::min(n, kPorLinha));
 }
 
 Vector2 DrawGradeDoSemestreComponent::ComecoDaAnotacao(const int k, const int n) {
-    return Vector2(kMargem + 4.0f + static_cast<float>(k) * LarguraDaAnotacao(n), kMeioDosAprendizados);
+    return Vector2(kMargem + 4.0f + static_cast<float>(k % kPorLinha) * LarguraDaAnotacao(n),
+                   kMeioDosAprendizados + static_cast<float>(k / kPorLinha) * kEntreLinhas);
 }
 
-float DrawGradeDoSemestreComponent::LarguraDosPontos() {
-    return static_cast<float>(Aprendizados::kNivelMaximo) * kPonto +
-           static_cast<float>(Aprendizados::kNivelMaximo - 1) * kEntrePontos;
+float DrawGradeDoSemestreComponent::Altura(const int n) {
+    const int linhas = std::max(1, (n + kPorLinha - 1) / kPorLinha);
+    return kAltura + static_cast<float>(linhas - 1) * kEntreLinhas;
 }
 
 void DrawGradeDoSemestreComponent::Draw(SDL_Renderer* renderer) {
@@ -90,9 +92,10 @@ void DrawGradeDoSemestreComponent::Draw(SDL_Renderer* renderer) {
     const Misturando misturando(renderer);
 
     const Vector2 meio = mOwner->GetPosition();
-    const Vector2 canto = meio - Vector2(kLargura / 2.0f, kAltura / 2.0f);
+    const float altura = Altura(mAprendizados);
+    const Vector2 canto = meio - Vector2(kLargura / 2.0f, altura / 2.0f);
     const int x = static_cast<int>(canto.x), y = static_cast<int>(canto.y);
-    const int w = static_cast<int>(kLargura), h = static_cast<int>(kAltura);
+    const int w = static_cast<int>(kLargura), h = static_cast<int>(altura);
 
     // 1. O painel, com a sombra do placar da fase.
     CaixaLisa(renderer, x + 3, y + 4, w, h, 6, kSombra);
@@ -119,21 +122,23 @@ void DrawGradeDoSemestreComponent::Draw(SDL_Renderer* renderer) {
         }
     }
 
-    // 3. O nivel de cada aprendizado: pontos cheios ate o nivel, vazios ate o maximo.
-    const int quantos = static_cast<int>(mNiveis.size());
-    const int lado = static_cast<int>(kPonto);
-    for (int k = 0; k < quantos; ++k) {
-        const Vector2 o = canto + ComecoDaAnotacao(k, quantos);
-        for (int p = 0; p < Aprendizados::kNivelMaximo; ++p) {
-            const int px = static_cast<int>(o.x + static_cast<float>(p) * (kPonto + kEntrePontos));
-            const int py = static_cast<int>(o.y) - lado / 2;
-            if (p < mNiveis[static_cast<size_t>(k)]) {
-                CaixaLisa(renderer, px, py, lado, lado, 1, CorDoAluno(255));
-            } else {
-                Cor(renderer, CorDoAluno(110));
-                const SDL_Rect r{px, py, lado, lado};
-                SDL_RenderDrawRect(renderer, &r);
-            }
+    // 3. A recarga de cada aprendizado (V6): esperando, a barra enche na cor do aluno ate ele agir
+    // de novo; agindo, ela fica acesa - cheia da cor dele - e o branco por cima esvazia com a vez.
+    const int bw = static_cast<int>(kLarguraDaRecarga), bh = static_cast<int>(kAlturaDaRecarga);
+    for (int k = 0; k < mAprendizados; ++k) {
+        const Vector2 o = canto + ComecoDaAnotacao(k, mAprendizados);
+        const int bx = static_cast<int>(o.x), by = static_cast<int>(o.y) - bh / 2;
+        const Aprendizados::Recarga r =
+            static_cast<size_t>(k) < mRecargas.size() ? mRecargas[static_cast<size_t>(k)] : Aprendizados::Recarga{};
+        const int cheia = static_cast<int>(std::lround(std::clamp(r.cheia, 0.0f, 1.0f) * static_cast<float>(bw - 2)));
+        if (r.agindo) {
+            CaixaLisa(renderer, bx, by, bw, bh, 1, CorDoAluno(255));
+            if (cheia > 0) CaixaLisa(renderer, bx + 1, by + 1, cheia, bh - 2, 0, SDL_Color{255, 255, 255, 235});
+            continue;
         }
+        Cor(renderer, CorDoAluno(110));
+        const SDL_Rect contorno{bx, by, bw, bh};
+        SDL_RenderDrawRect(renderer, &contorno);
+        if (cheia > 0) CaixaLisa(renderer, bx + 1, by + 1, cheia, bh - 2, 0, CorDoAluno(210));
     }
 }

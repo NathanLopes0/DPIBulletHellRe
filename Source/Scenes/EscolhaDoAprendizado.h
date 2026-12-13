@@ -21,11 +21,11 @@ class DrawCaixaComponent;
 class DrawLinhasComponent;
 class DrawTextComponent;
 
-/// A escolha do Modo Semestre depois de cada prova aprovada (requisitos-semestre.md, S4): tres
-/// cartas de aprendizado (Aprendizados::Sortear), cada uma com o tipo, o nome, a materia de onde
-/// vem, o nivel que o aluno tera e o poder funcionando num campo em miniatura (Aprendizados::Previa),
-/// no molde das cartas do orientador. O manche escolhe e o Botao 1 aprende; depois, a tela do
-/// semestre.
+/// A escolha do Modo Semestre depois de cada prova aprovada (requisitos-semestre.md, S4): as cartas
+/// dos aprendizados da materia em que o aluno passou (Aprendizados::Cartas) - a de tiro, a de defesa
+/// e a de campo -, cada uma com o tipo, o nome, o poder funcionando num campo em miniatura
+/// (Aprendizados::Previa) e as contas dele, no molde das cartas do orientador. O manche escolhe e o
+/// Botao 1 aprende; depois, a tela do semestre.
 class EscolhaDoAprendizado : public Scene {
 public:
     explicit EscolhaDoAprendizado(Game* game);
@@ -37,13 +37,14 @@ public:
 
     /// Quanto a carta escolhida fica em destaque antes da tela do semestre (s).
     static constexpr float kAnuncio = 1.4f;
-    /// Na simulacao com piloto, a primeira carta e escolhida sozinha depois disto (s).
+    /// Na simulacao com piloto, a carta do rodizio (Semestre::CartaDoPiloto) e escolhida sozinha
+    /// depois disto (s).
     static constexpr float kEsperaNaSimulacao = 1.5f;
 
 private:
     /// Uma carta na tela: o que ela oferece e o que a desenha.
     struct CartaNaTela {
-        Aprendizados::Carta carta;
+        Aprendizados::Id id = Aprendizados::Id::Overclock;
         Vector2 centro;
         DrawCaixaComponent* caixa = nullptr;
         /// O campo em miniatura: o canto de cima, a esquerda, e as linhas da previa.
@@ -74,7 +75,7 @@ private:
     int mCursor = 0;
     DrawCaixaComponent* mMolduraDoCursor = nullptr;
     DrawTextComponent* mEstado = nullptr;
-    /// "APRENDIDO!" ou "NÍVEL 2!", carimbado no campo da carta escolhida.
+    /// "APRENDIDO!", carimbado no campo da carta escolhida.
     DrawTextComponent* mCarimbo = nullptr;
 
     float mTempo = 0.0f;
@@ -96,11 +97,10 @@ private:
     static constexpr float kEtiquetasEm = 24.0f;
     static constexpr float kNomeEm = 66.0f;
     static constexpr float kMateriaEm = 100.0f;
-    static constexpr float kDaProvaEm = 126.0f;
     static constexpr float kPreviaEm = 236.0f;   ///< o meio do campo em miniatura
     static constexpr float kLegendaEm = 346.0f;
     static constexpr float kLinhaEm = 392.0f;
-    static constexpr float kNivelEm = 456.0f;
+    static constexpr float kContaEm = 456.0f;
     /// O campo em miniatura: o professor em cima e o aluno embaixo, como na batalha.
     static constexpr float kPreviaLargura = 244.0f;
     static constexpr float kPreviaAltura = 176.0f;

@@ -123,8 +123,7 @@ public:
     /// O semestre em curso (ou acabado, ate SairDoSemestre), ou nulo fora dele.
     [[nodiscard]] const Semestre::Andamento* SemestreEmCurso() const { return mSemestre ? &*mSemestre : nullptr; }
     [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
-    /// Se o piloto da simulacao segura o foco agora: o da linha de comando (Simulacao::FocoDoPiloto) ou,
-    /// no semestre, com o overclock aprendido, o ciclo que o usa (Semestre::kFocoSoltoDoPiloto).
+    /// Se o piloto da simulacao segura o foco agora: o da linha de comando (Simulacao::FocoDoPiloto).
     [[nodiscard]] bool FocoDoPiloto() const;
     /// A semente da batalha da prova da vez (Semestre::SementeDaProva).
     [[nodiscard]] std::uint32_t SementeDaProvaDoSemestre() const;
@@ -133,13 +132,13 @@ public:
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
     /// para a ficha (D11).
     void RegistrarNotaDoSemestre(float nota);
-    /// As cartas da escolha pendente (Aprendizados::Sortear), sorteadas pela semente do semestre e
-    /// pela prova; nenhuma sem escolha pendente.
-    [[nodiscard]] std::vector<Aprendizados::Carta> CartasDoSemestre() const;
+    /// As cartas da escolha pendente (Aprendizados::Cartas): os aprendizados da materia em que o aluno
+    /// acabou de passar; nenhuma sem escolha pendente.
+    [[nodiscard]] std::vector<Aprendizados::Id> CartasDoSemestre() const;
     /// O aluno aprendeu 'id' na escolha pendente (Semestre::Andamento::Escolher).
     void AprenderNoSemestre(Aprendizados::Id id);
     /// Depois do resultado de uma prova: a escolha do aprendizado, se ha uma e carta para ela (sem
-    /// carta, tudo no nivel maximo, ela e pulada); senao, a tela do semestre.
+    /// carta - a materia ainda nao tem aprendizado -, ela e pulada); senao, a tela do semestre.
     void SeguirNoSemestre();
     /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
     void TrancarSemestre();

@@ -31,8 +31,8 @@ namespace {
         const Vector2 eu = aluno.GetPosition();
         for (const auto& p : gerente->GetBossProjectiles()) {
             if (!p || p->GetState() != ActorState::Active) continue;
-            // O que nao machuca: o enfeite, o abrigo e o tiro da classe do aluno.
-            if (p->Enfeite() || p->Abrigo()) continue;
+            // O que nao machuca: o enfeite, o abrigo, o tiro falso da alucinacao e o da classe do aluno.
+            if (p->Enfeite() || p->Abrigo() || p->Falso()) continue;
             if (p->Classe() >= 0 && p->Classe() == aluno.Classe()) continue;
             const Vector2 onde = p->GetPosition();
             if ((onde - eu).Length() > Simulacao::kAlcanceDoOlhar) continue;

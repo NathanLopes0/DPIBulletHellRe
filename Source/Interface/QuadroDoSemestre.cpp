@@ -38,7 +38,7 @@ std::vector<Celula> Grade(const Semestre::Andamento& a, const Materias::Lista& m
 
 std::vector<Anotacao> Anotacoes(const Aprendizados::Caderno& caderno) {
     std::vector<Anotacao> anotacoes;
-    for (const auto& [id, nivel] : caderno.Itens()) anotacoes.push_back({Aprendizados::Da(id).curto, nivel});
+    for (const Aprendizados::Id id : caderno.Itens()) anotacoes.push_back({Aprendizados::Da(id).curto, id});
     return anotacoes;
 }
 
@@ -46,17 +46,12 @@ std::string Caderno(const Aprendizados::Caderno& caderno) {
     if (caderno.Vazio()) return "Cada prova aprovada vale um aprendizado.";
     std::string linha = "Aprendizados: ";
     bool primeiro = true;
-    for (const auto& [id, nivel] : caderno.Itens()) {
+    for (const Aprendizados::Id id : caderno.Itens()) {
         if (!primeiro) linha += ", ";
         primeiro = false;
         linha += Aprendizados::Da(id).nome;
-        if (nivel > 1) linha += " (nível " + std::to_string(nivel) + ")";
     }
     return linha + ".";
-}
-
-std::string NivelDaCarta(const int nivel) {
-    return nivel <= 1 ? "NOVO" : "NÍVEL " + std::to_string(nivel);
 }
 
 std::string Aprovacoes(const int n) {

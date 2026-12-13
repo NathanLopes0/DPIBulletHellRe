@@ -6,6 +6,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../Scene.h"
@@ -58,14 +59,14 @@ GradeDoSemestre::GradeDoSemestre(Scene& cena, Font* fonte, const float direita, 
     const std::vector<QuadroDoSemestre::Anotacao> anotacoes = QuadroDoSemestre::Anotacoes(andamento.Caderno());
 
     // Espelhada do placar da fase: antes do trilho da direita, na mesma altura.
-    const Vector2 meio(direita - kMargem + 4.0f - Desenho::kLargura / 2.0f, kMargem + Desenho::kAltura / 2.0f);
-    const Vector2 canto = meio - Vector2(Desenho::kLargura / 2.0f, Desenho::kAltura / 2.0f);
+    const float altura = Desenho::Altura(static_cast<int>(anotacoes.size()));
+    const Vector2 meio(direita - kMargem + 4.0f - Desenho::kLargura / 2.0f, kMargem + altura / 2.0f);
+    const Vector2 canto = meio - Vector2(Desenho::kLargura / 2.0f, altura / 2.0f);
 
-    std::vector<int> niveis;
-    for (const QuadroDoSemestre::Anotacao& a : anotacoes) niveis.push_back(a.nivel);
     auto painel = std::make_unique<Actor>(&cena);
     painel->SetPosition(meio);
-    painel->AddComponent<Desenho>(kOrdem)->Definir(grade, niveis);
+    mDesenho = painel->AddComponent<Desenho>(kOrdem);
+    mDesenho->Definir(grade, static_cast<int>(anotacoes.size()));
     cena.AddActor(std::move(painel));
 
     // As provas: a nota das feitas, a materia da vez e das que vem.
@@ -80,7 +81,7 @@ GradeDoSemestre::GradeDoSemestre(Scene& cena, Font* fonte, const float direita, 
         t->SetColor(CorDoTexto(c.estado));
     }
 
-    // Os aprendizados, depois dos pontos do nivel; sem nenhum, o que a prova vale.
+    // Os aprendizados, depois da barra da recarga; sem nenhum, o que a prova vale.
     if (anotacoes.empty()) {
         CriarTexto(cena, fonte, QuadroDoSemestre::Caderno(andamento.Caderno()),
                    canto + Vector2(Desenho::kLargura / 2.0f, Desenho::kMeioDosAprendizados), kTamanhoDoAviso,
@@ -90,7 +91,7 @@ GradeDoSemestre::GradeDoSemestre(Scene& cena, Font* fonte, const float direita, 
     }
     const int quantas = static_cast<int>(anotacoes.size());
     const float fatia = Desenho::LarguraDaAnotacao(quantas);
-    const float depoisDosPontos = Desenho::LarguraDosPontos() + 6.0f;
+    const float depoisDosPontos = Desenho::LarguraDaRecarga() + 6.0f;
     for (int k = 0; k < quantas; ++k) {
         const Vector2 comeco = canto + Desenho::ComecoDaAnotacao(k, quantas);
         const float caixa = fatia - depoisDosPontos - 6.0f;
@@ -100,4 +101,8 @@ GradeDoSemestre::GradeDoSemestre(Scene& cena, Font* fonte, const float direita, 
         t->SetAEsquerda(true);
         t->SetColor(CorDoAprendizado());
     }
+}
+
+void GradeDoSemestre::Recarregar(std::vector<Aprendizados::Recarga> recargas) {
+    if (mDesenho) mDesenho->Recarregar(std::move(recargas));
 }

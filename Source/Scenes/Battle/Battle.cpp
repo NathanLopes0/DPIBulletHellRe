@@ -536,6 +536,8 @@ void Battle::OnUpdate(float deltaTime) {
 
     if (mAvisoDeFaseLimpa > 0.0f) mAvisoDeFaseLimpa -= deltaTime;
     Avisar([&](OuvinteDaBatalha& o) { o.AoFimDoQuadro(*this); });
+    // No semestre, a recarga de cada aprendizado na grade do canto (requisitos-semestre.md, S8).
+    if (mGradeDoSemestre && mAprendizados) mGradeDoSemestre->Recarregar(mAprendizados->Recargas());
 
     // Se a nota cair a 0, termina a fase.
     if (mConta.Valor() <= 0 && !mGame->ConfiguracaoDaSimulacao().imortal) {

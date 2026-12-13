@@ -1,0 +1,130 @@
+//
+// Os aprendizados do semestre valendo na luta: o que os poderes do aluno dividem, e o molde de cada um.
+//
+
+#pragma once
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <SDL_pixels.h>
+
+#include "../../../Curso/Aprendizados.h"
+#include "../../../Motor/Math.h"
+
+class Battle;
+class Boss;
+class BossProjectile;
+class DrawLinhasComponent;
+class DrawTextComponent;
+class Player;
+
+/// Cada aprendizado do caderno, valendo na luta (requisitos-semestre.md, S3 e secao 5): um Poder por
+/// aprendizado, todos com o mesmo Campo. O AprendizadosEmCampo os cria e chama a cada quadro.
+namespace PoderesDoAluno {
+
+    /// O que os poderes do aluno dividem na luta: a batalha, o aluno, a camada de linhas dos efeitos
+    /// (por baixo das Duvidas e dos tiros do professor - nada esconde o perigo, V4) e o relogio da
+    /// luta valendo, o dos ritmos (Aprendizados::Ritmo).
+    class Campo {
+    public:
+        Campo(Battle& batalha, Player& aluno, int ordem);
+
+        Battle& batalha;
+        Player& aluno;
+
+        [[nodiscard]] DrawLinhasComponent& Linhas() const { return *mLinhas; }
+        /// A ordem de desenho das linhas: as figuras dos poderes vao logo acima dela.
+        [[nodiscard]] int Ordem() const { return mOrdem; }
+        /// Os segundos de luta valendo: so andam fora da pausa, do carregamento e do fim.
+        [[nodiscard]] float Relogio() const { return mRelogio; }
+        void Andar(float deltaTime) { mRelogio += deltaTime; }
+
+        /// O centro do aluno: o do colisor.
+        [[nodiscard]] Vector2 Centro() const;
+        /// A cor dos efeitos: a do aluno (V2).
+        [[nodiscard]] static SDL_Color Cor(Uint8 alfa = 255);
+        /// Um texto do poder, escondido ate ele o usar.
+        [[nodiscard]] DrawTextComponent* Texto(int tamanho, int largura) const;
+        /// Os tiros soltos do professor - ativos, fora de posto, que nao sao enfeite nem abrigo -, e
+        /// sem os falsos da alucinacao.
+        [[nodiscard]] std::vector<BossProjectile*> TirosSoltos() const;
+        /// O corpo do professor mais perto de 'onde', se ha algum.
+        [[nodiscard]] Boss* ProfessorMaisPerto(Vector2 onde) const;
+        void Tocar(const std::string& som, int volume = -1) const;
+
+        /// O snapshot diz onde esta o titulo da janela da VM, e se ela esta restaurando: o mostrador
+        /// do overclock nao fica por cima de um nem aparece na outra.
+        std::optional<Vector2> tituloDaVm;
+        bool restaurando = false;
+
+    private:
+        DrawLinhasComponent* mLinhas = nullptr;
+        int mOrdem = 0;
+        float mRelogio = 0.0f;
+    };
+
+    /// O carimbo do momento (V5): quando o poder age, um texto curto na lingua do conceito pula e
+    /// some em menos de um segundo. Um por poder.
+    class Carimbo {
+    public:
+        explicit Carimbo(const Campo& campo);
+        void Bater(const std::string& texto, Vector2 onde, SDL_Color cor);
+        void Andar(float deltaTime);
+        static constexpr float kVida = 0.8f;
+
+    private:
+        DrawTextComponent* mTexto = nullptr;
+        float mIdade = -1.0f;
+        Vector2 mOnde;
+    };
+
+    /// Um aprendizado valendo na luta.
+    class Poder {
+    public:
+        virtual ~Poder() = default;
+        /// A cada quadro de luta valendo, antes das colisoes.
+        virtual void Atualizar(Campo& campo, float deltaTime) = 0;
+        /// Logo antes das colisoes do quadro: o que barra tiro barra aqui, antes de ele acertar.
+        virtual void AntesDasColisoes(Campo& /*campo*/) {}
+        /// No fim do quadro, nas linhas do campo.
+        virtual void Desenhar(Campo& campo) = 0;
+        /// O acerto que viria no aluno (Battle::AlunoAcertado): devolve se o desfez.
+        virtual bool DesfazerOAcerto(Campo& /*campo*/) { return false; }
+        /// O aluno foi acertado de verdade.
+        virtual void AoSerAcertado(Campo& /*campo*/) {}
+        /// A barra dele na grade do canto (S8, V6).
+        [[nodiscard]] virtual Aprendizados::Recarga Recarga(const Campo& campo) const = 0;
+    };
+
+    /// O poder do aprendizado 'id'.
+    std::unique_ptr<Poder> Criar(Aprendizados::Id id, Campo& campo);
+
+    // Um por aprendizado, cada um no seu arquivo.
+    std::unique_ptr<Poder> CriarArvoreDeBusca(Campo& campo);
+    std::unique_ptr<Poder> CriarOverclock(Campo& campo);
+    std::unique_ptr<Poder> CriarAgentes(Campo& campo);
+    std::unique_ptr<Poder> CriarGuardrails(Campo& campo);
+    std::unique_ptr<Poder> CriarAlucinacao(Campo& campo);
+    std::unique_ptr<Poder> CriarSnapshot(Campo& campo);
+
+    // ---- Os tracos que os poderes dividem ----
+
+    /// A cor com o alfa vezes 'alfa' (0 a 1).
+    SDL_Color ComAlfa(SDL_Color c, float alfa);
+    Vector3 ParaVector3(const SDL_Color& c);
+    void Circulo(DrawLinhasComponent& l, Vector2 centro, float raio, SDL_Color cor, int lados = 16);
+    void Retangulo(DrawLinhasComponent& l, Vector2 de, Vector2 ate, SDL_Color cor);
+    /// A onda quadrada de 'x0' a 'x1' em volta de 'y': cada meio periodo com 'meio' px, andando com
+    /// 'fase' (px).
+    void OndaQuadrada(DrawLinhasComponent& l, float x0, float x1, float y, float meio, float altura, float fase,
+                      SDL_Color cor);
+    /// O aluno em contorno: a cabeca e os ombros, para a janela da VM.
+    void Contorno(DrawLinhasComponent& l, Vector2 c, SDL_Color cor);
+
+    /// O branco do que esquenta e do texto, e o verde de quem restaura (o da aprovada).
+    constexpr SDL_Color kBranco{255, 255, 255, 255};
+    constexpr SDL_Color kVerde{130, 215, 150, 255};
+}

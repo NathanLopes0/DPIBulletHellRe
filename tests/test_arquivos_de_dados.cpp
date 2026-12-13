@@ -207,7 +207,7 @@ TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {
                                     [&d](const auto& x) { return x.codigo == d.materia; });
         REQUIRE(m != materias.materias.end());
         const int indice = static_cast<int>(m - materias.materias.begin());
-        // A carta da materia (a primeira da escolha, D8) so sai se o semestre pode sortea-la.
+        // As cartas da materia (D8) so saem se o semestre pode sortea-la.
         const bool noSemestre = std::any_of(r.grupos.begin(), r.grupos.end(), [indice](const auto& g) {
             return std::find(g.materias.begin(), g.materias.end(), indice) != g.materias.end();
         });

@@ -1264,7 +1264,7 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     const int etapa = std::clamp(mSimulacao.etapa, 0, static_cast<int>(provas.size()));
     Aprendizados::Caderno caderno;
     if (mSimulacao.aprendizados == "piloto") {
-        caderno = Semestre::CadernoDoPiloto(codigos, semente, std::max(0, etapa - 1));
+        caderno = Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1));
     } else {
         std::vector<std::string> desconhecidas;
         caderno = Aprendizados::LerChaves(mSimulacao.aprendizados, &desconhecidas);
@@ -1301,12 +1301,6 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
 }
 
 bool Game::FocoDoPiloto() const {
-    // O piloto que aprendeu o overclock o usa, com a regra fixa (S10): segura o foco ate o clock encher e
-    // solta. O foco pedido na linha de comando manda; fora do semestre, e so ele.
-    if (!mSimulacao.FocoPedido() && mSemestre && mSemestre->Caderno().Nivel(Aprendizados::Id::Overclock) > 0) {
-        return Simulacao::NoCicloDoFoco(mQuadro, mSimulacao.passo, Aprendizados::Overclock::kCargaCheia,
-                                        Semestre::kFocoSoltoDoPiloto);
-    }
     return mSimulacao.FocoDoPiloto(mQuadro);
 }
 
@@ -1336,18 +1330,17 @@ void Game::RegistrarNotaDoSemestre(const float nota) {
     SairSeOSemestreAcabou();
 }
 
-std::vector<Aprendizados::Carta> Game::CartasDoSemestre() const {
+std::vector<Aprendizados::Id> Game::CartasDoSemestre() const {
     if (!mSemestre || !mSemestre->EscolhaPendente()) return {};
     const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
     const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
-    return Aprendizados::Sortear(mSemestre->Caderno(), codigo,
-                                 Semestre::SementeDaEscolha(mSementeDoSemestre, mSemestre->Feitas() - 1));
+    return Aprendizados::Cartas(mSemestre->Caderno(), codigo);
 }
 
 void Game::AprenderNoSemestre(const Aprendizados::Id id) {
     if (!mSemestre || !mSemestre->EscolhaPendente()) return;
     mSemestre->Escolher(id);
-    SDL_Log("SEMESTRE: aprendeu %s (nivel %d)", Aprendizados::Da(id).chave.c_str(), mSemestre->Caderno().Nivel(id));
+    SDL_Log("SEMESTRE: aprendeu %s", Aprendizados::Da(id).chave.c_str());
 }
 
 void Game::SeguirNoSemestre() {
@@ -1356,7 +1349,7 @@ void Game::SeguirNoSemestre() {
             RequestSceneChange(Scene::SceneType::Aprendizado);
             return;
         }
-        // Tudo no nivel maximo: nao ha o que escolher, e o semestre segue.
+        // A materia ainda nao tem aprendizado: nao ha o que escolher, e o semestre segue.
         mSemestre->PularEscolha();
     }
     RequestSceneChange(Scene::SceneType::Semestre);
