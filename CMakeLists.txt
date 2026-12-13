@@ -338,6 +338,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/NaoDeterminismo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Rejeita.cpp
         Source/Scenes/Battle/PoderesDoAluno/EstadoMorto.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Divisao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Guloso.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Amortizada.cpp
+        Source/Scenes/Battle/PoderesDoAluno/NRainhas.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Particao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Css.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Promise.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Transition.cpp
+        Source/Scenes/Battle/PoderesDoAluno/NaoEncontrado.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Redirecionado.cpp
         Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp

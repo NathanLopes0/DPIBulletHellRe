@@ -383,6 +383,7 @@ PlayerProjectile* Player::DispararExtra(const Vector2 onde, const Vector2 rumo) 
     auto* projeteis = battle ? battle->GerenteDeProjeteis() : nullptr;
     if (!projeteis) return nullptr;
     auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem, false);
+    tiro->mExtra = true;
     // Ativar poe o tiro onde o dono esta: o lugar dele vem depois.
     tiro->ActivateProjectile();
     tiro->SetPosition(onde);

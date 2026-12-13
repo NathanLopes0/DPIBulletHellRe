@@ -496,8 +496,10 @@ divisão e conquista, o *observer* e o *snapshot*) e a regressão vem da reserva
 agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
 são novos, e nove deles são a versão passiva de um poder de orientador. Essa
 conta é a dos três primeiros de cada matéria; os das levas são todos novos: os
-dois da INF 420 no passo 7 e seis no passo 8 (o índice, o `LIMIT`, a fila
-circular, a *heap*, a predição de desvio e o ECC).
+dois da INF 420 no passo 7, seis no passo 8 (o índice, o `LIMIT`, a fila
+circular, a *heap*, a predição de desvio e o ECC) e seis no passo 10 (o fecho
+de Kleene, o estado morto, a análise amortizada, a `transition`, a `Promise` e
+o guloso, que vem da reserva).
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
@@ -663,7 +665,7 @@ que eles mesmos soltam, para a conta de um não alimentar a dele. Juntos, eles
 não disparam: o `SELECT` solta no máximo uma a cada nove Dúvidas, e o *pipeline*
 uma a cada duas.
 
-#### INF 331 · Vladimir · Linguagens Formais e Autômatos
+#### INF 331 · Vladimir · Linguagens Formais e Autômatos (feito no passo 10)
 
 - **máquina de Turing** (tiro). *Joga*: uma fita de oito casas vai em cima do
   aluno — embaixo não cabe, que o aluno vive no fundo do campo —, e a cabeça
@@ -709,43 +711,95 @@ uma a cada duas.
   em si mesmo em cima e o rótulo `morto`; um `×` por um instante onde cada tiro
   não nasceu; o carimbo `estado morto`.
 
-#### INF 332 · Arroyo · Projeto e Análise de Algoritmos
+#### INF 332 · Arroyo · Projeto e Análise de Algoritmos (feito no passo 10)
 
-- **divisão e conquista** (tiro) — *do catálogo de antes*. *Joga*: a cada quatro
-  Dúvidas, uma se divide no meio do voo: vira duas, que viram quatro. A Dúvida
-  que derruba um tiro (o de contorno vermelho) também se divide. *Se vê*: cada
-  divisão deixa um `÷` pequeno e o traço da recursão até os filhos, que são
-  menores e levam `n/2`, `n/4`; os traços se apagam de cima para baixo, como os
-  níveis do quicksort da fase dele.
-- **n-rainhas** (defesa). *Joga*: a cada 10 s, quatro rainhas aparecem num
-  tabuleiro de 4 × 4 casas em volta do aluno, sem se atacar, e apagam os tiros do
-  professor nas linhas delas — a linha, a coluna e as diagonais, dentro do
-  tabuleiro. *Se vê*: as casas em pontilhado, as rainhas em traço (a coroa) e as
-  linhas de ataque acendendo por um instante: as rainhas da fase do Arroyo, desta
-  vez do lado do aluno.
-- **partição** (campo). *Joga*: a cada 12 s, o aluno vira o pivô do quicksort:
-  os tiros numa faixa de 240 px acima dele deslizam para os lados — os da
-  esquerda para a esquerda, os da direita para a direita — e abrem um corredor
-  até o professor por 1,5 s. *Se vê*: a linha do pivô sobe do aluno até o alto,
-  os tiros que deslizam deixam um `<` ou `>`, e as bordas do corredor ficam
-  marcadas enquanto ele dura.
+- **divisão e conquista** (tiro) — *do catálogo de antes*. *Joga*: uma Dúvida
+  do gatilho em cada quatro se divide no voo: depois de 0,15 s, vira duas,
+  abertas 0,22 rad (uns 13 graus) para cada lado, e cada filha se divide de
+  novo depois do mesmo tempo — quatro no fim. A Dúvida do gatilho que derruba
+  um tiro (o de contorno vermelho) também se divide, ali, em duas que não se
+  dividem mais. Os poderes não recebem aviso da derrubada: a Dúvida que ia
+  passar a até 40 px de um derrubável e some junto com ele o derrubou. Só
+  contam as Dúvidas do gatilho: as extras — as filhas e as que os outros
+  poderes soltam (`PlayerProjectile::Extra`, marcado por
+  `Player::DispararExtra`) — não se dividem, para um poder não multiplicar o
+  que o outro soltou (com o CSS em grade, os dois contando tudo, seriam sete
+  Dúvidas por disparo, em média). Na
+  compilação (S12), a próxima Dúvida do gatilho já se divide. *Se vê*: cada
+  divisão deixa um `÷` e o traço da recursão, de onde ela se dividiu até cada
+  filha, que some em 0,3 s.
+- **n-rainhas** (defesa). *Joga*: a cada 10 s, um tabuleiro de 4 × 4 casas de
+  40 px abre com o aluno no meio — dentro do campo — e fica ali; as rainhas são
+  uma das duas soluções das quatro rainhas, alternadas a cada vez. Por 0,6 s, o
+  tiro do professor na linha, na coluna ou numa diagonal de alguma rainha
+  (até 4 px além do raio dele), dentro do tabuleiro, se apaga. *Se vê*: as casas
+  em tracejado, as coroas em traço e as linhas de ataque acesas até a borda; um
+  `×` onde cada tiro se apagou; o carimbo `n = 4`.
+- **partição** (campo). *Joga*: a cada 12 s, por 1,5 s, o aluno é o pivô do
+  quicksort: os tiros soltos numa faixa de 240 px acima dele e a menos de 44 px
+  da linha dele deslizam para o seu lado, a 480 px/s — os da esquerda para a
+  esquerda, os da direita para a direita, o do meio para a esquerda —, até a
+  borda do corredor. O pivô anda com o aluno, e o deslize anda no tempo da luta
+  (é o tiro do professor que se move). *Se vê*: a linha do pivô sobe do aluno;
+  as bordas do corredor, tracejadas, com `<` e `>` para fora; o carimbo `pivô`.
+- **análise amortizada** (movimento). *Joga*: parado, o aluno junta crédito —
+  uma moeda a cada 0,5 s, até quatro —; andando, gasta: cada moeda paga 0,5 s de
+  corrida 1,5 vez mais rápida, e acabada uma entra a próxima. Parar não perde a
+  moeda que se gasta. Parado só conta depois de 0,12 s sem andar, o mesmo tempo
+  do fecho de Kleene. A corrida é renovada a cada quadro e não soma com outro
+  impulso; o do índice tem o mesmo fator, e por isso ela só se renova quando o
+  impulso valendo é dela. A conta anda no relógio do poder (o cache a acelera).
+  O piloto `segue` da simulação nunca fica 0,12 s parado, e por isso ela quase
+  não age na linha de base. *Se vê*: a pilha de moedas à esquerda do aluno (à
+  direita fica a estrela dele), a próxima aparecendo aos poucos, e `Φ = n`, o
+  potencial; a moeda gasta sobe e some.
+- **algoritmo guloso** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em
+  cada três (as do aluno e as dos outros poderes) é gulosa: a cada quadro ela
+  vira, na mesma rapidez, para o derrubável mais perto dela, até 260 px; sem
+  nenhum à vista, vai no professor mais perto. *Se vê*: o tracejado de cada
+  gulosa até o alvo da vez, um círculo no derrubável escolhido e `min` no alvo
+  da mais nova.
 
-#### INF 321 · Lucas · Programação Web
+#### INF 321 · Lucas · Programação Web (feito no passo 10)
 
-- **CSS responsivo** (tiro) — *do catálogo de antes*. *Joga*: o estilo da Dúvida
-  muda com o jeito de jogar, como uma página responsiva. Em `@media (parado)`
-  vale `display: grid`: quatro Dúvidas pequenas, em bloco. Em `@media (andando)`
-  vale `transform: rotate`: as Dúvidas dão uma volta em torno do aluno antes de
-  subir e varrem o que é derrubável perto dele. Em `@media (foco)` vale `width:
-  200%`: Dúvidas largas. Não pede nada: lê o que o aluno já faz. *Se vê*: a regra
-  do momento escrita acima do aluno em letra de código (`{ width: 200% }`), que
-  troca com um piscar; a Dúvida muda de forma de verdade.
-- **`404`** (defesa). *Joga*: a cada 15 s, por 1,5 s, o aluno é `404 Not Found`:
-  os tiros passam por ele sem achar ninguém. *Se vê*: o aluno vira contorno, com
-  `404` em cima; o tiro que o atravessa deixa um `?` no lugar.
-- **`301`** (campo). *Joga*: a cada 10 s, os tiros do professor a 180 px do aluno
-  recebem um `301 Moved Permanently`: dão meia-volta e sobem. *Se vê*: cada tiro
-  redirecionado leva um `301` pequeno e uma seta curva na volta.
+- **CSS responsivo** (tiro) — *do catálogo de antes*. *Joga*: uma Dúvida do
+  gatilho em cada quatro leva o estilo do momento, como uma página com
+  `@media`. Parado (0,12 s sem andar), `display: grid`: ela e três cópias em
+  bloco, 7 px do meio para cada lado. Andando, `transform: rotate`: ela para de
+  voar, dá uma volta de 44 px de raio em volta do aluno em 0,45 s — sai de
+  cima, no sentido do relógio — e sobe; na volta, derruba o derrubável perto
+  dele. No foco, `width: 200%`: ela e uma cópia lado a lado, 9 px do meio. O
+  foco vale sobre o resto, e andando sobre parado. As cópias são extras e não
+  contam, como na divisão. *Se vê*: a regra em letra de código acima do aluno
+  (`{ display: grid }`), quando o `@media` muda ou no máximo uma vez a cada
+  3 s; uma caixa em volta do bloco novo; a volta tracejada enquanto alguma gira.
+- **`404`** (defesa). *Joga*: a cada 15 s, por 1,5 s, o tiro do professor que
+  encosta no aluno, ou passa na faixa do raspão, é lembrado como se já o tivesse
+  acertado e raspado (`Player::FoiAcertadoPor` e `Raspou`, antes das colisões):
+  passa sem dano e sem raspão. Não é o escudo (`Player::Proteger`), que apaga os
+  tiros: aqui eles seguem. A memória do acerto dura 1,2 s (a invencibilidade do
+  Normal) depois do último quadro em que o tiro encostou. *Se vê*: o aluno em
+  contorno, com `404` em cima; um `?` onde cada tiro o atravessou; o carimbo
+  `Not Found`.
+- **`301`** (campo). *Joga*: a cada 10 s, os tiros soltos a menos de 180 px do
+  aluno recebem um `301 Moved Permanently`: perdem o movimento próprio (a
+  *Motion*) e seguem reto na volta — a mesma rapidez, para o outro lado e para
+  cima, pelo menos 30 graus acima do horizonte; o que estava parado sobe a
+  200 px/s. O que cai reto volta reto para cima. *Se vê*: o alcance tracejado em
+  volta do aluno e, onde estava cada tiro, uma seta curva do rumo antigo ao
+  novo; o carimbo `301`.
+- **`transition`** (movimento). *Joga*: virar não freia — a meia-volta, de 135
+  graus para mais (nas oito direções do fecho de Kleene), vira um impulso de
+  0,3 s, 1,6 vez mais rápido, no máximo um a cada 1 s. Parado mais de 0,12 s, a
+  direção de antes se esquece: começar a andar não é virar. Não soma com outro
+  impulso. *Se vê*: a curva do *ease-out* ao lado do aluno, com um ponto andando
+  nela, e o carimbo `transition`.
+- **`Promise`** (tiro; o quinto). *Joga*: uma Dúvida em cada quatro (as do aluno
+  e as dos outros poderes) é uma promessa: voa 0,12 s, para no ar, pendente,
+  por 0,6 s — e já derruba o que encostar —, e resolvida sai duas vezes mais
+  rápida (3200 px/s; o teto do corpo sobe junto) no professor mais perto. *Se
+  vê*: o anel de espera, um arco que gira e fecha até resolver, e `pending` na
+  mais nova; o carimbo `.then()` quando ela resolve, no máximo um a cada 2 s.
 
 #### INF 340 · Luizinho · Linguagens de Programação
 
@@ -870,9 +924,9 @@ Para trocar um poder que não der certo na medição.
 | INF 331 (Vladimir) | compilador: três Dúvidas viram *tokens*, a árvore sintática as junta, e sai uma instrução maior |
 | INF 420 (Júlio) | temperatura (do catálogo de antes, pelo foco); retropropagação: cada acerto sofrido ensina a rede, e o acerto dado vale mais |
 | INF 221 (Maria Lúcia) | a bala de prata: de tempos em tempos, um tiro grande que vale por vários; *sprint*: de tempos em tempos, anda e atira mais rápido |
-| INF 321 (Lucas) | *cookies*: cada acerto deixa um *cookie* no professor, e o próximo acerto vale mais; `Promise.all()` |
+| INF 321 (Lucas) | *cookies*: cada acerto deixa um *cookie* no professor, e o próximo acerto vale mais; `Promise.all()`: várias promessas resolvem juntas |
 | INF 310 (Vitor) | *deadlock*: os tiros perto do aluno travam em pares, cada um esperando o outro |
-| INF 332 (Arroyo) | guloso: a Dúvida vai sempre no derrubável mais perto |
+| INF 332 (Arroyo) | programação dinâmica: o padrão de tiro que já acertou o aluno fica na tabela, e da próxima vez se apaga |
 | INF 451 (Goulart) | `kill -9` no tiro mais perto, de tempos em tempos |
 | INF 425 (Daniel) | classificador (do catálogo de antes, pelo foco); histograma: a coluna mais cheia do campo é cortada |
 | INF 429 (Michel) | detector: o tiro que vai acertar ganha uma caixa (`bala 0.97`) e para por um instante; *data augmentation* |
