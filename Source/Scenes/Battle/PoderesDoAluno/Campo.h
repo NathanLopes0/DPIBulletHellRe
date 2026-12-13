@@ -4,9 +4,11 @@
 
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include <SDL_pixels.h>
@@ -60,8 +62,16 @@ namespace PoderesDoAluno {
         std::optional<Vector2> tituloDaVm;
         bool restaurando = false;
 
+        /// As Duvidas que um poder segura - a promessa no ar, a que gira no CSS -, pelo Id: os outros nao
+        /// mexem no rumo delas, e a divisao espera. Uma Duvida tem um dono so: Prender devolve se ela ficou
+        /// com quem pediu. Quem prende solta, quando larga a Duvida ou quando ela some.
+        bool Prender(std::uint64_t id) { return mPresas.insert(id).second; }
+        void Soltar(std::uint64_t id) { mPresas.erase(id); }
+        [[nodiscard]] bool Presa(std::uint64_t id) const { return mPresas.count(id) > 0; }
+
     private:
         DrawLinhasComponent* mLinhas = nullptr;
+        std::unordered_set<std::uint64_t> mPresas;
         int mOrdem = 0;
         float mRelogio = 0.0f;
     };
@@ -155,6 +165,21 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarPredicao(Campo& campo);
     std::unique_ptr<Poder> CriarEcc(Campo& campo);
     std::unique_ptr<Poder> CriarHlt(Campo& campo);
+    std::unique_ptr<Poder> CriarTuring(Campo& campo);
+    std::unique_ptr<Poder> CriarKleene(Campo& campo);
+    std::unique_ptr<Poder> CriarNaoDeterminismo(Campo& campo);
+    std::unique_ptr<Poder> CriarRejeita(Campo& campo);
+    std::unique_ptr<Poder> CriarEstadoMorto(Campo& campo);
+    std::unique_ptr<Poder> CriarDivisao(Campo& campo);
+    std::unique_ptr<Poder> CriarGuloso(Campo& campo);
+    std::unique_ptr<Poder> CriarAmortizada(Campo& campo);
+    std::unique_ptr<Poder> CriarNRainhas(Campo& campo);
+    std::unique_ptr<Poder> CriarParticao(Campo& campo);
+    std::unique_ptr<Poder> CriarCss(Campo& campo);
+    std::unique_ptr<Poder> CriarPromise(Campo& campo);
+    std::unique_ptr<Poder> CriarTransition(Campo& campo);
+    std::unique_ptr<Poder> CriarNaoEncontrado(Campo& campo);
+    std::unique_ptr<Poder> CriarRedirecionado(Campo& campo);
     // Os combos (S12): o caderno inteiro, para contar a classe.
     std::unique_ptr<Poder> CriarCompilacao(Campo& campo, const Aprendizados::Caderno& caderno);
     std::unique_ptr<Poder> CriarCache(Campo& campo);

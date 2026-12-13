@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -32,6 +33,9 @@ namespace Aprendizados {
         Select, Indice, Rollback, Distinct, Limit,
         ArvoreDeBusca, FilaCircular, Lista, Heap, Pilha,
         Pipeline, Predicao, Overclock, Ecc, Hlt,
+        Turing, Kleene, NaoDeterminismo, Rejeita, EstadoMorto,
+        Divisao, Guloso, Amortizada, NRainhas, Particao,
+        Css, Promise, Transition, NaoEncontrado, Redirecionado,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
         Snapshot,
         Compilacao, Cache, Redundancia, Interrupcao
@@ -530,6 +534,242 @@ namespace Aprendizados {
         constexpr Ritmo kRitmo{10.0f, 18.0f, 1.5f};
         /// A onda do clock aparece este tempo (s) antes de parar.
         constexpr float kAntes = 0.6f;
+    }
+
+    // ---- A maquina de Turing (INF 331, o Vladimir): a fita embaixo do aluno, e cada 1 lido sai ----
+    namespace Turing {
+        /// A fita: tantas casas de tanto (px), embaixo do aluno. A cabeca anda uma casa a cada kPasso
+        /// (s), de uma ponta a outra e de volta - uma volta sem repetir as pontas.
+        constexpr int kCasas = 8;
+        constexpr float kCasa = 14.0f;
+        constexpr float kPasso = 0.2f;
+        constexpr int kPassosPorVolta = 2 * (kCasas - 1);
+        /// Quanto acima do centro do aluno fica o meio da fita (px): embaixo nao cabe, que o aluno vive
+        /// no fundo do campo.
+        constexpr float kAcima = 50.0f;
+        /// A casa da cabeca no passo 'passo' (0, 1, 2...): vai e volta na fita.
+        int Cabeca(int passo);
+        /// Quantos 1 a fita tem na volta 'volta' (0, 1, 2...): o castor ocupado escreve um a mais a cada
+        /// volta, e com a fita cheia ela e apagada e o programa recomeca.
+        int Uns(int volta);
+        /// Se a casa 'casa' e 1 com 'uns' escritos: os 1 se escrevem do meio para as pontas.
+        bool Um(int casa, int uns);
+        /// O estado da maquina no passo 'passo' (o q do rotulo): a volta, de 0 a kCasas - 1.
+        int Estado(int passo);
+    }
+
+    // ---- O fecho de Kleene (INF 331): andando para o mesmo lado, a palavra cresce e o aluno arranca ----
+    namespace Kleene {
+        /// Uma letra a cada tanto (s) andando para o mesmo lado; com kParaArrancar letras, o aluno anda
+        /// kFator vezes mais rapido ate virar ou parar. A palavra para de crescer em kMaximo.
+        constexpr float kLetra = 0.4f;
+        constexpr int kParaArrancar = 4;
+        constexpr int kMaximo = 8;
+        constexpr float kFator = 1.4f;
+        /// Abaixo disto (px/s), o aluno esta parado.
+        constexpr float kParado = 20.0f;
+        /// Parado ou para outro lado por menos que isto (s), a palavra segue: um toque solto no teclado,
+        /// ou a diagonal de passagem, nao a zera.
+        constexpr float kTolerancia = 0.12f;
+        /// O lado para onde o aluno anda: 0 parado, e de 1 a 8 as oito direcoes, a cada 45 graus.
+        int Direcao(Vector2 velocidade);
+        /// A palavra lida ate agora: a direcao, as letras, o tempo desde a ultima (s) e ha quanto tempo
+        /// o aluno esta fora do lado dela (s).
+        struct Palavra {
+            int direcao = 0;
+            int letras = 0;
+            float tempo = 0.0f;
+            float fora = 0.0f;
+        };
+        /// A palavra depois de 'dt' s andando para 'direcao': a mesma soma uma letra a cada kLetra;
+        /// outra, ou parado, por kTolerancia zera - e a palavra nova e do lado novo.
+        Palavra Ler(Palavra palavra, int direcao, float dt);
+        bool Arranca(const Palavra& palavra);
+    }
+
+    // ---- O nao-determinismo (INF 331): o aluno em dois estados, ele e o espelho ----
+    namespace NaoDeterminismo {
+        /// A cada 12 s, por 2 s, o ramo: o espelho anda espelhado do outro lado do campo e atira junto.
+        constexpr Ritmo kRitmo{6.0f, 12.0f, 2.0f};
+        /// O espelho acerta como o aluno: um circulo deste raio (px).
+        constexpr float kRaio = 12.0f;
+        /// O espelho de 'aluno' no campo de 'esquerda' a 'direita' (px): do outro lado do meio, na mesma
+        /// altura.
+        Vector2 Espelho(Vector2 aluno, float esquerda, float direita);
+    }
+
+    // ---- O automato rejeita (INF 331): os tiros perto do aluno sao rejeitados e voltam como Duvida ----
+    namespace Rejeita {
+        /// A cada 10 s; a vez e o diagrama aberto.
+        constexpr Ritmo kRitmo{5.0f, 10.0f, 0.6f};
+        /// O alcance da leitura (px), e no maximo tantos tiros por vez.
+        constexpr float kAlcance = 160.0f;
+        constexpr int kMaximo = 8;
+        /// Os tiros lidos, pelos indices em 'tiros': os de ate kAlcance de 'aluno', do mais perto ao mais
+        /// longe, ate kMaximo.
+        std::vector<std::size_t> Lidos(Vector2 aluno, const std::vector<Vector2>& tiros);
+    }
+
+    // ---- O estado morto (INF 331): o professor cai no estado de onde nada sai ----
+    namespace EstadoMorto {
+        /// A cada 14 s, por 1,5 s: nenhum tiro do professor nasce.
+        constexpr Ritmo kRitmo{7.0f, 14.0f, 1.5f};
+    }
+
+    // ---- A divisao e conquista (INF 332): a Duvida se divide no meio do voo ----
+    namespace Divisao {
+        /// Uma Duvida em cada tanto se divide: depois de kVoo (s) de voo, em duas, abertas de kAbertura
+        /// (rad) para cada lado; cada filha se divide de novo depois do mesmo tempo, ate kNiveis.
+        constexpr int kCadaQuantas = 4;
+        constexpr float kVoo = 0.15f;
+        constexpr float kAbertura = 0.22f;
+        constexpr int kNiveis = 2;
+        /// A Duvida que some a ate tanto (px) de um derrubavel que sumiu junto o derrubou: ela tambem se
+        /// divide, ali, em duas que nao se dividem mais.
+        constexpr float kDerrubou = 40.0f;
+        /// Se a 'n'-esima Duvida do aluno (0, 1, 2...) se divide.
+        bool SeDivide(int n);
+        /// Os rumos das duas filhas de quem ia em 'rumo' (unitario).
+        std::pair<Vector2, Vector2> Filhas(Vector2 rumo);
+    }
+
+    // ---- O algoritmo guloso (INF 332): a Duvida vai sempre no derrubavel mais perto ----
+    namespace Guloso {
+        /// Uma Duvida em cada tanto e gulosa; ela ve os derrubaveis ate kVista (px).
+        constexpr int kCadaQuantas = 3;
+        constexpr float kVista = 260.0f;
+        bool Gulosa(int n);
+        /// O alvo da vez da Duvida em 'duvida': o indice do derrubavel mais perto dela, ate kVista; -1 sem
+        /// nenhum a vista (ela vai no professor).
+        int Alvo(Vector2 duvida, const std::vector<Vector2>& derrubaveis);
+    }
+
+    // ---- O impulso dos poderes de movimento ----
+    namespace Impulso {
+        /// Se o poder de fator 'meu' pode impulsionar o aluno neste quadro (Player::Impulsionar nao soma
+        /// dois impulsos): sem impulso valendo, ou com o impulso valendo sendo o dele - 'dele', ele o
+        /// renovou no quadro anterior, e o fator valendo ainda e o seu. Dois poderes podem ter o mesmo
+        /// fator (o indice e a analise amortizada, 1,5): por isso o dono, e nao so o fator.
+        bool PodeRenovar(bool impulsionado, float fatorValendo, float meu, bool dele);
+    }
+
+    // ---- A analise amortizada (INF 332): parado, o aluno junta credito; andando, gasta e corre ----
+    namespace Amortizada {
+        /// Uma moeda a cada kJuntar (s) parado, ate kMoedas; cada uma paga kPorMoeda (s) de corrida kFator
+        /// vezes mais rapida.
+        constexpr float kJuntar = 0.5f;
+        constexpr int kMoedas = 4;
+        constexpr float kPorMoeda = 0.5f;
+        constexpr float kFator = 1.5f;
+        /// As moedas (o potencial), o tempo juntando a proxima e o que falta da que se gasta (s).
+        struct Conta {
+            int moedas = 0;
+            float juntando = 0.0f;
+            float gastando = 0.0f;
+        };
+        /// A conta depois de 'dt' s: parado, junta; andando, a moeda da vez paga a corrida, e acabada entra
+        /// a proxima. Cada um so anda o seu relogio: parar nao perde a moeda que se gasta.
+        Conta Passar(Conta c, bool andando, float dt);
+        /// Andando, se o aluno corre: ha moeda sendo gasta.
+        bool Corre(const Conta& c);
+    }
+
+    // ---- As n-rainhas (INF 332): quatro rainhas em volta do aluno apagam os tiros nas linhas delas ----
+    namespace NRainhas {
+        /// A cada 10 s; a vez e o tabuleiro aceso.
+        constexpr Ritmo kRitmo{5.0f, 10.0f, 0.6f};
+        /// O tabuleiro: kN por kN casas de kCasa (px), com o aluno no meio.
+        constexpr int kN = 4;
+        constexpr float kCasa = 40.0f;
+        /// A coluna da rainha de cada linha.
+        using Tabuleiro = std::array<int, kN>;
+        /// As rainhas da vez 'vez' (0, 1, 2...): as duas solucoes das quatro rainhas, alternadas.
+        Tabuleiro Solucao(int vez);
+        /// Se alguma rainha de 't' ataca outra: na mesma coluna ou na mesma diagonal.
+        bool SeAtacam(const Tabuleiro& t);
+        /// Se o ponto 'p' (px, do canto de cima a esquerda do tabuleiro) esta dentro dele e a ate 'folga'
+        /// px da linha, da coluna ou de uma diagonal de alguma rainha.
+        bool NaMira(const Tabuleiro& t, Vector2 p, float folga);
+    }
+
+    // ---- A particao (INF 332): o aluno vira o pivo, e os tiros acima dele deslizam para os lados ----
+    namespace Particao {
+        /// A cada 12 s, por 1,5 s.
+        constexpr Ritmo kRitmo{6.0f, 12.0f, 1.5f};
+        /// A faixa acima do aluno (px), a meia largura do corredor (px) e a rapidez do deslize (px/s).
+        constexpr float kFaixa = 240.0f;
+        constexpr float kCorredor = 44.0f;
+        constexpr float kDesliza = 480.0f;
+        /// O x de um tiro em 'x', 'acima' px acima do pivo em 'pivo', depois de 'dt' s: na faixa e dentro
+        /// do corredor, desliza para o seu lado (o do meio, para a esquerda), sem passar da borda.
+        float Desliza(float x, float acima, float pivo, float dt);
+    }
+
+    // ---- O CSS responsivo (INF 321): o estilo da Duvida muda com o jeito de jogar ----
+    namespace Css {
+        /// Uma Duvida em cada tanto leva o estilo do momento.
+        constexpr int kCadaQuantas = 4;
+        bool Estiliza(int n);
+        enum class Media { Parado, Andando, Foco };
+        /// O @media do momento: o foco vale sobre o resto, e andando sobre parado.
+        Media DoMomento(bool andando, bool foco);
+        /// A regra que vale, em letra de codigo.
+        const char* Regra(Media m);
+        /// display: grid - quatro Duvidas em bloco, a tanto (px) do meio para cada lado.
+        constexpr float kGrade = 7.0f;
+        /// width: 200% - duas Duvidas lado a lado, a tanto (px) do meio.
+        constexpr float kLargura = 9.0f;
+        /// transform: rotate - a volta em torno do aluno: o raio (px) e o tempo dela (s).
+        constexpr float kGiro = 44.0f;
+        constexpr float kVolta = 0.45f;
+        /// Onde esta a Duvida na volta, 't' s depois de sair, a partir do centro do aluno: sai de cima e
+        /// da a volta no sentido do relogio.
+        Vector2 NaVolta(float t);
+    }
+
+    // ---- A Promise (INF 321): a Duvida para no ar, pendente, e depois resolve ----
+    namespace Promise {
+        /// Uma Duvida em cada tanto e uma promessa: pendente por kPendente (s), e resolvida sai kFator
+        /// vezes mais rapida, no professor.
+        constexpr int kCadaQuantas = 4;
+        constexpr float kPendente = 0.6f;
+        constexpr float kFator = 2.0f;
+        /// Antes de parar, ela voa este tanto (s): fica pendente no ar, acima do aluno, e nao colada nele.
+        constexpr float kVoo = 0.12f;
+        bool Promete(int n);
+        enum class Fase { Voando, Pendente, Resolvida };
+        /// A fase da promessa 'idade' s (relogio do poder) depois de sair: voa kVoo, fica pendente
+        /// kPendente, e resolve.
+        Fase EmQue(float idade);
+    }
+
+    // ---- A transition (INF 321): virar nao freia, cada meia-volta e um impulso ----
+    namespace Transition {
+        /// O impulso da meia-volta: o tempo (s) e o fator; no maximo um a cada kEntre (s).
+        constexpr float kImpulso = 0.3f;
+        constexpr float kFator = 1.6f;
+        constexpr float kEntre = 1.0f;
+        /// Se ir de 'antes' para 'agora' (as direcoes de Kleene::Direcao, de 1 a 8) e uma meia-volta: 135
+        /// graus ou mais. Parado (0) nao vira.
+        bool MeiaVolta(int antes, int agora);
+    }
+
+    // ---- O 404 (INF 321): por um tempo, os tiros passam pelo aluno sem achar ninguem ----
+    namespace NaoEncontrado {
+        /// A cada 15 s, por 1,5 s.
+        constexpr Ritmo kRitmo{7.5f, 15.0f, 1.5f};
+    }
+
+    // ---- O 301 (INF 321): os tiros perto do aluno dao meia-volta e sobem ----
+    namespace Redirecionado {
+        /// A cada 10 s; a vez e o 301 escrito nos tiros.
+        constexpr Ritmo kRitmo{5.0f, 10.0f, 0.5f};
+        /// O alcance (px), e a rapidez de quem estava parado e sobe (px/s).
+        constexpr float kAlcance = 180.0f;
+        constexpr float kParado = 200.0f;
+        /// A velocidade depois do 301: a mesma rapidez, para o outro lado e para cima, pelo menos 30 graus
+        /// acima do horizonte.
+        Vector2 Volta(Vector2 v);
     }
 
     // ---- Os combos em campo (S12): o efeito proprio de cada um, e as alavancas que ele puxa ----

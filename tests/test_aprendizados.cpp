@@ -85,6 +85,15 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
           std::vector<Id>{Id::ArvoreDeBusca, Id::FilaCircular, Id::Lista, Id::Heap, Id::Pilha});
     CHECK(Aprendizados::DaMateria("INF250") ==
           std::vector<Id>{Id::Pipeline, Id::Predicao, Id::Overclock, Id::Ecc, Id::Hlt});
+    // A segunda leva das faceis (passo 10).
+    CHECK(Aprendizados::DaMateria("INF331") ==
+          std::vector<Id>{Id::Turing, Id::Kleene, Id::NaoDeterminismo, Id::Rejeita, Id::EstadoMorto});
+    CHECK(Aprendizados::DaMateria("INF332") ==
+          std::vector<Id>{Id::Divisao, Id::Guloso, Id::Amortizada, Id::NRainhas, Id::Particao});
+    CHECK(Aprendizados::DaMateria("INF321") ==
+          std::vector<Id>{Id::Css, Id::Promise, Id::Transition, Id::NaoEncontrado, Id::Redirecionado});
+    CHECK(Aprendizados::DaChave("404") == Id::NaoEncontrado);
+    CHECK(Aprendizados::DaChave("301") == Id::Redirecionado);
     CHECK(Aprendizados::Da(Id::Agentes).tipo == Aprendizados::Tipo::Tiro);
     CHECK(Aprendizados::Da(Id::Retropropagacao).tipo == Aprendizados::Tipo::Tiro);
     CHECK(Aprendizados::Da(Id::Gradiente).tipo == Aprendizados::Tipo::Movimento);
@@ -219,7 +228,9 @@ TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do p
         Aprendizados::Guardrails::kRitmo, Aprendizados::Alucinacao::kRitmo, Aprendizados::Indice::kRitmo,
         Aprendizados::Rollback::kRitmo,  Aprendizados::Distinct::kRitmo,   Aprendizados::Limit::kRitmo,
         Aprendizados::FilaCircular::kRitmo, Aprendizados::Hlt::kRitmo,     Aprendizados::Compilacao::kRitmo,
-        Aprendizados::Interrupcao::kRitmo};
+        Aprendizados::Interrupcao::kRitmo, Aprendizados::NaoDeterminismo::kRitmo, Aprendizados::Rejeita::kRitmo,
+        Aprendizados::EstadoMorto::kRitmo, Aprendizados::NRainhas::kRitmo, Aprendizados::Particao::kRitmo,
+        Aprendizados::NaoEncontrado::kRitmo, Aprendizados::Redirecionado::kRitmo};
     for (size_t k = 0; k < ritmos.size(); ++k) {
         const Aprendizados::Ritmo& r = ritmos[k];
         CAPTURE(k);
@@ -251,6 +262,261 @@ TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do p
             CHECK(r.Adiantar(t, 1.0f) == pulado);
         }
     }
+}
+
+TEST_CASE("Aprendizados: a INF 331 - a fita de Turing, a palavra de Kleene, o espelho e a leitura do automato") {
+    namespace T = Aprendizados::Turing;
+    // A cabeca vai de ponta a ponta e volta, sem repetir as pontas, uma casa por passo.
+    std::vector<int> casas;
+    for (int p = 0; p <= T::kPassosPorVolta; ++p) casas.push_back(T::Cabeca(p));
+    CHECK(casas == std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0});
+    for (int p = 0; p < 100; ++p) CHECK(std::abs(T::Cabeca(p + 1) - T::Cabeca(p)) == 1);
+    // O castor ocupado: um 1 a mais por volta; cheia, a fita e apagada e recomeca.
+    CHECK(T::Uns(0) == 1);
+    CHECK(T::Uns(T::kCasas - 1) == T::kCasas);
+    CHECK(T::Uns(T::kCasas) == 1);
+    // Os 1 se escrevem do meio para as pontas, a esquerda antes; um escrito fica ate apagar.
+    for (int uns = 0; uns <= T::kCasas; ++uns) {
+        CAPTURE(uns);
+        int conta = 0;
+        for (int c = 0; c < T::kCasas; ++c) {
+            conta += T::Um(c, uns) ? 1 : 0;
+            if (uns > 0 && uns < T::kCasas && T::Um(c, uns)) CHECK(T::Um(c, uns + 1));
+        }
+        CHECK(conta == uns);
+    }
+    CHECK(T::Um(3, 1));
+    CHECK_FALSE(T::Um(4, 1));
+    CHECK(T::Um(4, 2));
+    CHECK(T::Um(0, T::kCasas - 1));
+    CHECK_FALSE(T::Um(T::kCasas - 1, T::kCasas - 1));
+    CHECK(T::Um(0, T::kCasas));
+    CHECK_FALSE(T::Um(-1, T::kCasas));
+    CHECK_FALSE(T::Um(T::kCasas, T::kCasas));
+    CHECK(T::Estado(0) == 0);
+    CHECK(T::Estado(T::kPassosPorVolta) == 1);
+
+    namespace K = Aprendizados::Kleene;
+    // As oito direcoes, e parado abaixo de kParado (o y cresce para baixo).
+    CHECK(K::Direcao(Vector2(0.0f, 0.0f)) == 0);
+    CHECK(K::Direcao(Vector2(K::kParado * 0.5f, 0.0f)) == 0);
+    CHECK(K::Direcao(Vector2(100.0f, 0.0f)) == 1);
+    CHECK(K::Direcao(Vector2(100.0f, 20.0f)) == 1);
+    CHECK(K::Direcao(Vector2(100.0f, 100.0f)) == 2);
+    CHECK(K::Direcao(Vector2(0.0f, 100.0f)) == 3);
+    CHECK(K::Direcao(Vector2(-100.0f, 0.0f)) == 5);
+    CHECK(K::Direcao(Vector2(0.0f, -100.0f)) == 7);
+    // A palavra cresce uma letra a cada kLetra para o mesmo lado, e arranca com kParaArrancar.
+    K::Palavra p = K::Ler(K::Palavra{}, 1, 0.016f);
+    CHECK(p.letras == 0);
+    float t = 0.0f;
+    while (t < K::kLetra * static_cast<float>(K::kParaArrancar) - 0.05f) {
+        p = K::Ler(p, 1, 0.016f);
+        t += 0.016f;
+    }
+    CHECK(p.letras == K::kParaArrancar - 1);
+    CHECK_FALSE(K::Arranca(p));
+    for (int k = 0; k < 10; ++k) p = K::Ler(p, 1, 0.016f);
+    CHECK(K::Arranca(p));
+    for (int k = 0; k < 1000; ++k) p = K::Ler(p, 1, 0.016f);
+    CHECK(p.letras == K::kMaximo);
+    // Virar ou parar por kTolerancia zera, e a palavra nova e do lado novo; menos que isso, ela segue.
+    p = K::Ler(p, 2, 0.016f);
+    CHECK(p.letras == K::kMaximo);
+    CHECK(p.direcao == 1);
+    p = K::Ler(p, 1, 0.016f);
+    CHECK(p.fora == 0.0f);
+    p = K::Ler(p, 2, K::kTolerancia * 0.6f);
+    CHECK(p.letras == K::kMaximo);
+    p = K::Ler(p, 2, K::kTolerancia * 0.6f);
+    CHECK(p.letras == 0);
+    CHECK(p.direcao == 2);
+    CHECK_FALSE(K::Arranca(p));
+    CHECK(K::Ler(K::Palavra{1, 5, 0.0f}, 0, 0.016f).letras == 5);
+    p = K::Ler(K::Palavra{1, 5, 0.0f}, 0, K::kTolerancia);
+    CHECK(p.letras == 0);
+    CHECK(p.direcao == 0);
+    // Andando aos trancos para o mesmo lado (um quadro sim, outro nao), a palavra cresce no tempo
+    // de sempre.
+    K::Palavra trancos;
+    for (int k = 0; k < 200; ++k) trancos = K::Ler(trancos, k % 2 == 0 ? 3 : 0, 0.016f);
+    CHECK(trancos.direcao == 3);
+    CHECK(trancos.letras == static_cast<int>(199 * 0.016f / K::kLetra));
+    // Um passo grande conta as letras dele.
+    CHECK(K::Ler(K::Palavra{1, 0, 0.0f}, 1, K::kLetra * 3.5f).letras == 3);
+
+    namespace N = Aprendizados::NaoDeterminismo;
+    const Vector2 espelho = N::Espelho(Vector2(100.0f, 500.0f), 50.0f, 850.0f);
+    CHECK(espelho.x == doctest::Approx(800.0f));
+    CHECK(espelho.y == doctest::Approx(500.0f));
+    CHECK(N::Espelho(espelho, 50.0f, 850.0f).x == doctest::Approx(100.0f));
+    CHECK(N::Espelho(Vector2(450.0f, 300.0f), 50.0f, 850.0f).x == doctest::Approx(450.0f));
+
+    namespace J = Aprendizados::Rejeita;
+    const Vector2 aluno(400.0f, 600.0f);
+    const std::vector<Vector2> tiros{Vector2(400.0f, 600.0f - J::kAlcance - 1.0f), Vector2(420.0f, 590.0f),
+                                     Vector2(400.0f, 600.0f - J::kAlcance + 1.0f), Vector2(300.0f, 600.0f)};
+    CHECK(J::Lidos(aluno, tiros) == std::vector<std::size_t>{1, 3, 2});
+    std::vector<Vector2> muitos;
+    for (int k = 0; k < 20; ++k) muitos.push_back(Vector2(400.0f + static_cast<float>(k), 600.0f));
+    const std::vector<std::size_t> lidos = J::Lidos(aluno, muitos);
+    CHECK(lidos.size() == static_cast<std::size_t>(J::kMaximo));
+    CHECK(lidos.front() == 0u);
+    CHECK(J::Lidos(aluno, {}).empty());
+}
+
+TEST_CASE("Aprendizados: a INF 332 - a divisao, o guloso, a conta amortizada, as rainhas e o pivo") {
+    namespace D = Aprendizados::Divisao;
+    // Uma em cada quatro: a quarta, a oitava...
+    CHECK_FALSE(D::SeDivide(0));
+    CHECK_FALSE(D::SeDivide(2));
+    CHECK(D::SeDivide(3));
+    CHECK(D::SeDivide(7));
+    CHECK_FALSE(D::SeDivide(-1));
+    // As filhas abrem para os dois lados, do mesmo tanto, e seguem para cima.
+    const auto [a, b] = D::Filhas(Vector2(0.0f, -1.0f));
+    CHECK(a.Length() == doctest::Approx(1.0f));
+    CHECK(b.Length() == doctest::Approx(1.0f));
+    CHECK(a.x == doctest::Approx(-b.x));
+    CHECK(a.y == doctest::Approx(b.y));
+    CHECK(a.y < -0.9f);
+    CHECK(std::fabs(a.x) == doctest::Approx(std::sin(D::kAbertura)));
+
+    namespace G = Aprendizados::Guloso;
+    CHECK(G::Gulosa(2));
+    CHECK_FALSE(G::Gulosa(3));
+    CHECK(G::Gulosa(5));
+    // O mais perto dela, ate kVista; sem nenhum, -1.
+    const std::vector<Vector2> derrubaveis{Vector2(0.0f, -200.0f), Vector2(50.0f, -60.0f), Vector2(0.0f, 300.0f)};
+    CHECK(G::Alvo(Vector2(0.0f, 0.0f), derrubaveis) == 1);
+    CHECK(G::Alvo(Vector2(0.0f, -190.0f), derrubaveis) == 0);
+    CHECK(G::Alvo(Vector2(1000.0f, 0.0f), derrubaveis) == -1);
+    CHECK(G::Alvo(Vector2(0.0f, 0.0f), {}) == -1);
+
+    namespace A = Aprendizados::Amortizada;
+    // Parado, uma moeda a cada kJuntar, ate kMoedas.
+    A::Conta c;
+    for (int k = 0; k < 100; ++k) c = A::Passar(c, false, 0.016f);
+    CHECK(c.moedas == static_cast<int>(100 * 0.016f / A::kJuntar));
+    for (int k = 0; k < 1000; ++k) c = A::Passar(c, false, 0.016f);
+    CHECK(c.moedas == A::kMoedas);
+    CHECK_FALSE(A::Corre(c));
+    // Andando, cada moeda paga kPorMoeda de corrida; parar nao perde a que se gasta.
+    c = A::Passar(c, true, 0.1f);
+    CHECK(A::Corre(c));
+    CHECK(c.moedas == A::kMoedas - 1);
+    c = A::Passar(c, false, 0.1f);
+    CHECK(c.gastando == doctest::Approx(A::kPorMoeda - 0.1f));
+    float correu = 0.1f;
+    while (A::Corre(A::Passar(c, true, 0.01f)) || c.moedas > 0) {
+        c = A::Passar(c, true, 0.01f);
+        correu += 0.01f;
+        REQUIRE(correu < 10.0f);
+    }
+    // Quatro moedas pagam quatro vezes kPorMoeda de corrida (o quadro em que cada uma acaba nao corre).
+    CHECK(correu == doctest::Approx(static_cast<float>(A::kMoedas) * A::kPorMoeda).epsilon(0.05));
+    CHECK(c.moedas == 0);
+
+    namespace R = Aprendizados::NRainhas;
+    // As duas solucoes das quatro rainhas: nenhuma ataca outra, e elas se alternam.
+    CHECK_FALSE(R::SeAtacam(R::Solucao(0)));
+    CHECK_FALSE(R::SeAtacam(R::Solucao(1)));
+    CHECK(R::Solucao(0) != R::Solucao(1));
+    CHECK(R::Solucao(2) == R::Solucao(0));
+    CHECK(R::SeAtacam(R::Tabuleiro{0, 1, 2, 3}));
+    CHECK(R::SeAtacam(R::Tabuleiro{1, 1, 3, 0}));
+    // Na mira: a linha, a coluna e as diagonais da rainha; fora do tabuleiro, nada.
+    const R::Tabuleiro t{1, 3, 0, 2};
+    const float meia = R::kCasa / 2.0f;
+    CHECK(R::NaMira(t, Vector2(1 * R::kCasa + meia, 3 * R::kCasa + 5.0f), 4.0f));   // a coluna da rainha da linha 0
+    CHECK(R::NaMira(t, Vector2(5.0f, meia), 4.0f));                                // a linha 0
+    CHECK(R::NaMira(t, Vector2(2 * R::kCasa + meia, 1 * R::kCasa + meia), 4.0f));  // a diagonal da rainha (0, 1)
+    CHECK_FALSE(R::NaMira(t, Vector2(8.0f, 10.0f), 2.0f));
+    CHECK(R::NaMira(t, Vector2(6.0f, R::kCasa + 6.0f), 2.0f));   // a diagonal da rainha (3, 2)
+    CHECK_FALSE(R::NaMira(t, Vector2(-1.0f, meia), 4.0f));
+    CHECK_FALSE(R::NaMira(t, Vector2(meia, 4 * R::kCasa + 1.0f), 4.0f));
+
+    namespace P = Aprendizados::Particao;
+    // Na faixa e no corredor, desliza para o seu lado ate a borda; fora, fica.
+    CHECK(P::Desliza(110.0f, 100.0f, 100.0f, 0.01f) == doctest::Approx(110.0f + P::kDesliza * 0.01f));
+    CHECK(P::Desliza(90.0f, 100.0f, 100.0f, 0.01f) == doctest::Approx(90.0f - P::kDesliza * 0.01f));
+    CHECK(P::Desliza(100.0f, 100.0f, 100.0f, 0.01f) < 100.0f);
+    CHECK(P::Desliza(110.0f, 100.0f, 100.0f, 10.0f) == doctest::Approx(100.0f + P::kCorredor));
+    CHECK(P::Desliza(100.0f + P::kCorredor + 1.0f, 100.0f, 100.0f, 0.01f) == 100.0f + P::kCorredor + 1.0f);
+    CHECK(P::Desliza(110.0f, P::kFaixa + 1.0f, 100.0f, 0.01f) == 110.0f);
+    CHECK(P::Desliza(110.0f, -1.0f, 100.0f, 0.01f) == 110.0f);
+}
+
+TEST_CASE("Aprendizados: a INF 321 - o @media, a volta, a promessa, a meia-volta e o 301") {
+    namespace S = Aprendizados::Css;
+    using M = S::Media;
+    CHECK(S::DoMomento(false, false) == M::Parado);
+    CHECK(S::DoMomento(true, false) == M::Andando);
+    CHECK(S::DoMomento(true, true) == M::Foco);
+    CHECK(S::DoMomento(false, true) == M::Foco);
+    CHECK(std::string(S::Regra(M::Parado)) == "{ display: grid }");
+    CHECK(std::string(S::Regra(M::Foco)) == "{ width: 200% }");
+    CHECK(S::Estiliza(3));
+    CHECK_FALSE(S::Estiliza(4));
+    // A volta sai de cima, passa pela direita (sentido do relogio, com o y para baixo) e volta.
+    CHECK(S::NaVolta(0.0f).y == doctest::Approx(-S::kGiro));
+    CHECK(S::NaVolta(S::kVolta / 4.0f).x == doctest::Approx(S::kGiro));
+    CHECK(S::NaVolta(S::kVolta).y == doctest::Approx(-S::kGiro));
+    CHECK(S::NaVolta(S::kVolta * 2.0f).y == doctest::Approx(-S::kGiro));
+    for (float u = 0.0f; u <= S::kVolta; u += 0.01f) CHECK(S::NaVolta(u).Length() == doctest::Approx(S::kGiro));
+
+    namespace P = Aprendizados::Promise;
+    CHECK(P::Promete(3));
+    CHECK(P::Promete(7));
+    CHECK_FALSE(P::Promete(0));
+    CHECK_FALSE(P::Promete(-1));
+    // Voa, fica pendente e resolve: cada fase no seu tempo, sem buraco entre elas.
+    using F = P::Fase;
+    CHECK(P::EmQue(0.0f) == F::Voando);
+    CHECK(P::EmQue(P::kVoo - 0.001f) == F::Voando);
+    CHECK(P::EmQue(P::kVoo) == F::Pendente);
+    CHECK(P::EmQue(P::kVoo + P::kPendente - 0.001f) == F::Pendente);
+    CHECK(P::EmQue(P::kVoo + P::kPendente) == F::Resolvida);
+    CHECK(P::EmQue(10.0f) == F::Resolvida);
+
+    namespace T = Aprendizados::Transition;
+    // De 1 (direita) para 5 (esquerda) e meia-volta; 4 e 6 tambem (135 graus); 3 e 7 nao (90).
+    CHECK(T::MeiaVolta(1, 5));
+    CHECK(T::MeiaVolta(1, 4));
+    CHECK(T::MeiaVolta(1, 6));
+    CHECK(T::MeiaVolta(8, 4));
+    CHECK_FALSE(T::MeiaVolta(1, 3));
+    CHECK_FALSE(T::MeiaVolta(1, 7));
+    CHECK_FALSE(T::MeiaVolta(1, 1));
+    CHECK_FALSE(T::MeiaVolta(0, 5));
+    CHECK_FALSE(T::MeiaVolta(5, 0));
+
+    namespace R = Aprendizados::Redirecionado;
+    // O tiro que desce volta para cima, do outro lado, com a mesma rapidez.
+    const Vector2 v = R::Volta(Vector2(100.0f, 300.0f));
+    CHECK(v.Length() == doctest::Approx(Vector2(100.0f, 300.0f).Length()));
+    CHECK(v.y < 0.0f);
+    CHECK(v.x < 0.0f);
+    // O de lado sobe pelo menos 30 graus; o parado sobe devagar; o que ja sobe segue subindo.
+    const Vector2 deLado = R::Volta(Vector2(400.0f, 0.0f));
+    CHECK(deLado.y <= -0.5f * 400.0f + 0.01f);
+    CHECK(deLado.x < 0.0f);
+    CHECK(deLado.Length() == doctest::Approx(400.0f));
+    CHECK(R::Volta(Vector2(0.0f, 0.0f)).y == doctest::Approx(-R::kParado));
+    CHECK(R::Volta(Vector2(0.0f, -200.0f)).y < 0.0f);
+}
+
+TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima do de outro") {
+    namespace I = Aprendizados::Impulso;
+    // Sem impulso valendo, qualquer um impulsiona.
+    CHECK(I::PodeRenovar(false, 1.0f, 1.5f, false));
+    CHECK(I::PodeRenovar(false, 1.0f, 1.5f, true));
+    // Com o proprio valendo, renova.
+    CHECK(I::PodeRenovar(true, 1.5f, 1.5f, true));
+    // O de outro com o mesmo fator (o indice e a amortizada, 1,5) nao e dele: espera.
+    CHECK_FALSE(I::PodeRenovar(true, 1.5f, 1.5f, false));
+    // O dono perdeu a vez - outro trocou o fator (o overclock nao pergunta) -: espera.
+    CHECK_FALSE(I::PodeRenovar(true, 1.6f, 1.5f, true));
 }
 
 TEST_CASE("Aprendizados: um ritmo de periodo zero age uma vez so, e as alavancas nao travam nele") {
@@ -971,8 +1237,10 @@ TEST_CASE("Aprendizados: as classes que cada plano de semestre deixa fechar") {
     const std::vector<Tipo> todas{Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo};
     // O semestre 7 da linha de base: tres materias com poderes antes da ultima - fecham todas.
     CHECK(C::Possiveis({"INF220", "INF332", "INF250", "INF420", "INF425", "INF429"}) == todas);
-    // O semestre 1: so a INF 213 tem poderes - nenhuma.
-    CHECK(C::Possiveis({"INF213", "INF332", "INF321", "INF110", "INF425", "INF491"}).empty());
+    // O semestre 1: a INF 213, a INF 332 e a INF 321 tem poderes (passo 10) - fecham todas.
+    CHECK(C::Possiveis({"INF213", "INF332", "INF321", "INF110", "INF425", "INF491"}) == todas);
+    // So uma materia com poderes antes da ultima - nenhuma.
+    CHECK(C::Possiveis({"INF213", "INF340", "INF310", "INF110", "INF425", "INF491"}).empty());
     // A ultima prova nao deixa escolha: a terceira materia com poderes nela nao conta.
     CHECK(C::Possiveis({"INF220", "INF250", "INF420"}).empty());
     CHECK(C::Possiveis({"INF220", "INF250", "INF420", "INF110"}) == todas);
@@ -1056,7 +1324,8 @@ TEST_CASE("Semestre: o piloto escolhe em rodizio entre as cartas sorteadas, ou a
 }
 
 TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, na carta do rodizio") {
-    const std::vector<std::string> codigos{"INF213", "INF332", "INF250", "INF420", "INF451", "INF429"};
+    // A segunda prova e de uma materia ainda sem poderes (a INF 340): ela nao deixa escolha.
+    const std::vector<std::string> codigos{"INF213", "INF340", "INF250", "INF420", "INF451", "INF429"};
     std::vector<Semestre::Prova> provas(codigos.size());
     for (size_t k = 0; k < provas.size(); ++k) provas[k].materia = static_cast<int>(k);
     const std::vector<Id> daIa = Aprendizados::DaMateria("INF420");
@@ -1125,8 +1394,9 @@ TEST_CASE("Semestre: o piloto que monta build fica com a carta da classe que ele
     CHECK(Semestre::CartaDoMontador(LerChaves("agentes,gradiente"), {Id::Indice, Id::Select}) == 0);
     CHECK(Semestre::CartaDoMontador(LerChaves("compilacao,gradiente"), {Id::Select, Id::Indice}) == 1);
 
-    // O semestre jogado pelo montador: as mesmas cartas da tela, e o caderno dele e o das escolhas.
-    const std::vector<std::string> codigos{"INF220", "INF332", "INF250", "INF420", "INF425", "INF429"};
+    // O semestre jogado pelo montador: as mesmas cartas da tela, e o caderno dele e o das escolhas. Tres
+    // materias com poderes, e uma ainda sem (a INF 340): no maximo um combo.
+    const std::vector<std::string> codigos{"INF220", "INF340", "INF250", "INF420", "INF425", "INF429"};
     std::vector<Semestre::Prova> provas(codigos.size());
     for (size_t k = 0; k < provas.size(); ++k) provas[k].materia = static_cast<int>(k);
     for (const std::uint32_t semente : {1u, 7u, 20u, 4242u}) {

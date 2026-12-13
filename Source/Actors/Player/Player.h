@@ -77,6 +77,9 @@ public:
     /// quem solta o foco no FPS da INF 216). Renova, nao acumula.
     void Impulsionar(float segundos, float fator);
     [[nodiscard]] bool Impulsionado() const { return mTempoDeImpulso > 0.0f; }
+    /// Quantas vezes mais rapido o impulso valendo faz o aluno andar; 1 sem impulso. Quem renova o
+    /// proprio impulso a cada quadro (o fecho de Kleene) ve por aqui se outro passou na frente.
+    [[nodiscard]] float FatorDoImpulso() const { return mTempoDeImpulso > 0.0f ? mFatorDoImpulso : 1.0f; }
 
     /// O reforco do tiro (o Elixir do Lucas): por 'segundos', cada tiro sai em duas duvidas lado a
     /// lado, tingidas de 'tinta', e um rastro fraco da cor 'rastro' fica para tras quando ele anda

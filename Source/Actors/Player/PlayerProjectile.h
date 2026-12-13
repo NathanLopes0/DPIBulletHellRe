@@ -69,6 +69,10 @@ public:
     /// (Tentativas.h) separa os acertos de cada um por aqui.
     [[nodiscard]] Actor* Dono() const { return mOwner; }
 
+    /// O tiro extra de um poder do semestre (Player::DispararExtra), e nao o do gatilho: a divisao e o
+    /// CSS so multiplicam os do gatilho, para um nao multiplicar o que o outro soltou.
+    [[nodiscard]] bool Extra() const { return mExtra; }
+
     /// O escudo barrou a pergunta: o balao para, fica cinza, murcha em Hud::kMurcha e some.
     /// Enquanto isso nao acerta mais nada.
     void Murchar();
@@ -88,6 +92,7 @@ public:
 
 private:
     bool mDaTurma = false;
+    bool mExtra = false;
 
     Actor* mOwner;
     std::uint64_t mId;
