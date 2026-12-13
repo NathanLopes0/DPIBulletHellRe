@@ -91,6 +91,7 @@ namespace {
             mFaltam = kDuvidas;
             mProxima = 0.0f;
             mCarimbo.Bater("backward()", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+            campo.Avisar(Campo::Feito::Retropropagou, campo.Centro());
         }
     };
 }

@@ -11,6 +11,7 @@
 //   Caderno.h    o que o aluno ja aprendeu, e o caderno da linha de comando (--aprendizados)
 //   Cartas.h     as cartas de cada escolha
 //   Combos.h     tres da mesma classe dao o combo dela (S12)
+//   Conexoes.h   dois certos, de classes diferentes, mudam o jeito de um agir (Buildcraft)
 //   Ritmo.h      os poderes que agem sozinhos de tempos em tempos, e a barra de cada um na grade
 //   Impulso.h    quando um poder de movimento pode impulsionar o aluno
 //   Poderes/     as contas de cada poder, um arquivo por materia, e as dos combos em campo
@@ -24,6 +25,7 @@
 #include "Cartas.h"
 #include "Catalogo.h"
 #include "Combos.h"
+#include "Conexoes.h"
 #include "Impulso.h"
 #include "Ritmo.h"
 #include "Poderes/INF213.h"

@@ -6,6 +6,7 @@
 
 #include "../Aluno/Boletim.h"
 #include "../Curso/Aprendizados/Combos.h"
+#include "../Curso/Aprendizados/Conexoes.h"
 
 namespace QuadroDoSemestre {
 
@@ -53,6 +54,18 @@ std::string Caderno(const Aprendizados::Caderno& caderno) {
         linha += Aprendizados::Da(id).nome;
         // O combo veio junto com a terceira da classe, sem carta (S12).
         if (Aprendizados::Combos::E(id)) linha += " (combo)";
+    }
+    return linha + ".";
+}
+
+std::string Conexoes(const Aprendizados::Caderno& caderno) {
+    const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Ativas(caderno);
+    if (conexoes.empty()) return "";
+    std::string linha = conexoes.size() == 1 ? "Conexão: " : "Conexões: ";
+    for (size_t k = 0; k < conexoes.size(); ++k) {
+        const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes[k]);
+        if (k > 0) linha += ", ";
+        linha += d.nome + " (" + Aprendizados::Da(d.a).nome + " + " + Aprendizados::Da(d.b).nome + ")";
     }
     return linha + ".";
 }

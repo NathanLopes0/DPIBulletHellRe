@@ -409,6 +409,54 @@ o **combo** dela (D15).
   `c7_e4`, a interrupção, com o caderno montado à mão —, e a conta de P4 com e
   sem cada combo está na seção 7.5.
 
+### S13. As conexões — *primeira entrega do Buildcraft*
+
+Pedido em 13/12/2026, pelo documento de design do *Buildcraft* (fora do
+repositório): além do combo de classe, uma segunda forma de combinar, a
+**conexão** — dois aprendizados certos, de classes diferentes, que juntos mudam
+o jeito de um agir. Os quatro combos (S12) não mudam.
+
+- **As regras**: a conexão vem sozinha quando o caderno tem as duas peças, sem
+  carta e sem gastar escolha, e não entra no caderno: sai dele
+  (`Aprendizados::Conexoes::Ativas`). A lista é curada e explícita
+  (`Conexoes::Lista`, em `Curso/Aprendizados/Conexoes.h`): nada de uma por par.
+  Cada efeito tem limite (`Conexoes::Cota`, um teto de vezes por janela, e o teto
+  dos dados de treino), e nenhuma conexão dispara outra.
+- **As duas primeiras**:
+  - **desvio 301** (*guardrails* + 301, defesa + campo): cada tiro que a grade
+    barra volta como Dúvida no professor, do lugar onde foi barrado, com a seta e
+    o carimbo `301` em dourado. Até 3 a cada 5 s; a grade já barra três por
+    subida, a cada 15 s. O tiro que a grade não barrou não muda.
+  - **dados de treino** (o autômato rejeita + retropropagação, campo + tiro):
+    cada tiro rejeitado guarda um dado (os quadradinhos dourados à esquerda do
+    aluno), até 3; o próximo `backward()` solta uma Dúvida a mais por dado,
+    depois das três dele, e os gasta (o carimbo `+N treino`). A recarga da
+    retropropagação continua a mesma.
+- **Na luta**: cada peça avisa o que fez (`Campo::Avisar`: barrou, rejeitou,
+  retropropagou), e a conexão, um `Poder` sem barra na grade, lê os avisos do
+  quadro depois dos poderes (`AprendizadosEmCampo`, `PoderesDoAluno/Conexoes.cpp`).
+  No começo da luta, o nome de cada conexão aparece em cima do aluno.
+- **O sorteio** (`Aprendizados::Cartas`): quando alguma carta da matéria fecha
+  uma conexão com o caderno, sai uma — e só uma — delas, sorteada entre as que
+  fecham, com uma complementar (de classe que o aluno já tem) e uma surpresa (de
+  classe que ele não tem), se houver; faltando, completa pela ordem do sorteio.
+  Sem conexão a fechar, o sorteio é byte a byte o de antes. A carta de conexão só
+  sai quando fecha na hora: a escolha nunca promete conexão que não cabe mais.
+- **Na tela**: a carta que fecha conexão tem a etiqueta ciano
+  `ATIVA CONEXÃO: nome` no pé; com o cursor nela, a linha de baixo explica o
+  efeito (e, na que fecha combo, `FECHA O COMBO nome:` e o que ele faz) **antes**
+  da confirmação. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
+  conexões ativas ficam numa linha própria na tela do semestre e no alto da
+  escolha, com as duas peças, para consulta.
+- **Conferido**: a suíte (`test_conexoes.cpp` e a linha das conexões em
+  `test_aprendizados.cpp`, vistos falhando antes); a linha de base do semestre
+  sai idêntica à do CI da base (nenhum caderno dos pilotos fecha conexão, então
+  nenhuma luta gravada as exercita); a fumaça tradicional `b0_N_1`, idêntica; e
+  fotos da luta com as quatro peças e da escolha, na semente 7, etapa 4.
+- **Limitações**: nenhum balanceamento medido (o documento de design adia os
+  pilotos). As candidatas seguintes (predição + *transition*, *snapshot* +
+  *pipeline*) não entraram, nem as afinidades.
+
 ## 4. A ordem
 
 | Passo | Branch | O que entra | Jogável? |
