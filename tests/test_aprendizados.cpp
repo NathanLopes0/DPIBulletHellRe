@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <set>
 #include <string>
@@ -25,19 +26,25 @@ namespace {
         }));
     }
 
-    /// O lugar da carta na materia: o de tiro primeiro, o de defesa (ou movimento) e o de campo.
+    /// O lugar da carta na materia, pela classe: os de tiro primeiro, o de movimento, os de defesa e
+    /// os de campo.
     int Lugar(const Aprendizados::Tipo tipo) {
         switch (tipo) {
             case Aprendizados::Tipo::Tiro:      return 0;
-            case Aprendizados::Tipo::Movimento:
-            case Aprendizados::Tipo::Defesa:    return 1;
-            case Aprendizados::Tipo::Campo:     return 2;
+            case Aprendizados::Tipo::Movimento: return 1;
+            case Aprendizados::Tipo::Defesa:    return 2;
+            case Aprendizados::Tipo::Campo:     return 3;
         }
         return -1;
     }
+
+    /// As cartas de 'materia' para quem nao tem nada, com a semente 'semente'.
+    std::vector<Id> CartasDe(const std::string& materia, const std::uint32_t semente) {
+        return Aprendizados::Cartas(Aprendizados::Caderno{}, materia, semente);
+    }
 }
 
-TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um, ate tres por materia") {
+TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um, ate cinco por materia") {
     std::set<std::string> chaves;
     std::map<std::string, std::vector<Id>> porMateria;
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
@@ -54,18 +61,25 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
         CHECK(Aprendizados::DaChave(d.chave) == d.id);
         CHECK(!Aprendizados::NomeDoTipo(d.tipo).empty());
     }
-    // Cada materia: ate tres, um de cada lugar - tiro, defesa, campo -, nessa ordem (D8).
+    // Cada materia: ate cinco, juntos e pela classe - tiro, movimento, defesa, campo (D14). A que tem
+    // os cinco tem as quatro classes: um de cada, e o quinto de qualquer uma.
     for (const auto& [materia, ids] : porMateria) {
         CAPTURE(materia);
-        CHECK(ids.size() <= static_cast<size_t>(Aprendizados::kCartas));
+        CHECK(ids.size() <= 5u);
         CHECK(Aprendizados::DaMateria(materia) == ids);
-        for (size_t k = 1; k < ids.size(); ++k) {
-            CHECK(Lugar(Aprendizados::Da(ids[k - 1]).tipo) < Lugar(Aprendizados::Da(ids[k]).tipo));
+        std::set<int> classes;
+        for (size_t k = 0; k < ids.size(); ++k) {
+            classes.insert(Lugar(Aprendizados::Da(ids[k]).tipo));
+            if (k > 0) CHECK(Lugar(Aprendizados::Da(ids[k - 1]).tipo) <= Lugar(Aprendizados::Da(ids[k]).tipo));
         }
+        if (ids.size() == 5u) CHECK(classes.size() == 4u);
     }
-    // A INF 420 inteira (passo 6), e os tres de antes.
-    CHECK(Aprendizados::DaMateria("INF420") == std::vector<Id>{Id::Agentes, Id::Guardrails, Id::Alucinacao});
+    // A INF 420 inteira (passos 6 e 7), e os tres de antes.
+    CHECK(Aprendizados::DaMateria("INF420") ==
+          std::vector<Id>{Id::Agentes, Id::Retropropagacao, Id::Gradiente, Id::Guardrails, Id::Alucinacao});
     CHECK(Aprendizados::Da(Id::Agentes).tipo == Aprendizados::Tipo::Tiro);
+    CHECK(Aprendizados::Da(Id::Retropropagacao).tipo == Aprendizados::Tipo::Tiro);
+    CHECK(Aprendizados::Da(Id::Gradiente).tipo == Aprendizados::Tipo::Movimento);
     CHECK(Aprendizados::Da(Id::Guardrails).tipo == Aprendizados::Tipo::Defesa);
     CHECK(Aprendizados::Da(Id::Alucinacao).tipo == Aprendizados::Tipo::Campo);
     CHECK(Aprendizados::Da(Id::Overclock).tipo == Aprendizados::Tipo::Movimento);
@@ -88,20 +102,59 @@ TEST_CASE("Aprendizados: o caderno aprende cada um uma vez so, e guarda a ordem"
     CHECK(c.Itens() == std::vector<Id>{Id::Snapshot, Id::Overclock});
 }
 
-TEST_CASE("Aprendizados: as cartas sao as da materia aprovada, sem as que o aluno ja tem") {
-    const Aprendizados::Caderno vazio;
-    CHECK(Aprendizados::Cartas(vazio, "INF420") == std::vector<Id>{Id::Agentes, Id::Guardrails, Id::Alucinacao});
-    CHECK(Aprendizados::Cartas(vazio, "INF250") == std::vector<Id>{Id::Overclock});
-    // Materia sem aprendizado ainda: nenhuma carta, e a escolha e pulada.
-    CHECK(Aprendizados::Cartas(vazio, "INF110").empty());
-    CHECK(Aprendizados::Cartas(vazio, "").empty());
+TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem as que o aluno ja tem") {
+    const std::vector<Id> daIa = Aprendizados::DaMateria("INF420");
+    REQUIRE(daIa.size() == 5u);
+    std::map<Id, int> vezes;
+    std::set<std::vector<Id>> trincas;
+    for (std::uint32_t semente = 0; semente < 300u; ++semente) {
+        CAPTURE(semente);
+        const std::vector<Id> cartas = CartasDe("INF420", semente);
+        // Tres, diferentes, da materia, e na ordem do catalogo.
+        REQUIRE(cartas.size() == static_cast<size_t>(Aprendizados::kCartas));
+        for (size_t k = 0; k < cartas.size(); ++k) {
+            const auto onde = std::find(daIa.begin(), daIa.end(), cartas[k]);
+            REQUIRE(onde != daIa.end());
+            if (k > 0) CHECK(std::find(daIa.begin(), daIa.end(), cartas[k - 1]) < onde);
+            ++vezes[cartas[k]];
+        }
+        // A mesma semente, as mesmas cartas.
+        CHECK(CartasDe("INF420", semente) == cartas);
+        trincas.insert(cartas);
+    }
+    // Todas as dez trincas saem, e cada um dos cinco sai mais ou menos tres vezes em cinco.
+    CHECK(trincas.size() == 10u);
+    for (const Id id : daIa) {
+        CAPTURE(Aprendizados::Da(id).chave);
+        CHECK(vezes[id] >= 140);
+        CHECK(vezes[id] <= 220);
+    }
 
+    // Com tres ou menos, saem todos, e a semente nao muda nada.
+    for (const std::uint32_t semente : {0u, 7u, 123456u}) {
+        CHECK(CartasDe("INF250", semente) == std::vector<Id>{Id::Overclock});
+        // Materia sem aprendizado ainda: nenhuma carta, e a escolha e pulada.
+        CHECK(CartasDe("INF110", semente).empty());
+        CHECK(CartasDe("", semente).empty());
+        Aprendizados::Caderno c;
+        c.Aprender(Id::Guardrails);
+        c.Aprender(Id::Retropropagacao);
+        CHECK(Aprendizados::Cartas(c, "INF420", semente) == std::vector<Id>{Id::Agentes, Id::Gradiente, Id::Alucinacao});
+        // O que o aluno ja tem nao volta.
+        c.Aprender(Id::Agentes);
+        CHECK(Aprendizados::Cartas(c, "INF420", semente) == std::vector<Id>{Id::Gradiente, Id::Alucinacao});
+        c.Aprender(Id::Gradiente);
+        c.Aprender(Id::Alucinacao);
+        CHECK(Aprendizados::Cartas(c, "INF420", semente).empty());
+    }
+    // Com quatro faltando, o sorteio e entre os quatro.
     Aprendizados::Caderno c;
-    c.Aprender(Id::Guardrails);
-    CHECK(Aprendizados::Cartas(c, "INF420") == std::vector<Id>{Id::Agentes, Id::Alucinacao});
-    c.Aprender(Id::Agentes);
     c.Aprender(Id::Alucinacao);
-    CHECK(Aprendizados::Cartas(c, "INF420").empty());
+    for (std::uint32_t semente = 0; semente < 40u; ++semente) {
+        const std::vector<Id> cartas = Aprendizados::Cartas(c, "INF420", semente);
+        CHECK(cartas.size() == 3u);
+        CHECK(std::find(cartas.begin(), cartas.end(), Id::Alucinacao) == cartas.end());
+    }
 }
 
 TEST_CASE("Aprendizados: o ritmo age de tempos em tempos, e a barra enche e esvazia") {
@@ -234,6 +287,97 @@ TEST_CASE("Aprendizados: os agentes voam dos lados do aluno, nascem, somem e pen
     const float tiros = static_cast<float>(kQuantos) * (vez - 2.0f * kNascer) / kEntreTiros;
     CHECK(tiros >= 20.0f);
     CHECK(tiros <= 40.0f);
+}
+
+TEST_CASE("Aprendizados: a retropropagacao devolve o acerto, no maximo uma vez a cada 1,5 s") {
+    using namespace Aprendizados::Retropropagacao;
+    CHECK(Volta(0.0f, -1.0f));
+    CHECK(Volta(10.0f, -1.0f));
+    CHECK_FALSE(Volta(10.0f + kRecarga * 0.5f, 10.0f));
+    CHECK(Volta(10.0f + kRecarga, 10.0f));
+    // A barra: cheia esperando o acerto; acesa com o fio, esvaziando; e enchendo ate a recarga.
+    CHECK_FALSE(EmT(3.0f, -1.0f).agindo);
+    CHECK(EmT(3.0f, -1.0f).cheia == doctest::Approx(1.0f));
+    CHECK(EmT(10.0f, 10.0f).agindo);
+    CHECK(EmT(10.0f, 10.0f).cheia == doctest::Approx(1.0f));
+    CHECK(EmT(10.0f + kVidaDoFio / 2.0f, 10.0f).cheia == doctest::Approx(0.5f));
+    CHECK_FALSE(EmT(10.0f + kVidaDoFio, 10.0f).agindo);
+    CHECK(EmT(10.0f + kVidaDoFio, 10.0f).cheia == doctest::Approx(0.0f));
+    CHECK(EmT(10.0f + kRecarga, 10.0f).cheia == doctest::Approx(1.0f));
+    CHECK(EmT(30.0f, 10.0f).cheia == doctest::Approx(1.0f));
+    // A barra anda sem saltos depois do acerto (no acerto ela esvazia de uma vez, de cheia a acesa).
+    float antes = EmT(10.0f, 10.0f).cheia;
+    for (float t = 10.016f; t < 14.0f; t += 0.016f) {
+        const Aprendizados::Recarga r = EmT(t, 10.0f);
+        if (std::fabs(t - 10.0f - kVidaDoFio) > 0.02f) CHECK(std::fabs(r.cheia - antes) < 0.05f);
+        antes = r.cheia;
+    }
+    // As tres saem antes de o fio sumir, e o fio some antes de a recarga acabar.
+    CHECK(static_cast<float>(kDuvidas - 1) * kEntreDuvidas < kVidaDoFio);
+    CHECK(kVidaDoFio < kRecarga);
+}
+
+TEST_CASE("Aprendizados: o gradiente descendente escorrega para longe dos tiros perto") {
+    using namespace Aprendizados::Gradiente;
+    const Vector2 aluno(400.0f, 600.0f);
+    // Sem tiro perto, nao ha relevo nem descida.
+    CHECK(Descida(aluno, {}).LengthSq() == doctest::Approx(0.0f));
+    const std::vector<Vector2> longe{aluno + Vector2(kAlcance + 1.0f, 0.0f)};
+    CHECK(Descida(aluno, longe).LengthSq() == doctest::Approx(0.0f));
+    CHECK(Relevo(aluno, longe) == doctest::Approx(0.0f));
+    CHECK(Relevo(aluno, {aluno}) == doctest::Approx(1.0f));
+    // Um tiro a direita: desce para a esquerda.
+    const Vector2 d = Descida(aluno, {aluno + Vector2(60.0f, 0.0f)});
+    CHECK(d.x == doctest::Approx(-1.0f));
+    CHECK(d.y == doctest::Approx(0.0f));
+    // Dois iguais, um de cada lado: equilibrados, nao ha para onde.
+    CHECK(Descida(aluno, {aluno + Vector2(50.0f, 0.0f), aluno - Vector2(50.0f, 0.0f)}).LengthSq() ==
+          doctest::Approx(0.0f));
+    // O mais perto pesa mais: um a 30 px a direita e um a 100 px a esquerda, desce para a esquerda.
+    CHECK(Descida(aluno, {aluno + Vector2(30.0f, 0.0f), aluno - Vector2(100.0f, 0.0f)}).x < 0.0f);
+
+    // A descida e o contrario do gradiente do relevo: a conta pela derivada bate com a de diferencas,
+    // e andar um pouco nela baixa o relevo.
+    const std::vector<Vector2> tiros{aluno + Vector2(40.0f, -30.0f), aluno + Vector2(-20.0f, -70.0f),
+                                     aluno + Vector2(90.0f, 50.0f), aluno + Vector2(200.0f, 0.0f)};
+    const Vector2 desce = Descida(aluno, tiros);
+    CHECK(desce.Length() == doctest::Approx(1.0f));
+    constexpr float h = 0.5f;
+    Vector2 numerica(-(Relevo(aluno + Vector2(h, 0.0f), tiros) - Relevo(aluno - Vector2(h, 0.0f), tiros)) / (2.0f * h),
+                     -(Relevo(aluno + Vector2(0.0f, h), tiros) - Relevo(aluno - Vector2(0.0f, h), tiros)) / (2.0f * h));
+    numerica.Normalize();
+    CHECK(Vector2::Dot(numerica, desce) > 0.999f);
+    CHECK(Relevo(aluno + desce * 2.0f, tiros) < Relevo(aluno, tiros));
+    CHECK(Relevo(aluno - desce * 2.0f, tiros) > Relevo(aluno, tiros));
+
+    // O Declive e o mesmo gradiente, sem a norma: a Descida e ele unitario.
+    Vector2 declive = Declive(aluno, tiros);
+    declive.Normalize();
+    CHECK(Vector2::Dot(declive, desce) == doctest::Approx(1.0f));
+
+    // O escorregao: na descida, mais forte quanto mais perto o tiro, e nunca mais que kEscorregao.
+    CHECK(Inclinacao(aluno, {}) == doctest::Approx(0.0f));
+    CHECK(Escorregao(aluno, {}).LengthSq() == doctest::Approx(0.0f));
+    for (const float d : {10.0f, 40.0f, 75.0f, 120.0f, 140.0f}) {
+        CAPTURE(d);
+        const std::vector<Vector2> um{aluno + Vector2(0.0f, -d)};
+        CHECK(Inclinacao(aluno, um) == doctest::Approx(1.0f - d / kAlcance));
+        const Vector2 e = Escorregao(aluno, um);
+        CHECK(e.Length() == doctest::Approx(kEscorregao * (1.0f - d / kAlcance)));
+        CHECK(e.y > 0.0f);
+        CHECK(e.x == doctest::Approx(0.0f));
+    }
+    CHECK(Escorregao(aluno, {aluno + Vector2(0.0f, -10.0f)}).Length() >
+          Escorregao(aluno, {aluno + Vector2(0.0f, -100.0f)}).Length());
+    // Muitos perto do mesmo lado: a inclinacao para em 1, e o escorregao em kEscorregao.
+    const std::vector<Vector2> cacho{aluno + Vector2(20.0f, 0.0f), aluno + Vector2(22.0f, 8.0f),
+                                     aluno + Vector2(25.0f, -6.0f), aluno + Vector2(18.0f, 3.0f)};
+    CHECK(Inclinacao(aluno, cacho) == doctest::Approx(1.0f));
+    CHECK(Escorregao(aluno, cacho).Length() == doctest::Approx(kEscorregao));
+    CHECK(Escorregao(aluno, cacho).x < 0.0f);
+    // Ele ainda manda: o escorregao e mais lento que o aluno andando.
+    CHECK(kEscorregao < 300.0f);
+    CHECK(kRitmo.duracao < kRitmo.periodo);
 }
 
 TEST_CASE("Aprendizados: os guardrails barram o que encosta na grade, de fora ou de dentro") {
@@ -373,7 +517,19 @@ TEST_CASE("Aprendizados: o caderno escrito em chaves, e lido de volta") {
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) CHECK(Aprendizados::LerChaves(d.chave).Tem(d.id));
 }
 
-TEST_CASE("Semestre: o piloto escolhe em rodizio - tiro, defesa, campo -, ou a ultima carta que houver") {
+TEST_CASE("Semestre: cada escolha tem a sua semente, presa na do semestre") {
+    std::set<std::uint32_t> sementes;
+    for (int etapa = 0; etapa < 5; ++etapa) {
+        CAPTURE(etapa);
+        sementes.insert(Semestre::SementeDaEscolha(1234u, etapa));
+        CHECK(Semestre::SementeDaEscolha(1234u, etapa) == Semestre::SementeDaEscolha(1234u, etapa));
+        CHECK(Semestre::SementeDaEscolha(1234u, etapa) != Semestre::SementeDaEscolha(1235u, etapa));
+        CHECK(Semestre::SementeDaEscolha(1234u, etapa) != Semestre::SementeDaProva(1234u, etapa));
+    }
+    CHECK(sementes.size() == 5u);
+}
+
+TEST_CASE("Semestre: o piloto escolhe em rodizio entre as cartas sorteadas, ou a ultima que houver") {
     CHECK(Semestre::CartaDoPiloto(0, 3) == 0);
     CHECK(Semestre::CartaDoPiloto(1, 3) == 1);
     CHECK(Semestre::CartaDoPiloto(2, 3) == 2);
@@ -383,34 +539,59 @@ TEST_CASE("Semestre: o piloto escolhe em rodizio - tiro, defesa, campo -, ou a u
     CHECK(Semestre::CartaDoPiloto(1, 1) == 0);
     CHECK(Semestre::CartaDoPiloto(0, 0) == -1);
 
-    // A INF 420 em cada etapa da um poder diferente.
-    CHECK(Semestre::CadernoDoPiloto({"INF420", "INF110"}, 1).Itens() == std::vector<Id>{Id::Agentes});
-    CHECK(Semestre::CadernoDoPiloto({"INF110", "INF420", "INF213"}, 2).Itens() == std::vector<Id>{Id::Guardrails});
-    CHECK(Semestre::CadernoDoPiloto({"INF110", "INF213", "INF420", "INF451"}, 3).Itens() ==
-          std::vector<Id>{Id::ArvoreDeBusca, Id::Alucinacao});
+    // A INF 420 em cada etapa: a carta do rodizio entre as tres sorteadas na escolha daquela etapa.
+    for (const std::uint32_t semente : {1u, 7u, 99u}) {
+        for (int etapa = 0; etapa < 3; ++etapa) {
+            CAPTURE(semente);
+            CAPTURE(etapa);
+            std::vector<std::string> codigos(static_cast<size_t>(etapa), "INF110");
+            codigos.emplace_back("INF420");
+            codigos.emplace_back("INF213");
+            const std::vector<Id> cartas = CartasDe("INF420", Semestre::SementeDaEscolha(semente, etapa));
+            REQUIRE(cartas.size() == 3u);
+            CHECK(Semestre::CadernoDoPiloto(codigos, etapa + 1, semente).Itens() ==
+                  std::vector<Id>{cartas[static_cast<size_t>(etapa)]});
+        }
+    }
 }
 
 TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, na carta do rodizio") {
     const std::vector<std::string> codigos{"INF213", "INF332", "INF250", "INF420", "INF451", "INF429"};
     std::vector<Semestre::Prova> provas(codigos.size());
     for (size_t k = 0; k < provas.size(); ++k) provas[k].materia = static_cast<int>(k);
-    CHECK(Semestre::CadernoDoPiloto(codigos, 0).Vazio());
-    // O semestre jogado: aprovado em cada prova, e a carta do rodizio das que a tela mostraria.
-    Semestre::Andamento a(provas);
-    for (int aprovadas = 1; aprovadas <= 5; ++aprovadas) {
-        a.Registrar(75.0f);
-        REQUIRE(a.EscolhaPendente());
-        const int k = a.Feitas() - 1;
-        const std::vector<Id> cartas = Aprendizados::Cartas(a.Caderno(), codigos[static_cast<size_t>(k)]);
-        const int qual = Semestre::CartaDoPiloto(k, static_cast<int>(cartas.size()));
-        if (qual >= 0) a.Escolher(cartas[static_cast<size_t>(qual)]);
-        else a.PularEscolha();
-        CHECK(Semestre::CadernoDoPiloto(codigos, aprovadas).Itens() == a.Caderno().Itens());
+    const std::vector<Id> daIa = Aprendizados::DaMateria("INF420");
+    std::set<Id> daIaNoCaderno;
+    for (const std::uint32_t semente : {1u, 7u, 20u, 4242u}) {
+        CAPTURE(semente);
+        CHECK(Semestre::CadernoDoPiloto(codigos, 0, semente).Vazio());
+        // O semestre jogado: aprovado em cada prova, e a carta do rodizio das que a tela mostraria
+        // (Game::CartasDoSemestre: o sorteio preso na semente do semestre e na prova que deu a escolha).
+        Semestre::Andamento a(provas);
+        for (int aprovadas = 1; aprovadas <= 5; ++aprovadas) {
+            a.Registrar(75.0f);
+            REQUIRE(a.EscolhaPendente());
+            const int k = a.Feitas() - 1;
+            const std::vector<Id> cartas = Aprendizados::Cartas(a.Caderno(), codigos[static_cast<size_t>(k)],
+                                                                Semestre::SementeDaEscolha(semente, k));
+            const int qual = Semestre::CartaDoPiloto(k, static_cast<int>(cartas.size()));
+            if (qual >= 0) a.Escolher(cartas[static_cast<size_t>(qual)]);
+            else a.PularEscolha();
+            CHECK(Semestre::CadernoDoPiloto(codigos, aprovadas, semente).Itens() == a.Caderno().Itens());
+        }
+        // A ultima prova nao deixa escolha: aprovado nas seis, sao as mesmas.
+        CHECK(Semestre::CadernoDoPiloto(codigos, 6, semente).Itens() == a.Caderno().Itens());
+        // Um de cada materia que tem: a arvore, o overclock, um dos cinco da INF 420 e o snapshot.
+        const std::vector<Id>& itens = a.Caderno().Itens();
+        REQUIRE(itens.size() == 4u);
+        CHECK(itens[0] == Id::ArvoreDeBusca);
+        CHECK(itens[1] == Id::Overclock);
+        CHECK(std::find(daIa.begin(), daIa.end(), itens[2]) != daIa.end());
+        CHECK(itens[3] == Id::Snapshot);
+        daIaNoCaderno.insert(itens[2]);
     }
-    // A ultima prova nao deixa escolha: aprovado nas seis, sao as mesmas.
-    CHECK(Semestre::CadernoDoPiloto(codigos, 6).Itens() == a.Caderno().Itens());
-    CHECK(a.Caderno().Itens() == std::vector<Id>{Id::ArvoreDeBusca, Id::Overclock, Id::Agentes, Id::Snapshot});
-    CHECK(Semestre::CadernoDoPiloto({}, 3).Vazio());
+    // O sorteio muda de semestre para semestre: o piloto nao leva sempre o mesmo da INF 420.
+    CHECK(daIaNoCaderno.size() >= 2u);
+    CHECK(Semestre::CadernoDoPiloto({}, 3, 1u).Vazio());
 }
 
 TEST_CASE("Semestre: a tela diz o que o aluno aprendeu") {

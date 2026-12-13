@@ -9,6 +9,8 @@
 #include <tuple>
 #include <utility>
 
+#include "../Regras/Variacao.h"
+
 namespace Aprendizados {
 
     const std::vector<Descricao>& Catalogo() {
@@ -22,6 +24,14 @@ namespace Aprendizados {
             {Id::Agentes, "agentes", "INF420", "agentes", "agentes", Tipo::Tiro,
              "Dois agentes voam com você e atiram sozinhos.",
              "A cada 12 s, por 6 s. Cada um mira no professor e lança uma Dúvida a cada 0,4 s."},
+            {Id::Retropropagacao, "retropropagacao", "INF420", "retropropagação", "backprop", Tipo::Tiro,
+             "Cada acerto que você sofre volta para o professor.",
+             "Três Dúvidas saem de você, uma a cada 0,1 s, no professor mais perto. No máximo uma vez a "
+             "cada 1,5 s."},
+            {Id::Gradiente, "gradiente", "INF420", "gradiente descendente", "gradiente", Tipo::Movimento,
+             "Os tiros perto de você viram um relevo, e você escorrega morro abaixo.",
+             "A cada 10 s, por 3,5 s. Você desliza sozinho para onde há menos tiros; quanto mais perto "
+             "eles estão, mais rápido."},
             {Id::Guardrails, "guardrails", "INF420", "guardrails", "guardrails", Tipo::Defesa,
              "Os guardrails sobem em volta de você e barram tiros.",
              "A cada 15 s, por 5 s. Barram até três tiros; barrados os três, caem antes da hora."},
@@ -103,11 +113,23 @@ namespace Aprendizados {
 
     // ---- As cartas ----
 
-    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia) {
-        std::vector<Id> cartas;
+    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, const std::uint32_t semente) {
+        std::vector<Id> faltam;
         for (const Id id : DaMateria(materia)) {
-            if (!caderno.Tem(id) && static_cast<int>(cartas.size()) < kCartas) cartas.push_back(id);
+            if (!caderno.Tem(id)) faltam.push_back(id);
         }
+        if (static_cast<int>(faltam.size()) <= kCartas) return faltam;
+
+        // O sorteio (D14): kCartas das que faltam, embaralhadas pelo Sorteio do jogo - o mesmo em
+        // qualquer maquina -, e de volta na ordem do catalogo.
+        std::vector<int> quais(faltam.size());
+        for (size_t k = 0; k < quais.size(); ++k) quais[k] = static_cast<int>(k);
+        Variacao::Sorteio sorteio(semente);
+        sorteio.Embaralhar(quais);
+        quais.resize(static_cast<size_t>(kCartas));
+        std::sort(quais.begin(), quais.end());
+        std::vector<Id> cartas;
+        for (const int k : quais) cartas.push_back(faltam[static_cast<size_t>(k)]);
         return cartas;
     }
 
@@ -186,6 +208,61 @@ namespace Aprendizados {
 
     int Agentes::Pensando(const float desde) {
         return std::clamp(static_cast<int>(std::floor(desde / kEntreTiros * 4.0f)), 0, 3);
+    }
+
+    // ---- A retropropagacao ----
+
+    bool Retropropagacao::Volta(const float t, const float ultimo) {
+        return ultimo < 0.0f || t - ultimo >= kRecarga;
+    }
+
+    Recarga Retropropagacao::EmT(const float t, const float ultimo) {
+        if (ultimo < 0.0f) return {false, 1.0f};
+        const float desde = t - ultimo;
+        if (desde < kVidaDoFio) return {true, std::clamp(1.0f - desde / kVidaDoFio, 0.0f, 1.0f)};
+        return Enchendo(ultimo + kVidaDoFio, ultimo + kRecarga, t);
+    }
+
+    // ---- O gradiente descendente ----
+
+    float Gradiente::Relevo(const Vector2 onde, const std::vector<Vector2>& tiros) {
+        float relevo = 0.0f;
+        for (const Vector2& tiro : tiros) {
+            const float d = (onde - tiro).Length();
+            if (d >= kAlcance) continue;
+            const float u = 1.0f - d / kAlcance;
+            relevo += u * u;
+        }
+        return relevo;
+    }
+
+    Vector2 Gradiente::Declive(const Vector2 onde, const std::vector<Vector2>& tiros) {
+        // Cada tiro perto empurra para longe dele, com a derivada do morro dele, 2 (1 - d / R) / R -
+        // aqui vezes R / 2, para o tamanho ser a inclinacao.
+        Vector2 declive(0.0f, 0.0f);
+        for (const Vector2& tiro : tiros) {
+            const Vector2 longe = onde - tiro;
+            const float d = longe.Length();
+            if (d >= kAlcance || d < 0.001f) continue;
+            declive += longe * ((1.0f - d / kAlcance) / d);
+        }
+        return declive;
+    }
+
+    Vector2 Gradiente::Descida(const Vector2 onde, const std::vector<Vector2>& tiros) {
+        Vector2 descida = Declive(onde, tiros);
+        // Equilibrados em volta (ou nenhum), nao ha para onde descer.
+        if (descida.LengthSq() < 1e-6f) return Vector2(0.0f, 0.0f);
+        descida.Normalize();
+        return descida;
+    }
+
+    float Gradiente::Inclinacao(const Vector2 onde, const std::vector<Vector2>& tiros) {
+        return std::min(1.0f, Declive(onde, tiros).Length());
+    }
+
+    Vector2 Gradiente::Escorregao(const Vector2 onde, const std::vector<Vector2>& tiros) {
+        return Descida(onde, tiros) * (kEscorregao * Inclinacao(onde, tiros));
     }
 
     // ---- Os guardrails ----
@@ -441,6 +518,145 @@ namespace Aprendizados {
             return q;
         }
 
+        Quadro PreviaDaRetropropagacao(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.66f;
+            constexpr float kProfY = 0.14f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kAlunoX = 0.38f;
+            constexpr float kAlunoY = 0.8f;
+
+            // O tiro do professor desce ate o aluno, e acerta.
+            constexpr float kAcerto = 0.85f;
+            const float vindo = Fase(t, 0.15f, kAcerto);
+            if (vindo > 0.0f && t < kAcerto) {
+                q.pontos.push_back({Marca::TiroDoProfessor, kProfX + (kAlunoX - kProfX) * vindo,
+                                    kProfY + 0.06f + (kAlunoY - 0.05f - kProfY - 0.06f) * vindo});
+            }
+
+            // O erro volta pelo fio tracejado, que corre para o professor e some (os 0,6 s, esticados).
+            const float idade = t - kAcerto;
+            const float x0 = kAlunoX;
+            const float y0 = kAlunoY - 0.05f;
+            const float dx = kProfX - x0;
+            const float dy = kProfY + 0.05f - y0;
+            constexpr float kFio = 1.2f;
+            if (idade >= 0.0f && idade < 0.25f) Circulo(q, Marca::TiroDoProfessor, kAlunoX, kAlunoY, 0.05f + 0.1f * idade, 10);
+            if (idade >= 0.0f && idade < kFio) {
+                const Marca cor = idade < kFio * 0.65f ? Marca::Efeito : Marca::Apagado;
+                constexpr float kTraco = 0.05f;
+                constexpr float kVao = 0.035f;
+                const float comprimento = std::hypot(dx, dy);
+                const float correu = std::fmod(idade * 0.12f, kTraco + kVao);
+                for (float s = correu - kTraco; s < comprimento; s += kTraco + kVao) {
+                    const float a = std::max(0.0f, s) / comprimento;
+                    const float b = std::min(comprimento, s + kTraco) / comprimento;
+                    if (b > a) Tracar(q, cor, x0 + dx * a, y0 + dy * a, x0 + dx * b, y0 + dy * b);
+                }
+                if (idade < 0.8f) q.rotulos.push_back({"backward()", kAlunoX - 0.12f, kAlunoY - 0.17f});
+            }
+            // As tres Duvidas sobem pelo fio, uma depois da outra, e o professor sente cada uma.
+            constexpr float kEntre = 0.18f;
+            constexpr float kSubida = 0.55f;
+            for (int n = 0; n < Retropropagacao::kDuvidas; ++n) {
+                const float u = (idade - kEntre * static_cast<float>(n)) / kSubida;
+                if (u >= 0.0f && u < 1.0f) q.pontos.push_back({Marca::Duvida, x0 + dx * u, y0 + dy * u});
+                const float chegou = idade - kEntre * static_cast<float>(n) - kSubida;
+                if (chegou >= 0.0f && chegou < 0.2f) Circulo(q, Marca::Efeito, kProfX, kProfY, 0.05f + 0.15f * chegou, 10);
+            }
+            q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
+            q.legenda = t < kAcerto ? "o professor acerta você"
+                        : t < 2.3f  ? "o erro volta: três Dúvidas nele"
+                                    : "uma vez a cada 1,5 s, no máximo";
+            return q;
+        }
+
+        Quadro PreviaDoGradiente(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
+            // A previa e um pedaco do campo de perto: 1 de largura sao 500 px, e a altura vai na
+            // proporcao do quadro da carta (kTelaX x kTelaY px de tela).
+            constexpr float kTelaX = 244.0f;
+            constexpr float kTelaY = 176.0f;
+            constexpr float kPxX = 500.0f;
+            constexpr float kPxY = kPxX * kTelaY / kTelaX;
+
+            // A vez, apertada no ciclo: o relevo aparece, e o aluno escorrega ate sair dele.
+            constexpr float kComeca = 0.35f;
+            constexpr float kDesce = 1.1f;
+            constexpr float kParou = 2.0f;
+            constexpr float kDe = 0.62f;
+            constexpr float kAte = 0.38f;
+            constexpr float kAlunoY = 0.8f;
+            const auto ondeEsta = [&](const float s) {
+                const float u = Fase(s, kDesce, kParou);
+                return kDe + (kAte - kDe) * (1.0f - (1.0f - u) * (1.0f - u));
+            };
+            const float ax = ondeEsta(t);
+
+            // Os tiros caem devagar, em cacho, do lado direito do aluno.
+            const float cai = 0.025f * t;
+            std::vector<Vector2> emPx;
+            for (const auto& [x, y] : {std::pair<float, float>{0.70f, 0.70f}, {0.76f, 0.78f}, {0.69f, 0.86f}}) {
+                q.pontos.push_back({Marca::TiroDoProfessor, x, y + cai});
+                emPx.emplace_back(x * kPxX, (y + cai) * kPxY);
+            }
+
+            // 'comprimento' px de tela ao longo de 'd' a partir do aluno, e 'lado' px para o lado.
+            const auto ao = [&](const Vector2 d, const float comprimento, const float lado) {
+                return std::pair<float, float>{ax + (d.x * comprimento - d.y * lado) / kTelaX,
+                                               kAlunoY + (d.y * comprimento + d.x * lado) / kTelaY};
+            };
+            const Vector2 d = Gradiente::Descida(Vector2(ax * kPxX, kAlunoY * kPxY), emPx);
+            if (t >= kComeca && d.LengthSq() > 0.5f) {
+                // O nabla na base da seta: o triangulo de ponta para baixo.
+                const auto [bx, by] = ao(d, 15.0f, 0.0f);
+                const float lx = 5.0f / kTelaX;
+                const float ly = 4.5f / kTelaY;
+                Tracar(q, Marca::Aluno, bx - lx, by - ly, bx + lx, by - ly);
+                Tracar(q, Marca::Aluno, bx + lx, by - ly, bx, by + ly);
+                Tracar(q, Marca::Aluno, bx, by + ly, bx - lx, by - ly);
+                // A seta da descida.
+                const auto [x0, y0] = ao(d, 23.0f, 0.0f);
+                const auto [x1, y1] = ao(d, 48.0f, 0.0f);
+                const auto [ex, ey] = ao(d, 41.0f, 5.0f);
+                const auto [fx, fy] = ao(d, 41.0f, -5.0f);
+                Tracar(q, Marca::Efeito, x0, y0, x1, y1);
+                Tracar(q, Marca::Efeito, ex, ey, x1, y1);
+                Tracar(q, Marca::Efeito, fx, fy, x1, y1);
+                // Tres curvas de nivel do lado dos tiros: arcos em volta do morro atras do aluno.
+                constexpr float kMorro = 64.0f;
+                for (int k = 0; k < 3; ++k) {
+                    const float raio = 26.0f + 11.0f * static_cast<float>(k);
+                    const float abertura = 0.55f - 0.08f * static_cast<float>(k);
+                    std::pair<float, float> antes{};
+                    for (int s = 0; s <= 6; ++s) {
+                        const float a = -abertura + 2.0f * abertura * static_cast<float>(s) / 6.0f;
+                        const Vector2 r(d.x * std::cos(a) - d.y * std::sin(a), d.x * std::sin(a) + d.y * std::cos(a));
+                        const std::pair<float, float> p{ax + (r.x * raio - d.x * kMorro) / kTelaX,
+                                                        kAlunoY + (r.y * raio - d.y * kMorro) / kTelaY};
+                        if (s > 0) Tracar(q, k == 0 ? Marca::Efeito : Marca::Apagado, antes.first, antes.second, p.first, p.second);
+                        antes = p;
+                    }
+                }
+            }
+            // Escorregando: o rastro de setas pequenas.
+            for (int k = 1; k <= 4; ++k) {
+                const float tk = t - 0.1f * static_cast<float>(k);
+                if (tk < kDesce || tk > 1.78f) continue;
+                const float xk = ondeEsta(tk);
+                const Marca cor = k <= 2 ? Marca::Efeito : Marca::Apagado;
+                Tracar(q, cor, xk + 4.0f / kTelaX, kAlunoY - 4.0f / kTelaY, xk, kAlunoY);
+                Tracar(q, cor, xk + 4.0f / kTelaX, kAlunoY + 4.0f / kTelaY, xk, kAlunoY);
+            }
+            q.pontos.push_back({Marca::Aluno, ax, kAlunoY});
+            q.legenda = t < kComeca ? "os tiros perto de você viram um relevo"
+                        : t < kDesce ? "a seta aponta a descida: menos tiros"
+                        : t < 2.2f   ? "e você escorrega para lá, sozinho"
+                                     : "a cada 10 s, por 3,5 s";
+            return q;
+        }
+
         Quadro PreviaDosGuardrails(const float t) {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
@@ -637,6 +853,8 @@ namespace Aprendizados {
             case Id::ArvoreDeBusca: return PreviaDaArvore(t);
             case Id::Overclock:     return PreviaDoOverclock(t);
             case Id::Agentes:       return PreviaDosAgentes(t);
+            case Id::Retropropagacao: return PreviaDaRetropropagacao(t);
+            case Id::Gradiente:     return PreviaDoGradiente(t);
             case Id::Guardrails:    return PreviaDosGuardrails(t);
             case Id::Alucinacao:    return PreviaDaAlucinacao(t);
             case Id::Snapshot:      return PreviaDoSnapshot(t);

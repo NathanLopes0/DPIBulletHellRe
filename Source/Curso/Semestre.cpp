@@ -212,17 +212,23 @@ std::uint32_t SementeDaProva(const std::uint32_t semente, const int etapa) {
     return Variacao::Misturar(semente, Variacao::Rotulo("semestre, prova " + std::to_string(etapa)));
 }
 
+std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa) {
+    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa)));
+}
+
 int CartaDoPiloto(const int etapa, const int cartas) {
     if (cartas <= 0) return -1;
     return std::min(std::max(0, etapa) % Aprendizados::kCartas, cartas - 1);
 }
 
-Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, const int aprovadas) {
+Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, const int aprovadas,
+                                      const std::uint32_t semente) {
     Aprendizados::Caderno caderno;
     const int escolhas = std::min(aprovadas, static_cast<int>(codigos.size()) - 1);
     for (int k = 0; k < escolhas; ++k) {
-        // As mesmas cartas da tela (Game::CartasDoSemestre), e a do rodizio.
-        const std::vector<Aprendizados::Id> cartas = Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)]);
+        // As mesmas cartas sorteadas da tela (Game::CartasDoSemestre), e a do rodizio.
+        const std::vector<Aprendizados::Id> cartas =
+            Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k));
         const int qual = CartaDoPiloto(k, static_cast<int>(cartas.size()));
         if (qual >= 0) caderno.Aprender(cartas[static_cast<size_t>(qual)]);
     }

@@ -1264,7 +1264,7 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     const int etapa = std::clamp(mSimulacao.etapa, 0, static_cast<int>(provas.size()));
     Aprendizados::Caderno caderno;
     if (mSimulacao.aprendizados == "piloto") {
-        caderno = Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1));
+        caderno = Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1), semente);
     } else {
         std::vector<std::string> desconhecidas;
         caderno = Aprendizados::LerChaves(mSimulacao.aprendizados, &desconhecidas);
@@ -1334,7 +1334,9 @@ std::vector<Aprendizados::Id> Game::CartasDoSemestre() const {
     if (!mSemestre || !mSemestre->EscolhaPendente()) return {};
     const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
     const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
-    return Aprendizados::Cartas(mSemestre->Caderno(), codigo);
+    // O sorteio da escolha e preso na semente do semestre e na prova que a deu (a ultima feita).
+    const int etapa = mSemestre->Feitas() - 1;
+    return Aprendizados::Cartas(mSemestre->Caderno(), codigo, Semestre::SementeDaEscolha(mSementeDoSemestre, etapa));
 }
 
 void Game::AprenderNoSemestre(const Aprendizados::Id id) {
