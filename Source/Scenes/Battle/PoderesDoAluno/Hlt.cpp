@@ -14,6 +14,7 @@
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF250.h"
 
 namespace PoderesDoAluno {
 namespace {

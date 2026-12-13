@@ -6,7 +6,7 @@
 
 #include <vector>
 
-#include "../../Curso/Aprendizados.h"
+#include "../../Curso/Aprendizados/Ritmo.h"
 
 class DrawGradeDoSemestreComponent;
 class Font;

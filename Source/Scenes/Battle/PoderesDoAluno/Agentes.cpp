@@ -14,6 +14,7 @@
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF420.h"
 #include "../../../Motor/CaminhosArquivo.h"
 
 namespace PoderesDoAluno {

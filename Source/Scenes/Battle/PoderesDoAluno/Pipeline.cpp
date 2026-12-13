@@ -18,6 +18,7 @@
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF250.h"
 
 namespace PoderesDoAluno {
 namespace {

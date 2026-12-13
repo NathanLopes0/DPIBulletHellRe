@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "Aprendizados.h"
+#include "Aprendizados/Caderno.h"
 #include "Materias.h"
 #include "../Aluno/Progresso.h"
 #include "../Regras/Dificuldade.h"
@@ -125,7 +125,7 @@ namespace Semestre {
         [[nodiscard]] float CR() const;
         [[nodiscard]] const std::vector<float>& Notas() const { return mNotas; }
 
-        // ---- Os aprendizados (Aprendizados.h) ----
+        // ---- Os aprendizados (Aprendizados/Caderno.h) ----
 
         /// O que o aluno aprendeu no semestre, na ordem.
         [[nodiscard]] const Aprendizados::Caderno& Caderno() const { return mCaderno; }

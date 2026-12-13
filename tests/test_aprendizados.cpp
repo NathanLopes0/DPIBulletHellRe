@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "../Source/Curso/Aprendizados.h"
+#include "../Source/Curso/Aprendizados/Aprendizados.h"
 #include "../Source/Curso/Semestre.h"
 #include "../Source/Interface/QuadroDoSemestre.h"
 

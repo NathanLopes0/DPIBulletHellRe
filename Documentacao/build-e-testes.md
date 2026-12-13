@@ -186,7 +186,7 @@ que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
 | O que mudou | Tradicional | Semestre |
 |---|---|---|
 | documentação, `tests/`, os scripts em Python, a configuração do Claude Code | nada | nada |
-| o que só o Modo Semestre executa: `Curso/Aprendizados*`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 26 lutas e o semestre inteiro |
+| o que só o Modo Semestre executa: `Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 26 lutas e o semestre inteiro |
 | as telas e o desenho do semestre: `TelaDoSemestre`, `EscolhaDoAprendizado`, `QuadroDoSemestre`, `GradeDoSemestre` | a fumaça | uma luta (`s1_e2_com`) e o semestre inteiro, que passa pelas telas |
 | a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | a fumaça | uma luta (`s1_e2_com`) |
 | um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |

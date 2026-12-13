@@ -16,6 +16,7 @@
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF331.h"
 
 namespace PoderesDoAluno {
 namespace {

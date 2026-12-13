@@ -18,6 +18,7 @@
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF213.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/CaminhosArquivo.h"
 

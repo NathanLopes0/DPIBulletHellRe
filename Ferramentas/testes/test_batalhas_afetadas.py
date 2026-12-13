@@ -49,11 +49,12 @@ FONTES = {
     'Source/Scenes/Battle/TelaDoResultado.cpp': '#include "../../Motor/Game.h"\n'
                                                 'void Fim(Game& g) { if (g.EmSemestre()) {} }\n',
     # o semestre
-    'Source/Curso/Aprendizados.h': 'namespace Aprendizados { int Recarga(); }\n',
-    'Source/Curso/Aprendizados.cpp': '#include "Aprendizados.h"\nint Aprendizados::Recarga() { return 1; }\n',
-    'Source/Curso/Semestre.h': '#include "Aprendizados.h"\nnamespace Semestre { struct Andamento {}; }\n',
+    'Source/Curso/Aprendizados/Ritmo.h': 'namespace Aprendizados { int Recarga(); }\n',
+    'Source/Curso/Aprendizados/Ritmo.cpp': '#include "Ritmo.h"\nint Aprendizados::Recarga() { return 1; }\n',
+    'Source/Curso/Semestre.h': '#include "Aprendizados/Ritmo.h"\nnamespace Semestre { struct Andamento {}; }\n',
     'Source/Curso/Semestre.cpp': '#include "Semestre.h"\n',
-    'Source/Scenes/Battle/AprendizadosEmCampo.h': '#include "../../Curso/Aprendizados.h"\nclass AprendizadosEmCampo {};\n',
+    'Source/Scenes/Battle/AprendizadosEmCampo.h': '#include "../../Curso/Aprendizados/Ritmo.h"\n'
+                                                  'class AprendizadosEmCampo {};\n',
     'Source/Scenes/Battle/AprendizadosEmCampo.cpp': '#include "AprendizadosEmCampo.h"\n#include "PoderesDoAluno/Campo.h"\n',
     'Source/Scenes/Battle/PoderesDoAluno/Campo.h': '#include "../../../Actors/Player/Player.h"\n',
     'Source/Scenes/Battle/PoderesDoAluno/Turing.cpp': '#include "Campo.h"\nint Fita() { return 0; }\n',
@@ -141,8 +142,26 @@ class RepositorioDeMentira(unittest.TestCase):
 
 class OQueSoOSemestreExecuta(RepositorioDeMentira):
 
-    def test_aprendizados_cpp_roda_o_semestre_e_nao_as_tradicionais(self):
-        self.acrescentar('Source/Curso/Aprendizados.cpp')
+    def test_uma_regra_dos_aprendizados_roda_o_semestre_e_nao_as_tradicionais(self):
+        self.acrescentar('Source/Curso/Aprendizados/Ritmo.cpp')
+        s, rel = self.escolha()
+        self.assertSoAFumacaTradicional(s)
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '26', 'true'))
+        self.assertIn('semestre   Source/Curso/Aprendizados/Ritmo.cpp', rel)
+
+    def test_a_pasta_no_lugar_do_aprendizados_de_antes_roda_so_o_semestre(self):
+        # A refatoracao que trocou o Aprendizados.cpp/.h pela pasta: apagar os dois, criar a pasta e
+        # trocar a lista de fontes do CMake nao faz rodar as tradicionais.
+        lista = '        Source/Scenes/Battle/PoderesDoAluno/Turing.cpp\n'
+        self.escrever('Source/Curso/Aprendizados.h', 'namespace Aprendizados {}\n')
+        self.escrever('Source/Curso/Aprendizados.cpp', '#include "Aprendizados.h"\n')
+        self.escrever('CMakeLists.txt', CMAKE.replace(lista, lista + '        Source/Curso/Aprendizados.cpp\n'))
+        self.base = self.commit('o arquivo unico de antes')
+        for velho in ('Source/Curso/Aprendizados.h', 'Source/Curso/Aprendizados.cpp'):
+            os.remove(os.path.join(self.raiz, velho))
+        self.escrever('Source/Curso/Aprendizados/Catalogo.cpp', '#include "Catalogo.h"\n')
+        self.escrever('CMakeLists.txt',
+                      CMAKE.replace(lista, lista + '        Source/Curso/Aprendizados/Catalogo.cpp\n'))
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
         self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '26', 'true'))
@@ -171,7 +190,7 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
     def test_a_exclusividade_cai_se_alguem_de_fora_passa_a_usar_o_semestre(self):
         # Um arquivo compartilhado que nao esta nas PORTAS passa a chamar o semestre (num commit ja
         # testado); depois disso, mexer num poder nao pode mais pular as tradicionais.
-        self.escrever('Source/Regras/Nota.cpp', '#include "../Curso/Aprendizados.h"\n'
+        self.escrever('Source/Regras/Nota.cpp', '#include "../Curso/Aprendizados/Ritmo.h"\n'
                                                 'float Nota() { return Aprendizados::Recarga(); }\n')
         self.base = self.commit('Nota passa a usar o semestre')
         self.acrescentar('Source/Scenes/Battle/PoderesDoAluno/Turing.cpp')
@@ -287,8 +306,10 @@ class AsContasPuras(unittest.TestCase):
         self.assertEqual(ba.fontes_do_cmake(''), [])
 
     def test_os_arquivos_do_semestre(self):
-        for sim in ('Source/Curso/Aprendizados.h', 'Source/Scenes/Battle/PoderesDoAluno/Campo.cpp',
-                    'Assets/semestre.json', 'Source/Interface/QuadroDoSemestre.cpp'):
+        for sim in ('Source/Curso/Aprendizados.h', 'Source/Curso/Aprendizados/Catalogo.h',
+                    'Source/Curso/Aprendizados/Poderes/INF213.cpp', 'Source/Curso/Aprendizados/Previas/Previa.cpp',
+                    'Source/Scenes/Battle/PoderesDoAluno/Campo.cpp', 'Assets/semestre.json',
+                    'Source/Interface/QuadroDoSemestre.cpp'):
             self.assertTrue(ba.do_semestre(sim), sim)
         for nao in ('Source/Motor/Game.cpp', 'Source/Scenes/Battle/Battle.cpp', 'Source/Curso/Materias.cpp',
                     'Source/Scenes/EscolhaDaDificuldade.cpp', 'Assets/materias.json'):

@@ -39,6 +39,7 @@
 #include "../Scenes/EscolhaDaDificuldade.h"
 #include "../Scenes/TelaDoSemestre.h"
 #include "../Scenes/EscolhaDoAprendizado.h"
+#include "../Curso/Aprendizados/Cartas.h"
 #include "../Curso/SemestreArquivo.h"
 #include "../Regras/Variacao.h"
 #include "../Scenes/Battle/Battle.h"

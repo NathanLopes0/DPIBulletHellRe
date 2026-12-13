@@ -187,8 +187,49 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/FestaDaMatricula.h
         Source/Curso/Revelacao.cpp
         Source/Curso/Revelacao.h
-        Source/Curso/Aprendizados.cpp
-        Source/Curso/Aprendizados.h
+        Source/Curso/Aprendizados/Aprendizados.h
+        Source/Curso/Aprendizados/Catalogo.cpp
+        Source/Curso/Aprendizados/Catalogo.h
+        Source/Curso/Aprendizados/Caderno.cpp
+        Source/Curso/Aprendizados/Caderno.h
+        Source/Curso/Aprendizados/Cartas.cpp
+        Source/Curso/Aprendizados/Cartas.h
+        Source/Curso/Aprendizados/Combos.cpp
+        Source/Curso/Aprendizados/Combos.h
+        Source/Curso/Aprendizados/Ritmo.cpp
+        Source/Curso/Aprendizados/Ritmo.h
+        Source/Curso/Aprendizados/Impulso.cpp
+        Source/Curso/Aprendizados/Impulso.h
+        Source/Curso/Aprendizados/Poderes/INF213.cpp
+        Source/Curso/Aprendizados/Poderes/INF213.h
+        Source/Curso/Aprendizados/Poderes/INF220.cpp
+        Source/Curso/Aprendizados/Poderes/INF220.h
+        Source/Curso/Aprendizados/Poderes/INF250.cpp
+        Source/Curso/Aprendizados/Poderes/INF250.h
+        Source/Curso/Aprendizados/Poderes/INF321.cpp
+        Source/Curso/Aprendizados/Poderes/INF321.h
+        Source/Curso/Aprendizados/Poderes/INF331.cpp
+        Source/Curso/Aprendizados/Poderes/INF331.h
+        Source/Curso/Aprendizados/Poderes/INF332.cpp
+        Source/Curso/Aprendizados/Poderes/INF332.h
+        Source/Curso/Aprendizados/Poderes/INF420.cpp
+        Source/Curso/Aprendizados/Poderes/INF420.h
+        Source/Curso/Aprendizados/Poderes/INF451.h
+        Source/Curso/Aprendizados/Poderes/CombosEmCampo.cpp
+        Source/Curso/Aprendizados/Poderes/CombosEmCampo.h
+        Source/Curso/Aprendizados/Previas/Previa.cpp
+        Source/Curso/Aprendizados/Previas/Previa.h
+        Source/Curso/Aprendizados/Previas/PreviasDosPoderes.h
+        Source/Curso/Aprendizados/Previas/Desenho.cpp
+        Source/Curso/Aprendizados/Previas/Desenho.h
+        Source/Curso/Aprendizados/Previas/INF213.cpp
+        Source/Curso/Aprendizados/Previas/INF220.cpp
+        Source/Curso/Aprendizados/Previas/INF250.cpp
+        Source/Curso/Aprendizados/Previas/INF321.cpp
+        Source/Curso/Aprendizados/Previas/INF331.cpp
+        Source/Curso/Aprendizados/Previas/INF332.cpp
+        Source/Curso/Aprendizados/Previas/INF420.cpp
+        Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
         Source/Curso/Semestre.h
         Source/Curso/SemestreArquivo.cpp
@@ -922,7 +963,30 @@ add_executable(dpi_tests
         Source/Curso/MapaDaGrade.cpp
         Source/Curso/FestaDaMatricula.cpp
         Source/Curso/Revelacao.cpp
-        Source/Curso/Aprendizados.cpp
+        Source/Curso/Aprendizados/Catalogo.cpp
+        Source/Curso/Aprendizados/Caderno.cpp
+        Source/Curso/Aprendizados/Cartas.cpp
+        Source/Curso/Aprendizados/Combos.cpp
+        Source/Curso/Aprendizados/Ritmo.cpp
+        Source/Curso/Aprendizados/Impulso.cpp
+        Source/Curso/Aprendizados/Poderes/INF213.cpp
+        Source/Curso/Aprendizados/Poderes/INF220.cpp
+        Source/Curso/Aprendizados/Poderes/INF250.cpp
+        Source/Curso/Aprendizados/Poderes/INF321.cpp
+        Source/Curso/Aprendizados/Poderes/INF331.cpp
+        Source/Curso/Aprendizados/Poderes/INF332.cpp
+        Source/Curso/Aprendizados/Poderes/INF420.cpp
+        Source/Curso/Aprendizados/Poderes/CombosEmCampo.cpp
+        Source/Curso/Aprendizados/Previas/Previa.cpp
+        Source/Curso/Aprendizados/Previas/Desenho.cpp
+        Source/Curso/Aprendizados/Previas/INF213.cpp
+        Source/Curso/Aprendizados/Previas/INF220.cpp
+        Source/Curso/Aprendizados/Previas/INF250.cpp
+        Source/Curso/Aprendizados/Previas/INF321.cpp
+        Source/Curso/Aprendizados/Previas/INF331.cpp
+        Source/Curso/Aprendizados/Previas/INF332.cpp
+        Source/Curso/Aprendizados/Previas/INF420.cpp
+        Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp

@@ -10,6 +10,7 @@
 
 #include "../Battle.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF220.h"
 
 namespace PoderesDoAluno {
 namespace {

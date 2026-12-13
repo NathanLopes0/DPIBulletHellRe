@@ -10,6 +10,8 @@
 #include <set>
 #include <string>
 
+#include "Aprendizados/Cartas.h"
+#include "Aprendizados/Combos.h"
 #include "../Motor/JsonDeDados.h"
 #include "../Regras/Variacao.h"
 

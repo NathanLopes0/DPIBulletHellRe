@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "../../Actors/Actor.h"
-#include "../../Curso/Aprendizados.h"
+#include "../../Curso/Aprendizados/Ritmo.h"
 #include "../../Interface/Hud.h"
 #include "../../Regras/Dificuldade.h"
 #include "Pincel.h"

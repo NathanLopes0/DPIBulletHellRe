@@ -12,7 +12,7 @@
 #include <SDL_pixels.h>
 
 #include "Scene.h"
-#include "../Curso/Aprendizados.h"
+#include "../Curso/Aprendizados/Previas/Previa.h"
 #include "../Entrada/Borda.h"
 #include "../Motor/Math.h"
 

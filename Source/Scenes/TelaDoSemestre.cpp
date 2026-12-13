@@ -80,7 +80,7 @@ void TelaDoSemestre::Load() {
         CriarCartao(k, x, yDosCartoes);
     }
 
-    // O que o aluno ja aprendeu, que vai com ele para a proxima (Curso/Aprendizados.h).
+    // O que o aluno ja aprendeu, que vai com ele para a proxima (Curso/Aprendizados/Caderno.h).
     Texto(QuadroDoSemestre::Caderno(a->Caderno()), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
 
     // As tres primeiras aquecem; as tres ultimas sobem (requisitos-semestre.md, D3 e D4).

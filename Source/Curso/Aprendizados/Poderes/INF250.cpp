@@ -1,0 +1,101 @@
+//
+// As regras dos poderes da INF 250, o Ricardo (INF250.h).
+//
+
+#include "INF250.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace Aprendizados {
+
+    // ---- O pipeline ----
+
+    const char* Pipeline::Estagio(const int k) {
+        static const char* const kNomes[kEstagios] = {"IF", "ID", "EX", "MEM", "WB"};
+        return (k >= 0 && k < kEstagios) ? kNomes[k] : "";
+    }
+
+    int Pipeline::Encher(const int estagios) {
+        return std::clamp(estagios + 1, 0, kEstagios);
+    }
+
+    bool Pipeline::Duvida(Estado& e) {
+        e.semDuvida = 0.0f;
+        e.estagios = Encher(e.estagios);
+        if (e.estagios < kEstagios) return false;
+        return ++e.cheias % kCadaQuantas == 0;
+    }
+
+    void Pipeline::SemDuvida(Estado& e, const float dt) {
+        if (e.estagios <= 0) return;
+        e.semDuvida += dt;
+        if (e.semDuvida < kBolha) return;
+        --e.estagios;
+        e.semDuvida = 0.0f;
+        e.cheias = 0;
+    }
+
+    bool Pipeline::Hazard(Estado& e) {
+        const bool havia = e.estagios > 0;
+        e = Estado{};
+        return havia;
+    }
+
+    // ---- A predicao de desvio ----
+
+    bool Predicao::Preve(const int n) {
+        return n >= 0 && n % 4 == 3;
+    }
+
+    Vector2 Predicao::Encontro(const Vector2 de, const Vector2 alvo, const Vector2 velocidade, const float rapidez) {
+        // |alvo + v t - de| = rapidez t: a t^2 + b t + c = 0, com o menor t positivo.
+        const Vector2 r = alvo - de;
+        const float a = velocidade.LengthSq() - rapidez * rapidez;
+        const float b = 2.0f * Vector2::Dot(r, velocidade);
+        const float c = r.LengthSq();
+        float t = -1.0f;
+        if (std::fabs(a) < 1e-6f) {
+            if (std::fabs(b) > 1e-6f) t = -c / b;
+        } else {
+            const float delta = b * b - 4.0f * a * c;
+            if (delta >= 0.0f) {
+                const float raiz = std::sqrt(delta);
+                const float t1 = (-b - raiz) / (2.0f * a);
+                const float t2 = (-b + raiz) / (2.0f * a);
+                const float menor = std::min(t1, t2);
+                const float maior = std::max(t1, t2);
+                t = menor > 0.0f ? menor : maior;
+            }
+        }
+        if (t <= 0.0f) return alvo;
+        return alvo + velocidade * t;
+    }
+
+    Vector2 Predicao::Media(const Vector2 media, const Vector2 passo, const float dt) {
+        if (dt <= 0.0f) return media;
+        if (passo.LengthSq() > kSalto * kSalto) return Vector2::Zero;
+        const float peso = std::min(1.0f, dt / kMedia);
+        return media + (passo * (1.0f / dt) - media) * peso;
+    }
+
+    // ---- O overclock ----
+
+    float Overclock::Clock(const float t) {
+        const Recarga r = kRitmo.EmT(t);
+        if (r.agindo) return kClockMaximo;
+        return kClockMinimo + (kClockMaximo - kClockMinimo) * r.cheia;
+    }
+
+    // ---- O ECC ----
+
+    bool Ecc::Armado(const float t, const float ultima) {
+        return t >= (ultima < 0.0f ? kPrimeiro : ultima + kRecarga);
+    }
+
+    Recarga Ecc::EmT(const float t, const float ultima) {
+        if (ultima >= 0.0f && t - ultima < kCorrigindo) return {true, std::clamp(1.0f - (t - ultima) / kCorrigindo, 0.0f, 1.0f)};
+        if (Armado(t, ultima)) return {false, 1.0f};
+        return ultima < 0.0f ? Enchendo(0.0f, kPrimeiro, t) : Enchendo(ultima + kCorrigindo, ultima + kRecarga, t);
+    }
+}

@@ -11,6 +11,7 @@
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF250.h"
 
 namespace PoderesDoAluno {
 namespace {

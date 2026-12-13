@@ -13,6 +13,7 @@
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF321.h"
 
 namespace PoderesDoAluno {
 namespace {

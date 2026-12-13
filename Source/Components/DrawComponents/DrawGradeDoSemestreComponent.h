@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "DrawComponent.h"
-#include "../../Curso/Aprendizados.h"
+#include "../../Curso/Aprendizados/Ritmo.h"
 #include "../../Interface/QuadroDoSemestre.h"
 #include "../../Motor/Math.h"
 

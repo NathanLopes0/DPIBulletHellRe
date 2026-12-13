@@ -7,6 +7,7 @@
 #include "Battle.h"
 #include "PoderesDoAluno/Campo.h"
 #include "../../Actors/Player/Player.h"
+#include "../../Curso/Aprendizados/Combos.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 
 AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno)

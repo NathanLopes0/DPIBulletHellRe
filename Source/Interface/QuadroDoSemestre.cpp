@@ -5,6 +5,7 @@
 #include "QuadroDoSemestre.h"
 
 #include "../Aluno/Boletim.h"
+#include "../Curso/Aprendizados/Combos.h"
 
 namespace QuadroDoSemestre {
 

@@ -10,6 +10,8 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF321.h"
+#include "../../../Curso/Aprendizados/Poderes/INF331.h"
 
 namespace PoderesDoAluno {
 namespace {

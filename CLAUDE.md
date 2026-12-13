@@ -19,7 +19,8 @@ seção com `grep -n` e leia só ela.
 - `Source/Attacks/`, `Source/Movements/`: as estratégias dos chefes, montadas do JSON.
 - `Source/Regras/`: as regras puras da luta (nota, Ponto Extra, raspão, dupla...).
 - `Source/Curso/`: matérias, mapa e orientação. Do semestre: `Semestre` (regras e
-  andamento) e `Aprendizados` (catálogo, cartas e as contas puras dos poderes).
+  andamento) e a pasta `Aprendizados/` (catálogo, caderno, cartas, combos, ritmo e impulso;
+  as regras de cada matéria em `Poderes/` e as prévias das cartas em `Previas/`).
 - `Source/Scenes/Battle/PoderesDoAluno/`: um `.cpp` por poder do aluno (lado SDL), atrás
   de `Campo.h`. Quem cria os poderes é o `AprendizadosEmCampo`.
 - `Source/Simulacao/`: o jogo rodando sozinho (piloto, semente, relatório, fotos).
@@ -124,7 +125,7 @@ do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
    `git diff master...HEAD --stat`.
 2. Classifique a mudança em uma de três:
    - **Só semestre:** as listas `SEMESTRE` e `SEMESTRE_TELAS` de
-     `batalhas-afetadas.py` (`Curso/Aprendizados*`, `Curso/Semestre*`, `PoderesDoAluno/`,
+     `batalhas-afetadas.py` (`Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`,
      `AprendizadosEmCampo`, `semestre.json`, as telas e a grade) e os testes do semestre.
      Arquivo de fora que passe a usar o semestre entra em `PORTAS`, com a guarda conferida.
    - **Compartilhada:** `Battle`, `Game`, `Player`, `PilotoDoAluno`, `Colisoes`,

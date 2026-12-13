@@ -1,0 +1,212 @@
+//
+// As previas dos poderes da INF 332: a divisao e conquista, o algoritmo guloso, a analise
+// amortizada, as n-rainhas e a particao. As regras deles estao em Poderes/INF332.h.
+//
+
+#include "PreviasDosPoderes.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+
+#include "../../../Motor/Math.h"
+#include "../Poderes/INF332.h"
+#include "Desenho.h"
+
+namespace Aprendizados {
+    namespace Previas {
+        Quadro PreviaDaDivisao(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.86f;
+            constexpr float kSai = 0.2f;
+            constexpr float kSobe = 0.32f;
+            constexpr float kPrimeira = 0.9f;
+            constexpr float kSegunda = 1.7f;
+            constexpr float kAbre = 0.16f;
+            const auto altura = [&](const float s) { return kY - 0.06f - kSobe * (s - kSai); };
+            if (t >= kSai && t < kPrimeira) NoCampo(q, Marca::Duvida, kX, altura(t));
+            if (t >= kPrimeira) {
+                // A primeira divisao: o traco da recursao ate as filhas, e cada filha se divide de novo.
+                const float y1 = altura(kPrimeira);
+                q.rotulos.push_back({"÷", kX, y1 + 0.05f});
+                for (const float lado : {-1.0f, 1.0f}) {
+                    const float ate = std::min(t, kSegunda);
+                    const float x1 = kX + lado * kAbre * (ate - kPrimeira);
+                    Tracar(q, Marca::Efeito, kX, y1, x1, altura(ate));
+                    if (t < kSegunda) {
+                        NoCampo(q, Marca::Duvida, x1, altura(t));
+                        continue;
+                    }
+                    for (const float lado2 : {-1.0f, 1.0f}) {
+                        const float x2 = x1 + lado2 * kAbre * 0.6f * (t - kSegunda);
+                        Tracar(q, Marca::Efeito, x1, altura(kSegunda), x2, altura(t));
+                        NoCampo(q, Marca::Duvida, x2, altura(t));
+                    }
+                }
+                if (t >= kSegunda) q.rotulos.push_back({"n/4", kX, altura(kSegunda) + 0.05f});
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kPrimeira  ? "uma Dúvida em cada quatro se divide"
+                        : t < kSegunda ? "no meio do voo, vira duas"
+                                       : "que viram quatro";
+            return q;
+        }
+
+        Quadro PreviaDoGuloso(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.5f;
+            constexpr float kProfY = 0.12f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.86f;
+            // Tres derrubaveis; a gulosa vai sempre no mais perto dela: o A, o C, o B e o professor.
+            const float alvos[4][2] = {{0.3f, 0.5f}, {0.42f, 0.24f}, {0.66f, 0.36f}, {kProfX, kProfY + 0.05f}};
+            constexpr float kPerna = 0.6f;
+            constexpr float kSai = 0.3f;
+            const int perna = std::clamp(static_cast<int>((t - kSai) / kPerna), 0, 3);
+            for (int k = 0; k < 3; ++k) {
+                if (t < kSai + kPerna * static_cast<float>(k + 1)) {
+                    q.pontos.push_back({Marca::TiroDoProfessor, alvos[k][0], alvos[k][1]});
+                }
+            }
+            if (t >= kSai) {
+                const float u = std::min(1.0f, (t - kSai - kPerna * static_cast<float>(perna)) / kPerna);
+                const float x0 = perna == 0 ? kX : alvos[perna - 1][0];
+                const float y0 = perna == 0 ? kY - 0.06f : alvos[perna - 1][1];
+                const float x = x0 + (alvos[perna][0] - x0) * u;
+                const float y = y0 + (alvos[perna][1] - y0) * u;
+                if (u < 1.0f || perna < 3) {
+                    NoCampo(q, Marca::Duvida, x, y);
+                    Tracejado(q, Marca::Efeito, x, y, alvos[perna][0], alvos[perna][1], 0.015f);
+                    q.rotulos.push_back({"min", x + 0.07f, y});
+                }
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kSai + kPerna     ? "uma Dúvida em cada três é gulosa"
+                        : t < kSai + 3 * kPerna ? "vai sempre no derrubável mais perto"
+                                                : "sem nenhum à vista, vai no professor";
+            return q;
+        }
+
+        Quadro PreviaDaAmortizada(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            constexpr float kY = 0.84f;
+            constexpr float kParado = 1.6f;
+            constexpr float kMoeda = 0.36f;
+            constexpr float kRapidez = 0.28f;
+            const float x = t < kParado ? 0.15f : 0.15f + kRapidez * Amortizada::kFator * (t - kParado);
+            // Parado, uma moeda a cada kMoeda; andando, cada uma paga kMoeda de corrida.
+            const int juntas = std::min(Amortizada::kMoedas, static_cast<int>(std::min(t, kParado) / kMoeda));
+            const int gastas = t < kParado ? 0 : std::min(juntas, 1 + static_cast<int>((t - kParado) / kMoeda));
+            const int moedas = juntas - gastas;
+            for (int k = 0; k < moedas; ++k) {
+                Circulo(q, Marca::Efeito, x - 0.07f, kY + 0.05f - 0.035f * static_cast<float>(k), 0.014f, 8);
+            }
+            if (t >= kParado) {
+                // A que se gasta sobe e some; atras, o rastro da corrida.
+                const float u = std::fmod(t - kParado, kMoeda) / kMoeda;
+                q.pontos.push_back({Marca::Efeito, x - 0.07f, kY - 0.02f - 0.1f * u});
+                Tracar(q, Marca::Efeito, std::max(0.03f, x - 0.18f), kY + 0.02f, x - 0.04f, kY + 0.02f);
+            }
+            q.rotulos.push_back({"Φ = " + std::to_string(moedas), x - 0.07f, kY - 0.16f});
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            q.legenda = t < kParado ? "parado, você junta crédito: Φ"
+                                    : "andando, cada moeda paga a corrida";
+            return q;
+        }
+
+        Quadro PreviaDasRainhas(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.68f;
+            constexpr float kCasaP = 0.09f;
+            constexpr float kAgem = 1.3f;
+            constexpr float kApaga = 0.7f;
+            const float lado = kCasaP * static_cast<float>(NRainhas::kN);
+            const float x0 = kX - lado / 2.0f;
+            const float y0 = kY - lado / 2.0f;
+            const NRainhas::Tabuleiro rainhas = NRainhas::Solucao(0);
+            const bool agindo = t >= kAgem;
+            // Os tiros caindo; com as rainhas, os que estao nas linhas delas viram x.
+            const float xs[7] = {0.33f, 0.41f, 0.47f, 0.56f, 0.62f, 0.68f, 0.38f};
+            for (int k = 0; k < 7; ++k) {
+                const float y = 0.22f + 0.1f * static_cast<float>(k % 4) + 0.15f * std::min(t, kAgem);
+                const Vector2 noTabuleiro((xs[k] - x0) / kCasaP * NRainhas::kCasa, (y - y0) / kCasaP * NRainhas::kCasa);
+                const bool naMira = NRainhas::NaMira(rainhas, noTabuleiro, 0.22f * NRainhas::kCasa);
+                if (agindo && naMira) {
+                    if (t < kAgem + kApaga) Xis(q, Marca::Efeito, xs[k], y, 0.014f);
+                    continue;
+                }
+                NoCampo(q, Marca::TiroDoProfessor, xs[k], y);
+            }
+            if (agindo) {
+                // O tabuleiro em pontilhado, as rainhas e, por um instante, as linhas delas.
+                for (int k = 0; k <= NRainhas::kN; ++k) {
+                    const float a = static_cast<float>(k) * kCasaP;
+                    Tracejado(q, Marca::Efeito, x0 + a, y0, x0 + a, y0 + lado, 0.012f);
+                    Tracejado(q, Marca::Efeito, x0, y0 + a, x0 + lado, y0 + a, 0.012f);
+                }
+                for (int linha = 0; linha < NRainhas::kN; ++linha) {
+                    const float cx = x0 + (static_cast<float>(rainhas[static_cast<std::size_t>(linha)]) + 0.5f) * kCasaP;
+                    const float cy = y0 + (static_cast<float>(linha) + 0.5f) * kCasaP;
+                    // A coroa: tres pontas.
+                    Tracar(q, Marca::Aluno, cx - 0.02f, cy + 0.02f, cx + 0.02f, cy + 0.02f);
+                    Tracar(q, Marca::Aluno, cx - 0.02f, cy + 0.02f, cx - 0.02f, cy - 0.02f);
+                    Tracar(q, Marca::Aluno, cx + 0.02f, cy + 0.02f, cx + 0.02f, cy - 0.02f);
+                    Tracar(q, Marca::Aluno, cx - 0.02f, cy - 0.02f, cx, cy);
+                    Tracar(q, Marca::Aluno, cx + 0.02f, cy - 0.02f, cx, cy);
+                    if (t < kAgem + kApaga) Tracar(q, Marca::Efeito, x0, cy, x0 + lado, cy);
+                }
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY + 0.01f});
+            q.legenda = t < kAgem             ? "os tiros caem em volta de você"
+                        : t < kAgem + kApaga ? "quatro rainhas, sem se atacar"
+                                             : "apagam os tiros nas linhas delas";
+            return q;
+        }
+
+        Quadro PreviaDaParticao(const float t) {
+            Quadro q;
+            constexpr float kProfX = 0.5f;
+            constexpr float kProfY = 0.1f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.86f;
+            constexpr float kAge = 1.1f;
+            constexpr float kCorredorP = 0.1f;
+            const bool agindo = t >= kAge;
+            const float xs[8] = {0.42f, 0.47f, 0.52f, 0.57f, 0.36f, 0.64f, 0.5f, 0.45f};
+            for (int k = 0; k < 8; ++k) {
+                const float y = 0.35f + 0.06f * static_cast<float>(k);
+                float x = xs[k];
+                if (agindo && std::fabs(x - kX) < kCorredorP) {
+                    const float lado = x > kX ? 1.0f : -1.0f;
+                    x = lado > 0.0f ? std::min(x + 0.4f * (t - kAge), kX + kCorredorP)
+                                    : std::max(x - 0.4f * (t - kAge), kX - kCorredorP);
+                }
+                NoCampo(q, Marca::TiroDoProfessor, x, y);
+            }
+            if (agindo) {
+                // A linha do pivo sobe do aluno, e as bordas do corredor.
+                const float topo = kY - (kY - 0.3f) * Fase(t, kAge, kAge + 0.3f);
+                Tracar(q, Marca::Aluno, kX, kY - 0.04f, kX, topo);
+                Tracejado(q, Marca::Efeito, kX - kCorredorP, kY - 0.04f, kX - kCorredorP, 0.3f, 0.015f);
+                Tracejado(q, Marca::Efeito, kX + kCorredorP, kY - 0.04f, kX + kCorredorP, 0.3f, 0.015f);
+                q.rotulos.push_back({"pivô", kX, 0.26f});
+            }
+            for (int n = 0; agindo && n < 6; ++n) {
+                const float sai = kAge + 0.35f + 0.25f * static_cast<float>(n);
+                if (t >= sai) NoCampo(q, Marca::Duvida, kX, kY - 0.06f - 0.7f * (t - sai));
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kAge          ? "os tiros acima de você"
+                        : t < kAge + 0.8f ? "você vira o pivô: eles deslizam para os lados"
+                                          : "e abre um corredor até o professor";
+            return q;
+        }
+    }
+}

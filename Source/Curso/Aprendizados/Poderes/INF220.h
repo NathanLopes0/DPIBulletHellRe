@@ -1,0 +1,85 @@
+//
+// As regras puras dos poderes da INF 220 (o Thiago): o SELECT, o indice, o ROLLBACK, o DISTINCT e o
+// LIMIT. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
+// Previas/INF220.cpp.
+//
+
+#pragma once
+
+#include <cstddef>
+#include <vector>
+
+#include "../../../Motor/Math.h"
+#include "../Ritmo.h"
+
+namespace Aprendizados {
+
+    // ---- O SELECT (INF 220, o Thiago): a cada oito Duvidas, a proxima e a coluna inteira ----
+    namespace Select {
+        /// As casas da linha da tabela que enchem embaixo do aluno: uma por Duvida.
+        constexpr int kCasas = 8;
+        /// Se a Duvida de numero 'n' (0, 1, 2... das que o aluno lancou) e a consulta: a que vem
+        /// depois de kCasas cheias.
+        bool Consulta(int n);
+        /// Quantas casas estao cheias depois de 'n' Duvidas: de 0 a kCasas.
+        int Cheias(int n);
+        /// A meia largura da coluna (px): a do aluno.
+        constexpr float kMeiaColuna = 22.0f;
+        /// Se um corpo em 'x', de raio 'raio', esta na coluna do aluno em 'xAluno'.
+        bool NaColuna(float xAluno, float x, float raio);
+        /// A coluna acende e se apaga de cima para baixo neste tempo (s).
+        constexpr float kVidaDaColuna = 0.45f;
+    }
+
+    // ---- O indice (INF 220): CREATE INDEX, e o aluno anda mais rapido ----
+    namespace Indice {
+        /// A cada 10 s, por 3 s.
+        constexpr Ritmo kRitmo{6.0f, 10.0f, 3.0f};
+        /// Quantas vezes a velocidade de sempre.
+        constexpr float kFator = 1.5f;
+        /// As folhas da arvore B+ do indice, sob os pes do aluno: uma a cada tanto (px), presas no
+        /// campo, e as que se veem de cada lado dele.
+        constexpr float kEntreFolhas = 44.0f;
+        constexpr int kFolhasDeCadaLado = 3;
+        /// Onde fica a folha mais perto de 'x', a esquerda dela (px): as folhas nao andam com o aluno.
+        float Folha(float x);
+    }
+
+    // ---- O ROLLBACK (INF 220): a transacao em volta do aluno; se a nota cair, ela volta ----
+    namespace Rollback {
+        /// A cada 20 s, por 5 s.
+        constexpr Ritmo kRitmo{8.0f, 20.0f, 5.0f};
+        /// Quanto da transacao ainda falta aos 't' s (1 no BEGIN, 0 no fim; 0 fora dela).
+        float Resta(float t);
+        /// A moldura tracejada: a meia largura (px) e o traco.
+        constexpr float kMeiaMoldura = 40.0f;
+        constexpr float kTraco = 8.0f;
+    }
+
+    // ---- O DISTINCT (INF 220): de cada par de tiros colados, um some ----
+    namespace Distinct {
+        /// A cada 8 s; a vez e o risco dos repetidos sumindo.
+        constexpr Ritmo kRitmo{4.0f, 8.0f, 0.5f};
+        /// Mais perto que isto (px), dois tiros sao o mesmo.
+        constexpr float kPerto = 28.0f;
+        /// Um repetido: o que fica e o que sai, pelos indices em 'tiros'.
+        struct Par {
+            std::size_t fica = 0;
+            std::size_t sai = 0;
+        };
+        /// Os repetidos de 'tiros', na ordem: cada um fica se nao ha outro que ficou a menos de
+        /// kPerto, e sai se ha - fica um de cada grupo.
+        std::vector<Par> Repetidos(const std::vector<Vector2>& tiros);
+    }
+
+    // ---- O LIMIT (INF 220): o professor nao passa de tantos tiros no campo ----
+    namespace Limit {
+        /// A cada 12 s, por 3 s.
+        constexpr Ritmo kRitmo{9.0f, 12.0f, 3.0f};
+        constexpr int kLimite = 16;
+        /// Quantos dos 'nascendo' tiros novos passam, com 'jaNoCampo' no campo: ate o limite.
+        int Passam(int jaNoCampo, int nascendo);
+        /// O X do que nasceu a mais fica este tempo (s).
+        constexpr float kVidaDoX = 0.35f;
+    }
+}

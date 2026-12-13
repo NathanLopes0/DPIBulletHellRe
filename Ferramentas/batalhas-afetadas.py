@@ -80,11 +80,16 @@ FUMACA_SEMESTRE = 's1_e2_com'   # a luta de fumaca do semestre: a primeira com u
 CHEFES_DO_PARADO = {'andre', 'salles', 'ricardo', 'thiago', 'luizinho', 'vladimir', 'julio',
                     'marialucia', 'lucas', 'vitor'}   # os dez do parado-reprova.sh
 
-# O que so o Modo Semestre executa, e o porque. Conferido em 13/12/2026 (passo 10).
+# O que so o Modo Semestre executa, e o porque. Conferido em 13/12/2026 (passo 10, e de novo quando os
+# aprendizados viraram uma pasta).
 SEMESTRE = [
     (r'^Source/Curso/(Aprendizados|Semestre|SemestreArquivo)\.(cpp|h)$',
-     'o catalogo, as regras e o andamento do semestre: o Game guarda o andamento num optional vazio'
-     ' fora dele, e o semestre.json so e lido ao comecar um (Game::ComecarSemestre)'),
+     'as regras e o andamento do semestre: o Game guarda o andamento num optional vazio fora dele, e o'
+     ' semestre.json so e lido ao comecar um (Game::ComecarSemestre). O Aprendizados.cpp/.h e o de'
+     ' antes da pasta: fica aqui para o diff que o apaga'),
+    (r'^Source/Curso/Aprendizados/',
+     'os aprendizados (o catalogo, o caderno, as cartas, os combos e as regras e previas de cada poder):'
+     ' so o semestre os chama - o Semestre, o AprendizadosEmCampo, as telas dele e o Game, guardado'),
     (r'^Source/Scenes/Battle/AprendizadosEmCampo\.(cpp|h)$',
      'os poderes na luta: a Battle so os cria com EmSemestre() e o caderno cheio'),
     (r'^Source/Scenes/Battle/PoderesDoAluno/',

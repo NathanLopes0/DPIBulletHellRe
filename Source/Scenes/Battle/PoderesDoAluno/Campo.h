@@ -13,7 +13,8 @@
 
 #include <SDL_pixels.h>
 
-#include "../../../Curso/Aprendizados.h"
+#include "../../../Curso/Aprendizados/Caderno.h"
+#include "../../../Curso/Aprendizados/Ritmo.h"
 #include "../../../Motor/Math.h"
 
 class Battle;

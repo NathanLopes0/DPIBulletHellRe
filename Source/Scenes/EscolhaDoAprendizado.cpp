@@ -19,6 +19,7 @@
 #include "../Entrada/Painel.h"
 #include "../Interface/Hud.h"
 #include "../Interface/QuadroDoSemestre.h"
+#include "../Curso/Aprendizados/Combos.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"

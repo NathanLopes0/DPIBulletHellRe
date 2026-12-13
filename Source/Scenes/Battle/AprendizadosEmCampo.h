@@ -8,7 +8,8 @@
 #include <vector>
 
 #include "OuvinteDaBatalha.h"
-#include "../../Curso/Aprendizados.h"
+#include "../../Curso/Aprendizados/Caderno.h"
+#include "../../Curso/Aprendizados/Ritmo.h"
 
 class Battle;
 class Player;

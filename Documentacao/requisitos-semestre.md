@@ -133,7 +133,7 @@ o andamento (D5, D7).
 O coração do modo. O molde vem da INF 216: os poderes do aluno moram dentro do
 chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 
-- **O que é regra** (`Source/Curso/Aprendizados.h`, puro e testado): o catálogo,
+- **O que é regra** (`Source/Curso/Aprendizados/`, puro e testado): o catálogo,
   o caderno do aluno (o que ele aprendeu: cada um uma vez, inteiro — D9, sem
   níveis desde o passo 6), as cartas de S4 e as contas de cada poder: o ritmo de
   quem age de tempos em tempos (`Ritmo`: quando age a primeira vez, de quanto em
@@ -141,6 +141,18 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   do *overclock*, os passos da busca, as esperas da VM, onde voam os agentes,
   quais tiros a alucinação faz falsos. O caderno mora no `Semestre::Andamento`, e
   não no `Player`: ele é do semestre, e a batalha o recebe pronto.
+
+  Cada assunto mora no seu arquivo (era um `Aprendizados.cpp` só até o passo 10):
+  `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo` e `Impulso` na raiz; em
+  `Poderes/`, as regras de cada matéria (`INF213.h`…) e as dos combos em campo;
+  em `Previas/`, a prévia da carta (`Previa.h`, a única parte que a escolha vê),
+  os traços que as matérias dividem (`Desenho.h`) e a prévia de cada poder, no
+  arquivo da matéria dele. `Aprendizados.h` junta tudo, para os testes; quem usa
+  uma parte inclui só ela. Uma matéria nova ganha `Poderes/INFxxx.h/.cpp` e
+  `Previas/INFxxx.cpp`, e só toca nos pontos de registro: o `Id` e a tabela do
+  catálogo, a declaração da prévia (`PreviasDosPoderes.h`) e o caso dela no
+  `switch` de `Previa.cpp`, e o `Criar` do lado SDL (`Campo.cpp`) — como o
+  `Criar*` dos poderes, o despacho fica num lugar só.
 - **Quem joga** (`Source/Scenes/Battle/AprendizadosEmCampo.h`): um colaborador
   da batalha (um `OuvinteDaBatalha`), criado só no semestre e só com o caderno
   cheio, que passa cada quadro a um objeto por poder, na ordem do caderno. Os
@@ -410,7 +422,7 @@ o **combo** dela (D15).
 | 7 | `feat/semestre-sorteio` | cinco poderes por matéria, três sorteados na carta (D14): o sorteio com a semente do semestre, o piloto com ele, e a INF 420 com os cinco — mais a retropropagação e o gradiente descendente (feito) | sim |
 | 8 | `feat/semestre-poderes-faceis` | a primeira leva das fáceis, com cinco cada: INF 220, INF 213 e INF 250 (feito) | sim |
 | 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* (feito) | sim |
-| 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 | sim |
+| 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 (feito; depois dele, os aprendizados viraram uma pasta, S3) | sim |
 | 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310 | sim |
 | 12 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451 | sim |
 | 13 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |

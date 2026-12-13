@@ -70,6 +70,7 @@
 #include "../Source/Attacks/PastaDoChefe.h"
 #include "../Source/Curso/Materias.h"
 #include "../Source/Curso/Orientacao.h"
+#include "../Source/Curso/Aprendizados/Combos.h"
 #include "../Source/Curso/Semestre.h"
 #include "../Source/Entrada/Navegacao.h"
 #include "../Source/Personagem/Personagens.h"

@@ -1,0 +1,38 @@
+//
+// Os aprendizados do Modo Semestre, inteiros (Documentacao/requisitos-semestre.md, secao 5): o que o
+// aluno leva de cada materia aprovada - um poder passivo com um conceito dela, que age sozinho e tem a
+// sua cara. Cada materia tem cinco - um de tiro, um de movimento, um de defesa, um de campo e um quinto
+// de qualquer classe (D14) -, e o aluno escolhe um entre tres sorteados deles (D8); cada um se aprende
+// uma vez so (D9).
+//
+// Nesta pasta mora o que e regra; quem joga e o AprendizadosEmCampo, na batalha, e quem mostra as
+// cartas e a EscolhaDoAprendizado. Nada aqui conhece Game, Scene nem SDL. Cada parte no seu arquivo:
+//   Catalogo.h   quais existem, de que materia e de que classe, e o texto de cada carta
+//   Caderno.h    o que o aluno ja aprendeu, e o caderno da linha de comando (--aprendizados)
+//   Cartas.h     as cartas de cada escolha
+//   Combos.h     tres da mesma classe dao o combo dela (S12)
+//   Ritmo.h      os poderes que agem sozinhos de tempos em tempos, e a barra de cada um na grade
+//   Impulso.h    quando um poder de movimento pode impulsionar o aluno
+//   Poderes/     as contas de cada poder, um arquivo por materia, e as dos combos em campo
+//   Previas/     o poder em miniatura, para a carta da escolha (Previa.h)
+// Quem usa uma parte inclui so ela; este arquivo junta todas, para quem usa quase tudo (os testes).
+//
+
+#pragma once
+
+#include "Caderno.h"
+#include "Cartas.h"
+#include "Catalogo.h"
+#include "Combos.h"
+#include "Impulso.h"
+#include "Ritmo.h"
+#include "Poderes/INF213.h"
+#include "Poderes/INF220.h"
+#include "Poderes/INF250.h"
+#include "Poderes/INF321.h"
+#include "Poderes/INF331.h"
+#include "Poderes/INF332.h"
+#include "Poderes/INF420.h"
+#include "Poderes/INF451.h"
+#include "Poderes/CombosEmCampo.h"
+#include "Previas/Previa.h"
