@@ -26,6 +26,10 @@ namespace Aprendizados {
         /// O professor, com o centro em 'x' e o raio 'raio' (px), passa em cima do thunk em 'xDoThunk': a
         /// coluna dele cruza a do thunk.
         bool PassaEmCima(float xDoThunk, float x, float raio);
+        /// O thunk so e forcado quando o professor chega na coluna dele: o que nasce com o professor em
+        /// cima espera ele sair e voltar. 'saiu' diz se o professor ja esteve fora da coluna desde que o
+        /// thunk nasceu, e 'emCima' se esta nela agora.
+        bool Forca(bool saiu, bool emCima);
         /// Forcado, ele solta tantas Duvidas para o alto, em leque, tanto (graus) entre uma e a outra.
         constexpr int kRajada = 3;
         constexpr float kEntreAsDaRajada = 10.0f;

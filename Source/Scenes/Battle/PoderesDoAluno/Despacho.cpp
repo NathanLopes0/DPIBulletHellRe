@@ -34,6 +34,11 @@ namespace {
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             const float t = Agora();
+            // Outro poder trocou o impulso no meio da pressa (o overclock nao espera): a pressa acabou, e
+            // a espera comeca agora - o rotulo nao fica dizendo AlunoComPressa sem a pressa.
+            if (mUltima >= 0.0f && t - mUltima < kPressa && campo.aluno.FatorDoImpulso() != kFator) {
+                mUltima = t - kPressa;
+            }
             if (!Pode(t, mUltima) || campo.aluno.Impulsionado()) return;
             std::vector<Vector2> tiros;
             for (const BossProjectile* p : campo.TirosSoltos()) {

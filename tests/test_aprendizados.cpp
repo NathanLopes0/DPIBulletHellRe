@@ -531,6 +531,11 @@ TEST_CASE("Aprendizados: a INF 340 - o thunk, o despacho, o leque do finally, o 
     CHECK(P::PassaEmCima(300.0f, 261.0f, 40.0f));
     CHECK_FALSE(P::PassaEmCima(300.0f, 341.0f, 40.0f));
     CHECK_FALSE(P::PassaEmCima(300.0f, 259.0f, 40.0f));
+    // Forcado so quando o professor chega na coluna: nascido com ele em cima, espera ele sair.
+    CHECK(P::Forca(true, true));
+    CHECK_FALSE(P::Forca(false, true));
+    CHECK_FALSE(P::Forca(true, false));
+    CHECK_FALSE(P::Forca(false, false));
     // A rajada: tres, unitarias, para cima, num leque simetrico da esquerda para a direita.
     for (int k = 0; k < P::kRajada; ++k) {
         CAPTURE(k);
@@ -1333,8 +1338,11 @@ TEST_CASE("Aprendizados: as classes que cada plano de semestre deixa fechar") {
     CHECK(C::Possiveis({"INF220", "INF332", "INF250", "INF420", "INF425", "INF429"}) == todas);
     // O semestre 1: a INF 213, a INF 332 e a INF 321 tem poderes (passo 10) - fecham todas.
     CHECK(C::Possiveis({"INF213", "INF332", "INF321", "INF110", "INF425", "INF491"}) == todas);
-    // So uma materia com poderes antes da ultima - nenhuma.
-    CHECK(C::Possiveis({"INF213", "INF340", "INF310", "INF110", "INF425", "INF491"}).empty());
+    // So uma materia com poderes antes da ultima - nenhuma. A INF 491 e a INF 429 nao tem poder no
+    // catalogo nem no plano (secao 5.2).
+    CHECK(C::Possiveis({"INF213", "INF491", "INF429", "INF491", "INF429", "INF110"}).empty());
+    // Duas nao bastam: kParaCombo e 3.
+    CHECK(C::Possiveis({"INF213", "INF340", "INF491", "INF429", "INF491", "INF110"}).empty());
     // A ultima prova nao deixa escolha: a terceira materia com poderes nela nao conta.
     CHECK(C::Possiveis({"INF220", "INF250", "INF420"}).empty());
     CHECK(C::Possiveis({"INF220", "INF250", "INF420", "INF110"}) == todas);

@@ -56,13 +56,16 @@ namespace {
                                            [](const Forcado& f) { return f.idade > kVidaDoForcado; }),
                             mForcados.end());
             Adiar(campo);
-            // O professor passa em cima: o thunk da coluna dele e forcado.
+            // O professor passa em cima: o thunk da coluna dele e forcado. O que nasceu com ele em cima
+            // espera ele sair da coluna e voltar (Forca).
             for (auto it = mThunks.begin(); it != mThunks.end();) {
-                if (!ProfessorEmCima(campo, it->x)) {
+                const bool emCima = ProfessorEmCima(campo, it->onde.x);
+                if (!Forca(it->saiu, emCima)) {
+                    if (!emCima) it->saiu = true;
                     ++it;
                     continue;
                 }
-                Forcar(campo, *it);
+                Forcar(campo, it->onde);
                 it = mThunks.erase(it);
             }
         }
@@ -75,7 +78,7 @@ namespace {
                 const bool tem = k < mThunks.size();
                 mLambdas[k]->SetIsVisible(tem);
                 if (!tem) continue;
-                const Vector2 c = mThunks[k];
+                const Vector2 c = mThunks[k].onde;
                 Retangulo(l, c - Vector2(r, r), c + Vector2(r, r), Campo::Cor(230));
                 mLambdas[k]->GetOwner()->SetPosition(c + Vector2(0.0f, -1.0f));
                 // O pontilhado ate o alto: a coluna em que o professor o forca.
@@ -103,7 +106,7 @@ namespace {
 
         /// Agir agora (a compilacao, S12): a analise de rigor do -O2 forca os thunks todos de uma vez.
         void AgirAgora(Campo& campo) override {
-            for (const Vector2& onde : mThunks) Forcar(campo, onde);
+            for (const Thunk& th : mThunks) Forcar(campo, th.onde);
             mThunks.clear();
         }
 
@@ -131,11 +134,11 @@ namespace {
             // Cabem kNoCampo: os mais velhos sao forcados para caber os novos.
             const int forcados = Forcados(static_cast<int>(mThunks.size()), static_cast<int>(novos.size()));
             for (int k = 0; k < forcados && !mThunks.empty(); ++k) {
-                Forcar(campo, mThunks.front());
+                Forcar(campo, mThunks.front().onde);
                 mThunks.pop_front();
             }
             for (const Vector2& onde : novos) {
-                if (static_cast<int>(mThunks.size()) < kNoCampo) mThunks.push_back(onde);
+                if (static_cast<int>(mThunks.size()) < kNoCampo) mThunks.push_back({onde, false});
             }
         }
 
@@ -164,7 +167,12 @@ namespace {
         std::unordered_set<std::uint64_t> mVistas;
         int mDuvidas = 0;
         /// Os thunks no campo, do mais velho ao mais novo.
-        std::deque<Vector2> mThunks;
+        /// Cada thunk: onde esta, e se o professor ja saiu da coluna dele desde que nasceu.
+        struct Thunk {
+            Vector2 onde;
+            bool saiu = false;
+        };
+        std::deque<Thunk> mThunks;
         float mPulsando = 0.0f;
         struct Forcado {
             Vector2 onde;

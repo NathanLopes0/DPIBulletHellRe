@@ -29,6 +29,8 @@ namespace Aprendizados {
         return std::fabs(x - xDoThunk) <= raio;
     }
 
+    bool Preguicosa::Forca(const bool saiu, const bool emCima) { return saiu && emCima; }
+
     Vector2 Preguicosa::Rumo(const int k) { return NoLeque(k, kRajada, kEntreAsDaRajada); }
 
     bool Despacho::Perto(const Vector2 aluno, const std::vector<Vector2>& tiros) {
