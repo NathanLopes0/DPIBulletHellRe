@@ -95,8 +95,8 @@ Teste novo tem de ser visto falhando pelo motivo certo antes de valer (`build-e-
 
 ## Estratégia de testes
 
-Custos (4 núcleos): a suíte é o mais barato. A linha de base do semestre leva uns 5 min
-(22 lutas) e a tradicional uns 30 min (84 batalhas). Com sanitizers,
+Custos (4 núcleos): a suíte é o mais barato. A linha de base do semestre leva uns 6 min
+(26 lutas) e a tradicional uns 30 min (84 batalhas). Com sanitizers,
 `qualidade.sh testes` leva alguns minutos; o `tidy` sozinho, uns 40 min. Cada processo
 do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
 
@@ -105,10 +105,10 @@ do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
   × Normal/Difícil, mais 16 TCC). Compara a nota quadro a quadro com
   `Ferramentas/linha-de-base/`. Os nomes são `b<i>_<N|D>_<1|2>` e `tcc_<código>`. Filtre
   com `SO` (grep -E no nome), por exemplo `SO='^b3_'` ou `SO='^b0_N_1$'`.
-- `Ferramentas/linha-de-base-semestre.sh` é o semestre: 22 lutas (sementes 1 e 7 ×
-  etapas 1–6, sem e com o caderno do piloto). Compara com
-  `Ferramentas/linha-de-base-semestre/`. Use `SO='^s7_'` ou `SO='_e4_'`; `--tabela` mostra
-  a tabela da gravada sem rodar.
+- `Ferramentas/linha-de-base-semestre.sh` é o semestre: 26 lutas (sementes 1 e 7 ×
+  etapas 1–6, sem e com o caderno do piloto, e uma por combo, `c<semente>_e4`). Compara
+  com `Ferramentas/linha-de-base-semestre/`. Use `SO='^s7_'`, `SO='_e4_'` ou `SO='^c'`;
+  `--tabela` mostra a tabela da gravada sem rodar.
 - `Ferramentas/parado-reprova.sh` confere que o piloto parado não aprova com ninguém.
 - O CI roda a suíte, a suíte com sanitizers e as batalhas que
   `Ferramentas/batalhas-afetadas.py` escolhe (o diff da branch inteira contra a master).

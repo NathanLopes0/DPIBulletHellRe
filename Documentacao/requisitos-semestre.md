@@ -72,7 +72,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D12 | Dupla | **Proposta**: primeiro só o solo. Os dados já nascem por aluno, para a dupla entrar depois (cada um com os seus aprendizados) |
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
 | D14 | Quantos poderes por matéria | **Decidido**: **cinco** por matéria, e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre: o mesmo semestre, as mesmas cartas. **Proposta**: os cinco são um de cada classe — tiro, defesa, campo e movimento — e um quinto de qualquer uma |
-| D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). **Proposta**: os combos de cada classe e os números |
+| D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro combos e os números fecharam no passo 9 (S12) |
 
 ## 3. Os sistemas
 
@@ -197,8 +197,11 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 - **Ficou para depois**: a carta voando até o aluno e o símbolo da matéria
   girando em volta dele (seção 5.1); e o tempo da escolha no gabinete
   (D13) — por enquanto, a ociosidade de sempre encerra o semestre largado ali.
-- **Muda no passo 9** (S12): a etiqueta da classe diz quantos o aluno já tem
-  dela (`TIRO 2/3`), e a carta que fecha um combo diz qual vem junto.
+- **Desde o passo 9** (S12): a etiqueta da classe diz quantos o aluno já tem
+  dela (`TIRO 2/3`), e a carta que fecha um combo diz qual vem junto
+  (`+ COMBO: compilação`, em dourado). Escolhida, ela ganha o carimbo `COMBO!`,
+  e a linha de baixo diz os dois: "Você aprendeu *pipeline* e fechou o combo:
+  compilação."
 
 ### S5. O especial do Botão 3 — *descartado*
 
@@ -290,7 +293,8 @@ testados):
   comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
   seis etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
-  piloto — 22 lutas —, comparadas quadro a quadro com as gravadas em
+  piloto, e uma luta por combo (S12, desde o passo 9) — 26 lutas —, comparadas
+  quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
@@ -303,16 +307,18 @@ testados):
   de uma etapa não mexe na das outras. O caderno de cada etapa só depende do
   plano e da semente, e não das notas de antes.
 - Entra cedo (logo depois de S3), para medir cada coisa que entra.
-- **Muda no passo 9**: um segundo piloto, o que monta *build* — escolhe a carta
-  da classe que ele mais tem —, para medir os combos (S12); o do rodízio quase
-  nunca fecha um.
+- **Desde o passo 9**: um segundo piloto, o que monta *build*
+  (`Semestre::CartaDoMontador`; `--aprendizados montador` dá o caderno dele e
+  escolhe assim nas telas): fica com a carta da classe que o caderno mais tem
+  — no empate, a primeira —, para medir os combos (S12). Em 1000 semestres, ele
+  fecha combo em 107, e o do rodízio em 10.
 
 ### S11. A dupla — *depois*
 
 Cada aluno com os seus aprendizados e a sua escolha; a tela entre as provas com
 os dois; o fio e o resto da dupla valendo dentro do semestre.
 
-### S12. Os combos — *proposta; entra no passo 9*
+### S12. Os combos — *feito no passo 9*
 
 Pedido depois do passo 6: o poder continua sendo da matéria, mas montar a
 *build* tem de valer a pena. Cada poder é de uma **classe** — tiro, defesa,
@@ -320,32 +326,76 @@ campo ou movimento, a etiqueta da carta —, e juntar **três da mesma classe** 
 o **combo** dela (D15).
 
 - **Como se ganha**: na escolha que completa a terceira da classe, o combo vem
-  junto, sem carta: o carimbo `COMBO!` com o nome dele cai na tela, e ele entra
-  no caderno como um aprendizado a mais, com a recarga na grade do canto (S8).
-  Com cinco escolhas no semestre, cabe um combo (três de uma classe e dois de
-  outra), e o mais cedo que ele chega é depois da terceira prova — a tempo das
-  três do Difícil.
-- **O que faz**: um efeito próprio — um tiro, uma defesa, um campo ou um jeito
-  de andar que só ele tem — e mexe nos poderes da classe dele. Para não depender
-  de cada poder, o motor dá alavancas comuns a todos: **agir junto** (a vez de
-  todos os da classe começa ao mesmo tempo), **ritmo mais rápido** (a recarga
-  anda mais depressa) e **vez mais longa**. O efeito próprio pode, além disso,
-  usar o que cada poder já faz.
-- **Na escolha**, a etiqueta da classe diz quantos o aluno já tem (`TIRO 2/3`),
-  e a carta que fecha um combo diz qual vem junto.
-- **Os combos** (proposta; os números e os nomes fecham no passo 9, com as
-  classes da primeira leva das fáceis):
-  - **tiro → compilação**: a cada 10 s, os poderes de tiro agem juntos, e sai a
-    Dúvida compilada — grande e lenta, levando o efeito de cada um deles.
-  - **defesa → redundância** (o RAID 1): quando um poder de defesa age, os
-    outros enchem metade da recarga; e o primeiro acerto de cada prova é
-    desfeito.
-  - **campo → interrupção**: a cada 12 s, o professor para por 1 s, e os poderes
-    de campo agem juntos, com a vez 50% mais longa.
-  - **movimento → *cache***: o aluno guarda os lugares por onde passou sem ser
-    acertado, e os poderes de movimento ficam com o ritmo 30% mais rápido.
-- **Medir** (S10): a linha de base do semestre mede também o piloto que monta
-  *build*, e P4 passa a olhar a nota com e sem combo.
+  junto, sem carta (`Aprendizados::Combos::Aprender`): o carimbo `COMBO!` cai no
+  campo da carta, e o combo entra no caderno logo depois dela, com a recarga na
+  grade do canto (S8) e "(combo)" na lista do caderno. Ele não conta como
+  escolha, cada classe fecha um só, e ele não é de matéria nenhuma: nunca sai em
+  carta. Com cinco escolhas no semestre, cabe um combo (três de uma classe e
+  dois de outra), e o mais cedo que ele chega é depois da terceira prova — a
+  tempo das três do Difícil.
+- **Na escolha**, a etiqueta da classe diz quantos o aluno já tem (`TIRO 2/3`), e
+  a carta que fecha um combo diz qual vem junto (`+ COMBO: compilação`), como
+  na seção S4.
+- **As alavancas do motor** — a mudança de arquitetura do passo: cada poder tem
+  o **seu relógio** (`Aprendizados::RelogioDoPoder`), que o
+  `AprendizadosEmCampo` anda a cada quadro, e lê o tempo nele
+  (`Poder::Agora`). Sem combo, ele é o relógio da luta, bit a bit: um teste diz
+  isso em 5000 passos, e as 22 lutas da linha de base do semestre saíram iguais
+  às do passo 8, quadro a quadro. O combo mexe no relógio dos poderes da classe
+  dele — **mais depressa na espera** (`naEspera`: a recarga anda mais rápido) e
+  **mais devagar na vez** (`naVez`: a vez dura mais) —, e cada poder sabe **agir
+  agora** (`Poder::AgirAgora`: o relógio pula para o começo da próxima vez,
+  `Ritmo::Pular`; o que age por contagem ou por evento age já), **encher** uma
+  fração da espera (`Poder::Encher`, `Ritmo::Adiantar`) e dizer quantas vezes
+  agiu (`Poder::Vezes`). O combo só fala com os da classe dele
+  (`Poder::Reger`), e eles não sabem de combo. O que fica no relógio da luta é
+  o que é do mundo, e não do ritmo do poder: o `HLT` conta o tempo dos tiros do
+  professor nele. Por que assim, e não um ganho escrito em cada poder: as
+  alavancas do plano — agir junto, ritmo mais rápido, vez mais longa — valem
+  para os poderes de hoje e para os que vierem, sem um caso para cada um.
+- **Os combos**:
+  - **tiro → compilação** (`gcc -O2`): aos 5 s, e depois a cada 10 s, os poderes
+    de tiro agem juntos, e sai a Dúvida compilada: tantas Dúvidas juntas quantos
+    poderes de tiro o caderno tem, no mínimo três, uma em cima da outra, num anel
+    com o nome `a.out`. Ela é **grande** (2,2 vezes uma Dúvida, no desenho e no
+    acerto), **lenta** (520 px/s) e mira onde o professor vai estar (a conta da
+    predição, `Predicao::Encontro`). No caminho, o `-O2` **elimina o código
+    morto**: o tiro solto do professor que ela toca cai. Os poderes que contam
+    Dúvidas veem cada uma das dela — a consulta do `SELECT`, a busca da árvore, a
+    mira da predição —, e é assim que ela leva o efeito de cada um.
+  - **movimento → *cache***: os poderes de movimento esperam 30% menos
+    (`naEspera` 1,3). O aluno guarda os lugares por onde passou, um a cada
+    0,5 s, até oito (os quadradinhos no chão). Armado — aos 6 s, e de novo 10 s
+    depois de cada *hit* —, o acerto vira **_cache hit_**: ele não conta, e o
+    aluno volta ao lugar guardado mais livre (o com menos tiros a 120 px), a
+    pelo menos 70 px de onde o tiro pegou (`Cache::Destino`). Levar tiro sem
+    *cache hit* invalida o *cache*: os lugares se vão.
+  - **defesa → redundância** (o RAID 1): quando um poder de defesa age (as
+    `Vezes` dele sobem), os outros enchem metade da espera (`Encher` 0,5) — o
+    que um disco escreve, o espelho também tem —; e o primeiro acerto de cada
+    prova é desfeito. Os dois discos ao lado do aluno ficam inteiros até lá, e
+    acendem quando espelham.
+  - **campo → interrupção** (`IRQ`): aos 6 s, e depois a cada 12 s, o professor
+    para por 1 s (`Boss::Congelar`; com o `HLT`, vale o mais longo dos dois), e
+    os poderes de campo agem juntos, com a vez 50% mais longa (`naVez` 1,5). O
+    professor parado fica entre colchetes.
+- **O que mudou depois da primeira medida** (seção 7.5): o *cache* saltava
+  antes do acerto — armado, com um tiro a menos de 70 px vindo para o aluno —, e
+  piorou a prova nas duas amostras; o tiro que vinha nem sempre acertava, e o
+  salto, de até 408 px, tirava o aluno de baixo do professor. Agora ele só salta
+  quando o tiro acerta. A compilação era do tamanho de uma Dúvida e mirava onde
+  o professor estava: lenta assim, errava, e mal mexeu na nota. Ficou grande,
+  mira no encontro e elimina o código morto.
+- **O piloto que monta *build*** (S10): em 1000 semestres, ele fecha combo em
+  107 (64 compilações, 22 redundâncias e 21 *caches*), e o do rodízio em 10. A
+  interrupção ele nunca fecha: começa pela primeira carta, e ela quase nunca é a
+  de campo. Os planos deixam fechar cada classe — três matérias com um poder
+  dela entre as cinco primeiras provas (`Combos::Possiveis`) — em 173 dos 1000
+  (tiro, campo e movimento) e 316 (defesa).
+- **Medir** (S10): a linha de base do semestre ganhou uma luta por combo — a
+  `c166_e4`, a `c193_e4` e a `c296_e4`, do piloto que monta *build*, e a
+  `c7_e4`, a interrupção, com o caderno montado à mão —, e a conta de P4 com e
+  sem cada combo está na seção 7.5.
 
 ## 4. A ordem
 
@@ -359,7 +409,7 @@ o **combo** dela (D15).
 | 6 | `feat/semestre-poderes` | o motor dos passivos: as três cartas da matéria, sem níveis (D8, D9), a recarga na grade do canto (S8), o piloto em rodízio (S10), os três de antes ajustados — o *overclock* sem o foco — e a **INF 420 inteira** (agentes, *guardrails*, alucinação) | sim |
 | 7 | `feat/semestre-sorteio` | cinco poderes por matéria, três sorteados na carta (D14): o sorteio com a semente do semestre, o piloto com ele, e a INF 420 com os cinco — mais a retropropagação e o gradiente descendente (feito) | sim |
 | 8 | `feat/semestre-poderes-faceis` | a primeira leva das fáceis, com cinco cada: INF 220, INF 213 e INF 250 (feito) | sim |
-| 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* | sim |
+| 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* (feito) | sim |
 | 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 | sim |
 | 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310 | sim |
 | 12 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451 | sim |
@@ -1108,3 +1158,96 @@ O que ela diz:
 - **Proposta** para o passo 9, junto com o piloto que monta *build*: medir cada
   poder novo em mais provas (as quatro de Difícil das duas sementes, e não uma
   só), antes de mexer nos números de algum.
+
+### 7.5 A conta de P4 no passo 9
+
+Medida em 13/12/2026, com os quatro combos (S12) e o piloto que monta *build*.
+Ainda sem agravante nenhum (S7).
+
+- **As 22 lutas de antes não mudaram**: com o relógio de cada poder (S12) e sem
+  combo, saíram as do passo 8, quadro a quadro. Contra a gravada, seguem
+  diferentes as cinco da semente 7 com o caderno (`s7_e2_com` a `s7_e6_com`),
+  como na seção 7.4: a gravada é a do passo 7, e só muda com `--atualizar`. As
+  quatro dos combos ainda não têm gravada (o script as mostra como
+  `--- sem gravada`). A rodada inteira levou 374 s, com `PARALELO=3`.
+- **As quatro lutas dos combos** (`c<semente>_e<etapa>`, todas na quarta prova,
+  Difícil +1), com a nota e os acertos sofridos sem nada, com o caderno sem o
+  combo e com ele:
+
+| Luta | Matéria | Sem nada | O caderno sem o combo | Com o combo | O caderno |
+|---|---|---|---|---|---|
+| `c166_e4` | INF 420 | 0,00! · 30 | 77,62 · 38 | 71,72 · 28 | `SELECT`, árvore, *pipeline* e a compilação |
+| `c193_e4` | INF 420 | 0,00! · 15 | 0,00! · 44 | 64,82 · 36 | índice, fila circular, *overclock* e o *cache* |
+| `c296_e4` | INF 310 | 0,00! · 36 | 57,09! · 34 | 83,25 · 9 | `ROLLBACK`, lista, ECC e a redundância |
+| `c7_e4` | INF 420 | 37,35! · 31 | 65,25 · 35 | 81,37 · 30 | `DISTINCT`, pilha, `HLT` e a interrupção, montado à mão |
+
+  As três primeiras são do piloto que monta *build*, em três sementes em que ele
+  fecha um combo a tempo da quarta prova, uma para cada combo que ele fecha
+  (S12) — e por acaso com as mesmas três da classe que a tabela de baixo monta
+  à mão. A interrupção ele nunca fecha. As duas que o caderno sozinho perdia (a
+  `c193` e a `c296`) passam com o combo, e na `c166` a compilação baixa a nota
+  (77,62 → 71,72) com dez acertos sofridos a menos: uma luta só é uma amostra
+  só, como as seções 7.2 a 7.4 já diziam, e a tabela de baixo é a leitura
+  melhor.
+
+- **Cada combo nas quatro provas de Difícil das duas sementes** (a proposta da
+  seção 7.4), com a *build* de três da classe montada à mão, sem e com o combo
+  (nota e acertos sofridos):
+
+| Caderno | s1 e4: INF 110, Difícil +1 | s1 e5: INF 425, Difícil +2 | s7 e4: INF 420, Difícil +1 | s7 e5: INF 425, Difícil +2 |
+|---|---|---|---|---|
+| — (sem nada) | 28,97! · 33 | 70,15 · 26 | 37,35! · 31 | 0,00! · 19 |
+| `SELECT`, árvore, *pipeline* | 86,35 · 39 | 78,87 · 24 | 75,59 · 35 | 72,84 · 26 |
+| … e a compilação | 86,74 · 36 | 86,26 · 19 | 77,28 · 29 | 79,22 · 24 |
+| índice, fila circular, *overclock* | 78,92 · 38 | 68,77 · 24 | 78,71 · 39 | 38,64! · 29 |
+| … e o *cache* | 77,07 · 31 | 74,23 · 19 | 79,60 · 24 | 71,27 · 20 |
+| `ROLLBACK`, lista, ECC | 83,49 · 23 | 70,97 · 16 | 71,64 · 18 | 66,13 · 23 |
+| … e a redundância | 81,84 · 6 | 90,48 · 2 | 89,57 · 6 | 84,45 · 6 |
+| `DISTINCT`, pilha, `HLT` | 86,62 · 18 | 75,71 · 20 | 65,25 · 35 | 75,44 · 21 |
+| … e a interrupção | 73,96 · 17 | 75,39 · 16 | 81,37 · 30 | 77,20 · 16 |
+
+O que elas dizem:
+
+- **Os quatro ajudam na média e baixam os acertos sofridos**, somadas as quatro
+  provas: a compilação dá +4,0 na nota (124 acertos sofridos viram 108), o
+  *cache* +9,3 (130 → 94), a redundância +13,5 (80 → 20) e a interrupção +1,2
+  (94 → 79).
+- **A redundância é o mais forte**: com o `ROLLBACK`, a lista e o ECC, o aluno
+  quase não é acertado (6, 2, 6 e 6 vezes): cada vez que um deles age, os
+  outros dois enchem metade da espera, e o primeiro acerto da prova é
+  desfeito. É o primeiro a rever com os agravantes (S7), que existem para comer
+  parte do que os poderes dão (P4).
+- **O *cache* salva a prova que a *build* perdia** (s7 e5: 38,64! → 71,27); nas
+  outras, mexe pouco na nota e tira acertos.
+- **A interrupção é o mais fraco, e misto**: +16,1 na s7 e4 e −12,7 na s1 e4.
+  Nessa, a luta ficou mais longa: com o `HLT` e o `IRQ`, o professor para mais
+  e as fases se alongam. Ela ia na frente quase o tempo todo (96,8 contra 77,6
+  sem o combo no quadro 3660), e os acertos do fim a baixaram.
+- **A primeira versão de dois combos piorou a prova, e foi refeita** (S12, "O
+  que mudou depois da primeira medida"). O *cache* saltava antes do acerto,
+  com um tiro a menos de 70 px vindo para o aluno: na s7 e4, com índice, fila e
+  *overclock*, deu 27,74! (quatro saltos, um de 408 px), contra 78,71 sem ele.
+  Um teste à parte separou as duas partes dele (a mudança não ficou no
+  código):
+
+| O *cache* | s7 e4 (índice, fila, *overclock*) | s193 e4 (o do piloto que monta *build*) |
+|---|---|---|
+| sem ele | 78,71 | 0,00! |
+| a primeira versão: o salto antes do acerto, e a espera 30% menor | 27,74! | 15,74! |
+| só o salto | 27,89! | 0,00! |
+| só a espera menor | 63,20 | 37,10! |
+| a de agora: o salto só no acerto (`Cache::Destino`), e a espera menor | 79,60 | 64,82 |
+
+  O salto era o que piorava. A compilação da primeira versão, do tamanho de uma
+  Dúvida e mirando onde o professor estava, mal mexeu na nota (75,6 → 73,1 na
+  s7 e4; 77,6 → 71,3 na s166 e4).
+- **Os números do plano ficam**: nenhum combo piora a média, e o mais forte e o
+  mais fraco são medidos de novo com os agravantes, quando o que os poderes
+  dão já não fica todo com o aluno.
+- **A proposta da seção 7.3 segue aberta**: o segundo piloto do passo 9 é o que
+  monta *build*, e ele escolhe cartas, não desvia diferente. O desvio que conta
+  com o escorregão do gradiente fica para quando se medir o gradiente de novo.
+- **Proposta** para o passo 10: medir os poderes novos (INF 331, INF 332 e
+  INF 321) do mesmo jeito, nas quatro provas de Difícil, e ver se algum muda o
+  que o combo da classe dele leva (a compilação leva o efeito de cada poder de
+  tiro do caderno).
