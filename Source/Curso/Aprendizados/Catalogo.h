@@ -15,7 +15,7 @@ namespace Aprendizados {
     enum class Tipo { Tiro, Movimento, Defesa, Campo };
 
     /// Os aprendizados do catalogo, na ordem da secao 5.2: os cinco de cada materia facil (passos 8 e
-    /// 10), os das medias (passos 6, 7 e 11), o snapshot da INF 451 e, no fim, os combos (S12, passo 9),
+    /// 10), os das medias (passos 6, 7 e 11), os das dificeis (passo 12) e, no fim, os combos (S12, passo 9),
     /// um por classe, na ordem de Tipo.
     enum class Id {
         Select, Indice, Rollback, Distinct, Limit,
@@ -28,7 +28,9 @@ namespace Aprendizados {
         Return, Ponteiro, Goto, Breakpoint, ErroDeCompilacao,
         Fork, Rpc, Balanceamento, CondicaoDeCorrida, Semaforo,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
-        Snapshot,
+        Regressao, Pca, Outlier, KMedias, Histograma,
+        Observer, BalaDePrata, Sprint, Testes, Kanban,
+        Swap, TrocaDeContexto, Snapshot, Kill9, RoundRobin,
         Compilacao, Cache, Redundancia, Interrupcao
     };
 

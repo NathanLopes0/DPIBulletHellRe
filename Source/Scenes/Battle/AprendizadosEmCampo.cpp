@@ -98,3 +98,8 @@ void AprendizadosEmCampo::AoSerAcertado(Battle& /*b*/, const Player& aluno, cons
     if (&aluno != &mAluno) return;
     for (const auto& poder : mPoderes) poder->AoSerAcertado(*mCampo);
 }
+
+void AprendizadosEmCampo::AoAcertarOProfessor(Battle& /*b*/, const Actor* quemAtirou, const bool ouviu) {
+    if (quemAtirou != &mAluno || !ouviu) return;
+    for (const auto& poder : mPoderes) poder->AoAcertarOProfessor(*mCampo);
+}

@@ -1,0 +1,59 @@
+//
+// As regras puras dos poderes da INF 221 (a Maria Lucia). Ver INF221.h.
+//
+
+#include "INF221.h"
+
+#include <algorithm>
+#include <cmath>
+#include <numeric>
+
+namespace Aprendizados {
+
+    int Observer::Olhos(const int acertos) { return std::clamp(acertos / kCadaQuantos, 0, kMaximo); }
+
+    bool Observer::Mudou(const Vector2 antes, const Vector2 agora) {
+        const float a = antes.Length();
+        const float b = agora.Length();
+        if (a < kParado || b < kParado) return false;
+        const float cosseno = std::clamp(Vector2::Dot(antes, agora) / (a * b), -1.0f, 1.0f);
+        return std::acos(cosseno) > Math::ToRadians(kVirada);
+    }
+
+    void Testes::Suite::Andar(const float dt) {
+        if (passando >= kMaximo) {
+            semTiro = 0.0f;
+            return;
+        }
+        semTiro += dt;
+        while (semTiro >= kEspera && passando < kMaximo) {
+            semTiro -= kEspera;
+            ++passando;
+        }
+        if (passando >= kMaximo) semTiro = 0.0f;
+    }
+
+    bool Testes::Suite::Quebrar() {
+        if (passando <= 0) return false;
+        --passando;
+        semTiro = 0.0f;
+        return true;
+    }
+
+    float Testes::Suite::Fracao() const {
+        if (passando >= kMaximo) return 1.0f;
+        return std::clamp(semTiro / kEspera, 0.0f, 1.0f);
+    }
+
+    std::vector<std::size_t> Kanban::Cancelados(const std::vector<float>& idades, const int limite) {
+        std::vector<std::size_t> cancelados;
+        const int sobra = static_cast<int>(idades.size()) - std::max(0, limite);
+        if (sobra <= 0) return cancelados;
+        std::vector<std::size_t> ordem(idades.size());
+        std::iota(ordem.begin(), ordem.end(), std::size_t{0});
+        std::stable_sort(ordem.begin(), ordem.end(),
+                         [&](const std::size_t a, const std::size_t b) { return idades[a] > idades[b]; });
+        cancelados.assign(ordem.begin(), ordem.begin() + sobra);
+        return cancelados;
+    }
+}

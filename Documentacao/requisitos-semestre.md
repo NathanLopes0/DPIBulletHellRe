@@ -472,7 +472,7 @@ o jeito de um agir. Os quatro combos (S12) não mudam.
 | 9 | `feat/semestre-combos` | S12: o combo de três da mesma classe, as alavancas do motor, a escolha e a grade com a conta, os combos que já fecham e o piloto que monta *build* (feito) | sim |
 | 10 | `feat/semestre-poderes-faceis-2` | a segunda leva das fáceis: INF 331, INF 332 e INF 321 (feito; depois dele, os aprendizados viraram uma pasta, S3) | sim |
 | 11 | `feat/semestre-poderes-medias` | INF 340, INF 110 e INF 310, com os cinco de cada (feito) | sim |
-| 12 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451 | sim |
+| 12 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451, com os cinco de cada | sim |
 | 13 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |
 | 14 | `feat/semestre-placar` | S9 | sim |
 | 15 | — | S11, a dupla | sim |
@@ -507,7 +507,19 @@ matéria, os pilotos `caca` e `segue`), e o código passou por revisão. No marc
   e fecha a compilação, e o caderno das etapas 5 e 6 muda. A gravação nova
   espera a autorização para o `--atualizar`.
 
-**O que falta**, na ordem: o passo 12 (INF 425, INF 221 e INF 451), os
+### 4.2 Depois do passo 12
+
+O passo 12 seguiu o mesmo molde do 11, e a regra de testes do projeto: a
+validação é a do CI (a suíte, os *sanitizers* e as linhas de base que o
+seletor escolhe), sem piloto nem foto local. As três difíceis têm os cinco
+poderes, e todo semestre de `semestre.json` passa a ter carta em cada prova
+que deixa escolha, fora as optativas. O único arquivo de fora dos poderes que
+mudou é o `AprendizadosEmCampo` (só do semestre), que agora repassa ao poder
+o acerto do aluno no professor (`Poder::AoAcertarOProfessor`, para o
+*observer*). A linha de base do semestre muda onde o piloto passa por uma
+delas; a gravação nova espera a autorização para o `--atualizar`.
+
+**O que falta**, na ordem: os
 agravantes (passo 13), o placar (passo 14), a dupla (passo 15), as outras
 conexões do documento de design e a medição de equilíbrio dos poderes novos no
 próximo marco.
@@ -529,6 +541,11 @@ próximo marco.
   própria depois do `Boss::OnUpdate` segue atirando.
 - Com o aluno parado, o filho do `fork()` fica embaixo dele: só o `pid` aparece.
 - O balanceamento usa o espelho do não-determinismo (`Poderes/INF331.h`).
+- O Round Robin reconhece o tiro como o semáforo (endereço e idade) e só prende
+  a posição; o *swap* usa a memória dos raspões do aluno (`Acerto::Memoria`), e
+  o tiro que raspou com o *swap* cheio não volta a ser visto.
+- O k-médias e o histograma tiram tiros do campo de uma vez: o chefe que conta
+  os próprios tiros (os presos num posto não entram) não é avisado.
 
 ## 5. O catálogo
 
@@ -587,9 +604,9 @@ seus (o detector e o PCR estão na reserva, seção 5.3).
 | INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | `goto` | ponteiro (tiro) |
 | INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | balanceamento de carga | RPC (tiro) |
 | INF 420 · Júlio · Inteligência Artificial | agentes | *guardrails* | alucinação | gradiente descendente | retropropagação (tiro) |
-| INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias | — | — |
-| INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban | — | — |
-| INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin | — | — |
+| INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias | PCA | histograma (campo) |
+| INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban | *sprint* | bala de prata (tiro) |
+| INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin | troca de contexto | `kill -9` (defesa) |
 
 Onze vêm do catálogo de antes (o `return`, a árvore, o *overclock*, o
 `SELECT`, a avaliação preguiçosa, o não-determinismo, o CSS, o `fork()`, a
@@ -602,7 +619,8 @@ circular, a *heap*, a predição de desvio e o ECC), seis no passo 10 (o fecho
 de Kleene, o estado morto, a análise amortizada, a `transition`, a `Promise` e
 o guloso, que vem da reserva) e seis no passo 11 (o despacho dinâmico, o
 escopo, o `goto`, o balanceamento de carga, o RPC e o ponteiro, que vem da
-reserva).
+reserva) e seis no passo 12 (a PCA, a troca de contexto e, da reserva, o
+histograma, a *sprint*, a bala de prata e o `kill -9`).
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
@@ -1048,47 +1066,80 @@ uma a cada duas.
   ela some, `rpc()`; onde aparece, `200 OK`; e um tracejado entre os dois
   lugares — a rede — que some em meio segundo.
 
-#### INF 425 · Daniel · Ciência de Dados
+#### INF 425 · Daniel · Ciência de Dados (feito no passo 12)
 
 - **regressão** (tiro) — *da reserva de antes*. *Joga*: uma Dúvida em cada três
   mira onde o professor vai estar: a reta dos últimos lugares dele diz para onde
   ele vai, e ela vai lá. *Se vê*: os pontos dos últimos lugares do professor, a
   reta tracejada que passa por eles e segue adiante, e o `x` do previsto, onde a
-  Dúvida mira.
+  Dúvida mira. A reta é a dos mínimos quadrados dos lugares do último segundo,
+  um a cada 0,1 s; a mira é uma só, quando ela sai. Na compilação (S12), a
+  próxima já mira.
 - ***outlier*** (defesa). *Joga*: a cada 15 s, por 2,5 s, o aluno fica fora da
   curva: os tiros que chegam a 90 px dele desviam. *Se vê*: o sino da gaussiana
   embaixo do aluno, com ele lá na cauda (`3σ`); o tiro que desvia deixa um traço
-  curvo.
+  curvo. O desvio vira o tiro para longe do aluno, até 540 graus por segundo,
+  sem mudar a rapidez. A redundância (S12) adianta a próxima vez.
 - **k-médias** (campo). *Joga*: a cada 12 s, os tiros do professor a 220 px do
   aluno viram três grupos, e cada grupo vira um tiro só, no centróide. *Se vê*:
   como no poder do Daniel orientador: cada tiro ligado ao centróide por um traço
   da cor do grupo, os losangos dos centróides e o puxão até lá; cada grupo com o
-  símbolo dele (V8).
+  símbolo dele (V8). O tiro que fica é o mais perto do centróide; com o
+  centróide a menos de 60 px do aluno, ele fica onde estava. Na interrupção
+  (S12), ele age junto com o IRQ.
+- **PCA** (movimento). *Joga*: a cada 10 s, por 3 s, a análise de componentes
+  principais acha o eixo em que o aluno mais andou no último segundo (o
+  autovetor maior dos passos dele), e nesse eixo ele anda 1,6 vez mais rápido;
+  no outro, como sempre. O impulso não soma com outro: com um valendo, o ganho
+  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
+  vê*: a seta `PC1` atravessando o aluno no eixo principal e a `PC2`, curta e
+  apagada, no outro.
+- **histograma** (campo; o quinto). *Joga*: a cada 12 s, o campo vira oito
+  colunas, os tiros do professor de cada uma são contados, e a mais cheia é
+  cortada: os tiros dela somem. No empate, a mais perto do aluno. Na
+  interrupção (S12), ele age junto com o IRQ. *Se vê*: as barras do histograma
+  no pé do campo, por 1 s, a mais alta acesa; a coluna cortada riscada de cima a
+  baixo; o carimbo `max`.
 
-#### INF 221 · Maria Lúcia · Engenharia de Software
+#### INF 221 · Maria Lúcia · Engenharia de Software (feito no passo 12)
 
 - ***observer*** (tiro) — *do catálogo de antes*. *Joga*: a cada quinze Dúvidas
   que acertam, um olho se inscreve no professor e fica no campo, onde o aluno
   estava; até três. Toda vez que o professor muda de direção, ele notifica os
   inscritos, e cada olho atira nele. *Se vê*: o olho da fase dela, na cor do
   aluno, ligado ao professor por um fio pontilhado (a inscrição); no `notify()`,
-  um pulso corre do professor até cada olho, que pisca e atira.
+  um pulso corre do professor até cada olho, que pisca e atira. Mudar de
+  direção é virar mais de 60 graus, no máximo um `notify()` a cada 0,4 s. Na
+  compilação (S12), um olho se inscreve na hora.
 - **testes** (defesa). *Joga*: a cada 8 s sem levar tiro, um teste passa, até
   três. O acerto que viria quebra um teste em vez de tirar nota. *Se vê*: os três
   testes em cima do aluno, `✓` quando passam e `✗` quando quebram; o carimbo
-  `teste quebrou`.
+  `teste quebrou`. A redundância (S12) enche metade da espera do próximo.
 - **Kanban** (campo). *Joga*: o professor tem limite de trabalho em andamento:
   com mais de 40 tiros dele em campo, os mais velhos são cancelados, um a um, até
   sobrar 40. É o que segura as telas cheias das últimas etapas. *Se vê*: o
   cartão `WIP 40/40` ao lado do professor; cada tiro cancelado é riscado e some.
+  Na interrupção (S12), o IRQ baixa o limite para 30 naquele instante.
+- ***sprint*** (movimento) — *da reserva*. *Joga*: a cada 12 s, por 3 s, a
+  *sprint*: o aluno anda 1,3 vez mais rápido, e cada Dúvida do gatilho sai com
+  outra ao lado. O impulso não soma com outro: com um valendo, a *sprint*
+  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
+  vê*: o quadro `sprint` em cima do aluno, com a barra do *burndown* descendo;
+  no fim, o carimbo `entregue`.
+- **bala de prata** (tiro; o quinto) — *da reserva*. *Joga*: a cada 10 s, sai do
+  aluno a bala de prata, mirada no professor: quatro Dúvidas juntas, uma em
+  cima da outra, que voam como uma só e acertam como quatro. Na compilação
+  (S12), ela sai na hora. *Se vê*: a bala, maior, num anel prateado; o carimbo
+  `no silver bullet?` quando ela sai.
 
-#### INF 451 · Goulart · Sistemas Operacionais
+#### INF 451 · Goulart · Sistemas Operacionais (feito no passo 12)
 
 - ***swap*** (tiro). *Joga*: o tiro do professor que raspa o aluno (o raspão,
   `Raspao.h`) vai para o *swap*: some, e 2 s depois volta do disco como Dúvida,
   do pé do campo, direto no professor. Quanto mais cheia a tela, mais raspões e
   mais Dúvidas. *Se vê*: o tiro raspado encolhe num risco até o ícone do disco,
   no pé do campo, que acende com o contador; na volta, a Dúvida sai do disco.
+  Cabem oito no *swap*. Na compilação (S12), os que estão nele voltam na hora.
 - ***snapshot*** (defesa) — *já em jogo* (passo 3). *Joga*: a VM do aluno tira
   um *snapshot* a cada 5 s em que ele não leva tiro. O acerto que viria é
   desfeito: a VM restaura, o aluno volta para onde estava no *snapshot*, pelo
@@ -1098,9 +1149,19 @@ uma a cada duas.
   60 px não deixava o *snapshot* sair no Difícil (seção 7.1).
 - **Round Robin** (campo). *Joga*: a cada 15 s, por 4 s, os tiros do professor
   entram no rodízio: só um quarto anda de cada vez, por 0,35 s, e os outros
-  esperam parados. *Se vê*: cada tiro ganha o número do grupo dele (1 a 4) por um
-  instante, o grupo da vez acende, e um relógio de quatro fatias, perto do aluno,
-  gira com o *quantum*.
+  esperam parados. *Se vê*: o grupo da vez acende (um anel em cada tiro dele), e
+  um relógio de quatro fatias, perto do aluno, gira com o *quantum*. Na interrupção (S12), a vez dura 50% mais.
+- **troca de contexto** (movimento). *Joga*: armado a cada 9 s: quando um tiro
+  do professor chega a 50 px do aluno, o escalonador troca de contexto — o
+  aluno sai da CPU por 0,3 s, sem levar tiro, e volta 90 px para o lado com
+  menos tiros (esquerda ou direita), se lá estiver livre; sem lado livre,
+  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
+  vê*: o contorno do aluno fica onde ele estava, com `ctx save`, ligado por um
+  traço ao lugar novo, onde sai `ctx restore`.
+- **`kill -9`** (defesa; o quinto) — *da reserva*. *Joga*: a cada 5 s, o tiro do
+  professor mais perto do aluno, a até 160 px, recebe `SIGKILL` e some. A
+  redundância (S12) enche metade da espera. *Se vê*: a mira em cima do tiro por
+  um instante, um `X` onde ele sumiu e o carimbo `kill -9`.
 
 ### 5.3 Na reserva
 
@@ -1115,12 +1176,10 @@ Para trocar um poder que não der certo na medição.
 | INF 340 (Luizinho) | JIT: atirando sem parar, o laço quente é compilado e as Dúvidas saem mais rápido |
 | INF 331 (Vladimir) | compilador: três Dúvidas viram *tokens*, a árvore sintática as junta, e sai uma instrução maior |
 | INF 420 (Júlio) | temperatura (do catálogo de antes, pelo foco); retropropagação: cada acerto sofrido ensina a rede, e o acerto dado vale mais |
-| INF 221 (Maria Lúcia) | a bala de prata: de tempos em tempos, um tiro grande que vale por vários; *sprint*: de tempos em tempos, anda e atira mais rápido |
 | INF 321 (Lucas) | *cookies*: cada acerto deixa um *cookie* no professor, e o próximo acerto vale mais; `Promise.all()`: várias promessas resolvem juntas |
 | INF 310 (Vitor) | *deadlock*: os tiros perto do aluno travam em pares, cada um esperando o outro |
 | INF 332 (Arroyo) | programação dinâmica: o padrão de tiro que já acertou o aluno fica na tabela, e da próxima vez se apaga |
-| INF 451 (Goulart) | `kill -9` no tiro mais perto, de tempos em tempos |
-| INF 425 (Daniel) | classificador (do catálogo de antes, pelo foco); histograma: a coluna mais cheia do campo é cortada |
+| INF 425 (Daniel) | classificador (do catálogo de antes, pelo foco) |
 | INF 429 (Michel) | detector: o tiro que vai acertar ganha uma caixa (`bala 0.97`) e para por um instante; *data augmentation* |
 | INF 491 (Sabrina) | PCR: acertos seguidos amplificam a Dúvida; CRISPR |
 | do campus | plantão de dúvidas (o raspão vira Dúvida), xerox (o Ponto Extra com cópia), biblioteca (o foco desacelera os tiros) — não são de matéria, e as cartas agora são só da matéria aprovada |

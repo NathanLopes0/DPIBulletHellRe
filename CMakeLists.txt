@@ -220,8 +220,13 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Poderes/INF110.h
         Source/Curso/Aprendizados/Poderes/INF310.cpp
         Source/Curso/Aprendizados/Poderes/INF310.h
+        Source/Curso/Aprendizados/Poderes/INF425.cpp
+        Source/Curso/Aprendizados/Poderes/INF425.h
+        Source/Curso/Aprendizados/Poderes/INF221.cpp
+        Source/Curso/Aprendizados/Poderes/INF221.h
         Source/Curso/Aprendizados/Poderes/INF420.cpp
         Source/Curso/Aprendizados/Poderes/INF420.h
+        Source/Curso/Aprendizados/Poderes/INF451.cpp
         Source/Curso/Aprendizados/Poderes/INF451.h
         Source/Curso/Aprendizados/Poderes/CombosEmCampo.cpp
         Source/Curso/Aprendizados/Poderes/CombosEmCampo.h
@@ -239,6 +244,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Previas/INF340.cpp
         Source/Curso/Aprendizados/Previas/INF110.cpp
         Source/Curso/Aprendizados/Previas/INF310.cpp
+        Source/Curso/Aprendizados/Previas/INF425.cpp
+        Source/Curso/Aprendizados/Previas/INF221.cpp
         Source/Curso/Aprendizados/Previas/INF420.cpp
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
@@ -415,6 +422,20 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/Balanceamento.cpp
         Source/Scenes/Battle/PoderesDoAluno/CondicaoDeCorrida.cpp
         Source/Scenes/Battle/PoderesDoAluno/Semaforo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Regressao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Pca.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Outlier.cpp
+        Source/Scenes/Battle/PoderesDoAluno/KMedias.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Histograma.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Observer.cpp
+        Source/Scenes/Battle/PoderesDoAluno/BalaDePrata.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Sprint.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Testes.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Kanban.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Swap.cpp
+        Source/Scenes/Battle/PoderesDoAluno/TrocaDeContexto.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Kill9.cpp
+        Source/Scenes/Battle/PoderesDoAluno/RoundRobin.cpp
         Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
@@ -1007,6 +1028,9 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Poderes/INF340.cpp
         Source/Curso/Aprendizados/Poderes/INF110.cpp
         Source/Curso/Aprendizados/Poderes/INF310.cpp
+        Source/Curso/Aprendizados/Poderes/INF425.cpp
+        Source/Curso/Aprendizados/Poderes/INF221.cpp
+        Source/Curso/Aprendizados/Poderes/INF451.cpp
         Source/Curso/Aprendizados/Poderes/INF420.cpp
         Source/Curso/Aprendizados/Poderes/CombosEmCampo.cpp
         Source/Curso/Aprendizados/Previas/Previa.cpp
@@ -1020,6 +1044,8 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Previas/INF340.cpp
         Source/Curso/Aprendizados/Previas/INF110.cpp
         Source/Curso/Aprendizados/Previas/INF310.cpp
+        Source/Curso/Aprendizados/Previas/INF425.cpp
+        Source/Curso/Aprendizados/Previas/INF221.cpp
         Source/Curso/Aprendizados/Previas/INF420.cpp
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp

@@ -133,6 +133,10 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Guardrails:    return CriarGuardrails(campo);
             case Aprendizados::Id::Alucinacao:    return CriarAlucinacao(campo);
             case Aprendizados::Id::Snapshot:      return CriarSnapshot(campo);
+            case Aprendizados::Id::Swap:          return CriarSwap(campo);
+            case Aprendizados::Id::TrocaDeContexto: return CriarTrocaDeContexto(campo);
+            case Aprendizados::Id::Kill9:         return CriarKill9(campo);
+            case Aprendizados::Id::RoundRobin:    return CriarRoundRobin(campo);
             case Aprendizados::Id::Select:       return CriarSelect(campo);
             case Aprendizados::Id::Indice:       return CriarIndice(campo);
             case Aprendizados::Id::Rollback:     return CriarRollback(campo);
@@ -176,6 +180,16 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Balanceamento: return CriarBalanceamento(campo);
             case Aprendizados::Id::CondicaoDeCorrida: return CriarCondicaoDeCorrida(campo);
             case Aprendizados::Id::Semaforo:      return CriarSemaforo(campo);
+            case Aprendizados::Id::Regressao:     return CriarRegressao(campo);
+            case Aprendizados::Id::Pca:           return CriarPca(campo);
+            case Aprendizados::Id::Outlier:       return CriarOutlier(campo);
+            case Aprendizados::Id::KMedias:       return CriarKMedias(campo);
+            case Aprendizados::Id::Histograma:    return CriarHistograma(campo);
+            case Aprendizados::Id::Observer:      return CriarObserver(campo);
+            case Aprendizados::Id::BalaDePrata:   return CriarBalaDePrata(campo);
+            case Aprendizados::Id::Sprint:        return CriarSprint(campo);
+            case Aprendizados::Id::Testes:        return CriarTestes(campo);
+            case Aprendizados::Id::Kanban:        return CriarKanban(campo);
             case Aprendizados::Id::Compilacao:   return CriarCompilacao(campo, caderno);
             case Aprendizados::Id::Cache:        return CriarCache(campo);
             case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);

@@ -42,6 +42,7 @@ public:
     void AoAntesDasColisoes(Battle& b) override;
     void AoFimDoQuadro(Battle& b) override;
     void AoSerAcertado(Battle& b, const Player& aluno, bool porUmTiro) override;
+    void AoAcertarOProfessor(Battle& b, const Actor* quemAtirou, bool ouviu) override;
 
     /// A ordem de desenho dos efeitos: em cima do fundo do campo, embaixo das Duvidas (50) e dos
     /// tiros do professor (100) - nada esconde o perigo (V4).

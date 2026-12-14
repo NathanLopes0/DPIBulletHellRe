@@ -113,7 +113,19 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
           std::vector<Id>{Id::Fork, Id::Rpc, Id::Balanceamento, Id::CondicaoDeCorrida, Id::Semaforo});
     CHECK(Aprendizados::DaChave("rpc") == Id::Rpc);
     CHECK(Aprendizados::Da(Id::Semaforo).tipo == Aprendizados::Tipo::Campo);
-    CHECK(Aprendizados::DaMateria("INF425").empty());
+    CHECK(Aprendizados::DaMateria("INF425") ==
+          std::vector<Id>{Id::Regressao, Id::Pca, Id::Outlier, Id::KMedias, Id::Histograma});
+    CHECK(Aprendizados::DaChave("kmedias") == Id::KMedias);
+    CHECK(Aprendizados::Da(Id::Pca).tipo == Aprendizados::Tipo::Movimento);
+    CHECK(Aprendizados::DaMateria("INF221") ==
+          std::vector<Id>{Id::Observer, Id::BalaDePrata, Id::Sprint, Id::Testes, Id::Kanban});
+    CHECK(Aprendizados::DaChave("prata") == Id::BalaDePrata);
+    CHECK(Aprendizados::Da(Id::Testes).tipo == Aprendizados::Tipo::Defesa);
+    CHECK(Aprendizados::DaMateria("INF451") ==
+          std::vector<Id>{Id::Swap, Id::TrocaDeContexto, Id::Snapshot, Id::Kill9, Id::RoundRobin});
+    CHECK(Aprendizados::DaChave("kill9") == Id::Kill9);
+    CHECK(Aprendizados::Da(Id::RoundRobin).tipo == Aprendizados::Tipo::Campo);
+    CHECK(Aprendizados::DaMateria("INF491").empty());
     CHECK(!Aprendizados::DaChave("nada").has_value());
 }
 
@@ -131,8 +143,9 @@ TEST_CASE("Aprendizados: o caderno aprende cada um uma vez so, e guarda a ordem"
 }
 
 TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem as que o aluno ja tem") {
-    // As materias com os cinco: a INF 420 (passos 6 e 7) e a primeira leva das faceis (passo 8).
-    const std::vector<std::string> materias{"INF420", "INF220", "INF213", "INF250"};
+    // Materias com os cinco: a INF 420 (passos 6 e 7), a primeira leva das faceis (passo 8) e as dificeis
+    // (passo 12).
+    const std::vector<std::string> materias{"INF420", "INF220", "INF213", "INF250", "INF425", "INF221", "INF451"};
     for (const std::string& materia : materias) {
         CAPTURE(materia);
         const std::vector<Id> daMateria = Aprendizados::DaMateria(materia);
@@ -165,9 +178,8 @@ TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem a
 
     // Com tres ou menos, saem todos, e a semente nao muda nada.
     for (const std::uint32_t semente : {0u, 7u, 123456u}) {
-        CHECK(CartasDe("INF451", semente) == std::vector<Id>{Id::Snapshot});
         // Materia sem aprendizado ainda: nenhuma carta, e a escolha e pulada.
-        CHECK(CartasDe("INF425", semente).empty());
+        CHECK(CartasDe("INF491", semente).empty());
         CHECK(CartasDe("", semente).empty());
         Aprendizados::Caderno c;
         c.Aprender(Id::Guardrails);
@@ -815,6 +827,196 @@ TEST_CASE("Aprendizados: a INF 310 - o fork(), o RPC, o balanceamento, a condica
     CHECK(S::Passaram(S::kVez - 0.01f) == 0);
     CHECK(S::Passaram(S::kVez) == 1);
     CHECK(S::Passaram(3.0f * S::kVez + 0.1f) == 3);
+}
+
+TEST_CASE("Aprendizados: a INF 425 - a regressao, a PCA, o outlier, o k-medias e o histograma") {
+    namespace R = Aprendizados::Regressao;
+    CHECK_FALSE(R::Mira(0));
+    CHECK_FALSE(R::Mira(1));
+    CHECK(R::Mira(2));
+    CHECK(R::Mira(5));
+    // A reta dos minimos quadrados: o professor andando a 100 px/s para a direita, com ruido em y que
+    // se anula; aos 1 s, ele esta em x = 100 pela reta.
+    const std::vector<std::pair<float, Vector2>> pontos{{0.0f, Vector2(0.0f, 10.0f)},
+                                                        {0.5f, Vector2(50.0f, 14.0f)},
+                                                        {1.0f, Vector2(100.0f, 10.0f)}};
+    const auto reta = R::Ajustar(pontos, 1.0f);
+    REQUIRE(reta.has_value());
+    CHECK(reta->velocidade.x == doctest::Approx(100.0f));
+    CHECK(reta->velocidade.y == doctest::Approx(0.0f));
+    CHECK(reta->em.x == doctest::Approx(100.0f));
+    CHECK(reta->em.y == doctest::Approx(34.0f / 3.0f));
+    // Um tempo so (ou um ponto): sem reta.
+    CHECK_FALSE(R::Ajustar({{1.0f, Vector2(0.0f, 0.0f)}}, 1.0f).has_value());
+    CHECK_FALSE(R::Ajustar({{1.0f, Vector2(0.0f, 0.0f)}, {1.0f, Vector2(5.0f, 0.0f)}}, 1.0f).has_value());
+
+    namespace O = Aprendizados::Outlier;
+    // O tiro acima do aluno, descendo nele: vira para longe (para cima), sem perder a rapidez, ate
+    // kGiro * dt graus.
+    const Vector2 desviada = O::Desviar(Vector2(0.0f, -50.0f), Vector2(0.0f, 300.0f), Vector2(0.0f, 0.0f), 0.1f);
+    CHECK(desviada.Length() == doctest::Approx(300.0f));
+    const float girou = Math::ToDegrees(std::acos(Vector2::Dot(desviada, Vector2(0.0f, 300.0f)) / (300.0f * 300.0f)));
+    CHECK(girou == doctest::Approx(O::kGiro * 0.1f).epsilon(0.01));
+    // Ja indo para longe: segue igual; parado: nada.
+    const Vector2 longe = O::Desviar(Vector2(0.0f, -50.0f), Vector2(0.0f, -300.0f), Vector2(0.0f, 0.0f), 0.1f);
+    CHECK(longe.y == doctest::Approx(-300.0f));
+    CHECK(O::Desviar(Vector2(0.0f, -50.0f), Vector2(0.0f, 0.0f), Vector2(0.0f, 0.0f), 0.1f).LengthSq() == 0.0f);
+    CHECK(O::kRitmo.Agindo(8.0f));
+    CHECK_FALSE(O::kRitmo.Agindo(10.5f));
+
+    namespace K = Aprendizados::KMedias;
+    // Tres montes de tres: tres grupos, um por monte, com o centro no meio de cada.
+    const std::vector<Vector2> montes{Vector2(0.0f, 0.0f),     Vector2(2.0f, 0.0f),     Vector2(1.0f, 3.0f),
+                                      Vector2(100.0f, 0.0f),   Vector2(102.0f, 0.0f),   Vector2(101.0f, 3.0f),
+                                      Vector2(50.0f, 100.0f),  Vector2(52.0f, 100.0f),  Vector2(51.0f, 103.0f)};
+    const K::Agrupamento a = K::Agrupar(montes, K::kGrupos);
+    REQUIRE(a.grupo.size() == montes.size());
+    REQUIRE(a.centros.size() == 3u);
+    for (int m = 0; m < 3; ++m) {
+        const int g = a.grupo[static_cast<std::size_t>(3 * m)];
+        CHECK(a.grupo[static_cast<std::size_t>(3 * m + 1)] == g);
+        CHECK(a.grupo[static_cast<std::size_t>(3 * m + 2)] == g);
+        CHECK(a.centros[static_cast<std::size_t>(g)].x == doctest::Approx(montes[static_cast<std::size_t>(3 * m)].x + 1.0f));
+        CHECK(a.centros[static_cast<std::size_t>(g)].y == doctest::Approx(montes[static_cast<std::size_t>(3 * m)].y + 1.0f));
+    }
+    // Com tres ou menos, um grupo por ponto; sem pontos, nada.
+    CHECK(K::Agrupar({Vector2(0.0f, 0.0f), Vector2(9.0f, 9.0f)}, 3).grupo == std::vector<int>{0, 1});
+    CHECK(K::Agrupar({}, 3).centros.empty());
+
+    namespace P = Aprendizados::Pca;
+    // Andando de lado, o eixo e o de lado; na diagonal, a diagonal; parado, nada.
+    const auto lado = P::Componente({Vector2(3.0f, 0.2f), Vector2(-4.0f, -0.1f), Vector2(5.0f, 0.0f)});
+    REQUIRE(lado.has_value());
+    CHECK(std::fabs(lado->x) == doctest::Approx(1.0f).epsilon(0.01));
+    const auto diagonal = P::Componente({Vector2(2.0f, 2.0f), Vector2(-3.0f, -3.0f)});
+    REQUIRE(diagonal.has_value());
+    CHECK(std::fabs(diagonal->x) == doctest::Approx(std::sqrt(0.5f)));
+    CHECK(diagonal->x * diagonal->y > 0.0f);
+    CHECK(std::fabs(P::Componente({Vector2(0.0f, 5.0f)})->y) == doctest::Approx(1.0f));
+    CHECK_FALSE(P::Componente({}).has_value());
+    CHECK_FALSE(P::Componente({Vector2(0.0f, 0.0f)}).has_value());
+    // O ganho e so a parte no eixo, vezes kFator - 1.
+    const Vector2 ganho = P::Ganho(Vector2(10.0f, 4.0f), Vector2(1.0f, 0.0f));
+    CHECK(ganho.x == doctest::Approx(10.0f * (P::kFator - 1.0f)));
+    CHECK(ganho.y == doctest::Approx(0.0f));
+
+    namespace H = Aprendizados::Histograma;
+    CHECK(H::Coluna(0.0f, 0.0f, 800.0f) == 0);
+    CHECK(H::Coluna(799.0f, 0.0f, 800.0f) == H::kColunas - 1);
+    CHECK(H::Coluna(-5.0f, 0.0f, 800.0f) == 0);
+    CHECK(H::Coluna(900.0f, 0.0f, 800.0f) == H::kColunas - 1);
+    CHECK(H::Coluna(150.0f, 0.0f, 800.0f) == 1);
+    const std::vector<int> contas = H::Contar({10.0f, 20.0f, 150.0f, 450.0f, 460.0f}, 0.0f, 800.0f);
+    CHECK(contas == std::vector<int>{2, 1, 0, 0, 2, 0, 0, 0});
+    // No empate, a mais perto do aluno.
+    CHECK(H::MaisCheia(contas, 5) == 4);
+    CHECK(H::MaisCheia(contas, 1) == 0);
+    CHECK(H::MaisCheia({0, 1, 3, 0, 0, 0, 0, 0}, 7) == 2);
+    CHECK_FALSE(H::MaisCheia(std::vector<int>(H::kColunas, 0), 0).has_value());
+}
+
+TEST_CASE("Aprendizados: a INF 221 - o observer, a bala de prata, a sprint, os testes e o Kanban") {
+    namespace O = Aprendizados::Observer;
+    // Um olho a cada quinze acertos, ate tres.
+    CHECK(O::Olhos(14) == 0);
+    CHECK(O::Olhos(15) == 1);
+    CHECK(O::Olhos(44) == 2);
+    CHECK(O::Olhos(45) == 3);
+    CHECK(O::Olhos(200) == O::kMaximo);
+    // Mudar de direcao e virar mais de 60 graus, os dois andando.
+    CHECK(O::Mudou(Vector2(100.0f, 0.0f), Vector2(-100.0f, 0.0f)));
+    CHECK(O::Mudou(Vector2(100.0f, 0.0f), Vector2(0.0f, 100.0f)));
+    CHECK_FALSE(O::Mudou(Vector2(100.0f, 0.0f), Vector2(100.0f, 50.0f)));
+    CHECK_FALSE(O::Mudou(Vector2(100.0f, 0.0f), Vector2(-5.0f, 0.0f)));
+    CHECK_FALSE(O::Mudou(Vector2(0.0f, 0.0f), Vector2(-100.0f, 0.0f)));
+
+    namespace T = Aprendizados::Testes;
+    T::Suite s;
+    CHECK(s.passando == 0);
+    CHECK_FALSE(s.Quebrar());
+    s.Andar(7.9f);
+    CHECK(s.passando == 0);
+    CHECK(s.Fracao() == doctest::Approx(7.9f / T::kEspera));
+    s.Andar(0.2f);
+    CHECK(s.passando == 1);
+    // Levar tiro recomeca a espera, e nao tira os que ja passaram.
+    s.Andar(5.0f);
+    s.Apanhou();
+    s.Andar(5.0f);
+    CHECK(s.passando == 1);
+    s.Andar(3.0f);
+    CHECK(s.passando == 2);
+    s.Andar(100.0f);
+    CHECK(s.passando == T::kMaximo);
+    CHECK(s.Fracao() == doctest::Approx(1.0f));
+    // O acerto quebra um, e a espera recomeca.
+    CHECK(s.Quebrar());
+    CHECK(s.passando == T::kMaximo - 1);
+    CHECK(s.Fracao() == doctest::Approx(0.0f));
+
+    namespace K = Aprendizados::Kanban;
+    // Os mais velhos, ate sobrar o limite; no empate, o de indice menor.
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f, 5.0f}, 2) == std::vector<std::size_t>{1, 3});
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 3).empty());
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 0).size() == 3u);
+    std::vector<float> muitos(45, 1.0f);
+    muitos[7] = 9.0f;
+    const std::vector<std::size_t> cortados = K::Cancelados(muitos, K::kLimite);
+    REQUIRE(cortados.size() == 5u);
+    CHECK(cortados.front() == 7u);
+    CHECK(K::Cancelados(muitos, K::kLimiteNoIrq).size() == 15u);
+
+    // A sprint e a bala de prata sao ritmo e constantes: o ritmo de cada uma.
+    CHECK(Aprendizados::Sprint::kRitmo.Agindo(7.0f));
+    CHECK_FALSE(Aprendizados::Sprint::kRitmo.Agindo(9.5f));
+    CHECK(Aprendizados::BalaDePrata::kRitmo.Vezes(15.0f) == 2);
+}
+
+TEST_CASE("Aprendizados: a INF 451 - o swap, a troca de contexto, o kill -9 e o Round Robin") {
+    namespace S = Aprendizados::Swap;
+    S::Disco disco;
+    CHECK(disco.Voltam(10.0f) == 0);
+    CHECK(disco.Guardar(0.0f));
+    CHECK(disco.Guardar(0.5f));
+    CHECK(disco.Voltam(1.9f) == 0);
+    CHECK(disco.Voltam(2.0f) == 1);
+    CHECK(disco.Quantos() == 1);
+    CHECK(disco.Voltam(3.0f) == 1);
+    // Cabem oito; cheio, o proximo fica de fora.
+    for (int k = 0; k < S::kCabem; ++k) CHECK(disco.Guardar(4.0f));
+    CHECK_FALSE(disco.Guardar(4.0f));
+    CHECK(disco.Esvaziar() == S::kCabem);
+    CHECK(disco.Quantos() == 0);
+
+    namespace C = Aprendizados::TrocaDeContexto;
+    const Vector2 aluno(100.0f, 100.0f);
+    // O lado com menos tiros perto; os longe nao contam.
+    CHECK(C::Lado(aluno, {Vector2(80.0f, 90.0f), Vector2(70.0f, 120.0f), Vector2(130.0f, 100.0f)}) == 1);
+    CHECK(C::Lado(aluno, {Vector2(120.0f, 90.0f), Vector2(900.0f, 100.0f), Vector2(-900.0f, 100.0f),
+                          Vector2(-800.0f, 100.0f)}) == -1);
+    // No empate, o contrario do mais perto; sem tiro, a direita.
+    CHECK(C::Lado(aluno, {Vector2(90.0f, 100.0f), Vector2(150.0f, 100.0f)}) == 1);
+    CHECK(C::Lado(aluno, {Vector2(110.0f, 100.0f), Vector2(40.0f, 100.0f)}) == -1);
+    CHECK(C::Lado(aluno, {}) == 1);
+    CHECK_FALSE(C::Armado(8.9f, -1.0f));
+    CHECK(C::Armado(9.0f, -1.0f));
+    CHECK_FALSE(C::Armado(15.0f, 9.0f));
+    CHECK(C::Armado(18.0f, 9.0f));
+    CHECK(C::EmT(13.5f, 9.0f).cheia == doctest::Approx(0.5f));
+
+    namespace K = Aprendizados::Kill9;
+    CHECK(K::Alvo(aluno, {Vector2(100.0f, 0.0f), Vector2(100.0f, 50.0f), Vector2(500.0f, 100.0f)}) == 1u);
+    CHECK_FALSE(K::Alvo(aluno, {Vector2(100.0f, -100.0f), Vector2(400.0f, 100.0f)}).has_value());
+    CHECK_FALSE(K::Alvo(aluno, {}).has_value());
+
+    namespace R = Aprendizados::RoundRobin;
+    CHECK(R::DaVez(0.0f) == 0);
+    CHECK(R::DaVez(0.34f) == 0);
+    CHECK(R::DaVez(0.36f) == 1);
+    CHECK(R::DaVez(1.06f) == 3);
+    CHECK(R::DaVez(1.41f) == 0);
+    CHECK(R::kRitmo.Agindo(10.0f));
+    CHECK_FALSE(R::kRitmo.Agindo(12.0f));
 }
 
 TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima do de outro") {
@@ -1558,8 +1760,8 @@ TEST_CASE("Aprendizados: as classes que cada plano de semestre deixa fechar") {
     // A ultima prova nao deixa escolha: a terceira materia com poderes nela nao conta.
     CHECK(C::Possiveis({"INF220", "INF250", "INF420"}).empty());
     CHECK(C::Possiveis({"INF220", "INF250", "INF420", "INF110"}) == todas);
-    // A INF 451 so tem o snapshot: com duas de defesa, fecha so a defesa.
-    CHECK(C::Possiveis({"INF451", "INF220", "INF213", "INF110"}) == std::vector<Tipo>{Tipo::Defesa});
+    // A INF 451 tem os cinco (passo 12): com outras duas, fecham todas.
+    CHECK(C::Possiveis({"INF451", "INF220", "INF213", "INF110"}) == todas);
     CHECK(C::Possiveis({}).empty());
 }
 
@@ -1663,13 +1865,17 @@ TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, na carta do r
         }
         // A ultima prova nao deixa escolha: aprovado nas seis, sao as mesmas.
         CHECK(Semestre::CadernoDoPiloto(codigos, 6, semente).Itens() == a.Caderno().Itens());
-        // Um de cada materia que tem: um dos cinco da INF 213, da INF 250 e da INF 420, e o snapshot.
-        const std::vector<Id>& itens = a.Caderno().Itens();
+        // Um de cada materia que tem: um dos cinco da INF 213, da INF 250, da INF 420 e da INF 451 (o
+        // combo que a escolha fechar vem junto, e nao conta).
+        std::vector<Id> itens;
+        for (const Id id : a.Caderno().Itens()) {
+            if (!Aprendizados::Combos::E(id)) itens.push_back(id);
+        }
         REQUIRE(itens.size() == 4u);
         CHECK(Aprendizados::Da(itens[0]).materia == "INF213");
         CHECK(Aprendizados::Da(itens[1]).materia == "INF250");
         CHECK(std::find(daIa.begin(), daIa.end(), itens[2]) != daIa.end());
-        CHECK(itens[3] == Id::Snapshot);
+        CHECK(Aprendizados::Da(itens[3]).materia == "INF451");
         daIaNoCaderno.insert(itens[2]);
     }
     // O sorteio muda de semestre para semestre: o piloto nao leva sempre o mesmo da INF 420.
@@ -1709,8 +1915,8 @@ TEST_CASE("Semestre: o piloto que monta build fica com a carta da classe que ele
     CHECK(Semestre::CartaDoMontador(LerChaves("compilacao,gradiente"), {Id::Select, Id::Indice}) == 1);
 
     // O semestre jogado pelo montador: as mesmas cartas da tela, e o caderno dele e o das escolhas. Tres
-    // materias com poderes, e duas ainda sem (a INF 491 e a INF 425): no maximo um combo.
-    const std::vector<std::string> codigos{"INF220", "INF491", "INF250", "INF420", "INF425", "INF429"};
+    // materias com poderes, e tres provas ainda sem (as optativas): no maximo um combo.
+    const std::vector<std::string> codigos{"INF220", "INF491", "INF250", "INF420", "INF429", "INF491"};
     std::vector<Semestre::Prova> provas(codigos.size());
     for (size_t k = 0; k < provas.size(); ++k) provas[k].materia = static_cast<int>(k);
     for (const std::uint32_t semente : {1u, 7u, 20u, 4242u}) {

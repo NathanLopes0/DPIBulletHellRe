@@ -1,12 +1,13 @@
 //
-// As previas dos poderes da INF 451 (o Goulart): o snapshot. As regras deles estao em
-// Poderes/INF451.h.
+// As previas dos poderes da INF 451 (o Goulart): o snapshot, o swap, a troca de contexto, o kill -9 e o
+// Round Robin. As regras deles estao em Poderes/INF451.h.
 //
 
 #include "PreviasDosPoderes.h"
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 #include <tuple>
 #include <utility>
 
@@ -86,6 +87,104 @@ namespace Aprendizados {
                         : t < kChegou          ? "o acerto é desfeito: de volta, sem perder nota"
                         : t < kChegou + 0.8f   ? "reboot: os tiros em volta somem"
                                                : "outro snapshot em 8 s";
+            return q;
+        }
+
+        Quadro PreviaDoSwap(const float t) {
+            Quadro q;
+            constexpr float kProfY = 0.12f;
+            q.pontos.push_back({Marca::Professor, 0.5f, kProfY});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.78f;
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            constexpr float kDiscoY = 0.95f;
+            Retangulo(q, Marca::Efeito, kX - 0.04f, kDiscoY - 0.025f, kX + 0.04f, kDiscoY + 0.025f);
+            // O tiro raspa o aluno e encolhe ate o disco; 2 s depois, volta como Duvida no professor.
+            constexpr float kRaspa = 0.7f;
+            constexpr float kVolta = kRaspa + 1.2f;
+            if (t < kRaspa) {
+                q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.06f, 0.3f + (kY - 0.3f) * t / kRaspa});
+            } else if (t < kVolta) {
+                const float u = Fase(t, kRaspa, kRaspa + 0.3f);
+                if (u < 1.0f) Tracar(q, Marca::Efeito, kX + 0.06f, kY + (kDiscoY - kY) * u, kX, kDiscoY);
+                q.rotulos.push_back({"swap 1", kX + 0.12f, kDiscoY});
+            } else {
+                const float u = Fase(t, kVolta, kVolta + 1.0f);
+                if (u < 1.0f) q.pontos.push_back({Marca::Duvida, kX, kDiscoY - (kDiscoY - kProfY) * u});
+            }
+            q.legenda = t < kRaspa ? "o tiro que raspa você vai para o swap"
+                        : t < kVolta ? "2 s no disco" : "e volta como Dúvida, no professor";
+            return q;
+        }
+
+        Quadro PreviaDaTrocaDeContexto(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            constexpr float kY = 0.8f;
+            constexpr float kTroca = 1.2f;
+            const float x = t < kTroca ? 0.45f : 0.45f + TrocaDeContexto::kSalto / 600.0f;
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            // O tiro desce em cima de onde ele estava.
+            NoCampo(q, Marca::TiroDoProfessor, 0.45f, 0.3f + 0.5f * t / kCicloDaPrevia * 1.6f);
+            NoCampo(q, Marca::TiroDoProfessor, 0.3f, 0.4f + 0.1f * t);
+            if (t >= kTroca && t < kTroca + 1.0f) {
+                q.pontos.push_back({Marca::Apagado, 0.45f, kY});
+                Tracar(q, Marca::Efeito, 0.45f, kY, x, kY);
+                q.rotulos.push_back({"ctx save", 0.45f, kY - 0.09f});
+                q.rotulos.push_back({"ctx restore", x, kY + 0.09f});
+            }
+            q.legenda = t < kTroca ? "um tiro chega perto de você" : "o escalonador põe você no lado mais vazio";
+            return q;
+        }
+
+        Quadro PreviaDoKill9(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.82f;
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            constexpr float kMata = 1.0f;
+            const float tiroY = 0.3f + 0.25f * std::min(t, kMata);
+            NoCampo(q, Marca::TiroDoProfessor, kX - 0.2f, 0.35f + 0.1f * t);
+            if (t < kMata) {
+                q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.04f, tiroY});
+                Circulo(q, Marca::Efeito, kX + 0.04f, tiroY, 0.04f + 0.04f * (1.0f - t / kMata), 12);
+            } else if (t < kMata + 0.8f) {
+                Xis(q, Marca::Efeito, kX + 0.04f, tiroY, 0.03f);
+                q.rotulos.push_back({"kill -9", kX + 0.04f, tiroY - 0.08f});
+            }
+            q.legenda = t < kMata ? "a cada 5 s, o tiro mais perto de você" : "recebe SIGKILL e some";
+            return q;
+        }
+
+        Quadro PreviaDoRoundRobin(const float t) {
+            Quadro q;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
+            constexpr float kLiga = 0.8f;
+            // Oito tiros descendo; no rodizio, so os do grupo da vez andam.
+            const float quantum = 0.4f;
+            const int daVez = t < kLiga ? -1 : static_cast<int>((t - kLiga) / quantum) % RoundRobin::kGrupos;
+            for (int k = 0; k < 8; ++k) {
+                const int grupo = k % RoundRobin::kGrupos;
+                float andou;
+                if (t < kLiga) {
+                    andou = t;
+                } else {
+                    // Andou ate o rodizio, e depois so nas vezes dele.
+                    const float desde = t - kLiga;
+                    const int voltas = static_cast<int>(desde / (quantum * RoundRobin::kGrupos));
+                    const float resto = desde - static_cast<float>(voltas) * quantum * RoundRobin::kGrupos;
+                    const float naVez = std::clamp(resto - quantum * static_cast<float>(grupo), 0.0f, quantum);
+                    andou = kLiga + static_cast<float>(voltas) * quantum + naVez;
+                }
+                const float x = 0.12f + 0.1f * static_cast<float>(k);
+                const float y = 0.25f + 0.12f * andou;
+                q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+                if (grupo == daVez) Circulo(q, Marca::Efeito, x, y, 0.03f, 10);
+            }
+            if (daVez >= 0) q.rotulos.push_back({"grupo " + std::to_string(daVez + 1), 0.78f, 0.8f});
+            q.legenda = t < kLiga ? "a cada 15 s, os tiros entram no rodízio" : "só um grupo anda de cada vez";
             return q;
         }
     }

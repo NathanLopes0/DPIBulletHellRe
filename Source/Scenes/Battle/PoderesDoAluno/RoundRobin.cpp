@@ -1,0 +1,121 @@
+//
+// O Round Robin (INF 451, o Goulart) valendo na luta: a cada 15 s, por 4 s, os tiros do professor entram
+// no rodizio - cada um ganha um grupo (1 a 4), e so o grupo da vez anda, por 0,35 s; os outros esperam
+// parados. Os tiros sao reconhecidos pelo endereco e pela idade, como os do semaforo.
+//
+
+#include "Campo.h"
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "../Battle.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF451.h"
+
+namespace PoderesDoAluno {
+namespace {
+
+    namespace R = Aprendizados::RoundRobin;
+
+    /// O tiro guardado so e o mesmo se a idade bate (o pool recicla). A folga do semaforo.
+    constexpr float kFolgaDaIdade = 0.15f;
+    /// O relogio de quatro fatias perto do aluno: o raio e onde (px).
+    constexpr float kRelogio = 12.0f;
+    constexpr float kDoAlunoX = 44.0f;
+    constexpr float kDoAlunoY = 30.0f;
+
+    class RoundRobin final : public Poder {
+    public:
+        explicit RoundRobin(Campo& campo) : mCarimbo(campo) {}
+
+        void Atualizar(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            const float t = Agora();
+            const int vezes = R::kRitmo.Vezes(t);
+            if (vezes > mVezes) {
+                mVezes = vezes;
+                mTiros.clear();
+                mProximo = 0;
+                mCarimbo.Bater("quantum", campo.Centro() + Vector2(0.0f, -56.0f), Campo::Cor());
+                campo.Tocar("toque.wav", 35);
+            }
+            if (!R::kRitmo.Agindo(t)) mTiros.clear();
+        }
+
+        /// Antes das colisoes: o grupo da vez segue; os outros voltam para onde esperam.
+        void AntesDasColisoes(Campo& campo) override {
+            const float t = Agora();
+            if (!R::kRitmo.Agindo(t)) return;
+            const int daVez = R::DaVez(t - R::kRitmo.Comeco(mVezes - 1));
+            const float agora = campo.Relogio();
+            std::unordered_map<const BossProjectile*, Estado> vivos;
+            for (BossProjectile* p : campo.TirosSoltos()) {
+                auto it = mTiros.find(p);
+                Estado e;
+                if (it != mTiros.end() &&
+                    std::fabs(p->TempoDeVida() - (it->second.idade + (agora - it->second.desde))) <= kFolgaDaIdade) {
+                    e = it->second;
+                } else {
+                    e = Estado{p->TempoDeVida(), agora, p->GetPosition(), mProximo++ % R::kGrupos};
+                }
+                if (e.grupo == daVez) {
+                    e.posicao = p->GetPosition();
+                } else {
+                    p->SetPosition(e.posicao);
+                }
+                vivos[p] = e;
+            }
+            mTiros = std::move(vivos);
+            mDaVez = daVez;
+        }
+
+        void Desenhar(Campo& campo) override {
+            const float t = Agora();
+            if (!R::kRitmo.Agindo(t)) return;
+            DrawLinhasComponent& l = campo.Linhas();
+            // O grupo da vez acende: um anel em cada tiro dele.
+            for (const auto& [p, e] : mTiros) {
+                if (e.grupo == mDaVez) Circulo(l, e.posicao, 10.0f, Campo::Cor(150), 8);
+            }
+            // O relogio de quatro fatias, perto do aluno, girando com o quantum.
+            const Vector2 c = campo.Centro() + Vector2(kDoAlunoX, kDoAlunoY);
+            Circulo(l, c, kRelogio, Campo::Cor(180), 16);
+            for (int k = 0; k < R::kGrupos; ++k) {
+                const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(R::kGrupos) - Math::Pi / 2.0f;
+                l.Acrescentar(c, c + Vector2(std::cos(a), std::sin(a)) * kRelogio, Campo::Cor(90));
+            }
+            const float meio = Math::TwoPi * (static_cast<float>(mDaVez) + 0.5f) / static_cast<float>(R::kGrupos) -
+                               Math::Pi / 2.0f;
+            l.Acrescentar(c, c + Vector2(std::cos(meio), std::sin(meio)) * (kRelogio - 2.0f), kBranco);
+        }
+
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            return R::kRitmo.EmT(Agora());
+        }
+
+        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &R::kRitmo; }
+
+    private:
+        struct Estado {
+            float idade = 0.0f;   ///< a idade dele quando entrou no rodizio
+            float desde = 0.0f;   ///< o relogio da luta quando entrou
+            Vector2 posicao;      ///< onde ele espera (ou onde estava, andando)
+            int grupo = 0;
+        };
+
+        Carimbo mCarimbo;
+        std::unordered_map<const BossProjectile*, Estado> mTiros;
+        int mProximo = 0;
+        int mVezes = 0;
+        int mDaVez = 0;
+    };
+}
+
+    std::unique_ptr<Poder> CriarRoundRobin(Campo& campo) { return std::make_unique<RoundRobin>(campo); }
+}

@@ -24,6 +24,10 @@ namespace Aprendizados {
             case Id::Guardrails:    return PreviaDosGuardrails(t);
             case Id::Alucinacao:    return PreviaDaAlucinacao(t);
             case Id::Snapshot:      return PreviaDoSnapshot(t);
+            case Id::Swap:          return PreviaDoSwap(t);
+            case Id::TrocaDeContexto: return PreviaDaTrocaDeContexto(t);
+            case Id::Kill9:         return PreviaDoKill9(t);
+            case Id::RoundRobin:    return PreviaDoRoundRobin(t);
             case Id::Select:        return PreviaDoSelect(t);
             case Id::Indice:        return PreviaDoIndice(t);
             case Id::Rollback:      return PreviaDoRollback(t);
@@ -67,6 +71,16 @@ namespace Aprendizados {
             case Id::Balanceamento: return PreviaDoBalanceamento(t);
             case Id::CondicaoDeCorrida: return PreviaDaCorrida(t);
             case Id::Semaforo:      return PreviaDoSemaforo(t);
+            case Id::Regressao:     return PreviaDaRegressao(t);
+            case Id::Pca:           return PreviaDaPca(t);
+            case Id::Outlier:       return PreviaDoOutlier(t);
+            case Id::KMedias:       return PreviaDoKMedias(t);
+            case Id::Histograma:    return PreviaDoHistograma(t);
+            case Id::Observer:      return PreviaDoObserver(t);
+            case Id::BalaDePrata:   return PreviaDaBalaDePrata(t);
+            case Id::Sprint:        return PreviaDaSprint(t);
+            case Id::Testes:        return PreviaDosTestes(t);
+            case Id::Kanban:        return PreviaDoKanban(t);
             // O combo nao tem carta: vem junto com a terceira da classe (S12).
             case Id::Compilacao:
             case Id::Cache:
