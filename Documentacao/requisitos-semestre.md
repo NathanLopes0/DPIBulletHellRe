@@ -234,7 +234,7 @@ Cada um entra com o teste do que é puro, a prévia da carta, a recarga na grade
 do canto (S8) e a medição de S10. Entram em levas, matéria por matéria
 (seção 4).
 
-### S7. Os agravantes
+### S7. Os agravantes — *em andamento no passo 13*
 
 As mecânicas a mais das três últimas etapas, uma por matéria, com níveis (1, 2
 e 3). Cada uma é uma camada por cima da prova de sempre: o chefe continua o
@@ -242,6 +242,19 @@ mesmo, e o agravante põe mais coisa em campo — tiros lentos que fecham o espa
 regras que mudam o campo. Ganchos: o chefe (`Boss`, as fases em `fases.json`) e
 a batalha. A seção 5.4 tem a primeira lista. Feito uma matéria por vez; enquanto
 uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
+
+- **A estrutura** (passo 13): o `AgravanteEmCampo` é um ouvinte da batalha,
+  como o dos aprendizados, que a `Battle` só cria no semestre, na etapa com
+  agravante e na matéria que já tem o dela (`Agravantes::DaMateria`). Ele solta
+  os tiros lentos pela fábrica do próprio chefe (`Agravantes::Lancar`: o
+  primeiro tipo de projétil dele, pelo nome), e um em cada três é derrubável.
+  As regras puras ficam em `Curso/Agravantes/`, e o lado SDL em
+  `Scenes/Battle/Agravantes/`; o seletor do CI conta as duas pastas como do
+  semestre.
+- **Os níveis**: o 1, o 2 e o 3 são as etapas 4, 5 e 6 (D4). Cada agravante
+  diz o que cresce de um nível para o outro: mais tiros, mais rápidos e mais
+  vezes.
+- **Feitos**: o mapa de calor (INF 420).
 
 ### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
@@ -1137,7 +1150,7 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 | INF 340 (Luizinho) | vazamento de memória | os tiros não somem: ficam boiando devagar, e a tela enche se ninguém os desfizer |
 | INF 110 (André) | laço infinito | os tiros dão a volta nas bordas, em vez de sair |
 | INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham |
-| INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira |
+| INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira. *Feito*: o campo vira uma grade de 8 por 6, e o calor de cada célula é o tempo que o aluno passou nela, esquecido pela metade a cada 8 s. Depois de 6 s de luta, a cada 7, 5,5 ou 4,5 s (nível 1, 2 ou 3), 3, 4 ou 5 tiros caem do alto da coluna da célula mais quente, a 70, 85 ou 100 px/s; a célula aparece contornada por um instante |
 | INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto |
 | INF 451 (Goulart) | paginação | o campo vira páginas (colunas), e as que saem da memória se enchem de tiros lentos, em rodízio |
 | INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer |

@@ -243,6 +243,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
         Source/Curso/Semestre.h
+        Source/Curso/Agravantes/Agravantes.cpp
+        Source/Curso/Agravantes/Agravantes.h
         Source/Curso/SemestreArquivo.cpp
         Source/Curso/SemestreArquivo.h
         Source/Curso/Materias.h
@@ -361,6 +363,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/EfeitosDaBatalha.cpp
         Source/Scenes/Battle/EfeitosDaBatalha.h
         Source/Scenes/Battle/AprendizadosEmCampo.cpp
+        Source/Scenes/Battle/Agravantes/AgravanteEmCampo.cpp
+        Source/Scenes/Battle/Agravantes/AgravanteEmCampo.h
+        Source/Scenes/Battle/Agravantes/MapaDeCalor.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Campo.h
@@ -893,6 +898,7 @@ add_executable(dpi_tests
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
+        tests/test_agravantes.cpp
         tests/test_aprendizados.cpp
         tests/test_conexoes.cpp
         tests/test_mencoes.cpp
@@ -1023,6 +1029,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Previas/INF420.cpp
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
+        Source/Curso/Agravantes/Agravantes.cpp
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
