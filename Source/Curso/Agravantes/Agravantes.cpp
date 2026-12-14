@@ -12,6 +12,7 @@ namespace Agravantes {
 
     std::optional<Id> DaMateria(const std::string& codigo) {
         if (codigo == "INF420") return Id::MapaDeCalor;
+        if (codigo == "INF425") return Id::Overfitting;
         return std::nullopt;
     }
 
@@ -66,5 +67,36 @@ namespace Agravantes {
         const int c = largura > 0.0f ? static_cast<int>(std::floor((onde.x - minimo.x) / largura * kColunas)) : 0;
         const int l = altura > 0.0f ? static_cast<int>(std::floor((onde.y - minimo.y) / altura * kLinhas)) : 0;
         return {std::clamp(c, 0, kColunas - 1), std::clamp(l, 0, kLinhas - 1)};
+    }
+
+    float Overfitting::Periodo(const int nivel) { return PorNivel<float>(nivel, {6.0f, 5.0f, 4.0f}); }
+    int Overfitting::Tiros(const int nivel) { return PorNivel<int>(nivel, {3, 4, 5}); }
+    float Overfitting::Rapidez(const int nivel) { return PorNivel<float>(nivel, {80.0f, 95.0f, 110.0f}); }
+
+    void Overfitting::Caminho::Guardar(const float t, const Vector2 onde) {
+        if (mPontos.empty() || t - mPontos.back().first >= kPasso) mPontos.emplace_back(t, onde);
+        while (!mPontos.empty() && mPontos.front().first < t - kJanela) mPontos.pop_front();
+    }
+
+    std::vector<Vector2> Overfitting::Caminho::Escolher(const float t, const int n) const {
+        std::vector<Vector2> contam;
+        for (const auto& [quando, onde] : mPontos) {
+            if (quando <= t - kFolga) contam.push_back(onde);
+        }
+        std::vector<Vector2> escolhidos;
+        if (contam.empty() || n <= 0) return escolhidos;
+        const int quantos = std::min(n, static_cast<int>(contam.size()));
+        for (int k = 0; k < quantos; ++k) {
+            // Espalhados do mais velho (0) ao mais novo que conta.
+            const std::size_t i = quantos == 1 ? contam.size() - 1
+                                               : static_cast<std::size_t>(k) * (contam.size() - 1) /
+                                                     static_cast<std::size_t>(quantos - 1);
+            escolhidos.push_back(contam[i]);
+        }
+        return escolhidos;
+    }
+
+    int Overfitting::Parede(const float x, const float esquerda, const float direita) {
+        return x - esquerda <= direita - x ? -1 : 1;
     }
 }

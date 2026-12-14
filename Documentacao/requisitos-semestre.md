@@ -254,7 +254,7 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 - **Os níveis**: o 1, o 2 e o 3 são as etapas 4, 5 e 6 (D4). Cada agravante
   diz o que cresce de um nível para o outro: mais tiros, mais rápidos e mais
   vezes.
-- **Feitos**: o mapa de calor (INF 420).
+- **Feitos**: o mapa de calor (INF 420) e o *overfitting* (INF 425).
 
 ### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
@@ -1153,7 +1153,7 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 | INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira. *Feito*: o campo vira uma grade de 8 por 6, e o calor de cada célula é o tempo que o aluno passou nela, esquecido pela metade a cada 8 s. Depois de 6 s de luta, a cada 7, 5,5 ou 4,5 s (nível 1, 2 ou 3), 3, 4 ou 5 tiros caem do alto da coluna da célula mais quente, a 70, 85 ou 100 px/s; a célula aparece contornada por um instante |
 | INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto |
 | INF 451 (Goulart) | paginação | o campo vira páginas (colunas), e as que saem da memória se enchem de tiros lentos, em rodízio |
-| INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer |
+| INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer. *Feito*: o caminho é o dos últimos 3 s, um ponto a cada 0,25 s, sem o último segundo; a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 3, 4 ou 5 pontos espalhados dele recebem um tiro cada, da parede mais perto, a 80, 95 ou 110 px/s; os pontos aparecem ligados por um instante |
 | INF 429 (Michel) | convolução | uma grade de tiros lentos varre o campo como um *kernel* |
 | INF 491 (Sabrina) | mutação | os tiros mudam de tipo enquanto voam: maiores, mais rápidos, divididos |
 

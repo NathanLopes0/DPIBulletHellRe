@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <deque>
 #include <optional>
 #include <string>
 #include <utility>
@@ -16,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor };
+    enum class Id { MapaDeCalor, Overfitting };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -61,5 +62,36 @@ namespace Agravantes {
 
         /// A celula de 'onde' no campo de 'minimo' a 'maximo' (coluna, linha), presa dentro da grade.
         std::pair<int, int> Celula(Vector2 onde, Vector2 minimo, Vector2 maximo);
+    }
+
+    // ---- O overfitting (INF 425, o Daniel): os tiros se juntam em cima do caminho do aluno ----
+    namespace Overfitting {
+        /// O caminho e o do ultimo kJanela (s), um ponto a cada kPasso (s); os pontos de menos de kFolga (s)
+        /// atras nao contam - o tiro mira onde o aluno esteve, e nao onde ele esta.
+        constexpr float kJanela = 3.0f;
+        constexpr float kPasso = 0.25f;
+        constexpr float kFolga = 1.0f;
+        /// A cada tanto (s), por nivel, kTiros tiros saem da parede mais perto de cada ponto escolhido,
+        /// mirando nele, a kRapidez (px/s).
+        float Periodo(int nivel);
+        int Tiros(int nivel);
+        float Rapidez(int nivel);
+
+        class Caminho {
+        public:
+            /// O aluno esta em 'onde' aos 't' s; guarda um ponto a cada kPasso, os do ultimo kJanela.
+            void Guardar(float t, Vector2 onde);
+            /// Ate 'n' pontos do caminho aos 't' s, espalhados do mais velho ao mais novo, sem os de menos
+            /// de kFolga atras. Sem ponto que conte, nada.
+            [[nodiscard]] std::vector<Vector2> Escolher(float t, int n) const;
+            [[nodiscard]] std::size_t Tamanho() const { return mPontos.size(); }
+
+        private:
+            std::deque<std::pair<float, Vector2>> mPontos;
+        };
+
+        /// De que parede sai o tiro que mira em 'x', no campo de 'esquerda' a 'direita': -1 a da esquerda, 1
+        /// a da direita (a mais perto; no meio, a da esquerda).
+        int Parede(float x, float esquerda, float direita);
     }
 }

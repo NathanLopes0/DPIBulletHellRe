@@ -49,6 +49,7 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, Player& aluno, const Agravan
     : mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)) {
     switch (id) {
         case Agravantes::Id::MapaDeCalor: mAgravante = Agravantes::CriarMapaDeCalor(nivel); break;
+        case Agravantes::Id::Overfitting: mAgravante = Agravantes::CriarOverfitting(nivel); break;
     }
 }
 

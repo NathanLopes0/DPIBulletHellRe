@@ -37,6 +37,7 @@ namespace Agravantes {
     BossProjectile* Lancar(Battle& batalha, Vector2 onde, Vector2 velocidade, int& contagem);
 
     std::unique_ptr<Agravante> CriarMapaDeCalor(int nivel);
+    std::unique_ptr<Agravante> CriarOverfitting(int nivel);
 }
 
 class AgravanteEmCampo : public OuvinteDaBatalha {

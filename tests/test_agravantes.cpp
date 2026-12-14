@@ -50,3 +50,34 @@ TEST_CASE("Agravantes: o mapa de calor aprende onde o aluno fica, e esquece aos 
     CHECK(M::Celula(Vector2(900.0f, -5.0f), minimo, maximo) == std::make_pair(M::kColunas - 1, 0));
     CHECK(M::Celula(Vector2(799.0f, 599.0f), minimo, maximo) == std::make_pair(M::kColunas - 1, M::kLinhas - 1));
 }
+
+TEST_CASE("Agravantes: o overfitting mira o caminho que o aluno acabou de fazer") {
+    namespace O = Agravantes::Overfitting;
+    CHECK(Agravantes::DaMateria("INF425") == Agravantes::Id::Overfitting);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(O::Periodo(n + 1) < O::Periodo(n));
+        CHECK(O::Tiros(n + 1) > O::Tiros(n));
+        CHECK(O::Rapidez(n + 1) > O::Rapidez(n));
+    }
+    O::Caminho c;
+    CHECK(c.Escolher(0.0f, 3).empty());
+    // Um ponto a cada kPasso, so os do ultimo kJanela.
+    for (int k = 0; k <= 40; ++k) c.Guardar(0.1f * static_cast<float>(k), Vector2(10.0f * static_cast<float>(k), 0.0f));
+    CHECK(c.Tamanho() <= static_cast<std::size_t>(O::kJanela / O::kPasso) + 1);
+    // Aos 4 s, contam os de 1 a 3 s: tres espalhados, do mais velho ao mais novo que conta.
+    const std::vector<Vector2> tres = c.Escolher(4.0f, 3);
+    REQUIRE(tres.size() == 3u);
+    CHECK(tres.front().x >= 100.0f);
+    CHECK(tres.back().x <= 300.0f);
+    CHECK(tres.front().x < tres[1].x);
+    CHECK(tres[1].x < tres.back().x);
+    // Logo depois de chegar, nada conta ainda.
+    O::Caminho novo;
+    novo.Guardar(5.0f, Vector2(1.0f, 1.0f));
+    CHECK(novo.Escolher(5.5f, 3).empty());
+    CHECK(novo.Escolher(6.0f, 3).size() == 1u);
+    // A parede mais perto; no meio, a da esquerda.
+    CHECK(O::Parede(100.0f, 0.0f, 800.0f) == -1);
+    CHECK(O::Parede(700.0f, 0.0f, 800.0f) == 1);
+    CHECK(O::Parede(400.0f, 0.0f, 800.0f) == -1);
+}
