@@ -28,6 +28,7 @@ namespace Aprendizados {
         Return, Ponteiro, Goto, Breakpoint, ErroDeCompilacao,
         Fork, Rpc, Balanceamento, CondicaoDeCorrida, Semaforo,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
+        Regressao, Pca, Outlier, KMedias, Histograma,
         Snapshot,
         Compilacao, Cache, Redundancia, Interrupcao
     };

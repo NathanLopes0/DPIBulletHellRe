@@ -67,6 +67,11 @@ namespace Aprendizados {
             case Id::Balanceamento: return PreviaDoBalanceamento(t);
             case Id::CondicaoDeCorrida: return PreviaDaCorrida(t);
             case Id::Semaforo:      return PreviaDoSemaforo(t);
+            case Id::Regressao:     return PreviaDaRegressao(t);
+            case Id::Pca:           return PreviaDaPca(t);
+            case Id::Outlier:       return PreviaDoOutlier(t);
+            case Id::KMedias:       return PreviaDoKMedias(t);
+            case Id::Histograma:    return PreviaDoHistograma(t);
             // O combo nao tem carta: vem junto com a terceira da classe (S12).
             case Id::Compilacao:
             case Id::Cache:

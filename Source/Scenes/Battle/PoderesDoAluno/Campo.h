@@ -209,6 +209,11 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarBalanceamento(Campo& campo);
     std::unique_ptr<Poder> CriarCondicaoDeCorrida(Campo& campo);
     std::unique_ptr<Poder> CriarSemaforo(Campo& campo);
+    std::unique_ptr<Poder> CriarRegressao(Campo& campo);
+    std::unique_ptr<Poder> CriarPca(Campo& campo);
+    std::unique_ptr<Poder> CriarOutlier(Campo& campo);
+    std::unique_ptr<Poder> CriarKMedias(Campo& campo);
+    std::unique_ptr<Poder> CriarHistograma(Campo& campo);
     std::unique_ptr<Poder> CriarPreguicosa(Campo& campo);
     std::unique_ptr<Poder> CriarDespacho(Campo& campo);
     std::unique_ptr<Poder> CriarTryCatch(Campo& campo);

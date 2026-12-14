@@ -1049,7 +1049,7 @@ uma a cada duas.
   ela some, `rpc()`; onde aparece, `200 OK`; e um tracejado entre os dois
   lugares — a rede — que some em meio segundo.
 
-#### INF 425 · Daniel · Ciência de Dados
+#### INF 425 · Daniel · Ciência de Dados (feito no passo 12)
 
 - **regressão** (tiro) — *da reserva de antes*. *Joga*: uma Dúvida em cada três
   mira onde o professor vai estar: a reta dos últimos lugares dele diz para onde

@@ -78,6 +78,13 @@ namespace Aprendizados {
         Quadro PreviaDosGuardrails(float t);
         Quadro PreviaDaAlucinacao(float t);
 
+        // INF 425, o Daniel (INF425.cpp)
+        Quadro PreviaDaRegressao(float t);
+        Quadro PreviaDaPca(float t);
+        Quadro PreviaDoOutlier(float t);
+        Quadro PreviaDoKMedias(float t);
+        Quadro PreviaDoHistograma(float t);
+
         // INF 451, o Goulart (INF451.cpp)
         Quadro PreviaDoSnapshot(float t);
     }

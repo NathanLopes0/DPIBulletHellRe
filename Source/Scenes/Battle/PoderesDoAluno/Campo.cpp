@@ -176,6 +176,11 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Balanceamento: return CriarBalanceamento(campo);
             case Aprendizados::Id::CondicaoDeCorrida: return CriarCondicaoDeCorrida(campo);
             case Aprendizados::Id::Semaforo:      return CriarSemaforo(campo);
+            case Aprendizados::Id::Regressao:     return CriarRegressao(campo);
+            case Aprendizados::Id::Pca:           return CriarPca(campo);
+            case Aprendizados::Id::Outlier:       return CriarOutlier(campo);
+            case Aprendizados::Id::KMedias:       return CriarKMedias(campo);
+            case Aprendizados::Id::Histograma:    return CriarHistograma(campo);
             case Aprendizados::Id::Compilacao:   return CriarCompilacao(campo, caderno);
             case Aprendizados::Id::Cache:        return CriarCache(campo);
             case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);
