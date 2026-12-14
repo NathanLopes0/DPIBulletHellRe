@@ -17,6 +17,7 @@ namespace Agravantes {
         if (codigo == "INF451") return Id::Paginacao;
         if (codigo == "INF429") return Id::Convolucao;
         if (codigo == "INF110") return Id::LacoInfinito;
+        if (codigo == "INF340") return Id::Vazamento;
         return std::nullopt;
     }
 
@@ -166,5 +167,24 @@ namespace Agravantes {
         else if (p.y > y + h && v.y > 0.0f) { p.y -= h; dobrou = true; }
         if (!dobrou) return std::nullopt;
         return p;
+    }
+
+    int Vazamento::ACada(const int nivel) { return PorNivel<int>(nivel, {3, 2, 2}); }
+    float Vazamento::Rapidez(const int nivel) { return PorNivel<float>(nivel, {20.0f, 25.0f, 30.0f}); }
+    int Vazamento::Maximo(const int nivel) { return PorNivel<int>(nivel, {6, 9, 12}); }
+
+    bool Vazamento::Vaza(const int nivel, const int n) {
+        const int k = ACada(nivel);
+        return n >= 0 && n % k == k - 1;
+    }
+
+    Vector2 Vazamento::Dentro(const Vector2 p, const float x, const float y, const float w, const float h) {
+        return Vector2(std::clamp(p.x, x + kDentro, x + w - kDentro), std::clamp(p.y, y + kDentro, y + h - kDentro));
+    }
+
+    Vector2 Vazamento::Boiar(const Vector2 v, const float rapidez) {
+        const float comprimento = v.Length();
+        if (comprimento <= 0.0f) return Vector2(0.0f, 0.0f);
+        return v * (-rapidez / comprimento);
     }
 }

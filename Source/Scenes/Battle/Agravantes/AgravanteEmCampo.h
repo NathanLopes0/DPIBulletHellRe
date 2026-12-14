@@ -42,6 +42,7 @@ namespace Agravantes {
     std::unique_ptr<Agravante> CriarPaginacao(int nivel);
     std::unique_ptr<Agravante> CriarConvolucao(int nivel);
     std::unique_ptr<Agravante> CriarLacoInfinito(int nivel);
+    std::unique_ptr<Agravante> CriarVazamento(int nivel);
 }
 
 class AgravanteEmCampo : public OuvinteDaBatalha {

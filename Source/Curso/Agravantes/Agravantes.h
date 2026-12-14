@@ -17,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito };
+    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -149,5 +149,23 @@ namespace Agravantes {
         /// fora dela, entra pela oposta, tanto quanto tinha passado. Dentro do campo, ou voltando para ele,
         /// nada.
         std::optional<Vector2> Dobrar(Vector2 p, Vector2 v, float x, float y, float w, float h);
+    }
+
+    namespace Vazamento {
+        /// Dos tiros do chefe que saem do campo (LacoInfinito::Dobrar), um em cada ACada (por nivel) nao
+        /// some: volta para dentro da borda e fica boiando para o meio, a Rapidez (px/s), derrubavel, por
+        /// kVida (s). Nunca ha mais de Maximo deles ao mesmo tempo.
+        constexpr float kVida = 12.0f;
+        /// Quanto (px) para dentro da borda o tiro vazado fica.
+        constexpr float kDentro = 6.0f;
+        int ACada(int nivel);
+        float Rapidez(int nivel);
+        int Maximo(int nivel);
+        /// Se o n-esimo tiro que sai (0, 1, 2...) vaza: o ultimo de cada ACada.
+        bool Vaza(int nivel, int n);
+        /// O ponto 'p' trazido para dentro do campo (x, y, w, h), a kDentro das bordas.
+        Vector2 Dentro(Vector2 p, float x, float y, float w, float h);
+        /// A velocidade de quem boia: de volta por onde veio ('v' ao contrario), a 'rapidez'. Parado, nada.
+        Vector2 Boiar(Vector2 v, float rapidez);
     }
 }

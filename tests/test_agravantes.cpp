@@ -186,3 +186,27 @@ TEST_CASE("Agravantes: o laco infinito traz de volta, pela borda oposta, parte d
     CHECK(canto->x == doctest::Approx(797.0f));
     CHECK(canto->y == doctest::Approx(598.0f));
 }
+
+TEST_CASE("Agravantes: o vazamento deixa parte dos tiros que saem boiando de volta no campo") {
+    namespace V = Agravantes::Vazamento;
+    CHECK(Agravantes::DaMateria("INF340") == Agravantes::Id::Vazamento);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(V::ACada(n + 1) <= V::ACada(n));
+        CHECK(V::Rapidez(n + 1) > V::Rapidez(n));
+        CHECK(V::Maximo(n + 1) > V::Maximo(n));
+    }
+    CHECK_FALSE(V::Vaza(1, 0));
+    CHECK(V::Vaza(1, 2));
+    CHECK(V::Vaza(3, 1));
+    CHECK_FALSE(V::Vaza(3, -1));
+    // O campo de (0, 0) a (800, 600).
+    const Vector2 dentro = V::Dentro(Vector2(812.0f, -4.0f), 0, 0, 800, 600);
+    CHECK(dentro.x == doctest::Approx(800.0f - V::kDentro));
+    CHECK(dentro.y == doctest::Approx(V::kDentro));
+    const Vector2 boia = V::Boiar(Vector2(300.0f, -400.0f), 25.0f);
+    CHECK(boia.x == doctest::Approx(-15.0f));
+    CHECK(boia.y == doctest::Approx(20.0f));
+    const Vector2 parado = V::Boiar(Vector2(0.0f, 0.0f), 25.0f);
+    CHECK(parado.x == doctest::Approx(0.0f));
+    CHECK(parado.y == doctest::Approx(0.0f));
+}
