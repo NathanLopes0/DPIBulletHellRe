@@ -1,9 +1,18 @@
 //
-// As regras puras dos poderes da INF 451 (o Goulart): o snapshot. O lado SDL de cada um esta em
-// Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF451.cpp.
+// As regras puras dos poderes da INF 451 (o Goulart): o swap, a troca de contexto, o snapshot, o kill -9 e
+// o Round Robin. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
+// Previas/INF451.cpp.
 //
 
 #pragma once
+
+#include <cstddef>
+#include <deque>
+#include <optional>
+#include <vector>
+
+#include "../../../Motor/Math.h"
+#include "../Ritmo.h"
 
 namespace Aprendizados {
 
@@ -22,5 +31,64 @@ namespace Aprendizados {
         /// De quanto em quanto tempo o rastro guarda um ponto (s), e quantos no maximo.
         constexpr float kPassoDoRastro = 0.05f;
         constexpr int kPontosDoRastro = 240;
+    }
+    // ---- O swap (INF 451, o Goulart): o tiro que raspa vai para o disco e volta como Duvida ----
+    namespace Swap {
+        /// O tiro raspado volta do disco tanto (s) depois; cabem kCabem no swap.
+        constexpr float kVolta = 2.0f;
+        constexpr int kCabem = 8;
+        /// O disco: quando cada um entrou (o relogio do poder), do mais velho ao mais novo.
+        class Disco {
+        public:
+            /// Guarda o que entrou aos 't' s, se cabe. Devolve se coube.
+            bool Guardar(float t);
+            /// Quantos voltam aos 't' s: os que estao ha kVolta ou mais - e saem do disco.
+            int Voltam(float t);
+            /// Todos voltam agora (a compilacao, S12): quantos eram.
+            int Esvaziar();
+            [[nodiscard]] int Quantos() const { return static_cast<int>(mEntradas.size()); }
+
+        private:
+            std::deque<float> mEntradas;
+        };
+    }
+
+    // ---- A troca de contexto (INF 451): o escalonador tira o aluno da CPU e o poe ao lado ----
+    namespace TrocaDeContexto {
+        /// Armada a cada 9 s; armada, troca quando um tiro chega a kGatilho (px) do aluno.
+        constexpr float kEspera = 9.0f;
+        constexpr float kGatilho = 50.0f;
+        /// O aluno volta kSalto (px) ao lado, e fica kFora (s) sem levar tiro.
+        constexpr float kSalto = 90.0f;
+        constexpr float kFora = 0.3f;
+        /// Os tiros que contam para escolher o lado: a ate tanto (px) do aluno.
+        constexpr float kVizinhos = 200.0f;
+        /// O lado com menos tiros perto de 'aluno' (-1 a esquerda, 1 a direita). No empate, o lado
+        /// contrario ao tiro mais perto; sem tiro nenhum, a direita.
+        int Lado(Vector2 aluno, const std::vector<Vector2>& tiros);
+        /// Se esta armada aos 't' s do relogio do poder, com a ultima troca aos 'ultimo' (negativo:
+        /// nenhuma).
+        bool Armado(float t, float ultimo);
+        /// A barra: cheia e acesa armada; depois da troca, enchendo ate armar de novo.
+        Recarga EmT(float t, float ultimo);
+    }
+
+    // ---- O kill -9 (INF 451): o tiro mais perto recebe SIGKILL ----
+    namespace Kill9 {
+        /// Armado a cada 5 s; armado, mata o tiro mais perto do aluno, a ate kAlcance (px).
+        constexpr float kEspera = 5.0f;
+        constexpr float kAlcance = 160.0f;
+        /// O alvo entre os 'tiros': o mais perto de 'aluno', a ate kAlcance. Sem nenhum, nada.
+        std::optional<std::size_t> Alvo(Vector2 aluno, const std::vector<Vector2>& tiros);
+    }
+
+    // ---- O Round Robin (INF 451): os tiros andam em rodizio ----
+    namespace RoundRobin {
+        /// A cada 15 s, por 4 s; so um dos kGrupos anda de cada vez, por kQuantum (s).
+        constexpr Ritmo kRitmo{7.5f, 15.0f, 4.0f};
+        constexpr int kGrupos = 4;
+        constexpr float kQuantum = 0.35f;
+        /// O grupo da vez (0 a kGrupos - 1), 'desde' s depois do comeco do rodizio.
+        int DaVez(float desde);
     }
 }

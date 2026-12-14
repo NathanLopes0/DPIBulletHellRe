@@ -133,6 +133,10 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Guardrails:    return CriarGuardrails(campo);
             case Aprendizados::Id::Alucinacao:    return CriarAlucinacao(campo);
             case Aprendizados::Id::Snapshot:      return CriarSnapshot(campo);
+            case Aprendizados::Id::Swap:          return CriarSwap(campo);
+            case Aprendizados::Id::TrocaDeContexto: return CriarTrocaDeContexto(campo);
+            case Aprendizados::Id::Kill9:         return CriarKill9(campo);
+            case Aprendizados::Id::RoundRobin:    return CriarRoundRobin(campo);
             case Aprendizados::Id::Select:       return CriarSelect(campo);
             case Aprendizados::Id::Indice:       return CriarIndice(campo);
             case Aprendizados::Id::Rollback:     return CriarRollback(campo);

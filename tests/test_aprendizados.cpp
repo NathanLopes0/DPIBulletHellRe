@@ -121,6 +121,10 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
           std::vector<Id>{Id::Observer, Id::BalaDePrata, Id::Sprint, Id::Testes, Id::Kanban});
     CHECK(Aprendizados::DaChave("prata") == Id::BalaDePrata);
     CHECK(Aprendizados::Da(Id::Testes).tipo == Aprendizados::Tipo::Defesa);
+    CHECK(Aprendizados::DaMateria("INF451") ==
+          std::vector<Id>{Id::Swap, Id::TrocaDeContexto, Id::Snapshot, Id::Kill9, Id::RoundRobin});
+    CHECK(Aprendizados::DaChave("kill9") == Id::Kill9);
+    CHECK(Aprendizados::Da(Id::RoundRobin).tipo == Aprendizados::Tipo::Campo);
     CHECK(Aprendizados::DaMateria("INF491").empty());
     CHECK(!Aprendizados::DaChave("nada").has_value());
 }
@@ -139,8 +143,9 @@ TEST_CASE("Aprendizados: o caderno aprende cada um uma vez so, e guarda a ordem"
 }
 
 TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem as que o aluno ja tem") {
-    // As materias com os cinco: a INF 420 (passos 6 e 7) e a primeira leva das faceis (passo 8).
-    const std::vector<std::string> materias{"INF420", "INF220", "INF213", "INF250"};
+    // Materias com os cinco: a INF 420 (passos 6 e 7), a primeira leva das faceis (passo 8) e as dificeis
+    // (passo 12).
+    const std::vector<std::string> materias{"INF420", "INF220", "INF213", "INF250", "INF425", "INF221", "INF451"};
     for (const std::string& materia : materias) {
         CAPTURE(materia);
         const std::vector<Id> daMateria = Aprendizados::DaMateria(materia);
@@ -173,7 +178,6 @@ TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem a
 
     // Com tres ou menos, saem todos, e a semente nao muda nada.
     for (const std::uint32_t semente : {0u, 7u, 123456u}) {
-        CHECK(CartasDe("INF451", semente) == std::vector<Id>{Id::Snapshot});
         // Materia sem aprendizado ainda: nenhuma carta, e a escolha e pulada.
         CHECK(CartasDe("INF491", semente).empty());
         CHECK(CartasDe("", semente).empty());
@@ -968,6 +972,53 @@ TEST_CASE("Aprendizados: a INF 221 - o observer, a bala de prata, a sprint, os t
     CHECK(Aprendizados::BalaDePrata::kRitmo.Vezes(15.0f) == 2);
 }
 
+TEST_CASE("Aprendizados: a INF 451 - o swap, a troca de contexto, o kill -9 e o Round Robin") {
+    namespace S = Aprendizados::Swap;
+    S::Disco disco;
+    CHECK(disco.Voltam(10.0f) == 0);
+    CHECK(disco.Guardar(0.0f));
+    CHECK(disco.Guardar(0.5f));
+    CHECK(disco.Voltam(1.9f) == 0);
+    CHECK(disco.Voltam(2.0f) == 1);
+    CHECK(disco.Quantos() == 1);
+    CHECK(disco.Voltam(3.0f) == 1);
+    // Cabem oito; cheio, o proximo fica de fora.
+    for (int k = 0; k < S::kCabem; ++k) CHECK(disco.Guardar(4.0f));
+    CHECK_FALSE(disco.Guardar(4.0f));
+    CHECK(disco.Esvaziar() == S::kCabem);
+    CHECK(disco.Quantos() == 0);
+
+    namespace C = Aprendizados::TrocaDeContexto;
+    const Vector2 aluno(100.0f, 100.0f);
+    // O lado com menos tiros perto; os longe nao contam.
+    CHECK(C::Lado(aluno, {Vector2(80.0f, 90.0f), Vector2(70.0f, 120.0f), Vector2(130.0f, 100.0f)}) == 1);
+    CHECK(C::Lado(aluno, {Vector2(120.0f, 90.0f), Vector2(900.0f, 100.0f), Vector2(-900.0f, 100.0f),
+                          Vector2(-800.0f, 100.0f)}) == -1);
+    // No empate, o contrario do mais perto; sem tiro, a direita.
+    CHECK(C::Lado(aluno, {Vector2(90.0f, 100.0f), Vector2(150.0f, 100.0f)}) == 1);
+    CHECK(C::Lado(aluno, {Vector2(110.0f, 100.0f), Vector2(40.0f, 100.0f)}) == -1);
+    CHECK(C::Lado(aluno, {}) == 1);
+    CHECK_FALSE(C::Armado(8.9f, -1.0f));
+    CHECK(C::Armado(9.0f, -1.0f));
+    CHECK_FALSE(C::Armado(15.0f, 9.0f));
+    CHECK(C::Armado(18.0f, 9.0f));
+    CHECK(C::EmT(13.5f, 9.0f).cheia == doctest::Approx(0.5f));
+
+    namespace K = Aprendizados::Kill9;
+    CHECK(K::Alvo(aluno, {Vector2(100.0f, 0.0f), Vector2(100.0f, 50.0f), Vector2(500.0f, 100.0f)}) == 1u);
+    CHECK_FALSE(K::Alvo(aluno, {Vector2(100.0f, -100.0f), Vector2(400.0f, 100.0f)}).has_value());
+    CHECK_FALSE(K::Alvo(aluno, {}).has_value());
+
+    namespace R = Aprendizados::RoundRobin;
+    CHECK(R::DaVez(0.0f) == 0);
+    CHECK(R::DaVez(0.34f) == 0);
+    CHECK(R::DaVez(0.36f) == 1);
+    CHECK(R::DaVez(1.06f) == 3);
+    CHECK(R::DaVez(1.41f) == 0);
+    CHECK(R::kRitmo.Agindo(10.0f));
+    CHECK_FALSE(R::kRitmo.Agindo(12.0f));
+}
+
 TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima do de outro") {
     namespace I = Aprendizados::Impulso;
     // Sem impulso valendo, qualquer um impulsiona.
@@ -1709,8 +1760,8 @@ TEST_CASE("Aprendizados: as classes que cada plano de semestre deixa fechar") {
     // A ultima prova nao deixa escolha: a terceira materia com poderes nela nao conta.
     CHECK(C::Possiveis({"INF220", "INF250", "INF420"}).empty());
     CHECK(C::Possiveis({"INF220", "INF250", "INF420", "INF110"}) == todas);
-    // A INF 451 so tem o snapshot: com duas de defesa, fecha so a defesa.
-    CHECK(C::Possiveis({"INF451", "INF220", "INF213", "INF110"}) == std::vector<Tipo>{Tipo::Defesa});
+    // A INF 451 tem os cinco (passo 12): com outras duas, fecham todas.
+    CHECK(C::Possiveis({"INF451", "INF220", "INF213", "INF110"}) == todas);
     CHECK(C::Possiveis({}).empty());
 }
 
@@ -1814,13 +1865,17 @@ TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, na carta do r
         }
         // A ultima prova nao deixa escolha: aprovado nas seis, sao as mesmas.
         CHECK(Semestre::CadernoDoPiloto(codigos, 6, semente).Itens() == a.Caderno().Itens());
-        // Um de cada materia que tem: um dos cinco da INF 213, da INF 250 e da INF 420, e o snapshot.
-        const std::vector<Id>& itens = a.Caderno().Itens();
+        // Um de cada materia que tem: um dos cinco da INF 213, da INF 250, da INF 420 e da INF 451 (o
+        // combo que a escolha fechar vem junto, e nao conta).
+        std::vector<Id> itens;
+        for (const Id id : a.Caderno().Itens()) {
+            if (!Aprendizados::Combos::E(id)) itens.push_back(id);
+        }
         REQUIRE(itens.size() == 4u);
         CHECK(Aprendizados::Da(itens[0]).materia == "INF213");
         CHECK(Aprendizados::Da(itens[1]).materia == "INF250");
         CHECK(std::find(daIa.begin(), daIa.end(), itens[2]) != daIa.end());
-        CHECK(itens[3] == Id::Snapshot);
+        CHECK(Aprendizados::Da(itens[3]).materia == "INF451");
         daIaNoCaderno.insert(itens[2]);
     }
     // O sorteio muda de semestre para semestre: o piloto nao leva sempre o mesmo da INF 420.

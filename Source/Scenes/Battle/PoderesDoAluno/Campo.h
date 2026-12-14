@@ -221,6 +221,10 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarSprint(Campo& campo);
     std::unique_ptr<Poder> CriarTestes(Campo& campo);
     std::unique_ptr<Poder> CriarKanban(Campo& campo);
+    std::unique_ptr<Poder> CriarSwap(Campo& campo);
+    std::unique_ptr<Poder> CriarTrocaDeContexto(Campo& campo);
+    std::unique_ptr<Poder> CriarKill9(Campo& campo);
+    std::unique_ptr<Poder> CriarRoundRobin(Campo& campo);
     std::unique_ptr<Poder> CriarPreguicosa(Campo& campo);
     std::unique_ptr<Poder> CriarDespacho(Campo& campo);
     std::unique_ptr<Poder> CriarTryCatch(Campo& campo);

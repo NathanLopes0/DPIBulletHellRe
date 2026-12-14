@@ -507,7 +507,19 @@ matéria, os pilotos `caca` e `segue`), e o código passou por revisão. No marc
   e fecha a compilação, e o caderno das etapas 5 e 6 muda. A gravação nova
   espera a autorização para o `--atualizar`.
 
-**O que falta**, na ordem: o passo 12 (INF 425, INF 221 e INF 451), os
+### 4.2 Depois do passo 12
+
+O passo 12 seguiu o mesmo molde do 11, e a regra de testes do projeto: a
+validação é a do CI (a suíte, os *sanitizers* e as linhas de base que o
+seletor escolhe), sem piloto nem foto local. As três difíceis têm os cinco
+poderes, e todo semestre de `semestre.json` passa a ter carta em cada prova
+que deixa escolha, fora as optativas. O único arquivo de fora dos poderes que
+mudou é o `AprendizadosEmCampo` (só do semestre), que agora repassa ao poder
+o acerto do aluno no professor (`Poder::AoAcertarOProfessor`, para o
+*observer*). A linha de base do semestre muda onde o piloto passa por uma
+delas; a gravação nova espera a autorização para o `--atualizar`.
+
+**O que falta**, na ordem: os
 agravantes (passo 13), o placar (passo 14), a dupla (passo 15), as outras
 conexões do documento de design e a medição de equilíbrio dos poderes novos no
 próximo marco.
@@ -529,6 +541,11 @@ próximo marco.
   própria depois do `Boss::OnUpdate` segue atirando.
 - Com o aluno parado, o filho do `fork()` fica embaixo dele: só o `pid` aparece.
 - O balanceamento usa o espelho do não-determinismo (`Poderes/INF331.h`).
+- O Round Robin reconhece o tiro como o semáforo (endereço e idade) e só prende
+  a posição; o *swap* usa a memória dos raspões do aluno (`Acerto::Memoria`), e
+  o tiro que raspou com o *swap* cheio não volta a ser visto.
+- O k-médias e o histograma tiram tiros do campo de uma vez: o chefe que conta
+  os próprios tiros (os presos num posto não entram) não é avisado.
 
 ## 5. O catálogo
 
@@ -1115,7 +1132,7 @@ uma a cada duas.
   (S12), ela sai na hora. *Se vê*: a bala, maior, num anel prateado; o carimbo
   `no silver bullet?` quando ela sai.
 
-#### INF 451 · Goulart · Sistemas Operacionais
+#### INF 451 · Goulart · Sistemas Operacionais (feito no passo 12)
 
 - ***swap*** (tiro). *Joga*: o tiro do professor que raspa o aluno (o raspão,
   `Raspao.h`) vai para o *swap*: some, e 2 s depois volta do disco como Dúvida,
@@ -1132,9 +1149,8 @@ uma a cada duas.
   60 px não deixava o *snapshot* sair no Difícil (seção 7.1).
 - **Round Robin** (campo). *Joga*: a cada 15 s, por 4 s, os tiros do professor
   entram no rodízio: só um quarto anda de cada vez, por 0,35 s, e os outros
-  esperam parados. *Se vê*: cada tiro ganha o número do grupo dele (1 a 4) por um
-  instante, o grupo da vez acende, e um relógio de quatro fatias, perto do aluno,
-  gira com o *quantum*. Na interrupção (S12), a vez dura 50% mais.
+  esperam parados. *Se vê*: o grupo da vez acende (um anel em cada tiro dele), e
+  um relógio de quatro fatias, perto do aluno, gira com o *quantum*. Na interrupção (S12), a vez dura 50% mais.
 - **troca de contexto** (movimento). *Joga*: armado a cada 9 s: quando um tiro
   do professor chega a 50 px do aluno, o escalonador troca de contexto — o
   aluno sai da CPU por 0,3 s, sem levar tiro, e volta 90 px para o lado com

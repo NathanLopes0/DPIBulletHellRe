@@ -24,6 +24,10 @@ namespace Aprendizados {
             case Id::Guardrails:    return PreviaDosGuardrails(t);
             case Id::Alucinacao:    return PreviaDaAlucinacao(t);
             case Id::Snapshot:      return PreviaDoSnapshot(t);
+            case Id::Swap:          return PreviaDoSwap(t);
+            case Id::TrocaDeContexto: return PreviaDaTrocaDeContexto(t);
+            case Id::Kill9:         return PreviaDoKill9(t);
+            case Id::RoundRobin:    return PreviaDoRoundRobin(t);
             case Id::Select:        return PreviaDoSelect(t);
             case Id::Indice:        return PreviaDoIndice(t);
             case Id::Rollback:      return PreviaDoRollback(t);

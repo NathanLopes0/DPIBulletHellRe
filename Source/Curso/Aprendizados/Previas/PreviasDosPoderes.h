@@ -94,5 +94,9 @@ namespace Aprendizados {
 
         // INF 451, o Goulart (INF451.cpp)
         Quadro PreviaDoSnapshot(float t);
+        Quadro PreviaDoSwap(float t);
+        Quadro PreviaDaTrocaDeContexto(float t);
+        Quadro PreviaDoKill9(float t);
+        Quadro PreviaDoRoundRobin(float t);
     }
 }
