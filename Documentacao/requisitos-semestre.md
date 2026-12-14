@@ -539,10 +539,9 @@ o acerto do aluno no professor (`Poder::AoAcertarOProfessor`, para o
 *observer*). A linha de base do semestre muda onde o piloto passa por uma
 delas; a gravação nova espera a autorização para o `--atualizar`.
 
-**O que falta**, na ordem: os
-agravantes (passo 13), o placar (passo 14), a dupla (passo 15), as outras
-conexões do documento de design e a medição de equilíbrio dos poderes novos no
-próximo marco.
+**O que falta** (depois do passo 13, ver 4.3): o placar (passo 14), a dupla
+(passo 15), as outras conexões do documento de design e a medição de equilíbrio
+dos poderes novos no próximo marco.
 
 **Os limites conhecidos** (aceitos; nenhum trava a luta):
 
@@ -566,6 +565,36 @@ próximo marco.
   o tiro que raspou com o *swap* cheio não volta a ser visto.
 - O k-médias e o histograma tiram tiros do campo de uma vez: o chefe que conta
   os próprios tiros (os presos num posto não entram) não é avisado.
+
+
+### 4.3 Depois do passo 13
+
+Os nove agravantes da 5.4 estão feitos (S7), no mesmo molde de validação do
+passo 12: a suíte e o que o seletor do CI escolhe, sem piloto local. Nenhum
+arquivo do jogo de sempre mudou: a `Battle` só cria o `AgravanteEmCampo` com
+`EmSemestre()`, na etapa com agravante, e os quatro que mexem nos tiros do chefe
+(laço infinito, vazamento, mutação e *scope creep*) o fazem de fora, pelos tiros
+soltos do `Campo`. A linha de base do semestre muda nas etapas 4 a 6; a gravação
+nova espera a autorização para o `--atualizar`.
+
+**O que falta**, na ordem: o placar (passo 14), a dupla (passo 15), as outras
+conexões do documento de design e a medição de equilíbrio (poderes e
+agravantes) no próximo marco.
+
+**Os limites conhecidos** (aceitos; nenhum trava a luta):
+
+- Os agravantes reconhecem um tiro pelo endereço e pela idade, como os poderes
+  de 4.2. O vazamento renova a idade do tiro que segura (`RenovarTempoDeVida`):
+  um poder que o guardava o solta, e o coletor e o escopo o tratam como novo.
+- O tiro que os agravantes soltam é o do primeiro tipo do chefe, pelo nome
+  (`Agravantes::Lancar`): a divisão da mutação e as rajadas repetidas do
+  *scope creep* podem sair num tipo diferente do original.
+- O *scope creep* não chama os ataques das fases anteriores (`ExecuteAttack` é
+  do chefe): repete as rajadas que viu nascer, de onde o chefe está agora. A
+  rajada é o que nasce em quadros seguidos, até 12 tiros; o clone conta como o
+  chefe.
+- O laço infinito e o vazamento só pegam o tiro que sai do campo antes de sair
+  da tela; o de margem zero (`IsOffScreen` sem folga) morre antes.
 
 ## 5. O catálogo
 
