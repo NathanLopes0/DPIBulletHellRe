@@ -11,7 +11,7 @@
 
 TEST_CASE("Agravantes: cada materia com o dela, os niveis e os derrubaveis") {
     CHECK(Agravantes::DaMateria("INF420") == Agravantes::Id::MapaDeCalor);
-    CHECK_FALSE(Agravantes::DaMateria("INF491").has_value());
+    CHECK_FALSE(Agravantes::DaMateria("INF331").has_value());
     CHECK_FALSE(Agravantes::DaMateria("").has_value());
     CHECK(Agravantes::Nivel(0) == 1);
     CHECK(Agravantes::Nivel(2) == 2);
@@ -209,4 +209,24 @@ TEST_CASE("Agravantes: o vazamento deixa parte dos tiros que saem boiando de vol
     const Vector2 parado = V::Boiar(Vector2(0.0f, 0.0f), 25.0f);
     CHECK(parado.x == doctest::Approx(0.0f));
     CHECK(parado.y == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Agravantes: a mutacao muda alguns tiros no ar, espalhados e em rodizio") {
+    namespace M = Agravantes::Mutacao;
+    CHECK(Agravantes::DaMateria("INF491") == Agravantes::Id::Mutacao);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(M::Periodo(n + 1) < M::Periodo(n));
+        CHECK(M::Quantos(n + 1) > M::Quantos(n));
+    }
+    CHECK(M::DaVez(0, 0) == M::Tipo::Maior);
+    CHECK(M::DaVez(0, 1) == M::Tipo::MaisRapido);
+    CHECK(M::DaVez(1, 1) == M::Tipo::Dividido);
+    CHECK(M::DaVez(2, 1) == M::Tipo::Maior);
+    CHECK(M::Escolher(0, 3).empty());
+    CHECK(M::Escolher(2, 3) == std::vector<int>{0, 1});
+    CHECK(M::Escolher(10, 4) == std::vector<int>{0, 2, 5, 7});
+    const Vector2 girado = M::Girar(Vector2(100.0f, 0.0f), 90.0f);
+    CHECK(girado.x == doctest::Approx(0.0f).epsilon(0.001));
+    CHECK(girado.y == doctest::Approx(100.0f));
+    CHECK(M::Girar(Vector2(30.0f, 40.0f), M::kAngulo).Length() == doctest::Approx(50.0f));
 }

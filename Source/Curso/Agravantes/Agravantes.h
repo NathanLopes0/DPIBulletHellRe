@@ -17,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento };
+    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento, Mutacao };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -167,5 +167,24 @@ namespace Agravantes {
         Vector2 Dentro(Vector2 p, float x, float y, float w, float h);
         /// A velocidade de quem boia: de volta por onde veio ('v' ao contrario), a 'rapidez'. Parado, nada.
         Vector2 Boiar(Vector2 v, float rapidez);
+    }
+
+    namespace Mutacao {
+        /// A cada Periodo (s), por nivel, Quantos tiros soltos do chefe, dentro do campo e a mais de kLonge
+        /// (px) do aluno, mudam de tipo no ar, cada um uma vez so: ficam kMaior vezes maiores, kMaisRapido
+        /// vezes mais rapidos, ou se dividem em dois, abertos kAngulo (graus) para cada lado.
+        enum class Tipo { Maior, MaisRapido, Dividido };
+        constexpr float kMaior = 1.6f;
+        constexpr float kMaisRapido = 1.5f;
+        constexpr float kAngulo = 25.0f;
+        constexpr float kLonge = 150.0f;
+        float Periodo(int nivel);
+        int Quantos(int nivel);
+        /// A mutacao do k-esimo tiro da vez 'vez': em rodizio, para nao virem todas iguais.
+        Tipo DaVez(int vez, int k);
+        /// Quais dos 'candidatos' tiros (pela ordem) mudam: ate 'quantos', espalhados entre eles.
+        std::vector<int> Escolher(int candidatos, int quantos);
+        /// 'v' girado de 'graus' (sentido do relogio na tela, com y para baixo).
+        Vector2 Girar(Vector2 v, float graus);
     }
 }

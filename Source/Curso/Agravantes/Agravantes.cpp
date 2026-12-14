@@ -18,6 +18,7 @@ namespace Agravantes {
         if (codigo == "INF429") return Id::Convolucao;
         if (codigo == "INF110") return Id::LacoInfinito;
         if (codigo == "INF340") return Id::Vazamento;
+        if (codigo == "INF491") return Id::Mutacao;
         return std::nullopt;
     }
 
@@ -186,5 +187,27 @@ namespace Agravantes {
         const float comprimento = v.Length();
         if (comprimento <= 0.0f) return Vector2(0.0f, 0.0f);
         return v * (-rapidez / comprimento);
+    }
+
+    float Mutacao::Periodo(const int nivel) { return PorNivel<float>(nivel, {6.0f, 5.0f, 4.0f}); }
+    int Mutacao::Quantos(const int nivel) { return PorNivel<int>(nivel, {2, 3, 4}); }
+
+    Mutacao::Tipo Mutacao::DaVez(const int vez, const int k) {
+        const int i = std::max(0, vez) + std::max(0, k);
+        return static_cast<Tipo>(i % 3);
+    }
+
+    std::vector<int> Mutacao::Escolher(const int candidatos, const int quantos) {
+        std::vector<int> escolhidos;
+        const int n = std::min(std::max(0, candidatos), std::max(0, quantos));
+        for (int k = 0; k < n; ++k) escolhidos.push_back(k * candidatos / n);
+        return escolhidos;
+    }
+
+    Vector2 Mutacao::Girar(const Vector2 v, const float graus) {
+        const float a = Math::ToRadians(graus);
+        const float c = std::cos(a);
+        const float s = std::sin(a);
+        return Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
     }
 }
