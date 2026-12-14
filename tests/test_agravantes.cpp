@@ -115,3 +115,17 @@ TEST_CASE("Agravantes: o deadlock fecha duas cortinas com corredores que nao bat
     // A cada vez, os corredores mudam.
     CHECK(D::Vagas(1, -1, 0) != D::Vagas(1, -1, 1));
 }
+
+TEST_CASE("Agravantes: a paginacao tira uma pagina da memoria de cada vez, em rodizio") {
+    namespace P = Agravantes::Paginacao;
+    CHECK(Agravantes::DaMateria("INF451") == Agravantes::Id::Paginacao);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(P::Periodo(n + 1) < P::Periodo(n));
+        CHECK(P::Tiros(n + 1) > P::Tiros(n));
+        CHECK(P::Rapidez(n + 1) > P::Rapidez(n));
+    }
+    CHECK(P::Fora(0) == 0);
+    CHECK(P::Fora(3) == 3);
+    CHECK(P::Fora(4) == 0);
+    CHECK(P::Fora(-2) == 0);
+}

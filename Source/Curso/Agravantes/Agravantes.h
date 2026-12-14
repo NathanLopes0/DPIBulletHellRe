@@ -17,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting, Deadlock };
+    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -107,5 +107,17 @@ namespace Agravantes {
         /// As vagas com tiro (0 a kVagas - 1) da cortina da 'parede' (-1 a esquerda, 1 a direita) na vez
         /// 'vez' (0, 1, 2...), no 'nivel'. Cada corredor tem duas vagas.
         std::vector<int> Vagas(int nivel, int parede, int vez);
+    }
+
+    // ---- A paginacao (INF 451, o Goulart): a pagina que sai da memoria se enche de tiros ----
+    namespace Paginacao {
+        /// O campo vira kPaginas colunas. A cada tanto (s), por nivel, uma sai da memoria, em rodizio, e
+        /// kTiros tiros lentos caem do alto dela, espalhados na largura, a kRapidez (px/s).
+        constexpr int kPaginas = 4;
+        float Periodo(int nivel);
+        int Tiros(int nivel);
+        float Rapidez(int nivel);
+        /// A pagina que sai na vez 'vez' (0, 1, 2...): o rodizio, da esquerda para a direita.
+        int Fora(int vez);
     }
 }

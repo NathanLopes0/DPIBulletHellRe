@@ -14,6 +14,7 @@ namespace Agravantes {
         if (codigo == "INF420") return Id::MapaDeCalor;
         if (codigo == "INF425") return Id::Overfitting;
         if (codigo == "INF310") return Id::Deadlock;
+        if (codigo == "INF451") return Id::Paginacao;
         return std::nullopt;
     }
 
@@ -122,4 +123,9 @@ namespace Agravantes {
         }
         return vagas;
     }
+
+    float Paginacao::Periodo(const int nivel) { return PorNivel<float>(nivel, {6.0f, 5.0f, 4.5f}); }
+    int Paginacao::Tiros(const int nivel) { return PorNivel<int>(nivel, {4, 5, 6}); }
+    float Paginacao::Rapidez(const int nivel) { return PorNivel<float>(nivel, {60.0f, 75.0f, 90.0f}); }
+    int Paginacao::Fora(const int vez) { return vez < 0 ? 0 : vez % kPaginas; }
 }
