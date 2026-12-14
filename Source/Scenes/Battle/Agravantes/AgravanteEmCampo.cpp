@@ -52,6 +52,7 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, Player& aluno, const Agravan
         case Agravantes::Id::Overfitting: mAgravante = Agravantes::CriarOverfitting(nivel); break;
         case Agravantes::Id::Deadlock:    mAgravante = Agravantes::CriarDeadlock(nivel); break;
         case Agravantes::Id::Paginacao:   mAgravante = Agravantes::CriarPaginacao(nivel); break;
+        case Agravantes::Id::Convolucao:  mAgravante = Agravantes::CriarConvolucao(nivel); break;
     }
 }
 

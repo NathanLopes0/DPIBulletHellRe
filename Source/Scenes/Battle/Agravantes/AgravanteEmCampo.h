@@ -40,6 +40,7 @@ namespace Agravantes {
     std::unique_ptr<Agravante> CriarOverfitting(int nivel);
     std::unique_ptr<Agravante> CriarDeadlock(int nivel);
     std::unique_ptr<Agravante> CriarPaginacao(int nivel);
+    std::unique_ptr<Agravante> CriarConvolucao(int nivel);
 }
 
 class AgravanteEmCampo : public OuvinteDaBatalha {

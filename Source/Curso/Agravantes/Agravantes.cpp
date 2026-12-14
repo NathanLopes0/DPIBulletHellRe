@@ -15,6 +15,7 @@ namespace Agravantes {
         if (codigo == "INF425") return Id::Overfitting;
         if (codigo == "INF310") return Id::Deadlock;
         if (codigo == "INF451") return Id::Paginacao;
+        if (codigo == "INF429") return Id::Convolucao;
         return std::nullopt;
     }
 
@@ -128,4 +129,23 @@ namespace Agravantes {
     int Paginacao::Tiros(const int nivel) { return PorNivel<int>(nivel, {4, 5, 6}); }
     float Paginacao::Rapidez(const int nivel) { return PorNivel<float>(nivel, {60.0f, 75.0f, 90.0f}); }
     int Paginacao::Fora(const int vez) { return vez < 0 ? 0 : vez % kPaginas; }
+
+    float Convolucao::Periodo(const int nivel) { return PorNivel<float>(nivel, {8.0f, 7.0f, 6.0f}); }
+    float Convolucao::Rapidez(const int nivel) { return PorNivel<float>(nivel, {55.0f, 65.0f, 75.0f}); }
+    int Convolucao::Faixa(const int vez) { return vez < 0 ? 0 : vez % kFaixas; }
+    bool Convolucao::DaEsquerda(const int vez) { return vez < 0 || vez % 2 == 0; }
+
+    std::vector<int> Convolucao::Celulas(const int nivel, const int vez) {
+        constexpr int kCelulas = kLado * kLado;
+        const int v = vez < 0 ? 0 : vez;
+        // O furo comeca no meio e anda 4 celulas por vez (4 e 9 sao primos entre si: passa por todas); o
+        // segundo, quando ha, e o lugar do furo na vez seguinte.
+        const int furo = (kCelulas / 2 + 4 * v) % kCelulas;
+        const int outro = Nivel(nivel) < 3 ? (furo + 4) % kCelulas : furo;
+        std::vector<int> celulas;
+        for (int c = 0; c < kCelulas; ++c) {
+            if (c != furo && c != outro) celulas.push_back(c);
+        }
+        return celulas;
+    }
 }

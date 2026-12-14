@@ -17,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao };
+    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -119,5 +119,23 @@ namespace Agravantes {
         float Rapidez(int nivel);
         /// A pagina que sai na vez 'vez' (0, 1, 2...): o rodizio, da esquerda para a direita.
         int Fora(int vez);
+    }
+
+    namespace Convolucao {
+        /// Um kernel de kLado x kLado tiros lentos, a kEspaco (px) um do outro, varre o campo de lado a
+        /// lado. O campo e dividido em kFaixas faixas; a cada tanto (s), por nivel, o kernel passa na
+        /// proxima, de cima para baixo (o "stride"), alternando o lado de onde vem, a kRapidez (px/s).
+        constexpr int kLado = 3;
+        constexpr int kFaixas = 4;
+        constexpr float kEspaco = 30.0f;
+        float Periodo(int nivel);
+        float Rapidez(int nivel);
+        /// A faixa da vez 'vez' (0, 1, 2...), em rodizio de cima para baixo.
+        int Faixa(int vez);
+        /// Se o kernel da vez entra pela esquerda (senao, pela direita).
+        bool DaEsquerda(int vez);
+        /// As celulas do kernel da vez (0 a kLado*kLado - 1, linha a linha), menos os furos, por onde o
+        /// aluno atravessa: dois nos niveis 1 e 2, um no 3. Os furos mudam de lugar a cada vez.
+        std::vector<int> Celulas(int nivel, int vez);
     }
 }

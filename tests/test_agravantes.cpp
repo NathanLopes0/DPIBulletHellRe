@@ -129,3 +129,30 @@ TEST_CASE("Agravantes: a paginacao tira uma pagina da memoria de cada vez, em ro
     CHECK(P::Fora(4) == 0);
     CHECK(P::Fora(-2) == 0);
 }
+
+TEST_CASE("Agravantes: a convolucao varre o campo faixa a faixa com um kernel furado") {
+    namespace C = Agravantes::Convolucao;
+    CHECK(Agravantes::DaMateria("INF429") == Agravantes::Id::Convolucao);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(C::Periodo(n + 1) < C::Periodo(n));
+        CHECK(C::Rapidez(n + 1) > C::Rapidez(n));
+    }
+    CHECK(C::Faixa(0) == 0);
+    CHECK(C::Faixa(5) == 1);
+    CHECK(C::Faixa(-1) == 0);
+    CHECK(C::DaEsquerda(0));
+    CHECK_FALSE(C::DaEsquerda(1));
+    constexpr int kCelulas = C::kLado * C::kLado;
+    for (int vez = 0; vez < 12; ++vez) {
+        const std::vector<int> um = C::Celulas(3, vez);
+        const std::vector<int> dois = C::Celulas(1, vez);
+        CHECK(um.size() == static_cast<std::size_t>(kCelulas - 1));
+        CHECK(dois.size() == static_cast<std::size_t>(kCelulas - 2));
+        CHECK(std::is_sorted(um.begin(), um.end()));
+        CHECK(std::all_of(um.begin(), um.end(), [](const int c) { return c >= 0 && c < kCelulas; }));
+    }
+    // Na primeira vez o furo e o meio do kernel; depois ele anda.
+    const std::vector<int> primeira = C::Celulas(3, 0);
+    CHECK(std::find(primeira.begin(), primeira.end(), kCelulas / 2) == primeira.end());
+    CHECK(C::Celulas(3, 1) != primeira);
+}
