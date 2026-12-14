@@ -25,12 +25,18 @@
 # tudo. "Mudou" e contado a partir de:
 #   push na master     o commit de antes do push (as execucoes da master nunca sao canceladas,
 #                      para nenhum push ficar sem teste);
-#   push numa branch   (INTEGRACAO, abaixo: a feat/modo-semestre) o ponto em que ela saiu da
-#   de integracao      master: a branch inteira, a cada push - e cada merge de um passo nela roda
-#                      tudo o que o semestre inteiro mexeu, inclusive as 84;
+#   push numa branch   (INTEGRACAO, abaixo: a feat/modo-semestre) o commit de antes do push,
+#   de integracao      se ele existe e e ancestral do HEAD: so o que aquele push trouxe, inclusive
+#                      o que o merge de um passo trouxe - um passo ja testado nao roda de novo, e um
+#                      merge so de semestre nao roda as 84. Se o commit de antes nao serve (branch
+#                      nova, push forcado), o ponto em que ela saiu da master: a branch inteira.
+#                      Como a master, as execucoes dela nunca sao canceladas; uma que falhou tem de
+#                      ser rodada de novo (Re-run), porque o proximo push nao a cobre;
 #   push noutra branch o ponto em que ela saiu da master ou de uma branch de integracao, o mais
 #                      recente: uma branch de passo so testa o passo, e nao o semestre inteiro de novo;
-#   pull request       o ponto em que ele sai da branch de destino.
+#   pull request       o ponto em que ele sai da branch de destino: o PR inteiro (o da
+#                      feat/modo-semestre para a master testa o semestre todo, as 84 inclusive).
+# O Ferramentas/base-da-mudanca.py escolhe esse ponto (as regras e os testes estao nele).
 # Para rodar as 84 a mao: aba Actions, Testes, "Run workflow" (ja vem marcado "todas"). E todo
 # domingo a master roda as 84, para pegar o que a escolha deixasse passar.
 #
@@ -65,11 +71,14 @@ on:
     - cron: "17 6 * * 0"   # domingo, 3h17 em Brasilia: as 84, na master
 
 # Um push novo na mesma branch cancela a execucao que ainda rodava: ela ja nao interessa (a
-# proxima testa a branch inteira de novo). Na master, nao: cada push so testa o que ele trouxe, e
-# por isso cada execucao dela tem um grupo so seu. Um grupo compartilhado sem cancelar nao basta:
-# o GitHub deixa uma execucao rodando e uma esperando, e a terceira cancela a que esperava.
+# proxima testa a branch inteira de novo). O mesmo vale para um pull request. Na master e nas
+# branches de integracao, nao: cada push so testa o que ele trouxe, e por isso cada execucao delas
+# tem um grupo so seu (github.run_id) - um push novo nunca cancela o teste do anterior. Um grupo
+# compartilhado sem cancelar nao basta: o GitHub deixa uma execucao rodando e uma esperando, e a
+# terceira cancela a que esperava. A lista abaixo tem de ser a mesma do INTEGRACAO (o job das
+# Batalhas); um teste de Ferramentas/testes/ confere.
 concurrency:
-  group: testes-${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.run_id || github.ref }}
+  group: testes-${{ (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || contains(fromJSON('["refs/heads/feat/modo-semestre"]'), github.ref)) && github.run_id || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -129,8 +138,9 @@ jobs:
       SAIDA: ${{ github.workspace }}/saidas/linha-de-base
       # Cada batalha ocupa uns 2,5 GB; a maquina tem 4 nucleos e 16 GB.
       PARALELO: 3
-      # As branches que juntam passos (separadas por espaco): cada push nelas compara com a master, e
-      # uma branch que sai delas compara com elas.
+      # As branches que juntam passos (separadas por espaco): cada push nelas compara com o commit
+      # de antes do push, e uma branch que sai delas compara com elas. A mesma lista vai no
+      # concurrency, no topo.
       INTEGRACAO: feat/modo-semestre
       # "sim": uma luta do semestre diferente da gravada reprova (ver o cabecalho).
       SEMESTRE_ESTRITO: nao
@@ -150,46 +160,18 @@ jobs:
           REF: ${{ github.ref }}
           TODAS: ${{ inputs.todas }}
         run: |
-          # Poe em base e de o ponto em que a branch saiu da master ou de uma branch de integracao, o
-          # mais recente. Uma branch de integracao nao conta para ela mesma: ela compara com a master.
-          base_da_branch() {
-            local b mb
-            base=$(git merge-base "origin/$PRINCIPAL" HEAD 2>/dev/null) || { base=""; return 0; }
-            de="$PRINCIPAL"
-            for b in $INTEGRACAO; do
-              [ "$REF" = "refs/heads/$b" ] && continue
-              git rev-parse -q --verify "origin/$b" > /dev/null || continue
-              mb=$(git merge-base "origin/$b" HEAD 2>/dev/null) || continue
-              if [ "$mb" != "$base" ] && git merge-base --is-ancestor "$base" "$mb"; then
-                base="$mb"; de="$b"
-              fi
-            done
-          }
-          base=""; de=""
-          case "$EVENTO" in
-            pull_request)
-              base=$(git merge-base "$BASE_DO_PR" HEAD 2>/dev/null) || base=""
-              de="a branch de destino" ;;
-            push)
-              if [ "$REF" = "refs/heads/$PRINCIPAL" ]; then
-                # O commit de antes do push; num push forcado ele pode nem existir mais.
-                git cat-file -e "${ANTES}^{commit}" 2>/dev/null && base="$ANTES"
-                de="o push anterior"
-              else
-                base_da_branch
-              fi ;;
-            workflow_dispatch)
-              if [ "$TODAS" = false ]; then
-                base_da_branch
-                [ "$base" = "$(git rev-parse HEAD)" ] && base="HEAD~1"
-              fi ;;
-          esac
+          # O ponto de partida (as regras estao no Ferramentas/base-da-mudanca.py, com os testes dele
+          # em Ferramentas/testes/): "<commit> <de onde>", ou "- <por que>" para rodar tudo. Se o
+          # script falhar, base fica vazia e tudo roda.
+          read -r base de < <(python3 -B Ferramentas/base-da-mudanca.py) || true
+          [ "$base" = "-" ] && base=""
           mkdir -p saidas
           if [ -n "$base" ]; then
             echo "Mudancas desde $(git log -1 --format='%h %s' "$base") (de: $de)" | tee saidas/escolha.txt
             python3 Ferramentas/batalhas-afetadas.py "$base" HEAD --github | tee -a saidas/escolha.txt
           else
-            python3 Ferramentas/batalhas-afetadas.py --todas --github | tee saidas/escolha.txt
+            echo "Tudo (de: ${de:-sem ponto de partida})" | tee saidas/escolha.txt
+            python3 Ferramentas/batalhas-afetadas.py --todas --github | tee -a saidas/escolha.txt
           fi
 
       # O driver de video "offscreen" do SDL, o que os scripts usam, precisa do EGL do Mesa para

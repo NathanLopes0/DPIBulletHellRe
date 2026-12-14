@@ -116,7 +116,8 @@ do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
   (~2,5 min); só confere que o semestre chega ao fim.
 - O CI roda a suíte, os testes do classificador, os sanitizers e o que
   `Ferramentas/batalhas-afetadas.py` escolhe nas duas linhas de base. Uma branch de passo
-  compara com a `feat/modo-semestre`; um push nela, com a master (roda tudo). A do semestre
+  compara com a `feat/modo-semestre`; um push nela, com o commit de antes do push (só o que
+  ele trouxe; na dúvida, desde a master: `Ferramentas/base-da-mudanca.py`). A do semestre
   é só informativa no CI (`SEMESTRE_ESTRITO`). Detalhes em `build-e-testes.md`
   § "No GitHub, a cada push".
 

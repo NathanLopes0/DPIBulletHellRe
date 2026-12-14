@@ -220,15 +220,33 @@ com o porquê; um teste da Suíte também acusa a diferença.
 
 - num push na master, o commit de antes do push;
 - num push na `feat/modo-semestre` (a branch de integração, `INTEGRACAO` no
-  workflow), o ponto em que ela saiu da master: a branch inteira, a cada push.
-  Assim, cada merge de um passo nela roda tudo o que o semestre mexeu,
-  inclusive as 84;
+  workflow), o commit de antes do push, se ele existe e é ancestral do `HEAD`:
+  só o que aquele push trouxe, inclusive o que o merge de um passo trouxe. Um
+  passo já testado num push anterior não roda de novo, e o merge de um passo só
+  de semestre roda as lutas do semestre e a fumaça, sem as 84; um merge que
+  traz código compartilhado, ou um arquivo desconhecido, continua rodando tudo.
+  Se o commit de antes não serve (branch nova, push forçado, história
+  reescrita), o ponto em que ela saiu da master: a branch inteira, como antes;
 - num push noutra branch, o ponto em que ela saiu da master ou da
   `feat/modo-semestre`, o mais recente: uma branch de passo testa só o passo;
-- num pull request, o ponto em que ele sai da branch de destino.
+- num pull request, o ponto em que ele sai da branch de destino: o PR inteiro.
+  O PR da `feat/modo-semestre` para a master é a validação do conjunto: ele
+  classifica tudo o que o semestre mudou desde a master (as 84 inclusive, se
+  algo compartilhado mudou).
 
-Um push novo numa branch cancela a execução anterior, que ainda rodava; na
-master não, para nenhum push ficar sem teste. Tudo roda quando se pede à mão
+Quem escolhe esse ponto é o `Ferramentas/base-da-mudanca.py` (as regras estão
+no cabeçalho dele, e os testes em `Ferramentas/testes/`); o que rodar a partir
+dele continua com o `batalhas-afetadas.py`.
+
+Um push novo numa branch cancela a execução anterior, que ainda rodava (ela já
+não interessa: a próxima testa a branch inteira de novo); o mesmo num pull
+request. Na master e na `feat/modo-semestre`, não: cada push só testa o que ele
+trouxe, então cada execução delas tem um grupo de `concurrency` só seu
+(`github.run_id`), e nenhum push fica sem teste. A lista de branches do
+`concurrency` tem de ser a mesma do `INTEGRACAO`; um teste confere. **Uma
+execução que falhou na `feat/modo-semestre` tem de ser rodada de novo**
+(**Re-run** na página dela, que repete o mesmo ponto de partida), e não deixada
+para o próximo push, que não a cobre. Tudo roda quando se pede à mão
 (**Run workflow**, que já vem com "todas" marcado) e todo domingo de
 madrugada, na master.
 
