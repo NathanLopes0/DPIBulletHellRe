@@ -41,10 +41,14 @@ AprendizadosEmCampo::~AprendizadosEmCampo() = default;
 
 bool AprendizadosEmCampo::DesfazerOAcerto(const Player& aluno) {
     if (&aluno != &mAluno) return false;
-    // Na ordem do caderno (os combos depois da carta que os fechou): o primeiro que desfaz gasta a
-    // vez dele, e os outros guardam a sua para o proximo acerto.
-    for (const auto& poder : mPoderes) {
-        if (poder->DesfazerOAcerto(*mCampo)) return true;
+    // Primeiro os de ritmo (o try aberto, o nao-determinismo), que voltam sozinhos na proxima vez; so
+    // depois os de uso unico (o snapshot, o ECC, os combos), que guardam a vez para o acerto que os de
+    // ritmo nao pegariam. Em cada grupo, na ordem do caderno (os combos depois da carta que os
+    // fechou): o primeiro que desfaz gasta a vez dele.
+    for (const bool deRitmo : {true, false}) {
+        for (const auto& poder : mPoderes) {
+            if ((poder->SeuRitmo() != nullptr) == deRitmo && poder->DesfazerOAcerto(*mCampo)) return true;
+        }
     }
     return false;
 }

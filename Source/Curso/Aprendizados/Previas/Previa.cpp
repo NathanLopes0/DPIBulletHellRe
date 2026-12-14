@@ -52,6 +52,21 @@ namespace Aprendizados {
             case Id::Transition:    return PreviaDaTransition(t);
             case Id::NaoEncontrado: return PreviaDo404(t);
             case Id::Redirecionado: return PreviaDo301(t);
+            case Id::Preguicosa:    return PreviaDaPreguicosa(t);
+            case Id::Despacho:      return PreviaDoDespacho(t);
+            case Id::TryCatch:      return PreviaDoTryCatch(t);
+            case Id::ColetorDeLixo: return PreviaDoColetor(t);
+            case Id::Escopo:        return PreviaDoEscopo(t);
+            case Id::Return:        return PreviaDoReturn(t);
+            case Id::Ponteiro:      return PreviaDoPonteiro(t);
+            case Id::Goto:          return PreviaDoGoto(t);
+            case Id::Breakpoint:    return PreviaDoBreakpoint(t);
+            case Id::ErroDeCompilacao: return PreviaDoErro(t);
+            case Id::Fork:          return PreviaDoFork(t);
+            case Id::Rpc:           return PreviaDoRpc(t);
+            case Id::Balanceamento: return PreviaDoBalanceamento(t);
+            case Id::CondicaoDeCorrida: return PreviaDaCorrida(t);
+            case Id::Semaforo:      return PreviaDoSemaforo(t);
             // O combo nao tem carta: vem junto com a terceira da classe (S12).
             case Id::Compilacao:
             case Id::Cache:

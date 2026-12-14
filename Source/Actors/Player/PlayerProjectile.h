@@ -73,6 +73,15 @@ public:
     /// CSS so multiplicam os do gatilho, para um nao multiplicar o que o outro soltou.
     [[nodiscard]] bool Extra() const { return mExtra; }
 
+    /// O tiro posto em outro lugar de uma vez (o RPC do semestre): o caminho recomeca dali, e o salto nao
+    /// varre o que ficou no meio (Alcanca).
+    void Saltar(const Vector2& onde) {
+        SetPosition(onde);
+        mDe = onde;
+        mFimDoQuadro = onde;
+        mTemCaminho = true;
+    }
+
     /// O escudo barrou a pergunta: o balao para, fica cinza, murcha em Hud::kMurcha e some.
     /// Enquanto isso nao acerta mais nada.
     void Murchar();

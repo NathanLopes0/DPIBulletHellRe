@@ -1,0 +1,140 @@
+//
+// O ponteiro (INF 110, o Andre) valendo na luta: uma Duvida do gatilho em cada cinco sabe onde o
+// professor esta (&prof), e nao onde estava, e voa atras dele, virando ate 240 graus por segundo sem
+// perder a rapidez. Sem professor, segue reta.
+//
+
+#include "Campo.h"
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <unordered_set>
+#include <vector>
+
+#include "../Battle.h"
+#include "../ProjectileManager.h"
+#include "../../../Actors/Actor.h"
+#include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Player/PlayerProjectile.h"
+#include "../../../Actors/Teachers/Boss.h"
+#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF110.h"
+
+namespace PoderesDoAluno {
+namespace {
+
+    using namespace Aprendizados::Ponteiro;
+
+    /// O "*p" aparece em ate tantos ponteiros de uma vez.
+    constexpr int kRotulos = 3;
+    /// A seta tracejada ate o professor: o traco e o passo (px), e onde ela para antes dele.
+    constexpr float kTraco = 6.0f;
+    constexpr float kPasso = 14.0f;
+    constexpr float kAntesDoProfessor = 30.0f;
+
+    Vector2 CentroDe(const Actor& quem) {
+        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
+        return colisor ? colisor->GetCenter() : quem.GetPosition();
+    }
+
+    class Ponteiro final : public Poder {
+    public:
+        explicit Ponteiro(Campo& campo) {
+            for (DrawTextComponent*& r : mRotulos) {
+                r = campo.Texto(13, 30);
+                r->SetText("*p");
+                r->SetColor(ParaVector3(Campo::Cor()));
+            }
+        }
+
+        void Atualizar(Campo& campo, const float deltaTime) override {
+            ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
+            if (!gerente) return;
+            std::unordered_set<std::uint64_t> vivas;
+            for (const auto& tiro : gerente->GetPlayerProjectiles()) {
+                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (tiro->Murchando()) continue;
+                vivas.insert(tiro->Id());
+                // As do gatilho contam: a quinta de cada cinco e um ponteiro (ou a proxima, com a
+                // compilacao). A que outro poder ja segura conta, mas fica com ele.
+                if (mVistas.insert(tiro->Id()).second && !tiro->Extra()) {
+                    const bool aponta = mProxima || Aponta(mDuvidas++);
+                    if (aponta && campo.Prender(tiro->Id())) {
+                        mPonteiros.insert(tiro->Id());
+                        mProxima = false;
+                    }
+                }
+                if (!mPonteiros.count(tiro->Id())) continue;
+                auto* corpo = tiro->GetComponent<RigidBodyComponent>();
+                const Boss* professor = campo.ProfessorMaisPerto(tiro->GetPosition());
+                if (!corpo || !professor) continue;
+                corpo->SetVelocity(Virar(corpo->GetVelocity(), CentroDe(*professor) - tiro->GetPosition(), deltaTime));
+            }
+            for (auto it = mVistas.begin(); it != mVistas.end();) {
+                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
+            }
+            for (auto it = mPonteiros.begin(); it != mPonteiros.end();) {
+                if (vivas.count(*it)) {
+                    ++it;
+                    continue;
+                }
+                campo.Soltar(*it);
+                it = mPonteiros.erase(it);
+            }
+        }
+
+        void Desenhar(Campo& campo) override {
+            DrawLinhasComponent& l = campo.Linhas();
+            int usados = 0;
+            if (ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis(); gerente && !mPonteiros.empty()) {
+                for (const auto& tiro : gerente->GetPlayerProjectiles()) {
+                    if (!tiro || tiro->GetState() != ActorState::Active || !mPonteiros.count(tiro->Id())) continue;
+                    const Vector2 de = tiro->GetPosition();
+                    if (usados < kRotulos) {
+                        mRotulos[static_cast<size_t>(usados)]->GetOwner()->SetPosition(de + Vector2(0.0f, -20.0f));
+                        mRotulos[static_cast<size_t>(usados)]->SetIsVisible(true);
+                        ++usados;
+                    }
+                    // A seta fina e tracejada ate o professor: ela sabe onde ele esta.
+                    const Boss* professor = campo.ProfessorMaisPerto(de);
+                    if (!professor) continue;
+                    Vector2 rumo = CentroDe(*professor) - de;
+                    const float comprimento = rumo.Length() - kAntesDoProfessor;
+                    if (comprimento < kPasso) continue;
+                    rumo.Normalize();
+                    for (float s = 12.0f; s + kTraco < comprimento; s += kPasso) {
+                        l.Acrescentar(de + rumo * s, de + rumo * (s + kTraco), Campo::Cor(120));
+                    }
+                    const Vector2 ponta = de + rumo * comprimento;
+                    const Vector2 lado(-rumo.y, rumo.x);
+                    l.Acrescentar(ponta, ponta - rumo * 6.0f + lado * 3.5f, Campo::Cor(160));
+                    l.Acrescentar(ponta, ponta - rumo * 6.0f - lado * 3.5f, Campo::Cor(160));
+                }
+            }
+            for (int k = usados; k < kRotulos; ++k) mRotulos[static_cast<size_t>(k)]->SetIsVisible(false);
+        }
+
+        /// Acesa com ponteiro no ar; sem nenhum, enchendo a cada Duvida ate a quinta.
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+            if (!mPonteiros.empty()) return {true, 1.0f};
+            return {false, static_cast<float>(mDuvidas % kCadaQuantas) / static_cast<float>(kCadaQuantas - 1)};
+        }
+
+        /// Agir agora (a compilacao, S12): a proxima ja e um ponteiro.
+        void AgirAgora(Campo& /*campo*/) override { mProxima = true; }
+
+    private:
+        std::array<DrawTextComponent*, kRotulos> mRotulos{};
+        std::unordered_set<std::uint64_t> mVistas;
+        std::unordered_set<std::uint64_t> mPonteiros;
+        int mDuvidas = 0;
+        bool mProxima = false;
+    };
+}
+
+    std::unique_ptr<Poder> CriarPonteiro(Campo& campo) { return std::make_unique<Ponteiro>(campo); }
+}
