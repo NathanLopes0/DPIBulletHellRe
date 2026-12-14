@@ -72,6 +72,11 @@ namespace Aprendizados {
             case Id::Outlier:       return PreviaDoOutlier(t);
             case Id::KMedias:       return PreviaDoKMedias(t);
             case Id::Histograma:    return PreviaDoHistograma(t);
+            case Id::Observer:      return PreviaDoObserver(t);
+            case Id::BalaDePrata:   return PreviaDaBalaDePrata(t);
+            case Id::Sprint:        return PreviaDaSprint(t);
+            case Id::Testes:        return PreviaDosTestes(t);
+            case Id::Kanban:        return PreviaDoKanban(t);
             // O combo nao tem carta: vem junto com a terceira da classe (S12).
             case Id::Compilacao:
             case Id::Cache:

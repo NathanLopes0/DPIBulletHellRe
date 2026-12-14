@@ -1084,7 +1084,7 @@ uma a cada duas.
   no pé do campo, por 1 s, a mais alta acesa; a coluna cortada riscada de cima a
   baixo; o carimbo `max`.
 
-#### INF 221 · Maria Lúcia · Engenharia de Software
+#### INF 221 · Maria Lúcia · Engenharia de Software (feito no passo 12)
 
 - ***observer*** (tiro) — *do catálogo de antes*. *Joga*: a cada quinze Dúvidas
   que acertam, um olho se inscreve no professor e fica no campo, onde o aluno

@@ -181,6 +181,11 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Outlier:       return CriarOutlier(campo);
             case Aprendizados::Id::KMedias:       return CriarKMedias(campo);
             case Aprendizados::Id::Histograma:    return CriarHistograma(campo);
+            case Aprendizados::Id::Observer:      return CriarObserver(campo);
+            case Aprendizados::Id::BalaDePrata:   return CriarBalaDePrata(campo);
+            case Aprendizados::Id::Sprint:        return CriarSprint(campo);
+            case Aprendizados::Id::Testes:        return CriarTestes(campo);
+            case Aprendizados::Id::Kanban:        return CriarKanban(campo);
             case Aprendizados::Id::Compilacao:   return CriarCompilacao(campo, caderno);
             case Aprendizados::Id::Cache:        return CriarCache(campo);
             case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);

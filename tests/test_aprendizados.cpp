@@ -117,6 +117,10 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
           std::vector<Id>{Id::Regressao, Id::Pca, Id::Outlier, Id::KMedias, Id::Histograma});
     CHECK(Aprendizados::DaChave("kmedias") == Id::KMedias);
     CHECK(Aprendizados::Da(Id::Pca).tipo == Aprendizados::Tipo::Movimento);
+    CHECK(Aprendizados::DaMateria("INF221") ==
+          std::vector<Id>{Id::Observer, Id::BalaDePrata, Id::Sprint, Id::Testes, Id::Kanban});
+    CHECK(Aprendizados::DaChave("prata") == Id::BalaDePrata);
+    CHECK(Aprendizados::Da(Id::Testes).tipo == Aprendizados::Tipo::Defesa);
     CHECK(Aprendizados::DaMateria("INF491").empty());
     CHECK(!Aprendizados::DaChave("nada").has_value());
 }
@@ -905,6 +909,63 @@ TEST_CASE("Aprendizados: a INF 425 - a regressao, a PCA, o outlier, o k-medias e
     CHECK(H::MaisCheia(contas, 1) == 0);
     CHECK(H::MaisCheia({0, 1, 3, 0, 0, 0, 0, 0}, 7) == 2);
     CHECK_FALSE(H::MaisCheia(std::vector<int>(H::kColunas, 0), 0).has_value());
+}
+
+TEST_CASE("Aprendizados: a INF 221 - o observer, a bala de prata, a sprint, os testes e o Kanban") {
+    namespace O = Aprendizados::Observer;
+    // Um olho a cada quinze acertos, ate tres.
+    CHECK(O::Olhos(14) == 0);
+    CHECK(O::Olhos(15) == 1);
+    CHECK(O::Olhos(44) == 2);
+    CHECK(O::Olhos(45) == 3);
+    CHECK(O::Olhos(200) == O::kMaximo);
+    // Mudar de direcao e virar mais de 60 graus, os dois andando.
+    CHECK(O::Mudou(Vector2(100.0f, 0.0f), Vector2(-100.0f, 0.0f)));
+    CHECK(O::Mudou(Vector2(100.0f, 0.0f), Vector2(0.0f, 100.0f)));
+    CHECK_FALSE(O::Mudou(Vector2(100.0f, 0.0f), Vector2(100.0f, 50.0f)));
+    CHECK_FALSE(O::Mudou(Vector2(100.0f, 0.0f), Vector2(-5.0f, 0.0f)));
+    CHECK_FALSE(O::Mudou(Vector2(0.0f, 0.0f), Vector2(-100.0f, 0.0f)));
+
+    namespace T = Aprendizados::Testes;
+    T::Suite s;
+    CHECK(s.passando == 0);
+    CHECK_FALSE(s.Quebrar());
+    s.Andar(7.9f);
+    CHECK(s.passando == 0);
+    CHECK(s.Fracao() == doctest::Approx(7.9f / T::kEspera));
+    s.Andar(0.2f);
+    CHECK(s.passando == 1);
+    // Levar tiro recomeca a espera, e nao tira os que ja passaram.
+    s.Andar(5.0f);
+    s.Apanhou();
+    s.Andar(5.0f);
+    CHECK(s.passando == 1);
+    s.Andar(3.0f);
+    CHECK(s.passando == 2);
+    s.Andar(100.0f);
+    CHECK(s.passando == T::kMaximo);
+    CHECK(s.Fracao() == doctest::Approx(1.0f));
+    // O acerto quebra um, e a espera recomeca.
+    CHECK(s.Quebrar());
+    CHECK(s.passando == T::kMaximo - 1);
+    CHECK(s.Fracao() == doctest::Approx(0.0f));
+
+    namespace K = Aprendizados::Kanban;
+    // Os mais velhos, ate sobrar o limite; no empate, o de indice menor.
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f, 5.0f}, 2) == std::vector<std::size_t>{1, 3});
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 3).empty());
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 0).size() == 3u);
+    std::vector<float> muitos(45, 1.0f);
+    muitos[7] = 9.0f;
+    const std::vector<std::size_t> cortados = K::Cancelados(muitos, K::kLimite);
+    REQUIRE(cortados.size() == 5u);
+    CHECK(cortados.front() == 7u);
+    CHECK(K::Cancelados(muitos, K::kLimiteNoIrq).size() == 15u);
+
+    // A sprint e a bala de prata sao ritmo e constantes: o ritmo de cada uma.
+    CHECK(Aprendizados::Sprint::kRitmo.Agindo(7.0f));
+    CHECK_FALSE(Aprendizados::Sprint::kRitmo.Agindo(9.5f));
+    CHECK(Aprendizados::BalaDePrata::kRitmo.Vezes(15.0f) == 2);
 }
 
 TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima do de outro") {

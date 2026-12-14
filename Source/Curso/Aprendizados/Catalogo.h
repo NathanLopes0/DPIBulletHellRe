@@ -29,6 +29,7 @@ namespace Aprendizados {
         Fork, Rpc, Balanceamento, CondicaoDeCorrida, Semaforo,
         Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
         Regressao, Pca, Outlier, KMedias, Histograma,
+        Observer, BalaDePrata, Sprint, Testes, Kanban,
         Snapshot,
         Compilacao, Cache, Redundancia, Interrupcao
     };

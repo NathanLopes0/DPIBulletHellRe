@@ -124,6 +124,8 @@ namespace PoderesDoAluno {
         virtual bool DesfazerOAcerto(Campo& /*campo*/) { return false; }
         /// O aluno foi acertado de verdade.
         virtual void AoSerAcertado(Campo& /*campo*/) {}
+        /// Uma Duvida do aluno acertou o professor, e ele a ouviu (o escudo nao ouve).
+        virtual void AoAcertarOProfessor(Campo& /*campo*/) {}
         /// A barra dele na grade do canto (S8, V6).
         [[nodiscard]] virtual Aprendizados::Recarga Recarga(const Campo& campo) const = 0;
 
@@ -214,6 +216,11 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarOutlier(Campo& campo);
     std::unique_ptr<Poder> CriarKMedias(Campo& campo);
     std::unique_ptr<Poder> CriarHistograma(Campo& campo);
+    std::unique_ptr<Poder> CriarObserver(Campo& campo);
+    std::unique_ptr<Poder> CriarBalaDePrata(Campo& campo);
+    std::unique_ptr<Poder> CriarSprint(Campo& campo);
+    std::unique_ptr<Poder> CriarTestes(Campo& campo);
+    std::unique_ptr<Poder> CriarKanban(Campo& campo);
     std::unique_ptr<Poder> CriarPreguicosa(Campo& campo);
     std::unique_ptr<Poder> CriarDespacho(Campo& campo);
     std::unique_ptr<Poder> CriarTryCatch(Campo& campo);

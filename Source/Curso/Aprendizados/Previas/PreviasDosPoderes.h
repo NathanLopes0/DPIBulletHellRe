@@ -85,6 +85,13 @@ namespace Aprendizados {
         Quadro PreviaDoKMedias(float t);
         Quadro PreviaDoHistograma(float t);
 
+        // INF 221, a Maria Lucia (INF221.cpp)
+        Quadro PreviaDoObserver(float t);
+        Quadro PreviaDaBalaDePrata(float t);
+        Quadro PreviaDaSprint(float t);
+        Quadro PreviaDosTestes(float t);
+        Quadro PreviaDoKanban(float t);
+
         // INF 451, o Goulart (INF451.cpp)
         Quadro PreviaDoSnapshot(float t);
     }

@@ -39,6 +39,7 @@
 #include "Poderes/INF310.h"
 #include "Poderes/INF420.h"
 #include "Poderes/INF425.h"
+#include "Poderes/INF221.h"
 #include "Poderes/INF451.h"
 #include "Poderes/CombosEmCampo.h"
 #include "Previas/Previa.h"
