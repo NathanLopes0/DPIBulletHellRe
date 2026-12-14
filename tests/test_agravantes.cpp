@@ -156,3 +156,33 @@ TEST_CASE("Agravantes: a convolucao varre o campo faixa a faixa com um kernel fu
     CHECK(std::find(primeira.begin(), primeira.end(), kCelulas / 2) == primeira.end());
     CHECK(C::Celulas(3, 1) != primeira);
 }
+
+TEST_CASE("Agravantes: o laco infinito traz de volta, pela borda oposta, parte dos tiros que saem") {
+    namespace L = Agravantes::LacoInfinito;
+    CHECK(Agravantes::DaMateria("INF110") == Agravantes::Id::LacoInfinito);
+    CHECK(L::ACada(1) == 3);
+    CHECK(L::ACada(3) == 1);
+    CHECK_FALSE(L::Volta(1, 0));
+    CHECK_FALSE(L::Volta(1, 1));
+    CHECK(L::Volta(1, 2));
+    CHECK(L::Volta(1, 5));
+    CHECK(L::Volta(2, 1));
+    CHECK(L::Volta(3, 0));
+    CHECK_FALSE(L::Volta(3, -1));
+    // O campo de (0, 0) a (800, 600).
+    CHECK_FALSE(L::Dobrar(Vector2(400.0f, 300.0f), Vector2(100.0f, 0.0f), 0, 0, 800, 600).has_value());
+    // Fora, mas voltando para dentro (um tiro que nasce fora do campo): nada.
+    CHECK_FALSE(L::Dobrar(Vector2(-10.0f, 300.0f), Vector2(100.0f, 0.0f), 0, 0, 800, 600).has_value());
+    const auto direita = L::Dobrar(Vector2(805.0f, 300.0f), Vector2(100.0f, 0.0f), 0, 0, 800, 600);
+    REQUIRE(direita.has_value());
+    CHECK(direita->x == doctest::Approx(5.0f));
+    CHECK(direita->y == doctest::Approx(300.0f));
+    const auto embaixo = L::Dobrar(Vector2(100.0f, 604.0f), Vector2(-20.0f, 80.0f), 0, 0, 800, 600);
+    REQUIRE(embaixo.has_value());
+    CHECK(embaixo->x == doctest::Approx(100.0f));
+    CHECK(embaixo->y == doctest::Approx(4.0f));
+    const auto canto = L::Dobrar(Vector2(-3.0f, -2.0f), Vector2(-50.0f, -50.0f), 0, 0, 800, 600);
+    REQUIRE(canto.has_value());
+    CHECK(canto->x == doctest::Approx(797.0f));
+    CHECK(canto->y == doctest::Approx(598.0f));
+}

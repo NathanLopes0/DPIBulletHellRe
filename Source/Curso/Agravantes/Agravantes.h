@@ -17,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao };
+    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -137,5 +137,17 @@ namespace Agravantes {
         /// As celulas do kernel da vez (0 a kLado*kLado - 1, linha a linha), menos os furos, por onde o
         /// aluno atravessa: dois nos niveis 1 e 2, um no 3. Os furos mudam de lugar a cada vez.
         std::vector<int> Celulas(int nivel, int vez);
+    }
+
+    namespace LacoInfinito {
+        /// Dos tiros do chefe que saem do campo, um em cada ACada (por nivel) da a volta: reaparece na
+        /// borda oposta, com a mesma velocidade. Cada tiro da a volta uma vez so.
+        int ACada(int nivel);
+        /// Se o n-esimo tiro que sai (0, 1, 2...) da a volta: o ultimo de cada ACada.
+        bool Volta(int nivel, int n);
+        /// Onde o tiro em 'p', andando a 'v', reaparece no campo (x, y, w, h): passou de uma borda indo para
+        /// fora dela, entra pela oposta, tanto quanto tinha passado. Dentro do campo, ou voltando para ele,
+        /// nada.
+        std::optional<Vector2> Dobrar(Vector2 p, Vector2 v, float x, float y, float w, float h);
     }
 }

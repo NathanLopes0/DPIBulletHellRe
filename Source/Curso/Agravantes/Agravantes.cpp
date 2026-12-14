@@ -16,6 +16,7 @@ namespace Agravantes {
         if (codigo == "INF310") return Id::Deadlock;
         if (codigo == "INF451") return Id::Paginacao;
         if (codigo == "INF429") return Id::Convolucao;
+        if (codigo == "INF110") return Id::LacoInfinito;
         return std::nullopt;
     }
 
@@ -147,5 +148,23 @@ namespace Agravantes {
             if (c != furo && c != outro) celulas.push_back(c);
         }
         return celulas;
+    }
+
+    int LacoInfinito::ACada(const int nivel) { return PorNivel<int>(nivel, {3, 2, 1}); }
+
+    bool LacoInfinito::Volta(const int nivel, const int n) {
+        const int k = ACada(nivel);
+        return n >= 0 && n % k == k - 1;
+    }
+
+    std::optional<Vector2> LacoInfinito::Dobrar(Vector2 p, const Vector2 v, const float x, const float y,
+                                                const float w, const float h) {
+        bool dobrou = false;
+        if (p.x < x && v.x < 0.0f) { p.x += w; dobrou = true; }
+        else if (p.x > x + w && v.x > 0.0f) { p.x -= w; dobrou = true; }
+        if (p.y < y && v.y < 0.0f) { p.y += h; dobrou = true; }
+        else if (p.y > y + h && v.y > 0.0f) { p.y -= h; dobrou = true; }
+        if (!dobrou) return std::nullopt;
+        return p;
     }
 }
