@@ -38,6 +38,7 @@ namespace Agravantes {
 
     std::unique_ptr<Agravante> CriarMapaDeCalor(int nivel);
     std::unique_ptr<Agravante> CriarOverfitting(int nivel);
+    std::unique_ptr<Agravante> CriarDeadlock(int nivel);
 }
 
 class AgravanteEmCampo : public OuvinteDaBatalha {

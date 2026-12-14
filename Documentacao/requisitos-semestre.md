@@ -254,7 +254,7 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 - **Os níveis**: o 1, o 2 e o 3 são as etapas 4, 5 e 6 (D4). Cada agravante
   diz o que cresce de um nível para o outro: mais tiros, mais rápidos e mais
   vezes.
-- **Feitos**: o mapa de calor (INF 420) e o *overfitting* (INF 425).
+- **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425) e o *deadlock* (INF 310).
 
 ### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
@@ -1149,7 +1149,7 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 |---|---|---|
 | INF 340 (Luizinho) | vazamento de memória | os tiros não somem: ficam boiando devagar, e a tela enche se ninguém os desfizer |
 | INF 110 (André) | laço infinito | os tiros dão a volta nas bordas, em vez de sair |
-| INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham |
+| INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham. *Feito*: cada cortina é uma coluna de 12 vagas, de ponta a ponta, com corredores de duas vagas (3, 3 ou 2, no nível 1, 2 ou 3) que não batem com os da outra e mudam a cada vez; a cada 9, 8 ou 7 s, uma sai de cada parede para o meio, a 45, 55 ou 65 px/s. As paredes acendem 0,8 s antes |
 | INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira. *Feito*: o campo vira uma grade de 8 por 6, e o calor de cada célula é o tempo que o aluno passou nela, esquecido pela metade a cada 8 s. Depois de 6 s de luta, a cada 7, 5,5 ou 4,5 s (nível 1, 2 ou 3), 3, 4 ou 5 tiros caem do alto da coluna da célula mais quente, a 70, 85 ou 100 px/s; a célula aparece contornada por um instante |
 | INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto |
 | INF 451 (Goulart) | paginação | o campo vira páginas (colunas), e as que saem da memória se enchem de tiros lentos, em rodízio |

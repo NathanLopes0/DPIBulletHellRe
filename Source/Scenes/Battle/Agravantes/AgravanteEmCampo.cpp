@@ -50,6 +50,7 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, Player& aluno, const Agravan
     switch (id) {
         case Agravantes::Id::MapaDeCalor: mAgravante = Agravantes::CriarMapaDeCalor(nivel); break;
         case Agravantes::Id::Overfitting: mAgravante = Agravantes::CriarOverfitting(nivel); break;
+        case Agravantes::Id::Deadlock:    mAgravante = Agravantes::CriarDeadlock(nivel); break;
     }
 }
 

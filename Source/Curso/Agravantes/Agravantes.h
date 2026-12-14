@@ -17,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting };
+    enum class Id { MapaDeCalor, Overfitting, Deadlock };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -93,5 +93,19 @@ namespace Agravantes {
         /// De que parede sai o tiro que mira em 'x', no campo de 'esquerda' a 'direita': -1 a da esquerda, 1
         /// a da direita (a mais perto; no meio, a da esquerda).
         int Parede(float x, float esquerda, float direita);
+    }
+
+    // ---- O deadlock (INF 310, o Vitor): duas cortinas lentas fecham pelos lados ----
+    namespace Deadlock {
+        /// Cada cortina e uma coluna de kVagas lugares, de cima a baixo, com um tiro em cada, menos nos
+        /// corredores. A cada tanto (s), por nivel, sai uma de cada parede, andando para o meio a kRapidez
+        /// (px/s); os corredores das duas nao batem, e mudam a cada vez.
+        constexpr int kVagas = 12;
+        float Periodo(int nivel);
+        float Rapidez(int nivel);
+        int Corredores(int nivel);
+        /// As vagas com tiro (0 a kVagas - 1) da cortina da 'parede' (-1 a esquerda, 1 a direita) na vez
+        /// 'vez' (0, 1, 2...), no 'nivel'. Cada corredor tem duas vagas.
+        std::vector<int> Vagas(int nivel, int parede, int vez);
     }
 }

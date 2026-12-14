@@ -367,6 +367,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/Agravantes/AgravanteEmCampo.h
         Source/Scenes/Battle/Agravantes/MapaDeCalor.cpp
         Source/Scenes/Battle/Agravantes/Overfitting.cpp
+        Source/Scenes/Battle/Agravantes/Deadlock.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Campo.h

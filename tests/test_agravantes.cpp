@@ -4,6 +4,9 @@
 
 #include "doctest.h"
 
+#include <algorithm>
+#include <vector>
+
 #include "../Source/Curso/Agravantes/Agravantes.h"
 
 TEST_CASE("Agravantes: cada materia com o dela, os niveis e os derrubaveis") {
@@ -80,4 +83,35 @@ TEST_CASE("Agravantes: o overfitting mira o caminho que o aluno acabou de fazer"
     CHECK(O::Parede(100.0f, 0.0f, 800.0f) == -1);
     CHECK(O::Parede(700.0f, 0.0f, 800.0f) == 1);
     CHECK(O::Parede(400.0f, 0.0f, 800.0f) == -1);
+}
+
+TEST_CASE("Agravantes: o deadlock fecha duas cortinas com corredores que nao batem") {
+    namespace D = Agravantes::Deadlock;
+    CHECK(Agravantes::DaMateria("INF310") == Agravantes::Id::Deadlock);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(D::Periodo(n + 1) < D::Periodo(n));
+        CHECK(D::Rapidez(n + 1) > D::Rapidez(n));
+        CHECK(D::Corredores(n + 1) <= D::Corredores(n));
+    }
+    for (int nivel = 1; nivel <= 3; ++nivel) {
+        for (int vez = 0; vez < 6; ++vez) {
+            CAPTURE(nivel);
+            CAPTURE(vez);
+            const std::vector<int> esquerda = D::Vagas(nivel, -1, vez);
+            const std::vector<int> direita = D::Vagas(nivel, 1, vez);
+            // Cada corredor tem duas vagas livres.
+            CHECK(esquerda.size() == static_cast<std::size_t>(D::kVagas - 2 * D::Corredores(nivel)));
+            CHECK(direita.size() == esquerda.size());
+            // Os corredores das duas nao batem: a vaga livre numa tem tiro na outra.
+            int batem = 0;
+            for (int v = 0; v < D::kVagas; ++v) {
+                const bool livreE = std::find(esquerda.begin(), esquerda.end(), v) == esquerda.end();
+                const bool livreD = std::find(direita.begin(), direita.end(), v) == direita.end();
+                if (livreE && livreD) ++batem;
+            }
+            CHECK(batem == 0);
+        }
+    }
+    // A cada vez, os corredores mudam.
+    CHECK(D::Vagas(1, -1, 0) != D::Vagas(1, -1, 1));
 }

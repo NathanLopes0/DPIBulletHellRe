@@ -13,6 +13,7 @@ namespace Agravantes {
     std::optional<Id> DaMateria(const std::string& codigo) {
         if (codigo == "INF420") return Id::MapaDeCalor;
         if (codigo == "INF425") return Id::Overfitting;
+        if (codigo == "INF310") return Id::Deadlock;
         return std::nullopt;
     }
 
@@ -98,5 +99,27 @@ namespace Agravantes {
 
     int Overfitting::Parede(const float x, const float esquerda, const float direita) {
         return x - esquerda <= direita - x ? -1 : 1;
+    }
+
+    float Deadlock::Periodo(const int nivel) { return PorNivel<float>(nivel, {9.0f, 8.0f, 7.0f}); }
+    float Deadlock::Rapidez(const int nivel) { return PorNivel<float>(nivel, {45.0f, 55.0f, 65.0f}); }
+    int Deadlock::Corredores(const int nivel) { return PorNivel<int>(nivel, {3, 3, 2}); }
+
+    std::vector<int> Deadlock::Vagas(const int nivel, const int parede, const int vez) {
+        const int corredores = Corredores(nivel);
+        const int passo = kVagas / corredores;
+        // O primeiro corredor anda a cada vez; o da direita fica no meio do passo do da esquerda.
+        const int inicio = ((vez * 5) % passo + (parede > 0 ? passo / 2 : 0)) % passo;
+        std::vector<bool> livre(static_cast<std::size_t>(kVagas), false);
+        for (int k = 0; k < corredores; ++k) {
+            const int v = inicio + k * passo;
+            livre[static_cast<std::size_t>(v % kVagas)] = true;
+            livre[static_cast<std::size_t>((v + 1) % kVagas)] = true;
+        }
+        std::vector<int> vagas;
+        for (int v = 0; v < kVagas; ++v) {
+            if (!livre[static_cast<std::size_t>(v)]) vagas.push_back(v);
+        }
+        return vagas;
     }
 }
