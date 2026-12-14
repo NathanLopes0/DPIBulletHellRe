@@ -234,7 +234,7 @@ Cada um entra com o teste do que é puro, a prévia da carta, a recarga na grade
 do canto (S8) e a medição de S10. Entram em levas, matéria por matéria
 (seção 4).
 
-### S7. Os agravantes — *em andamento no passo 13*
+### S7. Os agravantes — *feito no passo 13*
 
 As mecânicas a mais das três últimas etapas, uma por matéria, com níveis (1, 2
 e 3). Cada uma é uma camada por cima da prova de sempre: o chefe continua o
@@ -254,7 +254,14 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 - **Os níveis**: o 1, o 2 e o 3 são as etapas 4, 5 e 6 (D4). Cada agravante
   diz o que cresce de um nível para o outro: mais tiros, mais rápidos e mais
   vezes.
-- **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425), o *deadlock* (INF 310), a paginação (INF 451), a convolução (INF 429), o laço infinito (INF 110), o vazamento de memória (INF 340) e a mutação (INF 491).
+- **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425), o *deadlock* (INF 310), a paginação (INF 451), a convolução (INF 429), o laço infinito (INF 110), o vazamento de memória (INF 340), a mutação (INF 491) e o *scope creep* (INF 221): os nove da 5.4.
+- **Sem mexer no compartilhado**: o laço infinito, o vazamento, a mutação e o
+  *scope creep* mudam os tiros do próprio chefe, mas de fora, pelos tiros soltos
+  do `Campo`: o `Boss`, os projéteis e o `ProjectileManager` não mudaram. Cada
+  tiro é mexido uma vez só; o reuso do *pool* no mesmo endereço é separado pela
+  idade do tiro (`TempoDeVida`). O *scope creep* não chama os ataques das fases
+  anteriores (o `ExecuteAttack` é do chefe): guarda as rajadas que viu nascer
+  em cada fase e as repete pela fábrica, como os outros.
 
 ### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
@@ -1151,7 +1158,7 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 | INF 110 (André) | laço infinito | os tiros dão a volta nas bordas, em vez de sair. *Feito*: dos tiros do chefe que saem do campo, um em cada 3, 2 ou 1 (nível 1, 2 ou 3) reaparece pela borda oposta, com a mesma velocidade, e fica marcado por um anel por 0,6 s; cada tiro volta uma vez só. Nenhum tiro novo: só os do próprio chefe |
 | INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham. *Feito*: cada cortina é uma coluna de 12 vagas, de ponta a ponta, com corredores de duas vagas (3, 3 ou 2, no nível 1, 2 ou 3) que não batem com os da outra e mudam a cada vez; a cada 9, 8 ou 7 s, uma sai de cada parede para o meio, a 45, 55 ou 65 px/s. As paredes acendem 0,8 s antes |
 | INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira. *Feito*: o campo vira uma grade de 8 por 6, e o calor de cada célula é o tempo que o aluno passou nela, esquecido pela metade a cada 8 s. Depois de 6 s de luta, a cada 7, 5,5 ou 4,5 s (nível 1, 2 ou 3), 3, 4 ou 5 tiros caem do alto da coluna da célula mais quente, a 70, 85 ou 100 px/s; a célula aparece contornada por um instante |
-| INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto |
+| INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto. *Feito*: o agravante guarda as rajadas que o chefe solta em cada fase (até 8 por fase, de até 12 tiros; a rajada fecha no primeiro quadro sem tiro novo) e, da segunda fase em diante, a cada 6, 5 ou 4 s (nível 1, 2 ou 3), repete uma das fases anteriores, em rodízio, de onde o chefe estiver, a 0,7 da velocidade; um anel em volta do chefe marca a repetição |
 | INF 451 (Goulart) | paginação | o campo vira páginas (colunas), e as que saem da memória se enchem de tiros lentos, em rodízio. *Feito*: o campo vira 4 páginas (colunas); a cada 6, 5 ou 4,5 s (nível 1, 2 ou 3), a próxima, da esquerda para a direita, sai da memória: fica sombreada por 1,5 s, e 4, 5 ou 6 tiros caem do alto dela, espalhados na largura, a 60, 75 ou 90 px/s |
 | INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer. *Feito*: o caminho é o dos últimos 3 s, um ponto a cada 0,25 s, sem o último segundo; a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 3, 4 ou 5 pontos espalhados dele recebem um tiro cada, da parede mais perto, a 80, 95 ou 110 px/s; os pontos aparecem ligados por um instante |
 | INF 429 (Michel) | convolução | uma grade de tiros lentos varre o campo como um *kernel*. *Feito*: o *kernel* é uma grade de 3 por 3 tiros, a 30 px um do outro, com dois furos (nível 1 e 2) ou um (nível 3) que mudam de lugar a cada vez; a cada 8, 7 ou 6 s, ele varre uma das 4 faixas do campo, de cima para baixo, alternando o lado de onde vem, a 55, 65 ou 75 px/s, com a grade desenhada em volta |

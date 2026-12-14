@@ -230,3 +230,34 @@ TEST_CASE("Agravantes: a mutacao muda alguns tiros no ar, espalhados e em rodizi
     CHECK(girado.y == doctest::Approx(100.0f));
     CHECK(M::Girar(Vector2(30.0f, 40.0f), M::kAngulo).Length() == doctest::Approx(50.0f));
 }
+
+TEST_CASE("Agravantes: o scope creep repete, nas fases seguintes, as rajadas das anteriores") {
+    namespace S = Agravantes::ScopeCreep;
+    CHECK(Agravantes::DaMateria("INF221") == Agravantes::Id::ScopeCreep);
+    CHECK(S::Periodo(3) < S::Periodo(1));
+    const auto rajada = [](const float x, const int tiros) {
+        return S::Rajada(static_cast<std::size_t>(tiros), S::Tiro{Vector2(x, 0.0f), Vector2(0.0f, 100.0f)});
+    };
+    S::Memoria memoria;
+    // Na primeira fase, nada a repetir; nem sem nada guardado.
+    CHECK(memoria.DaVez(0, 0) == nullptr);
+    CHECK(memoria.DaVez(2, 0) == nullptr);
+    memoria.Guardar(0, rajada(1.0f, 3));
+    memoria.Guardar(0, rajada(2.0f, 40));
+    memoria.Guardar(0, {});
+    CHECK(memoria.Guardadas(0) == 2);
+    CHECK(memoria.DaVez(0, 0) == nullptr);
+    REQUIRE(memoria.DaVez(1, 0) != nullptr);
+    CHECK(memoria.DaVez(1, 0)->front().deOnde.x == doctest::Approx(1.0f));
+    CHECK(memoria.DaVez(1, 1)->front().deOnde.x == doctest::Approx(2.0f));
+    CHECK(memoria.DaVez(1, 1)->size() == static_cast<std::size_t>(S::kTiros));
+    // Na terceira fase, as duas anteriores em rodizio.
+    memoria.Guardar(1, rajada(9.0f, 2));
+    CHECK(memoria.DaVez(2, 0)->front().deOnde.x == doctest::Approx(1.0f));
+    CHECK(memoria.DaVez(2, 1)->front().deOnde.x == doctest::Approx(9.0f));
+    CHECK(memoria.DaVez(2, 2)->front().deOnde.x == doctest::Approx(2.0f));
+    // Cheia, a nova toma o lugar da mais velha.
+    for (int k = 0; k < S::kGuardadas; ++k) memoria.Guardar(1, rajada(10.0f + static_cast<float>(k), 1));
+    CHECK(memoria.Guardadas(1) == S::kGuardadas);
+    CHECK(memoria.DaVez(2, 1)->front().deOnde.x == doctest::Approx(17.0f));
+}

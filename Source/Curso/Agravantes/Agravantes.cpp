@@ -19,6 +19,7 @@ namespace Agravantes {
         if (codigo == "INF110") return Id::LacoInfinito;
         if (codigo == "INF340") return Id::Vazamento;
         if (codigo == "INF491") return Id::Mutacao;
+        if (codigo == "INF221") return Id::ScopeCreep;
         return std::nullopt;
     }
 
@@ -209,5 +210,42 @@ namespace Agravantes {
         const float c = std::cos(a);
         const float s = std::sin(a);
         return Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+    }
+
+    float ScopeCreep::Periodo(const int nivel) { return PorNivel<float>(nivel, {6.0f, 5.0f, 4.0f}); }
+
+    void ScopeCreep::Memoria::Guardar(const int fase, Rajada rajada) {
+        if (fase < 0 || rajada.empty()) return;
+        if (static_cast<int>(rajada.size()) > kTiros) rajada.resize(static_cast<std::size_t>(kTiros));
+        const auto f = static_cast<std::size_t>(fase);
+        if (mPorFase.size() <= f) {
+            mPorFase.resize(f + 1);
+            mProxima.resize(f + 1, 0);
+        }
+        std::vector<Rajada>& rajadas = mPorFase[f];
+        if (static_cast<int>(rajadas.size()) < kGuardadas) {
+            rajadas.push_back(std::move(rajada));
+            return;
+        }
+        rajadas[static_cast<std::size_t>(mProxima[f])] = std::move(rajada);
+        mProxima[f] = (mProxima[f] + 1) % kGuardadas;
+    }
+
+    const ScopeCreep::Rajada* ScopeCreep::Memoria::DaVez(const int atual, const int vez) const {
+        // So as anteriores que tem rajada.
+        std::vector<int> fases;
+        for (int f = 0; f < atual && f < static_cast<int>(mPorFase.size()); ++f) {
+            if (!mPorFase[static_cast<std::size_t>(f)].empty()) fases.push_back(f);
+        }
+        if (fases.empty()) return nullptr;
+        const int v = std::max(0, vez);
+        const int n = static_cast<int>(fases.size());
+        const std::vector<Rajada>& rajadas = mPorFase[static_cast<std::size_t>(fases[static_cast<std::size_t>(v % n)])];
+        return &rajadas[static_cast<std::size_t>((v / n) % static_cast<int>(rajadas.size()))];
+    }
+
+    int ScopeCreep::Memoria::Guardadas(const int fase) const {
+        if (fase < 0 || fase >= static_cast<int>(mPorFase.size())) return 0;
+        return static_cast<int>(mPorFase[static_cast<std::size_t>(fase)].size());
     }
 }

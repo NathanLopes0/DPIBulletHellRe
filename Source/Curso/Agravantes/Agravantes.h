@@ -17,7 +17,7 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento, Mutacao };
+    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento, Mutacao, ScopeCreep };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
@@ -186,5 +186,38 @@ namespace Agravantes {
         std::vector<int> Escolher(int candidatos, int quantos);
         /// 'v' girado de 'graus' (sentido do relogio na tela, com y para baixo).
         Vector2 Girar(Vector2 v, float graus);
+    }
+
+    namespace ScopeCreep {
+        /// O escopo cresce: o agravante guarda as rajadas que o chefe solta em cada fase e, a partir da
+        /// segunda, a cada Periodo (s), por nivel, repete uma das fases anteriores, a partir de onde o
+        /// chefe esta, kLento vezes mais devagar. Guarda ate kGuardadas rajadas por fase, de ate kTiros
+        /// tiros cada.
+        constexpr int kGuardadas = 8;
+        constexpr int kTiros = 12;
+        constexpr float kLento = 0.7f;
+        float Periodo(int nivel);
+
+        /// Um tiro da rajada: de onde saiu, em relacao ao chefe, e a velocidade.
+        struct Tiro {
+            Vector2 deOnde;
+            Vector2 velocidade;
+        };
+        using Rajada = std::vector<Tiro>;
+
+        class Memoria {
+        public:
+            /// Guarda a rajada da fase 'fase' (0, 1, 2...), cortada em kTiros; cheia, a nova toma o lugar
+            /// da mais velha. Rajada vazia, nada.
+            void Guardar(int fase, Rajada rajada);
+            /// A rajada a repetir na vez 'vez' (0, 1, 2...) da fase 'atual': as fases anteriores em
+            /// rodizio, e as rajadas de cada uma tambem. Nada na primeira fase ou sem rajada guardada.
+            [[nodiscard]] const Rajada* DaVez(int atual, int vez) const;
+            [[nodiscard]] int Guardadas(int fase) const;
+
+        private:
+            std::vector<std::vector<Rajada>> mPorFase;
+            std::vector<int> mProxima;
+        };
     }
 }

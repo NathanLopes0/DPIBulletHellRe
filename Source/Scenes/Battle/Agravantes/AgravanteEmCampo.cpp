@@ -56,6 +56,7 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, Player& aluno, const Agravan
         case Agravantes::Id::LacoInfinito: mAgravante = Agravantes::CriarLacoInfinito(nivel); break;
         case Agravantes::Id::Vazamento:   mAgravante = Agravantes::CriarVazamento(nivel); break;
         case Agravantes::Id::Mutacao:     mAgravante = Agravantes::CriarMutacao(nivel); break;
+        case Agravantes::Id::ScopeCreep:  mAgravante = Agravantes::CriarScopeCreep(nivel); break;
     }
 }
 
