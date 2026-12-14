@@ -13,6 +13,7 @@
 
 #include "BattleHUD.h"
 #include "AprendizadosEmCampo.h"
+#include "Agravantes/AgravanteEmCampo.h"
 #include "DesenhoSobreOsAlunos.h"
 #include "EfeitosDaBatalha.h"
 #include "FaixaDaNota.h"
@@ -198,6 +199,17 @@ void Battle::Load() {
         auto aprendizados = std::make_unique<AprendizadosEmCampo>(*this, *mJogadores[0], andamento->Caderno());
         mAprendizados = aprendizados.get();
         mOuvintes.push_back(std::move(aprendizados));
+    }
+    // O agravante da etapa (S7, AgravanteEmCampo.h): so no semestre, na etapa com agravante e na materia
+    // que ja tem o dela - fora disso, nada disto nasce (P1).
+    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
+        andamento && andamento->Atual() && andamento->Atual()->agravante > 0 && !mJogadores.empty() && mJogadores[0]) {
+        const Semestre::Prova& prova = *andamento->Atual();
+        if (const Materias::Materia* m = Materias::Carregadas().Por(prova.materia)) {
+            if (const auto id = Agravantes::DaMateria(m->codigo)) {
+                mOuvintes.push_back(std::make_unique<AgravanteEmCampo>(*this, *mJogadores[0], *id, prova.agravante));
+            }
+        }
     }
 
     // Tocando desde o Load, ela comecava por cima de uma tela parada.

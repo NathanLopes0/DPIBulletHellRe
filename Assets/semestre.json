@@ -17,8 +17,8 @@
   },
 
   // As seis etapas, na ordem do semestre. "nivel": "normal" (o padrao) ou "dificil". "agravante":
-  // de 0 (a prova de sempre, o padrao) a 3 - as mecanicas a mais das ultimas etapas (S7), que ainda
-  // nao existem: ate existirem, a etapa vale so pelo nivel. Tres etapas seguidas do mesmo grupo
+  // de 0 (a prova de sempre, o padrao) a 3 - as mecanicas a mais das ultimas etapas (S7); a materia
+  // que ainda nao tem o dela vale so pelo nivel. Tres etapas seguidas do mesmo grupo
   // sorteiam tres materias diferentes e as jogam na ordem do grupo.
   "etapas": [
     { "grupo": "faceis" },

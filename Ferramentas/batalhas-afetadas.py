@@ -94,6 +94,10 @@ SEMESTRE = [
      'os poderes na luta: a Battle so os cria com EmSemestre() e o caderno cheio'),
     (r'^Source/Scenes/Battle/PoderesDoAluno/',
      'um poder do aluno: so o AprendizadosEmCampo os cria'),
+    (r'^Source/Curso/Agravantes/',
+     'as regras dos agravantes (S7): so o AgravanteEmCampo as chama'),
+    (r'^Source/Scenes/Battle/Agravantes/',
+     'o agravante na luta: a Battle so o cria com EmSemestre(), na etapa com agravante'),
     (r'^Assets/semestre\.json$',
      'as regras do semestre: so o Semestre::Carregadas as le, e so ao comecar um'),
 ]
@@ -113,7 +117,7 @@ PORTAS = {
     'Source/Motor/Game.cpp': 'as funcoes do semestre so agem com o andamento cheio; Semestre::Liberado'
                              ' so decide se o menu mostra a entrada',
     'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados e mGradeDoSemestre',
-    'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados e a grade so com EmSemestre()',
+    'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade so com EmSemestre()',
     'Source/Scenes/Battle/PausaDaBatalha.h': 'so o bool noSemestre',
     'Source/Scenes/Battle/PausaDaBatalha.cpp': 'so o bool noSemestre, que a Battle tira de EmSemestre()',
     'Source/Scenes/Battle/TelaDoResultado.cpp': 'tudo do semestre sob EmSemestre()',
@@ -136,7 +140,7 @@ FUMACA_REGRAS = [r'^\.github/', r'^Source/Personagem/', r'^Source/Interface/', r
                  r'^Ferramentas/titulo/']
 
 _COMENTARIO = re.compile(r'//[^\n]*|/\*.*?\*/', re.S)
-_NOME_DO_SEMESTRE = re.compile(r'Semestre|Aprendizad|PoderesDoAluno')
+_NOME_DO_SEMESTRE = re.compile(r'Semestre|Aprendizad|PoderesDoAluno|Agravante')
 _INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 
 
