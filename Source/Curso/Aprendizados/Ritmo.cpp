@@ -57,6 +57,11 @@ namespace Aprendizados {
         return alvo >= Comeco(n) ? Pular(t) : alvo;
     }
 
+    Recarga RelogioDoPoder::NaGrade(const Recarga dele, const Ritmo* ritmo) const {
+        if (desde == 0.0f || !ritmo || ritmo->Vezes(t) > 0) return dele;
+        return Enchendo(desde, ritmo->primeiro, t);
+    }
+
     void RelogioDoPoder::Andar(const float dt, const bool agindo) {
         // Sem alavanca, a mesma soma do relogio da luta (Campo::Andar).
         if (naEspera == 1.0f && naVez == 1.0f) {

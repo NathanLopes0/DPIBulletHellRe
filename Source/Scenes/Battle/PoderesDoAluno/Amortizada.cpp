@@ -54,7 +54,7 @@ namespace {
     class Amortizada final : public Poder {
     public:
         explicit Amortizada(Campo& campo) : mPotencial(campo.Texto(15, 60)) {
-            mPotencial->SetColor(ParaVector3(Campo::Cor()));
+            mPotencial->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -88,20 +88,20 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 base = campo.Centro() + kPilha;
             for (int k = 0; k < mConta.moedas; ++k) {
-                Moeda(l, base + Vector2(0.0f, -kPassoDaPilha * static_cast<float>(k)), Campo::Cor(230));
+                Moeda(l, base + Vector2(0.0f, -kPassoDaPilha * static_cast<float>(k)), campo.Cor(230));
             }
             // A proxima, juntando, aparece aos poucos.
             if (mConta.moedas < kMoedas && !mAndando && mConta.juntando > 0.0f) {
                 const float alfa = std::min(1.0f, mConta.juntando / kJuntar);
                 Moeda(l, base + Vector2(0.0f, -kPassoDaPilha * static_cast<float>(mConta.moedas)),
-                      Campo::Cor(static_cast<Uint8>(120.0f * alfa)));
+                      campo.Cor(static_cast<Uint8>(120.0f * alfa)));
             }
             // A gasta sobe do topo da pilha e some.
             const Vector2 topo = base + Vector2(0.0f, -kPassoDaPilha * static_cast<float>(mConta.moedas));
             for (const float g : mGastas) {
                 const float u = g / kVidaDaGasta;
                 const Vector2 onde = topo + Vector2(0.0f, -kSobe * u);
-                l.Clarear(onde, 2.2f * kMoedaX, ComAlfa(Campo::Cor(), 0.6f * (1.0f - u)));
+                l.Clarear(onde, 2.2f * kMoedaX, ComAlfa(campo.Cor(), 0.6f * (1.0f - u)));
                 Moeda(l, onde, ComAlfa(kBranco, 1.0f - u));
             }
             const bool mostra = mConta.moedas > 0 || !mGastas.empty();
@@ -112,7 +112,7 @@ namespace {
                 mTexto = texto;
                 mPotencial->SetText(texto);
             }
-            mPotencial->SetColor(ParaVector3(mDono ? kBranco : Campo::Cor()));
+            mPotencial->SetColor(ParaVector3(mDono ? kBranco : campo.Cor()));
             mPotencial->GetOwner()->SetPosition(base + Vector2(-44.0f, -10.0f));
         }
 

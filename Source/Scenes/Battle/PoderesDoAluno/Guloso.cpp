@@ -96,16 +96,16 @@ namespace {
                 const float distancia = rumo.Length();
                 if (distancia < 1.0f) continue;
                 rumo = rumo * (1.0f / distancia);
-                const SDL_Color cor = e.derrubavel ? Campo::Cor(220) : Campo::Cor(130);
+                const SDL_Color cor = e.derrubavel ? campo.Cor(220) : campo.Cor(130);
                 Tracejado(l, e.de, e.ate, kTraco, campo.Relogio() * kAnda, kGrossura, cor);
                 if (!e.derrubavel) continue;
-                l.Clarear(e.ate, 2.0f * kMira, Campo::Cor(110));
+                l.Clarear(e.ate, 2.0f * kMira, campo.Cor(110));
                 const float r = kMira + 2.5f * std::sin(campo.Relogio() * kPulso);
                 for (const float x : {-1.0f, 1.0f}) {
                     for (const float y : {-1.0f, 1.0f}) {
                         const Vector2 canto = e.ate + Vector2(x * r, y * r);
-                        Grossa(l, canto, canto - Vector2(x * kBraco, 0.0f), kGrossura, Campo::Cor());
-                        Grossa(l, canto, canto - Vector2(0.0f, y * kBraco), kGrossura, Campo::Cor());
+                        Grossa(l, canto, canto - Vector2(x * kBraco, 0.0f), kGrossura, campo.Cor());
+                        Grossa(l, canto, canto - Vector2(0.0f, y * kBraco), kGrossura, campo.Cor());
                     }
                 }
                 if (id == mUltima) {

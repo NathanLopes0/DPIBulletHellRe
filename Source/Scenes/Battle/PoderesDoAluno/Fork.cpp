@@ -33,7 +33,7 @@ namespace {
     class Fork final : public Poder {
     public:
         explicit Fork(Campo& campo) : mCarimbo(campo), mPid(campo.Texto(13, 60)) {
-            mPid->SetColor(ParaVector3(Campo::Cor()));
+            mPid->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -47,13 +47,13 @@ namespace {
                 mFilho = true;
                 const std::string pid = "pid " + std::to_string(Pid(vezes));
                 mPid->SetText(pid);
-                mCarimbo.Bater("fork()", campo.Centro() + Vector2(0.0f, -66.0f), Campo::Cor());
+                mCarimbo.Bater("fork()", campo.Centro() + Vector2(0.0f, -66.0f), campo.Cor());
                 campo.Tocar("toque.wav", 40);
             }
             if (mFilho && !kRitmo.Agindo(t)) {
                 mFilho = false;
                 if (const auto filho = Filho(campo)) {
-                    mCarimbo.Bater("exit(0)", *filho + Vector2(0.0f, -kPidAcima), Campo::Cor());
+                    mCarimbo.Bater("exit(0)", *filho + Vector2(0.0f, -kPidAcima), campo.Cor());
                 }
             }
             Acompanhar(campo);
@@ -65,9 +65,9 @@ namespace {
             if (!filho) return;
             DrawLinhasComponent& l = campo.Linhas();
             // O filho e o aluno em contorno, ligado ao pai por um traco fino que pulsa.
-            Contorno(l, *filho, Campo::Cor(230));
+            Contorno(l, *filho, campo.Cor(230));
             const float pulso = 0.45f + 0.35f * std::sin(campo.Relogio() * 9.0f);
-            l.Acrescentar(campo.Centro(), *filho, ComAlfa(Campo::Cor(), pulso));
+            l.Acrescentar(campo.Centro(), *filho, ComAlfa(campo.Cor(), pulso));
             mPid->GetOwner()->SetPosition(*filho + Vector2(0.0f, -kPidAcima));
         }
 

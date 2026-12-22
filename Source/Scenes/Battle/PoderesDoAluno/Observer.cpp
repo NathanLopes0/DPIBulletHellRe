@@ -63,7 +63,7 @@ namespace {
             for (const Vector2& olho : mOlhos) {
                 // O olho: as duas palpebras e a pupila; piscando no notify().
                 const bool pisca = u >= 0.0f && u > 0.7f;
-                const SDL_Color cor = pisca ? kBranco : Campo::Cor();
+                const SDL_Color cor = pisca ? kBranco : campo.Cor();
                 const float abre = pisca ? 0.2f : 1.0f;
                 for (int k = 1; k <= 8; ++k) {
                     const float x = -kOlhoX + 2.0f * kOlhoX * static_cast<float>(k) / 8.0f;
@@ -85,7 +85,7 @@ namespace {
                 if (comprimento < 1.0f) continue;
                 rumo.Normalize();
                 for (float s = 24.0f; s + kPonto < comprimento - kOlhoX; s += kPasso) {
-                    Grossa(l, alvo + rumo * s, alvo + rumo * (s + kPonto), kGrossura, Campo::Cor(110));
+                    Grossa(l, alvo + rumo * s, alvo + rumo * (s + kPonto), kGrossura, campo.Cor(110));
                 }
                 if (u >= 0.0f && u <= 1.0f) {
                     const Vector2 pulso = alvo + rumo * (comprimento * std::min(u / 0.7f, 1.0f));
@@ -111,7 +111,7 @@ namespace {
     private:
         void Inscrever(Campo& campo) {
             mOlhos.push_back(campo.Centro());
-            mCarimbo.Bater("subscribe()", campo.Centro() + Vector2(0.0f, -40.0f), Campo::Cor());
+            mCarimbo.Bater("subscribe()", campo.Centro() + Vector2(0.0f, -40.0f), campo.Cor());
             campo.Tocar("toque.wav", 30);
         }
 
@@ -150,7 +150,7 @@ namespace {
             }
             mPulso = 0.0f;
             Agiu();
-            mCarimbo.Bater("notify()", onde + Vector2(0.0f, 50.0f), Campo::Cor());
+            mCarimbo.Bater("notify()", onde + Vector2(0.0f, 50.0f), campo.Cor());
         }
 
         Carimbo mCarimbo;

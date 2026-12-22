@@ -12,6 +12,13 @@
 #include <vector>
 
 #include "../Source/Curso/Aprendizados/Cartas.h"
+#include "../Source/Curso/Aprendizados/Poderes/INF110.h"
+#include "../Source/Curso/Aprendizados/Poderes/INF220.h"
+#include "../Source/Curso/Aprendizados/Poderes/INF250.h"
+#include "../Source/Curso/Aprendizados/Poderes/INF310.h"
+#include "../Source/Curso/Aprendizados/Poderes/INF340.h"
+#include "../Source/Curso/Aprendizados/Poderes/INF451.h"
+#include "../Source/Curso/Aprendizados/Ritmo.h"
 #include "../Source/Curso/Semestre.h"
 #include "../Source/Regras/Variacao.h"
 
@@ -108,6 +115,48 @@ TEST_CASE("Semestre em dupla: quem joga sozinho e o primeiro aluno, e so ele") {
     CHECK_FALSE(a.EscolhaPendente());
     // Sem caderno nenhum, ainda ha um aluno.
     CHECK(Semestre::Andamento(Provas(2), std::vector<Aprendizados::Caderno>{}).Alunos() == 1u);
+}
+
+TEST_CASE("Semestre em dupla: o poder que os dois tem se reveza, e a barra do segundo enche na espera dele") {
+    // Os que mexem nos tiros todos ou no professor: juntas, as duas vezes valeriam por uma.
+    const std::vector<Aprendizados::Ritmo> ritmos{
+        Aprendizados::Hlt::kRitmo,           Aprendizados::Limit::kRitmo,    Aprendizados::RoundRobin::kRitmo,
+        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Semaforo::kRitmo, Aprendizados::ErroDeCompilacao::kRitmo,
+        Aprendizados::Rollback::kRitmo,      Aprendizados::Escopo::kRitmo};
+    for (size_t k = 0; k < ritmos.size(); ++k) {
+        const Aprendizados::Ritmo& r = ritmos[k];
+        CAPTURE(k);
+        Aprendizados::RelogioDoPoder um;
+        Aprendizados::RelogioDoPoder dois;
+        dois.Partir(r.ComecoDoSegundo());
+        CHECK(dois.NaGrade(r.EmT(dois.t), &r).cheia == doctest::Approx(0.0f));
+        float barra = 0.0f;
+        for (float t = 0.0f; t < 60.0f; t += 0.016f) {
+            CAPTURE(t);
+            CHECK_FALSE((r.Agindo(um.t) && r.Agindo(dois.t)));
+            // A de quem joga sozinho, e a do primeiro, e a de sempre.
+            CHECK(um.NaGrade(r.EmT(um.t), &r).cheia == r.EmT(um.t).cheia);
+            const Aprendizados::Recarga dele = dois.NaGrade(r.EmT(dois.t), &r);
+            if (r.Vezes(dois.t) == 0) {
+                // A primeira espera, mais longa: enche sem parar e sem salto ate a vez dele.
+                CHECK(dele.cheia - barra <= 0.016f / r.primeiro);
+                if (t > 0.0f) CHECK(dele.cheia > barra);
+                barra = dele.cheia;
+            } else {
+                CHECK(dele.cheia == r.EmT(dois.t).cheia);
+                CHECK(dele.agindo == r.Agindo(dois.t));
+            }
+            um.Andar(0.016f, false);
+            dois.Andar(0.016f, false);
+        }
+        CHECK(barra == doctest::Approx(1.0f).epsilon(0.01));
+        CHECK(r.Vezes(um.t) >= 3);
+        CHECK(r.Vezes(dois.t) >= r.Vezes(um.t) - 1);
+    }
+    // Quem nao tem ritmo nao se reveza: a barra e a dele.
+    Aprendizados::RelogioDoPoder semRitmo;
+    semRitmo.Partir(-3.0f);
+    CHECK(semRitmo.NaGrade({true, 0.4f}, nullptr).cheia == doctest::Approx(0.4f));
 }
 
 TEST_CASE("Semestre em dupla: cada um tem o sorteio de cartas dele, e o do primeiro e o de quem joga so") {

@@ -2,11 +2,14 @@
 // O mapa de calor (INF 420, o Julio) como agravante: o professor aprende onde o aluno fica - o calor de
 // cada celula da grade e o tempo que ele passou nela, esquecido aos poucos - e, de tempos em tempos, enche
 // a celula mais quente de tiros lentos, que caem do alto da coluna dela. E preciso usar a tela inteira.
+// Na dupla, ele aprende onde cada um fica, e enche a celula de um de cada vez.
 //
 
 #include "AgravanteEmCampo.h"
 
 #include <algorithm>
+#include <utility>
+#include <vector>
 
 #include "../Battle.h"
 #include "../PoderesDoAluno/Campo.h"
@@ -25,19 +28,23 @@ namespace {
 
     class MapaDeCalorEmCampo final : public Agravante {
     public:
-        explicit MapaDeCalorEmCampo(const int nivel) : mNivel(Nivel(nivel)) {}
+        MapaDeCalorEmCampo(const int nivel, std::vector<Player*> alunos)
+            : mNivel(Nivel(nivel)), mAlunos(std::move(alunos)), mMapas(mAlunos.size()) {}
 
         void Atualizar(PoderesDoAluno::Campo& campo, const float deltaTime) override {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             const Vector2 minimo(f.x, f.y);
             const Vector2 maximo(f.x + f.w, f.y + f.h);
-            const auto [c, l] = M::Celula(campo.Centro(), minimo, maximo);
-            mMapa.Aquecer(c, l, deltaTime);
+            for (std::size_t k = 0; k < mAlunos.size(); ++k) {
+                const auto [c, l] = M::Celula(PoderesDoAluno::CentroDoAluno(*mAlunos[k]), minimo, maximo);
+                mMapas[k].Aquecer(c, l, deltaTime);
+            }
             if (mMarcada >= 0.0f) mMarcada += deltaTime;
             const float t = campo.Relogio();
             if (t < M::kAprende || t - mUltimo < M::Periodo(mNivel)) return;
-            const auto quente = mMapa.MaisQuente();
+            const auto quente = mMapas[AlunoDaVez(mAlunos, mVez)].MaisQuente();
             if (!quente) return;
+            ++mVez;
             mUltimo = t;
             mCelula = *quente;
             mMarcada = 0.0f;
@@ -70,7 +77,10 @@ namespace {
 
     private:
         int mNivel;
-        M::Mapa mMapa;
+        std::vector<Player*> mAlunos;
+        /// Um por aluno.
+        std::vector<M::Mapa> mMapas;
+        int mVez = 0;
         float mUltimo = 0.0f;
         int mContagem = 0;
         std::pair<int, int> mCelula{0, 0};
@@ -78,5 +88,7 @@ namespace {
     };
 }
 
-    std::unique_ptr<Agravante> CriarMapaDeCalor(const int nivel) { return std::make_unique<MapaDeCalorEmCampo>(nivel); }
+    std::unique_ptr<Agravante> CriarMapaDeCalor(const int nivel, std::vector<Player*> alunos) {
+        return std::make_unique<MapaDeCalorEmCampo>(nivel, std::move(alunos));
+    }
 }

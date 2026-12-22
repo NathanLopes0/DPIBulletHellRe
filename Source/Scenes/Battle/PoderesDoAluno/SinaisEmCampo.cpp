@@ -91,7 +91,7 @@ namespace PoderesDoAluno {
         for (int k = 0; k < S::kRiscos; ++k) {
             const S::RiscoDaPressa r = S::Pressa(campo.Relogio(), k);
             const Vector2 base = centro + lado * r.lado;
-            campo.Linhas().Acrescentar(base - rumo * r.de, base - rumo * r.ate, ComAlfa(Campo::Cor(), r.opacidade));
+            campo.Linhas().Acrescentar(base - rumo * r.de, base - rumo * r.ate, ComAlfa(campo.Cor(), r.opacidade));
         }
     }
 
@@ -119,9 +119,9 @@ namespace PoderesDoAluno {
 
             for (int k = 0; k + 1 < rastro.quantos; ++k) {
                 const auto i = static_cast<size_t>(k);
-                l.Acrescentar(rastro.lugares[i], rastro.lugares[i + 1], ComAlfa(Campo::Cor(), S::OpacidadeDoRastro(k)));
+                l.Acrescentar(rastro.lugares[i], rastro.lugares[i + 1], ComAlfa(campo.Cor(), S::OpacidadeDoRastro(k)));
             }
-            Circulo(l, rastro.lugares.front(), kAnelDaDuvida, ComAlfa(Campo::Cor(), kForcaDoAnel), 10);
+            Circulo(l, rastro.lugares.front(), kAnelDaDuvida, ComAlfa(campo.Cor(), kForcaDoAnel), 10);
         }
         for (auto it = mRastros.begin(); it != mRastros.end();) it = it->second.viva ? std::next(it) : mRastros.erase(it);
     }

@@ -43,7 +43,7 @@ namespace {
     public:
         explicit TryCatch(Campo& campo) : mCarimbo(campo), mTry(campo.Texto(17, 50)) {
             mTry->SetText("try");
-            mTry->SetColor(ParaVector3(Campo::Cor()));
+            mTry->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
@@ -85,7 +85,7 @@ namespace {
                 Chave(l, c.x + lado, c.y, -1.0f, ComAlfa(kBranco, 1.0f - u));
             }
             if (!aberto) return;
-            const SDL_Color cor = Campo::Cor(230);
+            const SDL_Color cor = campo.Cor(230);
             Chave(l, c.x - kLado, c.y, 1.0f, cor);
             Chave(l, c.x + kLado, c.y, -1.0f, cor);
             mTry->GetOwner()->SetPosition(c + Vector2(-kLado - 20.0f, -kMeia - 4.0f));

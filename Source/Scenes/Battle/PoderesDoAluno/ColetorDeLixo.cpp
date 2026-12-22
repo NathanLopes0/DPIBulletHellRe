@@ -40,7 +40,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 Marcar(campo);
-                mCarimbo.Bater("GC", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+                mCarimbo.Bater("GC", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
             }
             if (!mMarcados.empty()) Varrer(campo, Linha(campo));
         }
@@ -51,8 +51,8 @@ namespace {
             // O sweep: a linha que atravessa o campo.
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             const float x = Linha(campo);
-            l.Acrescentar(Vector2(x, f.y), Vector2(x, f.y + f.h), Campo::Cor(200));
-            l.Acrescentar(Vector2(x - 3.0f, f.y), Vector2(x - 3.0f, f.y + f.h), Campo::Cor(70));
+            l.Acrescentar(Vector2(x, f.y), Vector2(x, f.y + f.h), campo.Cor(200));
+            l.Acrescentar(Vector2(x - 3.0f, f.y), Vector2(x - 3.0f, f.y + f.h), campo.Cor(70));
             // O mark: um ponto em cada marcado que ainda esta no campo.
             for (const BossProjectile* p : campo.TirosSoltos()) {
                 const auto it = mMarcados.find(p);

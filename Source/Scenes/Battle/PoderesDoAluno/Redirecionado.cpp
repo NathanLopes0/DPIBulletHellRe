@@ -43,16 +43,16 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const float u = std::clamp((t - kRitmo.Comeco(mVezes - 1)) / kRitmo.duracao, 0.0f, 1.0f);
             const float alfa = 1.0f - u * u;
-            const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
+            const SDL_Color cor = ComAlfa(campo.Cor(), alfa);
             // O alcance, e em cada tiro a seta curva: de onde ia para onde vai.
             const Vector2 c = campo.Centro();
-            Clarao(l, c, kAlcance, u, Campo::Cor(150));
+            Clarao(l, c, kAlcance, u, campo.Cor(150));
             constexpr int kLados = 32;
             for (int k = 0; k < kLados; k += 2) {
                 const float a0 = Math::TwoPi * static_cast<float>(k) / kLados;
                 const float a1 = Math::TwoPi * static_cast<float>(k + 1) / kLados;
                 l.Acrescentar(c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kAlcance,
-                              c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kAlcance, ComAlfa(Campo::Cor(90), alfa));
+                              c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kAlcance, ComAlfa(campo.Cor(90), alfa));
             }
             for (const Desvio& d : mDesvios) {
                 // A curva: um quarto de volta do rumo antigo ao novo, e a ponta no novo.
@@ -89,7 +89,7 @@ namespace {
                 d.depois = d.depois * (1.0f / d.depois.Length());
                 mDesvios.push_back(d);
             }
-            mCarimbo.Bater("301", c + Vector2(0.0f, -60.0f), Campo::Cor());
+            mCarimbo.Bater("301", c + Vector2(0.0f, -60.0f), campo.Cor());
         }
 
         Carimbo mCarimbo;

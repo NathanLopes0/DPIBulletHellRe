@@ -45,7 +45,7 @@ namespace {
             mEpsilon->SetText("ε");
             mQ1->SetText("q1");
             mQ2->SetText("q2");
-            for (DrawTextComponent* t : {mEpsilon, mQ1, mQ2}) t->SetColor(ParaVector3(Campo::Cor()));
+            for (DrawTextComponent* t : {mEpsilon, mQ1, mQ2}) t->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -61,7 +61,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 mRamo = pode;
-                if (mRamo) mCarimbo.Bater("ε", CentroDoEspelho(campo) + Vector2(0.0f, -50.0f), Campo::Cor());
+                if (mRamo) mCarimbo.Bater("ε", CentroDoEspelho(campo) + Vector2(0.0f, -50.0f), campo.Cor());
             }
             if (!kRitmo.Agindo(t) || !pode) mRamo = false;
             Acompanhar(campo);
@@ -109,7 +109,7 @@ namespace {
                     Circulo(l, m.onde, 17.0f, ComAlfa(kVerde, alfa), 18);
                     Circulo(l, m.onde, 22.0f, ComAlfa(kVerde, alfa), 18);
                 } else {
-                    const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
+                    const SDL_Color cor = ComAlfa(campo.Cor(), alfa);
                     l.Acrescentar(m.onde + Vector2(-9.0f, -9.0f), m.onde + Vector2(9.0f, 9.0f), cor);
                     l.Acrescentar(m.onde + Vector2(-9.0f, 9.0f), m.onde + Vector2(9.0f, -9.0f), cor);
                 }
@@ -118,7 +118,7 @@ namespace {
             if (!mRamo) return;
             const Vector2 c = campo.Centro();
             const Vector2 e = CentroDoEspelho(campo);
-            Contorno(l, e, Campo::Cor(230));
+            Contorno(l, e, campo.Cor(230));
             mQ1->GetOwner()->SetPosition(c + Vector2(20.0f, 22.0f));
             mQ2->GetOwner()->SetPosition(e + Vector2(20.0f, 22.0f));
             // A seta pontilhada de um estado ao outro, com o epsilon no meio.
@@ -127,7 +127,7 @@ namespace {
             mEpsilon->SetIsVisible(distancia >= kSetaMinima);
             if (distancia < kSetaMinima) return;
             rumo = rumo * (1.0f / distancia);
-            const SDL_Color cor = Campo::Cor(200);
+            const SDL_Color cor = campo.Cor(200);
             for (float d = 22.0f; d + 7.0f < distancia - 22.0f; d += 12.0f) {
                 l.Acrescentar(c + rumo * d, c + rumo * (d + 7.0f), cor);
             }

@@ -44,7 +44,7 @@ namespace {
     public:
         explicit Balanceamento(Campo& campo)
             : mCarimbo(campo), mNo0(campo.Texto(12, 70)), mNo1(campo.Texto(12, 70)), mMigrate(campo.Texto(13, 70)) {
-            for (DrawTextComponent* t : {mNo0, mNo1, mMigrate}) t->SetColor(ParaVector3(Campo::Cor()));
+            for (DrawTextComponent* t : {mNo0, mNo1, mMigrate}) t->SetColor(ParaVector3(campo.Cor()));
             mMigrate->SetText("migrate");
         }
 
@@ -84,7 +84,7 @@ namespace {
             mMigracao = Migracao{c, para, 0.0f};
             mUltimo = t;
             Agiu();
-            mCarimbo.Bater("migrou", para + Vector2(0.0f, -46.0f), Campo::Cor());
+            mCarimbo.Bater("migrou", para + Vector2(0.0f, -46.0f), campo.Cor());
             campo.Tocar("toque.wav", 35);
         }
 
@@ -103,9 +103,9 @@ namespace {
                 const float x0 = f.x + meia * static_cast<float>(k) + 60.0f;
                 const float largura = meia - 120.0f;
                 const float cheia = std::min(1.0f, static_cast<float>(cada[k]) / static_cast<float>(kCheia));
-                Retangulo(l, Vector2(x0, y), Vector2(x0 + largura, y + kBarraAltura), Campo::Cor(110));
+                Retangulo(l, Vector2(x0, y), Vector2(x0 + largura, y + kBarraAltura), campo.Cor(110));
                 if (cheia > 0.0f) {
-                    l.Preencher(Vector2(x0, y), Vector2(x0 + largura * cheia, y + kBarraAltura), Campo::Cor(150));
+                    l.Preencher(Vector2(x0, y), Vector2(x0 + largura * cheia, y + kBarraAltura), campo.Cor(150));
                 }
             }
             Escrever(mNo0, mEscrito0, "nó 0: " + std::to_string(cargas.first), Vector2(f.x + 100.0f, y - 11.0f));
@@ -113,7 +113,7 @@ namespace {
             // A migracao: a seta do lugar de antes ao novo, com migrate.
             mMigrate->SetIsVisible(mMigracao.has_value());
             if (!mMigracao) return;
-            const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - mMigracao->idade / kVidaDaMigracao);
+            const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - mMigracao->idade / kVidaDaMigracao);
             Vector2 rumo = mMigracao->ate - mMigracao->de;
             if (rumo.LengthSq() < 1.0f) return;
             rumo.Normalize();
@@ -123,7 +123,7 @@ namespace {
             const Vector2 lado(-rumo.y, rumo.x);
             l.Acrescentar(ate, ate - rumo * 8.0f + lado * 4.5f, cor);
             l.Acrescentar(ate, ate - rumo * 8.0f - lado * 4.5f, cor);
-            Contorno(l, mMigracao->de, ComAlfa(Campo::Cor(), 0.5f * (1.0f - mMigracao->idade / kVidaDaMigracao)));
+            Contorno(l, mMigracao->de, ComAlfa(campo.Cor(), 0.5f * (1.0f - mMigracao->idade / kVidaDaMigracao)));
             mMigrate->GetOwner()->SetPosition((mMigracao->de + mMigracao->ate) * 0.5f + Vector2(0.0f, -14.0f));
         }
 

@@ -45,7 +45,7 @@ namespace {
     public:
         explicit Semaforo(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(13, 40)) {
             mRotulo->SetText("P(s)");
-            mRotulo->SetColor(ParaVector3(Campo::Cor()));
+            mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -65,7 +65,7 @@ namespace {
                 mDesde = campo.Relogio();
                 mFila.clear();
                 mPassaram = 0;
-                mCarimbo.Bater("P(s)", Vector2(campo.Centro().x, *mPorta - 24.0f), Campo::Cor());
+                mCarimbo.Bater("P(s)", Vector2(campo.Centro().x, *mPorta - 24.0f), campo.Cor());
                 campo.Tocar("toque.wav", 40);
             }
             if (mPorta && !kRitmo.Agindo(t)) Abrir(campo);
@@ -119,13 +119,13 @@ namespace {
             const float agora = campo.Relogio();
             // A faixa da secao critica, de parede a parede.
             const float y = *mPorta;
-            l.Preencher(Vector2(f.x, y - kMeiaFaixa), Vector2(f.x + f.w, y + kMeiaFaixa), Campo::Cor(60));
-            l.Acrescentar(Vector2(f.x, y - kMeiaFaixa), Vector2(f.x + f.w, y - kMeiaFaixa), Campo::Cor(200));
-            l.Acrescentar(Vector2(f.x, y + kMeiaFaixa), Vector2(f.x + f.w, y + kMeiaFaixa), Campo::Cor(200));
+            l.Preencher(Vector2(f.x, y - kMeiaFaixa), Vector2(f.x + f.w, y + kMeiaFaixa), campo.Cor(60));
+            l.Acrescentar(Vector2(f.x, y - kMeiaFaixa), Vector2(f.x + f.w, y - kMeiaFaixa), campo.Cor(200));
+            l.Acrescentar(Vector2(f.x, y + kMeiaFaixa), Vector2(f.x + f.w, y + kMeiaFaixa), campo.Cor(200));
             mRotulo->GetOwner()->SetPosition(Vector2(f.x + 80.0f, y - 16.0f));
             // A fila: um tique em cada parado; o que passa pisca.
             for (const Chave& c : mFila) {
-                if (const BossProjectile* p = Achar(c, soltos, agora)) Circulo(l, CentroDe(*p), 12.0f, Campo::Cor(150), 12);
+                if (const BossProjectile* p = Achar(c, soltos, agora)) Circulo(l, CentroDe(*p), 12.0f, campo.Cor(150), 12);
             }
             for (const Chave& c : mPassando) {
                 if (std::fmod(c.pisca, 0.15f) >= 0.08f) continue;
@@ -159,7 +159,7 @@ namespace {
                 }
             }
             if (!mFila.empty()) Agiu();
-            mCarimbo.Bater("V(s)", Vector2(campo.Centro().x, *mPorta - 24.0f), Campo::Cor());
+            mCarimbo.Bater("V(s)", Vector2(campo.Centro().x, *mPorta - 24.0f), campo.Cor());
             mFila.clear();
             mPorta.reset();
         }

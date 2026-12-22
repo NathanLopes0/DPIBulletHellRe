@@ -53,8 +53,10 @@ namespace PoderesDoAluno {
 
         /// O centro do aluno: o do colisor.
         [[nodiscard]] Vector2 Centro() const;
-        /// A cor dos efeitos: a do aluno (V2).
-        [[nodiscard]] static SDL_Color Cor(Uint8 alfa = 255);
+        /// A cor dos efeitos: a do aluno (V2). Na dupla, cada um tem a dele.
+        [[nodiscard]] SDL_Color Cor(Uint8 alfa = 255) const;
+        /// Se ha dois alunos na luta: os poderes do outro tambem mexem nos tiros e no professor (S11).
+        [[nodiscard]] bool EmDupla() const;
         /// Um texto do poder, escondido ate ele o usar.
         [[nodiscard]] DrawTextComponent* Texto(int tamanho, int largura) const;
         /// Os tiros soltos do professor - ativos, fora de posto, que nao sao enfeite nem abrigo -, e
@@ -247,6 +249,9 @@ namespace PoderesDoAluno {
     /// A conexao 'id' (Aprendizados::Conexoes), valendo na luta: um Poder sem barra na grade, que le
     /// os avisos do Campo e age sobre o que as duas pecas fizeram. Todas em Conexoes.cpp.
     std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo);
+
+    /// O centro de um aluno: o do colisor.
+    Vector2 CentroDoAluno(const Player& aluno);
 
     // ---- Os tracos que os poderes dividem ----
 

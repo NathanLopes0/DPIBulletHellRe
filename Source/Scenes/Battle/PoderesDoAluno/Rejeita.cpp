@@ -63,7 +63,7 @@ namespace {
             const float alfa = std::clamp(1.0f - idade / kRitmo.duracao, 0.0f, 1.0f);
             const float abertura = std::min(1.0f, idade / kAbrir);
             const Vector2 c = campo.Centro();
-            const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
+            const SDL_Color cor = ComAlfa(campo.Cor(), alfa);
             // Os tres estados na metade de cima do anel - o aluno vive no fundo do campo: q0 a esquerda,
             // q1 em cima e o de rejeicao, com o x, a direita -, e as transicoes de um ao outro.
             Vector2 estados[3];
@@ -86,7 +86,7 @@ namespace {
                 }
             }
             // Um traco do aluno ate cada tiro lido, que vira x.
-            const SDL_Color traco = ComAlfa(Campo::Cor(170), alfa);
+            const SDL_Color traco = ComAlfa(campo.Cor(170), alfa);
             for (const Vector2& onde : mLidos) {
                 l.Acrescentar(c, onde, traco);
                 l.Acrescentar(onde + Vector2(-6.0f, -6.0f), onde + Vector2(6.0f, 6.0f), cor);
@@ -125,7 +125,7 @@ namespace {
                 }
                 campo.aluno.DispararExtra(onde[k], rumo);
             }
-            mCarimbo.Bater("rejeita", c + Vector2(0.0f, -kAnel - 24.0f), Campo::Cor());
+            mCarimbo.Bater("rejeita", c + Vector2(0.0f, -kAnel - 24.0f), campo.Cor());
         }
 
         Carimbo mCarimbo;

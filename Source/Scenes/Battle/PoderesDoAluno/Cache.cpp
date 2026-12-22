@@ -74,7 +74,7 @@ namespace {
             // O acerto nao houve: sem o pisca de quem apanhou (Colisoes ja o ligou), so a protecao curta.
             campo.aluno.DefinirInvencivel(false);
             campo.aluno.Proteger(kProtecao);
-            mCarimbo.Bater("cache hit", mPara + Vector2(0.0f, -50.0f), Campo::Cor());
+            mCarimbo.Bater("cache hit", mPara + Vector2(0.0f, -50.0f), campo.Cor());
             campo.Tocar("toque.wav", 50);
             return true;
         }
@@ -95,14 +95,14 @@ namespace {
             for (size_t k = 0; k < mLugares.size(); ++k) {
                 const Vector2 m = mLugares[k] + aoCentro;
                 const float u = static_cast<float>(k + 1) / n;
-                const SDL_Color cor = ComAlfa(Campo::Cor(), (armado ? 0.35f : 0.15f) + 0.45f * u);
+                const SDL_Color cor = ComAlfa(campo.Cor(), (armado ? 0.35f : 0.15f) + 0.45f * u);
                 Retangulo(l, m - Vector2(kQuadrado, kQuadrado), m + Vector2(kQuadrado, kQuadrado), cor);
             }
             // O salto: um traco de onde estava ate o lugar, sumindo.
             if (mSalto >= 0.0f) {
                 const float u = 1.0f - mSalto / kVidaDoSalto;
                 l.Acrescentar(mDe, mPara, ComAlfa(kBranco, 0.8f * u));
-                Circulo(l, mPara, 18.0f + 10.0f * (1.0f - u), ComAlfa(Campo::Cor(), u), 16);
+                Circulo(l, mPara, 18.0f + 10.0f * (1.0f - u), ComAlfa(campo.Cor(), u), 16);
             }
         }
 

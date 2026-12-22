@@ -57,6 +57,9 @@ public:
 
     /// Um projetil raspa o aluno uma vez so (Raspao.h): a mesma memoria dos acertos, com o prazo da
     /// vida de um projetil.
+    /// A posicao deste aluno no painel: 0 ou 1.
+    [[nodiscard]] size_t Quem() const { return mQuem; }
+
     [[nodiscard]] bool JaRaspou(const void* quem, const float idade) const { return mRaspoes.Lembra(quem, idade); }
     void Raspou(const void* quem, const float idade) { mRaspoes.Lembrar(quem, idade); }
 

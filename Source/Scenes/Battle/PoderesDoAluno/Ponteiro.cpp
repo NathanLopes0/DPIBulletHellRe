@@ -52,7 +52,7 @@ namespace {
             for (DrawTextComponent*& r : mRotulos) {
                 r = campo.Texto(17, 40);
                 r->SetText("*p");
-                r->SetColor(ParaVector3(Campo::Cor()));
+                r->SetColor(ParaVector3(campo.Cor()));
             }
         }
 
@@ -104,7 +104,7 @@ namespace {
                         mRotulos[static_cast<size_t>(usados)]->SetIsVisible(true);
                         ++usados;
                     }
-                    Retangulo(l, de - Vector2(kCelula, kCelula), de + Vector2(kCelula, kCelula), Campo::Cor(200));
+                    Retangulo(l, de - Vector2(kCelula, kCelula), de + Vector2(kCelula, kCelula), campo.Cor(200));
                     // A seta tracejada ate o professor: ela sabe onde ele esta.
                     const Boss* professor = campo.ProfessorMaisPerto(de);
                     if (!professor) continue;
@@ -114,8 +114,8 @@ namespace {
                     rumo.Normalize();
                     const Vector2 ponta = de + rumo * comprimento;
                     Tracejado(l, de + rumo * (kCelula + 6.0f), ponta - rumo * kPonta, kTraco, campo.Relogio() * kAnda,
-                              kGrossura, Campo::Cor(170));
-                    PontaDeSeta(l, ponta, rumo, kPonta, Campo::Cor(220));
+                              kGrossura, campo.Cor(170));
+                    PontaDeSeta(l, ponta, rumo, kPonta, campo.Cor(220));
                 }
             }
             for (int k = usados; k < kRotulos; ++k) mRotulos[static_cast<size_t>(k)]->SetIsVisible(false);

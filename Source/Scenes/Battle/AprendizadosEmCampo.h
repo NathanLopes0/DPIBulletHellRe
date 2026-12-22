@@ -26,10 +26,14 @@ namespace PoderesDoAluno {
 /// dos poderes da INF 216 (FerreiraPoderes.cpp) - e se desenha com a cara dele (secao 5.1), em tracos
 /// finos, por baixo das Duvidas e dos tiros do professor. Os ritmos andam com o relogio da luta
 /// valendo: na pausa, no carregamento e no fim, nada age.
-/// So existe no semestre e com algum aprendizado: fora dele, a luta e a de sempre (P1).
+/// So existe no semestre e com algum aprendizado: fora dele, a luta e a de sempre (P1). Na dupla, um
+/// por aluno, cada um com o caderno e a cor dele (S11).
 class AprendizadosEmCampo : public OuvinteDaBatalha {
 public:
-    AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno);
+    /// 'doParceiro': na dupla, o caderno do primeiro aluno, para o segundo - os poderes que os dois tem
+    /// se revezam (Ritmo::ComecoDoSegundo). Nulo para o primeiro e para quem joga sozinho.
+    AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno,
+                        const Aprendizados::Caderno* doParceiro = nullptr);
     ~AprendizadosEmCampo() override;
 
     /// O acerto que viria em 'aluno' (Battle::AlunoAcertado pergunta antes de tirar a nota): o

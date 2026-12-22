@@ -72,7 +72,7 @@ namespace {
             for (int k = 0; k <= kBits; ++k) {
                 const bool paridade = k == kBits;
                 const float x = x0 + static_cast<float>(k) * (kBit + kVaoDoBit) + (paridade ? 3.0f : 0.0f);
-                SDL_Color cor = (paridade ? armado : k < acesos) ? Campo::Cor(230) : Campo::Cor(70);
+                SDL_Color cor = (paridade ? armado : k < acesos) ? campo.Cor(230) : campo.Cor(70);
                 if (corrigindo && k == mBit) {
                     // Virado no comeco, desvirado no fim.
                     const bool virado = t - mUltima < kCorrigindo / 2.0f;

@@ -50,7 +50,7 @@ namespace {
     public:
         explicit Promise(Campo& campo) : mCarimbo(campo), mPendente(campo.Texto(15, 80)) {
             mPendente->SetText("pending");
-            mPendente->SetColor(ParaVector3(Campo::Cor()));
+            mPendente->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -120,9 +120,9 @@ namespace {
                         const float a0 = giro + Math::TwoPi * u * static_cast<float>(k) / kPassos;
                         const float a1 = giro + Math::TwoPi * u * static_cast<float>(k + 1) / kPassos;
                         Grossa(l, c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kAnel,
-                               c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kAnel, kGrossura, Campo::Cor(230));
+                               c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kAnel, kGrossura, campo.Cor(230));
                     }
-                    l.Clarear(c, 1.6f * kAnel, Campo::Cor(static_cast<Uint8>(40.0f + 110.0f * u)));
+                    l.Clarear(c, 1.6f * kAnel, campo.Cor(static_cast<Uint8>(40.0f + 110.0f * u)));
                     if (tiro->Id() == mUltima) {
                         mPendente->GetOwner()->SetPosition(c + Vector2(0.0f, -kAnel - 12.0f));
                         rotulo = true;

@@ -42,7 +42,7 @@ namespace {
     public:
         explicit Hlt(Campo& campo) : mCarimbo(campo), mParado(campo.Texto(56, 200)) {
             // Escuro: grande assim, le-se do mesmo jeito, e os tiros por cima continuam mais claros (V4).
-            const SDL_Color cor = Campo::Cor();
+            const SDL_Color cor = campo.Cor();
             mParado->SetText("HLT");
             mParado->SetColor(ParaVector3({static_cast<Uint8>(cor.r * 2 / 3), static_cast<Uint8>(cor.g * 2 / 3),
                                            static_cast<Uint8>(cor.b * 2 / 3), 255}));
@@ -82,16 +82,18 @@ namespace {
                 const bool mesmo = achado != mCongelados.end() && Mesmo(achado->second, *p, t);
                 if (!agindo) {
                     // O clock volta: a velocidade de cada um tambem.
-                    if (mesmo && corpo) corpo->SetVelocity(achado->second.velocidade);
+                    if (mesmo && corpo && !achado->second.jaParado) corpo->SetVelocity(achado->second.velocidade);
                     continue;
                 }
                 if (!mesmo) {
                     // Novo, ou o pool o reciclou no mesmo endereco: congela onde esta agora.
-                    const Congelado novo{p->GetPosition(), corpo ? corpo->GetVelocity() : Vector2::Zero, p->TempoDeVida(), t};
+                    const Vector2 velocidade = corpo ? corpo->GetVelocity() : Vector2::Zero;
+                    const Congelado novo{p->GetPosition(), velocidade, p->TempoDeVida(), t,
+                                         campo.EmDupla() && velocidade.LengthSq() <= 0.0f};
                     achado = mCongelados.insert_or_assign(p, novo).first;
                 }
                 p->SetPosition(achado->second.posicao);
-                if (corpo) corpo->SetVelocity(Vector2::Zero);
+                if (corpo && !achado->second.jaParado) corpo->SetVelocity(Vector2::Zero);
             }
             if (!agindo) mCongelados.clear();
         }
@@ -112,10 +114,10 @@ namespace {
                 for (const auto& [tiro, c] : mCongelados) {
                     for (const float lado : {-1.0f, 1.0f}) {
                         const float x = c.posicao.x + lado * kColchete;
-                        l.Acrescentar(Vector2(x, c.posicao.y - kColchete), Vector2(x, c.posicao.y + kColchete), Campo::Cor(170));
+                        l.Acrescentar(Vector2(x, c.posicao.y - kColchete), Vector2(x, c.posicao.y + kColchete), campo.Cor(170));
                         for (const float ponta : {-kColchete, kColchete}) {
                             l.Acrescentar(Vector2(x, c.posicao.y + ponta), Vector2(x - lado * kBraco, c.posicao.y + ponta),
-                                          Campo::Cor(170));
+                                          campo.Cor(170));
                         }
                     }
                 }
@@ -126,7 +128,7 @@ namespace {
             if (t < proxima - kAntes) return;
             const float u = std::clamp((proxima - t) / kAntes, 0.0f, 1.0f);
             OndaQuadrada(l, f.x + 8.0f, f.x + f.w - 8.0f, y, kMeioPeriodo, kAlturaDaOnda * u, t * kRapidezDaOnda,
-                         ComAlfa(Campo::Cor(), 0.5f + 0.4f * (1.0f - u)));
+                         ComAlfa(campo.Cor(), 0.5f + 0.4f * (1.0f - u)));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
@@ -146,6 +148,9 @@ namespace {
             Vector2 velocidade;
             float idade = 0.0f;
             float desde = 0.0f;
+            /// Na dupla, o HLT do outro aluno pode ja ter parado este tiro: a velocidade dele agora e um zero
+            /// que nao e dele, e quem a devolve e quem a guardou. Este so segura a posicao.
+            bool jaParado = false;
         };
         /// Pelo endereco do tiro, so para achar (a ordem do mapa nunca decide nada).
         std::unordered_map<const BossProjectile*, Congelado> mCongelados;

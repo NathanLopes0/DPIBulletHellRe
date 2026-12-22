@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -39,6 +40,10 @@ namespace Agravantes {
     /// (Projetil), derrubavel um em cada kDerrubavelACada. Devolve o tiro; sem chefe ou sem fabrica, nulo.
     BossProjectile* Lancar(Battle& batalha, Vector2 onde, Vector2 velocidade, int& contagem, Id id);
 
+    /// A posicao, em 'alunos', do aluno da vez 'vez': na dupla (S11), o que mira em alguem vai um aluno de
+    /// cada vez. Quem nao esta em campo passa a vez.
+    std::size_t AlunoDaVez(const std::vector<Player*>& alunos, int vez);
+
     /// Os tiros que um agravante soltou e ainda segue: pelo endereco e pela idade, porque o pool reusa o
     /// endereco com um tiro mais novo.
     class Seguidos {
@@ -52,14 +57,14 @@ namespace Agravantes {
         std::unordered_map<const BossProjectile*, float> mIdades;
     };
 
-    std::unique_ptr<Agravante> CriarMapaDeCalor(int nivel);
-    std::unique_ptr<Agravante> CriarOverfitting(int nivel);
+    std::unique_ptr<Agravante> CriarMapaDeCalor(int nivel, std::vector<Player*> alunos);
+    std::unique_ptr<Agravante> CriarOverfitting(int nivel, std::vector<Player*> alunos);
     std::unique_ptr<Agravante> CriarDeadlock(int nivel);
     std::unique_ptr<Agravante> CriarPaginacao(int nivel);
     std::unique_ptr<Agravante> CriarConvolucao(int nivel);
     std::unique_ptr<Agravante> CriarLacoInfinito(int nivel);
     std::unique_ptr<Agravante> CriarVazamento(int nivel);
-    std::unique_ptr<Agravante> CriarMutacao(int nivel);
+    std::unique_ptr<Agravante> CriarMutacao(int nivel, std::vector<Player*> alunos);
     std::unique_ptr<Agravante> CriarScopeCreep(int nivel);
     std::unique_ptr<Agravante> CriarRecursao(int nivel);
     std::unique_ptr<Agravante> CriarFita(int nivel);

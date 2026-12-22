@@ -47,6 +47,15 @@ namespace Agravantes {
         return tiro;
     }
 
+    std::size_t AlunoDaVez(const std::vector<Player*>& alunos, const int vez) {
+        const std::size_t n = alunos.size();
+        for (std::size_t k = 0; k < n; ++k) {
+            const std::size_t quem = (static_cast<std::size_t>(vez) + k) % n;
+            if (alunos[quem] && alunos[quem]->GetState() == ActorState::Active) return quem;
+        }
+        return 0;
+    }
+
     void Seguidos::Seguir(BossProjectile* tiro) {
         if (tiro) mIdades[tiro] = tiro->TempoDeVida();
     }
@@ -65,14 +74,14 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, const std::vector<Player*>& 
                                    const int nivel)
     : mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, *alunos.front(), kOrdem)) {
     switch (id) {
-        case Agravantes::Id::MapaDeCalor: mAgravante = Agravantes::CriarMapaDeCalor(nivel); break;
-        case Agravantes::Id::Overfitting: mAgravante = Agravantes::CriarOverfitting(nivel); break;
+        case Agravantes::Id::MapaDeCalor: mAgravante = Agravantes::CriarMapaDeCalor(nivel, alunos); break;
+        case Agravantes::Id::Overfitting: mAgravante = Agravantes::CriarOverfitting(nivel, alunos); break;
         case Agravantes::Id::Deadlock:    mAgravante = Agravantes::CriarDeadlock(nivel); break;
         case Agravantes::Id::Paginacao:   mAgravante = Agravantes::CriarPaginacao(nivel); break;
         case Agravantes::Id::Convolucao:  mAgravante = Agravantes::CriarConvolucao(nivel); break;
         case Agravantes::Id::LacoInfinito: mAgravante = Agravantes::CriarLacoInfinito(nivel); break;
         case Agravantes::Id::Vazamento:   mAgravante = Agravantes::CriarVazamento(nivel); break;
-        case Agravantes::Id::Mutacao:     mAgravante = Agravantes::CriarMutacao(nivel); break;
+        case Agravantes::Id::Mutacao:     mAgravante = Agravantes::CriarMutacao(nivel, alunos); break;
         case Agravantes::Id::ScopeCreep:  mAgravante = Agravantes::CriarScopeCreep(nivel); break;
         case Agravantes::Id::Recursao:    mAgravante = Agravantes::CriarRecursao(nivel); break;
         case Agravantes::Id::Fita:        mAgravante = Agravantes::CriarFita(nivel); break;

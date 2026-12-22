@@ -1,7 +1,7 @@
 //
 // A mutacao (INF 491, a Sabrina) como agravante: de tempos em tempos, alguns tiros do chefe ja no ar mudam
 // de tipo - ficam maiores, mais rapidos, ou se dividem em dois -, como individuos de um algoritmo genetico.
-// So mudam os que estao longe do aluno, e cada tiro muda uma vez so.
+// So mudam os que estao longe dos alunos, e cada tiro muda uma vez so.
 //
 
 #include "AgravanteEmCampo.h"
@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "../Battle.h"
@@ -35,7 +36,8 @@ namespace {
 
     class MutacaoEmCampo final : public Agravante {
     public:
-        explicit MutacaoEmCampo(const int nivel) : mNivel(Nivel(nivel)) {}
+        MutacaoEmCampo(const int nivel, std::vector<Player*> alunos)
+            : mNivel(Nivel(nivel)), mAlunos(std::move(alunos)) {}
 
         void Atualizar(PoderesDoAluno::Campo& campo, const float /*deltaTime*/) override {
             const float agora = campo.Relogio();
@@ -53,7 +55,6 @@ namespace {
             if (agora < M::Periodo(mNivel) * static_cast<float>(mVez + 1)) return;
             const int vez = mVez++;
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
-            const Vector2 aluno = campo.aluno.GetPosition();
             std::vector<BossProjectile*> candidatos;
             for (BossProjectile* tiro : soltos) {
                 const auto* corpo = tiro->GetComponent<RigidBodyComponent>();
@@ -61,7 +62,9 @@ namespace {
                 if (mMudaram.count(tiro) > 0 || !corpo || corpo->GetVelocity().Length() < kAndando) continue;
                 const Vector2 p = tiro->GetPosition();
                 if (p.x < f.x || p.x > f.x + f.w || p.y < f.y || p.y > f.y + f.h) continue;
-                if ((p - aluno).Length() < M::kLonge) continue;
+                // Longe dos alunos: ninguem leva um tiro que mudou em cima dele.
+                const auto perto = [p](const Player* aluno) { return (p - aluno->GetPosition()).Length() < M::kLonge; };
+                if (std::any_of(mAlunos.begin(), mAlunos.end(), perto)) continue;
                 candidatos.push_back(tiro);
             }
             const std::vector<int> escolhidos = M::Escolher(static_cast<int>(candidatos.size()), M::Quantos(mNivel));
@@ -114,6 +117,7 @@ namespace {
         };
 
         int mNivel;
+        std::vector<Player*> mAlunos;
         int mVez = 0;
         int mContagem = 0;
         std::unordered_map<const BossProjectile*, float> mMudaram;
@@ -121,5 +125,7 @@ namespace {
     };
 }
 
-    std::unique_ptr<Agravante> CriarMutacao(const int nivel) { return std::make_unique<MutacaoEmCampo>(nivel); }
+    std::unique_ptr<Agravante> CriarMutacao(const int nivel, std::vector<Player*> alunos) {
+        return std::make_unique<MutacaoEmCampo>(nivel, std::move(alunos));
+    }
 }

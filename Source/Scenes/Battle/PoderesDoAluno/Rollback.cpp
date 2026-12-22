@@ -41,7 +41,7 @@ namespace {
                 if (!mAberta) Abrir(campo);
             }
             if (mAberta && !kRitmo.Agindo(t)) {
-                campo.batalha.DeixarPendencia(nullptr);
+                campo.batalha.DeixarPendencia(nullptr, this);
                 Fechar(campo);
             }
         }
@@ -52,7 +52,7 @@ namespace {
             if (mAberta) {
                 // O bloco aberto: a moldura tracejada, andando, que encolhe ate o fim da transacao.
                 const float meia = kMeiaMoldura * (0.6f + 0.4f * Resta(Agora()));
-                const SDL_Color cor = Campo::Cor(230);
+                const SDL_Color cor = campo.Cor(230);
                 const float fase = std::fmod(Agora() * 40.0f, 2.0f * kTraco);
                 for (float d = -meia - fase; d < meia; d += 2.0f * kTraco) {
                     const float a = std::max(-meia, d);
@@ -66,8 +66,8 @@ namespace {
                 for (const float x : {-1.0f, 1.0f}) {
                     for (const float y : {-1.0f, 1.0f}) {
                         const Vector2 canto = c + Vector2(x * meia, y * meia);
-                        Grossa(l, canto, canto - Vector2(x * kBraco, 0.0f), kGrossura, Campo::Cor());
-                        Grossa(l, canto, canto - Vector2(0.0f, y * kBraco), kGrossura, Campo::Cor());
+                        Grossa(l, canto, canto - Vector2(x * kBraco, 0.0f), kGrossura, campo.Cor());
+                        Grossa(l, canto, canto - Vector2(0.0f, y * kBraco), kGrossura, campo.Cor());
                     }
                 }
             }
@@ -96,8 +96,8 @@ namespace {
         void Abrir(Campo& campo) {
             mMarca = campo.batalha.MarcarNota();
             mAberta = true;
-            campo.batalha.DeixarPendencia([this, &campo] { Fechar(campo); });
-            mCarimbo.Bater("BEGIN", campo.Centro() + Vector2(0.0f, -kMeiaMoldura - 16.0f), Campo::Cor());
+            campo.batalha.DeixarPendencia([this, &campo] { Fechar(campo); }, this);
+            mCarimbo.Bater("BEGIN", campo.Centro() + Vector2(0.0f, -kMeiaMoldura - 16.0f), campo.Cor());
         }
 
         /// O fim: ROLLBACK se a nota caiu, COMMIT se nao.
@@ -106,7 +106,7 @@ namespace {
             mAberta = false;
             const bool voltou = campo.batalha.DesfazerNota(mMarca);
             mCarimbo.Bater(voltou ? "ROLLBACK" : "COMMIT", campo.Centro() + Vector2(0.0f, -kMeiaMoldura - 16.0f),
-                           voltou ? kVerde : Campo::Cor());
+                           voltou ? kVerde : campo.Cor());
             if (!voltou) return;
             mVolta = 0.0f;
             campo.Tocar("destrancou.wav");

@@ -75,7 +75,7 @@ namespace {
             mAneis.push_back({saida, 0.0f});
             mAneis.push_back({chegada, 0.0f});
             const float xDoCarimbo = std::clamp(chegada.x, f.x + kMargemDoCarimbo, f.x + f.w - kMargemDoCarimbo);
-            mCarimbo.Bater("(i + 1) % n", Vector2(xDoCarimbo, chegada.y - 44.0f), Campo::Cor());
+            mCarimbo.Bater("(i + 1) % n", Vector2(xDoCarimbo, chegada.y - 44.0f), campo.Cor());
         }
 
         void Desenhar(Campo& campo) override {
@@ -85,7 +85,7 @@ namespace {
                 const Hud::Caixa area = campo.DentroDaMoldura();
                 const float fim = kRitmo.Comeco(kRitmo.Vezes(t) - 1) + kRitmo.duracao;
                 const float alfa = std::clamp((fim - t) / kApagando, 0.0f, 1.0f);
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 0.3f + 0.6f * alfa);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 0.3f + 0.6f * alfa);
                 const float periodo = kTraco + kVaoDoTraco;
                 const float fase = std::fmod(t * kAndamento, periodo);
                 const float x0 = area.esquerda + kDaMoldura;
@@ -113,7 +113,7 @@ namespace {
                 }
             }
             // A saida e a chegada: um clarao em cada uma.
-            for (const Anel& a : mAneis) Clarao(l, a.onde, kClarao, a.idade / kVidaDaVolta, Campo::Cor());
+            for (const Anel& a : mAneis) Clarao(l, a.onde, kClarao, a.idade / kVidaDaVolta, campo.Cor());
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

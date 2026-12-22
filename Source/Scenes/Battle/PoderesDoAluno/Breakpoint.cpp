@@ -44,7 +44,7 @@ namespace {
     class Breakpoint final : public Poder {
     public:
         explicit Breakpoint(Campo& campo) : mCarimbo(campo), mLinha(campo.Texto(17, 140)) {
-            mLinha->SetColor(ParaVector3(Campo::Cor()));
+            mLinha->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override { mCarimbo.Andar(deltaTime); }
@@ -86,7 +86,7 @@ namespace {
             mUltimo = t;
             mLinhaAtual = Linha(mVez++);
             Agiu();
-            mCarimbo.Bater("break", CentroDe(*alvo) + Vector2(0.0f, -26.0f), Campo::Cor());
+            mCarimbo.Bater("break", CentroDe(*alvo) + Vector2(0.0f, -26.0f), campo.Cor());
             campo.Tocar("toque.wav", 35);
         }
 
@@ -103,12 +103,12 @@ namespace {
             const Vector2 ponto = c - Vector2(kMargem, 0.0f);
             const Vector2 de(ponto.x, c.y - kMeiaLinha);
             const Vector2 ate(c.x + kLinhaAte, c.y + kMeiaLinha);
-            l.Preencher(de, ate, Campo::Cor(50));
-            l.Acrescentar(de, Vector2(ate.x, de.y), Campo::Cor(120));
-            l.Acrescentar(Vector2(de.x, ate.y), ate, Campo::Cor(120));
-            l.Clarear(ponto, 26.0f, Campo::Cor(static_cast<Uint8>(100.0f + 50.0f * std::sin(campo.Relogio() * kPulso))));
-            Disco(l, ponto, kRaioDoPonto, Campo::Cor());
-            Circulo(l, ponto, kRaioDoPonto, Campo::Cor(), 16);
+            l.Preencher(de, ate, campo.Cor(50));
+            l.Acrescentar(de, Vector2(ate.x, de.y), campo.Cor(120));
+            l.Acrescentar(Vector2(de.x, ate.y), ate, campo.Cor(120));
+            l.Clarear(ponto, 26.0f, campo.Cor(static_cast<Uint8>(100.0f + 50.0f * std::sin(campo.Relogio() * kPulso))));
+            Disco(l, ponto, kRaioDoPonto, campo.Cor());
+            Circulo(l, ponto, kRaioDoPonto, campo.Cor(), 16);
             const std::string texto = "‖ linha " + std::to_string(mLinhaAtual);
             if (texto != mEscrito) {
                 mEscrito = texto;

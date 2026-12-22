@@ -34,7 +34,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 mAgindo = true;
-                mCarimbo.Bater("CREATE INDEX", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+                mCarimbo.Bater("CREATE INDEX", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
             }
             if (!mAgindo) return;
             const float fim = kRitmo.Comeco(mVezes - 1) + kRitmo.duracao;
@@ -63,7 +63,7 @@ namespace {
                 const float x1 = x + kEntreFolhas - 11.0f;
                 if (x0 < f.x || x1 > f.x + f.w) continue;
                 const float alfa = 1.0f - 0.22f * static_cast<float>(std::abs(k));
-                const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
+                const SDL_Color cor = ComAlfa(campo.Cor(), alfa);
                 // A folha com duas chaves, e o ponteiro para a proxima.
                 Retangulo(l, Vector2(x0, y), Vector2(x1, y + kAlturaDaFolha), cor);
                 l.Acrescentar(Vector2((x0 + x1) / 2.0f, y), Vector2((x0 + x1) / 2.0f, y + kAlturaDaFolha), cor);

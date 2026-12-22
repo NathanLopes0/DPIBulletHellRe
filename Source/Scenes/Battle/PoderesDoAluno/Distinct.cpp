@@ -50,7 +50,7 @@ namespace {
                 campo.batalha.Faiscar(onde[par.sai], Hud::Faisca::Dissolvido);
                 mDesfeitos.push_back({onde[par.fica], onde[par.sai], 0.0f});
             }
-            mCarimbo.Bater("DISTINCT", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+            mCarimbo.Bater("DISTINCT", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
         }
 
         void Desenhar(Campo& campo) override {
@@ -58,7 +58,7 @@ namespace {
             // O par desfeito: a linha do que fica, no anel, ao que saiu, no X.
             for (const Desfeito& d : mDesfeitos) {
                 const float u = d.idade / kRitmo.duracao;
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - u * u);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - u * u);
                 Grossa(l, d.fica, d.sai, 2.5f, cor);
                 Circulo(l, d.fica, kAnel, cor, 14);
                 Clarao(l, d.sai, kClarao, u, cor);

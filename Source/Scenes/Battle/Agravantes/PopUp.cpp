@@ -49,7 +49,8 @@ namespace {
 
             if (agora < P::Periodo(mNivel) * static_cast<float>(mVez + 1)) return;
             const int quantas = P::Janelas(mNivel);
-            const float aluno = AlunoDaVez(campo, mVez++);
+            // Em cima do aluno da vez.
+            const float aluno = mAlunos[AlunoDaVez(mAlunos, mVez++)]->GetPosition().x;
             for (int k = 0; k < quantas; ++k) {
                 Janela j;
                 j.centro = Vector2(P::Onde(k, quantas, aluno, f.x, f.x + f.w), f.y + kDoAlto + kMeia);
@@ -88,16 +89,6 @@ namespace {
             BossProjectile* fechar = nullptr;
             std::vector<BossProjectile*> tiros;
         };
-
-        /// O x do aluno em cima de quem a janela da vez 'vez' se abre: na dupla, um de cada vez.
-        [[nodiscard]] float AlunoDaVez(const PoderesDoAluno::Campo& campo, const int vez) const {
-            const std::size_t n = mAlunos.size();
-            for (std::size_t k = 0; k < n; ++k) {
-                const Player* aluno = mAlunos[(static_cast<std::size_t>(vez) + k) % n];
-                if (aluno && aluno->GetState() == ActorState::Active) return aluno->GetPosition().x;
-            }
-            return campo.Centro().x;
-        }
 
         /// Onde fica o tiro da celula 'c', em relacao ao centro da janela.
         static Vector2 Lugar(const int c) {

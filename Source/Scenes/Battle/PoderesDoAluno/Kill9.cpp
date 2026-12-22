@@ -59,7 +59,7 @@ namespace {
             mX = X{onde, campo.Centro(), 0.0f};
             mUltima = t;
             Agiu();
-            mCarimbo.Bater("kill -9", onde + Vector2(0.0f, -26.0f), Campo::Cor());
+            mCarimbo.Bater("kill -9", onde + Vector2(0.0f, -26.0f), campo.Cor());
             campo.Tocar("toque.wav", 40);
         }
 
@@ -72,12 +72,12 @@ namespace {
             if (mX->idade < kVidaDoSinal) {
                 const float v = mX->idade / kVidaDoSinal;
                 const Vector2 ao = c - mX->de;
-                Grossa(l, mX->de + ao * (v * v), c, kGrossura, ComAlfa(Campo::Cor(), 1.0f - 0.5f * v));
+                Grossa(l, mX->de + ao * (v * v), c, kGrossura, ComAlfa(campo.Cor(), 1.0f - 0.5f * v));
             }
-            Clarao(l, c, kClarao, u, Campo::Cor());
+            Clarao(l, c, kClarao, u, campo.Cor());
             // A mira fecha no tiro, e o X fica onde ele sumiu.
             const float r = kMira * (1.6f - 0.6f * std::min(1.0f, u * 3.0f));
-            const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - u * u);
+            const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - u * u);
             Circulo(l, c, r, cor, 18);
             for (const Vector2& d : {Vector2(1.0f, 0.0f), Vector2(-1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(0.0f, -1.0f)}) {
                 Grossa(l, c + d * (r - 5.0f), c + d * (r + 6.0f), kGrossura, cor);

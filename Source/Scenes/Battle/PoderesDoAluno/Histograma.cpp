@@ -57,15 +57,15 @@ namespace {
                 const float x1 = f.x + largura * static_cast<float>(c + 1) - kFolga;
                 const float h = maior > 0 ? kAlturaMaxima * static_cast<float>(n) / static_cast<float>(maior) : 0.0f;
                 const bool cortada = mCortada && *mCortada == c;
-                if (h > 0.0f) l.Preencher(Vector2(x0, pe - h), Vector2(x1, pe), Campo::Cor(cortada ? 150 : 50));
-                Retangulo(l, Vector2(x0, pe - std::max(h, 1.0f)), Vector2(x1, pe), Campo::Cor(cortada ? 255 : 120));
+                if (h > 0.0f) l.Preencher(Vector2(x0, pe - h), Vector2(x1, pe), campo.Cor(cortada ? 150 : 50));
+                Retangulo(l, Vector2(x0, pe - std::max(h, 1.0f)), Vector2(x1, pe), campo.Cor(cortada ? 255 : 120));
             }
             // A coluna cortada, riscada de cima a baixo.
             if (mCortada) {
                 const float meio = f.x + largura * (static_cast<float>(*mCortada) + 0.5f);
-                l.Acrescentar(Vector2(meio, f.y), Vector2(meio, f.y + f.h), Campo::Cor(200));
-                l.Acrescentar(Vector2(meio - largura / 2.0f, f.y), Vector2(meio - largura / 2.0f, f.y + f.h), Campo::Cor(70));
-                l.Acrescentar(Vector2(meio + largura / 2.0f, f.y), Vector2(meio + largura / 2.0f, f.y + f.h), Campo::Cor(70));
+                l.Acrescentar(Vector2(meio, f.y), Vector2(meio, f.y + f.h), campo.Cor(200));
+                l.Acrescentar(Vector2(meio - largura / 2.0f, f.y), Vector2(meio - largura / 2.0f, f.y + f.h), campo.Cor(70));
+                l.Acrescentar(Vector2(meio + largura / 2.0f, f.y), Vector2(meio + largura / 2.0f, f.y + f.h), campo.Cor(70));
             }
         }
 
@@ -94,7 +94,7 @@ namespace {
             }
             const float largura = f.w / static_cast<float>(kColunas);
             mCarimbo.Bater("max", Vector2(f.x + largura * (static_cast<float>(*mCortada) + 0.5f), f.y + f.h - 84.0f),
-                           Campo::Cor());
+                           campo.Cor());
             campo.Tocar("toque.wav", 40);
         }
 

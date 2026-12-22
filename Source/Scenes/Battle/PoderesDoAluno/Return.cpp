@@ -47,7 +47,7 @@ namespace {
             : mCarimbo(campo), mRotulo(campo.Texto(13, 90)), mRotuloDoRetorno(campo.Texto(13, 90)) {
             mRotulo->SetText("f(x)");
             mRotulo->SetColor(ParaVector3(kBranco));
-            mRotuloDoRetorno->SetColor(ParaVector3(Campo::Cor()));
+            mRotuloDoRetorno->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -125,7 +125,7 @@ namespace {
                 const float sobra = Sobra(campo);
                 const bool pisca = sobra < 1.0f && std::fmod(sobra, 0.25f) < 0.12f;
                 if (!pisca) {
-                    Cartao(l, mRetorno->onde, Campo::Cor(), 1.6f);
+                    Cartao(l, mRetorno->onde, campo.Cor(), 1.6f);
                     Escrever("return " + std::to_string(mRetorno->seguidas), mRetorno->onde + Vector2(0.0f, -1.0f));
                     doRetorno = true;
                 }
@@ -216,7 +216,7 @@ namespace {
             // Pego: { } em volta do aluno, e a chamada de novo, mais rapida.
             const int seguidas = mRetorno->seguidas + 1;
             mRetorno.reset();
-            mCarimbo.Bater("{ f(x) }", campo.Centro() + Vector2(0.0f, -48.0f), Campo::Cor());
+            mCarimbo.Bater("{ f(x) }", campo.Centro() + Vector2(0.0f, -48.0f), campo.Cor());
             campo.Tocar("toque.wav", 40);
             Chamar(campo, seguidas);
         }

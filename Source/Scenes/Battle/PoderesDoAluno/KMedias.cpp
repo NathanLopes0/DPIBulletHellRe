@@ -36,9 +36,9 @@ namespace {
     }
 
     /// O alfa de cada grupo: o mesmo tom (a cor do aluno), tres forcas.
-    SDL_Color CorDoGrupo(const int g, const float alfa) {
+    SDL_Color CorDoGrupo(const Campo& campo, const int g, const float alfa) {
         static constexpr float kForca[kGrupos] = {1.0f, 0.75f, 0.5f};
-        return ComAlfa(Campo::Cor(), alfa * kForca[g % kGrupos]);
+        return ComAlfa(campo.Cor(), alfa * kForca[g % kGrupos]);
     }
 
     class KMedias final : public Poder {
@@ -63,12 +63,12 @@ namespace {
             for (const Ligacao& c : mLigacoes) {
                 if (u >= 1.0f) break;
                 const Vector2 de = c.de + (c.centro - c.de) * u;
-                Grossa(l, de, c.centro, kTraco, CorDoGrupo(c.grupo, 1.0f - 0.5f * u));
+                Grossa(l, de, c.centro, kTraco, CorDoGrupo(campo, c.grupo, 1.0f - 0.5f * u));
             }
             // Os centroides, cada um com o simbolo do grupo: o losango, o quadrado e o triangulo.
             for (std::size_t g = 0; g < mCentros.size(); ++g) {
                 const Vector2 c = mCentros[g];
-                const SDL_Color cor = ComAlfa(Campo::Cor(), some);
+                const SDL_Color cor = ComAlfa(campo.Cor(), some);
                 Clarao(l, c, kClarao, desde / kVidaDoDesenho, cor);
                 std::vector<Vector2> cantos;
                 switch (g % kGrupos) {
@@ -142,7 +142,7 @@ namespace {
                     tiros[fica]->SetPosition(tiros[fica]->GetPosition() + (centro - pontos[fica]));
                 }
             }
-            mCarimbo.Bater("k = 3", aluno + Vector2(0.0f, -60.0f), Campo::Cor());
+            mCarimbo.Bater("k = 3", aluno + Vector2(0.0f, -60.0f), campo.Cor());
             campo.Tocar("toque.wav", 40);
         }
 

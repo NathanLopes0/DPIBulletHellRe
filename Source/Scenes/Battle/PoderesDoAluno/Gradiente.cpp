@@ -54,7 +54,7 @@ namespace {
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
                 mVezes = vezes;
-                mCarimbo.Bater("gradiente", campo.Centro() + Vector2(0.0f, -54.0f), Campo::Cor());
+                mCarimbo.Bater("gradiente", campo.Centro() + Vector2(0.0f, -54.0f), campo.Cor());
             }
             // Na vez, os tiros soltos perto do aluno viram o relevo, e a descida sai dele. So os de
             // dentro do campo: o que ja saiu por baixo nao acerta mais, e nao se ve.
@@ -89,7 +89,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             // O rastro da descida: setas pequenas, apagando.
             for (const Setinhas& s : mRastro) {
-                Setinha(l, s.onde, s.rumo, 8.0f, ComAlfa(Campo::Cor(), 0.85f * (1.0f - s.idade / kVidaDoRastro)));
+                Setinha(l, s.onde, s.rumo, 8.0f, ComAlfa(campo.Cor(), 0.85f * (1.0f - s.idade / kVidaDoRastro)));
             }
             const float forca = std::min(1.0f, mSeta.Length());
             if (forca < 0.05f) return;
@@ -104,12 +104,12 @@ namespace {
             Grossa(l, b + Vector2(9.0f, -7.0f), b + Vector2(0.0f, 9.0f), 2.5f, branco);
             Grossa(l, b + Vector2(0.0f, 9.0f), b + Vector2(-9.0f, -7.0f), 2.5f, branco);
             // A seta da descida, saindo dele.
-            const SDL_Color cor = ComAlfa(Campo::Cor(), forca);
+            const SDL_Color cor = ComAlfa(campo.Cor(), forca);
             constexpr float kPonta = 15.0f;
             const Vector2 ponta = c + d * (62.0f + 28.0f * forca);
             Grossa(l, c + d * 46.0f, ponta - d * kPonta, 4.0f, cor);
             PontaDeSeta(l, ponta, d, kPonta, cor);
-            l.Clarear(ponta - d * 0.5f * kPonta, 24.0f, ComAlfa(Campo::Cor(), 0.5f * forca));
+            l.Clarear(ponta - d * 0.5f * kPonta, 24.0f, ComAlfa(campo.Cor(), 0.5f * forca));
 
             // Tres curvas de nivel do lado dos tiros: arcos em volta de um morro atras do aluno, a mais
             // perto dele mais forte.
@@ -117,7 +117,7 @@ namespace {
             for (int k = 0; k < 3; ++k) {
                 const float raio = kPrimeiraCurva + 16.0f * static_cast<float>(k);
                 const float abertura = 0.5f - 0.06f * static_cast<float>(k);
-                const SDL_Color nivel = ComAlfa(Campo::Cor(), forca * (0.3f + 0.2f * static_cast<float>(k)));
+                const SDL_Color nivel = ComAlfa(campo.Cor(), forca * (0.3f + 0.2f * static_cast<float>(k)));
                 Vector2 antes = morro + Girado(d, -abertura) * raio;
                 for (int s = 1; s <= 8; ++s) {
                     const Vector2 p = morro + Girado(d, -abertura + 2.0f * abertura * static_cast<float>(s) / 8.0f) * raio;

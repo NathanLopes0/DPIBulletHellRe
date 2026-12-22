@@ -31,7 +31,7 @@ namespace {
     public:
         explicit Limit(Campo& campo) : mCarimbo(campo), mPlaca(campo.Texto(20, 130)) {
             mPlaca->SetText("LIMIT " + std::to_string(kLimite));
-            mPlaca->SetColor(ParaVector3(Campo::Cor()));
+            mPlaca->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -45,7 +45,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 mComecando = true;
-                mCarimbo.Bater("LIMIT " + std::to_string(kLimite), campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+                mCarimbo.Bater("LIMIT " + std::to_string(kLimite), campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
             }
             if (!kRitmo.Agindo(t)) mIdades.clear();
         }
@@ -82,7 +82,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Barrado& b : mBarrados) {
                 const float u = b.idade / kVidaDoX;
-                Clarao(l, b.onde, kClarao, u, Campo::Cor());
+                Clarao(l, b.onde, kClarao, u, campo.Cor());
                 Xis(l, b.onde, kXis, ComAlfa(kBranco, 1.0f - u * u));
             }
             // A placa embaixo do professor enquanto vale.
@@ -95,15 +95,15 @@ namespace {
             const float raio = colisor ? colisor->GetRadius() : 40.0f;
             const Vector2 placa = centro + Vector2(0.0f, raio + 24.0f);
             mPlaca->GetOwner()->SetPosition(placa + Vector2(0.0f, 3.0f));
-            l.Preencher(placa - kPlaca, placa + kPlaca, Campo::Cor(45));
-            Retangulo(l, placa - kPlaca, placa + kPlaca, Campo::Cor());
+            l.Preencher(placa - kPlaca, placa + kPlaca, campo.Cor(45));
+            Retangulo(l, placa - kPlaca, placa + kPlaca, campo.Cor());
             // Os que cabem: uma casa para cada um, cheia ate onde o campo esta.
             const int cheias = std::min(kLimite, static_cast<int>(mIdades.size()));
             const float casa = 2.0f * kPlaca.x / static_cast<float>(kLimite);
             const Vector2 fila = placa + Vector2(-kPlaca.x, kPlaca.y + 3.0f);
             for (int k = 0; k < kLimite; ++k) {
                 const Vector2 de = fila + Vector2(casa * static_cast<float>(k), 0.0f);
-                l.Preencher(de, de + Vector2(casa - 1.5f, 5.0f), Campo::Cor(k < cheias ? 230 : 60));
+                l.Preencher(de, de + Vector2(casa - 1.5f, 5.0f), campo.Cor(k < cheias ? 230 : 60));
             }
         }
 

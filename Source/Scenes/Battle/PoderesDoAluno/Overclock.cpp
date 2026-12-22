@@ -83,12 +83,12 @@ namespace {
                 const float x0 = std::max(c.x - 34.0f, area.x + 2.0f);
                 const float x1 = std::min(c.x + 34.0f, area.x + area.w - 2.0f);
                 const float u = (clock - kClockMinimo) / (kClockMaximo - kClockMinimo);
-                const SDL_Color cor = Campo::Cor(static_cast<Uint8>(70.0f + 170.0f * u));
+                const SDL_Color cor = campo.Cor(static_cast<Uint8>(70.0f + 170.0f * u));
                 OndaQuadrada(l, x0, x1, embaixo ? c.y + 30.0f : c.y - 36.0f, 34.0f / clock, 9.0f, t * 40.0f * clock, cor);
                 if (clock >= kMostradorDesde) {
                     mostrador = true;
                     mMostrador->SetText(std::to_string(static_cast<int>(std::floor(clock))) + " GHz");
-                    mMostrador->SetColor(ParaVector3(clock >= kClockMaximo - 1.0f ? kBranco : Campo::Cor()));
+                    mMostrador->SetColor(ParaVector3(clock >= kClockMaximo - 1.0f ? kBranco : campo.Cor()));
                     const Vector2 onde(std::clamp(c.x, area.x + 40.0f, area.x + area.w - 40.0f),
                                        embaixo ? c.y + 46.0f : c.y - 52.0f);
                     mMostrador->GetOwner()->SetPosition(onde);
@@ -111,7 +111,7 @@ namespace {
                 Vector2 lado(-d.y, d.x);
                 lado.Normalize();
                 const float sa = (i % 2 == 0) ? 5.0f : -5.0f;
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - b.idade / kVidaDoRastro);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - b.idade / kVidaDoRastro);
                 l.Acrescentar(a.onde + lado * sa, b.onde + lado * sa, cor);
                 l.Acrescentar(b.onde + lado * sa, b.onde - lado * sa, cor);
             }
