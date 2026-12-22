@@ -105,7 +105,7 @@ void EscolhaDaDificuldade::Load() {
         AddActor(std::move(faixa));
         Texto("MODO SEMESTRE", meio, yDaFaixa - 18.0f, 34, 600)->GetComponent<DrawTextComponent>()->SetColor(
             Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
-        Texto("Seis matérias seguidas, do Normal ao Difícil. Reprovar encerra o semestre.", meio,
+        Texto("Seis matérias: a primeira no Normal, as outras no Difícil. Reprovar encerra o semestre.", meio,
               yDaFaixa + 22.0f, 20, kLarguraDaFaixa - 40);
     }
 

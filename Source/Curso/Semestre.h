@@ -13,8 +13,8 @@
 #include "../Aluno/Progresso.h"
 #include "../Regras/Dificuldade.h"
 
-/// Seis materias seguidas, quase um roguelike: as tres primeiras para aquecer, as tres ultimas
-/// subindo rapido, e um aprendizado escolhido depois de cada aprovacao
+/// Seis materias seguidas, quase um roguelike: a primeira no Normal, para aquecer, e as outras no
+/// Dificil, cada vez mais dificeis, com um aprendizado escolhido depois de cada aprovacao
 /// (Documentacao/requisitos-semestre.md). Aqui mora o que e regra - quem abre o modo, as provas do
 /// semestre e o andamento dele -; quem joga, mostra e grava e o resto do jogo. Nao conhece Game,
 /// Scene nem SDL.
