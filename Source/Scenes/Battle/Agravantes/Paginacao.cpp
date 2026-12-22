@@ -5,8 +5,12 @@
 
 #include "AgravanteEmCampo.h"
 
+#include <string>
+
 #include "../Battle.h"
 #include "../PoderesDoAluno/Campo.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 
 namespace Agravantes {
@@ -37,7 +41,10 @@ namespace {
                 const float x = x0 + largura * (static_cast<float>(k) + 0.5f) / static_cast<float>(n);
                 // Um pouco desencontrados na altura, para nao virem como uma parede.
                 const float y = f.y + kDoAlto - 10.0f * static_cast<float>(k % 2);
-                Lancar(campo.batalha, Vector2(x, y), Vector2(0.0f, P::Rapidez(mNivel)), mContagem);
+                BossProjectile* tiro = Lancar(campo.batalha, Vector2(x, y), Vector2(0.0f, P::Rapidez(mNivel)),
+                                              mContagem, Id::Paginacao);
+                auto* anim = tiro ? tiro->GetComponent<DrawAnimatedComponent>() : nullptr;
+                if (anim) anim->SetAnimation("Pg" + std::to_string(mPagina));
             }
         }
 

@@ -20,15 +20,18 @@
 
 namespace Agravantes {
 
-    BossProjectile* Lancar(Battle& batalha, const Vector2 onde, const Vector2 velocidade, int& contagem) {
+    BossProjectile* Lancar(Battle& batalha, const Vector2 onde, const Vector2 velocidade, int& contagem,
+                           const Id id) {
         Boss* chefe = batalha.Chefe();
         ProjectileManager* gerente = batalha.GerenteDeProjeteis();
         if (!chefe || !gerente) return nullptr;
         std::vector<std::string> nomes = chefe->GetProjectileFactoryNames();
         if (nomes.empty()) return nullptr;
-        // O primeiro pelo nome: o mapa das fabricas nao tem ordem.
+        // Se o chefe nao tem o tipo, o primeiro pelo nome: o mapa das fabricas nao tem ordem.
         std::sort(nomes.begin(), nomes.end());
-        ProjectileFactory* fabrica = chefe->GetProjectileFactory(nomes.front());
+        const std::string tipo = Projetil(id);
+        const bool tem = std::binary_search(nomes.begin(), nomes.end(), tipo);
+        ProjectileFactory* fabrica = chefe->GetProjectileFactory(tem ? tipo : nomes.front());
         if (!fabrica) return nullptr;
         std::unique_ptr<Projectile> projetil = fabrica->Acquire(chefe->GetScene(), chefe);
         auto* tiro = dynamic_cast<BossProjectile*>(projetil.get());
@@ -43,10 +46,24 @@ namespace Agravantes {
         gerente->AddBossProjectiles(std::move(leva));
         return tiro;
     }
+
+    void Seguidos::Seguir(BossProjectile* tiro) {
+        if (tiro) mIdades[tiro] = tiro->TempoDeVida();
+    }
+
+    void Seguidos::Conferir(const std::vector<BossProjectile*>& soltos) {
+        std::unordered_map<const BossProjectile*, float> vivos;
+        for (const BossProjectile* tiro : soltos) {
+            const auto antes = mIdades.find(tiro);
+            if (antes != mIdades.end() && tiro->TempoDeVida() >= antes->second) vivos.emplace(tiro, tiro->TempoDeVida());
+        }
+        mIdades = std::move(vivos);
+    }
 }
 
-AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, Player& aluno, const Agravantes::Id id, const int nivel)
-    : mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)) {
+AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, const std::vector<Player*>& alunos, const Agravantes::Id id,
+                                   const int nivel)
+    : mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, *alunos.front(), kOrdem)) {
     switch (id) {
         case Agravantes::Id::MapaDeCalor: mAgravante = Agravantes::CriarMapaDeCalor(nivel); break;
         case Agravantes::Id::Overfitting: mAgravante = Agravantes::CriarOverfitting(nivel); break;
@@ -57,6 +74,10 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, Player& aluno, const Agravan
         case Agravantes::Id::Vazamento:   mAgravante = Agravantes::CriarVazamento(nivel); break;
         case Agravantes::Id::Mutacao:     mAgravante = Agravantes::CriarMutacao(nivel); break;
         case Agravantes::Id::ScopeCreep:  mAgravante = Agravantes::CriarScopeCreep(nivel); break;
+        case Agravantes::Id::Recursao:    mAgravante = Agravantes::CriarRecursao(nivel); break;
+        case Agravantes::Id::Fita:        mAgravante = Agravantes::CriarFita(nivel); break;
+        case Agravantes::Id::PopUp:       mAgravante = Agravantes::CriarPopUp(nivel, alunos); break;
+        case Agravantes::Id::Barramento:  mAgravante = Agravantes::CriarBarramento(nivel); break;
     }
 }
 

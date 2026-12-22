@@ -1,7 +1,7 @@
 //
 // As regras puras dos agravantes do semestre (requisitos-semestre.md, S7 e secao 5.4): a mecanica a mais
-// das tres ultimas etapas, uma por materia, com tres niveis - mais coisa, mais rapido, mais vezes. O lado
-// SDL esta em Scenes/Battle/Agravantes/.
+// da terceira etapa em diante, uma por materia, com tres niveis - mais coisa, mais rapido, mais vezes. O
+// lado SDL esta em Scenes/Battle/Agravantes/.
 //
 
 #pragma once
@@ -17,11 +17,18 @@
 namespace Agravantes {
 
     /// Os agravantes que ja existem, um por materia.
-    enum class Id { MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento, Mutacao, ScopeCreep };
+    enum class Id {
+        MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento, Mutacao, ScopeCreep,
+        Recursao, Fita, PopUp, Barramento
+    };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
     /// nivel.
     std::optional<Id> DaMateria(const std::string& codigo);
+
+    /// O tipo de projetil do chefe (o nome em projeteis.json) que o agravante solta. Vazio nos dois que so
+    /// mexem nos tiros do proprio chefe (o laco infinito e o vazamento).
+    std::string Projetil(Id id);
 
     /// O nivel (1 a 3) dentro do que existe: abaixo de 1, 1; acima de 3, 3.
     int Nivel(int nivel);
@@ -219,5 +226,85 @@ namespace Agravantes {
             std::vector<std::vector<Rajada>> mPorFase;
             std::vector<int> mProxima;
         };
+    }
+
+    // ---- A recursao (INF 332, o Arroyo): a chamada lenta se divide em duas menores, ate o caso base ----
+    namespace Recursao {
+        /// A cada tanto (s), por nivel, uma chamada cai do alto, a Rapidez (px/s). Passado kAteChamar (s),
+        /// ela vira duas menores, abertas para os lados, e cada uma de novo, Profundidade vezes. A chamada
+        /// derrubada antes de se dividir nao chama mais ninguem.
+        constexpr float kAteChamar = 1.5f;
+        float Periodo(int nivel);
+        float Rapidez(int nivel);
+        int Profundidade(int nivel);
+        /// Quantas vezes o tamanho do tiro tem a chamada que ja se dividiu 'divisoes' vezes: a raiz e a
+        /// maior, e o caso base tem o tamanho de sempre.
+        float Tamanho(int nivel, int divisoes);
+        /// Quanto (graus) cada uma das duas abre para o seu lado na divisao de numero 'divisao' (0, 1...): a
+        /// metade da anterior, para os casos base sairem em leque, sem um por cima do outro.
+        float Abertura(int divisao);
+        /// De onde a chamada da vez 'vez' (0, 1, 2...) cai: a fracao (0 a 1) da largura do campo.
+        float Coluna(int vez);
+    }
+
+    // ---- A fita (INF 331, o Vladimir): a cabeca le a fita no alto do campo, e cada 1 lido cai ----
+    namespace Fita {
+        /// Uma fita de kCasas casas atravessa o campo. A cada tanto (s), por nivel, ela aparece
+        /// escrita, com Uns casas em 1 e o resto em 0; kAntes (s) depois, a cabeca a le, uma casa a cada
+        /// kPorCasa (s), e o 1 lido solta um tiro, que cai a Rapidez (px/s).
+        constexpr int kCasas = 10;
+        constexpr float kAntes = 1.0f;
+        constexpr float kPorCasa = 0.25f;
+        /// Quanto (s) a fita fica no campo: o aviso, a leitura, e um pouco depois dela.
+        constexpr float kVida = kAntes + kPorCasa * static_cast<float>(kCasas) + 0.5f;
+        float Periodo(int nivel);
+        int Uns(int nivel);
+        float Rapidez(int nivel);
+        /// O que a fita da vez 'vez' (0, 1, 2...) tem em cada casa: se e 1. Muda a cada vez.
+        std::vector<bool> Escrita(int nivel, int vez);
+        /// Quantas casas a cabeca ja leu aos 't' s da fita, de 0 a kCasas.
+        int Lidas(float t);
+        /// A casa da leitura de numero 'leitura' (0 a kCasas - 1) na vez 'vez': numa vez, da esquerda para a
+        /// direita; na outra, de volta.
+        int Casa(int vez, int leitura);
+    }
+
+    // ---- O pop-up (INF 321, o Lucas): janelas se abrem em cima do aluno e descem ----
+    namespace PopUp {
+        /// A cada tanto (s), por nivel, Janelas janelas se abrem no alto do campo, a primeira na coluna do
+        /// aluno, e descem a Rapidez (px/s). Cada uma e uma moldura de kLado x kLado tiros, a kEspaco (px) um
+        /// do outro, com o meio vazio. O do canto de cima, a direita, e o "x": so ele e derrubavel, e
+        /// derruba-lo fecha a janela inteira.
+        constexpr int kLado = 3;
+        constexpr float kEspaco = 42.0f;
+        /// A janela aparece abrindo por tanto (s) antes de ter tiro.
+        constexpr float kAbre = 0.8f;
+        float Periodo(int nivel);
+        int Janelas(int nivel);
+        float Rapidez(int nivel);
+        /// As celulas da moldura (0 a kLado * kLado - 1, linha a linha), sem a do meio.
+        std::vector<int> Moldura();
+        /// A celula do "x".
+        constexpr int kFechar = kLado - 1;
+        /// O x do meio da janela 'k' (0, 1...) de 'quantas', com o aluno em 'aluno', no campo de 'esquerda' a
+        /// 'direita': a primeira em cima dele, as outras espalhadas pelo resto, todas inteiras no campo.
+        float Onde(int k, int quantas, float aluno, float esquerda, float direita);
+    }
+
+    // ---- O barramento (INF 250, o Ricardo): os bits descem as linhas no ritmo do clock ----
+    namespace Barramento {
+        /// O campo tem kLinhas linhas de dados, de cima a baixo. A cada tanto (s), por nivel, um byte entra
+        /// pelo alto: um tiro em cada linha que esta em 1, Uns por byte. Os bits so andam na subida do clock:
+        /// a cada Clock (s), descem kPasso (px) em kSubida (s), e esperam a proxima.
+        constexpr int kLinhas = 8;
+        constexpr float kSubida = 0.25f;
+        constexpr float kPasso = 56.0f;
+        float Periodo(int nivel);
+        float Clock(int nivel);
+        int Uns(int nivel);
+        /// As linhas em 1 (0 a kLinhas - 1, da esquerda para a direita) do byte da vez 'vez' (0, 1, 2...).
+        std::vector<int> Byte(int nivel, int vez);
+        /// Se aos 't' s da luta o clock esta na subida: e quando os bits andam.
+        bool Subindo(int nivel, float t);
     }
 }

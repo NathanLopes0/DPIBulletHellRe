@@ -858,8 +858,9 @@ do grupo: a mais fácil primeiro. A mesma semente dá sempre o mesmo semestre.
 > como não repetir, e isso é um problema de leitura, e não uma surpresa no meio do
 > semestre: a leitura confere que existe um sorteio que dá certo.
 
-O agravante ainda não faz nada: as mecânicas a mais das últimas etapas são um
-passo seguinte do modo, e até lá a etapa vale pelo nível.
+O agravante são os projéteis a mais da matéria da etapa
+(`requisitos-semestre.md`, S7 e 5.4), nos níveis 1 a 3. Uma matéria sem o dela
+(`Agravantes::DaMateria`) vale só pelo nível do chefe.
 
 ---
 

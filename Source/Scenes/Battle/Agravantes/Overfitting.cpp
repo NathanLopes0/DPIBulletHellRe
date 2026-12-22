@@ -43,7 +43,7 @@ namespace {
                 Vector2 rumo = p - de;
                 if (rumo.LengthSq() < 1.0f) rumo = Vector2(static_cast<float>(-parede), 0.0f);
                 rumo.Normalize();
-                Lancar(campo.batalha, de, rumo * O::Rapidez(mNivel), mContagem);
+                Lancar(campo.batalha, de, rumo * O::Rapidez(mNivel), mContagem, Id::Overfitting);
             }
         }
 

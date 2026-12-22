@@ -61,7 +61,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60 |
 | D2 | Quantas matérias | **Seis**: três de aquecimento e três que sobem rápido |
 | D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil, e sem agravante por enquanto (seção 4.5). Para serem sempre as mesmas, basta deixar três no grupo |
-| D4 | As três últimas | **Proposta**: uma de cada grupo — médias, difíceis e as optativas —, no Difícil, com agravante 1, 2 e 3. O nível e o agravante de cada etapa estão no arquivo |
+| D4 | As três últimas, e os extras | **Decidido** (22/12/2026): uma de cada grupo — médias, difíceis e as optativas —, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 2, 2 e 3) e fases extras (1, 1, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
 | D5 | Reprovar | **Proposta**: reprovar uma matéria encerra o semestre. A repescagem de cada prova (a fase final, entre 40 e 60) continua sendo a segunda chance |
 | D6 | A nota de cada matéria | **Proposta**: começa em 40, como sempre. A alternativa — a nota passar de uma prova para a outra, como vida — fica para depois da medição |
 | D7 | O resultado do semestre | **Proposta**: quantas foram aprovadas e o CR (a média das notas tiradas, a reprovada inclusive) |
@@ -234,10 +234,10 @@ Cada um entra com o teste do que é puro, a prévia da carta, a recarga na grade
 do canto (S8) e a medição de S10. Entram em levas, matéria por matéria
 (seção 4).
 
-### S7. Os agravantes — *feito no passo 13*
+### S7. Os agravantes — *feito no passo 13; os das fáceis na nova sequência (4.5)*
 
-As mecânicas a mais das três últimas etapas, uma por matéria, com níveis (1, 2
-e 3). Cada uma é uma camada por cima da prova de sempre: o chefe continua o
+As mecânicas a mais da terceira etapa em diante, uma por matéria, com níveis (1,
+2 e 3). Cada uma é uma camada por cima da prova de sempre: o chefe continua o
 mesmo, e o agravante põe mais coisa em campo — tiros lentos que fecham o espaço,
 regras que mudam o campo. Ganchos: o chefe (`Boss`, as fases em `fases.json`) e
 a batalha. A seção 5.4 tem a primeira lista. Feito uma matéria por vez; enquanto
@@ -246,15 +246,22 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 - **A estrutura** (passo 13): o `AgravanteEmCampo` é um ouvinte da batalha,
   como o dos aprendizados, que a `Battle` só cria no semestre, na etapa com
   agravante e na matéria que já tem o dela (`Agravantes::DaMateria`). Ele solta
-  os tiros lentos pela fábrica do próprio chefe (`Agravantes::Lancar`: o
-  primeiro tipo de projétil dele, pelo nome), e um em cada três é derrubável.
+  os tiros lentos pela fábrica do próprio chefe (`Agravantes::Lancar`), e um em
+  cada três é derrubável. O tipo de projétil é o que cada agravante pede em
+  `Agravantes::Projetil`: antes da #9 saía o primeiro do chefe pelo nome, e o
+  *deadlock* soltava cópias do Vitor inteiro. O agravante recebe todos os alunos
+  da luta: na dupla (S11), o pop-up já alterna entre os dois.
   As regras puras ficam em `Curso/Agravantes/`, e o lado SDL em
   `Scenes/Battle/Agravantes/`; o seletor do CI conta as duas pastas como do
   semestre.
-- **Os níveis**: o 1, o 2 e o 3 são as etapas 4, 5 e 6 (D4). Cada agravante
-  diz o que cresce de um nível para o outro: mais tiros, mais rápidos e mais
-  vezes.
-- **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425), o *deadlock* (INF 310), a paginação (INF 451), a convolução (INF 429), o laço infinito (INF 110), o vazamento de memória (INF 340), a mutação (INF 491) e o *scope creep* (INF 221): os nove da 5.4.
+- **Os níveis**: 1 na etapa 3, 2 nas etapas 4 e 5, e 3 na etapa 6 (D4). Cada
+  agravante diz o que cresce de um nível para o outro: mais tiros, mais rápidos e
+  mais vezes.
+- **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425), o *deadlock* (INF 310), a paginação (INF 451), a convolução (INF 429), o laço infinito (INF 110), o vazamento de memória (INF 340), a mutação (INF 491) e o *scope creep* (INF 221), no passo 13; a recursão (INF 332), a fita (INF 331), o *pop-up* (INF 321) e o barramento (INF 250), na nova sequência: os treze da 5.4.
+- **As duas sem agravante**: a INF 220 e a INF 213 são as mais fáceis do grupo
+  delas, e as três fáceis sorteadas se jogam na ordem do grupo; então nenhuma das
+  duas é a terceira prova. Um teste confere, em cem sementes, que toda prova com
+  agravante cai numa matéria que tem o dela.
 - **Sem mexer no compartilhado**: o laço infinito, o vazamento, a mutação e o
   *scope creep* mudam os tiros do próprio chefe, mas de fora, pelos tiros soltos
   do `Campo`: o `Boss`, os projéteis e o `ProjectileManager` não mudaram. Cada
@@ -636,14 +643,16 @@ outras cada vez mais difíceis, com projéteis extras e fases extras do professo
 da terceira em diante. Feita aos poucos:
 
 - **Os níveis** (issue #8, feito): só a primeira prova é no Normal (D3). Mudou só
-  o `semestre.json`. Os agravantes seguem os de antes: nenhum nas três primeiras,
-  e 1, 2 e 3 nas três últimas (D4).
-- **Os projéteis extras nas fáceis** (#9) e **as fases extras** (#10 a #12):
-  esperam a decisão de quanto cada prova ganha.
+  o `semestre.json`.
+- **Os projéteis extras** (issue #9, feito): da terceira prova em diante, os
+  agravantes nos níveis 1, 2, 2 e 3 (D4). As quatro fáceis que podem ser a
+  terceira ganharam o delas (5.4).
+- **As fases extras** (#10 a #12): o professor ganha uma fase a mais nas provas 3
+  e 4, e duas nas provas 5 e 6. Quantidades aprovadas pelo Nathan em 22/12/2026.
 - **A medição e a linha de base** (#13): por último, uma vez só. Até lá, as lutas
-  das etapas 2 e 3 dão diferentes das gravadas em
-  `Ferramentas/linha-de-base-semestre/`, que são do Normal, e as contas de P4 da
-  seção 7 também são da sequência antiga.
+  das etapas 2 a 6 dão diferentes das gravadas em
+  `Ferramentas/linha-de-base-semestre/`, que são da sequência antiga, como as
+  contas de P4 da seção 7.
 
 ## 5. O catálogo
 
@@ -1284,13 +1293,18 @@ Para trocar um poder que não der certo na medição.
 
 ### 5.4 Agravantes
 
-Para as matérias dos grupos de cima (seção 6). Cada um tem três níveis: mais
-coisa, mais rápido, mais tempo. Parte dos tiros lentos de cada agravante é
+Para as matérias que caem da terceira prova em diante (seção 6): as quatro
+últimas das fáceis e as dos grupos de cima. Cada um tem três níveis: mais coisa,
+mais rápido, mais tempo. Parte dos tiros lentos de cada agravante é
 derrubável (contorno vermelho): é nela que os aprendizados de tiro (a divisão e
 conquista, o `SELECT`, o CSS) mostram o que valem.
 
 | Matéria | Agravante | O que faz |
 |---|---|---|
+| INF 332 (Arroyo) | recursão | a chamada se divide em duas menores, até o caso base. *Feito*: a cada 7, 6 ou 5 s (nível 1, 2 ou 3), uma chamada cai do alto, a 70, 80 ou 90 px/s; a cada 1,5 s ela vira duas menores, abertas para os lados, e cada uma de novo, 2, 2 ou 3 vezes, até 4, 4 ou 8 casos base em leque. A árvore fica desenhada enquanto cresce, e quem derruba uma chamada antes da divisão corta o galho dali para baixo. O lugar da próxima acende 0,8 s antes |
+| INF 331 (Vladimir) | fita | a cabeça lê uma fita no alto do campo, e cada 1 lido cai. *Feito*: a cada 8, 7 ou 6 s, uma fita de 10 casas atravessa o campo, logo abaixo do quadro e da grade, com 4, 5 ou 6 delas em 1; 1 s depois, a cabeça a lê, uma casa a cada 0,25 s, numa vez da esquerda para a direita e na outra de volta, e cada 1 lido solta um tiro, a 70, 85 ou 100 px/s |
+| INF 321 (Lucas) | *pop-up* | janelas se abrem em cima do aluno e descem. *Feito*: a cada 8, 7,5 ou 6,5 s, 1, 2 ou 2 janelas se abrem no alto, a primeira na coluna do aluno, e descem a 65, 75 ou 90 px/s. Cada uma é uma moldura de 3 por 3 tiros, com o meio vazio; o do canto de cima, à direita, é o "x": só ele é derrubável, e derrubá-lo fecha a janela inteira |
+| INF 250 (Ricardo) | barramento | os bits descem as linhas de dados no ritmo do *clock*. *Feito*: o campo tem 8 linhas; a cada 6,5, 5,5 ou 4,5 s, um byte entra pelo alto, com um tiro em cada linha em 1 (3, 4 ou 5 delas). Os bits só andam na subida do *clock*: a cada 0,9, 0,8 ou 0,7 s, descem 56 px em 0,25 s e esperam a próxima. As linhas com bit acendem na subida |
 | INF 340 (Luizinho) | vazamento de memória | os tiros não somem: ficam boiando devagar, e a tela enche se ninguém os desfizer. *Feito*: dos tiros do chefe que saem do campo, um em cada 3, 2 ou 2 (nível 1, 2 ou 3) volta para dentro da borda e boia de volta por onde veio, a 20, 25 ou 30 px/s, derrubável e marcado por um anel, até ser derrubado ou recolhido depois de 12 s; no máximo 6, 9 ou 12 ao mesmo tempo |
 | INF 110 (André) | laço infinito | os tiros dão a volta nas bordas, em vez de sair. *Feito*: dos tiros do chefe que saem do campo, um em cada 3, 2 ou 1 (nível 1, 2 ou 3) reaparece pela borda oposta, com a mesma velocidade, e fica marcado por um anel por 0,6 s; cada tiro volta uma vez só. Nenhum tiro novo: só os do próprio chefe |
 | INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham. *Feito*: cada cortina é uma coluna de 12 vagas, de ponta a ponta, com corredores de duas vagas (3, 3 ou 2, no nível 1, 2 ou 3) que não batem com os da outra e mudam a cada vez; a cada 9, 8 ou 7 s, uma sai de cada parede para o meio, a 45, 55 ou 65 px/s. As paredes acendem 0,8 s antes |

@@ -17,15 +17,16 @@
   },
 
   // As seis etapas, na ordem do semestre. "nivel": "normal" (o padrao) ou "dificil". "agravante":
-  // de 0 (a prova de sempre, o padrao) a 3 - as mecanicas a mais das ultimas etapas (S7); a materia
-  // que ainda nao tem o dela vale so pelo nivel. Tres etapas seguidas do mesmo grupo
-  // sorteiam tres materias diferentes e as jogam na ordem do grupo. So a primeira e no Normal; da
-  // segunda em diante, tudo no Dificil (D3, D4).
+  // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
+  // materia que nao tem o dela vale so pelo nivel. Tres etapas seguidas do mesmo grupo sorteiam tres
+  // materias diferentes e as jogam na ordem do grupo: na terceira caem so as quatro ultimas das
+  // faceis, que sao as que tem agravante. So a primeira e no Normal; da segunda em diante, tudo no
+  // Dificil (D3, D4).
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis",    "nivel": "dificil" },
-    { "grupo": "faceis",    "nivel": "dificil" },
-    { "grupo": "medias",    "nivel": "dificil", "agravante": 1 },
+    { "grupo": "faceis",    "nivel": "dificil", "agravante": 1 },
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 2 },
     { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2 },
     { "grupo": "optativas", "nivel": "dificil", "agravante": 3 }
   ]

@@ -70,6 +70,7 @@
 #include "../Source/Attacks/PastaDoChefe.h"
 #include "../Source/Curso/Materias.h"
 #include "../Source/Curso/Orientacao.h"
+#include "../Source/Curso/Agravantes/Agravantes.h"
 #include "../Source/Curso/Aprendizados/Combos.h"
 #include "../Source/Curso/Semestre.h"
 #include "../Source/Entrada/Navegacao.h"
@@ -193,11 +194,47 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CAPTURE(k);
             CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
         }
-        // ...as tres primeiras sem agravante, e nas tres ultimas ele cresce a cada uma (D4).
-        for (std::size_t k = 0; k < 3; ++k) CHECK(plano[k].agravante == 0);
-        CHECK(plano[2].agravante < plano[3].agravante);
-        CHECK(plano[3].agravante < plano[4].agravante);
-        CHECK(plano[4].agravante < plano[5].agravante);
+        // ...e os projeteis a mais, da terceira em diante (D4): 0, 0, 1, 2, 2 e 3.
+        constexpr std::array<int, 6> kAgravantes{0, 0, 1, 2, 2, 3};
+        for (std::size_t k = 0; k < plano.size(); ++k) {
+            CAPTURE(k);
+            CHECK(plano[k].agravante == kAgravantes[k]);
+            // Toda prova com agravante cai numa materia que tem o dela.
+            const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
+            CAPTURE(codigo);
+            if (plano[k].agravante > 0) CHECK(Agravantes::DaMateria(codigo).has_value());
+        }
+    }
+}
+
+TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {
+    for (const auto& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
+        const auto id = Agravantes::DaMateria(m.codigo);
+        if (!id) continue;
+        CAPTURE(m.codigo);
+        const std::string tipo = Agravantes::Projetil(*id);
+        const auto projeteis = ProjeteisDoChefe(m.chefe).projeteis;
+        // So os dois que mexem nos tiros do proprio chefe nao pedem nenhum.
+        const bool reaproveita = *id == Agravantes::Id::LacoInfinito || *id == Agravantes::Id::Vazamento;
+        CHECK(tipo.empty() == reaproveita);
+        if (tipo.empty()) continue;
+        CAPTURE(tipo);
+        REQUIRE(projeteis.count(tipo) == 1);
+        // Quem diz se o tiro e derrubavel e o agravante, e o tiro dele cai com uma Duvida so.
+        CHECK(projeteis.at(tipo).resistencia == 1);
+        // As animacoes que o agravante troca no tiro.
+        const auto anima = [&](const std::string& nome) {
+            const auto& animacoes = projeteis.at(tipo).animacoes;
+            return std::any_of(animacoes.begin(), animacoes.end(), [&](const auto& a) { return a.nome == nome; });
+        };
+        if (*id == Agravantes::Id::PopUp) CHECK(anima("Regra"));
+        if (*id == Agravantes::Id::Barramento) CHECK(anima("Um"));
+        if (*id == Agravantes::Id::Mutacao) {
+            for (const char* base : {"A", "C", "G", "T"}) CHECK(anima(base));
+        }
+        if (*id == Agravantes::Id::Paginacao) {
+            for (int p = 0; p < Agravantes::Paginacao::kPaginas; ++p) CHECK(anima("Pg" + std::to_string(p)));
+        }
     }
 }
 

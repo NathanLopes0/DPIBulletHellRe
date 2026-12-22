@@ -38,7 +38,7 @@ namespace {
                 const Vector2 velocidade(static_cast<float>(-parede) * D::Rapidez(mNivel), 0.0f);
                 for (const int v : D::Vagas(mNivel, parede, mVez)) {
                     const float y = f.y + altura * (static_cast<float>(v) + 0.5f);
-                    Lancar(campo.batalha, Vector2(x, y), velocidade, mContagem);
+                    Lancar(campo.batalha, Vector2(x, y), velocidade, mContagem, Id::Deadlock);
                 }
             }
             ++mVez;

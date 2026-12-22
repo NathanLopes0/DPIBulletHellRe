@@ -47,7 +47,8 @@ namespace {
             const int n = M::Tiros(mNivel);
             for (int k = 0; k < n; ++k) {
                 const float x = x0 + largura * (static_cast<float>(k) + 0.5f) / static_cast<float>(n);
-                Lancar(campo.batalha, Vector2(x, f.y + kDoAlto), Vector2(0.0f, M::Rapidez(mNivel)), mContagem);
+                Lancar(campo.batalha, Vector2(x, f.y + kDoAlto), Vector2(0.0f, M::Rapidez(mNivel)), mContagem,
+                       Id::MapaDeCalor);
             }
         }
 
