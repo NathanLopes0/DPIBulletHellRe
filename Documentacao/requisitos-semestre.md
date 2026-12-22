@@ -1351,6 +1351,8 @@ sai da semente, como em toda fase.
 | INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com dois zeros por onde passar, e a seguinte é a mesma, deslocada duas casas: para a esquerda até a borda, e de volta. O aluno anda com a brecha, e os LEDs mirados o tiram dela |
 | INF 425 (Daniel) | *Validação cruzada: k = 5* | o campo são cinco dobras. Em quatro chovem dados dos três tipos: o aluno passa pelos do seu e absorve os do que ele vence. Na quinta o professor aplica a prova, uma parede que vale contra todos. São cinco rodadas, e cada dobra é a prova uma vez só |
 | INF 425 (Daniel) | *Floresta aleatória: as árvores votam* | cinco árvores em volta do professor votam cada uma num tipo, e atiram o tipo do voto no aluno. Fechada a urna, elas caem, e vêm os anéis do tipo da maioria. São três votações, e cada tipo ganha uma |
+| INF 221 (Maria Lúcia) | *Dívida técnica: pague antes dos juros* | junto com os requisitos novos, ela deixa blocos de dívida parados no campo, que dois tiros derrubam; o que ninguém paga vira bug e vem no aluno. A cada etapa a dívida é maior, e os juros chegam antes |
+| INF 221 (Maria Lúcia) | *Código espaguete* | as setas são o fluxo do programa. No primeiro commit elas descem em linhas retas; três anos depois os caminhos ondulam e se cruzam, e o aluno vive nas bolhas entre um nó e o seguinte, que andam com a professora |
 
 ## 6. Os grupos, pela linha de base
 
