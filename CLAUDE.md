@@ -173,7 +173,9 @@ do jogo usa ~2,5 GB, então no máximo `PARALELO=3`.
   trabalho do usuário. Leia o arquivo modificado antes de editá-lo.
 - Nada de `git reset --hard`, `git clean`, `git checkout --`/`git restore` em mudança
   alheia, rebase, `push --force` ou outra reescrita de histórico sem autorização.
-- Sem commit, push ou merge sem pedido explícito. Não troque de branch sem pedido.
+- Na `feat/modo-semestre` e nas branches de passo dela: commit e push liberados, e merge na
+  `feat/modo-semestre` quando a tarefa passar no CI. Fora delas, sem commit, push ou merge sem
+  pedido explícito. Não troque de branch sem pedido.
 - Não atualize linha de base sem autorização: nunca rode `--atualizar` por conta própria.
 - Teste gerado automaticamente não está certo por definição. Confira que ele testa o
   comportamento certo e que falha sem a mudança.
