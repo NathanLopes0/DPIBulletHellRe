@@ -29,7 +29,7 @@ function Instalar([string]$nome) {
     foreach ($f in 'DPIBulletHellRe.exe', 'versao.txt', 'Assets/velho.txt', 'Saves/aluno.json', 'meu.txt') {
         [IO.File]::WriteAllText((Join-Path $jogo $f), "antes")
     }
-    Copy-Item (Join-Path $modelo 'Atualizar.bat') -Destination ([Management.Automation.WildcardPattern]::Escape($jogo))
+    [IO.File]::Copy((Join-Path $modelo 'Atualizar.bat'), (Join-Path $jogo 'Atualizar.bat'))
     [IO.File]::Copy((Join-Path $modelo 'Atualizador/atualizar.ps1'), (Join-Path $jogo 'Atualizador/atualizar.ps1'))
     $jogo
 }
