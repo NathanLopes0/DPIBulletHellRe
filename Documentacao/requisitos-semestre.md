@@ -1343,6 +1343,7 @@ sorteio do que varia de um disparo para o outro sai da semente, como em toda fas
 | INF 420 (Júlio) | *Beam search: a árvore de tokens* | a frase "o mo de lo" desce por um tronco que se abre em dois, quatro, oito e dezesseis galhos (a família `ArvoreDeBusca`, que estava sem uso em `formas.json`), e o aluno escolhe a fresta entre duas folhas. Na segunda metade, a poda: em cada árvore dois galhos inteiros somem no meio da descida, e a seguinte já espera na raiz |
 | INF 340 (Luizinho) | *Coleta de lixo · colligere, recolher* | a cada 2 s o coletor varre o campo de um lado ao outro, com os zeros esperando na borda antes. Só uma das três faixas de baixo fica livre, e ela muda a cada volta; os ponteiros nulos caem mirados |
 | INF 110 (André) | *Matrizes: `m[i][j]`* | o campo é uma matriz, e dois laços a percorrem: nos primeiros 10 s linha por linha, de cima para baixo; nos outros 10, coluna por coluna. O número da linha ou da coluna espera na borda, e o aluno passa para trás do índice que acabou de correr |
+| INF 332 (Arroyo) | *Grafos: largura e profundidade* | oito vértices param no alto do campo, e na busca em largura ele os visita camada por camada: cada visitado atira no aluno. Na busca em profundidade ele desce por um caminho só até o fundo, com a profundidade escrita em cada tiro, e do fundo o caminho todo volta para cima |
 
 ## 6. Os grupos, pela linha de base
 
