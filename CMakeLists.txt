@@ -200,6 +200,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Conexoes.h
         Source/Curso/Aprendizados/Ritmo.cpp
         Source/Curso/Aprendizados/Ritmo.h
+        Source/Curso/Aprendizados/Alvos.cpp
+        Source/Curso/Aprendizados/Alvos.h
         Source/Curso/Aprendizados/Impulso.cpp
         Source/Curso/Aprendizados/Impulso.h
         Source/Curso/Aprendizados/Poderes/INF213.cpp
@@ -929,6 +931,7 @@ add_executable(dpi_tests
         tests/test_semestre.cpp
         tests/test_agravantes.cpp
         tests/test_aprendizados.cpp
+        tests/test_alvos.cpp
         tests/test_conexoes.cpp
         tests/test_mencoes.cpp
         tests/test_mural.cpp
@@ -1031,6 +1034,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Cartas.cpp
         Source/Curso/Aprendizados/Combos.cpp
         Source/Curso/Aprendizados/Conexoes.cpp
+        Source/Curso/Aprendizados/Alvos.cpp
         Source/Curso/Aprendizados/Ritmo.cpp
         Source/Curso/Aprendizados/Impulso.cpp
         Source/Curso/Aprendizados/Poderes/INF213.cpp

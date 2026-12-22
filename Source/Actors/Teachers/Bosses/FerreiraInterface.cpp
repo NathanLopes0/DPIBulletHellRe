@@ -579,7 +579,10 @@ void Ferreira::AtualizarBarra(const int etapa, const float te) {
             continue;
         }
         const Vector2 onde = CentroDoSegmento(pose, k, n);
-        if (!p) p = Peca(kGatilhoDaBarra, onde, "Vazia");
+        if (!p) {
+            p = Peca(kGatilhoDaBarra, onde, "Vazia");
+            if (p) p->DefinirCenario(true);
+        }
         if (p) {
             p->SetPosition(onde);
             Parar(p);

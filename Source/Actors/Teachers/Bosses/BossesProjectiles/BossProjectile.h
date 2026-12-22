@@ -90,6 +90,13 @@ public:
     void DefinirFalso(const bool falso) { mFalso = falso; }
     [[nodiscard]] bool Falso() const { return mFalso; }
 
+    /// Este projetil e so um pedaco do corpo de uma coisa maior que o chefe desenha e repoe a cada quadro
+    /// (a <div> do Lucas, a barra e a cobrinha do Ferreira, o sitio da Sabrina). Machuca como qualquer
+    /// tiro; so os poderes do semestre olham a marca, para nao o contarem nem o apagarem como um tiro
+    /// (Aprendizados::Alvos). No jogo de sempre, ninguem a le.
+    void DefinirCenario(const bool cenario) { mCenario = cenario; }
+    [[nodiscard]] bool Cenario() const { return mCenario; }
+
     /// Na dupla, se e a primeira vez que este disparo vai no aluno 'aluno' (Battle::MarcarOCaminhoDosAlunos):
     /// cada projetil conta uma chance de cobertura por aluno, por mais quadros que passe indo nele.
     bool PrimeiraVezNoCaminhoDe(size_t aluno);
@@ -144,6 +151,8 @@ protected:
     int mClasse = -1;
     /// Do disparo: volta a falso no Reset.
     bool mFalso = false;
+    /// Do disparo: volta a falso no Reset.
+    bool mCenario = false;
     /// Em quais alunos este disparo ja foi (um bit por posicao): PrimeiraVezNoCaminhoDe.
     unsigned mCaminhos = 0;
     /// Do disparo: o fio ja o golpeou (PrimeiroGolpeDoFio). Volta a falso no Reset.

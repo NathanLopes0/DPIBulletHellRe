@@ -49,7 +49,7 @@ namespace {
             const Vector2 c = campo.Centro();
             std::vector<Vector2> tiros;
             bool perto = false;
-            for (const BossProjectile* p : campo.TirosSoltos()) {
+            for (const BossProjectile* p : campo.Perigos()) {
                 if (p->Classe() >= 0 && p->Classe() == campo.aluno.Classe()) continue;
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 const Vector2 onde = colisor ? colisor->GetCenter() : p->GetPosition();
@@ -108,7 +108,7 @@ namespace {
                 const auto* colisor = quem.GetComponent<CircleColliderComponent>();
                 return colisor ? Perigo{colisor->GetCenter(), colisor->GetRadius()} : Perigo{quem.GetPosition(), 0.0f};
             };
-            for (const BossProjectile* p : campo.TirosSoltos()) {
+            for (const BossProjectile* p : campo.Perigos()) {
                 if (p->Classe() >= 0 && p->Classe() == campo.aluno.Classe()) continue;
                 perigos.push_back(perigo(*p));
             }
