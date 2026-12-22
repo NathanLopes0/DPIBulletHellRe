@@ -150,6 +150,8 @@ namespace Aprendizados {
                 q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.04f, tiroY});
                 Circulo(q, Marca::Efeito, kX + 0.04f, tiroY, 0.04f + 0.04f * (1.0f - t / kMata), 12);
             } else if (t < kMata + 0.8f) {
+                // O sinal que sai do aluno, e o X de quem o recebeu.
+                if (t < kMata + 0.2f) Tracar(q, Marca::Efeito, kX, kY - 0.05f, kX + 0.04f, tiroY);
                 Xis(q, Marca::Efeito, kX + 0.04f, tiroY, 0.03f);
                 q.rotulos.push_back({"kill -9", kX + 0.04f, tiroY - 0.08f});
             }

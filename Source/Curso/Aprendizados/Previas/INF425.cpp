@@ -55,6 +55,18 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, x, kY});
             if (t >= kLiga) {
                 Seta(q, Marca::Efeito, x - 0.12f, kY, x + 0.12f, kY);
+                // A nuvem dos passos: a elipse esticada no eixo.
+                constexpr int kLados = 18;
+                float ax = x + 0.12f;
+                float ay = kY;
+                for (int k = 1; k <= kLados; ++k) {
+                    const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados);
+                    const float px = x + 0.12f * std::cos(a);
+                    const float py = kY + 0.06f * std::sin(a);
+                    Tracar(q, Marca::Apagado, ax, ay, px, py);
+                    ax = px;
+                    ay = py;
+                }
                 Tracar(q, Marca::Apagado, x, kY - 0.06f, x, kY + 0.06f);
                 q.rotulos.push_back({"PC1", x + 0.16f, kY});
                 q.rotulos.push_back({"PC2", x, kY - 0.1f});

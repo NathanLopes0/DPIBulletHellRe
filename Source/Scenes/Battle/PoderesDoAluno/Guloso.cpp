@@ -6,6 +6,7 @@
 #include "Campo.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <unordered_map>
 #include <unordered_set>
@@ -29,6 +30,15 @@ namespace {
 
     using namespace Aprendizados::Guloso;
 
+    /// O caminho ate o alvo: o traco, a grossura e quanto anda (px, px/s).
+    constexpr float kTraco = 6.0f;
+    constexpr float kGrossura = 2.5f;
+    constexpr float kAnda = 90.0f;
+    /// A mira no derrubavel: quatro cantos a isto do centro, cada um com este braco (px), pulsando.
+    constexpr float kMira = 17.0f;
+    constexpr float kBraco = 8.0f;
+    constexpr float kPulso = 10.0f;
+
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
         return colisor ? colisor->GetCenter() : quem.GetPosition();
@@ -36,7 +46,7 @@ namespace {
 
     class Guloso final : public Poder {
     public:
-        explicit Guloso(Campo& campo) : mMin(campo.Texto(12, 30)) {
+        explicit Guloso(Campo& campo) : mMin(campo.Texto(16, 40)) {
             mMin->SetText("min");
             mMin->SetColor(ParaVector3(kBranco));
         }
@@ -86,14 +96,20 @@ namespace {
                 const float distancia = rumo.Length();
                 if (distancia < 1.0f) continue;
                 rumo = rumo * (1.0f / distancia);
-                const SDL_Color cor = e.derrubavel ? Campo::Cor(220) : Campo::Cor(110);
-                for (float d = 0.0f; d < distancia; d += 10.0f) {
-                    l.Acrescentar(e.de + rumo * d, e.de + rumo * std::min(distancia, d + 5.0f), cor);
-                }
+                const SDL_Color cor = e.derrubavel ? Campo::Cor(220) : Campo::Cor(130);
+                Tracejado(l, e.de, e.ate, kTraco, campo.Relogio() * kAnda, kGrossura, cor);
                 if (!e.derrubavel) continue;
-                Circulo(l, e.ate, 14.0f, Campo::Cor(220), 14);
+                l.Clarear(e.ate, 2.0f * kMira, Campo::Cor(110));
+                const float r = kMira + 2.5f * std::sin(campo.Relogio() * kPulso);
+                for (const float x : {-1.0f, 1.0f}) {
+                    for (const float y : {-1.0f, 1.0f}) {
+                        const Vector2 canto = e.ate + Vector2(x * r, y * r);
+                        Grossa(l, canto, canto - Vector2(x * kBraco, 0.0f), kGrossura, Campo::Cor());
+                        Grossa(l, canto, canto - Vector2(0.0f, y * kBraco), kGrossura, Campo::Cor());
+                    }
+                }
                 if (id == mUltima) {
-                    mMin->GetOwner()->SetPosition(e.ate + Vector2(0.0f, -26.0f));
+                    mMin->GetOwner()->SetPosition(e.ate + Vector2(0.0f, -32.0f));
                     rotulo = true;
                 }
             }

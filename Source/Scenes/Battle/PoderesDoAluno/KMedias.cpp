@@ -23,8 +23,12 @@ namespace {
 
     using namespace Aprendizados::KMedias;
 
-    /// O tamanho do simbolo de cada centroide (px).
-    constexpr float kSimbolo = 9.0f;
+    /// O tamanho do simbolo de cada centroide e a grossura dos tracos (px).
+    constexpr float kSimbolo = 15.0f;
+    constexpr float kTraco = 3.0f;
+    /// O desenho fica mais que a vez, apagando: os grupos juntos se leem depois do puxao (s).
+    constexpr float kVidaDoDesenho = 1.2f;
+    constexpr float kClarao = 40.0f;
 
     Vector2 CentroDe(const BossProjectile& p) {
         const auto* colisor = p.GetComponent<CircleColliderComponent>();
@@ -50,34 +54,36 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            if (!kRitmo.Agindo(Agora()) || mLigacoes.empty()) return;
+            const float desde = mVezes > 0 ? Agora() - kRitmo.Comeco(mVezes - 1) : kVidaDoDesenho;
+            if (desde >= kVidaDoDesenho || mLigacoes.empty()) return;
             DrawLinhasComponent& l = campo.Linhas();
             // O puxao: cada traco encolhe de onde o tiro estava ate o centroide, na vez.
-            const float desde = Agora() - kRitmo.Comeco(mVezes - 1);
             const float u = std::min(1.0f, desde / kRitmo.duracao);
+            const float some = std::clamp((kVidaDoDesenho - desde) / (kVidaDoDesenho - kRitmo.duracao), 0.0f, 1.0f);
             for (const Ligacao& c : mLigacoes) {
+                if (u >= 1.0f) break;
                 const Vector2 de = c.de + (c.centro - c.de) * u;
-                l.Acrescentar(de, c.centro, CorDoGrupo(c.grupo, 1.0f - 0.5f * u));
+                Grossa(l, de, c.centro, kTraco, CorDoGrupo(c.grupo, 1.0f - 0.5f * u));
             }
             // Os centroides, cada um com o simbolo do grupo: o losango, o quadrado e o triangulo.
             for (std::size_t g = 0; g < mCentros.size(); ++g) {
                 const Vector2 c = mCentros[g];
-                const SDL_Color cor = CorDoGrupo(static_cast<int>(g), 1.0f);
+                const SDL_Color cor = ComAlfa(Campo::Cor(), some);
+                Clarao(l, c, kClarao, desde / kVidaDoDesenho, cor);
+                std::vector<Vector2> cantos;
                 switch (g % kGrupos) {
                     case 0:
-                        l.Acrescentar(c + Vector2(0.0f, -kSimbolo), c + Vector2(kSimbolo, 0.0f), cor);
-                        l.Acrescentar(c + Vector2(kSimbolo, 0.0f), c + Vector2(0.0f, kSimbolo), cor);
-                        l.Acrescentar(c + Vector2(0.0f, kSimbolo), c + Vector2(-kSimbolo, 0.0f), cor);
-                        l.Acrescentar(c + Vector2(-kSimbolo, 0.0f), c + Vector2(0.0f, -kSimbolo), cor);
+                        cantos = {Vector2(0.0f, -1.0f), Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(-1.0f, 0.0f)};
                         break;
                     case 1:
-                        Retangulo(l, c - Vector2(kSimbolo, kSimbolo) * 0.75f, c + Vector2(kSimbolo, kSimbolo) * 0.75f, cor);
+                        cantos = {Vector2(-0.75f, -0.75f), Vector2(0.75f, -0.75f), Vector2(0.75f, 0.75f), Vector2(-0.75f, 0.75f)};
                         break;
                     default:
-                        l.Acrescentar(c + Vector2(0.0f, -kSimbolo), c + Vector2(kSimbolo, kSimbolo * 0.7f), cor);
-                        l.Acrescentar(c + Vector2(kSimbolo, kSimbolo * 0.7f), c + Vector2(-kSimbolo, kSimbolo * 0.7f), cor);
-                        l.Acrescentar(c + Vector2(-kSimbolo, kSimbolo * 0.7f), c + Vector2(0.0f, -kSimbolo), cor);
+                        cantos = {Vector2(0.0f, -1.0f), Vector2(1.0f, 0.7f), Vector2(-1.0f, 0.7f)};
                         break;
+                }
+                for (std::size_t k = 0; k < cantos.size(); ++k) {
+                    Grossa(l, c + cantos[k] * kSimbolo, c + cantos[(k + 1) % cantos.size()] * kSimbolo, kTraco, cor);
                 }
             }
         }

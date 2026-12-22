@@ -21,9 +21,11 @@ namespace {
     /// Parado mais que isto (s), a direcao de antes se esquece: comecar a andar nao e virar.
     constexpr float kEsquece = Aprendizados::Kleene::kTolerancia;
     /// A curva do ease-out ao lado do aluno: o canto de baixo a esquerda e o tamanho (px).
-    const Vector2 kCurva(-58.0f, 6.0f);
-    constexpr float kCurvaLargura = 28.0f;
-    constexpr float kCurvaAltura = 20.0f;
+    const Vector2 kCurva(-84.0f, 14.0f);
+    constexpr float kCurvaLargura = 48.0f;
+    constexpr float kCurvaAltura = 36.0f;
+    /// Depois do impulso, a curva inteira fica mais este tempo (s), apagando.
+    constexpr float kFica = 0.35f;
 
     class Transition final : public Poder {
     public:
@@ -53,25 +55,28 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             const float idade = Agora() - mDesde;
-            if (Vezes() == 0 || idade > kImpulso) return;
+            if (Vezes() == 0 || idade > kImpulso + kFica) return;
             // A curva do ease-out - cubic-bezier(0, 0, 0.58, 1) -, desenhada ate onde o impulso esta.
             DrawLinhasComponent& l = campo.Linhas();
-            const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - idade / kImpulso);
+            const float alfa = std::min(1.0f, (kImpulso + kFica - idade) / kFica);
+            const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
             const Vector2 base = campo.Centro() + kCurva;
-            l.Acrescentar(base, base + Vector2(kCurvaLargura, 0.0f), ComAlfa(Campo::Cor(110), 1.0f - idade / kImpulso));
-            l.Acrescentar(base, base + Vector2(0.0f, -kCurvaAltura), ComAlfa(Campo::Cor(110), 1.0f - idade / kImpulso));
+            l.Acrescentar(base, base + Vector2(kCurvaLargura, 0.0f), ComAlfa(Campo::Cor(130), alfa));
+            l.Acrescentar(base, base + Vector2(0.0f, -kCurvaAltura), ComAlfa(Campo::Cor(130), alfa));
             constexpr int kPassos = 12;
             Vector2 antes = base;
             for (int k = 1; k <= kPassos; ++k) {
                 const float x = static_cast<float>(k) / kPassos;
                 const float y = 1.0f - (1.0f - x) * (1.0f - x) * (1.0f - x);
                 const Vector2 agora = base + Vector2(x * kCurvaLargura, -y * kCurvaAltura);
-                l.Acrescentar(antes, agora, cor);
+                Grossa(l, antes, agora, 3.0f, cor);
                 antes = agora;
             }
             const float u = std::min(1.0f, idade / kImpulso);
             const float y = 1.0f - (1.0f - u) * (1.0f - u) * (1.0f - u);
-            Circulo(l, base + Vector2(u * kCurvaLargura, -y * kCurvaAltura), 2.5f, kBranco, 8);
+            const Vector2 bola = base + Vector2(u * kCurvaLargura, -y * kCurvaAltura);
+            l.Clarear(bola, 18.0f, ComAlfa(kBranco, 0.6f * alfa));
+            Disco(l, bola, 4.5f, ComAlfa(kBranco, alfa));
         }
 
         /// A espera entre uma e outra enchendo; acesa no impulso.

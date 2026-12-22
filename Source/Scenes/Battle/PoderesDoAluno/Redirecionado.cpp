@@ -20,8 +20,10 @@ namespace {
 
     using namespace Aprendizados::Redirecionado;
 
-    /// O tamanho da seta curva de cada tiro redirecionado (px).
-    constexpr float kSeta = 14.0f;
+    /// O tamanho da seta curva de cada tiro redirecionado, a grossura e a ponta (px).
+    constexpr float kSeta = 24.0f;
+    constexpr float kGrossura = 3.0f;
+    constexpr float kPonta = 12.0f;
 
     class Redirecionado final : public Poder {
     public:
@@ -39,10 +41,12 @@ namespace {
             const float t = Agora();
             if (!kRitmo.Agindo(t) || mVezes == 0) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const float alfa = std::clamp(1.0f - (t - kRitmo.Comeco(mVezes - 1)) / kRitmo.duracao, 0.0f, 1.0f);
+            const float u = std::clamp((t - kRitmo.Comeco(mVezes - 1)) / kRitmo.duracao, 0.0f, 1.0f);
+            const float alfa = 1.0f - u * u;
             const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
             // O alcance, e em cada tiro a seta curva: de onde ia para onde vai.
             const Vector2 c = campo.Centro();
+            Clarao(l, c, kAlcance, u, Campo::Cor(150));
             constexpr int kLados = 32;
             for (int k = 0; k < kLados; k += 2) {
                 const float a0 = Math::TwoPi * static_cast<float>(k) / kLados;
@@ -53,12 +57,9 @@ namespace {
             for (const Desvio& d : mDesvios) {
                 // A curva: um quarto de volta do rumo antigo ao novo, e a ponta no novo.
                 const Vector2 meio = d.onde + (d.antes + d.depois) * (0.5f * kSeta);
-                l.Acrescentar(d.onde + d.antes * kSeta, meio, cor);
-                l.Acrescentar(meio, d.onde + d.depois * kSeta, cor);
-                const Vector2 ponta = d.onde + d.depois * kSeta;
-                const Vector2 lado(-d.depois.y, d.depois.x);
-                l.Acrescentar(ponta, ponta - d.depois * 5.0f + lado * 3.0f, cor);
-                l.Acrescentar(ponta, ponta - d.depois * 5.0f - lado * 3.0f, cor);
+                Grossa(l, d.onde + d.antes * kSeta, meio, kGrossura, cor);
+                Grossa(l, meio, d.onde + d.depois * kSeta, kGrossura, cor);
+                PontaDeSeta(l, d.onde + d.depois * (kSeta + kPonta), d.depois, kPonta, cor);
             }
         }
 

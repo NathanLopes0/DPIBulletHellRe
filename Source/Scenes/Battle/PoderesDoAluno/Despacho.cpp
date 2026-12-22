@@ -13,6 +13,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF340.h"
 
@@ -21,15 +22,17 @@ namespace {
 
     using namespace Aprendizados::Despacho;
 
-    /// O tipo fica ao lado do aluno, a esquerda: o centro do texto a tanto (px) do centro dele. Em cima
-    /// ficam os carimbos dos outros poderes.
-    constexpr float kAoLado = 96.0f;
+    /// O tipo fica ao lado do aluno, a esquerda (ou a direita, se ali nao cabe): o centro do texto a tanto
+    /// (px) do centro dele. Em cima ficam os carimbos dos outros poderes.
+    constexpr float kAoLado = 130.0f;
+    /// A caixa da classe, como num diagrama: a meia largura e a meia altura (px).
+    const Vector2 kCaixa(84.0f, 13.0f);
     /// O carimbo do override, acima do aluno (px).
     constexpr float kAcima = 68.0f;
 
     class Despacho final : public Poder {
     public:
-        explicit Despacho(Campo& campo) : mCarimbo(campo), mTipo(campo.Texto(13, 220)) {}
+        explicit Despacho(Campo& campo) : mCarimbo(campo), mTipo(campo.Texto(15, 220)) {}
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -67,7 +70,13 @@ namespace {
                 mTipo->SetText(texto);
                 mTipo->SetColor(ParaVector3(r.agindo ? Campo::Cor() : Campo::Cor(110)));
             }
-            mTipo->GetOwner()->SetPosition(campo.Centro() + Vector2(-kAoLado, -4.0f));
+            const bool cabe = campo.Centro().x - kAoLado - kCaixa.x >= campo.DentroDaMoldura().esquerda;
+            const Vector2 onde = campo.Centro() + Vector2(cabe ? -kAoLado : kAoLado, -4.0f);
+            mTipo->GetOwner()->SetPosition(onde);
+            if (!r.agindo) return;
+            DrawLinhasComponent& l = campo.Linhas();
+            l.Preencher(onde - kCaixa, onde + kCaixa, Campo::Cor(55));
+            Retangulo(l, onde - kCaixa, onde + kCaixa, Campo::Cor(210));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

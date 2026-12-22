@@ -19,6 +19,11 @@ namespace {
 
     using namespace Aprendizados::Distinct;
 
+    /// O X de quem saiu, o anel de quem ficou e o clarao de cada um que some (px).
+    constexpr float kXis = 9.0f;
+    constexpr float kAnel = 15.0f;
+    constexpr float kClarao = 26.0f;
+
     class Distinct final : public Poder {
     public:
         explicit Distinct(Campo& campo) : mCarimbo(campo) {}
@@ -50,12 +55,14 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            // O par desfeito: a linha do que fica ao que saiu, e o X no que saiu.
+            // O par desfeito: a linha do que fica, no anel, ao que saiu, no X.
             for (const Desfeito& d : mDesfeitos) {
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - d.idade / kRitmo.duracao);
-                l.Acrescentar(d.fica, d.sai, cor);
-                l.Acrescentar(d.sai + Vector2(-5.0f, -5.0f), d.sai + Vector2(5.0f, 5.0f), cor);
-                l.Acrescentar(d.sai + Vector2(-5.0f, 5.0f), d.sai + Vector2(5.0f, -5.0f), cor);
+                const float u = d.idade / kRitmo.duracao;
+                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - u * u);
+                Grossa(l, d.fica, d.sai, 2.5f, cor);
+                Circulo(l, d.fica, kAnel, cor, 14);
+                Clarao(l, d.sai, kClarao, u, cor);
+                Xis(l, d.sai, kXis, ComAlfa(kBranco, 1.0f - u * u));
             }
         }
 

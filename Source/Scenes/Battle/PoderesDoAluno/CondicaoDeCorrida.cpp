@@ -30,6 +30,12 @@ namespace {
     /// O caminho de quem corre passa a pelo menos tanto (px) do aluno, alem dos dois raios.
     constexpr float kFolgaDoAluno = 8.0f;
 
+    /// O traco de quem corre e a ponta da seta (px), e quanto tempo (s) e ate onde (px) abre o choque.
+    constexpr float kTraco = 3.0f;
+    constexpr float kPonta = 12.0f;
+    constexpr float kVidaDoChoque = 0.45f;
+    constexpr float kChoque = 48.0f;
+
     Vector2 CentroDe(const BossProjectile& p) {
         const auto* colisor = p.GetComponent<CircleColliderComponent>();
         return colisor ? colisor->GetCenter() : p.GetPosition();
@@ -47,6 +53,10 @@ namespace {
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             mPasso = deltaTime;
+            for (Choque& b : mChoques) b.idade += deltaTime;
+            mChoques.erase(std::remove_if(mChoques.begin(), mChoques.end(),
+                                          [](const Choque& b) { return b.idade > kVidaDoChoque; }),
+                           mChoques.end());
         }
 
         /// Antes das colisoes: os que correm andam para o meio do par, e no meio os dois se destroem; na
@@ -71,6 +81,7 @@ namespace {
                     b->Kill();
                     campo.batalha.Faiscar(c.meio, Hud::Faisca::Derrubada);
                     mCarimbo.Bater("race", c.meio + Vector2(0.0f, -26.0f), Campo::Cor());
+                    mChoques.push_back({c.meio, 0.0f});
                     c.acabou = true;
                     continue;
                 }
@@ -90,15 +101,23 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            // Cada par ligado por um traco com uma seta em cada ponta: os dois querem o mesmo lugar.
+            // De cada um do par sai uma seta para o meio: os dois querem o mesmo lugar, que acende.
             DrawLinhasComponent& l = campo.Linhas();
             const SDL_Color cor = Campo::Cor(220);
             for (const Corrida& c : mCorridas) {
-                l.Acrescentar(c.a.onde, c.b.onde, cor);
-                Ponta(l, c.b.onde, c.a.onde, cor);
-                Ponta(l, c.a.onde, c.b.onde, cor);
-                Circulo(l, c.meio, 4.0f, Campo::Cor(160), 10);
+                for (const Vector2& onde : {c.a.onde, c.b.onde}) {
+                    Vector2 rumo = c.meio - onde;
+                    const float falta = rumo.Length();
+                    if (falta < kPonta) continue;
+                    rumo.Normalize();
+                    const Vector2 ponta = c.meio - rumo * 6.0f;
+                    Grossa(l, onde, ponta - rumo * kPonta, kTraco, cor);
+                    PontaDeSeta(l, ponta, rumo, kPonta, cor);
+                }
+                l.Clarear(c.meio, 30.0f, Campo::Cor(130));
+                Circulo(l, c.meio, 6.0f, kBranco, 10);
             }
+            for (const Choque& b : mChoques) Clarao(l, b.onde, kChoque, b.idade / kVidaDoChoque, Campo::Cor());
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
@@ -168,20 +187,16 @@ namespace {
             return nullptr;
         }
 
-        /// A ponta da seta em 'ate', vindo de 'de'.
-        static void Ponta(DrawLinhasComponent& l, const Vector2 de, const Vector2 ate, const SDL_Color cor) {
-            Vector2 rumo = ate - de;
-            if (rumo.LengthSq() < 1.0f) return;
-            rumo.Normalize();
-            const Vector2 lado(-rumo.y, rumo.x);
-            l.Acrescentar(ate, ate - rumo * 7.0f + lado * 4.0f, cor);
-            l.Acrescentar(ate, ate - rumo * 7.0f - lado * 4.0f, cor);
-        }
+        struct Choque {
+            Vector2 onde;
+            float idade = 0.0f;
+        };
 
         Carimbo mCarimbo;
         int mVezes = 0;
         float mPasso = 0.0f;
         std::vector<Corrida> mCorridas;
+        std::vector<Choque> mChoques;
     };
 }
 

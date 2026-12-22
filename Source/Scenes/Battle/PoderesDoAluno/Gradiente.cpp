@@ -32,8 +32,8 @@ namespace {
     /// A seta pequena do rastro, de ponta para 'rumo'.
     void Setinha(DrawLinhasComponent& l, const Vector2 onde, const Vector2 rumo, const float tamanho, const SDL_Color cor) {
         const Vector2 lado(-rumo.y, rumo.x);
-        l.Acrescentar(onde - rumo * tamanho + lado * tamanho, onde, cor);
-        l.Acrescentar(onde - rumo * tamanho - lado * tamanho, onde, cor);
+        Grossa(l, onde - rumo * tamanho + lado * tamanho, onde, 2.5f, cor);
+        Grossa(l, onde - rumo * tamanho - lado * tamanho, onde, 2.5f, cor);
     }
 
     /// 'v' girado de 'a' radianos.
@@ -89,28 +89,27 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             // O rastro da descida: setas pequenas, apagando.
             for (const Setinhas& s : mRastro) {
-                Setinha(l, s.onde, s.rumo, 5.0f, ComAlfa(Campo::Cor(), 0.85f * (1.0f - s.idade / kVidaDoRastro)));
+                Setinha(l, s.onde, s.rumo, 8.0f, ComAlfa(Campo::Cor(), 0.85f * (1.0f - s.idade / kVidaDoRastro)));
             }
             const float forca = std::min(1.0f, mSeta.Length());
             if (forca < 0.05f) return;
             Vector2 d = mSeta;
             d.Normalize();
             const Vector2 c = campo.Centro();
-            const Vector2 lado(-d.y, d.x);
 
             // O nabla na base da seta: o triangulo de ponta para baixo, como o simbolo.
-            const Vector2 b = c + d * 32.0f;
+            const Vector2 b = c + d * 34.0f;
             const SDL_Color branco = ComAlfa(kBranco, forca);
-            l.Acrescentar(b + Vector2(-6.0f, -5.0f), b + Vector2(6.0f, -5.0f), branco);
-            l.Acrescentar(b + Vector2(6.0f, -5.0f), b + Vector2(0.0f, 6.0f), branco);
-            l.Acrescentar(b + Vector2(0.0f, 6.0f), b + Vector2(-6.0f, -5.0f), branco);
+            Grossa(l, b + Vector2(-9.0f, -7.0f), b + Vector2(9.0f, -7.0f), 2.5f, branco);
+            Grossa(l, b + Vector2(9.0f, -7.0f), b + Vector2(0.0f, 9.0f), 2.5f, branco);
+            Grossa(l, b + Vector2(0.0f, 9.0f), b + Vector2(-9.0f, -7.0f), 2.5f, branco);
             // A seta da descida, saindo dele.
             const SDL_Color cor = ComAlfa(Campo::Cor(), forca);
-            const Vector2 ponta = c + d * (42.0f + 26.0f * forca);
-            l.Acrescentar(c + d * 42.0f, ponta, cor);
-            l.Acrescentar(c + d * 42.0f + lado, ponta + lado, cor);
-            l.Acrescentar(ponta - d * 9.0f + lado * 6.0f, ponta, cor);
-            l.Acrescentar(ponta - d * 9.0f - lado * 6.0f, ponta, cor);
+            constexpr float kPonta = 15.0f;
+            const Vector2 ponta = c + d * (62.0f + 28.0f * forca);
+            Grossa(l, c + d * 46.0f, ponta - d * kPonta, 4.0f, cor);
+            PontaDeSeta(l, ponta, d, kPonta, cor);
+            l.Clarear(ponta - d * 0.5f * kPonta, 24.0f, ComAlfa(Campo::Cor(), 0.5f * forca));
 
             // Tres curvas de nivel do lado dos tiros: arcos em volta de um morro atras do aluno, a mais
             // perto dele mais forte.

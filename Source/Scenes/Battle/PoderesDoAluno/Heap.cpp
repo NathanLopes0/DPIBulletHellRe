@@ -21,7 +21,11 @@ namespace {
     using namespace Aprendizados::Heap;
 
     /// O no da heap em volta de cada tiro (px).
-    constexpr float kRaioDoNo = 12.0f;
+    constexpr float kRaioDoNo = 14.0f;
+    constexpr float kGrossura = 2.5f;
+    /// A raiz extraida: o clarao (px) e quanto dura (s).
+    constexpr float kClarao = 40.0f;
+    constexpr float kVidaDaExtraida = 0.45f;
 
     /// O centro de cada tiro.
     std::vector<Vector2> Centros(const std::vector<BossProjectile*>& tiros) {
@@ -38,7 +42,13 @@ namespace {
     public:
         explicit Heap(Campo& campo) : mCarimbo(campo) {}
 
-        void Atualizar(Campo& /*campo*/, const float deltaTime) override { mCarimbo.Andar(deltaTime); }
+        void Atualizar(Campo& /*campo*/, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            for (Extraida& e : mSairam) e.idade += deltaTime;
+            mSairam.erase(std::remove_if(mSairam.begin(), mSairam.end(),
+                                         [](const Extraida& e) { return e.idade > kVidaDaExtraida; }),
+                          mSairam.end());
+        }
 
         /// Pronta, a heap se forma quando ha tiro no alcance; na vez, sai a raiz - o mais perto - a cada
         /// kEntreExtracoes, antes das colisoes do quadro.
@@ -61,6 +71,7 @@ namespace {
                 const Vector2 onde = centros[heap.front()];
                 soltos[heap.front()]->Kill();
                 campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
+                mSairam.push_back({onde, 0.0f});
                 mCarimbo.Bater("extractMin()", onde + Vector2(0.0f, -24.0f), kBranco);
                 campo.Tocar("toque.wav", 40);
             }
@@ -72,8 +83,9 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            if (mInicio < 0.0f) return;
             DrawLinhasComponent& l = campo.Linhas();
+            for (const Extraida& e : mSairam) Clarao(l, e.onde, kClarao, e.idade / kVidaDaExtraida, kBranco);
+            if (mInicio < 0.0f) return;
             const std::vector<Vector2> centros = Centros(campo.TirosSoltos());
             const std::vector<std::size_t> heap = Montar(campo.Centro(), centros);
             // A arvore: cada no ligado ao pai, a raiz - a proxima a sair - em branco.
@@ -81,13 +93,14 @@ namespace {
                 const Vector2 m = centros[heap[k]];
                 const SDL_Color cor = k == 0 ? kBranco : Campo::Cor(220);
                 Circulo(l, m, kRaioDoNo, cor, 14);
+                if (k == 0) l.Clarear(m, 2.0f * kRaioDoNo, ComAlfa(kBranco, 0.5f));
                 const int pai = Pai(static_cast<int>(k));
                 if (pai < 0) continue;
                 const Vector2 p = centros[heap[static_cast<std::size_t>(pai)]];
                 Vector2 d = m - p;
                 if (d.LengthSq() <= 4.0f * kRaioDoNo * kRaioDoNo) continue;
                 d.Normalize();
-                l.Acrescentar(p + d * kRaioDoNo, m - d * kRaioDoNo, ComAlfa(Campo::Cor(), 0.7f));
+                Grossa(l, p + d * kRaioDoNo, m - d * kRaioDoNo, kGrossura, ComAlfa(Campo::Cor(), 0.75f));
             }
         }
 
@@ -114,6 +127,11 @@ namespace {
         /// O comeco da vez (s de luta); negativo fora dela. E quantas raizes ja sairam.
         float mInicio = -1.0f;
         int mExtraidos = 0;
+        struct Extraida {
+            Vector2 onde;
+            float idade = 0.0f;
+        };
+        std::vector<Extraida> mSairam;
     };
 }
 

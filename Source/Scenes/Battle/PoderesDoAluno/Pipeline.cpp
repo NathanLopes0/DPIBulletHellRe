@@ -27,9 +27,11 @@ namespace {
 
     /// Os estagios, numa coluna do lado direito do aluno (o SELECT fica do esquerdo): o lado de cada
     /// um, o vao entre eles e quanto ficam do centro (px).
-    constexpr float kCasa = 8.0f;
-    constexpr float kVao = 2.0f;
-    constexpr float kAoLado = 30.0f;
+    constexpr float kCasa = 11.0f;
+    constexpr float kVao = 3.0f;
+    constexpr float kAoLado = 32.0f;
+    /// A luz de quem esta cheio e a do flush (px).
+    constexpr float kLuz = 46.0f;
     /// A Duvida a mais sai logo atras da que a puxou (s), ao lado dela.
     constexpr float kAtraso = 0.06f;
     /// O flush apaga os estagios neste tempo (s).
@@ -37,7 +39,7 @@ namespace {
 
     class Pipeline final : public Poder {
     public:
-        explicit Pipeline(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(14, 60)) {
+        explicit Pipeline(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(17, 60)) {
             mRotulo->SetColor(ParaVector3(Campo::Cor()));
         }
 
@@ -95,13 +97,16 @@ namespace {
             const float altura = static_cast<float>(kEstagios) * kCasa + static_cast<float>(kEstagios - 1) * kVao;
             const float x = c.x + kAoLado;
             const bool cheio = mEstado.estagios >= kEstagios;
+            const Vector2 meio(x + kCasa / 2.0f, c.y);
+            if (cheio) l.Clarear(meio, kLuz, Campo::Cor(120));
+            if (mFlush >= 0.0f) Clarao(l, meio, kLuz, mFlush / kVidaDoFlush, kBranco);
             for (int k = 0; k < kEstagios; ++k) {
                 const float y = c.y + altura / 2.0f - kCasa - static_cast<float>(k) * (kCasa + kVao);
                 const bool aceso = k < mEstado.estagios;
                 SDL_Color cor = aceso ? (cheio ? kBranco : Campo::Cor(230)) : Campo::Cor(90);
                 if (mFlush >= 0.0f) cor = ComAlfa(kBranco, 1.0f - mFlush / kVidaDoFlush);
                 Retangulo(l, Vector2(x, y), Vector2(x + kCasa, y + kCasa), cor);
-                if (aceso) l.Acrescentar(Vector2(x + 1.5f, y + kCasa / 2.0f), Vector2(x + kCasa - 1.5f, y + kCasa / 2.0f), cor);
+                if (aceso) l.Preencher(Vector2(x, y), Vector2(x + kCasa, y + kCasa), ComAlfa(cor, 0.7f));
             }
             // O nome do ultimo estagio cheio, ao lado dele.
             mRotulo->SetIsVisible(mEstado.estagios > 0);
@@ -109,7 +114,7 @@ namespace {
             const float y = c.y + altura / 2.0f - kCasa / 2.0f - static_cast<float>(mEstado.estagios - 1) * (kCasa + kVao);
             mRotulo->SetText(Estagio(mEstado.estagios - 1));
             mRotulo->SetColor(ParaVector3(cheio ? kBranco : Campo::Cor()));
-            mRotulo->GetOwner()->SetPosition(Vector2(x + kCasa + 16.0f, y));
+            mRotulo->GetOwner()->SetPosition(Vector2(x + kCasa + 19.0f, y));
         }
 
         /// Os estagios cheios; cheio, aceso.

@@ -49,7 +49,8 @@ namespace {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             const float largura = f.w / static_cast<float>(kColunas);
             const int maior = *std::max_element(mContas.begin(), mContas.end());
-            const float pe = f.y + f.h - 4.0f;
+            // Em cima da moldura: no fim do campo, ela cobria o pe das barras.
+            const float pe = campo.DentroDaMoldura().baixo - 3.0f;
             for (int c = 0; c < kColunas; ++c) {
                 const int n = mContas[static_cast<std::size_t>(c)];
                 const float x0 = f.x + largura * static_cast<float>(c) + kFolga;

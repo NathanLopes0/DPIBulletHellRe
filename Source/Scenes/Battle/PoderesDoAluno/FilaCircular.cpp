@@ -27,10 +27,18 @@ namespace {
     constexpr float kTraco = 10.0f;
     constexpr float kVaoDoTraco = 8.0f;
     constexpr float kAndamento = 60.0f;
+    /// As bordas ligadas ficam a isto da moldura, para dentro (px): embaixo dela, ninguem as via.
+    constexpr float kDaMoldura = 5.0f;
+    /// A saida, na altura do aluno: duas divisas para fora em cada borda, a isto dela e uma da outra (px),
+    /// indo e voltando kVaivem px, a kPulso rad/s.
+    constexpr float kDaSaida = 12.0f;
+    constexpr float kDivisa = 9.0f;
+    constexpr float kVaivem = 4.0f;
+    constexpr float kPulso = 9.0f;
     /// As bordas apagam neste tempo antes do fim da vez (s).
     constexpr float kApagando = 0.5f;
-    /// O anel que fica na saida e na chegada (px).
-    constexpr float kRaioDoAnel = 22.0f;
+    /// O clarao da saida e da chegada (px).
+    constexpr float kClarao = 58.0f;
     /// O carimbo nao sai do campo: fica a isto da borda, no minimo (px).
     constexpr float kMargemDoCarimbo = 70.0f;
 
@@ -74,32 +82,38 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const float t = Agora();
             if (kRitmo.Agindo(t)) {
-                const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
+                const Hud::Caixa area = campo.DentroDaMoldura();
                 const float fim = kRitmo.Comeco(kRitmo.Vezes(t) - 1) + kRitmo.duracao;
                 const float alfa = std::clamp((fim - t) / kApagando, 0.0f, 1.0f);
                 const SDL_Color cor = ComAlfa(Campo::Cor(), 0.3f + 0.6f * alfa);
                 const float periodo = kTraco + kVaoDoTraco;
                 const float fase = std::fmod(t * kAndamento, periodo);
-                const float x0 = f.x + 2.0f;
-                const float x1 = f.x + f.w - 2.0f;
-                const float topo = f.y;
-                const float baixo = f.y + f.h;
+                const float x0 = area.esquerda + kDaMoldura;
+                const float x1 = area.direita - kDaMoldura;
+                const float topo = area.topo;
+                const float baixo = area.baixo;
                 for (float y = topo - periodo + fase; y < baixo; y += periodo) {
                     // A esquerda desce...
                     const float a = std::max(topo, y);
                     const float z = std::min(baixo, y + kTraco);
-                    if (z > a) l.Acrescentar(Vector2(x0, a), Vector2(x0, z), cor);
+                    if (z > a) Grossa(l, Vector2(x0, a), Vector2(x0, z), 3.0f, cor);
                     // ...e a direita sobe.
                     const float ra = std::max(topo, topo + baixo - y - kTraco);
                     const float rz = std::min(baixo, topo + baixo - y);
-                    if (rz > ra) l.Acrescentar(Vector2(x1, ra), Vector2(x1, rz), cor);
+                    if (rz > ra) Grossa(l, Vector2(x1, ra), Vector2(x1, rz), 3.0f, cor);
+                }
+                const float y = campo.Centro().y;
+                const float vai = kVaivem * std::sin(t * kPulso);
+                for (const float lado : {-1.0f, 1.0f}) {
+                    for (int k = 1; k <= 2; ++k) {
+                        const Vector2 ponta((lado < 0.0f ? x0 : x1) - lado * (kDaSaida * static_cast<float>(k) - vai), y);
+                        Grossa(l, ponta, ponta + Vector2(-lado * kDivisa, -kDivisa), 3.0f, cor);
+                        Grossa(l, ponta, ponta + Vector2(-lado * kDivisa, kDivisa), 3.0f, cor);
+                    }
                 }
             }
-            // A saida e a chegada: um anel que abre e some em cada uma.
-            for (const Anel& a : mAneis) {
-                const float u = a.idade / kVidaDaVolta;
-                Circulo(l, a.onde, kRaioDoAnel * (0.6f + 0.6f * u), ComAlfa(Campo::Cor(), 1.0f - u), 20);
-            }
+            // A saida e a chegada: um clarao em cada uma.
+            for (const Anel& a : mAneis) Clarao(l, a.onde, kClarao, a.idade / kVidaDaVolta, Campo::Cor());
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

@@ -18,25 +18,28 @@ namespace {
     namespace T = Aprendizados::Testes;
 
     /// Os testes em cima do aluno: a altura e o espaco entre eles (px).
-    constexpr float kAcima = 44.0f;
-    constexpr float kEntre = 16.0f;
+    constexpr float kAcima = 48.0f;
+    constexpr float kEntre = 24.0f;
     /// O que quebrou fica com o x por tanto (s).
     constexpr float kQuebrado = 0.8f;
+    /// O clarao do teste que passou a valer: quanto dura (s) e ate onde abre (px); o de quem quebrou, em
+    /// volta do aluno, abre mais.
+    constexpr float kNovo = 0.45f;
+    constexpr float kClarao = 24.0f;
+    constexpr float kClaraoDoQuebrado = 64.0f;
     constexpr SDL_Color kVermelho{230, 90, 90, 255};
 
-    /// A marca de um teste em 'c': o visto de quem passa, ou o x de quem quebrou. Em tracos (dois, um embaixo
-    /// do outro, para nao sair fina): a fonte do placar nao tem os dois sinais.
+    /// A marca de um teste em 'c', na caixa dele: o visto de quem passa, ou o x de quem quebrou. Em tracos: a
+    /// fonte do placar nao tem os dois sinais.
     void Marcar(DrawLinhasComponent& l, const Vector2 c, const bool quebrou, const SDL_Color cor) {
-        for (const float embaixo : {0.0f, 1.0f}) {
-            const Vector2 m = c + Vector2(0.0f, embaixo);
-            if (quebrou) {
-                l.Acrescentar(m + Vector2(-4.0f, -4.0f), m + Vector2(4.0f, 4.0f), cor);
-                l.Acrescentar(m + Vector2(-4.0f, 4.0f), m + Vector2(4.0f, -4.0f), cor);
-            } else {
-                l.Acrescentar(m + Vector2(-5.0f, 0.0f), m + Vector2(-1.5f, 3.5f), cor);
-                l.Acrescentar(m + Vector2(-1.5f, 3.5f), m + Vector2(5.0f, -4.5f), cor);
-            }
+        const Vector2 meia(9.0f, 9.0f);
+        l.Preencher(c - meia, c + meia, ComAlfa(cor, 0.25f));
+        if (quebrou) {
+            Xis(l, c, 5.5f, cor);
+            return;
         }
+        Grossa(l, c + Vector2(-6.0f, 0.0f), c + Vector2(-1.5f, 5.0f), 3.0f, cor);
+        Grossa(l, c + Vector2(-1.5f, 5.0f), c + Vector2(6.5f, -5.5f), 3.0f, cor);
     }
 
     class Testes final : public Poder {
@@ -49,8 +52,10 @@ namespace {
             if (mQuebrou > kQuebrado) mQuebrou = -1.0f;
             // A espera anda no relogio do poder.
             const float t = Agora();
+            const int antes = mSuite.passando;
             mSuite.Andar(std::max(0.0f, t - mUltimo));
             mUltimo = t;
+            mNovo = mSuite.passando > antes ? 0.0f : mNovo + deltaTime;
         }
 
         bool DesfazerOAcerto(Campo& campo) override {
@@ -78,7 +83,9 @@ namespace {
                 const bool x = quebrado && k == mostra - 1;
                 const float dx = kEntre * (static_cast<float>(k) - static_cast<float>(mostra - 1) / 2.0f);
                 Marcar(campo.Linhas(), c + Vector2(dx, 0.0f), x, x ? kVermelho : Campo::Cor());
+                if (!x && k == mostra - 1) Clarao(campo.Linhas(), c + Vector2(dx, 0.0f), kClarao, mNovo / kNovo, Campo::Cor());
             }
+            if (quebrado) Clarao(campo.Linhas(), campo.Centro(), kClaraoDoQuebrado, mQuebrou / kQuebrado, kVermelho);
         }
 
         /// Cheia com os tres; esperando, quanto do proximo ja passou. Acesa com um quebrando.
@@ -92,6 +99,8 @@ namespace {
         T::Suite mSuite;
         float mUltimo = 0.0f;
         float mQuebrou = -1.0f;
+        /// Ha quanto tempo (s) o ultimo teste passou a valer.
+        float mNovo = kNovo;
     };
 }
 

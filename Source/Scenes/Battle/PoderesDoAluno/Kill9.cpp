@@ -23,8 +23,13 @@ namespace {
     namespace K = Aprendizados::Kill9;
 
     /// A mira e o X ficam tanto (s).
-    constexpr float kVidaDoX = 0.5f;
-    constexpr float kMira = 13.0f;
+    constexpr float kVidaDoX = 0.6f;
+    constexpr float kMira = 20.0f;
+    constexpr float kXis = 9.0f;
+    constexpr float kClarao = 44.0f;
+    /// O sinal que vai do aluno ao tiro: quanto dura (s) e a grossura (px).
+    constexpr float kVidaDoSinal = 0.22f;
+    constexpr float kGrossura = 3.0f;
 
     class Kill9 final : public Poder {
     public:
@@ -51,7 +56,7 @@ namespace {
             const Vector2 onde = centros[*alvo];
             tiros[*alvo]->Kill();
             campo.batalha.Faiscar(onde, Hud::Faisca::Derrubada);
-            mX = X{onde, 0.0f};
+            mX = X{onde, campo.Centro(), 0.0f};
             mUltima = t;
             Agiu();
             mCarimbo.Bater("kill -9", onde + Vector2(0.0f, -26.0f), Campo::Cor());
@@ -63,14 +68,21 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const float u = mX->idade / kVidaDoX;
             const Vector2 c = mX->onde;
+            // O sinal: o traco sai do aluno e chega ao tiro.
+            if (mX->idade < kVidaDoSinal) {
+                const float v = mX->idade / kVidaDoSinal;
+                const Vector2 ao = c - mX->de;
+                Grossa(l, mX->de + ao * (v * v), c, kGrossura, ComAlfa(Campo::Cor(), 1.0f - 0.5f * v));
+            }
+            Clarao(l, c, kClarao, u, Campo::Cor());
             // A mira fecha no tiro, e o X fica onde ele sumiu.
             const float r = kMira * (1.6f - 0.6f * std::min(1.0f, u * 3.0f));
-            const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - u);
-            Circulo(l, c, r, cor, 14);
-            l.Acrescentar(c + Vector2(-r - 4.0f, 0.0f), c + Vector2(-r + 4.0f, 0.0f), cor);
-            l.Acrescentar(c + Vector2(r - 4.0f, 0.0f), c + Vector2(r + 4.0f, 0.0f), cor);
-            l.Acrescentar(c + Vector2(-6.0f, -6.0f), c + Vector2(6.0f, 6.0f), ComAlfa(kBranco, 1.0f - u));
-            l.Acrescentar(c + Vector2(-6.0f, 6.0f), c + Vector2(6.0f, -6.0f), ComAlfa(kBranco, 1.0f - u));
+            const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - u * u);
+            Circulo(l, c, r, cor, 18);
+            for (const Vector2& d : {Vector2(1.0f, 0.0f), Vector2(-1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(0.0f, -1.0f)}) {
+                Grossa(l, c + d * (r - 5.0f), c + d * (r + 6.0f), kGrossura, cor);
+            }
+            Xis(l, c, kXis, ComAlfa(kBranco, 1.0f - u * u));
         }
 
         /// Cheia e acesa armado; depois do kill, enchendo ate armar de novo.
@@ -93,6 +105,7 @@ namespace {
     private:
         struct X {
             Vector2 onde;
+            Vector2 de;   ///< o aluno, quando mandou o sinal
             float idade = 0.0f;
         };
 

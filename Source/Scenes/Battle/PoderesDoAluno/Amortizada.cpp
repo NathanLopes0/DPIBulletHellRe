@@ -29,21 +29,23 @@ namespace {
     constexpr float kParadoDeVerdade = Aprendizados::Kleene::kTolerancia;
     /// A moeda gasta sobe e some neste tempo (s), e sobe tanto (px).
     constexpr float kVidaDaGasta = 0.5f;
-    constexpr float kSobe = 22.0f;
+    constexpr float kSobe = 34.0f;
     /// A pilha de moedas a esquerda do aluno (a direita fica a estrela dele): onde fica, a meia largura e
     /// a meia altura de cada uma e o passo entre elas (px).
-    const Vector2 kPilha(-30.0f, 14.0f);
-    constexpr float kMoedaX = 7.0f;
-    constexpr float kMoedaY = 2.6f;
-    constexpr float kPassoDaPilha = 5.0f;
+    const Vector2 kPilha(-36.0f, 16.0f);
+    constexpr float kMoedaX = 11.0f;
+    constexpr float kMoedaY = 4.0f;
+    constexpr float kPassoDaPilha = 7.0f;
 
-    /// Uma moeda vista de lado: a elipse.
+    /// Uma moeda vista de lado: a elipse, cheia de leve.
     void Moeda(DrawLinhasComponent& l, const Vector2 c, const SDL_Color cor) {
         constexpr int kLados = 12;
+        const SDL_Color dentro = ComAlfa(cor, 0.45f);
         Vector2 antes = c + Vector2(kMoedaX, 0.0f);
         for (int k = 1; k <= kLados; ++k) {
             const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados);
             const Vector2 agora = c + Vector2(Math::Cos(a) * kMoedaX, Math::Sin(a) * kMoedaY);
+            l.Triangulo(c, antes, agora, dentro);
             l.Acrescentar(antes, agora, cor);
             antes = agora;
         }
@@ -51,7 +53,7 @@ namespace {
 
     class Amortizada final : public Poder {
     public:
-        explicit Amortizada(Campo& campo) : mPotencial(campo.Texto(12, 50)) {
+        explicit Amortizada(Campo& campo) : mPotencial(campo.Texto(15, 60)) {
             mPotencial->SetColor(ParaVector3(Campo::Cor()));
         }
 
@@ -98,7 +100,9 @@ namespace {
             const Vector2 topo = base + Vector2(0.0f, -kPassoDaPilha * static_cast<float>(mConta.moedas));
             for (const float g : mGastas) {
                 const float u = g / kVidaDaGasta;
-                Moeda(l, topo + Vector2(0.0f, -kSobe * u), ComAlfa(kBranco, 1.0f - u));
+                const Vector2 onde = topo + Vector2(0.0f, -kSobe * u);
+                l.Clarear(onde, 2.2f * kMoedaX, ComAlfa(Campo::Cor(), 0.6f * (1.0f - u)));
+                Moeda(l, onde, ComAlfa(kBranco, 1.0f - u));
             }
             const bool mostra = mConta.moedas > 0 || !mGastas.empty();
             mPotencial->SetIsVisible(mostra);
@@ -109,7 +113,7 @@ namespace {
                 mPotencial->SetText(texto);
             }
             mPotencial->SetColor(ParaVector3(mDono ? kBranco : Campo::Cor()));
-            mPotencial->GetOwner()->SetPosition(base + Vector2(-36.0f, -8.0f));
+            mPotencial->GetOwner()->SetPosition(base + Vector2(-44.0f, -10.0f));
         }
 
         /// As moedas juntas; acesa enquanto corre.

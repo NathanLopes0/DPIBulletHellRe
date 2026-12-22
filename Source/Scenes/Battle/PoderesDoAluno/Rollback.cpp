@@ -17,8 +17,12 @@ namespace {
 
     using namespace Aprendizados::Rollback;
 
-    /// O ROLLBACK: o anel verde que fecha no aluno (s).
-    constexpr float kVidaDaVolta = 0.4f;
+    /// O ROLLBACK: o anel verde que fecha no aluno (s), num clarao (px).
+    constexpr float kVidaDaVolta = 0.5f;
+    constexpr float kClarao = 80.0f;
+    /// Os cantos do bloco aberto: o braco e a grossura (px).
+    constexpr float kBraco = 13.0f;
+    constexpr float kGrossura = 3.0f;
 
     class Rollback final : public Poder {
     public:
@@ -59,10 +63,18 @@ namespace {
                     l.Acrescentar(c + Vector2(-meia, a), c + Vector2(-meia, z), cor);
                     l.Acrescentar(c + Vector2(meia, a), c + Vector2(meia, z), cor);
                 }
+                for (const float x : {-1.0f, 1.0f}) {
+                    for (const float y : {-1.0f, 1.0f}) {
+                        const Vector2 canto = c + Vector2(x * meia, y * meia);
+                        Grossa(l, canto, canto - Vector2(x * kBraco, 0.0f), kGrossura, Campo::Cor());
+                        Grossa(l, canto, canto - Vector2(0.0f, y * kBraco), kGrossura, Campo::Cor());
+                    }
+                }
             }
             if (mVolta >= 0.0f) {
                 const float u = mVolta / kVidaDaVolta;
                 Circulo(l, c, kMeiaMoldura * (1.6f - u), ComAlfa(kVerde, 1.0f - u), 24);
+                Clarao(l, c, kClarao, u, kVerde);
             }
         }
 

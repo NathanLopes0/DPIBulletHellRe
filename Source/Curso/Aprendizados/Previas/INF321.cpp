@@ -136,8 +136,15 @@ namespace Aprendizados {
                 NoCampo(q, Marca::TiroDoProfessor, kX + 0.01f * static_cast<float>(n % 3 - 1), y);
             }
             if (fora) {
-                Circulo(q, Marca::Efeito, kX, kY, 0.05f, 10);
-                q.rotulos.push_back({"404", kX, kY - 0.12f});
+                // O lugar vazio em volta dele, tracejado, girando.
+                constexpr int kTracos = 8;
+                for (int k = 0; k < kTracos; ++k) {
+                    const float a0 = 1.6f * t + Math::TwoPi * static_cast<float>(k) / static_cast<float>(kTracos);
+                    const float a1 = a0 + 0.55f * Math::TwoPi / static_cast<float>(kTracos);
+                    Tracar(q, Marca::Efeito, kX + 0.06f * std::cos(a0), kY + 0.06f * kAspecto * std::sin(a0),
+                           kX + 0.06f * std::cos(a1), kY + 0.06f * kAspecto * std::sin(a1));
+                }
+                q.rotulos.push_back({"404", kX, kY - 0.14f});
                 q.rotulos.push_back({"?", kX + 0.07f, kY + 0.06f});
             }
             q.pontos.push_back({fora ? Marca::Apagado : Marca::Aluno, kX, kY});

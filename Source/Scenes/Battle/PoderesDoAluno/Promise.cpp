@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "../Battle.h"
 #include "../ProjectileManager.h"
@@ -32,7 +33,11 @@ namespace {
     using Momento = Aprendizados::Promise::Fase;
 
     /// O raio do anel de espera em volta da pendente (px).
-    constexpr float kAnel = 16.0f;
+    constexpr float kAnel = 19.0f;
+    constexpr float kGrossura = 3.0f;
+    /// Resolvida, um clarao de onde ela sai: quanto dura (s) e ate onde abre (px).
+    constexpr float kVidaDoClarao = 0.35f;
+    constexpr float kClarao = 40.0f;
     /// O ".then()" aparece no maximo uma vez a cada tanto (s): com muitas promessas, nao fica na tela.
     constexpr float kEntreCarimbos = 2.0f;
 
@@ -43,13 +48,17 @@ namespace {
 
     class Promise final : public Poder {
     public:
-        explicit Promise(Campo& campo) : mCarimbo(campo), mPendente(campo.Texto(12, 60)) {
+        explicit Promise(Campo& campo) : mCarimbo(campo), mPendente(campo.Texto(15, 80)) {
             mPendente->SetText("pending");
             mPendente->SetColor(ParaVector3(Campo::Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
+            for (Resolvida& r : mResolvidas) r.idade += deltaTime;
+            mResolvidas.erase(std::remove_if(mResolvidas.begin(), mResolvidas.end(),
+                                             [](const Resolvida& r) { return r.idade > kVidaDoClarao; }),
+                              mResolvidas.end());
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
             if (!gerente) return;
             const float t = Agora();
@@ -110,15 +119,17 @@ namespace {
                     for (int k = 0; k < kPassos; ++k) {
                         const float a0 = giro + Math::TwoPi * u * static_cast<float>(k) / kPassos;
                         const float a1 = giro + Math::TwoPi * u * static_cast<float>(k + 1) / kPassos;
-                        l.Acrescentar(c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kAnel,
-                                      c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kAnel, Campo::Cor(220));
+                        Grossa(l, c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kAnel,
+                               c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kAnel, kGrossura, Campo::Cor(230));
                     }
+                    l.Clarear(c, 1.6f * kAnel, Campo::Cor(static_cast<Uint8>(40.0f + 110.0f * u)));
                     if (tiro->Id() == mUltima) {
                         mPendente->GetOwner()->SetPosition(c + Vector2(0.0f, -kAnel - 12.0f));
                         rotulo = true;
                     }
                 }
             }
+            for (const Resolvida& r : mResolvidas) Clarao(l, r.onde, kClarao, r.idade / kVidaDoClarao, kBranco);
             mPendente->SetIsVisible(rotulo);
         }
 
@@ -152,10 +163,17 @@ namespace {
                 mCarimbo.Bater(".then()", de + Vector2(0.0f, -kAnel - 12.0f), kBranco);
                 mCarimbado = Agora();
             }
+            mResolvidas.push_back({de, 0.0f});
             Agiu();
         }
 
+        struct Resolvida {
+            Vector2 onde;
+            float idade = 0.0f;
+        };
+
         Carimbo mCarimbo;
+        std::vector<Resolvida> mResolvidas;
         DrawTextComponent* mPendente = nullptr;
         std::unordered_set<std::uint64_t> mVistas;
         int mDuvidas = 0;

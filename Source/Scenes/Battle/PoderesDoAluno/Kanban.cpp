@@ -23,9 +23,15 @@ namespace {
 
     namespace K = Aprendizados::Kanban;
 
-    /// O risco de cada cancelado fica tanto (s); o cartao, ao lado do professor (px).
-    constexpr float kRisco = 0.35f;
-    constexpr float kAoLado = 90.0f;
+    /// O risco de cada cancelado fica tanto (s).
+    constexpr float kRisco = 0.4f;
+    /// O cartao fica ao lado do professor (px): a direita, depois da ampulheta; a esquerda, se ali nao cabe.
+    constexpr float kADireita = 136.0f;
+    constexpr float kAEsquerda = 108.0f;
+    /// O cartao: a meia largura e a meia altura (px), e a faixa de quanto do limite esta cheio.
+    const Vector2 kCartao(48.0f, 13.0f);
+    constexpr float kFaixa = 5.0f;
+    constexpr float kClarao = 24.0f;
 
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
@@ -34,7 +40,7 @@ namespace {
 
     class Kanban final : public Poder {
     public:
-        explicit Kanban(Campo& campo) : mCartao(campo.Texto(12, 90)) {
+        explicit Kanban(Campo& campo) : mCartao(campo.Texto(16, 100)) {
             mCartao->SetColor(ParaVector3(Campo::Cor()));
         }
 
@@ -51,8 +57,9 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Risco& r : mRiscos) {
-                const SDL_Color cor = ComAlfa(kBranco, 1.0f - r.idade / kRisco);
-                l.Acrescentar(r.onde + Vector2(-9.0f, 6.0f), r.onde + Vector2(9.0f, -6.0f), cor);
+                const float u = r.idade / kRisco;
+                Clarao(l, r.onde, kClarao, u, Campo::Cor());
+                Grossa(l, r.onde + Vector2(-13.0f, 8.0f), r.onde + Vector2(13.0f, -8.0f), 3.0f, ComAlfa(kBranco, 1.0f - u * u));
             }
             const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
             mCartao->SetIsVisible(professor != nullptr);
@@ -62,9 +69,17 @@ namespace {
                 mEscrito = wip;
                 mCartao->SetText("WIP " + std::to_string(wip) + "/" + std::to_string(K::kLimite));
             }
-            const Vector2 onde = CentroDe(*professor) + Vector2(kAoLado, 0.0f);
+            const Vector2 centro = CentroDe(*professor);
+            const bool cabe = centro.x + kADireita + kCartao.x <= campo.DentroDaMoldura().direita;
+            const Vector2 onde = centro + Vector2(cabe ? kADireita : -kAEsquerda, 0.0f);
             mCartao->GetOwner()->SetPosition(onde);
-            Retangulo(l, onde + Vector2(-40.0f, -11.0f), onde + Vector2(40.0f, 11.0f), Campo::Cor(mRiscos.empty() ? 110 : 230));
+            const bool cancelando = !mRiscos.empty();
+            l.Preencher(onde - kCartao, onde + kCartao, Campo::Cor(cancelando ? 70 : 30));
+            Retangulo(l, onde - kCartao, onde + kCartao, Campo::Cor(cancelando ? 255 : 130));
+            const float cheio = static_cast<float>(wip) / static_cast<float>(K::kLimite);
+            const Vector2 pe = onde + Vector2(-kCartao.x, kCartao.y + 2.0f);
+            l.Preencher(pe, pe + Vector2(2.0f * kCartao.x, kFaixa), Campo::Cor(50));
+            l.Preencher(pe, pe + Vector2(2.0f * kCartao.x * cheio, kFaixa), Campo::Cor(cancelando ? 255 : 180));
         }
 
         /// Acesa cancelando; sem cancelar, o quanto do limite esta cheio.
