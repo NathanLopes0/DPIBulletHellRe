@@ -1358,6 +1358,8 @@ disparo para o outro sai da semente, como em toda fase.
 | INF 451 (Goulart) | *Kernel panic: o dump da memória* | o oops, com os traps mirados; depois a memória inteira cai em fileiras de molduras, e só se passa pelas livres; no fim, a contagem para reiniciar, com os nove processos, os anéis e os traps juntos |
 | INF 429 (Michel) | *GAN: o gerador contra o discriminador* | o gerador é ele: primeiro só ruído, depois borrões, e no fim imagens quase reais, a cada época mais certeiras. As duas câmeras ao lado dele são o discriminador, e atiram no aluno |
 | INF 429 (Michel) | *Modelo de difusão: do ruído à imagem* | uma nuvem de ruído vira, passo a passo, a imagem do prompt (uma vila, uma floresta, uma cidade à noite), que para um instante e cai inteira. O aluno passa pelas ruas, pelos vãos e pelas vielas |
+| INF 491 (Sabrina) | *BLAST: a semente e a extensão* | as sementes param em alturas diferentes do campo, e dali o alinhamento se estende para os dois lados, letra por letra. Cada linha fecha uma altura, e o aluno fica no vão entre duas, com as bases caindo em cima |
+| INF 491 (Sabrina) | *Evolução: mutação e seleção* | cada anel é uma geração, e cada letra, um jeito de voar: reto, ondulado, disparado ou perseguindo. A seleção deixa os que mais acertam, e a espécie que sobra persegue e dispara. É a última fase do semestre |
 
 ## 6. Os grupos, pela linha de base
 
