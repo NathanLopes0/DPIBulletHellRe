@@ -510,6 +510,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/BossFactory/Chefes.h
         Source/Attacks/IAttackStrategy.h
         Source/Attacks/Behaviors.cpp
+        Source/Attacks/Difusao.cpp
+        Source/Attacks/Difusao.h
         Source/Attacks/PathShapes.cpp
         Source/Attacks/PathShapesArquivo.cpp
         Source/Attacks/RegrasDeAtaque.cpp
@@ -1134,6 +1136,8 @@ add_executable(dpi_tests
         Source/Motor/Caminhos.h
         Source/Attacks/PathAim.cpp
         Source/Attacks/PathAim.h
+        Source/Attacks/Difusao.cpp
+        Source/Attacks/Difusao.h
         Source/Attacks/PathShapes.cpp
         Source/Attacks/PathShapes.h
         Source/Attacks/RegrasDeAtaque.cpp

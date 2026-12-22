@@ -68,5 +68,54 @@
   // dela e fica olhando o aluno ate "pararPor" acabar.
   "Inscrito": {
     "pontos": [[230, 0], [1400, 0]]
+  },
+
+  // ---- Michel - INF 429, fase extra do semestre: o modelo de difusao ----
+  // Uma familia desenhada: cada "#" e um tiro, que sai do professor, erra pelo campo e chega ao lugar
+  // dele no desenho junto com os outros (Source/Attacks/Difusao.h). Mudar o desenho muda quantos sao: o
+  // "projeteis" do ataque tem de acompanhar.
+  "DifusaoVila": {
+    "desenho": {
+      "espacamento": 40, "altura": 90, "percurso": 760, "queda": 900, "semente": 5,
+      "linhas": [
+        "............#............",
+        "...#.......#.#.......#...",
+        "..#.#.....#...#.....#.#..",
+        ".#...#...#######...#...#.",
+        "#######...#.#.#...#######",
+        ".#.#.#....#...#....#.#.#.",
+        ".#...#....#####....#...#.",
+        ".#####.............#####."
+      ]
+    }
+  },
+  "DifusaoFloresta": {
+    "desenho": {
+      "espacamento": 40, "altura": 90, "percurso": 760, "queda": 900, "semente": 11,
+      "linhas": [
+        ".........#...............",
+        "..#.....###...........#..",
+        ".###...#####...#.....###.",
+        "#####...###...###...#####",
+        ".###.....#...#####...###.",
+        "..#......#....###.....#..",
+        "..#............#......#..",
+        "...............#........."
+      ]
+    }
+  },
+  "DifusaoCidade": {
+    "desenho": {
+      "espacamento": 40, "altura": 90, "percurso": 760, "queda": 900, "semente": 23,
+      "linhas": [
+        ".............####.........",
+        "....####.....#..#.....####",
+        "....#..#.###.#..#.....#..#",
+        "###.#..#.#.#.#..#.###.#..#",
+        "#.#.#..#.#.#.#..#.#.#.#..#",
+        "#.#.#..#.#.#.#..#.#.#.#..#",
+        "###.####.###.####.###.####"
+      ]
+    }
   }
 }

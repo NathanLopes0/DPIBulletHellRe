@@ -93,6 +93,10 @@ struct Regra {
     /// O posto em que o projetil entra ao nascer (PostoExiste, BossProjectile::DefinirPosto). Vazio
     /// = nao mexe.
     std::string posto;
+
+    /// A classe do tiro (BossProjectile::DefinirClasse): quem e da mesma classe nao se machuca nele.
+    /// Ausente = nao mexe.
+    std::optional<int> classe;
 };
 
 /// Conjuntos de regras lidos de um arquivo, cada um com um nome.

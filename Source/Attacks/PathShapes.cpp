@@ -6,9 +6,31 @@
 
 #include <map>
 #include "../Motor/JsonDeDados.h"
+#include "Difusao.h"
 #include <string>
 
 namespace {
+
+    /// Le o bloco "desenho" (Difusao.h) para dentro de 'saida'. Devolve a frase do problema, ou vazio.
+    std::string LerDesenho(const nlohmann::json& j, Difusao::Desenho& saida) {
+        if (!j.is_object() || !j.contains("linhas") || !j["linhas"].is_array() || j["linhas"].empty()) {
+            return "\"desenho\" precisa de \"linhas\", uma lista nao vazia de textos";
+        }
+        for (const auto& linha : j["linhas"]) {
+            if (!linha.is_string()) return "cada linha do \"desenho\" deveria ser um texto";
+            saida.linhas.push_back(linha.get<std::string>());
+        }
+        saida.espacamento = j.value("espacamento", saida.espacamento);
+        saida.altura      = j.value("altura", saida.altura);
+        saida.percurso    = j.value("percurso", saida.percurso);
+        saida.queda       = j.value("queda", saida.queda);
+        saida.semente     = j.value("semente", saida.semente);
+        if (saida.espacamento <= 0.0f || saida.altura < 0.0f || saida.queda <= 0.0f) {
+            return "\"espacamento\" e \"queda\" precisam ser maiores que zero, e \"altura\", zero ou mais";
+        }
+        if (Difusao::Pixels(saida).empty()) return "o \"desenho\" nao tem nenhum pixel (\"#\")";
+        return {};
+    }
 
     /// Le uma lista de pares [x, y] para dentro de 'saidaPontos'.
     bool LerListaDePontos(const nlohmann::json& lista, const std::string& onde,
@@ -319,9 +341,28 @@ FormasLidas LerFormas(const std::string& textoJson) {
             saida.familias.emplace(nome, std::move(familia));
             continue;   // familia nao entra no mapa de formas simples
         }
+        else if (corpo.contains("desenho")) {
+
+            // Uma familia desenhada: um caminho por pixel, do ruido ate a imagem.
+            Difusao::Desenho desenho;
+            if (const std::string problema = LerDesenho(corpo["desenho"], desenho); !problema.empty()) {
+                saida.problemas.emplace_back("forma \"" + nome + "\": " + problema);
+                continue;
+            }
+
+            auto familia = Difusao::Caminhos(desenho);
+            if (familia.empty()) {
+                saida.problemas.emplace_back("forma \"" + nome + "\": o \"percurso\" e curto demais"
+                                             " para o pixel mais longe");
+                continue;
+            }
+
+            saida.familias.emplace(nome, std::move(familia));
+            continue;   // familia nao entra no mapa de formas simples
+        }
         else {
             saida.problemas.emplace_back("forma \"" + nome + "\": precisa de \"pontos\","
-                                         " \"gerador\", \"arvore\" ou \"caminhos\"");
+                                         " \"gerador\", \"arvore\", \"caminhos\" ou \"desenho\"");
             continue;
         }
 

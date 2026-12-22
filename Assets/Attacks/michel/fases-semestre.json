@@ -1,0 +1,96 @@
+{
+  // As fases extras do Michel no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra 1 - a GAN | gesto: imitar. O professor e o gerador, e as duas cameras ao lado dele, o
+  // discriminador, que atira em quem parece falso. Na primeira epoca o gerador so faz ruido; depois
+  // borroes, metade deles no rumo do aluno; no fim as imagens sao quase reais, e todas acertam o rumo.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "GAN: o gerador contra o discriminador",
+    "etapas": [
+      { "nome": "Ruido",   "duracao": 6, "anuncio": "época 1: só ruído" },
+      { "nome": "Borroes", "duracao": 7, "anuncio": "época 100: borrões" },
+      { "nome": "Reais",   "duracao": 7, "anuncio": "época 10 mil: quase reais" }
+    ],
+    "movimento": { "tipo": "Varredura", "a": 130, "b": 400 },
+    "ataques": [
+      { "som": false, "estrategia": "WaveAttack", "projetil": "Enfeite",
+        "projeteis": 2, "velocidade": 200, "angulo": 180, "intervalo": 0, "cooldown": 30,
+        "regras": [
+          { "animacao": "Camera", "posto": "observadores" },
+          { "indices": [0], "motion": { "tipo": "Ancorar", "dx": 330, "dy": 60, "duracao": 60, "velocidade": 200 } },
+          { "indices": [1], "motion": { "tipo": "Ancorar", "dx": -330, "dy": 60, "duracao": 60, "velocidade": 200 } }
+        ] },
+
+      { "etapa": "Ruido", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 30, "velocidade": 240, "angulo": 160, "intervalo": 0.015, "cooldown": 0.75, "variar": { "giro": 24, "velocidade": 0.2 }, "fio": 4,
+        "regras": [ { "animacao": "Ruido", "escala": 1.2 } ] },
+      { "etapa": "Ruido", "estrategia": "PontosAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 300, "angulo": 30, "cooldown": 1.2, "variar": { "giro": 8 }, "pontos": { "posto": "observadores", "mirar": true },
+        "regras": [ { "animacao": "Cerco" } ] },
+
+      { "etapa": "Borroes", "estrategia": "WaveAttack", "projetil": "Imagem",
+        "projeteis": 20, "velocidade": 250, "angulo": 150, "intervalo": 0.015, "cooldown": 0.8, "variar": { "giro": 20, "velocidade": 0.2 }, "fio": 3,
+        "regras": [ { "animacao": "Borrao" } ] },
+      { "etapa": "Borroes", "estrategia": "WaveAttack", "projetil": "Imagem",
+        "projeteis": 7, "velocidade": 270, "angulo": 140, "intervalo": 0, "cooldown": 1.0, "variar": { "giro": 16, "velocidade": 0.2 },
+        "regras": [ { "animacao": "Borrao", "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 360, "atraso": 0.45, "mira": "MirarNoJogador" } } ] },
+      { "etapa": "Borroes", "estrategia": "PontosAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 320, "angulo": 30, "cooldown": 1.0, "variar": { "giro": 8 }, "pontos": { "posto": "observadores", "mirar": true },
+        "regras": [ { "animacao": "Cerco" } ] },
+
+      { "etapa": "Reais", "estrategia": "WaveAttack", "projetil": "Objeto",
+        "projeteis": 18, "velocidade": 260, "angulo": 140, "intervalo": 0.015, "cooldown": 0.8, "variar": { "giro": 20, "velocidade": 0.2 }, "fio": 3,
+        "regras": [ { "animacao": "Pessoa" } ] },
+      { "etapa": "Reais", "estrategia": "WaveAttack", "projetil": "Objeto",
+        "projeteis": 7, "velocidade": 290, "angulo": 150, "intervalo": 0, "cooldown": 0.95, "variar": { "giro": 16, "velocidade": 0.2 },
+        "regras": [ { "animacao": "Casa", "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 400, "atraso": 0.4, "mira": "MirarPrevendo", "antecipacao": 0.35 } } ] },
+      { "etapa": "Reais", "estrategia": "WaveAttack", "projetil": "Objeto",
+        "projeteis": 5, "velocidade": 290, "angulo": 60, "intervalo": 0, "cooldown": 1.2, "variar": { "giro": 16, "velocidade": 0.2 },
+        "regras": [ { "animacao": "Carro", "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 430, "atraso": 0.5, "mira": "MirarNoJogador" } } ] },
+      { "etapa": "Reais", "estrategia": "PontosAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 340, "angulo": 42, "cooldown": 0.9, "variar": { "giro": 8 }, "pontos": { "posto": "observadores", "mirar": true },
+        "regras": [ { "animacao": "Cerco" } ] }
+    ]
+  },
+
+  // Fase extra 2 - o modelo de difusao | gesto: limpar o ruido. O prompt esta no placar. Cada imagem
+  // comeca numa nuvem de ruido, que passo a passo vira o desenho; pronta, ela para um instante, e cai
+  // inteira. O aluno tem o tempo da nuvem para ler o desenho e achar por onde passar: as ruas da vila,
+  // os vaos da floresta, as vielas da cidade. O desenho esta em Assets/Paths/formas.json.
+  "StateFive": {
+    "duracao": 20,
+    "anuncio": "Modelo de difusão: do ruído à imagem",
+    "etapas": [
+      { "nome": "Vila",     "duracao": 6.6, "anuncio": "prompt: uma vila" },
+      { "nome": "Floresta", "duracao": 6.6, "anuncio": "prompt: uma floresta" },
+      { "nome": "Cidade",   "duracao": 6.8, "anuncio": "prompt: uma cidade à noite" }
+    ],
+    "movimento": { "tipo": "Varredura", "a": 60, "b": 500 },
+    "ataques": [
+      { "som": false, "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 11, "velocidade": 220, "angulo": 150, "intervalo": 0, "cooldown": 0.65, "variar": { "giro": 26, "velocidade": 0.3 }, "fio": 3,
+        "regras": [ { "animacao": "Ruido", "escala": 1.2 } ] },
+      { "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 280, "angulo": 90, "intervalo": 0, "cooldown": 1.3, "variar": { "giro": 20 },
+        "regras": [ { "animacao": "Cerco", "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 380, "atraso": 0.4, "mira": "MirarNoJogador" } } ] },
+
+      { "etapa": "Vila", "estrategia": "WaveAttack", "projetil": "Ativacao",
+        "projeteis": 66, "velocidade": 400, "angulo": 0, "intervalo": 0, "cooldown": 2.5,
+        "regras": [ { "animacao": "Ativacao", "escala": 1.4, "motion": { "tipo": "Path", "formaPorIndice": "DifusaoVila", "velocidade": 400, "atraso": 0.05,
+                                                              "pararNoPonto": 2, "pararPor": 0.5 } } ] },
+
+      { "etapa": "Floresta", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 56, "velocidade": 400, "angulo": 0, "intervalo": 0, "cooldown": 2.5,
+        "regras": [ { "animacao": "Leque", "escala": 1.4, "motion": { "tipo": "Path", "formaPorIndice": "DifusaoFloresta", "velocidade": 400, "atraso": 0.05,
+                                                              "pararNoPonto": 2, "pararPor": 0.5 } } ] },
+
+      { "etapa": "Cidade", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 82, "velocidade": 400, "angulo": 0, "intervalo": 0, "cooldown": 2.5,
+        "regras": [ { "animacao": "Atalho", "escala": 1.4, "motion": { "tipo": "Path", "formaPorIndice": "DifusaoCidade", "velocidade": 400, "atraso": 0.05,
+                                                              "pararNoPonto": 2, "pararPor": 0.5 } } ] }
+    ]
+  }
+}

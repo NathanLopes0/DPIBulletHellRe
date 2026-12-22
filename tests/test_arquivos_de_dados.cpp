@@ -64,8 +64,10 @@
 #include "../Source/Attacks/Excecao.h"
 #include "../Source/Attacks/Helice.h"
 #include "../Source/Attacks/Pareamento.h"
+#include "../Source/Attacks/Difusao.h"
 #include "../Source/Attacks/Dobramento.h"
 #include "../Source/Attacks/Sequenciamento.h"
+#include "../Source/Attacks/Tipos.h"
 #include "../Source/Attacks/JogosDigitais.h"
 #include <regex>
 #include "../Source/Attacks/PastaDoChefe.h"
@@ -334,6 +336,53 @@ TEST_CASE("Dados: o fases-semestre.json de quem o tem nao tem problema nenhum, e
         }
     }
     CHECK(comExtras >= 1);
+}
+
+TEST_CASE("Dados: nas fases extras do Daniel, o tiro com tipo tem a classe da cara dele") {
+    // O aluno le o tipo pela cara e passa pelos do seu: um fogo que machucasse quem e de fogo mentiria.
+    const auto regras = RegrasDoChefe("daniel");
+    const auto extras = FasesExtrasDoChefe("daniel");
+    int comTipo = 0;
+    for (const auto& f : extras.fases) {
+        for (const auto& a : f.ataques) {
+            if (!a.gatilho.empty() || a.projetil == "Tiro") continue;   // os do Daniel.cpp, e o tiro sem tipo
+            CAPTURE(f.nome);
+            CAPTURE(a.etapa);
+            CAPTURE(a.projetil);
+            const auto doAtaque = RegrasDoAtaque(a, regras);
+            // Sem regra ele sairia com a cara de fogo, a inicial, e sem classe nenhuma.
+            CHECK_FALSE(doAtaque.empty());
+            for (const auto& r : doAtaque) {
+                CAPTURE(r.animacao);
+                int daCara = -1;
+                for (int t = 0; t < Tipos::kTipos; ++t) {
+                    if (r.animacao.rfind(Tipos::kCaras[static_cast<size_t>(t)], 0) == 0) daCara = t;
+                }
+                REQUIRE(daCara >= 0);
+                CHECK(r.classe == daCara);
+                ++comTipo;
+            }
+        }
+    }
+    CHECK(comTipo > 0);
+}
+
+TEST_CASE("Dados: a imagem da difusao do Michel para com cada tiro no pixel dele") {
+    // Parando noutro ponto do caminho, o que cairia seria a nuvem, e nao o desenho.
+    int imagens = 0;
+    for (const auto& f : FasesExtrasDoChefe("michel").fases) {
+        for (const auto& a : f.ataques) {
+            for (const auto& r : a.regras) {
+                if (!r.temMotion || r.motion.formaPorIndice.rfind("Difusao", 0) != 0) continue;
+                CAPTURE(a.etapa);
+                CAPTURE(r.motion.formaPorIndice);
+                CHECK(r.motion.pararNoPonto == Difusao::kPontoDoPixel);
+                CHECK(r.motion.pararPor > 0.0f);
+                ++imagens;
+            }
+        }
+    }
+    CHECK(imagens > 0);
 }
 
 // Os chefes.

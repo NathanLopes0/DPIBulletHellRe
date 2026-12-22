@@ -1338,9 +1338,12 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 As fases que o professor ganha da terceira prova em diante (D4), uma para cada
 matéria das provas 3 e 4 e duas para as das provas 5 e 6. Cada uma é um conceito
 da matéria que as fases de sempre não têm, dura os 20 s de toda fase e é mais
-difícil que a terceira. Estão escritas em `fases-semestre.json`, só com os
-ataques, as regras e os projéteis que o jogo já tinha: nenhuma pediu C++ novo. O
-sorteio do que varia de um disparo para o outro sai da semente, como em toda fase.
+difícil que a terceira; a segunda, mais que a primeira. Estão escritas em
+`fases-semestre.json`, quase todas só com os ataques, as regras e os projéteis que
+o jogo já tinha. As do Daniel pediram a regra `classe`, para o tiro ter tipo, e a
+difusão do Michel, a família `desenho` do `formas.json`, para uma imagem sair do
+ruído: as duas são gerais, e servem a qualquer fase. O sorteio do que varia de um
+disparo para o outro sai da semente, como em toda fase.
 
 | Matéria | Fase | O que faz |
 |---|---|---|
@@ -1352,6 +1355,16 @@ sorteio do que varia de um disparo para o outro sai da semente, como em toda fas
 | INF 331 (Vladimir) | *A hierarquia de Chomsky* | cada etapa atira uma cadeia da sua classe de linguagem: a regular alterna "a" e "b"; a livre de contexto solta tantos "a" quantos "b" numa varredura só; a irrestrita junta anéis e varreduras. O "a" segue reto, o "b" persegue, e o intercâmbio os troca, como nas outras fases dele |
 | INF 321 (Lucas) | *@media: a tela encolhe* | as media queries fecham o campo: no desktop caem regras de CSS só nas beiradas, no tablet sobra a metade do meio, e no celular uma faixa de 300 px. Dentro dela vêm os leques de tags e as promessas miradas |
 | INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com dois zeros por onde passar, e a seguinte é a mesma, deslocada duas casas: para a esquerda até a borda, e de volta. O aluno anda com a brecha, e os LEDs mirados o tiram dela |
+| INF 425 (Daniel) | *Validação cruzada: k = 5* | o campo são cinco dobras. Em quatro chovem dados dos três tipos: o aluno passa pelos do seu e absorve os do que ele vence. Na quinta o professor aplica a prova, uma parede que vale contra todos. São cinco rodadas, e cada dobra é a prova uma vez só |
+| INF 425 (Daniel) | *Floresta aleatória: as árvores votam* | cinco árvores em volta do professor votam cada uma num tipo, e atiram o tipo do voto no aluno. Fechada a urna, elas caem, e vêm os anéis do tipo da maioria. São três votações, e cada tipo ganha uma |
+| INF 221 (Maria Lúcia) | *Dívida técnica: pague antes dos juros* | junto com os requisitos novos, ela deixa blocos de dívida parados no campo, que dois tiros derrubam; o que ninguém paga vira bug e vem no aluno. A cada etapa a dívida é maior, e os juros chegam antes |
+| INF 221 (Maria Lúcia) | *Código espaguete* | as setas são o fluxo do programa. No primeiro commit elas descem em linhas retas; três anos depois os caminhos ondulam e se cruzam, e o aluno vive nas bolhas entre um nó e o seguinte, que andam com a professora |
+| INF 451 (Goulart) | *Interrupções: o programa para e volta* | o programa sai em duas varreduras de instruções e congela no ar quando a interrupção que esperava na borda é atendida: os traps cruzam o campo de lado a lado, e ele volta de onde parou. O relógio, o teclado e o disco pedem cada vez mais faixas |
+| INF 451 (Goulart) | *Kernel panic: o dump da memória* | o oops, com os traps mirados; depois a memória inteira cai em fileiras de molduras, e só se passa pelas livres; no fim, a contagem para reiniciar, com os nove processos, os anéis e os traps juntos |
+| INF 429 (Michel) | *GAN: o gerador contra o discriminador* | o gerador é ele: primeiro só ruído, depois borrões, e no fim imagens quase reais, a cada época mais certeiras. As duas câmeras ao lado dele são o discriminador, e atiram no aluno |
+| INF 429 (Michel) | *Modelo de difusão: do ruído à imagem* | uma nuvem de ruído vira, passo a passo, a imagem do prompt (uma vila, uma floresta, uma cidade à noite), que para um instante e cai inteira. O aluno passa pelas ruas, pelos vãos e pelas vielas |
+| INF 491 (Sabrina) | *BLAST: a semente e a extensão* | as sementes param em alturas diferentes do campo, e dali o alinhamento se estende para os dois lados, letra por letra. Cada linha fecha uma altura, e o aluno fica no vão entre duas, com as bases caindo em cima |
+| INF 491 (Sabrina) | *Evolução: mutação e seleção* | cada anel é uma geração, e cada letra, um jeito de voar: reto, ondulado, disparado ou perseguindo. A seleção deixa os que mais acertam, e a espécie que sobra persegue e dispara. É a última fase do semestre |
 
 ## 6. Os grupos, pela linha de base
 
