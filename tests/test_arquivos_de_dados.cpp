@@ -187,12 +187,14 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
         CAPTURE(semente);
         const auto plano = Semestre::Plano(r, semente);
         REQUIRE(plano.size() == 6);
-        // As tres primeiras sao a prova de sempre, no Normal (requisitos-semestre.md, D3)...
-        for (std::size_t k = 0; k < 3; ++k) {
-            CHECK(plano[k].nivel == Dificuldade::Nivel::Normal);
-            CHECK(plano[k].agravante == 0);
+        // So a primeira e no Normal; da segunda em diante, no Dificil (requisitos-semestre.md, D3)...
+        CHECK(plano[0].nivel == Dificuldade::Nivel::Normal);
+        for (std::size_t k = 1; k < plano.size(); ++k) {
+            CAPTURE(k);
+            CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
         }
-        // ...e as tres ultimas sobem: o agravante cresce a cada uma (D4).
+        // ...as tres primeiras sem agravante, e nas tres ultimas ele cresce a cada uma (D4).
+        for (std::size_t k = 0; k < 3; ++k) CHECK(plano[k].agravante == 0);
         CHECK(plano[2].agravante < plano[3].agravante);
         CHECK(plano[3].agravante < plano[4].agravante);
         CHECK(plano[4].agravante < plano[5].agravante);

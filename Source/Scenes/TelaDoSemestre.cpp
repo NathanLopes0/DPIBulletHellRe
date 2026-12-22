@@ -86,7 +86,7 @@ void TelaDoSemestre::Load() {
     const std::string conexoes = QuadroDoSemestre::Conexoes(a->Caderno());
     if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.738f, 18, 1100)->SetColor(Color::LightBlue);
 
-    // As tres primeiras aquecem; as tres ultimas sobem (requisitos-semestre.md, D3 e D4).
+    // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
     if (!a->Acabou()) {
         Texto("Reprovar numa matéria encerra o semestre.", meio, altura * 0.76f, 22, 900)->SetColor(kApagado);
     } else if (!mGame->FraseDoFimDoSemestre().empty()) {

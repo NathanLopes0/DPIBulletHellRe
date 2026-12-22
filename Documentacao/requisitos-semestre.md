@@ -17,11 +17,11 @@ Um modo quase *roguelike*: **seis matérias seguidas**, e o aluno sai de cada um
 mais forte.
 
 - As **três primeiras** são a prova de sempre, sorteadas entre as mais fáceis da
-  linha de base.
-- As **três últimas** sobem rápido: matérias mais difíceis e, por cima da prova
-  de sempre, **agravantes** — mecânicas a mais, ligadas ao tema da matéria, que
-  enchem a tela de tiros (muitos, e lentos, como num *touhou*) e apertam o
-  espaço do aluno.
+  linha de base: a primeira no Normal, a segunda e a terceira já no Difícil.
+- As **três últimas** sobem rápido: matérias mais difíceis, todas no Difícil, e,
+  por cima da prova de sempre, **agravantes** — mecânicas a mais, ligadas ao
+  tema da matéria, que enchem a tela de tiros (muitos, e lentos, como num
+  *touhou*) e apertam o espaço do aluno.
 - Depois de cada matéria aprovada o aluno **escolhe um aprendizado** entre os
   três dela: um de tiro, um de defesa e um de campo. Todos são **passivos**:
   agem sozinhos, de X em X segundos, a cada tantas Dúvidas ou quando algo
@@ -60,7 +60,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 |---|---|---|
 | D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60 |
 | D2 | Quantas matérias | **Seis**: três de aquecimento e três que sobem rápido |
-| D3 | As três primeiras | **Proposta**: sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil, no Normal e sem agravante. Para serem sempre as mesmas, basta deixar três no grupo |
+| D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil, e sem agravante por enquanto (seção 4.5). Para serem sempre as mesmas, basta deixar três no grupo |
 | D4 | As três últimas | **Proposta**: uma de cada grupo — médias, difíceis e as optativas —, no Difícil, com agravante 1, 2 e 3. O nível e o agravante de cada etapa estão no arquivo |
 | D5 | Reprovar | **Proposta**: reprovar uma matéria encerra o semestre. A repescagem de cada prova (a fase final, entre 40 e 60) continua sendo a segunda chance |
 | D6 | A nota de cada matéria | **Proposta**: começa em 40, como sempre. A alternativa — a nota passar de uma prova para a outra, como vida — fica para depois da medição |
@@ -628,6 +628,22 @@ de design e a medição de equilíbrio (poderes e agravantes) no próximo marco.
 **Os limites conhecidos**: o ranking de semestres só abre da tela do fim do
 semestre (o do menu segue com as quatro listas do curso); o semestre largado
 pela ociosidade do gabinete não vai para a ficha.
+
+### 4.5 A nova sequência de dificuldade
+
+Pedida em 22/12/2026 (issue #7): uma prova no Normal, uma no Difícil, e as
+outras cada vez mais difíceis, com projéteis extras e fases extras do professor
+da terceira em diante. Feita aos poucos:
+
+- **Os níveis** (issue #8, feito): só a primeira prova é no Normal (D3). Mudou só
+  o `semestre.json`. Os agravantes seguem os de antes: nenhum nas três primeiras,
+  e 1, 2 e 3 nas três últimas (D4).
+- **Os projéteis extras nas fáceis** (#9) e **as fases extras** (#10 a #12):
+  esperam a decisão de quanto cada prova ganha.
+- **A medição e a linha de base** (#13): por último, uma vez só. Até lá, as lutas
+  das etapas 2 e 3 dão diferentes das gravadas em
+  `Ferramentas/linha-de-base-semestre/`, que são do Normal, e as contas de P4 da
+  seção 7 também são da sequência antiga.
 
 ## 5. O catálogo
 
