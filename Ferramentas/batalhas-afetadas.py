@@ -113,6 +113,8 @@ SEMESTRE_TELAS = [
      'a grade da luta do semestre: a Battle so a cria com EmSemestre()'),
     (r'^Source/Components/DrawComponents/DrawGradeDoSemestreComponent\.(cpp|h)$',
      'o desenho da grade do semestre'),
+    (r'^Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent\.(cpp|h)$',
+     'a trilha da faixa do modo na tela de dificuldade, que so a cria com Game::SemestreLiberado()'),
 ]
 # Quem fora do semestre o usa, e por que isso nao o faz rodar fora dele. Um arquivo novo aqui pede
 # a mesma conferencia: toda chamada ao semestre guardada por EmSemestre(), mAprendizados ou parecido.
