@@ -38,20 +38,10 @@ namespace {
     constexpr float kForcaDoReflexo = 0.20f;
     constexpr int kRaioDaFaixa = 14;
 
-    // ---- As faiscas ----
-    constexpr int kFaiscas = 14;
-    constexpr float kVoltaDaFaisca = 1.5f;
-
     SDL_Color CorDaProva(const Dificuldade::Nivel nivel, const int k, const int quantas) {
         if (nivel == Dificuldade::Nivel::Normal) return kNormal;
         const float t = quantas > 2 ? static_cast<float>(k - 1) / static_cast<float>(quantas - 2) : 1.0f;
         return Pincel::Misturar(kPrimeiroDificil, kUltimoDificil, t);
-    }
-
-    /// Um numero de 0 a 1 que so depende de 'k' e de 'semente': cada faisca tem o seu lugar.
-    float Sorteio(const int k, const int semente) {
-        const float x = std::sin(static_cast<float>(k) * 12.9898f + static_cast<float>(semente) * 78.233f) * 43758.5453f;
-        return x - std::floor(x);
     }
 
     int Px(const float x) { return static_cast<int>(std::lround(x)); }
@@ -79,7 +69,6 @@ void DrawTrilhaDoSemestreComponent::Draw(SDL_Renderer* renderer) {
     const int y = Px(meio.y) - mAltura / 2;
     DesenharReflexo(renderer, x, y);
     DesenharProvas(renderer, meio);
-    if (mNovidade) DesenharFaiscas(renderer, x, y);
 }
 
 void DrawTrilhaDoSemestreComponent::DesenharReflexo(SDL_Renderer* r, const int x, const int y) const {
@@ -172,25 +161,4 @@ void DrawTrilhaDoSemestreComponent::DesenharCapelo(SDL_Renderer* r, const Vector
     }
     const SDL_Rect borla{x + 18, y + 16, 6, 7};
     SDL_RenderFillRect(r, &borla);
-}
-
-void DrawTrilhaDoSemestreComponent::DesenharFaiscas(SDL_Renderer* r, const int x, const int y) const {
-    // Cruzinhas que piscam na beirada da faixa, como as do titulo do menu; cada volta, noutro lugar.
-    for (int k = 0; k < kFaiscas; ++k) {
-        const float fase = mTempo / kVoltaDaFaisca + Sorteio(k, 1);
-        const int volta = static_cast<int>(std::floor(fase));
-        const float u = fase - std::floor(fase);
-        const float brilho = std::sin(Math::Pi * u);
-        const float ao = Sorteio(k * 31 + volta, 2);
-        const bool emCima = Sorteio(k * 17 + volta, 3) < 0.5f;
-        const int cx = x + Px(ao * static_cast<float>(mLargura));
-        const int cy = emCima ? y - Px(4.0f + 10.0f * Sorteio(k + volta, 4))
-                              : y + mAltura + Px(4.0f + 10.0f * Sorteio(k + volta, 5));
-        const int braco = 1 + Px(4.0f * brilho);
-        Pincel::Cor(r, k % 3 == 0 ? kBranco : kDourado, brilho);
-        const SDL_Rect deitada{cx - braco, cy - 1, 2 * braco + 1, 2};
-        const SDL_Rect emPe{cx - 1, cy - braco, 2, 2 * braco + 1};
-        SDL_RenderFillRect(r, &deitada);
-        SDL_RenderFillRect(r, &emPe);
-    }
 }

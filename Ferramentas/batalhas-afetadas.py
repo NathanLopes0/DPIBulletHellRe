@@ -115,6 +115,8 @@ SEMESTRE_TELAS = [
      'o desenho da grade do semestre'),
     (r'^Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent\.(cpp|h)$',
      'a trilha da faixa do modo na tela de dificuldade, que so a cria com Game::SemestreLiberado()'),
+    (r'^Source/Components/DrawComponents/(DrawSimboloDaClasseComponent|SimboloDaClasse)\.(cpp|h)$',
+     'o simbolo da classe na carta do aprendizado: so a EscolhaDoAprendizado o desenha'),
 ]
 # Quem fora do semestre o usa, e por que isso nao o faz rodar fora dele. Um arquivo novo aqui pede
 # a mesma conferencia: toda chamada ao semestre guardada por EmSemestre(), mAprendizados ou parecido.

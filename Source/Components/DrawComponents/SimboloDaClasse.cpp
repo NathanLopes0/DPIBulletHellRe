@@ -1,0 +1,114 @@
+//
+// O simbolo de cada classe de aprendizado.
+//
+
+#include "SimboloDaClasse.h"
+
+#include <cmath>
+
+#include "Pincel.h"
+
+namespace {
+    /// Uma fileira do simbolo: de 'de' a 'ate' (em raios, a partir do meio), na altura de agora.
+    struct Pincelada {
+        SDL_Renderer* r;
+        Vector2 centro;
+        float raio;
+        float largura;
+
+        void operator()(const float y, const float de, const float ate) const {
+            if (ate <= de) return;
+            const auto x = [this](const float u) { return static_cast<int>(std::lround(centro.x + u * raio * largura)); };
+            SDL_RenderDrawLine(r, x(de), static_cast<int>(centro.y + y), x(ate), static_cast<int>(centro.y + y));
+        }
+    };
+
+    /// A meia largura da seta na altura 'v' (-1 em cima a 1 embaixo).
+    float Seta(const float v) {
+        if (v < -0.95f || v > 0.55f) return 0.0f;
+        return v < 0.0f ? 0.78f * (v + 0.95f) / 0.95f : 0.27f;
+    }
+
+    /// A meia largura do escudo.
+    float Escudo(const float v) {
+        if (v < -0.85f || v > 0.95f) return 0.0f;
+        if (v < 0.0f) return 0.74f;
+        const float u = v / 0.95f;
+        return 0.74f * std::sqrt(std::max(0.0f, 1.0f - u * u));
+    }
+}
+
+namespace SimboloDaClasse {
+
+    SDL_Color Cor(const Aprendizados::Tipo tipo) {
+        switch (tipo) {
+            case Aprendizados::Tipo::Tiro:      return SDL_Color{120, 200, 255, 255};
+            case Aprendizados::Tipo::Movimento: return SDL_Color{255, 190, 100, 255};
+            case Aprendizados::Tipo::Defesa:    return SDL_Color{130, 215, 150, 255};
+            case Aprendizados::Tipo::Campo:     return SDL_Color{200, 160, 255, 255};
+        }
+        return SDL_Color{255, 255, 255, 255};
+    }
+
+    void Desenhar(SDL_Renderer* renderer, const Aprendizados::Tipo tipo, const Vector2& centro, const float raio,
+                  const SDL_Color cor, const float alfa, const float largura) {
+        const Pincelada linha{renderer, centro, raio, largura};
+        const int alto = static_cast<int>(std::ceil(raio));
+        for (int i = -alto; i <= alto; ++i) {
+            const auto y = static_cast<float>(i);
+            const float v = y / raio;
+            switch (tipo) {
+                case Aprendizados::Tipo::Tiro: {
+                    // A seta, e os dois rastros curtos embaixo dela.
+                    Pincel::Cor(renderer, cor, alfa);
+                    linha(y, -Seta(v), Seta(v));
+                    if (v > 0.3f && v < 0.95f) {
+                        Pincel::Cor(renderer, cor, alfa * 0.6f);
+                        linha(y, -0.62f, -0.44f);
+                        linha(y, 0.44f, 0.62f);
+                    }
+                    break;
+                }
+                case Aprendizados::Tipo::Movimento: {
+                    // Duas divisas para a direita, a de tras mais fraca.
+                    if (std::fabs(v) > 0.72f) break;
+                    const float bico = 0.62f * (1.0f - std::fabs(v) / 0.72f);
+                    Pincel::Cor(renderer, cor, alfa * 0.55f);
+                    linha(y, -0.88f + bico, -0.50f + bico);
+                    Pincel::Cor(renderer, cor, alfa);
+                    linha(y, -0.18f + bico, 0.20f + bico);
+                    break;
+                }
+                case Aprendizados::Tipo::Defesa: {
+                    // O escudo: o miolo translucido, a borda cheia e a cruz do meio.
+                    const float fora = Escudo(v);
+                    if (fora <= 0.0f) break;
+                    const float dentro = v > -0.68f ? Escudo(v / 0.80f) * 0.78f : 0.0f;
+                    Pincel::Cor(renderer, cor, alfa);
+                    linha(y, -fora, -dentro);
+                    linha(y, dentro, fora);
+                    Pincel::Cor(renderer, cor, alfa * 0.35f);
+                    linha(y, -dentro, dentro);
+                    Pincel::Cor(renderer, cor, alfa);
+                    if (v > -0.45f && v < 0.45f) linha(y, -0.08f, 0.08f);
+                    if (std::fabs(v + 0.08f) < 0.09f) linha(y, -0.38f, 0.38f);
+                    break;
+                }
+                case Aprendizados::Tipo::Campo: {
+                    // O alvo: o anel de fora, o ponto do meio, e o campo translucido entre eles.
+                    if (std::fabs(v) > 0.92f) break;
+                    const auto meia = [v](const float r) { return std::sqrt(std::max(0.0f, r * r - v * v)); };
+                    const float fora = meia(0.92f), dentro = meia(0.72f), ponto = meia(0.28f);
+                    Pincel::Cor(renderer, cor, alfa);
+                    linha(y, -fora, -dentro);
+                    linha(y, dentro, fora);
+                    Pincel::Cor(renderer, cor, alfa * 0.28f);
+                    linha(y, -dentro, dentro);
+                    Pincel::Cor(renderer, cor, alfa);
+                    linha(y, -ponto, ponto);
+                    break;
+                }
+            }
+        }
+    }
+}

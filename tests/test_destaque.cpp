@@ -77,6 +77,53 @@ TEST_CASE("Destaque: a trilha acende uma prova por vez, fica toda acesa, apaga e
           doctest::Approx(Destaque::PassoDaTrilha(0.5f, 1, kProvas).aceso));
 }
 
+TEST_CASE("Destaque: a carta chega de costas, fica de lado no meio e termina de frente no lugar") {
+    CHECK(Destaque::AndamentoDaVirada(0.0f, 0) == doctest::Approx(0.0f));
+    CHECK(Destaque::AndamentoDaVirada(0.4f, 1) < Destaque::AndamentoDaVirada(0.4f, 0));
+    CHECK(Destaque::AndamentoDaVirada(1.0f, 2) == doctest::Approx(1.0f));
+
+    const auto costas = Destaque::ViradaEm(0.0f);
+    CHECK_FALSE(costas.frente);
+    CHECK(costas.largura == doctest::Approx(1.0f));
+    CHECK(costas.descida > 0.0f);
+    CHECK_FALSE(Destaque::ViradaEm(0.49f).frente);
+    CHECK(Destaque::ViradaEm(0.5f).frente);
+    CHECK(Destaque::ViradaEm(0.5f).largura < 0.01f);   // a troca acontece com ela de lado
+    const auto lugar = Destaque::ViradaEm(1.0f);
+    CHECK(lugar.frente);
+    CHECK(lugar.largura == doctest::Approx(1.0f));
+    CHECK(lugar.descida == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Destaque: as outras se desfazem, e a escolhida pousa no caderno antes do fim do anuncio") {
+    constexpr float kAnuncio = 1.4f;
+    CHECK(Destaque::Desfeita(0.0f) == doctest::Approx(0.0f));
+    CHECK(Destaque::Desfeita(Destaque::kDesfaz) == doctest::Approx(1.0f));
+    // Ela so parte depois de as outras sumirem, e o voo nunca volta.
+    CHECK(Destaque::Voo(Destaque::kDesfaz, kAnuncio) == doctest::Approx(0.0f));
+    float antes = 0.0f;
+    for (float t = 0.0f; t <= kAnuncio; t += 0.02f) {
+        const float agora = Destaque::Voo(t, kAnuncio);
+        CHECK(agora >= antes);
+        antes = agora;
+    }
+    CHECK(Destaque::Voo(kAnuncio - Destaque::kPousado, kAnuncio) == doctest::Approx(1.0f));
+    CHECK(Destaque::EscalaNoVoo(0.0f) == doctest::Approx(1.0f));
+    CHECK(Destaque::EscalaNoVoo(1.0f) == doctest::Approx(Destaque::kEscalaNoCaderno));
+}
+
+TEST_CASE("Destaque: as ondas do combo saem uma atras da outra, abrem e somem") {
+    CHECK(Destaque::OndaDaCarta(0.0f, 0).folga == doctest::Approx(0.0f));
+    CHECK(Destaque::OndaDaCarta(0.0f, 0).opacidade == doctest::Approx(1.0f));
+    CHECK(Destaque::OndaDaCarta(0.0f, 1).opacidade == doctest::Approx(0.0f));   // a segunda ainda nao saiu
+    const auto primeira = Destaque::OndaDaCarta(0.5f, 0);
+    const auto segunda = Destaque::OndaDaCarta(0.5f, 1);
+    CHECK(primeira.folga > segunda.folga);
+    CHECK(primeira.opacidade < segunda.opacidade);
+    CHECK(primeira.folga < Destaque::kAlcanceDaOnda);
+    CHECK(Destaque::OndaDaCarta(Destaque::kVidaDaOnda, 0).opacidade == doctest::Approx(0.0f));
+}
+
 TEST_CASE("Destaque: o reflexo atravessa a faixa, some, e volta na hora dele") {
     CHECK(Destaque::Reflexo(0.0f) == doctest::Approx(0.0f));
     CHECK(Destaque::Reflexo(Destaque::kDuracaoDoReflexo * 0.5f) == doctest::Approx(0.5f));

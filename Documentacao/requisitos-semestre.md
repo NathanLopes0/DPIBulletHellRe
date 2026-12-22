@@ -219,11 +219,28 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   sementes que têm a INF 420 na quarta etapa, a 32 e a 50 sorteiam os agentes, a
   retropropagação e o gradiente, e a 7 sorteia o gradiente, os *guardrails* e a
   alucinação.
-- Escolher é um momento: a carta escolhida pisca, as outras apagam, o carimbo
-  `APRENDIDO!` cai no campo dela, e a tela do semestre vem depois.
-- **Ficou para depois**: a carta voando até o aluno e o símbolo da matéria
-  girando em volta dele (seção 5.1); e o tempo da escolha no gabinete
-  (D13) — por enquanto, a ociosidade de sempre encerra o semestre largado ali.
+- A tela tem movimento, e os tempos dele são contas puras e testadas
+  (`Destaque`). As cartas chegam de costas, uma atrás da outra, e viram: o verso
+  mostra o símbolo da classe (`SimboloDaClasse`: a seta do tiro, as divisas do
+  movimento, o escudo da defesa e o alvo do campo), que fica depois ao lado da
+  etiqueta. A do cursor sobe e brilha na cor da classe, e as outras escurecem.
+  A que fecha um combo ou uma conexão tem faíscas em volta antes de ser
+  escolhida.
+- Escolher é um momento: a carta escolhida clareia e ganha o carimbo
+  `APRENDIDO!`, a etiqueta dela conta mais um, as outras se desfazem em blocos, e
+  a carta voa para a linha `Aprendizados: …` no alto, que passa a mostrar o que
+  entrou. Com combo ou conexão o momento é maior: a tela escurece em volta, saem
+  três ondas da carta e o anúncio dura 2,2 s, em vez de 1,4 s. Nada disso segura
+  o jogador: o Botão 1 vale desde o primeiro quadro da tela, e de novo pula o
+  anúncio.
+- A carta inteira virando ou voando é uma textura (`DrawFolhaComponent`): o que a
+  cena desenha entre as duas ordens da carta sai nela, e ela vai para a tela na
+  pose pedida. Parada, a carta é desenhada direto na tela, nítida; e sem textura
+  de destino no renderizador ela aparece no lugar, sem o movimento. Cada efeito é
+  da carta, e não do lugar dela na tela, para a escolha em dupla poder usá-los.
+- **Ficou para depois**: o símbolo da matéria girando em volta do aluno
+  (seção 5.1); e o tempo da escolha no gabinete (D13) — por enquanto, a
+  ociosidade de sempre encerra o semestre largado ali.
 - **Desde o passo 9** (S12): a etiqueta da classe diz quantos o aluno já tem
   dela (`TIRO 2/3`), e a carta que fecha um combo diz qual vem junto
   (`+ COMBO: compilação`, em dourado). Escolhida, ela ganha o carimbo `COMBO!`,

@@ -18,6 +18,7 @@
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
+#include "../Components/DrawComponents/DrawFaiscasComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawTrilhaDoSemestreComponent.h"
 #include "../Curso/SemestreArquivo.h"
@@ -50,6 +51,7 @@ namespace {
     /// O selo de novidade, no canto da faixa.
     constexpr int kLarguraDoSelo = 86;
     constexpr int kAlturaDoSelo = 30;
+    constexpr int kFaiscasDaNovidade = 16;
     const DrawCartaoComponent::Cores kSelo{{255, 240, 190, 255}, {214, 150, 20, 255}};
 
     const Vector3 kNumeroApagado(0.55f, 0.57f, 0.62f);
@@ -160,7 +162,6 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     trilha->SetPosition(Vector2(x, y + kTrilhaEm));
     mTrilha = trilha->AddComponent<DrawTrilhaDoSemestreComponent>(std::move(niveis), kLarguraDaFaixa, kAlturaDaFaixa,
                                                                  kOrdemDaTrilha);
-    mTrilha->SetNovidade(novidade);
     mEntrada.Acrescentar(AddActor(std::move(trilha)), kFaixa);
 
     auto texto = [&](const std::string& conteudo, const Vector2& onde, const int tamanho, const int larguraMaxima) {
@@ -180,6 +181,11 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
           Vector2(0.0f, kFraseDaFaixaEm), 20, kLarguraDaFaixa - 40);
 
     if (novidade) {
+        auto faiscas = std::make_unique<Actor>(this);
+        faiscas->SetPosition(Vector2(x, y));
+        mFaiscas = faiscas->AddComponent<DrawFaiscasComponent>(kLarguraDaFaixa, kAlturaDaFaixa, kSemestreEmFoco.moldura,
+                                                              kFaiscasDaNovidade, kOrdemDaTrilha);
+        mEntrada.Acrescentar(AddActor(std::move(faiscas)), kFaixa);
         const Vector2 canto(static_cast<float>(kLarguraDaFaixa) / 2.0f - 66.0f, -static_cast<float>(kAlturaDaFaixa) / 2.0f);
         auto selo = std::make_unique<Actor>(this);
         selo->SetPosition(Vector2(x, y) + canto);
@@ -213,6 +219,7 @@ void EscolhaDaDificuldade::Mostrar() {
     mVeu->SetFundo({0, 0, 0, static_cast<Uint8>(kForcaDoVeu * foco)});
     mTrilha->SetFoco(foco);
     mTrilha->SetTempo(mTempo);
+    if (mFaiscas) mFaiscas->SetTempo(mTempo);
     const int quantas = static_cast<int>(mNumeros.size());
     for (int k = 0; k < quantas; ++k) {
         const auto i = static_cast<size_t>(k);
