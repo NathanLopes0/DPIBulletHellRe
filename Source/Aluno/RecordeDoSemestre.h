@@ -21,8 +21,10 @@ namespace RecordeDoSemestre {
         float cr = 0.0f;       ///< Semestre::Andamento::CR
         bool concluido = false;
         std::string quando;    ///< "2026-12-22 14:30:00"
-        /// O caderno no fim, como o --aprendizados o escreve ("arvore,overclock"); vazio sem nenhum.
+        /// O caderno do aluno no fim, como o --aprendizados o escreve ("arvore,overclock"); vazio sem nenhum.
         std::string aprendizados;
+        /// Em dupla, a matricula de quem jogou junto; vazia com um visitante. Sozinho, vazia.
+        std::string parceiro;
         /// De que sequencia de provas ele e (Semestre::Regras::sequencia). A marca que nao diz e da
         /// primeira, a de antes de as provas ficarem mais dificeis.
         int sequencia = 1;

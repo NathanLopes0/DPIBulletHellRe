@@ -131,9 +131,10 @@ std::vector<Progresso::Entrada> Progresso::Entradas() const {
     return saida;
 }
 
-bool Progresso::RegistrarSemestre(const RecordeDoSemestre::Marca& marca) {
-    if (mMelhorSemestre && !RecordeDoSemestre::Melhor(marca, *mMelhorSemestre)) return false;
-    mMelhorSemestre = marca;
+bool Progresso::RegistrarSemestre(const RecordeDoSemestre::Marca& marca, const Modo modo) {
+    const std::optional<RecordeDoSemestre::Marca>& melhor = MelhorSemestre(modo);
+    if (melhor && !RecordeDoSemestre::Melhor(marca, *melhor)) return false;
+    RestaurarMelhorSemestre(marca, modo);
     return true;
 }
 

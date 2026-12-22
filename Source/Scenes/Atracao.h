@@ -62,8 +62,10 @@ private:
     /// A personagem parada de 'matricula' em (x, y), entrando no cartaz; nada se ela nao tem uma.
     void Avatar(Cartaz& cartaz, const std::vector<Ficha::Dados>& dados, const std::string& matricula,
                 Vector2 onde, int formatura);
-    /// Os melhores semestres (Ranking::DeSemestres; S9). Vazio se ninguem terminou um.
-    Cartaz CriarSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::vector<Ficha::Dados>& dados);
+    /// Os melhores semestres, sozinho ou em dupla (Ranking::DeSemestres e DuplasNosSemestres; S9, S11).
+    /// Vazio se ninguem terminou um assim.
+    Cartaz CriarSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::vector<Ficha::Dados>& dados,
+                          bool dupla);
     /// Quem passou no TCC, de capelo, dos mais recentes (Mural.h). Vazio se ninguem se formou.
     Cartaz CriarMural(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::vector<Ficha::Dados>& dados);
 

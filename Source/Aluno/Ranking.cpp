@@ -279,25 +279,58 @@ int MoverLista(const int atual, const int passo) {
     return r < 0 ? r + kQuantasListas : r;
 }
 
+namespace {
+    /// As linhas de semestre, de solo ou de dupla, do melhor para o pior e numeradas. Elas chegam na ordem
+    /// das matriculas, e e ela que fica no empate inteiro: a ordem nao depende do disco.
+    template <typename L>
+    std::vector<L> OrdenarSemestres(std::vector<L> linhas, const size_t quantas) {
+        std::stable_sort(linhas.begin(), linhas.end(),
+                         [](const L& a, const L& b) { return RecordeDoSemestre::Melhor(a.marca, b.marca); });
+        // A sequencia mais nova vem na frente (Melhor), e so ela entra: as marcas de outra nao se comparam.
+        while (!linhas.empty() && linhas.back().marca.sequencia != linhas.front().marca.sequencia) linhas.pop_back();
+        for (size_t i = 0; i < linhas.size(); ++i) {
+            const bool empata = i > 0 && !RecordeDoSemestre::Melhor(linhas[i - 1].marca, linhas[i].marca);
+            linhas[i].posicao = empata ? linhas[i - 1].posicao : static_cast<int>(i) + 1;
+        }
+        return Cortar(std::move(linhas), quantas);
+    }
+}
+
 std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const size_t quantas) {
-    std::vector<LinhaDeSemestre> linhas;
+    std::map<std::string, RecordeDoSemestre::Marca> porAluno;
     for (const auto& f : fichas) {
-        if (const auto& m = f.progresso.MelhorSemestre()) linhas.push_back(LinhaDeSemestre{1, f.matricula, *m});
+        if (const auto& m = f.progresso.MelhorSemestre()) porAluno.emplace(f.matricula, *m);
     }
-    // O melhor primeiro; no empate inteiro, pela matricula, para a ordem nao depender do disco.
-    std::sort(linhas.begin(), linhas.end(), [](const LinhaDeSemestre& a, const LinhaDeSemestre& b) {
-        if (RecordeDoSemestre::Melhor(a.marca, b.marca)) return true;
-        if (RecordeDoSemestre::Melhor(b.marca, a.marca)) return false;
-        return a.matricula < b.matricula;
-    });
-    // A sequencia mais nova vem na frente (Melhor), e so ela entra: as marcas de outra nao se comparam.
-    while (!linhas.empty() && linhas.back().marca.sequencia != linhas.front().marca.sequencia) linhas.pop_back();
-    for (size_t i = 0; i < linhas.size(); ++i) {
-        const bool empata = i > 0 && !RecordeDoSemestre::Melhor(linhas[i - 1].marca, linhas[i].marca);
-        linhas[i].posicao = empata ? linhas[i - 1].posicao : static_cast<int>(i) + 1;
+    std::vector<LinhaDeSemestre> linhas;
+    for (const auto& [matricula, marca] : porAluno) linhas.push_back(LinhaDeSemestre{1, matricula, marca});
+    return OrdenarSemestres(std::move(linhas), quantas);
+}
+
+std::vector<LinhaDeSemestreEmDupla> DuplasNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas,
+                                                       const size_t quantas) {
+    std::map<Chave, RecordeDoSemestre::Marca> porDupla;
+    for (const auto& f : fichas) {
+        const auto& m = f.progresso.MelhorSemestre(Progresso::Modo::Dupla);
+        // O visitante e a ficha editada a mao ficam fora, como em DuplasDe.
+        if (!m || m->parceiro.empty() || m->parceiro == f.matricula) continue;
+        const auto [it, nova] = porDupla.try_emplace(ChaveDa(f.matricula, m->parceiro), *m);
+        if (!nova && RecordeDoSemestre::Melhor(*m, it->second)) it->second = *m;
     }
-    if (quantas > 0 && linhas.size() > quantas) linhas.resize(quantas);
-    return linhas;
+    std::vector<LinhaDeSemestreEmDupla> linhas;
+    for (const auto& [chave, marca] : porDupla) {
+        linhas.push_back(LinhaDeSemestreEmDupla{1, chave.first, chave.second, marca});
+    }
+    return OrdenarSemestres(std::move(linhas), quantas);
+}
+
+int PosicaoDaDuplaNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& um,
+                               const std::string& dois) {
+    if (um.empty() || dois.empty()) return 0;
+    const Chave chave = ChaveDa(um, dois);
+    for (const auto& l : DuplasNosSemestres(fichas)) {
+        if (l.um == chave.first && l.dois == chave.second) return l.posicao;
+    }
+    return 0;
 }
 
 int PosicaoNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& matricula) {

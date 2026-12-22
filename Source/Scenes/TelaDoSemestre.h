@@ -47,6 +47,8 @@ private:
     void CriarCartao(int prova, float x, float y);
     /// O que cada aluno ja aprendeu, com as conexoes.
     void CriarCadernos();
+    /// No fim, o recorde e as mencoes que o semestre deu na ficha (S9).
+    void CriarFrasesDoFim(float y);
     /// O brilho de cada cartao como ele esta agora.
     void Brilhar();
     /// O rodape e o aviso do trancar.

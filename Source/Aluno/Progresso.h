@@ -93,11 +93,18 @@ public:
     // ---- O Modo Semestre (RecordeDoSemestre.h; versao 13 da ficha) ----
     // As provas do semestre nao mexem nos recordes das materias (D11): o semestre tem o recorde dele.
 
-    /// Um semestre que acabou: fica, se for o melhor (RecordeDoSemestre::Melhor). Devolve se ficou.
-    bool RegistrarSemestre(const RecordeDoSemestre::Marca& marca);
-    /// O melhor semestre; vazio se o aluno nunca terminou um.
-    [[nodiscard]] const std::optional<RecordeDoSemestre::Marca>& MelhorSemestre() const { return mMelhorSemestre; }
-    void RestaurarMelhorSemestre(std::optional<RecordeDoSemestre::Marca> marca) { mMelhorSemestre = std::move(marca); }
+    // Sozinho e em dupla sao dois recordes, como nas materias.
+
+    /// Um semestre que acabou: fica, se for o melhor naquele modo (RecordeDoSemestre::Melhor). Devolve se
+    /// ficou.
+    bool RegistrarSemestre(const RecordeDoSemestre::Marca& marca, Modo modo = Modo::Solo);
+    /// O melhor semestre num modo; vazio se o aluno nunca terminou um assim.
+    [[nodiscard]] const std::optional<RecordeDoSemestre::Marca>& MelhorSemestre(const Modo modo = Modo::Solo) const {
+        return modo == Modo::Dupla ? mMelhorSemestreEmDupla : mMelhorSemestre;
+    }
+    void RestaurarMelhorSemestre(std::optional<RecordeDoSemestre::Marca> marca, const Modo modo = Modo::Solo) {
+        (modo == Modo::Dupla ? mMelhorSemestreEmDupla : mMelhorSemestre) = std::move(marca);
+    }
 
     /// As mencoes do semestre ganhas, pela chave (RecordeDoSemestre::Chave). Devolve se a chave e nova.
     bool RegistrarMencaoDoSemestre(const std::string& chave) {
@@ -172,6 +179,7 @@ private:
 
     /// O melhor semestre e as mencoes dele: do aluno, e nao de uma materia.
     std::optional<RecordeDoSemestre::Marca> mMelhorSemestre;
+    std::optional<RecordeDoSemestre::Marca> mMelhorSemestreEmDupla;
     std::set<std::string> mMencoesDoSemestre;
 
     /// O registro de uma materia, ou um vazio.

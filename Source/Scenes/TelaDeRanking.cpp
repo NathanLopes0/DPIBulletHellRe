@@ -111,9 +111,14 @@ void TelaDeRanking::Load() {
 
     mTituloAtor    = Texto(" ", largura / 2.0f, altura * 0.11f, 44, 900);
 
-    // As abas. O ranking de semestres e uma lista so, e fica sem elas.
-    for (int i = 0; i < (mPedido.semestre ? 0 : Ranking::kQuantasListas); ++i) {
-        const float x = largura / 2.0f + (static_cast<float>(i) - (Ranking::kQuantasListas - 1) / 2.0f)
+    // As abas: as quatro listas das materias, ou as duas dos semestres.
+    std::vector<std::string> nomes{"Sozinho", "Em dupla"};
+    if (!mPedido.semestre) {
+        nomes.clear();
+        for (const Ranking::Lista& lista : Ranking::kListas) nomes.push_back(Ranking::NomeDaLista(lista));
+    }
+    for (size_t i = 0; i < nomes.size(); ++i) {
+        const float x = largura / 2.0f + (static_cast<float>(i) - static_cast<float>(nomes.size() - 1) / 2.0f)
                                          * largura * kEntreAbas;
         auto aba = std::make_unique<Actor>(this);
         aba->SetPosition(Vector2(x, altura * kAlturaDasAbas));
@@ -122,8 +127,8 @@ void TelaDeRanking::Load() {
                                                               2, 100));
         AddActor(std::move(aba));
         const auto larguraDoNome = static_cast<int>(largura * kLarguraDaAba) - 16;
-        mNomesDasAbas.push_back(Texto(Ranking::NomeDaLista(Ranking::kListas[i]), x, altura * kAlturaDasAbas,
-                                      22, larguraDoNome)->GetComponent<DrawTextComponent>());
+        mNomesDasAbas.push_back(Texto(nomes[i], x, altura * kAlturaDasAbas, 22, larguraDoNome)
+                                    ->GetComponent<DrawTextComponent>());
     }
 
     mSubtituloAtor = Texto(" ", largura / 2.0f, altura * 0.80f, 22, 1100);
@@ -133,9 +138,10 @@ void TelaDeRanking::Load() {
     mRodapeAtor = Texto(" ", largura / 2.0f, altura * 0.93f, 22, 1000);
 
     // Comeca na lista da partida.
-    mLista = Ranking::IndiceDaLista(
-        mGame->QuantosJogadores() > 1 ? Progresso::Modo::Dupla : Progresso::Modo::Solo,
-        mGame->NivelDeDificuldade());
+    const bool emDupla = mGame->QuantosJogadores() > 1;
+    mLista = mPedido.semestre ? (emDupla ? kSemestresEmDupla : 0)
+                              : Ranking::IndiceDaLista(emDupla ? Progresso::Modo::Dupla : Progresso::Modo::Solo,
+                                                       mGame->NivelDeDificuldade());
 
     // As linhas sao criadas uma vez e reescritas na troca de materia.
     for (size_t i = 0; i < kQuantasLinhas; ++i) {
@@ -162,8 +168,18 @@ Actor* TelaDeRanking::Texto(const std::string& conteudo, const float x, const fl
     return CriarTexto(*this, mFonte.get(), conteudo, onde, tamanho, larguraMaxima, tamanho + 8)->GetOwner();
 }
 
+void TelaDeRanking::AcenderAAba() {
+    for (size_t i = 0; i < mAbas.size(); ++i) {
+        const bool aberta = static_cast<int>(i) == mLista;
+        mAbas[i]->SetMoldura(aberta ? kMolduraDaAba : kMolduraApagada);
+        mAbas[i]->SetFundo(aberta ? kFundoDaAba : kFundoApagado);
+        mNomesDasAbas[i]->SetColor(aberta ? Color::Gold : kNomeApagado);
+    }
+}
+
 void TelaDeRanking::Redesenhar() {
 
+    AcenderAAba();
     if (mPedido.semestre) {
         RedesenharSemestres();
         return;
@@ -187,14 +203,6 @@ void TelaDeRanking::Redesenhar() {
 
     const Ranking::Lista& lista = ListaAtual();
     const bool duplas = EmDupla();
-
-    // A aba aberta acende.
-    for (size_t i = 0; i < mAbas.size(); ++i) {
-        const bool aberta = static_cast<int>(i) == mLista;
-        mAbas[i]->SetMoldura(aberta ? kMolduraDaAba : kMolduraApagada);
-        mAbas[i]->SetFundo(aberta ? kFundoDaAba : kFundoApagado);
-        mNomesDasAbas[i]->SetColor(aberta ? Color::Gold : kNomeApagado);
-    }
 
     if (mPedido.geral) {
         escrever(mTituloAtor, "MEDIA DO CURSO");
@@ -330,7 +338,22 @@ void TelaDeRanking::RedesenharSemestres() {
     escrever(mTituloAtor, "MELHORES SEMESTRES");
     escrever(mSubtituloAtor, "As provas aprovadas e, no empate, o CR. O semestre concluído sai em dourado.");
 
-    const auto linhas = Ranking::DeSemestres(mFichas, kQuantasLinhas);
+    const bool duplas = EmDupla();
+    struct Linha {
+        int posicao;
+        std::string um, dois;   // 'dois' so na dupla
+        RecordeDoSemestre::Marca marca;
+    };
+    std::vector<Linha> linhas;
+    if (duplas) {
+        for (const auto& l : Ranking::DuplasNosSemestres(mFichas, kQuantasLinhas)) {
+            linhas.push_back({l.posicao, l.um, l.dois, l.marca});
+        }
+    } else {
+        for (const auto& l : Ranking::DeSemestres(mFichas, kQuantasLinhas)) {
+            linhas.push_back({l.posicao, l.matricula, "", l.marca});
+        }
+    }
     for (Actor* a : mAvatares) if (a) a->SetState(ActorState::Destroy);
     mAvatares.clear();
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
@@ -339,26 +362,42 @@ void TelaDeRanking::RedesenharSemestres() {
         const bool temLinha = i < linhas.size();
         const RecordeDoSemestre::Marca* m = temLinha ? &linhas[i].marca : nullptr;
         escrever(mPosicaoAtores[i], temLinha ? std::to_string(linhas[i].posicao) : "");
-        if (temLinha) Avatar(linhas[i].matricula, Vector2(largura * kColunaAvatar, mPosicaoAtores[i]->GetPosition().y));
-        escrever(mMatriculaAtores[i], temLinha ? Matricula::ParaOutros(linhas[i].matricula) : "");
-        escrever(mDuplaAtores[i], "");
+        if (temLinha) {
+            const float y = mPosicaoAtores[i]->GetPosition().y;
+            Avatar(linhas[i].um, Vector2(largura * (duplas ? kColunaAvataresDaDupla[0] : kColunaAvatar), y));
+            if (duplas) Avatar(linhas[i].dois, Vector2(largura * kColunaAvataresDaDupla[1], y));
+        }
+        escrever(mMatriculaAtores[i], temLinha && !duplas ? Matricula::ParaOutros(linhas[i].um) : "");
+        escrever(mDuplaAtores[i], temLinha && duplas ? Matricula::ParaOutros(linhas[i].um) + kEntreOsDois +
+                                                           Matricula::ParaOutros(linhas[i].dois)
+                                                     : "");
         // A coluna do meio diz quantas passou, de quantas fez; a da nota, o CR.
         escrever(mJogadasAtores[i], m ? std::to_string(m->aprovadas) + " de " + std::to_string(m->provas) : "");
         escrever(mNotaAtores[i], m ? "CR " + ComDuasCasas(m->cr) : "");
         const Vector3 cor = m && m->concluido ? Color::Gold : Color::White;
         pintar(mPosicaoAtores[i], cor);
         pintar(mMatriculaAtores[i], cor);
+        pintar(mDuplaAtores[i], cor);
         pintar(mNotaAtores[i], cor);
         pintar(mJogadasAtores[i], Color::LightBlue);
     }
 
-    escrever(mVazioAtor, linhas.empty() ? "Ninguem terminou um semestre ainda." : "");
-    escrever(mRodapeAtor, Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}}, mGame->JeitoDoRodape()));
+    escrever(mVazioAtor, !linhas.empty() ? ""
+                         : duplas        ? "Nenhuma dupla terminou um semestre ainda."
+                                         : "Ninguém terminou um semestre sozinho ainda.");
+    escrever(mRodapeAtor, Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "trocar de lista"),
+                                          {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
+                                         mGame->JeitoDoRodape()));
 
-    const std::string& eu = mGame->MatriculaDe(0);
-    const int posicao = eu.empty() ? 0 : Ranking::PosicaoNosSemestres(mFichas, eu);
+    // A posicao de quem esta jogando, quando ela nao cabe no topo. Sozinho nao ha dupla de quem perguntar.
+    int posicao = 0;
+    if (!duplas) posicao = Ranking::PosicaoNosSemestres(mFichas, mGame->MatriculaDe(0));
+    else if (mGame->QuantosJogadores() > 1) {
+        posicao = Ranking::PosicaoDaDuplaNosSemestres(mFichas, mGame->MatriculaDe(0), mGame->MatriculaDe(1));
+    }
     escrever(mSuaPosicaoAtor, posicao > static_cast<int>(kQuantasLinhas)
-                                  ? "Voce esta em " + std::to_string(posicao) + "o" : "");
+                                  ? (duplas ? "Vocês estão em " : "Você está em ") + std::to_string(posicao) + "o"
+                                  : "");
 }
 
 void TelaDeRanking::Avatar(const std::string& matricula, const Vector2& onde) {
@@ -399,9 +438,9 @@ void TelaDeRanking::OnProcessInput(const Uint8* keyState) {
     const bool alternou = mBordaAlternar.Bateu(alternar);
     if (paraDireita || alternou) passo += 1;
 
-    // O ranking de semestres e uma lista so.
-    if (passo != 0 && !mPedido.semestre) {
-        mLista = Ranking::MoverLista(mLista, passo);
+    if (passo != 0) {
+        mLista = mPedido.semestre ? (mLista + kListasDeSemestres + passo) % kListasDeSemestres
+                                  : Ranking::MoverLista(mLista, passo);
 
         // As fichas nao sao relidas: a lista muda, a turma nao.
         Redesenhar();

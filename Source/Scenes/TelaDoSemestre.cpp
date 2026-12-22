@@ -85,9 +85,8 @@ void TelaDoSemestre::Load() {
     // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
     if (!a->Acabou()) {
         Texto("Reprovar numa matéria encerra o semestre.", meio, altura * 0.76f, 22, 900)->SetColor(kApagado);
-    } else if (!mGame->FraseDoFimDoSemestre().empty()) {
-        // No fim, no mesmo lugar: o recorde e as mencoes que o semestre deu na ficha (S9).
-        Texto(mGame->FraseDoFimDoSemestre(), meio, altura * 0.76f, 24, 1100)->SetColor(Color::Gold);
+    } else {
+        CriarFrasesDoFim(altura * 0.76f);
     }
 
     mAviso = Texto(" ", meio, altura * 0.815f, 24, 1000);
@@ -118,6 +117,20 @@ void TelaDoSemestre::CriarCadernos() {
         const std::string conexoes = QuadroDoSemestre::Conexoes(a, quem);
         if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.737f, 16, 570)->SetColor(Color::LightBlue);
     }
+}
+
+void TelaDoSemestre::CriarFrasesDoFim(const float y) {
+    const auto largura = static_cast<float>(mGame->GetWindowWidth());
+    const std::string deUm = mGame->FraseDoFimDoSemestre(0);
+    const std::string deDois = mGame->FraseDoFimDoSemestre(1);
+    if (mGame->QuantosJogadores() == 1 || deUm == deDois) {
+        if (!deUm.empty()) Texto(deUm, largura / 2.0f, y, 24, 1100)->SetColor(Color::Gold);
+        return;
+    }
+    // Um dos dois ja tinha o recorde ou a mencao: cada frase embaixo do caderno do aluno dela.
+    const float metade = largura / 2.0f;
+    if (!deUm.empty()) Texto(deUm, metade * 0.5f, y, 18, 570)->SetColor(Color::Gold);
+    if (!deDois.empty()) Texto(deDois, metade * 1.5f, y, 18, 570)->SetColor(Color::Gold);
 }
 
 void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) {

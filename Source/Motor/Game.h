@@ -115,9 +115,11 @@ public:
 
     // ---- O Modo Semestre (Curso/Semestre.h) ----
 
-    /// Se esta partida pode abrir o semestre: um aluno so (D12), que ja passou numa secreta (D1).
+    /// Se esta partida pode abrir o semestre: quem joga ja passou numa secreta (D1); em dupla, basta um
+    /// dos dois (S11).
     [[nodiscard]] bool SemestreLiberado() const;
-    /// Se o semestre ainda e novidade: o aluno nunca terminou um (Progresso::MelhorSemestre).
+    /// Se o semestre ainda e novidade: quem joga nunca terminou um assim, sozinho ou em dupla
+    /// (Progresso::MelhorSemestre).
     [[nodiscard]] bool SemestreENovidade() const;
     /// Comeca um semestre com a semente 'semente' (Semestre::Plano), guardando o nivel de agora, que
     /// volta no fim. Falso se as regras tem problema: o modo nao comeca.
@@ -131,9 +133,11 @@ public:
     [[nodiscard]] std::uint32_t SementeDaProvaDoSemestre() const;
     /// A semente do semestre em curso: a que o tentativas.csv grava (formato 7).
     [[nodiscard]] std::uint32_t SementeDoSemestre() const { return mSementeDoSemestre; }
-    /// O que o fim do semestre deu na ficha (RecordeDoSemestre::FraseDoFim): o recorde e as mencoes
-    /// novas. Vazio antes do fim, sem nada novo, ou sem ficha (o visitante, a simulacao).
-    [[nodiscard]] const std::string& FraseDoFimDoSemestre() const { return mFraseDoFimDoSemestre; }
+    /// O que o fim do semestre deu na ficha do aluno 'quem' (RecordeDoSemestre::FraseDoFim): o recorde e
+    /// as mencoes novas. Vazio antes do fim, sem nada novo, ou sem ficha (o visitante, a simulacao).
+    [[nodiscard]] std::string FraseDoFimDoSemestre(const size_t quem = 0) const {
+        return quem < mFrasesDoFimDoSemestre.size() ? mFrasesDoFimDoSemestre[quem] : "";
+    }
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
     void IrParaAProvaDoSemestre();
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
@@ -453,10 +457,14 @@ private:
     std::uint32_t mSementeDoSemestre = 0;
     /// A simulacao com --sair-no-fim, no semestre que acabou (numa nota ou trancado): a linha SEMESTRE, e sai.
     void SairSeOSemestreAcabou() const;
-    /// O semestre que acabou vai para a ficha do aluno, uma vez (S9): o recorde e as mencoes dele.
+    /// O semestre que acabou vai para a ficha de cada aluno, uma vez (S9): o recorde e as mencoes dele.
     void RegistrarFimDoSemestre();
     bool mFimDoSemestreRegistrado = false;
-    std::string mFraseDoFimDoSemestre;
+    std::vector<std::string> mFrasesDoFimDoSemestre;
+    /// Em que recorde esta partida conta: o de solo ou o de dupla.
+    [[nodiscard]] Progresso::Modo ModoDoRecorde() const {
+        return QuantosJogadores() > 1 ? Progresso::Modo::Dupla : Progresso::Modo::Solo;
+    }
     Dificuldade::Nivel mNivelAntesDoSemestre = Dificuldade::Nivel::Normal;
 
     /// As opcoes da maquina (Configuracao.h). Lidas do disco em

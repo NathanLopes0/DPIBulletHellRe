@@ -56,6 +56,13 @@ namespace {
     /// A nota extra do recorde de solo no normal (versao 12).
     constexpr const char* kExtra = "extra";
 
+    /// O melhor semestre de cada modo (versao 13), com a mesma lista para gravar e para ler.
+    struct CampoDoSemestre {
+        Modo modo;
+        const char* chave;
+    };
+    constexpr CampoDoSemestre kSemestres[] = {{Modo::Solo, "semestre"}, {Modo::Dupla, "semestreDupla"}};
+
     /// A nota extra so existe num recorde 100, e nao e negativa: o resto e descartado em silencio.
     float LerExtra(const nlohmann::json& m, const char* chave, const float nota) {
         if (!Nota::ECheia(nota) || !m.contains(chave) || !m[chave].is_number()) return 0.0f;
@@ -97,10 +104,13 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
         s << "],\n";
     }
 
-    // O melhor semestre e as mencoes dele (versao 13): so quando ha.
-    if (const auto& sem = dados.progresso.MelhorSemestre()) {
-        s << "  \"semestre\": { \"provas\": " << sem->provas << ", \"aprovadas\": " << sem->aprovadas
+    // O melhor semestre de cada modo e as mencoes dele (versao 13): so quando ha.
+    for (const auto& [modo, chave] : kSemestres) {
+        const auto& sem = dados.progresso.MelhorSemestre(modo);
+        if (!sem) continue;
+        s << "  \"" << chave << "\": { \"provas\": " << sem->provas << ", \"aprovadas\": " << sem->aprovadas
           << ", \"cr\": " << Numero(sem->cr) << ", \"concluido\": " << (sem->concluido ? "true" : "false");
+        if (!sem->parceiro.empty()) s << ", \"parceiro\": \"" << sem->parceiro << "\"";
         if (!sem->quando.empty()) s << ", \"quando\": \"" << sem->quando << "\"";
         if (!sem->aprendizados.empty()) s << ", \"aprendizados\": \"" << sem->aprendizados << "\"";
         s << ", \"sequencia\": " << sem->sequencia << " },\n";
@@ -378,35 +388,38 @@ namespace {
         }
         return e;
     }
-    /// O melhor semestre (versao 13), opcional: o que nao fecha e descartado, com o motivo.
-    std::optional<RecordeDoSemestre::Marca> LerSemestre(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
-        if (!raiz.contains("semestre")) return std::nullopt;
-        const nlohmann::json& j = raiz["semestre"];
+    /// O melhor semestre de um modo (versao 13), opcional: o que nao fecha e descartado, com o motivo.
+    std::optional<RecordeDoSemestre::Marca> LerSemestre(const nlohmann::json& raiz, const std::string& chave,
+                                                        std::vector<std::string>& problemas) {
+        if (!raiz.contains(chave)) return std::nullopt;
+        const nlohmann::json& j = raiz[chave];
+        const std::string onde = "\"" + chave + "\"";
         const auto inteiro = [&j](const char* campo) {
             return j.contains(campo) && j[campo].is_number_integer() ? j[campo].get<int>() : -1;
         };
         RecordeDoSemestre::Marca m;
         if (!j.is_object()) {
-            problemas.emplace_back("\"semestre\" deveria ser um objeto; foi descartado");
+            problemas.emplace_back(onde + " deveria ser um objeto; foi descartado");
             return std::nullopt;
         }
         m.provas = inteiro("provas");
         m.aprovadas = inteiro("aprovadas");
         if (m.provas < 1 || m.aprovadas < 0 || m.aprovadas > m.provas) {
-            problemas.emplace_back("\"semestre\": \"provas\" e \"aprovadas\" nao fecham; foi descartado");
+            problemas.emplace_back(onde + ": \"provas\" e \"aprovadas\" nao fecham; foi descartado");
             return std::nullopt;
         }
         if (!j.contains("cr") || !j["cr"].is_number() || !NotaServe(j["cr"].get<float>())) {
-            problemas.emplace_back("\"semestre\": o CR falta ou esta fora de 0 a 100; foi descartado");
+            problemas.emplace_back(onde + ": o CR falta ou esta fora de 0 a 100; foi descartado");
             return std::nullopt;
         }
         m.cr = j["cr"].get<float>();
         m.concluido = j.contains("concluido") && j["concluido"].is_boolean() && j["concluido"].get<bool>();
         // Concluir e passar em todas: um concluido com reprovada nao aconteceu.
         if (m.concluido && m.aprovadas != m.provas) {
-            problemas.emplace_back("\"semestre\": concluido sem passar em todas; foi descartado");
+            problemas.emplace_back(onde + ": concluido sem passar em todas; foi descartado");
             return std::nullopt;
         }
+        if (j.contains("parceiro") && j["parceiro"].is_string()) m.parceiro = j["parceiro"].get<std::string>();
         if (j.contains("quando") && j["quando"].is_string()) m.quando = j["quando"].get<std::string>();
         if (j.contains("aprendizados") && j["aprendizados"].is_string()) {
             m.aprendizados = j["aprendizados"].get<std::string>();
@@ -414,7 +427,7 @@ namespace {
         if (j.contains("sequencia")) {
             m.sequencia = inteiro("sequencia");
             if (m.sequencia < 1) {
-                problemas.emplace_back("\"semestre\": a \"sequencia\" e um inteiro de 1 para cima; foi descartado");
+                problemas.emplace_back(onde + ": a \"sequencia\" e um inteiro de 1 para cima; foi descartado");
                 return std::nullopt;
             }
         }
@@ -462,7 +475,9 @@ Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
     }
 
     // O Modo Semestre (versao 13), opcional: a ficha de antes dele le sem semestre.
-    saida.dados.progresso.RestaurarMelhorSemestre(LerSemestre(raiz, saida.problemas));
+    for (const auto& [modo, chave] : kSemestres) {
+        saida.dados.progresso.RestaurarMelhorSemestre(LerSemestre(raiz, chave, saida.problemas), modo);
+    }
     saida.dados.progresso.RestaurarMencoesDoSemestre(LerMencoesDoSemestre(raiz, saida.problemas));
 
     // Sem lista de materias e um aluno que se identificou e ainda nao jogou.

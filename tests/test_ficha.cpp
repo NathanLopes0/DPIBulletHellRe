@@ -973,6 +973,53 @@ TEST_CASE("Ficha: o melhor semestre e as mencoes dele vao e voltam (versao 13), 
     CHECK(antiga.dados.progresso.MencoesDoSemestre().empty());
 }
 
+TEST_CASE("Ficha: o melhor semestre em dupla vai e volta com o parceiro, ao lado do de solo") {
+    Ficha::Dados original;
+    original.matricula = "12345";
+    RecordeDoSemestre::Marca aDois;
+    aDois.provas = 5;
+    aDois.aprovadas = 4;
+    aDois.cr = 71.25f;
+    aDois.aprendizados = "hlt,ecc";
+    aDois.parceiro = "67890";
+    aDois.sequencia = 2;
+    original.progresso.RegistrarSemestre(aDois, Progresso::Modo::Dupla);
+
+    // So com o de dupla, o de solo nao aparece no arquivo nem na leitura.
+    Ficha::Lida lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    CHECK_FALSE(lida.dados.progresso.MelhorSemestre().has_value());
+    const auto& dupla = lida.dados.progresso.MelhorSemestre(Progresso::Modo::Dupla);
+    REQUIRE(dupla.has_value());
+    CHECK(dupla->provas == 5);
+    CHECK(dupla->aprovadas == 4);
+    CHECK(dupla->cr == doctest::Approx(71.25f));
+    CHECK(dupla->aprendizados == "hlt,ecc");
+    CHECK(dupla->parceiro == "67890");
+    CHECK(dupla->sequencia == 2);
+
+    // Com os dois, cada um no lugar dele.
+    RecordeDoSemestre::Marca sozinho;
+    sozinho.provas = 2;
+    sozinho.aprovadas = 1;
+    sozinho.cr = 55.0f;
+    original.progresso.RegistrarSemestre(sozinho);
+    lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.dados.progresso.MelhorSemestre().has_value());
+    CHECK(lida.dados.progresso.MelhorSemestre()->provas == 2);
+    CHECK(lida.dados.progresso.MelhorSemestre()->parceiro.empty());
+    CHECK(lida.dados.progresso.MelhorSemestre(Progresso::Modo::Dupla)->provas == 5);
+
+    // O de dupla que nao fecha e descartado, e o motivo diz qual dos dois.
+    const Ficha::Lida r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "12345",
+        "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5 },
+        "semestreDupla": { "provas": 3, "aprovadas": 4, "cr": 70, "parceiro": "67890" } })", Curso());
+    CHECK(Menciona(r.problemas, "semestreDupla"));
+    CHECK(r.dados.progresso.MelhorSemestre().has_value());
+    CHECK_FALSE(r.dados.progresso.MelhorSemestre(Progresso::Modo::Dupla).has_value());
+}
+
 TEST_CASE("Ficha: o semestre que nao fecha e a mencao que nao existe sao descartados, e a ficha fica") {
     const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
         "semestre": { "provas": 3, "aprovadas": 4, "cr": 70 },
