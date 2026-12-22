@@ -27,9 +27,13 @@ namespace {
 
     using namespace Aprendizados::Rpc;
 
-    /// O tracejado da rede: o traco e o passo (px).
-    constexpr float kTraco = 6.0f;
-    constexpr float kPasso = 13.0f;
+    /// O tracejado da rede: o traco, a grossura e quanto anda (px, px/s); e os claroes da saida e da
+    /// chegada (px).
+    constexpr float kTraco = 8.0f;
+    constexpr float kGrossura = 2.5f;
+    constexpr float kAnda = 260.0f;
+    constexpr float kSaida = 30.0f;
+    constexpr float kChegada = 44.0f;
 
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
@@ -72,14 +76,10 @@ namespace {
             // A rede: o tracejado de onde ela sumiu ate onde apareceu, sumindo.
             DrawLinhasComponent& l = campo.Linhas();
             for (const Rede& r : mRedes) {
-                Vector2 rumo = r.ate - r.de;
-                const float comprimento = rumo.Length();
-                if (comprimento < 1.0f) continue;
-                rumo.Normalize();
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - r.idade / kRede);
-                for (float s = 0.0f; s + kTraco < comprimento; s += kPasso) {
-                    l.Acrescentar(r.de + rumo * s, r.de + rumo * (s + kTraco), cor);
-                }
+                const float u = r.idade / kRede;
+                Tracejado(l, r.de, r.ate, kTraco, r.idade * kAnda, kGrossura, ComAlfa(Campo::Cor(), 1.0f - u * u));
+                Clarao(l, r.de, kSaida, u, Campo::Cor());
+                Clarao(l, r.ate, kChegada, u, kBranco);
             }
         }
 
