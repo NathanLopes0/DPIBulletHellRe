@@ -133,7 +133,7 @@ namespace {
     /// O que a folha leva alem da carta: o brilho em volta dela (px).
     constexpr float kFolgaDaFolha = 22.0f;
     /// O nome embaixo da carta encolhida: a distancia dela, e a largura (px).
-    constexpr float kNomeAbaixo = 28.0f;
+    constexpr float kNomeAbaixo = 21.0f;
     constexpr int kLarguraDoNome = 116;
 
     Vector3 ParaVector3(const SDL_Color& c) {
@@ -335,7 +335,7 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
     carta.carimbo->SetIsVisible(false);
 
     if (mLugar.metade) {
-        carta.nome = Texto(d.nome, carta.centro, 15, kLarguraDoNome, Color::White, 2, kOrdemDasFaiscas);
+        carta.nome = Texto(d.nome, carta.centro, 15, kLarguraDoNome, Color::White, 1, kOrdemDasFaiscas);
         carta.nome->SetIsVisible(false);
     }
 }
