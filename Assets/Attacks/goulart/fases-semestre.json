@@ -1,0 +1,124 @@
+{
+  // As fases extras do Goulart no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra 1 - as interrupcoes | gesto: atender. O programa roda, instrucao por instrucao, ate a
+  // interrupcao que esperava na borda ser atendida: ai ele congela no meio do campo, o tratador passa
+  // de um lado ao outro, e o programa volta de onde parou. Cada etapa e uma linha de interrupcao, com
+  // mais pedidos pendentes que a anterior.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Interrupções: o programa para e volta",
+    "etapas": [
+      { "nome": "Relogio", "duracao": 6.6, "anuncio": "IRQ 0: o relógio" },
+      { "nome": "Teclado", "duracao": 6.7, "anuncio": "IRQ 1: o teclado" },
+      { "nome": "Disco",   "duracao": 6.7, "anuncio": "IRQ 14: o disco" }
+    ],
+    "movimento": { "tipo": "Varredura", "a": 90, "b": 300 },
+    "ataques": [
+      { "etapa": "Relogio", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 38, "velocidade": 250, "angulo": 130, "intervalo": 0.05, "cooldown": 3.3, "fio": 4,
+        "regras": [ { "escala": 1.2, "modifiers": [ { "tipo": "SlowDown", "atraso": 2.1, "fator": 0.02 }, { "tipo": "Accelerate", "atraso": 3.4, "fator": 50 } ] } ] },
+      { "etapa": "Relogio", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 38, "velocidade": 250, "angulo": -110, "intervalo": 0.05, "cooldown": 3.3,
+        "regras": [ { "escala": 1.2, "modifiers": [ { "tipo": "SlowDown", "atraso": 2.1, "fator": 0.02 }, { "tipo": "Accelerate", "atraso": 3.4, "fator": 50 } ] } ] },
+      { "etapa": "Relogio", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 5, "aviso": 1.9 }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Relogio", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 4, "aviso": 5.2, "invertido": true }, "regras": [ { "escala": 1.3 } ] },
+
+      { "etapa": "Teclado", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 38, "velocidade": 250, "angulo": 140, "intervalo": 0.05, "cooldown": 3.3, "fio": 4,
+        "regras": [ { "escala": 1.2, "modifiers": [ { "tipo": "SlowDown", "atraso": 2.1, "fator": 0.02 }, { "tipo": "Accelerate", "atraso": 3.4, "fator": 50 } ] } ] },
+      { "etapa": "Teclado", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 38, "velocidade": 250, "angulo": -120, "intervalo": 0.05, "cooldown": 3.3,
+        "regras": [ { "escala": 1.2, "modifiers": [ { "tipo": "SlowDown", "atraso": 2.1, "fator": 0.02 }, { "tipo": "Accelerate", "atraso": 3.4, "fator": 50 } ] } ] },
+      { "etapa": "Teclado", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 5, "aviso": 1.9 }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Teclado", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 3, "aviso": 1.9, "invertido": true }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Teclado", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 4, "aviso": 5.2, "invertido": true }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Teclado", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 2, "aviso": 5.2 }, "regras": [ { "escala": 1.3 } ] },
+
+      { "etapa": "Disco", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 38, "velocidade": 250, "angulo": 150, "intervalo": 0.05, "cooldown": 3.3, "fio": 4,
+        "regras": [ { "escala": 1.2, "modifiers": [ { "tipo": "SlowDown", "atraso": 2.1, "fator": 0.02 }, { "tipo": "Accelerate", "atraso": 3.4, "fator": 50 } ] } ] },
+      { "etapa": "Disco", "estrategia": "WaveAttack", "projetil": "Instrucao",
+        "projeteis": 38, "velocidade": 250, "angulo": -130, "intervalo": 0.05, "cooldown": 3.3,
+        "regras": [ { "escala": 1.2, "modifiers": [ { "tipo": "SlowDown", "atraso": 2.1, "fator": 0.02 }, { "tipo": "Accelerate", "atraso": 3.4, "fator": 50 } ] } ] },
+      { "etapa": "Disco", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 5, "aviso": 1.9 }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Disco", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 4, "aviso": 1.9, "invertido": true }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Disco", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 3, "aviso": 5.2, "invertido": true }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Disco", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 2, "aviso": 5.2 }, "regras": [ { "escala": 1.3 } ] },
+      { "etapa": "Disco", "estrategia": "ConsultaAttack", "projetil": "Trap", "projeteis": 5, "velocidade": 640, "cooldown": 20,
+        "consulta": { "eixo": "Linha", "linhas": 6, "colunas": 1, "indice": 1, "aviso": 5.2, "invertido": true }, "regras": [ { "escala": 1.3 } ] }
+    ]
+  },
+
+  // Fase extra 2 - o kernel panic | gesto: cair. Primeiro o oops, com os traps mirados; depois a memoria
+  // inteira cai na tela, moldura por moldura, e so se passa pelas livres, que mudam de lugar a cada
+  // linha; e no fim a contagem para reiniciar, com todos os processos morrendo de uma vez.
+  "StateFive": {
+    "duracao": 20,
+    "anuncio": "Kernel panic: o dump da memória",
+    "etapas": [
+      { "nome": "Oops", "duracao": 6, "anuncio": "oops: acesso ao endereço 0" },
+      { "nome": "Dump1", "duracao": 1.4 },
+      { "nome": "Dump2", "duracao": 1.4 },
+      { "nome": "Dump3", "duracao": 1.4 },
+      { "nome": "Dump4", "duracao": 1.4 },
+      { "nome": "Dump5", "duracao": 1.4 },
+      { "nome": "Reinicio", "duracao": 7, "anuncio": "reiniciando em 7 segundos" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 2.5, "b": 130 },
+    "ataques": [
+      { "etapa": "Oops", "estrategia": "CircleSpreadAttack", "projetil": "Instrucao",
+        "projeteis": 22, "velocidade": 240, "cooldown": 0.75, "variar": { "giro": 8.2 }, "regras": [ { "escala": 1.2 } ], "fio": 4 },
+      { "etapa": "Oops", "estrategia": "WaveAttack", "projetil": "Trap",
+        "projeteis": 5, "velocidade": 300, "angulo": 150, "intervalo": 0, "cooldown": 0.9, "variar": { "giro": 14 }, "regras": [ { "escala": 1.3, "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 420, "atraso": 0.5, "mira": "MirarNoJogador" } } ] },
+
+      { "etapa": "Dump1", "estrategia": "PalavraAttack", "projetil": "Moldura", "projeteis": 16, "velocidade": 250, "cooldown": 20,
+        "palavra": { "altura": 24, "zero": "Livre", "um": "P0", "valor": "1111 1110 0011 1111" } },
+      { "etapa": "Dump2", "estrategia": "PalavraAttack", "projetil": "Moldura", "projeteis": 16, "velocidade": 250, "cooldown": 20,
+        "palavra": { "altura": 24, "zero": "Livre", "um": "P1", "valor": "1111 0011 1111 1111" } },
+      { "etapa": "Dump2", "estrategia": "WaveAttack", "projetil": "Trap",
+        "projeteis": 3, "velocidade": 300, "angulo": 90, "intervalo": 0, "cooldown": 20, "variar": { "giro": 14 }, "regras": [ { "escala": 1.3, "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 400, "atraso": 0.5, "mira": "MirarNoJogador" } } ] },
+      { "etapa": "Dump3", "estrategia": "PalavraAttack", "projetil": "Moldura", "projeteis": 16, "velocidade": 250, "cooldown": 20,
+        "palavra": { "altura": 24, "zero": "Livre", "um": "P2", "valor": "1111 1111 1100 1111" } },
+      { "etapa": "Dump3", "estrategia": "WaveAttack", "projetil": "Trap",
+        "projeteis": 3, "velocidade": 300, "angulo": 90, "intervalo": 0, "cooldown": 20, "variar": { "giro": 14 }, "regras": [ { "escala": 1.3, "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 400, "atraso": 0.5, "mira": "MirarNoJogador" } } ] },
+      { "etapa": "Dump4", "estrategia": "PalavraAttack", "projetil": "Moldura", "projeteis": 16, "velocidade": 250, "cooldown": 20,
+        "palavra": { "altura": 24, "zero": "Livre", "um": "P3", "valor": "1111 1110 0111 1111" } },
+      { "etapa": "Dump4", "estrategia": "WaveAttack", "projetil": "Trap",
+        "projeteis": 3, "velocidade": 300, "angulo": 90, "intervalo": 0, "cooldown": 20, "variar": { "giro": 14 }, "regras": [ { "escala": 1.3, "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 400, "atraso": 0.5, "mira": "MirarNoJogador" } } ] },
+      { "etapa": "Dump5", "estrategia": "PalavraAttack", "projetil": "Moldura", "projeteis": 16, "velocidade": 250, "cooldown": 20,
+        "palavra": { "altura": 24, "zero": "Livre", "um": "P4", "valor": "1100 1111 1111 1111" } },
+      { "etapa": "Dump5", "estrategia": "WaveAttack", "projetil": "Trap",
+        "projeteis": 3, "velocidade": 300, "angulo": 90, "intervalo": 0, "cooldown": 20, "variar": { "giro": 14 }, "regras": [ { "escala": 1.3, "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 400, "atraso": 0.5, "mira": "MirarNoJogador" } } ] },
+
+      { "etapa": "Reinicio", "estrategia": "CircleSpreadAttack", "projetil": "Instrucao",
+        "projeteis": 26, "velocidade": 270, "cooldown": 0.7, "variar": { "giro": 6.9 }, "regras": [ { "escala": 1.2 } ], "fio": 4 },
+      { "etapa": "Reinicio", "estrategia": "WaveAttack", "projetil": "Processo",
+        "projeteis": 9, "velocidade": 230, "angulo": 130, "intervalo": 0, "cooldown": 1.4, "variar": { "giro": 14 }, "regras": [
+          { "indices": [0], "animacao": "P1" },
+          { "indices": [1], "animacao": "P2" },
+          { "indices": [2], "animacao": "P3" },
+          { "indices": [3], "animacao": "P4" },
+          { "indices": [4], "animacao": "P5" },
+          { "indices": [5], "animacao": "P6" },
+          { "indices": [6], "animacao": "P7" },
+          { "indices": [7], "animacao": "P8" },
+          { "indices": [8], "animacao": "P9" }
+        ] },
+      { "etapa": "Reinicio", "estrategia": "WaveAttack", "projetil": "Trap",
+        "projeteis": 5, "velocidade": 300, "angulo": 150, "intervalo": 0, "cooldown": 0.8, "variar": { "giro": 14 }, "regras": [ { "escala": 1.3, "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 440, "atraso": 0.5, "mira": "MirarNoJogador" } } ] }
+    ]
+  }
+}

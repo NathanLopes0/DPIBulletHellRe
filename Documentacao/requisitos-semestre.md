@@ -1353,6 +1353,8 @@ sai da semente, como em toda fase.
 | INF 425 (Daniel) | *Floresta aleatória: as árvores votam* | cinco árvores em volta do professor votam cada uma num tipo, e atiram o tipo do voto no aluno. Fechada a urna, elas caem, e vêm os anéis do tipo da maioria. São três votações, e cada tipo ganha uma |
 | INF 221 (Maria Lúcia) | *Dívida técnica: pague antes dos juros* | junto com os requisitos novos, ela deixa blocos de dívida parados no campo, que dois tiros derrubam; o que ninguém paga vira bug e vem no aluno. A cada etapa a dívida é maior, e os juros chegam antes |
 | INF 221 (Maria Lúcia) | *Código espaguete* | as setas são o fluxo do programa. No primeiro commit elas descem em linhas retas; três anos depois os caminhos ondulam e se cruzam, e o aluno vive nas bolhas entre um nó e o seguinte, que andam com a professora |
+| INF 451 (Goulart) | *Interrupções: o programa para e volta* | o programa sai em duas varreduras de instruções e congela no ar quando a interrupção que esperava na borda é atendida: os traps cruzam o campo de lado a lado, e ele volta de onde parou. O relógio, o teclado e o disco pedem cada vez mais faixas |
+| INF 451 (Goulart) | *Kernel panic: o dump da memória* | o oops, com os traps mirados; depois a memória inteira cai em fileiras de molduras, e só se passa pelas livres; no fim, a contagem para reiniciar, com os nove processos, os anéis e os traps juntos |
 
 ## 6. Os grupos, pela linha de base
 
