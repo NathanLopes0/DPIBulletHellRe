@@ -1344,6 +1344,7 @@ sorteio do que varia de um disparo para o outro sai da semente, como em toda fas
 | INF 340 (Luizinho) | *Coleta de lixo · colligere, recolher* | a cada 2 s o coletor varre o campo de um lado ao outro, com os zeros esperando na borda antes. Só uma das três faixas de baixo fica livre, e ela muda a cada volta; os ponteiros nulos caem mirados |
 | INF 110 (André) | *Matrizes: `m[i][j]`* | o campo é uma matriz, e dois laços a percorrem: nos primeiros 10 s linha por linha, de cima para baixo; nos outros 10, coluna por coluna. O número da linha ou da coluna espera na borda, e o aluno passa para trás do índice que acabou de correr |
 | INF 332 (Arroyo) | *Grafos: largura e profundidade* | oito vértices param no alto do campo, e na busca em largura ele os visita camada por camada: cada visitado atira no aluno. Na busca em profundidade ele desce por um caminho só até o fundo, com a profundidade escrita em cada tiro, e do fundo o caminho todo volta para cima |
+| INF 331 (Vladimir) | *A hierarquia de Chomsky* | cada etapa atira uma cadeia da sua classe de linguagem: a regular alterna "a" e "b"; a livre de contexto solta tantos "a" quantos "b" numa varredura só; a irrestrita junta anéis e varreduras. O "a" segue reto, o "b" persegue, e o intercâmbio os troca, como nas outras fases dele |
 
 ## 6. Os grupos, pela linha de base
 
