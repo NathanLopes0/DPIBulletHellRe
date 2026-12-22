@@ -632,6 +632,14 @@ tradicional tem de seguir idêntica.
 **O que falta**, na ordem: a dupla (passo 15), as outras conexões do documento
 de design e a medição de equilíbrio (poderes e agravantes) no próximo marco.
 
+**A linha de base do semestre foi regravada** em 22/12/2026, com a autorização
+do Nathan, no estado deste passo: as 26 lutas, com 19 diferenças da gravada de
+antes (a do passo 7), que são as dos passos 11 a 13 e as quatro dos combos, que
+não tinham gravada. É a gravação que as seções 4.1 a 4.3 deixavam esperando. A
+tabela dela sai com `linha-de-base-semestre.sh --tabela`, e uma mudança de
+balanceamento depois desta pede outra autorização. O `SEMESTRE_ESTRITO` segue
+`nao` no CI até a sequência nova das provas ficar pronta.
+
 **Os limites conhecidos**: o ranking de semestres só abre da tela do fim do
 semestre (o do menu segue com as quatro listas do curso); o semestre largado
 pela ociosidade do gabinete não vai para a ficha.
