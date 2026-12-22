@@ -117,6 +117,8 @@ public:
 
     /// Se esta partida pode abrir o semestre: um aluno so (D12), que ja passou numa secreta (D1).
     [[nodiscard]] bool SemestreLiberado() const;
+    /// Se o semestre ainda e novidade: o aluno nunca terminou um (Progresso::MelhorSemestre).
+    [[nodiscard]] bool SemestreENovidade() const;
     /// Comeca um semestre com a semente 'semente' (Semestre::Plano), guardando o nivel de agora, que
     /// volta no fim. Falso se as regras tem problema: o modo nao comeca.
     bool ComecarSemestre(std::uint32_t semente);

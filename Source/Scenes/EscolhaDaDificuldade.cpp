@@ -17,7 +17,11 @@
 #include "../Motor/Fontes.h"
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../Components/DrawComponents/DrawCartaoComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Components/DrawComponents/DrawTrilhaDoSemestreComponent.h"
+#include "../Curso/SemestreArquivo.h"
+#include "../Interface/Destaque.h"
 #include "../Regras/Variacao.h"
 
 namespace {
@@ -27,16 +31,28 @@ namespace {
 
     /// A faixa do semestre, embaixo dos dois cartoes e da largura deles juntos.
     constexpr int kLarguraDaFaixa = 2 * static_cast<int>(kEntreCartoes) + kLarguraDoCartao;
-    constexpr int kAlturaDaFaixa = 92;
+    constexpr int kAlturaDaFaixa = 134;
+    /// O que a faixa mostra, de cima para baixo, a partir do meio dela (px): o titulo, a trilha das
+    /// provas (DrawTrilhaDoSemestreComponent) e a frase.
+    constexpr float kTituloDaFaixaEm = -43.0f;
+    constexpr float kTrilhaEm = -1.0f;
+    constexpr float kFraseDaFaixaEm = 45.0f;
     /// O azul do aluno (Hud::CorDoAluno): o semestre e um caminho dele.
-    const SDL_Color kMolduraDoSemestre{110, 190, 255, 150};
-    const SDL_Color kFundoDoSemestre{26, 40, 58, 190};
+    const DrawCartaoComponent::Cores kSemestre{{110, 190, 255, 170}, {24, 38, 58, 235}};
+    const DrawCartaoComponent::Cores kSemestreEmFoco{{255, 214, 90, 255}, {30, 46, 68, 250}};
 
     // As cores da linha escolhida das Opcoes e do menu: o mesmo dourado.
-    const SDL_Color kMolduraEscolhida{255, 214, 90, 255};
-    const SDL_Color kFundoEscolhido{58, 52, 34, 210};
-    const SDL_Color kMoldura{235, 235, 235, 90};
-    const SDL_Color kFundo{34, 38, 48, 170};
+    const DrawCartaoComponent::Cores kParado{{235, 235, 235, 90}, {34, 38, 48, 170}};
+    const DrawCartaoComponent::Cores kEmFoco{{255, 214, 90, 255}, {58, 52, 34, 210}};
+    /// Quanto o resto da tela escurece com a faixa em foco.
+    constexpr float kForcaDoVeu = 150.0f;
+
+    /// O selo de novidade, no canto da faixa.
+    constexpr int kLarguraDoSelo = 86;
+    constexpr int kAlturaDoSelo = 30;
+    const DrawCartaoComponent::Cores kSelo{{255, 240, 190, 255}, {214, 150, 20, 255}};
+
+    const Vector3 kNumeroApagado(0.55f, 0.57f, 0.62f);
 
     /// "1,2 s" - com virgula, que e texto para quem le, e nao dado.
     std::string Segundos(const float s) {
@@ -70,43 +86,18 @@ void EscolhaDaDificuldade::Load() {
           meio, altura * 0.24f, 24, 900);
 
     for (int k = 0; k < Dificuldade::kQuantos; ++k) {
-        const Dificuldade::Nivel n = Dificuldade::kNiveis[k];
-        const float x = meio + (k == 0 ? -kEntreCartoes : kEntreCartoes);
-
-        auto cartao = std::make_unique<Actor>(this);
-        cartao->SetPosition(Vector2(x, yDosCartoes));
-        mCartoes[static_cast<size_t>(k)] = cartao->AddComponent<DrawCaixaComponent>(
-            kLarguraDoCartao, kAlturaDoCartao, kMoldura, kFundo, 3, 100);
-        AddActor(std::move(cartao));
-
-        // O nome na cor do nivel: o vermelho do Dificil e o do selo da batalha.
-        auto* nome = Texto(Dificuldade::Nome(n), x, yDosCartoes - 95.0f, 44, 380)
-                         ->GetComponent<DrawTextComponent>();
-        if (n == Dificuldade::Nivel::Dificil) {
-            const float* c = Dificuldade::kCorDoDificil;
-            nome->SetColor(Vector3(c[0], c[1], c[2]));
-        }
-        Texto(Dificuldade::Descricao(n), x, yDosCartoes - 28.0f, 22, 360, 3);
-        // O que o nivel da a mais, dourado: no Dificil, o caminho para as optativas.
-        if (const std::string vantagem = Dificuldade::Vantagem(n); !vantagem.empty()) {
-            Texto(vantagem, x, yDosCartoes + 46.0f, 20, 360, 2)->GetComponent<DrawTextComponent>()->SetColor(Color::Gold);
-        }
-        Texto("Depois de um acerto, " + Segundos(Dificuldade::Invencibilidade(n)) + " piscando.",
-              x, yDosCartoes + 95.0f, 20, 360);
+        CriarCartaoDoNivel(k, meio + (k == 0 ? -kEntreCartoes : kEntreCartoes), yDosCartoes);
     }
 
     // O Modo Semestre, para quem ja passou numa secreta e joga sozinho (requisitos-semestre.md, D1).
     if (mGame->SemestreLiberado()) {
-        const float yDaFaixa = yDosCartoes + kAlturaDoCartao / 2.0f + 22.0f + kAlturaDaFaixa / 2.0f;
-        auto faixa = std::make_unique<Actor>(this);
-        faixa->SetPosition(Vector2(meio, yDaFaixa));
-        mFaixaDoSemestre = faixa->AddComponent<DrawCaixaComponent>(kLarguraDaFaixa, kAlturaDaFaixa,
-                                                                  kMolduraDoSemestre, kFundoDoSemestre, 3, 100);
-        AddActor(std::move(faixa));
-        Texto("MODO SEMESTRE", meio, yDaFaixa - 18.0f, 34, 600)->GetComponent<DrawTextComponent>()->SetColor(
-            Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
-        Texto("Seis matérias: a primeira no Normal, as outras no Difícil. Reprovar encerra o semestre.", meio,
-              yDaFaixa + 22.0f, 20, kLarguraDaFaixa - 40);
+        auto veu = std::make_unique<Actor>(this);
+        veu->SetPosition(Vector2(meio, altura / 2.0f));
+        constexpr SDL_Color kNada{0, 0, 0, 0};
+        mVeu = veu->AddComponent<DrawCaixaComponent>(static_cast<int>(largura), static_cast<int>(altura), kNada,
+                                                     kNada, 0, kOrdemDoVeu);
+        AddActor(std::move(veu));
+        CriarFaixaDoSemestre(meio, yDosCartoes + kAlturaDoCartao / 2.0f + 22.0f + kAlturaDaFaixa / 2.0f);
     }
 
     Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
@@ -114,31 +105,132 @@ void EscolhaDaDificuldade::Load() {
                           {Painel::Jogador::Um, Painel::Botao::Dois, "trocar aluno"},
                           {Painel::Jogador::Um, Painel::Botao::Tres, "personagem"}},
                          mGame->JeitoDoRodape()),
-          meio, altura * (mFaixaDoSemestre ? 0.93f : 0.89f), 22, static_cast<int>(largura * 0.96f));
+          meio, altura * (mFaixaDoSemestre ? 0.935f : 0.89f), 22, static_cast<int>(largura * 0.96f), 1,
+          kOrdemDoTextoDaFaixa);
 
-    // O cursor comeca onde a partida esta.
+    // O cursor comeca onde a partida esta, ja em foco.
     mCursor.nivel = mGame->NivelDeDificuldade();
+    for (int k = 0; k <= kFaixa; ++k) mFocos[static_cast<size_t>(k)] = ComOCursor(k) ? 1.0f : 0.0f;
+    mEntrada.Atualizar(0.0f);
     Mostrar();
 }
 
+void EscolhaDaDificuldade::CriarCartaoDoNivel(const int k, const float x, const float y) {
+    const Dificuldade::Nivel n = Dificuldade::kNiveis[k];
+
+    auto cartao = std::make_unique<Actor>(this);
+    cartao->SetPosition(Vector2(x, y));
+    mCartoes[static_cast<size_t>(k)] = cartao->AddComponent<DrawCartaoComponent>(kLarguraDoCartao, kAlturaDoCartao,
+                                                                                 kParado, kEmFoco, 100);
+    mEntrada.Acrescentar(AddActor(std::move(cartao)), k);
+    auto texto = [&](const std::string& conteudo, const float dy, const int tamanho, const int larguraMaxima,
+                     const int linhas = 1) {
+        Actor* ator = Texto(conteudo, x, y + dy, tamanho, larguraMaxima, linhas);
+        mEntrada.Acrescentar(ator, k);
+        return ator->GetComponent<DrawTextComponent>();
+    };
+
+    // O nome na cor do nivel: o vermelho do Dificil e o do selo da batalha.
+    auto* nome = texto(Dificuldade::Nome(n), -95.0f, 44, 380);
+    if (n == Dificuldade::Nivel::Dificil) {
+        const float* c = Dificuldade::kCorDoDificil;
+        nome->SetColor(Vector3(c[0], c[1], c[2]));
+    }
+    texto(Dificuldade::Descricao(n), -28.0f, 22, 360, 3);
+    // O que o nivel da a mais, dourado: no Dificil, o caminho para as optativas.
+    if (const std::string vantagem = Dificuldade::Vantagem(n); !vantagem.empty()) {
+        texto(vantagem, 46.0f, 20, 360, 2)->SetColor(Color::Gold);
+    }
+    texto("Depois de um acerto, " + Segundos(Dificuldade::Invencibilidade(n)) + " piscando.", 95.0f, 20, 360);
+}
+
+void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
+    std::vector<Dificuldade::Nivel> niveis;
+    for (const Semestre::Etapa& e : Semestre::Carregadas().etapas) niveis.push_back(e.nivel);
+    const int quantas = static_cast<int>(niveis.size());
+    const bool novidade = mGame->SemestreENovidade();
+
+    auto faixa = std::make_unique<Actor>(this);
+    faixa->SetPosition(Vector2(x, y));
+    mFaixaDoSemestre = faixa->AddComponent<DrawCartaoComponent>(kLarguraDaFaixa, kAlturaDaFaixa, kSemestre,
+                                                               kSemestreEmFoco, kOrdemDaFaixa);
+    mEntrada.Acrescentar(AddActor(std::move(faixa)), kFaixa);
+
+    auto trilha = std::make_unique<Actor>(this);
+    trilha->SetPosition(Vector2(x, y + kTrilhaEm));
+    mTrilha = trilha->AddComponent<DrawTrilhaDoSemestreComponent>(std::move(niveis), kLarguraDaFaixa, kAlturaDaFaixa,
+                                                                 kOrdemDaTrilha);
+    mTrilha->SetNovidade(novidade);
+    mEntrada.Acrescentar(AddActor(std::move(trilha)), kFaixa);
+
+    auto texto = [&](const std::string& conteudo, const Vector2& onde, const int tamanho, const int larguraMaxima) {
+        Actor* ator = Texto(conteudo, x + onde.x, y + onde.y, tamanho, larguraMaxima, 1, kOrdemDoTextoDaFaixa);
+        mEntrada.Acrescentar(ator, kFaixa);
+        return ator->GetComponent<DrawTextComponent>();
+    };
+    texto("MODO SEMESTRE", Vector2(0.0f, kTituloDaFaixaEm), 34, 600)
+        ->SetColor(Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
+    for (int k = 0; k < quantas; ++k) {
+        const Vector2 lugar = DrawTrilhaDoSemestreComponent::LugarDaProva(k, quantas);
+        mNumeros.push_back(texto(std::to_string(k + 1), Vector2(lugar.x, lugar.y + kTrilhaEm), 18, 40));
+        mNumeros.back()->SetColor(kNumeroApagado);
+    }
+    mNumerosAcesos.assign(mNumeros.size(), false);
+    texto("Seis matérias: a primeira no Normal, as outras no Difícil. Reprovar encerra o semestre.",
+          Vector2(0.0f, kFraseDaFaixaEm), 20, kLarguraDaFaixa - 40);
+
+    if (novidade) {
+        const Vector2 canto(static_cast<float>(kLarguraDaFaixa) / 2.0f - 66.0f, -static_cast<float>(kAlturaDaFaixa) / 2.0f);
+        auto selo = std::make_unique<Actor>(this);
+        selo->SetPosition(Vector2(x, y) + canto);
+        selo->AddComponent<DrawCartaoComponent>(kLarguraDoSelo, kAlturaDoSelo, kSelo, kSelo, kOrdemDoSelo);
+        mEntrada.Acrescentar(AddActor(std::move(selo)), kFaixa + 1);
+        Actor* novo = Texto("NOVO!", x + canto.x, y + canto.y, 19, kLarguraDoSelo, 1, kOrdemDoSelo + 1);
+        mEntrada.Acrescentar(novo, kFaixa + 1);
+    }
+}
+
 Actor* EscolhaDaDificuldade::Texto(const std::string& conteudo, const float x, const float y,
-                                   const int tamanho, const int larguraMaxima, const int linhas) {
+                                   const int tamanho, const int larguraMaxima, const int linhas, const int ordem) {
     return CriarTexto(*this, mFonte.get(), conteudo, Vector2(x, y), tamanho, larguraMaxima,
-                      (tamanho + 8) * linhas)->GetOwner();
+                      (tamanho + 8) * linhas, ordem)->GetOwner();
+}
+
+bool EscolhaDaDificuldade::ComOCursor(const int k) const {
+    if (k == kFaixa) return mCursor.noSemestre;
+    return !mCursor.noSemestre && Dificuldade::kNiveis[k] == mCursor.nivel;
 }
 
 void EscolhaDaDificuldade::Mostrar() {
+    const float pulso = Destaque::Pulso(mTempo);
     for (int k = 0; k < Dificuldade::kQuantos; ++k) {
-        DrawCaixaComponent* c = mCartoes[static_cast<size_t>(k)];
-        if (!c) continue;
-        const bool escolhido = !mCursor.noSemestre && Dificuldade::kNiveis[k] == mCursor.nivel;
-        c->SetMoldura(escolhido ? kMolduraEscolhida : kMoldura);
-        c->SetFundo(escolhido ? kFundoEscolhido : kFundo);
+        if (auto* c = mCartoes[static_cast<size_t>(k)]) c->SetFoco(mFocos[static_cast<size_t>(k)], pulso);
     }
-    if (mFaixaDoSemestre) {
-        mFaixaDoSemestre->SetMoldura(mCursor.noSemestre ? kMolduraEscolhida : kMolduraDoSemestre);
-        mFaixaDoSemestre->SetFundo(mCursor.noSemestre ? kFundoEscolhido : kFundoDoSemestre);
+    if (!mFaixaDoSemestre) return;
+
+    const float foco = Destaque::Suave(mFocos[kFaixa]);
+    mFaixaDoSemestre->SetFoco(foco, pulso);
+    mVeu->SetFundo({0, 0, 0, static_cast<Uint8>(kForcaDoVeu * foco)});
+    mTrilha->SetFoco(foco);
+    mTrilha->SetTempo(mTempo);
+    const int quantas = static_cast<int>(mNumeros.size());
+    for (int k = 0; k < quantas; ++k) {
+        const auto i = static_cast<size_t>(k);
+        const bool aceso = Destaque::PassoDaTrilha(mTempo, k, quantas).aceso > 0.5f;
+        if (aceso == mNumerosAcesos[i]) continue;
+        mNumerosAcesos[i] = aceso;
+        mNumeros[i]->SetColor(aceso ? Color::White : kNumeroApagado);
     }
+}
+
+void EscolhaDaDificuldade::OnUpdate(const float deltaTime) {
+    mTempo += deltaTime;
+    for (int k = 0; k <= kFaixa; ++k) {
+        float& foco = mFocos[static_cast<size_t>(k)];
+        foco = Destaque::Andar(foco, ComOCursor(k), deltaTime);
+    }
+    mEntrada.Atualizar(mTempo);
+    Mostrar();
 }
 
 void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
@@ -187,7 +279,6 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
     if (mBordaBaixo.Bateu(baixo)) altura += 1;
     if (lado != 0 || altura != 0) {
         mCursor = Semestre::Mover(mCursor, lado, altura);
-        Mostrar();
     }
 
     if (mBordaConfirmar.Bateu(confirmar)) {

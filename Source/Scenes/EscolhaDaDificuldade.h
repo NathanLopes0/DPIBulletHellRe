@@ -7,7 +7,9 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <vector>
 
+#include "EntradaEmFila.h"
 #include "Scene.h"
 #include "../Curso/Semestre.h"
 #include "../Entrada/Borda.h"
@@ -16,11 +18,15 @@
 class Font;
 class Actor;
 class DrawCaixaComponent;
+class DrawCartaoComponent;
+class DrawTextComponent;
+class DrawTrilhaDoSemestreComponent;
 
 /// Normal ou Dificil: quem vai jogar escolhe, depois de se identificar e antes da selecao de fases.
 /// A dificuldade e de quem joga. Quem ja passou numa secreta, jogando sozinho, ve uma terceira
 /// escolha embaixo dos dois cartoes: o Modo Semestre (Curso/Semestre.h), que tem a curva de
-/// dificuldade dele.
+/// dificuldade dele - e a faixa a mostra, com as seis provas em miniatura acendendo uma a uma. A
+/// escolha em foco cresce e brilha (Interface/Destaque.h); nada disso segura o botao.
 class EscolhaDaDificuldade : public Scene {
 public:
     explicit EscolhaDaDificuldade(Game* game);
@@ -28,23 +34,48 @@ public:
 
     void Load() override;
     void OnProcessInput(const Uint8* keyState) override;
+    void OnUpdate(float deltaTime) override;
 
 private:
     /// Um texto centrado em (x, y). 'linhas': quantas linhas ele pode ocupar
     /// quando quebra - a caixa do texto e um limite, e o que nao cabe encolhe.
     Actor* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
-                 int linhas = 1);
+                 int linhas = 1, int ordem = kOrdemDoTexto);
 
-    /// Destaca o cartao escolhido.
+    void CriarCartaoDoNivel(int k, float x, float y);
+    void CriarFaixaDoSemestre(float x, float y);
+
+    /// Se a escolha 'k' (os niveis, e depois deles a faixa do semestre) esta com o cursor.
+    [[nodiscard]] bool ComOCursor(int k) const;
+    /// O foco de cada escolha, o veu e a trilha como estao agora.
     void Mostrar();
 
+    static constexpr int kFaixa = Dificuldade::kQuantos;   ///< o lugar da faixa em mFocos
+
+    // Com a faixa em foco, o veu cobre os cartoes e o titulo, e ela fica por cima dele, com o rodape.
+    static constexpr int kOrdemDoTexto = 255;
+    static constexpr int kOrdemDoVeu = 260;
+    static constexpr int kOrdemDaFaixa = 270;
+    static constexpr int kOrdemDaTrilha = 275;
+    static constexpr int kOrdemDoTextoDaFaixa = 280;
+    static constexpr int kOrdemDoSelo = 285;
+
     std::unique_ptr<Font> mFonte;
-    std::array<DrawCaixaComponent*, Dificuldade::kQuantos> mCartoes{};
+    std::array<DrawCartaoComponent*, Dificuldade::kQuantos> mCartoes{};
+    /// Quanto cada escolha esta em foco (0 a 1): os dois cartoes e a faixa.
+    std::array<float, Dificuldade::kQuantos + 1> mFocos{};
+    float mTempo = 0.0f;
+    EntradaEmFila mEntrada;
     /// O que esta em foco: um dos cartoes, ou a faixa do semestre.
     Semestre::Cursor mCursor;
 
     /// A faixa do semestre: so existe com Game::SemestreLiberado.
-    DrawCaixaComponent* mFaixaDoSemestre = nullptr;
+    DrawCartaoComponent* mFaixaDoSemestre = nullptr;
+    DrawTrilhaDoSemestreComponent* mTrilha = nullptr;
+    /// O numero de cada prova da trilha, e se ele esta escrito aceso.
+    std::vector<DrawTextComponent*> mNumeros;
+    std::vector<bool> mNumerosAcesos;
+    DrawCaixaComponent* mVeu = nullptr;
 
     /// As bordas, para uma acao por toque. Comecam em true: o botao 1 que confirmou a matricula nao
     /// confirma a dificuldade junto.

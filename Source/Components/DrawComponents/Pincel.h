@@ -57,6 +57,26 @@ namespace Pincel {
         Caixa(r, x, y, w, h, raio, [cor](float) { return cor; });
     }
 
+    /// So a moldura de uma caixa de pontas redondas, com 'espessura' para dentro: o miolo fica como
+    /// estava, e a transparencia do fundo nao se soma a dela.
+    inline void Moldura(SDL_Renderer* r, const int x, const int y, const int w, const int h, const int raio,
+                        const int espessura, const SDL_Color cor, const float alfa = 1.0f) {
+        Cor(r, cor, alfa);
+        for (int i = 0; i < h; ++i) {
+            const int fora = Recuo(i, h, raio);
+            if (w - 2 * fora <= 0) continue;
+            const int j = i - espessura;
+            const int miolo = h - 2 * espessura;
+            if (j < 0 || j >= miolo) {
+                SDL_RenderDrawLine(r, x + fora, y + i, x + w - 1 - fora, y + i);
+                continue;
+            }
+            const int dentro = espessura + Recuo(j, miolo, std::max(0, raio - espessura));
+            SDL_RenderDrawLine(r, x + fora, y + i, x + dentro - 1, y + i);
+            SDL_RenderDrawLine(r, x + w - dentro, y + i, x + w - 1 - fora, y + i);
+        }
+    }
+
     /// Guarda e devolve o modo de mistura: quem desenha com transparencia usa
     /// isto no comeco do Draw.
     class Misturando {

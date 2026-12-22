@@ -14,9 +14,10 @@
 #include "../Motor/CaminhosArquivo.h"
 #include "../Entrada/Painel.h"
 #include "../Actors/Actor.h"
-#include "../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../Components/DrawComponents/DrawCartaoComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Curso/MateriasArquivo.h"
+#include "../Interface/Destaque.h"
 #include "../Interface/QuadroDoSemestre.h"
 #include "../Regras/Dificuldade.h"
 
@@ -25,15 +26,14 @@ namespace {
     constexpr int kAlturaDoCartao = 250;
     constexpr float kEntreCartoes = 190.0f;   ///< de um meio de cartao ao outro
 
-    // As molduras da escolha da dificuldade: a da vez no mesmo dourado do cursor de la.
-    const SDL_Color kMoldura{235, 235, 235, 90};
+    // As cores da escolha da dificuldade: a da vez no mesmo dourado do cursor de la.
     const SDL_Color kFundo{34, 38, 48, 170};
-    const SDL_Color kMolduraDaVez{255, 214, 90, 255};
-    const SDL_Color kFundoDaVez{58, 52, 34, 210};
-    const SDL_Color kMolduraAprovada{130, 215, 150, 200};
-    const SDL_Color kMolduraReprovada{235, 100, 90, 220};
-    const SDL_Color kMolduraApagada{235, 235, 235, 40};
-    const SDL_Color kFundoApagado{34, 38, 48, 110};
+    const DrawCartaoComponent::Cores kDaVez{{255, 214, 90, 255}, {58, 52, 34, 210}};
+    const DrawCartaoComponent::Cores kAprovada{{130, 215, 150, 200}, kFundo};
+    const DrawCartaoComponent::Cores kAprovadaAcesa{{150, 245, 172, 255}, {30, 62, 44, 215}};
+    const DrawCartaoComponent::Cores kReprovada{{235, 100, 90, 220}, kFundo};
+    const DrawCartaoComponent::Cores kReprovadaAcesa{{255, 112, 100, 255}, {66, 32, 34, 215}};
+    const DrawCartaoComponent::Cores kApagada{{235, 235, 235, 40}, {34, 38, 48, 110}};
 
     const Vector3 kApagado(0.55f, 0.57f, 0.62f);
     const Vector3 kVerde(0.55f, 0.86f, 0.6f);
@@ -98,6 +98,8 @@ void TelaDoSemestre::Load() {
     mAviso->SetColor(kVermelho);
     mRodape = Texto(" ", meio, altura * 0.89f, 22, static_cast<int>(largura * 0.96f));
     MostrarRodape();
+    mEntrada.Atualizar(0.0f);
+    Brilhar();
 }
 
 void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) {
@@ -107,28 +109,38 @@ void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) 
     const QuadroDoSemestre::Estado estado = QuadroDoSemestre::EstadoDa(a, prova);
     const bool apagado = estado == QuadroDoSemestre::Estado::Futura || estado == QuadroDoSemestre::Estado::Fora;
 
-    SDL_Color moldura = kMoldura, fundo = kFundo;
-    switch (estado) {
-        case QuadroDoSemestre::Estado::DaVez:     moldura = kMolduraDaVez; fundo = kFundoDaVez; break;
-        case QuadroDoSemestre::Estado::Aprovada:  moldura = kMolduraAprovada; break;
-        case QuadroDoSemestre::Estado::Reprovada: moldura = kMolduraReprovada; break;
-        case QuadroDoSemestre::Estado::Futura:
-        case QuadroDoSemestre::Estado::Fora:      moldura = kMolduraApagada; fundo = kFundoApagado; break;
+    DrawCartaoComponent::Cores parado = kApagada, aceso = kDaVez;
+    if (estado == QuadroDoSemestre::Estado::Aprovada) {
+        parado = kAprovada;
+        aceso = a.Concluido() ? kDaVez : kAprovadaAcesa;
+    } else if (estado == QuadroDoSemestre::Estado::Reprovada) {
+        parado = kReprovada;
+        aceso = kReprovadaAcesa;
     }
+    // Entre duas provas os cartoes ja estavam na tela: so no comeco e no fim eles entram em fila.
+    const bool entra = a.Feitas() == 0 || a.Acabou();
+    auto naFila = [&](Actor* ator) {
+        if (entra) mEntrada.Acrescentar(ator, prova);
+    };
     auto cartao = std::make_unique<Actor>(this);
     cartao->SetPosition(Vector2(x, y));
-    cartao->AddComponent<DrawCaixaComponent>(kLarguraDoCartao, kAlturaDoCartao, moldura, fundo, 3, 100);
-    AddActor(std::move(cartao));
+    mCartoes.push_back(cartao->AddComponent<DrawCartaoComponent>(kLarguraDoCartao, kAlturaDoCartao, parado, aceso, 100));
+    naFila(AddActor(std::move(cartao)));
 
     const int largura = kLarguraDoCartao - 16;
+    auto texto = [&](const std::string& conteudo, const float dy, const int tamanho) {
+        DrawTextComponent* t = Texto(conteudo, x, y + dy, tamanho, largura);
+        naFila(t->GetOwner());
+        return t;
+    };
     auto apagar = [&](DrawTextComponent* t) {
         if (apagado) t->SetColor(kApagado);
         return t;
     };
-    apagar(Texto("PROVA " + std::to_string(prova + 1), x, y - 98.0f, 18, largura))->SetColor(kApagado);
-    apagar(Texto(m ? m->nome : "?", x, y - 62.0f, 30, largura));
-    apagar(Texto(m ? m->professor : "", x, y - 28.0f, 22, largura));
-    auto* nivel = Texto(Dificuldade::Nome(p.nivel), x, y + 8.0f, 20, largura);
+    texto("PROVA " + std::to_string(prova + 1), -98.0f, 18)->SetColor(kApagado);
+    apagar(texto(m ? m->nome : "?", -62.0f, 30));
+    apagar(texto(m ? m->professor : "", -28.0f, 22));
+    auto* nivel = texto(Dificuldade::Nome(p.nivel), 8.0f, 20);
     if (p.nivel == Dificuldade::Nivel::Dificil && !apagado) {
         const float* c = Dificuldade::kCorDoDificil;
         nivel->SetColor(Vector3(c[0], c[1], c[2]));
@@ -136,7 +148,7 @@ void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) 
         apagar(nivel);
     }
 
-    auto* fim = Texto(QuadroDoSemestre::FimDoCartao(a, prova), x, y + 62.0f, 32, largura);
+    auto* fim = texto(QuadroDoSemestre::FimDoCartao(a, prova), 62.0f, 32);
     switch (estado) {
         case QuadroDoSemestre::Estado::DaVez:     fim->SetColor(Color::Gold); break;
         case QuadroDoSemestre::Estado::Aprovada:  fim->SetColor(kVerde); break;
@@ -146,7 +158,32 @@ void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) 
     // A nota nao depende so da cor: a palavra vai embaixo (o modo daltonico).
     if (estado == QuadroDoSemestre::Estado::Aprovada || estado == QuadroDoSemestre::Estado::Reprovada) {
         const bool passou = estado == QuadroDoSemestre::Estado::Aprovada;
-        Texto(passou ? "aprovada" : "reprovada", x, y + 96.0f, 18, largura)->SetColor(passou ? kVerde : kVermelho);
+        texto(passou ? "aprovada" : "reprovada", 96.0f, 18)->SetColor(passou ? kVerde : kVermelho);
+    }
+}
+
+void TelaDoSemestre::Brilhar() {
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    if (!a) return;
+    const float pulso = Destaque::Pulso(mTempo);
+    const float passou = Destaque::Suave(mTempo / kPassagem);
+    for (size_t k = 0; k < mCartoes.size(); ++k) {
+        const int prova = static_cast<int>(k);
+        float foco = 0.0f;
+        if (a->Concluido()) {
+            // A onda da vitoria: cada prova acende um pouco depois da anterior.
+            foco = Destaque::Pulso(mTempo - kOndaEntreProvas * static_cast<float>(k));
+        } else {
+            switch (QuadroDoSemestre::EstadoDa(*a, prova)) {
+                case QuadroDoSemestre::Estado::DaVez:     foco = prova == 0 ? 1.0f : passou; break;
+                case QuadroDoSemestre::Estado::Reprovada: foco = 1.0f; break;
+                case QuadroDoSemestre::Estado::Aprovada:
+                    foco = prova + 1 == a->Feitas() && !a->Acabou() ? 1.0f - passou : 0.0f;
+                    break;
+                default: break;
+            }
+        }
+        mCartoes[k]->SetFoco(foco, a->Concluido() ? 1.0f : pulso);
     }
 }
 
@@ -182,6 +219,8 @@ void TelaDoSemestre::Sair() {
 
 void TelaDoSemestre::OnUpdate(const float deltaTime) {
     mTempo += deltaTime;
+    mEntrada.Atualizar(mTempo);
+    Brilhar();
     if (mTrancando > 0.0f) {
         mTrancando -= deltaTime;
         if (mTrancando <= 0.0f) {
