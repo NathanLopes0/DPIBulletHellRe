@@ -29,7 +29,7 @@ void MomentosDaDupla::TrocarDeFase(const std::uint32_t semente, const std::strin
     mCadeado.Cancelar();
     mTempoNaFase = 0.0f;
     const int ordem = Momentos::Ordem(estado);
-    const int vez = ordem >= 1 && ordem <= 3 ? mVezes[static_cast<std::size_t>(ordem)]++ : 0;
+    const int vez = ordem >= 1 ? mVezes[static_cast<std::size_t>(ordem)]++ : 0;
     mPlano = mSorteia ? Momentos::DaFase(semente, ordem, vez) : Momentos::Plano{};
     mComecou = mPlano.tipo == Momentos::Tipo::Nenhum;
 }

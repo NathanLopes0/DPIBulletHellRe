@@ -16,10 +16,12 @@ TEST_CASE("Momentos: so nas materias comuns - nem o TCC, nem a secreta, nem o tu
     CHECK_FALSE(Momentos::Cabem(false, false, true));
 }
 
-TEST_CASE("Momentos: as fases regulares tem ordem; a prova final, nao") {
+TEST_CASE("Momentos: as fases regulares e as extras tem ordem; a prova final, nao") {
     CHECK(Momentos::Ordem("StateOne") == 1);
     CHECK(Momentos::Ordem("StateTwo") == 2);
     CHECK(Momentos::Ordem("StateThree") == 3);
+    CHECK(Momentos::Ordem("StateFour") == 4);
+    CHECK(Momentos::Ordem("StateFive") == 5);
     CHECK(Momentos::Ordem("StateFinal") == 0);
     CHECK(Momentos::Ordem("") == 0);
 }
@@ -30,7 +32,7 @@ TEST_CASE("Momentos: o cadeado sempre na primeira, em metade das lutas na tercei
         CHECK(DaFase(semente, 1, 0).tipo == Tipo::Cadeado);
         CHECK(DaFase(semente, 2, 0).tipo == Tipo::Nenhum);
         CHECK(DaFase(semente, 0, 0).tipo == Tipo::Nenhum);
-        CHECK(DaFase(semente, 4, 0).tipo == Tipo::Nenhum);
+        CHECK(DaFase(semente, Momentos::kUltimaOrdem + 1, 0).tipo == Tipo::Nenhum);
         const Momentos::Plano terceira = DaFase(semente, 3, 0);
         (terceira.tipo == Tipo::Cadeado ? cadeados : nenhum) += 1;
         for (int ordem = 1; ordem <= 3; ++ordem) {
@@ -42,6 +44,23 @@ TEST_CASE("Momentos: o cadeado sempre na primeira, em metade das lutas na tercei
     // Na terceira, mais ou menos meio a meio.
     CHECK(cadeados > 60);
     CHECK(nenhum > 60);
+}
+
+TEST_CASE("Momentos: nas fases extras do semestre, o cadeado em metade das lutas, cada fase com o sorteio dela") {
+    int naPrimeiraExtra = 0, naSegunda = 0, diferentes = 0;
+    for (std::uint32_t semente = 1; semente <= 200; ++semente) {
+        const bool quatro = DaFase(semente, 4, 0).tipo == Tipo::Cadeado;
+        const bool cinco = DaFase(semente, 5, 0).tipo == Tipo::Cadeado;
+        naPrimeiraExtra += quatro ? 1 : 0;
+        naSegunda += cinco ? 1 : 0;
+        diferentes += quatro != cinco ? 1 : 0;
+        CHECK(DaFase(semente, 4, 0).quando >= Momentos::kComeco);
+        CHECK(DaFase(semente, 4, 0).quando < Momentos::kComeco + Momentos::kFolga);
+    }
+    for (const int quantas : {naPrimeiraExtra, naSegunda, diferentes}) {
+        CHECK(quantas > 60);
+        CHECK(quantas < 140);
+    }
 }
 
 TEST_CASE("Momentos: a mesma semente da os mesmos momentos; outra volta da luta, outros") {
