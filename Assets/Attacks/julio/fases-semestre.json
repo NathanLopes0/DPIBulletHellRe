@@ -46,37 +46,37 @@
         "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8, "fio": 4,
         "regras": [
           { "animacao": "te", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05 } },
-          { "indices": [4, 5, 6, 7, 12, 13], "modifiers": [ { "tipo": "Promessa", "atraso": 1.0, "resolve": 0, "velocidade": 350 } ] }
+          { "indices": [4, 5, 6, 7, 14, 15], "modifiers": [ { "tipo": "Promessa", "atraso": 1.0, "resolve": 0, "velocidade": 350 } ] }
         ] },
       { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
         "regras": [
           { "animacao": "pre", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 0.14 } },
-          { "indices": [4, 5, 6, 7, 12, 13], "modifiers": [ { "tipo": "Promessa", "atraso": 1.14, "resolve": 0, "velocidade": 350 } ] }
+          { "indices": [4, 5, 6, 7, 14, 15], "modifiers": [ { "tipo": "Promessa", "atraso": 1.14, "resolve": 0, "velocidade": 350 } ] }
         ] },
       { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
         "regras": [
           { "animacao": "diz", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 0.28 } },
-          { "indices": [4, 5, 6, 7, 12, 13], "modifiers": [ { "tipo": "Promessa", "atraso": 1.28, "resolve": 0, "velocidade": 350 } ] }
+          { "indices": [4, 5, 6, 7, 14, 15], "modifiers": [ { "tipo": "Promessa", "atraso": 1.28, "resolve": 0, "velocidade": 350 } ] }
         ] },
       { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
         "regras": [
           { "animacao": "te", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 1.4 } },
-          { "indices": [2, 3, 8, 9, 10, 11], "modifiers": [ { "tipo": "Promessa", "atraso": 2.4, "resolve": 0, "velocidade": 350 } ] }
+          { "indices": [2, 3, 12, 13, 14, 15], "modifiers": [ { "tipo": "Promessa", "atraso": 2.4, "resolve": 0, "velocidade": 350 } ] }
         ] },
       { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
         "regras": [
           { "animacao": "pre", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 1.54 } },
-          { "indices": [2, 3, 8, 9, 10, 11], "modifiers": [ { "tipo": "Promessa", "atraso": 2.54, "resolve": 0, "velocidade": 350 } ] }
+          { "indices": [2, 3, 12, 13, 14, 15], "modifiers": [ { "tipo": "Promessa", "atraso": 2.54, "resolve": 0, "velocidade": 350 } ] }
         ] },
       { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
         "regras": [
           { "animacao": "diz", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 1.68 } },
-          { "indices": [2, 3, 8, 9, 10, 11], "modifiers": [ { "tipo": "Promessa", "atraso": 2.68, "resolve": 0, "velocidade": 350 } ] }
+          { "indices": [2, 3, 12, 13, 14, 15], "modifiers": [ { "tipo": "Promessa", "atraso": 2.68, "resolve": 0, "velocidade": 350 } ] }
         ] },
       { "etapa": "Poda", "estrategia": "TokenAttack", "projetil": "Token",
         "projeteis": 5, "velocidade": 370, "intervalo": 0.08, "cooldown": 1.7, "variar": { "cadencia": 0.2 },
