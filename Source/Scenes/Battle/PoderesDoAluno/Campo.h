@@ -260,4 +260,6 @@ namespace PoderesDoAluno {
     /// O branco do que esquenta e do texto, e o verde de quem restaura (o da aprovada).
     constexpr SDL_Color kBranco{255, 255, 255, 255};
     constexpr SDL_Color kVerde{130, 215, 150, 255};
+    /// O dourado das conexoes: o do anuncio do nome no comeco da luta, das setas e dos dados delas.
+    constexpr SDL_Color kDouradoDaConexao{255, 214, 0, 255};
 }

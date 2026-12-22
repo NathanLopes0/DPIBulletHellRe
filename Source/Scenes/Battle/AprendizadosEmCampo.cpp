@@ -6,15 +6,18 @@
 
 #include "Battle.h"
 #include "PoderesDoAluno/Campo.h"
+#include "PoderesDoAluno/SinaisEmCampo.h"
 #include "../../Actors/Player/Player.h"
 #include "../../Curso/Aprendizados/Combos.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 
 AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno)
-    : mAluno(aluno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)) {
+    : mAluno(aluno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)),
+      mSinais(std::make_unique<PoderesDoAluno::SinaisEmCampo>()) {
     std::vector<Aprendizados::Id> ids;
     for (const Aprendizados::Id id : caderno.Itens()) {
         if (auto poder = PoderesDoAluno::Criar(id, *mCampo, caderno)) {
+            mSinais->Vigiar(*poder, {Aprendizados::Da(id).tipo}, Aprendizados::Combos::E(id), PoderesDoAluno::Campo::Cor());
             mPoderes.push_back(std::move(poder));
             ids.push_back(id);
         }
@@ -33,7 +36,12 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
     }
     // As conexoes: saem do caderno, sem estar nele.
     for (const Aprendizados::Conexao c : Aprendizados::Conexoes::Ativas(caderno)) {
-        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo)) mConexoes.push_back(std::move(conexao));
+        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo)) {
+            const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
+            mSinais->Vigiar(*conexao, {Aprendizados::Da(d.a).tipo, Aprendizados::Da(d.b).tipo}, true,
+                            PoderesDoAluno::kDouradoDaConexao);
+            mConexoes.push_back(std::move(conexao));
+        }
     }
 }
 
@@ -80,6 +88,7 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
         conexao->Atualizar(*mCampo, deltaTime);
     }
     mCampo->EsquecerAvisos();
+    mSinais->Atualizar(*mCampo, deltaTime);
 }
 
 void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {
@@ -90,6 +99,7 @@ void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {
 
 void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {
     mCampo->Linhas().Limpar();
+    mSinais->Desenhar(*mCampo);
     for (const auto& poder : mPoderes) poder->Desenhar(*mCampo);
     for (const auto& conexao : mConexoes) conexao->Desenhar(*mCampo);
 }
