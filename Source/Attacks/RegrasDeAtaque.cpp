@@ -292,7 +292,7 @@ namespace {
         return true;
     }
 
-    /// A animacao, a escala, a rotacao e o posto.
+    /// A animacao, a escala, a rotacao, o posto e a classe.
     bool LerAparenciaDaRegra(const nlohmann::json& j, const std::string& onde,
                              std::vector<std::string>& problemas, Regra& r) {
         if (j.contains("animacao") && j["animacao"].is_string()) {
@@ -323,6 +323,14 @@ namespace {
             }
             r.posto = j["posto"].get<std::string>();
         }
+
+        if (j.contains("classe")) {
+            if (!j["classe"].is_number_integer() || j["classe"].get<int>() < 0) {
+                problemas.emplace_back(onde + "\"classe\" precisa ser um inteiro de zero para cima");
+                return false;
+            }
+            r.classe = j["classe"].get<int>();
+        }
         return true;
     }
 
@@ -351,9 +359,9 @@ namespace {
             }
 
             if (!r.temMotion && r.modifiers.empty() && r.animacao.empty()
-                && !r.escala && !r.rotacionar && r.posto.empty()) {
+                && !r.escala && !r.rotacionar && r.posto.empty() && !r.classe) {
                 problemas.emplace_back(onde + "nao faz nada: precisa de motion, modifiers, "
-                                              "animacao, escala, rotacionar, posto ou investidaRepetida");
+                                              "animacao, escala, rotacionar, posto, classe ou investidaRepetida");
                 continue;
             }
 

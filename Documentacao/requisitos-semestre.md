@@ -1333,9 +1333,11 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 As fases que o professor ganha da terceira prova em diante (D4), uma para cada
 matéria das provas 3 e 4 e duas para as das provas 5 e 6. Cada uma é um conceito
 da matéria que as fases de sempre não têm, dura os 20 s de toda fase e é mais
-difícil que a terceira. Estão escritas em `fases-semestre.json`, só com os
-ataques, as regras e os projéteis que o jogo já tinha: nenhuma pediu C++ novo. O
-sorteio do que varia de um disparo para o outro sai da semente, como em toda fase.
+difícil que a terceira; a segunda, mais que a primeira. Estão escritas em
+`fases-semestre.json`, quase todas só com os ataques, as regras e os projéteis que
+o jogo já tinha. As do Daniel pediram a regra `classe`, para o tiro ter tipo, que
+é geral e serve a qualquer fase. O sorteio do que varia de um disparo para o outro
+sai da semente, como em toda fase.
 
 | Matéria | Fase | O que faz |
 |---|---|---|
@@ -1347,6 +1349,8 @@ sorteio do que varia de um disparo para o outro sai da semente, como em toda fas
 | INF 331 (Vladimir) | *A hierarquia de Chomsky* | cada etapa atira uma cadeia da sua classe de linguagem: a regular alterna "a" e "b"; a livre de contexto solta tantos "a" quantos "b" numa varredura só; a irrestrita junta anéis e varreduras. O "a" segue reto, o "b" persegue, e o intercâmbio os troca, como nas outras fases dele |
 | INF 321 (Lucas) | *@media: a tela encolhe* | as media queries fecham o campo: no desktop caem regras de CSS só nas beiradas, no tablet sobra a metade do meio, e no celular uma faixa de 300 px. Dentro dela vêm os leques de tags e as promessas miradas |
 | INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com dois zeros por onde passar, e a seguinte é a mesma, deslocada duas casas: para a esquerda até a borda, e de volta. O aluno anda com a brecha, e os LEDs mirados o tiram dela |
+| INF 425 (Daniel) | *Validação cruzada: k = 5* | o campo são cinco dobras. Em quatro chovem dados dos três tipos: o aluno passa pelos do seu e absorve os do que ele vence. Na quinta o professor aplica a prova, uma parede que vale contra todos. São cinco rodadas, e cada dobra é a prova uma vez só |
+| INF 425 (Daniel) | *Floresta aleatória: as árvores votam* | cinco árvores em volta do professor votam cada uma num tipo, e atiram o tipo do voto no aluno. Fechada a urna, elas caem, e vêm os anéis do tipo da maioria. São três votações, e cada tipo ganha uma |
 
 ## 6. Os grupos, pela linha de base
 

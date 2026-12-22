@@ -573,6 +573,7 @@ Escolha no máximo uma forma:
 | `escala` | multiplica o tamanho — e a hitbox junto, porque o colisor multiplica o raio pela escala |
 | `rotacionar` | `true`/`false`: se o sprite gira para acompanhar a direção do voo. **Ausente = não mexe** e vale o que `projeteis.json` pediu |
 | `posto` | o **posto** em que o projétil entra ao nascer: um lugar de onde uma `PontosAttack` atira, ou onde o professor o procura. Existem `quadro`, `observadores`, `agentes`, `nuvens`, `palavra`, `portas`, `registradores`, `estagios`, `pipeline`, `placas`, `acesas`, `fita`, `estados`, `derivacao`, `pilha`, `baldes`, `chaves`, `arvore`, `vetor`, `cronograma` (as páginas das barras do cronograma da proposta do Hugo), `objetivo` (os alvos que abrem o escudo dele), `tabela` e `aviso`; um nome desconhecido é recusado. Volta a vazio quando o pool recicla o projétil |
+| `classe` | a **classe** do tiro, um inteiro de zero para cima: o aluno da mesma classe passa por ele sem se machucar (`BossProjectile::DefinirClasse`). No Daniel são os tipos (0 fogo, 1 água, 2 planta), e o do tipo que o aluno vence ainda é absorvido; a classe tem de ser a da `animacao`, e um teste confere. Volta a nenhuma quando o pool recicla o projétil |
 
 > **`rotacionar` existe porque girar é da rajada, e não do tipo.** Nasceu
 > com o `Estruturas` do Salles antigo, que servia a duas fases com
