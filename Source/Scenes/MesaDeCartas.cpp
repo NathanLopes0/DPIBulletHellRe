@@ -28,6 +28,7 @@
 #include "../Interface/Hud.h"
 #include "../Interface/QuadroDoSemestre.h"
 #include "../Motor/AudioSystem.h"
+#include "../Motor/EscalaDaTela.h"
 #include "../Motor/Font.h"
 #include "../Motor/Game.h"
 
@@ -109,11 +110,21 @@ namespace {
     constexpr float kLegendaEm = 346.0f;
     constexpr float kLinhaEm = 392.0f;
     constexpr float kContaEm = 456.0f;
+    /// Os dois textos, a linha e as contas, ficam daqui (px, a partir do topo da carta) ate a etiqueta da
+    /// conexao, ou ate a beirada; e a letra deles, a menor em que ainda se le.
+    constexpr float kDescricaoDe = 362.0f;
+    constexpr float kDescricaoAte = 508.0f;
+    constexpr float kEntreOsDois = 6.0f;
+    constexpr int kLetraDaLinha = 16;
+    constexpr int kLetraDaConta = 15;
+    constexpr int kMenorLetra = 12;
     /// O campo em miniatura: o professor em cima e o aluno embaixo, como na batalha.
     constexpr float kPreviaLargura = 244.0f;
     constexpr float kPreviaAltura = 176.0f;
     /// A previa de cada carta anda um pouco depois da anterior, para as tres nao baterem juntas.
     constexpr float kAtrasoEntrePrevias = 0.5f;
+    /// A letra dos rotulos da previa.
+    constexpr int kLetraDoRotulo = 14;
     /// O simbolo da classe, a esquerda da etiqueta dela (px, a partir do meio da carta).
     constexpr float kSimboloEm = -103.0f;
     constexpr float kRaioDoSimbolo = 13.0f;
@@ -148,9 +159,9 @@ namespace {
     }
 }
 
-MesaDeCartas::MesaDeCartas(Scene& cena, Font* fonte, const std::size_t quem, const Lugar& lugar,
+MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t quem, const Lugar& lugar,
                            std::shared_ptr<DrawFolhaComponent::Textura> textura)
-    : mCena(cena), mGame(cena.GetGame()), mFonte(fonte), mQuem(quem), mLugar(lugar),
+    : mCena(cena), mGame(cena.GetGame()), mLetras(letras), mQuem(quem), mLugar(lugar),
       mMeio(lugar.tela.x + lugar.tela.w / 2.0f), mTexturaDasFolhas(std::move(textura))
 {
     const Medidas& medidas = MedidasDa(mLugar);
@@ -190,8 +201,10 @@ const Aprendizados::Caderno* MesaDeCartas::Caderno() const {
 
 DrawTextComponent* MesaDeCartas::Texto(const std::string& conteudo, const Vector2& onde, const int tamanho,
                                        const int largura, const Vector3& cor, const int linhas, const int ordem) {
-    DrawTextComponent* t = CriarTexto(mCena, mFonte, conteudo, onde, tamanho, largura, (tamanho + 8) * linhas, ordem);
+    DrawTextComponent* t = CriarTexto(mCena, mLetras.texto, conteudo, onde, tamanho, largura, (tamanho + 8) * linhas, ordem);
     t->SetColor(cor);
+    // Numa linha so, o texto comprido encolhe ate caber. Quebrado em duas, encolheria bem mais.
+    if (linhas == 1) t->SetLarguraDeQuebra(static_cast<unsigned>(largura) * 2);
     return t;
 }
 
@@ -291,19 +304,17 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
     carta.canto = meio - Vector2(kPreviaLargura / 2.0f, kPreviaAltura / 2.0f);
     // Os rotulos andam com a previa, e nao com as pecas (DesenharPrevias).
     for (DrawTextComponent*& r : carta.rotulos) {
-        r = Texto(" ", meio, 13, 150, Color::White, 1, OrdemDaCarta(indice, kDaCartaAPrevia + 3));
+        r = CriarTexto(mCena, mLetras.rotulo, " ", meio, kLetraDoRotulo, 150, kLetraDoRotulo + 8,
+                       OrdemDaCarta(indice, kDaCartaAPrevia + 3));
         r->SetIsVisible(false);
     }
 
-    carta.legenda = TextoDaCarta(indice, " ", topo + Vector2(0.0f, kLegendaEm), 15, largura, Color::White);
-    TextoDaCarta(indice, d.linha, topo + Vector2(0.0f, kLinhaEm), 16, largura, Color::LightYellow, 2);
-
-    // As contas: de quanto em quanto tempo, por quanto, quantos.
-    TextoDaCarta(indice, d.conta, topo + Vector2(0.0f, kContaEm), 15, largura, Color::LightBlue, 3);
+    carta.legenda = TextoDaCarta(indice, " ", topo + Vector2(0.0f, kLegendaEm), 15, largura + 14, Color::White);
 
     // A carta que fecha uma conexao com o que o aluno ja tem diz qual, no pe dela.
     const std::vector<Aprendizados::Conexao> conexoes =
         caderno ? Aprendizados::Conexoes::Fecha(*caderno, carta.id) : std::vector<Aprendizados::Conexao>{};
+    CriarDescricao(indice, topo, conexoes.empty() ? kDescricaoAte : kConexaoEm - 12.0f);
     if (!conexoes.empty()) {
         Etiqueta(indice, "ATIVA CONEXÃO: " + Aprendizados::Conexoes::Da(conexoes.front()).nome,
                  topo + Vector2(0.0f, kConexaoEm), kLarguraDaConexao, kCiano);
@@ -327,6 +338,30 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
         carta.nome = Texto(d.nome, carta.centro, 15, kLarguraDoNome, Color::White, 2, kOrdemDasFaiscas);
         carta.nome->SetIsVisible(false);
     }
+}
+
+void MesaDeCartas::CriarDescricao(const std::size_t indice, const Vector2& topo, const float pe) {
+    const Aprendizados::Descricao& d = Aprendizados::Da(mCartas[indice].id);
+    const int largura = static_cast<int>(kLargura) - 30;
+
+    // Cada texto no lugar de sempre; o que nao cabe empurra o de baixo, e so depois a letra diminui.
+    const auto altura = [&](const std::string& texto, const int letra) {
+        return mLetras.texto->AlturaDe(texto, letra, static_cast<unsigned>(largura), EscalaDaTela(mGame->GetRenderer()));
+    };
+    int letraDaLinha = kLetraDaLinha, letraDaConta = kLetraDaConta;
+    float linhaEm = 0.0f, contaEm = 0.0f;
+    while (true) {
+        const float daLinha = altura(d.linha, letraDaLinha), daConta = altura(d.conta, letraDaConta);
+        linhaEm = std::max(kDescricaoDe + daLinha / 2.0f, kLinhaEm);
+        contaEm = std::max(linhaEm + (daLinha + daConta) / 2.0f + kEntreOsDois, kContaEm);
+        if (contaEm + daConta / 2.0f <= pe || letraDaConta <= kMenorLetra) break;
+        --letraDaLinha;
+        --letraDaConta;
+    }
+    // Quatro linhas de caixa: eles saem no tamanho da letra, e nao encolhidos.
+    TextoDaCarta(indice, d.linha, topo + Vector2(0.0f, linhaEm), letraDaLinha, largura, Color::LightYellow, 4);
+    // As contas: de quanto em quanto tempo, por quanto, quantos.
+    TextoDaCarta(indice, d.conta, topo + Vector2(0.0f, contaEm), letraDaConta, largura, Color::LightBlue, 4);
 }
 
 void MesaDeCartas::CriarEspera() {

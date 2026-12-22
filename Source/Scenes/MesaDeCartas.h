@@ -50,8 +50,15 @@ public:
         bool metade = false;    ///< em dupla
     };
 
+    /// As fontes da cena: a dos textos, e a dos rotulos das previas - a dos poderes na luta, que tem as letras
+    /// gregas (Fontes::kPlacar).
+    struct Letras {
+        Font* texto = nullptr;
+        Font* rotulo = nullptr;
+    };
+
     /// A mesa do aluno 'quem' da dupla (0, 1), ou do unico. As mesas de uma cena usam a mesma 'textura'.
-    MesaDeCartas(Scene& cena, Font* fonte, std::size_t quem, const Lugar& lugar,
+    MesaDeCartas(Scene& cena, const Letras& letras, std::size_t quem, const Lugar& lugar,
                  std::shared_ptr<DrawFolhaComponent::Textura> textura);
 
     void ProcessarInput(const Uint8* keyState);
@@ -119,6 +126,9 @@ private:
                                 SDL_Color cor);
     void CriarCaderno();
     void CriarCarta(std::size_t indice);
+    /// O que o poder faz e as contas dele, entre a legenda da previa e 'pe' (px, a partir do topo da
+    /// carta): os dois inteiros, com a letra menor so quando nao couberem.
+    void CriarDescricao(std::size_t indice, const Vector2& topo, float pe);
     void CriarEspera();
     /// A ordem de desenho 'dela' (kDaCarta...) da carta 'indice': cada uma tem uma faixa so sua, para a
     /// folha dela nao levar pedaco de outra.
@@ -145,7 +155,7 @@ private:
 
     Scene& mCena;
     Game* mGame;
-    Font* mFonte;
+    Letras mLetras;
     std::size_t mQuem;
     Lugar mLugar;
     /// O x do meio da mesa.

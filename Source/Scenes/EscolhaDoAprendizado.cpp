@@ -29,9 +29,11 @@ namespace {
 
 EscolhaDoAprendizado::EscolhaDoAprendizado(Game* game)
     : Scene(game, SceneType::Aprendizado),
-      mFonte(std::make_unique<Font>())
+      mFonte(std::make_unique<Font>()),
+      mFonteDosRotulos(std::make_unique<Font>())
 {
     mFonte->Load(Caminhos::Asset(Fontes::kJogo));
+    mFonteDosRotulos->Load(Caminhos::Asset(Fontes::kPlacar));
 }
 
 std::size_t EscolhaDoAprendizado::Alunos() const {
@@ -72,9 +74,10 @@ void EscolhaDoAprendizado::CriarMesas() {
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
     const auto altura = static_cast<float>(mGame->GetWindowHeight());
     auto textura = std::make_shared<DrawFolhaComponent::Textura>();
+    const MesaDeCartas::Letras letras{mFonte.get(), mFonteDosRotulos.get()};
     const std::size_t alunos = Alunos();
     if (alunos == 1) {
-        mMesas.push_back(std::make_unique<MesaDeCartas>(*this, mFonte.get(), 0,
+        mMesas.push_back(std::make_unique<MesaDeCartas>(*this, letras, 0,
                                                         MesaDeCartas::Lugar{{0.0f, 0.0f, largura, altura}, false}, textura));
         return;
     }
@@ -82,7 +85,7 @@ void EscolhaDoAprendizado::CriarMesas() {
     const float metade = largura / 2.0f;
     for (std::size_t quem = 0; quem < alunos; ++quem) {
         const SDL_FRect tela{metade * static_cast<float>(quem), kTopoDasMetades, metade, altura - kTopoDasMetades};
-        mMesas.push_back(std::make_unique<MesaDeCartas>(*this, mFonte.get(), quem, MesaDeCartas::Lugar{tela, true}, textura));
+        mMesas.push_back(std::make_unique<MesaDeCartas>(*this, letras, quem, MesaDeCartas::Lugar{tela, true}, textura));
     }
     auto divisoria = std::make_unique<Actor>(this);
     divisoria->SetPosition(Vector2(metade, (altura + kTopoDasMetades) / 2.0f));

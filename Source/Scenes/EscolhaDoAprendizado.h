@@ -37,6 +37,7 @@ private:
     void CriarRodape();
 
     std::unique_ptr<Font> mFonte;
+    std::unique_ptr<Font> mFonteDosRotulos;
     std::vector<std::unique_ptr<MesaDeCartas>> mMesas;
     bool mSaindo = false;
 };

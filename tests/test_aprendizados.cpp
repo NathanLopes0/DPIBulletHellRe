@@ -26,6 +26,14 @@ namespace {
         }));
     }
 
+    /// Se o texto em UTF-8 tem letra grega (U+0380 a U+03FF).
+    bool TemLetraGrega(const std::string& s) {
+        return std::any_of(s.begin(), s.end(), [](const char c) {
+            const auto byte = static_cast<unsigned char>(c);
+            return byte == 0xCEu || byte == 0xCFu;
+        });
+    }
+
     /// O lugar da carta na materia, pela classe: os de tiro primeiro, o de movimento, os de defesa e
     /// os de campo.
     int Lugar(const Aprendizados::Tipo tipo) {
@@ -1587,6 +1595,21 @@ TEST_CASE("Aprendizados: o ECC arma aos 6 s, corrige um acerto e arma de novo 15
     CHECK_FALSE(depois.agindo);
     CHECK(depois.cheia > 0.0f);
     CHECK(depois.cheia < 1.0f);
+}
+
+TEST_CASE("Aprendizados: letra grega so nos rotulos da previa, que sao escritos com a fonte do placar") {
+    // A fonte dos outros textos nao tem o desenho delas: sairia um quadradinho no lugar.
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        CAPTURE(d.chave);
+        CHECK_FALSE(TemLetraGrega(d.nome));
+        CHECK_FALSE(TemLetraGrega(d.linha));
+        CHECK_FALSE(TemLetraGrega(d.conta));
+        if (Aprendizados::Combos::E(d.id)) continue;
+        for (float t = 0.0f; t < Aprendizados::kCicloDaPrevia; t += 0.05f) {
+            CAPTURE(t);
+            CHECK_FALSE(TemLetraGrega(Aprendizados::Previa(d.id, t).legenda));
+        }
+    }
 }
 
 TEST_CASE("Aprendizados: a previa de cada um tem desenho e legenda o ciclo inteiro, dentro do campo") {
