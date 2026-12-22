@@ -147,4 +147,13 @@ namespace Aprendizados::Sinais {
         if (k < 0 || k >= kRastro) return 0.0f;
         return 0.6f * (1.0f - static_cast<float>(k) / static_cast<float>(kRastro));
     }
+
+    RiscoDaPressa Pressa(const float t, const int k) {
+        constexpr float kLados[kRiscos] = {-20.0f, 12.0f, -6.0f, 20.0f, 3.0f};
+        constexpr float kVida = 0.3f;
+        const float vez = t / kVida + static_cast<float>(k) / static_cast<float>(kRiscos);
+        const float u = vez - std::floor(vez);
+        const float de = 14.0f + 44.0f * u;
+        return {de, de + 12.0f + 26.0f * u * (1.0f - u) * 4.0f, kLados[k], 0.85f * (1.0f - u)};
+    }
 }

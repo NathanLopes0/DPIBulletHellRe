@@ -20,9 +20,9 @@ namespace PoderesDoAluno {
     class Poder;
 
     /// O que todos os poderes mostram igual (Aprendizados::Sinais): a onda com a forma da classe quando
-    /// um age ou fica pronto, e o rastro das Duvidas que um poder soltou ou desviou. So le os poderes e
-    /// as Duvidas, e desenha nas linhas do Campo, por baixo dos tracos de cada poder: nada disso muda a
-    /// luta.
+    /// um age ou fica pronto, o rastro das Duvidas que um poder soltou ou desviou, e os riscos do aluno
+    /// que um poder empurra. So le os poderes, as Duvidas e o aluno, e desenha nas linhas do Campo, por
+    /// baixo dos tracos de cada poder: nada disso muda a luta.
     class SinaisEmCampo {
     public:
         /// Passa a vigiar 'poder', com as formas das classes dele - a conexao tem as das duas pecas.
@@ -56,6 +56,7 @@ namespace PoderesDoAluno {
         std::unordered_map<std::uint64_t, Rastro> mRastros;
 
         void DesenharAsOndas(Campo& campo) const;
+        void RiscarAPressa(Campo& campo) const;
         void SeguirAsDuvidas(Campo& campo);
     };
 }

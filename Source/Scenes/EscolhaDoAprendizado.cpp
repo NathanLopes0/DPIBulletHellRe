@@ -38,6 +38,9 @@ namespace {
     const SDL_Color kFundoEmFoco{22, 28, 54, 250};
     const SDL_Color kMolduraDaPrevia{70, 86, 130, 230};
     const SDL_Color kFundoDaPrevia{6, 8, 18, 235};
+    /// O brilho dos tracos da previa, como o dos poderes na luta (AprendizadosEmCampo), na escala dela.
+    constexpr float kBrilhoDaPrevia = 4.0f;
+    constexpr float kForcaDoBrilho = 0.4f;
     const SDL_Color kNada{0, 0, 0, 0};
     const SDL_Color kDourado{255, 214, 0, 255};
     const SDL_Color kBranco{255, 255, 255, 255};
@@ -229,6 +232,7 @@ void EscolhaDoAprendizado::CriarCarta(const size_t indice) {
     campo->AddComponent<DrawCaixaComponent>(static_cast<int>(kPreviaLargura) + 8, static_cast<int>(kPreviaAltura) + 8,
                                             kMolduraDaPrevia, kFundoDaPrevia, 1, OrdemDaCarta(indice, kDaCartaAPrevia));
     carta.previa = campo->AddComponent<DrawLinhasComponent>(OrdemDaCarta(indice, kDaCartaAPrevia + 1));
+    carta.previa->DefinirBrilho(kBrilhoDaPrevia, kForcaDoBrilho);
     carta.canto = meio - Vector2(kPreviaLargura / 2.0f, kPreviaAltura / 2.0f);
     // Os rotulos andam com a previa, e nao com as pecas (DesenharPrevias).
     for (DrawTextComponent*& r : carta.rotulos) {

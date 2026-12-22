@@ -155,8 +155,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 
   Cada assunto mora no seu arquivo (era um `Aprendizados.cpp` só até o passo 10):
   `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo`, `Impulso` e `Sinais` (V10)
-  na raiz; em
-  `Poderes/`, as regras de cada matéria (`INF213.h`…) e as dos combos em campo;
+  na raiz; em `Poderes/`, as regras de cada matéria (`INF213.h`…) e as dos combos
+  em campo;
   em `Previas/`, a prévia da carta (`Previa.h`, a única parte que a escolha vê),
   os traços que as matérias dividem (`Desenho.h`) e a prévia de cada poder, no
   arquivo da matéria dele. `Aprendizados.h` junta tudo, para os testes; quem usa
@@ -727,8 +727,9 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 | V6 | **A recarga se vê.** Todo poder mostra quando vai agir de novo: o contador de Dúvidas, o mostrador do clock, a casa que enche — no aluno ou na grade do canto (S8). O aluno nunca é pego de surpresa por um poder dele. |
 | V7 | **A Dúvida continua reconhecível.** O poder a muda (larga, em grade, com uma sílaba ao lado), mas o `?` fica, e tudo o que o poder solta tem a cor do aluno: ele sempre sabe o que é dele. |
 | V8 | **Sem depender só da cor.** Tudo passa por `Pincel::Cor` (o modo daltônico) e, quando a cor diz alguma coisa (os grupos das k-médias), um símbolo diz também. |
-| V9 | **Feito de traço, ponto e texto**, como os golpes dos chefes e a prévia dos poderes (`Poder::Previa`). As figuras que já existem (a capivara do Salles, os agentes do Júlio) podem voltar; folha nova, quase nunca. Cada poder tem uma prévia animada para a carta (S4). Os símbolos saem da fonte Carlito, que tem `λ`, `ε`, `÷`, `×` e `°`; o resto é desenhado em traço. |
-| V10 | **Todo poder avisa do mesmo jeito.** Quando um age, sai do aluno uma onda com a forma da classe dele: a seta do tiro, as divisas do movimento, o escudo da defesa, os anéis do campo. Quando ele termina de recarregar, a mesma forma fecha no aluno. O combo e a conexão soltam três, maiores; a da conexão é dourada e reveza as formas das duas peças. O que age sem parar aparece só na primeira vez, até descansar 3 s. A Dúvida que um poder solta ou desvia leva um rastro curto e um anel; a do gatilho segue sem nada. As regras são de `Aprendizados::Sinais`, e o desenho, de `SinaisEmCampo`: poder novo já nasce com isso, sem código próprio. |
+| V9 | **Feito de traço, ponto e texto**, como os golpes dos chefes e a prévia dos poderes (`Poder::Previa`). As figuras que já existem (a capivara do Salles, os agentes do Júlio) podem voltar; folha nova, quase nunca. Cada poder tem uma prévia animada para a carta (S4). Os símbolos saem da fonte Carlito, que tem `λ`, `ε`, `÷`, `×` e `°`; o resto é desenhado em traço. Todo traço de poder brilha: em volta dele, uma luz da mesma cor, que some em 7 px e só soma ao que está embaixo, sem cobrir nada (V4) — na luta e na prévia da carta. |
+| V10 | **Todo poder avisa do mesmo jeito.** Quando um age, sai do aluno uma onda com a forma da classe dele: a seta do tiro, as divisas do movimento, o escudo da defesa, os anéis do campo. Quando ele termina de recarregar, a mesma forma fecha no aluno. O combo e a conexão soltam três, maiores; a da conexão é dourada e reveza as formas das duas peças. O que age sem parar aparece só na primeira vez, até descansar 3 s. A Dúvida que um poder solta ou desvia leva um rastro curto e um anel; a do gatilho segue sem nada. O aluno que um poder deixa mais rápido solta riscos para trás enquanto anda. As regras são de `Aprendizados::Sinais`, e o desenho, de `SinaisEmCampo`: poder novo já nasce com isso, sem código próprio. |
+| V11 | **Onde o poder agiu, um clarão.** O tiro que some, o par que se choca, a saída e a chegada de um salto: um anel que abre e uma luz que apaga em meio segundo (`Clarao`, no `Campo`), por baixo dos tiros (V4). O traço que se lê no meio da luta é grosso (`Grossa`, `Tracejado`, `PontaDeSeta`, `Xis`). O que fica na borda do campo é desenhado dentro da moldura (`Campo::DentroDaMoldura`), que cobre o fim dele. |
 
 ### 5.2 Os cinco poderes de cada matéria
 
