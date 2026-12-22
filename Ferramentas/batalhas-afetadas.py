@@ -106,7 +106,7 @@ SEMESTRE = [
      'as fases extras de um professor: so entram na luta se a prova do semestre as pede (IBossFactory)'),
 ]
 SEMESTRE_TELAS = [
-    (r'^Source/Scenes/(TelaDoSemestre|EscolhaDoAprendizado)\.(cpp|h)$',
+    (r'^Source/Scenes/(TelaDoSemestre|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
      'as telas entre as provas: so o Game as abre, e so no semestre'),
     (r'^Source/Interface/QuadroDoSemestre\.(cpp|h)$', 'o quadro da luta do semestre'),
     (r'^Source/Scenes/Battle/GradeDoSemestre\.(cpp|h)$',
@@ -116,7 +116,7 @@ SEMESTRE_TELAS = [
     (r'^Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent\.(cpp|h)$',
      'a trilha da faixa do modo na tela de dificuldade, que so a cria com Game::SemestreLiberado()'),
     (r'^Source/Components/DrawComponents/(DrawSimboloDaClasseComponent|SimboloDaClasse)\.(cpp|h)$',
-     'o simbolo da classe na carta do aprendizado: so a EscolhaDoAprendizado o desenha'),
+     'o simbolo da classe na carta do aprendizado: so a MesaDeCartas o desenha'),
 ]
 # Quem fora do semestre o usa, e por que isso nao o faz rodar fora dele. Um arquivo novo aqui pede
 # a mesma conferencia: toda chamada ao semestre guardada por EmSemestre(), mAprendizados ou parecido.

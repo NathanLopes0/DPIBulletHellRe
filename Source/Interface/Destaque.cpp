@@ -102,4 +102,20 @@ namespace Destaque {
         const float aberta = 1.0f - (1.0f - u) * (1.0f - u);   // sai rapido, e freia
         return {kAlcanceDaOnda * aberta, 1.0f - u};
     }
+
+    std::vector<NaFila> Fila(const std::vector<float>& focos, const float largura) {
+        std::vector<NaFila> fila;
+        float total = -kVaoDaFila;   // um vao a menos que as cartas
+        for (const float foco : focos) {
+            fila.push_back({0.0f, kEncolhida + (1.0f - kEncolhida) * Suave(foco)});
+            total += largura * fila.back().escala + kVaoDaFila;
+        }
+        float esquerda = -total / 2.0f;
+        for (NaFila& carta : fila) {
+            const float dela = largura * carta.escala;
+            carta.x = esquerda + dela / 2.0f;
+            esquerda += dela + kVaoDaFila;
+        }
+        return fila;
+    }
 }

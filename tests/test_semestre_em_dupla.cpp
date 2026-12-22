@@ -20,6 +20,7 @@
 #include "../Source/Curso/Aprendizados/Poderes/INF451.h"
 #include "../Source/Curso/Aprendizados/Ritmo.h"
 #include "../Source/Curso/Semestre.h"
+#include "../Source/Interface/QuadroDoSemestre.h"
 #include "../Source/Regras/Variacao.h"
 
 namespace {
@@ -187,4 +188,21 @@ TEST_CASE("Semestre em dupla: cada um tem o sorteio de cartas dele, e o do prime
         CHECK(caderno(1).front() == cartas.front());
     }
     CHECK(diferentes >= 18);
+}
+
+TEST_CASE("Semestre em dupla: as linhas das telas dizem de quem e cada caderno") {
+    Aprendizados::Caderno deUm, deDois;
+    deDois.Aprender(Id::Guardrails);
+    deDois.Aprender(Id::Redirecionado);
+    const Semestre::Andamento a(Provas(3), std::vector<Aprendizados::Caderno>{deUm, deDois});
+    CHECK(QuadroDoSemestre::Caderno(a, 0) == "J1: nenhum aprendizado ainda.");
+    CHECK(QuadroDoSemestre::Caderno(a, 1) == "J2: guardrails, 301.");
+    // Em meia tela a conexao so diz o nome: as duas pecas ja estao na linha de cima.
+    CHECK(QuadroDoSemestre::Conexoes(a, 0).empty());
+    CHECK(QuadroDoSemestre::Conexoes(a, 1) == "Conexão: desvio 301.");
+
+    // Sozinho, as linhas sao as de sempre.
+    const Semestre::Andamento so(Provas(3), deDois);
+    CHECK(QuadroDoSemestre::Caderno(so, 0) == QuadroDoSemestre::Caderno(deDois));
+    CHECK(QuadroDoSemestre::Conexoes(so, 0) == "Conexão: desvio 301 (301 + guardrails).");
 }
