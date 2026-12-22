@@ -1341,6 +1341,7 @@ sorteio do que varia de um disparo para o outro sai da semente, como em toda fas
 |---|---|---|
 | INF 310 (Vitor) | *Monitores: `wait()` e `notify()`* | as threads saem em anel e dormem no meio do campo; quem as acorda é o professor, e cada uma acorda mirada no aluno. Nos primeiros 10 s ele acorda duas de cada vez, uma de cada lado do anel (`notify`); nos outros 10, o anel inteiro de uma vez (`notifyAll`), com o seguinte já indo dormir. Um leque de dados cai por cima, para não bastar andar para o lado |
 | INF 420 (Júlio) | *Beam search: a árvore de tokens* | a frase "o mo de lo" desce por um tronco que se abre em dois, quatro, oito e dezesseis galhos (a família `ArvoreDeBusca`, que estava sem uso em `formas.json`), e o aluno escolhe a fresta entre duas folhas. Na segunda metade, a poda: em cada árvore dois galhos inteiros somem no meio da descida, e a seguinte já espera na raiz |
+| INF 340 (Luizinho) | *Coleta de lixo · colligere, recolher* | a cada 2 s o coletor varre o campo de um lado ao outro, com os zeros esperando na borda antes. Só uma das três faixas de baixo fica livre, e ela muda a cada volta; os ponteiros nulos caem mirados |
 
 ## 6. Os grupos, pela linha de base
 
