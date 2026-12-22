@@ -1346,6 +1346,7 @@ sorteio do que varia de um disparo para o outro sai da semente, como em toda fas
 | INF 332 (Arroyo) | *Grafos: largura e profundidade* | oito vértices param no alto do campo, e na busca em largura ele os visita camada por camada: cada visitado atira no aluno. Na busca em profundidade ele desce por um caminho só até o fundo, com a profundidade escrita em cada tiro, e do fundo o caminho todo volta para cima |
 | INF 331 (Vladimir) | *A hierarquia de Chomsky* | cada etapa atira uma cadeia da sua classe de linguagem: a regular alterna "a" e "b"; a livre de contexto solta tantos "a" quantos "b" numa varredura só; a irrestrita junta anéis e varreduras. O "a" segue reto, o "b" persegue, e o intercâmbio os troca, como nas outras fases dele |
 | INF 321 (Lucas) | *@media: a tela encolhe* | as media queries fecham o campo: no desktop caem regras de CSS só nas beiradas, no tablet sobra a metade do meio, e no celular uma faixa de 300 px. Dentro dela vêm os leques de tags e as promessas miradas |
+| INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com dois zeros por onde passar, e a seguinte é a mesma, deslocada duas casas: para a esquerda até a borda, e de volta. O aluno anda com a brecha, e os LEDs mirados o tiram dela |
 
 ## 6. Os grupos, pela linha de base
 
