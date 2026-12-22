@@ -161,6 +161,11 @@ bool Liberado(const Materias::Lista& materias, const Progresso& progresso) {
     return false;
 }
 
+bool Liberado(const Materias::Lista& materias, const std::vector<const Progresso*>& daDupla) {
+    return std::any_of(daDupla.begin(), daDupla.end(),
+                       [&](const Progresso* p) { return p && Liberado(materias, *p); });
+}
+
 Cursor Mover(Cursor c, const int lado, const int altura) {
     if (altura != 0) c.noSemestre = altura > 0;
     else if (!c.noSemestre) c.nivel = Dificuldade::Mover(c.nivel, lado);
@@ -231,8 +236,10 @@ std::uint32_t SementeDaProva(const std::uint32_t semente, const int etapa) {
     return Variacao::Misturar(semente, Variacao::Rotulo("semestre, prova " + std::to_string(etapa)));
 }
 
-std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa) {
-    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa)));
+std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa, const std::size_t quem) {
+    // O primeiro aluno fica com o rotulo de quem joga sozinho: o sorteio dele nao muda.
+    const std::string dele = quem > 0 ? ", aluno " + std::to_string(quem + 1) : "";
+    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa) + dele));
 }
 
 int CartaDoPiloto(const int etapa, const int cartas) {
@@ -254,13 +261,13 @@ int CartaDoMontador(const Aprendizados::Caderno& caderno, const std::vector<Apre
 }
 
 Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, const int aprovadas,
-                                      const std::uint32_t semente, const Escolha escolha) {
+                                      const std::uint32_t semente, const Escolha escolha, const std::size_t quem) {
     Aprendizados::Caderno caderno;
     const int escolhas = std::min(aprovadas, static_cast<int>(codigos.size()) - 1);
     for (int k = 0; k < escolhas; ++k) {
         // As mesmas cartas sorteadas da tela (Game::CartasDoSemestre), e a de quem escolhe.
         const std::vector<Aprendizados::Id> cartas =
-            Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k));
+            Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k, quem));
         const int qual = escolha == Escolha::Montador ? CartaDoMontador(caderno, cartas)
                                                       : CartaDoPiloto(k, static_cast<int>(cartas.size()));
         if (qual >= 0) Aprendizados::Combos::Aprender(caderno, cartas[static_cast<size_t>(qual)]);
@@ -269,7 +276,13 @@ Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, c
 }
 
 Andamento::Andamento(std::vector<Prova> provas, Aprendizados::Caderno caderno)
-    : mProvas(std::move(provas)), mCaderno(std::move(caderno)) {}
+    : Andamento(std::move(provas), std::vector<Aprendizados::Caderno>{std::move(caderno)}) {}
+
+Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Caderno> cadernos)
+    : mProvas(std::move(provas)), mCadernos(std::move(cadernos)) {
+    if (mCadernos.empty()) mCadernos.emplace_back();
+    mEscolhas.assign(mCadernos.size(), 0);
+}
 
 const Prova* Andamento::Atual() const {
     return Acabou() ? nullptr : &mProvas[mNotas.size()];
@@ -307,22 +320,29 @@ float Andamento::CR() const {
 }
 
 bool Andamento::EscolhaPendente() const {
-    return !Acabou() && mEscolhas < Aprovadas();
+    for (std::size_t quem = 0; quem < Alunos(); ++quem) {
+        if (EscolhaPendente(quem)) return true;
+    }
+    return false;
+}
+
+bool Andamento::EscolhaPendente(const std::size_t quem) const {
+    return quem < Alunos() && !Acabou() && mEscolhas[quem] < Aprovadas();
 }
 
 const Prova* Andamento::ProvaDaEscolha() const {
     return EscolhaPendente() ? &mProvas[mNotas.size() - 1] : nullptr;
 }
 
-void Andamento::Escolher(const Aprendizados::Id id) {
-    if (!EscolhaPendente()) return;
+void Andamento::Escolher(const Aprendizados::Id id, const std::size_t quem) {
+    if (!EscolhaPendente(quem)) return;
     // A carta que fecha a classe traz o combo junto (S12).
-    Aprendizados::Combos::Aprender(mCaderno, id);
-    ++mEscolhas;
+    Aprendizados::Combos::Aprender(mCadernos[quem], id);
+    ++mEscolhas[quem];
 }
 
-void Andamento::PularEscolha() {
-    if (EscolhaPendente()) ++mEscolhas;
+void Andamento::PularEscolha(const std::size_t quem) {
+    if (EscolhaPendente(quem)) ++mEscolhas[quem];
 }
 
 }

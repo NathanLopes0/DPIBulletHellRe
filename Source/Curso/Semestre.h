@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -23,6 +24,8 @@ namespace Semestre {
     /// O modo abre para quem ja passou numa materia secreta (a INF 216), sozinho ou em dupla, em
     /// qualquer nivel (D1): e o recorde que conta, e nao a ultima nota.
     bool Liberado(const Materias::Lista& materias, const Progresso& progresso);
+    /// Na dupla (S11), basta um dos dois: quem ja abriu o modo o mostra a um amigo.
+    bool Liberado(const Materias::Lista& materias, const std::vector<const Progresso*>& daDupla);
 
     /// O cursor da tela de dificuldade: um dos dois niveis, lado a lado, ou o semestre, na faixa
     /// embaixo deles.
@@ -94,8 +97,9 @@ namespace Semestre {
     /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta.
     std::uint32_t SementeDaProva(std::uint32_t semente, int etapa);
     /// A semente do sorteio das cartas da escolha depois da prova 'etapa' (0 a 4) do semestre
-    /// 'semente' (Aprendizados::Cartas, D14): o mesmo semestre, as mesmas cartas.
-    std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa);
+    /// 'semente' (Aprendizados::Cartas, D14): o mesmo semestre, as mesmas cartas. Na dupla, cada aluno
+    /// tem o sorteio dele ('quem', 0 ou 1; S11): o do primeiro e o de quem joga sozinho.
+    std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa, std::size_t quem = 0);
 
     /// A regra fixa do piloto da simulacao (requisitos-semestre.md, S10): na escolha depois da prova
     /// 'etapa' (0, 1, 2...), o rodizio - a primeira das cartas sorteadas depois da 1a prova, a segunda
@@ -110,15 +114,20 @@ namespace Semestre {
     /// O caderno do piloto depois de passar nas 'aprovadas' primeiras provas do plano do semestre
     /// 'semente' ('codigos': o codigo da materia de cada prova, na ordem): as mesmas cartas sorteadas
     /// da tela, e a de quem escolhe. A carta que fecha uma classe traz o combo junto (S12). A ultima
-    /// prova nao deixa escolha.
+    /// prova nao deixa escolha. 'quem': o aluno da dupla, que tem as cartas dele (SementeDaEscolha).
     Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, int aprovadas, std::uint32_t semente,
-                                          Escolha escolha = Escolha::Rodizio);
+                                          Escolha escolha = Escolha::Rodizio, std::size_t quem = 0);
 
-    /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno.
+    /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno. Na dupla
+    /// (S11), as provas e as notas sao dos dois, e cada um tem o caderno e a escolha dele.
     class Andamento {
     public:
         /// 'caderno': o que o aluno ja sabe ao comecar - vazio, menos na simulacao (--aprendizados).
         explicit Andamento(std::vector<Prova> provas, Aprendizados::Caderno caderno = {});
+        /// Um caderno por aluno, na ordem das sessoes. Vazio vale por um aluno so, sem nada.
+        Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Caderno> cadernos);
+
+        [[nodiscard]] std::size_t Alunos() const { return mCadernos.size(); }
 
         [[nodiscard]] const std::vector<Prova>& Provas() const { return mProvas; }
         /// A prova da vez, ou nula se o semestre acabou.
@@ -146,27 +155,31 @@ namespace Semestre {
 
         // ---- Os aprendizados (Aprendizados/Caderno.h) ----
 
-        /// O que o aluno aprendeu no semestre, na ordem.
-        [[nodiscard]] const Aprendizados::Caderno& Caderno() const { return mCaderno; }
+        /// O que o aluno 'quem' aprendeu no semestre, na ordem.
+        [[nodiscard]] const Aprendizados::Caderno& Caderno(const std::size_t quem = 0) const { return mCadernos[quem]; }
         /// Se ha uma escolha de aprendizado por fazer: uma por prova aprovada, com o semestre ainda
         /// andando - a ultima prova nao tem mais para onde levar o que se aprendeu (D8).
+        /// Na dupla, enquanto um dos dois nao escolheu.
         [[nodiscard]] bool EscolhaPendente() const;
+        /// A de um aluno so.
+        [[nodiscard]] bool EscolhaPendente(std::size_t quem) const;
         /// A prova que deu a escolha pendente (a ultima feita), ou nula sem escolha pendente.
         [[nodiscard]] const Prova* ProvaDaEscolha() const;
-        /// O aluno escolheu 'id' na escolha pendente: ele o aprende - e, se ela fecha a classe, o combo
-        /// junto (S12). Sem escolha pendente, nada muda.
-        void Escolher(Aprendizados::Id id);
+        /// O aluno 'quem' escolheu 'id' na escolha pendente dele: ele o aprende - e, se ela fecha a classe,
+        /// o combo junto (S12). Sem escolha pendente, nada muda.
+        void Escolher(Aprendizados::Id id, std::size_t quem = 0);
         /// A escolha pendente nao tinha carta (a materia ainda nao tem aprendizado, ou o aluno ja tem
         /// todos os dela): passa sem nada.
-        void PularEscolha();
+        void PularEscolha(std::size_t quem = 0);
 
     private:
         std::vector<Prova> mProvas;
         std::vector<float> mNotas;
         bool mReprovou = false;
         bool mTrancado = false;
-        Aprendizados::Caderno mCaderno;
-        /// As escolhas feitas ou puladas: uma por prova aprovada.
-        int mEscolhas = 0;
+        /// Um por aluno, nunca vazio.
+        std::vector<Aprendizados::Caderno> mCadernos;
+        /// As escolhas que cada aluno fez ou pulou: uma por prova aprovada.
+        std::vector<int> mEscolhas;
     };
 }
