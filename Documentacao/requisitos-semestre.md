@@ -752,6 +752,20 @@ semestre), a `Ficha` ganhou uma chave opcional (a versão segue 13) e o registro
 das tentativas passou a coluna `aprendizados` da prova para o aluno, sem mudar o
 formato. A linha de base tradicional tem de seguir idêntica.
 
+**A primeira medida**, com o piloto `segue` e o caderno do piloto (nota e acertos
+sofridos; em dupla, os dos dois somados):
+
+| Luta | Matéria | Sozinho | Em dupla |
+|---|---|---|---|
+| semente 1, etapa 2 | INF 332, Difícil | 81,8 · 17 | 84,1 · 16 |
+| semente 7, etapa 3 | INF 250, Difícil, agravante 1 e uma fase extra | 67,1 · 34 | 79,5 · 43 |
+| semente 1, etapa 5 | INF 425, Difícil, agravante 2 e duas fases extras | 0,0! · 39 | 77,2 · 86 |
+| semente 7, etapa 6 | INF 429, Difícil, agravante 3 e duas fases extras | 0,0! · 18 | 74,3 · 58 |
+
+Os dois pilotos juntos passam onde um sozinho reprova, como nas optativas do jogo
+de sempre (INF 429 no Difícil: 0,0 sozinho e 70,2 em dupla). Não é garantia: no
+semestre inteiro da semente 1, a dupla zerou na etapa 3 (INF 321).
+
 **O que espera o Nathan**: as duas propostas (D1 e D12) e a gravação das quatro
 lutas em dupla (`d1_e2`, `d7_e3`, `d1_e5` e `d7_e6`), que saem como *sem gravada*
 até a próxima vez que a linha de base do semestre for regravada.
