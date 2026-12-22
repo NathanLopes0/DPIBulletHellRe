@@ -19,6 +19,7 @@ class Font;
 class Actor;
 class DrawCaixaComponent;
 class DrawCartaoComponent;
+class DrawFaiscasComponent;
 class DrawTextComponent;
 class DrawTrilhaDoSemestreComponent;
 
@@ -76,6 +77,8 @@ private:
     std::vector<DrawTextComponent*> mNumeros;
     std::vector<bool> mNumerosAcesos;
     DrawCaixaComponent* mVeu = nullptr;
+    /// Em volta da faixa, enquanto o modo e novidade para o aluno.
+    DrawFaiscasComponent* mFaiscas = nullptr;
 
     /// As bordas, para uma acao por toque. Comecam em true: o botao 1 que confirmou a matricula nao
     /// confirma a dificuldade junto.

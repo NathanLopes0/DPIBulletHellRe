@@ -26,8 +26,6 @@ public:
     void SetTempo(const float t) { mTempo = t; }
     /// O foco da faixa (0 a 1): sem ele, a trilha fica mais apagada, e nao disputa com os cartoes.
     void SetFoco(const float foco) { mFoco = foco; }
-    /// As faiscas em volta da faixa, enquanto o modo e novidade para o aluno.
-    void SetNovidade(const bool novidade) { mNovidade = novidade; }
 
     /// Onde fica o meio da miniatura 'k' de 'quantas', a partir do meio da faixa: o numero da prova
     /// vai nela.
@@ -37,12 +35,10 @@ private:
     void DesenharReflexo(SDL_Renderer* r, int x, int y) const;
     void DesenharProvas(SDL_Renderer* r, const Vector2& meio) const;
     void DesenharCapelo(SDL_Renderer* r, const Vector2& onde, float aceso) const;
-    void DesenharFaiscas(SDL_Renderer* r, int x, int y) const;
 
     std::vector<Dificuldade::Nivel> mNiveis;
     int mLargura;
     int mAltura;
     float mTempo = 0.0f;
     float mFoco = 0.0f;
-    bool mNovidade = false;
 };
