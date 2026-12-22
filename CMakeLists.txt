@@ -216,6 +216,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Alvos.h
         Source/Curso/Aprendizados/Impulso.cpp
         Source/Curso/Aprendizados/Impulso.h
+        Source/Curso/Aprendizados/Sinais.cpp
+        Source/Curso/Aprendizados/Sinais.h
         Source/Curso/Aprendizados/Poderes/INF213.cpp
         Source/Curso/Aprendizados/Poderes/INF213.h
         Source/Curso/Aprendizados/Poderes/INF220.cpp
@@ -407,6 +409,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Campo.h
+        Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overclock.cpp
         Source/Scenes/Battle/PoderesDoAluno/Agentes.cpp
@@ -957,6 +961,7 @@ add_executable(dpi_tests
         tests/test_semestre.cpp
         tests/test_agravantes.cpp
         tests/test_aprendizados.cpp
+        tests/test_sinais_dos_poderes.cpp
         tests/test_alvos.cpp
         tests/test_conexoes.cpp
         tests/test_mencoes.cpp
@@ -1063,6 +1068,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Alvos.cpp
         Source/Curso/Aprendizados/Ritmo.cpp
         Source/Curso/Aprendizados/Impulso.cpp
+        Source/Curso/Aprendizados/Sinais.cpp
         Source/Curso/Aprendizados/Poderes/INF213.cpp
         Source/Curso/Aprendizados/Poderes/INF220.cpp
         Source/Curso/Aprendizados/Poderes/INF250.cpp

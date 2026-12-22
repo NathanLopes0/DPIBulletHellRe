@@ -17,6 +17,7 @@ class Player;
 namespace PoderesDoAluno {
     class Campo;
     class Poder;
+    class SinaisEmCampo;
 }
 
 /// O que o aluno aprendeu no semestre, valendo na luta (requisitos-semestre.md, S3). E um ouvinte da
@@ -56,4 +57,6 @@ private:
     /// Uma por conexao que o caderno fecha (Aprendizados::Conexoes), na ordem da lista: agem depois dos
     /// poderes, com o que eles avisaram no quadro, e nao tem barra na grade.
     std::vector<std::unique_ptr<PoderesDoAluno::Poder>> mConexoes;
+    /// O que todos mostram igual: a onda de quem agiu ou ficou pronto, e o rastro das Duvidas mudadas.
+    std::unique_ptr<PoderesDoAluno::SinaisEmCampo> mSinais;
 };

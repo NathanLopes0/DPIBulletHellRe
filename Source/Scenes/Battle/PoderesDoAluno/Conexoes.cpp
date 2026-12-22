@@ -19,8 +19,6 @@ namespace {
 
     namespace C = Aprendizados::Conexoes;
 
-    /// O dourado das conexoes: o mesmo da etiqueta na carta, para o aluno ligar uma coisa a outra.
-    constexpr SDL_Color kDourado{255, 214, 0, 255};
     /// O nome da conexao aparece em cima do aluno logo que a luta comeca (s de luta).
     constexpr float kAnuncioEm = 0.6f;
 
@@ -45,7 +43,7 @@ namespace {
                 mAnunciada = true;
                 // Uma linha por conexao, para duas nao se cobrirem.
                 const float linha = 22.0f * static_cast<float>(mId);
-                mAnuncio.Bater("conexão: " + C::Da(mId).nome, campo.Centro() + Vector2(0.0f, -92.0f - linha), kDourado);
+                mAnuncio.Bater("conexão: " + C::Da(mId).nome, campo.Centro() + Vector2(0.0f, -92.0f - linha), kDouradoDaConexao);
             }
             Ler(campo, deltaTime);
         }
@@ -77,7 +75,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Seta& s : mSetas) {
                 const float alfa = std::clamp(1.0f - s.idade / kVidaDaSeta, 0.0f, 1.0f);
-                const SDL_Color cor = ComAlfa(kDourado, alfa);
+                const SDL_Color cor = ComAlfa(kDouradoDaConexao, alfa);
                 const Vector2 ponta = s.onde + s.rumo * kSeta;
                 const Vector2 lado(-s.rumo.y, s.rumo.x);
                 l.Acrescentar(s.onde, ponta, cor);
@@ -102,7 +100,7 @@ namespace {
                 campo.aluno.DispararExtra(a.onde, rumo);
                 mSetas.push_back({a.onde, rumo, 0.0f});
                 // Ao lado da seta: em cima dela ficam o "bloqueado" da grade e o carimbo do automato.
-                mCarimbo.Bater("301", a.onde + rumo * (0.5f * kSeta) + Vector2(-rumo.y, rumo.x) * 30.0f, kDourado);
+                mCarimbo.Bater("301", a.onde + rumo * (0.5f * kSeta) + Vector2(-rumo.y, rumo.x) * 30.0f, kDouradoDaConexao);
                 Agiu();
             }
         }
@@ -132,7 +130,7 @@ namespace {
             const Vector2 base = campo.Centro() + Vector2(-38.0f, 10.0f);
             for (int k = 0; k < mDados; ++k) {
                 const Vector2 p = base + Vector2(0.0f, -12.0f * static_cast<float>(k));
-                Retangulo(l, p - Vector2(3.0f, 3.0f), p + Vector2(3.0f, 3.0f), kDourado);
+                Retangulo(l, p - Vector2(3.0f, 3.0f), p + Vector2(3.0f, 3.0f), kDouradoDaConexao);
             }
         }
 
@@ -148,7 +146,7 @@ namespace {
                     mProxima = Aprendizados::Retropropagacao::kEntreDuvidas *
                                static_cast<float>(Aprendizados::Retropropagacao::kDuvidas);
                     mCarimbo.Bater("+" + std::to_string(mDados) + " treino", campo.Centro() + Vector2(0.0f, -72.0f),
-                                   kDourado);
+                                   kDouradoDaConexao);
                     mDados = 0;
                     Agiu();
                 }

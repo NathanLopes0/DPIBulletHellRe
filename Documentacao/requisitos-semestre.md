@@ -154,7 +154,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   não no `Player`: ele é do semestre, e a batalha o recebe pronto.
 
   Cada assunto mora no seu arquivo (era um `Aprendizados.cpp` só até o passo 10):
-  `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo` e `Impulso` na raiz; em
+  `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo`, `Impulso` e `Sinais` (V10)
+  na raiz; em
   `Poderes/`, as regras de cada matéria (`INF213.h`…) e as dos combos em campo;
   em `Previas/`, a prévia da carta (`Previa.h`, a única parte que a escolha vê),
   os traços que as matérias dividem (`Desenho.h`) e a prévia de cada poder, no
@@ -727,6 +728,7 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 | V7 | **A Dúvida continua reconhecível.** O poder a muda (larga, em grade, com uma sílaba ao lado), mas o `?` fica, e tudo o que o poder solta tem a cor do aluno: ele sempre sabe o que é dele. |
 | V8 | **Sem depender só da cor.** Tudo passa por `Pincel::Cor` (o modo daltônico) e, quando a cor diz alguma coisa (os grupos das k-médias), um símbolo diz também. |
 | V9 | **Feito de traço, ponto e texto**, como os golpes dos chefes e a prévia dos poderes (`Poder::Previa`). As figuras que já existem (a capivara do Salles, os agentes do Júlio) podem voltar; folha nova, quase nunca. Cada poder tem uma prévia animada para a carta (S4). Os símbolos saem da fonte Carlito, que tem `λ`, `ε`, `÷`, `×` e `°`; o resto é desenhado em traço. |
+| V10 | **Todo poder avisa do mesmo jeito.** Quando um age, sai do aluno uma onda com a forma da classe dele: a seta do tiro, as divisas do movimento, o escudo da defesa, os anéis do campo. Quando ele termina de recarregar, a mesma forma fecha no aluno. O combo e a conexão soltam três, maiores; a da conexão é dourada e reveza as formas das duas peças. O que age sem parar aparece só na primeira vez, até descansar 3 s. A Dúvida que um poder solta ou desvia leva um rastro curto e um anel; a do gatilho segue sem nada. As regras são de `Aprendizados::Sinais`, e o desenho, de `SinaisEmCampo`: poder novo já nasce com isso, sem código próprio. |
 
 ### 5.2 Os cinco poderes de cada matéria
 
