@@ -1,0 +1,86 @@
+{
+  // As fases extras do Julio no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra - a busca em feixe (beam search) | gesto: a arvore. Em vez de um token por vez, o
+  // modelo segue todas as continuacoes juntas: a frase desce por um tronco so, que se abre em dois,
+  // quatro, oito e dezesseis galhos (a familia ArvoreDeBusca, de formas.json), e em cada galho vem
+  // "o mo de lo". O aluno escolhe a fresta entre duas folhas e fica nela ate a frase acabar, com um
+  // token mirado para tira-lo de la. Na segunda metade ele poda: em cada arvore, dois galhos inteiros
+  // somem no meio da descida, e a seguinte ja espera na raiz.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Beam search: a árvore de tokens",
+    "etapas": [
+      { "nome": "Feixe", "duracao": 10, "anuncio": "beam search: todos os caminhos juntos" },
+      { "nome": "Poda",  "duracao": 10, "anuncio": "poda: só os melhores continuam" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 115 },
+    "ataques": [
+      { "etapa": "Feixe", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 320, "angulo": 0, "intervalo": 0, "cooldown": 2.5, "fio": 4,
+        "regras": [
+          { "animacao": "o", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 320, "atraso": 0.05 } }
+        ] },
+      { "etapa": "Feixe", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 320, "angulo": 0, "intervalo": 0, "cooldown": 2.5,
+        "regras": [
+          { "animacao": "mo", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 320, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 0.14 } }
+        ] },
+      { "etapa": "Feixe", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 320, "angulo": 0, "intervalo": 0, "cooldown": 2.5,
+        "regras": [
+          { "animacao": "de", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 320, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 0.28 } }
+        ] },
+      { "etapa": "Feixe", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 320, "angulo": 0, "intervalo": 0, "cooldown": 2.5,
+        "regras": [
+          { "animacao": "lo", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 320, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 0.42 } }
+        ] },
+      { "etapa": "Feixe", "estrategia": "TokenAttack", "projetil": "Token",
+        "projeteis": 4, "velocidade": 330, "intervalo": 0.08, "cooldown": 1.8, "variar": { "cadencia": 0.2 },
+        "tokens": { "temperatura": 0, "frase": ["te", "pre", "diz", "e"] } },
+
+      { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8, "fio": 4,
+        "regras": [
+          { "animacao": "te", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05 } },
+          { "indices": [4, 5, 6, 7, 12, 13], "modifiers": [ { "tipo": "Promessa", "atraso": 1.0, "resolve": 0, "velocidade": 350 } ] }
+        ] },
+      { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
+        "regras": [
+          { "animacao": "pre", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 0.14 } },
+          { "indices": [4, 5, 6, 7, 12, 13], "modifiers": [ { "tipo": "Promessa", "atraso": 1.14, "resolve": 0, "velocidade": 350 } ] }
+        ] },
+      { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
+        "regras": [
+          { "animacao": "diz", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 0.28 } },
+          { "indices": [4, 5, 6, 7, 12, 13], "modifiers": [ { "tipo": "Promessa", "atraso": 1.28, "resolve": 0, "velocidade": 350 } ] }
+        ] },
+      { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
+        "regras": [
+          { "animacao": "te", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 1.4 } },
+          { "indices": [2, 3, 8, 9, 10, 11], "modifiers": [ { "tipo": "Promessa", "atraso": 2.4, "resolve": 0, "velocidade": 350 } ] }
+        ] },
+      { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
+        "regras": [
+          { "animacao": "pre", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 1.54 } },
+          { "indices": [2, 3, 8, 9, 10, 11], "modifiers": [ { "tipo": "Promessa", "atraso": 2.54, "resolve": 0, "velocidade": 350 } ] }
+        ] },
+      { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
+        "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8,
+        "regras": [
+          { "animacao": "diz", "motion": { "tipo": "Path", "formaPorIndice": "ArvoreDeBusca", "velocidade": 350, "atraso": 0.05, "pararNoPonto": 0, "pararPor": 1.68 } },
+          { "indices": [2, 3, 8, 9, 10, 11], "modifiers": [ { "tipo": "Promessa", "atraso": 2.68, "resolve": 0, "velocidade": 350 } ] }
+        ] },
+      { "etapa": "Poda", "estrategia": "TokenAttack", "projetil": "Token",
+        "projeteis": 5, "velocidade": 370, "intervalo": 0.08, "cooldown": 1.7, "variar": { "cadencia": 0.2 },
+        "tokens": { "temperatura": 0, "frase": ["o", "mo", "de", "lo", "e"] } }
+    ]
+  }
+}
