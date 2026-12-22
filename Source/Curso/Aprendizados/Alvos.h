@@ -1,0 +1,25 @@
+//
+// Em quais projeteis do professor os poderes do aluno mexem, e quais so sao perigo.
+//
+
+#pragma once
+
+namespace Aprendizados::Alvos {
+
+    /// O que um projetil do professor e, para os poderes do aluno (os nomes de BossProjectile).
+    struct Marcas {
+        bool emPosto = false;   ///< parado num posto de onde o chefe atira
+        bool enfeite = false;
+        bool abrigo = false;
+        bool falso = false;     ///< da alucinacao
+        bool cenario = false;   ///< pedaco de uma coisa que o chefe repoe a cada quadro (a <div> do Lucas)
+    };
+
+    /// Um tiro de verdade no campo, solto ou pedaco do cenario: o que os poderes que fogem do perigo
+    /// (a troca de contexto, o cache, o despacho, o nao-determinismo) tem de ver.
+    bool Perigo(const Marcas& m);
+
+    /// Um tiro solto: o que os poderes contam, apagam e desviam. O pedaco do cenario nao e: apagado, o
+    /// chefe o repoe no quadro seguinte, e ele gastaria a vez e a cota dos poderes.
+    bool Solto(const Marcas& m);
+}

@@ -165,7 +165,11 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   ar, que ele vira a cada quadro, no molde do Ferreira, e `Battle::AlunoAcertado`,
   que pergunta antes de tirar a nota (o *snapshot* desfaz o acerto ali) — e um
   novo: o tiro falso (`BossProjectile::DefinirFalso`), que não acerta nem raspa
-  o aluno, e que o piloto não desvia (o da alucinação). Fora do semestre nada
+  o aluno, e que o piloto não desvia (o da alucinação). O pedaço de uma coisa
+  que o chefe repõe a cada quadro (`BossProjectile::DefinirCenario`: a `<div>`
+  do Lucas, a barra e a cobrinha do Ferreira, o sítio da Sabrina) machuca, mas
+  não é tiro solto: os poderes não o contam nem o apagam, e só os que fogem do
+  perigo o veem (`Campo::Perigos`, `Aprendizados/Alvos.h`). Fora do semestre nada
   muda: as batalhas da linha de base ficam idênticas.
 - Os efeitos são de traço, ponto e texto (V9), numa camada de linhas embaixo dos
   tiros e do aluno; os agentes são a figura dos agentes do Júlio (a folha dos

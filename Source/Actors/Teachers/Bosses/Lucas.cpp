@@ -343,7 +343,10 @@ void Lucas::PosicionarPecas(DivViva& d, const float agora) {
     }
     d.pecas.resize(onde.size(), nullptr);
     for (size_t i = 0; i < onde.size(); ++i) {
-        if (!d.pecas[i]) d.pecas[i] = Peca("peca", onde[i], "Vazia");
+        if (!d.pecas[i]) {
+            d.pecas[i] = Peca("peca", onde[i], "Vazia");
+            if (d.pecas[i]) d.pecas[i]->DefinirCenario(true);
+        }
         Prender(d.pecas[i], onde[i]);
     }
 }

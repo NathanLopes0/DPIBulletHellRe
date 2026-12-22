@@ -14,12 +14,19 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Curso/Aprendizados/Alvos.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/AudioSystem.h"
 #include "../../../Motor/Game.h"
+
+namespace {
+    Aprendizados::Alvos::Marcas MarcasDe(const BossProjectile& p) {
+        return {!p.Posto().empty(), p.Enfeite(), p.Abrigo(), p.Falso(), p.Cenario()};
+    }
+}
 
 namespace PoderesDoAluno {
 
@@ -51,11 +58,21 @@ namespace PoderesDoAluno {
         if (ProjectileManager* gerente = batalha.GerenteDeProjeteis()) {
             for (const auto& p : gerente->GetBossProjectiles()) {
                 if (!p || p->GetState() != ActorState::Active) continue;
-                if (!p->Posto().empty() || p->Enfeite() || p->Abrigo() || p->Falso()) continue;
-                soltos.push_back(p.get());
+                if (Aprendizados::Alvos::Solto(MarcasDe(*p))) soltos.push_back(p.get());
             }
         }
         return soltos;
+    }
+
+    std::vector<const BossProjectile*> Campo::Perigos() const {
+        std::vector<const BossProjectile*> perigos;
+        if (ProjectileManager* gerente = batalha.GerenteDeProjeteis()) {
+            for (const auto& p : gerente->GetBossProjectiles()) {
+                if (!p || p->GetState() != ActorState::Active) continue;
+                if (Aprendizados::Alvos::Perigo(MarcasDe(*p))) perigos.push_back(p.get());
+            }
+        }
+        return perigos;
     }
 
     Boss* Campo::ProfessorMaisPerto(const Vector2 onde) const {

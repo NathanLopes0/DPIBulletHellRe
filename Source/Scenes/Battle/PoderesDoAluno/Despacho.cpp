@@ -41,7 +41,7 @@ namespace {
             }
             if (!Pode(t, mUltima) || campo.aluno.Impulsionado()) return;
             std::vector<Vector2> tiros;
-            for (const BossProjectile* p : campo.TirosSoltos()) {
+            for (const BossProjectile* p : campo.Perigos()) {
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 tiros.push_back(colisor ? colisor->GetCenter() : p->GetPosition());
             }

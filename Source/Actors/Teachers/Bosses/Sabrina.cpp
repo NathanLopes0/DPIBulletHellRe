@@ -1144,7 +1144,10 @@ void Sabrina::AtualizarOEncaixe(const float deltaTime) {
     const auto contas = Sitio(centro, g.raioDoSitio, g.contasDoSitio, boca, g.abertura);
     mParede.resize(contas.size(), nullptr);
     for (size_t k = 0; k < contas.size(); ++k) {
-        if (!Vivo(mParede[k])) mParede[k] = Um(kGatilhoDoSitio, contas[k], "Sitio");
+        if (!Vivo(mParede[k])) {
+            mParede[k] = Um(kGatilhoDoSitio, contas[k], "Sitio");
+            if (mParede[k]) mParede[k]->DefinirCenario(true);
+        }
         Mover(mParede[k], contas[k], Vector2::Zero);
     }
     // Ocupado, o sitio fica seco: o dourado do ligante no lugar da agua.
