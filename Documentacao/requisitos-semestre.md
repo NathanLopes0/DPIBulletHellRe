@@ -1345,6 +1345,13 @@ sorteio do que varia de um disparo para o outro sai da semente, como em toda fas
 | Matéria | Fase | O que faz |
 |---|---|---|
 | INF 310 (Vitor) | *Monitores: `wait()` e `notify()`* | as threads saem em anel e dormem no meio do campo; quem as acorda é o professor, e cada uma acorda mirada no aluno. Nos primeiros 10 s ele acorda duas de cada vez, uma de cada lado do anel (`notify`); nos outros 10, o anel inteiro de uma vez (`notifyAll`), com o seguinte já indo dormir. Um leque de dados cai por cima, para não bastar andar para o lado |
+| INF 420 (Júlio) | *Beam search: a árvore de tokens* | a frase "o mo de lo" desce por um tronco que se abre em dois, quatro, oito e dezesseis galhos (a família `ArvoreDeBusca`, que estava sem uso em `formas.json`), e o aluno escolhe a fresta entre duas folhas. Na segunda metade, a poda: em cada árvore dois galhos inteiros somem no meio da descida, e a seguinte já espera na raiz |
+| INF 340 (Luizinho) | *Coleta de lixo · colligere, recolher* | a cada 2 s o coletor varre o campo de um lado ao outro, com os zeros esperando na borda antes. Só uma das três faixas de baixo fica livre, e ela muda a cada volta; os ponteiros nulos caem mirados |
+| INF 110 (André) | *Matrizes: `m[i][j]`* | o campo é uma matriz, e dois laços a percorrem: nos primeiros 10 s linha por linha, de cima para baixo; nos outros 10, coluna por coluna. O número da linha ou da coluna espera na borda, e o aluno passa para trás do índice que acabou de correr |
+| INF 332 (Arroyo) | *Grafos: largura e profundidade* | oito vértices param no alto do campo, e na busca em largura ele os visita camada por camada: cada visitado atira no aluno. Na busca em profundidade ele desce por um caminho só até o fundo, com a profundidade escrita em cada tiro, e do fundo o caminho todo volta para cima |
+| INF 331 (Vladimir) | *A hierarquia de Chomsky* | cada etapa atira uma cadeia da sua classe de linguagem: a regular alterna "a" e "b"; a livre de contexto solta tantos "a" quantos "b" numa varredura só; a irrestrita junta anéis e varreduras. O "a" segue reto, o "b" persegue, e o intercâmbio os troca, como nas outras fases dele |
+| INF 321 (Lucas) | *@media: a tela encolhe* | as media queries fecham o campo: no desktop caem regras de CSS só nas beiradas, no tablet sobra a metade do meio, e no celular uma faixa de 300 px. Dentro dela vêm os leques de tags e as promessas miradas |
+| INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com dois zeros por onde passar, e a seguinte é a mesma, deslocada duas casas: para a esquerda até a borda, e de volta. O aluno anda com a brecha, e os LEDs mirados o tiram dela |
 
 ## 6. Os grupos, pela linha de base
 

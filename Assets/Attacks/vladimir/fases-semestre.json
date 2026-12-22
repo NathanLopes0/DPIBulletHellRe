@@ -1,0 +1,46 @@
+{
+  // As fases extras do Vladimir no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra - a hierarquia de Chomsky | gesto: gerar. Cada etapa e uma classe de gramatica, e o que
+  // ele atira e uma cadeia dela. A regular nao conta nada: um "a", um "b", de novo. A livre de contexto
+  // conta: tantos "a" quantos "b", numa varredura so. A irrestrita junta tudo. As letras sao as de
+  // sempre - o "a" segue reto, o "b" persegue -, e o intercambio as troca em voo.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "A hierarquia de Chomsky",
+    "etapas": [
+      { "nome": "Tipo3", "duracao": 6.6, "anuncio": "tipo 3 · regular: (ab)*" },
+      { "nome": "Tipo2", "duracao": 6.7, "anuncio": "tipo 2 · livre de contexto: aⁿbⁿ" },
+      { "nome": "Tipo0", "duracao": 6.7, "anuncio": "tipo 0 · irrestrita" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 110 },
+    "intercambio": { "aCada": 8, "aviso": 1.5 },
+    "ataques": [
+      { "etapa": "Tipo3", "estrategia": "WaveAttack", "projetil": "Simbolo",
+        "projeteis": 11, "velocidade": 250, "angulo": 120, "intervalo": 0, "cooldown": 0.85, "variar": { "giro": 12 }, "fio": 3,
+        "regras": [
+          { "quando": "pares", "animacao": "A" },
+          { "quando": "impares", "animacao": "B", "motion": { "tipo": "Tracking", "atraso": 0.3, "forca": 1.4, "duracao": 1.6 } }
+        ] },
+
+      { "etapa": "Tipo2", "estrategia": "WaveAttack", "projetil": "Simbolo",
+        "projeteis": 16, "velocidade": 270, "angulo": 140, "intervalo": 0.05, "cooldown": 1.1, "variar": { "giro": 15 }, "fio": 3,
+        "regras": [
+          { "indices": [0, 1, 2, 3, 4, 5, 6, 7], "animacao": "A" },
+          { "indices": [8, 9, 10, 11, 12, 13, 14, 15], "animacao": "B", "motion": { "tipo": "Tracking", "atraso": 0.9, "forca": 1.4, "duracao": 1.2 } }
+        ] },
+
+      { "etapa": "Tipo0", "estrategia": "CircleSpreadAttack", "projetil": "Simbolo",
+        "projeteis": 18, "velocidade": 240, "cooldown": 1.2, "variar": { "giro": 10 }, "fio": 3,
+        "regras": [
+          { "quando": "pares", "animacao": "A" },
+          { "quando": "impares", "animacao": "B", "motion": { "tipo": "Tracking", "atraso": 0.3, "forca": 1.4, "duracao": 1.2 } }
+        ] },
+      { "etapa": "Tipo0", "estrategia": "WaveAttack", "projetil": "Simbolo",
+        "projeteis": 12, "velocidade": 300, "angulo": 120, "intervalo": 0.05, "cooldown": 1.4, "variar": { "giro": 20 },
+        "regras": [ { "animacao": "A" } ] }
+    ]
+  }
+}
