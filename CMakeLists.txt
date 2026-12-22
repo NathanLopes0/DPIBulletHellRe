@@ -385,6 +385,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/Agravantes/Vazamento.cpp
         Source/Scenes/Battle/Agravantes/Mutacao.cpp
         Source/Scenes/Battle/Agravantes/ScopeCreep.cpp
+        Source/Scenes/Battle/Agravantes/Recursao.cpp
+        Source/Scenes/Battle/Agravantes/Fita.cpp
+        Source/Scenes/Battle/Agravantes/PopUp.cpp
+        Source/Scenes/Battle/Agravantes/Barramento.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Campo.h

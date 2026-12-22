@@ -7,6 +7,7 @@
 #include "AgravanteEmCampo.h"
 
 #include <algorithm>
+#include <array>
 #include <unordered_map>
 #include <vector>
 
@@ -15,6 +16,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 
 namespace Agravantes {
@@ -26,6 +28,8 @@ namespace {
     /// O lugar da mutacao fica marcado por tanto (s), num anel deste raio (px).
     constexpr float kMarca = 0.5f;
     constexpr float kRaio = 16.0f;
+    /// A letra de cada filho, em rodizio.
+    constexpr std::array<const char*, 4> kBases{"A", "C", "G", "T"};
     /// Abaixo desta rapidez (px/s), o tiro conta como parado.
     constexpr float kAndando = 20.0f;
 
@@ -91,10 +95,12 @@ namespace {
                 case M::Tipo::Dividido:
                     // Os dois filhos nascem ja mudados: nao mudam de novo.
                     for (const float lado : {-1.0f, 1.0f}) {
-                        if (BossProjectile* filho = Lancar(campo.batalha, tiro.GetPosition(),
-                                                          M::Girar(v, lado * M::kAngulo), mContagem)) {
-                            mMudaram[filho] = filho->TempoDeVida();
-                        }
+                        const char* base = kBases[static_cast<std::size_t>(mContagem) % kBases.size()];
+                        BossProjectile* filho = Lancar(campo.batalha, tiro.GetPosition(),
+                                                       M::Girar(v, lado * M::kAngulo), mContagem, Id::Mutacao);
+                        if (!filho) continue;
+                        if (auto* anim = filho->GetComponent<DrawAnimatedComponent>()) anim->SetAnimation(base);
+                        mMudaram[filho] = filho->TempoDeVida();
                     }
                     tiro.Kill();
                     return;

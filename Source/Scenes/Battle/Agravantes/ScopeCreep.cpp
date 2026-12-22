@@ -77,7 +77,8 @@ namespace {
             const S::Rajada* repetir = mMemoria.DaVez(fase, mVez++);
             if (!repetir) return;
             for (const S::Tiro& t : *repetir) {
-                if (BossProjectile* novo = Lancar(campo.batalha, deOnde + t.deOnde, t.velocidade * S::kLento, mContagem)) {
+                if (BossProjectile* novo = Lancar(campo.batalha, deOnde + t.deOnde, t.velocidade * S::kLento, mContagem,
+                                                  Id::ScopeCreep)) {
                     mRepetidos.insert(novo);
                 }
             }

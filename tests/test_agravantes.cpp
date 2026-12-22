@@ -5,13 +5,16 @@
 #include "doctest.h"
 
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 #include "../Source/Curso/Agravantes/Agravantes.h"
 
 TEST_CASE("Agravantes: cada materia com o dela, os niveis e os derrubaveis") {
     CHECK(Agravantes::DaMateria("INF420") == Agravantes::Id::MapaDeCalor);
-    CHECK_FALSE(Agravantes::DaMateria("INF331").has_value());
+    // As duas primeiras faceis nunca sao a terceira prova, e nao tem o delas.
+    CHECK_FALSE(Agravantes::DaMateria("INF220").has_value());
+    CHECK_FALSE(Agravantes::DaMateria("INF213").has_value());
     CHECK_FALSE(Agravantes::DaMateria("").has_value());
     CHECK(Agravantes::Nivel(0) == 1);
     CHECK(Agravantes::Nivel(2) == 2);
@@ -260,4 +263,132 @@ TEST_CASE("Agravantes: o scope creep repete, nas fases seguintes, as rajadas das
     for (int k = 0; k < S::kGuardadas; ++k) memoria.Guardar(1, rajada(10.0f + static_cast<float>(k), 1));
     CHECK(memoria.Guardadas(1) == S::kGuardadas);
     CHECK(memoria.DaVez(2, 1)->front().deOnde.x == doctest::Approx(17.0f));
+}
+
+TEST_CASE("Agravantes: a recursao divide a chamada ate o caso base, em leque") {
+    namespace R = Agravantes::Recursao;
+    CHECK(Agravantes::DaMateria("INF332") == Agravantes::Id::Recursao);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(R::Periodo(n + 1) < R::Periodo(n));
+        CHECK(R::Rapidez(n + 1) > R::Rapidez(n));
+        CHECK(R::Profundidade(n + 1) >= R::Profundidade(n));
+    }
+    CHECK(R::Profundidade(3) > R::Profundidade(1));
+    for (int nivel = 1; nivel <= 3; ++nivel) {
+        CAPTURE(nivel);
+        // A chamada encolhe a cada divisao, e o caso base tem o tamanho de sempre.
+        for (int d = 0; d < R::Profundidade(nivel); ++d) CHECK(R::Tamanho(nivel, d + 1) < R::Tamanho(nivel, d));
+        CHECK(R::Tamanho(nivel, R::Profundidade(nivel)) == doctest::Approx(1.0f));
+        CHECK(R::Tamanho(nivel, 9) == doctest::Approx(1.0f));
+        // As direcoes dos casos base, em graus: 2, 4 ou 8 delas, todas diferentes e a menos de 90 da vertical.
+        std::vector<float> direcoes{0.0f};
+        for (int d = 0; d < R::Profundidade(nivel); ++d) {
+            std::vector<float> filhas;
+            for (const float a : direcoes) {
+                filhas.push_back(a - R::Abertura(d));
+                filhas.push_back(a + R::Abertura(d));
+            }
+            direcoes = filhas;
+        }
+        std::sort(direcoes.begin(), direcoes.end());
+        CHECK(direcoes.size() == static_cast<std::size_t>(1 << R::Profundidade(nivel)));
+        for (std::size_t k = 1; k < direcoes.size(); ++k) CHECK(direcoes[k] - direcoes[k - 1] > 5.0f);
+        CHECK(direcoes.back() < 90.0f);
+    }
+    // Dentro do campo, e nunca duas chamadas seguidas no mesmo lugar.
+    for (int vez = 0; vez < 12; ++vez) {
+        CHECK(R::Coluna(vez) > 0.0f);
+        CHECK(R::Coluna(vez) < 1.0f);
+        CHECK(R::Coluna(vez) != R::Coluna(vez + 1));
+    }
+}
+
+TEST_CASE("Agravantes: a fita tem os 1 do nivel, e a cabeca a le de ponta a ponta") {
+    namespace F = Agravantes::Fita;
+    CHECK(Agravantes::DaMateria("INF331") == Agravantes::Id::Fita);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(F::Periodo(n + 1) < F::Periodo(n));
+        CHECK(F::Uns(n + 1) > F::Uns(n));
+        CHECK(F::Rapidez(n + 1) > F::Rapidez(n));
+    }
+    for (int nivel = 1; nivel <= 3; ++nivel) {
+        // Uma fita some antes da seguinte.
+        CHECK(F::kVida < F::Periodo(nivel));
+        for (int vez = 0; vez < 10; ++vez) {
+            CAPTURE(nivel);
+            CAPTURE(vez);
+            const auto escrita = F::Escrita(nivel, vez);
+            CHECK(escrita.size() == static_cast<std::size_t>(F::kCasas));
+            CHECK(std::count(escrita.begin(), escrita.end(), true) == F::Uns(nivel));
+            CHECK(escrita != F::Escrita(nivel, vez + 1));
+        }
+    }
+    // No aviso, nada lido; depois, uma casa por vez, e todas antes de a fita sumir.
+    CHECK(F::Lidas(0.0f) == 0);
+    CHECK(F::Lidas(F::kAntes - 0.01f) == 0);
+    CHECK(F::Lidas(F::kAntes + 0.01f) == 1);
+    CHECK(F::Lidas(F::kAntes + F::kPorCasa + 0.01f) == 2);
+    CHECK(F::Lidas(F::kVida) == F::kCasas);
+    // Uma vez da esquerda para a direita, a outra de volta.
+    CHECK(F::Casa(0, 0) == 0);
+    CHECK(F::Casa(0, F::kCasas - 1) == F::kCasas - 1);
+    CHECK(F::Casa(1, 0) == F::kCasas - 1);
+    CHECK(F::Casa(1, F::kCasas - 1) == 0);
+}
+
+TEST_CASE("Agravantes: o pop-up se abre em cima do aluno, inteiro no campo, e so o x o fecha") {
+    namespace P = Agravantes::PopUp;
+    CHECK(Agravantes::DaMateria("INF321") == Agravantes::Id::PopUp);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(P::Periodo(n + 1) < P::Periodo(n));
+        CHECK(P::Janelas(n + 1) >= P::Janelas(n));
+        CHECK(P::Rapidez(n + 1) > P::Rapidez(n));
+    }
+    // A moldura: todas as celulas menos a do meio, com a do x entre elas.
+    const auto moldura = P::Moldura();
+    CHECK(moldura.size() == static_cast<std::size_t>(P::kLado * P::kLado - 1));
+    CHECK(std::count(moldura.begin(), moldura.end(), P::kLado * P::kLado / 2) == 0);
+    CHECK(std::count(moldura.begin(), moldura.end(), P::kFechar) == 1);
+    // A primeira em cima do aluno, menos no canto, onde ela fica inteira no campo.
+    const float meia = P::kEspaco * static_cast<float>(P::kLado) / 2.0f;
+    CHECK(P::Onde(0, 1, 500.0f, 0.0f, 1200.0f) == doctest::Approx(500.0f));
+    CHECK(P::Onde(0, 1, 3.0f, 0.0f, 1200.0f) == doctest::Approx(meia));
+    CHECK(P::Onde(0, 1, 1199.0f, 0.0f, 1200.0f) == doctest::Approx(1200.0f - meia));
+    // A segunda, longe da primeira e tambem inteira.
+    for (const float aluno : {0.0f, 300.0f, 600.0f, 900.0f, 1200.0f}) {
+        CAPTURE(aluno);
+        const float a = P::Onde(0, 2, aluno, 0.0f, 1200.0f);
+        const float b = P::Onde(1, 2, aluno, 0.0f, 1200.0f);
+        CHECK(std::abs(a - b) > 4.0f * meia);
+        CHECK(b >= meia);
+        CHECK(b <= 1200.0f - meia);
+    }
+}
+
+TEST_CASE("Agravantes: o barramento desce um byte por vez, no ritmo do clock") {
+    namespace B = Agravantes::Barramento;
+    CHECK(Agravantes::DaMateria("INF250") == Agravantes::Id::Barramento);
+    for (int n = 1; n < 3; ++n) {
+        CHECK(B::Periodo(n + 1) < B::Periodo(n));
+        CHECK(B::Clock(n + 1) < B::Clock(n));
+        CHECK(B::Uns(n + 1) > B::Uns(n));
+    }
+    for (int nivel = 1; nivel <= 3; ++nivel) {
+        for (int vez = 0; vez < 9; ++vez) {
+            CAPTURE(nivel);
+            CAPTURE(vez);
+            auto byte = B::Byte(nivel, vez);
+            CHECK(byte.size() == static_cast<std::size_t>(B::Uns(nivel)));
+            CHECK(byte != B::Byte(nivel, vez + 1));
+            // Linhas do campo, sem repetir.
+            CHECK(std::adjacent_find(byte.begin(), byte.end()) == byte.end());
+            CHECK(byte.front() >= 0);
+            CHECK(byte.back() < B::kLinhas);
+        }
+        // Anda so no comeco de cada batida.
+        CHECK(B::Subindo(nivel, 0.0f));
+        CHECK_FALSE(B::Subindo(nivel, B::kSubida + 0.01f));
+        CHECK_FALSE(B::Subindo(nivel, B::Clock(nivel) - 0.01f));
+        CHECK(B::Subindo(nivel, B::Clock(nivel) + 0.01f));
+    }
 }

@@ -47,7 +47,8 @@ namespace {
             for (const int celula : C::Celulas(mNivel, vez)) {
                 const float dx = C::kEspaco * static_cast<float>(celula % C::kLado) - meio;
                 const float dy = C::kEspaco * static_cast<float>(celula / C::kLado) - meio;
-                Lancar(campo.batalha, v.centro + Vector2(dx, dy), Vector2(v.velocidade, 0.0f), mContagem);
+                Lancar(campo.batalha, v.centro + Vector2(dx, dy), Vector2(v.velocidade, 0.0f), mContagem,
+                       Id::Convolucao);
             }
             mVarreduras.push_back(v);
         }

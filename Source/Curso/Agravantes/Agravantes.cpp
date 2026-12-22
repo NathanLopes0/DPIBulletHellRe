@@ -20,7 +20,30 @@ namespace Agravantes {
         if (codigo == "INF340") return Id::Vazamento;
         if (codigo == "INF491") return Id::Mutacao;
         if (codigo == "INF221") return Id::ScopeCreep;
+        if (codigo == "INF332") return Id::Recursao;
+        if (codigo == "INF331") return Id::Fita;
+        if (codigo == "INF321") return Id::PopUp;
+        if (codigo == "INF250") return Id::Barramento;
         return std::nullopt;
+    }
+
+    std::string Projetil(const Id id) {
+        switch (id) {
+            case Id::MapaDeCalor:  return "Ferramenta";
+            case Id::Overfitting:  return "Centroide";
+            case Id::Deadlock:     return "Espera";
+            case Id::Paginacao:    return "Pagina";
+            case Id::Convolucao:   return "Ativacao";
+            case Id::Mutacao:      return "Base";
+            case Id::ScopeCreep:   return "Aviso";
+            case Id::Recursao:     return "Trabalho";
+            case Id::Fita:         return "Simbolo";
+            case Id::PopUp:        return "Codigo";
+            case Id::Barramento:   return "Bit";
+            case Id::LacoInfinito:
+            case Id::Vazamento:    break;
+        }
+        return "";
     }
 
     int Nivel(const int nivel) { return std::clamp(nivel, 1, 3); }
@@ -247,5 +270,93 @@ namespace Agravantes {
     int ScopeCreep::Memoria::Guardadas(const int fase) const {
         if (fase < 0 || fase >= static_cast<int>(mPorFase.size())) return 0;
         return static_cast<int>(mPorFase[static_cast<std::size_t>(fase)].size());
+    }
+
+    float Recursao::Periodo(const int nivel) { return PorNivel<float>(nivel, {7.0f, 6.0f, 5.0f}); }
+    float Recursao::Rapidez(const int nivel) { return PorNivel<float>(nivel, {70.0f, 80.0f, 90.0f}); }
+    int Recursao::Profundidade(const int nivel) { return PorNivel<int>(nivel, {2, 2, 3}); }
+
+    float Recursao::Tamanho(const int nivel, const int divisoes) {
+        const int faltam = std::clamp(Profundidade(nivel) - divisoes, 0, Profundidade(nivel));
+        return 1.0f + 0.5f * static_cast<float>(faltam);
+    }
+
+    float Recursao::Abertura(const int divisao) {
+        constexpr float kPrimeira = 30.0f;
+        return kPrimeira / static_cast<float>(1 << std::clamp(divisao, 0, 8));
+    }
+
+    float Recursao::Coluna(const int vez) {
+        // Em rodizio, longe da anterior: nunca duas chamadas seguidas no mesmo lado.
+        constexpr std::array<float, 5> kColunas{0.5f, 0.2f, 0.8f, 0.35f, 0.65f};
+        return kColunas[static_cast<std::size_t>(std::max(0, vez)) % kColunas.size()];
+    }
+
+    float Fita::Periodo(const int nivel) { return PorNivel<float>(nivel, {8.0f, 7.0f, 6.0f}); }
+    int Fita::Uns(const int nivel) { return PorNivel<int>(nivel, {4, 5, 6}); }
+    float Fita::Rapidez(const int nivel) { return PorNivel<float>(nivel, {70.0f, 85.0f, 100.0f}); }
+
+    std::vector<bool> Fita::Escrita(const int nivel, const int vez) {
+        std::vector<bool> casas(static_cast<std::size_t>(kCasas), false);
+        // De 7 em 7 casas (7 e 10 sao primos entre si): nenhuma se repete, e ficam espalhadas. A primeira
+        // anda 3 casas a cada vez.
+        const int primeira = 3 * std::max(0, vez);
+        for (int k = 0; k < Uns(nivel); ++k) casas[static_cast<std::size_t>((primeira + 7 * k) % kCasas)] = true;
+        return casas;
+    }
+
+    int Fita::Lidas(const float t) {
+        if (t < kAntes) return 0;
+        return std::min(kCasas, static_cast<int>((t - kAntes) / kPorCasa) + 1);
+    }
+
+    int Fita::Casa(const int vez, const int leitura) {
+        const int l = std::clamp(leitura, 0, kCasas - 1);
+        return std::max(0, vez) % 2 == 0 ? l : kCasas - 1 - l;
+    }
+
+    float PopUp::Periodo(const int nivel) { return PorNivel<float>(nivel, {8.0f, 7.5f, 6.5f}); }
+    int PopUp::Janelas(const int nivel) { return PorNivel<int>(nivel, {1, 2, 2}); }
+    float PopUp::Rapidez(const int nivel) { return PorNivel<float>(nivel, {65.0f, 75.0f, 90.0f}); }
+
+    std::vector<int> PopUp::Moldura() {
+        std::vector<int> celulas;
+        for (int c = 0; c < kLado * kLado; ++c) {
+            const int coluna = c % kLado;
+            const int linha = c / kLado;
+            const bool borda = coluna == 0 || linha == 0 || coluna == kLado - 1 || linha == kLado - 1;
+            if (borda) celulas.push_back(c);
+        }
+        return celulas;
+    }
+
+    float PopUp::Onde(const int k, const int quantas, const float aluno, const float esquerda, const float direita) {
+        const float meia = kEspaco * static_cast<float>(kLado) / 2.0f;
+        const float de = esquerda + meia;
+        const float ate = direita - meia;
+        if (ate <= de) return (esquerda + direita) / 2.0f;
+        const float primeira = std::clamp(aluno, de, ate);
+        if (k <= 0 || quantas <= 1) return primeira;
+        // As outras, a passos iguais a partir da primeira, dando a volta no campo.
+        const float vao = ate - de;
+        const float anda = primeira - de + vao * static_cast<float>(k) / static_cast<float>(quantas);
+        return de + std::fmod(anda, vao);
+    }
+
+    float Barramento::Periodo(const int nivel) { return PorNivel<float>(nivel, {6.5f, 5.5f, 4.5f}); }
+    float Barramento::Clock(const int nivel) { return PorNivel<float>(nivel, {0.9f, 0.8f, 0.7f}); }
+    int Barramento::Uns(const int nivel) { return PorNivel<int>(nivel, {3, 4, 5}); }
+
+    std::vector<int> Barramento::Byte(const int nivel, const int vez) {
+        std::vector<int> linhas;
+        // De 3 em 3 linhas (3 e 8 sao primos entre si): nenhuma se repete. A primeira muda a cada vez.
+        const int primeira = 5 * std::max(0, vez);
+        for (int k = 0; k < Uns(nivel); ++k) linhas.push_back((primeira + 3 * k) % kLinhas);
+        std::sort(linhas.begin(), linhas.end());
+        return linhas;
+    }
+
+    bool Barramento::Subindo(const int nivel, const float t) {
+        return t >= 0.0f && std::fmod(t, Clock(nivel)) < kSubida;
     }
 }

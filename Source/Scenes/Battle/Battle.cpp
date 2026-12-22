@@ -207,7 +207,7 @@ void Battle::Load() {
         const Semestre::Prova& prova = *andamento->Atual();
         if (const Materias::Materia* m = Materias::Carregadas().Por(prova.materia)) {
             if (const auto id = Agravantes::DaMateria(m->codigo)) {
-                mOuvintes.push_back(std::make_unique<AgravanteEmCampo>(*this, *mJogadores[0], *id, prova.agravante));
+                mOuvintes.push_back(std::make_unique<AgravanteEmCampo>(*this, mJogadores, *id, prova.agravante));
             }
         }
     }

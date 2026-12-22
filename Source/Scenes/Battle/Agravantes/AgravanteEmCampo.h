@@ -9,6 +9,9 @@
 #pragma once
 
 #include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 #include "../OuvinteDaBatalha.h"
 #include "../../../Curso/Agravantes/Agravantes.h"
@@ -32,9 +35,22 @@ namespace Agravantes {
         virtual void Desenhar(PoderesDoAluno::Campo& campo) = 0;
     };
 
-    /// Solta um tiro lento do chefe em 'onde', a 'velocidade': o primeiro tipo de projetil dele (pelo
-    /// nome), derrubavel um em cada kDerrubavelACada. Devolve o tiro; sem chefe ou sem fabrica, nulo.
-    BossProjectile* Lancar(Battle& batalha, Vector2 onde, Vector2 velocidade, int& contagem);
+    /// Solta um tiro lento do chefe em 'onde', a 'velocidade': o projetil que o agravante 'id' pede
+    /// (Projetil), derrubavel um em cada kDerrubavelACada. Devolve o tiro; sem chefe ou sem fabrica, nulo.
+    BossProjectile* Lancar(Battle& batalha, Vector2 onde, Vector2 velocidade, int& contagem, Id id);
+
+    /// Os tiros que um agravante soltou e ainda segue: pelo endereco e pela idade, porque o pool reusa o
+    /// endereco com um tiro mais novo.
+    class Seguidos {
+    public:
+        void Seguir(BossProjectile* tiro);
+        /// Quem ainda esta em campo, dos soltos do quadro. A chamar uma vez por quadro, antes de usar um.
+        void Conferir(const std::vector<BossProjectile*>& soltos);
+        [[nodiscard]] bool Vivo(const BossProjectile* tiro) const { return mIdades.count(tiro) > 0; }
+
+    private:
+        std::unordered_map<const BossProjectile*, float> mIdades;
+    };
 
     std::unique_ptr<Agravante> CriarMapaDeCalor(int nivel);
     std::unique_ptr<Agravante> CriarOverfitting(int nivel);
@@ -45,11 +61,16 @@ namespace Agravantes {
     std::unique_ptr<Agravante> CriarVazamento(int nivel);
     std::unique_ptr<Agravante> CriarMutacao(int nivel);
     std::unique_ptr<Agravante> CriarScopeCreep(int nivel);
+    std::unique_ptr<Agravante> CriarRecursao(int nivel);
+    std::unique_ptr<Agravante> CriarFita(int nivel);
+    std::unique_ptr<Agravante> CriarPopUp(int nivel, std::vector<Player*> alunos);
+    std::unique_ptr<Agravante> CriarBarramento(int nivel);
 }
 
 class AgravanteEmCampo : public OuvinteDaBatalha {
 public:
-    AgravanteEmCampo(Battle& batalha, Player& aluno, Agravantes::Id id, int nivel);
+    /// 'alunos': os da luta, na ordem; ao menos um. O Campo e do primeiro.
+    AgravanteEmCampo(Battle& batalha, const std::vector<Player*>& alunos, Agravantes::Id id, int nivel);
     ~AgravanteEmCampo() override;
 
     void AoPassarOTempo(Battle& b, float deltaTime, bool emPausa) override;
