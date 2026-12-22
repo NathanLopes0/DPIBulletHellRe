@@ -649,7 +649,7 @@ void MesaDeCartas::EscolherPeloPiloto() {
     const auto& sim = mGame->ConfiguracaoDaSimulacao();
     if (sim.piloto == Simulacao::Piloto::Nenhum || mEscolhida >= 0 || mTempo < kEsperaNaSimulacao) return;
     const Aprendizados::Caderno* caderno = Caderno();
-    if (caderno && sim.AprendizadosDe(mQuem) == "montador") {
+    if (caderno && sim.CadernoDe(mQuem) == "montador") {
         std::vector<Aprendizados::Id> ids;
         for (const CartaNaTela& c : mCartas) ids.push_back(c.id);
         mCursor = std::max(0, Semestre::CartaDoMontador(*caderno, ids));

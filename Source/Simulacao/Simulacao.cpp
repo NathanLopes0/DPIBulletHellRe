@@ -67,7 +67,7 @@ namespace Simulacao {
         return NoCicloDoFoco(quadro, passo, focoSegurado, focoSolto);
     }
 
-    std::string Configuracao::AprendizadosDe(const std::size_t quem) const {
+    std::string Configuracao::CadernoDe(const std::size_t quem) const {
         std::string resto = aprendizados;
         for (std::size_t k = 0;; ++k) {
             const std::size_t corte = resto.find(';');

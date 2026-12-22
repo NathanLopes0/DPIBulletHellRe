@@ -104,7 +104,7 @@ namespace Simulacao {
 
         /// Os --aprendizados do aluno 'quem' (0 ou 1): a parte dele, entre os ';'. Quem nao tem parte fica
         /// com a ultima.
-        [[nodiscard]] std::string AprendizadosDe(std::size_t quem) const;
+        [[nodiscard]] std::string CadernoDe(std::size_t quem) const;
 
         /// Algum parametro de simulacao veio? So para o log de quem abriu o jogo.
         [[nodiscard]] bool Ativa() const;

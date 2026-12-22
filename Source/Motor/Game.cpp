@@ -1271,7 +1271,7 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     const int etapa = std::clamp(mSimulacao.etapa, 0, static_cast<int>(provas.size()));
     std::vector<Aprendizados::Caderno> cadernos;
     for (size_t quem = 0; quem < QuantosJogadores(); ++quem) {
-        const std::string pedido = mSimulacao.AprendizadosDe(quem);
+        const std::string pedido = mSimulacao.CadernoDe(quem);
         if (pedido == "piloto" || pedido == "montador") {
             // O piloto que monta build (S12) fica com a carta da classe que ele mais tem.
             const auto escolha = pedido == "montador" ? Semestre::Escolha::Montador : Semestre::Escolha::Rodizio;
