@@ -96,7 +96,8 @@ o andamento (D5, D7).
 - **A porta**: a escolha da dificuldade (`EscolhaDaDificuldade`) ganha uma
   terceira resposta, a faixa **MODO SEMESTRE** embaixo dos dois cartões, quando
   `Game::SemestreLiberado` vale: um aluno só (D12) que já passou numa secreta
-  (D1). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
+  (D1). Os lados trocam entre Normal e Difícil; para baixo o cursor vai à faixa,
+  e para cima volta ao nível em que estava (`Semestre::Mover`). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
   "Como você vai encarar o semestre?", e o semestre é uma terceira resposta, com
   a curva dele (D3, D4); a seleção de fases é uma grade de matérias, com os
   quatro botões ocupados. A revelação do dia em que o modo abre (como a da
@@ -165,7 +166,11 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   ar, que ele vira a cada quadro, no molde do Ferreira, e `Battle::AlunoAcertado`,
   que pergunta antes de tirar a nota (o *snapshot* desfaz o acerto ali) — e um
   novo: o tiro falso (`BossProjectile::DefinirFalso`), que não acerta nem raspa
-  o aluno, e que o piloto não desvia (o da alucinação). Fora do semestre nada
+  o aluno, e que o piloto não desvia (o da alucinação). O pedaço de uma coisa
+  que o chefe repõe a cada quadro (`BossProjectile::DefinirCenario`: a `<div>`
+  do Lucas, a barra e a cobrinha do Ferreira, o sítio da Sabrina) machuca, mas
+  não é tiro solto: os poderes não o contam nem o apagam, e só os que fogem do
+  perigo o veem (`Campo::Perigos`, `Aprendizados/Alvos.h`). Fora do semestre nada
   muda: as batalhas da linha de base ficam idênticas.
 - Os efeitos são de traço, ponto e texto (V9), numa camada de linhas embaixo dos
   tiros e do aluno; os agentes são a figura dos agentes do Júlio (a folha dos

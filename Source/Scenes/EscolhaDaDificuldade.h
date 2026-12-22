@@ -9,6 +9,7 @@
 #include <string>
 
 #include "Scene.h"
+#include "../Curso/Semestre.h"
 #include "../Entrada/Borda.h"
 #include "../Regras/Dificuldade.h"
 
@@ -37,17 +38,13 @@ private:
     /// Destaca o cartao escolhido.
     void Mostrar();
 
-    /// A escolha em foco: 0 o Normal, 1 o Dificil e 2 o semestre.
-    [[nodiscard]] int Indice() const;
-    void IrPara(int indice);
-
     std::unique_ptr<Font> mFonte;
     std::array<DrawCaixaComponent*, Dificuldade::kQuantos> mCartoes{};
-    Dificuldade::Nivel mEscolhido = Dificuldade::Nivel::Normal;
+    /// O que esta em foco: um dos cartoes, ou a faixa do semestre.
+    Semestre::Cursor mCursor;
 
     /// A faixa do semestre: so existe com Game::SemestreLiberado.
     DrawCaixaComponent* mFaixaDoSemestre = nullptr;
-    bool mNoSemestre = false;
 
     /// As bordas, para uma acao por toque. Comecam em true: o botao 1 que confirmou a matricula nao
     /// confirma a dificuldade junto.
@@ -55,6 +52,8 @@ private:
     Borda mBordaVoltar{true};
     Borda mBordaEsquerda{true};
     Borda mBordaDireita{true};
+    Borda mBordaCima{true};
+    Borda mBordaBaixo{true};
     /// O Botao 3 de cada painel abre a personagem daquele aluno.
     Borda mBordaPersonagemUm{true};
     Borda mBordaPersonagemDois{true};

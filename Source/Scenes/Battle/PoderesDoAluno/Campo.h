@@ -54,7 +54,10 @@ namespace PoderesDoAluno {
         [[nodiscard]] DrawTextComponent* Texto(int tamanho, int largura) const;
         /// Os tiros soltos do professor - ativos, fora de posto, que nao sao enfeite nem abrigo -, e
         /// sem os falsos da alucinacao.
+        /// O pedaco do cenario (BossProjectile::Cenario) tambem fica de fora (Aprendizados::Alvos).
         [[nodiscard]] std::vector<BossProjectile*> TirosSoltos() const;
+        /// Os tiros soltos e os pedacos do cenario: para quem so foge deles, e nao os apaga nem move.
+        [[nodiscard]] std::vector<const BossProjectile*> Perigos() const;
         /// O corpo do professor mais perto de 'onde', se ha algum.
         [[nodiscard]] Boss* ProfessorMaisPerto(Vector2 onde) const;
         void Tocar(const std::string& som, int volume = -1) const;

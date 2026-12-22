@@ -71,7 +71,7 @@ namespace {
         void AntesDasColisoes(Campo& campo) override {
             if (!mRamo) return;
             const Vector2 e = CentroDoEspelho(campo);
-            for (const BossProjectile* p : campo.TirosSoltos()) {
+            for (const BossProjectile* p : campo.Perigos()) {
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 const Vector2 onde = colisor ? colisor->GetCenter() : p->GetPosition();
                 const float alcance = kRaio + (colisor ? colisor->GetRadius() : 0.0f);

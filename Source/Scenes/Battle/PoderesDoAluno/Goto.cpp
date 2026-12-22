@@ -34,7 +34,7 @@ namespace {
     constexpr float kVidaDoSalto = 0.9f;
     /// A seta tracejada: o traco e o passo (px).
     constexpr float kTraco = 7.0f;
-    constexpr float kPasso = 12.0f;
+    constexpr float kPassoDoTraco = 12.0f;
 
     class Goto final : public Poder {
     public:
@@ -98,7 +98,7 @@ namespace {
             if (comprimento < 1.0f) return;
             rumo.Normalize();
             const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
-            for (float s = 0.0f; s + kTraco < comprimento; s += kPasso) {
+            for (float s = 0.0f; s + kTraco < comprimento; s += kPassoDoTraco) {
                 l.Acrescentar(mSalto->de + rumo * s, mSalto->de + rumo * (s + kTraco), cor);
             }
             const Vector2 lado(-rumo.y, rumo.x);

@@ -158,6 +158,7 @@ void Ferreira::AtualizarCobras(const float te) {
                     c.blocos[i]->SetPosition(onde);
                 } else {
                     c.blocos[i] = Peca(kGatilhoDaCobra, onde, "Vazia");
+                    if (c.blocos[i]) c.blocos[i]->DefinirCenario(true);
                 }
             }
         }
