@@ -64,6 +64,7 @@
 #include "../Source/Attacks/Excecao.h"
 #include "../Source/Attacks/Helice.h"
 #include "../Source/Attacks/Pareamento.h"
+#include "../Source/Attacks/Difusao.h"
 #include "../Source/Attacks/Dobramento.h"
 #include "../Source/Attacks/Sequenciamento.h"
 #include "../Source/Attacks/Tipos.h"
@@ -364,6 +365,24 @@ TEST_CASE("Dados: nas fases extras do Daniel, o tiro com tipo tem a classe da ca
         }
     }
     CHECK(comTipo > 0);
+}
+
+TEST_CASE("Dados: a imagem da difusao do Michel para com cada tiro no pixel dele") {
+    // Parando noutro ponto do caminho, o que cairia seria a nuvem, e nao o desenho.
+    int imagens = 0;
+    for (const auto& f : FasesExtrasDoChefe("michel").fases) {
+        for (const auto& a : f.ataques) {
+            for (const auto& r : a.regras) {
+                if (!r.temMotion || r.motion.formaPorIndice.rfind("Difusao", 0) != 0) continue;
+                CAPTURE(a.etapa);
+                CAPTURE(r.motion.formaPorIndice);
+                CHECK(r.motion.pararNoPonto == Difusao::kPontoDoPixel);
+                CHECK(r.motion.pararPor > 0.0f);
+                ++imagens;
+            }
+        }
+    }
+    CHECK(imagens > 0);
 }
 
 // Os chefes.

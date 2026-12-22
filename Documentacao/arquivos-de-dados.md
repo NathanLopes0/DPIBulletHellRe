@@ -719,6 +719,40 @@ mudar um e esquecer o outro faz a mirada acontecer fora do mergulho.
 
 ---
 
+## `Paths/formas.json`
+
+As formas que um `Path` percorre, de todos os professores. Os pontos são no
+**espaço do caminho**: o x é o rumo em que o projétil saiu, e o y, a perpendicular
+(num tiro que sai para baixo, y positivo é a esquerda). Uma **forma** vale para
+todo projétil da rajada (`forma`); uma **família**, uma por projétil, pelo índice
+(`formaPorIndice`), e o `projeteis` do ataque tem de ser o tamanho dela.
+
+| A entrada tem | É | O que diz |
+|---|---|---|
+| `pontos` | uma forma | os pontos, na ordem: `[[80, 0], [150, 30], ...]` |
+| `gerador` | uma forma | `tipo` (`Reta`, `Arc`, `Loop` ou `Zigzag`) e os números dele em `a`, `b` e `n` |
+| `arvore` | uma família | uma árvore binária: `divisoes` (4 dá 16 folhas), `tronco`, `passo`, `espacamento` e `saida` |
+| `caminhos` | uma família | uma lista de listas de pontos, escrita à mão |
+| `desenho` | uma família | uma imagem que sai do ruído (`Source/Attacks/Difusao.h`): cada `#` das `linhas` é um projétil |
+
+O `desenho` é o modelo de difusão do Michel:
+
+```json
+"DifusaoVila": {
+  "desenho": { "espacamento": 40, "altura": 90, "percurso": 760, "queda": 900, "semente": 5,
+               "linhas": [ "...#...", "..#.#..", ".#...#." ] }
+}
+```
+
+Cada tiro passa por um ponto do ruído e chega ao pixel dele tendo andado
+exatamente `percurso`, para a imagem ficar pronta de uma vez; depois desce `queda`.
+`espacamento` é a distância entre dois pixels, `altura`, a do professor à primeira
+linha, e `semente`, a da nuvem. O desenho sai centrado embaixo do professor, num
+ataque com `angulo` 0, e a regra o segura no lugar com `"pararNoPonto": 2`. Um
+`percurso` curto demais para o pixel mais longe é recusado.
+
+---
+
 ## `<professor>/projeteis.json`
 
 **Uma pasta por professor**: `Assets/Attacks/thiago/projeteis.json`. A pasta diz
