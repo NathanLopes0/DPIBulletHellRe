@@ -192,7 +192,7 @@ TEST_CASE("Tentativas: o formato 6 mede a dupla da parte 2, no fim, e no solo fi
     // As colunas novas vem depois do ajuste, a ultima do formato 5.
     REQUIRE(cab.find(",ajuste,convites,estudos_em_grupo,cadeados,cadeados_abertos,cercos,cercos_quebrados,"
                      "brancos,explicacoes,cortes_do_fio,duvidas_da_turma,pecas_do_cerco") != std::string::npos);
-    CHECK(kVersaoDoFormato == 6);
+    CHECK(kVersaoDoFormato >= 6);
     auto linhas = LinhasDaTentativa(t, {1, 1});
     // As da tentativa sao as mesmas nas duas linhas.
     for (const auto& linha : linhas) {
@@ -213,7 +213,7 @@ TEST_CASE("Tentativas: o formato 6 mede a dupla da parte 2, no fim, e no solo fi
     CHECK(Coluna(cab, linhas[0], "cortes_do_fio") == "6");
     CHECK(Coluna(cab, linhas[1], "duvidas_da_turma") == "40");
     CHECK(Coluna(cab, linhas[0], "duvidas_da_turma") == "0");
-    CHECK(Coluna(cab, linhas[1], "formato") == "6");
+    CHECK(Coluna(cab, linhas[1], "formato") == std::to_string(kVersaoDoFormato));
     // No solo nada disso existe: vazio, e nao zero.
     t.jogadores.resize(1);
     linhas = LinhasDaTentativa(t, {1});
@@ -346,4 +346,53 @@ TEST_CASE("Tentativas: visitante nao conta vez nem entra no resumo, e lixo nao s
     CHECK(Ler("uma,coisa,qualquer\n1,2,3\n").empty());
     // Uma linha cortada no fim do arquivo (o jogo fechou no meio) nao derruba a leitura.
     CHECK(Ler(CabecalhoDasTentativas() + "\n1,abc\n").empty());
+}
+
+TEST_CASE("Tentativas: o formato 7 marca a prova do semestre, que fica fora da vez e do resumo") {
+    Tentativa t = UmaDupla();
+    t.jogadores.resize(1);
+    t.modo = "solo";
+    const std::string cab = CabecalhoDasTentativas();
+    // As tres colunas novas vem no fim, depois da ultima do formato 6.
+    const std::string fim = ",pecas_do_cerco,semestre,etapa,aprendizados";
+    REQUIRE(cab.size() > fim.size());
+    CHECK(cab.substr(cab.size() - fim.size()) == fim);
+    CHECK(kVersaoDoFormato == 7);
+
+    // A prova do curso deixa as tres vazias.
+    std::string csv = cab + "\n";
+    std::vector<std::string> doCurso = LinhasDaTentativa(t, {1});
+    for (const char* nome : {"semestre", "etapa", "aprendizados"}) {
+        CAPTURE(nome);
+        CHECK(Coluna(cab, doCurso[0], nome).empty());
+    }
+    csv += doCurso[0] + "\n";
+
+    // A do semestre diz qual e, e com que caderno comecou (a virgula vai entre aspas).
+    t.etapa = 4;
+    t.semestre = 7;
+    t.aprendizados = "arvore,overclock";
+    const auto doSemestre = LinhasDaTentativa(t, {0});
+    CHECK(Coluna(cab, doSemestre[0], "semestre") == "7");
+    CHECK(Coluna(cab, doSemestre[0], "etapa") == "4");
+    CHECK(Coluna(cab, doSemestre[0], "aprendizados") == "arvore,overclock");
+    CHECK(Coluna(cab, doSemestre[0], "formato") == "7");
+    csv += doSemestre[0] + "\n";
+
+    const auto linhas = Ler(csv);
+    REQUIRE(linhas.size() == 2u);
+    CHECK_FALSE(linhas[0].doSemestre);
+    CHECK(linhas[1].doSemestre);
+    // A vez e o resumo sao do curso: a prova do semestre nao conta (D11).
+    CHECK(ProximaVez(linhas, "12345", "INF213") == 2);
+    const std::string resumo = Resumo(linhas);
+    const std::string resumoCab = resumo.substr(0, resumo.find('\n'));
+    const std::string primeira = resumo.substr(resumo.find('\n') + 1);
+    CHECK(Coluna(resumoCab, primeira.substr(0, primeira.find('\n')), "tentativas") == "1");
+
+    // O arquivo de antes do formato 7 nao tem a coluna: tudo nele e do curso.
+    const std::string semColuna = cab.substr(0, cab.size() - std::string(",semestre,etapa,aprendizados").size());
+    const auto antigas = Ler(semColuna + "\n" + doCurso[0] + "\n");
+    REQUIRE(antigas.size() == 1u);
+    CHECK_FALSE(antigas[0].doSemestre);
 }

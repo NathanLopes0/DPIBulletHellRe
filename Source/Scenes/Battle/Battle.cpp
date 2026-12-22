@@ -101,10 +101,10 @@ void Battle::Load() {
     mProjeteis = std::make_unique<ProjectileManager>(this);
 
     // O registro da tentativa ouve a batalha desde o comeco. Na simulacao ele nao grava: os dados da
-    // pesquisa sao so de gente jogando. No semestre tambem nao, por enquanto: as provas dele nao se
-    // misturam com as do curso ate o tentativas.csv ter a coluna que as separa (requisitos-semestre.md, S9).
+    // pesquisa sao so de gente jogando. A prova do semestre grava, com as colunas que a separam das do
+    // curso (o formato 7 do tentativas.csv; requisitos-semestre.md, S9).
     const bool semestre = mGame->EmSemestre();
-    mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa() && !semestre));
+    mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa()));
     // E o relatorio da simulacao, quando pedido (--relatorio). No semestre, a luta nao fecha o jogo: quem
     // sai no fim e o semestre (Game::RegistrarNotaDoSemestre) - menos na medida de uma etapa so (--etapa).
     if (mGame->ConfiguracaoDaSimulacao().relatorio) {

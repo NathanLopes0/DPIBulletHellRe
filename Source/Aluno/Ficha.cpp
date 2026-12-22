@@ -97,6 +97,24 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
         s << "],\n";
     }
 
+    // O melhor semestre e as mencoes dele (versao 13): so quando ha.
+    if (const auto& sem = dados.progresso.MelhorSemestre()) {
+        s << "  \"semestre\": { \"provas\": " << sem->provas << ", \"aprovadas\": " << sem->aprovadas
+          << ", \"cr\": " << Numero(sem->cr) << ", \"concluido\": " << (sem->concluido ? "true" : "false");
+        if (!sem->quando.empty()) s << ", \"quando\": \"" << sem->quando << "\"";
+        if (!sem->aprendizados.empty()) s << ", \"aprendizados\": \"" << sem->aprendizados << "\"";
+        s << " },\n";
+    }
+    if (!dados.progresso.MencoesDoSemestre().empty()) {
+        s << "  \"mencoesDoSemestre\": [";
+        bool primeiraMencao = true;
+        for (const std::string& chave : dados.progresso.MencoesDoSemestre()) {
+            s << (primeiraMencao ? "" : ", ") << "\"" << chave << "\"";
+            primeiraMencao = false;
+        }
+        s << "],\n";
+    }
+
     s << "  \"materias\": [";
 
     // Entradas() ja devolve em ordem de materia, entao o mesmo estado produz sempre o mesmo texto.
@@ -360,6 +378,56 @@ namespace {
         }
         return e;
     }
+    /// O melhor semestre (versao 13), opcional: o que nao fecha e descartado, com o motivo.
+    std::optional<RecordeDoSemestre::Marca> LerSemestre(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        if (!raiz.contains("semestre")) return std::nullopt;
+        const nlohmann::json& j = raiz["semestre"];
+        const auto inteiro = [&j](const char* campo) {
+            return j.contains(campo) && j[campo].is_number_integer() ? j[campo].get<int>() : -1;
+        };
+        RecordeDoSemestre::Marca m;
+        if (!j.is_object()) {
+            problemas.emplace_back("\"semestre\" deveria ser um objeto; foi descartado");
+            return std::nullopt;
+        }
+        m.provas = inteiro("provas");
+        m.aprovadas = inteiro("aprovadas");
+        if (m.provas < 1 || m.aprovadas < 0 || m.aprovadas > m.provas) {
+            problemas.emplace_back("\"semestre\": \"provas\" e \"aprovadas\" nao fecham; foi descartado");
+            return std::nullopt;
+        }
+        if (!j.contains("cr") || !j["cr"].is_number() || !NotaServe(j["cr"].get<float>())) {
+            problemas.emplace_back("\"semestre\": o CR falta ou esta fora de 0 a 100; foi descartado");
+            return std::nullopt;
+        }
+        m.cr = j["cr"].get<float>();
+        m.concluido = j.contains("concluido") && j["concluido"].is_boolean() && j["concluido"].get<bool>();
+        // Concluir e passar em todas: um concluido com reprovada nao aconteceu.
+        if (m.concluido && m.aprovadas != m.provas) {
+            problemas.emplace_back("\"semestre\": concluido sem passar em todas; foi descartado");
+            return std::nullopt;
+        }
+        if (j.contains("quando") && j["quando"].is_string()) m.quando = j["quando"].get<std::string>();
+        if (j.contains("aprendizados") && j["aprendizados"].is_string()) {
+            m.aprendizados = j["aprendizados"].get<std::string>();
+        }
+        return m;
+    }
+
+    /// As mencoes do semestre (versao 13), opcionais: as chaves que nao existem sao descartadas.
+    std::set<std::string> LerMencoesDoSemestre(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        std::set<std::string> chaves;
+        if (!raiz.contains("mencoesDoSemestre")) return chaves;
+        if (!raiz["mencoesDoSemestre"].is_array()) {
+            problemas.emplace_back("\"mencoesDoSemestre\" deveria ser uma lista; foi descartada");
+            return chaves;
+        }
+        for (const auto& c : raiz["mencoesDoSemestre"]) {
+            if (c.is_string() && RecordeDoSemestre::PelaChave(c.get<std::string>())) chaves.insert(c.get<std::string>());
+            else problemas.emplace_back("ha uma mencao do semestre que nao existe; foi descartada");
+        }
+        return chaves;
+    }
 } // namespace
 
 Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
@@ -385,6 +453,10 @@ Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
         }
         saida.dados.progresso.RestaurarAtividades(std::move(atividades));
     }
+
+    // O Modo Semestre (versao 13), opcional: a ficha de antes dele le sem semestre.
+    saida.dados.progresso.RestaurarMelhorSemestre(LerSemestre(raiz, saida.problemas));
+    saida.dados.progresso.RestaurarMencoesDoSemestre(LerMencoesDoSemestre(raiz, saida.problemas));
 
     // Sem lista de materias e um aluno que se identificou e ainda nao jogou.
     if (!raiz.contains("materias")) {

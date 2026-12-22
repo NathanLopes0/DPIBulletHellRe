@@ -9,6 +9,7 @@
 #include "Battle.h"
 #include "../../Motor/Game.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/Aprendizados/Caderno.h"
 #include "../../Aluno/Matricula.h"
 #include "../../Regras/Nota.h"
 #include "../../Motor/Relogio.h"
@@ -41,6 +42,13 @@ void RegistroDaTentativa::AoComecar(Battle& b) {
     t.ajuste = b.AjusteDaProva().nivel;
     t.comPapeis = b.GetGame()->Condicao().Ligada(Experimento::Mecanica::Papeis);
     if (const Orientador* o = b.OrientadorEmCampo()) t.orientador = o->Professor();
+    // A prova do Modo Semestre diz que e do semestre, qual e e com que caderno comecou (formato 7): a
+    // analise a separa das do curso (requisitos-semestre.md, D11).
+    if (const Semestre::Andamento* a = b.GetGame()->EmSemestre() ? b.GetGame()->SemestreEmCurso() : nullptr) {
+        t.etapa = a->Feitas() + 1;
+        t.semestre = b.GetGame()->SementeDoSemestre();
+        t.aprendizados = Aprendizados::Chaves(a->Caderno());
+    }
 
     // O jogador i E a sessao i: e assim que Battle::CriarJogadores os cria.
     const auto& sessoes = b.GetGame()->Sessoes();

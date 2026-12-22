@@ -929,3 +929,69 @@ TEST_CASE("Ficha: a nota extra fora de um 100, ou negativa, e descartada; o save
         CHECK(lida.dados.progresso.Recorde(m, Progresso::Modo::Solo, Dificuldade::Nivel::Normal).extra == doctest::Approx(0.0f));
     }
 }
+
+TEST_CASE("Ficha: o melhor semestre e as mencoes dele vao e voltam (versao 13), e a ficha de antes le sem eles") {
+    Ficha::Dados original;
+    original.matricula = "89384";
+    RecordeDoSemestre::Marca m;
+    m.provas = 6;
+    m.aprovadas = 6;
+    m.cr = 87.5f;
+    m.concluido = true;
+    m.quando = "2026-12-22 14:30:00";
+    m.aprendizados = "arvore,overclock";
+    original.progresso.RegistrarSemestre(m);
+    original.progresso.RegistrarMencaoDoSemestre("concluido");
+    const std::string texto = Ficha::Serializar(original, Curso());
+    CHECK(texto.find("\"versao\": 13") != std::string::npos);
+    CHECK(texto.find("\"mencoesDoSemestre\": [\"concluido\"]") != std::string::npos);
+
+    const auto lida = Ficha::Desserializar(texto, Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    const auto& sem = lida.dados.progresso.MelhorSemestre();
+    REQUIRE(sem.has_value());
+    CHECK(sem->provas == 6);
+    CHECK(sem->aprovadas == 6);
+    CHECK(sem->cr == doctest::Approx(87.5f));
+    CHECK(sem->concluido);
+    CHECK(sem->quando == "2026-12-22 14:30:00");
+    CHECK(sem->aprendizados == "arvore,overclock");
+    CHECK(lida.dados.progresso.MencoesDoSemestre() == std::set<std::string>{"concluido"});
+
+    // Sem semestre os campos nao sao escritos, e a versao 12 le sem eles.
+    Ficha::Dados sem12;
+    sem12.matricula = "89384";
+    CHECK(Ficha::Serializar(sem12, Curso()).find("semestre") == std::string::npos);
+    CHECK(Ficha::Serializar(sem12, Curso()).find("Semestre") == std::string::npos);
+    const auto antiga = Ficha::Desserializar(R"({ "versao": 12, "matricula": "89384" })", Curso());
+    REQUIRE(antiga.ok);
+    CHECK(antiga.problemas.empty());
+    CHECK_FALSE(antiga.dados.progresso.MelhorSemestre().has_value());
+    CHECK(antiga.dados.progresso.MencoesDoSemestre().empty());
+}
+
+TEST_CASE("Ficha: o semestre que nao fecha e a mencao que nao existe sao descartados, e a ficha fica") {
+    const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "semestre": { "provas": 3, "aprovadas": 4, "cr": 70 },
+        "mencoesDoSemestre": ["concluido", "bronze", 7] })", Curso());
+    REQUIRE(r.ok);
+    CHECK(Menciona(r.problemas, "semestre"));
+    CHECK(Menciona(r.problemas, "mencao do semestre"));
+    CHECK_FALSE(r.dados.progresso.MelhorSemestre().has_value());
+    CHECK(r.dados.progresso.MencoesDoSemestre() == std::set<std::string>{"concluido"});
+
+    // Concluido com reprovada nao aconteceu; CR fora de 0 a 100 tambem nao.
+    CHECK_FALSE(Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 6, "aprovadas": 5, "cr": 70, "concluido": true } })", Curso())
+                    .dados.progresso.MelhorSemestre().has_value());
+    CHECK_FALSE(Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 6, "aprovadas": 5, "cr": 170 } })", Curso())
+                    .dados.progresso.MelhorSemestre().has_value());
+    // O que fecha, sem os opcionais, entra.
+    const auto minimo = Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5 } })", Curso());
+    REQUIRE(minimo.dados.progresso.MelhorSemestre().has_value());
+    CHECK_FALSE(minimo.dados.progresso.MelhorSemestre()->concluido);
+    CHECK(minimo.dados.progresso.MelhorSemestre()->aprendizados.empty());
+}

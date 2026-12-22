@@ -54,7 +54,7 @@ gabinete não mistura batalhas de mentira com as dos alunos.
 
 | Coluna | O que é |
 |---|---|
-| `formato` | A versão do formato em que **esta linha** foi gravada (hoje `5`). Muda quando uma coluna muda; ver **Quando o formato muda**. |
+| `formato` | A versão do formato em que **esta linha** foi gravada (hoje `7`). Muda quando uma coluna muda; ver **Quando o formato muda**. |
 | `id` | O identificador da tentativa, por exemplo `20261028-140322-0f3a9c21`. O começo é a data e a hora, então ordenar por `id` é ordenar no tempo. |
 | `versao_do_jogo` | O commit de onde o executável foi compilado, ou `dev`. Serve para separar as tentativas de antes e de depois de uma mudança de balanceamento. É lido quando o CMake **configura** o projeto: depois de um `git pull`, rode o `cmake` de novo antes de compilar. |
 | `matricula` | A matrícula do aluno, ou `visitante`. |
@@ -62,7 +62,7 @@ gabinete não mistura batalhas de mentira com as dos alunos.
 | `posicao` | `1` ou `2`: o lado do painel em que o aluno jogou. |
 | `parceiro` | Em dupla, a matrícula do outro aluno. Vazia no solo. |
 | `modo` | `solo` ou `dupla`. |
-| `vez` | Quantas vezes o aluno já tinha tentado esta matéria, contando esta: `1` na primeira. Conta todas as dificuldades e os dois modos, e conta os abandonos. É `0` para visitante. |
+| `vez` | Quantas vezes o aluno já tinha tentado esta matéria, contando esta: `1` na primeira. Conta todas as dificuldades e os dois modos, e conta os abandonos. É `0` para visitante e na prova do Modo Semestre, que não conta (formato 7). |
 | `materia` | O código da matéria (`INF110`, `TCC`...). É a chave estável: o nome pode mudar, o código não. |
 | `nome_da_materia` | O nome da disciplina, para quem lê. |
 | `professor` | O professor da matéria. |
@@ -117,6 +117,9 @@ o bônus do raspão. O que só existe na dupla fica **vazio** no solo.
 | `cortes_do_fio` | As questões que o **fio da explicação** desfez enquanto os dois seguravam o foco (D21). O fio é dos dois: o mesmo número nas duas linhas. |
 | `duvidas_da_turma` | As Dúvidas da **turma** deste aluno (os dois a até 70 px) que acertaram o professor, e ele ouviu (D21). |
 | `pecas_do_cerco` | **Sempre vazia**, como `cercos`. Era o número de peças do cerco do colega que **este** aluno quebrou (D23). |
+| `semestre` | Desde o formato 7, e daqui para baixo só nas provas do **Modo Semestre** (vazias nas do curso). A semente do semestre: a mesma semente, as mesmas seis provas (requisitos-semestre.md, S9). |
+| `etapa` | A prova do semestre, de `1` a `6`. É ela que separa: com `etapa` preenchida, a linha é do semestre, tem `vez` `0` e fica fora do resumo (D11). |
+| `aprendizados` | O caderno do aluno ao **começar** esta prova, escrito como o `--aprendizados` da simulação (`arvore,overclock`); vazio sem nenhum. |
 
 ## `tentativas_fases.csv`
 
@@ -156,7 +159,9 @@ comemorou (ou que não passou).
 
 Uma linha por aluno, matéria, dificuldade e modo. Os **visitantes ficam de
 fora**: várias pessoas diferentes jogam como visitante, e somá-las seria somar
-alunos diferentes.
+alunos diferentes. As provas do **Modo Semestre** (formato 7, `etapa`
+preenchida) também: elas têm a curva, os aprendizados e os agravantes do
+semestre, e não se misturam com as do curso (D11).
 
 | Coluna | O que é |
 |---|---|

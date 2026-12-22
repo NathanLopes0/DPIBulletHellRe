@@ -313,6 +313,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/MateriasArquivo.h
         Source/Aluno/Ficha.cpp
         Source/Aluno/Ficha.h
+        Source/Aluno/RecordeDoSemestre.cpp
+        Source/Aluno/RecordeDoSemestre.h
         Source/Aluno/FichaArquivo.cpp
         Source/Aluno/FichaArquivo.h
         Source/Motor/ConfiguracaoArquivo.cpp
@@ -903,6 +905,7 @@ add_executable(dpi_tests
         tests/test_ranking.cpp
         tests/test_matricula.cpp
         tests/test_ficha.cpp
+        tests/test_recorde_do_semestre.cpp
         tests/test_materias.cpp
         tests/test_orientacao.cpp
         tests/test_escolta.cpp
@@ -1113,6 +1116,8 @@ add_executable(dpi_tests
         Source/Aluno/Exportacao.h
         Source/Aluno/Ficha.cpp
         Source/Aluno/Ficha.h
+        Source/Aluno/RecordeDoSemestre.cpp
+        Source/Aluno/RecordeDoSemestre.h
         Source/Aluno/Progresso.h
         Source/Motor/Caminhos.cpp
         Source/Motor/Caminhos.h

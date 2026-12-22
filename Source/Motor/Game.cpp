@@ -1279,6 +1279,8 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     }
     mSemestre.emplace(std::move(provas), caderno);
     mSementeDoSemestre = semente;
+    mFimDoSemestreRegistrado = false;
+    mFraseDoFimDoSemestre.clear();
     // --etapa: as provas de antes ficam aprovadas, raspando, e o que se escolheu nelas ja esta no caderno.
     for (int k = 1; k < etapa; ++k) {
         mSemestre->Registrar(Progresso::kNotaDeAprovacao);
@@ -1332,6 +1334,7 @@ void Game::RegistrarNotaDoSemestre(const float nota) {
     SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
             mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
 
+    RegistrarFimDoSemestre();
     SairSeOSemestreAcabou();
 }
 
@@ -1366,7 +1369,37 @@ void Game::TrancarSemestre() {
     if (!mSemestre) return;
     mSemestre->Trancar();
     SDL_Log("SEMESTRE: trancado depois de %d prova(s).", mSemestre->Feitas());
+    RegistrarFimDoSemestre();
     SairSeOSemestreAcabou();
+}
+
+void Game::RegistrarFimDoSemestre() {
+    if (!mSemestre || !mSemestre->Acabou() || mFimDoSemestreRegistrado) return;
+    mFimDoSemestreRegistrado = true;
+    // So vai para a ficha de quem tem uma, e nunca da simulacao: o placar e de gente jogando. O semestre
+    // trancado antes da primeira prova nao e um semestre.
+    if (mSimulacao.Ativa() || mSemestre->Feitas() == 0 || mSessoes.empty() || !ProgressoEGravado(0)) return;
+
+    RecordeDoSemestre::Marca marca;
+    marca.provas = mSemestre->Feitas();
+    marca.aprovadas = mSemestre->Aprovadas();
+    marca.cr = mSemestre->CR();
+    marca.concluido = mSemestre->Concluido();
+    marca.quando = Relogio::Agora();
+    marca.aprendizados = Aprendizados::Chaves(mSemestre->Caderno());
+
+    Progresso& progresso = mSessoes.front().progresso;
+    const bool recorde = progresso.RegistrarSemestre(marca);
+    std::vector<RecordeDoSemestre::Mencao> novas;
+    for (const RecordeDoSemestre::Mencao m : RecordeDoSemestre::Ganhas(marca)) {
+        if (progresso.RegistrarMencaoDoSemestre(RecordeDoSemestre::Chave(m))) novas.push_back(m);
+    }
+    mFraseDoFimDoSemestre = RecordeDoSemestre::FraseDoFim(recorde, novas);
+    SDL_Log("SEMESTRE: %d de %d, CR %.2f%s; %zu mencao(oes) nova(s).", marca.aprovadas, marca.provas,
+            static_cast<double>(marca.cr), recorde ? ", recorde novo" : "", novas.size());
+    if ((recorde || !novas.empty()) && !GravarFicha(0)) {
+        SDL_Log("SEMESTRE: nao consegui gravar o semestre na ficha de %s.", mSessoes.front().matricula.c_str());
+    }
 }
 
 void Game::SairSeOSemestreAcabou() const {
