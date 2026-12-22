@@ -57,6 +57,15 @@ O workflow `.github/workflows/executaveis.yml` roda os dois scripts no GitHub:
 numa tag `v*` publica os pacotes numa Release; pela aba Actions (**Run
 workflow**) deixa os pacotes nos *Artifacts* da execução.
 
+**A versão de teste do Modo Semestre** sai sozinha: a cada push na
+`feat/modo-semestre` que mexe no jogo, o `.github/workflows/versao-de-teste.yml`
+compila o pacote do Windows e troca o que está na página
+[teste-semestre](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre),
+sem esperar os Testes. O pacote leva o que há em `Ferramentas/pacote-de-teste/`:
+o `Atualizar.bat` compara o `versao.txt` da pasta com o da página, baixa o zip e
+troca só os arquivos do jogo (o `Saves/` fica). O `Ferramentas/testes/atualizador.ps1`
+o testa num Windows, no mesmo workflow, antes de publicar.
+
 O Windows avisa "o Windows protegeu o computador" em todo programa sem
 assinatura digital: "Mais informações" e "Executar assim mesmo". O
 `LEIA-ME.txt` do pacote diz isso a quem joga.
