@@ -18,6 +18,7 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 | `Assets/Attacks/<professor>/projeteis.json` | o catálogo de projéteis daquele professor |
 | `Assets/personagens.json` | as peças de que o personagem do aluno é montado |
 | `Assets/semestre.json` | o Modo Semestre: os grupos de matérias e as seis etapas |
+| `Assets/Attacks/<professor>/fases-semestre.json` | as fases a mais do professor no Modo Semestre |
 
 ---
 
@@ -484,6 +485,36 @@ dispara nada, e esse disparo vazio não passa a vez nem faz barulho.
 
 ---
 
+## `<professor>/fases-semestre.json`
+
+As **fases extras** do professor no Modo Semestre (`requisitos-semestre.md`, D4):
+as que entram depois da terceira, antes de a nota decidir. O formato é o do
+`fases.json`, com três diferenças:
+
+- As chaves são só `StateFour` e, se houver a segunda, `StateFive`. A quinta sem
+  a quarta é um problema de leitura: ela nunca entraria.
+- **Sem `proximo`**: a terceira passa para a quarta, a quarta para a quinta, e a
+  última fica com o fim que era o da terceira (`FasesExtras::Juntar`). Quantas
+  entram é a prova que diz, em `"fasesExtras"` no `semestre.json`.
+- As `regras` costumam ir **escritas no próprio ataque**, para o `regras.json`,
+  que o jogo de sempre lê, não mudar. Os projéteis são os do `projeteis.json`.
+
+O arquivo é opcional: o professor sem ele joga as fases de sempre, sem travar, e
+o log diz (`FASES: o chefe "..." não tem fases extras`). Um arquivo com problema
+também fica de fora inteiro. O jogo de sempre nunca o lê: quem pede as fases
+extras é o `IBossFactory`, só no semestre. Os testes que valem para toda fase
+(`tests/test_arquivos_de_dados.cpp`) valem para estas também, e cada uma tem de
+ter um título só dela.
+
+O bônus de fase limpa se reparte entre todas as fases regulares
+(`FasesExtras::FatorDaFaseLimpa`), para a luta limpa inteira continuar valendo o
+mesmo que valia com três.
+
+Para ver uma fase sozinha: `--semestre --semente S --etapa K --estado StateFour`,
+com uma semente em que a matéria caia na etapa.
+
+---
+
 ## `<professor>/regras.json`
 
 **Uma pasta por professor**: `Assets/Attacks/salles/regras.json`. Cada chave é um
@@ -840,7 +871,7 @@ seguidas, para quem já passou na matéria secreta.
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis" },
-    { "grupo": "medias", "nivel": "dificil", "agravante": 1 }
+    { "grupo": "medias", "nivel": "dificil", "agravante": 1, "fasesExtras": 1 }
   ]
 }
 ```
@@ -848,7 +879,7 @@ seguidas, para quem já passou na matéria secreta.
 | | |
 |---|---|
 | `grupos` | cada grupo, uma lista de códigos de `materias.json`, **da matéria mais fácil para a mais difícil**. Só entra matéria que se joga sem mais nada: com `chefe`, sem `orientacao` (o TCC) e fora do `tutorial` |
-| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`) e o `agravante` (de 0, a prova de sempre e o padrão, a 3) |
+| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3) e as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2) |
 
 Cada semestre sorteia uma matéria do grupo de cada etapa, **sem repetir nenhuma**
 (`Semestre::Plano`). Etapas seguidas do mesmo grupo jogam as sorteadas na ordem
@@ -862,6 +893,9 @@ O agravante são os projéteis a mais da matéria da etapa
 (`requisitos-semestre.md`, S7 e 5.4), nos níveis 1 a 3. Uma matéria sem o dela
 (`Agravantes::DaMateria`) vale só pelo nível do chefe.
 
+As fases extras vêm do `fases-semestre.json` do professor. Quem não tem o
+arquivo, ou tem menos fases do que a etapa pede, joga com as que há.
+
 ---
 
 ## Onde cada um é lido
@@ -874,6 +908,7 @@ motor.
 |---|---|---|
 | `materias.json` | `Materias::LerMaterias` | `MateriasArquivo.cpp` |
 | `<professor>/fases.json` | `LerFases` | `FasesDeAtaqueArquivo.cpp` |
+| `<professor>/fases-semestre.json` | `LerFases`, `FasesExtras::Conferir` e `FasesExtras::Juntar` | `FasesDeAtaqueArquivo.cpp` |
 | `<professor>/regras.json` | `LerRegras` | `RegrasDeAtaqueArquivo.cpp` |
 | `<professor>/projeteis.json` | `LerProjeteis` | `ProjeteisDeChefeArquivo.cpp` |
 | `personagens.json` | `Personagens::LerCatalogo` | `PersonagensArquivo.cpp` |

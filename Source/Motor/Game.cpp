@@ -1292,6 +1292,7 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         if (!plano.empty()) plano += ", ";
         plano += Materias::Carregadas().CodigoDe(p.materia) + " " + Dificuldade::Chave(p.nivel);
         if (p.agravante > 0) plano += " +" + std::to_string(p.agravante);
+        if (p.fasesExtras > 0) plano += " (" + std::to_string(p.fasesExtras) + " a mais)";
     }
     SDL_Log("SEMESTRE: semente %u: %s", semente, plano.c_str());
 
@@ -1299,9 +1300,10 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     // escrito como o --aprendizados que o refaz.
     if (const Semestre::Prova* p = etapa > 0 ? mSemestre->Atual() : nullptr) {
         const std::string chaves = Aprendizados::Chaves(mSemestre->Caderno());
-        std::printf("ETAPA %d materia=%s nivel=%s agravante=%d aprendizados=%s\n", etapa,
+        const std::string aMais = p->fasesExtras > 0 ? " fasesExtras=" + std::to_string(p->fasesExtras) : "";
+        std::printf("ETAPA %d materia=%s nivel=%s agravante=%d%s aprendizados=%s\n", etapa,
                     codigos[static_cast<size_t>(etapa - 1)].c_str(), Dificuldade::Chave(p->nivel), p->agravante,
-                    chaves.empty() ? "-" : chaves.c_str());
+                    aMais.c_str(), chaves.empty() ? "-" : chaves.c_str());
         std::fflush(stdout);
     }
     return true;

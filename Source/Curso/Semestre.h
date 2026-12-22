@@ -24,8 +24,10 @@ namespace Semestre {
     /// qualquer nivel (D1): e o recorde que conta, e nao a ultima nota.
     bool Liberado(const Materias::Lista& materias, const Progresso& progresso);
 
-    /// O maior agravante de uma etapa: as tres ultimas tem o 1, o 2 e o 3 (D4).
+    /// O maior agravante de uma etapa (D4).
     constexpr int kMaiorAgravante = 3;
+    /// O maximo de fases extras de uma etapa (D4): as que FasesExtras::Juntar sabe por na luta.
+    constexpr int kMaximoDeFasesExtras = 2;
 
     /// Um grupo de Assets/semestre.json: os indices das materias (Materias::Lista), da mais facil
     /// para a mais dificil.
@@ -34,12 +36,13 @@ namespace Semestre {
         std::vector<int> materias;
     };
 
-    /// Uma etapa do semestre: de que grupo sai a materia, em que nivel ela e jogada e com que
-    /// agravante (0: a prova de sempre).
+    /// Uma etapa do semestre: de que grupo sai a materia, em que nivel ela e jogada, com que
+    /// agravante (0: a prova de sempre) e com quantas fases a mais do professor (0: as de sempre).
     struct Etapa {
         std::string grupo;
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
         int agravante = 0;
+        int fasesExtras = 0;
     };
 
     /// Assets/semestre.json lido.
@@ -63,6 +66,7 @@ namespace Semestre {
         int materia = -1;   ///< o indice em Materias::Lista
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
         int agravante = 0;
+        int fasesExtras = 0;
     };
 
     /// As provas do semestre da semente 'semente', uma por etapa: a materia sorteada do grupo da

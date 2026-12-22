@@ -99,15 +99,18 @@ void IBossFactory::ConfigureAttacksAndFSM(Boss* boss) {
         return;
     }
 
+    // As fases a mais que a prova do semestre pede (requisitos-semestre.md, D4); fora dele, nenhuma.
+    const Game* game = boss->GetScene() ? boss->GetScene()->GetGame() : nullptr;
+    const Semestre::Prova* prova = game && game->EmSemestre() ? game->SemestreEmCurso()->Atual() : nullptr;
+
     // Nao ha configuracao de reserva em c++.
-    if (!ConfigurarFasesDeArquivo(boss, fsm, Pasta())) {
+    if (!ConfigurarFasesDeArquivo(boss, fsm, Pasta(), prova ? prova->fasesExtras : 0)) {
         SDL_Log("ERRO CRITICO: o chefe \"%s\" nao pode ser montado a partir de "
                 "Assets/Attacks/%s/fases.json e ficara sem ataque. As linhas "
                 "FASES: acima dizem o motivo.", Pasta().c_str(), Pasta().c_str());
     }
 
     // A simulacao pode comecar numa fase dada (--estado): mede ou fotografa uma fase sozinha.
-    const Game* game = boss->GetScene() ? boss->GetScene()->GetGame() : nullptr;
     const std::string& estado = game ? game->ConfiguracaoDaSimulacao().estado : std::string();
     boss->SetInitialState(estado.empty() ? "StateOne" : estado);
 }

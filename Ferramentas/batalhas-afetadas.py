@@ -32,7 +32,9 @@ AS REGRAS, de cada arquivo mudado (as escolhas de todos se somam):
              numa regra abaixo. Na duvida, tudo: errar para mais so custa tempo.
   semestre   o que so o Modo Semestre executa (SEMESTRE, abaixo, com o porque de cada um): as lutas
              do semestre, o semestre inteiro e UMA batalha tradicional, para ver o jogo abrir.
-             Nenhuma das 84 alem dessa. Vale enquanto o portao das PORTAS passa (abaixo).
+             Nenhuma das 84 alem dessa. Vale enquanto o portao das PORTAS passa (abaixo). O
+             fases-semestre.json de um professor (as fases extras dele) roda so as lutas do semestre em
+             que a materia dele cai.
   tela do    as telas e o desenho do semestre (SEMESTRE_TELAS): o semestre inteiro, que passa por
   semestre   elas, e a fumaca das duas linhas de base. Nao mexem na nota de luta nenhuma.
   professor  Assets/Attacks/<chefe>/, Assets/Teachers/DPIBH<Chefe>..., a classe dele em
@@ -100,6 +102,8 @@ SEMESTRE = [
      'o agravante na luta: a Battle so o cria com EmSemestre(), na etapa com agravante'),
     (r'^Assets/semestre\.json$',
      'as regras do semestre: so o Semestre::Carregadas as le, e so ao comecar um'),
+    (r'^Assets/Attacks/[^/]+/fases-semestre\.json$',
+     'as fases extras de um professor: so entram na luta se a prova do semestre as pede (IBossFactory)'),
 ]
 SEMESTRE_TELAS = [
     (r'^Source/Scenes/(TelaDoSemestre|EscolhaDoAprendizado)\.(cpp|h)$',
@@ -118,6 +122,8 @@ PORTAS = {
                              ' so decide se o menu mostra a entrada',
     'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados e mGradeDoSemestre',
     'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade so com EmSemestre()',
+    'Source/Actors/Teachers/BossFactory/IBossFactory.cpp': 'pede as fases extras da prova so com EmSemestre();'
+                                                           ' fora dele, zero',
     'Source/Scenes/Battle/PausaDaBatalha.h': 'so o bool noSemestre',
     'Source/Scenes/Battle/PausaDaBatalha.cpp': 'so o bool noSemestre, que a Battle tira de EmSemestre()',
     'Source/Scenes/Battle/TelaDoResultado.cpp': 'tudo do semestre sob EmSemestre()',
@@ -416,7 +422,13 @@ def escolher(arquivos, repo, cmake=None):
                 return
             e.somar_tradicional({FUMACA} & existem)
             e.inteiro = True
-            if porque:
+            chefe = chefe_do_arquivo(a, chefes)
+            if porque and chefe:
+                dele = lutas_do_chefe_no_semestre(chefe, lista, lutas, repo.materia_das_lutas_do_semestre())
+                e.somar_semestre(dele)
+                e.motivos.append(f'semestre   {nome} ({porque}): {len(dele)} luta(s) do semestre com {chefe}, o'
+                                 f' semestre inteiro e a fumaca {FUMACA}')
+            elif porque:
                 e.todo_o_semestre()
                 e.motivos.append(f'semestre   {nome} ({porque}): as lutas do semestre, o semestre inteiro'
                                  f' e a fumaca {FUMACA}')

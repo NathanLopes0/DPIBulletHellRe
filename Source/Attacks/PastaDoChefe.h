@@ -10,6 +10,8 @@
 namespace PastaDoChefe {
 
 constexpr const char* kFases = "fases.json";
+/// As fases a mais do Modo Semestre (FasesExtras.h). So quem as tem tem o arquivo.
+constexpr const char* kFasesExtras = "fases-semestre.json";
 constexpr const char* kRegras = "regras.json";
 constexpr const char* kProjeteis = "projeteis.json";
 
