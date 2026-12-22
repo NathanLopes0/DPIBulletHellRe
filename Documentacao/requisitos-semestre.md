@@ -58,7 +58,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 
 | # | Questão | Decisão |
 |---|---|---|
-| D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60 |
+| D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60. **Proposta**: para a dupla abrir, basta um dos dois |
 | D2 | Quantas matérias | **Seis**: três de aquecimento e três que sobem rápido |
 | D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil, e sem agravante por enquanto (seção 4.5). Para serem sempre as mesmas, basta deixar três no grupo |
 | D4 | As três últimas, e os extras | **Decidido** (22/12/2026): uma de cada grupo — médias, difíceis e as optativas —, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 2, 2 e 3) e fases extras (1, 1, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
@@ -69,7 +69,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D9 | Repetir um aprendizado | **Não acontece**: cada matéria cai uma vez no semestre, e as cartas são só dela. Por isso **não há níveis**: cada poder vem inteiro na primeira vez |
 | D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
-| D12 | Dupla | **Proposta**: primeiro só o solo. Os dados já nascem por aluno, para a dupla entrar depois (cada um com os seus aprendizados) |
+| D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
 | D14 | Quantos poderes por matéria | **Decidido**: **cinco** por matéria, e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre: o mesmo semestre, as mesmas cartas. **Proposta**: os cinco são um de cada classe — tiro, defesa, campo e movimento — e um quinto de qualquer uma |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro combos e os números fecharam no passo 9 (S12) |
@@ -95,8 +95,8 @@ o andamento (D5, D7).
 
 - **A porta**: a escolha da dificuldade (`EscolhaDaDificuldade`) ganha uma
   terceira resposta, a faixa **MODO SEMESTRE** embaixo dos dois cartões, quando
-  `Game::SemestreLiberado` vale: um aluno só (D12) que já passou numa secreta
-  (D1). Os lados trocam entre Normal e Difícil; para baixo o cursor vai à faixa,
+  `Game::SemestreLiberado` vale: quem joga já passou numa secreta (D1), e na
+  dupla basta um dos dois (S11). Os lados trocam entre Normal e Difícil; para baixo o cursor vai à faixa,
   e para cima volta ao nível em que estava (`Semestre::Mover`). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
   "Como você vai encarar o semestre?", e o semestre é uma terceira resposta, com
   a curva dele (D3, D4); a seleção de fases é uma grade de matérias, com os
@@ -283,7 +283,8 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
   cada três é derrubável. O tipo de projétil é o que cada agravante pede em
   `Agravantes::Projetil`: antes da #9 saía o primeiro do chefe pelo nome, e o
   *deadlock* soltava cópias do Vitor inteiro. O agravante recebe todos os alunos
-  da luta: na dupla (S11), o pop-up já alterna entre os dois.
+  da luta: na dupla (S11), o que mira num aluno (o pop-up, o mapa de calor, o
+  *overfitting*) alterna entre os dois.
   As regras puras ficam em `Curso/Agravantes/`, e o lado SDL em
   `Scenes/Battle/Agravantes/`; o seletor do CI conta as duas pastas como do
   semestre.
@@ -330,6 +331,8 @@ testados):
   que caem antes da hora voltam a encher dali. É o que sobrou do "especial
   carregando", que saiu com S5. Sem nenhum aprendizado, o que a prova vale:
   "Cada prova aprovada vale um aprendizado."
+- **Em dupla** (S11), os dois cadernos, um embaixo do outro, cada um na cor do
+  aluno dele, com um risco entre eles.
 - As células e os nomes são montados uma vez, no começo da luta; a recarga
   anda a cada quadro. Só desenha: a medida de cada luta não muda por ela.
 
@@ -342,6 +345,10 @@ testados):
   concluído com reprovada, CR fora de 0 a 100) é descartado com o motivo. A regra
   é pura, em `Aluno/RecordeDoSemestre.h`: o melhor é o de **mais provas
   aprovadas** e, no empate, o de **CR maior**; o empate inteiro deixa o de antes.
+- **Em dupla** (S11), outro recorde, à parte do de quem joga sozinho: o melhor
+  semestre em dupla fica em `"semestreDupla"`, com a matrícula do `"parceiro"`, na
+  ficha dos dois. As provas e o CR são da dupla; o caderno e as menções, de cada
+  um.
 - **Quando grava** (`Game::RegistrarFimDoSemestre`): uma vez, quando o semestre
   acaba (reprovou, trancou ou concluiu), só com ficha (o visitante não grava) e
   nunca na simulação; o trancado antes da primeira prova não conta. A ociosidade
@@ -357,12 +364,15 @@ testados):
   antes, com qualquer nota. O ranking só mostra a mais nova que alguém já jogou.
   As menções já ganhas ficam.
 - **O ranking de semestres**: o Botão 3 na tela do fim abre a `TelaDeRanking`
-  numa lista só, sem abas (`PedidoDeRanking::semestre`; `Ranking::DeSemestres`):
-  aprovadas de feitas e o CR, em dourado o concluído. E um cartaz na atração
+  em duas listas, *Sozinho* e *Em dupla* (`PedidoDeRanking::semestre`;
+  `Ranking::DeSemestres` e `DuplasNosSemestres`), começando pela de quem jogou:
+  aprovadas de feitas e o CR, em dourado o concluído. A dupla aparece uma vez, com
+  o melhor semestre dela nas duas fichas. E um cartaz de cada lista na atração
   (`Atracao::CriarSemestres`), entre as listas do curso e o mural.
 - **O `tentativas.csv`** (`Pesquisa/Tentativas.h`, formato 7): as colunas
   `semestre` (a semente), `etapa` (1 a 6) e `aprendizados` (o caderno ao começar
-  a prova), vazias nas provas do curso. A prova do semestre tem `vez` 0 e fica
+  a prova; em dupla, cada linha traz o do aluno dela), vazias nas provas do
+  curso. A prova do semestre tem `vez` 0 e fica
   fora do resumo, para a análise não misturar as provas do semestre com as do
   curso (D11; `dados-das-tentativas.md`).
 
@@ -373,7 +383,9 @@ testados):
   começa; uma chave repetida vale uma vez) e `--etapa K` (direto na prova K, com
   as de antes aprovadas, raspando, e a escolha de cada uma já feita).
   `--aprendizados piloto` é o caderno que o piloto teria juntado até ali
-  (`Semestre::CadernoDoPiloto`).
+  (`Semestre::CadernoDoPiloto`). Com `--jogadores 2`, o semestre é em dupla, e o
+  `--aprendizados` separa o caderno de cada aluno com ponto e vírgula
+  (`"overclock;hlt,ecc"`); um só vale para os dois.
 - **A regra fixa do piloto**: em cada escolha, a carta do rodízio
   (`Semestre::CartaDoPiloto`), pela etapa, entre as três sorteadas — a primeira
   na 1ª, a segunda na 2ª, a terceira na 3ª, a primeira de novo na 4ª e a segunda
@@ -387,8 +399,8 @@ testados):
   comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
   seis etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
-  piloto, e uma luta por combo (S12, desde o passo 9) — 26 lutas —, comparadas
-  quadro a quadro com as gravadas em
+  piloto, uma luta por combo (S12, desde o passo 9) e quatro em dupla (S11,
+  desde o passo 15) — 30 lutas —, comparadas quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
@@ -407,10 +419,39 @@ testados):
   — no empate, a primeira —, para medir os combos (S12). Em 1000 semestres, ele
   fecha combo em 107, e o do rodízio em 10.
 
-### S11. A dupla — *depois*
+### S11. A dupla — *feito no passo 15*
 
-Cada aluno com os seus aprendizados e a sua escolha; a tela entre as provas com
-os dois; o fio e o resto da dupla valendo dentro do semestre.
+Dois alunos jogam o semestre inteiro, cada um com os seus poderes. **As provas,
+as notas e o CR são da dupla; o caderno, as conexões e os combos, de cada um**
+(`Semestre::Andamento`, com um caderno e uma escolha por aluno).
+
+- **Quem entra**: a faixa MODO SEMESTRE aparece também para a dupla quando um dos
+  dois já passou numa secreta (`Semestre::Liberado`): quem já abriu o modo o
+  mostra a um amigo.
+- **O sorteio** de cada um é outro (`Semestre::SementeDaEscolha`, com o aluno): o
+  do primeiro é o de quem joga sozinho com a mesma semente. As cartas podem
+  coincidir, e os dois podem levar o mesmo poder.
+- **A escolha**: a tela se divide, J1 na metade da esquerda e J2 na da direita,
+  cada um com o próprio controle. Em meia tela só a carta do cursor fica inteira,
+  e as outras encolhem ao lado dela (`Destaque::Fila`). Quem escolhe primeiro vê
+  *PRONTO*, e a tela só segue quando os dois confirmarem. As cartas, o cursor e o
+  anúncio de um aluno são uma `MesaDeCartas`; sozinho, a mesa é a tela inteira.
+- **A tela do semestre** mostra os dois cadernos, cada um na cor do aluno, e no
+  fim o que cada um ganhou. Qualquer um dos dois segue.
+- **Na luta**, os poderes dos dois valem ao mesmo tempo, cada um na cor do dono
+  (V2): um `AprendizadosEmCampo` por aluno. **O poder que os dois têm se reveza**:
+  o relógio do segundo aluno começa meio período atrás
+  (`Ritmo::ComecoDoSegundo`), para dois `HLT`, dois `LIMIT` ou dois Round Robin
+  não caírem juntos. Quando dois poderes seguram os mesmos tiros, o segundo não
+  guarda o zero do primeiro, que os prenderia para sempre.
+- **Os projéteis extras** (S7) olham os dois alunos: o que mira num deles alterna,
+  e o que nasce no campo nasce longe dos dois.
+- **O que a dupla já tem** — o fio, o cadeado duplo, o intercâmbio, o toca aqui —
+  vale dentro do semestre. Nas fases extras, o cadeado fecha em metade das lutas,
+  como na terceira (`requisitos-coop-2.md`, 2.7).
+- **O recorde, o ranking e o registro** estão na S9; a simulação e as lutas em
+  dupla da linha de base, na S10. Sozinho, nada mudou: as 26 lutas saíram
+  idênticas, quadro a quadro.
 
 ### S12. Os combos — *feito no passo 9*
 
@@ -557,7 +598,7 @@ o jeito de um agir. Os quatro combos (S12) não mudam.
 | 12 | `feat/semestre-poderes-dificeis` | INF 425, INF 221 e INF 451, com os cinco de cada | sim |
 | 13 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |
 | 14 | `feat/semestre-placar` | S9 | sim |
-| 15 | — | S11, a dupla | sim |
+| 15 | `feat/semestre-dupla` | S11, a dupla (feito) | sim |
 
 O passo 6 começa pela INF 420 porque é o exemplo que pediu a revisão (os agentes
 e os *guardrails*); as fáceis vêm logo depois porque todo semestre passa por
@@ -702,6 +743,21 @@ da terceira em diante. Feita aos poucos:
   `arquivos-de-dados.md`). Fora do semestre ninguém lê o arquivo. As fases estão
   na 5.5.
 - **A medição** (#13): na 7.7, com o que ela mudou nas fases extras.
+
+### 4.6 Depois do passo 15
+
+A dupla está feita (S11, issue #17). O que ela mexeu fora do semestre: o cadeado
+duplo conhece as fases extras (`StateFour` e `StateFive`, que só existem no
+semestre), a `Ficha` ganhou uma chave opcional (a versão segue 13) e o registro
+das tentativas passou a coluna `aprendizados` da prova para o aluno, sem mudar o
+formato. A linha de base tradicional tem de seguir idêntica.
+
+**O que espera o Nathan**: as duas propostas (D1 e D12) e a gravação das quatro
+lutas em dupla (`d1_e2`, `d7_e3`, `d1_e5` e `d7_e6`), que saem como *sem gravada*
+até a próxima vez que a linha de base do semestre for regravada.
+
+**O que falta**: as outras conexões do documento de design e a medição de
+equilíbrio dos poderes — em dupla, com dois cadernos no mesmo campo, inclusive.
 
 ## 5. O catálogo
 

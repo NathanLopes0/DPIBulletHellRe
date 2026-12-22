@@ -119,7 +119,7 @@ o bônus do raspão. O que só existe na dupla fica **vazio** no solo.
 | `pecas_do_cerco` | **Sempre vazia**, como `cercos`. Era o número de peças do cerco do colega que **este** aluno quebrou (D23). |
 | `semestre` | Desde o formato 7, e daqui para baixo só nas provas do **Modo Semestre** (vazias nas do curso). A semente do semestre: a mesma semente, as mesmas seis provas (requisitos-semestre.md, S9). |
 | `etapa` | A prova do semestre, de `1` a `6`. É ela que separa: com `etapa` preenchida, a linha é do semestre, tem `vez` `0` e fica fora do resumo (D11). |
-| `aprendizados` | O caderno do aluno ao **começar** esta prova, escrito como o `--aprendizados` da simulação (`arvore,overclock`); vazio sem nenhum. |
+| `aprendizados` | O caderno do aluno ao **começar** esta prova, escrito como o `--aprendizados` da simulação (`arvore,overclock`); vazio sem nenhum. Em dupla, cada linha traz o do aluno dela. |
 
 ## `tentativas_fases.csv`
 
