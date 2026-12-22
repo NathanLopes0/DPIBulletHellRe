@@ -40,7 +40,8 @@
         ] },
       { "etapa": "Feixe", "estrategia": "TokenAttack", "projetil": "Token",
         "projeteis": 4, "velocidade": 330, "intervalo": 0.08, "cooldown": 1.8, "variar": { "cadencia": 0.2 },
-        "tokens": { "temperatura": 0, "frase": ["te", "pre", "diz", "e"] } },
+        "tokens": { "temperatura": 0, "frase": ["te", "pre", "diz", "e"] },
+        "regras": [ { "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 330, "atraso": 0.4, "mira": "MirarNoJogador" } } ] },
 
       { "etapa": "Poda", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 16, "velocidade": 350, "angulo": 0, "intervalo": 0, "cooldown": 2.8, "fio": 4,
@@ -80,7 +81,8 @@
         ] },
       { "etapa": "Poda", "estrategia": "TokenAttack", "projetil": "Token",
         "projeteis": 5, "velocidade": 370, "intervalo": 0.08, "cooldown": 1.7, "variar": { "cadencia": 0.2 },
-        "tokens": { "temperatura": 0, "frase": ["o", "mo", "de", "lo", "e"] } }
+        "tokens": { "temperatura": 0, "frase": ["o", "mo", "de", "lo", "e"] },
+        "regras": [ { "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 370, "atraso": 0.4, "mira": "MirarNoJogador" } } ] }
     ]
   }
 }
