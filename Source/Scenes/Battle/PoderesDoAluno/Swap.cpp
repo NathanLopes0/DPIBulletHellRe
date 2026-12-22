@@ -26,10 +26,14 @@ namespace {
 
     namespace S = Aprendizados::Swap;
 
-    /// O disco no pe do campo: a meia largura e a altura (px), e quanto acima da borda de baixo.
+    /// O disco no pe do campo: a meia largura e a altura (px), quanto acima da borda de baixo - em cima do
+    /// trilho da moldura, que o taparia -, e quanto ao lado do aluno.
     constexpr float kDiscoX = 16.0f;
     constexpr float kDiscoY = 10.0f;
-    constexpr float kDoPe = 22.0f;
+    constexpr float kDoPe = 46.0f;
+    constexpr float kAoLado = 42.0f;
+    /// O numero de quantos ha nele, tanto (px) a esquerda do meio do disco.
+    constexpr float kNumero = kDiscoX + 12.0f;
     /// O risco do tiro encolhendo ate o disco leva tanto (s).
     constexpr float kRisco = 0.35f;
 
@@ -84,7 +88,7 @@ namespace {
                 mEscrito = mDisco.Quantos();
                 mContador->SetText(std::to_string(mEscrito));
             }
-            mContador->GetOwner()->SetPosition(disco + Vector2(kDiscoX + 12.0f, 0.0f));
+            mContador->GetOwner()->SetPosition(disco + Vector2(-kNumero, 0.0f));
         }
 
         /// Acesa com algo no swap; vazio, apagada.
@@ -102,11 +106,10 @@ namespace {
             float idade = 0.0f;
         };
 
-        /// O disco fica no pe do campo, embaixo do aluno.
+        /// O disco fica no pe do campo, a esquerda do aluno, com o numero ainda dentro do campo.
         static Vector2 Disco(const Campo& campo) {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
-            const float x = std::clamp(campo.Centro().x, f.x + kDiscoX + 4.0f, f.x + f.w - kDiscoX - 40.0f);
-            return Vector2(x, f.y + f.h - kDoPe);
+            return Vector2(std::max(campo.Centro().x - kAoLado, f.x + kNumero + 12.0f), f.y + f.h - kDoPe);
         }
 
         /// 'quantos' voltam do disco como Duvidas, direto no professor.

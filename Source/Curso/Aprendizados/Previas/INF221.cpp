@@ -96,10 +96,13 @@ namespace Aprendizados {
             for (int k = 0; k < passando; ++k) {
                 const float x = kX - 0.06f + 0.06f * static_cast<float>(k);
                 Retangulo(q, Marca::Efeito, x - 0.02f, kY - 0.13f, x + 0.02f, kY - 0.1f);
+                // O visto de quem passou.
+                Tracar(q, Marca::Efeito, x - 0.012f, kY - 0.115f, x - 0.003f, kY - 0.106f);
+                Tracar(q, Marca::Efeito, x - 0.003f, kY - 0.106f, x + 0.012f, kY - 0.124f);
             }
             if (t < kChega) {
                 NoCampo(q, Marca::TiroDoProfessor, kX, 0.25f + (kY - 0.25f) * t / kChega);
-                q.rotulos.push_back({"✓ ✓ ✓", kX, kY - 0.2f});
+                q.rotulos.push_back({"testes passando", kX, kY - 0.2f});
             } else {
                 Xis(q, Marca::Efeito, kX + 0.06f, kY - 0.115f, 0.02f);
                 q.rotulos.push_back({"teste quebrou", kX, kY - 0.2f});

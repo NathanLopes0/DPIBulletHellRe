@@ -31,9 +31,10 @@ namespace {
 
     using namespace Aprendizados::Regressao;
 
-    /// O tracejado da reta: o traco e o passo (px), e quanto ela segue alem do previsto.
+    /// O tracejado da reta: o traco e o passo dele (px), e quanto ela segue alem do previsto. O kPasso das
+    /// regras e outro, o tempo (s) entre dois lugares do professor.
     constexpr float kTraco = 6.0f;
-    constexpr float kPasso = 12.0f;
+    constexpr float kPassoDoTraco = 12.0f;
     constexpr float kAlem = 30.0f;
 
     Vector2 CentroDe(const Actor& quem) {
@@ -79,7 +80,7 @@ namespace {
                 const float comprimento = rumo.Length();
                 if (comprimento > 1.0f) {
                     rumo.Normalize();
-                    for (float s = 0.0f; s + kTraco < comprimento + kAlem; s += kPasso) {
+                    for (float s = 0.0f; s + kTraco < comprimento + kAlem; s += kPassoDoTraco) {
                         l.Acrescentar(de + rumo * s, de + rumo * (s + kTraco), ComAlfa(Campo::Cor(), 0.6f * alfa));
                     }
                 }
