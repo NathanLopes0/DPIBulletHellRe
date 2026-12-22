@@ -1,6 +1,7 @@
 // Leitura de formas de trajetoria a partir de texto JSON.
 
 #include "doctest.h"
+#include "../Source/Attacks/Difusao.h"
 #include "../Source/Attacks/PathShapes.h"
 
 using PathShapes::LerFormas;
@@ -312,4 +313,100 @@ TEST_CASE("Formas: a entrada sem pontos, gerador, arvore nem caminhos se explica
 
     REQUIRE(lidas.problemas.size() == 1);
     CHECK(lidas.problemas[0].find("caminhos") != std::string::npos);
+}
+
+// ---- Familia desenhada ("desenho") ----
+
+TEST_CASE("Difusao: os pixels do desenho, na ordem em que se le, centrados embaixo do professor") {
+    Difusao::Desenho d;
+    d.linhas = {"#.#", ".#"};
+    d.espacamento = 40.0f;
+    d.altura = 100.0f;
+
+    const auto pixels = Difusao::Pixels(d);
+    REQUIRE(pixels.size() == 3);
+    CHECK(pixels[0].x == doctest::Approx(-40.0f));
+    CHECK(pixels[0].y == doctest::Approx(100.0f));
+    CHECK(pixels[1].x == doctest::Approx(40.0f));
+    CHECK(pixels[1].y == doctest::Approx(100.0f));
+    CHECK(pixels[2].x == doctest::Approx(0.0f));
+    CHECK(pixels[2].y == doctest::Approx(140.0f));
+}
+
+TEST_CASE("Difusao: todo tiro anda o mesmo tanto ate o pixel dele, e dali cai reto") {
+    // E o que faz a imagem ficar pronta de uma vez, e cair inteira.
+    Difusao::Desenho d;
+    d.linhas = {"#....#", "..##..", "#....#"};
+    const auto pixels = Difusao::Pixels(d);
+    for (std::uint32_t semente = 1; semente <= 30; ++semente) {
+        CAPTURE(semente);
+        d.semente = semente;
+        const auto caminhos = Difusao::Caminhos(d);
+        REQUIRE(caminhos.size() == pixels.size());
+        for (size_t i = 0; i < caminhos.size(); ++i) {
+            CAPTURE(i);
+            const auto& c = caminhos[i];
+            REQUIRE(c.size() == static_cast<size_t>(Difusao::kPontoDoPixel) + 2);
+
+            float andou = 0.0f;
+            Vector2 antes = Vector2::Zero;
+            for (int k = 0; k <= Difusao::kPontoDoPixel; ++k) {
+                andou += (c[static_cast<size_t>(k)] - antes).Length();
+                antes = c[static_cast<size_t>(k)];
+            }
+            CHECK(andou == doctest::Approx(d.percurso).epsilon(0.001));
+
+            // No espaco do caminho o tiro sai em x: ali x e para baixo, e y, para a esquerda.
+            const Vector2 noLugar = c[static_cast<size_t>(Difusao::kPontoDoPixel)];
+            CHECK(noLugar.x == doctest::Approx(pixels[i].y));
+            CHECK(noLugar.y == doctest::Approx(-pixels[i].x));
+            CHECK(c.back().y == doctest::Approx(noLugar.y));
+            CHECK(c.back().x - noLugar.x == doctest::Approx(d.queda));
+
+            // O ruido se abre para os lados, e nunca para tras do professor, onde a tela acaba.
+            CHECK(c[0].x > 0.0f);
+        }
+    }
+}
+
+TEST_CASE("Difusao: outra semente muda a nuvem, e nao a imagem") {
+    Difusao::Desenho d;
+    d.linhas = {"##", "##"};
+    const auto umaVez = Difusao::Caminhos(d);
+    const auto deNovo = Difusao::Caminhos(d);
+    d.semente = 2;
+    const auto outra = Difusao::Caminhos(d);
+    REQUIRE(umaVez.size() == 4);
+    REQUIRE(outra.size() == 4);
+    for (size_t i = 0; i < umaVez.size(); ++i) {
+        CHECK((umaVez[i][0] - deNovo[i][0]).Length() < 0.001f);
+        CHECK((umaVez[i][0] - outra[i][0]).Length() > 1.0f);
+        CHECK((umaVez[i][2] - outra[i][2]).Length() < 0.001f);
+    }
+}
+
+TEST_CASE("Formas: \"desenho\" declara uma familia, um caminho por pixel") {
+    const auto lidas = PathShapes::LerFormas(R"({
+      "Seta": { "desenho": { "linhas": [".#.", "###"], "espacamento": 40, "altura": 100, "percurso": 500 } }
+    })");
+    CHECK(lidas.problemas.empty());
+    CHECK(lidas.formas.count("Seta") == 0);
+    REQUIRE(lidas.familias.count("Seta") == 1);
+    CHECK(lidas.familias.at("Seta").size() == 4);
+}
+
+TEST_CASE("Formas: o \"desenho\" torto e recusado, com a frase certa") {
+    struct Caso { const char* json; const char* diz; };
+    for (const Caso& c : {
+        Caso{ R"({"X":{"desenho":{"espacamento":40}}})", "linhas" },
+        Caso{ R"({"X":{"desenho":{"linhas":["#", 3]}}})", "texto" },
+        Caso{ R"({"X":{"desenho":{"linhas":["..", ".."]}}})", "pixel" },
+        Caso{ R"({"X":{"desenho":{"linhas":["##"],"espacamento":0}}})", "espacamento" },
+        Caso{ R"({"X":{"desenho":{"linhas":["##"],"percurso":200}}})", "percurso" } }) {
+        CAPTURE(c.json);
+        const auto lidas = PathShapes::LerFormas(c.json);
+        CHECK(lidas.familias.empty());
+        REQUIRE(lidas.problemas.size() == 1);
+        CHECK(lidas.problemas[0].find(c.diz) != std::string::npos);
+    }
 }

@@ -573,6 +573,7 @@ Escolha no máximo uma forma:
 | `escala` | multiplica o tamanho — e a hitbox junto, porque o colisor multiplica o raio pela escala |
 | `rotacionar` | `true`/`false`: se o sprite gira para acompanhar a direção do voo. **Ausente = não mexe** e vale o que `projeteis.json` pediu |
 | `posto` | o **posto** em que o projétil entra ao nascer: um lugar de onde uma `PontosAttack` atira, ou onde o professor o procura. Existem `quadro`, `observadores`, `agentes`, `nuvens`, `palavra`, `portas`, `registradores`, `estagios`, `pipeline`, `placas`, `acesas`, `fita`, `estados`, `derivacao`, `pilha`, `baldes`, `chaves`, `arvore`, `vetor`, `cronograma` (as páginas das barras do cronograma da proposta do Hugo), `objetivo` (os alvos que abrem o escudo dele), `tabela` e `aviso`; um nome desconhecido é recusado. Volta a vazio quando o pool recicla o projétil |
+| `classe` | a **classe** do tiro, um inteiro de zero para cima: o aluno da mesma classe passa por ele sem se machucar (`BossProjectile::DefinirClasse`). No Daniel são os tipos (0 fogo, 1 água, 2 planta), e o do tipo que o aluno vence ainda é absorvido; a classe tem de ser a da `animacao`, e um teste confere. Volta a nenhuma quando o pool recicla o projétil |
 
 > **`rotacionar` existe porque girar é da rajada, e não do tipo.** Nasceu
 > com o `Estruturas` do Salles antigo, que servia a duas fases com
@@ -715,6 +716,40 @@ mudar um e esquecer o outro faz a mirada acontecer fora do mergulho.
 
 > **`PulsoDeVelocidade` com pausa zero perde a direção.** A direção mora dentro
 > do vetor velocidade; com módulo zero não há o que girar. Use 10 a 20 px/s.
+
+---
+
+## `Paths/formas.json`
+
+As formas que um `Path` percorre, de todos os professores. Os pontos são no
+**espaço do caminho**: o x é o rumo em que o projétil saiu, e o y, a perpendicular
+(num tiro que sai para baixo, y positivo é a esquerda). Uma **forma** vale para
+todo projétil da rajada (`forma`); uma **família**, uma por projétil, pelo índice
+(`formaPorIndice`), e o `projeteis` do ataque tem de ser o tamanho dela.
+
+| A entrada tem | É | O que diz |
+|---|---|---|
+| `pontos` | uma forma | os pontos, na ordem: `[[80, 0], [150, 30], ...]` |
+| `gerador` | uma forma | `tipo` (`Reta`, `Arc`, `Loop` ou `Zigzag`) e os números dele em `a`, `b` e `n` |
+| `arvore` | uma família | uma árvore binária: `divisoes` (4 dá 16 folhas), `tronco`, `passo`, `espacamento` e `saida` |
+| `caminhos` | uma família | uma lista de listas de pontos, escrita à mão |
+| `desenho` | uma família | uma imagem que sai do ruído (`Source/Attacks/Difusao.h`): cada `#` das `linhas` é um projétil |
+
+O `desenho` é o modelo de difusão do Michel:
+
+```json
+"DifusaoVila": {
+  "desenho": { "espacamento": 40, "altura": 90, "percurso": 760, "queda": 900, "semente": 5,
+               "linhas": [ "...#...", "..#.#..", ".#...#." ] }
+}
+```
+
+Cada tiro passa por um ponto do ruído e chega ao pixel dele tendo andado
+exatamente `percurso`, para a imagem ficar pronta de uma vez; depois desce `queda`.
+`espacamento` é a distância entre dois pixels, `altura`, a do professor à primeira
+linha, e `semente`, a da nuvem. O desenho sai centrado embaixo do professor, num
+ataque com `angulo` 0, e a regra o segura no lugar com `"pararNoPonto": 2`. Um
+`percurso` curto demais para o pixel mais longe é recusado.
 
 ---
 
