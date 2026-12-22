@@ -66,4 +66,43 @@ namespace Destaque {
     constexpr float kEntreReflexos = 3.6f;
     constexpr float kDuracaoDoReflexo = 0.9f;
     float Reflexo(float t);
+
+    // ---- A carta do aprendizado ----
+
+    /// As cartas chegam de costas, uma kEntreCartas depois da outra, e viram no caminho: na primeira
+    /// metade o verso estreita, na segunda a frente abre.
+    constexpr float kEntreCartas = 0.13f;
+    constexpr float kDuracaoDaVirada = 0.46f;
+    /// O andamento (0 a 1) da carta 'k', 't' segundos depois de a tela abrir.
+    float AndamentoDaVirada(float t, int k);
+    struct Virada {
+        bool frente = false;
+        float largura = 1.0f;   ///< a da carta, de 0 (de lado) a 1
+        float descida = 0.0f;   ///< de quantos pixels de baixo ela ainda vem
+    };
+    Virada ViradaEm(float andamento);
+
+    /// Escolhida uma, as outras se desfazem em blocos (0 a 1), e ela fica em destaque ate voar para o
+    /// caderno do aluno. O voo parte devagar e chega kPousado antes do fim do anuncio de 'anuncio'
+    /// segundos: o caderno mostra o que entrou antes de a tela trocar.
+    constexpr float kDesfaz = 0.32f;
+    float Desfeita(float desdeAEscolha);
+    constexpr float kVoo = 0.42f;
+    constexpr float kPousado = 0.16f;
+    float Voo(float desdeAEscolha, float anuncio);
+    /// O tamanho da carta no voo: de 1 ao que cabe na linha do caderno.
+    constexpr float kEscalaNoCaderno = 0.08f;
+    float EscalaNoVoo(float voo);
+
+    /// As ondas de quem fechou um combo ou uma conexao: kOndas molduras que abrem em volta da carta,
+    /// uma atras da outra. 'folga' e quanto a onda ja se afastou da carta (px).
+    constexpr int kOndas = 3;
+    constexpr float kVidaDaOnda = 0.8f;
+    constexpr float kEntreOndas = 0.18f;
+    constexpr float kAlcanceDaOnda = 190.0f;
+    struct Onda {
+        float folga = 0.0f;
+        float opacidade = 0.0f;   ///< 0: ela ainda nao saiu, ou ja sumiu
+    };
+    Onda OndaDaCarta(float desdeAEscolha, int k);
 }

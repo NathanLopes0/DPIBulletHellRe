@@ -70,4 +70,36 @@ namespace Destaque {
         const float agora = std::fmod(std::max(0.0f, t), kEntreReflexos);
         return agora < kDuracaoDoReflexo ? Suave(agora / kDuracaoDoReflexo) : -1.0f;
     }
+
+    float AndamentoDaVirada(const float t, const int k) {
+        const float parte = kAtrasoDaEntrada + kEntreCartas * static_cast<float>(std::max(0, k));
+        return DeZeroAUm((t - parte) / kDuracaoDaVirada);
+    }
+
+    Virada ViradaEm(const float andamento) {
+        const float u = DeZeroAUm(andamento);
+        Virada v;
+        v.frente = u >= 0.5f;
+        // De lado no meio do caminho; a largura de uma carta que gira e o cosseno do angulo dela.
+        v.largura = std::fabs(std::cos(Math::Pi * u));
+        v.descida = DeslocamentoDaEntrada(u);
+        return v;
+    }
+
+    float Desfeita(const float desdeAEscolha) { return DeZeroAUm(desdeAEscolha / kDesfaz); }
+
+    float Voo(const float desdeAEscolha, const float anuncio) {
+        const float parte = anuncio - kPousado - kVoo;
+        const float u = DeZeroAUm((desdeAEscolha - parte) / kVoo);
+        return u * u;
+    }
+
+    float EscalaNoVoo(const float voo) { return 1.0f - (1.0f - kEscalaNoCaderno) * DeZeroAUm(voo); }
+
+    Onda OndaDaCarta(const float desdeAEscolha, const int k) {
+        const float u = (desdeAEscolha - kEntreOndas * static_cast<float>(k)) / kVidaDaOnda;
+        if (u < 0.0f || u >= 1.0f) return {};
+        const float aberta = 1.0f - (1.0f - u) * (1.0f - u);   // sai rapido, e freia
+        return {kAlcanceDaOnda * aberta, 1.0f - u};
+    }
 }
