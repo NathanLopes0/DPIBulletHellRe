@@ -7,18 +7,23 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <vector>
 
+#include "EntradaEmFila.h"
 #include "Scene.h"
 #include "../Entrada/Borda.h"
 
 class Font;
 class Actor;
+class DrawCartaoComponent;
 class DrawTextComponent;
 
 /// As seis provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
 /// destaque e as que faltam apagadas. O Botao 1 leva a prova da vez; o Botao 2, apertado duas
 /// vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e o
 /// Botao 1 volta para a escolha da dificuldade.
+/// No comeco e no fim as provas entram em fila; entre duas, o brilho passa da aprovada para a
+/// proxima, e o semestre concluido acende todas, uma atras da outra (Interface/Destaque.h).
 class TelaDoSemestre : public Scene {
 public:
     explicit TelaDoSemestre(Game* game);
@@ -38,12 +43,21 @@ private:
     DrawTextComponent* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
                              int linhas = 1);
     void CriarCartao(int prova, float x, float y);
+    /// O brilho de cada cartao como ele esta agora.
+    void Brilhar();
     /// O rodape e o aviso do trancar.
     void MostrarRodape();
     void Seguir();
     void Sair();
 
+    /// O brilho sai da prova aprovada e chega na da vez neste tempo (s).
+    static constexpr float kPassagem = 0.7f;
+    /// No semestre concluido, cada prova acende este tanto depois da anterior (s).
+    static constexpr float kOndaEntreProvas = 0.16f;
+
     std::unique_ptr<Font> mFonte;
+    std::vector<DrawCartaoComponent*> mCartoes;
+    EntradaEmFila mEntrada;
     DrawTextComponent* mRodape = nullptr;
     DrawTextComponent* mAviso = nullptr;
     float mTempo = 0.0f;

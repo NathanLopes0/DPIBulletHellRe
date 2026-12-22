@@ -1249,6 +1249,10 @@ bool Game::SemestreLiberado() const {
     return Semestre::Liberado(Materias::Carregadas(), mSessoes.front().progresso);
 }
 
+bool Game::SemestreENovidade() const {
+    return !mSessoes.empty() && !mSessoes.front().progresso.MelhorSemestre().has_value();
+}
+
 bool Game::ComecarSemestre(const std::uint32_t semente) {
     std::vector<Semestre::Prova> provas = Semestre::Plano(Semestre::Carregadas(), semente);
     if (provas.empty()) {

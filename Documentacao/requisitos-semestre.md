@@ -100,8 +100,18 @@ o andamento (D5, D7).
   e para cima volta ao nível em que estava (`Semestre::Mover`). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
   "Como você vai encarar o semestre?", e o semestre é uma terceira resposta, com
   a curva dele (D3, D4); a seleção de fases é uma grade de matérias, com os
-  quatro botões ocupados. A revelação do dia em que o modo abre (como a da
-  secreta, `Curso/Revelacao.h`) fica para depois.
+  quatro botões ocupados.
+- **Os efeitos da entrada** (22/12/2026, issue #14): a faixa mostra as seis
+  provas em miniatura, que acendem uma a uma até o capelo de quem conclui, cada
+  uma maior e mais vermelha que a anterior, com um reflexo que a atravessa
+  (`DrawTrilhaDoSemestreComponent`). A escolha em foco — os cartões Normal e
+  Difícil também — cresce, brilha e pulsa (`DrawCartaoComponent`), e com a faixa
+  em foco o resto da tela escurece. Enquanto o aluno não termina um semestre, ela
+  traz o selo **NOVO!** e faíscas (`Game::SemestreENovidade`): é a revelação do
+  dia em que o modo abre. Na tela do semestre as provas entram em fila; entre
+  duas, o brilho passa da aprovada para a próxima, e no semestre concluído corre
+  por todas. Os tempos são puros (`Interface/Destaque.h`), e nenhum segura o
+  botão: confirmar vale desde o primeiro quadro.
 - **O caminho**: o `Game` guarda o `Andamento` e o nível de antes
   (`ComecarSemestre`, `IrParaAProvaDoSemestre`, `RegistrarNotaDoSemestre`,
   `SairDoSemestre`). A tela do semestre (`TelaDoSemestre`, com os textos em

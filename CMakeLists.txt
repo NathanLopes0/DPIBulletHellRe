@@ -42,6 +42,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawTextComponent.cpp
         Source/Components/DrawComponents/DrawCaixaComponent.cpp
         Source/Components/DrawComponents/DrawCaixaComponent.h
+        Source/Components/DrawComponents/DrawCartaoComponent.cpp
+        Source/Components/DrawComponents/DrawCartaoComponent.h
+        Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.cpp
+        Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.h
         Source/Components/DrawComponents/DrawLinhasComponent.cpp
         Source/Components/DrawComponents/DrawLinhasComponent.h
         Source/Components/DrawComponents/DrawTextComponent.h
@@ -272,6 +276,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Destaque.cpp
         Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
@@ -332,6 +337,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/EscolhaDoOrientador.cpp
         Source/Scenes/SelosDeMencao.cpp
         Source/Scenes/SelosDeMencao.h
+        Source/Scenes/EntradaEmFila.cpp
+        Source/Scenes/EntradaEmFila.h
         Source/Scenes/EscolhaDaDificuldade.cpp
         Source/Scenes/EscolhaDaDificuldade.h
         Source/Scenes/TelaDoSemestre.cpp
@@ -887,6 +894,7 @@ add_executable(dpi_tests
         tests/test_nota.cpp
         tests/test_natal.cpp
         tests/test_titulo.cpp
+        tests/test_destaque.cpp
         tests/test_transicao.cpp
         tests/test_ponto_extra.cpp
         tests/test_ajuda.cpp
@@ -1094,6 +1102,7 @@ add_executable(dpi_tests
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Destaque.cpp
         Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
         Source/Interface/Hud.cpp

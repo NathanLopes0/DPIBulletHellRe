@@ -1,0 +1,85 @@
+// O movimento das telas de escolha: o foco, a entrada em fila e a trilha da faixa do Modo Semestre.
+
+#include "doctest.h"
+
+#include "../Source/Interface/Destaque.h"
+
+#include <algorithm>
+
+TEST_CASE("Destaque: o foco chega em 1 e volta a 0 no tempo dele, sem passar") {
+    float foco = 0.0f;
+    float antes = 0.0f;
+    int quadros = 0;
+    for (; foco < 1.0f && quadros < 100; ++quadros) {
+        foco = Destaque::Andar(foco, true, 0.016f);
+        CHECK(foco > antes);
+        antes = foco;
+    }
+    CHECK(static_cast<float>(quadros) * 0.016f == doctest::Approx(Destaque::kFoco).epsilon(0.15));
+    CHECK(Destaque::Andar(1.0f, true, 0.016f) == doctest::Approx(1.0f));
+    // Trocar de cartao no meio nao pula: sai de onde estava.
+    CHECK(Destaque::Andar(0.5f, false, 0.016f) < 0.5f);
+    CHECK(Destaque::Andar(0.5f, false, 0.016f) > 0.3f);
+    CHECK(Destaque::Andar(0.0f, false, 0.016f) == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Destaque: o estalo comeca em 0, passa um pouco do lugar e termina nele") {
+    CHECK(Destaque::Estalo(-1.0f) == doctest::Approx(0.0f));
+    CHECK(Destaque::Estalo(0.0f) == doctest::Approx(0.0f));
+    CHECK(Destaque::Estalo(1.0f) == doctest::Approx(1.0f));
+    CHECK(Destaque::Estalo(3.0f) == doctest::Approx(1.0f));
+    float maior = 0.0f;
+    for (float x = 0.0f; x <= 1.0f; x += 0.01f) maior = std::max(maior, Destaque::Estalo(x));
+    CHECK(maior == doctest::Approx(1.0f + Destaque::kPassada).epsilon(0.01));
+}
+
+TEST_CASE("Destaque: o pulso vai de 0 a 1 e volta em cada volta") {
+    CHECK(Destaque::Pulso(0.0f) == doctest::Approx(0.0f));
+    CHECK(Destaque::Pulso(Destaque::kPulso / 2.0f) == doctest::Approx(1.0f));
+    CHECK(Destaque::Pulso(Destaque::kPulso) == doctest::Approx(0.0f).epsilon(0.001));
+}
+
+TEST_CASE("Destaque: os cartoes entram em fila, e cada um termina no lugar") {
+    // Com a tela abrindo, ninguem entrou; o primeiro parte antes do segundo.
+    CHECK(Destaque::Entrada(0.0f, 0) == doctest::Approx(0.0f));
+    for (float t = 0.0f; t < 1.5f; t += 0.02f) {
+        for (int k = 1; k < 6; ++k) CHECK(Destaque::Entrada(t, k) <= Destaque::Entrada(t, k - 1));
+    }
+    const float fim = Destaque::kAtrasoDaEntrada + 5.0f * Destaque::kEntreEntradas + Destaque::kDuracaoDaEntrada;
+    CHECK(Destaque::Entrada(fim + 0.001f, 5) == doctest::Approx(1.0f));
+    CHECK(fim < 1.0f);   // a fila toda em menos de um segundo
+    // Vem de baixo, e termina no lugar.
+    CHECK(Destaque::DeslocamentoDaEntrada(0.0f) == doctest::Approx(Destaque::kDescida));
+    CHECK(Destaque::DeslocamentoDaEntrada(1.0f) == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Destaque: a trilha acende uma prova por vez, fica toda acesa, apaga e recomeca") {
+    constexpr int kProvas = 6;
+    const float volta = Destaque::VoltaDaTrilha(kProvas);
+    for (int k = 0; k < kProvas; ++k) {
+        CAPTURE(k);
+        const float acende = Destaque::kEntrePassos * static_cast<float>(k);
+        // Logo antes de ela acender, so as de antes; no instante, ela, com o estalo.
+        if (k > 0) {
+            CHECK(Destaque::PassoDaTrilha(acende - 0.01f, k, kProvas).aceso == doctest::Approx(0.0f));
+            CHECK(Destaque::PassoDaTrilha(acende - 0.01f, k - 1, kProvas).aceso == doctest::Approx(1.0f));
+        }
+        CHECK(Destaque::PassoDaTrilha(acende + 0.001f, k, kProvas).aceso == doctest::Approx(1.0f));
+        CHECK(Destaque::PassoDaTrilha(acende + 0.001f, k, kProvas).estalo > 0.9f);
+        // Todas acesas no descanso, sem estalo, e apagadas no fim da volta.
+        const float descanso = Destaque::kEntrePassos * kProvas + Destaque::kTrilhaAcesa * 0.5f;
+        CHECK(Destaque::PassoDaTrilha(descanso, k, kProvas).aceso == doctest::Approx(1.0f));
+        CHECK(Destaque::PassoDaTrilha(descanso, k, kProvas).estalo == doctest::Approx(0.0f));
+        CHECK(Destaque::PassoDaTrilha(volta - 0.001f, k, kProvas).aceso < 0.01f);
+    }
+    // A volta seguinte e igual a primeira.
+    CHECK(Destaque::PassoDaTrilha(volta + 0.5f, 1, kProvas).aceso ==
+          doctest::Approx(Destaque::PassoDaTrilha(0.5f, 1, kProvas).aceso));
+}
+
+TEST_CASE("Destaque: o reflexo atravessa a faixa, some, e volta na hora dele") {
+    CHECK(Destaque::Reflexo(0.0f) == doctest::Approx(0.0f));
+    CHECK(Destaque::Reflexo(Destaque::kDuracaoDoReflexo * 0.5f) == doctest::Approx(0.5f));
+    CHECK(Destaque::Reflexo(Destaque::kDuracaoDoReflexo + 0.01f) < 0.0f);
+    CHECK(Destaque::Reflexo(Destaque::kEntreReflexos + 0.001f) == doctest::Approx(0.0f).epsilon(0.01));
+}
