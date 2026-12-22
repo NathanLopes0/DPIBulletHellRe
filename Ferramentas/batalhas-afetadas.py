@@ -12,8 +12,8 @@ por que - em cada linha de base:
     python3 -B -m unittest discover -s Ferramentas/testes     # os testes deste script
 
   a tradicional  Ferramentas/linha-de-base.sh, as 84 batalhas, b<i>_<N|D>_<1|2> e tcc_<codigo>
-  a do semestre  Ferramentas/linha-de-base-semestre.sh, as 26 lutas, s<semente>_e<etapa>_<sem|com> e
-                 c<semente>_e<etapa>
+  a do semestre  Ferramentas/linha-de-base-semestre.sh, as 30 lutas, s<semente>_e<etapa>_<sem|com>,
+                 c<semente>_e<etapa> e d<semente>_e<etapa>
   o semestre     Ferramentas/semestre-inteiro.sh: as seis provas seguidas, com as telas entre elas e a
   inteiro        escolha do aprendizado, que a linha de base do semestre pula (--etapa)
 
@@ -234,13 +234,14 @@ class Repositorio:
 
     def materia_das_lutas_do_semestre(self):
         """(semente, etapa) -> o codigo da materia, da linha ETAPA das gravadas: a materia de uma
-        etapa so depende da semente (Semestre::Plano), seja a luta sem, com ou um combo."""
+        etapa so depende da semente (Semestre::Plano), seja a luta sem, com, um combo ou
+        em dupla."""
         pasta = os.path.join(self.raiz, 'Ferramentas', 'linha-de-base-semestre')
         mapa = {}
         if not os.path.isdir(pasta):
             return mapa
         for n in os.listdir(pasta):
-            m = re.match(r'^[sc](\d+)_e(\d+)', n)
+            m = re.match(r'^[scd](\d+)_e(\d+)', n)
             if not m or not n.endswith('.txt'):
                 continue
             e = re.search(r'^ETAPA \S+ materia=(\S+)', self._ler('Ferramentas', 'linha-de-base-semestre', n), re.M)
@@ -302,7 +303,7 @@ def lutas_do_chefe_no_semestre(chefe, lista, lutas, materia_de):
     codigos = {m['codigo'] for m in lista if m.get('chefe') == chefe}
     nomes = set()
     for n in lutas:
-        m = re.match(r'^[sc](\d+)_e(\d+)', n)
+        m = re.match(r'^[scd](\d+)_e(\d+)', n)
         materia = materia_de.get((m.group(1), m.group(2))) if m else None
         if materia is None or materia in codigos:
             nomes.add(n)
