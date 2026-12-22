@@ -158,6 +158,12 @@ bool Liberado(const Materias::Lista& materias, const Progresso& progresso) {
     return false;
 }
 
+Cursor Mover(Cursor c, const int lado, const int altura) {
+    if (altura != 0) c.noSemestre = altura > 0;
+    else if (!c.noSemestre) c.nivel = Dificuldade::Mover(c.nivel, lado);
+    return c;
+}
+
 const Grupo* Regras::GrupoDe(const std::string& nome) const {
     for (const Grupo& g : grupos) {
         if (g.nome == nome) return &g;

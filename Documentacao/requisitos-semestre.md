@@ -96,7 +96,8 @@ o andamento (D5, D7).
 - **A porta**: a escolha da dificuldade (`EscolhaDaDificuldade`) ganha uma
   terceira resposta, a faixa **MODO SEMESTRE** embaixo dos dois cartões, quando
   `Game::SemestreLiberado` vale: um aluno só (D12) que já passou numa secreta
-  (D1). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
+  (D1). Os lados trocam entre Normal e Difícil; para baixo o cursor vai à faixa,
+  e para cima volta ao nível em que estava (`Semestre::Mover`). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
   "Como você vai encarar o semestre?", e o semestre é uma terceira resposta, com
   a curva dele (D3, D4); a seleção de fases é uma grade de matérias, com os
   quatro botões ocupados. A revelação do dia em que o modo abre (como a da
