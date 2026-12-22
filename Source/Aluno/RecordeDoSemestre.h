@@ -23,10 +23,14 @@ namespace RecordeDoSemestre {
         std::string quando;    ///< "2026-12-22 14:30:00"
         /// O caderno no fim, como o --aprendizados o escreve ("arvore,overclock"); vazio sem nenhum.
         std::string aprendizados;
+        /// De que sequencia de provas ele e (Semestre::Regras::sequencia). A marca que nao diz e da
+        /// primeira, a de antes de as provas ficarem mais dificeis.
+        int sequencia = 1;
     };
 
     /// 'a' passa 'b': mais provas aprovadas e, no empate, o CR maior. Empate inteiro nao passa: o
-    /// recorde de antes fica.
+    /// recorde de antes fica. So se compara a mesma sequencia de provas; entre duas, passa a mais
+    /// nova, com qualquer nota: a dificuldade de antes nao vale mais como recorde.
     bool Melhor(const Marca& a, const Marca& b);
 
     /// Quantos aprendizados a marca juntou (as chaves de 'aprendizados').

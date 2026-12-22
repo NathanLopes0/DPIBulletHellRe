@@ -1389,6 +1389,7 @@ void Game::RegistrarFimDoSemestre() {
     marca.concluido = mSemestre->Concluido();
     marca.quando = Relogio::Agora();
     marca.aprendizados = Aprendizados::Chaves(mSemestre->Caderno());
+    marca.sequencia = Semestre::Carregadas().sequencia;
 
     Progresso& progresso = mSessoes.front().progresso;
     const bool recorde = progresso.RegistrarSemestre(marca);

@@ -19,6 +19,7 @@ namespace Ficha {
     /// 12: a nota extra dos recordes 100 ("extra", "extraDupla", "extraDificil",
     /// "extraDuplaDificil"), que desempata os 100 no ranking.
     /// 13: o Modo Semestre - o melhor semestre ("semestre") e as mencoes dele ("mencoesDoSemestre").
+    /// A "sequencia" das provas dele entrou depois, opcional: sem ela, a primeira.
     inline constexpr int kVersaoAtual = 13;
 
     struct Dados {

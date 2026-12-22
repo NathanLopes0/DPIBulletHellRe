@@ -899,6 +899,7 @@ seguidas, para quem já passou na matéria secreta.
 
 ```json
 {
+  "sequencia": 2,
   "grupos": {
     "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
     "medias": ["INF340", "INF110", "INF310", "INF420"]
@@ -915,6 +916,7 @@ seguidas, para quem já passou na matéria secreta.
 |---|---|
 | `grupos` | cada grupo, uma lista de códigos de `materias.json`, **da matéria mais fácil para a mais difícil**. Só entra matéria que se joga sem mais nada: com `chefe`, sem `orientacao` (o TCC) e fora do `tutorial` |
 | `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3) e as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2) |
+| `sequencia` | qual sequência de provas é esta, de 1 (o padrão) para cima. **Suba quando a dificuldade das provas mudar**: o recorde de semestre guarda a dele, e só se compara com o da mesma |
 
 Cada semestre sorteia uma matéria do grupo de cada etapa, **sem repetir nenhuma**
 (`Semestre::Plano`). Etapas seguidas do mesmo grupo jogam as sorteadas na ordem

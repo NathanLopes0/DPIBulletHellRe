@@ -317,6 +317,12 @@ testados):
   *com distinção* (CR de 90 para cima) e *com um aprendizado só* (um ou nenhum).
   As das matérias (`Mencoes.h`) não mudam: estas são do semestre inteiro. A tela
   do fim mostra, em dourado, o recorde novo e as menções novas.
+- **A sequência de provas** (22/12/2026, issue #13): quando a dificuldade das
+  provas muda, o recorde de antes não se compara com o de agora. O
+  `semestre.json` diz qual é a sequência (`"sequencia"`), a marca guarda a dela
+  (sem número, a primeira), e a primeira marca da mais nova toma o lugar da de
+  antes, com qualquer nota. O ranking só mostra a mais nova que alguém já jogou.
+  As menções já ganhas ficam.
 - **O ranking de semestres**: o Botão 3 na tela do fim abre a `TelaDeRanking`
   numa lista só, sem abas (`PedidoDeRanking::semestre`; `Ranking::DeSemestres`):
   aprovadas de feitas e o CR, em dourado o concluído. E um cartaz na atração

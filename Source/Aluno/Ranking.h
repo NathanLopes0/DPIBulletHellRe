@@ -88,7 +88,8 @@ namespace Ranking {
         RecordeDoSemestre::Marca marca;
     };
     /// Os melhores semestres, do melhor para o pior (RecordeDoSemestre::Melhor). Quem nunca terminou um
-    /// nao entra.
+    /// nao entra, nem a marca de uma sequencia de provas mais velha que a do primeiro: elas nao se
+    /// comparam.
     std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, size_t quantas = 0);
     /// Em que posicao esta uma matricula no ranking de semestres. Zero se ela nunca terminou um.
     int PosicaoNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& matricula);

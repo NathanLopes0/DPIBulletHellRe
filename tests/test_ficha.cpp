@@ -940,6 +940,7 @@ TEST_CASE("Ficha: o melhor semestre e as mencoes dele vao e voltam (versao 13), 
     m.concluido = true;
     m.quando = "2026-12-22 14:30:00";
     m.aprendizados = "arvore,overclock";
+    m.sequencia = 2;
     original.progresso.RegistrarSemestre(m);
     original.progresso.RegistrarMencaoDoSemestre("concluido");
     const std::string texto = Ficha::Serializar(original, Curso());
@@ -957,6 +958,7 @@ TEST_CASE("Ficha: o melhor semestre e as mencoes dele vao e voltam (versao 13), 
     CHECK(sem->concluido);
     CHECK(sem->quando == "2026-12-22 14:30:00");
     CHECK(sem->aprendizados == "arvore,overclock");
+    CHECK(sem->sequencia == 2);
     CHECK(lida.dados.progresso.MencoesDoSemestre() == std::set<std::string>{"concluido"});
 
     // Sem semestre os campos nao sao escritos, e a versao 12 le sem eles.
@@ -988,10 +990,14 @@ TEST_CASE("Ficha: o semestre que nao fecha e a mencao que nao existe sao descart
     CHECK_FALSE(Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
         "semestre": { "provas": 6, "aprovadas": 5, "cr": 170 } })", Curso())
                     .dados.progresso.MelhorSemestre().has_value());
-    // O que fecha, sem os opcionais, entra.
+    CHECK_FALSE(Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 6, "aprovadas": 5, "cr": 70, "sequencia": 0 } })", Curso())
+                    .dados.progresso.MelhorSemestre().has_value());
+    // O que fecha, sem os opcionais, entra: sem a sequencia, e da primeira.
     const auto minimo = Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
         "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5 } })", Curso());
     REQUIRE(minimo.dados.progresso.MelhorSemestre().has_value());
     CHECK_FALSE(minimo.dados.progresso.MelhorSemestre()->concluido);
     CHECK(minimo.dados.progresso.MelhorSemestre()->aprendizados.empty());
+    CHECK(minimo.dados.progresso.MelhorSemestre()->sequencia == 1);
 }
