@@ -24,6 +24,18 @@ namespace Semestre {
     /// qualquer nivel (D1): e o recorde que conta, e nao a ultima nota.
     bool Liberado(const Materias::Lista& materias, const Progresso& progresso);
 
+    /// O cursor da tela de dificuldade: um dos dois niveis, lado a lado, ou o semestre, na faixa
+    /// embaixo deles.
+    struct Cursor {
+        Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
+        bool noSemestre = false;
+    };
+
+    /// Um toque do manche nessa tela. 'lado' (-1 esquerda, 1 direita) troca o nivel, e na faixa nao faz
+    /// nada; 'altura' (1 baixo, -1 cima) vai para a faixa e volta dela, para o nivel em que estava. Na
+    /// diagonal vale a altura.
+    Cursor Mover(Cursor c, int lado, int altura);
+
     /// O maior agravante de uma etapa: as tres ultimas tem o 1, o 2 e o 3 (D4).
     constexpr int kMaiorAgravante = 3;
 

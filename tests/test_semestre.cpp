@@ -1,5 +1,5 @@
 //
-// O Modo Semestre: quem o abre, o plano das provas e o andamento.
+// O Modo Semestre: quem o abre, a escolha dele, o plano das provas e o andamento.
 //
 
 #include "doctest.h"
@@ -62,6 +62,34 @@ namespace {
 
 TEST_CASE("Semestre: o curso de mentira dos testes nao tem problema") {
     CHECK(Curso().problemas.empty());
+}
+
+TEST_CASE("Semestre: na tela de dificuldade os lados trocam o nivel, e o semestre fica embaixo") {
+    using Dificuldade::Nivel;
+    const auto em = [](const Semestre::Cursor& c, const Nivel nivel, const bool noSemestre) {
+        return c.nivel == nivel && c.noSemestre == noSemestre;
+    };
+    const Semestre::Cursor normal{Nivel::Normal, false}, dificil{Nivel::Dificil, false};
+
+    // Para os lados, so os dois niveis: nenhum toque chega ao semestre.
+    CHECK(em(Semestre::Mover(normal, 1, 0), Nivel::Dificil, false));
+    CHECK(em(Semestre::Mover(dificil, 1, 0), Nivel::Normal, false));
+    CHECK(em(Semestre::Mover(normal, -1, 0), Nivel::Dificil, false));
+
+    // Para baixo, o semestre, de qualquer um dos dois; para cima, de volta ao nivel em que estava.
+    for (const Semestre::Cursor& c : {normal, dificil}) {
+        const Semestre::Cursor embaixo = Semestre::Mover(c, 0, 1);
+        CHECK(em(embaixo, c.nivel, true));
+        CHECK(em(Semestre::Mover(embaixo, 0, 1), c.nivel, true));
+        CHECK(em(Semestre::Mover(embaixo, 0, -1), c.nivel, false));
+        // La embaixo os lados nao fazem nada, e em cima, para cima tambem nao.
+        CHECK(em(Semestre::Mover(embaixo, 1, 0), c.nivel, true));
+        CHECK(em(Semestre::Mover(c, 0, -1), c.nivel, false));
+    }
+
+    // O manche na diagonal: vale a altura, e o nivel nao troca junto.
+    CHECK(em(Semestre::Mover(normal, 1, 1), Nivel::Normal, true));
+    CHECK(em(Semestre::Mover(Semestre::Cursor{Nivel::Normal, true}, 1, -1), Nivel::Normal, false));
 }
 
 TEST_CASE("Semestre: abre para quem passou na secreta, e so para ele") {
