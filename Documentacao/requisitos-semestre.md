@@ -673,10 +673,7 @@ da terceira em diante. Feita aos poucos:
   decisão (`Source/Attacks/FasesExtras.h`; o formato está em
   `arquivos-de-dados.md`). Fora do semestre ninguém lê o arquivo. As fases estão
   na 5.5.
-- **A medição e a linha de base** (#13): por último, uma vez só. Até lá, as lutas
-  das etapas 2 a 6 dão diferentes das gravadas em
-  `Ferramentas/linha-de-base-semestre/`, que são da sequência antiga, como as
-  contas de P4 da seção 7.
+- **A medição** (#13): na 7.7, com o que ela mudou nas fases extras.
 
 ## 5. O catálogo
 
@@ -1355,12 +1352,12 @@ disparo para o outro sai da semente, como em toda fase.
 |---|---|---|
 | INF 310 (Vitor) | *Monitores: `wait()` e `notify()`* | as threads saem em anel e dormem no meio do campo; quem as acorda é o professor, e cada uma acorda mirada no aluno. Nos primeiros 10 s ele acorda duas de cada vez, uma de cada lado do anel (`notify`); nos outros 10, o anel inteiro de uma vez (`notifyAll`), com o seguinte já indo dormir. Um leque de dados cai por cima, para não bastar andar para o lado |
 | INF 420 (Júlio) | *Beam search: a árvore de tokens* | a frase "o mo de lo" desce por um tronco que se abre em dois, quatro, oito e dezesseis galhos (a família `ArvoreDeBusca`, que estava sem uso em `formas.json`), e o aluno escolhe a fresta entre duas folhas. Na segunda metade, a poda: em cada árvore dois galhos inteiros somem no meio da descida, e a seguinte já espera na raiz |
-| INF 340 (Luizinho) | *Coleta de lixo · colligere, recolher* | a cada 2 s o coletor varre o campo de um lado ao outro, com os zeros esperando na borda antes. Só uma das três faixas de baixo fica livre, e ela muda a cada volta; os ponteiros nulos caem mirados |
+| INF 340 (Luizinho) | *Coleta de lixo · colligere, recolher* | a cada 2 s o coletor varre o campo de um lado ao outro, com os zeros esperando na borda antes. Só uma das três faixas de baixo fica livre, e ela muda a cada volta; os ponteiros nulos caem mirados. Na segunda metade a coleta é a da geração jovem, mais rápida: uma volta a cada 1,66 s |
 | INF 110 (André) | *Matrizes: `m[i][j]`* | o campo é uma matriz, e dois laços a percorrem: nos primeiros 10 s linha por linha, de cima para baixo; nos outros 10, coluna por coluna. O número da linha ou da coluna espera na borda, e o aluno passa para trás do índice que acabou de correr |
 | INF 332 (Arroyo) | *Grafos: largura e profundidade* | oito vértices param no alto do campo, e na busca em largura ele os visita camada por camada: cada visitado atira no aluno. Na busca em profundidade ele desce por um caminho só até o fundo, com a profundidade escrita em cada tiro, e do fundo o caminho todo volta para cima |
 | INF 331 (Vladimir) | *A hierarquia de Chomsky* | cada etapa atira uma cadeia da sua classe de linguagem: a regular alterna "a" e "b"; a livre de contexto solta tantos "a" quantos "b" numa varredura só; a irrestrita junta anéis e varreduras. O "a" segue reto, o "b" persegue, e o intercâmbio os troca, como nas outras fases dele |
 | INF 321 (Lucas) | *@media: a tela encolhe* | as media queries fecham o campo: no desktop caem regras de CSS só nas beiradas, no tablet sobra a metade do meio, e no celular uma faixa de 300 px. Dentro dela vêm os leques de tags e as promessas miradas |
-| INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com dois zeros por onde passar, e a seguinte é a mesma, deslocada duas casas: para a esquerda até a borda, e de volta. O aluno anda com a brecha, e os LEDs mirados o tiram dela |
+| INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com duas brechas de dois zeros. Na seguinte, uma andou duas casas para a direita e a outra, duas para a esquerda: elas saem das bordas, viram uma só no meio e voltam. O aluno escolhe uma e anda com ela, e os LEDs mirados o tiram do lugar |
 | INF 425 (Daniel) | *Validação cruzada: k = 5* | o campo são cinco dobras. Em quatro chovem dados dos três tipos: o aluno passa pelos do seu e absorve os do que ele vence. Na quinta o professor aplica a prova, uma parede que vale contra todos. São cinco rodadas, e cada dobra é a prova uma vez só |
 | INF 425 (Daniel) | *Floresta aleatória: as árvores votam* | cinco árvores em volta do professor votam cada uma num tipo, e atiram o tipo do voto no aluno. Fechada a urna, elas caem, e vêm os anéis do tipo da maioria. São três votações, e cada tipo ganha uma |
 | INF 221 (Maria Lúcia) | *Dívida técnica: pague antes dos juros* | junto com os requisitos novos, ela deixa blocos de dívida parados no campo, que dois tiros derrubam; o que ninguém paga vira bug e vem no aluno. A cada etapa a dívida é maior, e os juros chegam antes |
@@ -1830,3 +1827,48 @@ O que elas dizem:
   medida: o não-determinismo e o `404` agem pelo relógio, e encher a espera
   deles pode fazê-los agir fora da hora em que o tiro chega.
 - **O guloso, o CSS, o `404` e o `301` mal mexem sozinhos** (+0,4 a +6,8).
+
+### 7.7 A nova sequência de dificuldade
+
+Medida em 22/12/2026, com os níveis, os agravantes e as fases extras da seção 4.5
+(#8 a #12). Cada prova sozinha, em oito semestres (as sementes 1, 2, 7, 42, 51,
+82, 95 e 105, escolhidas para passar por quase todas as matérias), sem poder
+nenhum e com o caderno do piloto naquela altura. São dois pilotos: o `esquiva`
+desvia do que está para chegar, mas só enxerga meio segundo à frente; o `segue`
+fica embaixo do professor e não desvia de nada. Quem joga fica entre os dois. Em
+cada casa, a nota média, quantas provas aprovadas e, depois do ponto, os acertos
+sofridos.
+
+| Prova | Matérias, nível, agravante e fases extras | `esquiva`, sem poderes | `esquiva`, com | `segue`, sem poderes | `segue`, com |
+|---|---|---|---|---|---|
+| 1 | fáceis, Normal, 0 e 0 | 95,5 (8 de 8) · 2,6 | — | 78,5 (8 de 8) · 10,5 | — |
+| 2 | fáceis, Difícil, 0 e 0 | 89,7 (8 de 8) · 5,1 | 92,4 (8 de 8) · 5,2 | 43,6 (4 de 8) · 21,8 | 48,6 (5 de 8) · 25,0 |
+| 3 | fáceis, Difícil, 1 e 1 | 85,5 (8 de 8) · 11,6 | 87,7 (8 de 8) · 9,6 | 23,8 (3 de 8) · 34,9 | 44,0 (4 de 8) · 33,2 |
+| 4 | médias, Difícil, 2 e 1 | 85,1 (8 de 8) · 10,5 | 88,9 (8 de 8) · 9,8 | 16,1 (0 de 8) · 37,2 | 30,6 (2 de 8) · 44,4 |
+| 5 | difíceis, Difícil, 2 e 2 | 72,4 (8 de 8) · 13,8 | 79,0 (7 de 8) · 10,2 | 1,0 (0 de 8) · 38,9 | 15,9 (1 de 8) · 48,8 |
+| 6 | optativas, Difícil, 3 e 2 | 35,4 (2 de 8) · 19,9 | 79,2 (8 de 8) · 13,1 | 0,0 (0 de 8) · 12,8 | 7,9 (1 de 8) · 33,6 |
+
+O que ela diz:
+
+- **Cada prova sai mais difícil que a anterior.** A média dos dois pilotos, com
+  poderes, é 87, 70, 66, 60, 47 e 44; sem poderes, 87, 67, 55, 51, 37 e 18.
+- **A 3 e a 4 são as mais parecidas.** Quem desvia tira o mesmo nas duas; a 4 pesa
+  mais para quem não desvia. Com oito semestres, uma diferença de 3 pontos na média
+  ainda é sorteio.
+- **Os poderes seguram o fim do semestre** (P4). Na última prova, o `esquiva` vai de
+  35 para 79, e aprova oito vezes em vez de duas.
+
+O que a medição mudou nas fases extras, só nos dados:
+
+- **Os professores andavam devagar demais nelas**: de 60 a 130 px/s, contra 200 a 800
+  das fases de sempre da maioria deles. A fase que devia ser a mais difícil era a que
+  mais dava nota: a prova 4 saía mais fácil que a 3 e, para o `segue`, a 6, mais fácil
+  que a 5. Nas provas 4 a 6 eles agora andam de 130 a 280 px/s (menos o Daniel, que
+  persegue o aluno: andar mais só o deixaria mais fácil de acertar).
+- **A palavra da INF 250 tinha uma brecha só**, que atravessava o campo: quem perdia
+  uma queda levava as seguintes, e a fase custava de 8 a 13 acertos. Agora são duas
+  brechas, que se cruzam no meio.
+- **A coleta de lixo da INF 340 ficou mais rápida na segunda metade**, e as bases do
+  BLAST da INF 491, mais juntas.
+- **Leques mais seguidos nas fases extras da prova 4 não mudaram a nota** de nenhum
+  dos dois pilotos, e não ficaram.

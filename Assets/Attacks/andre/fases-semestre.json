@@ -14,7 +14,7 @@
       { "nome": "Linhas",  "duracao": 10, "anuncio": "for (i) for (j): linha por linha" },
       { "nome": "Colunas", "duracao": 10, "anuncio": "for (j) for (i): coluna por coluna" }
     ],
-    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 110 },
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 280 },
     "ataques": [
       { "etapa": "Linhas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
         "consulta": { "eixo": "Linha", "linhas": 4, "colunas": 1, "indice": 0, "aviso": 0.9 },
