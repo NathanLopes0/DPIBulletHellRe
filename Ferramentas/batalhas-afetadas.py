@@ -132,7 +132,8 @@ PORTAS = {
 # O que nao entra no jogo.
 NENHUMA = [r'.*\.md$', r'^Documentacao/', r'^tests/', r'^Ferramentas/.*\.py$', r'^\.gitignore$',
            r'^\.gitattributes$', r'^\.clang-tidy$', r'^LICENSE', r'^\.claude/',
-           r'^Ferramentas/fotos-do-readme\.sh$']
+           r'^Ferramentas/fotos-do-readme\.sh$', r'^Ferramentas/pacote-de-teste/',
+           r'^Ferramentas/testes/']
 # O que aparece em jogo mas nao mexe na nota.
 FUMACA_REGRAS = [r'^\.github/', r'^Source/Personagem/', r'^Source/Interface/', r'^Source/Pesquisa/',
                  r'^Source/Scenes/(?!Battle/)', r'^Assets/personagens\.json$', r'^Assets/Player/',

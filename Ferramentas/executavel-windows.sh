@@ -12,6 +12,9 @@
 #   DPIBulletHellRe.exe   o jogo (abre sem a janela preta do console)
 #   *.dll                 o SDL2 e o que ele usa (imagens, som, fontes) e as threads do MinGW
 #   Assets/               os dados do jogo
+# Com PACOTE_DE_TESTE=1 (.github/workflows/versao-de-teste.yml), entra tambem o que ha em
+# Ferramentas/pacote-de-teste/ (o Atualizar.bat e o atalho do Modo Semestre) e o versao.txt, que
+# sai ainda em dist/.
 # O jogo acha o Assets ao lado do .exe e cria a pasta Saves/ ali mesmo.
 
 set -euo pipefail
@@ -80,5 +83,22 @@ Se o Windows avisar "o Windows protegeu o computador", clique em
 "Mais informacoes" e depois em "Executar assim mesmo": o aviso aparece
 para todo programa que nao tem assinatura digital paga.
 TXT
+if [ -n "${PACOTE_DE_TESTE:-}" ]; then
+    cp -r "$RAIZ/Ferramentas/pacote-de-teste/." "$PACOTE/"
+    # O cmd le melhor os .bat em CRLF; a copia de trabalho no Linux pode estar em LF.
+    find "$PACOTE" \( -name '*.bat' -o -name '*.ps1' \) -exec sed -i 's/\r$//; s/$/\r/' {} +
+    # A primeira linha e o que o atualizador compara.
+    TZ=America/Sao_Paulo git -C "$RAIZ" log -1 --abbrev=7 --date=format-local:'%d/%m/%Y %H:%M' \
+        --format='%h%n%cd' > "$PACOTE/versao.txt"
+    cp "$PACOTE/versao.txt" "$DIST/versao.txt"
+    cat >> "$PACOTE/LEIA-ME.txt" <<'TXT'
+
+Para ir direto ao Modo Semestre, sem desbloquea-lo: "Jogar Modo Semestre.bat".
+
+Para atualizar: feche o jogo e de dois cliques em Atualizar.bat. Ele baixa a
+versao de teste mais nova e troca os arquivos do jogo. A pasta Saves fica como
+esta.
+TXT
+fi
 (cd "$DIST" && zip -qr "DPIBulletHellRe-windows.zip" "DPIBulletHellRe-windows")
 echo "== pronto: $PACOTE.zip ($(du -h "$PACOTE.zip" | cut -f1))"
