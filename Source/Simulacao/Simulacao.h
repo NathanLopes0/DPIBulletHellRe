@@ -53,7 +53,8 @@ namespace Simulacao {
         std::string aprendizados;     ///< --aprendizados "overclock,agentes": com --semestre, o que o aluno ja sabe
                                       ///< ao comecar (Aprendizados::DaChave); uma chave repetida vale uma vez.
                                       ///< "piloto": o que o piloto teria juntado ate a --etapa (Semestre::CadernoDoPiloto);
-                                      ///< "montador": o do piloto que monta build (S12), que tambem escolhe assim
+                                      ///< "montador": o do piloto que monta build (S12), que tambem escolhe assim.
+                                      ///< Na dupla, os de cada um separados por ';'; sem ele, os dois iguais
         int etapa = 0;                ///< --etapa K: com --semestre, direto na prova K, com as de antes aprovadas; o
                                       ///< relatorio sai no fim dela (a medida de uma etapa, requisitos-semestre.md S10)
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")
@@ -100,6 +101,10 @@ namespace Simulacao {
         /// Nao conta em Ativa(): da para jogar com ele. Sem nenhum, ele liga em dezembro, menos na
         /// simulacao.
         std::optional<bool> natal;
+
+        /// Os --aprendizados do aluno 'quem' (0 ou 1): a parte dele, entre os ';'. Quem nao tem parte fica
+        /// com a ultima.
+        [[nodiscard]] std::string AprendizadosDe(std::size_t quem) const;
 
         /// Algum parametro de simulacao veio? So para o log de quem abriu o jogo.
         [[nodiscard]] bool Ativa() const;

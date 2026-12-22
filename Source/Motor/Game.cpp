@@ -177,10 +177,10 @@ void Game::LoadInitialScene()
 
     InitializeBossFactory();
 
-    // --semestre: o Modo Semestre, direto na tela dele, com um aluno so. A semente do semestre e a
-    // --semente; sem ela, uma nova (e o log diz qual foi).
+    // --semestre: o Modo Semestre, direto na tela dele, sozinho ou em dupla (--jogadores 2). A semente do
+    // semestre e a --semente; sem ela, uma nova (e o log diz qual foi).
     if (mSimulacao.semestre) {
-        DefinirModoDeJogo(Sessao::Modo::Um);
+        DefinirModoDeJogo(mSimulacao.jogadores >= 2 ? Sessao::Modo::Dois : Sessao::Modo::Um);
         const std::uint32_t semente = mSimulacao.semente ? *mSimulacao.semente : Variacao::SementeNova();
         if (ComecarSemestre(semente)) {
             ChangeScene(Scene::SceneType::Semestre);
@@ -1263,32 +1263,34 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     std::vector<std::string> codigos;
     for (const Semestre::Prova& p : provas) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
 
-    // Na simulacao, o aluno pode ja comecar sabendo alguma coisa (--aprendizados): para fotografar e
+    // Na simulacao, cada aluno pode ja comecar sabendo alguma coisa (--aprendizados): para fotografar e
     // medir um poder sem jogar as provas antes dele. "piloto": o que o piloto do rodizio teria juntado
     // ate a --etapa, passando em todas as de antes (requisitos-semestre.md, S10); "montador": o mesmo,
     // com o piloto que monta build (S12).
     const int etapa = std::clamp(mSimulacao.etapa, 0, static_cast<int>(provas.size()));
-    Aprendizados::Caderno caderno;
-    if (mSimulacao.aprendizados == "piloto") {
-        caderno = Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1), semente);
-    } else if (mSimulacao.aprendizados == "montador") {
-        // O piloto que monta build (S12): a carta da classe que ele mais tem.
-        caderno = Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1), semente, Semestre::Escolha::Montador);
-    } else {
+    std::vector<Aprendizados::Caderno> cadernos;
+    for (size_t quem = 0; quem < QuantosJogadores(); ++quem) {
+        const std::string pedido = mSimulacao.AprendizadosDe(quem);
+        if (pedido == "piloto" || pedido == "montador") {
+            // O piloto que monta build (S12) fica com a carta da classe que ele mais tem.
+            const auto escolha = pedido == "montador" ? Semestre::Escolha::Montador : Semestre::Escolha::Rodizio;
+            cadernos.push_back(Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1), semente, escolha, quem));
+            continue;
+        }
         std::vector<std::string> desconhecidas;
-        caderno = Aprendizados::LerChaves(mSimulacao.aprendizados, &desconhecidas);
+        cadernos.push_back(Aprendizados::LerChaves(pedido, &desconhecidas));
         for (const std::string& chave : desconhecidas) {
             SDL_Log("SEMESTRE: --aprendizados: nao ha aprendizado '%s'.", chave.c_str());
         }
     }
-    mSemestre.emplace(std::move(provas), caderno);
+    mSemestre.emplace(std::move(provas), std::move(cadernos));
     mSementeDoSemestre = semente;
     mFimDoSemestreRegistrado = false;
     mFraseDoFimDoSemestre.clear();
     // --etapa: as provas de antes ficam aprovadas, raspando, e o que se escolheu nelas ja esta no caderno.
     for (int k = 1; k < etapa; ++k) {
         mSemestre->Registrar(Progresso::kNotaDeAprovacao);
-        mSemestre->PularEscolha();
+        for (size_t quem = 0; quem < mSemestre->Alunos(); ++quem) mSemestre->PularEscolha(quem);
     }
 
     std::string plano;
@@ -1303,11 +1305,15 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     // A medida de uma etapa (Ferramentas/linha-de-base-semestre.sh) diz o que mediu: a prova e o caderno,
     // escrito como o --aprendizados que o refaz.
     if (const Semestre::Prova* p = etapa > 0 ? mSemestre->Atual() : nullptr) {
-        const std::string chaves = Aprendizados::Chaves(mSemestre->Caderno());
+        std::string chaves;
+        for (size_t quem = 0; quem < mSemestre->Alunos(); ++quem) {
+            const std::string dele = Aprendizados::Chaves(mSemestre->Caderno(quem));
+            chaves += (quem > 0 ? ";" : "") + (dele.empty() ? "-" : dele);
+        }
         const std::string aMais = p->fasesExtras > 0 ? " fasesExtras=" + std::to_string(p->fasesExtras) : "";
         std::printf("ETAPA %d materia=%s nivel=%s agravante=%d%s aprendizados=%s\n", etapa,
                     codigos[static_cast<size_t>(etapa - 1)].c_str(), Dificuldade::Chave(p->nivel), p->agravante,
-                    aMais.c_str(), chaves.empty() ? "-" : chaves.c_str());
+                    aMais.c_str(), chaves.c_str());
         std::fflush(stdout);
     }
     return true;
@@ -1344,31 +1350,31 @@ void Game::RegistrarNotaDoSemestre(const float nota) {
     SairSeOSemestreAcabou();
 }
 
-std::vector<Aprendizados::Id> Game::CartasDoSemestre() const {
-    if (!mSemestre || !mSemestre->EscolhaPendente()) return {};
+std::vector<Aprendizados::Id> Game::CartasDoSemestre(const size_t quem) const {
+    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return {};
     const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
     const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
-    // O sorteio da escolha e preso na semente do semestre e na prova que a deu (a ultima feita).
+    // O sorteio da escolha e preso na semente do semestre, na prova que a deu (a ultima feita) e no aluno.
     const int etapa = mSemestre->Feitas() - 1;
-    return Aprendizados::Cartas(mSemestre->Caderno(), codigo, Semestre::SementeDaEscolha(mSementeDoSemestre, etapa));
+    return Aprendizados::Cartas(mSemestre->Caderno(quem), codigo,
+                                Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem));
 }
 
-void Game::AprenderNoSemestre(const Aprendizados::Id id) {
-    if (!mSemestre || !mSemestre->EscolhaPendente()) return;
-    mSemestre->Escolher(id);
-    SDL_Log("SEMESTRE: aprendeu %s", Aprendizados::Da(id).chave.c_str());
+void Game::AprenderNoSemestre(const Aprendizados::Id id, const size_t quem) {
+    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return;
+    mSemestre->Escolher(id, quem);
+    SDL_Log("SEMESTRE: aprendeu %s%s", Aprendizados::Da(id).chave.c_str(), quem > 0 ? " (aluno 2)" : "");
 }
 
 void Game::SeguirNoSemestre() {
-    if (mSemestre && mSemestre->EscolhaPendente()) {
-        if (!CartasDoSemestre().empty()) {
-            RequestSceneChange(Scene::SceneType::Aprendizado);
-            return;
-        }
+    bool escolhe = false;
+    for (size_t quem = 0; mSemestre && quem < mSemestre->Alunos(); ++quem) {
+        if (!mSemestre->EscolhaPendente(quem)) continue;
         // A materia ainda nao tem aprendizado: nao ha o que escolher, e o semestre segue.
-        mSemestre->PularEscolha();
+        if (CartasDoSemestre(quem).empty()) mSemestre->PularEscolha(quem);
+        else escolhe = true;
     }
-    RequestSceneChange(Scene::SceneType::Semestre);
+    RequestSceneChange(escolhe ? Scene::SceneType::Aprendizado : Scene::SceneType::Semestre);
 }
 
 void Game::TrancarSemestre() {
