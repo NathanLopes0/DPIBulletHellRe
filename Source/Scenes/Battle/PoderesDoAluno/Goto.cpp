@@ -32,14 +32,19 @@ namespace {
 
     /// Os rotulos L1:, L2: e a seta ficam no campo por tanto (s) depois do salto.
     constexpr float kVidaDoSalto = 0.9f;
-    /// A seta tracejada: o traco e o passo (px).
-    constexpr float kTraco = 7.0f;
-    constexpr float kPassoDoTraco = 12.0f;
+    /// A seta tracejada: o traco, a grossura, quanto anda (px, px/s) e a ponta.
+    constexpr float kTraco = 9.0f;
+    constexpr float kGrossura = 3.0f;
+    constexpr float kAnda = 120.0f;
+    constexpr float kPonta = 14.0f;
+    /// O clarao da saida e o da chegada (px), na primeira metade do desenho.
+    constexpr float kSaida = 40.0f;
+    constexpr float kChegada = 58.0f;
 
     class Goto final : public Poder {
     public:
         explicit Goto(Campo& campo)
-            : mCarimbo(campo), mL1(campo.Texto(14, 40)), mL2(campo.Texto(14, 40)), mArmado(campo.Texto(18, 20)) {
+            : mCarimbo(campo), mL1(campo.Texto(20, 50)), mL2(campo.Texto(20, 50)), mArmado(campo.Texto(24, 24)) {
             mL1->SetText("L1:");
             mL2->SetText("L2:");
             mArmado->SetText(":");
@@ -75,7 +80,7 @@ namespace {
             mSalto = Salto{c, *destino, 0.0f};
             mUltimo = t;
             Agiu();
-            mCarimbo.Bater("goto L2;", *destino + Vector2(0.0f, -44.0f), Campo::Cor());
+            mCarimbo.Bater("goto L2;", *destino + Vector2(0.0f, -56.0f), Campo::Cor());
             campo.Tocar("toque.wav", 35);
         }
 
@@ -89,8 +94,8 @@ namespace {
             mL2->SetIsVisible(salto);
             if (!salto) return;
             const float alfa = 1.0f - mSalto->idade / kVidaDoSalto;
-            mL1->GetOwner()->SetPosition(mSalto->de + Vector2(0.0f, -30.0f));
-            mL2->GetOwner()->SetPosition(mSalto->ate + Vector2(0.0f, -30.0f));
+            mL1->GetOwner()->SetPosition(mSalto->de + Vector2(0.0f, -34.0f));
+            mL2->GetOwner()->SetPosition(mSalto->ate + Vector2(0.0f, -34.0f));
             // A seta tracejada de L1 a L2.
             DrawLinhasComponent& l = campo.Linhas();
             Vector2 rumo = mSalto->ate - mSalto->de;
@@ -98,12 +103,11 @@ namespace {
             if (comprimento < 1.0f) return;
             rumo.Normalize();
             const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
-            for (float s = 0.0f; s + kTraco < comprimento; s += kPassoDoTraco) {
-                l.Acrescentar(mSalto->de + rumo * s, mSalto->de + rumo * (s + kTraco), cor);
-            }
-            const Vector2 lado(-rumo.y, rumo.x);
-            l.Acrescentar(mSalto->ate, mSalto->ate - rumo * 7.0f + lado * 4.0f, cor);
-            l.Acrescentar(mSalto->ate, mSalto->ate - rumo * 7.0f - lado * 4.0f, cor);
+            Tracejado(l, mSalto->de, mSalto->ate - rumo * kPonta, kTraco, mSalto->idade * kAnda, kGrossura, cor);
+            PontaDeSeta(l, mSalto->ate, rumo, kPonta, cor);
+            const float u = 2.0f * mSalto->idade / kVidaDoSalto;
+            Clarao(l, mSalto->de, kSaida, u, Campo::Cor());
+            Clarao(l, mSalto->ate, kChegada, u, kBranco);
             // O contorno de onde estava.
             Contorno(l, mSalto->de, ComAlfa(Campo::Cor(), 0.5f * alfa));
         }

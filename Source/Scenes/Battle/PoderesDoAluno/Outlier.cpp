@@ -23,12 +23,16 @@ namespace {
 
     using namespace Aprendizados::Outlier;
 
-    /// O sino da gaussiana embaixo do aluno: a meia largura e a altura (px), e quanto abaixo do centro.
-    constexpr float kMeiaLargura = 46.0f;
-    constexpr float kAltura = 22.0f;
+    /// O sino da gaussiana embaixo do aluno: a meia largura, a altura e a grossura (px), quanto abaixo do
+    /// centro, e de quantos sigmas em diante e cauda - la esta o aluno.
+    constexpr float kMeiaLargura = 64.0f;
+    constexpr float kAltura = 40.0f;
+    constexpr float kGrossura = 2.5f;
     constexpr float kAbaixo = 40.0f;
-    /// O traco curvo de quem desviou fica tanto (s).
+    constexpr float kCauda = 1.8f;
+    /// O traco curvo de quem desviou fica tanto (s), em pontos deste raio (px).
     constexpr float kVidaDoTraco = 0.4f;
+    constexpr float kPonto = 3.5f;
 
     Vector2 CentroDe(const BossProjectile& p) {
         const auto* colisor = p.GetComponent<CircleColliderComponent>();
@@ -37,7 +41,7 @@ namespace {
 
     class Outlier final : public Poder {
     public:
-        explicit Outlier(Campo& campo) : mSigma(campo.Texto(13, 30)) {
+        explicit Outlier(Campo& campo) : mSigma(campo.Texto(20, 40)) {
             mSigma->SetText("3σ");
             mSigma->SetColor(ParaVector3(kBranco));
         }
@@ -71,24 +75,29 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Marca& m : mTracos) {
-                Circulo(l, m.onde, 2.0f, ComAlfa(Campo::Cor(), 1.0f - m.idade / kVidaDoTraco), 5);
+                Disco(l, m.onde, kPonto, ComAlfa(Campo::Cor(), 0.8f * (1.0f - m.idade / kVidaDoTraco)));
             }
             const bool agindo = kRitmo.Agindo(Agora());
             mSigma->SetIsVisible(agindo);
             if (!agindo) return;
             // O sino da gaussiana embaixo do aluno, e ele na cauda: o 3 sigma.
             const Vector2 c = campo.Centro();
-            const Vector2 base = c + Vector2(-kMeiaLargura * 0.75f, kAbaixo);
+            const Vector2 base(c.x - kMeiaLargura * 0.75f, std::min(c.y + kAbaixo, campo.DentroDaMoldura().baixo - 3.0f));
             Vector2 anterior;
             constexpr int kPedacos = 20;
             for (int k = 0; k <= kPedacos; ++k) {
                 const float u = -3.0f + 6.0f * static_cast<float>(k) / static_cast<float>(kPedacos);
                 const Vector2 p = base + Vector2(u / 3.0f * kMeiaLargura, -kAltura * std::exp(-0.5f * u * u));
-                if (k > 0) l.Acrescentar(anterior, p, Campo::Cor(200));
+                if (k > 0) {
+                    const SDL_Color dentro = Campo::Cor(u > kCauda ? 170 : 50);
+                    l.Triangulo(anterior, p, Vector2(p.x, base.y), dentro);
+                    l.Triangulo(anterior, Vector2(p.x, base.y), Vector2(anterior.x, base.y), dentro);
+                    Grossa(l, anterior, p, kGrossura, Campo::Cor(220));
+                }
                 anterior = p;
             }
-            l.Acrescentar(base + Vector2(-kMeiaLargura, 0.0f), base + Vector2(kMeiaLargura, 0.0f), Campo::Cor(120));
-            mSigma->GetOwner()->SetPosition(base + Vector2(kMeiaLargura + 12.0f, -8.0f));
+            l.Acrescentar(base + Vector2(-kMeiaLargura, 0.0f), base + Vector2(kMeiaLargura, 0.0f), Campo::Cor(150));
+            mSigma->GetOwner()->SetPosition(base + Vector2(kMeiaLargura + 18.0f, -12.0f));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

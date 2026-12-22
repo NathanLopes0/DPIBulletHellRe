@@ -23,11 +23,15 @@ namespace {
     namespace O = Aprendizados::Observer;
 
     /// O olho: a meia largura e a meia altura (px).
-    constexpr float kOlhoX = 11.0f;
-    constexpr float kOlhoY = 6.0f;
-    /// O fio pontilhado da inscricao: o ponto e o passo (px).
-    constexpr float kPonto = 3.0f;
+    constexpr float kOlhoX = 16.0f;
+    constexpr float kOlhoY = 9.0f;
+    constexpr float kPupila = 3.5f;
+    /// O fio pontilhado da inscricao: o ponto, o passo e a grossura (px).
+    constexpr float kPonto = 4.0f;
     constexpr float kPasso = 12.0f;
+    constexpr float kGrossura = 2.0f;
+    /// A luz do olho e a do pulso (px).
+    constexpr float kLuz = 26.0f;
     /// O pulso do notify() corre do professor ao olho em tanto (s); o olho pisca por tanto.
     constexpr float kPulso = 0.25f;
 
@@ -71,7 +75,8 @@ namespace {
                     l.Acrescentar(olho + Vector2(xa, -ya), cima, cor);
                     l.Acrescentar(olho + Vector2(xa, ya), baixo, cor);
                 }
-                if (!pisca) Circulo(l, olho, 2.5f, cor, 8);
+                if (!pisca) Disco(l, olho, kPupila, cor);
+                l.Clarear(olho, kLuz, ComAlfa(cor, u >= 0.0f ? 0.6f : 0.25f));
                 if (!professor) continue;
                 // A inscricao: o fio pontilhado ate o professor, e o pulso correndo nele.
                 const Vector2 alvo = CentroDe(*professor);
@@ -80,9 +85,13 @@ namespace {
                 if (comprimento < 1.0f) continue;
                 rumo.Normalize();
                 for (float s = 24.0f; s + kPonto < comprimento - kOlhoX; s += kPasso) {
-                    l.Acrescentar(alvo + rumo * s, alvo + rumo * (s + kPonto), Campo::Cor(90));
+                    Grossa(l, alvo + rumo * s, alvo + rumo * (s + kPonto), kGrossura, Campo::Cor(110));
                 }
-                if (u >= 0.0f && u <= 1.0f) Circulo(l, alvo + rumo * (comprimento * std::min(u / 0.7f, 1.0f)), 4.0f, kBranco, 8);
+                if (u >= 0.0f && u <= 1.0f) {
+                    const Vector2 pulso = alvo + rumo * (comprimento * std::min(u / 0.7f, 1.0f));
+                    l.Clarear(pulso, kLuz, ComAlfa(kBranco, 0.6f));
+                    Disco(l, pulso, 5.0f, kBranco);
+                }
             }
         }
 

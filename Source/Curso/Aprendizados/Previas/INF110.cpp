@@ -133,8 +133,10 @@ namespace Aprendizados {
             if (t >= kSegue) y = kParadoY + 0.5f * (t - kSegue);
             NoCampo(q, Marca::TiroDoProfessor, kX, y);
             if (t >= kPara && t < kSegue) {
-                Circulo(q, Marca::Efeito, kX, kParadoY, 0.03f, 12);
-                q.rotulos.push_back({"pausa · linha 42", kX + 0.2f, kParadoY});
+                // O circulo na margem e a linha realcada, como no editor.
+                Circulo(q, Marca::Efeito, kX - 0.09f, kParadoY, 0.025f, 12);
+                Retangulo(q, Marca::Apagado, kX - 0.09f, kParadoY - 0.05f, kX + 0.4f, kParadoY + 0.05f);
+                q.rotulos.push_back({"pausa · linha 42", kX + 0.22f, kParadoY});
             }
             const float alunoX = kX + 0.22f * Fase(t, kPara + 0.2f, kSegue);
             q.pontos.push_back({Marca::Aluno, alunoX, kY});

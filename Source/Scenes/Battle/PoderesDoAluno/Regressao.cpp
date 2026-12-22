@@ -31,11 +31,15 @@ namespace {
 
     using namespace Aprendizados::Regressao;
 
-    /// O tracejado da reta: o traco e o passo dele (px), e quanto ela segue alem do previsto. O kPasso das
-    /// regras e outro, o tempo (s) entre dois lugares do professor.
-    constexpr float kTraco = 6.0f;
-    constexpr float kPassoDoTraco = 12.0f;
+    /// O tracejado da reta: o traco, a grossura e quanto anda (px, px/s), e quanto ela segue alem do previsto.
+    constexpr float kTraco = 8.0f;
+    constexpr float kGrossura = 2.5f;
+    constexpr float kAnda = 90.0f;
     constexpr float kAlem = 30.0f;
+    /// O ponto de cada lugar do professor, e o x do previsto com a luz dele (px).
+    constexpr float kPonto = 4.0f;
+    constexpr float kXis = 9.0f;
+    constexpr float kLuz = 30.0f;
 
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
@@ -70,9 +74,10 @@ namespace {
         void Desenhar(Campo& campo) override {
             if (mMostra <= 0.0f || !mReta) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const float alfa = std::min(1.0f, mMostra / kVidaDaReta);
+            const float u = 1.0f - std::min(1.0f, mMostra / kVidaDaReta);
+            const float alfa = 1.0f - u * u;
             // Os pontos dos ultimos lugares do professor.
-            for (const auto& [t, p] : mDesenhados) Circulo(l, p, 2.5f, ComAlfa(Campo::Cor(), 0.7f * alfa), 6);
+            for (const auto& [t, p] : mDesenhados) Disco(l, p, kPonto, ComAlfa(Campo::Cor(), 0.7f * alfa));
             // A reta tracejada, do primeiro ponto ate alem do previsto.
             if (!mDesenhados.empty()) {
                 const Vector2 de = mDesenhados.front().second;
@@ -80,15 +85,13 @@ namespace {
                 const float comprimento = rumo.Length();
                 if (comprimento > 1.0f) {
                     rumo.Normalize();
-                    for (float s = 0.0f; s + kTraco < comprimento + kAlem; s += kPassoDoTraco) {
-                        l.Acrescentar(de + rumo * s, de + rumo * (s + kTraco), ComAlfa(Campo::Cor(), 0.6f * alfa));
-                    }
+                    Tracejado(l, de, mPrevisto + rumo * kAlem, kTraco, u * kVidaDaReta * kAnda, kGrossura,
+                              ComAlfa(Campo::Cor(), 0.75f * alfa));
                 }
             }
             // O x do previsto, onde a Duvida mira.
-            const SDL_Color cor = ComAlfa(kBranco, alfa);
-            l.Acrescentar(mPrevisto + Vector2(-6.0f, -6.0f), mPrevisto + Vector2(6.0f, 6.0f), cor);
-            l.Acrescentar(mPrevisto + Vector2(-6.0f, 6.0f), mPrevisto + Vector2(6.0f, -6.0f), cor);
+            l.Clarear(mPrevisto, kLuz, ComAlfa(Campo::Cor(), 0.6f * alfa));
+            Xis(l, mPrevisto, kXis, ComAlfa(kBranco, alfa));
         }
 
         /// Acesa com a reta a vista; sem ela, enchendo a cada Duvida ate a terceira.

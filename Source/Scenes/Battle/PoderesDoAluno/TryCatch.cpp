@@ -6,6 +6,9 @@
 
 #include "Campo.h"
 
+#include <array>
+#include <cstddef>
+
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
@@ -18,30 +21,34 @@ namespace {
     using namespace Aprendizados::TryCatch;
 
     /// As chaves do bloco: a distancia do centro do aluno, a meia altura e a aba (px).
-    constexpr float kLado = 26.0f;
-    constexpr float kMeia = 24.0f;
-    constexpr float kAba = 5.0f;
+    constexpr float kLado = 34.0f;
+    constexpr float kMeia = 34.0f;
+    constexpr float kAba = 9.0f;
+    constexpr float kTraco = 3.0f;
+    /// Ao capturar, as chaves se fecham no aluno neste tempo (s), num clarao (px).
+    constexpr float kFecha = 0.45f;
+    constexpr float kClarao = 74.0f;
 
     /// A chave em (x, y): '{' com 'lado' 1, '}' com -1.
     void Chave(DrawLinhasComponent& l, const float x, const float y, const float lado, const SDL_Color cor) {
         const float aba = kAba * lado;
-        l.Acrescentar(Vector2(x + aba, y - kMeia), Vector2(x, y - kMeia + 4.0f), cor);
-        l.Acrescentar(Vector2(x, y - kMeia + 4.0f), Vector2(x, y - 4.0f), cor);
-        l.Acrescentar(Vector2(x, y - 4.0f), Vector2(x - aba, y), cor);
-        l.Acrescentar(Vector2(x - aba, y), Vector2(x, y + 4.0f), cor);
-        l.Acrescentar(Vector2(x, y + 4.0f), Vector2(x, y + kMeia - 4.0f), cor);
-        l.Acrescentar(Vector2(x, y + kMeia - 4.0f), Vector2(x + aba, y + kMeia), cor);
+        const std::array<Vector2, 7> pontos{Vector2(x + aba, y - kMeia), Vector2(x, y - kMeia + 7.0f),
+                                            Vector2(x, y - 7.0f),        Vector2(x - aba, y),
+                                            Vector2(x, y + 7.0f),        Vector2(x, y + kMeia - 7.0f),
+                                            Vector2(x + aba, y + kMeia)};
+        for (std::size_t k = 0; k + 1 < pontos.size(); ++k) Grossa(l, pontos[k], pontos[k + 1], kTraco, cor);
     }
 
     class TryCatch final : public Poder {
     public:
-        explicit TryCatch(Campo& campo) : mCarimbo(campo), mTry(campo.Texto(12, 40)) {
+        explicit TryCatch(Campo& campo) : mCarimbo(campo), mTry(campo.Texto(17, 50)) {
             mTry->SetText("try");
             mTry->SetColor(ParaVector3(Campo::Cor()));
         }
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
+            mDesdeOCatch += deltaTime;
             const int vezes = kRitmo.Vezes(Agora());
             if (vezes <= mVezes) return;
             // O bloco abre de novo, pronto para capturar.
@@ -53,6 +60,7 @@ namespace {
         bool DesfazerOAcerto(Campo& campo) override {
             if (!Aberto()) return false;
             mCapturou = true;
+            mDesdeOCatch = 0.0f;
             // O acerto nao houve: sem o pisca de quem apanhou (Colisoes ja o ligou), so uma protecao
             // curta - o tiro que encostou nao acerta de novo no quadro seguinte.
             campo.aluno.DefinirInvencivel(false);
@@ -67,13 +75,20 @@ namespace {
         void Desenhar(Campo& campo) override {
             const bool aberto = Aberto();
             mTry->SetIsVisible(aberto);
-            if (!aberto) return;
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
-            const SDL_Color cor = Campo::Cor(220);
+            if (mDesdeOCatch < kFecha) {
+                const float u = mDesdeOCatch / kFecha;
+                const float lado = kLado * (1.0f - 0.7f * u);
+                Clarao(l, c, kClarao, u, kBranco);
+                Chave(l, c.x - lado, c.y, 1.0f, ComAlfa(kBranco, 1.0f - u));
+                Chave(l, c.x + lado, c.y, -1.0f, ComAlfa(kBranco, 1.0f - u));
+            }
+            if (!aberto) return;
+            const SDL_Color cor = Campo::Cor(230);
             Chave(l, c.x - kLado, c.y, 1.0f, cor);
             Chave(l, c.x + kLado, c.y, -1.0f, cor);
-            mTry->GetOwner()->SetPosition(c + Vector2(-kLado - 14.0f, -kMeia - 6.0f));
+            mTry->GetOwner()->SetPosition(c + Vector2(-kLado - 20.0f, -kMeia - 4.0f));
         }
 
         /// Enchendo ate o proximo bloco; aceso enquanto ele esta aberto. Capturado, ele fecha antes.
@@ -92,6 +107,8 @@ namespace {
         DrawTextComponent* mTry = nullptr;
         int mVezes = 0;
         bool mCapturou = false;
+        /// Ha quanto tempo (s) capturou o ultimo.
+        float mDesdeOCatch = kFecha;
     };
 }
 

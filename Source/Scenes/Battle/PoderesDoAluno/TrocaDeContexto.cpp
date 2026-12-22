@@ -29,7 +29,13 @@ namespace {
     using Aprendizados::Balanceamento::Perigo;
 
     /// O contorno que fica e o traco ate o lugar novo duram tanto (s).
-    constexpr float kVidaDoDesenho = 0.6f;
+    constexpr float kVidaDoDesenho = 0.7f;
+    /// O traco ate o lugar novo, a ponta dele e os claroes da saida e da chegada (px).
+    constexpr float kTraco = 10.0f;
+    constexpr float kGrossura = 3.0f;
+    constexpr float kPonta = 14.0f;
+    constexpr float kSaida = 40.0f;
+    constexpr float kChegada = 58.0f;
     /// O lugar novo nao fica a menos de tanto (px) da borda do campo.
     constexpr float kDaBorda = 20.0f;
 
@@ -77,10 +83,19 @@ namespace {
         void Desenhar(Campo& campo) override {
             if (!mTroca) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const float alfa = 1.0f - mTroca->idade / kVidaDoDesenho;
+            const float u = mTroca->idade / kVidaDoDesenho;
+            const float alfa = 1.0f - u * u;
             // O contorno do aluno onde ele estava (o contexto salvo), e o traco ate o lugar novo.
             Contorno(l, mTroca->de, ComAlfa(Campo::Cor(), alfa));
-            l.Acrescentar(mTroca->de, mTroca->para, ComAlfa(Campo::Cor(), 0.6f * alfa));
+            Vector2 rumo = mTroca->para - mTroca->de;
+            if (rumo.LengthSq() >= 1.0f) {
+                rumo.Normalize();
+                const SDL_Color cor = ComAlfa(Campo::Cor(), 0.8f * alfa);
+                Tracejado(l, mTroca->de, mTroca->para - rumo * kPonta, kTraco, 120.0f * mTroca->idade, kGrossura, cor);
+                PontaDeSeta(l, mTroca->para, rumo, kPonta, cor);
+            }
+            Clarao(l, mTroca->de, kSaida, 1.5f * u, Campo::Cor());
+            Clarao(l, mTroca->para, kChegada, 1.5f * u, kBranco);
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

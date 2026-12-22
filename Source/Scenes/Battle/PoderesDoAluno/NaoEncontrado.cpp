@@ -6,6 +6,7 @@
 #include "Campo.h"
 
 #include <algorithm>
+#include <array>
 #include <vector>
 
 #include "../Battle.h"
@@ -24,20 +25,22 @@ namespace {
 
     /// O "?" onde um tiro passou fica na tela este tempo (s).
     constexpr float kVidaDaInterrogacao = 0.4f;
+    /// O lugar vazio em volta do aluno, tracejado: o raio (px), os tracos e quanto gira (rad/s).
+    constexpr float kVazio = 36.0f;
+    constexpr int kTracos = 12;
+    constexpr float kGira = 1.6f;
 
-    /// Um "?" em traco.
+    /// Um "?" em traco grosso.
     void Interrogacao(DrawLinhasComponent& l, const Vector2 c, const SDL_Color cor) {
-        l.Acrescentar(c + Vector2(-4.0f, -6.0f), c + Vector2(-2.0f, -9.0f), cor);
-        l.Acrescentar(c + Vector2(-2.0f, -9.0f), c + Vector2(3.0f, -9.0f), cor);
-        l.Acrescentar(c + Vector2(3.0f, -9.0f), c + Vector2(5.0f, -6.0f), cor);
-        l.Acrescentar(c + Vector2(5.0f, -6.0f), c + Vector2(0.0f, -2.0f), cor);
-        l.Acrescentar(c + Vector2(0.0f, -2.0f), c + Vector2(0.0f, 2.0f), cor);
-        l.Acrescentar(c + Vector2(0.0f, 5.0f), c + Vector2(0.0f, 7.0f), cor);
+        const std::array<Vector2, 6> pontos{Vector2(-6.0f, -9.0f), Vector2(-3.0f, -14.0f), Vector2(5.0f, -14.0f),
+                                            Vector2(8.0f, -9.0f),  Vector2(0.0f, -3.0f),   Vector2(0.0f, 3.0f)};
+        for (std::size_t k = 0; k + 1 < pontos.size(); ++k) Grossa(l, c + pontos[k], c + pontos[k + 1], 2.5f, cor);
+        Grossa(l, c + Vector2(0.0f, 7.0f), c + Vector2(0.0f, 10.0f), 2.5f, cor);
     }
 
     class NaoEncontrado final : public Poder {
     public:
-        explicit NaoEncontrado(Campo& campo) : mCarimbo(campo), m404(campo.Texto(16, 50)) {
+        explicit NaoEncontrado(Campo& campo) : mCarimbo(campo), m404(campo.Texto(22, 70)) {
             m404->SetText("404");
             m404->SetColor(ParaVector3(Campo::Cor()));
         }
@@ -80,14 +83,26 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            for (const Passou& p : mPassaram) Interrogacao(l, p.onde, ComAlfa(kBranco, 1.0f - p.idade / kVidaDaInterrogacao));
+            for (const Passou& p : mPassaram) {
+                const float u = p.idade / kVidaDaInterrogacao;
+                l.Clarear(p.onde, 26.0f, ComAlfa(Campo::Cor(), 0.5f * (1.0f - u)));
+                Interrogacao(l, p.onde, ComAlfa(kBranco, 1.0f - u));
+            }
             const bool fora = kRitmo.Agindo(Agora()) && mVezes > 0;
             m404->SetIsVisible(fora);
             if (!fora) return;
-            // O aluno so em contorno, e o 404 em cima.
+            // O aluno so em contorno, no meio do lugar vazio, e o 404 em cima.
             const Vector2 c = campo.Centro();
             Contorno(l, c, Campo::Cor(200));
-            m404->GetOwner()->SetPosition(c + Vector2(0.0f, -46.0f));
+            l.Clarear(c, kVazio * 1.3f, Campo::Cor(70));
+            const float gira = kGira * Agora();
+            for (int k = 0; k < kTracos; ++k) {
+                const float a0 = gira + Math::TwoPi * static_cast<float>(k) / static_cast<float>(kTracos);
+                const float a1 = a0 + 0.55f * Math::TwoPi / static_cast<float>(kTracos);
+                Grossa(l, c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kVazio,
+                       c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kVazio, 2.5f, Campo::Cor(210));
+            }
+            m404->GetOwner()->SetPosition(c + Vector2(0.0f, -kVazio - 16.0f));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

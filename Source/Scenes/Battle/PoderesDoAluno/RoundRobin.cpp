@@ -26,9 +26,11 @@ namespace {
     /// O tiro guardado so e o mesmo se a idade bate (o pool recicla). A folga do semaforo.
     constexpr float kFolgaDaIdade = 0.15f;
     /// O relogio de quatro fatias perto do aluno: o raio e onde (px).
-    constexpr float kRelogio = 12.0f;
-    constexpr float kDoAlunoX = 44.0f;
-    constexpr float kDoAlunoY = 30.0f;
+    constexpr float kRelogio = 19.0f;
+    constexpr float kDoAlunoX = 50.0f;
+    constexpr float kDoAlunoY = 24.0f;
+    /// O anel de quem anda (px).
+    constexpr float kAnel = 13.0f;
 
     class RoundRobin final : public Poder {
     public:
@@ -81,18 +83,27 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             // O grupo da vez acende: um anel em cada tiro dele.
             for (const auto& [p, e] : mTiros) {
-                if (e.grupo == mDaVez) Circulo(l, e.posicao, 10.0f, Campo::Cor(150), 8);
+                if (e.grupo == mDaVez) Circulo(l, e.posicao, kAnel, Campo::Cor(190), 10);
             }
             // O relogio de quatro fatias, perto do aluno, girando com o quantum.
             const Vector2 c = campo.Centro() + Vector2(kDoAlunoX, kDoAlunoY);
-            Circulo(l, c, kRelogio, Campo::Cor(180), 16);
+            Circulo(l, c, kRelogio, Campo::Cor(200), 20);
+            // A fatia da vez, cheia.
+            const float fatia = Math::TwoPi / static_cast<float>(R::kGrupos);
+            const float comeco = fatia * static_cast<float>(mDaVez) - Math::Pi / 2.0f;
+            constexpr int kPedacos = 6;
+            for (int k = 0; k < kPedacos; ++k) {
+                const float a0 = comeco + fatia * static_cast<float>(k) / kPedacos;
+                const float a1 = comeco + fatia * static_cast<float>(k + 1) / kPedacos;
+                l.Triangulo(c, c + Vector2(std::cos(a0), std::sin(a0)) * kRelogio,
+                            c + Vector2(std::cos(a1), std::sin(a1)) * kRelogio, Campo::Cor(170));
+            }
             for (int k = 0; k < R::kGrupos; ++k) {
                 const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(R::kGrupos) - Math::Pi / 2.0f;
                 l.Acrescentar(c, c + Vector2(std::cos(a), std::sin(a)) * kRelogio, Campo::Cor(90));
             }
-            const float meio = Math::TwoPi * (static_cast<float>(mDaVez) + 0.5f) / static_cast<float>(R::kGrupos) -
-                               Math::Pi / 2.0f;
-            l.Acrescentar(c, c + Vector2(std::cos(meio), std::sin(meio)) * (kRelogio - 2.0f), kBranco);
+            const float meio = comeco + 0.5f * fatia;
+            Grossa(l, c, c + Vector2(std::cos(meio), std::sin(meio)) * (kRelogio - 3.0f), 2.5f, kBranco);
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

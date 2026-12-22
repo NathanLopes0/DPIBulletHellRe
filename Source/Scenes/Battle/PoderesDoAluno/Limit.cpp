@@ -22,9 +22,14 @@ namespace {
 
     using namespace Aprendizados::Limit;
 
+    /// O X de quem foi barrado e o clarao dele; a meia largura e a meia altura da placa (px).
+    constexpr float kXis = 10.0f;
+    constexpr float kClarao = 26.0f;
+    const Vector2 kPlaca(52.0f, 15.0f);
+
     class Limit final : public Poder {
     public:
-        explicit Limit(Campo& campo) : mCarimbo(campo), mPlaca(campo.Texto(14, 120)) {
+        explicit Limit(Campo& campo) : mCarimbo(campo), mPlaca(campo.Texto(20, 130)) {
             mPlaca->SetText("LIMIT " + std::to_string(kLimite));
             mPlaca->SetColor(ParaVector3(Campo::Cor()));
         }
@@ -76,9 +81,9 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Barrado& b : mBarrados) {
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - b.idade / kVidaDoX);
-                l.Acrescentar(b.onde + Vector2(-6.0f, -6.0f), b.onde + Vector2(6.0f, 6.0f), cor);
-                l.Acrescentar(b.onde + Vector2(-6.0f, 6.0f), b.onde + Vector2(6.0f, -6.0f), cor);
+                const float u = b.idade / kVidaDoX;
+                Clarao(l, b.onde, kClarao, u, Campo::Cor());
+                Xis(l, b.onde, kXis, ComAlfa(kBranco, 1.0f - u * u));
             }
             // A placa embaixo do professor enquanto vale.
             const bool agindo = kRitmo.Agindo(Agora());
@@ -88,7 +93,18 @@ namespace {
             const auto* colisor = professor->GetComponent<CircleColliderComponent>();
             const Vector2 centro = colisor ? colisor->GetCenter() : professor->GetPosition();
             const float raio = colisor ? colisor->GetRadius() : 40.0f;
-            mPlaca->GetOwner()->SetPosition(centro + Vector2(0.0f, raio + 18.0f));
+            const Vector2 placa = centro + Vector2(0.0f, raio + 24.0f);
+            mPlaca->GetOwner()->SetPosition(placa + Vector2(0.0f, 3.0f));
+            l.Preencher(placa - kPlaca, placa + kPlaca, Campo::Cor(45));
+            Retangulo(l, placa - kPlaca, placa + kPlaca, Campo::Cor());
+            // Os que cabem: uma casa para cada um, cheia ate onde o campo esta.
+            const int cheias = std::min(kLimite, static_cast<int>(mIdades.size()));
+            const float casa = 2.0f * kPlaca.x / static_cast<float>(kLimite);
+            const Vector2 fila = placa + Vector2(-kPlaca.x, kPlaca.y + 3.0f);
+            for (int k = 0; k < kLimite; ++k) {
+                const Vector2 de = fila + Vector2(casa * static_cast<float>(k), 0.0f);
+                l.Preencher(de, de + Vector2(casa - 1.5f, 5.0f), Campo::Cor(k < cheias ? 230 : 60));
+            }
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

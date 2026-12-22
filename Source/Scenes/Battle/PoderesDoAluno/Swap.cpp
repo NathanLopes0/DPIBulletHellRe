@@ -26,16 +26,17 @@ namespace {
 
     namespace S = Aprendizados::Swap;
 
-    /// O disco no pe do campo: a meia largura e a altura (px), quanto acima da borda de baixo - em cima do
+    /// O disco no pe do campo: a meia largura e a meia altura (px), quanto acima da borda de baixo - em cima do
     /// trilho da moldura, que o taparia -, e quanto ao lado do aluno.
-    constexpr float kDiscoX = 16.0f;
-    constexpr float kDiscoY = 10.0f;
+    constexpr float kDiscoX = 21.0f;
+    constexpr float kDiscoY = 14.0f;
     constexpr float kDoPe = 46.0f;
     constexpr float kAoLado = 42.0f;
-    /// O numero de quantos ha nele, tanto (px) a esquerda do meio do disco.
-    constexpr float kNumero = kDiscoX + 12.0f;
+    /// O meio do disco nunca fica a menos disto (px) da borda esquerda do campo.
+    constexpr float kDaBorda = 40.0f;
     /// O risco do tiro encolhendo ate o disco leva tanto (s).
     constexpr float kRisco = 0.35f;
+    constexpr float kGrossura = 3.0f;
 
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
@@ -44,7 +45,7 @@ namespace {
 
     class Swap final : public Poder {
     public:
-        explicit Swap(Campo& campo) : mContador(campo.Texto(12, 24)), mVistos(Raspao::kMemoria) {
+        explicit Swap(Campo& campo) : mContador(campo.Texto(17, 30)), mVistos(Raspao::kMemoria) {
             mContador->SetColor(ParaVector3(Campo::Cor()));
         }
 
@@ -75,20 +76,24 @@ namespace {
             for (const Risco& r : mRiscos) {
                 const float u = r.idade / kRisco;
                 const Vector2 ponta = r.de + (disco - r.de) * u;
-                l.Acrescentar(ponta, ponta + (disco - ponta) * 0.2f, ComAlfa(Campo::Cor(), 1.0f - u));
+                Grossa(l, ponta, ponta + (disco - ponta) * 0.35f, kGrossura, ComAlfa(Campo::Cor(), 1.0f - u * u));
             }
             const bool visivel = mDisco.Quantos() > 0 || mAcende > 0.0f || !mRiscos.empty();
             mContador->SetIsVisible(visivel);
             if (!visivel) return;
             // O disco: o cilindro de lado, aceso com gente dentro.
             const SDL_Color cor = Campo::Cor(mDisco.Quantos() > 0 || mAcende > 0.0f ? 230 : 110);
-            Retangulo(l, disco - Vector2(kDiscoX, kDiscoY), disco + Vector2(kDiscoX, kDiscoY), cor);
-            l.Acrescentar(disco + Vector2(-kDiscoX, -kDiscoY * 0.3f), disco + Vector2(kDiscoX, -kDiscoY * 0.3f), cor);
+            const Vector2 meio(kDiscoX, kDiscoY);
+            if (!mRiscos.empty() || mAcende > 0.0f) l.Clarear(disco, 2.2f * kDiscoX, Campo::Cor(150));
+            l.Preencher(disco - meio, disco + meio, ComAlfa(cor, 0.2f));
+            Retangulo(l, disco - meio, disco + meio, cor);
+            // A tampa.
+            l.Preencher(disco - meio, disco + Vector2(kDiscoX, -kDiscoY * 0.6f), ComAlfa(cor, 0.6f));
             if (mDisco.Quantos() != mEscrito) {
                 mEscrito = mDisco.Quantos();
                 mContador->SetText(std::to_string(mEscrito));
             }
-            mContador->GetOwner()->SetPosition(disco + Vector2(-kNumero, 0.0f));
+            mContador->GetOwner()->SetPosition(disco + Vector2(0.0f, 4.0f));
         }
 
         /// Acesa com algo no swap; vazio, apagada.
@@ -106,10 +111,10 @@ namespace {
             float idade = 0.0f;
         };
 
-        /// O disco fica no pe do campo, a esquerda do aluno, com o numero ainda dentro do campo.
+        /// O disco fica no pe do campo, a esquerda do aluno.
         static Vector2 Disco(const Campo& campo) {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
-            return Vector2(std::max(campo.Centro().x - kAoLado, f.x + kNumero + 12.0f), f.y + f.h - kDoPe);
+            return Vector2(std::max(campo.Centro().x - kAoLado, f.x + kDaBorda), f.y + f.h - kDoPe);
         }
 
         /// 'quantos' voltam do disco como Duvidas, direto no professor.

@@ -29,8 +29,12 @@ namespace {
     constexpr float kFolgaDaIdade = 0.15f;
     /// O circulo do breakpoint, o da margem do editor (px): a esquerda do tiro, como na margem, porque o
     /// desenho do tiro cobre o que fica embaixo dele.
-    constexpr float kRaioDoPonto = 7.0f;
-    constexpr float kMargem = 34.0f;
+    constexpr float kRaioDoPonto = 9.0f;
+    constexpr float kMargem = 36.0f;
+    /// A linha em que parou, realcada como no editor: ate onde vai a direita do tiro e a meia altura (px).
+    constexpr float kLinhaAte = 112.0f;
+    constexpr float kMeiaLinha = 13.0f;
+    constexpr float kPulso = 8.0f;
 
     Vector2 CentroDe(const BossProjectile& p) {
         const auto* colisor = p.GetComponent<CircleColliderComponent>();
@@ -39,7 +43,7 @@ namespace {
 
     class Breakpoint final : public Poder {
     public:
-        explicit Breakpoint(Campo& campo) : mCarimbo(campo), mLinha(campo.Texto(13, 120)) {
+        explicit Breakpoint(Campo& campo) : mCarimbo(campo), mLinha(campo.Texto(17, 140)) {
             mLinha->SetColor(ParaVector3(Campo::Cor()));
         }
 
@@ -92,18 +96,25 @@ namespace {
             if (!visivel) return;
             BossProjectile* p = Achar(campo.TirosSoltos(), campo.Relogio());
             if (!p) return;
-            // O circulo do breakpoint na margem, a esquerda do tiro parado, cheio de tracos, e a linha a
-            // direita.
+            // O circulo do breakpoint na margem, a esquerda do tiro parado, pulsando, e a linha dele realcada,
+            // com o numero a direita.
             const Vector2 c = CentroDe(*p);
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 ponto = c - Vector2(kMargem, 0.0f);
-            for (float r = 1.5f; r <= kRaioDoPonto; r += 1.5f) Circulo(l, ponto, r, Campo::Cor(220), 14);
+            const Vector2 de(ponto.x, c.y - kMeiaLinha);
+            const Vector2 ate(c.x + kLinhaAte, c.y + kMeiaLinha);
+            l.Preencher(de, ate, Campo::Cor(50));
+            l.Acrescentar(de, Vector2(ate.x, de.y), Campo::Cor(120));
+            l.Acrescentar(Vector2(de.x, ate.y), ate, Campo::Cor(120));
+            l.Clarear(ponto, 26.0f, Campo::Cor(static_cast<Uint8>(100.0f + 50.0f * std::sin(campo.Relogio() * kPulso))));
+            Disco(l, ponto, kRaioDoPonto, Campo::Cor());
+            Circulo(l, ponto, kRaioDoPonto, Campo::Cor(), 16);
             const std::string texto = "‖ linha " + std::to_string(mLinhaAtual);
             if (texto != mEscrito) {
                 mEscrito = texto;
                 mLinha->SetText(texto);
             }
-            mLinha->GetOwner()->SetPosition(c + Vector2(58.0f, 0.0f));
+            mLinha->GetOwner()->SetPosition(c + Vector2(66.0f, 0.0f));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

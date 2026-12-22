@@ -33,7 +33,7 @@ namespace {
     /// A capivara nao desce alem disto acima do fundo do campo (px).
     constexpr float kAcimaDoFundo = 14.0f;
     /// Os blocos da pilha, ao lado dela: o tamanho de cada um e quanto ficam do centro dela (px).
-    constexpr float kLarguraDoBloco = 16.0f;
+    constexpr float kLarguraDoBloco = 24.0f;
     constexpr float kAlturaDoBloco = 6.0f;
     constexpr float kAoLado = 38.0f;
 
@@ -124,8 +124,9 @@ namespace {
                 const Vector2 a(m.x - kLarguraDoBloco / 2.0f, m.y - kAlturaDoBloco / 2.0f);
                 const Vector2 z(m.x + kLarguraDoBloco / 2.0f, m.y + kAlturaDoBloco / 2.0f);
                 const SDL_Color cor = b + 1 == mPilha ? kBranco : Campo::Cor(220);
+                l.Preencher(a, z, ComAlfa(cor, 0.6f));
                 Retangulo(l, a, z, cor);
-                l.Acrescentar(Vector2(a.x, m.y), Vector2(z.x, m.y), ComAlfa(cor, 0.5f));
+                if (b + 1 == mPilha) l.Clarear(m, kLarguraDoBloco, Campo::Cor(130));
             }
         }
 

@@ -124,8 +124,8 @@ namespace Aprendizados {
                     q.pontos.push_back({Marca::TiroDoProfessor, ax, ay});
                     q.pontos.push_back({Marca::TiroDoProfessor, bx, by});
                     if (t >= kCorre) {
-                        Seta(q, Marca::Efeito, mx, my, ax, ay);
-                        Seta(q, Marca::Efeito, mx, my, bx, by);
+                        Seta(q, Marca::Efeito, ax, ay, mx, my);
+                        Seta(q, Marca::Efeito, bx, by, mx, my);
                     }
                 } else {
                     Xis(q, Marca::Efeito, mx, my, 0.025f);

@@ -68,4 +68,14 @@ namespace Aprendizados::Sinais {
     /// Quantos lugares o rastro guarda, e a opacidade do trecho 'k' (0 e o mais novo).
     constexpr int kRastro = 6;
     float OpacidadeDoRastro(int k);
+
+    // ---- A pressa: o aluno que um poder empurra deixa riscos para tras ----
+
+    /// Um risco: a que distancia do aluno comeca e acaba, para tras, e quanto sai para o lado (px).
+    struct RiscoDaPressa {
+        float de = 0.0f, ate = 0.0f, lado = 0.0f, opacidade = 0.0f;
+    };
+    constexpr int kRiscos = 5;
+    /// O risco 'k' aos 't' segundos: nasce junto do aluno, fica para tras e some, um de cada vez.
+    RiscoDaPressa Pressa(float t, int k);
 }

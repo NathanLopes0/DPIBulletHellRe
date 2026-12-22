@@ -25,15 +25,20 @@ namespace {
     /// Quando a palavra zera, as letras do rastro somem neste tempo (s).
     constexpr float kVidaDaLetra = 0.35f;
 
+    /// O clarao da letra lida: quanto dura (s) e ate onde abre (px); o do arranque abre mais.
+    constexpr float kVidaDoClarao = 0.3f;
+    constexpr float kClaraoDaLetra = 20.0f;
+    constexpr float kClaraoDoArranque = 56.0f;
+
     /// Um 'a' em traco, como em letra de codigo: o bojo e a haste.
     void LetraA(DrawLinhasComponent& l, const Vector2 onde, const SDL_Color cor) {
-        Circulo(l, onde + Vector2(-1.0f, 0.5f), 3.0f, cor, 8);
-        l.Acrescentar(onde + Vector2(2.5f, -3.0f), onde + Vector2(2.5f, 3.5f), cor);
+        Circulo(l, onde + Vector2(-1.5f, 1.0f), 5.5f, cor, 10);
+        Grossa(l, onde + Vector2(4.5f, -5.5f), onde + Vector2(4.5f, 6.5f), 2.5f, cor);
     }
 
     class Kleene final : public Poder {
     public:
-        explicit Kleene(Campo& campo) : mFecho(campo.Texto(14, 40)) {
+        explicit Kleene(Campo& campo) : mFecho(campo.Texto(22, 50)) {
             mFecho->SetText("a*");
             mFecho->SetColor(ParaVector3(kBranco));
         }
@@ -54,7 +59,12 @@ namespace {
                 for (const Vector2& onde : mLetras) mApagando.push_back({onde, 0.0f});
                 mLetras.clear();
             }
-            while (static_cast<int>(mLetras.size()) < mPalavra.letras) mLetras.push_back(campo.Centro());
+            mDesdeALetra += deltaTime;
+            mDesdeOArranque += deltaTime;
+            while (static_cast<int>(mLetras.size()) < mPalavra.letras) {
+                mLetras.push_back(campo.Centro());
+                mDesdeALetra = 0.0f;
+            }
             // O arranque nao soma com outro impulso (Player::Impulsionar): com o de outro valendo - o
             // indice, o overclock -, a palavra espera. Renovar o proprio nao mexe no de ninguem.
             const bool antes = mArrancando;
@@ -66,13 +76,23 @@ namespace {
                     mArrancando = true;
                 }
             }
-            if (mArrancando && !antes) Agiu();
+            if (mArrancando && !antes) {
+                Agiu();
+                mDesdeOArranque = 0.0f;
+            }
         }
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const SDL_Color cor = mArrancando ? kBranco : Campo::Cor(220);
-            for (const Vector2& onde : mLetras) LetraA(l, onde, cor);
+            // A palavra: as letras ligadas, na ordem em que foram lidas, e a ultima ligada ao aluno.
+            for (std::size_t k = 0; k < mLetras.size(); ++k) {
+                const Vector2 ate = k + 1 < mLetras.size() ? mLetras[k + 1] : campo.Centro();
+                l.Acrescentar(mLetras[k], ate, Campo::Cor(110));
+                LetraA(l, mLetras[k], cor);
+            }
+            if (!mLetras.empty()) Clarao(l, mLetras.back(), kClaraoDaLetra, mDesdeALetra / kVidaDoClarao, Campo::Cor());
+            Clarao(l, campo.Centro(), kClaraoDoArranque, mDesdeOArranque / kVidaDoClarao, kBranco);
             for (const Apagando& a : mApagando) LetraA(l, a.onde, ComAlfa(Campo::Cor(220), 1.0f - a.idade / kVidaDaLetra));
             // No arranque, o fecho acende em cima do aluno (acima da fita da maquina de Turing).
             mFecho->SetIsVisible(mArrancando);
@@ -90,8 +110,10 @@ namespace {
         Palavra mPalavra;
         float mAntes = 0.0f;
         bool mArrancando = false;
-        /// Onde cada letra da palavra foi lida.
+        /// Onde cada letra da palavra foi lida, e ha quanto tempo (s) veio a ultima e o arranque.
         std::vector<Vector2> mLetras;
+        float mDesdeALetra = kVidaDoClarao;
+        float mDesdeOArranque = kVidaDoClarao;
         struct Apagando {
             Vector2 onde;
             float idade = 0.0f;

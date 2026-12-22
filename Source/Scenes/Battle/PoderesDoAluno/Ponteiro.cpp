@@ -31,10 +31,15 @@ namespace {
 
     /// O "*p" aparece em ate tantos ponteiros de uma vez.
     constexpr int kRotulos = 3;
-    /// A seta tracejada ate o professor: o traco e o passo (px), e onde ela para antes dele.
-    constexpr float kTraco = 6.0f;
-    constexpr float kPasso = 14.0f;
+    /// A seta tracejada ate o professor: o traco, a grossura, quanto anda (px, px/s) e a ponta, e onde ela
+    /// para antes dele.
+    constexpr float kTraco = 7.0f;
+    constexpr float kGrossura = 2.5f;
+    constexpr float kAnda = 70.0f;
+    constexpr float kPonta = 13.0f;
     constexpr float kAntesDoProfessor = 30.0f;
+    /// A celula da memoria em volta da Duvida: a meia largura (px).
+    constexpr float kCelula = 15.0f;
 
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
@@ -45,7 +50,7 @@ namespace {
     public:
         explicit Ponteiro(Campo& campo) {
             for (DrawTextComponent*& r : mRotulos) {
-                r = campo.Texto(13, 30);
+                r = campo.Texto(17, 40);
                 r->SetText("*p");
                 r->SetColor(ParaVector3(Campo::Cor()));
             }
@@ -95,24 +100,22 @@ namespace {
                     if (!tiro || tiro->GetState() != ActorState::Active || !mPonteiros.count(tiro->Id())) continue;
                     const Vector2 de = tiro->GetPosition();
                     if (usados < kRotulos) {
-                        mRotulos[static_cast<size_t>(usados)]->GetOwner()->SetPosition(de + Vector2(0.0f, -20.0f));
+                        mRotulos[static_cast<size_t>(usados)]->GetOwner()->SetPosition(de + Vector2(0.0f, -kCelula - 11.0f));
                         mRotulos[static_cast<size_t>(usados)]->SetIsVisible(true);
                         ++usados;
                     }
-                    // A seta fina e tracejada ate o professor: ela sabe onde ele esta.
+                    Retangulo(l, de - Vector2(kCelula, kCelula), de + Vector2(kCelula, kCelula), Campo::Cor(200));
+                    // A seta tracejada ate o professor: ela sabe onde ele esta.
                     const Boss* professor = campo.ProfessorMaisPerto(de);
                     if (!professor) continue;
                     Vector2 rumo = CentroDe(*professor) - de;
                     const float comprimento = rumo.Length() - kAntesDoProfessor;
-                    if (comprimento < kPasso) continue;
+                    if (comprimento < kCelula + 2.0f * kPonta) continue;
                     rumo.Normalize();
-                    for (float s = 12.0f; s + kTraco < comprimento; s += kPasso) {
-                        l.Acrescentar(de + rumo * s, de + rumo * (s + kTraco), Campo::Cor(120));
-                    }
                     const Vector2 ponta = de + rumo * comprimento;
-                    const Vector2 lado(-rumo.y, rumo.x);
-                    l.Acrescentar(ponta, ponta - rumo * 6.0f + lado * 3.5f, Campo::Cor(160));
-                    l.Acrescentar(ponta, ponta - rumo * 6.0f - lado * 3.5f, Campo::Cor(160));
+                    Tracejado(l, de + rumo * (kCelula + 6.0f), ponta - rumo * kPonta, kTraco, campo.Relogio() * kAnda,
+                              kGrossura, Campo::Cor(170));
+                    PontaDeSeta(l, ponta, rumo, kPonta, Campo::Cor(220));
                 }
             }
             for (int k = usados; k < kRotulos; ++k) mRotulos[static_cast<size_t>(k)]->SetIsVisible(false);

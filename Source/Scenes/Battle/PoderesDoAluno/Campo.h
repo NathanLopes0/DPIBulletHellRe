@@ -16,6 +16,7 @@
 #include "../../../Curso/Aprendizados/Caderno.h"
 #include "../../../Curso/Aprendizados/Conexoes.h"
 #include "../../../Curso/Aprendizados/Ritmo.h"
+#include "../../../Interface/Hud.h"
 #include "../../../Motor/Math.h"
 
 class Battle;
@@ -45,6 +46,10 @@ namespace PoderesDoAluno {
         /// Os segundos de luta valendo: so andam fora da pausa, do carregamento e do fim.
         [[nodiscard]] float Relogio() const { return mRelogio; }
         void Andar(float deltaTime) { mRelogio += deltaTime; }
+
+        /// A parte do campo que se ve: dentro da moldura, que fica por cima dos efeitos (MolduraDoCampo).
+        /// O que um poder desenha na borda vai aqui, e nao no fim do campo (Battle::GetPlayfieldBounds).
+        [[nodiscard]] Hud::Caixa DentroDaMoldura() const;
 
         /// O centro do aluno: o do colisor.
         [[nodiscard]] Vector2 Centro() const;
@@ -250,6 +255,18 @@ namespace PoderesDoAluno {
     Vector3 ParaVector3(const SDL_Color& c);
     void Circulo(DrawLinhasComponent& l, Vector2 centro, float raio, SDL_Color cor, int lados = 16);
     void Retangulo(DrawLinhasComponent& l, Vector2 de, Vector2 ate, SDL_Color cor);
+    /// Um traco cheio de 'a' a 'b', com 'largura' px.
+    void Grossa(DrawLinhasComponent& l, Vector2 a, Vector2 b, float largura, SDL_Color cor);
+    /// O tracejado de 'a' a 'b', cada traco e cada vao com 'traco' px, andando para 'b' com 'fase' (px).
+    void Tracejado(DrawLinhasComponent& l, Vector2 a, Vector2 b, float traco, float fase, float largura, SDL_Color cor);
+    /// A ponta cheia de uma seta, em 'ponta', para 'rumo' (unitario), com 'tamanho' px de comprido.
+    void PontaDeSeta(DrawLinhasComponent& l, Vector2 ponta, Vector2 rumo, float tamanho, SDL_Color cor);
+    /// Um disco cheio.
+    void Disco(DrawLinhasComponent& l, Vector2 centro, float raio, SDL_Color cor);
+    /// O X de quem sumiu: 'meio' px do centro a cada ponta.
+    void Xis(DrawLinhasComponent& l, Vector2 centro, float meio, SDL_Color cor);
+    /// O clarao de onde um poder agiu: um anel que abre ate 'raio' e uma luz que apaga; 'u' vai de 0 a 1.
+    void Clarao(DrawLinhasComponent& l, Vector2 centro, float raio, float u, SDL_Color cor);
     /// A onda quadrada de 'x0' a 'x1' em volta de 'y': cada meio periodo com 'meio' px, andando com
     /// 'fase' (px).
     void OndaQuadrada(DrawLinhasComponent& l, float x0, float x1, float y, float meio, float altura, float fase,

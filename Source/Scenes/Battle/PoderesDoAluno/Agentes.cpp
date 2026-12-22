@@ -90,12 +90,15 @@ namespace {
                 if (vida < kNascer * 2.0f) Circulo(l, onde, 26.0f * std::min(1.0f, vida / (kNascer * 2.0f)), Campo::Cor(160), 12);
                 if (tamanho < 1.0f) continue;
                 // O fio fino ate o alvo dele.
-                if (const Boss* alvo = campo.ProfessorMaisPerto(onde)) l.Acrescentar(onde, alvo->GetPosition(), Campo::Cor(55));
+                if (const Boss* alvo = campo.ProfessorMaisPerto(onde)) {
+                    Tracejado(l, onde, alvo->GetPosition(), 9.0f, 50.0f * t, 1.5f, Campo::Cor(75));
+                }
+                l.Clarear(onde, 30.0f, Campo::Cor(90));
                 // O '…' de quem esta pensando: um ponto a mais a cada quarto do tempo entre dois tiros.
                 const int pontos = Pensando(mDesde[k]);
                 for (int p = 0; p < pontos; ++p) {
-                    const Vector2 c = onde + Vector2(-7.0f + 7.0f * static_cast<float>(p), -22.0f);
-                    l.Preencher(c - Vector2(1.5f, 1.5f), c + Vector2(1.5f, 1.5f), ComAlfa(kBranco, 0.9f));
+                    const Vector2 c = onde + Vector2(-10.0f + 10.0f * static_cast<float>(p), -25.0f);
+                    Disco(l, c, 3.0f, ComAlfa(kBranco, 0.9f));
                 }
             }
         }

@@ -24,9 +24,9 @@ namespace PoderesDoAluno {
         /// O anel em volta da Duvida mudada: por fora do balao dela.
         constexpr float kAnelDaDuvida = PlayerProjectile::kRaioDoTiro + 5.0f;
         constexpr float kForcaDoAnel = 0.4f;
-        /// O brilho da onda: a mesma forma um pouco para dentro e para fora (px), mais fraca.
-        constexpr float kBrilhoDaOnda = 2.5f;
-        constexpr float kForcaDoBrilho = 0.4f;
+        /// O clarao junto da onda: quantas vezes o raio dela, e quanto da opacidade.
+        constexpr float kClarao = 1.3f;
+        constexpr float kForcaDoClarao = 0.35f;
     }
 
     void SinaisEmCampo::Vigiar(const Poder& poder, std::vector<Aprendizados::Tipo> formas, const bool grande,
@@ -54,6 +54,7 @@ namespace PoderesDoAluno {
 
     void SinaisEmCampo::Desenhar(Campo& campo) {
         DesenharAsOndas(campo);
+        RiscarAPressa(campo);
         SeguirAsDuvidas(campo);
     }
 
@@ -67,16 +68,30 @@ namespace PoderesDoAluno {
                 if (onda.opacidade <= 0.0f) continue;
                 // Uma forma por onda: na conexao, elas se revezam.
                 const std::vector<S::Risco>& forma = S::Forma(v.formas[static_cast<size_t>(k) % v.formas.size()]);
-                const auto contorno = [&](const float raio, const float alfa) {
-                    const SDL_Color cor = ComAlfa(v.cor, alfa);
-                    for (const S::Risco& r : forma) {
-                        l.Acrescentar(centro + Vector2(r.x0, r.y0) * raio, centro + Vector2(r.x1, r.y1) * raio, cor);
-                    }
-                };
-                contorno(onda.raio - kBrilhoDaOnda, kForcaDoBrilho * onda.opacidade);
-                contorno(onda.raio + kBrilhoDaOnda, kForcaDoBrilho * onda.opacidade);
-                contorno(onda.raio, onda.opacidade);
+                const SDL_Color cor = ComAlfa(v.cor, onda.opacidade);
+                // O clarao: na onda que fecha, e na primeira das do combo.
+                if (k == 0 && (v.grande || v.sinal == S::Sinal::Pronto)) {
+                    l.Clarear(centro, kClarao * onda.raio, ComAlfa(v.cor, kForcaDoClarao * onda.opacidade));
+                }
+                for (const S::Risco& r : forma) {
+                    l.Acrescentar(centro + Vector2(r.x0, r.y0) * onda.raio, centro + Vector2(r.x1, r.y1) * onda.raio, cor);
+                }
             }
+        }
+    }
+
+    void SinaisEmCampo::RiscarAPressa(Campo& campo) const {
+        const auto* corpo = campo.aluno.GetComponent<RigidBodyComponent>();
+        if (!campo.aluno.Impulsionado() || !corpo) return;
+        Vector2 rumo = corpo->GetVelocity();
+        if (rumo.LengthSq() < 1.0f) return;
+        rumo.Normalize();
+        const Vector2 lado(-rumo.y, rumo.x);
+        const Vector2 centro = campo.Centro();
+        for (int k = 0; k < S::kRiscos; ++k) {
+            const S::RiscoDaPressa r = S::Pressa(campo.Relogio(), k);
+            const Vector2 base = centro + lado * r.lado;
+            campo.Linhas().Acrescentar(base - rumo * r.de, base - rumo * r.ate, ComAlfa(Campo::Cor(), r.opacidade));
         }
     }
 

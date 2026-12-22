@@ -16,6 +16,7 @@
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Curso/Aprendizados/Alvos.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Interface/Hud.h"
@@ -34,6 +35,15 @@ namespace PoderesDoAluno {
         auto efeitos = std::make_unique<Actor>(&b);
         mLinhas = efeitos->AddComponent<DrawLinhasComponent>(ordem);
         b.AddActor(std::move(efeitos));
+    }
+
+    Hud::Caixa Campo::DentroDaMoldura() const {
+        const SDL_FRect f = batalha.GetPlayfieldBounds();
+        const Hud::Caixa campo{f.x, f.y, f.x + f.w, f.y + f.h};
+        const auto* desenho = aluno.GetComponent<DrawAnimatedComponent>();
+        if (!desenho) return campo;
+        return Hud::AreaDoAluno(campo, static_cast<float>(desenho->GetSpriteWidth()),
+                                static_cast<float>(desenho->GetSpriteHeight()));
     }
 
     Vector2 Campo::Centro() const {
@@ -240,6 +250,67 @@ namespace PoderesDoAluno {
         l.Acrescentar(Vector2(ate.x, de.y), ate, cor);
         l.Acrescentar(ate, Vector2(de.x, ate.y), cor);
         l.Acrescentar(Vector2(de.x, ate.y), de, cor);
+    }
+
+    void Grossa(DrawLinhasComponent& l, const Vector2 a, const Vector2 b, const float largura, const SDL_Color cor) {
+        const Vector2 ao = b - a;
+        const float comprimento = ao.Length();
+        if (comprimento < 0.5f) return;
+        const Vector2 lado = Vector2(-ao.y, ao.x) * (0.5f * largura / comprimento);
+        l.Triangulo(a - lado, a + lado, b + lado, cor);
+        l.Triangulo(a - lado, b + lado, b - lado, cor);
+        // A linha do meio: e dela o brilho (DrawLinhasComponent::DefinirBrilho).
+        l.Acrescentar(a, b, cor);
+    }
+
+    void Tracejado(DrawLinhasComponent& l, const Vector2 a, const Vector2 b, const float traco, const float fase,
+                   const float largura, const SDL_Color cor) {
+        Vector2 rumo = b - a;
+        const float comprimento = rumo.Length();
+        if (comprimento < 1.0f) return;
+        rumo = rumo * (1.0f / comprimento);
+        const float passo = 2.0f * traco;
+        for (float s = std::fmod(fase, passo) - passo; s < comprimento; s += passo) {
+            const float de = std::max(0.0f, s);
+            const float ate = std::min(comprimento, s + traco);
+            if (ate > de) Grossa(l, a + rumo * de, a + rumo * ate, largura, cor);
+        }
+    }
+
+    void PontaDeSeta(DrawLinhasComponent& l, const Vector2 ponta, const Vector2 rumo, const float tamanho,
+                     const SDL_Color cor) {
+        const Vector2 lado(-rumo.y, rumo.x);
+        const Vector2 base = ponta - rumo * tamanho;
+        const Vector2 a = base + lado * (0.55f * tamanho);
+        const Vector2 b = base - lado * (0.55f * tamanho);
+        l.Triangulo(ponta, a, b, cor);
+        l.Acrescentar(a, ponta, cor);
+        l.Acrescentar(ponta, b, cor);
+        l.Acrescentar(b, a, cor);
+    }
+
+    void Disco(DrawLinhasComponent& l, const Vector2 centro, const float raio, const SDL_Color cor) {
+        constexpr int kLados = 16;
+        Vector2 antes = centro + Vector2(raio, 0.0f);
+        for (int k = 1; k <= kLados; ++k) {
+            const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados);
+            const Vector2 agora = centro + Vector2(Math::Cos(a), Math::Sin(a)) * raio;
+            l.Triangulo(centro, antes, agora, cor);
+            antes = agora;
+        }
+    }
+
+    void Xis(DrawLinhasComponent& l, const Vector2 centro, const float meio, const SDL_Color cor) {
+        constexpr float kLargura = 3.0f;
+        Grossa(l, centro + Vector2(-meio, -meio), centro + Vector2(meio, meio), kLargura, cor);
+        Grossa(l, centro + Vector2(-meio, meio), centro + Vector2(meio, -meio), kLargura, cor);
+    }
+
+    void Clarao(DrawLinhasComponent& l, const Vector2 centro, const float raio, const float u, const SDL_Color cor) {
+        if (u < 0.0f || u >= 1.0f) return;
+        const float abre = 1.0f - (1.0f - u) * (1.0f - u);
+        l.Clarear(centro, raio * (0.6f + 0.6f * abre), ComAlfa(cor, 0.6f * (1.0f - u) * (1.0f - u)));
+        Circulo(l, centro, raio * (0.3f + 0.7f * abre), ComAlfa(cor, 1.0f - u * u), 32);
     }
 
     void OndaQuadrada(DrawLinhasComponent& l, const float x0, const float x1, const float y, const float meio,

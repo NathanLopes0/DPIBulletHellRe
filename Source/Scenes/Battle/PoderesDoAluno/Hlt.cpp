@@ -13,6 +13,7 @@
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF250.h"
 
@@ -24,18 +25,28 @@ namespace {
     /// O tiro congelado: o ponteiro guardado so e o mesmo tiro se a idade bate - o pool o recicla. A
     /// mesma folga do hlt do Ricardo orientador (PoderEmCampo).
     constexpr float kFolgaDaIdade = 0.15f;
-    /// A onda do clock, no alto do campo: quanto abaixo do topo, meio periodo, a altura e a rapidez
-    /// (px, px/s).
-    constexpr float kAbaixoDoTopo = 16.0f;
-    constexpr float kMeioPeriodo = 14.0f;
-    constexpr float kAlturaDaOnda = 6.0f;
-    constexpr float kRapidezDaOnda = 120.0f;
+    /// A onda do clock, no alto do campo, embaixo do quadro da fase e da grade: quanto abaixo do topo, meio
+    /// periodo, a altura e a rapidez (px, px/s).
+    constexpr float kAbaixoDoTopo = 78.0f;
+    constexpr float kMeioPeriodo = 20.0f;
+    constexpr float kAlturaDaOnda = 18.0f;
+    constexpr float kRapidezDaOnda = 160.0f;
+    /// O colchete em volta de cada tiro congelado: a meia largura e o braco (px).
+    constexpr float kColchete = 15.0f;
+    constexpr float kBraco = 6.0f;
+    constexpr float kGrossura = 2.5f;
     /// O veu do campo parado (o alfa do preto): por baixo dos tiros, que continuam a vista (V4).
     constexpr Uint8 kVeu = 60;
 
     class Hlt final : public Poder {
     public:
-        explicit Hlt(Campo& campo) : mCarimbo(campo) {}
+        explicit Hlt(Campo& campo) : mCarimbo(campo), mParado(campo.Texto(56, 200)) {
+            // Escuro: grande assim, le-se do mesmo jeito, e os tiros por cima continuam mais claros (V4).
+            const SDL_Color cor = Campo::Cor();
+            mParado->SetText("HLT");
+            mParado->SetColor(ParaVector3({static_cast<Uint8>(cor.r * 2 / 3), static_cast<Uint8>(cor.g * 2 / 3),
+                                           static_cast<Uint8>(cor.b * 2 / 3), 255}));
+        }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -90,10 +101,24 @@ namespace {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             DrawLinhasComponent& l = campo.Linhas();
             const float y = f.y + kAbaixoDoTopo;
-            if (kRitmo.Agindo(t)) {
-                // Parado: o campo escurece por baixo dos tiros, e o clock e uma linha reta.
+            const bool agindo = kRitmo.Agindo(t);
+            mParado->SetIsVisible(agindo);
+            if (agindo) {
+                // Parado: o campo escurece por baixo dos tiros, cada um fica entre colchetes, e o clock e uma
+                // linha reta.
                 l.Preencher(Vector2(f.x, f.y), Vector2(f.x + f.w, f.y + f.h), SDL_Color{0, 0, 0, kVeu});
-                l.Acrescentar(Vector2(f.x + 8.0f, y), Vector2(f.x + f.w - 8.0f, y), ComAlfa(kBranco, 0.8f));
+                Grossa(l, Vector2(f.x + 8.0f, y), Vector2(f.x + f.w - 8.0f, y), kGrossura, ComAlfa(kBranco, 0.8f));
+                mParado->GetOwner()->SetPosition(Vector2(f.x + f.w / 2.0f, f.y + 0.5f * f.h));
+                for (const auto& [tiro, c] : mCongelados) {
+                    for (const float lado : {-1.0f, 1.0f}) {
+                        const float x = c.posicao.x + lado * kColchete;
+                        l.Acrescentar(Vector2(x, c.posicao.y - kColchete), Vector2(x, c.posicao.y + kColchete), Campo::Cor(170));
+                        for (const float ponta : {-kColchete, kColchete}) {
+                            l.Acrescentar(Vector2(x, c.posicao.y + ponta), Vector2(x - lado * kBraco, c.posicao.y + ponta),
+                                          Campo::Cor(170));
+                        }
+                    }
+                }
                 return;
             }
             // Logo antes: a onda do clock aparece, batendo - e achata quando para.
@@ -112,6 +137,8 @@ namespace {
 
     private:
         Carimbo mCarimbo;
+        /// O "HLT" grande no meio do campo, enquanto ele esta parado.
+        DrawTextComponent* mParado = nullptr;
         int mVezes = 0;
         /// O tiro congelado: onde e com que velocidade parou, e a idade dele quando parou.
         struct Congelado {

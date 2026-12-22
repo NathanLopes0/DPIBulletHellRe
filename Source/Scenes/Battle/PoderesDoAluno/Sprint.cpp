@@ -25,13 +25,15 @@ namespace {
 
     namespace S = Aprendizados::Sprint;
 
-    /// O quadro da sprint em cima do aluno: a largura da barra do burndown (px) e onde ela fica.
-    constexpr float kBarra = 44.0f;
-    constexpr float kAcima = 46.0f;
+    /// O quadro da sprint em cima do aluno: a largura e a meia altura da barra do burndown (px) e onde ela
+    /// fica.
+    constexpr float kBarra = 68.0f;
+    constexpr float kMeiaBarra = 5.0f;
+    constexpr float kAcima = 48.0f;
 
     class Sprint final : public Poder {
     public:
-        explicit Sprint(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(12, 60)) {
+        explicit Sprint(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(16, 80)) {
             mRotulo->SetText("sprint");
             mRotulo->SetColor(ParaVector3(Campo::Cor()));
         }
@@ -72,12 +74,14 @@ namespace {
             const float desde = t - S::kRitmo.Comeco(mVezes - 1);
             const float resta = std::max(0.0f, 1.0f - desde / S::kRitmo.duracao);
             const Vector2 c = campo.Centro() + Vector2(0.0f, -kAcima);
-            mRotulo->GetOwner()->SetPosition(c + Vector2(0.0f, -12.0f));
+            mRotulo->GetOwner()->SetPosition(c + Vector2(0.0f, -kMeiaBarra - 12.0f));
             // O burndown: a barra descendo ate o fim da sprint.
             DrawLinhasComponent& l = campo.Linhas();
-            Retangulo(l, c + Vector2(-kBarra / 2.0f, -3.0f), c + Vector2(kBarra / 2.0f, 3.0f), Campo::Cor(120));
-            l.Preencher(c + Vector2(-kBarra / 2.0f, -3.0f), c + Vector2(-kBarra / 2.0f + kBarra * resta, 3.0f),
-                        Campo::Cor(200));
+            const Vector2 canto = c + Vector2(-kBarra / 2.0f, -kMeiaBarra);
+            Retangulo(l, canto, c + Vector2(kBarra / 2.0f, kMeiaBarra), Campo::Cor(150));
+            l.Preencher(canto, canto + Vector2(kBarra * resta, 2.0f * kMeiaBarra), Campo::Cor(210));
+            // Quem corre brilha.
+            l.Clarear(campo.Centro(), 44.0f, Campo::Cor(110));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

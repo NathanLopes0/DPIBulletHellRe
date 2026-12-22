@@ -20,8 +20,10 @@ namespace {
 
     /// A palavra em cima do aluno: quanto acima do centro, o lado de cada bit e o vao entre eles (px).
     constexpr float kAcima = 34.0f;
-    constexpr float kBit = 5.0f;
-    constexpr float kVaoDoBit = 2.0f;
+    constexpr float kBit = 7.0f;
+    constexpr float kVaoDoBit = 2.5f;
+    /// O clarao da correcao em volta do aluno (px).
+    constexpr float kClarao = 66.0f;
     /// O bit virado, antes de o ECC o desvirar.
     constexpr SDL_Color kVermelho{235, 90, 90, 255};
 
@@ -77,7 +79,12 @@ namespace {
                     cor = virado ? kVermelho : kVerde;
                 }
                 Retangulo(l, Vector2(x, y), Vector2(x + kBit, y + kBit), cor);
-                if (cor.a > 100) l.Acrescentar(Vector2(x + 1.0f, y + kBit / 2.0f), Vector2(x + kBit - 1.0f, y + kBit / 2.0f), cor);
+                if (cor.a > 100) l.Preencher(Vector2(x, y), Vector2(x + kBit, y + kBit), ComAlfa(cor, 0.7f));
+            }
+            // A correcao: vermelho enquanto o bit esta virado, verde quando volta.
+            if (corrigindo) {
+                const float u = (t - mUltima) / kCorrigindo;
+                Clarao(l, c, kClarao, std::fmod(2.0f * u, 1.0f), u < 0.5f ? kVermelho : kVerde);
             }
         }
 
