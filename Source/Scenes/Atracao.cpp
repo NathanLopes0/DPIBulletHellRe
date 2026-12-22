@@ -70,6 +70,8 @@ void Atracao::Load() {
         Cartaz melhores = CriarMelhores(fichas, dados, lista);
         if (!melhores.empty()) mCartazes.push_back(std::move(melhores));
     }
+    Cartaz semestres = CriarSemestres(fichas, dados);
+    if (!semestres.empty()) mCartazes.push_back(std::move(semestres));
     Cartaz mural = CriarMural(fichas, dados);
     if (!mural.empty()) mCartazes.push_back(std::move(mural));
 
@@ -161,6 +163,40 @@ Atracao::Cartaz Atracao::CriarMelhores(const std::vector<Exportacao::FichaDeAlun
                                l.posicao == 1 ? Color::Gold : Color::White));
     }
 
+    return cartaz;
+}
+
+Atracao::Cartaz Atracao::CriarSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas,
+                                        const std::vector<Ficha::Dados>& dados) {
+    const auto linhas = Ranking::DeSemestres(fichas, kQuantasLinhas);
+    if (linhas.empty()) return {};
+
+    const auto largura = static_cast<float>(mGame->GetWindowWidth());
+    const auto altura = static_cast<float>(mGame->GetWindowHeight());
+
+    Cartaz cartaz;
+    cartaz.push_back(Texto("MELHORES SEMESTRES", largura / 2.0f, altura * 0.14f, 44, 1000, Color::White));
+    cartaz.push_back(Texto("as provas aprovadas no semestre e, no empate, o CR", largura / 2.0f, altura * 0.21f, 22,
+                           1100, Color::LightBlue));
+
+    constexpr float kPrimeira = 0.32f;
+    constexpr float kEspaco = 0.082f;
+    const Materias::Lista& materias = Materias::Carregadas();
+    const Personagens::Catalogo& catalogo = Personagens::Carregado();
+    const int formatura = catalogo.formatura.Existe() ? materias.IndiceDe(catalogo.formatura.materia) : -1;
+
+    for (size_t i = 0; i < linhas.size(); ++i) {
+        const float y = altura * (kPrimeira + kEspaco * static_cast<float>(i));
+        const Ranking::LinhaDeSemestre& l = linhas[i];
+        cartaz.push_back(Texto(std::to_string(l.posicao) + ".", largura * 0.25f, y, 32, 90, Color::White));
+        Avatar(cartaz, dados, l.matricula, Vector2(largura * 0.315f, y), formatura);
+        cartaz.push_back(Texto(Matricula::ParaOutros(l.matricula), largura * 0.43f, y, 32, 240, Color::White));
+        cartaz.push_back(Texto(std::to_string(l.marca.aprovadas) + " de " + std::to_string(l.marca.provas),
+                               largura * 0.58f, y, 28, 160, Color::LightBlue));
+        // O semestre concluido em dourado, como no ranking.
+        cartaz.push_back(Texto("CR " + ComDuasCasas(l.marca.cr), largura * 0.72f, y, 32, 220,
+                               l.marca.concluido ? Color::Gold : Color::White));
+    }
     return cartaz;
 }
 

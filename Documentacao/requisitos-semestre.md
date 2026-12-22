@@ -119,9 +119,9 @@ o andamento (D5, D7).
   semestre"), as notas, o CR e a linha dos aprendizados juntados (a mesma das
   telas entre as provas).
 - **O curso intacto (D11)**: a prova do semestre não grava nada na ficha (nota,
-  recorde, horas, menções, rival, capelo), nunca é a prova da semana e não entra
-  no `tentativas.csv` — este, até ganhar a coluna que separa as provas do
-  semestre (S9). No gabinete, a ociosidade que devolve o jogo ao visitante também
+  recorde, horas, menções, rival, capelo) e nunca é a prova da semana. Ela entra
+  no `tentativas.csv` com as colunas que a separam das do curso (o formato 7,
+  S9), e fica fora da `vez` e do resumo. No gabinete, a ociosidade que devolve o jogo ao visitante também
   encerra o semestre.
 - **A simulação**: `--semestre` entra direto na tela do semestre, com as provas
   da `--semente`; com piloto, as telas seguem sozinhas, e com `--sair-no-fim` o
@@ -297,16 +297,32 @@ testados):
 - As células e os nomes são montados uma vez, no começo da luta; a recarga
   anda a cada quadro. Só desenha: a medida de cada luta não muda por ela.
 
-### S9. O registro e o placar
+### S9. O registro e o placar — *feito no passo 14*
 
-- A ficha (`Ficha.h`, versão 13): o melhor semestre do aluno — aprovadas, CR,
-  quando, os aprendizados.
-- O ranking de semestres (`TelaDeRanking`) e um cartaz na atração (`Atracao`).
-- O `tentativas.csv` (`Pesquisa/Tentativas.h`, formato 7): uma coluna dizendo se
-  a tentativa é do semestre, em que etapa e com que aprendizados — para a
-  análise não misturar as provas do semestre com as do curso (D11).
-- Menções do semestre (as de sempre, ou novas: terminar o semestre, terminar sem
-  reprovar, terminar com um aprendizado só...).
+- **A ficha** (`Ficha.h`, versão 13): o melhor semestre do aluno em `"semestre"`
+  (provas feitas, aprovadas, CR, concluído, quando e os aprendizados, escritos
+  como o `--aprendizados`) e as menções dele em `"mencoesDoSemestre"`. Só quando
+  há; a ficha de antes lê sem eles, e o que não fecha (mais aprovadas que provas,
+  concluído com reprovada, CR fora de 0 a 100) é descartado com o motivo. A regra
+  é pura, em `Aluno/RecordeDoSemestre.h`: o melhor é o de **mais provas
+  aprovadas** e, no empate, o de **CR maior**; o empate inteiro deixa o de antes.
+- **Quando grava** (`Game::RegistrarFimDoSemestre`): uma vez, quando o semestre
+  acaba (reprovou, trancou ou concluiu), só com ficha (o visitante não grava) e
+  nunca na simulação; o trancado antes da primeira prova não conta. A ociosidade
+  do gabinete larga o semestre sem gravar (D13).
+- **As menções do semestre** (só com o semestre concluído): *semestre concluído*,
+  *com distinção* (CR de 90 para cima) e *com um aprendizado só* (um ou nenhum).
+  As das matérias (`Mencoes.h`) não mudam: estas são do semestre inteiro. A tela
+  do fim mostra, em dourado, o recorde novo e as menções novas.
+- **O ranking de semestres**: o Botão 3 na tela do fim abre a `TelaDeRanking`
+  numa lista só, sem abas (`PedidoDeRanking::semestre`; `Ranking::DeSemestres`):
+  aprovadas de feitas e o CR, em dourado o concluído. E um cartaz na atração
+  (`Atracao::CriarSemestres`), entre as listas do curso e o mural.
+- **O `tentativas.csv`** (`Pesquisa/Tentativas.h`, formato 7): as colunas
+  `semestre` (a semente), `etapa` (1 a 6) e `aprendizados` (o caderno ao começar
+  a prova), vazias nas provas do curso. A prova do semestre tem `vez` 0 e fica
+  fora do resumo, para a análise não misturar as provas do semestre com as do
+  curso (D11; `dados-das-tentativas.md`).
 
 ### S10. Medir — *feito no passo 4; o piloto em rodízio no passo 6; com o sorteio no passo 7*
 
@@ -599,6 +615,23 @@ agravantes) no próximo marco.
   chefe.
 - O laço infinito e o vazamento só pegam o tiro que sai do campo antes de sair
   da tela; o de margem zero (`IsOffScreen` sem folga) morre antes.
+
+### 4.4 Depois do passo 14
+
+O placar está feito (S9). Diferente dos passos 12 e 13, ele mexe em
+persistência compartilhada: `Progresso` ganhou o melhor semestre e as menções
+dele, a `Ficha` foi à versão 13 e o `tentativas.csv` ao formato 7, todos lendo
+os arquivos de antes. Na luta, a única mudança fora do semestre é a `Battle`
+deixar o registro da tentativa gravar também no semestre; a prova do curso
+grava a mesma linha de antes, com as três colunas novas vazias. A linha de base
+tradicional tem de seguir idêntica.
+
+**O que falta**, na ordem: a dupla (passo 15), as outras conexões do documento
+de design e a medição de equilíbrio (poderes e agravantes) no próximo marco.
+
+**Os limites conhecidos**: o ranking de semestres só abre da tela do fim do
+semestre (o do menu segue com as quatro listas do curso); o semestre largado
+pela ociosidade do gabinete não vai para a ficha.
 
 ## 5. O catálogo
 

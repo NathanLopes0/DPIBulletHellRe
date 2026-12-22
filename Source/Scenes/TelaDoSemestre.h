@@ -55,4 +55,6 @@ private:
     /// Comecam em true: o botao que trouxe ate aqui nao vale nesta tela.
     Borda mBordaConfirmar{true};
     Borda mBordaVoltar{true};
+    /// No fim, o Botao 3 abre o ranking de semestres (S9).
+    Borda mBordaRanking{true};
 };

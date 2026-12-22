@@ -110,7 +110,9 @@ bool Gravar(const Tentativas::Tentativa& tentativa) {
 
         std::vector<int> vezes;
         for (const auto& j : tentativa.jogadores) {
-            vezes.push_back(j.visitante ? 0 : Tentativas::ProximaVez(linhas, j.matricula, tentativa.materia));
+            // A vez e do curso: a prova do semestre fica com 0, como a do visitante (D11).
+            const bool semVez = j.visitante || tentativa.etapa > 0;
+            vezes.push_back(semVez ? 0 : Tentativas::ProximaVez(linhas, j.matricula, tentativa.materia));
         }
         const auto novas = Tentativas::LinhasDaTentativa(tentativa, vezes);
 

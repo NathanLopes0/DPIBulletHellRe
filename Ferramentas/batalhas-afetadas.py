@@ -127,6 +127,25 @@ PORTAS = {
     'Source/Actors/Teachers/Bosses/Ferreira.h': 'so o nome: o metodo PoderesDoAluno e a fase da INF 216,'
                                                 ' sem relacao com o semestre',
     'Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp': 'so o nome do metodo Ferreira::PoderesDoAluno',
+    # O placar (passo 14): o recorde do semestre e dado da ficha; nenhum destes chama o semestre na luta.
+    'Source/Aluno/RecordeDoSemestre.h': 'a marca e as mencoes do semestre: dado puro, nao chama o semestre',
+    'Source/Aluno/RecordeDoSemestre.cpp': 'as contas da marca (o melhor, as mencoes): puras',
+    'Source/Aluno/Progresso.h': 'guarda o melhor semestre num std::optional e as mencoes num set, vazios'
+                                ' fora dele',
+    'Source/Aluno/Progresso.cpp': 'so RegistrarSemestre, que o Game chama no fim do semestre',
+    'Source/Aluno/Ficha.cpp': 'le e grava o recorde do semestre (versao 13), so quando ha',
+    'Source/Aluno/Ranking.h': 'declara o ranking de semestres',
+    'Source/Aluno/Ranking.cpp': 'o ranking de semestres: so a TelaDeRanking (com o pedido do semestre) e a'
+                                ' Atracao o leem',
+    'Source/Pesquisa/Tentativas.h': 'as colunas do semestre (formato 7): vazias com etapa 0',
+    'Source/Pesquisa/Tentativas.cpp': 'as colunas do semestre, so com etapa; a linha do semestre fica fora'
+                                      ' da vez e do resumo',
+    'Source/Scenes/Battle/RegistroDaTentativa.cpp': 'le o andamento so com EmSemestre()',
+    'Source/Scenes/TelaDeRanking.h': 'declara a lista de semestres',
+    'Source/Scenes/TelaDeRanking.cpp': 'a lista de semestres so com PedidoDeRanking::semestre, que so a'
+                                       ' TelaDoSemestre pede',
+    'Source/Scenes/Atracao.h': 'declara o cartaz dos semestres',
+    'Source/Scenes/Atracao.cpp': 'o cartaz dos semestres sai das fichas; nao chama o semestre',
 }
 
 # O que nao entra no jogo.

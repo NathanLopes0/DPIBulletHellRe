@@ -37,6 +37,8 @@ private:
 
     /// Reescreve as linhas a partir da materia selecionada e da lista.
     void Redesenhar();
+    /// O ranking de semestres (Ranking::DeSemestres; S9): uma lista so, sem abas.
+    void RedesenharSemestres();
 
     /// A personagem do aluno 'matricula' em 'onde' - de capelo, se ele se formou. Quem nao tem ficha
     /// (o visitante) nao tem avatar.

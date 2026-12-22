@@ -14,7 +14,8 @@ namespace Tentativas {
 
     /// A versao do formato, gravada em toda linha: mudar uma coluna e mudar isto. Coluna nova vai
     /// sempre no fim (TrocarCabecalho).
-    constexpr int kVersaoDoFormato = 6;
+    /// 7: o Modo Semestre - "semestre", "etapa" e "aprendizados", vazias nas provas do curso.
+    constexpr int kVersaoDoFormato = 7;
 
     enum class Resultado { Aprovado, Reprovado, Abandonou };
     const char* Nome(Resultado r);
@@ -99,6 +100,10 @@ namespace Tentativas {
         int estudosEmGrupo = 0;      ///< as vezes que o medidor da dupla encheu (D18)
         int cadeados = 0;            ///< os cadeados duplos que o professor fechou (D22)
         int cadeadosAbertos = 0;     ///< os abertos a tempo
+        // Desde o formato 7: o Modo Semestre (requisitos-semestre.md, S9 e D11).
+        int etapa = 0;               ///< a prova do semestre (1 a 6); 0 numa prova do curso
+        std::uint32_t semestre = 0;  ///< a semente do semestre; so com etapa
+        std::string aprendizados;    ///< o caderno ao comecar a prova, como o --aprendizados ("arvore,overclock")
         std::vector<Jogador> jogadores;
         std::vector<Fase> fases;
     };
@@ -146,16 +151,18 @@ namespace Tentativas {
         std::string inicio;
         float nota = 0.0f;
         float duracao = 0.0f;
+        /// Uma prova do Modo Semestre (formato 7): fica fora da vez e do resumo, que sao do curso (D11).
+        bool doSemestre = false;
         [[nodiscard]] bool Aprovou() const { return resultado == "aprovado"; }
     };
 
     /// As linhas de um tentativas.csv (o cabecalho e o que nao se le sao pulados).
     std::vector<Linha> Ler(const std::string& csv);
 
-    /// A proxima vez de 'matricula' em 'materia': 1 + as que ja houve.
+    /// A proxima vez de 'matricula' em 'materia': 1 + as que ja houve no curso (as do semestre nao contam).
     int ProximaVez(const std::vector<Linha>& linhas, const std::string& matricula, const std::string& materia);
 
-    /// O resumo: uma linha por aluno, materia, dificuldade e modo.
+    /// O resumo: uma linha por aluno, materia, dificuldade e modo. So as provas do curso.
     std::string Resumo(const std::vector<Linha>& linhas);
 
     /// Os campos de uma linha CSV (aspas e aspas dobradas respeitadas).

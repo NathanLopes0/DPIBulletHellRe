@@ -1,0 +1,107 @@
+//
+// O recorde do Modo Semestre: o melhor semestre, as mencoes dele e o ranking (S9).
+//
+
+#include "doctest.h"
+
+#include <string>
+#include <vector>
+
+#include "../Source/Aluno/Exportacao.h"
+#include "../Source/Aluno/Progresso.h"
+#include "../Source/Aluno/Ranking.h"
+#include "../Source/Aluno/RecordeDoSemestre.h"
+
+using RecordeDoSemestre::Marca;
+using RecordeDoSemestre::Mencao;
+
+namespace {
+    Marca Semestre(const int provas, const int aprovadas, const float cr, const std::string& aprendizados = "") {
+        Marca m;
+        m.provas = provas;
+        m.aprovadas = aprovadas;
+        m.cr = cr;
+        m.concluido = provas == 6 && aprovadas == 6;
+        m.aprendizados = aprendizados;
+        return m;
+    }
+
+    Exportacao::FichaDeAluno Aluno(const std::string& matricula, const Marca* m) {
+        Exportacao::FichaDeAluno f;
+        f.matricula = matricula;
+        if (m) f.progresso.RegistrarSemestre(*m);
+        return f;
+    }
+}
+
+TEST_CASE("RecordeDoSemestre: o melhor passa em mais provas e, no empate, tem o CR maior") {
+    CHECK(RecordeDoSemestre::Melhor(Semestre(4, 3, 60.0f), Semestre(6, 2, 95.0f)));
+    CHECK_FALSE(RecordeDoSemestre::Melhor(Semestre(6, 2, 95.0f), Semestre(4, 3, 60.0f)));
+    CHECK(RecordeDoSemestre::Melhor(Semestre(6, 6, 80.0f), Semestre(6, 6, 79.5f)));
+    // O empate inteiro nao passa: o recorde de antes fica.
+    CHECK_FALSE(RecordeDoSemestre::Melhor(Semestre(6, 6, 80.0f), Semestre(6, 6, 80.0f)));
+}
+
+TEST_CASE("RecordeDoSemestre: o progresso guarda so o melhor semestre") {
+    Progresso p;
+    CHECK_FALSE(p.MelhorSemestre().has_value());
+    CHECK(p.RegistrarSemestre(Semestre(3, 2, 55.0f)));
+    CHECK_FALSE(p.RegistrarSemestre(Semestre(2, 1, 90.0f)));   // menos aprovadas: fica o de antes
+    CHECK_FALSE(p.RegistrarSemestre(Semestre(3, 2, 55.0f)));   // empate: fica o de antes
+    REQUIRE(p.MelhorSemestre().has_value());
+    CHECK(p.MelhorSemestre()->aprovadas == 2);
+    CHECK(p.MelhorSemestre()->cr == doctest::Approx(55.0f));
+    CHECK(p.RegistrarSemestre(Semestre(6, 6, 70.0f)));
+    CHECK(p.MelhorSemestre()->concluido);
+    // As mencoes, pela chave, uma vez cada.
+    CHECK(p.RegistrarMencaoDoSemestre("concluido"));
+    CHECK_FALSE(p.RegistrarMencaoDoSemestre("concluido"));
+    CHECK(p.MencoesDoSemestre().size() == 1);
+}
+
+TEST_CASE("RecordeDoSemestre: as mencoes so vem com o semestre concluido") {
+    CHECK(RecordeDoSemestre::Ganhas(Semestre(5, 4, 95.0f, "arvore")).empty());
+    CHECK(RecordeDoSemestre::Ganhas(Semestre(6, 6, 70.0f, "arvore,overclock")) == std::vector<Mencao>{Mencao::Concluido});
+    CHECK(RecordeDoSemestre::Ganhas(Semestre(6, 6, 90.0f, "arvore,overclock")) ==
+          std::vector<Mencao>{Mencao::Concluido, Mencao::Distincao});
+    // Um aprendizado so, ou nenhum.
+    CHECK(RecordeDoSemestre::Ganhas(Semestre(6, 6, 70.0f, "arvore")) ==
+          std::vector<Mencao>{Mencao::Concluido, Mencao::UmAprendizado});
+    CHECK(RecordeDoSemestre::Ganhas(Semestre(6, 6, 89.99f, "")) ==
+          std::vector<Mencao>{Mencao::Concluido, Mencao::UmAprendizado});
+    CHECK(RecordeDoSemestre::QuantosAprendizados(Semestre(6, 6, 0.0f, "a,b,c")) == 3);
+    CHECK(RecordeDoSemestre::QuantosAprendizados(Semestre(6, 6, 0.0f, "")) == 0);
+}
+
+TEST_CASE("RecordeDoSemestre: as chaves vao e voltam, e a frase do fim diz o que e novo") {
+    for (const Mencao m : RecordeDoSemestre::kTodas) {
+        CHECK(RecordeDoSemestre::PelaChave(RecordeDoSemestre::Chave(m)) == m);
+    }
+    CHECK_FALSE(RecordeDoSemestre::PelaChave("bronze").has_value());
+    CHECK(RecordeDoSemestre::FraseDoFim(false, {}).empty());
+    CHECK(RecordeDoSemestre::FraseDoFim(true, {}) == "Novo recorde de semestre!");
+    CHECK(RecordeDoSemestre::FraseDoFim(false, {Mencao::Concluido}) == "Nova menção: semestre concluído");
+    CHECK(RecordeDoSemestre::FraseDoFim(true, {Mencao::Concluido, Mencao::Distincao}) ==
+          "Novo recorde de semestre! Novas menções: semestre concluído, com distinção");
+}
+
+TEST_CASE("Ranking: os semestres vao do melhor ao pior, o empate repete a posicao e quem nao terminou fica fora") {
+    const Marca a = Semestre(6, 6, 80.0f), b = Semestre(6, 6, 80.0f), c = Semestre(4, 3, 70.0f),
+                d = Semestre(6, 6, 91.0f);
+    const std::vector<Exportacao::FichaDeAluno> fichas = {Aluno("300", &a), Aluno("100", &c), Aluno("200", &b),
+                                                          Aluno("400", nullptr), Aluno("500", &d)};
+    const auto linhas = Ranking::DeSemestres(fichas);
+    REQUIRE(linhas.size() == 4);
+    CHECK(linhas[0].matricula == "500");
+    CHECK(linhas[0].posicao == 1);
+    // O empate: a mesma posicao, e a ordem pela matricula.
+    CHECK(linhas[1].matricula == "200");
+    CHECK(linhas[2].matricula == "300");
+    CHECK(linhas[1].posicao == 2);
+    CHECK(linhas[2].posicao == 2);
+    CHECK(linhas[3].matricula == "100");
+    CHECK(linhas[3].posicao == 4);
+    CHECK(Ranking::DeSemestres(fichas, 2).size() == 2);
+    CHECK(Ranking::PosicaoNosSemestres(fichas, "300") == 2);
+    CHECK(Ranking::PosicaoNosSemestres(fichas, "400") == 0);
+}
