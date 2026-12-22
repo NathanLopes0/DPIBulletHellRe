@@ -14,7 +14,7 @@
       { "nome": "Borroes", "duracao": 7, "anuncio": "época 100: borrões" },
       { "nome": "Reais",   "duracao": 7, "anuncio": "época 10 mil: quase reais" }
     ],
-    "movimento": { "tipo": "Varredura", "a": 130, "b": 400 },
+    "movimento": { "tipo": "Varredura", "a": 200, "b": 400 },
     "ataques": [
       { "som": false, "estrategia": "WaveAttack", "projetil": "Enfeite",
         "projeteis": 2, "velocidade": 200, "angulo": 180, "intervalo": 0, "cooldown": 30,
@@ -68,7 +68,7 @@
       { "nome": "Floresta", "duracao": 6.6, "anuncio": "prompt: uma floresta" },
       { "nome": "Cidade",   "duracao": 6.8, "anuncio": "prompt: uma cidade à noite" }
     ],
-    "movimento": { "tipo": "Varredura", "a": 60, "b": 500 },
+    "movimento": { "tipo": "Varredura", "a": 130, "b": 500 },
     "ataques": [
       { "som": false, "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 11, "velocidade": 220, "angulo": 150, "intervalo": 0, "cooldown": 0.65, "variar": { "giro": 26, "velocidade": 0.3 }, "fio": 3,

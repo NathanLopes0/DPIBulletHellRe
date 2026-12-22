@@ -193,6 +193,13 @@ Regras LerRegras(const std::string& texto, const Materias::Lista& materias) {
     }
     LerGrupos(raiz["grupos"], materias, r);
     LerEtapas(raiz["etapas"], r);
+    if (raiz.contains("sequencia")) {
+        if (raiz["sequencia"].is_number_integer() && raiz["sequencia"].get<int>() >= 1) {
+            r.sequencia = raiz["sequencia"].get<int>();
+        } else {
+            r.problemas.emplace_back("a \"sequencia\" e um inteiro de 1 para cima");
+        }
+    }
     if (r.problemas.empty() && Emparelhar(Candidatos(r)).empty()) {
         r.problemas.emplace_back("as etapas nao cabem: os grupos nao tem materias diferentes para todas as "
                                  "etapas que os usam");

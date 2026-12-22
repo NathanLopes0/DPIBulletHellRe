@@ -16,6 +16,11 @@
     "optativas": ["INF429", "INF491"]
   },
 
+  // Qual sequencia de provas e esta. Suba quando a dificuldade delas mudar: o recorde de semestre so se
+  // compara com o da mesma sequencia (RecordeDoSemestre.h). A 1, sem numero nas fichas, tinha as tres
+  // primeiras provas no Normal e nenhuma fase extra.
+  "sequencia": 2,
+
   // As seis etapas, na ordem do semestre. "nivel": "normal" (o padrao) ou "dificil". "agravante":
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
   // materia que nao tem o dela vale so pelo nivel. "fasesExtras": quantas fases o professor ganha

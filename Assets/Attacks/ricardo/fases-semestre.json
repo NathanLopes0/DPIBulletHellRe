@@ -4,8 +4,9 @@
   // "proximo".
 
   // Fase extra - o registrador de deslocamento | gesto: deslocar. A cada pulso do clock cai uma palavra
-  // de dezesseis bits, com dois zeros por onde passar; a seguinte e a mesma, deslocada duas casas:
-  // x << 2 ate a borda, e x >> 2 de volta. O aluno anda com a brecha.
+  // de dezesseis bits, com duas brechas de dois zeros. Na seguinte, uma andou duas casas para a direita
+  // (x >> 2) e a outra, duas para a esquerda (x << 2): elas saem das bordas, viram uma so no meio e
+  // voltam. O aluno escolhe uma e anda com ela.
   "StateFour": {
     "duracao": 20,
     "anuncio": "Deslocamento: x << 2, x >> 2",
@@ -24,31 +25,31 @@
         ] },
 
       { "etapa": "Pulso1", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1111 1111 1001" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1001 1111 1111 1001" }, "fio": 4 },
       { "etapa": "Pulso2", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1111 1110 0111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1110 0111 1110 0111" }, "fio": 4 },
       { "etapa": "Pulso3", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1111 1001 1111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1111 1001 1001 1111" }, "fio": 4 },
       { "etapa": "Pulso4", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
         "palavra": { "altura": 24, "valor": "1111 1110 0111 1111" }, "fio": 4 },
       { "etapa": "Pulso5", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1001 1111 1111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1111 1001 1001 1111" }, "fio": 4 },
       { "etapa": "Pulso6", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1110 0111 1111 1111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1110 0111 1110 0111" }, "fio": 4 },
       { "etapa": "Pulso7", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1001 1111 1111 1111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1001 1111 1111 1001" }, "fio": 4 },
       { "etapa": "Pulso8", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1110 0111 1111 1111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1110 0111 1110 0111" }, "fio": 4 },
       { "etapa": "Pulso9", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1001 1111 1111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1111 1001 1001 1111" }, "fio": 4 },
       { "etapa": "Pulso10", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
         "palavra": { "altura": 24, "valor": "1111 1110 0111 1111" }, "fio": 4 },
       { "etapa": "Pulso11", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1111 1001 1111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1111 1001 1001 1111" }, "fio": 4 },
       { "etapa": "Pulso12", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1111 1110 0111" }, "fio": 4 },
+        "palavra": { "altura": 24, "valor": "1110 0111 1110 0111" }, "fio": 4 },
       { "etapa": "Pulso13", "estrategia": "PalavraAttack", "projetil": "Bit", "projeteis": 16, "velocidade": 230, "cooldown": 4,
-        "palavra": { "altura": 24, "valor": "1111 1111 1111 1001" }, "fio": 4 }
+        "palavra": { "altura": 24, "valor": "1001 1111 1111 1001" }, "fio": 4 }
     ]
   }
 }

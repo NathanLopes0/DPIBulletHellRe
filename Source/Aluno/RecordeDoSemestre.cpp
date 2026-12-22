@@ -9,6 +9,7 @@
 namespace RecordeDoSemestre {
 
 bool Melhor(const Marca& a, const Marca& b) {
+    if (a.sequencia != b.sequencia) return a.sequencia > b.sequencia;
     if (a.aprovadas != b.aprovadas) return a.aprovadas > b.aprovadas;
     return a.cr > b.cr;
 }

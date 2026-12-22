@@ -61,6 +61,9 @@ namespace Semestre {
     struct Regras {
         std::vector<Grupo> grupos;
         std::vector<Etapa> etapas;
+        /// Qual sequencia de provas e esta, de 1 para cima. Sobe quando a dificuldade das provas muda:
+        /// o recorde de uma sequencia nao se compara com o de outra (RecordeDoSemestre::Melhor).
+        int sequencia = 1;
         /// Frases prontas dizendo o que esta errado. Com alguma, nao ha semestre (Plano e vazio).
         std::vector<std::string> problemas;
 

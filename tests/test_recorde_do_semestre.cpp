@@ -59,6 +59,26 @@ TEST_CASE("RecordeDoSemestre: o progresso guarda so o melhor semestre") {
     CHECK(p.MencoesDoSemestre().size() == 1);
 }
 
+TEST_CASE("RecordeDoSemestre: entre duas sequencias de provas passa a mais nova, com qualquer nota") {
+    const Marca antiga = Semestre(6, 6, 95.0f);
+    CHECK(antiga.sequencia == 1);
+    Marca nova = Semestre(3, 2, 55.0f);
+    nova.sequencia = 2;
+    CHECK(RecordeDoSemestre::Melhor(nova, antiga));
+    CHECK_FALSE(RecordeDoSemestre::Melhor(antiga, nova));
+
+    // No progresso, a primeira da sequencia nova toma o lugar; dai em diante, so a nota decide.
+    Progresso p;
+    CHECK(p.RegistrarSemestre(antiga));
+    CHECK(p.RegistrarSemestre(nova));
+    REQUIRE(p.MelhorSemestre().has_value());
+    CHECK(p.MelhorSemestre()->sequencia == 2);
+    CHECK(p.MelhorSemestre()->aprovadas == 2);
+    Marca pior = Semestre(2, 1, 90.0f);
+    pior.sequencia = 2;
+    CHECK_FALSE(p.RegistrarSemestre(pior));
+}
+
 TEST_CASE("RecordeDoSemestre: as mencoes so vem com o semestre concluido") {
     CHECK(RecordeDoSemestre::Ganhas(Semestre(5, 4, 95.0f, "arvore")).empty());
     CHECK(RecordeDoSemestre::Ganhas(Semestre(6, 6, 70.0f, "arvore,overclock")) == std::vector<Mencao>{Mencao::Concluido});
@@ -104,4 +124,20 @@ TEST_CASE("Ranking: os semestres vao do melhor ao pior, o empate repete a posica
     CHECK(Ranking::DeSemestres(fichas, 2).size() == 2);
     CHECK(Ranking::PosicaoNosSemestres(fichas, "300") == 2);
     CHECK(Ranking::PosicaoNosSemestres(fichas, "400") == 0);
+}
+
+TEST_CASE("Ranking: so a sequencia de provas mais nova entra no ranking de semestres") {
+    const Marca antiga = Semestre(6, 6, 95.0f);
+    Marca nova = Semestre(6, 5, 71.0f), outra = Semestre(3, 2, 55.0f);
+    nova.sequencia = outra.sequencia = 2;
+    const std::vector<Exportacao::FichaDeAluno> fichas = {Aluno("100", &antiga), Aluno("200", &outra),
+                                                          Aluno("300", &nova)};
+    const auto linhas = Ranking::DeSemestres(fichas);
+    REQUIRE(linhas.size() == 2);
+    CHECK(linhas[0].matricula == "300");
+    CHECK(linhas[1].matricula == "200");
+    CHECK(Ranking::PosicaoNosSemestres(fichas, "100") == 0);
+
+    // Enquanto ninguem jogou a nova, a antiga continua la.
+    CHECK(Ranking::DeSemestres({Aluno("100", &antiga)}).size() == 1);
 }

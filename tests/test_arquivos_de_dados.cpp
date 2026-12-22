@@ -211,6 +211,7 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     CHECK_MESSAGE(r.problemas.empty(), "problemas em semestre.json:" << Juntar(r.problemas));
     REQUIRE(r.etapas.size() == 6);
+    CHECK(r.sequencia >= 2);   // a primeira e a de antes: o recorde dela nao se compara com o desta
     for (std::uint32_t semente = 0; semente < 100; ++semente) {
         CAPTURE(semente);
         const auto plano = Semestre::Plano(r, semente);

@@ -15,13 +15,13 @@
       { "nome": "Semente3", "duracao": 1.5 }, { "nome": "Extensao3", "duracao": 3.5 },
       { "nome": "Semente4", "duracao": 1.5 }, { "nome": "Extensao4", "duracao": 3.8 }
     ],
-    "movimento": { "tipo": "Varredura", "a": 110, "b": 440 },
+    "movimento": { "tipo": "Varredura", "a": 180, "b": 440 },
     "ataques": [
       { "estrategia": "WaveAttack", "projetil": "Base",
-        "projeteis": 15, "velocidade": 260, "angulo": 126, "intervalo": 0, "cooldown": 0.7, "variar": { "giro": 9 }, "fio": 3,
+        "projeteis": 17, "velocidade": 260, "angulo": 126, "intervalo": 0, "cooldown": 0.65, "variar": { "giro": 9 }, "fio": 3,
         "regras": [ { "quando": "pares", "animacao": "G" }, { "quando": "impares", "animacao": "C" } ] },
       { "estrategia": "WaveAttack", "projetil": "Base",
-        "projeteis": 5, "velocidade": 280, "angulo": 130, "intervalo": 0, "cooldown": 1.15, "variar": { "giro": 14 },
+        "projeteis": 5, "velocidade": 280, "angulo": 130, "intervalo": 0, "cooldown": 1.0, "variar": { "giro": 14 },
         "regras": [ { "animacao": "T", "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 380, "atraso": 0.4, "mira": "MirarNoJogador" } } ] },
 
       { "etapa": "Semente1", "estrategia": "WaveAttack", "projetil": "Capsula",

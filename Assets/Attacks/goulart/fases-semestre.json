@@ -15,7 +15,7 @@
       { "nome": "Teclado", "duracao": 6.7, "anuncio": "IRQ 1: o teclado" },
       { "nome": "Disco",   "duracao": 6.7, "anuncio": "IRQ 14: o disco" }
     ],
-    "movimento": { "tipo": "Varredura", "a": 90, "b": 300 },
+    "movimento": { "tipo": "Varredura", "a": 150, "b": 300 },
     "ataques": [
       { "etapa": "Relogio", "estrategia": "WaveAttack", "projetil": "Instrucao",
         "projeteis": 38, "velocidade": 250, "angulo": 130, "intervalo": 0.05, "cooldown": 3.3, "fio": 4,
@@ -77,7 +77,7 @@
       { "nome": "Dump5", "duracao": 1.4 },
       { "nome": "Reinicio", "duracao": 7, "anuncio": "reiniciando em 7 segundos" }
     ],
-    "movimento": { "tipo": "RandomWander", "a": 2.5, "b": 130 },
+    "movimento": { "tipo": "RandomWander", "a": 2.5, "b": 190 },
     "ataques": [
       { "etapa": "Oops", "estrategia": "CircleSpreadAttack", "projetil": "Instrucao",
         "projeteis": 22, "velocidade": 240, "cooldown": 0.75, "variar": { "giro": 8.2 }, "regras": [ { "escala": 1.2 } ], "fio": 4 },

@@ -15,7 +15,7 @@
       { "nome": "Compostos", "duracao": 7, "anuncio": "juros compostos" },
       { "nome": "BolaDeNeve", "duracao": 7, "anuncio": "a bola de neve" }
     ],
-    "movimento": { "tipo": "RandomWander", "a": 2.5, "b": 130 },
+    "movimento": { "tipo": "RandomWander", "a": 2.5, "b": 190 },
     "ataques": [
       { "etapa": "Simples", "estrategia": "WaveAttack", "projetil": "Mudanca",
         "projeteis": 6, "velocidade": 260, "angulo": 124, "intervalo": 0, "cooldown": 1.6, "variar": { "giro": 10, "velocidade": 0.25 },
@@ -53,7 +53,7 @@
       { "nome": "Limpo",     "duracao": 7,  "anuncio": "primeiro commit: tudo em ordem" },
       { "nome": "Espaguete", "duracao": 13, "anuncio": "três anos depois: só goto" }
     ],
-    "movimento": { "tipo": "Varredura", "a": 95, "b": 260 },
+    "movimento": { "tipo": "Varredura", "a": 150, "b": 260 },
     "ataques": [
       { "som": false, "etapa": "Limpo", "estrategia": "WaveAttack", "projetil": "Seta",
         "projeteis": 11, "velocidade": 270, "angulo": 120, "intervalo": 0, "cooldown": 0.12,
