@@ -127,6 +127,11 @@ public:
     [[nodiscard]] bool FocoDoPiloto() const;
     /// A semente da batalha da prova da vez (Semestre::SementeDaProva).
     [[nodiscard]] std::uint32_t SementeDaProvaDoSemestre() const;
+    /// A semente do semestre em curso: a que o tentativas.csv grava (formato 7).
+    [[nodiscard]] std::uint32_t SementeDoSemestre() const { return mSementeDoSemestre; }
+    /// O que o fim do semestre deu na ficha (RecordeDoSemestre::FraseDoFim): o recorde e as mencoes
+    /// novas. Vazio antes do fim, sem nada novo, ou sem ficha (o visitante, a simulacao).
+    [[nodiscard]] const std::string& FraseDoFimDoSemestre() const { return mFraseDoFimDoSemestre; }
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
     void IrParaAProvaDoSemestre();
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
@@ -300,6 +305,7 @@ public:
         bool geral = true;                                 ///< media do curso, e nao uma materia
         int  materia = 0;                                  ///< so vale quando geral e falso
         Scene::SceneType voltarPara = Scene::SceneType::MainMenu;
+        bool semestre = false;                             ///< o ranking de semestres (S9), no lugar das listas
     };
 
     void PedirRanking(const PedidoDeRanking& pedido) { mPedidoDeRanking = pedido; }
@@ -445,6 +451,10 @@ private:
     std::uint32_t mSementeDoSemestre = 0;
     /// A simulacao com --sair-no-fim, no semestre que acabou (numa nota ou trancado): a linha SEMESTRE, e sai.
     void SairSeOSemestreAcabou() const;
+    /// O semestre que acabou vai para a ficha do aluno, uma vez (S9): o recorde e as mencoes dele.
+    void RegistrarFimDoSemestre();
+    bool mFimDoSemestreRegistrado = false;
+    std::string mFraseDoFimDoSemestre;
     Dificuldade::Nivel mNivelAntesDoSemestre = Dificuldade::Nivel::Normal;
 
     /// As opcoes da maquina (Configuracao.h). Lidas do disco em

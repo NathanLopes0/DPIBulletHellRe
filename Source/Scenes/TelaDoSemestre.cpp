@@ -89,6 +89,9 @@ void TelaDoSemestre::Load() {
     // As tres primeiras aquecem; as tres ultimas sobem (requisitos-semestre.md, D3 e D4).
     if (!a->Acabou()) {
         Texto("Reprovar numa matéria encerra o semestre.", meio, altura * 0.76f, 22, 900)->SetColor(kApagado);
+    } else if (!mGame->FraseDoFimDoSemestre().empty()) {
+        // No fim, no mesmo lugar: o recorde e as mencoes que o semestre deu na ficha (S9).
+        Texto(mGame->FraseDoFimDoSemestre(), meio, altura * 0.76f, 24, 1100)->SetColor(Color::Gold);
     }
 
     mAviso = Texto(" ", meio, altura * 0.815f, 24, 1000);
@@ -155,6 +158,7 @@ void TelaDoSemestre::MostrarRodape() {
                  {Painel::Jogador::Um, Painel::Botao::Dois, "trancar o semestre"}};
     } else {
         acoes = {{Painel::Jogador::Um, Painel::Botao::Um, "voltar"}};
+        if (a) acoes.push_back({Painel::Jogador::Um, Painel::Botao::Tres, "ver o ranking"});
     }
     if (mRodape) mRodape->SetText(Painel::Rodape(acoes, mGame->JeitoDoRodape()));
     if (mAviso) {
@@ -204,9 +208,16 @@ void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
         Seguir();
         return;
     }
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    // No fim, o ranking de semestres; ele volta para esta tela, com o semestre ainda aberto.
+    const bool ranking = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Tres);
+    if (mBordaRanking.Bateu(ranking) && a && a->Acabou()) {
+        mGame->PedirRanking(Game::PedidoDeRanking{true, 0, SceneType::Semestre, true});
+        mGame->RequestSceneChange(SceneType::Ranking);
+        return;
+    }
     if (!mBordaVoltar.Bateu(voltar)) return;
 
-    const Semestre::Andamento* a = mGame->SemestreEmCurso();
     if (!a || a->Acabou()) {
         Sair();
         return;

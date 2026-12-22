@@ -131,6 +131,12 @@ std::vector<Progresso::Entrada> Progresso::Entradas() const {
     return saida;
 }
 
+bool Progresso::RegistrarSemestre(const RecordeDoSemestre::Marca& marca) {
+    if (mMelhorSemestre && !RecordeDoSemestre::Melhor(marca, *mMelhorSemestre)) return false;
+    mMelhorSemestre = marca;
+    return true;
+}
+
 void Progresso::Restaurar(const std::vector<Entrada>& entradas) {
 
     mPorMateria.clear();

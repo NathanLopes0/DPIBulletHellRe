@@ -1,0 +1,60 @@
+//
+// O recorde do Modo Semestre: o melhor semestre do aluno e as mencoes dele.
+//
+
+#pragma once
+
+#include <array>
+#include <optional>
+#include <string>
+#include <vector>
+
+/// O que a ficha guarda do semestre (requisitos-semestre.md, S9; versao 13 da ficha). Puro: nao
+/// conhece o andamento do semestre (Curso/Semestre.h), disco nem SDL - quem monta a marca e o Game,
+/// no fim do semestre.
+namespace RecordeDoSemestre {
+
+    /// Um semestre que acabou.
+    struct Marca {
+        int provas = 0;        ///< as feitas, a reprovada inclusive
+        int aprovadas = 0;
+        float cr = 0.0f;       ///< Semestre::Andamento::CR
+        bool concluido = false;
+        std::string quando;    ///< "2026-12-22 14:30:00"
+        /// O caderno no fim, como o --aprendizados o escreve ("arvore,overclock"); vazio sem nenhum.
+        std::string aprendizados;
+    };
+
+    /// 'a' passa 'b': mais provas aprovadas e, no empate, o CR maior. Empate inteiro nao passa: o
+    /// recorde de antes fica.
+    bool Melhor(const Marca& a, const Marca& b);
+
+    /// Quantos aprendizados a marca juntou (as chaves de 'aprendizados').
+    int QuantosAprendizados(const Marca& m);
+
+    // ---- As mencoes do semestre ----
+    // As das materias (Mencoes.h) sao de cada materia; estas sao do semestre inteiro, e a ficha guarda
+    // as chaves das ganhas ("mencoesDoSemestre").
+
+    enum class Mencao {
+        Concluido,       ///< passou nas provas todas
+        Distincao,       ///< concluido com CR de kCRDaDistincao para cima
+        UmAprendizado,   ///< concluido com um aprendizado so, ou nenhum
+    };
+    constexpr std::array<Mencao, 3> kTodas{Mencao::Concluido, Mencao::Distincao, Mencao::UmAprendizado};
+    constexpr float kCRDaDistincao = 90.0f;
+
+    /// As que este semestre ganhou, na ordem de kTodas.
+    std::vector<Mencao> Ganhas(const Marca& m);
+
+    /// A chave na ficha: "concluido", "distincao", "umAprendizado".
+    const char* Chave(Mencao m);
+    /// A mencao dessa chave; vazio se nenhuma tem esse nome.
+    std::optional<Mencao> PelaChave(const std::string& chave);
+    /// O nome, para a frase do fim: "semestre concluído", "com distinção", "com um aprendizado só".
+    const char* Nome(Mencao m);
+
+    /// A frase do fim do semestre: "Novo recorde de semestre! Nova menção: semestre concluído". Vazio
+    /// sem recorde e sem mencao nova.
+    std::string FraseDoFim(bool recorde, const std::vector<Mencao>& novas);
+}

@@ -79,6 +79,20 @@ namespace Ranking {
                               const std::vector<int>& contadas, Dificuldade::Nivel nivel,
                               const std::string& um, const std::string& dois);
 
+    // ---- O ranking de semestres (requisitos-semestre.md, S9) ----
+
+    /// Uma linha do ranking de semestres: o melhor semestre de cada aluno (Progresso::MelhorSemestre).
+    struct LinhaDeSemestre {
+        int posicao = 1;        ///< 1 para o primeiro. Empate (as mesmas aprovadas e o mesmo CR) repete.
+        std::string matricula;
+        RecordeDoSemestre::Marca marca;
+    };
+    /// Os melhores semestres, do melhor para o pior (RecordeDoSemestre::Melhor). Quem nunca terminou um
+    /// nao entra.
+    std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, size_t quantas = 0);
+    /// Em que posicao esta uma matricula no ranking de semestres. Zero se ela nunca terminou um.
+    int PosicaoNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& matricula);
+
     // ---- As quatro listas ----
 
     /// Uma das quatro listas: o modo e o nivel em que as notas foram feitas. Quatro, e nao duas.

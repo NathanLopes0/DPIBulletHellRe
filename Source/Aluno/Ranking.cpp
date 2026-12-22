@@ -279,4 +279,30 @@ int MoverLista(const int atual, const int passo) {
     return r < 0 ? r + kQuantasListas : r;
 }
 
+std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const size_t quantas) {
+    std::vector<LinhaDeSemestre> linhas;
+    for (const auto& f : fichas) {
+        if (const auto& m = f.progresso.MelhorSemestre()) linhas.push_back(LinhaDeSemestre{1, f.matricula, *m});
+    }
+    // O melhor primeiro; no empate inteiro, pela matricula, para a ordem nao depender do disco.
+    std::sort(linhas.begin(), linhas.end(), [](const LinhaDeSemestre& a, const LinhaDeSemestre& b) {
+        if (RecordeDoSemestre::Melhor(a.marca, b.marca)) return true;
+        if (RecordeDoSemestre::Melhor(b.marca, a.marca)) return false;
+        return a.matricula < b.matricula;
+    });
+    for (size_t i = 0; i < linhas.size(); ++i) {
+        const bool empata = i > 0 && !RecordeDoSemestre::Melhor(linhas[i - 1].marca, linhas[i].marca);
+        linhas[i].posicao = empata ? linhas[i - 1].posicao : static_cast<int>(i) + 1;
+    }
+    if (quantas > 0 && linhas.size() > quantas) linhas.resize(quantas);
+    return linhas;
+}
+
+int PosicaoNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& matricula) {
+    for (const auto& l : DeSemestres(fichas)) {
+        if (l.matricula == matricula) return l.posicao;
+    }
+    return 0;
+}
+
 }

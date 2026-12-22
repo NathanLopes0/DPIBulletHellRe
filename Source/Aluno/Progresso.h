@@ -6,10 +6,12 @@
 
 #include <array>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "RecordeDoSemestre.h"
 #include "../Regras/Dificuldade.h"
 #include "../Regras/Nota.h"
 
@@ -88,6 +90,22 @@ public:
     [[nodiscard]] const std::set<std::string>& Atividades() const { return mAtividades; }
     void RestaurarAtividades(std::set<std::string> chaves) { mAtividades = std::move(chaves); }
 
+    // ---- O Modo Semestre (RecordeDoSemestre.h; versao 13 da ficha) ----
+    // As provas do semestre nao mexem nos recordes das materias (D11): o semestre tem o recorde dele.
+
+    /// Um semestre que acabou: fica, se for o melhor (RecordeDoSemestre::Melhor). Devolve se ficou.
+    bool RegistrarSemestre(const RecordeDoSemestre::Marca& marca);
+    /// O melhor semestre; vazio se o aluno nunca terminou um.
+    [[nodiscard]] const std::optional<RecordeDoSemestre::Marca>& MelhorSemestre() const { return mMelhorSemestre; }
+    void RestaurarMelhorSemestre(std::optional<RecordeDoSemestre::Marca> marca) { mMelhorSemestre = std::move(marca); }
+
+    /// As mencoes do semestre ganhas, pela chave (RecordeDoSemestre::Chave). Devolve se a chave e nova.
+    bool RegistrarMencaoDoSemestre(const std::string& chave) {
+        return !chave.empty() && mMencoesDoSemestre.insert(chave).second;
+    }
+    [[nodiscard]] const std::set<std::string>& MencoesDoSemestre() const { return mMencoesDoSemestre; }
+    void RestaurarMencoesDoSemestre(std::set<std::string> chaves) { mMencoesDoSemestre = std::move(chaves); }
+
     /// Quantas das materias listadas estao aprovadas.
     [[nodiscard]] int QuantasAprovadas(const std::vector<int>& materias) const;
 
@@ -151,6 +169,10 @@ private:
 
     /// As chaves das atividades complementares cumpridas: do aluno, e nao de uma materia.
     std::set<std::string> mAtividades;
+
+    /// O melhor semestre e as mencoes dele: do aluno, e nao de uma materia.
+    std::optional<RecordeDoSemestre::Marca> mMelhorSemestre;
+    std::set<std::string> mMencoesDoSemestre;
 
     /// O registro de uma materia, ou um vazio.
     [[nodiscard]] const Entrada& Ver(int materia) const;
