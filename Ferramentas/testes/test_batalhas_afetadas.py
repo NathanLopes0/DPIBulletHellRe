@@ -179,6 +179,17 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
         self.assertSoAFumacaTradicional(s)
         self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '26', 'true'))
 
+    def test_as_fases_extras_de_um_professor_rodam_so_as_lutas_dele_no_semestre(self):
+        # O fases-semestre.json fica na pasta do professor, mas o jogo de sempre nao o le.
+        self.escrever('Assets/Attacks/salles/fases-semestre.json', '{}\n')
+        s, rel = self.escolha()
+        self.assertSoAFumacaTradicional(s)
+        da_materia = {f's{se}_e{k}_{j}' for (se, k), m in PLANO.items() if m == 'INF213'
+                      for j in ('sem', 'com') if not (k == '1' and j == 'com')}
+        self.assertEqual(s['so_semestre'], ba._so(da_materia | {'c166_e4', 'c193_e4', 'c296_e4'}))
+        self.assertEqual(s['semestre_inteiro'], 'true')
+        self.assertIn('semestre   Assets/Attacks/salles/fases-semestre.json', rel)
+
     def test_uma_tela_do_semestre_roda_o_semestre_inteiro_e_a_fumaca(self):
         self.acrescentar('Source/Scenes/TelaDoSemestre.cpp')
         s, rel = self.escolha()
@@ -309,10 +320,11 @@ class AsContasPuras(unittest.TestCase):
         for sim in ('Source/Curso/Aprendizados.h', 'Source/Curso/Aprendizados/Catalogo.h',
                     'Source/Curso/Aprendizados/Poderes/INF213.cpp', 'Source/Curso/Aprendizados/Previas/Previa.cpp',
                     'Source/Scenes/Battle/PoderesDoAluno/Campo.cpp', 'Assets/semestre.json',
-                    'Source/Interface/QuadroDoSemestre.cpp'):
+                    'Source/Interface/QuadroDoSemestre.cpp', 'Assets/Attacks/vitor/fases-semestre.json'):
             self.assertTrue(ba.do_semestre(sim), sim)
         for nao in ('Source/Motor/Game.cpp', 'Source/Scenes/Battle/Battle.cpp', 'Source/Curso/Materias.cpp',
-                    'Source/Scenes/EscolhaDaDificuldade.cpp', 'Assets/materias.json'):
+                    'Source/Scenes/EscolhaDaDificuldade.cpp', 'Assets/materias.json',
+                    'Assets/Attacks/vitor/fases.json'):
             self.assertFalse(ba.do_semestre(nao), nao)
 
 

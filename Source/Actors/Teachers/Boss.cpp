@@ -17,6 +17,7 @@
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Components/AIComponents/FSMComponent.h"
 #include "../../Attacks/FasesDeAtaque.h"
+#include "../../Attacks/FasesExtras.h"
 #include "../../Regras/PontoExtra.h"
 #include "../../Regras/Juntos.h"
 #include "../../Attacks/AttackParameters/PontosAttackParams.h"
@@ -54,6 +55,14 @@ void Boss::Start() {
     else {
         SDL_Log("Erro: Boss::Start() nao encontrou um FSMComponent");
     }
+}
+
+const char* Boss::UltimaFaseRegular() const {
+    return FasesExtras::UltimaRegular(mFasesExtras);
+}
+
+float Boss::FatorDaFaseLimpa(const std::string& fase) const {
+    return FasesExtras::FatorDaFaseLimpa(fase, mFasesExtras);
 }
 
 void Boss::Congelar(const float segundos) {

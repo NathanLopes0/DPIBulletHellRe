@@ -168,11 +168,13 @@ public:
     // ---- As fases ----
 
     /// A fase em cujo fim a nota decide (Nota::AposTerceiraFase): a terceira, para quase todos; o
-    /// Lucas Ferreira tem sete.
-    [[nodiscard]] virtual const char* UltimaFaseRegular() const { return "StateThree"; }
+    /// Lucas Ferreira tem sete, e as fases extras (FasesExtras.h) entram antes da decisao.
+    [[nodiscard]] virtual const char* UltimaFaseRegular() const;
     /// Quanto do bonus de fase limpa (Nota::kBonusDeFaseLimpa) a fase 'fase' paga. Quem tem mais
     /// fases paga menos em cada uma, para o bonus da luta inteira ser o mesmo.
-    [[nodiscard]] virtual float FatorDaFaseLimpa(const std::string& /*fase*/) const { return 1.0f; }
+    [[nodiscard]] virtual float FatorDaFaseLimpa(const std::string& fase) const;
+    /// Quantas fases extras este chefe joga depois da terceira (ConfigurarFasesDeArquivo).
+    void DefinirFasesExtras(const int quantas) { mFasesExtras = quantas; }
 
     /// Alguem de fora quebrou o escudo - a bala de prata da Maria Lucia, como orientadora. Devolve
     /// se havia escudo para quebrar.
@@ -384,6 +386,7 @@ private:
     int mNextDropThreshold = 0;
 
     std::string mInitialState;
+    int mFasesExtras = 0;
 
     /// Por fase, de qual fase o clone dela tira os ataques.
     std::map<std::string, std::string> mClonePorFase;

@@ -662,6 +662,11 @@ da terceira em diante. Feita aos poucos:
   terceira ganharam o delas (5.4).
 - **As fases extras** (#10 a #12): o professor ganha uma fase a mais nas provas 3
   e 4, e duas nas provas 5 e 6. Quantidades aprovadas pelo Nathan em 22/12/2026.
+  O suporte (#10) está feito: a etapa diz quantas (`"fasesExtras"`), a fase mora
+  em `Assets/Attacks/<professor>/fases-semestre.json` e entra entre a terceira e a
+  decisão (`Source/Attacks/FasesExtras.h`; o formato está em
+  `arquivos-de-dados.md`). Fora do semestre ninguém lê o arquivo. As fases estão
+  na 5.5.
 - **A medição e a linha de base** (#13): por último, uma vez só. Até lá, as lutas
   das etapas 2 a 6 dão diferentes das gravadas em
   `Ferramentas/linha-de-base-semestre/`, que são da sequência antiga, como as
@@ -1327,6 +1332,19 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 | INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer. *Feito*: o caminho é o dos últimos 3 s, um ponto a cada 0,25 s, sem o último segundo; a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 3, 4 ou 5 pontos espalhados dele recebem um tiro cada, da parede mais perto, a 80, 95 ou 110 px/s; os pontos aparecem ligados por um instante |
 | INF 429 (Michel) | convolução | uma grade de tiros lentos varre o campo como um *kernel*. *Feito*: o *kernel* é uma grade de 3 por 3 tiros, a 30 px um do outro, com dois furos (nível 1 e 2) ou um (nível 3) que mudam de lugar a cada vez; a cada 8, 7 ou 6 s, ele varre uma das 4 faixas do campo, de cima para baixo, alternando o lado de onde vem, a 55, 65 ou 75 px/s, com a grade desenhada em volta |
 | INF 491 (Sabrina) | mutação | os tiros mudam de tipo enquanto voam: maiores, mais rápidos, divididos. *Feito*: a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 2, 3 ou 4 tiros soltos do chefe, espalhados entre os que estão no campo, andando e a mais de 150 px do aluno, mudam no ar, em rodízio: ficam 1,6 vez maiores, 1,5 vez mais rápidos, ou se dividem em dois, abertos 25° para cada lado. Cada tiro muda uma vez só, e um anel marca o lugar |
+
+### 5.5 As fases extras
+
+As fases que o professor ganha da terceira prova em diante (D4), uma para cada
+matéria das provas 3 e 4 e duas para as das provas 5 e 6. Cada uma é um conceito
+da matéria que as fases de sempre não têm, dura os 20 s de toda fase e é mais
+difícil que a terceira. Estão escritas em `fases-semestre.json`, só com os
+ataques, as regras e os projéteis que o jogo já tinha: nenhuma pediu C++ novo. O
+sorteio do que varia de um disparo para o outro sai da semente, como em toda fase.
+
+| Matéria | Fase | O que faz |
+|---|---|---|
+| INF 310 (Vitor) | *Monitores: `wait()` e `notify()`* | as threads saem em anel e dormem no meio do campo; quem as acorda é o professor, e cada uma acorda mirada no aluno. Nos primeiros 10 s ele acorda duas de cada vez, uma de cada lado do anel (`notify`); nos outros 10, o anel inteiro de uma vez (`notifyAll`), com o seguinte já indo dormir. Um leque de dados cai por cima, para não bastar andar para o lado |
 
 ## 6. Os grupos, pela linha de base
 

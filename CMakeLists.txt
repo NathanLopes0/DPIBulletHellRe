@@ -664,6 +664,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Intercambio.h
         Source/Attacks/FasesDeAtaque.cpp
         Source/Attacks/FasesDeAtaque.h
+        Source/Attacks/FasesExtras.cpp
+        Source/Attacks/FasesExtras.h
         Source/Attacks/Fase.h
         Source/Attacks/FasesDeAtaqueArquivo.cpp
         Source/Attacks/FasesDeAtaqueArquivo.h
@@ -875,6 +877,7 @@ add_executable(dpi_tests
         tests/test_termina.cpp
         tests/test_excecao.cpp
         tests/test_fases.cpp
+        tests/test_fases_extras.cpp
         tests/test_projeteis.cpp
         tests/test_pasta_do_chefe.cpp
         tests/test_arquivos_de_dados.cpp
@@ -1283,6 +1286,8 @@ add_executable(dpi_tests
         Source/Regras/Intercambio.h
         Source/Attacks/FasesDeAtaque.cpp
         Source/Attacks/FasesDeAtaque.h
+        Source/Attacks/FasesExtras.cpp
+        Source/Attacks/FasesExtras.h
         Source/Attacks/Fase.h
         Source/Attacks/ProjeteisDeChefe.cpp
         Source/Attacks/PastaDoChefe.cpp

@@ -7,6 +7,7 @@
 #include <SDL_log.h>
 
 #include "FasesDeAtaque.h"
+#include "FasesExtras.h"
 #include "PastaDoChefe.h"
 #include "RegrasDeAtaqueArquivo.h"
 #include "AttackParameters/AttackParams.h"
@@ -64,6 +65,32 @@ namespace {
         }
 
         return gPorChefe.emplace(chefe, std::move(lidas)).first->second;
+    }
+
+    /// As fases extras de cada chefe, lidas na primeira luta que as pede.
+    std::map<std::string, std::vector<DescricaoDeFase>> gExtrasPorChefe;
+
+    /// As do fases-semestre.json de 'chefe'; nenhuma se ele nao tem o arquivo, ou se ha um problema nele.
+    const std::vector<DescricaoDeFase>& Extras(const std::string& chefe) {
+
+        const auto ja = gExtrasPorChefe.find(chefe);
+        if (ja != gExtrasPorChefe.end()) return ja->second;
+
+        std::vector<DescricaoDeFase> extras;
+        const std::string caminho = Caminhos::Asset(PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFasesExtras));
+        if (const std::optional<std::string> texto = Caminhos::LerTexto(caminho)) {
+            FasesLidas lidas = LerFases(*texto);
+            const std::vector<std::string> daOrdem = FasesExtras::Conferir(lidas.fases);
+            lidas.problemas.insert(lidas.problemas.end(), daOrdem.begin(), daOrdem.end());
+            for (const auto& p : lidas.problemas) {
+                SDL_Log("FASES em %s: %s", caminho.c_str(), p.c_str());
+            }
+            if (lidas.problemas.empty()) extras = std::move(lidas.fases);
+        } else {
+            SDL_Log("FASES: o chefe \"%s\" nao tem fases extras (%s): ele joga as de sempre.", chefe.c_str(),
+                    caminho.c_str());
+        }
+        return gExtrasPorChefe.emplace(chefe, std::move(extras)).first->second;
     }
 
     /// A unica parte que conhece as classes concretas de estrategia. Cresce uma
@@ -161,7 +188,8 @@ namespace {
 
 }
 
-bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& nomeDoConjunto) {
+bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& nomeDoConjunto,
+                              const int fasesExtras) {
 
     if (!boss || !fsm) {
         SDL_Log("FASES: chamada com boss ou fsm nulo para \"%s\".", nomeDoConjunto.c_str());
@@ -186,17 +214,28 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
         return false;
     }
 
+    // As extras entram depois da terceira. Um conjunto que nao fecha com elas fica com as de sempre.
+    FasesExtras::Conjunto comExtras;
+    if (fasesExtras > 0) {
+        comExtras = FasesExtras::Juntar(lidas.fases, Extras(nomeDoConjunto), fasesExtras);
+        const auto daEmenda = ValidarTransicoes(comExtras.fases, nomeDoConjunto + "/" + PastaDoChefe::kFasesExtras);
+        for (const auto& p : daEmenda) SDL_Log("FASES: %s", p.c_str());
+        if (!daEmenda.empty()) comExtras = {};
+    }
+    const std::vector<DescricaoDeFase>& fases = comExtras.extras > 0 ? comExtras.fases : lidas.fases;
+    boss->DefinirFasesExtras(comExtras.extras);
+
     // "ataquesDe" e resolvido aqui, e nao na camada pura.
-    auto ataquesDaFase = [&lidas](const DescricaoDeFase& f) -> const std::vector<DescricaoDeAtaque>& {
+    auto ataquesDaFase = [&fases](const DescricaoDeFase& f) -> const std::vector<DescricaoDeAtaque>& {
         if (f.ataquesDe.empty()) return f.ataques;
-        for (const auto& origem : lidas.fases) {
+        for (const auto& origem : fases) {
             if (origem.nome == f.ataquesDe) return origem.ataques;
         }
         // A lista vazia deixa a fase sem ataque em vez de dereferenciar nada.
         return f.ataques;
     };
 
-    for (const DescricaoDeFase& fase : lidas.fases) {
+    for (const DescricaoDeFase& fase : fases) {
 
         for (const DescricaoDeAtaque& doArquivo : ataquesDaFase(fase)) {
 
@@ -277,6 +316,6 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
     }
 
     SDL_Log("FASES: o chefe \"%s\" foi montado com %zu fase(s).",
-            nomeDoConjunto.c_str(), lidas.fases.size());
+            nomeDoConjunto.c_str(), fases.size());
     return true;
 }

@@ -38,13 +38,13 @@ namespace {
         ] })");
     }
 
-    /// Duas etapas do grupo das faceis e uma das dificeis, no Dificil e com o agravante 2.
+    /// Duas etapas do grupo das faceis e uma das dificeis, no Dificil, com o agravante 2 e uma fase extra.
     constexpr const char* kRegras = R"({
         "grupos": { "faceis": ["A", "B", "C"], "dificeis": ["D", "E"] },
         "etapas": [
             { "grupo": "faceis" },
             { "grupo": "faceis" },
-            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2 }
+            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1 }
         ]
     })";
 
@@ -128,8 +128,10 @@ TEST_CASE("Semestre: as regras lidas") {
     CHECK(r.etapas[0].grupo == "faceis");
     CHECK(r.etapas[0].nivel == Dificuldade::Nivel::Normal);
     CHECK(r.etapas[0].agravante == 0);
+    CHECK(r.etapas[0].fasesExtras == 0);
     CHECK(r.etapas[2].nivel == Dificuldade::Nivel::Dificil);
     CHECK(r.etapas[2].agravante == 2);
+    CHECK(r.etapas[2].fasesExtras == 1);
 }
 
 TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
@@ -147,7 +149,7 @@ TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
     CHECK(Semestre::Plano(r, 1).empty());
 }
 
-TEST_CASE("Semestre: a etapa com grupo, nivel ou agravante errado") {
+TEST_CASE("Semestre: a etapa com grupo, nivel, agravante ou fases extras erradas") {
     const auto r = Semestre::LerRegras(R"({
         "grupos": { "g": ["A", "B", "C", "D", "E"] },
         "etapas": [
@@ -155,7 +157,9 @@ TEST_CASE("Semestre: a etapa com grupo, nivel ou agravante errado") {
             { "grupo": "g", "nivel": "medio" },
             { "grupo": "g", "agravante": 4 },
             { "grupo": "g", "agravante": 1.5 },
-            "g"
+            "g",
+            { "grupo": "g", "fasesExtras": 3 },
+            { "grupo": "g", "fasesExtras": "duas" }
         ]
     })", Curso());
     CHECK(Menciona(r.problemas, "a etapa 1 cita o grupo \"nenhum\""));
@@ -163,6 +167,8 @@ TEST_CASE("Semestre: a etapa com grupo, nivel ou agravante errado") {
     CHECK(Menciona(r.problemas, "a etapa 3: o \"agravante\""));
     CHECK(Menciona(r.problemas, "a etapa 4: o \"agravante\""));
     CHECK(Menciona(r.problemas, "a etapa 5 deveria ser um objeto"));
+    CHECK(Menciona(r.problemas, "a etapa 6: o \"fasesExtras\" e um inteiro de 0 a 2"));
+    CHECK(Menciona(r.problemas, "a etapa 7: o \"fasesExtras\""));
 }
 
 TEST_CASE("Semestre: o arquivo sem grupos, sem etapas ou quebrado") {
@@ -219,11 +225,13 @@ TEST_CASE("Semestre: o plano - uma materia do grupo por etapa, sem repetir, e a 
         CHECK(m[0] != m[1]);
         // As duas das faceis, da mais facil para a mais dificil.
         CHECK(naOrdem(m[0]) < naOrdem(m[1]));
-        // O nivel e o agravante sao os da etapa.
+        // O nivel, o agravante e as fases extras sao os da etapa.
         CHECK(plano[0].nivel == Dificuldade::Nivel::Normal);
         CHECK(plano[0].agravante == 0);
+        CHECK(plano[0].fasesExtras == 0);
         CHECK(plano[2].nivel == Dificuldade::Nivel::Dificil);
         CHECK(plano[2].agravante == 2);
+        CHECK(plano[2].fasesExtras == 1);
 
         // A mesma semente, o mesmo semestre.
         CHECK(MateriasDo(Semestre::Plano(r, semente)) == m);

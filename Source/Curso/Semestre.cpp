@@ -117,6 +117,16 @@ namespace {
         }
     }
 
+    /// O inteiro de 0 a 'maximo' do campo 'nome' de uma etapa; ausente, zero. Fora disso, um problema.
+    int LerQuantos(const nlohmann::json& j, const char* nome, const int maximo, const std::string& aEtapa,
+                   std::vector<std::string>& problemas) {
+        if (!j.contains(nome)) return 0;
+        const auto& v = j[nome];
+        if (v.is_number_integer() && v.get<int>() >= 0 && v.get<int>() <= maximo) return v.get<int>();
+        problemas.push_back(aEtapa + ": o \"" + nome + "\" e um inteiro de 0 a " + std::to_string(maximo));
+        return 0;
+    }
+
     void LerEtapas(const nlohmann::json& etapas, Regras& r) {
         int numero = 0;
         for (const auto& j : etapas) {
@@ -136,15 +146,8 @@ namespace {
                 else if (nivel == "dificil") e.nivel = Dificuldade::Nivel::Dificil;
                 else r.problemas.push_back(aEtapa + ": o \"nivel\" e \"normal\" ou \"dificil\"");
             }
-            if (j.contains("agravante")) {
-                const auto& a = j["agravante"];
-                if (a.is_number_integer() && a.get<int>() >= 0 && a.get<int>() <= kMaiorAgravante) {
-                    e.agravante = a.get<int>();
-                } else {
-                    r.problemas.push_back(aEtapa + ": o \"agravante\" e um inteiro de 0 a " +
-                                          std::to_string(kMaiorAgravante));
-                }
-            }
+            e.agravante = LerQuantos(j, "agravante", kMaiorAgravante, aEtapa, r.problemas);
+            e.fasesExtras = LerQuantos(j, "fasesExtras", kMaximoDeFasesExtras, aEtapa, r.problemas);
             r.etapas.push_back(std::move(e));
         }
     }
@@ -211,7 +214,8 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
 
     std::vector<Prova> provas;
     for (size_t k = 0; k < regras.etapas.size(); ++k) {
-        provas.push_back(Prova{materias[k], regras.etapas[k].nivel, regras.etapas[k].agravante});
+        const Etapa& e = regras.etapas[k];
+        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras});
     }
     return provas;
 }

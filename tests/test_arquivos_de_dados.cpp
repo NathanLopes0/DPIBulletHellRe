@@ -17,6 +17,7 @@
 #include <string>
 
 #include "../Source/Attacks/FasesDeAtaque.h"
+#include "../Source/Attacks/FasesExtras.h"
 #include "../Source/Attacks/PathShapes.h"
 #include "../Source/Attacks/RegrasDeAtaque.h"
 #include "../Source/Attacks/ProjeteisDeChefe.h"
@@ -132,6 +133,30 @@ namespace {
         return LerFases(LerArquivo(PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFases)));
     }
 
+    /// As fases extras do semestre de um chefe (fases-semestre.json); vazia se ele nao tem o arquivo.
+    FasesLidas FasesExtrasDoChefe(const std::string& chefe) {
+        const std::string arquivo = PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFasesExtras);
+        if (!std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/" + arquivo)) return {};
+        return LerFases(LerArquivo(arquivo));
+    }
+
+    /// Todas as fases que um chefe joga: as de sempre, com as extras do semestre emendadas depois da
+    /// terceira. O que vale para uma fase vale para as duas especies.
+    std::vector<DescricaoDeFase> TodasAsFasesDoChefe(const std::string& chefe) {
+        return FasesExtras::Juntar(FasesDoChefe(chefe).fases, FasesExtrasDoChefe(chefe).fases,
+                                   Semestre::kMaximoDeFasesExtras).fases;
+    }
+
+    /// As regras que vestem um ataque: as escritas nele e as do conjunto que ele nomeia.
+    std::vector<Regra> RegrasDoAtaque(const DescricaoDeAtaque& a, const RegrasLidas& doChefe) {
+        std::vector<Regra> todas = a.regras;
+        const auto conjunto = doChefe.conjuntos.find(a.regrasNome);
+        if (conjunto != doChefe.conjuntos.end()) {
+            todas.insert(todas.end(), conjunto->second.begin(), conjunto->second.end());
+        }
+        return todas;
+    }
+
     /// Os projeteis de um chefe, da pasta dele.
     ProjeteisLidos ProjeteisDoChefe(const std::string& chefe) {
         return LerProjeteis(LerArquivo(PastaDoChefe::Arquivo(chefe, PastaDoChefe::kProjeteis)));
@@ -194,11 +219,13 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CAPTURE(k);
             CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
         }
-        // ...e os projeteis a mais, da terceira em diante (D4): 0, 0, 1, 2, 2 e 3.
+        // ...e os projeteis e as fases a mais, da terceira em diante (D4).
         constexpr std::array<int, 6> kAgravantes{0, 0, 1, 2, 2, 3};
+        constexpr std::array<int, 6> kFasesExtras{0, 0, 1, 1, 2, 2};
         for (std::size_t k = 0; k < plano.size(); ++k) {
             CAPTURE(k);
             CHECK(plano[k].agravante == kAgravantes[k]);
+            CHECK(plano[k].fasesExtras == kFasesExtras[k]);
             // Toda prova com agravante cai numa materia que tem o dela.
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);
@@ -284,13 +311,38 @@ TEST_CASE("Dados: o fases.json de cada chefe nao tem problema nenhum") {
     }
 }
 
+TEST_CASE("Dados: o fases-semestre.json de quem o tem nao tem problema nenhum, e cada fase extra tem um titulo so dela") {
+    int comExtras = 0;
+    for (const auto& chefe : Chefes()) {
+        CAPTURE(chefe);
+        const auto extras = FasesExtrasDoChefe(chefe);
+        if (extras.fases.empty() && extras.problemas.empty()) continue;
+        ++comExtras;
+        CHECK_MESSAGE(extras.problemas.empty(), "problemas em " << chefe << "/fases-semestre.json:"
+                                                                << Juntar(extras.problemas));
+        const auto daOrdem = FasesExtras::Conferir(extras.fases);
+        CHECK_MESSAGE(daOrdem.empty(), "problemas em " << chefe << "/fases-semestre.json:" << Juntar(daOrdem));
+        // Todas entram na luta (nenhuma some na emenda), e o placar diz de cada uma o que ela e.
+        const auto deSempre = FasesDoChefe(chefe).fases;
+        CHECK(TodasAsFasesDoChefe(chefe).size() == deSempre.size() + extras.fases.size());
+        std::set<std::string> titulos;
+        for (const auto& f : deSempre) titulos.insert(f.anuncio);
+        for (const auto& f : extras.fases) {
+            CAPTURE(f.nome);
+            CHECK_FALSE(f.anuncio.empty());
+            CHECK(titulos.insert(f.anuncio).second);
+        }
+    }
+    CHECK(comExtras >= 1);
+}
+
 // Os chefes.
 
 TEST_CASE("Dados: todo chefe tem fases e as transicoes delas fecham") {
     // Sem a reserva em C++, um conjunto recusado aqui e um chefe parado em tela.
     for (const auto& chefe : Chefes()) {
         CAPTURE(chefe);
-        const auto& fases = FasesDoChefe(chefe).fases;
+        const auto fases = TodasAsFasesDoChefe(chefe);
         REQUIRE_MESSAGE(!fases.empty(), "nao ha fases em " << chefe << "/fases.json");
 
         const auto problemas = ValidarTransicoes(fases, chefe);
@@ -321,7 +373,7 @@ TEST_CASE("Dados: todo chefe tem as quatro fases") {
 TEST_CASE("Dados: toda fase tem de onde tirar pelo menos um ataque") {
     // LerFases ja descarta fase sem ataque, entao isto pega o descarte.
     for (const auto& chefe : Chefes()) {
-        const auto& fases = FasesDoChefe(chefe).fases;
+        const auto fases = TodasAsFasesDoChefe(chefe);
         for (const auto& f : fases) {
             CAPTURE(chefe);
             CAPTURE(f.nome);
@@ -344,7 +396,7 @@ TEST_CASE("Dados: na dupla, toda fase de todo chefe tem o que o fio desfazer") {
     };
     for (const auto& chefe : Chefes()) {
         const auto& projeteis = ProjeteisDoChefe(chefe).projeteis;
-        const auto& fases = FasesDoChefe(chefe).fases;
+        const auto fases = TodasAsFasesDoChefe(chefe);
         for (const auto& f : fases) {
             // A fase que repete os ataques de outra ("ataquesDe") tem o que a outra tem.
             const std::vector<DescricaoDeAtaque>* ataques = &f.ataques;
@@ -372,7 +424,7 @@ TEST_CASE("Dados: na dupla, toda fase de todo chefe tem o que o fio desfazer") {
 TEST_CASE("Dados: todo conjunto de regras citado em fases.json existe em regras.json") {
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (size_t k = 0; k < f.ataques.size(); ++k) {
                 const auto& a = f.ataques[k];
@@ -417,7 +469,7 @@ TEST_CASE("Dados: as formas citadas nas regras EM LINHA de fases.json tambem exi
     const auto formas = PathShapes::LerFormas(LerArquivo("Paths/formas.json"));
 
     for (const auto& chefe : Chefes()) {
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (const auto& a : f.ataques) {
                 for (const auto& r : a.regras) {
@@ -439,18 +491,14 @@ TEST_CASE("Dados: uma regra por indice nao aponta para fora da rajada") {
     // Se diminuir para 2, a regra do indice 2 nunca se aplica.
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (const auto& a : f.ataques) {
 
                 // Quantos projeteis o ataque dispara.
                 const int n = a.projeteis.value_or(10);
 
-                std::vector<Regra> aplicaveis = a.regras;
-                if (!a.regrasNome.empty() && regras.conjuntos.count(a.regrasNome)) {
-                    const auto& r = regras.conjuntos.at(a.regrasNome);
-                    aplicaveis.insert(aplicaveis.end(), r.begin(), r.end());
-                }
+                const std::vector<Regra> aplicaveis = RegrasDoAtaque(a, regras);
 
                 bool usaIndices = false;
                 int maiorIndice = -1;
@@ -479,7 +527,7 @@ TEST_CASE("Dados: uma regra por indice nao aponta para fora da rajada") {
 TEST_CASE("Dados: um cooldown derivado do ritmo tem mesmo um ritmo para derivar") {
     // LerFases ja recusa isso, entao este teste confere que nenhum ataque real caiu na armadilha.
     for (const auto& chefe : Chefes()) {
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (const auto& a : f.ataques) {
                 CAPTURE(chefe);
@@ -514,7 +562,7 @@ TEST_CASE("Dados: todo projetil citado nas fases existe na pasta do chefe") {
     for (const auto& chefe : Chefes()) {
         const auto& disponiveis = ProjeteisDoChefe(chefe).projeteis;
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
                 const std::string onde = chefe + "/" + f.nome;
                 CAPTURE(onde);
@@ -700,11 +748,10 @@ TEST_CASE("Dados: num WaveAttack, o atraso do caminho supera o despertar do ulti
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
 
                 if (a.estrategia != "WaveAttack") continue;
-                if (a.regrasNome.empty() || regras.conjuntos.count(a.regrasNome) == 0) continue;
 
                 // Sem intervalo, a WaveAttack dispara tudo junto e nao ha onda -
                 // nada a conferir.
@@ -716,7 +763,7 @@ TEST_CASE("Dados: num WaveAttack, o atraso do caminho supera o despertar do ulti
                 const float ultimoDespertar =
                     static_cast<float>(quantos - 1) * (*a.intervalo);
 
-                for (const auto& r : regras.conjuntos.at(a.regrasNome)) {
+                for (const auto& r : RegrasDoAtaque(a, regras)) {
                     if (!r.temMotion || r.motion.tipo != "Path") continue;
 
                     const std::string onde = chefe + "/" + f.nome + " -> " + a.regrasNome;
@@ -744,7 +791,7 @@ TEST_CASE("Dados: todo projetil e todo conjunto de regras de um chefe e usado po
     // Quem tira a ultima fase que usa um tipo, tira o tipo junto (ou o teste diz qual sobrou).
     for (const auto& chefe : Chefes()) {
         std::set<std::string> projeteis, conjuntos;
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
                 projeteis.insert(a.projetil);
                 if (!a.regrasNome.empty()) conjuntos.insert(a.regrasNome);
@@ -774,7 +821,7 @@ TEST_CASE("Dados: toda animacao pedida por uma regra existe no projetil que o at
 
         const auto doChefe = ProjeteisDoChefe(chefe);
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
 
                 const auto projetil = doChefe.projeteis.find(a.projetil);
@@ -784,13 +831,7 @@ TEST_CASE("Dados: toda animacao pedida por uma regra existe no projetil que o at
                 for (const auto& anim : projetil->second.animacoes) tem.insert(anim.nome);
 
                 // As regras em linha contam igual as de conjunto nomeado.
-                std::vector<Regra> todas = a.regras;
-                if (!a.regrasNome.empty() && regras.conjuntos.count(a.regrasNome) == 1) {
-                    const auto& doConjunto = regras.conjuntos.at(a.regrasNome);
-                    todas.insert(todas.end(), doConjunto.begin(), doConjunto.end());
-                }
-
-                for (const auto& r : todas) {
+                for (const auto& r : RegrasDoAtaque(a, regras)) {
                     if (r.animacao.empty()) continue;
 
                     const std::string onde = chefe + "/" + f.nome + " projetil \"" + a.projetil + "\"";
@@ -892,12 +933,10 @@ TEST_CASE("Dados: um ataque que usa familia dispara exatamente o tamanho dela") 
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
 
-                if (a.regrasNome.empty() || regras.conjuntos.count(a.regrasNome) == 0) continue;
-
-                for (const auto& r : regras.conjuntos.at(a.regrasNome)) {
+                for (const auto& r : RegrasDoAtaque(a, regras)) {
                     if (!r.temMotion || r.motion.formaPorIndice.empty()) continue;
 
                     const auto familia = formas.familias.find(r.motion.formaPorIndice);
@@ -2063,7 +2102,7 @@ TEST_CASE("Dados: toda fase de todo chefe dura Fase::kDuracao (o TCC, kDuracaoDo
 
     // Uma fase de outro tamanho faria um deles acabar antes - ou depois - dela.
     for (const auto& chefe : Chefes()) {
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             CAPTURE(chefe);
             CAPTURE(f.nome);
             // As excecoes declaradas: o TCC (Fase::kDuracaoDoTcc) e o Lucas Ferreira, cujas oito
@@ -2166,7 +2205,7 @@ TEST_CASE("Dados: a escada tem um degrau por etapa, do tamanho da etapa") {
 
     // A escada e o diagrama da cascata: um degrau por etapa.
     for (const auto& chefe : Chefes()) {
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             if (f.movimento.tipo != "Escada") continue;
             CAPTURE(chefe);
             CAPTURE(f.nome);
@@ -2512,7 +2551,7 @@ TEST_CASE("Dados: toda fase com ataque de notificacao tem o de consulta, e cada 
     // O observer e o polling sao a mesma fase.
     bool achou = false;
     for (const auto& chefe : Chefes()) {
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             bool notifica = false, consulta = false;
             for (const auto& a : f.ataques) {
                 if (a.gatilho == Observer::kGatilhoDaNotificacao) notifica = true;
@@ -2544,7 +2583,7 @@ TEST_CASE("Dados: toda palavra da frase de uma TokenAttack e uma animacao do tok
     bool achou = false;
     for (const auto& chefe : Chefes()) {
         const auto tipos = ProjeteisDoChefe(chefe).projeteis;
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
                 if (a.estrategia != "TokenAttack" || !a.tokens) continue;
                 CAPTURE(chefe);
