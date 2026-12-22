@@ -371,7 +371,7 @@ TEST_CASE("Tentativas: o formato 7 marca a prova do semestre, que fica fora da v
     // A do semestre diz qual e, e com que caderno comecou (a virgula vai entre aspas).
     t.etapa = 4;
     t.semestre = 7;
-    t.aprendizados = "arvore,overclock";
+    t.jogadores[0].aprendizados = "arvore,overclock";
     const auto doSemestre = LinhasDaTentativa(t, {0});
     CHECK(Coluna(cab, doSemestre[0], "semestre") == "7");
     CHECK(Coluna(cab, doSemestre[0], "etapa") == "4");
@@ -389,6 +389,18 @@ TEST_CASE("Tentativas: o formato 7 marca a prova do semestre, que fica fora da v
     const std::string resumoCab = resumo.substr(0, resumo.find('\n'));
     const std::string primeira = resumo.substr(resumo.find('\n') + 1);
     CHECK(Coluna(resumoCab, primeira.substr(0, primeira.find('\n')), "tentativas") == "1");
+
+    // Em dupla sao duas linhas da mesma prova, cada uma com o caderno do aluno dela.
+    Tentativa dupla = UmaDupla();
+    dupla.etapa = 2;
+    dupla.semestre = 7;
+    dupla.jogadores[0].aprendizados = "arvore";
+    dupla.jogadores[1].aprendizados = "hlt,ecc";
+    const auto daDupla = LinhasDaTentativa(dupla, {0, 0});
+    REQUIRE(daDupla.size() == 2u);
+    CHECK(Coluna(cab, daDupla[0], "aprendizados") == "arvore");
+    CHECK(Coluna(cab, daDupla[1], "aprendizados") == "hlt,ecc");
+    CHECK(Coluna(cab, daDupla[1], "etapa") == "2");
 
     // O arquivo de antes do formato 7 nao tem a coluna: tudo nele e do curso.
     const std::string semColuna = cab.substr(0, cab.size() - std::string(",semestre,etapa,aprendizados").size());

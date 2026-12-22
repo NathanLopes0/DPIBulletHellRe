@@ -183,7 +183,7 @@ namespace Tentativas {
                 daDupla(std::to_string(j.cortesDoFio)), daDupla(std::to_string(j.duvidasDaTurma)),
                 "",  // pecas_do_cerco
                 semestre ? std::to_string(t.semestre) : "", semestre ? std::to_string(t.etapa) : "",
-                semestre ? t.aprendizados : "",
+                semestre ? j.aprendizados : "",
             }));
         }
         return linhas;
