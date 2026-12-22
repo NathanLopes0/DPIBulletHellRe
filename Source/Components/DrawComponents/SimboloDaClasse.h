@@ -1,0 +1,24 @@
+//
+// O simbolo de cada classe de aprendizado: a forma que diz a classe sem depender da cor.
+//
+
+#pragma once
+
+#include <SDL.h>
+
+#include "../../Curso/Aprendizados/Catalogo.h"
+#include "../../Motor/Math.h"
+
+/// Uma forma para cada Aprendizados::Tipo, com traco e preenchimento: a seta que sobe (tiro), as duas
+/// divisas (movimento), o escudo (defesa) e o alvo (campo). E a segunda pista da classe, junto com a
+/// cor, na carta e na luta.
+namespace SimboloDaClasse {
+
+    /// A cor da classe, a mesma da etiqueta da carta.
+    SDL_Color Cor(Aprendizados::Tipo tipo);
+
+    /// Desenha o simbolo centrado em 'centro', cabendo num circulo de raio 'raio'. 'largura' (0 a 1)
+    /// estreita so na horizontal: e a carta virando. Quem chama liga a mistura (Pincel::Misturando).
+    void Desenhar(SDL_Renderer* renderer, Aprendizados::Tipo tipo, const Vector2& centro, float raio, SDL_Color cor,
+                  float alfa = 1.0f, float largura = 1.0f);
+}

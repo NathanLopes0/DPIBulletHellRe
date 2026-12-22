@@ -46,6 +46,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawCartaoComponent.h
         Source/Components/DrawComponents/DrawFaiscasComponent.cpp
         Source/Components/DrawComponents/DrawFaiscasComponent.h
+        Source/Components/DrawComponents/DrawFolhaComponent.cpp
+        Source/Components/DrawComponents/DrawFolhaComponent.h
+        Source/Components/DrawComponents/DrawSimboloDaClasseComponent.cpp
+        Source/Components/DrawComponents/DrawSimboloDaClasseComponent.h
+        Source/Components/DrawComponents/SimboloDaClasse.cpp
+        Source/Components/DrawComponents/SimboloDaClasse.h
         Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.cpp
         Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.h
         Source/Components/DrawComponents/DrawLinhasComponent.cpp
