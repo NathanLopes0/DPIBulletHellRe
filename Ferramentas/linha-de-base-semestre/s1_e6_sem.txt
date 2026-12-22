@@ -15,7 +15,7 @@ q00780 nota=14.3427 sofridos=7
 q00840 nota=14.3427 sofridos=7
 q00900 nota=16.7227 sofridos=7
 q00960 nota=19.2614 sofridos=7
-q01020 nota=7.8960 sofridos=9
-q01080 nota=1.8960 sofridos=10
-q01140 nota=3.3240 sofridos=10
+q01020 nota=7.7374 sofridos=9
+q01080 nota=1.7374 sofridos=10
+q01140 nota=3.1654 sofridos=10
 FIM nota=0.0000 acertos_sofridos=11 acertos_dados=47 aprovado=0
