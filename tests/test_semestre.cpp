@@ -181,6 +181,19 @@ TEST_CASE("Semestre: o arquivo sem grupos, sem etapas ou quebrado") {
                    "pelo menos um"));
 }
 
+TEST_CASE("Semestre: a sequencia de provas e um inteiro de 1 para cima, e sem ela e a primeira") {
+    const Materias::Lista c = Curso();
+    const auto com = [&c](const std::string& sequencia) {
+        return Semestre::LerRegras("{ " + sequencia + R"("grupos": { "g": ["A"] }, "etapas": [ { "grupo": "g" } ] })", c);
+    };
+    CHECK(com("").sequencia == 1);
+    CHECK(com("").problemas.empty());
+    CHECK(com("\"sequencia\": 3, ").sequencia == 3);
+    CHECK(com("\"sequencia\": 3, ").problemas.empty());
+    CHECK(Menciona(com("\"sequencia\": 0, ").problemas, "\"sequencia\""));
+    CHECK(Menciona(com("\"sequencia\": \"2\", ").problemas, "\"sequencia\""));
+}
+
 TEST_CASE("Semestre: as etapas tem de caber sem repetir materia") {
     const Materias::Lista c = Curso();
     // Tres etapas de um grupo de duas: a terceira repetiria.

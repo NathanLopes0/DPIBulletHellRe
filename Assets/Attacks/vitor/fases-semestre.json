@@ -14,7 +14,7 @@
       { "nome": "Notify",    "duracao": 10, "anuncio": "notify(): uma thread de cada vez" },
       { "nome": "NotifyAll", "duracao": 10, "anuncio": "notifyAll(): todas de uma vez" }
     ],
-    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 120 },
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 280 },
     "ataques": [
       { "etapa": "Notify", "estrategia": "CircleSpreadAttack", "projetil": "Instrucao",
         "projeteis": 10, "velocidade": 300, "cooldown": 2.0, "variar": { "giro": 18 }, "fio": 2,

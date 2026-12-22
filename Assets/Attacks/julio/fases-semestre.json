@@ -16,7 +16,7 @@
       { "nome": "Feixe", "duracao": 10, "anuncio": "beam search: todos os caminhos juntos" },
       { "nome": "Poda",  "duracao": 10, "anuncio": "poda: só os melhores continuam" }
     ],
-    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 115 },
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 170 },
     "ataques": [
       { "etapa": "Feixe", "estrategia": "WaveAttack", "projetil": "Token",
         "projeteis": 16, "velocidade": 320, "angulo": 0, "intervalo": 0, "cooldown": 2.5, "fio": 4,

@@ -290,6 +290,8 @@ std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAl
         if (RecordeDoSemestre::Melhor(b.marca, a.marca)) return false;
         return a.matricula < b.matricula;
     });
+    // A sequencia mais nova vem na frente (Melhor), e so ela entra: as marcas de outra nao se comparam.
+    while (!linhas.empty() && linhas.back().marca.sequencia != linhas.front().marca.sequencia) linhas.pop_back();
     for (size_t i = 0; i < linhas.size(); ++i) {
         const bool empata = i > 0 && !RecordeDoSemestre::Melhor(linhas[i - 1].marca, linhas[i].marca);
         linhas[i].posicao = empata ? linhas[i - 1].posicao : static_cast<int>(i) + 1;

@@ -103,7 +103,7 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
           << ", \"cr\": " << Numero(sem->cr) << ", \"concluido\": " << (sem->concluido ? "true" : "false");
         if (!sem->quando.empty()) s << ", \"quando\": \"" << sem->quando << "\"";
         if (!sem->aprendizados.empty()) s << ", \"aprendizados\": \"" << sem->aprendizados << "\"";
-        s << " },\n";
+        s << ", \"sequencia\": " << sem->sequencia << " },\n";
     }
     if (!dados.progresso.MencoesDoSemestre().empty()) {
         s << "  \"mencoesDoSemestre\": [";
@@ -410,6 +410,13 @@ namespace {
         if (j.contains("quando") && j["quando"].is_string()) m.quando = j["quando"].get<std::string>();
         if (j.contains("aprendizados") && j["aprendizados"].is_string()) {
             m.aprendizados = j["aprendizados"].get<std::string>();
+        }
+        if (j.contains("sequencia")) {
+            m.sequencia = inteiro("sequencia");
+            if (m.sequencia < 1) {
+                problemas.emplace_back("\"semestre\": a \"sequencia\" e um inteiro de 1 para cima; foi descartado");
+                return std::nullopt;
+            }
         }
         return m;
     }
