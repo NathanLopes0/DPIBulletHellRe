@@ -4,6 +4,7 @@
 
 #include "INF310.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace Aprendizados {
