@@ -209,6 +209,22 @@ TEST_CASE("Simulacao: o piloto que desvia sai da frente do tiro, e sem tiro vai 
     CHECK(Desviar(500.0f, 60.0f, 6.0f, 300.0f, {}, 500.0f, 600.0f, daMetade, subindo).dy == 1);
 }
 
+TEST_CASE("Simulacao: o piloto que desvia conta com o impulso so ate ele acabar") {
+    const Faixa faixa{0.0f, 0.0f, 1000.0f, 800.0f};
+    // Encostado no chao, com o alvo a direita e uma coluna de tiros caindo no meio. A 480 px/s, ele passa antes
+    // do primeiro; a 300, ficaria embaixo dele.
+    std::vector<Ameaca> coluna;
+    for (int k = 0; k < 6; ++k) coluna.push_back(Ameaca{545.0f, 719.0f - 30.0f * static_cast<float>(k), 0.0f, 400.0f, 14.0f});
+    const auto rumo = [&](const float rapidez, const Impulso& impulso) {
+        return Desviar(500.0f, 795.0f, 6.0f, rapidez, coluna, 700.0f, 795.0f, faixa, Rumo{}, {}, impulso).dx;
+    };
+    CHECK(rumo(480.0f, {}) == 1);
+    CHECK(rumo(300.0f, {}) == 0);
+    // O impulso que dura mais que o olhar dele leva ate o outro lado; o que acaba no meio do caminho, nao.
+    CHECK(rumo(480.0f, {1.6f, 1.0f}) == 1);
+    CHECK(rumo(480.0f, {1.6f, 0.05f}) == 0);
+}
+
 TEST_CASE("Simulacao: o piloto que caca mira o contorno vermelho mais perto acima dele") {
     CHECK(Ler({"--piloto", "caca"}).piloto == Piloto::Caca);
     // Sem presa, nenhuma mira: ele segue o chefe.

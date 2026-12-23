@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -175,12 +176,20 @@ namespace Simulacao {
         float vale = 0.0f;
         float some = 0.0f;
     };
+    /// Um impulso valendo (Player::Impulsionar): quantas vezes mais rapido o aluno anda, e por quantos segundos
+    /// ainda. O que se renova a cada quadro nao tem hora de acabar, e e o padrao.
+    struct Impulso {
+        float fator = 1.0f;
+        float resta = std::numeric_limits<float>::max();
+    };
     /// O piloto que desvia: dos nove rumos, o de menor custo - o perigo de cada tiro nos proximos
     /// kOlharAdiante segundos (cada tiro anda em linha reta), mais a distancia ate o alvo e a parede.
     /// O rumo de antes ganha um empate apertado, para ele nao tremer. Com 'zonas' a vista, ele tambem nao
     /// entra na que machuca, e troca o alvo pelo de ForaDasZonas, com mais pressa quanto mais perto de valer.
+    /// 'rapidez' e a deste instante, ja com o 'impulso': quando ele acaba, o resto do caminho e sem ele.
     Rumo Desviar(float x, float y, float raio, float rapidez, const std::vector<Ameaca>& ameacas, float alvoX,
-                 float alvoY, const Faixa& faixa, Rumo anterior, const std::vector<ZonaVista>& zonas = {});
+                 float alvoY, const Faixa& faixa, Rumo anterior, const std::vector<ZonaVista>& zonas = {},
+                 const Impulso& impulso = {});
     /// Para onde o piloto em ('x', 'y') vai com as 'zonas' a vista: o alvo dele, se nem ele nem o alvo estao
     /// numa; dentro de uma, o lugar mais perto fora de todas; com o alvo dentro de uma, o lugar de fora mais
     /// perto do alvo. Nunca por dentro de uma que machuca no caminho, se ha outro jeito. A que acaba a tempo de

@@ -210,7 +210,7 @@ namespace Simulacao {
 
     Rumo Desviar(const float x, const float y, const float raio, const float rapidez, const std::vector<Ameaca>& ameacas,
                  const float alvoX, const float alvoY, const Faixa& faixa, const Rumo anterior,
-                 const std::vector<ZonaVista>& zonas) {
+                 const std::vector<ZonaVista>& zonas, const Impulso& impulso) {
         // Fugindo de uma zona, o alvo puxa mais - tanto mais quanto menos tempo sobra - e nos dois eixos.
         // Sobrando bastante, ele ainda joga onde estava.
         Destino destino{alvoX, alvoY, false, 0.0f};
@@ -235,9 +235,10 @@ namespace Simulacao {
                 // esta: preso a borda, todo rumo daria no mesmo lugar, e ele seguiria subindo, para tras do
                 // professor, sem voltar.
                 const auto onde = [&](const float t) {
-                    return std::make_pair(std::clamp(x + static_cast<float>(dx) * n * rapidez * t, std::min(x, faixa.esquerda),
+                    const float anda = n * rapidez * (std::min(t, impulso.resta) + std::max(0.0f, t - impulso.resta) / impulso.fator);
+                    return std::make_pair(std::clamp(x + static_cast<float>(dx) * anda, std::min(x, faixa.esquerda),
                                                      std::max(x, faixa.direita)),
-                                          std::clamp(y + static_cast<float>(dy) * n * rapidez * t, std::min(y, faixa.topo),
+                                          std::clamp(y + static_cast<float>(dy) * anda, std::min(y, faixa.topo),
                                                      std::max(y, faixa.chao)));
                 };
                 float custo = 0.0f;

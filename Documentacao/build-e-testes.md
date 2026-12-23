@@ -484,10 +484,11 @@ só anda atrás do professor, atirando. Para elas há um segundo perfil,
 `--piloto esquiva`: o mesmo alvo do `segue`, mas a cada quadro ele olha os tiros
 que machucam — meio segundo adiante — e escolhe o rumo mais seguro
 (`Simulacao::Desviar`). É o teto de quem **só desvia**: vê tudo e reage na hora.
-Ele anda do terço de cima do campo para baixo; quem foge para além dele volta.
-Até a revisão do equilíbrio do semestre (`requisitos-semestre.md`, 7.8), às vezes
-não voltava: ficava preso atrás do professor, atirando para fora, e uma luta ou
-outra das medidas antes dela, como as destas tabelas, saía baixa por isso.
+Ele anda do terço de cima do campo para baixo, e quem foge para além dele volta;
+com um impulso, conta com ele só até acabar. As duas coisas são da revisão do
+equilíbrio do semestre (`requisitos-semestre.md`, 7.8). Antes, às vezes ele ficava
+preso atrás do professor, atirando para fora, e uma luta ou outra das medidas até
+ali, como as destas tabelas, saía baixa por isso.
 A linha de base continua com o `segue`; o `esquiva` é a segunda leitura de uma
 optativa. Na INF 429, sozinho, com as sementes 101 a 106 no `esquiva` e 101 a
 103 no `segue`:
