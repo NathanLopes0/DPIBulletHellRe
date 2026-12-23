@@ -146,11 +146,11 @@ namespace PoderesDoAluno {
     // ---- O relogio do poder e as alavancas ----
 
     void Poder::AgirAgora(Campo& /*campo*/) {
-        if (const Aprendizados::Ritmo* ritmo = SeuRitmo()) mRelogio.t = ritmo->Pular(mRelogio.t);
+        if (SeuRitmo()) mRelogio.pular = true;
     }
 
     void Poder::Encher(Campo& /*campo*/, const float fracao) {
-        if (const Aprendizados::Ritmo* ritmo = SeuRitmo()) mRelogio.t = ritmo->Adiantar(mRelogio.t, fracao);
+        if (SeuRitmo()) mRelogio.encher += fracao;
     }
 
     int Poder::Vezes() const {

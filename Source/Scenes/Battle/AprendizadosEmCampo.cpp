@@ -112,6 +112,7 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
         // devagar nela (S12). A vez e o que a Recarga diz que age - na pilha, devolvendo tambem. Sem
         // alavanca, o agindo nem e perguntado.
         Aprendizados::RelogioDoPoder& relogio = poder->Relogio();
+        if (const Aprendizados::Ritmo* ritmo = poder->SeuRitmo()) relogio.Puxar(*ritmo);
         const bool comAlavanca = relogio.naEspera != 1.0f || relogio.naVez != 1.0f;
         relogio.Andar(deltaTime, comAlavanca && poder->Recarga(*mCampo).agindo);
         Medindo(mChaves[k], *poder, [&] { poder->Atualizar(*mCampo, deltaTime); });

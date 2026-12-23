@@ -194,11 +194,11 @@ namespace PoderesDoAluno {
         /// O ritmo dele, se age de tempos em tempos: por ele as alavancas pulam e adiantam o relogio, e
         /// as vezes dele se contam.
         [[nodiscard]] virtual const Aprendizados::Ritmo* SeuRitmo() const { return nullptr; }
-        /// Agir agora (a compilacao e a interrupcao): o de ritmo pula o relogio ate a proxima vez; os
-        /// outros dizem o que e agir.
+        /// Agir agora (a compilacao e a interrupcao): o de ritmo pula o relogio ate a proxima vez, no quadro
+        /// seguinte (RelogioDoPoder::Puxar); os outros dizem o que e agir.
         virtual void AgirAgora(Campo& campo);
-        /// Encher 'fracao' (0 a 1) da recarga (a redundancia): o de ritmo adianta o relogio; os outros
-        /// dizem o que e encher.
+        /// Encher 'fracao' (0 a 1) da recarga (a redundancia): o de ritmo adianta o relogio, tambem no
+        /// quadro seguinte; os outros dizem o que e encher.
         virtual void Encher(Campo& campo, float fracao);
         /// Quantas vezes ele ja agiu: as vezes do ritmo, ou as que ele contou (Agiu).
         [[nodiscard]] int Vezes() const;

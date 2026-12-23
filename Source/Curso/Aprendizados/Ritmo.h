@@ -61,6 +61,14 @@ namespace Aprendizados {
         float naEspera = 1.0f;
         /// Quantas vezes mais longa fica a vez: nela, ele anda 1/naVez do tempo da luta.
         float naVez = 1.0f;
+        /// O que um combo puxou neste quadro: pular ate a proxima vez, e quanto encher da espera. Fica para o
+        /// quadro seguinte (Puxar): o combo age no meio do quadro, e o poder que ja passou pelo Atualizar veria
+        /// a vez comecar primeiro nas colisoes - o HLT parava os tiros e, no comeco da vez dele, um quadro
+        /// depois, esquecia a velocidade de todos.
+        bool pular = false;
+        float encher = 0.0f;
+        /// O que ficou do quadro passado, no ritmo do poder: antes de andar e do Atualizar dele.
+        void Puxar(const Ritmo& ritmo);
         /// 'dt' s de luta valendo, com o poder agindo ou nao.
         void Andar(float dt, bool agindo);
         /// Partir de 'quando' (s), no lugar do zero: antes da luta.

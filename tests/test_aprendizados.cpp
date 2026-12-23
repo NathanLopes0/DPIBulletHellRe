@@ -1087,6 +1087,40 @@ TEST_CASE("Aprendizados: o relogio do poder e o da luta sem combo, mais depressa
     CHECK(agindo == doctest::Approx(r.duracao * Aprendizados::Interrupcao::kNaVez).epsilon(0.01));
 }
 
+TEST_CASE("Aprendizados: a alavanca que um combo puxa no meio do quadro so vale no quadro seguinte") {
+    const Aprendizados::Ritmo r{10.0f, 18.0f, 1.5f};
+    // A interrupcao manda agir aos 6 s: no resto deste quadro, a vez ainda nao comecou - quem ja passou pelo
+    // Atualizar nao pode ve-la comecar pelas colisoes.
+    Aprendizados::RelogioDoPoder poder;
+    poder.t = 6.0f;
+    poder.pular = true;
+    CHECK_FALSE(r.Agindo(poder.t));
+    CHECK(r.Vezes(poder.t) == 0);
+    // No quadro seguinte, antes do Atualizar, ela comeca; e a alavanca vale uma vez so.
+    poder.Puxar(r);
+    CHECK(r.Agindo(poder.t));
+    CHECK(r.Vezes(poder.t) == 1);
+    poder.Andar(2.0f, false);
+    const float depois = poder.t;
+    poder.Puxar(r);
+    CHECK(poder.t == depois);
+    // Encher (a redundancia) espera do mesmo jeito, e o que se puxou no mesmo quadro soma.
+    Aprendizados::RelogioDoPoder defesa;
+    defesa.t = 1.0f;
+    defesa.encher += 0.3f;
+    defesa.encher += 0.2f;
+    CHECK(defesa.t == 1.0f);
+    defesa.Puxar(r);
+    CHECK(defesa.t == doctest::Approx(6.0f));
+    defesa.Puxar(r);
+    CHECK(defesa.t == doctest::Approx(6.0f));
+    // Cheia, ela age: nao passa do comeco da vez.
+    defesa.encher = 0.9f;
+    defesa.Puxar(r);
+    CHECK(r.Agindo(defesa.t));
+    CHECK(r.Vezes(defesa.t) == 1);
+}
+
 TEST_CASE("Aprendizados: o overclock sobe sozinho, mais depressa perto do professor, e levar tiro o corta") {
     using namespace Aprendizados::Overclock;
     constexpr float kDt = 0.01f;

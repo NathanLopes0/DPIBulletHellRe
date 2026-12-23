@@ -62,6 +62,13 @@ namespace Aprendizados {
         return Enchendo(desde, ritmo->primeiro, t);
     }
 
+    void RelogioDoPoder::Puxar(const Ritmo& ritmo) {
+        if (encher > 0.0f) t = ritmo.Adiantar(t, encher);
+        if (pular) t = ritmo.Pular(t);
+        encher = 0.0f;
+        pular = false;
+    }
+
     void RelogioDoPoder::Andar(const float dt, const bool agindo) {
         // Sem alavanca, a mesma soma do relogio da luta (Campo::Andar).
         if (naEspera == 1.0f && naVez == 1.0f) {
