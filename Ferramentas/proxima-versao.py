@@ -5,7 +5,7 @@ O NUMERO DA PROXIMA VERSAO DE TESTE: 1.0, 1.1, 1.1.1, 2.0...
     python3 Ferramentas/proxima-versao.py <versao.txt publicado>
 
 Parte da versao publicada e dos commits que entraram depois dela (.github/workflows/versao-de-teste.yml):
-  - o primeiro numero e o GRANDE, abaixo: suba-o a mao para marcar uma mudanca grande (vira 2.0);
+  - o primeiro numero e o GRANDE, abaixo: suba-o a mao para marcar uma mudanca grande (vira 3.0);
   - o segundo sobe quando entrou novidade (um commit "feat");
   - o terceiro sobe no resto (correcoes e ajustes).
 O mesmo commit fica com o numero que ja tem. Sem versao publicada, ou publicada ainda sem numero (so
@@ -16,7 +16,8 @@ import re
 import subprocess
 import sys
 
-GRANDE = 1
+# 1: o jogo so com o Normal e o Dificil. 2: o Modo Semestre.
+GRANDE = 2
 
 
 def ler(texto):
