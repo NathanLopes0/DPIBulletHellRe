@@ -73,7 +73,8 @@ o testa num Windows, no mesmo workflow, antes de publicar.
 Cada versão publicada ganha um número, que o `Ferramentas/proxima-versao.py` tira
 dos commits que entraram desde a anterior: com um `feat`, sobe o segundo (1.1 →
 1.2); sem nenhum, o terceiro (1.1 → 1.1.1). O primeiro só sobe à mão, no `GRANDE`
-do script, para marcar uma mudança grande (2.0). O commit de cada versão está na
+do script, para marcar uma mudança grande: a 1 é o jogo só com o Normal e
+o Difícil, e a 2, o Modo Semestre. O commit de cada versão está na
 linha `commit:` do `versao.txt`.
 
 O Windows avisa "o Windows protegeu o computador" em todo programa sem
