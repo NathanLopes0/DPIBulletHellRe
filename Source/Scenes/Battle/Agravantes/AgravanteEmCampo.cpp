@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "ZonasEmCampo.h"
 #include "../Battle.h"
 #include "../ProjectileManager.h"
 #include "../PoderesDoAluno/Campo.h"
@@ -88,6 +89,9 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, const std::vector<Player*>& 
         case Agravantes::Id::PopUp:       mAgravante = Agravantes::CriarPopUp(nivel, alunos); break;
         case Agravantes::Id::Barramento:  mAgravante = Agravantes::CriarBarramento(nivel); break;
     }
+    if (Agravantes::Zonas::Periodo(id) <= 0.0f) return;
+    mZonas = std::make_unique<ZonasEmCampo>(*mCampo, alunos, id, nivel);
+    batalha.DefinirZonas(mZonas.get());
 }
 
 AgravanteEmCampo::~AgravanteEmCampo() = default;
@@ -97,9 +101,19 @@ void AgravanteEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, cons
     if (emPausa || !mAgravante) return;
     mCampo->Andar(deltaTime);
     mAgravante->Atualizar(*mCampo, deltaTime);
+    if (mZonas) mZonas->Atualizar(*mCampo, *mAgravante, deltaTime);
+}
+
+void AgravanteEmCampo::AoAntesDasColisoes(Battle& b) {
+    if (mZonas) mZonas->Golpear(b);
+}
+
+void AgravanteEmCampo::AoTrocarDeFase(Battle& /*b*/, const std::string& /*fase*/, const std::string& /*anuncio*/) {
+    if (mZonas) mZonas->AoTrocarDeFase();
 }
 
 void AgravanteEmCampo::AoFimDoQuadro(Battle& /*b*/) {
     mCampo->Linhas().Limpar();
+    if (mZonas) mZonas->Desenhar(*mCampo);
     if (mAgravante) mAgravante->Desenhar(*mCampo);
 }

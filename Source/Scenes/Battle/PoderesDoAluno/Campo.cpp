@@ -9,6 +9,7 @@
 
 #include "../Battle.h"
 #include "../ProjectileManager.h"
+#include "../Agravantes/ZonasEmCampo.h"
 #include "../../TextoDeCena.h"
 #include "../../../Actors/Actor.h"
 #include "../../../Actors/Player/Player.h"
@@ -87,6 +88,11 @@ namespace PoderesDoAluno {
             }
         }
         return perigos;
+    }
+
+    bool Campo::EmZona(const Vector2 onde, const float em) const {
+        const ZonasEmCampo* zonas = batalha.Zonas();
+        return zonas && zonas->Perigosa(onde, em);
     }
 
     Boss* Campo::ProfessorMaisPerto(const Vector2 onde) const {

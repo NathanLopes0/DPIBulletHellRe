@@ -128,8 +128,9 @@ void TelaDoResultado::MostrarCausas(const std::vector<Devolutiva::Causa>& causas
         const std::string vezes = "×" + std::to_string(c.acertos);
         const auto* fabrica = chefe ? dynamic_cast<FabricaDeProjetil*>(chefe->GetProjectileFactory(c.causa)) : nullptr;
         if (c.causa == Devolutiva::kEsbarrao || !fabrica) {
-            // O esbarrao nao tem desenho de projetil: o nome dele.
-            CriarTexto(mCena, mFonte, "encostar " + vezes, Vector2(x + 50.0f, onde.y), 26, 150, 34, ordem);
+            // O esbarrao e a zona da arena nao tem desenho de projetil: o nome.
+            CriarTexto(mCena, mFonte, Devolutiva::NomeDaCausa(c.causa) + " " + vezes, Vector2(x + 50.0f, onde.y), 26, 150, 34,
+                       ordem);
             x += 170.0f;
             continue;
         }

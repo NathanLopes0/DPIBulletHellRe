@@ -4,6 +4,7 @@
 
 #include "MedidaDoSemestre.h"
 
+#include <algorithm>
 #include <cstdio>
 
 #include "Battle.h"
@@ -17,7 +18,10 @@ namespace {
         std::printf(" %s=", nome);
         bool primeiro = true;
         for (const auto& [quem, quantos] : contas) {
-            std::printf("%s%s:%d", primeiro ? "" : ",", quem.c_str(), quantos);
+            // Sem espaco nos nomes ("fita paga", "zona: page fault"): cada campo da linha e uma palavra.
+            std::string nome = quem;
+            std::replace(nome.begin(), nome.end(), ' ', '-');
+            std::printf("%s%s:%d", primeiro ? "" : ",", nome.c_str(), quantos);
             primeiro = false;
         }
     }

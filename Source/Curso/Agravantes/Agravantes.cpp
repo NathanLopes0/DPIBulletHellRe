@@ -152,8 +152,7 @@ namespace Agravantes {
         return vagas;
     }
 
-    float Paginacao::Periodo(const int nivel) { return PorNivel<float>(nivel, {6.0f, 5.0f, 4.5f}); }
-    int Paginacao::Tiros(const int nivel) { return PorNivel<int>(nivel, {4, 5, 6}); }
+    int Paginacao::Tiros(const int nivel) { return PorNivel<int>(nivel, {3, 3, 4}); }
     float Paginacao::Rapidez(const int nivel) { return PorNivel<float>(nivel, {60.0f, 75.0f, 90.0f}); }
     int Paginacao::Fora(const int vez) { return vez < 0 ? 0 : vez % kPaginas; }
 

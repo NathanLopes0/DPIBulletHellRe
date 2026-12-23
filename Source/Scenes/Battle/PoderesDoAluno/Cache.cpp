@@ -62,6 +62,10 @@ namespace {
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 tiros.push_back(colisor ? colisor->GetCenter() : p->GetPosition());
             }
+            // O lugar numa zona da arena e como o que tem um tiro em cima.
+            for (const Vector2& centro : centros) {
+                if (campo.EmZona(centro)) tiros.push_back(centro);
+            }
             const int destino = Destino(centros, c, tiros);
             if (destino < 0) return false;
             const auto k = static_cast<size_t>(destino);

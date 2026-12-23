@@ -301,6 +301,30 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
   anteriores (o `ExecuteAttack` é do chefe): guarda as rajadas que viu nascer
   em cada fase e as repete pela fábrica, como os outros.
 
+- **As zonas da arena** (revisão do equilíbrio, 7.8): nas matérias da quarta prova em
+  diante, o agravante também fecha pedaços do campo. A zona avisa — o contorno
+  inteiro já no lugar, e a hachura subindo até o alto — e depois machuca quem
+  estiver dentro. Não é projétil: nenhum poder a apaga, e a pressão dela é a mesma
+  para qualquer *build*.
+  - **O que toda zona cumpre** (`Curso/Agravantes/Zonas.h`, conferido em
+    `test_zonas.cpp` para toda matéria, nível e vez): avisa por pelo menos 1,2 s;
+    as que valem juntas deixam livre pelo menos 35% do campo; e de qualquer lugar
+    dele, quem reage em 0,4 s e anda a dois terços da velocidade do aluno escapa de
+    todas as da vez. A conta é feita de trás para a frente, lugar por lugar.
+  - **O acerto** é o de sempre (`Battle::AcertarOAluno`), um por zona e por aluno,
+    e só conta o centro do colisor: a imunidade (o 404, o `try`) passa por ela, e o
+    que desfaz acerto a desfaz. No resultado ela aparece pelo nome.
+  - **Com os poderes**: o professor parado (o `HLT` e a interrupção) para o relógio
+    das zonas. Quem muda de lugar de uma vez (o `goto`, o balanceamento, a troca de
+    contexto, o *cache*, o não-determinismo) não escolhe um lugar numa zona que
+    vale (`Campo::EmZona`), e quem salta tem 0,6 s de graça para sair de uma.
+  - **Na luta**, o `ZonasEmCampo` tem o relógio, o acerto e o desenho; o agravante o
+    cria e a `Battle` só o mostra (`Battle::Zonas`) ao piloto e aos poderes. Na
+    troca de fase, a vez em curso se desfaz.
+  - **O piloto** `esquiva` (e o `caca`) as vê 0,35 s depois de o aviso começar, joga
+    onde está até sobrar meio segundo, sai, e não atravessa a que vale. Fora do
+    semestre não há zona, e a conta dele é a de antes.
+
 ### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
 - A grade das seis provas (onde o aluno está), num canto.
@@ -1467,7 +1491,7 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 | INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham. *Feito*: cada cortina é uma coluna de 12 vagas, de ponta a ponta, com corredores de duas vagas (3, 3 ou 2, no nível 1, 2 ou 3) que não batem com os da outra e mudam a cada vez; a cada 9, 8 ou 7 s, uma sai de cada parede para o meio, a 45, 55 ou 65 px/s. As paredes acendem 0,8 s antes |
 | INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira. *Feito*: o campo vira uma grade de 8 por 6, e o calor de cada célula é o tempo que o aluno passou nela, esquecido pela metade a cada 8 s. Depois de 6 s de luta, a cada 7, 5,5 ou 4,5 s (nível 1, 2 ou 3), 3, 4 ou 5 tiros caem do alto da coluna da célula mais quente, a 70, 85 ou 100 px/s; a célula aparece contornada por um instante |
 | INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto. *Feito*: o agravante guarda as rajadas que o chefe solta em cada fase (até 8 por fase, de até 12 tiros; a rajada fecha no primeiro quadro sem tiro novo) e, da segunda fase em diante, a cada 6, 5 ou 4 s (nível 1, 2 ou 3), repete uma das fases anteriores, em rodízio, de onde o chefe estiver, a 0,7 da velocidade; um anel em volta do chefe marca a repetição |
-| INF 451 (Goulart) | paginação | o campo vira páginas (colunas), e as que saem da memória se enchem de tiros lentos, em rodízio. *Feito*: o campo vira 4 páginas (colunas); a cada 6, 5 ou 4,5 s (nível 1, 2 ou 3), a próxima, da esquerda para a direita, sai da memória: fica sombreada por 1,5 s, e 4, 5 ou 6 tiros caem do alto dela, espalhados na largura, a 60, 75 ou 90 px/s |
+| INF 451 (Goulart) | paginação | a página que saiu da memória não pode ser acessada. *Feito*, com zonas (S7): o campo vira 4 páginas (colunas); a cada 7 s, a próxima, da esquerda para a direita, avisa por 1,6 s e fecha (`page fault`). Do nível 2 em diante são duas: enquanto a primeira está fora, a que está duas adiante avisa e fecha também, e as duas voltam juntas, 1,2 s (nível 2) ou 1,8 s (nível 3) depois. Entre elas sobra sempre uma página inteira. Quando a página fecha, 3, 3 ou 4 tiros começam a cair do alto dela, a 60, 75 ou 90 px/s: ela volta do disco devagar |
 | INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer. *Feito*: o caminho é o dos últimos 3 s, um ponto a cada 0,25 s, sem o último segundo; a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 3, 4 ou 5 pontos espalhados dele recebem um tiro cada, da parede mais perto, a 80, 95 ou 110 px/s; os pontos aparecem ligados por um instante |
 | INF 429 (Michel) | convolução | uma grade de tiros lentos varre o campo como um *kernel*. *Feito*: o *kernel* é uma grade de 3 por 3 tiros, a 30 px um do outro, com dois furos (nível 1 e 2) ou um (nível 3) que mudam de lugar a cada vez; a cada 8, 7 ou 6 s, ele varre uma das 4 faixas do campo, de cima para baixo, alternando o lado de onde vem, a 55, 65 ou 75 px/s, com a grade desenhada em volta |
 | INF 491 (Sabrina) | mutação | os tiros mudam de tipo enquanto voam: maiores, mais rápidos, divididos. *Feito*: a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 2, 3 ou 4 tiros soltos do chefe, espalhados entre os que estão no campo, andando e a mais de 150 px do aluno, mudam no ar, em rodízio: ficam 1,6 vez maiores, 1,5 vez mais rápidos, ou se dividem em dois, abertos 25° para cada lado. Cada tiro muda uma vez só, e um anel marca o lugar |
@@ -2079,3 +2103,24 @@ agiu por luta:
   nota (57 contra 67): era ruído. Ainda assim, o leque passou a fechar no professor, para
   adiantar a volta do disco sem errar o que ela acertaria.
 - **A linha `MEDIDA` ganhou `serviu`**: quantas vezes cada poder e cada conexão agiu.
+
+**Leva 3: a primeira zona da arena** (S7), a paginação da INF 451. Na prova 5, nas 16
+primeiras sementes em que a INF 451 cai nela, antes (o agravante só de tiros) e depois:
+
+| Build | Antes | Depois |
+|---|---|---|
+| sem poderes | 73,3 · 12,5 | 72,5 · 13,2 |
+| movimento | 80,6 · 6,9 | 70,8 · 9,0 |
+| defesa | 93,0 · 3,0 | 87,7 · 3,2 |
+| campo | 97,3 · 2,3 | 95,4 · 2,9 |
+
+- **Ela custa posição, e não acertos**: o `esquiva` quase nunca é pego por ela. O que ele
+  perde é o tempo longe de baixo do professor, e isso nenhum poder devolve.
+- **Quanto tempo com as duas páginas fora** é o que regula a força: 1,6 s levava o
+  movimento a 66 e quem não tem poder a 65; uma de cada vez custava tanto quanto agora, mas
+  não pedia decisão nenhuma. Com 1,2 s juntas, e mais descanso entre as vezes, o aluno
+  escolhe em qual das duas que sobram vai ficar.
+- **Os tiros do agravante caíram** de 5 para 3 por página: eles só pesavam para quem não
+  os apaga.
+- **A build de campo ainda sobra na INF 451**, a prova em que ela vai melhor: a zona lhe
+  custa 2 pontos porque a nota dela já batia no teto.

@@ -71,6 +71,12 @@ namespace {
         void AntesDasColisoes(Campo& campo) override {
             if (!mRamo) return;
             const Vector2 e = CentroDoEspelho(campo);
+            // Numa zona da arena tambem: o aluno nao aceita um estado que o machuca.
+            if (campo.EmZona(e, 0.0f)) {
+                mRamo = false;
+                mMarcas.push_back({e, 0.0f, false});
+                return;
+            }
             for (const BossProjectile* p : campo.Perigos()) {
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 const Vector2 onde = colisor ? colisor->GetCenter() : p->GetPosition();

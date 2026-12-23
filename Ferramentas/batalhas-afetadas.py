@@ -126,10 +126,12 @@ PORTAS = {
     'Source/Motor/Game.h': 'guarda o andamento num std::optional, vazio fora do semestre',
     'Source/Motor/Game.cpp': 'as funcoes do semestre so agem com o andamento cheio; Semestre::Liberado'
                              ' so decide se o menu mostra a entrada',
-    'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados e mGradeDoSemestre',
+    'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados, mGradeDoSemestre e mZonas',
     'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade so com EmSemestre()',
     'Source/Actors/Teachers/BossFactory/IBossFactory.cpp': 'pede as fases extras da prova so com EmSemestre();'
                                                            ' fora dele, zero',
+    'Source/Actors/Player/PilotoDoAluno.cpp': 'olha as zonas da arena (Battle::Zonas), que so o agravante define:'
+                                              ' fora do semestre e nulo, e o Desviar recebe a lista vazia',
     'Source/Scenes/Battle/PausaDaBatalha.h': 'so o bool noSemestre',
     'Source/Scenes/Battle/PausaDaBatalha.cpp': 'so o bool noSemestre, que a Battle tira de EmSemestre()',
     'Source/Scenes/Battle/TelaDoResultado.cpp': 'tudo do semestre sob EmSemestre()',

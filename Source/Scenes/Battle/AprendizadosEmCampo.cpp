@@ -4,8 +4,6 @@
 
 #include "AprendizadosEmCampo.h"
 
-#include <algorithm>
-
 #include "Battle.h"
 #include "MedidaDoSemestre.h"
 #include "PoderesDoAluno/Campo.h"
@@ -56,7 +54,6 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
                             PoderesDoAluno::kDouradoDaConexao);
             mConexoes.push_back(std::move(conexao));
             mNomesDasConexoes.push_back(d.nome);
-            std::replace(mNomesDasConexoes.back().begin(), mNomesDasConexoes.back().end(), ' ', '-');
         }
     }
 }

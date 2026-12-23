@@ -145,8 +145,77 @@ namespace Simulacao {
         return mira;
     }
 
+    namespace {
+        /// Se ('x', 'y') esta na zona, com 'folga' (px) para fora dela.
+        bool Na(const ZonaVista& z, const float x, const float y, const float folga) {
+            return x > z.esquerda - folga && x < z.direita + folga && y > z.topo - folga && y < z.chao + folga;
+        }
+        bool EmAlguma(const std::vector<ZonaVista>& zonas, const float x, const float y, const float folga) {
+            return std::any_of(zonas.begin(), zonas.end(), [&](const ZonaVista& z) { return Na(z, x, y, folga); });
+        }
+    }
+
+    Destino ForaDasZonas(const float x, const float y, const float alvoX, const float alvoY, const float rapidez,
+                         const std::vector<ZonaVista>& zonas, const Faixa& faixa) {
+        constexpr int kColunas = 36;
+        constexpr int kLinhas = 16;
+        const bool dentro = EmAlguma(zonas, x, y, kFolgaDaZona);
+        const float ax = std::clamp(alvoX, faixa.esquerda, faixa.direita);
+        const float ay = std::clamp(alvoY, faixa.topo, faixa.chao);
+        if (!dentro && !EmAlguma(zonas, ax, ay, kFolgaDaZona)) return {alvoX, alvoY, false, 0.0f};
+        // Se o caminho reto ate (cx, cy) passa por dentro de uma que machuca quando ele chega la.
+        const auto atravessa = [&](const float cx, const float cy) {
+            const float tempo = std::hypot(cx - x, cy - y) / std::max(1.0f, rapidez);
+            for (int k = 1; k <= 8; ++k) {
+                const float u = static_cast<float>(k) / 8.0f;
+                const float t = tempo * u;
+                for (const ZonaVista& z : zonas) {
+                    if (t >= z.vale && t < z.some && Na(z, x + (cx - x) * u, y + (cy - y) * u, 2.0f)) return true;
+                }
+            }
+            return false;
+        };
+        Destino melhor{x, y, dentro, 0.0f};
+        float menor = std::numeric_limits<float>::max();
+        for (int c = 0; c <= kColunas; ++c) {
+            for (int l = 0; l <= kLinhas; ++l) {
+                const float cx = faixa.esquerda + (faixa.direita - faixa.esquerda) * static_cast<float>(c) / kColunas;
+                const float cy = faixa.topo + (faixa.chao - faixa.topo) * static_cast<float>(l) / kLinhas;
+                if (EmAlguma(zonas, cx, cy, kFolgaDaZona)) continue;
+                const float daqui = std::hypot(cx - x, cy - y);
+                const float aoAlvo = std::hypot(cx - ax, cy - ay);
+                float custo = dentro ? daqui + 0.3f * aoAlvo : aoAlvo + 0.3f * daqui;
+                if (custo >= menor) continue;
+                if (atravessa(cx, cy)) custo += 5000.0f;
+                if (custo >= menor) continue;
+                menor = custo;
+                melhor.x = cx;
+                melhor.y = cy;
+            }
+        }
+        if (!dentro) return melhor;
+        // Quanto sobra: da primeira que machuca, das em que ele esta, tirado o tempo de sair.
+        float vale = std::numeric_limits<float>::max();
+        for (const ZonaVista& z : zonas) {
+            if (Na(z, x, y, kFolgaDaZona)) vale = std::min(vale, z.vale);
+        }
+        melhor.folga = vale - std::hypot(melhor.x - x, melhor.y - y) / std::max(1.0f, rapidez);
+        return melhor;
+    }
+
     Rumo Desviar(const float x, const float y, const float raio, const float rapidez, const std::vector<Ameaca>& ameacas,
-                 const float alvoX, const float alvoY, const Faixa& faixa, const Rumo anterior) {
+                 const float alvoX, const float alvoY, const Faixa& faixa, const Rumo anterior,
+                 const std::vector<ZonaVista>& zonas) {
+        // Fugindo de uma zona, o alvo puxa mais - tanto mais quanto menos tempo sobra - e nos dois eixos.
+        // Sobrando bastante, ele ainda joga onde estava.
+        Destino destino{alvoX, alvoY, false, 0.0f};
+        if (!zonas.empty()) {
+            const Destino fora = ForaDasZonas(x, y, alvoX, alvoY, rapidez, zonas, faixa);
+            if (!fora.fugindo || fora.folga < kSobraNaZona) destino = fora;
+        }
+        const float pressa = destino.fugindo ? std::clamp(0.03f - 0.03f * destino.folga, 0.008f, 0.03f) : 0.0f;
+        const float puxaX = destino.fugindo ? pressa : 0.004f;
+        const float puxaY = destino.fugindo ? pressa : 0.002f;
         // Olha quatro instantes adiante; o mais perto pesa mais. A folga e a distancia em que um tiro
         // ja comeca a preocupar.
         constexpr float kOlhar[] = {0.08f, 0.18f, 0.3f, kOlharAdiante};
@@ -171,10 +240,14 @@ namespace Simulacao {
                         const float u = (kFolga - d) / kFolga;
                         custo += kPeso[k] * u * u * (d < 0.0f ? 4.0f : 1.0f);
                     }
+                    // A zona que machuca custa como um tiro em cima dele.
+                    for (const ZonaVista& z : zonas) {
+                        if (t >= z.vale - 0.05f && t < z.some && Na(z, px, py, 4.0f)) custo += kPeso[k] * 3.0f;
+                    }
                 }
                 // O alvo puxa de leve, e a parede empurra: encostado nela nao ha para onde fugir.
                 const auto [fx, fy] = onde(0.3f);
-                custo += 0.004f * std::fabs(fx - alvoX) + 0.002f * std::fabs(fy - alvoY);
+                custo += puxaX * std::fabs(fx - destino.x) + puxaY * std::fabs(fy - destino.y);
                 const float margem = std::min({fx - faixa.esquerda, faixa.direita - fx, fy - faixa.topo, faixa.chao - fy});
                 if (margem < 30.0f) custo += 0.01f * (30.0f - margem);
                 if (dx == anterior.dx && dy == anterior.dy) doAnterior = custo;

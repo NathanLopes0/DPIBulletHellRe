@@ -79,7 +79,7 @@ namespace {
                 Aprendizados::NaoDeterminismo::Espelho(campo.aluno.GetPosition(), f.x + largura, f.x + f.w - largura);
             const Vector2 aoCentro = c - campo.aluno.GetPosition();
             const Vector2 para = posicao + aoCentro;
-            if (!Livre(para, Perigos(campo))) return;
+            if (!Livre(para, Perigos(campo)) || campo.EmZona(para)) return;
             campo.aluno.SetPosition(posicao);
             mMigracao = Migracao{c, para, 0.0f};
             mUltimo = t;

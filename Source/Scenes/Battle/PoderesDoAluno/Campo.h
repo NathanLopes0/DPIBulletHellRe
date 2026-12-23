@@ -68,6 +68,9 @@ namespace PoderesDoAluno {
         [[nodiscard]] std::vector<BossProjectile*> TirosSoltos() const;
         /// Os tiros soltos e os pedacos do cenario: para quem so foge deles, e nao os apaga nem move.
         [[nodiscard]] std::vector<const BossProjectile*> Perigos() const;
+        /// Se 'onde' esta numa zona da arena que machuca, ou vai machucar em ate 'em' s (ZonasEmCampo): o
+        /// poder que muda o aluno de lugar nao o poe la.
+        [[nodiscard]] bool EmZona(Vector2 onde, float em = 0.6f) const;
         /// O corpo do professor mais perto de 'onde', se ha algum.
         [[nodiscard]] Boss* ProfessorMaisPerto(Vector2 onde) const;
         void Tocar(const std::string& som, int volume = -1) const;

@@ -75,7 +75,7 @@ private:
     /// Uma por conexao que o caderno fecha (Aprendizados::Conexoes), na ordem da lista: agem depois dos
     /// poderes, com o que eles avisaram no quadro, e nao tem barra na grade.
     std::vector<std::unique_ptr<PoderesDoAluno::Poder>> mConexoes;
-    /// O nome de cada uma na medida ("fita-paga"), na ordem de mConexoes.
+    /// O nome de cada uma, na ordem de mConexoes: o que a medida escreve.
     std::vector<std::string> mNomesDasConexoes;
     /// O que todos mostram igual: a onda de quem agiu ou ficou pronto, e o rastro das Duvidas mudadas.
     std::unique_ptr<PoderesDoAluno::SinaisEmCampo> mSinais;

@@ -116,12 +116,12 @@ namespace Agravantes {
         std::vector<int> Vagas(int nivel, int parede, int vez);
     }
 
-    // ---- A paginacao (INF 451, o Goulart): a pagina que sai da memoria se enche de tiros ----
+    // ---- A paginacao (INF 451, o Goulart): a pagina que sai da memoria e uma zona da arena ----
     namespace Paginacao {
-        /// O campo vira kPaginas colunas. A cada tanto (s), por nivel, uma sai da memoria, em rodizio, e
-        /// kTiros tiros lentos caem do alto dela, espalhados na largura, a kRapidez (px/s).
+        /// O campo vira kPaginas colunas. A que sai da memoria, em rodizio, e uma zona (Zonas.h); quando ela
+        /// fecha, Tiros tiros lentos comecam a cair do alto dela, espalhados na largura, a Rapidez (px/s): e
+        /// com eles que a coluna reabre.
         constexpr int kPaginas = 4;
-        float Periodo(int nivel);
         int Tiros(int nivel);
         float Rapidez(int nivel);
         /// A pagina que sai na vez 'vez' (0, 1, 2...): o rodizio, da esquerda para a direita.
