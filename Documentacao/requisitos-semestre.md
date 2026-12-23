@@ -417,7 +417,8 @@ testados):
   `semestre.json` diz qual é a sequência (`"sequencia"`), a marca guarda a dela
   (sem número, a primeira), e a primeira marca da mais nova toma o lugar da de
   antes, com qualquer nota. O ranking só mostra a mais nova que alguém já jogou.
-  As menções já ganhas ficam.
+  As menções já ganhas ficam. Está na 3 desde a revisão do equilíbrio (7.8): com as
+  zonas e os poderes novos, as notas de antes não se comparam.
 - **O ranking de semestres**: o Botão 3 na tela do fim abre a `TelaDeRanking`
   em duas listas, *Sozinho* e *Em dupla* (`PedidoDeRanking::semestre`;
   `Ranking::DeSemestres` e `DuplasNosSemestres`), começando pela de quem jogou:

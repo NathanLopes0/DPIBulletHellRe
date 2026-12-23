@@ -18,8 +18,9 @@
 
   // Qual sequencia de provas e esta. Suba quando a dificuldade delas mudar: o recorde de semestre so se
   // compara com o da mesma sequencia (RecordeDoSemestre.h). A 1, sem numero nas fichas, tinha as tres
-  // primeiras provas no Normal e nenhuma fase extra.
-  "sequencia": 2,
+  // primeiras provas no Normal e nenhuma fase extra; a 2, a de 22/12/2026, ainda nao tinha as zonas da
+  // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8).
+  "sequencia": 3,
 
   // As seis etapas, na ordem do semestre. "nivel": "normal" (o padrao) ou "dificil". "agravante":
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
