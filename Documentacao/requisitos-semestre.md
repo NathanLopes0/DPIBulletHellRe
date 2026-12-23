@@ -537,11 +537,14 @@ o **combo** dela (D15).
   `Ritmo::Pular`; o que age por contagem ou por evento age já), **encher** uma
   fração da espera (`Poder::Encher`, `Ritmo::Adiantar`) e dizer quantas vezes
   agiu (`Poder::Vezes`). O combo só fala com os da classe dele
-  (`Poder::Reger`), e eles não sabem de combo. O que fica no relógio da luta é
-  o que é do mundo, e não do ritmo do poder: o `HLT` conta o tempo dos tiros do
-  professor nele. Por que assim, e não um ganho escrito em cada poder: as
-  alavancas do plano — agir junto, ritmo mais rápido, vez mais longa — valem
-  para os poderes de hoje e para os que vierem, sem um caso para cada um.
+  (`Poder::Reger`), e eles não sabem de combo. O que ele puxa do relógio vale no
+  quadro seguinte (`RelogioDoPoder::Puxar`): o combo age no meio do quadro, e o
+  poder que já passou pelo `Atualizar` veria a vez começar primeiro nas colisões —
+  era o que fazia o `HLT` esquecer a velocidade dos tiros (7.8). O que fica no
+  relógio da luta é o que é do mundo, e não do ritmo do poder: o `HLT` conta o
+  tempo dos tiros do professor nele. Por que assim, e não um ganho escrito em cada
+  poder: as alavancas do plano — agir junto, ritmo mais rápido, vez mais longa —
+  valem para os poderes de hoje e para os que vierem, sem um caso para cada um.
 - **Os combos**:
   - **tiro → compilação** (`gcc -O2`): aos 5 s, e depois a cada 10 s, os poderes
     de tiro agem juntos, e sai a Dúvida compilada: tantas Dúvidas juntas quantos
@@ -1053,10 +1056,11 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   passo dela, e come o tiro do professor que encosta nela (`push`), até oito.
   Cheia, ou 10 s depois do primeiro que entrou na pilha vazia, `pop`: ela
   devolve todos no professor mais perto, o último que entrou primeiro, um a cada
-  0,12 s; devolvendo, ela não come. *Se vê*: a capivara da fase do Salles, menor,
-  e os blocos da pilha ao lado dela, como no poder dele de orientador, com o de
-  cima — o próximo a sair — aceso; os carimbos `push()` e `pop()`, e no `pop`
-  os blocos saem de cima para baixo, como Dúvidas.
+  0,5 s. Devolvendo, ela não come: cheia, são uns 4 s em que o aluno está sem ela
+  (até a revisão do equilíbrio, 7.8, era um a cada 0,12 s). *Se vê*: a capivara da
+  fase do Salles, menor, e os blocos da pilha ao lado dela, como no poder dele de
+  orientador, com o de cima — o próximo a sair — aceso; os carimbos `push()` e
+  `pop()`, e no `pop` os blocos saem de cima para baixo, como Dúvidas.
 - ***heap*** (defesa; o quinto). *Joga*: a cada 9 s (a primeira aos 6 s), se há
   tiros do professor a menos de 160 px, os sete mais perto do aluno viram uma
   *heap* de mínimo pela distância, e o mais perto sai primeiro: `extractMin()`
@@ -1258,9 +1262,11 @@ uma a cada duas.
   novo; o carimbo `301`.
 - **`transition`** (movimento). *Joga*: virar não freia — a meia-volta, de 135
   graus para mais (nas oito direções do fecho de Kleene), vira um impulso de
-  0,3 s, 1,6 vez mais rápido, no máximo um a cada 1 s. Parado mais de 0,12 s, a
-  direção de antes se esquece: começar a andar não é virar. Não soma com outro
-  impulso. *Se vê*: a curva do *ease-out* ao lado do aluno, com um ponto andando
+  0,3 s, 1,6 vez mais rápido, no máximo um a cada 1 s. Desde a revisão do
+  equilíbrio (7.8), só conta a de quem vinha andando há 0,25 s sem virar: o toque
+  curto, de acertar a mira ou passar numa brecha, não vira impulso. Parado mais de
+  0,12 s, o rumo de antes se esquece: começar a andar não é virar. Não soma com
+  outro impulso. *Se vê*: a curva do *ease-out* ao lado do aluno, com um ponto andando
   nela, e o carimbo `transition`.
 - **`Promise`** (tiro; o quinto). *Joga*: uma Dúvida em cada quatro (as do aluno
   e as dos outros poderes) é uma promessa: voa 0,12 s, para no ar, pendente,
