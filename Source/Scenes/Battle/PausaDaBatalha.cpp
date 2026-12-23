@@ -12,6 +12,7 @@
 
 #include "BarraDoVolume.h"
 #include "../PainelDeMenu.h"
+#include "../PainelDeOpcoes.h"
 #include "../Scene.h"
 #include "../TextoDeCena.h"
 #include "../../Actors/Actor.h"
@@ -38,14 +39,14 @@ namespace {
 PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const Painel::Jeito jeito, const SDL_FRect& campo,
                                const bool noSemestre)
     : mCena(cena), mFonte(fonte), mJeito(jeito) {
-    // No semestre, a prova nao se refaz: continuar, ou trancar o semestre.
+    // No semestre, a prova nao se refaz: continuar, mexer nas opcoes ou trancar o semestre.
     if (noSemestre) {
-        mOpcoes = {Pausa::Opcao::Continuar, Pausa::Opcao::Sair};
+        mOpcoes = {Pausa::Opcao::Continuar, Pausa::Opcao::Opcoes, Pausa::Opcao::Sair};
         mTextoDoSair = "Trancar o semestre";
     } else {
         mOpcoes.assign(std::begin(Pausa::kOpcoes), std::end(Pausa::kOpcoes));
     }
-    // O painel de sempre, com as tres opcoes: o rodape sai do painel, como o de toda tela (Painel.h).
+    // O painel de sempre, com as opcoes dele: o rodape sai do painel, como o de toda tela (Painel.h).
     mAberto = &PainelCom(0);
 
     // O numero da contagem, no meio do campo, sobre uma placa escura pequena.
@@ -151,10 +152,19 @@ void PausaDaBatalha::LerAsLinhas() {
     mFocoNoSub = std::clamp(mFocoNoSub, 0, static_cast<int>(mOpcoesDoSub.size()));
 }
 
-PausaDaBatalha::Pedido PausaDaBatalha::Processar(const Uint8* keyState, const bool escNovo) {
+PausaDaBatalha::Pedido PausaDaBatalha::Processar(const Uint8* keyState, const bool escNovo,
+                                                 const bool selectNovo) {
+    if (mNasOpcoes) {
+        if (mOpcoesDaMaquina->Processar(keyState) || escNovo) FecharAsOpcoes();
+        return Pedido::Nada;
+    }
     const LeitorDoMenu::Batidas b = mLeitor.Ler(keyState);
     if (escNovo) {
         Fechar();
+        return Pedido::Nada;
+    }
+    if (selectNovo) {
+        AbrirAsOpcoes();
         return Pedido::Nada;
     }
     if (mSubmenu >= 0) {
@@ -182,12 +192,38 @@ PausaDaBatalha::Pedido PausaDaBatalha::Processar(const Uint8* keyState, const bo
         case Pausa::Opcao::Continuar:
             Fechar();
             break;
+        case Pausa::Opcao::Opcoes:
+            AbrirAsOpcoes();
+            break;
         case Pausa::Opcao::Recomecar:
             return Pedido::Recomecar;
         case Pausa::Opcao::Sair:
             return Pedido::Sair;
     }
     return Pedido::Nada;
+}
+
+void PausaDaBatalha::AbrirAsOpcoes() {
+    if (!mMenu.aberto || mNasOpcoes) return;
+    if (!mOpcoesDaMaquina) {
+        mOpcoesDaMaquina = std::make_unique<PainelDeOpcoes>(mCena, mFonte, PainelDeOpcoes::Lugar::Pausa, kOrdem);
+    }
+    mNasOpcoes = true;
+    mAberto->Mostrar(false);
+    if (mSubAberto) mSubAberto->Mostrar(false);
+    mOpcoesDaMaquina->Mostrar(true);
+    Desenhar();
+    Tocar("toque.wav");
+}
+
+void PausaDaBatalha::FecharAsOpcoes() {
+    mNasOpcoes = false;
+    mOpcoesDaMaquina->Mostrar(false);
+    // De volta ao que estava aberto; o botao que fechou as opcoes nao escolhe nada nele.
+    mLeitor.Segurar();
+    (mSubAberto ? mSubAberto : mAberto)->Mostrar(true);
+    Desenhar();
+    Tocar("toque.wav");
 }
 
 void PausaDaBatalha::AbrirOSubmenu(const int linha) {
@@ -275,7 +311,7 @@ void PausaDaBatalha::Desenhar() {
     if (!mDesenho) return;
     mDesenho->Limpar();
     for (Actor* n : mNumerosDasBarras) n->GetComponent<DrawTextComponent>()->SetIsVisible(false);
-    if (!mMenu.aberto) return;
+    if (!mMenu.aberto || mNasOpcoes) return;
     const float meia = PainelDeMenu::MeiaLarguraDaSelecao();
 
     if (mSubmenu >= 0 && mSubAberto) {

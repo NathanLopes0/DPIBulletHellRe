@@ -259,9 +259,9 @@ namespace HudHostil {
         };
         /// O primeiro: a pausa da batalha, o cursor desce ate a opcao dele, e nas opcoes da camera so
         /// inverte os eixos.
-        constexpr std::array<PassoDoMenu, 10> kPrimeiroMenu = {{
-            {0.00f, 0, Clique::Nenhum}, {0.25f, 1, Clique::Nenhum}, {0.40f, 2, Clique::Nenhum},
-            {0.55f, kLinhaDoProfessor, Clique::Nenhum}, {0.80f, 0, Clique::AbrirAsOpcoes},
+        constexpr std::array<PassoDoMenu, 11> kPrimeiroMenu = {{
+            {0.00f, 0, Clique::Nenhum}, {0.25f, 1, Clique::Nenhum}, {0.35f, 2, Clique::Nenhum},
+            {0.45f, 3, Clique::Nenhum}, {0.55f, kLinhaDoProfessor, Clique::Nenhum}, {0.80f, 0, Clique::AbrirAsOpcoes},
             {1.15f, 0, Clique::Inverter}, {1.45f, 1, Clique::Nenhum}, {1.60f, 2, Clique::Nenhum},
             {1.75f, kLinhaDeVoltar, Clique::Nenhum}, {2.00f, kLinhaDeVoltar, Clique::Voltar},
         }};

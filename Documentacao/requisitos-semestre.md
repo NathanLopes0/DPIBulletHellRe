@@ -152,7 +152,7 @@ o andamento (D5, D7).
   com uma semente por prova (`Semestre::SementeDaProva`); o painel do fim dela só
   tem **Continuar**, que volta à tela do semestre — depois de uma aprovada,
   passando antes pela escolha do aprendizado (S4, `Game::SeguirNoSemestre`).
-- **Trancar**: na pausa da prova, as opções são **Continuar** e **Trancar o
+- **Trancar**: na pausa da prova, as linhas são **Continuar**, **Opções** e **Trancar o
   semestre** (recomeçar a fase seria a segunda chance que D5 não dá); na tela do
   semestre, o Botão 2 apertado duas vezes em 3 segundos. O semestre trancado
   acaba com as notas que tinha, e a prova do meio não conta.

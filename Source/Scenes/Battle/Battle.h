@@ -609,6 +609,8 @@ private:
 
     /// O ESC e borda, e nao estado: segurado, ele abriria e fecharia a pausa a cada quadro.
     Borda mBordaEsc{true};
+    /// O SELECT, que pausa direto nas opcoes.
+    Borda mBordaSelect{true};
 };
 
 #endif // DPIBULLETHELLRE_BATTLE_H.

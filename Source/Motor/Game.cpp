@@ -386,7 +386,7 @@ namespace {
     /// Para onde a ociosidade leva, conforme a tela em que ela acontece. None quer dizer "fica onde
     /// esta".
     /// De onde o SELECT abre as opcoes: das telas de menu, que se refazem iguais na volta. Nao da
-    /// batalha (o START e que pausa), nem do meio de uma escolha - a matricula sendo digitada, a
+    /// batalha (la ele abre as opcoes na propria pausa, PausaDaBatalha), nem do meio de uma escolha - a matricula sendo digitada, a
     /// personagem sendo montada, o orientador sendo votado -, que se perderia.
     bool SelectAbreAsOpcoes(const Scene::SceneType atual) {
         switch (atual) {

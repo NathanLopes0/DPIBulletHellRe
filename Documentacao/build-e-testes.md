@@ -63,7 +63,9 @@ compila o pacote do Windows e troca o que está na página
 [teste-semestre](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre),
 sem esperar os Testes. O pacote leva o que há em `Ferramentas/pacote-de-teste/`:
 o `Atualizar.bat` compara o `versao.txt` da pasta com o da página, baixa o zip e
-troca só os arquivos do jogo (o `Saves/` fica). O `Ferramentas/testes/atualizador.ps1`
+troca só os arquivos do jogo (o `Saves/` fica). O `versao.txt` traz também os
+tamanhos, e o atualizador mostra quanto a versão nova cresce em relação à
+instalada. O `Ferramentas/testes/atualizador.ps1`
 o testa num Windows, no mesmo workflow, antes de publicar.
 
 O Windows avisa "o Windows protegeu o computador" em todo programa sem
