@@ -63,6 +63,9 @@ private:
     void TocarAqui();
     void AtualizarToque(float deltaTime);
     void Escolher();
+    /// Para a selecao de fases - ou, no dia em que a luta abriu o Modo Semestre, para a tela de
+    /// dificuldade, que o mostra aparecendo (Game::SemestreParaRevelar).
+    void VoltarASelecao();
 
     Scene& mCena;
     Game& mJogo;

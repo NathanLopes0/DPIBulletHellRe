@@ -27,6 +27,8 @@ public:
     /// O foco (0 a 1) e o pulso da moldura (0 a 1).
     void SetFoco(const float foco, const float pulso) { mFoco = foco; mPulso = pulso; }
     void SetCores(const Cores parado, const Cores emFoco) { mParado = parado; mEmFoco = emFoco; }
+    /// A caixa de outro tamanho: a janela que se abre (Interface/SemestreAparece.h).
+    void SetTamanho(const int largura, const int altura) { mLargura = largura; mAltura = altura; }
     /// Aceso: a caixa clareia inteira, no pisca de quem foi escolhido (Interface/Confirmacao.h).
     void SetClarao(const bool aceso) { mClarao = aceso; }
     /// Sem a mira: para os cartoes que ficam encostados.

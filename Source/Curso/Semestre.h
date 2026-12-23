@@ -27,6 +27,13 @@ namespace Semestre {
     /// Na dupla (S11), basta um dos dois: quem ja abriu o modo o mostra a um amigo.
     bool Liberado(const Materias::Lista& materias, const std::vector<const Progresso*>& daDupla);
 
+    /// A atividade de quem ja viu o modo aparecer (Interface/SemestreAparece.h): vai para a ficha, como a
+    /// da materia secreta (Materias::ChaveDaRevelacao).
+    constexpr const char* kChaveDaRevelacao = "revelado@semestre";
+    /// Se este aluno abriu o modo e ainda nao o viu aparecer. So conta quem abriu por conta propria: o
+    /// amigo da dupla tem a revelacao dele no dia em que passar.
+    bool FaltaRevelar(const Materias::Lista& materias, const Progresso& progresso);
+
     /// O cursor da tela de dificuldade: um dos dois niveis, lado a lado, ou o semestre, na faixa
     /// embaixo deles.
     struct Cursor {

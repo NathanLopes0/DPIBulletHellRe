@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "EntradaEmFila.h"
+#include "RevelacaoDoSemestre.h"
 #include "Scene.h"
 #include "../Curso/Semestre.h"
 #include "../Interface/Confirmacao.h"
@@ -34,6 +35,7 @@ class DrawTrilhaDoSemestreComponent;
 /// dificuldade dele - e a faixa a mostra, com as seis provas em miniatura acendendo uma a uma. A
 /// escolha em foco cresce, acende a figura dela e ganha a mira (Interface/Destaque.h). Confirmada, ela
 /// pisca antes de a tela trocar (Interface/Confirmacao.h), e quem aperta de novo pula o pisca.
+/// No dia em que o modo abre, a tela o mostra aparecendo antes de deixar escolher (RevelacaoDoSemestre).
 class EscolhaDaDificuldade : public Scene {
 public:
     explicit EscolhaDaDificuldade(Game* game);
@@ -54,6 +56,8 @@ private:
 
     void CriarCartaoDoNivel(int k, float x, float y);
     void CriarFaixaDoSemestre(float x, float y);
+    /// Fim da revelacao do modo: vai para as fichas, e a tela passa a ser a de sempre, com o cursor na faixa.
+    void TerminarARevelacao();
 
     /// Se a escolha 'k' (os niveis, e depois deles a faixa do semestre) esta com o cursor.
     [[nodiscard]] bool ComOCursor(int k) const;
@@ -92,9 +96,16 @@ private:
     /// O numero de cada prova da trilha, e se ele esta escrito aceso.
     std::vector<DrawTextComponent*> mNumeros;
     std::vector<bool> mNumerosAcesos;
+    /// O titulo e a frase da faixa, e as pecas da novidade (o selo e as faiscas).
+    std::vector<DrawTextComponent*> mTextosDaFaixa;
+    std::vector<Actor*> mNovidade;
     DrawCaixaComponent* mVeu = nullptr;
     /// Em volta da faixa, enquanto o modo e novidade para o aluno.
     DrawFaiscasComponent* mFaiscas = nullptr;
+    /// O modo aparecendo, so na primeira vez (Game::SemestreParaRevelar); nulo depois.
+    std::unique_ptr<RevelacaoDoSemestre> mRevelacao;
+    /// O que os botoes fazem, no pe da tela: escondido na revelacao.
+    DrawTextComponent* mRodape = nullptr;
 
     /// As bordas, para uma acao por toque. Comecam em true: o botao 1 que confirmou a matricula nao
     /// confirma a dificuldade junto.
