@@ -60,12 +60,14 @@ namespace Semestre {
     };
 
     /// Uma etapa do semestre: de que grupo sai a materia, em que nivel ela e jogada, com que
-    /// agravante (0: a prova de sempre) e com quantas fases a mais do professor (0: as de sempre).
+    /// agravante (0: a prova de sempre), com quantas fases a mais do professor (0: as de sempre) e com que
+    /// aperto (0: nenhum; Ajuste::Apertada).
     struct Etapa {
         std::string grupo;
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
         int agravante = 0;
         int fasesExtras = 0;
+        int aperto = 0;
     };
 
     /// Assets/semestre.json lido.
@@ -93,6 +95,7 @@ namespace Semestre {
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
         int agravante = 0;
         int fasesExtras = 0;
+        int aperto = 0;
     };
 
     /// As provas do semestre da semente 'semente', uma por etapa: a materia sorteada do grupo da

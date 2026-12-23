@@ -1,5 +1,5 @@
 //
-// O overflow (o combo de Ponto Extra, S12) valendo na luta: o professor solta muito mais estrelas - cada
+// O overflow (o combo de Ponto Extra, S12) valendo na luta: o professor solta o triplo de estrelas - cada
 // acerto conta por tres -, e a que nao cabe no bolso transborda numa onda curta.
 //
 

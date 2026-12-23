@@ -33,6 +33,13 @@ namespace Aprendizados::Estrelas {
         explicit Conta(std::uint32_t semente);
         /// Mais 'acertos' na conta. Devolve quantas estrelas fecharam agora.
         int Somar(float acertos);
+        /// O aluno gastou um Ponto Extra: enquanto dura a sobrecarga dele (PontoExtra::kSobrecarga), os
+        /// acertos no professor nao contam para a proxima estrela - como fora do semestre, em que o aluno nem
+        /// atira. Sem isso, as Duvidas que o proprio gasto solta (a mochila, o leque da sobrecarga de operador)
+        /// pagavam o gasto seguinte, sem fim.
+        void Gastou();
+        void Andar(float deltaTime);
+        [[nodiscard]] bool Contando() const { return mSobrecarga <= 0.0f; }
         /// Quanto da proxima ja foi, de 0 a 1.
         [[nodiscard]] float Fracao() const { return mSoma / mFaltam; }
 
@@ -41,5 +48,6 @@ namespace Aprendizados::Estrelas {
         Variacao::Sorteio mSorteio;
         float mSoma = 0.0f;
         float mFaltam;
+        float mSobrecarga = 0.0f;
     };
 }

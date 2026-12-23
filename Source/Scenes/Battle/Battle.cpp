@@ -146,10 +146,13 @@ void Battle::Load() {
         }
         int degrau = Ajuste::DaDupla(degraus);
         if (!mCondicao.Ligada(Experimento::Mecanica::Ajuste)) degrau = 0;
-        // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo.
+        // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo: nunca alivia, e nas
+        // ultimas provas aperta.
         if (semestre) degrau = 0;
         if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
         mAjuste = Ajuste::Do(degrau);
+        const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
+        if (andamento && andamento->Atual() && degrau == 0) mAjuste = Ajuste::Apertada(andamento->Atual()->aperto);
         mConta.DefinirAlivio(mAjuste.perda);
         if (mAjuste.nivel > 0) {
             SDL_Log("BATALHA: ajuste de dificuldade no degrau %d (velocidade x%.2f, perda x%.2f)", mAjuste.nivel,

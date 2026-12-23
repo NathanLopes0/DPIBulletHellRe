@@ -117,7 +117,7 @@ TEST_CASE("Estrelas: a conta fecha uma estrela a cada tantos acertos, e o acerto
         CHECK(estrelas >= 2000 / kMais);
         // A mesma semente, a mesma conta.
         CHECK(cairam(E::Conta(semente), 1.0f, 1000) == cairam(E::Conta(semente), 1.0f, 1000));
-        // Com o overflow, tres vezes mais estrelas para os mesmos acertos.
+        // Com o overflow, o triplo de estrelas para os mesmos acertos.
         const int normal = cairam(E::Conta(semente), 1.0f, 8000);
         const int comCombo = cairam(E::Conta(semente), Aprendizados::Overflow::kVezes, 8000);
         CHECK(static_cast<float>(comCombo) ==
@@ -147,13 +147,13 @@ TEST_CASE("Estrelas: a INF 213, a INF 321 e a INF 425 - o realloc, o getItem e a
     CHECK(L::Ler(9, 1, 6) == 6);
     CHECK(L::Ler(-2, 1, 3) == 1);
 
-    // O primeiro gasto volta, e depois um a cada tres.
+    // O primeiro gasto volta, e depois um a cada quatro.
     namespace B = Aprendizados::Bootstrap;
     std::vector<int> voltam;
     for (int n = 0; n < 8; ++n) {
         if (B::Volta(n)) voltam.push_back(n);
     }
-    CHECK(voltam == std::vector<int>{0, 3, 6});
+    CHECK(voltam == std::vector<int>{0, 4});
     CHECK_FALSE(B::Volta(-3));
 }
 
@@ -246,10 +246,32 @@ TEST_CASE("Estrelas: a INF 110, a INF 310 e a INF 420 - o acumulador, o produtor
 
     namespace R = Aprendizados::Reforco;
     CHECK(R::Recompensa(0) == 0);
-    CHECK(R::Recompensa(20) == 20);
+    CHECK(R::Recompensa(21) == 10);
     CHECK(R::Recompensa(500) == R::kTeto);
-    // Sozinha, ela nunca paga uma estrela inteira: gastar nao se sustenta sem acertar o professor.
-    CHECK(R::kTeto < PontoExtra::kAcertosParaCair - PontoExtra::kFolgaDaQueda);
+}
+
+TEST_CASE("Estrelas: um gasto nao paga o seguinte - a sobrecarga nao conta, e a recompensa e a reposicao sao pouco") {
+    // Enquanto dura a sobrecarga do gasto, os acertos no professor nao contam.
+    E::Conta conta(1u);
+    CHECK(conta.Contando());
+    conta.Gastou();
+    CHECK_FALSE(conta.Contando());
+    conta.Andar(PontoExtra::kSobrecarga - 0.01f);
+    CHECK_FALSE(conta.Contando());
+    // Outro gasto no meio dela recomeca a espera.
+    conta.Gastou();
+    conta.Andar(PontoExtra::kSobrecarga - 0.01f);
+    CHECK_FALSE(conta.Contando());
+    conta.Andar(0.02f);
+    CHECK(conta.Contando());
+    conta.Andar(1.0f);
+    CHECK(conta.Contando());
+    // O que os poderes devolvem de cada gasto, juntos: pouco mais de meia estrela, na conta mais curta. O resto
+    // tem de sair do professor, acerto a acerto.
+    const float recompensa = static_cast<float>(Aprendizados::Reforco::kTeto) /
+                             static_cast<float>(PontoExtra::kAcertosParaCair - PontoExtra::kFolgaDaQueda);
+    const float reposicao = 1.0f / static_cast<float>(Aprendizados::Bootstrap::kACada);
+    CHECK(recompensa + reposicao < 0.6f);
 }
 
 TEST_CASE("Estrelas: a INF 221 - as etapas da entrega, e a estrela nasce dentro do campo") {

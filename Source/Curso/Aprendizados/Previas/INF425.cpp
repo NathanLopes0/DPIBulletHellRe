@@ -203,11 +203,11 @@ namespace Aprendizados {
             ForaDaOnda(q, CampoCheio(), kX, kY, raio);
             if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
             // A urna: a sorteada sai, e e devolvida.
-            Retangulo(q, Marca::Efeito, kX - 0.13f, kY + 0.09f, kX + 0.13f, kY + 0.21f);
-            for (int k = 0; k < 3; ++k) {
-                const float bx = kX - 0.08f + 0.08f * static_cast<float>(k);
+            Retangulo(q, Marca::Efeito, kX - 0.16f, kY + 0.09f, kX + 0.16f, kY + 0.21f);
+            for (int k = 0; k < Bootstrap::kACada; ++k) {
+                const float bx = kX + 0.075f * (static_cast<float>(k) - 0.5f * static_cast<float>(Bootstrap::kACada - 1));
                 constexpr float kBy = kY + 0.15f;
-                if (k < 2 || t < kGasta) {
+                if (k < Bootstrap::kACada - 1 || t < kGasta) {
                     q.pontos.push_back({Marca::Estrela, bx, kBy});
                     continue;
                 }

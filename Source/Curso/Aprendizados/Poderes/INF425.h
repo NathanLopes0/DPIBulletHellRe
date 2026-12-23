@@ -164,7 +164,7 @@ namespace Aprendizados {
     // ---- O bootstrap (INF 425): a amostragem com reposicao - o Ponto Extra gasto volta ----
     namespace Bootstrap {
         /// O primeiro gasto da prova volta para o bolso, e depois um a cada tantos.
-        constexpr int kACada = 3;
+        constexpr int kACada = 4;
         /// Se o gasto 'n' da prova (0, 1, 2...) volta.
         bool Volta(int n);
     }

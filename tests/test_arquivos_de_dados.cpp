@@ -223,13 +223,15 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CAPTURE(k);
             CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
         }
-        // ...e os projeteis e as fases a mais, da terceira em diante (D4).
+        // ...os projeteis e as fases a mais, da terceira em diante (D4), e o aperto, da quinta (D17).
         constexpr std::array<int, 8> kAgravantes{0, 0, 1, 1, 2, 2, 3, 3};
         constexpr std::array<int, 8> kFasesExtras{0, 0, 1, 1, 1, 2, 2, 2};
+        constexpr std::array<int, 8> kApertos{0, 0, 0, 0, 1, 2, 2, 3};
         for (std::size_t k = 0; k < plano.size(); ++k) {
             CAPTURE(k);
             CHECK(plano[k].agravante == kAgravantes[k]);
             CHECK(plano[k].fasesExtras == kFasesExtras[k]);
+            CHECK(plano[k].aperto == kApertos[k]);
             // Toda prova com agravante cai numa materia que tem o dela.
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);

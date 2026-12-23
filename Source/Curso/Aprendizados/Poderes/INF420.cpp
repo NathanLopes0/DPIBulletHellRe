@@ -108,5 +108,5 @@ namespace Aprendizados {
 
     // ---- O aprendizado por reforco ----
 
-    int Reforco::Recompensa(const int tiros) { return std::clamp(tiros, 0, kTeto); }
+    int Reforco::Recompensa(const int tiros) { return std::clamp(tiros / kTiros, 0, kTeto); }
 }

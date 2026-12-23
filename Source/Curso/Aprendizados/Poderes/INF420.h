@@ -120,8 +120,10 @@ namespace Aprendizados {
 
     // ---- O aprendizado por reforco (INF 420): gastar o Ponto Extra na hora certa traz a proxima estrela ----
     namespace Reforco {
-        /// A recompensa da acao: um acerto a mais na conta da estrela por tiro do professor em campo, ate kTeto.
-        constexpr int kTeto = 32;
+        /// A recompensa da acao: um acerto a mais na conta da estrela a cada kTiros tiros do professor em campo,
+        /// ate kTeto.
+        constexpr int kTiros = 2;
+        constexpr int kTeto = 20;
         int Recompensa(int tiros);
         /// O "+r" sobe do aluno por tanto tempo (s).
         constexpr float kMostra = 0.9f;

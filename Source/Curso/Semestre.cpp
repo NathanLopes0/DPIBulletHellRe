@@ -14,6 +14,7 @@
 #include "Aprendizados/Combos.h"
 #include "Aprendizados/Estrelas.h"
 #include "../Motor/JsonDeDados.h"
+#include "../Regras/Ajuste.h"
 #include "../Regras/Variacao.h"
 
 namespace Semestre {
@@ -149,6 +150,7 @@ namespace {
             }
             e.agravante = LerQuantos(j, "agravante", kMaiorAgravante, aEtapa, r.problemas);
             e.fasesExtras = LerQuantos(j, "fasesExtras", kMaximoDeFasesExtras, aEtapa, r.problemas);
+            e.aperto = LerQuantos(j, "aperto", Ajuste::kMaiorAperto, aEtapa, r.problemas);
             r.etapas.push_back(std::move(e));
         }
     }
@@ -232,7 +234,7 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
     std::vector<Prova> provas;
     for (size_t k = 0; k < regras.etapas.size(); ++k) {
         const Etapa& e = regras.etapas[k];
-        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras});
+        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras, e.aperto});
     }
     return provas;
 }

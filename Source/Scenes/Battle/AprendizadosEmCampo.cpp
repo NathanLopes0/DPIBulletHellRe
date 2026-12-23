@@ -117,6 +117,7 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
     // So na luta valendo: a batalha nao avisa sem pausa no carregamento nem no fim.
     if (emPausa) return;
     mCampo->Andar(deltaTime);
+    if (mCampo->estrelas) mCampo->estrelas->Andar(deltaTime);
     SoltarAsEstrelas();
     for (size_t k = 0; k < mPoderes.size(); ++k) {
         const auto& poder = mPoderes[k];
@@ -175,7 +176,7 @@ void AprendizadosEmCampo::AoAcertarOProfessor(Battle& /*b*/, const Actor* quemAt
         conta += mPoderes[k]->AMaisPorAcerto(*mCampo);
         Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoAcertarOProfessor(*mCampo); });
     }
-    mCampo->ContarAcertos(conta);
+    if (mCampo->estrelas && mCampo->estrelas->Contando()) mCampo->ContarAcertos(conta);
 }
 
 void AprendizadosEmCampo::AoPegarPontoExtra(Battle& /*b*/, const Player& aluno, const bool coube) {
@@ -190,6 +191,7 @@ void AprendizadosEmCampo::AoUsarPontoExtra(Battle& /*b*/, const Player& aluno) {
     for (size_t k = 0; k < mPoderes.size(); ++k) {
         Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoGastarPontoExtra(*mCampo); });
     }
+    if (mCampo->estrelas) mCampo->estrelas->Gastou();
 }
 
 void AprendizadosEmCampo::SoltarAsEstrelas() {

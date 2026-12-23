@@ -27,18 +27,20 @@
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
   // materia que nao tem o dela vale so pelo nivel. "fasesExtras": quantas fases o professor ganha
   // depois da terceira, de 0 (o padrao) a 2, de Assets/Attacks/<professor>/fases-semestre.json; quem
-  // nao tem o arquivo joga as de sempre. As etapas seguidas do mesmo grupo sorteiam materias
-  // diferentes e as jogam na ordem do grupo: na terceira caem so as quatro ultimas das faceis, que sao
-  // as que tem agravante e fase extra. So a primeira e no Normal; da segunda em diante, tudo no
-  // Dificil (D3, D4), e de uma etapa para a outra so uma coisa piora: o grupo, o agravante ou a fase.
+  // nao tem o arquivo joga as de sempre. "aperto": de 0 (o padrao) a 3 - cada grau poe 5% na rapidez dos
+  // tiros do professor e 15% no que um acerto tira da nota (Ajuste::Apertada): quem chega ali tem o caderno
+  // cheio, e a prova acompanha. As etapas seguidas do mesmo grupo sorteiam materias diferentes e as jogam na
+  // ordem do grupo: na terceira caem so as quatro ultimas das faceis, que sao as que tem agravante e fase
+  // extra. So a primeira e no Normal; da segunda em diante, tudo no Dificil (D3, D4), e a cada etapa a prova
+  // piora em alguma coisa: o grupo, o agravante, as fases ou o aperto.
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis",    "nivel": "dificil" },
     { "grupo": "faceis",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
     { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
-    { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1 },
-    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2 },
-    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2 },
-    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2 }
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 1 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2 },
+    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3 }
   ]
 }

@@ -41,6 +41,20 @@ TEST_CASE("ajuste: o que cada degrau muda") {
     CHECK(Do(-1).nivel == 0);
 }
 
+TEST_CASE("ajuste: o aperto das ultimas provas do semestre e o contrario dele") {
+    CHECK(Apertada(0).velocidade == doctest::Approx(1.0f));
+    CHECK(Apertada(0).perda == doctest::Approx(1.0f));
+    CHECK(Apertada(1).velocidade == doctest::Approx(1.05f));
+    CHECK(Apertada(1).perda == doctest::Approx(1.15f));
+    CHECK(Apertada(3).velocidade == doctest::Approx(1.15f));
+    CHECK(Apertada(3).perda == doctest::Approx(1.45f));
+    // Fora da faixa, o mais perto dela.
+    CHECK(Apertada(9).perda == doctest::Approx(Apertada(kMaiorAperto).perda));
+    CHECK(Apertada(-1).velocidade == doctest::Approx(1.0f));
+    // O registro das tentativas guarda o degrau do ajuste, e o aperto nao e um.
+    CHECK(Apertada(3).nivel == 0);
+}
+
 TEST_CASE("ajuste: a conta da nota perde menos com o alivio") {
     Nota::Conta sem(80.0f);
     Nota::Conta com(80.0f);

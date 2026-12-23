@@ -212,7 +212,7 @@ namespace Aprendizados {
              "A cada 12 s, por 2,5 s. O tiro falso passa por você sem acertar."},
             {Id::Reforco, "reforco", "INF420", "aprendizado por reforço", "reforço", Tipo::PontoExtra,
              "Gastar o Ponto Extra na hora certa é recompensado: a próxima estrela vem mais cedo.",
-             "Cada tiro do professor em campo, quando você gasta, conta como um acerto, até 32."},
+             "Cada dois tiros do professor em campo, quando você gasta, contam como um acerto, até 20."},
             {Id::Regressao, "regressao", "INF425", "regressão", "regressão", Tipo::Tiro,
              "Suas Dúvidas treinam o modelo: quanto mais acertam, mais delas miram onde o professor vai estar.",
              "Começa com uma em cada quatro; a cada 5 acertos melhora, até todas. Três erros seguidos, e ele "
@@ -233,7 +233,7 @@ namespace Aprendizados {
              "depois."},
             {Id::Bootstrap, "bootstrap", "INF425", "bootstrap", "bootstrap", Tipo::PontoExtra,
              "Amostragem com reposição: o Ponto Extra gasto volta para o bolso.",
-             "O primeiro de cada prova, e depois um a cada três."},
+             "O primeiro de cada prova, e depois um a cada quatro."},
             {Id::Observer, "observer", "INF221", "observer", "observer", Tipo::Tiro,
              "A cada 15 acertos, um olho se inscreve no professor; quando ele muda de direção, cada olho atira.",
              "Até três olhos, onde você estava. Virar mais de 60 graus é mudar; no máximo um notify() a cada 0,4 s."},
@@ -292,7 +292,7 @@ namespace Aprendizados {
              "Três de campo: a cada 12 s, o professor para por 1 s, e eles agem juntos.",
              "A vez de cada poder de campo fica 50% mais longa."},
             {Id::Overflow, "overflow", "", "overflow", "overflow", Tipo::PontoExtra,
-             "Três de Ponto Extra: o professor solta estrelas três vezes mais rápido.",
+             "Três de Ponto Extra: o professor solta o triplo de estrelas.",
              "A que não cabe no bolso transborda: em vez de se perder, apaga os tiros a até 260 px de você."},
         };
         return catalogo;

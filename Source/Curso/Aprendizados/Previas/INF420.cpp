@@ -341,11 +341,11 @@ namespace Aprendizados {
             Retangulo(q, Marca::Efeito, kBx - 0.025f, kPe - kAlto, kBx + 0.025f, kPe);
             const float conta = t < kGasta ? 0.2f : t < kFecha ? 0.2f + 0.8f * Fase(t, kGasta + 0.2f, kFecha) : 0.0f;
             for (float y = 0.0f; y < kAlto * conta; y += 0.028f) Tracar(q, Marca::Estrela, kBx - 0.025f, kPe - y, kBx + 0.025f, kPe - y);
-            if (t >= kGasta && t < kFecha) q.rotulos.push_back({"r = +" + std::to_string(CampoCheio().size()), kBx - 0.13f, kPe - kAlto});
+            if (t >= kGasta && t < kFecha) q.rotulos.push_back({"r = +" + std::to_string(Reforco::Recompensa(static_cast<int>(CampoCheio().size()))), kBx - 0.13f, kPe - kAlto});
             // Encheu: a estrela cai.
             if (t >= kFecha) q.pontos.push_back({Marca::Estrela, 0.5f + (kX - 0.5f) * Fase(t, kFecha, 3.0f), 0.17f + (kY - 0.17f) * Fase(t, kFecha, 3.0f)});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kGasta ? "gaste com o campo cheio de tiros" : "cada um adianta a próxima estrela";
+            q.legenda = t < kGasta ? "gaste com o campo cheio de tiros" : "eles adiantam a próxima estrela";
             return q;
         }
     }

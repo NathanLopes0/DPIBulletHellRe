@@ -1,6 +1,6 @@
 //
 // O aprendizado por reforco (INF 420, o Julio) valendo na luta: gastar o Ponto Extra e a acao, e os tiros em
-// campo naquela hora sao a recompensa - cada um conta como um acerto na conta da proxima estrela.
+// campo naquela hora sao a recompensa - cada dois contam como um acerto na conta da proxima estrela.
 //
 
 #include "Campo.h"
