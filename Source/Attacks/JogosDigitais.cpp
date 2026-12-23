@@ -240,6 +240,10 @@ namespace HudHostil {
         }
     }
 
+    bool CabeOutraParede(const float yDaMaisAlta, const float yOndeNasce, const float entreParedes, const float velocidade) {
+        return yDaMaisAlta - yOndeNasce >= kFolgaEntreAsParedes * entreParedes * velocidade;
+    }
+
     bool CameraAnda(const Camera c) {
         return c == Camera::Livre || c == Camera::Invertida || c == Camera::Suave;
     }
