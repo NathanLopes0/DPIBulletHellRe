@@ -150,15 +150,15 @@ PORTAS = {
     'Source/Aluno/Progresso.cpp': 'so RegistrarSemestre, que o Game chama no fim do semestre',
     'Source/Aluno/Ficha.cpp': 'le e grava o recorde do semestre (versao 13), so quando ha',
     'Source/Aluno/Ranking.h': 'declara o ranking de semestres',
-    'Source/Aluno/Ranking.cpp': 'o ranking de semestres: so a TelaDeRanking (com o pedido do semestre) e a'
-                                ' Atracao o leem',
+    'Source/Aluno/Ranking.cpp': 'o ranking de semestres: so a TelaDeRanking e a Atracao o leem,'
+                                ' das fichas',
     'Source/Pesquisa/Tentativas.h': 'as colunas do semestre (formato 7): vazias com etapa 0',
     'Source/Pesquisa/Tentativas.cpp': 'as colunas do semestre, so com etapa; a linha do semestre fica fora'
                                       ' da vez e do resumo',
     'Source/Scenes/Battle/RegistroDaTentativa.cpp': 'le o andamento so com EmSemestre()',
-    'Source/Scenes/TelaDeRanking.h': 'declara a lista de semestres',
-    'Source/Scenes/TelaDeRanking.cpp': 'a lista de semestres so com PedidoDeRanking::semestre, que so a'
-                                       ' TelaDoSemestre pede',
+    'Source/Scenes/TelaDeRanking.h': 'declara as listas de semestres',
+    'Source/Scenes/TelaDeRanking.cpp': 'as listas de semestres saem das fichas; Semestre::Liberado so decide'
+                                       ' se as abas aparecem. Fora da luta',
     'Source/Scenes/Atracao.h': 'declara o cartaz dos semestres',
     'Source/Scenes/Atracao.cpp': 'o cartaz dos semestres sai das fichas; nao chama o semestre',
 }

@@ -8,6 +8,7 @@
 #include "FundoDeCena.h"
 
 #include <SDL_scancode.h>
+#include <algorithm>
 #include <iomanip>
 #include <sstream>
 
@@ -17,6 +18,7 @@
 #include "../Motor/Font.h"
 #include "../Motor/Game.h"
 #include "../Curso/MateriasArquivo.h"
+#include "../Curso/Semestre.h"
 #include "../Regras/Nota.h"
 #include "../Aluno/Ranking.h"
 #include "../Aluno/Matricula.h"
@@ -56,11 +58,15 @@ namespace {
     /// " e ", e nao " + ".
     const std::string kEntreOsDois = " e ";
 
-    /// As abas das quatro listas, logo abaixo do titulo. Em fracao da largura, para caberem na tela
+    /// As abas das listas, logo abaixo do titulo. Em fracao da largura, para caberem na tela
     /// do gabinete, que e mais estreita que a do computador.
     constexpr float kAlturaDasAbas = 0.185f;
     constexpr float kEntreAbas = 0.21f;
     constexpr float kLarguraDaAba = 0.19f;
+    /// Com as seis, mais juntas e com a letra menor.
+    constexpr size_t kAbasLargas = 4;
+    constexpr float kEntreAbasJuntas = 0.158f;
+    constexpr float kLarguraDaAbaJunta = 0.15f;
     constexpr int kAlturaDaAba = 40;
 
     /// A aba aberta tem a moldura e o nome em dourado, como a linha escolhida
@@ -111,23 +117,26 @@ void TelaDeRanking::Load() {
 
     mTituloAtor    = Texto(" ", largura / 2.0f, altura * 0.11f, 44, 900);
 
-    // As abas: as quatro listas das materias, ou as duas dos semestres.
+    // As abas: as listas das notas, as dos semestres, ou as duas.
+    mListas = Ranking::Abas(!mPedido.semestre, ComSemestres());
     std::vector<std::string> nomes{"Sozinho", "Em dupla"};
     if (!mPedido.semestre) {
         nomes.clear();
-        for (const Ranking::Lista& lista : Ranking::kListas) nomes.push_back(Ranking::NomeDaLista(lista));
+        for (const Ranking::Lista& lista : mListas) nomes.push_back(Ranking::NomeDaLista(lista));
     }
+    const bool juntas = nomes.size() > kAbasLargas;
+    const float larguraDaAba = largura * (juntas ? kLarguraDaAbaJunta : kLarguraDaAba);
     for (size_t i = 0; i < nomes.size(); ++i) {
         const float x = largura / 2.0f + (static_cast<float>(i) - static_cast<float>(nomes.size() - 1) / 2.0f)
-                                         * largura * kEntreAbas;
+                                         * largura * (juntas ? kEntreAbasJuntas : kEntreAbas);
         auto aba = std::make_unique<Actor>(this);
         aba->SetPosition(Vector2(x, altura * kAlturaDasAbas));
-        mAbas.push_back(aba->AddComponent<DrawCaixaComponent>(static_cast<int>(largura * kLarguraDaAba),
+        mAbas.push_back(aba->AddComponent<DrawCaixaComponent>(static_cast<int>(larguraDaAba),
                                                               kAlturaDaAba, kMolduraApagada, kFundoApagado,
                                                               2, 100));
         AddActor(std::move(aba));
-        const auto larguraDoNome = static_cast<int>(largura * kLarguraDaAba) - 16;
-        mNomesDasAbas.push_back(Texto(nomes[i], x, altura * kAlturaDasAbas, 22, larguraDoNome)
+        const auto larguraDoNome = static_cast<int>(larguraDaAba) - (juntas ? 8 : 16);
+        mNomesDasAbas.push_back(Texto(nomes[i], x, altura * kAlturaDasAbas, juntas ? 19 : 22, larguraDoNome)
                                     ->GetComponent<DrawTextComponent>());
     }
 
@@ -139,7 +148,7 @@ void TelaDeRanking::Load() {
 
     // Comeca na lista da partida.
     const bool emDupla = mGame->QuantosJogadores() > 1;
-    mLista = mPedido.semestre ? (emDupla ? kSemestresEmDupla : 0)
+    mLista = mPedido.semestre ? (emDupla ? 1 : 0)
                               : Ranking::IndiceDaLista(emDupla ? Progresso::Modo::Dupla : Progresso::Modo::Solo,
                                                        mGame->NivelDeDificuldade());
 
@@ -161,6 +170,17 @@ void TelaDeRanking::Load() {
     Redesenhar();
 }
 
+bool TelaDeRanking::ComSemestres() const {
+    if (mPedido.semestre) return true;
+    if (!mPedido.geral) return false;   // o de uma materia so tem as notas dela
+    if (mGame->SemestreLiberado()) return true;
+    const Materias::Lista& materias = Materias::Carregadas();
+    return std::any_of(mFichas.begin(), mFichas.end(), [&](const Exportacao::FichaDeAluno& f) {
+        return Semestre::Liberado(materias, f.progresso) || f.progresso.MelhorSemestre() ||
+               f.progresso.MelhorSemestre(Progresso::Modo::Dupla);
+    });
+}
+
 Actor* TelaDeRanking::Texto(const std::string& conteudo, const float x, const float y,
                             const int tamanho, const int larguraMaxima, const bool aEsquerda) {
     // Uma coluna alinhada a esquerda e desenhada a partir do x dado, e nao centrada nele.
@@ -180,7 +200,7 @@ void TelaDeRanking::AcenderAAba() {
 void TelaDeRanking::Redesenhar() {
 
     AcenderAAba();
-    if (mPedido.semestre) {
+    if (ListaAtual().semestre) {
         RedesenharSemestres();
         return;
     }
@@ -439,8 +459,7 @@ void TelaDeRanking::OnProcessInput(const Uint8* keyState) {
     if (paraDireita || alternou) passo += 1;
 
     if (passo != 0) {
-        mLista = mPedido.semestre ? (mLista + kListasDeSemestres + passo) % kListasDeSemestres
-                                  : Ranking::MoverLista(mLista, passo);
+        mLista = Ranking::MoverLista(mLista, passo, static_cast<int>(mListas.size()));
 
         // As fichas nao sao relidas: a lista muda, a turma nao.
         Redesenhar();

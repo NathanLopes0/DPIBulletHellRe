@@ -21,7 +21,8 @@ class Font;
 class Actor;
 
 /// As maiores notas, uma materia por vez, em quatro listas: Normal, Dificil, Normal em dupla e
-/// Dificil em dupla (Ranking::kListas). Os melhores semestres sao duas: sozinho e em dupla.
+/// Dificil em dupla (Ranking::kListas). A do curso tem mais duas, as dos melhores semestres, sozinho e
+/// em dupla, se alguem ja liberou o Modo Semestre; aberta do fim de um semestre, so estas (Ranking::Abas).
 class TelaDeRanking : public Scene {
 public:
     explicit TelaDeRanking(Game* game);
@@ -46,14 +47,11 @@ private:
     /// (o visitante) nao tem avatar.
     void Avatar(const std::string& matricula, const Vector2& onde);
 
-    /// A lista em exibicao (Ranking::kListas); a dos semestres so diz se e a de dupla.
-    [[nodiscard]] const Ranking::Lista& ListaAtual() const { return Ranking::kListas[mLista]; }
-    [[nodiscard]] bool EmDupla() const {
-        return mPedido.semestre ? mLista == kSemestresEmDupla : ListaAtual().modo == Progresso::Modo::Dupla;
-    }
-    /// As duas listas de semestres: a de solo e a 0.
-    static constexpr int kSemestresEmDupla = 1;
-    static constexpr int kListasDeSemestres = 2;
+    /// A lista em exibicao.
+    [[nodiscard]] const Ranking::Lista& ListaAtual() const { return mListas[static_cast<size_t>(mLista)]; }
+    [[nodiscard]] bool EmDupla() const { return ListaAtual().modo == Progresso::Modo::Dupla; }
+    /// Se as listas dos semestres entram: o modo e segredo ate alguem da turma, ou em jogo, o liberar.
+    [[nodiscard]] bool ComSemestres() const;
 
     std::unique_ptr<Font> mFonte;
 
@@ -69,7 +67,8 @@ private:
     /// O que mostrar e para onde voltar, posto por quem pediu a tela.
     Game::PedidoDeRanking mPedido{};
 
-    /// Qual das listas esta aberta: o indice em Ranking::kListas, ou o da lista de semestres.
+    /// As listas desta tela (Ranking::Abas), e o indice da que esta aberta.
+    std::vector<Ranking::Lista> mListas;
     int mLista = 0;
 
     /// As abas, na ordem das listas: a moldura e o nome de cada uma.
