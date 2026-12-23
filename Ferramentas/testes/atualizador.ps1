@@ -60,7 +60,7 @@ try {
         cmd /c '""%DPI_BAT%" -De "%DPI_DE%" <nul"' | Tee-Object -Variable linhas | Out-Host
         $script:saida = $linhas -join "`n"
     } else { Atualizar $jogo $bom }
-    Conferir ($script:saida -match 'A versao nova: .* MB \(\+300 KB\)') 'mostra quanto a versao nova cresce'
+    Conferir ($script:saida -match 'A versao nova: \d+\.\d+(\.\d+)?, .* MB \(\+300 KB\)') 'mostra o numero da versao nova e quanto ela cresce'
     Conferir ($script:saida -match 'jogo inteiro \(\d+,\d MB, compactado\)') 'mostra o tamanho do download'
     # O publicado tem uma linha a mais, a do tamanho do zip.
     Conferir ($versao.StartsWith((Ler $jogo 'versao.txt'))) 'a versao e a publicada'

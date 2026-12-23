@@ -87,9 +87,13 @@ if [ -n "${PACOTE_DE_TESTE:-}" ]; then
     cp -r "$RAIZ/Ferramentas/pacote-de-teste/." "$PACOTE/"
     # O cmd le melhor os .bat em CRLF; a copia de trabalho no Linux pode estar em LF.
     find "$PACOTE" \( -name '*.bat' -o -name '*.ps1' \) -exec sed -i 's/\r$//; s/$/\r/' {} +
-    # A primeira linha e o que o atualizador compara.
-    TZ=America/Sao_Paulo git -C "$RAIZ" log -1 --abbrev=7 --date=format-local:'%d/%m/%Y %H:%M' \
-        --format='%h%n%cd' > "$PACOTE/versao.txt"
+    # A primeira linha e o que o atualizador compara e mostra: o numero que o workflow passa em
+    # VERSAO (Ferramentas/proxima-versao.py) ou, num pacote feito a mao, o commit.
+    commit="$(git -C "$RAIZ" rev-parse --short=7 HEAD)"
+    echo "${VERSAO:-$commit}" > "$PACOTE/versao.txt"
+    TZ=America/Sao_Paulo git -C "$RAIZ" log -1 --date=format-local:'%d/%m/%Y %H:%M' \
+        --format='%cd' >> "$PACOTE/versao.txt"
+    echo "commit: $commit" >> "$PACOTE/versao.txt"
     cat >> "$PACOTE/LEIA-ME.txt" <<'TXT'
 
 Para ir direto ao Modo Semestre, sem desbloquea-lo: "Jogar Modo Semestre.bat".
