@@ -308,6 +308,9 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
             boss->RegistrarEtapas(fase.nome, std::move(fimETexto));
         }
 
+        // E onde as zonas da arena do semestre descansam.
+        boss->RegistrarDescansos(fase.nome, DescansosDasZonas(fase));
+
         // E o intercambio, pelo mesmo caminho: quem move os alunos e a batalha.
         if (fase.intercambio) {
             boss->RegistrarIntercambio(fase.nome, fase.intercambio->aCada,

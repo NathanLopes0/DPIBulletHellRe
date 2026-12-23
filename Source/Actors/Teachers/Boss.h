@@ -217,6 +217,14 @@ public:
     /// As etapas registradas da fase (onde cada uma acaba e o texto dela), ou vazia.
     [[nodiscard]] std::vector<std::pair<float, std::string>> EtapasDa(const std::string& fase) const;
 
+    // ---- A arena do semestre ----
+
+    /// Anota em que trechos [de, ate) da fase, em segundos desde o comeco dela, as zonas da arena descansam
+    /// (DescansosDasZonas).
+    void RegistrarDescansos(const std::string& fase, std::vector<std::pair<float, float>> trechos);
+    /// Se elas descansam agora.
+    [[nodiscard]] bool ZonasDescansam() const;
+
     // ---- O intercambio ----
 
     /// Anota que nesta fase os alunos trocam de lugar a cada 'aCada' segundos, com aviso 'aviso'
@@ -398,6 +406,9 @@ private:
 
     /// Por fase, as etapas: onde cada uma acaba e o texto dela.
     std::map<std::string, std::vector<std::pair<float, std::string>>> mEtapasPorFase;
+
+    /// Por fase, onde as zonas da arena descansam.
+    std::map<std::string, std::vector<std::pair<float, float>>> mDescansosPorFase;
 
     /// Por fase, o periodo e o aviso do intercambio.
     std::map<std::string, std::pair<float, float>> mIntercambioPorFase;

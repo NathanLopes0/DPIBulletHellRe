@@ -163,13 +163,22 @@ namespace Simulacao {
         const float ax = std::clamp(alvoX, faixa.esquerda, faixa.direita);
         const float ay = std::clamp(alvoY, faixa.topo, faixa.chao);
         if (!dentro && !EmAlguma(zonas, ax, ay, kFolgaDaZona)) return {alvoX, alvoY, false, 0.0f};
-        // Se o caminho reto ate (cx, cy) passa por dentro de uma que machuca quando ele chega la.
+        // Quando a dele comeca a machucar; as que acabam antes disso, com folga para entrar, estao abertas.
+        float vale = std::numeric_limits<float>::max();
+        for (const ZonaVista& z : zonas) {
+            if (Na(z, x, y, kFolgaDaZona)) vale = std::min(vale, z.vale);
+        }
+        std::vector<ZonaVista> fechadas;
+        std::copy_if(zonas.begin(), zonas.end(), std::back_inserter(fechadas),
+                     [&](const ZonaVista& z) { return !dentro || z.some + kTrocaDeZona > vale; });
+        // Se o caminho reto ate (cx, cy) passa por dentro de uma que machuca quando ele chega la. Nas abertas,
+        // ele espera na beira.
         const auto atravessa = [&](const float cx, const float cy) {
             const float tempo = std::hypot(cx - x, cy - y) / std::max(1.0f, rapidez);
             for (int k = 1; k <= 8; ++k) {
                 const float u = static_cast<float>(k) / 8.0f;
                 const float t = tempo * u;
-                for (const ZonaVista& z : zonas) {
+                for (const ZonaVista& z : fechadas) {
                     if (t >= z.vale && t < z.some && Na(z, x + (cx - x) * u, y + (cy - y) * u, 2.0f)) return true;
                 }
             }
@@ -181,7 +190,7 @@ namespace Simulacao {
             for (int l = 0; l <= kLinhas; ++l) {
                 const float cx = faixa.esquerda + (faixa.direita - faixa.esquerda) * static_cast<float>(c) / kColunas;
                 const float cy = faixa.topo + (faixa.chao - faixa.topo) * static_cast<float>(l) / kLinhas;
-                if (EmAlguma(zonas, cx, cy, kFolgaDaZona)) continue;
+                if (EmAlguma(fechadas, cx, cy, kFolgaDaZona)) continue;
                 const float daqui = std::hypot(cx - x, cy - y);
                 const float aoAlvo = std::hypot(cx - ax, cy - ay);
                 float custo = dentro ? daqui + 0.3f * aoAlvo : aoAlvo + 0.3f * daqui;
@@ -195,10 +204,6 @@ namespace Simulacao {
         }
         if (!dentro) return melhor;
         // Quanto sobra: da primeira que machuca, das em que ele esta, tirado o tempo de sair.
-        float vale = std::numeric_limits<float>::max();
-        for (const ZonaVista& z : zonas) {
-            if (Na(z, x, y, kFolgaDaZona)) vale = std::min(vale, z.vale);
-        }
         melhor.folga = vale - std::hypot(melhor.x - x, melhor.y - y) / std::max(1.0f, rapidez);
         return melhor;
     }

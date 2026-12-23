@@ -8,8 +8,9 @@
     "duracao": 20,
     "proximo": "StateTwo",
     "anuncio": "Coleta: o ecossistema dos dados",
+    // "zonas": false - as zonas da arena do semestre descansam: a escolha pede um lugar do campo.
     "etapas": [
-      { "nome": "Escolha", "duracao": 6.0, "anuncio": "Escolha: fique em cima de um monstrinho" },
+      { "nome": "Escolha", "duracao": 6.0, "anuncio": "Escolha: fique em cima de um monstrinho", "zonas": false },
       { "nome": "Coleta",  "duracao": 14.0, "anuncio": "Coleta: absorva, atravesse, desvie" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },

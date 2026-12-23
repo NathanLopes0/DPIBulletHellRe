@@ -77,6 +77,8 @@
   "StateFive": {
     "duracao": 20,
     "anuncio": "Evolução: mutação e seleção",
+    // As zonas da arena do semestre descansam: as bases que perseguem pedem o campo todo.
+    "zonas": false,
     "etapas": [
       { "nome": "Variacao",  "duracao": 6, "anuncio": "geração 1: de tudo um pouco" },
       { "nome": "Selecao",   "duracao": 7, "anuncio": "geração 100: ficam os que acertam" },

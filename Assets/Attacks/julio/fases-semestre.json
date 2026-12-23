@@ -12,6 +12,8 @@
   "StateFour": {
     "duracao": 20,
     "anuncio": "Beam search: a árvore de tokens",
+    // As zonas da arena do semestre descansam: aqui se escolhe uma fresta e se fica nela.
+    "zonas": false,
     "etapas": [
       { "nome": "Feixe", "duracao": 10, "anuncio": "beam search: todos os caminhos juntos" },
       { "nome": "Poda",  "duracao": 10, "anuncio": "poda: só os melhores continuam" }

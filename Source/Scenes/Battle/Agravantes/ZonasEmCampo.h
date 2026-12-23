@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -32,8 +33,9 @@ public:
     /// As zonas do agravante 'id', no 'nivel', para os 'alunos' da luta.
     ZonasEmCampo(PoderesDoAluno::Campo& campo, std::vector<Player*> alunos, Agravantes::Id id, int nivel);
 
-    /// Anda o relogio das zonas - que para com o professor parado (o HLT e a interrupcao). O 'dono' da as
-    /// zonas de cada vez, e e avisado quando uma comeca a valer.
+    /// Anda o relogio das zonas - que para com o professor parado (o HLT e a interrupcao), e nao abre vez
+    /// nenhuma onde a fase diz que elas descansam (Boss::ZonasDescansam). O 'dono' da as zonas de cada vez, e e
+    /// avisado quando uma comeca a valer.
     void Atualizar(PoderesDoAluno::Campo& campo, Agravantes::Agravante& dono, float deltaTime);
     /// Antes das colisoes: quem esta numa zona que vale leva um acerto, um por zona. O acerto e o de
     /// sempre (Battle::AcertarOAluno): a imunidade passa por ele, e os poderes que desfazem o desfazem.
@@ -56,9 +58,13 @@ public:
     [[nodiscard]] std::vector<Vista> Vistas(float reacao) const;
 
 private:
+    /// Desfaz a vez em curso, e a proxima espera kDepoisDaFase.
+    void Recomecar();
     [[nodiscard]] Vector2 EmPx(float x, float y) const;
     [[nodiscard]] Vector2 EmFracao(Vector2 onde) const;
     void DesenharUma(PoderesDoAluno::Campo& campo, const Agravantes::Zona& z) const;
+    /// Onde o nome da zona 'z' vai (px): no meio da caixa dela mais perto do primeiro aluno, sem sair do campo.
+    [[nodiscard]] Vector2 LugarDoNome(const Agravantes::Zona& z) const;
 
     std::vector<Player*> mAlunos;
     Agravantes::Id mId;
@@ -75,12 +81,17 @@ private:
     float mDesde = 0.0f;
     std::vector<Agravantes::Zona> mZonas;
     std::vector<bool> mValeu;
+    /// Onde o nome de cada uma foi posto, quando ela avisou: dali ele nao sai.
+    std::vector<std::optional<Vector2>> mNomeEm;
+    /// Quando a ultima fechou com som: as que fecham em sequencia nao batem uma em cima da outra.
+    float mBateu = -1.0f;
     /// Quem ja levou de qual (a zona, o aluno): um acerto por zona.
     std::set<std::pair<std::size_t, std::size_t>> mLevaram;
-    /// Onde cada aluno estava no quadro anterior, e a graca (s) de quem saltou: ninguem cai numa zona que
-    /// ja vale sem tempo de sair.
+    /// Onde cada aluno estava no quadro anterior, e a graca (s) de quem saltou, ou esta acorrentado: ninguem
+    /// leva a zona de que nao teve como sair.
     std::vector<Vector2> mOndeEstavam;
     std::vector<float> mGraca;
-    /// O nome em cada zona da vez.
+    /// O nome em cada zona da vez, e o que cada um tem escrito.
     std::vector<DrawTextComponent*> mRotulos;
+    std::vector<std::string> mEscritos;
 };

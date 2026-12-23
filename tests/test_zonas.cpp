@@ -7,8 +7,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../Source/Curso/Agravantes/Zonas.h"
@@ -56,7 +58,8 @@ namespace {
 
     /// De quantos lugares, aos 'desde' s da vez, nao ha como escapar de tudo andando a 'rapidez' px/s: do fim
     /// para o comeco, um lugar escapa se nao machuca agora e ha um vizinho dele que escapa no passo seguinte.
-    int SemSaida(const std::vector<Zona>& zonas, const float desde, const float rapidez) {
+    /// Os lugares dentro das 'velhas' nao contam: quem estava la ja teve o aviso delas.
+    int SemSaida(const std::vector<Zona>& zonas, const float desde, const float rapidez, const std::vector<Zona>& velhas = {}) {
         float fim = 0.0f;
         for (const Zona& z : zonas) fim = std::max(fim, z.some);
         const float dt = kPasso / rapidez;
@@ -84,7 +87,30 @@ namespace {
             }
             escapa = std::move(antes);
         }
-        return static_cast<int>(std::count(escapa.begin(), escapa.end(), false));
+        int presos = 0;
+        for (int l = 0; l < kLinhas; ++l) {
+            for (int c = 0; c < kColunas; ++c) {
+                if (escapa[static_cast<std::size_t>(l * kColunas + c)]) continue;
+                const Vector2 aqui = Lugar(c, l);
+                if (std::none_of(velhas.begin(), velhas.end(), [&](const Zona& z) { return z.Contem(aqui); })) ++presos;
+            }
+        }
+        return presos;
+    }
+
+    /// O mesmo a cada aviso da vez, para quem reage a ele em 'reage' s e nao sabe dos que vem depois.
+    int SemSaidaEmAlgumAviso(const std::vector<Zona>& zonas, const float reage, const float rapidez) {
+        int pior = 0;
+        for (const Zona& z : zonas) {
+            std::vector<Zona> vistas;
+            std::vector<Zona> velhas;
+            for (const Zona& outra : zonas) {
+                if (outra.avisa <= z.avisa) vistas.push_back(outra);
+                if (outra.avisa < z.avisa) velhas.push_back(outra);
+            }
+            pior = std::max(pior, SemSaida(vistas, z.avisa + reage, rapidez, velhas));
+        }
+        return pior;
     }
 }
 
@@ -147,7 +173,10 @@ TEST_CASE("Zonas: de qualquer lugar do campo ha tempo de sair") {
                 CAPTURE(Z::Nome(id));
                 CAPTURE(nivel);
                 CAPTURE(vez);
-                CHECK(SemSaida(Z::DaVez(id, nivel, vez), kReage, kAnda) == 0);
+                const std::vector<Zona> zonas = Z::DaVez(id, nivel, vez);
+                // Quem ja sabe a vez inteira, de qualquer lugar; e quem so sabe o que ja avisou.
+                CHECK(SemSaida(zonas, kReage, kAnda) == 0);
+                CHECK(SemSaidaEmAlgumAviso(zonas, kReage, kAnda) == 0);
             }
         }
     }
@@ -174,6 +203,182 @@ TEST_CASE("Zonas: a pagina que saiu da memoria") {
             paginas.insert(zonas[0].caixas[0].x0);
         }
         CHECK(paginas.size() == 4u);
+    }
+}
+
+TEST_CASE("Zonas: a coleta libera os blocos com mais lixo, nunca dois lado a lado") {
+    namespace V = Agravantes::Vazamento;
+    for (int nivel = 1; nivel <= 3; ++nivel) {
+        for (int qual = 0; qual < V::kColetas; ++qual) {
+            const Zona z = V::Coleta(nivel, qual).front();
+            CHECK(z.caixas.size() == static_cast<std::size_t>(nivel) + 1u);
+            for (const auto& a : z.caixas) {
+                for (const auto& b : z.caixas) {
+                    const bool vizinhos = a.y0 == b.y0 && std::fabs(a.x1 - b.x0) < 0.01f;
+                    CHECK_FALSE(vizinhos);
+                }
+            }
+        }
+    }
+    // Sem lixo, uma por vez, em rodizio.
+    for (int vez = 0; vez < 2 * V::kColetas; ++vez) CHECK(V::MaisLixo(2, {}, vez) == vez % V::kColetas);
+    // O lixo do canto de baixo, a esquerda, chama a coleta de la - e o que foi derrubado nao chama.
+    const std::vector<Vector2> canto(4, Vector2(0.1f, 0.9f));
+    for (int vez = 0; vez < V::kColetas; ++vez) {
+        CHECK(V::Coleta(2, V::MaisLixo(2, canto, vez)).front().Contem(canto.front()));
+    }
+    std::vector<Vector2> espalhado{Vector2(0.4f, 0.9f), Vector2(0.45f, 0.8f), Vector2(0.9f, 0.9f), Vector2(0.1f, 0.1f)};
+    const Zona melhor = V::Coleta(2, V::MaisLixo(2, espalhado, 0)).front();
+    CHECK(std::count_if(espalhado.begin(), espalhado.end(), [&](const Vector2 p) { return melhor.Contem(p); }) == 4);
+}
+
+TEST_CASE("Zonas: o elemento do laco fecha a linha i e a coluna j, e os dois lacos passam pela matriz toda") {
+    namespace L = Agravantes::LacoInfinito;
+    std::set<std::pair<int, int>> visitados;
+    for (int vez = 0; vez < L::kLinhas * L::kColunas; ++vez) {
+        const int i = L::LinhaDaVez(vez);
+        const int j = L::ColunaDaVez(vez);
+        visitados.insert({i, j});
+        const Zona z = L::Elemento(2, vez).front();
+        CHECK(z.rotulo == "m[" + std::to_string(i) + "][" + std::to_string(j) + "]");
+        for (int l = 0; l < L::kLinhas; ++l) {
+            for (int c = 0; c < L::kColunas; ++c) {
+                const Vector2 meio((static_cast<float>(c) + 0.5f) / static_cast<float>(L::kColunas),
+                                   (static_cast<float>(l) + 0.5f) / static_cast<float>(L::kLinhas));
+                CHECK(z.Contem(meio) == (l == i || c == j));
+            }
+        }
+    }
+    CHECK(visitados.size() == static_cast<std::size_t>(L::kLinhas * L::kColunas));
+}
+
+TEST_CASE("Zonas: nas regioes criticas entra uma thread de cada vez, com tempo de trocar") {
+    namespace D = Agravantes::Deadlock;
+    for (int nivel = 2; nivel <= 3; ++nivel) {
+        for (int vez = 0; vez < 4; ++vez) {
+            const std::vector<Zona> zonas = Z::DaVez(Id::Deadlock, nivel, vez);
+            REQUIRE(zonas.size() == 2u);
+            // A segunda so entra depois de a primeira sair, com a folga da troca.
+            CHECK(zonas[1].vale - zonas[0].some == doctest::Approx(D::kTroca));
+            // As duas juntas cobrem o campo, e nenhum lugar e das duas.
+            for (int r = 0; r < D::kRegioes; ++r) {
+                const Vector2 meio((static_cast<float>(r) + 0.5f) / static_cast<float>(D::kRegioes), 0.5f);
+                CHECK(zonas[0].Contem(meio) != zonas[1].Contem(meio));
+            }
+            // Quem entra primeiro alterna.
+            CHECK(zonas[0].Contem(Vector2(0.1f, 0.5f)) == (vez % 2 == 0));
+        }
+    }
+}
+
+TEST_CASE("Zonas: o mapa de calor fecha onde o aluno ficou, e nada antes de ele esquentar") {
+    namespace M = Agravantes::MapaDeCalor;
+    M::Mapa mapa;
+    CHECK(M::OndeFica(2, mapa).empty());
+    // Ele passa o tempo numa celula, e atravessa outra correndo.
+    mapa.Aquecer(2, 5, 3.0f);
+    mapa.Aquecer(3, 5, 0.2f);
+    const Zona z = M::OndeFica(2, mapa).front();
+    CHECK(z.caixas.size() == 1u);
+    CHECK(z.Contem(Vector2(2.5f / 8.0f, 5.5f / 6.0f)));
+    CHECK_FALSE(z.Contem(Vector2(3.5f / 8.0f, 5.5f / 6.0f)));
+    // Andando pelo campo todo por um minuto, seja como for, da para sair das celulas que ele fecha.
+    for (int semente = 1; semente <= 24; ++semente) {
+        M::Mapa andado;
+        float x = 0.5f;
+        float y = 0.8f;
+        unsigned sorteio = static_cast<unsigned>(semente) * 2654435761u;
+        for (int k = 0; k < 240; ++k) {
+            sorteio = sorteio * 1664525u + 1013904223u;
+            x = std::clamp(x + (static_cast<float>(sorteio >> 24) / 255.0f - 0.5f) * 0.1f * static_cast<float>(semente % 4 + 1), 0.06f, 0.94f);
+            y = std::clamp(y + (static_cast<float>((sorteio >> 16) & 255u) / 255.0f - 0.5f) * 0.1f, 0.09f, 0.91f);
+            const auto [c, l] = M::Celula(Vector2(x, y), Vector2(0.0f, 0.0f), Vector2(1.0f, 1.0f));
+            andado.Aquecer(c, l, 0.25f);
+        }
+        CAPTURE(semente);
+        const std::vector<Zona> zonas = M::OndeFica(3, andado);
+        REQUIRE_FALSE(zonas.empty());
+        CHECK(zonas.front().caixas.size() <= M::Celulas(3));
+        CHECK(SemSaida(zonas, 0.4f, 200.0f) == 0);
+    }
+}
+
+TEST_CASE("Zonas: na validacao cruzada cada dobra e o teste uma vez so, uma de cada vez") {
+    namespace O = Agravantes::Overfitting;
+    for (int vez = 0; vez < O::kDobras; ++vez) {
+        const std::vector<Zona> zonas = Z::DaVez(Id::Overfitting, 3, vez);
+        REQUIRE(zonas.size() == static_cast<std::size_t>(O::kDobras));
+        std::set<int> dobras;
+        for (int k = 0; k < O::kDobras; ++k) {
+            const int dobra = O::DobraDeTeste(vez, k);
+            dobras.insert(dobra);
+            CHECK(zonas[static_cast<std::size_t>(k)].Contem(Vector2((static_cast<float>(dobra) + 0.5f) / 5.0f, 0.5f)));
+            if (k == 0) continue;
+            // A anterior ja acabou, e nao e a vizinha.
+            CHECK(zonas[static_cast<std::size_t>(k)].vale > zonas[static_cast<std::size_t>(k) - 1u].some);
+            CHECK(std::abs(dobra - O::DobraDeTeste(vez, k - 1)) > 1);
+        }
+        CHECK(dobras.size() == static_cast<std::size_t>(O::kDobras));
+    }
+}
+
+TEST_CASE("Zonas: o escopo so cresce, e volta todo de uma vez") {
+    for (int vez = 0; vez < 3; ++vez) {
+        const std::vector<Zona> zonas = Z::DaVez(Id::ScopeCreep, 2, vez);
+        REQUIRE(zonas.size() == 3u);
+        for (std::size_t k = 1; k < zonas.size(); ++k) {
+            // Cada passo encosta no anterior, e o que fechou fica ate o fim de todos.
+            CHECK(zonas[k].some == doctest::Approx(zonas[0].some));
+            CHECK(zonas[k].avisa == doctest::Approx(zonas[k - 1].vale));
+            const auto& antes = zonas[k - 1].caixas.front();
+            const auto& agora = zonas[k].caixas.front();
+            CHECK((agora.x0 == doctest::Approx(antes.x1) || agora.x1 == doctest::Approx(antes.x0)));
+        }
+        // Do lado que nao fecha, sobra a parede; dos dois lados, sobra o meio.
+        const auto fecha = [&](const float x) { return std::any_of(zonas.begin(), zonas.end(), [x](const Zona& z) { return z.Contem(Vector2(x, 0.5f)); }); };
+        CHECK(fecha(0.05f) == (vez != 2));
+        CHECK(fecha(0.95f) == (vez != 1));
+        CHECK(fecha(0.5f) == (vez != 0));
+    }
+}
+
+TEST_CASE("Zonas: o kernel varre as duas linhas em ordem, uma janela de cada vez, e da para passar por tras") {
+    namespace C = Agravantes::Convolucao;
+    for (int vez = 0; vez < 4; ++vez) {
+        const std::vector<Zona> zonas = Z::DaVez(Id::Convolucao, 3, vez);
+        REQUIRE(zonas.size() == 2u * static_cast<std::size_t>(C::kJanelas));
+        std::set<std::pair<float, float>> lugares;
+        for (std::size_t k = 0; k < zonas.size(); ++k) {
+            const auto& c = zonas[k].caixas.front();
+            lugares.insert({c.x0, c.y0});
+            if (k % static_cast<std::size_t>(C::kJanelas) == 0) continue;
+            // Na linha, a seguinte e a do lado, e entra depois de a anterior sair.
+            CHECK(std::fabs(c.x0 - zonas[k - 1].caixas.front().x0) == doctest::Approx(1.0f / static_cast<float>(C::kJanelas)));
+            CHECK(c.y0 == zonas[k - 1].caixas.front().y0);
+            CHECK(zonas[k].vale > zonas[k - 1].some);
+        }
+        CHECK(lugares.size() == zonas.size());
+    }
+}
+
+TEST_CASE("Zonas: quem acompanha o nicho de uma geracao para a outra nao sai dele") {
+    namespace M = Agravantes::Mutacao;
+    for (int vez = 0; vez < 2; ++vez) {
+        const std::vector<Zona> zonas = Z::DaVez(Id::Mutacao, 3, vez);
+        REQUIRE(zonas.size() == static_cast<std::size_t>(M::kGeracoes));
+        for (int g = 0; g < M::kGeracoes; ++g) {
+            const Zona& z = zonas[static_cast<std::size_t>(g)];
+            for (int n = 0; n < M::kNichos; ++n) {
+                const float meio = M::MeioDoNicho(vez, g, n);
+                CHECK_FALSE(z.Contem(Vector2(meio, 0.5f)));
+                CHECK_FALSE(z.Contem(Vector2(meio + 0.49f * M::LarguraDoNicho(g), 0.9f)));
+                CHECK(z.Contem(Vector2(meio + 0.51f * M::LarguraDoNicho(g), 0.1f)));
+                if (g == 0) continue;
+                // O nicho anda menos que a metade dele, e estreita.
+                CHECK(std::fabs(meio - M::MeioDoNicho(vez, g - 1, n)) < 0.5f * M::LarguraDoNicho(g - 1));
+                CHECK(M::LarguraDoNicho(g) < M::LarguraDoNicho(g - 1));
+            }
+        }
     }
 }
 
@@ -216,6 +421,28 @@ TEST_CASE("Zonas: o piloto que desvia sai da que vai valer, e nao entra na que v
     const std::vector<ZonaVista> valendo{{300.0f, 0.0f, 600.0f, 746.0f, 0.0f, 1.0f}};
     CHECK(Simulacao::Desviar(615.0f, 600.0f, 6.0f, 300.0f, semTiros, 100.0f, 600.0f, campo, {}, valendo).dx >= 0);
     CHECK(Simulacao::Desviar(615.0f, 600.0f, 6.0f, 300.0f, semTiros, 100.0f, 600.0f, campo, {}).dx == -1);
+}
+
+TEST_CASE("Zonas: o piloto espera na beira da que acaba antes de a dele valer") {
+    using Simulacao::ZonaVista;
+    const Simulacao::Faixa campo{64.0f, 220.0f, 1136.0f, 682.0f};
+    // Ele esta na segunda de quatro colunas. As pares valem agora; as impares, depois: o campo inteiro fechado.
+    const auto regioes = [](const float some, const float vale) {
+        return std::vector<ZonaVista>{{0.0f, 0.0f, 300.0f, 746.0f, 0.0f, some},   {600.0f, 0.0f, 900.0f, 746.0f, 0.0f, some},
+                                      {300.0f, 0.0f, 600.0f, 746.0f, vale, 4.0f}, {900.0f, 0.0f, 1200.0f, 746.0f, vale, 4.0f}};
+    };
+    // A do lado acaba 0,8 s antes de a dele comecar: e para la que ele vai.
+    auto d = Simulacao::ForaDasZonas(540.0f, 600.0f, 450.0f, 600.0f, 300.0f, regioes(1.0f, 1.8f), campo);
+    CHECK(d.fugindo);
+    CHECK(d.x > 600.0f);
+    CHECK(d.x < 700.0f);
+    // Mas so entra quando ela acaba: antes, para na beira.
+    const std::vector<Simulacao::Ameaca> semTiros;
+    CHECK(Simulacao::Desviar(588.0f, 600.0f, 6.0f, 300.0f, semTiros, 450.0f, 600.0f, campo, {}, regioes(0.6f, 0.95f)).dx <= 0);
+    CHECK(Simulacao::Desviar(588.0f, 600.0f, 6.0f, 300.0f, semTiros, 450.0f, 600.0f, campo, {}, regioes(0.0f, 0.35f)).dx == 1);
+    // Sem tempo entre uma e outra, nao ha para onde ir: ele fica.
+    d = Simulacao::ForaDasZonas(540.0f, 600.0f, 450.0f, 600.0f, 300.0f, regioes(1.7f, 1.8f), campo);
+    CHECK(d.x == doctest::Approx(540.0f));
 }
 
 TEST_CASE("Zonas: a devolutiva diz o nome da zona") {

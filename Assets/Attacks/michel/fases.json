@@ -37,10 +37,11 @@
     "duracao": 20,
     "proximo": "StateThree",
     "anuncio": "Descritores: do feito à mão às deep features",
+    // "zonas": false - as zonas da arena do semestre descansam: a grade dele ja acende o campo.
     "etapas": [
       { "nome": "Gradiente",  "duracao": 6.0, "anuncio": "Gradiente: as setas levam os tiros" },
-      { "nome": "Convolucao", "duracao": 7.0, "anuncio": "Convolução: seus tiros são a imagem" },
-      { "nome": "Pooling",    "duracao": 7.0, "anuncio": "Pooling: o maior de cada bloco" }
+      { "nome": "Convolucao", "duracao": 7.0, "anuncio": "Convolução: seus tiros são a imagem", "zonas": false },
+      { "nome": "Pooling",    "duracao": 7.0, "anuncio": "Pooling: o maior de cada bloco", "zonas": false }
     ],
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [

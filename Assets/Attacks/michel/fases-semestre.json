@@ -63,6 +63,8 @@
   "StateFive": {
     "duracao": 20,
     "anuncio": "Modelo de difusão: do ruído à imagem",
+    // As zonas da arena do semestre descansam: a imagem cai inteira, e so se passa por alguns lugares dela.
+    "zonas": false,
     "etapas": [
       { "nome": "Vila",     "duracao": 6.6, "anuncio": "prompt: uma vila" },
       { "nome": "Floresta", "duracao": 6.6, "anuncio": "prompt: uma floresta" },

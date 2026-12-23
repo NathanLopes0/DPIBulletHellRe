@@ -49,6 +49,8 @@
   "StateFive": {
     "duracao": 20,
     "anuncio": "Código espaguete",
+    // As zonas da arena do semestre descansam: so sobram as bolhas entre as setas.
+    "zonas": false,
     "etapas": [
       { "nome": "Limpo",     "duracao": 7,  "anuncio": "primeiro commit: tudo em ordem" },
       { "nome": "Espaguete", "duracao": 13, "anuncio": "três anos depois: só goto" }

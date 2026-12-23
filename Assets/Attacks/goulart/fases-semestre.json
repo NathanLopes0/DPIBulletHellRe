@@ -68,6 +68,8 @@
   "StateFive": {
     "duracao": 20,
     "anuncio": "Kernel panic: o dump da memória",
+    // As zonas da arena do semestre descansam: so se passa pelas molduras livres.
+    "zonas": false,
     "etapas": [
       { "nome": "Oops", "duracao": 6, "anuncio": "oops: acesso ao endereço 0" },
       { "nome": "Dump1", "duracao": 1.4 },

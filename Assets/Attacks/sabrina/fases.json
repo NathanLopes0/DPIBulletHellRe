@@ -13,6 +13,8 @@
     "duracao": 20,
     "proximo": "StateTwo",
     "anuncio": "Bioinformática estrutural: a dupla hélice",
+    // As zonas da arena do semestre descansam: a helice atravessa o campo inteiro.
+    "zonas": false,
     "etapas": [
       { "nome": "Helice",       "duracao": 7.0, "anuncio": "Dupla hélice: só a frente machuca" },
       { "nome": "Torcao",       "duracao": 6.0, "anuncio": "Torção: atravesse pela fita de trás" },
@@ -38,8 +40,9 @@
     "duracao": 20,
     "proximo": "StateThree",
     "anuncio": "O código: carregue a base que pareia",
+    // "zonas": false - as zonas da arena do semestre descansam: a onda vai de parede a parede.
     "etapas": [
-      { "nome": "Pareamento",  "duracao": 6.0, "anuncio": "Pareamento: A com T, C com G" },
+      { "nome": "Pareamento",  "duracao": 6.0, "anuncio": "Pareamento: A com T, C com G", "zonas": false },
       { "nome": "Transcricao", "duracao": 7.0, "anuncio": "Transcrição: no RNA, T vira U" },
       { "nome": "Traducao",    "duracao": 7.0, "anuncio": "Tradução: três bases, um aminoácido" }
     ],
@@ -72,10 +75,11 @@
     "duracao": 20,
     "proximo": "",
     "anuncio": "A proteína: do fio ao formato",
+    // "zonas": false - as zonas da arena do semestre descansam: o sitio ativo pede um lugar do campo.
     "etapas": [
       { "nome": "Cadeia",     "duracao": 6.0, "anuncio": "Cadeia: o seu tiro é a protease" },
       { "nome": "Dobramento", "duracao": 7.0, "anuncio": "Dobramento: o núcleo hidrofóbico se esconde" },
-      { "nome": "Encaixe",    "duracao": 7.0, "anuncio": "Encaixe: entre no sítio ativo" }
+      { "nome": "Encaixe",    "duracao": 7.0, "anuncio": "Encaixe: entre no sítio ativo", "zonas": false }
     ],
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [

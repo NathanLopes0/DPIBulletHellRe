@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 #include "../Source/Curso/Agravantes/Agravantes.h"
@@ -28,26 +29,29 @@ TEST_CASE("Agravantes: cada materia com o dela, os niveis e os derrubaveis") {
 
 TEST_CASE("Agravantes: o mapa de calor aprende onde o aluno fica, e esquece aos poucos") {
     namespace M = Agravantes::MapaDeCalor;
-    // Cada nivel tem mais tiros, mais rapidos, mais vezes.
+    using Celulas = std::vector<std::pair<int, int>>;
+    // Cada nivel fecha mais celulas, com mais tiros, mais rapidos.
     for (int n = 1; n < 3; ++n) {
-        CHECK(M::Periodo(n + 1) < M::Periodo(n));
+        CHECK(M::Celulas(n + 1) > M::Celulas(n));
         CHECK(M::Tiros(n + 1) > M::Tiros(n));
         CHECK(M::Rapidez(n + 1) > M::Rapidez(n));
     }
     M::Mapa mapa;
-    CHECK_FALSE(mapa.MaisQuente().has_value());
+    CHECK(mapa.MaisQuentes(3, 0.1f).empty());
     mapa.Aquecer(2, 3, 1.0f);
     CHECK(mapa.Calor(2, 3) == doctest::Approx(1.0f));
-    REQUIRE(mapa.MaisQuente().has_value());
-    CHECK(*mapa.MaisQuente() == std::make_pair(2, 3));
+    CHECK(mapa.MaisQuentes(3, 0.1f) == Celulas{{2, 3}});
     // Uma meia-vida depois, o calor de antes caiu pela metade, e a celula nova e a mais quente.
     mapa.Aquecer(0, 0, M::kMeiaVida);
     CHECK(mapa.Calor(2, 3) == doctest::Approx(0.5f));
-    CHECK(*mapa.MaisQuente() == std::make_pair(0, 0));
+    CHECK(mapa.MaisQuentes(3, 0.1f) == Celulas{{0, 0}, {2, 3}});
+    // Ate tantas, e so as que tem o calor pedido.
+    CHECK(mapa.MaisQuentes(1, 0.1f) == Celulas{{0, 0}});
+    CHECK(mapa.MaisQuentes(3, 0.6f) == Celulas{{0, 0}});
     // Fora da grade, nada aquece; e nada se le.
     mapa.Aquecer(M::kColunas, 0, 100.0f);
     CHECK(mapa.Calor(M::kColunas, 0) == 0.0f);
-    CHECK(*mapa.MaisQuente() == std::make_pair(0, 0));
+    CHECK(mapa.MaisQuentes(1, 0.0f) == Celulas{{0, 0}});
     // A celula de um ponto, presa dentro da grade.
     const Vector2 minimo(0.0f, 0.0f);
     const Vector2 maximo(800.0f, 600.0f);

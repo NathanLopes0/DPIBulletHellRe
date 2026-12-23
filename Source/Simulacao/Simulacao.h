@@ -183,7 +183,8 @@ namespace Simulacao {
                  float alvoY, const Faixa& faixa, Rumo anterior, const std::vector<ZonaVista>& zonas = {});
     /// Para onde o piloto em ('x', 'y') vai com as 'zonas' a vista: o alvo dele, se nem ele nem o alvo estao
     /// numa; dentro de uma, o lugar mais perto fora de todas; com o alvo dentro de uma, o lugar de fora mais
-    /// perto do alvo. Nunca por dentro de uma que machuca no caminho, se ha outro jeito.
+    /// perto do alvo. Nunca por dentro de uma que machuca no caminho, se ha outro jeito. A que acaba a tempo de
+    /// ele sair da sua depois nao fecha nada: ele espera na beira dela, e entra quando ela abre.
     struct Destino {
         float x = 0.0f;
         float y = 0.0f;
@@ -199,6 +200,8 @@ namespace Simulacao {
     constexpr float kFolgaDaZona = 16.0f;
     /// Ele so larga o que fazia para sair quando sobraria menos que isto (s) depois de chegar.
     constexpr float kSobraNaZona = 0.5f;
+    /// Quanto (s) antes de a dele valer a zona do lado precisa acabar para ele contar com ela.
+    constexpr float kTrocaDeZona = 0.3f;
     /// Os tiros mais longe que isto nem entram na conta.
     constexpr float kAlcanceDoOlhar = 260.0f;
 

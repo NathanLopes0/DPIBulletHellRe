@@ -15,6 +15,7 @@
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Interface/Devolutiva.h"
+#include "../../TextoDeCena.h"
 
 namespace {
 
@@ -29,12 +30,20 @@ namespace {
     /// O vao entre os riscos da hachura (px), e a rapidez com que eles andam valendo (px/s).
     constexpr float kEntreRiscos = 28.0f;
     constexpr float kAnda = 46.0f;
-    /// O nome fica tanto (px) abaixo do alto da caixa. Quantas zonas de uma vez tem nome.
-    constexpr float kDoAlto = 96.0f;
+    /// Quantas zonas de uma vez tem nome, e a ordem dele no desenho: por cima do que o professor risca no campo
+    /// (80 a 85), por baixo dos tiros.
     constexpr std::size_t kRotulos = 4;
-    /// Um passo maior que isto (px) num quadro e um salto, e da tanto (s) de graca nas zonas.
+    constexpr int kOrdemDoNome = 87;
+    constexpr int kLetra = 20;
+    /// O nome so vai em caixa com esta largura (px), se ha uma; na maior que kComprida, a um lado dela.
+    constexpr float kCabeONome = 110.0f;
+    constexpr float kComprida = 500.0f;
+    /// Entre dois sons de zona fechando, pelo menos tanto (s).
+    constexpr float kEntreSons = 1.0f;
+    /// Um passo maior que isto (px) num quadro e um salto, e da tanto (s) de graca nas zonas. A corrente do Vitor
+    /// da a mesma, contada de quando solta.
     constexpr float kSalto = 50.0f;
-    constexpr float kGraca = 0.6f;
+    constexpr float kGraca = 0.8f;
 
     /// Riscos a 45 graus dentro do retangulo.
     void Hachura(DrawLinhasComponent& l, const Vector2 de, const Vector2 ate, const float fase, const SDL_Color cor) {
@@ -62,10 +71,12 @@ ZonasEmCampo::ZonasEmCampo(PoderesDoAluno::Campo& campo, std::vector<Player*> al
         if (mAlunos[k]) mOndeEstavam[k] = PoderesDoAluno::CentroDoAluno(*mAlunos[k]);
     }
     for (std::size_t k = 0; k < kRotulos; ++k) {
-        DrawTextComponent* t = campo.Texto(20, 260);
-        t->SetText(mNome);
+        DrawTextComponent* t = CriarTexto(campo.batalha, campo.batalha.FonteDoPlacar(), mNome, Vector2::Zero, kLetra, 260,
+                                          kLetra + 8, kOrdemDoNome);
+        t->SetIsVisible(false);
         t->SetColor(PoderesDoAluno::ParaVector3(kNome));
         mRotulos.push_back(t);
+        mEscritos.push_back(mNome);
     }
 }
 
@@ -82,17 +93,23 @@ void ZonasEmCampo::Atualizar(PoderesDoAluno::Campo& campo, Agravantes::Agravante
     for (std::size_t k = 0; k < mAlunos.size(); ++k) {
         if (!mAlunos[k]) continue;
         const Vector2 agora = PoderesDoAluno::CentroDoAluno(*mAlunos[k]);
-        if ((agora - mOndeEstavam[k]).LengthSq() > kSalto * kSalto) mGraca[k] = kGraca;
+        const bool saltou = (agora - mOndeEstavam[k]).LengthSq() > kSalto * kSalto;
+        if (saltou || mAlunos[k]->EstaAcorrentado()) mGraca[k] = kGraca;
         mOndeEstavam[k] = agora;
     }
     // O professor parado para a arena com ele.
     const Boss* chefe = campo.batalha.Chefe();
     if (chefe && chefe->Congelado()) return;
     mRelogio += deltaTime;
+    if (chefe && chefe->ZonasDescansam()) {
+        Recomecar();
+        return;
+    }
     if (mRelogio >= mProximaEm) {
         mZonas = dono.ZonasDaVez(campo, mVez, Agravantes::Zonas::DaVez(mId, mNivel, mVez));
         ++mVez;
         mValeu.assign(mZonas.size(), false);
+        mNomeEm.assign(mZonas.size(), std::nullopt);
         mLevaram.clear();
         mDesde = mProximaEm;
         mProximaEm += mPeriodo;
@@ -102,7 +119,10 @@ void ZonasEmCampo::Atualizar(PoderesDoAluno::Campo& campo, Agravantes::Agravante
     for (std::size_t k = 0; k < mZonas.size(); ++k) {
         if (mValeu[k] || t < mZonas[k].vale) continue;
         mValeu[k] = true;
-        campo.Tocar("cadeado.wav", 30);
+        if (mBateu < 0.0f || mRelogio - mBateu >= kEntreSons) {
+            mBateu = mRelogio;
+            campo.Tocar("cadeado.wav", 30);
+        }
         dono.AoValer(campo, mZonas[k]);
     }
 }
@@ -122,10 +142,20 @@ void ZonasEmCampo::Golpear(Battle& batalha) {
     }
 }
 
-void ZonasEmCampo::AoTrocarDeFase() {
+void ZonasEmCampo::Recomecar() {
     mZonas.clear();
     mValeu.clear();
-    mProximaEm = std::max(mProximaEm, mRelogio + Agravantes::Zonas::kDepoisDaFase);
+    mNomeEm.clear();
+    mProximaEm = mRelogio + Agravantes::Zonas::kDepoisDaFase;
+}
+
+void ZonasEmCampo::AoTrocarDeFase() {
+    // A vez cortada no meio recomeca com a fase nova; a que ja tinha acabado so espera a sua.
+    const float t = mRelogio - mDesde;
+    const bool cortada = std::any_of(mZonas.begin(), mZonas.end(), [t](const Zona& z) { return t < z.some; });
+    const float proxima = mProximaEm;
+    Recomecar();
+    if (!cortada) mProximaEm = std::max(mProximaEm, proxima);
 }
 
 bool ZonasEmCampo::Perigosa(const Vector2 onde, const float em) const {
@@ -178,18 +208,43 @@ void ZonasEmCampo::DesenharUma(PoderesDoAluno::Campo& campo, const Zona& z) cons
     }
 }
 
+Vector2 ZonasEmCampo::LugarDoNome(const Zona& z) const {
+    const Vector2 aluno = mOndeEstavam.empty() ? EmPx(0.5f, 0.8f) : mOndeEstavam.front();
+    const Caixa* melhor = nullptr;
+    float menor = 0.0f;
+    for (const Caixa& c : z.caixas) {
+        const Vector2 de = EmPx(c.x0, c.y0);
+        const Vector2 ate = EmPx(c.x1, c.y1);
+        // A distancia dele ate a caixa; a estreita, so se todas forem.
+        const Vector2 perto(std::clamp(aluno.x, de.x, ate.x), std::clamp(aluno.y, de.y, ate.y));
+        const float custo = (perto - aluno).Length() + (ate.x - de.x < kCabeONome ? 5000.0f : 0.0f);
+        if (melhor && custo >= menor) continue;
+        melhor = &c;
+        menor = custo;
+    }
+    if (!melhor) return aluno;
+    const Vector2 de = EmPx(melhor->x0, melhor->y0);
+    const Vector2 ate = EmPx(melhor->x1, melhor->y1);
+    const float x = ate.x - de.x > kComprida ? de.x + kCabeONome : (de.x + ate.x) / 2.0f;
+    const float margem = kCabeONome / 2.0f + 8.0f;
+    return Vector2(std::clamp(x, mCanto.x + margem, mCanto.x + mTamanho.x - margem), (de.y + ate.y) / 2.0f);
+}
+
 void ZonasEmCampo::Desenhar(PoderesDoAluno::Campo& campo) {
     const float t = mRelogio - mDesde;
     std::size_t rotulo = 0;
-    for (const Zona& z : mZonas) {
+    for (std::size_t k = 0; k < mZonas.size(); ++k) {
+        const Zona& z = mZonas[k];
         if (t < z.avisa || t >= z.some + kApaga || z.caixas.empty()) continue;
         DesenharUma(campo, z);
         if (rotulo >= mRotulos.size() || t >= z.some) continue;
-        // O nome, na primeira caixa.
-        const Caixa& c = z.caixas.front();
-        const Vector2 alto = EmPx((c.x0 + c.x1) / 2.0f, c.y0);
-        const float meio = (EmPx(0.0f, c.y1).y - alto.y) / 2.0f;
-        mRotulos[rotulo]->GetOwner()->SetPosition(alto + Vector2(0.0f, std::min(kDoAlto, meio)));
+        if (!mNomeEm[k]) mNomeEm[k] = LugarDoNome(z);
+        const std::string& texto = z.rotulo.empty() ? mNome : z.rotulo;
+        if (mEscritos[rotulo] != texto) {
+            mEscritos[rotulo] = texto;
+            mRotulos[rotulo]->SetText(texto);
+        }
+        mRotulos[rotulo]->GetOwner()->SetPosition(*mNomeEm[k]);
         mRotulos[rotulo]->SetIsVisible(true);
         ++rotulo;
     }

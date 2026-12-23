@@ -57,7 +57,7 @@ namespace Agravantes {
         }
     }
 
-    float MapaDeCalor::Periodo(const int nivel) { return PorNivel<float>(nivel, {7.0f, 5.5f, 4.5f}); }
+    std::size_t MapaDeCalor::Celulas(const int nivel) { return PorNivel<std::size_t>(nivel, {4, 5, 6}); }
     int MapaDeCalor::Tiros(const int nivel) { return PorNivel<int>(nivel, {3, 4, 5}); }
     float MapaDeCalor::Rapidez(const int nivel) { return PorNivel<float>(nivel, {70.0f, 85.0f, 100.0f}); }
 
@@ -76,19 +76,18 @@ namespace Agravantes {
         return mCalor[static_cast<std::size_t>(linha * kColunas + coluna)];
     }
 
-    std::optional<std::pair<int, int>> MapaDeCalor::Mapa::MaisQuente() const {
-        std::optional<std::pair<int, int>> melhor;
-        float maior = 0.0f;
+    std::vector<std::pair<int, int>> MapaDeCalor::Mapa::MaisQuentes(const std::size_t quantas, const float minimo) const {
+        std::vector<std::pair<int, int>> celulas;
         for (int l = 0; l < kLinhas; ++l) {
             for (int c = 0; c < kColunas; ++c) {
-                const float v = Calor(c, l);
-                if (v > maior) {
-                    maior = v;
-                    melhor = std::make_pair(c, l);
-                }
+                if (Calor(c, l) >= minimo) celulas.emplace_back(c, l);
             }
         }
-        return melhor;
+        std::stable_sort(celulas.begin(), celulas.end(), [this](const auto& a, const auto& b) {
+            return Calor(a.first, a.second) > Calor(b.first, b.second);
+        });
+        if (celulas.size() > quantas) celulas.resize(quantas);
+        return celulas;
     }
 
     std::pair<int, int> MapaDeCalor::Celula(const Vector2 onde, const Vector2 minimo, const Vector2 maximo) {
