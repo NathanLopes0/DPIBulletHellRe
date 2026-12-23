@@ -262,7 +262,19 @@ std::vector<LinhaDeDupla> DuplasGeral(const std::vector<Exportacao::FichaDeAluno
     return Cortar(OrdenarDuplas(std::move(linhas)), quantas);
 }
 
+std::vector<Lista> Abas(const bool dasNotas, const bool dosSemestres) {
+    std::vector<Lista> abas;
+    if (dasNotas) abas.assign(std::begin(kListas), std::end(kListas));
+    if (dosSemestres) {
+        for (const Progresso::Modo modo : {Progresso::Modo::Solo, Progresso::Modo::Dupla}) {
+            abas.push_back({modo, Dificuldade::Nivel::Normal, true});
+        }
+    }
+    return abas;
+}
+
 std::string NomeDaLista(const Lista l) {
+    if (l.semestre) return l.modo == Progresso::Modo::Dupla ? "Semestre em dupla" : "Semestre";
     const std::string nivel = l.nivel == Dificuldade::Nivel::Dificil ? "Difícil" : "Normal";
     return l.modo == Progresso::Modo::Dupla ? nivel + " em dupla" : nivel;
 }
@@ -274,9 +286,10 @@ int IndiceDaLista(const Progresso::Modo modo, const Dificuldade::Nivel nivel) {
     return 0;
 }
 
-int MoverLista(const int atual, const int passo) {
-    const int r = (atual + passo) % kQuantasListas;
-    return r < 0 ? r + kQuantasListas : r;
+int MoverLista(const int atual, const int passo, const int quantas) {
+    if (quantas <= 0) return 0;
+    const int r = (atual + passo) % quantas;
+    return r < 0 ? r + quantas : r;
 }
 
 namespace {

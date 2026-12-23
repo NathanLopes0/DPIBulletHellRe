@@ -421,7 +421,10 @@ testados):
   em duas listas, *Sozinho* e *Em dupla* (`PedidoDeRanking::semestre`;
   `Ranking::DeSemestres` e `DuplasNosSemestres`), começando pela de quem jogou:
   aprovadas de feitas e o CR, em dourado o concluído. A dupla aparece uma vez, com
-  o melhor semestre dela nas duas fichas. E um cartaz de cada lista na atração
+  o melhor semestre dela nas duas fichas. No ranking do curso (o do menu e o do
+  boletim sem matéria em foco), as mesmas duas vêm depois das quatro das notas
+  (`Ranking::Abas`), se alguém da turma já liberou o modo: até lá ele é segredo. E
+  um cartaz de cada lista na atração
   (`Atracao::CriarSemestres`), entre as listas do curso e o mural.
 - **O `tentativas.csv`** (`Pesquisa/Tentativas.h`, formato 7): as colunas
   `semestre` (a semente), `etapa` (1 a 6) e `aprendizados` (o caderno ao começar
@@ -811,9 +814,8 @@ tabela dela sai com `linha-de-base-semestre.sh --tabela`, e uma mudança de
 balanceamento depois desta pede outra autorização. O `SEMESTRE_ESTRITO` segue
 `nao` no CI até a sequência nova das provas ficar pronta.
 
-**Os limites conhecidos**: o ranking de semestres só abre da tela do fim do
-semestre (o do menu segue com as quatro listas do curso); o semestre largado
-pela ociosidade do gabinete não vai para a ficha.
+**O limite conhecido**: o semestre largado pela ociosidade do gabinete não vai
+para a ficha.
 
 ### 4.5 A nova sequência de dificuldade
 

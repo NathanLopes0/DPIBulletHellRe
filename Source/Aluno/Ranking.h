@@ -109,15 +109,17 @@ namespace Ranking {
     int PosicaoDaDuplaNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& um,
                                    const std::string& dois);
 
-    // ---- As quatro listas ----
+    // ---- As listas ----
 
-    /// Uma das quatro listas: o modo e o nivel em que as notas foram feitas. Quatro, e nao duas.
+    /// Uma lista: o modo e o nivel em que as notas foram feitas; ou a dos melhores semestres daquele
+    /// modo, em que o nivel nao conta.
     struct Lista {
         Progresso::Modo modo;
         Dificuldade::Nivel nivel;
+        bool semestre = false;
     };
 
-    /// As listas, na ordem das abas da tela: primeiro os dois niveis do solo,
+    /// As quatro das notas, na ordem das abas da tela: primeiro os dois niveis do solo,
     /// depois os da dupla.
     constexpr Lista kListas[] = {
         {Progresso::Modo::Solo,  Dificuldade::Nivel::Normal},
@@ -127,13 +129,17 @@ namespace Ranking {
     };
     constexpr int kQuantasListas = static_cast<int>(sizeof(kListas) / sizeof(kListas[0]));
 
+    /// As abas da tela: as quatro das notas, se 'dasNotas', e depois as duas dos semestres (sozinho e em
+    /// dupla), se 'dosSemestres'.
+    std::vector<Lista> Abas(bool dasNotas, bool dosSemestres);
+
     /// "Normal", "Dificil", "Normal em dupla", "Dificil em dupla" - com o i
-    /// agudo, em UTF-8.
+    /// agudo, em UTF-8. As dos semestres: "Semestre" e "Semestre em dupla".
     std::string NomeDaLista(Lista l);
 
     /// A posicao da lista de um modo e nivel em kListas.
     int IndiceDaLista(Progresso::Modo modo, Dificuldade::Nivel nivel);
 
-    /// A lista 'passo' abas depois da 'atual', dando a volta nas pontas.
-    int MoverLista(int atual, int passo);
+    /// A aba 'passo' depois da 'atual', entre 'quantas', dando a volta nas pontas.
+    int MoverLista(int atual, int passo, int quantas = kQuantasListas);
 }

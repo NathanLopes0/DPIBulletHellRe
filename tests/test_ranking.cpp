@@ -664,6 +664,36 @@ TEST_CASE("Ranking: as quatro listas, na ordem das abas, e o manche da a volta")
     CHECK(Ranking::MoverLista(1, 1) == 2);
 }
 
+TEST_CASE("Ranking: as abas do curso levam as dos semestres no fim, e o manche passa por todas") {
+    using Modo = Progresso::Modo;
+    const auto soNotas = Ranking::Abas(true, false);
+    REQUIRE(soNotas.size() == 4u);
+    for (const auto& l : soNotas) CHECK_FALSE(l.semestre);
+
+    const auto todas = Ranking::Abas(true, true);
+    REQUIRE(todas.size() == 6u);
+    // As das notas nao mudam de lugar: IndiceDaLista continua valendo.
+    for (size_t i = 0; i < 4u; ++i) {
+        CHECK_FALSE(todas[i].semestre);
+        CHECK(todas[i].modo == Ranking::kListas[i].modo);
+        CHECK(todas[i].nivel == Ranking::kListas[i].nivel);
+    }
+    CHECK(todas[4].semestre);
+    CHECK(todas[4].modo == Modo::Solo);
+    CHECK(Ranking::NomeDaLista(todas[4]) == "Semestre");
+    CHECK(todas[5].semestre);
+    CHECK(todas[5].modo == Modo::Dupla);
+    CHECK(Ranking::NomeDaLista(todas[5]) == "Semestre em dupla");
+    CHECK(Ranking::MoverLista(3, 1, 6) == 4);
+    CHECK(Ranking::MoverLista(5, 1, 6) == 0);
+    CHECK(Ranking::MoverLista(0, -1, 6) == 5);
+
+    const auto soSemestres = Ranking::Abas(false, true);
+    REQUIRE(soSemestres.size() == 2u);
+    CHECK(soSemestres[0].modo == Modo::Solo);
+    CHECK(soSemestres[1].modo == Modo::Dupla);
+}
+
 TEST_CASE("Ranking: a nota do Dificil fica na lista do Dificil, e so nela") {
     using Dificuldade::Nivel;
 
