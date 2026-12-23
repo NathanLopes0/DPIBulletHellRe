@@ -77,7 +77,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
 | D14 | Quantos poderes por matéria | **Decidido**: **seis** por matéria (cinco até a D16), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os seis são um de cada classe — tiro, defesa, campo, movimento e Ponto Extra — e mais um de qualquer das quatro primeiras |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), e o quinto, o do Ponto Extra, veio com a D16 |
-| D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8) |
+| D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
 | D17 | Oito provas | **Decidido** (23/12/2026): oito matérias, e não seis, para caber mais de uma *build*. **Proposta**: três fáceis, duas médias, duas difíceis e uma optativa, com os extras da D4 subindo aos poucos e um **aperto** nas quatro últimas (1, 2, 2 e 3): cada grau põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota, porque quem chega lá tem até sete aprendizados (4.8, 7.9) |
 
 ## 3. Os sistemas
@@ -240,9 +240,15 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
   poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
   passo, o que ele faz e, em azul claro, a conta dele (`Descricao::conta`: de
-  quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Os
+  quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Na prova, os
   aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2." O manche
   escolhe e o Botão 1 aprende.
+- **A troca** (23/12/2026): o Botão 2 troca a carta do cursor por outra da mesma matéria,
+  sorteada por peso entre as que o aluno não tem e que não estão na mesa
+  (`Aprendizados::CartaDaTroca`). Uma vez por escolha, e cada aluno da dupla tem a dele. O
+  número e se ela volta a cada escolha são duas constantes (`Semestre::kTrocas` e
+  `kTrocasVoltamACadaEscolha`). A carta nova chega de costas e vira, e o rodapé deixa de
+  oferecer a troca. O piloto não troca, então as contas do sorteio (S13) são de quem não troca.
 - As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
   sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
   ainda não tem, e na ordem do catálogo — os de tiro, o de movimento, os de
@@ -281,8 +287,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   compilação."
 - **Desde a classe Ponto Extra** (4.8): a carta que o libera leva a etiqueta amarela
   `LIBERA O PONTO EXTRA`, e, com o cursor nela, a linha de baixo diz o que ele é: "suas
-  Dúvidas fazem o professor soltar estrelas, e o Botão 2 gasta uma para limpar a tela"
-  — em dupla, "para proteger seu parceiro". Escolhida, o carimbo é `PONTO EXTRA!`, com o
+  Dúvidas fazem o professor soltar estrelas. O Botão 2 gasta uma, e faz o que a carta diz"
+  — em dupla, também "protege seu parceiro". Escolhida, o carimbo é `PONTO EXTRA!`, com o
   momento maior do combo.
 
 ### S5. O especial do Botão 3 — *descartado*
@@ -600,7 +606,7 @@ classe** dá o **combo** dela (D15).
     os poderes de campo agem juntos, com a vez 50% mais longa (`naVez` 1,5). O
     professor parado fica entre colchetes.
   - **Ponto Extra → *overflow*** (4.8): cada acerto conta por três na próxima estrela —
-    o professor solta o triplo —, e a que não cabe no bolso transborda: em vez de se
+    o professor solta o triplo —, **gastar limpa a tela toda**, e a que não cabe no bolso transborda: em vez de se
     perder, estoura numa onda curta (260 px) em volta do aluno. O registrador de oito
     *bits* embaixo do professor conta até estourar.
 - **O que mudou depois da primeira medida** (seção 7.5): o *cache* saltava
@@ -948,12 +954,35 @@ nada muda.
   matéria, abre tudo; a carta avisa antes ("LIBERA O PONTO EXTRA"). Cada matéria que dá
   carta tem um da classe, treze ao todo (5.2), e ele disputa a mão como qualquer outro
   (S13). Quem nunca o pega joga as oito provas sem o Ponto Extra.
+- **O que gastar faz** (pedido do Nathan, 23/12/2026): nada por si, além dos acertos da
+  sobrecarga na nota e, em dupla, do escudo do parceiro. Cada poder da classe diz a parte dele:
+
+  | Poder | O que o gasto faz |
+  |---|---|
+  | `TRIGGER` | onda de 200 px (`AFTER DELETE`) |
+  | vetor dinâmico | onda de 100 px, mais 50 por estrela que havia no bolso |
+  | DMA | apaga a faixa de 140 px entre o aluno e o professor |
+  | lema do bombeamento | onda de 300 px, e mais duas, uma por segundo |
+  | problema da mochila | os 12 tiros mais perto voltam como Dúvidas |
+  | `localStorage` | onda de 240 px (`clear()`) |
+  | sobrecarga de operador | o tiro sai em leque por 3 s |
+  | acumulador | mais nota e mais alcance a cada gasto: de 140 a 380 px |
+  | produtor-consumidor | onda de 260 px em volta do professor |
+  | aprendizado por reforço | onda de 120 a 320 px, conforme os tiros em campo |
+  | *bootstrap* | metade dos tiros do campo some |
+  | entrega contínua | onda de 240 px (`hotfix`) |
+  | *overcommit* | os 16 tiros mais perto morrem (o OOM *killer*) |
+  | *overflow* (o combo) | a tela toda |
+
+  As ondas em volta do aluno viram uma só, com a soma dos alcances (`Campo::AlargarAOnda`):
+  nenhuma se perde embaixo da outra. Em dupla vale o mesmo, a tela toda do *overflow*
+  inclusive, e a sincronia continua soltando a onda dela.
 - **De quem é a estrela**: com a classe, cada aluno conta os próprios acertos
   (`Aprendizados::Estrelas::Conta`), com a regra de sempre — uma a cada 80, oito para mais
   ou para menos —, e as que ele fecha caem do professor. Em dupla, só um dos dois pode ter
   a classe; o outro não pega nem gasta nenhuma.
 - **Um gasto não paga o seguinte.** Enquanto dura a sobrecarga do gasto (1,5 s), os acertos
-  no professor não contam para a próxima estrela. Fora do semestre isso é de graça, porque
+  no professor não contam para a próxima estrela (com a sobrecarga de operador, os 3 s do leque). Fora do semestre isso é de graça, porque
   o aluno nem atira; aqui, a mochila e a sobrecarga de operador acertam justamente nesse
   tempo. E o que o reforço e o *bootstrap* devolvem, juntos, é pouco mais de meia estrela por
   gasto. A primeira versão não tinha nenhum dos dois freios, e se pagava sozinha (7.9).
@@ -984,6 +1013,10 @@ quase sempre são outras; e a dificuldade delas (o agravante menor na quarta, e 
 à oitava). Com o sorteio novo, os quatro combos de antes têm outras sementes, e a `c7_e4` passou a
 ser a do *overflow*. O `segue`, que não desvia, sozinho zera da quinta prova em diante, com e sem
 poderes.
+
+**Depois da regravação, o gasto e a troca mudaram.** A linha de base do semestre e as medidas da
+7.9 ainda são as da onda de tela toda em todo gasto; falta medir a oitava prova de novo e regravar,
+com autorização, junto com a revisão dos poderes de movimento.
 
 **O recorde de semestre recomeça**: o `semestre.json` foi à sequência 4 (S9).
 
@@ -1115,8 +1148,8 @@ regra.
   os outros passivos.
 - **aprendizado por reforço** (Ponto Extra; passo 16). *Joga*: gastar é a ação, e o
   campo naquela hora, a recompensa: cada dois tiros do professor em campo contam como
-  um acerto para a próxima estrela, até 20 — um quarto dela. Gastar com a tela vazia
-  não rende nada. *Se vê*: um medidor ao lado do aluno, que enche até a recompensa; o
+  um acerto para a próxima estrela, até 20 — um quarto dela — e mais 10 px na onda, que
+  parte de 120. Gastar com a tela vazia rende pouco. *Se vê*: um medidor ao lado do aluno, que enche até a recompensa; o
   laço que sai do aluno e volta para ele; o carimbo `r = +14`.
 
 #### INF 220 · Thiago · Banco de Dados (feito no passo 8)
@@ -1161,8 +1194,8 @@ regra.
   *Se vê*: a placa `LIMIT 16` embaixo do professor enquanto vale, com uma casa por
   vaga; um anel em cada tiro que espera, aceso nos três que vão sair; e o carimbo
   dela em cima do aluno no começo.
-- **`TRIGGER`** (Ponto Extra; passo 16). *Joga*: `AFTER INSERT ON bolso`: a estrela que
-  entra no bolso dispara o gatilho, uma onda curta que apaga os tiros a até 200 px do
+- **`TRIGGER`** (Ponto Extra; passo 16). *Joga*: `AFTER INSERT OR DELETE ON bolso`: a estrela que
+  entra no bolso, e a que é gasta, dispara o gatilho, uma onda curta que apaga os tiros a até 200 px do
   aluno. Buscar a estrela no meio dos tiros passa a compensar. *Se vê*: em cima do aluno,
   uma linha de três casas entra na tabela pela direita, com a estrela; a onda; o carimbo
   `AFTER INSERT`.
@@ -1210,7 +1243,8 @@ regra.
   numa faísca, com o carimbo `extractMin()`.
 - **vetor dinâmico** (Ponto Extra; passo 16). *Joga*: a prova começa com duas estrelas, e
   cabem seis. O vetor nasce com as três casas de sempre; quando chega a quarta estrela,
-  `realloc()`: ele dobra, e não encolhe mais na prova. *Se vê*: as casas em cima do aluno,
+  `realloc()`: ele dobra, e não encolhe mais na prova. Gastar é um `pop_back()`: limpa
+  100 px em volta, e mais 50 por estrela que havia. *Se vê*: as casas em cima do aluno,
   com uma estrela em cada ocupada; no `realloc()`, o vetor novo, com o dobro delas.
 
 #### INF 250 · Ricardo · Organização de Computadores (feito nos passos 3 e 8)
@@ -1266,7 +1300,8 @@ não disparam: o `SELECT` solta no máximo uma a cada nove Dúvidas, e o *pipeli
 uma a cada duas.
 - **DMA** (Ponto Extra; passo 16). *Joga*: ninguém busca a estrela: ela sai do pulo de
   quando nasce, faz a curva e vem até o aluno, a 600 px/s. Vêm só as que cabem no bolso;
-  com o *overflow* (S12), todas, porque a que não cabe também serve. *Se vê*: um tracejado
+  com o *overflow* (S12), todas, porque a que não cabe também serve. Gastar limpa o
+  barramento: os tiros na faixa entre ele e o professor. *Se vê*: um tracejado
   da estrela até o aluno — o barramento —, com o rótulo `DMA`.
 
 #### INF 331 · Vladimir · Linguagens Formais e Autômatos (feito no passo 10)
@@ -1319,8 +1354,8 @@ uma a cada duas.
   estados em cima do aluno, um aceso por letra; no estado morto, um círculo em
   volta do professor, com a volta em si mesmo em cima e o rótulo `morto`; um `×`
   por um instante onde cada tiro não nasceu; o carimbo `estado morto`.
-- **lema do bombeamento** (Ponto Extra; passo 16). *Joga*: cada gasto se repete. Depois da
-  onda de sempre saem mais duas, curtas (300 px), uma a cada 1 s, de onde o aluno estiver.
+- **lema do bombeamento** (Ponto Extra; passo 16). *Joga*: cada gasto se repete. Sai uma
+  onda de 300 px na hora, e mais duas, uma a cada 1 s, de onde o aluno estiver.
   *Se vê*: a palavra em cima do aluno, com o meio bombeado a cada onda: `uvwxy`,
   `uvvwxxy`, `uvvvwxxxy`.
 
@@ -1434,7 +1469,8 @@ uma a cada duas.
   mais nova; o carimbo `.then()` quando ela resolve, no máximo um a cada 2 s.
 - **`localStorage`** (Ponto Extra; passo 16). *Joga*: as estrelas que sobram no bolso no fim
   de uma prova ficam guardadas, e a próxima começa com elas e mais a de sempre. Vale já
-  para as que sobraram da prova em que ele foi aprendido. *Se vê*: no começo da prova, por
+  para as que sobraram da prova em que ele foi aprendido. Gastar é um `clear()`, uma onda de
+  240 px. *Se vê*: no começo da prova, por
   2,5 s, a gaveta em cima do aluno, com `estrelas: 3`, e o carimbo `getItem()`.
 
 #### INF 340 · Luizinho · Linguagens de Programação (feito no passo 11)
@@ -1478,7 +1514,7 @@ uma a cada duas.
   instante onde cada tiro morreu (o destrutor); o carimbo `}` no fim.
 - **sobrecarga de operador** (Ponto Extra; passo 16). *Joga*: gastar um Ponto Extra trava o
   tiro do aluno por 1,5 s, que é a sobrecarga dele. Com este poder, ela não trava nada: o
-  tiro ganha outro significado, e nesse tempo cada Dúvida do gatilho sai com mais uma de
+  tiro ganha outro significado, e por 3 s cada Dúvida do gatilho sai com mais uma de
   cada lado, a 14°. *Se vê*: o `<<` em pé em cima do aluno enquanto dura; o carimbo
   `operator<<`.
 
@@ -1532,7 +1568,7 @@ uma a cada duas.
   uma seta tracejada até o alvo enquanto ela voa.
 - **acumulador** (Ponto Extra; passo 16). *Joga*: cada Ponto Extra gasto na prova vale mais
   que o anterior: doze acertos o primeiro, como sempre, catorze o segundo, e assim até
-  vinte e quatro. *Se vê*: as parcelas em barras em cima do aluno, uma por gasto, cada uma
+  vinte e quatro. E limpa mais longe: 140 px, e mais 40 a cada um, até 380. *Se vê*: as parcelas em barras em cima do aluno, uma por gasto, cada uma
   mais alta que a de antes, e o carimbo `soma += 14`.
 
 #### INF 310 · Vitor · Programação Concorrente e Distribuída (feito no passo 11)
@@ -1587,7 +1623,7 @@ uma a cada duas.
 - **produtor-consumidor** (Ponto Extra; passo 16). *Joga*: o professor produz as estrelas, e
   o aluno as consome. Com o bolso vazio, a produção dobra: cada acerto conta por dois. Com
   ele cheio, a estrela pronta espera a vaga — uma só — em vez de cair e se perder, e cai
-  quando o aluno gasta. *Se vê*: a vaga ao lado do professor, com a esteira que leva a ela —
+  quando o aluno gasta. Gastar consome a produção: a onda, de 260 px, sai do professor. *Se vê*: a vaga ao lado do professor, com a esteira que leva a ela —
   mais depressa com o bolso vazio — e a próxima enchendo embaixo; os carimbos `wait()`,
   quando a estrela para nela, e `signal()`, quando é solta.
 
@@ -1635,7 +1671,8 @@ uma a cada duas.
   `max`, e os lados da coluna tracejados; com o aluno dentro, ela enche de baixo
   para cima; no corte, a coluna riscada e o carimbo `max`.
 - ***bootstrap*** (Ponto Extra; passo 16). *Joga*: a amostragem é com reposição: o primeiro
-  Ponto Extra gasto na prova volta para o bolso, e depois um a cada quatro. *Se vê*: a urna
+  Ponto Extra gasto na prova volta para o bolso, e depois um a cada quatro. Cada gasto
+  sorteia uma amostra: metade dos tiros em campo some. *Se vê*: a urna
   em cima do aluno, uma bolinha por gasto, e uma estrela no lugar da que vai voltar; quando
   volta, ela faz um arco até o bolso, com o carimbo `com reposição`.
 
@@ -1678,7 +1715,7 @@ uma a cada duas.
   carimbo `no silver bullet?` quando ela sai.
 - **entrega contínua** (Ponto Extra; passo 16). *Joga*: a cada 20 s sem levar tiro, uma
   estrela é entregue ao lado do aluno, a 90 px, do lado de dentro do campo. Levar um tiro
-  quebra o *build*, e o *pipeline* recomeça. *Se vê*: as três etapas em cima do aluno —
+  quebra o *build*, e o *pipeline* recomeça. Gastar é um *hotfix*, uma onda de 240 px. *Se vê*: as três etapas em cima do aluno —
   `build`, `test`, `deploy` —, que acendem uma depois da outra; os carimbos `entregue!` e
   `build quebrou`.
 
@@ -1720,7 +1757,8 @@ uma a cada duas.
   espera. *Se vê*: o sinal que sai do aluno, a mira que fecha no tiro, um `X` onde ele
   sumiu e o carimbo `kill -9`; armado, a barra dele fica acesa na grade.
 - ***overcommit*** (Ponto Extra; passo 16). *Joga*: o sistema promete mais memória do que tem:
-  com o bolso vazio, o aluno ainda gasta um, fiado, e a próxima estrela paga a dívida.
+  com o bolso vazio, o aluno ainda gasta um, fiado, e a próxima estrela paga a dívida. E cada
+  gasto chama o OOM *killer*, que mata os 16 tiros mais perto.
   *Se vê*: devendo, uma estrela vermelha no lugar do bolso, com `−1`; os carimbos
   `overcommit`, ao gastar fiado, e `pago`.
 
