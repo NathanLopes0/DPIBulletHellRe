@@ -62,7 +62,10 @@ jobs:
       - name: Ferramentas
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build mingw-w64 zip
+          # So o compilador que o mingw64.cmake usa. O pacote mingw-w64 traz mais tres (277 MB ao
+          # todo), e num dia de rede lenta o download passou do limite de tempo do job.
+          sudo apt-get install -y --no-install-recommends ninja-build zip \
+            g++-mingw-w64-x86-64-posix mingw-w64-x86-64-dev binutils-mingw-w64-x86-64
 
       # Sem conseguir ler a publicada, para aqui: seguir recomecaria a contagem. Se uma publicacao
       # morreu no meio e o versao.txt sumiu da pagina, rode de novo o job Publicar dela.
