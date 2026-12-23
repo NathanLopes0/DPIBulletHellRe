@@ -190,6 +190,7 @@ void Arroyo::PorODisco(const int disco, const Vector2 centro, const bool voando)
             const char* parte = j == 0 ? "E" : (j == 2 * disco ? "D" : (j == disco ? "N" : "M"));
             conta = Um(Hanoi::kGatilhoDaConta, onde, parte + cor);
             if (!conta) continue;
+            conta->DefinirCenario(true);
         }
         // So o disco no ar machuca, e aceso; o que esta na pilha e cenario, apagado - e tapa o tiro:
         // quem se esconde no pe da torre nao alcanca o professor.
@@ -856,6 +857,7 @@ void Arroyo::AtualizarCaixeiro(const float t, const float deltaTime) {
             }
             if (Vivo(v.p)) v.p->SetPosition(v.onde);
             else v.p = Um(kGatilhoDoCaixeiro, v.onde, "");
+            if (v.p) v.p->DefinirCenario(true);
         }
         for (size_t k = 0; k < mRota.size(); ++k) {
             Linha(cidade(mRota[k]), cidade(mRota[(k + 1) % mRota.size()]), kRota);
