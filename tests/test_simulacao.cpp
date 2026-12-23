@@ -201,6 +201,12 @@ TEST_CASE("Simulacao: o piloto que desvia sai da frente do tiro, e sem tiro vai 
     // Encostado na parede da direita, nao foge para ela.
     const std::vector<Ameaca> deLado = {Ameaca{960.0f, 540.0f, 0.0f, 260.0f, 8.0f}};
     CHECK(Desviar(990.0f, 600.0f, 6.0f, 300.0f, deLado, 990.0f, 600.0f, faixa, Rumo{}).dx <= 0);
+    // Fugindo do que vem de baixo, ele passa da borda de cima da faixa; dali ele volta, e nao segue subindo
+    // para tras do professor. Subindo e o que o empate manteria.
+    const Faixa daMetade{0.0f, 240.0f, 1000.0f, 800.0f};
+    const Rumo subindo{0, -1};
+    CHECK(Desviar(500.0f, 235.0f, 6.0f, 300.0f, {}, 500.0f, 600.0f, daMetade, subindo).dy == 1);
+    CHECK(Desviar(500.0f, 60.0f, 6.0f, 300.0f, {}, 500.0f, 600.0f, daMetade, subindo).dy == 1);
 }
 
 TEST_CASE("Simulacao: o piloto que caca mira o contorno vermelho mais perto acima dele") {

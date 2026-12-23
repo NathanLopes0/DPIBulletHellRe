@@ -231,9 +231,14 @@ namespace Simulacao {
         for (int dy = -1; dy <= 1; ++dy) {
             for (int dx = -1; dx <= 1; ++dx) {
                 const float n = (dx != 0 && dy != 0) ? 0.70710678f : 1.0f;
+                // A faixa segura quem esta nela. Quem passou dela - fugindo do que vem de baixo - conta de onde
+                // esta: preso a borda, todo rumo daria no mesmo lugar, e ele seguiria subindo, para tras do
+                // professor, sem voltar.
                 const auto onde = [&](const float t) {
-                    return std::make_pair(std::clamp(x + static_cast<float>(dx) * n * rapidez * t, faixa.esquerda, faixa.direita),
-                                          std::clamp(y + static_cast<float>(dy) * n * rapidez * t, faixa.topo, faixa.chao));
+                    return std::make_pair(std::clamp(x + static_cast<float>(dx) * n * rapidez * t, std::min(x, faixa.esquerda),
+                                                     std::max(x, faixa.direita)),
+                                          std::clamp(y + static_cast<float>(dy) * n * rapidez * t, std::min(y, faixa.topo),
+                                                     std::max(y, faixa.chao)));
                 };
                 float custo = 0.0f;
                 for (size_t k = 0; k < std::size(kOlhar); ++k) {
