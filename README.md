@@ -395,7 +395,8 @@ pontos.
 
 **O ranking** (do menu, a média do curso; do boletim, a matéria em foco) tem
 **quatro listas**: Normal, Difícil, Normal em dupla e Difícil em dupla. Cada nível
-tem o seu topo. Cada linha traz a personagem do aluno, de capelo para quem já se
+tem o seu topo. O do curso ganha mais duas, **Semestre** e **Semestre em dupla**, quando
+alguém libera o Modo Semestre. Cada linha traz a personagem do aluno, de capelo para quem já se
 formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
 borrados.
 
