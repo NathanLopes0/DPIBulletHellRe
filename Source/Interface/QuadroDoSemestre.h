@@ -50,9 +50,6 @@ namespace QuadroDoSemestre {
     /// so da os nomes, "Conexão: desvio 301.".
     std::string Caderno(const Semestre::Andamento& a, std::size_t quem);
     std::string Conexoes(const Semestre::Andamento& a, std::size_t quem);
-    /// O que falta para o Ponto Extra do aluno 'quem' (D16): o semestre comeca sem ele. Vazia com ele
-    /// liberado, e no fim do semestre.
-    std::string PontoExtra(const Semestre::Andamento& a, std::size_t quem);
 
     // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
 

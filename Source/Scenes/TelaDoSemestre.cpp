@@ -112,9 +112,7 @@ void TelaDoSemestre::CriarCadernos() {
         const float meio = largura / 2.0f;
         Texto(QuadroDoSemestre::Caderno(a, 0), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
         const std::string conexoes = QuadroDoSemestre::Conexoes(a, 0);
-        const std::string semEle = QuadroDoSemestre::PontoExtra(a, 0);
         if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.738f, 18, 1100)->SetColor(Color::LightBlue);
-        else if (!semEle.empty()) Texto(semEle, meio, altura * 0.738f, 18, 1100)->SetColor(kApagado);
         return;
     }
     const float metade = largura / 2.0f;
@@ -122,9 +120,7 @@ void TelaDoSemestre::CriarCadernos() {
         const float meio = metade * (static_cast<float>(quem) + 0.5f);
         Texto(QuadroDoSemestre::Caderno(a, quem), meio, altura * 0.695f, 17, 570, 2)->SetColor(CorDoTextoDoAluno(quem));
         const std::string conexoes = QuadroDoSemestre::Conexoes(a, quem);
-        const std::string semEle = QuadroDoSemestre::PontoExtra(a, quem);
         if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.737f, 16, 570)->SetColor(Color::LightBlue);
-        else if (!semEle.empty()) Texto(semEle, meio, altura * 0.737f, 16, 570)->SetColor(kApagado);
     }
 }
 
