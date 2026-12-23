@@ -123,7 +123,7 @@ lá, e é por isso que nenhuma tela pode exigir outra tecla.
 | **Botão 2** | `B` | `E` | voltar, apagar, sobrecarga |
 | **Botão 3** | `N` | `H` | o extra de cada tela (hoje, o ranking da matéria) |
 | **Start** | `P` | `T` | pausa a batalha (abaixo) |
-| **Select** | `O` | `R` | abre as opções, das telas de menu (abaixo) |
+| **Select** | `O` | `R` | abre as opções, das telas de menu e da batalha (abaixo) |
 | **Foco** | `Shift` esquerdo | `Q` | segurado, o aluno anda devagar e vê a hitbox |
 
 São essas as teclas que o encoder do painel manda quando ele se apresenta como
@@ -186,15 +186,16 @@ numeração comum dos encoders "zero delay"; o nome antigo `"pausa"` ainda vale
 como o Start).
 
 **O Start pausa a batalha**, de qualquer jogador: abre o mesmo menu do
-computador — continuar, recomeçar a fase, sair dela —, o rodapé diz
+computador — continuar, opções, recomeçar a fase, sair dela —, o rodapé diz
 "START continuar", e apertá-lo de novo também continua, com a contagem 3, 2, 1.
 No computador o `ESC` faz o mesmo, sem aparecer escrito.
 
 **O Select abre as opções**, de qualquer jogador, nas telas de menu — o menu
 principal, a seleção de fases, a dificuldade, o boletim, as horas e o Como
 Jogar —, e voltar delas (o Botão 2, ou o Select de novo) leva à mesma tela de
-onde se veio (`Game::AbrirOpcoes`). Na batalha ele não faz nada, e também não
-no meio de uma escolha — a matrícula sendo digitada, a personagem sendo
+onde se veio (`Game::AbrirOpcoes`). Na batalha ele pausa a luta e abre
+as mesmas opções por cima dela; voltar leva ao menu da pausa, e continuar conta
+3, 2, 1. Ele não faz nada no meio de uma escolha — a matrícula sendo digitada, a personagem sendo
 montada, o orientador sendo votado —, que se perderia. No gabinete as opções
 não têm a linha da tela cheia: o jogo está sempre em tela cheia.
 

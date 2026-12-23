@@ -1113,7 +1113,7 @@ TEST_CASE("HudHostil: o menu do professor - a pausa, a linha dele, e cada clique
                 CHECK(q.cliques <= cliques + 1);   // um clique de cada vez
                 cliques = q.cliques;
                 CHECK(q.foco >= 0);
-                CHECK(q.foco <= kLinhaDeVoltar);
+                CHECK(q.foco <= (q.tela == TelaDoMenu::Pausa ? kLinhaDoProfessor : kLinhaDeVoltar));
                 if (q.tela == TelaDoMenu::Pausa && q.foco == kLinhaDoProfessor) linhaDele = true;
                 if (q.tela == TelaDoMenu::Opcoes) opcoes = true;
             }

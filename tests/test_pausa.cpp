@@ -24,6 +24,8 @@ TEST_CASE("Pausa: o menu abre no Continuar, e da a volta nas pontas") {
     CHECK(Escolhida(m) == Opcao::Continuar);
 
     Mover(m, 1);
+    CHECK(Escolhida(m) == Opcao::Opcoes);
+    Mover(m, 1);
     CHECK(Escolhida(m) == Opcao::Recomecar);
     Mover(m, 1);
     CHECK(Escolhida(m) == Opcao::Sair);
@@ -54,6 +56,7 @@ TEST_CASE("Pausa: cada opcao tem um texto, e nenhum se repete") {
         vistos.insert(t);
     }
     CHECK(static_cast<int>(vistos.size()) == kQuantas);
+    CHECK(std::string(Texto(Opcao::Opcoes)) == "Opções");
     CHECK(std::string(Texto(Opcao::Recomecar)) == "Recomeçar a fase");
 }
 
