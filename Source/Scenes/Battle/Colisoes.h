@@ -53,8 +53,9 @@ public:
         virtual void ProfessorAcertado(const PlayerProjectile& tiro, const CircleColliderComponent& corpo,
                                        bool ouviu) = 0;
 
-        /// O aluno pegou um Ponto Extra. 'primeiroDoQuadro': o primeiro deste quadro (o som toca um so).
-        virtual void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) = 0;
+        /// O aluno pegou um Ponto Extra. 'coube': se havia lugar no bolso dele. 'primeiroDoQuadro': o
+        /// primeiro deste quadro (o som toca um so).
+        virtual void PontoExtraPego(Player& aluno, bool coube, bool primeiroDoQuadro) = 0;
         /// Na dupla, o fio da explicacao desfez 'projetil' (Juntos.h).
         virtual void CortadoPeloFio(const BossProjectile& projetil) = 0;
         /// A Duvida 'tiro' bateu na metade 'metade' do cadeado duplo (Cadeado.h). Devolve se acendeu

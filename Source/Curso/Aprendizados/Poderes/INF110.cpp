@@ -102,4 +102,6 @@ namespace Aprendizados {
         const float erros = static_cast<float>(mErros) + static_cast<float>(mAcertos) / static_cast<float>(kAcertos);
         return std::min({1.0f, erros / static_cast<float>(kErros), 1.0f - mEspera / kEntre});
     }
+
+    int Acumulador::AMais(const int n) { return std::clamp(kPasso * n, 0, kTeto); }
 }

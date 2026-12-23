@@ -37,9 +37,10 @@ namespace Nota {
         return antes - mNota;
     }
 
-    void Conta::GastarPontoExtra() {
-        mNota = PontoExtra::NotaDepois(mNota, mAcertosSofridos, PorJogador(kGanhoPorAcerto),
-                                       PontoExtra::TirosNaSobrecarga());
+    void Conta::GastarPontoExtra() { PagarAcertos(PontoExtra::TirosNaSobrecarga()); }
+
+    void Conta::PagarAcertos(const int quantos) {
+        mNota = PontoExtra::NotaDepois(mNota, mAcertosSofridos, PorJogador(kGanhoPorAcerto), quantos);
     }
 
     bool Conta::Desfazer(const Marca& marca) {

@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <string>
+#include <vector>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF332.h"
@@ -208,6 +210,53 @@ namespace Aprendizados {
             q.legenda = t < kAge          ? "os tiros acima de você"
                         : t < kAge + 0.8f ? "você vira o pivô: eles deslizam para os lados"
                                           : "e abre um corredor até o professor";
+            return q;
+        }
+
+        Quadro PreviaDaMochila(const float t) {
+            Quadro q;
+            constexpr float kX = 0.42f;
+            constexpr float kY = 0.74f;
+            constexpr float kGasta = 0.7f;
+            constexpr float kEntrou = 1.2f;
+            constexpr float kVolta = 1.5f;
+            const Vector2 aluno(kX, kY / kAspecto);
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Os mais perto entram; os outros a onda leva.
+            std::vector<Vector2> onde;
+            for (const auto& [x, y] : CampoCheio()) onde.emplace_back(x, y / kAspecto);
+            std::vector<std::size_t> dentro = Mochila::Encher(aluno, onde);
+            constexpr std::size_t kNaPrevia = 6;
+            if (dentro.size() > kNaPrevia) dentro.resize(kNaPrevia);
+            constexpr float kMx = 0.66f;
+            constexpr float kMy = 0.74f;
+            const float vai = Fase(t, kGasta, kEntrou);
+            for (std::size_t i = 0; i < onde.size(); ++i) {
+                const auto& [x, y] = CampoCheio()[i];
+                const auto em = std::find(dentro.begin(), dentro.end(), i);
+                if (em == dentro.end()) {
+                    if (t < kEntrou) q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+                    continue;
+                }
+                const auto k = static_cast<float>(em - dentro.begin());
+                if (t < kVolta) {
+                    const float cx = kMx - 0.03f + 0.03f * std::fmod(k, 3.0f);
+                    const float cy = kMy + 0.02f - 0.045f * std::floor(k / 3.0f);
+                    q.pontos.push_back({Marca::TiroDoProfessor, x + (cx - x) * vai, y + (cy - y) * vai});
+                    continue;
+                }
+                const float sobe = Fase(t, kVolta + 0.12f * k, kVolta + 0.12f * k + 0.7f);
+                if (sobe < 1.0f) q.pontos.push_back({Marca::Duvida, kMx + (0.5f - kMx) * sobe, kMy - 0.05f + (0.17f - kMy) * sobe});
+            }
+            if (t >= kGasta) {
+                Retangulo(q, Marca::Efeito, kMx - 0.055f, kMy - 0.07f, kMx + 0.055f, kMy + 0.07f);
+                Tracar(q, Marca::Efeito, kMx - 0.025f, kMy - 0.07f, kMx - 0.025f, kMy - 0.11f);
+                Tracar(q, Marca::Efeito, kMx - 0.025f, kMy - 0.11f, kMx + 0.025f, kMy - 0.11f);
+                Tracar(q, Marca::Efeito, kMx + 0.025f, kMy - 0.11f, kMx + 0.025f, kMy - 0.07f);
+                q.rotulos.push_back({std::to_string(Mochila::kCabem) + "/" + std::to_string(Mochila::kCabem), kMx + 0.15f, kMy});
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kVolta ? "Botão 2: os mais perto vão pra mochila" : "e voltam como Dúvidas, no professor";
             return q;
         }
     }

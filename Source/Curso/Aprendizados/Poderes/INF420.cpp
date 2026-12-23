@@ -105,4 +105,8 @@ namespace Aprendizados {
     float Alucinacao::Desdobrado(const float t) {
         return std::clamp(t / kDesdobrar, 0.0f, 1.0f);
     }
+
+    // ---- O aprendizado por reforco ----
+
+    int Reforco::Recompensa(const int tiros) { return std::clamp(tiros, 0, kTeto); }
 }

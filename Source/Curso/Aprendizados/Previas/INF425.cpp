@@ -190,5 +190,40 @@ namespace Aprendizados {
                                      : "e ela é cortada: os tiros somem";
             return q;
         }
+
+        Quadro PreviaDoBootstrap(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.7f;
+            constexpr float kGasta = 0.7f;
+            constexpr float kVolta = 1.3f;
+            constexpr float kChega = 2.2f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const float raio = 1.2f * Fase(t, kGasta, kGasta + 0.5f);
+            ForaDaOnda(q, CampoCheio(), kX, kY, raio);
+            if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
+            // A urna: a sorteada sai, e e devolvida.
+            Retangulo(q, Marca::Efeito, kX - 0.13f, kY + 0.09f, kX + 0.13f, kY + 0.21f);
+            for (int k = 0; k < 3; ++k) {
+                const float bx = kX - 0.08f + 0.08f * static_cast<float>(k);
+                constexpr float kBy = kY + 0.15f;
+                if (k < 2 || t < kGasta) {
+                    q.pontos.push_back({Marca::Estrela, bx, kBy});
+                    continue;
+                }
+                if (t < kVolta) continue;
+                // O arco da volta, por fora do aluno.
+                const float u = Fase(t, kVolta, kChega);
+                const float a = Math::Pi * (0.5f - u);
+                const float x = bx + 0.16f * std::cos(a) * (u < 1.0f ? 1.0f : 0.0f);
+                const float y = kBy - 0.34f * (1.0f - u);
+                q.pontos.push_back({Marca::Estrela, x, y});
+                if (u < 1.0f) Seta(q, Marca::Efeito, x + 0.03f, y - 0.05f, x + 0.03f, y + 0.05f);
+            }
+            if (t >= kVolta) q.rotulos.push_back({"com reposição", 0.8f, kY - 0.04f});
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kVolta ? "gastou o primeiro da prova..." : "e ele volta para o bolso";
+            return q;
+        }
     }
 }

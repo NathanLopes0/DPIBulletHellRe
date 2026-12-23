@@ -228,6 +228,17 @@ namespace Simulacao {
     std::optional<float> MiraDaCaca(float x, float y, const std::vector<Presa>& presas);
     constexpr float kAlcanceDaCaca = 450.0f;
 
+    // ---- O Ponto Extra do piloto, no Modo Semestre ----
+
+    /// Se o piloto gasta um Ponto Extra agora, com 'noBolso' de 'cabem', 'perto' ameacas a ate kPertoDemais
+    /// px e 'aVista' no alcance do olhar: apertado (kAperto delas perto), ou com o bolso cheio - a proxima
+    /// estrela se perderia - e o que limpar (kValeAPena a vista). E o jeito de quem aprendeu a usa-lo, sem
+    /// guardar para a prova seguinte.
+    bool GastarPontoExtra(int noBolso, int cabem, int perto, int aVista);
+    constexpr float kPertoDemais = 140.0f;
+    constexpr int kAperto = 4;
+    constexpr int kValeAPena = 6;
+
     // ---- O piloto que desvia, no jogo de plataforma ----
 
     /// Um dos seis jeitos de jogar plataforma: andar para um lado ou para o outro ao longo do chao, ou

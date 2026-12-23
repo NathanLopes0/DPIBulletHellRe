@@ -1,6 +1,6 @@
 //
 // As regras puras dos poderes da INF 420 (o Julio): os agentes, a retropropagacao, o gradiente
-// descendente, os guardrails e a alucinacao. O lado SDL de cada um esta em
+// descendente, os guardrails, a alucinacao e o aprendizado por reforco. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF420.cpp.
 //
 
@@ -116,5 +116,14 @@ namespace Aprendizados {
         /// ...depois de 't' s de falso: o desdobrar (0 a 1).
         float Desdobrado(float t);
         constexpr float kDesdobrar = 0.25f;
+    }
+
+    // ---- O aprendizado por reforco (INF 420): gastar o Ponto Extra na hora certa traz a proxima estrela ----
+    namespace Reforco {
+        /// A recompensa da acao: um acerto a mais na conta da estrela por tiro do professor em campo, ate kTeto.
+        constexpr int kTeto = 32;
+        int Recompensa(int tiros);
+        /// O "+r" sobe do aluno por tanto tempo (s).
+        constexpr float kMostra = 0.9f;
     }
 }

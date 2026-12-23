@@ -64,4 +64,11 @@ namespace Aprendizados {
     bool Escopo::Dentro(const Vector2 centro, const Vector2 ponto) {
         return std::fabs(ponto.x - centro.x) <= kLargura / 2.0f && std::fabs(ponto.y - centro.y) <= kAltura / 2.0f;
     }
+
+    std::array<Vector2, 2> Sobrecarga::Leque(const Vector2 rumo) {
+        const float c = std::cos(kGraus * Math::Pi / 180.0f);
+        const float s = std::sin(kGraus * Math::Pi / 180.0f);
+        return {Vector2(rumo.x * c + rumo.y * s, rumo.y * c - rumo.x * s),
+                Vector2(rumo.x * c - rumo.y * s, rumo.y * c + rumo.x * s)};
+    }
 }

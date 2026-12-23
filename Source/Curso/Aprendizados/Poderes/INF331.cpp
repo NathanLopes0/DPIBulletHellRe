@@ -101,4 +101,13 @@ namespace Aprendizados {
         if (lidos.size() > static_cast<std::size_t>(kMaximo)) lidos.resize(static_cast<std::size_t>(kMaximo));
         return lidos;
     }
+
+    std::string Bombeamento::Palavra(const int i) {
+        const std::size_t vezes = static_cast<std::size_t>(std::max(0, i));
+        return "u" + std::string(vezes, 'v') + "w" + std::string(vezes, 'x') + "y";
+    }
+
+    int Bombeamento::Sairam(const float desde) {
+        return std::clamp(static_cast<int>(std::floor(desde / kEntre)), 0, kVezes);
+    }
 }

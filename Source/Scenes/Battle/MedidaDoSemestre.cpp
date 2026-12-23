@@ -69,6 +69,12 @@ void MedidaDoSemestre::AoPerderNota(Battle& /*b*/, const Player& /*aluno*/, cons
     ++mCausas[causa];
 }
 
+void MedidaDoSemestre::AoPegarPontoExtra(Battle& /*b*/, const Player& /*aluno*/, const bool coube) {
+    Estrela(coube ? "pegou" : "sobrou");
+}
+
+void MedidaDoSemestre::AoUsarPontoExtra(Battle& /*b*/, const Player& /*aluno*/) { Estrela("gastou"); }
+
 void MedidaDoSemestre::AoDecidir(Battle& /*b*/, const bool /*aprovado*/) {
     const double quadros = mQuadros > 0 ? static_cast<double>(mQuadros) : 1.0;
     std::printf("MEDIDA seg=%.0f pressao=%.3f vivos=%.1f", static_cast<double>(mSegundos),
@@ -78,6 +84,7 @@ void MedidaDoSemestre::AoDecidir(Battle& /*b*/, const bool /*aprovado*/) {
     Escrever("desfez", mDesfez);
     Escrever("duvidas", mDuvidas);
     Escrever("causas", mCausas);
+    Escrever("estrelas", mEstrelas);
     std::printf("\n");
     std::fflush(stdout);
 }

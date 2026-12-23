@@ -42,6 +42,8 @@ namespace Nota {
         /// Um aluno gastou o Ponto Extra: a sobrecarga vale os acertos que ele daria nela
         /// (PontoExtra::NotaDepois), repartidos como os de um jogador.
         void GastarPontoExtra();
+        /// A nota sobe como com mais 'quantos' acertos no professor, um a um pela curva.
+        void PagarAcertos(int quantos);
 
         /// A fase em curso acabou. Sem acerto sofrido nela, paga o bonus de fase limpa vezes 'fator'
         /// (Boss::FatorDaFaseLimpa: 1, a nao ser num chefe de mais fases) e devolve true. Com 'fator'

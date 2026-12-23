@@ -20,7 +20,7 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
 - Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
   como nos consoles de 8 bits, baixo: toca a cada passo.
 - Assets/Sounds/menu_confirmar.wav: a opcao foi escolhida. Dois bips da mesma onda, subindo.
-- Assets/Sounds/prova1.wav a prova6.wav: as provas do Modo Semestre pousando, no dia em que ele
+- Assets/Sounds/prova1.wav a prova8.wav: as provas do Modo Semestre pousando, no dia em que ele
   aparece (Source/Interface/SemestreAparece.h). Um baque e um bip, cada um uma nota acima do anterior.
 - Assets/Sounds/semestre.wav: a faixa do modo se abre. A fanfarra: a mesma escala, ate o acorde.
 
@@ -131,7 +131,7 @@ def amostra_quadrada(t, toques, volume):
 
 # ---- O Modo Semestre aparece ----
 
-NOTAS_DAS_PROVAS = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5]   # do, re, mi, sol, la, do
+NOTAS_DAS_PROVAS = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5]   # do, re, mi, sol, la, do, re, mi
 DURACAO_DA_PROVA = 0.17
 VOLUME_DA_PROVA = 0.17
 VOLUME_DO_BAQUE = 0.22

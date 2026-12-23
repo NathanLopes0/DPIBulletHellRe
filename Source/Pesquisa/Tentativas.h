@@ -105,7 +105,7 @@ namespace Tentativas {
         int cadeados = 0;            ///< os cadeados duplos que o professor fechou (D22)
         int cadeadosAbertos = 0;     ///< os abertos a tempo
         // Desde o formato 7: o Modo Semestre (requisitos-semestre.md, S9 e D11).
-        int etapa = 0;               ///< a prova do semestre (1 a 6); 0 numa prova do curso
+        int etapa = 0;               ///< a prova do semestre (1 a 8); 0 numa prova do curso
         std::uint32_t semestre = 0;  ///< a semente do semestre; so com etapa
         std::vector<Jogador> jogadores;
         std::vector<Fase> fases;

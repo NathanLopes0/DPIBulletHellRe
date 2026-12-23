@@ -173,7 +173,7 @@ void Player::AndarNaPlataforma(const float deltaTime) {
 
 void Player::LerBotaoDeTiro(const Uint8* keyState) {
     // A sobrecarga trava o tiro, e o branco tambem. O piloto da simulacao atira sempre que pode (--atira).
-    if (mTempoDeSobrecarga > 0.0f || mDeBranco) return;
+    if (TravadoPelaSobrecarga() || mDeBranco) return;
     const bool atira = GetScene()->GetGame()->ConfiguracaoDaSimulacao().atira ||
                        Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Um);
     if (atira) Atirar();
@@ -222,8 +222,8 @@ void Player::Atirar() {
 
 void Player::LerBotaoDoPontoExtra(const Uint8* keyState) {
 
-    if (!Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Dois)) return;
-    if (mPontosExtras <= 0 || mEsperaDoPontoExtra > 0.0f) return;
+    if (!PodeGastarPontoExtra()) return;
+    if (!Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Dois) && !mPiloto.GastaOPontoExtra(*this)) return;
 
     mPontosExtras--;
     auto* battle = dynamic_cast<Battle*>(GetScene());
@@ -338,7 +338,7 @@ void Player::AtualizarCorDoEstado() {
         mDesenho->SetColor(rg, rg, 255);
         return;
     }
-    if (mTempoDeSobrecarga > 0.0f) {
+    if (TravadoPelaSobrecarga()) {
         const Uint8 gb = Onda(mPulsoDaSobrecarga);
         mDesenho->SetColor(255, gb, gb);
         return;
@@ -425,6 +425,13 @@ void Player::AtualizarReforco(const float deltaTime) {
     if (mTempoDeReforco <= 0.0f && mDesenho) mDesenho->DefinirRastroDeCor(false, SDL_Color{});
 }
 
-void Player::GanharPontoExtra() {
-    mPontosExtras = Math::Clamp(mPontosExtras + 1, 0, kMaximoDePontosExtras);
+bool Player::GanharPontoExtra() {
+    const int antes = mPontosExtras;
+    mPontosExtras = PontoExtra::MaisUm(mBolso, antes);
+    return mPontosExtras > antes;
+}
+
+void Player::DefinirBolso(const PontoExtra::Bolso& bolso) {
+    mBolso = bolso;
+    mPontosExtras = bolso.comeca;
 }

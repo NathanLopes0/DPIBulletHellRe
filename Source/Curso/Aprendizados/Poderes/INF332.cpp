@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <numeric>
 
 namespace Aprendizados {
 
@@ -83,5 +84,15 @@ namespace Aprendizados {
         if (std::fabs(d) >= kCorredor) return x;
         if (d > 0.0f) return std::min(x + kDesliza * dt, pivo + kCorredor);
         return std::max(x - kDesliza * dt, pivo - kCorredor);
+    }
+
+    std::vector<std::size_t> Mochila::Encher(const Vector2 aluno, const std::vector<Vector2>& tiros) {
+        std::vector<std::size_t> ordem(tiros.size());
+        std::iota(ordem.begin(), ordem.end(), std::size_t{0});
+        std::stable_sort(ordem.begin(), ordem.end(), [&](const std::size_t a, const std::size_t b) {
+            return (tiros[a] - aluno).LengthSq() < (tiros[b] - aluno).LengthSq();
+        });
+        if (ordem.size() > static_cast<std::size_t>(kCabem)) ordem.resize(static_cast<std::size_t>(kCabem));
+        return ordem;
     }
 }

@@ -1,9 +1,9 @@
 //
 // Os aprendizados do Modo Semestre, inteiros (Documentacao/requisitos-semestre.md, secao 5): o que o
 // aluno leva de cada materia aprovada - um poder passivo com um conceito dela, que age sozinho e tem a
-// sua cara. Cada materia tem cinco - um de tiro, um de movimento, um de defesa, um de campo e um quinto
-// de qualquer classe (D14) -, e o aluno escolhe um entre tres sorteados deles (D8); cada um se aprende
-// uma vez so (D9).
+// sua cara. Cada materia tem seis - um de tiro, um de movimento, um de defesa, um de campo, um quinto de
+// qualquer dessas classes (D14) e um de Ponto Extra (D16) -, e o aluno escolhe um entre tres sorteados
+// deles (D8); cada um se aprende uma vez so (D9).
 //
 // Nesta pasta mora o que e regra; quem joga e o AprendizadosEmCampo, na batalha, e quem mostra as
 // cartas e a EscolhaDoAprendizado. Nada aqui conhece Game, Scene nem SDL. Cada parte no seu arquivo:
@@ -11,6 +11,7 @@
 //   Caderno.h    o que o aluno ja aprendeu, e o caderno da linha de comando (--aprendizados)
 //   Cartas.h     as cartas de cada escolha
 //   Combos.h     tres da mesma classe dao o combo dela (S12)
+//   Estrelas.h   o Ponto Extra no semestre: quem o libera, o bolso e a conta da estrela (D16)
 //   Conexoes.h   dois certos, de classes diferentes, mudam o jeito de um agir (Buildcraft)
 //   Ritmo.h      os poderes que agem sozinhos de tempos em tempos, e a barra de cada um na grade
 //   Impulso.h    quando um poder de movimento pode impulsionar o aluno
@@ -26,6 +27,7 @@
 #include "Catalogo.h"
 #include "Combos.h"
 #include "Conexoes.h"
+#include "Estrelas.h"
 #include "Impulso.h"
 #include "Ritmo.h"
 #include "Poderes/INF213.h"

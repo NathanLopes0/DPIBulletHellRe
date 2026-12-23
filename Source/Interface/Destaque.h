@@ -1,5 +1,5 @@
 //
-// O movimento das telas de escolha: o foco, a entrada dos cartoes e a trilha das seis provas.
+// O movimento das telas de escolha: o foco, a entrada dos cartoes e a trilha das provas do semestre.
 //
 
 #pragma once

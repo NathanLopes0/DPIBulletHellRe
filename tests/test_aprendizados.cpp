@@ -35,14 +35,15 @@ namespace {
         });
     }
 
-    /// O lugar da carta na materia, pela classe: os de tiro primeiro, o de movimento, os de defesa e
-    /// os de campo.
+    /// O lugar da carta na materia, pela classe: os de tiro primeiro, o de movimento, os de defesa, os de
+    /// campo e o de Ponto Extra.
     int Lugar(const Aprendizados::Tipo tipo) {
         switch (tipo) {
             case Aprendizados::Tipo::Tiro:      return 0;
             case Aprendizados::Tipo::Movimento: return 1;
             case Aprendizados::Tipo::Defesa:    return 2;
             case Aprendizados::Tipo::Campo:     return 3;
+            case Aprendizados::Tipo::PontoExtra: return 4;
         }
         return -1;
     }
@@ -53,7 +54,7 @@ namespace {
     }
 }
 
-TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um, ate cinco por materia") {
+TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um, ate seis por materia") {
     std::set<std::string> chaves;
     std::map<std::string, std::vector<Id>> porMateria;
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
@@ -72,38 +73,41 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
         CHECK(Aprendizados::DaChave(d.chave) == d.id);
         CHECK(!Aprendizados::NomeDoTipo(d.tipo).empty());
     }
-    // Cada materia: ate cinco, juntos e pela classe - tiro, movimento, defesa, campo (D14). A que tem
-    // os cinco tem as quatro classes: um de cada, e o quinto de qualquer uma.
+    // Cada materia: ate seis, juntos e pela classe - tiro, movimento, defesa, campo, Ponto Extra (D14, D16).
+    // A que tem os seis tem as cinco classes: um de cada - e um so de Ponto Extra -, e mais um das outras.
     for (const auto& [materia, ids] : porMateria) {
         CAPTURE(materia);
-        CHECK(ids.size() <= 5u);
+        CHECK(ids.size() <= 6u);
         CHECK(Aprendizados::DaMateria(materia) == ids);
+        CHECK(std::count_if(ids.begin(), ids.end(), [](const Id id) {
+                  return Aprendizados::Da(id).tipo == Aprendizados::Tipo::PontoExtra;
+              }) == 1);
         std::set<int> classes;
         for (size_t k = 0; k < ids.size(); ++k) {
             classes.insert(Lugar(Aprendizados::Da(ids[k]).tipo));
             if (k > 0) CHECK(Lugar(Aprendizados::Da(ids[k - 1]).tipo) <= Lugar(Aprendizados::Da(ids[k]).tipo));
         }
-        if (ids.size() == 5u) CHECK(classes.size() == 4u);
+        if (ids.size() == 6u) CHECK(classes.size() == 5u);
     }
     // As materias inteiras: a INF 420 (passos 6 e 7), e a INF 220, a INF 213 e a INF 250 (passo 8).
     CHECK(Aprendizados::DaMateria("INF420") ==
-          std::vector<Id>{Id::Agentes, Id::Retropropagacao, Id::Gradiente, Id::Guardrails, Id::Alucinacao});
+          std::vector<Id>{Id::Agentes, Id::Retropropagacao, Id::Gradiente, Id::Guardrails, Id::Alucinacao, Id::Reforco});
     CHECK(Aprendizados::DaMateria("INF220") ==
-          std::vector<Id>{Id::Select, Id::Indice, Id::Rollback, Id::Distinct, Id::Limit});
+          std::vector<Id>{Id::Select, Id::Indice, Id::Rollback, Id::Distinct, Id::Limit, Id::Trigger});
     CHECK(Aprendizados::DaMateria("INF213") ==
-          std::vector<Id>{Id::ArvoreDeBusca, Id::FilaCircular, Id::Lista, Id::Heap, Id::Pilha});
+          std::vector<Id>{Id::ArvoreDeBusca, Id::FilaCircular, Id::Lista, Id::Heap, Id::Pilha, Id::VetorDinamico});
     CHECK(Aprendizados::DaMateria("INF250") ==
-          std::vector<Id>{Id::Pipeline, Id::Predicao, Id::Overclock, Id::Ecc, Id::Hlt});
+          std::vector<Id>{Id::Pipeline, Id::Predicao, Id::Overclock, Id::Ecc, Id::Hlt, Id::Dma});
     // A segunda leva das faceis (passo 10).
     CHECK(Aprendizados::DaMateria("INF331") ==
-          std::vector<Id>{Id::Turing, Id::Kleene, Id::NaoDeterminismo, Id::Rejeita, Id::EstadoMorto});
+          std::vector<Id>{Id::Turing, Id::Kleene, Id::NaoDeterminismo, Id::Rejeita, Id::EstadoMorto, Id::Bombeamento});
     CHECK(Aprendizados::DaMateria("INF332") ==
-          std::vector<Id>{Id::Divisao, Id::Guloso, Id::Amortizada, Id::NRainhas, Id::Particao});
+          std::vector<Id>{Id::Divisao, Id::Guloso, Id::Amortizada, Id::NRainhas, Id::Particao, Id::Mochila});
     CHECK(Aprendizados::DaMateria("INF321") ==
-          std::vector<Id>{Id::Css, Id::Promise, Id::Transition, Id::NaoEncontrado, Id::Redirecionado});
+          std::vector<Id>{Id::Css, Id::Promise, Id::Transition, Id::NaoEncontrado, Id::Redirecionado, Id::LocalStorage});
     // As medias (passo 11).
     CHECK(Aprendizados::DaMateria("INF340") ==
-          std::vector<Id>{Id::Preguicosa, Id::Despacho, Id::TryCatch, Id::ColetorDeLixo, Id::Escopo});
+          std::vector<Id>{Id::Preguicosa, Id::Despacho, Id::TryCatch, Id::ColetorDeLixo, Id::Escopo, Id::Sobrecarga});
     CHECK(Aprendizados::DaChave("trycatch") == Id::TryCatch);
     CHECK(Aprendizados::DaChave("404") == Id::NaoEncontrado);
     CHECK(Aprendizados::DaChave("301") == Id::Redirecionado);
@@ -116,24 +120,27 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
     CHECK(Aprendizados::Da(Id::ArvoreDeBusca).tipo == Aprendizados::Tipo::Tiro);
     CHECK(Aprendizados::Da(Id::Snapshot).tipo == Aprendizados::Tipo::Defesa);
     CHECK(Aprendizados::DaMateria("INF110") ==
-          std::vector<Id>{Id::Return, Id::Ponteiro, Id::Goto, Id::Breakpoint, Id::ErroDeCompilacao});
+          std::vector<Id>{Id::Return, Id::Ponteiro, Id::Goto, Id::Breakpoint, Id::ErroDeCompilacao, Id::Acumulador});
     CHECK(Aprendizados::DaChave("erro") == Id::ErroDeCompilacao);
     CHECK(Aprendizados::DaMateria("INF310") ==
-          std::vector<Id>{Id::Fork, Id::Rpc, Id::Balanceamento, Id::CondicaoDeCorrida, Id::Semaforo});
+          std::vector<Id>{Id::Fork, Id::Rpc, Id::Balanceamento, Id::CondicaoDeCorrida, Id::Semaforo, Id::Produtor});
     CHECK(Aprendizados::DaChave("rpc") == Id::Rpc);
     CHECK(Aprendizados::Da(Id::Semaforo).tipo == Aprendizados::Tipo::Campo);
     CHECK(Aprendizados::DaMateria("INF425") ==
-          std::vector<Id>{Id::Regressao, Id::Pca, Id::Outlier, Id::KMedias, Id::Histograma});
+          std::vector<Id>{Id::Regressao, Id::Pca, Id::Outlier, Id::KMedias, Id::Histograma, Id::Bootstrap});
     CHECK(Aprendizados::DaChave("kmedias") == Id::KMedias);
     CHECK(Aprendizados::Da(Id::Pca).tipo == Aprendizados::Tipo::Movimento);
     CHECK(Aprendizados::DaMateria("INF221") ==
-          std::vector<Id>{Id::Observer, Id::BalaDePrata, Id::Sprint, Id::Testes, Id::Kanban});
+          std::vector<Id>{Id::Observer, Id::BalaDePrata, Id::Sprint, Id::Testes, Id::Kanban, Id::EntregaContinua});
     CHECK(Aprendizados::DaChave("prata") == Id::BalaDePrata);
     CHECK(Aprendizados::Da(Id::Testes).tipo == Aprendizados::Tipo::Defesa);
     CHECK(Aprendizados::DaMateria("INF451") ==
-          std::vector<Id>{Id::Swap, Id::TrocaDeContexto, Id::Snapshot, Id::Kill9, Id::RoundRobin});
+          std::vector<Id>{Id::Swap, Id::TrocaDeContexto, Id::Snapshot, Id::Kill9, Id::RoundRobin, Id::Overcommit});
     CHECK(Aprendizados::DaChave("kill9") == Id::Kill9);
     CHECK(Aprendizados::Da(Id::RoundRobin).tipo == Aprendizados::Tipo::Campo);
+    CHECK(Aprendizados::DaChave("realloc") == Id::VetorDinamico);
+    CHECK(Aprendizados::DaChave("entrega") == Id::EntregaContinua);
+    CHECK(Aprendizados::NomeDoTipo(Aprendizados::Tipo::PontoExtra) == "PONTO EXTRA");
     CHECK(Aprendizados::DaMateria("INF491").empty());
     CHECK(!Aprendizados::DaChave("nada").has_value());
 }
@@ -152,13 +159,13 @@ TEST_CASE("Aprendizados: o caderno aprende cada um uma vez so, e guarda a ordem"
 }
 
 TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem as que o aluno ja tem") {
-    // Materias com os cinco: a INF 420 (passos 6 e 7), a primeira leva das faceis (passo 8) e as dificeis
-    // (passo 12).
+    // Materias com os seis: a INF 420 (passos 6 e 7), a primeira leva das faceis (passo 8) e as dificeis
+    // (passo 12), cada uma com o de Ponto Extra.
     const std::vector<std::string> materias{"INF420", "INF220", "INF213", "INF250", "INF425", "INF221", "INF451"};
     for (const std::string& materia : materias) {
         CAPTURE(materia);
         const std::vector<Id> daMateria = Aprendizados::DaMateria(materia);
-        REQUIRE(daMateria.size() == 5u);
+        REQUIRE(daMateria.size() == 6u);
         std::map<Id, int> vezes;
         std::set<std::vector<Id>> trincas;
         for (std::uint32_t semente = 0; semente < 300u; ++semente) {
@@ -176,12 +183,12 @@ TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem a
             CHECK(CartasDe(materia, semente) == cartas);
             trincas.insert(cartas);
         }
-        // Todas as dez trincas saem, e cada um dos cinco sai mais ou menos tres vezes em cinco.
-        CHECK(trincas.size() == 10u);
+        // Todas as vinte trincas saem, e cada um dos seis sai mais ou menos metade das vezes.
+        CHECK(trincas.size() == 20u);
         for (const Id id : daMateria) {
             CAPTURE(Aprendizados::Da(id).chave);
-            CHECK(vezes[id] >= 140);
-            CHECK(vezes[id] <= 220);
+            CHECK(vezes[id] >= 115);
+            CHECK(vezes[id] <= 185);
         }
     }
 
@@ -193,6 +200,7 @@ TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem a
         Aprendizados::Caderno c;
         c.Aprender(Id::Guardrails);
         c.Aprender(Id::Retropropagacao);
+        c.Aprender(Id::Reforco);
         CHECK(Aprendizados::Cartas(c, "INF420", semente) == std::vector<Id>{Id::Agentes, Id::Gradiente, Id::Alucinacao});
         // O que o aluno ja tem nao volta.
         c.Aprender(Id::Agentes);
@@ -204,6 +212,7 @@ TEST_CASE("Aprendizados: as cartas sao tres sorteadas entre as da materia, sem a
     // Com quatro faltando, o sorteio e entre os quatro.
     Aprendizados::Caderno c;
     c.Aprender(Id::Alucinacao);
+    c.Aprender(Id::Reforco);
     for (std::uint32_t semente = 0; semente < 40u; ++semente) {
         const std::vector<Id> cartas = Aprendizados::Cartas(c, "INF420", semente);
         CHECK(cartas.size() == 3u);
@@ -1892,7 +1901,7 @@ TEST_CASE("Aprendizados: tres da mesma classe dao o combo dela, que vem junto co
     namespace C = Aprendizados::Combos;
     using Aprendizados::Tipo;
     // Um combo por classe, sem materia, da classe dele.
-    for (const Tipo tipo : {Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo}) {
+    for (const Tipo tipo : {Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo, Tipo::PontoExtra}) {
         CAPTURE(Lugar(tipo));
         CHECK(C::E(C::Do(tipo)));
         CHECK(Aprendizados::Da(C::Do(tipo)).tipo == tipo);
@@ -1902,6 +1911,7 @@ TEST_CASE("Aprendizados: tres da mesma classe dao o combo dela, que vem junto co
     CHECK(C::Do(Tipo::Movimento) == Id::Cache);
     CHECK(C::Do(Tipo::Defesa) == Id::Redundancia);
     CHECK(C::Do(Tipo::Campo) == Id::Interrupcao);
+    CHECK(C::Do(Tipo::PontoExtra) == Id::Overflow);
     CHECK_FALSE(C::E(Id::Select));
     CHECK_FALSE(C::E(Id::Snapshot));
 
@@ -1948,16 +1958,17 @@ TEST_CASE("Aprendizados: tres da mesma classe dao o combo dela, que vem junto co
     CHECK(C::Aprender(campo, Id::Hlt) == Id::Interrupcao);
     Aprendizados::Caderno movimento = Aprendizados::LerChaves("indice,fila");
     CHECK(C::Aprender(movimento, Id::Overclock) == Id::Cache);
+    Aprendizados::Caderno pontoExtra = Aprendizados::LerChaves("trigger,realloc");
+    CHECK(C::Etiqueta(pontoExtra, Tipo::PontoExtra) == "PONTO EXTRA 2/3");
+    CHECK(C::Aprender(pontoExtra, Id::Dma) == Id::Overflow);
 }
 
 TEST_CASE("Aprendizados: as classes que cada plano de semestre deixa fechar") {
     namespace C = Aprendizados::Combos;
     using Aprendizados::Tipo;
-    const std::vector<Tipo> todas{Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo};
-    // O semestre 7 da linha de base: tres materias com poderes antes da ultima - fecham todas.
-    CHECK(C::Possiveis({"INF220", "INF332", "INF250", "INF420", "INF425", "INF429"}) == todas);
-    // O semestre 1: a INF 213, a INF 332 e a INF 321 tem poderes (passo 10) - fecham todas.
-    CHECK(C::Possiveis({"INF213", "INF332", "INF321", "INF110", "INF425", "INF491"}) == todas);
+    const std::vector<Tipo> todas{Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo, Tipo::PontoExtra};
+    // Um semestre inteiro: sete materias com poderes antes da ultima - fecham todas.
+    CHECK(C::Possiveis({"INF220", "INF332", "INF250", "INF110", "INF420", "INF425", "INF451", "INF429"}) == todas);
     // So uma materia com poderes antes da ultima - nenhuma. A INF 491 e a INF 429 nao tem poder no
     // catalogo nem no plano (secao 5.2).
     CHECK(C::Possiveis({"INF213", "INF491", "INF429", "INF491", "INF429", "INF110"}).empty());
@@ -2009,14 +2020,14 @@ TEST_CASE("Aprendizados: a Duvida compilada vale uma por poder de tiro, e o cach
 
 TEST_CASE("Semestre: cada escolha tem a sua semente, presa na do semestre") {
     std::set<std::uint32_t> sementes;
-    for (int etapa = 0; etapa < 5; ++etapa) {
+    for (int etapa = 0; etapa < 7; ++etapa) {
         CAPTURE(etapa);
         sementes.insert(Semestre::SementeDaEscolha(1234u, etapa));
         CHECK(Semestre::SementeDaEscolha(1234u, etapa) == Semestre::SementeDaEscolha(1234u, etapa));
         CHECK(Semestre::SementeDaEscolha(1234u, etapa) != Semestre::SementeDaEscolha(1235u, etapa));
         CHECK(Semestre::SementeDaEscolha(1234u, etapa) != Semestre::SementeDaProva(1234u, etapa));
     }
-    CHECK(sementes.size() == 5u);
+    CHECK(sementes.size() == 7u);
 }
 
 TEST_CASE("Semestre: o piloto escolhe em rodizio entre as cartas sorteadas, ou a ultima que houver") {
@@ -2072,7 +2083,7 @@ TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, na carta do r
         }
         // A ultima prova nao deixa escolha: aprovado nas seis, sao as mesmas.
         CHECK(Semestre::CadernoDoPiloto(codigos, 6, semente).Itens() == a.Caderno().Itens());
-        // Um de cada materia que tem: um dos cinco da INF 213, da INF 250, da INF 420 e da INF 451 (o
+        // Um de cada materia que tem: um dos seis da INF 213, da INF 250, da INF 420 e da INF 451 (o
         // combo que a escolha fechar vem junto, e nao conta).
         std::vector<Id> itens;
         for (const Id id : a.Caderno().Itens()) {

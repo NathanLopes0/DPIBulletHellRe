@@ -372,14 +372,14 @@ TEST_CASE("Semestre: o semestre que ja acabou nao se tranca") {
 
 TEST_CASE("Semestre: cada prova tem a sua semente, presa na do semestre") {
     std::set<std::uint32_t> sementes;
-    for (int etapa = 0; etapa < 6; ++etapa) {
+    for (int etapa = 0; etapa < 8; ++etapa) {
         sementes.insert(Semestre::SementeDaProva(1234u, etapa));
         // A mesma semente, a mesma prova.
         CHECK(Semestre::SementeDaProva(1234u, etapa) == Semestre::SementeDaProva(1234u, etapa));
         // Outro semestre, outra prova.
         CHECK(Semestre::SementeDaProva(1234u, etapa) != Semestre::SementeDaProva(1235u, etapa));
     }
-    CHECK(sementes.size() == 6);
+    CHECK(sementes.size() == 8);
 }
 
 // ---- A tela (QuadroDoSemestre) ----
@@ -412,16 +412,17 @@ TEST_CASE("Semestre: a tela diz a prova da vez e o CR ate ali") {
     CHECK(QuadroDoSemestre::EstadoDa(a, 1) == QuadroDoSemestre::Estado::DaVez);
 }
 
-TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, a materia da vez e das que vem") {
+TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, o numero da materia da vez e das que vem") {
     const Materias::Lista c = Curso();
     Semestre::Andamento a = TresProvas(c);
     std::vector<QuadroDoSemestre::Celula> g = QuadroDoSemestre::Grade(a, c);
     REQUIRE(g.size() == 3u);
     CHECK(g[0].estado == QuadroDoSemestre::Estado::DaVez);
-    CHECK(g[0].texto == "INF 1");
+    // So o numero da materia: "INF 420" nao cabe numa das oito celulas.
+    CHECK(g[0].texto == "1");
     CHECK_FALSE(g[0].dificil);
     CHECK(g[1].estado == QuadroDoSemestre::Estado::Futura);
-    CHECK(g[1].texto == "INF 2");
+    CHECK(g[1].texto == "2");
     // A etapa das dificeis e no Dificil.
     CHECK(g[2].dificil);
 
@@ -430,7 +431,7 @@ TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, a materia da 
     CHECK(g[0].estado == QuadroDoSemestre::Estado::Aprovada);
     CHECK(g[0].texto == "75.50");
     CHECK(g[1].estado == QuadroDoSemestre::Estado::DaVez);
-    CHECK(g[1].texto == "INF 2");
+    CHECK(g[1].texto == "2");
 
     // Embaixo, o caderno: o nome curto de cada um, na ordem em que foi aprendido, e qual e - a
     // recarga dele vem da luta.

@@ -117,4 +117,18 @@ namespace Aprendizados {
         cancelados.assign(ordem.begin(), ordem.begin() + sobra);
         return cancelados;
     }
+
+    const char* EntregaContinua::Etapa(const int k) {
+        static const char* const kNomes[kEtapas] = {"build", "test", "deploy"};
+        return kNomes[std::clamp(k, 0, kEtapas - 1)];
+    }
+
+    int EntregaContinua::EtapaEm(const float sem) {
+        return std::clamp(static_cast<int>(sem / kEntre * static_cast<float>(kEtapas)), 0, kEtapas - 1);
+    }
+
+    Vector2 EntregaContinua::Lugar(const Vector2 aluno, const float esquerda, const float direita) {
+        const float lado = aluno.x < (esquerda + direita) / 2.0f ? 1.0f : -1.0f;
+        return aluno + Vector2(lado * kAoLado, -kAcima);
+    }
 }

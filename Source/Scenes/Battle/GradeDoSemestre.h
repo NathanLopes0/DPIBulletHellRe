@@ -17,7 +17,7 @@ class Scene;
 namespace Materias { struct Lista; }
 namespace Semestre { class Andamento; }
 
-/// O painel do canto de cima a direita da luta, so no semestre: as seis provas - a nota das feitas,
+/// O painel do canto de cima a direita da luta, so no semestre: as provas - a nota das feitas,
 /// a da vez em dourado, as que vem apagadas - e, embaixo, os aprendizados de cada aluno com a recarga de
 /// cada um (QuadroDoSemestre::Grade e Anotacoes; o desenho e o DrawGradeDoSemestreComponent). E montado uma
 /// vez; durante a prova, so a recarga muda (Recarregar). Fica atras dos tiros e do aluno, como o

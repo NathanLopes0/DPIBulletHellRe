@@ -12,6 +12,7 @@
 
 #include "Aprendizados/Cartas.h"
 #include "Aprendizados/Combos.h"
+#include "Aprendizados/Estrelas.h"
 #include "../Motor/JsonDeDados.h"
 #include "../Regras/Variacao.h"
 
@@ -293,6 +294,7 @@ Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Cadern
     : mProvas(std::move(provas)), mCadernos(std::move(cadernos)) {
     if (mCadernos.empty()) mCadernos.emplace_back();
     mEscolhas.assign(mCadernos.size(), 0);
+    mEstrelas.assign(mCadernos.size(), 0);
 }
 
 const Prova* Andamento::Atual() const {
@@ -354,6 +356,14 @@ void Andamento::Escolher(const Aprendizados::Id id, const std::size_t quem) {
 
 void Andamento::PularEscolha(const std::size_t quem) {
     if (EscolhaPendente(quem)) ++mEscolhas[quem];
+}
+
+void Andamento::GuardarEstrelas(const int quantas, const std::size_t quem) {
+    if (quem < Alunos()) mEstrelas[quem] = std::max(0, quantas);
+}
+
+PontoExtra::Bolso Andamento::BolsoDe(const std::size_t quem) const {
+    return Aprendizados::Estrelas::BolsoDe(mCadernos[quem], mEstrelas[quem]);
 }
 
 }

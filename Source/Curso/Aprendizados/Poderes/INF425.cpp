@@ -251,4 +251,6 @@ namespace Aprendizados {
         if (t - ultimo < kBarras) return {true, 1.0f - (t - ultimo) / kBarras};
         return Enchendo(ultimo + kBarras, ultimo + kEspera, t);
     }
+
+    bool Bootstrap::Volta(const int n) { return n >= 0 && n % kACada == 0; }
 }

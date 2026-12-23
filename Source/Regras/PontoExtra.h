@@ -1,5 +1,5 @@
 //
-// O Ponto Extra do co-op: o feixe ate o parceiro e o escudo em volta dele.
+// O Ponto Extra: o bolso, a estrela que cai e a onda; no co-op, o feixe ate o parceiro e o escudo em volta dele.
 //
 
 #pragma once
@@ -44,6 +44,21 @@ namespace PontoExtra {
 
     /// Se o feixe ainda desenha alguma coisa no instante 't'.
     bool FeixeAceso(float t);
+
+    // ---- O bolso ----
+
+    /// O bolso de um aluno: com quantos Pontos Extras ele comeca a prova, quantos cabem e ate onde ele desce.
+    /// O padrao e o de sempre. Com 'cabem' zero ele esta fechado: nao pega, nao ganha e nao gasta nenhum
+    /// (o semestre, antes do primeiro aprendizado da classe). Com 'menor' abaixo de zero ele gasta fiado, e
+    /// o proximo que entra paga a divida.
+    struct Bolso {
+        int comeca = 1;
+        int cabem = 3;
+        int menor = 0;
+    };
+
+    /// O bolso com mais um, para quem tem 'tem': cheio, o mesmo.
+    [[nodiscard]] int MaisUm(const Bolso& bolso, int tem);
 
     // ---- O Ponto Extra de solo ----
 
@@ -98,6 +113,17 @@ namespace PontoExtra {
     constexpr float kRapidezDaOnda = 1500.0f;
     constexpr float kDuracaoDaOnda = 1.0f;
     [[nodiscard]] inline float RaioDaOnda(const float t) { return t * kRapidezDaOnda; }
+
+    /// O alcance de uma onda (px): kTelaToda, a de sempre, sem fim; com outro, a onda curta de alguns
+    /// aprendizados do semestre, que so limpa em volta. Ela abre mais devagar, para se ver ate onde vai, e
+    /// logo depois de chegar la se apaga - nao fica no campo como um escudo.
+    constexpr float kTelaToda = 0.0f;
+    constexpr float kRapidezDaCurta = 900.0f;
+    constexpr float kCurtaSeApaga = 0.12f;
+    [[nodiscard]] float RaioDaOnda(float t, float alcance);
+    [[nodiscard]] float DuracaoDaOnda(float alcance);
+    /// Quao acesa ela esta (0 a 1): a de tela toda apaga enquanto abre; a curta, so depois de chegar.
+    [[nodiscard]] float BrilhoDaOnda(float t, float alcance);
 
     // ---- A estrela que cai (ExtraPointItem) ----
 

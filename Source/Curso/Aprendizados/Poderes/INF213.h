@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 213 (o Salles): a arvore de busca, a fila circular, a lista
-// encadeada, a heap e a pilha. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
-// previa da carta em Previas/INF213.cpp.
+// encadeada, a heap, a pilha e o vetor dinamico. O lado SDL de cada um esta em
+// Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF213.cpp.
 //
 
 #pragma once
@@ -104,5 +104,16 @@ namespace Aprendizados {
         constexpr float kAbaixo = 34.0f;
         /// Se a pilha devolve: cheia, ou com algum e 'desde' s desde o primeiro push com ela vazia.
         bool Devolve(int pilha, float desde);
+    }
+
+    // ---- O vetor dinamico (INF 213): o bolso de estrelas cresce ----
+    namespace VetorDinamico {
+        /// A prova comeca com kComeca estrelas, e cabem ate kMaximo. O vetor nasce com kCapacidade casas - as
+        /// do bolso de sempre - e, quando chega uma a mais, realloc(): dobra, e nao encolhe mais.
+        constexpr int kComeca = 2;
+        constexpr int kCapacidade = 3;
+        constexpr int kMaximo = 6;
+        /// Quantas casas o vetor passa a ter com 'estrelas' dentro, tendo tido 'casas'.
+        int Casas(int casas, int estrelas);
     }
 }

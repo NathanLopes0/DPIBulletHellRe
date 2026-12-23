@@ -16,7 +16,7 @@ public:
 
     void AoTrocarDeFase(Battle& b, const std::string& fase, const std::string& anuncio) override;
     void AoSerAcertado(Battle& b, const Player& aluno, bool porUmTiro) override;
-    void AoPegarPontoExtra(Battle& b, const Player& aluno) override;
+    void AoPegarPontoExtra(Battle& b, const Player& aluno, bool coube) override;
     void AoUsarPontoExtra(Battle& b, const Player& aluno) override;
 
 private:

@@ -73,4 +73,13 @@ namespace Aprendizados {
         /// A vez dos poderes de campo fica 50% mais longa.
         constexpr float kNaVez = 1.5f;
     }
+
+    // ---- O overflow (o combo de Ponto Extra): estrelas demais para o bolso ----
+    namespace Overflow {
+        /// Cada acerto conta por kVezes na conta da proxima estrela. O que outro poder da classe somar soma a
+        /// isto, e nao multiplica.
+        constexpr float kVezes = 3.0f;
+        /// A que nao cabe no bolso transborda: uma onda curta, ate tantos px do aluno.
+        constexpr float kAlcance = 260.0f;
+    }
 }

@@ -221,5 +221,41 @@ namespace Aprendizados {
                                     : "no }, morrem os que ainda estavam dentro";
             return q;
         }
+
+        Quadro PreviaDaSobrecarga(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.78f;
+            constexpr float kGasta = 0.9f;
+            constexpr float kPara = 2.7f;
+            constexpr float kEntre = 0.22f;
+            constexpr float kSobe = 0.85f;
+            q.pontos.push_back({Marca::Professor, kX, 0.12f});
+            const float raio = 1.3f * Fase(t, kGasta, kGasta + 0.5f);
+            if (t < kGasta + 0.5f) ForaDaOnda(q, CampoCheio(), kX, kY, raio);
+            if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
+            // Um tiro a cada tanto; no leque, cada um sai com mais dois.
+            for (float sai = 0.0f; sai <= t; sai += kEntre) {
+                const float anda = (t - sai) * kSobe;
+                if (anda > 0.62f) continue;
+                const bool leque = sai >= kGasta && sai < kPara;
+                q.pontos.push_back({Marca::Duvida, kX, kY - 0.05f - anda});
+                if (!leque) continue;
+                for (const Vector2& r : Sobrecarga::Leque(Vector2(0.0f, -1.0f))) {
+                    NoCampo(q, Marca::Duvida, kX + r.x * anda / kAspecto, kY - 0.05f + r.y * anda);
+                }
+            }
+            if (t >= kGasta && t < kPara) {
+                for (int k = 0; k < 2; ++k) {
+                    const float y = kY - 0.12f - 0.035f * static_cast<float>(k);
+                    Tracar(q, Marca::Efeito, kX - 0.035f, y + 0.035f, kX, y);
+                    Tracar(q, Marca::Efeito, kX, y, kX + 0.035f, y + 0.035f);
+                }
+                q.rotulos.push_back({"operator<<", kX + 0.24f, kY - 0.08f});
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kGasta ? "gastar o Ponto Extra travava o tiro" : "agora, na sobrecarga, ele sai em leque";
+            return q;
+        }
     }
 }

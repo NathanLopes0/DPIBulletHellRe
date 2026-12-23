@@ -11,27 +11,27 @@
 
 namespace Aprendizados {
 
-    /// O que o poder mexe no jogo: a etiqueta da carta.
-    enum class Tipo { Tiro, Movimento, Defesa, Campo };
+    /// O que o poder mexe no jogo: a etiqueta da carta. O de Ponto Extra tambem o libera: no semestre, o
+    /// aluno comeca sem ele (Estrelas.h).
+    enum class Tipo { Tiro, Movimento, Defesa, Campo, PontoExtra };
 
-    /// Os aprendizados do catalogo, na ordem da secao 5.2: os cinco de cada materia facil (passos 8 e
-    /// 10), os das medias (passos 6, 7 e 11), os das dificeis (passo 12) e, no fim, os combos (S12, passo 9),
-    /// um por classe, na ordem de Tipo.
+    /// Os aprendizados do catalogo, na ordem da secao 5.2: os seis de cada materia facil, os das medias, os
+    /// das dificeis e, no fim, os combos (S12), um por classe, na ordem de Tipo.
     enum class Id {
-        Select, Indice, Rollback, Distinct, Limit,
-        ArvoreDeBusca, FilaCircular, Lista, Heap, Pilha,
-        Pipeline, Predicao, Overclock, Ecc, Hlt,
-        Turing, Kleene, NaoDeterminismo, Rejeita, EstadoMorto,
-        Divisao, Guloso, Amortizada, NRainhas, Particao,
-        Css, Promise, Transition, NaoEncontrado, Redirecionado,
-        Preguicosa, Despacho, TryCatch, ColetorDeLixo, Escopo,
-        Return, Ponteiro, Goto, Breakpoint, ErroDeCompilacao,
-        Fork, Rpc, Balanceamento, CondicaoDeCorrida, Semaforo,
-        Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao,
-        Regressao, Pca, Outlier, KMedias, Histograma,
-        Observer, BalaDePrata, Sprint, Testes, Kanban,
-        Swap, TrocaDeContexto, Snapshot, Kill9, RoundRobin,
-        Compilacao, Cache, Redundancia, Interrupcao
+        Select, Indice, Rollback, Distinct, Limit, Trigger,
+        ArvoreDeBusca, FilaCircular, Lista, Heap, Pilha, VetorDinamico,
+        Pipeline, Predicao, Overclock, Ecc, Hlt, Dma,
+        Turing, Kleene, NaoDeterminismo, Rejeita, EstadoMorto, Bombeamento,
+        Divisao, Guloso, Amortizada, NRainhas, Particao, Mochila,
+        Css, Promise, Transition, NaoEncontrado, Redirecionado, LocalStorage,
+        Preguicosa, Despacho, TryCatch, ColetorDeLixo, Escopo, Sobrecarga,
+        Return, Ponteiro, Goto, Breakpoint, ErroDeCompilacao, Acumulador,
+        Fork, Rpc, Balanceamento, CondicaoDeCorrida, Semaforo, Produtor,
+        Agentes, Retropropagacao, Gradiente, Guardrails, Alucinacao, Reforco,
+        Regressao, Pca, Outlier, KMedias, Histograma, Bootstrap,
+        Observer, BalaDePrata, Sprint, Testes, Kanban, EntregaContinua,
+        Swap, TrocaDeContexto, Snapshot, Kill9, RoundRobin, Overcommit,
+        Compilacao, Cache, Redundancia, Interrupcao, Overflow
     };
 
     struct Descricao {
@@ -46,7 +46,7 @@ namespace Aprendizados {
     };
 
     /// Todos, na ordem do catalogo: os de cada materia juntos, pela classe - os de tiro, o de
-    /// movimento, os de defesa e os de campo -, e os combos no fim.
+    /// movimento, os de defesa, os de campo e o de Ponto Extra -, e os combos no fim.
     const std::vector<Descricao>& Catalogo();
     const Descricao& Da(Id id);
     /// Os aprendizados da materia de codigo 'codigo' ("INF420"), na ordem do catalogo; vazio se ela
@@ -54,6 +54,6 @@ namespace Aprendizados {
     std::vector<Id> DaMateria(const std::string& codigo);
     /// O aprendizado de chave 'chave' ("overclock"), se existe.
     std::optional<Id> DaChave(const std::string& chave);
-    /// "TIRO", "MOVIMENTO", "DEFESA", "CAMPO": a etiqueta da carta.
+    /// "TIRO", "MOVIMENTO", "DEFESA", "CAMPO", "PONTO EXTRA": a etiqueta da carta.
     std::string NomeDoTipo(Tipo tipo);
 }

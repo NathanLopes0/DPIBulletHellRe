@@ -1,7 +1,7 @@
 //
-// As regras puras dos poderes da INF 451 (o Goulart): o swap, a troca de contexto, o snapshot, o kill -9 e
-// o Round Robin. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
-// Previas/INF451.cpp.
+// As regras puras dos poderes da INF 451 (o Goulart): o swap, a troca de contexto, o snapshot, o kill -9,
+// o Round Robin e o overcommit. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
+// carta em Previas/INF451.cpp.
 //
 
 #pragma once
@@ -105,5 +105,12 @@ namespace Aprendizados {
         constexpr float kQuantum = 0.35f;
         /// O grupo da vez (0 a kGrupos - 1), 'desde' s depois do comeco do rodizio.
         int DaVez(float desde);
+    }
+
+    // ---- O overcommit (INF 451): gastar um Ponto Extra que ainda nao se tem ----
+    namespace Overcommit {
+        /// Quantos o aluno pode ficar devendo: o sistema promete mais memoria do que tem. A proxima estrela
+        /// paga a divida.
+        constexpr int kDivida = 1;
     }
 }

@@ -20,7 +20,7 @@ class DrawCartaoComponent;
 class DrawCursorDeMenuComponent;
 class DrawTextComponent;
 
-/// As seis provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
+/// As provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
 /// destaque e as que faltam apagadas. O Botao 1 leva a prova da vez; o Botao 2, apertado duas
 /// vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e o
 /// Botao 1 volta para a escolha da dificuldade.
@@ -47,7 +47,7 @@ private:
     DrawTextComponent* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
                              int linhas = 1);
     void CriarCartao(int prova, float x, float y);
-    /// O que cada aluno ja aprendeu, com as conexoes.
+    /// O que cada aluno ja aprendeu, com as conexoes - ou, sem nenhuma, o que falta para o Ponto Extra.
     void CriarCadernos();
     /// No fim, o recorde e as mencoes que o semestre deu na ficha (S9).
     void CriarFrasesDoFim(float y);

@@ -196,5 +196,36 @@ namespace Aprendizados {
                                    : "os tiros que já saíram seguem";
             return q;
         }
+
+        Quadro PreviaDoAcumulador(const float t) {
+            Quadro q;
+            constexpr float kX = 0.36f;
+            constexpr float kY = 0.74f;
+            constexpr float kGasta[3] = {0.4f, 1.3f, 2.2f};
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            int gastos = 0;
+            for (const float g : kGasta) {
+                if (t >= g) ++gastos;
+                if (t >= g && t < g + 0.45f) Onda(q, kX, kY, 1.1f * Fase(t, g, g + 0.45f));
+            }
+            // Cada gasto, uma barra mais alta.
+            constexpr float kSobrecarga = 12.0f;
+            for (int k = 0; k < gastos; ++k) {
+                const float vale = kSobrecarga + 3.0f * static_cast<float>(Acumulador::AMais(k));
+                const float alto = 0.013f * vale * Fase(t, kGasta[k], kGasta[k] + 0.3f);
+                const float x = 0.66f + 0.075f * static_cast<float>(k);
+                Retangulo(q, k + 1 == gastos ? Marca::Estrela : Marca::Efeito, x, 0.84f - alto, x + 0.05f, 0.84f);
+            }
+            Tracar(q, Marca::Efeito, 0.64f, 0.84f, 0.88f, 0.84f);
+            if (gastos > 0) {
+                const int n = 12 + Acumulador::AMais(gastos - 1);
+                q.rotulos.push_back({"soma += " + std::to_string(n), 0.76f, 0.92f});
+            }
+            // Os que ainda ha para gastar.
+            for (int k = gastos; k < 3; ++k) q.pontos.push_back({Marca::Estrela, kX - 0.07f + 0.07f * static_cast<float>(k), kY + 0.13f});
+            q.legenda = gastos <= 1 ? "cada Ponto Extra gasto paga nota" : "e o seguinte paga mais que o anterior";
+            return q;
+        }
     }
 }

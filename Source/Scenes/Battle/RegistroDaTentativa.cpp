@@ -166,7 +166,7 @@ void RegistroDaTentativa::AoIrNoAluno(Battle& b, const Player& alvo) {
     }
 }
 
-void RegistroDaTentativa::AoPegarPontoExtra(Battle& b, const Player& aluno) {
+void RegistroDaTentativa::AoPegarPontoExtra(Battle& b, const Player& aluno, const bool /*coube*/) {
     if (!Anotando()) return;
     if (auto* r = De(b, &aluno)) ++r->pontosExtrasPegos;
 }

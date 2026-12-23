@@ -46,6 +46,13 @@ namespace {
         return v < 0.0f ? 0.78f * (v + 0.95f) / 0.95f : 0.27f;
     }
 
+    /// A meia largura da estrela de quatro pontas: a astroide, com os lados para dentro.
+    float Estrela(const float v) {
+        const float a = std::fabs(v) / 0.98f;
+        if (a >= 1.0f) return 0.0f;
+        return 0.98f * std::pow(1.0f - std::pow(a, 2.0f / 3.0f), 1.5f);
+    }
+
     /// A meia largura do escudo.
     float Escudo(const float v) {
         if (v < -0.85f || v > 0.95f) return 0.0f;
@@ -59,10 +66,12 @@ namespace SimboloDaClasse {
 
     SDL_Color Cor(const Aprendizados::Tipo tipo) {
         switch (tipo) {
-            case Aprendizados::Tipo::Tiro:      return SDL_Color{120, 200, 255, 255};
-            case Aprendizados::Tipo::Movimento: return SDL_Color{255, 190, 100, 255};
-            case Aprendizados::Tipo::Defesa:    return SDL_Color{130, 215, 150, 255};
-            case Aprendizados::Tipo::Campo:     return SDL_Color{200, 160, 255, 255};
+            case Aprendizados::Tipo::Tiro:       return SDL_Color{120, 200, 255, 255};
+            case Aprendizados::Tipo::Movimento:  return SDL_Color{255, 190, 100, 255};
+            case Aprendizados::Tipo::Defesa:     return SDL_Color{130, 215, 150, 255};
+            case Aprendizados::Tipo::Campo:      return SDL_Color{200, 160, 255, 255};
+            // O amarelo da estrela que cai do professor.
+            case Aprendizados::Tipo::PontoExtra: return SDL_Color{255, 232, 84, 255};
         }
         return SDL_Color{255, 255, 255, 255};
     }
@@ -124,6 +133,21 @@ namespace SimboloDaClasse {
                     linha(y, -dentro, dentro);
                     Pincel::Cor(renderer, cor, alfa);
                     linha(y, -ponto, ponto);
+                    break;
+                }
+                case Aprendizados::Tipo::PontoExtra: {
+                    // A estrela cheia, e o brilho curto em cada diagonal, por fora dela.
+                    const float meia = Estrela(v);
+                    if (meia > 0.0f) {
+                        Pincel::Cor(renderer, cor, alfa);
+                        linha(y, -meia, meia);
+                    }
+                    if (std::fabs(v) > 0.44f && std::fabs(v) < 0.72f) {
+                        Pincel::Cor(renderer, cor, alfa * 0.6f);
+                        const float x = std::fabs(v);
+                        linha(y, -x - 0.08f, -x + 0.08f);
+                        linha(y, x - 0.08f, x + 0.08f);
+                    }
                     break;
                 }
             }

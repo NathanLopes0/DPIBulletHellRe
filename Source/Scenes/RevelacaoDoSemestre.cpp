@@ -57,8 +57,8 @@ namespace {
     constexpr int kFaiscas = 18;
     constexpr int kConfetes = 70;
 
-    /// Os sons das provas: uma nota acima da outra (Ferramentas/gerar_sons.py). Da sexta em diante, a ultima.
-    constexpr int kNotas = 6;
+    /// Os sons das provas: uma nota acima da outra (Ferramentas/gerar_sons.py). Da oitava em diante, a ultima.
+    constexpr int kNotas = 8;
 
     SDL_Color CorDe(const int k) { return k == 0 ? kOuro : k == 1 ? kAzul : kBranco; }
 

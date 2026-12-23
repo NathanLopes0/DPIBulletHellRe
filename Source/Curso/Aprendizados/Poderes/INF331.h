@@ -1,12 +1,13 @@
 //
 // As regras puras dos poderes da INF 331 (o Vladimir): a maquina de Turing, o fecho de Kleene, o
-// nao-determinismo, o automato que rejeita e o estado morto. O lado SDL de cada um esta em
-// Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF331.cpp.
+// nao-determinismo, o automato que rejeita, o estado morto e o lema do bombeamento. O lado SDL de cada um
+// esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF331.cpp.
 //
 
 #pragma once
 
 #include <cstddef>
+#include <string>
 #include <vector>
 
 #include "../../../Motor/Math.h"
@@ -114,5 +115,18 @@ namespace Aprendizados {
         /// A barra aos 't' s: acesa por kDuracao desde 'comecou' (negativo: nunca); enchendo ate 'le', quando
         /// ele volta a ler; cheia, lendo.
         Recarga EmT(float t, float comecou, float le);
+    }
+
+    // ---- O lema do bombeamento (INF 331): o Ponto Extra gasto se repete ----
+    namespace Bombeamento {
+        /// Cada gasto solta mais kVezes ondas curtas, uma a cada kEntre s, de onde o aluno estiver, ate
+        /// kAlcance px dele: a palavra uvwxy com o meio bombeado.
+        constexpr int kVezes = 2;
+        constexpr float kEntre = 1.0f;
+        constexpr float kAlcance = 300.0f;
+        /// A palavra com o meio 'i' vezes: "uvwxy" com uma, "uvvwxxy" com duas.
+        std::string Palavra(int i);
+        /// Quantas ondas ja sairam 'desde' s depois do gasto (0 a kVezes).
+        int Sairam(float desde);
     }
 }

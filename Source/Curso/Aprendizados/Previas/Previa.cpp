@@ -81,11 +81,25 @@ namespace Aprendizados {
             case Id::Sprint:        return PreviaDaSprint(t);
             case Id::Testes:        return PreviaDosTestes(t);
             case Id::Kanban:        return PreviaDoKanban(t);
+            case Id::Trigger:       return PreviaDoTrigger(t);
+            case Id::VetorDinamico: return PreviaDoVetorDinamico(t);
+            case Id::Dma:           return PreviaDoDma(t);
+            case Id::Bombeamento:   return PreviaDoBombeamento(t);
+            case Id::Mochila:       return PreviaDaMochila(t);
+            case Id::LocalStorage:  return PreviaDoLocalStorage(t);
+            case Id::Sobrecarga:    return PreviaDaSobrecarga(t);
+            case Id::Acumulador:    return PreviaDoAcumulador(t);
+            case Id::Produtor:      return PreviaDoProdutor(t);
+            case Id::Reforco:       return PreviaDoReforco(t);
+            case Id::Bootstrap:     return PreviaDoBootstrap(t);
+            case Id::EntregaContinua: return PreviaDaEntregaContinua(t);
+            case Id::Overcommit:    return PreviaDoOvercommit(t);
             // O combo nao tem carta: vem junto com a terceira da classe (S12).
             case Id::Compilacao:
             case Id::Cache:
             case Id::Redundancia:
-            case Id::Interrupcao:   return {};
+            case Id::Interrupcao:
+            case Id::Overflow:      return {};
         }
         return {};
     }

@@ -286,5 +286,33 @@ namespace Aprendizados {
                                    : "por 1,5 s, e o clock volta";
             return q;
         }
+
+        Quadro PreviaDoDma(const float t) {
+            Quadro q;
+            constexpr float kNasce = 0.4f;
+            constexpr float kChega = 2.2f;
+            q.pontos.push_back({Marca::Professor, 0.62f, 0.12f});
+            // O aluno fica no canto dele, desviando do que cai.
+            const float ax = 0.2f + 0.05f * std::sin(Math::TwoPi * t / kCicloDaPrevia);
+            constexpr float kY = 0.78f;
+            for (int k = 0; k < 6; ++k) {
+                const float y = std::fmod(0.18f + 0.17f * static_cast<float>(k) + 0.22f * t, 0.86f) + 0.08f;
+                q.pontos.push_back({Marca::TiroDoProfessor, 0.32f + 0.11f * static_cast<float>(k), y});
+            }
+            if (t >= kNasce && t < kChega) {
+                // Ela pula, e vira para ele numa curva.
+                const float u = Fase(t, kNasce, kChega);
+                const float w = 1.0f - u;
+                const float x = w * w * 0.62f + 2.0f * w * u * 0.72f + u * u * ax;
+                const float y = w * w * 0.16f + 2.0f * w * u * 0.62f + u * u * kY;
+                RetaTracejada(q, Marca::Efeito, x, y, ax, kY, 0.022f);
+                q.pontos.push_back({Marca::Estrela, x, y});
+                q.rotulos.push_back({"DMA", x + 0.09f, y - 0.03f});
+            }
+            q.pontos.push_back({Marca::Aluno, ax, kY});
+            if (t >= kChega) Circulo(q, Marca::Efeito, ax, kY, 0.05f + 0.04f * Fase(t, kChega, kCicloDaPrevia), 14);
+            q.legenda = t < kChega ? "a estrela vem sozinha pelo barramento" : "chegou ao bolso, e você não parou";
+            return q;
+        }
     }
 }

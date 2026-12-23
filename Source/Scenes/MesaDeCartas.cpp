@@ -24,6 +24,7 @@
 #include "../Components/DrawComponents/SimboloDaClasse.h"
 #include "../Curso/Aprendizados/Combos.h"
 #include "../Curso/Aprendizados/Conexoes.h"
+#include "../Curso/Aprendizados/Estrelas.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Entrada/Painel.h"
 #include "../Interface/Hud.h"
@@ -95,9 +96,9 @@ namespace {
     constexpr float kEntreCartas = 370.0f;
     /// O que a carta mostra, de cima para baixo, em px a partir do topo dela.
     constexpr float kEtiquetasEm = 24.0f;
-    /// A etiqueta da classe com a conta ("MOVIMENTO 2/3"), e a do combo que a carta fecha, entre a
-    /// materia e o campo em miniatura (px).
-    constexpr int kLarguraDaEtiqueta = 160;
+    /// A etiqueta da classe com a conta ("MOVIMENTO 2/3"), e a do combo que a carta fecha - ou a do Ponto
+    /// Extra, na que o libera -, entre a materia e o campo em miniatura (px).
+    constexpr int kLarguraDaEtiqueta = 176;
     constexpr float kComboEm = 126.0f;
     constexpr int kLarguraDoCombo = 250;
     /// A etiqueta da conexao que a carta ativa (Aprendizados::Conexoes), no pe da carta, embaixo das
@@ -126,7 +127,7 @@ namespace {
     /// A letra dos rotulos da previa.
     constexpr int kLetraDoRotulo = 14;
     /// O simbolo da classe, a esquerda da etiqueta dela (px, a partir do meio da carta).
-    constexpr float kSimboloEm = -103.0f;
+    constexpr float kSimboloEm = -111.0f;
     constexpr float kRaioDoSimbolo = 13.0f;
     /// Em foco, a carta inteira sobe isto (px).
     constexpr float kSobe = 12.0f;
@@ -142,7 +143,8 @@ namespace {
     }
 
     /// As marcas da previa, nas cores da batalha: o aluno branco, o professor lilas, o tiro dele
-    /// vermelho, a Duvida branca e o efeito na cor do aluno 'quem' - a dos efeitos na batalha.
+    /// vermelho, a Duvida branca, a estrela e a onda dela amarelas, e o efeito na cor do aluno 'quem' - a
+    /// dos efeitos na batalha.
     SDL_Color CorDaMarca(const Aprendizados::Marca marca, const std::size_t quem) {
         switch (marca) {
             case Aprendizados::Marca::Aluno:           return kBranco;
@@ -150,6 +152,7 @@ namespace {
             case Aprendizados::Marca::TiroDoProfessor: return SDL_Color{240, 96, 96, 255};
             case Aprendizados::Marca::Duvida:          return SDL_Color{235, 240, 255, 255};
             case Aprendizados::Marca::Apagado:         return SDL_Color{120, 128, 150, 255};
+            case Aprendizados::Marca::Estrela:         return SimboloDaClasse::Cor(Aprendizados::Tipo::PontoExtra);
             case Aprendizados::Marca::Efeito: {
                 const Hud::Rgb c = Hud::CorDoAluno(quem);
                 return SDL_Color{c.r, c.g, c.b, 255};
@@ -284,6 +287,10 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
         Etiqueta(indice, "+ COMBO: " + Aprendizados::Da(*combo).nome, topo + Vector2(0.0f, kComboEm), kLarguraDoCombo,
                  kDourado);
     }
+    // E a primeira da classe Ponto Extra, que ela o libera: nunca fecha a classe junto.
+    if (caderno && Aprendizados::Estrelas::Libera(*caderno, carta.id)) {
+        Etiqueta(indice, "LIBERA O PONTO EXTRA", topo + Vector2(0.0f, kComboEm), kLarguraDoCombo, cor);
+    }
 
     TextoDaCarta(indice, d.nome, topo + Vector2(0.0f, kNomeEm), 28, largura, Color::White);
 
@@ -386,6 +393,10 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
         return "ATIVA CONEXÃO " + c.nome + ": " + c.linha;
     }
     if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
+    if (Aprendizados::Estrelas::Libera(*caderno, carta.id)) {
+        return std::string("LIBERA O PONTO EXTRA: suas Dúvidas fazem o professor soltar estrelas, e o Botão 2 gasta uma ") +
+               (mLugar.metade ? "para proteger seu parceiro." : "para limpar a tela.");
+    }
     return "";
 }
 
@@ -425,6 +436,18 @@ void MesaDeCartas::DesenharPrevias() {
                     poligono({Vector2(-4.0f, -3.5f), Vector2(4.0f, -3.5f), Vector2(4.0f, 2.5f), Vector2(-1.0f, 2.5f),
                               Vector2(-3.0f, 5.0f), Vector2(-3.0f, 2.5f), Vector2(-4.0f, 2.5f)});
                     break;
+                case Aprendizados::Marca::Estrela: {   // a do item: quatro pontas, cheia
+                    std::vector<Vector2> pontas;
+                    for (int k = 0; k < 8; ++k) {
+                        const float a = 0.25f * Math::Pi * static_cast<float>(k);
+                        pontas.push_back(Vector2(Math::Cos(a), Math::Sin(a)) * (k % 2 == 0 ? 8.0f : 3.0f));
+                    }
+                    for (std::size_t k = 0; k < pontas.size(); ++k) {
+                        l.Triangulo(c, c + pontas[k], c + pontas[(k + 1) % pontas.size()], cor);
+                    }
+                    poligono(pontas);
+                    break;
+                }
                 case Aprendizados::Marca::TiroDoProfessor:
                 case Aprendizados::Marca::Efeito:
                     poligono({Vector2(0.0f, -3.0f), Vector2(3.0f, 0.0f), Vector2(0.0f, 3.0f), Vector2(-3.0f, 0.0f)});
@@ -466,6 +489,7 @@ void MesaDeCartas::Aprender() {
     const std::optional<Aprendizados::Id> combo = caderno ? Aprendizados::Combos::Fecha(*caderno, carta.id) : std::nullopt;
     const std::vector<Aprendizados::Conexao> conexoes =
         caderno ? Aprendizados::Conexoes::Fecha(*caderno, carta.id) : std::vector<Aprendizados::Conexao>{};
+    const bool libera = caderno && Aprendizados::Estrelas::Libera(*caderno, carta.id);
     mGame->AprenderNoSemestre(carta.id, mQuem);
     if (auto* audio = mGame->GetAudio()) {
         audio->PlaySound("powerup.wav", false);
@@ -476,12 +500,13 @@ void MesaDeCartas::Aprender() {
     // As outras se desfazem (AnimarCarta); a escolhida ganha o carimbo, no meio do campo dela.
     mGrande = combo.has_value() || !conexoes.empty();
     if (caderno) carta.classe->SetText(Aprendizados::Combos::Etiqueta(*caderno, Aprendizados::Da(carta.id).tipo));
-    carta.carimbo->SetText(!conexoes.empty() ? "CONEXÃO!" : combo ? "COMBO!" : "APRENDIDO!");
+    carta.carimbo->SetText(!conexoes.empty() ? "CONEXÃO!" : combo ? "COMBO!" : libera ? "PONTO EXTRA!" : "APRENDIDO!");
     carta.carimbo->SetIsVisible(true);
     carta.fita->SetIsVisible(true);
     std::string feito = "Você aprendeu " + Aprendizados::Da(carta.id).nome;
     if (combo) feito += (conexoes.empty() ? " e fechou o combo " : ", fechou o combo ") + Aprendizados::Da(*combo).nome;
     if (!conexoes.empty()) feito += " e ativou a conexão " + Aprendizados::Conexoes::Da(conexoes.front()).nome;
+    if (libera) feito += " e liberou o Ponto Extra: Botão 2";
     mEstado->SetText(feito + ".");
     mEstado->SetColor(ParaVector3(kDourado));
 }
@@ -603,11 +628,13 @@ void MesaDeCartas::AtualizarEstado() {
     if (mCartas.empty()) return;
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
     if (mEscolhida >= 0) return;
-    // A carta no cursor que fecha conexao ou combo explica o que vem, antes da confirmacao.
+    // A carta no cursor que fecha conexao ou combo, ou libera o Ponto Extra, explica o que vem, antes da
+    // confirmacao.
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
     const std::string explicacao = ExplicacaoDaCarta(carta);
-    mEstado->SetText(explicacao.empty() ? "Os aprendizados agem sozinhos, sem botão: a carta diz quando." : explicacao);
-    // Na cor da etiqueta: ciano a conexao, dourado o combo.
+    mEstado->SetText(explicacao.empty() ? "Os aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2."
+                                           : explicacao);
+    // Na cor da etiqueta: ciano a conexao, dourado o combo e o Ponto Extra.
     const Aprendizados::Caderno* caderno = Caderno();
     const bool conexao = caderno && !Aprendizados::Conexoes::Fecha(*caderno, carta.id).empty();
     mEstado->SetColor(explicacao.empty() ? kCinza : ParaVector3(conexao ? kCiano : kDourado));

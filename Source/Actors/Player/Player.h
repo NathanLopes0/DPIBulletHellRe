@@ -119,16 +119,27 @@ public:
     /// Quanto ainda falta da imunidade do parceiro. Zero quer dizer desprotegido.
     [[nodiscard]] float TempoDeImunidade() const { return mTempoDeImunidade; }
 
+    /// Quantos Pontos Extras ele tem. Abaixo de zero, esta devendo (PontoExtra::Bolso).
     [[nodiscard]] int PontosExtras() const { return mPontosExtras; }
-    void GanharPontoExtra();
+    /// Mais um no bolso. Devolve se coube.
+    bool GanharPontoExtra();
+    /// O bolso dele nesta batalha, no lugar do de sempre: comeca com os que 'bolso' diz. Quem muda e o
+    /// Modo Semestre, antes de a luta comecar.
+    void DefinirBolso(const PontoExtra::Bolso& bolso);
+    /// Quantos Pontos Extras cabem no bolso; zero, ele nao pega nenhum.
+    [[nodiscard]] int CabemNoBolso() const { return mBolso.cabem; }
+    /// Se ele continua atirando na sobrecarga do Ponto Extra, que de costume trava o tiro.
+    void AtirarNaSobrecarga(const bool atira) { mAtiraNaSobrecarga = atira; }
     /// O branco da dupla (Branco.h, requisitos-coop-2.md D19): de branco, o Botao 1 nao lanca Duvidas
     /// e o aluno fica cinza - mas continua andando. Quem decide entrar e sair e a batalha.
     void DefinirDeBranco(bool deBranco) { mDeBranco = deBranco; }
     [[nodiscard]] bool DeBranco() const { return mDeBranco; }
 
-    /// Se o Botao 2 gastaria um Ponto Extra agora: ha um no estoque, e a espera do ultimo ja passou.
+    /// Se o Botao 2 gastaria um Ponto Extra agora: ha um no bolso, e a espera do ultimo ja passou.
     /// E o que o convite da sincronia pergunta antes de acender (requisitos-coop-2.md, D17).
-    [[nodiscard]] bool PodeGastarPontoExtra() const { return mPontosExtras > 0 && mEsperaDoPontoExtra <= 0.0f; }
+    [[nodiscard]] bool PodeGastarPontoExtra() const {
+        return mPontosExtras > mBolso.menor && mEsperaDoPontoExtra <= 0.0f;
+    }
 
     /// Quantos tiros ele ja deu na batalha. O Observer da Maria Lucia, como
     /// orientadora do TCC, atira a cada tantos (Golpe::Notificacoes).
@@ -152,7 +163,6 @@ private:
     static constexpr float kEntreTiros = PontoExtra::kEntreTiros;
     /// De quanto em quanto tempo o aluno pisca enquanto esta invencivel.
     static constexpr float kPiscar = 0.1f;
-    static constexpr int kMaximoDePontosExtras = 3;
     static constexpr int kVolumeDoTiro = 10;
     /// A duracao de referencia da corrente, para o pulso dela acelerar ate o fim.
     static constexpr float kDuracaoTipicaDaCorrente = 3.5f;
@@ -194,12 +204,16 @@ private:
     // ---- O tiro e o Ponto Extra ----
     float mRecargaDoTiro = kEntreTiros;
     int mDisparos = 0;
-    int mPontosExtras = 1;
+    PontoExtra::Bolso mBolso;
+    int mPontosExtras = mBolso.comeca;
     /// Quanto falta para este aluno poder gastar outro Ponto Extra.
     float mEsperaDoPontoExtra = 0.0f;
     /// A sobrecarga do solo: o tempo que falta e o pulso do vermelho.
     float mTempoDeSobrecarga = 0.0f;
     float mPulsoDaSobrecarga = 0.0f;
+    bool mAtiraNaSobrecarga = false;
+    /// Se a sobrecarga trava o tiro agora.
+    [[nodiscard]] bool TravadoPelaSobrecarga() const { return mTempoDeSobrecarga > 0.0f && !mAtiraNaSobrecarga; }
 
     // ---- Os estados que o corpo mostra ----
     bool mInvencivel = false;

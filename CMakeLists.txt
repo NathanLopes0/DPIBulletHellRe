@@ -217,6 +217,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Cartas.h
         Source/Curso/Aprendizados/Combos.cpp
         Source/Curso/Aprendizados/Combos.h
+        Source/Curso/Aprendizados/Estrelas.cpp
+        Source/Curso/Aprendizados/Estrelas.h
+        Source/Curso/Aprendizados/Andares.cpp
+        Source/Curso/Aprendizados/Andares.h
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Conexoes.h
         Source/Curso/Aprendizados/Ritmo.cpp
@@ -495,10 +499,24 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/TrocaDeContexto.cpp
         Source/Scenes/Battle/PoderesDoAluno/Kill9.cpp
         Source/Scenes/Battle/PoderesDoAluno/RoundRobin.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Trigger.cpp
+        Source/Scenes/Battle/PoderesDoAluno/VetorDinamico.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Dma.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Bombeamento.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Mochila.cpp
+        Source/Scenes/Battle/PoderesDoAluno/LocalStorage.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Sobrecarga.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Acumulador.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Produtor.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Reforco.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Bootstrap.cpp
+        Source/Scenes/Battle/PoderesDoAluno/EntregaContinua.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Overcommit.cpp
         Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
         Source/Scenes/Battle/PoderesDoAluno/Interrupcao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Overflow.cpp
         Source/Scenes/Battle/PoderesDoAluno/Conexoes.cpp
         Source/Scenes/Battle/FaixaDaNota.cpp
         Source/Scenes/Battle/FaixaDaNota.h
@@ -930,6 +948,7 @@ add_executable(dpi_tests
         tests/test_destaque.cpp
         tests/test_transicao.cpp
         tests/test_ponto_extra.cpp
+        tests/test_estrelas.cpp
         tests/test_ajuda.cpp
         tests/test_branco.cpp
         tests/test_juntos.cpp
@@ -1091,6 +1110,8 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Caderno.cpp
         Source/Curso/Aprendizados/Cartas.cpp
         Source/Curso/Aprendizados/Combos.cpp
+        Source/Curso/Aprendizados/Estrelas.cpp
+        Source/Curso/Aprendizados/Andares.cpp
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Alvos.cpp
         Source/Curso/Aprendizados/Ritmo.cpp

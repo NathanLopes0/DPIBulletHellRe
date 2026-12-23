@@ -32,7 +32,7 @@ class DrawTrilhaDoSemestreComponent;
 /// Normal ou Dificil: quem vai jogar escolhe, depois de se identificar e antes da selecao de fases.
 /// A dificuldade e de quem joga. Quem ja passou numa secreta, jogando sozinho, ve uma terceira
 /// escolha embaixo dos dois cartoes: o Modo Semestre (Curso/Semestre.h), que tem a curva de
-/// dificuldade dele - e a faixa a mostra, com as seis provas em miniatura acendendo uma a uma. A
+/// dificuldade dele - e a faixa a mostra, com as provas em miniatura acendendo uma a uma. A
 /// escolha em foco cresce, acende a figura dela e ganha a mira (Interface/Destaque.h). Confirmada, ela
 /// pisca antes de a tela trocar (Interface/Confirmacao.h), e quem aperta de novo pula o pisca.
 /// No dia em que o modo abre, a tela o mostra aparecendo antes de deixar escolher (RevelacaoDoSemestre).

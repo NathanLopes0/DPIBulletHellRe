@@ -61,7 +61,8 @@ public:
     /// para o parceiro, uma chance de cobri-lo. Uma vez por projetil, brilhe ele ou nao.
     virtual void AoIrNoAluno(Battle&, const Player& alvo) {}
 
-    virtual void AoPegarPontoExtra(Battle&, const Player& aluno) {}
+    /// O aluno pegou uma estrela do Ponto Extra. 'coube': falso com o bolso cheio.
+    virtual void AoPegarPontoExtra(Battle&, const Player& aluno, bool coube) {}
     /// Na dupla, o tiro de 'quemCobriu' derrubou um projetil que ia em 'parceiro' (Cobertura.h). Conta
     /// mesmo que a condicao do experimento nao pague a cobertura.
     virtual void AoCobrir(Battle&, const Player& quemCobriu, const Player& parceiro) {}

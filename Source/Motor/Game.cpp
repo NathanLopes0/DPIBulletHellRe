@@ -1355,10 +1355,11 @@ void Game::IrParaAProvaDoSemestre() {
     RequestSceneChange(Scene::SceneType::Battle);
 }
 
-void Game::RegistrarNotaDoSemestre(const float nota) {
+void Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estrelas) {
     if (!mSemestre) return;
     const int prova = mSemestre->Feitas() + 1;
     mSemestre->Registrar(nota);
+    for (size_t quem = 0; quem < estrelas.size(); ++quem) mSemestre->GuardarEstrelas(estrelas[quem], quem);
     SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
             mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
 
