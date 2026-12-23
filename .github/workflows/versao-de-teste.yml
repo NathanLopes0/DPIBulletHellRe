@@ -11,8 +11,11 @@
 #
 # Num pull request que mexe no atualizador, compila e testa, sem publicar.
 #
+# Cada versao publicada ganha um numero (1.0, 1.1, 1.1.1...), que sai do Ferramentas/proxima-versao.py
+# e aparece no titulo da pagina.
+#
 # A tag teste-semestre fica no commit da primeira publicacao (nao e movida); o commit do pacote e o
-# do versao.txt, que tambem aparece no titulo da pagina. Os lancamentos de verdade sao os do
+# da linha "commit:" do versao.txt. Os lancamentos de verdade sao os do
 # executaveis.yml, com as tags v*.
 name: Versao de teste
 
@@ -31,6 +34,7 @@ on:
       - ".github/workflows/versao-de-teste.yml"
       - "Ferramentas/executavel-windows.sh"
       - "Ferramentas/mingw64.cmake"
+      - "Ferramentas/proxima-versao.py"
       - "Ferramentas/pacote-de-teste/**"
       - "Ferramentas/testes/atualizador.ps1"
 
@@ -48,13 +52,30 @@ jobs:
     name: Compilar para Windows
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # o numero da versao conta os commits desde a publicada
 
       - name: Ferramentas
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build mingw-w64 zip
+
+      # Sem conseguir ler a publicada, para aqui: seguir recomecaria a contagem. Se uma publicacao
+      # morreu no meio e o versao.txt sumiu da pagina, rode de novo o job Publicar dela.
+      - name: Numero da versao
+        run: |
+          if ! erro="$(gh release download teste-semestre -p versao.txt -D publicada 2>&1)"; then
+            echo "$erro"
+            [[ "$erro" == *"release not found"* ]] || exit 1
+          fi
+          versao="$(python3 Ferramentas/proxima-versao.py publicada/versao.txt)"
+          rm -rf publicada
+          echo "Versao $versao"
+          echo "VERSAO=$versao" >> "$GITHUB_ENV"
 
       - name: Compilar e montar o pacote
         run: PACOTE_DE_TESTE=1 bash Ferramentas/executavel-windows.sh
@@ -111,14 +132,17 @@ jobs:
       - name: Trocar os arquivos da pagina
         run: |
           versao="$(head -1 publicado/versao.txt | tr -d '\r')"
-          titulo="Modo Semestre, versao de teste ($versao)"
+          commit="$(git rev-parse HEAD)"
+          titulo="Modo Semestre, versao de teste $versao"
           notas="Gerada a cada mudanca da feat/modo-semestre. Extraia o zip numa pasta; depois, o Atualizar.bat busca as versoes novas sem mexer nos saves."
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Uma execucao antiga rodada de novo nao pode voltar a pagina para tras.
             if gh release download "$TAG" -p versao.txt -D atual 2>/dev/null; then
-              la="$(head -1 atual/versao.txt | tr -d '\r')"
-              if [ "$la" != "$versao" ] && git merge-base --is-ancestor HEAD "$la"; then
-                echo "A pagina ja tem uma versao mais nova ($la)."
+              # Antes dos numeros, a primeira linha era o commit.
+              la="$(sed -n 's/^commit: \([0-9a-f]*\).*/\1/p' atual/versao.txt)"
+              la="$(git rev-parse "${la:-$(head -1 atual/versao.txt | tr -d '\r')}")"
+              if [ "$la" != "$commit" ] && git merge-base --is-ancestor HEAD "$la"; then
+                echo "A pagina ja tem uma versao mais nova ($(head -1 atual/versao.txt))."
                 exit 0
               fi
             fi

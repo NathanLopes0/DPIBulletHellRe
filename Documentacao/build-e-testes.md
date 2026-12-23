@@ -70,6 +70,12 @@ tamanhos, e o atualizador mostra quanto a versão nova cresce em relação à
 instalada. O `Ferramentas/testes/atualizador.ps1`
 o testa num Windows, no mesmo workflow, antes de publicar.
 
+Cada versão publicada ganha um número, que o `Ferramentas/proxima-versao.py` tira
+dos commits que entraram desde a anterior: com um `feat`, sobe o segundo (1.1 →
+1.2); sem nenhum, o terceiro (1.1 → 1.1.1). O primeiro só sobe à mão, no `GRANDE`
+do script, para marcar uma mudança grande (2.0). O commit de cada versão está na
+linha `commit:` do `versao.txt`.
+
 O Windows avisa "o Windows protegeu o computador" em todo programa sem
 assinatura digital: "Mais informações" e "Executar assim mesmo". O
 `LEIA-ME.txt` do pacote diz isso a quem joga.
