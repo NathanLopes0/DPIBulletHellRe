@@ -28,6 +28,7 @@
 #include "../Motor/Font.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Curso/FestaDaMatricula.h"
 #include "../Curso/Revelacao.h"
@@ -37,6 +38,7 @@
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Fontes.h"
 #include "PainelDeMenu.h"
+#include "SonsDeMenu.h"
 #include "Battle/LeitorDoMenu.h"
 
 namespace {
@@ -662,6 +664,12 @@ void StageSelect::AtualizarDicas() {
 
 void StageSelect::OnProcessInput(const Uint8 *keyState) {
 
+    // A materia escolhida pisca: so o botao de entrar ainda faz algo, que e pular o pisca.
+    if (mConfirmacao.Andando()) {
+        if (mBordaEntrar.Bateu(EntrarApertado(keyState))) mConfirmacao.Pular();
+        return;
+    }
+
     // Na revelacao, a tela inteira espera o botao.
     if (Revelando()) {
         LerARevelacao(keyState);
@@ -732,9 +740,13 @@ void StageSelect::LerASaida(const Uint8* keyState, const bool startNovo) {
         return;
     }
     const LeitorDoMenu::Batidas b = mLeitorDaSaida->Ler(keyState);
-    if (b.cima || b.baixo) mOpcaoDeSaida = 1 - mOpcaoDeSaida;
+    if (b.cima || b.baixo) {
+        mOpcaoDeSaida = 1 - mOpcaoDeSaida;
+        SonsDeMenu::Mudar(mGame);
+    }
     mPainelDeSaida->Selecionar(mOpcaoDeSaida);
     if (!b.confirmar) return;
+    SonsDeMenu::Confirmar(mGame);
     if (mOpcaoDeSaida == 1) {
         mPerguntandoSaida = false;
         mGame->RequestSceneChange(SceneType::MainMenu);
@@ -761,6 +773,8 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
         mConfirmandoCompra = -1;
         mGame->FocarMateria(mSelectedSubject);
         mInputTimer = 0.0f;
+        mNoCursor = 0.0f;
+        SonsDeMenu::Mudar(mGame);
         UpdateStageInfo();
         SeguirOFoco(false);
         MostrarCartaoDaProva(mSelectedSubject == mMateriaDaSemana);
@@ -788,10 +802,9 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
     }
 
     // Precisa ser uma batida nova, e nao o estado.
-    const bool entrar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um)
-                     || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
-    const bool apertouEntrar = mBordaEntrar.Bateu(entrar);
+    const bool apertouEntrar = mBordaEntrar.Bateu(EntrarApertado(keyState));
     if (apertouEntrar && !mGame->IsStageUnlocked(mSelectedSubject) && DaParaComprar()) {
+        SonsDeMenu::Confirmar(mGame);
         if (mConfirmandoCompra != mSelectedSubject) {
             mConfirmandoCompra = mSelectedSubject;
             UpdateStageInfo();
@@ -804,13 +817,47 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
         return;
     }
     if (apertouEntrar && mGame->IsStageUnlocked(mSelectedSubject)) {
-        mGame->SetSelectedStage(mSelectedSubject);
+        SonsDeMenu::Confirmar(mGame);
+        mConfirmacao.Comecar([this] { EntrarNaMateria(); });
+    }
+}
 
-        // A materia que pede orientacao passa pela escolha antes da batalha.
-        mGame->DefinirOrientador(-1);
-        const Materias::Materia* m = Materias::Carregadas().Por(mSelectedSubject);
-        mGame->RequestSceneChange((m && m->orientacao) ? SceneType::EscolhaDoOrientador : SceneType::Battle);
-        return;
+bool StageSelect::EntrarApertado(const Uint8* keyState) {
+    return Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um) || keyState[SDL_SCANCODE_RETURN] != 0 ||
+           keyState[SDL_SCANCODE_KP_ENTER] != 0;
+}
+
+void StageSelect::EntrarNaMateria() {
+    mGame->SetSelectedStage(mSelectedSubject);
+
+    // A materia que pede orientacao passa pela escolha antes da batalha.
+    mGame->DefinirOrientador(-1);
+    const Materias::Materia* m = Materias::Carregadas().Por(mSelectedSubject);
+    mGame->RequestSceneChange((m && m->orientacao) ? SceneType::EscolhaDoOrientador : SceneType::Battle);
+}
+
+void StageSelect::AtualizarOCursor(const float deltaTime) {
+    mNoCursor += deltaTime;
+    mConfirmacao.Atualizar(deltaTime);
+    if (mButtonObservers.empty()) return;
+    if (!mCursor) {
+        auto ator = std::make_unique<Actor>(this);
+        mCursor = ator->AddComponent<DrawCursorDeMenuComponent>(DrawCursorDeMenuComponent::Forma::Garras,
+                                                                static_cast<int>(2.0f * kMetadeDoLosango),
+                                                                static_cast<int>(kMetadeDoLosango), kCorDoCursor,
+                                                                kOrdemDoCursor);
+        AddActor(std::move(ator));
+    }
+    // Segue o losango, que anda com a camera e pula na festa da matricula.
+    const StageSelectButton* botao = mButtonObservers[mSelectedIndex];
+    mCursor->GetOwner()->SetPosition(botao->GetPosition());
+    mCursor->SetCor(!mGame->IsStageUnlocked(mSelectedSubject) ? kCorDoCursorFechado : kCorDoCursor);
+    mCursor->SetTempo(mNoCursor);
+    mCursor->SetIsVisible(!Revelando());
+    mCursor->SetEscolha(mConfirmacao.Tempo());
+    // O losango da materia escolhida pisca junto.
+    if (auto* losango = botao->GetComponent<DrawAnimatedComponent>()) {
+        losango->SetIsVisible(!mConfirmacao.Andando() || !mConfirmacao.Clarao());
     }
 }
 
@@ -904,6 +951,7 @@ void StageSelect::OnUpdate(float deltaTime) {
     AtualizarAFesta(deltaTime);
     AtualizarARevelacao(deltaTime);
     AtualizarCartaoGamer(deltaTime);
+    AtualizarOCursor(deltaTime);
 
 }
 

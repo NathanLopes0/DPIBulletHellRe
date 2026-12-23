@@ -17,6 +17,9 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   explicou com mais um degrau, porque foram os dois.
 - Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
   que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
+- Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
+  como nos consoles de 8 bits, baixo: toca a cada passo.
+- Assets/Sounds/menu_confirmar.wav: a opcao foi escolhida. Dois bips da mesma onda, subindo.
 
 Uso:  python3 Ferramentas/gerar_sons.py [pasta de destino]
 """
@@ -92,6 +95,35 @@ VOLUME_DO_DESTRANCOU = 0.28
 
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
+
+
+# ---- Os menus ----
+
+TOQUES_DE_MUDAR = [              # mi, um so
+    (659.3, 0.00, 0.045),
+]
+DURACAO_DE_MUDAR = 0.05
+VOLUME_DE_MUDAR = 0.13
+
+TOQUES_DE_CONFIRMAR = [          # si e mi, o "moeda!" dos fliperamas
+    (987.8, 0.00, 0.06),
+    (1318.5, 0.06, 0.16),
+]
+DURACAO_DE_CONFIRMAR = 0.22
+VOLUME_DE_CONFIRMAR = 0.15
+
+
+def amostra_quadrada(t, toques, volume):
+    for freq, inicio, dur in toques:
+        u = t - inicio
+        if u < 0.0 or u >= dur:
+            continue
+        # Um quarto do ciclo em cima, o timbre dos canais de pulso. O volume cai em oito degraus, e o
+        # ultimo e o silencio: nao estala no fim.
+        onda = 1.0 if (freq * u) % 1.0 < 0.25 else -1.0
+        degrau = 1.0 - math.floor(8.0 * u / dur) / 7.0
+        return onda * degrau * volume
+    return 0.0
 
 
 # ---- O toque ----
@@ -171,6 +203,12 @@ def main(pasta):
                   for i in range(int(TAXA * DURACAO_DO_DESTRANCOU))]
     gravar(os.path.join(pasta, 'destrancou.wav'), destrancou)
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
+    mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
+             for i in range(int(TAXA * DURACAO_DE_MUDAR))]
+    gravar(os.path.join(pasta, 'menu_mudar.wav'), mudar)
+    confirmar = [amostra_quadrada(i / TAXA, TOQUES_DE_CONFIRMAR, VOLUME_DE_CONFIRMAR)
+                 for i in range(int(TAXA * DURACAO_DE_CONFIRMAR))]
+    gravar(os.path.join(pasta, 'menu_confirmar.wav'), confirmar)
 
 
 if __name__ == '__main__':

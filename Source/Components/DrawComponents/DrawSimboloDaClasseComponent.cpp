@@ -8,16 +8,15 @@
 
 #include <SDL_render.h>
 
-#include "Pincel.h"
+#include "Pixels.h"
 #include "SimboloDaClasse.h"
 #include "../../Actors/Actor.h"
 
 namespace {
-    constexpr int kRaioDoCanto = 14;
     const SDL_Color kFundoDoVerso{18, 24, 46, 255};
     /// O simbolo do verso, e a segunda moldura, para dentro da de fora (px).
     constexpr float kRaioDoSimbolo = 62.0f;
-    constexpr int kMolduraDeDentro = 14;
+    constexpr int kMolduraDeDentro = 16;
 }
 
 DrawSimboloDaClasseComponent::DrawSimboloDaClasseComponent(Actor* owner, const Aprendizados::Tipo tipo,
@@ -48,14 +47,14 @@ void DrawVersoDaCartaComponent::Draw(SDL_Renderer* renderer) {
     const int x = static_cast<int>(meio.x) - w / 2;
     const int y = static_cast<int>(meio.y) - h / 2;
     const SDL_Color cor = SimboloDaClasse::Cor(mTipo);
-    // De lado, o canto redondo estreita junto com a carta.
-    const int raio = std::min(kRaioDoCanto, w / 2);
-    Pincel::Caixa(renderer, x, y, w, h, raio, [](const float t) { return Pincel::Clarear(kFundoDoVerso, 0.12f * (1.0f - t)); });
-    Pincel::Moldura(renderer, x, y, w, h, raio, std::max(1, static_cast<int>(3.0f * mEstreita)), cor);
+    // Quase de lado, nao sobra largura para os degraus do canto.
+    const int degraus = w > 8 * Pixels::kLado ? Pixels::kDegraus : 0;
+    Pixels::Caixa(renderer, x, y, w, h, degraus, kFundoDoVerso);
+    Pixels::Moldura(renderer, x, y, w, h, degraus, cor);
     const int dy = static_cast<int>(static_cast<float>(kMolduraDeDentro) * mEscala);
     const int dx = static_cast<int>(static_cast<float>(kMolduraDeDentro) * mEscala * mEstreita);
-    if (w - 2 * dx > 4) {
-        Pincel::Moldura(renderer, x + dx, y + dy, w - 2 * dx, h - 2 * dy, std::max(1, raio - 4), 1, cor, 0.45f);
+    if (w - 2 * dx > 4 * Pixels::kLado) {
+        Pixels::Moldura(renderer, x + dx, y + dy, w - 2 * dx, h - 2 * dy, degraus, cor, 0.35f);
     }
     SimboloDaClasse::Desenhar(renderer, mTipo, meio, kRaioDoSimbolo * mEscala, cor, 0.95f, mEstreita);
 }

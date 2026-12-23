@@ -4,21 +4,19 @@
 
 #include "DrawCartaoComponent.h"
 
-#include <cmath>
-
 #include <SDL_render.h>
 
-#include "Pincel.h"
+#include "Pixels.h"
 #include "../../Actors/Actor.h"
 #include "../../Interface/Destaque.h"
 
 namespace {
-    constexpr int kRaio = 14;
-    constexpr int kEspessura = 3;
-    /// O brilho em volta: tantas molduras, cada uma mais para fora e mais fraca.
-    constexpr int kAneisDoBrilho = 6;
-    constexpr int kEntreAneis = 2;
-    constexpr float kForcaDoBrilho = 0.34f;
+    constexpr int kBracoDaCantoneira = 5;
+    /// A faixa clara de cima ocupa um terco da caixa; as baixas demais (um selo, uma linha de menu) nao a tem.
+    constexpr int kAlturaComFaixa = 60;
+    const SDL_Color kLuz{255, 255, 255, 16};
+    const SDL_Color kSombra{0, 0, 0, 70};
+    constexpr float kForcaDoClarao = 0.55f;
 }
 
 DrawCartaoComponent::DrawCartaoComponent(Actor* owner, const int largura, const int altura, const Cores parado,
@@ -32,9 +30,10 @@ void DrawCartaoComponent::Draw(SDL_Renderer* renderer) {
 
     if (!IsVisible()) return;
 
+    constexpr int kLado = Pixels::kLado;
     const Pincel::Misturando misturando(renderer);
-    const float foco = Destaque::Suave(mFoco);
-    const int cresce = static_cast<int>(std::lround(static_cast<float>(Destaque::kCresce) * foco));
+    const float foco = Destaque::EmPassos(mFoco, Destaque::kPassosDoFoco);
+    const int cresce = Pixels::NaGrade(static_cast<float>(Destaque::kCresce) * foco);
     const int w = mLargura + 2 * cresce;
     const int h = mAltura + 2 * cresce;
     const int x = static_cast<int>(mOwner->GetPosition().x) - w / 2;
@@ -42,20 +41,30 @@ void DrawCartaoComponent::Draw(SDL_Renderer* renderer) {
     const SDL_Color moldura = Pincel::Misturar(mParado.moldura, mEmFoco.moldura, foco);
     const SDL_Color fundo = Pincel::Misturar(mParado.fundo, mEmFoco.fundo, foco);
 
-    // O brilho, por fora: some com o foco, e respira com o pulso.
-    for (int k = 1; k <= kAneisDoBrilho && foco > 0.0f; ++k) {
-        const int folga = kEntreAneis * k;
-        const float longe = static_cast<float>(k) / static_cast<float>(kAneisDoBrilho + 1);
-        Pincel::Moldura(renderer, x - folga, y - folga, w + 2 * folga, h + 2 * folga, kRaio + folga, kEntreAneis,
-                        moldura, kForcaDoBrilho * foco * (1.0f - longe) * (0.45f + 0.55f * mPulso));
+    // O fundo chapado: uma faixa clara em cima, que acaba num xadrez, e uma escura no pe, como no titulo.
+    if (fundo.a > 0) Pixels::Caixa(renderer, x, y, w, h, Pixels::kDegraus, fundo);
+    if (fundo.a > 0 && moldura.a > 0 && h >= kAlturaComFaixa) {
+        const int recuo = kLado;
+        const int topo = y + Pixels::kDegraus * kLado;
+        const int faixa = h / (3 * kLado) * kLado - Pixels::kDegraus * kLado;
+        Pincel::Cor(renderer, kLuz);
+        Pixels::Retangulo(renderer, x + recuo, topo, w - 2 * recuo, faixa);
+        Pixels::Xadrez(renderer, x + recuo, topo + faixa, w - 2 * recuo, kLuz);
+        Pincel::Cor(renderer, kSombra);
+        Pixels::Retangulo(renderer, x + Pixels::kDegraus * kLado, y + h - 2 * kLado, w - 2 * Pixels::kDegraus * kLado, kLado);
     }
+    if (mClarao) Pixels::Caixa(renderer, x, y, w, h, Pixels::kDegraus, moldura, kForcaDoClarao);
 
-    // O fundo, um pouco mais claro em cima, e a moldura por cima.
-    if (fundo.a > 0) {
-        Pincel::Caixa(renderer, x, y, w, h, kRaio, [fundo](const float t) {
-            return t < 0.5f ? Pincel::Clarear(fundo, 0.10f * (1.0f - 2.0f * t))
-                            : Pincel::Escurecer(fundo, 0.30f * (2.0f * t - 1.0f));
-        });
-    }
-    Pincel::Moldura(renderer, x, y, w, h, kRaio, kEspessura, moldura, 1.0f - 0.25f * foco * (1.0f - mPulso));
+    if (moldura.a == 0) return;
+    // O contorno marinho por fora, e a moldura, que em foco pisca entre dois tons.
+    const bool forte = mPulso > 0.5f;
+    Pixels::Moldura(renderer, x - kLado, y - kLado, w + 2 * kLado, h + 2 * kLado, Pixels::kDegraus, Pixels::kMarinho,
+                    static_cast<float>(moldura.a) / 255.0f);
+    Pixels::Moldura(renderer, x, y, w, h, Pixels::kDegraus,
+                    mClarao ? SDL_Color{255, 255, 255, 255} : foco > 0.0f && forte ? Pincel::Clarear(moldura, 0.45f * foco) : moldura);
+
+    // Em foco, a mira nos quatro cantos, que abre e fecha um pixel.
+    if (!mCantoneiras || foco < 1.0f) return;
+    const int folga = (forte ? 3 : 2) * kLado;
+    Pixels::Cantoneiras(renderer, x - folga, y - folga, w + 2 * folga, h + 2 * folga, kBracoDaCantoneira, moldura);
 }

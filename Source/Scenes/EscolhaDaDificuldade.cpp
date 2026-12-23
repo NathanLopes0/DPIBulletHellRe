@@ -6,10 +6,12 @@
 #include "TextoDeCena.h"
 
 #include <cstdio>
+#include <utility>
 
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
 #include "../Entrada/Painel.h"
@@ -18,7 +20,9 @@
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
+#include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
 #include "../Components/DrawComponents/DrawFaiscasComponent.h"
+#include "../Components/DrawComponents/DrawFiguraDoNivelComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawTrilhaDoSemestreComponent.h"
 #include "../Curso/SemestreArquivo.h"
@@ -28,6 +32,9 @@
 namespace {
     constexpr int kLarguraDoCartao = 420;
     constexpr int kAlturaDoCartao = 300;
+    /// As figuras do nivel, dos dois lados do nome (px, a partir do meio do cartao).
+    constexpr float kFiguraDeLado = 146.0f;
+    constexpr float kFiguraEm = -98.0f;
     constexpr float kEntreCartoes = 250.0f;   ///< do meio da tela ao meio de cada cartao
 
     /// A faixa do semestre, embaixo dos dois cartoes e da largura deles juntos.
@@ -126,6 +133,14 @@ void EscolhaDaDificuldade::CriarCartaoDoNivel(const int k, const float x, const 
     mCartoes[static_cast<size_t>(k)] = cartao->AddComponent<DrawCartaoComponent>(kLarguraDoCartao, kAlturaDoCartao,
                                                                                  kParado, kEmFoco, 100);
     mEntrada.Acrescentar(AddActor(std::move(cartao)), k);
+    mEstouros[static_cast<size_t>(k)] = Estouro(Vector2(x, y), kLarguraDoCartao, kAlturaDoCartao);
+    for (int lado = 0; lado < 2; ++lado) {
+        auto figura = std::make_unique<Actor>(this);
+        figura->SetPosition(Vector2(x + (lado == 0 ? -kFiguraDeLado : kFiguraDeLado), y + kFiguraEm));
+        mFiguras[static_cast<size_t>(k)][static_cast<size_t>(lado)] =
+            figura->AddComponent<DrawFiguraDoNivelComponent>(n, kOrdemDoTexto);
+        mEntrada.Acrescentar(AddActor(std::move(figura)), k);
+    }
     auto texto = [&](const std::string& conteudo, const float dy, const int tamanho, const int larguraMaxima,
                      const int linhas = 1) {
         Actor* ator = Texto(conteudo, x, y + dy, tamanho, larguraMaxima, linhas);
@@ -158,6 +173,7 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     mFaixaDoSemestre = faixa->AddComponent<DrawCartaoComponent>(kLarguraDaFaixa, kAlturaDaFaixa, kSemestre,
                                                                kSemestreEmFoco, kOrdemDaFaixa);
     mEntrada.Acrescentar(AddActor(std::move(faixa)), kFaixa);
+    mEstouros[kFaixa] = Estouro(Vector2(x, y), kLarguraDaFaixa, kAlturaDaFaixa);
 
     auto trilha = std::make_unique<Actor>(this);
     trilha->SetPosition(Vector2(x, y + kTrilhaEm));
@@ -197,6 +213,19 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     }
 }
 
+DrawCursorDeMenuComponent* EscolhaDaDificuldade::Estouro(const Vector2& onde, const int largura, const int altura) {
+    auto ator = std::make_unique<Actor>(this);
+    ator->SetPosition(onde);
+    return AddActor(std::move(ator))
+        ->AddComponent<DrawCursorDeMenuComponent>(DrawCursorDeMenuComponent::Forma::Nenhuma, largura, altura,
+                                                  kEmFoco.moldura, kOrdemDoSelo + 2);
+}
+
+void EscolhaDaDificuldade::Confirmar(std::function<void()> noFim) {
+    SonsDeMenu::Confirmar(mGame);
+    mConfirmacao.Comecar(std::move(noFim));
+}
+
 Actor* EscolhaDaDificuldade::Texto(const std::string& conteudo, const float x, const float y,
                                    const int tamanho, const int larguraMaxima, const int linhas, const int ordem) {
     return CriarTexto(*this, mFonte.get(), conteudo, Vector2(x, y), tamanho, larguraMaxima,
@@ -211,12 +240,23 @@ bool EscolhaDaDificuldade::ComOCursor(const int k) const {
 void EscolhaDaDificuldade::Mostrar() {
     const float pulso = Destaque::Pulso(mTempo);
     for (int k = 0; k < Dificuldade::kQuantos; ++k) {
-        if (auto* c = mCartoes[static_cast<size_t>(k)]) c->SetFoco(mFocos[static_cast<size_t>(k)], pulso);
+        const auto i = static_cast<size_t>(k);
+        if (auto* c = mCartoes[i]) {
+            c->SetFoco(mFocos[i], pulso);
+            c->SetClarao(ComOCursor(k) && mConfirmacao.Clarao());
+        }
+        for (auto* figura : mFiguras[i]) {
+            if (figura) figura->SetFoco(mFocos[i], mTempo);
+        }
+    }
+    for (int k = 0; k <= kFaixa; ++k) {
+        if (auto* e = mEstouros[static_cast<size_t>(k)]) e->SetEscolha(ComOCursor(k) ? mConfirmacao.Tempo() : -1.0f);
     }
     if (!mFaixaDoSemestre) return;
 
-    const float foco = Destaque::Suave(mFocos[kFaixa]);
+    const float foco = Destaque::EmPassos(mFocos[kFaixa], Destaque::kPassosDoFoco);
     mFaixaDoSemestre->SetFoco(foco, pulso);
+    mFaixaDoSemestre->SetClarao(ComOCursor(kFaixa) && mConfirmacao.Clarao());
     mVeu->SetFundo({0, 0, 0, static_cast<Uint8>(kForcaDoVeu * foco)});
     mTrilha->SetFoco(foco);
     mTrilha->SetTempo(mTempo);
@@ -238,10 +278,21 @@ void EscolhaDaDificuldade::OnUpdate(const float deltaTime) {
         foco = Destaque::Andar(foco, ComOCursor(k), deltaTime);
     }
     mEntrada.Atualizar(mTempo);
+    mConfirmacao.Atualizar(deltaTime);
     Mostrar();
 }
 
 void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
+
+    // Escolhido: so o botao de confirmar ainda faz algo, que e pular o pisca.
+    if (mConfirmacao.Andando()) {
+        bool confirmar = keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
+        for (const Painel::Jogador quem : Painel::kJogadores) {
+            confirmar = confirmar || Painel::Apertado(keyState, quem, Painel::Botao::Um);
+        }
+        if (mBordaConfirmar.Bateu(confirmar)) mConfirmacao.Pular();
+        return;
+    }
 
     const bool voltar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Dois)
                      || keyState[SDL_SCANCODE_ESCAPE];
@@ -286,19 +337,25 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
     if (mBordaCima.Bateu(cima)) altura -= 1;
     if (mBordaBaixo.Bateu(baixo)) altura += 1;
     if (lado != 0 || altura != 0) {
+        const Semestre::Cursor antes = mCursor;
         mCursor = Semestre::Mover(mCursor, lado, altura);
+        if (mCursor.noSemestre != antes.noSemestre || (!mCursor.noSemestre && mCursor.nivel != antes.nivel)) {
+            SonsDeMenu::Mudar(mGame);
+        }
     }
 
     if (mBordaConfirmar.Bateu(confirmar)) {
         if (mCursor.noSemestre) {
             // Cada semestre com a sua semente: o plano sorteado sai no log (Game::ComecarSemestre).
-            if (mGame->ComecarSemestre(Variacao::SementeNova())) {
-                mGame->RequestSceneChange(SceneType::Semestre);
-            }
+            Confirmar([this] {
+                if (mGame->ComecarSemestre(Variacao::SementeNova())) mGame->RequestSceneChange(SceneType::Semestre);
+            });
             return;
         }
-        mGame->DefinirDificuldade(mCursor.nivel);
-        mGame->IrParaASelecao();
+        Confirmar([this] {
+            mGame->DefinirDificuldade(mCursor.nivel);
+            mGame->IrParaASelecao();
+        });
         return;
     }
 }

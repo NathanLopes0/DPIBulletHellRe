@@ -6,6 +6,7 @@
 #include "TextoDeCena.h"
 #include "../Entrada/Painel.h"
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 
 #include <SDL_scancode.h>
 
@@ -183,6 +184,7 @@ void Opcoes::OnProcessInput(const Uint8* keyState) {
     if (linha != 0) {
         mEscolhida = (mEscolhida + linha + Quantos()) % Quantos();
         Mostrar();
+        SonsDeMenu::Mudar(mGame);
     }
 
     // Trocar o valor da linha escolhida.
@@ -192,5 +194,9 @@ void Opcoes::OnProcessInput(const Uint8* keyState) {
     if (mBordaDireita.Bateu(direita)) passo += 1;
     if (peloBotao) passo += 1;
 
-    if (passo != 0) Trocar(passo, peloBotao);
+    if (passo != 0) {
+        Trocar(passo, peloBotao);
+        // Depois da troca: no volume dos efeitos, ja se ouve o novo.
+        SonsDeMenu::Mudar(mGame);
+    }
 }
