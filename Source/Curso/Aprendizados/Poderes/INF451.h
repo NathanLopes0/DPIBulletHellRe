@@ -34,6 +34,10 @@ namespace Aprendizados {
     }
     // ---- O swap (INF 451, o Goulart): o tiro que raspa vai para o disco e volta como Duvida ----
     namespace Swap {
+        /// O tiro que raspou so vai para o disco quando sai da faixa do raspao (Raspao.h) sem ter acertado:
+        /// ate la ele ainda pode acertar. No instante do raspao, o swap seria um escudo em volta do aluno.
+        /// 'distancia' e entre os centros, e 'raio' o do tiro.
+        bool Saiu(float distancia, float raio);
         /// O tiro raspado volta do disco tanto (s) depois; cabem kCabem no swap.
         constexpr float kVolta = 2.0f;
         constexpr int kCabem = 8;

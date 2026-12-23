@@ -1,7 +1,8 @@
 //
 // A redundancia (o combo de defesa, S12) valendo na luta: o RAID 1, o disco espelhado. Quando um poder
-// de defesa age (Poder::Vezes), os outros enchem metade da recarga (Poder::Encher) - o que um disco
-// escreve, o espelho tambem tem -; e o primeiro acerto de cada prova e desfeito.
+// de defesa e util (Poder::Uteis), o mais vazio dos outros enche metade da recarga (Poder::Encher) - o que
+// um disco escreve, o espelho tambem tem -, no maximo um a cada 4 s; e o primeiro acerto de cada prova e
+// desfeito.
 //
 
 #include "Campo.h"
@@ -47,20 +48,24 @@ namespace {
         void Reger(Campo& /*campo*/, const std::vector<Poder*>& classe) override {
             mClasse = classe;
             mVezes.clear();
-            for (const Poder* p : mClasse) mVezes.push_back(p->Vezes());
+            for (const Poder* p : mClasse) mVezes.push_back(p->Uteis());
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             if (mEspelhou >= 0.0f && (mEspelhou += deltaTime) > kPisca) mEspelhou = -1.0f;
-            // Quem agiu desde o quadro passado: os outros enchem metade da recarga.
+            // Quem foi util desde o quadro passado: o mais vazio dos outros enche metade da recarga.
             for (size_t k = 0; k < mClasse.size(); ++k) {
-                const int vezes = mClasse[k]->Vezes();
+                const int vezes = mClasse[k]->Uteis();
                 if (vezes <= mVezes[k]) continue;
                 mVezes[k] = vezes;
-                for (size_t j = 0; j < mClasse.size(); ++j) {
-                    if (j != k) mClasse[j]->Encher(campo, kEncher);
-                }
+                if (campo.Relogio() < mProximo) continue;
+                std::vector<Aprendizados::Recarga> recargas;
+                for (const Poder* p : mClasse) recargas.push_back(p->Recarga(campo));
+                const int vazio = MaisVazio(recargas, static_cast<int>(k));
+                if (vazio < 0) continue;
+                mClasse[static_cast<size_t>(vazio)]->Encher(campo, kEncher);
+                mProximo = campo.Relogio() + kEntre;
                 if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", OndeOsDiscos(campo) + Vector2(0.0f, -14.0f), campo.Cor());
                 mEspelhou = 0.0f;
             }
@@ -101,8 +106,10 @@ namespace {
     private:
         Carimbo mCarimbo;
         std::vector<Poder*> mClasse;
-        /// As vezes de cada um no quadro passado.
+        /// As vezes uteis de cada um no quadro passado.
         std::vector<int> mVezes;
+        /// Quando o espelho pode encher outro (o relogio da luta).
+        float mProximo = 0.0f;
         bool mUsou = false;
         float mEspelhou = -1.0f;
     };

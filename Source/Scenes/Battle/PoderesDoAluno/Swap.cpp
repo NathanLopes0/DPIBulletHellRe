@@ -1,6 +1,6 @@
 //
-// O swap (INF 451, o Goulart) valendo na luta: o tiro do professor que raspa o aluno (Raspao.h) vai para o
-// swap - some, e 2 s depois volta do disco, no pe do campo, como Duvida, direto no professor. Cabem oito.
+// O swap (INF 451, o Goulart) valendo na luta: o tiro do professor que raspa o aluno (Raspao.h) e sai da
+// faixa sem acertar vai para o swap - some, e 2 s depois volta do disco, no pe do campo, como Duvida, direto no professor. Cabem oito.
 //
 
 #include "Campo.h"
@@ -56,11 +56,13 @@ namespace {
                           mRiscos.end());
             if (mAcende > 0.0f) mAcende -= deltaTime;
             const float t = Agora();
-            // Os que rasparam o aluno (no quadro de antes) vao para o swap, se cabem; os que nao cabem
-            // ficam no campo e nao voltam a ser vistos.
+            // Os que rasparam o aluno e ja sairam da faixa vao para o swap, se cabem; os que nao cabem ficam
+            // no campo e nao voltam a ser vistos.
             for (BossProjectile* p : campo.TirosSoltos()) {
                 const float idade = p->TempoDeVida();
                 if (!campo.aluno.JaRaspou(p, idade) || mVistos.Lembra(p, idade)) continue;
+                const auto* colisor = p->GetComponent<CircleColliderComponent>();
+                if (!S::Saiu((CentroDe(*p) - campo.Centro()).Length(), colisor ? colisor->GetRadius() : 0.0f)) continue;
                 mVistos.Lembrar(p, idade);
                 if (!mDisco.Guardar(t)) continue;
                 mRiscos.push_back({CentroDe(*p), 0.0f});

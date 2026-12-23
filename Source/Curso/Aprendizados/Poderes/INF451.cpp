@@ -6,7 +6,11 @@
 
 #include <cmath>
 
+#include "../../../Regras/Raspao.h"
+
 namespace Aprendizados {
+
+    bool Swap::Saiu(const float distancia, const float raio) { return distancia - raio > Raspao::kAlcance; }
 
     bool Swap::Disco::Guardar(const float t) {
         if (Quantos() >= kCabem) return false;

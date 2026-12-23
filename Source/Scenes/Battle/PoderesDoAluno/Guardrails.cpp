@@ -57,6 +57,7 @@ namespace {
                 // Barrou: o tiro some, o trecho acende e sai o carimbo.
                 const Vector2 onde = colisor->GetCenter();
                 p->Kill();
+                Agiu();
                 campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
                 campo.Avisar(Campo::Feito::Barrou, onde);
                 mBarrados.push_back({Trecho(centro, onde), 0.0f});

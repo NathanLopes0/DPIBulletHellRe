@@ -108,6 +108,7 @@ namespace {
             mCarimbo.Bater(voltou ? "ROLLBACK" : "COMMIT", campo.Centro() + Vector2(0.0f, -kMeiaMoldura - 16.0f),
                            voltou ? kVerde : campo.Cor());
             if (!voltou) return;
+            Agiu();
             mVolta = 0.0f;
             campo.Tocar("destrancou.wav");
         }

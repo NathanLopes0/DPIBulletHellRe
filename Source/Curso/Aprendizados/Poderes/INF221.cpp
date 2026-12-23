@@ -45,9 +45,24 @@ namespace Aprendizados {
         return std::clamp(semTiro / kEspera, 0.0f, 1.0f);
     }
 
-    std::vector<std::size_t> Kanban::Cancelados(const std::vector<float>& idades, const int limite) {
+    void Kanban::Quadro::Acertou() {
+        // Com o quadro cheio, o trabalho para: o acerto nao se guarda para depois.
+        if (cartoes >= kMaximo || ++acertos < kAcertos) return;
+        acertos = 0;
+        ++cartoes;
+    }
+
+    void Kanban::Quadro::Derrubou() { cartoes = std::min(cartoes + 1, kMaximo); }
+
+    bool Kanban::Quadro::Puxar() {
+        if (cartoes <= 0) return false;
+        --cartoes;
+        return true;
+    }
+
+    std::vector<std::size_t> Kanban::Cancelados(const std::vector<float>& idades, const int limite, const int quantos) {
         std::vector<std::size_t> cancelados;
-        const int sobra = static_cast<int>(idades.size()) - std::max(0, limite);
+        const int sobra = std::min(static_cast<int>(idades.size()) - std::max(0, limite), quantos);
         if (sobra <= 0) return cancelados;
         std::vector<std::size_t> ordem(idades.size());
         std::iota(ordem.begin(), ordem.end(), std::size_t{0});

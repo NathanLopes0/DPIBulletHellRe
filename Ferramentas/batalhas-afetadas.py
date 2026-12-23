@@ -100,6 +100,8 @@ SEMESTRE = [
      'as regras dos agravantes (S7): so o AgravanteEmCampo as chama'),
     (r'^Source/Scenes/Battle/Agravantes/',
      'o agravante na luta: a Battle so o cria com EmSemestre(), na etapa com agravante'),
+    (r'^Source/Scenes/Battle/MedidaDoSemestre\.(cpp|h)$',
+     'a medida dos poderes: a Battle so a cria com EmSemestre() e --relatorio, e ela so conta'),
     (r'^Assets/semestre\.json$',
      'as regras do semestre: so o Semestre::Carregadas as le, e so ao comecar um'),
     (r'^Assets/Attacks/[^/]+/fases-semestre\.json$',

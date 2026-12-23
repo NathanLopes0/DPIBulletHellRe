@@ -97,6 +97,7 @@ namespace {
             mMarcas.push_back({para, 0.0f, true});
             mCarimbo.Bater("aceita", para + Vector2(0.0f, -50.0f), kVerde);
             campo.Tocar("toque.wav", 50);
+            Agiu();
             return true;
         }
 

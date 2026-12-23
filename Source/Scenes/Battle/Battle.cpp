@@ -63,6 +63,7 @@
 #include "../../Motor/Fontes.h"
 #include "DevolutivaDaBatalha.h"
 #include "RegistroDaTentativa.h"
+#include "MedidaDoSemestre.h"
 #include "RelatorioDaSimulacao.h"
 #include "ClaroesDaMoldura.h"
 #include "TelaDeCarregamento.h"
@@ -107,8 +108,15 @@ void Battle::Load() {
     mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa()));
     // E o relatorio da simulacao, quando pedido (--relatorio). No semestre, a luta nao fecha o jogo: quem
     // sai no fim e o semestre (Game::RegistrarNotaDoSemestre) - menos na medida de uma etapa so (--etapa).
+    MedidaDoSemestre* medidaDoSemestre = nullptr;
     if (mGame->ConfiguracaoDaSimulacao().relatorio) {
         const auto& sim = mGame->ConfiguracaoDaSimulacao();
+        // No semestre, tambem a medida dos poderes: antes do relatorio, que pode fechar o jogo no fim.
+        if (semestre) {
+            auto medida = std::make_unique<MedidaDoSemestre>();
+            medidaDoSemestre = medida.get();
+            mOuvintes.push_back(std::move(medida));
+        }
         mOuvintes.push_back(std::make_unique<RelatorioDaSimulacao>(sim.sairNoFim && (!semestre || sim.etapa > 0)));
     }
     // E a devolutiva, que a tela do resultado mostra no fim.
@@ -200,6 +208,7 @@ void Battle::Load() {
             if (!mJogadores[quem] || andamento->Caderno(quem).Vazio()) continue;
             auto aprendizados = std::make_unique<AprendizadosEmCampo>(
                 *this, *mJogadores[quem], andamento->Caderno(quem), quem > 0 ? &andamento->Caderno(0) : nullptr);
+            aprendizados->Medir(medidaDoSemestre);
             mAprendizados[quem] = aprendizados.get();
             mOuvintes.push_back(std::move(aprendizados));
         }
@@ -1031,6 +1040,7 @@ Cobertura::Aluno Battle::AlunoDaCobertura(const Player* aluno) const {
 }
 
 bool Battle::ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectile& projetil) {
+    Avisar([&](OuvinteDaBatalha& o) { o.AoDerrubar(*this, tiro.Dono(), projetil.GetPosition()); });
     // So na dupla, e so o tiro de um aluno.
     const int quem = PosicaoDoAluno(tiro.Dono());
     if (quem < 0 || mJogadores.size() < 2) return false;

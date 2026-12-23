@@ -79,6 +79,7 @@ namespace {
                     (c.b.onde - c.meio).LengthSq() <= kEncontro * kEncontro) {
                     a->Kill();
                     b->Kill();
+                    Agiu();
                     campo.batalha.Faiscar(c.meio, Hud::Faisca::Derrubada);
                     mCarimbo.Bater("race", c.meio + Vector2(0.0f, -26.0f), campo.Cor());
                     mChoques.push_back({c.meio, 0.0f});

@@ -204,11 +204,13 @@ namespace Aprendizados {
              "Sem levar tiro, os testes passam; o acerto que viria quebra um teste.",
              "Um a cada 8 s sem levar tiro, até três. O teste quebrado não tira nota."},
             {Id::Kanban, "kanban", "INF221", "Kanban", "Kanban", Tipo::Campo,
-             "O professor tem limite de trabalho em andamento: os tiros a mais são cancelados.",
-             "Com mais de 40 tiros dele em campo, os mais velhos somem até sobrar 40."},
+             "Acertar e derrubar concluem cartões; cada cartão cancela os tiros mais velhos dele.",
+             "Um cartão a cada dez acertos ou por projétil derrubado. Com mais de 40 tiros em campo, cada "
+             "um cancela até seis."},
             {Id::Swap, "swap", "INF451", "swap", "swap", Tipo::Tiro,
-             "O tiro que raspa você vai para o swap e volta do disco como Dúvida, no professor.",
-             "Volta 2 s depois, do pé do campo. Cabem oito no swap."},
+             "O tiro que raspa você e vai embora sai para o swap, e volta do disco como Dúvida.",
+             "Enquanto está perto, ele ainda acerta. Volta 2 s depois, do pé do campo, no professor. Cabem "
+             "oito."},
             {Id::TrocaDeContexto, "contexto", "INF451", "troca de contexto", "contexto", Tipo::Movimento,
              "Com um tiro chegando, o escalonador tira você da CPU e põe ao lado.",
              "Armada a cada 9 s. Um tiro a 50 px: 0,3 s sem levar tiro, e 90 px para o lado mais vazio, se livre."},
@@ -233,8 +235,9 @@ namespace Aprendizados {
              "cache hit: não conta, e você volta ao lugar guardado mais livre. Levar tiro sem hit apaga os "
              "lugares."},
             {Id::Redundancia, "redundancia", "", "redundância", "RAID 1", Tipo::Defesa,
-             "Três de defesa: quando um age, os outros enchem metade da recarga.",
-             "RAID 1, o disco espelhado: o primeiro acerto de cada prova é desfeito."},
+             "Três de defesa: quando um serve, o mais vazio dos outros enche metade da recarga.",
+             "No máximo um a cada 4 s. RAID 1, o disco espelhado: o primeiro acerto de cada prova é "
+             "desfeito."},
             {Id::Interrupcao, "interrupcao", "", "interrupção", "IRQ", Tipo::Campo,
              "Três de campo: a cada 12 s, o professor para por 1 s, e eles agem juntos.",
              "A vez de cada poder de campo fica 50% mais longa."},

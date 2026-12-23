@@ -73,12 +73,26 @@ namespace Aprendizados {
 
     // ---- O Kanban (INF 221): o professor tem limite de trabalho em andamento ----
     namespace Kanban {
-        /// Com mais de kLimite tiros dele em campo, os mais velhos sao cancelados ate sobrar kLimite; na
-        /// interrupcao, por um instante, kLimiteNoIrq.
+        /// O limite de tiros dele em campo; na interrupcao, por um instante, kLimiteNoIrq.
         constexpr int kLimite = 40;
         constexpr int kLimiteNoIrq = 30;
+        /// O limite nao se cumpre sozinho: cada kAcertos acertos no professor, ou um projetil derrubado,
+        /// concluem um cartao, e cada cartao cancela ate kPorCartao dos mais velhos acima do limite. Sem
+        /// passar do limite, os cartoes esperam, ate kMaximo.
+        constexpr int kAcertos = 10;
+        constexpr int kPorCartao = 6;
+        constexpr int kMaximo = 3;
+        /// O quadro: os cartoes prontos, e os acertos do que esta sendo feito.
+        struct Quadro {
+            int cartoes = 0;
+            int acertos = 0;
+            void Acertou();
+            void Derrubou();
+            /// Usa um cartao, se ha.
+            bool Puxar();
+        };
         /// Os cancelados, pelos indices em 'idades' (o tempo de vida de cada tiro): os mais velhos, ate
-        /// sobrar 'limite'. No empate, o de indice menor primeiro.
-        std::vector<std::size_t> Cancelados(const std::vector<float>& idades, int limite);
+        /// sobrar 'limite', e no maximo 'quantos'. No empate, o de indice menor primeiro.
+        std::vector<std::size_t> Cancelados(const std::vector<float>& idades, int limite, int quantos);
     }
 }

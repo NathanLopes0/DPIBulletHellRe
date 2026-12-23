@@ -15,6 +15,7 @@
 #include "../Source/Curso/Aprendizados/Aprendizados.h"
 #include "../Source/Curso/Semestre.h"
 #include "../Source/Interface/QuadroDoSemestre.h"
+#include "../Source/Regras/Raspao.h"
 
 using Aprendizados::Id;
 
@@ -964,20 +965,48 @@ TEST_CASE("Aprendizados: a INF 221 - o observer, a bala de prata, a sprint, os t
 
     namespace K = Aprendizados::Kanban;
     // Os mais velhos, ate sobrar o limite; no empate, o de indice menor.
-    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f, 5.0f}, 2) == std::vector<std::size_t>{1, 3});
-    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 3).empty());
-    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 0).size() == 3u);
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f, 5.0f}, 2, 6) == std::vector<std::size_t>{1, 3});
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 3, 6).empty());
+    CHECK(K::Cancelados({1.0f, 5.0f, 3.0f}, 0, 6).size() == 3u);
     std::vector<float> muitos(45, 1.0f);
     muitos[7] = 9.0f;
-    const std::vector<std::size_t> cortados = K::Cancelados(muitos, K::kLimite);
+    const std::vector<std::size_t> cortados = K::Cancelados(muitos, K::kLimite, K::kPorCartao);
     REQUIRE(cortados.size() == 5u);
     CHECK(cortados.front() == 7u);
-    CHECK(K::Cancelados(muitos, K::kLimiteNoIrq).size() == 15u);
+    // Um cartao nao passa de kPorCartao, por mais cheio que o campo esteja.
+    CHECK(K::Cancelados(muitos, K::kLimiteNoIrq, K::kPorCartao).size() == static_cast<std::size_t>(K::kPorCartao));
+    // O cartao vem de acertar ou de derrubar, e espera no quadro ate kMaximo.
+    K::Quadro quadro;
+    CHECK_FALSE(quadro.Puxar());
+    for (int k = 0; k < K::kAcertos - 1; ++k) quadro.Acertou();
+    CHECK_FALSE(quadro.Puxar());
+    quadro.Acertou();
+    CHECK(quadro.Puxar());
+    CHECK_FALSE(quadro.Puxar());
+    quadro.Derrubou();
+    CHECK(quadro.cartoes == 1);
+    for (int k = 0; k < 5; ++k) quadro.Derrubou();
+    CHECK(quadro.cartoes == K::kMaximo);
+    for (int k = 0; k < 2 * K::kAcertos; ++k) quadro.Acertou();
+    CHECK(quadro.cartoes == K::kMaximo);
+    CHECK(quadro.acertos == 0);
 
     // A sprint e a bala de prata sao ritmo e constantes: o ritmo de cada uma.
     CHECK(Aprendizados::Sprint::kRitmo.Agindo(7.0f));
     CHECK_FALSE(Aprendizados::Sprint::kRitmo.Agindo(9.5f));
     CHECK(Aprendizados::BalaDePrata::kRitmo.Vezes(15.0f) == 2);
+}
+
+TEST_CASE("Aprendizados: a redundancia enche so o disco mais vazio") {
+    namespace R = Aprendizados::Redundancia;
+    using Aprendizados::Recarga;
+    const std::vector<Recarga> recargas{{false, 0.5f}, {false, 0.2f}, {false, 0.1f}, {true, 0.0f}};
+    // O mais vazio dos outros; quem foi util, quem esta agindo e quem ja esta cheio ficam de fora.
+    CHECK(R::MaisVazio(recargas, 0) == 2);
+    CHECK(R::MaisVazio(recargas, 2) == 1);
+    CHECK(R::MaisVazio({{false, 0.0f}, {false, 1.0f}, {true, 0.3f}}, 0) == -1);
+    CHECK(R::MaisVazio({{false, 0.4f}, {false, 0.4f}, {false, 0.4f}}, 0) == 1);
+    CHECK(R::MaisVazio({}, 0) == -1);
 }
 
 TEST_CASE("Aprendizados: a INF 451 - o swap, a troca de contexto, o kill -9 e o Round Robin") {
@@ -994,6 +1023,10 @@ TEST_CASE("Aprendizados: a INF 451 - o swap, a troca de contexto, o kill -9 e o 
     for (int k = 0; k < S::kCabem; ++k) CHECK(disco.Guardar(4.0f));
     CHECK_FALSE(disco.Guardar(4.0f));
     CHECK(disco.Esvaziar() == S::kCabem);
+    // Na faixa do raspao, o tiro ainda pode acertar: so vai para o disco depois de sair dela.
+    CHECK_FALSE(S::Saiu(Raspao::kAlcance, 6.0f));
+    CHECK_FALSE(S::Saiu(Raspao::kAlcance + 6.0f, 6.0f));
+    CHECK(S::Saiu(Raspao::kAlcance + 6.5f, 6.0f));
     CHECK(disco.Quantos() == 0);
 
     namespace C = Aprendizados::TrocaDeContexto;

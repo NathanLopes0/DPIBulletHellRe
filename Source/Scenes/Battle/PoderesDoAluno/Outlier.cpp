@@ -68,7 +68,11 @@ namespace {
                 const Vector2 antes = corpo->GetVelocity();
                 const Vector2 depois = Desviar(onde, antes, aluno, deltaTime);
                 corpo->SetVelocity(depois);
-                if ((depois - antes).LengthSq() > 1.0f) mTracos.push_back({onde, 0.0f});
+                if ((depois - antes).LengthSq() <= 1.0f) continue;
+                mTracos.push_back({onde, 0.0f});
+                // Util uma vez por vez, e nao por tiro.
+                if (mUtilNaVez != mVezes) Agiu();
+                mUtilNaVez = mVezes;
             }
         }
 
@@ -115,6 +119,7 @@ namespace {
         DrawTextComponent* mSigma = nullptr;
         std::vector<Marca> mTracos;
         int mVezes = 0;
+        int mUtilNaVez = 0;
     };
 }
 

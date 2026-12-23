@@ -56,8 +56,14 @@ namespace Aprendizados {
 
     // ---- A redundancia (o combo de defesa): o RAID 1 ----
     namespace Redundancia {
-        /// Quando um poder de defesa comeca a agir, os outros enchem esta fracao da recarga.
+        /// Quando um poder de defesa e util - barra, apaga ou desfaz -, um dos outros enche esta fracao da
+        /// recarga: o disco mais vazio. So um, e no maximo um a cada kEntre s de luta: com todos enchendo
+        /// a cada vez, tres defesas se pagavam umas as outras, e o ciclo nao parava mais.
         constexpr float kEncher = 0.5f;
+        constexpr float kEntre = 4.0f;
+        /// Qual enche: o mais vazio de 'recargas', fora 'quem' (o que foi util), os que estao agindo e os
+        /// ja cheios. No empate, o primeiro; -1 sem nenhum.
+        int MaisVazio(const std::vector<Recarga>& recargas, int quem);
     }
 
     // ---- A interrupcao (o combo de campo): o professor para, e os de campo agem juntos ----

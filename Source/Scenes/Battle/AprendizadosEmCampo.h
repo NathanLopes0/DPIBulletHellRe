@@ -5,6 +5,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "OuvinteDaBatalha.h"
@@ -12,6 +13,7 @@
 #include "../../Curso/Aprendizados/Ritmo.h"
 
 class Battle;
+class MedidaDoSemestre;
 class Player;
 
 namespace PoderesDoAluno {
@@ -43,18 +45,29 @@ public:
     /// A barra de cada aprendizado, na ordem do caderno: o que a grade do canto mostra (S8, V6).
     [[nodiscard]] std::vector<Aprendizados::Recarga> Recargas() const;
 
+    /// Na simulacao com relatorio, 'medida' conta o que cada poder faz (MedidaDoSemestre.h); nula, nada.
+    void Medir(MedidaDoSemestre* medida) { mMedida = medida; }
+
     void AoPassarOTempo(Battle& b, float deltaTime, bool emPausa) override;
     void AoAntesDasColisoes(Battle& b) override;
     void AoFimDoQuadro(Battle& b) override;
     void AoSerAcertado(Battle& b, const Player& aluno, bool porUmTiro) override;
     void AoAcertarOProfessor(Battle& b, const Actor* quemAtirou, bool ouviu) override;
+    void AoDerrubar(Battle& b, const Actor* quemAtirou, const Vector2& onde) override;
 
     /// A ordem de desenho dos efeitos: em cima do fundo do campo, embaixo das Duvidas (50) e dos
     /// tiros do professor (100) - nada esconde o perigo (V4).
     static constexpr int kOrdem = 30;
 
 private:
+    /// Chama 'agir' por conta do poder 'quem', e a medida, se ha, conta o que mudou no campo.
+    template <typename F>
+    void Medindo(const std::string& quem, F&& agir);
+
     Player& mAluno;
+    MedidaDoSemestre* mMedida = nullptr;
+    /// A chave de cada poder, na ordem de mPoderes: o nome dele na medida.
+    std::vector<std::string> mChaves;
     std::unique_ptr<PoderesDoAluno::Campo> mCampo;
     /// Um por aprendizado, na ordem do caderno.
     std::vector<std::unique_ptr<PoderesDoAluno::Poder>> mPoderes;

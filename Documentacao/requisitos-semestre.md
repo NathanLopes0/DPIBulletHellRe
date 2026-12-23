@@ -505,10 +505,11 @@ o **combo** dela (D15).
     aluno volta ao lugar guardado mais livre (o com menos tiros a 120 px), a
     pelo menos 70 px de onde o tiro pegou (`Cache::Destino`). Levar tiro sem
     *cache hit* invalida o *cache*: os lugares se vão.
-  - **defesa → redundância** (o RAID 1): quando um poder de defesa age (as
-    `Vezes` dele sobem), os outros enchem metade da espera (`Encher` 0,5) — o
-    que um disco escreve, o espelho também tem —; e o primeiro acerto de cada
-    prova é desfeito. Os dois discos ao lado do aluno ficam inteiros até lá, e
+  - **defesa → redundância** (o RAID 1): quando um poder de defesa serve — barra,
+    apaga ou desfaz (`Poder::Uteis`) —, o mais vazio dos outros enche metade da
+    espera (`Encher` 0,5), no máximo um a cada 4 s — o que um disco escreve, o
+    espelho também tem —; e o primeiro acerto de cada prova é desfeito. Antes
+    (7.8), toda vez enchia todos os outros, e três defesas se pagavam sozinhas. Os dois discos ao lado do aluno ficam inteiros até lá, e
     acendem quando espelham.
   - **campo → interrupção** (`IRQ`): aos 6 s, e depois a cada 12 s, o professor
     para por 1 s (`Boss::Congelar`; com o `HLT`, vale o mais longo dos dois), e
@@ -1343,11 +1344,14 @@ uma a cada duas.
   três. O acerto que viria quebra um teste em vez de tirar nota. *Se vê*: os três
   testes em cima do aluno, `✓` quando passam e `✗` quando quebram; o carimbo
   `teste quebrou`. A redundância (S12) enche metade da espera do próximo.
-- **Kanban** (campo). *Joga*: o professor tem limite de trabalho em andamento:
-  com mais de 40 tiros dele em campo, os mais velhos são cancelados, um a um, até
-  sobrar 40. É o que segura as telas cheias das últimas etapas. *Se vê*: o
-  cartão `WIP 40/40` ao lado do professor; cada tiro cancelado é riscado e some.
-  Na interrupção (S12), o IRQ baixa o limite para 30 naquele instante.
+- **Kanban** (campo). *Joga*: o professor tem limite de trabalho em andamento, e
+  quem o cumpre é o aluno. A cada dez acertos no professor, ou um projétil
+  derrubado, um cartão fica pronto; com mais de 40 tiros dele em campo, o cartão
+  é usado e cancela até seis dos mais velhos. Sem passar de 40, os cartões
+  esperam, até três. *Se vê*: o cartão `WIP 52/40` ao lado do professor, com a
+  barra do próximo e um quadrado por cartão pronto; cada tiro cancelado é riscado
+  e some. Na interrupção (S12), o IRQ dá um cartão a mais, com o limite em 30.
+  Até a revisão do equilíbrio (7.8), o limite de 40 valia o tempo todo, de graça.
 - ***sprint*** (movimento) — *da reserva*. *Joga*: a cada 12 s, por 3 s, a
   *sprint*: o aluno anda 1,3 vez mais rápido, e cada Dúvida do gatilho sai com
   outra ao lado. O impulso não soma com outro: com um valendo, a *sprint*
@@ -1363,8 +1367,10 @@ uma a cada duas.
 #### INF 451 · Goulart · Sistemas Operacionais (feito no passo 12)
 
 - ***swap*** (tiro). *Joga*: o tiro do professor que raspa o aluno (o raspão,
-  `Raspao.h`) vai para o *swap*: some, e 2 s depois volta do disco como Dúvida,
-  do pé do campo, direto no professor. Quanto mais cheia a tela, mais raspões e
+  `Raspao.h`) e sai da faixa sem acertar vai para o *swap*: some, e 2 s depois
+  volta do disco como Dúvida, do pé do campo, direto no professor. Enquanto está
+  na faixa, ele ainda acerta: antes (7.8), sumia no instante do raspão, e o *swap*
+  era um escudo em volta do aluno. Quanto mais cheia a tela, mais raspões e
   mais Dúvidas. *Se vê*: o tiro raspado encolhe num risco até o ícone do disco,
   no pé do campo, que acende com o contador; na volta, a Dúvida sai do disco.
   Cabem oito no *swap*. Na compilação (S12), os que estão nele voltam na hora.
@@ -1972,3 +1978,46 @@ O que a medição mudou nas fases extras, só nos dados:
   BLAST da INF 491, mais juntas.
 - **Leques mais seguidos nas fases extras da prova 4 não mudaram a nota** de nenhum
   dos dois pilotos, e não ficaram.
+
+### 7.8 A revisão do equilíbrio
+
+Pedida em 22/12/2026: com uma build coerente, as últimas provas ficavam triviais. A
+revisão vai em levas, e cada uma é medida do mesmo jeito: cada prova sozinha
+(`--etapa K`), com o `esquiva`, nas sementes 1 a 16, com seis builds escritas à mão e
+sem poderes. As builds entram na prova 4 com três cartas, na 5 com quatro e na 6 com
+cinco:
+
+| Build | Prova 4 | Prova 5 | Prova 6 |
+|---|---|---|---|
+| defesa | lista, n-rainhas, ECC (e a redundância) | *breakpoint* | *snapshot* |
+| campo | `DISTINCT`, pilha, `HLT` (e a interrupção) | coletor | Kanban |
+| tiro | árvore, Turing, *Promise* (e a compilação) | ponteiro | *observer* |
+| movimento | fila, amortizada, *transition* (e o *cache*) | gradiente | troca de contexto |
+| híbrida | árvore, rejeita, *Promise* | retropropagação (e a compilação) | *observer* |
+| só defesa | `ROLLBACK`, lista, ECC (e a redundância) | *breakpoint* | `kill -9` |
+
+Para isso, a luta do semestre com `--relatorio` ganhou a linha `MEDIDA`
+(`MedidaDoSemestre.h`): a parte do tempo sob pressão, o que cada poder apagou, desfez
+e pôs no campo, e a causa de cada acerto. As linhas de base não a leem.
+
+**Leva 1: o Kanban, a redundância e o *swap*.** A nota média e, depois do ponto, os
+acertos sofridos na prova 6:
+
+| Build | Antes | Depois |
+|---|---|---|
+| sem poderes | 49,6 · 17,1 | 49,6 · 17,1 |
+| movimento | 66,7 · 12,5 | 66,7 · 12,5 |
+| híbrida | 80,0 · 17,2 | 80,0 · 17,2 |
+| só defesa | 97,3 · 0,5 | 80,2 · 5,5 |
+| tiro | 82,1 · 17,1 | 82,1 · 17,1 |
+| campo | 100 · 2,6 | 83,5 · 9,0 |
+| defesa | 99,1 · 0,0 | 87,1 · 3,4 |
+| só o Kanban | 96,7 · 2,8 | 53,1 · 17,4 |
+| só o *swap* | 95,2 · 5,2 | 67,0 · 16,1 |
+
+- **Eram três peças, e não a progressão inteira.** As builds que não as tinham saem
+  iguais, e as outras param entre 80 e 87.
+- **O Kanban era um limite sem custo**: apagava uns 2.300 tiros por minuto. O campo da
+  prova 6 tem uns 120 tiros vivos, e ele deixava 40.
+- **A redundância se realimentava**: com três defesas, o que uma gastava as outras
+  devolviam. As n-rainhas apagavam onze vezes mais tiros com ela do que sozinhas.

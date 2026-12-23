@@ -115,7 +115,7 @@ namespace Aprendizados {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
             q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
-            // A tela cheia: os mais velhos (os de baixo) sao riscados e somem.
+            // As Duvidas acertam e concluem um cartao; com ele, os mais velhos (os de baixo) sao riscados.
             constexpr float kCorta = 1.2f;
             for (int k = 0; k < 12; ++k) {
                 const float x = 0.12f + 0.07f * static_cast<float>(k % 11);
@@ -127,7 +127,12 @@ namespace Aprendizados {
             }
             Retangulo(q, Marca::Efeito, 0.64f, 0.08f, 0.9f, 0.16f);
             q.rotulos.push_back({t < kCorta ? "WIP 12/8" : "WIP 8/8", 0.77f, 0.12f});
-            q.legenda = t < kCorta ? "o professor tem limite de tiros em campo" : "passou de 40, os mais velhos são cancelados";
+            if (t < kCorta) {
+                const float feito = t / kCorta;
+                q.pontos.push_back({Marca::Duvida, 0.5f, 0.8f - 0.6f * std::fmod(feito * 3.0f, 1.0f)});
+                Tracar(q, Marca::Efeito, 0.64f, 0.18f, 0.64f + 0.26f * feito, 0.18f);
+            }
+            q.legenda = t < kCorta ? "cada dez acertos concluem um cartão" : "e o cartão cancela os tiros mais velhos";
             return q;
         }
     }

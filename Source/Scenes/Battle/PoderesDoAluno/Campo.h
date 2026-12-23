@@ -136,6 +136,8 @@ namespace PoderesDoAluno {
         virtual void AoSerAcertado(Campo& /*campo*/) {}
         /// Uma Duvida do aluno acertou o professor, e ele a ouviu (o escudo nao ouve).
         virtual void AoAcertarOProfessor(Campo& /*campo*/) {}
+        /// Uma Duvida do aluno derrubou um projetil do professor, em 'onde'.
+        virtual void AoDerrubar(Campo& /*campo*/, Vector2 /*onde*/) {}
         /// A barra dele na grade do canto (S8, V6).
         [[nodiscard]] virtual Aprendizados::Recarga Recarga(const Campo& campo) const = 0;
 
@@ -155,20 +157,27 @@ namespace PoderesDoAluno {
         /// Encher 'fracao' (0 a 1) da recarga (a redundancia): o de ritmo adianta o relogio; os outros
         /// dizem o que e encher.
         virtual void Encher(Campo& campo, float fracao);
-        /// Quantas vezes ele ja agiu: as vezes do ritmo, ou as que ele contou (Agiu). A redundancia ve um
-        /// poder de defesa agir por aqui.
+        /// Quantas vezes ele ja agiu: as vezes do ritmo, ou as que ele contou (Agiu).
         [[nodiscard]] int Vezes() const;
+        /// Quantas vezes ele foi util: barrou, apagou ou desfez. O de ritmo tambem conta, com Agiu: a vez
+        /// que passa sem tiro nenhum nao e util. A redundancia ve um poder de defesa por aqui.
+        [[nodiscard]] int Uteis() const { return mUteis; }
         /// O combo recebe os poderes de materia da classe dele, para puxar as alavancas (S12): so o
         /// combo faz alguma coisa.
         virtual void Reger(Campo& /*campo*/, const std::vector<Poder*>& /*classe*/) {}
 
     protected:
-        /// O poder sem ritmo agiu: barrou, extraiu ou desfez um acerto.
-        void Agiu() { ++mVezes; }
+        /// O poder agiu e serviu: barrou, extraiu ou desfez um acerto. No de ritmo, as Vezes seguem as do
+        /// ritmo, e isto conta so as uteis.
+        void Agiu() {
+            ++mVezes;
+            ++mUteis;
+        }
 
     private:
         Aprendizados::RelogioDoPoder mRelogio;
         int mVezes = 0;
+        int mUteis = 0;
     };
 
     /// O poder do aprendizado 'id', de quem tem 'caderno'.

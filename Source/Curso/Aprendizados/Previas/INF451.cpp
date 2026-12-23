@@ -100,19 +100,19 @@ namespace Aprendizados {
             constexpr float kDiscoY = 0.95f;
             Retangulo(q, Marca::Efeito, kX - 0.04f, kDiscoY - 0.025f, kX + 0.04f, kDiscoY + 0.025f);
             // O tiro raspa o aluno e encolhe ate o disco; 2 s depois, volta como Duvida no professor.
-            constexpr float kRaspa = 0.7f;
+            constexpr float kRaspa = 0.85f;
             constexpr float kVolta = kRaspa + 1.2f;
             if (t < kRaspa) {
-                q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.06f, 0.3f + (kY - 0.3f) * t / kRaspa});
+                q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.06f, 0.3f + (kY + 0.08f - 0.3f) * t / kRaspa});
             } else if (t < kVolta) {
                 const float u = Fase(t, kRaspa, kRaspa + 0.3f);
-                if (u < 1.0f) Tracar(q, Marca::Efeito, kX + 0.06f, kY + (kDiscoY - kY) * u, kX, kDiscoY);
+                if (u < 1.0f) Tracar(q, Marca::Efeito, kX + 0.06f, kY + 0.08f + (kDiscoY - kY - 0.08f) * u, kX, kDiscoY);
                 q.rotulos.push_back({"swap 1", kX + 0.12f, kDiscoY});
             } else {
                 const float u = Fase(t, kVolta, kVolta + 1.0f);
                 if (u < 1.0f) q.pontos.push_back({Marca::Duvida, kX, kDiscoY - (kDiscoY - kProfY) * u});
             }
-            q.legenda = t < kRaspa ? "o tiro que raspa você vai para o swap"
+            q.legenda = t < kRaspa ? "o tiro raspa você, passa e vai para o swap"
                         : t < kVolta ? "2 s no disco" : "e volta como Dúvida, no professor";
             return q;
         }
