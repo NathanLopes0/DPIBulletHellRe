@@ -90,7 +90,6 @@ if [ -n "${PACOTE_DE_TESTE:-}" ]; then
     # A primeira linha e o que o atualizador compara.
     TZ=America/Sao_Paulo git -C "$RAIZ" log -1 --abbrev=7 --date=format-local:'%d/%m/%Y %H:%M' \
         --format='%h%n%cd' > "$PACOTE/versao.txt"
-    cp "$PACOTE/versao.txt" "$DIST/versao.txt"
     cat >> "$PACOTE/LEIA-ME.txt" <<'TXT'
 
 Para ir direto ao Modo Semestre, sem desbloquea-lo: "Jogar Modo Semestre.bat".
@@ -99,6 +98,13 @@ Para atualizar: feche o jogo e de dois cliques em Atualizar.bat. Ele baixa a
 versao de teste mais nova e troca os arquivos do jogo. A pasta Saves fica como
 esta.
 TXT
+    # O tamanho do jogo extraido, que o atualizador compara com o da versao instalada.
+    jogo="$(find "$PACOTE" -type f ! -name versao.txt -printf '%s\n' | awk '{s += $1} END {printf "%d", s}')"
+    echo "jogo: $jogo" >> "$PACOTE/versao.txt"
 fi
 (cd "$DIST" && zip -qr "DPIBulletHellRe-windows.zip" "DPIBulletHellRe-windows")
+if [ -n "${PACOTE_DE_TESTE:-}" ]; then
+    # O publicado diz ainda o tamanho do zip, que nao cabe dentro do proprio zip.
+    { cat "$PACOTE/versao.txt"; echo "download: $(stat -c %s "$PACOTE.zip")"; } > "$DIST/versao.txt"
+fi
 echo "== pronto: $PACOTE.zip ($(du -h "$PACOTE.zip" | cut -f1))"

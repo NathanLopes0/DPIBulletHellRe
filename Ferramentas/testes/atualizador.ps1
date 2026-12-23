@@ -34,7 +34,8 @@ function Instalar([string]$nome) {
     $jogo
 }
 function Atualizar([string]$jogo, [string]$de) {
-    & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $jogo 'Atualizador/atualizar.ps1') -De $de | Out-Host
+    & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $jogo 'Atualizador/atualizar.ps1') -De $de | Tee-Object -Variable linhas | Out-Host
+    $script:saida = $linhas -join "`n"
     $script:codigo = $LASTEXITCODE
 }
 function Intacta([string]$jogo) {
@@ -50,12 +51,19 @@ $bom = Endereco $Publicado
 try {
     Write-Host '== atualiza uma versao antiga'
     $jogo = Instalar 'antiga'
+    # 300 KB a menos que a publicada.
+    if ($versao -notmatch '(?m)^jogo: (\d+)') { throw 'O versao.txt publicado veio sem o tamanho do jogo.' }
+    [IO.File]::WriteAllText((Join-Path $jogo 'versao.txt'), "antes`njogo: $([long]$Matches[1] - 300KB)`n")
     if ($noWindows) {
         # Pelo .bat, como quem joga. O "<nul" responde ao pause.
         $env:DPI_BAT = Join-Path $jogo 'Atualizar.bat'; $env:DPI_DE = $bom
-        cmd /c '""%DPI_BAT%" -De "%DPI_DE%" <nul"' | Out-Host
+        cmd /c '""%DPI_BAT%" -De "%DPI_DE%" <nul"' | Tee-Object -Variable linhas | Out-Host
+        $script:saida = $linhas -join "`n"
     } else { Atualizar $jogo $bom }
-    Conferir ((Ler $jogo 'versao.txt') -eq $versao) 'a versao e a publicada'
+    Conferir ($script:saida -match 'A versao nova: .* MB \(\+300 KB\)') 'mostra quanto a versao nova cresce'
+    Conferir ($script:saida -match 'jogo inteiro \(\d+,\d MB, compactado\)') 'mostra o tamanho do download'
+    # O publicado tem uma linha a mais, a do tamanho do zip.
+    Conferir ($versao.StartsWith((Ler $jogo 'versao.txt'))) 'a versao e a publicada'
     Conferir ((Get-Item -LiteralPath (Join-Path $jogo 'DPIBulletHellRe.exe')).Length -gt 1MB) 'o executavel e o novo'
     Conferir (Test-Path -LiteralPath (Join-Path $jogo 'Assets/semestre.json')) 'os Assets sao os novos'
     Conferir ((Ler $jogo 'Assets/velho.txt') -eq '(nao existe)') 'um Asset que saiu do jogo nao fica'

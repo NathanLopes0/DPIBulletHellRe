@@ -21,6 +21,23 @@ $novo     = Join-Path $trabalho 'novo'
 
 function Versao([string]$texto) { ($texto -split "`r?`n")[0].Trim() }
 
+# Os tamanhos do versao.txt, em bytes: "jogo" e a pasta extraida, "download" e o zip (so no
+# publicado). Sem a linha, devolve $null.
+function Tamanho([string]$texto, [string]$qual) {
+    if ($texto -match "(?m)^${qual}: (\d+)") { return [long]$Matches[1] }
+}
+function Legivel([long]$bytes) {
+    $brasil = [Globalization.CultureInfo]::GetCultureInfo('pt-BR')
+    if ([Math]::Abs($bytes) -ge 1MB) { return ($bytes / 1MB).ToString('0.0', $brasil) + ' MB' }
+    if ([Math]::Abs($bytes) -ge 1KB) { return ($bytes / 1KB).ToString('0', $brasil) + ' KB' }
+    "$bytes bytes"
+}
+function Diferenca([long]$bytes) {
+    if ($bytes -eq 0) { return 'mesmo tamanho' }
+    if ($bytes -gt 0) { return "+$(Legivel $bytes)" }
+    Legivel $bytes
+}
+
 # Devolve os arquivos de antes. Serve a uma falha no meio da troca e a uma troca interrompida (a
 # janela fechada, a luz que caiu): enquanto a pasta "antigo" existir, a troca nao terminou.
 function Restaurar {
@@ -58,7 +75,18 @@ try {
     if (Test-Path -LiteralPath $trabalho) { Remove-Item -LiteralPath $trabalho -Recurse -Force }
     New-Item -ItemType Directory -Path $trabalho | Out-Null
 
-    Write-Host "Baixando a versao $(Versao $publicada) (uns 18 MB)..."
+    $tamanhoAqui  = Tamanho $aqui 'jogo'
+    $tamanhoNovo  = Tamanho $publicada 'jogo'
+    $tamanhoDoZip = Tamanho $publicada 'download'
+    if ($null -ne $tamanhoAqui) { Write-Host "A sua versao:  $(Versao $aqui), $(Legivel $tamanhoAqui)" }
+    if ($null -ne $tamanhoNovo) {
+        $comparada = ''
+        if ($null -ne $tamanhoAqui) { $comparada = " ($(Diferenca ($tamanhoNovo - $tamanhoAqui)))" }
+        Write-Host "A versao nova: $(Versao $publicada), $(Legivel $tamanhoNovo)$comparada"
+    }
+    $doZip = ''
+    if ($null -ne $tamanhoDoZip) { $doZip = " ($(Legivel $tamanhoDoZip), compactado)" }
+    Write-Host "Baixando o jogo inteiro$doZip..."
     $zip = Join-Path $trabalho 'jogo.zip'
     try { $rede.DownloadFile("$De/DPIBulletHellRe-windows.zip", $zip) }
     catch { throw 'O download falhou. Nada foi mudado; tente de novo daqui a alguns minutos.' }
