@@ -22,6 +22,7 @@ if(DPI_SANITIZE AND NOT MSVC)
 endif()
 
 add_executable(DPIBulletHellRe Source/Motor/main.cpp
+        Ferramentas/icone/icone.rc
         Source/Motor/Game.cpp
         Source/Motor/Game.h
         Source/Motor/Json.h

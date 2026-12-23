@@ -176,7 +176,7 @@ NENHUMA = [r'.*\.md$', r'^Documentacao/', r'^tests/', r'^Ferramentas/.*\.py$', r
 FUMACA_REGRAS = [r'^\.github/', r'^Source/Personagem/', r'^Source/Interface/', r'^Source/Pesquisa/',
                  r'^Source/Scenes/(?!Battle/)', r'^Assets/personagens\.json$', r'^Assets/Player/',
                  r'^Assets/.*\.(png|jpg|bmp|wav|ogg|mp3|ttf|otf)$', r'^Ferramentas/executavel-',
-                 r'^Ferramentas/titulo/']
+                 r'^Ferramentas/(titulo|icone)/']
 
 _COMENTARIO = re.compile(r'//[^\n]*|/\*.*?\*/', re.S)
 _NOME_DO_SEMESTRE = re.compile(r'Semestre|Aprendizad|PoderesDoAluno|Agravante')
@@ -361,7 +361,7 @@ def donos_pelo_include(caminho, chefes, grafo):
     return donos or None
 
 
-_LINHA_DE_FONTE = re.compile(r'^\s*((?:Source|tests)/[\w./-]+)\s*$')
+_LINHA_DE_FONTE = re.compile(r'^\s*((?:Source|tests|Ferramentas/icone)/[\w./-]+)\s*$')
 
 
 def fontes_do_cmake(diff):
