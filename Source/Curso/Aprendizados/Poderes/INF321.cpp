@@ -44,6 +44,23 @@ namespace Aprendizados {
         return d >= 3 && d <= 5;
     }
 
+    bool Transition::Rumo::Andar(const float dt, const int direcao) {
+        if (direcao == 0) {
+            mParado += dt;
+            if (mParado > kEsquece) {
+                mAntes = 0;
+                mCorrendo = 0.0f;
+            }
+            return false;
+        }
+        mParado = 0.0f;
+        const bool virou = MeiaVolta(mAntes, direcao);
+        const bool vale = virou && mCorrendo >= kCorrida;
+        mCorrendo = virou ? dt : mCorrendo + dt;
+        mAntes = direcao;
+        return vale;
+    }
+
     Vector2 Redirecionado::Volta(const Vector2 v) {
         const float rapidez = v.Length();
         if (rapidez < 1.0f) return Vector2(0.0f, -kParado);

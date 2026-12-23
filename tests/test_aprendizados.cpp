@@ -523,6 +523,30 @@ TEST_CASE("Aprendizados: a INF 321 - o @media, a volta, a promessa, a meia-volta
     CHECK_FALSE(T::MeiaVolta(1, 1));
     CHECK_FALSE(T::MeiaVolta(0, 5));
     CHECK_FALSE(T::MeiaVolta(5, 0));
+    // So a de quem vinha correndo vira impulso: os toques curtos, de um lado para o outro, nao.
+    constexpr float kQuadro = 0.016f;
+    const auto correr = [&](T::Rumo& rumo, const int direcao, const float tempo) {
+        int valeram = 0;
+        for (float t = 0.0f; t < tempo; t += kQuadro) valeram += rumo.Andar(kQuadro, direcao) ? 1 : 0;
+        return valeram;
+    };
+    T::Rumo rumo;
+    CHECK(correr(rumo, 1, T::kCorrida + 0.05f) == 0);
+    CHECK(correr(rumo, 5, T::kCorrida * 0.5f) == 1);
+    CHECK(correr(rumo, 1, T::kCorrida * 0.5f) == 0);
+    CHECK(correr(rumo, 5, T::kCorrida * 0.5f) == 0);
+    // A curva aberta e a mesma corrida: andar para cima e depois para o lado nao recomeca a conta.
+    CHECK(correr(rumo, 7, T::kCorrida) == 0);
+    CHECK(correr(rumo, 1, kQuadro) == 0);
+    CHECK(correr(rumo, 5, kQuadro) == 1);
+    // Parar um instante nao perde a corrida; parar de vez, sim: comecar a andar nao e virar.
+    CHECK(correr(rumo, 5, T::kCorrida + 0.05f) == 0);
+    CHECK(correr(rumo, 0, T::kEsquece * 0.5f) == 0);
+    CHECK(correr(rumo, 1, kQuadro) == 1);
+    CHECK(correr(rumo, 1, T::kCorrida + 0.05f) == 0);
+    CHECK(correr(rumo, 0, T::kEsquece + 0.05f) == 0);
+    CHECK(correr(rumo, 5, T::kCorrida * 0.5f) == 0);
+    CHECK(correr(rumo, 1, kQuadro) == 0);
 
     namespace R = Aprendizados::Redirecionado;
     // O tiro que desce volta para cima, do outro lado, com a mesma rapidez.
@@ -1614,6 +1638,10 @@ TEST_CASE("Aprendizados: a pilha devolve cheia, ou 10 s depois do primeiro") {
     CHECK(Devolve(3, kPop));
     CHECK_FALSE(Devolve(kMaior - 1, 0.0f));
     CHECK(Devolve(kMaior, 0.0f));
+    // Devolvendo, a capivara nao empilha: cheia, ela deixa o aluno descoberto por uns 4 s, mas menos que a
+    // metade do pop() do relogio.
+    CHECK(static_cast<float>(kMaior) * kEntrePops > 3.0f);
+    CHECK(static_cast<float>(kMaior) * kEntrePops < kPop / 2.0f);
 }
 
 TEST_CASE("Aprendizados: o pipeline enche um estagio por Duvida, ate os cinco") {

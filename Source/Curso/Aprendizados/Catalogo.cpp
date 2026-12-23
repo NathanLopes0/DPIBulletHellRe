@@ -43,8 +43,8 @@ namespace Aprendizados {
              "A cada 9 s, quando há tiros a menos de 160 px: extractMin() três vezes, um a cada 0,25 s."},
             {Id::Pilha, "pilha", "INF213", "pilha", "pilha", Tipo::Campo,
              "A capivara anda embaixo de você e empilha os tiros que encostam nela.",
-             "push() até oito. A cada 10 s, ou cheia, pop(): ela devolve todos no professor, o último "
-             "primeiro."},
+             "push() até oito. A cada 10 s, ou cheia, pop(): um a cada 0,5 s no professor, o último primeiro; "
+             "até acabar, ela não come."},
             {Id::Pipeline, "pipeline", "INF250", "pipeline", "pipeline", Tipo::Tiro,
              "Atirando sem parar, os cinco estágios enchem, e as Dúvidas saem mais rápido.",
              "IF, ID, EX, MEM e WB, um por Dúvida. Cheio, 1,5 vez mais Dúvidas. Levar tiro é um hazard: "
@@ -104,8 +104,8 @@ namespace Aprendizados {
              "Pendente por 0,6 s, ela já derruba o que encostar; resolvida, sai duas vezes mais rápida "
              "no professor."},
             {Id::Transition, "transition", "INF321", "transition", "transition", Tipo::Movimento,
-             "Virar não freia: cada meia-volta vira um impulso.",
-             "Por 0,3 s, 1,6 vez mais rápido; no máximo um a cada 1 s."},
+             "Virar não freia: correr e dar meia-volta vira um impulso.",
+             "Por 0,3 s, 1,6 vez mais rápido; no máximo um a cada 1 s. O toque curto não conta."},
             {Id::NaoEncontrado, "404", "INF321", "404", "404", Tipo::Defesa,
              "Por um tempo você é 404 Not Found: os tiros passam sem achar ninguém.",
              "A cada 15 s, por 1,5 s."},

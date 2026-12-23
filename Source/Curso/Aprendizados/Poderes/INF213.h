@@ -93,10 +93,11 @@ namespace Aprendizados {
 
     // ---- A pilha (INF 213): a capivara empilha os tiros que encostam nela e devolve ----
     namespace Pilha {
-        /// push() ate tantos; pop() a cada tanto (s), ou cheia - um a cada kEntrePops (s).
+        /// push() ate tantos; pop() a cada tanto (s), ou cheia - um a cada kEntrePops (s). Devolvendo, ela
+        /// nao empilha: cheia, sao uns 4 s em que o aluno esta sem ela, e cada pop se ve sair do topo.
         constexpr int kMaior = 8;
         constexpr float kPop = 10.0f;
-        constexpr float kEntrePops = 0.12f;
+        constexpr float kEntrePops = 0.5f;
         /// A capivara: o alcance da boca (px), a rapidez (px/s) e quanto abaixo do aluno ela anda (px).
         constexpr float kBoca = 30.0f;
         constexpr float kRapidez = 420.0f;
