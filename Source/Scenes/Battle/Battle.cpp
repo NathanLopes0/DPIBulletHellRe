@@ -581,6 +581,7 @@ void Battle::OnProcessInput(const Uint8* keyState) {
     // abriria e fecharia a pausa a cada quadro.
     const bool esc = keyState[SDL_SCANCODE_ESCAPE] != 0 || Painel::AlgumApertado(keyState, Painel::Sistema::Start);
     const bool escNovo = mBordaEsc.Bateu(esc);
+    const bool selectNovo = mBordaSelect.Bateu(Painel::AlgumApertado(keyState, Painel::Sistema::Select));
 
     if (mAcabando) {
         if (mResultado) mResultado->Processar(keyState);
@@ -588,7 +589,7 @@ void Battle::OnProcessInput(const Uint8* keyState) {
     }
     if (!mPausa) return;
     if (mPausa->Aberta()) {
-        switch (mPausa->Processar(keyState, escNovo)) {
+        switch (mPausa->Processar(keyState, escNovo, selectNovo)) {
             case PausaDaBatalha::Pedido::Recomecar:
                 // A mesma materia, de novo e do zero: a troca de cena refaz a batalha com o que o Game guarda.
                 SairDaBatalha(SceneType::Battle);
@@ -608,7 +609,11 @@ void Battle::OnProcessInput(const Uint8* keyState) {
         return;
     }
     // Na contagem, a pausa reabre o menu: quem se arrependeu de voltar nao precisa esperar o 1.
-    if (escNovo && Pausa::PodePausar(mGame->NoGabinete(), EmCombate())) AbrirPausa();
+    if ((escNovo || selectNovo) && Pausa::PodePausar(mGame->NoGabinete(), EmCombate())) {
+        AbrirPausa();
+        // O SELECT vai direto para as opcoes; a volta delas e para o menu da pausa.
+        if (selectNovo) mPausa->AbrirAsOpcoes();
+    }
 }
 
 void Battle::AoPerderOFoco() {

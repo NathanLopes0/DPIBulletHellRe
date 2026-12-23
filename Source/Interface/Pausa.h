@@ -5,13 +5,14 @@
 #pragma once
 
 /// O START de qualquer jogador (Painel::Sistema::Start) - ou, no computador, o ESC - pausa a batalha
-/// e abre um menu: continuar, recomecar a fase ou sair dela.
+/// e abre um menu: continuar, mexer nas opcoes, recomecar a fase ou sair dela. O SELECT pausa e vai
+/// direto para as opcoes.
 namespace Pausa {
 
     /// As opcoes do menu, na ordem da tela. A primeira e a que abre em foco:
     /// quem apertou ESC sem querer volta com um botao so.
-    enum class Opcao { Continuar, Recomecar, Sair };
-    constexpr Opcao kOpcoes[] = {Opcao::Continuar, Opcao::Recomecar, Opcao::Sair};
+    enum class Opcao { Continuar, Opcoes, Recomecar, Sair };
+    constexpr Opcao kOpcoes[] = {Opcao::Continuar, Opcao::Opcoes, Opcao::Recomecar, Opcao::Sair};
     constexpr int kQuantas = static_cast<int>(sizeof(kOpcoes) / sizeof(kOpcoes[0]));
 
     /// Como a opcao se chama na tela.

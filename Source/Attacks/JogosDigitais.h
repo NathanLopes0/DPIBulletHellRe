@@ -228,7 +228,7 @@ namespace HudHostil {
     QuadroDoMenu MenuDaCamera(int menu, float s, bool dificil);
     /// A pausa ganha uma linha, depois das de sempre (Pausa::kOpcoes): a dele.
     constexpr const char* kOpcaoDoProfessor = "Opções da câmera";
-    constexpr int kLinhaDoProfessor = 3;
+    constexpr int kLinhaDoProfessor = 4;
     /// As linhas das opcoes da camera, de cima para baixo; a ultima volta ao jogo.
     std::array<std::string, 4> LinhasDasOpcoes(const OpcoesDaCamera& o);
     constexpr int kLinhaDeVoltar = 3;

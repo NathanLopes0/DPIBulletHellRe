@@ -68,6 +68,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Identificacao.cpp
         Source/Scenes/Identificacao.h
         Source/Scenes/Opcoes.cpp
+        Source/Scenes/PainelDeOpcoes.cpp
         Source/Scenes/TelaDeRanking.cpp
         Source/Scenes/TelaDasHoras.cpp
         Source/Scenes/TelaDasHoras.h
@@ -100,6 +101,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/TextoDeCena.cpp
         Source/Scenes/TextoDeCena.h
         Source/Scenes/Opcoes.h
+        Source/Scenes/PainelDeOpcoes.h
         Source/Scenes/CriacaoDePersonagem.cpp
         Source/Scenes/CriacaoDePersonagem.h
         Source/Scenes/MainMenu.h
