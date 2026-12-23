@@ -10,7 +10,6 @@
 #include <vector>
 
 #include "../Battle.h"
-#include "../ProjectileManager.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
@@ -48,14 +47,11 @@ namespace {
             if (mReboot >= 0.0f) {
                 mReboot += deltaTime;
                 const float raio = kRaioDoReboot * std::min(1.0f, mReboot / kAberturaDoReboot);
-                if (ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis()) {
-                    for (const auto& p : gerente->GetBossProjectiles()) {
-                        if (!p || p->Enfeite() || p->GetState() != ActorState::Active) continue;
-                        if ((p->GetPosition() - mCentroDoReboot).Length() > raio) continue;
-                        const Vector2 onde = p->GetPosition();
-                        p->Kill();
-                        campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
-                    }
+                for (BossProjectile* p : campo.TirosSoltos()) {
+                    const Vector2 onde = p->GetPosition();
+                    if ((onde - mCentroDoReboot).Length() > raio) continue;
+                    p->Kill();
+                    campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
                 }
                 if (mReboot >= kAberturaDoReboot + 0.15f) mReboot = -1.0f;
             }

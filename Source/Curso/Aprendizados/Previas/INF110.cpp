@@ -65,32 +65,43 @@ namespace Aprendizados {
 
         Quadro PreviaDoPonteiro(const float t) {
             Quadro q;
-            // O professor anda de um lado para o outro; o ponteiro vai atras dele.
-            const float profX = 0.5f + 0.32f * std::sin(t * 1.6f);
+            // Primeiro o ultimo acerto foi no professor, e o ponteiro vai atras dele; depois, num derrubavel, e
+            // ele vai no vizinho do que caiu.
+            constexpr float kTroca = 1.6f;
+            const bool seguinte = t >= kTroca;
+            const float s = seguinte ? t - kTroca : t;
+            const float profX = 0.5f + 0.3f * std::sin(t * 1.6f);
             constexpr float kProfY = 0.14f;
             q.pontos.push_back({Marca::Professor, profX, kProfY});
             constexpr float kX = 0.5f;
             constexpr float kY = 0.86f;
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            // A Duvida comum sobe reta.
-            const float s = std::fmod(t, 1.2f);
-            NoCampo(q, Marca::Duvida, kX, kY - 0.08f - 0.7f * s);
-            // O ponteiro: curva ate onde o professor esta agora.
-            const float u = Fase(t, 0.4f, 2.2f);
+            constexpr float kCaiX = 0.3f;
+            constexpr float kVizinhoX = 0.2f;
+            constexpr float kDosDois = 0.44f;
+            constexpr float kChega = 1.2f;
+            if (seguinte) {
+                if (s < 0.3f) Xis(q, Marca::Efeito, kCaiX, kDosDois, 0.02f);
+                if (s < kChega) q.pontos.push_back({Marca::TiroDoProfessor, kVizinhoX, kDosDois + 0.06f});
+                else Xis(q, Marca::Efeito, kVizinhoX, kDosDois + 0.06f, 0.02f);
+            }
+            const float u = Fase(s, 0.3f, kChega);
+            const float alvoX = seguinte ? kVizinhoX : profX;
+            const float alvoY = seguinte ? kDosDois + 0.06f : kProfY + 0.05f;
             if (u > 0.0f && u < 1.0f) {
-                const float x = kX + (profX - kX) * u * u;
-                const float y = kY - 0.08f - (kY - 0.08f - kProfY - 0.05f) * u;
+                const float x = kX + (alvoX - kX) * (seguinte ? u : u * u);
+                const float y = kY - 0.08f - (kY - 0.08f - alvoY) * u;
                 q.pontos.push_back({Marca::Duvida, x, y});
-                // A seta tracejada dele ao professor.
-                const float dx = profX - x;
-                const float dy = kProfY + 0.05f - y;
+                // A seta tracejada dele ao alvo.
+                const float dx = alvoX - x;
+                const float dy = alvoY - y;
                 for (int k = 0; k < 4; ++k) {
                     const float a = 0.15f + 0.2f * static_cast<float>(k);
                     Tracar(q, Marca::Apagado, x + dx * a, y + dy * a, x + dx * (a + 0.1f), y + dy * (a + 0.1f));
                 }
-                q.rotulos.push_back({"*p", x + 0.06f, y});
+                q.rotulos.push_back({seguinte ? "*p++" : "*p", x + 0.07f, y});
             }
-            q.legenda = t < 0.4f ? "uma Dúvida em cada cinco é um ponteiro" : "ela sabe onde o professor está";
+            q.legenda = seguinte ? "acertou um derrubável: ele vai no seguinte" : "acertou o professor: ele vai atrás dele";
             return q;
         }
 
@@ -149,18 +160,24 @@ namespace Aprendizados {
         Quadro PreviaDoErro(const float t) {
             Quadro q;
             constexpr float kProfY = 0.16f;
-            constexpr float kTrava = 1.0f;
-            constexpr float kSolta = kTrava + ErroDeCompilacao::kRitmo.duracao;
+            constexpr float kTrava = 1.4f;
+            constexpr float kSolta = kTrava + 1.1f;
             const bool travado = t >= kTrava && t < kSolta;
             // O professor anda e atira; travado, para - e o tiro que ja saiu segue.
             float profX = 0.3f + 0.4f * Fase(t, 0.0f, kTrava);
-            if (t >= kSolta) profX = 0.7f - 0.3f * Fase(t, kSolta, 3.2f);
+            if (t >= kSolta) profX = 0.7f - 0.2f * Fase(t, kSolta, 3.2f);
             q.pontos.push_back({Marca::Professor, profX, kProfY});
-            NoCampo(q, Marca::TiroDoProfessor, 0.5f, 0.28f + 0.5f * t);
+            NoCampo(q, Marca::TiroDoProfessor, 0.3f, 0.28f + 0.2f * t);
             if (!travado) {
                 for (int k = 0; k < 2; ++k) {
                     const float s = std::fmod(t + 0.4f * static_cast<float>(k), 0.8f);
-                    NoCampo(q, Marca::TiroDoProfessor, profX, kProfY + 0.08f + 0.6f * s);
+                    NoCampo(q, Marca::TiroDoProfessor, profX + 0.08f, kProfY + 0.08f + 0.6f * s);
+                }
+                // As Duvidas chegam nele, e cada erro e um X; o terceiro trava.
+                NoCampo(q, Marca::Duvida, profX, kProfY + 0.1f + 0.5f * (1.0f - std::fmod(t, 0.35f) / 0.35f));
+                const int erros = t < kTrava ? static_cast<int>(3.0f * t / kTrava) : 0;
+                for (int k = 0; k < erros; ++k) {
+                    Xis(q, Marca::Efeito, profX - 0.04f + 0.04f * static_cast<float>(k), kProfY - 0.08f, 0.012f);
                 }
             } else {
                 // O sublinhado ondulado do editor e o '^'.
@@ -174,9 +191,9 @@ namespace Aprendizados {
                 q.rotulos.push_back({"^", profX, kProfY + 0.13f});
             }
             q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
-            q.legenda = t < kTrava    ? "a cada 14 s, o professor esquece um ;"
-                        : travado     ? "ele trava por 1,5 s: não anda nem atira"
-                                      : "os tiros que já saíram seguem";
+            q.legenda = t < kTrava ? "cada derrubada, ou 15 acertos nele, é um erro"
+                        : travado  ? "com três, ele trava: não anda nem atira"
+                                   : "os tiros que já saíram seguem";
             return q;
         }
     }

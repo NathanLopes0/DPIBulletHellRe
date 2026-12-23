@@ -61,14 +61,26 @@ namespace Aprendizados {
         return Enchendo(de, de + kEspera, t);
     }
 
-    std::optional<std::size_t> Kill9::Alvo(const Vector2 aluno, const std::vector<Vector2>& tiros) {
+    std::optional<float> Kill9::Chega(const Vector2 ate, const Vector2 velocidade, const float perto) {
+        // |ate + velocidade * t| = perto: a menor raiz.
+        const float c = ate.LengthSq() - perto * perto;
+        if (c <= 0.0f) return 0.0f;
+        const float a = velocidade.LengthSq();
+        const float b = Vector2::Dot(ate, velocidade);
+        const float d = b * b - a * c;
+        if (b >= 0.0f || a < 1.0e-4f || d < 0.0f) return std::nullopt;
+        return (-b - std::sqrt(d)) / a;
+    }
+
+    std::optional<std::size_t> Kill9::Alvo(const Vector2 aluno, const Vector2 andando, const float raio,
+                                           const std::vector<Tiro>& tiros) {
         std::optional<std::size_t> alvo;
-        float perto = kAlcance * kAlcance;
+        float antes = kHorizonte;
         for (std::size_t i = 0; i < tiros.size(); ++i) {
-            const float d = (tiros[i] - aluno).LengthSq();
-            if (d > perto) continue;
-            if (alvo && d == perto) continue;
-            perto = d;
+            const Tiro& tiro = tiros[i];
+            const std::optional<float> t = Chega(tiro.onde - aluno, tiro.velocidade - andando, raio + tiro.raio + kFolga);
+            if (!t || *t > antes || (alvo && *t == antes)) continue;
+            antes = *t;
             alvo = i;
         }
         return alvo;

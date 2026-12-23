@@ -1,7 +1,7 @@
 //
-// O erro de compilacao (INF 110, o Andre) valendo na luta: a cada 14 s o professor esquece um ponto e
-// virgula e trava por 1,5 s - nao anda nem atira (Boss::Congelar, como no HLT). Os tiros que ja sairam
-// seguem.
+// O erro de compilacao (INF 110, o Andre) valendo na luta: cada projetil derrubado e um erro do professor,
+// e cada quinze acertos nele, outro. Com tres, o compilador desiste e ele trava por 1,5 s - nao anda nem
+// atira (Boss::Congelar, como no HLT). Os tiros que ja sairam seguem.
 //
 
 #include "Campo.h"
@@ -24,13 +24,19 @@ namespace {
 
     /// O vermelho do sublinhado do editor.
     constexpr SDL_Color kVermelho{240, 90, 90, 255};
-    /// A mensagem fica tanto acima do centro do professor, e o '^' tanto abaixo (px).
+    /// A mensagem fica tanto acima do centro do professor, e o '^' tanto abaixo (px). Com ele no alto do campo,
+    /// a mensagem vai para o lugar do '^'.
     constexpr float kAcima = 74.0f;
     constexpr float kAbaixo = 76.0f;
+    /// A meia altura da mensagem (px).
+    constexpr float kDoTexto = 10.0f;
     /// O sublinhado ondulado: a meia largura, o passo e a altura (px).
     constexpr float kMeiaLargura = 80.0f;
     constexpr float kOnda = 6.0f;
     constexpr float kAltura = 3.0f;
+    /// Os erros que ele ja tem: um X para cada, lado a lado, no lugar da mensagem (px).
+    constexpr float kXis = 5.0f;
+    constexpr float kEntreXis = 18.0f;
 
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
@@ -46,30 +52,39 @@ namespace {
             mSeta->SetColor(ParaVector3(kVermelho));
         }
 
-        void Atualizar(Campo& campo, const float /*deltaTime*/) override {
-            const int vezes = kRitmo.Vezes(Agora());
-            if (vezes <= mVezes) return;
-            // O professor trava a vez inteira, em segundos de luta: mais longa com a interrupcao (S12).
-            mVezes = vezes;
-            const float segundos = kRitmo.duracao * Relogio().naVez;
-            for (Boss* corpo : campo.batalha.Corpos()) {
-                if (corpo && corpo->GetState() == ActorState::Active) corpo->Congelar(segundos);
-            }
-            campo.Tocar("toque.wav", 45);
+        void Atualizar(Campo& campo, const float deltaTime) override {
+            mTravado = std::max(0.0f, mTravado - deltaTime);
+            if (mCompilador.Andar(deltaTime)) Travar(campo);
         }
 
+        void AoAcertarOProfessor(Campo& /*campo*/) override { mCompilador.Acertou(); }
+        void AoDerrubar(Campo& /*campo*/, Vector2 /*onde*/) override { mCompilador.Derrubou(); }
+
+        /// Agir agora (a interrupcao, S12): ele trava ja, e os erros ficam como estavam.
+        void AgirAgora(Campo& campo) override { Travar(campo); }
+
         void Desenhar(Campo& campo) override {
-            const bool agindo = kRitmo.Agindo(Agora());
-            const Boss* professor = agindo ? campo.ProfessorMaisPerto(campo.Centro()) : nullptr;
-            mMensagem->SetIsVisible(professor != nullptr);
-            mSeta->SetIsVisible(professor != nullptr);
+            const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
+            const bool travado = professor && mTravado > 0.0f;
+            mMensagem->SetIsVisible(travado);
+            mSeta->SetIsVisible(travado);
             if (!professor) return;
             const Vector2 c = CentroDe(*professor);
-            mMensagem->GetOwner()->SetPosition(c + Vector2(0.0f, -kAcima));
+            const bool cabe = c.y - kAcima - kDoTexto >= campo.DentroDaMoldura().topo;
+            const float altura = cabe ? c.y - kAcima : c.y + kAbaixo;
+            DrawLinhasComponent& l = campo.Linhas();
+            if (!travado) {
+                for (int k = 0; k < mCompilador.Erros(); ++k) {
+                    const float x = (static_cast<float>(k) - static_cast<float>(kErros - 1) / 2.0f) * kEntreXis;
+                    Xis(l, Vector2(c.x + x, altura), kXis, kVermelho);
+                }
+                return;
+            }
+            mMensagem->GetOwner()->SetPosition(Vector2(c.x, altura));
+            mSeta->SetIsVisible(cabe);
             mSeta->GetOwner()->SetPosition(c + Vector2(0.0f, kAbaixo));
             // O sublinhado ondulado do editor, embaixo da mensagem.
-            DrawLinhasComponent& l = campo.Linhas();
-            const float y = c.y - kAcima + 11.0f;
+            const float y = altura + 11.0f;
             bool alto = false;
             for (float x = c.x - kMeiaLargura; x < c.x + kMeiaLargura; x += kOnda) {
                 l.Acrescentar(Vector2(x, y + (alto ? -kAltura : kAltura)), Vector2(x + kOnda, y + (alto ? kAltura : -kAltura)),
@@ -79,15 +94,27 @@ namespace {
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
-            return kRitmo.EmT(Agora());
+            if (mTravado > 0.0f) return {true, mTravado / mTrava};
+            return {false, mCompilador.Fracao()};
         }
 
-        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
-
     private:
+        /// O professor trava, em segundos de luta: por mais tempo com a interrupcao (S12).
+        void Travar(Campo& campo) {
+            mTravado = mTrava = kTrava * Relogio().naVez;
+            for (Boss* corpo : campo.batalha.Corpos()) {
+                if (corpo && corpo->GetState() == ActorState::Active) corpo->Congelar(mTrava);
+            }
+            Agiu();
+            campo.Tocar("toque.wav", 45);
+        }
+
         DrawTextComponent* mMensagem = nullptr;
         DrawTextComponent* mSeta = nullptr;
-        int mVezes = 0;
+        Compilador mCompilador;
+        /// Quanto falta da trava, e quanto ela dura (s).
+        float mTravado = 0.0f;
+        float mTrava = kTrava;
     };
 }
 

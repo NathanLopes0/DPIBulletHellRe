@@ -257,13 +257,13 @@ TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do p
     // Todos os ritmos do catalogo, e os dos combos.
     const std::vector<Aprendizados::Ritmo> ritmos{
         Aprendizados::Agentes::kRitmo,   Aprendizados::Gradiente::kRitmo,  Aprendizados::Guardrails::kRitmo,
-        Aprendizados::Alucinacao::kRitmo, Aprendizados::Indice::kRitmo,
+        Aprendizados::Alucinacao::kRitmo,
         Aprendizados::Rollback::kRitmo,  Aprendizados::Distinct::kRitmo,   Aprendizados::Limit::kRitmo,
         Aprendizados::FilaCircular::kRitmo, Aprendizados::Hlt::kRitmo,     Aprendizados::Compilacao::kRitmo,
         Aprendizados::Interrupcao::kRitmo, Aprendizados::NaoDeterminismo::kRitmo, Aprendizados::Rejeita::kRitmo,
         Aprendizados::NRainhas::kRitmo,  Aprendizados::Particao::kRitmo,
         Aprendizados::NaoEncontrado::kRitmo, Aprendizados::Redirecionado::kRitmo, Aprendizados::TryCatch::kRitmo,
-        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Escopo::kRitmo, Aprendizados::ErroDeCompilacao::kRitmo};
+        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Escopo::kRitmo};
     for (size_t k = 0; k < ritmos.size(); ++k) {
         const Aprendizados::Ritmo& r = ritmos[k];
         CAPTURE(k);
@@ -718,13 +718,6 @@ TEST_CASE("Aprendizados: a INF 110 - a chamada e o retorno, o ponteiro, o goto, 
     CHECK(B::EmT(1.0f, -1.0f).cheia == doctest::Approx(1.0f));
     CHECK(B::Linha(0) == 42);
     CHECK(B::Linha(1) != B::Linha(0));
-
-    // O erro de compilacao: a cada 14 s, por 1,5 s.
-    namespace E = Aprendizados::ErroDeCompilacao;
-    CHECK(E::kRitmo.Vezes(6.9f) == 0);
-    CHECK(E::kRitmo.Agindo(7.5f));
-    CHECK_FALSE(E::kRitmo.Agindo(8.6f));
-    CHECK(E::kRitmo.Vezes(21.0f) == 2);
 }
 
 TEST_CASE("Aprendizados: a INF 310 - o fork(), o RPC, o balanceamento, a condicao de corrida e o semaforo") {
@@ -801,28 +794,6 @@ TEST_CASE("Aprendizados: a INF 310 - o fork(), o RPC, o balanceamento, a condica
     CHECK_FALSE(B::EmT(5.0f, -1.0f).agindo);
     CHECK(B::EmT(20.0f, 10.0f).agindo);
 
-    namespace C = Aprendizados::CondicaoDeCorrida;
-    // Os ate quatro mais perto, a ate kAlcance, do mais perto ao mais longe.
-    const std::vector<Vector2> perto{Vector2(130.0f, 0.0f), Vector2(10.0f, 0.0f), Vector2(50.0f, 0.0f),
-                                     Vector2(0.0f, 100.0f), Vector2(0.0f, -119.0f), Vector2(5.0f, 5.0f)};
-    CHECK(C::Correm(Vector2::Zero, perto) == std::vector<std::size_t>{5, 1, 2, 3});
-    CHECK(C::Correm(Vector2::Zero, {Vector2(200.0f, 0.0f)}).empty());
-    // Os pares: a combinacao de menor soma das distancias.
-    using Par = std::pair<std::size_t, std::size_t>;
-    CHECK(C::Pares({Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), Vector2(10.0f, 0.0f), Vector2(110.0f, 0.0f)}) ==
-          std::vector<Par>{{0, 2}, {1, 3}});
-    CHECK(C::Pares({Vector2(0.0f, 0.0f), Vector2(100.0f, 0.0f), Vector2(105.0f, 0.0f)}) == std::vector<Par>{{1, 2}});
-    CHECK(C::Pares({Vector2(0.0f, 0.0f), Vector2(1.0f, 0.0f)}) == std::vector<Par>{{0, 1}});
-    CHECK(C::Pares({Vector2(0.0f, 0.0f)}).empty());
-    // Correr: kRapidez por segundo, sem passar do meio.
-    CHECK(C::Correr(Vector2::Zero, Vector2(100.0f, 0.0f), 0.1f).x == doctest::Approx(C::kRapidez * 0.1f));
-    CHECK(C::Correr(Vector2::Zero, Vector2(10.0f, 0.0f), 1.0f).x == doctest::Approx(10.0f));
-    // O par de lados opostos do aluno se encontraria em cima dele: cruza.
-    CHECK(C::Cruza(Vector2(-50.0f, 0.0f), Vector2(0.0f, 2.0f), Vector2::Zero, 20.0f));
-    CHECK(C::Cruza(Vector2(-50.0f, 10.0f), Vector2(50.0f, 10.0f), Vector2::Zero, 20.0f));
-    CHECK_FALSE(C::Cruza(Vector2(-50.0f, 30.0f), Vector2(50.0f, 30.0f), Vector2::Zero, 20.0f));
-    CHECK_FALSE(C::Cruza(Vector2(30.0f, 0.0f), Vector2(80.0f, 0.0f), Vector2::Zero, 20.0f));
-
     namespace S = Aprendizados::Semaforo;
     // Chega na porta quem desce e cruza a linha.
     CHECK(S::Chegou(90.0f, 110.0f, 100.0f));
@@ -840,10 +811,6 @@ TEST_CASE("Aprendizados: a INF 310 - o fork(), o RPC, o balanceamento, a condica
 
 TEST_CASE("Aprendizados: a INF 425 - a regressao, a PCA, o outlier, o k-medias e o histograma") {
     namespace R = Aprendizados::Regressao;
-    CHECK_FALSE(R::Mira(0));
-    CHECK_FALSE(R::Mira(1));
-    CHECK(R::Mira(2));
-    CHECK(R::Mira(5));
     // A reta dos minimos quadrados: o professor andando a 100 px/s para a direita, com ruido em y que
     // se anula; aos 1 s, ele esta em x = 100 pela reta.
     const std::vector<std::pair<float, Vector2>> pontos{{0.0f, Vector2(0.0f, 10.0f)},
@@ -991,10 +958,6 @@ TEST_CASE("Aprendizados: a INF 221 - o observer, a bala de prata, a sprint, os t
     CHECK(quadro.cartoes == K::kMaximo);
     CHECK(quadro.acertos == 0);
 
-    // A sprint e a bala de prata sao ritmo e constantes: o ritmo de cada uma.
-    CHECK(Aprendizados::Sprint::kRitmo.Agindo(7.0f));
-    CHECK_FALSE(Aprendizados::Sprint::kRitmo.Agindo(9.5f));
-    CHECK(Aprendizados::BalaDePrata::kRitmo.Vezes(15.0f) == 2);
 }
 
 TEST_CASE("Aprendizados: a redundancia enche so o disco mais vazio") {
@@ -1044,11 +1007,6 @@ TEST_CASE("Aprendizados: a INF 451 - o swap, a troca de contexto, o kill -9 e o 
     CHECK_FALSE(C::Armado(15.0f, 9.0f));
     CHECK(C::Armado(18.0f, 9.0f));
     CHECK(C::EmT(13.5f, 9.0f).cheia == doctest::Approx(0.5f));
-
-    namespace K = Aprendizados::Kill9;
-    CHECK(K::Alvo(aluno, {Vector2(100.0f, 0.0f), Vector2(100.0f, 50.0f), Vector2(500.0f, 100.0f)}) == 1u);
-    CHECK_FALSE(K::Alvo(aluno, {Vector2(100.0f, -100.0f), Vector2(400.0f, 100.0f)}).has_value());
-    CHECK_FALSE(K::Alvo(aluno, {}).has_value());
 
     namespace R = Aprendizados::RoundRobin;
     CHECK(R::DaVez(0.0f) == 0);
@@ -1507,16 +1465,7 @@ TEST_CASE("Aprendizados: o SELECT junta oito Duvidas, e a nona consulta a coluna
     CHECK_FALSE(NaColuna(300.0f, 300.0f - kMeiaColuna - 1.0f, -5.0f));
 }
 
-TEST_CASE("Aprendizados: as folhas do indice ficam presas no campo, e o ROLLBACK encolhe ate o fim da transacao") {
-    {
-        using namespace Aprendizados::Indice;
-        // O aluno corre por cima das folhas: elas ficam num passo fixo do campo, e nao andam com ele.
-        CHECK(Folha(0.0f) == doctest::Approx(0.0f));
-        CHECK(Folha(kEntreFolhas - 0.5f) == doctest::Approx(0.0f));
-        CHECK(Folha(kEntreFolhas) == doctest::Approx(kEntreFolhas));
-        CHECK(Folha(3.5f * kEntreFolhas) == doctest::Approx(3.0f * kEntreFolhas));
-        CHECK(Folha(-1.0f) == doctest::Approx(-kEntreFolhas));
-    }
+TEST_CASE("Aprendizados: o ROLLBACK encolhe ate o fim da transacao") {
     using namespace Aprendizados::Rollback;
     // BEGIN aos 8 s: a moldura cheia, encolhendo ate o fim; fora da transacao, nada.
     CHECK(Resta(kRitmo.primeiro - 0.1f) == doctest::Approx(0.0f));
@@ -1784,6 +1733,9 @@ TEST_CASE("Aprendizados: a previa de cada um tem desenho e legenda o ciclo intei
             CAPTURE(t);
             const Aprendizados::Quadro q = Aprendizados::Previa(d.id, t);
             CHECK(!q.legenda.empty());
+            // Numa linha da carta cabem umas 46 letras; a segunda linha cairia em cima do texto dela.
+            CHECK(std::count_if(q.legenda.begin(), q.legenda.end(),
+                                [](const char c) { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; }) <= 46);
             legendas.insert(q.legenda);
             CHECK(q.pontos.size() >= 2);
             CHECK(static_cast<int>(q.rotulos.size()) <= Aprendizados::kRotulos);
@@ -1797,6 +1749,13 @@ TEST_CASE("Aprendizados: a previa de cada um tem desenho e legenda o ciclo intei
                 CHECK(p.y >= -0.05f);
                 CHECK(p.y <= 1.05f);
             }
+            // O traco tambem: o que sai do campo passa por cima do resto da carta.
+            const auto noCampo = [](const float x, const float y) {
+                return x >= -0.05f && x <= 1.05f && y >= -0.05f && y <= 1.05f;
+            };
+            CHECK(std::all_of(q.tracos.begin(), q.tracos.end(), [&](const auto& traco) {
+                return noCampo(traco.x0, traco.y0) && noCampo(traco.x1, traco.y1);
+            }));
         }
         // A previa conta uma historia: a legenda muda pelo menos uma vez no ciclo.
         CAPTURE(d.chave);

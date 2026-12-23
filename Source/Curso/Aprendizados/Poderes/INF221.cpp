@@ -20,6 +20,52 @@ namespace Aprendizados {
         return std::acos(cosseno) > Math::ToRadians(kVirada);
     }
 
+    // ---- A bala de prata ----
+
+    void BalaDePrata::Carga::Acertou() { acertos = std::min(kCarga, acertos + 1); }
+
+    bool BalaDePrata::Carga::Sair() {
+        if (acertos < kCarga) return false;
+        acertos = 0;
+        return true;
+    }
+
+    float BalaDePrata::Carga::Fracao() const { return static_cast<float>(acertos) / static_cast<float>(kCarga); }
+
+    // ---- A sprint ----
+
+    void Sprint::Time::Acertou(const float valor) {
+        if (Correndo()) pontos = std::max(0.0f, pontos - 1.0f);
+        else pontos = std::min(meta, pontos + valor);
+    }
+
+    void Sprint::Time::Apanhou() {
+        if (!Correndo()) pontos = 0.0f;
+    }
+
+    Sprint::Time::Fato Sprint::Time::Andar(const float dt, const bool livre) {
+        if (!Correndo()) {
+            if (pontos < meta || !livre) return Fato::Nada;
+            resta = kPrazo;
+            pontos = kPontos;
+            return Fato::Comecou;
+        }
+        resta -= dt;
+        if (Correndo()) return Fato::Nada;
+        resta = 0.0f;
+        const bool entregou = pontos <= 0.0f;
+        meta = entregou ? kNoRitmo : kPontos;
+        pontos = 0.0f;
+        return entregou ? Fato::Entregou : Fato::Atrasou;
+    }
+
+    Recarga Sprint::Time::NaGrade() const {
+        if (Correndo()) return {true, resta / kPrazo};
+        return {false, pontos / meta};
+    }
+
+    // ---- Os testes ----
+
     void Testes::Suite::Andar(const float dt) {
         if (passando >= kMaximo) {
             semTiro = 0.0f;

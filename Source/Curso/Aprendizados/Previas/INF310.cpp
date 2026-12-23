@@ -101,40 +101,36 @@ namespace Aprendizados {
         Quadro PreviaDaCorrida(const float t) {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kX = 0.5f;
-            constexpr float kY = 0.84f;
-            q.pontos.push_back({Marca::Aluno, kX, kY});
-            constexpr float kCorre = 1.0f;
-            constexpr float kEncontra = 1.6f;
-            // Quatro tiros chegam perto; em pares, correm para o meio de cada par e se destroem.
+            q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
+            // Dois pares: cada um vem de um lado, e os dois chegam ao mesmo lugar na mesma hora.
             struct Par {
-                float ax, ay, bx, by;
+                float quando, x, y;
             };
-            const Par pares[2]{{0.32f, 0.6f, 0.42f, 0.7f}, {0.6f, 0.62f, 0.7f, 0.72f}};
-            const float desce = 0.06f * Fase(t, 0.0f, kCorre);
-            for (const Par& p : pares) {
-                const float mx = (p.ax + p.bx) / 2.0f;
-                const float my = (p.ay + p.by) / 2.0f + desce;
-                if (t < kEncontra) {
-                    const float u = Fase(t, kCorre, kEncontra);
-                    const float ax = p.ax + (mx - p.ax) * u;
-                    const float ay = p.ay + desce + (my - p.ay - desce) * u;
-                    const float bx = p.bx + (mx - p.bx) * u;
-                    const float by = p.by + desce + (my - p.by - desce) * u;
-                    q.pontos.push_back({Marca::TiroDoProfessor, ax, ay});
-                    q.pontos.push_back({Marca::TiroDoProfessor, bx, by});
-                    if (t >= kCorre) {
-                        Seta(q, Marca::Efeito, ax, ay, mx, my);
-                        Seta(q, Marca::Efeito, bx, by, mx, my);
+            constexpr Par kPares[2]{{1.2f, 0.4f, 0.6f}, {2.2f, 0.62f, 0.68f}};
+            constexpr float kVx = 0.22f;
+            constexpr float kVy = 0.28f;
+            constexpr float kVida = 0.8f;
+            bool chocou = false;
+            for (const Par& p : kPares) {
+                const float falta = p.quando - t;
+                if (falta > 0.0f) {
+                    for (const float lado : {-1.0f, 1.0f}) {
+                        const float x = p.x + lado * kVx * falta;
+                        const float y = p.y - kVy * falta;
+                        if (y < 0.16f) continue;
+                        NoCampo(q, Marca::TiroDoProfessor, x, y);
+                        if (falta < 0.45f) Seta(q, Marca::Efeito, x, y, p.x, p.y);
                     }
-                } else {
-                    Xis(q, Marca::Efeito, mx, my, 0.025f);
+                } else if (falta > -kVida) {
+                    chocou = true;
+                    Xis(q, Marca::Efeito, p.x, p.y, 0.025f);
+                    Circulo(q, Marca::Efeito, p.x, p.y, 0.03f + 0.08f * (-falta / kVida), 14);
+                    q.rotulos.push_back({"race", p.x, p.y - 0.09f});
                 }
             }
-            if (t >= kEncontra) q.rotulos.push_back({"race", kX, 0.5f});
-            q.legenda = t < kCorre      ? "a cada 6 s, os quatro tiros mais perto"
-                        : t < kEncontra ? "correm em pares para o mesmo lugar"
-                                        : "e se destroem";
+            // O que vem sozinho segue.
+            NoCampo(q, Marca::TiroDoProfessor, 0.86f, 0.3f + 0.15f * t);
+            q.legenda = chocou ? "condição de corrida: os dois se destroem" : "dois tiros chegam juntos ao mesmo lugar";
             return q;
         }
 

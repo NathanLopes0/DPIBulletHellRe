@@ -81,4 +81,25 @@ namespace Aprendizados {
     }
 
     int Breakpoint::Linha(const int vez) { return 42 + 7 * std::max(0, vez); }
+
+    void ErroDeCompilacao::Compilador::Acertou() {
+        if (++mAcertos < kAcertos) return;
+        mAcertos = 0;
+        Derrubou();
+    }
+
+    void ErroDeCompilacao::Compilador::Derrubou() { mErros = std::min(kErros, mErros + 1); }
+
+    bool ErroDeCompilacao::Compilador::Andar(const float dt) {
+        mEspera = std::max(0.0f, mEspera - dt);
+        if (mErros < kErros || mEspera > 0.0f) return false;
+        mErros = 0;
+        mEspera = kEntre;
+        return true;
+    }
+
+    float ErroDeCompilacao::Compilador::Fracao() const {
+        const float erros = static_cast<float>(mErros) + static_cast<float>(mAcertos) / static_cast<float>(kAcertos);
+        return std::min({1.0f, erros / static_cast<float>(kErros), 1.0f - mEspera / kEntre});
+    }
 }

@@ -972,6 +972,7 @@ add_executable(dpi_tests
         tests/test_semestre_em_dupla.cpp
         tests/test_agravantes.cpp
         tests/test_zonas.cpp
+        tests/test_poderes_reativos.cpp
         tests/test_aprendizados.cpp
         tests/test_sinais_dos_poderes.cpp
         tests/test_alvos.cpp

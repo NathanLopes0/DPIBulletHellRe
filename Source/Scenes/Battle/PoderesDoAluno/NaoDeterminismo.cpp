@@ -167,8 +167,8 @@ namespace {
             return Espelhado(campo) + Vector2(-aoCentro.x, aoCentro.y);
         }
 
-        /// As Duvidas novas do aluno (as dele e as dos outros poderes); no ramo, cada uma sai tambem do
-        /// espelho, espelhada. As que o espelho solta nao se espelham.
+        /// As Duvidas novas do gatilho; no ramo, cada uma sai tambem do espelho, espelhada. As dos outros
+        /// poderes nao se espelham (PlayerProjectile::Extra), nem as que o espelho solta.
         void Acompanhar(Campo& campo) {
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
             if (!gerente) return;
@@ -178,7 +178,7 @@ namespace {
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
                 if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
                 vivas.insert(tiro->Id());
-                if (!mVistas.insert(tiro->Id()).second || tiro->Murchando() || !mRamo) continue;
+                if (!mVistas.insert(tiro->Id()).second || tiro->Murchando() || tiro->Extra() || !mRamo) continue;
                 Vector2 rumo(0.0f, -1.0f);
                 if (const auto* corpo = tiro->GetComponent<RigidBodyComponent>();
                     corpo && corpo->GetVelocity().LengthSq() > 1.0f) {

@@ -31,22 +31,54 @@ namespace Aprendizados {
         bool Mudou(Vector2 antes, Vector2 agora);
     }
 
-    // ---- A bala de prata (INF 221): quatro Duvidas juntas, que acertam como quatro ----
+    // ---- A bala de prata (INF 221): cinco Duvidas juntas, que acertam como cinco ----
     namespace BalaDePrata {
-        /// A cada 10 s; a vez e so o anel em volta dela.
-        constexpr Ritmo kRitmo{5.0f, 10.0f, 0.6f};
+        /// Ela sai quando kCarga acertos no professor a carregam; levar um tiro tira metade da carga.
+        constexpr int kCarga = 16;
+        struct Carga {
+            int acertos = 0;
+            void Acertou();
+            void Apanhou() { acertos /= 2; }
+            /// Cheia, devolve verdadeiro e esvazia: ela sai.
+            bool Sair();
+            [[nodiscard]] float Fracao() const;
+        };
         /// Quantas Duvidas juntas, e o tamanho dela (vezes o de uma Duvida, no desenho).
-        constexpr int kVale = 4;
+        constexpr int kVale = 5;
         constexpr float kEscala = 1.8f;
     }
 
-    // ---- A sprint (INF 221): anda e atira mais rapido ----
+    // ---- A sprint (INF 221): os acertos enchem o backlog, e ela corre com prazo ----
     namespace Sprint {
-        /// A cada 12 s, por 3 s; a espera corre no relogio do poder.
-        constexpr Ritmo kRitmo{6.0f, 12.0f, 3.0f};
-        /// Tantas vezes mais rapido; e cada Duvida do gatilho sai com outra a tanto (px) do lado.
+        /// Na sprint, tantas vezes mais rapido; e cada Duvida do gatilho sai com outra a tanto (px) do lado.
         constexpr float kFator = 1.3f;
         constexpr float kAoLado = 14.0f;
+        /// kPontos acertos no professor, sem o aluno levar tiro, enchem o backlog, e a sprint comeca. O prazo dela
+        /// (s) nao estica. Acertar mais kPontos dentro dele entrega tudo: o time pega ritmo, e o proximo backlog
+        /// enche com kNoRitmo.
+        constexpr float kPontos = 12.0f;
+        constexpr float kNoRitmo = 6.0f;
+        constexpr float kPrazo = 4.0f;
+        /// O quadro do time.
+        struct Time {
+            /// Os pontos: fora da sprint, os que ja estao no backlog; nela, os que faltam entregar.
+            float pontos = 0.0f;
+            /// Quantos enchem este backlog.
+            float meta = kPontos;
+            /// Quanto falta (s) para o fim da sprint; zero, fora dela.
+            float resta = 0.0f;
+            [[nodiscard]] bool Correndo() const { return resta > 0.0f; }
+            /// Um acerto: no backlog, vale 'valor' pontos (mais de um com o cache); na sprint, entrega um.
+            void Acertou(float valor = 1.0f);
+            /// O aluno levou tiro: fora da sprint, o backlog recomeca.
+            void Apanhou();
+            enum class Fato { Nada, Comecou, Entregou, Atrasou };
+            /// Mais 'dt' s. Com o backlog cheio, a sprint so comeca se 'livre' (nenhum outro impulso vale). Ela
+            /// acaba no prazo: entregue, se nao falta ponto nenhum.
+            Fato Andar(float dt, bool livre);
+            /// A barra na grade: o backlog enchendo, ou o prazo correndo.
+            [[nodiscard]] Recarga NaGrade() const;
+        };
     }
 
     // ---- Os testes (INF 221): o acerto que viria quebra um teste ----

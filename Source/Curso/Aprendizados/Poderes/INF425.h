@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <deque>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -17,9 +18,26 @@ namespace Aprendizados {
 
     // ---- A regressao (INF 425, o Daniel): a Duvida mira onde a reta diz que o professor vai estar ----
     namespace Regressao {
-        /// Uma Duvida do gatilho em cada tanto mira pela reta.
-        constexpr int kCadaQuantas = 3;
-        bool Mira(int n);
+        /// O modelo treina com as Duvidas do gatilho: ele comeca com uma em cada kDe mirando pela reta, e a cada
+        /// kEpoca acertos e uma em cada menos, ate todas. kErros erros seguidos, e ele recomeca.
+        constexpr int kDe = 4;
+        constexpr int kEpoca = 5;
+        constexpr int kErros = 3;
+        struct Modelo {
+            /// Uma em cada tantas mira pela reta: de kDe a 1.
+            int cadaQuantas = kDe;
+            /// Os acertos desde a ultima epoca, e os erros seguidos.
+            int acertos = 0;
+            int erros = 0;
+            /// Devolve se ele melhorou.
+            bool Acertou();
+            /// Devolve se ele recomecou (e tinha o que perder).
+            bool Errou();
+            /// Se a Duvida de numero 'n' mira: a ultima de cada 'cadaQuantas'.
+            [[nodiscard]] bool Mira(int n) const;
+            /// Quanto ele ja aprendeu, de 0 a 1.
+            [[nodiscard]] float Aprendeu() const;
+        };
         /// A reta passa pelos lugares do professor do ultimo tanto (s), um a cada kPasso (s).
         constexpr float kJanela = 1.0f;
         constexpr float kPasso = 0.1f;
@@ -69,21 +87,43 @@ namespace Aprendizados {
         Agrupamento Agrupar(const std::vector<Vector2>& pontos, int k);
     }
 
-    // ---- A PCA (INF 425): o aluno anda mais rapido no eixo em que mais anda ----
+    // ---- A PCA (INF 425): andar num eixo so o acha, e nele o aluno anda mais rapido ----
     namespace Pca {
-        /// A cada 10 s, por 3 s; a espera corre no relogio do poder.
-        constexpr Ritmo kRitmo{5.0f, 10.0f, 3.0f};
         /// No eixo principal, tantas vezes mais rapido; no outro, como sempre.
         constexpr float kFator = 1.6f;
-        /// O eixo sai dos passos do ultimo tanto (s).
-        constexpr float kJanela = 1.0f;
+        /// Os dados sao os passos do aluno nos ultimos kJanela (s) andando. Com a janela cheia e pelo menos
+        /// kAcha da variancia num eixo so, ele e a PC1; ela vale ate a variancia nele cair de kPerde, ou o
+        /// aluno ficar parado por kParado (s).
+        constexpr float kJanela = 0.6f;
+        constexpr float kAcha = 0.9f;
+        constexpr float kPerde = 0.7f;
+        constexpr float kParado = 0.25f;
         /// Um passo maior que isto (px) num quadro e um salto (o snapshot, o cache...), e nao andar.
         constexpr float kSalto = 40.0f;
         /// A componente principal dos 'passos' (unitaria; o sinal nao importa): o autovetor do maior
         /// autovalor de soma(p * p^T). Sem passo nenhum, nada.
         std::optional<Vector2> Componente(const std::vector<Vector2>& passos);
+        /// Quanto da variancia dos 'passos' esta no 'eixo' (unitario), de 0 a 1.
+        float Explicada(const std::vector<Vector2>& passos, Vector2 eixo);
         /// O que o 'passo' ganha no eixo 'eixo' (unitario): (kFator - 1) vezes a parte dele no eixo.
         Vector2 Ganho(Vector2 passo, Vector2 eixo);
+        /// A nuvem dos passos, e a PC1 achada nela.
+        class Nuvem {
+        public:
+            /// Mais 'dt' s, em que o aluno andou 'passo' (px). Devolve se a PC1 foi achada agora.
+            bool Andar(Vector2 passo, float dt);
+            void Esquecer();
+            [[nodiscard]] const std::optional<Vector2>& Eixo() const { return mEixo; }
+            /// Quanto da janela os passos ja enchem, de 0 a 1.
+            [[nodiscard]] float Cheia() const;
+
+        private:
+            /// Cada passo, com o tempo dele.
+            std::deque<std::pair<float, Vector2>> mPassos;
+            float mAndando = 0.0f;
+            float mParado = 0.0f;
+            std::optional<Vector2> mEixo;
+        };
     }
 
     // ---- O histograma (INF 425): a coluna mais cheia do campo e cortada ----

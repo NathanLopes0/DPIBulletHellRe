@@ -8,7 +8,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF220.h"
@@ -86,46 +88,41 @@ namespace Aprendizados {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
             constexpr float kY = 0.72f;
-            constexpr float kDevagar = 0.14f;
-            constexpr float kCria = 0.9f;
-            constexpr float kDropa = 2.5f;
-            constexpr float kRapido = kDevagar * Indice::kFator;
-            const float x = t < kCria    ? 0.2f + kDevagar * t
-                            : t < kDropa ? 0.2f + kDevagar * kCria + kRapido * (t - kCria)
-                                         : 0.2f + kDevagar * kCria + kRapido * (kDropa - kCria) + kDevagar * (t - kDropa);
+            // Ele vai devagar ate a direita e volta depressa pelas colunas que ja estao no indice.
+            constexpr float kVira = 1.9f;
+            constexpr float kDevagar = 0.36f;
+            constexpr float kDe = 0.14f;
+            const bool voltando = t >= kVira;
+            const float x = voltando ? std::max(kDe, kDe + kDevagar * kVira - kDevagar * Indice::kFator * (t - kVira))
+                                     : kDe + kDevagar * t;
 
             // Os tiros caem atras dele.
             for (int k = 0; k < 3; ++k) {
                 const float y = 0.2f + std::fmod(t * 0.3f + 0.27f * static_cast<float>(k), 0.62f);
-                NoCampo(q, Marca::TiroDoProfessor, 0.3f + 0.12f * static_cast<float>(k), y);
+                NoCampo(q, Marca::TiroDoProfessor, 0.86f + 0.05f * static_cast<float>(k), y);
             }
 
-            // O indice: as folhas da arvore B+ presas no chao, ligadas da esquerda para a direita.
-            const bool comIndice = t >= kCria && t < kDropa;
-            if (comIndice) {
-                constexpr float kEntre = 0.1f;
-                const float primeira = std::floor(x / kEntre) * kEntre - 2.0f * kEntre;
-                for (int k = 0; k < 5; ++k) {
-                    const float lx = primeira + kEntre * static_cast<float>(k);
-                    if (lx < 0.01f || lx + 0.08f > 0.99f) continue;
-                    Retangulo(q, Marca::Efeito, lx + 0.01f, kY + 0.1f, lx + 0.08f, kY + 0.15f);
-                    Tracar(q, Marca::Efeito, lx + 0.045f, kY + 0.1f, lx + 0.045f, kY + 0.15f);
-                    if (lx + kEntre + 0.08f <= 0.99f) Seta(q, Marca::Efeito, lx + 0.08f, kY + 0.125f, lx + kEntre + 0.01f, kY + 0.125f);
-                }
+            // As folhas do indice no chao, uma por coluna: cheias, as que ele ja deixou.
+            constexpr float kEntre = 1.0f / static_cast<float>(Indice::kColunas);
+            const int dele = Indice::Coluna(x, 0.0f, 1.0f);
+            const int maisLonge = Indice::Coluna(kDe + kDevagar * std::min(t, kVira), 0.0f, 1.0f);
+            for (int k = 0; k < Indice::kColunas; ++k) {
+                const float de = kEntre * static_cast<float>(k) + 0.015f;
+                const float ate = kEntre * static_cast<float>(k + 1) - 0.015f;
+                const bool gravada = k < dele && k >= Indice::Coluna(kDe, 0.0f, 1.0f) && k < maisLonge;
+                Retangulo(q, gravada ? Marca::Efeito : Marca::Apagado, de, kY + 0.14f, ate, kY + 0.18f);
+                if (gravada) Tracar(q, Marca::Efeito, de, kY + 0.16f, ate, kY + 0.16f);
+            }
+            if (voltando && x > kDe) {
                 // O rastro da corrida.
                 for (int k = 0; k < 3; ++k) {
                     const float y = kY - 0.03f + 0.03f * static_cast<float>(k);
-                    Tracar(q, Marca::Efeito, x - 0.05f - 0.02f * static_cast<float>(k % 2), y, x - 0.025f, y);
+                    Tracar(q, Marca::Efeito, x + 0.025f, y, x + 0.05f + 0.02f * static_cast<float>(k % 2), y);
                 }
+                q.rotulos.push_back({"1,5x", x, kY - 0.1f});
             }
-            if (t >= kCria && t < kCria + 0.7f) q.rotulos.push_back({"CREATE INDEX", 0.5f, kY + 0.21f});
-            else if (t >= kDropa && t < kDropa + 0.6f) q.rotulos.push_back({"DROP INDEX", 0.5f, kY + 0.21f});
-            if (comIndice) q.rotulos.push_back({"1,5x", x, kY - 0.1f});
-
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kCria    ? "a cada 10 s, CREATE INDEX"
-                        : t < kDropa ? "por 3 s, 1,5 vez mais rápido"
-                                     : "DROP INDEX: o passo de sempre";
+            q.legenda = voltando ? "voltar a uma indexada é 1,5 vez mais rápido" : "a coluna que você deixa entra no índice";
             return q;
         }
 
@@ -213,51 +210,65 @@ namespace Aprendizados {
             constexpr float kProfX = 0.5f;
             constexpr float kProfY = 0.12f;
             q.pontos.push_back({Marca::Professor, kProfX, kProfY});
-            constexpr float kComeca = 1.2f;
-            constexpr float kAcaba = 2.6f;
+            constexpr float kComeca = 0.9f;
+            constexpr float kAcaba = 2.2f;
             constexpr float kEntre = 0.075f;
-            constexpr float kRapidez = 0.2f;
-            constexpr int kTiros = 42;
-            const auto onde = [&](const int n, const float s) {
-                const float a = Math::Pi / 2.0f + 1.0f * std::sin(static_cast<float>(n) * 1.7f);
-                const float d = (s - kEntre * static_cast<float>(n)) * kRapidez;
-                return std::pair<float, float>{kProfX + std::cos(a) * d, kProfY + 0.04f + std::sin(a) * d * kAspecto};
+            constexpr float kRapidez = 0.28f;
+            constexpr float kPasso = 0.025f;
+            constexpr size_t kTiros = 42;
+            struct Tiro {
+                float andou = 0.07f;
+                bool espera = false;
+            };
+            const auto onde = [&](const size_t n, const float andou) {
+                const float a = Math::Pi / 2.0f + 1.1f * std::sin(static_cast<float>(n) * 1.7f);
+                return std::pair<float, float>{kProfX + std::cos(a) * andou, kProfY + std::sin(a) * andou * kAspecto};
             };
             const auto dentro = [](const std::pair<float, float>& p) {
                 return p.first > 0.02f && p.first < 0.98f && p.second > 0.02f && p.second < 0.98f;
             };
-            // Quem nasce na vez do LIMIT com o campo cheio some ao nascer.
-            std::vector<bool> sumiu(kTiros, false);
-            for (int n = 0; n < kTiros; ++n) {
-                const float nasce = kEntre * static_cast<float>(n);
-                if (nasce < kComeca || nasce >= kAcaba) continue;
-                int noCampo = 0;
-                for (int m = 0; m < n; ++m) {
-                    if (!sumiu[static_cast<size_t>(m)] && dentro(onde(m, nasce))) ++noCampo;
+            // A luta ate 't': na vez do LIMIT, quem nasce a mais espera onde nasceu ate abrir vaga; depois dela,
+            // a fila sai aos poucos.
+            std::vector<Tiro> tiros;
+            Limit::Vazao vazao;
+            const auto contar = [&](const bool espera) {
+                int quantos = 0;
+                for (size_t n = 0; n < tiros.size(); ++n) {
+                    if (tiros[n].espera == espera && dentro(onde(n, tiros[n].andou))) ++quantos;
                 }
-                sumiu[static_cast<size_t>(n)] = Limit::Passam(noCampo, 1) == 0;
+                return quantos;
+            };
+            for (float s = 0.0f; s <= t; s += kPasso) {
+                const bool agindo = s >= kComeca && s < kAcaba;
+                for (Tiro& tiro : tiros) {
+                    if (!tiro.espera) tiro.andou += kRapidez * kPasso;
+                }
+                while (tiros.size() < kTiros && kEntre * static_cast<float>(tiros.size()) <= s) {
+                    tiros.push_back({Tiro{}.andou, agindo});
+                }
+                if (agindo) vazao.Comecar(contar(true));
+                int saem = agindo ? Limit::Passam(contar(false), contar(true)) : vazao.Andar(kPasso);
+                for (Tiro& tiro : tiros) {
+                    if (saem <= 0) break;
+                    if (!tiro.espera) continue;
+                    tiro.espera = false;
+                    --saem;
+                }
             }
-            int noCampo = 0;
-            for (int n = 0; n < kTiros; ++n) {
-                const float nasce = kEntre * static_cast<float>(n);
-                if (t < nasce) break;
-                if (sumiu[static_cast<size_t>(n)]) {
-                    if (t - nasce < 0.3f) Xis(q, Marca::Efeito, kProfX, kProfY + 0.07f, 0.02f);
-                    continue;
-                }
-                const auto p = onde(n, t);
+            for (size_t n = 0; n < tiros.size(); ++n) {
+                const auto p = onde(n, tiros[n].andou);
                 if (!dentro(p)) continue;
-                ++noCampo;
                 q.pontos.push_back({Marca::TiroDoProfessor, p.first, p.second});
+                if (tiros[n].espera) Circulo(q, Marca::Efeito, p.first, p.second, 0.02f, 8);
             }
             const bool agindo = t >= kComeca && t < kAcaba;
             if (agindo) q.rotulos.push_back({"LIMIT 16", 0.18f, 0.08f});
-            q.rotulos.push_back({std::to_string(noCampo) + " tiros", 0.82f, 0.08f});
+            q.rotulos.push_back({std::to_string(contar(false)) + " andando", 0.82f, 0.08f});
 
             q.pontos.push_back({Marca::Aluno, 0.5f + 0.25f * std::sin(Math::TwoPi * t / kCicloDaPrevia), 0.9f});
             q.legenda = t < kComeca ? "o professor enche o campo de tiros"
-                        : agindo    ? "LIMIT 16: o tiro a mais some ao nascer"
-                                    : "por 3 s, a cada 12 s";
+                        : agindo    ? "LIMIT 16: o tiro a mais espera a vez parado"
+                                    : "no fim, a fila sai aos poucos";
             return q;
         }
     }

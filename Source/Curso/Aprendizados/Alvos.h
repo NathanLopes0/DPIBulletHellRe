@@ -4,6 +4,10 @@
 
 #pragma once
 
+#include <vector>
+
+#include "../../Motor/Math.h"
+
 namespace Aprendizados::Alvos {
 
     /// O que um projetil do professor e, para os poderes do aluno (os nomes de BossProjectile).
@@ -22,4 +26,8 @@ namespace Aprendizados::Alvos {
     /// Um tiro solto: o que os poderes contam, apagam e desviam. O pedaco do cenario nao e: apagado, o
     /// chefe o repoe no quadro seguinte, e ele gastaria a vez e a cota dos poderes.
     bool Solto(const Marcas& m);
+
+    /// O indice do mais perto de 'de' entre os de 'onde', a ate 'alcance' (px); no empate, o primeiro. -1 sem
+    /// nenhum.
+    int MaisPerto(Vector2 de, const std::vector<Vector2>& onde, float alcance);
 }

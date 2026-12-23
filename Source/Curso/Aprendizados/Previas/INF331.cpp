@@ -122,7 +122,7 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, depois ? espelho.x : x, kY});
             q.legenda = t < kAbre ? "a cada 12 s, o ramo: você em dois estados"
                         : ramo    ? "o espelho anda espelhado e atira junto"
-                                  : "o acerto rejeita o seu ramo: você segue no outro";
+                                  : "o acerto rejeita o ramo: você segue no outro";
             return q;
         }
 

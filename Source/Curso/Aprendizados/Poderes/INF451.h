@@ -77,13 +77,24 @@ namespace Aprendizados {
         Recarga EmT(float t, float ultimo);
     }
 
-    // ---- O kill -9 (INF 451): o tiro mais perto recebe SIGKILL ----
+    // ---- O kill -9 (INF 451): o tiro que vai acertar primeiro recebe SIGKILL ----
     namespace Kill9 {
-        /// Armado a cada 5 s; armado, mata o tiro mais perto do aluno, a ate kAlcance (px).
-        constexpr float kEspera = 5.0f;
-        constexpr float kAlcance = 160.0f;
-        /// O alvo entre os 'tiros': o mais perto de 'aluno', a ate kAlcance. Sem nenhum, nada.
-        std::optional<std::size_t> Alvo(Vector2 aluno, const std::vector<Vector2>& tiros);
+        /// Armado kEspera (s) depois do ultimo; armado, mata o tiro que vai acertar o aluno, se ele seguir como
+        /// vai, em ate kHorizonte (s) - o que chega antes. Passar a menos de kFolga (px) dele tambem conta.
+        constexpr float kEspera = 8.0f;
+        constexpr float kHorizonte = 0.25f;
+        constexpr float kFolga = 4.0f;
+        struct Tiro {
+            Vector2 onde;
+            Vector2 velocidade;
+            float raio = 0.0f;
+        };
+        /// Em quanto tempo (s) o que esta a 'ate' do aluno, com a 'velocidade' vista por ele, chega a 'perto'
+        /// (px) dele: zero se ja esta. Sem nada, ele nao chega.
+        std::optional<float> Chega(Vector2 ate, Vector2 velocidade, float perto);
+        /// O alvo entre os 'tiros', para o aluno em 'aluno', de raio 'raio', andando a 'andando'. Sem nenhum em
+        /// kHorizonte, nada.
+        std::optional<std::size_t> Alvo(Vector2 aluno, Vector2 andando, float raio, const std::vector<Tiro>& tiros);
     }
 
     // ---- O Round Robin (INF 451): os tiros andam em rodizio ----

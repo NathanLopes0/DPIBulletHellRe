@@ -122,8 +122,8 @@ TEST_CASE("Semestre em dupla: o poder que os dois tem se reveza, e a barra do se
     // Os que mexem nos tiros todos ou no professor: juntas, as duas vezes valeriam por uma.
     const std::vector<Aprendizados::Ritmo> ritmos{
         Aprendizados::Hlt::kRitmo,           Aprendizados::Limit::kRitmo,    Aprendizados::RoundRobin::kRitmo,
-        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Semaforo::kRitmo, Aprendizados::ErroDeCompilacao::kRitmo,
-        Aprendizados::Rollback::kRitmo,      Aprendizados::Escopo::kRitmo};
+        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Semaforo::kRitmo,  Aprendizados::Rollback::kRitmo,
+        Aprendizados::Escopo::kRitmo};
     for (size_t k = 0; k < ritmos.size(); ++k) {
         const Aprendizados::Ritmo& r = ritmos[k];
         CAPTURE(k);

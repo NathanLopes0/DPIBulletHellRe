@@ -607,7 +607,7 @@ void MesaDeCartas::AtualizarEstado() {
     // A carta no cursor que fecha conexao ou combo explica o que vem, antes da confirmacao.
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
     const std::string explicacao = ExplicacaoDaCarta(carta);
-    mEstado->SetText(explicacao.empty() ? "Os aprendizados agem sozinhos na luta, de tempos em tempos." : explicacao);
+    mEstado->SetText(explicacao.empty() ? "Os aprendizados agem sozinhos, sem botão: a carta diz quando." : explicacao);
     // Na cor da etiqueta: ciano a conexao, dourado o combo.
     const Aprendizados::Caderno* caderno = Caderno();
     const bool conexao = caderno && !Aprendizados::Conexoes::Fecha(*caderno, carta.id).empty();

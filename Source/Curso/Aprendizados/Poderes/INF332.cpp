@@ -4,6 +4,8 @@
 
 #include "INF332.h"
 
+#include "../Alvos.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -22,16 +24,7 @@ namespace Aprendizados {
     bool Guloso::Gulosa(const int n) { return n >= 0 && n % kCadaQuantas == kCadaQuantas - 1; }
 
     int Guloso::Alvo(const Vector2 duvida, const std::vector<Vector2>& derrubaveis) {
-        int melhor = -1;
-        float perto = kVista * kVista;
-        for (std::size_t k = 0; k < derrubaveis.size(); ++k) {
-            const float d = (derrubaveis[k] - duvida).LengthSq();
-            if (d <= perto) {
-                perto = d;
-                melhor = static_cast<int>(k);
-            }
-        }
-        return melhor;
+        return Alvos::MaisPerto(duvida, derrubaveis, kVista);
     }
 
     Amortizada::Conta Amortizada::Passar(Conta c, const bool andando, const float dt) {

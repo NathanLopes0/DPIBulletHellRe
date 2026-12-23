@@ -1,15 +1,18 @@
 //
-// A sprint (INF 221, a Maria Lucia) valendo na luta: a cada 12 s, por 3 s, o aluno anda 1,3 vez mais
-// rapido, e cada Duvida do gatilho sai com outra ao lado. O impulso nao soma com outro: com um valendo,
-// a sprint espera, dentro da vez.
+// A sprint (INF 221, a Maria Lucia) valendo na luta: os acertos no professor enchem o backlog; cheio, por
+// 4 s, o aluno anda 1,3 vez mais rapido e cada Duvida do gatilho sai com outra ao lado. Os acertos dela
+// queimam o burndown, e quem o zera no prazo enche o proximo backlog com a metade. O impulso nao soma com
+// outro: com um valendo, a sprint espera.
 //
 
 #include "Campo.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
-#include <vector>
+#include <iterator>
 #include <unordered_set>
+#include <vector>
 
 #include "../Battle.h"
 #include "../ProjectileManager.h"
@@ -25,10 +28,11 @@ namespace {
 
     namespace S = Aprendizados::Sprint;
 
-    /// O quadro da sprint em cima do aluno: a largura e a meia altura da barra do burndown (px) e onde ela
-    /// fica.
-    constexpr float kBarra = 68.0f;
-    constexpr float kMeiaBarra = 5.0f;
+    /// O quadro da sprint em cima do aluno: a largura (px), a meia altura da barra do prazo, a altura dos
+    /// pontos do burndown e onde ele fica.
+    constexpr float kBarra = 72.0f;
+    constexpr float kMeiaBarra = 3.0f;
+    constexpr float kPonto = 6.0f;
     constexpr float kAcima = 48.0f;
 
     class Sprint final : public Poder {
@@ -40,55 +44,51 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            const float t = Agora();
-            const int vezes = S::kRitmo.Vezes(t);
-            if (vezes > mVezes) {
-                mVezes = vezes;
-                mCorrendo = false;
-            }
-            const bool naVez = S::kRitmo.Agindo(t);
-            if (mCorrendo && !naVez) {
-                mCorrendo = false;
-                mCarimbo.Bater("entregue", campo.Centro() + Vector2(0.0f, -kAcima - 18.0f), campo.Cor());
-            }
-            // Na vez, a sprint comeca quando nenhum outro impulso vale.
-            if (naVez && !mCorrendo && !mComecou && !campo.aluno.Impulsionado()) {
-                const float falta = S::kRitmo.Comeco(mVezes - 1) + S::kRitmo.duracao - t;
-                if (falta > 0.05f) {
-                    campo.aluno.Impulsionar(falta, S::kFator);
-                    mCorrendo = true;
-                    mComecou = true;
+            using Fato = S::Time::Fato;
+            const Vector2 onde = campo.Centro() + Vector2(0.0f, -kAcima - 18.0f);
+            switch (mTime.Andar(deltaTime, !campo.aluno.Impulsionado())) {
+                case Fato::Comecou:
+                    campo.aluno.Impulsionar(S::kPrazo, S::kFator);
                     campo.Tocar("toque.wav", 30);
-                }
+                    Agiu();
+                    break;
+                case Fato::Entregou:
+                    mCarimbo.Bater("entregue!", onde, kBranco);
+                    campo.Tocar("powerup.wav", 30);
+                    break;
+                case Fato::Atrasou:
+                    mCarimbo.Bater("fim do prazo", onde, campo.Cor());
+                    break;
+                case Fato::Nada:
+                    break;
             }
-            if (!naVez) mComecou = false;
-            // Outro poder trocou o impulso: a sprint acabou.
-            if (mCorrendo && campo.aluno.FatorDoImpulso() != S::kFator) mCorrendo = false;
             Dobrar(campo);
         }
 
+        void AoAcertarOProfessor(Campo& /*campo*/) override { mTime.Acertou(Relogio().naEspera); }
+        void AoSerAcertado(Campo& /*campo*/) override { mTime.Apanhou(); }
+
         void Desenhar(Campo& campo) override {
-            mRotulo->SetIsVisible(mCorrendo);
-            if (!mCorrendo) return;
-            const float t = Agora();
-            const float desde = t - S::kRitmo.Comeco(mVezes - 1);
-            const float resta = std::max(0.0f, 1.0f - desde / S::kRitmo.duracao);
+            const bool correndo = mTime.Correndo();
+            mRotulo->SetIsVisible(correndo);
+            if (!correndo) return;
             const Vector2 c = campo.Centro() + Vector2(0.0f, -kAcima);
-            mRotulo->GetOwner()->SetPosition(c + Vector2(0.0f, -kMeiaBarra - 12.0f));
-            // O burndown: a barra descendo ate o fim da sprint.
+            mRotulo->GetOwner()->SetPosition(c + Vector2(0.0f, -kMeiaBarra - kPonto - 15.0f));
             DrawLinhasComponent& l = campo.Linhas();
+            // O burndown: um quadrinho por ponto que falta entregar. Embaixo, o prazo descendo.
+            const float casa = kBarra / S::kPontos;
+            for (float k = 0.0f; k < S::kPontos; k += 1.0f) {
+                const Vector2 de = c + Vector2(-kBarra / 2.0f + casa * k, -kMeiaBarra - 3.0f - kPonto);
+                l.Preencher(de, de + Vector2(casa - 1.5f, kPonto), campo.Cor(k < mTime.pontos ? 230 : 50));
+            }
             const Vector2 canto = c + Vector2(-kBarra / 2.0f, -kMeiaBarra);
             Retangulo(l, canto, c + Vector2(kBarra / 2.0f, kMeiaBarra), campo.Cor(150));
-            l.Preencher(canto, canto + Vector2(kBarra * resta, 2.0f * kMeiaBarra), campo.Cor(210));
+            l.Preencher(canto, canto + Vector2(kBarra * mTime.resta / S::kPrazo, 2.0f * kMeiaBarra), campo.Cor(210));
             // Quem corre brilha.
             l.Clarear(campo.Centro(), 44.0f, campo.Cor(110));
         }
 
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
-            return S::kRitmo.EmT(Agora());
-        }
-
-        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &S::kRitmo; }
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override { return mTime.NaGrade(); }
 
     private:
         /// Correndo, cada Duvida nova do gatilho ganha outra ao lado, no mesmo rumo.
@@ -106,7 +106,7 @@ namespace {
             for (auto it = mVistas.begin(); it != mVistas.end();) {
                 it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
             }
-            if (!mCorrendo) return;
+            if (!mTime.Correndo()) return;
             for (PlayerProjectile* tiro : novas) {
                 const auto* corpo = tiro->GetComponent<RigidBodyComponent>();
                 Vector2 rumo = corpo ? corpo->GetVelocity() : Vector2(0.0f, -1.0f);
@@ -121,10 +121,8 @@ namespace {
 
         Carimbo mCarimbo;
         DrawTextComponent* mRotulo = nullptr;
+        S::Time mTime;
         std::unordered_set<std::uint64_t> mVistas;
-        int mVezes = 0;
-        bool mCorrendo = false;
-        bool mComecou = false;
     };
 }
 

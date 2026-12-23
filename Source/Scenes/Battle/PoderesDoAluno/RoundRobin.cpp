@@ -32,6 +32,20 @@ namespace {
     /// O anel de quem anda (px).
     constexpr float kAnel = 13.0f;
 
+    /// O arco da fatia 'grupo' do relogio em volta de 'c'.
+    void Arco(DrawLinhasComponent& l, const Vector2 c, const float raio, const int grupo, const SDL_Color cor) {
+        constexpr int kPedacos = 4;
+        const float fatia = Math::TwoPi / static_cast<float>(R::kGrupos);
+        const float comeco = fatia * static_cast<float>(grupo) - Math::Pi / 2.0f;
+        Vector2 antes = c + Vector2(std::cos(comeco), std::sin(comeco)) * raio;
+        for (int k = 1; k <= kPedacos; ++k) {
+            const float a = comeco + fatia * static_cast<float>(k) / kPedacos;
+            const Vector2 agora = c + Vector2(std::cos(a), std::sin(a)) * raio;
+            Grossa(l, antes, agora, 2.0f, cor);
+            antes = agora;
+        }
+    }
+
     class RoundRobin final : public Poder {
     public:
         explicit RoundRobin(Campo& campo) : mCarimbo(campo) {}
@@ -81,9 +95,10 @@ namespace {
             const float t = Agora();
             if (!R::kRitmo.Agindo(t)) return;
             DrawLinhasComponent& l = campo.Linhas();
-            // O grupo da vez acende: um anel em cada tiro dele.
+            // De que grupo e cada um: parado, o arco da fatia dele no relogio; na vez dele, o anel inteiro.
             for (const auto& [p, e] : mTiros) {
-                if (e.grupo == mDaVez) Circulo(l, e.posicao, kAnel, campo.Cor(190), 10);
+                if (e.grupo == mDaVez) Circulo(l, e.posicao, kAnel, campo.Cor(200), 10);
+                else Arco(l, e.posicao, kAnel, e.grupo, campo.Cor(150));
             }
             // O relogio de quatro fatias, perto do aluno, girando com o quantum.
             const Vector2 c = campo.Centro() + Vector2(kDoAlunoX, kDoAlunoY);

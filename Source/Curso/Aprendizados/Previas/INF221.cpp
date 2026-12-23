@@ -48,19 +48,24 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
             constexpr float kY = 0.86f;
             q.pontos.push_back({Marca::Aluno, 0.5f, kY});
-            constexpr float kSai = 0.8f;
-            if (t >= kSai) {
+            constexpr float kSai = 1.2f;
+            if (t < kSai) {
+                // Os acertos enchem o anel em volta dele.
+                NoCampo(q, Marca::Duvida, 0.5f, kY - 0.12f - 0.55f * std::fmod(t, 0.3f) / 0.3f);
+                Circulo(q, Marca::Apagado, 0.5f, kY, 0.08f, 12);
+                Circulo(q, Marca::Efeito, 0.5f, kY, 0.08f * Fase(t, 0.0f, kSai), 12);
+            } else {
                 const float u = Fase(t, kSai, kSai + 1.4f);
                 if (u < 1.0f) {
                     const float y = kY - 0.1f - (kY - 0.22f) * u;
                     q.pontos.push_back({Marca::Duvida, 0.5f, y});
                     Circulo(q, Marca::Efeito, 0.5f, y, 0.05f, 12);
-                    q.rotulos.push_back({"x4", 0.6f, y});
+                    q.rotulos.push_back({"x5", 0.6f, y});
                 } else {
-                    q.rotulos.push_back({"!!!!", 0.5f, 0.22f});
+                    q.rotulos.push_back({"!!!!!", 0.5f, 0.22f});
                 }
             }
-            q.legenda = t < kSai ? "a cada 10 s, a bala de prata" : "quatro Dúvidas juntas, que acertam como quatro";
+            q.legenda = t < kSai ? "dezesseis acertos carregam a bala de prata" : "cinco Dúvidas juntas, que acertam como cinco";
             return q;
         }
 
@@ -68,20 +73,25 @@ namespace Aprendizados {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
             constexpr float kY = 0.84f;
-            constexpr float kLiga = 1.0f;
+            constexpr float kLiga = 1.1f;
             const bool correndo = t >= kLiga;
-            const float x = 0.5f + 0.3f * std::sin((correndo ? 1.3f : 1.0f) * 1.6f * t);
+            const float x = 0.5f + 0.16f * std::sin((correndo ? 1.3f : 1.0f) * 1.6f * t);
             q.pontos.push_back({Marca::Aluno, x, kY});
-            const float y = kY - 0.1f - 0.6f * std::fmod(t, 0.5f) / 0.5f;
+            const float y = kY - 0.14f - 0.52f * std::fmod(t, 0.4f) / 0.4f;
             NoCampo(q, Marca::Duvida, x, y);
+            // O backlog enchendo, e depois o burndown: um quadrinho por ponto.
+            constexpr int kQuadros = 8;
+            const float u = correndo ? 1.0f - Fase(t, kLiga, kCicloDaPrevia - 0.3f) : Fase(t, 0.0f, kLiga);
+            const int cheios = static_cast<int>(std::ceil(u * static_cast<float>(kQuadros)));
+            for (int k = 0; k < kQuadros; ++k) {
+                const float de = x - 0.12f + 0.03f * static_cast<float>(k);
+                Retangulo(q, k < cheios ? Marca::Efeito : Marca::Apagado, de, kY - 0.1f, de + 0.02f, kY - 0.075f);
+            }
             if (correndo) {
                 NoCampo(q, Marca::Duvida, x + 0.04f, y);
-                const float resta = 1.0f - Fase(t, kLiga, kCicloDaPrevia);
-                Retangulo(q, Marca::Apagado, x - 0.08f, kY - 0.1f, x + 0.08f, kY - 0.08f);
-                Tracar(q, Marca::Efeito, x - 0.08f, kY - 0.09f, x - 0.08f + 0.16f * resta, kY - 0.09f);
-                q.rotulos.push_back({"sprint", x, kY - 0.15f});
+                q.rotulos.push_back({"sprint", x + 0.2f, kY - 0.09f});
             }
-            q.legenda = correndo ? "por 3 s, mais rápido, e cada Dúvida sai em dobro" : "a cada 12 s, uma sprint";
+            q.legenda = correndo ? "por 4 s, mais rápido, com Dúvidas em dobro" : "os acertos enchem o backlog da sprint";
             return q;
         }
 

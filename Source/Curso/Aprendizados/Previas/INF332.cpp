@@ -25,6 +25,7 @@ namespace Aprendizados {
             constexpr float kPrimeira = 0.9f;
             constexpr float kSegunda = 1.7f;
             constexpr float kAbre = 0.16f;
+            constexpr float kNoTopo = kSai + (kY - 0.06f) / kSobe;   // quando os ramos chegam ao alto do campo
             const auto altura = [&](const float s) { return kY - 0.06f - kSobe * (s - kSai); };
             if (t >= kSai && t < kPrimeira) NoCampo(q, Marca::Duvida, kX, altura(t));
             if (t >= kPrimeira) {
@@ -40,8 +41,9 @@ namespace Aprendizados {
                         continue;
                     }
                     for (const float lado2 : {-1.0f, 1.0f}) {
-                        const float x2 = x1 + lado2 * kAbre * 0.6f * (t - kSegunda);
-                        Tracar(q, Marca::Efeito, x1, altura(kSegunda), x2, altura(t));
+                        const float ramo = std::min(t, kNoTopo);
+                        const float x2 = x1 + lado2 * kAbre * 0.6f * (ramo - kSegunda);
+                        Tracar(q, Marca::Efeito, x1, altura(kSegunda), x2, altura(ramo));
                         NoCampo(q, Marca::Duvida, x2, altura(t));
                     }
                 }
@@ -79,7 +81,7 @@ namespace Aprendizados {
                 const float y = y0 + (alvos[perna][1] - y0) * u;
                 if (u < 1.0f || perna < 3) {
                     NoCampo(q, Marca::Duvida, x, y);
-                    Tracejado(q, Marca::Efeito, x, y, alvos[perna][0], alvos[perna][1], 0.015f);
+                    RetaTracejada(q, Marca::Efeito, x, y, alvos[perna][0], alvos[perna][1], 0.015f);
                     q.rotulos.push_back({"min", x + 0.09f, y});
                 }
             }

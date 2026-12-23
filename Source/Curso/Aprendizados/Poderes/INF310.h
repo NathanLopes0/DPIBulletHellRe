@@ -85,29 +85,24 @@ namespace Aprendizados {
         Recarga EmT(float t, float ultimo);
     }
 
-    // ---- A condicao de corrida (INF 310): os tiros correm para o mesmo lugar e se destroem ----
+    // ---- A condicao de corrida (INF 310): dois tiros no mesmo lugar, na mesma hora, se destroem ----
     namespace CondicaoDeCorrida {
-        /// A cada 6 s; a vez e a corrida.
-        constexpr Ritmo kRitmo{3.0f, 6.0f, 0.6f};
-        /// Os ate kQuantos tiros mais perto do aluno, a ate kAlcance (px), correm em pares.
-        constexpr int kQuantos = 4;
-        constexpr float kAlcance = 120.0f;
-        /// Cada um corre para o meio do par a esta rapidez (px/s); a menos de kEncontro (px) do meio, os
-        /// dois se destroem.
-        constexpr float kRapidez = 420.0f;
-        constexpr float kEncontro = 6.0f;
-        /// Os que correm, pelos indices em 'tiros': os de ate kAlcance de 'aluno', do mais perto ao mais
-        /// longe, ate kQuantos.
-        std::vector<std::size_t> Correm(Vector2 aluno, const std::vector<Vector2>& tiros);
-        /// Os pares entre 'tiros' (os que correm), pelos indices: a combinacao de menor soma das
-        /// distancias. Com quatro, dois pares; com dois ou tres, um (os dois mais perto entre si); com
-        /// menos, nenhum.
-        std::vector<std::pair<std::size_t, std::size_t>> Pares(const std::vector<Vector2>& tiros);
-        /// Onde esta, 'dt' s depois, quem corre de 'de' para 'meio': kRapidez * dt mais perto, sem passar.
-        Vector2 Correr(Vector2 de, Vector2 meio, float dt);
-        /// Se quem corre de 'de' a 'ate' passa a menos de 'raio' de 'aluno': o par que se encontraria em
-        /// cima dele nao larga.
-        bool Cruza(Vector2 de, Vector2 ate, Vector2 aluno, float raio);
+        /// Os tiros que se cruzam a ate kAlcance (px) do aluno, com pelo menos kAngulo (graus) entre os rumos,
+        /// se destroem quando se encostam (com kFolga px a mais). Um par a cada kEspera (s).
+        constexpr float kAlcance = 200.0f;
+        constexpr float kAngulo = 25.0f;
+        constexpr float kFolga = 4.0f;
+        constexpr float kEspera = 0.4f;
+        struct Tiro {
+            Vector2 onde;
+            Vector2 velocidade;
+            float raio = 0.0f;
+        };
+        /// Se 'a' e 'b' chegam juntos ao mesmo lugar: os que se afastam - os pedacos de um que acabou de se
+        /// abrir - nao se cruzam, nem os que andam lado a lado.
+        bool Cruzam(const Tiro& a, const Tiro& b);
+        /// O par que se cruza mais perto do 'aluno', pelos indices em 'tiros'. Sem nenhum, nada.
+        std::optional<std::pair<std::size_t, std::size_t>> Par(Vector2 aluno, const std::vector<Tiro>& tiros);
     }
 
     // ---- O semaforo (INF 310): P(s) fecha a porta da secao critica ----

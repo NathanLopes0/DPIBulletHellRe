@@ -10,7 +10,28 @@
 
 namespace Aprendizados {
 
-    bool Regressao::Mira(const int n) { return n >= 0 && n % kCadaQuantas == kCadaQuantas - 1; }
+    bool Regressao::Modelo::Acertou() {
+        erros = 0;
+        if (cadaQuantas <= 1) return false;
+        if (++acertos < kEpoca) return false;
+        acertos = 0;
+        --cadaQuantas;
+        return true;
+    }
+
+    bool Regressao::Modelo::Errou() {
+        if (++erros < kErros) return false;
+        const bool perdeu = cadaQuantas < kDe || acertos > 0;
+        *this = {};
+        return perdeu;
+    }
+
+    bool Regressao::Modelo::Mira(const int n) const { return n >= 0 && n % cadaQuantas == cadaQuantas - 1; }
+
+    float Regressao::Modelo::Aprendeu() const {
+        const int epocas = kDe - cadaQuantas;
+        return static_cast<float>(epocas * kEpoca + acertos) / static_cast<float>((kDe - 1) * kEpoca);
+    }
 
     std::optional<Regressao::Reta> Regressao::Ajustar(const std::vector<std::pair<float, Vector2>>& pontos,
                                                       const float agora) {
@@ -137,9 +158,49 @@ namespace Aprendizados {
         return v;
     }
 
+    float Pca::Explicada(const std::vector<Vector2>& passos, const Vector2 eixo) {
+        float toda = 0.0f;
+        float nele = 0.0f;
+        for (const Vector2& p : passos) {
+            const float parte = Vector2::Dot(p, eixo);
+            toda += p.LengthSq();
+            nele += parte * parte;
+        }
+        return toda > 1.0e-6f ? nele / toda : 0.0f;
+    }
+
     Vector2 Pca::Ganho(const Vector2 passo, const Vector2 eixo) {
         return eixo * (Vector2::Dot(passo, eixo) * (kFator - 1.0f));
     }
+
+    bool Pca::Nuvem::Andar(const Vector2 passo, const float dt) {
+        if (passo.LengthSq() <= 1.0e-4f) {
+            mParado += dt;
+            if (mParado >= kParado - 1.0e-4f) Esquecer();
+            return false;
+        }
+        mParado = 0.0f;
+        mPassos.emplace_back(dt, passo);
+        mAndando += dt;
+        // Sai o mais velho enquanto os outros ainda enchem a janela.
+        while (mPassos.size() > 1 && mAndando - mPassos.front().first >= kJanela) {
+            mAndando -= mPassos.front().first;
+            mPassos.pop_front();
+        }
+        if (Cheia() < 1.0f) return false;
+        std::vector<Vector2> passos;
+        passos.reserve(mPassos.size());
+        for (const auto& [tempo, p] : mPassos) passos.push_back(p);
+        const std::optional<Vector2> eixo = Componente(passos);
+        const bool tinha = mEixo.has_value();
+        const bool vale = eixo && Explicada(passos, *eixo) >= (tinha ? kPerde : kAcha);
+        mEixo = vale ? eixo : std::nullopt;
+        return vale && !tinha;
+    }
+
+    void Pca::Nuvem::Esquecer() { *this = Nuvem{}; }
+
+    float Pca::Nuvem::Cheia() const { return std::min(1.0f, (mAndando + 1.0e-4f) / kJanela); }
 
     int Histograma::Coluna(const float x, const float esquerda, const float direita) {
         const float largura = direita - esquerda;

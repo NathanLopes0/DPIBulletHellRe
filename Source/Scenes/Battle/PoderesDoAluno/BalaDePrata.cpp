@@ -1,7 +1,7 @@
 //
-// A bala de prata (INF 221, a Maria Lucia) valendo na luta: a cada 10 s, sai do aluno a bala de prata,
-// mirada no professor - quatro Duvidas juntas, uma em cima da outra, que voam como uma so e acertam como
-// quatro.
+// A bala de prata (INF 221, a Maria Lucia) valendo na luta: dezesseis acertos no professor a carregam, e
+// ela sai do aluno, mirada nele - cinco Duvidas juntas, uma em cima da outra, que voam como uma so e
+// acertam como cinco. Levar um tiro tira metade da carga.
 //
 
 #include "Campo.h"
@@ -40,11 +40,14 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            const int vezes = B::kRitmo.Vezes(Agora());
-            if (vezes <= mVezes) return;
-            mVezes = vezes;
-            Atirar(campo);
+            if (mCarga.Sair()) Atirar(campo);
         }
+
+        void AoAcertarOProfessor(Campo& /*campo*/) override { mCarga.Acertou(); }
+        void AoSerAcertado(Campo& /*campo*/) override { mCarga.Apanhou(); }
+
+        /// Agir agora (a compilacao, S12): ela sai ja, e a carga fica como estava.
+        void AgirAgora(Campo& campo) override { Atirar(campo); }
 
         void Desenhar(Campo& campo) override {
             if (mDuvidas.empty()) return;
@@ -68,10 +71,8 @@ namespace {
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
-            return B::kRitmo.EmT(Agora());
+            return {!mDuvidas.empty(), mDuvidas.empty() ? mCarga.Fracao() : 1.0f};
         }
-
-        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &B::kRitmo; }
 
     private:
         void Atirar(Campo& campo) {
@@ -87,13 +88,14 @@ namespace {
                 duvida->SetScale(duvida->GetScale() * B::kEscala);
                 mDuvidas.push_back(duvida->Id());
             }
+            Agiu();
             mCarimbo.Bater("no silver bullet?", de + Vector2(0.0f, -56.0f), kPrata);
             campo.Tocar("toque.wav", 50);
         }
 
         Carimbo mCarimbo;
         std::vector<std::uint64_t> mDuvidas;
-        int mVezes = 0;
+        B::Carga mCarga;
     };
 }
 

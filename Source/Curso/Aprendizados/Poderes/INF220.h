@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <vector>
 
@@ -31,18 +32,32 @@ namespace Aprendizados {
         constexpr float kVidaDaColuna = 0.45f;
     }
 
-    // ---- O indice (INF 220): CREATE INDEX, e o aluno anda mais rapido ----
+    // ---- O indice (INF 220): por onde o aluno passou entra nele, e voltar la e rapido ----
     namespace Indice {
-        /// A cada 10 s, por 3 s.
-        constexpr Ritmo kRitmo{6.0f, 10.0f, 3.0f};
-        /// Quantas vezes a velocidade de sempre.
+        /// O campo vira kColunas colunas. A que o aluno deixa leva kIndexar (s) para entrar no indice; voltar a
+        /// uma indexada da o impulso - kFator vezes a velocidade de sempre, por kImpulso (s) - e gasta a entrada.
+        constexpr int kColunas = 8;
+        constexpr float kIndexar = 3.5f;
         constexpr float kFator = 1.5f;
-        /// As folhas da arvore B+ do indice, sob os pes do aluno: uma a cada tanto (px), presas no
-        /// campo, e as que se veem de cada lado dele.
-        constexpr float kEntreFolhas = 44.0f;
-        constexpr int kFolhasDeCadaLado = 3;
-        /// Onde fica a folha mais perto de 'x', a esquerda dela (px): as folhas nao andam com o aluno.
-        float Folha(float x);
+        constexpr float kImpulso = 0.5f;
+        /// A coluna de 'x' no campo de 'esquerda' a 'direita' (0 a kColunas - 1).
+        int Coluna(float x, float esquerda, float direita);
+        /// As entradas, uma por coluna.
+        class Tabela {
+        public:
+            Tabela() { mFalta.fill(kFora); }
+            /// Mais 'dt' s, com o aluno na 'coluna'. Devolve se ele acabou de entrar numa indexada.
+            bool Andar(int coluna, float dt);
+            /// Quanto da entrada da 'coluna' ja esta gravado: 1, pronta; 0, fora do indice.
+            [[nodiscard]] float Gravada(int coluna) const;
+            [[nodiscard]] int Prontas() const;
+
+        private:
+            static constexpr float kFora = -1.0f;
+            /// Quanto falta (s) para a entrada de cada uma; zero, pronta.
+            std::array<float, kColunas> mFalta{};
+            int mOnde = -1;
+        };
     }
 
     // ---- O ROLLBACK (INF 220): a transacao em volta do aluno; se a nota cair, ela volta ----
@@ -77,9 +92,19 @@ namespace Aprendizados {
         /// A cada 12 s, por 3 s.
         constexpr Ritmo kRitmo{9.0f, 12.0f, 3.0f};
         constexpr int kLimite = 16;
-        /// Quantos dos 'nascendo' tiros novos passam, com 'jaNoCampo' no campo: ate o limite.
-        int Passam(int jaNoCampo, int nascendo);
-        /// O X do que nasceu a mais fica este tempo (s).
-        constexpr float kVidaDoX = 0.35f;
+        /// Quantos dos 'naFila' tiros - os que esperam e os que nascem - saem, com 'andando' no campo: ate o
+        /// limite. Os outros esperam parados onde nasceram.
+        int Passam(int andando, int naFila);
+        /// No fim da vez, a fila que sobrou sai aos poucos: toda em ate kEscoa (s) - antes da proxima vez -, com o
+        /// mesmo tempo entre um e outro, e nunca mais que kSaida (s).
+        constexpr float kEscoa = 8.0f;
+        constexpr float kSaida = 0.2f;
+        struct Vazao {
+            float entre = kSaida;
+            float resto = 0.0f;
+            void Comecar(int naFila);
+            /// Quantos saem nestes 'dt' s.
+            int Andar(float dt);
+        };
     }
 }

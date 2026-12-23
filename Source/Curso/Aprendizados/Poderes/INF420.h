@@ -18,7 +18,11 @@ namespace Aprendizados {
         /// A cada 12 s, por 6 s; a primeira vez cedo, para o aluno ver o que escolheu.
         constexpr Ritmo kRitmo{3.0f, 12.0f, 6.0f};
         constexpr int kQuantos = 2;
-        /// Cada um mira no professor e lanca uma Duvida a cada 0,4 s.
+        /// Cada um tem um objetivo: o da esquerda ataca o professor; o da direita defende, e derruba o que da para
+        /// derrubar, o mais perto do aluno, a ate kVigia (px). Sem nada para derrubar, ataca tambem.
+        constexpr int kDefensor = 1;
+        constexpr float kVigia = 460.0f;
+        /// Cada um lanca uma Duvida a cada 0,4 s.
         constexpr float kEntreTiros = 0.4f;
         /// Dos lados do aluno (px).
         constexpr float kAoLado = 56.0f;
