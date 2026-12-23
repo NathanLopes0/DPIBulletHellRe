@@ -973,7 +973,17 @@ nada muda.
 
 No que é do jogo de sempre entraram: o bolso como dado (`PontoExtra::Bolso`, com o padrão de
 sempre), o alcance da onda (a de sempre é a de tela toda) e os avisos de estrela pega e gasta. A
-linha de base tradicional tem de seguir idêntica.
+linha de base tradicional seguiu idêntica nas 84 batalhas.
+
+**A linha de base do semestre foi regravada** em 23/12/2026, com a autorização do Nathan, e foi de
+30 para 40 lutas: entraram as provas 7 e 8, a luta do *overflow*, uma com dois combos e as duplas
+das provas 6 e 8. Das 25 que já existiam, as três primeiras provas sem poderes, nas duas sementes,
+saíram idênticas, quadro a quadro. As outras 19 mudaram por três razões: o sexto poder de cada
+matéria, que dá outras cartas ao caderno do piloto; as matérias, que da quarta prova em diante
+quase sempre são outras; e a dificuldade delas (o agravante menor na quarta, e o aperto da quinta
+à oitava). Com o sorteio novo, os quatro combos de antes têm outras sementes, e a `c7_e4` passou a
+ser a do *overflow*. O `segue`, que não desvia, sozinho zera da quinta prova em diante, com e sem
+poderes.
 
 **O recorde de semestre recomeça**: o `semestre.json` foi à sequência 4 (S9).
 
