@@ -1,4 +1,4 @@
-ETAPA 6 materia=INF429 nivel=dificil agravante=3 aprendizados=-
+ETAPA 6 materia=INF429 nivel=dificil agravante=3 fasesExtras=2 aprendizados=-
 q00060 nota=40.0000 sofridos=0
 q00120 nota=40.9520 sofridos=0
 q00180 nota=44.2840 sofridos=0

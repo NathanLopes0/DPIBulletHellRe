@@ -1,4 +1,4 @@
-ETAPA 5 materia=INF425 nivel=dificil agravante=2 aprendizados=arvore,guloso,301,return,compilacao
+ETAPA 5 materia=INF425 nivel=dificil agravante=2 fasesExtras=2 aprendizados=arvore,guloso,301,return,compilacao
 q00060 nota=40.9520 sofridos=0
 q00120 nota=43.3320 sofridos=0
 q00180 nota=46.6640 sofridos=0
@@ -61,4 +61,9 @@ q03540 nota=25.8329 sofridos=30
 q03600 nota=29.1649 sofridos=30
 q03660 nota=25.8622 sofridos=31
 q03720 nota=22.5596 sofridos=32
-FIM nota=24.4636 acertos_sofridos=32 acertos_dados=336 aprovado=0
+q03780 nota=25.8916 sofridos=32
+q03840 nota=23.3822 sofridos=33
+q03900 nota=21.5076 sofridos=34
+q03960 nota=12.5222 sofridos=36
+q04020 nota=9.5369 sofridos=37
+FIM nota=0.0000 acertos_sofridos=39 acertos_dados=370 aprovado=0

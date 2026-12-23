@@ -18,10 +18,11 @@ mais forte.
 
 - As **três primeiras** são a prova de sempre, sorteadas entre as mais fáceis da
   linha de base: a primeira no Normal, a segunda e a terceira já no Difícil.
-- As **três últimas** sobem rápido: matérias mais difíceis, todas no Difícil, e,
-  por cima da prova de sempre, **agravantes** — mecânicas a mais, ligadas ao
-  tema da matéria, que enchem a tela de tiros (muitos, e lentos, como num
-  *touhou*) e apertam o espaço do aluno.
+- As **três últimas** sobem rápido: matérias mais difíceis, todas no Difícil.
+- Da terceira em diante, por cima da prova de sempre, vêm os extras:
+  **agravantes** — mecânicas a mais, ligadas ao tema da matéria, que enchem a
+  tela de tiros (muitos, e lentos, como num *touhou*) e apertam o espaço do
+  aluno — e **fases extras** do professor.
 - Depois de cada matéria aprovada o aluno **escolhe um aprendizado** entre os
   três dela: um de tiro, um de defesa e um de campo. Todos são **passivos**:
   agem sozinhos, de X em X segundos, a cada tantas Dúvidas ou quando algo
@@ -60,7 +61,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 |---|---|---|
 | D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60. **Proposta**: para a dupla abrir, basta um dos dois |
 | D2 | Quantas matérias | **Seis**: três de aquecimento e três que sobem rápido |
-| D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil, e sem agravante por enquanto (seção 4.5). Para serem sempre as mesmas, basta deixar três no grupo |
+| D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil; só a terceira tem extras (D4). Para serem sempre as mesmas, basta deixar três no grupo |
 | D4 | As três últimas, e os extras | **Decidido** (22/12/2026): uma de cada grupo — médias, difíceis e as optativas —, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 2, 2 e 3) e fases extras (1, 1, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
 | D5 | Reprovar | **Proposta**: reprovar uma matéria encerra o semestre. A repescagem de cada prova (a fase final, entre 40 e 60) continua sendo a segunda chance |
 | D6 | A nota de cada matéria | **Proposta**: começa em 40, como sempre. A alternativa — a nota passar de uma prova para a outra, como vida — fica para depois da medição |
@@ -716,9 +717,7 @@ de design e a medição de equilíbrio (poderes e agravantes) no próximo marco.
 do Nathan, no estado deste passo: as 26 lutas, com 19 diferenças da gravada de
 antes (a do passo 7), que são as dos passos 11 a 13 e as quatro dos combos, que
 não tinham gravada. É a gravação que as seções 4.1 a 4.3 deixavam esperando. A
-tabela dela sai com `linha-de-base-semestre.sh --tabela`, e uma mudança de
-balanceamento depois desta pede outra autorização. O `SEMESTRE_ESTRITO` segue
-`nao` no CI até a sequência nova das provas ficar pronta.
+sequência nova das provas pediu outra, que é a de agora (4.6).
 
 **Os limites conhecidos**: o ranking de semestres só abre da tela do fim do
 semestre (o do menu segue com as quatro listas do curso); o semestre largado
@@ -735,14 +734,15 @@ da terceira em diante. Feita aos poucos:
 - **Os projéteis extras** (issue #9, feito): da terceira prova em diante, os
   agravantes nos níveis 1, 2, 2 e 3 (D4). As quatro fáceis que podem ser a
   terceira ganharam o delas (5.4).
-- **As fases extras** (#10 a #12): o professor ganha uma fase a mais nas provas 3
-  e 4, e duas nas provas 5 e 6. Quantidades aprovadas pelo Nathan em 22/12/2026.
-  O suporte (#10) está feito: a etapa diz quantas (`"fasesExtras"`), a fase mora
-  em `Assets/Attacks/<professor>/fases-semestre.json` e entra entre a terceira e a
+- **As fases extras** (#10 a #12, feito): o professor ganha uma fase a mais nas
+  provas 3 e 4, e duas nas provas 5 e 6. Quantidades aprovadas pelo Nathan em
+  22/12/2026. A etapa diz quantas (`"fasesExtras"`), a fase mora em
+  `Assets/Attacks/<professor>/fases-semestre.json` e entra entre a terceira e a
   decisão (`Source/Attacks/FasesExtras.h`; o formato está em
   `arquivos-de-dados.md`). Fora do semestre ninguém lê o arquivo. As fases estão
   na 5.5.
-- **A medição** (#13): na 7.7, com o que ela mudou nas fases extras.
+- **A medição** (#13, feito): na 7.7, com o que ela mudou nas fases extras. A
+  linha de base do semestre foi regravada depois dela e da dupla (4.6).
 
 ### 4.6 Depois do passo 15
 
@@ -766,9 +766,17 @@ Os dois pilotos juntos passam onde um sozinho reprova, como nas optativas do jog
 de sempre (INF 429 no Difícil: 0,0 sozinho e 70,2 em dupla). Não é garantia: no
 semestre inteiro da semente 1, a dupla zerou na etapa 3 (INF 321).
 
-**O que espera o Nathan**: as duas propostas (D1 e D12) e a gravação das quatro
-lutas em dupla (`d1_e2`, `d7_e3`, `d1_e5` e `d7_e6`), que saem como *sem gravada*
-até a próxima vez que a linha de base do semestre for regravada.
+**A linha de base do semestre foi regravada** outra vez em 22/12/2026, com a
+autorização do Nathan: 24 das 26 lutas de um aluno mudaram desde a do passo 14
+(só a primeira prova de cada semente segue igual), pela nova sequência (4.5) e
+pelo que a medição mudou nas fases extras (7.7); e entraram as quatro em dupla
+(`d1_e2`, `d7_e3`, `d1_e5` e `d7_e6`), que não tinham gravada. Os poderes
+redesenhados (#16) e a dupla (#17) não mudaram nenhuma das 26. A tabela sai com
+`linha-de-base-semestre.sh --tabela`. Daqui em diante uma luta diferente da
+gravada reprova no CI (`SEMESTRE_ESTRITO: sim`), e uma mudança de balanceamento
+pede outra autorização.
+
+**O que espera o Nathan**: as duas propostas (D1 e D12).
 
 **O que falta**: as outras conexões do documento de design e a medição de
 equilíbrio dos poderes — em dupla, com dois cadernos no mesmo campo, inclusive.
