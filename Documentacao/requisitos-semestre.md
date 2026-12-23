@@ -72,7 +72,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
-| D14 | Quantos poderes por matéria | **Decidido**: **cinco** por matéria, e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre: o mesmo semestre, as mesmas cartas. **Proposta**: os cinco são um de cada classe — tiro, defesa, campo e movimento — e um quinto de qualquer uma |
+| D14 | Quantos poderes por matéria | **Decidido**: **cinco** por matéria, e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os cinco são um de cada classe — tiro, defesa, campo e movimento — e um quinto de qualquer uma |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro combos e os números fecharam no passo 9 (S12) |
 
 ## 3. Os sistemas
@@ -2075,7 +2075,8 @@ O que elas dizem:
   contra 352 sem nada. **Ainda não está investigado** se é o piloto `segue` —
   que casa o x com o do professor e, mais rápido, pode perder a mira — ou um
   defeito dos poderes; é o primeiro a ver no passo seguinte, antes dos
-  agravantes.
+  agravantes. (Visto na revisão do equilíbrio, 7.8: na `transition`, era a regra,
+  que fazia de todo toque para o lado um impulso.)
 - **O combo da classe ajuda em três das quatro *builds***: a compilação (+36,9 →
   +45,1), o *cache* (+5,2 → +17,6) e a interrupção (+34,9 → +41,9). **A
   redundância, aqui, piora** (+34,7 → +21,2; 99 → 106 acertos sofridos), ao
@@ -2264,3 +2265,95 @@ Antes e depois, nas três provas, nas sementes 1 a 16:
   para as bases que perseguem, e a nota de quem não tem poder caía de 62 a 29. Com os
   nichos mais largos (24% a 16% da largura) e as zonas paradas na fase da evolução, ela
   cai a 40.
+
+**Leva 6: os doze poderes que agiam pelo relógio, ou que repetiam outro** (as regras
+estão na 5.2). O que cada um passou a pedir de quem joga, e a nota e os acertos sofridos
+dele sozinho na prova 6, nas sementes 1 a 16, no jogo de antes da revisão e no do fim
+dela:
+
+| Poder | O que ele passou a pedir | Antes | Depois |
+|---|---|---|---|
+| — (sem nada) | — | 49,4 · 17,1 | 42,1 · 19,6 |
+| *sprint* | acertar doze vezes sem levar tiro, e mais doze dentro dela | 59,6 · 17,3 | 66,4 · 19,3 |
+| índice | voltar pelo caminho que já fez | 38,1 · 19,4 | 34,8 · 20,7 |
+| regressão | acertar: a cada cinco acertos, mais Dúvidas miram | 64,9 · 18,3 | 61,2 · 21,1 |
+| ponteiro | escolher o alvo: o professor, ou a lista dos derrubáveis | 63,1 · 19,2 | 62,1 · 20,0 |
+| agentes | ficar perto do que falta derrubar: um deles cuida disso | 65,8 · 18,9 | 71,3 · 17,8 |
+| bala de prata | acertar para carregar, sem levar tiro | 45,4 · 19,1 | 58,0 · 19,4 |
+| PCA | manter um eixo | 48,8 · 17,9 | 47,8 · 20,2 |
+| condição de corrida | ficar onde os tiros se cruzam | 50,0 · 16,6 | 48,2 · 17,8 |
+| `kill -9` | nada: ele guarda a vez para o tiro que vai acertar | 48,2 · 18,9 | 49,5 · 17,7 |
+| `LIMIT` | aproveitar a folga, porque os que passam do limite saem depois | 68,7 · 11,5 | 61,3 · 17,0 |
+| erro de compilação | derrubar e acertar: o terceiro erro trava o professor | 58,5 · 18,9 | 65,1 · 19,4 |
+| *round robin* | nada: só o desenho mudou | 46,5 · 18,2 | 44,0 · 18,8 |
+
+- **Uma linha destas tem uns 5 pontos de erro.** A de cima mostra quanto: sem poder
+  nenhum, são 7 pontos a menos nestas 16 sementes, e nenhum em 48 (43,5 antes e 44,0
+  depois).
+- **O `LIMIT` deixou de ser um Kanban de três segundos**: ele apagava uns 6.600 tiros por
+  luta, tudo o que nascia na vez dele. Agora os que passam do limite esperam, e saem
+  depois, com vazão: ele adia a prova, em vez de tirá-la.
+- **Três são de quem joga**: o índice, a PCA e o ponteiro no derrubável pedem uma escolha
+  (a coluna, o eixo, o que derrubar) que o piloto não faz. A medida deles diz que não
+  estragam a luta, e não quanto valem na mão de uma pessoa.
+- **O *round robin* só mudou de desenho**: o arco de cada tiro parado diz de que grupo ele
+  é, e o relógio, de quem é a vez.
+- **O cenário saiu da conta dos poderes**: a hélice e o glóbulo da Sabrina, o disco e o
+  caixeiro do Arroyo são repostos a cada quadro, e os poderes de campo os apagavam sem
+  parar (64 mil "tiros" numa luta da INF 491), gastando a vez neles. Agora só agem no que é
+  tiro solto.
+
+**O que a conta de todos os poderes achou.** No fim, cada um dos 65 foi medido sozinho na
+prova 6. Daí saíram quatro correções:
+
+- **A pilha** era a mais forte sozinha: em 48 sementes, 32,6 ± 3,9 pontos a mais que sem
+  poder nenhum, contra o teto de 25. Ela não tem espera: enchia, devolvia tudo em 1 s e
+  voltava a encher. Com um `pop` a cada 0,5 s (era 0,12), são 4 s devolvendo, e cada bloco
+  se vê sair do topo: 24,2 ± 3,1.
+- **A `transition`** atrapalhava: qualquer toque para o lado virava impulso, e acertar a
+  mira ficava mais difícil com ela (12,0 ± 2,7 pontos a menos). É o que a 7.6 tinha deixado
+  para investigar. Agora só vira quem vinha correndo há 0,25 s, e o que ela custa ao piloto
+  cabe no erro da medida (3,5 ± 2,8).
+- **O `HLT` com a interrupção não soltava os tiros**: eles ficavam parados até os 20 s de
+  vida, umas 300 vezes por luta. Vinha do passo 9: o combo age no meio do quadro, e o `HLT`
+  esquecia a velocidade que tinha guardado (S12). Toda medida da build de campo até aqui
+  tinha esse defeito.
+- **O piloto `esquiva` se enganava duas vezes** (`build-e-testes.md`): fugindo para cima, às
+  vezes ficava preso atrás do professor, atirando para fora; e contava com um impulso para
+  além da hora de ele acabar. As tabelas das levas 1 a 5 são de antes dessas correções; a
+  desta leva e as de baixo foram medidas depois delas, também no jogo de antes da revisão.
+
+**O fim da revisão.** As mesmas builds, nas mesmas 16 sementes, antes e depois:
+
+| Build | Prova 4 | Prova 5 | Prova 6 |
+|---|---|---|---|
+| sem poderes | 87,7 · 11,9 → 84,6 · 13,1 | 73,8 · 15,6 → 72,3 · 14,9 | 49,4 · 17,1 → 42,1 · 19,6 |
+| movimento | 90,8 · 9,0 → 89,7 · 9,9 | 81,2 · 9,6 → 80,8 · 9,9 | 71,5 · 10,6 → 65,6 · 12,7 |
+| híbrida | 91,2 · 10,8 → 90,5 · 12,2 | 82,7 · 12,2 → 84,8 · 11,6 | 80,0 · 17,2 → 81,1 · 16,5 |
+| tiro | 95,4 · 9,9 → 93,6 · 11,7 | 86,4 · 10,7 → 88,7 · 13,1 | 82,4 · 16,4 → 82,9 · 16,6 |
+| só defesa | 99,1 · 1,5 → 95,4 · 3,2 | 98,6 · 0,6 → 90,4 · 4,9 | 97,3 · 0,5 → 76,4 · 6,9 |
+| defesa | 99,6 · 1,0 → 94,0 · 3,4 | 100 · 0,0 → 90,2 · 5,2 | 99,1 · 0,0 → 86,3 · 4,1 |
+| campo | 97,2 · 5,1 → 97,2 · 6,4 | 89,7 · 6,2 → 89,5 · 7,1 | 100 · 2,6 → 84,4 · 8,6 |
+
+O que se pretendia, e o que deu:
+
+| Meta | Deu |
+|---|---|
+| Com build, a prova 6 entre 65 e 88 | cumprida: de 65,6 (movimento) a 86,3 (defesa) |
+| Nenhuma build passa pela prova 6 sem levar tiro | cumprida: em nenhuma das 96 lutas; a de defesa, a que menos leva, leva 4,1 (era 0,0) |
+| Nenhum poder sozinho com mais de 25 pontos na prova 6 | no limite: os quatro mais fortes (*swap*, agentes, árvore e *snapshot*) ficam entre 25,2 e 26,4 em 48 sementes, com uns 3 de erro |
+| Sob pressão em mais de metade do tempo | cumprida na média de todas (a menor, 0,61, é a da build de campo); em 5 das 336 lutas, todas dela, ficou abaixo |
+| Nenhum poder com mais de 60% dos tiros apagados pela build | cumprida na de campo (o `DISTINCT`, 40% de uns 1.400 por luta); na de defesa, não: as n-rainhas são 88%, de 360 |
+| Quem procura conexão fecha uma em mais de 40% dos semestres | cumprida: 71% (S13) |
+| Sem poderes, a prova 6 perto de 50 | não: 44, como antes da revisão (em 48 sementes) |
+| Sem poderes, a prova 4 perto de 78 | não: 85 (era 88) |
+
+- **A prova 4 continua fácil para quem só desvia bem.** O `esquiva` lê a zona no instante em
+  que ela aparece e nunca se perde; ela custa posição, e posição ele tem de sobra. Apertar
+  mais as zonas com base nele seria adivinhar: o tamanho e o aviso delas ficam para quando
+  alguém jogar.
+- **Os de movimento valem pouco para o piloto**: ele já desvia de quase tudo com a rapidez de
+  sempre, e não escolhe caminho por causa deles. A build de movimento fica na borda da faixa;
+  quanto ela vale na mão de uma pessoa, a simulação não diz.
+- **A dupla não foi medida**: dois cadernos no mesmo campo só passaram pelas quatro lutas da
+  linha de base.
