@@ -179,10 +179,11 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   novo: o tiro falso (`BossProjectile::DefinirFalso`), que não acerta nem raspa
   o aluno, e que o piloto não desvia (o da alucinação). O pedaço de uma coisa
   que o chefe repõe a cada quadro (`BossProjectile::DefinirCenario`: a `<div>`
-  do Lucas, a barra e a cobrinha do Ferreira, o sítio da Sabrina) machuca, mas
-  não é tiro solto: os poderes não o contam nem o apagam, e só os que fogem do
-  perigo o veem (`Campo::Perigos`, `Aprendizados/Alvos.h`). Fora do semestre nada
-  muda: as batalhas da linha de base ficam idênticas.
+  do Lucas, a barra e a cobrinha do Ferreira, o sítio, a hélice e o glóbulo da
+  Sabrina, o disco e o caixeiro do Arroyo) machuca, mas não é tiro solto: os
+  poderes e os agravantes não o contam nem o apagam, e só os que fogem do perigo o
+  veem (`Campo::Perigos`, `Aprendizados/Alvos.h`). Fora do semestre nada muda: as
+  batalhas da linha de base ficam idênticas.
 - Os efeitos são de traço, ponto e texto (V9), numa camada de linhas embaixo dos
   tiros e do aluno; os agentes são a figura dos agentes do Júlio (a folha dos
   *tokens*, a mesma do poder dele de orientador).
@@ -207,7 +208,7 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
   passo, o que ele faz e, em azul claro, a conta dele (`Descricao::conta`: de
   quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Os
-  aprendizados agem sozinhos na luta, de tempos em tempos." O manche escolhe e o
+  aprendizados agem sozinhos, sem botão: a carta diz quando." O manche escolhe e o
   Botão 1 aprende.
 - As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
   sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
@@ -917,11 +918,14 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
-- **agentes** (tiro). *Joga*: a cada 12 s, dois agentes nascem do lado do
-  aluno e voam com ele por 6 s. Cada um decide sozinho: mira no professor e
-  lança uma Dúvida a cada 0,4 s. *Se vê*: os agentes da fase do Júlio (a folha
-  dos *tokens*, a mesma do poder dele de orientador), cada um com um fio fino
-  até o alvo, e um `…` de quem está pensando antes de cada tiro.
+- **agentes** (tiro), cada um com um objetivo desde a revisão do equilíbrio (7.8).
+  *Joga*: a cada 12 s, dois agentes nascem do lado do aluno e voam com ele por 6 s,
+  cada um lançando uma Dúvida a cada 0,4 s. Um ataca: mira no professor. O outro
+  defende: mira onde vai estar o derrubável mais perto do aluno, a até 460 px, e,
+  sem nenhum, ataca também. *Se vê*: os agentes da fase do Júlio (a folha dos
+  *tokens*, a mesma do poder dele de orientador), cada um com um fio tracejado até o
+  alvo e um `…` de quem está pensando antes de cada tiro; o defensor leva um escudo
+  (um hexágono em volta dele), e o alvo dele, uma mira.
 - ***guardrails*** (defesa). *Joga*: a cada 15 s, os *guardrails* sobem em volta
   do aluno por 5 s e barram até três tiros: o tiro que encosta neles some.
   Barrados os três, eles caem antes da hora. *Se vê*: uma grade de proteção de
@@ -966,13 +970,15 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   apaga de cima para baixo em 0,45 s; o contador são oito casas numa coluna do
   lado esquerdo do aluno (o *pipeline* fica do direito), enchendo de baixo para
   cima.
-- **índice** (movimento). *Joga*: a cada 10 s, `CREATE INDEX`: por 3 s o aluno
-  anda 1,5 vez mais rápido, como a busca que deixa de varrer a tabela. O
-  impulso não soma com o arranque do *overclock*: se os dois caem juntos, o
-  índice espera o outro acabar e volta pelo que falta. *Se vê*: as folhas da
-  árvore B+ do índice, presas no campo sob os pés do aluno — cada uma com duas
-  chaves e o ponteiro para a próxima —, que vêm e vão enquanto ele corre por
-  cima delas; o carimbo `CREATE INDEX` no começo e `DROP INDEX` no fim.
+- **índice** (movimento), reativo desde a revisão do equilíbrio (7.8). *Joga*: o
+  campo vira oito colunas, e a que o aluno deixa entra no índice 3,5 s depois.
+  Voltar a uma indexada não varre a tabela: ele anda 1,5 vez mais rápido por meio
+  segundo, e a entrada se gasta. Quem vai e volta pelo caminho que já fez corre;
+  quem só foge para a frente, não. O impulso não soma com o de outro poder: com um
+  valendo, a entrada se gasta à toa. O *cache* (S12) grava as entradas mais
+  depressa. *Se vê*: as oito folhas da árvore B+ no chão do campo, uma por coluna e
+  cada uma ligada à seguinte, que enchem enquanto a entrada é gravada e acendem
+  prontas; correndo, os riscos atrás do aluno e o carimbo `index seek`.
 - **`ROLLBACK`** (defesa). *Joga*: a cada 20 s, `BEGIN`: uma transação de 5 s se
   abre em volta do aluno. Se a nota cair até o fim, `ROLLBACK`: ela volta ao que
   era no `BEGIN`; se não, `COMMIT`. Dentro da transação, dá para arriscar mais.
@@ -986,11 +992,15 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   outros somem. As rajadas de tiros colados abrem buracos. *Se vê*: por meio
   segundo, cada par desfeito se liga por um traço, do que fica ao que saiu, com
   um X no que saiu; o carimbo `DISTINCT` sai em cima do aluno.
-- **`LIMIT`** (campo; o quinto). *Joga*: a cada 12 s, por 3 s, `LIMIT 16`: o
-  professor não passa de 16 tiros no campo, e o tiro que nasceria a mais some ao
-  nascer, antes de acertar alguém. Os que já estavam no campo ficam. *Se vê*: a
-  placa `LIMIT 16` embaixo do professor enquanto vale, o carimbo dela em cima do
-  aluno no começo, e um X por 0,35 s onde nasceu cada tiro a mais.
+- **`LIMIT`** (campo; o quinto), sem apagar nada desde a revisão do equilíbrio
+  (7.8). *Joga*: a cada 12 s, por 3 s, `LIMIT 16`: só 16 tiros do professor andam no
+  campo. O que nasce a mais é da próxima página: espera parado onde nasceu, e sai,
+  por ordem de chegada, quando abre vaga. Os que já estavam andando seguem. No fim da
+  vez, a fila que sobrou sai aos poucos: toda em até 8 s, antes da próxima vez, e com
+  no máximo 0,2 s entre um e outro. O tiro na fila ainda machuca quem encosta nele.
+  *Se vê*: a placa `LIMIT 16` embaixo do professor enquanto vale, com uma casa por
+  vaga; um anel em cada tiro que espera, aceso nos três que vão sair; e o carimbo
+  dela em cima do aluno no começo.
 
 #### INF 213 · Salles · Estruturas de Dados (feito nos passos 3 e 8)
 
@@ -1099,8 +1109,8 @@ uma a cada duas.
 - **não-determinismo** (defesa) — *do catálogo de antes*, agora sozinho.
   *Joga*: a cada 12 s, o aluno abre um ramo: por 2 s ele está em dois estados,
   ele e o espelho dele, do outro lado do campo (nos mesmos limites do aluno),
-  que anda espelhado e atira junto — cada Dúvida nova do aluno sai também do
-  espelho, espelhada. Se o aluno leva um tiro, o ramo dele é rejeitado e ele
+  que anda espelhado e atira junto — cada Dúvida do gatilho sai também do
+  espelho, espelhada; as dos outros poderes, não. Se o aluno leva um tiro, o ramo dele é rejeitado e ele
   segue no do espelho: o acerto não conta, e ele aparece lá, protegido por
   0,5 s. O espelho que leva um tiro só some. No modo de plataforma e preso na
   câmera do Lucas Ferreira não há o outro lado, e o ramo não abre. *Se vê*: o
@@ -1300,11 +1310,14 @@ uma a cada duas.
   parado, como na margem (em cima, o desenho do tiro o cobriria), com `‖` e o
   número da linha ao lado (`linha 42`). Cada tiro parado conta como uma vez
   dele; a redundância (S12) enche metade da espera de 2 s.
-- **erro de compilação** (campo). *Joga*: a cada 14 s, o professor esquece um
-  ponto e vírgula e trava por 1,5 s: não anda nem atira. Os tiros que já saíram
-  seguem. *Se vê*: `error: expected ';'` em cima do professor, com o sublinhado
-  ondulado do editor e um `^` embaixo dele. Na interrupção (S12), ele
-  trava junto, e a trava dura 50% mais.
+- **erro de compilação** (campo), reativo desde a revisão do equilíbrio (7.8).
+  *Joga*: cada projétil que o aluno derruba é um erro do professor, e cada quinze
+  acertos nele, outro. Com três, o compilador desiste e ele trava por 1,5 s: não anda
+  nem atira. Os tiros que já saíram seguem, e a próxima trava só vem 8 s depois; os
+  erros de sobra esperam por ela. *Se vê*: um X vermelho em cima do professor para
+  cada erro que ele já tem; travado, `error: expected ';'` com o sublinhado ondulado
+  do editor e um `^` embaixo dele (com ele no alto do campo, tudo vai para baixo). Na
+  interrupção (S12), ele trava junto, sem gastar os erros, e a trava dura 50% mais.
 - **`goto`** (movimento). *Joga*: a cada 8 s o `goto` fica armado, e o aluno
   andando salta para o rótulo à frente: até 110 px no rumo em que anda (as oito
   direções), no lugar mais longe sem perigo a menos de 28 px da borda dele (os
@@ -1316,11 +1329,14 @@ uma a cada duas.
   ele chegou, ligados por uma seta tracejada; o carimbo `goto L2;`; armado, um
   `:` pisca ao lado do aluno.
 - **ponteiro** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em cada cinco
-  é um ponteiro: ela sabe onde o professor está, e não onde estava (`&prof`), e
-  voa atrás dele, virando até 240° por segundo, sem perder a rapidez. Se o
-  professor some, ela segue reta. Na compilação (S12), a próxima já é um
-  ponteiro. *Se vê*: o rótulo `*p` em cima dela, e uma seta fina e tracejada
-  dela até o professor enquanto ela voa.
+  é um ponteiro, e aponta para o último alvo que o aluno acertou. Se foi o professor
+  (`*p`), ela sabe onde ele está, e não onde estava, e voa atrás dele, virando até
+  240° por segundo, sem perder a rapidez. Se foi um projétil derrubável, ela vai no
+  seguinte (`*p++`, desde a revisão do equilíbrio, 7.8): o mais perto de onde aquele
+  caiu, a até 360 px; se esse some, no seguinte dele, e sem vizinho, no professor.
+  Quem quer limpar o campo derruba um, e os ponteiros seguem a lista. Na compilação
+  (S12), a próxima já é um ponteiro. *Se vê*: o rótulo `*p` ou `*p++` em cima dela, e
+  uma seta tracejada até o alvo enquanto ela voa.
 
 #### INF 310 · Vitor · Programação Concorrente e Distribuída (feito no passo 11)
 
@@ -1331,14 +1347,16 @@ uma a cada duas.
   leva tiro: é só processo. *Se vê*: o filho é o aluno em contorno, com o `pid`
   em cima (`pid 2`), ligado ao pai por um traço fino que pulsa; no fim,
   `exit(0)`. Na compilação (S12), o `fork()` é na hora.
-- **condição de corrida** (defesa). *Joga*: a cada 6 s, os quatro tiros do
-  professor mais perto do aluno (a até 120 px) correm, em pares, para o mesmo
-  lugar, e se destroem. Só os tiros soltos (`Campo::TirosSoltos`) que
-  machucariam o aluno: o que está num posto do professor, o enfeite, o falso e o
-  da classe do aluno ficam fora. O par que se encontraria em cima do aluno não
-  larga. Só a posição de quem corre é tocada. *Se vê*: cada par ligado por um
-  traço com uma seta em cada ponta, o encontro no meio com uma faísca, e o
-  carimbo `race`. A redundância (S12) adianta a próxima.
+- **condição de corrida** (defesa), reativa desde a revisão do equilíbrio (7.8).
+  *Joga*: dois tiros do professor que chegam ao mesmo lugar, na mesma hora, se
+  destroem. Eles se encostam a até 200 px do aluno, vindos de rumos diferentes (25
+  graus ou mais) e se aproximando: os que andam lado a lado, e os pedaços de um que
+  acabou de se abrir, não contam. Um par a cada 0,4 s, o mais perto do aluno. Onde os
+  tiros se cruzam é onde vale a pena ficar. Só os tiros soltos (`Campo::TirosSoltos`)
+  que machucariam o aluno: o que está num posto do professor, o enfeite, o falso e o
+  da classe do aluno ficam fora. *Se vê*: uma seta do rumo de cada um até o ponto do
+  choque, um clarão e o carimbo `race`, no máximo um a cada 2,5 s. A redundância (S12)
+  enche metade da espera.
 - **semáforo** (campo). *Joga*: a cada 15 s, `P(s)`: uma porta se fecha acima do
   aluno, de parede a parede, por 4 s. O tiro que chega nela para e espera; passa
   um de cada vez, a cada 0,7 s de luta. No `V(s)`, quem ainda esperava morre de
@@ -1372,12 +1390,16 @@ uma a cada duas.
 
 #### INF 425 · Daniel · Ciência de Dados (feito no passo 12)
 
-- **regressão** (tiro) — *da reserva de antes*. *Joga*: uma Dúvida em cada três
-  mira onde o professor vai estar: a reta dos últimos lugares dele diz para onde
-  ele vai, e ela vai lá. *Se vê*: os pontos dos últimos lugares do professor, a
-  reta tracejada que passa por eles e segue adiante, e o `x` do previsto, onde a
-  Dúvida mira. A reta é a dos mínimos quadrados dos lugares do último segundo,
-  um a cada 0,1 s; a mira é uma só, quando ela sai. Na compilação (S12), a
+- **regressão** (tiro) — *da reserva de antes* —, que aprende desde a revisão do
+  equilíbrio (7.8). *Joga*: uma Dúvida em cada quatro mira onde o professor vai
+  estar: a reta dos últimos lugares dele diz para onde ele vai, e ela vai lá. As que
+  acertam treinam o modelo: a cada cinco acertos, mais delas miram — uma em cada
+  três, uma em cada duas, todas. Três erros seguidos (as que passam dele), e o modelo
+  recomeça: o professor mudou de jeito. *Se vê*: os pontos dos últimos lugares do
+  professor, a reta tracejada que passa por eles e segue adiante, e o `x` do
+  previsto, onde a Dúvida mira; o carimbo `R² = 0,99` quando todas miram e `R² = 0`
+  quando ele recomeça. A reta é a dos mínimos quadrados dos lugares do último
+  segundo, um a cada 0,1 s; a mira é uma só, quando ela sai. Na compilação (S12), a
   próxima já mira.
 - ***outlier*** (defesa). *Joga*: a cada 15 s, por 2,5 s, o aluno fica fora da
   curva: os tiros que chegam a 90 px dele desviam. *Se vê*: o sino da gaussiana
@@ -1391,13 +1413,14 @@ uma a cada duas.
   símbolo dele (V8). O tiro que fica é o mais perto do centróide; com o
   centróide a menos de 60 px do aluno, ele fica onde estava. Na interrupção
   (S12), ele age junto com o IRQ.
-- **PCA** (movimento). *Joga*: a cada 10 s, por 3 s, a análise de componentes
-  principais acha o eixo em que o aluno mais andou no último segundo (o
-  autovetor maior dos passos dele), e nesse eixo ele anda 1,6 vez mais rápido;
-  no outro, como sempre. O impulso não soma com outro: com um valendo, o ganho
-  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
-  vê*: a seta `PC1` atravessando o aluno no eixo principal e a `PC2`, curta e
-  apagada, no outro.
+- **PCA** (movimento), reativa desde a revisão do equilíbrio (7.8). *Joga*: os
+  passos do aluno são os dados. Depois de 0,6 s andando quase só num eixo (90% da
+  variância dos passos nele), a análise o acha, e nele o aluno anda 1,6 vez mais
+  rápido, indo ou voltando; no outro, como sempre. O eixo se perde com o aluno
+  parado por 0,25 s ou quando ele muda de rumo (menos de 70% da variância); o desvio
+  curto não o perde. O impulso não soma com outro: com um valendo, o ganho espera. O
+  *cache* (S12) acha o eixo antes. *Se vê*: a nuvem dos passos, uma elipse em volta
+  do aluno, com a seta `PC1` no eixo dela e a `PC2`, curta e apagada, no outro.
 - **histograma** (campo; o quinto), reativo desde a revisão do equilíbrio (7.8).
   *Joga*: o campo vira oito colunas, e a que tem mais tiros do professor (três ou
   mais; no empate, a mais perto do aluno) fica marcada. O aluno que fica 0,8 s
@@ -1431,17 +1454,21 @@ uma a cada duas.
   barra do próximo e um quadrado por cartão pronto; cada tiro cancelado é riscado
   e some. Na interrupção (S12), o IRQ dá um cartão a mais, com o limite em 30.
   Até a revisão do equilíbrio (7.8), o limite de 40 valia o tempo todo, de graça.
-- ***sprint*** (movimento) — *da reserva*. *Joga*: a cada 12 s, por 3 s, a
-  *sprint*: o aluno anda 1,3 vez mais rápido, e cada Dúvida do gatilho sai com
-  outra ao lado. O impulso não soma com outro: com um valendo, a *sprint*
-  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
-  vê*: o quadro `sprint` em cima do aluno, com a barra do *burndown* descendo;
-  no fim, o carimbo `entregue`.
-- **bala de prata** (tiro; o quinto) — *da reserva*. *Joga*: a cada 10 s, sai do
-  aluno a bala de prata, mirada no professor: quatro Dúvidas juntas, uma em
-  cima da outra, que voam como uma só e acertam como quatro. Na compilação
-  (S12), ela sai na hora. *Se vê*: a bala, maior, num anel prateado; o carimbo
-  `no silver bullet?` quando ela sai.
+- ***sprint*** (movimento) — *da reserva* —, reativa desde a revisão do equilíbrio
+  (7.8). *Joga*: doze acertos no professor sem levar tiro enchem o *backlog*, e a
+  *sprint* começa: por 4 s, o aluno anda 1,3 vez mais rápido, e cada Dúvida do
+  gatilho sai com outra ao lado. O prazo não estica, como no Scrum. Quem acerta mais
+  doze dentro dela entrega tudo, e o próximo *backlog* enche com seis. Levar tiro
+  fora dela o esvazia. O impulso não soma com outro: com um valendo, a *sprint*
+  espera. Com o *cache* (S12), cada acerto enche mais. *Se vê*: em cima do aluno, um
+  quadrinho por acerto que falta (o *burndown*) e, embaixo, a barra do prazo
+  descendo; no fim, o carimbo `entregue!` ou `fim do prazo`.
+- **bala de prata** (tiro; o quinto) — *da reserva* —, carregada pelo aluno desde a
+  revisão do equilíbrio (7.8). *Joga*: dezesseis acertos no professor a carregam, e
+  ela sai, mirada nele: cinco Dúvidas juntas, uma em cima da outra, que voam como uma
+  só e acertam como cinco. Levar um tiro tira metade da carga. Na compilação (S12),
+  ela sai na hora, sem gastar a carga. *Se vê*: a bala, maior, num anel prateado; o
+  carimbo `no silver bullet?` quando ela sai.
 
 #### INF 451 · Goulart · Sistemas Operacionais (feito no passo 12)
 
@@ -1462,8 +1489,10 @@ uma a cada duas.
   60 px não deixava o *snapshot* sair no Difícil (seção 7.1).
 - **Round Robin** (campo). *Joga*: a cada 15 s, por 4 s, os tiros do professor
   entram no rodízio: só um quarto anda de cada vez, por 0,35 s, e os outros
-  esperam parados. *Se vê*: o grupo da vez acende (um anel em cada tiro dele), e
-  um relógio de quatro fatias, perto do aluno, gira com o *quantum*. Na interrupção (S12), a vez dura 50% mais.
+  esperam parados. *Se vê*: cada tiro parado leva o arco do grupo dele, um quarto de
+  volta, e no grupo da vez o anel se fecha; um relógio de quatro fatias, perto do
+  aluno, gira com o *quantum*, e o quarto aceso é o arco que anda. Na interrupção
+  (S12), a vez dura 50% mais.
 - **troca de contexto** (movimento). *Joga*: armado a cada 9 s: quando um tiro
   do professor chega a 50 px do aluno, o escalonador troca de contexto — o
   aluno sai da CPU por 0,3 s, sem levar tiro, e volta 90 px para o lado com
@@ -1471,10 +1500,13 @@ uma a cada duas.
   espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
   vê*: o contorno do aluno fica onde ele estava, com `ctx save`, ligado por um
   traço ao lugar novo, onde sai `ctx restore`.
-- **`kill -9`** (defesa; o quinto) — *da reserva*. *Joga*: a cada 5 s, o tiro do
-  professor mais perto do aluno, a até 160 px, recebe `SIGKILL` e some. A
-  redundância (S12) enche metade da espera. *Se vê*: a mira em cima do tiro por
-  um instante, um `X` onde ele sumiu e o carimbo `kill -9`.
+- **`kill -9`** (defesa; o quinto) — *da reserva* —, reativo desde a revisão do
+  equilíbrio (7.8). *Joga*: armado, ele espera o tiro que vai acertar o aluno, se o
+  aluno seguir como vai: o que chegaria primeiro, a menos de 0,25 s dele, recebe
+  `SIGKILL` e some. O próximo arma 8 s depois; sem nenhum vindo, ele segue armado. Era
+  o mais perto, a cada 5 s, viesse ou não. A redundância (S12) enche metade da
+  espera. *Se vê*: o sinal que sai do aluno, a mira que fecha no tiro, um `X` onde ele
+  sumiu e o carimbo `kill -9`; armado, a barra dele fica acesa na grade.
 
 ### 5.3 Na reserva
 
@@ -2168,3 +2200,28 @@ aluno os provoca, andando (as regras estão na 5.2). Cada um sozinho, na prova 6
   onde o clock corre. O que a medição mostra é o arranque atrapalhar menos: 3,7 ± 1,4
   acertos sofridos a mais que sem poder nenhum, antes; 1,3 ± 1,1, depois que ele espera
   uma corrida e poupa o desvio curto.
+
+**Leva 5: as zonas nas outras oito matérias** (S7, com a forma de cada uma na 5.4).
+Antes e depois, nas três provas, nas sementes 1 a 16:
+
+| Build | Prova 4 | Prova 5 | Prova 6 |
+|---|---|---|---|
+| sem poderes | 87,0 · 11,9 → 83,7 · 13,6 | 75,1 · 15,2 → 72,3 · 14,9 | 49,6 · 17,1 → 44,0 · 19,0 |
+| movimento | 91,9 · 9,0 → 85,1 · 8,9 | 79,5 · 10,8 → 77,6 · 11,7 | 66,7 · 12,5 → 67,5 · 12,4 |
+| híbrida | 88,0 · 11,6 → 91,3 · 12,0 | 83,5 · 12,1 → 84,8 · 11,6 | 80,0 · 17,2 → 82,3 · 16,4 |
+| tiro | 91,4 · 11,2 → 94,0 · 11,8 | 86,4 · 11,0 → 87,5 · 13,3 | 82,1 · 17,1 → 81,8 · 16,4 |
+| só defesa | 82,8 · 5,4 → 95,0 · 3,3 | 89,6 · 4,5 → 90,4 · 4,9 | 80,2 · 5,5 → 71,8 · 7,6 |
+| defesa | 90,6 · 3,8 → 94,6 · 3,4 | 89,0 · 4,5 → 88,4 · 6,1 | 87,1 · 3,4 → 81,9 · 5,5 |
+| campo | 97,2 · 5,1 → 96,2 · 6,4 | 89,4 · 6,2 → 89,1 · 6,4 | 83,5 · 9,0 → 83,9 · 9,2 |
+
+- **Quem mais sente é quem se escondia atrás de um escudo**: as duas builds de defesa
+  perdem de 5 a 8 pontos na prova 6, porque a zona não se apaga nem se bloqueia. A de
+  campo e as de tiro ficam onde estavam.
+- **A zona às vezes ajuda**: na INF 110, ela tira o aluno de baixo dos balões, e a "só
+  defesa", que reprovava em quatro das dezesseis sementes, passa em todas (a fase 3
+  custava 4,0 acertos, e a 4, 7,0; com as zonas, 0,8 e 2,2).
+- **Cada uma foi medida na matéria dela**, em dez sementes, sem poderes e com a build
+  de campo. A que destoou foi a INF 491: os três nichos da seleção eram estreitos demais
+  para as bases que perseguem, e a nota de quem não tem poder caía de 62 a 29. Com os
+  nichos mais largos (24% a 16% da largura) e as zonas paradas na fase da evolução, ela
+  cai a 40.
