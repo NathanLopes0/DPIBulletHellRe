@@ -6,6 +6,9 @@
 # quem joga compara o versao.txt e baixa o zip dali. Nao espera os Testes (testes.yml): a versao
 # publicada pode ser de um commit que eles ainda vao reprovar.
 #
+# Um push cujo ultimo commit diz "skip ci" (entre colchetes) nao roda os Testes,
+# mas tambem nao gera a versao. Para poupar so os Testes, cancele a execucao deles.
+#
 # Num pull request que mexe no atualizador, compila e testa, sem publicar.
 #
 # A tag teste-semestre fica no commit da primeira publicacao (nao e movida); o commit do pacote e o
