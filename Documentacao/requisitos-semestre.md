@@ -107,8 +107,7 @@ o andamento (D5, D7).
   (`DrawTrilhaDoSemestreComponent`). A escolha em foco — os cartões Normal e
   Difícil também — cresce, brilha e pulsa (`DrawCartaoComponent`), e com a faixa
   em foco o resto da tela escurece. Enquanto o aluno não termina um semestre, ela
-  traz o selo **NOVO!** e faíscas (`Game::SemestreENovidade`): é a revelação do
-  dia em que o modo abre. Na tela do semestre as provas entram em fila; entre
+  traz o selo **NOVO!** e faíscas (`Game::SemestreENovidade`). Na tela do semestre as provas entram em fila; entre
   duas, o brilho passa da aprovada para a próxima, e no semestre concluído corre
   por todas. Os tempos são puros (`Interface/Destaque.h`), e nenhum segura o
   botão: confirmar vale desde o primeiro quadro.
@@ -124,6 +123,17 @@ o andamento (D5, D7).
   (`Scenes/SonsDeMenu.h`, gerados por `Ferramentas/gerar_sons.py`). Os traços e as
   luzes dos poderes, na luta e na prévia das cartas, saem em pixels também
   (`DrawLinhasComponent::DefinirPixels`).
+- **O dia em que ele abre** (23/12/2026): a luta que abre o modo volta para a
+  escolha da dificuldade, e não para a seleção de fases — com qualquer botão, ou
+  sozinha depois de 6 s com a nota na tela (`Resultado::kEsperaDaRevelacao`) —, e
+  a tela mostra o modo aparecendo: escurece, as seis provas caem uma a uma, cada
+  uma com uma nota mais alta, o capelo cai por último e abre a faixa como uma
+  janela, com o título **NOVO MODO LIBERADO!**, e ela desce para o lugar já com o
+  cursor. Os tempos são puros (`Interface/SemestreAparece.h`), e quem põe em cena é
+  a `RevelacaoDoSemestre`. É uma vez por aluno: a ficha guarda `revelado@semestre`
+  (`Semestre::FaltaRevelar`), e quem já tinha o modo aberto a vê na próxima vez que
+  passar pela tela. Na dupla, só conta quem abriu por conta própria; o amigo tem a
+  dele no dia em que passar. O F9 da seleção de fases a faz acontecer de novo.
 - **O caminho**: o `Game` guarda o `Andamento` e o nível de antes
   (`ComecarSemestre`, `IrParaAProvaDoSemestre`, `RegistrarNotaDoSemestre`,
   `SairDoSemestre`). A tela do semestre (`TelaDoSemestre`, com os textos em

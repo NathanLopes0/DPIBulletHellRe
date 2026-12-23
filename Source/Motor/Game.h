@@ -121,6 +121,11 @@ public:
     /// Se o semestre ainda e novidade: quem joga nunca terminou um assim, sozinho ou em dupla
     /// (Progresso::MelhorSemestre).
     [[nodiscard]] bool SemestreENovidade() const;
+    /// Se alguem em jogo abriu o modo e ainda nao o viu aparecer (Semestre::FaltaRevelar): a luta que o
+    /// abriu volta para a tela de dificuldade, que faz a revelacao.
+    [[nodiscard]] bool SemestreParaRevelar() const;
+    /// A revelacao terminou: grava na ficha de quem abriu o modo, e ela nao se repete.
+    void MarcarSemestreRevelado();
     /// Comeca um semestre com a semente 'semente' (Semestre::Plano), guardando o nivel de agora, que
     /// volta no fim. Falso se as regras tem problema: o modo nao comeca.
     bool ComecarSemestre(std::uint32_t semente);

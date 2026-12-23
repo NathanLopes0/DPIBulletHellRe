@@ -166,6 +166,10 @@ bool Liberado(const Materias::Lista& materias, const std::vector<const Progresso
                        [&](const Progresso* p) { return p && Liberado(materias, *p); });
 }
 
+bool FaltaRevelar(const Materias::Lista& materias, const Progresso& progresso) {
+    return Liberado(materias, progresso) && progresso.Atividades().count(kChaveDaRevelacao) == 0;
+}
+
 Cursor Mover(Cursor c, const int lado, const int altura) {
     if (altura != 0) c.noSemestre = altura > 0;
     else if (!c.noSemestre) c.nivel = Dificuldade::Mover(c.nivel, lado);

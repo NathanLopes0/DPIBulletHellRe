@@ -161,6 +161,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/SemestreAparece.cpp
+        Source/Interface/SemestreAparece.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/ManualArquivo.cpp
@@ -356,6 +358,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/SelosDeMencao.h
         Source/Scenes/EntradaEmFila.cpp
         Source/Scenes/EntradaEmFila.h
+        Source/Scenes/RevelacaoDoSemestre.cpp
+        Source/Scenes/RevelacaoDoSemestre.h
         Source/Scenes/EscolhaDaDificuldade.cpp
         Source/Scenes/EscolhaDaDificuldade.h
         Source/Scenes/TelaDoSemestre.cpp
@@ -970,6 +974,7 @@ add_executable(dpi_tests
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
+        tests/test_semestre_aparece.cpp
         tests/test_semestre_em_dupla.cpp
         tests/test_agravantes.cpp
         tests/test_aprendizados.cpp
@@ -1036,6 +1041,8 @@ add_executable(dpi_tests
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/SemestreAparece.cpp
+        Source/Interface/SemestreAparece.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/Pausa.h

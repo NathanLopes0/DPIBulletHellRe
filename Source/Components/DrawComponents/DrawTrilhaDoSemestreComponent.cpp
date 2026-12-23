@@ -74,6 +74,11 @@ Vector2 DrawTrilhaDoSemestreComponent::LugarDaProva(const int k, const int quant
     return Vector2(x, kBase - static_cast<float>(AlturaDaProva(k)) / 2.0f);
 }
 
+SDL_Color DrawTrilhaDoSemestreComponent::CorDe(const int k) const {
+    const int quantas = static_cast<int>(mNiveis.size());
+    return k < quantas ? CorDaProva(mNiveis[static_cast<size_t>(k)], k, quantas) : kDourado;
+}
+
 void DrawTrilhaDoSemestreComponent::Draw(SDL_Renderer* renderer) {
 
     if (!IsVisible()) return;
@@ -82,7 +87,8 @@ void DrawTrilhaDoSemestreComponent::Draw(SDL_Renderer* renderer) {
     const Vector2 meio = mOwner->GetPosition();
     const int x = Px(meio.x) - mLargura / 2;
     const int y = Px(meio.y) - mAltura / 2;
-    DesenharReflexo(renderer, x, y);
+    // Enquanto as provas ainda chegam, nao ha faixa para refletir.
+    if (mChegadas.empty() || (mChegadas.back().pousou && mChegadas.back().estalo <= 0.0f)) DesenharReflexo(renderer, x, y);
     DesenharProvas(renderer, meio);
 }
 
@@ -110,6 +116,14 @@ void DrawTrilhaDoSemestreComponent::DesenharReflexo(SDL_Renderer* r, const int x
     }
 }
 
+SemestreAparece::Chegada DrawTrilhaDoSemestreComponent::ChegadaDe(const int k) const {
+    const auto i = static_cast<size_t>(k);
+    if (i < mChegadas.size()) return mChegadas[i];
+    SemestreAparece::Chegada noLugar;
+    noLugar.entrou = noLugar.pousou = true;
+    return noLugar;
+}
+
 void DrawTrilhaDoSemestreComponent::DesenharProvas(SDL_Renderer* r, const Vector2& meio) const {
     const int quantas = static_cast<int>(mNiveis.size());
     if (quantas == 0) return;
@@ -117,10 +131,13 @@ void DrawTrilhaDoSemestreComponent::DesenharProvas(SDL_Renderer* r, const Vector
 
     // O caminho entre elas, que acende com a prova em que chega.
     const int yDoCaminho = Px(meio.y + kBase) - kAlturaDaPrimeira / 2;
+    const bool chegando = !mChegadas.empty();
     for (int k = 0; k < quantas; ++k) {
+        if (!ChegadaDe(k + 1).pousou) continue;
         const int de = Px(meio.x + LugarDaProva(k, quantas).x);
         const bool ateOCapelo = k + 1 == quantas;
-        const float aceso = ateOCapelo ? Destaque::PassoDaTrilha(mTempo, k, quantas).aceso
+        const float aceso = chegando ? 1.0f
+                          : ateOCapelo ? Destaque::PassoDaTrilha(mTempo, k, quantas).aceso
                                        : Destaque::PassoDaTrilha(mTempo, k + 1, quantas).aceso;
         const SDL_Color cor = Pincel::Misturar(kApagada, ateOCapelo ? kDourado : CorDaProva(mNiveis[static_cast<size_t>(k) + 1], k + 1, quantas), aceso);
         // Tracejado: um pixel sim, um nao.
@@ -131,9 +148,12 @@ void DrawTrilhaDoSemestreComponent::DesenharProvas(SDL_Renderer* r, const Vector
     }
 
     for (int k = 0; k < quantas; ++k) {
-        const Destaque::Passo passo = Destaque::PassoDaTrilha(mTempo, k, quantas);
+        const SemestreAparece::Chegada chegada = ChegadaDe(k);
+        if (!chegada.entrou) continue;
+        const Destaque::Passo passo = chegando ? Destaque::Passo{1.0f, chegada.estalo}
+                                               : Destaque::PassoDaTrilha(mTempo, k, quantas);
         const SDL_Color cor = CorDaProva(mNiveis[static_cast<size_t>(k)], k, quantas);
-        const Vector2 lugar = meio + LugarDaProva(k, quantas);
+        const Vector2 lugar = meio + LugarDaProva(k, quantas) - Vector2(0.0f, chegada.altura);
         const int pop = passo.estalo > 0.5f ? Pixels::kLado : 0;
         const int w = LarguraDaProva(k) + 2 * pop;
         const int h = AlturaDaProva(k) + 2 * pop;
@@ -152,8 +172,10 @@ void DrawTrilhaDoSemestreComponent::DesenharProvas(SDL_Renderer* r, const Vector
         Pixels::Moldura(r, x, y, w, h, kDegraus, cor, forca * (0.35f + 0.65f * passo.aceso));
     }
 
-    DesenharCapelo(r, meio + Vector2(LugarDaProva(quantas - 1, quantas).x + kEntreProvas, 0.0f),
-                   Destaque::PassoDaTrilha(mTempo, quantas - 1, quantas).aceso);
+    if (const SemestreAparece::Chegada chegada = ChegadaDe(quantas); chegada.entrou) {
+        DesenharCapelo(r, meio + Vector2(LugarDaProva(quantas - 1, quantas).x + kEntreProvas, -chegada.altura),
+                       chegando ? 1.0f : Destaque::PassoDaTrilha(mTempo, quantas - 1, quantas).aceso);
+    }
 }
 
 void DrawTrilhaDoSemestreComponent::DesenharCapelo(SDL_Renderer* r, const Vector2& onde, const float aceso) const {

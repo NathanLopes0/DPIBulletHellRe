@@ -109,6 +109,8 @@ SEMESTRE_TELAS = [
     (r'^Source/Scenes/(TelaDoSemestre|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
      'as telas entre as provas: so o Game as abre, e so no semestre'),
     (r'^Source/Interface/QuadroDoSemestre\.(cpp|h)$', 'o quadro da luta do semestre'),
+    (r'^Source/(Interface/SemestreAparece|Scenes/RevelacaoDoSemestre)\.(cpp|h)$',
+     'o modo aparecendo na tela de dificuldade, no dia em que o aluno o abre (Game::SemestreParaRevelar)'),
     (r'^Source/Scenes/Battle/GradeDoSemestre\.(cpp|h)$',
      'a grade da luta do semestre: a Battle so a cria com EmSemestre()'),
     (r'^Source/Components/DrawComponents/DrawGradeDoSemestreComponent\.(cpp|h)$',
@@ -130,9 +132,12 @@ PORTAS = {
                                                            ' fora dele, zero',
     'Source/Scenes/Battle/PausaDaBatalha.h': 'so o bool noSemestre',
     'Source/Scenes/Battle/PausaDaBatalha.cpp': 'so o bool noSemestre, que a Battle tira de EmSemestre()',
-    'Source/Scenes/Battle/TelaDoResultado.cpp': 'tudo do semestre sob EmSemestre()',
+    'Source/Scenes/Battle/TelaDoResultado.cpp': 'tudo do semestre sob EmSemestre(), menos a volta para a tela'
+                                                ' de dificuldade no dia em que o modo abre'
+                                                ' (Game::SemestreParaRevelar): depois da nota gravada',
     'Source/Scenes/EscolhaDaDificuldade.h': 'a entrada do semestre no menu',
-    'Source/Scenes/EscolhaDaDificuldade.cpp': 'a entrada do semestre no menu, so quando escolhida',
+    'Source/Scenes/EscolhaDaDificuldade.cpp': 'a entrada do semestre no menu, so quando escolhida, e a revelacao'
+                                              ' dela, uma vez por aluno',
     'Source/Scenes/Scene.h': 'so os dois SceneType das telas do semestre',
     'Source/Actors/Teachers/Bosses/Ferreira.h': 'so o nome: o metodo PoderesDoAluno e a fase da INF 216,'
                                                 ' sem relacao com o semestre',

@@ -134,5 +134,8 @@ namespace Resultado {
 
     /// No gabinete, o resultado volta sozinho para as materias.
     constexpr float kEsperaNoGabinete = 20.0f;
-    bool VoltaSozinha(bool arcade, float segundosNaTela);
+    /// A luta que abriu o Modo Semestre volta sozinha em qualquer lugar, e antes: ha uma revelacao
+    /// esperando na tela de dificuldade (Interface/SemestreAparece.h). O botao vai na hora.
+    constexpr float kEsperaDaRevelacao = 6.0f;
+    bool VoltaSozinha(bool arcade, float segundosNaTela, bool haRevelacao = false);
 }

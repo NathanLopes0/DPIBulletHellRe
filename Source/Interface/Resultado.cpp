@@ -156,7 +156,8 @@ namespace Resultado {
         return NovoRecorde(r) ? 1 : -1;
     }
 
-    bool VoltaSozinha(const bool arcade, const float segundosNaTela) {
+    bool VoltaSozinha(const bool arcade, const float segundosNaTela, const bool haRevelacao) {
+        if (haRevelacao) return segundosNaTela >= kEsperaDaRevelacao;
         return arcade && segundosNaTela >= kEsperaNoGabinete;
     }
 }

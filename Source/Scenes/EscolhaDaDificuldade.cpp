@@ -110,19 +110,34 @@ void EscolhaDaDificuldade::Load() {
         CriarFaixaDoSemestre(meio, yDosCartoes + kAlturaDoCartao / 2.0f + 22.0f + kAlturaDaFaixa / 2.0f);
     }
 
-    Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
+    mRodape = Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
                           {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
                           {Painel::Jogador::Um, Painel::Botao::Dois, "trocar aluno"},
                           {Painel::Jogador::Um, Painel::Botao::Tres, "personagem"}},
                          mGame->JeitoDoRodape()),
           meio, altura * (mFaixaDoSemestre ? 0.935f : 0.89f), 22, static_cast<int>(largura * 0.96f), 1,
-          kOrdemDoTextoDaFaixa);
+          kOrdemDoTextoDaFaixa)->GetComponent<DrawTextComponent>();
 
     // O cursor comeca onde a partida esta, ja em foco.
     mCursor.nivel = mGame->NivelDeDificuldade();
     for (int k = 0; k <= kFaixa; ++k) mFocos[static_cast<size_t>(k)] = ComOCursor(k) ? 1.0f : 0.0f;
     mEntrada.Atualizar(0.0f);
     Mostrar();
+
+    // O dia em que o modo abriu: ele aparece antes de a tela deixar escolher.
+    if (mFaixaDoSemestre && mGame->SemestreParaRevelar()) {
+        mRodape->SetIsVisible(false);
+        RevelacaoDoSemestre::Faixa faixa;
+        faixa.lugar = mTrilha->GetOwner()->GetPosition() - Vector2(0.0f, kTrilhaEm);
+        faixa.largura = kLarguraDaFaixa;
+        faixa.altura = kAlturaDaFaixa;
+        faixa.caixa = mFaixaDoSemestre;
+        faixa.trilha = mTrilha;
+        faixa.numeros = mNumeros;
+        faixa.textos = mTextosDaFaixa;
+        faixa.novidade = mNovidade;
+        mRevelacao = std::make_unique<RevelacaoDoSemestre>(*this, mFonte.get(), mVeu, kForcaDoVeu / 255.0f, std::move(faixa));
+    }
 }
 
 void EscolhaDaDificuldade::CriarCartaoDoNivel(const int k, const float x, const float y) {
@@ -167,49 +182,54 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     for (const Semestre::Etapa& e : Semestre::Carregadas().etapas) niveis.push_back(e.nivel);
     const int quantas = static_cast<int>(niveis.size());
     const bool novidade = mGame->SemestreENovidade();
+    // Na revelacao quem poe a faixa em cena e ela, e nao a fila dos cartoes.
+    const bool naFila = !mGame->SemestreParaRevelar();
+    const auto acrescentar = [&](Actor* ator, const int fila) {
+        if (naFila) mEntrada.Acrescentar(ator, fila);
+        return ator;
+    };
 
     auto faixa = std::make_unique<Actor>(this);
     faixa->SetPosition(Vector2(x, y));
     mFaixaDoSemestre = faixa->AddComponent<DrawCartaoComponent>(kLarguraDaFaixa, kAlturaDaFaixa, kSemestre,
                                                                kSemestreEmFoco, kOrdemDaFaixa);
-    mEntrada.Acrescentar(AddActor(std::move(faixa)), kFaixa);
+    acrescentar(AddActor(std::move(faixa)), kFaixa);
     mEstouros[kFaixa] = Estouro(Vector2(x, y), kLarguraDaFaixa, kAlturaDaFaixa);
 
     auto trilha = std::make_unique<Actor>(this);
     trilha->SetPosition(Vector2(x, y + kTrilhaEm));
     mTrilha = trilha->AddComponent<DrawTrilhaDoSemestreComponent>(std::move(niveis), kLarguraDaFaixa, kAlturaDaFaixa,
                                                                  kOrdemDaTrilha);
-    mEntrada.Acrescentar(AddActor(std::move(trilha)), kFaixa);
+    acrescentar(AddActor(std::move(trilha)), kFaixa);
 
     auto texto = [&](const std::string& conteudo, const Vector2& onde, const int tamanho, const int larguraMaxima) {
-        Actor* ator = Texto(conteudo, x + onde.x, y + onde.y, tamanho, larguraMaxima, 1, kOrdemDoTextoDaFaixa);
-        mEntrada.Acrescentar(ator, kFaixa);
-        return ator->GetComponent<DrawTextComponent>();
+        return acrescentar(Texto(conteudo, x + onde.x, y + onde.y, tamanho, larguraMaxima, 1, kOrdemDoTextoDaFaixa), kFaixa)
+            ->GetComponent<DrawTextComponent>();
     };
-    texto("MODO SEMESTRE", Vector2(0.0f, kTituloDaFaixaEm), 34, 600)
-        ->SetColor(Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
+    mTextosDaFaixa.push_back(texto("MODO SEMESTRE", Vector2(0.0f, kTituloDaFaixaEm), 34, 600));
+    mTextosDaFaixa.back()->SetColor(Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
     for (int k = 0; k < quantas; ++k) {
         const Vector2 lugar = DrawTrilhaDoSemestreComponent::LugarDaProva(k, quantas);
         mNumeros.push_back(texto(std::to_string(k + 1), Vector2(lugar.x, lugar.y + kTrilhaEm), 18, 40));
         mNumeros.back()->SetColor(kNumeroApagado);
     }
     mNumerosAcesos.assign(mNumeros.size(), false);
-    texto("Seis matérias: a primeira no Normal, as outras no Difícil. Reprovar encerra o semestre.",
-          Vector2(0.0f, kFraseDaFaixaEm), 20, kLarguraDaFaixa - 40);
+    mTextosDaFaixa.push_back(texto("Seis matérias: a primeira no Normal, as outras no Difícil. Reprovar encerra o semestre.",
+                                   Vector2(0.0f, kFraseDaFaixaEm), 20, kLarguraDaFaixa - 40));
 
     if (novidade) {
         auto faiscas = std::make_unique<Actor>(this);
         faiscas->SetPosition(Vector2(x, y));
         mFaiscas = faiscas->AddComponent<DrawFaiscasComponent>(kLarguraDaFaixa, kAlturaDaFaixa, kSemestreEmFoco.moldura,
                                                               kFaiscasDaNovidade, kOrdemDaTrilha);
-        mEntrada.Acrescentar(AddActor(std::move(faiscas)), kFaixa);
+        mNovidade.push_back(acrescentar(AddActor(std::move(faiscas)), kFaixa));
         const Vector2 canto(static_cast<float>(kLarguraDaFaixa) / 2.0f - 66.0f, -static_cast<float>(kAlturaDaFaixa) / 2.0f);
         auto selo = std::make_unique<Actor>(this);
         selo->SetPosition(Vector2(x, y) + canto);
         selo->AddComponent<DrawCartaoComponent>(kLarguraDoSelo, kAlturaDoSelo, kSelo, kSelo, kOrdemDoSelo);
-        mEntrada.Acrescentar(AddActor(std::move(selo)), kFaixa + 1);
-        Actor* novo = Texto("NOVO!", x + canto.x, y + canto.y, 19, kLarguraDoSelo, 1, kOrdemDoSelo + 1);
-        mEntrada.Acrescentar(novo, kFaixa + 1);
+        mNovidade.push_back(acrescentar(AddActor(std::move(selo)), kFaixa + 1));
+        mNovidade.push_back(acrescentar(Texto("NOVO!", x + canto.x, y + canto.y, 19, kLarguraDoSelo, 1, kOrdemDoSelo + 1),
+                                        kFaixa + 1));
     }
 }
 
@@ -252,7 +272,8 @@ void EscolhaDaDificuldade::Mostrar() {
     for (int k = 0; k <= kFaixa; ++k) {
         if (auto* e = mEstouros[static_cast<size_t>(k)]) e->SetEscolha(ComOCursor(k) ? mConfirmacao.Tempo() : -1.0f);
     }
-    if (!mFaixaDoSemestre) return;
+    // Enquanto ele aparece, a faixa e o veu sao da revelacao.
+    if (!mFaixaDoSemestre || mRevelacao) return;
 
     const float foco = Destaque::EmPassos(mFocos[kFaixa], Destaque::kPassosDoFoco);
     mFaixaDoSemestre->SetFoco(foco, pulso);
@@ -280,9 +301,34 @@ void EscolhaDaDificuldade::OnUpdate(const float deltaTime) {
     mEntrada.Atualizar(mTempo);
     mConfirmacao.Atualizar(deltaTime);
     Mostrar();
+    if (!mRevelacao) return;
+    mRevelacao->Atualizar(deltaTime);
+    if (mRevelacao->Indo()) mCursor.noSemestre = true;
+    if (mRevelacao->Terminou()) TerminarARevelacao();
+}
+
+void EscolhaDaDificuldade::TerminarARevelacao() {
+    mRevelacao.reset();
+    mGame->MarcarSemestreRevelado();
+    mRodape->SetIsVisible(true);
+    // A trilha continua toda acesa, como a revelacao a deixou, e dali segue a volta dela.
+    const int quantas = static_cast<int>(mNumeros.size());
+    mTempo = Destaque::VoltaDaTrilha(quantas) + Destaque::kEntrePassos * static_cast<float>(quantas);
+    mNumerosAcesos.assign(mNumeros.size(), true);
+    // O botao que seguiu a revelacao, ainda apertado, nao escolhe nada.
+    for (Borda* b : {&mBordaConfirmar, &mBordaVoltar, &mBordaEsquerda, &mBordaDireita, &mBordaCima, &mBordaBaixo,
+                     &mBordaPersonagemUm, &mBordaPersonagemDois}) {
+        b->Segurar();
+    }
+    Mostrar();
 }
 
 void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
+
+    if (mRevelacao) {
+        mRevelacao->Processar(keyState);
+        return;
+    }
 
     // Escolhido: so o botao de confirmar ainda faz algo, que e pular o pisca.
     if (mConfirmacao.Andando()) {
