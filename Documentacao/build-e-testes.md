@@ -441,7 +441,7 @@ aprovar em professor nenhum.
 (`requisitos-semestre.md`, S10): as seis provas das sementes 1 e 7, cada uma
 direto pela `--etapa`, sem aprendizado nenhum e com os que o piloto teria
 juntado até ali (`--aprendizados piloto`), e uma luta por combo (S12): a
-`c166_e4`, a `c193_e4` e a `c296_e4`, com o caderno do piloto que monta *build*
+`c166_e4`, a `c126_e4` e a `c296_e4`, com o caderno do piloto que monta *build*
 (`--aprendizados montador`), e a `c7_e4`, a interrupção, com o caderno montado à
 mão. Mais quatro em dupla (S11): a `d1_e2`, a `d7_e3`, a `d1_e5` e a `d7_e6`, com
 dois alunos e o caderno do piloto de cada um. São 30 lutas, uns 7 minutos com

@@ -7,15 +7,15 @@ q00300 nota=33.3947 sofridos=2
 q00360 nota=27.3947 sofridos=3
 q00420 nota=30.7267 sofridos=3
 q00480 nota=32.3134 sofridos=3
-q00540 nota=32.3134 sofridos=3
-q00600 nota=27.1067 sofridos=4
-q00660 nota=18.2800 sofridos=6
-q00720 nota=20.3427 sofridos=6
-q00780 nota=14.3427 sofridos=7
-q00840 nota=14.3427 sofridos=7
-q00900 nota=16.7227 sofridos=7
-q00960 nota=19.2614 sofridos=7
-q01020 nota=7.8960 sofridos=9
-q01080 nota=1.8960 sofridos=10
-q01140 nota=3.3240 sofridos=10
+q00540 nota=32.4720 sofridos=3
+q00600 nota=27.2654 sofridos=4
+q00660 nota=18.4387 sofridos=6
+q00720 nota=20.5014 sofridos=6
+q00780 nota=14.5014 sofridos=7
+q00840 nota=14.5014 sofridos=7
+q00900 nota=16.8814 sofridos=7
+q00960 nota=19.4200 sofridos=7
+q01020 nota=8.0547 sofridos=9
+q01080 nota=2.0547 sofridos=10
+q01140 nota=3.4827 sofridos=10
 FIM nota=0.0000 acertos_sofridos=11 acertos_dados=47 aprovado=0

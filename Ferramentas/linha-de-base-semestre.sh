@@ -39,7 +39,9 @@ BASE="$RAIZ/Ferramentas/linha-de-base-semestre"
 SEMENTES="1 7"
 ETAPAS="1 2 3 4 5 6"   # as seis provas de Assets/semestre.json
 # Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, cache, redundancia, interrupcao).
-COMBOS="166:4:montador 193:4:montador 296:4:montador 7:4:distinct,pilha,hlt,interrupcao"
+# As cartas saem do sorteio (Cartas.h): se ele mudar, confira na tabela que cada um ainda fecha o dele, e
+# troque a semente do que nao fechar (a do cache era a 193, ate o sorteio com pesos).
+COMBOS="166:4:montador 126:4:montador 296:4:montador 7:4:distinct,pilha,hlt,interrupcao"
 # As lutas em dupla: "semente:etapa", uma prova facil, uma facil com fase extra, uma dificil e uma optativa.
 DUPLAS="1:2 7:3 1:5 7:6"
 modo="${1:-}"

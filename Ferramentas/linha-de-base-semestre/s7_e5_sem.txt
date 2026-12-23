@@ -30,6 +30,6 @@ q01680 nota=12.2681 sofridos=12
 q01740 nota=9.9175 sofridos=13
 q01800 nota=7.8841 sofridos=14
 q01860 nota=5.5335 sofridos=15
-q01920 nota=4.1348 sofridos=16
-q01980 nota=1.7841 sofridos=17
+q01920 nota=3.9761 sofridos=16
+q01980 nota=1.6255 sofridos=17
 FIM nota=0.0000 acertos_sofridos=18 acertos_dados=119 aprovado=0

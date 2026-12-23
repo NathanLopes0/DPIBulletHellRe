@@ -592,9 +592,10 @@ o **combo** dela (D15).
   dela entre as cinco primeiras provas (`Combos::Possiveis`) — em 173 dos 1000
   (tiro, campo e movimento) e 316 (defesa).
 - **Medir** (S10): a linha de base do semestre ganhou uma luta por combo — a
-  `c166_e4`, a `c193_e4` e a `c296_e4`, do piloto que monta *build*, e a
+  `c166_e4`, a `c126_e4` e a `c296_e4`, do piloto que monta *build*, e a
   `c7_e4`, a interrupção, com o caderno montado à mão —, e a conta de P4 com e
-  sem cada combo está na seção 7.5.
+  sem cada combo está na seção 7.5. A do *cache* era a `c193_e4`: com o sorteio
+  com pesos (S13), a semente 193 passou a fechar a redundância.
 
 ### S13. As conexões — *primeira entrega do Buildcraft; doze desde a revisão do equilíbrio (7.8)*
 
@@ -870,10 +871,39 @@ redesenhados (#16) e a dupla (#17) não mudaram nenhuma das 26. A tabela sai com
 gravada reprova no CI (`SEMESTRE_ESTRITO: sim`), e uma mudança de balanceamento
 pede outra autorização.
 
-**O que espera o Nathan**: as duas propostas (D1 e D12).
+**O que faltava** — as outras conexões do documento de design e a medição de
+equilíbrio dos poderes — veio na revisão do equilíbrio (4.7).
 
-**O que falta**: as outras conexões do documento de design e a medição de
-equilíbrio dos poderes — em dupla, com dois cadernos no mesmo campo, inclusive.
+### 4.7 Depois da revisão do equilíbrio
+
+Feita em 22 e 23/12/2026, em seis levas, todas medidas na 7.8. O que mudou:
+
+- **Os poderes que anulavam as provas** (o Kanban, a redundância e o *swap*) ganharam
+  limite ou custo, e doze dos que agiam sozinhos passaram a responder ao que o aluno faz
+  (5.2).
+- **As conexões** são doze, e o sorteio das cartas tem pesos (S13).
+- **As zonas da arena** entram com os agravantes nas nove matérias das provas 4 a 6 (S7,
+  5.4). Nenhum poder as apaga.
+- **O recorde de semestre recomeça**: o `semestre.json` foi à sequência 3 (S9).
+
+No que é do jogo de sempre só entrou o que ele não lê: a marca de cenário na hélice e no
+glóbulo da Sabrina e no disco e no caixeiro do Arroyo, o `"zonas": false` de algumas fases e o
+aviso de projétil derrubado aos ouvintes da batalha. Mudou também o piloto `esquiva`, que
+nenhuma linha de base usa. A tradicional seguiu idêntica em todas as levas.
+
+**A linha de base do semestre foi regravada** em 23/12/2026, uma vez só, no fim da revisão,
+como o Nathan pediu. As três primeiras provas sem poderes, nas duas sementes, e a prova 2 da
+semente 7, com o `SELECT`, saíram idênticas, quadro a quadro: sem zona e sem poder mudado, a
+luta é a mesma. As outras 22 mudaram por três razões: as zonas das provas 4 a 6, o sorteio
+com pesos, que dá outras cartas ao caderno do piloto, e as regras novas dos poderes. O
+`segue`, que não vê zona nenhuma, agora zera a prova 4 com e sem o caderno do piloto. E a luta
+do *cache* passou a ser a `c126_e4`, porque a semente 193 fecha agora a redundância.
+
+**O que espera o Nathan**: as propostas D1 e D12, e jogar as provas 4 a 6. O piloto não diz se
+o tamanho e o aviso das zonas são justos, se a prova 4, que continua fácil para quem só desvia
+bem, pede mais, nem quanto valem o índice, a PCA e os outros de movimento na mão de alguém.
+
+**O que falta medir**: a dupla, com dois cadernos no mesmo campo.
 
 ## 5. O catálogo
 
