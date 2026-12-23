@@ -39,6 +39,13 @@ namespace {
             Agiu();
         }
 
+        void AoGastarPontoExtra(Campo& campo) override {
+            // O bolso ja tem um a menos.
+            campo.AlargarAOnda(V::Onda(campo.aluno.PontosExtras() + 1));
+            mCarimbo.Bater("pop_back()", campo.LugarDoCarimbo(), campo.Cor());
+            Agiu();
+        }
+
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();

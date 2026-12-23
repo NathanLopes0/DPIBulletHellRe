@@ -13,6 +13,16 @@
 #include "../../Regras/Variacao.h"
 
 namespace Aprendizados {
+namespace {
+
+    /// Um indice de 'pesos' (nunca vazio), com a chance que o peso dele da.
+    std::size_t Sortear(Variacao::Sorteio& sorteio, const std::vector<int>& pesos) {
+        int sobra = sorteio.Inteiro(0, std::accumulate(pesos.begin(), pesos.end(), 0) - 1);
+        std::size_t k = 0;
+        while (sobra >= pesos[k]) sobra -= pesos[k++];
+        return k;
+    }
+}
 
     int PesoDaCarta(const Caderno& caderno, const Id id, const std::vector<std::string>& aFrente) {
         int peso = Pesos::kBase;
@@ -48,9 +58,7 @@ namespace Aprendizados {
             const bool livre = static_cast<int>(cartas.size()) >= Pesos::kPorPeso;
             std::vector<int> pesos;
             for (const Id id : resto) pesos.push_back(livre ? 1 : PesoDaCarta(caderno, id, aFrente));
-            int sobra = sorteio.Inteiro(0, std::accumulate(pesos.begin(), pesos.end(), 0) - 1);
-            size_t k = 0;
-            while (sobra >= pesos[k]) sobra -= pesos[k++];
+            const std::size_t k = Sortear(sorteio, pesos);
             cartas.push_back(resto[k]);
             resto.erase(resto.begin() + static_cast<std::ptrdiff_t>(k));
         }
@@ -61,5 +69,19 @@ namespace Aprendizados {
             if (std::find(cartas.begin(), cartas.end(), id) != cartas.end()) emOrdem.push_back(id);
         }
         return emOrdem;
+    }
+
+    std::optional<Id> CartaDaTroca(const Caderno& caderno, const std::string& materia, const std::uint32_t semente,
+                                   const std::vector<Id>& naMesa, const std::vector<std::string>& aFrente) {
+        std::vector<Id> faltam;
+        std::vector<int> pesos;
+        for (const Id id : DaMateria(materia)) {
+            if (caderno.Tem(id) || std::find(naMesa.begin(), naMesa.end(), id) != naMesa.end()) continue;
+            faltam.push_back(id);
+            pesos.push_back(PesoDaCarta(caderno, id, aFrente));
+        }
+        if (faltam.empty()) return std::nullopt;
+        Variacao::Sorteio sorteio(semente);
+        return faltam[Sortear(sorteio, pesos)];
     }
 }

@@ -39,6 +39,7 @@ namespace {
 
         void AoGastarPontoExtra(Campo& campo) override {
             // Os da sobrecarga a batalha ja paga (Nota::Conta::GastarPontoExtra); aqui, os a mais.
+            campo.AlargarAOnda(A::Onda(mGastos));
             const int aMais = A::AMais(mGastos++);
             campo.batalha.PagarAcertos(aMais);
             mParcelas.push_back(PontoExtra::TirosNaSobrecarga() + aMais);

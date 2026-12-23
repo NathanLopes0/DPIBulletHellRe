@@ -1024,7 +1024,7 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
         // A Duvida da turma vale mais, e e uma ajuda: enche o lado de quem perguntou.
         const float turma = tiro.DaTurma() ? Juntos::kFatorDaTurma : 1.0f;
         mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f) *
-                                       FatorDaDupla() * turma));
+                                       FatorDaDupla() * turma * tiro.Peso()));
         if (tiro.DaTurma() && quem >= 0) {
             const Player& aluno = *mJogadores[static_cast<size_t>(quem)];
             Avisar([&](OuvinteDaBatalha& o) { o.AoPerguntarEmTurma(*this, aluno); });
@@ -1288,10 +1288,12 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     Player* oOutro = OutroJogador(quemGastou);
 
     if (!oOutro) {
-        // Sozinho, o Ponto Extra limpa a tela, como sempre fez.
+        // Sozinho, o Ponto Extra limpa a tela, como sempre fez. No semestre, quem diz o que ele faz sao os
+        // poderes do aluno, no aviso ai em cima (AprendizadosEmCampo::AoUsarPontoExtra).
         const auto* colisor = ColisorDe(quemGastou);
-        mEfeitos->SoltarOnda(colisor ? colisor->GetCenter() : quemGastou->GetPosition());
-        mEfeitos->Faiscar(colisor ? colisor->GetCenter() : quemGastou->GetPosition(), Hud::Faisca::Coleta);
+        const Vector2 centro = colisor ? colisor->GetCenter() : quemGastou->GetPosition();
+        if (!mGame->EmSemestre()) mEfeitos->SoltarOnda(centro);
+        mEfeitos->Faiscar(centro, Hud::Faisca::Coleta);
         return;
     }
 

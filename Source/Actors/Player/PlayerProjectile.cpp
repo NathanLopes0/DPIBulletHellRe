@@ -169,6 +169,12 @@ void PlayerProjectile::Voltar() {
     SetScale(GetScale() * 1.25f);
 }
 
+void PlayerProjectile::Carregar(const float peso) {
+    mPeso = peso;
+    // So o desenho: o colisor tem raio proprio.
+    SetScale(GetScale() * 1.3f);
+}
+
 void PlayerProjectile::Murchar() {
     if (Murchando()) return;
     mMurcha = 0.0f;

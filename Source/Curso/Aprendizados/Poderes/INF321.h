@@ -51,8 +51,9 @@ namespace Aprendizados {
 
     // ---- A transition (INF 321): virar nao freia, cada meia-volta e um impulso ----
     namespace Transition {
-        /// O impulso da meia-volta: o tempo (s) e o fator; no maximo um a cada kEntre (s).
-        constexpr float kImpulso = 0.3f;
+        /// O impulso da meia-volta: o tempo (s) - o embalo do rumo novo (Impulso::kEmbalo) sai dele - e o fator;
+        /// no maximo um a cada kEntre (s).
+        constexpr float kImpulso = 0.6f;
         constexpr float kFator = 1.6f;
         constexpr float kEntre = 1.0f;
         /// So vira quem vinha correndo: ha kCorrida (s) andando sem dar meia-volta. O toque para o lado - acertar a
@@ -99,6 +100,8 @@ namespace Aprendizados {
         /// getItem(): com quantas a prova comeca - as 'salvas' da anterior e as 'comeca' de todo bolso, ate os
         /// 'cabem' dele. Dever nao se salva.
         int Ler(int salvas, int comeca, int cabem);
+        /// Gastar e um clear(): uma onda curta, ate tantos px do aluno.
+        constexpr float kAlcance = 240.0f;
         /// Quanto tempo o "getItem()" fica em cima do aluno no comeco da prova (s).
         constexpr float kMostra = 2.5f;
     }

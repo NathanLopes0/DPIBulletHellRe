@@ -115,5 +115,10 @@ namespace Aprendizados {
         constexpr int kMaximo = 6;
         /// Quantas casas o vetor passa a ter com 'estrelas' dentro, tendo tido 'casas'.
         int Casas(int casas, int estrelas);
+        /// Gastar e um pop_back(): a onda vai a kOnda px do aluno, e mais kPorEstrela por estrela que 'havia'
+        /// no bolso antes do gasto.
+        constexpr float kOnda = 100.0f;
+        constexpr float kPorEstrela = 50.0f;
+        float Onda(int havia);
     }
 }

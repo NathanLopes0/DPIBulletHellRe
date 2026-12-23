@@ -94,7 +94,7 @@ namespace Aprendizados {
                 q.rotulos.push_back({"nó 1: 1", 0.8f, 0.9f});
             }
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kMigra ? "o seu lado do campo carrega de tiros" : "o balanceador migra você para o outro";
+            q.legenda = t < kMigra ? "o seu lado do campo carrega de tiros" : "correndo para o outro, você migra já";
             return q;
         }
 
@@ -200,7 +200,7 @@ namespace Aprendizados {
                 const float u = Fase(t, kAbre, kAbre + 0.5f);
                 if (u < 1.0f) q.pontos.push_back({Marca::Estrela, kVx + (kX - kVx) * u, kVy + (kY - kVy) * u});
                 else noBolso = 3;
-                if (t >= kAbre && t < kAbre + 0.45f) Onda(q, kX, kY, 1.1f * Fase(t, kAbre, kAbre + 0.45f));
+                if (t >= kAbre && t < kAbre + 0.45f) Onda(q, 0.62f, 0.14f, 0.3f * Fase(t, kAbre, kAbre + 0.3f));
                 q.rotulos.push_back({t < kAbre ? "wait()" : "signal()", kVx, kVy + 0.12f});
             }
             for (int k = 0; k < 3; ++k) {
@@ -209,7 +209,7 @@ namespace Aprendizados {
                 if (k < noBolso) q.pontos.push_back({Marca::Estrela, x, kY + 0.14f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = cheio ? "cheio: a próxima espera a vaga" : "bolso vazio: o professor produz em dobro";
+            q.legenda = t >= kAbre ? "gastou: a onda sai do professor" : cheio ? "cheio: a próxima espera a vaga" : "bolso vazio: o professor produz em dobro";
             return q;
         }
     }

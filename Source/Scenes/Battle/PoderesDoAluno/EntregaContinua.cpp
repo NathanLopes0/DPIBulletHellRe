@@ -1,7 +1,7 @@
 //
 // A entrega continua (INF 221, a Maria Lucia) valendo na luta: build, test e deploy andam sozinhos enquanto o
 // aluno nao leva tiro; aos 20 s, uma estrela e entregue ao lado dele. Levar tiro quebra o build, e o pipeline
-// recomeca.
+// recomeca. Gastar e um hotfix: limpa em volta dele.
 //
 
 #include "Campo.h"
@@ -48,6 +48,12 @@ namespace {
             campo.batalha.SoltarPontoExtra(E::Lugar(campo.Centro(), f.x, f.x + f.w));
             mCarimbo.Bater("entregue!", campo.LugarDoCarimbo(), kBranco);
             campo.Tocar("powerup.wav", 40);
+            Agiu();
+        }
+
+        void AoGastarPontoExtra(Campo& campo) override {
+            campo.AlargarAOnda(E::kAlcance);
+            mCarimbo.Bater("hotfix", campo.LugarDoCarimbo(), campo.Cor());
             Agiu();
         }
 

@@ -1,17 +1,24 @@
 //
 // O overcommit (INF 451, o Goulart) valendo na luta: com o bolso vazio, o aluno ainda gasta um Ponto Extra,
 // fiado - o sistema promete a memoria que nao tem -, e a proxima estrela paga a divida. Quem deixa o bolso
-// descer abaixo de zero e o caderno (Aprendizados::Estrelas::BolsoDe): aqui, a divida que se ve.
+// descer abaixo de zero e o caderno (Aprendizados::Estrelas::BolsoDe): aqui, a divida que se ve, e o OOM killer, que a cada gasto
+// mata os tiros mais perto do aluno.
 //
 
 #include "Campo.h"
 
 #include <cmath>
+#include <cstddef>
 #include <string>
+#include <vector>
 
+#include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF332.h"
+#include "../../../Curso/Aprendizados/Poderes/INF451.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -31,7 +38,21 @@ namespace {
         void Atualizar(Campo& /*campo*/, const float deltaTime) override { mCarimbo.Andar(deltaTime); }
 
         void AoGastarPontoExtra(Campo& campo) override {
-            if (campo.aluno.PontosExtras() >= 0) return;
+            // O OOM killer: os tiros mais perto morrem.
+            const std::vector<BossProjectile*> tiros = campo.TirosSoltos();
+            std::vector<Vector2> onde;
+            onde.reserve(tiros.size());
+            for (const BossProjectile* p : tiros) onde.push_back(p->GetPosition());
+            const std::vector<std::size_t> mortos = Aprendizados::Mochila::Encher(campo.Centro(), onde, Aprendizados::Overcommit::kMata);
+            for (const std::size_t i : mortos) {
+                tiros[i]->Kill();
+                campo.batalha.Faiscar(onde[i], Hud::Faisca::Dissolvido);
+            }
+            if (campo.aluno.PontosExtras() >= 0) {
+                mCarimbo.Bater("oom-killer: " + std::to_string(mortos.size()), campo.LugarDoCarimbo(), campo.Cor());
+                if (!mortos.empty()) Agiu();
+                return;
+            }
             mCarimbo.Bater("overcommit", campo.LugarDoCarimbo(), kVermelho);
             mDivida->SetText(std::to_string(campo.aluno.PontosExtras()));
             Agiu();

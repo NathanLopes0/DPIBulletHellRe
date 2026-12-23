@@ -79,7 +79,7 @@ namespace {
                 campo.Tocar("powerup.wav", 40);
             }
             mDono = mCiclo.Arrancando() && livre;
-            if (mDono && mCorrendo >= kEmbalo) aluno.Impulsionar(kRenovar, kFator);
+            if (mDono) campo.Impulsionar(kRenovar, kFator);
             if (!mCiclo.Arrancando()) return;
             mRastro.push_back({campo.Centro(), 0.0f});
             // Uma Duvida a mais em cada borda do clock.

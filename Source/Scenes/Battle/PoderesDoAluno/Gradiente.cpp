@@ -1,6 +1,6 @@
 //
 // O gradiente descendente (INF 420, o Julio) valendo na luta: os tiros perto viram um relevo, e o
-// aluno escorrega morro abaixo.
+// aluno que anda acelera morro abaixo e freia morro acima.
 //
 
 #include "Campo.h"
@@ -15,6 +15,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF420.h"
 
 namespace PoderesDoAluno {
@@ -72,16 +73,23 @@ namespace {
             }
             mSeta = mSeta + (descida - mSeta) * (1.0f - std::exp(-kVirar * deltaTime));
 
-            // O escorregao: o aluno desliza sozinho na descida, somado ao que ele mesmo anda (o
+            // O escorregao: no rumo em que o aluno ja anda, a descida o acelera, e a subida o freia (o
             // PrenderNoCampo o segura na borda). Nao no chao do jogo de plataforma, nem preso na camera,
             // nem na volta do snapshot: ali quem manda e outro.
             mDesdeASetinha += deltaTime;
             if (descida.LengthSq() < 0.5f || campo.aluno.Chao() || campo.aluno.NaCamera() || campo.restaurando) return;
-            const Vector2 escorregao = descida * (kEscorregao * Inclinacao(campo.Centro(), mTiros));
+            const auto* corpo = campo.aluno.GetComponent<RigidBodyComponent>();
+            const float rapidez = corpo ? corpo->GetVelocity().Length() : 0.0f;
+            const Vector2 rumo = campo.Rumo();
+            const float muda = NoRumo(descida * (kEscorregao * Inclinacao(campo.Centro(), mTiros)), rumo, rapidez,
+                                      campo.aluno.Embalado());
+            if (muda == 0.0f) return;
+            campo.DarImpeto(kPassoDoRastro);
+            const Vector2 escorregao = rumo * muda;
             campo.aluno.SetPosition(campo.aluno.GetPosition() + escorregao * deltaTime);
-            if (escorregao.LengthSq() >= kRastroDesde * kRastroDesde && mDesdeASetinha >= kPassoDoRastro) {
+            if (muda >= kRastroDesde && mDesdeASetinha >= kPassoDoRastro) {
                 mDesdeASetinha = 0.0f;
-                mRastro.push_back({campo.Centro(), descida, 0.0f});
+                mRastro.push_back({campo.Centro(), rumo, 0.0f});
             }
         }
 

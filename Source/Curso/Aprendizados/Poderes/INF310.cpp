@@ -57,6 +57,10 @@ namespace Aprendizados {
 
     bool Balanceamento::Migra(const int meus, const int outros) { return meus >= kMinimo && meus >= 2 * outros; }
 
+    bool Balanceamento::ParaOOutro(const int no, const Vector2 rumo) {
+        return (no == 0 ? rumo.x : -rumo.x) >= kDeLado;
+    }
+
     bool Balanceamento::Livre(const Vector2 onde, const std::vector<Perigo>& perigos) {
         return std::none_of(perigos.begin(), perigos.end(), [&](const Perigo& perigo) {
             const float longe = kLivre + perigo.raio;

@@ -59,17 +59,15 @@ namespace Aprendizados {
 
     // ---- A troca de contexto (INF 451): o escalonador tira o aluno da CPU e o poe ao lado ----
     namespace TrocaDeContexto {
-        /// Armada a cada 9 s; armada, troca quando um tiro chega a kGatilho (px) do aluno.
-        constexpr float kEspera = 9.0f;
+        /// Armada a cada 6 s; armada, troca quando um tiro chega a kGatilho (px) do aluno.
+        constexpr float kEspera = 6.0f;
         constexpr float kGatilho = 50.0f;
-        /// O aluno volta kSalto (px) ao lado, e fica kFora (s) sem levar tiro.
+        /// O aluno volta kSalto (px) adiante, do lado para onde ja corria. Nada o protege: quem perdoa o erro e a
+        /// defesa.
         constexpr float kSalto = 90.0f;
-        constexpr float kFora = 0.3f;
-        /// Os tiros que contam para escolher o lado: a ate tanto (px) do aluno.
-        constexpr float kVizinhos = 200.0f;
-        /// O lado com menos tiros perto de 'aluno' (-1 a esquerda, 1 a direita). No empate, o lado
-        /// contrario ao tiro mais perto; sem tiro nenhum, a direita.
-        int Lado(Vector2 aluno, const std::vector<Vector2>& tiros);
+        /// O lado de quem anda no 'rumo' (unitario): -1 a esquerda, 1 a direita, e 0 quem sobe, desce ou para.
+        constexpr float kDeLado = 0.5f;
+        int Lado(Vector2 rumo);
         /// Se esta armada aos 't' s do relogio do poder, com a ultima troca aos 'ultimo' (negativo:
         /// nenhuma).
         bool Armado(float t, float ultimo);
@@ -112,5 +110,8 @@ namespace Aprendizados {
         /// Quantos o aluno pode ficar devendo: o sistema promete mais memoria do que tem. A proxima estrela
         /// paga a divida.
         constexpr int kDivida = 1;
+        /// E, quando a memoria falta, o OOM killer: cada gasto mata ate tantos tiros, os mais perto do aluno
+        /// (Mochila::Encher).
+        constexpr int kMata = 16;
     }
 }

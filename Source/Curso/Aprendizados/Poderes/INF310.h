@@ -76,6 +76,9 @@ namespace Aprendizados {
         std::pair<int, int> Cargas(const std::vector<Vector2>& tiros, float esquerda, float direita, float meio);
         /// Se o aluno, com 'meus' tiros no no dele e 'outros' no outro, migra.
         bool Migra(int meus, int outros);
+        /// Se quem esta no no 'no' e anda no 'rumo' (unitario) vai para o outro: o balanceador so leva quem ja ia.
+        constexpr float kDeLado = 0.5f;
+        bool ParaOOutro(int no, Vector2 rumo);
         /// Se 'onde' esta sem perigo a menos de kLivre da borda dele.
         bool Livre(Vector2 onde, const std::vector<Perigo>& perigos);
         /// Se esta armado aos 't' s do relogio do poder, com a ultima migracao aos 'ultimo' (negativo:
@@ -126,6 +129,8 @@ namespace Aprendizados {
         constexpr float kAMais = 1.0f;
         /// Com ele cheio, a que ficaria pronta espera a vaga, em vez de cair e se perder: ate kEspera delas.
         constexpr int kEspera = 1;
+        /// Gastar consome a producao: uma onda sai do professor, ate tantos px dele.
+        constexpr float kAlcance = 260.0f;
         /// Quanto cada acerto conta a mais, com 'noBolso' estrelas.
         float AMais(int noBolso);
         /// Se a estrela que fechou agora espera, com 'noBolso' de 'cabem' e 'esperando' ja na fila.

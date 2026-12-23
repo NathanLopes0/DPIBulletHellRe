@@ -51,7 +51,7 @@ namespace Aprendizados {
         return fecharam;
     }
 
-    void Estrelas::Conta::Gastou() { mSobrecarga = PontoExtra::kSobrecarga; }
+    void Estrelas::Conta::Gastou(const float sobrecarga) { mSobrecarga = std::max(mSobrecarga, sobrecarga); }
 
     void Estrelas::Conta::Andar(const float deltaTime) { mSobrecarga = std::max(0.0f, mSobrecarga - deltaTime); }
 }

@@ -42,6 +42,13 @@ namespace {
             mAntes = agora;
         }
 
+        void AoGastarPontoExtra(Campo& campo) override {
+            // A limpeza da tela toda e o que a classe completa conquista.
+            campo.LimparATela();
+            mClarao = kEstouro;
+            Agiu();
+        }
+
         void AoPegarPontoExtra(Campo& campo, const bool coube) override {
             if (coube) return;
             campo.batalha.SoltarOnda(campo.Centro(), O::kAlcance);

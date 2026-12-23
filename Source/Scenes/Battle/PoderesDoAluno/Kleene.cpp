@@ -72,7 +72,7 @@ namespace {
             if (Arranca(mPalavra)) {
                 Player& aluno = campo.aluno;
                 if (!aluno.Impulsionado() || aluno.FatorDoImpulso() == kFator) {
-                    aluno.Impulsionar(kRenovar, kFator);
+                    campo.Impulsionar(kRenovar, kFator);
                     mArrancando = true;
                 }
             }

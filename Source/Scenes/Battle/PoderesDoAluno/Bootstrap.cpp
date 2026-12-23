@@ -1,11 +1,16 @@
 //
 // O bootstrap (INF 425, o Daniel) valendo na luta: a amostra e com reposicao - o primeiro Ponto Extra gasto
-// na prova volta para o bolso, e depois um a cada tres.
+// na prova volta para o bolso, e depois um a cada quatro. E cada gasto sorteia metade dos tiros, que some.
 //
 
 #include "Campo.h"
 
+#include <cstddef>
+#include <vector>
+
+#include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF425.h"
 
@@ -32,7 +37,18 @@ namespace {
         }
 
         void AoGastarPontoExtra(Campo& campo) override {
-            if (!B::Volta(mGastos++) || !campo.aluno.GanharPontoExtra()) return;
+            // A amostra some.
+            const std::vector<BossProjectile*> tiros = campo.TirosSoltos();
+            for (std::size_t i = 0; i < tiros.size(); ++i) {
+                if (!B::NaAmostra(i)) continue;
+                campo.batalha.Faiscar(tiros[i]->GetPosition(), Hud::Faisca::Dissolvido);
+                tiros[i]->Kill();
+            }
+            if (!B::Volta(mGastos++) || !campo.aluno.GanharPontoExtra()) {
+                mCarimbo.Bater("amostra", campo.LugarDoCarimbo(), campo.Cor());
+                if (!tiros.empty()) Agiu();
+                return;
+            }
             mIdade = 0.0f;
             mCarimbo.Bater("com reposição", campo.LugarDoCarimbo(), kBranco);
             campo.Tocar("powerup.wav", 40);

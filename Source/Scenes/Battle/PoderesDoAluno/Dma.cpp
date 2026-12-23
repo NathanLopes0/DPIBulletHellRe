@@ -11,7 +11,10 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/ExtraPointItem.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -26,6 +29,14 @@ namespace {
     constexpr float kAnda = 160.0f;
     constexpr float kRotulo = 34.0f;
 
+    /// O barramento limpo no gasto se ve por tanto (s).
+    constexpr float kMostra = 0.4f;
+
+    Vector2 CentroDe(const Actor& quem) {
+        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
+        return colisor ? colisor->GetCenter() : quem.GetPosition();
+    }
+
     class Dma final : public Poder {
     public:
         Dma(Campo& campo, const bool transborda) : mRotulo(campo.Texto(16, 60)), mTransborda(transborda) {
@@ -34,6 +45,7 @@ namespace {
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
+            mLimpo = std::max(0.0f, mLimpo - deltaTime);
             mVindo.clear();
             for (ExtraPointItem* estrela : AsDele(campo)) {
                 auto* corpo = estrela->GetComponent<RigidBodyComponent>();
@@ -48,7 +60,27 @@ namespace {
             if (!mVindo.empty()) Agiu();
         }
 
+        void AoGastarPontoExtra(Campo& campo) override {
+            const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
+            if (!professor) return;
+            mDe = campo.Centro();
+            mAte = CentroDe(*professor);
+            mLimpo = kMostra;
+            for (BossProjectile* p : campo.TirosSoltos()) {
+                const Vector2 onde = CentroDe(*p);
+                if (!Aprendizados::Dma::NoBarramento(onde, mDe, mAte)) continue;
+                p->Kill();
+                campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
+            }
+            Agiu();
+        }
+
         void Desenhar(Campo& campo) override {
+            if (mLimpo > 0.0f) {
+                const float some = mLimpo / kMostra;
+                Grossa(campo.Linhas(), mDe, mAte, 2.0f * Aprendizados::Dma::kMeiaFaixa, campo.Cor(static_cast<Uint8>(110.0f * some)));
+                Grossa(campo.Linhas(), mDe, mAte, 6.0f, ComAlfa(kAmareloDaEstrela, some));
+            }
             mRotulo->SetIsVisible(!mVindo.empty());
             if (mVindo.empty()) return;
             DrawLinhasComponent& l = campo.Linhas();
@@ -62,7 +94,7 @@ namespace {
 
         /// Acesa transferindo; senao, quanto falta da proxima estrela.
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
-            if (!mVindo.empty()) return {true, 1.0f};
+            if (!mVindo.empty() || mLimpo > 0.0f) return {true, 1.0f};
             return {false, campo.DaProximaEstrela()};
         }
 
@@ -92,6 +124,9 @@ namespace {
         bool mTransborda = false;
         /// Onde estao as que vem, neste quadro.
         std::vector<Vector2> mVindo;
+        /// O barramento que o gasto limpou: de onde a onde, e quanto falta para sumir (s).
+        Vector2 mDe, mAte;
+        float mLimpo = 0.0f;
     };
 }
 

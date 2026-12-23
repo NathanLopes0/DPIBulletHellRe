@@ -92,9 +92,10 @@ namespace Aprendizados {
 
     // ---- A sobrecarga de operador (INF 340): na sobrecarga do Ponto Extra, o tiro ganha outro significado ----
     namespace Sobrecarga {
-        /// Por kDuracao s depois de gastar, o aluno atira - a sobrecarga de sempre travaria o tiro (o mesmo
-        /// tempo, PontoExtra::kSobrecarga) -, e cada Duvida sai com mais uma de cada lado, a kGraus dela.
-        constexpr float kDuracao = 1.5f;
+        /// Por kDuracao s depois de gastar, o aluno atira - a sobrecarga de sempre travaria o tiro na metade
+        /// deles (PontoExtra::kSobrecarga) -, e cada Duvida sai com mais uma de cada lado, a kGraus dela.
+        /// Enquanto o leque dura, os acertos nao contam para a proxima estrela (Estrelas::Conta::Gastou).
+        constexpr float kDuracao = 3.0f;
         constexpr float kGraus = 14.0f;
         /// Os rumos das duas a mais de uma Duvida que sai no rumo 'rumo'.
         std::array<Vector2, 2> Leque(Vector2 rumo);

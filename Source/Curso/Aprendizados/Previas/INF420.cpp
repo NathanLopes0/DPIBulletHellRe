@@ -204,7 +204,7 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, ax, kAlunoY});
             q.legenda = t < kComeca ? "os tiros perto de você viram um relevo"
                         : t < kDesce ? "a seta aponta a descida: menos tiros"
-                        : t < 2.2f   ? "e você escorrega para lá, sozinho"
+                        : t < 2.2f   ? "fugindo para lá, você acelera"
                                      : "a cada 10 s, por 3,5 s";
             return q;
         }
@@ -331,7 +331,8 @@ namespace Aprendizados {
             constexpr float kGasta = 0.8f;
             constexpr float kFecha = 1.8f;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            const float raio = 1.3f * Fase(t, kGasta, kGasta + 0.5f);
+            const int recompensa = Reforco::Recompensa(static_cast<int>(CampoCheio().size()));
+            const float raio = 0.0012f * Reforco::Onda(recompensa) * Fase(t, kGasta, kGasta + 0.3f);
             ForaDaOnda(q, CampoCheio(), kX, kY, raio);
             if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
             // A conta da proxima estrela, ao lado: cada tiro que havia a adianta.
@@ -341,11 +342,11 @@ namespace Aprendizados {
             Retangulo(q, Marca::Efeito, kBx - 0.025f, kPe - kAlto, kBx + 0.025f, kPe);
             const float conta = t < kGasta ? 0.2f : t < kFecha ? 0.2f + 0.8f * Fase(t, kGasta + 0.2f, kFecha) : 0.0f;
             for (float y = 0.0f; y < kAlto * conta; y += 0.028f) Tracar(q, Marca::Estrela, kBx - 0.025f, kPe - y, kBx + 0.025f, kPe - y);
-            if (t >= kGasta && t < kFecha) q.rotulos.push_back({"r = +" + std::to_string(Reforco::Recompensa(static_cast<int>(CampoCheio().size()))), kBx - 0.13f, kPe - kAlto});
+            if (t >= kGasta && t < kFecha) q.rotulos.push_back({"r = +" + std::to_string(recompensa), kBx - 0.13f, kPe - kAlto});
             // Encheu: a estrela cai.
             if (t >= kFecha) q.pontos.push_back({Marca::Estrela, 0.5f + (kX - 0.5f) * Fase(t, kFecha, 3.0f), 0.17f + (kY - 0.17f) * Fase(t, kFecha, 3.0f)});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kGasta ? "gaste com o campo cheio de tiros" : "eles adiantam a próxima estrela";
+            q.legenda = t < kGasta ? "gaste com o campo cheio de tiros" : "eles alargam a onda e adiantam a estrela";
             return q;
         }
     }

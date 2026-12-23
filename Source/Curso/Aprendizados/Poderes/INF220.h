@@ -110,7 +110,8 @@ namespace Aprendizados {
 
     // ---- O TRIGGER (INF 220): pegar uma estrela apaga os tiros em volta ----
     namespace Trigger {
-        /// AFTER INSERT ON bolso: a cada estrela que entra, uma onda curta ate tantos px do aluno.
+        /// AFTER INSERT OR DELETE ON bolso: a cada estrela que entra, e a cada uma que o aluno gasta, uma onda
+        /// curta ate tantos px dele.
         constexpr float kAlcance = 200.0f;
     }
 }

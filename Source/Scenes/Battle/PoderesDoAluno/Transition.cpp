@@ -37,7 +37,7 @@ namespace {
             // O impulso nao soma com outro (Player::Impulsionar): com outro valendo, a meia-volta passa.
             Player& aluno = campo.aluno;
             if (mRumo.Andar(deltaTime, direcao) && t - mDesde >= kEntre && !aluno.Impulsionado()) {
-                aluno.Impulsionar(kImpulso, kFator);
+                campo.Impulsionar(kImpulso, kFator);
                 mDesde = t;
                 mCarimbo.Bater("transition", campo.Centro() + Vector2(0.0f, -56.0f), campo.Cor());
                 Agiu();

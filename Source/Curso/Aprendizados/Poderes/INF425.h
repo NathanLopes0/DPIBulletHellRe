@@ -9,6 +9,7 @@
 #include <deque>
 #include <optional>
 #include <utility>
+#include <cstddef>
 #include <vector>
 
 #include "../../../Motor/Math.h"
@@ -105,6 +106,15 @@ namespace Aprendizados {
         std::optional<Vector2> Componente(const std::vector<Vector2>& passos);
         /// Quanto da variancia dos 'passos' esta no 'eixo' (unitario), de 0 a 1.
         float Explicada(const std::vector<Vector2>& passos, Vector2 eixo);
+        /// Cercado, a reducao de dimensao vira precisao: com kMuitos tiros a ate kPerto (px) dele, o aluno anda a
+        /// kPreciso da rapidez em qualquer rumo, ate sobrar menos que kMuitos - 1.
+        constexpr float kPerto = 120.0f;
+        constexpr int kMuitos = 4;
+        constexpr float kPreciso = 0.65f;
+        /// Se ele anda com precisao agora, com 'perto' tiros em volta; 'antes', se ja andava.
+        bool Cercado(bool antes, int perto);
+        /// O que a precisao tira do 'passo'.
+        Vector2 Freio(Vector2 passo);
         /// O que o 'passo' ganha no eixo 'eixo' (unitario): (kFator - 1) vezes a parte dele no eixo.
         Vector2 Ganho(Vector2 passo, Vector2 eixo);
         /// A nuvem dos passos, e a PC1 achada nela.
@@ -167,5 +177,8 @@ namespace Aprendizados {
         constexpr int kACada = 4;
         /// Se o gasto 'n' da prova (0, 1, 2...) volta.
         bool Volta(int n);
+        /// Gastar sorteia uma amostra dos tiros do professor, e ela some: um sim, um nao, na ordem em que estao
+        /// em campo. Se o de indice 'i' esta nela.
+        bool NaAmostra(std::size_t i);
     }
 }

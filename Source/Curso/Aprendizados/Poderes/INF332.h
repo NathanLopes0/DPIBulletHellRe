@@ -101,7 +101,7 @@ namespace Aprendizados {
         /// Cabem tantos: cada um some e volta como Duvida, no professor.
         constexpr int kCabem = 12;
         /// Os que entram, pelos indices em 'tiros': os que mais valem para quem esta em 'aluno' - os mais
-        /// perto -, do mais perto ao mais longe, ate encher.
-        std::vector<std::size_t> Encher(Vector2 aluno, const std::vector<Vector2>& tiros);
+        /// perto -, do mais perto ao mais longe, ate encher: cabem 'cabem'.
+        std::vector<std::size_t> Encher(Vector2 aluno, const std::vector<Vector2>& tiros, int cabem = kCabem);
     }
 }

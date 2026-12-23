@@ -86,13 +86,13 @@ namespace Aprendizados {
         return std::max(x - kDesliza * dt, pivo - kCorredor);
     }
 
-    std::vector<std::size_t> Mochila::Encher(const Vector2 aluno, const std::vector<Vector2>& tiros) {
+    std::vector<std::size_t> Mochila::Encher(const Vector2 aluno, const std::vector<Vector2>& tiros, const int cabem) {
         std::vector<std::size_t> ordem(tiros.size());
         std::iota(ordem.begin(), ordem.end(), std::size_t{0});
         std::stable_sort(ordem.begin(), ordem.end(), [&](const std::size_t a, const std::size_t b) {
             return (tiros[a] - aluno).LengthSq() < (tiros[b] - aluno).LengthSq();
         });
-        if (ordem.size() > static_cast<std::size_t>(kCabem)) ordem.resize(static_cast<std::size_t>(kCabem));
+        if (ordem.size() > static_cast<std::size_t>(cabem)) ordem.resize(static_cast<std::size_t>(cabem));
         return ordem;
     }
 }

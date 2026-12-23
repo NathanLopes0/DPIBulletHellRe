@@ -76,6 +76,8 @@ namespace Aprendizados {
 
     // ---- O overflow (o combo de Ponto Extra): estrelas demais para o bolso ----
     namespace Overflow {
+        /// Com ele, gastar limpa a tela toda (PontoExtra::kTelaToda), como fora do semestre.
+        ///
         /// Cada acerto conta por kVezes na conta da proxima estrela. O que outro poder da classe somar soma a
         /// isto, e nao multiplica.
         constexpr float kVezes = 3.0f;

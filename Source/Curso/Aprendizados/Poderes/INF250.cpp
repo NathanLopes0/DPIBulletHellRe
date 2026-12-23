@@ -117,6 +117,13 @@ namespace Aprendizados {
 
     // ---- O DMA ----
 
+    bool Dma::NoBarramento(const Vector2 onde, const Vector2 aluno, const Vector2 professor) {
+        const Vector2 faixa = professor - aluno;
+        const float inteira = faixa.LengthSq();
+        const float u = inteira > 0.0f ? std::clamp(Vector2::Dot(onde - aluno, faixa) / inteira, 0.0f, 1.0f) : 0.0f;
+        return (onde - (aluno + faixa * u)).LengthSq() <= kMeiaFaixa * kMeiaFaixa;
+    }
+
     Vector2 Dma::Transferir(const Vector2 onde, const Vector2 velocidade, const Vector2 aluno, const float dt) {
         const Vector2 falta = aluno - onde;
         const float distancia = falta.Length();

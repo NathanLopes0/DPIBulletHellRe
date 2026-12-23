@@ -2,7 +2,8 @@
 // O despacho dinamico (INF 340, o Luizinho) valendo na luta: com um tiro do professor a ate 90 px, o
 // despacho escolhe o metodo pelo tipo de agora - por 1,5 s o aluno e um AlunoComPressa, e o andar() dele
 // e 1,35 vez mais rapido; depois, 3 s de Aluno ate poder de novo, no relogio do poder (o cache, S12, a
-// encurta). O impulso nao soma com outro: com um valendo, o despacho espera.
+// encurta). So no embalo (Impulso::Embalo): o toque curto nao gasta a vez. O impulso nao soma com outro: com
+// um valendo, o despacho espera.
 //
 
 #include "Campo.h"
@@ -42,7 +43,7 @@ namespace {
             if (mUltima >= 0.0f && t - mUltima < kPressa && campo.aluno.FatorDoImpulso() != kFator) {
                 mUltima = t - kPressa;
             }
-            if (!Pode(t, mUltima) || campo.aluno.Impulsionado()) return;
+            if (!Pode(t, mUltima) || !campo.aluno.Embalado() || campo.aluno.Impulsionado()) return;
             std::vector<Vector2> tiros;
             for (const BossProjectile* p : campo.Perigos()) {
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
@@ -50,7 +51,7 @@ namespace {
             }
             if (!Perto(campo.Centro(), tiros)) return;
             // O despacho: o tipo de agora e AlunoComPressa, e o andar() e o dele.
-            campo.aluno.Impulsionar(kPressa, kFator);
+            campo.Impulsionar(kPressa, kFator);
             mUltima = t;
             Agiu();
             mCarimbo.Bater("override", campo.Centro() + Vector2(0.0f, -kAcima), kBranco);

@@ -79,6 +79,11 @@ namespace Aprendizados {
         float Inclinacao(Vector2 onde, const std::vector<Vector2>& tiros);
         /// O escorregao do aluno em 'onde' (px/s): na descida, kEscorregao vezes a Inclinacao.
         Vector2 Escorregao(Vector2 onde, const std::vector<Vector2>& tiros);
+        /// O que a descida faz com quem anda no 'rumo' (unitario) a 'rapidez' px/s: o quanto (px/s) o passo dele
+        /// muda, sem sair do rumo. Morro abaixo, acelera, so no embalo; morro acima, para os tiros, freia ja -
+        /// ate kPreciso da rapidez -, e ele passa entre eles com precisao. Parado, nada.
+        constexpr float kPreciso = 0.6f;
+        float NoRumo(Vector2 escorregao, Vector2 rumo, float rapidez, bool embalado);
         /// O rastro do escorregao: uma seta pequena a cada tanto (s), que dura isto (s), enquanto ele
         /// escorrega mais rapido que kRastroDesde (px/s).
         constexpr float kPassoDoRastro = 0.08f;
@@ -125,6 +130,10 @@ namespace Aprendizados {
         constexpr int kTiros = 2;
         constexpr int kTeto = 20;
         int Recompensa(int tiros);
+        /// E a onda do gasto vai mais longe com ela: kOnda px, e mais kPorAcerto por acerto da recompensa.
+        constexpr float kOnda = 120.0f;
+        constexpr float kPorAcerto = 10.0f;
+        float Onda(int recompensa);
         /// O "+r" sobe do aluno por tanto tempo (s).
         constexpr float kMostra = 0.9f;
     }

@@ -249,6 +249,10 @@ std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa, con
     return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa) + dele));
 }
 
+std::uint32_t SementeDaTroca(const std::uint32_t daEscolha, const int resta) {
+    return Variacao::Misturar(daEscolha, Variacao::Rotulo("semestre, troca " + std::to_string(resta)));
+}
+
 std::vector<std::string> MateriasAFrente(const std::vector<std::string>& codigos, const int etapa) {
     std::vector<std::string> aFrente;
     for (size_t k = static_cast<size_t>(std::max(0, etapa + 1)); k + 1 < codigos.size(); ++k) aFrente.push_back(codigos[k]);
@@ -296,6 +300,7 @@ Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Cadern
     : mProvas(std::move(provas)), mCadernos(std::move(cadernos)) {
     if (mCadernos.empty()) mCadernos.emplace_back();
     mEscolhas.assign(mCadernos.size(), 0);
+    mTrocas.assign(mCadernos.size(), kTrocas);
     mEstrelas.assign(mCadernos.size(), 0);
 }
 
@@ -353,11 +358,24 @@ void Andamento::Escolher(const Aprendizados::Id id, const std::size_t quem) {
     if (!EscolhaPendente(quem)) return;
     // A carta que fecha a classe traz o combo junto (S12).
     Aprendizados::Combos::Aprender(mCadernos[quem], id);
-    ++mEscolhas[quem];
+    Escolheu(quem);
 }
 
 void Andamento::PularEscolha(const std::size_t quem) {
-    if (EscolhaPendente(quem)) ++mEscolhas[quem];
+    if (EscolhaPendente(quem)) Escolheu(quem);
+}
+
+void Andamento::Escolheu(const std::size_t quem) {
+    ++mEscolhas[quem];
+    if (kTrocasVoltamACadaEscolha) mTrocas[quem] = kTrocas;
+}
+
+int Andamento::Trocas(const std::size_t quem) const {
+    return EscolhaPendente(quem) ? mTrocas[quem] : 0;
+}
+
+void Andamento::Trocar(const std::size_t quem) {
+    if (Trocas(quem) > 0) --mTrocas[quem];
 }
 
 void Andamento::GuardarEstrelas(const int quantas, const std::size_t quem) {

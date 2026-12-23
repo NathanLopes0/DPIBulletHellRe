@@ -222,8 +222,8 @@ TEST_CASE("Estrelas: a INF 331, a INF 332 e a INF 340 - a palavra bombeada, a mo
     CHECK(a.x == doctest::Approx(-b.x));
     CHECK(std::fabs(a.x) == doctest::Approx(std::sin(S::kGraus * Math::Pi / 180.0f)));
     CHECK(a.y < -0.9f);
-    // O leque dura o tempo em que o tiro ficaria travado.
-    CHECK(S::kDuracao == doctest::Approx(PontoExtra::kSobrecarga));
+    // O leque dura pelo menos o tempo em que o tiro ficaria travado.
+    CHECK(S::kDuracao >= PontoExtra::kSobrecarga);
 }
 
 TEST_CASE("Estrelas: a INF 110, a INF 310 e a INF 420 - o acumulador, o produtor e a recompensa") {
@@ -266,12 +266,53 @@ TEST_CASE("Estrelas: um gasto nao paga o seguinte - a sobrecarga nao conta, e a 
     CHECK(conta.Contando());
     conta.Andar(1.0f);
     CHECK(conta.Contando());
+    // Com o leque, a espera e a dele, e a de sempre, que vem depois no mesmo gasto, nao a encurta.
+    conta.Gastou(Aprendizados::Sobrecarga::kDuracao);
+    conta.Gastou();
+    conta.Andar(Aprendizados::Sobrecarga::kDuracao - 0.01f);
+    CHECK_FALSE(conta.Contando());
+    conta.Andar(0.02f);
+    CHECK(conta.Contando());
     // O que os poderes devolvem de cada gasto, juntos: pouco mais de meia estrela, na conta mais curta. O resto
     // tem de sair do professor, acerto a acerto.
     const float recompensa = static_cast<float>(Aprendizados::Reforco::kTeto) /
                              static_cast<float>(PontoExtra::kAcertosParaCair - PontoExtra::kFolgaDaQueda);
     const float reposicao = 1.0f / static_cast<float>(Aprendizados::Bootstrap::kACada);
     CHECK(recompensa + reposicao < 0.6f);
+}
+
+TEST_CASE("Estrelas: o que o gasto limpa cresce com o que cada poder conta") {
+    // O vetor: quanto mais cheio, mais longe - e devendo, o minimo.
+    namespace V = Aprendizados::VetorDinamico;
+    CHECK(V::Onda(-1) == V::kOnda);
+    CHECK(V::Onda(1) == doctest::Approx(150.0f));
+    CHECK(V::Onda(V::kMaximo) == doctest::Approx(400.0f));
+    CHECK(V::Onda(99) == V::Onda(V::kMaximo));
+
+    // O acumulador para de crescer junto com a nota.
+    namespace A = Aprendizados::Acumulador;
+    CHECK(A::Onda(0) == A::kOnda);
+    CHECK(A::Onda(1) == doctest::Approx(180.0f));
+    CHECK(A::Onda(50) == doctest::Approx(380.0f));
+
+    namespace R = Aprendizados::Reforco;
+    CHECK(R::Onda(R::Recompensa(0)) == R::kOnda);
+    CHECK(R::Onda(R::kTeto) == doctest::Approx(320.0f));
+
+    // O DMA: a faixa entre os dois, e nada alem das pontas.
+    namespace D = Aprendizados::Dma;
+    const Vector2 aluno(400.0f, 600.0f);
+    const Vector2 professor(400.0f, 100.0f);
+    CHECK(D::NoBarramento(Vector2(400.0f + D::kMeiaFaixa - 1.0f, 350.0f), aluno, professor));
+    CHECK_FALSE(D::NoBarramento(Vector2(400.0f + D::kMeiaFaixa + 1.0f, 350.0f), aluno, professor));
+    CHECK_FALSE(D::NoBarramento(Vector2(400.0f, 600.0f + D::kMeiaFaixa + 1.0f), aluno, professor));
+    CHECK(D::NoBarramento(aluno, aluno, aluno));
+
+    // A amostra do bootstrap e metade; o OOM killer leva mais que a mochila.
+    int naAmostra = 0;
+    for (std::size_t i = 0; i < 40; ++i) naAmostra += Aprendizados::Bootstrap::NaAmostra(i) ? 1 : 0;
+    CHECK(naAmostra == 20);
+    CHECK(Aprendizados::Mochila::Encher(aluno, std::vector<Vector2>(40, professor), Aprendizados::Overcommit::kMata).size() == 16u);
 }
 
 TEST_CASE("Estrelas: a INF 221 - as etapas da entrega, e a estrela nasce dentro do campo") {

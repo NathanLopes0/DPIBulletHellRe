@@ -207,7 +207,7 @@ namespace Aprendizados {
             int gastos = 0;
             for (const float g : kGasta) {
                 if (t >= g) ++gastos;
-                if (t >= g && t < g + 0.45f) Onda(q, kX, kY, 1.1f * Fase(t, g, g + 0.45f));
+                if (t >= g && t < g + 0.45f) Onda(q, kX, kY, 0.0012f * Acumulador::Onda(gastos - 1) * Fase(t, g, g + 0.3f));
             }
             // Cada gasto, uma barra mais alta.
             constexpr float kSobrecarga = 12.0f;
@@ -224,7 +224,7 @@ namespace Aprendizados {
             }
             // Os que ainda ha para gastar.
             for (int k = gastos; k < 3; ++k) q.pontos.push_back({Marca::Estrela, kX - 0.07f + 0.07f * static_cast<float>(k), kY + 0.13f});
-            q.legenda = gastos <= 1 ? "cada Ponto Extra gasto paga nota" : "e o seguinte paga mais que o anterior";
+            q.legenda = gastos <= 1 ? "o gasto paga nota e limpa em volta" : "e o seguinte paga mais, e vai mais longe";
             return q;
         }
     }

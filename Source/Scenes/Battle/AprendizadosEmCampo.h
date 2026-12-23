@@ -18,6 +18,7 @@ class Player;
 
 namespace PoderesDoAluno {
     class Campo;
+    class EmbaloEmCampo;
     class Poder;
     class SinaisEmCampo;
 }
@@ -55,6 +56,7 @@ public:
     void AoFimDoQuadro(Battle& b) override;
     void AoSerAcertado(Battle& b, const Player& aluno, bool porUmTiro) override;
     void AoAcertarOProfessor(Battle& b, const Actor* quemAtirou, bool ouviu) override;
+    void AoRaspar(Battle& b, const Player& aluno) override;
     void AoDerrubar(Battle& b, const Actor* quemAtirou, const Vector2& onde) override;
     void AoPegarPontoExtra(Battle& b, const Player& aluno, bool coube) override;
     void AoUsarPontoExtra(Battle& b, const Player& aluno) override;
@@ -86,4 +88,6 @@ private:
     std::vector<std::string> mNomesDasConexoes;
     /// O que todos mostram igual: a onda de quem agiu ou ficou pronto, e o rastro das Duvidas mudadas.
     std::unique_ptr<PoderesDoAluno::SinaisEmCampo> mSinais;
+    /// O embalo e a carga do raspao; so com algum poder de movimento no caderno.
+    std::unique_ptr<PoderesDoAluno::EmbaloEmCampo> mEmbalo;
 };

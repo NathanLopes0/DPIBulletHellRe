@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -811,6 +812,12 @@ TEST_CASE("Aprendizados: a INF 310 - o fork(), o RPC, o balanceamento, a condica
     CHECK(B::Migra(4, 0));
     CHECK_FALSE(B::Migra(4, 3));
     CHECK_FALSE(B::Migra(3, 0));
+    // So leva quem ja vai para o outro no.
+    CHECK(B::ParaOOutro(0, Vector2(1.0f, 0.0f)));
+    CHECK_FALSE(B::ParaOOutro(0, Vector2(-1.0f, 0.0f)));
+    CHECK(B::ParaOOutro(1, Vector2(-0.7071f, 0.7071f)));
+    CHECK_FALSE(B::ParaOOutro(1, Vector2(0.0f, 1.0f)));
+    CHECK_FALSE(B::ParaOOutro(0, Vector2(0.0f, 0.0f)));
     CHECK_FALSE(B::Livre(Vector2(0.0f, 0.0f), {{Vector2(39.0f, 0.0f), 0.0f}}));
     CHECK(B::Livre(Vector2(0.0f, 0.0f), {{Vector2(41.0f, 0.0f), 0.0f}}));
     CHECK(B::Livre(Vector2(0.0f, 0.0f), {}));
@@ -908,6 +915,13 @@ TEST_CASE("Aprendizados: a INF 425 - a regressao, a PCA, o outlier, o k-medias e
     const Vector2 ganho = P::Ganho(Vector2(10.0f, 4.0f), Vector2(1.0f, 0.0f));
     CHECK(ganho.x == doctest::Approx(10.0f * (P::kFator - 1.0f)));
     CHECK(ganho.y == doctest::Approx(0.0f));
+    // Cercado, ele anda mais devagar em qualquer rumo, e um tiro que entra e sai nao pisca o estado.
+    CHECK_FALSE(P::Cercado(false, P::kMuitos - 1));
+    CHECK(P::Cercado(false, P::kMuitos));
+    CHECK(P::Cercado(true, P::kMuitos - 1));
+    CHECK_FALSE(P::Cercado(true, P::kMuitos - 2));
+    const Vector2 passo(3.0f, -4.0f);
+    CHECK((passo + P::Freio(passo)).Length() == doctest::Approx(5.0f * P::kPreciso));
 
     namespace H = Aprendizados::Histograma;
     CHECK(H::Coluna(0.0f, 0.0f, 800.0f) == 0);
@@ -1026,20 +1040,16 @@ TEST_CASE("Aprendizados: a INF 451 - o swap, a troca de contexto, o kill -9 e o 
     CHECK(disco.Quantos() == 0);
 
     namespace C = Aprendizados::TrocaDeContexto;
-    const Vector2 aluno(100.0f, 100.0f);
-    // O lado com menos tiros perto; os longe nao contam.
-    CHECK(C::Lado(aluno, {Vector2(80.0f, 90.0f), Vector2(70.0f, 120.0f), Vector2(130.0f, 100.0f)}) == 1);
-    CHECK(C::Lado(aluno, {Vector2(120.0f, 90.0f), Vector2(900.0f, 100.0f), Vector2(-900.0f, 100.0f),
-                          Vector2(-800.0f, 100.0f)}) == -1);
-    // No empate, o contrario do mais perto; sem tiro, a direita.
-    CHECK(C::Lado(aluno, {Vector2(90.0f, 100.0f), Vector2(150.0f, 100.0f)}) == 1);
-    CHECK(C::Lado(aluno, {Vector2(110.0f, 100.0f), Vector2(40.0f, 100.0f)}) == -1);
-    CHECK(C::Lado(aluno, {}) == 1);
-    CHECK_FALSE(C::Armado(8.9f, -1.0f));
-    CHECK(C::Armado(9.0f, -1.0f));
-    CHECK_FALSE(C::Armado(15.0f, 9.0f));
-    CHECK(C::Armado(18.0f, 9.0f));
-    CHECK(C::EmT(13.5f, 9.0f).cheia == doctest::Approx(0.5f));
+    // O lado para onde o aluno ja corre, a diagonal inclusive; subindo, descendo ou parado, nenhum.
+    CHECK(C::Lado(Vector2(1.0f, 0.0f)) == 1);
+    CHECK(C::Lado(Vector2(-0.7071f, 0.7071f)) == -1);
+    CHECK(C::Lado(Vector2(0.0f, -1.0f)) == 0);
+    CHECK(C::Lado(Vector2(0.0f, 0.0f)) == 0);
+    CHECK_FALSE(C::Armado(5.9f, -1.0f));
+    CHECK(C::Armado(6.0f, -1.0f));
+    CHECK_FALSE(C::Armado(14.0f, 9.0f));
+    CHECK(C::Armado(15.0f, 9.0f));
+    CHECK(C::EmT(12.0f, 9.0f).cheia == doctest::Approx(0.5f));
 
     namespace R = Aprendizados::RoundRobin;
     CHECK(R::DaVez(0.0f) == 0);
@@ -1062,6 +1072,48 @@ TEST_CASE("Aprendizados: o impulso de um poder de movimento nao passa por cima d
     CHECK_FALSE(I::PodeRenovar(true, 1.5f, 1.5f, false));
     // O dono perdeu a vez - outro trocou o fator (o overclock nao pergunta) -: espera.
     CHECK_FALSE(I::PodeRenovar(true, 1.6f, 1.5f, true));
+}
+
+TEST_CASE("Aprendizados: o embalo so vem de quem segura a direcao") {
+    namespace I = Aprendizados::Impulso;
+    constexpr float kQuadro = 0.02f;
+    const auto andar = [](I::Embalo& e, const int direcao, const float s) {
+        for (float t = 0.0f; t < s - kQuadro / 2.0f; t += kQuadro) e.Andar(kQuadro, direcao);
+    };
+    // O toque curto nao embala; segurar, sim.
+    I::Embalo e;
+    andar(e, 1, 0.14f);
+    CHECK_FALSE(e.Tem());
+    andar(e, 1, 0.12f);
+    CHECK(e.Tem());
+    // A direcao vizinha segue, a 8 com a 1 tambem; virar mais que isso recomeca.
+    andar(e, 8, kQuadro);
+    CHECK(e.Tem());
+    andar(e, 7, kQuadro);
+    CHECK(e.Tem());
+    andar(e, 4, kQuadro);
+    CHECK_FALSE(e.Tem());
+    andar(e, 4, 0.3f);
+    CHECK(e.Tem());
+    // Um tropeco no teclado nao o perde; parar, sim.
+    andar(e, 0, 0.06f);
+    CHECK(e.Tem());
+    andar(e, 0, 0.1f);
+    CHECK_FALSE(e.Tem());
+}
+
+TEST_CASE("Aprendizados: o raspao no impeto carrega as proximas Duvidas") {
+    namespace I = Aprendizados::Impulso;
+    I::Carga c;
+    CHECK_FALSE(c.Gastar());
+    CHECK(c.Raspou());
+    for (int k = 0; k < I::kPorRaspao; ++k) CHECK(c.Gastar());
+    CHECK_FALSE(c.Gastar());
+    // Ate kCabem: cheia, o raspao nao soma.
+    for (int k = 0; k < I::kCabem; ++k) c.Raspou();
+    CHECK(c.duvidas == I::kCabem);
+    CHECK_FALSE(c.Raspou());
+    CHECK(I::kPeso > 1.0f);
 }
 
 TEST_CASE("Aprendizados: um ritmo de periodo zero age uma vez so, e as alavancas nao travam nele") {
@@ -1459,6 +1511,13 @@ TEST_CASE("Aprendizados: o gradiente descendente escorrega para longe dos tiros 
     CHECK(Inclinacao(aluno, cacho) == doctest::Approx(1.0f));
     CHECK(Escorregao(aluno, cacho).Length() == doctest::Approx(kEscorregao));
     CHECK(Escorregao(aluno, cacho).x < 0.0f);
+    // No rumo de quem anda: morro abaixo acelera, so no embalo; morro acima freia sempre, ate kPreciso.
+    const Vector2 desceParaADireita(100.0f, 0.0f);
+    CHECK(NoRumo(desceParaADireita, Vector2(1.0f, 0.0f), 300.0f, true) == doctest::Approx(100.0f));
+    CHECK(NoRumo(desceParaADireita, Vector2(1.0f, 0.0f), 300.0f, false) == doctest::Approx(0.0f));
+    CHECK(NoRumo(desceParaADireita, Vector2(-1.0f, 0.0f), 300.0f, false) == doctest::Approx(-100.0f));
+    CHECK(NoRumo(desceParaADireita, Vector2(-1.0f, 0.0f), 100.0f, true) == doctest::Approx(-100.0f * (1.0f - kPreciso)));
+    CHECK(NoRumo(desceParaADireita, Vector2(0.0f, 0.0f), 0.0f, true) == doctest::Approx(0.0f));
     // Ele ainda manda: o escorregao e mais lento que o aluno andando.
     CHECK(kEscorregao < 300.0f);
     CHECK(kRitmo.duracao < kRitmo.periodo);
@@ -2016,6 +2075,50 @@ TEST_CASE("Aprendizados: a Duvida compilada vale uma por poder de tiro, e o cach
     CHECK(K::EmT(K::kPrimeiro / 2.0f, -1.0f).cheia == doctest::Approx(0.5f));
     CHECK(K::EmT(20.0f + K::kRecarga / 2.0f, 20.0f).cheia == doctest::Approx(0.5f));
     CHECK(K::EmT(40.0f, 20.0f).cheia == doctest::Approx(1.0f));
+}
+
+TEST_CASE("Aprendizados: a carta da troca e outra da materia, que o aluno nao tem e que nao esta na mesa") {
+    Aprendizados::Caderno caderno;
+    caderno.Aprender(Id::Pilha);
+    std::set<Id> sairam;
+    for (std::uint32_t semente = 1; semente <= 200; ++semente) {
+        CAPTURE(semente);
+        const std::vector<Id> mesa = Aprendizados::Cartas(caderno, "INF213", semente);
+        const std::optional<Id> nova = Aprendizados::CartaDaTroca(caderno, "INF213", semente, mesa);
+        REQUIRE(nova.has_value());
+        CHECK(Aprendizados::Da(*nova).materia == "INF213");
+        CHECK(*nova != Id::Pilha);
+        CHECK(std::find(mesa.begin(), mesa.end(), *nova) == mesa.end());
+        // A mesma semente, a mesma carta.
+        CHECK(Aprendizados::CartaDaTroca(caderno, "INF213", semente, mesa) == nova);
+        sairam.insert(*nova);
+    }
+    CHECK(sairam.size() == 5u);
+    // Com a materia inteira na mesa ou no caderno, nao ha outra.
+    CHECK_FALSE(Aprendizados::CartaDaTroca({}, "INF213", 1u, Aprendizados::DaMateria("INF213")).has_value());
+}
+
+TEST_CASE("Semestre: uma troca por escolha, de cada aluno, e so com escolha pendente") {
+    const std::vector<Semestre::Prova> provas(4);
+    Semestre::Andamento a(provas, std::vector<Aprendizados::Caderno>(2));
+    CHECK(a.Trocas(0) == 0);
+    a.Trocar(0);   // sem escolha, nada
+    a.Registrar(80.0f);
+    CHECK(a.Trocas(0) == Semestre::kTrocas);
+    a.Trocar(0);
+    CHECK(a.Trocas(0) == Semestre::kTrocas - 1);
+    CHECK(a.Trocas(1) == Semestre::kTrocas);
+    for (int k = 0; k < 5; ++k) a.Trocar(0);
+    CHECK(a.Trocas(0) == 0);
+    a.Escolher(Id::Heap, 0);
+    a.PularEscolha(1);
+    CHECK(a.Trocas(0) == 0);
+    a.Registrar(80.0f);
+    CHECK(a.Trocas(0) == (Semestre::kTrocasVoltamACadaEscolha ? Semestre::kTrocas : 0));
+    CHECK(a.Trocas(1) == Semestre::kTrocas);
+    CHECK(a.Trocas(7) == 0);
+    CHECK(Semestre::SementeDaTroca(5u, 1) != Semestre::SementeDaTroca(5u, 2));
+    CHECK(Semestre::SementeDaTroca(5u, 1) != 5u);
 }
 
 TEST_CASE("Semestre: cada escolha tem a sua semente, presa na do semestre") {

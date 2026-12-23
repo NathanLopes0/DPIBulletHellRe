@@ -78,7 +78,16 @@ public:
 
     /// O contrario da corrente: o aluno anda 'fator' vezes mais rapido por um tempo (o impulso de
     /// quem solta o foco no FPS da INF 216). Renova, nao acumula.
-    void Impulsionar(float segundos, float fator);
+    /// 'soNoEmbalo': o dos poderes do semestre so vale com o aluno no embalo (DefinirEmbalo) e fora do foco -
+    /// o toque curto e o desvio fino saem na velocidade de sempre. O dos professores vale sempre.
+    void Impulsionar(float segundos, float fator, bool soNoEmbalo = false);
+    /// Se ele segura a direcao ha tempo bastante (Aprendizados::Impulso::Embalo). Quem diz e o semestre.
+    void DefinirEmbalo(const bool embalado) { mEmbalado = embalado; }
+    [[nodiscard]] bool Embalado() const { return mEmbalado && !mFocado; }
+    /// Se o impulso empurra o aluno agora: ha um, e ele nao espera o embalo.
+    [[nodiscard]] bool ImpulsoValendo() const { return mTempoDeImpulso > 0.0f && (!mSoNoEmbalo || Embalado()); }
+    /// O mesmo, e o impulso e de um poder do semestre.
+    [[nodiscard]] bool ImpulsoDePoder() const { return mSoNoEmbalo && ImpulsoValendo(); }
     [[nodiscard]] bool Impulsionado() const { return mTempoDeImpulso > 0.0f; }
     /// Quantas vezes mais rapido o impulso valendo faz o aluno andar; 1 sem impulso. Quem renova o
     /// proprio impulso a cada quadro (o fecho de Kleene) ve por aqui se outro passou na frente.
@@ -113,7 +122,7 @@ public:
     /// Quao rapido o aluno anda neste instante, ja com a corrente e o foco. Fonte unica.
     [[nodiscard]] float VelocidadeDeAndar() const {
         return kVelocidade * (mTempoDeCorrente > 0.0f ? mFatorDaCorrente : 1.0f) * (mFocado ? kFatorDoFoco : 1.0f) *
-               (mTempoDeImpulso > 0.0f ? mFatorDoImpulso : 1.0f);
+               (ImpulsoValendo() ? mFatorDoImpulso : 1.0f);
     }
 
     /// Quanto ainda falta da imunidade do parceiro. Zero quer dizer desprotegido.
@@ -230,6 +239,8 @@ private:
     /// O impulso: o que resta, e quanto ele soma a velocidade.
     float mTempoDeImpulso = 0.0f;
     float mFatorDoImpulso = 1.0f;
+    bool mSoNoEmbalo = false;
+    bool mEmbalado = false;
     /// O reforco do tiro: o que resta, e a tinta das duvidas.
     float mTempoDeReforco = 0.0f;
     /// A camera: o pedido deste quadro, se ele esta preso, onde, e o que o manche pediu.

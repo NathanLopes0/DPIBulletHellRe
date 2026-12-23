@@ -152,6 +152,19 @@ public:
     /// aprendizados da materia em que ele acabou de passar, com a semente do semestre e a dele
     /// (Semestre::SementeDaEscolha); nenhuma sem escolha pendente.
     [[nodiscard]] std::vector<Aprendizados::Id> CartasDoSemestre(std::size_t quem = 0) const;
+    /// O que o sorteio das cartas da escolha pendente do aluno 'quem' olha.
+    struct SorteioDaEscolha {
+        std::string materia;
+        std::uint32_t semente = 0;
+        std::vector<std::string> aFrente;
+    };
+    [[nodiscard]] SorteioDaEscolha DaEscolhaDoSemestre(std::size_t quem) const;
+    /// A carta que entraria no lugar de uma das 'naMesa' do aluno 'quem' (Aprendizados::CartaDaTroca); nada sem
+    /// troca para fazer (Semestre::Andamento::Trocas) ou sem outra carta na materia.
+    [[nodiscard]] std::optional<Aprendizados::Id> CartaDaTrocaDoSemestre(const std::vector<Aprendizados::Id>& naMesa,
+                                                                         std::size_t quem = 0) const;
+    /// Ele trocou: a mesma carta, e a troca foi usada.
+    std::optional<Aprendizados::Id> TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
     /// O aluno 'quem' aprendeu 'id' na escolha pendente dele (Semestre::Andamento::Escolher).
     void AprenderNoSemestre(Aprendizados::Id id, std::size_t quem = 0);
     /// Depois do resultado de uma prova: a escolha do aprendizado, se algum aluno tem uma e carta para

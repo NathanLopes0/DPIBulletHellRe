@@ -88,7 +88,7 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
             constexpr float kY = 0.8f;
             constexpr float kVira = 1.2f;
-            constexpr float kImpulsoP = 0.3f;
+            constexpr float kImpulsoP = 0.6f;
             constexpr float kRapidez = 0.3f;
             // Vai para a direita, vira; a meia-volta e um impulso que acaba em ease-out.
             float x = 0.2f + kRapidez * std::min(t, kVira);

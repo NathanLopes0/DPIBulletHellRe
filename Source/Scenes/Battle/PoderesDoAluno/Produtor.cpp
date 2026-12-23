@@ -58,6 +58,15 @@ namespace {
             }
         }
 
+        void AoGastarPontoExtra(Campo& campo) override {
+            // O aluno consome: a onda sai de quem produz.
+            const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
+            if (!professor) return;
+            campo.batalha.SoltarOnda(professor->GetPosition(), P::kAlcance);
+            mCarimbo.Bater("consume()", mVaga + Vector2(0.0f, -30.0f), kBranco);
+            Agiu();
+        }
+
         void Desenhar(Campo& campo) override {
             if (!mTem) return;
             DrawLinhasComponent& l = campo.Linhas();

@@ -70,9 +70,8 @@ namespace Aprendizados {
         constexpr float kQuente = 2.0f;
         constexpr float kCorrida = 0.25f;
         constexpr float kArranque = 1.5f;
-        /// No arranque, quantas vezes a velocidade de sempre, depois de kEmbalo s para o mesmo lado.
+        /// No arranque, quantas vezes a velocidade de sempre.
         constexpr float kFator = 1.6f;
-        constexpr float kEmbalo = 0.1f;
         /// No arranque, uma Duvida a mais em cada borda do clock: o tempo entre duas (s).
         constexpr float kEntreBordas = 0.125f;
         /// O ciclo: quanto da subida ja andou (s) e quanto falta do arranque (s).
@@ -124,5 +123,9 @@ namespace Aprendizados {
         constexpr float kPerto = 120.0f;
         /// A velocidade da estrela em 'onde', que vinha a 'velocidade', depois de 'dt' s indo para 'aluno'.
         Vector2 Transferir(Vector2 onde, Vector2 velocidade, Vector2 aluno, float dt);
+        /// Gastar limpa o barramento: a faixa do aluno ao professor, kMeiaFaixa px para cada lado.
+        constexpr float kMeiaFaixa = 70.0f;
+        /// Se 'onde' esta nela.
+        bool NoBarramento(Vector2 onde, Vector2 aluno, Vector2 professor);
     }
 }

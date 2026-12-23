@@ -1,6 +1,6 @@
 //
-// O trigger (INF 220, o Thiago) valendo na luta: AFTER INSERT ON bolso - cada estrela que entra no bolso
-// dispara uma onda curta em volta do aluno, que apaga os tiros.
+// O trigger (INF 220, o Thiago) valendo na luta: AFTER INSERT OR DELETE ON bolso - cada estrela que entra no
+// bolso, e cada uma gasta, dispara uma onda curta em volta do aluno, que apaga os tiros.
 //
 
 #include "Campo.h"
@@ -35,6 +35,12 @@ namespace {
             mIdade = 0.0f;
             campo.batalha.SoltarOnda(campo.Centro(), Aprendizados::Trigger::kAlcance);
             mCarimbo.Bater("AFTER INSERT", campo.LugarDoCarimbo(), campo.Cor());
+            Agiu();
+        }
+
+        void AoGastarPontoExtra(Campo& campo) override {
+            campo.AlargarAOnda(Aprendizados::Trigger::kAlcance);
+            mCarimbo.Bater("AFTER DELETE", campo.LugarDoCarimbo(), campo.Cor());
             Agiu();
         }
 

@@ -1,7 +1,7 @@
 //
 // O balanceamento de carga (INF 310, o Vitor) valendo na luta: a cada 10 s o balanceador fica armado e
 // olha a metade de baixo do campo como dois nos, o da esquerda e o da direita. Se o no do aluno pesa -
-// pelo menos quatro tiros e o dobro dos do outro -, o aluno migra para o outro, no espelho de onde
+// pelo menos quatro tiros e o dobro dos do outro - e o aluno ja corre para o outro, migra para ele, no espelho de onde
 // estava, se la esta livre. Senao, espera armado. No modo de plataforma e na camera do Lucas Ferreira
 // nao migra.
 //
@@ -25,6 +25,7 @@
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Curso/Aprendizados/Impulso.h"
 #include "../../../Curso/Aprendizados/Poderes/INF310.h"
 #include "../../../Curso/Aprendizados/Poderes/INF331.h"
 
@@ -70,7 +71,7 @@ namespace {
             const int no = No(c.x, f.x, f.x + f.w);
             const int meus = no == 0 ? mCargas.first : mCargas.second;
             const int outros = no == 0 ? mCargas.second : mCargas.first;
-            if (!Migra(meus, outros)) return;
+            if (!Migra(meus, outros) || !campo.aluno.Embalado() || !ParaOOutro(no, campo.Rumo())) return;
             // O outro no: o espelho de onde ele esta, nos limites dele (Player::PrenderNoCampo), como o do
             // nao-determinismo.
             const auto* desenho = campo.aluno.GetComponent<DrawAnimatedComponent>();
@@ -81,6 +82,7 @@ namespace {
             const Vector2 para = posicao + aoCentro;
             if (!Livre(para, Perigos(campo)) || campo.EmZona(para)) return;
             campo.aluno.SetPosition(posicao);
+            campo.DarImpeto(Aprendizados::Impulso::kDepoisDoSalto);
             mMigracao = Migracao{c, para, 0.0f};
             mUltimo = t;
             Agiu();

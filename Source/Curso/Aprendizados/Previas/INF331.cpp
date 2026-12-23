@@ -237,8 +237,8 @@ namespace Aprendizados {
             constexpr float kY = 0.74f;
             const int sairam = t < kGasta ? 0 : 1 + std::min(Bombeamento::kVezes, static_cast<int>((t - kGasta) / kEntre));
             const float desde = t - kGasta - kEntre * static_cast<float>(sairam - 1);
-            // A primeira e a de sempre, de tela toda; as outras, curtas. O professor nao para de encher o campo.
-            const float raio = sairam == 0 ? 0.0f : sairam == 1 ? 1.3f * Fase(desde, 0.0f, 0.5f) : 0.3f * Fase(desde, 0.0f, 0.3f);
+            // As tres sao curtas, e o professor nao para de encher o campo.
+            const float raio = sairam == 0 ? 0.0f : 0.3f * Fase(desde, 0.0f, 0.3f);
             const float volta = Fase(desde, 0.35f, 0.8f);
             for (std::size_t k = 0; k < CampoCheio().size(); ++k) {
                 const auto& [x, y] = CampoCheio()[k];
@@ -250,7 +250,7 @@ namespace Aprendizados {
             if (sairam > 0 && desde < 0.5f) Onda(q, ax, kY, raio);
             if (sairam > 0) q.rotulos.push_back({Bombeamento::Palavra(sairam), ax, kY + 0.15f});
             q.pontos.push_back({Marca::Aluno, ax, kY});
-            q.legenda = sairam <= 1 ? "Botão 2: a onda limpa a tela" : "e o meio se repete: mais duas ondas";
+            q.legenda = sairam <= 1 ? "Botão 2: a onda limpa em volta" : "e o meio se repete: mais duas ondas";
             return q;
         }
     }

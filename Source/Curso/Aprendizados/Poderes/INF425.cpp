@@ -173,6 +173,10 @@ namespace Aprendizados {
         return eixo * (Vector2::Dot(passo, eixo) * (kFator - 1.0f));
     }
 
+    bool Pca::Cercado(const bool antes, const int perto) { return perto >= (antes ? kMuitos - 1 : kMuitos); }
+
+    Vector2 Pca::Freio(const Vector2 passo) { return passo * (kPreciso - 1.0f); }
+
     bool Pca::Nuvem::Andar(const Vector2 passo, const float dt) {
         if (passo.LengthSq() <= 1.0e-4f) {
             mParado += dt;
@@ -251,6 +255,8 @@ namespace Aprendizados {
         if (t - ultimo < kBarras) return {true, 1.0f - (t - ultimo) / kBarras};
         return Enchendo(ultimo + kBarras, ultimo + kEspera, t);
     }
+
+    bool Bootstrap::NaAmostra(const std::size_t i) { return i % 2 == 0; }
 
     bool Bootstrap::Volta(const int n) { return n >= 0 && n % kACada == 0; }
 }

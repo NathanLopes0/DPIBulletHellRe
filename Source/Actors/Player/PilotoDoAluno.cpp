@@ -215,10 +215,11 @@ bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& anda
     }
     float raio = 6.0f;
     if (const auto* colisor = aluno.GetComponent<CircleColliderComponent>()) raio = colisor->GetRadius();
-    // O impulso que desce tem hora de acabar; o que um poder renova a cada quadro nao desce.
+    // O impulso que desce tem hora de acabar; o que um poder renova a cada quadro nao desce. O que espera o
+    // embalo nao esta na velocidade de agora.
     Simulacao::Impulso impulso;
     const float resta = aluno.RestaDoImpulso();
-    if (resta > 0.0f && resta < mRestaDoImpulso) impulso = {aluno.FatorDoImpulso(), resta};
+    if (resta > 0.0f && resta < mRestaDoImpulso && aluno.ImpulsoValendo()) impulso = {aluno.FatorDoImpulso(), resta};
     mRestaDoImpulso = resta;
     const Simulacao::Rumo r = Simulacao::Desviar(eu.x, eu.y, raio, aluno.VelocidadeDeAndar(), ameacas, alvoX, alvoY, faixa,
                                                  Simulacao::Rumo{mRumoX, mRumoY}, ZonasAVista(aluno, batalha), impulso);
