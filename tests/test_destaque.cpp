@@ -4,7 +4,11 @@
 
 #include "../Source/Interface/Destaque.h"
 
+#include "../Source/Interface/Confirmacao.h"
+
 #include <algorithm>
+#include <cmath>
+#include <set>
 
 TEST_CASE("Destaque: o foco chega em 1 e volta a 0 no tempo dele, sem passar") {
     float foco = 0.0f;
@@ -31,6 +35,68 @@ TEST_CASE("Destaque: o estalo comeca em 0, passa um pouco do lugar e termina nel
     float maior = 0.0f;
     for (float x = 0.0f; x <= 1.0f; x += 0.01f) maior = std::max(maior, Destaque::Estalo(x));
     CHECK(maior == doctest::Approx(1.0f + Destaque::kPassada).epsilon(0.01));
+}
+
+TEST_CASE("Destaque: o movimento passa por poucos quadros, e anda de pixel em pixel") {
+    CHECK(Destaque::EmPassos(-1.0f, 3) == doctest::Approx(0.0f));
+    CHECK(Destaque::EmPassos(0.4f, 3) == doctest::Approx(1.0f / 3.0f));
+    CHECK(Destaque::EmPassos(2.0f, 3) == doctest::Approx(1.0f));
+    CHECK(Destaque::QuadroEm(0.0f, 10.0f, 3) == 0);
+    CHECK(Destaque::QuadroEm(0.25f, 10.0f, 3) == 2);
+    CHECK(Destaque::QuadroEm(0.35f, 10.0f, 3) == 0);
+
+    std::set<float> pulsos, viradas, voos;
+    for (int k = 0; k <= 400; ++k) {
+        const float u = static_cast<float>(k) / 400.0f;
+        pulsos.insert(Destaque::Pulso(u * Destaque::kPulso));
+        viradas.insert(Destaque::ViradaEm(u).largura);
+        voos.insert(Destaque::Voo(u * 1.4f, 1.4f));
+        for (const float px : {Destaque::DeslocamentoDaEntrada(u), Destaque::OndaDaCarta(u * 0.7f, 0).folga}) {
+            CHECK(std::fmod(std::fabs(px), static_cast<float>(Destaque::kPixel)) == doctest::Approx(0.0f));
+        }
+    }
+    CHECK(pulsos.size() == 4);
+    CHECK(viradas.size() == 6);
+    CHECK(voos.size() == 10);
+}
+
+TEST_CASE("Destaque: o cursor do menu chega de fora, e depois vai e volta um pixel") {
+    CHECK(Destaque::FolgaDoCursor(0.0f) == 3);
+    CHECK(Destaque::FolgaDoCursor(0.05f) == 2);
+    int menor = 9, maior = 0;
+    for (float t = 0.13f; t < 3.0f; t += 0.016f) {
+        menor = std::min(menor, Destaque::FolgaDoCursor(t));
+        maior = std::max(maior, Destaque::FolgaDoCursor(t));
+    }
+    CHECK(menor == 0);
+    CHECK(maior == 1);
+}
+
+TEST_CASE("Confirmacao: pisca, faz a acao uma vez so no fim, e o botao de novo pula") {
+    int vezes = 0;
+    Confirmacao c;
+    CHECK_FALSE(c.Andando());
+    CHECK_FALSE(c.Clarao());
+    c.Atualizar(1.0f);
+    c.Pular();
+    CHECK(vezes == 0);
+
+    c.Comecar([&] { ++vezes; });
+    CHECK(c.Clarao());   // acesa no mesmo quadro do botao
+    c.Atualizar(Confirmacao::kPiscada * 1.5f);
+    CHECK_FALSE(c.Clarao());
+    c.Comecar([&] { vezes += 100; });   // ja ha uma andando
+    CHECK(vezes == 0);
+    c.Atualizar(Confirmacao::kDuracao);
+    CHECK(vezes == 1);
+    CHECK_FALSE(c.Andando());
+    c.Atualizar(1.0f);
+    CHECK(vezes == 1);
+
+    c.Comecar([&] { ++vezes; });
+    c.Pular();
+    CHECK(vezes == 2);
+    CHECK_FALSE(c.Andando());
 }
 
 TEST_CASE("Destaque: o pulso vai de 0 a 1 e volta em cada volta") {

@@ -9,6 +9,8 @@
 #include "../Actors/Actor.h"
 #include "../Motor/Font.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../Components/DrawComponents/DrawCartaoComponent.h"
+#include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawSpriteComponent.h"
 
@@ -16,9 +18,10 @@
 #include "TituloDeCena.h"
 #include "../Motor/Fontes.h"
 #include "TextoDeCena.h"
+#include "SonsDeMenu.h"
+#include "../Interface/Destaque.h"
 
 #include <algorithm>
-#include <cmath>
 
 namespace {
 
@@ -71,7 +74,6 @@ namespace {
     /// O Modo Dupla em foco: dourado, e o fundo um pouco mais quente. O pulso so mexe na moldura.
     constexpr SDL_Color kBordaDaDupla = {255, 214, 90, 255};
     constexpr SDL_Color kFundoDaDupla = { 58,  50,  30, 170};
-    constexpr float kPulsoPorSegundo = 0.8f;
 
     /// A dica do botao, a direita da moldura.
     constexpr int kTamanhoDaDica = 20;
@@ -152,16 +154,11 @@ void MainMenu::OnProcessInput(const Uint8 *keyState) {
     // O codigo le as mesmas setas antes do menu andar (as bordas sao dele).
     const bool fechouOCodigo = TocarNoCodigo(keyState, cima, baixo);
 
-    if (mBordaCima.Bateu(cima)) {
-        // Soma kQuantasOpcoes antes do resto.
-        mSelecionada = (mSelecionada - 1 + kQuantasOpcoes) % kQuantasOpcoes;
-        PosicionarSelecao();
-    }
-
-    if (mBordaBaixo.Bateu(baixo)) {
-        mSelecionada = (mSelecionada + 1) % kQuantasOpcoes;
-        PosicionarSelecao();
-    }
+    // Com uma opcao ja escolhida, piscando, o cursor nao anda mais.
+    const bool subiu = mBordaCima.Bateu(cima);
+    const bool desceu = mBordaBaixo.Bateu(baixo);
+    if (subiu && !mConfirmacao.Andando()) Andar(-1);
+    if (desceu && !mConfirmacao.Andando()) Andar(1);
 
     // O botao 1 do painel e o espaco, entao quem ja conhece o jogo nao perde nada.
     const bool confirmar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um)
@@ -170,25 +167,40 @@ void MainMenu::OnProcessInput(const Uint8 *keyState) {
 
     // O botao que fecha o codigo secreto nao escolhe a opcao em foco.
     if (mBordaConfirmar.Bateu(confirmar) && !fechouOCodigo) {
-
-        // So quem comeca uma partida mexe nas sessoes.
-        if (kOpcoes[mSelecionada].destino == Scene::SceneType::Identificacao) {
-            mGame->DefinirModoDeJogo(kOpcoes[mSelecionada].jogadores);
-        }
-
-        // O ranking aberto pelo menu e o geral - a media do curso.
-        if (kOpcoes[mSelecionada].destino == Scene::SceneType::Ranking) {
-            mGame->PedirRanking(Game::PedidoDeRanking{true, 0, Scene::SceneType::MainMenu});
-        }
-
-        if (kOpcoes[mSelecionada].destino == Scene::SceneType::Opcoes) {
-            mGame->AbrirOpcoes();
+        if (mConfirmacao.Andando()) {
+            mConfirmacao.Pular();
             return;
         }
+        SonsDeMenu::Confirmar(mGame);
+        mConfirmacao.Comecar([this] { Escolher(); });
+    }
+}
 
-        mGame->RequestSceneChange(kOpcoes[mSelecionada].destino);
+void MainMenu::Andar(const int passo) {
+    // Soma kQuantasOpcoes antes do resto.
+    mSelecionada = (mSelecionada + passo + kQuantasOpcoes) % kQuantasOpcoes;
+    mNoCursor = 0.0f;
+    PosicionarSelecao();
+    SonsDeMenu::Mudar(mGame);
+}
+
+void MainMenu::Escolher() {
+    // So quem comeca uma partida mexe nas sessoes.
+    if (kOpcoes[mSelecionada].destino == Scene::SceneType::Identificacao) {
+        mGame->DefinirModoDeJogo(kOpcoes[mSelecionada].jogadores);
+    }
+
+    // O ranking aberto pelo menu e o geral - a media do curso.
+    if (kOpcoes[mSelecionada].destino == Scene::SceneType::Ranking) {
+        mGame->PedirRanking(Game::PedidoDeRanking{true, 0, Scene::SceneType::MainMenu});
+    }
+
+    if (kOpcoes[mSelecionada].destino == Scene::SceneType::Opcoes) {
+        mGame->AbrirOpcoes();
         return;
     }
+
+    mGame->RequestSceneChange(kOpcoes[mSelecionada].destino);
 }
 
 bool MainMenu::TocarNoCodigo(const Uint8* keyState, const bool cima, const bool baixo) {
@@ -221,6 +233,8 @@ void MainMenu::MostrarOSegredo() {
 void MainMenu::OnUpdate(const float deltaTime) {
     if (mNeve) mNeve->Atualizar(deltaTime);
     mPulso += deltaTime;
+    mNoCursor += deltaTime;
+    mConfirmacao.Atualizar(deltaTime);
     PintarSelecao();
     if (mTempoDoAviso <= 0.0f || !mAvisoDoSegredo) return;
     mTempoDoAviso -= deltaTime;
@@ -271,8 +285,10 @@ void MainMenu::CriarOpcoes() {
     // A moldura entra antes dos textos e com ordem de desenho menor, para ficar atras deles.
     auto selecao = std::make_unique<Actor>(this);
     selecao->SetPosition(Vector2(largura / 2.0f, AlturaDaOpcao(0, altura)));
-    selecao->AddComponent<DrawCaixaComponent>(kSelecaoLargura, AlturaDaSelecao(altura),
-                                              kBordaDaSelecao, kFundoDaSelecao, 3, 90);
+    const DrawCartaoComponent::Cores cores{kBordaDaSelecao, kFundoDaSelecao};
+    mMoldura = selecao->AddComponent<DrawCartaoComponent>(kSelecaoLargura, AlturaDaSelecao(altura), cores, cores, 90);
+    mCursor = selecao->AddComponent<DrawCursorDeMenuComponent>(DrawCursorDeMenuComponent::Forma::Setas, kSelecaoLargura,
+                                                               AlturaDaSelecao(altura), kBordaDaSelecao, 101);
     mSelecaoAtor = selecao.get();
     AddActor(std::move(selecao));
 
@@ -334,15 +350,17 @@ void MainMenu::PosicionarSelecao() const {
 
 void MainMenu::PintarSelecao() {
     const bool dupla = kOpcoes[mSelecionada].jogadores == Sessao::Modo::Dois;
-    if (auto* caixa = mSelecaoAtor ? mSelecaoAtor->GetComponent<DrawCaixaComponent>() : nullptr) {
-        SDL_Color borda = dupla ? kBordaDaDupla : kBordaDaSelecao;
-        if (dupla) {
-            // Respira devagar entre o dourado cheio e um pouco apagado.
-            const float u = 0.5f + 0.5f * std::sin(mPulso * 6.2831853f * kPulsoPorSegundo);
-            borda.a = static_cast<Uint8>(160.0f + 95.0f * u);
-        }
-        caixa->SetMoldura(borda);
-        caixa->SetFundo(dupla ? kFundoDaDupla : kFundoDaSelecao);
+    if (mMoldura && mCursor) {
+        const SDL_Color cor = dupla ? kBordaDaDupla : kBordaDaSelecao;
+        SDL_Color borda = cor;
+        // Respira devagar entre o dourado cheio e um pouco apagado.
+        if (dupla) borda.a = static_cast<Uint8>(160.0f + 95.0f * Destaque::Pulso(mPulso));
+        const DrawCartaoComponent::Cores cores{borda, dupla ? kFundoDaDupla : kFundoDaSelecao};
+        mMoldura->SetCores(cores, cores);
+        mMoldura->SetClarao(mConfirmacao.Clarao());
+        mCursor->SetCor(cor);
+        mCursor->SetTempo(mNoCursor);
+        mCursor->SetEscolha(mConfirmacao.Tempo());
     }
     for (int i = 0; i < static_cast<int>(mOpcaoAtores.size()); ++i) {
         auto* dc = mOpcaoAtores[static_cast<size_t>(i)]->GetComponent<DrawTextComponent>();

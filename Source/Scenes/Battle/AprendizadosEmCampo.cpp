@@ -13,16 +13,16 @@
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 
 namespace {
-    /// O brilho em volta dos tracos dos poderes (px para cada lado, e quanto da opacidade do traco).
-    constexpr float kLarguraDoBrilho = 7.0f;
-    constexpr float kForcaDoBrilho = 0.45f;
+    /// O pixel dos tracos dos poderes (px), e quanto da opacidade do traco tem o brilho em volta.
+    constexpr int kPixelDosPoderes = 3;
+    constexpr float kForcaDoBrilho = 0.3f;
 }
 
 AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno,
                                          const Aprendizados::Caderno* doParceiro)
     : mAluno(aluno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)),
       mSinais(std::make_unique<PoderesDoAluno::SinaisEmCampo>()) {
-    mCampo->Linhas().DefinirBrilho(kLarguraDoBrilho, kForcaDoBrilho);
+    mCampo->Linhas().DefinirPixels(kPixelDosPoderes, kForcaDoBrilho);
     std::vector<Aprendizados::Id> ids;
     for (const Aprendizados::Id id : caderno.Itens()) {
         if (auto poder = PoderesDoAluno::Criar(id, *mCampo, caderno)) {

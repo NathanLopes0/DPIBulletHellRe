@@ -226,6 +226,15 @@ TEST_CASE("Resultado: so o gabinete volta sozinho, e so depois da espera") {
     CHECK(kEsperaNoGabinete > kTravaDoMenu);
 }
 
+TEST_CASE("Resultado: a luta que abriu o Modo Semestre volta sozinha em qualquer lugar, depois de se ler a nota") {
+    for (const bool arcade : {false, true}) {
+        CHECK_FALSE(VoltaSozinha(arcade, kEsperaDaRevelacao - 0.1f, true));
+        CHECK(VoltaSozinha(arcade, kEsperaDaRevelacao, true));
+    }
+    CHECK(kEsperaDaRevelacao < kEsperaNoGabinete);
+    CHECK(kEsperaDaRevelacao > kTravaDoMenu);
+}
+
 TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e antes da parte de cada um") {
     Resumo r;
     r.nota = 85.0f;

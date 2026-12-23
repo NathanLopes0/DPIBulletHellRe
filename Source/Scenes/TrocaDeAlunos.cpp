@@ -7,6 +7,7 @@
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Entrada/Painel.h"
 #include "../Aluno/Sessao.h"
 #include "../Motor/Game.h"
@@ -76,11 +77,13 @@ void TrocaDeAlunos::OnProcessInput(const Uint8* keyState) {
     if (passo != 0 && mPainel) {
         mSelecionada = (mSelecionada + passo + kQuantas) % kQuantas;
         mPainel->Selecionar(mSelecionada);
+        SonsDeMenu::Mudar(mGame);
     }
 
     const bool confirmar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um)
                         || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     if (mBordaConfirmar.Bateu(confirmar)) {
+        SonsDeMenu::Confirmar(mGame);
         // Como no menu principal: as sessoes sao refeitas, e a entrada comeca do primeiro aluno.
         mGame->DefinirModoDeJogo(kModos[mSelecionada]);
         mGame->RequestSceneChange(SceneType::Identificacao);

@@ -12,6 +12,7 @@
 #include <SDL_scancode.h>
 
 #include "Scene.h"
+#include "SonsDeMenu.h"
 #include "TextoDeCena.h"
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
@@ -38,9 +39,9 @@ namespace {
     const SDL_Color kFundoEmFoco{22, 28, 54, 250};
     const SDL_Color kMolduraDaPrevia{70, 86, 130, 230};
     const SDL_Color kFundoDaPrevia{6, 8, 18, 235};
-    /// O brilho dos tracos da previa, como o dos poderes na luta (AprendizadosEmCampo), na escala dela.
-    constexpr float kBrilhoDaPrevia = 4.0f;
-    constexpr float kForcaDoBrilho = 0.4f;
+    /// Os tracos da previa em pixels, como os poderes na luta (AprendizadosEmCampo), na escala dela.
+    constexpr int kPixelDaPrevia = 2;
+    constexpr float kForcaDoBrilho = 0.25f;
     const SDL_Color kNada{0, 0, 0, 0};
     const SDL_Color kDourado{255, 214, 0, 255};
     const SDL_Color kBranco{255, 255, 255, 255};
@@ -61,8 +62,7 @@ namespace {
     /// carta voar para o caderno (s, contando do fim do anuncio).
     constexpr float kForcaDoVeuDaTela = 165.0f;
     constexpr float kClareia = 0.8f;
-    /// O giro da carta no voo (graus), e quanto ela sai para o lado no meio dele (px).
-    constexpr float kGiroNoVoo = -14.0f;
+    /// Quanto a carta sai para o lado no meio do voo (px).
     constexpr float kCurvaDoVoo = 46.0f;
     /// As faiscas da carta que fecha um combo, e quanto delas se ve com o cursor noutra.
     constexpr int kFaiscasDaCarta = 18;
@@ -131,7 +131,7 @@ namespace {
     /// Em foco, a carta inteira sobe isto (px).
     constexpr float kSobe = 12.0f;
     /// O que a folha leva alem da carta: o brilho em volta dela (px).
-    constexpr float kFolgaDaFolha = 22.0f;
+    constexpr float kFolgaDaFolha = 26.0f;
     /// O nome embaixo da carta encolhida: a distancia dela, e a largura (px).
     constexpr float kNomeAbaixo = 21.0f;
     constexpr int kLarguraDoNome = 116;
@@ -300,7 +300,7 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
     campo->AddComponent<DrawCaixaComponent>(static_cast<int>(kPreviaLargura) + 8, static_cast<int>(kPreviaAltura) + 8,
                                             kMolduraDaPrevia, kFundoDaPrevia, 1, OrdemDaCarta(indice, kDaCartaAPrevia));
     carta.previa = campo->AddComponent<DrawLinhasComponent>(OrdemDaCarta(indice, kDaCartaAPrevia + 1));
-    carta.previa->DefinirBrilho(kBrilhoDaPrevia, kForcaDoBrilho);
+    carta.previa->DefinirPixels(kPixelDaPrevia, kForcaDoBrilho);
     carta.canto = meio - Vector2(kPreviaLargura / 2.0f, kPreviaAltura / 2.0f);
     // Os rotulos andam com a previa, e nao com as pecas (DesenharPrevias).
     for (DrawTextComponent*& r : carta.rotulos) {
@@ -513,7 +513,7 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     CartaNaTela& carta = mCartas[indice];
     const int i = static_cast<int>(indice);
     const bool escolhida = i == mEscolhida;
-    const float foco = Destaque::Suave(carta.foco);
+    const float foco = Destaque::EmPassos(carta.foco, Destaque::kPassosDoFoco);
 
     // Em foco a carta inteira sobe; entrando, ela ainda vem de baixo. Quem escolhe antes de ela chegar
     // nao espera: a carta ja esta no lugar.
@@ -541,7 +541,6 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
         const Vector2 caderno(mMeio, MedidasDa(mLugar).caderno.y);
         pose.centro = Vector2::Lerp(naTela, caderno, voo) + Vector2(kCurvaDoVoo * std::sin(Math::Pi * voo), 0.0f);
         pose.escalaX = pose.escalaY = Destaque::EscalaNoVoo(voo);
-        pose.angulo = kGiroNoVoo * voo;
         pose.opacidade = voo >= 1.0f ? 0.0f : 1.0f;
     }
     if (naFolha) carta.folha->SetPose(pose);
@@ -634,10 +633,12 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
 
     if (mBordaEsquerda.Bateu(esquerda) && mCursor > 0) {
         --mCursor;
+        SonsDeMenu::Mudar(mGame);
         AtualizarEstado();
     }
     if (mBordaDireita.Bateu(direita) && mCursor + 1 < static_cast<int>(mCartas.size())) {
         ++mCursor;
+        SonsDeMenu::Mudar(mGame);
         AtualizarEstado();
     }
     if (confirmou) Aprender();

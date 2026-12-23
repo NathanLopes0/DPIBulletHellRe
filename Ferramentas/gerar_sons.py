@@ -17,6 +17,12 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   explicou com mais um degrau, porque foram os dois.
 - Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
   que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
+- Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
+  como nos consoles de 8 bits, baixo: toca a cada passo.
+- Assets/Sounds/menu_confirmar.wav: a opcao foi escolhida. Dois bips da mesma onda, subindo.
+- Assets/Sounds/prova1.wav a prova6.wav: as provas do Modo Semestre pousando, no dia em que ele
+  aparece (Source/Interface/SemestreAparece.h). Um baque e um bip, cada um uma nota acima do anterior.
+- Assets/Sounds/semestre.wav: a faixa do modo se abre. A fanfarra: a mesma escala, ate o acorde.
 
 Uso:  python3 Ferramentas/gerar_sons.py [pasta de destino]
 """
@@ -92,6 +98,97 @@ VOLUME_DO_DESTRANCOU = 0.28
 
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
+
+
+# ---- Os menus ----
+
+TOQUES_DE_MUDAR = [              # mi, um so
+    (659.3, 0.00, 0.045),
+]
+DURACAO_DE_MUDAR = 0.05
+VOLUME_DE_MUDAR = 0.13
+
+TOQUES_DE_CONFIRMAR = [          # si e mi, o "moeda!" dos fliperamas
+    (987.8, 0.00, 0.06),
+    (1318.5, 0.06, 0.16),
+]
+DURACAO_DE_CONFIRMAR = 0.22
+VOLUME_DE_CONFIRMAR = 0.15
+
+
+def amostra_quadrada(t, toques, volume):
+    for freq, inicio, dur in toques:
+        u = t - inicio
+        if u < 0.0 or u >= dur:
+            continue
+        # Um quarto do ciclo em cima, o timbre dos canais de pulso. O volume cai em oito degraus, e o
+        # ultimo e o silencio: nao estala no fim.
+        onda = 1.0 if (freq * u) % 1.0 < 0.25 else -1.0
+        degrau = 1.0 - math.floor(8.0 * u / dur) / 7.0
+        return onda * degrau * volume
+    return 0.0
+
+
+# ---- O Modo Semestre aparece ----
+
+NOTAS_DAS_PROVAS = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5]   # do, re, mi, sol, la, do
+DURACAO_DA_PROVA = 0.17
+VOLUME_DA_PROVA = 0.17
+VOLUME_DO_BAQUE = 0.22
+
+FANFARRA = [                     # sol-do-mi-sol, mi, e o do de cima
+    (784.0, 0.00, 0.09),
+    (1046.5, 0.09, 0.09),
+    (1318.5, 0.18, 0.09),
+    (1568.0, 0.27, 0.20),
+    (1318.5, 0.47, 0.10),
+    (1568.0, 0.57, 0.12),
+    (2093.0, 0.69, 0.70),
+]
+# A segunda voz, uma terca ou uma quarta abaixo, e o baixo, em onda triangular.
+SEGUNDA_VOZ = [
+    (523.3, 0.00, 0.09),
+    (784.0, 0.09, 0.09),
+    (1046.5, 0.18, 0.09),
+    (1318.5, 0.27, 0.20),
+    (1046.5, 0.47, 0.10),
+    (1318.5, 0.57, 0.12),
+    (1568.0, 0.69, 0.70),
+]
+BAIXO = [
+    (130.8, 0.00, 0.25),
+    (196.0, 0.27, 0.20),
+    (174.6, 0.47, 0.20),
+    (261.6, 0.69, 0.70),
+]
+DURACAO_DA_FANFARRA = 1.40
+VOLUME_DA_FANFARRA = 0.12
+
+
+def amostra_triangular(t, toques, volume):
+    for freq, inicio, dur in toques:
+        u = t - inicio
+        if u < 0.0 or u >= dur:
+            continue
+        # O canal do baixo dos 8 bits: um triangulo em dezesseis degraus, sem envelope, so com o fim suave.
+        fase = (freq * u) % 1.0
+        onda = round((4.0 * abs(fase - 0.5) - 1.0) * 8.0) / 8.0
+        return onda * min(1.0, (dur - u) / 0.02) * volume
+    return 0.0
+
+
+def amostra_da_prova(t, nota):
+    # O baque: um grave que cai depressa. O bip entra junto, por cima.
+    baque = 0.0
+    if t < 0.08:
+        fase = (180.0 * t - 700.0 * t * t) % 1.0
+        baque = (1.0 if fase < 0.5 else -1.0) * (1.0 - math.floor(8.0 * t / 0.08) / 7.0) * VOLUME_DO_BAQUE
+    return baque + amostra_quadrada(t, [(nota, 0.01, DURACAO_DA_PROVA - 0.01)], VOLUME_DA_PROVA)
+
+
+def amostra_da_fanfarra(t):
+    return (amostra_quadrada(t, FANFARRA, VOLUME_DA_FANFARRA) + amostra_quadrada(t, SEGUNDA_VOZ, 0.6 * VOLUME_DA_FANFARRA)
+            + amostra_triangular(t, BAIXO, 1.6 * VOLUME_DA_FANFARRA))
 
 
 # ---- O toque ----
@@ -171,6 +268,17 @@ def main(pasta):
                   for i in range(int(TAXA * DURACAO_DO_DESTRANCOU))]
     gravar(os.path.join(pasta, 'destrancou.wav'), destrancou)
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
+    mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
+             for i in range(int(TAXA * DURACAO_DE_MUDAR))]
+    gravar(os.path.join(pasta, 'menu_mudar.wav'), mudar)
+    confirmar = [amostra_quadrada(i / TAXA, TOQUES_DE_CONFIRMAR, VOLUME_DE_CONFIRMAR)
+                 for i in range(int(TAXA * DURACAO_DE_CONFIRMAR))]
+    gravar(os.path.join(pasta, 'menu_confirmar.wav'), confirmar)
+    for k, nota in enumerate(NOTAS_DAS_PROVAS):
+        prova = [amostra_da_prova(i / TAXA, nota) for i in range(int(TAXA * DURACAO_DA_PROVA))]
+        gravar(os.path.join(pasta, f'prova{k + 1}.wav'), prova)
+    fanfarra = [amostra_da_fanfarra(i / TAXA) for i in range(int(TAXA * DURACAO_DA_FANFARRA))]
+    gravar(os.path.join(pasta, 'semestre.wav'), fanfarra)
 
 
 if __name__ == '__main__':

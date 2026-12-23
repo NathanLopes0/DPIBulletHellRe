@@ -13,6 +13,18 @@
 /// DrawTrilhaDoSemestreComponent.
 namespace Destaque {
 
+    // ---- Os poucos quadros ----
+    //
+    // O movimento e de fliperama: em vez de deslizar, cada coisa passa por poucas posicoes, em pixels de
+    // kPixel. As funcoes daqui ja devolvem o valor assim.
+
+    /// O lado de um pixel das telas de escolha (Components/DrawComponents/Pixels.h).
+    constexpr int kPixel = 4;
+    /// 'x' (0 a 1; fora disso, a ponta mais perto) no mais perto de 'passos' degraus iguais.
+    float EmPassos(float x, int passos);
+    /// Qual dos 'quantos' quadros de uma animacao que se repete esta na tela aos 't' segundos.
+    int QuadroEm(float t, float porSegundo, int quantos);
+
     /// 0 a 1, suave nas pontas; fora disso, a ponta mais perto.
     float Suave(float x);
     /// 0 a 1, passando um pouco do lugar e voltando: quem chega estalando. A maior passada e de
@@ -27,10 +39,15 @@ namespace Destaque {
     /// O foco de um cartao (0 a 1) um quadro depois: anda para 1 com o cursor nele, e para 0 sem.
     float Andar(float foco, bool comOCursor, float deltaTime);
     /// Quanto o cartao em foco cresce para cada lado (px).
-    constexpr int kCresce = 7;
+    constexpr int kCresce = 2 * kPixel;
+    /// Em quantos passos ele cresce.
+    constexpr int kPassosDoFoco = 2;
     /// A moldura em foco pulsa: de 0 a 1 e de volta, uma vez a cada kPulso segundos.
     constexpr float kPulso = 1.6f;
     float Pulso(float t);
+    /// O cursor de um menu, 't' segundos depois de chegar numa opcao: a quantos pixels (de kPixel) do lugar
+    /// ele esta. Chega de fora em tres quadros, e depois vai e volta um pixel.
+    int FolgaDoCursor(float t);
 
     // ---- A entrada ----
 
@@ -43,7 +60,7 @@ namespace Destaque {
     /// antes de partir, 1 no lugar.
     float Entrada(float t, int k);
     /// De quantos pixels de baixo o cartao vem, com a entrada em 'andamento' (Estalo).
-    constexpr float kDescida = 46.0f;
+    constexpr float kDescida = 48.0f;
     float DeslocamentoDaEntrada(float andamento);
 
     // ---- A trilha da faixa do Modo Semestre ----

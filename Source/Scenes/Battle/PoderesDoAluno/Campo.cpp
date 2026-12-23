@@ -269,7 +269,7 @@ namespace PoderesDoAluno {
         const Vector2 lado = Vector2(-ao.y, ao.x) * (0.5f * largura / comprimento);
         l.Triangulo(a - lado, a + lado, b + lado, cor);
         l.Triangulo(a - lado, b + lado, b - lado, cor);
-        // A linha do meio: e dela o brilho (DrawLinhasComponent::DefinirBrilho).
+        // A linha do meio: e dela o brilho (DrawLinhasComponent::DefinirPixels).
         l.Acrescentar(a, b, cor);
     }
 

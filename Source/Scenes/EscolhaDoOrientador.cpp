@@ -13,6 +13,7 @@
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
 #include "../Regras/Nota.h"
@@ -386,9 +387,9 @@ void EscolhaDoOrientador::OnProcessInput(const Uint8* keyState) {
             desfazer = desfazer || keyState[SDL_SCANCODE_ESCAPE];
         }
 
-        if (esquerda && !antes.esquerda) { mVotacao.Mover(a, -1); mMudou = true; }
-        if (direita && !antes.direita)   { mVotacao.Mover(a, +1); mMudou = true; }
-        if (votar && !antes.votar)       { mVotacao.Votar(a);     mMudou = true; }
+        if (esquerda && !antes.esquerda) { mVotacao.Mover(a, -1); mMudou = true; SonsDeMenu::Mudar(mGame); }
+        if (direita && !antes.direita)   { mVotacao.Mover(a, +1); mMudou = true; SonsDeMenu::Mudar(mGame); }
+        if (votar && !antes.votar)       { mVotacao.Votar(a);     mMudou = true; SonsDeMenu::Confirmar(mGame); }
         if (desfazer && !antes.desfazer) {
             if (mVotacao.Desfazer(a)) {
                 mMudou = true;

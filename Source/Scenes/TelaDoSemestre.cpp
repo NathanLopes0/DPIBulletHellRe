@@ -8,6 +8,7 @@
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
 #include "../Motor/Fontes.h"
@@ -15,6 +16,7 @@
 #include "../Entrada/Painel.h"
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
+#include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Interface/Destaque.h"
@@ -156,6 +158,11 @@ void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) 
     auto cartao = std::make_unique<Actor>(this);
     cartao->SetPosition(Vector2(x, y));
     mCartoes.push_back(cartao->AddComponent<DrawCartaoComponent>(kLarguraDoCartao, kAlturaDoCartao, parado, aceso, 100));
+    mCartoes.back()->SetCantoneiras(false);   // um cartao encosta no outro
+    if (estado == QuadroDoSemestre::Estado::DaVez) {
+        mEstouro = cartao->AddComponent<DrawCursorDeMenuComponent>(DrawCursorDeMenuComponent::Forma::Nenhuma,
+                                                                   kLarguraDoCartao, kAlturaDoCartao, kDaVez.moldura, 260);
+    }
     naFila(AddActor(std::move(cartao)));
 
     const int largura = kLarguraDoCartao - 16;
@@ -198,6 +205,7 @@ void TelaDoSemestre::Brilhar() {
     if (!a) return;
     const float pulso = Destaque::Pulso(mTempo);
     const float passou = Destaque::Suave(mTempo / kPassagem);
+    if (mEstouro) mEstouro->SetEscolha(mConfirmacao.Tempo());
     for (size_t k = 0; k < mCartoes.size(); ++k) {
         const int prova = static_cast<int>(k);
         float foco = 0.0f;
@@ -215,6 +223,7 @@ void TelaDoSemestre::Brilhar() {
             }
         }
         mCartoes[k]->SetFoco(foco, a->Concluido() ? 1.0f : pulso);
+        mCartoes[k]->SetClarao(mConfirmacao.Clarao() && QuadroDoSemestre::EstadoDa(*a, prova) == QuadroDoSemestre::Estado::DaVez);
     }
 }
 
@@ -237,9 +246,11 @@ void TelaDoSemestre::MostrarRodape() {
 void TelaDoSemestre::Seguir() {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     if (a && !a->Acabou()) {
-        mGame->IrParaAProvaDoSemestre();
+        SonsDeMenu::Confirmar(mGame);
+        mConfirmacao.Comecar([this] { mGame->IrParaAProvaDoSemestre(); });
         return;
     }
+    SonsDeMenu::Confirmar(mGame);
     Sair();
 }
 
@@ -251,6 +262,7 @@ void TelaDoSemestre::Sair() {
 void TelaDoSemestre::OnUpdate(const float deltaTime) {
     mTempo += deltaTime;
     mEntrada.Atualizar(mTempo);
+    mConfirmacao.Atualizar(deltaTime);
     Brilhar();
     if (mTrancando > 0.0f) {
         mTrancando -= deltaTime;
@@ -277,6 +289,11 @@ void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
     const bool confirmar = apertou(Painel::Botao::Um) || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     const bool voltar = apertou(Painel::Botao::Dois) || keyState[SDL_SCANCODE_ESCAPE];
 
+    // Escolhida a prova, o cartao pisca: o mesmo botao pula, e os outros esperam.
+    if (mConfirmacao.Andando()) {
+        if (mBordaConfirmar.Bateu(confirmar)) mConfirmacao.Pular();
+        return;
+    }
     if (mBordaConfirmar.Bateu(confirmar)) {
         Seguir();
         return;

@@ -893,7 +893,8 @@ int Game::DesfazerMatriculas() {
     const Materias::Lista& materias = Materias::Carregadas();
     int desfeitas = 0;
     for (size_t i = 0; i < mSessoes.size(); ++i) {
-        bool mudou = false;
+        // E o Modo Semestre volta a aparecer, para quem ja o abriu.
+        bool mudou = mSessoes[i].progresso.EsquecerAtividade(Semestre::kChaveDaRevelacao);
         for (const Materias::Materia& m : materias.materias) {
             // A secreta aberta a mao (F10) fecha junto - e a revelacao volta a acontecer.
             if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaLiberacao(m.codigo))) {
@@ -1252,6 +1253,20 @@ bool Game::SemestreENovidade() const {
     return std::none_of(mSessoes.begin(), mSessoes.end(), [this](const Sessao::Dados& sessao) {
         return sessao.progresso.MelhorSemestre(ModoDoRecorde()).has_value();
     });
+}
+
+bool Game::SemestreParaRevelar() const {
+    return std::any_of(mSessoes.begin(), mSessoes.end(), [](const Sessao::Dados& sessao) {
+        return Semestre::FaltaRevelar(Materias::Carregadas(), sessao.progresso);
+    });
+}
+
+void Game::MarcarSemestreRevelado() {
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        if (!Semestre::FaltaRevelar(Materias::Carregadas(), mSessoes[i].progresso)) continue;
+        mSessoes[i].progresso.RegistrarAtividade(Semestre::kChaveDaRevelacao);
+        if (ProgressoEGravado(i)) GravarFicha(i);
+    }
 }
 
 bool Game::ComecarSemestre(const std::uint32_t semente) {

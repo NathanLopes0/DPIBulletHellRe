@@ -12,6 +12,7 @@
 #include "../Actors/Actor.h"
 #include "../Motor/Game.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../Components/DrawComponents/DrawCartaoComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 
 namespace {
@@ -24,6 +25,7 @@ namespace {
     void Visivel(Actor* a, const bool visivel) {
         if (!a) return;
         if (auto* c = a->GetComponent<DrawCaixaComponent>()) c->SetIsVisible(visivel);
+        if (auto* c = a->GetComponent<DrawCartaoComponent>()) c->SetIsVisible(visivel);
         if (auto* t = a->GetComponent<DrawTextComponent>()) t->SetIsVisible(visivel);
     }
 }
@@ -64,9 +66,8 @@ PainelDeMenu::PainelDeMenu(Scene& cena, Font* fonte, const std::string& titulo,
     // A moldura da opcao em foco entra antes dos textos e com ordem menor, para ficar atras deles.
     auto selecao = std::make_unique<Actor>(&cena);
     selecao->SetPosition(mMeio);
-    selecao->AddComponent<DrawCaixaComponent>(kLarguraDaSelecao, kAlturaDaSelecao,
-                                              SDL_Color{235, 235, 235, 255}, SDL_Color{34, 38, 48, 150},
-                                              3, o + 2);
+    const DrawCartaoComponent::Cores cores{{235, 235, 235, 255}, {34, 38, 48, 150}};
+    selecao->AddComponent<DrawCartaoComponent>(kLarguraDaSelecao, kAlturaDaSelecao, cores, cores, o + 2);
     mSelecao = cena.AddActor(std::move(selecao));
 
     // Criadas todas antes de posicionar.

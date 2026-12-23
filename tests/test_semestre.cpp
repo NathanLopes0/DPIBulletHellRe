@@ -115,6 +115,29 @@ TEST_CASE("Semestre: abre para quem passou na secreta, e so para ele") {
     CHECK(Semestre::Liberado(c, p));
 }
 
+TEST_CASE("Semestre: aparece uma vez para quem o abriu, e so para ele") {
+    const Materias::Lista c = Curso();
+    Progresso p;
+    // Sem ter aberto, nada a revelar.
+    CHECK_FALSE(Semestre::FaltaRevelar(c, p));
+
+    p.RegistrarNota(c.IndiceDe("SEC"), 59.9f, Dificuldade::Nivel::Normal);
+    CHECK_FALSE(Semestre::FaltaRevelar(c, p));
+    p.RegistrarNota(c.IndiceDe("SEC"), 60.0f, Dificuldade::Nivel::Normal);
+    CHECK(Semestre::FaltaRevelar(c, p));
+
+    // Visto, nao se repete, nem passando de novo.
+    p.RegistrarAtividade(Semestre::kChaveDaRevelacao);
+    CHECK_FALSE(Semestre::FaltaRevelar(c, p));
+    p.RegistrarNota(c.IndiceDe("SEC"), 100.0f, Dificuldade::Nivel::Dificil);
+    CHECK_FALSE(Semestre::FaltaRevelar(c, p));
+
+    // Ter visto o do amigo nao conta como aberto.
+    Progresso amigo;
+    amigo.RegistrarAtividade(Semestre::kChaveDaRevelacao);
+    CHECK_FALSE(Semestre::Liberado(c, amigo));
+}
+
 TEST_CASE("Semestre: as regras lidas") {
     const Materias::Lista c = Curso();
     const Semestre::Regras r = Semestre::LerRegras(kRegras, c);

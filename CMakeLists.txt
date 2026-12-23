@@ -46,6 +46,11 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawCartaoComponent.h
         Source/Components/DrawComponents/DrawFaiscasComponent.cpp
         Source/Components/DrawComponents/DrawFaiscasComponent.h
+        Source/Components/DrawComponents/DrawCursorDeMenuComponent.cpp
+        Source/Components/DrawComponents/DrawCursorDeMenuComponent.h
+        Source/Components/DrawComponents/DrawFiguraDoNivelComponent.cpp
+        Source/Components/DrawComponents/DrawFiguraDoNivelComponent.h
+        Source/Components/DrawComponents/Pixels.h
         Source/Components/DrawComponents/DrawFolhaComponent.cpp
         Source/Components/DrawComponents/DrawFolhaComponent.h
         Source/Components/DrawComponents/DrawSimboloDaClasseComponent.cpp
@@ -90,6 +95,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/FundoDeCena.h
         Source/Scenes/PainelDeMenu.cpp
         Source/Scenes/PainelDeMenu.h
+        Source/Scenes/SonsDeMenu.cpp
+        Source/Scenes/SonsDeMenu.h
         Source/Scenes/TextoDeCena.cpp
         Source/Scenes/TextoDeCena.h
         Source/Scenes/Opcoes.h
@@ -154,6 +161,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/SemestreAparece.cpp
+        Source/Interface/SemestreAparece.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/ManualArquivo.cpp
@@ -351,6 +360,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/SelosDeMencao.h
         Source/Scenes/EntradaEmFila.cpp
         Source/Scenes/EntradaEmFila.h
+        Source/Scenes/RevelacaoDoSemestre.cpp
+        Source/Scenes/RevelacaoDoSemestre.h
         Source/Scenes/EscolhaDaDificuldade.cpp
         Source/Scenes/EscolhaDaDificuldade.h
         Source/Scenes/TelaDoSemestre.cpp
@@ -969,6 +980,7 @@ add_executable(dpi_tests
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
+        tests/test_semestre_aparece.cpp
         tests/test_semestre_em_dupla.cpp
         tests/test_agravantes.cpp
         tests/test_zonas.cpp
@@ -1037,6 +1049,8 @@ add_executable(dpi_tests
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/SemestreAparece.cpp
+        Source/Interface/SemestreAparece.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/Pausa.h

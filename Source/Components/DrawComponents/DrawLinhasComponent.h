@@ -40,14 +40,14 @@ public:
     }
     /// Um triangulo cheio, embaixo das linhas.
     void Triangulo(const Vector2& a, const Vector2& b, const Vector2& c, SDL_Color cor);
-    /// Uma luz redonda em 'centro': 'cor' no meio, apagando ate a borda, a 'raio' px. Soma ao que esta
+    /// Uma luz redonda em 'centro': 'cor' no meio, mais fraca em dois degraus ate a borda, a 'raio' px. Soma ao que esta
     /// embaixo, sem cobrir nada.
     void Clarear(const Vector2& centro, const float raio, const SDL_Color cor) { mLuzes.push_back({centro, raio, cor}); }
     [[nodiscard]] size_t Quantas() const { return mLinhas.size(); }
-    /// Um brilho em volta de cada linha, da cor dela: 'largura' px para cada lado, com 'forca' (0 a 1) da
-    /// opacidade dela no meio e nada na borda. Soma como a luz. Sem chamar, nao ha brilho.
-    void DefinirBrilho(const float largura, const float forca) {
-        mLarguraDoBrilho = largura;
+    /// As linhas em pixels grandes, de 'lado' px, com um pixel de brilho de cada lado: a cor da linha com
+    /// 'forca' (0 a 1) da opacidade dela, somando como a luz. Sem chamar, a linha e fina e sem brilho.
+    void DefinirPixels(const int lado, const float forca) {
+        mLado = lado;
         mForcaDoBrilho = forca;
     }
 
@@ -57,20 +57,21 @@ private:
         float raio;
         SDL_Color cor;
     };
-    /// As luzes e o brilho das linhas, numa chamada so. A luz e um leque, com o centro aceso e a borda
-    /// apagada; o brilho, duas faixas, uma de cada lado da linha, acesas no meio.
-    void DesenharALuz(SDL_Renderer* renderer);
-    void PorALuz(const Luz& luz);
-    void PorOBrilho(const Linha& l);
+    /// A luz, em tres discos de pixels, um dentro do outro.
+    void DesenharAsLuzes(SDL_Renderer* renderer) const;
+    /// Os triangulos cheios em pixels de mLado.
+    void DesenharCheiosEmPixels(SDL_Renderer* renderer) const;
+    /// A linha 'l' em pixels de mLado: os dela, e os do brilho, um de cada lado.
+    void DesenharEmPixels(SDL_Renderer* renderer, const Linha& l);
 
     std::vector<Linha> mLinhas;
     std::vector<Linha> mRetangulos;
     /// Os triangulos cheios, tres vertices de cada vez.
     std::vector<SDL_Vertex> mCheios;
     std::vector<Luz> mLuzes;
-    float mLarguraDoBrilho = 0.0f;
+    int mLado = 0;   ///< o lado do pixel das linhas; zero, a linha fina
     float mForcaDoBrilho = 0.0f;
-    /// Os vertices da luz do quadro; guardados so para nao alocar de novo a cada um.
-    std::vector<SDL_Vertex> mVertices;
-    std::vector<int> mIndices;
+    /// Os pixels de uma linha e do brilho dela; guardados so para nao alocar de novo a cada uma.
+    std::vector<SDL_Rect> mPixels;
+    std::vector<SDL_Rect> mPixelsDoBrilho;
 };

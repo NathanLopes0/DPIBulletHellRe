@@ -14,9 +14,40 @@ namespace {
 
     /// Quanto do passo leva o estalo de quem acendeu.
     constexpr float kDuracaoDoEstalo = 0.28f;
+
+    /// Em quantos degraus cada movimento passa.
+    constexpr int kPassosDoPulso = 3;
+    constexpr int kPassosDaTrilha = 3;
+    constexpr int kPassosDoReflexo = 20;
+    constexpr int kPassosDaVirada = 5;
+    constexpr int kPassosDoVoo = 9;
+    constexpr int kPassosDaOnda = 4;
+
+    /// Uma distancia no pixel mais perto.
+    float NaGrade(const float x) {
+        constexpr auto kLado = static_cast<float>(Destaque::kPixel);
+        return kLado * std::round(x / kLado);
+    }
 }
 
 namespace Destaque {
+
+    float EmPassos(const float x, const int passos) {
+        const auto n = static_cast<float>(std::max(1, passos));
+        return std::round(DeZeroAUm(x) * n) / n;
+    }
+
+    int QuadroEm(const float t, const float porSegundo, const int quantos) {
+        return static_cast<int>(std::max(0.0f, t) * porSegundo) % std::max(1, quantos);
+    }
+
+    int FolgaDoCursor(const float t) {
+        constexpr float kQuadro = 0.04f;
+        constexpr int kDeFora = 3;
+        const int quadro = static_cast<int>(std::max(0.0f, t) / kQuadro);
+        if (quadro < kDeFora) return kDeFora - quadro;
+        return QuadroEm(t, 3.0f, 2);
+    }
 
     float Suave(const float x) {
         const float u = DeZeroAUm(x);
@@ -37,7 +68,7 @@ namespace Destaque {
     }
 
     float Pulso(const float t) {
-        return 0.5f - 0.5f * std::cos(Math::TwoPi * t / kPulso);
+        return EmPassos(0.5f - 0.5f * std::cos(Math::TwoPi * t / kPulso), kPassosDoPulso);
     }
 
     float Entrada(const float t, const int k) {
@@ -46,7 +77,7 @@ namespace Destaque {
     }
 
     float DeslocamentoDaEntrada(const float andamento) {
-        return kDescida * (1.0f - Estalo(andamento));
+        return NaGrade(kDescida * (1.0f - Estalo(andamento)));
     }
 
     float VoltaDaTrilha(const int quantos) {
@@ -61,14 +92,14 @@ namespace Destaque {
 
         Passo p;
         const float apagando = agora - (volta - kTrilhaApaga);
-        p.aceso = 1.0f - Suave(apagando / kTrilhaApaga);
-        p.estalo = 1.0f - DeZeroAUm((agora - acende) / kDuracaoDoEstalo);
+        p.aceso = 1.0f - EmPassos(apagando / kTrilhaApaga, kPassosDaTrilha);
+        p.estalo = 1.0f - EmPassos((agora - acende) / kDuracaoDoEstalo, kPassosDaTrilha);
         return p;
     }
 
     float Reflexo(const float t) {
         const float agora = std::fmod(std::max(0.0f, t), kEntreReflexos);
-        return agora < kDuracaoDoReflexo ? Suave(agora / kDuracaoDoReflexo) : -1.0f;
+        return agora < kDuracaoDoReflexo ? EmPassos(agora / kDuracaoDoReflexo, kPassosDoReflexo) : -1.0f;
     }
 
     float AndamentoDaVirada(const float t, const int k) {
@@ -81,7 +112,7 @@ namespace Destaque {
         Virada v;
         v.frente = u >= 0.5f;
         // De lado no meio do caminho; a largura de uma carta que gira e o cosseno do angulo dela.
-        v.largura = std::fabs(std::cos(Math::Pi * u));
+        v.largura = EmPassos(std::fabs(std::cos(Math::Pi * u)), kPassosDaVirada);
         v.descida = DeslocamentoDaEntrada(u);
         return v;
     }
@@ -91,7 +122,7 @@ namespace Destaque {
     float Voo(const float desdeAEscolha, const float anuncio) {
         const float parte = anuncio - kPousado - kVoo;
         const float u = DeZeroAUm((desdeAEscolha - parte) / kVoo);
-        return u * u;
+        return EmPassos(u * u, kPassosDoVoo);
     }
 
     float EscalaNoVoo(const float voo) { return 1.0f - (1.0f - kEscalaNoCaderno) * DeZeroAUm(voo); }
@@ -100,7 +131,7 @@ namespace Destaque {
         const float u = (desdeAEscolha - kEntreOndas * static_cast<float>(k)) / kVidaDaOnda;
         if (u < 0.0f || u >= 1.0f) return {};
         const float aberta = 1.0f - (1.0f - u) * (1.0f - u);   // sai rapido, e freia
-        return {kAlcanceDaOnda * aberta, 1.0f - u};
+        return {NaGrade(kAlcanceDaOnda * aberta), std::ceil((1.0f - u) * kPassosDaOnda) / kPassosDaOnda};
     }
 
     std::vector<NaFila> Fila(const std::vector<float>& focos, const float largura) {

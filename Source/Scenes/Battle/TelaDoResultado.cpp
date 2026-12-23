@@ -162,9 +162,12 @@ void TelaDoResultado::Avancar(const float deltaTime) {
         }
         return;
     }
-    if (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo)) {
-        mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
-    }
+    if (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo, mJogo.SemestreParaRevelar())) VoltarASelecao();
+}
+
+void TelaDoResultado::VoltarASelecao() {
+    mJogo.RequestSceneChange(mJogo.SemestreParaRevelar() ? Scene::SceneType::EscolhaDaDificuldade
+                                                         : Scene::SceneType::StageSelect);
 }
 
 void TelaDoResultado::Processar(const Uint8* keyState) {
@@ -189,9 +192,10 @@ void TelaDoResultado::Escolher() {
         return;
     }
     // A nota ja esta na ficha e a tentativa ja esta nos dados (Battle::EncerrarBatalha).
-    // A luta que abriu a materia secreta leva a selecao de qualquer jeito: a revelacao e la.
-    if (mJogo.SecretaParaRevelar() >= 0) {
-        mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
+    // A luta que abriu a materia secreta, ou o Modo Semestre, sai daqui de qualquer jeito: a revelacao
+    // e na outra tela.
+    if (mJogo.SecretaParaRevelar() >= 0 || mJogo.SemestreParaRevelar()) {
+        VoltarASelecao();
         return;
     }
     switch (Resultado::kOpcoes[mSelecionada]) {
@@ -199,7 +203,7 @@ void TelaDoResultado::Escolher() {
             mJogo.RequestSceneChange(Scene::SceneType::Battle);
             break;
         case Resultado::Opcao::Voltar:
-            mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
+            VoltarASelecao();
             break;
     }
 }
