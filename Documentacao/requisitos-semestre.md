@@ -145,9 +145,8 @@ o andamento (D5, D7).
   `SairDoSemestre`). A tela do semestre (`TelaDoSemestre`, com os textos em
   `Interface/QuadroDoSemestre.h`) mostra as oito provas em cartões — a da vez em
   dourado, as aprovadas em verde com a nota, a reprovada em vermelho, e a palavra
-  embaixo, para quem não separa as cores — e o Botão 1 leva à próxima. Até o primeiro
-  poder da classe Ponto Extra, uma linha diz que ele está trancado, e o que o abre
-  (D16). A batalha
+  embaixo, para quem não separa as cores — e o Botão 1 leva à próxima. Que o
+  Ponto Extra começa fechado (D16), a tela não diz: o jogador descobre jogando. A batalha
   da prova usa o nível da etapa, sem orientador e sem o ajuste das reprovações,
   com uma semente por prova (`Semestre::SementeDaProva`); o painel do fim dela só
   tem **Continuar**, que volta à tela do semestre — depois de uma aprovada,

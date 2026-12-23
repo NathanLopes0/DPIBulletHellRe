@@ -14,7 +14,6 @@
 #include "../Source/Curso/Aprendizados/Andares.h"
 #include "../Source/Curso/Aprendizados/Aprendizados.h"
 #include "../Source/Curso/Semestre.h"
-#include "../Source/Interface/QuadroDoSemestre.h"
 #include "../Source/Regras/PontoExtra.h"
 
 namespace E = Aprendizados::Estrelas;
@@ -380,20 +379,4 @@ TEST_CASE("Estrelas: os desenhos em cima do aluno nao se cobrem, e os carimbos v
     CHECK(andares.Linha(10.5f, 0.8f) == 2);
     CHECK(andares.Linha(11.0f, 0.8f) == 0);
     CHECK(andares.Linha(11.2f, 0.8f) == 1);
-}
-
-TEST_CASE("Estrelas: a tela do semestre diz que o Ponto Extra esta trancado, ate ele abrir") {
-    Semestre::Andamento a(Provas(3));
-    CHECK(QuadroDoSemestre::PontoExtra(a, 0) ==
-          "Ponto Extra trancado: o primeiro aprendizado da classe dele o libera.");
-    a.Registrar(75.0f);
-    a.Escolher(Id::Dma);
-    CHECK(QuadroDoSemestre::PontoExtra(a, 0).empty());
-
-    Semestre::Andamento dupla(Provas(3), std::vector<Aprendizados::Caderno>{LerChaves("dma"), LerChaves("select")});
-    CHECK(QuadroDoSemestre::PontoExtra(dupla, 0).empty());
-    CHECK(QuadroDoSemestre::PontoExtra(dupla, 1).rfind("J2: Ponto Extra trancado", 0) == 0);
-    // Acabado o semestre, nao ha mais o que liberar.
-    dupla.Trancar();
-    CHECK(QuadroDoSemestre::PontoExtra(dupla, 1).empty());
 }
