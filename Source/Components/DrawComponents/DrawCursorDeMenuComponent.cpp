@@ -25,7 +25,9 @@ namespace {
     constexpr int kRecuoDaSeta = 16;
 
     /// Os degraus de cada braco da garra: dois pixels para o lado, um para cima, como o losango.
-    constexpr int kDegrausDaGarra = 5;
+    constexpr int kDegrausDaGarra = 7;
+    /// O traco dela e mais fino que o dos menus: em volta do losango, o de kLado pesava.
+    constexpr int kLadoDaGarra = 3;
     constexpr int kFolgaDaGarra = 8;
 
     // ---- O estouro ----
@@ -65,8 +67,8 @@ void DrawCursorDeMenuComponent::DesenharSetas(SDL_Renderer* r, const int x, cons
 }
 
 void DrawCursorDeMenuComponent::DesenharGarras(SDL_Renderer* r, const int x, const int y) const {
-    constexpr int kLado = Pixels::kLado;
-    const int longe = mLargura / 2 + kFolgaDaGarra + Destaque::FolgaDoCursor(mTempo) * kLado;
+    constexpr int kLado = kLadoDaGarra;
+    const int longe = mLargura / 2 + kFolgaDaGarra + Destaque::FolgaDoCursor(mTempo) * Pixels::kLado;
     // Primeiro o contorno marinho, um pixel maior para cada lado; depois a cor.
     for (const int borda : {kLado, 0}) {
         Pincel::Cor(r, borda > 0 ? Pixels::kMarinho : mCor);
