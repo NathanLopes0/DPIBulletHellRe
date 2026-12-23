@@ -1,4 +1,4 @@
-ETAPA 5 materia=INF425 nivel=dificil agravante=2 aprendizados=-
+ETAPA 5 materia=INF425 nivel=dificil agravante=2 fasesExtras=2 aprendizados=-
 q00060 nota=40.4760 sofridos=0
 q00120 nota=40.4760 sofridos=0
 q00180 nota=43.8080 sofridos=0

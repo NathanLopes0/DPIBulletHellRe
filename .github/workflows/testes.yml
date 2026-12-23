@@ -46,11 +46,13 @@
 # ficam nos Artifacts. Se a mudanca era a querida, grave a linha de base nova
 # (bash Ferramentas/linha-de-base.sh --atualizar) e mande-a no mesmo commit da mudanca.
 #
-# A LINHA DE BASE DO SEMESTRE e informativa enquanto os passos do semestre mudam o balanceamento de
-# proposito (SEMESTRE_ESTRITO: nao): uma luta diferente da gravada vira um aviso no resumo, e as
-# saidas vao para os Artifacts; so uma luta que nao chega ao fim (o jogo quebrou ou travou) reprova.
-# Depois de regravada a do semestre, com os passos prontos, troque para "sim". O semestre inteiro
-# reprova sempre que nao chega ao fim.
+# A LINHA DE BASE DO SEMESTRE reprova como a tradicional (SEMESTRE_ESTRITO: sim): uma luta diferente
+# da gravada, ou que ainda nao tem gravada, deixa a execucao vermelha, com a linha FIM de antes e de
+# agora no resumo e as saidas nos Artifacts. Se a mudanca era a querida, a gravacao nova
+# (bash Ferramentas/linha-de-base-semestre.sh --atualizar) tambem vai no mesmo commit. Quando varios
+# passos seguidos forem mudar o balanceamento do semestre, "nao" faz dela so um aviso, ate a proxima
+# gravacao; uma luta que nao chega ao fim (o jogo quebrou ou travou) reprova de qualquer jeito. O
+# semestre inteiro reprova sempre que nao chega ao fim.
 #
 # POR QUE O UBUNTU 24.04, O GCC 13 E O BUILD RELEASE: e a combinacao em que a linha de base
 # gravada bate byte a byte. Outro compilador, ou outro nivel de otimizacao, pode arredondar uma
@@ -142,8 +144,8 @@ jobs:
       # de antes do push, e uma branch que sai delas compara com elas. A mesma lista vai no
       # concurrency, no topo.
       INTEGRACAO: feat/modo-semestre
-      # "sim": uma luta do semestre diferente da gravada reprova (ver o cabecalho).
-      SEMESTRE_ESTRITO: nao
+      # "sim": uma luta do semestre diferente da gravada reprova; "nao": so avisa (ver o cabecalho).
+      SEMESTRE_ESTRITO: sim
     steps:
       - uses: actions/checkout@v4
         with:
@@ -209,7 +211,7 @@ jobs:
           mkdir -p saidas
           bash Ferramentas/parado-reprova.sh 2>&1 | tee saidas/piloto-parado.txt
 
-      # Informativa enquanto SEMESTRE_ESTRITO nao for "sim": so reprova uma luta que nao chega ao fim.
+      # Uma luta que nao chega ao fim reprova sempre; uma diferente da gravada, com SEMESTRE_ESTRITO: sim.
       - name: Linha de base do semestre (${{ steps.escolha.outputs.quantas_semestre }} lutas)
         id: semestre
         if: ${{ !cancelled() && steps.compilar.outcome == 'success' && steps.escolha.outputs.quantas_semestre != '0' }}
@@ -275,7 +277,7 @@ jobs:
             echo "## Linha de base do semestre"
             case "${{ steps.semestre.outputs.resultado }}" in
               identica) echo "As ${{ steps.escolha.outputs.quantas_semestre }} lutas deram identicas as gravadas." ;;
-              mudou) echo "Alguma luta difere da gravada (informativo enquanto SEMESTRE_ESTRITO=$SEMESTRE_ESTRITO)."
+              mudou) echo "Alguma luta difere da gravada (SEMESTRE_ESTRITO=$SEMESTRE_ESTRITO: com sim, reprova; com nao, so avisa)."
                      echo "Se a mudanca era a querida, grave com \`bash Ferramentas/linha-de-base-semestre.sh --atualizar\`." ;;
               quebrou) echo "Alguma luta nao chegou ao fim: o jogo quebrou ou travou. As saidas estao nos Artifacts." ;;
               *) echo "Nao rodou: a mudanca nao mexe no semestre." ;;
