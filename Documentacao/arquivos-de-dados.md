@@ -17,7 +17,7 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 | `Assets/Attacks/<professor>/regras.json` | o que cada projétil daquele professor faz depois de criado |
 | `Assets/Attacks/<professor>/projeteis.json` | o catálogo de projéteis daquele professor |
 | `Assets/personagens.json` | as peças de que o personagem do aluno é montado |
-| `Assets/semestre.json` | o Modo Semestre: os grupos de matérias e as seis etapas |
+| `Assets/semestre.json` | o Modo Semestre: os grupos de matérias e as oito etapas |
 | `Assets/Attacks/<professor>/fases-semestre.json` | as fases a mais do professor no Modo Semestre |
 
 ---
@@ -895,12 +895,13 @@ o `nome` é o que aparece. A arte das peças sai de `Ferramentas/gerar_camadas.p
 
 ## `semestre.json`
 
-As provas do Modo Semestre (`Documentacao/requisitos-semestre.md`): seis matérias
-seguidas, para quem já passou na matéria secreta.
+As provas do Modo Semestre (`Documentacao/requisitos-semestre.md`): oito matérias
+seguidas, para quem já passou na matéria secreta. São tantas provas quantas forem as
+`etapas`; o exemplo tem três.
 
 ```json
 {
-  "sequencia": 2,
+  "sequencia": 4,
   "grupos": {
     "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
     "medias": ["INF340", "INF110", "INF310", "INF420"]
@@ -908,7 +909,7 @@ seguidas, para quem já passou na matéria secreta.
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis" },
-    { "grupo": "medias", "nivel": "dificil", "agravante": 1, "fasesExtras": 1 }
+    { "grupo": "medias", "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "aperto": 1 }
   ]
 }
 ```
@@ -916,7 +917,7 @@ seguidas, para quem já passou na matéria secreta.
 | | |
 |---|---|
 | `grupos` | cada grupo, uma lista de códigos de `materias.json`, **da matéria mais fácil para a mais difícil**. Só entra matéria que se joga sem mais nada: com `chefe`, sem `orientacao` (o TCC) e fora do `tutorial` |
-| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3) e as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2) |
+| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3), as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2) e o `aperto` (de 0, o padrão, a 3) |
 | `sequencia` | qual sequência de provas é esta, de 1 (o padrão) para cima. **Suba quando a dificuldade das provas mudar**: o recorde de semestre guarda a dele, e só se compara com o da mesma |
 
 Cada semestre sorteia uma matéria do grupo de cada etapa, **sem repetir nenhuma**
@@ -933,6 +934,10 @@ O agravante são os projéteis a mais da matéria da etapa
 
 As fases extras vêm do `fases-semestre.json` do professor. Quem não tem o
 arquivo, ou tem menos fases do que a etapa pede, joga com as que há.
+
+O `aperto` é para as últimas etapas, em que o aluno já tem o caderno cheio: cada grau
+põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota
+(`Ajuste::Apertada`). Os projéteis do agravante têm a rapidez deles, e não mudam.
 
 ---
 

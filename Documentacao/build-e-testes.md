@@ -195,13 +195,13 @@ que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
 | O que mudou | Tradicional | Semestre |
 |---|---|---|
 | documentação, `tests/`, os scripts em Python, a configuração do Claude Code | nada | nada |
-| o que só o Modo Semestre executa: `Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 30 lutas e o semestre inteiro |
+| o que só o Modo Semestre executa: `Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 40 lutas e o semestre inteiro |
 | as telas e o desenho do semestre: `TelaDoSemestre`, `EscolhaDoAprendizado`, `QuadroDoSemestre`, `GradeDoSemestre` | a fumaça | uma luta (`s1_e2_com`) e o semestre inteiro, que passa pelas telas |
 | a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | a fumaça | uma luta (`s1_e2_com`) |
 | um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |
 | uma gravada, ou o script de uma linha de base | ela, ou a linha de base toda | idem |
 | o `CMakeLists.txt` só na lista de fontes | o que os arquivos que entraram ou saíram escolhem | idem |
-| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 84 e o piloto parado | as 30 e o semestre inteiro |
+| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 84 e o piloto parado | as 40 e o semestre inteiro |
 
 As regras, com o porquê de cada arquivo do semestre, estão no cabeçalho do
 script; na dúvida, ele escolhe tudo, porque errar para mais só custa tempo. O
@@ -372,9 +372,9 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--poder` | no TCC, o orientador solta o poder sozinho quando ele serve |
 | `--relatorio` | escreve a nota a cada 60 quadros de luta e a linha `FIM` |
 | `--sair-no-fim` | fecha o jogo assim que a luta se decide, antes de gravar ficha ou tentativa. No semestre, quando o semestre acaba |
-| `--semestre` | entra direto no Modo Semestre (`requisitos-semestre.md`), sozinho ou, com `--jogadores 2`, em dupla, na tela de antes da primeira prova; as seis provas saem da `--semente` (sem ela, de uma nova). Com um piloto, as telas entre as provas seguem sozinhas, e a escolha do aprendizado fica com a carta do rodízio entre as três sorteadas (`Semestre::CartaDoPiloto`: a primeira na 1ª prova, a segunda na 2ª, a terceira na 3ª, de novo a primeira na 4ª; com menos cartas, a última que houver); com `--aprendizados montador`, a do piloto que monta *build* (`Semestre::CartaDoMontador`: a da classe de que o caderno mais tem, para fechar um combo, e no empate a primeira). O sorteio das cartas sai da `--semente` (`Semestre::SementeDaEscolha`): a mesma semente, as mesmas cartas. Com `--relatorio`, cada prova escreve a sua linha `FIM`; com `--sair-no-fim`, o jogo fecha quando o semestre acaba, numa nota ou trancado, com a linha `SEMESTRE provas=4 aprovadas=3 cr=71.5900 concluido=0 trancado=0` |
-| `--aprendizados overclock,agentes` | com `--semestre`, o caderno já começa com esses aprendizados (`Aprendizados::DaChave`, na ordem do catálogo: `select`, `indice`, `rollback`, `distinct`, `limit`, `arvore`, `fila`, `lista`, `heap`, `pilha`, `pipeline`, `predicao`, `overclock`, `ecc`, `hlt`, `turing`, `kleene`, `naodeterminismo`, `rejeita`, `estadomorto`, `divisao`, `guloso`, `amortizada`, `nrainhas`, `particao`, `css`, `promise`, `transition`, `404`, `301`, `preguicosa`, `despacho`, `trycatch`, `coletor`, `escopo`, `return`, `ponteiro`, `goto`, `breakpoint`, `erro`, `fork`, `rpc`, `balanceamento`, `corrida`, `semaforo`, `agentes`, `retropropagacao`, `gradiente`, `guardrails`, `alucinacao`, `regressao`, `pca`, `outlier`, `kmedias`, `histograma`, `observer`, `prata`, `sprint`, `testes`, `kanban`, `swap`, `contexto`, `snapshot`, `kill9`, `roundrobin`, e os combos `compilacao`, `cache`, `redundancia` e `interrupcao`); uma chave repetida vale uma vez (não há níveis). Aqui o combo só entra pela chave dele: três da mesma classe não o trazem junto, como a escolha traz (`Aprendizados::Combos::Aprender`), e assim dá para medir a mesma *build* com e sem ele (`select,arvore,pipeline` e `select,arvore,pipeline,compilacao`). Para fotografar e medir um poder sem jogar as provas antes dele. `--aprendizados piloto`: o caderno que o piloto teria juntado até a `--etapa`, com as mesmas cartas sorteadas da tela e escolhendo pelo rodízio (`Semestre::CadernoDoPiloto`); `--aprendizados montador`: o mesmo, com o piloto que monta *build* (S12), que também escolhe assim nas telas do semestre. Sem `--aprendizados`, o caderno começa vazio, mesmo com `--etapa`. Em dupla, ponto e vírgula separa o de cada aluno (`"overclock;hlt,ecc"`, entre aspas, por causa do terminal); um só vale para os dois, e o `piloto` de cada um usa o sorteio dele |
-| `--etapa K` | com `--semestre`, direto na prova `K` (de 1 a 6): as de antes ficam aprovadas, raspando, e a escolha de cada uma, feita. O log diz o que mediu — `ETAPA 3 materia=INF250 nivel=normal agravante=0 aprendizados=arvore,overclock`, o caderno escrito como o `--aprendizados` que o refaz —, e com `--sair-no-fim` o jogo fecha no fim dessa prova. É a medida de uma etapa da [linha de base do semestre](#a-linha-de-base-do-semestre) |
+| `--semestre` | entra direto no Modo Semestre (`requisitos-semestre.md`), sozinho ou, com `--jogadores 2`, em dupla, na tela de antes da primeira prova; as oito provas saem da `--semente` (sem ela, de uma nova). Com um piloto, as telas entre as provas seguem sozinhas, e a escolha do aprendizado fica com a carta do rodízio entre as três sorteadas (`Semestre::CartaDoPiloto`: a primeira na 1ª prova, a segunda na 2ª, a terceira na 3ª, de novo a primeira na 4ª; com menos cartas, a última que houver); com `--aprendizados montador`, a do piloto que monta *build* (`Semestre::CartaDoMontador`: a da classe de que o caderno mais tem, para fechar um combo, e no empate a primeira). O sorteio das cartas sai da `--semente` (`Semestre::SementeDaEscolha`): a mesma semente, as mesmas cartas. Com `--relatorio`, cada prova escreve a sua linha `FIM`; com `--sair-no-fim`, o jogo fecha quando o semestre acaba, numa nota ou trancado, com a linha `SEMESTRE provas=4 aprovadas=3 cr=71.5900 concluido=0 trancado=0` |
+| `--aprendizados overclock,agentes` | com `--semestre`, o caderno já começa com esses aprendizados (`Aprendizados::DaChave`, na ordem do catálogo: `select`, `indice`, `rollback`, `distinct`, `limit`, `trigger`, `arvore`, `fila`, `lista`, `heap`, `pilha`, `realloc`, `pipeline`, `predicao`, `overclock`, `ecc`, `hlt`, `dma`, `turing`, `kleene`, `naodeterminismo`, `rejeita`, `estadomorto`, `bombeamento`, `divisao`, `guloso`, `amortizada`, `nrainhas`, `particao`, `mochila`, `css`, `promise`, `transition`, `404`, `301`, `localstorage`, `preguicosa`, `despacho`, `trycatch`, `coletor`, `escopo`, `sobrecarga`, `return`, `ponteiro`, `goto`, `breakpoint`, `erro`, `acumulador`, `fork`, `rpc`, `balanceamento`, `corrida`, `semaforo`, `produtor`, `agentes`, `retropropagacao`, `gradiente`, `guardrails`, `alucinacao`, `reforco`, `regressao`, `pca`, `outlier`, `kmedias`, `histograma`, `bootstrap`, `observer`, `prata`, `sprint`, `testes`, `kanban`, `entrega`, `swap`, `contexto`, `snapshot`, `kill9`, `roundrobin`, `overcommit`, e os combos `compilacao`, `cache`, `redundancia`, `interrupcao` e `overflow`); uma chave repetida vale uma vez (não há níveis). Aqui o combo só entra pela chave dele: três da mesma classe não o trazem junto, como a escolha traz (`Aprendizados::Combos::Aprender`), e assim dá para medir a mesma *build* com e sem ele (`select,arvore,pipeline` e `select,arvore,pipeline,compilacao`). Para fotografar e medir um poder sem jogar as provas antes dele. `--aprendizados piloto`: o caderno que o piloto teria juntado até a `--etapa`, com as mesmas cartas sorteadas da tela e escolhendo pelo rodízio (`Semestre::CadernoDoPiloto`); `--aprendizados montador`: o mesmo, com o piloto que monta *build* (S12), que também escolhe assim nas telas do semestre. Sem `--aprendizados`, o caderno começa vazio, mesmo com `--etapa`. Em dupla, ponto e vírgula separa o de cada aluno (`"overclock;hlt,ecc"`, entre aspas, por causa do terminal); um só vale para os dois, e o `piloto` de cada um usa o sorteio dele |
+| `--etapa K` | com `--semestre`, direto na prova `K` (de 1 a 8): as de antes ficam aprovadas, raspando, e a escolha de cada uma, feita. O log diz o que mediu — `ETAPA 3 materia=INF250 nivel=normal agravante=0 aprendizados=arvore,overclock`, o caderno escrito como o `--aprendizados` que o refaz —, e com `--sair-no-fim` o jogo fecha no fim dessa prova. É a medida de uma etapa da [linha de base do semestre](#a-linha-de-base-do-semestre) |
 | `--foco-em-ciclos 1.2,0.6` | o piloto segura o foco 1,2 s e solta 0,6 s, de novo e de novo. Sem ele, o foco é o de `--em-foco`. No semestre o foco não faz nada a mais: os aprendizados são passivos |
 | `--imortal` | a nota a zero não encerra a luta (para fotografar o fim de uma fase) |
 | `--ajuste <n>` | o degrau do ajuste automático de dificuldade (`Ajuste.h`, de 0 a 2), no lugar do que sairia das reprovações seguidas. Sem ele, a simulação não tem reprovação nenhuma, e o degrau é 0 |
@@ -438,35 +438,38 @@ aprovar em professor nenhum.
 ### A linha de base do semestre
 
 `Ferramentas/linha-de-base-semestre.sh` mede o Modo Semestre etapa por etapa
-(`requisitos-semestre.md`, S10): as seis provas das sementes 1 e 7, cada uma
+(`requisitos-semestre.md`, S10): as oito provas das sementes 1 e 7, cada uma
 direto pela `--etapa`, sem aprendizado nenhum e com os que o piloto teria
 juntado até ali (`--aprendizados piloto`), e uma luta por combo (S12): a
-`c166_e4`, a `c126_e4` e a `c296_e4`, com o caderno do piloto que monta *build*
-(`--aprendizados montador`), e a `c7_e4`, a interrupção, com o caderno montado à
-mão. Mais quatro em dupla (S11): a `d1_e2`, a `d7_e3`, a `d1_e5` e a `d7_e6`, com
-dois alunos e o caderno do piloto de cada um. São 30 lutas, uns 7 minutos com
-`PARALELO=3`. Compara a nota, quadro a quadro, com a gravada em
+`c6_e4`, a `c22_e4`, a `c5_e4` e a `c306_e4`, com o caderno do piloto que monta
+*build* (`--aprendizados montador`), e a `c7_e4`, o *overflow*, com o caderno montado
+à mão; e a `c26_e8`, com dois combos. Mais quatro em dupla (S11): a `d1_e2`, a
+`d7_e3`, a `d1_e6` e a `d7_e8`, com dois alunos e o caderno do piloto de cada um. São
+40 lutas, uns 2 minutos com `PARALELO=3`: a janela é pequena e quem desenha é o
+SDL (`SDL_RENDER_DRIVER=software`, `--janela 150x100`), porque a nota não depende do
+desenho, e a luta que levava 25 s leva 6. Compara a nota, quadro a quadro, com a gravada em
 `Ferramentas/linha-de-base-semestre/`, e termina com a conta de P4: em cada
 etapa, a nota sem e com, a diferença, os acertos sofridos e o caderno; e a nota
 de cada combo e de cada dupla. A luta da lista que ainda não tem gravada (uma
 nova, antes do `--atualizar`) sai como `--- sem gravada` e conta como diferente.
 
 ```bash
-bash Ferramentas/linha-de-base-semestre.sh               # identicas=30 diferentes=0, e a tabela
+bash Ferramentas/linha-de-base-semestre.sh               # identicas=40 diferentes=0, e a tabela
 bash Ferramentas/linha-de-base-semestre.sh --atualizar   # grava a de agora
 bash Ferramentas/linha-de-base-semestre.sh --tabela      # só a tabela, da gravada
 SO='^s7_' bash Ferramentas/linha-de-base-semestre.sh     # só a semente 7
 SO='^c' bash Ferramentas/linha-de-base-semestre.sh       # só os combos
 SO='^d' bash Ferramentas/linha-de-base-semestre.sh       # só as duplas
 bash Ferramentas/linha-de-base-semestre.sh --lista       # só os nomes das lutas
-bash Ferramentas/semestre-inteiro.sh                     # as seis provas seguidas, com as telas
+bash Ferramentas/semestre-inteiro.sh                     # as oito provas seguidas, com as telas
 ```
 
 A linha de base vai direto a cada prova, e por isso pula as telas entre elas e
 a escolha do aprendizado. O `semestre-inteiro.sh` cobre esse caminho: joga o
-semestre da semente 1 inteiro com o piloto (143 s, medido em 13/12/2026), sozinho
-e em dupla ao mesmo tempo, e só confere que os dois chegam à linha `SEMESTRE`,
-sem comparar nota com gravada nenhuma (`ALUNOS=2`: só em dupla).
+semestre da semente 1 inteiro com o piloto (13 minutos no GitHub, medido em
+23/12/2026), sozinho e em dupla ao mesmo tempo, e só confere que os dois chegam
+à linha `SEMESTRE`, sem comparar nota com gravada nenhuma (`ALUNOS=2`: só em
+dupla).
 
 A pasta é outra porque o `linha-de-base.sh` compara tudo o que está na dele, e
 as duas mudam por razões diferentes: um aprendizado, um agravante ou uma regra

@@ -117,8 +117,8 @@ o bônus do raspão. O que só existe na dupla fica **vazio** no solo.
 | `cortes_do_fio` | As questões que o **fio da explicação** desfez enquanto os dois seguravam o foco (D21). O fio é dos dois: o mesmo número nas duas linhas. |
 | `duvidas_da_turma` | As Dúvidas da **turma** deste aluno (os dois a até 70 px) que acertaram o professor, e ele ouviu (D21). |
 | `pecas_do_cerco` | **Sempre vazia**, como `cercos`. Era o número de peças do cerco do colega que **este** aluno quebrou (D23). |
-| `semestre` | Desde o formato 7, e daqui para baixo só nas provas do **Modo Semestre** (vazias nas do curso). A semente do semestre: a mesma semente, as mesmas seis provas (requisitos-semestre.md, S9). |
-| `etapa` | A prova do semestre, de `1` a `6`. É ela que separa: com `etapa` preenchida, a linha é do semestre, tem `vez` `0` e fica fora do resumo (D11). |
+| `semestre` | Desde o formato 7, e daqui para baixo só nas provas do **Modo Semestre** (vazias nas do curso). A semente do semestre: a mesma semente, as mesmas provas, na mesma sequência (requisitos-semestre.md, S9): seis até 23/12/2026, e oito desde então. |
+| `etapa` | A prova do semestre, de `1` a `8` (de `1` a `6`, até 23/12/2026). É ela que separa: com `etapa` preenchida, a linha é do semestre, tem `vez` `0` e fica fora do resumo (D11). |
 | `aprendizados` | O caderno do aluno ao **começar** esta prova, escrito como o `--aprendizados` da simulação (`arvore,overclock`); vazio sem nenhum. Em dupla, cada linha traz o do aluno dela. |
 
 ## `tentativas_fases.csv`
