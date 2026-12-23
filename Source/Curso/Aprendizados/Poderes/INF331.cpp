@@ -63,6 +63,33 @@ namespace Aprendizados {
         return Vector2(esquerda + direita - aluno.x, aluno.y);
     }
 
+    bool EstadoMorto::Ler(Leitura& leitura, const Vector2 velocidade, const float dt) {
+        for (float& idade : leitura.letras) idade += dt;
+        while (!leitura.letras.empty() && leitura.letras.front() > kPrazo) leitura.letras.erase(leitura.letras.begin());
+        const int lado = Kleene::Direcao(velocidade);
+        if (lado == 0) return false;
+        if (lado != leitura.lado) {
+            leitura.lado = lado;
+            leitura.andou = 0.0f;
+        }
+        leitura.andou += velocidade.Length() * dt;
+        if (lado == leitura.ultimo || leitura.andou < kLetra) return false;
+        const bool virou = leitura.ultimo != 0;
+        leitura.ultimo = lado;
+        if (!virou) return false;
+        leitura.letras.push_back(0.0f);
+        if (static_cast<int>(leitura.letras.size()) < kPalavra) return false;
+        leitura.letras.clear();
+        return true;
+    }
+
+    Recarga EstadoMorto::EmT(const float t, const float comecou, const float le) {
+        if (comecou >= 0.0f && t - comecou < kDuracao) return {true, 1.0f - (t - comecou) / kDuracao};
+        if (t >= le) return {false, 1.0f};
+        // Antes da primeira leitura, enche do comeco da luta; depois, do fim do ultimo estado morto.
+        return Enchendo(le <= kPrimeiro ? 0.0f : le - kEspera + kDuracao, le, t);
+    }
+
     std::vector<std::size_t> Rejeita::Lidos(const Vector2 aluno, const std::vector<Vector2>& tiros) {
         std::vector<std::size_t> lidos;
         for (std::size_t k = 0; k < tiros.size(); ++k) {

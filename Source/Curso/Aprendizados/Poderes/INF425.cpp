@@ -168,4 +168,26 @@ namespace Aprendizados {
         }
         return melhor;
     }
+
+    bool Histograma::Andar(Marca& marca, const std::vector<int>& contas, const int doAluno, const float dt) {
+        marca.desde += dt;
+        const int dela = marca.coluna ? contas[static_cast<std::size_t>(*marca.coluna)] : 0;
+        if (dela > 0 && *marca.coluna == doAluno) {
+            marca.dentro += dt;
+            return marca.dentro >= kDentro;
+        }
+        marca.dentro = 0.0f;
+        if (dela > 0 && marca.desde < kFica) return false;
+        const std::optional<int> cheia = MaisCheia(contas, doAluno);
+        marca.desde = 0.0f;
+        marca.coluna.reset();
+        if (cheia && contas[static_cast<std::size_t>(*cheia)] >= kMinimo) marca.coluna = cheia;
+        return false;
+    }
+
+    Recarga Histograma::EmT(const float t, const float ultimo) {
+        if (ultimo < 0.0f) return Enchendo(0.0f, kPrimeiro, t);
+        if (t - ultimo < kBarras) return {true, 1.0f - (t - ultimo) / kBarras};
+        return Enchendo(ultimo + kBarras, ultimo + kEspera, t);
+    }
 }

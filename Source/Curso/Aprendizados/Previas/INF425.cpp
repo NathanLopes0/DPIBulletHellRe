@@ -138,26 +138,41 @@ namespace Aprendizados {
         Quadro PreviaDoHistograma(const float t) {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
-            static constexpr int kContas[Histograma::kColunas] = {1, 2, 1, 0, 4, 2, 1, 1};
-            constexpr float kCorta = 1.2f;
+            static constexpr int kContas[Histograma::kColunas] = {1, 2, 1, 0, 1, 4, 1, 1};
+            constexpr int kCheia = 5;
+            constexpr float kMarca = 0.4f;
+            constexpr float kChega = 1.2f;
+            constexpr float kCorta = 2.1f;
             const float largura = 1.0f / static_cast<float>(Histograma::kColunas);
+            const float meioDela = largura * (static_cast<float>(kCheia) + 0.5f);
             for (int c = 0; c < Histograma::kColunas; ++c) {
                 const float meio = largura * (static_cast<float>(c) + 0.5f);
-                const bool cortada = c == 4;
+                const bool cheia = c == kCheia;
                 for (int k = 0; k < kContas[c]; ++k) {
-                    if (cortada && t >= kCorta) continue;
-                    q.pontos.push_back({Marca::TiroDoProfessor, meio, 0.3f + 0.1f * static_cast<float>(k) + 0.04f * t});
+                    if (cheia && t >= kCorta) continue;
+                    q.pontos.push_back({Marca::TiroDoProfessor, meio, 0.26f + 0.1f * static_cast<float>(k) + 0.04f * t});
                 }
-                if (t >= kCorta * 0.5f) {
-                    const float h = 0.03f * static_cast<float>(kContas[c]);
-                    if (h > 0.0f) Retangulo(q, cortada ? Marca::Efeito : Marca::Apagado, meio - largura * 0.35f, 0.98f - h,
-                                            meio + largura * 0.35f, 0.98f);
-                }
-                if (cortada && t >= kCorta) Tracar(q, Marca::Efeito, meio, 0.22f, meio, 0.92f);
+                const float h = 0.03f * static_cast<float>(kContas[c]);
+                if (h > 0.0f) Retangulo(q, cheia ? Marca::Efeito : Marca::Apagado, meio - largura * 0.35f, 0.98f - h,
+                                        meio + largura * 0.35f, 0.98f);
             }
-            if (t >= kCorta) q.rotulos.push_back({"max", largura * 4.5f, 0.8f});
-            q.legenda = t < kCorta ? "a cada 12 s, os tiros de cada coluna são contados" : "a coluna mais cheia é cortada";
+            // Os lados da marcada; com o aluno dentro, ela enche de baixo para cima, ate o corte.
+            const float x0 = meioDela - largura / 2.0f;
+            const float x1 = meioDela + largura / 2.0f;
+            if (t >= kMarca) {
+                Tracar(q, Marca::Efeito, x0, 0.22f, x0, 0.98f);
+                Tracar(q, Marca::Efeito, x1, 0.22f, x1, 0.98f);
+                q.rotulos.push_back({"max", meioDela, 0.2f});
+            }
+            if (t >= kChega && t < kCorta) {
+                const float topo = 0.98f - 0.76f * Fase(t, kChega, kCorta);
+                Tracar(q, Marca::Efeito, x0, topo, x1, topo);
+            }
+            if (t >= kCorta) Tracar(q, Marca::Efeito, meioDela, 0.22f, meioDela, 0.92f);
+            q.pontos.push_back({Marca::Aluno, 0.3f + (meioDela - 0.3f) * Fase(t, kMarca, kChega), 0.84f});
+            q.legenda = t < kChega  ? "a coluna com mais tiros fica marcada"
+                        : t < kCorta ? "fique 0,8 s dentro dela..."
+                                     : "e ela é cortada: os tiros somem";
             return q;
         }
     }

@@ -88,10 +88,18 @@ namespace Aprendizados {
 
     // ---- O histograma (INF 425): a coluna mais cheia do campo e cortada ----
     namespace Histograma {
-        /// A cada 12 s; a vez e o desenho das barras.
-        constexpr Ritmo kRitmo{6.0f, 12.0f, 1.0f};
-        /// O campo vira tantas colunas.
+        /// O campo vira tantas colunas, e a mais cheia fica marcada: o aluno que fica kDentro s nela a corta.
+        /// Marca pela primeira vez aos kPrimeiro s, e de novo kEspera s depois de cada corte; as barras do
+        /// corte ficam kBarras s na tela.
         constexpr int kColunas = 8;
+        constexpr float kPrimeiro = 4.0f;
+        constexpr float kEspera = 8.0f;
+        constexpr float kDentro = 0.8f;
+        constexpr float kBarras = 1.0f;
+        /// So marca uma coluna com tantos tiros ou mais; e a marca fica pelo menos kFica s no lugar, para dar
+        /// tempo de chegar.
+        constexpr int kMinimo = 3;
+        constexpr float kFica = 1.2f;
         /// A coluna de 'x' no campo de 'esquerda' a 'direita' (0 a kColunas - 1).
         int Coluna(float x, float esquerda, float direita);
         /// Quantos 'tiros' (o x de cada um) em cada coluna.
@@ -99,5 +107,17 @@ namespace Aprendizados {
         /// A coluna mais cheia; no empate, a mais perto de 'perto' (a do aluno), e depois a da esquerda.
         /// Sem tiro nenhum, nada.
         std::optional<int> MaisCheia(const std::vector<int>& contas, int perto);
+        /// A marca: a coluna, ha quantos segundos esta nela, e ha quantos o aluno esta dentro.
+        struct Marca {
+            std::optional<int> coluna;
+            float desde = 0.0f;
+            float dentro = 0.0f;
+        };
+        /// Mais 'dt' s, com as 'contas' de agora e o aluno na coluna 'doAluno'. Devolve se a coluna marcada e
+        /// cortada agora. Com o aluno nela, a marca nao sai do lugar, a menos que os tiros todos saiam.
+        bool Andar(Marca& marca, const std::vector<int>& contas, int doAluno, float dt);
+        /// A barra aos 't' s: acesa por kBarras depois do ultimo corte, aos 'ultimo' s (negativo: nenhum);
+        /// enchendo ate marcar de novo; cheia, marcando.
+        Recarga EmT(float t, float ultimo);
     }
 }

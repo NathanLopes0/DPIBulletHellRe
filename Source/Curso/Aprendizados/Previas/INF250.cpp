@@ -137,32 +137,36 @@ namespace Aprendizados {
 
         Quadro PreviaDoOverclock(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
-            constexpr float kDe = 0.28f;
-            constexpr float kAte = 0.74f;
-            constexpr float kY = 0.78f;
-            // Os 8 s da subida e o 1,5 s do arranque, apertados no ciclo da previa.
-            constexpr float kCarga = 1.6f;
+            constexpr float kProfX = 0.3f;
+            constexpr float kProfY = 0.14f;
+            q.pontos.push_back({Marca::Professor, kProfX, kProfY});
+            constexpr float kDe = 0.3f;
+            constexpr float kAte = 0.76f;
+            constexpr float kLonge = 0.8f;
+            constexpr float kY = 0.44f;
+            // Os 8 s da subida e o 1,5 s do arranque, apertados no ciclo da previa: ate kSobe longe do
+            // professor, e depois perto dele, duas vezes mais depressa.
+            constexpr float kSobe = 0.7f;
+            constexpr float kPertinho = 1.0f;
+            constexpr float kCarga = 1.7f;
             constexpr float kFimDoArranque = 2.4f;
+            const float andado = std::min(t, kPertinho) + Overclock::kQuente * std::max(0.0f, std::min(t, kCarga) - kPertinho);
+            const float inteiro = kPertinho + Overclock::kQuente * (kCarga - kPertinho);
 
             const float u = Fase(t, kCarga, kFimDoArranque);
             const float x = kDe + (kAte - kDe) * (1.0f - (1.0f - u) * (1.0f - u));
-            // Na subida o aluno anda devagar no lugar; no arranque, dispara para o outro lado.
             const float xAgora = t < kCarga ? kDe + 0.02f * std::sin(t * 4.0f) : x;
-
-            // A coluna de tiros cai onde o aluno estava: o arranque sai dela.
-            for (int k = 0; k < 3; ++k) {
-                const float y = 0.2f + (t - 0.9f - 0.2f * static_cast<float>(k)) * 0.55f;
-                if (y > 0.2f && y < 0.98f) q.pontos.push_back({Marca::TiroDoProfessor, kDe, y});
-            }
+            const float yAgora = kLonge + (kY - kLonge) * Fase(t, kSobe, kPertinho);
 
             if (t < kCarga) {
-                // A onda quadrada embaixo dele acelera com o clock, e o mostrador diz quanto.
+                // A onda quadrada embaixo dele acelera com o clock, e o mostrador diz quanto; perto do
+                // professor, o anel dele.
+                if (t >= kSobe) Circulo(q, Marca::Efeito, kProfX, kProfY, 0.24f, 24);
                 const float clock = Overclock::kClockMinimo +
-                                    (Overclock::kClockMaximo - Overclock::kClockMinimo) * (t / kCarga);
-                OndaQuadrada(q, xAgora - 0.1f, xAgora + 0.1f, kY + 0.1f, clock / 2.0f, 0.035f);
-                q.rotulos.push_back({std::to_string(static_cast<int>(std::floor(clock))) + " GHz", xAgora + 0.2f, kY + 0.1f});
-                q.legenda = "o clock sobe sozinho, até 8 GHz";
+                                    (Overclock::kClockMaximo - Overclock::kClockMinimo) * andado / inteiro;
+                OndaQuadrada(q, xAgora - 0.1f, xAgora + 0.1f, yAgora + 0.1f, clock / 2.0f, 0.035f);
+                q.rotulos.push_back({std::to_string(static_cast<int>(std::floor(clock))) + " GHz", xAgora + 0.2f, yAgora + 0.1f});
+                q.legenda = t < kPertinho ? "o clock sobe sozinho, até 8 GHz" : "perto do professor, duas vezes mais depressa";
             } else if (t < kFimDoArranque) {
                 // O arranque: o rastro e a propria onda, e o ar treme em cima dele.
                 if (x - kDe > 0.02f) OndaQuadrada(q, kDe, x, kY, (x - kDe) * 18.0f, 0.03f);
@@ -172,11 +176,18 @@ namespace Aprendizados {
                     Tracar(q, Marca::Efeito, bx + onda, kY - 0.05f, bx - onda, kY - 0.09f);
                 }
                 q.rotulos.push_back({"8 GHz", x, kY + 0.12f});
-                q.legenda = "em 8 GHz, arranca e solta Dúvidas";
+                q.legenda = "em 8 GHz, correr arranca e solta Dúvidas";
             } else {
-                OndaQuadrada(q, kAte - 0.1f, kAte + 0.1f, kY + 0.1f, 0.5f, 0.035f);
-                q.rotulos.push_back({"1 GHz", kAte, kY + 0.17f});
-                q.legenda = "e volta a 1 GHz";
+                // De novo na subida, levar tiro o corta pela metade.
+                const float cai = Fase(t, kFimDoArranque, 2.8f);
+                if (cai < 1.0f) {
+                    q.pontos.push_back({Marca::TiroDoProfessor, kAte, kProfY + (kY - kProfY) * cai});
+                } else {
+                    Xis(q, Marca::Efeito, kAte, kY, 0.03f);
+                }
+                OndaQuadrada(q, kAte - 0.1f, kAte + 0.1f, kY + 0.1f, cai < 1.0f ? 2.0f : 1.0f, 0.035f);
+                q.rotulos.push_back({cai < 1.0f ? "4 GHz" : "2 GHz", kAte, kY + 0.17f});
+                q.legenda = "levar tiro o corta pela metade";
             }
             // Uma Duvida em cada borda do arranque: as que ja sairam do rastro sobem.
             for (int b = 1; b <= 5; ++b) {
@@ -186,7 +197,7 @@ namespace Aprendizados {
                 const float y = kY - (t - tb) * 1.6f;
                 if (y > 0.05f) q.pontos.push_back({Marca::Duvida, kDe + (kAte - kDe) * ub, y});
             }
-            q.pontos.push_back({Marca::Aluno, xAgora, kY});
+            q.pontos.push_back({Marca::Aluno, xAgora, yAgora});
             return q;
         }
 

@@ -172,10 +172,23 @@ namespace Aprendizados {
             Quadro q;
             constexpr float kProfX = 0.5f;
             constexpr float kProfY = 0.12f;
+            constexpr float kY = 0.86f;
             q.pontos.push_back({Marca::Professor, kProfX, kProfY});
-            constexpr float kComeca = 1.1f;
-            constexpr float kAcaba = 2.6f;
+            // O aluno anda em ziguezague: uma perna a cada kPerna, e cada virada, lida no meio da perna, e uma
+            // letra. Com kPalavra, o professor cai.
+            constexpr float kPerna = 0.34f;
+            constexpr float kDe = 0.38f;
+            constexpr float kAte = 0.62f;
+            constexpr float kLe = 0.5f * kPerna;
+            constexpr float kComeca = kPerna * static_cast<float>(EstadoMorto::kPalavra) + kLe;
+            constexpr float kAcaba = 2.7f;
             constexpr float kEntre = 0.1f;
+            const auto xEm = [&](const float s) {
+                const float pernas = std::min(s, kPerna * static_cast<float>(EstadoMorto::kPalavra + 1)) / kPerna;
+                const auto inteiras = static_cast<int>(pernas);
+                const float u = pernas - static_cast<float>(inteiras);
+                return inteiras % 2 == 0 ? kDe + (kAte - kDe) * u : kAte - (kAte - kDe) * u;
+            };
             const bool morto = t >= kComeca && t < kAcaba;
             for (int n = 0; n < 32; ++n) {
                 const float nasce = kEntre * static_cast<float>(n);
@@ -189,17 +202,27 @@ namespace Aprendizados {
                 const float d = (t - nasce) * 0.32f;
                 NoCampo(q, Marca::TiroDoProfessor, kProfX + std::cos(a) * d, kProfY + 0.06f + std::sin(a) * d * kAspecto);
             }
+            const float x = xEm(t);
             if (morto) {
                 // O estado em volta dele, com a volta em si mesmo.
                 Circulo(q, Marca::Efeito, kProfX, kProfY, 0.1f, 16);
                 Circulo(q, Marca::Efeito, kProfX + 0.1f, kProfY - 0.07f, 0.035f, 10);
                 q.rotulos.push_back({"morto", kProfX - 0.18f, kProfY});
                 q.rotulos.push_back({"Σ", kProfX + 0.17f, kProfY - 0.1f});
+            } else if (t < kComeca) {
+                // Os estados em cima do aluno: um acende a cada letra. No chao, por onde ele virou.
+                const int lidas = std::max(0, static_cast<int>((t - kLe) / kPerna));
+                for (int k = 0; k < EstadoMorto::kPalavra; ++k) {
+                    const float cx = x + 0.055f * static_cast<float>(k - 1);
+                    Circulo(q, k < lidas ? Marca::Efeito : Marca::Apagado, cx, kY - 0.13f, 0.018f, 8);
+                    if (k < lidas) q.pontos.push_back({Marca::Efeito, cx, kY - 0.13f});
+                }
+                Seta(q, Marca::Efeito, x, kY + 0.08f, x + (static_cast<int>(t / kPerna) % 2 == 0 ? 0.08f : -0.08f), kY + 0.08f);
             }
-            q.pontos.push_back({Marca::Aluno, 0.5f + 0.22f * std::sin(Math::TwoPi * t / kCicloDaPrevia), 0.86f});
-            q.legenda = t < kComeca ? "o professor atira"
-                        : morto     ? "estado morto: nenhum tiro dele nasce"
-                                    : "por 1,5 s, a cada 14 s";
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            q.legenda = t < kComeca ? "cada virada sua é uma letra"
+                        : morto     ? "com três, nenhum tiro do professor nasce"
+                                    : "12 s depois, ele lê outra palavra";
             return q;
         }
     }

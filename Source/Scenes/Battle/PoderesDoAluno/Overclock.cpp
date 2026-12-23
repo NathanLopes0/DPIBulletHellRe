@@ -1,5 +1,7 @@
 //
-// O overclock (INF 250, o Ricardo) valendo na luta: o clock sobe sozinho e, em 8 GHz, arranca.
+// O overclock (INF 250, o Ricardo) valendo na luta: o clock sobe sozinho, mais depressa perto do professor,
+// e em 8 GHz a primeira corrida do aluno arranca. O desvio curto sai na velocidade de sempre, antes e no meio
+// do arranque: mais rapido, ele passaria do ponto. Levar tiro na subida corta o clock pela metade.
 //
 
 #include "Campo.h"
@@ -11,10 +13,15 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Teachers/Boss.h"
+#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Impulso.h"
 #include "../../../Curso/Aprendizados/Poderes/INF250.h"
+#include "../../../Curso/Aprendizados/Poderes/INF331.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -26,6 +33,13 @@ namespace {
     /// O mostrador aparece daqui para cima (GHz): o aluno ve o arranque chegando, e o resto do tempo
     /// a onda basta.
     constexpr float kMostradorDesde = 4.0f;
+    /// O arranque e renovado a cada quadro por este tempo (s).
+    constexpr float kRenovar = 0.05f;
+    /// A onda perto do professor, e o anel em volta dele: aparece a tanto (px) de entrar.
+    constexpr SDL_Color kQuenteDeCor{255, 176, 84, 255};
+    constexpr float kAnelDesde = 130.0f;
+    /// Cair de menos que isto (GHz) nao se anuncia.
+    constexpr float kQuedaQueSeVe = 3.0f;
 
     class Overclock final : public Poder {
     public:
@@ -43,17 +57,30 @@ namespace {
             for (PontoDoRastro& p : mRastro) p.idade += deltaTime;
             while (!mRastro.empty() && mRastro.front().idade > kVidaDoRastro) mRastro.pop_front();
 
+            // O clock anda no relogio do poder: com o cache (S12), sobe mais depressa.
             const float t = Agora();
-            const int vezes = kRitmo.Vezes(t);
-            if (vezes > mVezes) {
-                // 8 GHz: arranca.
-                mVezes = vezes;
-                campo.aluno.Impulsionar(kArranque, kFator);
+            const float dt = std::max(0.0f, t - mAntes);
+            mAntes = t;
+            const Vector2 c = campo.Centro();
+            const Boss* professor = campo.ProfessorMaisPerto(c);
+            mAtePerto = professor ? (CentroDo(*professor) - c).Length() - kPerto : kAnelDesde;
+            Player& aluno = campo.aluno;
+            // O arranque nao soma com outro impulso (Player::Impulsionar): com o de outro valendo, o clock
+            // espera em 8 GHz.
+            const bool livre = Aprendizados::Impulso::PodeRenovar(aluno.Impulsionado(), aluno.FatorDoImpulso(), kFator, mDono);
+            const auto* corpo = aluno.GetComponent<RigidBodyComponent>();
+            const int lado = corpo ? Aprendizados::Kleene::Direcao(corpo->GetVelocity()) : 0;
+            mCorrendo = lado != 0 && lado == mLado ? mCorrendo + deltaTime : 0.0f;
+            mLado = lado;
+            if (mCiclo.Andar(dt, mAtePerto <= 0.0f, livre && mCorrendo >= kCorrida)) {
+                Agiu();
                 mProximaBorda = 0.0f;
-                mCarimbo.Bater("8 GHz", campo.Centro() + Vector2(0.0f, -42.0f), kBranco);
+                mCarimbo.Bater("8 GHz", c + Vector2(0.0f, -42.0f), kBranco);
                 campo.Tocar("powerup.wav", 40);
             }
-            if (!kRitmo.Agindo(t)) return;
+            mDono = mCiclo.Arrancando() && livre;
+            if (mDono && mCorrendo >= kEmbalo) aluno.Impulsionar(kRenovar, kFator);
+            if (!mCiclo.Arrancando()) return;
             mRastro.push_back({campo.Centro(), 0.0f});
             // Uma Duvida a mais em cada borda do clock.
             mProximaBorda -= deltaTime;
@@ -63,12 +90,30 @@ namespace {
             }
         }
 
+        /// Levou tiro: o clock cai pela metade.
+        void AoSerAcertado(Campo& campo) override {
+            const bool seVe = !mCiclo.Arrancando() && mCiclo.Clock() >= kQuedaQueSeVe;
+            mCiclo.Cair();
+            if (!seVe) return;
+            const std::string queda = std::to_string(static_cast<int>(std::floor(mCiclo.Clock()))) + " GHz";
+            mCarimbo.Bater(queda, campo.Centro() + Vector2(0.0f, -42.0f), campo.Cor());
+        }
+
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
             const float t = Agora();
-            const bool arrancando = kRitmo.Agindo(t);
-            const float clock = Clock(t);
+            const bool arrancando = mCiclo.Arrancando();
+            const float clock = mCiclo.Clock();
+            const bool quente = mAtePerto <= 0.0f;
+
+            // Chegando perto do professor, o anel em volta dele: dentro, o clock sobe mais depressa.
+            if (!arrancando && mAtePerto < kAnelDesde) {
+                if (const Boss* professor = campo.ProfessorMaisPerto(c)) {
+                    const float alfa = quente ? 0.6f : 0.4f * (1.0f - mAtePerto / kAnelDesde);
+                    Circulo(l, CentroDo(*professor), kPerto, ComAlfa(quente ? kQuenteDeCor : campo.Cor(), alfa), 48);
+                }
+            }
 
             // Subindo: a onda quadrada embaixo dele acelera com o clock, mais forte quanto mais perto
             // dos 8 GHz, e o mostrador diz quanto na segunda metade. Colado no fundo do campo nao cabe
@@ -83,12 +128,15 @@ namespace {
                 const float x0 = std::max(c.x - 34.0f, area.x + 2.0f);
                 const float x1 = std::min(c.x + 34.0f, area.x + area.w - 2.0f);
                 const float u = (clock - kClockMinimo) / (kClockMaximo - kClockMinimo);
-                const SDL_Color cor = campo.Cor(static_cast<Uint8>(70.0f + 170.0f * u));
+                const SDL_Color cor = quente ? ComAlfa(kQuenteDeCor, 0.5f + 0.5f * u)
+                                             : campo.Cor(static_cast<Uint8>(70.0f + 170.0f * u));
                 OndaQuadrada(l, x0, x1, embaixo ? c.y + 30.0f : c.y - 36.0f, 34.0f / clock, 9.0f, t * 40.0f * clock, cor);
                 if (clock >= kMostradorDesde) {
                     mostrador = true;
                     mMostrador->SetText(std::to_string(static_cast<int>(std::floor(clock))) + " GHz");
-                    mMostrador->SetColor(ParaVector3(clock >= kClockMaximo - 1.0f ? kBranco : campo.Cor()));
+                    mMostrador->SetColor(ParaVector3(clock >= kClockMaximo - 1.0f ? kBranco
+                                                     : quente                    ? kQuenteDeCor
+                                                                                 : campo.Cor()));
                     const Vector2 onde(std::clamp(c.x, area.x + 40.0f, area.x + area.w - 40.0f),
                                        embaixo ? c.y + 46.0f : c.y - 52.0f);
                     mMostrador->GetOwner()->SetPosition(onde);
@@ -118,7 +166,7 @@ namespace {
             if (!arrancando) return;
 
             // No arranque, o aluno fica branco de quente e o ar treme em cima dele.
-            const float u = 1.0f - kRitmo.EmT(t).cheia;
+            const float u = 1.0f - mCiclo.NaGrade().cheia;
             Circulo(l, c, 17.0f + 2.0f * Math::Sin(t * 40.0f), ComAlfa(kBranco, 0.85f - 0.4f * u), 14);
             for (int k = -1; k <= 1; ++k) {
                 const float x = c.x + 9.0f * static_cast<float>(k);
@@ -132,16 +180,26 @@ namespace {
 
         /// Enche com o clock, de 1 a 8 GHz; no arranque, acesa, esvaziando.
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
-            return kRitmo.EmT(Agora());
+            return mCiclo.NaGrade();
         }
 
-        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
-
     private:
+        static Vector2 CentroDo(const Boss& professor) {
+            const auto* colisor = professor.GetComponent<CircleColliderComponent>();
+            return colisor ? colisor->GetCenter() : professor.GetPosition();
+        }
+
         Carimbo mCarimbo;
         DrawTextComponent* mMostrador = nullptr;
-        /// Os arranques ja dados.
-        int mVezes = 0;
+        Ciclo mCiclo;
+        float mAntes = 0.0f;
+        /// Quanto falta (px) para o aluno estar perto do professor; dentro, negativo.
+        float mAtePerto = kAnelDesde;
+        /// Para onde o aluno anda (Kleene::Direcao) e ha quanto tempo (s) para esse mesmo lado.
+        int mLado = 0;
+        float mCorrendo = 0.0f;
+        /// Se o impulso valendo e o dele (Aprendizados::Impulso::PodeRenovar).
+        bool mDono = false;
         float mProximaBorda = 0.0f;
         struct PontoDoRastro {
             Vector2 onde;

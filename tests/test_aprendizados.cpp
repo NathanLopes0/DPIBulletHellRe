@@ -256,12 +256,12 @@ TEST_CASE("Aprendizados: o ritmo age de tempos em tempos, e a barra enche e esva
 TEST_CASE("Aprendizados: as alavancas dos combos pulam e adiantam o relogio do poder ate a vez") {
     // Todos os ritmos do catalogo, e os dos combos.
     const std::vector<Aprendizados::Ritmo> ritmos{
-        Aprendizados::Overclock::kRitmo, Aprendizados::Agentes::kRitmo,    Aprendizados::Gradiente::kRitmo,
-        Aprendizados::Guardrails::kRitmo, Aprendizados::Alucinacao::kRitmo, Aprendizados::Indice::kRitmo,
+        Aprendizados::Agentes::kRitmo,   Aprendizados::Gradiente::kRitmo,  Aprendizados::Guardrails::kRitmo,
+        Aprendizados::Alucinacao::kRitmo, Aprendizados::Indice::kRitmo,
         Aprendizados::Rollback::kRitmo,  Aprendizados::Distinct::kRitmo,   Aprendizados::Limit::kRitmo,
         Aprendizados::FilaCircular::kRitmo, Aprendizados::Hlt::kRitmo,     Aprendizados::Compilacao::kRitmo,
         Aprendizados::Interrupcao::kRitmo, Aprendizados::NaoDeterminismo::kRitmo, Aprendizados::Rejeita::kRitmo,
-        Aprendizados::EstadoMorto::kRitmo, Aprendizados::NRainhas::kRitmo, Aprendizados::Particao::kRitmo,
+        Aprendizados::NRainhas::kRitmo,  Aprendizados::Particao::kRitmo,
         Aprendizados::NaoEncontrado::kRitmo, Aprendizados::Redirecionado::kRitmo, Aprendizados::TryCatch::kRitmo,
         Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Escopo::kRitmo, Aprendizados::ErroDeCompilacao::kRitmo};
     for (size_t k = 0; k < ritmos.size(); ++k) {
@@ -1129,28 +1129,157 @@ TEST_CASE("Aprendizados: o relogio do poder e o da luta sem combo, mais depressa
     CHECK(agindo == doctest::Approx(r.duracao * Aprendizados::Interrupcao::kNaVez).epsilon(0.01));
 }
 
-TEST_CASE("Aprendizados: o overclock sobe de 1 a 8 GHz sozinho, arranca e volta a 1") {
+TEST_CASE("Aprendizados: o overclock sobe sozinho, mais depressa perto do professor, e levar tiro o corta") {
     using namespace Aprendizados::Overclock;
-    CHECK(Clock(0.0f) == doctest::Approx(kClockMinimo));
-    CHECK(Clock(kSubida / 2.0f) == doctest::Approx(4.5f));
-    // Em 8 GHz, arranca; no arranque, fica em 8.
-    CHECK(kRitmo.Agindo(kSubida));
-    CHECK(Clock(kSubida + kArranque / 2.0f) == doctest::Approx(kClockMaximo));
-    // E volta a 1 GHz, para subir de novo em 8 s.
-    CHECK(Clock(kSubida + kArranque) == doctest::Approx(kClockMinimo));
-    CHECK(Clock(kSubida + kArranque + kSubida / 2.0f) == doctest::Approx(4.5f));
-    CHECK(kRitmo.Agindo(2.0f * kSubida + kArranque));
-    // Sobe sem descer no caminho ate o arranque.
-    float antes = Clock(0.0f);
-    for (float t = 0.05f; t < kSubida; t += 0.05f) {
-        CHECK(Clock(t) >= antes);
-        antes = Clock(t);
-    }
+    constexpr float kDt = 0.01f;
+    /// Quanto tempo ele leva ate arrancar, perto ou longe; a subida nunca desce.
+    const auto subida = [&](Ciclo& c, const bool perto) {
+        float t = 0.0f;
+        float antes = c.Clock();
+        while (!c.Andar(kDt, perto, true)) {
+            t += kDt;
+            CHECK(c.Clock() >= antes);
+            antes = c.Clock();
+            REQUIRE(t < 60.0f);
+        }
+        return t;
+    };
+    Ciclo c;
+    CHECK(c.Clock() == doctest::Approx(kClockMinimo));
+    CHECK(subida(c, false) == doctest::Approx(kSubida).epsilon(0.01));
+    // Em 8 GHz, arranca; no arranque, fica em 8, e a barra acesa esvazia. Depois, volta a 1.
+    CHECK(c.Arrancando());
+    CHECK(c.Clock() == doctest::Approx(kClockMaximo));
+    CHECK(c.NaGrade().agindo);
+    CHECK_FALSE(c.Andar(kArranque / 2.0f, false, true));
+    CHECK(c.NaGrade().cheia == doctest::Approx(0.5f));
+    c.Andar(kArranque / 2.0f + kDt, false, true);
+    CHECK_FALSE(c.Arrancando());
+    CHECK(c.Clock() == doctest::Approx(kClockMinimo));
+    // Perto do professor, na metade do tempo.
+    CHECK(subida(c, true) == doctest::Approx(kSubida / kQuente).epsilon(0.01));
+    // Sem corrida, ou com o impulso de outro valendo, espera em 8 GHz; na primeira corrida, arranca.
+    Ciclo espera;
+    for (int k = 0; k < 2000; ++k) CHECK_FALSE(espera.Andar(kDt, false, false));
+    CHECK(espera.Clock() == doctest::Approx(kClockMaximo));
+    CHECK(espera.NaGrade().cheia == doctest::Approx(1.0f));
+    CHECK_FALSE(espera.NaGrade().agindo);
+    CHECK(espera.Andar(kDt, false, true));
+    // Levar tiro no arranque nao muda nada; na subida, corta pela metade o que subiu.
+    CHECK(espera.Arrancando());
+    espera.Cair();
+    CHECK(espera.Arrancando());
+    CHECK(espera.NaGrade().cheia == doctest::Approx(1.0f));
+    espera.Andar(kArranque, false, true);
+    for (int k = 0; k < 400; ++k) espera.Andar(kDt, false, true);
+    const float subiu = espera.Clock() - kClockMinimo;
+    CHECK(subiu > 3.0f);
+    espera.Cair();
+    CHECK(espera.Clock() - kClockMinimo == doctest::Approx(subiu / 2.0f));
     // Uma Duvida a mais em cada borda: algumas por arranque, nao uma chuva.
     const float porArranque = kArranque / kEntreBordas;
     CHECK(porArranque >= 6.0f);
     CHECK(porArranque <= 16.0f);
     CHECK(kFator > 1.0f);
+}
+
+TEST_CASE("Aprendizados: o estado morto le tres viradas seguidas, e so viradas de verdade") {
+    namespace E = Aprendizados::EstadoMorto;
+    constexpr float kDt = 0.01f;
+    constexpr float kRapidez = 300.0f;
+    const Vector2 direita(kRapidez, 0.0f);
+    const Vector2 esquerda(-kRapidez, 0.0f);
+    /// Anda 'px' para um lado; devolve se a palavra se completou no caminho.
+    const auto anda = [&](E::Leitura& l, const Vector2 v, const float px) {
+        bool completa = false;
+        for (float d = 0.0f; d < px; d += v.Length() * kDt) completa = E::Ler(l, v, kDt) || completa;
+        return completa;
+    };
+    E::Leitura l;
+    // Para um lado so nao ha virada nenhuma, por mais que ande; a primeira letra e a primeira virada.
+    CHECK_FALSE(anda(l, direita, 600.0f));
+    CHECK(l.letras.empty());
+    CHECK_FALSE(anda(l, esquerda, E::kLetra + 5.0f));
+    CHECK(l.letras.size() == 1u);
+    CHECK_FALSE(anda(l, direita, E::kLetra + 5.0f));
+    CHECK(l.letras.size() == 2u);
+    CHECK(anda(l, esquerda, E::kLetra + 5.0f));
+    // Completa, as letras se apagam: a palavra seguinte comeca do zero.
+    CHECK(l.letras.empty());
+    // O toque curto, com menos de kLetra px, nao e letra.
+    E::Leitura curto;
+    anda(curto, direita, 100.0f);
+    for (int k = 0; k < 10; ++k) CHECK_FALSE(anda(curto, k % 2 == 0 ? esquerda : direita, E::kLetra * 0.7f));
+    CHECK(curto.letras.empty());
+    // Parar no meio nao e virar, e voltar para o mesmo lado tambem nao.
+    E::Leitura parado;
+    anda(parado, direita, 100.0f);
+    for (int k = 0; k < 20; ++k) E::Ler(parado, Vector2::Zero, kDt);
+    CHECK_FALSE(anda(parado, direita, 100.0f));
+    CHECK(parado.letras.empty());
+    // Devagar demais, a letra velha sai da palavra: tres viradas em mais que kPrazo nao a completam.
+    E::Leitura lento;
+    anda(lento, direita, 100.0f);
+    for (int k = 0; k < 6; ++k) {
+        CHECK_FALSE(anda(lento, k % 2 == 0 ? esquerda : direita, E::kLetra + 5.0f));
+        for (float t = 0.0f; t < E::kPrazo * 0.6f; t += kDt) CHECK_FALSE(E::Ler(lento, Vector2::Zero, kDt));
+    }
+    // A barra: enche ate a primeira leitura, cheia lendo, acesa no estado morto, e enche de novo.
+    CHECK(E::EmT(E::kPrimeiro / 2.0f, -1.0f, E::kPrimeiro).cheia == doctest::Approx(0.5f));
+    CHECK(E::EmT(30.0f, -1.0f, E::kPrimeiro).cheia == doctest::Approx(1.0f));
+    CHECK_FALSE(E::EmT(30.0f, -1.0f, E::kPrimeiro).agindo);
+    const float le = 30.0f + E::kEspera;
+    CHECK(E::EmT(30.0f + E::kDuracao / 2.0f, 30.0f, le).agindo);
+    CHECK(E::EmT(30.0f + E::kDuracao / 2.0f, 30.0f, le).cheia == doctest::Approx(0.5f));
+    CHECK_FALSE(E::EmT(30.0f + E::kDuracao + 0.01f, 30.0f, le).agindo);
+    CHECK(E::EmT(30.0f + E::kDuracao + 0.01f, 30.0f, le).cheia < 0.05f);
+    CHECK(E::EmT(le, 30.0f, le).cheia == doctest::Approx(1.0f));
+}
+
+TEST_CASE("Aprendizados: o histograma marca a coluna mais cheia, e quem fica nela a corta") {
+    namespace H = Aprendizados::Histograma;
+    constexpr float kDt = 0.02f;
+    std::vector<int> contas(H::kColunas, 0);
+    H::Marca m;
+    // Poucos tiros nao valem uma marca.
+    contas[2] = H::kMinimo - 1;
+    CHECK_FALSE(H::Andar(m, contas, 0, kDt));
+    CHECK_FALSE(m.coluna.has_value());
+    contas[2] = 5;
+    CHECK_FALSE(H::Andar(m, contas, 0, kDt));
+    REQUIRE(m.coluna.has_value());
+    CHECK(*m.coluna == 2);
+    // Outra passa a frente: a marca fica kFica s no lugar antes de mudar.
+    contas[6] = 9;
+    CHECK_FALSE(H::Andar(m, contas, 0, kDt));
+    CHECK(*m.coluna == 2);
+    for (float t = 0.0f; t < H::kFica; t += kDt) H::Andar(m, contas, 0, kDt);
+    CHECK(*m.coluna == 6);
+    // O aluno entra nela: ela nao sai mais do lugar, e em kDentro s e cortada.
+    contas[2] = 30;
+    float dentro = 0.0f;
+    while (!H::Andar(m, contas, 6, kDt)) {
+        dentro += kDt;
+        REQUIRE(dentro < 5.0f);
+    }
+    CHECK(dentro == doctest::Approx(H::kDentro).epsilon(0.05));
+    CHECK(*m.coluna == 6);
+    // Sair antes zera a contagem.
+    H::Marca sai;
+    H::Andar(sai, contas, 0, kDt);
+    REQUIRE(*sai.coluna == 2);
+    for (float t = 0.0f; t < H::kDentro * 0.8f; t += kDt) CHECK_FALSE(H::Andar(sai, contas, 2, kDt));
+    CHECK_FALSE(H::Andar(sai, contas, 3, kDt));
+    CHECK(sai.dentro == doctest::Approx(0.0f));
+    // Os tiros sairam todos: nada a cortar, e a marca vai para outra.
+    contas[2] = 0;
+    CHECK_FALSE(H::Andar(sai, contas, 2, kDt));
+    CHECK(*sai.coluna == 6);
+    // A barra: cheia marcando, acesa depois do corte, e enchendo ate marcar de novo.
+    CHECK(H::EmT(H::kPrimeiro, -1.0f).cheia == doctest::Approx(1.0f));
+    CHECK(H::EmT(20.0f + H::kBarras / 2.0f, 20.0f).agindo);
+    CHECK_FALSE(H::EmT(20.0f + H::kBarras + 0.01f, 20.0f).agindo);
+    CHECK(H::EmT(20.0f + H::kEspera, 20.0f).cheia == doctest::Approx(1.0f));
 }
 
 TEST_CASE("Aprendizados: a arvore de busca compara, vira e anda a metade a cada passo") {

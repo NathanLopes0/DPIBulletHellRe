@@ -1039,12 +1039,18 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   some e aparece recomeça a conta) e mira no encontro. Se ele foge mais rápido
   que a Dúvida, ela vai para onde ele está. *Se vê*: por meio segundo, o
   tracejado da Dúvida até o encontro e uma mira lá, com o carimbo `previsto`.
-- ***overclock*** (movimento) — *já em jogo* (passo 3), agora sem o foco.
-  *Joga*: o clock sobe sozinho, de 1 a 8 GHz em 8 s. Em 8 GHz ele arranca: por
-  1,5 s o aluno anda mais rápido e solta uma Dúvida a mais em cada borda do
-  clock; depois volta a 1 GHz. *Se vê*: a onda quadrada embaixo do aluno, que
-  acelera com o mostrador `4 GHz`; no arranque, o aluno fica branco de quente e
-  o rastro é a própria onda.
+- ***overclock*** (movimento) — *já em jogo* (passo 3), agora sem o foco e, na
+  revisão do equilíbrio (7.8), com o calor. *Joga*: o clock sobe sozinho, de 1 a
+  8 GHz em 8 s — a menos de 170 px do professor, em 4. Em 8 GHz ele espera a
+  primeira corrida do aluno (0,25 s para o mesmo lado) e arranca: por 1,5 s o
+  aluno corre 1,6 vez mais rápido e solta uma Dúvida a mais em cada borda do
+  clock; depois volta a 1 GHz. O desvio curto, de menos de 0,1 s para um lado,
+  sai na velocidade de sempre. Levar tiro na subida corta pela metade o que o
+  clock subiu. O arranque não soma com outro impulso: com um valendo, o clock
+  espera em 8 GHz. *Se vê*: a onda quadrada embaixo do aluno, que acelera com o
+  mostrador `4 GHz`, e alaranja perto do professor, dentro do anel que aparece
+  em volta dele; no arranque, o aluno fica branco de quente e o rastro é a
+  própria onda.
 - **ECC** (defesa). *Joga*: armado — a primeira vez aos 6 s de luta, e de novo
   15 s depois de cada correção —, o código de correção de erro desfaz o próximo
   acerto: o acerto vira um bit virado, que o ECC desvira, e a nota não cai. Como
@@ -1108,12 +1114,17 @@ uma a cada duas.
   relógio do poder, e o cache (S12) a faz crescer mais depressa. *Se vê*: cada
   letra fica no rastro, onde foi lida, e some com a palavra; no arranque, as
   letras acendem e `a*` aparece em cima do aluno, acima da fita da Turing.
-- **estado morto** (campo; o quinto). *Joga*: a cada 14 s, o professor cai no
-  estado morto do autômato, de onde nada sai: por 1,5 s, nenhum tiro dele nasce
-  — o que nasceria some ao nascer, como no `LIMIT` —, e os que já estavam no
-  campo seguem. *Se vê*: o estado em volta do professor, um círculo com a volta
-  em si mesmo em cima e o rótulo `morto`; um `×` por um instante onde cada tiro
-  não nasceu; o carimbo `estado morto`.
+- **estado morto** (campo; o quinto), reativo desde a revisão do equilíbrio
+  (7.8). *Joga*: o aluno escreve andando. Cada virada é uma letra, depois de
+  40 px para o lado novo (o toque curto não conta), e com três em 2 s o autômato
+  do professor não tem para onde ir: ele cai no estado morto, de onde nada sai.
+  Por 1,5 s, nenhum tiro dele nasce — o que nasceria some ao nascer, como no
+  `LIMIT` —, e os que já estavam no campo seguem. O autômato lê pela primeira vez
+  aos 4 s, e de novo 12 s depois de cada palavra. Na interrupção (S12), o
+  professor cai com o IRQ, e a leitura do aluno não se gasta. *Se vê*: os três
+  estados em cima do aluno, um aceso por letra; no estado morto, um círculo em
+  volta do professor, com a volta em si mesmo em cima e o rótulo `morto`; um `×`
+  por um instante onde cada tiro não nasceu; o carimbo `estado morto`.
 
 #### INF 332 · Arroyo · Projeto e Análise de Algoritmos (feito no passo 10)
 
@@ -1377,12 +1388,16 @@ uma a cada duas.
   espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
   vê*: a seta `PC1` atravessando o aluno no eixo principal e a `PC2`, curta e
   apagada, no outro.
-- **histograma** (campo; o quinto). *Joga*: a cada 12 s, o campo vira oito
-  colunas, os tiros do professor de cada uma são contados, e a mais cheia é
-  cortada: os tiros dela somem. No empate, a mais perto do aluno. Na
-  interrupção (S12), ele age junto com o IRQ. *Se vê*: as barras do histograma
-  no pé do campo, por 1 s, a mais alta acesa; a coluna cortada riscada de cima a
-  baixo; o carimbo `max`.
+- **histograma** (campo; o quinto), reativo desde a revisão do equilíbrio (7.8).
+  *Joga*: o campo vira oito colunas, e a que tem mais tiros do professor (três ou
+  mais; no empate, a mais perto do aluno) fica marcada. O aluno que fica 0,8 s
+  dentro dela a corta: os tiros dela somem. É a coluna mais perigosa do campo, e
+  entrar nela é a escolha. A marca fica pelo menos 1,2 s no lugar, e não sai
+  dali com o aluno dentro; a primeira aparece aos 4 s, e outra 8 s depois de cada
+  corte. Na interrupção (S12), a mais cheia é cortada com o IRQ, sem gastar a
+  espera. *Se vê*: as barras no pé do campo, a mais alta acesa com o rótulo
+  `max`, e os lados da coluna tracejados; com o aluno dentro, ela enche de baixo
+  para cima; no corte, a coluna riscada e o carimbo `max`.
 
 #### INF 221 · Maria Lúcia · Engenharia de Software (feito no passo 12)
 
@@ -2124,3 +2139,22 @@ primeiras sementes em que a INF 451 cai nela, antes (o agravante só de tiros) e
   os apaga.
 - **A build de campo ainda sobra na INF 451**, a prova em que ela vai melhor: a zona lhe
   custa 2 pontos porque a nota dela já batia no teto.
+
+**Leva 4: três poderes que respondem ao que o aluno faz.** O estado morto, o
+histograma e o *overclock* agiam pelo relógio, sem o aluno decidir nada. Agora o
+aluno os provoca, andando (as regras estão na 5.2). Cada um sozinho, na prova 6, com o
+`esquiva`, nas sementes de 1 a 16 (o *overclock* de depois, de 1 a 24):
+
+| Caderno | Antes | Depois |
+|---|---|---|
+| — (sem nada) | 49,6 · 17,1 | 49,6 · 17,1 |
+| estado morto | 51,1 · 16,7 | 53,8 · 15,6 |
+| histograma | 51,0 · 16,8 | 55,3 · 15,9 |
+| *overclock* | 49,5 · 20,8 | 47,1 · 19,0 |
+
+- **Agem menos vezes e rendem mais**: o estado morto, cinco por luta (eram oito), e o
+  histograma, seis (eram nove). O piloto os provoca sem querer; quem os procura faz mais.
+- **O *overclock* o piloto não sabe usar**: ele não sobe até perto do professor, que é
+  onde o clock corre. O que a medição mostra é o arranque atrapalhar menos: 3,7 ± 1,4
+  acertos sofridos a mais que sem poder nenhum, antes; 1,3 ± 1,1, depois que ele espera
+  uma corrida e poupa o desvio curto.

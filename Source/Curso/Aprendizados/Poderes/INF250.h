@@ -62,17 +62,34 @@ namespace Aprendizados {
     namespace Overclock {
         constexpr float kClockMinimo = 1.0f;
         constexpr float kClockMaximo = 8.0f;
-        /// O clock leva 8 s para ir de 1 a 8 GHz; em 8 GHz arranca por 1,5 s, e volta a 1 GHz. O ciclo
-        /// e um ritmo: a vez e o arranque.
+        /// O clock leva kSubida s para ir de 1 a 8 GHz; a menos de kPerto px do professor, sobe kQuente vezes
+        /// mais depressa. Em 8 GHz ele espera a primeira corrida do aluno - kCorrida s para o mesmo lado - e
+        /// arranca, por kArranque s; depois, volta a 1. Levar tiro na subida corta pela metade o que subiu.
         constexpr float kSubida = 8.0f;
+        constexpr float kPerto = 170.0f;
+        constexpr float kQuente = 2.0f;
+        constexpr float kCorrida = 0.25f;
         constexpr float kArranque = 1.5f;
-        constexpr Ritmo kRitmo{kSubida, kSubida + kArranque, kArranque};
-        /// No arranque, quantas vezes a velocidade de sempre.
+        /// No arranque, quantas vezes a velocidade de sempre, depois de kEmbalo s para o mesmo lado.
         constexpr float kFator = 1.6f;
+        constexpr float kEmbalo = 0.1f;
         /// No arranque, uma Duvida a mais em cada borda do clock: o tempo entre duas (s).
         constexpr float kEntreBordas = 0.125f;
-        /// O clock aos 't' s de luta: sobe de 1 a 8 GHz, e fica em 8 no arranque.
-        float Clock(float t);
+        /// O ciclo: quanto da subida ja andou (s) e quanto falta do arranque (s).
+        struct Ciclo {
+            float subiu = 0.0f;
+            float arranque = 0.0f;
+            /// O clock agora (GHz): fica em 8 no arranque.
+            [[nodiscard]] float Clock() const;
+            [[nodiscard]] bool Arrancando() const { return arranque > 0.0f; }
+            /// Mais 'dt' s. 'perto': do professor. 'corre': o aluno esta numa corrida, e nenhum outro impulso
+            /// vale; sem isso, o clock espera em 8 GHz. Devolve se arrancou agora.
+            bool Andar(float dt, bool perto, bool corre);
+            /// Levou tiro. No arranque, nada muda: e com ele que o aluno sai dali.
+            void Cair();
+            /// A barra: enche com o clock; no arranque, acesa, esvaziando.
+            [[nodiscard]] Recarga NaGrade() const;
+        };
     }
 
     // ---- O ECC (INF 250): o codigo de correcao de erro desfaz um acerto ----

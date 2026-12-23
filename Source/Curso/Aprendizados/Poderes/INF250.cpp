@@ -81,10 +81,26 @@ namespace Aprendizados {
 
     // ---- O overclock ----
 
-    float Overclock::Clock(const float t) {
-        const Recarga r = kRitmo.EmT(t);
-        if (r.agindo) return kClockMaximo;
-        return kClockMinimo + (kClockMaximo - kClockMinimo) * r.cheia;
+    float Overclock::Ciclo::Clock() const {
+        return Arrancando() ? kClockMaximo : kClockMinimo + (kClockMaximo - kClockMinimo) * subiu / kSubida;
+    }
+
+    bool Overclock::Ciclo::Andar(const float dt, const bool perto, const bool corre) {
+        if (Arrancando()) {
+            arranque = std::max(0.0f, arranque - dt);
+            return false;
+        }
+        subiu = std::min(kSubida, subiu + (perto ? kQuente : 1.0f) * dt);
+        if (subiu < kSubida || !corre) return false;
+        subiu = 0.0f;
+        arranque = kArranque;
+        return true;
+    }
+
+    void Overclock::Ciclo::Cair() { subiu /= 2.0f; }
+
+    Recarga Overclock::Ciclo::NaGrade() const {
+        return Arrancando() ? Recarga{true, arranque / kArranque} : Recarga{false, subiu / kSubida};
     }
 
     // ---- O ECC ----
