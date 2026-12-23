@@ -212,14 +212,11 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 - As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
   sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
   ainda não tem, e na ordem do catálogo — os de tiro, o de movimento, os de
-  defesa e os de campo. O sorteio é o do jogo (`Variacao::Sorteio`, o mesmo em
-  qualquer máquina), com a semente do semestre e a prova
-  (`Semestre::SementeDaEscolha`): o mesmo semestre, as mesmas cartas. Com três
-  ou menos, saem todos, e a semente não muda nada; sem nenhum, a escolha é
-  pulada. A INF 420, a única com os cinco, dá as dez trincas possíveis; nas
-  sementes que têm a INF 420 na quarta etapa, a 32 e a 50 sorteiam os agentes, a
-  retropropagação e o gradiente, e a 7 sorteia o gradiente, os *guardrails* e a
-  alucinação.
+  defesa e os de campo. Duas saem por peso (S13) e a terceira é a vaga livre. O
+  sorteio é o do jogo (`Variacao::Sorteio`, o mesmo em qualquer máquina), com a
+  semente do semestre e a prova (`Semestre::SementeDaEscolha`): o mesmo
+  semestre, com as mesmas escolhas, dá as mesmas cartas. Com três ou menos,
+  saem todos, e a semente não muda nada; sem nenhum, a escolha é pulada.
 - A tela tem movimento, e os tempos dele são contas puras e testadas
   (`Destaque`). As cartas chegam de costas, uma atrás da outra, e viram: o verso
   mostra o símbolo da classe (`SimboloDaClasse`: a seta do tiro, as divisas do
@@ -522,7 +519,8 @@ o **combo** dela (D15).
   quando o tiro acerta. A compilação era do tamanho de uma Dúvida e mirava onde
   o professor estava: lenta assim, errava, e mal mexeu na nota. Ficou grande,
   mira no encontro e elimina o código morto.
-- **O piloto que monta *build*** (S10): em 1000 semestres, ele fecha combo em
+- **O piloto que monta *build*** (S10), antes da nova sequência e do sorteio com
+  pesos (S13 tem os números de hoje): em 1000 semestres, ele fecha combo em
   107 (64 compilações, 22 redundâncias e 21 *caches*), e o do rodízio em 10. A
   interrupção ele nunca fecha: começa pela primeira carta, e ela quase nunca é a
   de campo. Os planos deixam fechar cada classe — três matérias com um poder
@@ -533,7 +531,7 @@ o **combo** dela (D15).
   `c7_e4`, a interrupção, com o caderno montado à mão —, e a conta de P4 com e
   sem cada combo está na seção 7.5.
 
-### S13. As conexões — *primeira entrega do Buildcraft*
+### S13. As conexões — *primeira entrega do Buildcraft; doze desde a revisão do equilíbrio (7.8)*
 
 Pedido em 13/12/2026, pelo documento de design do *Buildcraft* (fora do
 repositório): além do combo de classe, uma segunda forma de combinar, a
@@ -556,30 +554,62 @@ o jeito de um agir. Os quatro combos (S12) não mudam.
     aluno), até 3; o próximo `backward()` solta uma Dúvida a mais por dado,
     depois das três dele, e os gasta (o carimbo `+N treino`). A recarga da
     retropropagação continua a mesma.
-- **Na luta**: cada peça avisa o que fez (`Campo::Avisar`: barrou, rejeitou,
-  retropropagou), e a conexão, um `Poder` sem barra na grade, lê os avisos do
-  quadro depois dos poderes (`AprendizadosEmCampo`, `PoderesDoAluno/Conexoes.cpp`).
-  No começo da luta, o nome de cada conexão aparece em cima do aluno.
-- **O sorteio** (`Aprendizados::Cartas`): quando alguma carta da matéria fecha
-  uma conexão com o caderno, sai uma — e só uma — delas, sorteada entre as que
-  fecham, com uma complementar (de classe que o aluno já tem) e uma surpresa (de
-  classe que ele não tem), se houver; faltando, completa pela ordem do sorteio.
-  Sem conexão a fechar, o sorteio é byte a byte o de antes. A carta de conexão só
-  sai quando fecha na hora: a escolha nunca promete conexão que não cabe mais.
+- **As outras dez** (22/12/2026, na revisão do equilíbrio), escolhidas pelo que
+  mudam no jeito de jogar, e não pela força:
+
+  | Conexão | Peças | O que muda | Limite |
+  |---|---|---|---|
+  | *await* | `HLT` + *Promise* | as Dúvidas atiradas com o *clock* parado esperam no ar e saem juntas, no professor, quando ele volta | 6 por vez |
+  | fita paga | Turing + amortizada | cada moeda gasta andando faz a cabeça ler duas casas na hora | 4 moedas a cada 4 s |
+  | tabela particionada | `SELECT` + partição | com o corredor aberto, a consulta lê também as duas bordas: o derrubável vira Dúvida, e o professor numa delas leva | 8 linhas por corredor |
+  | desvio previsto | predição + *transition* | depois da meia-volta, as três próximas Dúvidas preveem | uma a cada 2 s |
+  | pop guloso | pilha + guloso | o que a pilha devolve vai primeiro no derrubável mais perto | só as devolvidas |
+  | *write-back* | *transition* + *swap* | a meia-volta até 0,5 s depois de um tiro ir para o disco o descarrega na hora | uma a cada 3 s |
+  | limpeza de dados | `DISTINCT` + *outlier* | no fim do *outlier*, os desviados a menos de 40 px um do outro são repetidos, e somem | 8 por vez |
+  | passo a passo | divisão + *breakpoint* | o tiro parado vira derrubável, e a Dúvida que o derruba se divide | só enquanto parado |
+  | restauração | retropropagação + *snapshot* | o acerto desfeito solta três Dúvidas de onde pegou | uma a cada 8 s |
+  | notificação circular | fila circular + *observer* | dar a volta pela borda faz os olhos atirarem | uma a cada 1 s |
+
+- **Na luta**: cada peça avisa o que fez (`Campo::Avisar`), e a conexão, um
+  `Poder` sem barra na grade, lê os avisos do quadro depois dos poderes
+  (`AprendizadosEmCampo`, `PoderesDoAluno/Conexoes.cpp`). A que muda um poder
+  por dentro não mexe nele: pede (`Campo::Pedir`: ler casas, prever, descarregar,
+  notificar), e o poder atende no quadro seguinte sem saber de quem veio. O que
+  ele faz por um pedido não vira aviso: é assim que uma conexão não dispara
+  outra. No começo da luta, o nome de cada uma aparece em cima do aluno.
+- **O sorteio** (`Aprendizados::Cartas`, `Pesos`): duas das três cartas saem por
+  peso, sem reposição. Toda carta vale 2; mais 1 se o aluno já tem poder da
+  classe dela; mais 6 se ela fecha uma conexão agora; mais 2 se o par dela, numa
+  conexão, é de uma matéria que ainda vai dar carta neste semestre
+  (`Semestre::MateriasAFrente`). A terceira é a **vaga livre**: qualquer das que
+  sobraram, com a mesma chance. A carta que fecha sai em quase nove de cada dez
+  mãos, e nunca é garantida. Com a lista de duas e o sorteio de antes, quem
+  procurasse conexão a fechava em 13% dos semestres.
+- **As contas do sorteio**, em 5000 semestres (o caderno depois das cinco
+  escolhas):
+
+  | Quem escolhe | Fecha combo | Fecha conexão | Fecha duas |
+  |---|---|---|---|
+  | ao acaso | 46% | 12% | 0% |
+  | o rodízio do piloto | 35% | 12% | 1% |
+  | a classe que mais tem (o montador) | 99% | 9% | 0% |
+  | sempre a mesma classe | 86% | 7% | 0% |
+  | quem procura conexão | 43% | 71% | 15% |
+
+  Combo e conexão puxam para lados diferentes: a conexão pede duas classes, e o
+  combo, três cartas da mesma.
 - **Na tela**: a carta que fecha conexão tem a etiqueta ciano
   `ATIVA CONEXÃO: nome` no pé; com o cursor nela, a linha de baixo explica o
   efeito (e, na que fecha combo, `FECHA O COMBO nome:` e o que ele faz) **antes**
   da confirmação. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
   conexões ativas ficam numa linha própria na tela do semestre e no alto da
   escolha, com as duas peças, para consulta.
-- **Conferido**: a suíte (`test_conexoes.cpp` e a linha das conexões em
-  `test_aprendizados.cpp`, vistos falhando antes); a linha de base do semestre
-  sai idêntica à do CI da base (nenhum caderno dos pilotos fecha conexão, então
-  nenhuma luta gravada as exercita); a fumaça tradicional `b0_N_1`, idêntica; e
-  fotos da luta com as quatro peças e da escolha, na semente 7, etapa 4.
-- **Limitações**: nenhum balanceamento medido (o documento de design adia os
-  pilotos). As candidatas seguintes (predição + *transition*, *snapshot* +
-  *pipeline*) não entraram, nem as afinidades.
+- **Conferido** na primeira entrega: a suíte (`test_conexoes.cpp` e a linha das
+  conexões em `test_aprendizados.cpp`, vistos falhando antes), a fumaça
+  tradicional `b0_N_1`, idêntica, e fotos da luta e da escolha. As outras dez
+  foram medidas uma a uma na prova 6 (seção 7.8) e fotografadas na luta.
+- **De fora, de propósito**: *fork* + não-determinismo e lista + coletor, que só
+  multiplicariam uma o número da outra. As afinidades também não entraram.
 
 ## 4. A ordem
 
@@ -2021,3 +2051,31 @@ acertos sofridos na prova 6:
   prova 6 tem uns 120 tiros vivos, e ele deixava 40.
 - **A redundância se realimentava**: com três defesas, o que uma gastava as outras
   devolviam. As n-rainhas apagavam onze vezes mais tiros com ela do que sozinhas.
+
+**Leva 2: as dez conexões e o sorteio com pesos** (S13). Cada par sozinho na prova 6,
+nas mesmas 16 sementes, com a conexão e sem ela (o jogo da leva 1), e quantas vezes ela
+agiu por luta:
+
+| Conexão | Sem | Com | Vezes |
+|---|---|---|---|
+| *await* | 68,2 | 67,0 | 6 |
+| fita paga | 62,3 | 68,0 | 29 |
+| tabela particionada | 62,5 | 59,1 | 3 |
+| desvio previsto | 64,3 | 67,3 | 25 |
+| pop guloso | 82,3 | 82,6 | 30 |
+| *write-back* (80 sementes) | 65,1 | 64,3 | 12 |
+| limpeza de dados | 70,6 | 67,9 | 4 |
+| passo a passo | 65,2 | 68,6 | 38 |
+| restauração | 70,4 | 73,6 | 5 |
+| notificação circular | 62,1 | 62,1 | 0 |
+
+- **Nenhuma conexão é um multiplicador escondido.** Na média das dez, a nota é a mesma
+  (67,5 e 67,4); com 16 sementes, uma diferença de até uns 5 pontos num par é ruído. O
+  que elas mudam é o que vale a pena fazer: guardar o tiro para o `HLT`, virar logo depois
+  do raspão, dar a volta pela borda.
+- **O piloto não joga para elas.** O `esquiva` nunca dá a volta pela borda, e a
+  notificação circular não age com ele; quem joga decide quando.
+- **O *write-back* foi remedido em 80 sementes** porque nas primeiras 16 parecia piorar a
+  nota (57 contra 67): era ruído. Ainda assim, o leque passou a fechar no professor, para
+  adiantar a volta do disco sem errar o que ela acertaria.
+- **A linha `MEDIDA` ganhou `serviu`**: quantas vezes cada poder e cada conexão agiu.

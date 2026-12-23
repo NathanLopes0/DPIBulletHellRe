@@ -183,7 +183,8 @@ TEST_CASE("Semestre em dupla: cada um tem o sorteio de cartas dele, e o do prime
         if (caderno(0) != caderno(1)) ++diferentes;
         // As do segundo saem do sorteio dele.
         const std::vector<Id> cartas =
-            Aprendizados::Cartas({}, "INF213", Semestre::SementeDaEscolha(semente, 0, 1));
+            Aprendizados::Cartas({}, "INF213", Semestre::SementeDaEscolha(semente, 0, 1),
+                                 Semestre::MateriasAFrente(codigos, 0));
         REQUIRE_FALSE(cartas.empty());
         CHECK(caderno(1).front() == cartas.front());
     }

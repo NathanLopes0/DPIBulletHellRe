@@ -6,6 +6,7 @@
 #include "Campo.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -37,6 +38,9 @@ namespace {
     /// O risco do tiro encolhendo ate o disco leva tanto (s).
     constexpr float kRisco = 0.35f;
     constexpr float kGrossura = 3.0f;
+    /// O leque da conexao: o angulo entre as Duvidas (rad) e quanto a frente do aluno elas saem (px).
+    constexpr float kDoLeque = 0.3f;
+    constexpr float kAoLeque = 40.0f;
 
     Vector2 CentroDe(const Actor& quem) {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
@@ -66,9 +70,11 @@ namespace {
                 mVistos.Lembrar(p, idade);
                 if (!mDisco.Guardar(t)) continue;
                 mRiscos.push_back({CentroDe(*p), 0.0f});
+                campo.Avisar(Campo::Feito::FoiProDisco, CentroDe(*p));
                 p->Kill();
             }
             Devolver(campo, mDisco.Voltam(t));
+            if (campo.Atender(Campo::Pedido::Descarregar) > 0) Descarregar(campo);
         }
 
         void Desenhar(Campo& campo) override {
@@ -132,6 +138,24 @@ namespace {
             }
             mAcende = 0.3f;
             Agiu();
+        }
+
+        /// A conexao pede: tudo o que esta no disco sai ja, de um leque aberto na frente do aluno, e fecha
+        /// no professor. O pedido adianta a volta, e nao pode errar o que ela acertaria.
+        void Descarregar(Campo& campo) {
+            const int quantos = mDisco.Esvaziar();
+            const Vector2 aluno = campo.Centro();
+            const Boss* professor = campo.ProfessorMaisPerto(aluno);
+            const Vector2 alvo = professor ? CentroDe(*professor) : aluno + Vector2(0.0f, -kAoLeque * 10.0f);
+            for (int k = 0; k < quantos; ++k) {
+                const float angulo = kDoLeque * (static_cast<float>(k) - static_cast<float>(quantos - 1) / 2.0f);
+                const Vector2 de = aluno + Vector2(std::sin(angulo), -std::cos(angulo)) * kAoLeque;
+                Vector2 rumo = alvo - de;
+                if (rumo.LengthSq() < 1.0f) rumo = Vector2(0.0f, -1.0f);
+                rumo.Normalize();
+                campo.aluno.DispararExtra(de, rumo);
+            }
+            if (quantos > 0) mAcende = 0.3f;
         }
 
         DrawTextComponent* mContador = nullptr;

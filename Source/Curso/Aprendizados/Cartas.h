@@ -15,9 +15,22 @@ namespace Aprendizados {
     /// As cartas da escolha depois de aprovar a materia 'materia' (o codigo), para quem tem 'caderno'
     /// (D8, D14, S4): kCartas sorteadas com 'semente' entre os aprendizados dela que ele ainda nao tem,
     /// e na ordem do catalogo. Com kCartas ou menos, saem todos, e a semente nao muda nada; sem
-    /// nenhum, vazio, e a escolha e pulada. A mesma semente da sempre as mesmas cartas. Quando alguma
-    /// delas fecha uma conexao (Conexoes.h), sai uma - e so uma - delas, com uma complementar e uma
-    /// surpresa quando houver; sem conexao a fechar, o sorteio e o de sempre.
-    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, std::uint32_t semente);
+    /// nenhum, vazio, e a escolha e pulada. A mesma semente da sempre as mesmas cartas.
+    ///
+    /// As primeiras Pesos::kPorPeso saem por peso (PesoDaCarta): o que o aluno ja tem puxa o sorteio, e
+    /// nao o decide. A ultima e a vaga livre: qualquer das que sobraram, com a mesma chance. 'aFrente':
+    /// as materias que ainda vao dar carta neste semestre (Semestre::MateriasAFrente).
+    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, std::uint32_t semente,
+                           const std::vector<std::string>& aFrente = {});
     constexpr int kCartas = 3;
+
+    /// Os pesos do sorteio (requisitos-semestre.md, S13).
+    namespace Pesos {
+        constexpr int kPorPeso = 2;   ///< quantas cartas saem por peso
+        constexpr int kBase = 2;      ///< toda carta
+        constexpr int kDaClasse = 1;  ///< a mais: o aluno ja tem um poder da classe dela
+        constexpr int kFecha = 6;     ///< a mais: ela fecha uma conexao agora
+        constexpr int kPrepara = 2;   ///< a mais: o par dela, numa conexao, e de uma materia a frente
+    }
+    int PesoDaCarta(const Caderno& caderno, Id id, const std::vector<std::string>& aFrente);
 }

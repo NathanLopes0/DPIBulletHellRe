@@ -38,12 +38,12 @@ namespace Aprendizados {
 
     // ---- O DISTINCT ----
 
-    std::vector<Distinct::Par> Distinct::Repetidos(const std::vector<Vector2>& tiros) {
+    std::vector<Distinct::Par> Distinct::Repetidos(const std::vector<Vector2>& tiros, const float perto) {
         std::vector<Par> repetidos;
         std::vector<std::size_t> ficam;
         for (std::size_t i = 0; i < tiros.size(); ++i) {
             const auto igual = std::find_if(ficam.begin(), ficam.end(), [&](const std::size_t f) {
-                return (tiros[f] - tiros[i]).LengthSq() < kPerto * kPerto;
+                return (tiros[f] - tiros[i]).LengthSq() < perto * perto;
             });
             if (igual == ficam.end()) ficam.push_back(i);
             else repetidos.push_back({*igual, i});

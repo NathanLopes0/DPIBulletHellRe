@@ -74,6 +74,7 @@ namespace {
             const Vector2 chegada = saida + Vector2(*x - antes.x, 0.0f);
             mAneis.push_back({saida, 0.0f});
             mAneis.push_back({chegada, 0.0f});
+            campo.Avisar(Campo::Feito::DeuAVolta, chegada);
             const float xDoCarimbo = std::clamp(chegada.x, f.x + kMargemDoCarimbo, f.x + f.w - kMargemDoCarimbo);
             mCarimbo.Bater("(i + 1) % n", Vector2(xDoCarimbo, chegada.y - 44.0f), campo.Cor());
         }

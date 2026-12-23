@@ -49,6 +49,7 @@ namespace {
                 mDesde = t;
                 mCarimbo.Bater("transition", campo.Centro() + Vector2(0.0f, -56.0f), campo.Cor());
                 Agiu();
+                campo.Avisar(Campo::Feito::Virou, campo.Centro());
             }
             mAntes = direcao;
         }

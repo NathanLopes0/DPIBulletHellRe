@@ -51,6 +51,7 @@ namespace {
             // Os acertos inscrevem olhos, onde o aluno esta.
             while (static_cast<int>(mOlhos.size()) < std::min(O::kMaximo, O::Olhos(mAcertos) + mDadas)) Inscrever(campo);
             Vigiar(campo, deltaTime);
+            if (campo.Atender(Campo::Pedido::Notificar) > 0) Notificar(campo);
         }
 
         void AoAcertarOProfessor(Campo& /*campo*/) override { ++mAcertos; }
@@ -142,6 +143,14 @@ namespace {
             mRumo = velocidade;
             if (mEspera > 0.0f || mOlhos.empty()) return;
             mEspera = O::kEntre;
+            Notificar(campo);
+        }
+
+        /// notify(): cada olho atira no professor.
+        void Notificar(Campo& campo) {
+            const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
+            if (!professor || mOlhos.empty()) return;
+            const Vector2 onde = CentroDe(*professor);
             for (const Vector2& olho : mOlhos) {
                 Vector2 rumo = onde - olho;
                 if (rumo.LengthSq() < 1.0f) continue;

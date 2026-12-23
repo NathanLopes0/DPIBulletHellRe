@@ -44,6 +44,8 @@ namespace {
             if (mMira >= 0.0f && (mMira += deltaTime) > kVidaDaMira) mMira = -1.0f;
             const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
             Medir(professor, deltaTime);
+            // As pedidas nao se acumulam: valem as do ultimo pedido.
+            if (const int pedidas = campo.Atender(Campo::Pedido::Prever)) mPedidas = pedidas;
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
             if (!gerente) return;
             // As Duvidas novas do aluno: a quarta de cada quatro preve.
@@ -52,7 +54,11 @@ namespace {
                 if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
                 vivas.insert(tiro->Id());
                 if (!mVistas.insert(tiro->Id()).second || tiro->Murchando()) continue;
-                if (!Preve(mDuvidas++) || !professor) continue;
+                // A quarta de cada quatro, e as que a conexao pediu.
+                const bool daVez = Preve(mDuvidas++);
+                if (!daVez && mPedidas <= 0) continue;
+                if (!daVez) --mPedidas;
+                if (!professor) continue;
                 auto* corpo = tiro->GetComponent<RigidBodyComponent>();
                 if (!corpo) continue;
                 const float rapidez = corpo->GetVelocity().Length();
@@ -109,6 +115,7 @@ namespace {
         Carimbo mCarimbo;
         std::unordered_set<std::uint64_t> mVistas;
         int mDuvidas = 0;
+        int mPedidas = 0;
         /// O professor medido, onde estava no quadro passado e a media da velocidade dele (px/s).
         const Boss* mProfessor = nullptr;
         bool mTemUltimo = false;

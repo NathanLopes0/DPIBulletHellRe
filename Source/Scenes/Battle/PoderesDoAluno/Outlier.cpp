@@ -56,7 +56,12 @@ namespace {
                 mVezes = kRitmo.Vezes(t);
                 campo.Tocar("toque.wav", 30);
             }
-            if (!kRitmo.Agindo(t)) return;
+            if (!kRitmo.Agindo(t)) {
+                if (mDesviando) campo.Avisar(Campo::Feito::DesviosAcabaram, campo.Centro());
+                mDesviando = false;
+                return;
+            }
+            mDesviando = true;
             const Vector2 aluno = campo.Centro();
             for (BossProjectile* p : campo.TirosSoltos()) {
                 // Os da classe do aluno ja passam por ele.
@@ -70,6 +75,7 @@ namespace {
                 corpo->SetVelocity(depois);
                 if ((depois - antes).LengthSq() <= 1.0f) continue;
                 mTracos.push_back({onde, 0.0f});
+                campo.Avisar(Campo::Feito::Desviou, onde, p);
                 // Util uma vez por vez, e nao por tiro.
                 if (mUtilNaVez != mVezes) Agiu();
                 mUtilNaVez = mVezes;
@@ -120,6 +126,7 @@ namespace {
         std::vector<Marca> mTracos;
         int mVezes = 0;
         int mUtilNaVez = 0;
+        bool mDesviando = false;
     };
 }
 

@@ -4,11 +4,14 @@
 
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include <SDL_pixels.h>
@@ -87,17 +90,54 @@ namespace PoderesDoAluno {
         enum class Feito {
             Barrou,         ///< os guardrails barraram um tiro, em 'onde'
             Rejeitou,       ///< o automato rejeitou um tiro, em 'onde'
-            Retropropagou   ///< a retropropagacao comecou a devolver um acerto, de 'onde'
+            Retropropagou,  ///< a retropropagacao comecou a devolver um acerto, de 'onde'
+            ClockParou,     ///< o HLT comecou
+            ClockVoltou,    ///< o HLT acabou
+            PagouMoeda,     ///< a analise amortizada gastou uma moeda
+            Consultou,      ///< o SELECT leu a coluna de 'onde'
+            CorredorAbriu,  ///< a particao comecou
+            CorredorFechou, ///< a particao acabou
+            Virou,          ///< a transition deu o impulso de uma meia-volta
+            Devolveu,       ///< a pilha devolveu a Duvida 'duvida', de 'onde'
+            FoiProDisco,    ///< o swap guardou um tiro
+            Desviou,        ///< o outlier desviou 'tiro'
+            DesviosAcabaram,///< o outlier acabou
+            TiroParou,      ///< o breakpoint parou 'tiro'
+            TiroSeguiu,     ///< a parada do breakpoint acabou
+            Restaurou,      ///< o snapshot desfez um acerto, que pegou em 'onde'
+            DeuAVolta       ///< a fila circular levou o aluno a outra borda, em 'onde'
         };
         struct Aviso {
             Feito feito = Feito::Barrou;
             Vector2 onde;
+            /// O tiro do professor de que se fala. So vale no quadro do aviso: quem o guarda guarda tambem a
+            /// idade dele, porque o pool recicla o endereco.
+            BossProjectile* tiro = nullptr;
+            std::uint64_t duvida = 0;
         };
-        void Avisar(const Feito feito, const Vector2 onde) { mAvisos.push_back({feito, onde}); }
+        void Avisar(const Feito feito, const Vector2 onde, BossProjectile* tiro = nullptr, const std::uint64_t duvida = 0) {
+            mAvisos.push_back({feito, onde, tiro, duvida});
+        }
         [[nodiscard]] const std::vector<Aviso>& Avisos() const { return mAvisos; }
         void EsquecerAvisos() { mAvisos.clear(); }
 
+        /// O contrario do aviso: o que uma conexao pede a um poder. O poder atende no quadro seguinte
+        /// (Atender devolve quanto foi pedido, e zera), sem saber de quem veio, e o que ele faz por um
+        /// pedido nao vira aviso: conexao nao dispara conexao.
+        enum class Pedido {
+            LerCasas,     ///< a maquina de Turing: ler tantas casas ja
+            Prever,       ///< a predicao: as proximas tantas Duvidas preveem
+            Descarregar,  ///< o swap: tudo o que esta no disco sai ja, em leque
+            Notificar,    ///< o observer: os olhos atiram ja
+            Quantos
+        };
+        void Pedir(const Pedido pedido, const int quanto) { mPedidos[static_cast<std::size_t>(pedido)] += quanto; }
+        [[nodiscard]] int Atender(const Pedido pedido) {
+            return std::exchange(mPedidos[static_cast<std::size_t>(pedido)], 0);
+        }
+
     private:
+        std::array<int, static_cast<std::size_t>(Pedido::Quantos)> mPedidos{};
         std::vector<Aviso> mAvisos;
         DrawLinhasComponent* mLinhas = nullptr;
         std::unordered_set<std::uint64_t> mPresas;
@@ -256,8 +296,9 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarInterrupcao(Campo& campo);
 
     /// A conexao 'id' (Aprendizados::Conexoes), valendo na luta: um Poder sem barra na grade, que le
-    /// os avisos do Campo e age sobre o que as duas pecas fizeram. Todas em Conexoes.cpp.
-    std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo);
+    /// os avisos do Campo e age sobre o que as duas pecas fizeram. 'linha': em que altura o nome dela
+    /// aparece no comeco da luta, para duas nao se cobrirem. Nos Conexoes.cpp.
+    std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo, int linha);
 
     /// O centro de um aluno: o do colisor.
     Vector2 CentroDoAluno(const Player& aluno);

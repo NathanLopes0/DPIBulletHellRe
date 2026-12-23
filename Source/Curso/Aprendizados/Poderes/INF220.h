@@ -68,8 +68,8 @@ namespace Aprendizados {
             std::size_t sai = 0;
         };
         /// Os repetidos de 'tiros', na ordem: cada um fica se nao ha outro que ficou a menos de
-        /// kPerto, e sai se ha - fica um de cada grupo.
-        std::vector<Par> Repetidos(const std::vector<Vector2>& tiros);
+        /// 'perto', e sai se ha - fica um de cada grupo.
+        std::vector<Par> Repetidos(const std::vector<Vector2>& tiros, float perto = kPerto);
     }
 
     // ---- O LIMIT (INF 220): o professor nao passa de tantos tiros no campo ----

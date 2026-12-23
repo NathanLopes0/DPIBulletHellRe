@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <numeric>
 
 #include "Combos.h"
 #include "Conexoes.h"
@@ -13,62 +14,45 @@
 
 namespace Aprendizados {
 
-    namespace {
-        /// Se o caderno ja tem algum poder de materia da classe de 'id'.
-        bool DaClasseQueTem(const Caderno& caderno, const Id id) {
-            return Combos::DaClasse(caderno, Da(id).tipo) > 0;
-        }
+    int PesoDaCarta(const Caderno& caderno, const Id id, const std::vector<std::string>& aFrente) {
+        int peso = Pesos::kBase;
+        if (Combos::DaClasse(caderno, Da(id).tipo) > 0) peso += Pesos::kDaClasse;
+        if (!Conexoes::Fecha(caderno, id).empty()) peso += Pesos::kFecha;
+        // O par dela ainda pode sair: e de uma materia que vai dar carta, e o aluno nao o tem.
+        const bool prepara = std::any_of(Conexoes::Lista().begin(), Conexoes::Lista().end(), [&](const auto& c) {
+            if (c.a != id && c.b != id) return false;
+            const Id par = c.a == id ? c.b : c.a;
+            return std::any_of(aFrente.begin(), aFrente.end(), [&](const std::string& materia) {
+                const std::vector<Id> dela = DaMateria(materia);
+                return std::find(dela.begin(), dela.end(), par) != dela.end();
+            });
+        });
+        if (prepara) peso += Pesos::kPrepara;
+        return peso;
     }
 
-    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, const std::uint32_t semente) {
+    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, const std::uint32_t semente,
+                           const std::vector<std::string>& aFrente) {
         std::vector<Id> faltam;
         for (const Id id : DaMateria(materia)) {
             if (!caderno.Tem(id)) faltam.push_back(id);
         }
         if (static_cast<int>(faltam.size()) <= kCartas) return faltam;
 
-        // As que fecham uma conexao com o que o aluno ja tem.
-        std::vector<Id> conectoras;
-        std::vector<Id> outras;
-        for (const Id id : faltam) (Conexoes::Fecha(caderno, id).empty() ? outras : conectoras).push_back(id);
-
+        // O sorteio (D14, S13), pelo Sorteio do jogo - o mesmo em qualquer maquina: sem reposicao, as
+        // primeiras por peso e a ultima, a vaga livre, com todas valendo o mesmo.
         Variacao::Sorteio sorteio(semente);
-        if (conectoras.empty()) {
-            // O sorteio (D14): kCartas das que faltam, embaralhadas pelo Sorteio do jogo - o mesmo em
-            // qualquer maquina -, e de volta na ordem do catalogo.
-            std::vector<int> quais(faltam.size());
-            for (size_t k = 0; k < quais.size(); ++k) quais[k] = static_cast<int>(k);
-            sorteio.Embaralhar(quais);
-            quais.resize(static_cast<size_t>(kCartas));
-            std::sort(quais.begin(), quais.end());
-            std::vector<Id> cartas;
-            for (const int k : quais) cartas.push_back(faltam[static_cast<size_t>(k)]);
-            return cartas;
-        }
-
-        // Com conexao a fechar (Buildcraft, secao 4): uma carta de conexao, sorteada entre as que
-        // fecham, e nao mais que uma; uma complementar, da classe que o aluno ja tem; e uma surpresa, de
-        // classe que ele nao tem. E preferencia, e nao garantia: faltando uma das duas, completa pelo
-        // sorteio. O aluno pode recusar a conexao.
-        sorteio.Embaralhar(conectoras);
-        sorteio.Embaralhar(outras);
-        std::vector<Id> cartas{conectoras.front()};
-        std::vector<Id> resto(outras);
-        const auto pegar = [&](const bool complementar) {
-            const auto it = std::find_if(resto.begin(), resto.end(), [&](const Id id) {
-                return DaClasseQueTem(caderno, id) == complementar;
-            });
-            if (it == resto.end() || static_cast<int>(cartas.size()) >= kCartas) return;
-            cartas.push_back(*it);
-            resto.erase(it);
-        };
-        pegar(true);
-        pegar(false);
-        for (size_t k = 0; static_cast<int>(cartas.size()) < kCartas && k < resto.size(); ++k) cartas.push_back(resto[k]);
-        // Se faltar carta sem conexao, as outras conectoras completam, por ultimo: nunca menos cartas
-        // que antes, e mais de uma de conexao so quando nao ha outro jeito.
-        for (size_t k = 1; static_cast<int>(cartas.size()) < kCartas && k < conectoras.size(); ++k) {
-            cartas.push_back(conectoras[k]);
+        std::vector<Id> resto(faltam);
+        std::vector<Id> cartas;
+        while (static_cast<int>(cartas.size()) < kCartas) {
+            const bool livre = static_cast<int>(cartas.size()) >= Pesos::kPorPeso;
+            std::vector<int> pesos;
+            for (const Id id : resto) pesos.push_back(livre ? 1 : PesoDaCarta(caderno, id, aFrente));
+            int sobra = sorteio.Inteiro(0, std::accumulate(pesos.begin(), pesos.end(), 0) - 1);
+            size_t k = 0;
+            while (sobra >= pesos[k]) sobra -= pesos[k++];
+            cartas.push_back(resto[k]);
+            resto.erase(resto.begin() + static_cast<std::ptrdiff_t>(k));
         }
 
         // De volta na ordem do catalogo.

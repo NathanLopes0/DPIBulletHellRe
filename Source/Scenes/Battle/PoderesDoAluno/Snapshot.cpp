@@ -95,6 +95,7 @@ namespace {
             mRestaurando = 0.0f;
             campo.restaurando = true;
             Agiu();
+            campo.Avisar(Campo::Feito::Restaurou, campo.Centro());
             // O acerto nao houve: sem o pisca de quem apanhou (Colisoes ja o ligou), so a protecao da
             // volta e um pouco depois dela.
             campo.aluno.DefinirInvencivel(false);

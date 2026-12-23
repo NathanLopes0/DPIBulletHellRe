@@ -100,6 +100,9 @@ namespace Semestre {
     /// 'semente' (Aprendizados::Cartas, D14): o mesmo semestre, as mesmas cartas. Na dupla, cada aluno
     /// tem o sorteio dele ('quem', 0 ou 1; S11): o do primeiro e o de quem joga sozinho.
     std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa, std::size_t quem = 0);
+    /// As materias que ainda vao dar carta depois da escolha da prova 'etapa' (0 a 4): as das provas
+    /// seguintes, menos a ultima, que nao deixa escolha. O sorteio olha para elas (Aprendizados::Cartas).
+    std::vector<std::string> MateriasAFrente(const std::vector<std::string>& codigos, int etapa);
 
     /// A regra fixa do piloto da simulacao (requisitos-semestre.md, S10): na escolha depois da prova
     /// 'etapa' (0, 1, 2...), o rodizio - a primeira das cartas sorteadas depois da 1a prova, a segunda

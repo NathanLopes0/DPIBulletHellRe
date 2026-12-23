@@ -1913,7 +1913,8 @@ TEST_CASE("Semestre: o caderno do piloto e o das escolhas da tela, na carta do r
             REQUIRE(a.EscolhaPendente());
             const int k = a.Feitas() - 1;
             const std::vector<Id> cartas = Aprendizados::Cartas(a.Caderno(), codigos[static_cast<size_t>(k)],
-                                                                Semestre::SementeDaEscolha(semente, k));
+                                                                Semestre::SementeDaEscolha(semente, k),
+                                                                Semestre::MateriasAFrente(codigos, k));
             const int qual = Semestre::CartaDoPiloto(k, static_cast<int>(cartas.size()));
             if (qual >= 0) a.Escolher(cartas[static_cast<size_t>(qual)]);
             else a.PularEscolha();
@@ -1983,7 +1984,8 @@ TEST_CASE("Semestre: o piloto que monta build fica com a carta da classe que ele
             REQUIRE(a.EscolhaPendente());
             const int k = a.Feitas() - 1;
             const std::vector<Id> cartas = Aprendizados::Cartas(a.Caderno(), codigos[static_cast<size_t>(k)],
-                                                                Semestre::SementeDaEscolha(semente, k));
+                                                                Semestre::SementeDaEscolha(semente, k),
+                                                                Semestre::MateriasAFrente(codigos, k));
             const int qual = Semestre::CartaDoMontador(a.Caderno(), cartas);
             if (qual >= 0) a.Escolher(cartas[static_cast<size_t>(qual)]);
             else a.PularEscolha();

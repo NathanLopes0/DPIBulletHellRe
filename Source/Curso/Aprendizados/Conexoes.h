@@ -21,7 +21,27 @@ namespace Aprendizados {
         Desvio,
         /// o automato rejeita (campo) + retropropagacao (tiro): o que o automato rejeita alimenta o
         /// proximo backward().
-        DadosDeTreino
+        DadosDeTreino,
+        /// HLT (campo) + Promise (tiro): as Duvidas atiradas com o clock parado resolvem juntas.
+        Await,
+        /// Turing (tiro) + analise amortizada (movimento): a moeda gasta adianta a cabeca da fita.
+        FitaPaga,
+        /// SELECT (tiro) + particao (campo): a consulta le tambem as bordas do corredor.
+        TabelaParticionada,
+        /// predicao (tiro) + transition (movimento): a meia-volta faz as proximas Duvidas preverem.
+        DesvioPrevisto,
+        /// pilha (campo) + guloso (tiro): os pops vao primeiro nos derrubaveis.
+        PopGuloso,
+        /// transition (movimento) + swap (tiro): a meia-volta depois do raspao descarrega o disco.
+        WriteBack,
+        /// DISTINCT (campo) + outlier (defesa): os desviados que ficam juntos sao repetidos.
+        LimpezaDeDados,
+        /// divisao (tiro) + breakpoint (defesa): o tiro parado vira derrubavel.
+        PassoAPasso,
+        /// retropropagacao (tiro) + snapshot (defesa): a restauracao tambem ensina.
+        Restauracao,
+        /// fila circular (movimento) + observer (tiro): dar a volta notifica os olhos.
+        NotificacaoCircular
     };
 
     namespace Conexoes {
@@ -76,6 +96,68 @@ namespace Aprendizados {
             constexpr int kTeto = 3;
             /// Quantos dados ficam guardados depois de somar 'novos' aos 'tem'.
             int Guardar(int tem, int novos);
+        }
+
+        // ---- O await (HLT + Promise) ----
+        namespace Await {
+            /// Com o clock parado, as Duvidas novas do aluno voam kVoo (s) e esperam, ate kMaximo; quando ele
+            /// volta, todas saem no professor, kFator vezes mais rapidas.
+            constexpr int kMaximo = 6;
+            constexpr float kVoo = 0.12f;
+            constexpr float kFator = 2.0f;
+        }
+
+        // ---- A fita paga (Turing + analise amortizada) ----
+        namespace FitaPaga {
+            /// Cada moeda gasta faz a cabeca ler kCasas da fita na hora; no maximo kMaximo moedas por janela
+            /// (s): a conta inteira, uma vez.
+            constexpr int kCasas = 2;
+            constexpr int kMaximo = 4;
+            constexpr float kJanela = 4.0f;
+        }
+
+        // ---- A tabela particionada (SELECT + particao) ----
+        namespace TabelaParticionada {
+            /// Com o corredor aberto, a consulta le as duas bordas dele: ate kLinhas derrubaveis por corredor,
+            /// e cada um volta como uma Duvida no professor. O professor numa das bordas tambem leva.
+            constexpr int kLinhas = 8;
+        }
+
+        // ---- O desvio previsto (predicao + transition) ----
+        namespace DesvioPrevisto {
+            /// Depois da meia-volta, as proximas kDuvidas preveem; no maximo uma meia-volta por janela (s).
+            constexpr int kDuvidas = 3;
+            constexpr float kJanela = 2.0f;
+        }
+
+        // ---- O write-back (transition + swap) ----
+        namespace WriteBack {
+            /// A meia-volta ate kLogo (s) depois de um tiro ir para o disco o descarrega; uma por janela (s).
+            constexpr float kLogo = 0.5f;
+            constexpr float kJanela = 3.0f;
+        }
+
+        // ---- A limpeza de dados (DISTINCT + outlier) ----
+        namespace LimpezaDeDados {
+            /// No fim do outlier, os desviados a menos de kPerto (px) um do outro sao repetidos; somem ate
+            /// kMaximo.
+            constexpr float kPerto = 40.0f;
+            constexpr int kMaximo = 8;
+        }
+
+        // ---- A restauracao (retropropagacao + snapshot) ----
+        namespace Restauracao {
+            /// O acerto que o snapshot desfaz solta kDuvidas de onde ele pegou, uma a cada kEntre (s); no maximo
+            /// uma vez por janela (s).
+            constexpr int kDuvidas = 3;
+            constexpr float kEntre = 0.1f;
+            constexpr float kJanela = 8.0f;
+        }
+
+        // ---- A notificacao circular (fila circular + observer) ----
+        namespace NotificacaoCircular {
+            /// Uma volta por janela (s) notifica: ir e vir na borda nao vira chuva.
+            constexpr float kJanela = 1.0f;
         }
     }
 }
