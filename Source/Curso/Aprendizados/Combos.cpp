@@ -10,7 +10,8 @@
 namespace Aprendizados {
 
     bool Combos::E(const Id id) {
-        return id == Id::Compilacao || id == Id::Cache || id == Id::Redundancia || id == Id::Interrupcao;
+        return id == Id::Compilacao || id == Id::Cache || id == Id::Redundancia || id == Id::Interrupcao ||
+               id == Id::Overflow;
     }
 
     Id Combos::Do(const Tipo tipo) {
@@ -19,6 +20,7 @@ namespace Aprendizados {
             case Tipo::Movimento: return Id::Cache;
             case Tipo::Defesa:    return Id::Redundancia;
             case Tipo::Campo:     return Id::Interrupcao;
+            case Tipo::PontoExtra: return Id::Overflow;
         }
         return Id::Compilacao;
     }
@@ -50,7 +52,7 @@ namespace Aprendizados {
 
     std::vector<Tipo> Combos::Possiveis(const std::vector<std::string>& codigos) {
         std::vector<Tipo> possiveis;
-        for (const Tipo tipo : {Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo}) {
+        for (const Tipo tipo : {Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo, Tipo::PontoExtra}) {
             int oferecem = 0;
             // A ultima prova nao deixa escolha.
             for (size_t k = 0; k + 1 < codigos.size(); ++k) {

@@ -145,5 +145,37 @@ namespace Aprendizados {
             q.legenda = t < kCorta ? "cada dez acertos concluem um cartão" : "e o cartão cancela os tiros mais velhos";
             return q;
         }
+
+        Quadro PreviaDaEntregaContinua(const float t) {
+            Quadro q;
+            constexpr float kEntrega = 2.0f;
+            constexpr float kPega = 2.8f;
+            constexpr float kY = 0.7f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Ele desvia de tudo; o pipeline anda por cima dele.
+            const float ax = 0.42f + 0.1f * std::sin(Math::TwoPi * t / kEntrega) * (t < kEntrega ? 1.0f : 0.0f);
+            for (int k = 0; k < 5; ++k) {
+                const float y = std::fmod(0.2f + 0.16f * static_cast<float>(k) + 0.25f * t, 0.8f) + 0.12f;
+                const float x = 0.1f + 0.19f * static_cast<float>(k);
+                if (std::fabs(x - ax) > 0.1f || std::fabs(y - kY) > 0.2f) q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+            }
+            const float feito = t < kEntrega ? static_cast<float>(EntregaContinua::kEtapas) * t / kEntrega : 0.0f;
+            for (int k = 0; k < EntregaContinua::kEtapas; ++k) {
+                const float x = 0.3f + 0.15f * static_cast<float>(k);
+                constexpr float kTopo = 0.88f;
+                Retangulo(q, Marca::Efeito, x, kTopo, x + 0.11f, kTopo + 0.05f);
+                const float cheio = std::clamp(feito - static_cast<float>(k), 0.0f, 1.0f);
+                for (float d = 0.01f; d < 0.11f * cheio; d += 0.014f) Tracar(q, Marca::Efeito, x + d, kTopo, x + d, kTopo + 0.05f);
+                if (k + 1 < EntregaContinua::kEtapas) Tracar(q, Marca::Efeito, x + 0.11f, kTopo + 0.025f, x + 0.15f, kTopo + 0.025f);
+            }
+            const int etapa = std::min(EntregaContinua::kEtapas - 1, static_cast<int>(feito));
+            q.rotulos.push_back({t < kEntrega ? EntregaContinua::Etapa(etapa) : "deploy", 0.16f, 0.905f});
+            if (t >= kEntrega && t < kPega) {
+                q.pontos.push_back({Marca::Estrela, ax + 0.14f * (1.0f - Fase(t, kEntrega + 0.3f, kPega)), kY - 0.1f + 0.1f * Fase(t, kEntrega, kPega)});
+            }
+            q.pontos.push_back({Marca::Aluno, ax, kY});
+            q.legenda = t < kEntrega ? "20 s sem levar tiro: build, test, deploy" : "uma estrela, entregue ao seu lado";
+            return q;
+        }
     }
 }

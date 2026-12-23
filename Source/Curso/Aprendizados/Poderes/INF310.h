@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 310 (o Vitor): o fork(), o RPC, o balanceamento de carga, a condicao
-// de corrida e o semaforo. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
-// carta em Previas/INF310.cpp.
+// de corrida, o semaforo e o produtor-consumidor. O lado SDL de cada um esta em
+// Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF310.cpp.
 //
 
 #pragma once
@@ -118,5 +118,17 @@ namespace Aprendizados {
         bool Chegou(float antes, float agora, float porta);
         /// Quantos ja puderam passar 'desde' s depois do P(s): um a cada kVez, o primeiro aos kVez s.
         int Passaram(float desde);
+    }
+
+    // ---- O produtor-consumidor (INF 310): o professor produz as estrelas, e o aluno as consome ----
+    namespace Produtor {
+        /// Com o bolso vazio, o produtor corre: cada acerto conta mais kAMais na conta da proxima estrela.
+        constexpr float kAMais = 1.0f;
+        /// Com ele cheio, a que ficaria pronta espera a vaga, em vez de cair e se perder: ate kEspera delas.
+        constexpr int kEspera = 1;
+        /// Quanto cada acerto conta a mais, com 'noBolso' estrelas.
+        float AMais(int noBolso);
+        /// Se a estrela que fechou agora espera, com 'noBolso' de 'cabem' e 'esperando' ja na fila.
+        bool Segura(int noBolso, int cabem, int esperando);
     }
 }

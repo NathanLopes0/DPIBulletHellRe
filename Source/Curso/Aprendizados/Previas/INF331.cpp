@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <string>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF331.h"
@@ -223,6 +224,33 @@ namespace Aprendizados {
             q.legenda = t < kComeca ? "cada virada sua é uma letra"
                         : morto     ? "com três, nenhum tiro do professor nasce"
                                     : "12 s depois, ele lê outra palavra";
+            return q;
+        }
+
+        Quadro PreviaDoBombeamento(const float t) {
+            Quadro q;
+            constexpr float kGasta = 0.6f;
+            constexpr float kEntre = 0.85f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Ele anda, e cada onda sai de onde ele esta.
+            const float ax = 0.3f + 0.4f * Fase(t, kGasta, kCicloDaPrevia);
+            constexpr float kY = 0.74f;
+            const int sairam = t < kGasta ? 0 : 1 + std::min(Bombeamento::kVezes, static_cast<int>((t - kGasta) / kEntre));
+            const float desde = t - kGasta - kEntre * static_cast<float>(sairam - 1);
+            // A primeira e a de sempre, de tela toda; as outras, curtas. O professor nao para de encher o campo.
+            const float raio = sairam == 0 ? 0.0f : sairam == 1 ? 1.3f * Fase(desde, 0.0f, 0.5f) : 0.3f * Fase(desde, 0.0f, 0.3f);
+            const float volta = Fase(desde, 0.35f, 0.8f);
+            for (std::size_t k = 0; k < CampoCheio().size(); ++k) {
+                const auto& [x, y] = CampoCheio()[k];
+                const bool apagado = sairam > 0 && std::hypot(x - ax, (y - kY) / kAspecto) <= raio;
+                // Apagado, um novo desce ate o lugar dele.
+                if (!apagado) q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+                else if (volta > 0.1f && k % 2 == 0) q.pontos.push_back({Marca::TiroDoProfessor, x, 0.2f + (y - 0.2f) * volta});
+            }
+            if (sairam > 0 && desde < 0.5f) Onda(q, ax, kY, raio);
+            if (sairam > 0) q.rotulos.push_back({Bombeamento::Palavra(sairam), ax, kY + 0.15f});
+            q.pontos.push_back({Marca::Aluno, ax, kY});
+            q.legenda = sairam <= 1 ? "Botão 2: a onda limpa a tela" : "e o meio se repete: mais duas ondas";
             return q;
         }
     }

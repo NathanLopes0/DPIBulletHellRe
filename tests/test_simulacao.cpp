@@ -24,6 +24,17 @@ TEST_CASE("Simulacao: sem parametros, o jogo de sempre") {
     CHECK_FALSE(Ler({"--arcade", "--ociosidade", "30", "--condicao", "sem-brilho"}).Ativa());
 }
 
+TEST_CASE("Simulacao: no semestre, o piloto gasta o Ponto Extra no aperto, ou com o bolso cheio e o que limpar") {
+    // Apertado, gasta com qualquer bolso.
+    CHECK(GastarPontoExtra(1, 3, kAperto, kAperto));
+    CHECK_FALSE(GastarPontoExtra(1, 3, kAperto - 1, 40));
+    // Cheio, a proxima se perderia: basta haver o que limpar.
+    CHECK(GastarPontoExtra(3, 3, 0, kValeAPena));
+    CHECK_FALSE(GastarPontoExtra(3, 3, 0, kValeAPena - 1));
+    CHECK_FALSE(GastarPontoExtra(3, 6, 0, 40));
+    CHECK(GastarPontoExtra(6, 6, 0, 40));
+}
+
 TEST_CASE("Simulacao: o enfeite de dezembro se liga e desliga, sem virar simulacao") {
     CHECK_FALSE(Ler({}).natal.has_value());
     const Configuracao liga = Ler({"--natal"});

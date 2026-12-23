@@ -29,6 +29,9 @@ namespace Aprendizados {
              "LIMIT 16: por um tempo, só 16 tiros do professor andam no campo.",
              "A cada 12 s, por 3 s. O que nasce a mais espera parado, e sai quando abre vaga; no fim, a fila "
              "sai aos poucos."},
+            {Id::Trigger, "trigger", "INF220", "TRIGGER", "TRIGGER", Tipo::PontoExtra,
+             "Pegar uma estrela dispara um trigger: os tiros em volta de você somem.",
+             "AFTER INSERT ON bolso: na hora em que ela entra, uma onda curta, de 200 px."},
             {Id::ArvoreDeBusca, "arvore", "INF213", "árvore de busca", "árvore", Tipo::Tiro,
              "Uma Dúvida em cada duas busca o professor como a chave desce na árvore.",
              "Em cada comparação, < ou >, ela vira para o lado dele, cada vez menos."},
@@ -45,6 +48,9 @@ namespace Aprendizados {
              "A capivara anda embaixo de você e empilha os tiros que encostam nela.",
              "push() até oito. A cada 10 s, ou cheia, pop(): um a cada 0,5 s no professor, o último primeiro; "
              "até acabar, ela não come."},
+            {Id::VetorDinamico, "realloc", "INF213", "vetor dinâmico", "realloc", Tipo::PontoExtra,
+             "O bolso vira um vetor que cresce: cabem seis estrelas, e não três.",
+             "A prova já começa com duas. Na quarta, realloc(): o vetor dobra de tamanho."},
             {Id::Pipeline, "pipeline", "INF250", "pipeline", "pipeline", Tipo::Tiro,
              "Atirando sem parar, os cinco estágios enchem, e as Dúvidas saem mais rápido.",
              "IF, ID, EX, MEM e WB, um por Dúvida. Cheio, 1,5 vez mais Dúvidas. Levar tiro é um hazard: "
@@ -62,6 +68,9 @@ namespace Aprendizados {
             {Id::Hlt, "hlt", "INF250", "HLT", "HLT", Tipo::Campo,
              "HLT: o clock para, e o professor e os tiros dele congelam.",
              "A cada 18 s, por 1,5 s. Tudo dele para onde está; você continua."},
+            {Id::Dma, "dma", "INF250", "DMA", "DMA", Tipo::PontoExtra,
+             "A estrela vem sozinha até você, sem ocupar a CPU: é acesso direto à memória.",
+             "Todas as que estiverem em campo, a 600 px por segundo."},
             {Id::Turing, "turing", "INF331", "máquina de Turing", "Turing", Tipo::Tiro,
              "Uma fita em cima de você: cada 1 que a cabeça lê solta uma Dúvida.",
              "A cabeça anda uma casa a cada 0,2 s, de ponta a ponta. A cada volta, mais um 1; cheia, a fita "
@@ -80,6 +89,9 @@ namespace Aprendizados {
              "Cada virada sua é uma letra; com três seguidas, o professor cai no estado morto.",
              "Três viradas em 2 s, e por 1,5 s nenhum tiro dele nasce. O autômato lê outra palavra 12 s "
              "depois."},
+            {Id::Bombeamento, "bombeamento", "INF331", "lema do bombeamento", "bombear", Tipo::PontoExtra,
+             "O meio da palavra se repete: cada Ponto Extra gasto solta mais duas ondas.",
+             "Uma a cada 1 s, de 300 px, de onde você estiver: uvwxy, uvvwxxy, uvvvwxxxy."},
             {Id::Divisao, "divisao", "INF332", "divisão e conquista", "divisão", Tipo::Tiro,
              "Uma Dúvida em cada quatro se divide no voo: vira duas, que viram quatro.",
              "A que derruba um tiro também se divide, ali, em duas."},
@@ -96,6 +108,9 @@ namespace Aprendizados {
             {Id::Particao, "particao", "INF332", "partição", "partição", Tipo::Campo,
              "Você vira o pivô do quicksort: os tiros acima de você deslizam para os lados.",
              "A cada 12 s, por 1,5 s: um corredor de 240 px se abre para cima."},
+            {Id::Mochila, "mochila", "INF332", "problema da mochila", "mochila", Tipo::PontoExtra,
+             "Gastar o Ponto Extra enche a mochila com os tiros perto de você, que voltam como Dúvidas.",
+             "Cabem os 12 mais perto, e todos vão no professor."},
             {Id::Css, "css", "INF321", "CSS responsivo", "CSS", Tipo::Tiro,
              "O estilo da Dúvida muda com o seu jeito de jogar, como uma página responsiva.",
              "Uma em cada quatro: parado, quatro em grade; andando, uma volta em você; no foco, larga."},
@@ -112,6 +127,9 @@ namespace Aprendizados {
             {Id::Redirecionado, "301", "INF321", "301", "301", Tipo::Campo,
              "Os tiros perto de você recebem um 301 Moved Permanently.",
              "A cada 10 s, os tiros a menos de 180 px dão meia-volta e sobem."},
+            {Id::LocalStorage, "localstorage", "INF321", "localStorage", "storage", Tipo::PontoExtra,
+             "As estrelas que sobram no fim de uma prova ficam salvas para a próxima.",
+             "setItem() no fim, getItem() no começo: as salvas e mais uma, até encher o bolso."},
             {Id::Preguicosa, "preguicosa", "INF340", "avaliação preguiçosa", "preguiçosa", Tipo::Tiro,
              "Uma Dúvida em cada quatro não é avaliada: fica parada onde saiu, como um thunk.",
              "Quando o professor passa em cima, ela é forçada e solta três Dúvidas para o alto. Cabem "
@@ -132,6 +150,9 @@ namespace Aprendizados {
              "Um bloco { } se abre em volta do professor: o tiro que nasce nele morre ao sair.",
              "A cada 12 s, por 3 s, um bloco de 240 por 170 px. No }, morrem também os que ainda estão "
              "dentro."},
+            {Id::Sobrecarga, "sobrecarga", "INF340", "sobrecarga de operador", "sobrecarga", Tipo::PontoExtra,
+             "A sobrecarga do Ponto Extra não trava mais o tiro: ele sai em leque.",
+             "Por 1,5 s, cada Dúvida vira três: o mesmo operador, com outro significado."},
             {Id::Return, "return", "INF110", "return", "return", Tipo::Tiro,
              "A cada seis Dúvidas sai uma chamada, f(x), que acerta o professor e volta como retorno.",
              "O retorno cai no meio do campo, derrubando o que encontra, e espera 5 s: pegá-lo chama de "
@@ -150,6 +171,9 @@ namespace Aprendizados {
              "Com três erros, o professor trava: não anda nem atira.",
              "Cada projétil derrubado é um erro, e cada 15 acertos nele, outro. A trava dura 1,5 s, e a próxima "
              "só vem 8 s depois."},
+            {Id::Acumulador, "acumulador", "INF110", "acumulador", "acumulador", Tipo::PontoExtra,
+             "Cada Ponto Extra gasto na prova vale mais nota do que o anterior.",
+             "soma = soma + 2: o primeiro vale 12 acertos, o segundo 14, e assim até 24."},
             {Id::Fork, "fork", "INF310", "fork()", "fork()", Tipo::Tiro,
              "fork(): um processo filho repete o seu caminho, meio segundo atrás, atirando junto.",
              "A cada 10 s, por 6 s. Ele não leva tiro: é só processo."},
@@ -165,6 +189,9 @@ namespace Aprendizados {
             {Id::Semaforo, "semaforo", "INF310", "semáforo", "semáforo", Tipo::Campo,
              "P(s): uma porta fecha acima de você. Os tiros fazem fila e passam um de cada vez.",
              "A cada 15 s, por 4 s. No V(s), quem ainda esperava morre de inanição."},
+            {Id::Produtor, "produtor", "INF310", "produtor-consumidor", "produtor", Tipo::PontoExtra,
+             "Com o bolso vazio, o professor produz estrelas em dobro; com ele cheio, a próxima espera.",
+             "Vazio, cada acerto conta por dois. Cheio, a estrela pronta só cai quando você gasta uma."},
             {Id::Agentes, "agentes", "INF420", "agentes", "agentes", Tipo::Tiro,
              "Dois agentes voam com você e atiram sozinhos: um ataca, o outro defende.",
              "A cada 12 s, por 6 s, uma Dúvida a cada 0,4 s cada um. O defensor derruba o que dá para derrubar; "
@@ -183,6 +210,9 @@ namespace Aprendizados {
             {Id::Alucinacao, "alucinacao", "INF420", "alucinação", "alucinação", Tipo::Campo,
              "O professor alucina: um em cada três tiros dele é falso.",
              "A cada 12 s, por 2,5 s. O tiro falso passa por você sem acertar."},
+            {Id::Reforco, "reforco", "INF420", "aprendizado por reforço", "reforço", Tipo::PontoExtra,
+             "Gastar o Ponto Extra na hora certa é recompensado: a próxima estrela vem mais cedo.",
+             "Cada dois tiros do professor em campo, quando você gasta, contam como um acerto, até 20."},
             {Id::Regressao, "regressao", "INF425", "regressão", "regressão", Tipo::Tiro,
              "Suas Dúvidas treinam o modelo: quanto mais acertam, mais delas miram onde o professor vai estar.",
              "Começa com uma em cada quatro; a cada 5 acertos melhora, até todas. Três erros seguidos, e ele "
@@ -201,6 +231,9 @@ namespace Aprendizados {
              "A coluna do campo com mais tiros fica marcada: fique nela, e ela é cortada.",
              "São oito colunas. Com 0,8 s dentro da marcada, os tiros dela somem; outra é marcada 8 s "
              "depois."},
+            {Id::Bootstrap, "bootstrap", "INF425", "bootstrap", "bootstrap", Tipo::PontoExtra,
+             "Amostragem com reposição: o Ponto Extra gasto volta para o bolso.",
+             "O primeiro de cada prova, e depois um a cada quatro."},
             {Id::Observer, "observer", "INF221", "observer", "observer", Tipo::Tiro,
              "A cada 15 acertos, um olho se inscreve no professor; quando ele muda de direção, cada olho atira.",
              "Até três olhos, onde você estava. Virar mais de 60 graus é mudar; no máximo um notify() a cada 0,4 s."},
@@ -218,6 +251,9 @@ namespace Aprendizados {
              "Acertar e derrubar concluem cartões; cada cartão cancela os tiros mais velhos dele.",
              "Um cartão a cada dez acertos ou por projétil derrubado. Com mais de 40 tiros em campo, cada "
              "um cancela até seis."},
+            {Id::EntregaContinua, "entrega", "INF221", "entrega contínua", "entrega", Tipo::PontoExtra,
+             "Sem levar tiro, uma estrela nova é entregue ao seu lado.",
+             "Um deploy a cada 20 s. Levar tiro quebra o build, e a conta recomeça."},
             {Id::Swap, "swap", "INF451", "swap", "swap", Tipo::Tiro,
              "O tiro que raspa você e vai embora sai para o swap, e volta do disco como Dúvida.",
              "Enquanto está perto, ele ainda acerta. Volta 2 s depois, do pé do campo, no professor. Cabem "
@@ -235,6 +271,9 @@ namespace Aprendizados {
             {Id::RoundRobin, "roundrobin", "INF451", "Round Robin", "rodízio", Tipo::Campo,
              "Os tiros do professor entram no rodízio: só um quarto anda de cada vez.",
              "A cada 15 s, por 4 s. Cada grupo anda por 0,35 s; os outros esperam parados."},
+            {Id::Overcommit, "overcommit", "INF451", "overcommit", "overcommit", Tipo::PontoExtra,
+             "Com o bolso vazio, você ainda gasta um Ponto Extra que não tem.",
+             "Uma dívida por vez: a próxima estrela que você pegar paga."},
             // Os combos (S12): sem materia e sem carta - vem junto com a terceira da classe.
             {Id::Compilacao, "compilacao", "", "compilação", "compilação", Tipo::Tiro,
              "Três de tiro: a cada 10 s eles agem juntos, e sai a Dúvida compilada.",
@@ -252,6 +291,9 @@ namespace Aprendizados {
             {Id::Interrupcao, "interrupcao", "", "interrupção", "IRQ", Tipo::Campo,
              "Três de campo: a cada 12 s, o professor para por 1 s, e eles agem juntos.",
              "A vez de cada poder de campo fica 50% mais longa."},
+            {Id::Overflow, "overflow", "", "overflow", "overflow", Tipo::PontoExtra,
+             "Três de Ponto Extra: o professor solta o triplo de estrelas.",
+             "A que não cabe no bolso transborda: em vez de se perder, apaga os tiros a até 260 px de você."},
         };
         return catalogo;
     }
@@ -285,6 +327,7 @@ namespace Aprendizados {
             case Tipo::Movimento: return "MOVIMENTO";
             case Tipo::Defesa:    return "DEFESA";
             case Tipo::Campo:     return "CAMPO";
+            case Tipo::PontoExtra: return "PONTO EXTRA";
         }
         return "";
     }

@@ -168,5 +168,49 @@ namespace Aprendizados {
                                    : "no V(s), quem esperava morre de inanição";
             return q;
         }
+
+        Quadro PreviaDoProdutor(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.72f;
+            constexpr float kCheio = 1.6f;
+            constexpr float kAbre = 2.5f;
+            q.pontos.push_back({Marca::Professor, 0.62f, 0.14f});
+            // O buffer, ao lado do professor, e a esteira ate ele.
+            constexpr float kVx = 0.3f;
+            constexpr float kVy = 0.14f;
+            Retangulo(q, Marca::Efeito, kVx - 0.04f, kVy - 0.056f, kVx + 0.04f, kVy + 0.056f);
+            const bool cheio = t >= kCheio;
+            const float passo = cheio ? 0.08f : 0.3f;
+            for (int k = 0; k < 4; ++k) {
+                const float x = 0.57f - std::fmod(0.06f * static_cast<float>(k) + passo * t, 0.22f);
+                Tracar(q, cheio ? Marca::Apagado : Marca::Efeito, x, kVy, x - 0.02f, kVy);
+            }
+            int noBolso = 0;
+            if (!cheio) {
+                // Vazio: uma atras da outra.
+                for (const float sai : {0.1f, 0.6f, 1.1f}) {
+                    const float u = Fase(t, sai, sai + 0.45f);
+                    if (t >= sai && u < 1.0f) q.pontos.push_back({Marca::Estrela, kVx + (kX - kVx) * u, kVy + (kY - kVy) * u});
+                    if (u >= 1.0f) ++noBolso;
+                }
+            } else {
+                // Cheio: a que ficou pronta espera a vaga.
+                noBolso = t < kAbre ? 3 : 2;
+                const float u = Fase(t, kAbre, kAbre + 0.5f);
+                if (u < 1.0f) q.pontos.push_back({Marca::Estrela, kVx + (kX - kVx) * u, kVy + (kY - kVy) * u});
+                else noBolso = 3;
+                if (t >= kAbre && t < kAbre + 0.45f) Onda(q, kX, kY, 1.1f * Fase(t, kAbre, kAbre + 0.45f));
+                q.rotulos.push_back({t < kAbre ? "wait()" : "signal()", kVx, kVy + 0.12f});
+            }
+            for (int k = 0; k < 3; ++k) {
+                const float x = kX - 0.08f + 0.08f * static_cast<float>(k);
+                Retangulo(q, Marca::Efeito, x - 0.035f, kY + 0.09f, x + 0.035f, kY + 0.19f);
+                if (k < noBolso) q.pontos.push_back({Marca::Estrela, x, kY + 0.14f});
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = cheio ? "cheio: a próxima espera a vaga" : "bolso vazio: o professor produz em dobro";
+            return q;
+        }
     }
 }

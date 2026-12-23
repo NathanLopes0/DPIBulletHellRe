@@ -661,7 +661,7 @@ void Boss::OnCollision(Actor *other) {
     mHitCounter++;
     if (mHitCounter == mNextDropThreshold) {
         if (auto battle = Batalha()) {
-            battle->SoltarPontoExtra(GetPosition());
+            battle->ProfessorSoltaPontoExtra(GetPosition());
         }
 
         mHitCounter = 0;

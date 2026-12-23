@@ -67,6 +67,17 @@ namespace {
                 Ligar(forma, Anel(1.0f, 28), true);
                 Ligar(forma, Anel(0.72f, 24), true);
                 break;
+            case Aprendizados::Tipo::PontoExtra: {
+                // A estrela de quatro pontas do item: uma ponta e um canto de dentro, oito vezes.
+                std::vector<std::pair<float, float>> pontas;
+                for (int k = 0; k < 8; ++k) {
+                    const float a = 0.78539816f * static_cast<float>(k);
+                    const float raio = k % 2 == 0 ? 1.0f : 0.4f;
+                    pontas.emplace_back(raio * std::cos(a), raio * std::sin(a));
+                }
+                Ligar(forma, pontas, true);
+                break;
+            }
         }
         return forma;
     }
@@ -129,11 +140,13 @@ namespace Aprendizados::Sinais {
         static const std::vector<Risco> kMovimento = Montar(Tipo::Movimento);
         static const std::vector<Risco> kDefesa = Montar(Tipo::Defesa);
         static const std::vector<Risco> kCampo = Montar(Tipo::Campo);
+        static const std::vector<Risco> kPontoExtra = Montar(Tipo::PontoExtra);
         switch (tipo) {
-            case Tipo::Tiro:      return kTiro;
-            case Tipo::Movimento: return kMovimento;
-            case Tipo::Defesa:    return kDefesa;
-            case Tipo::Campo:     break;
+            case Tipo::Tiro:       return kTiro;
+            case Tipo::Movimento:  return kMovimento;
+            case Tipo::Defesa:     return kDefesa;
+            case Tipo::PontoExtra: return kPontoExtra;
+            case Tipo::Campo:      break;
         }
         return kCampo;
     }

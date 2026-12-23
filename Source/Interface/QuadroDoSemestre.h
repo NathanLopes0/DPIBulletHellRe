@@ -15,14 +15,14 @@
 /// a cena desenha sai daqui, e os testes leem o mesmo.
 namespace QuadroDoSemestre {
 
-    /// "SEMESTRE" enquanto ele corre; no fim, "SEMESTRE CONCLUÍDO" (as seis aprovadas), "FIM DO
+    /// "SEMESTRE" enquanto ele corre; no fim, "SEMESTRE CONCLUÍDO" (todas aprovadas), "FIM DO
     /// SEMESTRE" (reprovou numa) ou "SEMESTRE TRANCADO" (desistiu).
     std::string Titulo(const Semestre::Andamento& a);
 
     /// A linha de baixo do titulo: a prova da vez e o CR ate aqui; no fim, como acabou.
     std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);
 
-    /// Como esta a prova 'prova' (0 a 5), para o cartao dela.
+    /// Como esta a prova 'prova' (0, 1, 2...), para o cartao dela.
     enum class Estado {
         Aprovada,    ///< feita, com 60 ou mais
         Reprovada,   ///< feita, abaixo de 60: o semestre acabou nela
@@ -50,13 +50,18 @@ namespace QuadroDoSemestre {
     /// so da os nomes, "Conexão: desvio 301.".
     std::string Caderno(const Semestre::Andamento& a, std::size_t quem);
     std::string Conexoes(const Semestre::Andamento& a, std::size_t quem);
+    /// O que falta para o Ponto Extra do aluno 'quem' (D16): o semestre comeca sem ele. Vazia com ele
+    /// liberado, e no fim do semestre.
+    std::string PontoExtra(const Semestre::Andamento& a, std::size_t quem);
 
     // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
 
-    /// Uma das seis provas na grade: como ela esta, o que a celula diz e se e no Dificil.
+    /// Uma das provas na grade: como ela esta, o que a celula diz e se e no Dificil.
     struct Celula {
         Estado estado = Estado::Futura;
-        std::string texto;      ///< a nota da feita ("74.34"); a materia ("INF 420") na da vez e nas outras
+        /// A nota da feita ("74.34"); na da vez e nas outras, o numero da materia ("420"): "INF 420" nao cabe
+        /// numa das oito celulas.
+        std::string texto;
         bool dificil = false;
     };
     /// As celulas, uma por prova, na ordem do semestre.

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <string>
 #include <utility>
 
 #include "../../../Motor/Math.h"
@@ -320,6 +321,31 @@ namespace Aprendizados {
             q.legenda = t < kComeca ? "a cada 12 s, o professor alucina"
                         : t < 1.6f  ? "um em cada três tiros dele é falso"
                                     : "o falso passa por você sem acertar";
+            return q;
+        }
+
+        Quadro PreviaDoReforco(const float t) {
+            Quadro q;
+            constexpr float kX = 0.42f;
+            constexpr float kY = 0.76f;
+            constexpr float kGasta = 0.8f;
+            constexpr float kFecha = 1.8f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const float raio = 1.3f * Fase(t, kGasta, kGasta + 0.5f);
+            ForaDaOnda(q, CampoCheio(), kX, kY, raio);
+            if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
+            // A conta da proxima estrela, ao lado: cada tiro que havia a adianta.
+            constexpr float kBx = 0.86f;
+            constexpr float kPe = 0.86f;
+            constexpr float kAlto = 0.36f;
+            Retangulo(q, Marca::Efeito, kBx - 0.025f, kPe - kAlto, kBx + 0.025f, kPe);
+            const float conta = t < kGasta ? 0.2f : t < kFecha ? 0.2f + 0.8f * Fase(t, kGasta + 0.2f, kFecha) : 0.0f;
+            for (float y = 0.0f; y < kAlto * conta; y += 0.028f) Tracar(q, Marca::Estrela, kBx - 0.025f, kPe - y, kBx + 0.025f, kPe - y);
+            if (t >= kGasta && t < kFecha) q.rotulos.push_back({"r = +" + std::to_string(Reforco::Recompensa(static_cast<int>(CampoCheio().size()))), kBx - 0.13f, kPe - kAlto});
+            // Encheu: a estrela cai.
+            if (t >= kFecha) q.pontos.push_back({Marca::Estrela, 0.5f + (kX - 0.5f) * Fase(t, kFecha, 3.0f), 0.17f + (kY - 0.17f) * Fase(t, kFecha, 3.0f)});
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kGasta ? "gaste com o campo cheio de tiros" : "eles adiantam a próxima estrela";
             return q;
         }
     }

@@ -1,6 +1,6 @@
 //
-// As regras puras dos poderes da INF 321: o CSS responsivo, a Promise, a transition, o 404 e o 301.
-// O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
+// As regras puras dos poderes da INF 321: o CSS responsivo, a Promise, a transition, o 404, o 301 e o
+// localStorage. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
 // Previas/INF321.cpp.
 //
 
@@ -92,5 +92,14 @@ namespace Aprendizados {
         /// A velocidade depois do 301: a mesma rapidez, para o outro lado e para cima, pelo menos 30 graus
         /// acima do horizonte.
         Vector2 Volta(Vector2 v);
+    }
+
+    // ---- O localStorage (INF 321): as estrelas que sobram de uma prova ficam para a proxima ----
+    namespace LocalStorage {
+        /// getItem(): com quantas a prova comeca - as 'salvas' da anterior e as 'comeca' de todo bolso, ate os
+        /// 'cabem' dele. Dever nao se salva.
+        int Ler(int salvas, int comeca, int cabem);
+        /// Quanto tempo o "getItem()" fica em cima do aluno no comeco da prova (s).
+        constexpr float kMostra = 2.5f;
     }
 }

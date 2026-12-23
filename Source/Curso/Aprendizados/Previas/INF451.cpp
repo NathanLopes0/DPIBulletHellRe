@@ -205,5 +205,35 @@ namespace Aprendizados {
             q.legenda = t < kLiga ? "a cada 15 s, os tiros entram no rodízio" : "só um grupo anda de cada vez";
             return q;
         }
+
+        Quadro PreviaDoOvercommit(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.7f;
+            constexpr float kGasta = 0.8f;
+            constexpr float kPaga = 2.5f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const float raio = 1.2f * Fase(t, kGasta, kGasta + 0.5f);
+            ForaDaOnda(q, CampoCheio(), kX, kY, raio);
+            if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
+            // O bolso vazio, e a divida embaixo dele.
+            for (int k = 0; k < 3; ++k) {
+                const float x = kX - 0.08f + 0.08f * static_cast<float>(k);
+                Retangulo(q, Marca::Efeito, x - 0.035f, kY + 0.09f, x + 0.035f, kY + 0.19f);
+            }
+            if (t >= kGasta && t < kPaga) {
+                Tracejado(q, Marca::TiroDoProfessor, kX - 0.195f, kY + 0.09f, kX - 0.125f, kY + 0.19f, 0.014f);
+                q.rotulos.push_back({"-" + std::to_string(Overcommit::kDivida), kX - 0.16f, kY + 0.14f});
+            }
+            // A proxima que chega paga.
+            if (t >= kGasta + 0.7f && t < kPaga) {
+                const float u = Fase(t, kGasta + 0.7f, kPaga);
+                q.pontos.push_back({Marca::Estrela, 0.5f, 0.17f + (kY - 0.17f) * u});
+            }
+            if (t >= kPaga) q.rotulos.push_back({"pago", kX - 0.16f, kY + 0.14f});
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kGasta + 0.7f ? "bolso vazio, e o Botão 2 ainda vale: fiado" : "a próxima estrela paga a dívida";
+            return q;
+        }
     }
 }

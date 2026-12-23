@@ -42,6 +42,8 @@ namespace Nota {
         /// Um aluno gastou o Ponto Extra: a sobrecarga vale os acertos que ele daria nela
         /// (PontoExtra::NotaDepois), repartidos como os de um jogador.
         void GastarPontoExtra();
+        /// A nota sobe como com mais 'quantos' acertos no professor, um a um pela curva.
+        void PagarAcertos(int quantos);
 
         /// A fase em curso acabou. Sem acerto sofrido nela, paga o bonus de fase limpa vezes 'fator'
         /// (Boss::FatorDaFaseLimpa: 1, a nao ser num chefe de mais fases) e devolve true. Com 'fator'
@@ -66,8 +68,8 @@ namespace Nota {
         /// A nota em 'nota', sem conta nenhuma. So a simulacao faz isto (--fim-nota).
         void Definir(const float nota) { mNota = nota; }
 
-        /// O ajuste automatico de dificuldade (Ajuste.h): cada acerto sofrido tira 'fatorDaPerda' do
-        /// que tiraria. 1 e a prova de sempre.
+        /// O ajuste automatico de dificuldade e o aperto do semestre (Ajuste.h): cada acerto sofrido tira
+        /// 'fatorDaPerda' do que tiraria. 1 e a prova de sempre.
         void DefinirAlivio(const float fatorDaPerda) { mFatorDaPerda = fatorDaPerda; }
 
     private:

@@ -1,7 +1,7 @@
 //
-// As regras puras dos poderes da INF 110 (o Andre): o return, o ponteiro, o goto, o breakpoint e o
-// erro de compilacao. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta
-// em Previas/INF110.cpp.
+// As regras puras dos poderes da INF 110 (o Andre): o return, o ponteiro, o goto, o breakpoint, o
+// erro de compilacao e o acumulador. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
+// previa da carta em Previas/INF110.cpp.
 //
 
 #pragma once
@@ -119,5 +119,15 @@ namespace Aprendizados {
             int mAcertos = 0;
             float mEspera = 0.0f;
         };
+    }
+
+    // ---- O acumulador (INF 110): cada Ponto Extra gasto na prova vale mais que o anterior ----
+    namespace Acumulador {
+        /// soma = soma + kPasso: o gasto paga os acertos da sobrecarga (PontoExtra::TirosNaSobrecarga) e mais
+        /// estes - nenhum no primeiro, kPasso no segundo... ate kTeto, que e o dobro.
+        constexpr int kPasso = 2;
+        constexpr int kTeto = 12;
+        /// Quantos acertos a mais vale o gasto 'n' da prova (0, 1, 2...).
+        int AMais(int n);
     }
 }

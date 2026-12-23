@@ -1,0 +1,33 @@
+ETAPA 8 materia=INF491 nivel=dificil agravante=3 fasesExtras=2 aperto=3 aprendizados=arvore,nrainhas,404,return,gradiente,kanban,swap,compilacao
+q00060 nota=40.4760 sofridos=0
+q00120 nota=42.0627 sofridos=0
+q00180 nota=37.6467 sofridos=1
+q00240 nota=39.5507 sofridos=1
+q00300 nota=39.5507 sofridos=1
+q00360 nota=31.6440 sofridos=2
+q00420 nota=36.4041 sofridos=2
+q00480 nota=38.7841 sofridos=2
+q00540 nota=39.8947 sofridos=2
+q00600 nota=32.3054 sofridos=3
+q00660 nota=19.1894 sofridos=5
+q00720 nota=13.5041 sofridos=6
+q00780 nota=14.9321 sofridos=6
+q00840 nota=15.4081 sofridos=6
+q00900 nota=18.7401 sofridos=6
+q00960 nota=21.1201 sofridos=6
+q01020 nota=14.4827 sofridos=7
+q01080 nota=7.3694 sofridos=8
+q01140 nota=9.9081 sofridos=8
+q01200 nota=13.3987 sofridos=8
+q01260 nota=5.4921 sofridos=9
+q01320 nota=6.4441 sofridos=9
+q01380 nota=8.3481 sofridos=9
+q01440 nota=11.6801 sofridos=9
+q01500 nota=12.9494 sofridos=9
+q01560 nota=5.2014 sofridos=10
+q01620 nota=6.6294 sofridos=10
+q01680 nota=9.4854 sofridos=10
+q01740 nota=10.1201 sofridos=10
+q01800 nota=2.4961 sofridos=11
+q01860 nota=4.8761 sofridos=11
+FIM nota=0.0000 acertos_sofridos=12 acertos_dados=125 aprovado=0

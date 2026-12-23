@@ -16,7 +16,7 @@ void ClaroesDaMoldura::AoSerAcertado(Battle&, const Player&, const bool porUmTir
     if (porUmTiro) mMoldura.Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
 }
 
-void ClaroesDaMoldura::AoPegarPontoExtra(Battle&, const Player&) {
+void ClaroesDaMoldura::AoPegarPontoExtra(Battle&, const Player&, const bool /*coube*/) {
     mMoldura.Acender(SDL_Color{255, 215, 80, 255}, 0.3f);
 }
 

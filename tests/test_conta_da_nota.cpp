@@ -87,6 +87,22 @@ TEST_CASE("Conta: o Ponto Extra vale os acertos da sobrecarga, repartidos") {
     }
 }
 
+TEST_CASE("Conta: os acertos a mais do acumulador pagam como tiros no professor, pela curva") {
+    Nota::Conta conta(75.0f), umAUm(75.0f);
+    conta.PagarAcertos(7);
+    for (int k = 0; k < 7; ++k) umAUm.Subir(Nota::kGanhoPorAcerto);
+    CHECK(conta.Valor() == doctest::Approx(umAUm.Valor()));
+    // O Ponto Extra sao os da sobrecarga; com mais alguns, vale mais.
+    Nota::Conta deSempre(75.0f), somado(75.0f);
+    deSempre.GastarPontoExtra();
+    somado.GastarPontoExtra();
+    somado.PagarAcertos(12);
+    CHECK(somado.Valor() > deSempre.Valor());
+    const float antes = conta.Valor();
+    conta.PagarAcertos(0);
+    CHECK(conta.Valor() == antes);
+}
+
 TEST_CASE("Conta: a transacao - ROLLBACK se a nota caiu (e os acertos deixam de contar), COMMIT se nao") {
     // Caiu: volta a nota, o teto e a fase limpa.
     Nota::Conta c(60.0f);

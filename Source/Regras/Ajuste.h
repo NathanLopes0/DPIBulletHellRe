@@ -1,5 +1,6 @@
 //
-// O ajuste automatico de dificuldade: quem vem reprovando ganha uma prova um pouco mais leve.
+// O ajuste automatico de dificuldade: quem vem reprovando ganha uma prova um pouco mais leve. E o aperto, o
+// contrario dele, nas ultimas provas do semestre.
 //
 #pragma once
 
@@ -38,4 +39,18 @@ namespace Ajuste {
 
     /// O que o degrau muda (fora de 0 a kMaiorDegrau, o mais perto deles).
     Degrau Do(int nivel);
+
+    // ---- O aperto ----
+
+    /// As ultimas provas do semestre ("aperto" em Assets/semestre.json): o aluno chega nelas com o caderno
+    /// cheio, e a prova acompanha. Igual para todo mundo, e sem olhar as reprovacoes.
+    constexpr int kMaiorAperto = 3;
+
+    /// Quanto cada grau de aperto poe na velocidade dos projeteis do professor, e na perda por acerto.
+    constexpr float kVelocidadePorAperto = 0.05f;
+    constexpr float kPerdaPorAperto = 0.15f;
+
+    /// O que a prova muda com este aperto (fora de 0 a kMaiorAperto, o mais perto deles). O 'nivel' fica em
+    /// zero: ele e o degrau do ajuste, que o registro das tentativas guarda.
+    Degrau Apertada(int aperto);
 }

@@ -1,6 +1,6 @@
 //
-// As regras puras dos poderes da INF 220 (o Thiago): o SELECT, o indice, o ROLLBACK, o DISTINCT e o
-// LIMIT. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
+// As regras puras dos poderes da INF 220 (o Thiago): o SELECT, o indice, o ROLLBACK, o DISTINCT, o
+// LIMIT e o TRIGGER. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
 // Previas/INF220.cpp.
 //
 
@@ -106,5 +106,11 @@ namespace Aprendizados {
             /// Quantos saem nestes 'dt' s.
             int Andar(float dt);
         };
+    }
+
+    // ---- O TRIGGER (INF 220): pegar uma estrela apaga os tiros em volta ----
+    namespace Trigger {
+        /// AFTER INSERT ON bolso: a cada estrela que entra, uma onda curta ate tantos px do aluno.
+        constexpr float kAlcance = 200.0f;
     }
 }

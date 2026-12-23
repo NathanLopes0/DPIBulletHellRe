@@ -162,7 +162,7 @@ TEST_CASE("Semestre em dupla: o poder que os dois tem se reveza, e a barra do se
 
 TEST_CASE("Semestre em dupla: cada um tem o sorteio de cartas dele, e o do primeiro e o de quem joga so") {
     std::set<std::uint32_t> sementes;
-    for (int etapa = 0; etapa < 5; ++etapa) {
+    for (int etapa = 0; etapa < 7; ++etapa) {
         // O rotulo de antes da dupla: se ele mudar, mudam as cartas de quem joga sozinho.
         CHECK(Semestre::SementeDaEscolha(1234u, etapa) ==
               Variacao::Misturar(1234u, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa))));
@@ -170,7 +170,7 @@ TEST_CASE("Semestre em dupla: cada um tem o sorteio de cartas dele, e o do prime
         sementes.insert(Semestre::SementeDaEscolha(1234u, etapa, 0));
         sementes.insert(Semestre::SementeDaEscolha(1234u, etapa, 1));
     }
-    CHECK(sementes.size() == 10u);
+    CHECK(sementes.size() == 14u);
 
     // O caderno do piloto segue as cartas de cada um: quase sempre os dois montam cadernos diferentes.
     const std::vector<std::string> codigos{"INF213", "INF220", "INF250", "INF420", "INF451", "INF429"};

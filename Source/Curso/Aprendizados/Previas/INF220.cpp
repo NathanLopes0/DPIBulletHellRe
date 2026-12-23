@@ -271,5 +271,31 @@ namespace Aprendizados {
                                     : "no fim, a fila sai aos poucos";
             return q;
         }
+
+        Quadro PreviaDoTrigger(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.7f;
+            constexpr float kPega = 1.3f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const float cai = Fase(t, 0.2f, kPega);
+            const float raio = 0.24f * Fase(t, kPega, kPega + 0.45f);
+            ForaDaOnda(q, CampoCheio(), kX, kY, raio);
+            if (t >= kPega && t < kPega + 0.6f) Onda(q, kX, kY, raio);
+            if (t < kPega) q.pontos.push_back({Marca::Estrela, kX, 0.16f + (kY - 0.16f) * cai});
+            // A linha que entrou na tabela.
+            if (t >= kPega) {
+                const float vem = 0.12f * (1.0f - Fase(t, kPega, kPega + 0.3f));
+                for (int k = 0; k < 3; ++k) {
+                    const float x = kX - 0.09f + vem + 0.06f * static_cast<float>(k);
+                    Retangulo(q, Marca::Efeito, x, kY - 0.19f, x + 0.06f, kY - 0.12f);
+                }
+                q.pontos.push_back({Marca::Estrela, kX - 0.06f + vem, kY - 0.155f});
+                q.rotulos.push_back({"AFTER INSERT", kX, kY + 0.17f});
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kPega ? "a estrela cai do professor" : "entrou no bolso: a onda limpa em volta";
+            return q;
+        }
     }
 }

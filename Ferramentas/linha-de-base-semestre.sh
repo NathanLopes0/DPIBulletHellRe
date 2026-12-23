@@ -22,9 +22,9 @@
 # piloto nao escolheu nada, e ela seria a e1_sem.
 #
 # E uma luta por combo (S12), c<semente>_e<etapa> (SO='^c' so elas): a etapa de um semestre em que o
-# piloto que monta build ja fechou o combo (--aprendizados montador). A interrupcao ele nao fecha - ele
-# comeca pela primeira carta, quase nunca de campo -, e o caderno dela e montado a mao, com um poder de
-# campo de cada materia facil.
+# piloto que monta build ja fechou o combo (--aprendizados montador) - e, na oitava prova, a de um em que
+# ele fechou dois. O overflow ele nao fecha - a carta da classe Ponto Extra vem por ultimo na mao, e ele
+# comeca pela primeira -, e o caderno dele e montado a mao, com um poder da classe de cada materia facil.
 #
 # E quatro em dupla (S11), d<semente>_e<etapa> (SO='^d' so elas): dois alunos, cada um com o caderno que
 # o piloto teria juntado com o sorteio dele.
@@ -32,18 +32,21 @@
 # Cada uma: --semestre --semente S --etapa K, --passo 0.016, o piloto que segue o chefe e atira
 # sempre. Sem --poder: no semestre nao ha orientador. Com o overclock, o piloto segura o foco ate o
 # clock encher e solta (Game::FocoDoPiloto).
+#
+# Ninguem ve estas lutas, e a nota nao depende do desenho: a janela e pequena, e quem desenha e o SDL
+# (SDL_RENDER_DRIVER=software). Uma luta leva uns 6 s, em vez de 25, e usa 0,3 GB, em vez de 2,5.
 
 set -uo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="$RAIZ/Ferramentas/linha-de-base-semestre"
 SEMENTES="1 7"
-ETAPAS="1 2 3 4 5 6"   # as seis provas de Assets/semestre.json
-# Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, cache, redundancia, interrupcao).
-# As cartas saem do sorteio (Cartas.h): se ele mudar, confira na tabela que cada um ainda fecha o dele, e
-# troque a semente do que nao fechar (a do cache era a 193, ate o sorteio com pesos).
-COMBOS="166:4:montador 126:4:montador 296:4:montador 7:4:distinct,pilha,hlt,interrupcao"
+ETAPAS="1 2 3 4 5 6 7 8"   # as oito provas de Assets/semestre.json
+# Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, cache, redundancia, interrupcao e
+# overflow), e uma prova com dois (compilacao e redundancia). As cartas saem do sorteio (Cartas.h): se ele
+# mudar, confira na tabela que cada um ainda fecha o dele, e troque a semente do que nao fechar.
+COMBOS="6:4:montador 22:4:montador 5:4:montador 306:4:montador 7:4:trigger,mochila,dma,overflow 26:8:montador"
 # As lutas em dupla: "semente:etapa", uma prova facil, uma facil com fase extra, uma dificil e uma optativa.
-DUPLAS="1:2 7:3 1:5 7:6"
+DUPLAS="1:2 7:3 1:6 7:8"
 modo="${1:-}"
 
 # A conta de P4, de uma pasta de saidas: uma linha por semente e etapa.
@@ -125,8 +128,8 @@ SO="${SO:-.}"
 
 rodar() {  # nome parametros...
     local nome=$1; shift
-    ( cd "$RAIZ" && SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy timeout 900 "$JOGO" "$@" \
-        --passo 0.016 --piloto segue --atira --relatorio --sair-no-fim > "$SAIDA/$nome.log" 2>/dev/null )
+    ( cd "$RAIZ" && SDL_RENDER_DRIVER=software SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy timeout 900 "$JOGO" "$@" \
+        --janela 150x100 --passo 0.016 --piloto segue --atira --relatorio --sair-no-fim > "$SAIDA/$nome.log" 2>/dev/null )
     # Para arquivo, e so depois o filtro: se o timeout matar o jogo, nada se perde num pipe.
     grep -E "^ETAPA|^q|^FIM" "$SAIDA/$nome.log" | tr -d '\r' > "$SAIDA/$nome.txt"; rm -f "$SAIDA/$nome.log"
 }

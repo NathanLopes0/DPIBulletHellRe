@@ -1,5 +1,5 @@
 //
-// O Ponto Extra do co-op: o feixe ate o parceiro e o escudo em volta dele.
+// O Ponto Extra (PontoExtra.h).
 //
 
 #include "PontoExtra.h"
@@ -51,6 +51,23 @@ namespace PontoExtra {
     float RestoDoConvite(const float agora, const float deQuem, const float janela) {
         if (deQuem <= kNuncaGastou || janela <= 0.0f) return 0.0f;
         return std::clamp(1.0f - (agora - deQuem) / janela, 0.0f, 1.0f);
+    }
+
+    int MaisUm(const Bolso& bolso, const int tem) {
+        return tem < bolso.cabem ? tem + 1 : tem;
+    }
+
+    float RaioDaOnda(const float t, const float alcance) {
+        return alcance <= kTelaToda ? RaioDaOnda(t) : std::min(alcance, t * kRapidezDaCurta);
+    }
+
+    float DuracaoDaOnda(const float alcance) {
+        return alcance <= kTelaToda ? kDuracaoDaOnda : alcance / kRapidezDaCurta + kCurtaSeApaga;
+    }
+
+    float BrilhoDaOnda(const float t, const float alcance) {
+        if (alcance <= kTelaToda) return 1.0f - t / kDuracaoDaOnda;
+        return std::clamp((DuracaoDaOnda(alcance) - t) / kCurtaSeApaga, 0.0f, 1.0f);
     }
 
     int TirosNaSobrecarga(const float sobrecarga, const float entreTiros) {

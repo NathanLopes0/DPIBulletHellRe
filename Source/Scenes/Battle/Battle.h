@@ -219,6 +219,16 @@ public:
     /// O outro aluno em campo, ou nullptr se este estiver sozinho.
     [[nodiscard]] Player* OutroJogador(const Player* quem) const;
     void SoltarPontoExtra(Vector2 position);
+    /// O professor, em 'position', ouviu perguntas bastantes e solta uma estrela (Boss::OnCollision). No Modo
+    /// Semestre nao: la quem conta e quem solta e cada aluno, e so com a classe Ponto Extra
+    /// (AprendizadosEmCampo).
+    void ProfessorSoltaPontoExtra(Vector2 position);
+    /// As estrelas do Ponto Extra no campo. As que ja sairam dele nao estao ativas.
+    [[nodiscard]] const std::vector<ExtraPointItem*>& EstrelasEmCampo() const { return mPontosExtras; }
+    /// Uma onda como a do Ponto Extra, de 'centro' ate 'alcance' px dele (PontoExtra::RaioDaOnda).
+    void SoltarOnda(Vector2 centro, float alcance);
+    /// A nota sobe como com mais 'quantos' acertos de um aluno no professor.
+    void PagarAcertos(int quantos) { mConta.PagarAcertos(quantos); }
 
     /// O jogo de plataforma do Lucas Ferreira (INF 216): a estrela do Ponto Extra cai para o lado
     /// 'lado' e para no chao, a 'margem' da borda (ExtraPointItem::DefinirChao) - as que ja estao no
@@ -313,7 +323,7 @@ private:
     /// a faisca dela e o valeu. Devolve se foi.
     bool ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectile& projetil) override;
     void ProfessorAcertado(const PlayerProjectile& tiro, const CircleColliderComponent& corpo, bool ouviu) override;
-    void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) override;
+    void PontoExtraPego(Player& aluno, bool coube, bool primeiroDoQuadro) override;
     void CortadoPeloFio(const BossProjectile& projetil) override;
     bool CadeadoAcertado(const PlayerProjectile& tiro, std::size_t metade) override;
 
@@ -389,7 +399,7 @@ private:
     std::unique_ptr<RelogioDaFase> mRelogio;
     /// O quadro com o anuncio da fase (PlacarDaFase.h).
     std::unique_ptr<PlacarDaFase> mPlacar;
-    /// No semestre, a grade das seis provas e o caderno, no outro canto (GradeDoSemestre.h).
+    /// No semestre, a grade das provas e o caderno, no outro canto (GradeDoSemestre.h).
     std::unique_ptr<GradeDoSemestre> mGradeDoSemestre;
 
     /// As pendencias, na ordem em que foram deixadas, e de quem e cada uma.

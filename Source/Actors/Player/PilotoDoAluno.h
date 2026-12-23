@@ -16,6 +16,10 @@ public:
     /// a simulacao nao tem piloto, e o manche vale.
     bool Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& andando);
 
+    /// Se o piloto aperta o Botao 2 agora (Simulacao::GastarPontoExtra). So no Modo Semestre, onde o Ponto
+    /// Extra e uma classe de aprendizados e a medida precisa dele: nas batalhas de sempre, nenhum piloto o gasta.
+    [[nodiscard]] bool GastaOPontoExtra(Player& aluno) const;
+
 private:
     /// O piloto que desvia (Simulacao::Desviar): os tiros do chefe que machucam, vistos daqui.
     bool Desviar(Player& aluno, RigidBodyComponent& corpo, bool& andando, float alvoX, float alvoY);

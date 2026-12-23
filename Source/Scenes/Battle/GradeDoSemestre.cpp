@@ -23,7 +23,7 @@ using Desenho = DrawGradeDoSemestreComponent;
 using QuadroDoSemestre::Estado;
 
 namespace {
-    /// "INF 420" cabe na celula neste tamanho (Saira, 42 px em 46).
+    /// A nota ("100.00") cabe na celula neste tamanho.
     constexpr int kTamanhoDaCelula = 13;
     constexpr int kTamanhoDoAprendizado = 14;
     constexpr int kTamanhoDoAviso = 13;
@@ -74,9 +74,9 @@ GradeDoSemestre::GradeDoSemestre(Scene& cena, Font* fonte, const float direita, 
     mDesenho->Definir(grade, porAluno);
     cena.AddActor(std::move(painel));
 
-    // As provas: a nota das feitas, a materia da vez e das que vem.
+    // As provas: a nota das feitas, o numero da materia da vez e das que vem.
     const int n = static_cast<int>(grade.size());
-    const int largura = static_cast<int>(Desenho::LarguraDaCelula(n)) - 4;
+    const int largura = static_cast<int>(Desenho::LarguraDaCelula(n)) - 3;
     for (int k = 0; k < n; ++k) {
         const QuadroDoSemestre::Celula& c = grade[static_cast<size_t>(k)];
         DrawTextComponent* t = CriarTexto(cena, fonte, c.texto, canto + Desenho::MeioDaCelula(k, n), kTamanhoDaCelula,

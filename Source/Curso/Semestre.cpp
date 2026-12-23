@@ -12,7 +12,9 @@
 
 #include "Aprendizados/Cartas.h"
 #include "Aprendizados/Combos.h"
+#include "Aprendizados/Estrelas.h"
 #include "../Motor/JsonDeDados.h"
+#include "../Regras/Ajuste.h"
 #include "../Regras/Variacao.h"
 
 namespace Semestre {
@@ -148,6 +150,7 @@ namespace {
             }
             e.agravante = LerQuantos(j, "agravante", kMaiorAgravante, aEtapa, r.problemas);
             e.fasesExtras = LerQuantos(j, "fasesExtras", kMaximoDeFasesExtras, aEtapa, r.problemas);
+            e.aperto = LerQuantos(j, "aperto", Ajuste::kMaiorAperto, aEtapa, r.problemas);
             r.etapas.push_back(std::move(e));
         }
     }
@@ -231,7 +234,7 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
     std::vector<Prova> provas;
     for (size_t k = 0; k < regras.etapas.size(); ++k) {
         const Etapa& e = regras.etapas[k];
-        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras});
+        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras, e.aperto});
     }
     return provas;
 }
@@ -293,6 +296,7 @@ Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Cadern
     : mProvas(std::move(provas)), mCadernos(std::move(cadernos)) {
     if (mCadernos.empty()) mCadernos.emplace_back();
     mEscolhas.assign(mCadernos.size(), 0);
+    mEstrelas.assign(mCadernos.size(), 0);
 }
 
 const Prova* Andamento::Atual() const {
@@ -354,6 +358,14 @@ void Andamento::Escolher(const Aprendizados::Id id, const std::size_t quem) {
 
 void Andamento::PularEscolha(const std::size_t quem) {
     if (EscolhaPendente(quem)) ++mEscolhas[quem];
+}
+
+void Andamento::GuardarEstrelas(const int quantas, const std::size_t quem) {
+    if (quem < Alunos()) mEstrelas[quem] = std::max(0, quantas);
+}
+
+PontoExtra::Bolso Andamento::BolsoDe(const std::size_t quem) const {
+    return Aprendizados::Estrelas::BolsoDe(mCadernos[quem], mEstrelas[quem]);
 }
 
 }

@@ -1,5 +1,5 @@
 //
-// O Modo Semestre: quem o abre, o plano das seis provas e o andamento.
+// O Modo Semestre: quem o abre, o plano das provas e o andamento.
 //
 
 #pragma once
@@ -13,8 +13,9 @@
 #include "Materias.h"
 #include "../Aluno/Progresso.h"
 #include "../Regras/Dificuldade.h"
+#include "../Regras/PontoExtra.h"
 
-/// Seis materias seguidas, quase um roguelike: a primeira no Normal, para aquecer, e as outras no
+/// Oito materias seguidas, quase um roguelike: a primeira no Normal, para aquecer, e as outras no
 /// Dificil, cada vez mais dificeis, com um aprendizado escolhido depois de cada aprovacao
 /// (Documentacao/requisitos-semestre.md). Aqui mora o que e regra - quem abre o modo, as provas do
 /// semestre e o andamento dele -; quem joga, mostra e grava e o resto do jogo. Nao conhece Game,
@@ -59,12 +60,14 @@ namespace Semestre {
     };
 
     /// Uma etapa do semestre: de que grupo sai a materia, em que nivel ela e jogada, com que
-    /// agravante (0: a prova de sempre) e com quantas fases a mais do professor (0: as de sempre).
+    /// agravante (0: a prova de sempre), com quantas fases a mais do professor (0: as de sempre) e com que
+    /// aperto (0: nenhum; Ajuste::Apertada).
     struct Etapa {
         std::string grupo;
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
         int agravante = 0;
         int fasesExtras = 0;
+        int aperto = 0;
     };
 
     /// Assets/semestre.json lido.
@@ -92,6 +95,7 @@ namespace Semestre {
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
         int agravante = 0;
         int fasesExtras = 0;
+        int aperto = 0;
     };
 
     /// As provas do semestre da semente 'semente', uma por etapa: a materia sorteada do grupo da
@@ -100,14 +104,14 @@ namespace Semestre {
     /// primeiras. A mesma semente da sempre o mesmo semestre. Vazio se as regras tem problema.
     std::vector<Prova> Plano(const Regras& regras, std::uint32_t semente);
 
-    /// A semente da batalha da prova 'etapa' (0 a 5) do semestre 'semente': cada prova com a sua, e
+    /// A semente da batalha da prova 'etapa' (0, 1, 2...) do semestre 'semente': cada prova com a sua, e
     /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta.
     std::uint32_t SementeDaProva(std::uint32_t semente, int etapa);
-    /// A semente do sorteio das cartas da escolha depois da prova 'etapa' (0 a 4) do semestre
+    /// A semente do sorteio das cartas da escolha depois da prova 'etapa' (0, 1, 2...) do semestre
     /// 'semente' (Aprendizados::Cartas, D14): o mesmo semestre, as mesmas cartas. Na dupla, cada aluno
     /// tem o sorteio dele ('quem', 0 ou 1; S11): o do primeiro e o de quem joga sozinho.
     std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa, std::size_t quem = 0);
-    /// As materias que ainda vao dar carta depois da escolha da prova 'etapa' (0 a 4): as das provas
+    /// As materias que ainda vao dar carta depois da escolha da prova 'etapa' (0, 1, 2...): as das provas
     /// seguintes, menos a ultima, que nao deixa escolha. O sorteio olha para elas (Aprendizados::Cartas).
     std::vector<std::string> MateriasAFrente(const std::vector<std::string>& codigos, int etapa);
 
@@ -182,6 +186,14 @@ namespace Semestre {
         /// todos os dela): passa sem nada.
         void PularEscolha(std::size_t quem = 0);
 
+        // ---- O Ponto Extra (Aprendizados/Estrelas.h) ----
+
+        /// As estrelas que sobraram no bolso do aluno 'quem' no fim da prova.
+        void GuardarEstrelas(int quantas, std::size_t quem = 0);
+        /// O bolso com que o aluno 'quem' comeca a proxima prova: o do caderno dele, com as que sobraram para
+        /// quem as guarda.
+        [[nodiscard]] PontoExtra::Bolso BolsoDe(std::size_t quem = 0) const;
+
     private:
         std::vector<Prova> mProvas;
         std::vector<float> mNotas;
@@ -191,5 +203,7 @@ namespace Semestre {
         std::vector<Aprendizados::Caderno> mCadernos;
         /// As escolhas que cada aluno fez ou pulou: uma por prova aprovada.
         std::vector<int> mEscolhas;
+        /// As estrelas que sobraram da ultima prova, por aluno.
+        std::vector<int> mEstrelas;
     };
 }

@@ -145,6 +145,10 @@ namespace Simulacao {
         return mira;
     }
 
+    bool GastarPontoExtra(const int noBolso, const int cabem, const int perto, const int aVista) {
+        return perto >= kAperto || (noBolso >= cabem && aVista >= kValeAPena);
+    }
+
     namespace {
         /// Se ('x', 'y') esta na zona, com 'folga' (px) para fora dela.
         bool Na(const ZonaVista& z, const float x, const float y, const float folga) {

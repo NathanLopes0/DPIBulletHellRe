@@ -146,8 +146,8 @@ public:
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
     void IrParaAProvaDoSemestre();
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
-    /// para a ficha (D11).
-    void RegistrarNotaDoSemestre(float nota);
+    /// para a ficha (D11). 'estrelas': as do Ponto Extra que sobraram no bolso de cada aluno.
+    void RegistrarNotaDoSemestre(float nota, const std::vector<int>& estrelas);
     /// As cartas da escolha pendente do aluno 'quem' (Aprendizados::Cartas): tres sorteadas entre os
     /// aprendizados da materia em que ele acabou de passar, com a semente do semestre e a dele
     /// (Semestre::SementeDaEscolha); nenhuma sem escolha pendente.

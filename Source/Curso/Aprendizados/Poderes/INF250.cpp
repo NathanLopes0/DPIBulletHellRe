@@ -114,4 +114,18 @@ namespace Aprendizados {
         if (Armado(t, ultima)) return {false, 1.0f};
         return ultima < 0.0f ? Enchendo(0.0f, kPrimeiro, t) : Enchendo(ultima + kCorrigindo, ultima + kRecarga, t);
     }
+
+    // ---- O DMA ----
+
+    Vector2 Dma::Transferir(const Vector2 onde, const Vector2 velocidade, const Vector2 aluno, const float dt) {
+        const Vector2 falta = aluno - onde;
+        const float distancia = falta.Length();
+        if (distancia < 1.0f) return Vector2::Zero;
+        const Vector2 quer = falta * (kRapidez / distancia);
+        const Vector2 muda = quer - velocidade;
+        const float quanto = muda.Length();
+        const float cabe = kVira * std::max(0.0f, dt);
+        if (distancia <= kPerto || quanto <= cabe) return quer;
+        return velocidade + muda * (cabe / quanto);
+    }
 }

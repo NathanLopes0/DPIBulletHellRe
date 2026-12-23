@@ -84,5 +84,37 @@ namespace Aprendizados {
         void NoCampo(Quadro& q, const Marca marca, const float x, const float y) {
             if (x > 0.02f && x < 0.98f && y > 0.02f && y < 0.98f) q.pontos.push_back({marca, x, y});
         }
+
+        void Onda(Quadro& q, const float cx, const float cy, const float raio) {
+            if (raio <= 0.0f) return;
+            constexpr int kLados = 28;
+            const auto ponto = [&](const int k) {
+                const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados);
+                return std::pair<float, float>{cx + raio * std::cos(a), cy + raio * kAspecto * std::sin(a)};
+            };
+            const auto dentro = [](const std::pair<float, float>& p) {
+                return p.first >= 0.0f && p.first <= 1.0f && p.second >= 0.0f && p.second <= 1.0f;
+            };
+            for (int k = 0; k < kLados; ++k) {
+                const auto a = ponto(k);
+                const auto b = ponto(k + 1);
+                if (dentro(a) && dentro(b)) Tracar(q, Marca::Estrela, a.first, a.second, b.first, b.second);
+            }
+        }
+
+        void ForaDaOnda(Quadro& q, const std::vector<std::pair<float, float>>& tiros, const float cx, const float cy,
+                        const float raio) {
+            for (const auto& [x, y] : tiros) {
+                if (raio > 0.0f && std::hypot(x - cx, (y - cy) / kAspecto) <= raio) continue;
+                q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+            }
+        }
+
+        const std::vector<std::pair<float, float>>& CampoCheio() {
+            static const std::vector<std::pair<float, float>> kTiros = {
+                {0.12f, 0.34f}, {0.26f, 0.44f}, {0.38f, 0.31f}, {0.62f, 0.38f}, {0.74f, 0.30f}, {0.88f, 0.42f}, {0.18f, 0.58f},
+                {0.34f, 0.56f}, {0.46f, 0.50f}, {0.58f, 0.57f}, {0.70f, 0.52f}, {0.84f, 0.62f}, {0.28f, 0.72f}, {0.68f, 0.74f}};
+            return kTiros;
+        }
     }
 }

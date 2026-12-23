@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <utility>
+#include <vector>
+
 #include "Previa.h"
 
 namespace Aprendizados {
@@ -32,5 +35,11 @@ namespace Aprendizados {
         void Tracejado(Quadro& q, Marca cor, float x0, float y0, float x1, float y1, float traco);
         /// Um ponto da previa so entra se estiver dentro do campo.
         void NoCampo(Quadro& q, Marca marca, float x, float y);
+        /// A onda do Ponto Extra, redonda na tela (kAspecto): abre de (cx, cy), com 'raio' na largura. Zero, nada.
+        void Onda(Quadro& q, float cx, float cy, float raio);
+        /// Os 'tiros' que a onda de (cx, cy) com 'raio' ainda nao apagou.
+        void ForaDaOnda(Quadro& q, const std::vector<std::pair<float, float>>& tiros, float cx, float cy, float raio);
+        /// Um campo cheio de tiros do professor, para as previas do Ponto Extra limparem.
+        const std::vector<std::pair<float, float>>& CampoCheio();
     }
 }

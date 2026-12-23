@@ -285,18 +285,21 @@ void Colisoes::PontosExtras() {
     bool primeiro = true;
     for (Player* jogador : mJogadores) {
         const auto* colisor = ColisorDe(jogador);
-        if (!colisor) continue;
+        // Quem ainda nao tem o Ponto Extra (o Modo Semestre) deixa a estrela para o parceiro.
+        if (!colisor || jogador->CabemNoBolso() <= 0) continue;
 
-        for (ExtraPointItem* item : mPontosExtras) {
+        // Pela posicao, e nao com um iterador: quem ouve pode soltar outra estrela.
+        for (std::size_t i = 0; i < mPontosExtras.size(); ++i) {
+            ExtraPointItem* item = mPontosExtras[i];
             if (item->GetState() != ActorState::Active) continue;
             const auto* colisorDoItem = item->GetComponent<CircleColliderComponent>();
             if (!colisorDoItem || !colisor->Intersect(*colisorDoItem)) continue;
 
-            jogador->GanharPontoExtra();
-            mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Coleta);
-            mRegras.PontoExtraPego(*jogador, primeiro);
-            primeiro = false;
             item->SetState(ActorState::Destroy);
+            const bool coube = jogador->GanharPontoExtra();
+            mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Coleta);
+            mRegras.PontoExtraPego(*jogador, coube, primeiro);
+            primeiro = false;
         }
     }
 }

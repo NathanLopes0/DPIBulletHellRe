@@ -1315,6 +1315,7 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         plano += Materias::Carregadas().CodigoDe(p.materia) + " " + Dificuldade::Chave(p.nivel);
         if (p.agravante > 0) plano += " +" + std::to_string(p.agravante);
         if (p.fasesExtras > 0) plano += " (" + std::to_string(p.fasesExtras) + " a mais)";
+        if (p.aperto > 0) plano += " aperto " + std::to_string(p.aperto);
     }
     SDL_Log("SEMESTRE: semente %u: %s", semente, plano.c_str());
 
@@ -1326,7 +1327,8 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
             const std::string dele = Aprendizados::Chaves(mSemestre->Caderno(quem));
             chaves += (quem > 0 ? ";" : "") + (dele.empty() ? "-" : dele);
         }
-        const std::string aMais = p->fasesExtras > 0 ? " fasesExtras=" + std::to_string(p->fasesExtras) : "";
+        std::string aMais = p->fasesExtras > 0 ? " fasesExtras=" + std::to_string(p->fasesExtras) : "";
+        if (p->aperto > 0) aMais += " aperto=" + std::to_string(p->aperto);
         std::printf("ETAPA %d materia=%s nivel=%s agravante=%d%s aprendizados=%s\n", etapa,
                     codigos[static_cast<size_t>(etapa - 1)].c_str(), Dificuldade::Chave(p->nivel), p->agravante,
                     aMais.c_str(), chaves.c_str());
@@ -1355,10 +1357,11 @@ void Game::IrParaAProvaDoSemestre() {
     RequestSceneChange(Scene::SceneType::Battle);
 }
 
-void Game::RegistrarNotaDoSemestre(const float nota) {
+void Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estrelas) {
     if (!mSemestre) return;
     const int prova = mSemestre->Feitas() + 1;
     mSemestre->Registrar(nota);
+    for (size_t quem = 0; quem < estrelas.size(); ++quem) mSemestre->GuardarEstrelas(estrelas[quem], quem);
     SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
             mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
 

@@ -4,13 +4,19 @@
 
 #include "AprendizadosEmCampo.h"
 
+#include <algorithm>
+
 #include "Battle.h"
 #include "MedidaDoSemestre.h"
 #include "PoderesDoAluno/Campo.h"
 #include "PoderesDoAluno/SinaisEmCampo.h"
 #include "../../Actors/Player/Player.h"
+#include "../../Actors/Teachers/Boss.h"
 #include "../../Curso/Aprendizados/Combos.h"
+#include "../../Curso/Aprendizados/Estrelas.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../Motor/Game.h"
+#include "../../Regras/Variacao.h"
 
 namespace {
     /// O pixel dos tracos dos poderes (px), e quanto da opacidade do traco tem o brilho em volta.
@@ -23,6 +29,11 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
     : mAluno(aluno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)),
       mSinais(std::make_unique<PoderesDoAluno::SinaisEmCampo>()) {
     mCampo->Linhas().DefinirPixels(kPixelDosPoderes, kForcaDoBrilho);
+    if (Aprendizados::Estrelas::Liberadas(caderno)) {
+        // Cada aluno com a folga dele, presa na semente da prova: a mesma luta, as mesmas estrelas.
+        const std::string rotulo = "semestre, estrelas " + std::to_string(aluno.Quem());
+        mCampo->estrelas.emplace(Variacao::Misturar(batalha.GetGame()->SementeDaProvaDoSemestre(), Variacao::Rotulo(rotulo)));
+    }
     std::vector<Aprendizados::Id> ids;
     for (const Aprendizados::Id id : caderno.Itens()) {
         if (auto poder = PoderesDoAluno::Criar(id, *mCampo, caderno)) {
@@ -106,6 +117,8 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
     // So na luta valendo: a batalha nao avisa sem pausa no carregamento nem no fim.
     if (emPausa) return;
     mCampo->Andar(deltaTime);
+    if (mCampo->estrelas) mCampo->estrelas->Andar(deltaTime);
+    SoltarAsEstrelas();
     for (size_t k = 0; k < mPoderes.size(); ++k) {
         const auto& poder = mPoderes[k];
         // O relogio de cada poder anda com o da luta: com combo, mais depressa fora da vez ou mais
@@ -158,7 +171,37 @@ void AprendizadosEmCampo::AoDerrubar(Battle& /*b*/, const Actor* quemAtirou, con
 
 void AprendizadosEmCampo::AoAcertarOProfessor(Battle& /*b*/, const Actor* quemAtirou, const bool ouviu) {
     if (quemAtirou != &mAluno || !ouviu) return;
+    float conta = 1.0f;
     for (size_t k = 0; k < mPoderes.size(); ++k) {
+        conta += mPoderes[k]->AMaisPorAcerto(*mCampo);
         Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoAcertarOProfessor(*mCampo); });
+    }
+    if (mCampo->estrelas && mCampo->estrelas->Contando()) mCampo->ContarAcertos(conta);
+}
+
+void AprendizadosEmCampo::AoPegarPontoExtra(Battle& /*b*/, const Player& aluno, const bool coube) {
+    if (&aluno != &mAluno) return;
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoPegarPontoExtra(*mCampo, coube); });
+    }
+}
+
+void AprendizadosEmCampo::AoUsarPontoExtra(Battle& /*b*/, const Player& aluno) {
+    if (&aluno != &mAluno) return;
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoGastarPontoExtra(*mCampo); });
+    }
+    if (mCampo->estrelas) mCampo->estrelas->Gastou();
+}
+
+void AprendizadosEmCampo::SoltarAsEstrelas() {
+    const float acertos = mCampo->AcertosAContar();
+    if (!mCampo->estrelas) return;
+    for (int resta = mCampo->estrelas->Somar(acertos); resta > 0; --resta) {
+        if (mMedida) mMedida->Estrela("fechou");
+        const bool guardada = std::any_of(mPoderes.begin(), mPoderes.end(),
+                                          [this](const auto& poder) { return poder->GuardarEstrela(*mCampo); });
+        const Boss* professor = guardada ? nullptr : mCampo->ProfessorMaisPerto(mCampo->Centro());
+        if (professor) mCampo->batalha.SoltarPontoExtra(professor->GetPosition());
     }
 }

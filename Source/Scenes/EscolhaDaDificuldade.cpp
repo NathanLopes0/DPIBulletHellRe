@@ -214,7 +214,8 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
         mNumeros.back()->SetColor(kNumeroApagado);
     }
     mNumerosAcesos.assign(mNumeros.size(), false);
-    mTextosDaFaixa.push_back(texto("Seis matérias: a primeira no Normal, as outras no Difícil. Reprovar encerra o semestre.",
+    mTextosDaFaixa.push_back(texto(std::to_string(quantas) + " matérias: a primeira no Normal, as outras no Difícil. "
+                                                             "Reprovar encerra o semestre.",
                                    Vector2(0.0f, kFraseDaFaixaEm), 20, kLarguraDaFaixa - 40));
 
     if (novidade) {

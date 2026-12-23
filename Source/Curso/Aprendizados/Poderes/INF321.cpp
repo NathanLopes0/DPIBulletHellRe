@@ -72,4 +72,8 @@ namespace Aprendizados {
         }
         return rumo * rapidez;
     }
+
+    int LocalStorage::Ler(const int salvas, const int comeca, const int cabem) {
+        return std::min(cabem, comeca + std::max(0, salvas));
+    }
 }

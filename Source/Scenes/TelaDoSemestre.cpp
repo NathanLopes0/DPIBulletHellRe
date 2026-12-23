@@ -24,9 +24,12 @@
 #include "../Regras/Dificuldade.h"
 
 namespace {
-    constexpr int kLarguraDoCartao = 172;
+    /// Oito cartoes lado a lado, com um respiro para o da vez crescer (Destaque::kCresce).
+    constexpr int kLarguraDoCartao = 130;
     constexpr int kAlturaDoCartao = 250;
-    constexpr float kEntreCartoes = 190.0f;   ///< de um meio de cartao ao outro
+    constexpr float kEntreCartoes = 143.0f;   ///< de um meio de cartao ao outro
+    /// A regra do modo - e, no fim, o recorde -, embaixo dos cadernos e da linha das conexoes (da altura).
+    constexpr float kRegraEm = 0.772f;
 
     // As cores da escolha da dificuldade: a da vez no mesmo dourado do cursor de la.
     const SDL_Color kFundo{34, 38, 48, 170};
@@ -86,9 +89,9 @@ void TelaDoSemestre::Load() {
 
     // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
     if (!a->Acabou()) {
-        Texto("Reprovar numa matéria encerra o semestre.", meio, altura * 0.76f, 22, 900)->SetColor(kApagado);
+        Texto("Reprovar numa matéria encerra o semestre.", meio, altura * kRegraEm, 22, 900)->SetColor(kApagado);
     } else {
-        CriarFrasesDoFim(altura * 0.76f);
+        CriarFrasesDoFim(altura * kRegraEm);
     }
 
     mAviso = Texto(" ", meio, altura * 0.815f, 24, 1000);
@@ -109,7 +112,9 @@ void TelaDoSemestre::CriarCadernos() {
         const float meio = largura / 2.0f;
         Texto(QuadroDoSemestre::Caderno(a, 0), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
         const std::string conexoes = QuadroDoSemestre::Conexoes(a, 0);
+        const std::string semEle = QuadroDoSemestre::PontoExtra(a, 0);
         if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.738f, 18, 1100)->SetColor(Color::LightBlue);
+        else if (!semEle.empty()) Texto(semEle, meio, altura * 0.738f, 18, 1100)->SetColor(kApagado);
         return;
     }
     const float metade = largura / 2.0f;
@@ -117,7 +122,9 @@ void TelaDoSemestre::CriarCadernos() {
         const float meio = metade * (static_cast<float>(quem) + 0.5f);
         Texto(QuadroDoSemestre::Caderno(a, quem), meio, altura * 0.695f, 17, 570, 2)->SetColor(CorDoTextoDoAluno(quem));
         const std::string conexoes = QuadroDoSemestre::Conexoes(a, quem);
+        const std::string semEle = QuadroDoSemestre::PontoExtra(a, quem);
         if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.737f, 16, 570)->SetColor(Color::LightBlue);
+        else if (!semEle.empty()) Texto(semEle, meio, altura * 0.737f, 16, 570)->SetColor(kApagado);
     }
 }
 
@@ -165,7 +172,7 @@ void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) 
     }
     naFila(AddActor(std::move(cartao)));
 
-    const int largura = kLarguraDoCartao - 16;
+    const int largura = kLarguraDoCartao - 12;
     auto texto = [&](const std::string& conteudo, const float dy, const int tamanho) {
         DrawTextComponent* t = Texto(conteudo, x, y + dy, tamanho, largura);
         naFila(t->GetOwner());
@@ -186,7 +193,7 @@ void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) 
         apagar(nivel);
     }
 
-    auto* fim = texto(QuadroDoSemestre::FimDoCartao(a, prova), 62.0f, 32);
+    auto* fim = texto(QuadroDoSemestre::FimDoCartao(a, prova), 62.0f, 28);
     switch (estado) {
         case QuadroDoSemestre::Estado::DaVez:     fim->SetColor(Color::Gold); break;
         case QuadroDoSemestre::Estado::Aprovada:  fim->SetColor(kVerde); break;

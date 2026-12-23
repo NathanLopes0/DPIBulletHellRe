@@ -16,8 +16,10 @@
 
 #include <SDL_pixels.h>
 
+#include "../../../Curso/Aprendizados/Andares.h"
 #include "../../../Curso/Aprendizados/Caderno.h"
 #include "../../../Curso/Aprendizados/Conexoes.h"
+#include "../../../Curso/Aprendizados/Estrelas.h"
 #include "../../../Curso/Aprendizados/Ritmo.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/Math.h"
@@ -74,6 +76,25 @@ namespace PoderesDoAluno {
         /// O corpo do professor mais perto de 'onde', se ha algum.
         [[nodiscard]] Boss* ProfessorMaisPerto(Vector2 onde) const;
         void Tocar(const std::string& som, int volume = -1) const;
+
+        // ---- As estrelas do Ponto Extra deste aluno (Aprendizados::Estrelas) ----
+
+        /// A conta da proxima estrela; vazia para quem ainda nao tem a classe Ponto Extra.
+        std::optional<Aprendizados::Estrelas::Conta> estrelas;
+        /// Quanto da proxima ja foi (0 a 1).
+        [[nodiscard]] float DaProximaEstrela() const { return estrelas ? estrelas->Fracao() : 0.0f; }
+        /// Mais 'acertos' na conta. O AprendizadosEmCampo os soma no quadro seguinte, e solta a estrela que fechar.
+        void ContarAcertos(const float acertos) { mAcertosAContar += acertos; }
+        [[nodiscard]] float AcertosAContar() { return std::exchange(mAcertosAContar, 0.0f); }
+        /// A barra na grade do poder que age quando o aluno gasta um Ponto Extra: cheia, ele pode gastar; senao,
+        /// quanto falta da proxima estrela.
+        [[nodiscard]] Aprendizados::Recarga AteGastar() const;
+
+        /// Os andares em cima do aluno: os poderes do Ponto Extra agem todos no mesmo gasto, e cada um reserva
+        /// o lugar do que desenha ali.
+        Aprendizados::Andares andares{38.0f};
+        /// Onde bater o carimbo de um deles: acima dos desenhos, e dos carimbos que ainda se leem.
+        [[nodiscard]] Vector2 LugarDoCarimbo();
 
         /// O snapshot diz onde esta o titulo da janela da VM, e se ela esta restaurando: o mostrador
         /// do overclock nao fica por cima de um nem aparece na outra.
@@ -140,6 +161,7 @@ namespace PoderesDoAluno {
         }
 
     private:
+        float mAcertosAContar = 0.0f;
         std::array<int, static_cast<std::size_t>(Pedido::Quantos)> mPedidos{};
         std::vector<Aviso> mAvisos;
         DrawLinhasComponent* mLinhas = nullptr;
@@ -181,6 +203,18 @@ namespace PoderesDoAluno {
         virtual void AoAcertarOProfessor(Campo& /*campo*/) {}
         /// Uma Duvida do aluno derrubou um projetil do professor, em 'onde'.
         virtual void AoDerrubar(Campo& /*campo*/, Vector2 /*onde*/) {}
+
+        // ---- O Ponto Extra ----
+
+        /// O aluno pegou uma estrela. 'coube': falso com o bolso cheio.
+        virtual void AoPegarPontoExtra(Campo& /*campo*/, bool /*coube*/) {}
+        /// O aluno gastou um Ponto Extra (o Botao 2). O bolso ja tem um a menos, e a onda ainda nao saiu.
+        virtual void AoGastarPontoExtra(Campo& /*campo*/) {}
+        /// Quanto cada acerto do aluno no professor conta a mais para a proxima estrela. Os dos poderes somam.
+        [[nodiscard]] virtual float AMaisPorAcerto(const Campo& /*campo*/) const { return 0.0f; }
+        /// Fechou uma estrela: devolve se este poder a guarda, em vez de ela cair do professor.
+        virtual bool GuardarEstrela(Campo& /*campo*/) { return false; }
+
         /// A barra dele na grade do canto (S8, V6).
         [[nodiscard]] virtual Aprendizados::Recarga Recarga(const Campo& campo) const = 0;
 
@@ -292,11 +326,27 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarTryCatch(Campo& campo);
     std::unique_ptr<Poder> CriarColetorDeLixo(Campo& campo);
     std::unique_ptr<Poder> CriarEscopo(Campo& campo);
+    // Os da classe Ponto Extra (D16), um por materia.
+    std::unique_ptr<Poder> CriarTrigger(Campo& campo);
+    std::unique_ptr<Poder> CriarVetorDinamico(Campo& campo);
+    /// 'transborda': com o overflow, a estrela que nao cabe no bolso tambem serve.
+    std::unique_ptr<Poder> CriarDma(Campo& campo, bool transborda);
+    std::unique_ptr<Poder> CriarBombeamento(Campo& campo);
+    std::unique_ptr<Poder> CriarMochila(Campo& campo);
+    std::unique_ptr<Poder> CriarLocalStorage(Campo& campo);
+    std::unique_ptr<Poder> CriarSobrecarga(Campo& campo);
+    std::unique_ptr<Poder> CriarAcumulador(Campo& campo);
+    std::unique_ptr<Poder> CriarProdutor(Campo& campo);
+    std::unique_ptr<Poder> CriarReforco(Campo& campo);
+    std::unique_ptr<Poder> CriarBootstrap(Campo& campo);
+    std::unique_ptr<Poder> CriarEntregaContinua(Campo& campo);
+    std::unique_ptr<Poder> CriarOvercommit(Campo& campo);
     // Os combos (S12): o caderno inteiro, para contar a classe.
     std::unique_ptr<Poder> CriarCompilacao(Campo& campo, const Aprendizados::Caderno& caderno);
     std::unique_ptr<Poder> CriarCache(Campo& campo);
     std::unique_ptr<Poder> CriarRedundancia(Campo& campo);
     std::unique_ptr<Poder> CriarInterrupcao(Campo& campo);
+    std::unique_ptr<Poder> CriarOverflow(Campo& campo);
 
     /// A conexao 'id' (Aprendizados::Conexoes), valendo na luta: um Poder sem barra na grade, que le
     /// os avisos do Campo e age sobre o que as duas pecas fizeram. 'linha': em que altura o nome dela
@@ -321,6 +371,9 @@ namespace PoderesDoAluno {
     void PontaDeSeta(DrawLinhasComponent& l, Vector2 ponta, Vector2 rumo, float tamanho, SDL_Color cor);
     /// Um disco cheio.
     void Disco(DrawLinhasComponent& l, Vector2 centro, float raio, SDL_Color cor);
+    /// A estrela do Ponto Extra, de quatro pontas, com 'raio' px: 'cheia', com o miolo; senao, so o contorno
+    /// (o lugar dela, no bolso ou no vetor).
+    void Estrela(DrawLinhasComponent& l, Vector2 centro, float raio, SDL_Color cor, bool cheia = true);
     /// O X de quem sumiu: 'meio' px do centro a cada ponta.
     void Xis(DrawLinhasComponent& l, Vector2 centro, float meio, SDL_Color cor);
     /// O clarao de onde um poder agiu: um anel que abre ate 'raio' e uma luz que apaga; 'u' vai de 0 a 1.
@@ -337,4 +390,6 @@ namespace PoderesDoAluno {
     constexpr SDL_Color kVerde{130, 215, 150, 255};
     /// O dourado das conexoes: o do anuncio do nome no comeco da luta, das setas e dos dados delas.
     constexpr SDL_Color kDouradoDaConexao{255, 214, 0, 255};
+    /// O amarelo da estrela do Ponto Extra: o do item que cai do professor.
+    constexpr SDL_Color kAmareloDaEstrela{255, 232, 84, 255};
 }

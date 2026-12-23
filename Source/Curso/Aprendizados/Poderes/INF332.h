@@ -1,12 +1,13 @@
 //
 // As regras puras dos poderes da INF 332: a divisao e conquista, o algoritmo guloso, a analise
-// amortizada, as n-rainhas e a particao. O lado SDL de cada um esta em
+// amortizada, as n-rainhas, a particao e o problema da mochila. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF332.cpp.
 //
 
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <utility>
 #include <vector>
 
@@ -93,5 +94,14 @@ namespace Aprendizados {
         /// O x de um tiro em 'x', 'acima' px acima do pivo em 'pivo', depois de 'dt' s: na faixa e dentro
         /// do corredor, desliza para o seu lado (o do meio, para a esquerda), sem passar da borda.
         float Desliza(float x, float acima, float pivo, float dt);
+    }
+
+    // ---- O problema da mochila (INF 332): gastar o Ponto Extra leva os tiros mais perto ----
+    namespace Mochila {
+        /// Cabem tantos: cada um some e volta como Duvida, no professor.
+        constexpr int kCabem = 12;
+        /// Os que entram, pelos indices em 'tiros': os que mais valem para quem esta em 'aluno' - os mais
+        /// perto -, do mais perto ao mais longe, ate encher.
+        std::vector<std::size_t> Encher(Vector2 aluno, const std::vector<Vector2>& tiros);
     }
 }

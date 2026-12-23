@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 250 (o Ricardo): o pipeline, a predicao de desvio, o
-// overclock, o ECC e o HLT. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa
-// da carta em Previas/INF250.cpp.
+// overclock, o ECC, o HLT e o DMA. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
+// previa da carta em Previas/INF250.cpp.
 //
 
 #pragma once
@@ -113,5 +113,16 @@ namespace Aprendizados {
         constexpr Ritmo kRitmo{10.0f, 18.0f, 1.5f};
         /// A onda do clock aparece este tempo (s) antes de parar.
         constexpr float kAntes = 0.6f;
+    }
+
+    // ---- O DMA (INF 250): a estrela vem sozinha ate o aluno, sem a CPU buscar ----
+    namespace Dma {
+        /// A rapidez da transferencia (px/s), e quanto ela vira por segundo (px/s por s): a estrela sai do pulo
+        /// de quando nasce numa curva. A menos de kPerto px ela vai reto, e nao da voltas em torno dele.
+        constexpr float kRapidez = 600.0f;
+        constexpr float kVira = 2400.0f;
+        constexpr float kPerto = 120.0f;
+        /// A velocidade da estrela em 'onde', que vinha a 'velocidade', depois de 'dt' s indo para 'aluno'.
+        Vector2 Transferir(Vector2 onde, Vector2 velocidade, Vector2 aluno, float dt);
     }
 }

@@ -28,6 +28,8 @@ namespace PoderesDoAluno {
 /// dos poderes da INF 216 (FerreiraPoderes.cpp) - e se desenha com a cara dele (secao 5.1), em tracos
 /// finos, por baixo das Duvidas e dos tiros do professor. Os ritmos andam com o relogio da luta
 /// valendo: na pausa, no carregamento e no fim, nada age.
+/// Com algum da classe Ponto Extra, tambem conta os acertos do aluno e solta as estrelas dele
+/// (Aprendizados::Estrelas): no semestre, o professor nao as solta sozinho (Battle::ProfessorSoltaPontoExtra).
 /// So existe no semestre e com algum aprendizado: fora dele, a luta e a de sempre (P1). Na dupla, um
 /// por aluno, cada um com o caderno e a cor dele (S11).
 class AprendizadosEmCampo : public OuvinteDaBatalha {
@@ -54,6 +56,8 @@ public:
     void AoSerAcertado(Battle& b, const Player& aluno, bool porUmTiro) override;
     void AoAcertarOProfessor(Battle& b, const Actor* quemAtirou, bool ouviu) override;
     void AoDerrubar(Battle& b, const Actor* quemAtirou, const Vector2& onde) override;
+    void AoPegarPontoExtra(Battle& b, const Player& aluno, bool coube) override;
+    void AoUsarPontoExtra(Battle& b, const Player& aluno) override;
 
     /// A ordem de desenho dos efeitos: em cima do fundo do campo, embaixo das Duvidas (50) e dos
     /// tiros do professor (100) - nada esconde o perigo (V4).
@@ -64,6 +68,9 @@ private:
     /// se ele serviu (Poder::Uteis).
     template <typename F>
     void Medindo(const std::string& quem, const PoderesDoAluno::Poder& poder, F&& agir);
+    /// Soma os acertos do quadro na conta das estrelas, e cada uma que fechou cai do professor mais perto -
+    /// ou fica com o poder que a guarda.
+    void SoltarAsEstrelas();
 
     Player& mAluno;
     MedidaDoSemestre* mMedida = nullptr;

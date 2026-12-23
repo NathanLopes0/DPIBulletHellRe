@@ -1,11 +1,12 @@
 //
 // As regras puras dos poderes da INF 340 (o Luizinho): a avaliacao preguicosa, o despacho dinamico, o
-// try/catch, o coletor de lixo e o escopo. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e
-// a previa da carta em Previas/INF340.cpp.
+// try/catch, o coletor de lixo, o escopo e a sobrecarga de operador. O lado SDL de cada um esta em
+// Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF340.cpp.
 //
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <vector>
 
@@ -87,5 +88,15 @@ namespace Aprendizados {
         constexpr float kAltura = 170.0f;
         /// Se 'ponto' esta dentro do bloco do professor em 'centro' (a borda e dentro).
         bool Dentro(Vector2 centro, Vector2 ponto);
+    }
+
+    // ---- A sobrecarga de operador (INF 340): na sobrecarga do Ponto Extra, o tiro ganha outro significado ----
+    namespace Sobrecarga {
+        /// Por kDuracao s depois de gastar, o aluno atira - a sobrecarga de sempre travaria o tiro (o mesmo
+        /// tempo, PontoExtra::kSobrecarga) -, e cada Duvida sai com mais uma de cada lado, a kGraus dela.
+        constexpr float kDuracao = 1.5f;
+        constexpr float kGraus = 14.0f;
+        /// Os rumos das duas a mais de uma Duvida que sai no rumo 'rumo'.
+        std::array<Vector2, 2> Leque(Vector2 rumo);
     }
 }

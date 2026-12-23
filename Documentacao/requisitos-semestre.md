@@ -5,30 +5,33 @@ Escrito em 12/12/2026, antes do código do modo. A branch base é
 volta para ela, e só a base vai para a master, quando o modo estiver de pé.
 
 **Revisto depois do passo 5**: os poderes do semestre são **passivos** e vêm
-**cinco por matéria** (revisto de novo depois do passo 6: eram três). Cada
-matéria aprovada oferece três poderes dela, sorteados entre os cinco, que agem
-sozinhos, de tempos em tempos ou quando algo acontece; três da mesma classe
-fecham um combo (S12). Não há mais especial no Botão 3 (S5). O catálogo é o da
+**seis por matéria** (eram três até o passo 6, e cinco até a classe Ponto Extra,
+4.8). Cada matéria aprovada oferece três poderes dela, sorteados entre os seis, que
+agem sozinhos, de tempos em tempos ou quando algo acontece; três da mesma classe
+fecham um combo (S12). Não há mais especial no Botão 3 (S5), e o Ponto Extra, no
+Botão 2, só vale depois do primeiro poder da classe dele (D16). O catálogo é o da
 seção 5, e a ordem dos passos é a da seção 4.
 
 ## 0. A ideia
 
-Um modo quase *roguelike*: **seis matérias seguidas**, e o aluno sai de cada uma
+Um modo quase *roguelike*: **oito matérias seguidas**, e o aluno sai de cada uma
 mais forte.
 
 - As **três primeiras** são a prova de sempre, sorteadas entre as mais fáceis da
   linha de base: a primeira no Normal, a segunda e a terceira já no Difícil.
-- As **três últimas** sobem rápido: matérias mais difíceis, todas no Difícil.
+- As **cinco últimas** sobem aos poucos: duas médias, duas difíceis e uma optativa,
+  todas no Difícil.
 - Da terceira em diante, por cima da prova de sempre, vêm os extras:
   **agravantes** — mecânicas a mais, ligadas ao tema da matéria, que enchem a
   tela de tiros (muitos, e lentos, como num *touhou*) e apertam o espaço do
   aluno — e **fases extras** do professor.
-- Depois de cada matéria aprovada o aluno **escolhe um aprendizado** entre os
-  três dela: um de tiro, um de defesa e um de campo. Todos são **passivos**:
-  agem sozinhos, de X em X segundos, a cada tantas Dúvidas ou quando algo
-  acontece, sem botão nenhum. O jogo dele ganha um conceito da matéria, como se a
-  tivesse aprendido. Ele chega às três últimas com três poderes e continua
-  juntando.
+- Depois de cada matéria aprovada o aluno **escolhe um aprendizado** entre três
+  dela, sorteados. Todos são **passivos**: agem sozinhos, de X em X segundos, a cada
+  tantas Dúvidas ou quando algo acontece, sem botão nenhum. O jogo dele ganha um
+  conceito da matéria, como se a tivesse aprendido. Ele chega às cinco últimas com
+  três poderes e continua juntando.
+- Ele **começa sem o Ponto Extra**: nem a estrela no bolso, nem as que o professor
+  solta. O primeiro poder da classe Ponto Extra, de qualquer matéria, o libera (D16).
 - O aluno tem de se sentir cada vez mais poderoso, e o desafio tem de
   acompanhar.
 - O modo só abre para quem passou na matéria secreta (INF 216) pelo menos uma
@@ -44,7 +47,7 @@ verdade.
 | # | Princípio |
 |---|---|
 | P1 | **O jogo de sempre não muda.** Fora do semestre tudo é byte a byte o de antes: a linha de base não muda com nada deste modo. |
-| P2 | **Todo poder é passivo e muda o jeito de jogar.** Ele age sozinho: de X em X segundos, a cada tantas Dúvidas, ou quando algo acontece (um acerto, um raspão). O aluno não aperta nada para usá-lo, e o Botão 3 continua livre. Ele se vê, e muda onde vale a pena ficar: embaixo do professor, longe dos tiros, no caminho do retorno. |
+| P2 | **Todo poder é passivo e muda o jeito de jogar.** Ele age sozinho: de X em X segundos, a cada tantas Dúvidas, ou quando algo acontece (um acerto, um raspão). O aluno não aperta nada para usá-lo, e o Botão 3 continua livre. A exceção é a classe Ponto Extra (D16), que abre o Botão 2 de sempre: gastar é do aluno, e o que cada poder dela faz com o gasto é sozinho. Ele se vê, e muda onde vale a pena ficar: embaixo do professor, longe dos tiros, no caminho do retorno. |
 | P3 | **Todo poder é do curso**: traz um conceito da matéria de onde vem, no nome, na regra e no desenho. O efeito pode ser um dos de sempre (Dúvidas a mais, um escudo), desde que o conceito diga como: os agentes atiram sozinhos, os *guardrails* barram. |
 | P4 | **O desafio acompanha, e isso se mede**: a curva do semestre sai de pilotos que escolhem aprendizados (S10), como a do resto do jogo sai da linha de base. |
 | P5 | **Reaproveitar antes de criar**: o motor dos poderes do aluno da INF 216, os poderes dos orientadores do TCC como base de ideia (a pilha, o `HLT`, o rodízio, os agentes viram passivos), o impulso, a prévia animada da escolha do orientador (seção 3). |
@@ -60,20 +63,22 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | # | Questão | Decisão |
 |---|---|---|
 | D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60. **Proposta**: para a dupla abrir, basta um dos dois |
-| D2 | Quantas matérias | **Seis**: três de aquecimento e três que sobem rápido |
+| D2 | Quantas matérias | **Oito** (eram seis; D17): três de aquecimento e cinco que sobem aos poucos |
 | D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil; só a terceira tem extras (D4). Para serem sempre as mesmas, basta deixar três no grupo |
-| D4 | As três últimas, e os extras | **Decidido** (22/12/2026): uma de cada grupo — médias, difíceis e as optativas —, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 2, 2 e 3) e fases extras (1, 1, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
+| D4 | As cinco últimas, e os extras | **Decidido** (22/12/2026, e repartido em oito provas pela D17): duas médias, duas difíceis e uma optativa, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 1, 2, 2, 3 e 3) e fases extras (1, 1, 1, 2, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
 | D5 | Reprovar | **Proposta**: reprovar uma matéria encerra o semestre. A repescagem de cada prova (a fase final, entre 40 e 60) continua sendo a segunda chance |
 | D6 | A nota de cada matéria | **Proposta**: começa em 40, como sempre. A alternativa — a nota passar de uma prova para a outra, como vida — fica para depois da medição |
 | D7 | O resultado do semestre | **Proposta**: quantas foram aprovadas e o CR (a média das notas tiradas, a reprovada inclusive) |
-| D8 | Quando se ganha poder | **Decidido**: um aprendizado por matéria aprovada, escolhido entre **três cartas da matéria** que acabou de ser aprovada, sorteadas entre os cinco poderes dela (D14, seção 5.2). São cinco escolhas no semestre inteiro, e a última prova não dá escolha |
+| D8 | Quando se ganha poder | **Decidido**: um aprendizado por matéria aprovada, escolhido entre **três cartas da matéria** que acabou de ser aprovada, sorteadas entre os seis poderes dela (D14, seção 5.2). São sete escolhas no semestre inteiro, e a última prova não dá escolha |
 | D9 | Repetir um aprendizado | **Não acontece**: cada matéria cai uma vez no semestre, e as cartas são só dela. Por isso **não há níveis**: cada poder vem inteiro na primeira vez |
 | D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
-| D14 | Quantos poderes por matéria | **Decidido**: **cinco** por matéria, e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os cinco são um de cada classe — tiro, defesa, campo e movimento — e um quinto de qualquer uma |
-| D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro combos e os números fecharam no passo 9 (S12) |
+| D14 | Quantos poderes por matéria | **Decidido**: **seis** por matéria (cinco até a D16), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os seis são um de cada classe — tiro, defesa, campo, movimento e Ponto Extra — e mais um de qualquer das quatro primeiras |
+| D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), e o quinto, o do Ponto Extra, veio com a D16 |
+| D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8) |
+| D17 | Oito provas | **Decidido** (23/12/2026): oito matérias, e não seis, para caber mais de uma *build*. **Proposta**: três fáceis, duas médias, duas difíceis e uma optativa, com os extras da D4 subindo aos poucos e um **aperto** nas quatro últimas (1, 2, 2 e 3): cada grau põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota, porque quem chega lá tem até sete aprendizados (4.8, 7.9) |
 
 ## 3. Os sistemas
 
@@ -81,13 +86,13 @@ Cada sistema diz o que já existe e onde ele entra.
 
 ### S1. As regras do semestre — *feito na base*
 
-O que é puro e decide o resto: quem abre o modo (D1), o plano das seis provas e
+O que é puro e decide o resto: quem abre o modo (D1), o plano das oito provas e
 o andamento (D5, D7).
 
 - `Source/Curso/Semestre.h`: `Liberado`, `LerRegras`, `Plano` e `Andamento`.
   Não conhece Game nem SDL.
 - `Assets/semestre.json`: os grupos de matérias (da mais fácil para a mais
-  difícil) e as seis etapas (grupo, nível, agravante).
+  difícil) e as oito etapas (grupo, nível, agravante, fases extras e aperto).
 - O plano sai de uma semente (`Variacao::Sorteio`), como cada luta: a mesma
   semente, o mesmo semestre — para a simulação e para um ranking de "semestre da
   semana", se um dia ele existir.
@@ -102,7 +107,7 @@ o andamento (D5, D7).
   "Como você vai encarar o semestre?", e o semestre é uma terceira resposta, com
   a curva dele (D3, D4); a seleção de fases é uma grade de matérias, com os
   quatro botões ocupados.
-- **Os efeitos da entrada** (22/12/2026, issue #14): a faixa mostra as seis
+- **Os efeitos da entrada** (22/12/2026, issue #14): a faixa mostra as oito
   provas em miniatura, que acendem uma a uma até o capelo de quem conclui, cada
   uma maior e mais vermelha que a anterior, com um reflexo que a atravessa
   (`DrawTrilhaDoSemestreComponent`). A escolha em foco — os cartões Normal e
@@ -127,7 +132,7 @@ o andamento (D5, D7).
 - **O dia em que ele abre** (23/12/2026): a luta que abre o modo volta para a
   escolha da dificuldade, e não para a seleção de fases — com qualquer botão, ou
   sozinha depois de 6 s com a nota na tela (`Resultado::kEsperaDaRevelacao`) —, e
-  a tela mostra o modo aparecendo: escurece, as seis provas caem uma a uma, cada
+  a tela mostra o modo aparecendo: escurece, as oito provas caem uma a uma, cada
   uma com uma nota mais alta, o capelo cai por último e abre a faixa como uma
   janela, com o título **NOVO MODO LIBERADO!**, e ela desce para o lugar já com o
   cursor. Os tempos são puros (`Interface/SemestreAparece.h`), e quem põe em cena é
@@ -138,9 +143,11 @@ o andamento (D5, D7).
 - **O caminho**: o `Game` guarda o `Andamento` e o nível de antes
   (`ComecarSemestre`, `IrParaAProvaDoSemestre`, `RegistrarNotaDoSemestre`,
   `SairDoSemestre`). A tela do semestre (`TelaDoSemestre`, com os textos em
-  `Interface/QuadroDoSemestre.h`) mostra as seis provas em cartões — a da vez em
+  `Interface/QuadroDoSemestre.h`) mostra as oito provas em cartões — a da vez em
   dourado, as aprovadas em verde com a nota, a reprovada em vermelho, e a palavra
-  embaixo, para quem não separa as cores — e o Botão 1 leva à próxima. A batalha
+  embaixo, para quem não separa as cores — e o Botão 1 leva à próxima. Até o primeiro
+  poder da classe Ponto Extra, uma linha diz que ele está trancado, e o que o abre
+  (D16). A batalha
   da prova usa o nível da etapa, sem orientador e sem o ajuste das reprovações,
   com uma semente por prova (`Semestre::SementeDaProva`); o painel do fim dela só
   tem **Continuar**, que volta à tela do semestre — depois de uma aprovada,
@@ -177,7 +184,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   não no `Player`: ele é do semestre, e a batalha o recebe pronto.
 
   Cada assunto mora no seu arquivo (era um `Aprendizados.cpp` só até o passo 10):
-  `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo`, `Impulso` e `Sinais` (V10)
+  `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo`, `Impulso`, `Sinais` (V10),
+  `Estrelas` (o Ponto Extra, 4.8) e `Andares` (o lugar dos desenhos em cima do aluno)
   na raiz; em `Poderes/`, as regras de cada matéria (`INF213.h`…) e as dos combos
   em campo;
   em `Previas/`, a prévia da carta (`Previa.h`, a única parte que a escolha vê),
@@ -217,7 +225,9 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 - Os ganchos de que o catálogo (seção 5) precisa: o tiro que sai e o que voa; o
   foco (segurar, soltar, dois toques); o raspão; o acerto que viria (para
   desfazê-lo, ou para segurar o tiro antes); o tiro derrubado; o professor
-  mudando de direção; e o Ponto Extra.
+  mudando de direção; e o Ponto Extra — a estrela pega (`Poder::AoPegarPontoExtra`),
+  a gasta (`AoGastarPontoExtra`), quanto vale cada acerto na conta da próxima
+  (`AMaisPorAcerto`) e a que fica guardada em vez de cair (`GuardarEstrela`).
 - O que já existe e ajuda: o impulso (`Player::Impulsionar`, no *overclock*), o
   rastro (`Player::LigarRastro`), o guiar dos agentes (`Poder::Guiar`, na árvore
   de busca) e o raspão (`Raspao.h`, no plantão de dúvidas).
@@ -226,17 +236,18 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 
 - A tela (`EscolhaDoAprendizado`), depois do resultado de cada prova aprovada,
   menos a última: três cartas no molde das do orientador, cada uma com o tipo
-  (tiro, defesa, campo; o *overclock* é movimento), o nome, a matéria e o
+  (tiro, movimento, defesa, campo ou Ponto Extra), o nome, a matéria e o
   professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
   poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
   passo, o que ele faz e, em azul claro, a conta dele (`Descricao::conta`: de
   quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Os
-  aprendizados agem sozinhos, sem botão: a carta diz quando." O manche escolhe e o
-  Botão 1 aprende.
+  aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2." O manche
+  escolhe e o Botão 1 aprende.
 - As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
   sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
   ainda não tem, e na ordem do catálogo — os de tiro, o de movimento, os de
-  defesa e os de campo. Duas saem por peso (S13) e a terceira é a vaga livre. O
+  defesa, os de campo e o do Ponto Extra. Duas saem por peso (S13) e a terceira é a
+  vaga livre. O
   sorteio é o do jogo (`Variacao::Sorteio`, o mesmo em qualquer máquina), com a
   semente do semestre e a prova (`Semestre::SementeDaEscolha`): o mesmo
   semestre, com as mesmas escolhas, dá as mesmas cartas. Com três ou menos,
@@ -244,8 +255,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
 - A tela tem movimento, e os tempos dele são contas puras e testadas
   (`Destaque`). As cartas chegam de costas, uma atrás da outra, e viram: o verso
   mostra o símbolo da classe (`SimboloDaClasse`: a seta do tiro, as divisas do
-  movimento, o escudo da defesa e o alvo do campo), que fica depois ao lado da
-  etiqueta. A do cursor sobe e ganha a mira na cor da classe, e as outras escurecem.
+  movimento, o escudo da defesa, o alvo do campo e a estrela do Ponto Extra), que fica
+  depois ao lado da etiqueta. A do cursor sobe e ganha a mira na cor da classe, e as outras escurecem.
   A que fecha um combo ou uma conexão tem faíscas em volta antes de ser
   escolhida.
 - Escolher é um momento: a carta escolhida clareia e ganha o carimbo
@@ -268,6 +279,11 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   (`+ COMBO: compilação`, em dourado). Escolhida, ela ganha o carimbo `COMBO!`,
   e a linha de baixo diz os dois: "Você aprendeu *pipeline* e fechou o combo:
   compilação."
+- **Desde a classe Ponto Extra** (4.8): a carta que o libera leva a etiqueta amarela
+  `LIBERA O PONTO EXTRA`, e, com o cursor nela, a linha de baixo diz o que ele é: "suas
+  Dúvidas fazem o professor soltar estrelas, e o Botão 2 gasta uma para limpar a tela"
+  — em dupla, "para proteger seu parceiro". Escolhida, o carimbo é `PONTO EXTRA!`, com o
+  momento maior do combo.
 
 ### S5. O especial do Botão 3 — *descartado*
 
@@ -281,9 +297,9 @@ rejeita).
 
 ### S6. O catálogo dos aprendizados
 
-O conteúdo de S3: **cinco poderes passivos por matéria** (D14) — um de cada
-classe, tiro, defesa, campo e movimento, e um quinto de qualquer uma — para as
-treze matérias que podem dar escolha (seção 5.2).
+O conteúdo de S3: **seis poderes passivos por matéria** (D14) — um de cada
+classe, tiro, defesa, campo, movimento e Ponto Extra, e mais um de qualquer das
+quatro primeiras — para as treze matérias que podem dar escolha (seção 5.2).
 Cada um entra com o teste do que é puro, a prévia da carta, a recarga na grade
 do canto (S8) e a medição de S10. Entram em levas, matéria por matéria
 (seção 4).
@@ -309,7 +325,7 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
   As regras puras ficam em `Curso/Agravantes/`, e o lado SDL em
   `Scenes/Battle/Agravantes/`; o seletor do CI conta as duas pastas como do
   semestre.
-- **Os níveis**: 1 na etapa 3, 2 nas etapas 4 e 5, e 3 na etapa 6 (D4). Cada
+- **Os níveis**: 1 nas etapas 3 e 4, 2 nas etapas 5 e 6, e 3 nas etapas 7 e 8 (D4). Cada
   agravante diz o que cresce de um nível para o outro: mais tiros, mais rápidos e
   mais vezes.
 - **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425), o *deadlock* (INF 310), a paginação (INF 451), a convolução (INF 429), o laço infinito (INF 110), o vazamento de memória (INF 340), a mutação (INF 491) e o *scope creep* (INF 221), no passo 13; a recursão (INF 332), a fita (INF 331), o *pop-up* (INF 321) e o barramento (INF 250), na nova sequência: os treze da 5.4.
@@ -361,7 +377,7 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 
 ### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
-- A grade das seis provas (onde o aluno está), num canto.
+- A grade das oito provas (onde o aluno está), num canto.
 - Os aprendizados, e quando cada um vai agir de novo (a recarga, V6).
 
 Como ficou (`GradeDoSemestre`, o desenho em `DrawGradeDoSemestreComponent`, o
@@ -372,19 +388,21 @@ testados):
   na mesma camada dele: atrás dos tiros, do professor e do aluno (V4). Onde uma
   fase desenha no alto (a tabela das consultas, o professor passando), ela fica
   por cima, como fica por cima do placar.
-- **A linha das provas**: seis células nas cores dos cartões da tela do
+- **A linha das provas**: oito células nas cores dos cartões da tela do
   semestre — a nota das feitas em verde, a da vez com a moldura dourada e o
-  código da matéria, as que vêm apagadas. As do Difícil têm uma orelha vermelha
+  número da matéria ("420"), as que vêm apagadas. As do Difícil têm uma orelha vermelha
   no canto, na cor do selo da barra: a forma diz também, e não só a cor (V8).
 - **Embaixo, os aprendizados**, na ordem em que foram aprendidos, de três em
-  três por linha (com o quarto, o painel cresce uma linha; cinco é o máximo,
-  antes da sexta prova): a **recarga** de cada um, na cor do aluno (V2, V6), e o
+  três por linha (o painel cresce uma linha a cada três; na última prova são sete, e
+  até dois combos): a **recarga** de cada um, na cor do aluno (V2, V6), e o
   nome curto (`Descricao::curto`: "árvore", "overclock", "agentes"). Esperando,
   a barra enche até ele agir de novo; agindo, ela fica cheia da cor do aluno, e
   o branco por cima esvazia até o fim da vez (`Aprendizados::Recarga`, que cada
   poder dá a cada quadro). A árvore, que age sempre, fica acesa; os *guardrails*
-  que caem antes da hora voltam a encher dali. É o que sobrou do "especial
-  carregando", que saiu com S5. Sem nenhum aprendizado, o que a prova vale:
+  que caem antes da hora voltam a encher dali. Nos da classe Ponto Extra, a barra
+  cheia diz que há o que gastar; senão, quanto falta da próxima estrela. É o que
+  sobrou do "especial carregando", que saiu com S5. Sem nenhum aprendizado, o que a
+  prova vale:
   "Cada prova aprovada vale um aprendizado."
 - **Em dupla** (S11), os dois cadernos, um embaixo do outro, cada um na cor do
   aluno dele, com um risco entre eles.
@@ -417,8 +435,8 @@ testados):
   `semestre.json` diz qual é a sequência (`"sequencia"`), a marca guarda a dela
   (sem número, a primeira), e a primeira marca da mais nova toma o lugar da de
   antes, com qualquer nota. O ranking só mostra a mais nova que alguém já jogou.
-  As menções já ganhas ficam. Está na 3 desde a revisão do equilíbrio (7.8): com as
-  zonas e os poderes novos, as notas de antes não se comparam.
+  As menções já ganhas ficam. Está na 4 desde as oito provas (D17): um semestre de seis
+  não se compara com um de oito.
 - **O ranking de semestres**: o Botão 3 na tela do fim abre a `TelaDeRanking`
   em duas listas, *Sozinho* e *Em dupla* (`PedidoDeRanking::semestre`;
   `Ranking::DeSemestres` e `DuplasNosSemestres`), começando pela de quem jogou:
@@ -429,7 +447,7 @@ testados):
   um cartaz de cada lista na atração
   (`Atracao::CriarSemestres`), entre as listas do curso e o mural.
 - **O `tentativas.csv`** (`Pesquisa/Tentativas.h`, formato 7): as colunas
-  `semestre` (a semente), `etapa` (1 a 6) e `aprendizados` (o caderno ao começar
+  `semestre` (a semente), `etapa` (1 a 8) e `aprendizados` (o caderno ao começar
   a prova; em dupla, cada linha traz o do aluno dela), vazias nas provas do
   curso. A prova do semestre tem `vez` 0 e fica
   fora do resumo, para a análise não misturar as provas do semestre com as do
@@ -453,13 +471,16 @@ testados):
   semestre: são as cartas que a tela mostraria. Com o sorteio e o rodízio, a
   linha de base exercita classes diferentes de semente para semente. Como os
   poderes são passivos, ele não faz nada de diferente por causa deles: é o
-  piloto de sempre (`segue`, atirando). Ele não
+  piloto de sempre (`segue`, atirando). A exceção é o Ponto Extra, que ele gasta
+  desde a classe nova (`Simulacao::GastarPontoExtra`, só no semestre): com quatro
+  tiros a 140 px ou menos, ou com o bolso cheio e seis à vista; em dupla, quando o
+  aperto é do parceiro. Ele não
   escolhe bem: escolhe sempre do mesmo jeito, e é isso que deixa a medida
   comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
-  seis etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
-  piloto, uma luta por combo (S12, desde o passo 9) e quatro em dupla (S11,
-  desde o passo 15) — 30 lutas —, comparadas quadro a quadro com as gravadas em
+  oito etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
+  piloto, uma luta por combo e uma com dois (S12, desde o passo 9) e quatro em dupla
+  (S11, desde o passo 15) — 40 lutas —, comparadas quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
@@ -475,8 +496,9 @@ testados):
 - **Desde o passo 9**: um segundo piloto, o que monta *build*
   (`Semestre::CartaDoMontador`; `--aprendizados montador` dá o caderno dele e
   escolhe assim nas telas): fica com a carta da classe que o caderno mais tem
-  — no empate, a primeira —, para medir os combos (S12). Em 1000 semestres, ele
-  fecha combo em 107, e o do rodízio em 10.
+  — no empate, a primeira —, para medir os combos (S12). O que cada um fecha está na
+  S13. Ele nunca abre o Ponto Extra: a carta da classe vem por último na mão, e no
+  empate ele fica com a primeira.
 
 ### S11. A dupla — *feito no passo 15*
 
@@ -516,17 +538,17 @@ as notas e o CR são da dupla; o caderno, as conexões e os combos, de cada um**
 
 Pedido depois do passo 6: o poder continua sendo da matéria, mas montar a
 *build* tem de valer a pena. Cada poder é de uma **classe** — tiro, defesa,
-campo ou movimento, a etiqueta da carta —, e juntar **três da mesma classe** dá
-o **combo** dela (D15).
+campo, movimento ou Ponto Extra, a etiqueta da carta —, e juntar **três da mesma
+classe** dá o **combo** dela (D15).
 
 - **Como se ganha**: na escolha que completa a terceira da classe, o combo vem
   junto, sem carta (`Aprendizados::Combos::Aprender`): o carimbo `COMBO!` cai no
   campo da carta, e o combo entra no caderno logo depois dela, com a recarga na
   grade do canto (S8) e "(combo)" na lista do caderno. Ele não conta como
   escolha, cada classe fecha um só, e ele não é de matéria nenhuma: nunca sai em
-  carta. Com cinco escolhas no semestre, cabe um combo (três de uma classe e
-  dois de outra), e o mais cedo que ele chega é depois da terceira prova — a
-  tempo das três do Difícil.
+  carta. Com sete escolhas no semestre, cabem dois combos (três de uma classe,
+  três de outra e uma de sobra), e o mais cedo que um chega é depois da terceira
+  prova — a tempo das cinco últimas.
 - **Na escolha**, a etiqueta da classe diz quantos o aluno já tem (`TIRO 2/3`), e
   a carta que fecha um combo diz qual vem junto (`+ COMBO: compilação`), como
   na seção S4.
@@ -577,6 +599,10 @@ o **combo** dela (D15).
     para por 1 s (`Boss::Congelar`; com o `HLT`, vale o mais longo dos dois), e
     os poderes de campo agem juntos, com a vez 50% mais longa (`naVez` 1,5). O
     professor parado fica entre colchetes.
+  - **Ponto Extra → *overflow*** (4.8): cada acerto conta por três na próxima estrela —
+    o professor solta o triplo —, e a que não cabe no bolso transborda: em vez de se
+    perder, estoura numa onda curta (260 px) em volta do aluno. O registrador de oito
+    *bits* embaixo do professor conta até estourar.
 - **O que mudou depois da primeira medida** (seção 7.5): o *cache* saltava
   antes do acerto — armado, com um tiro a menos de 70 px vindo para o aluno —, e
   piorou a prova nas duas amostras; o tiro que vinha nem sempre acertava, e o
@@ -584,25 +610,27 @@ o **combo** dela (D15).
   quando o tiro acerta. A compilação era do tamanho de uma Dúvida e mirava onde
   o professor estava: lenta assim, errava, e mal mexeu na nota. Ficou grande,
   mira no encontro e elimina o código morto.
-- **O piloto que monta *build*** (S10), antes da nova sequência e do sorteio com
-  pesos (S13 tem os números de hoje): em 1000 semestres, ele fecha combo em
+- **O piloto que monta *build*** (S10), antes da nova sequência, do sorteio com
+  pesos e das oito provas (S13 tem os números de hoje): em 1000 semestres, ele fecha combo em
   107 (64 compilações, 22 redundâncias e 21 *caches*), e o do rodízio em 10. A
   interrupção ele nunca fecha: começa pela primeira carta, e ela quase nunca é a
   de campo. Os planos deixam fechar cada classe — três matérias com um poder
   dela entre as cinco primeiras provas (`Combos::Possiveis`) — em 173 dos 1000
   (tiro, campo e movimento) e 316 (defesa).
-- **Medir** (S10): a linha de base do semestre ganhou uma luta por combo — a
-  `c166_e4`, a `c126_e4` e a `c296_e4`, do piloto que monta *build*, e a
-  `c7_e4`, a interrupção, com o caderno montado à mão —, e a conta de P4 com e
-  sem cada combo está na seção 7.5. A do *cache* era a `c193_e4`: com o sorteio
-  com pesos (S13), a semente 193 passou a fechar a redundância.
+- **Medir** (S10): a linha de base do semestre tem uma luta por combo — a `c6_e4`
+  (compilação), a `c22_e4` (*cache*), a `c5_e4` (redundância) e a `c306_e4`
+  (interrupção), do piloto que monta *build*, e a `c7_e4`, o *overflow*, com o caderno
+  montado à mão — e a `c26_e8`, em que ele chega à última prova com dois. As sementes
+  mudam quando o sorteio muda; a conta de P4 com e sem cada um dos quatro primeiros
+  está na seção 7.5.
 
 ### S13. As conexões — *primeira entrega do Buildcraft; doze desde a revisão do equilíbrio (7.8)*
 
 Pedido em 13/12/2026, pelo documento de design do *Buildcraft* (fora do
 repositório): além do combo de classe, uma segunda forma de combinar, a
 **conexão** — dois aprendizados certos, de classes diferentes, que juntos mudam
-o jeito de um agir. Os quatro combos (S12) não mudam.
+o jeito de um agir. Os combos (S12) não mudam. A classe Ponto Extra não tem conexão
+nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
 
 - **As regras**: a conexão vem sozinha quando o caderno tem as duas peças, sem
   carta e sem gastar escolha, e não entra no caderno: sai dele
@@ -648,22 +676,24 @@ o jeito de um agir. Os quatro combos (S12) não mudam.
   classe dela; mais 6 se ela fecha uma conexão agora; mais 2 se o par dela, numa
   conexão, é de uma matéria que ainda vai dar carta neste semestre
   (`Semestre::MateriasAFrente`). A terceira é a **vaga livre**: qualquer das que
-  sobraram, com a mesma chance. A carta que fecha sai em quase nove de cada dez
-  mãos, e nunca é garantida. Com a lista de duas e o sorteio de antes, quem
-  procurasse conexão a fechava em 13% dos semestres.
-- **As contas do sorteio**, em 5000 semestres (o caderno depois das cinco
-  escolhas):
+  sobraram, com a mesma chance. A carta que fecha sai em três de cada quatro mãos (com
+  cinco poderes por matéria, eram quase nove de cada dez), e nunca é garantida.
+- **As contas do sorteio**, em 5000 semestres de oito provas (o caderno depois das sete
+  escolhas; com seis provas e cinco poderes por matéria, quem procurava conexão a fechava
+  em 71%, e duas em 15%):
 
-  | Quem escolhe | Fecha combo | Fecha conexão | Fecha duas |
-  |---|---|---|---|
-  | ao acaso | 46% | 12% | 0% |
-  | o rodízio do piloto | 35% | 12% | 1% |
-  | a classe que mais tem (o montador) | 99% | 9% | 0% |
-  | sempre a mesma classe | 86% | 7% | 0% |
-  | quem procura conexão | 43% | 71% | 15% |
+  | Quem escolhe | Fecha combo | Fecha dois | Fecha conexão | Fecha duas | Abre o Ponto Extra |
+  |---|---|---|---|---|---|
+  | ao acaso | 73% | 9% | 15% | 1% | 68% |
+  | o rodízio do piloto | 70% | 6% | 22% | 1% | 68% |
+  | a classe que mais tem (o montador) | 100% | 16% | 17% | 1% | 0% |
+  | sempre a mesma das quatro classes de antes | 100% | 15% a 36% | 14% a 25% | até 2% | 0% |
+  | sempre o Ponto Extra | 99% | 34% | 4% | 0% | 99%, em média na 2ª escolha |
+  | quem procura conexão | 99% | 25% | 78% | 29% | 0% |
 
-  Combo e conexão puxam para lados diferentes: a conexão pede duas classes, e o
-  combo, três cartas da mesma.
+  Quem fica com toda carta da classe Ponto Extra que aparece junta 3,6 das sete, e fecha
+  o *overflow* em 78% dos semestres. Quem nunca a pega joga as oito provas sem o Ponto
+  Extra: é uma escolha.
 - **Na tela**: a carta que fecha conexão tem a etiqueta ciano
   `ATIVA CONEXÃO: nome` no pé; com o cursor nela, a linha de baixo explica o
   efeito (e, na que fecha combo, `FECHA O COMBO nome:` e o que ele faz) **antes**
@@ -696,6 +726,7 @@ o jeito de um agir. Os quatro combos (S12) não mudam.
 | 13 | `feat/semestre-agravantes` | S7, uma matéria por vez | sim |
 | 14 | `feat/semestre-placar` | S9 | sim |
 | 15 | `feat/semestre-dupla` | S11, a dupla (feito) | sim |
+| 16 | `feat/semestre-ponto-extra` | a classe Ponto Extra, com um poder em cada matéria e o combo dela (D16), e o semestre de oito provas (D17) (feito; 4.8) | sim |
 
 O passo 6 começa pela INF 420 porque é o exemplo que pediu a revisão (os agentes
 e os *guardrails*); as fáceis vêm logo depois porque todo semestre passa por
@@ -905,6 +936,61 @@ bem, pede mais, nem quanto valem o índice, a PCA e os outros de movimento na m�
 
 **O que falta medir**: a dupla, com dois cadernos no mesmo campo.
 
+### 4.8 A classe Ponto Extra e as oito provas
+
+Pedida pelo Nathan em 23/12/2026: o semestre não começa mais com o Ponto Extra, uma classe
+de poderes o libera e o modifica, com uma *build* em que o professor solta muito mais
+estrelas, e as provas passam de seis para oito, para caber mais *build*. Fora do semestre
+nada muda.
+
+- **Quem libera** (D16): sem poder nenhum da classe, o bolso fica fechado, o professor não
+  solta estrela, e o Botão 2 não faz nada. O primeiro que o aluno aprende, em qualquer
+  matéria, abre tudo; a carta avisa antes ("LIBERA O PONTO EXTRA"). Cada matéria que dá
+  carta tem um da classe, treze ao todo (5.2), e ele disputa a mão como qualquer outro
+  (S13). Quem nunca o pega joga as oito provas sem o Ponto Extra.
+- **De quem é a estrela**: com a classe, cada aluno conta os próprios acertos
+  (`Aprendizados::Estrelas::Conta`), com a regra de sempre — uma a cada 80, oito para mais
+  ou para menos —, e as que ele fecha caem do professor. Em dupla, só um dos dois pode ter
+  a classe; o outro não pega nem gasta nenhuma.
+- **Um gasto não paga o seguinte.** Enquanto dura a sobrecarga do gasto (1,5 s), os acertos
+  no professor não contam para a próxima estrela. Fora do semestre isso é de graça, porque
+  o aluno nem atira; aqui, a mochila e a sobrecarga de operador acertam justamente nesse
+  tempo. E o que o reforço e o *bootstrap* devolvem, juntos, é pouco mais de meia estrela por
+  gasto. A primeira versão não tinha nenhum dos dois freios, e se pagava sozinha (7.9).
+- **O *overflow*** (S12), o quinto combo: o professor solta o triplo, e a estrela que não cabe
+  estoura. Quanto ele solta é uma constante (`Overflow::kVezes`).
+- **Os andares** (`Andares`): os poderes da classe agem todos no mesmo gasto. Cada desenho em
+  cima do aluno reserva o andar dele, e os carimbos sobem por cima de todos, um por linha.
+- **As oito provas** (D17): três fáceis, duas médias, duas difíceis e uma optativa. A cada uma, a
+  prova piora em alguma coisa: o grupo, o agravante, as fases extras ou o aperto.
+- **O aperto** (`"aperto"` no `semestre.json`, `Ajuste::Apertada`): o contrário do ajuste automático de
+  dificuldade, pelos mesmos dois fatores. Da quinta prova em diante, cada grau põe 5% na rapidez dos
+  tiros do professor e 15% no que um acerto tira da nota; são 1, 2, 2 e 3 graus. Sem ele,
+  duas cartas a mais deixavam a nota de quem tem uma *build* parada em 92 da quarta à sétima prova
+  (7.9).
+- **O piloto** gasta o Ponto Extra desde esta leva (S10), só no semestre. Ele não vai buscar as
+  estrelas: pega as que passam por ele.
+
+No que é do jogo de sempre entraram: o bolso como dado (`PontoExtra::Bolso`, com o padrão de
+sempre), o alcance da onda (a de sempre é a de tela toda) e os avisos de estrela pega e gasta. A
+linha de base tradicional seguiu idêntica nas 84 batalhas.
+
+**A linha de base do semestre foi regravada** em 23/12/2026, com a autorização do Nathan, e foi de
+30 para 40 lutas: entraram as provas 7 e 8, a luta do *overflow*, uma com dois combos e as duplas
+das provas 6 e 8. Das 25 que já existiam, as três primeiras provas sem poderes, nas duas sementes,
+saíram idênticas, quadro a quadro. As outras 19 mudaram por três razões: o sexto poder de cada
+matéria, que dá outras cartas ao caderno do piloto; as matérias, que da quarta prova em diante
+quase sempre são outras; e a dificuldade delas (o agravante menor na quarta, e o aperto da quinta
+à oitava). Com o sorteio novo, os quatro combos de antes têm outras sementes, e a `c7_e4` passou a
+ser a do *overflow*. O `segue`, que não desvia, sozinho zera da quinta prova em diante, com e sem
+poderes.
+
+**O recorde de semestre recomeça**: o `semestre.json` foi à sequência 4 (S9).
+
+**O que espera o Nathan**: jogar com a classe. O piloto não busca estrela, e quem busca gasta
+mais que ele; se a *build* de Ponto Extra ficar forte ou fraca demais na mão, o primeiro botão é o
+`Overflow::kVezes`.
+
 ## 5. O catálogo
 
 O molde é o da prova 7 da INF 216: o aluno escolhe entre cartas, e o poder fica
@@ -925,7 +1011,7 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 | # | Regra |
 |---|---|
 | V1 | **A forma é o conceito.** O efeito desenha a ideia da matéria (o galho da árvore, a onda do clock, o `λ`, o olho do *observer*, a fita da máquina de Turing), e não um brilho genérico ou um tiro de outra cor. |
-| V2 | **O que é do aluno tem a cor do aluno.** O miolo e o contorno de tudo o que um poder põe em campo são da cor do aluno (`Hud::CorDoAluno`: azul o primeiro, laranja o segundo), com branco e um acento próprio do poder. O vermelho fica com o perigo (o contorno do derrubável, o anel do dano) e o dourado com o Ponto Extra. |
+| V2 | **O que é do aluno tem a cor do aluno.** O miolo e o contorno de tudo o que um poder põe em campo são da cor do aluno (`Hud::CorDoAluno`: azul o primeiro, laranja o segundo), com branco e um acento próprio do poder. O vermelho fica com o perigo (o contorno do derrubável, o anel do dano) e o dourado com o Ponto Extra: nos poderes da classe dele, a estrela é dourada, e o resto, da cor do aluno. |
 | V3 | **O contorno vermelho não muda de sentido.** Ele continua dizendo só o que o tiro do aluno derruba. O poder que apaga outros tiros apaga com o efeito dele, à vista, como a onda do Ponto Extra, e nunca pondo contorno. |
 | V4 | **Nada esconde o perigo.** Os efeitos ficam embaixo dos tiros do professor, transparentes nas áreas e finos nos traços; o aluno e o ponto de acerto dele ficam sempre por cima. |
 | V5 | **O momento tem carimbo.** Quando um poder age (o retorno pego, o *snapshot* restaurado, o tiro barrado), sai um carimbo curto na língua do conceito (`return 3`, `restaurado`, `bloqueado`), que pula e some em menos de um segundo. Um por poder de cada vez. |
@@ -936,37 +1022,38 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 | V10 | **Todo poder avisa do mesmo jeito.** Quando um age, sai do aluno uma onda com a forma da classe dele: a seta do tiro, as divisas do movimento, o escudo da defesa, os anéis do campo. Quando ele termina de recarregar, a mesma forma fecha no aluno. O combo e a conexão soltam três, maiores; a da conexão é dourada e reveza as formas das duas peças. O que age sem parar aparece só na primeira vez, até descansar 3 s. A Dúvida que um poder solta ou desvia leva um rastro curto e um anel; a do gatilho segue sem nada. O aluno que um poder deixa mais rápido solta riscos para trás enquanto anda. As regras são de `Aprendizados::Sinais`, e o desenho, de `SinaisEmCampo`: poder novo já nasce com isso, sem código próprio. |
 | V11 | **Onde o poder agiu, um clarão.** O tiro que some, o par que se choca, a saída e a chegada de um salto: um anel que abre e uma luz que apaga em meio segundo (`Clarao`, no `Campo`), por baixo dos tiros (V4). O traço que se lê no meio da luta é grosso (`Grossa`, `Tracejado`, `PontaDeSeta`, `Xis`). O que fica na borda do campo é desenhado dentro da moldura (`Campo::DentroDaMoldura`), que cobre o fim dele. |
 
-### 5.2 Os cinco poderes de cada matéria
+### 5.2 Os seis poderes de cada matéria
 
-As treze matérias das cinco primeiras etapas — as fáceis, as médias e as
-difíceis — têm cinco poderes cada (D14), um de cada classe e um quinto de
-qualquer uma: **tiro** (o ataque), **defesa** (o aluno e o que chega nele),
-**campo** (os tiros do professor, ou o próprio professor) e **movimento** (como
-o aluno anda). A escolha mostra três deles, sorteados. Os três primeiros de cada
+As treze matérias das sete primeiras etapas — as fáceis, as médias e as
+difíceis — têm seis poderes cada (D14, D16): um de cada classe e mais um, de
+qualquer uma das quatro primeiras. As classes são **tiro** (o ataque), **defesa**
+(o aluno e o que chega nele), **campo** (os tiros do professor, ou o próprio
+professor), **movimento** (como o aluno anda) e **Ponto Extra** (as estrelas: quem
+as solta, quantas cabem e o que gastar faz; 4.8). A escolha mostra três deles, sorteados. Os três primeiros de cada
 uma foram desenhados na revisão do passo 6; o movimento e o quinto (—) são
 desenhados na leva de cada matéria, e os da INF 420 (passo 7) e das duas levas
 das fáceis — INF 220, INF 213 e INF 250 (passo 8); INF 331, INF 332 e INF 321
 (passo 10) — já estão aqui. A INF 250 já
 tinha o movimento (o *overclock*), e a defesa dela saiu na leva (o ECC). As optativas (INF 429 e
-INF 491) só caem na sexta etapa, que não dá escolha, e ficam sem poderes; se
+INF 491) só caem na oitava etapa, que não dá escolha, e ficam sem poderes; se
 `semestre.json` as puser antes, a escolha delas é pulada até elas ganharem os
 seus (o detector e o PCR estão na reserva, seção 5.3).
 
-| Matéria | Tiro | Defesa | Campo | Movimento | O quinto |
-|---|---|---|---|---|---|
-| INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | índice | `LIMIT` (campo) |
-| INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | fila circular | *heap* (defesa) |
-| INF 250 · Ricardo · Organização de Computadores | *pipeline* | ECC | `HLT` | *overclock* | predição de desvio (tiro) |
-| INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | fecho de Kleene | estado morto (campo) |
-| INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | análise amortizada | algoritmo guloso (tiro) |
-| INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | `transition` | `Promise` (tiro) |
-| INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | despacho dinâmico | escopo (campo) |
-| INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | `goto` | ponteiro (tiro) |
-| INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | balanceamento de carga | RPC (tiro) |
-| INF 420 · Júlio · Inteligência Artificial | agentes | *guardrails* | alucinação | gradiente descendente | retropropagação (tiro) |
-| INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias | PCA | histograma (campo) |
-| INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban | *sprint* | bala de prata (tiro) |
-| INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin | troca de contexto | `kill -9` (defesa) |
+| Matéria | Tiro | Defesa | Campo | Movimento | O quinto | Ponto Extra |
+|---|---|---|---|---|---|---|
+| INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | índice | `LIMIT` (campo) | `TRIGGER` |
+| INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | fila circular | *heap* (defesa) | vetor dinâmico |
+| INF 250 · Ricardo · Organização de Computadores | *pipeline* | ECC | `HLT` | *overclock* | predição de desvio (tiro) | DMA |
+| INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | fecho de Kleene | estado morto (campo) | lema do bombeamento |
+| INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | análise amortizada | algoritmo guloso (tiro) | problema da mochila |
+| INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | `transition` | `Promise` (tiro) | `localStorage` |
+| INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | despacho dinâmico | escopo (campo) | sobrecarga de operador |
+| INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | `goto` | ponteiro (tiro) | acumulador |
+| INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | balanceamento de carga | RPC (tiro) | produtor-consumidor |
+| INF 420 · Júlio · Inteligência Artificial | agentes | *guardrails* | alucinação | gradiente descendente | retropropagação (tiro) | aprendizado por reforço |
+| INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias | PCA | histograma (campo) | *bootstrap* |
+| INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban | *sprint* | bala de prata (tiro) | entrega contínua |
+| INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin | troca de contexto | `kill -9` (defesa) | *overcommit* |
 
 Onze vêm do catálogo de antes (o `return`, a árvore, o *overclock*, o
 `SELECT`, a avaliação preguiçosa, o não-determinismo, o CSS, o `fork()`, a
@@ -980,7 +1067,9 @@ de Kleene, o estado morto, a análise amortizada, a `transition`, a `Promise` e
 o guloso, que vem da reserva) e seis no passo 11 (o despacho dinâmico, o
 escopo, o `goto`, o balanceamento de carga, o RPC e o ponteiro, que vem da
 reserva) e seis no passo 12 (a PCA, a troca de contexto e, da reserva, o
-histograma, a *sprint*, a bala de prata e o `kill -9`).
+histograma, a *sprint*, a bala de prata e o `kill -9`). Os treze da classe Ponto
+Extra vieram juntos, no passo 16; só o `TRIGGER` tinha o nome na reserva, com outra
+regra.
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
@@ -1024,6 +1113,11 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   andar 1,5 vez mais rápido descendo; medido, o bônus deixou as lutas do
   piloto quase iguais ou piores (seção 7.3), e o escorregão age sozinho, como
   os outros passivos.
+- **aprendizado por reforço** (Ponto Extra; passo 16). *Joga*: gastar é a ação, e o
+  campo naquela hora, a recompensa: cada dois tiros do professor em campo contam como
+  um acerto para a próxima estrela, até 20 — um quarto dela. Gastar com a tela vazia
+  não rende nada. *Se vê*: um medidor ao lado do aluno, que enche até a recompensa; o
+  laço que sai do aluno e volta para ele; o carimbo `r = +14`.
 
 #### INF 220 · Thiago · Banco de Dados (feito no passo 8)
 
@@ -1067,6 +1161,11 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   *Se vê*: a placa `LIMIT 16` embaixo do professor enquanto vale, com uma casa por
   vaga; um anel em cada tiro que espera, aceso nos três que vão sair; e o carimbo
   dela em cima do aluno no começo.
+- **`TRIGGER`** (Ponto Extra; passo 16). *Joga*: `AFTER INSERT ON bolso`: a estrela que
+  entra no bolso dispara o gatilho, uma onda curta que apaga os tiros a até 200 px do
+  aluno. Buscar a estrela no meio dos tiros passa a compensar. *Se vê*: em cima do aluno,
+  uma linha de três casas entra na tabela pela direita, com a estrela; a onda; o carimbo
+  `AFTER INSERT`.
 
 #### INF 213 · Salles · Estruturas de Dados (feito nos passos 3 e 8)
 
@@ -1109,6 +1208,10 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   a árvore da *heap* desenhada nos próprios tiros — um nó em volta de cada um,
   ligado ao pai, e a raiz, a próxima a sair, em branco —; cada um que sai some
   numa faísca, com o carimbo `extractMin()`.
+- **vetor dinâmico** (Ponto Extra; passo 16). *Joga*: a prova começa com duas estrelas, e
+  cabem seis. O vetor nasce com as três casas de sempre; quando chega a quarta estrela,
+  `realloc()`: ele dobra, e não encolhe mais na prova. *Se vê*: as casas em cima do aluno,
+  com uma estrela em cada ocupada; no `realloc()`, o vetor novo, com o dobro delas.
 
 #### INF 250 · Ricardo · Organização de Computadores (feito nos passos 3 e 8)
 
@@ -1161,6 +1264,10 @@ também as que os outros poderes soltam — a resposta do `SELECT`, a a mais do
 que eles mesmos soltam, para a conta de um não alimentar a dele. Juntos, eles
 não disparam: o `SELECT` solta no máximo uma a cada nove Dúvidas, e o *pipeline*
 uma a cada duas.
+- **DMA** (Ponto Extra; passo 16). *Joga*: ninguém busca a estrela: ela sai do pulo de
+  quando nasce, faz a curva e vem até o aluno, a 600 px/s. Vêm só as que cabem no bolso;
+  com o *overflow* (S12), todas, porque a que não cabe também serve. *Se vê*: um tracejado
+  da estrela até o aluno — o barramento —, com o rótulo `DMA`.
 
 #### INF 331 · Vladimir · Linguagens Formais e Autômatos (feito no passo 10)
 
@@ -1212,6 +1319,10 @@ uma a cada duas.
   estados em cima do aluno, um aceso por letra; no estado morto, um círculo em
   volta do professor, com a volta em si mesmo em cima e o rótulo `morto`; um `×`
   por um instante onde cada tiro não nasceu; o carimbo `estado morto`.
+- **lema do bombeamento** (Ponto Extra; passo 16). *Joga*: cada gasto se repete. Depois da
+  onda de sempre saem mais duas, curtas (300 px), uma a cada 1 s, de onde o aluno estiver.
+  *Se vê*: a palavra em cima do aluno, com o meio bombeado a cada onda: `uvwxy`,
+  `uvvwxxy`, `uvvvwxxxy`.
 
 #### INF 332 · Arroyo · Projeto e Análise de Algoritmos (feito no passo 10)
 
@@ -1265,6 +1376,10 @@ uma a cada duas.
   vira. *Se vê*: o tracejado de cada
   gulosa até o alvo da vez, um círculo no derrubável escolhido e `min` no alvo
   da mais nova.
+- **problema da mochila** (Ponto Extra; passo 16). *Joga*: gastar enche a mochila com os
+  doze tiros mais perto do aluno, e cada um volta dali mesmo como Dúvida, no professor.
+  *Se vê*: cada tiro vai para a casa dele numa mochila de quatro por três, à esquerda do
+  aluno; o carimbo diz quantos couberam (`12/12`).
 
 #### INF 321 · Lucas · Programação Web (feito no passo 10)
 
@@ -1317,6 +1432,10 @@ uma a cada duas.
   (`Campo::Prender`): o guloso não a vira, a divisão espera e o CSS não a gira;
   a que o CSS já gira conta, mas não promete. *Se vê*: o anel de espera, um arco que gira e fecha até resolver, e `pending` na
   mais nova; o carimbo `.then()` quando ela resolve, no máximo um a cada 2 s.
+- **`localStorage`** (Ponto Extra; passo 16). *Joga*: as estrelas que sobram no bolso no fim
+  de uma prova ficam guardadas, e a próxima começa com elas e mais a de sempre. Vale já
+  para as que sobraram da prova em que ele foi aprendido. *Se vê*: no começo da prova, por
+  2,5 s, a gaveta em cima do aluno, com `estrelas: 3`, e o carimbo `getItem()`.
 
 #### INF 340 · Luizinho · Linguagens de Programação (feito no passo 11)
 
@@ -1357,6 +1476,11 @@ uma a cada duas.
   Na interrupção (S12), o bloco dura 50% mais. *Se vê*: as chaves `{` e `}` dos
   dois lados do professor e o retângulo do bloco, pontilhado; um `~` por um
   instante onde cada tiro morreu (o destrutor); o carimbo `}` no fim.
+- **sobrecarga de operador** (Ponto Extra; passo 16). *Joga*: gastar um Ponto Extra trava o
+  tiro do aluno por 1,5 s, que é a sobrecarga dele. Com este poder, ela não trava nada: o
+  tiro ganha outro significado, e nesse tempo cada Dúvida do gatilho sai com mais uma de
+  cada lado, a 14°. *Se vê*: o `<<` em pé em cima do aluno enquanto dura; o carimbo
+  `operator<<`.
 
 #### INF 110 · André · Programação 1 (feito no passo 11)
 
@@ -1406,6 +1530,10 @@ uma a cada duas.
   Quem quer limpar o campo derruba um, e os ponteiros seguem a lista. Na compilação
   (S12), a próxima já é um ponteiro. *Se vê*: o rótulo `*p` ou `*p++` em cima dela, e
   uma seta tracejada até o alvo enquanto ela voa.
+- **acumulador** (Ponto Extra; passo 16). *Joga*: cada Ponto Extra gasto na prova vale mais
+  que o anterior: doze acertos o primeiro, como sempre, catorze o segundo, e assim até
+  vinte e quatro. *Se vê*: as parcelas em barras em cima do aluno, uma por gasto, cada uma
+  mais alta que a de antes, e o carimbo `soma += 14`.
 
 #### INF 310 · Vitor · Programação Concorrente e Distribuída (feito no passo 11)
 
@@ -1456,6 +1584,12 @@ uma a cada duas.
   aluno e o professor. Na compilação (S12), a próxima já é remota. *Se vê*: onde
   ela some, `rpc()`; onde aparece, `200 OK`; e um tracejado entre os dois
   lugares — a rede — que some em meio segundo.
+- **produtor-consumidor** (Ponto Extra; passo 16). *Joga*: o professor produz as estrelas, e
+  o aluno as consome. Com o bolso vazio, a produção dobra: cada acerto conta por dois. Com
+  ele cheio, a estrela pronta espera a vaga — uma só — em vez de cair e se perder, e cai
+  quando o aluno gasta. *Se vê*: a vaga ao lado do professor, com a esteira que leva a ela —
+  mais depressa com o bolso vazio — e a próxima enchendo embaixo; os carimbos `wait()`,
+  quando a estrela para nela, e `signal()`, quando é solta.
 
 #### INF 425 · Daniel · Ciência de Dados (feito no passo 12)
 
@@ -1500,6 +1634,10 @@ uma a cada duas.
   espera. *Se vê*: as barras no pé do campo, a mais alta acesa com o rótulo
   `max`, e os lados da coluna tracejados; com o aluno dentro, ela enche de baixo
   para cima; no corte, a coluna riscada e o carimbo `max`.
+- ***bootstrap*** (Ponto Extra; passo 16). *Joga*: a amostragem é com reposição: o primeiro
+  Ponto Extra gasto na prova volta para o bolso, e depois um a cada quatro. *Se vê*: a urna
+  em cima do aluno, uma bolinha por gasto, e uma estrela no lugar da que vai voltar; quando
+  volta, ela faz um arco até o bolso, com o carimbo `com reposição`.
 
 #### INF 221 · Maria Lúcia · Engenharia de Software (feito no passo 12)
 
@@ -1538,6 +1676,11 @@ uma a cada duas.
   só e acertam como cinco. Levar um tiro tira metade da carga. Na compilação (S12),
   ela sai na hora, sem gastar a carga. *Se vê*: a bala, maior, num anel prateado; o
   carimbo `no silver bullet?` quando ela sai.
+- **entrega contínua** (Ponto Extra; passo 16). *Joga*: a cada 20 s sem levar tiro, uma
+  estrela é entregue ao lado do aluno, a 90 px, do lado de dentro do campo. Levar um tiro
+  quebra o *build*, e o *pipeline* recomeça. *Se vê*: as três etapas em cima do aluno —
+  `build`, `test`, `deploy` —, que acendem uma depois da outra; os carimbos `entregue!` e
+  `build quebrou`.
 
 #### INF 451 · Goulart · Sistemas Operacionais (feito no passo 12)
 
@@ -1576,6 +1719,10 @@ uma a cada duas.
   o mais perto, a cada 5 s, viesse ou não. A redundância (S12) enche metade da
   espera. *Se vê*: o sinal que sai do aluno, a mira que fecha no tiro, um `X` onde ele
   sumiu e o carimbo `kill -9`; armado, a barra dele fica acesa na grade.
+- ***overcommit*** (Ponto Extra; passo 16). *Joga*: o sistema promete mais memória do que tem:
+  com o bolso vazio, o aluno ainda gasta um, fiado, e a próxima estrela paga a dívida.
+  *Se vê*: devendo, uma estrela vermelha no lugar do bolso, com `−1`; os carimbos
+  `overcommit`, ao gastar fiado, e `pago`.
 
 ### 5.3 Na reserva
 
@@ -1625,7 +1772,7 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 ### 5.5 As fases extras
 
 As fases que o professor ganha da terceira prova em diante (D4), uma para cada
-matéria das provas 3 e 4 e duas para as das provas 5 e 6. Cada uma é um conceito
+matéria das provas 3 a 5 e duas para as das provas 6 a 8. Cada uma é um conceito
 da matéria que as fases de sempre não têm, dura os 20 s de toda fase e é mais
 difícil que a terceira; a segunda, mais que a primeira. Estão escritas em
 `fases-semestre.json`, quase todas só com os ataques, as regras e os projéteis que
@@ -2387,3 +2534,76 @@ O que se pretendia, e o que deu:
   quanto ela vale na mão de uma pessoa, a simulação não diz.
 - **A dupla não foi medida**: dois cadernos no mesmo campo só passaram pelas quatro lutas da
   linha de base.
+
+### 7.9 A classe Ponto Extra e as oito provas
+
+Medida em 23/12/2026, como a 7.8 — cada prova sozinha (`--etapa K`), com o `esquiva`, que
+agora também gasta o Ponto Extra —, mas com cadernos de verdade: o que teria, naquela prova,
+quem fica sempre com a carta da mesma classe que aparece na mão, com os combos que isso
+fecha. Sementes 1 a 16 na oitava prova, e 1 a 8 nas outras. Os poderes que agem no gasto do
+Ponto Extra entram na linha `MEDIDA` com `estrelas=`: quantas a conta fechou, e quantas o
+aluno pegou, gastou e guardou.
+
+**A primeira versão da *build* de Ponto Extra se pagava sozinha.** Na oitava prova, ainda sem o
+aperto:
+
+| Versão | Nota | Tempo sob pressão | Gastos por minuto |
+|---|---|---|---|
+| a primeira | 94,4 ± 2,4 | 48% | 8,3 |
+| com os freios | 92,7 ± 2,8 | 53% | 6,8 |
+| com os freios, e o *overflow* em dobro | 89,0 ± 2,2 | 60% | 5,3 |
+
+- **O laço**: com DMA, mochila, sobrecarga de operador, reforço, *bootstrap* e o *overflow*, um
+  gasto pagava o seguinte. Na semente 14 foram 39 gastos em 120 s, com o aluno sob pressão em 9%
+  do tempo.
+- **Os freios**: os acertos durante a sobrecarga do gasto não contam para a próxima estrela
+  (4.8); o reforço paga um acerto a cada dois tiros em campo, até 20 (era um a um, até 32); o
+  *bootstrap* devolve um gasto a cada quatro (era a cada três).
+
+**Cada poder da classe sozinho**, na oitava prova sem o aperto, contra ninguém nas mesmas 16
+sementes. Cada um já traz o Ponto Extra junto; o erro é de uns 6 pontos:
+
+| Poder | Nota a mais | | Poder | Nota a mais |
+|---|---|---|---|---|
+| DMA | +17,6 | | reforço | +5,3 |
+| sobrecarga de operador | +17,1 | | bombeamento | +5,2 |
+| vetor dinâmico | +15,0 | | acumulador | +4,9 |
+| *bootstrap* | +15,0 | | `TRIGGER` | +4,6 |
+| *overcommit* | +15,0 | | `localStorage` | +4,2 |
+| produtor-consumidor | +12,5 | | entrega contínua | +3,1 |
+| problema da mochila | +12,2 | | | |
+
+- **Os três do meio são iguais para o piloto**: cada um lhe dá um gasto a mais, na mesma hora.
+- **O piloto gasta duas ou três por luta**: ele não vai atrás das estrelas, e só pega as que
+  passam por ele — com o DMA, todas. Quem vai buscá-las tira mais dos que dependem disso (o
+  `TRIGGER`, o reforço, o acumulador).
+
+**Oito provas pediam um aperto.** A nota e os acertos sofridos, antes e depois dele (na quarta
+não há; na quinta é 1; na sexta e na sétima, 2; na oitava, 3):
+
+| *Build* | Prova 4 | Prova 5 | Prova 6 | Prova 7 | Prova 8 |
+|---|---|---|---|---|---|
+| sem poderes | 87,4 · 13,4 | 85,6 · 10,4 → 88,5 · 10,5 | 72,5 · 16,6 → 63,9 · 13,8 | 77,0 · 13,8 → 58,8 · 12,8 | 40,6 · 19,7 → 2,1 · 10,8 |
+| Ponto Extra | 93,0 · 8,9 | 94,3 · 8,6 → 95,3 · 7,4 | 88,4 · 9,5 → 91,8 · 6,4 | 92,1 · 6,6 → 89,1 · 7,9 | 92,7 · 11,2 → 87,2 · 12,7 |
+| defesa | 93,1 · 9,9 | 93,0 · 5,4 → 90,9 · 5,9 | 95,2 · 6,8 → 89,9 · 7,4 | 92,1 · 4,9 → 91,4 · 4,2 | 90,4 · 5,2 → 82,1 · 6,7 |
+| tiro | 93,2 · 12,4 | 90,6 · 11,5 → 90,2 · 9,8 | 89,8 · 10,2 → 89,0 · 10,8 | 89,5 · 9,6 → 86,9 · 10,1 | 84,4 · 15,6 → 76,4 · 14,9 |
+| campo | — | 92,0 · 8,6 | 84,9 · 8,9 | 91,5 · 7,1 | 91,4 · 10,5 → 81,2 · 12,2 |
+| movimento | — | — | — | — | 85,4 · 13,4 → 79,1 · 14,1 |
+| quem procura conexão | — | — | — | 89,3 · 7,2 | 87,1 · 11,8 → 78,5 · 13,3 |
+| o rodízio do piloto | — | — | — | 83,9 · 6,1 | 79,3 · 11,2 |
+
+Nas provas 5 a 7, a coluna do Ponto Extra de antes é a do *overflow* em dobro. Onde há um número
+só, é o de depois.
+
+- **Sem o aperto, a *build* crescia junto com a prova**: 93 na quarta e 92 na sétima, que a de
+  defesa passava sem levar tiro em duas das oito sementes. Com ele, a oitava volta para perto de
+  onde a revisão do equilíbrio tinha posto a última prova (de 67 a 84), com as mesmas marcas de
+  tensão: sob pressão em mais de metade do tempo, e uma só luta em 112 sem levar tiro.
+- **A de Ponto Extra é a mais forte da última prova, por uns 5 pontos.** Com o *overflow* em dobro
+  ela cai a 74,1 ± 6,4, abaixo de todas, e reprova em duas das dezesseis sementes; em triplo, passa
+  em todas.
+- **Quem chega ao fim sem *build* nenhuma não passa**: sem poderes, a oitava reprova nas dezesseis.
+  O rodízio do piloto, que pega de tudo um pouco, passa em quinze.
+
+**Não foi medido**: a dupla com a classe em um dos dois só, e o que muda para quem vai buscar as
+estrelas.

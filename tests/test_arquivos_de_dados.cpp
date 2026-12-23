@@ -207,33 +207,42 @@ TEST_CASE("Dados: Assets/como-jogar.json nao tem problema nenhum") {
     }
 }
 
-TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre tem as seis provas") {
+TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre tem as oito provas") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     CHECK_MESSAGE(r.problemas.empty(), "problemas em semestre.json:" << Juntar(r.problemas));
-    REQUIRE(r.etapas.size() == 6);
-    CHECK(r.sequencia >= 2);   // a primeira e a de antes: o recorde dela nao se compara com o desta
+    REQUIRE(r.etapas.size() == 8);
+    CHECK(r.sequencia >= 4);   // as de antes tinham seis provas: o recorde delas nao se compara com o desta
     for (std::uint32_t semente = 0; semente < 100; ++semente) {
         CAPTURE(semente);
         const auto plano = Semestre::Plano(r, semente);
-        REQUIRE(plano.size() == 6);
+        REQUIRE(plano.size() == 8);
         // So a primeira e no Normal; da segunda em diante, no Dificil (requisitos-semestre.md, D3)...
         CHECK(plano[0].nivel == Dificuldade::Nivel::Normal);
         for (std::size_t k = 1; k < plano.size(); ++k) {
             CAPTURE(k);
             CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
         }
-        // ...e os projeteis e as fases a mais, da terceira em diante (D4).
-        constexpr std::array<int, 6> kAgravantes{0, 0, 1, 2, 2, 3};
-        constexpr std::array<int, 6> kFasesExtras{0, 0, 1, 1, 2, 2};
+        // ...os projeteis e as fases a mais, da terceira em diante (D4), e o aperto, da quinta (D17).
+        constexpr std::array<int, 8> kAgravantes{0, 0, 1, 1, 2, 2, 3, 3};
+        constexpr std::array<int, 8> kFasesExtras{0, 0, 1, 1, 1, 2, 2, 2};
+        constexpr std::array<int, 8> kApertos{0, 0, 0, 0, 1, 2, 2, 3};
         for (std::size_t k = 0; k < plano.size(); ++k) {
             CAPTURE(k);
             CHECK(plano[k].agravante == kAgravantes[k]);
             CHECK(plano[k].fasesExtras == kFasesExtras[k]);
+            CHECK(plano[k].aperto == kApertos[k]);
             // Toda prova com agravante cai numa materia que tem o dela.
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);
             if (plano[k].agravante > 0) CHECK(Agravantes::DaMateria(codigo).has_value());
+            // Toda escolha tem um poder que libera o Ponto Extra (D16): sao sete chances.
+            const std::vector<Aprendizados::Id> daMateria = Aprendizados::DaMateria(codigo);
+            if (k + 1 < plano.size()) {
+                CHECK(std::any_of(daMateria.begin(), daMateria.end(), [](const Aprendizados::Id id) {
+                    return Aprendizados::Da(id).tipo == Aprendizados::Tipo::PontoExtra;
+                }));
+            }
         }
     }
 }

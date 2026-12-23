@@ -331,5 +331,44 @@ namespace Aprendizados {
                                  : "pop(): no professor, o último primeiro";
             return q;
         }
+
+        Quadro PreviaDoVetorDinamico(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.82f;
+            constexpr float kChega = 1.2f;
+            constexpr float kNova = 2.3f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const int estrelas = t < kChega ? 3 : t < kNova ? 4 : 5;
+            const int casas = VetorDinamico::Casas(VetorDinamico::kCapacidade, estrelas);
+            constexpr float kLado = 0.075f;
+            constexpr float kFundo = 0.56f;
+            const auto vetor = [&](const Marca cor, const int quantas, const float y) {
+                const float x0 = kX - 0.5f * kLado * static_cast<float>(quantas);
+                for (int k = 0; k < quantas; ++k) {
+                    const float x = x0 + kLado * static_cast<float>(k);
+                    Retangulo(q, cor, x, y, x + kLado, y + kLado * kAspecto);
+                }
+                return x0;
+            };
+            const float x0 = vetor(Marca::Efeito, casas, kFundo);
+            for (int k = 0; k < estrelas; ++k) {
+                q.pontos.push_back({Marca::Estrela, x0 + kLado * (0.5f + static_cast<float>(k)), kFundo + 0.5f * kLado * kAspecto});
+            }
+            // O vetor velho some depois da copia.
+            if (t >= kChega && t < kChega + 0.6f) {
+                vetor(Marca::Apagado, VetorDinamico::kCapacidade, kFundo - 0.13f);
+                q.rotulos.push_back({"realloc()", kX + 0.3f, kFundo - 0.08f});
+            }
+            // As que chegam, do professor para a casa delas; a quarta ainda nao tem a dela.
+            const float cai = t < kChega ? Fase(t, 0.3f, kChega) : Fase(t, kChega + 0.3f, kNova);
+            if (t < kNova && cai > 0.0f) {
+                const float ate = x0 + kLado * (0.5f + static_cast<float>(estrelas));
+                q.pontos.push_back({Marca::Estrela, 0.5f + (ate - 0.5f) * cai, 0.16f + (kFundo + 0.5f * kLado * kAspecto - 0.16f) * cai});
+            }
+            q.pontos.push_back({Marca::Aluno, kX, kY});
+            q.legenda = t < kChega ? "o bolso é um vetor de três casas" : "a quarta estrela dobra o vetor";
+            return q;
+        }
     }
 }

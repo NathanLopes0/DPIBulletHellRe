@@ -36,9 +36,10 @@ private:
     // ---- Sistema de orbes visuais ----
     void UpdateVisualOrbs(float deltaTime);
 
-    /// Quantas orbes giram em volta de cada aluno. E o teto de Pontos Extras
-    /// que da para ver - quem tem mais que isto nao ganha orbe nova.
+    /// Quantas orbes giram em volta de cada aluno: as do bolso de sempre. No Modo Semestre um bolso pode
+    /// ser maior (Player::CabemNoBolso), ate kMaximoDeOrbes.
     static constexpr size_t kOrbesPorJogador = 3;
+    static constexpr size_t kMaximoDeOrbes = 6;
 
     /// As orbes de cada jogador, um conjunto por posicao do painel.
     std::vector<std::vector<Actor*>> mOrbesPorJogador;

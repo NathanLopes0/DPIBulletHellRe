@@ -186,5 +186,38 @@ namespace Aprendizados {
                                                   : "eles dão meia-volta e sobem";
             return q;
         }
+
+        Quadro PreviaDoLocalStorage(const float t) {
+            Quadro q;
+            constexpr float kY = 0.72f;
+            constexpr float kMuda = 1.6f;
+            const bool nova = t >= kMuda;
+            const float ax = nova ? 0.5f : 0.36f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // A gaveta do navegador, que fica de uma prova para a outra.
+            constexpr float kGx = 0.82f;
+            constexpr float kGy = 0.5f;
+            Retangulo(q, Marca::Efeito, kGx - 0.09f, kGy - 0.09f, kGx + 0.09f, kGy + 0.09f);
+            Tracar(q, Marca::Efeito, kGx - 0.09f, kGy - 0.03f, kGx + 0.09f, kGy - 0.03f);
+            for (int k = 0; k < 2; ++k) {
+                const float bx = ax - 0.05f + 0.1f * static_cast<float>(k);
+                constexpr float kBy = kY + 0.13f;
+                const float gx = kGx - 0.04f + 0.08f * static_cast<float>(k);
+                constexpr float kDentro = kGy + 0.03f;
+                const float u = nova ? 1.0f - Fase(t, kMuda + 0.2f, kMuda + 0.8f) : Fase(t, 0.5f, 1.1f);
+                q.pontos.push_back({Marca::Estrela, bx + (gx - bx) * u, kBy + (kDentro - kBy) * u});
+            }
+            if (!nova) q.rotulos.push_back({"setItem()", kGx, kGy - 0.16f});
+            else q.rotulos.push_back({"getItem()", kGx, kGy - 0.16f});
+            q.pontos.push_back({Marca::Aluno, ax, kY});
+            // A prova nova chega com os tiros dela.
+            if (nova) {
+                for (int k = 0; k < 5; ++k) {
+                    NoCampo(q, Marca::TiroDoProfessor, 0.14f + 0.12f * static_cast<float>(k), 0.18f + 0.22f * (t - kMuda));
+                }
+            }
+            q.legenda = nova ? "na prova seguinte, elas já estão no bolso" : "acabou a prova: as que sobraram ficam";
+            return q;
+        }
     }
 }

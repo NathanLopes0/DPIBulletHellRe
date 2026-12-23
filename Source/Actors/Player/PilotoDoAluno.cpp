@@ -183,6 +183,26 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
     return true;
 }
 
+bool PilotoDoAluno::GastaOPontoExtra(Player& aluno) const {
+    const Game* jogo = aluno.GetScene()->GetGame();
+    if (!jogo || !jogo->EmSemestre()) return false;
+    const Simulacao::Piloto piloto = jogo->ConfiguracaoDaSimulacao().piloto;
+    if (piloto != Simulacao::Piloto::Segue && piloto != Simulacao::Piloto::Esquiva && piloto != Simulacao::Piloto::Caca) {
+        return false;
+    }
+    auto* batalha = dynamic_cast<Battle*>(aluno.GetScene());
+    // Na dupla, ele protege o parceiro: e o aperto dele que conta.
+    const Player* outro = batalha ? batalha->OutroJogador(&aluno) : nullptr;
+    if (outro && outro->TempoDeImunidade() > 0.0f) return false;
+    const Player& quem = outro ? *outro : aluno;
+    const std::vector<Simulacao::Ameaca> ameacas = AmeacasPerto(quem, batalha);
+    const auto perto = std::count_if(ameacas.begin(), ameacas.end(), [&](const Simulacao::Ameaca& a) {
+        return (Vector2(a.x, a.y) - quem.GetPosition()).Length() <= Simulacao::kPertoDemais;
+    });
+    return Simulacao::GastarPontoExtra(aluno.PontosExtras(), aluno.CabemNoBolso(), static_cast<int>(perto),
+                                       static_cast<int>(ameacas.size()));
+}
+
 bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& andando, const float alvoX, const float alvoY) {
     auto* batalha = dynamic_cast<Battle*>(aluno.GetScene());
     const Vector2 eu = aluno.GetPosition();

@@ -7,6 +7,7 @@
 #include "../Aluno/Boletim.h"
 #include "../Curso/Aprendizados/Combos.h"
 #include "../Curso/Aprendizados/Conexoes.h"
+#include "../Curso/Aprendizados/Estrelas.h"
 
 namespace QuadroDoSemestre {
 
@@ -16,6 +17,13 @@ namespace {
         if (prova < 0 || prova >= static_cast<int>(a.Provas().size())) return "?";
         const Materias::Materia* m = materias.Por(a.Provas()[static_cast<size_t>(prova)].materia);
         return m ? m->nome : "?";
+    }
+
+    /// "340": so o numero dela, o fim do nome curto.
+    std::string NumeroDa(const Semestre::Andamento& a, const Materias::Lista& materias, const int prova) {
+        const std::string nome = NomeDa(a, materias, prova);
+        const std::size_t espaco = nome.rfind(' ');
+        return espaco == std::string::npos ? nome : nome.substr(espaco + 1);
     }
 
     std::string NomeCompletoDa(const Semestre::Andamento& a, const Materias::Lista& materias, const int prova) {
@@ -57,7 +65,7 @@ std::vector<Celula> Grade(const Semestre::Andamento& a, const Materias::Lista& m
         Celula c;
         c.estado = EstadoDa(a, prova);
         const bool feita = c.estado == Estado::Aprovada || c.estado == Estado::Reprovada;
-        c.texto = feita ? Boletim::Nota(a.Notas()[static_cast<size_t>(prova)]) : NomeDa(a, materias, prova);
+        c.texto = feita ? Boletim::Nota(a.Notas()[static_cast<size_t>(prova)]) : NumeroDa(a, materias, prova);
         c.dificil = a.Provas()[static_cast<size_t>(prova)].nivel == Dificuldade::Nivel::Dificil;
         grade.push_back(std::move(c));
     }
@@ -85,6 +93,12 @@ std::string Caderno(const Semestre::Andamento& a, const std::size_t quem) {
 
 std::string Conexoes(const Semestre::Andamento& a, const std::size_t quem) {
     return LinhaDasConexoes(a.Caderno(quem), a.Alunos() == 1);
+}
+
+std::string PontoExtra(const Semestre::Andamento& a, const std::size_t quem) {
+    if (a.Acabou() || Aprendizados::Estrelas::Liberadas(a.Caderno(quem))) return "";
+    const std::string deQuem = a.Alunos() == 1 ? "" : "J" + std::to_string(quem + 1) + ": ";
+    return deQuem + "Ponto Extra trancado: o primeiro aprendizado da classe dele o libera.";
 }
 
 std::string Aprovacoes(const int n) {

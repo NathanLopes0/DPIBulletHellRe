@@ -115,4 +115,10 @@ namespace Aprendizados {
         if (desde <= 0.0f) return 0;
         return static_cast<int>(std::floor(desde / kVez + 1.0e-4f));
     }
+
+    float Produtor::AMais(const int noBolso) { return noBolso <= 0 ? kAMais : 0.0f; }
+
+    bool Produtor::Segura(const int noBolso, const int cabem, const int esperando) {
+        return noBolso >= cabem && esperando < kEspera;
+    }
 }

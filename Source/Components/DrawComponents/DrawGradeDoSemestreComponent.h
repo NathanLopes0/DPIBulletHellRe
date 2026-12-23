@@ -32,8 +32,8 @@ public:
     static constexpr float kEntreCelulas = 4.0f;
     /// O meio da primeira linha dos aprendizados, do topo do painel.
     static constexpr float kMeioDosAprendizados = 47.0f;
-    /// Os aprendizados de cada linha, e de uma linha para a outra (px): com cinco - o maximo, antes
-    /// da sexta prova -, o nome de cada um ainda cabe inteiro.
+    /// Os aprendizados de cada linha, e de uma linha para a outra (px): assim o nome de cada um cabe
+    /// inteiro. Antes da oitava prova sao sete, e mais os combos.
     static constexpr int kPorLinha = 3;
     static constexpr float kEntreLinhas = 16.0f;
     /// A barra da recarga.

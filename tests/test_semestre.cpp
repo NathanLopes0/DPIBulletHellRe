@@ -38,13 +38,14 @@ namespace {
         ] })");
     }
 
-    /// Duas etapas do grupo das faceis e uma das dificeis, no Dificil, com o agravante 2 e uma fase extra.
+    /// Duas etapas do grupo das faceis e uma das dificeis, no Dificil, com o agravante 2, uma fase extra e o
+    /// aperto 3.
     constexpr const char* kRegras = R"({
         "grupos": { "faceis": ["A", "B", "C"], "dificeis": ["D", "E"] },
         "etapas": [
             { "grupo": "faceis" },
             { "grupo": "faceis" },
-            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1 }
+            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 3 }
         ]
     })";
 
@@ -152,9 +153,11 @@ TEST_CASE("Semestre: as regras lidas") {
     CHECK(r.etapas[0].nivel == Dificuldade::Nivel::Normal);
     CHECK(r.etapas[0].agravante == 0);
     CHECK(r.etapas[0].fasesExtras == 0);
+    CHECK(r.etapas[0].aperto == 0);
     CHECK(r.etapas[2].nivel == Dificuldade::Nivel::Dificil);
     CHECK(r.etapas[2].agravante == 2);
     CHECK(r.etapas[2].fasesExtras == 1);
+    CHECK(r.etapas[2].aperto == 3);
 }
 
 TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
@@ -172,7 +175,7 @@ TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
     CHECK(Semestre::Plano(r, 1).empty());
 }
 
-TEST_CASE("Semestre: a etapa com grupo, nivel, agravante ou fases extras erradas") {
+TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras ou aperto errados") {
     const auto r = Semestre::LerRegras(R"({
         "grupos": { "g": ["A", "B", "C", "D", "E"] },
         "etapas": [
@@ -182,7 +185,8 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante ou fases extras erradas
             { "grupo": "g", "agravante": 1.5 },
             "g",
             { "grupo": "g", "fasesExtras": 3 },
-            { "grupo": "g", "fasesExtras": "duas" }
+            { "grupo": "g", "fasesExtras": "duas" },
+            { "grupo": "g", "aperto": 4 }
         ]
     })", Curso());
     CHECK(Menciona(r.problemas, "a etapa 1 cita o grupo \"nenhum\""));
@@ -192,6 +196,7 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante ou fases extras erradas
     CHECK(Menciona(r.problemas, "a etapa 5 deveria ser um objeto"));
     CHECK(Menciona(r.problemas, "a etapa 6: o \"fasesExtras\" e um inteiro de 0 a 2"));
     CHECK(Menciona(r.problemas, "a etapa 7: o \"fasesExtras\""));
+    CHECK(Menciona(r.problemas, "a etapa 8: o \"aperto\" e um inteiro de 0 a 3"));
 }
 
 TEST_CASE("Semestre: o arquivo sem grupos, sem etapas ou quebrado") {
@@ -261,13 +266,15 @@ TEST_CASE("Semestre: o plano - uma materia do grupo por etapa, sem repetir, e a 
         CHECK(m[0] != m[1]);
         // As duas das faceis, da mais facil para a mais dificil.
         CHECK(naOrdem(m[0]) < naOrdem(m[1]));
-        // O nivel, o agravante e as fases extras sao os da etapa.
+        // O nivel, o agravante, as fases extras e o aperto sao os da etapa.
         CHECK(plano[0].nivel == Dificuldade::Nivel::Normal);
         CHECK(plano[0].agravante == 0);
         CHECK(plano[0].fasesExtras == 0);
+        CHECK(plano[0].aperto == 0);
         CHECK(plano[2].nivel == Dificuldade::Nivel::Dificil);
         CHECK(plano[2].agravante == 2);
         CHECK(plano[2].fasesExtras == 1);
+        CHECK(plano[2].aperto == 3);
 
         // A mesma semente, o mesmo semestre.
         CHECK(MateriasDo(Semestre::Plano(r, semente)) == m);
@@ -372,14 +379,14 @@ TEST_CASE("Semestre: o semestre que ja acabou nao se tranca") {
 
 TEST_CASE("Semestre: cada prova tem a sua semente, presa na do semestre") {
     std::set<std::uint32_t> sementes;
-    for (int etapa = 0; etapa < 6; ++etapa) {
+    for (int etapa = 0; etapa < 8; ++etapa) {
         sementes.insert(Semestre::SementeDaProva(1234u, etapa));
         // A mesma semente, a mesma prova.
         CHECK(Semestre::SementeDaProva(1234u, etapa) == Semestre::SementeDaProva(1234u, etapa));
         // Outro semestre, outra prova.
         CHECK(Semestre::SementeDaProva(1234u, etapa) != Semestre::SementeDaProva(1235u, etapa));
     }
-    CHECK(sementes.size() == 6);
+    CHECK(sementes.size() == 8);
 }
 
 // ---- A tela (QuadroDoSemestre) ----
@@ -412,16 +419,17 @@ TEST_CASE("Semestre: a tela diz a prova da vez e o CR ate ali") {
     CHECK(QuadroDoSemestre::EstadoDa(a, 1) == QuadroDoSemestre::Estado::DaVez);
 }
 
-TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, a materia da vez e das que vem") {
+TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, o numero da materia da vez e das que vem") {
     const Materias::Lista c = Curso();
     Semestre::Andamento a = TresProvas(c);
     std::vector<QuadroDoSemestre::Celula> g = QuadroDoSemestre::Grade(a, c);
     REQUIRE(g.size() == 3u);
     CHECK(g[0].estado == QuadroDoSemestre::Estado::DaVez);
-    CHECK(g[0].texto == "INF 1");
+    // So o numero da materia: "INF 420" nao cabe numa das oito celulas.
+    CHECK(g[0].texto == "1");
     CHECK_FALSE(g[0].dificil);
     CHECK(g[1].estado == QuadroDoSemestre::Estado::Futura);
-    CHECK(g[1].texto == "INF 2");
+    CHECK(g[1].texto == "2");
     // A etapa das dificeis e no Dificil.
     CHECK(g[2].dificil);
 
@@ -430,7 +438,7 @@ TEST_CASE("Semestre: a grade do canto da luta - a nota das feitas, a materia da 
     CHECK(g[0].estado == QuadroDoSemestre::Estado::Aprovada);
     CHECK(g[0].texto == "75.50");
     CHECK(g[1].estado == QuadroDoSemestre::Estado::DaVez);
-    CHECK(g[1].texto == "INF 2");
+    CHECK(g[1].texto == "2");
 
     // Embaixo, o caderno: o nome curto de cada um, na ordem em que foi aprendido, e qual e - a
     // recarga dele vem da luta.

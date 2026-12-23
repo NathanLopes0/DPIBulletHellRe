@@ -146,10 +146,13 @@ void Battle::Load() {
         }
         int degrau = Ajuste::DaDupla(degraus);
         if (!mCondicao.Ligada(Experimento::Mecanica::Ajuste)) degrau = 0;
-        // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo.
+        // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo: nunca alivia, e nas
+        // ultimas provas aperta.
         if (semestre) degrau = 0;
         if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
         mAjuste = Ajuste::Do(degrau);
+        const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
+        if (andamento && andamento->Atual() && degrau == 0) mAjuste = Ajuste::Apertada(andamento->Atual()->aperto);
         mConta.DefinirAlivio(mAjuste.perda);
         if (mAjuste.nivel > 0) {
             SDL_Log("BATALHA: ajuste de dificuldade no degrau %d (velocidade x%.2f, perda x%.2f)", mAjuste.nivel,
@@ -183,6 +186,13 @@ void Battle::Load() {
 
     // 2.
     CriarJogadores();
+    // No semestre, o bolso de cada aluno e o do caderno dele: sem a classe Ponto Extra, fechado
+    // (Aprendizados::Estrelas; requisitos-semestre.md, D16).
+    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr) {
+        for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
+            if (mJogadores[quem]) mJogadores[quem]->DefinirBolso(andamento->BolsoDe(quem));
+        }
+    }
     // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start). Sorteados
     // so nas materias em que cabem; nas outras, so os que o tutorial da dupla pede.
     if (mJogadores.size() >= 2) {
@@ -301,8 +311,8 @@ void Battle::CriarHUD() {
     mFonteDoPlacar = std::make_unique<Font>();
     mFonteDoPlacar->Load(Caminhos::Asset(Fontes::kPlacar));
     mPlacar = std::make_unique<PlacarDaFase>(*this, mFonteDoPlacar.get(), mMoldura->AreaDoAluno().esquerda);
-    // No semestre, no canto de cima a direita, a grade das seis provas e o caderno (requisitos-semestre.md,
-    // S8). Fora dele, nada nasce.
+    // No semestre, no canto de cima a direita, a grade das provas e o caderno (requisitos-semestre.md, S8).
+    // Fora dele, nada nasce.
     if (const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr) {
         mGradeDoSemestre = std::make_unique<GradeDoSemestre>(*this, mFonteDaNota.get(), mMoldura->AreaDoAluno().direita,
                                                              *andamento, Materias::Carregadas());
@@ -1031,8 +1041,8 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
     if (mOrientador && PosicaoDoAluno(tiro.Dono()) >= 0) mOrientador->Carregar();
 }
 
-void Battle::PontoExtraPego(Player& aluno, const bool primeiroDoQuadro) {
-    Avisar([&](OuvinteDaBatalha& o) { o.AoPegarPontoExtra(*this, aluno); });
+void Battle::PontoExtraPego(Player& aluno, const bool coube, const bool primeiroDoQuadro) {
+    Avisar([&](OuvinteDaBatalha& o) { o.AoPegarPontoExtra(*this, aluno, coube); });
     // O som toca uma vez por quadro, por mais Pontos Extras que se peguem nele.
     if (primeiroDoQuadro) mGame->GetAudio()->PlaySound("powerup.wav", false);
 }
@@ -1397,6 +1407,14 @@ void Battle::SoltarPontoExtra(Vector2 position) {
     AddActor(std::move(item));
 }
 
+void Battle::ProfessorSoltaPontoExtra(const Vector2 position) {
+    if (!mGame->EmSemestre()) SoltarPontoExtra(position);
+}
+
+void Battle::SoltarOnda(const Vector2 centro, const float alcance) {
+    if (mEfeitos) mEfeitos->SoltarOnda(centro, alcance);
+}
+
 void Battle::DefinirChaoDosPontosExtras(const std::optional<Plataforma::Lado> lado, const float margem) {
     mChaoDosPontosExtras = lado;
     mMargemDosPontosExtras = margem;
@@ -1464,7 +1482,9 @@ void Battle::EncerrarBatalha(bool aprovado) {
     // nem o recorde, as horas, as mencoes, o rival ou o capelo -, e a nota vai para o andamento dele.
     if (mGame->EmSemestre()) {
         resumo.temFicha = false;
-        mGame->RegistrarNotaDoSemestre(mConta.Valor());
+        std::vector<int> estrelas;
+        for (const Player* aluno : mJogadores) estrelas.push_back(aluno ? aluno->PontosExtras() : 0);
+        mGame->RegistrarNotaDoSemestre(mConta.Valor(), estrelas);
         MostrarOResultado(aprovado, resumo);
         return;
     }

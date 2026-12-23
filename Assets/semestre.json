@@ -1,5 +1,5 @@
 {
-  // O Modo Semestre (Documentacao/requisitos-semestre.md): seis provas seguidas, para quem ja
+  // O Modo Semestre (Documentacao/requisitos-semestre.md): oito provas seguidas, para quem ja
   // passou na materia secreta.
 
   // Os grupos, cada um da materia mais facil para a mais dificil - a ordem pela linha de base de
@@ -19,23 +19,28 @@
   // Qual sequencia de provas e esta. Suba quando a dificuldade delas mudar: o recorde de semestre so se
   // compara com o da mesma sequencia (RecordeDoSemestre.h). A 1, sem numero nas fichas, tinha as tres
   // primeiras provas no Normal e nenhuma fase extra; a 2, a de 22/12/2026, ainda nao tinha as zonas da
-  // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8).
-  "sequencia": 3,
+  // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8); a 3, a de 23/12/2026,
+  // tinha seis provas, e o Ponto Extra desde o comeco (7.9).
+  "sequencia": 4,
 
-  // As seis etapas, na ordem do semestre. "nivel": "normal" (o padrao) ou "dificil". "agravante":
+  // As oito etapas, na ordem do semestre (D17). "nivel": "normal" (o padrao) ou "dificil". "agravante":
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
   // materia que nao tem o dela vale so pelo nivel. "fasesExtras": quantas fases o professor ganha
   // depois da terceira, de 0 (o padrao) a 2, de Assets/Attacks/<professor>/fases-semestre.json; quem
-  // nao tem o arquivo joga as de sempre. Tres etapas seguidas do mesmo grupo sorteiam tres materias
-  // diferentes e as jogam na ordem do grupo: na terceira caem so as quatro ultimas das faceis, que sao
-  // as que tem agravante e fase extra. So a primeira e no Normal; da segunda em diante, tudo no
-  // Dificil (D3, D4).
+  // nao tem o arquivo joga as de sempre. "aperto": de 0 (o padrao) a 3 - cada grau poe 5% na rapidez dos
+  // tiros do professor e 15% no que um acerto tira da nota (Ajuste::Apertada): quem chega ali tem o caderno
+  // cheio, e a prova acompanha. As etapas seguidas do mesmo grupo sorteiam materias diferentes e as jogam na
+  // ordem do grupo: na terceira caem so as quatro ultimas das faceis, que sao as que tem agravante e fase
+  // extra. So a primeira e no Normal; da segunda em diante, tudo no Dificil (D3, D4), e a cada etapa a prova
+  // piora em alguma coisa: o grupo, o agravante, as fases ou o aperto.
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis",    "nivel": "dificil" },
     { "grupo": "faceis",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
-    { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1 },
-    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2 },
-    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2 }
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 1 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2 },
+    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3 }
   ]
 }

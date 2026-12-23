@@ -116,6 +116,17 @@ namespace PoderesDoAluno {
         if (volume >= 0) audio->SetSoundVolume(toque, volume);
     }
 
+    Aprendizados::Recarga Campo::AteGastar() const {
+        return {false, aluno.PodeGastarPontoExtra() ? 1.0f : DaProximaEstrela()};
+    }
+
+    Vector2 Campo::LugarDoCarimbo() {
+        constexpr float kFolga = 8.0f;
+        constexpr float kEntreLinhas = 20.0f;
+        const int linha = andares.Linha(mRelogio, Carimbo::kVida);
+        return Centro() - Vector2(0.0f, andares.Topo() + kFolga + kEntreLinhas * static_cast<float>(linha));
+    }
+
     // ---- O carimbo ----
 
     Carimbo::Carimbo(const Campo& campo) : mTexto(campo.Texto(18, 160)) {}
@@ -231,6 +242,20 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Cache:        return CriarCache(campo);
             case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);
             case Aprendizados::Id::Interrupcao:  return CriarInterrupcao(campo);
+            case Aprendizados::Id::Trigger:       return CriarTrigger(campo);
+            case Aprendizados::Id::VetorDinamico: return CriarVetorDinamico(campo);
+            case Aprendizados::Id::Dma:           return CriarDma(campo, caderno.Tem(Aprendizados::Id::Overflow));
+            case Aprendizados::Id::Bombeamento:   return CriarBombeamento(campo);
+            case Aprendizados::Id::Mochila:       return CriarMochila(campo);
+            case Aprendizados::Id::LocalStorage:  return CriarLocalStorage(campo);
+            case Aprendizados::Id::Sobrecarga:    return CriarSobrecarga(campo);
+            case Aprendizados::Id::Acumulador:    return CriarAcumulador(campo);
+            case Aprendizados::Id::Produtor:      return CriarProdutor(campo);
+            case Aprendizados::Id::Reforco:       return CriarReforco(campo);
+            case Aprendizados::Id::Bootstrap:     return CriarBootstrap(campo);
+            case Aprendizados::Id::EntregaContinua: return CriarEntregaContinua(campo);
+            case Aprendizados::Id::Overcommit:    return CriarOvercommit(campo);
+            case Aprendizados::Id::Overflow:      return CriarOverflow(campo);
         }
         return nullptr;
     }
@@ -306,6 +331,19 @@ namespace PoderesDoAluno {
             const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados);
             const Vector2 agora = centro + Vector2(Math::Cos(a), Math::Sin(a)) * raio;
             l.Triangulo(centro, antes, agora, cor);
+            antes = agora;
+        }
+    }
+
+    void Estrela(DrawLinhasComponent& l, const Vector2 centro, const float raio, const SDL_Color cor, const bool cheia) {
+        // Uma ponta e um canto de dentro, oito vezes: a forma da classe (Aprendizados::Sinais).
+        Vector2 antes = centro + Vector2(raio, 0.0f);
+        for (int k = 1; k <= 8; ++k) {
+            const float a = 0.25f * Math::Pi * static_cast<float>(k);
+            const float r = k % 2 == 0 ? raio : 0.4f * raio;
+            const Vector2 agora = centro + Vector2(Math::Cos(a), Math::Sin(a)) * r;
+            if (cheia) l.Triangulo(centro, antes, agora, cor);
+            l.Acrescentar(antes, agora, cor);
             antes = agora;
         }
     }

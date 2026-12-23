@@ -10,6 +10,7 @@
 
 #include "../../Interface/Hud.h"
 #include "../../Motor/Math.h"
+#include "../../Regras/PontoExtra.h"
 
 class BossProjectile;
 class DrawLinhasComponent;
@@ -26,8 +27,8 @@ public:
     /// mesmo tempo, as mais velhas saem.
     void Faiscar(const Vector2& onde, Hud::Faisca tipo, int quem = -1);
 
-    /// A onda do Ponto Extra abre de 'centro' (PontoExtra::RaioDaOnda).
-    void SoltarOnda(const Vector2& centro);
+    /// A onda do Ponto Extra abre de 'centro' (PontoExtra::RaioDaOnda), ate 'alcance' px dele.
+    void SoltarOnda(const Vector2& centro, float alcance = PontoExtra::kTelaToda);
 
     /// Anda as ondas; cada projetil do chefe que uma alcanca se dissolve, faisca e vira moeda.
     void AvancarOndas(float deltaTime, const std::vector<std::unique_ptr<BossProjectile>>& projeteis);
@@ -48,6 +49,7 @@ private:
     };
     struct Onda {
         Vector2 centro;
+        float alcance = PontoExtra::kTelaToda;
         float t = 0.0f;
     };
     struct Moeda {

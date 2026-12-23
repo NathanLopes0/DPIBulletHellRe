@@ -116,28 +116,28 @@ TEST_CASE("Conexoes: a carta que fecha sai quase sempre, e nunca sozinha") {
         // A mesma semente, as mesmas cartas.
         CHECK(Aprendizados::Cartas(so301, "INF420", semente) == cartas);
     }
-    // Peso, e nao garantia: sem peso ela sairia em 60% das maos; com ele, em quase 90%.
-    CHECK(fecham > kSementes * 80 / 100);
-    CHECK(fecham < kSementes * 95 / 100);
-    // E as cinco da materia continuam saindo.
-    CHECK(vistas.size() == 5u);
+    // Peso, e nao garantia: sem peso ela sairia em metade das maos; com ele, em tres de cada quatro.
+    CHECK(fecham > kSementes * 70 / 100);
+    CHECK(fecham < kSementes * 85 / 100);
+    // E as seis da materia continuam saindo.
+    CHECK(vistas.size() == 6u);
 }
 
-TEST_CASE("Conexoes: sem peso nenhum, as cinco saem por igual") {
+TEST_CASE("Conexoes: sem peso nenhum, as seis saem por igual") {
     std::map<Id, int> vezes;
     constexpr int kSementes = 2000;
     for (std::uint32_t semente = 0; semente < kSementes; ++semente) {
         for (const Id id : Aprendizados::Cartas({}, "INF420", semente)) ++vezes[id];
     }
-    REQUIRE(vezes.size() == 5u);
-    // Tres de cinco: 60% das maos cada uma.
+    REQUIRE(vezes.size() == 6u);
+    // Tres de seis: metade das maos cada uma.
     for (const auto& [id, n] : vezes) {
         CAPTURE(static_cast<int>(id));
-        CHECK(n > kSementes * 55 / 100);
-        CHECK(n < kSementes * 65 / 100);
+        CHECK(n > kSementes * 45 / 100);
+        CHECK(n < kSementes * 55 / 100);
     }
     // Com tres ou menos faltando, saem todas, com peso ou sem.
-    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Gradiente});
+    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Gradiente, Id::Reforco});
     CHECK(Aprendizados::Cartas(c, "INF420", 3u) == std::vector<Id>{Id::Retropropagacao, Id::Guardrails, Id::Alucinacao});
 }
 

@@ -18,7 +18,8 @@
 /// 'pressao' e a parte do tempo com dois ou mais perigos a menos de kPerto px do aluno; 'serviu', quantas
 /// vezes cada poder e cada conexao agiu (Poder::Uteis); 'apagou', os tiros soltos que cada um tirou do
 /// campo; 'desfez', os acertos que cada um desfez; 'duvidas', as Duvidas que cada um pos no campo;
-/// 'causas', os acertos sofridos pela causa.
+/// 'causas', os acertos sofridos pela causa; 'estrelas', as do Ponto Extra que os acertos fecharam, as pegas,
+/// as que nao couberam no bolso e as gastas.
 class MedidaDoSemestre : public OuvinteDaBatalha {
 public:
     static constexpr float kPerto = 140.0f;
@@ -26,6 +27,8 @@ public:
     void AoAntesDasColisoes(Battle& b) override;
     void AoPassarOTempo(Battle& b, float deltaTime, bool emPausa) override;
     void AoPerderNota(Battle& b, const Player& aluno, const std::string& causa, float perda) override;
+    void AoPegarPontoExtra(Battle& b, const Player& aluno, bool coube) override;
+    void AoUsarPontoExtra(Battle& b, const Player& aluno) override;
     void AoDecidir(Battle& b, bool aprovado) override;
 
     /// O que ha no campo num instante: a diferenca entre antes e depois de um poder agir e o que ele fez.
@@ -37,6 +40,7 @@ public:
     void Agiu(const Battle& b, const std::string& quem, Contagem antes);
     void Desfez(const std::string& quem) { ++mDesfez[quem]; }
     void Serviu(const std::string& quem, const int vezes) { mServiu[quem] += vezes; }
+    void Estrela(const std::string& oQue) { ++mEstrelas[oQue]; }
 
 private:
     int mQuadros = 0;
@@ -48,4 +52,5 @@ private:
     std::map<std::string, int> mDesfez;
     std::map<std::string, int> mDuvidas;
     std::map<std::string, int> mCausas;
+    std::map<std::string, int> mEstrelas;
 };

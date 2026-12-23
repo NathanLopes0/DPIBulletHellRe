@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 221 (a Maria Lucia): o observer, a bala de prata, a sprint, os
-// testes e o Kanban. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
-// Previas/INF221.cpp.
+// testes, o Kanban e a entrega continua. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
+// previa da carta em Previas/INF221.cpp.
 //
 
 #pragma once
@@ -126,5 +126,22 @@ namespace Aprendizados {
         /// Os cancelados, pelos indices em 'idades' (o tempo de vida de cada tiro): os mais velhos, ate
         /// sobrar 'limite', e no maximo 'quantos'. No empate, o de indice menor primeiro.
         std::vector<std::size_t> Cancelados(const std::vector<float>& idades, int limite, int quantos);
+    }
+
+    // ---- A entrega continua (INF 221): sem levar tiro, uma estrela e entregue ao lado do aluno ----
+    namespace EntregaContinua {
+        /// O pipeline inteiro leva kEntre s sem levar tiro, em kEtapas partes iguais; levar tiro quebra o
+        /// build, e ele recomeca do zero.
+        constexpr float kEntre = 20.0f;
+        constexpr int kEtapas = 3;
+        /// O nome da etapa 'k': "build", "test", "deploy".
+        const char* Etapa(int k);
+        /// A etapa em curso com 'sem' s sem levar tiro (0 a kEtapas - 1).
+        int EtapaEm(float sem);
+        /// A estrela nasce a tantos px do aluno, para o lado de dentro do campo de 'esquerda' a 'direita', e um
+        /// pouco acima: ela cai na altura dele.
+        constexpr float kAoLado = 90.0f;
+        constexpr float kAcima = 60.0f;
+        Vector2 Lugar(Vector2 aluno, float esquerda, float direita);
     }
 }

@@ -79,4 +79,12 @@ namespace Aprendizados {
     bool Pilha::Devolve(const int pilha, const float desde) {
         return pilha >= kMaior || (pilha > 0 && desde >= kPop);
     }
+
+    // ---- O vetor dinamico ----
+
+    int VetorDinamico::Casas(int casas, const int estrelas) {
+        casas = std::max(casas, kCapacidade);
+        while (casas < estrelas && casas < kMaximo) casas *= 2;
+        return std::min(casas, kMaximo);
+    }
 }

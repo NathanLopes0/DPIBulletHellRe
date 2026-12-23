@@ -1,7 +1,7 @@
 //
-// As regras puras dos poderes da INF 425 (o Daniel): a regressao, o outlier, o k-medias, a PCA e o
-// histograma. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
-// Previas/INF425.cpp.
+// As regras puras dos poderes da INF 425 (o Daniel): a regressao, o outlier, o k-medias, a PCA, o
+// histograma e o bootstrap. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
+// carta em Previas/INF425.cpp.
 //
 
 #pragma once
@@ -159,5 +159,13 @@ namespace Aprendizados {
         /// A barra aos 't' s: acesa por kBarras depois do ultimo corte, aos 'ultimo' s (negativo: nenhum);
         /// enchendo ate marcar de novo; cheia, marcando.
         Recarga EmT(float t, float ultimo);
+    }
+
+    // ---- O bootstrap (INF 425): a amostragem com reposicao - o Ponto Extra gasto volta ----
+    namespace Bootstrap {
+        /// O primeiro gasto da prova volta para o bolso, e depois um a cada tantos.
+        constexpr int kACada = 4;
+        /// Se o gasto 'n' da prova (0, 1, 2...) volta.
+        bool Volta(int n);
     }
 }

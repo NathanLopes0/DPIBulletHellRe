@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# O SEMESTRE INTEIRO: as seis provas seguidas, com o piloto, passando pelas telas entre elas
+# O SEMESTRE INTEIRO: as oito provas seguidas, com o piloto, passando pelas telas entre elas
 # (TelaDoSemestre) e pela escolha do aprendizado (EscolhaDoAprendizado) - o que a linha de base do
 # semestre pula, porque ela vai direto a uma prova (--etapa). Nao compara a nota com gravada nenhuma:
-# confere so que o semestre chega ao fim (a linha SEMESTRE) sem o jogo quebrar. Uns 2,5 minutos por
-# semente (143 s numa maquina de 4 nucleos, em 13/12/2026), com um aluno e com dois ao mesmo tempo.
+# confere so que o semestre chega ao fim (a linha SEMESTRE) sem o jogo quebrar. Uns 13 minutos por
+# semente no GitHub (medido em 23/12/2026), com um aluno e com dois ao mesmo tempo.
 #
 #   bash Ferramentas/semestre-inteiro.sh                    # a semente 1, sozinho e em dupla
 #   SEMENTES="1 7" bash Ferramentas/semestre-inteiro.sh     # as duas sementes
