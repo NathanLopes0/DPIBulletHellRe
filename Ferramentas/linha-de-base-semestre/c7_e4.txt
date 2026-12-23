@@ -77,9 +77,9 @@ q04500 nota=88.0187 sofridos=10
 q04560 nota=88.8675 sofridos=10
 q04620 nota=89.7928 sofridos=10
 q04680 nota=84.9230 sofridos=11
-q04740 nota=88.9602 sofridos=11
-q04800 nota=88.9602 sofridos=11
-q04860 nota=90.0789 sofridos=11
-q04920 nota=91.1589 sofridos=11
-q04980 nota=86.2907 sofridos=12
-FIM nota=86.8472 acertos_sofridos=12 acertos_dados=484 aprovado=1
+q04740 nota=88.9607 sofridos=11
+q04800 nota=88.9607 sofridos=11
+q04860 nota=90.0794 sofridos=11
+q04920 nota=91.1593 sofridos=11
+q04980 nota=86.2911 sofridos=12
+FIM nota=86.8476 acertos_sofridos=12 acertos_dados=484 aprovado=1
