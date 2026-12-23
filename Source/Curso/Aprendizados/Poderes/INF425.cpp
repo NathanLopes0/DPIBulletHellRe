@@ -173,6 +173,10 @@ namespace Aprendizados {
         return eixo * (Vector2::Dot(passo, eixo) * (kFator - 1.0f));
     }
 
+    bool Pca::Cercado(const bool antes, const int perto) { return perto >= (antes ? kMuitos - 1 : kMuitos); }
+
+    Vector2 Pca::Freio(const Vector2 passo) { return passo * (kPreciso - 1.0f); }
+
     bool Pca::Nuvem::Andar(const Vector2 passo, const float dt) {
         if (passo.LengthSq() <= 1.0e-4f) {
             mParado += dt;

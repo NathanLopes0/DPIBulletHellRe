@@ -73,6 +73,11 @@ public:
     /// CSS so multiplicam os do gatilho, para um nao multiplicar o que o outro soltou.
     [[nodiscard]] bool Extra() const { return mExtra; }
 
+    /// A Duvida carregada (Aprendizados::Impulso::Carga): vale 'peso' acertos na nota, e sai maior.
+    void Carregar(float peso);
+    /// Quantas vezes um acerto de sempre ela vale.
+    [[nodiscard]] float Peso() const { return mPeso; }
+
     /// O tiro posto em outro lugar de uma vez (o RPC do semestre): o caminho recomeca dali, e o salto nao
     /// varre o que ficou no meio (Alcanca).
     void Saltar(const Vector2& onde) {
@@ -102,6 +107,7 @@ public:
 private:
     bool mDaTurma = false;
     bool mExtra = false;
+    float mPeso = 1.0f;
 
     Actor* mOwner;
     std::uint64_t mId;

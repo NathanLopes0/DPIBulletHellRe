@@ -435,6 +435,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Campo.h
+        Source/Scenes/Battle/PoderesDoAluno/EmbaloEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/EmbaloEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.cpp
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp

@@ -1024,7 +1024,7 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
         // A Duvida da turma vale mais, e e uma ajuda: enche o lado de quem perguntou.
         const float turma = tiro.DaTurma() ? Juntos::kFatorDaTurma : 1.0f;
         mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f) *
-                                       FatorDaDupla() * turma));
+                                       FatorDaDupla() * turma * tiro.Peso()));
         if (tiro.DaTurma() && quem >= 0) {
             const Player& aluno = *mJogadores[static_cast<size_t>(quem)];
             Avisar([&](OuvinteDaBatalha& o) { o.AoPerguntarEmTurma(*this, aluno); });

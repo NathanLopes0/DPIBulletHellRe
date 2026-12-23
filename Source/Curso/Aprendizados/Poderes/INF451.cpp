@@ -33,22 +33,9 @@ namespace Aprendizados {
         return eram;
     }
 
-    int TrocaDeContexto::Lado(const Vector2 aluno, const std::vector<Vector2>& tiros) {
-        int esquerda = 0;
-        int direita = 0;
-        float perto = -1.0f;
-        float xDoPerto = aluno.x;
-        for (const Vector2& t : tiros) {
-            const float d = (t - aluno).LengthSq();
-            if (d > kVizinhos * kVizinhos) continue;
-            (t.x < aluno.x ? esquerda : direita) += 1;
-            if (perto < 0.0f || d < perto) {
-                perto = d;
-                xDoPerto = t.x;
-            }
-        }
-        if (esquerda != direita) return esquerda < direita ? -1 : 1;
-        return xDoPerto > aluno.x ? -1 : 1;
+    int TrocaDeContexto::Lado(const Vector2 rumo) {
+        if (rumo.x >= kDeLado) return 1;
+        return rumo.x <= -kDeLado ? -1 : 0;
     }
 
     bool TrocaDeContexto::Armado(const float t, const float ultimo) {

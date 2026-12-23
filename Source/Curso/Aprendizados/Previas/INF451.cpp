@@ -122,7 +122,9 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
             constexpr float kY = 0.8f;
             constexpr float kTroca = 1.2f;
-            const float x = t < kTroca ? 0.45f : 0.45f + TrocaDeContexto::kSalto / 600.0f;
+            // Ele ja corre para a direita, e o salto e nesse rumo.
+            constexpr float kAnda = 0.1f;
+            const float x = 0.45f + kAnda * (t - kTroca) + (t < kTroca ? 0.0f : TrocaDeContexto::kSalto / 600.0f);
             q.pontos.push_back({Marca::Aluno, x, kY});
             // O tiro desce em cima de onde ele estava.
             NoCampo(q, Marca::TiroDoProfessor, 0.45f, 0.3f + 0.5f * t / kCicloDaPrevia * 1.6f);
@@ -133,7 +135,7 @@ namespace Aprendizados {
                 q.rotulos.push_back({"ctx save", 0.45f, kY - 0.09f});
                 q.rotulos.push_back({"ctx restore", x, kY + 0.09f});
             }
-            q.legenda = t < kTroca ? "um tiro chega perto de você" : "o escalonador põe você no lado mais vazio";
+            q.legenda = t < kTroca ? "você corre, e um tiro chega perto" : "o escalonador põe você 90 px adiante";
             return q;
         }
 

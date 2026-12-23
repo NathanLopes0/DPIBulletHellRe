@@ -97,6 +97,18 @@ namespace PoderesDoAluno {
         /// Ate onde vai a onda do gasto (PontoExtra::kTelaToda, sem fim), e esquece; nada se nenhum poder a pediu.
         [[nodiscard]] std::optional<float> OndaDoGasto();
 
+        // ---- O impeto dos poderes de movimento (Aprendizados::Impulso) ----
+
+        /// Um poder empurra o aluno: so vale no embalo (Player::Impulsionar). E por aqui que eles o fazem.
+        void Impulsionar(float segundos, float fator);
+        /// O rumo em que ele anda (unitario); zero, parado.
+        [[nodiscard]] Vector2 Rumo() const;
+        /// Um poder mudou o aluno de lugar, ou o passo dele: por 'segundos', ele esta no impeto.
+        void DarImpeto(const float segundos) { mImpeto = mImpeto > segundos ? mImpeto : segundos; }
+        void PassarOImpeto(const float deltaTime) { mImpeto -= deltaTime; }
+        /// Se um poder de movimento age no aluno agora: o raspao de agora carrega as Duvidas (EmbaloEmCampo).
+        [[nodiscard]] bool NoImpeto() const;
+
         /// Os andares em cima do aluno: os poderes do Ponto Extra agem todos no mesmo gasto, e cada um reserva
         /// o lugar do que desenha ali.
         Aprendizados::Andares andares{38.0f};
@@ -170,6 +182,7 @@ namespace PoderesDoAluno {
     private:
         float mAcertosAContar = 0.0f;
         float mOnda = 0.0f;
+        float mImpeto = 0.0f;
         bool mTelaToda = false;
         std::array<int, static_cast<std::size_t>(Pedido::Quantos)> mPedidos{};
         std::vector<Aviso> mAvisos;

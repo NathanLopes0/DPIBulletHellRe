@@ -1024,6 +1024,27 @@ com autorização, junto com a revisão dos poderes de movimento.
 mais que ele; se a *build* de Ponto Extra ficar forte ou fraca demais na mão, o primeiro botão é o
 `Overflow::kVezes`.
 
+### 4.9 Os poderes de movimento: controle e recompensa
+
+Correr numa tela cheia de tiros atrapalhava, e proteger quem corre invadia a defesa. A
+divisão ficou assim: **a defesa perdoa o erro; o movimento ajuda a não errar e paga o risco**.
+
+- **O embalo** (`Impulso::Embalo`): nenhum poder empurra o aluno antes de 0,2 s com a mesma
+  direção segurada (a vizinha, a 45 graus, conta; virar mais recomeça), nem no foco. O toque
+  curto sai sempre na velocidade de sempre. Quem confere é o `Player` (`ImpulsoValendo`), só
+  para o impulso que os poderes pedem por `Campo::Impulsionar`; o dos professores não muda.
+- **Os que levavam o aluno sozinhos** só agem no rumo em que ele já corre: o `goto`, o
+  balanceamento, a troca de contexto e o gradiente.
+- **Ninguém protege**: a troca de contexto perdeu os 0,3 s sem levar tiro. O `cache` (o combo)
+  ainda desfaz um acerto, como todo combo pode.
+- **A recompensa** (`Impulso::Carga`): no ímpeto de um poder de movimento — o impulso, o passo
+  mudado pela PCA ou pelo gradiente, ou 1 s depois de um salto —, cada tiro raspado carrega as
+  duas próximas Dúvidas do gatilho, até dez. A carregada vale dois acertos na nota. Ele pode
+  ser acertado como sempre. *Se vê*: um risco por Dúvida carregada, em arco embaixo do aluno, o
+  carimbo `+2 Dúvidas` e o anel branco nas que voam (`EmbaloEmCampo`).
+- **A variedade**: a PCA e o gradiente trocam velocidade por precisão quando ele está entre os
+  tiros.
+
 ## 5. O catálogo
 
 O molde é o da prova 7 da INF 216: o aluno escolhe entre cartas, e o poder fica
@@ -1136,16 +1157,17 @@ regra.
 - **gradiente descendente** (movimento; passo 7). *Joga*: a cada 10 s, por
   3,5 s, os tiros soltos perto do aluno (até 150 px, dentro do campo) viram um
   relevo — um morro em cada tiro, mais alto quanto mais perto —, e o aluno
-  escorrega sozinho morro abaixo, para onde há menos tiros, somado ao que ele
-  mesmo anda: até 150 px/s (a metade da rapidez dele, para ele ainda mandar),
-  mais rápido quanto mais perto os tiros. Não escorrega no chão do jogo de
+  que anda morro abaixo, para onde há menos tiros, acelera: até 150 px/s a mais (a
+  metade da rapidez dele), mais quanto mais perto os tiros, e só no embalo (4.9).
+  Morro acima, para o meio deles, freia — até 0,6 da rapidez —, e passa com precisão.
+  O rumo é sempre o do aluno, e parado nada muda. Até a 4.9, ele deslizava sozinho
+  na descida. Não escorrega no chão do jogo de
   plataforma, preso na câmera nem na volta do *snapshot*. *Se vê*: a seta da
   descida saindo do aluno, com o `∇` (um triângulo de ponta para baixo) na
   base, e três curvas de nível do lado dos tiros; escorregando, um rastro de
   setas pequenas. O carimbo `gradiente` sai no começo da vez. No plano, era
   andar 1,5 vez mais rápido descendo; medido, o bônus deixou as lutas do
-  piloto quase iguais ou piores (seção 7.3), e o escorregão age sozinho, como
-  os outros passivos.
+  piloto quase iguais ou piores (seção 7.3).
 - **aprendizado por reforço** (Ponto Extra; passo 16). *Joga*: gastar é a ação, e o
   campo naquela hora, a recompensa: cada dois tiros do professor em campo contam como
   um acerto para a próxima estrela, até 20 — um quarto dela — e mais 10 px na onda, que
@@ -1171,7 +1193,8 @@ regra.
   valendo, a entrada se gasta à toa. O *cache* (S12) grava as entradas mais
   depressa. *Se vê*: as oito folhas da árvore B+ no chão do campo, uma por coluna e
   cada uma ligada à seguinte, que enchem enquanto a entrada é gravada e acendem
-  prontas; correndo, os riscos atrás do aluno e o carimbo `index seek`.
+  prontas; correndo, os riscos atrás do aluno e o carimbo `index seek`. O impulso, como o de
+  todo poder de movimento, só vale no embalo (4.9).
 - **`ROLLBACK`** (defesa). *Joga*: a cada 20 s, `BEGIN`: uma transação de 5 s se
   abre em volta do aluno. Se a nota cair até o fim, `ROLLBACK`: ela volta ao que
   era no `BEGIN`; se não, `COMMIT`. Dentro da transação, dá para arriscar mais.
@@ -1267,9 +1290,8 @@ regra.
   revisão do equilíbrio (7.8), com o calor. *Joga*: o clock sobe sozinho, de 1 a
   8 GHz em 8 s — a menos de 170 px do professor, em 4. Em 8 GHz ele espera a
   primeira corrida do aluno (0,25 s para o mesmo lado) e arranca: por 1,5 s o
-  aluno corre 1,6 vez mais rápido e solta uma Dúvida a mais em cada borda do
-  clock; depois volta a 1 GHz. O desvio curto, de menos de 0,1 s para um lado,
-  sai na velocidade de sempre. Levar tiro na subida corta pela metade o que o
+  aluno corre 1,6 vez mais rápido, no embalo (4.9), e solta uma Dúvida a mais em cada
+  borda do clock; depois volta a 1 GHz. Levar tiro na subida corta pela metade o que o
   clock subiu. O arranque não soma com outro impulso: com um valendo, o clock
   espera em 8 GHz. *Se vê*: a onda quadrada embaixo do aluno, que acelera com o
   mostrador `4 GHz`, e alaranja perto do professor, dentro do anel que aparece
@@ -1453,7 +1475,8 @@ uma a cada duas.
   novo; o carimbo `301`.
 - **`transition`** (movimento). *Joga*: virar não freia — a meia-volta, de 135
   graus para mais (nas oito direções do fecho de Kleene), vira um impulso de
-  0,3 s, 1,6 vez mais rápido, no máximo um a cada 1 s. Desde a revisão do
+  0,6 s, 1,6 vez mais rápido, no máximo um a cada 1 s; o embalo do rumo novo (4.9) sai
+  desse tempo (era 0,3 s, sem embalo). Desde a revisão do
   equilíbrio (7.8), só conta a de quem vinha andando há 0,25 s sem virar: o toque
   curto, de acertar a mira ou passar numa brecha, não vira impulso. Parado mais de
   0,12 s, o rumo de antes se esquece: começar a andar não é virar. Não soma com
@@ -1497,7 +1520,7 @@ uma a cada duas.
   interrupção (S12), ele passa junto com o IRQ; a varredura, com a vez mais
   longa, vai mais devagar, e leva o que foi marcado do mesmo jeito.
 - **despacho dinâmico** (movimento). *Joga*: quando um tiro do professor chega a
-  até 90 px do aluno, o despacho escolhe o método pelo tipo de agora: por 1,5 s
+  até 90 px do aluno, no embalo (4.9), o despacho escolhe o método pelo tipo de agora: por 1,5 s
   o aluno é um `AlunoComPressa`, e o `andar()` dele é 1,35 vez mais rápido;
   depois, 3 s de `Aluno` até o despacho poder de novo. O impulso não soma com
   outro (o índice, a análise amortizada…): com um deles valendo, o despacho
@@ -1552,7 +1575,7 @@ uma a cada duas.
   direções), no lugar mais longe sem perigo a menos de 28 px da borda dele (os
   tiros que o acertariam, os postos inclusive, e o corpo do professor), de 22 em
   22 px, e dentro dos limites dele. Com o *snapshot* voltando, ele não salta.
-  Sem lugar livre, ou parado, ele espera armado. No modo de plataforma e na
+  Sem lugar livre, parado ou fora do embalo (4.9), ele espera armado. No modo de plataforma e na
   câmera do Lucas Ferreira não há salto. A espera corre no relógio do poder, e o
   *cache* (S12) a encurta. *Se vê*: `L1:` fica onde o aluno estava e `L2:` onde
   ele chegou, ligados por uma seta tracejada; o carimbo `goto L2;`; armado, um
@@ -1601,7 +1624,7 @@ uma a cada duas.
 - **balanceamento de carga** (movimento). *Joga*: a cada 10 s o balanceador fica
   armado e olha a metade de baixo do campo como dois nós, o da esquerda e o da
   direita: se o nó do aluno tem pelo menos quatro tiros do professor e o dobro
-  dos do outro, o aluno migra — é levado, na mesma altura, para o outro nó, no
+  dos do outro, e o aluno já corre para o outro (4.9), ele migra — é levado, na mesma altura, para o outro nó, no
   espelho de onde estava (o lugar do espelho do não-determinismo), se lá não há
   perigo a menos de 40 px da borda dele (os tiros que o acertariam e o corpo do
   professor). Senão, espera armado. Com o *snapshot* voltando, não migra. No
@@ -1657,9 +1680,12 @@ uma a cada duas.
   variância dos passos nele), a análise o acha, e nele o aluno anda 1,6 vez mais
   rápido, indo ou voltando; no outro, como sempre. O eixo se perde com o aluno
   parado por 0,25 s ou quando ele muda de rumo (menos de 70% da variância); o desvio
-  curto não o perde. O impulso não soma com outro: com um valendo, o ganho espera. O
+  curto não o perde. O impulso não soma com outro: com um valendo, ou fora do embalo
+  (4.9), o ganho espera. Cercado — quatro tiros a até 120 px —, a redução de dimensão
+  vira precisão: ele anda a 0,65 da rapidez em qualquer rumo, até sobrarem menos de três. O
   *cache* (S12) acha o eixo antes. *Se vê*: a nuvem dos passos, uma elipse em volta
-  do aluno, com a seta `PC1` no eixo dela e a `PC2`, curta e apagada, no outro.
+  do aluno, com a seta `PC1` no eixo dela e a `PC2`, curta e apagada, no outro; com precisão, um
+  círculo de mira do tamanho da faixa do raspão.
 - **histograma** (campo; o quinto), reativo desde a revisão do equilíbrio (7.8).
   *Joga*: o campo vira oito colunas, e a que tem mais tiros do professor (três ou
   mais; no empate, a mais perto do aluno) fica marcada. O aluno que fica 0,8 s
@@ -1742,11 +1768,11 @@ uma a cada duas.
   volta, e no grupo da vez o anel se fecha; um relógio de quatro fatias, perto do
   aluno, gira com o *quantum*, e o quarto aceso é o arco que anda. Na interrupção
   (S12), a vez dura 50% mais.
-- **troca de contexto** (movimento). *Joga*: armado a cada 9 s: quando um tiro
-  do professor chega a 50 px do aluno, o escalonador troca de contexto — o
-  aluno sai da CPU por 0,3 s, sem levar tiro, e volta 90 px para o lado com
-  menos tiros (esquerda ou direita), se lá estiver livre; sem lado livre,
-  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
+- **troca de contexto** (movimento). *Joga*: armado a cada 6 s: quando um tiro
+  do professor chega a 50 px do aluno que corre de lado (4.9), o escalonador troca de
+  contexto — o aluno volta 90 px adiante, para onde já ia, se lá estiver livre; senão,
+  espera. Ele não fica protegido: até a 4.9, passava 0,3 s sem levar tiro, a cada 9 s,
+  e o lado era o mais vazio. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
   vê*: o contorno do aluno fica onde ele estava, com `ctx save`, ligado por um
   traço ao lugar novo, onde sai `ctx restore`.
 - **`kill -9`** (defesa; o quinto) — *da reserva* —, reativo desde a revisão do

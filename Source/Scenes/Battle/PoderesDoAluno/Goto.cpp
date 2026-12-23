@@ -1,5 +1,5 @@
 //
-// O goto (INF 110, o Andre) valendo na luta: a cada 8 s ele fica armado, e o aluno andando salta para o
+// O goto (INF 110, o Andre) valendo na luta: a cada 8 s ele fica armado, e o aluno no embalo salta para o
 // rotulo a frente - ate 110 px no rumo em que anda, para o lugar mais longe sem tiro nem professor
 // perto. Parado, ou sem lugar, espera armado. No modo de plataforma e na camera do Lucas Ferreira nao ha
 // salto.
@@ -22,6 +22,7 @@
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Impulso.h"
 #include "../../../Curso/Aprendizados/Poderes/INF110.h"
 #include "../../../Curso/Aprendizados/Poderes/INF331.h"
 
@@ -62,7 +63,7 @@ namespace {
             // snapshot voltando (que corre depois) desfaria o salto.
             if (!Armado(t, mUltimo) || campo.aluno.Chao() || campo.aluno.NaCamera() || campo.restaurando) return;
             const auto* corpo = campo.aluno.GetComponent<RigidBodyComponent>();
-            const int direcao = corpo ? Aprendizados::Kleene::Direcao(corpo->GetVelocity()) : 0;
+            const int direcao = corpo && campo.aluno.Embalado() ? Aprendizados::Kleene::Direcao(corpo->GetVelocity()) : 0;
             if (direcao == 0) return;
             // Os limites do aluno (Player::PrenderNoCampo), para o centro do colisor.
             const Vector2 c = campo.Centro();
@@ -78,6 +79,7 @@ namespace {
             // goto L2;
             campo.aluno.SetPosition(*destino - deslocado);
             mSalto = Salto{c, *destino, 0.0f};
+            campo.DarImpeto(Aprendizados::Impulso::kDepoisDoSalto);
             mUltimo = t;
             Agiu();
             mCarimbo.Bater("goto L2;", *destino + Vector2(0.0f, -56.0f), campo.Cor());

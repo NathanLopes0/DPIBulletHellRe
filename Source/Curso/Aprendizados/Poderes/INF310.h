@@ -76,6 +76,9 @@ namespace Aprendizados {
         std::pair<int, int> Cargas(const std::vector<Vector2>& tiros, float esquerda, float direita, float meio);
         /// Se o aluno, com 'meus' tiros no no dele e 'outros' no outro, migra.
         bool Migra(int meus, int outros);
+        /// Se quem esta no no 'no' e anda no 'rumo' (unitario) vai para o outro: o balanceador so leva quem ja ia.
+        constexpr float kDeLado = 0.5f;
+        bool ParaOOutro(int no, Vector2 rumo);
         /// Se 'onde' esta sem perigo a menos de kLivre da borda dele.
         bool Livre(Vector2 onde, const std::vector<Perigo>& perigos);
         /// Se esta armado aos 't' s do relogio do poder, com a ultima migracao aos 'ultimo' (negativo:

@@ -86,7 +86,7 @@ namespace Aprendizados {
                 q.rotulos.push_back({"1,6x", x, kY - 0.12f});
             }
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kLiga ? "andar num eixo só mostra a PC1" : "nela, 1,6 vez mais rápido, até parar ou virar";
+            q.legenda = t < kLiga ? "andar num eixo só mostra a PC1" : "nela, 1,6 vez mais rápido; cercado, preciso";
             return q;
         }
 

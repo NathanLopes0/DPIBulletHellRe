@@ -16,10 +16,12 @@
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Curso/Aprendizados/Alvos.h"
+#include "../../../Curso/Aprendizados/Poderes/INF331.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/AudioSystem.h"
 #include "../../../Motor/Game.h"
@@ -159,6 +161,20 @@ namespace PoderesDoAluno {
         const float pulo = 22.0f * (1.0f - (1.0f - u) * (1.0f - u)) + 6.0f * Math::Sin(Math::Pi * std::min(1.0f, u * 3.0f));
         mTexto->GetOwner()->SetPosition(mOnde - Vector2(0.0f, pulo));
     }
+
+    // ---- O impeto ----
+
+    void Campo::Impulsionar(const float segundos, const float fator) { aluno.Impulsionar(segundos, fator, true); }
+
+    Vector2 Campo::Rumo() const {
+        const auto* corpo = aluno.GetComponent<RigidBodyComponent>();
+        Vector2 v = corpo ? corpo->GetVelocity() : Vector2(0.0f, 0.0f);
+        if (v.LengthSq() < Aprendizados::Kleene::kParado * Aprendizados::Kleene::kParado) return Vector2(0.0f, 0.0f);
+        v.Normalize();
+        return v;
+    }
+
+    bool Campo::NoImpeto() const { return mImpeto > 0.0f || aluno.ImpulsoDePoder(); }
 
     // ---- O relogio do poder e as alavancas ----
 

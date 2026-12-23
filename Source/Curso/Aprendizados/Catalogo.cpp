@@ -120,7 +120,7 @@ namespace Aprendizados {
              "no professor."},
             {Id::Transition, "transition", "INF321", "transition", "transition", Tipo::Movimento,
              "Virar não freia: correr e dar meia-volta vira um impulso.",
-             "Por 0,3 s, 1,6 vez mais rápido; no máximo um a cada 1 s. O toque curto não conta."},
+             "Por 0,6 s, 1,6 vez mais rápido, segurando o rumo novo; no máximo um a cada 1 s."},
             {Id::NaoEncontrado, "404", "INF321", "404", "404", Tipo::Defesa,
              "Por um tempo você é 404 Not Found: os tiros passam sem achar ninguém.",
              "A cada 15 s, por 1,5 s."},
@@ -135,7 +135,7 @@ namespace Aprendizados {
              "Quando o professor passa em cima, ela é forçada e solta três Dúvidas para o alto. Cabem "
              "quatro no campo; a quinta força a mais velha."},
             {Id::Despacho, "despacho", "INF340", "despacho dinâmico", "despacho", Tipo::Movimento,
-             "Com um tiro chegando perto, você vira um AlunoComPressa, e o andar() dele é mais rápido.",
+             "Correndo com um tiro perto, você vira um AlunoComPressa, e o andar() dele é mais rápido.",
              "Um tiro a menos de 90 px: por 1,5 s, 1,35 vez mais rápido. Depois, 3 s de Aluno até poder "
              "de novo."},
             {Id::TryCatch, "trycatch", "INF340", "try/catch", "try/catch", Tipo::Defesa,
@@ -163,7 +163,7 @@ namespace Aprendizados {
              "de onde aquele caiu."},
             {Id::Goto, "goto", "INF110", "goto", "goto", Tipo::Movimento,
              "Armado, o goto salta você para o rótulo à frente, no rumo em que anda.",
-             "A cada 8 s. Até 110 px, para o lugar mais longe sem tiro perto; parado, ele espera."},
+             "A cada 8 s. Até 110 px, para o lugar mais longe sem tiro perto; no toque curto, ele espera."},
             {Id::Breakpoint, "breakpoint", "INF110", "breakpoint", "breakpoint", Tipo::Defesa,
              "O primeiro tiro que chega perto de você para ali, como num depurador.",
              "Um tiro a menos de 60 px para por 1,5 s; um a cada 2 s."},
@@ -181,7 +181,7 @@ namespace Aprendizados {
              "Uma Dúvida em cada seis é remota: some de você e aparece perto do professor.",
              "Aparece a 120 px dele, entre ele e você, já voando para ele."},
             {Id::Balanceamento, "balanceamento", "INF310", "balanceamento de carga", "carga", Tipo::Movimento,
-             "Com o seu lado do campo carregado de tiros, o balanceador migra você para o outro.",
+             "Com o seu lado do campo carregado de tiros, correr para o outro migra você de uma vez.",
              "A cada 10 s. Migra com 4 tiros ou mais e o dobro dos do outro lado, para o espelho, se livre."},
             {Id::CondicaoDeCorrida, "corrida", "INF310", "condição de corrida", "corrida", Tipo::Defesa,
              "Dois tiros que chegam ao mesmo lugar, na mesma hora, se destroem.",
@@ -201,9 +201,9 @@ namespace Aprendizados {
              "Três Dúvidas saem de você, uma a cada 0,1 s, no professor mais perto. No máximo uma vez a "
              "cada 1,5 s."},
             {Id::Gradiente, "gradiente", "INF420", "gradiente descendente", "gradiente", Tipo::Movimento,
-             "Os tiros perto de você viram um relevo, e você escorrega morro abaixo.",
-             "A cada 10 s, por 3,5 s. Você desliza sozinho para onde há menos tiros; quanto mais perto "
-             "eles estão, mais rápido."},
+             "Os tiros viram um relevo: fugir deles é morro abaixo, e passar entre eles, morro acima.",
+             "A cada 10 s, por 3,5 s. Descendo, você acelera; subindo, anda mais devagar, com precisão. Parado, "
+             "nada muda."},
             {Id::Guardrails, "guardrails", "INF420", "guardrails", "guardrails", Tipo::Defesa,
              "Os guardrails sobem em volta de você e barram tiros.",
              "A cada 15 s, por 5 s. Barram até três tiros; barrados os três, caem antes da hora."},
@@ -218,9 +218,9 @@ namespace Aprendizados {
              "Começa com uma em cada quatro; a cada 5 acertos melhora, até todas. Três erros seguidos, e ele "
              "recomeça."},
             {Id::Pca, "pca", "INF425", "PCA", "PCA", Tipo::Movimento,
-             "Andar num eixo só mostra a componente principal: nela, você anda mais rápido.",
-             "Depois de 0,6 s no mesmo eixo, 1,6 vez mais rápido nele, indo ou voltando. Parar ou mudar de eixo "
-             "o perde."},
+             "Num eixo só, você anda mais rápido na componente principal; cercado, devagar e com precisão.",
+             "Depois de 0,6 s no mesmo eixo, 1,6 vez mais rápido nele. Com quatro tiros a menos de 120 px, 35% "
+             "mais lento."},
             {Id::Outlier, "outlier", "INF425", "outlier", "outlier", Tipo::Defesa,
              "Você fica fora da curva, e os tiros perto de você desviam.",
              "A cada 15 s, por 2,5 s. A até 90 px, eles viram para longe de você."},
@@ -259,8 +259,8 @@ namespace Aprendizados {
              "Enquanto está perto, ele ainda acerta. Volta 2 s depois, do pé do campo, no professor. Cabem "
              "oito."},
             {Id::TrocaDeContexto, "contexto", "INF451", "troca de contexto", "contexto", Tipo::Movimento,
-             "Com um tiro chegando, o escalonador tira você da CPU e põe ao lado.",
-             "Armada a cada 9 s. Um tiro a 50 px: 0,3 s sem levar tiro, e 90 px para o lado mais vazio, se livre."},
+             "Correndo, com um tiro chegando, o escalonador tira você da CPU e põe adiante.",
+             "Armada a cada 6 s. Um tiro a 50 px: 90 px para o lado em que você corre, se livre."},
             {Id::Snapshot, "snapshot", "INF451", "snapshot", "snapshot", Tipo::Defesa,
              "A cada 5 s sem levar tiro, a VM guarda onde você está.",
              "O acerto é desfeito: você volta ao snapshot sem perder nota, e o reboot apaga os tiros em "

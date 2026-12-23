@@ -78,6 +78,12 @@ namespace Aprendizados {
         return std::min(1.0f, Declive(onde, tiros).Length());
     }
 
+    float Gradiente::NoRumo(const Vector2 escorregao, const Vector2 rumo, const float rapidez, const bool embalado) {
+        const float muda = Vector2::Dot(escorregao, rumo);
+        if (muda > 0.0f) return embalado ? muda : 0.0f;
+        return std::max(muda, -(1.0f - kPreciso) * rapidez);
+    }
+
     Vector2 Gradiente::Escorregao(const Vector2 onde, const std::vector<Vector2>& tiros) {
         return Descida(onde, tiros) * (kEscorregao * Inclinacao(onde, tiros));
     }

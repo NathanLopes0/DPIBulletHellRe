@@ -48,7 +48,7 @@ namespace {
             const Vector2 onde = campo.Centro() + Vector2(0.0f, -kAcima - 18.0f);
             switch (mTime.Andar(deltaTime, !campo.aluno.Impulsionado())) {
                 case Fato::Comecou:
-                    campo.aluno.Impulsionar(S::kPrazo, S::kFator);
+                    campo.Impulsionar(S::kPrazo, S::kFator);
                     campo.Tocar("toque.wav", 30);
                     Agiu();
                     break;

@@ -82,7 +82,7 @@ namespace PoderesDoAluno {
 
     void SinaisEmCampo::RiscarAPressa(Campo& campo) const {
         const auto* corpo = campo.aluno.GetComponent<RigidBodyComponent>();
-        if (!campo.aluno.Impulsionado() || !corpo) return;
+        if (!campo.aluno.ImpulsoValendo() || !corpo) return;
         Vector2 rumo = corpo->GetVelocity();
         if (rumo.LengthSq() < 1.0f) return;
         rumo.Normalize();

@@ -94,7 +94,7 @@ namespace Aprendizados {
                 q.rotulos.push_back({"nó 1: 1", 0.8f, 0.9f});
             }
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kMigra ? "o seu lado do campo carrega de tiros" : "o balanceador migra você para o outro";
+            q.legenda = t < kMigra ? "o seu lado do campo carrega de tiros" : "correndo para o outro, você migra já";
             return q;
         }
 

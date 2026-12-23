@@ -2,7 +2,7 @@
 // A PCA (INF 425, o Daniel) valendo na luta: os passos do aluno sao os dados. Andando um tempo quase so num
 // eixo, ele e achado (a componente principal), e nele o aluno anda 1,6 vez mais rapido; parar ou mudar de
 // eixo o perde. O ganho e somado ao passo que o aluno deu no quadro, so na parte dele no eixo. Com outro
-// impulso valendo, o ganho espera; o salto (o snapshot, o cache...) nao conta como passo.
+// impulso valendo, ou fora do embalo, o ganho espera. Cercado de tiros, ele anda mais devagar, com precisao. O salto (o snapshot, o cache...) nao conta como passo.
 //
 
 #include "Campo.h"
@@ -12,9 +12,11 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF425.h"
+#include "../../../Regras/Raspao.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -28,6 +30,8 @@ namespace {
     constexpr float kPc2 = 22.0f;
     /// O desenho acende e apaga em tanto (s): o eixo que vai e vem nao pisca.
     constexpr float kAcende = 0.15f;
+    /// O impeto (Campo::DarImpeto) se renova a cada quadro em que ela mexe no passo (s).
+    constexpr float kRenova = 0.05f;
 
     class Pca final : public Poder {
     public:
@@ -56,11 +60,22 @@ namespace {
             }
             const float acende = deltaTime / kAcende;
             mAceso = mNuvem.Eixo() ? std::min(1.0f, mAceso + acende) : std::max(0.0f, mAceso - acende);
-            if (!mNuvem.Eixo()) return;
-            mEixo = *mNuvem.Eixo();
-            if (campo.aluno.Impulsionado()) return;
+            if (mNuvem.Eixo()) mEixo = *mNuvem.Eixo();
+            const bool antes = mPreciso;
+            mPreciso = Cercado(mPreciso, TirosPerto(campo, onde));
+            if (mPreciso && !antes) Agiu();
+            // Focado, ele ja anda devagar.
+            if (mPreciso && passo && !campo.aluno.Focado()) {
+                campo.DarImpeto(kRenova);
+                const Vector2 menos = Freio(*passo);
+                campo.aluno.SetPosition(campo.aluno.GetPosition() + menos);
+                mUltimo = onde + menos;
+                return;
+            }
+            if (!passo || !mNuvem.Eixo() || campo.aluno.Impulsionado() || !campo.aluno.Embalado()) return;
             const Vector2 ganho = Ganho(*passo, mEixo);
             if (ganho.LengthSq() <= 0.0f) return;
+            campo.DarImpeto(kRenova);
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             const Vector2 novo = onde + ganho;
             if (novo.x < f.x + kDaBorda || novo.x > f.x + f.w - kDaBorda || novo.y < f.y + kDaBorda ||
@@ -75,6 +90,14 @@ namespace {
             const bool aceso = mAceso >= 1.0f;
             mPc1->SetIsVisible(aceso);
             mPc2->SetIsVisible(aceso);
+            if (mPreciso) {
+                // A precisao: a faixa do raspao, com quatro riscos de mira.
+                const Vector2 centro = campo.Centro();
+                Circulo(campo.Linhas(), centro, Raspao::kAlcance, campo.Cor(170), 20);
+                for (const Vector2& d : {Vector2(1.0f, 0.0f), Vector2(-1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(0.0f, -1.0f)}) {
+                    campo.Linhas().Acrescentar(centro + d * Raspao::kAlcance, centro + d * (Raspao::kAlcance + 9.0f), campo.Cor(170));
+                }
+            }
             if (mAceso <= 0.0f) return;
             const auto cor = [&](const int alfa) { return campo.Cor(static_cast<Uint8>(static_cast<float>(alfa) * mAceso)); };
             DrawLinhasComponent& l = campo.Linhas();
@@ -117,6 +140,16 @@ namespace {
         /// O ultimo eixo achado, e quanto do desenho dele esta aceso (0 a 1).
         Vector2 mEixo{1.0f, 0.0f};
         float mAceso = 0.0f;
+        bool mPreciso = false;
+
+        static int TirosPerto(const Campo& campo, const Vector2 onde) {
+            int perto = 0;
+            for (const BossProjectile* p : campo.Perigos()) {
+                if (p->Classe() >= 0 && p->Classe() == campo.aluno.Classe()) continue;
+                if ((p->GetPosition() - onde).LengthSq() <= kPerto * kPerto) ++perto;
+            }
+            return perto;
+        }
     };
 }
 

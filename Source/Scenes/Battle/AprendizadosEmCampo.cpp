@@ -10,6 +10,7 @@
 #include "Battle.h"
 #include "MedidaDoSemestre.h"
 #include "PoderesDoAluno/Campo.h"
+#include "PoderesDoAluno/EmbaloEmCampo.h"
 #include "PoderesDoAluno/SinaisEmCampo.h"
 #include "../../Actors/Player/Player.h"
 #include "../../Actors/Teachers/Boss.h"
@@ -41,6 +42,9 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
             const Aprendizados::Ritmo* ritmo = poder->SeuRitmo();
             if (ritmo && doParceiro && doParceiro->Tem(id)) poder->Relogio().Partir(ritmo->ComecoDoSegundo());
             mSinais->Vigiar(*poder, {Aprendizados::Da(id).tipo}, Aprendizados::Combos::E(id), mCampo->Cor());
+            if (Aprendizados::Da(id).tipo == Aprendizados::Tipo::Movimento && !mEmbalo) {
+                mEmbalo = std::make_unique<PoderesDoAluno::EmbaloEmCampo>(*mCampo);
+            }
             mPoderes.push_back(std::move(poder));
             ids.push_back(id);
             mChaves.push_back(Aprendizados::Da(id).chave);
@@ -120,6 +124,7 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
     mCampo->Andar(deltaTime);
     if (mCampo->estrelas) mCampo->estrelas->Andar(deltaTime);
     SoltarAsEstrelas();
+    if (mEmbalo) mEmbalo->Atualizar(*mCampo, deltaTime);
     for (size_t k = 0; k < mPoderes.size(); ++k) {
         const auto& poder = mPoderes[k];
         // O relogio de cada poder anda com o da luta: com combo, mais depressa fora da vez ou mais
@@ -154,6 +159,7 @@ void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {
 void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {
     mCampo->Linhas().Limpar();
     mSinais->Desenhar(*mCampo);
+    if (mEmbalo) mEmbalo->Desenhar(*mCampo);
     for (const auto& poder : mPoderes) poder->Desenhar(*mCampo);
     for (const auto& conexao : mConexoes) conexao->Desenhar(*mCampo);
 }
@@ -161,6 +167,10 @@ void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {
 void AprendizadosEmCampo::AoSerAcertado(Battle& /*b*/, const Player& aluno, const bool /*porUmTiro*/) {
     if (&aluno != &mAluno) return;
     for (const auto& poder : mPoderes) poder->AoSerAcertado(*mCampo);
+}
+
+void AprendizadosEmCampo::AoRaspar(Battle& /*b*/, const Player& aluno) {
+    if (mEmbalo && &aluno == &mAluno) mEmbalo->Raspou(*mCampo);
 }
 
 void AprendizadosEmCampo::AoDerrubar(Battle& /*b*/, const Actor* quemAtirou, const Vector2& onde) {

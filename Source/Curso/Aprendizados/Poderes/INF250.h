@@ -70,9 +70,8 @@ namespace Aprendizados {
         constexpr float kQuente = 2.0f;
         constexpr float kCorrida = 0.25f;
         constexpr float kArranque = 1.5f;
-        /// No arranque, quantas vezes a velocidade de sempre, depois de kEmbalo s para o mesmo lado.
+        /// No arranque, quantas vezes a velocidade de sempre.
         constexpr float kFator = 1.6f;
-        constexpr float kEmbalo = 0.1f;
         /// No arranque, uma Duvida a mais em cada borda do clock: o tempo entre duas (s).
         constexpr float kEntreBordas = 0.125f;
         /// O ciclo: quanto da subida ja andou (s) e quanto falta do arranque (s).

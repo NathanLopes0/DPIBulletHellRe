@@ -15,6 +15,7 @@
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Impulso.h"
 #include "../../../Curso/Aprendizados/Poderes/INF213.h"
 
 namespace PoderesDoAluno {
@@ -74,6 +75,7 @@ namespace {
             const Vector2 chegada = saida + Vector2(*x - antes.x, 0.0f);
             mAneis.push_back({saida, 0.0f});
             mAneis.push_back({chegada, 0.0f});
+            campo.DarImpeto(Aprendizados::Impulso::kDepoisDoSalto);
             campo.Avisar(Campo::Feito::DeuAVolta, chegada);
             const float xDoCarimbo = std::clamp(chegada.x, f.x + kMargemDoCarimbo, f.x + f.w - kMargemDoCarimbo);
             mCarimbo.Bater("(i + 1) % n", Vector2(xDoCarimbo, chegada.y - 44.0f), campo.Cor());

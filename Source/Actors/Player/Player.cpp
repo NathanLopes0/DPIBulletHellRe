@@ -373,9 +373,10 @@ void Player::Acorrentar(const float segundos, const float fatorDeVelocidade) {
     }
 }
 
-void Player::Impulsionar(const float segundos, const float fator) {
+void Player::Impulsionar(const float segundos, const float fator, const bool soNoEmbalo) {
     mTempoDeImpulso = std::max(mTempoDeImpulso, segundos);
     mFatorDoImpulso = fator;
+    mSoNoEmbalo = soNoEmbalo;
 }
 
 PlayerProjectile* Player::DispararExtra(const Vector2 onde, const Vector2 rumo) {

@@ -48,7 +48,7 @@ namespace {
             const bool livre = Aprendizados::Impulso::PodeRenovar(campo.aluno.Impulsionado(), campo.aluno.FatorDoImpulso(),
                                                                   kFator, mCorre > 0.0f);
             if (!achou || !livre) return;
-            campo.aluno.Impulsionar(kImpulso, kFator);
+            campo.Impulsionar(kImpulso, kFator);
             if (mCorre <= 0.0f) mCarimbo.Bater("index seek", c + Vector2(0.0f, -50.0f), campo.Cor());
             mCorre = kImpulso;
             Agiu();

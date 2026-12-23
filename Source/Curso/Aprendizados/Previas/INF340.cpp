@@ -97,7 +97,7 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, x, kY});
             q.rotulos.push_back({pressa ? "AlunoComPressa" : "Aluno", x, kY - 0.1f});
             if (t >= kTroca && t < kTroca + 0.5f) q.rotulos.push_back({"override", x, kY - 0.17f});
-            q.legenda = t < kTroca ? "um tiro chega a menos de 90 px"
+            q.legenda = t < kTroca ? "correndo, com um tiro a menos de 90 px"
                         : pressa   ? "o despacho chama o andar() do AlunoComPressa"
                                    : "depois, 3 s de Aluno até poder de novo";
             return q;

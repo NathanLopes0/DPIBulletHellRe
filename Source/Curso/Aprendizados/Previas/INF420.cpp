@@ -204,7 +204,7 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, ax, kAlunoY});
             q.legenda = t < kComeca ? "os tiros perto de você viram um relevo"
                         : t < kDesce ? "a seta aponta a descida: menos tiros"
-                        : t < 2.2f   ? "e você escorrega para lá, sozinho"
+                        : t < 2.2f   ? "fugindo para lá, você acelera"
                                      : "a cada 10 s, por 3,5 s";
             return q;
         }

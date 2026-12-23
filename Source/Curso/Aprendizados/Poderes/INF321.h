@@ -51,8 +51,9 @@ namespace Aprendizados {
 
     // ---- A transition (INF 321): virar nao freia, cada meia-volta e um impulso ----
     namespace Transition {
-        /// O impulso da meia-volta: o tempo (s) e o fator; no maximo um a cada kEntre (s).
-        constexpr float kImpulso = 0.3f;
+        /// O impulso da meia-volta: o tempo (s) - o embalo do rumo novo (Impulso::kEmbalo) sai dele - e o fator;
+        /// no maximo um a cada kEntre (s).
+        constexpr float kImpulso = 0.6f;
         constexpr float kFator = 1.6f;
         constexpr float kEntre = 1.0f;
         /// So vira quem vinha correndo: ha kCorrida (s) andando sem dar meia-volta. O toque para o lado - acertar a

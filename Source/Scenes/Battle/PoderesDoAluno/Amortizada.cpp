@@ -82,7 +82,7 @@ namespace {
             const bool corre = mAndando && Corre(mConta);
             const bool podia = Aprendizados::Impulso::PodeRenovar(aluno.Impulsionado(), aluno.FatorDoImpulso(), kFator, mDono);
             mDono = corre && podia;
-            if (mDono) aluno.Impulsionar(kRenovar, kFator);
+            if (mDono) campo.Impulsionar(kRenovar, kFator);
         }
 
         void Desenhar(Campo& campo) override {

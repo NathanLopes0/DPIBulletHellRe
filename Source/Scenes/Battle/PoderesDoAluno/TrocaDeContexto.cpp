@@ -1,8 +1,7 @@
 //
-// A troca de contexto (INF 451, o Goulart) valendo na luta: armada a cada 9 s, quando um tiro do professor
-// chega a 50 px do aluno, o escalonador troca de contexto - o aluno sai da CPU por 0,3 s, sem levar tiro, e
-// volta 90 px para o lado com menos tiros, se la estiver livre (Balanceamento::Livre); sem lado livre,
-// espera. A espera corre no relogio do poder (o cache, S12, a encurta).
+// A troca de contexto (INF 451, o Goulart) valendo na luta: armada a cada 6 s, quando um tiro do professor
+// chega a 50 px do aluno que corre de lado, o escalonador troca de contexto - o aluno volta 90 px adiante,
+// para onde ja ia, se la estiver livre (Balanceamento::Livre); senao, espera. Ele nao fica protegido. A espera corre no relogio do poder (o cache, S12, a encurta).
 //
 
 #include "Campo.h"
@@ -19,6 +18,7 @@
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Curso/Aprendizados/Impulso.h"
 #include "../../../Curso/Aprendizados/Poderes/INF310.h"
 #include "../../../Curso/Aprendizados/Poderes/INF451.h"
 
@@ -53,31 +53,26 @@ namespace {
             const float t = Agora();
             if (!C::Armado(t, mUltima) || campo.restaurando) return;
             const Vector2 c = campo.Centro();
-            std::vector<Vector2> tiros;
+            const int lado = campo.aluno.Embalado() ? C::Lado(campo.Rumo()) : 0;
+            if (lado == 0) return;
             bool perto = false;
             for (const BossProjectile* p : campo.Perigos()) {
                 if (p->Classe() >= 0 && p->Classe() == campo.aluno.Classe()) continue;
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 const Vector2 onde = colisor ? colisor->GetCenter() : p->GetPosition();
-                tiros.push_back(onde);
                 if ((onde - c).LengthSq() <= C::kGatilho * C::kGatilho) perto = true;
             }
             if (!perto) return;
-            const int lado = C::Lado(c, tiros);
-            const std::vector<Perigo> perigos = Perigos(campo);
-            for (const int l : {lado, -lado}) {
-                const std::optional<Vector2> para = Destino(campo, c, l);
-                if (!para || !Aprendizados::Balanceamento::Livre(*para, perigos) || campo.EmZona(*para)) continue;
-                campo.aluno.SetPosition(campo.aluno.GetPosition() + (*para - c));
-                campo.aluno.Proteger(C::kFora);
-                mTroca = Troca{c, *para, 0.0f};
-                mUltima = t;
-                Agiu();
-                mSave.Bater("ctx save", c + Vector2(0.0f, -40.0f), campo.Cor(160));
-                mRestore.Bater("ctx restore", *para + Vector2(0.0f, -40.0f), campo.Cor());
-                campo.Tocar("toque.wav", 35);
-                return;
-            }
+            const std::optional<Vector2> para = Destino(campo, c, lado);
+            if (!para || !Aprendizados::Balanceamento::Livre(*para, Perigos(campo)) || campo.EmZona(*para)) return;
+            campo.aluno.SetPosition(campo.aluno.GetPosition() + (*para - c));
+            campo.DarImpeto(Aprendizados::Impulso::kDepoisDoSalto);
+            mTroca = Troca{c, *para, 0.0f};
+            mUltima = t;
+            Agiu();
+            mSave.Bater("ctx save", c + Vector2(0.0f, -40.0f), campo.Cor(160));
+            mRestore.Bater("ctx restore", *para + Vector2(0.0f, -40.0f), campo.Cor());
+            campo.Tocar("toque.wav", 35);
         }
 
         void Desenhar(Campo& campo) override {
