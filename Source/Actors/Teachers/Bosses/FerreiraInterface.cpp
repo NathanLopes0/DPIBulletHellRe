@@ -390,7 +390,15 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
     // O cenario rola: a parede desce do alto, presa no mundo, com um vao. Nasce contorno e acende.
     const JogosDigitais::Campo cp = CampoPuro();
     const bool rola = momento == Camera::Livre || momento == Camera::Invertida || momento == Camera::Suave;
-    if (rola && te >= kAvisoDaCamera + g.primeiraParede && te >= mProximaParedeDaCamera) {
+    const float ondeNasce = c.y + kAlturaDaParede;
+    // Nunca colada na de antes: a pausa do professor e a camera que desce as juntariam (CabeOutraParede).
+    bool cabe = true;
+    for (const ParedeDaCamera& parede : mParedesDaCamera) {
+        for (const BossProjectile* p : parede.caixas) {
+            if (p) cabe = cabe && CabeOutraParede(p->GetPosition().y, ondeNasce, g.entreParedes, g.velocidadeDaParede);
+        }
+    }
+    if (rola && cabe && te >= kAvisoDaCamera + g.primeiraParede && te >= mProximaParedeDaCamera) {
         mProximaParedeDaCamera = te + g.entreParedes;
         // O vao nasce onde a camera, presa no mundo, ainda o leva ate o aluno. Na dupla sao dois, um
         // para cada um - e a camera e uma so.
@@ -405,7 +413,7 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
         mVaoAnteriorDaCamera = MeioDoVao(cp, primeira, g.vaoDaParede, dupla) + mCameraNoMundo.x;
         ParedeDaCamera parede;
         parede.nasceu = te;
-        for (const Vector2& onde : CaixasDaParede(cp, c.y + 150.0f, primeira, g.vaoDaParede, dupla)) {
+        for (const Vector2& onde : CaixasDaParede(cp, ondeNasce, primeira, g.vaoDaParede, dupla)) {
             if (BossProjectile* p = PecaAndando(kGatilhoDaCaixa, onde, "Caixa", Vector2(0.0f, g.velocidadeDaParede))) {
                 p->DefinirEnfeite(true);
                 parede.caixas.push_back(p);
