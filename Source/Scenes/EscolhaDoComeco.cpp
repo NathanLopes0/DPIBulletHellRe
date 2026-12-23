@@ -11,6 +11,7 @@
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Actors/Actor.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
@@ -93,11 +94,13 @@ void EscolhaDoComeco::OnProcessInput(const Uint8* keyState) {
     if (passo != 0 && mPainel) {
         mSelecionada = (mSelecionada + passo + kQuantas) % kQuantas;
         mPainel->Selecionar(mSelecionada);
+        SonsDeMenu::Mudar(mGame);
     }
 
     const bool confirmar = Painel::Apertado(keyState, quem, Painel::Botao::Um)
                         || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     if (mBordaConfirmar.Bateu(confirmar)) {
+        SonsDeMenu::Confirmar(mGame);
         if (mSelecionada == kJogarAgora) JogarAgora();
         else mGame->RequestSceneChange(SceneType::CriacaoDePersonagem);
     }

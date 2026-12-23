@@ -46,6 +46,11 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawCartaoComponent.h
         Source/Components/DrawComponents/DrawFaiscasComponent.cpp
         Source/Components/DrawComponents/DrawFaiscasComponent.h
+        Source/Components/DrawComponents/DrawCursorDeMenuComponent.cpp
+        Source/Components/DrawComponents/DrawCursorDeMenuComponent.h
+        Source/Components/DrawComponents/DrawFiguraDoNivelComponent.cpp
+        Source/Components/DrawComponents/DrawFiguraDoNivelComponent.h
+        Source/Components/DrawComponents/Pixels.h
         Source/Components/DrawComponents/DrawFolhaComponent.cpp
         Source/Components/DrawComponents/DrawFolhaComponent.h
         Source/Components/DrawComponents/DrawSimboloDaClasseComponent.cpp
@@ -90,6 +95,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/FundoDeCena.h
         Source/Scenes/PainelDeMenu.cpp
         Source/Scenes/PainelDeMenu.h
+        Source/Scenes/SonsDeMenu.cpp
+        Source/Scenes/SonsDeMenu.h
         Source/Scenes/TextoDeCena.cpp
         Source/Scenes/TextoDeCena.h
         Source/Scenes/Opcoes.h

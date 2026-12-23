@@ -1,5 +1,5 @@
 //
-// O cartao das telas de escolha: a caixa que cresce, brilha e pulsa quando o cursor chega.
+// O cartao das telas de escolha: a caixa de pixels que cresce e ganha a mira quando o cursor chega.
 //
 
 #pragma once
@@ -8,9 +8,9 @@
 
 #include "DrawComponent.h"
 
-/// Uma caixa de pontas redondas centrada no ator, com um degrade leve e uma moldura. Em foco ela
-/// cresce (Destaque::kCresce), passa para as cores do foco e ganha um brilho em volta, que respira
-/// com o pulso. Quem anda com o foco e com o pulso e a cena (Interface/Destaque.h).
+/// Uma caixa de canto em degraus centrada no ator (Pixels.h), de cores chapadas. Em foco ela cresce em
+/// poucos quadros (Destaque::kCresce), passa para as cores do foco, e a mira nos cantos abre e fecha com
+/// o pulso. Quem anda com o foco e com o pulso e a cena (Interface/Destaque.h).
 class DrawCartaoComponent : public DrawComponent {
 
 public:
@@ -27,6 +27,10 @@ public:
     /// O foco (0 a 1) e o pulso da moldura (0 a 1).
     void SetFoco(const float foco, const float pulso) { mFoco = foco; mPulso = pulso; }
     void SetCores(const Cores parado, const Cores emFoco) { mParado = parado; mEmFoco = emFoco; }
+    /// Aceso: a caixa clareia inteira, no pisca de quem foi escolhido (Interface/Confirmacao.h).
+    void SetClarao(const bool aceso) { mClarao = aceso; }
+    /// Sem a mira: para os cartoes que ficam encostados.
+    void SetCantoneiras(const bool tem) { mCantoneiras = tem; }
 
 private:
     int mLargura;
@@ -35,4 +39,6 @@ private:
     Cores mEmFoco;
     float mFoco = 0.0f;
     float mPulso = 0.0f;
+    bool mClarao = false;
+    bool mCantoneiras = true;
 };

@@ -12,10 +12,12 @@
 #include "EntradaEmFila.h"
 #include "Scene.h"
 #include "../Entrada/Borda.h"
+#include "../Interface/Confirmacao.h"
 
 class Font;
 class Actor;
 class DrawCartaoComponent;
+class DrawCursorDeMenuComponent;
 class DrawTextComponent;
 
 /// As seis provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
@@ -64,6 +66,9 @@ private:
     std::unique_ptr<Font> mFonte;
     std::vector<DrawCartaoComponent*> mCartoes;
     EntradaEmFila mEntrada;
+    /// O pisca do cartao da vez quando o aluno vai para a prova, e os pixels que saltam dele.
+    Confirmacao mConfirmacao;
+    DrawCursorDeMenuComponent* mEstouro = nullptr;
     DrawTextComponent* mRodape = nullptr;
     DrawTextComponent* mAviso = nullptr;
     float mTempo = 0.0f;

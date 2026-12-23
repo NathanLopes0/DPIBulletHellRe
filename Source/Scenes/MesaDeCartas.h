@@ -36,7 +36,7 @@ class Scene;
 
 /// O lado de um aluno na escolha do aprendizado (EscolhaDoAprendizado): as cartas dele, o cursor, a
 /// linha do que ele ja sabe e o anuncio do que acabou de aprender. As cartas chegam de costas e viram; a
-/// do cursor sobe e brilha na cor da classe, e as outras recuam; a escolhida voa para o caderno do
+/// do cursor sobe e ganha a mira na cor da classe, e as outras recuam; a escolhida voa para o caderno do
 /// aluno, no alto da mesa, e as outras se desfazem (Destaque.h). Nada disso segura o botao: confirmar
 /// vale desde o primeiro quadro, e de novo pula o anuncio. Cada efeito e da carta, e nao do lugar dela
 /// na tela.

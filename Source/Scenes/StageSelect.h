@@ -7,6 +7,7 @@
 #include "Scene.h"
 #include "SelosDeMencao.h"
 #include "../Entrada/Borda.h"
+#include "../Interface/Confirmacao.h"
 #include "../Motor/Game.h" // Incluir para o enum int
 #include <vector>
 #include "../Entrada/Navegacao.h"
@@ -21,6 +22,7 @@
 
 class DrawAnimatedComponent;
 class DrawCaixaComponent;
+class DrawCursorDeMenuComponent;
 class DrawLinhasComponent;
 
 class Font;
@@ -90,6 +92,19 @@ private:
     static constexpr Uint8 kAlfaDoHalo = 90;
 
     void HandleSelectionInput(const Uint8* keyState);
+    [[nodiscard]] static bool EntrarApertado(const Uint8* keyState);
+    /// A materia em foco, aberta: a batalha, ou antes dela a escolha do orientador.
+    void EntrarNaMateria();
+
+    /// O cursor de pixels em volta do losango em foco: chega de fora a cada mudanca, e pisca com o losango
+    /// quando a materia e escolhida, antes de a tela trocar (Interface/Confirmacao.h).
+    void AtualizarOCursor(float deltaTime);
+    DrawCursorDeMenuComponent* mCursor = nullptr;
+    float mNoCursor = 0.0f;
+    Confirmacao mConfirmacao;
+    static constexpr int kOrdemDoCursor = 125;   ///< por cima do losango e do nome dele
+    static inline const SDL_Color kCorDoCursor{255, 214, 90, 255};
+    static inline const SDL_Color kCorDoCursorFechado{150, 158, 180, 255};
     size_t mSelectedIndex{};
 
     // ---- Funções Auxiliares de CreateStageButtons ----

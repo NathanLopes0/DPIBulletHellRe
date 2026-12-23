@@ -5,6 +5,7 @@
 #pragma once
 
 #include <array>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -12,14 +13,18 @@
 #include "EntradaEmFila.h"
 #include "Scene.h"
 #include "../Curso/Semestre.h"
+#include "../Interface/Confirmacao.h"
 #include "../Entrada/Borda.h"
+#include "../Motor/Math.h"
 #include "../Regras/Dificuldade.h"
 
 class Font;
 class Actor;
 class DrawCaixaComponent;
 class DrawCartaoComponent;
+class DrawCursorDeMenuComponent;
 class DrawFaiscasComponent;
+class DrawFiguraDoNivelComponent;
 class DrawTextComponent;
 class DrawTrilhaDoSemestreComponent;
 
@@ -27,7 +32,8 @@ class DrawTrilhaDoSemestreComponent;
 /// A dificuldade e de quem joga. Quem ja passou numa secreta, jogando sozinho, ve uma terceira
 /// escolha embaixo dos dois cartoes: o Modo Semestre (Curso/Semestre.h), que tem a curva de
 /// dificuldade dele - e a faixa a mostra, com as seis provas em miniatura acendendo uma a uma. A
-/// escolha em foco cresce e brilha (Interface/Destaque.h); nada disso segura o botao.
+/// escolha em foco cresce, acende a figura dela e ganha a mira (Interface/Destaque.h). Confirmada, ela
+/// pisca antes de a tela trocar (Interface/Confirmacao.h), e quem aperta de novo pula o pisca.
 class EscolhaDaDificuldade : public Scene {
 public:
     explicit EscolhaDaDificuldade(Game* game);
@@ -43,11 +49,16 @@ private:
     Actor* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
                  int linhas = 1, int ordem = kOrdemDoTexto);
 
+    /// Os pixels que saltam de uma caixa quando ela e escolhida, centrados em 'onde'.
+    DrawCursorDeMenuComponent* Estouro(const Vector2& onde, int largura, int altura);
+
     void CriarCartaoDoNivel(int k, float x, float y);
     void CriarFaixaDoSemestre(float x, float y);
 
     /// Se a escolha 'k' (os niveis, e depois deles a faixa do semestre) esta com o cursor.
     [[nodiscard]] bool ComOCursor(int k) const;
+    /// O pisca da escolha feita, e depois dele 'noFim'.
+    void Confirmar(std::function<void()> noFim);
     /// O foco de cada escolha, o veu e a trilha como estao agora.
     void Mostrar();
 
@@ -63,6 +74,11 @@ private:
 
     std::unique_ptr<Font> mFonte;
     std::array<DrawCartaoComponent*, Dificuldade::kQuantos> mCartoes{};
+    /// As duas figuras de cada cartao, uma de cada lado do nome.
+    std::array<std::array<DrawFiguraDoNivelComponent*, 2>, Dificuldade::kQuantos> mFiguras{};
+    /// Os pixels que saltam da escolha confirmada.
+    std::array<DrawCursorDeMenuComponent*, Dificuldade::kQuantos + 1> mEstouros{};
+    Confirmacao mConfirmacao;
     /// Quanto cada escolha esta em foco (0 a 1): os dois cartoes e a faixa.
     std::array<float, Dificuldade::kQuantos + 1> mFocos{};
     float mTempo = 0.0f;

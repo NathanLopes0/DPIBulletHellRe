@@ -112,6 +112,18 @@ o andamento (D5, D7).
   duas, o brilho passa da aprovada para a próxima, e no semestre concluído corre
   por todas. Os tempos são puros (`Interface/Destaque.h`), e nenhum segura o
   botão: confirmar vale desde o primeiro quadro.
+- **O traço de pixels** (23/12/2026): as telas de escolha desenham como o título
+  do jogo, em pixels de 4 px, com canto em degraus, cor chapada, xadrez entre dois
+  tons e contorno azul-marinho (`Pixels.h`), e o movimento passa por poucos
+  quadros em vez de deslizar (`Destaque::EmPassos`). Em foco, no lugar do brilho,
+  a mira abre e fecha nos cantos do cartão. Vale para o jogo todo: o Normal tem um
+  livro que vira a página, o Difícil uma chama, e o menu principal e o losango da
+  seleção de fases, um cursor (`DrawCursorDeMenuComponent`). Quem confirma vê a
+  escolha piscar por 0,26 s antes de a tela trocar (`Interface/Confirmacao.h`), e
+  o botão de novo pula. Mudar de opção e confirmar têm um som cada
+  (`Scenes/SonsDeMenu.h`, gerados por `Ferramentas/gerar_sons.py`). Os traços e as
+  luzes dos poderes, na luta e na prévia das cartas, saem em pixels também
+  (`DrawLinhasComponent::DefinirPixels`).
 - **O caminho**: o `Game` guarda o `Andamento` e o nível de antes
   (`ComecarSemestre`, `IrParaAProvaDoSemestre`, `RegistrarNotaDoSemestre`,
   `SairDoSemestre`). A tela do semestre (`TelaDoSemestre`, com os textos em
@@ -224,7 +236,7 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   (`Destaque`). As cartas chegam de costas, uma atrás da outra, e viram: o verso
   mostra o símbolo da classe (`SimboloDaClasse`: a seta do tiro, as divisas do
   movimento, o escudo da defesa e o alvo do campo), que fica depois ao lado da
-  etiqueta. A do cursor sobe e brilha na cor da classe, e as outras escurecem.
+  etiqueta. A do cursor sobe e ganha a mira na cor da classe, e as outras escurecem.
   A que fecha um combo ou uma conexão tem faíscas em volta antes de ser
   escolhida.
 - Escolher é um momento: a carta escolhida clareia e ganha o carimbo

@@ -4,11 +4,12 @@
 
 #include "DrawFaiscasComponent.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <SDL_render.h>
 
-#include "Pincel.h"
+#include "Pixels.h"
 #include "../../Actors/Actor.h"
 #include "../../Interface/Destaque.h"
 
@@ -16,8 +17,8 @@ namespace {
     constexpr float kVoltaDaFaisca = 1.5f;
     constexpr float kLongeDaCaixa = 4.0f;    ///< a mais perto; a mais longe fica a kEspalhadas a mais
     constexpr float kEspalhadas = 11.0f;
-    constexpr int kRaioDaOnda = 14;
-    constexpr int kEspessuraDaOnda = 4;
+    /// Cada cruz cresce e encolhe em tantos quadros.
+    constexpr int kQuadrosDaFaisca = 3;
 
     /// Um numero de 0 a 1 que so depende de 'k' e de 'semente': cada faisca tem o seu lugar.
     float Sorteio(const int k, const int semente) {
@@ -47,10 +48,11 @@ void DrawFaiscasComponent::Draw(SDL_Renderer* renderer) {
         const Destaque::Onda onda = Destaque::OndaDaCarta(mOndas, k);
         if (onda.opacidade <= 0.0f) continue;
         const int folga = Px(onda.folga);
-        Pincel::Moldura(renderer, Px(canto.x) - folga, Px(canto.y) - folga, mLargura + 2 * folga, mAltura + 2 * folga,
-                        kRaioDaOnda + folga / 3, kEspessuraDaOnda, mCor, 0.85f * onda.opacidade);
+        Pixels::Moldura(renderer, Px(canto.x) - folga, Px(canto.y) - folga, mLargura + 2 * folga, mAltura + 2 * folga,
+                        Pixels::kDegraus + folga / (6 * Pixels::kLado), mCor, onda.opacidade);
     }
 
+    constexpr int kLado = Pixels::kLado;
     // As cruzinhas: a cada volta, noutro lugar da beirada.
     for (int k = 0; k < mQuantas && mForca > 0.0f; ++k) {
         const float fase = mTempo / kVoltaDaFaisca + Sorteio(k, 1);
@@ -64,13 +66,13 @@ void DrawFaiscasComponent::Draw(SDL_Renderer* renderer) {
         else if ((ao -= w) < h) onde = Vector2(w + longe, ao);
         else if ((ao -= h) < w) onde = Vector2(ao, h + longe);
         else onde = Vector2(-longe, ao - w);
-        const int cx = Px(canto.x + onde.x);
-        const int cy = Px(canto.y + onde.y);
-        const int braco = 1 + Px(4.0f * brilho);
-        Pincel::Cor(renderer, k % 3 == 0 ? Pincel::Clarear(mCor, 0.8f) : mCor, brilho * mForca);
-        const SDL_Rect deitada{cx - braco, cy - 1, 2 * braco + 1, 2};
-        const SDL_Rect emPe{cx - 1, cy - braco, 2, 2 * braco + 1};
-        SDL_RenderFillRect(renderer, &deitada);
-        SDL_RenderFillRect(renderer, &emPe);
+        // Um ponto, uma cruz pequena, uma cruz grande, e de volta; nunca meio apagada.
+        const int braco = std::min(kQuadrosDaFaisca - 1, static_cast<int>(brilho * static_cast<float>(kQuadrosDaFaisca))) * kLado;
+        const int cx = Px(canto.x) + Pixels::NaGrade(onde.x);
+        const int cy = Px(canto.y) + Pixels::NaGrade(onde.y);
+        Pincel::Cor(renderer, k % 3 == 0 ? Pincel::Clarear(mCor, 0.8f) : mCor, mForca);
+        Pixels::Retangulo(renderer, cx - braco, cy, 2 * braco + kLado, kLado);
+        Pixels::Retangulo(renderer, cx, cy - braco, kLado, braco);
+        Pixels::Retangulo(renderer, cx, cy + kLado, kLado, braco);
     }
 }

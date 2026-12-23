@@ -4,22 +4,39 @@
 
 #include "SimboloDaClasse.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "Pincel.h"
 
 namespace {
-    /// Uma fileira do simbolo: de 'de' a 'ate' (em raios, a partir do meio), na altura de agora.
+    /// Quantos pixels do simbolo cabem no raio: o pequeno e o do verso tem o mesmo desenho, em tamanhos
+    /// diferentes.
+    constexpr float kPixelsNoRaio = 6.5f;
+
+    /// Uma fileira do simbolo: de 'de' a 'ate' (em raios, a partir do meio), na altura de agora, com as
+    /// pontas no pixel mais perto.
     struct Pincelada {
         SDL_Renderer* r;
         Vector2 centro;
         float raio;
         float largura;
+        int lado;
 
         void operator()(const float y, const float de, const float ate) const {
             if (ate <= de) return;
-            const auto x = [this](const float u) { return static_cast<int>(std::lround(centro.x + u * raio * largura)); };
-            SDL_RenderDrawLine(r, x(de), static_cast<int>(centro.y + y), x(ate), static_cast<int>(centro.y + y));
+            const auto x = [this](const float u) {
+                const auto pixels = static_cast<float>(std::lround(u * raio / static_cast<float>(lado)));
+                return static_cast<int>(std::lround(centro.x + pixels * static_cast<float>(lado) * largura));
+            };
+            int esquerda = x(de), w = x(ate) - x(de);
+            // Mais fina que um pixel, ela e um pixel, no lugar do meio dela.
+            if (w <= 0) {
+                w = std::max(1, static_cast<int>(std::lround(static_cast<float>(lado) * largura)));
+                esquerda = static_cast<int>(std::lround(centro.x + 0.5f * (de + ate) * raio * largura)) - w / 2;
+            }
+            const SDL_Rect fileira{esquerda, static_cast<int>(centro.y + y) - lado / 2, w, lado};
+            SDL_RenderFillRect(r, &fileira);
         }
     };
 
@@ -52,9 +69,10 @@ namespace SimboloDaClasse {
 
     void Desenhar(SDL_Renderer* renderer, const Aprendizados::Tipo tipo, const Vector2& centro, const float raio,
                   const SDL_Color cor, const float alfa, const float largura) {
-        const Pincelada linha{renderer, centro, raio, largura};
-        const int alto = static_cast<int>(std::ceil(raio));
-        for (int i = -alto; i <= alto; ++i) {
+        const int lado = std::max(2, static_cast<int>(std::lround(raio / kPixelsNoRaio)));
+        const Pincelada linha{renderer, centro, raio, largura, lado};
+        const int alto = static_cast<int>(std::ceil(raio / static_cast<float>(lado))) * lado;
+        for (int i = -alto; i <= alto; i += lado) {
             const auto y = static_cast<float>(i);
             const float v = y / raio;
             switch (tipo) {
