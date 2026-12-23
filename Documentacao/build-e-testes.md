@@ -44,6 +44,8 @@ executável, que acha o `Assets/` ao lado dele e cria o `Saves/` ali mesmo.
   baixa o SDL2 para MinGW das releases oficiais. O `.exe` sai com
   `DPI_SEM_CONSOLE=ON` (sem a janela preta do console) e com o runtime do C++
   dentro dele; ao lado vão as DLLs do SDL2 e a `libwinpthread-1.dll`.
+  O ícone do `.exe`, que a janela e a barra de tarefas também usam, é o
+  `Ferramentas/icone/icone.ico`, desenhado por `Ferramentas/gerar_icone.py`.
 - **Linux**: o script compila o próprio SDL2 (em `build-pacotes/sdl-linux/`,
   uns minutos na primeira vez) com o mínimo: imagens pelo stb_image, OGG, MP3,
   FLAC e WAV pelos decodificadores embutidos do SDL_mixer, e o freetype e o

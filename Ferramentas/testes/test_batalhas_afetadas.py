@@ -308,6 +308,15 @@ class OConservador(RepositorioDeMentira):
         self.assertTudo(s)
         self.assertIn('fora da lista de fontes', rel)
 
+    def test_o_icone_do_windows_roda_so_a_fumaca(self):
+        self.escrever('CMakeLists.txt', CMAKE.replace(
+            'add_executable(DPIBulletHellRe\n',
+            'add_executable(DPIBulletHellRe\n        Ferramentas/icone/icone.rc\n'))
+        s, rel = self.escolha()
+        self.assertSoAFumacaTradicional(s)
+        self.assertEqual(s['quantas_semestre'], '1')
+        self.assertIn('fumaca     Ferramentas/icone/icone.rc (entrou ou saiu do CMakeLists.txt)', rel)
+
     def test_todas_pedidas_roda_tudo(self):
         with contextlib.redirect_stdout(io.StringIO()):
             s = ba.main(['--todas'], raiz=self.raiz)
