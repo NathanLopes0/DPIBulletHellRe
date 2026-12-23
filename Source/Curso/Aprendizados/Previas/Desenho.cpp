@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 #include "../../../Motor/Math.h"
 
@@ -85,7 +86,7 @@ namespace Aprendizados {
             if (x > 0.02f && x < 0.98f && y > 0.02f && y < 0.98f) q.pontos.push_back({marca, x, y});
         }
 
-        void Onda(Quadro& q, const float cx, const float cy, const float raio) {
+        void Onda(Quadro& q, const float cx, const float cy, const float raio, const Marca cor) {
             if (raio <= 0.0f) return;
             constexpr int kLados = 28;
             const auto ponto = [&](const int k) {
@@ -98,7 +99,7 @@ namespace Aprendizados {
             for (int k = 0; k < kLados; ++k) {
                 const auto a = ponto(k);
                 const auto b = ponto(k + 1);
-                if (dentro(a) && dentro(b)) Tracar(q, Marca::Estrela, a.first, a.second, b.first, b.second);
+                if (dentro(a) && dentro(b)) Tracar(q, cor, a.first, a.second, b.first, b.second);
             }
         }
 
@@ -108,6 +109,38 @@ namespace Aprendizados {
                 if (raio > 0.0f && std::hypot(x - cx, (y - cy) / kAspecto) <= raio) continue;
                 q.pontos.push_back({Marca::TiroDoProfessor, x, y});
             }
+        }
+
+        int Raspar(Quadro& q, const float x, const float y, const std::vector<Rente>& tiros, const float t) {
+            constexpr float kFaixa = 0.052f;
+            constexpr float kPassa = 0.066f;
+            constexpr float kDesce = 0.75f;
+            constexpr float kAcende = 0.22f;
+            int passaram = 0;
+            float desde = kAcende;
+            float lado = 0.0f;
+            for (const Rente& r : tiros) {
+                const float dy = kDesce * (t - r.quando);
+                if (dy > -0.42f) NoCampo(q, Marca::TiroDoProfessor, x + r.lado * kPassa, y + dy);
+                if (t < r.quando) continue;
+                ++passaram;
+                desde = t - r.quando;
+                lado = r.lado;
+            }
+            constexpr int kLados = 16;
+            for (int k = 0; k < kLados; ++k) {
+                const float a0 = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados);
+                const float a1 = Math::TwoPi * static_cast<float>(k + 1) / static_cast<float>(kLados);
+                const bool acesa = desde < kAcende && std::cos(0.5f * (a0 + a1)) * lado > 0.5f;
+                Tracar(q, acesa ? Marca::Efeito : Marca::Apagado, x + kFaixa * std::cos(a0), y + kFaixa * kAspecto * std::sin(a0),
+                       x + kFaixa * std::cos(a1), y + kFaixa * kAspecto * std::sin(a1));
+            }
+            q.pontos.push_back({Marca::Aluno, x, y});
+            return passaram;
+        }
+
+        void Contar(Quadro& q, const float x, const float y, const int raspoes, const int precisa) {
+            q.rotulos.push_back({std::to_string(std::min(raspoes, precisa)) + "/" + std::to_string(precisa), x, y + 0.16f});
         }
 
         const std::vector<std::pair<float, float>>& CampoCheio() {

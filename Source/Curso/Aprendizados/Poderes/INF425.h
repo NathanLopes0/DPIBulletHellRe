@@ -1,5 +1,5 @@
 //
-// As regras puras dos poderes da INF 425 (o Daniel): a regressao, o outlier, o k-medias, a PCA, o
+// As regras puras dos poderes da INF 425 (o Daniel): a regressao, o outlier, o k-medias, a correlacao, o
 // histograma e o bootstrap. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
 // carta em Previas/INF425.cpp.
 //
@@ -88,52 +88,17 @@ namespace Aprendizados {
         Agrupamento Agrupar(const std::vector<Vector2>& pontos, int k);
     }
 
-    // ---- A PCA (INF 425): andar num eixo so o acha, e nele o aluno anda mais rapido ----
-    namespace Pca {
-        /// No eixo principal, tantas vezes mais rapido; no outro, como sempre.
-        constexpr float kFator = 1.6f;
-        /// Os dados sao os passos do aluno nos ultimos kJanela (s) andando. Com a janela cheia e pelo menos
-        /// kAcha da variancia num eixo so, ele e a PC1; ela vale ate a variancia nele cair de kPerde, ou o
-        /// aluno ficar parado por kParado (s).
-        constexpr float kJanela = 0.6f;
-        constexpr float kAcha = 0.9f;
-        constexpr float kPerde = 0.7f;
-        constexpr float kParado = 0.25f;
-        /// Um passo maior que isto (px) num quadro e um salto (o snapshot, o cache...), e nao andar.
-        constexpr float kSalto = 40.0f;
-        /// A componente principal dos 'passos' (unitaria; o sinal nao importa): o autovetor do maior
-        /// autovalor de soma(p * p^T). Sem passo nenhum, nada.
-        std::optional<Vector2> Componente(const std::vector<Vector2>& passos);
-        /// Quanto da variancia dos 'passos' esta no 'eixo' (unitario), de 0 a 1.
-        float Explicada(const std::vector<Vector2>& passos, Vector2 eixo);
-        /// Cercado, a reducao de dimensao vira precisao: com kMuitos tiros a ate kPerto (px) dele, o aluno anda a
-        /// kPreciso da rapidez em qualquer rumo, ate sobrar menos que kMuitos - 1.
-        constexpr float kPerto = 120.0f;
-        constexpr int kMuitos = 4;
-        constexpr float kPreciso = 0.65f;
-        /// Se ele anda com precisao agora, com 'perto' tiros em volta; 'antes', se ja andava.
-        bool Cercado(bool antes, int perto);
-        /// O que a precisao tira do 'passo'.
-        Vector2 Freio(Vector2 passo);
-        /// O que o 'passo' ganha no eixo 'eixo' (unitario): (kFator - 1) vezes a parte dele no eixo.
-        Vector2 Ganho(Vector2 passo, Vector2 eixo);
-        /// A nuvem dos passos, e a PC1 achada nela.
-        class Nuvem {
-        public:
-            /// Mais 'dt' s, em que o aluno andou 'passo' (px). Devolve se a PC1 foi achada agora.
-            bool Andar(Vector2 passo, float dt);
-            void Esquecer();
-            [[nodiscard]] const std::optional<Vector2>& Eixo() const { return mEixo; }
-            /// Quanto da janela os passos ja enchem, de 0 a 1.
-            [[nodiscard]] float Cheia() const;
-
-        private:
-            /// Cada passo, com o tempo dele.
-            std::deque<std::pair<float, Vector2>> mPassos;
-            float mAndando = 0.0f;
-            float mParado = 0.0f;
-            std::optional<Vector2> mEixo;
-        };
+    // ---- A correlacao (INF 425): os tiros que andam como o que passou rente somem ----
+    namespace Correlacao {
+        constexpr int kRaspoes = 4;
+        /// O r entre dois rumos: 1 no mesmo sentido, 0 de lado, -1 ao contrario - o cosseno do angulo entre as
+        /// velocidades. Parado, nao ha r: zero.
+        float R(Vector2 a, Vector2 b);
+        /// Somem os tiros com r de kForte (uns 14 graus) para cima com o ultimo que raspou o aluno, ate kMaximo.
+        constexpr float kForte = 0.97f;
+        constexpr int kMaximo = 10;
+        /// Quais, entre os de 'velocidades': os indices, do r maior ao menor.
+        std::vector<std::size_t> Correlacionados(Vector2 rente, const std::vector<Vector2>& velocidades);
     }
 
     // ---- O histograma (INF 425): a coluna mais cheia do campo e cortada ----

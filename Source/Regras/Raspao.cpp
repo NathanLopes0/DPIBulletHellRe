@@ -6,11 +6,12 @@
 
 namespace Raspao {
 
-    bool NaFaixa(const Vector2& aluno, const float raioDoAluno, const Vector2& projetil, const float raio) {
+    bool NaFaixa(const Vector2& aluno, const float raioDoAluno, const Vector2& projetil, const float raio,
+                 const float alcance) {
         const float d2 = (projetil - aluno).LengthSq();
         const float encosta = raio + raioDoAluno;
-        const float alcance = raio + kAlcance;
-        return d2 > encosta * encosta && d2 <= alcance * alcance;
+        const float ate = raio + alcance;
+        return d2 > encosta * encosta && d2 <= ate * ate;
     }
 
     Vector2 OndeFaisca(const Vector2& aluno, const Vector2& projetil) {

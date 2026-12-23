@@ -1,6 +1,6 @@
 //
-// As regras puras dos poderes da INF 310 (o Vitor): o fork(), o RPC, o balanceamento de carga, a condicao
-// de corrida, o semaforo e o produtor-consumidor. O lado SDL de cada um esta em
+// As regras puras dos poderes da INF 310 (o Vitor): o fork(), o RPC, o deadlock, a condicao de corrida, o
+// semaforo e o produtor-consumidor. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF310.cpp.
 //
 
@@ -56,36 +56,18 @@ namespace Aprendizados {
         std::optional<Vector2> Onde(Vector2 aluno, Vector2 professor);
     }
 
-    // ---- O balanceamento de carga (INF 310): o aluno migra para o no mais leve ----
-    namespace Balanceamento {
-        /// A cada 10 s o balanceador fica armado; armado, migra o aluno quando o no dele pesa.
-        constexpr float kEspera = 10.0f;
-        /// O no do aluno pesa com pelo menos kMinimo tiros e o dobro dos do outro.
-        constexpr int kMinimo = 4;
-        /// O lugar do espelho so serve sem perigo a menos de tanto (px) da borda dele.
-        constexpr float kLivre = 40.0f;
-        /// O que machuca no lugar novo (um tiro ou o corpo do professor): o centro e o raio (px).
-        struct Perigo {
-            Vector2 centro;
-            float raio = 0.0f;
-        };
-        /// O no de 'x' no campo de 'esquerda' a 'direita': 0 a metade da esquerda, 1 a da direita.
-        int No(float x, float esquerda, float direita);
-        /// Quantos tiros em cada no, entre os 'tiros', contando so os da metade de baixo do campo (de
-        /// 'meio' para baixo).
-        std::pair<int, int> Cargas(const std::vector<Vector2>& tiros, float esquerda, float direita, float meio);
-        /// Se o aluno, com 'meus' tiros no no dele e 'outros' no outro, migra.
-        bool Migra(int meus, int outros);
-        /// Se quem esta no no 'no' e anda no 'rumo' (unitario) vai para o outro: o balanceador so leva quem ja ia.
-        constexpr float kDeLado = 0.5f;
-        bool ParaOOutro(int no, Vector2 rumo);
-        /// Se 'onde' esta sem perigo a menos de kLivre da borda dele.
-        bool Livre(Vector2 onde, const std::vector<Perigo>& perigos);
-        /// Se esta armado aos 't' s do relogio do poder, com a ultima migracao aos 'ultimo' (negativo:
-        /// nenhuma).
-        bool Armado(float t, float ultimo);
-        /// A barra: cheia e acesa armado; depois da migracao, enchendo ate armar de novo.
-        Recarga EmT(float t, float ultimo);
+    // ---- O deadlock (INF 310): os tiros em volta esperam uns pelos outros, e ninguem anda ----
+    namespace Deadlock {
+        constexpr int kRaspoes = 5;
+        /// Os kNoCiclo tiros mais perto do aluno, a ate kAlcance (px), travam por kTrava (s), cada um esperando o
+        /// seguinte, e morrem juntos. Um processo sozinho nao faz deadlock: com menos de kMinimo, ele espera.
+        constexpr float kAlcance = 200.0f;
+        constexpr int kNoCiclo = 6;
+        constexpr int kMinimo = 2;
+        constexpr float kTrava = 1.5f;
+        /// A espera circular de quem esta em 'onde': os indices, em volta do meio deles. Cada um espera o seguinte,
+        /// e o ultimo, o primeiro.
+        std::vector<std::size_t> Ciclo(const std::vector<Vector2>& onde);
     }
 
     // ---- A condicao de corrida (INF 310): dois tiros no mesmo lugar, na mesma hora, se destroem ----

@@ -14,10 +14,9 @@ namespace Aprendizados {
              "A cada oito Dúvidas, a próxima é uma consulta: a sua coluna inteira, de uma vez.",
              "Sem tempo de voo: acerta o professor se ele estiver na sua coluna, e derruba os derrubáveis "
              "do caminho."},
-            {Id::Indice, "indice", "INF220", "índice", "índice", Tipo::Movimento,
-             "A coluna do campo que você deixa entra no índice; voltar a ela é bem mais rápido.",
-             "São 8 colunas. Cada uma entra 3,5 s depois de você sair; voltando a ela, 1,5 vez mais rápido "
-             "por meio segundo, e a entrada se gasta."},
+            {Id::OrderBy, "orderby", "INF220", "ORDER BY", "ORDER BY", Tipo::Raspao,
+             "Cinco raspões, e os tiros em volta se arrumam em colunas, com você no corredor entre duas.",
+             "ORDER BY x: os tiros a até 300 px caem retos, em colunas a 64 px uma da outra."},
             {Id::Rollback, "rollback", "INF220", "ROLLBACK", "ROLLBACK", Tipo::Defesa,
              "BEGIN: uma transação se abre em volta de você; se a nota cair, ela volta.",
              "A cada 20 s, por 5 s. No fim, se a nota caiu, ROLLBACK: ela volta ao que era no BEGIN; se "
@@ -35,9 +34,9 @@ namespace Aprendizados {
             {Id::ArvoreDeBusca, "arvore", "INF213", "árvore de busca", "árvore", Tipo::Tiro,
              "Uma Dúvida em cada duas busca o professor como a chave desce na árvore.",
              "Em cada comparação, < ou >, ela vira para o lado dele, cada vez menos."},
-            {Id::FilaCircular, "fila", "INF213", "fila circular", "fila", Tipo::Movimento,
-             "As bordas do campo se ligam: saindo por um lado, você entra pelo outro.",
-             "A cada 12 s, por 4 s. Só pelos lados, como o índice que volta ao começo: (i + 1) % n."},
+            {Id::Avl, "avl", "INF213", "árvore AVL", "AVL", Tipo::Raspao,
+             "Raspar mais de um lado desequilibra a árvore, e ela gira os tiros em volta de você.",
+             "Dois raspões a mais de um lado que do outro. Os tiros a até 170 px dão meia-volta e saem para longe."},
             {Id::Lista, "lista", "INF213", "lista encadeada", "lista", Tipo::Defesa,
              "Quatro nós em arco em cima de você barram tiros, como um guarda-chuva.",
              "O tiro que encosta num nó some, e o nó também: free(). Um nó novo a cada 4 s: malloc()."},
@@ -58,10 +57,10 @@ namespace Aprendizados {
             {Id::Predicao, "predicao", "INF250", "predição de desvio", "predição", Tipo::Tiro,
              "Uma Dúvida em cada quatro mira onde o professor vai estar.",
              "Ela vê para onde ele anda e sai no rumo do encontro, e não de onde ele está."},
-            {Id::Overclock, "overclock", "INF250", "overclock", "overclock", Tipo::Movimento,
-             "O clock sobe sozinho, e mais depressa perto do professor; em 8 GHz, a sua corrida arranca.",
-             "De 1 a 8 GHz em 8 s, ou em 4 s perto dele. O arranque dura 1,5 s, com mais Dúvidas. Levar tiro "
-             "corta o clock."},
+            {Id::Overclock, "overclock", "INF250", "overclock", "overclock", Tipo::Raspao,
+             "Cada raspão sobe o seu clock; em 8 GHz, o professor e os tiros dele ficam em câmera lenta.",
+             "De 3 a 8 GHz, 1 por raspão. No máximo, tudo dele anda a 40% por 2,5 s. Levar tiro esquenta, e o clock "
+             "cai."},
             {Id::Ecc, "ecc", "INF250", "ECC", "ECC", Tipo::Defesa,
              "O código de correção de erro desfaz um acerto.",
              "A cada 15 s ele arma, e o próximo acerto não tira nota: é um bit corrigido."},
@@ -75,9 +74,10 @@ namespace Aprendizados {
              "Uma fita em cima de você: cada 1 que a cabeça lê solta uma Dúvida.",
              "A cabeça anda uma casa a cada 0,2 s, de ponta a ponta. A cada volta, mais um 1; cheia, a fita "
              "é apagada."},
-            {Id::Kleene, "kleene", "INF331", "fecho de Kleene", "Kleene", Tipo::Movimento,
-             "Andando para o mesmo lado, a palavra cresce: a, aa, aaa... e você arranca.",
-             "Uma letra a cada 0,4 s. Com quatro, 1,4 vez mais rápido até virar ou parar."},
+            {Id::Kleene, "kleene", "INF331", "fecho de Kleene", "Kleene", Tipo::Raspao,
+             "Cada raspão escreve uma letra; quando você para de raspar, a palavra vira uma rajada de Dúvidas.",
+             "Uma Dúvida por letra, e duas com cinco letras ou mais. Ela acaba com 1,5 s sem raspão; levar tiro a "
+             "rejeita."},
             {Id::NaoDeterminismo, "naodeterminismo", "INF331", "não-determinismo", "não-det.", Tipo::Defesa,
              "O ramo: por um tempo você está em dois estados, você e o espelho, que atira junto.",
              "A cada 12 s, por 2 s. Levar tiro rejeita o seu ramo: o acerto não conta, e você segue no "
@@ -98,10 +98,9 @@ namespace Aprendizados {
             {Id::Guloso, "guloso", "INF332", "algoritmo guloso", "guloso", Tipo::Tiro,
              "Uma Dúvida em cada três é gulosa: vai sempre no derrubável mais perto dela.",
              "O melhor agora, até 260 px, trocado a cada instante; sem nenhum à vista, vai no professor."},
-            {Id::Amortizada, "amortizada", "INF332", "análise amortizada", "amortizada", Tipo::Movimento,
-             "Parado, você junta crédito; andando, gasta e corre.",
-             "Uma moeda a cada 0,5 s parado, até quatro. Cada uma paga 0,5 s de corrida 1,5 vez mais "
-             "rápida."},
+            {Id::FechoConvexo, "fecho", "INF332", "fecho convexo", "fecho", Tipo::Raspao,
+             "Cada raspão marca um ponto; com cinco, o contorno se fecha, e os tiros dentro dele somem.",
+             "Somem também os que estão a até 48 px dele. Raspar em lugares diferentes cerca mais."},
             {Id::NRainhas, "nrainhas", "INF332", "n-rainhas", "rainhas", Tipo::Defesa,
              "Quatro rainhas num tabuleiro em volta de você apagam os tiros nas linhas delas.",
              "A cada 10 s. A linha, a coluna e as diagonais de cada uma, dentro do tabuleiro de 4 × 4."},
@@ -118,9 +117,9 @@ namespace Aprendizados {
              "Uma Dúvida em cada quatro é uma promessa: para no ar, pendente, e depois resolve.",
              "Pendente por 0,6 s, ela já derruba o que encostar; resolvida, sai duas vezes mais rápida "
              "no professor."},
-            {Id::Transition, "transition", "INF321", "transition", "transition", Tipo::Movimento,
-             "Virar não freia: correr e dar meia-volta vira um impulso.",
-             "Por 0,6 s, 1,6 vez mais rápido, segurando o rumo novo; no máximo um a cada 1 s."},
+            {Id::Bolha, "bolha", "INF321", "event bubbling", "bubbling", Tipo::Raspao,
+             "Quatro raspões, e um evento borbulha de você até o professor, estourando os tiros no caminho.",
+             "Passa pela div, pelo body e pelo html, e cresce. Estoura até oito tiros e vale três Dúvidas."},
             {Id::NaoEncontrado, "404", "INF321", "404", "404", Tipo::Defesa,
              "Por um tempo você é 404 Not Found: os tiros passam sem achar ninguém.",
              "A cada 15 s, por 1,5 s."},
@@ -134,10 +133,9 @@ namespace Aprendizados {
              "Uma Dúvida em cada quatro não é avaliada: fica parada onde saiu, como um thunk.",
              "Quando o professor passa em cima, ela é forçada e solta três Dúvidas para o alto. Cabem "
              "quatro no campo; a quinta força a mais velha."},
-            {Id::Despacho, "despacho", "INF340", "despacho dinâmico", "despacho", Tipo::Movimento,
-             "Correndo com um tiro perto, você vira um AlunoComPressa, e o andar() dele é mais rápido.",
-             "Um tiro a menos de 90 px: por 1,5 s, 1,35 vez mais rápido. Depois, 3 s de Aluno até poder "
-             "de novo."},
+            {Id::DuckTyping, "pato", "INF340", "duck typing", "pato", Tipo::Raspao,
+             "Três raspões, e os tiros mais perto passam no teste: anda(), nada() e grasna(), então são patos.",
+             "Até quatro patos, a até 150 px de você. Cada um voa para o professor e vale uma Dúvida."},
             {Id::TryCatch, "trycatch", "INF340", "try/catch", "try/catch", Tipo::Defesa,
              "Um bloco try se abre em volta de você: o acerto que vier nele é capturado.",
              "A cada 15 s, por 3 s. O acerto capturado não tira nota, e o finally responde com cinco "
@@ -161,9 +159,9 @@ namespace Aprendizados {
              "Uma Dúvida em cada cinco é um ponteiro: vai atrás do último alvo que você acertou.",
              "Se foi o professor, *p persegue ele. Se foi um projétil derrubável, *p++: ela vai no mais perto "
              "de onde aquele caiu."},
-            {Id::Goto, "goto", "INF110", "goto", "goto", Tipo::Movimento,
-             "Armado, o goto salta você para o rótulo à frente, no rumo em que anda.",
-             "A cada 8 s. Até 110 px, para o lugar mais longe sem tiro perto; no toque curto, ele espera."},
+            {Id::Malloc, "malloc", "INF110", "malloc sem free", "malloc", Tipo::Raspao,
+             "Quatro raspões, e a memória do professor começa a vazar: ele perde um acerto por segundo.",
+             "Cada malloc() sem free() vaza por 8 s, e cabem quatro ao mesmo tempo."},
             {Id::Breakpoint, "breakpoint", "INF110", "breakpoint", "breakpoint", Tipo::Defesa,
              "O primeiro tiro que chega perto de você para ali, como num depurador.",
              "Um tiro a menos de 60 px para por 1,5 s; um a cada 2 s."},
@@ -180,9 +178,9 @@ namespace Aprendizados {
             {Id::Rpc, "rpc", "INF310", "RPC", "RPC", Tipo::Tiro,
              "Uma Dúvida em cada seis é remota: some de você e aparece perto do professor.",
              "Aparece a 120 px dele, entre ele e você, já voando para ele."},
-            {Id::Balanceamento, "balanceamento", "INF310", "balanceamento de carga", "carga", Tipo::Movimento,
-             "Com o seu lado do campo carregado de tiros, correr para o outro migra você de uma vez.",
-             "A cada 10 s. Migra com 4 tiros ou mais e o dobro dos do outro lado, para o espelho, se livre."},
+            {Id::Deadlock, "deadlock", "INF310", "deadlock", "deadlock", Tipo::Raspao,
+             "Cinco raspões, e os tiros em volta entram em espera circular: ninguém anda, e todos morrem.",
+             "Os seis mais perto, a até 200 px, travam por 1,5 s, cada um esperando o seguinte."},
             {Id::CondicaoDeCorrida, "corrida", "INF310", "condição de corrida", "corrida", Tipo::Defesa,
              "Dois tiros que chegam ao mesmo lugar, na mesma hora, se destroem.",
              "A até 200 px de você, vindos de rumos diferentes. Um par a cada 0,4 s."},
@@ -200,10 +198,9 @@ namespace Aprendizados {
              "Cada acerto que você sofre volta para o professor.",
              "Três Dúvidas saem de você, uma a cada 0,1 s, no professor mais perto. No máximo uma vez a "
              "cada 1,5 s."},
-            {Id::Gradiente, "gradiente", "INF420", "gradiente descendente", "gradiente", Tipo::Movimento,
-             "Os tiros viram um relevo: fugir deles é morro abaixo, e passar entre eles, morro acima.",
-             "A cada 10 s, por 3,5 s. Descendo, você acelera; subindo, anda mais devagar, com precisão. Parado, "
-             "nada muda."},
+            {Id::Neuronio, "neuronio", "INF420", "neurônio", "neurônio", Tipo::Raspao,
+             "Cada raspão é uma sinapse, e pesa mais quanto mais rente; no limiar, o neurônio dispara no professor.",
+             "Cada um pesa de 1 a 3, e o limiar é 8. O disparo vale cinco Dúvidas."},
             {Id::Guardrails, "guardrails", "INF420", "guardrails", "guardrails", Tipo::Defesa,
              "Os guardrails sobem em volta de você e barram tiros.",
              "A cada 15 s, por 5 s. Barram até três tiros; barrados os três, caem antes da hora."},
@@ -217,10 +214,9 @@ namespace Aprendizados {
              "Suas Dúvidas treinam o modelo: quanto mais acertam, mais delas miram onde o professor vai estar.",
              "Começa com uma em cada quatro; a cada 5 acertos melhora, até todas. Três erros seguidos, e ele "
              "recomeça."},
-            {Id::Pca, "pca", "INF425", "PCA", "PCA", Tipo::Movimento,
-             "Num eixo só, você anda mais rápido na componente principal; cercado, devagar e com precisão.",
-             "Depois de 0,6 s no mesmo eixo, 1,6 vez mais rápido nele. Com quatro tiros a menos de 120 px, 35% "
-             "mais lento."},
+            {Id::Correlacao, "correlacao", "INF425", "correlação", "correlação", Tipo::Raspao,
+             "Quatro raspões, e somem os tiros que andam no mesmo rumo do último que raspou você.",
+             "No campo todo, com correlação de 0,97 ou mais; até dez tiros."},
             {Id::Outlier, "outlier", "INF425", "outlier", "outlier", Tipo::Defesa,
              "Você fica fora da curva, e os tiros perto de você desviam.",
              "A cada 15 s, por 2,5 s. A até 90 px, eles viram para longe de você."},
@@ -240,10 +236,9 @@ namespace Aprendizados {
             {Id::BalaDePrata, "prata", "INF221", "bala de prata", "prata", Tipo::Tiro,
              "Os acertos carregam a bala de prata: um tiro grande que vale por cinco.",
              "Dezesseis acertos no professor, e ela sai mirada nele. Levar um tiro tira metade da carga."},
-            {Id::Sprint, "sprint", "INF221", "sprint", "sprint", Tipo::Movimento,
-             "Os acertos enchem o backlog; cheio, começa a sprint: você anda e atira mais rápido.",
-             "Doze acertos sem levar tiro. São 4 s, 1,3 vez mais rápido e com cada Dúvida em dobro; quem "
-             "acerta doze nela abre a próxima com seis."},
+            {Id::CasoDeBorda, "borda", "INF221", "caso de borda", "borda", Tipo::Raspao,
+             "Três raspões testam a borda e acham um defeito no professor: as próximas Dúvidas valem o dobro.",
+             "Os testes são n - 1, n e n + 1. Valem o dobro as oito Dúvidas seguintes."},
             {Id::Testes, "testes", "INF221", "testes", "testes", Tipo::Defesa,
              "Sem levar tiro, os testes passam; o acerto que viria quebra um teste.",
              "Um a cada 8 s sem levar tiro, até três. O teste quebrado não tira nota."},
@@ -258,9 +253,9 @@ namespace Aprendizados {
              "O tiro que raspa você e vai embora sai para o swap, e volta do disco como Dúvida.",
              "Enquanto está perto, ele ainda acerta. Volta 2 s depois, do pé do campo, no professor. Cabem "
              "oito."},
-            {Id::TrocaDeContexto, "contexto", "INF451", "troca de contexto", "contexto", Tipo::Movimento,
-             "Correndo, com um tiro chegando, o escalonador tira você da CPU e põe adiante.",
-             "Armada a cada 6 s. Um tiro a 50 px: 90 px para o lado em que você corre, se livre."},
+            {Id::Chmod, "chmod", "INF451", "chmod 777", "chmod 777", Tipo::Raspao,
+             "Quatro raspões, e os tiros em volta ganham permissão para todos: você pode derrubá-los.",
+             "rwxrwxrwx nos dez mais perto, a até 240 px de você."},
             {Id::Snapshot, "snapshot", "INF451", "snapshot", "snapshot", Tipo::Defesa,
              "A cada 5 s sem levar tiro, a VM guarda onde você está.",
              "O acerto é desfeito: você volta ao snapshot sem perder nota, e o reboot apaga os tiros em "
@@ -279,11 +274,9 @@ namespace Aprendizados {
              "Três de tiro: a cada 10 s eles agem juntos, e sai a Dúvida compilada.",
              "Grande e lenta, ela mira onde o professor vai estar e vale uma Dúvida por poder de tiro do "
              "caderno; no caminho, o -O2 apaga os tiros soltos que ela toca."},
-            {Id::Cache, "cache", "", "cache", "cache", Tipo::Movimento,
-             "Três de movimento: o ritmo deles fica 30% mais rápido, e você guarda por onde passou.",
-             "Um lugar a cada 0,5 s, até oito. Armado (aos 6 s, e 10 s depois de cada hit), o acerto vira "
-             "cache hit: não conta, e você volta ao lugar guardado mais livre. Levar tiro sem hit apaga os "
-             "lugares."},
+            {Id::OffByOne, "offbyone", "", "off-by-one", "off-by-one", Tipo::Raspao,
+             "Três de raspão: a conta deles começa em 1, e não em 0, e a faixa do raspão fica mais larga.",
+             "25% mais larga. E cada raspão solta uma Dúvida a mais no professor, até três por segundo."},
             {Id::Redundancia, "redundancia", "", "redundância", "RAID 1", Tipo::Defesa,
              "Três de defesa: quando um serve, o mais vazio dos outros enche metade da recarga.",
              "No máximo um a cada 4 s. RAID 1, o disco espelhado: o primeiro acerto de cada prova é "
@@ -324,7 +317,7 @@ namespace Aprendizados {
     std::string NomeDoTipo(const Tipo tipo) {
         switch (tipo) {
             case Tipo::Tiro:      return "TIRO";
-            case Tipo::Movimento: return "MOVIMENTO";
+            case Tipo::Raspao:    return "RASPÃO";
             case Tipo::Defesa:    return "DEFESA";
             case Tipo::Campo:     return "CAMPO";
             case Tipo::PontoExtra: return "PONTO EXTRA";

@@ -41,10 +41,10 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="$RAIZ/Ferramentas/linha-de-base-semestre"
 SEMENTES="1 7"
 ETAPAS="1 2 3 4 5 6 7 8"   # as oito provas de Assets/semestre.json
-# Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, cache, redundancia, interrupcao e
-# overflow), e uma prova com dois (compilacao e redundancia). As cartas saem do sorteio (Cartas.h): se ele
+# Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, off-by-one, redundancia,
+# interrupcao e overflow), e uma prova com dois (compilacao e off-by-one). As cartas saem do sorteio (Cartas.h): se ele
 # mudar, confira na tabela que cada um ainda fecha o dele, e troque a semente do que nao fechar.
-COMBOS="6:4:montador 22:4:montador 5:4:montador 306:4:montador 7:4:trigger,mochila,dma,overflow 26:8:montador"
+COMBOS="6:4:montador 22:4:montador 5:4:montador 306:4:montador 7:4:trigger,mochila,dma,overflow 59:8:montador"
 # As lutas em dupla: "semente:etapa", uma prova facil, uma facil com fase extra, uma dificil e uma optativa.
 DUPLAS="1:2 7:3 1:6 7:8"
 modo="${1:-}"

@@ -40,52 +40,26 @@ namespace Aprendizados {
         return Enchendo(ultimo + kVidaDoFio, ultimo + kRecarga, t);
     }
 
-    // ---- O gradiente descendente ----
+    // ---- O neuronio ----
 
-    float Gradiente::Relevo(const Vector2 onde, const std::vector<Vector2>& tiros) {
-        float relevo = 0.0f;
-        for (const Vector2& tiro : tiros) {
-            const float d = (onde - tiro).Length();
-            if (d >= kAlcance) continue;
-            const float u = 1.0f - d / kAlcance;
-            relevo += u * u;
-        }
-        return relevo;
+    int Neuronio::Peso(const float folga, const float faixa) {
+        if (faixa <= 0.0f) return kMaior;
+        const int terco = static_cast<int>(std::floor(std::max(0.0f, folga) / faixa * static_cast<float>(kMaior)));
+        return std::max(1, kMaior - terco);
     }
 
-    Vector2 Gradiente::Declive(const Vector2 onde, const std::vector<Vector2>& tiros) {
-        // Cada tiro perto empurra para longe dele, com a derivada do morro dele, 2 (1 - d / R) / R -
-        // aqui vezes R / 2, para o tamanho ser a inclinacao.
-        Vector2 declive(0.0f, 0.0f);
-        for (const Vector2& tiro : tiros) {
-            const Vector2 longe = onde - tiro;
-            const float d = longe.Length();
-            if (d >= kAlcance || d < 0.001f) continue;
-            declive += longe * ((1.0f - d / kAlcance) / d);
-        }
-        return declive;
+    void Neuronio::Corpo::ComecarDeUm() {
+        mRepouso = 1;
+        mSoma = std::max(mSoma, mRepouso);
     }
 
-    Vector2 Gradiente::Descida(const Vector2 onde, const std::vector<Vector2>& tiros) {
-        Vector2 descida = Declive(onde, tiros);
-        // Equilibrados em volta (ou nenhum), nao ha para onde descer.
-        if (descida.LengthSq() < 1e-6f) return Vector2(0.0f, 0.0f);
-        descida.Normalize();
-        return descida;
-    }
-
-    float Gradiente::Inclinacao(const Vector2 onde, const std::vector<Vector2>& tiros) {
-        return std::min(1.0f, Declive(onde, tiros).Length());
-    }
-
-    float Gradiente::NoRumo(const Vector2 escorregao, const Vector2 rumo, const float rapidez, const bool embalado) {
-        const float muda = Vector2::Dot(escorregao, rumo);
-        if (muda > 0.0f) return embalado ? muda : 0.0f;
-        return std::max(muda, -(1.0f - kPreciso) * rapidez);
-    }
-
-    Vector2 Gradiente::Escorregao(const Vector2 onde, const std::vector<Vector2>& tiros) {
-        return Descida(onde, tiros) * (kEscorregao * Inclinacao(onde, tiros));
+    bool Neuronio::Corpo::Somar(const int peso) {
+        if (Refratario()) return false;
+        mSoma += peso;
+        if (mSoma < kLimiar) return false;
+        mSoma = mRepouso;
+        mDescanso.Comecar();
+        return true;
     }
 
     // ---- Os guardrails ----

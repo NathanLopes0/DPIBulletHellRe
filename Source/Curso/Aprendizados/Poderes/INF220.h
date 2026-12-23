@@ -1,12 +1,11 @@
 //
-// As regras puras dos poderes da INF 220 (o Thiago): o SELECT, o indice, o ROLLBACK, o DISTINCT, o
+// As regras puras dos poderes da INF 220 (o Thiago): o SELECT, o ORDER BY, o ROLLBACK, o DISTINCT, o
 // LIMIT e o TRIGGER. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
 // Previas/INF220.cpp.
 //
 
 #pragma once
 
-#include <array>
 #include <cstddef>
 #include <vector>
 
@@ -32,32 +31,22 @@ namespace Aprendizados {
         constexpr float kVidaDaColuna = 0.45f;
     }
 
-    // ---- O indice (INF 220): por onde o aluno passou entra nele, e voltar la e rapido ----
-    namespace Indice {
-        /// O campo vira kColunas colunas. A que o aluno deixa leva kIndexar (s) para entrar no indice; voltar a
-        /// uma indexada da o impulso - kFator vezes a velocidade de sempre, por kImpulso (s) - e gasta a entrada.
-        constexpr int kColunas = 8;
-        constexpr float kIndexar = 3.5f;
-        constexpr float kFator = 1.5f;
-        constexpr float kImpulso = 0.5f;
-        /// A coluna de 'x' no campo de 'esquerda' a 'direita' (0 a kColunas - 1).
-        int Coluna(float x, float esquerda, float direita);
-        /// As entradas, uma por coluna.
-        class Tabela {
-        public:
-            Tabela() { mFalta.fill(kFora); }
-            /// Mais 'dt' s, com o aluno na 'coluna'. Devolve se ele acabou de entrar numa indexada.
-            bool Andar(int coluna, float dt);
-            /// Quanto da entrada da 'coluna' ja esta gravado: 1, pronta; 0, fora do indice.
-            [[nodiscard]] float Gravada(int coluna) const;
-            [[nodiscard]] int Prontas() const;
-
-        private:
-            static constexpr float kFora = -1.0f;
-            /// Quanto falta (s) para a entrada de cada uma; zero, pronta.
-            std::array<float, kColunas> mFalta{};
-            int mOnde = -1;
-        };
+    // ---- O ORDER BY (INF 220): os tiros em volta se arrumam em colunas, com o aluno entre duas ----
+    namespace OrderBy {
+        constexpr int kRaspoes = 5;
+        /// ORDER BY x: cada tiro a ate kAlcance (px) vai para a coluna mais perto dele, em kArruma (s), e cai reto,
+        /// a pelo menos kCai (px/s). As colunas ficam a kColuna (px) uma da outra, e o aluno, no meio de duas:
+        /// parado, ele so leva raspao delas.
+        constexpr float kAlcance = 300.0f;
+        constexpr float kColuna = 64.0f;
+        constexpr float kArruma = 0.3f;
+        constexpr float kCai = 140.0f;
+        /// O lugar do aluno (px, para cada lado): o tiro grande vai para a primeira coluna em que nao encosta nele.
+        constexpr float kDoAluno = 8.0f;
+        /// As colunas ficam desenhadas por tanto (s): o tempo de os tiros passarem pelo aluno.
+        constexpr float kVez = 2.0f;
+        /// A coluna do tiro de raio 'raio' em 'x', com o aluno em 'aluno' (px): do lado em que o tiro esta.
+        float Coluna(float x, float aluno, float raio);
     }
 
     // ---- O ROLLBACK (INF 220): a transacao em volta do aluno; se a nota cair, ela volta ----

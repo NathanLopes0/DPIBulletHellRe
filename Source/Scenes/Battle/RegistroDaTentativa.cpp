@@ -145,7 +145,7 @@ void RegistroDaTentativa::AoAcertarDePerto(Battle& b, const Player& aluno) {
     if (!mTentativa.fases.empty()) ++mTentativa.fases.back().acertosDePerto;
 }
 
-void RegistroDaTentativa::AoRaspar(Battle& b, const Player& aluno) {
+void RegistroDaTentativa::AoRaspar(Battle& b, const Player& aluno, const BossProjectile&) {
     if (!Anotando()) return;
     if (auto* r = De(b, &aluno)) ++r->raspoes;
     if (!mTentativa.fases.empty()) ++mTentativa.fases.back().raspoes;

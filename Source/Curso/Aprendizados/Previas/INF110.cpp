@@ -1,6 +1,6 @@
 //
-// As previas dos poderes da INF 110, o Andre: o return, o ponteiro, o goto, o breakpoint e o erro de
-// compilacao. As regras deles estao em Poderes/INF110.h.
+// As previas dos poderes da INF 110, o Andre: o return, o ponteiro, o malloc sem free, o breakpoint e o
+// erro de compilacao. As regras deles estao em Poderes/INF110.h.
 //
 
 #include "PreviasDosPoderes.h"
@@ -105,29 +105,35 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDoGoto(const float t) {
+        Quadro PreviaDoMalloc(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.84f;
-            constexpr float kSalta = 1.4f;
-            constexpr float kL1 = 0.3f;
-            constexpr float kL2 = 0.62f;
-            // O tiro que vinha no caminho.
-            NoCampo(q, Marca::TiroDoProfessor, 0.44f, 0.3f + 0.45f * t);
-            const float x = t < kSalta ? 0.18f + (kL1 - 0.18f) * Fase(t, 0.0f, kSalta) : kL2 + 0.04f * Fase(t, kSalta, 3.2f);
-            if (t < kSalta) {
-                // Armado: o ':' pisca ao lado do aluno.
-                if (std::fmod(t, 0.5f) < 0.25f) q.rotulos.push_back({":", x + 0.05f, kY - 0.06f});
-            } else {
-                q.rotulos.push_back({"L1:", kL1, kY - 0.1f});
-                q.rotulos.push_back({"L2:", kL2, kY - 0.1f});
-                // A seta tracejada do rotulo de antes ao novo.
-                for (float a = kL1 + 0.02f; a < kL2 - 0.04f; a += 0.05f) Tracar(q, Marca::Efeito, a, kY, a + 0.025f, kY);
-                Seta(q, Marca::Efeito, kL2 - 0.06f, kY, kL2 - 0.03f, kY);
-                q.pontos.push_back({Marca::Apagado, kL1, kY});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.76f;
+            constexpr float kFecha = 1.05f;
+            constexpr float kProfY = 0.16f;
+            q.pontos.push_back({Marca::Professor, kX, kProfY});
+            const int passaram = Raspar(q, kX, kY, {{0.15f, 1.0f}, {0.45f, -1.0f}, {0.75f, -1.0f}, {kFecha, 1.0f}}, t);
+            // A memoria do professor: quatro blocos, e o primeiro pinga.
+            constexpr float kLado = 0.022f;
+            constexpr float kMemoriaY = kProfY + 0.13f;
+            for (int k = 0; k < Malloc::kCabem; ++k) {
+                const float x = kX + 0.055f * (static_cast<float>(k) - 1.5f);
+                const bool vaza = t >= kFecha && k == 0;
+                Retangulo(q, vaza ? Marca::Efeito : Marca::Apagado, x - kLado, kMemoriaY - kLado * kAspecto, x + kLado, kMemoriaY + kLado * kAspecto);
+                if (!vaza) continue;
+                Tracar(q, Marca::Efeito, x - kLado, kMemoriaY, x + kLado, kMemoriaY);
+                const float cai = std::fmod((t - kFecha) * 1.6f, 1.0f);
+                const float y = kMemoriaY + 0.04f + 0.16f * cai * cai;
+                Tracar(q, Marca::Efeito, x, y, x, y + 0.03f);
             }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kSalta ? "a cada 8 s, o goto fica armado" : "goto L2; - o salto para o rótulo à frente";
+            // Um acerto de tempos em tempos.
+            if (t >= kFecha) {
+                q.rotulos.push_back({"malloc()", 0.76f, kMemoriaY});
+                const float batida = std::fmod(t - kFecha, 0.7f);
+                if (t > kFecha + 0.7f && batida < 0.25f) Circulo(q, Marca::Efeito, kX, kProfY, 0.045f + 0.12f * batida, 14);
+            }
+            Contar(q, kX, kY, passaram, Malloc::kRaspoes);
+            q.legenda = t < kFecha ? "quatro raspões" : t < kFecha + 0.8f ? "e um malloc() sem free() começa a vazar" : "o professor perde um acerto por segundo";
             return q;
         }
 

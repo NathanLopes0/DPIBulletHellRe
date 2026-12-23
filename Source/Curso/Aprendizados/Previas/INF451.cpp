@@ -1,6 +1,6 @@
 //
-// As previas dos poderes da INF 451 (o Goulart): o snapshot, o swap, a troca de contexto, o kill -9 e o
-// Round Robin. As regras deles estao em Poderes/INF451.h.
+// As previas dos poderes da INF 451 (o Goulart): o snapshot, o swap, o chmod, o kill -9 e o Round
+// Robin. As regras deles estao em Poderes/INF451.h.
 //
 
 #include "PreviasDosPoderes.h"
@@ -117,25 +117,38 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDaTrocaDeContexto(const float t) {
+        Quadro PreviaDoChmod(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.8f;
-            constexpr float kTroca = 1.2f;
-            // Ele ja corre para a direita, e o salto e nesse rumo.
-            constexpr float kAnda = 0.1f;
-            const float x = 0.45f + kAnda * (t - kTroca) + (t < kTroca ? 0.0f : TrocaDeContexto::kSalto / 600.0f);
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            // O tiro desce em cima de onde ele estava.
-            NoCampo(q, Marca::TiroDoProfessor, 0.45f, 0.3f + 0.5f * t / kCicloDaPrevia * 1.6f);
-            NoCampo(q, Marca::TiroDoProfessor, 0.3f, 0.4f + 0.1f * t);
-            if (t >= kTroca && t < kTroca + 1.0f) {
-                q.pontos.push_back({Marca::Apagado, 0.45f, kY});
-                Tracar(q, Marca::Efeito, 0.45f, kY, x, kY);
-                q.rotulos.push_back({"ctx save", 0.45f, kY - 0.09f});
-                q.rotulos.push_back({"ctx restore", x, kY + 0.09f});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.78f;
+            constexpr float kFecha = 1.1f;
+            constexpr float kSobe = 1.4f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            const int passaram = Raspar(q, kX, kY, {{0.15f, -1.0f}, {0.45f, 1.0f}, {0.8f, -1.0f}, {kFecha, 1.0f}}, t);
+            // Os tiros na frente do aluno: fechados, as Duvidas passam; abertos, elas os derrubam, um a um.
+            const std::pair<float, float> kTiros[] = {{0.5f, 0.52f}, {0.5f, 0.38f}, {0.5f, 0.24f}, {0.24f, 0.42f}, {0.76f, 0.36f}};
+            const bool aberto = t >= kFecha;
+            float paraEm = 0.0f;
+            for (int k = 0; k < 5; ++k) {
+                const auto& [x, y] = kTiros[k];
+                const float cai = kFecha + 0.45f + 0.35f * static_cast<float>(k);
+                if (k < 3 && t >= cai) {
+                    if (t < cai + 0.25f) Xis(q, Marca::Efeito, x, y, 0.016f);
+                    continue;
+                }
+                NoCampo(q, Marca::TiroDoProfessor, x, y);
+                if (k < 3 && aberto) paraEm = std::max(paraEm, y);
+                if (!aberto) continue;
+                Retangulo(q, Marca::Efeito, x - 0.03f, y - 0.03f * kAspecto, x + 0.03f, y + 0.03f * kAspecto);
             }
-            q.legenda = t < kTroca ? "você corre, e um tiro chega perto" : "o escalonador põe você 90 px adiante";
+            for (int n = 0; n < 12; ++n) {
+                const float y = kY - 0.07f - kSobe * (t - 0.3f * static_cast<float>(n));
+                if (y > kY - 0.07f || y < std::max(0.14f, paraEm + 0.03f)) continue;
+                q.pontos.push_back({Marca::Duvida, kX, y});
+            }
+            if (aberto && t < kFecha + 1.4f) q.rotulos.push_back({"rwxrwxrwx", 0.76f, 0.5f});
+            Contar(q, kX, kY, passaram, Chmod::kRaspoes);
+            q.legenda = t < kFecha ? "quatro raspões" : t < kFecha + 0.5f ? "chmod 777: qualquer um mexe neles" : "e as suas Dúvidas os derrubam";
             return q;
         }
 

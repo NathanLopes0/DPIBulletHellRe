@@ -1,12 +1,11 @@
 //
-// As regras puras dos poderes da INF 110 (o Andre): o return, o ponteiro, o goto, o breakpoint, o
-// erro de compilacao e o acumulador. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
+// As regras puras dos poderes da INF 110 (o Andre): o return, o ponteiro, o malloc sem free, o breakpoint,
+// o erro de compilacao e o acumulador. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
 // previa da carta em Previas/INF110.cpp.
 //
 
 #pragma once
 
-#include <optional>
 #include <vector>
 
 #include "../../../Motor/Math.h"
@@ -54,31 +53,27 @@ namespace Aprendizados {
         Vector2 Virar(Vector2 velocidade, Vector2 ate, float dt);
     }
 
-    // ---- O goto (INF 110): o salto para o rotulo a frente ----
-    namespace Goto {
-        /// A cada 8 s o goto fica armado; armado, salta quando o aluno anda e ha lugar.
-        constexpr float kEspera = 8.0f;
-        /// O salto: ate kAlcance (px) no rumo em que o aluno anda, de kPasso em kPasso, para o lugar
-        /// mais longe sem perigo a menos de kLivre (px) da borda dele.
-        constexpr float kAlcance = 110.0f;
-        constexpr float kPasso = 22.0f;
-        constexpr float kLivre = 28.0f;
-        /// O rumo unitario da direcao 'direcao' (Kleene::Direcao: 1 a 8, a cada 45 graus; 0 parado).
-        Vector2 Rumo(int direcao);
-        /// O que machuca no caminho (um tiro ou o corpo do professor): o centro e o raio (px).
-        struct Perigo {
-            Vector2 centro;
-            float raio = 0.0f;
+    // ---- O malloc sem free (INF 110): a memoria do professor vaza, e ele vai ficando sem ela ----
+    namespace Malloc {
+        constexpr int kRaspoes = 4;
+        /// Cada vazamento tira do professor um acerto a cada kEntre (s), por kDura (s). Cabem kCabem ao mesmo
+        /// tempo; mais um recomeca o mais velho.
+        constexpr float kEntre = 1.0f;
+        constexpr float kDura = 8.0f;
+        constexpr int kCabem = 4;
+        class Memoria {
+        public:
+            void Vazar();
+            /// Mais 'dt' s. Devolve quantos acertos sairam agora.
+            int Andar(float dt);
+            [[nodiscard]] int Abertos() const { return static_cast<int>(mAbertos.size()); }
+            /// Quanto falta do mais novo (1 a 0); zero sem nenhum.
+            [[nodiscard]] float Resta() const;
+
+        private:
+            /// Ha quanto tempo cada um vaza (s), do mais velho ao mais novo.
+            std::vector<float> mAbertos;
         };
-        /// Para onde o centro do aluno salta de 'de', andando no rumo 'rumo' (unitario), com os perigos
-        /// em 'perigos', dentro de 'minimo' a 'maximo' (a borda e dentro). Sem lugar, nada.
-        std::optional<Vector2> Destino(Vector2 de, Vector2 rumo, const std::vector<Perigo>& perigos, Vector2 minimo,
-                                       Vector2 maximo);
-        /// Se esta armado aos 't' s do relogio do poder, com o ultimo salto aos 'ultimo' (negativo:
-        /// nenhum).
-        bool Armado(float t, float ultimo);
-        /// A barra: cheia e acesa armado; depois do salto, enchendo ate armar de novo.
-        Recarga EmT(float t, float ultimo);
     }
 
     // ---- O breakpoint (INF 110): o tiro para, como num depurador ----

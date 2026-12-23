@@ -1,13 +1,16 @@
 //
-// As previas dos poderes da INF 310, o Vitor: o fork(), o RPC, o balanceamento de carga, a condicao de
-// corrida e o semaforo. As regras deles estao em Poderes/INF310.h.
+// As previas dos poderes da INF 310, o Vitor: o fork(), o RPC, o deadlock, a condicao de corrida e o
+// semaforo. As regras deles estao em Poderes/INF310.h.
 //
 
 #include "PreviasDosPoderes.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF310.h"
@@ -69,32 +72,35 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDoBalanceamento(const float t) {
+        Quadro PreviaDoDeadlock(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.82f;
-            constexpr float kMigra = 1.6f;
-            // O no da esquerda carrega de tiros; o da direita fica leve.
-            for (int k = 0; k < 5; ++k) {
-                const float x = 0.12f + 0.06f * static_cast<float>(k);
-                const float y = 0.5f + 0.06f * static_cast<float>(k % 3) + 0.08f * t;
-                NoCampo(q, Marca::TiroDoProfessor, x, y);
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.74f;
+            constexpr float kFecha = 1.3f;
+            constexpr float kMorre = 2.6f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            const int passaram = Raspar(q, kX, kY, {{0.15f, -1.0f}, {0.4f, 1.0f}, {0.65f, 1.0f}, {0.9f, -1.0f}, {1.2f, 1.0f}}, t);
+            // Os tiros descem, travam e morrem juntos.
+            const float desce = 0.12f * (std::min(t, kFecha) - kFecha);
+            std::vector<Vector2> onde;
+            for (const auto& [x, y] : {std::pair<float, float>{0.26f, 0.50f}, {0.38f, 0.34f}, {0.60f, 0.32f}, {0.76f, 0.46f}, {0.52f, 0.52f}}) {
+                onde.emplace_back(x, y + desce);
             }
-            NoCampo(q, Marca::TiroDoProfessor, 0.8f, 0.55f + 0.08f * t);
-            // As barras de carga embaixo.
-            Retangulo(q, Marca::Efeito, 0.06f, 0.95f, 0.06f + 0.3f, 0.97f);
-            Retangulo(q, Marca::Efeito, 0.64f, 0.95f, 0.64f + 0.06f, 0.97f);
-            const float x = t < kMigra ? 0.3f : 0.7f;
-            if (t >= kMigra) {
-                Seta(q, Marca::Efeito, 0.34f, kY, 0.66f, kY);
-                q.pontos.push_back({Marca::Apagado, 0.3f, kY});
-                q.rotulos.push_back({"migrate", 0.5f, kY - 0.07f});
-            } else {
-                q.rotulos.push_back({"nó 0: 5", 0.17f, 0.9f});
-                q.rotulos.push_back({"nó 1: 1", 0.8f, 0.9f});
+            const std::vector<std::size_t> ciclo = Deadlock::Ciclo(onde);
+            for (std::size_t k = 0; k < ciclo.size(); ++k) {
+                const Vector2& de = onde[ciclo[k]];
+                if (t >= kMorre) {
+                    if (t < kMorre + 0.3f) Xis(q, Marca::Efeito, de.x, de.y, 0.016f);
+                    continue;
+                }
+                NoCampo(q, Marca::TiroDoProfessor, de.x, de.y);
+                if (t < kFecha) continue;
+                const Vector2& ate = onde[ciclo[(k + 1) % ciclo.size()]];
+                Seta(q, Marca::Efeito, de.x + 0.2f * (ate.x - de.x), de.y + 0.2f * (ate.y - de.y), de.x + 0.8f * (ate.x - de.x),
+                     de.y + 0.8f * (ate.y - de.y));
             }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kMigra ? "o seu lado do campo carrega de tiros" : "correndo para o outro, você migra já";
+            Contar(q, kX, kY, passaram, Deadlock::kRaspoes);
+            q.legenda = t < kFecha ? "cinco raspões" : t < kMorre ? "cada tiro espera o seguinte: ninguém anda" : "e todos morrem juntos";
             return q;
         }
 

@@ -51,14 +51,12 @@ namespace Aprendizados {
     };
 
     /// O relogio de um poder (S12): anda com o da luta valendo, e e nele que as alavancas dos combos
-    /// mexem - mais depressa fora da vez (o ritmo mais rapido), mais devagar na vez (a vez mais longa)
-    /// e aos pulos (Ritmo::Pular e Ritmo::Adiantar). Sem combo, ele e o relogio da luta.
+    /// mexem - mais devagar na vez (a vez mais longa) e aos pulos (Ritmo::Pular e Ritmo::Adiantar). Sem
+    /// combo, ele e o relogio da luta.
     struct RelogioDoPoder {
         float t = 0.0f;
         /// De onde ele partiu: do zero, ou de antes dele (Ritmo::ComecoDoSegundo).
         float desde = 0.0f;
-        /// Quantas vezes mais depressa ele anda fora da vez.
-        float naEspera = 1.0f;
         /// Quantas vezes mais longa fica a vez: nela, ele anda 1/naVez do tempo da luta.
         float naVez = 1.0f;
         /// O que um combo puxou neste quadro: pular ate a proxima vez, e quanto encher da espera. Fica para o

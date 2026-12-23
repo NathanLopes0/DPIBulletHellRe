@@ -4,6 +4,7 @@
 //
 
 #include "Campo.h"
+#include "TirosDoProfessor.h"
 
 #include <algorithm>
 #include <cmath>
@@ -47,20 +48,6 @@ namespace {
         const auto* colisor = quem.GetComponent<CircleColliderComponent>();
         return colisor ? colisor->GetCenter() : quem.GetPosition();
     }
-
-    /// Um tiro do professor de que a conexao se lembra de um quadro para o outro. O ponteiro so serve de
-    /// chave (o pool o recicla): e o mesmo tiro se a idade dele andou o que andou o relogio da luta.
-    struct Lembrado {
-        BossProjectile* tiro = nullptr;
-        float idade = 0.0f;
-        float quando = 0.0f;
-
-        static constexpr float kFolga = 0.15f;
-
-        [[nodiscard]] bool E(const BossProjectile& p, const float agora) const {
-            return &p == tiro && std::fabs(p.TempoDeVida() - (idade + agora - quando)) <= kFolga;
-        }
-    };
 
     /// O molde de todas: o anuncio do nome no comeco da luta, e nenhuma barra na grade - a conexao
     /// nao esta no caderno.
@@ -294,17 +281,14 @@ namespace {
 
     class Pedinte final : public ConexaoEmCampo {
     public:
-        /// 'quando' acontece, no maximo tantas vezes por janela, pede 'quanto' de 'pedido'. Com 'antes', so
-        /// ate 'logo' s depois dele. O 'carimbo' aparece onde a peca avisou.
+        /// 'quando' acontece, no maximo tantas vezes por janela, pede 'quanto' de 'pedido'. O 'carimbo' aparece
+        /// em cima do aluno.
         struct Regra {
             Campo::Feito quando;
             Campo::Pedido pedido;
             int quanto;
             C::Cota cota;
             const char* carimbo;
-            bool comAntes = false;
-            Campo::Feito antes = Campo::Feito::Barrou;
-            float logo = 0.0f;
         };
 
         Pedinte(Campo& campo, const Aprendizados::Conexao id, const int linha, Regra regra)
@@ -325,11 +309,7 @@ namespace {
             mIdade += deltaTime;
             const float t = campo.Relogio();
             for (const Campo::Aviso& a : campo.Avisos()) {
-                if (mRegra.comAntes && a.feito == mRegra.antes) mAntes = t;
-                if (a.feito != mRegra.quando) continue;
-                if (mRegra.comAntes && t - mAntes > mRegra.logo) continue;
-                if (!mRegra.cota.Gastar(t)) continue;
-                mAntes = -1000.0f;
+                if (a.feito != mRegra.quando || !mRegra.cota.Gastar(t)) continue;
                 campo.Pedir(mRegra.pedido, mRegra.quanto);
                 mIdade = 0.0f;
                 mCarimbo.Bater(mRegra.carimbo, campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
@@ -339,7 +319,6 @@ namespace {
 
         Carimbo mCarimbo;
         Regra mRegra;
-        float mAntes = -1000.0f;
         float mIdade = kVidaDoRecado;
     };
 
@@ -520,7 +499,7 @@ namespace {
             bool acabou = false;
             const float t = campo.Relogio();
             for (const Campo::Aviso& a : campo.Avisos()) {
-                if (a.feito == Campo::Feito::Desviou && a.tiro) mDesviados[a.tiro] = {a.tiro, a.tiro->TempoDeVida(), t};
+                if (a.feito == Campo::Feito::Desviou && a.tiro) mDesviados[a.tiro] = Lembrado(*a.tiro, t);
                 if (a.feito == Campo::Feito::DesviosAcabaram) acabou = true;
             }
             if (!acabou) return;
@@ -586,7 +565,7 @@ namespace {
                     mAberto = {};
                 } else if (a.feito == Campo::Feito::TiroParou && a.tiro && !a.tiro->Derrubavel() && !a.tiro->Blindado()) {
                     a.tiro->DefinirDerrubavel(true);
-                    mAberto = {a.tiro, a.tiro->TempoDeVida(), campo.Relogio()};
+                    mAberto = Lembrado(*a.tiro, campo.Relogio());
                     mCarimbo.Bater("step into", a.onde + Vector2(0.0f, 28.0f), kDouradoDaConexao);
                     Agiu();
                 }
@@ -659,22 +638,21 @@ namespace {
             case Conexao::LimpezaDeDados:     return std::make_unique<LimpezaDeDados>(campo, linha);
             case Conexao::PassoAPasso:        return std::make_unique<PassoAPasso>(campo, linha);
             case Conexao::Restauracao:        return std::make_unique<Restauracao>(campo, linha);
-            case Conexao::FitaPaga:
+            case Conexao::TesteDeTuring:
                 return std::make_unique<Pedinte>(campo, id, linha,
-                    Pedinte::Regra{Feito::PagouMoeda, Pedido::LerCasas, C::FitaPaga::kCasas,
-                                   C::Cota(C::FitaPaga::kMaximo, C::FitaPaga::kJanela), "+2 casas"});
-            case Conexao::DesvioPrevisto:
+                    Pedinte::Regra{Feito::Disparou, Pedido::LerCasas, C::TesteDeTuring::kCasas,
+                                   C::Cota(1, C::TesteDeTuring::kJanela), "+4 casas"});
+            case Conexao::VetorOrdenado:
                 return std::make_unique<Pedinte>(campo, id, linha,
-                    Pedinte::Regra{Feito::Virou, Pedido::Prever, C::DesvioPrevisto::kDuvidas,
-                                   C::Cota(1, C::DesvioPrevisto::kJanela), "previsto"});
-            case Conexao::NotificacaoCircular:
+                    Pedinte::Regra{Feito::Ordenou, Pedido::Prever, C::VetorOrdenado::kDuvidas,
+                                   C::Cota(1, C::VetorOrdenado::kJanela), "previsto"});
+            case Conexao::Thrashing:
                 return std::make_unique<Pedinte>(campo, id, linha,
-                    Pedinte::Regra{Feito::DeuAVolta, Pedido::Notificar, 1,
-                                   C::Cota(1, C::NotificacaoCircular::kJanela), "volta: notify()"});
-            case Conexao::WriteBack:
+                    Pedinte::Regra{Feito::Vazou, Pedido::Descarregar, 1, C::Cota(1, C::Thrashing::kJanela), "thrashing"});
+            case Conexao::AddEventListener:
                 return std::make_unique<Pedinte>(campo, id, linha,
-                    Pedinte::Regra{Feito::Virou, Pedido::Descarregar, 1, C::Cota(1, C::WriteBack::kJanela), "write-back",
-                                   true, Feito::FoiProDisco, C::WriteBack::kLogo});
+                    Pedinte::Regra{Feito::Borbulhou, Pedido::Notificar, 1,
+                                   C::Cota(1, C::AddEventListener::kJanela), "notify()"});
         }
         return nullptr;
     }

@@ -67,7 +67,7 @@ namespace SimboloDaClasse {
     SDL_Color Cor(const Aprendizados::Tipo tipo) {
         switch (tipo) {
             case Aprendizados::Tipo::Tiro:       return SDL_Color{120, 200, 255, 255};
-            case Aprendizados::Tipo::Movimento:  return SDL_Color{255, 190, 100, 255};
+            case Aprendizados::Tipo::Raspao:     return SDL_Color{255, 190, 100, 255};
             case Aprendizados::Tipo::Defesa:     return SDL_Color{130, 215, 150, 255};
             case Aprendizados::Tipo::Campo:      return SDL_Color{200, 160, 255, 255};
             // O amarelo da estrela que cai do professor.
@@ -96,14 +96,17 @@ namespace SimboloDaClasse {
                     }
                     break;
                 }
-                case Aprendizados::Tipo::Movimento: {
-                    // Duas divisas para a direita, a de tras mais fraca.
-                    if (std::fabs(v) > 0.72f) break;
-                    const float bico = 0.62f * (1.0f - std::fabs(v) / 0.72f);
-                    Pincel::Cor(renderer, cor, alfa * 0.55f);
-                    linha(y, -0.88f + bico, -0.50f + bico);
+                case Aprendizados::Tipo::Raspao: {
+                    // O aluno no meio, um ponto cheio, e de cada lado um tiro que passa rente, com o rastro mais
+                    // fraco em cima.
+                    const float ponto = std::sqrt(std::max(0.0f, 0.40f * 0.40f - v * v));
                     Pincel::Cor(renderer, cor, alfa);
-                    linha(y, -0.18f + bico, 0.20f + bico);
+                    if (ponto > 0.0f) linha(y, -ponto, ponto);
+                    if (std::fabs(v) > 0.92f) break;
+                    const float meia = v < 0.30f ? 0.11f : 0.22f * (0.92f - v) / 0.62f;
+                    Pincel::Cor(renderer, cor, v < -0.10f ? alfa * 0.55f : alfa);
+                    linha(y, -0.72f - meia, -0.72f + meia);
+                    linha(y, 0.72f - meia, 0.72f + meia);
                     break;
                 }
                 case Aprendizados::Tipo::Defesa: {

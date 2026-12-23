@@ -1,6 +1,6 @@
 //
-// As regras puras dos poderes da INF 420 (o Julio): os agentes, a retropropagacao, o gradiente
-// descendente, os guardrails, a alucinacao e o aprendizado por reforco. O lado SDL de cada um esta em
+// As regras puras dos poderes da INF 420 (o Julio): os agentes, a retropropagacao, o neuronio, os
+// guardrails, a alucinacao e o aprendizado por reforco. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF420.cpp.
 //
 
@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../../../Motor/Math.h"
+#include "../Raspoes.h"
 #include "../Ritmo.h"
 
 namespace Aprendizados {
@@ -57,38 +58,36 @@ namespace Aprendizados {
         Recarga EmT(float t, float ultimo);
     }
 
-    // ---- O gradiente descendente (INF 420): os tiros viram relevo, e o aluno escorrega morro abaixo ----
-    namespace Gradiente {
-        /// A cada 10 s, por 3,5 s.
-        constexpr Ritmo kRitmo{4.0f, 10.0f, 3.5f};
-        /// O alcance do relevo (px): os tiros mais longe do aluno nao contam.
-        constexpr float kAlcance = 150.0f;
-        /// A maior rapidez do escorregao (px/s): a metade da do aluno andando, para ele ainda mandar.
-        constexpr float kEscorregao = 150.0f;
-        /// O relevo em 'onde' com os tiros em 'tiros': cada tiro perto soma (1 - d / kAlcance)^2 - um
-        /// morro em cada um, mais alto quanto mais perto.
-        float Relevo(Vector2 onde, const std::vector<Vector2>& tiros);
-        /// O contrario do gradiente do Relevo em 'onde', vezes kAlcance / 2: aponta para onde ele cai
-        /// mais rapido, e cada tiro perto soma 1 - d / kAlcance ao tamanho (1 com o tiro em cima).
-        /// Zero sem tiro perto.
-        Vector2 Declive(Vector2 onde, const std::vector<Vector2>& tiros);
-        /// A descida em 'onde': o Declive unitario, ou zero sem tiro perto (ou com eles equilibrados
-        /// em volta).
-        Vector2 Descida(Vector2 onde, const std::vector<Vector2>& tiros);
-        /// Quao ingreme (0 a 1): o tamanho do Declive, ate 1 - com um tiro so a 'd' px, 1 - d / kAlcance.
-        float Inclinacao(Vector2 onde, const std::vector<Vector2>& tiros);
-        /// O escorregao do aluno em 'onde' (px/s): na descida, kEscorregao vezes a Inclinacao.
-        Vector2 Escorregao(Vector2 onde, const std::vector<Vector2>& tiros);
-        /// O que a descida faz com quem anda no 'rumo' (unitario) a 'rapidez' px/s: o quanto (px/s) o passo dele
-        /// muda, sem sair do rumo. Morro abaixo, acelera, so no embalo; morro acima, para os tiros, freia ja -
-        /// ate kPreciso da rapidez -, e ele passa entre eles com precisao. Parado, nada.
-        constexpr float kPreciso = 0.6f;
-        float NoRumo(Vector2 escorregao, Vector2 rumo, float rapidez, bool embalado);
-        /// O rastro do escorregao: uma seta pequena a cada tanto (s), que dura isto (s), enquanto ele
-        /// escorrega mais rapido que kRastroDesde (px/s).
-        constexpr float kPassoDoRastro = 0.08f;
-        constexpr float kVidaDoRastro = 0.4f;
-        constexpr float kRastroDesde = 25.0f;
+    // ---- O neuronio (INF 420): cada raspao e uma sinapse, que pesa mais quanto mais rente ----
+    namespace Neuronio {
+        /// Os pesos somam no corpo do neuronio; em kLimiar ele dispara, e volta ao repouso: um pulso corre o
+        /// axonio ate o professor em kPulso (s), e vale kVale Duvidas.
+        constexpr int kLimiar = 8;
+        constexpr int kVale = 5;
+        constexpr float kPulso = 0.2f;
+        /// O peso de um raspao, pelo ponto em que o tiro passou mais perto: a 'folga' (px) entre as bordas, numa
+        /// faixa de 'faixa' (px). kMaior no terco de dentro, um a menos por terco para fora.
+        constexpr int kMaior = 3;
+        int Peso(float folga, float faixa);
+        class Corpo {
+        public:
+            /// O combo da classe (o off-by-one): o repouso dele e 1, e nao zero.
+            void ComecarDeUm();
+            /// Devolve se ele disparou.
+            bool Somar(int peso);
+            void Andar(const float dt) { mDescanso.Andar(dt); }
+            /// O periodo refratario: ele acabou de disparar, e sinapse nenhuma soma (Raspoes::kDescanso).
+            [[nodiscard]] bool Refratario() const { return mDescanso.Valendo(); }
+            [[nodiscard]] int Quanto() const { return mSoma; }
+            [[nodiscard]] float Fracao() const { return static_cast<float>(mSoma) / static_cast<float>(kLimiar); }
+            /// A barra: enche ate o limiar; no periodo refratario, a do descanso.
+            [[nodiscard]] Recarga NaGrade() const { return Refratario() ? mDescanso.NaGrade() : Recarga{false, Fracao()}; }
+
+        private:
+            int mRepouso = 0;
+            int mSoma = 0;
+            Raspoes::Descanso mDescanso;
+        };
     }
 
     // ---- Os guardrails (INF 420): a grade em volta do aluno barra tres tiros ----

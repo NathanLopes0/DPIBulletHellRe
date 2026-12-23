@@ -1,6 +1,6 @@
 //
-// As regras puras dos poderes da INF 451 (o Goulart): o swap, a troca de contexto, o snapshot, o kill -9,
-// o Round Robin e o overcommit. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
+// As regras puras dos poderes da INF 451 (o Goulart): o swap, o chmod 777, o snapshot, o kill -9, o Round
+// Robin e o overcommit. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
 // carta em Previas/INF451.cpp.
 //
 
@@ -36,8 +36,8 @@ namespace Aprendizados {
     namespace Swap {
         /// O tiro que raspou so vai para o disco quando sai da faixa do raspao (Raspao.h) sem ter acertado:
         /// ate la ele ainda pode acertar. No instante do raspao, o swap seria um escudo em volta do aluno.
-        /// 'distancia' e entre os centros, e 'raio' o do tiro.
-        bool Saiu(float distancia, float raio);
+        /// 'distancia' e entre os centros, 'raio' o do tiro, e 'alcance' o da faixa do aluno (px).
+        bool Saiu(float distancia, float raio, float alcance);
         /// O tiro raspado volta do disco tanto (s) depois; cabem kCabem no swap.
         constexpr float kVolta = 2.0f;
         constexpr int kCabem = 8;
@@ -57,22 +57,12 @@ namespace Aprendizados {
         };
     }
 
-    // ---- A troca de contexto (INF 451): o escalonador tira o aluno da CPU e o poe ao lado ----
-    namespace TrocaDeContexto {
-        /// Armada a cada 6 s; armada, troca quando um tiro chega a kGatilho (px) do aluno.
-        constexpr float kEspera = 6.0f;
-        constexpr float kGatilho = 50.0f;
-        /// O aluno volta kSalto (px) adiante, do lado para onde ja corria. Nada o protege: quem perdoa o erro e a
-        /// defesa.
-        constexpr float kSalto = 90.0f;
-        /// O lado de quem anda no 'rumo' (unitario): -1 a esquerda, 1 a direita, e 0 quem sobe, desce ou para.
-        constexpr float kDeLado = 0.5f;
-        int Lado(Vector2 rumo);
-        /// Se esta armada aos 't' s do relogio do poder, com a ultima troca aos 'ultimo' (negativo:
-        /// nenhuma).
-        bool Armado(float t, float ultimo);
-        /// A barra: cheia e acesa armada; depois da troca, enchendo ate armar de novo.
-        Recarga EmT(float t, float ultimo);
+    // ---- O chmod 777 (INF 451): qualquer um pode mexer nos tiros em volta ----
+    namespace Chmod {
+        constexpr int kRaspoes = 4;
+        /// Os kArquivos tiros mais perto do aluno, a ate kAlcance (px), ganham rwx para todos: viram derrubaveis.
+        constexpr int kArquivos = 10;
+        constexpr float kAlcance = 240.0f;
     }
 
     // ---- O kill -9 (INF 451): o tiro que vai acertar primeiro recebe SIGKILL ----

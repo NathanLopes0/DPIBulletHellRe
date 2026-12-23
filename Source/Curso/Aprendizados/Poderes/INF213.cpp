@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <utility>
 
 namespace Aprendizados {
@@ -32,13 +33,37 @@ namespace Aprendizados {
         return v;
     }
 
-    // ---- A fila circular ----
+    // ---- A arvore AVL ----
 
-    std::optional<float> FilaCircular::Volta(const float x, const float vx, const float minimo, const float maximo) {
-        if (maximo <= minimo) return std::nullopt;
-        if (x <= minimo + kEncostado && vx < -kAndando) return maximo;
-        if (x >= maximo - kEncostado && vx > kAndando) return minimo;
-        return std::nullopt;
+    void Avl::Fator::ComecarDeUm() {
+        mComeca = 1;
+        if (mFator == 0) mFator = mComeca;
+    }
+
+    int Avl::Fator::Pesar(const int lado) {
+        if (mDescanso.Valendo()) return 0;
+        mFator += lado;
+        if (std::abs(mFator) < kLimite) return 0;
+        const int giro = mFator > 0 ? -1 : 1;
+        mFator = mComeca;
+        return giro;
+    }
+
+    Recarga Avl::Fator::NaGrade() const {
+        if (mDescanso.Valendo()) return mDescanso.NaGrade();
+        return {false, static_cast<float>(std::abs(mFator)) / static_cast<float>(kLimite)};
+    }
+
+    Vector2 Avl::Girar(const Vector2 desvio, const int giro, const float u) {
+        const float longe = desvio.Length();
+        // Em cima do aluno nao ha lado: sai para cima.
+        const Vector2 rumo = longe > 0.5f ? desvio * (1.0f / longe) : Vector2(0.0f, -1.0f);
+        const float perto = std::clamp(u, 0.0f, 1.0f);
+        // Quem esta dentro da folga chega nela no comeco do giro, e nao de uma vez.
+        const float raio = std::max(longe, longe + (kFolga - longe) * std::min(1.0f, 4.0f * perto));
+        const float a = static_cast<float>(giro) * Math::Pi * perto * perto * (3.0f - 2.0f * perto);
+        const float c = std::cos(a), s = std::sin(a);
+        return Vector2(rumo.x * c - rumo.y * s, rumo.x * s + rumo.y * c) * raio;
     }
 
     // ---- A lista encadeada ----

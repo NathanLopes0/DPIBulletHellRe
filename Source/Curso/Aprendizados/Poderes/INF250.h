@@ -7,6 +7,7 @@
 #pragma once
 
 #include "../../../Motor/Math.h"
+#include "../Raspoes.h"
 #include "../Ritmo.h"
 
 namespace Aprendizados {
@@ -58,36 +59,44 @@ namespace Aprendizados {
         constexpr float kVidaDaMira = 0.5f;
     }
 
-    // ---- O overclock (INF 250, o Ricardo): o clock sobe sozinho e, em 8 GHz, arranca ----
+    // ---- O overclock (INF 250, o Ricardo): cada raspao sobe o clock, e no maximo a prova fica lenta ----
     namespace Overclock {
-        constexpr float kClockMinimo = 1.0f;
-        constexpr float kClockMaximo = 8.0f;
-        /// O clock leva kSubida s para ir de 1 a 8 GHz; a menos de kPerto px do professor, sobe kQuente vezes
-        /// mais depressa. Em 8 GHz ele espera a primeira corrida do aluno - kCorrida s para o mesmo lado - e
-        /// arranca, por kArranque s; depois, volta a 1. Levar tiro na subida corta pela metade o que subiu.
-        constexpr float kSubida = 8.0f;
-        constexpr float kPerto = 170.0f;
-        constexpr float kQuente = 2.0f;
-        constexpr float kCorrida = 0.25f;
-        constexpr float kArranque = 1.5f;
-        /// No arranque, quantas vezes a velocidade de sempre.
-        constexpr float kFator = 1.6f;
-        /// No arranque, uma Duvida a mais em cada borda do clock: o tempo entre duas (s).
-        constexpr float kEntreBordas = 0.125f;
-        /// O ciclo: quanto da subida ja andou (s) e quanto falta do arranque (s).
-        struct Ciclo {
-            float subiu = 0.0f;
-            float arranque = 0.0f;
-            /// O clock agora (GHz): fica em 8 no arranque.
-            [[nodiscard]] float Clock() const;
-            [[nodiscard]] bool Arrancando() const { return arranque > 0.0f; }
-            /// Mais 'dt' s. 'perto': do professor. 'corre': o aluno esta numa corrida, e nenhum outro impulso
-            /// vale; sem isso, o clock espera em 8 GHz. Devolve se arrancou agora.
-            bool Andar(float dt, bool perto, bool corre);
-            /// Levou tiro. No arranque, nada muda: e com ele que o aluno sai dali.
-            void Cair();
-            /// A barra: enche com o clock; no arranque, acesa, esvaziando.
+        /// O clock (GHz): cada raspao o sobe kPorRaspao. Em kMaximo o aluno roda mais depressa que o professor: por
+        /// kTurbo (s), ele e os tiros dele andam a kLento da rapidez. Depois o clock volta ao comeco, e so sobe de
+        /// novo frio: o descanso conta do comeco do turbo.
+        constexpr float kMinimo = 3.0f;
+        constexpr float kMaximo = 8.0f;
+        constexpr float kPorRaspao = 1.0f;
+        constexpr float kTurbo = 2.5f;
+        constexpr float kLento = 0.4f;
+        /// Os tiros freiam por igual; o professor, aos pulsos do clock dele: de cada kCiclo (s), ele so anda e atira
+        /// na parte kLento. Se ele seguisse na rapidez de sempre, os tiros do turbo sairiam uns em cima dos
+        /// outros, e chegariam ao aluno num bloco so quando ele acabasse.
+        constexpr float kCiclo = 0.08f;
+        /// Se o professor anda aos 't' s de luta: o relogio e o da luta, para dois turbos (a dupla) darem os mesmos
+        /// pulsos.
+        bool ProfessorAnda(float t);
+        class Clock {
+        public:
+            /// O combo da classe (o off-by-one): ele comeca um raspao adiante.
+            void ComecarDeUm();
+            /// Mais um raspao. Devolve se o turbo comecou agora; nele, o clock ja esta no maximo.
+            bool Raspou();
+            void Andar(float dt);
+            /// Levou tiro: esquentou, e o clock perde metade do que subiu. No turbo, nada muda.
+            void Esquentar();
+            [[nodiscard]] float Ghz() const { return NoTurbo() ? kMaximo : mGhz; }
+            [[nodiscard]] bool NoTurbo() const { return mTurbo > 0.0f; }
+            /// Quanto falta do turbo (1 a 0).
+            [[nodiscard]] float Resta() const { return mTurbo / kTurbo; }
+            /// A barra: enche com o clock; do turbo ate esfriar, a do descanso.
             [[nodiscard]] Recarga NaGrade() const;
+
+        private:
+            float mComeca = kMinimo;
+            float mGhz = kMinimo;
+            float mTurbo = 0.0f;
+            Raspoes::Descanso mDescanso;
         };
     }
 

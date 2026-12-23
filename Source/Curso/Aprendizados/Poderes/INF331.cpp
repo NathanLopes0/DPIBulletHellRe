@@ -7,6 +7,9 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../Alvos.h"
+#include "../Rumo.h"
+
 namespace Aprendizados {
 
     int Turing::Cabeca(const int passo) {
@@ -31,32 +34,36 @@ namespace Aprendizados {
         return (std::max(0, passo) / kPassosPorVolta) % kCasas;
     }
 
-    int Kleene::Direcao(const Vector2 velocidade) {
-        if (velocidade.LengthSq() < kParado * kParado) return 0;
-        const float angulo = std::atan2(velocidade.y, velocidade.x);
-        const auto setor = static_cast<int>(std::lround(angulo / (Math::Pi / 4.0f)));
-        return ((setor % 8) + 8) % 8 + 1;
+    int Kleene::Vale(const int letras) { return letras >= kDobra ? 2 * letras : letras; }
+
+    void Kleene::Palavra::Ler(const int lado) {
+        if (mDescanso.Valendo()) return;
+        const char letra = lado < 0 ? 'a' : 'b';
+        if (mLetras.empty() && mDeGraca) mLetras += letra;
+        mLetras += letra;
+        mResta = kPausa;
     }
 
-    Kleene::Palavra Kleene::Ler(Palavra palavra, const int direcao, const float dt) {
-        if (direcao != palavra.direcao) {
-            palavra.fora += dt;
-            // Sem palavra, ou fora do lado dela por kTolerancia: comeca outra, do lado novo.
-            if (palavra.direcao == 0 || palavra.fora >= kTolerancia) return Palavra{direcao, 0, 0.0f, 0.0f};
-        } else {
-            if (direcao == 0) return palavra;
-            palavra.fora = 0.0f;
-        }
-        palavra.tempo += dt;
-        while (palavra.tempo >= kLetra) {
-            palavra.tempo -= kLetra;
-            palavra.letras = std::min(kMaximo, palavra.letras + 1);
-        }
-        return palavra;
+    int Kleene::Palavra::Andar(const float dt) {
+        mDescanso.Andar(dt);
+        if (mLetras.empty()) return 0;
+        mResta -= dt;
+        const int letras = static_cast<int>(mLetras.size());
+        if (mResta > 0.0f && letras < kMaximo) return 0;
+        mLetras.clear();
+        mDescanso.Comecar();
+        return std::min(letras, kMaximo);
     }
 
-    bool Kleene::Arranca(const Palavra& palavra) {
-        return palavra.letras >= kParaArrancar;
+    bool Kleene::Palavra::Rejeitar() {
+        const bool havia = !mLetras.empty();
+        mLetras.clear();
+        return havia;
+    }
+
+    Recarga Kleene::Palavra::NaGrade() const {
+        if (mDescanso.Valendo()) return mDescanso.NaGrade();
+        return {false, std::min(1.0f, static_cast<float>(mLetras.size()) / static_cast<float>(kDobra))};
     }
 
     Vector2 NaoDeterminismo::Espelho(const Vector2 aluno, const float esquerda, const float direita) {
@@ -66,7 +73,7 @@ namespace Aprendizados {
     bool EstadoMorto::Ler(Leitura& leitura, const Vector2 velocidade, const float dt) {
         for (float& idade : leitura.letras) idade += dt;
         while (!leitura.letras.empty() && leitura.letras.front() > kPrazo) leitura.letras.erase(leitura.letras.begin());
-        const int lado = Kleene::Direcao(velocidade);
+        const int lado = Rumo::Direcao(velocidade);
         if (lado == 0) return false;
         if (lado != leitura.lado) {
             leitura.lado = lado;
@@ -91,15 +98,7 @@ namespace Aprendizados {
     }
 
     std::vector<std::size_t> Rejeita::Lidos(const Vector2 aluno, const std::vector<Vector2>& tiros) {
-        std::vector<std::size_t> lidos;
-        for (std::size_t k = 0; k < tiros.size(); ++k) {
-            if ((tiros[k] - aluno).LengthSq() <= kAlcance * kAlcance) lidos.push_back(k);
-        }
-        std::stable_sort(lidos.begin(), lidos.end(), [&](const std::size_t a, const std::size_t b) {
-            return (tiros[a] - aluno).LengthSq() < (tiros[b] - aluno).LengthSq();
-        });
-        if (lidos.size() > static_cast<std::size_t>(kMaximo)) lidos.resize(static_cast<std::size_t>(kMaximo));
-        return lidos;
+        return Alvos::OsMaisPerto(aluno, tiros, kAlcance, kMaximo);
     }
 
     std::string Bombeamento::Palavra(const int i) {

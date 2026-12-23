@@ -19,15 +19,15 @@
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF321.h"
-#include "../../../Curso/Aprendizados/Poderes/INF331.h"
+#include "../../../Curso/Aprendizados/Rumo.h"
 
 namespace PoderesDoAluno {
 namespace {
 
     using namespace Aprendizados::Css;
 
-    /// Parado so conta depois deste tempo sem andar (s): o mesmo do fecho de Kleene.
-    constexpr float kParadoDeVerdade = Aprendizados::Kleene::kTolerancia;
+    /// Parado so conta depois deste tempo sem andar (s).
+    constexpr float kParadoDeVerdade = Aprendizados::Rumo::kTolerancia;
     /// A caixa em volta do bloco novo fica na tela este tempo (s).
     constexpr float kVidaDaCaixa = 0.25f;
     /// A regra so aparece de novo depois deste tempo (s), ou quando o @media muda.
@@ -44,7 +44,7 @@ namespace {
                                          [](const Caixa& c) { return c.idade > kVidaDaCaixa; }),
                           mCaixas.end());
             const auto* corpo = campo.aluno.GetComponent<RigidBodyComponent>();
-            const bool mexendo = corpo && Aprendizados::Kleene::Direcao(corpo->GetVelocity()) != 0;
+            const bool mexendo = corpo && Aprendizados::Rumo::Direcao(corpo->GetVelocity()) != 0;
             mParado = mexendo ? 0.0f : mParado + deltaTime;
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
             if (!gerente) return;

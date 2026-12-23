@@ -24,24 +24,24 @@ namespace Aprendizados {
         DadosDeTreino,
         /// HLT (campo) + Promise (tiro): as Duvidas atiradas com o clock parado resolvem juntas.
         Await,
-        /// Turing (tiro) + analise amortizada (movimento): a moeda gasta adianta a cabeca da fita.
-        FitaPaga,
+        /// Turing (tiro) + neuronio (raspao): o disparo do neuronio adianta a cabeca da fita.
+        TesteDeTuring,
         /// SELECT (tiro) + particao (campo): a consulta le tambem as bordas do corredor.
         TabelaParticionada,
-        /// predicao (tiro) + transition (movimento): a meia-volta faz as proximas Duvidas preverem.
-        DesvioPrevisto,
+        /// ORDER BY (raspao) + predicao (tiro): com os tiros em ordem, as proximas Duvidas preveem.
+        VetorOrdenado,
         /// pilha (campo) + guloso (tiro): os pops vao primeiro nos derrubaveis.
         PopGuloso,
-        /// transition (movimento) + swap (tiro): a meia-volta depois do raspao descarrega o disco.
-        WriteBack,
+        /// malloc sem free (raspao) + swap (tiro): sem memoria, o disco descarrega.
+        Thrashing,
         /// DISTINCT (campo) + outlier (defesa): os desviados que ficam juntos sao repetidos.
         LimpezaDeDados,
         /// divisao (tiro) + breakpoint (defesa): o tiro parado vira derrubavel.
         PassoAPasso,
         /// retropropagacao (tiro) + snapshot (defesa): a restauracao tambem ensina.
         Restauracao,
-        /// fila circular (movimento) + observer (tiro): dar a volta notifica os olhos.
-        NotificacaoCircular
+        /// event bubbling (raspao) + observer (tiro): a bolha que chega notifica os olhos.
+        AddEventListener
     };
 
     namespace Conexoes {
@@ -107,13 +107,11 @@ namespace Aprendizados {
             constexpr float kFator = 2.0f;
         }
 
-        // ---- A fita paga (Turing + analise amortizada) ----
-        namespace FitaPaga {
-            /// Cada moeda gasta faz a cabeca ler kCasas da fita na hora; no maximo kMaximo moedas por janela
-            /// (s): a conta inteira, uma vez.
-            constexpr int kCasas = 2;
-            constexpr int kMaximo = 4;
-            constexpr float kJanela = 4.0f;
+        // ---- O teste de Turing (Turing + neuronio) ----
+        namespace TesteDeTuring {
+            /// Cada disparo do neuronio faz a cabeca ler kCasas da fita na hora; no maximo um por janela (s).
+            constexpr int kCasas = 4;
+            constexpr float kJanela = 2.0f;
         }
 
         // ---- A tabela particionada (SELECT + particao) ----
@@ -123,17 +121,17 @@ namespace Aprendizados {
             constexpr int kLinhas = 8;
         }
 
-        // ---- O desvio previsto (predicao + transition) ----
-        namespace DesvioPrevisto {
-            /// Depois da meia-volta, as proximas kDuvidas preveem; no maximo uma meia-volta por janela (s).
-            constexpr int kDuvidas = 3;
+        // ---- O vetor ordenado (ORDER BY + predicao) ----
+        namespace VetorOrdenado {
+            /// Depois do ORDER BY, as proximas kDuvidas preveem: num vetor ordenado, a predicao de desvio acerta
+            /// quase sempre. No maximo uma vez por janela (s).
+            constexpr int kDuvidas = 5;
             constexpr float kJanela = 2.0f;
         }
 
-        // ---- O write-back (transition + swap) ----
-        namespace WriteBack {
-            /// A meia-volta ate kLogo (s) depois de um tiro ir para o disco o descarrega; uma por janela (s).
-            constexpr float kLogo = 0.5f;
+        // ---- O thrashing (malloc sem free + swap) ----
+        namespace Thrashing {
+            /// Cada malloc() que comeca a vazar descarrega o disco inteiro; um por janela (s).
             constexpr float kJanela = 3.0f;
         }
 
@@ -154,9 +152,9 @@ namespace Aprendizados {
             constexpr float kJanela = 8.0f;
         }
 
-        // ---- A notificacao circular (fila circular + observer) ----
-        namespace NotificacaoCircular {
-            /// Uma volta por janela (s) notifica: ir e vir na borda nao vira chuva.
+        // ---- O addEventListener (event bubbling + observer) ----
+        namespace AddEventListener {
+            /// Cada bolha que chega ao professor notifica os olhos; no maximo uma por janela (s).
             constexpr float kJanela = 1.0f;
         }
     }

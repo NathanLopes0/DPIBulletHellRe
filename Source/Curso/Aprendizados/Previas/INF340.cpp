@@ -1,5 +1,5 @@
 //
-// As previas dos poderes da INF 340, o Luizinho: a avaliacao preguicosa, o despacho dinamico, o
+// As previas dos poderes da INF 340, o Luizinho: a avaliacao preguicosa, o duck typing, o
 // try/catch, o coletor de lixo e o escopo. As regras deles estao em Poderes/INF340.h.
 //
 
@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 #include "../../../Motor/Math.h"
@@ -75,31 +76,40 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDoDespacho(const float t) {
+        Quadro PreviaDoPato(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.84f;
-            constexpr float kTroca = 1.0f;
-            constexpr float kRapidez = 0.12f;
-            const float comPressa = Fase(t, kTroca, kTroca + Despacho::kPressa) * Despacho::kPressa;
-            const float x = std::min(0.88f, 0.3f + kRapidez * std::min(t, kTroca) + kRapidez * Despacho::kFator * comPressa +
-                                                kRapidez * std::max(0.0f, t - kTroca - Despacho::kPressa));
-            // O tiro que chega perto, e passa.
-            NoCampo(q, Marca::TiroDoProfessor, 0.47f, 0.2f + 0.58f * t);
-            const bool pressa = t >= kTroca && t < kTroca + Despacho::kPressa;
-            if (t >= kTroca - 0.35f && t < kTroca + 0.25f) Circulo(q, Marca::Efeito, x, kY, 0.09f, 16);
-            if (pressa) {
-                // O rastro de quem anda depressa.
-                for (int k = 1; k <= 3; ++k) {
-                    q.pontos.push_back({Marca::Apagado, x - 0.025f * static_cast<float>(k), kY});
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.74f;
+            constexpr float kFecha = 1.4f;
+            constexpr float kChega = 2.7f;
+            constexpr float kProfY = 0.12f;
+            q.pontos.push_back({Marca::Professor, kX, kProfY});
+            const int passaram = Raspar(q, kX, kY, {{0.3f, -1.0f}, {0.85f, 1.0f}, {kFecha, -1.0f}}, t);
+            const std::pair<float, float> kTiros[] = {{0.28f, 0.56f}, {0.40f, 0.44f}, {0.62f, 0.47f}, {0.74f, 0.58f}};
+            const float u = Fase(t, kFecha + 0.1f, kChega);
+            for (const auto& [x0, y0] : kTiros) {
+                if (t < kFecha) {
+                    NoCampo(q, Marca::TiroDoProfessor, x0, y0 + 0.03f * (t - kFecha));
+                    continue;
                 }
+                if (u >= 1.0f) continue;
+                // O pato: a cabeca, o bico, o corpo e a asa que bate.
+                const float x = x0 + (kX - x0) * u * u;
+                const float y = y0 + (kProfY - y0) * u;
+                const float lado = x0 < kX ? 1.0f : -1.0f;
+                Circulo(q, Marca::Efeito, x + 0.016f * lado, y - 0.022f, 0.011f, 8);
+                Tracar(q, Marca::Duvida, x + 0.027f * lado, y - 0.024f, x + 0.042f * lado, y - 0.018f);
+                Tracar(q, Marca::Efeito, x - 0.032f * lado, y - 0.008f, x + 0.014f * lado, y);
+                Tracar(q, Marca::Efeito, x + 0.014f * lado, y, x, y + 0.026f);
+                Tracar(q, Marca::Efeito, x, y + 0.026f, x - 0.032f * lado, y - 0.008f);
+                const float bate = 0.035f * std::sin(t * 22.0f);
+                Tracar(q, Marca::Efeito, x - 0.004f * lado, y + 0.004f, x - 0.02f * lado, y - bate);
             }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.rotulos.push_back({pressa ? "AlunoComPressa" : "Aluno", x, kY - 0.1f});
-            if (t >= kTroca && t < kTroca + 0.5f) q.rotulos.push_back({"override", x, kY - 0.17f});
-            q.legenda = t < kTroca ? "correndo, com um tiro a menos de 90 px"
-                        : pressa   ? "o despacho chama o andar() do AlunoComPressa"
-                                   : "depois, 3 s de Aluno até poder de novo";
+            if (t >= kChega) Circulo(q, Marca::Efeito, kX, kProfY, 0.05f + 0.1f * (t - kChega), 14);
+            if (passaram > 0 && t < kFecha + 0.5f) q.rotulos.push_back({DuckTyping::Metodo(passaram), kX, kY + 0.16f});
+            q.legenda = t < kFecha         ? "ele anda, nada e grasna como um pato?"
+                        : t < kChega ? "então os tiros mais perto são patos"
+                                     : "e cada um acerta o professor";
             return q;
         }
 

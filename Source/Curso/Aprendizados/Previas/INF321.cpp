@@ -1,5 +1,5 @@
 //
-// As previas dos poderes da INF 321: o CSS responsivo, a Promise, a transition, o 404 e o 301. As
+// As previas dos poderes da INF 321: o CSS responsivo, a Promise, o event bubbling, o 404 e o 301. As
 // regras deles estao em Poderes/INF321.h.
 //
 
@@ -7,6 +7,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <utility>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF321.h"
@@ -83,37 +85,35 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDaTransition(const float t) {
+        Quadro PreviaDaBolha(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.8f;
-            constexpr float kVira = 1.2f;
-            constexpr float kImpulsoP = 0.6f;
-            constexpr float kRapidez = 0.3f;
-            // Vai para a direita, vira; a meia-volta e um impulso que acaba em ease-out.
-            float x = 0.2f + kRapidez * std::min(t, kVira);
-            if (t > kVira) {
-                const float s = t - kVira;
-                const float rapido = std::min(s, kImpulsoP);
-                x -= kRapidez * Transition::kFator * rapido + kRapidez * std::max(0.0f, s - kImpulsoP);
-                x = std::max(0.08f, x);
-            }
-            if (t >= kVira && t < kVira + 0.7f) {
-                // A curva do ease-out atras do aluno.
-                const float x0 = 0.2f + kRapidez * kVira;
-                for (int k = 0; k < 6; ++k) {
-                    const float a = static_cast<float>(k) / 6.0f;
-                    const float b = static_cast<float>(k + 1) / 6.0f;
-                    const auto ease = [](const float u) { return 1.0f - (1.0f - u) * (1.0f - u); };
-                    Tracar(q, Marca::Efeito, x0 + 0.04f - 0.12f * a, kY + 0.08f - 0.08f * ease(a), x0 + 0.04f - 0.12f * b,
-                           kY + 0.08f - 0.08f * ease(b));
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.78f;
+            constexpr float kProfY = 0.12f;
+            constexpr float kSai = 1.0f;
+            constexpr float kChega = 2.6f;
+            q.pontos.push_back({Marca::Professor, kX, kProfY});
+            const int passaram = Raspar(q, kX, kY, {{0.15f, -1.0f}, {0.4f, 1.0f}, {0.65f, 1.0f}, {0.9f, -1.0f}}, t);
+            // Os tiros no caminho estouram quando ela encosta.
+            const float u = Fase(t, kSai, kChega);
+            const float raio = 0.05f * Bolha::Raio(u) / Bolha::kRaio;
+            const float y = kY + (kProfY - kY) * u;
+            const std::pair<float, float> kTiros[] = {{0.46f, 0.60f}, {0.56f, 0.50f}, {0.44f, 0.38f}, {0.55f, 0.28f}, {0.22f, 0.42f}, {0.8f, 0.36f}};
+            for (const auto& [x, yDoTiro] : kTiros) {
+                const bool noCaminho = std::fabs(x - kX) < 0.1f;
+                if (noCaminho && u > 0.0f && y - raio * kAspecto <= yDoTiro) {
+                    if (y - raio * kAspecto > yDoTiro - 0.06f) Xis(q, Marca::Efeito, x, yDoTiro, 0.014f);
+                    continue;
                 }
-                q.rotulos.push_back({"transition", x0, kY - 0.12f});
+                NoCampo(q, Marca::TiroDoProfessor, x, yDoTiro);
             }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kVira               ? "andando para um lado"
-                        : t < kVira + kImpulsoP ? "a meia-volta não freia: é impulso"
-                                                : "no máximo uma a cada 1 s";
+            if (u > 0.0f && u < 1.0f) {
+                Onda(q, kX, y, raio, Marca::Efeito);
+                q.rotulos.push_back({std::string("<") + Bolha::Elemento(u) + ">", kX + 0.2f, y});
+            }
+            if (t >= kChega && t < kChega + 0.4f) Circulo(q, Marca::Efeito, kX, kProfY, 0.05f + 0.1f * (t - kChega), 14);
+            Contar(q, kX, kY, passaram, Bolha::kRaspoes);
+            q.legenda = t < kSai ? "quatro raspões disparam o evento" : t < kChega ? "ele borbulha e estoura os tiros" : "e chega ao professor: quatro Dúvidas";
             return q;
         }
 

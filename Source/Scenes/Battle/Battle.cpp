@@ -990,9 +990,9 @@ void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t ex
     if (mCondicao.Ligada(Experimento::Mecanica::Valeu)) mDesenhoSobreOsAlunos->Valeu(colega, explicador);
 }
 
-void Battle::AlunoRaspou(Player& aluno, const Vector2& onde) {
+void Battle::AlunoRaspou(Player& aluno, const BossProjectile& projetil, const Vector2& onde) {
     // A medida conta sempre; o experimento sem raspao so nao paga nem acende.
-    Avisar([&](OuvinteDaBatalha& o) { o.AoRaspar(*this, aluno); });
+    Avisar([&](OuvinteDaBatalha& o) { o.AoRaspar(*this, aluno, projetil); });
     if (!mCondicao.Ligada(Experimento::Mecanica::Raspao)) return;
     mConta.Subir(mConta.PorJogador(Raspao::kGanho));
     mEfeitos->Faiscar(onde, Hud::Faisca::Raspao);

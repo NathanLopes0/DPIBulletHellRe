@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <utility>
 
 namespace Aprendizados {
 
@@ -25,33 +24,13 @@ namespace Aprendizados {
         return std::fabs(x - xAluno) <= kMeiaColuna + std::max(0.0f, raio);
     }
 
-    // ---- O indice ----
+    // ---- O ORDER BY ----
 
-    int Indice::Coluna(const float x, const float esquerda, const float direita) {
-        if (direita <= esquerda) return 0;
-        const float u = (x - esquerda) / (direita - esquerda);
-        return std::clamp(static_cast<int>(std::floor(u * static_cast<float>(kColunas))), 0, kColunas - 1);
-    }
-
-    bool Indice::Tabela::Andar(const int coluna, const float dt) {
-        for (float& falta : mFalta) {
-            if (falta > 0.0f) falta = std::max(0.0f, falta - dt);
-        }
-        if (coluna == mOnde || coluna < 0 || coluna >= kColunas) return false;
-        // A que ele deixa comeca a ser gravada; a que ele acha, sai do indice.
-        if (mOnde >= 0) mFalta[static_cast<std::size_t>(mOnde)] = kIndexar;
-        mOnde = coluna;
-        return std::exchange(mFalta[static_cast<std::size_t>(coluna)], kFora) == 0.0f;
-    }
-
-    float Indice::Tabela::Gravada(const int coluna) const {
-        if (coluna < 0 || coluna >= kColunas) return 0.0f;
-        const float falta = mFalta[static_cast<std::size_t>(coluna)];
-        return falta < 0.0f ? 0.0f : 1.0f - falta / kIndexar;
-    }
-
-    int Indice::Tabela::Prontas() const {
-        return static_cast<int>(std::count(mFalta.begin(), mFalta.end(), 0.0f));
+    float OrderBy::Coluna(const float x, const float aluno, const float raio) {
+        const float lado = x < aluno ? -1.0f : 1.0f;
+        const float maisPerto = std::floor(std::fabs(x - aluno) / kColuna);
+        const float emQueCabe = std::ceil((raio + kDoAluno) / kColuna - 0.5f);
+        return aluno + lado * (std::max(maisPerto, emQueCabe) + 0.5f) * kColuna;
     }
 
     // ---- O ROLLBACK ----

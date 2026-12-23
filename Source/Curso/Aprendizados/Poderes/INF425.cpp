@@ -134,77 +134,22 @@ namespace Aprendizados {
         return a;
     }
 
-    std::optional<Vector2> Pca::Componente(const std::vector<Vector2>& passos) {
-        double xx = 0.0;
-        double xy = 0.0;
-        double yy = 0.0;
-        for (const Vector2& p : passos) {
-            xx += static_cast<double>(p.x) * p.x;
-            xy += static_cast<double>(p.x) * p.y;
-            yy += static_cast<double>(p.y) * p.y;
-        }
-        if (xx + yy <= 1e-9) return std::nullopt;
-        // O autovetor do maior autovalor da matriz 2x2 simetrica [[xx, xy], [xy, yy]].
-        const double meio = (xx + yy) / 2.0;
-        const double raio = std::sqrt((xx - yy) * (xx - yy) / 4.0 + xy * xy);
-        const double maior = meio + raio;
-        Vector2 v;
-        if (std::fabs(xy) > 1e-9) {
-            v = Vector2(static_cast<float>(xy), static_cast<float>(maior - xx));
-        } else {
-            v = xx >= yy ? Vector2(1.0f, 0.0f) : Vector2(0.0f, 1.0f);
-        }
-        v.Normalize();
-        return v;
+    float Correlacao::R(const Vector2 a, const Vector2 b) {
+        const float tamanhos = a.Length() * b.Length();
+        return tamanhos > 1.0f ? Vector2::Dot(a, b) / tamanhos : 0.0f;
     }
 
-    float Pca::Explicada(const std::vector<Vector2>& passos, const Vector2 eixo) {
-        float toda = 0.0f;
-        float nele = 0.0f;
-        for (const Vector2& p : passos) {
-            const float parte = Vector2::Dot(p, eixo);
-            toda += p.LengthSq();
-            nele += parte * parte;
+    std::vector<std::size_t> Correlacao::Correlacionados(const Vector2 rente, const std::vector<Vector2>& velocidades) {
+        std::vector<std::size_t> fortes;
+        for (std::size_t k = 0; k < velocidades.size(); ++k) {
+            if (R(rente, velocidades[k]) >= kForte) fortes.push_back(k);
         }
-        return toda > 1.0e-6f ? nele / toda : 0.0f;
+        std::stable_sort(fortes.begin(), fortes.end(), [&](const std::size_t a, const std::size_t b) {
+            return R(rente, velocidades[a]) > R(rente, velocidades[b]);
+        });
+        if (fortes.size() > static_cast<std::size_t>(kMaximo)) fortes.resize(static_cast<std::size_t>(kMaximo));
+        return fortes;
     }
-
-    Vector2 Pca::Ganho(const Vector2 passo, const Vector2 eixo) {
-        return eixo * (Vector2::Dot(passo, eixo) * (kFator - 1.0f));
-    }
-
-    bool Pca::Cercado(const bool antes, const int perto) { return perto >= (antes ? kMuitos - 1 : kMuitos); }
-
-    Vector2 Pca::Freio(const Vector2 passo) { return passo * (kPreciso - 1.0f); }
-
-    bool Pca::Nuvem::Andar(const Vector2 passo, const float dt) {
-        if (passo.LengthSq() <= 1.0e-4f) {
-            mParado += dt;
-            if (mParado >= kParado - 1.0e-4f) Esquecer();
-            return false;
-        }
-        mParado = 0.0f;
-        mPassos.emplace_back(dt, passo);
-        mAndando += dt;
-        // Sai o mais velho enquanto os outros ainda enchem a janela.
-        while (mPassos.size() > 1 && mAndando - mPassos.front().first >= kJanela) {
-            mAndando -= mPassos.front().first;
-            mPassos.pop_front();
-        }
-        if (Cheia() < 1.0f) return false;
-        std::vector<Vector2> passos;
-        passos.reserve(mPassos.size());
-        for (const auto& [tempo, p] : mPassos) passos.push_back(p);
-        const std::optional<Vector2> eixo = Componente(passos);
-        const bool tinha = mEixo.has_value();
-        const bool vale = eixo && Explicada(passos, *eixo) >= (tinha ? kPerde : kAcha);
-        mEixo = vale ? eixo : std::nullopt;
-        return vale && !tinha;
-    }
-
-    void Pca::Nuvem::Esquecer() { *this = Nuvem{}; }
-
-    float Pca::Nuvem::Cheia() const { return std::min(1.0f, (mAndando + 1.0e-4f) / kJanela); }
 
     int Histograma::Coluna(const float x, const float esquerda, const float direita) {
         const float largura = direita - esquerda;

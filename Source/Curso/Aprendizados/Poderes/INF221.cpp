@@ -32,37 +32,9 @@ namespace Aprendizados {
 
     float BalaDePrata::Carga::Fracao() const { return static_cast<float>(acertos) / static_cast<float>(kCarga); }
 
-    // ---- A sprint ----
+    // ---- O caso de borda ----
 
-    void Sprint::Time::Acertou(const float valor) {
-        if (Correndo()) pontos = std::max(0.0f, pontos - 1.0f);
-        else pontos = std::min(meta, pontos + valor);
-    }
-
-    void Sprint::Time::Apanhou() {
-        if (!Correndo()) pontos = 0.0f;
-    }
-
-    Sprint::Time::Fato Sprint::Time::Andar(const float dt, const bool livre) {
-        if (!Correndo()) {
-            if (pontos < meta || !livre) return Fato::Nada;
-            resta = kPrazo;
-            pontos = kPontos;
-            return Fato::Comecou;
-        }
-        resta -= dt;
-        if (Correndo()) return Fato::Nada;
-        resta = 0.0f;
-        const bool entregou = pontos <= 0.0f;
-        meta = entregou ? kNoRitmo : kPontos;
-        pontos = 0.0f;
-        return entregou ? Fato::Entregou : Fato::Atrasou;
-    }
-
-    Recarga Sprint::Time::NaGrade() const {
-        if (Correndo()) return {true, resta / kPrazo};
-        return {false, pontos / meta};
-    }
+    const char* CasoDeBorda::Teste(const int n) { return n <= 1 ? "n - 1" : n == 2 ? "n" : "n + 1"; }
 
     // ---- Os testes ----
 

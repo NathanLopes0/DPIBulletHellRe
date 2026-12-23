@@ -28,6 +28,20 @@ TEST_CASE("Raspao: a faixa vai da borda do colisor do aluno ate o alcance, sem e
     CHECK(Raspao::kAlcance < 32.0f);
 }
 
+TEST_CASE("Raspao: a faixa do aluno pode ser mais larga, e o colisor continua o mesmo") {
+    const Vector2 aluno(100.0f, 100.0f);
+    const float raioDoAluno = 6.4f;
+    const float raio = 10.0f;
+    const float larga = 1.5f * Raspao::kAlcance;
+    // O tiro que passava longe da faixa de sempre raspa na mais larga, e so ate a ponta dela.
+    const Vector2 passa = aluno + Vector2(raio + Raspao::kAlcance + 1.0f, 0.0f);
+    CHECK_FALSE(Raspao::NaFaixa(aluno, raioDoAluno, passa, raio));
+    CHECK(Raspao::NaFaixa(aluno, raioDoAluno, passa, raio, larga));
+    CHECK_FALSE(Raspao::NaFaixa(aluno, raioDoAluno, aluno + Vector2(raio + larga + 1.0f, 0.0f), raio, larga));
+    // Encostar no colisor e acerto do mesmo jeito.
+    CHECK_FALSE(Raspao::NaFaixa(aluno, raioDoAluno, aluno + Vector2(raio + raioDoAluno - 1.0f, 0.0f), raio, larga));
+}
+
 TEST_CASE("Raspao: a faisca nasce na borda do aluno, do lado de onde o projetil passou") {
     const Vector2 aluno(0.0f, 0.0f);
     const Vector2 f = Raspao::OndeFaisca(aluno, Vector2(100.0f, 0.0f));

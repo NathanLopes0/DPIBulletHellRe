@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <numeric>
+#include <limits>
 
 namespace Aprendizados {
 
@@ -28,25 +28,53 @@ namespace Aprendizados {
         return Alvos::MaisPerto(duvida, derrubaveis, kVista);
     }
 
-    Amortizada::Conta Amortizada::Passar(Conta c, const bool andando, const float dt) {
-        if (andando) {
-            if (c.gastando <= 0.0f && c.moedas > 0) {
-                --c.moedas;
-                c.gastando = kPorMoeda;
-            }
-            c.gastando = std::max(0.0f, c.gastando - dt);
-            return c;
+    namespace {
+        /// De que lado da reta de 'a' a 'b' esta 'c': positivo, negativo, ou zero em cima dela.
+        float Vira(const Vector2 a, const Vector2 b, const Vector2 c) {
+            return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
         }
-        c.juntando += dt;
-        while (c.juntando >= kJuntar) {
-            c.juntando -= kJuntar;
-            if (c.moedas < kMoedas) ++c.moedas;
+
+        float AteOLado(const Vector2 a, const Vector2 b, const Vector2 c) {
+            const Vector2 lado = b - a;
+            const float inteiro = lado.LengthSq();
+            const float u = inteiro > 0.0f ? std::clamp(Vector2::Dot(c - a, lado) / inteiro, 0.0f, 1.0f) : 0.0f;
+            return (c - (a + lado * u)).Length();
         }
-        if (c.moedas >= kMoedas) c.juntando = 0.0f;
-        return c;
     }
 
-    bool Amortizada::Corre(const Conta& c) { return c.gastando > 0.0f; }
+    std::vector<Vector2> FechoConvexo::Fecho(std::vector<Vector2> pontos) {
+        std::sort(pontos.begin(), pontos.end(),
+                  [](const Vector2& a, const Vector2& b) { return a.x < b.x || (a.x == b.x && a.y < b.y); });
+        pontos.erase(std::unique(pontos.begin(), pontos.end(),
+                                 [](const Vector2& a, const Vector2& b) { return a.x == b.x && a.y == b.y; }),
+                     pontos.end());
+        if (pontos.size() < 3) return pontos;
+        // Meia volta da esquerda para a direita, e a outra na volta.
+        std::vector<Vector2> fecho;
+        std::size_t antes = 0;
+        const auto juntar = [&](const Vector2& ponto) {
+            while (fecho.size() >= antes + 2 && Vira(fecho[fecho.size() - 2], fecho.back(), ponto) <= 0.0f) fecho.pop_back();
+            fecho.push_back(ponto);
+        };
+        for (const Vector2& ponto : pontos) juntar(ponto);
+        fecho.pop_back();
+        antes = fecho.size();
+        for (auto it = pontos.rbegin(); it != pontos.rend(); ++it) juntar(*it);
+        fecho.pop_back();
+        return fecho;
+    }
+
+    bool FechoConvexo::Dentro(const std::vector<Vector2>& fecho, const Vector2 onde, const float margem) {
+        if (fecho.empty()) return false;
+        bool dentro = fecho.size() >= 3;
+        for (std::size_t k = 0; k < fecho.size(); ++k) {
+            const Vector2& a = fecho[k];
+            const Vector2& b = fecho[(k + 1) % fecho.size()];
+            if (AteOLado(a, b, onde) <= margem) return true;
+            if (Vira(a, b, onde) < 0.0f) dentro = false;
+        }
+        return dentro;
+    }
 
     NRainhas::Tabuleiro NRainhas::Solucao(const int vez) {
         return vez % 2 == 0 ? Tabuleiro{1, 3, 0, 2} : Tabuleiro{2, 0, 3, 1};
@@ -87,12 +115,6 @@ namespace Aprendizados {
     }
 
     std::vector<std::size_t> Mochila::Encher(const Vector2 aluno, const std::vector<Vector2>& tiros, const int cabem) {
-        std::vector<std::size_t> ordem(tiros.size());
-        std::iota(ordem.begin(), ordem.end(), std::size_t{0});
-        std::stable_sort(ordem.begin(), ordem.end(), [&](const std::size_t a, const std::size_t b) {
-            return (tiros[a] - aluno).LengthSq() < (tiros[b] - aluno).LengthSq();
-        });
-        if (ordem.size() > static_cast<std::size_t>(cabem)) ordem.resize(static_cast<std::size_t>(cabem));
-        return ordem;
+        return Alvos::OsMaisPerto(aluno, tiros, std::numeric_limits<float>::infinity(), cabem);
     }
 }

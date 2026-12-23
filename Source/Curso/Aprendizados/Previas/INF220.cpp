@@ -1,5 +1,5 @@
 //
-// As previas dos poderes da INF 220 (o Thiago): o SELECT, o indice, o ROLLBACK, o DISTINCT e o
+// As previas dos poderes da INF 220 (o Thiago): o SELECT, o ORDER BY, o ROLLBACK, o DISTINCT e o
 // LIMIT. As regras deles estao em Poderes/INF220.h.
 //
 
@@ -84,45 +84,38 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDoIndice(const float t) {
+        Quadro PreviaDoOrderBy(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
-            constexpr float kY = 0.72f;
-            // Ele vai devagar ate a direita e volta depressa pelas colunas que ja estao no indice.
-            constexpr float kVira = 1.9f;
-            constexpr float kDevagar = 0.36f;
-            constexpr float kDe = 0.14f;
-            const bool voltando = t >= kVira;
-            const float x = voltando ? std::max(kDe, kDe + kDevagar * kVira - kDevagar * Indice::kFator * (t - kVira))
-                                     : kDe + kDevagar * t;
-
-            // Os tiros caem atras dele.
-            for (int k = 0; k < 3; ++k) {
-                const float y = 0.2f + std::fmod(t * 0.3f + 0.27f * static_cast<float>(k), 0.62f);
-                NoCampo(q, Marca::TiroDoProfessor, 0.86f + 0.05f * static_cast<float>(k), y);
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.74f;
+            constexpr float kFecha = 1.3f;
+            constexpr float kEntre = 0.17f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            // Os tiros espalhados descem tortos; no ORDER BY, cada um vai para a coluna mais perto e cai reto.
+            struct Tiro {
+                float x, y, vx;
+            };
+            constexpr Tiro kTiros[] = {{0.16f, 0.24f, 0.05f}, {0.30f, 0.16f, 0.07f}, {0.44f, 0.22f, 0.04f}, {0.60f, 0.14f, -0.05f},
+                                       {0.70f, 0.26f, -0.07f}, {0.88f, 0.20f, -0.06f}, {0.36f, 0.34f, 0.03f}, {0.78f, 0.36f, -0.04f}};
+            for (const Tiro& tiro : kTiros) {
+                const float xNaHora = tiro.x + tiro.vx * kFecha;
+                const float lado = xNaHora < kX ? -1.0f : 1.0f;
+                const float coluna = kX + lado * (std::floor(std::fabs(xNaHora - kX) / kEntre) + 0.5f) * kEntre;
+                const float x = t < kFecha ? tiro.x + tiro.vx * t : xNaHora + (coluna - xNaHora) * Fase(t, kFecha, kFecha + 0.3f);
+                NoCampo(q, Marca::TiroDoProfessor, x, tiro.y + 0.05f * std::min(t, kFecha) + 0.32f * std::max(0.0f, t - kFecha));
             }
-
-            // As folhas do indice no chao, uma por coluna: cheias, as que ele ja deixou.
-            constexpr float kEntre = 1.0f / static_cast<float>(Indice::kColunas);
-            const int dele = Indice::Coluna(x, 0.0f, 1.0f);
-            const int maisLonge = Indice::Coluna(kDe + kDevagar * std::min(t, kVira), 0.0f, 1.0f);
-            for (int k = 0; k < Indice::kColunas; ++k) {
-                const float de = kEntre * static_cast<float>(k) + 0.015f;
-                const float ate = kEntre * static_cast<float>(k + 1) - 0.015f;
-                const bool gravada = k < dele && k >= Indice::Coluna(kDe, 0.0f, 1.0f) && k < maisLonge;
-                Retangulo(q, gravada ? Marca::Efeito : Marca::Apagado, de, kY + 0.14f, ate, kY + 0.18f);
-                if (gravada) Tracar(q, Marca::Efeito, de, kY + 0.16f, ate, kY + 0.16f);
-            }
-            if (voltando && x > kDe) {
-                // O rastro da corrida.
-                for (int k = 0; k < 3; ++k) {
-                    const float y = kY - 0.03f + 0.03f * static_cast<float>(k);
-                    Tracar(q, Marca::Efeito, x + 0.025f, y, x + 0.05f + 0.02f * static_cast<float>(k % 2), y);
+            const int passaram = Raspar(q, kX, kY, {{0.15f, -1.0f}, {0.4f, 1.0f}, {0.65f, -1.0f}, {0.9f, 1.0f}, {1.15f, 1.0f}}, t);
+            Contar(q, kX, kY, passaram, OrderBy::kRaspoes);
+            if (t >= kFecha && t < kFecha + 1.5f) {
+                for (int k = -3; k < 3; ++k) {
+                    const float x = kX + (static_cast<float>(k) + 0.5f) * kEntre;
+                    RetaTracejada(q, Marca::Efeito, x, 0.18f, x, 0.96f, 0.02f);
                 }
-                q.rotulos.push_back({"1,5x", x, kY - 0.1f});
+                q.rotulos.push_back({"ORDER BY x", 0.8f, 0.09f});
             }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = voltando ? "voltar a uma indexada é 1,5 vez mais rápido" : "a coluna que você deixa entra no índice";
+            q.legenda = t < kFecha          ? "cinco raspões fecham a conta"
+                        : t < kFecha + 0.9f ? "os tiros se arrumam em colunas"
+                                            : "e você fica no corredor entre duas";
             return q;
         }
 

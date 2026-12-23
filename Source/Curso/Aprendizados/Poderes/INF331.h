@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "../../../Motor/Math.h"
+#include "../Raspoes.h"
 #include "../Ritmo.h"
 
 namespace Aprendizados {
@@ -37,33 +38,40 @@ namespace Aprendizados {
         int Estado(int passo);
     }
 
-    // ---- O fecho de Kleene (INF 331): andando para o mesmo lado, a palavra cresce e o aluno arranca ----
+    // ---- O fecho de Kleene (INF 331): cada raspao e uma letra, e a palavra vira uma rajada ----
     namespace Kleene {
-        /// Uma letra a cada tanto (s) andando para o mesmo lado; com kParaArrancar letras, o aluno anda
-        /// kFator vezes mais rapido ate virar ou parar. A palavra para de crescer em kMaximo.
-        constexpr float kLetra = 0.4f;
-        constexpr int kParaArrancar = 4;
-        constexpr int kMaximo = 8;
-        constexpr float kFator = 1.4f;
-        /// Abaixo disto (px/s), o aluno esta parado.
-        constexpr float kParado = 20.0f;
-        /// Parado ou para outro lado por menos que isto (s), a palavra segue: um toque solto no teclado,
-        /// ou a diagonal de passagem, nao a zera.
-        constexpr float kTolerancia = 0.12f;
-        /// O lado para onde o aluno anda: 0 parado, e de 1 a 8 as oito direcoes, a cada 45 graus.
-        int Direcao(Vector2 velocidade);
-        /// A palavra lida ate agora: a direcao, as letras, o tempo desde a ultima (s) e ha quanto tempo
-        /// o aluno esta fora do lado dela (s).
-        struct Palavra {
-            int direcao = 0;
-            int letras = 0;
-            float tempo = 0.0f;
-            float fora = 0.0f;
+        /// (a|b)*: o tiro que passa pela esquerda e um a; o que passa pela direita, um b. Sem raspar nada por kPausa
+        /// (s), ou com kMaximo letras, a palavra acaba: cada letra vira uma Duvida - com kDobra letras ou mais,
+        /// duas -, uma a cada kEntre (s). Levar tiro rejeita a palavra. Depois da aceita, o automato descansa
+        /// (Raspoes::kDescanso), e nao le nada.
+        constexpr float kPausa = 1.5f;
+        constexpr int kMaximo = 10;
+        constexpr int kDobra = 5;
+        constexpr float kEntre = 0.05f;
+        /// Quantas Duvidas a palavra de 'letras' vale.
+        int Vale(int letras);
+        class Palavra {
+        public:
+            /// O combo da classe (o off-by-one): cada palavra ja comeca com uma letra a mais.
+            void ComecarDeUm() { mDeGraca = true; }
+            /// Mais um raspao, pelo 'lado' (-1 a esquerda, 1 a direita).
+            void Ler(int lado);
+            /// Mais 'dt' s. Devolve quantas letras tinha a palavra que acabou agora; zero, nenhuma acabou.
+            int Andar(float dt);
+            /// Devolve se havia palavra para rejeitar.
+            bool Rejeitar();
+            [[nodiscard]] const std::string& Letras() const { return mLetras; }
+            /// Quanto falta da pausa que acaba a palavra (1 a 0).
+            [[nodiscard]] float Resta() const { return mLetras.empty() ? 0.0f : mResta / kPausa; }
+            /// A barra: enche ate a palavra que vale em dobro; depois da aceita, a do descanso.
+            [[nodiscard]] Recarga NaGrade() const;
+
+        private:
+            std::string mLetras;
+            float mResta = 0.0f;
+            bool mDeGraca = false;
+            Raspoes::Descanso mDescanso;
         };
-        /// A palavra depois de 'dt' s andando para 'direcao': a mesma soma uma letra a cada kLetra;
-        /// outra, ou parado, por kTolerancia zera - e a palavra nova e do lado novo.
-        Palavra Ler(Palavra palavra, int direcao, float dt);
-        bool Arranca(const Palavra& palavra);
     }
 
     // ---- O nao-determinismo (INF 331): o aluno em dois estados, ele e o espelho ----
@@ -100,7 +108,7 @@ namespace Aprendizados {
         constexpr float kDuracao = 1.5f;
         constexpr float kPrimeiro = 4.0f;
         constexpr float kEspera = 12.0f;
-        /// O que o automato leu ate agora: para onde o aluno anda (Kleene::Direcao) e quantos px andou para
+        /// O que o automato leu ate agora: para onde o aluno anda (Rumo::Direcao) e quantos px andou para
         /// esse lado; o lado da ultima letra, e ha quantos segundos cada uma foi escrita, da mais velha a mais
         /// nova. O primeiro lado nao e letra: ainda nao houve virada.
         struct Leitura {

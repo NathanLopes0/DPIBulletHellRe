@@ -73,7 +73,7 @@ public:
     /// CSS so multiplicam os do gatilho, para um nao multiplicar o que o outro soltou.
     [[nodiscard]] bool Extra() const { return mExtra; }
 
-    /// A Duvida carregada (Aprendizados::Impulso::Carga): vale 'peso' acertos na nota, e sai maior.
+    /// A Duvida carregada (Aprendizados::CasoDeBorda): vale 'peso' acertos na nota, e sai maior.
     void Carregar(float peso);
     /// Quantas vezes um acerto de sempre ela vale.
     [[nodiscard]] float Peso() const { return mPeso; }

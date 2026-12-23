@@ -1,5 +1,5 @@
 //
-// As regras puras dos poderes da INF 340 (o Luizinho): a avaliacao preguicosa, o despacho dinamico, o
+// As regras puras dos poderes da INF 340 (o Luizinho): a avaliacao preguicosa, o duck typing, o
 // try/catch, o coletor de lixo, o escopo e a sobrecarga de operador. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF340.cpp.
 //
@@ -38,22 +38,16 @@ namespace Aprendizados {
         Vector2 Rumo(int k);
     }
 
-    // ---- O despacho dinamico (INF 340): o tipo do aluno muda com o perigo, e o metodo junto ----
-    namespace Despacho {
-        /// Um tiro do professor a ate tanto (px) do aluno faz o despacho escolher o AlunoComPressa.
-        constexpr float kAlcance = 90.0f;
-        /// Com pressa por kPressa (s), kFator vezes mais rapido; depois, kEspera (s) de Aluno ate poder de
-        /// novo, no relogio do poder.
-        constexpr float kPressa = 1.5f;
-        constexpr float kFator = 1.35f;
-        constexpr float kEspera = 3.0f;
-        /// Se algum dos 'tiros' esta a ate kAlcance de 'aluno'.
-        bool Perto(Vector2 aluno, const std::vector<Vector2>& tiros);
-        /// Se o despacho pode trocar o tipo aos 't' s, com a ultima troca aos 'ultima' s (negativo:
-        /// nenhuma).
-        bool Pode(float t, float ultima);
-        /// A barra aos 't' s: acesa com pressa, o que falta dela; esperando, enchendo ate poder.
-        Recarga EmT(float t, float ultima);
+    // ---- O duck typing (INF 340): se passa rente como um pato, e um pato ----
+    namespace DuckTyping {
+        /// Cada raspao confere um metodo do tipo Pato; com os tres, os kPatos tiros mais perto do aluno, a ate
+        /// kAlcance (px), sao patos: voam para o professor, a kRapidez (px/s), e cada um vale uma Duvida.
+        constexpr int kRaspoes = 3;
+        constexpr int kPatos = 4;
+        constexpr float kAlcance = 150.0f;
+        constexpr float kRapidez = 620.0f;
+        /// O metodo que o raspao de numero 'n' (1, 2, 3) confere.
+        const char* Metodo(int n);
     }
 
     // ---- O try/catch (INF 340): o bloco em volta do aluno captura um acerto ----

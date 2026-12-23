@@ -77,8 +77,8 @@ void MedidaDoSemestre::AoUsarPontoExtra(Battle& /*b*/, const Player& /*aluno*/) 
 
 void MedidaDoSemestre::AoDecidir(Battle& /*b*/, const bool /*aprovado*/) {
     const double quadros = mQuadros > 0 ? static_cast<double>(mQuadros) : 1.0;
-    std::printf("MEDIDA seg=%.0f pressao=%.3f vivos=%.1f", static_cast<double>(mSegundos),
-                static_cast<double>(mSobPressao) / quadros, static_cast<double>(mVivos) / quadros);
+    std::printf("MEDIDA seg=%.0f pressao=%.3f vivos=%.1f raspoes=%d", static_cast<double>(mSegundos),
+                static_cast<double>(mSobPressao) / quadros, static_cast<double>(mVivos) / quadros, mRaspoes);
     Escrever("serviu", mServiu);
     Escrever("apagou", mApagou);
     Escrever("desfez", mDesfez);

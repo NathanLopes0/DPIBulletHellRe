@@ -1,7 +1,7 @@
 //
 // Os aprendizados do Modo Semestre, inteiros (Documentacao/requisitos-semestre.md, secao 5): o que o
 // aluno leva de cada materia aprovada - um poder passivo com um conceito dela, que age sozinho e tem a
-// sua cara. Cada materia tem seis - um de tiro, um de movimento, um de defesa, um de campo, um quinto de
+// sua cara. Cada materia tem seis - um de tiro, um de raspao, um de defesa, um de campo, um quinto de
 // qualquer dessas classes (D14) e um de Ponto Extra (D16) -, e o aluno escolhe um entre tres sorteados
 // deles (D8); cada um se aprende uma vez so (D9).
 //
@@ -14,7 +14,8 @@
 //   Estrelas.h   o Ponto Extra no semestre: quem o libera, o bolso e a conta da estrela (D16)
 //   Conexoes.h   dois certos, de classes diferentes, mudam o jeito de um agir (Buildcraft)
 //   Ritmo.h      os poderes que agem sozinhos de tempos em tempos, e a barra de cada um na grade
-//   Impulso.h    quando um poder de movimento pode impulsionar o aluno
+//   Raspoes.h    a conta de raspoes dos poderes da classe Raspao
+//   Rumo.h       para onde o aluno anda, para os poderes que leem isso
 //   Poderes/     as contas de cada poder, um arquivo por materia, e as dos combos em campo
 //   Previas/     o poder em miniatura, para a carta da escolha (Previa.h)
 // Quem usa uma parte inclui so ela; este arquivo junta todas, para quem usa quase tudo (os testes).
@@ -28,8 +29,9 @@
 #include "Combos.h"
 #include "Conexoes.h"
 #include "Estrelas.h"
-#include "Impulso.h"
+#include "Raspoes.h"
 #include "Ritmo.h"
+#include "Rumo.h"
 #include "Poderes/INF213.h"
 #include "Poderes/INF220.h"
 #include "Poderes/INF250.h"

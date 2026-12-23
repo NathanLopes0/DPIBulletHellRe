@@ -57,8 +57,9 @@ namespace Aprendizados::Sinais {
     struct Risco {
         float x0 = 0.0f, y0 = 0.0f, x1 = 0.0f, y1 = 0.0f;
     };
-    /// A forma da classe em tracos: a seta (tiro), as duas divisas (movimento), o escudo (defesa) e os
-    /// dois aneis (campo). As mesmas do simbolo da carta (SimboloDaClasse).
+    /// A forma da classe em tracos: a seta (tiro), os riscos que passam rente dos dois lados (raspao), o escudo
+    /// (defesa), os dois aneis (campo) e a estrela (Ponto Extra). As mesmas do simbolo da carta
+    /// (SimboloDaClasse).
     const std::vector<Risco>& Forma(Tipo tipo);
 
     // ---- O rastro das Duvidas mudadas por um poder ----
@@ -68,14 +69,4 @@ namespace Aprendizados::Sinais {
     /// Quantos lugares o rastro guarda, e a opacidade do trecho 'k' (0 e o mais novo).
     constexpr int kRastro = 6;
     float OpacidadeDoRastro(int k);
-
-    // ---- A pressa: o aluno que um poder empurra deixa riscos para tras ----
-
-    /// Um risco: a que distancia do aluno comeca e acaba, para tras, e quanto sai para o lado (px).
-    struct RiscoDaPressa {
-        float de = 0.0f, ate = 0.0f, lado = 0.0f, opacidade = 0.0f;
-    };
-    constexpr int kRiscos = 5;
-    /// O risco 'k' aos 't' segundos: nasce junto do aluno, fica para tras e some, um de cada vez.
-    RiscoDaPressa Pressa(float t, int k);
 }

@@ -1,5 +1,5 @@
 //
-// As regras puras dos poderes da INF 221 (a Maria Lucia): o observer, a bala de prata, a sprint, os
+// As regras puras dos poderes da INF 221 (a Maria Lucia): o observer, a bala de prata, o caso de borda, os
 // testes, o Kanban e a entrega continua. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
 // previa da carta em Previas/INF221.cpp.
 //
@@ -48,37 +48,15 @@ namespace Aprendizados {
         constexpr float kEscala = 1.8f;
     }
 
-    // ---- A sprint (INF 221): os acertos enchem o backlog, e ela corre com prazo ----
-    namespace Sprint {
-        /// Na sprint, tantas vezes mais rapido; e cada Duvida do gatilho sai com outra a tanto (px) do lado.
-        constexpr float kFator = 1.3f;
-        constexpr float kAoLado = 14.0f;
-        /// kPontos acertos no professor, sem o aluno levar tiro, enchem o backlog, e a sprint comeca. O prazo dela
-        /// (s) nao estica. Acertar mais kPontos dentro dele entrega tudo: o time pega ritmo, e o proximo backlog
-        /// enche com kNoRitmo.
-        constexpr float kPontos = 12.0f;
-        constexpr float kNoRitmo = 6.0f;
-        constexpr float kPrazo = 4.0f;
-        /// O quadro do time.
-        struct Time {
-            /// Os pontos: fora da sprint, os que ja estao no backlog; nela, os que faltam entregar.
-            float pontos = 0.0f;
-            /// Quantos enchem este backlog.
-            float meta = kPontos;
-            /// Quanto falta (s) para o fim da sprint; zero, fora dela.
-            float resta = 0.0f;
-            [[nodiscard]] bool Correndo() const { return resta > 0.0f; }
-            /// Um acerto: no backlog, vale 'valor' pontos (mais de um com o cache); na sprint, entrega um.
-            void Acertou(float valor = 1.0f);
-            /// O aluno levou tiro: fora da sprint, o backlog recomeca.
-            void Apanhou();
-            enum class Fato { Nada, Comecou, Entregou, Atrasou };
-            /// Mais 'dt' s. Com o backlog cheio, a sprint so comeca se 'livre' (nenhum outro impulso vale). Ela
-            /// acaba no prazo: entregue, se nao falta ponto nenhum.
-            Fato Andar(float dt, bool livre);
-            /// A barra na grade: o backlog enchendo, ou o prazo correndo.
-            [[nodiscard]] Recarga NaGrade() const;
-        };
+    // ---- O caso de borda (INF 221): raspar e testar a borda, e nela mora o defeito que ninguem testou ----
+    namespace CasoDeBorda {
+        /// Os tres testes de um limite: um a menos, ele, e um a mais.
+        constexpr int kRaspoes = 3;
+        /// O teste de numero 'n' (1 a kRaspoes), no carimbo.
+        const char* Teste(int n);
+        /// Achado o defeito, as proximas kDuvidas do gatilho valem kPeso acertos cada uma.
+        constexpr int kDuvidas = 8;
+        constexpr float kPeso = 2.0f;
     }
 
     // ---- Os testes (INF 221): o acerto que viria quebra um teste ----

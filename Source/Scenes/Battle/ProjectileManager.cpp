@@ -9,6 +9,7 @@
 #include "../../Actors/ProjectileFactory.h" // Necessário para chamar factory->Release(...)
 #include "../../Actors/Actor.h" // Necessário para Actor::State
 #include <algorithm>          // Necessário para std::remove_if e std::move
+#include <utility>            // Necessário para std::exchange
 #include <SDL_log.h>
 
 ProjectileManager::ProjectileManager(Scene *owner)
@@ -26,9 +27,15 @@ void ProjectileManager::Update(float deltaTime)
     {
         proj->Update(deltaTime);
     }
+    mFreado = std::exchange(mFreio, 1.0f);
     for (const auto& proj : mBossProjectiles)
     {
+        const Vector2 antes = proj->GetPosition();
         proj->Update(deltaTime);
+        if (mFreado < 1.0f && proj->Posto().empty() && !proj->Cenario())
+        {
+            proj->SetPosition(antes + (proj->GetPosition() - antes) * mFreado);
+        }
     }
     // 2.
     CleanupProjectiles();

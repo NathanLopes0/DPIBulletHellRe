@@ -38,27 +38,15 @@ namespace Aprendizados {
         return idade < kVoo + kPendente ? Fase::Pendente : Fase::Resolvida;
     }
 
-    bool Transition::MeiaVolta(const int antes, const int agora) {
-        if (antes <= 0 || agora <= 0) return false;
-        const int d = ((agora - antes) % 8 + 8) % 8;
-        return d >= 3 && d <= 5;
+    float Bolha::Raio(const float u) { return kRaio + (kRaioNoTopo - kRaio) * std::clamp(u, 0.0f, 1.0f); }
+
+    const char* Bolha::Elemento(const float u) {
+        if (u < 1.0f / 3.0f) return "div";
+        return u < 2.0f / 3.0f ? "body" : "html";
     }
 
-    bool Transition::Rumo::Andar(const float dt, const int direcao) {
-        if (direcao == 0) {
-            mParado += dt;
-            if (mParado > kEsquece) {
-                mAntes = 0;
-                mCorrendo = 0.0f;
-            }
-            return false;
-        }
-        mParado = 0.0f;
-        const bool virou = MeiaVolta(mAntes, direcao);
-        const bool vale = virou && mCorrendo >= kCorrida;
-        mCorrendo = virou ? dt : mCorrendo + dt;
-        mAntes = direcao;
-        return vale;
+    float Bolha::Caminho(const float inteiro, const float falta) {
+        return inteiro > 0.0f ? std::clamp(1.0f - falta / inteiro, 0.0f, 1.0f) : 1.0f;
     }
 
     Vector2 Redirecionado::Volta(const Vector2 v) {
