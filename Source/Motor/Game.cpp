@@ -1369,17 +1369,36 @@ void Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& est
     SairSeOSemestreAcabou();
 }
 
-std::vector<Aprendizados::Id> Game::CartasDoSemestre(const size_t quem) const {
-    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return {};
+Game::SorteioDaEscolha Game::DaEscolhaDoSemestre(const size_t quem) const {
     const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
     const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
     // O sorteio da escolha e preso na semente do semestre, na prova que a deu (a ultima feita) e no aluno.
     const int etapa = mSemestre->Feitas() - 1;
     std::vector<std::string> codigos;
     for (const Semestre::Prova& p : mSemestre->Provas()) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
-    return Aprendizados::Cartas(mSemestre->Caderno(quem), codigo,
-                                Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem),
-                                Semestre::MateriasAFrente(codigos, etapa));
+    return {codigo, Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem), Semestre::MateriasAFrente(codigos, etapa)};
+}
+
+std::vector<Aprendizados::Id> Game::CartasDoSemestre(const size_t quem) const {
+    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return {};
+    const SorteioDaEscolha s = DaEscolhaDoSemestre(quem);
+    return Aprendizados::Cartas(mSemestre->Caderno(quem), s.materia, s.semente, s.aFrente);
+}
+
+std::optional<Aprendizados::Id> Game::CartaDaTrocaDoSemestre(const std::vector<Aprendizados::Id>& naMesa,
+                                                             const size_t quem) const {
+    if (!mSemestre || mSemestre->Trocas(quem) <= 0) return std::nullopt;
+    const SorteioDaEscolha s = DaEscolhaDoSemestre(quem);
+    return Aprendizados::CartaDaTroca(mSemestre->Caderno(quem), s.materia,
+                                      Semestre::SementeDaTroca(s.semente, mSemestre->Trocas(quem)), naMesa, s.aFrente);
+}
+
+std::optional<Aprendizados::Id> Game::TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, const size_t quem) {
+    const std::optional<Aprendizados::Id> nova = CartaDaTrocaDoSemestre(naMesa, quem);
+    if (!nova) return std::nullopt;
+    mSemestre->Trocar(quem);
+    SDL_Log("SEMESTRE: trocou uma carta por %s%s", Aprendizados::Da(*nova).chave.c_str(), quem > 0 ? " (aluno 2)" : "");
+    return nova;
 }
 
 void Game::AprenderNoSemestre(const Aprendizados::Id id, const size_t quem) {

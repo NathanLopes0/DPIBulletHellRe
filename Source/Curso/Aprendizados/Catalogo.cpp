@@ -30,8 +30,8 @@ namespace Aprendizados {
              "A cada 12 s, por 3 s. O que nasce a mais espera parado, e sai quando abre vaga; no fim, a fila "
              "sai aos poucos."},
             {Id::Trigger, "trigger", "INF220", "TRIGGER", "TRIGGER", Tipo::PontoExtra,
-             "Pegar uma estrela dispara um trigger: os tiros em volta de você somem.",
-             "AFTER INSERT ON bolso: na hora em que ela entra, uma onda curta, de 200 px."},
+             "A estrela dispara um trigger ao entrar no bolso e ao ser gasta: os tiros em volta somem.",
+             "AFTER INSERT OR DELETE ON bolso: uma onda de 200 px em cada um."},
             {Id::ArvoreDeBusca, "arvore", "INF213", "árvore de busca", "árvore", Tipo::Tiro,
              "Uma Dúvida em cada duas busca o professor como a chave desce na árvore.",
              "Em cada comparação, < ou >, ela vira para o lado dele, cada vez menos."},
@@ -49,8 +49,8 @@ namespace Aprendizados {
              "push() até oito. A cada 10 s, ou cheia, pop(): um a cada 0,5 s no professor, o último primeiro; "
              "até acabar, ela não come."},
             {Id::VetorDinamico, "realloc", "INF213", "vetor dinâmico", "realloc", Tipo::PontoExtra,
-             "O bolso vira um vetor que cresce: cabem seis estrelas, e não três.",
-             "A prova já começa com duas. Na quarta, realloc(): o vetor dobra de tamanho."},
+             "O bolso vira um vetor em que cabem seis estrelas. Quanto mais cheio, mais longe o gasto limpa.",
+             "A prova começa com duas; na quarta, realloc(). O gasto limpa 100 px, e mais 50 por estrela."},
             {Id::Pipeline, "pipeline", "INF250", "pipeline", "pipeline", Tipo::Tiro,
              "Atirando sem parar, os cinco estágios enchem, e as Dúvidas saem mais rápido.",
              "IF, ID, EX, MEM e WB, um por Dúvida. Cheio, 1,5 vez mais Dúvidas. Levar tiro é um hazard: "
@@ -69,8 +69,8 @@ namespace Aprendizados {
              "HLT: o clock para, e o professor e os tiros dele congelam.",
              "A cada 18 s, por 1,5 s. Tudo dele para onde está; você continua."},
             {Id::Dma, "dma", "INF250", "DMA", "DMA", Tipo::PontoExtra,
-             "A estrela vem sozinha até você, sem ocupar a CPU: é acesso direto à memória.",
-             "Todas as que estiverem em campo, a 600 px por segundo."},
+             "A estrela vem sozinha até você. Gastar limpa o barramento: os tiros entre você e o professor.",
+             "As estrelas vêm a 600 px por segundo. O barramento tem 140 px de largura."},
             {Id::Turing, "turing", "INF331", "máquina de Turing", "Turing", Tipo::Tiro,
              "Uma fita em cima de você: cada 1 que a cabeça lê solta uma Dúvida.",
              "A cabeça anda uma casa a cada 0,2 s, de ponta a ponta. A cada volta, mais um 1; cheia, a fita "
@@ -90,8 +90,8 @@ namespace Aprendizados {
              "Três viradas em 2 s, e por 1,5 s nenhum tiro dele nasce. O autômato lê outra palavra 12 s "
              "depois."},
             {Id::Bombeamento, "bombeamento", "INF331", "lema do bombeamento", "bombear", Tipo::PontoExtra,
-             "O meio da palavra se repete: cada Ponto Extra gasto solta mais duas ondas.",
-             "Uma a cada 1 s, de 300 px, de onde você estiver: uvwxy, uvvwxxy, uvvvwxxxy."},
+             "O meio da palavra se repete: cada Ponto Extra gasto solta três ondas em volta de você.",
+             "Uma na hora e mais duas, a cada 1 s, de 300 px: uvwxy, uvvwxxy, uvvvwxxxy."},
             {Id::Divisao, "divisao", "INF332", "divisão e conquista", "divisão", Tipo::Tiro,
              "Uma Dúvida em cada quatro se divide no voo: vira duas, que viram quatro.",
              "A que derruba um tiro também se divide, ali, em duas."},
@@ -128,8 +128,8 @@ namespace Aprendizados {
              "Os tiros perto de você recebem um 301 Moved Permanently.",
              "A cada 10 s, os tiros a menos de 180 px dão meia-volta e sobem."},
             {Id::LocalStorage, "localstorage", "INF321", "localStorage", "storage", Tipo::PontoExtra,
-             "As estrelas que sobram no fim de uma prova ficam salvas para a próxima.",
-             "setItem() no fim, getItem() no começo: as salvas e mais uma, até encher o bolso."},
+             "As estrelas que sobram ficam salvas para a próxima prova. Gastar é um clear() em volta de você.",
+             "setItem() no fim, getItem() no começo: as salvas e mais uma. O clear() limpa 240 px."},
             {Id::Preguicosa, "preguicosa", "INF340", "avaliação preguiçosa", "preguiçosa", Tipo::Tiro,
              "Uma Dúvida em cada quatro não é avaliada: fica parada onde saiu, como um thunk.",
              "Quando o professor passa em cima, ela é forçada e solta três Dúvidas para o alto. Cabem "
@@ -151,8 +151,8 @@ namespace Aprendizados {
              "A cada 12 s, por 3 s, um bloco de 240 por 170 px. No }, morrem também os que ainda estão "
              "dentro."},
             {Id::Sobrecarga, "sobrecarga", "INF340", "sobrecarga de operador", "sobrecarga", Tipo::PontoExtra,
-             "A sobrecarga do Ponto Extra não trava mais o tiro: ele sai em leque.",
-             "Por 1,5 s, cada Dúvida vira três: o mesmo operador, com outro significado."},
+             "Gastar o Ponto Extra não trava mais o tiro: ele sai em leque.",
+             "Por 3 s, cada Dúvida vira três: o mesmo operador, com outro significado."},
             {Id::Return, "return", "INF110", "return", "return", Tipo::Tiro,
              "A cada seis Dúvidas sai uma chamada, f(x), que acerta o professor e volta como retorno.",
              "O retorno cai no meio do campo, derrubando o que encontra, e espera 5 s: pegá-lo chama de "
@@ -172,8 +172,8 @@ namespace Aprendizados {
              "Cada projétil derrubado é um erro, e cada 15 acertos nele, outro. A trava dura 1,5 s, e a próxima "
              "só vem 8 s depois."},
             {Id::Acumulador, "acumulador", "INF110", "acumulador", "acumulador", Tipo::PontoExtra,
-             "Cada Ponto Extra gasto na prova vale mais nota do que o anterior.",
-             "soma = soma + 2: o primeiro vale 12 acertos, o segundo 14, e assim até 24."},
+             "Cada Ponto Extra gasto na prova vale mais nota e limpa mais longe do que o anterior.",
+             "O primeiro vale 12 acertos e limpa 140 px; cada um soma 2 acertos e 40 px, até 24 e 380 px."},
             {Id::Fork, "fork", "INF310", "fork()", "fork()", Tipo::Tiro,
              "fork(): um processo filho repete o seu caminho, meio segundo atrás, atirando junto.",
              "A cada 10 s, por 6 s. Ele não leva tiro: é só processo."},
@@ -190,8 +190,8 @@ namespace Aprendizados {
              "P(s): uma porta fecha acima de você. Os tiros fazem fila e passam um de cada vez.",
              "A cada 15 s, por 4 s. No V(s), quem ainda esperava morre de inanição."},
             {Id::Produtor, "produtor", "INF310", "produtor-consumidor", "produtor", Tipo::PontoExtra,
-             "Com o bolso vazio, o professor produz estrelas em dobro; com ele cheio, a próxima espera.",
-             "Vazio, cada acerto conta por dois. Cheio, a estrela pronta só cai quando você gasta uma."},
+             "Bolso vazio, estrelas em dobro; cheio, a próxima espera. Gastar consome os tiros junto do professor.",
+             "Vazio, cada acerto conta por dois. A onda do gasto sai do professor, com 260 px."},
             {Id::Agentes, "agentes", "INF420", "agentes", "agentes", Tipo::Tiro,
              "Dois agentes voam com você e atiram sozinhos: um ataca, o outro defende.",
              "A cada 12 s, por 6 s, uma Dúvida a cada 0,4 s cada um. O defensor derruba o que dá para derrubar; "
@@ -211,8 +211,8 @@ namespace Aprendizados {
              "O professor alucina: um em cada três tiros dele é falso.",
              "A cada 12 s, por 2,5 s. O tiro falso passa por você sem acertar."},
             {Id::Reforco, "reforco", "INF420", "aprendizado por reforço", "reforço", Tipo::PontoExtra,
-             "Gastar o Ponto Extra na hora certa é recompensado: a próxima estrela vem mais cedo.",
-             "Cada dois tiros do professor em campo, quando você gasta, contam como um acerto, até 20."},
+             "Gaste com o campo cheio: quanto mais tiros, mais longe você limpa e mais cedo vem a próxima estrela.",
+             "Limpa 120 px. Cada dois tiros em campo valem mais 10 px e um acerto na conta da estrela, até 20."},
             {Id::Regressao, "regressao", "INF425", "regressão", "regressão", Tipo::Tiro,
              "Suas Dúvidas treinam o modelo: quanto mais acertam, mais delas miram onde o professor vai estar.",
              "Começa com uma em cada quatro; a cada 5 acertos melhora, até todas. Três erros seguidos, e ele "
@@ -232,8 +232,8 @@ namespace Aprendizados {
              "São oito colunas. Com 0,8 s dentro da marcada, os tiros dela somem; outra é marcada 8 s "
              "depois."},
             {Id::Bootstrap, "bootstrap", "INF425", "bootstrap", "bootstrap", Tipo::PontoExtra,
-             "Amostragem com reposição: o Ponto Extra gasto volta para o bolso.",
-             "O primeiro de cada prova, e depois um a cada quatro."},
+             "Gastar sorteia uma amostra: metade dos tiros some. E o Ponto Extra gasto pode voltar para o bolso.",
+             "Com reposição: volta o primeiro de cada prova, e depois um a cada quatro."},
             {Id::Observer, "observer", "INF221", "observer", "observer", Tipo::Tiro,
              "A cada 15 acertos, um olho se inscreve no professor; quando ele muda de direção, cada olho atira.",
              "Até três olhos, onde você estava. Virar mais de 60 graus é mudar; no máximo um notify() a cada 0,4 s."},
@@ -252,8 +252,8 @@ namespace Aprendizados {
              "Um cartão a cada dez acertos ou por projétil derrubado. Com mais de 40 tiros em campo, cada "
              "um cancela até seis."},
             {Id::EntregaContinua, "entrega", "INF221", "entrega contínua", "entrega", Tipo::PontoExtra,
-             "Sem levar tiro, uma estrela nova é entregue ao seu lado.",
-             "Um deploy a cada 20 s. Levar tiro quebra o build, e a conta recomeça."},
+             "Sem levar tiro, uma estrela nova é entregue ao seu lado. Gastar é um hotfix: limpa em volta.",
+             "Um deploy a cada 20 s; levar tiro recomeça a conta. O hotfix limpa 240 px."},
             {Id::Swap, "swap", "INF451", "swap", "swap", Tipo::Tiro,
              "O tiro que raspa você e vai embora sai para o swap, e volta do disco como Dúvida.",
              "Enquanto está perto, ele ainda acerta. Volta 2 s depois, do pé do campo, no professor. Cabem "
@@ -272,8 +272,8 @@ namespace Aprendizados {
              "Os tiros do professor entram no rodízio: só um quarto anda de cada vez.",
              "A cada 15 s, por 4 s. Cada grupo anda por 0,35 s; os outros esperam parados."},
             {Id::Overcommit, "overcommit", "INF451", "overcommit", "overcommit", Tipo::PontoExtra,
-             "Com o bolso vazio, você ainda gasta um Ponto Extra que não tem.",
-             "Uma dívida por vez: a próxima estrela que você pegar paga."},
+             "Gastar chama o OOM killer, que mata os tiros mais perto. Com o bolso vazio, você gasta fiado.",
+             "Até 16 tiros por gasto. Uma dívida por vez: a próxima estrela que você pegar paga."},
             // Os combos (S12): sem materia e sem carta - vem junto com a terceira da classe.
             {Id::Compilacao, "compilacao", "", "compilação", "compilação", Tipo::Tiro,
              "Três de tiro: a cada 10 s eles agem juntos, e sai a Dúvida compilada.",
@@ -292,7 +292,7 @@ namespace Aprendizados {
              "Três de campo: a cada 12 s, o professor para por 1 s, e eles agem juntos.",
              "A vez de cada poder de campo fica 50% mais longa."},
             {Id::Overflow, "overflow", "", "overflow", "overflow", Tipo::PontoExtra,
-             "Três de Ponto Extra: o professor solta o triplo de estrelas.",
+             "Três de Ponto Extra: gastar limpa a tela toda, e o professor solta o triplo de estrelas.",
              "A que não cabe no bolso transborda: em vez de se perder, apaga os tiros a até 260 px de você."},
         };
         return catalogo;

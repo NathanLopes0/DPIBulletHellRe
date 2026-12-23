@@ -111,6 +111,14 @@ namespace Semestre {
     /// 'semente' (Aprendizados::Cartas, D14): o mesmo semestre, as mesmas cartas. Na dupla, cada aluno
     /// tem o sorteio dele ('quem', 0 ou 1; S11): o do primeiro e o de quem joga sozinho.
     std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa, std::size_t quem = 0);
+    /// Quantas cartas o aluno pode trocar por outra da mesma materia (Aprendizados::CartaDaTroca), e se elas
+    /// voltam a cada escolha; com 'false', sao tantas no semestre inteiro.
+    constexpr int kTrocas = 1;
+    constexpr bool kTrocasVoltamACadaEscolha = true;
+    /// A semente da carta que entra na troca, presa na da escolha: outra a cada troca ('resta': quantas o
+    /// aluno ainda tinha).
+    std::uint32_t SementeDaTroca(std::uint32_t daEscolha, int resta);
+
     /// As materias que ainda vao dar carta depois da escolha da prova 'etapa' (0, 1, 2...): as das provas
     /// seguintes, menos a ultima, que nao deixa escolha. O sorteio olha para elas (Aprendizados::Cartas).
     std::vector<std::string> MateriasAFrente(const std::vector<std::string>& codigos, int etapa);
@@ -185,6 +193,10 @@ namespace Semestre {
         /// A escolha pendente nao tinha carta (a materia ainda nao tem aprendizado, ou o aluno ja tem
         /// todos os dela): passa sem nada.
         void PularEscolha(std::size_t quem = 0);
+        /// Quantas cartas o aluno 'quem' ainda pode trocar na escolha pendente dele; nenhuma sem escolha.
+        [[nodiscard]] int Trocas(std::size_t quem = 0) const;
+        /// Ele trocou uma. Sem troca para fazer, nada muda.
+        void Trocar(std::size_t quem = 0);
 
         // ---- O Ponto Extra (Aprendizados/Estrelas.h) ----
 
@@ -203,6 +215,10 @@ namespace Semestre {
         std::vector<Aprendizados::Caderno> mCadernos;
         /// As escolhas que cada aluno fez ou pulou: uma por prova aprovada.
         std::vector<int> mEscolhas;
+        /// As trocas que cada aluno ainda tem (kTrocas).
+        std::vector<int> mTrocas;
+        /// A escolha de 'quem' acabou.
+        void Escolheu(std::size_t quem);
         /// As estrelas que sobraram da ultima prova, por aluno.
         std::vector<int> mEstrelas;
     };

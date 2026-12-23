@@ -37,7 +37,8 @@ namespace Aprendizados::Estrelas {
         /// acertos no professor nao contam para a proxima estrela - como fora do semestre, em que o aluno nem
         /// atira. Sem isso, as Duvidas que o proprio gasto solta (a mochila, o leque da sobrecarga de operador)
         /// pagavam o gasto seguinte, sem fim.
-        void Gastou();
+        /// 'sobrecarga': por quanto tempo (s); a mais comprida das que correm e a que vale.
+        void Gastou(float sobrecarga = PontoExtra::kSobrecarga);
         void Andar(float deltaTime);
         [[nodiscard]] bool Contando() const { return mSobrecarga <= 0.0f; }
         /// Quanto da proxima ja foi, de 0 a 1.

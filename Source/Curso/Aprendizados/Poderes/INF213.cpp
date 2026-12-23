@@ -82,6 +82,10 @@ namespace Aprendizados {
 
     // ---- O vetor dinamico ----
 
+    float VetorDinamico::Onda(const int havia) {
+        return kOnda + kPorEstrela * static_cast<float>(std::clamp(havia, 0, kMaximo));
+    }
+
     int VetorDinamico::Casas(int casas, const int estrelas) {
         casas = std::max(casas, kCapacidade);
         while (casas < estrelas && casas < kMaximo) casas *= 2;

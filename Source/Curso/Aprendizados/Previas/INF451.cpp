@@ -213,9 +213,9 @@ namespace Aprendizados {
             constexpr float kGasta = 0.8f;
             constexpr float kPaga = 2.5f;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            const float raio = 1.2f * Fase(t, kGasta, kGasta + 0.5f);
-            ForaDaOnda(q, CampoCheio(), kX, kY, raio);
-            if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
+            // O OOM killer leva os mais perto; aqui ha menos tiros que na luta, e ele leva menos.
+            ForaDaOnda(q, CampoCheio(), kX, kY, t < kGasta ? 0.0f : 0.3f);
+            if (t >= kGasta && t < kGasta + 0.7f) q.rotulos.push_back({"oom-killer", kX + 0.26f, kY});
             // O bolso vazio, e a divida embaixo dele.
             for (int k = 0; k < 3; ++k) {
                 const float x = kX - 0.08f + 0.08f * static_cast<float>(k);
@@ -232,7 +232,7 @@ namespace Aprendizados {
             }
             if (t >= kPaga) q.rotulos.push_back({"pago", kX - 0.16f, kY + 0.14f});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kGasta + 0.7f ? "bolso vazio, e o Botão 2 ainda vale: fiado" : "a próxima estrela paga a dívida";
+            q.legenda = t < kGasta + 0.7f ? "fiado, e os tiros mais perto morrem" : "a próxima estrela paga a dívida";
             return q;
         }
     }

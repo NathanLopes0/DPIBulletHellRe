@@ -134,6 +134,8 @@ namespace Aprendizados {
         /// build, e ele recomeca do zero.
         constexpr float kEntre = 20.0f;
         constexpr int kEtapas = 3;
+        /// Gastar e um hotfix: uma onda curta, ate tantos px do aluno.
+        constexpr float kAlcance = 240.0f;
         /// O nome da etapa 'k': "build", "test", "deploy".
         const char* Etapa(int k);
         /// A etapa em curso com 'sem' s sem levar tiro (0 a kEtapas - 1).

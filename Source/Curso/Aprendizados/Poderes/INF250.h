@@ -124,5 +124,9 @@ namespace Aprendizados {
         constexpr float kPerto = 120.0f;
         /// A velocidade da estrela em 'onde', que vinha a 'velocidade', depois de 'dt' s indo para 'aluno'.
         Vector2 Transferir(Vector2 onde, Vector2 velocidade, Vector2 aluno, float dt);
+        /// Gastar limpa o barramento: a faixa do aluno ao professor, kMeiaFaixa px para cada lado.
+        constexpr float kMeiaFaixa = 70.0f;
+        /// Se 'onde' esta nela.
+        bool NoBarramento(Vector2 onde, Vector2 aluno, Vector2 professor);
     }
 }

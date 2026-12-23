@@ -199,9 +199,11 @@ namespace Aprendizados {
             constexpr float kVolta = 1.3f;
             constexpr float kChega = 2.2f;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            const float raio = 1.2f * Fase(t, kGasta, kGasta + 0.5f);
-            ForaDaOnda(q, CampoCheio(), kX, kY, raio);
-            if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
+            // A amostra some no gasto.
+            for (std::size_t i = 0; i < CampoCheio().size(); ++i) {
+                if (t >= kGasta && Bootstrap::NaAmostra(i)) continue;
+                q.pontos.push_back({Marca::TiroDoProfessor, CampoCheio()[i].first, CampoCheio()[i].second});
+            }
             // A urna: a sorteada sai, e e devolvida.
             Retangulo(q, Marca::Efeito, kX - 0.16f, kY + 0.09f, kX + 0.16f, kY + 0.21f);
             for (int k = 0; k < Bootstrap::kACada; ++k) {
@@ -222,7 +224,7 @@ namespace Aprendizados {
             }
             if (t >= kVolta) q.rotulos.push_back({"com reposição", 0.8f, kY - 0.04f});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kVolta ? "gastou o primeiro da prova..." : "e ele volta para o bolso";
+            q.legenda = t < kVolta ? "gastou: metade dos tiros some..." : "e o primeiro da prova volta para o bolso";
             return q;
         }
     }

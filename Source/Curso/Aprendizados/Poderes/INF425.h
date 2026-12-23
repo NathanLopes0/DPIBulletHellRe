@@ -9,6 +9,7 @@
 #include <deque>
 #include <optional>
 #include <utility>
+#include <cstddef>
 #include <vector>
 
 #include "../../../Motor/Math.h"
@@ -167,5 +168,8 @@ namespace Aprendizados {
         constexpr int kACada = 4;
         /// Se o gasto 'n' da prova (0, 1, 2...) volta.
         bool Volta(int n);
+        /// Gastar sorteia uma amostra dos tiros do professor, e ela some: um sim, um nao, na ordem em que estao
+        /// em campo. Se o de indice 'i' esta nela.
+        bool NaAmostra(std::size_t i);
     }
 }

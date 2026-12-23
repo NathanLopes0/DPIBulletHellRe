@@ -119,14 +119,14 @@ namespace Aprendizados {
 
     // ---- O lema do bombeamento (INF 331): o Ponto Extra gasto se repete ----
     namespace Bombeamento {
-        /// Cada gasto solta mais kVezes ondas curtas, uma a cada kEntre s, de onde o aluno estiver, ate
+        /// Cada gasto solta uma onda na hora e mais kVezes, uma a cada kEntre s, de onde o aluno estiver, ate
         /// kAlcance px dele: a palavra uvwxy com o meio bombeado.
         constexpr int kVezes = 2;
         constexpr float kEntre = 1.0f;
         constexpr float kAlcance = 300.0f;
         /// A palavra com o meio 'i' vezes: "uvwxy" com uma, "uvvwxxy" com duas.
         std::string Palavra(int i);
-        /// Quantas ondas ja sairam 'desde' s depois do gasto (0 a kVezes).
+        /// Quantas das repetidas ja sairam 'desde' s depois do gasto (0 a kVezes).
         int Sairam(float desde);
     }
 }

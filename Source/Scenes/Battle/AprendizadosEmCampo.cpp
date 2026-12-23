@@ -5,6 +5,7 @@
 #include "AprendizadosEmCampo.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "Battle.h"
 #include "MedidaDoSemestre.h"
@@ -191,6 +192,7 @@ void AprendizadosEmCampo::AoUsarPontoExtra(Battle& /*b*/, const Player& aluno) {
     for (size_t k = 0; k < mPoderes.size(); ++k) {
         Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoGastarPontoExtra(*mCampo); });
     }
+    if (const std::optional<float> alcance = mCampo->OndaDoGasto()) mCampo->batalha.SoltarOnda(mCampo->Centro(), *alcance);
     if (mCampo->estrelas) mCampo->estrelas->Gastou();
 }
 

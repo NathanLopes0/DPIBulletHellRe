@@ -1288,10 +1288,12 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     Player* oOutro = OutroJogador(quemGastou);
 
     if (!oOutro) {
-        // Sozinho, o Ponto Extra limpa a tela, como sempre fez.
+        // Sozinho, o Ponto Extra limpa a tela, como sempre fez. No semestre, quem diz o que ele faz sao os
+        // poderes do aluno, no aviso ai em cima (AprendizadosEmCampo::AoUsarPontoExtra).
         const auto* colisor = ColisorDe(quemGastou);
-        mEfeitos->SoltarOnda(colisor ? colisor->GetCenter() : quemGastou->GetPosition());
-        mEfeitos->Faiscar(colisor ? colisor->GetCenter() : quemGastou->GetPosition(), Hud::Faisca::Coleta);
+        const Vector2 centro = colisor ? colisor->GetCenter() : quemGastou->GetPosition();
+        if (!mGame->EmSemestre()) mEfeitos->SoltarOnda(centro);
+        mEfeitos->Faiscar(centro, Hud::Faisca::Coleta);
         return;
     }
 

@@ -2018,6 +2018,50 @@ TEST_CASE("Aprendizados: a Duvida compilada vale uma por poder de tiro, e o cach
     CHECK(K::EmT(40.0f, 20.0f).cheia == doctest::Approx(1.0f));
 }
 
+TEST_CASE("Aprendizados: a carta da troca e outra da materia, que o aluno nao tem e que nao esta na mesa") {
+    Aprendizados::Caderno caderno;
+    caderno.Aprender(Id::Pilha);
+    std::set<Id> sairam;
+    for (std::uint32_t semente = 1; semente <= 200; ++semente) {
+        CAPTURE(semente);
+        const std::vector<Id> mesa = Aprendizados::Cartas(caderno, "INF213", semente);
+        const std::optional<Id> nova = Aprendizados::CartaDaTroca(caderno, "INF213", semente, mesa);
+        REQUIRE(nova.has_value());
+        CHECK(Aprendizados::Da(*nova).materia == "INF213");
+        CHECK(*nova != Id::Pilha);
+        CHECK(std::find(mesa.begin(), mesa.end(), *nova) == mesa.end());
+        // A mesma semente, a mesma carta.
+        CHECK(Aprendizados::CartaDaTroca(caderno, "INF213", semente, mesa) == nova);
+        sairam.insert(*nova);
+    }
+    CHECK(sairam.size() == 5u);
+    // Com a materia inteira na mesa ou no caderno, nao ha outra.
+    CHECK_FALSE(Aprendizados::CartaDaTroca({}, "INF213", 1u, Aprendizados::DaMateria("INF213")).has_value());
+}
+
+TEST_CASE("Semestre: uma troca por escolha, de cada aluno, e so com escolha pendente") {
+    const std::vector<Semestre::Prova> provas(4);
+    Semestre::Andamento a(provas, std::vector<Aprendizados::Caderno>(2));
+    CHECK(a.Trocas(0) == 0);
+    a.Trocar(0);   // sem escolha, nada
+    a.Registrar(80.0f);
+    CHECK(a.Trocas(0) == Semestre::kTrocas);
+    a.Trocar(0);
+    CHECK(a.Trocas(0) == Semestre::kTrocas - 1);
+    CHECK(a.Trocas(1) == Semestre::kTrocas);
+    for (int k = 0; k < 5; ++k) a.Trocar(0);
+    CHECK(a.Trocas(0) == 0);
+    a.Escolher(Id::Heap, 0);
+    a.PularEscolha(1);
+    CHECK(a.Trocas(0) == 0);
+    a.Registrar(80.0f);
+    CHECK(a.Trocas(0) == (Semestre::kTrocasVoltamACadaEscolha ? Semestre::kTrocas : 0));
+    CHECK(a.Trocas(1) == Semestre::kTrocas);
+    CHECK(a.Trocas(7) == 0);
+    CHECK(Semestre::SementeDaTroca(5u, 1) != Semestre::SementeDaTroca(5u, 2));
+    CHECK(Semestre::SementeDaTroca(5u, 1) != 5u);
+}
+
 TEST_CASE("Semestre: cada escolha tem a sua semente, presa na do semestre") {
     std::set<std::uint32_t> sementes;
     for (int etapa = 0; etapa < 7; ++etapa) {

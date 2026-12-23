@@ -252,5 +252,7 @@ namespace Aprendizados {
         return Enchendo(ultimo + kBarras, ultimo + kEspera, t);
     }
 
+    bool Bootstrap::NaAmostra(const std::size_t i) { return i % 2 == 0; }
+
     bool Bootstrap::Volta(const int n) { return n >= 0 && n % kACada == 0; }
 }

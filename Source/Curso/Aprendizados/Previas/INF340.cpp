@@ -231,9 +231,6 @@ namespace Aprendizados {
             constexpr float kEntre = 0.22f;
             constexpr float kSobe = 0.85f;
             q.pontos.push_back({Marca::Professor, kX, 0.12f});
-            const float raio = 1.3f * Fase(t, kGasta, kGasta + 0.5f);
-            if (t < kGasta + 0.5f) ForaDaOnda(q, CampoCheio(), kX, kY, raio);
-            if (t >= kGasta && t < kGasta + 0.5f) Onda(q, kX, kY, raio);
             // Um tiro a cada tanto; no leque, cada um sai com mais dois.
             for (float sai = 0.0f; sai <= t; sai += kEntre) {
                 const float anda = (t - sai) * kSobe;

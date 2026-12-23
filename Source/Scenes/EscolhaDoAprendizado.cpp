@@ -98,20 +98,37 @@ void EscolhaDoAprendizado::CriarRodape() {
 
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
     const float base = static_cast<float>(mGame->GetWindowHeight()) - 34.0f;
-    const auto acoes = [this](const Painel::Jogador quem) {
-        return Painel::Rodape({Painel::Manche(quem, "escolher"), {quem, Painel::Botao::Um, "aprender"}}, mGame->JeitoDoRodape());
-    };
+    for (const auto& mesa : mMesas) mOferecem.push_back(mesa->PodeTrocar());
     if (mMesas.size() == 1) {
-        CriarTexto(*this, mFonte.get(), acoes(Painel::Jogador::Um), Vector2(largura / 2.0f, base), 22, 1100, 30, kOrdemDoTexto);
+        mRodapes.push_back(CriarTexto(*this, mFonte.get(), Rodape(0), Vector2(largura / 2.0f, base), 22, 1100, 30, kOrdemDoTexto));
         return;
     }
 
     // Embaixo de cada metade, os controles de quem escolhe nela, da cor dele.
     const float metade = largura / 2.0f;
     for (std::size_t quem = 0; quem < mMesas.size(); ++quem) {
-        const std::string linha = "J" + std::to_string(quem + 1) + "   " + acoes(quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um);
-        CriarTexto(*this, mFonte.get(), linha, Vector2(metade * (static_cast<float>(quem) + 0.5f), base), 18, 570, 26, kOrdemDoTexto)
-            ->SetColor(CorDoTextoDoAluno(quem));
+        DrawTextComponent* linha = CriarTexto(*this, mFonte.get(), Rodape(quem),
+                                              Vector2(metade * (static_cast<float>(quem) + 0.5f), base), 18, 570, 26, kOrdemDoTexto);
+        linha->SetColor(CorDoTextoDoAluno(quem));
+        // Numa linha so: com a troca ela encolhe ate caber, em vez de quebrar.
+        linha->SetLarguraDeQuebra(2 * 570);
+        mRodapes.push_back(linha);
+    }
+}
+
+std::string EscolhaDoAprendizado::Rodape(const std::size_t quem) const {
+    const Painel::Jogador eu = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
+    std::vector<Painel::Acao> acoes{Painel::Manche(eu, "escolher"), {eu, Painel::Botao::Um, "aprender"}};
+    if (mOferecem[quem]) acoes.emplace_back(eu, Painel::Botao::Dois, Semestre::kTrocas == 1 ? "trocar a carta (1 vez)" : "trocar a carta");
+    const std::string linha = Painel::Rodape(acoes, mGame->JeitoDoRodape());
+    return mMesas.size() == 1 ? linha : "J" + std::to_string(quem + 1) + "   " + linha;
+}
+
+void EscolhaDoAprendizado::AtualizarRodapes() {
+    for (std::size_t quem = 0; quem < mRodapes.size(); ++quem) {
+        if (mMesas[quem]->PodeTrocar() == mOferecem[quem]) continue;
+        mOferecem[quem] = mMesas[quem]->PodeTrocar();
+        mRodapes[quem]->SetText(Rodape(quem));
     }
 }
 
@@ -132,6 +149,7 @@ void EscolhaDoAprendizado::OnUpdate(const float deltaTime) {
     }
 
     for (const auto& mesa : mMesas) mesa->Atualizar(deltaTime);
+    AtualizarRodapes();
     if (!std::all_of(mMesas.begin(), mMesas.end(), [](const auto& mesa) { return mesa->Terminou(); })) return;
 
     mSaindo = true;

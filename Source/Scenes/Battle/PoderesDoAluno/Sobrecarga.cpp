@@ -38,6 +38,7 @@ namespace {
 
         void AoGastarPontoExtra(Campo& campo) override {
             mResta = S::kDuracao;
+            if (campo.estrelas) campo.estrelas->Gastou(S::kDuracao);
             mCarimbo.Bater("operator<<", campo.LugarDoCarimbo(), campo.Cor());
             Agiu();
         }

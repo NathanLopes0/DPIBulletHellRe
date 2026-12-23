@@ -120,6 +120,12 @@ namespace PoderesDoAluno {
         return {false, aluno.PodeGastarPontoExtra() ? 1.0f : DaProximaEstrela()};
     }
 
+    std::optional<float> Campo::OndaDoGasto() {
+        const float soma = std::exchange(mOnda, 0.0f);
+        if (std::exchange(mTelaToda, false)) return PontoExtra::kTelaToda;
+        return soma > 0.0f ? std::optional<float>(soma) : std::nullopt;
+    }
+
     Vector2 Campo::LugarDoCarimbo() {
         constexpr float kFolga = 8.0f;
         constexpr float kEntreLinhas = 20.0f;

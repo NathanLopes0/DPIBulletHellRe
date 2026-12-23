@@ -5,18 +5,20 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "Scene.h"
 #include "MesaDeCartas.h"
 
+class DrawTextComponent;
 class Font;
 
 /// A escolha do Modo Semestre depois de cada prova aprovada (requisitos-semestre.md, S4): as cartas
 /// dos aprendizados da materia em que o aluno passou (Aprendizados::Cartas) - a de tiro, a de defesa
 /// e a de campo -, cada uma com o tipo, o nome, o poder funcionando num campo em miniatura
 /// (Aprendizados::Previa) e as contas dele, no molde das cartas do orientador. O manche escolhe e o
-/// Botao 1 aprende; depois, a tela do semestre.
+/// Botao 1 aprende; o Botao 2 troca uma carta por outra da materia, uma vez por escolha; depois, a tela do semestre.
 /// Em dupla a tela se divide: cada um escolhe o seu na metade dele, com o proprio controle, e ela so
 /// segue quando os dois confirmarem (S11). As cartas, o cursor e o anuncio de cada um sao da
 /// MesaDeCartas.
@@ -35,9 +37,15 @@ private:
     void CriarTitulo();
     void CriarMesas();
     void CriarRodape();
+    /// Os controles da mesa 'quem': a troca sai deles quando nao ha mais nenhuma.
+    [[nodiscard]] std::string Rodape(std::size_t quem) const;
+    void AtualizarRodapes();
 
     std::unique_ptr<Font> mFonte;
     std::unique_ptr<Font> mFonteDosRotulos;
     std::vector<std::unique_ptr<MesaDeCartas>> mMesas;
+    /// O rodape de cada mesa, e se ele oferece a troca.
+    std::vector<DrawTextComponent*> mRodapes;
+    std::vector<bool> mOferecem;
     bool mSaindo = false;
 };

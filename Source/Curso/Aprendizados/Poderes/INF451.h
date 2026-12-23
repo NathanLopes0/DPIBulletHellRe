@@ -112,5 +112,8 @@ namespace Aprendizados {
         /// Quantos o aluno pode ficar devendo: o sistema promete mais memoria do que tem. A proxima estrela
         /// paga a divida.
         constexpr int kDivida = 1;
+        /// E, quando a memoria falta, o OOM killer: cada gasto mata ate tantos tiros, os mais perto do aluno
+        /// (Mochila::Encher).
+        constexpr int kMata = 16;
     }
 }

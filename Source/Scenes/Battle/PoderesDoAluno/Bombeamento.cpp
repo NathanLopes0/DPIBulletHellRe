@@ -24,6 +24,7 @@ namespace {
 
         void AoGastarPontoExtra(Campo& campo) override {
             mBombas.push_back(Bomba{});
+            campo.AlargarAOnda(B::kAlcance);
             Escrever(campo, 1);
             Agiu();
         }

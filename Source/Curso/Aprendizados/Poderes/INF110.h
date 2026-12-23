@@ -129,5 +129,10 @@ namespace Aprendizados {
         constexpr int kTeto = 12;
         /// Quantos acertos a mais vale o gasto 'n' da prova (0, 1, 2...).
         int AMais(int n);
+        /// E limpa mais longe: ate onde vai a onda do gasto 'n' (px), de kOnda no primeiro a mais kPorGasto em
+        /// cada um, enquanto a nota tambem cresce.
+        constexpr float kOnda = 140.0f;
+        constexpr float kPorGasto = 40.0f;
+        float Onda(int n);
     }
 }

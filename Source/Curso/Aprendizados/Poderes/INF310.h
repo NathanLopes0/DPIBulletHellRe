@@ -126,6 +126,8 @@ namespace Aprendizados {
         constexpr float kAMais = 1.0f;
         /// Com ele cheio, a que ficaria pronta espera a vaga, em vez de cair e se perder: ate kEspera delas.
         constexpr int kEspera = 1;
+        /// Gastar consome a producao: uma onda sai do professor, ate tantos px dele.
+        constexpr float kAlcance = 260.0f;
         /// Quanto cada acerto conta a mais, com 'noBolso' estrelas.
         float AMais(int noBolso);
         /// Se a estrela que fechou agora espera, com 'noBolso' de 'cabem' e 'esperando' ja na fila.

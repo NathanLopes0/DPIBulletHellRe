@@ -38,7 +38,8 @@ class Scene;
 /// linha do que ele ja sabe e o anuncio do que acabou de aprender. As cartas chegam de costas e viram; a
 /// do cursor sobe e ganha a mira na cor da classe, e as outras recuam; a escolhida voa para o caderno do
 /// aluno, no alto da mesa, e as outras se desfazem (Destaque.h). Nada disso segura o botao: confirmar
-/// vale desde o primeiro quadro, e de novo pula o anuncio. Cada efeito e da carta, e nao do lugar dela
+/// vale desde o primeiro quadro, e de novo pula o anuncio. O Botao 2 troca a carta do cursor por outra da
+/// mesma materia, enquanto o aluno tem troca (Semestre::kTrocas). Cada efeito e da carta, e nao do lugar dela
 /// na tela.
 /// Sozinho, a mesa e a tela inteira, com as cartas lado a lado. Em dupla cada um tem metade da tela, e
 /// so a carta do cursor fica inteira (Destaque::Fila); quem termina primeiro espera o outro.
@@ -66,6 +67,8 @@ public:
 
     /// O aluno nao tem o que escolher nesta materia.
     [[nodiscard]] bool Vazia() const { return mCartas.empty(); }
+    /// O aluno ainda pode trocar a carta do cursor por outra da materia (Botao 2).
+    [[nodiscard]] bool PodeTrocar() const { return mPodeTrocar && mEscolhida < 0; }
     /// Escolheu, e o anuncio acabou; ou nao tinha o que escolher.
     [[nodiscard]] bool Terminou() const;
 
@@ -99,6 +102,8 @@ private:
         /// Embaixo da carta encolhida, o nome do tamanho de se ler; nulo sozinho.
         DrawTextComponent* nome = nullptr;
         float foco = 0.0f;
+        /// Quando ela chegou a mesa (s): zero para as da abertura, e a hora da troca para a que entrou nela.
+        float chegou = 0.0f;
         /// Quanto as pecas estao fora do lugar delas agora: o foco sobe, a entrada desce, e em dupla a
         /// carta inteira vai para o lugar dela na fila.
         Vector2 desvio;
@@ -145,6 +150,9 @@ private:
     /// A carta pousou no caderno: a linha dele mostra o que entrou.
     void Pousar();
     void Aprender();
+    /// A carta do cursor sai da mesa, e outra da materia chega no lugar dela, de costas, como na abertura.
+    void Trocar();
+    [[nodiscard]] std::vector<Aprendizados::Id> NaMesa() const;
     /// A simulacao com piloto escolhe sozinha.
     void EscolherPeloPiloto();
     /// O cursor, as molduras e a linha de estado.
@@ -179,11 +187,13 @@ private:
     /// A escolhida fechou um combo ou uma conexao: o momento dela e maior.
     bool mGrande = false;
     bool mPousou = false;
+    bool mPodeTrocar = false;
 
     // Comecam em true: o botao que trouxe ate aqui nao vale nesta tela.
     Borda mBordaEsquerda{true};
     Borda mBordaDireita{true};
     Borda mBordaConfirmar{true};
+    Borda mBordaTrocar{true};
 
     static constexpr int kOrdemDoTexto = 110;
     static constexpr int kOrdemDoVeuDaTela = 180;

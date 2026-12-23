@@ -1,6 +1,6 @@
 //
-// O localStorage (INF 321) valendo na luta: as estrelas que sobraram da prova anterior ja vem no bolso. Quem
-// as guarda e o andamento do semestre (Semestre::Andamento::BolsoDe): aqui, o getItem() do comeco.
+// O localStorage (INF 321) valendo na luta: as estrelas que sobraram da prova anterior ja vem no bolso, e
+// gastar e um clear() em volta do aluno. Quem as guarda e o andamento do semestre (Semestre::Andamento::BolsoDe): aqui, o getItem() do comeco.
 //
 
 #include "Campo.h"
@@ -40,6 +40,12 @@ namespace {
                 Agiu();
             }
             if ((mIdade += deltaTime) >= L::kMostra) mIdade = -1.0f;
+        }
+
+        void AoGastarPontoExtra(Campo& campo) override {
+            campo.AlargarAOnda(L::kAlcance);
+            mCarimbo.Bater("clear()", campo.LugarDoCarimbo(), campo.Cor());
+            Agiu();
         }
 
         void Desenhar(Campo& campo) override {

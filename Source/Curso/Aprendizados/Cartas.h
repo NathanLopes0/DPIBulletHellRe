@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -32,5 +33,9 @@ namespace Aprendizados {
         constexpr int kFecha = 6;     ///< a mais: ela fecha uma conexao agora
         constexpr int kPrepara = 2;   ///< a mais: o par dela, numa conexao, e de uma materia a frente
     }
+    /// A carta que entra no lugar de uma das 'naMesa', quando o aluno troca (S4): outra da mesma materia, que
+    /// ele nao tem e que nao esta na mesa, por peso. Nada se nao sobrou nenhuma.
+    std::optional<Id> CartaDaTroca(const Caderno& caderno, const std::string& materia, std::uint32_t semente,
+                                   const std::vector<Id>& naMesa, const std::vector<std::string>& aFrente = {});
     int PesoDaCarta(const Caderno& caderno, Id id, const std::vector<std::string>& aFrente);
 }

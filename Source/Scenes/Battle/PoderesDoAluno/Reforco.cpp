@@ -32,13 +32,14 @@ namespace {
         }
 
         void AoGastarPontoExtra(Campo& campo) override {
-            // O campo ainda esta cheio: a onda sai depois (Battle::AoGastarPontoExtra).
+            // O campo ainda esta cheio: a onda sai depois de todos os poderes (Campo::AlargarAOnda).
             mRecompensa = R::Recompensa(static_cast<int>(campo.TirosSoltos().size()));
             campo.ContarAcertos(static_cast<float>(mRecompensa));
+            campo.AlargarAOnda(Aprendizados::Reforco::Onda(mRecompensa));
             mIdade = 0.0f;
             mCarimbo.Bater("r = +" + std::to_string(mRecompensa), campo.LugarDoCarimbo(),
                            mRecompensa >= R::kTeto ? kBranco : campo.Cor());
-            if (mRecompensa > 0) Agiu();
+            Agiu();
         }
 
         void Desenhar(Campo& campo) override {

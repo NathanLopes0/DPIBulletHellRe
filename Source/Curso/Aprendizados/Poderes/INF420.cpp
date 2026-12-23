@@ -108,5 +108,7 @@ namespace Aprendizados {
 
     // ---- O aprendizado por reforco ----
 
+    float Reforco::Onda(const int recompensa) { return kOnda + kPorAcerto * static_cast<float>(recompensa); }
+
     int Reforco::Recompensa(const int tiros) { return std::clamp(tiros / kTiros, 0, kTeto); }
 }

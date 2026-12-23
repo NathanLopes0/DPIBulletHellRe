@@ -192,6 +192,7 @@ MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t 
                     medidas.estado.linhas, kOrdemDasFaiscas);
     if (mLugar.metade) CriarEspera();
 
+    mPodeTrocar = !mCartas.empty() && mGame->CartaDaTrocaDoSemestre(NaMesa(), mQuem).has_value();
     AtualizarEstado();
     if (!mCartas.empty()) mCartas[static_cast<std::size_t>(mCursor)].foco = 1.0f;
     Animar(0.0f);
@@ -394,8 +395,8 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     }
     if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
     if (Aprendizados::Estrelas::Libera(*caderno, carta.id)) {
-        return std::string("LIBERA O PONTO EXTRA: suas Dúvidas fazem o professor soltar estrelas, e o Botão 2 gasta uma ") +
-               (mLugar.metade ? "para proteger seu parceiro." : "para limpar a tela.");
+        return std::string("LIBERA O PONTO EXTRA: suas Dúvidas fazem o professor soltar estrelas. O Botão 2 gasta uma, ") +
+               (mLugar.metade ? "protege seu parceiro e faz o que a carta diz." : "e faz o que a carta diz.");
     }
     return "";
 }
@@ -406,7 +407,7 @@ void MesaDeCartas::DesenharPrevias() {
         CartaNaTela& carta = mCartas[i];
         carta.previa->Limpar();
 
-        const float tempo = std::max(0.0f, mTempo - kAtrasoEntrePrevias * static_cast<float>(i));
+        const float tempo = std::max(0.0f, mTempo - (carta.chegou > 0.0f ? carta.chegou : kAtrasoEntrePrevias * static_cast<float>(i)));
         const Aprendizados::Quadro quadro = Aprendizados::Previa(carta.id, tempo);
         const auto noCampo = [&carta](const float x, const float y) {
             return carta.canto + Vector2(x * kPreviaLargura + carta.desvio.x, y * kPreviaAltura + carta.desvio.y);
@@ -542,7 +543,8 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
 
     // Em foco a carta inteira sobe; entrando, ela ainda vem de baixo. Quem escolhe antes de ela chegar
     // nao espera: a carta ja esta no lugar.
-    const float andamento = mEscolhida >= 0 ? 1.0f : Destaque::AndamentoDaVirada(mTempo, i);
+    // A que entrou numa troca vira sozinha, sem esperar a vez.
+    const float andamento = mEscolhida >= 0 ? 1.0f : Destaque::AndamentoDaVirada(mTempo - carta.chegou, carta.chegou > 0.0f ? 0 : i);
     const Destaque::Virada virada = Destaque::ViradaEm(andamento);
     const Vector2 desvio(lugar.x, -(kSobe * foco - virada.descida));
     const Vector2 naTela = carta.centro + desvio;
@@ -632,7 +634,7 @@ void MesaDeCartas::AtualizarEstado() {
     // confirmacao.
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
     const std::string explicacao = ExplicacaoDaCarta(carta);
-    mEstado->SetText(explicacao.empty() ? "Os aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2."
+    mEstado->SetText(explicacao.empty() ? "Na prova, os aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2."
                                            : explicacao);
     // Na cor da etiqueta: ciano a conexao, dourado o combo e o Ponto Extra.
     const Aprendizados::Caderno* caderno = Caderno();
@@ -652,6 +654,7 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
     // O Enter do teclado e do jogador 1, como nas outras telas.
     if (mQuem == 0) confirmar = confirmar || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     const bool confirmou = mBordaConfirmar.Bateu(confirmar);
+    const bool trocou = mBordaTrocar.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Dois));
     if (mEscolhida >= 0) {
         // Quem ja viu o anuncio segue na hora.
         if (confirmou) mAnunciando = std::max(mAnunciando, DuracaoDoAnuncio());
@@ -669,6 +672,39 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
         AtualizarEstado();
     }
     if (confirmou) Aprender();
+    else if (trocou) Trocar();
+}
+
+std::vector<Aprendizados::Id> MesaDeCartas::NaMesa() const {
+    std::vector<Aprendizados::Id> ids;
+    for (const CartaNaTela& c : mCartas) ids.push_back(c.id);
+    return ids;
+}
+
+void MesaDeCartas::Trocar() {
+    if (!PodeTrocar()) return;
+    const std::optional<Aprendizados::Id> nova = mGame->TrocarCartaDoSemestre(NaMesa(), mQuem);
+    if (!nova) return;
+
+    const auto indice = static_cast<std::size_t>(mCursor);
+    const CartaNaTela& velha = mCartas[indice];
+    // A cena leva os atores dela no fim do quadro, antes de desenhar.
+    for (const auto& [ator, onde] : velha.pecas) ator->SetState(ActorState::Destroy);
+    for (const DrawTextComponent* rotulo : velha.rotulos) rotulo->GetOwner()->SetState(ActorState::Destroy);
+    velha.verso->GetOwner()->SetState(ActorState::Destroy);
+    if (velha.faiscas) velha.faiscas->GetOwner()->SetState(ActorState::Destroy);
+    if (velha.nome) velha.nome->GetOwner()->SetState(ActorState::Destroy);
+
+    CartaNaTela carta;
+    carta.id = *nova;
+    carta.centro = velha.centro;
+    carta.foco = velha.foco;
+    carta.chegou = mTempo;
+    mCartas[indice] = std::move(carta);
+    CriarCarta(indice);
+    mPodeTrocar = mGame->CartaDaTrocaDoSemestre(NaMesa(), mQuem).has_value();
+    if (auto* audio = mGame->GetAudio()) audio->PlaySound("powerup.wav", false);
+    AtualizarEstado();
 }
 
 void MesaDeCartas::EscolherPeloPiloto() {
@@ -678,9 +714,7 @@ void MesaDeCartas::EscolherPeloPiloto() {
     if (sim.piloto == Simulacao::Piloto::Nenhum || mEscolhida >= 0 || mTempo < kEsperaNaSimulacao) return;
     const Aprendizados::Caderno* caderno = Caderno();
     if (caderno && sim.CadernoDe(mQuem) == "montador") {
-        std::vector<Aprendizados::Id> ids;
-        for (const CartaNaTela& c : mCartas) ids.push_back(c.id);
-        mCursor = std::max(0, Semestre::CartaDoMontador(*caderno, ids));
+        mCursor = std::max(0, Semestre::CartaDoMontador(*caderno, NaMesa()));
     } else {
         const Semestre::Andamento* a = mGame->SemestreEmCurso();
         mCursor = std::max(0, Semestre::CartaDoPiloto(a ? a->Feitas() - 1 : 0, static_cast<int>(mCartas.size())));

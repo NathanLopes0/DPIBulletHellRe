@@ -99,6 +99,8 @@ namespace Aprendizados {
         /// getItem(): com quantas a prova comeca - as 'salvas' da anterior e as 'comeca' de todo bolso, ate os
         /// 'cabem' dele. Dever nao se salva.
         int Ler(int salvas, int comeca, int cabem);
+        /// Gastar e um clear(): uma onda curta, ate tantos px do aluno.
+        constexpr float kAlcance = 240.0f;
         /// Quanto tempo o "getItem()" fica em cima do aluno no comeco da prova (s).
         constexpr float kMostra = 2.5f;
     }

@@ -125,6 +125,10 @@ namespace Aprendizados {
         constexpr int kTiros = 2;
         constexpr int kTeto = 20;
         int Recompensa(int tiros);
+        /// E a onda do gasto vai mais longe com ela: kOnda px, e mais kPorAcerto por acerto da recompensa.
+        constexpr float kOnda = 120.0f;
+        constexpr float kPorAcerto = 10.0f;
+        float Onda(int recompensa);
         /// O "+r" sobe do aluno por tanto tempo (s).
         constexpr float kMostra = 0.9f;
     }
