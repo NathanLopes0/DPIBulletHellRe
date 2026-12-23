@@ -1,7 +1,8 @@
 //
 // A troca de contexto (INF 451, o Goulart) valendo na luta: armada a cada 6 s, quando um tiro do professor
 // chega a 50 px do aluno que corre de lado, o escalonador troca de contexto - o aluno volta 90 px adiante,
-// para onde ja ia, se la estiver livre (Balanceamento::Livre); senao, espera. Ele nao fica protegido. A espera corre no relogio do poder (o cache, S12, a encurta).
+// para onde ja ia, se la estiver livre (Balanceamento::Livre); senao, espera. Ele nao fica protegido. A espera
+// corre no relogio do poder (o cache, S12, a encurta).
 //
 
 #include "Campo.h"

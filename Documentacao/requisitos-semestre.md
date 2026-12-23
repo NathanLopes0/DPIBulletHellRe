@@ -2671,3 +2671,26 @@ só, é o de depois.
 
 **Não foi medido**: a dupla com a classe em um dos dois só, e o que muda para quem vai buscar as
 estrelas.
+
+### 7.10 O gasto do Ponto Extra pela *build*, e os poderes de movimento
+
+A oitava prova, com o aperto, nas mesmas 16 sementes e com o mesmo piloto `esquiva` da 7.9: a
+nota, os acertos sofridos e quantas das dezesseis passam. Entre as duas colunas mudaram duas
+coisas: o gasto do Ponto Extra só faz o que os poderes pegos fazem (4.8), e os poderes de
+movimento têm o embalo, a recompensa e a variedade (4.9).
+
+| *Build* | Antes (7.9) | Agora | Passam |
+|---|---|---|---|
+| sem poderes | 2,1 · 10,8 | 2,1 ± 1,8 · 10,8 | 0 |
+| Ponto Extra | 87,2 · 12,7 | 82,2 ± 4,7 · 14,1 | 14 |
+| defesa | 82,1 · 6,7 | 82,1 ± 3,2 · 6,6 | 16 |
+| campo | 81,2 · 12,2 | 82,8 ± 2,3 · 12,4 | 16 |
+| quem procura conexão | 78,5 · 13,3 | 80,9 ± 2,6 · 12,4 | 16 |
+| tiro | 76,4 · 14,9 | 77,5 ± 2,5 · 16,0 | 16 |
+| movimento | 79,1 · 14,1 | 76,0 ± 1,8 · 14,6 | 16 |
+
+- **A de Ponto Extra deixou de ser a mais forte**: sem a limpeza da tela toda, ela fica junto das
+  de defesa e de campo. É a única que reprova alguma vez.
+- **A de movimento ficou onde estava**, dentro do erro: o que o embalo e a proteção perdida
+  tiraram do piloto, o raspão quase devolve. O piloto foge de todo tiro, e não raspa de
+  propósito; quem arrisca deve tirar mais da recompensa. Isso não foi medido.
