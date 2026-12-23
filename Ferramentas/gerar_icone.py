@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""O ICONE DO JOGO NO WINDOWS: a Duvida do aluno num azulejo com o degrade do titulo.
+"""O ICONE DO JOGO NO WINDOWS: um mini "DPIBH" em pixel art, "DPI" em cima e "BH" embaixo, cada letra
+de uma cor, num azulejo escuro.
 
 Escreve Ferramentas/icone/icone.ico, que o icone.rc poe dentro do DPIBulletHellRe.exe. O Explorer,
 a barra de tarefas e a janela usam esse icone: o SDL pega o primeiro do executavel.
 
-Cada tamanho e desenhado na sua grade e so ampliado em numero inteiro, para o pixel ficar inteiro:
-
-    16                a grade de 16, com um balao menor, feito a mao
-    20, 40            a de 20, com o mesmo balao
-    24, 48, 96        a de 24, com a Duvida de Assets/Player/PlayerProjectile1.png
-    32, 64, 128, 256  a de 32, com a mesma Duvida
+Cada tamanho sai de uma grade (GRADES) com letras do tamanho dela, e so e ampliado em numero
+inteiro, para o pixel ficar inteiro.
 
 Rodar de novo depois de mudar o desenho:
 
@@ -20,83 +17,97 @@ import os
 from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DUVIDA = os.path.join(RAIZ, "Assets", "Player", "PlayerProjectile1.png")
 SAIDA = os.path.join(RAIZ, "Ferramentas", "icone", "icone.ico")
 
-# As cores do titulo (gerar_titulo.py) e as da Duvida.
-CIANO = (95, 205, 228, 255)
-AZUL = (65, 155, 207, 255)
-FUNDO = (38, 92, 156, 255)
-ESCURO = (16, 24, 48, 255)
-PAPEL = (250, 250, 240, 255)
-TINTA = (40, 110, 220, 255)
-BORDA = (28, 48, 104, 255)
+AZULEJO = (30, 34, 72, 255)
+CONTORNO = (12, 14, 34, 255)
 
-BALAO_PEQUENO = [
-    ".##########.",
-    "#oooooooooo#",
-    "#ooo????ooo#",
-    "#oo??oo??oo#",
-    "#oooooo??oo#",
-    "#oooo???ooo#",
-    "#oooo??oooo#",
-    "#oooooooooo#",
-    "#oooo??oooo#",
-    "#oooooooooo#",
-    ".#ooo#####..",
-    ".#o##.......",
-    ".##.........",
-]
+# De cada letra: o brilho de cima, o corpo e a sombra de baixo.
+CORES = {
+    "D": ((255, 150, 160), (255, 77, 100), (200, 40, 80)),
+    "P": ((255, 226, 130), (255, 180, 40), (225, 120, 20)),
+    "I": ((175, 250, 150), (85, 215, 95), (35, 160, 85)),
+    "B": ((170, 240, 255), (70, 200, 240), (35, 135, 215)),
+    "H": ((240, 185, 255), (205, 115, 250), (145, 70, 215)),
+}
 
-# O lado da grade -> os tamanhos que saem dela.
-GRADES = {16: (16,), 20: (20, 40), 24: (24, 48, 96), 32: (32, 64, 128, 256)}
+# Do lado da grade: os tamanhos que saem dela, a altura das letras, a grossura do traco em pe
+# e do deitado, as larguras de D, P e I e as de B e H. O vao entre as letras e de 1, e entre as linhas tambem.
+GRADES = {
+    16: ((16,), 6, 1, 1, (4, 4, 3), (6, 6)),
+    20: ((20, 40), 7, 2, 1, (5, 5, 4), (8, 7)),
+    24: ((24, 48, 96), 9, 2, 2, (7, 6, 4), (9, 9)),
+    32: ((32, 64, 128, 256), 12, 3, 2, (9, 9, 6), (13, 12)),
+}
 
 
-def balao_pequeno():
-    cores = {"#": BORDA, "o": PAPEL, "?": TINTA}
-    balao = Image.new("RGBA", (len(BALAO_PEQUENO[0]), len(BALAO_PEQUENO)))
-    for y, linha in enumerate(BALAO_PEQUENO):
-        for x, c in enumerate(linha):
-            if c in cores:
-                balao.putpixel((x, y), cores[c])
-    return balao
-
-
-def duvida():
-    """O primeiro quadro da folha, de 24 x 24, sem a sobra em volta."""
-    quadro = Image.open(DUVIDA).convert("RGBA").crop((0, 0, 24, 24))
-    return quadro.crop(quadro.getbbox())
+def pontos(letra, largura, altura, traco, deitado):
+    """Os pixels da letra, de (0, 0) a (largura - 1, altura - 1)."""
+    meio = (altura - deitado + 1) // 2
+    barra = range(meio, meio + deitado)
+    cheios = set()
+    for y in range(altura):
+        em_cima, embaixo = y < deitado, y >= altura - deitado
+        for x in range(largura):
+            esquerda, direita = x < traco, x >= largura - traco
+            if letra == "D":
+                cheio = esquerda or direita or em_cima or embaixo
+            elif letra == "P":
+                cheio = esquerda or em_cima or y in barra or (direita and y < meio)
+            elif letra == "I":
+                cheio = (largura - traco) // 2 <= x < (largura + traco) // 2 or em_cima or embaixo
+            elif letra == "B":
+                cheio = esquerda or direita or em_cima or embaixo or y in barra
+            else:
+                cheio = esquerda or direita or y in barra
+            if cheio:
+                cheios.add((x, y))
+    # Os cantos da direita que fazem a curva: o do D, na letra grossa, e maior.
+    fim = largura - 1
+    curva = {"D": [(fim, 0), (fim, altura - 1)], "P": [(fim, 0), (fim, meio + deitado - 1)],
+             "B": [(fim, 0), (fim, altura - 1), (fim, meio + deitado // 2)]}
+    if traco > 2:
+        curva["D"] += [(fim - 1, 0), (fim, 1), (fim - 1, altura - 1), (fim, altura - 2)]
+    return cheios - set(curva.get(letra, []))
 
 
 def azulejo(lado):
-    """O quadrado de cantos cortados: contorno escuro e o degrade em faixas, com a passagem em xadrez."""
-    canto = 2 if lado < 24 else 3
+    """O quadrado escuro de cantos cortados."""
+    canto = 1 if lado < 24 else 2
     imagem = Image.new("RGBA", (lado, lado))
     for y in range(lado):
         for x in range(lado):
-            ao_canto = min(x, lado - 1 - x) + min(y, lado - 1 - y)
-            if ao_canto < canto:
-                continue
-            na_borda = min(x, y, lado - 1 - x, lado - 1 - y) == 0 or ao_canto == canto
-            if na_borda:
-                cor = ESCURO
-            else:
-                faixa = 3 * y / lado + (0.12 if (x + y) % 2 else -0.12)
-                cor = CIANO if faixa < 1 else AZUL if faixa < 2 else FUNDO
-            imagem.putpixel((x, y), cor)
+            if min(x, lado - 1 - x) + min(y, lado - 1 - y) >= canto:
+                imagem.putpixel((x, y), AZULEJO)
     return imagem
 
 
+def escrever(imagem, texto, larguras, altura, traco, deitado, topo):
+    x0 = (imagem.width - sum(larguras) - len(larguras) + 1) // 2
+    for letra, largura in zip(texto, larguras):
+        brilho, corpo, sombra = CORES[letra]
+        cheios = pontos(letra, largura, altura, traco, deitado)
+        for x, y in cheios:     # a sombra projetada, um pixel para baixo
+            if (x, y + 1) not in cheios:
+                imagem.putpixel((x0 + x, topo + y + 1), CONTORNO)
+        for x, y in cheios:
+            cor = brilho if y < altura / 4 else sombra if y >= altura * 3 / 4 else corpo
+            imagem.putpixel((x0 + x, topo + y), cor + (255,))
+        x0 += largura + 1
+
+
 def desenhar(lado):
-    balao = balao_pequeno() if lado < 24 else duvida()
+    _, altura, traco, deitado, de_cima, de_baixo = GRADES[lado]
     imagem = azulejo(lado)
-    imagem.alpha_composite(balao, ((lado - balao.width) // 2, (lado - balao.height + 1) // 2))
+    topo = (lado - 2 * altura - 1) // 2
+    escrever(imagem, "DPI", de_cima, altura, traco, deitado, topo)
+    escrever(imagem, "BH", de_baixo, altura, traco, deitado, topo + altura + 1)
     return imagem
 
 
 def main():
     imagens = []
-    for lado, tamanhos in GRADES.items():
+    for lado, (tamanhos, *_) in GRADES.items():
         grade = desenhar(lado)
         imagens += [grade.resize((t, t), Image.NEAREST) for t in tamanhos]
     imagens.sort(key=lambda i: i.width, reverse=True)
