@@ -24,6 +24,9 @@ public:
 
 	/// A largura do texto, em pixels do jogo, numa linha so. 0 se a fonte nao abre.
 	int LarguraDe(const std::string& text, int pointSize);
+	/// A altura do texto, em pixels do jogo, como o RenderText o desenha: a quebra em 'wrapLength' e a mesma,
+	/// na 'escala' da tela (EscalaDaTela). 0 se a fonte nao abre.
+	float AlturaDe(const std::string& text, int pointSize, unsigned wrapLength, float escala = 1.0f);
 
 private:
 	/// A fonte no tamanho pedido, aberta agora se ainda nao estava.

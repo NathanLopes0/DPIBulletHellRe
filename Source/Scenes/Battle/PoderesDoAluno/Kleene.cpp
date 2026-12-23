@@ -84,16 +84,16 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            const SDL_Color cor = mArrancando ? kBranco : Campo::Cor(220);
+            const SDL_Color cor = mArrancando ? kBranco : campo.Cor(220);
             // A palavra: as letras ligadas, na ordem em que foram lidas, e a ultima ligada ao aluno.
             for (std::size_t k = 0; k < mLetras.size(); ++k) {
                 const Vector2 ate = k + 1 < mLetras.size() ? mLetras[k + 1] : campo.Centro();
-                l.Acrescentar(mLetras[k], ate, Campo::Cor(110));
+                l.Acrescentar(mLetras[k], ate, campo.Cor(110));
                 LetraA(l, mLetras[k], cor);
             }
-            if (!mLetras.empty()) Clarao(l, mLetras.back(), kClaraoDaLetra, mDesdeALetra / kVidaDoClarao, Campo::Cor());
+            if (!mLetras.empty()) Clarao(l, mLetras.back(), kClaraoDaLetra, mDesdeALetra / kVidaDoClarao, campo.Cor());
             Clarao(l, campo.Centro(), kClaraoDoArranque, mDesdeOArranque / kVidaDoClarao, kBranco);
-            for (const Apagando& a : mApagando) LetraA(l, a.onde, ComAlfa(Campo::Cor(220), 1.0f - a.idade / kVidaDaLetra));
+            for (const Apagando& a : mApagando) LetraA(l, a.onde, ComAlfa(campo.Cor(220), 1.0f - a.idade / kVidaDaLetra));
             // No arranque, o fecho acende em cima do aluno (acima da fita da maquina de Turing).
             mFecho->SetIsVisible(mArrancando);
             if (mArrancando) mFecho->GetOwner()->SetPosition(campo.Centro() + Vector2(0.0f, -78.0f));

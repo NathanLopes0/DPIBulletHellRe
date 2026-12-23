@@ -39,6 +39,15 @@ TRADICIONAIS = [f'b{i}_{m}_{j}' for i in '01' for m in 'ND' for j in '12'] + ['t
 # tem gravada, e a materia delas fica desconhecida).
 PLANO = {('1', k): ('INF110' if int(k) % 2 else 'INF213') for k in '123456'}
 PLANO.update({('7', k): ('INF213' if int(k) % 2 else 'INF110') for k in '123456'})
+DUPLAS = [('1', '2'), ('7', '3'), ('1', '5'), ('7', '6')]
+
+
+def lutas_da_materia(codigo):
+    """As lutas do semestre das sementes 1 e 7 em que a materia cai, sozinho e em dupla."""
+    lutas = {f's{se}_e{k}_{j}' for (se, k), m in PLANO.items() if m == codigo
+             for j in ('sem', 'com') if not (k == '1' and j == 'com')}
+    return lutas | {f'd{se}_e{k}' for se, k in DUPLAS if PLANO[(se, k)] == codigo}
+
 
 FONTES = {
     # as portas: quem fora do semestre o usa, guardado
@@ -133,7 +142,7 @@ class RepositorioDeMentira(unittest.TestCase):
 
     def assertTudo(self, s):
         self.assertEqual((s['so'], s['quantas'], s['parado']), ('.', str(len(TRADICIONAIS)), 'true'))
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '26', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '30', 'true'))
 
     def assertNada(self, s):
         self.assertEqual((s['quantas'], s['quantas_semestre'], s['parado'], s['semestre_inteiro']),
@@ -146,7 +155,7 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
         self.acrescentar('Source/Curso/Aprendizados/Ritmo.cpp')
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '26', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '30', 'true'))
         self.assertIn('semestre   Source/Curso/Aprendizados/Ritmo.cpp', rel)
 
     def test_a_pasta_no_lugar_do_aprendizados_de_antes_roda_so_o_semestre(self):
@@ -164,28 +173,27 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
                       CMAKE.replace(lista, lista + '        Source/Curso/Aprendizados/Catalogo.cpp\n'))
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '26', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '30', 'true'))
         self.assertIn('semestre   Source/Curso/Aprendizados.cpp', rel)
 
     def test_um_poder_do_aluno_roda_o_semestre_e_nao_as_tradicionais(self):
         self.acrescentar('Source/Scenes/Battle/PoderesDoAluno/Turing.cpp')
         s, _ = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['quantas_semestre'], s['semestre_inteiro']), ('26', 'true'))
+        self.assertEqual((s['quantas_semestre'], s['semestre_inteiro']), ('30', 'true'))
 
     def test_o_semestre_json_roda_as_lutas_do_semestre(self):
         self.acrescentar('Assets/semestre.json', '\n')
         s, _ = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '26', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '30', 'true'))
 
     def test_as_fases_extras_de_um_professor_rodam_so_as_lutas_dele_no_semestre(self):
         # O fases-semestre.json fica na pasta do professor, mas o jogo de sempre nao o le.
         self.escrever('Assets/Attacks/salles/fases-semestre.json', '{}\n')
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        da_materia = {f's{se}_e{k}_{j}' for (se, k), m in PLANO.items() if m == 'INF213'
-                      for j in ('sem', 'com') if not (k == '1' and j == 'com')}
+        da_materia = lutas_da_materia('INF213')
         self.assertEqual(s['so_semestre'], ba._so(da_materia | {'c166_e4', 'c193_e4', 'c296_e4'}))
         self.assertEqual(s['semestre_inteiro'], 'true')
         self.assertIn('semestre   Assets/Attacks/salles/fases-semestre.json', rel)
@@ -243,8 +251,7 @@ class OCompartilhado(RepositorioDeMentira):
         s, _ = self.escolha()
         self.assertEqual(s['so'], '^(b1_D_1|b1_D_2|b1_N_1|b1_N_2|tcc_INF213)$')
         self.assertEqual(s['parado'], 'true')    # o Salles esta no portao do piloto parado
-        da_materia = {f's{se}_e{k}_{j}' for (se, k), m in PLANO.items() if m == 'INF213'
-                      for j in ('sem', 'com') if not (k == '1' and j == 'com')}
+        da_materia = lutas_da_materia('INF213')
         sem_materia_conhecida = {'c166_e4', 'c193_e4', 'c296_e4'}
         self.assertEqual(PLANO[('7', '4')], 'INF110')   # a c7_e4 e do Andre, e nao entra
         self.assertEqual(s['so_semestre'], ba._so(da_materia | sem_materia_conhecida))
@@ -286,7 +293,7 @@ class OConservador(RepositorioDeMentira):
             '        Source/Scenes/Battle/PoderesDoAluno/Kleene.cpp\n'))
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual(s['quantas_semestre'], '26')
+        self.assertEqual(s['quantas_semestre'], '30')
         self.assertIn('Kleene.cpp (entrou ou saiu do CMakeLists.txt)', rel)
 
     def test_o_cmake_que_tira_um_arquivo_compartilhado_roda_tudo(self):

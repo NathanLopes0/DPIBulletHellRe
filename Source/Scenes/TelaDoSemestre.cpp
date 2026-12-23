@@ -80,18 +80,13 @@ void TelaDoSemestre::Load() {
         CriarCartao(k, x, yDosCartoes);
     }
 
-    // O que o aluno ja aprendeu, que vai com ele para a proxima (Curso/Aprendizados/Caderno.h).
-    Texto(QuadroDoSemestre::Caderno(a->Caderno()), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
-    // As conexoes, logo embaixo: e onde o aluno as consulta entre as provas (Aprendizados::Conexoes).
-    const std::string conexoes = QuadroDoSemestre::Conexoes(a->Caderno());
-    if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.738f, 18, 1100)->SetColor(Color::LightBlue);
+    CriarCadernos();
 
     // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
     if (!a->Acabou()) {
         Texto("Reprovar numa matéria encerra o semestre.", meio, altura * 0.76f, 22, 900)->SetColor(kApagado);
-    } else if (!mGame->FraseDoFimDoSemestre().empty()) {
-        // No fim, no mesmo lugar: o recorde e as mencoes que o semestre deu na ficha (S9).
-        Texto(mGame->FraseDoFimDoSemestre(), meio, altura * 0.76f, 24, 1100)->SetColor(Color::Gold);
+    } else {
+        CriarFrasesDoFim(altura * 0.76f);
     }
 
     mAviso = Texto(" ", meio, altura * 0.815f, 24, 1000);
@@ -100,6 +95,42 @@ void TelaDoSemestre::Load() {
     MostrarRodape();
     mEntrada.Atualizar(0.0f);
     Brilhar();
+}
+
+void TelaDoSemestre::CriarCadernos() {
+    const Semestre::Andamento& a = *mGame->SemestreEmCurso();
+    const auto largura = static_cast<float>(mGame->GetWindowWidth());
+    const auto altura = static_cast<float>(mGame->GetWindowHeight());
+    // O que o aluno ja aprendeu vai com ele para a proxima (Curso/Aprendizados/Caderno.h). As conexoes,
+    // logo embaixo: e onde ele as consulta entre as provas (Aprendizados::Conexoes).
+    if (a.Alunos() == 1) {
+        const float meio = largura / 2.0f;
+        Texto(QuadroDoSemestre::Caderno(a, 0), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
+        const std::string conexoes = QuadroDoSemestre::Conexoes(a, 0);
+        if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.738f, 18, 1100)->SetColor(Color::LightBlue);
+        return;
+    }
+    const float metade = largura / 2.0f;
+    for (std::size_t quem = 0; quem < a.Alunos(); ++quem) {
+        const float meio = metade * (static_cast<float>(quem) + 0.5f);
+        Texto(QuadroDoSemestre::Caderno(a, quem), meio, altura * 0.695f, 17, 570, 2)->SetColor(CorDoTextoDoAluno(quem));
+        const std::string conexoes = QuadroDoSemestre::Conexoes(a, quem);
+        if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.737f, 16, 570)->SetColor(Color::LightBlue);
+    }
+}
+
+void TelaDoSemestre::CriarFrasesDoFim(const float y) {
+    const auto largura = static_cast<float>(mGame->GetWindowWidth());
+    const std::string deUm = mGame->FraseDoFimDoSemestre(0);
+    const std::string deDois = mGame->FraseDoFimDoSemestre(1);
+    if (mGame->QuantosJogadores() == 1 || deUm == deDois) {
+        if (!deUm.empty()) Texto(deUm, largura / 2.0f, y, 24, 1100)->SetColor(Color::Gold);
+        return;
+    }
+    // Um dos dois ja tinha o recorde ou a mencao: cada frase embaixo do caderno do aluno dela.
+    const float metade = largura / 2.0f;
+    if (!deUm.empty()) Texto(deUm, metade * 0.5f, y, 18, 570)->SetColor(Color::Gold);
+    if (!deDois.empty()) Texto(deDois, metade * 1.5f, y, 18, 570)->SetColor(Color::Gold);
 }
 
 void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) {
@@ -238,10 +269,13 @@ void TelaDoSemestre::OnUpdate(const float deltaTime) {
 }
 
 void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
-    const bool confirmar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um)
-                        || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
-    const bool voltar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Dois)
-                     || keyState[SDL_SCANCODE_ESCAPE];
+    // Em dupla qualquer um dos dois segue, como na escolha da dificuldade.
+    const auto apertou = [&](const Painel::Botao botao) {
+        return Painel::Apertado(keyState, Painel::Jogador::Um, botao) ||
+               (mGame->QuantosJogadores() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, botao));
+    };
+    const bool confirmar = apertou(Painel::Botao::Um) || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
+    const bool voltar = apertou(Painel::Botao::Dois) || keyState[SDL_SCANCODE_ESCAPE];
 
     if (mBordaConfirmar.Bateu(confirmar)) {
         Seguir();
@@ -249,8 +283,7 @@ void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
     }
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     // No fim, o ranking de semestres; ele volta para esta tela, com o semestre ainda aberto.
-    const bool ranking = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Tres);
-    if (mBordaRanking.Bateu(ranking) && a && a->Acabou()) {
+    if (mBordaRanking.Bateu(apertou(Painel::Botao::Tres)) && a && a->Acabou()) {
         mGame->PedirRanking(Game::PedidoDeRanking{true, 0, SceneType::Semestre, true});
         mGame->RequestSceneChange(SceneType::Ranking);
         return;

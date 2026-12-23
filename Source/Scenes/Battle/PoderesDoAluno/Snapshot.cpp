@@ -117,23 +117,23 @@ namespace {
                 const Vector2 ate = c + Vector2(25.0f, 26.0f);
                 const bool restaurando = mRestaurando >= 0.0f;
                 const float u = restaurando ? std::min(1.0f, mRestaurando / kRestaurar) : 0.0f;
-                const SDL_Color moldura = restaurando ? kVerde : Campo::Cor(220);
+                const SDL_Color moldura = restaurando ? kVerde : campo.Cor(220);
                 if (restaurando) {
                     // O caminho de volta, por onde a VM o puxa.
                     for (size_t i = 1; i < mVolta.size(); ++i) l.Acrescentar(mVolta[i - 1], mVolta[i], ComAlfa(kVerde, 0.6f));
                     l.Preencher(de, Vector2(ate.x, de.y + 10.0f), ComAlfa(kVerde, 0.2f));
                     l.Preencher(de, Vector2(de.x + 50.0f * u, de.y + 10.0f), ComAlfa(kVerde, 0.85f));
                 } else {
-                    l.Preencher(de, Vector2(ate.x, de.y + 10.0f), Campo::Cor(70));
+                    l.Preencher(de, Vector2(ate.x, de.y + 10.0f), campo.Cor(70));
                 }
-                l.Preencher(Vector2(de.x, de.y + 10.0f), ate, Campo::Cor(22));
+                l.Preencher(Vector2(de.x, de.y + 10.0f), ate, campo.Cor(22));
                 Retangulo(l, de, ate, moldura);
                 l.Acrescentar(Vector2(de.x, de.y + 10.0f), Vector2(ate.x, de.y + 10.0f), moldura);
                 // O 'x' de fechar, no canto da barra.
                 const Vector2 x = Vector2(ate.x - 6.0f, de.y + 5.0f);
                 l.Acrescentar(x + Vector2(-2.5f, -2.5f), x + Vector2(2.5f, 2.5f), ComAlfa(kBranco, 0.8f));
                 l.Acrescentar(x + Vector2(-2.5f, 2.5f), x + Vector2(2.5f, -2.5f), ComAlfa(kBranco, 0.8f));
-                Contorno(l, c + Vector2(0.0f, 2.0f), restaurando ? kVerde : Campo::Cor(170));
+                Contorno(l, c + Vector2(0.0f, 2.0f), restaurando ? kVerde : campo.Cor(170));
                 mTitulo->SetText(restaurando ? "restaurando... " + std::to_string(static_cast<int>(u * 100.0f)) + "%"
                                              : "aluno · snapshot " + std::to_string(mSnapshots));
                 mTitulo->SetColor(ParaVector3(restaurando ? kVerde : kBranco));

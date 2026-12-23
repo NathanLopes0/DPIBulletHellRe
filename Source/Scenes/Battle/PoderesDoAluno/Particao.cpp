@@ -31,7 +31,7 @@ namespace {
             const Vector2 c = campo.Centro();
             if (vezes > mVezes) {
                 mVezes = vezes;
-                mCarimbo.Bater("pivô", c + Vector2(0.0f, -kFaixa - 14.0f), Campo::Cor());
+                mCarimbo.Bater("pivô", c + Vector2(0.0f, -kFaixa - 14.0f), campo.Cor());
             }
             if (!kRitmo.Agindo(t)) return;
             // O deslize anda no tempo da luta: e o tiro do professor que se move.
@@ -55,7 +55,7 @@ namespace {
             // O pivo: a linha do aluno para cima.
             l.Acrescentar(c, Vector2(c.x, topo), ComAlfa(kBranco, 0.6f * alfa));
             // As bordas do corredor, tracejadas, e as setas de cada lado, para fora.
-            const SDL_Color cor = ComAlfa(Campo::Cor(210), alfa);
+            const SDL_Color cor = ComAlfa(campo.Cor(210), alfa);
             for (const float lado : {-1.0f, 1.0f}) {
                 const float x = c.x + lado * kCorredor;
                 for (float y = c.y - 16.0f; y - 6.0f > topo; y -= 12.0f) l.Acrescentar(Vector2(x, y), Vector2(x, y - 6.0f), cor);

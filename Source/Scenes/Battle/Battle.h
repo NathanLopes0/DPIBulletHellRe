@@ -131,8 +131,8 @@ public:
 
     /// O que tem de se resolver antes de a nota decidir a luta (a transacao aberta): 'fechar' e
     /// chamado uma vez, no fim da fase que decide - ou nunca, se quem deixou a pendencia a tirar
-    /// antes (com nulo).
-    void DeixarPendencia(std::function<void()> fechar) { mPendencia = std::move(fechar); }
+    /// antes (com nulo). Cada 'dono' tem uma: na dupla, os dois alunos podem ter a transacao aberta.
+    void DeixarPendencia(std::function<void()> fechar, const void* dono = nullptr);
     void FecharPendencias();
 
     /// O try/catch do Luizinho (Poder.h): por 'segundos', o acerto que um aluno levaria nao tira
@@ -350,8 +350,9 @@ private:
     // ---- Quem ouve a batalha (OuvinteDaBatalha) ----
 
     std::vector<std::unique_ptr<OuvinteDaBatalha>> mOuvintes;
-    /// Os aprendizados do semestre (um dos ouvintes): so no semestre e com algum; nulo fora dele.
-    AprendizadosEmCampo* mAprendizados = nullptr;
+    /// Os aprendizados do semestre de cada aluno (dos ouvintes), na ordem de mJogadores: so no semestre,
+    /// e nulo para quem nao tem nenhum; vazio fora dele.
+    std::vector<AprendizadosEmCampo*> mAprendizados;
 
     /// Anuncia a todos os ouvintes, na ordem em que entraram:
     /// Avisar([&](OuvinteDaBatalha& o) { o.AoLimparFase(*this); }).
@@ -383,7 +384,8 @@ private:
     /// No semestre, a grade das seis provas e o caderno, no outro canto (GradeDoSemestre.h).
     std::unique_ptr<GradeDoSemestre> mGradeDoSemestre;
 
-    std::function<void()> mPendencia;
+    /// As pendencias, na ordem em que foram deixadas, e de quem e cada uma.
+    std::vector<std::pair<const void*, std::function<void()>>> mPendencias;
 
     /// O try do Luizinho: quanto falta dele, e quem fica sabendo de cada captura.
     float mCapturando = 0.0f;

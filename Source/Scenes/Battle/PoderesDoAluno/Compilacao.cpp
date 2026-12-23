@@ -71,8 +71,8 @@ namespace {
             if (juntas.empty()) return;
             const Vector2 onde = juntas.front()->GetPosition();
             DrawLinhasComponent& l = campo.Linhas();
-            Circulo(l, onde, kRaioDoAnel, Campo::Cor(230), 20);
-            Circulo(l, onde, kRaioDoAnel + 4.0f, Campo::Cor(110), 20);
+            Circulo(l, onde, kRaioDoAnel, campo.Cor(230), 20);
+            Circulo(l, onde, kRaioDoAnel + 4.0f, campo.Cor(110), 20);
             mRotulo->GetOwner()->SetPosition(onde + Vector2(0.0f, kRaioDoAnel + 12.0f));
         }
 
@@ -130,7 +130,7 @@ namespace {
                 if (auto* corpo = duvida->GetComponent<RigidBodyComponent>()) corpo->SetVelocity(rumo * kRapidez);
                 mDuvidas.push_back(duvida->Id());
             }
-            mCarimbo.Bater("gcc -O2", de + Vector2(0.0f, -56.0f), Campo::Cor());
+            mCarimbo.Bater("gcc -O2", de + Vector2(0.0f, -56.0f), campo.Cor());
             campo.Tocar("toque.wav", 60);
         }
 

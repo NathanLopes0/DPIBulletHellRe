@@ -62,7 +62,7 @@ namespace {
                     mNos.push_back(mNos.empty() ? Lugar(0, 1) : mNos.back());
                     mNovo = 0.0f;
                     const int n = static_cast<int>(mNos.size());
-                    mCarimbo.Bater("malloc()", campo.Centro() + Lugar(n - 1, n) + Vector2(0.0f, -22.0f), Campo::Cor());
+                    mCarimbo.Bater("malloc()", campo.Centro() + Lugar(n - 1, n) + Vector2(0.0f, -22.0f), campo.Cor());
                 }
             } else {
                 mEspera = 0.0f;
@@ -104,7 +104,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
-            const SDL_Color cor = Campo::Cor(230);
+            const SDL_Color cor = campo.Cor(230);
             // head: do aluno ao primeiro no; depois, de cada ponteiro ao no seguinte.
             Vector2 de = c + Vector2(0.0f, -16.0f);
             for (size_t k = 0; k < mNos.size(); ++k) {

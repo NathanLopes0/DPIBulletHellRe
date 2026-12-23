@@ -111,7 +111,7 @@ namespace {
                 // O relogio do pop() conta do primeiro que entra na pilha vazia.
                 if (mPilha == 0) mDesde = Agora();
                 ++mPilha;
-                mCarimbo.Bater("push()", Topo(mPilha - 1) + Vector2(0.0f, -14.0f), Campo::Cor());
+                mCarimbo.Bater("push()", Topo(mPilha - 1) + Vector2(0.0f, -14.0f), campo.Cor());
             }
         }
 
@@ -123,10 +123,10 @@ namespace {
                 const Vector2 m = Topo(b);
                 const Vector2 a(m.x - kLarguraDoBloco / 2.0f, m.y - kAlturaDoBloco / 2.0f);
                 const Vector2 z(m.x + kLarguraDoBloco / 2.0f, m.y + kAlturaDoBloco / 2.0f);
-                const SDL_Color cor = b + 1 == mPilha ? kBranco : Campo::Cor(220);
+                const SDL_Color cor = b + 1 == mPilha ? kBranco : campo.Cor(220);
                 l.Preencher(a, z, ComAlfa(cor, 0.6f));
                 Retangulo(l, a, z, cor);
-                if (b + 1 == mPilha) l.Clarear(m, kLarguraDoBloco, Campo::Cor(130));
+                if (b + 1 == mPilha) l.Clarear(m, kLarguraDoBloco, campo.Cor(130));
             }
         }
 

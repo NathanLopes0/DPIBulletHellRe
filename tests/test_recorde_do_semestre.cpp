@@ -141,3 +141,78 @@ TEST_CASE("Ranking: so a sequencia de provas mais nova entra no ranking de semes
     // Enquanto ninguem jogou a nova, a antiga continua la.
     CHECK(Ranking::DeSemestres({Aluno("100", &antiga)}).size() == 1);
 }
+
+// ---- A dupla (S11): recorde e ranking a parte ----
+
+TEST_CASE("RecordeDoSemestre: sozinho e em dupla sao dois recordes") {
+    Progresso p;
+    Marca aDois = Semestre(6, 6, 92.0f);
+    aDois.parceiro = "222";
+    CHECK(p.RegistrarSemestre(aDois, Progresso::Modo::Dupla));
+    CHECK_FALSE(p.MelhorSemestre().has_value());
+
+    // O de solo, pior, nao disputa com o de dupla, e nao toma o lugar dele.
+    CHECK(p.RegistrarSemestre(Semestre(2, 1, 50.0f)));
+    REQUIRE(p.MelhorSemestre(Progresso::Modo::Dupla).has_value());
+    CHECK(p.MelhorSemestre(Progresso::Modo::Dupla)->cr == doctest::Approx(92.0f));
+    CHECK(p.MelhorSemestre(Progresso::Modo::Dupla)->parceiro == "222");
+    CHECK(p.MelhorSemestre()->aprovadas == 1);
+
+    // Entre dois de dupla vale a regra de sempre, com o parceiro do que ficou.
+    Marca comOutro = Semestre(6, 6, 95.0f);
+    comOutro.parceiro = "333";
+    CHECK_FALSE(p.RegistrarSemestre(Semestre(6, 5, 99.0f), Progresso::Modo::Dupla));
+    CHECK(p.RegistrarSemestre(comOutro, Progresso::Modo::Dupla));
+    CHECK(p.MelhorSemestre(Progresso::Modo::Dupla)->parceiro == "333");
+}
+
+namespace {
+    /// Uma ficha com o melhor semestre em dupla, com 'parceiro'.
+    Exportacao::FichaDeAluno EmDupla(const std::string& matricula, const std::string& parceiro, Marca m) {
+        Exportacao::FichaDeAluno f;
+        f.matricula = matricula;
+        m.parceiro = parceiro;
+        f.progresso.RegistrarSemestre(m, Progresso::Modo::Dupla);
+        return f;
+    }
+}
+
+TEST_CASE("Ranking: cada dupla aparece uma vez no ranking de semestres, a parte do de solo") {
+    const Marca sozinho = Semestre(6, 6, 99.0f);
+    const std::vector<Exportacao::FichaDeAluno> fichas = {
+        EmDupla("300", "100", Semestre(6, 6, 80.0f)),   // a mesma dupla nas duas fichas...
+        EmDupla("100", "300", Semestre(6, 6, 84.0f)),   // ...e a do 100 e a melhor das duas
+        EmDupla("200", "400", Semestre(5, 4, 90.0f)),   // o 400 fez um melhor com outro
+        EmDupla("400", "500", Semestre(6, 6, 84.0f)),
+        EmDupla("900", "950", Semestre(4, 3, 70.0f)),   // nesta, a melhor e a da primeira ficha
+        EmDupla("950", "900", Semestre(3, 2, 70.0f)),
+        EmDupla("600", "", Semestre(6, 6, 100.0f)),     // com um visitante: sem linha
+        EmDupla("700", "700", Semestre(6, 6, 100.0f)),  // so de uma ficha editada a mao
+        Aluno("800", &sozinho)};
+    const auto linhas = Ranking::DuplasNosSemestres(fichas);
+    REQUIRE(linhas.size() == 4);
+    CHECK(linhas[0].um == "100");
+    CHECK(linhas[0].dois == "300");
+    CHECK(linhas[0].marca.cr == doctest::Approx(84.0f));
+    CHECK(linhas[0].posicao == 1);
+    // O empate: a mesma posicao, na ordem das matriculas.
+    CHECK(linhas[1].um == "400");
+    CHECK(linhas[1].dois == "500");
+    CHECK(linhas[1].posicao == 1);
+    CHECK(linhas[2].um == "200");
+    CHECK(linhas[2].dois == "400");
+    CHECK(linhas[2].posicao == 3);
+    CHECK(linhas[3].um == "900");
+    CHECK(linhas[3].marca.aprovadas == 3);
+    CHECK(Ranking::DuplasNosSemestres(fichas, 1).size() == 1);
+
+    // A posicao nao depende da ordem em que se pergunta, e so vale para quem terminou um junto.
+    CHECK(Ranking::PosicaoDaDuplaNosSemestres(fichas, "400", "200") == 3);
+    CHECK(Ranking::PosicaoDaDuplaNosSemestres(fichas, "200", "400") == 3);
+    CHECK(Ranking::PosicaoDaDuplaNosSemestres(fichas, "100", "200") == 0);
+    CHECK(Ranking::PosicaoDaDuplaNosSemestres(fichas, "600", "") == 0);
+
+    // E o de solo so tem quem jogou sozinho.
+    REQUIRE(Ranking::DeSemestres(fichas).size() == 1);
+    CHECK(Ranking::DeSemestres(fichas).front().matricula == "800");
+}

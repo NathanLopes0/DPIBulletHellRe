@@ -66,7 +66,7 @@ namespace {
                 mDe = de;
                 mEncontro = encontro;
                 mMira = 0.0f;
-                mCarimbo.Bater("previsto", encontro + Vector2(0.0f, kRaioDaMira + 16.0f), Campo::Cor());
+                mCarimbo.Bater("previsto", encontro + Vector2(0.0f, kRaioDaMira + 16.0f), campo.Cor());
             }
             for (auto it = mVistas.begin(); it != mVistas.end();) {
                 it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
@@ -76,7 +76,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             if (mMira < 0.0f) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - mMira / kVidaDaMira);
+            const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - mMira / kVidaDaMira);
             // O tracejado da Duvida ao encontro, e a cruz onde ele vai estar.
             Vector2 d = mEncontro - mDe;
             const float comprimento = d.Length();

@@ -40,7 +40,7 @@ namespace {
     class Pipeline final : public Poder {
     public:
         explicit Pipeline(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(17, 60)) {
-            mRotulo->SetColor(ParaVector3(Campo::Cor()));
+            mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -98,12 +98,12 @@ namespace {
             const float x = c.x + kAoLado;
             const bool cheio = mEstado.estagios >= kEstagios;
             const Vector2 meio(x + kCasa / 2.0f, c.y);
-            if (cheio) l.Clarear(meio, kLuz, Campo::Cor(120));
+            if (cheio) l.Clarear(meio, kLuz, campo.Cor(120));
             if (mFlush >= 0.0f) Clarao(l, meio, kLuz, mFlush / kVidaDoFlush, kBranco);
             for (int k = 0; k < kEstagios; ++k) {
                 const float y = c.y + altura / 2.0f - kCasa - static_cast<float>(k) * (kCasa + kVao);
                 const bool aceso = k < mEstado.estagios;
-                SDL_Color cor = aceso ? (cheio ? kBranco : Campo::Cor(230)) : Campo::Cor(90);
+                SDL_Color cor = aceso ? (cheio ? kBranco : campo.Cor(230)) : campo.Cor(90);
                 if (mFlush >= 0.0f) cor = ComAlfa(kBranco, 1.0f - mFlush / kVidaDoFlush);
                 Retangulo(l, Vector2(x, y), Vector2(x + kCasa, y + kCasa), cor);
                 if (aceso) l.Preencher(Vector2(x, y), Vector2(x + kCasa, y + kCasa), ComAlfa(cor, 0.7f));
@@ -113,7 +113,7 @@ namespace {
             if (mEstado.estagios == 0) return;
             const float y = c.y + altura / 2.0f - kCasa / 2.0f - static_cast<float>(mEstado.estagios - 1) * (kCasa + kVao);
             mRotulo->SetText(Estagio(mEstado.estagios - 1));
-            mRotulo->SetColor(ParaVector3(cheio ? kBranco : Campo::Cor()));
+            mRotulo->SetColor(ParaVector3(cheio ? kBranco : campo.Cor()));
             mRotulo->GetOwner()->SetPosition(Vector2(x + kCasa + 19.0f, y));
         }
 

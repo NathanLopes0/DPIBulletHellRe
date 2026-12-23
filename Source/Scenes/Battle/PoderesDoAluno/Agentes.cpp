@@ -52,7 +52,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 for (size_t k = 0; k < mDesde.size(); ++k) mDesde[k] = kDefasagem * static_cast<float>(k);
-                mCarimbo.Bater("agentes", campo.Centro() + Vector2(0.0f, -54.0f), Campo::Cor());
+                mCarimbo.Bater("agentes", campo.Centro() + Vector2(0.0f, -54.0f), campo.Cor());
             }
             const bool agindo = kRitmo.Agindo(t);
             const float vida = agindo ? t - kRitmo.Comeco(vezes - 1) : 0.0f;
@@ -87,13 +87,13 @@ namespace {
                 if (!mFiguras[k]) continue;
                 const Vector2 onde = mFiguras[k]->GetPosition();
                 // Nascendo, o anel abre em volta dele.
-                if (vida < kNascer * 2.0f) Circulo(l, onde, 26.0f * std::min(1.0f, vida / (kNascer * 2.0f)), Campo::Cor(160), 12);
+                if (vida < kNascer * 2.0f) Circulo(l, onde, 26.0f * std::min(1.0f, vida / (kNascer * 2.0f)), campo.Cor(160), 12);
                 if (tamanho < 1.0f) continue;
                 // O fio fino ate o alvo dele.
                 if (const Boss* alvo = campo.ProfessorMaisPerto(onde)) {
-                    Tracejado(l, onde, alvo->GetPosition(), 9.0f, 50.0f * t, 1.5f, Campo::Cor(75));
+                    Tracejado(l, onde, alvo->GetPosition(), 9.0f, 50.0f * t, 1.5f, campo.Cor(75));
                 }
-                l.Clarear(onde, 30.0f, Campo::Cor(90));
+                l.Clarear(onde, 30.0f, campo.Cor(90));
                 // O '…' de quem esta pensando: um ponto a mais a cada quarto do tempo entre dois tiros.
                 const int pontos = Pensando(mDesde[k]);
                 for (int p = 0; p < pontos; ++p) {

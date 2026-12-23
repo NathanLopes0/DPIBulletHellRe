@@ -78,12 +78,12 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Caixa& c : mCaixas) {
                 const float alfa = 1.0f - c.idade / kVidaDaCaixa;
-                Retangulo(l, c.centro - c.meio, c.centro + c.meio, ComAlfa(Campo::Cor(), alfa));
+                Retangulo(l, c.centro - c.meio, c.centro + c.meio, ComAlfa(campo.Cor(), alfa));
             }
             // A volta do rotate, tracejada, enquanto alguma gira.
             if (mGirando.empty()) return;
             const Vector2 c = campo.Centro();
-            const SDL_Color cor = Campo::Cor(150);
+            const SDL_Color cor = campo.Cor(150);
             constexpr int kTracos = 18;
             for (int k = 0; k < kTracos; ++k) {
                 const float a0 = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kTracos);
@@ -145,7 +145,7 @@ namespace {
                     break;
             }
             if (media != mUltimaMedia || Agora() - mCarimbado >= kEntreCarimbos) {
-                mCarimbo.Bater(Regra(media), campo.Centro() + Vector2(0.0f, -kGiro - 26.0f), Campo::Cor());
+                mCarimbo.Bater(Regra(media), campo.Centro() + Vector2(0.0f, -kGiro - 26.0f), campo.Cor());
                 mUltimaMedia = media;
                 mCarimbado = Agora();
             }

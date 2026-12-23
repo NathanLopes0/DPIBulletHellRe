@@ -68,15 +68,15 @@ namespace {
             if (texto != mEscrito) {
                 mEscrito = texto;
                 mTipo->SetText(texto);
-                mTipo->SetColor(ParaVector3(r.agindo ? Campo::Cor() : Campo::Cor(110)));
+                mTipo->SetColor(ParaVector3(r.agindo ? campo.Cor() : campo.Cor(110)));
             }
             const bool cabe = campo.Centro().x - kAoLado - kCaixa.x >= campo.DentroDaMoldura().esquerda;
             const Vector2 onde = campo.Centro() + Vector2(cabe ? -kAoLado : kAoLado, -4.0f);
             mTipo->GetOwner()->SetPosition(onde);
             if (!r.agindo) return;
             DrawLinhasComponent& l = campo.Linhas();
-            l.Preencher(onde - kCaixa, onde + kCaixa, Campo::Cor(55));
-            Retangulo(l, onde - kCaixa, onde + kCaixa, Campo::Cor(210));
+            l.Preencher(onde - kCaixa, onde + kCaixa, campo.Cor(55));
+            Retangulo(l, onde - kCaixa, onde + kCaixa, campo.Cor(210));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

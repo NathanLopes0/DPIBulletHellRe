@@ -192,13 +192,17 @@ void Battle::Load() {
     mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
     mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds(),
                                               mGame->EmSemestre());
-    // O que o aluno aprendeu no semestre vale na luta (AprendizadosEmCampo.h): so no semestre, e so
+    // O que cada aluno aprendeu no semestre vale na luta (AprendizadosEmCampo.h): so no semestre, e so
     // com algum aprendizado - fora dele, nada disto nasce (requisitos-semestre.md, P1).
-    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
-        andamento && !andamento->Caderno().Vazio() && !mJogadores.empty() && mJogadores[0]) {
-        auto aprendizados = std::make_unique<AprendizadosEmCampo>(*this, *mJogadores[0], andamento->Caderno());
-        mAprendizados = aprendizados.get();
-        mOuvintes.push_back(std::move(aprendizados));
+    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr) {
+        mAprendizados.assign(mJogadores.size(), nullptr);
+        for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
+            if (!mJogadores[quem] || andamento->Caderno(quem).Vazio()) continue;
+            auto aprendizados = std::make_unique<AprendizadosEmCampo>(
+                *this, *mJogadores[quem], andamento->Caderno(quem), quem > 0 ? &andamento->Caderno(0) : nullptr);
+            mAprendizados[quem] = aprendizados.get();
+            mOuvintes.push_back(std::move(aprendizados));
+        }
     }
     // O agravante da etapa (S7, AgravanteEmCampo.h): so no semestre, na etapa com agravante e na materia
     // que ja tem o dela - fora disso, nada disto nasce (P1).
@@ -549,7 +553,9 @@ void Battle::OnUpdate(float deltaTime) {
     if (mAvisoDeFaseLimpa > 0.0f) mAvisoDeFaseLimpa -= deltaTime;
     Avisar([&](OuvinteDaBatalha& o) { o.AoFimDoQuadro(*this); });
     // No semestre, a recarga de cada aprendizado na grade do canto (requisitos-semestre.md, S8).
-    if (mGradeDoSemestre && mAprendizados) mGradeDoSemestre->Recarregar(mAprendizados->Recargas());
+    for (size_t quem = 0; mGradeDoSemestre && quem < mAprendizados.size(); ++quem) {
+        if (mAprendizados[quem]) mGradeDoSemestre->Recarregar(quem, mAprendizados[quem]->Recargas());
+    }
 
     // Se a nota cair a 0, termina a fase.
     if (mConta.Valor() <= 0 && !mGame->ConfiguracaoDaSimulacao().imortal) {
@@ -689,11 +695,17 @@ std::string Battle::EntrarNoRankingDaSemana(int& posicao) {
     return std::to_string(posicao) + "º de " + std::to_string(ranking.size());
 }
 
+void Battle::DeixarPendencia(std::function<void()> fechar, const void* dono) {
+    mPendencias.erase(std::remove_if(mPendencias.begin(), mPendencias.end(),
+                                     [dono](const auto& pendencia) { return pendencia.first == dono; }),
+                      mPendencias.end());
+    if (fechar) mPendencias.emplace_back(dono, std::move(fechar));
+}
+
 void Battle::FecharPendencias() {
-    if (!mPendencia) return;
-    const auto fechar = std::move(mPendencia);
-    mPendencia = nullptr;
-    fechar();
+    const auto pendencias = std::move(mPendencias);
+    mPendencias.clear();
+    for (const auto& [dono, fechar] : pendencias) fechar();
 }
 
 void Battle::CapturarAcertos(const float segundos, std::function<void(Player&)> aoCapturar) {
@@ -708,7 +720,9 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
         return;
     }
     // O snapshot do semestre desfaz o acerto: a VM restaura, e a nota fica (AprendizadosEmCampo.h).
-    if (mAprendizados && mAprendizados->DesfazerOAcerto(aluno)) return;
+    for (AprendizadosEmCampo* aprendizados : mAprendizados) {
+        if (aprendizados && aprendizados->DesfazerOAcerto(aluno)) return;
+    }
     const float perda = mConta.Descer(multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });

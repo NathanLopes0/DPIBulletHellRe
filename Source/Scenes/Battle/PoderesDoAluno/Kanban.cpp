@@ -41,7 +41,7 @@ namespace {
     class Kanban final : public Poder {
     public:
         explicit Kanban(Campo& campo) : mCartao(campo.Texto(16, 100)) {
-            mCartao->SetColor(ParaVector3(Campo::Cor()));
+            mCartao->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -58,7 +58,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Risco& r : mRiscos) {
                 const float u = r.idade / kRisco;
-                Clarao(l, r.onde, kClarao, u, Campo::Cor());
+                Clarao(l, r.onde, kClarao, u, campo.Cor());
                 Grossa(l, r.onde + Vector2(-13.0f, 8.0f), r.onde + Vector2(13.0f, -8.0f), 3.0f, ComAlfa(kBranco, 1.0f - u * u));
             }
             const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
@@ -74,12 +74,12 @@ namespace {
             const Vector2 onde = centro + Vector2(cabe ? kADireita : -kAEsquerda, 0.0f);
             mCartao->GetOwner()->SetPosition(onde);
             const bool cancelando = !mRiscos.empty();
-            l.Preencher(onde - kCartao, onde + kCartao, Campo::Cor(cancelando ? 70 : 30));
-            Retangulo(l, onde - kCartao, onde + kCartao, Campo::Cor(cancelando ? 255 : 130));
+            l.Preencher(onde - kCartao, onde + kCartao, campo.Cor(cancelando ? 70 : 30));
+            Retangulo(l, onde - kCartao, onde + kCartao, campo.Cor(cancelando ? 255 : 130));
             const float cheio = static_cast<float>(wip) / static_cast<float>(K::kLimite);
             const Vector2 pe = onde + Vector2(-kCartao.x, kCartao.y + 2.0f);
-            l.Preencher(pe, pe + Vector2(2.0f * kCartao.x, kFaixa), Campo::Cor(50));
-            l.Preencher(pe, pe + Vector2(2.0f * kCartao.x * cheio, kFaixa), Campo::Cor(cancelando ? 255 : 180));
+            l.Preencher(pe, pe + Vector2(2.0f * kCartao.x, kFaixa), campo.Cor(50));
+            l.Preencher(pe, pe + Vector2(2.0f * kCartao.x * cheio, kFaixa), campo.Cor(cancelando ? 255 : 180));
         }
 
         /// Acesa cancelando; sem cancelar, o quanto do limite esta cheio.

@@ -41,8 +41,8 @@ namespace {
         return {{235, 235, 235, 45}, {34, 38, 48, 120}, 1};
     }
 
-    SDL_Color CorDoAluno(const Uint8 alfa) {
-        const Hud::Rgb c = Hud::CorDoAluno(0);
+    SDL_Color CorDoAluno(const std::size_t quem, const Uint8 alfa) {
+        const Hud::Rgb c = Hud::CorDoAluno(quem);
         return SDL_Color{c.r, c.g, c.b, alfa};
     }
 
@@ -57,9 +57,15 @@ DrawGradeDoSemestreComponent::DrawGradeDoSemestreComponent(Actor* owner, const i
     : DrawComponent(owner, drawOrder) {
 }
 
-void DrawGradeDoSemestreComponent::Definir(std::vector<QuadroDoSemestre::Celula> celulas, const int aprendizados) {
+void DrawGradeDoSemestreComponent::Definir(std::vector<QuadroDoSemestre::Celula> celulas,
+                                           const std::vector<int>& porAluno) {
     mCelulas = std::move(celulas);
-    mAprendizados = std::max(0, aprendizados);
+    mCadernos.clear();
+    for (const int quantos : porAluno) mCadernos.push_back({std::max(0, quantos), {}});
+}
+
+void DrawGradeDoSemestreComponent::Recarregar(const std::size_t quem, std::vector<Aprendizados::Recarga> recargas) {
+    if (quem < mCadernos.size()) mCadernos[quem].recargas = std::move(recargas);
 }
 
 float DrawGradeDoSemestreComponent::LarguraDaCelula(const int n) {
@@ -77,14 +83,15 @@ float DrawGradeDoSemestreComponent::LarguraDaAnotacao(const int n) {
     return n <= 0 ? 0.0f : (kLargura - 2.0f * kMargem) / static_cast<float>(std::min(n, kPorLinha));
 }
 
-Vector2 DrawGradeDoSemestreComponent::ComecoDaAnotacao(const int k, const int n) {
+Vector2 DrawGradeDoSemestreComponent::ComecoDaAnotacao(const int k, const int n, const int antes) {
     return Vector2(kMargem + 4.0f + static_cast<float>(k % kPorLinha) * LarguraDaAnotacao(n),
-                   kMeioDosAprendizados + static_cast<float>(k / kPorLinha) * kEntreLinhas);
+                   kMeioDosAprendizados + static_cast<float>(antes + k / kPorLinha) * kEntreLinhas);
 }
 
-float DrawGradeDoSemestreComponent::Altura(const int n) {
-    const int linhas = std::max(1, (n + kPorLinha - 1) / kPorLinha);
-    return kAltura + static_cast<float>(linhas - 1) * kEntreLinhas;
+int DrawGradeDoSemestreComponent::Linhas(const int n) { return std::max(1, (n + kPorLinha - 1) / kPorLinha); }
+
+float DrawGradeDoSemestreComponent::Altura(const int linhas) {
+    return kAltura + static_cast<float>(std::max(1, linhas) - 1) * kEntreLinhas;
 }
 
 void DrawGradeDoSemestreComponent::Draw(SDL_Renderer* renderer) {
@@ -92,7 +99,9 @@ void DrawGradeDoSemestreComponent::Draw(SDL_Renderer* renderer) {
     const Misturando misturando(renderer);
 
     const Vector2 meio = mOwner->GetPosition();
-    const float altura = Altura(mAprendizados);
+    int linhas = 0;
+    for (const Caderno& c : mCadernos) linhas += Linhas(c.quantos);
+    const float altura = Altura(linhas);
     const Vector2 canto = meio - Vector2(kLargura / 2.0f, altura / 2.0f);
     const int x = static_cast<int>(canto.x), y = static_cast<int>(canto.y);
     const int w = static_cast<int>(kLargura), h = static_cast<int>(altura);
@@ -122,23 +131,39 @@ void DrawGradeDoSemestreComponent::Draw(SDL_Renderer* renderer) {
         }
     }
 
-    // 3. A recarga de cada aprendizado (V6): esperando, a barra enche na cor do aluno ate ele agir
-    // de novo; agindo, ela fica acesa - cheia da cor dele - e o branco por cima esvazia com a vez.
+    // 3. Os aprendizados: os de cada aluno, com um risco entre os da dupla.
+    int antes = 0;
+    for (std::size_t quem = 0; quem < mCadernos.size(); ++quem) {
+        if (quem > 0) {
+            const int ry = y + static_cast<int>(ComecoDaAnotacao(0, 1, antes).y - kEntreLinhas / 2.0f);
+            Cor(renderer, kBorda);
+            SDL_RenderDrawLine(renderer, x + static_cast<int>(kMargem), ry, x + w - static_cast<int>(kMargem), ry);
+        }
+        DesenharAsRecargas(renderer, canto, quem, antes);
+        antes += Linhas(mCadernos[quem].quantos);
+    }
+}
+
+/// A recarga de cada aprendizado do aluno 'quem' (V6): esperando, a barra enche na cor dele ate o poder
+/// agir de novo; agindo, ela fica acesa - cheia da cor dele - e o branco por cima esvazia com a vez.
+void DrawGradeDoSemestreComponent::DesenharAsRecargas(SDL_Renderer* renderer, const Vector2 canto,
+                                                      const std::size_t quem, const int antes) const {
+    const Caderno& caderno = mCadernos[quem];
     const int bw = static_cast<int>(kLarguraDaRecarga), bh = static_cast<int>(kAlturaDaRecarga);
-    for (int k = 0; k < mAprendizados; ++k) {
-        const Vector2 o = canto + ComecoDaAnotacao(k, mAprendizados);
+    for (int k = 0; k < caderno.quantos; ++k) {
+        const Vector2 o = canto + ComecoDaAnotacao(k, caderno.quantos, antes);
         const int bx = static_cast<int>(o.x), by = static_cast<int>(o.y) - bh / 2;
-        const Aprendizados::Recarga r =
-            static_cast<size_t>(k) < mRecargas.size() ? mRecargas[static_cast<size_t>(k)] : Aprendizados::Recarga{};
+        const auto qual = static_cast<size_t>(k);
+        const Aprendizados::Recarga r = qual < caderno.recargas.size() ? caderno.recargas[qual] : Aprendizados::Recarga{};
         const int cheia = static_cast<int>(std::lround(std::clamp(r.cheia, 0.0f, 1.0f) * static_cast<float>(bw - 2)));
         if (r.agindo) {
-            CaixaLisa(renderer, bx, by, bw, bh, 1, CorDoAluno(255));
+            CaixaLisa(renderer, bx, by, bw, bh, 1, CorDoAluno(quem, 255));
             if (cheia > 0) CaixaLisa(renderer, bx + 1, by + 1, cheia, bh - 2, 0, SDL_Color{255, 255, 255, 235});
             continue;
         }
-        Cor(renderer, CorDoAluno(110));
+        Cor(renderer, CorDoAluno(quem, 110));
         const SDL_Rect contorno{bx, by, bw, bh};
         SDL_RenderDrawRect(renderer, &contorno);
-        if (cheia > 0) CaixaLisa(renderer, bx + 1, by + 1, cheia, bh - 2, 0, CorDoAluno(210));
+        if (cheia > 0) CaixaLisa(renderer, bx + 1, by + 1, cheia, bh - 2, 0, CorDoAluno(quem, 210));
     }
 }

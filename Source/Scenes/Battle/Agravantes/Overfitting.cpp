@@ -1,11 +1,13 @@
 //
 // O overfitting (INF 425, o Daniel) como agravante: o professor decora o caminho que o aluno acabou de
 // fazer - os ultimos 3 s, sem o ultimo segundo - e, de tempos em tempos, manda tiros lentos da parede mais
-// perto de cada ponto dele, mirando ali. Quem repete o caminho encontra os tiros.
+// perto de cada ponto dele, mirando ali. Quem repete o caminho encontra os tiros. Na dupla, ele decora o
+// caminho de cada um, e mira num de cada vez.
 //
 
 #include "AgravanteEmCampo.h"
 
+#include <utility>
 #include <vector>
 
 #include "../Battle.h"
@@ -24,15 +26,19 @@ namespace {
 
     class OverfittingEmCampo final : public Agravante {
     public:
-        explicit OverfittingEmCampo(const int nivel) : mNivel(Nivel(nivel)) {}
+        OverfittingEmCampo(const int nivel, std::vector<Player*> alunos)
+            : mNivel(Nivel(nivel)), mAlunos(std::move(alunos)), mCaminhos(mAlunos.size()) {}
 
         void Atualizar(PoderesDoAluno::Campo& campo, const float deltaTime) override {
             const float t = campo.Relogio();
-            mCaminho.Guardar(t, campo.Centro());
+            for (std::size_t k = 0; k < mAlunos.size(); ++k) {
+                mCaminhos[k].Guardar(t, PoderesDoAluno::CentroDoAluno(*mAlunos[k]));
+            }
             if (mMarcada >= 0.0f) mMarcada += deltaTime;
             if (t - mUltimo < O::Periodo(mNivel)) return;
-            const std::vector<Vector2> pontos = mCaminho.Escolher(t, O::Tiros(mNivel));
+            const std::vector<Vector2> pontos = mCaminhos[AlunoDaVez(mAlunos, mVez)].Escolher(t, O::Tiros(mNivel));
             if (pontos.empty()) return;
+            ++mVez;
             mUltimo = t;
             mDecorados = pontos;
             mMarcada = 0.0f;
@@ -59,7 +65,10 @@ namespace {
 
     private:
         int mNivel;
-        O::Caminho mCaminho;
+        std::vector<Player*> mAlunos;
+        /// Um por aluno.
+        std::vector<O::Caminho> mCaminhos;
+        int mVez = 0;
         float mUltimo = 0.0f;
         int mContagem = 0;
         std::vector<Vector2> mDecorados;
@@ -67,5 +76,7 @@ namespace {
     };
 }
 
-    std::unique_ptr<Agravante> CriarOverfitting(const int nivel) { return std::make_unique<OverfittingEmCampo>(nivel); }
+    std::unique_ptr<Agravante> CriarOverfitting(const int nivel, std::vector<Player*> alunos) {
+        return std::make_unique<OverfittingEmCampo>(nivel, std::move(alunos));
+    }
 }

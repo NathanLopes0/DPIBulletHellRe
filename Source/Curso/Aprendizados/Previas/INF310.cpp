@@ -90,7 +90,7 @@ namespace Aprendizados {
                 q.pontos.push_back({Marca::Apagado, 0.3f, kY});
                 q.rotulos.push_back({"migrate", 0.5f, kY - 0.07f});
             } else {
-                q.rotulos.push_back({"nó 0: 5", 0.2f, 0.9f});
+                q.rotulos.push_back({"nó 0: 5", 0.17f, 0.9f});
                 q.rotulos.push_back({"nó 1: 1", 0.8f, 0.9f});
             }
             q.pontos.push_back({Marca::Aluno, x, kY});

@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -44,6 +45,11 @@ namespace QuadroDoSemestre {
     /// A linha das conexoes que o caderno fecha, com as duas pecas de cada (Aprendizados::Conexoes):
     /// "Conexão: desvio 301 (301 + guardrails)."; vazia sem nenhuma.
     std::string Conexoes(const Aprendizados::Caderno& caderno);
+    /// As duas linhas do aluno 'quem' nas telas do semestre. Sozinho, as de cima. Em dupla cada um tem
+    /// metade da tela: a do caderno diz de quem ele e, "J2: overclock, árvore de busca.", e a das conexoes
+    /// so da os nomes, "Conexão: desvio 301.".
+    std::string Caderno(const Semestre::Andamento& a, std::size_t quem);
+    std::string Conexoes(const Semestre::Andamento& a, std::size_t quem);
 
     // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
 

@@ -46,7 +46,7 @@ namespace {
     class Swap final : public Poder {
     public:
         explicit Swap(Campo& campo) : mContador(campo.Texto(17, 30)), mVistos(Raspao::kMemoria) {
-            mContador->SetColor(ParaVector3(Campo::Cor()));
+            mContador->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -76,15 +76,15 @@ namespace {
             for (const Risco& r : mRiscos) {
                 const float u = r.idade / kRisco;
                 const Vector2 ponta = r.de + (disco - r.de) * u;
-                Grossa(l, ponta, ponta + (disco - ponta) * 0.35f, kGrossura, ComAlfa(Campo::Cor(), 1.0f - u * u));
+                Grossa(l, ponta, ponta + (disco - ponta) * 0.35f, kGrossura, ComAlfa(campo.Cor(), 1.0f - u * u));
             }
             const bool visivel = mDisco.Quantos() > 0 || mAcende > 0.0f || !mRiscos.empty();
             mContador->SetIsVisible(visivel);
             if (!visivel) return;
             // O disco: o cilindro de lado, aceso com gente dentro.
-            const SDL_Color cor = Campo::Cor(mDisco.Quantos() > 0 || mAcende > 0.0f ? 230 : 110);
+            const SDL_Color cor = campo.Cor(mDisco.Quantos() > 0 || mAcende > 0.0f ? 230 : 110);
             const Vector2 meio(kDiscoX, kDiscoY);
-            if (!mRiscos.empty() || mAcende > 0.0f) l.Clarear(disco, 2.2f * kDiscoX, Campo::Cor(150));
+            if (!mRiscos.empty() || mAcende > 0.0f) l.Clarear(disco, 2.2f * kDiscoX, campo.Cor(150));
             l.Preencher(disco - meio, disco + meio, ComAlfa(cor, 0.2f));
             Retangulo(l, disco - meio, disco + meio, cor);
             // A tampa.

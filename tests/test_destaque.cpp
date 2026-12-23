@@ -130,3 +130,38 @@ TEST_CASE("Destaque: o reflexo atravessa a faixa, some, e volta na hora dele") {
     CHECK(Destaque::Reflexo(Destaque::kDuracaoDoReflexo + 0.01f) < 0.0f);
     CHECK(Destaque::Reflexo(Destaque::kEntreReflexos + 0.001f) == doctest::Approx(0.0f).epsilon(0.01));
 }
+
+TEST_CASE("Destaque: em meia tela so a carta do cursor fica inteira, e a fila cabe e nao muda de largura") {
+    constexpr float kCarta = 300.0f;
+    constexpr float kMetade = 600.0f;
+    const auto beirada = [](const Destaque::NaFila& c, const float lado) { return c.x + lado * kCarta * c.escala / 2.0f; };
+
+    for (std::size_t cursor = 0; cursor < 3; ++cursor) {
+        std::vector<float> focos(3, 0.0f);
+        focos[cursor] = 1.0f;
+        const auto fila = Destaque::Fila(focos, kCarta);
+        REQUIRE(fila.size() == 3);
+        for (std::size_t k = 0; k < 3; ++k) {
+            CHECK(fila[k].escala == doctest::Approx(k == cursor ? 1.0f : Destaque::kEncolhida));
+        }
+        // Centrada, com folga para o brilho dos dois lados.
+        CHECK(beirada(fila.front(), -1.0f) == doctest::Approx(-beirada(fila.back(), 1.0f)));
+        CHECK(beirada(fila.back(), 1.0f) < kMetade / 2.0f - Destaque::kCresce);
+    }
+
+    // O cursor passando da primeira para a segunda: ninguem encosta em ninguem, e as pontas nao saem do lugar.
+    const float ponta = beirada(Destaque::Fila({1.0f, 0.0f, 0.0f}, kCarta).back(), 1.0f);
+    float deLa = 1.0f, paraCa = 0.0f;
+    while (paraCa < 1.0f) {
+        deLa = Destaque::Andar(deLa, false, 0.016f);
+        paraCa = Destaque::Andar(paraCa, true, 0.016f);
+        const auto fila = Destaque::Fila({deLa, paraCa, 0.0f}, kCarta);
+        for (std::size_t k = 1; k < 3; ++k) {
+            CHECK(beirada(fila[k], -1.0f) - beirada(fila[k - 1], 1.0f) == doctest::Approx(Destaque::kVaoDaFila));
+        }
+        CHECK(beirada(fila.back(), 1.0f) == doctest::Approx(ponta));
+    }
+
+    CHECK(Destaque::Fila({}, kCarta).empty());
+    CHECK(Destaque::Fila({1.0f}, kCarta).front().x == doctest::Approx(0.0f));   // uma so fica no meio
+}

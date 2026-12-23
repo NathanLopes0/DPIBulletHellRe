@@ -67,6 +67,15 @@ namespace Simulacao {
         return NoCicloDoFoco(quadro, passo, focoSegurado, focoSolto);
     }
 
+    std::string Configuracao::CadernoDe(const std::size_t quem) const {
+        std::string resto = aprendizados;
+        for (std::size_t k = 0;; ++k) {
+            const std::size_t corte = resto.find(';');
+            if (k == quem || corte == std::string::npos) return resto.substr(0, corte);
+            resto = resto.substr(corte + 1);
+        }
+    }
+
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
         std::vector<int> quadros;
         size_t i = 0;

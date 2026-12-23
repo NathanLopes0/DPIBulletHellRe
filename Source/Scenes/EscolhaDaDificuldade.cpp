@@ -91,7 +91,8 @@ void EscolhaDaDificuldade::Load() {
         CriarCartaoDoNivel(k, meio + (k == 0 ? -kEntreCartoes : kEntreCartoes), yDosCartoes);
     }
 
-    // O Modo Semestre, para quem ja passou numa secreta e joga sozinho (requisitos-semestre.md, D1).
+    // O Modo Semestre, para quem ja passou numa secreta; em dupla, um dos dois (requisitos-semestre.md,
+    // D1 e S11).
     if (mGame->SemestreLiberado()) {
         auto veu = std::make_unique<Actor>(this);
         veu->SetPosition(Vector2(meio, altura / 2.0f));

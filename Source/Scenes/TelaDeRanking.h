@@ -21,7 +21,7 @@ class Font;
 class Actor;
 
 /// As maiores notas, uma materia por vez, em quatro listas: Normal, Dificil, Normal em dupla e
-/// Dificil em dupla (Ranking::kListas).
+/// Dificil em dupla (Ranking::kListas). Os melhores semestres sao duas: sozinho e em dupla.
 class TelaDeRanking : public Scene {
 public:
     explicit TelaDeRanking(Game* game);
@@ -37,16 +37,23 @@ private:
 
     /// Reescreve as linhas a partir da materia selecionada e da lista.
     void Redesenhar();
-    /// O ranking de semestres (Ranking::DeSemestres; S9): uma lista so, sem abas.
+    /// O ranking de semestres (Ranking::DeSemestres e DuplasNosSemestres; S9, S11).
     void RedesenharSemestres();
+    /// A aba aberta acende.
+    void AcenderAAba();
 
     /// A personagem do aluno 'matricula' em 'onde' - de capelo, se ele se formou. Quem nao tem ficha
     /// (o visitante) nao tem avatar.
     void Avatar(const std::string& matricula, const Vector2& onde);
 
-    /// A lista em exibicao (Ranking::kListas).
+    /// A lista em exibicao (Ranking::kListas); a dos semestres so diz se e a de dupla.
     [[nodiscard]] const Ranking::Lista& ListaAtual() const { return Ranking::kListas[mLista]; }
-    [[nodiscard]] bool EmDupla() const { return ListaAtual().modo == Progresso::Modo::Dupla; }
+    [[nodiscard]] bool EmDupla() const {
+        return mPedido.semestre ? mLista == kSemestresEmDupla : ListaAtual().modo == Progresso::Modo::Dupla;
+    }
+    /// As duas listas de semestres: a de solo e a 0.
+    static constexpr int kSemestresEmDupla = 1;
+    static constexpr int kListasDeSemestres = 2;
 
     std::unique_ptr<Font> mFonte;
 
@@ -62,10 +69,10 @@ private:
     /// O que mostrar e para onde voltar, posto por quem pediu a tela.
     Game::PedidoDeRanking mPedido{};
 
-    /// Qual das quatro listas esta aberta: o indice em Ranking::kListas.
+    /// Qual das listas esta aberta: o indice em Ranking::kListas, ou o da lista de semestres.
     int mLista = 0;
 
-    /// As quatro abas, na ordem de kListas: a moldura e o nome de cada uma.
+    /// As abas, na ordem das listas: a moldura e o nome de cada uma.
     std::vector<class DrawCaixaComponent*> mAbas;
     std::vector<class DrawTextComponent*> mNomesDasAbas;
 

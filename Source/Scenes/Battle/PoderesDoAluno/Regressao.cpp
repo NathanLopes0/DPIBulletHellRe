@@ -77,7 +77,7 @@ namespace {
             const float u = 1.0f - std::min(1.0f, mMostra / kVidaDaReta);
             const float alfa = 1.0f - u * u;
             // Os pontos dos ultimos lugares do professor.
-            for (const auto& [t, p] : mDesenhados) Disco(l, p, kPonto, ComAlfa(Campo::Cor(), 0.7f * alfa));
+            for (const auto& [t, p] : mDesenhados) Disco(l, p, kPonto, ComAlfa(campo.Cor(), 0.7f * alfa));
             // A reta tracejada, do primeiro ponto ate alem do previsto.
             if (!mDesenhados.empty()) {
                 const Vector2 de = mDesenhados.front().second;
@@ -86,11 +86,11 @@ namespace {
                 if (comprimento > 1.0f) {
                     rumo.Normalize();
                     Tracejado(l, de, mPrevisto + rumo * kAlem, kTraco, u * kVidaDaReta * kAnda, kGrossura,
-                              ComAlfa(Campo::Cor(), 0.75f * alfa));
+                              ComAlfa(campo.Cor(), 0.75f * alfa));
                 }
             }
             // O x do previsto, onde a Duvida mira.
-            l.Clarear(mPrevisto, kLuz, ComAlfa(Campo::Cor(), 0.6f * alfa));
+            l.Clarear(mPrevisto, kLuz, ComAlfa(campo.Cor(), 0.6f * alfa));
             Xis(l, mPrevisto, kXis, ComAlfa(kBranco, alfa));
         }
 

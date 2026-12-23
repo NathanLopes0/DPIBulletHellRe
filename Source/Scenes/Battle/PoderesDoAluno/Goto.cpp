@@ -48,7 +48,7 @@ namespace {
             mL1->SetText("L1:");
             mL2->SetText("L2:");
             mArmado->SetText(":");
-            for (DrawTextComponent* t : {mL1, mL2, mArmado}) t->SetColor(ParaVector3(Campo::Cor()));
+            for (DrawTextComponent* t : {mL1, mL2, mArmado}) t->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -80,7 +80,7 @@ namespace {
             mSalto = Salto{c, *destino, 0.0f};
             mUltimo = t;
             Agiu();
-            mCarimbo.Bater("goto L2;", *destino + Vector2(0.0f, -56.0f), Campo::Cor());
+            mCarimbo.Bater("goto L2;", *destino + Vector2(0.0f, -56.0f), campo.Cor());
             campo.Tocar("toque.wav", 35);
         }
 
@@ -102,14 +102,14 @@ namespace {
             const float comprimento = rumo.Length();
             if (comprimento < 1.0f) return;
             rumo.Normalize();
-            const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
+            const SDL_Color cor = ComAlfa(campo.Cor(), alfa);
             Tracejado(l, mSalto->de, mSalto->ate - rumo * kPonta, kTraco, mSalto->idade * kAnda, kGrossura, cor);
             PontaDeSeta(l, mSalto->ate, rumo, kPonta, cor);
             const float u = 2.0f * mSalto->idade / kVidaDoSalto;
-            Clarao(l, mSalto->de, kSaida, u, Campo::Cor());
+            Clarao(l, mSalto->de, kSaida, u, campo.Cor());
             Clarao(l, mSalto->ate, kChegada, u, kBranco);
             // O contorno de onde estava.
-            Contorno(l, mSalto->de, ComAlfa(Campo::Cor(), 0.5f * alfa));
+            Contorno(l, mSalto->de, ComAlfa(campo.Cor(), 0.5f * alfa));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

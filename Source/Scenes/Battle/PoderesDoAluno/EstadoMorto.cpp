@@ -32,7 +32,7 @@ namespace {
     public:
         explicit EstadoMorto(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(14, 80)) {
             mRotulo->SetText("morto");
-            mRotulo->SetColor(ParaVector3(Campo::Cor()));
+            mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -46,7 +46,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 mComecando = true;
-                mCarimbo.Bater("estado morto", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+                mCarimbo.Bater("estado morto", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
             }
             if (!kRitmo.Agindo(t)) mIdades.clear();
         }
@@ -75,7 +75,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Barrado& b : mBarrados) {
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - b.idade / kVidaDoX);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - b.idade / kVidaDoX);
                 l.Acrescentar(b.onde + Vector2(-6.0f, -6.0f), b.onde + Vector2(6.0f, 6.0f), cor);
                 l.Acrescentar(b.onde + Vector2(-6.0f, 6.0f), b.onde + Vector2(6.0f, -6.0f), cor);
             }
@@ -86,7 +86,7 @@ namespace {
             const auto* colisor = professor->GetComponent<CircleColliderComponent>();
             const Vector2 centro = colisor ? colisor->GetCenter() : professor->GetPosition();
             const float raio = (colisor ? colisor->GetRadius() : 40.0f) + 10.0f;
-            const SDL_Color cor = Campo::Cor(220);
+            const SDL_Color cor = campo.Cor(220);
             Circulo(l, centro, raio, cor, 28);
             const Vector2 volta = centro + Vector2(0.0f, -raio - kVolta + 3.0f);
             Circulo(l, volta, kVolta, cor, 12);

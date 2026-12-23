@@ -35,7 +35,7 @@ namespace {
     public:
         explicit Sprint(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(16, 80)) {
             mRotulo->SetText("sprint");
-            mRotulo->SetColor(ParaVector3(Campo::Cor()));
+            mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -49,7 +49,7 @@ namespace {
             const bool naVez = S::kRitmo.Agindo(t);
             if (mCorrendo && !naVez) {
                 mCorrendo = false;
-                mCarimbo.Bater("entregue", campo.Centro() + Vector2(0.0f, -kAcima - 18.0f), Campo::Cor());
+                mCarimbo.Bater("entregue", campo.Centro() + Vector2(0.0f, -kAcima - 18.0f), campo.Cor());
             }
             // Na vez, a sprint comeca quando nenhum outro impulso vale.
             if (naVez && !mCorrendo && !mComecou && !campo.aluno.Impulsionado()) {
@@ -78,10 +78,10 @@ namespace {
             // O burndown: a barra descendo ate o fim da sprint.
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 canto = c + Vector2(-kBarra / 2.0f, -kMeiaBarra);
-            Retangulo(l, canto, c + Vector2(kBarra / 2.0f, kMeiaBarra), Campo::Cor(150));
-            l.Preencher(canto, canto + Vector2(kBarra * resta, 2.0f * kMeiaBarra), Campo::Cor(210));
+            Retangulo(l, canto, c + Vector2(kBarra / 2.0f, kMeiaBarra), campo.Cor(150));
+            l.Preencher(canto, canto + Vector2(kBarra * resta, 2.0f * kMeiaBarra), campo.Cor(210));
             // Quem corre brilha.
-            l.Clarear(campo.Centro(), 44.0f, Campo::Cor(110));
+            l.Clarear(campo.Centro(), 44.0f, campo.Cor(110));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

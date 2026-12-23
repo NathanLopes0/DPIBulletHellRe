@@ -23,6 +23,32 @@ namespace {
         const Materias::Materia* m = materias.Por(a.Provas()[static_cast<size_t>(prova)].materia);
         return m ? m->nomeCompleto : "";
     }
+
+    /// "overclock, árvore de busca, compilação (combo)", na ordem do caderno.
+    std::string Itens(const Aprendizados::Caderno& caderno) {
+        std::string itens;
+        for (const Aprendizados::Id id : caderno.Itens()) {
+            if (!itens.empty()) itens += ", ";
+            itens += Aprendizados::Da(id).nome;
+            // O combo veio junto com a terceira da classe, sem carta (S12).
+            if (Aprendizados::Combos::E(id)) itens += " (combo)";
+        }
+        return itens;
+    }
+
+    /// As conexoes do caderno, com as pecas de cada uma ou so com o nome.
+    std::string LinhaDasConexoes(const Aprendizados::Caderno& caderno, const bool comAsPecas) {
+        const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Ativas(caderno);
+        if (conexoes.empty()) return "";
+        std::string linha = conexoes.size() == 1 ? "Conexão: " : "Conexões: ";
+        for (size_t k = 0; k < conexoes.size(); ++k) {
+            const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes[k]);
+            if (k > 0) linha += ", ";
+            linha += d.nome;
+            if (comAsPecas) linha += " (" + Aprendizados::Da(d.a).nome + " + " + Aprendizados::Da(d.b).nome + ")";
+        }
+        return linha + ".";
+    }
 }
 
 std::vector<Celula> Grade(const Semestre::Andamento& a, const Materias::Lista& materias) {
@@ -46,28 +72,19 @@ std::vector<Anotacao> Anotacoes(const Aprendizados::Caderno& caderno) {
 
 std::string Caderno(const Aprendizados::Caderno& caderno) {
     if (caderno.Vazio()) return "Cada prova aprovada vale um aprendizado.";
-    std::string linha = "Aprendizados: ";
-    bool primeiro = true;
-    for (const Aprendizados::Id id : caderno.Itens()) {
-        if (!primeiro) linha += ", ";
-        primeiro = false;
-        linha += Aprendizados::Da(id).nome;
-        // O combo veio junto com a terceira da classe, sem carta (S12).
-        if (Aprendizados::Combos::E(id)) linha += " (combo)";
-    }
-    return linha + ".";
+    return "Aprendizados: " + Itens(caderno) + ".";
 }
 
-std::string Conexoes(const Aprendizados::Caderno& caderno) {
-    const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Ativas(caderno);
-    if (conexoes.empty()) return "";
-    std::string linha = conexoes.size() == 1 ? "Conexão: " : "Conexões: ";
-    for (size_t k = 0; k < conexoes.size(); ++k) {
-        const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes[k]);
-        if (k > 0) linha += ", ";
-        linha += d.nome + " (" + Aprendizados::Da(d.a).nome + " + " + Aprendizados::Da(d.b).nome + ")";
-    }
-    return linha + ".";
+std::string Conexoes(const Aprendizados::Caderno& caderno) { return LinhaDasConexoes(caderno, true); }
+
+std::string Caderno(const Semestre::Andamento& a, const std::size_t quem) {
+    const Aprendizados::Caderno& dele = a.Caderno(quem);
+    if (a.Alunos() == 1) return Caderno(dele);
+    return "J" + std::to_string(quem + 1) + ": " + (dele.Vazio() ? "nenhum aprendizado ainda" : Itens(dele)) + ".";
+}
+
+std::string Conexoes(const Semestre::Andamento& a, const std::size_t quem) {
+    return LinhaDasConexoes(a.Caderno(quem), a.Alunos() == 1);
 }
 
 std::string Aprovacoes(const int n) {

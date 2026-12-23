@@ -47,7 +47,7 @@ namespace {
             if (MeiaVolta(mAntes, direcao) && t - mDesde >= kEntre && !aluno.Impulsionado()) {
                 aluno.Impulsionar(kImpulso, kFator);
                 mDesde = t;
-                mCarimbo.Bater("transition", campo.Centro() + Vector2(0.0f, -56.0f), Campo::Cor());
+                mCarimbo.Bater("transition", campo.Centro() + Vector2(0.0f, -56.0f), campo.Cor());
                 Agiu();
             }
             mAntes = direcao;
@@ -59,10 +59,10 @@ namespace {
             // A curva do ease-out - cubic-bezier(0, 0, 0.58, 1) -, desenhada ate onde o impulso esta.
             DrawLinhasComponent& l = campo.Linhas();
             const float alfa = std::min(1.0f, (kImpulso + kFica - idade) / kFica);
-            const SDL_Color cor = ComAlfa(Campo::Cor(), alfa);
+            const SDL_Color cor = ComAlfa(campo.Cor(), alfa);
             const Vector2 base = campo.Centro() + kCurva;
-            l.Acrescentar(base, base + Vector2(kCurvaLargura, 0.0f), ComAlfa(Campo::Cor(130), alfa));
-            l.Acrescentar(base, base + Vector2(0.0f, -kCurvaAltura), ComAlfa(Campo::Cor(130), alfa));
+            l.Acrescentar(base, base + Vector2(kCurvaLargura, 0.0f), ComAlfa(campo.Cor(130), alfa));
+            l.Acrescentar(base, base + Vector2(0.0f, -kCurvaAltura), ComAlfa(campo.Cor(130), alfa));
             constexpr int kPassos = 12;
             Vector2 antes = base;
             for (int k = 1; k <= kPassos; ++k) {

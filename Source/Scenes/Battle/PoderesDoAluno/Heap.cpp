@@ -91,7 +91,7 @@ namespace {
             // A arvore: cada no ligado ao pai, a raiz - a proxima a sair - em branco.
             for (std::size_t k = 0; k < heap.size(); ++k) {
                 const Vector2 m = centros[heap[k]];
-                const SDL_Color cor = k == 0 ? kBranco : Campo::Cor(220);
+                const SDL_Color cor = k == 0 ? kBranco : campo.Cor(220);
                 Circulo(l, m, kRaioDoNo, cor, 14);
                 if (k == 0) l.Clarear(m, 2.0f * kRaioDoNo, ComAlfa(kBranco, 0.5f));
                 const int pai = Pai(static_cast<int>(k));
@@ -100,7 +100,7 @@ namespace {
                 Vector2 d = m - p;
                 if (d.LengthSq() <= 4.0f * kRaioDoNo * kRaioDoNo) continue;
                 d.Normalize();
-                Grossa(l, p + d * kRaioDoNo, m - d * kRaioDoNo, kGrossura, ComAlfa(Campo::Cor(), 0.75f));
+                Grossa(l, p + d * kRaioDoNo, m - d * kRaioDoNo, kGrossura, ComAlfa(campo.Cor(), 0.75f));
             }
         }
 

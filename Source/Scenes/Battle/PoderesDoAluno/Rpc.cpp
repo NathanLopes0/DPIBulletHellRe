@@ -77,8 +77,8 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Rede& r : mRedes) {
                 const float u = r.idade / kRede;
-                Tracejado(l, r.de, r.ate, kTraco, r.idade * kAnda, kGrossura, ComAlfa(Campo::Cor(), 1.0f - u * u));
-                Clarao(l, r.de, kSaida, u, Campo::Cor());
+                Tracejado(l, r.de, r.ate, kTraco, r.idade * kAnda, kGrossura, ComAlfa(campo.Cor(), 1.0f - u * u));
+                Clarao(l, r.de, kSaida, u, campo.Cor());
                 Clarao(l, r.ate, kChegada, u, kBranco);
             }
         }
@@ -119,8 +119,8 @@ namespace {
             }
             campo.Soltar(tiro.Id());
             mRedes.push_back({de, *onde, 0.0f});
-            mSai.Bater("rpc()", de + Vector2(0.0f, -22.0f), Campo::Cor());
-            mChega.Bater("200 OK", *onde + Vector2(0.0f, 24.0f), Campo::Cor());
+            mSai.Bater("rpc()", de + Vector2(0.0f, -22.0f), campo.Cor());
+            mChega.Bater("200 OK", *onde + Vector2(0.0f, 24.0f), campo.Cor());
             campo.Tocar("toque.wav", 30);
             return true;
         }

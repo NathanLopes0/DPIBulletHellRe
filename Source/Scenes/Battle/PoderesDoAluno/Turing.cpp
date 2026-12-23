@@ -32,7 +32,7 @@ namespace {
     class Turing final : public Poder {
     public:
         explicit Turing(Campo& campo) : mRotulo(campo.Texto(12, 40)) {
-            mRotulo->SetColor(ParaVector3(Campo::Cor()));
+            mRotulo->SetColor(ParaVector3(campo.Cor()));
             mPiscas.fill(-1.0f);
         }
 
@@ -58,7 +58,7 @@ namespace {
             for (int k = 0; k < kCasas; ++k) {
                 const float x = x0 + static_cast<float>(k) * kCasa;
                 const bool pisca = mPiscas[static_cast<size_t>(k)] >= 0.0f;
-                const SDL_Color cor = pisca ? kBranco : (k == cabeca ? Campo::Cor(235) : Campo::Cor(120));
+                const SDL_Color cor = pisca ? kBranco : (k == cabeca ? campo.Cor(235) : campo.Cor(120));
                 Retangulo(l, Vector2(x, meio.y - kCasa / 2.0f), Vector2(x + kCasa, meio.y + kCasa / 2.0f), cor);
                 // O digito em traco, como em letra de codigo: o 1 e a haste com o bico; o 0, uma caixa
                 // estreita.
@@ -73,7 +73,7 @@ namespace {
             // A cabeca: um triangulo em cima da casa lida, apontando para ela; o estado, no fim da fita.
             const float xc = x0 + (static_cast<float>(cabeca) + 0.5f) * kCasa;
             const float yb = meio.y - kCasa / 2.0f - 1.5f;
-            const SDL_Color cc = Campo::Cor(240);
+            const SDL_Color cc = campo.Cor(240);
             l.Acrescentar(Vector2(xc, yb), Vector2(xc - kCabeca / 2.0f, yb - kCabeca), cc);
             l.Acrescentar(Vector2(xc - kCabeca / 2.0f, yb - kCabeca), Vector2(xc + kCabeca / 2.0f, yb - kCabeca), cc);
             l.Acrescentar(Vector2(xc + kCabeca / 2.0f, yb - kCabeca), Vector2(xc, yb), cc);

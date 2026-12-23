@@ -127,6 +127,20 @@ TEST_CASE("Simulacao: --etapa le a prova do semestre, de 1 em diante") {
     }
 }
 
+TEST_CASE("Simulacao: na dupla, os --aprendizados de cada aluno sao separados por ponto e virgula") {
+    const Configuracao dois = Ler({"--semestre", "--jogadores", "2", "--aprendizados", "hlt,limit;overclock"});
+    CHECK(dois.CadernoDe(0) == "hlt,limit");
+    CHECK(dois.CadernoDe(1) == "overclock");
+    // Uma parte so vale para os dois, e uma vazia e um caderno vazio.
+    const Configuracao um = Ler({"--semestre", "--jogadores", "2", "--aprendizados", "piloto"});
+    CHECK(um.CadernoDe(0) == "piloto");
+    CHECK(um.CadernoDe(1) == "piloto");
+    const Configuracao soODois = Ler({"--semestre", "--jogadores", "2", "--aprendizados", ";hlt"});
+    CHECK(soODois.CadernoDe(0).empty());
+    CHECK(soODois.CadernoDe(1) == "hlt");
+    CHECK(Ler({"--semestre"}).CadernoDe(1).empty());
+}
+
 TEST_CASE("Simulacao: o ciclo do foco segura, solta e recomeca") {
     // Um quarto de segundo por quadro: 1 s segurado sao os quadros 0 a 3, e 0,5 s solto, o 4 e o 5.
     CHECK(NoCicloDoFoco(0, 0.25f, 1.0f, 0.5f));

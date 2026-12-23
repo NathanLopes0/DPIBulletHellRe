@@ -29,10 +29,13 @@ public:
 
     /// A largura de agora, de 0 (de lado) a 1.
     void SetLargura(const float largura) { mEstreita = largura; }
+    /// O tamanho da carta inteira na tela: 1, ou menos com ela encolhida.
+    void SetEscala(const float escala) { mEscala = escala; }
 
 private:
     Aprendizados::Tipo mTipo;
     int mLargura;
     int mAltura;
     float mEstreita = 0.0f;
+    float mEscala = 1.0f;
 };

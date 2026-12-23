@@ -41,6 +41,13 @@ namespace Aprendizados {
         /// Encher 'fracao' (0 a 1) da espera inteira: 't' adiantado, sem passar do comeco da proxima
         /// vez - cheia, ele age. Agindo, 't' mesmo.
         [[nodiscard]] float Adiantar(float t, float fracao) const;
+
+        // ---- A dupla (S11) ----
+
+        /// De onde parte o relogio do segundo aluno quando os dois tem este poder: meio periodo atras do
+        /// zero, para a vez de um cair no meio da espera do outro. Juntas, as duas valeriam por uma: o
+        /// clock parado duas vezes ao mesmo tempo.
+        [[nodiscard]] float ComecoDoSegundo() const { return -periodo / 2.0f; }
     };
 
     /// O relogio de um poder (S12): anda com o da luta valendo, e e nele que as alavancas dos combos
@@ -48,11 +55,18 @@ namespace Aprendizados {
     /// e aos pulos (Ritmo::Pular e Ritmo::Adiantar). Sem combo, ele e o relogio da luta.
     struct RelogioDoPoder {
         float t = 0.0f;
+        /// De onde ele partiu: do zero, ou de antes dele (Ritmo::ComecoDoSegundo).
+        float desde = 0.0f;
         /// Quantas vezes mais depressa ele anda fora da vez.
         float naEspera = 1.0f;
         /// Quantas vezes mais longa fica a vez: nela, ele anda 1/naVez do tempo da luta.
         float naVez = 1.0f;
         /// 'dt' s de luta valendo, com o poder agindo ou nao.
         void Andar(float dt, bool agindo);
+        /// Partir de 'quando' (s), no lugar do zero: antes da luta.
+        void Partir(float quando) { t = desde = quando; }
+        /// A barra 'dele' (Poder::Recarga), do poder de ritmo 'ritmo', para a grade: a primeira espera de
+        /// quem partiu antes do zero e mais longa, e a barra enche nela toda.
+        [[nodiscard]] Recarga NaGrade(Recarga dele, const Ritmo* ritmo) const;
     };
 }

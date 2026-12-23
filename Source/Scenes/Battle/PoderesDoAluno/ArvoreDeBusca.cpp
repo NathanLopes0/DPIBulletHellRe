@@ -68,7 +68,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Galho& g : mGalhos) {
                 const float vida = 1.0f - g.idade / kVidaDoGalho;
-                const SDL_Color linha = Campo::Cor(static_cast<Uint8>(200.0f * vida));
+                const SDL_Color linha = campo.Cor(static_cast<Uint8>(200.0f * vida));
                 const SDL_Color miolo = ComAlfa(kBranco, 0.9f * vida);
                 if ((g.ate - g.de).LengthSq() > 1.0f) l.Acrescentar(g.de, g.ate, linha);
                 // O no: um circulo pequeno com o '<' ou o '>' da comparacao (e o '=' de quem achou).
@@ -91,7 +91,7 @@ namespace {
                 if (!tiro || tiro->GetState() != ActorState::Active) continue;
                 const auto it = mBuscas.find(tiro->Id());
                 if (it == mBuscas.end() || !it->second.busca || it->second.passo >= kPassos) continue;
-                l.Acrescentar(it->second.ultimoNo, tiro->GetPosition(), Campo::Cor(200));
+                l.Acrescentar(it->second.ultimoNo, tiro->GetPosition(), campo.Cor(200));
             }
         }
 

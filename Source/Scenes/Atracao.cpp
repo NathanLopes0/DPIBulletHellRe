@@ -70,8 +70,10 @@ void Atracao::Load() {
         Cartaz melhores = CriarMelhores(fichas, dados, lista);
         if (!melhores.empty()) mCartazes.push_back(std::move(melhores));
     }
-    Cartaz semestres = CriarSemestres(fichas, dados);
-    if (!semestres.empty()) mCartazes.push_back(std::move(semestres));
+    for (const bool dupla : {false, true}) {
+        Cartaz semestres = CriarSemestres(fichas, dados, dupla);
+        if (!semestres.empty()) mCartazes.push_back(std::move(semestres));
+    }
     Cartaz mural = CriarMural(fichas, dados);
     if (!mural.empty()) mCartazes.push_back(std::move(mural));
 
@@ -167,15 +169,26 @@ Atracao::Cartaz Atracao::CriarMelhores(const std::vector<Exportacao::FichaDeAlun
 }
 
 Atracao::Cartaz Atracao::CriarSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas,
-                                        const std::vector<Ficha::Dados>& dados) {
-    const auto linhas = Ranking::DeSemestres(fichas, kQuantasLinhas);
+                                        const std::vector<Ficha::Dados>& dados, const bool dupla) {
+    struct Linha { int posicao; std::string um, dois; RecordeDoSemestre::Marca marca; };
+    std::vector<Linha> linhas;
+    if (dupla) {
+        for (const auto& l : Ranking::DuplasNosSemestres(fichas, kQuantasLinhas)) {
+            linhas.push_back({l.posicao, l.um, l.dois, l.marca});
+        }
+    } else {
+        for (const auto& l : Ranking::DeSemestres(fichas, kQuantasLinhas)) {
+            linhas.push_back({l.posicao, l.matricula, "", l.marca});
+        }
+    }
     if (linhas.empty()) return {};
 
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
     const auto altura = static_cast<float>(mGame->GetWindowHeight());
 
     Cartaz cartaz;
-    cartaz.push_back(Texto("MELHORES SEMESTRES", largura / 2.0f, altura * 0.14f, 44, 1000, Color::White));
+    cartaz.push_back(Texto(dupla ? "MELHORES SEMESTRES EM DUPLA" : "MELHORES SEMESTRES", largura / 2.0f, altura * 0.14f, 44,
+                           1000, Color::White));
     cartaz.push_back(Texto("as provas aprovadas no semestre e, no empate, o CR", largura / 2.0f, altura * 0.21f, 22,
                            1100, Color::LightBlue));
 
@@ -187,14 +200,22 @@ Atracao::Cartaz Atracao::CriarSemestres(const std::vector<Exportacao::FichaDeAlu
 
     for (size_t i = 0; i < linhas.size(); ++i) {
         const float y = altura * (kPrimeira + kEspaco * static_cast<float>(i));
-        const Ranking::LinhaDeSemestre& l = linhas[i];
-        cartaz.push_back(Texto(std::to_string(l.posicao) + ".", largura * 0.25f, y, 32, 90, Color::White));
-        Avatar(cartaz, dados, l.matricula, Vector2(largura * 0.315f, y), formatura);
-        cartaz.push_back(Texto(Matricula::ParaOutros(l.matricula), largura * 0.43f, y, 32, 240, Color::White));
+        const Linha& l = linhas[i];
+        // Em dupla cabem os dois nomes: as pontas da linha abrem para os lados.
+        cartaz.push_back(Texto(std::to_string(l.posicao) + ".", largura * (dupla ? 0.19f : 0.25f), y, 32, 90, Color::White));
+        if (dupla) {
+            Avatar(cartaz, dados, l.um, Vector2(largura * 0.24f, y), formatura);
+            Avatar(cartaz, dados, l.dois, Vector2(largura * 0.275f, y), formatura);
+            cartaz.push_back(Texto(Matricula::ParaOutros(l.um) + " + " + Matricula::ParaOutros(l.dois), largura * 0.44f, y,
+                                   30, 380, Color::White));
+        } else {
+            Avatar(cartaz, dados, l.um, Vector2(largura * 0.315f, y), formatura);
+            cartaz.push_back(Texto(Matricula::ParaOutros(l.um), largura * 0.43f, y, 32, 240, Color::White));
+        }
         cartaz.push_back(Texto(std::to_string(l.marca.aprovadas) + " de " + std::to_string(l.marca.provas),
-                               largura * 0.58f, y, 28, 160, Color::LightBlue));
+                               largura * (dupla ? 0.65f : 0.58f), y, 28, 160, Color::LightBlue));
         // O semestre concluido em dourado, como no ranking.
-        cartaz.push_back(Texto("CR " + ComDuasCasas(l.marca.cr), largura * 0.72f, y, 32, 220,
+        cartaz.push_back(Texto("CR " + ComDuasCasas(l.marca.cr), largura * (dupla ? 0.78f : 0.72f), y, 32, 220,
                                l.marca.concluido ? Color::Gold : Color::White));
     }
     return cartaz;

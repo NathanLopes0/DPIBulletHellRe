@@ -56,8 +56,7 @@ namespace Aprendizados {
                         Tracar(q, Marca::Apagado, kX, y, kX, y - 0.02f);
                     }
                 }
-                // A fonte da carta nao tem o lambda: na previa, o nome dele.
-                q.rotulos.push_back({t < kForca ? "thunk" : "!", kX + 0.08f, kThunkY});
+                q.rotulos.push_back({t < kForca ? "λ" : "!", kX + 0.08f, kThunkY});
                 if (t < kForca) q.pontos.push_back({Marca::Duvida, kX, kThunkY});
             }
             if (t >= kForca) {

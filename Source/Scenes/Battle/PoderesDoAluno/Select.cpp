@@ -40,7 +40,7 @@ namespace {
     public:
         explicit Select(Campo& campo) : mCabecalho(campo.Texto(16, 120)) {
             mCabecalho->SetText("SELECT");
-            mCabecalho->SetColor(ParaVector3(Campo::Cor()));
+            mCabecalho->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -75,7 +75,7 @@ namespace {
                 const float u = mIdade / kVidaDaColuna;
                 const float baixo = f.y + f.h;
                 const float topo = f.y + f.h * u;
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 0.9f - 0.4f * u);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 0.9f - 0.4f * u);
                 const float x0 = mX - kMeiaColuna;
                 const float x1 = mX + kMeiaColuna;
                 l.Acrescentar(Vector2(x0, topo), Vector2(x0, baixo), cor);
@@ -98,7 +98,7 @@ namespace {
             for (int k = 0; k < kCasas; ++k) {
                 const float y = c.y + altura / 2.0f - kCasa - static_cast<float>(k) * (kCasa + kVao);
                 const bool cheia = k < cheias;
-                const SDL_Color cor = cheia ? Campo::Cor(230) : Campo::Cor(90);
+                const SDL_Color cor = cheia ? campo.Cor(230) : campo.Cor(90);
                 Retangulo(l, Vector2(x, y), Vector2(x + kCasa, y + kCasa), cor);
                 if (cheia) l.Acrescentar(Vector2(x + 1.5f, y + kCasa / 2.0f), Vector2(x + kCasa - 1.5f, y + kCasa / 2.0f), cor);
             }

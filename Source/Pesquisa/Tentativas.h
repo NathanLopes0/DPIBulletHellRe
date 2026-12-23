@@ -63,6 +63,10 @@ namespace Tentativas {
         int explicacoes = 0;         ///< as vezes que ele explicou a materia ao colega de branco (D19, D20)
         int cortesDoFio = 0;         ///< as questoes que o fio desfez enquanto ele segurava o foco (D21)
         int duvidasDaTurma = 0;      ///< as Duvidas da turma dele que acertaram o professor (D21)
+
+        /// No Modo Semestre, o caderno dele ao comecar a prova, como o --aprendizados ("arvore,overclock"):
+        /// em dupla, cada um tem o seu.
+        std::string aprendizados;
     };
 
     struct Tentativa {
@@ -103,7 +107,6 @@ namespace Tentativas {
         // Desde o formato 7: o Modo Semestre (requisitos-semestre.md, S9 e D11).
         int etapa = 0;               ///< a prova do semestre (1 a 6); 0 numa prova do curso
         std::uint32_t semestre = 0;  ///< a semente do semestre; so com etapa
-        std::string aprendizados;    ///< o caderno ao comecar a prova, como o --aprendizados ("arvore,overclock")
         std::vector<Jogador> jogadores;
         std::vector<Fase> fases;
     };

@@ -94,6 +94,21 @@ namespace Ranking {
     /// Em que posicao esta uma matricula no ranking de semestres. Zero se ela nunca terminou um.
     int PosicaoNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& matricula);
 
+    /// O mesmo para as duplas, a parte: um semestre a dois nao se compara com um sozinho. As duas matriculas
+    /// na ordem de LinhaDeDupla; a dupla aparece uma vez, com o melhor semestre dela nas duas fichas, e quem
+    /// jogou com um visitante fica fora.
+    struct LinhaDeSemestreEmDupla {
+        int posicao = 0;
+        std::string um;
+        std::string dois;
+        RecordeDoSemestre::Marca marca;
+    };
+    std::vector<LinhaDeSemestreEmDupla> DuplasNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas,
+                                                           size_t quantas = 0);
+    /// A posicao de uma dupla. Zero se os dois nunca terminaram um semestre juntos.
+    int PosicaoDaDuplaNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& um,
+                                   const std::string& dois);
+
     // ---- As quatro listas ----
 
     /// Uma das quatro listas: o modo e o nivel em que as notas foram feitas. Quatro, e nao duas.

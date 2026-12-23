@@ -46,15 +46,19 @@ namespace PoderesDoAluno {
                                 static_cast<float>(desenho->GetSpriteHeight()));
     }
 
-    Vector2 Campo::Centro() const {
+    Vector2 CentroDoAluno(const Player& aluno) {
         const auto* c = aluno.GetComponent<CircleColliderComponent>();
         return c ? c->GetCenter() : aluno.GetPosition();
     }
 
-    SDL_Color Campo::Cor(const Uint8 alfa) {
-        const Hud::Rgb c = Hud::CorDoAluno(0);
+    Vector2 Campo::Centro() const { return CentroDoAluno(aluno); }
+
+    SDL_Color Campo::Cor(const Uint8 alfa) const {
+        const Hud::Rgb c = Hud::CorDoAluno(aluno.Quem());
         return SDL_Color{c.r, c.g, c.b, alfa};
     }
+
+    bool Campo::EmDupla() const { return batalha.Jogadores().size() >= 2; }
 
     DrawTextComponent* Campo::Texto(const int tamanho, const int largura) const {
         DrawTextComponent* t =

@@ -80,7 +80,7 @@ namespace Aprendizados {
                 if (u < 1.0f || perna < 3) {
                     NoCampo(q, Marca::Duvida, x, y);
                     Tracejado(q, Marca::Efeito, x, y, alvos[perna][0], alvos[perna][1], 0.015f);
-                    q.rotulos.push_back({"min", x + 0.07f, y});
+                    q.rotulos.push_back({"min", x + 0.09f, y});
                 }
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
@@ -113,7 +113,7 @@ namespace Aprendizados {
             }
             q.rotulos.push_back({"Φ = " + std::to_string(moedas), x - 0.07f, kY - 0.16f});
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kParado ? "parado, você junta crédito: Φ"
+            q.legenda = t < kParado ? "parado, você junta crédito"
                                     : "andando, cada moeda paga a corrida";
             return q;
         }

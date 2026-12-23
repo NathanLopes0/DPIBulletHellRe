@@ -42,7 +42,7 @@ namespace {
     public:
         explicit NaoEncontrado(Campo& campo) : mCarimbo(campo), m404(campo.Texto(22, 70)) {
             m404->SetText("404");
-            m404->SetColor(ParaVector3(Campo::Cor()));
+            m404->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
@@ -54,7 +54,7 @@ namespace {
             const int vezes = kRitmo.Vezes(Agora());
             if (vezes > mVezes) {
                 mVezes = vezes;
-                mCarimbo.Bater("Not Found", campo.Centro() + Vector2(0.0f, -70.0f), Campo::Cor());
+                mCarimbo.Bater("Not Found", campo.Centro() + Vector2(0.0f, -70.0f), campo.Cor());
             }
         }
 
@@ -85,7 +85,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Passou& p : mPassaram) {
                 const float u = p.idade / kVidaDaInterrogacao;
-                l.Clarear(p.onde, 26.0f, ComAlfa(Campo::Cor(), 0.5f * (1.0f - u)));
+                l.Clarear(p.onde, 26.0f, ComAlfa(campo.Cor(), 0.5f * (1.0f - u)));
                 Interrogacao(l, p.onde, ComAlfa(kBranco, 1.0f - u));
             }
             const bool fora = kRitmo.Agindo(Agora()) && mVezes > 0;
@@ -93,14 +93,14 @@ namespace {
             if (!fora) return;
             // O aluno so em contorno, no meio do lugar vazio, e o 404 em cima.
             const Vector2 c = campo.Centro();
-            Contorno(l, c, Campo::Cor(200));
-            l.Clarear(c, kVazio * 1.3f, Campo::Cor(70));
+            Contorno(l, c, campo.Cor(200));
+            l.Clarear(c, kVazio * 1.3f, campo.Cor(70));
             const float gira = kGira * Agora();
             for (int k = 0; k < kTracos; ++k) {
                 const float a0 = gira + Math::TwoPi * static_cast<float>(k) / static_cast<float>(kTracos);
                 const float a1 = a0 + 0.55f * Math::TwoPi / static_cast<float>(kTracos);
                 Grossa(l, c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kVazio,
-                       c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kVazio, 2.5f, Campo::Cor(210));
+                       c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kVazio, 2.5f, campo.Cor(210));
             }
             m404->GetOwner()->SetPosition(c + Vector2(0.0f, -kVazio - 16.0f));
         }

@@ -70,7 +70,7 @@ namespace {
             mCanto = Vector2(std::clamp(c.x - kLado / 2.0f, f.x, f.x + f.w - kLado),
                              std::clamp(c.y - kLado / 2.0f, f.y, f.y + f.h - kLado));
             mRainhas = Solucao(vezes - 1);
-            mCarimbo.Bater("n = 4", mCanto + Vector2(kLado / 2.0f, -16.0f), Campo::Cor());
+            mCarimbo.Bater("n = 4", mCanto + Vector2(kLado / 2.0f, -16.0f), campo.Cor());
         }
 
         /// Antes das colisoes, enquanto o tabuleiro esta aceso: os tiros na mira de alguma rainha se apagam.
@@ -90,7 +90,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Apagado& a : mApagados) {
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - a.idade / kVidaDoX);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - a.idade / kVidaDoX);
                 l.Acrescentar(a.onde + Vector2(-6.0f, -6.0f), a.onde + Vector2(6.0f, 6.0f), cor);
                 l.Acrescentar(a.onde + Vector2(-6.0f, 6.0f), a.onde + Vector2(6.0f, -6.0f), cor);
             }
@@ -98,14 +98,14 @@ namespace {
             if (!kRitmo.Agindo(t) || mVezes == 0) return;
             const float alfa = std::clamp(1.2f - (t - kRitmo.Comeco(mVezes - 1)) / kRitmo.duracao, 0.0f, 1.0f);
             // O tabuleiro pontilhado.
-            const SDL_Color grade = ComAlfa(Campo::Cor(120), alfa);
+            const SDL_Color grade = ComAlfa(campo.Cor(120), alfa);
             for (int k = 0; k <= kN; ++k) {
                 const float d = static_cast<float>(k) * kCasa;
                 Tracejado(l, mCanto + Vector2(d, 0.0f), mCanto + Vector2(d, kLado), grade);
                 Tracejado(l, mCanto + Vector2(0.0f, d), mCanto + Vector2(kLado, d), grade);
             }
             // As linhas acesas de cada rainha - a linha, a coluna e as duas diagonais -, ate a borda.
-            const SDL_Color mira = ComAlfa(Campo::Cor(200), alfa);
+            const SDL_Color mira = ComAlfa(campo.Cor(200), alfa);
             for (int linha = 0; linha < kN; ++linha) {
                 const Vector2 q = mCanto + Vector2((static_cast<float>(mRainhas[static_cast<std::size_t>(linha)]) + 0.5f) * kCasa,
                                                    (static_cast<float>(linha) + 0.5f) * kCasa);

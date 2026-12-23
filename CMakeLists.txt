@@ -355,6 +355,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/TelaDoSemestre.h
         Source/Scenes/EscolhaDoAprendizado.cpp
         Source/Scenes/EscolhaDoAprendizado.h
+        Source/Scenes/MesaDeCartas.cpp
+        Source/Scenes/MesaDeCartas.h
         Source/Actors/Orientador/Orientador.cpp
         Source/Actors/Orientador/PoderEmCampo.cpp
         Source/Actors/Orientador/PoderEmCampo.h
@@ -961,6 +963,7 @@ add_executable(dpi_tests
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
+        tests/test_semestre_em_dupla.cpp
         tests/test_agravantes.cpp
         tests/test_aprendizados.cpp
         tests/test_sinais_dos_poderes.cpp

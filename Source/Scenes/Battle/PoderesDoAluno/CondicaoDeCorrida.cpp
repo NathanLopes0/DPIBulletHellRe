@@ -80,7 +80,7 @@ namespace {
                     a->Kill();
                     b->Kill();
                     campo.batalha.Faiscar(c.meio, Hud::Faisca::Derrubada);
-                    mCarimbo.Bater("race", c.meio + Vector2(0.0f, -26.0f), Campo::Cor());
+                    mCarimbo.Bater("race", c.meio + Vector2(0.0f, -26.0f), campo.Cor());
                     mChoques.push_back({c.meio, 0.0f});
                     c.acabou = true;
                     continue;
@@ -103,7 +103,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             // De cada um do par sai uma seta para o meio: os dois querem o mesmo lugar, que acende.
             DrawLinhasComponent& l = campo.Linhas();
-            const SDL_Color cor = Campo::Cor(220);
+            const SDL_Color cor = campo.Cor(220);
             for (const Corrida& c : mCorridas) {
                 for (const Vector2& onde : {c.a.onde, c.b.onde}) {
                     Vector2 rumo = c.meio - onde;
@@ -114,10 +114,10 @@ namespace {
                     Grossa(l, onde, ponta - rumo * kPonta, kTraco, cor);
                     PontaDeSeta(l, ponta, rumo, kPonta, cor);
                 }
-                l.Clarear(c.meio, 30.0f, Campo::Cor(130));
+                l.Clarear(c.meio, 30.0f, campo.Cor(130));
                 Circulo(l, c.meio, 6.0f, kBranco, 10);
             }
-            for (const Choque& b : mChoques) Clarao(l, b.onde, kChoque, b.idade / kVidaDoChoque, Campo::Cor());
+            for (const Choque& b : mChoques) Clarao(l, b.onde, kChoque, b.idade / kVidaDoChoque, campo.Cor());
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

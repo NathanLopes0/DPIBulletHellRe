@@ -111,7 +111,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             // O destrutor: um '~' onde cada tiro morreu.
             for (const Til& m : mTils) {
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 1.0f - m.idade / kVidaDoTil);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - m.idade / kVidaDoTil);
                 const Vector2 c = m.onde;
                 l.Acrescentar(c + Vector2(-7.0f, 1.0f), c + Vector2(-3.5f, -2.0f), cor);
                 l.Acrescentar(c + Vector2(-3.5f, -2.0f), c + Vector2(0.0f, 0.0f), cor);
@@ -120,8 +120,8 @@ namespace {
             }
             if (!mAberto) return;
             // O bloco em volta de cada corpo do professor: o retangulo tracejado e as chaves dos lados.
-            const SDL_Color linha = Campo::Cor(90);
-            const SDL_Color chave = Campo::Cor(230);
+            const SDL_Color linha = campo.Cor(90);
+            const SDL_Color chave = campo.Cor(230);
             for (const Vector2& c : Blocos(campo)) {
                 const Vector2 a = c - Vector2(kLargura / 2.0f, kAltura / 2.0f);
                 const Vector2 b = c + Vector2(kLargura / 2.0f, kAltura / 2.0f);
@@ -170,7 +170,7 @@ namespace {
             mNoEscopo.clear();
             mIdades.clear();
             if (const Boss* professor = campo.ProfessorMaisPerto(campo.Centro())) {
-                mCarimbo.Bater("}", CentroDe(*professor) + Vector2(kLargura / 2.0f + 20.0f, 0.0f), Campo::Cor());
+                mCarimbo.Bater("}", CentroDe(*professor) + Vector2(kLargura / 2.0f + 20.0f, 0.0f), campo.Cor());
             }
         }
 

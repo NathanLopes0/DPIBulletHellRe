@@ -17,14 +17,17 @@ namespace {
     constexpr float kForcaDoBrilho = 0.45f;
 }
 
-AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno)
+AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno,
+                                         const Aprendizados::Caderno* doParceiro)
     : mAluno(aluno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)),
       mSinais(std::make_unique<PoderesDoAluno::SinaisEmCampo>()) {
     mCampo->Linhas().DefinirBrilho(kLarguraDoBrilho, kForcaDoBrilho);
     std::vector<Aprendizados::Id> ids;
     for (const Aprendizados::Id id : caderno.Itens()) {
         if (auto poder = PoderesDoAluno::Criar(id, *mCampo, caderno)) {
-            mSinais->Vigiar(*poder, {Aprendizados::Da(id).tipo}, Aprendizados::Combos::E(id), PoderesDoAluno::Campo::Cor());
+            const Aprendizados::Ritmo* ritmo = poder->SeuRitmo();
+            if (ritmo && doParceiro && doParceiro->Tem(id)) poder->Relogio().Partir(ritmo->ComecoDoSegundo());
+            mSinais->Vigiar(*poder, {Aprendizados::Da(id).tipo}, Aprendizados::Combos::E(id), mCampo->Cor());
             mPoderes.push_back(std::move(poder));
             ids.push_back(id);
         }
@@ -71,7 +74,9 @@ bool AprendizadosEmCampo::DesfazerOAcerto(const Player& aluno) {
 std::vector<Aprendizados::Recarga> AprendizadosEmCampo::Recargas() const {
     std::vector<Aprendizados::Recarga> recargas;
     recargas.reserve(mPoderes.size());
-    for (const auto& poder : mPoderes) recargas.push_back(poder->Recarga(*mCampo));
+    for (const auto& poder : mPoderes) {
+        recargas.push_back(poder->Relogio().NaGrade(poder->Recarga(*mCampo), poder->SeuRitmo()));
+    }
     return recargas;
 }
 

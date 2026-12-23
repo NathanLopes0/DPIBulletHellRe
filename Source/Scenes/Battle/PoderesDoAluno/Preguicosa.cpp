@@ -44,7 +44,7 @@ namespace {
             for (DrawTextComponent*& r : mLambdas) {
                 r = campo.Texto(16, 30);
                 r->SetText("λ");
-                r->SetColor(ParaVector3(Campo::Cor()));
+                r->SetColor(ParaVector3(campo.Cor()));
             }
         }
 
@@ -79,11 +79,11 @@ namespace {
                 mLambdas[k]->SetIsVisible(tem);
                 if (!tem) continue;
                 const Vector2 c = mThunks[k].onde;
-                Retangulo(l, c - Vector2(r, r), c + Vector2(r, r), Campo::Cor(230));
+                Retangulo(l, c - Vector2(r, r), c + Vector2(r, r), campo.Cor(230));
                 mLambdas[k]->GetOwner()->SetPosition(c + Vector2(0.0f, -1.0f));
                 // O pontilhado ate o alto: a coluna em que o professor o forca.
                 for (float y = c.y - r - kPasso; y > f.y + kTraco; y -= kPasso) {
-                    l.Acrescentar(Vector2(c.x, y), Vector2(c.x, y - kTraco), Campo::Cor(70));
+                    l.Acrescentar(Vector2(c.x, y), Vector2(c.x, y - kTraco), campo.Cor(70));
                 }
             }
             // Forcado: o lambda virou '!', e a caixa abre.
@@ -157,7 +157,7 @@ namespace {
             for (int k = 0; k < kRajada; ++k) campo.aluno.DispararExtra(onde, Rumo(k));
             mForcados.push_back({onde, 0.0f});
             // Ao lado do thunk: em cima do aluno ficam os carimbos dos outros poderes.
-            mCarimbo.Bater("force", onde + Vector2(34.0f, -22.0f), Campo::Cor());
+            mCarimbo.Bater("force", onde + Vector2(34.0f, -22.0f), campo.Cor());
             Agiu();
         }
 

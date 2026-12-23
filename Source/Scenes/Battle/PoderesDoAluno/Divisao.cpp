@@ -138,7 +138,7 @@ namespace {
                 // O galho vai de onde ela se dividiu ate onde a filha esta.
                 for (const auto& tiro : gerente->GetPlayerProjectiles()) {
                     if (!tiro || tiro->Id() != g.filha || tiro->GetState() != ActorState::Active) continue;
-                    l.Acrescentar(g.de, tiro->GetPosition(), ComAlfa(Campo::Cor(), alfa));
+                    l.Acrescentar(g.de, tiro->GetPosition(), ComAlfa(campo.Cor(), alfa));
                     break;
                 }
             }

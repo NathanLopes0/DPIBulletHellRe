@@ -61,7 +61,7 @@ namespace {
             if (comprimento < 1.0f) return;
             rumo *= 1.0f / comprimento;
             const Vector2 lado(-rumo.y, rumo.x);
-            const SDL_Color cor = ComAlfa(Campo::Cor(), 0.9f * (1.0f - idade / kVidaDoFio));
+            const SDL_Color cor = ComAlfa(campo.Cor(), 0.9f * (1.0f - idade / kVidaDoFio));
             DrawLinhasComponent& l = campo.Linhas();
             const float passo = kTraco + kVao;
             for (float s = std::fmod(idade * kCorrer, passo) - kTraco; s < comprimento; s += passo) {
@@ -90,7 +90,7 @@ namespace {
             mUltimo = Agora();
             mFaltam = kDuvidas;
             mProxima = 0.0f;
-            mCarimbo.Bater("backward()", campo.Centro() + Vector2(0.0f, -50.0f), Campo::Cor());
+            mCarimbo.Bater("backward()", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
             campo.Avisar(Campo::Feito::Retropropagou, campo.Centro());
         }
     };

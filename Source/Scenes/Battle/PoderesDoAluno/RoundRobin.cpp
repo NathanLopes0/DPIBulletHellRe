@@ -44,7 +44,7 @@ namespace {
                 mVezes = vezes;
                 mTiros.clear();
                 mProximo = 0;
-                mCarimbo.Bater("quantum", campo.Centro() + Vector2(0.0f, -56.0f), Campo::Cor());
+                mCarimbo.Bater("quantum", campo.Centro() + Vector2(0.0f, -56.0f), campo.Cor());
                 campo.Tocar("toque.wav", 35);
             }
             if (!R::kRitmo.Agindo(t)) mTiros.clear();
@@ -83,11 +83,11 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             // O grupo da vez acende: um anel em cada tiro dele.
             for (const auto& [p, e] : mTiros) {
-                if (e.grupo == mDaVez) Circulo(l, e.posicao, kAnel, Campo::Cor(190), 10);
+                if (e.grupo == mDaVez) Circulo(l, e.posicao, kAnel, campo.Cor(190), 10);
             }
             // O relogio de quatro fatias, perto do aluno, girando com o quantum.
             const Vector2 c = campo.Centro() + Vector2(kDoAlunoX, kDoAlunoY);
-            Circulo(l, c, kRelogio, Campo::Cor(200), 20);
+            Circulo(l, c, kRelogio, campo.Cor(200), 20);
             // A fatia da vez, cheia.
             const float fatia = Math::TwoPi / static_cast<float>(R::kGrupos);
             const float comeco = fatia * static_cast<float>(mDaVez) - Math::Pi / 2.0f;
@@ -96,11 +96,11 @@ namespace {
                 const float a0 = comeco + fatia * static_cast<float>(k) / kPedacos;
                 const float a1 = comeco + fatia * static_cast<float>(k + 1) / kPedacos;
                 l.Triangulo(c, c + Vector2(std::cos(a0), std::sin(a0)) * kRelogio,
-                            c + Vector2(std::cos(a1), std::sin(a1)) * kRelogio, Campo::Cor(170));
+                            c + Vector2(std::cos(a1), std::sin(a1)) * kRelogio, campo.Cor(170));
             }
             for (int k = 0; k < R::kGrupos; ++k) {
                 const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(R::kGrupos) - Math::Pi / 2.0f;
-                l.Acrescentar(c, c + Vector2(std::cos(a), std::sin(a)) * kRelogio, Campo::Cor(90));
+                l.Acrescentar(c, c + Vector2(std::cos(a), std::sin(a)) * kRelogio, campo.Cor(90));
             }
             const float meio = comeco + 0.5f * fatia;
             Grossa(l, c, c + Vector2(std::cos(meio), std::sin(meio)) * (kRelogio - 3.0f), 2.5f, kBranco);

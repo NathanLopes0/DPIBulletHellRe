@@ -73,8 +73,8 @@ namespace {
                 mTroca = Troca{c, *para, 0.0f};
                 mUltima = t;
                 Agiu();
-                mSave.Bater("ctx save", c + Vector2(0.0f, -40.0f), Campo::Cor(160));
-                mRestore.Bater("ctx restore", *para + Vector2(0.0f, -40.0f), Campo::Cor());
+                mSave.Bater("ctx save", c + Vector2(0.0f, -40.0f), campo.Cor(160));
+                mRestore.Bater("ctx restore", *para + Vector2(0.0f, -40.0f), campo.Cor());
                 campo.Tocar("toque.wav", 35);
                 return;
             }
@@ -86,15 +86,15 @@ namespace {
             const float u = mTroca->idade / kVidaDoDesenho;
             const float alfa = 1.0f - u * u;
             // O contorno do aluno onde ele estava (o contexto salvo), e o traco ate o lugar novo.
-            Contorno(l, mTroca->de, ComAlfa(Campo::Cor(), alfa));
+            Contorno(l, mTroca->de, ComAlfa(campo.Cor(), alfa));
             Vector2 rumo = mTroca->para - mTroca->de;
             if (rumo.LengthSq() >= 1.0f) {
                 rumo.Normalize();
-                const SDL_Color cor = ComAlfa(Campo::Cor(), 0.8f * alfa);
+                const SDL_Color cor = ComAlfa(campo.Cor(), 0.8f * alfa);
                 Tracejado(l, mTroca->de, mTroca->para - rumo * kPonta, kTraco, 120.0f * mTroca->idade, kGrossura, cor);
                 PontaDeSeta(l, mTroca->para, rumo, kPonta, cor);
             }
-            Clarao(l, mTroca->de, kSaida, 1.5f * u, Campo::Cor());
+            Clarao(l, mTroca->de, kSaida, 1.5f * u, campo.Cor());
             Clarao(l, mTroca->para, kChegada, 1.5f * u, kBranco);
         }
 

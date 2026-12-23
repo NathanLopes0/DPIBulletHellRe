@@ -330,10 +330,11 @@ valendo, cada Dúvida vale o dobro, e não o quádruplo.
 
 **Quando o cadeado acontece.** Sempre na primeira fase regular e, em metade das
 provas, na terceira (nunca na segunda nem no exame), sorteado da semente da
-prova (Variacao.h), a partir dos 6 s da fase. Não acontece no TCC (o Hugo tem o
-escudo dele), na INF 216 (o Lucas Ferreira mexe no próprio jogo) nem no
-tutorial. O aviso é o de sempre: o contorno do cadeado pisca meio segundo antes
-de valer.
+prova (Variacao.h), a partir dos 6 s da fase. As fases extras do Modo Semestre
+(a quarta e a quinta) seguem a regra da terceira, cada uma com o sorteio dela.
+Não acontece no TCC (o Hugo tem o escudo dele), na INF 216 (o Lucas Ferreira
+mexe no próprio jogo) nem no tutorial. O aviso é o de sempre: o contorno do
+cadeado pisca meio segundo antes de valer.
 
 O instante é `Momentos::kComeco` (6 s) mais até `Momentos::kFolga` (3 s)
 sorteados, e cada volta da luta (ela volta à primeira fase depois da final)

@@ -75,7 +75,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             for (const Marca& m : mTracos) {
-                Disco(l, m.onde, kPonto, ComAlfa(Campo::Cor(), 0.8f * (1.0f - m.idade / kVidaDoTraco)));
+                Disco(l, m.onde, kPonto, ComAlfa(campo.Cor(), 0.8f * (1.0f - m.idade / kVidaDoTraco)));
             }
             const bool agindo = kRitmo.Agindo(Agora());
             mSigma->SetIsVisible(agindo);
@@ -89,14 +89,14 @@ namespace {
                 const float u = -3.0f + 6.0f * static_cast<float>(k) / static_cast<float>(kPedacos);
                 const Vector2 p = base + Vector2(u / 3.0f * kMeiaLargura, -kAltura * std::exp(-0.5f * u * u));
                 if (k > 0) {
-                    const SDL_Color dentro = Campo::Cor(u > kCauda ? 170 : 50);
+                    const SDL_Color dentro = campo.Cor(u > kCauda ? 170 : 50);
                     l.Triangulo(anterior, p, Vector2(p.x, base.y), dentro);
                     l.Triangulo(anterior, Vector2(p.x, base.y), Vector2(anterior.x, base.y), dentro);
-                    Grossa(l, anterior, p, kGrossura, Campo::Cor(220));
+                    Grossa(l, anterior, p, kGrossura, campo.Cor(220));
                 }
                 anterior = p;
             }
-            l.Acrescentar(base + Vector2(-kMeiaLargura, 0.0f), base + Vector2(kMeiaLargura, 0.0f), Campo::Cor(150));
+            l.Acrescentar(base + Vector2(-kMeiaLargura, 0.0f), base + Vector2(kMeiaLargura, 0.0f), campo.Cor(150));
             mSigma->GetOwner()->SetPosition(base + Vector2(kMeiaLargura + 18.0f, -12.0f));
         }
 

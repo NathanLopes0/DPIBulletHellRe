@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <vector>
+
 /// Como um cartao das telas de escolha se mexe: cresce e pulsa em foco, entra em fila quando a tela
 /// abre, e, na faixa do Modo Semestre, as provas em miniatura acendem uma a uma. Tudo e funcao do
 /// tempo, e nada segura o botao: quem ja sabe o que quer confirma no primeiro quadro, com a tela
@@ -105,4 +107,16 @@ namespace Destaque {
         float opacidade = 0.0f;   ///< 0: ela ainda nao saiu, ou ja sumiu
     };
     Onda OndaDaCarta(float desdeAEscolha, int k);
+
+    /// Em dupla cada aluno tem metade da tela, e nela so cabe uma carta inteira: a do cursor. As outras
+    /// ficam encolhidas ao lado dela, na mesma ordem. O cursor passa de uma para outra e a fila nao muda de
+    /// largura: o que uma cresce, a outra encolhe.
+    constexpr float kEncolhida = 0.4f;
+    constexpr float kVaoDaFila = 8.0f;
+    struct NaFila {
+        float x = 0.0f;        ///< o meio da carta, contado do meio da fila (px)
+        float escala = 1.0f;
+    };
+    /// Uma por foco (0 a 1, Andar), com a carta inteira medindo 'largura'.
+    std::vector<NaFila> Fila(const std::vector<float>& focos, float largura);
 }

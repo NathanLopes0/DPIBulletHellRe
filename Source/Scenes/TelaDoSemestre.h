@@ -22,6 +22,8 @@ class DrawTextComponent;
 /// destaque e as que faltam apagadas. O Botao 1 leva a prova da vez; o Botao 2, apertado duas
 /// vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e o
 /// Botao 1 volta para a escolha da dificuldade.
+/// Em dupla as provas e as notas sao dos dois, e cada um tem o caderno dele, na metade da tela em que
+/// escolheu (EscolhaDoAprendizado); qualquer um dos dois segue.
 /// No comeco e no fim as provas entram em fila; entre duas, o brilho passa da aprovada para a
 /// proxima, e o semestre concluido acende todas, uma atras da outra (Interface/Destaque.h).
 class TelaDoSemestre : public Scene {
@@ -43,6 +45,10 @@ private:
     DrawTextComponent* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
                              int linhas = 1);
     void CriarCartao(int prova, float x, float y);
+    /// O que cada aluno ja aprendeu, com as conexoes.
+    void CriarCadernos();
+    /// No fim, o recorde e as mencoes que o semestre deu na ficha (S9).
+    void CriarFrasesDoFim(float y);
     /// O brilho de cada cartao como ele esta agora.
     void Brilhar();
     /// O rodape e o aviso do trancar.

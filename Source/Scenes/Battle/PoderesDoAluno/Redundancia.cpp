@@ -61,7 +61,7 @@ namespace {
                 for (size_t j = 0; j < mClasse.size(); ++j) {
                     if (j != k) mClasse[j]->Encher(campo, kEncher);
                 }
-                if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", OndeOsDiscos(campo) + Vector2(0.0f, -14.0f), Campo::Cor());
+                if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", OndeOsDiscos(campo) + Vector2(0.0f, -14.0f), campo.Cor());
                 mEspelhou = 0.0f;
             }
         }
@@ -84,7 +84,7 @@ namespace {
             if (mUsou && mEspelhou < 0.0f) return;
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = OndeOsDiscos(campo);
-            const SDL_Color cor = mEspelhou >= 0.0f ? kBranco : Campo::Cor(200);
+            const SDL_Color cor = mEspelhou >= 0.0f ? kBranco : campo.Cor(200);
             for (const float lado : {-1.0f, 1.0f}) {
                 const float x0 = c.x + lado * (kVao / 2.0f) - (lado < 0.0f ? kLargura : 0.0f);
                 Retangulo(l, Vector2(x0, c.y), Vector2(x0 + kLargura, c.y + kAltura), cor);

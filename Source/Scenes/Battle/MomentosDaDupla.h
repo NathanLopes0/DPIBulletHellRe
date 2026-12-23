@@ -84,5 +84,5 @@ private:
     float mSemResposta = 0.0f;
     float mPulso = 0.0f;
     /// Quantas vezes cada fase regular ja comecou: a luta volta a primeira depois da final.
-    std::array<int, 4> mVezes{};
+    std::array<int, Momentos::kUltimaOrdem + 1> mVezes{};
 };

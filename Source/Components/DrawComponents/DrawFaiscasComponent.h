@@ -19,6 +19,8 @@ public:
     void Draw(SDL_Renderer* renderer) override;
 
     void SetTempo(const float t) { mTempo = t; }
+    /// O tamanho da caixa: muda quando a carta encolhe.
+    void SetTamanho(const int largura, const int altura) { mLargura = largura; mAltura = altura; }
     /// Quanto as faiscas aparecem (0 a 1).
     void SetForca(const float forca) { mForca = forca; }
     /// Ha quantos segundos as ondas partiram; negativo, sem ondas.

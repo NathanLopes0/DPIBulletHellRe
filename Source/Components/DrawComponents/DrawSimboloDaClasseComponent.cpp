@@ -39,22 +39,23 @@ DrawVersoDaCartaComponent::DrawVersoDaCartaComponent(Actor* owner, const Aprendi
 }
 
 void DrawVersoDaCartaComponent::Draw(SDL_Renderer* renderer) {
-    const int w = static_cast<int>(std::lround(static_cast<float>(mLargura) * mEstreita));
+    const int w = static_cast<int>(std::lround(static_cast<float>(mLargura) * mEscala * mEstreita));
+    const int h = static_cast<int>(std::lround(static_cast<float>(mAltura) * mEscala));
     if (!IsVisible() || w < 4) return;
 
     const Pincel::Misturando misturando(renderer);
     const Vector2 meio = mOwner->GetPosition();
     const int x = static_cast<int>(meio.x) - w / 2;
-    const int y = static_cast<int>(meio.y) - mAltura / 2;
+    const int y = static_cast<int>(meio.y) - h / 2;
     const SDL_Color cor = SimboloDaClasse::Cor(mTipo);
     // De lado, o canto redondo estreita junto com a carta.
     const int raio = std::min(kRaioDoCanto, w / 2);
-    Pincel::Caixa(renderer, x, y, w, mAltura, raio, [](const float t) { return Pincel::Clarear(kFundoDoVerso, 0.12f * (1.0f - t)); });
-    Pincel::Moldura(renderer, x, y, w, mAltura, raio, std::max(1, static_cast<int>(3.0f * mEstreita)), cor);
-    const int dx = static_cast<int>(static_cast<float>(kMolduraDeDentro) * mEstreita);
+    Pincel::Caixa(renderer, x, y, w, h, raio, [](const float t) { return Pincel::Clarear(kFundoDoVerso, 0.12f * (1.0f - t)); });
+    Pincel::Moldura(renderer, x, y, w, h, raio, std::max(1, static_cast<int>(3.0f * mEstreita)), cor);
+    const int dy = static_cast<int>(static_cast<float>(kMolduraDeDentro) * mEscala);
+    const int dx = static_cast<int>(static_cast<float>(kMolduraDeDentro) * mEscala * mEstreita);
     if (w - 2 * dx > 4) {
-        Pincel::Moldura(renderer, x + dx, y + kMolduraDeDentro, w - 2 * dx, mAltura - 2 * kMolduraDeDentro,
-                        std::max(1, raio - 4), 1, cor, 0.45f);
+        Pincel::Moldura(renderer, x + dx, y + dy, w - 2 * dx, h - 2 * dy, std::max(1, raio - 4), 1, cor, 0.45f);
     }
-    SimboloDaClasse::Desenhar(renderer, mTipo, meio, kRaioDoSimbolo, cor, 0.95f, mEstreita);
+    SimboloDaClasse::Desenhar(renderer, mTipo, meio, kRaioDoSimbolo * mEscala, cor, 0.95f, mEstreita);
 }

@@ -82,8 +82,8 @@ namespace {
             for (int k = 0; k < mostra; ++k) {
                 const bool x = quebrado && k == mostra - 1;
                 const float dx = kEntre * (static_cast<float>(k) - static_cast<float>(mostra - 1) / 2.0f);
-                Marcar(campo.Linhas(), c + Vector2(dx, 0.0f), x, x ? kVermelho : Campo::Cor());
-                if (!x && k == mostra - 1) Clarao(campo.Linhas(), c + Vector2(dx, 0.0f), kClarao, mNovo / kNovo, Campo::Cor());
+                Marcar(campo.Linhas(), c + Vector2(dx, 0.0f), x, x ? kVermelho : campo.Cor());
+                if (!x && k == mostra - 1) Clarao(campo.Linhas(), c + Vector2(dx, 0.0f), kClarao, mNovo / kNovo, campo.Cor());
             }
             if (quebrado) Clarao(campo.Linhas(), campo.Centro(), kClaraoDoQuebrado, mQuebrou / kQuebrado, kVermelho);
         }
