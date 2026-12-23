@@ -88,9 +88,31 @@ namespace Aprendizados {
         std::vector<std::size_t> Lidos(Vector2 aluno, const std::vector<Vector2>& tiros);
     }
 
-    // ---- O estado morto (INF 331): o professor cai no estado de onde nada sai ----
+    // ---- O estado morto (INF 331): a palavra do aluno leva o professor ao estado de onde nada sai ----
     namespace EstadoMorto {
-        /// A cada 14 s, por 1,5 s: nenhum tiro do professor nasce.
-        constexpr Ritmo kRitmo{7.0f, 14.0f, 1.5f};
+        /// O aluno escreve andando: cada virada e uma letra, depois de kLetra px para o lado novo. Com
+        /// kPalavra letras em kPrazo s, o automato do professor nao tem para onde ir: por kDuracao s, nenhum
+        /// tiro dele nasce. Le pela primeira vez aos kPrimeiro s, e de novo kEspera s depois de cada palavra.
+        constexpr float kLetra = 40.0f;
+        constexpr int kPalavra = 3;
+        constexpr float kPrazo = 2.0f;
+        constexpr float kDuracao = 1.5f;
+        constexpr float kPrimeiro = 4.0f;
+        constexpr float kEspera = 12.0f;
+        /// O que o automato leu ate agora: para onde o aluno anda (Kleene::Direcao) e quantos px andou para
+        /// esse lado; o lado da ultima letra, e ha quantos segundos cada uma foi escrita, da mais velha a mais
+        /// nova. O primeiro lado nao e letra: ainda nao houve virada.
+        struct Leitura {
+            int lado = 0;
+            float andou = 0.0f;
+            int ultimo = 0;
+            std::vector<float> letras;
+        };
+        /// Mais 'dt' s, com o aluno a 'velocidade' (px/s). Devolve se a palavra se completou; as letras dela
+        /// se apagam.
+        bool Ler(Leitura& leitura, Vector2 velocidade, float dt);
+        /// A barra aos 't' s: acesa por kDuracao desde 'comecou' (negativo: nunca); enchendo ate 'le', quando
+        /// ele volta a ler; cheia, lendo.
+        Recarga EmT(float t, float comecou, float le);
     }
 }

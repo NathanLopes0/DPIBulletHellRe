@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -165,12 +166,51 @@ namespace Simulacao {
         float direita = 0.0f;
         float chao = 0.0f;
     };
+    /// Uma zona da arena (so no semestre, ZonasEmCampo.h): o pedaco do campo, e daqui a quantos segundos ela
+    /// comeca e deixa de machucar.
+    struct ZonaVista {
+        float esquerda = 0.0f;
+        float topo = 0.0f;
+        float direita = 0.0f;
+        float chao = 0.0f;
+        float vale = 0.0f;
+        float some = 0.0f;
+    };
+    /// Um impulso valendo (Player::Impulsionar): quantas vezes mais rapido o aluno anda, e por quantos segundos
+    /// ainda. O que se renova a cada quadro nao tem hora de acabar, e e o padrao.
+    struct Impulso {
+        float fator = 1.0f;
+        float resta = std::numeric_limits<float>::max();
+    };
     /// O piloto que desvia: dos nove rumos, o de menor custo - o perigo de cada tiro nos proximos
     /// kOlharAdiante segundos (cada tiro anda em linha reta), mais a distancia ate o alvo e a parede.
-    /// O rumo de antes ganha um empate apertado, para ele nao tremer.
+    /// O rumo de antes ganha um empate apertado, para ele nao tremer. Com 'zonas' a vista, ele tambem nao
+    /// entra na que machuca, e troca o alvo pelo de ForaDasZonas, com mais pressa quanto mais perto de valer.
+    /// 'rapidez' e a deste instante, ja com o 'impulso': quando ele acaba, o resto do caminho e sem ele.
     Rumo Desviar(float x, float y, float raio, float rapidez, const std::vector<Ameaca>& ameacas, float alvoX,
-                 float alvoY, const Faixa& faixa, Rumo anterior);
+                 float alvoY, const Faixa& faixa, Rumo anterior, const std::vector<ZonaVista>& zonas = {},
+                 const Impulso& impulso = {});
+    /// Para onde o piloto em ('x', 'y') vai com as 'zonas' a vista: o alvo dele, se nem ele nem o alvo estao
+    /// numa; dentro de uma, o lugar mais perto fora de todas; com o alvo dentro de uma, o lugar de fora mais
+    /// perto do alvo. Nunca por dentro de uma que machuca no caminho, se ha outro jeito. A que acaba a tempo de
+    /// ele sair da sua depois nao fecha nada: ele espera na beira dela, e entra quando ela abre.
+    struct Destino {
+        float x = 0.0f;
+        float y = 0.0f;
+        bool fugindo = false;   ///< ele esta dentro de uma
+        float folga = 0.0f;     ///< fugindo: os segundos que sobram depois de chegar
+    };
+    Destino ForaDasZonas(float x, float y, float alvoX, float alvoY, float rapidez, const std::vector<ZonaVista>& zonas,
+                         const Faixa& faixa);
     constexpr float kOlharAdiante = 0.45f;
+    /// O tempo que o piloto leva para reagir a uma zona que comecou a avisar (s), e a folga com que ele sai
+    /// dela (px).
+    constexpr float kReacaoAZona = 0.35f;
+    constexpr float kFolgaDaZona = 16.0f;
+    /// Ele so larga o que fazia para sair quando sobraria menos que isto (s) depois de chegar.
+    constexpr float kSobraNaZona = 0.5f;
+    /// Quanto (s) antes de a dele valer a zona do lado precisa acabar para ele contar com ela.
+    constexpr float kTrocaDeZona = 0.3f;
     /// Os tiros mais longe que isto nem entram na conta.
     constexpr float kAlcanceDoOlhar = 260.0f;
 

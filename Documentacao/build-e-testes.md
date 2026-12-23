@@ -201,7 +201,7 @@ que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
 | um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |
 | uma gravada, ou o script de uma linha de base | ela, ou a linha de base toda | idem |
 | o `CMakeLists.txt` só na lista de fontes | o que os arquivos que entraram ou saíram escolhem | idem |
-| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 84 e o piloto parado | as 26 e o semestre inteiro |
+| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 84 e o piloto parado | as 30 e o semestre inteiro |
 
 As regras, com o porquê de cada arquivo do semestre, estão no cabeçalho do
 script; na dúvida, ele escolhe tudo, porque errar para mais só custa tempo. O
@@ -259,11 +259,12 @@ para o próximo push, que não a cobre. Tudo roda quando se pede à mão
 (**Run workflow**, que já vem com "todas" marcado) e todo domingo de
 madrugada, na master.
 
-**A linha de base do semestre é informativa no CI** enquanto os passos do
-semestre mudam o balanceamento de propósito (`SEMESTRE_ESTRITO: nao` no
-workflow): uma luta diferente da gravada vira um aviso no resumo, e só reprova
-uma luta que não chega ao fim. Depois de regravada a do semestre, com os passos
-prontos, troque para `sim`. O semestre inteiro (`Ferramentas/semestre-inteiro.sh`)
+**A linha de base do semestre reprova como a tradicional** (`SEMESTRE_ESTRITO: sim`
+no workflow), desde que foi regravada com a nova sequência das provas: uma luta
+diferente da gravada, ou que ainda não tem gravada, deixa a execução vermelha.
+Quando vários passos seguidos forem mudar o balanceamento do semestre, `nao` faz
+dela só um aviso no resumo, até a próxima gravação; uma luta que não chega ao fim
+reprova de qualquer jeito. O semestre inteiro (`Ferramentas/semestre-inteiro.sh`)
 reprova sempre que não chega à linha `SEMESTRE`.
 
 **O que fica sem cobertura automática:** o desenho (o CI vê que as telas não
@@ -440,7 +441,7 @@ aprovar em professor nenhum.
 (`requisitos-semestre.md`, S10): as seis provas das sementes 1 e 7, cada uma
 direto pela `--etapa`, sem aprendizado nenhum e com os que o piloto teria
 juntado até ali (`--aprendizados piloto`), e uma luta por combo (S12): a
-`c166_e4`, a `c193_e4` e a `c296_e4`, com o caderno do piloto que monta *build*
+`c166_e4`, a `c126_e4` e a `c296_e4`, com o caderno do piloto que monta *build*
 (`--aprendizados montador`), e a `c7_e4`, a interrupção, com o caderno montado à
 mão. Mais quatro em dupla (S11): a `d1_e2`, a `d7_e3`, a `d1_e5` e a `d7_e6`, com
 dois alunos e o caderno do piloto de cada um. São 30 lutas, uns 7 minutos com
@@ -448,8 +449,7 @@ dois alunos e o caderno do piloto de cada um. São 30 lutas, uns 7 minutos com
 `Ferramentas/linha-de-base-semestre/`, e termina com a conta de P4: em cada
 etapa, a nota sem e com, a diferença, os acertos sofridos e o caderno; e a nota
 de cada combo e de cada dupla. A luta da lista que ainda não tem gravada (uma
-nova, antes do `--atualizar`) sai como `--- sem gravada` e conta como diferente:
-é o caso das quatro em dupla até a próxima regravação.
+nova, antes do `--atualizar`) sai como `--- sem gravada` e conta como diferente.
 
 ```bash
 bash Ferramentas/linha-de-base-semestre.sh               # identicas=30 diferentes=0, e a tabela
@@ -472,8 +472,8 @@ A pasta é outra porque o `linha-de-base.sh` compara tudo o que está na dele, e
 as duas mudam por razões diferentes: um aprendizado, um agravante ou uma regra
 do semestre mudam esta de propósito, e as 84 não podem mudar com nada do
 semestre. Uma mudança numa matéria do semestre muda as duas: grave as duas, no
-mesmo commit. O workflow do GitHub roda esta quando a mudança mexe no semestre,
-por enquanto só para informar ([No GitHub, a cada push](#no-github-a-cada-push)).
+mesmo commit. O workflow do GitHub roda esta quando a mudança mexe no semestre, e
+uma luta diferente da gravada reprova ([No GitHub, a cada push](#no-github-a-cada-push)).
 
 ### O perfil das optativas
 
@@ -484,6 +484,11 @@ só anda atrás do professor, atirando. Para elas há um segundo perfil,
 `--piloto esquiva`: o mesmo alvo do `segue`, mas a cada quadro ele olha os tiros
 que machucam — meio segundo adiante — e escolhe o rumo mais seguro
 (`Simulacao::Desviar`). É o teto de quem **só desvia**: vê tudo e reage na hora.
+Ele anda do terço de cima do campo para baixo, e quem foge para além dele volta;
+com um impulso, conta com ele só até acabar. As duas coisas são da revisão do
+equilíbrio do semestre (`requisitos-semestre.md`, 7.8). Antes, às vezes ele ficava
+preso atrás do professor, atirando para fora, e uma luta ou outra das medidas até
+ali, como as destas tabelas, saía baixa por isso.
 A linha de base continua com o `segue`; o `esquiva` é a segunda leitura de uma
 optativa. Na INF 429, sozinho, com as sementes 101 a 106 no `esquiva` e 101 a
 103 no `segue`:

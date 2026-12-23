@@ -20,11 +20,17 @@ namespace Aprendizados {
         }
 
         void Circulo(Quadro& q, const Marca cor, const float cx, const float cy, const float raio, const int lados) {
+            const auto dentro = [](const float x, const float y) {
+                return x >= 0.0f && x <= 1.0f && y >= 0.0f && y <= 1.0f;
+            };
             for (int k = 0; k < lados; ++k) {
                 const float a0 = Math::TwoPi * static_cast<float>(k) / static_cast<float>(lados);
                 const float a1 = Math::TwoPi * static_cast<float>(k + 1) / static_cast<float>(lados);
-                Tracar(q, cor, cx + raio * std::cos(a0), cy + raio * std::sin(a0), cx + raio * std::cos(a1),
-                       cy + raio * std::sin(a1));
+                const float x0 = cx + raio * std::cos(a0);
+                const float y0 = cy + raio * std::sin(a0);
+                const float x1 = cx + raio * std::cos(a1);
+                const float y1 = cy + raio * std::sin(a1);
+                if (dentro(x0, y0) && dentro(x1, y1)) Tracar(q, cor, x0, y0, x1, y1);
             }
         }
 
@@ -56,21 +62,23 @@ namespace Aprendizados {
             }
         }
 
+        void RetaTracejada(Quadro& q, const Marca cor, const float x0, const float y0, const float x1, const float y1,
+                           const float traco) {
+            const float comprimento = std::hypot(x1 - x0, (y1 - y0) / kAspecto);
+            if (comprimento < 1e-4f) return;
+            for (float d = 0.0f; d < comprimento; d += 2.0f * traco) {
+                const float u0 = d / comprimento;
+                const float u1 = std::min(1.0f, (d + traco) / comprimento);
+                Tracar(q, cor, x0 + (x1 - x0) * u0, y0 + (y1 - y0) * u0, x0 + (x1 - x0) * u1, y0 + (y1 - y0) * u1);
+            }
+        }
+
         void Tracejado(Quadro& q, const Marca cor, const float x0, const float y0, const float x1, const float y1,
                        const float traco) {
-            const auto lado = [&](const float ax, const float ay, const float bx, const float by) {
-                const float comprimento = std::hypot(bx - ax, (by - ay) / kAspecto);
-                if (comprimento < 1e-4f) return;
-                for (float d = 0.0f; d < comprimento; d += 2.0f * traco) {
-                    const float u0 = d / comprimento;
-                    const float u1 = std::min(1.0f, (d + traco) / comprimento);
-                    Tracar(q, cor, ax + (bx - ax) * u0, ay + (by - ay) * u0, ax + (bx - ax) * u1, ay + (by - ay) * u1);
-                }
-            };
-            lado(x0, y0, x1, y0);
-            lado(x1, y0, x1, y1);
-            lado(x1, y1, x0, y1);
-            lado(x0, y1, x0, y0);
+            RetaTracejada(q, cor, x0, y0, x1, y0, traco);
+            RetaTracejada(q, cor, x1, y0, x1, y1, traco);
+            RetaTracejada(q, cor, x1, y1, x0, y1, traco);
+            RetaTracejada(q, cor, x0, y1, x0, y0, traco);
         }
 
         void NoCampo(Quadro& q, const Marca marca, const float x, const float y) {

@@ -246,6 +246,12 @@ std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa, con
     return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa) + dele));
 }
 
+std::vector<std::string> MateriasAFrente(const std::vector<std::string>& codigos, const int etapa) {
+    std::vector<std::string> aFrente;
+    for (size_t k = static_cast<size_t>(std::max(0, etapa + 1)); k + 1 < codigos.size(); ++k) aFrente.push_back(codigos[k]);
+    return aFrente;
+}
+
 int CartaDoPiloto(const int etapa, const int cartas) {
     if (cartas <= 0) return -1;
     return std::min(std::max(0, etapa) % Aprendizados::kCartas, cartas - 1);
@@ -271,7 +277,8 @@ Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, c
     for (int k = 0; k < escolhas; ++k) {
         // As mesmas cartas sorteadas da tela (Game::CartasDoSemestre), e a de quem escolhe.
         const std::vector<Aprendizados::Id> cartas =
-            Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k, quem));
+            Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k, quem),
+                                 MateriasAFrente(codigos, k));
         const int qual = escolha == Escolha::Montador ? CartaDoMontador(caderno, cartas)
                                                       : CartaDoPiloto(k, static_cast<int>(cartas.size()));
         if (qual >= 0) Aprendizados::Combos::Aprender(caderno, cartas[static_cast<size_t>(qual)]);

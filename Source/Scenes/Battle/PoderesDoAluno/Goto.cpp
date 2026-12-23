@@ -74,7 +74,7 @@ namespace {
             const Vector2 minimo = Vector2(f.x + largura, f.y + altura) + deslocado;
             const Vector2 maximo = Vector2(f.x + f.w - largura, f.y + f.h - altura) + deslocado;
             const std::optional<Vector2> destino = Destino(c, Rumo(direcao), Perigos(campo), minimo, maximo);
-            if (!destino) return;
+            if (!destino || campo.EmZona(*destino)) return;
             // goto L2;
             campo.aluno.SetPosition(*destino - deslocado);
             mSalto = Salto{c, *destino, 0.0f};

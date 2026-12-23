@@ -222,7 +222,10 @@ void Sabrina::Posicionar(Conta& c, const Helice::NaTela& tela, const bool frente
     }
     if (!Vivo(c.p)) {
         c.p = Um(gatilho, tela.onde, cara);
-        if (c.p) c.p->DefinirMargemDeSaida(2.0f, 1.0f);
+        if (c.p) {
+            c.p->DefinirMargemDeSaida(2.0f, 1.0f);
+            c.p->DefinirCenario(true);
+        }
     }
     c.frente = true;
     if (!c.p) return;

@@ -1,17 +1,16 @@
 //
-// O indice (INF 220, o Thiago) valendo na luta: CREATE INDEX, e o aluno anda bem mais rapido por um
-// tempo, por cima das folhas da arvore B+.
+// O indice (INF 220, o Thiago) valendo na luta: a coluna do campo que o aluno deixa entra nele, e voltar
+// a ela e rapido. As folhas da arvore ficam no chao do campo, uma por coluna: cheia, a entrada esta la.
 //
 
 #include "Campo.h"
 
 #include <algorithm>
-#include <cmath>
-#include <cstdlib>
 
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Curso/Aprendizados/Impulso.h"
 #include "../../../Curso/Aprendizados/Poderes/INF220.h"
 
 namespace PoderesDoAluno {
@@ -19,9 +18,13 @@ namespace {
 
     using namespace Aprendizados::Indice;
 
-    /// As folhas: a altura de cada uma e quanto ficam abaixo do centro do aluno (px).
-    constexpr float kAlturaDaFolha = 12.0f;
-    constexpr float kAbaixo = 24.0f;
+    /// As folhas: a altura (px), a folga entre elas e quanto acima do fim do campo.
+    constexpr float kAlturaDaFolha = 9.0f;
+    constexpr float kFolga = 7.0f;
+    constexpr float kDoFim = 5.0f;
+    /// O rastro de quem corre: quantos riscos, e ate onde (px).
+    constexpr int kRiscos = 4;
+    constexpr float kRisco = 34.0f;
 
     class Indice final : public Poder {
     public:
@@ -29,62 +32,73 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
+            // A gravacao corre no relogio do poder: com o cache (S12), mais depressa.
             const float t = Agora();
-            const int vezes = kRitmo.Vezes(t);
-            if (vezes > mVezes) {
-                mVezes = vezes;
-                mAgindo = true;
-                mCarimbo.Bater("CREATE INDEX", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
-            }
-            if (!mAgindo) return;
-            const float fim = kRitmo.Comeco(mVezes - 1) + kRitmo.duracao;
-            if (t >= fim) {
-                mAgindo = false;
-                mCarimbo.Bater("DROP INDEX", campo.Centro() + Vector2(0.0f, -50.0f), ComAlfa(kBranco, 0.85f));
-                return;
-            }
-            // O impulso nao acumula (Player::Impulsionar): se outro passou na frente - o arranque do
-            // overclock -, o indice espera ele acabar e volta pelo que falta.
-            if (!campo.aluno.Impulsionado()) campo.aluno.Impulsionar(fim - t, kFator);
+            const float dt = std::max(0.0f, t - mAntes);
+            mAntes = t;
+            mCorre = std::max(0.0f, mCorre - deltaTime);
+            const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
+            const Vector2 c = campo.Centro();
+            const int coluna = Coluna(c.x, f.x, f.x + f.w);
+            const float dx = c.x - mOnde.x;
+            mOnde = c;
+            if (dx != 0.0f) mLado = dx > 0.0f ? 1.0f : -1.0f;
+            const bool achou = mTabela.Andar(coluna, dt);
+            // O impulso nao soma com o de outro poder: com ele valendo, a entrada se gasta a toa.
+            const bool livre = Aprendizados::Impulso::PodeRenovar(campo.aluno.Impulsionado(), campo.aluno.FatorDoImpulso(),
+                                                                  kFator, mCorre > 0.0f);
+            if (!achou || !livre) return;
+            campo.aluno.Impulsionar(kImpulso, kFator);
+            if (mCorre <= 0.0f) mCarimbo.Bater("index seek", c + Vector2(0.0f, -50.0f), campo.Cor());
+            mCorre = kImpulso;
+            Agiu();
         }
 
         void Desenhar(Campo& campo) override {
-            if (!mAgindo) return;
             DrawLinhasComponent& l = campo.Linhas();
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
-            const Vector2 c = campo.Centro();
-            // As folhas presas no chao do campo: ele corre por cima delas, e as do lado vem e vao.
-            float y = c.y + kAbaixo;
-            if (y + kAlturaDaFolha > f.y + f.h) y = c.y - kAbaixo - kAlturaDaFolha;
-            const float meio = Folha(c.x);
-            for (int k = -kFolhasDeCadaLado; k <= kFolhasDeCadaLado; ++k) {
-                const float x = meio + kEntreFolhas * static_cast<float>(k);
-                const float x0 = x + 3.0f;
-                const float x1 = x + kEntreFolhas - 11.0f;
-                if (x0 < f.x || x1 > f.x + f.w) continue;
-                const float alfa = 1.0f - 0.22f * static_cast<float>(std::abs(k));
-                const SDL_Color cor = ComAlfa(campo.Cor(), alfa);
-                // A folha com duas chaves, e o ponteiro para a proxima.
-                Retangulo(l, Vector2(x0, y), Vector2(x1, y + kAlturaDaFolha), cor);
-                l.Acrescentar(Vector2((x0 + x1) / 2.0f, y), Vector2((x0 + x1) / 2.0f, y + kAlturaDaFolha), cor);
-                if (k == kFolhasDeCadaLado || x + kEntreFolhas + 3.0f > f.x + f.w) continue;
-                const Vector2 ponta(x + kEntreFolhas + 3.0f, y + kAlturaDaFolha / 2.0f);
-                l.Acrescentar(Vector2(x1, ponta.y), ponta, cor);
-                l.Acrescentar(ponta, ponta + Vector2(-4.0f, -3.0f), cor);
-                l.Acrescentar(ponta, ponta + Vector2(-4.0f, 3.0f), cor);
+            const float largura = f.w / static_cast<float>(kColunas);
+            const float pe = campo.DentroDaMoldura().baixo - kDoFim;
+            for (int k = 0; k < kColunas; ++k) {
+                const Vector2 de(f.x + largura * static_cast<float>(k) + kFolga, pe - kAlturaDaFolha);
+                const Vector2 ate(f.x + largura * static_cast<float>(k + 1) - kFolga, pe);
+                const float gravada = mTabela.Gravada(k);
+                const bool pronta = gravada >= 1.0f;
+                Retangulo(l, de, ate, campo.Cor(pronta ? 230 : 70));
+                if (gravada > 0.0f) {
+                    l.Preencher(de, Vector2(de.x + (ate.x - de.x) * gravada, ate.y), campo.Cor(pronta ? 170 : 60));
+                }
+                // O ponteiro de uma folha para a seguinte.
+                if (k + 1 < kColunas) {
+                    const float meio = pe - kAlturaDaFolha / 2.0f;
+                    l.Acrescentar(Vector2(ate.x, meio), Vector2(ate.x + 2.0f * kFolga, meio), campo.Cor(110));
+                }
             }
+            if (mCorre <= 0.0f) return;
+            // Correndo, os riscos ficam para tras dele.
+            const float u = mCorre / kImpulso;
+            for (int k = 0; k < kRiscos; ++k) {
+                const float y = mOnde.y - 18.0f + 12.0f * static_cast<float>(k);
+                const float x = mOnde.x - mLado * 24.0f;
+                l.Acrescentar(Vector2(x, y), Vector2(x - mLado * kRisco * u, y), campo.Cor(200));
+            }
+            l.Clarear(mOnde, 40.0f, ComAlfa(campo.Cor(), 0.4f * u));
         }
 
+        /// Correndo, esvazia; senao, quanto do campo ja esta no indice.
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
-            return kRitmo.EmT(Agora());
+            if (mCorre > 0.0f) return {true, mCorre / kImpulso};
+            return {false, std::min(1.0f, static_cast<float>(mTabela.Prontas()) / static_cast<float>(kColunas - 1))};
         }
-
-        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
         Carimbo mCarimbo;
-        int mVezes = 0;
-        bool mAgindo = false;
+        Tabela mTabela;
+        float mAntes = 0.0f;
+        /// Quanto falta (s) do impulso dele.
+        float mCorre = 0.0f;
+        Vector2 mOnde;
+        float mLado = 1.0f;
     };
 }
 

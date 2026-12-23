@@ -9,6 +9,7 @@
 
 #include "../Battle.h"
 #include "../ProjectileManager.h"
+#include "../Agravantes/ZonasEmCampo.h"
 #include "../../TextoDeCena.h"
 #include "../../../Actors/Actor.h"
 #include "../../../Actors/Player/Player.h"
@@ -89,6 +90,11 @@ namespace PoderesDoAluno {
         return perigos;
     }
 
+    bool Campo::EmZona(const Vector2 onde, const float em) const {
+        const ZonasEmCampo* zonas = batalha.Zonas();
+        return zonas && zonas->Perigosa(onde, em);
+    }
+
     Boss* Campo::ProfessorMaisPerto(const Vector2 onde) const {
         Boss* melhor = nullptr;
         float perto = 0.0f;
@@ -140,11 +146,11 @@ namespace PoderesDoAluno {
     // ---- O relogio do poder e as alavancas ----
 
     void Poder::AgirAgora(Campo& /*campo*/) {
-        if (const Aprendizados::Ritmo* ritmo = SeuRitmo()) mRelogio.t = ritmo->Pular(mRelogio.t);
+        if (SeuRitmo()) mRelogio.pular = true;
     }
 
     void Poder::Encher(Campo& /*campo*/, const float fracao) {
-        if (const Aprendizados::Ritmo* ritmo = SeuRitmo()) mRelogio.t = ritmo->Adiantar(mRelogio.t, fracao);
+        if (SeuRitmo()) mRelogio.encher += fracao;
     }
 
     int Poder::Vezes() const {

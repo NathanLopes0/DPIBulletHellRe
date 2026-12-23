@@ -30,6 +30,12 @@ namespace Aprendizados {
             constexpr float kSomem = 2.85f;
             constexpr float kEntreTiros = 0.36f;
             constexpr float kVoo = 0.5f;
+            // O da direita defende: mira no derrubavel que desce para o aluno.
+            const float caiY = 0.3f + 0.1f * std::fmod(t, 1.8f);
+            constexpr float kCaiX = 0.84f;
+            q.pontos.push_back({Marca::TiroDoProfessor, kCaiX, caiY});
+            const auto alvoX = [&](const int k) { return k == Agentes::kDefensor ? kCaiX : kProfX; };
+            const auto alvoY = [&](const int k) { return k == Agentes::kDefensor ? caiY : kProfY + 0.04f; };
             const float vida = t - kNascem;
             const float tamanho = Agentes::Tamanho(vida, kSomem - kNascem);
             for (int k = 0; k < Agentes::kQuantos; ++k) {
@@ -41,24 +47,24 @@ namespace Aprendizados {
                     // fino ate o professor.
                     Circulo(q, Marca::Efeito, ax, ay, 0.03f * tamanho, 8);
                     q.pontos.push_back({Marca::Efeito, ax, ay});
-                    Tracar(q, Marca::Apagado, ax, ay, kProfX, kProfY + 0.04f);
+                    Tracar(q, Marca::Apagado, ax, ay, alvoX(k), alvoY(k));
                     // Pensa (...) e atira.
                     const float desde = std::fmod(vida + 0.13f * static_cast<float>(k), kEntreTiros);
                     const int pontos = std::clamp(static_cast<int>(desde / kEntreTiros * 4.0f), 0, 3);
                     if (pontos > 0) q.rotulos.push_back({std::string(static_cast<size_t>(pontos), '.'), ax, ay - 0.07f});
                 }
-                // As Duvidas de cada um, voando ate o professor.
+                // As Duvidas de cada um, voando ate o alvo dele.
                 for (int n = 0; n < 8; ++n) {
                     const float sai = kNascem + kEntreTiros * static_cast<float>(n + 1) - 0.13f * static_cast<float>(k);
                     if (sai >= kSomem || t < sai) continue;
                     const float u = (t - sai) / kVoo;
                     if (u >= 1.0f) continue;
-                    q.pontos.push_back({Marca::Duvida, ax + (kProfX - ax) * u, ay + (kProfY + 0.04f - ay) * u});
+                    q.pontos.push_back({Marca::Duvida, ax + (alvoX(k) - ax) * u, ay + (alvoY(k) - ay) * u});
                 }
             }
             q.legenda = t < kNascem ? "a cada 12 s, dois agentes nascem"
                         : t < 1.3f  ? "eles voam com você por 6 s"
-                        : t < kSomem ? "cada um mira no professor e atira"
+                        : t < kSomem ? "um ataca o professor; o outro derruba tiros"
                                      : "e voltam daqui a 12 s";
             return q;
         }

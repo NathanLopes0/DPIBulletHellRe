@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <deque>
 #include <optional>
 #include <string>
@@ -45,11 +46,11 @@ namespace Agravantes {
         constexpr int kColunas = 8;
         constexpr int kLinhas = 6;
         constexpr float kMeiaVida = 8.0f;
-        /// Antes de kAprende (s) de luta, o professor ainda nao aprendeu nada.
-        constexpr float kAprende = 6.0f;
-        /// A cada tanto (s), por nivel, ele enche a celula mais quente: kTiros tiros lentos caem do alto
-        /// da coluna dela, espalhados na largura da celula, a kRapidez (px/s).
-        float Periodo(int nivel);
+        /// De tempos em tempos (Zonas::Periodo), ele fecha as Celulas mais quentes (Zonas.h), por nivel, com pelo
+        /// menos kMorna (s) de calor. Quando elas fecham, Tiros tiros lentos caem do alto da coluna da mais
+        /// quente, espalhados na largura dela, a Rapidez (px/s).
+        constexpr float kMorna = 0.5f;
+        std::size_t Celulas(int nivel);
         int Tiros(int nivel);
         float Rapidez(int nivel);
 
@@ -59,9 +60,9 @@ namespace Agravantes {
             /// O aluno ficou 'dt' s na celula ('coluna', 'linha'); o calor de todas esquece um pouco.
             void Aquecer(int coluna, int linha, float dt);
             [[nodiscard]] float Calor(int coluna, int linha) const;
-            /// A celula mais quente (coluna, linha); no empate, a primeira (de cima, da esquerda). Sem
-            /// calor nenhum, nada.
-            [[nodiscard]] std::optional<std::pair<int, int>> MaisQuente() const;
+            /// As celulas (coluna, linha) com pelo menos 'minimo' (s) de calor, ate 'quantas', da mais quente
+            /// para a menos; no empate, a de cima, da esquerda.
+            [[nodiscard]] std::vector<std::pair<int, int>> MaisQuentes(std::size_t quantas, float minimo) const;
 
         private:
             std::vector<float> mCalor;
@@ -116,12 +117,12 @@ namespace Agravantes {
         std::vector<int> Vagas(int nivel, int parede, int vez);
     }
 
-    // ---- A paginacao (INF 451, o Goulart): a pagina que sai da memoria se enche de tiros ----
+    // ---- A paginacao (INF 451, o Goulart): a pagina que sai da memoria e uma zona da arena ----
     namespace Paginacao {
-        /// O campo vira kPaginas colunas. A cada tanto (s), por nivel, uma sai da memoria, em rodizio, e
-        /// kTiros tiros lentos caem do alto dela, espalhados na largura, a kRapidez (px/s).
+        /// O campo vira kPaginas colunas. A que sai da memoria, em rodizio, e uma zona (Zonas.h); quando ela
+        /// fecha, Tiros tiros lentos comecam a cair do alto dela, espalhados na largura, a Rapidez (px/s): e
+        /// com eles que a coluna reabre.
         constexpr int kPaginas = 4;
-        float Periodo(int nivel);
         int Tiros(int nivel);
         float Rapidez(int nivel);
         /// A pagina que sai na vez 'vez' (0, 1, 2...): o rodizio, da esquerda para a direita.

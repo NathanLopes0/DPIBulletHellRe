@@ -75,6 +75,9 @@ namespace {
                 Player& aluno = campo.aluno;
                 if (!aluno.JaFoiAcertadoPor(p.get(), p->TempoDeVida())) {
                     mPassaram.push_back({outro->GetCenter(), 0.0f});
+                    // Util uma vez por vez, e nao por tiro.
+                    if (mUtilNaVez != mVezes) Agiu();
+                    mUtilNaVez = mVezes;
                 }
                 aluno.FoiAcertadoPor(p.get(), p->TempoDeVida());
                 aluno.Raspou(p.get(), p->TempoDeVida());
@@ -115,6 +118,7 @@ namespace {
         Carimbo mCarimbo;
         DrawTextComponent* m404 = nullptr;
         int mVezes = 0;
+        int mUtilNaVez = 0;
         struct Passou {
             Vector2 onde;
             float idade = 0.0f;

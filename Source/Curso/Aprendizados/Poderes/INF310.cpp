@@ -5,9 +5,7 @@
 #include "INF310.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
-#include <numeric>
 
 namespace Aprendizados {
 
@@ -76,56 +74,37 @@ namespace Aprendizados {
         return Enchendo(de, de + kEspera, t);
     }
 
-    std::vector<std::size_t> CondicaoDeCorrida::Correm(const Vector2 aluno, const std::vector<Vector2>& tiros) {
+    bool CondicaoDeCorrida::Cruzam(const Tiro& a, const Tiro& b) {
+        const Vector2 entre = b.onde - a.onde;
+        const float perto = a.raio + b.raio + kFolga;
+        if (entre.LengthSq() > perto * perto) return false;
+        if (Vector2::Dot(entre, b.velocidade - a.velocidade) >= 0.0f) return false;
+        const float rapidez = a.velocidade.Length() * b.velocidade.Length();
+        if (rapidez <= 1.0f) return false;
+        static const float kCosseno = std::cos(Math::ToRadians(kAngulo));
+        return Vector2::Dot(a.velocidade, b.velocidade) <= rapidez * kCosseno;
+    }
+
+    std::optional<std::pair<std::size_t, std::size_t>> CondicaoDeCorrida::Par(const Vector2 aluno,
+                                                                               const std::vector<Tiro>& tiros) {
         std::vector<std::size_t> perto;
         for (std::size_t k = 0; k < tiros.size(); ++k) {
-            if ((tiros[k] - aluno).LengthSq() <= kAlcance * kAlcance) perto.push_back(k);
+            if ((tiros[k].onde - aluno).LengthSq() <= kAlcance * kAlcance) perto.push_back(k);
         }
-        std::stable_sort(perto.begin(), perto.end(), [&](const std::size_t a, const std::size_t b) {
-            return (tiros[a] - aluno).LengthSq() < (tiros[b] - aluno).LengthSq();
-        });
-        if (perto.size() > static_cast<std::size_t>(kQuantos)) perto.resize(static_cast<std::size_t>(kQuantos));
-        return perto;
-    }
-
-    std::vector<std::pair<std::size_t, std::size_t>> CondicaoDeCorrida::Pares(const std::vector<Vector2>& tiros) {
-        using Par = std::pair<std::size_t, std::size_t>;
-        const auto d = [&](const std::size_t a, const std::size_t b) { return (tiros[a] - tiros[b]).Length(); };
-        if (tiros.size() >= 4) {
-            // As tres maneiras de juntar quatro em dois pares: a de menor soma.
-            using Jeito = std::array<Par, 2>;
-            const std::array<Jeito, 3> jeitos{{{{{0, 1}, {2, 3}}}, {{{0, 2}, {1, 3}}}, {{{0, 3}, {1, 2}}}}};
-            const auto soma = [&](const Jeito& j) { return d(j[0].first, j[0].second) + d(j[1].first, j[1].second); };
-            const auto melhor = std::min_element(jeitos.begin(), jeitos.end(), [&](const auto& a, const auto& b) {
-                return soma(a) < soma(b);
-            });
-            return {(*melhor)[0], (*melhor)[1]};
-        }
-        if (tiros.size() < 2) return {};
-        // Dois ou tres: os dois mais perto entre si.
-        Par melhor{0, 1};
-        for (std::size_t a = 0; a < tiros.size(); ++a) {
-            for (std::size_t b = a + 1; b < tiros.size(); ++b) {
-                if (d(a, b) < d(melhor.first, melhor.second)) melhor = {a, b};
+        std::optional<std::pair<std::size_t, std::size_t>> melhor;
+        float menor = 0.0f;
+        for (std::size_t i = 0; i < perto.size(); ++i) {
+            for (std::size_t j = i + 1; j < perto.size(); ++j) {
+                const Tiro& a = tiros[perto[i]];
+                const Tiro& b = tiros[perto[j]];
+                if (!Cruzam(a, b)) continue;
+                const float d = ((a.onde + b.onde) * 0.5f - aluno).LengthSq();
+                if (melhor && d >= menor) continue;
+                menor = d;
+                melhor = {perto[i], perto[j]};
             }
         }
-        return {melhor};
-    }
-
-    Vector2 CondicaoDeCorrida::Correr(const Vector2 de, const Vector2 meio, const float dt) {
-        Vector2 falta = meio - de;
-        const float longe = falta.Length();
-        const float passo = kRapidez * std::max(0.0f, dt);
-        if (longe <= passo || longe < 1.0e-4f) return meio;
-        return de + falta * (passo / longe);
-    }
-
-    bool CondicaoDeCorrida::Cruza(const Vector2 de, const Vector2 ate, const Vector2 aluno, const float raio) {
-        // O ponto do caminho mais perto do aluno.
-        const Vector2 caminho = ate - de;
-        const float comprido = caminho.LengthSq();
-        const float u = comprido > 1.0e-6f ? std::clamp(Vector2::Dot(aluno - de, caminho) / comprido, 0.0f, 1.0f) : 0.0f;
-        return (de + caminho * u - aluno).LengthSq() < raio * raio;
+        return melhor;
     }
 
     bool Semaforo::Chegou(const float antes, const float agora, const float porta) {

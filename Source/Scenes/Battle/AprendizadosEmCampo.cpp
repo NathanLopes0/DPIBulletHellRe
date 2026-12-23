@@ -5,6 +5,7 @@
 #include "AprendizadosEmCampo.h"
 
 #include "Battle.h"
+#include "MedidaDoSemestre.h"
 #include "PoderesDoAluno/Campo.h"
 #include "PoderesDoAluno/SinaisEmCampo.h"
 #include "../../Actors/Player/Player.h"
@@ -30,6 +31,7 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
             mSinais->Vigiar(*poder, {Aprendizados::Da(id).tipo}, Aprendizados::Combos::E(id), mCampo->Cor());
             mPoderes.push_back(std::move(poder));
             ids.push_back(id);
+            mChaves.push_back(Aprendizados::Da(id).chave);
         }
     }
     // Os combos (S12): cada um rege os poderes de materia da classe dele, para puxar as alavancas.
@@ -46,16 +48,30 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
     }
     // As conexoes: saem do caderno, sem estar nele.
     for (const Aprendizados::Conexao c : Aprendizados::Conexoes::Ativas(caderno)) {
-        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo)) {
+        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo, static_cast<int>(mConexoes.size()))) {
             const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
             mSinais->Vigiar(*conexao, {Aprendizados::Da(d.a).tipo, Aprendizados::Da(d.b).tipo}, true,
                             PoderesDoAluno::kDouradoDaConexao);
             mConexoes.push_back(std::move(conexao));
+            mNomesDasConexoes.push_back(d.nome);
         }
     }
 }
 
 AprendizadosEmCampo::~AprendizadosEmCampo() = default;
+
+template <typename F>
+void AprendizadosEmCampo::Medindo(const std::string& quem, const PoderesDoAluno::Poder& poder, F&& agir) {
+    if (!mMedida) {
+        agir();
+        return;
+    }
+    const MedidaDoSemestre::Contagem antes = MedidaDoSemestre::Contar(mCampo->batalha);
+    const int uteis = poder.Uteis();
+    agir();
+    mMedida->Agiu(mCampo->batalha, quem, antes);
+    mMedida->Serviu(quem, poder.Uteis() - uteis);
+}
 
 bool AprendizadosEmCampo::DesfazerOAcerto(const Player& aluno) {
     if (&aluno != &mAluno) return false;
@@ -64,8 +80,14 @@ bool AprendizadosEmCampo::DesfazerOAcerto(const Player& aluno) {
     // ritmo nao pegariam. Em cada grupo, na ordem do caderno (os combos depois da carta que os
     // fechou): o primeiro que desfaz gasta a vez dele.
     for (const bool deRitmo : {true, false}) {
-        for (const auto& poder : mPoderes) {
-            if ((poder->SeuRitmo() != nullptr) == deRitmo && poder->DesfazerOAcerto(*mCampo)) return true;
+        for (size_t k = 0; k < mPoderes.size(); ++k) {
+            const auto& poder = mPoderes[k];
+            if ((poder->SeuRitmo() != nullptr) != deRitmo) continue;
+            bool desfez = false;
+            Medindo(mChaves[k], *poder, [&] { desfez = poder->DesfazerOAcerto(*mCampo); });
+            if (!desfez) continue;
+            if (mMedida) mMedida->Desfez(mChaves[k]);
+            return true;
         }
     }
     return false;
@@ -84,28 +106,34 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
     // So na luta valendo: a batalha nao avisa sem pausa no carregamento nem no fim.
     if (emPausa) return;
     mCampo->Andar(deltaTime);
-    for (const auto& poder : mPoderes) {
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        const auto& poder = mPoderes[k];
         // O relogio de cada poder anda com o da luta: com combo, mais depressa fora da vez ou mais
         // devagar nela (S12). A vez e o que a Recarga diz que age - na pilha, devolvendo tambem. Sem
         // alavanca, o agindo nem e perguntado.
         Aprendizados::RelogioDoPoder& relogio = poder->Relogio();
+        if (const Aprendizados::Ritmo* ritmo = poder->SeuRitmo()) relogio.Puxar(*ritmo);
         const bool comAlavanca = relogio.naEspera != 1.0f || relogio.naVez != 1.0f;
         relogio.Andar(deltaTime, comAlavanca && poder->Recarga(*mCampo).agindo);
-        poder->Atualizar(*mCampo, deltaTime);
+        Medindo(mChaves[k], *poder, [&] { poder->Atualizar(*mCampo, deltaTime); });
     }
     // As conexoes leem o que os poderes avisaram no quadro - e o que o acerto do quadro anterior
     // avisou -, e os avisos lidos se esquecem.
-    for (const auto& conexao : mConexoes) {
-        conexao->Relogio().Andar(deltaTime, false);
-        conexao->Atualizar(*mCampo, deltaTime);
+    for (size_t k = 0; k < mConexoes.size(); ++k) {
+        mConexoes[k]->Relogio().Andar(deltaTime, false);
+        Medindo(mNomesDasConexoes[k], *mConexoes[k], [&] { mConexoes[k]->Atualizar(*mCampo, deltaTime); });
     }
     mCampo->EsquecerAvisos();
     mSinais->Atualizar(*mCampo, deltaTime);
 }
 
 void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {
-    for (const auto& poder : mPoderes) poder->AntesDasColisoes(*mCampo);
-    for (const auto& conexao : mConexoes) conexao->AntesDasColisoes(*mCampo);
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AntesDasColisoes(*mCampo); });
+    }
+    for (size_t k = 0; k < mConexoes.size(); ++k) {
+        Medindo(mNomesDasConexoes[k], *mConexoes[k], [&] { mConexoes[k]->AntesDasColisoes(*mCampo); });
+    }
     mCampo->EsquecerAvisos();
 }
 
@@ -121,7 +149,16 @@ void AprendizadosEmCampo::AoSerAcertado(Battle& /*b*/, const Player& aluno, cons
     for (const auto& poder : mPoderes) poder->AoSerAcertado(*mCampo);
 }
 
+void AprendizadosEmCampo::AoDerrubar(Battle& /*b*/, const Actor* quemAtirou, const Vector2& onde) {
+    if (quemAtirou != &mAluno) return;
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoDerrubar(*mCampo, onde); });
+    }
+}
+
 void AprendizadosEmCampo::AoAcertarOProfessor(Battle& /*b*/, const Actor* quemAtirou, const bool ouviu) {
     if (quemAtirou != &mAluno || !ouviu) return;
-    for (const auto& poder : mPoderes) poder->AoAcertarOProfessor(*mCampo);
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoAcertarOProfessor(*mCampo); });
+    }
 }

@@ -18,6 +18,10 @@ namespace Devolutiva {
 
     /// A causa de um acerto sofrido que nao foi um projetil: o aluno encostou no professor.
     inline const std::string kEsbarrao = "esbarrao";
+    /// O comeco da causa de um acerto de uma zona da arena (ZonasEmCampo.h), antes do nome dela.
+    inline const std::string kZona = "zona: ";
+    /// Como a causa que nao tem desenho de projetil aparece no resultado: "encostar", ou o nome da zona.
+    std::string NomeDaCausa(const std::string& causa);
 
     /// O que custou nota numa fase.
     struct Fase {

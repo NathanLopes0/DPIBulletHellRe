@@ -13,6 +13,7 @@
 #include "../Battle.h"
 #include "../../../Actors/Actor.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
@@ -90,7 +91,9 @@ namespace {
                 Vector2 rumo = CentroDe(*professor) - topo;
                 if (rumo.LengthSq() < 1.0f) rumo = Vector2(0.0f, -1.0f);
                 rumo.Normalize();
-                campo.aluno.DispararExtra(topo, rumo);
+                if (const PlayerProjectile* devolvida = campo.aluno.DispararExtra(topo, rumo)) {
+                    campo.Avisar(Campo::Feito::Devolveu, topo, nullptr, devolvida->Id());
+                }
             }
             if (mPilha == 0) mDevolvendo = false;
         }

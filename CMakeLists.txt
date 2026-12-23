@@ -277,6 +277,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Semestre.h
         Source/Curso/Agravantes/Agravantes.cpp
         Source/Curso/Agravantes/Agravantes.h
+        Source/Curso/Agravantes/Zonas.cpp
+        Source/Curso/Agravantes/Zonas.h
         Source/Curso/SemestreArquivo.cpp
         Source/Curso/SemestreArquivo.h
         Source/Curso/Materias.h
@@ -387,6 +389,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/RegistroDaTentativa.h
         Source/Scenes/Battle/RelatorioDaSimulacao.cpp
         Source/Scenes/Battle/RelatorioDaSimulacao.h
+        Source/Scenes/Battle/MedidaDoSemestre.cpp
+        Source/Scenes/Battle/MedidaDoSemestre.h
         Source/Scenes/Battle/ClaroesDaMoldura.cpp
         Source/Scenes/Battle/ClaroesDaMoldura.h
         Source/Scenes/Battle/Colisoes.cpp
@@ -406,6 +410,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.cpp
         Source/Scenes/Battle/Agravantes/AgravanteEmCampo.cpp
         Source/Scenes/Battle/Agravantes/AgravanteEmCampo.h
+        Source/Scenes/Battle/Agravantes/ZonasEmCampo.cpp
+        Source/Scenes/Battle/Agravantes/ZonasEmCampo.h
         Source/Scenes/Battle/Agravantes/MapaDeCalor.cpp
         Source/Scenes/Battle/Agravantes/Overfitting.cpp
         Source/Scenes/Battle/Agravantes/Deadlock.cpp
@@ -977,6 +983,8 @@ add_executable(dpi_tests
         tests/test_semestre_aparece.cpp
         tests/test_semestre_em_dupla.cpp
         tests/test_agravantes.cpp
+        tests/test_zonas.cpp
+        tests/test_poderes_reativos.cpp
         tests/test_aprendizados.cpp
         tests/test_sinais_dos_poderes.cpp
         tests/test_alvos.cpp
@@ -1119,6 +1127,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
         Source/Curso/Agravantes/Agravantes.cpp
+        Source/Curso/Agravantes/Zonas.cpp
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h

@@ -83,6 +83,8 @@ public:
     /// Quantas vezes mais rapido o impulso valendo faz o aluno andar; 1 sem impulso. Quem renova o
     /// proprio impulso a cada quadro (o fecho de Kleene) ve por aqui se outro passou na frente.
     [[nodiscard]] float FatorDoImpulso() const { return mTempoDeImpulso > 0.0f ? mFatorDoImpulso : 1.0f; }
+    /// Quanto ainda falta do impulso (s); zero sem ele.
+    [[nodiscard]] float RestaDoImpulso() const { return mTempoDeImpulso; }
 
     /// O reforco do tiro (o Elixir do Lucas): por 'segundos', cada tiro sai em duas duvidas lado a
     /// lado, tingidas de 'tinta', e um rastro fraco da cor 'rastro' fica para tras quando ele anda

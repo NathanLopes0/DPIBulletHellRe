@@ -40,6 +40,8 @@ namespace {
             for (float& p : mPiscas) {
                 if (p >= 0.0f && (p += deltaTime) > kPisca) p = -1.0f;
             }
+            // A conexao pede casas: o relogio dela anda ja o tempo de cada uma.
+            Relogio().t += static_cast<float>(campo.Atender(Campo::Pedido::LerCasas)) * kPasso;
             // Um passo a cada kPasso do relogio do poder; um quadro longo anda mais de um.
             const auto passo = static_cast<int>(std::floor(Agora() / kPasso));
             while (mPasso < passo) {

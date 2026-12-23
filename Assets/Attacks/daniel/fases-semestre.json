@@ -10,6 +10,8 @@
   "StateFour": {
     "duracao": 20,
     "anuncio": "Validação cruzada: k = 5",
+    // As zonas da arena do semestre descansam: as cinco dobras sao a fase.
+    "zonas": false,
     "etapas": [
       { "nome": "Rodada1", "duracao": 4 }, { "nome": "Rodada2", "duracao": 4 }, { "nome": "Rodada3", "duracao": 4 },
       { "nome": "Rodada4", "duracao": 4 }, { "nome": "Rodada5", "duracao": 4 }

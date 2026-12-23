@@ -6,6 +6,7 @@
 
 #include <string>
 
+#include "../../Motor/Math.h"
 #include "../../Pesquisa/Tentativas.h"
 
 class Actor;
@@ -45,6 +46,8 @@ public:
     /// Um tiro de 'quemAtirou' (um aluno ou o orientador) acertou um corpo do chefe. 'ouviu': o chefe
     /// aceitou a pergunta, e ela pagou a nota - o escudo nao ouve.
     virtual void AoAcertarOProfessor(Battle&, const Actor* quemAtirou, bool ouviu) {}
+    /// Um tiro de 'quemAtirou' derrubou um projetil do professor, em 'onde'.
+    virtual void AoDerrubar(Battle&, const Actor* quemAtirou, const Vector2& onde) {}
 
     /// O tiro do aluno acertou o professor de perto - o "!!" (Nota::kFatorDaRespostaDupla). Conta
     /// pela distancia, mesmo que a condicao do experimento nao pague o perto.

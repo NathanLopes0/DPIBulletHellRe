@@ -7,10 +7,13 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <map>
 #include <set>
+#include <string>
 #include <vector>
 
 #include "../Source/Curso/Aprendizados/Aprendizados.h"
+#include "../Source/Curso/Semestre.h"
 
 using Aprendizados::Conexao;
 using Aprendizados::Id;
@@ -30,7 +33,7 @@ namespace {
 
 TEST_CASE("Conexoes: a lista e curada, de pares de classes diferentes e com texto") {
     const std::vector<C::Descricao>& lista = C::Lista();
-    REQUIRE(lista.size() == 2u);
+    REQUIRE(lista.size() == 12u);
     std::set<std::pair<Id, Id>> pares;
     for (size_t k = 0; k < lista.size(); ++k) {
         const C::Descricao& d = lista[k];
@@ -53,7 +56,9 @@ TEST_CASE("Conexoes: a lista e curada, de pares de classes diferentes e com text
     CHECK(C::Da(Conexao::DadosDeTreino).b == Id::Retropropagacao);
     CHECK(C::Peca(Id::Guardrails));
     CHECK(C::Peca(Id::Retropropagacao));
-    CHECK(!C::Peca(Id::Snapshot));
+    CHECK(!C::Peca(Id::Kanban));
+    // Duas pecas nunca sao da mesma materia: o aluno escolhe uma carta por materia, e nao as teria juntas.
+    for (const C::Descricao& d : lista) CHECK(Aprendizados::Da(d.a).materia != Aprendizados::Da(d.b).materia);
 }
 
 TEST_CASE("Conexoes: vale com as duas pecas, e a carta diz qual fecha") {
@@ -72,66 +77,78 @@ TEST_CASE("Conexoes: vale com as duas pecas, e a carta diz qual fecha") {
     CHECK(C::Fecha(Com({Id::Redirecionado, Id::Guardrails}), Id::Guardrails).empty());
 }
 
-TEST_CASE("Conexoes: o sorteio oferece uma carta de conexao, e so uma") {
-    // Com o 301 e o automato no caderno, as duas pecas da INF 420 fecham conexao.
-    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Rejeita});
-    int comGuardrails = 0;
-    int comRetro = 0;
-    for (std::uint32_t semente = 0; semente < 60u; ++semente) {
+TEST_CASE("Conexoes: o sorteio pesa o que o aluno ja tem e o que ainda vem") {
+    namespace P = Aprendizados::Pesos;
+    using V = std::vector<std::string>;
+    const auto peso = [](const std::vector<Id>& tem, const Id id, const V& aFrente) {
+        return Aprendizados::PesoDaCarta(Com(tem), id, aFrente);
+    };
+    // Caderno vazio e nada a frente: todas valem o mesmo.
+    for (const Id id : Aprendizados::DaMateria("INF420")) CHECK(peso({}, id, {}) == P::kBase);
+    // A classe que o aluno ja tem puxa um pouco (o gradiente e o overclock sao de movimento).
+    CHECK(peso({Id::Overclock}, Id::Gradiente, {}) == P::kBase + P::kDaClasse);
+    CHECK(peso({Id::Overclock}, Id::Agentes, {}) == P::kBase);
+    // Fechar uma conexao agora puxa muito mais: o 301 com a grade.
+    CHECK(peso({Id::Redirecionado}, Id::Guardrails, {}) == P::kBase + P::kFecha);
+    CHECK(peso({Id::Redirecionado}, Id::Retropropagacao, {}) == P::kBase);
+    // E a peca cujo par e de uma materia que ainda vem, no meio: a transition com o swap da INF 451.
+    CHECK(peso({}, Id::Transition, {"INF110", "INF451"}) == P::kBase + P::kPrepara);
+    CHECK(peso({}, Id::Transition, {"INF110", "INF425"}) == P::kBase);
+    // As parcelas somam: o snapshot fecha com a retropropagacao, e a classe dele ja esta no caderno.
+    CHECK(peso({Id::Retropropagacao, Id::Guardrails}, Id::Snapshot, {}) == P::kBase + P::kDaClasse + P::kFecha);
+}
+
+TEST_CASE("Conexoes: a carta que fecha sai quase sempre, e nunca sozinha") {
+    const Aprendizados::Caderno so301 = Com({Id::Redirecionado});
+    int fecham = 0;
+    std::set<Id> vistas;
+    constexpr int kSementes = 600;
+    for (std::uint32_t semente = 0; semente < kSementes; ++semente) {
         CAPTURE(semente);
-        const std::vector<Id> cartas = Aprendizados::Cartas(c, "INF420", semente);
+        const std::vector<Id> cartas = Aprendizados::Cartas(so301, "INF420", semente);
         REQUIRE(cartas.size() == 3u);
-        const bool g = Tem(cartas, Id::Guardrails);
-        const bool r = Tem(cartas, Id::Retropropagacao);
-        CHECK(g != r);
-        comGuardrails += g ? 1 : 0;
-        comRetro += r ? 1 : 0;
+        fecham += Tem(cartas, Id::Guardrails) ? 1 : 0;
+        vistas.insert(cartas.begin(), cartas.end());
         // Sem repetir, e na ordem do catalogo.
         CHECK(std::is_sorted(cartas.begin(), cartas.end(),
                              [](const Id x, const Id y) { return static_cast<int>(x) < static_cast<int>(y); }));
         CHECK(std::set<Id>(cartas.begin(), cartas.end()).size() == 3u);
         // A mesma semente, as mesmas cartas.
-        CHECK(Aprendizados::Cartas(c, "INF420", semente) == cartas);
+        CHECK(Aprendizados::Cartas(so301, "INF420", semente) == cartas);
     }
-    // A carta de conexao e sorteada entre as que fecham: as duas saem.
-    CHECK(comGuardrails > 0);
-    CHECK(comRetro > 0);
-
-    // So o 301: a grade sai sempre, com uma complementar (o aluno tem campo: a alucinacao) e uma
-    // surpresa (tiro ou movimento, que ele nao tem).
-    const Aprendizados::Caderno so301 = Com({Id::Redirecionado});
-    for (std::uint32_t semente = 0; semente < 40u; ++semente) {
-        CAPTURE(semente);
-        const std::vector<Id> cartas = Aprendizados::Cartas(so301, "INF420", semente);
-        REQUIRE(cartas.size() == 3u);
-        CHECK(Tem(cartas, Id::Guardrails));
-        CHECK(Tem(cartas, Id::Alucinacao));
-        const int surpresas = static_cast<int>(std::count_if(cartas.begin(), cartas.end(), [](const Id id) {
-            const Aprendizados::Tipo t = Aprendizados::Da(id).tipo;
-            return t == Aprendizados::Tipo::Tiro || t == Aprendizados::Tipo::Movimento;
-        }));
-        CHECK(surpresas == 1);
-    }
+    // Peso, e nao garantia: sem peso ela sairia em 60% das maos; com ele, em quase 90%.
+    CHECK(fecham > kSementes * 80 / 100);
+    CHECK(fecham < kSementes * 95 / 100);
+    // E as cinco da materia continuam saindo.
+    CHECK(vistas.size() == 5u);
 }
 
-TEST_CASE("Conexoes: sem conexao a fechar, o sorteio e o de sempre") {
-    // O mesmo de antes das conexoes, carta a carta: os ids tirados do Cartas.cpp anterior a elas.
-    using V = std::vector<Id>;
-    CHECK(Aprendizados::Cartas({}, "INF420", 0u) == V{Id::Agentes, Id::Retropropagacao, Id::Gradiente});
-    CHECK(Aprendizados::Cartas({}, "INF420", 1u) == V{Id::Retropropagacao, Id::Gradiente, Id::Alucinacao});
-    CHECK(Aprendizados::Cartas({}, "INF420", 3u) == V{Id::Gradiente, Id::Guardrails, Id::Alucinacao});
-    CHECK(Aprendizados::Cartas({}, "INF220", 1u) == V{Id::Indice, Id::Rollback, Id::Limit});
-    CHECK(Aprendizados::Cartas({}, "INF220", 3u) == V{Id::Rollback, Id::Distinct, Id::Limit});
-    // E para quem tem peca que a materia nao fecha.
-    CHECK(Aprendizados::Cartas(Com({Id::Snapshot}), "INF420", 7u) == Aprendizados::Cartas({}, "INF420", 7u));
-    // Com a peca de uma conexao que a materia nao fecha, tambem.
-    for (std::uint32_t semente = 0; semente < 20u; ++semente) {
-        CHECK(Aprendizados::Cartas(Com({Id::Guardrails}), "INF220", semente) ==
-              Aprendizados::Cartas({}, "INF220", semente));
+TEST_CASE("Conexoes: sem peso nenhum, as cinco saem por igual") {
+    std::map<Id, int> vezes;
+    constexpr int kSementes = 2000;
+    for (std::uint32_t semente = 0; semente < kSementes; ++semente) {
+        for (const Id id : Aprendizados::Cartas({}, "INF420", semente)) ++vezes[id];
     }
-    // Com tres ou menos faltando, saem todas, conexao ou nao.
-    Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Gradiente});
+    REQUIRE(vezes.size() == 5u);
+    // Tres de cinco: 60% das maos cada uma.
+    for (const auto& [id, n] : vezes) {
+        CAPTURE(static_cast<int>(id));
+        CHECK(n > kSementes * 55 / 100);
+        CHECK(n < kSementes * 65 / 100);
+    }
+    // Com tres ou menos faltando, saem todas, com peso ou sem.
+    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Gradiente});
     CHECK(Aprendizados::Cartas(c, "INF420", 3u) == std::vector<Id>{Id::Retropropagacao, Id::Guardrails, Id::Alucinacao});
+}
+
+TEST_CASE("Conexoes: as materias a frente sao as que ainda dao carta") {
+    using V = std::vector<std::string>;
+    const V codigos{"INF220", "INF332", "INF321", "INF420", "INF451", "INF429"};
+    CHECK(Semestre::MateriasAFrente(codigos, 0) == V{"INF332", "INF321", "INF420", "INF451"});
+    CHECK(Semestre::MateriasAFrente(codigos, 3) == V{"INF451"});
+    // A ultima prova nao deixa escolha: depois da quinta, nao vem mais nada.
+    CHECK(Semestre::MateriasAFrente(codigos, 4).empty());
+    CHECK(Semestre::MateriasAFrente({}, 0).empty());
 }
 
 TEST_CASE("Conexoes: a cota limita as vezes por janela") {

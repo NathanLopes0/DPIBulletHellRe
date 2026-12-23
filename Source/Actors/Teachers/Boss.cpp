@@ -624,6 +624,18 @@ std::vector<std::pair<float, std::string>> Boss::EtapasDa(const std::string& fas
     return it == mEtapasPorFase.end() ? std::vector<std::pair<float, std::string>>{} : it->second;
 }
 
+void Boss::RegistrarDescansos(const std::string& fase, std::vector<std::pair<float, float>> trechos) {
+    mDescansosPorFase[fase] = std::move(trechos);
+}
+
+bool Boss::ZonasDescansam() const {
+    const auto it = mDescansosPorFase.find(mLastStateName);
+    const auto* fsm = GetComponent<FSMComponent>();
+    if (it == mDescansosPorFase.end() || !fsm) return false;
+    const float t = fsm->GetStateTime();
+    return std::any_of(it->second.begin(), it->second.end(), [t](const auto& trecho) { return t >= trecho.first && t < trecho.second; });
+}
+
 void Boss::RegistrarIntercambio(const std::string& fase, const float aCada, const float aviso) {
     mIntercambioPorFase[fase] = {aCada, aviso};
 }

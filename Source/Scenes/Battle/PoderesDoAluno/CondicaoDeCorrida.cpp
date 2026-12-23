@@ -1,13 +1,11 @@
 //
-// A condicao de corrida (INF 310, o Vitor) valendo na luta: a cada 6 s, os quatro tiros do professor mais
-// perto do aluno (a ate 120 px) correm, em pares, para o mesmo lugar, e se destroem.
+// A condicao de corrida (INF 310, o Vitor) valendo na luta: dois tiros do professor que chegam ao mesmo
+// lugar ao mesmo tempo, perto do aluno e de rumos diferentes, se destroem. Um par de cada vez.
 //
 
 #include "Campo.h"
 
 #include <algorithm>
-#include <cmath>
-#include <optional>
 #include <vector>
 
 #include "../Battle.h"
@@ -15,6 +13,7 @@
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF310.h"
 #include "../../../Interface/Hud.h"
 
@@ -23,28 +22,15 @@ namespace {
 
     using namespace Aprendizados::CondicaoDeCorrida;
 
-    /// O tiro que corre: o ponteiro guardado so e o mesmo tiro se a idade bate - o pool o recicla. A mesma
-    /// folga do HLT.
-    constexpr float kFolgaDaIdade = 0.15f;
-
-    /// O caminho de quem corre passa a pelo menos tanto (px) do aluno, alem dos dois raios.
-    constexpr float kFolgaDoAluno = 8.0f;
-
-    /// O traco de quem corre e a ponta da seta (px), e quanto tempo (s) e ate onde (px) abre o choque.
+    /// As duas setas que chegam ao choque: o comprimento, o traco e a ponta (px).
+    constexpr float kSeta = 46.0f;
     constexpr float kTraco = 3.0f;
-    constexpr float kPonta = 12.0f;
+    constexpr float kPonta = 11.0f;
+    /// Quanto tempo (s) e ate onde (px) abre o choque.
     constexpr float kVidaDoChoque = 0.45f;
-    constexpr float kChoque = 48.0f;
-
-    Vector2 CentroDe(const BossProjectile& p) {
-        const auto* colisor = p.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : p.GetPosition();
-    }
-
-    float Raio(const BossProjectile& p) {
-        const auto* colisor = p.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetRadius() : 0.0f;
-    }
+    constexpr float kChoque = 44.0f;
+    /// O carimbo volta depois de tanto (s): os choques podem ser muitos.
+    constexpr float kEntreCarimbos = 2.5f;
 
     class CondicaoDeCorrida final : public Poder {
     public:
@@ -52,150 +38,87 @@ namespace {
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            mPasso = deltaTime;
+            mEspera = std::max(0.0f, mEspera - deltaTime);
+            mDoCarimbo += deltaTime;
             for (Choque& b : mChoques) b.idade += deltaTime;
             mChoques.erase(std::remove_if(mChoques.begin(), mChoques.end(),
                                           [](const Choque& b) { return b.idade > kVidaDoChoque; }),
                            mChoques.end());
         }
 
-        /// Antes das colisoes: os que correm andam para o meio do par, e no meio os dois se destroem; na
-        /// vez nova, os mais perto largam em pares. Os ponteiros guardados so servem de chave: so os tiros
-        /// vivos deste quadro (Campo::TirosSoltos) sao tocados.
+        /// Antes das colisoes: o par que se encosta agora nao chega a acertar o aluno.
         void AntesDasColisoes(Campo& campo) override {
-            const std::vector<BossProjectile*> soltos = campo.TirosSoltos();
-            const float agora = campo.Relogio();
-            for (Corrida& c : mCorridas) {
-                BossProjectile* a = Achar(c.a, soltos, agora);
-                BossProjectile* b = Achar(c.b, soltos, agora);
-                // Sem o par, o que sobrou segue como estava.
-                if (!a || !b) {
-                    c.acabou = true;
-                    continue;
-                }
-                c.a.onde = Correr(c.a.onde, c.meio, mPasso);
-                c.b.onde = Correr(c.b.onde, c.meio, mPasso);
-                if ((c.a.onde - c.meio).LengthSq() <= kEncontro * kEncontro &&
-                    (c.b.onde - c.meio).LengthSq() <= kEncontro * kEncontro) {
-                    a->Kill();
-                    b->Kill();
-                    campo.batalha.Faiscar(c.meio, Hud::Faisca::Derrubada);
-                    mCarimbo.Bater("race", c.meio + Vector2(0.0f, -26.0f), campo.Cor());
-                    mChoques.push_back({c.meio, 0.0f});
-                    c.acabou = true;
-                    continue;
-                }
-                // So a posicao e tocada, como no breakpoint: a velocidade fica a do tiro.
-                a->SetPosition(a->GetPosition() + (c.a.onde - CentroDe(*a)));
-                b->SetPosition(b->GetPosition() + (c.b.onde - CentroDe(*b)));
+            if (mEspera > 0.0f) return;
+            std::vector<BossProjectile*> soltos;
+            std::vector<Tiro> tiros;
+            for (BossProjectile* p : campo.TirosSoltos()) {
+                // Os da classe dele passam por ele: nao ha o que barrar.
+                if (p->Classe() >= 0 && p->Classe() == campo.aluno.Classe()) continue;
+                const auto* colisor = p->GetComponent<CircleColliderComponent>();
+                const auto* corpo = p->GetComponent<RigidBodyComponent>();
+                soltos.push_back(p);
+                tiros.push_back({colisor ? colisor->GetCenter() : p->GetPosition(), corpo ? corpo->GetVelocity() : Vector2::Zero,
+                                 colisor ? colisor->GetRadius() : 0.0f});
             }
-            mCorridas.erase(std::remove_if(mCorridas.begin(), mCorridas.end(), [](const Corrida& c) { return c.acabou; }),
-                            mCorridas.end());
-            // Larga depois de limpar as corridas acabadas: um endereco que o pool reciclou nao fica preso
-            // numa corrida velha.
-            const int vezes = kRitmo.Vezes(Agora());
-            if (vezes > mVezes) {
-                mVezes = vezes;
-                Largar(campo, soltos, agora);
+            const auto par = Par(campo.Centro(), tiros);
+            if (!par) return;
+            const Tiro& a = tiros[par->first];
+            const Tiro& b = tiros[par->second];
+            const Vector2 meio = (a.onde + b.onde) * 0.5f;
+            soltos[par->first]->Kill();
+            soltos[par->second]->Kill();
+            mEspera = kEspera;
+            Agiu();
+            campo.batalha.Faiscar(meio, Hud::Faisca::Derrubada);
+            mChoques.push_back({meio, Rumo(a.velocidade), Rumo(b.velocidade), 0.0f});
+            if (mDoCarimbo >= kEntreCarimbos) {
+                mDoCarimbo = 0.0f;
+                mCarimbo.Bater("race", meio + Vector2(0.0f, -26.0f), campo.Cor());
+                campo.Tocar("toque.wav", 30);
             }
         }
 
         void Desenhar(Campo& campo) override {
-            // De cada um do par sai uma seta para o meio: os dois querem o mesmo lugar, que acende.
+            // De onde cada um vinha sai uma seta para o meio: os dois queriam o mesmo lugar.
             DrawLinhasComponent& l = campo.Linhas();
-            const SDL_Color cor = campo.Cor(220);
-            for (const Corrida& c : mCorridas) {
-                for (const Vector2& onde : {c.a.onde, c.b.onde}) {
-                    Vector2 rumo = c.meio - onde;
-                    const float falta = rumo.Length();
-                    if (falta < kPonta) continue;
-                    rumo.Normalize();
-                    const Vector2 ponta = c.meio - rumo * 6.0f;
-                    Grossa(l, onde, ponta - rumo * kPonta, kTraco, cor);
+            for (const Choque& b : mChoques) {
+                const float u = b.idade / kVidaDoChoque;
+                const SDL_Color cor = ComAlfa(campo.Cor(), 1.0f - u * u);
+                for (const Vector2& rumo : {b.a, b.b}) {
+                    const Vector2 ponta = b.onde - rumo * 5.0f;
+                    Grossa(l, b.onde - rumo * kSeta, ponta - rumo * kPonta, kTraco, cor);
                     PontaDeSeta(l, ponta, rumo, kPonta, cor);
                 }
-                l.Clarear(c.meio, 30.0f, campo.Cor(130));
-                Circulo(l, c.meio, 6.0f, kBranco, 10);
+                Clarao(l, b.onde, kChoque, u, campo.Cor());
             }
-            for (const Choque& b : mChoques) Clarao(l, b.onde, kChoque, b.idade / kVidaDoChoque, campo.Cor());
         }
 
+        /// Cheia e acesa pronta para o proximo par; depois de um, enchendo.
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
-            return kRitmo.EmT(Agora());
+            return {mEspera <= 0.0f, 1.0f - mEspera / kEspera};
         }
 
-        [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
+        /// Encher (a redundancia, S12): a espera anda a fracao dela inteira.
+        void Encher(Campo& /*campo*/, const float fracao) override {
+            mEspera = std::max(0.0f, mEspera - fracao * kEspera);
+        }
 
     private:
-        struct Corredor {
-            const BossProjectile* tiro = nullptr;   ///< so a chave: nunca seguido
-            float idade = 0.0f;
-            float desde = 0.0f;   ///< relogio da luta
-            Vector2 onde;         ///< o centro, correndo
-        };
-        struct Corrida {
-            Corredor a;
-            Corredor b;
-            Vector2 meio;
-            bool acabou = false;
-        };
-
-        /// Os mais perto do aluno que o machucariam (os da classe dele passam por ele) largam, em pares,
-        /// para o meio de cada par. O par que se encontraria em cima do aluno nao larga.
-        void Largar(Campo& campo, const std::vector<BossProjectile*>& todos, const float agora) {
-            std::vector<BossProjectile*> soltos;
-            for (BossProjectile* p : todos) {
-                if (p->Classe() < 0 || p->Classe() != campo.aluno.Classe()) soltos.push_back(p);
-            }
-            std::vector<Vector2> onde;
-            onde.reserve(soltos.size());
-            for (const BossProjectile* p : soltos) onde.push_back(CentroDe(*p));
-            const Vector2 c = campo.Centro();
-            const auto* colisor = campo.aluno.GetComponent<CircleColliderComponent>();
-            const float raioDoAluno = colisor ? colisor->GetRadius() : 0.0f;
-            const std::vector<std::size_t> correm = Correm(c, onde);
-            std::vector<Vector2> deles;
-            for (const std::size_t k : correm) deles.push_back(onde[k]);
-            bool largou = false;
-            for (const auto& [i, j] : Pares(deles)) {
-                BossProjectile* a = soltos[correm[i]];
-                BossProjectile* b = soltos[correm[j]];
-                if (Correndo(a) || Correndo(b)) continue;
-                const Vector2 meio = (deles[i] + deles[j]) * 0.5f;
-                if (Cruza(deles[i], meio, c, raioDoAluno + Raio(*a) + kFolgaDoAluno) ||
-                    Cruza(deles[j], meio, c, raioDoAluno + Raio(*b) + kFolgaDoAluno)) {
-                    continue;
-                }
-                mCorridas.push_back({{a, a->TempoDeVida(), agora, deles[i]}, {b, b->TempoDeVida(), agora, deles[j]}, meio});
-                largou = true;
-            }
-            if (largou) campo.Tocar("toque.wav", 35);
-        }
-
-        [[nodiscard]] bool Correndo(const BossProjectile* p) const {
-            return std::any_of(mCorridas.begin(), mCorridas.end(),
-                               [&](const Corrida& c) { return c.a.tiro == p || c.b.tiro == p; });
-        }
-
-        /// O tiro que corre entre os vivos deste quadro, se ainda e o mesmo (a idade bate).
-        static BossProjectile* Achar(const Corredor& c, const std::vector<BossProjectile*>& soltos, const float agora) {
-            for (BossProjectile* p : soltos) {
-                if (p != c.tiro) continue;
-                const float esperada = c.idade + (agora - c.desde);
-                return std::fabs(p->TempoDeVida() - esperada) <= kFolgaDaIdade ? p : nullptr;
-            }
-            return nullptr;
+        static Vector2 Rumo(Vector2 velocidade) {
+            velocidade.Normalize();
+            return velocidade;
         }
 
         struct Choque {
             Vector2 onde;
+            Vector2 a;   ///< os rumos dos dois
+            Vector2 b;
             float idade = 0.0f;
         };
 
         Carimbo mCarimbo;
-        int mVezes = 0;
-        float mPasso = 0.0f;
-        std::vector<Corrida> mCorridas;
+        float mEspera = 0.0f;
+        float mDoCarimbo = kEntreCarimbos;
         std::vector<Choque> mChoques;
     };
 }

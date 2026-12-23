@@ -18,10 +18,11 @@ mais forte.
 
 - As **três primeiras** são a prova de sempre, sorteadas entre as mais fáceis da
   linha de base: a primeira no Normal, a segunda e a terceira já no Difícil.
-- As **três últimas** sobem rápido: matérias mais difíceis, todas no Difícil, e,
-  por cima da prova de sempre, **agravantes** — mecânicas a mais, ligadas ao
-  tema da matéria, que enchem a tela de tiros (muitos, e lentos, como num
-  *touhou*) e apertam o espaço do aluno.
+- As **três últimas** sobem rápido: matérias mais difíceis, todas no Difícil.
+- Da terceira em diante, por cima da prova de sempre, vêm os extras:
+  **agravantes** — mecânicas a mais, ligadas ao tema da matéria, que enchem a
+  tela de tiros (muitos, e lentos, como num *touhou*) e apertam o espaço do
+  aluno — e **fases extras** do professor.
 - Depois de cada matéria aprovada o aluno **escolhe um aprendizado** entre os
   três dela: um de tiro, um de defesa e um de campo. Todos são **passivos**:
   agem sozinhos, de X em X segundos, a cada tantas Dúvidas ou quando algo
@@ -60,7 +61,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 |---|---|---|
 | D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60. **Proposta**: para a dupla abrir, basta um dos dois |
 | D2 | Quantas matérias | **Seis**: três de aquecimento e três que sobem rápido |
-| D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil, e sem agravante por enquanto (seção 4.5). Para serem sempre as mesmas, basta deixar três no grupo |
+| D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil; só a terceira tem extras (D4). Para serem sempre as mesmas, basta deixar três no grupo |
 | D4 | As três últimas, e os extras | **Decidido** (22/12/2026): uma de cada grupo — médias, difíceis e as optativas —, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 2, 2 e 3) e fases extras (1, 1, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
 | D5 | Reprovar | **Proposta**: reprovar uma matéria encerra o semestre. A repescagem de cada prova (a fase final, entre 40 e 60) continua sendo a segunda chance |
 | D6 | A nota de cada matéria | **Proposta**: começa em 40, como sempre. A alternativa — a nota passar de uma prova para a outra, como vida — fica para depois da medição |
@@ -71,7 +72,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
-| D14 | Quantos poderes por matéria | **Decidido**: **cinco** por matéria, e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre: o mesmo semestre, as mesmas cartas. **Proposta**: os cinco são um de cada classe — tiro, defesa, campo e movimento — e um quinto de qualquer uma |
+| D14 | Quantos poderes por matéria | **Decidido**: **cinco** por matéria, e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os cinco são um de cada classe — tiro, defesa, campo e movimento — e um quinto de qualquer uma |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro combos e os números fecharam no passo 9 (S12) |
 
 ## 3. Os sistemas
@@ -201,10 +202,11 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   novo: o tiro falso (`BossProjectile::DefinirFalso`), que não acerta nem raspa
   o aluno, e que o piloto não desvia (o da alucinação). O pedaço de uma coisa
   que o chefe repõe a cada quadro (`BossProjectile::DefinirCenario`: a `<div>`
-  do Lucas, a barra e a cobrinha do Ferreira, o sítio da Sabrina) machuca, mas
-  não é tiro solto: os poderes não o contam nem o apagam, e só os que fogem do
-  perigo o veem (`Campo::Perigos`, `Aprendizados/Alvos.h`). Fora do semestre nada
-  muda: as batalhas da linha de base ficam idênticas.
+  do Lucas, a barra e a cobrinha do Ferreira, o sítio, a hélice e o glóbulo da
+  Sabrina, o disco e o caixeiro do Arroyo) machuca, mas não é tiro solto: os
+  poderes e os agravantes não o contam nem o apagam, e só os que fogem do perigo o
+  veem (`Campo::Perigos`, `Aprendizados/Alvos.h`). Fora do semestre nada muda: as
+  batalhas da linha de base ficam idênticas.
 - Os efeitos são de traço, ponto e texto (V9), numa camada de linhas embaixo dos
   tiros e do aluno; os agentes são a figura dos agentes do Júlio (a folha dos
   *tokens*, a mesma do poder dele de orientador).
@@ -229,19 +231,16 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
   passo, o que ele faz e, em azul claro, a conta dele (`Descricao::conta`: de
   quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Os
-  aprendizados agem sozinhos na luta, de tempos em tempos." O manche escolhe e o
+  aprendizados agem sozinhos, sem botão: a carta diz quando." O manche escolhe e o
   Botão 1 aprende.
 - As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
   sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
   ainda não tem, e na ordem do catálogo — os de tiro, o de movimento, os de
-  defesa e os de campo. O sorteio é o do jogo (`Variacao::Sorteio`, o mesmo em
-  qualquer máquina), com a semente do semestre e a prova
-  (`Semestre::SementeDaEscolha`): o mesmo semestre, as mesmas cartas. Com três
-  ou menos, saem todos, e a semente não muda nada; sem nenhum, a escolha é
-  pulada. A INF 420, a única com os cinco, dá as dez trincas possíveis; nas
-  sementes que têm a INF 420 na quarta etapa, a 32 e a 50 sorteiam os agentes, a
-  retropropagação e o gradiente, e a 7 sorteia o gradiente, os *guardrails* e a
-  alucinação.
+  defesa e os de campo. Duas saem por peso (S13) e a terceira é a vaga livre. O
+  sorteio é o do jogo (`Variacao::Sorteio`, o mesmo em qualquer máquina), com a
+  semente do semestre e a prova (`Semestre::SementeDaEscolha`): o mesmo
+  semestre, com as mesmas escolhas, dá as mesmas cartas. Com três ou menos,
+  saem todos, e a semente não muda nada; sem nenhum, a escolha é pulada.
 - A tela tem movimento, e os tempos dele são contas puras e testadas
   (`Destaque`). As cartas chegam de costas, uma atrás da outra, e viram: o verso
   mostra o símbolo da classe (`SimboloDaClasse`: a seta do tiro, as divisas do
@@ -326,6 +325,40 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
   anteriores (o `ExecuteAttack` é do chefe): guarda as rajadas que viu nascer
   em cada fase e as repete pela fábrica, como os outros.
 
+- **As zonas da arena** (revisão do equilíbrio, 7.8): nas nove matérias da quarta prova
+  em diante, o agravante também fecha pedaços do campo, cada um do jeito dele (5.4). A
+  zona avisa — o contorno inteiro já no lugar, e a hachura subindo até o alto — e depois
+  machuca quem estiver dentro. Não é projétil: nenhum poder a apaga, e a pressão dela é
+  a mesma para qualquer *build*.
+  - **O que toda zona cumpre** (`Curso/Agravantes/Zonas.h`, conferido em
+    `test_zonas.cpp` para toda matéria, nível e vez): avisa por pelo menos 1,2 s;
+    as que valem juntas deixam livre pelo menos 35% do campo; e de qualquer lugar
+    dele, quem reage em 0,4 s e anda a dois terços da velocidade do aluno escapa de
+    todas as da vez. A conta é feita de trás para a frente, lugar por lugar.
+  - **O acerto** é o de sempre (`Battle::AcertarOAluno`), um por zona e por aluno,
+    e só conta o centro do colisor: a imunidade (o 404, o `try`) passa por ela, e o
+    que desfaz acerto a desfaz. No resultado ela aparece pelo nome.
+  - **Com os poderes**: o professor parado (o `HLT` e a interrupção) para o relógio
+    das zonas. Quem muda de lugar de uma vez (o `goto`, o balanceamento, a troca de
+    contexto, o *cache*, o não-determinismo) não escolhe um lugar numa zona que
+    vale (`Campo::EmZona`), e quem salta tem 0,8 s de graça para sair de uma. A mesma
+    graça vale para quem está preso na corrente do Vitor, contada de quando ela solta:
+    ninguém leva a zona de que não teve como sair.
+  - **O descanso**: nas fases em que o próprio professor já fecha o campo de parede a
+    parede, ou pede que o aluno fique num lugar dele (o monstrinho do Daniel, o sítio
+    ativo da Sabrina), as zonas param. Quem diz isso é o `fases.json`, com `"zonas":
+    false` na fase ou na etapa (`arquivos-de-dados.md`); na repescagem, elas param em
+    toda matéria. Um teste confere que, com os descansos, elas ainda entram em pelo menos
+    dois quintos da prova.
+  - **Na luta**, o `ZonasEmCampo` tem o relógio, o acerto e o desenho; o agravante o
+    cria e a `Battle` só o mostra (`Battle::Zonas`) ao piloto e aos poderes. Na
+    troca de fase, a vez em curso se desfaz. O nome da zona fica na caixa mais perto do
+    aluno, por cima do que o professor desenha no campo.
+  - **O piloto** `esquiva` (e o `caca`) as vê 0,35 s depois de o aviso começar, joga
+    onde está até sobrar meio segundo, sai, e não atravessa a que vale. Quando a que
+    fecha onde ele está só vale depois de a vizinha abrir, ele espera na divisa. Fora do
+    semestre não há zona, e a conta dele é a de antes.
+
 ### S8. A tela da luta no semestre — *feito no passo 5; a recarga no passo 6*
 
 - A grade das seis provas (onde o aluno está), num canto.
@@ -384,7 +417,8 @@ testados):
   `semestre.json` diz qual é a sequência (`"sequencia"`), a marca guarda a dela
   (sem número, a primeira), e a primeira marca da mais nova toma o lugar da de
   antes, com qualquer nota. O ranking só mostra a mais nova que alguém já jogou.
-  As menções já ganhas ficam.
+  As menções já ganhas ficam. Está na 3 desde a revisão do equilíbrio (7.8): com as
+  zonas e os poderes novos, as notas de antes não se comparam.
 - **O ranking de semestres**: o Botão 3 na tela do fim abre a `TelaDeRanking`
   em duas listas, *Sozinho* e *Em dupla* (`PedidoDeRanking::semestre`;
   `Ranking::DeSemestres` e `DuplasNosSemestres`), começando pela de quem jogou:
@@ -508,11 +542,14 @@ o **combo** dela (D15).
   `Ritmo::Pular`; o que age por contagem ou por evento age já), **encher** uma
   fração da espera (`Poder::Encher`, `Ritmo::Adiantar`) e dizer quantas vezes
   agiu (`Poder::Vezes`). O combo só fala com os da classe dele
-  (`Poder::Reger`), e eles não sabem de combo. O que fica no relógio da luta é
-  o que é do mundo, e não do ritmo do poder: o `HLT` conta o tempo dos tiros do
-  professor nele. Por que assim, e não um ganho escrito em cada poder: as
-  alavancas do plano — agir junto, ritmo mais rápido, vez mais longa — valem
-  para os poderes de hoje e para os que vierem, sem um caso para cada um.
+  (`Poder::Reger`), e eles não sabem de combo. O que ele puxa do relógio vale no
+  quadro seguinte (`RelogioDoPoder::Puxar`): o combo age no meio do quadro, e o
+  poder que já passou pelo `Atualizar` veria a vez começar primeiro nas colisões —
+  era o que fazia o `HLT` esquecer a velocidade dos tiros (7.8). O que fica no
+  relógio da luta é o que é do mundo, e não do ritmo do poder: o `HLT` conta o
+  tempo dos tiros do professor nele. Por que assim, e não um ganho escrito em cada
+  poder: as alavancas do plano — agir junto, ritmo mais rápido, vez mais longa —
+  valem para os poderes de hoje e para os que vierem, sem um caso para cada um.
 - **Os combos**:
   - **tiro → compilação** (`gcc -O2`): aos 5 s, e depois a cada 10 s, os poderes
     de tiro agem juntos, e sai a Dúvida compilada: tantas Dúvidas juntas quantos
@@ -530,10 +567,11 @@ o **combo** dela (D15).
     aluno volta ao lugar guardado mais livre (o com menos tiros a 120 px), a
     pelo menos 70 px de onde o tiro pegou (`Cache::Destino`). Levar tiro sem
     *cache hit* invalida o *cache*: os lugares se vão.
-  - **defesa → redundância** (o RAID 1): quando um poder de defesa age (as
-    `Vezes` dele sobem), os outros enchem metade da espera (`Encher` 0,5) — o
-    que um disco escreve, o espelho também tem —; e o primeiro acerto de cada
-    prova é desfeito. Os dois discos ao lado do aluno ficam inteiros até lá, e
+  - **defesa → redundância** (o RAID 1): quando um poder de defesa serve — barra,
+    apaga ou desfaz (`Poder::Uteis`) —, o mais vazio dos outros enche metade da
+    espera (`Encher` 0,5), no máximo um a cada 4 s — o que um disco escreve, o
+    espelho também tem —; e o primeiro acerto de cada prova é desfeito. Antes
+    (7.8), toda vez enchia todos os outros, e três defesas se pagavam sozinhas. Os dois discos ao lado do aluno ficam inteiros até lá, e
     acendem quando espelham.
   - **campo → interrupção** (`IRQ`): aos 6 s, e depois a cada 12 s, o professor
     para por 1 s (`Boss::Congelar`; com o `HLT`, vale o mais longo dos dois), e
@@ -546,18 +584,20 @@ o **combo** dela (D15).
   quando o tiro acerta. A compilação era do tamanho de uma Dúvida e mirava onde
   o professor estava: lenta assim, errava, e mal mexeu na nota. Ficou grande,
   mira no encontro e elimina o código morto.
-- **O piloto que monta *build*** (S10): em 1000 semestres, ele fecha combo em
+- **O piloto que monta *build*** (S10), antes da nova sequência e do sorteio com
+  pesos (S13 tem os números de hoje): em 1000 semestres, ele fecha combo em
   107 (64 compilações, 22 redundâncias e 21 *caches*), e o do rodízio em 10. A
   interrupção ele nunca fecha: começa pela primeira carta, e ela quase nunca é a
   de campo. Os planos deixam fechar cada classe — três matérias com um poder
   dela entre as cinco primeiras provas (`Combos::Possiveis`) — em 173 dos 1000
   (tiro, campo e movimento) e 316 (defesa).
 - **Medir** (S10): a linha de base do semestre ganhou uma luta por combo — a
-  `c166_e4`, a `c193_e4` e a `c296_e4`, do piloto que monta *build*, e a
+  `c166_e4`, a `c126_e4` e a `c296_e4`, do piloto que monta *build*, e a
   `c7_e4`, a interrupção, com o caderno montado à mão —, e a conta de P4 com e
-  sem cada combo está na seção 7.5.
+  sem cada combo está na seção 7.5. A do *cache* era a `c193_e4`: com o sorteio
+  com pesos (S13), a semente 193 passou a fechar a redundância.
 
-### S13. As conexões — *primeira entrega do Buildcraft*
+### S13. As conexões — *primeira entrega do Buildcraft; doze desde a revisão do equilíbrio (7.8)*
 
 Pedido em 13/12/2026, pelo documento de design do *Buildcraft* (fora do
 repositório): além do combo de classe, uma segunda forma de combinar, a
@@ -580,30 +620,62 @@ o jeito de um agir. Os quatro combos (S12) não mudam.
     aluno), até 3; o próximo `backward()` solta uma Dúvida a mais por dado,
     depois das três dele, e os gasta (o carimbo `+N treino`). A recarga da
     retropropagação continua a mesma.
-- **Na luta**: cada peça avisa o que fez (`Campo::Avisar`: barrou, rejeitou,
-  retropropagou), e a conexão, um `Poder` sem barra na grade, lê os avisos do
-  quadro depois dos poderes (`AprendizadosEmCampo`, `PoderesDoAluno/Conexoes.cpp`).
-  No começo da luta, o nome de cada conexão aparece em cima do aluno.
-- **O sorteio** (`Aprendizados::Cartas`): quando alguma carta da matéria fecha
-  uma conexão com o caderno, sai uma — e só uma — delas, sorteada entre as que
-  fecham, com uma complementar (de classe que o aluno já tem) e uma surpresa (de
-  classe que ele não tem), se houver; faltando, completa pela ordem do sorteio.
-  Sem conexão a fechar, o sorteio é byte a byte o de antes. A carta de conexão só
-  sai quando fecha na hora: a escolha nunca promete conexão que não cabe mais.
+- **As outras dez** (22/12/2026, na revisão do equilíbrio), escolhidas pelo que
+  mudam no jeito de jogar, e não pela força:
+
+  | Conexão | Peças | O que muda | Limite |
+  |---|---|---|---|
+  | *await* | `HLT` + *Promise* | as Dúvidas atiradas com o *clock* parado esperam no ar e saem juntas, no professor, quando ele volta | 6 por vez |
+  | fita paga | Turing + amortizada | cada moeda gasta andando faz a cabeça ler duas casas na hora | 4 moedas a cada 4 s |
+  | tabela particionada | `SELECT` + partição | com o corredor aberto, a consulta lê também as duas bordas: o derrubável vira Dúvida, e o professor numa delas leva | 8 linhas por corredor |
+  | desvio previsto | predição + *transition* | depois da meia-volta, as três próximas Dúvidas preveem | uma a cada 2 s |
+  | pop guloso | pilha + guloso | o que a pilha devolve vai primeiro no derrubável mais perto | só as devolvidas |
+  | *write-back* | *transition* + *swap* | a meia-volta até 0,5 s depois de um tiro ir para o disco o descarrega na hora | uma a cada 3 s |
+  | limpeza de dados | `DISTINCT` + *outlier* | no fim do *outlier*, os desviados a menos de 40 px um do outro são repetidos, e somem | 8 por vez |
+  | passo a passo | divisão + *breakpoint* | o tiro parado vira derrubável, e a Dúvida que o derruba se divide | só enquanto parado |
+  | restauração | retropropagação + *snapshot* | o acerto desfeito solta três Dúvidas de onde pegou | uma a cada 8 s |
+  | notificação circular | fila circular + *observer* | dar a volta pela borda faz os olhos atirarem | uma a cada 1 s |
+
+- **Na luta**: cada peça avisa o que fez (`Campo::Avisar`), e a conexão, um
+  `Poder` sem barra na grade, lê os avisos do quadro depois dos poderes
+  (`AprendizadosEmCampo`, `PoderesDoAluno/Conexoes.cpp`). A que muda um poder
+  por dentro não mexe nele: pede (`Campo::Pedir`: ler casas, prever, descarregar,
+  notificar), e o poder atende no quadro seguinte sem saber de quem veio. O que
+  ele faz por um pedido não vira aviso: é assim que uma conexão não dispara
+  outra. No começo da luta, o nome de cada uma aparece em cima do aluno.
+- **O sorteio** (`Aprendizados::Cartas`, `Pesos`): duas das três cartas saem por
+  peso, sem reposição. Toda carta vale 2; mais 1 se o aluno já tem poder da
+  classe dela; mais 6 se ela fecha uma conexão agora; mais 2 se o par dela, numa
+  conexão, é de uma matéria que ainda vai dar carta neste semestre
+  (`Semestre::MateriasAFrente`). A terceira é a **vaga livre**: qualquer das que
+  sobraram, com a mesma chance. A carta que fecha sai em quase nove de cada dez
+  mãos, e nunca é garantida. Com a lista de duas e o sorteio de antes, quem
+  procurasse conexão a fechava em 13% dos semestres.
+- **As contas do sorteio**, em 5000 semestres (o caderno depois das cinco
+  escolhas):
+
+  | Quem escolhe | Fecha combo | Fecha conexão | Fecha duas |
+  |---|---|---|---|
+  | ao acaso | 46% | 12% | 0% |
+  | o rodízio do piloto | 35% | 12% | 1% |
+  | a classe que mais tem (o montador) | 99% | 9% | 0% |
+  | sempre a mesma classe | 86% | 7% | 0% |
+  | quem procura conexão | 43% | 71% | 15% |
+
+  Combo e conexão puxam para lados diferentes: a conexão pede duas classes, e o
+  combo, três cartas da mesma.
 - **Na tela**: a carta que fecha conexão tem a etiqueta ciano
   `ATIVA CONEXÃO: nome` no pé; com o cursor nela, a linha de baixo explica o
   efeito (e, na que fecha combo, `FECHA O COMBO nome:` e o que ele faz) **antes**
   da confirmação. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
   conexões ativas ficam numa linha própria na tela do semestre e no alto da
   escolha, com as duas peças, para consulta.
-- **Conferido**: a suíte (`test_conexoes.cpp` e a linha das conexões em
-  `test_aprendizados.cpp`, vistos falhando antes); a linha de base do semestre
-  sai idêntica à do CI da base (nenhum caderno dos pilotos fecha conexão, então
-  nenhuma luta gravada as exercita); a fumaça tradicional `b0_N_1`, idêntica; e
-  fotos da luta com as quatro peças e da escolha, na semente 7, etapa 4.
-- **Limitações**: nenhum balanceamento medido (o documento de design adia os
-  pilotos). As candidatas seguintes (predição + *transition*, *snapshot* +
-  *pipeline*) não entraram, nem as afinidades.
+- **Conferido** na primeira entrega: a suíte (`test_conexoes.cpp` e a linha das
+  conexões em `test_aprendizados.cpp`, vistos falhando antes), a fumaça
+  tradicional `b0_N_1`, idêntica, e fotos da luta e da escolha. As outras dez
+  foram medidas uma a uma na prova 6 (seção 7.8) e fotografadas na luta.
+- **De fora, de propósito**: *fork* + não-determinismo e lista + coletor, que só
+  multiplicariam uma o número da outra. As afinidades também não entraram.
 
 ## 4. A ordem
 
@@ -741,9 +813,7 @@ de design e a medição de equilíbrio (poderes e agravantes) no próximo marco.
 do Nathan, no estado deste passo: as 26 lutas, com 19 diferenças da gravada de
 antes (a do passo 7), que são as dos passos 11 a 13 e as quatro dos combos, que
 não tinham gravada. É a gravação que as seções 4.1 a 4.3 deixavam esperando. A
-tabela dela sai com `linha-de-base-semestre.sh --tabela`, e uma mudança de
-balanceamento depois desta pede outra autorização. O `SEMESTRE_ESTRITO` segue
-`nao` no CI até a sequência nova das provas ficar pronta.
+sequência nova das provas pediu outra, que é a de agora (4.6).
 
 **O limite conhecido**: o semestre largado pela ociosidade do gabinete não vai
 para a ficha.
@@ -759,14 +829,15 @@ da terceira em diante. Feita aos poucos:
 - **Os projéteis extras** (issue #9, feito): da terceira prova em diante, os
   agravantes nos níveis 1, 2, 2 e 3 (D4). As quatro fáceis que podem ser a
   terceira ganharam o delas (5.4).
-- **As fases extras** (#10 a #12): o professor ganha uma fase a mais nas provas 3
-  e 4, e duas nas provas 5 e 6. Quantidades aprovadas pelo Nathan em 22/12/2026.
-  O suporte (#10) está feito: a etapa diz quantas (`"fasesExtras"`), a fase mora
-  em `Assets/Attacks/<professor>/fases-semestre.json` e entra entre a terceira e a
+- **As fases extras** (#10 a #12, feito): o professor ganha uma fase a mais nas
+  provas 3 e 4, e duas nas provas 5 e 6. Quantidades aprovadas pelo Nathan em
+  22/12/2026. A etapa diz quantas (`"fasesExtras"`), a fase mora em
+  `Assets/Attacks/<professor>/fases-semestre.json` e entra entre a terceira e a
   decisão (`Source/Attacks/FasesExtras.h`; o formato está em
   `arquivos-de-dados.md`). Fora do semestre ninguém lê o arquivo. As fases estão
   na 5.5.
-- **A medição** (#13): na 7.7, com o que ela mudou nas fases extras.
+- **A medição** (#13, feito): na 7.7, com o que ela mudou nas fases extras. A
+  linha de base do semestre foi regravada depois dela e da dupla (4.6).
 
 ### 4.6 Depois do passo 15
 
@@ -790,12 +861,49 @@ Os dois pilotos juntos passam onde um sozinho reprova, como nas optativas do jog
 de sempre (INF 429 no Difícil: 0,0 sozinho e 70,2 em dupla). Não é garantia: no
 semestre inteiro da semente 1, a dupla zerou na etapa 3 (INF 321).
 
-**O que espera o Nathan**: as duas propostas (D1 e D12) e a gravação das quatro
-lutas em dupla (`d1_e2`, `d7_e3`, `d1_e5` e `d7_e6`), que saem como *sem gravada*
-até a próxima vez que a linha de base do semestre for regravada.
+**A linha de base do semestre foi regravada** outra vez em 22/12/2026, com a
+autorização do Nathan: 24 das 26 lutas de um aluno mudaram desde a do passo 14
+(só a primeira prova de cada semente segue igual), pela nova sequência (4.5) e
+pelo que a medição mudou nas fases extras (7.7); e entraram as quatro em dupla
+(`d1_e2`, `d7_e3`, `d1_e5` e `d7_e6`), que não tinham gravada. Os poderes
+redesenhados (#16) e a dupla (#17) não mudaram nenhuma das 26. A tabela sai com
+`linha-de-base-semestre.sh --tabela`. Daqui em diante uma luta diferente da
+gravada reprova no CI (`SEMESTRE_ESTRITO: sim`), e uma mudança de balanceamento
+pede outra autorização.
 
-**O que falta**: as outras conexões do documento de design e a medição de
-equilíbrio dos poderes — em dupla, com dois cadernos no mesmo campo, inclusive.
+**O que faltava** — as outras conexões do documento de design e a medição de
+equilíbrio dos poderes — veio na revisão do equilíbrio (4.7).
+
+### 4.7 Depois da revisão do equilíbrio
+
+Feita em 22 e 23/12/2026, em seis levas, todas medidas na 7.8. O que mudou:
+
+- **Os poderes que anulavam as provas** (o Kanban, a redundância e o *swap*) ganharam
+  limite ou custo, e doze dos que agiam sozinhos passaram a responder ao que o aluno faz
+  (5.2).
+- **As conexões** são doze, e o sorteio das cartas tem pesos (S13).
+- **As zonas da arena** entram com os agravantes nas nove matérias das provas 4 a 6 (S7,
+  5.4). Nenhum poder as apaga.
+- **O recorde de semestre recomeça**: o `semestre.json` foi à sequência 3 (S9).
+
+No que é do jogo de sempre só entrou o que ele não lê: a marca de cenário na hélice e no
+glóbulo da Sabrina e no disco e no caixeiro do Arroyo, o `"zonas": false` de algumas fases e o
+aviso de projétil derrubado aos ouvintes da batalha. Mudou também o piloto `esquiva`, que
+nenhuma linha de base usa. A tradicional seguiu idêntica em todas as levas.
+
+**A linha de base do semestre foi regravada** em 23/12/2026, uma vez só, no fim da revisão,
+como o Nathan pediu. As três primeiras provas sem poderes, nas duas sementes, e a prova 2 da
+semente 7, com o `SELECT`, saíram idênticas, quadro a quadro: sem zona e sem poder mudado, a
+luta é a mesma. As outras 22 mudaram por três razões: as zonas das provas 4 a 6, o sorteio
+com pesos, que dá outras cartas ao caderno do piloto, e as regras novas dos poderes. O
+`segue`, que não vê zona nenhuma, agora zera a prova 4 com e sem o caderno do piloto. E a luta
+do *cache* passou a ser a `c126_e4`, porque a semente 193 fecha agora a redundância.
+
+**O que espera o Nathan**: as propostas D1 e D12, e jogar as provas 4 a 6. O piloto não diz se
+o tamanho e o aviso das zonas são justos, se a prova 4, que continua fácil para quem só desvia
+bem, pede mais, nem quanto valem o índice, a PCA e os outros de movimento na mão de alguém.
+
+**O que falta medir**: a dupla, com dois cadernos no mesmo campo.
 
 ## 5. O catálogo
 
@@ -876,11 +984,14 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
-- **agentes** (tiro). *Joga*: a cada 12 s, dois agentes nascem do lado do
-  aluno e voam com ele por 6 s. Cada um decide sozinho: mira no professor e
-  lança uma Dúvida a cada 0,4 s. *Se vê*: os agentes da fase do Júlio (a folha
-  dos *tokens*, a mesma do poder dele de orientador), cada um com um fio fino
-  até o alvo, e um `…` de quem está pensando antes de cada tiro.
+- **agentes** (tiro), cada um com um objetivo desde a revisão do equilíbrio (7.8).
+  *Joga*: a cada 12 s, dois agentes nascem do lado do aluno e voam com ele por 6 s,
+  cada um lançando uma Dúvida a cada 0,4 s. Um ataca: mira no professor. O outro
+  defende: mira onde vai estar o derrubável mais perto do aluno, a até 460 px, e,
+  sem nenhum, ataca também. *Se vê*: os agentes da fase do Júlio (a folha dos
+  *tokens*, a mesma do poder dele de orientador), cada um com um fio tracejado até o
+  alvo e um `…` de quem está pensando antes de cada tiro; o defensor leva um escudo
+  (um hexágono em volta dele), e o alvo dele, uma mira.
 - ***guardrails*** (defesa). *Joga*: a cada 15 s, os *guardrails* sobem em volta
   do aluno por 5 s e barram até três tiros: o tiro que encosta neles some.
   Barrados os três, eles caem antes da hora. *Se vê*: uma grade de proteção de
@@ -925,13 +1036,15 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   apaga de cima para baixo em 0,45 s; o contador são oito casas numa coluna do
   lado esquerdo do aluno (o *pipeline* fica do direito), enchendo de baixo para
   cima.
-- **índice** (movimento). *Joga*: a cada 10 s, `CREATE INDEX`: por 3 s o aluno
-  anda 1,5 vez mais rápido, como a busca que deixa de varrer a tabela. O
-  impulso não soma com o arranque do *overclock*: se os dois caem juntos, o
-  índice espera o outro acabar e volta pelo que falta. *Se vê*: as folhas da
-  árvore B+ do índice, presas no campo sob os pés do aluno — cada uma com duas
-  chaves e o ponteiro para a próxima —, que vêm e vão enquanto ele corre por
-  cima delas; o carimbo `CREATE INDEX` no começo e `DROP INDEX` no fim.
+- **índice** (movimento), reativo desde a revisão do equilíbrio (7.8). *Joga*: o
+  campo vira oito colunas, e a que o aluno deixa entra no índice 3,5 s depois.
+  Voltar a uma indexada não varre a tabela: ele anda 1,5 vez mais rápido por meio
+  segundo, e a entrada se gasta. Quem vai e volta pelo caminho que já fez corre;
+  quem só foge para a frente, não. O impulso não soma com o de outro poder: com um
+  valendo, a entrada se gasta à toa. O *cache* (S12) grava as entradas mais
+  depressa. *Se vê*: as oito folhas da árvore B+ no chão do campo, uma por coluna e
+  cada uma ligada à seguinte, que enchem enquanto a entrada é gravada e acendem
+  prontas; correndo, os riscos atrás do aluno e o carimbo `index seek`.
 - **`ROLLBACK`** (defesa). *Joga*: a cada 20 s, `BEGIN`: uma transação de 5 s se
   abre em volta do aluno. Se a nota cair até o fim, `ROLLBACK`: ela volta ao que
   era no `BEGIN`; se não, `COMMIT`. Dentro da transação, dá para arriscar mais.
@@ -945,11 +1058,15 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   outros somem. As rajadas de tiros colados abrem buracos. *Se vê*: por meio
   segundo, cada par desfeito se liga por um traço, do que fica ao que saiu, com
   um X no que saiu; o carimbo `DISTINCT` sai em cima do aluno.
-- **`LIMIT`** (campo; o quinto). *Joga*: a cada 12 s, por 3 s, `LIMIT 16`: o
-  professor não passa de 16 tiros no campo, e o tiro que nasceria a mais some ao
-  nascer, antes de acertar alguém. Os que já estavam no campo ficam. *Se vê*: a
-  placa `LIMIT 16` embaixo do professor enquanto vale, o carimbo dela em cima do
-  aluno no começo, e um X por 0,35 s onde nasceu cada tiro a mais.
+- **`LIMIT`** (campo; o quinto), sem apagar nada desde a revisão do equilíbrio
+  (7.8). *Joga*: a cada 12 s, por 3 s, `LIMIT 16`: só 16 tiros do professor andam no
+  campo. O que nasce a mais é da próxima página: espera parado onde nasceu, e sai,
+  por ordem de chegada, quando abre vaga. Os que já estavam andando seguem. No fim da
+  vez, a fila que sobrou sai aos poucos: toda em até 8 s, antes da próxima vez, e com
+  no máximo 0,2 s entre um e outro. O tiro na fila ainda machuca quem encosta nele.
+  *Se vê*: a placa `LIMIT 16` embaixo do professor enquanto vale, com uma casa por
+  vaga; um anel em cada tiro que espera, aceso nos três que vão sair; e o carimbo
+  dela em cima do aluno no começo.
 
 #### INF 213 · Salles · Estruturas de Dados (feito nos passos 3 e 8)
 
@@ -980,10 +1097,11 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   passo dela, e come o tiro do professor que encosta nela (`push`), até oito.
   Cheia, ou 10 s depois do primeiro que entrou na pilha vazia, `pop`: ela
   devolve todos no professor mais perto, o último que entrou primeiro, um a cada
-  0,12 s; devolvendo, ela não come. *Se vê*: a capivara da fase do Salles, menor,
-  e os blocos da pilha ao lado dela, como no poder dele de orientador, com o de
-  cima — o próximo a sair — aceso; os carimbos `push()` e `pop()`, e no `pop`
-  os blocos saem de cima para baixo, como Dúvidas.
+  0,5 s. Devolvendo, ela não come: cheia, são uns 4 s em que o aluno está sem ela
+  (até a revisão do equilíbrio, 7.8, era um a cada 0,12 s). *Se vê*: a capivara da
+  fase do Salles, menor, e os blocos da pilha ao lado dela, como no poder dele de
+  orientador, com o de cima — o próximo a sair — aceso; os carimbos `push()` e
+  `pop()`, e no `pop` os blocos saem de cima para baixo, como Dúvidas.
 - ***heap*** (defesa; o quinto). *Joga*: a cada 9 s (a primeira aos 6 s), se há
   tiros do professor a menos de 160 px, os sete mais perto do aluno viram uma
   *heap* de mínimo pela distância, e o mais perto sai primeiro: `extractMin()`
@@ -1008,12 +1126,18 @@ histograma, a *sprint*, a bala de prata e o `kill -9`).
   some e aparece recomeça a conta) e mira no encontro. Se ele foge mais rápido
   que a Dúvida, ela vai para onde ele está. *Se vê*: por meio segundo, o
   tracejado da Dúvida até o encontro e uma mira lá, com o carimbo `previsto`.
-- ***overclock*** (movimento) — *já em jogo* (passo 3), agora sem o foco.
-  *Joga*: o clock sobe sozinho, de 1 a 8 GHz em 8 s. Em 8 GHz ele arranca: por
-  1,5 s o aluno anda mais rápido e solta uma Dúvida a mais em cada borda do
-  clock; depois volta a 1 GHz. *Se vê*: a onda quadrada embaixo do aluno, que
-  acelera com o mostrador `4 GHz`; no arranque, o aluno fica branco de quente e
-  o rastro é a própria onda.
+- ***overclock*** (movimento) — *já em jogo* (passo 3), agora sem o foco e, na
+  revisão do equilíbrio (7.8), com o calor. *Joga*: o clock sobe sozinho, de 1 a
+  8 GHz em 8 s — a menos de 170 px do professor, em 4. Em 8 GHz ele espera a
+  primeira corrida do aluno (0,25 s para o mesmo lado) e arranca: por 1,5 s o
+  aluno corre 1,6 vez mais rápido e solta uma Dúvida a mais em cada borda do
+  clock; depois volta a 1 GHz. O desvio curto, de menos de 0,1 s para um lado,
+  sai na velocidade de sempre. Levar tiro na subida corta pela metade o que o
+  clock subiu. O arranque não soma com outro impulso: com um valendo, o clock
+  espera em 8 GHz. *Se vê*: a onda quadrada embaixo do aluno, que acelera com o
+  mostrador `4 GHz`, e alaranja perto do professor, dentro do anel que aparece
+  em volta dele; no arranque, o aluno fica branco de quente e o rastro é a
+  própria onda.
 - **ECC** (defesa). *Joga*: armado — a primeira vez aos 6 s de luta, e de novo
   15 s depois de cada correção —, o código de correção de erro desfaz o próximo
   acerto: o acerto vira um bit virado, que o ECC desvira, e a nota não cai. Como
@@ -1052,8 +1176,8 @@ uma a cada duas.
 - **não-determinismo** (defesa) — *do catálogo de antes*, agora sozinho.
   *Joga*: a cada 12 s, o aluno abre um ramo: por 2 s ele está em dois estados,
   ele e o espelho dele, do outro lado do campo (nos mesmos limites do aluno),
-  que anda espelhado e atira junto — cada Dúvida nova do aluno sai também do
-  espelho, espelhada. Se o aluno leva um tiro, o ramo dele é rejeitado e ele
+  que anda espelhado e atira junto — cada Dúvida do gatilho sai também do
+  espelho, espelhada; as dos outros poderes, não. Se o aluno leva um tiro, o ramo dele é rejeitado e ele
   segue no do espelho: o acerto não conta, e ele aparece lá, protegido por
   0,5 s. O espelho que leva um tiro só some. No modo de plataforma e preso na
   câmera do Lucas Ferreira não há o outro lado, e o ramo não abre. *Se vê*: o
@@ -1077,12 +1201,17 @@ uma a cada duas.
   relógio do poder, e o cache (S12) a faz crescer mais depressa. *Se vê*: cada
   letra fica no rastro, onde foi lida, e some com a palavra; no arranque, as
   letras acendem e `a*` aparece em cima do aluno, acima da fita da Turing.
-- **estado morto** (campo; o quinto). *Joga*: a cada 14 s, o professor cai no
-  estado morto do autômato, de onde nada sai: por 1,5 s, nenhum tiro dele nasce
-  — o que nasceria some ao nascer, como no `LIMIT` —, e os que já estavam no
-  campo seguem. *Se vê*: o estado em volta do professor, um círculo com a volta
-  em si mesmo em cima e o rótulo `morto`; um `×` por um instante onde cada tiro
-  não nasceu; o carimbo `estado morto`.
+- **estado morto** (campo; o quinto), reativo desde a revisão do equilíbrio
+  (7.8). *Joga*: o aluno escreve andando. Cada virada é uma letra, depois de
+  40 px para o lado novo (o toque curto não conta), e com três em 2 s o autômato
+  do professor não tem para onde ir: ele cai no estado morto, de onde nada sai.
+  Por 1,5 s, nenhum tiro dele nasce — o que nasceria some ao nascer, como no
+  `LIMIT` —, e os que já estavam no campo seguem. O autômato lê pela primeira vez
+  aos 4 s, e de novo 12 s depois de cada palavra. Na interrupção (S12), o
+  professor cai com o IRQ, e a leitura do aluno não se gasta. *Se vê*: os três
+  estados em cima do aluno, um aceso por letra; no estado morto, um círculo em
+  volta do professor, com a volta em si mesmo em cima e o rótulo `morto`; um `×`
+  por um instante onde cada tiro não nasceu; o carimbo `estado morto`.
 
 #### INF 332 · Arroyo · Projeto e Análise de Algoritmos (feito no passo 10)
 
@@ -1174,9 +1303,11 @@ uma a cada duas.
   novo; o carimbo `301`.
 - **`transition`** (movimento). *Joga*: virar não freia — a meia-volta, de 135
   graus para mais (nas oito direções do fecho de Kleene), vira um impulso de
-  0,3 s, 1,6 vez mais rápido, no máximo um a cada 1 s. Parado mais de 0,12 s, a
-  direção de antes se esquece: começar a andar não é virar. Não soma com outro
-  impulso. *Se vê*: a curva do *ease-out* ao lado do aluno, com um ponto andando
+  0,3 s, 1,6 vez mais rápido, no máximo um a cada 1 s. Desde a revisão do
+  equilíbrio (7.8), só conta a de quem vinha andando há 0,25 s sem virar: o toque
+  curto, de acertar a mira ou passar numa brecha, não vira impulso. Parado mais de
+  0,12 s, o rumo de antes se esquece: começar a andar não é virar. Não soma com
+  outro impulso. *Se vê*: a curva do *ease-out* ao lado do aluno, com um ponto andando
   nela, e o carimbo `transition`.
 - **`Promise`** (tiro; o quinto). *Joga*: uma Dúvida em cada quatro (as do aluno
   e as dos outros poderes) é uma promessa: voa 0,12 s, para no ar, pendente,
@@ -1248,11 +1379,14 @@ uma a cada duas.
   parado, como na margem (em cima, o desenho do tiro o cobriria), com `‖` e o
   número da linha ao lado (`linha 42`). Cada tiro parado conta como uma vez
   dele; a redundância (S12) enche metade da espera de 2 s.
-- **erro de compilação** (campo). *Joga*: a cada 14 s, o professor esquece um
-  ponto e vírgula e trava por 1,5 s: não anda nem atira. Os tiros que já saíram
-  seguem. *Se vê*: `error: expected ';'` em cima do professor, com o sublinhado
-  ondulado do editor e um `^` embaixo dele. Na interrupção (S12), ele
-  trava junto, e a trava dura 50% mais.
+- **erro de compilação** (campo), reativo desde a revisão do equilíbrio (7.8).
+  *Joga*: cada projétil que o aluno derruba é um erro do professor, e cada quinze
+  acertos nele, outro. Com três, o compilador desiste e ele trava por 1,5 s: não anda
+  nem atira. Os tiros que já saíram seguem, e a próxima trava só vem 8 s depois; os
+  erros de sobra esperam por ela. *Se vê*: um X vermelho em cima do professor para
+  cada erro que ele já tem; travado, `error: expected ';'` com o sublinhado ondulado
+  do editor e um `^` embaixo dele (com ele no alto do campo, tudo vai para baixo). Na
+  interrupção (S12), ele trava junto, sem gastar os erros, e a trava dura 50% mais.
 - **`goto`** (movimento). *Joga*: a cada 8 s o `goto` fica armado, e o aluno
   andando salta para o rótulo à frente: até 110 px no rumo em que anda (as oito
   direções), no lugar mais longe sem perigo a menos de 28 px da borda dele (os
@@ -1264,11 +1398,14 @@ uma a cada duas.
   ele chegou, ligados por uma seta tracejada; o carimbo `goto L2;`; armado, um
   `:` pisca ao lado do aluno.
 - **ponteiro** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em cada cinco
-  é um ponteiro: ela sabe onde o professor está, e não onde estava (`&prof`), e
-  voa atrás dele, virando até 240° por segundo, sem perder a rapidez. Se o
-  professor some, ela segue reta. Na compilação (S12), a próxima já é um
-  ponteiro. *Se vê*: o rótulo `*p` em cima dela, e uma seta fina e tracejada
-  dela até o professor enquanto ela voa.
+  é um ponteiro, e aponta para o último alvo que o aluno acertou. Se foi o professor
+  (`*p`), ela sabe onde ele está, e não onde estava, e voa atrás dele, virando até
+  240° por segundo, sem perder a rapidez. Se foi um projétil derrubável, ela vai no
+  seguinte (`*p++`, desde a revisão do equilíbrio, 7.8): o mais perto de onde aquele
+  caiu, a até 360 px; se esse some, no seguinte dele, e sem vizinho, no professor.
+  Quem quer limpar o campo derruba um, e os ponteiros seguem a lista. Na compilação
+  (S12), a próxima já é um ponteiro. *Se vê*: o rótulo `*p` ou `*p++` em cima dela, e
+  uma seta tracejada até o alvo enquanto ela voa.
 
 #### INF 310 · Vitor · Programação Concorrente e Distribuída (feito no passo 11)
 
@@ -1279,14 +1416,16 @@ uma a cada duas.
   leva tiro: é só processo. *Se vê*: o filho é o aluno em contorno, com o `pid`
   em cima (`pid 2`), ligado ao pai por um traço fino que pulsa; no fim,
   `exit(0)`. Na compilação (S12), o `fork()` é na hora.
-- **condição de corrida** (defesa). *Joga*: a cada 6 s, os quatro tiros do
-  professor mais perto do aluno (a até 120 px) correm, em pares, para o mesmo
-  lugar, e se destroem. Só os tiros soltos (`Campo::TirosSoltos`) que
-  machucariam o aluno: o que está num posto do professor, o enfeite, o falso e o
-  da classe do aluno ficam fora. O par que se encontraria em cima do aluno não
-  larga. Só a posição de quem corre é tocada. *Se vê*: cada par ligado por um
-  traço com uma seta em cada ponta, o encontro no meio com uma faísca, e o
-  carimbo `race`. A redundância (S12) adianta a próxima.
+- **condição de corrida** (defesa), reativa desde a revisão do equilíbrio (7.8).
+  *Joga*: dois tiros do professor que chegam ao mesmo lugar, na mesma hora, se
+  destroem. Eles se encostam a até 200 px do aluno, vindos de rumos diferentes (25
+  graus ou mais) e se aproximando: os que andam lado a lado, e os pedaços de um que
+  acabou de se abrir, não contam. Um par a cada 0,4 s, o mais perto do aluno. Onde os
+  tiros se cruzam é onde vale a pena ficar. Só os tiros soltos (`Campo::TirosSoltos`)
+  que machucariam o aluno: o que está num posto do professor, o enfeite, o falso e o
+  da classe do aluno ficam fora. *Se vê*: uma seta do rumo de cada um até o ponto do
+  choque, um clarão e o carimbo `race`, no máximo um a cada 2,5 s. A redundância (S12)
+  enche metade da espera.
 - **semáforo** (campo). *Joga*: a cada 15 s, `P(s)`: uma porta se fecha acima do
   aluno, de parede a parede, por 4 s. O tiro que chega nela para e espera; passa
   um de cada vez, a cada 0,7 s de luta. No `V(s)`, quem ainda esperava morre de
@@ -1320,12 +1459,16 @@ uma a cada duas.
 
 #### INF 425 · Daniel · Ciência de Dados (feito no passo 12)
 
-- **regressão** (tiro) — *da reserva de antes*. *Joga*: uma Dúvida em cada três
-  mira onde o professor vai estar: a reta dos últimos lugares dele diz para onde
-  ele vai, e ela vai lá. *Se vê*: os pontos dos últimos lugares do professor, a
-  reta tracejada que passa por eles e segue adiante, e o `x` do previsto, onde a
-  Dúvida mira. A reta é a dos mínimos quadrados dos lugares do último segundo,
-  um a cada 0,1 s; a mira é uma só, quando ela sai. Na compilação (S12), a
+- **regressão** (tiro) — *da reserva de antes* —, que aprende desde a revisão do
+  equilíbrio (7.8). *Joga*: uma Dúvida em cada quatro mira onde o professor vai
+  estar: a reta dos últimos lugares dele diz para onde ele vai, e ela vai lá. As que
+  acertam treinam o modelo: a cada cinco acertos, mais delas miram — uma em cada
+  três, uma em cada duas, todas. Três erros seguidos (as que passam dele), e o modelo
+  recomeça: o professor mudou de jeito. *Se vê*: os pontos dos últimos lugares do
+  professor, a reta tracejada que passa por eles e segue adiante, e o `x` do
+  previsto, onde a Dúvida mira; o carimbo `R² = 0,99` quando todas miram e `R² = 0`
+  quando ele recomeça. A reta é a dos mínimos quadrados dos lugares do último
+  segundo, um a cada 0,1 s; a mira é uma só, quando ela sai. Na compilação (S12), a
   próxima já mira.
 - ***outlier*** (defesa). *Joga*: a cada 15 s, por 2,5 s, o aluno fica fora da
   curva: os tiros que chegam a 90 px dele desviam. *Se vê*: o sino da gaussiana
@@ -1339,19 +1482,24 @@ uma a cada duas.
   símbolo dele (V8). O tiro que fica é o mais perto do centróide; com o
   centróide a menos de 60 px do aluno, ele fica onde estava. Na interrupção
   (S12), ele age junto com o IRQ.
-- **PCA** (movimento). *Joga*: a cada 10 s, por 3 s, a análise de componentes
-  principais acha o eixo em que o aluno mais andou no último segundo (o
-  autovetor maior dos passos dele), e nesse eixo ele anda 1,6 vez mais rápido;
-  no outro, como sempre. O impulso não soma com outro: com um valendo, o ganho
-  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
-  vê*: a seta `PC1` atravessando o aluno no eixo principal e a `PC2`, curta e
-  apagada, no outro.
-- **histograma** (campo; o quinto). *Joga*: a cada 12 s, o campo vira oito
-  colunas, os tiros do professor de cada uma são contados, e a mais cheia é
-  cortada: os tiros dela somem. No empate, a mais perto do aluno. Na
-  interrupção (S12), ele age junto com o IRQ. *Se vê*: as barras do histograma
-  no pé do campo, por 1 s, a mais alta acesa; a coluna cortada riscada de cima a
-  baixo; o carimbo `max`.
+- **PCA** (movimento), reativa desde a revisão do equilíbrio (7.8). *Joga*: os
+  passos do aluno são os dados. Depois de 0,6 s andando quase só num eixo (90% da
+  variância dos passos nele), a análise o acha, e nele o aluno anda 1,6 vez mais
+  rápido, indo ou voltando; no outro, como sempre. O eixo se perde com o aluno
+  parado por 0,25 s ou quando ele muda de rumo (menos de 70% da variância); o desvio
+  curto não o perde. O impulso não soma com outro: com um valendo, o ganho espera. O
+  *cache* (S12) acha o eixo antes. *Se vê*: a nuvem dos passos, uma elipse em volta
+  do aluno, com a seta `PC1` no eixo dela e a `PC2`, curta e apagada, no outro.
+- **histograma** (campo; o quinto), reativo desde a revisão do equilíbrio (7.8).
+  *Joga*: o campo vira oito colunas, e a que tem mais tiros do professor (três ou
+  mais; no empate, a mais perto do aluno) fica marcada. O aluno que fica 0,8 s
+  dentro dela a corta: os tiros dela somem. É a coluna mais perigosa do campo, e
+  entrar nela é a escolha. A marca fica pelo menos 1,2 s no lugar, e não sai
+  dali com o aluno dentro; a primeira aparece aos 4 s, e outra 8 s depois de cada
+  corte. Na interrupção (S12), a mais cheia é cortada com o IRQ, sem gastar a
+  espera. *Se vê*: as barras no pé do campo, a mais alta acesa com o rótulo
+  `max`, e os lados da coluna tracejados; com o aluno dentro, ela enche de baixo
+  para cima; no corte, a coluna riscada e o carimbo `max`.
 
 #### INF 221 · Maria Lúcia · Engenharia de Software (feito no passo 12)
 
@@ -1367,28 +1515,37 @@ uma a cada duas.
   três. O acerto que viria quebra um teste em vez de tirar nota. *Se vê*: os três
   testes em cima do aluno, `✓` quando passam e `✗` quando quebram; o carimbo
   `teste quebrou`. A redundância (S12) enche metade da espera do próximo.
-- **Kanban** (campo). *Joga*: o professor tem limite de trabalho em andamento:
-  com mais de 40 tiros dele em campo, os mais velhos são cancelados, um a um, até
-  sobrar 40. É o que segura as telas cheias das últimas etapas. *Se vê*: o
-  cartão `WIP 40/40` ao lado do professor; cada tiro cancelado é riscado e some.
-  Na interrupção (S12), o IRQ baixa o limite para 30 naquele instante.
-- ***sprint*** (movimento) — *da reserva*. *Joga*: a cada 12 s, por 3 s, a
-  *sprint*: o aluno anda 1,3 vez mais rápido, e cada Dúvida do gatilho sai com
-  outra ao lado. O impulso não soma com outro: com um valendo, a *sprint*
-  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
-  vê*: o quadro `sprint` em cima do aluno, com a barra do *burndown* descendo;
-  no fim, o carimbo `entregue`.
-- **bala de prata** (tiro; o quinto) — *da reserva*. *Joga*: a cada 10 s, sai do
-  aluno a bala de prata, mirada no professor: quatro Dúvidas juntas, uma em
-  cima da outra, que voam como uma só e acertam como quatro. Na compilação
-  (S12), ela sai na hora. *Se vê*: a bala, maior, num anel prateado; o carimbo
-  `no silver bullet?` quando ela sai.
+- **Kanban** (campo). *Joga*: o professor tem limite de trabalho em andamento, e
+  quem o cumpre é o aluno. A cada dez acertos no professor, ou um projétil
+  derrubado, um cartão fica pronto; com mais de 40 tiros dele em campo, o cartão
+  é usado e cancela até seis dos mais velhos. Sem passar de 40, os cartões
+  esperam, até três. *Se vê*: o cartão `WIP 52/40` ao lado do professor, com a
+  barra do próximo e um quadrado por cartão pronto; cada tiro cancelado é riscado
+  e some. Na interrupção (S12), o IRQ dá um cartão a mais, com o limite em 30.
+  Até a revisão do equilíbrio (7.8), o limite de 40 valia o tempo todo, de graça.
+- ***sprint*** (movimento) — *da reserva* —, reativa desde a revisão do equilíbrio
+  (7.8). *Joga*: doze acertos no professor sem levar tiro enchem o *backlog*, e a
+  *sprint* começa: por 4 s, o aluno anda 1,3 vez mais rápido, e cada Dúvida do
+  gatilho sai com outra ao lado. O prazo não estica, como no Scrum. Quem acerta mais
+  doze dentro dela entrega tudo, e o próximo *backlog* enche com seis. Levar tiro
+  fora dela o esvazia. O impulso não soma com outro: com um valendo, a *sprint*
+  espera. Com o *cache* (S12), cada acerto enche mais. *Se vê*: em cima do aluno, um
+  quadrinho por acerto que falta (o *burndown*) e, embaixo, a barra do prazo
+  descendo; no fim, o carimbo `entregue!` ou `fim do prazo`.
+- **bala de prata** (tiro; o quinto) — *da reserva* —, carregada pelo aluno desde a
+  revisão do equilíbrio (7.8). *Joga*: dezesseis acertos no professor a carregam, e
+  ela sai, mirada nele: cinco Dúvidas juntas, uma em cima da outra, que voam como uma
+  só e acertam como cinco. Levar um tiro tira metade da carga. Na compilação (S12),
+  ela sai na hora, sem gastar a carga. *Se vê*: a bala, maior, num anel prateado; o
+  carimbo `no silver bullet?` quando ela sai.
 
 #### INF 451 · Goulart · Sistemas Operacionais (feito no passo 12)
 
 - ***swap*** (tiro). *Joga*: o tiro do professor que raspa o aluno (o raspão,
-  `Raspao.h`) vai para o *swap*: some, e 2 s depois volta do disco como Dúvida,
-  do pé do campo, direto no professor. Quanto mais cheia a tela, mais raspões e
+  `Raspao.h`) e sai da faixa sem acertar vai para o *swap*: some, e 2 s depois
+  volta do disco como Dúvida, do pé do campo, direto no professor. Enquanto está
+  na faixa, ele ainda acerta: antes (7.8), sumia no instante do raspão, e o *swap*
+  era um escudo em volta do aluno. Quanto mais cheia a tela, mais raspões e
   mais Dúvidas. *Se vê*: o tiro raspado encolhe num risco até o ícone do disco,
   no pé do campo, que acende com o contador; na volta, a Dúvida sai do disco.
   Cabem oito no *swap*. Na compilação (S12), os que estão nele voltam na hora.
@@ -1401,8 +1558,10 @@ uma a cada duas.
   60 px não deixava o *snapshot* sair no Difícil (seção 7.1).
 - **Round Robin** (campo). *Joga*: a cada 15 s, por 4 s, os tiros do professor
   entram no rodízio: só um quarto anda de cada vez, por 0,35 s, e os outros
-  esperam parados. *Se vê*: o grupo da vez acende (um anel em cada tiro dele), e
-  um relógio de quatro fatias, perto do aluno, gira com o *quantum*. Na interrupção (S12), a vez dura 50% mais.
+  esperam parados. *Se vê*: cada tiro parado leva o arco do grupo dele, um quarto de
+  volta, e no grupo da vez o anel se fecha; um relógio de quatro fatias, perto do
+  aluno, gira com o *quantum*, e o quarto aceso é o arco que anda. Na interrupção
+  (S12), a vez dura 50% mais.
 - **troca de contexto** (movimento). *Joga*: armado a cada 9 s: quando um tiro
   do professor chega a 50 px do aluno, o escalonador troca de contexto — o
   aluno sai da CPU por 0,3 s, sem levar tiro, e volta 90 px para o lado com
@@ -1410,10 +1569,13 @@ uma a cada duas.
   espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
   vê*: o contorno do aluno fica onde ele estava, com `ctx save`, ligado por um
   traço ao lugar novo, onde sai `ctx restore`.
-- **`kill -9`** (defesa; o quinto) — *da reserva*. *Joga*: a cada 5 s, o tiro do
-  professor mais perto do aluno, a até 160 px, recebe `SIGKILL` e some. A
-  redundância (S12) enche metade da espera. *Se vê*: a mira em cima do tiro por
-  um instante, um `X` onde ele sumiu e o carimbo `kill -9`.
+- **`kill -9`** (defesa; o quinto) — *da reserva* —, reativo desde a revisão do
+  equilíbrio (7.8). *Joga*: armado, ele espera o tiro que vai acertar o aluno, se o
+  aluno seguir como vai: o que chegaria primeiro, a menos de 0,25 s dele, recebe
+  `SIGKILL` e some. O próximo arma 8 s depois; sem nenhum vindo, ele segue armado. Era
+  o mais perto, a cada 5 s, viesse ou não. A redundância (S12) enche metade da
+  espera. *Se vê*: o sinal que sai do aluno, a mira que fecha no tiro, um `X` onde ele
+  sumiu e o carimbo `kill -9`; armado, a barra dele fica acesa na grade.
 
 ### 5.3 Na reserva
 
@@ -1450,15 +1612,15 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 | INF 331 (Vladimir) | fita | a cabeça lê uma fita no alto do campo, e cada 1 lido cai. *Feito*: a cada 8, 7 ou 6 s, uma fita de 10 casas atravessa o campo, logo abaixo do quadro e da grade, com 4, 5 ou 6 delas em 1; 1 s depois, a cabeça a lê, uma casa a cada 0,25 s, numa vez da esquerda para a direita e na outra de volta, e cada 1 lido solta um tiro, a 70, 85 ou 100 px/s |
 | INF 321 (Lucas) | *pop-up* | janelas se abrem em cima do aluno e descem. *Feito*: a cada 8, 7,5 ou 6,5 s, 1, 2 ou 2 janelas se abrem no alto, a primeira na coluna do aluno, e descem a 65, 75 ou 90 px/s. Cada uma é uma moldura de 3 por 3 tiros, com o meio vazio; o do canto de cima, à direita, é o "x": só ele é derrubável, e derrubá-lo fecha a janela inteira |
 | INF 250 (Ricardo) | barramento | os bits descem as linhas de dados no ritmo do *clock*. *Feito*: o campo tem 8 linhas; a cada 6,5, 5,5 ou 4,5 s, um byte entra pelo alto, com um tiro em cada linha em 1 (3, 4 ou 5 delas). Os bits só andam na subida do *clock*: a cada 0,9, 0,8 ou 0,7 s, descem 56 px em 0,25 s e esperam a próxima. As linhas com bit acendem na subida |
-| INF 340 (Luizinho) | vazamento de memória | os tiros não somem: ficam boiando devagar, e a tela enche se ninguém os desfizer. *Feito*: dos tiros do chefe que saem do campo, um em cada 3, 2 ou 2 (nível 1, 2 ou 3) volta para dentro da borda e boia de volta por onde veio, a 20, 25 ou 30 px/s, derrubável e marcado por um anel, até ser derrubado ou recolhido depois de 12 s; no máximo 6, 9 ou 12 ao mesmo tempo |
-| INF 110 (André) | laço infinito | os tiros dão a volta nas bordas, em vez de sair. *Feito*: dos tiros do chefe que saem do campo, um em cada 3, 2 ou 1 (nível 1, 2 ou 3) reaparece pela borda oposta, com a mesma velocidade, e fica marcado por um anel por 0,6 s; cada tiro volta uma vez só. Nenhum tiro novo: só os do próprio chefe |
-| INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham. *Feito*: cada cortina é uma coluna de 12 vagas, de ponta a ponta, com corredores de duas vagas (3, 3 ou 2, no nível 1, 2 ou 3) que não batem com os da outra e mudam a cada vez; a cada 9, 8 ou 7 s, uma sai de cada parede para o meio, a 45, 55 ou 65 px/s. As paredes acendem 0,8 s antes |
-| INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira. *Feito*: o campo vira uma grade de 8 por 6, e o calor de cada célula é o tempo que o aluno passou nela, esquecido pela metade a cada 8 s. Depois de 6 s de luta, a cada 7, 5,5 ou 4,5 s (nível 1, 2 ou 3), 3, 4 ou 5 tiros caem do alto da coluna da célula mais quente, a 70, 85 ou 100 px/s; a célula aparece contornada por um instante |
-| INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto. *Feito*: o agravante guarda as rajadas que o chefe solta em cada fase (até 8 por fase, de até 12 tiros; a rajada fecha no primeiro quadro sem tiro novo) e, da segunda fase em diante, a cada 6, 5 ou 4 s (nível 1, 2 ou 3), repete uma das fases anteriores, em rodízio, de onde o chefe estiver, a 0,7 da velocidade; um anel em volta do chefe marca a repetição |
-| INF 451 (Goulart) | paginação | o campo vira páginas (colunas), e as que saem da memória se enchem de tiros lentos, em rodízio. *Feito*: o campo vira 4 páginas (colunas); a cada 6, 5 ou 4,5 s (nível 1, 2 ou 3), a próxima, da esquerda para a direita, sai da memória: fica sombreada por 1,5 s, e 4, 5 ou 6 tiros caem do alto dela, espalhados na largura, a 60, 75 ou 90 px/s |
-| INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer. *Feito*: o caminho é o dos últimos 3 s, um ponto a cada 0,25 s, sem o último segundo; a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 3, 4 ou 5 pontos espalhados dele recebem um tiro cada, da parede mais perto, a 80, 95 ou 110 px/s; os pontos aparecem ligados por um instante |
-| INF 429 (Michel) | convolução | uma grade de tiros lentos varre o campo como um *kernel*. *Feito*: o *kernel* é uma grade de 3 por 3 tiros, a 30 px um do outro, com dois furos (nível 1 e 2) ou um (nível 3) que mudam de lugar a cada vez; a cada 8, 7 ou 6 s, ele varre uma das 4 faixas do campo, de cima para baixo, alternando o lado de onde vem, a 55, 65 ou 75 px/s, com a grade desenhada em volta |
-| INF 491 (Sabrina) | mutação | os tiros mudam de tipo enquanto voam: maiores, mais rápidos, divididos. *Feito*: a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 2, 3 ou 4 tiros soltos do chefe, espalhados entre os que estão no campo, andando e a mais de 150 px do aluno, mudam no ar, em rodízio: ficam 1,6 vez maiores, 1,5 vez mais rápidos, ou se dividem em dois, abertos 25° para cada lado. Cada tiro muda uma vez só, e um anel marca o lugar |
+| INF 340 (Luizinho) | vazamento de memória | os tiros não somem: ficam boiando devagar, e a tela enche se ninguém os desfizer. *Feito*: dos tiros do chefe que saem do campo, um em cada 3, 2 ou 2 (nível 1, 2 ou 3) volta para dentro da borda e boia de volta por onde veio, a 20, 25 ou 30 px/s, derrubável e marcado por um anel, até ser derrubado ou recolhido depois de 12 s; no máximo 6, 9 ou 12 ao mesmo tempo. *Com zonas* (S7): o campo é o *heap*, em 8 blocos (4 colunas por 2 andares); a cada 7,5 s, o coletor avisa por 1,7 s e libera (`free()`) 2, 3 ou 4 deles, nunca dois lado a lado, por 1,0, 1,2 ou 1,4 s. Das cinco coletas que ele sabe fazer, escolhe a que leva mais vazados, e os que estão nela somem: quem os junta num canto limpa o campo |
+| INF 110 (André) | laço infinito | os tiros dão a volta nas bordas, em vez de sair. *Feito*: dos tiros do chefe que saem do campo, um em cada 3, 2 ou 1 (nível 1, 2 ou 3) reaparece pela borda oposta, com a mesma velocidade, e fica marcado por um anel por 0,6 s; cada tiro volta uma vez só. Nenhum tiro novo: só os do próprio chefe. *Com zonas* (S7): o campo é uma matriz de 4 por 5; a cada 7 s, a linha `i` e a coluna `j` inteiras do elemento da vez (`m[i][j]`) avisam por 1,9 s e fecham juntas por 0,8, 1,0 ou 1,2 s. Em vinte vezes, os dois laços passam pela matriz toda |
+| INF 310 (Vitor) | *deadlock* | duas cortinas lentas fecham pelos lados e deixam corredores que abrem e fecham. *Feito*: cada cortina é uma coluna de 12 vagas, de ponta a ponta, com corredores de duas vagas (3, 3 ou 2, no nível 1, 2 ou 3) que não batem com os da outra e mudam a cada vez; a cada 9, 8 ou 7 s, uma sai de cada parede para o meio, a 45, 55 ou 65 px/s. As paredes acendem 0,8 s antes. *Com zonas* (S7): a exclusão mútua (`mutex`). O campo são 4 regiões críticas lado a lado, duas de cada *thread*; a cada 9 s, uma entra (avisa por 1,6 s e fecha as duas dela por 1,0, 1,1 ou 1,3 s) e, 0,8 s depois de ela sair, entra a outra. Quem espera na divisa troca de lado a tempo. No nível 1, entra uma só |
+| INF 420 (Júlio) | mapa de calor | o professor aprende onde o aluno fica e enche esses lugares de tiros lentos: é preciso usar a tela inteira. *Feito*: o campo vira uma grade de 8 por 6, e o calor de cada célula é o tempo que o aluno passou nela, esquecido pela metade a cada 8 s. *Com zonas* (S7): a cada 7 s, as 4, 5 ou 6 células mais quentes (nível 1, 2 ou 3; com meio segundo de calor ou mais) avisam por 1,6 s e fecham por 1,0, 1,2 ou 1,4 s; quando fecham, 3, 4 ou 5 tiros caem do alto da coluna da mais quente, a 70, 85 ou 100 px/s. As que fechariam agora ficam pintadas de leve: dá para ver o que ele já aprendeu |
+| INF 221 (Maria Lúcia) | *scope creep* | cada fase traz os ataques das anteriores junto. *Feito*: o agravante guarda as rajadas que o chefe solta em cada fase (até 8 por fase, de até 12 tiros; a rajada fecha no primeiro quadro sem tiro novo) e, da segunda fase em diante, a cada 6, 5 ou 4 s (nível 1, 2 ou 3), repete uma das fases anteriores, em rodízio, de onde o chefe estiver, a 0,7 da velocidade; um anel em volta do chefe marca a repetição. *Com zonas* (S7): a cada 10 s, o escopo cresce pelas bordas em 2, 3 ou 3 passos, cada um com 1,7 s de aviso, e o que fechou continua fechado até o prazo, 1,0, 1,2 ou 1,5 s depois do último; aí, volta tudo. Numa vez em três ele cresce dos dois lados, um décimo da largura de cada por passo; nas outras, de um lado só, um quinto |
+| INF 451 (Goulart) | paginação | a página que saiu da memória não pode ser acessada. *Feito*, com zonas (S7): o campo vira 4 páginas (colunas); a cada 7 s, a próxima, da esquerda para a direita, avisa por 1,6 s e fecha (`page fault`). Do nível 2 em diante são duas: enquanto a primeira está fora, a que está duas adiante avisa e fecha também, e as duas voltam juntas, 1,2 s (nível 2) ou 1,8 s (nível 3) depois. Entre elas sobra sempre uma página inteira. Quando a página fecha, 3, 3 ou 4 tiros começam a cair do alto dela, a 60, 75 ou 90 px/s: ela volta do disco devagar |
+| INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer. *Feito*: o caminho é o dos últimos 3 s, um ponto a cada 0,25 s, sem o último segundo; a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 3, 4 ou 5 pontos espalhados dele recebem um tiro cada, da parede mais perto, a 80, 95 ou 110 px/s; os pontos aparecem ligados por um instante. *Com zonas* (S7): a validação cruzada. O campo vira 5 dobras (colunas); a cada 11 s, 3, 4 ou 5 delas são o teste, uma depois da outra (1,4 s de aviso, que começa quando a anterior fecha, e 0,8, 0,9 ou 1,0 s fechada), nunca a vizinha da anterior: decorar um lugar não generaliza |
+| INF 429 (Michel) | convolução | uma grade de tiros lentos varre o campo como um *kernel*. *Feito*: o *kernel* é uma grade de 3 por 3 tiros, a 30 px um do outro, com dois furos (nível 1 e 2) ou um (nível 3) que mudam de lugar a cada vez; a cada 8, 7 ou 6 s, ele varre uma das 4 faixas do campo, de cima para baixo, alternando o lado de onde vem, a 55, 65 ou 75 px/s, com a grade desenhada em volta. *Com zonas* (S7): a cada 11 s, a janela varre uma imagem de 2 linhas por 4 colunas, uma posição a cada 1,0, 0,9 ou 0,8 s, cada uma com 2 s de aviso; quem está na linha dela muda de linha, ou passa por trás. No nível 1, uma linha só; o lado e a linha por onde ela começa mudam a cada vez |
+| INF 491 (Sabrina) | mutação | os tiros mudam de tipo enquanto voam: maiores, mais rápidos, divididos. *Feito*: a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 2, 3 ou 4 tiros soltos do chefe, espalhados entre os que estão no campo, andando e a mais de 150 px do aluno, mudam no ar, em rodízio: ficam 1,6 vez maiores, 1,5 vez mais rápidos, ou se dividem em dois, abertos 25° para cada lado. Cada tiro muda uma vez só, e um anel marca o lugar. *Com zonas* (S7): a seleção. A cada 10 s, três gerações, em pulsos de 0,5, 0,6 ou 0,7 s com 1,4 s de aviso, fecham o campo todo, menos três nichos; de uma para a outra os nichos andam 6% da largura e estreitam, de 24% a 16%: sobrevive quem acompanha o seu |
 
 ### 5.5 As fases extras
 
@@ -1943,7 +2105,8 @@ O que elas dizem:
   contra 352 sem nada. **Ainda não está investigado** se é o piloto `segue` —
   que casa o x com o do professor e, mais rápido, pode perder a mira — ou um
   defeito dos poderes; é o primeiro a ver no passo seguinte, antes dos
-  agravantes.
+  agravantes. (Visto na revisão do equilíbrio, 7.8: na `transition`, era a regra,
+  que fazia de todo toque para o lado um impulso.)
 - **O combo da classe ajuda em três das quatro *builds***: a compilação (+36,9 →
   +45,1), o *cache* (+5,2 → +17,6) e a interrupção (+34,9 → +41,9). **A
   redundância, aqui, piora** (+34,7 → +21,2; 99 → 106 acertos sofridos), ao
@@ -1996,3 +2159,231 @@ O que a medição mudou nas fases extras, só nos dados:
   BLAST da INF 491, mais juntas.
 - **Leques mais seguidos nas fases extras da prova 4 não mudaram a nota** de nenhum
   dos dois pilotos, e não ficaram.
+
+### 7.8 A revisão do equilíbrio
+
+Pedida em 22/12/2026: com uma build coerente, as últimas provas ficavam triviais. A
+revisão vai em levas, e cada uma é medida do mesmo jeito: cada prova sozinha
+(`--etapa K`), com o `esquiva`, nas sementes 1 a 16, com seis builds escritas à mão e
+sem poderes. As builds entram na prova 4 com três cartas, na 5 com quatro e na 6 com
+cinco:
+
+| Build | Prova 4 | Prova 5 | Prova 6 |
+|---|---|---|---|
+| defesa | lista, n-rainhas, ECC (e a redundância) | *breakpoint* | *snapshot* |
+| campo | `DISTINCT`, pilha, `HLT` (e a interrupção) | coletor | Kanban |
+| tiro | árvore, Turing, *Promise* (e a compilação) | ponteiro | *observer* |
+| movimento | fila, amortizada, *transition* (e o *cache*) | gradiente | troca de contexto |
+| híbrida | árvore, rejeita, *Promise* | retropropagação (e a compilação) | *observer* |
+| só defesa | `ROLLBACK`, lista, ECC (e a redundância) | *breakpoint* | `kill -9` |
+
+Para isso, a luta do semestre com `--relatorio` ganhou a linha `MEDIDA`
+(`MedidaDoSemestre.h`): a parte do tempo sob pressão, o que cada poder apagou, desfez
+e pôs no campo, e a causa de cada acerto. As linhas de base não a leem.
+
+**Leva 1: o Kanban, a redundância e o *swap*.** A nota média e, depois do ponto, os
+acertos sofridos na prova 6:
+
+| Build | Antes | Depois |
+|---|---|---|
+| sem poderes | 49,6 · 17,1 | 49,6 · 17,1 |
+| movimento | 66,7 · 12,5 | 66,7 · 12,5 |
+| híbrida | 80,0 · 17,2 | 80,0 · 17,2 |
+| só defesa | 97,3 · 0,5 | 80,2 · 5,5 |
+| tiro | 82,1 · 17,1 | 82,1 · 17,1 |
+| campo | 100 · 2,6 | 83,5 · 9,0 |
+| defesa | 99,1 · 0,0 | 87,1 · 3,4 |
+| só o Kanban | 96,7 · 2,8 | 53,1 · 17,4 |
+| só o *swap* | 95,2 · 5,2 | 67,0 · 16,1 |
+
+- **Eram três peças, e não a progressão inteira.** As builds que não as tinham saem
+  iguais, e as outras param entre 80 e 87.
+- **O Kanban era um limite sem custo**: apagava uns 2.300 tiros por minuto. O campo da
+  prova 6 tem uns 120 tiros vivos, e ele deixava 40.
+- **A redundância se realimentava**: com três defesas, o que uma gastava as outras
+  devolviam. As n-rainhas apagavam onze vezes mais tiros com ela do que sozinhas.
+
+**Leva 2: as dez conexões e o sorteio com pesos** (S13). Cada par sozinho na prova 6,
+nas mesmas 16 sementes, com a conexão e sem ela (o jogo da leva 1), e quantas vezes ela
+agiu por luta:
+
+| Conexão | Sem | Com | Vezes |
+|---|---|---|---|
+| *await* | 68,2 | 67,0 | 6 |
+| fita paga | 62,3 | 68,0 | 29 |
+| tabela particionada | 62,5 | 59,1 | 3 |
+| desvio previsto | 64,3 | 67,3 | 25 |
+| pop guloso | 82,3 | 82,6 | 30 |
+| *write-back* (80 sementes) | 65,1 | 64,3 | 12 |
+| limpeza de dados | 70,6 | 67,9 | 4 |
+| passo a passo | 65,2 | 68,6 | 38 |
+| restauração | 70,4 | 73,6 | 5 |
+| notificação circular | 62,1 | 62,1 | 0 |
+
+- **Nenhuma conexão é um multiplicador escondido.** Na média das dez, a nota é a mesma
+  (67,5 e 67,4); com 16 sementes, uma diferença de até uns 5 pontos num par é ruído. O
+  que elas mudam é o que vale a pena fazer: guardar o tiro para o `HLT`, virar logo depois
+  do raspão, dar a volta pela borda.
+- **O piloto não joga para elas.** O `esquiva` nunca dá a volta pela borda, e a
+  notificação circular não age com ele; quem joga decide quando.
+- **O *write-back* foi remedido em 80 sementes** porque nas primeiras 16 parecia piorar a
+  nota (57 contra 67): era ruído. Ainda assim, o leque passou a fechar no professor, para
+  adiantar a volta do disco sem errar o que ela acertaria.
+- **A linha `MEDIDA` ganhou `serviu`**: quantas vezes cada poder e cada conexão agiu.
+
+**Leva 3: a primeira zona da arena** (S7), a paginação da INF 451. Na prova 5, nas 16
+primeiras sementes em que a INF 451 cai nela, antes (o agravante só de tiros) e depois:
+
+| Build | Antes | Depois |
+|---|---|---|
+| sem poderes | 73,3 · 12,5 | 72,5 · 13,2 |
+| movimento | 80,6 · 6,9 | 70,8 · 9,0 |
+| defesa | 93,0 · 3,0 | 87,7 · 3,2 |
+| campo | 97,3 · 2,3 | 95,4 · 2,9 |
+
+- **Ela custa posição, e não acertos**: o `esquiva` quase nunca é pego por ela. O que ele
+  perde é o tempo longe de baixo do professor, e isso nenhum poder devolve.
+- **Quanto tempo com as duas páginas fora** é o que regula a força: 1,6 s levava o
+  movimento a 66 e quem não tem poder a 65; uma de cada vez custava tanto quanto agora, mas
+  não pedia decisão nenhuma. Com 1,2 s juntas, e mais descanso entre as vezes, o aluno
+  escolhe em qual das duas que sobram vai ficar.
+- **Os tiros do agravante caíram** de 5 para 3 por página: eles só pesavam para quem não
+  os apaga.
+- **A build de campo ainda sobra na INF 451**, a prova em que ela vai melhor: a zona lhe
+  custa 2 pontos porque a nota dela já batia no teto.
+
+**Leva 4: três poderes que respondem ao que o aluno faz.** O estado morto, o
+histograma e o *overclock* agiam pelo relógio, sem o aluno decidir nada. Agora o
+aluno os provoca, andando (as regras estão na 5.2). Cada um sozinho, na prova 6, com o
+`esquiva`, nas sementes de 1 a 16 (o *overclock* de depois, de 1 a 24):
+
+| Caderno | Antes | Depois |
+|---|---|---|
+| — (sem nada) | 49,6 · 17,1 | 49,6 · 17,1 |
+| estado morto | 51,1 · 16,7 | 53,8 · 15,6 |
+| histograma | 51,0 · 16,8 | 55,3 · 15,9 |
+| *overclock* | 49,5 · 20,8 | 47,1 · 19,0 |
+
+- **Agem menos vezes e rendem mais**: o estado morto, cinco por luta (eram oito), e o
+  histograma, seis (eram nove). O piloto os provoca sem querer; quem os procura faz mais.
+- **O *overclock* o piloto não sabe usar**: ele não sobe até perto do professor, que é
+  onde o clock corre. O que a medição mostra é o arranque atrapalhar menos: 3,7 ± 1,4
+  acertos sofridos a mais que sem poder nenhum, antes; 1,3 ± 1,1, depois que ele espera
+  uma corrida e poupa o desvio curto.
+
+**Leva 5: as zonas nas outras oito matérias** (S7, com a forma de cada uma na 5.4).
+Antes e depois, nas três provas, nas sementes 1 a 16:
+
+| Build | Prova 4 | Prova 5 | Prova 6 |
+|---|---|---|---|
+| sem poderes | 87,0 · 11,9 → 83,7 · 13,6 | 75,1 · 15,2 → 72,3 · 14,9 | 49,6 · 17,1 → 44,0 · 19,0 |
+| movimento | 91,9 · 9,0 → 85,1 · 8,9 | 79,5 · 10,8 → 77,6 · 11,7 | 66,7 · 12,5 → 67,5 · 12,4 |
+| híbrida | 88,0 · 11,6 → 91,3 · 12,0 | 83,5 · 12,1 → 84,8 · 11,6 | 80,0 · 17,2 → 82,3 · 16,4 |
+| tiro | 91,4 · 11,2 → 94,0 · 11,8 | 86,4 · 11,0 → 87,5 · 13,3 | 82,1 · 17,1 → 81,8 · 16,4 |
+| só defesa | 82,8 · 5,4 → 95,0 · 3,3 | 89,6 · 4,5 → 90,4 · 4,9 | 80,2 · 5,5 → 71,8 · 7,6 |
+| defesa | 90,6 · 3,8 → 94,6 · 3,4 | 89,0 · 4,5 → 88,4 · 6,1 | 87,1 · 3,4 → 81,9 · 5,5 |
+| campo | 97,2 · 5,1 → 96,2 · 6,4 | 89,4 · 6,2 → 89,1 · 6,4 | 83,5 · 9,0 → 83,9 · 9,2 |
+
+- **Quem mais sente é quem se escondia atrás de um escudo**: as duas builds de defesa
+  perdem de 5 a 8 pontos na prova 6, porque a zona não se apaga nem se bloqueia. A de
+  campo e as de tiro ficam onde estavam.
+- **A zona às vezes ajuda**: na INF 110, ela tira o aluno de baixo dos balões, e a "só
+  defesa", que reprovava em quatro das dezesseis sementes, passa em todas (a fase 3
+  custava 4,0 acertos, e a 4, 7,0; com as zonas, 0,8 e 2,2).
+- **Cada uma foi medida na matéria dela**, em dez sementes, sem poderes e com a build
+  de campo. A que destoou foi a INF 491: os três nichos da seleção eram estreitos demais
+  para as bases que perseguem, e a nota de quem não tem poder caía de 62 a 29. Com os
+  nichos mais largos (24% a 16% da largura) e as zonas paradas na fase da evolução, ela
+  cai a 40.
+
+**Leva 6: os doze poderes que agiam pelo relógio, ou que repetiam outro** (as regras
+estão na 5.2). O que cada um passou a pedir de quem joga, e a nota e os acertos sofridos
+dele sozinho na prova 6, nas sementes 1 a 16, no jogo de antes da revisão e no do fim
+dela:
+
+| Poder | O que ele passou a pedir | Antes | Depois |
+|---|---|---|---|
+| — (sem nada) | — | 49,4 · 17,1 | 42,1 · 19,6 |
+| *sprint* | acertar doze vezes sem levar tiro, e mais doze dentro dela | 59,6 · 17,3 | 66,4 · 19,3 |
+| índice | voltar pelo caminho que já fez | 38,1 · 19,4 | 34,8 · 20,7 |
+| regressão | acertar: a cada cinco acertos, mais Dúvidas miram | 64,9 · 18,3 | 61,2 · 21,1 |
+| ponteiro | escolher o alvo: o professor, ou a lista dos derrubáveis | 63,1 · 19,2 | 62,1 · 20,0 |
+| agentes | ficar perto do que falta derrubar: um deles cuida disso | 65,8 · 18,9 | 71,3 · 17,8 |
+| bala de prata | acertar para carregar, sem levar tiro | 45,4 · 19,1 | 58,0 · 19,4 |
+| PCA | manter um eixo | 48,8 · 17,9 | 47,8 · 20,2 |
+| condição de corrida | ficar onde os tiros se cruzam | 50,0 · 16,6 | 48,2 · 17,8 |
+| `kill -9` | nada: ele guarda a vez para o tiro que vai acertar | 48,2 · 18,9 | 49,5 · 17,7 |
+| `LIMIT` | aproveitar a folga, porque os que passam do limite saem depois | 68,7 · 11,5 | 61,3 · 17,0 |
+| erro de compilação | derrubar e acertar: o terceiro erro trava o professor | 58,5 · 18,9 | 65,1 · 19,4 |
+| *round robin* | nada: só o desenho mudou | 46,5 · 18,2 | 44,0 · 18,8 |
+
+- **Uma linha destas tem uns 5 pontos de erro.** A de cima mostra quanto: sem poder
+  nenhum, são 7 pontos a menos nestas 16 sementes, e nenhum em 48 (43,5 antes e 44,0
+  depois).
+- **O `LIMIT` deixou de ser um Kanban de três segundos**: ele apagava uns 6.600 tiros por
+  luta, tudo o que nascia na vez dele. Agora os que passam do limite esperam, e saem
+  depois, com vazão: ele adia a prova, em vez de tirá-la.
+- **Três são de quem joga**: o índice, a PCA e o ponteiro no derrubável pedem uma escolha
+  (a coluna, o eixo, o que derrubar) que o piloto não faz. A medida deles diz que não
+  estragam a luta, e não quanto valem na mão de uma pessoa.
+- **O *round robin* só mudou de desenho**: o arco de cada tiro parado diz de que grupo ele
+  é, e o relógio, de quem é a vez.
+- **O cenário saiu da conta dos poderes**: a hélice e o glóbulo da Sabrina, o disco e o
+  caixeiro do Arroyo são repostos a cada quadro, e os poderes de campo os apagavam sem
+  parar (64 mil "tiros" numa luta da INF 491), gastando a vez neles. Agora só agem no que é
+  tiro solto.
+
+**O que a conta de todos os poderes achou.** No fim, cada um dos 65 foi medido sozinho na
+prova 6. Daí saíram quatro correções:
+
+- **A pilha** era a mais forte sozinha: em 48 sementes, 32,6 ± 3,9 pontos a mais que sem
+  poder nenhum, contra o teto de 25. Ela não tem espera: enchia, devolvia tudo em 1 s e
+  voltava a encher. Com um `pop` a cada 0,5 s (era 0,12), são 4 s devolvendo, e cada bloco
+  se vê sair do topo: 24,2 ± 3,1.
+- **A `transition`** atrapalhava: qualquer toque para o lado virava impulso, e acertar a
+  mira ficava mais difícil com ela (12,0 ± 2,7 pontos a menos). É o que a 7.6 tinha deixado
+  para investigar. Agora só vira quem vinha correndo há 0,25 s, e o que ela custa ao piloto
+  cabe no erro da medida (3,5 ± 2,8).
+- **O `HLT` com a interrupção não soltava os tiros**: eles ficavam parados até os 20 s de
+  vida, umas 300 vezes por luta. Vinha do passo 9: o combo age no meio do quadro, e o `HLT`
+  esquecia a velocidade que tinha guardado (S12). Toda medida da build de campo até aqui
+  tinha esse defeito.
+- **O piloto `esquiva` se enganava duas vezes** (`build-e-testes.md`): fugindo para cima, às
+  vezes ficava preso atrás do professor, atirando para fora; e contava com um impulso para
+  além da hora de ele acabar. As tabelas das levas 1 a 5 são de antes dessas correções; a
+  desta leva e as de baixo foram medidas depois delas, também no jogo de antes da revisão.
+
+**O fim da revisão.** As mesmas builds, nas mesmas 16 sementes, antes e depois:
+
+| Build | Prova 4 | Prova 5 | Prova 6 |
+|---|---|---|---|
+| sem poderes | 87,7 · 11,9 → 84,6 · 13,1 | 73,8 · 15,6 → 72,3 · 14,9 | 49,4 · 17,1 → 42,1 · 19,6 |
+| movimento | 90,8 · 9,0 → 89,7 · 9,9 | 81,2 · 9,6 → 80,8 · 9,9 | 71,5 · 10,6 → 65,6 · 12,7 |
+| híbrida | 91,2 · 10,8 → 90,5 · 12,2 | 82,7 · 12,2 → 84,8 · 11,6 | 80,0 · 17,2 → 81,1 · 16,5 |
+| tiro | 95,4 · 9,9 → 93,6 · 11,7 | 86,4 · 10,7 → 88,7 · 13,1 | 82,4 · 16,4 → 82,9 · 16,6 |
+| só defesa | 99,1 · 1,5 → 95,4 · 3,2 | 98,6 · 0,6 → 90,4 · 4,9 | 97,3 · 0,5 → 76,4 · 6,9 |
+| defesa | 99,6 · 1,0 → 94,0 · 3,4 | 100 · 0,0 → 90,2 · 5,2 | 99,1 · 0,0 → 86,3 · 4,1 |
+| campo | 97,2 · 5,1 → 97,2 · 6,4 | 89,7 · 6,2 → 89,5 · 7,1 | 100 · 2,6 → 84,4 · 8,6 |
+
+O que se pretendia, e o que deu:
+
+| Meta | Deu |
+|---|---|
+| Com build, a prova 6 entre 65 e 88 | cumprida: de 65,6 (movimento) a 86,3 (defesa) |
+| Nenhuma build passa pela prova 6 sem levar tiro | cumprida: em nenhuma das 96 lutas; a de defesa, a que menos leva, leva 4,1 (era 0,0) |
+| Nenhum poder sozinho com mais de 25 pontos na prova 6 | no limite: os quatro mais fortes (*swap*, agentes, árvore e *snapshot*) ficam entre 25,2 e 26,4 em 48 sementes, com uns 3 de erro |
+| Sob pressão em mais de metade do tempo | cumprida na média de todas (a menor, 0,61, é a da build de campo); em 5 das 336 lutas, todas dela, ficou abaixo |
+| Nenhum poder com mais de 60% dos tiros apagados pela build | cumprida na de campo (o `DISTINCT`, 40% de uns 1.400 por luta); na de defesa, não: as n-rainhas são 88%, de 360 |
+| Quem procura conexão fecha uma em mais de 40% dos semestres | cumprida: 71% (S13) |
+| Sem poderes, a prova 6 perto de 50 | não: 44, como antes da revisão (em 48 sementes) |
+| Sem poderes, a prova 4 perto de 78 | não: 85 (era 88) |
+
+- **A prova 4 continua fácil para quem só desvia bem.** O `esquiva` lê a zona no instante em
+  que ela aparece e nunca se perde; ela custa posição, e posição ele tem de sobra. Apertar
+  mais as zonas com base nele seria adivinhar: o tamanho e o aviso delas ficam para quando
+  alguém jogar.
+- **Os de movimento valem pouco para o piloto**: ele já desvia de quase tudo com a rapidez de
+  sempre, e não escolhe caminho por causa deles. A build de movimento fica na borda da faixa;
+  quanto ela vale na mão de uma pessoa, a simulação não diz.
+- **A dupla não foi medida**: dois cadernos no mesmo campo só passaram pelas quatro lutas da
+  linha de base.

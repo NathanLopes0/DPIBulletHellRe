@@ -100,19 +100,19 @@ namespace Aprendizados {
             constexpr float kDiscoY = 0.95f;
             Retangulo(q, Marca::Efeito, kX - 0.04f, kDiscoY - 0.025f, kX + 0.04f, kDiscoY + 0.025f);
             // O tiro raspa o aluno e encolhe ate o disco; 2 s depois, volta como Duvida no professor.
-            constexpr float kRaspa = 0.7f;
+            constexpr float kRaspa = 0.85f;
             constexpr float kVolta = kRaspa + 1.2f;
             if (t < kRaspa) {
-                q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.06f, 0.3f + (kY - 0.3f) * t / kRaspa});
+                q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.06f, 0.3f + (kY + 0.08f - 0.3f) * t / kRaspa});
             } else if (t < kVolta) {
                 const float u = Fase(t, kRaspa, kRaspa + 0.3f);
-                if (u < 1.0f) Tracar(q, Marca::Efeito, kX + 0.06f, kY + (kDiscoY - kY) * u, kX, kDiscoY);
+                if (u < 1.0f) Tracar(q, Marca::Efeito, kX + 0.06f, kY + 0.08f + (kDiscoY - kY - 0.08f) * u, kX, kDiscoY);
                 q.rotulos.push_back({"swap 1", kX + 0.12f, kDiscoY});
             } else {
                 const float u = Fase(t, kVolta, kVolta + 1.0f);
                 if (u < 1.0f) q.pontos.push_back({Marca::Duvida, kX, kDiscoY - (kDiscoY - kProfY) * u});
             }
-            q.legenda = t < kRaspa ? "o tiro que raspa você vai para o swap"
+            q.legenda = t < kRaspa ? "o tiro raspa você, passa e vai para o swap"
                         : t < kVolta ? "2 s no disco" : "e volta como Dúvida, no professor";
             return q;
         }
@@ -143,19 +143,22 @@ namespace Aprendizados {
             constexpr float kX = 0.5f;
             constexpr float kY = 0.82f;
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            constexpr float kMata = 1.0f;
-            const float tiroY = 0.3f + 0.25f * std::min(t, kMata);
-            NoCampo(q, Marca::TiroDoProfessor, kX - 0.2f, 0.35f + 0.1f * t);
+            constexpr float kMata = 1.2f;
+            // O mais perto passa do lado; o que vem nele e o outro.
+            NoCampo(q, Marca::TiroDoProfessor, kX - 0.12f, 0.42f + 0.22f * t);
+            const float vemX = kX + 0.14f - 0.09f * std::min(t, kMata);
+            const float vemY = 0.22f + 0.33f * std::min(t, kMata);
             if (t < kMata) {
-                q.pontos.push_back({Marca::TiroDoProfessor, kX + 0.04f, tiroY});
-                Circulo(q, Marca::Efeito, kX + 0.04f, tiroY, 0.04f + 0.04f * (1.0f - t / kMata), 12);
-            } else if (t < kMata + 0.8f) {
+                NoCampo(q, Marca::TiroDoProfessor, vemX, vemY);
+                RetaTracejada(q, Marca::Apagado, vemX, vemY, kX, kY, 0.025f);
+                Circulo(q, Marca::Efeito, vemX, vemY, 0.04f + 0.04f * (1.0f - t / kMata), 12);
+            } else if (t < kMata + 0.9f) {
                 // O sinal que sai do aluno, e o X de quem o recebeu.
-                if (t < kMata + 0.2f) Tracar(q, Marca::Efeito, kX, kY - 0.05f, kX + 0.04f, tiroY);
-                Xis(q, Marca::Efeito, kX + 0.04f, tiroY, 0.03f);
-                q.rotulos.push_back({"kill -9", kX + 0.04f, tiroY - 0.08f});
+                if (t < kMata + 0.2f) Tracar(q, Marca::Efeito, kX, kY - 0.05f, vemX, vemY);
+                Xis(q, Marca::Efeito, vemX, vemY, 0.03f);
+                q.rotulos.push_back({"kill -9", vemX + 0.06f, vemY - 0.08f});
             }
-            q.legenda = t < kMata ? "a cada 5 s, o tiro mais perto de você" : "recebe SIGKILL e some";
+            q.legenda = t < kMata ? "o tiro que vai acertar você primeiro" : "recebe SIGKILL e some";
             return q;
         }
 
@@ -183,7 +186,20 @@ namespace Aprendizados {
                 const float x = 0.12f + 0.1f * static_cast<float>(k);
                 const float y = 0.25f + 0.12f * andou;
                 q.pontos.push_back({Marca::TiroDoProfessor, x, y});
-                if (grupo == daVez) Circulo(q, Marca::Efeito, x, y, 0.03f, 10);
+                if (daVez < 0) continue;
+                if (grupo == daVez) {
+                    Circulo(q, Marca::Efeito, x, y, 0.03f, 10);
+                    continue;
+                }
+                // Parado, o arco da fatia dele no relogio.
+                constexpr int kPedacos = 3;
+                const float fatia = Math::TwoPi / static_cast<float>(RoundRobin::kGrupos);
+                for (int p = 0; p < kPedacos; ++p) {
+                    const float a0 = fatia * (static_cast<float>(grupo) + static_cast<float>(p) / kPedacos) - Math::Pi / 2.0f;
+                    const float a1 = fatia * (static_cast<float>(grupo) + static_cast<float>(p + 1) / kPedacos) - Math::Pi / 2.0f;
+                    Tracar(q, Marca::Apagado, x + 0.03f * std::cos(a0), y + 0.03f * kAspecto * std::sin(a0),
+                           x + 0.03f * std::cos(a1), y + 0.03f * kAspecto * std::sin(a1));
+                }
             }
             if (daVez >= 0) q.rotulos.push_back({"grupo " + std::to_string(daVez + 1), 0.78f, 0.8f});
             q.legenda = t < kLiga ? "a cada 15 s, os tiros entram no rodízio" : "só um grupo anda de cada vez";

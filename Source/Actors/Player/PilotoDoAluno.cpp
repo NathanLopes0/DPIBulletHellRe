@@ -15,6 +15,7 @@
 #include "../../Motor/Game.h"
 #include "../../Regras/Destrutivel.h"
 #include "../../Scenes/Battle/Battle.h"
+#include "../../Scenes/Battle/Agravantes/ZonasEmCampo.h"
 #include "../../Scenes/Battle/ProjectileManager.h"
 #include "../Teachers/Boss.h"
 #include "../Teachers/Bosses/BossesProjectiles/BossProjectile.h"
@@ -47,6 +48,22 @@ namespace {
             ameacas.push_back(a);
         }
         return ameacas;
+    }
+
+    /// As zonas da arena que o piloto que desvia ja notou (so na prova do semestre que as tem), no eixo
+    /// da posicao do aluno: quem elas olham e o centro do colisor.
+    std::vector<Simulacao::ZonaVista> ZonasAVista(const Player& aluno, const Battle* batalha) {
+        std::vector<Simulacao::ZonaVista> vistas;
+        const ZonasEmCampo* zonas = batalha ? batalha->Zonas() : nullptr;
+        if (!zonas) return vistas;
+        const auto* colisor = aluno.GetComponent<CircleColliderComponent>();
+        const Vector2 desvio = colisor ? colisor->GetCenter() - aluno.GetPosition() : Vector2::Zero;
+        for (const ZonasEmCampo::Vista& v : zonas->Vistas(Simulacao::kReacaoAZona)) {
+            const Vector2 de = v.de - desvio;
+            const Vector2 ate = v.ate - desvio;
+            vistas.push_back({de.x, de.y, ate.x, ate.y, v.vale, v.some});
+        }
+        return vistas;
     }
 
     /// Os projeteis de contorno vermelho em campo (Destrutivel::Pode): o que o piloto que caca procura.
@@ -178,8 +195,13 @@ bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& anda
     }
     float raio = 6.0f;
     if (const auto* colisor = aluno.GetComponent<CircleColliderComponent>()) raio = colisor->GetRadius();
+    // O impulso que desce tem hora de acabar; o que um poder renova a cada quadro nao desce.
+    Simulacao::Impulso impulso;
+    const float resta = aluno.RestaDoImpulso();
+    if (resta > 0.0f && resta < mRestaDoImpulso) impulso = {aluno.FatorDoImpulso(), resta};
+    mRestaDoImpulso = resta;
     const Simulacao::Rumo r = Simulacao::Desviar(eu.x, eu.y, raio, aluno.VelocidadeDeAndar(), ameacas, alvoX, alvoY, faixa,
-                                                 Simulacao::Rumo{mRumoX, mRumoY});
+                                                 Simulacao::Rumo{mRumoX, mRumoY}, ZonasAVista(aluno, batalha), impulso);
     mRumoX = r.dx;
     mRumoY = r.dy;
     const float n = (r.dx != 0 && r.dy != 0) ? 0.70710678f : 1.0f;

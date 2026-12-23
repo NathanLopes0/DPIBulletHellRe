@@ -122,8 +122,8 @@ TEST_CASE("Semestre em dupla: o poder que os dois tem se reveza, e a barra do se
     // Os que mexem nos tiros todos ou no professor: juntas, as duas vezes valeriam por uma.
     const std::vector<Aprendizados::Ritmo> ritmos{
         Aprendizados::Hlt::kRitmo,           Aprendizados::Limit::kRitmo,    Aprendizados::RoundRobin::kRitmo,
-        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Semaforo::kRitmo, Aprendizados::ErroDeCompilacao::kRitmo,
-        Aprendizados::Rollback::kRitmo,      Aprendizados::Escopo::kRitmo};
+        Aprendizados::ColetorDeLixo::kRitmo, Aprendizados::Semaforo::kRitmo,  Aprendizados::Rollback::kRitmo,
+        Aprendizados::Escopo::kRitmo};
     for (size_t k = 0; k < ritmos.size(); ++k) {
         const Aprendizados::Ritmo& r = ritmos[k];
         CAPTURE(k);
@@ -183,7 +183,8 @@ TEST_CASE("Semestre em dupla: cada um tem o sorteio de cartas dele, e o do prime
         if (caderno(0) != caderno(1)) ++diferentes;
         // As do segundo saem do sorteio dele.
         const std::vector<Id> cartas =
-            Aprendizados::Cartas({}, "INF213", Semestre::SementeDaEscolha(semente, 0, 1));
+            Aprendizados::Cartas({}, "INF213", Semestre::SementeDaEscolha(semente, 0, 1),
+                                 Semestre::MateriasAFrente(codigos, 0));
         REQUIRE_FALSE(cartas.empty());
         CHECK(caderno(1).front() == cartas.front());
     }

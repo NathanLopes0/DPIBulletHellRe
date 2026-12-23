@@ -67,7 +67,7 @@ namespace {
             const std::vector<Perigo> perigos = Perigos(campo);
             for (const int l : {lado, -lado}) {
                 const std::optional<Vector2> para = Destino(campo, c, l);
-                if (!para || !Aprendizados::Balanceamento::Livre(*para, perigos)) continue;
+                if (!para || !Aprendizados::Balanceamento::Livre(*para, perigos) || campo.EmZona(*para)) continue;
                 campo.aluno.SetPosition(campo.aluno.GetPosition() + (*para - c));
                 campo.aluno.Proteger(C::kFora);
                 mTroca = Troca{c, *para, 0.0f};

@@ -32,8 +32,14 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 mCarimbo.Bater("pivô", c + Vector2(0.0f, -kFaixa - 14.0f), campo.Cor());
+                campo.Avisar(Campo::Feito::CorredorAbriu, c);
+                mAberto = true;
             }
-            if (!kRitmo.Agindo(t)) return;
+            if (!kRitmo.Agindo(t)) {
+                if (mAberto) campo.Avisar(Campo::Feito::CorredorFechou, c);
+                mAberto = false;
+                return;
+            }
             // O deslize anda no tempo da luta: e o tiro do professor que se move.
             for (BossProjectile* p : campo.TirosSoltos()) {
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
@@ -77,6 +83,7 @@ namespace {
     private:
         Carimbo mCarimbo;
         int mVezes = 0;
+        bool mAberto = false;
     };
 }
 

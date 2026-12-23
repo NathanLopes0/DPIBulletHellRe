@@ -69,6 +69,7 @@ namespace {
             for (int k = 0; k < kDuvidas; ++k) campo.aluno.DispararExtra(de, Rumo(k));
             mCarimbo.Bater("catch", de + Vector2(0.0f, -kMeia - 26.0f), kBranco);
             campo.Tocar("destrancou.wav");
+            Agiu();
             return true;
         }
 

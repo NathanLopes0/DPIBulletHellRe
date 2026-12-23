@@ -61,6 +61,7 @@ namespace Mencoes { struct DaMateria; }
 class DevolutivaDaBatalha;
 class BossProjectile;
 class PlayerProjectile;
+class ZonasEmCampo;
 
 /// A cena da luta. Ela orquestra o quadro e guarda o estado da prova; quem conta a nota, mostra a
 /// faixa, os menus e os efeitos, e acha as colisoes, sao os colaboradores dela (FaixaDaNota,
@@ -143,6 +144,11 @@ public:
     /// o lancamento do Lucas Ferreira): o acerto de sempre, se o aluno nao esta invencivel - a nota
     /// desce, conta, e ele pisca. Diz se acertou.
     bool AcertarOAluno(Player& aluno, const std::string& causa);
+
+    /// As zonas da arena (ZonasEmCampo.h), que o agravante da prova do semestre mostra aqui; fora dele, e
+    /// na materia que nao as tem, nulo. Quem olha: o piloto e os poderes que mudam o aluno de lugar.
+    void DefinirZonas(const ZonasEmCampo* zonas) { mZonas = zonas; }
+    [[nodiscard]] const ZonasEmCampo* Zonas() const { return mZonas; }
 
     /// Se a luta esta valendo: nem carregando os projeteis, nem na tela de fim.
     /// Quem age por conta propria (o orientador) so age enquanto isto vale.
@@ -350,6 +356,8 @@ private:
     // ---- Quem ouve a batalha (OuvinteDaBatalha) ----
 
     std::vector<std::unique_ptr<OuvinteDaBatalha>> mOuvintes;
+    /// As zonas da arena, de um dos ouvintes (AgravanteEmCampo).
+    const ZonasEmCampo* mZonas = nullptr;
     /// Os aprendizados do semestre de cada aluno (dos ouvintes), na ordem de mJogadores: so no semestre,
     /// e nulo para quem nao tem nenhum; vazio fora dele.
     std::vector<AprendizadosEmCampo*> mAprendizados;

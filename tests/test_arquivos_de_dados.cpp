@@ -74,6 +74,7 @@
 #include "../Source/Curso/Materias.h"
 #include "../Source/Curso/Orientacao.h"
 #include "../Source/Curso/Agravantes/Agravantes.h"
+#include "../Source/Curso/Agravantes/Zonas.h"
 #include "../Source/Curso/Aprendizados/Combos.h"
 #include "../Source/Curso/Semestre.h"
 #include "../Source/Entrada/Navegacao.h"
@@ -235,6 +236,32 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             if (plano[k].agravante > 0) CHECK(Agravantes::DaMateria(codigo).has_value());
         }
     }
+}
+
+TEST_CASE("Dados: a zona da arena entra em pelo menos dois quintos da prova de quem a tem, e nunca na repescagem") {
+    int comZona = 0;
+    for (const auto& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
+        const auto id = Agravantes::DaMateria(m.codigo);
+        const bool tem = id && Agravantes::Zonas::Periodo(*id) > 0.0f;
+        CAPTURE(m.codigo);
+        float duracao = 0.0f;
+        float descansa = 0.0f;
+        for (const auto& f : TodasAsFasesDoChefe(m.chefe)) {
+            const auto trechos = DescansosDasZonas(f);
+            if (f.nome == "StateFinal") {
+                CHECK_FALSE(trechos.empty());
+                continue;
+            }
+            // Quem nao tem zona nao diz onde ela descansa.
+            if (!tem) CHECK(trechos.empty());
+            duracao += f.duracao;
+            for (const auto& [de, ate] : trechos) descansa += std::min(ate, f.duracao) - de;
+        }
+        if (!tem) continue;
+        ++comZona;
+        CHECK(descansa <= 0.6f * duracao);
+    }
+    CHECK(comZona == 9);
 }
 
 TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {

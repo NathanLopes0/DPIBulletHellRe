@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <limits>
 
 #include "../Regras/Tabela.h"
 
@@ -737,7 +738,8 @@ namespace {
             for (size_t k = 0; boas && k < lista.size(); ++k) {
                 const auto& e = lista[k];
                 if (!e.is_object() || !e.contains("nome") || !e["nome"].is_string() || !e.contains("duracao") ||
-                    !e["duracao"].is_number() || (e.contains("anuncio") && !e["anuncio"].is_string())) {
+                    !e["duracao"].is_number() || (e.contains("anuncio") && !e["anuncio"].is_string()) ||
+                    (e.contains("zonas") && !e["zonas"].is_boolean())) {
                     boas = false;
                     break;
                 }
@@ -745,6 +747,7 @@ namespace {
                 etapa.nome = e["nome"].get<std::string>();
                 etapa.duracao = e["duracao"].get<float>();
                 etapa.anuncio = Texto(e, "anuncio");
+                etapa.zonas = e.value("zonas", true);
                 if (etapa.nome.empty() || etapa.duracao <= 0.0f) {
                     boas = false;
                     break;
@@ -756,8 +759,9 @@ namespace {
             }
             if (!boas) {
                 problemas.emplace_back(onde + "\"etapas\" precisa ser uma lista de objetos "
-                                              "com \"nome\" (sem repetir) e \"duracao\" maior "
-                                              "que zero");
+                                              "com \"nome\" (sem repetir), \"duracao\" maior "
+                                              "que zero e, se quiser, \"anuncio\" (um texto) e "
+                                              "\"zonas\" (true ou false)");
                 return false;
             }
             // A ultima etapa tem de caber na fase.
@@ -858,6 +862,13 @@ namespace {
             return std::nullopt;
         }
         f.anuncio = Texto(corpoFase, "anuncio");
+
+        // "zonas": se as zonas da arena do semestre entram nesta fase.
+        if (corpoFase.contains("zonas") && !corpoFase["zonas"].is_boolean()) {
+            problemas.emplace_back(onde + "\"zonas\" deveria ser true ou false");
+            return std::nullopt;
+        }
+        f.zonas = corpoFase.value("zonas", true);
 
         if (!LerIntercambioDaFase(corpoFase, onde, problemas, f)) return std::nullopt;
 
@@ -1005,6 +1016,17 @@ bool JanelaDaEtapa(const std::vector<DescricaoDeEtapa>& etapas, const std::strin
         t += e.duracao;
     }
     return false;
+}
+
+std::vector<std::pair<float, float>> DescansosDasZonas(const DescricaoDeFase& f) {
+    if (!f.zonas || f.nome == "StateFinal") return {{0.0f, std::numeric_limits<float>::max()}};
+    std::vector<std::pair<float, float>> descansos;
+    float t = 0.0f;
+    for (const auto& e : f.etapas) {
+        if (!e.zonas) descansos.emplace_back(t, t + e.duracao);
+        t += e.duracao;
+    }
+    return descansos;
 }
 
 int EtapaNoTempo(const std::vector<DescricaoDeEtapa>& etapas, const float t) {

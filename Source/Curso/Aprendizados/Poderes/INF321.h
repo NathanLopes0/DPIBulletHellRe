@@ -55,9 +55,25 @@ namespace Aprendizados {
         constexpr float kImpulso = 0.3f;
         constexpr float kFator = 1.6f;
         constexpr float kEntre = 1.0f;
+        /// So vira quem vinha correndo: ha kCorrida (s) andando sem dar meia-volta. O toque para o lado - acertar a
+        /// mira, passar numa brecha - nao vira impulso: ali o aluno quer andar pouco.
+        constexpr float kCorrida = 0.25f;
+        /// Parado mais que isto (s), o rumo de antes se esquece: comecar a andar nao e virar.
+        constexpr float kEsquece = 0.12f;
         /// Se ir de 'antes' para 'agora' (as direcoes de Kleene::Direcao, de 1 a 8) e uma meia-volta: 135
         /// graus ou mais. Parado (0) nao vira.
         bool MeiaVolta(int antes, int agora);
+        /// O rumo do aluno, quadro a quadro: diz a meia-volta que vira impulso.
+        class Rumo {
+        public:
+            /// Mais 'dt' s com o aluno indo em 'direcao' (0, parado). Devolve se ele deu, agora, a meia-volta
+            /// de quem vinha correndo.
+            bool Andar(float dt, int direcao);
+        private:
+            int mAntes = 0;
+            float mCorrendo = 0.0f;
+            float mParado = 0.0f;
+        };
     }
 
     // ---- O 404 (INF 321): por um tempo, os tiros passam pelo aluno sem achar ninguem ----

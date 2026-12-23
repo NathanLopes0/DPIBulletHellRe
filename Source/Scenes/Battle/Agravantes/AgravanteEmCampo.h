@@ -16,11 +16,13 @@
 
 #include "../OuvinteDaBatalha.h"
 #include "../../../Curso/Agravantes/Agravantes.h"
+#include "../../../Curso/Agravantes/Zonas.h"
 #include "../../../Motor/Math.h"
 
 class Battle;
 class BossProjectile;
 class Player;
+class ZonasEmCampo;
 
 namespace PoderesDoAluno {
     class Campo;
@@ -34,6 +36,13 @@ namespace Agravantes {
         virtual ~Agravante() = default;
         virtual void Atualizar(PoderesDoAluno::Campo& campo, float deltaTime) = 0;
         virtual void Desenhar(PoderesDoAluno::Campo& campo) = 0;
+        /// As zonas da vez 'vez' (0, 1, 2...), quando a materia as tem: 'padrao' sao as do Zonas::DaVez. So as
+        /// troca quem as tira da luta, e nao so da vez.
+        virtual std::vector<Zona> ZonasDaVez(PoderesDoAluno::Campo& /*campo*/, int /*vez*/, std::vector<Zona> padrao) {
+            return padrao;
+        }
+        /// A zona 'z' da vez comecou a machucar.
+        virtual void AoValer(PoderesDoAluno::Campo& /*campo*/, const Zona& /*z*/) {}
     };
 
     /// Solta um tiro lento do chefe em 'onde', a 'velocidade': o projetil que o agravante 'id' pede
@@ -79,6 +88,8 @@ public:
     ~AgravanteEmCampo() override;
 
     void AoPassarOTempo(Battle& b, float deltaTime, bool emPausa) override;
+    void AoAntesDasColisoes(Battle& b) override;
+    void AoTrocarDeFase(Battle& b, const std::string& fase, const std::string& anuncio) override;
     void AoFimDoQuadro(Battle& b) override;
 
     /// Embaixo dos efeitos dos aprendizados (30) e dos tiros: o agravante e o fundo.
@@ -87,4 +98,6 @@ public:
 private:
     std::unique_ptr<PoderesDoAluno::Campo> mCampo;
     std::unique_ptr<Agravantes::Agravante> mAgravante;
+    /// As zonas da arena, se a materia as tem. A batalha as mostra a quem pergunta (Battle::Zonas).
+    std::unique_ptr<ZonasEmCampo> mZonas;
 };

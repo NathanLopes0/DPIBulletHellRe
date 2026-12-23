@@ -74,6 +74,7 @@ namespace {
             if (mConta.moedas < antes) {
                 mGastas.push_back(0.0f);
                 Agiu();
+                campo.Avisar(Campo::Feito::PagouMoeda, campo.Centro());
             }
             // A corrida nao soma com outro impulso (Player::Impulsionar): com o de outro valendo - o do
             // indice tem o mesmo fator, por isso o dono -, a moeda se gasta sem correr.

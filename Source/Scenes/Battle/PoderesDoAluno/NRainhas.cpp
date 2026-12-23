@@ -84,6 +84,9 @@ namespace {
                 p->Kill();
                 campo.batalha.Faiscar(onde, Hud::Faisca::Dissolvido);
                 mApagados.push_back({onde, 0.0f});
+                // Util uma vez por vez, e nao por tiro.
+                if (mUtilNaVez != mVezes) Agiu();
+                mUtilNaVez = mVezes;
             }
         }
 
@@ -137,6 +140,7 @@ namespace {
 
         Carimbo mCarimbo;
         int mVezes = 0;
+        int mUtilNaVez = 0;
         /// O canto de cima a esquerda do tabuleiro da vez, e as rainhas dele.
         Vector2 mCanto;
         Tabuleiro mRainhas{};

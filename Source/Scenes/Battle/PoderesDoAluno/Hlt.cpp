@@ -64,6 +64,12 @@ namespace {
                 const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
                 mCarimbo.Bater("HLT", Vector2(f.x + f.w / 2.0f, f.y + kAbaixoDoTopo + 24.0f), kBranco);
                 campo.Tocar("toque.wav", 50);
+                campo.Avisar(Campo::Feito::ClockParou, campo.Centro());
+                mParou = true;
+            }
+            if (mParou && !kRitmo.Agindo(t)) {
+                mParou = false;
+                campo.Avisar(Campo::Feito::ClockVoltou, campo.Centro());
             }
         }
 
@@ -142,6 +148,7 @@ namespace {
         /// O "HLT" grande no meio do campo, enquanto ele esta parado.
         DrawTextComponent* mParado = nullptr;
         int mVezes = 0;
+        bool mParou = false;
         /// O tiro congelado: onde e com que velocidade parou, e a idade dele quando parou.
         struct Congelado {
             Vector2 posicao;

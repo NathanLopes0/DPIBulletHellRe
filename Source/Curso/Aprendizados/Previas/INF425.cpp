@@ -27,34 +27,49 @@ namespace Aprendizados {
             }
             constexpr float kAlunoX = 0.5f;
             constexpr float kAlunoY = 0.86f;
+            constexpr float kVoo = 0.8f;
             q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
-            constexpr float kSai = 0.8f;
-            const float previstoX = 0.2f + 0.12f * (kSai + 1.2f);
-            if (t >= kSai) {
-                for (float x = 0.08f; x < previstoX + 0.06f; x += 0.05f) Tracar(q, Marca::Efeito, x, kY, x + 0.025f, kY);
-                Xis(q, Marca::Efeito, previstoX, kY, 0.025f);
-                const float u = Fase(t, kSai, kSai + 1.2f);
-                if (u < 1.0f) {
-                    q.pontos.push_back({Marca::Duvida, kAlunoX + (previstoX - kAlunoX) * u,
-                                        kAlunoY - 0.1f + (kY - kAlunoY + 0.1f) * u});
-                }
-                q.rotulos.push_back({"previsto", previstoX, kY + 0.08f});
+            // Uma Duvida a cada 0,4 s. No comeco so uma em duas mira pela reta; treinado, todas.
+            constexpr float kTreinado = 1.6f;
+            constexpr float kEntre = 0.4f;
+            const bool treinado = t >= kTreinado;
+            for (int n = 0; static_cast<float>(n) * kEntre <= t; ++n) {
+                const float saiu = static_cast<float>(n) * kEntre;
+                const float u = (t - saiu) / kVoo;
+                if (u >= 1.0f) continue;
+                const bool mira = saiu >= kTreinado || n % 2 == 1;
+                const float alvo = mira ? 0.2f + 0.12f * (saiu + kVoo) : kAlunoX;
+                q.pontos.push_back({Marca::Duvida, kAlunoX + (alvo - kAlunoX) * u, kAlunoY - 0.1f + (kY - kAlunoY + 0.1f) * u});
             }
-            q.legenda = t < kSai ? "uma Dúvida em cada três mira pela reta" : "ela vai onde a reta diz que ele vai estar";
+            const float previstoX = profX + 0.12f * kVoo;
+            for (float x = 0.08f; x < previstoX + 0.03f; x += 0.05f) Tracar(q, Marca::Efeito, x, kY, x + 0.025f, kY);
+            Xis(q, Marca::Efeito, previstoX, kY, 0.025f);
+            q.rotulos.push_back({"previsto", previstoX, kY + 0.08f});
+            q.legenda = treinado ? "treinado, toda Dúvida vai onde ele vai estar" : "cada acerto treina o modelo";
             return q;
         }
 
         Quadro PreviaDaPca(const float t) {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.82f;
-            constexpr float kLiga = 1.2f;
-            // O aluno anda de lado; com a PCA, o lado fica mais rapido.
-            const float rapidez = t < kLiga ? 0.8f : 0.8f * Pca::kFator;
-            const float x = 0.5f + 0.3f * std::sin(rapidez * t);
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            if (t >= kLiga) {
-                Seta(q, Marca::Efeito, x - 0.12f, kY, x + 0.12f, kY);
+            constexpr float kY = 0.8f;
+            constexpr float kRapidez = 0.3f;
+            constexpr float kLiga = 0.9f;
+            constexpr float kDe = 0.2f;
+            constexpr float kVai = 0.6f;
+            // O aluno vai e volta de lado; achado o eixo, mais depressa.
+            const auto onde = [&](const float s) {
+                const float andou = kRapidez * (std::min(s, kLiga) + Pca::kFator * std::max(0.0f, s - kLiga));
+                const float resto = std::fmod(andou, 2.0f * kVai);
+                return kDe + (resto < kVai ? resto : 2.0f * kVai - resto);
+            };
+            const float x = onde(t);
+            if (t < kLiga) {
+                // Os passos dele sao os dados.
+                for (float s = 0.0f; s < t - 0.05f; s += 0.12f) Circulo(q, Marca::Apagado, onde(s), kY, 0.008f, 6);
+            } else {
+                Seta(q, Marca::Efeito, x, kY, x + 0.12f, kY);
+                Seta(q, Marca::Efeito, x, kY, x - 0.12f, kY);
                 // A nuvem dos passos: a elipse esticada no eixo.
                 constexpr int kLados = 18;
                 float ax = x + 0.12f;
@@ -67,11 +82,11 @@ namespace Aprendizados {
                     ax = px;
                     ay = py;
                 }
-                Tracar(q, Marca::Apagado, x, kY - 0.06f, x, kY + 0.06f);
-                q.rotulos.push_back({"PC1", x + 0.16f, kY});
-                q.rotulos.push_back({"PC2", x, kY - 0.1f});
+                q.rotulos.push_back({"PC1", x + 0.17f, kY});
+                q.rotulos.push_back({"1,6x", x, kY - 0.12f});
             }
-            q.legenda = t < kLiga ? "a PCA acha o eixo em que você mais anda" : "nele, você anda 1,6 vez mais rápido";
+            q.pontos.push_back({Marca::Aluno, x, kY});
+            q.legenda = t < kLiga ? "andar num eixo só mostra a PC1" : "nela, 1,6 vez mais rápido, até parar ou virar";
             return q;
         }
 
@@ -130,7 +145,7 @@ namespace Aprendizados {
                 if (t >= kJunta) Retangulo(q, Marca::Efeito, c[0] - 0.02f, c[1] - 0.028f, c[0] + 0.02f, c[1] + 0.028f);
             }
             if (t >= kJunta) q.rotulos.push_back({"k = 3", kX, kY - 0.12f});
-            q.legenda = t < kJunta ? "a cada 12 s, os tiros perto de você viram três grupos"
+            q.legenda = t < kJunta ? "a cada 12 s, os tiros em volta viram 3 grupos"
                                    : "cada grupo vira um tiro só, no centróide";
             return q;
         }
@@ -138,26 +153,41 @@ namespace Aprendizados {
         Quadro PreviaDoHistograma(const float t) {
             Quadro q;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
-            static constexpr int kContas[Histograma::kColunas] = {1, 2, 1, 0, 4, 2, 1, 1};
-            constexpr float kCorta = 1.2f;
+            static constexpr int kContas[Histograma::kColunas] = {1, 2, 1, 0, 1, 4, 1, 1};
+            constexpr int kCheia = 5;
+            constexpr float kMarca = 0.4f;
+            constexpr float kChega = 1.2f;
+            constexpr float kCorta = 2.1f;
             const float largura = 1.0f / static_cast<float>(Histograma::kColunas);
+            const float meioDela = largura * (static_cast<float>(kCheia) + 0.5f);
             for (int c = 0; c < Histograma::kColunas; ++c) {
                 const float meio = largura * (static_cast<float>(c) + 0.5f);
-                const bool cortada = c == 4;
+                const bool cheia = c == kCheia;
                 for (int k = 0; k < kContas[c]; ++k) {
-                    if (cortada && t >= kCorta) continue;
-                    q.pontos.push_back({Marca::TiroDoProfessor, meio, 0.3f + 0.1f * static_cast<float>(k) + 0.04f * t});
+                    if (cheia && t >= kCorta) continue;
+                    q.pontos.push_back({Marca::TiroDoProfessor, meio, 0.26f + 0.1f * static_cast<float>(k) + 0.04f * t});
                 }
-                if (t >= kCorta * 0.5f) {
-                    const float h = 0.03f * static_cast<float>(kContas[c]);
-                    if (h > 0.0f) Retangulo(q, cortada ? Marca::Efeito : Marca::Apagado, meio - largura * 0.35f, 0.98f - h,
-                                            meio + largura * 0.35f, 0.98f);
-                }
-                if (cortada && t >= kCorta) Tracar(q, Marca::Efeito, meio, 0.22f, meio, 0.92f);
+                const float h = 0.03f * static_cast<float>(kContas[c]);
+                if (h > 0.0f) Retangulo(q, cheia ? Marca::Efeito : Marca::Apagado, meio - largura * 0.35f, 0.98f - h,
+                                        meio + largura * 0.35f, 0.98f);
             }
-            if (t >= kCorta) q.rotulos.push_back({"max", largura * 4.5f, 0.8f});
-            q.legenda = t < kCorta ? "a cada 12 s, os tiros de cada coluna são contados" : "a coluna mais cheia é cortada";
+            // Os lados da marcada; com o aluno dentro, ela enche de baixo para cima, ate o corte.
+            const float x0 = meioDela - largura / 2.0f;
+            const float x1 = meioDela + largura / 2.0f;
+            if (t >= kMarca) {
+                Tracar(q, Marca::Efeito, x0, 0.22f, x0, 0.98f);
+                Tracar(q, Marca::Efeito, x1, 0.22f, x1, 0.98f);
+                q.rotulos.push_back({"max", meioDela, 0.2f});
+            }
+            if (t >= kChega && t < kCorta) {
+                const float topo = 0.98f - 0.76f * Fase(t, kChega, kCorta);
+                Tracar(q, Marca::Efeito, x0, topo, x1, topo);
+            }
+            if (t >= kCorta) Tracar(q, Marca::Efeito, meioDela, 0.22f, meioDela, 0.92f);
+            q.pontos.push_back({Marca::Aluno, 0.3f + (meioDela - 0.3f) * Fase(t, kMarca, kChega), 0.84f});
+            q.legenda = t < kChega  ? "a coluna com mais tiros fica marcada"
+                        : t < kCorta ? "fique 0,8 s dentro dela..."
+                                     : "e ela é cortada: os tiros somem";
             return q;
         }
     }

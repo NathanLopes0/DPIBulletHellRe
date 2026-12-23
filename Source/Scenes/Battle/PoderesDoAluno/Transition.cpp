@@ -1,6 +1,6 @@
 //
-// A transition (INF 321, o Lucas) valendo na luta: virar nao freia - cada meia-volta (135 graus ou mais)
-// vira um impulso de 0,3 s, 1,6 vez mais rapido; no maximo um a cada 1 s.
+// A transition (INF 321, o Lucas) valendo na luta: virar nao freia - a meia-volta (135 graus ou mais) de
+// quem vinha correndo vira um impulso de 0,3 s, 1,6 vez mais rapido; no maximo um a cada 1 s.
 //
 
 #include "Campo.h"
@@ -18,8 +18,6 @@ namespace {
 
     using namespace Aprendizados::Transition;
 
-    /// Parado mais que isto (s), a direcao de antes se esquece: comecar a andar nao e virar.
-    constexpr float kEsquece = Aprendizados::Kleene::kTolerancia;
     /// A curva do ease-out ao lado do aluno: o canto de baixo a esquerda e o tamanho (px).
     const Vector2 kCurva(-84.0f, 14.0f);
     constexpr float kCurvaLargura = 48.0f;
@@ -36,21 +34,15 @@ namespace {
             const float t = Agora();
             const auto* corpo = campo.aluno.GetComponent<RigidBodyComponent>();
             const int direcao = corpo ? Aprendizados::Kleene::Direcao(corpo->GetVelocity()) : 0;
-            if (direcao == 0) {
-                mParado += deltaTime;
-                if (mParado > kEsquece) mAntes = 0;
-                return;
-            }
-            mParado = 0.0f;
             // O impulso nao soma com outro (Player::Impulsionar): com outro valendo, a meia-volta passa.
             Player& aluno = campo.aluno;
-            if (MeiaVolta(mAntes, direcao) && t - mDesde >= kEntre && !aluno.Impulsionado()) {
+            if (mRumo.Andar(deltaTime, direcao) && t - mDesde >= kEntre && !aluno.Impulsionado()) {
                 aluno.Impulsionar(kImpulso, kFator);
                 mDesde = t;
                 mCarimbo.Bater("transition", campo.Centro() + Vector2(0.0f, -56.0f), campo.Cor());
                 Agiu();
+                campo.Avisar(Campo::Feito::Virou, campo.Centro());
             }
-            mAntes = direcao;
         }
 
         void Desenhar(Campo& campo) override {
@@ -88,10 +80,8 @@ namespace {
 
     private:
         Carimbo mCarimbo;
-        /// A ultima direcao andando (Kleene::Direcao), ha quanto tempo (s) parado e quando foi o
-        /// ultimo impulso (relogio do poder).
-        int mAntes = 0;
-        float mParado = 0.0f;
+        Rumo mRumo;
+        /// Quando foi o ultimo impulso (relogio do poder).
         float mDesde = -kEntre;
     };
 }

@@ -1372,8 +1372,11 @@ std::vector<Aprendizados::Id> Game::CartasDoSemestre(const size_t quem) const {
     const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
     // O sorteio da escolha e preso na semente do semestre, na prova que a deu (a ultima feita) e no aluno.
     const int etapa = mSemestre->Feitas() - 1;
+    std::vector<std::string> codigos;
+    for (const Semestre::Prova& p : mSemestre->Provas()) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
     return Aprendizados::Cartas(mSemestre->Caderno(quem), codigo,
-                                Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem));
+                                Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem),
+                                Semestre::MateriasAFrente(codigos, etapa));
 }
 
 void Game::AprenderNoSemestre(const Aprendizados::Id id, const size_t quem) {

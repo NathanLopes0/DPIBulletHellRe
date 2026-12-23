@@ -30,6 +30,8 @@
     "duracao": 20,
     "proximo": "StateThree",
     "anuncio": "Memória: a paginação",
+    // As zonas da arena do semestre descansam: a memoria ja e a arena, e pede que se fique em poucas paginas.
+    "zonas": false,
     "etapas": [
       { "nome": "Localidade", "duracao": 8.0, "anuncio": "Você é a referência: fique em poucas páginas" },
       { "nome": "Mudanca",    "duracao": 5.0, "anuncio": "A memória encolheu: uma moldura a menos" },

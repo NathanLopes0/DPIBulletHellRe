@@ -7,12 +7,24 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
+#include "../Battle.h"
+#include "../ProjectileManager.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF220.h"
+#include "../../../Curso/Aprendizados/Poderes/INF332.h"
 #include "../../../Curso/Aprendizados/Poderes/INF420.h"
+#include "../../../Interface/Hud.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -31,18 +43,38 @@ namespace {
         return rumo;
     }
 
-    /// O molde das duas: o anuncio do nome no comeco da luta, e nenhuma barra na grade - a conexao
+    Vector2 CentroDe(const Actor& quem) {
+        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
+        return colisor ? colisor->GetCenter() : quem.GetPosition();
+    }
+
+    /// Um tiro do professor de que a conexao se lembra de um quadro para o outro. O ponteiro so serve de
+    /// chave (o pool o recicla): e o mesmo tiro se a idade dele andou o que andou o relogio da luta.
+    struct Lembrado {
+        BossProjectile* tiro = nullptr;
+        float idade = 0.0f;
+        float quando = 0.0f;
+
+        static constexpr float kFolga = 0.15f;
+
+        [[nodiscard]] bool E(const BossProjectile& p, const float agora) const {
+            return &p == tiro && std::fabs(p.TempoDeVida() - (idade + agora - quando)) <= kFolga;
+        }
+    };
+
+    /// O molde de todas: o anuncio do nome no comeco da luta, e nenhuma barra na grade - a conexao
     /// nao esta no caderno.
     class ConexaoEmCampo : public Poder {
     public:
-        ConexaoEmCampo(Campo& campo, const Aprendizados::Conexao id) : mId(id), mAnuncio(campo) {}
+        ConexaoEmCampo(Campo& campo, const Aprendizados::Conexao id, const int linha)
+            : mId(id), mLinha(linha), mAnuncio(campo) {}
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mAnuncio.Andar(deltaTime);
             if (!mAnunciada && campo.Relogio() >= kAnuncioEm) {
                 mAnunciada = true;
                 // Uma linha por conexao, para duas nao se cobrirem.
-                const float linha = 22.0f * static_cast<float>(mId);
+                const float linha = 22.0f * static_cast<float>(mLinha);
                 mAnuncio.Bater("conexão: " + C::Da(mId).nome, campo.Centro() + Vector2(0.0f, -92.0f - linha), kDouradoDaConexao);
             }
             Ler(campo, deltaTime);
@@ -58,6 +90,7 @@ namespace {
 
     private:
         Aprendizados::Conexao mId;
+        int mLinha;
         Carimbo mAnuncio;
         bool mAnunciada = false;
     };
@@ -66,8 +99,8 @@ namespace {
 
     class Desvio final : public ConexaoEmCampo {
     public:
-        explicit Desvio(Campo& campo)
-            : ConexaoEmCampo(campo, Aprendizados::Conexao::Desvio), mCarimbo(campo),
+        Desvio(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::Desvio, linha), mCarimbo(campo),
               mCota(C::Desvio::kMaximo, C::Desvio::kJanela) {}
 
         void Desenhar(Campo& campo) override {
@@ -119,8 +152,8 @@ namespace {
 
     class DadosDeTreino final : public ConexaoEmCampo {
     public:
-        explicit DadosDeTreino(Campo& campo)
-            : ConexaoEmCampo(campo, Aprendizados::Conexao::DadosDeTreino), mCarimbo(campo) {}
+        DadosDeTreino(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::DadosDeTreino, linha), mCarimbo(campo) {}
 
         void Desenhar(Campo& campo) override {
             // Os dados guardados: um quadradinho cada, numa coluna a esquerda do aluno, como pontos de
@@ -167,12 +200,481 @@ namespace {
         int mFaltam = 0;
         float mProxima = 0.0f;
     };
+
+    // ---- O await: as Duvidas atiradas no HLT esperam o clock, e resolvem juntas ----
+
+    class Await final : public ConexaoEmCampo {
+    public:
+        Await(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::Await, linha), mCarimbo(campo) {}
+
+        void Desenhar(Campo& campo) override {
+            // As que esperam: um anel em cada, e a linha que as junta - uma espera so.
+            DrawLinhasComponent& l = campo.Linhas();
+            for (std::size_t k = 0; k < mOnde.size(); ++k) {
+                Circulo(l, mOnde[k], 15.0f, kDouradoDaConexao, 14);
+                if (k > 0) l.Acrescentar(mOnde[k - 1], mOnde[k], ComAlfa(kDouradoDaConexao, 0.45f));
+            }
+        }
+
+    private:
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            bool voltou = false;
+            for (const Campo::Aviso& a : campo.Avisos()) {
+                if (a.feito == Campo::Feito::ClockParou) {
+                    mParado = true;
+                    mCabem = C::Await::kMaximo;
+                } else if (a.feito == Campo::Feito::ClockVoltou) {
+                    mParado = false;
+                    voltou = true;
+                }
+            }
+            mOnde.clear();
+            ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
+            if (!gerente) return;
+            const float t = campo.Relogio();
+            int resolvidas = 0;
+            std::unordered_set<std::uint64_t> vivas;
+            for (const auto& tiro : gerente->GetPlayerProjectiles()) {
+                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (tiro->Murchando()) continue;
+                const std::uint64_t id = tiro->Id();
+                vivas.insert(id);
+                // So as do gatilho, atiradas com o clock parado; a que outro poder ja segura fica com ele.
+                const bool nova = mVistas.insert(id).second;
+                if (nova && mParado && !tiro->Extra() && mCabem > 0 && campo.Prender(id)) {
+                    --mCabem;
+                    mEsperam[id] = t;
+                }
+                const auto it = mEsperam.find(id);
+                if (it == mEsperam.end()) continue;
+                auto* corpo = tiro->GetComponent<RigidBodyComponent>();
+                if (!corpo) continue;
+                if (!voltou) {
+                    if (t - it->second < C::Await::kVoo) continue;
+                    corpo->SetVelocity(Vector2::Zero);
+                    mOnde.push_back(tiro->GetPosition());
+                    continue;
+                }
+                const float rapidez = C::Await::kFator * PlayerProjectile::kVelocidade;
+                corpo->DefinirVelocidadeMaxima(rapidez);
+                corpo->SetVelocity(RumoAoProfessor(campo, tiro->GetPosition()) * rapidez);
+                campo.Soltar(id);
+                mEsperam.erase(it);
+                ++resolvidas;
+            }
+            for (auto it = mVistas.begin(); it != mVistas.end();) {
+                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
+            }
+            for (auto it = mEsperam.begin(); it != mEsperam.end();) {
+                if (vivas.count(it->first)) {
+                    ++it;
+                    continue;
+                }
+                campo.Soltar(it->first);
+                it = mEsperam.erase(it);
+            }
+            if (resolvidas == 0) return;
+            Agiu();
+            mCarimbo.Bater("await ×" + std::to_string(resolvidas), campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+        }
+
+        Carimbo mCarimbo;
+        bool mParado = false;
+        /// Quantas ainda cabem na espera desta vez.
+        int mCabem = 0;
+        /// As Duvidas ja vistas, e as que esperam: desde quando (s de luta).
+        std::unordered_set<std::uint64_t> mVistas;
+        std::unordered_map<std::uint64_t, float> mEsperam;
+        std::vector<Vector2> mOnde;
+    };
+
+    // ---- As que so pedem: um aviso de uma peca vira um pedido a outra ----
+
+    class Pedinte final : public ConexaoEmCampo {
+    public:
+        /// 'quando' acontece, no maximo tantas vezes por janela, pede 'quanto' de 'pedido'. Com 'antes', so
+        /// ate 'logo' s depois dele. O 'carimbo' aparece onde a peca avisou.
+        struct Regra {
+            Campo::Feito quando;
+            Campo::Pedido pedido;
+            int quanto;
+            C::Cota cota;
+            const char* carimbo;
+            bool comAntes = false;
+            Campo::Feito antes = Campo::Feito::Barrou;
+            float logo = 0.0f;
+        };
+
+        Pedinte(Campo& campo, const Aprendizados::Conexao id, const int linha, Regra regra)
+            : ConexaoEmCampo(campo, id, linha), mCarimbo(campo), mRegra(std::move(regra)) {}
+
+        void Desenhar(Campo& campo) override {
+            // O recado: um anel dourado que sai do aluno para a outra peca.
+            if (mIdade >= kVidaDoRecado) return;
+            const float u = mIdade / kVidaDoRecado;
+            Circulo(campo.Linhas(), campo.Centro(), 20.0f + 26.0f * u, ComAlfa(kDouradoDaConexao, 1.0f - u), 20);
+        }
+
+    private:
+        static constexpr float kVidaDoRecado = 0.35f;
+
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            mIdade += deltaTime;
+            const float t = campo.Relogio();
+            for (const Campo::Aviso& a : campo.Avisos()) {
+                if (mRegra.comAntes && a.feito == mRegra.antes) mAntes = t;
+                if (a.feito != mRegra.quando) continue;
+                if (mRegra.comAntes && t - mAntes > mRegra.logo) continue;
+                if (!mRegra.cota.Gastar(t)) continue;
+                mAntes = -1000.0f;
+                campo.Pedir(mRegra.pedido, mRegra.quanto);
+                mIdade = 0.0f;
+                mCarimbo.Bater(mRegra.carimbo, campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+                Agiu();
+            }
+        }
+
+        Carimbo mCarimbo;
+        Regra mRegra;
+        float mAntes = -1000.0f;
+        float mIdade = kVidaDoRecado;
+    };
+
+    // ---- A tabela particionada: a consulta le as bordas do corredor ----
+
+    class TabelaParticionada final : public ConexaoEmCampo {
+    public:
+        TabelaParticionada(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::TabelaParticionada, linha), mCarimbo(campo) {}
+
+        void Desenhar(Campo& campo) override {
+            // As duas particoes lidas: as colunas das bordas, apagando com a da consulta.
+            if (mIdade >= Aprendizados::Select::kVidaDaColuna) return;
+            const float alfa = 0.8f * (1.0f - mIdade / Aprendizados::Select::kVidaDaColuna);
+            const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
+            for (const float lado : {-1.0f, 1.0f}) {
+                const float x = mX + lado * Aprendizados::Particao::kCorredor;
+                Retangulo(campo.Linhas(), Vector2(x - Aprendizados::Select::kMeiaColuna, f.y + 2.0f),
+                          Vector2(x + Aprendizados::Select::kMeiaColuna, f.y + f.h - 2.0f), ComAlfa(kDouradoDaConexao, alfa));
+            }
+        }
+
+    private:
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            mIdade += deltaTime;
+            for (const Campo::Aviso& a : campo.Avisos()) {
+                if (a.feito == Campo::Feito::CorredorAbriu) {
+                    mAberto = true;
+                    mCabem = C::TabelaParticionada::kLinhas;
+                } else if (a.feito == Campo::Feito::CorredorFechou) {
+                    mAberto = false;
+                } else if (a.feito == Campo::Feito::Consultou && mAberto) {
+                    Consultar(campo, a.onde.x);
+                }
+            }
+        }
+
+        /// Se um corpo em 'x', de raio 'raio', esta numa das bordas do corredor do aluno em 'aluno'.
+        static bool NaBorda(const float aluno, const float x, const float raio) {
+            using namespace Aprendizados;
+            return Select::NaColuna(aluno - Particao::kCorredor, x, raio) || Select::NaColuna(aluno + Particao::kCorredor, x, raio);
+        }
+
+        void Consultar(Campo& campo, const float x) {
+            mX = x;
+            mIdade = 0.0f;
+            int linhas = 0;
+            // O professor numa borda leva, se a coluna do meio ja nao o leu: a consulta alcanca mais, e nao
+            // acerta mais de uma vez.
+            std::vector<Vector2> respostas;
+            for (const Boss* corpo : campo.batalha.Corpos()) {
+                if (!corpo || corpo->GetState() != ActorState::Active) continue;
+                const auto* colisor = corpo->GetComponent<CircleColliderComponent>();
+                const float raio = colisor ? colisor->GetRadius() : 0.0f;
+                const Vector2 centro = CentroDe(*corpo);
+                if (!Aprendizados::Select::NaColuna(x, centro.x, raio) && NaBorda(x, centro.x, raio)) respostas.push_back(centro);
+            }
+            for (const Vector2& centro : respostas) campo.aluno.DispararExtra(centro, Vector2(0.0f, -1.0f));
+            linhas += static_cast<int>(respostas.size());
+            for (BossProjectile* p : campo.TirosSoltos()) {
+                if (mCabem <= 0) break;
+                if (!p->Derrubavel()) continue;
+                const auto* colisor = p->GetComponent<CircleColliderComponent>();
+                const Vector2 onde = CentroDe(*p);
+                if (!NaBorda(x, onde.x, colisor ? colisor->GetRadius() : 0.0f)) continue;
+                p->Kill();
+                campo.batalha.Faiscar(onde, Hud::Faisca::Derrubada);
+                campo.aluno.DispararExtra(onde, RumoAoProfessor(campo, onde));
+                --mCabem;
+                ++linhas;
+            }
+            if (linhas == 0) return;
+            Agiu();
+            mCarimbo.Bater("PARTITION BY", campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+        }
+
+        Carimbo mCarimbo;
+        bool mAberto = false;
+        /// Quantas linhas ainda cabem neste corredor.
+        int mCabem = 0;
+        float mX = 0.0f;
+        float mIdade = 1000.0f;
+    };
+
+    // ---- O pop guloso: cada devolvida da pilha vai no derrubavel mais perto ----
+
+    class PopGuloso final : public ConexaoEmCampo {
+    public:
+        PopGuloso(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::PopGuloso, linha), mCarimbo(campo) {}
+
+        void Desenhar(Campo& campo) override {
+            // Cada uma com um tracejado ate o que escolheu.
+            for (const Escolha& e : mEscolhas) {
+                Tracejado(campo.Linhas(), e.de, e.ate, 7.0f, campo.Relogio() * 60.0f, 2.0f, ComAlfa(kDouradoDaConexao, 0.7f));
+            }
+        }
+
+    private:
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            for (const Campo::Aviso& a : campo.Avisos()) {
+                if (a.feito == Campo::Feito::Devolveu) mDevolvidas.insert(a.duvida);
+            }
+            mEscolhas.clear();
+            ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
+            if (mDevolvidas.empty() || !gerente) return;
+            std::vector<Vector2> derrubaveis;
+            for (const BossProjectile* p : campo.TirosSoltos()) {
+                if (p->Derrubavel() && !p->Blindado()) derrubaveis.push_back(CentroDe(*p));
+            }
+            std::unordered_set<std::uint64_t> vivas;
+            for (const auto& tiro : gerente->GetPlayerProjectiles()) {
+                if (!tiro || tiro->GetState() != ActorState::Active || mDevolvidas.count(tiro->Id()) == 0) continue;
+                vivas.insert(tiro->Id());
+                auto* corpo = tiro->GetComponent<RigidBodyComponent>();
+                if (!corpo || campo.Presa(tiro->Id())) continue;
+                const Vector2 de = tiro->GetPosition();
+                const int alvo = Aprendizados::Guloso::Alvo(de, derrubaveis);
+                if (alvo < 0) {
+                    // Sem nenhum a vista, a que tinha virado volta para o professor.
+                    if (mViradas.erase(tiro->Id()) > 0) corpo->SetVelocity(RumoAoProfessor(campo, de) * PlayerProjectile::kVelocidade);
+                    continue;
+                }
+                const Vector2 ate = derrubaveis[static_cast<std::size_t>(alvo)];
+                Vector2 rumo = ate - de;
+                if (rumo.LengthSq() < 1.0f) continue;
+                rumo.Normalize();
+                corpo->SetVelocity(rumo * PlayerProjectile::kVelocidade);
+                mEscolhas.push_back({de, ate});
+                if (!mViradas.insert(tiro->Id()).second) continue;
+                Agiu();
+                mCarimbo.Bater("min()", de + Vector2(0.0f, -20.0f), kDouradoDaConexao);
+            }
+            mDevolvidas = vivas;
+            for (auto it = mViradas.begin(); it != mViradas.end();) {
+                it = vivas.count(*it) ? std::next(it) : mViradas.erase(it);
+            }
+        }
+
+        struct Escolha {
+            Vector2 de;
+            Vector2 ate;
+        };
+        Carimbo mCarimbo;
+        /// As devolvidas no ar, e as que ja viraram para um derrubavel.
+        std::unordered_set<std::uint64_t> mDevolvidas;
+        std::unordered_set<std::uint64_t> mViradas;
+        std::vector<Escolha> mEscolhas;
+    };
+
+    // ---- A limpeza de dados: os desviados que ficam juntos sao repetidos ----
+
+    class LimpezaDeDados final : public ConexaoEmCampo {
+    public:
+        LimpezaDeDados(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::LimpezaDeDados, linha), mCarimbo(campo) {}
+
+        void Desenhar(Campo& campo) override {
+            // O repetido riscado, ligado ao que ficou.
+            DrawLinhasComponent& l = campo.Linhas();
+            for (const Limpo& s : mLimpos) {
+                const float alfa = 1.0f - s.idade / kVida;
+                Grossa(l, s.fica, s.sai, 2.0f, ComAlfa(kDouradoDaConexao, alfa));
+                Xis(l, s.sai, 7.0f, ComAlfa(kDouradoDaConexao, alfa));
+            }
+        }
+
+    private:
+        static constexpr float kVida = 0.5f;
+
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            for (Limpo& s : mLimpos) s.idade += deltaTime;
+            mLimpos.erase(std::remove_if(mLimpos.begin(), mLimpos.end(), [](const Limpo& s) { return s.idade >= kVida; }),
+                          mLimpos.end());
+            bool acabou = false;
+            const float t = campo.Relogio();
+            for (const Campo::Aviso& a : campo.Avisos()) {
+                if (a.feito == Campo::Feito::Desviou && a.tiro) mDesviados[a.tiro] = {a.tiro, a.tiro->TempoDeVida(), t};
+                if (a.feito == Campo::Feito::DesviosAcabaram) acabou = true;
+            }
+            if (!acabou) return;
+            std::vector<BossProjectile*> quais;
+            std::vector<Vector2> onde;
+            for (BossProjectile* p : campo.TirosSoltos()) {
+                const auto it = mDesviados.find(p);
+                if (it == mDesviados.end() || !it->second.E(*p, t)) continue;
+                quais.push_back(p);
+                onde.push_back(CentroDe(*p));
+            }
+            mDesviados.clear();
+            int limpos = 0;
+            for (const Aprendizados::Distinct::Par& par : Aprendizados::Distinct::Repetidos(onde, C::LimpezaDeDados::kPerto)) {
+                if (limpos >= C::LimpezaDeDados::kMaximo) break;
+                quais[par.sai]->Kill();
+                campo.batalha.Faiscar(onde[par.sai], Hud::Faisca::Dissolvido);
+                mLimpos.push_back({onde[par.fica], onde[par.sai], 0.0f});
+                ++limpos;
+            }
+            if (limpos == 0) return;
+            Agiu();
+            mCarimbo.Bater("dropna()", campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+        }
+
+        struct Limpo {
+            Vector2 fica;
+            Vector2 sai;
+            float idade = 0.0f;
+        };
+        Carimbo mCarimbo;
+        std::unordered_map<const BossProjectile*, Lembrado> mDesviados;
+        std::vector<Limpo> mLimpos;
+    };
+
+    // ---- O passo a passo: o tiro parado vira derrubavel, e a divisao divide quem o derruba ----
+
+    class PassoAPasso final : public ConexaoEmCampo {
+    public:
+        PassoAPasso(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::PassoAPasso, linha), mCarimbo(campo) {}
+
+        void Desenhar(Campo& campo) override {
+            // A mira do depurador no tiro aberto.
+            const BossProjectile* p = Aberto(campo);
+            if (!p) return;
+            const Vector2 c = CentroDe(*p);
+            const float r = 17.0f + 2.0f * std::sin(campo.Relogio() * 9.0f);
+            for (int k = 0; k < 4; ++k) {
+                const float a = 0.25f * Math::TwoPi * static_cast<float>(k);
+                const Vector2 rumo(Math::Cos(a), Math::Sin(a));
+                Grossa(campo.Linhas(), c + rumo * r, c + rumo * (r + 8.0f), 2.5f, kDouradoDaConexao);
+            }
+        }
+
+    private:
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            for (const Campo::Aviso& a : campo.Avisos()) {
+                if (a.feito == Campo::Feito::TiroSeguiu) {
+                    // Seguiu: volta a ser o tiro que era.
+                    if (BossProjectile* p = Aberto(campo)) p->DefinirDerrubavel(false);
+                    mAberto = {};
+                } else if (a.feito == Campo::Feito::TiroParou && a.tiro && !a.tiro->Derrubavel() && !a.tiro->Blindado()) {
+                    a.tiro->DefinirDerrubavel(true);
+                    mAberto = {a.tiro, a.tiro->TempoDeVida(), campo.Relogio()};
+                    mCarimbo.Bater("step into", a.onde + Vector2(0.0f, 28.0f), kDouradoDaConexao);
+                    Agiu();
+                }
+            }
+        }
+
+        /// O tiro aberto, se ainda e ele e esta vivo.
+        [[nodiscard]] BossProjectile* Aberto(const Campo& campo) const {
+            if (!mAberto.tiro) return nullptr;
+            for (BossProjectile* p : campo.TirosSoltos()) {
+                if (mAberto.E(*p, campo.Relogio())) return p;
+            }
+            return nullptr;
+        }
+
+        Carimbo mCarimbo;
+        Lembrado mAberto;
+    };
+
+    // ---- A restauracao: o acerto que o snapshot desfaz volta para o professor ----
+
+    class Restauracao final : public ConexaoEmCampo {
+    public:
+        Restauracao(Campo& campo, const int linha)
+            : ConexaoEmCampo(campo, Aprendizados::Conexao::Restauracao, linha), mCarimbo(campo),
+              mCota(1, C::Restauracao::kJanela) {}
+
+        void Desenhar(Campo& campo) override {
+            if (mFaltam > 0) Circulo(campo.Linhas(), mDe, 12.0f, kDouradoDaConexao, 16);
+        }
+
+    private:
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            for (const Campo::Aviso& a : campo.Avisos()) {
+                if (a.feito != Campo::Feito::Restaurou || !mCota.Gastar(campo.Relogio())) continue;
+                mDe = a.onde;
+                mFaltam = C::Restauracao::kDuvidas;
+                mProxima = 0.0f;
+                mCarimbo.Bater("rollback + backward()", mDe + Vector2(0.0f, -30.0f), kDouradoDaConexao);
+                Agiu();
+            }
+            if (mFaltam <= 0 || deltaTime <= 0.0f) return;
+            mProxima -= deltaTime;
+            while (mFaltam > 0 && mProxima <= 0.0f) {
+                mProxima += C::Restauracao::kEntre;
+                --mFaltam;
+                campo.aluno.DispararExtra(mDe, RumoAoProfessor(campo, mDe));
+            }
+        }
+
+        Carimbo mCarimbo;
+        C::Cota mCota;
+        Vector2 mDe;
+        int mFaltam = 0;
+        float mProxima = 0.0f;
+    };
 }
 
-    std::unique_ptr<Poder> CriarConexao(const Aprendizados::Conexao id, Campo& campo) {
+    std::unique_ptr<Poder> CriarConexao(const Aprendizados::Conexao id, Campo& campo, const int linha) {
+        using Aprendizados::Conexao;
+        using Feito = Campo::Feito;
+        using Pedido = Campo::Pedido;
         switch (id) {
-            case Aprendizados::Conexao::Desvio:        return std::make_unique<Desvio>(campo);
-            case Aprendizados::Conexao::DadosDeTreino: return std::make_unique<DadosDeTreino>(campo);
+            case Conexao::Desvio:             return std::make_unique<Desvio>(campo, linha);
+            case Conexao::DadosDeTreino:      return std::make_unique<DadosDeTreino>(campo, linha);
+            case Conexao::Await:              return std::make_unique<Await>(campo, linha);
+            case Conexao::TabelaParticionada: return std::make_unique<TabelaParticionada>(campo, linha);
+            case Conexao::PopGuloso:          return std::make_unique<PopGuloso>(campo, linha);
+            case Conexao::LimpezaDeDados:     return std::make_unique<LimpezaDeDados>(campo, linha);
+            case Conexao::PassoAPasso:        return std::make_unique<PassoAPasso>(campo, linha);
+            case Conexao::Restauracao:        return std::make_unique<Restauracao>(campo, linha);
+            case Conexao::FitaPaga:
+                return std::make_unique<Pedinte>(campo, id, linha,
+                    Pedinte::Regra{Feito::PagouMoeda, Pedido::LerCasas, C::FitaPaga::kCasas,
+                                   C::Cota(C::FitaPaga::kMaximo, C::FitaPaga::kJanela), "+2 casas"});
+            case Conexao::DesvioPrevisto:
+                return std::make_unique<Pedinte>(campo, id, linha,
+                    Pedinte::Regra{Feito::Virou, Pedido::Prever, C::DesvioPrevisto::kDuvidas,
+                                   C::Cota(1, C::DesvioPrevisto::kJanela), "previsto"});
+            case Conexao::NotificacaoCircular:
+                return std::make_unique<Pedinte>(campo, id, linha,
+                    Pedinte::Regra{Feito::DeuAVolta, Pedido::Notificar, 1,
+                                   C::Cota(1, C::NotificacaoCircular::kJanela), "volta: notify()"});
+            case Conexao::WriteBack:
+                return std::make_unique<Pedinte>(campo, id, linha,
+                    Pedinte::Regra{Feito::Virou, Pedido::Descarregar, 1, C::Cota(1, C::WriteBack::kJanela), "write-back",
+                                   true, Feito::FoiProDisco, C::WriteBack::kLogo});
         }
         return nullptr;
     }

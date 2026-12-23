@@ -62,7 +62,10 @@ namespace {
                 // So a posicao fica presa: a velocidade nao e tocada, e o tiro segue com ela no fim. Assim
                 // outro poder que guarda e devolve a velocidade (o HLT) nunca guarda um zero daqui.
                 if (p && parado) p->SetPosition(mParado->posicao);
-                if (!parado || !p) mParado.reset();
+                if (!parado || !p) {
+                    mParado.reset();
+                    campo.Avisar(Campo::Feito::TiroSeguiu, campo.Centro());
+                }
             }
             if (mParado || !Pode(t, mUltimo)) return;
             // O primeiro que chega: o mais perto, dentro do alcance, entre os que vem na direcao do aluno
@@ -83,6 +86,7 @@ namespace {
             }
             if (!alvo) return;
             mParado = Parado{alvo, alvo->GetPosition(), alvo->TempoDeVida(), agora};
+            campo.Avisar(Campo::Feito::TiroParou, CentroDe(*alvo), alvo);
             mUltimo = t;
             mLinhaAtual = Linha(mVez++);
             Agiu();

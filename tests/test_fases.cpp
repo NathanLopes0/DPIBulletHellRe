@@ -831,6 +831,40 @@ namespace {
     }
 }
 
+TEST_CASE("Fases: onde as zonas da arena do semestre descansam") {
+    using Trechos = std::vector<std::pair<float, float>>;
+    // Sem dizer nada, elas entram na fase toda.
+    DescricaoDeFase f;
+    f.nome = "StateTwo";
+    f.etapas = {{"Um", 6.0f, ""}, {"Dois", 7.0f, ""}, {"Tres", 7.0f, ""}};
+    CHECK(DescansosDasZonas(f).empty());
+    // A etapa que diz que nao, so nela.
+    f.etapas[1].zonas = false;
+    CHECK(DescansosDasZonas(f) == Trechos{{6.0f, 13.0f}});
+    // A fase que diz que nao, inteira; e a repescagem, sempre.
+    f.zonas = false;
+    REQUIRE(DescansosDasZonas(f).size() == 1u);
+    CHECK(DescansosDasZonas(f).front().first == 0.0f);
+    CHECK(DescansosDasZonas(f).front().second > 1000.0f);
+    DescricaoDeFase repescagem;
+    repescagem.nome = "StateFinal";
+    CHECK(DescansosDasZonas(repescagem).size() == 1u);
+
+    // Do arquivo: true ou false, e mais nada.
+    const auto ler = [](const std::string& zonasDaFase, const std::string& zonasDaEtapa) {
+        return LerFases(R"({ "StateOne": { "duracao": 10, "proximo": "", )" + zonasDaFase +
+                        R"("etapas": [ { "nome": "Um", "duracao": 10)" + zonasDaEtapa + R"( } ],
+          "ataques": [ { "estrategia": "WaveAttack", "projetil": "Bug", "projeteis": 3, "velocidade": 300, "cooldown": 1.0 } ] } })");
+    };
+    const auto boa = ler(R"("zonas": false, )", R"(, "zonas": false)");
+    REQUIRE(boa.problemas.empty());
+    CHECK_FALSE(boa.fases.front().zonas);
+    CHECK_FALSE(boa.fases.front().etapas.front().zonas);
+    CHECK(ler("", "").fases.front().zonas);
+    CHECK_FALSE(ler(R"("zonas": 0, )", "").problemas.empty());
+    CHECK_FALSE(ler("", R"(, "zonas": "nao")").problemas.empty());
+}
+
 TEST_CASE("Fases: as etapas sao lidas em ordem, e cada ataque diz a sua") {
     const auto r = LerFases(FaseComEtapas(
         R"([ { "nome": "Requisitos", "duracao": 3 }, { "nome": "Projeto", "duracao": 4, "anuncio": "2 - Projeto" } ])",

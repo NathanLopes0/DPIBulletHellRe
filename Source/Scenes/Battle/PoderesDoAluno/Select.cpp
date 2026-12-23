@@ -150,6 +150,7 @@ namespace {
                 p->Kill();
                 campo.batalha.Faiscar(onde, Hud::Faisca::Derrubada);
             }
+            campo.Avisar(Campo::Feito::Consultou, campo.Centro());
             campo.Tocar("toque.wav", 50);
         }
     };

@@ -1,6 +1,6 @@
 //
-// O kill -9 (INF 451, o Goulart) valendo na luta: armado a cada 5 s, o tiro do professor mais perto do
-// aluno, a ate 160 px, recebe SIGKILL e some. Sem nenhum por perto, ele espera armado.
+// O kill -9 (INF 451, o Goulart) valendo na luta: armado, o tiro do professor que vai acertar o aluno
+// primeiro, se ele seguir como vai, recebe SIGKILL e some. Sem nenhum vindo, ele espera armado.
 //
 
 #include "Campo.h"
@@ -14,6 +14,7 @@
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF451.h"
 #include "../../../Interface/Hud.h"
 
@@ -31,6 +32,11 @@ namespace {
     constexpr float kVidaDoSinal = 0.22f;
     constexpr float kGrossura = 3.0f;
 
+    Vector2 Velocidade(const Actor& quem) {
+        const auto* corpo = quem.GetComponent<RigidBodyComponent>();
+        return corpo ? corpo->GetVelocity() : Vector2::Zero;
+    }
+
     class Kill9 final : public Poder {
     public:
         explicit Kill9(Campo& campo) : mCarimbo(campo) {}
@@ -44,16 +50,19 @@ namespace {
             const float t = Agora();
             if (!Armado(t)) return;
             std::vector<BossProjectile*> tiros;
-            std::vector<Vector2> centros;
+            std::vector<K::Tiro> vindo;
             for (BossProjectile* p : campo.TirosSoltos()) {
                 if (p->Classe() >= 0 && p->Classe() == campo.aluno.Classe()) continue;
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 tiros.push_back(p);
-                centros.push_back(colisor ? colisor->GetCenter() : p->GetPosition());
+                vindo.push_back({colisor ? colisor->GetCenter() : p->GetPosition(), Velocidade(*p),
+                                 colisor ? colisor->GetRadius() : 0.0f});
             }
-            const std::optional<std::size_t> alvo = K::Alvo(campo.Centro(), centros);
+            const auto* dele = campo.aluno.GetComponent<CircleColliderComponent>();
+            const std::optional<std::size_t> alvo =
+                K::Alvo(campo.Centro(), Velocidade(campo.aluno), dele ? dele->GetRadius() : 0.0f, vindo);
             if (!alvo) return;
-            const Vector2 onde = centros[*alvo];
+            const Vector2 onde = vindo[*alvo].onde;
             tiros[*alvo]->Kill();
             campo.batalha.Faiscar(onde, Hud::Faisca::Derrubada);
             mX = X{onde, campo.Centro(), 0.0f};

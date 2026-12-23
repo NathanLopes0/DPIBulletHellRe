@@ -1,12 +1,17 @@
 //
-// O LIMIT (INF 220, o Thiago) valendo na luta: por um tempo, o professor nao passa de 16 tiros no campo
-// - o que nasceria a mais some ao nascer.
+// O LIMIT (INF 220, o Thiago) valendo na luta: por um tempo, o professor nao passa de 16 tiros andando no
+// campo. O que nasceria a mais e da proxima pagina: espera parado onde nasceu e sai quando abre vaga; no
+// fim da vez, a fila que sobrou sai aos poucos.
 //
 
 #include "Campo.h"
 
 #include <algorithm>
+#include <cmath>
+#include <deque>
+#include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "../Battle.h"
@@ -22,9 +27,12 @@ namespace {
 
     using namespace Aprendizados::Limit;
 
-    /// O X de quem foi barrado e o clarao dele; a meia largura e a meia altura da placa (px).
-    constexpr float kXis = 10.0f;
-    constexpr float kClarao = 26.0f;
+    /// O tiro guardado so e o mesmo se a idade bate (o pool recicla). A folga do semaforo.
+    constexpr float kFolgaDaIdade = 0.15f;
+    /// O anel de quem espera (px), e quantos do comeco da fila acendem: os que vao sair.
+    constexpr float kAnel = 12.0f;
+    constexpr std::size_t kProximos = 3;
+    /// A meia largura e a meia altura da placa (px).
     const Vector2 kPlaca(52.0f, 15.0f);
 
     class Limit final : public Poder {
@@ -36,10 +44,7 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            for (Barrado& b : mBarrados) b.idade += deltaTime;
-            mBarrados.erase(std::remove_if(mBarrados.begin(), mBarrados.end(),
-                                           [](const Barrado& b) { return b.idade > kVidaDoX; }),
-                            mBarrados.end());
+            mPasso = deltaTime;
             const float t = Agora();
             const int vezes = kRitmo.Vezes(t);
             if (vezes > mVezes) {
@@ -50,40 +55,54 @@ namespace {
             if (!kRitmo.Agindo(t)) mIdades.clear();
         }
 
-        /// Depois de tudo andar no quadro, antes das colisoes: o tiro que nasceu agora e passaria do
-        /// limite some antes de acertar alguem.
+        /// Depois de tudo andar no quadro, antes das colisoes: quem nasce entra na fila; quem cabe segue de
+        /// onde esta, e os outros voltam para onde esperam.
         void AntesDasColisoes(Campo& campo) override {
-            if (!kRitmo.Agindo(Agora())) return;
+            const bool agindo = kRitmo.Agindo(Agora());
+            if (!agindo && mFila.empty()) return;
             const std::vector<BossProjectile*> soltos = campo.TirosSoltos();
-            std::vector<BossProjectile*> nascendo;
-            int jaNoCampo = 0;
-            for (BossProjectile* p : soltos) {
-                // Novo: nao estava no quadro passado, ou o pool o reciclou (a idade voltou).
-                const auto antes = mIdades.find(p);
-                const bool novo = !mComecando && (antes == mIdades.end() || p->TempoDeVida() < antes->second);
-                if (novo) nascendo.push_back(p);
-                else ++jaNoCampo;
+            const float agora = campo.Relogio();
+            const std::unordered_set<const BossProjectile*> vivos(soltos.begin(), soltos.end());
+            mFila.erase(std::remove_if(mFila.begin(), mFila.end(),
+                                       [&](const Espera& e) {
+                                           return vivos.count(e.tiro) == 0 ||
+                                                  std::fabs(e.tiro->TempoDeVida() - (e.idade + agora - e.desde)) > kFolgaDaIdade;
+                                       }),
+                        mFila.end());
+            if (agindo) {
+                std::unordered_set<const BossProjectile*> esperando;
+                for (const Espera& e : mFila) esperando.insert(e.tiro);
+                mAndando = 0;
+                for (BossProjectile* p : soltos) {
+                    if (esperando.count(p) > 0) continue;
+                    // Novo: nao estava no quadro passado, ou o pool o reciclou (a idade voltou). No primeiro
+                    // quadro da vez, os que ja estao no campo nao nascem.
+                    const auto antes = mIdades.find(p);
+                    const bool novo = !mComecando && (antes == mIdades.end() || p->TempoDeVida() < antes->second);
+                    if (novo) mFila.push_back({p, p->GetPosition(), p->TempoDeVida(), agora});
+                    else ++mAndando;
+                }
+                mComecando = false;
+            } else if (mAgia) {
+                mVazao.Comecar(static_cast<int>(mFila.size()));
             }
-            mComecando = false;
-            const auto passam = static_cast<size_t>(Passam(jaNoCampo, static_cast<int>(nascendo.size())));
-            for (size_t k = passam; k < nascendo.size(); ++k) {
-                BossProjectile* p = nascendo[k];
-                const auto* colisor = p->GetComponent<CircleColliderComponent>();
-                mBarrados.push_back({colisor ? colisor->GetCenter() : p->GetPosition(), 0.0f});
-                p->Kill();
+            mAgia = agindo;
+            int saem = agindo ? Passam(mAndando, static_cast<int>(mFila.size())) : mVazao.Andar(mPasso);
+            for (; saem > 0 && !mFila.empty(); --saem) {
+                mFila.pop_front();
+                ++mAndando;
             }
+            for (const Espera& e : mFila) e.tiro->SetPosition(e.onde);
             mIdades.clear();
-            for (BossProjectile* p : soltos) {
-                if (p->GetState() == ActorState::Active) mIdades[p] = p->TempoDeVida();
-            }
+            if (!agindo) return;
+            for (BossProjectile* p : soltos) mIdades[p] = p->TempoDeVida();
         }
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            for (const Barrado& b : mBarrados) {
-                const float u = b.idade / kVidaDoX;
-                Clarao(l, b.onde, kClarao, u, campo.Cor());
-                Xis(l, b.onde, kXis, ComAlfa(kBranco, 1.0f - u * u));
+            // Quem espera, num anel; os proximos da fila, acesos.
+            for (std::size_t k = 0; k < mFila.size(); ++k) {
+                Circulo(l, mFila[k].onde, kAnel, campo.Cor(k < kProximos ? 230 : 90), 10);
             }
             // A placa embaixo do professor enquanto vale.
             const bool agindo = kRitmo.Agindo(Agora());
@@ -98,7 +117,7 @@ namespace {
             l.Preencher(placa - kPlaca, placa + kPlaca, campo.Cor(45));
             Retangulo(l, placa - kPlaca, placa + kPlaca, campo.Cor());
             // Os que cabem: uma casa para cada um, cheia ate onde o campo esta.
-            const int cheias = std::min(kLimite, static_cast<int>(mIdades.size()));
+            const int cheias = std::min(kLimite, mAndando);
             const float casa = 2.0f * kPlaca.x / static_cast<float>(kLimite);
             const Vector2 fila = placa + Vector2(-kPlaca.x, kPlaca.y + 3.0f);
             for (int k = 0; k < kLimite; ++k) {
@@ -114,18 +133,25 @@ namespace {
         [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
 
     private:
+        struct Espera {
+            BossProjectile* tiro = nullptr;   ///< so vale entre os vivos do quadro, com a idade que bate
+            Vector2 onde;
+            float idade = 0.0f;   ///< a idade dele quando entrou na fila
+            float desde = 0.0f;   ///< o relogio da luta quando entrou
+        };
+
         Carimbo mCarimbo;
         DrawTextComponent* mPlaca = nullptr;
         int mVezes = 0;
-        /// No primeiro quadro da vez, os tiros que ja estao no campo nao nascem.
         bool mComecando = false;
+        bool mAgia = false;
+        float mPasso = 0.0f;
+        /// Quem espera, por ordem de chegada; e quantos andam no campo.
+        std::deque<Espera> mFila;
+        int mAndando = 0;
+        Vazao mVazao;
         /// A idade de cada tiro no quadro passado.
         std::unordered_map<const BossProjectile*, float> mIdades;
-        struct Barrado {
-            Vector2 onde;
-            float idade = 0.0f;
-        };
-        std::vector<Barrado> mBarrados;
     };
 }
 

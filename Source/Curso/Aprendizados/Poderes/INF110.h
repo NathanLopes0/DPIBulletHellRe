@@ -39,8 +39,13 @@ namespace Aprendizados {
 
     // ---- O ponteiro (INF 110): a Duvida que sabe onde o professor esta ----
     namespace Ponteiro {
-        /// Uma Duvida do gatilho em cada tanto e um ponteiro.
+        /// Uma Duvida do gatilho em cada tanto e um ponteiro. Ele aponta para o ultimo alvo que o aluno acertou:
+        /// o professor, ou, se foi um derrubavel, o seguinte (p++): o mais perto de onde aquele caiu, a ate
+        /// kVizinho (px). Sem vizinho, o professor.
         constexpr int kCadaQuantas = 5;
+        constexpr float kVizinho = 360.0f;
+        /// De um quadro para o outro, o alvo dele e o derrubavel a ate tanto (px) de onde estava.
+        constexpr float kMesmo = 45.0f;
         bool Aponta(int n);
         /// Ela vira ate tanto (graus por s) para o professor, sem perder a rapidez.
         constexpr float kGiro = 240.0f;
@@ -91,9 +96,28 @@ namespace Aprendizados {
         int Linha(int vez);
     }
 
-    // ---- O erro de compilacao (INF 110): o professor esquece o ponto e virgula ----
+    // ---- O erro de compilacao (INF 110): com tres erros, o compilador desiste ----
     namespace ErroDeCompilacao {
-        /// A cada 14 s, o professor trava por 1,5 s: nao anda nem atira.
-        constexpr Ritmo kRitmo{7.0f, 14.0f, 1.5f};
+        /// Cada projetil derrubado e um erro do professor, e cada kAcertos acertos nele, outro. Com kErros ele
+        /// trava por kTrava (s) - nao anda nem atira -, e a proxima trava so vem kEntre (s) depois.
+        constexpr int kErros = 3;
+        constexpr int kAcertos = 15;
+        constexpr float kTrava = 1.5f;
+        constexpr float kEntre = 8.0f;
+        class Compilador {
+        public:
+            void Acertou();
+            void Derrubou();
+            /// Mais 'dt' s. Devolve se o professor trava agora.
+            bool Andar(float dt);
+            [[nodiscard]] int Erros() const { return mErros; }
+            /// Quanto falta para travar, de 0 a 1 (1: trava).
+            [[nodiscard]] float Fracao() const;
+
+        private:
+            int mErros = 0;
+            int mAcertos = 0;
+            float mEspera = 0.0f;
+        };
     }
 }

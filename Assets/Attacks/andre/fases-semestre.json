@@ -10,6 +10,8 @@
   "StateFour": {
     "duracao": 20,
     "anuncio": "Matrizes: m[i][j]",
+    // As zonas da arena do semestre descansam: a matriz inteira ja fecha o campo.
+    "zonas": false,
     "etapas": [
       { "nome": "Linhas",  "duracao": 10, "anuncio": "for (i) for (j): linha por linha" },
       { "nome": "Colunas", "duracao": 10, "anuncio": "for (j) for (i): coluna por coluna" }

@@ -11,6 +11,8 @@
   "StateFour": {
     "duracao": 20,
     "anuncio": "Coleta de lixo · colligere, recolher",
+    // As zonas da arena do semestre descansam: as paredes da coleta ja fecham o campo.
+    "zonas": false,
     "etapas": [
       { "nome": "Volta1", "duracao": 2 }, { "nome": "Volta2", "duracao": 2 }, { "nome": "Volta3", "duracao": 2 },
       { "nome": "Volta4", "duracao": 2 }, { "nome": "Volta5", "duracao": 2 },

@@ -35,7 +35,7 @@ _spec.loader.exec_module(ba)
 
 MATERIAS = '{"materias": [{"codigo": "INF110", "chefe": "andre"}, {"codigo": "INF213", "chefe": "salles"}]}\n'
 TRADICIONAIS = [f'b{i}_{m}_{j}' for i in '01' for m in 'ND' for j in '12'] + ['tcc_INF110', 'tcc_INF213']
-# A materia de cada etapa das sementes 1 e 7 (a c7_e4 herda a da s7_e4; a c166, a c193 e a c296 nao
+# A materia de cada etapa das sementes 1 e 7 (a c7_e4 herda a da s7_e4; a c166, a c126 e a c296 nao
 # tem gravada, e a materia delas fica desconhecida).
 PLANO = {('1', k): ('INF110' if int(k) % 2 else 'INF213') for k in '123456'}
 PLANO.update({('7', k): ('INF213' if int(k) % 2 else 'INF110') for k in '123456'})
@@ -194,7 +194,7 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
         da_materia = lutas_da_materia('INF213')
-        self.assertEqual(s['so_semestre'], ba._so(da_materia | {'c166_e4', 'c193_e4', 'c296_e4'}))
+        self.assertEqual(s['so_semestre'], ba._so(da_materia | {'c166_e4', 'c126_e4', 'c296_e4'}))
         self.assertEqual(s['semestre_inteiro'], 'true')
         self.assertIn('semestre   Assets/Attacks/salles/fases-semestre.json', rel)
 
@@ -252,7 +252,7 @@ class OCompartilhado(RepositorioDeMentira):
         self.assertEqual(s['so'], '^(b1_D_1|b1_D_2|b1_N_1|b1_N_2|tcc_INF213)$')
         self.assertEqual(s['parado'], 'true')    # o Salles esta no portao do piloto parado
         da_materia = lutas_da_materia('INF213')
-        sem_materia_conhecida = {'c166_e4', 'c193_e4', 'c296_e4'}
+        sem_materia_conhecida = {'c166_e4', 'c126_e4', 'c296_e4'}
         self.assertEqual(PLANO[('7', '4')], 'INF110')   # a c7_e4 e do Andre, e nao entra
         self.assertEqual(s['so_semestre'], ba._so(da_materia | sem_materia_conhecida))
         self.assertEqual(s['semestre_inteiro'], 'false')

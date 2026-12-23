@@ -29,6 +29,8 @@ private:
     /// O rumo do piloto que desvia no quadro anterior, e o jeito dele no jogo de plataforma.
     int mRumoX = 0;
     int mRumoY = 0;
+    /// Quanto faltava do impulso do aluno no quadro anterior (Player::RestaDoImpulso).
+    float mRestaDoImpulso = 0.0f;
     int mAnda = 0;
     bool mPula = false;
 };
