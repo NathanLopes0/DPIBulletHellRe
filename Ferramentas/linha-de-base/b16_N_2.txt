@@ -35,19 +35,19 @@ q02040 nota=17.9143 sofridos=7
 q02100 nota=18.5688 sofridos=7
 q02160 nota=18.5688 sofridos=7
 q02220 nota=18.5688 sofridos=7
-q02280 nota=16.9304 sofridos=8
-q02340 nota=17.7158 sofridos=8
-q02400 nota=18.8701 sofridos=8
-q02460 nota=14.8039 sofridos=10
-q02520 nota=15.3275 sofridos=10
-q02580 nota=15.3275 sofridos=10
-q02640 nota=15.3275 sofridos=10
-q02700 nota=15.7202 sofridos=10
-q02760 nota=11.6025 sofridos=12
-q02820 nota=9.4127 sofridos=13
-q02880 nota=7.1714 sofridos=14
-q02940 nota=7.5641 sofridos=14
-q03000 nota=3.6328 sofridos=16
-q03060 nota=1.2328 sofridos=17
-q03120 nota=1.2328 sofridos=17
-FIM nota=0.0000 acertos_sofridos=18 acertos_dados=262 aprovado=0
+q02280 nota=16.7995 sofridos=8
+q02340 nota=17.5849 sofridos=8
+q02400 nota=18.6083 sofridos=8
+q02460 nota=14.4112 sofridos=10
+q02520 nota=14.9348 sofridos=10
+q02580 nota=14.9348 sofridos=10
+q02640 nota=14.9348 sofridos=10
+q02700 nota=13.0862 sofridos=11
+q02760 nota=13.6098 sofridos=11
+q02820 nota=9.4167 sofridos=13
+q02880 nota=9.4167 sofridos=13
+q02940 nota=5.3267 sofridos=15
+q03000 nota=5.4576 sofridos=15
+q03060 nota=3.1369 sofridos=16
+q03120 nota=3.7300 sofridos=16
+FIM nota=0.0000 acertos_sofridos=18 acertos_dados=260 aprovado=0
