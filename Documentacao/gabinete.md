@@ -191,8 +191,8 @@ computador — continuar, opções, recomeçar a fase, sair dela —, o rodapé 
 No computador o `ESC` faz o mesmo, sem aparecer escrito.
 
 **O Select abre as opções**, de qualquer jogador, nas telas de menu — o menu
-principal, a seleção de fases, a dificuldade, o boletim, as horas e o Como
-Jogar —, e voltar delas (o Botão 2, ou o Select de novo) leva à mesma tela de
+principal, a seleção de fases, a dificuldade, o boletim, o Como Jogar e as horas
+complementares do Modo Semestre —, e voltar delas (o Botão 2, ou o Select de novo) leva à mesma tela de
 onde se veio (`Game::AbrirOpcoes`). Na batalha ele pausa a luta e abre
 as mesmas opções por cima dela; voltar leva ao menu da pausa, e continuar conta
 3, 2, 1. Ele não faz nada no meio de uma escolha — a matrícula sendo digitada, a personagem sendo

@@ -107,8 +107,8 @@ Jogar, e então as matérias. A dupla tem um tutorial próprio (em
 [Em dupla](#em-dupla)).
 
 **O resultado** mostra a nota, se ela bateu o recorde, as fases limpas, os
-acertos sofridos e o que a luta deu: menções novas, horas complementares, o lugar
-na prova da semana e o rival que ficou para trás. Quem reprovou vê a
+acertos sofridos e o que a luta deu: menções novas, o lugar na prova da semana e o
+rival que ficou para trás. Quem reprovou vê a
 **devolutiva**, como numa prova corrigida: a fase em que a nota mais caiu, quanto
 ela custou e o desenho do que mais acertou o aluno. Quem passa no TCC vê
 **FORMADE!**, com a personagem de capelo dos dois lados. O menu só aceita o botão
@@ -116,7 +116,7 @@ depois de um instante, para o tiro que estava apertado não escolher sozinho; no
 gabinete, sem ninguém escolher em 20 segundos, ele volta às matérias.
 
 <p align="center">
-  <img src="Documentacao/imagens/resultado.png" width="49%" alt="A tela de resultado: aprovade, a nota final, as menções novas e as horas complementares">
+  <img src="Documentacao/imagens/resultado.png" width="49%" alt="A tela de resultado: aprovade, a nota final e as menções novas">
   <img src="Documentacao/imagens/dificil.png" width="49%" alt="Uma prova no Difícil, com o selo DIFÍCIL na ponta da faixa da nota">
 </p>
 
@@ -302,7 +302,7 @@ título estoura em dourado e se ouve uma palma.
 
 <p align="center">
   <img src="Documentacao/imagens/mapa-do-curso.png" width="49%" alt="O mapa do curso, com as matérias aprovadas em verde e a prova da semana marcada">
-  <img src="Documentacao/imagens/optativa.png" width="49%" alt="A ala das optativas, com o painel de matrícula da INF 425: os requisitos e as horas">
+  <img src="Documentacao/imagens/optativa.png" width="49%" alt="A ala das optativas, com o painel do que a INF 425 pede: as menções que o aluno já tem e as que faltam">
 </p>
 
 As matérias formam uma grade, e cada uma abre conforme o que já foi aprovado. Na
@@ -316,9 +316,9 @@ num lampejo, só a ligação entre as duas.
 | 2 | INF 250 — Organização de Computadores *(Ricardo)*, INF 220 — Banco de Dados *(Thiago)*, INF 340 — Linguagens de Programação *(Luizinho)*, INF 331 — Linguagens Formais e Autômatos *(Vladimir)*, INF 332 — Projeto e Análise de Algoritmos *(Arroyo)* | INF 213 aprovada |
 | 3 | INF 420 — Inteligência Artificial *(Júlio)*, INF 221 — Engenharia de Software *(Maria Lúcia)*, INF 321 — Programação Web *(Lucas)*, INF 310 — Programação Concorrente e Distribuída *(Vitor)*, INF 451 — Sistemas Operacionais *(Goulart)* | 2 aprovações na coluna 2 |
 | 4 | TCC — Trabalho de Conclusão de Curso *(Hugo)* | 2 aprovações na coluna 3 |
-| optativa | INF 425 — Ciência de Dados *(Daniel)* | INF 213, 5 menções de ouro, 3 "prestando atenção", 1 no Difícil e **25 h** |
-| optativa | INF 429 — Visão Computacional *(Michel)* | INF 213, 4 menções de ouro, 3 "sentar na frente", 2 no Difícil e **20 h** |
-| optativa | INF 491 — Tópicos Especiais, Bioinformática *(Sabrina)* | INF 213, 3 menções de ouro, 3 no Difícil, 2 "prestando atenção", 2 "sentar na frente" e **22 h** |
+| optativa | INF 425 — Ciência de Dados *(Daniel)* | INF 213, 5 menções de ouro, 3 "prestando atenção" e 1 no Difícil |
+| optativa | INF 429 — Visão Computacional *(Michel)* | INF 213, 4 menções de ouro, 3 "sentar na frente" e 2 no Difícil |
+| optativa | INF 491 — Tópicos Especiais, Bioinformática *(Sabrina)* | INF 213, 3 menções de ouro, 3 no Difícil, 2 "prestando atenção" e 2 "sentar na frente" |
 | secreta | INF 216 — Projeto e Implementação de Jogos Digitais *(Lucas Ferreira)* | **não aparece** até o aluno ter 10 matérias aprovadas no Difícil e 6 com a nota cheia |
 
 Quem decide tudo isso é `Assets/materias.json`: a ordem, as colunas, as regras de
@@ -326,13 +326,12 @@ desbloqueio, o professor e qual chefe atende cada matéria. Não há lista de
 matérias no C++.
 
 **As optativas** ficam numa ala à direita da grade: com o cursor passando do TCC, a
-seleção desliza até ela. São **mais difíceis** que as obrigatórias, pedem menções
-além das aprovações e se **compram com horas complementares**: o painel de
-matrícula mostra o que ela pede, item por item, as horas contra o preço e o botão
-de matricular-se. Cada uma puxa para um jeito de jogar (a precisão, o de perto, o
-Difícil), e nenhuma é "a próxima" da outra. A matrícula é uma festinha: as horas
-pagam em fichas douradas, que saltam até o losango. O prêmio é um **orientador
-novo** no TCC.
+seleção desliza até ela. São **mais difíceis** que as obrigatórias e pedem **menções**
+além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, e
+a optativa abre sozinha com o último. Cada uma puxa para um jeito de jogar (a
+precisão, o de perto, o Difícil), e nenhuma é "a próxima" da outra. No dia em que ela
+abre há uma festinha: o cursor vai até o losango, que pula e solta faíscas douradas. O
+prêmio é um **orientador novo** no TCC.
 
 **A optativa secreta.** A INF 216 nem aparece, nem no mapa nem no boletim, até a
 regra estar cumprida. Mas os números do jogo **a contam desde o começo** ("Aprovadas:
@@ -352,7 +351,7 @@ INF 213, sem a regra. Vale para uma partida só.
 
 <p align="center">
   <img src="Documentacao/imagens/boletim.png" width="49%" alt="O boletim do semestre: as matérias período a período, as notas, a situação e as menções">
-  <img src="Documentacao/imagens/horas.png" width="49%" alt="O quadro das horas complementares, com o que cada atividade pede e quanto vale">
+  <img src="Documentacao/imagens/horas.png" width="49%" alt="A tela das horas complementares: as cinco melhorias do Modo Semestre, o nível de cada uma e o preço do próximo">
 </p>
 
 **As menções.** Passar abre a matéria seguinte; as menções são o que ainda há para
@@ -371,17 +370,7 @@ matéria.
 **O boletim** (Botão 3 na seleção de fases) mostra as matérias período a período:
 a melhor nota, a situação (aprovade, reprovade, a cursar ou fechada), quantas
 provas foram feitas, o **CR** (a média das melhores notas), as menções e a posição
-no curso. Do boletim, o Botão 3 leva ao ranking da matéria, e o Botão 1, às horas.
-
-**As horas complementares** são feitos de uma prova aprovada, cada um valendo horas
-uma vez. Três contam **por matéria**: uma fase sem levar acerto (2 h), aprovado com
-até 10 acertos sofridos (3 h) e três aprovações na matéria (3 h). As outras valem
-uma vez no curso: a virada (aprovado depois de a nota cair abaixo de 25, 6 h), 15
-raspões numa prova (4 h), 2 Pontos Extras usados (4 h), 10 coberturas ao parceiro
-(5 h), 3 poderes do orientador num TCC (5 h), a prova da semana (5 h) e o pódio
-dela (8 h). A meta é de **100 horas**, e as horas também são **moeda**: as optativas
-se compram com elas. A carga conta tudo o que foi ganho e nunca desce; o que se gasta
-sai do saldo.
+no curso. Do boletim, o Botão 3 leva ao ranking da matéria.
 
 **A prova da semana.** Toda semana, de segunda a domingo, uma matéria obrigatória é
 a prova da semana, e quem a joga enfrenta **a mesma prova**: a mesma semente, a
@@ -396,9 +385,32 @@ pontos.
 **O ranking** (do menu, a média do curso; do boletim, a matéria em foco) tem
 **quatro listas**: Normal, Difícil, Normal em dupla e Difícil em dupla. Cada nível
 tem o seu topo. O do curso ganha mais duas, **Semestre** e **Semestre em dupla**, quando
-alguém libera o Modo Semestre. Cada linha traz a personagem do aluno, de capelo para quem já se
+alguém libera o Modo Semestre; ali, um asterisco marca quem jogou com melhorias. Cada linha traz a personagem do aluno, de capelo para quem já se
 formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
 borrados.
+
+## O Modo Semestre
+
+Quem passa na matéria secreta abre uma terceira resposta na tela da dificuldade: um
+semestre inteiro de uma vez, **oito provas seguidas**, sorteadas das mais fáceis às
+optativas, cada uma mais apertada que a anterior. A cada aprovação o aluno escolhe **um
+de três poderes** da matéria em que acabou de passar, e eles se juntam em combos e
+conexões; embaixo de cada carta há um botão para trocá-la por outra. Reprovar encerra o
+semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
+o semestre tem o recorde e o ranking dele.
+
+**As horas complementares** são o que fica de um semestre para o outro. Toda prova rende
+horas, a reprovada também: 1 h abaixo de 60, 2 h de 60 para cima, 3 h de 75 e 4 h de 90, e
+mais 10 h para quem passa nas oito. Elas se gastam embaixo da faixa do Modo Semestre, em
+cinco melhorias de três níveis, que ficam na ficha de cada aluno e só valem ali:
+
+| Melhoria | Nível 1 | Nível 2 | Nível 3 |
+|---|---|---|---|
+| **Monitoria** | 1 troca de carta a mais por semestre (5 h) | 2 trocas (10 h) | 3 trocas (20 h) |
+| **Prova Substitutiva** | refaz uma prova reprovada, uma vez por semestre, até a 4ª (10 h) | até a 6ª (20 h) | qualquer uma (40 h) |
+| **Bolsa de Pesquisa** | cada Dúvida respondida vale 4% a mais (6 h) | 8% (12 h) | 12% (24 h) |
+| **Atestado** | o primeiro acerto sofrido em cada prova não tira nota (6 h) | os 2 primeiros (12 h) | os 3 primeiros (24 h) |
+| **Veterano** | começa com um poder, escolhido entre 2 cartas (8 h) | entre 3 cartas (16 h) | dois poderes (32 h) |
 
 ## Os professores
 
@@ -720,9 +732,9 @@ Ao lado de `Assets/`, o jogo cria uma pasta `Saves/`:
 
 - **`<matrícula>.json`**: uma ficha por aluno, com a personagem, os recordes de
   cada matéria (sozinho e em dupla, no Normal e no Difícil), as tentativas, as
-  datas de aprovação, o currículo de orientações, as horas complementares e as
-  reprovações seguidas (de onde sai o ajuste de dificuldade). A nota vai para o
-  disco **uma vez, no fim da batalha**.
+  datas de aprovação, o currículo de orientações, as reprovações seguidas (de onde sai
+  o ajuste de dificuldade), o melhor semestre e as horas e melhorias do Modo Semestre.
+  A nota vai para o disco **uma vez, no fim da batalha**.
 - **`notas.csv`**: a planilha do professor, uma linha por aluno e matéria, com os
   quatro recordes. É regravada a cada batalha e é **derivada** das fichas: apagá-la
   não perde nada.
@@ -770,9 +782,9 @@ acidental e voltando ao menu quando fica parado. O que isso muda, como sair da
 máquina e o pacote para o Ubuntu 20.04 do gabinete, sem internet
 (`Ferramentas/executavel-gabinete.sh`), estão em `Documentacao/gabinete.md`.
 
-Atalhos de desenvolvimento na seleção de fases: **F9** desfaz as matrículas nas
-optativas (as horas voltam) e fecha as secretas; **F10** abre as secretas, com a
-revelação.
+Atalhos de desenvolvimento na seleção de fases: **F9** faz as festas das optativas e
+as revelações acontecerem de novo, e fecha a secreta que o F10 abriu; **F10** abre as
+secretas, com a revelação.
 
 ### Os testes
 
