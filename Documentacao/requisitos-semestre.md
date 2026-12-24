@@ -675,7 +675,8 @@ jogava quase não encontrava conexão nenhuma.
   responde: age na hora, enche a recarga, solta Dúvidas, acerta, abre tiros ou conta para
   a estrela. Uma nova é uma linha em `Conexoes.cpp`; na luta, todas são a `Ligacao`. A
   cota só se gasta se a outra peça teve o que fazer, e a vez que uma conexão puxou não
-  dispara outra (`Campo::Puxar`).
+  dispara outra (`Campo::Puxar`). Se a outra peça ainda está na vez dela, a puxada começa
+  quando essa acaba, uma na fila; e a chamada que o *finally* pede espera a que está no ar.
 
   | Conexão | Peças | O que muda | Limite |
   |---|---|---|---|
@@ -697,13 +698,13 @@ jogava quase não encontrava conexão nenhuma.
   | alocação preguiçosa | avaliação preguiçosa + overcommit | Gastar o Ponto Extra cobra a memória prometida: as Dúvidas paradas são avaliadas já. | Todas de uma vez, três Dúvidas cada. |
   | backtracking | árvore de busca + n-rainhas | Quando as rainhas apagam tiros, a busca volta com a solução: Dúvidas no professor. | Quatro Dúvidas, uma vez a cada 8 s. |
   | superescalar | pipeline + semáforo | Quando a porta do semáforo fecha, os cinco estágios do pipeline saem de uma vez. | Cinco Dúvidas em leque, a cada vez do semáforo. |
-  | finally | try/catch + return | O acerto que o try/catch captura faz um return na hora. | A chamada sai sem esperar as seis Dúvidas. |
+  | finally | try/catch + return | O acerto que o try/catch captura traz o retorno de volta na hora, e ele chama de novo. | Sem retorno no campo, sai uma chamada nova, sem esperar as seis Dúvidas. |
   | nova tentativa | 404 + RPC | O tiro que passa por você no 404 vira uma chamada remota, que chega ao professor. | Três acertos, uma vez a cada 404. |
-  | sudo | agentes + chmod 777 | O chmod 777 também dá permissão aos agentes: eles entram na hora. | Sem esperar a vez deles. Uma vez a cada 6 s. |
+  | sudo | agentes + chmod 777 | O chmod 777 também dá permissão aos agentes: eles entram na hora. | Se já estão em campo, ficam mais uma vez. Uma vez a cada 8 s. |
   | sobreajuste | alucinação + regressão | Quando o professor alucina, o modelo decora onde ele está: uma rajada vai nele. | Cinco Dúvidas, a cada alucinação. |
   | tiro de misericórdia | estado morto + bala de prata | Quando o professor cai no estado morto, a bala de prata sai na hora. | Sem gastar a carga dela. |
   | balanceamento de carga | árvore AVL + histograma | Quando a AVL gira, a coluna com mais tiros é cortada. | A mais cheia do campo, uma vez a cada 5 s. |
-  | hyper-threading | overclock + fork() | Em 8 GHz, um núcleo vira dois: o processo filho nasce na hora. | Sem esperar a vez dele. Uma vez a cada 6 s. |
+  | hyper-threading | overclock + fork() | Em 8 GHz, um núcleo vira dois: o processo filho nasce na hora. | Se ele já está em campo, fica mais uma vez. Uma vez a cada 8 s. |
   | fronteira de decisão | fecho convexo + k-médias | Quando o fecho convexo se fecha, os tiros que sobraram perto viram três grupos. | O k-médias na hora, uma vez a cada 5 s. |
   | patos em fila | lista encadeada + duck typing | Os patos entram na fila: cada revoada dá um nó novo à lista encadeada. | Sem esperar o malloc() dela. Um a cada 2 s. |
   | detector de deadlock | deadlock + kill -9 | Cada deadlock acha o próximo culpado: o kill -9 fica armado na hora. | Uma vez a cada 3 s. |
