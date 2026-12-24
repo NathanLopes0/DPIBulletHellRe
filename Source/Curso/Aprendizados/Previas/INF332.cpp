@@ -52,9 +52,6 @@ namespace Aprendizados {
                 if (t >= kSegunda) q.rotulos.push_back({"n/4", kX, altura(kSegunda) + 0.05f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kPrimeira  ? "uma Dúvida em cada quatro se divide"
-                        : t < kSegunda ? "no meio do voo, vira duas"
-                                       : "que viram quatro";
             return q;
         }
 
@@ -88,9 +85,6 @@ namespace Aprendizados {
                 }
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kSai + kPerna     ? "uma Dúvida em cada três é gulosa"
-                        : t < kSai + 3 * kPerna ? "vai sempre no derrubável mais perto"
-                                                : "sem nenhum à vista, vai no professor";
             return q;
         }
 
@@ -135,7 +129,6 @@ namespace Aprendizados {
             }
             q.pontos.push_back({Marca::Aluno, aluno.x, aluno.y});
             q.rotulos.push_back({std::to_string(marcados.size()) + "/" + std::to_string(FechoConvexo::kRaspoes), 0.5f, 0.94f});
-            q.legenda = t < kFecha ? "cada raspão marca um ponto" : t < kFecha + 0.8f ? "com cinco, o contorno se fecha" : "e tudo o que ele cercou some";
             return q;
         }
 
@@ -184,9 +177,6 @@ namespace Aprendizados {
                 }
             }
             q.pontos.push_back({Marca::Aluno, kX, kY + 0.01f});
-            q.legenda = t < kAgem             ? "os tiros caem em volta de você"
-                        : t < kAgem + kApaga ? "quatro rainhas, sem se atacar"
-                                             : "apagam os tiros nas linhas delas";
             return q;
         }
 
@@ -224,9 +214,6 @@ namespace Aprendizados {
                 if (t >= sai) NoCampo(q, Marca::Duvida, kX, kY - 0.06f - 0.7f * (t - sai));
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kAge          ? "os tiros acima de você"
-                        : t < kAge + 0.8f ? "você vira o pivô: eles deslizam para os lados"
-                                          : "e abre um corredor até o professor";
             return q;
         }
 
@@ -273,7 +260,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({std::to_string(Mochila::kCabem) + "/" + std::to_string(Mochila::kCabem), kMx + 0.15f, kMy});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kVolta ? "Botão 2: os mais perto vão pra mochila" : "e voltam como Dúvidas, no professor";
             return q;
         }
     }

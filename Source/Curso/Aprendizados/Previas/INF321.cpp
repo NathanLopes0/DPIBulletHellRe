@@ -47,9 +47,6 @@ namespace Aprendizados {
             }
             q.rotulos.push_back({Css::Regra(media), x, kY - 0.13f});
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = media == Css::Media::Parado    ? "@media (parado)"
-                        : media == Css::Media::Andando ? "@media (andando)"
-                                                       : "@media (foco)";
             return q;
         }
 
@@ -79,9 +76,6 @@ namespace Aprendizados {
             if (t < kEncosta) q.pontos.push_back({Marca::TiroDoProfessor, kX + dx, kParadaY});
             else if (t < kEncosta + 0.35f) Xis(q, Marca::Efeito, kX + 0.02f, kParadaY, 0.016f);
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kPara      ? "uma Dúvida em cada quatro é uma promessa"
-                        : t < kResolve ? "pendente, ela já derruba o que encostar"
-                                       : "resolvida, sai duas vezes mais rápida";
             return q;
         }
 
@@ -113,7 +107,6 @@ namespace Aprendizados {
             }
             if (t >= kChega && t < kChega + 0.4f) Circulo(q, Marca::Efeito, kX, kProfY, 0.05f + 0.1f * (t - kChega), 14);
             Contar(q, kX, kY, passaram, Bolha::kRaspoes);
-            q.legenda = t < kSai ? "quatro raspões disparam o evento" : t < kChega ? "ele borbulha e estoura os tiros" : "e chega ao professor: quatro Dúvidas";
             return q;
         }
 
@@ -149,9 +142,6 @@ namespace Aprendizados {
             }
             q.pontos.push_back({fora ? Marca::Apagado : Marca::Aluno, kX, kY});
             if (fora) q.pontos.push_back({Marca::Aluno, kX, kY + 0.002f});
-            q.legenda = t < kComeca ? "os tiros vêm em você"
-                        : fora      ? "404 Not Found: eles passam sem achar ninguém"
-                                    : "a cada 15 s, por 1,5 s";
             return q;
         }
 
@@ -181,9 +171,6 @@ namespace Aprendizados {
             }
             if (t >= kRedireciona && t < kRedireciona + 0.9f) q.rotulos.push_back({"301", kX, kY - 0.2f});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kRedireciona          ? "os tiros vêm perto de você"
-                        : t < kRedireciona + 0.6f ? "301 Moved Permanently"
-                                                  : "eles dão meia-volta e sobem";
             return q;
         }
 
@@ -216,7 +203,6 @@ namespace Aprendizados {
                     NoCampo(q, Marca::TiroDoProfessor, 0.14f + 0.12f * static_cast<float>(k), 0.18f + 0.22f * (t - kMuda));
                 }
             }
-            q.legenda = nova ? "na prova seguinte, elas já estão no bolso" : "acabou a prova: as que sobraram ficam";
             return q;
         }
     }

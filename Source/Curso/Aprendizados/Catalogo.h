@@ -34,6 +34,28 @@ namespace Aprendizados {
         Compilacao, OffByOne, Redundancia, Interrupcao, Overflow
     };
 
+    /// O que um numero da carta conta: cada um tem o seu desenho (DrawIconeDoPoderComponent).
+    enum class Icone {
+        Espera,    ///< de quanto em quanto tempo ele age
+        Duracao,   ///< por quanto tempo
+        Raspao,    ///< quantos raspoes o disparam
+        Duvida,    ///< quais Duvidas do aluno, ou quantas
+        Acerto,    ///< quantos acertos no professor
+        Tiro,      ///< quantos tiros do professor
+        Escudo,    ///< quantos tiros ele barra ou desfaz
+        Estrela    ///< a estrela do Ponto Extra
+    };
+    /// Um numero da carta: o desenho e o texto curto embaixo dele ("a cada 12 s").
+    struct Numero {
+        Icone icone = Icone::Espera;
+        std::string texto;
+    };
+    /// Quantos numeros cabem na carta, e quantas letras tem o texto de um deles pelo tanto que a carta mostra.
+    constexpr int kNumeros = 3;
+    constexpr int LetrasDoNumero(const int quantos) { return quantos >= 3 ? 14 : quantos == 2 ? 20 : 26; }
+    /// Quantas letras tem a frase da carta: tres linhas dela.
+    constexpr int kLetrasDaFrase = 80;
+
     struct Descricao {
         Id id = Id::Overclock;
         std::string chave;     ///< "overclock": o nome na linha de comando (--aprendizados)
@@ -41,8 +63,8 @@ namespace Aprendizados {
         std::string nome;      ///< "overclock": o nome na carta
         std::string curto;     ///< "árvore": o nome na grade do canto da luta (S8), que tem pouco lugar
         Tipo tipo = Tipo::Raspao;
-        std::string linha;     ///< o que ele faz, numa frase
-        std::string conta;     ///< os numeros dele: de quanto em quanto tempo, por quanto, quantos
+        std::string linha;     ///< o que ele faz, em lingua de quem nao cursa Computacao: ate kLetrasDaFrase
+        std::vector<Numero> numeros;   ///< de quanto em quanto tempo, por quanto, quantos: ate kNumeros; vazio no combo
     };
 
     /// Todos, na ordem do catalogo: os de cada materia juntos, pela classe - os de tiro, o de

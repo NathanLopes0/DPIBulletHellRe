@@ -83,9 +83,6 @@ namespace Aprendizados {
             else if (aceso > 0) q.rotulos.push_back({Pipeline::Estagio(aceso - 1), kX + 0.22f, kY - 0.2f + 0.065f * static_cast<float>(aceso - 1) + 0.025f});
 
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < 1.1f     ? "cada Dúvida enche um estágio"
-                        : t < kHazard ? "cheio: 1,5 vez mais Dúvidas"
-                                      : "levar tiro é um hazard: flush";
             return q;
         }
 
@@ -130,9 +127,6 @@ namespace Aprendizados {
                 }
             }
             q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
-            q.legenda = t < 1.65f ? "a Dúvida reta chega onde ele estava"
-                        : t < 2.6f ? "uma em quatro mira onde ele vai estar"
-                                   : "e chega junto com ele";
             return q;
         }
 
@@ -168,7 +162,6 @@ namespace Aprendizados {
                 alto = !alto;
             }
             q.rotulos.push_back({std::to_string(static_cast<int>(ghz)) + " GHz", kX, kY + 0.2f});
-            q.legenda = t < kFecha ? "cada raspão sobe o clock" : t < kFecha + 0.9f ? "em 8 GHz, você roda mais depressa" : "e o professor e os tiros, em câmera lenta";
             return q;
         }
 
@@ -216,9 +209,6 @@ namespace Aprendizados {
             q.rotulos.push_back({"nota 80", kX + 0.3f, kY});
 
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kAcerto ? "armado, o ECC guarda o próximo acerto"
-                        : t < kVolta ? "o acerto vira um bit, e o ECC desvira"
-                                     : "sem perder nota; arma de novo em 15 s";
             return q;
         }
 
@@ -252,9 +242,6 @@ namespace Aprendizados {
             }
 
             q.pontos.push_back({Marca::Aluno, 0.5f + 0.22f * std::sin(Math::TwoPi * t / kCicloDaPrevia), 0.84f});
-            q.legenda = t < kParou ? "a cada 18 s, HLT: o clock para"
-                        : parado   ? "ele e os tiros dele congelam; você não"
-                                   : "por 1,5 s, e o clock volta";
             return q;
         }
 
@@ -282,7 +269,6 @@ namespace Aprendizados {
             }
             q.pontos.push_back({Marca::Aluno, ax, kY});
             if (t >= kChega) Circulo(q, Marca::Efeito, ax, kY, 0.05f + 0.04f * Fase(t, kChega, kCicloDaPrevia), 14);
-            q.legenda = t < kChega ? "a estrela vem sozinha pelo barramento" : "chegou ao bolso, e você não parou";
             return q;
         }
     }

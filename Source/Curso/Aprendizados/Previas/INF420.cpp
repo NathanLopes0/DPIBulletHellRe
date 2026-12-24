@@ -63,10 +63,6 @@ namespace Aprendizados {
                     q.pontos.push_back({Marca::Duvida, ax + (alvoX(k) - ax) * u, ay + (alvoY(k) - ay) * u});
                 }
             }
-            q.legenda = t < kNascem ? "a cada 12 s, dois agentes nascem"
-                        : t < 1.3f  ? "eles voam com você por 6 s"
-                        : t < kSomem ? "um ataca o professor; o outro derruba tiros"
-                                     : "e voltam daqui a 12 s";
             return q;
         }
 
@@ -117,9 +113,6 @@ namespace Aprendizados {
                 if (chegou >= 0.0f && chegou < 0.2f) Circulo(q, Marca::Efeito, kProfX, kProfY, 0.05f + 0.15f * chegou, 10);
             }
             q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
-            q.legenda = t < kAcerto ? "o professor acerta você"
-                        : t < 2.3f  ? "o erro volta: três Dúvidas nele"
-                                    : "uma vez a cada 1,5 s, no máximo";
             return q;
         }
 
@@ -168,10 +161,6 @@ namespace Aprendizados {
                     Circulo(q, Marca::Efeito, kX, kProfY, 0.05f + 0.1f * (t - kDispara - kPulso), 14);
                 }
             }
-            q.legenda = t < 0.8f                ? "cada raspão é uma sinapse"
-                        : t < kDispara          ? "quanto mais rente, mais ela pesa"
-                        : t < kDispara + kPulso ? "no limiar, o neurônio dispara"
-                                                : "e acerta o professor: cinco Dúvidas";
             return q;
         }
 
@@ -239,9 +228,6 @@ namespace Aprendizados {
                 }
             }
             q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
-            q.legenda = t < 0.5f   ? "a cada 15 s, os guardrails sobem"
-                        : t < 1.95f ? "e barram até três tiros"
-                                    : "barrados os três, caem antes da hora";
             return q;
         }
 
@@ -284,9 +270,6 @@ namespace Aprendizados {
             }
             q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
             if (q.rotulos.size() > static_cast<size_t>(kRotulos)) q.rotulos.resize(static_cast<size_t>(kRotulos));
-            q.legenda = t < kComeca ? "a cada 12 s, o professor alucina"
-                        : t < 1.6f  ? "um em cada três tiros dele é falso"
-                                    : "o falso passa por você sem acertar";
             return q;
         }
 
@@ -312,7 +295,6 @@ namespace Aprendizados {
             // Encheu: a estrela cai.
             if (t >= kFecha) q.pontos.push_back({Marca::Estrela, 0.5f + (kX - 0.5f) * Fase(t, kFecha, 3.0f), 0.17f + (kY - 0.17f) * Fase(t, kFecha, 3.0f)});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kGasta ? "gaste com o campo cheio de tiros" : "eles alargam a onda e adiantam a estrela";
             return q;
         }
     }

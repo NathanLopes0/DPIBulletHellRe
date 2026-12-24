@@ -57,9 +57,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"{ f(x) }", kProfX + 0.12f, kMeio});
             }
             q.pontos.push_back({Marca::Aluno, alunoX, alunoY});
-            q.legenda = t < kAcerta  ? "a cada seis Dúvidas, uma chamada"
-                        : t < kPega  ? "o retorno cai no meio do campo"
-                                     : "pegá-lo chama de novo, mais rápido";
             return q;
         }
 
@@ -101,7 +98,6 @@ namespace Aprendizados {
                 }
                 q.rotulos.push_back({seguinte ? "*p++" : "*p", x + 0.07f, y});
             }
-            q.legenda = seguinte ? "acertou um derrubável: ele vai no seguinte" : "acertou o professor: ele vai atrás dele";
             return q;
         }
 
@@ -133,7 +129,6 @@ namespace Aprendizados {
                 if (t > kFecha + 0.7f && batida < 0.25f) Circulo(q, Marca::Efeito, kX, kProfY, 0.045f + 0.12f * batida, 14);
             }
             Contar(q, kX, kY, passaram, Malloc::kRaspoes);
-            q.legenda = t < kFecha ? "quatro raspões" : t < kFecha + 0.8f ? "e um malloc() sem free() começa a vazar" : "o professor perde um acerto por segundo";
             return q;
         }
 
@@ -157,9 +152,6 @@ namespace Aprendizados {
             }
             const float alunoX = kX + 0.22f * Fase(t, kPara + 0.2f, kSegue);
             q.pontos.push_back({Marca::Aluno, alunoX, kY});
-            q.legenda = t < kPara    ? "um tiro chega a menos de 60 px"
-                        : t < kSegue ? "ele para ali por 1,5 s, como num depurador"
-                                     : "e segue depois: você já saiu do caminho";
             return q;
         }
 
@@ -197,9 +189,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"^", profX, kProfY + 0.13f});
             }
             q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
-            q.legenda = t < kTrava ? "cada derrubada, ou 15 acertos nele, é um erro"
-                        : travado  ? "com três, ele trava: não anda nem atira"
-                                   : "os tiros que já saíram seguem";
             return q;
         }
 
@@ -230,7 +219,6 @@ namespace Aprendizados {
             }
             // Os que ainda ha para gastar.
             for (int k = gastos; k < 3; ++k) q.pontos.push_back({Marca::Estrela, kX - 0.07f + 0.07f * static_cast<float>(k), kY + 0.13f});
-            q.legenda = gastos <= 1 ? "o gasto paga nota e limpa em volta" : "e o seguinte paga mais, e vai mais longe";
             return q;
         }
     }

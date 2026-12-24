@@ -49,6 +49,8 @@ TEST_CASE("Conexoes: a lista e curada, de pares de classes diferentes e com text
         CHECK(pares.insert({d.a, d.b}).second);
         CHECK(!d.nome.empty());
         CHECK(!d.linha.empty());
+        CHECK(std::count_if(d.linha.begin(), d.linha.end(),
+                            [](const char c) { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; }) <= Aprendizados::kLetrasDaFrase);
         CHECK(!d.conta.empty());
     }
     CHECK(C::Da(Conexao::Desvio).a == Id::Redirecionado);

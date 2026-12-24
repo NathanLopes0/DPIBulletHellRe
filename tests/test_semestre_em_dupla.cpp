@@ -224,7 +224,7 @@ TEST_CASE("Semestre em dupla: as telas dizem o que se conecta entre os dois") {
 
     // Na escolha, quem olha a carta le o que ela faz, e o parceiro le o convite.
     CHECK(QuadroDoSemestre::ComOParceiro(Id::Guardrails, {Conexao::Desvio}, 0) ==
-          "CONEXÃO COM J1, desvio 301 (301 de J1): Cada tiro que os guardrails barram volta como Dúvida contra o professor.");
+          "CONEXÃO COM J1, desvio 301 (301 de J1): Cada tiro que a grade dos guardrails barra volta como Dúvida no professor.");
     CHECK(QuadroDoSemestre::ComOParceiro(Id::Redirecionado, {Conexao::Desvio, Conexao::ProxyReverso}, 1) ==
           "CONEXÕES COM J2: desvio 301 e proxy reverso.");
     CHECK(QuadroDoSemestre::ComOParceiro(Id::Guardrails, {}, 0).empty());
