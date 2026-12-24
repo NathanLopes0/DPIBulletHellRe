@@ -430,7 +430,7 @@ antes de comprar:
 | **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Puxa-Saco |
 | | Caneta Emprestada | Lista Voadora | Boleto |
 | **Rastro** | Papel Embaixo da Mesa Bamba | Sono Atrasado | Aluno Gaymer |
-| | Fila do RU | Lembretes | Prazo Queimando |
+| | Fila do RU | Craque do Intervalo (uma bola no pé) | Prazo Queimando |
 | **Fala** | Kit de Desculpas | Isso Cai na Prova? | Coach de Palco |
 | | Reunião On-line | Veterano Eterno | Saga de Vilão |
 

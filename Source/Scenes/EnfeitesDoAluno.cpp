@@ -94,7 +94,9 @@ void EnfeitesDoAluno::Vestir(const std::vector<const Cosmeticos::Item*>& itens) 
                 break;
             case Lugar::Rastro:
                 mRastro.reset();
-                if (novo) mRastro.emplace(novo->rastro, novo->quadros);
+                mBola.reset();
+                if (novo && novo->rastro.bola) mBola.emplace();
+                else if (novo) mRastro.emplace(novo->rastro, novo->quadros);
                 break;
             case Lugar::Fala:
                 mFala.reset();
@@ -119,9 +121,11 @@ void EnfeitesDoAluno::Atualizar(const float deltaTime) {
         const Cosmeticos::Item* item = mUsa[static_cast<std::size_t>(Lugar::Rastro)];
         mRastro->Andar(deltaTime, NoAluno(item->rastro.naCabeca ? kCabeca : kSapato));
     }
+    if (mBola) mBola->Andar(deltaTime, NoAluno(kPe));
     if (mFala) mFala->Andar(deltaTime);
     mFigurinhas->Limpar();
     DesenharORastro();
+    DesenharABola();
     DesenharOMascote();
     MostrarAFala();
 }
@@ -154,6 +158,19 @@ void EnfeitesDoAluno::DesenharORastro() {
                                   SDL_Rect{static_cast<int>(p.onde.x) - w * kEscala / 2, static_cast<int>(p.onde.y) - h * kEscala / 2,
                                            w * kEscala, h * kEscala}, mRastro->Luz(p), false});
     }
+}
+
+void EnfeitesDoAluno::DesenharABola() {
+    if (!mBola) return;
+    const Cosmeticos::Item* item = mUsa[static_cast<std::size_t>(Lugar::Rastro)];
+    SDL_Texture* textura = Textura(*item);
+    int w = 0, h = 0;
+    SDL_QueryTexture(textura, nullptr, nullptr, &w, &h);
+    w /= item->quadros;
+    const Vector2 onde = mBola->Onde();
+    mFigurinhas->Acrescentar({textura, SDL_Rect{w * mBola->Quadro(item->quadros), 0, w, h},
+                              SDL_Rect{static_cast<int>(onde.x) - w * kEscala / 2, static_cast<int>(onde.y) - h * kEscala / 2,
+                                       w * kEscala, h * kEscala}, 1.0f, false});
 }
 
 void EnfeitesDoAluno::DesenharOMascote() {

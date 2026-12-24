@@ -994,7 +994,8 @@ preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`
 | `nome`, `piada` | o que a loja diz dele |
 | `contagem` | opcional: o `{n}` da piada vale `de` no ano `em`, e desce um a cada ano, até 1 |
 | `pe` | da `cabeca`: a altura, no desenho do aluno (64 px), em que o pé da arte encosta |
-| `passo`, `aCada` | do `rastro`: quantos pixels o aluno anda entre um pedaço e outro, e de quantos em quantos segundos sai um, mesmo parado. Um dos dois |
+| `passo`, `aCada` | do `rastro`: quantos pixels o aluno anda entre um pedaço e outro, e de quantos em quantos segundos sai um, mesmo parado. Um dos dois, ou a `bola` |
+| `bola` | do `rastro`: `true` para, em vez de um rastro, uma bola no pé. Ela rola à frente do aluno, e parado ele faz embaixadinha. Os `quadros` são um quinto de volta |
 | `vida`, `sobe`, `naCabeca`, `quadros` | do `rastro`: quanto o pedaço dura (s), quanto sobe (px/s), se sai da cabeça e não do pé, e quantos desenhos a arte tem |
 | `quando`, `frases` | da `fala`: `acerto` (quando o professor o acerta) ou `tempo` (de tempos em tempos), e o que ele diz. Todas saem antes de uma repetir |
 
