@@ -98,6 +98,8 @@ namespace Tentativas {
             "brancos", "explicacoes", "cortes_do_fio", "duvidas_da_turma", "pecas_do_cerco",
             // Formato 7: o Modo Semestre. Vazias nas provas do curso.
             "semestre", "etapa", "aprendizados",
+            // Formato 8: as horas complementares dele. Vazias nas provas do curso.
+            "melhorias", "substitutiva",
         };
 
         const std::vector<std::string> kColunasDosToques = {
@@ -184,6 +186,7 @@ namespace Tentativas {
                 "",  // pecas_do_cerco
                 semestre ? std::to_string(t.semestre) : "", semestre ? std::to_string(t.etapa) : "",
                 semestre ? j.aprendizados : "",
+                semestre ? j.melhorias : "", semestre ? Bit(t.substitutiva) : "",
             }));
         }
         return linhas;

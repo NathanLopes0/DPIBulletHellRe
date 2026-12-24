@@ -9,6 +9,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 
 #include "Aprendizados/Cartas.h"
 #include "Aprendizados/Combos.h"
@@ -154,6 +155,79 @@ namespace {
             r.etapas.push_back(std::move(e));
         }
     }
+
+    /// O inteiro de 'minimo' a 'maximo' do campo 'nome'; ausente ou fora disso, um problema.
+    int LerInteiro(const nlohmann::json& j, const char* nome, const int minimo, const int maximo, const std::string& onde,
+                   std::vector<std::string>& problemas) {
+        if (j.is_object() && j.contains(nome) && j[nome].is_number_integer() && j[nome].get<int>() >= minimo &&
+            j[nome].get<int>() <= maximo) {
+            return j[nome].get<int>();
+        }
+        problemas.push_back(onde + ": o \"" + nome + "\" e um inteiro de " + std::to_string(minimo) + " a " +
+                            std::to_string(maximo));
+        return minimo;
+    }
+    /// O maior numero de horas de um campo: um zero a mais no arquivo nao vira um semestre que compra tudo.
+    constexpr int kMaximoDeHoras = 999;
+
+    /// "horas": quanto cada semestre rende.
+    void LerHoras(const nlohmann::json& horas, HorasDoSemestre::Tabela& t, std::vector<std::string>& problemas) {
+        if (!horas.is_object() || !horas.contains("porProva") || !horas["porProva"].is_array() || horas["porProva"].empty()) {
+            problemas.emplace_back("as \"horas\" deveriam ter uma lista \"porProva\", com pelo menos uma faixa");
+            return;
+        }
+        t.concluido = LerInteiro(horas, "concluido", 0, kMaximoDeHoras, "as \"horas\"", problemas);
+        for (const auto& j : horas["porProva"]) {
+            HorasDoSemestre::Faixa f;
+            f.nota = static_cast<float>(LerInteiro(j, "nota", 0, 100, "uma faixa de \"porProva\"", problemas));
+            f.horas = LerInteiro(j, "horas", 1, kMaximoDeHoras, "uma faixa de \"porProva\"", problemas);
+            // Toda prova rende, a zerada tambem, e uma nota melhor nunca rende menos.
+            if (t.porProva.empty() ? f.nota > 0.0f : f.nota <= t.porProva.back().nota || f.horas < t.porProva.back().horas) {
+                problemas.emplace_back("as faixas de \"porProva\" comecam na nota 0 e sobem, na nota e nas horas");
+            }
+            t.porProva.push_back(f);
+        }
+    }
+
+    /// "melhorias": o preco e o efeito de cada nivel. O efeito de cada uma tem o nome dela, e um limite.
+    void LerMelhorias(const nlohmann::json& melhorias, const int provas, HorasDoSemestre::Tabela& t,
+                      std::vector<std::string>& problemas) {
+        using HorasDoSemestre::Melhoria;
+        const auto campo = [provas](const Melhoria m) -> std::pair<const char*, int> {
+            switch (m) {
+                case Melhoria::Monitoria:    return {"trocas", 9};
+                case Melhoria::Substitutiva: return {"ateAProva", provas};
+                case Melhoria::Bolsa:        return {"porCento", 100};
+                case Melhoria::Atestado:     return {"acertos", 9};
+                case Melhoria::Veterano:     return {"poderes", 3};
+            }
+            return {"", 0};
+        };
+        for (const Melhoria m : HorasDoSemestre::kTodas) {
+            const std::string chave = HorasDoSemestre::Chave(m);
+            const std::string aMelhoria = "a melhoria \"" + chave + "\"";
+            if (!melhorias.is_object() || !melhorias.contains(chave) || !melhorias[chave].is_array() ||
+                static_cast<int>(melhorias[chave].size()) != HorasDoSemestre::kNiveis) {
+                problemas.push_back(aMelhoria + " deveria ser uma lista de " + std::to_string(HorasDoSemestre::kNiveis) + " niveis");
+                continue;
+            }
+            for (int k = 0; k < HorasDoSemestre::kNiveis; ++k) {
+                const auto& j = melhorias[chave][static_cast<size_t>(k)];
+                const std::string onde = aMelhoria + ", nivel " + std::to_string(k + 1);
+                HorasDoSemestre::Nivel n;
+                n.preco = LerInteiro(j, "preco", 1, kMaximoDeHoras, onde, problemas);
+                n.valor = LerInteiro(j, campo(m).first, 1, campo(m).second, onde, problemas);
+                if (m == Melhoria::Veterano) n.cartas = LerInteiro(j, "cartas", 1, Aprendizados::kCartas, onde, problemas);
+                // Um nivel comprado nunca da menos que o de antes.
+                const HorasDoSemestre::Nivel antes = t.De(m, k);
+                if (n.valor < antes.valor || n.cartas < antes.cartas) problemas.push_back(onde + " da menos que o de antes");
+                t.niveis[static_cast<size_t>(m)][static_cast<size_t>(k)] = n;
+            }
+        }
+        for (const auto& [chave, niveis] : melhorias.items()) {
+            if (!HorasDoSemestre::PelaChave(chave)) problemas.push_back("nao ha melhoria \"" + chave + "\"");
+        }
+    }
 }
 
 bool Liberado(const Materias::Lista& materias, const Progresso& progresso) {
@@ -173,9 +247,14 @@ bool FaltaRevelar(const Materias::Lista& materias, const Progresso& progresso) {
     return Liberado(materias, progresso) && progresso.Atividades().count(kChaveDaRevelacao) == 0;
 }
 
-Cursor Mover(Cursor c, const int lado, const int altura) {
-    if (altura != 0) c.noSemestre = altura > 0;
-    else if (!c.noSemestre) c.nivel = Dificuldade::Mover(c.nivel, lado);
+Cursor Mover(Cursor c, const int lado, const int altura, const bool comHoras) {
+    using Em = Cursor::Em;
+    if (altura != 0) {
+        const int ultimo = static_cast<int>(comHoras ? Em::Horas : Em::Semestre);
+        c.onde = static_cast<Em>(std::clamp(static_cast<int>(c.onde) + (altura > 0 ? 1 : -1), 0, ultimo));
+    } else if (c.onde == Em::Niveis) {
+        c.nivel = Dificuldade::Mover(c.nivel, lado);
+    }
     return c;
 }
 
@@ -212,6 +291,14 @@ Regras LerRegras(const std::string& texto, const Materias::Lista& materias) {
             r.problemas.emplace_back("a \"sequencia\" e um inteiro de 1 para cima");
         }
     }
+    // As horas e o que elas compram vem juntas: uma sem a outra nao serve para nada.
+    if (raiz.contains("horas") != raiz.contains("melhorias")) {
+        r.problemas.emplace_back("\"horas\" e \"melhorias\" andam juntas: falta uma das duas");
+    } else if (raiz.contains("horas")) {
+        r.horas.provas = static_cast<int>(r.etapas.size());
+        LerHoras(raiz["horas"], r.horas, r.problemas);
+        LerMelhorias(raiz["melhorias"], r.horas.provas, r.horas, r.problemas);
+    }
     if (r.problemas.empty() && Emparelhar(Candidatos(r)).empty()) {
         r.problemas.emplace_back("as etapas nao cabem: os grupos nao tem materias diferentes para todas as "
                                  "etapas que os usam");
@@ -239,14 +326,33 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
     return provas;
 }
 
-std::uint32_t SementeDaProva(const std::uint32_t semente, const int etapa) {
-    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, prova " + std::to_string(etapa)));
+std::uint32_t SementeDaProva(const std::uint32_t semente, const int etapa, const bool substitutiva) {
+    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, prova " + std::to_string(etapa) +
+                                                        (substitutiva ? ", substitutiva" : "")));
 }
 
 std::uint32_t SementeDaEscolha(const std::uint32_t semente, const int etapa, const std::size_t quem) {
     // O primeiro aluno fica com o rotulo de quem joga sozinho: o sorteio dele nao muda.
     const std::string dele = quem > 0 ? ", aluno " + std::to_string(quem + 1) : "";
     return Variacao::Misturar(semente, Variacao::Rotulo("semestre, escolha " + std::to_string(etapa) + dele));
+}
+
+std::uint32_t SementeDoVeterano(const std::uint32_t semente, const int poder, const std::size_t quem) {
+    return Variacao::Misturar(semente, Variacao::Rotulo("semestre, veterano " + std::to_string(quem + 1) + ", poder " +
+                                                        std::to_string(poder)));
+}
+
+std::vector<std::string> MateriasDoVeterano(const std::vector<std::string>& codigos, const std::uint32_t semente,
+                                            const std::size_t quem) {
+    std::vector<std::string> cursadas;
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        // O combo nao e de materia nenhuma, e as cartas de cada materia vem juntas no catalogo.
+        if (d.materia.empty() || (!cursadas.empty() && cursadas.back() == d.materia)) continue;
+        if (std::find(codigos.begin(), codigos.end(), d.materia) == codigos.end()) cursadas.push_back(d.materia);
+    }
+    Variacao::Sorteio sorteio(Variacao::Misturar(semente, Variacao::Rotulo("semestre, veterano " + std::to_string(quem + 1))));
+    sorteio.Embaralhar(cursadas);
+    return cursadas;
 }
 
 std::uint32_t SementeDaTroca(const std::uint32_t daEscolha, const int resta) {
@@ -296,11 +402,15 @@ Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, c
 Andamento::Andamento(std::vector<Prova> provas, Aprendizados::Caderno caderno)
     : Andamento(std::move(provas), std::vector<Aprendizados::Caderno>{std::move(caderno)}) {}
 
-Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Caderno> cadernos)
-    : mProvas(std::move(provas)), mCadernos(std::move(cadernos)) {
+Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Caderno> cadernos,
+                     std::vector<HorasDoSemestre::Efeitos> melhorias)
+    : mProvas(std::move(provas)), mCadernos(std::move(cadernos)), mMelhorias(std::move(melhorias)) {
     if (mCadernos.empty()) mCadernos.emplace_back();
+    mMelhorias.resize(mCadernos.size());
     mEscolhas.assign(mCadernos.size(), 0);
+    mPoderes.assign(mCadernos.size(), 0);
     mTrocas.assign(mCadernos.size(), kTrocas);
+    for (const HorasDoSemestre::Efeitos& e : mMelhorias) mTrocasDaMonitoria.push_back(e.trocas);
     mEstrelas.assign(mCadernos.size(), 0);
 }
 
@@ -308,10 +418,23 @@ const Prova* Andamento::Atual() const {
     return Acabou() ? nullptr : &mProvas[mNotas.size()];
 }
 
-void Andamento::Registrar(const float nota) {
-    if (Acabou()) return;
+bool Andamento::Registrar(const float nota) {
+    if (Acabou()) return false;
+    const bool reprovou = nota < Progresso::kNotaDeAprovacao;
+    if (reprovou && TemSubstitutiva()) {
+        mSubstituida = Feitas();
+        return false;
+    }
     mNotas.push_back(nota);
-    if (nota < Progresso::kNotaDeAprovacao) mReprovou = true;
+    mReprovou = reprovou;
+    return true;
+}
+
+bool Andamento::TemSubstitutiva() const {
+    if (Acabou() || GastouASubstitutiva()) return false;
+    return std::any_of(mMelhorias.begin(), mMelhorias.end(), [this](const HorasDoSemestre::Efeitos& e) {
+        return Feitas() < e.substitutivaAte;
+    });
 }
 
 void Andamento::Trancar() {
@@ -347,11 +470,15 @@ bool Andamento::EscolhaPendente() const {
 }
 
 bool Andamento::EscolhaPendente(const std::size_t quem) const {
-    return quem < Alunos() && !Acabou() && mEscolhas[quem] < Aprovadas();
+    return quem < Alunos() && !Acabou() && (mEscolhas[quem] < Aprovadas() || EscolhaDoVeterano(quem));
+}
+
+bool Andamento::EscolhaDoVeterano(const std::size_t quem) const {
+    return quem < Alunos() && !Acabou() && mNotas.empty() && mPoderes[quem] < mMelhorias[quem].poderes;
 }
 
 const Prova* Andamento::ProvaDaEscolha() const {
-    return EscolhaPendente() ? &mProvas[mNotas.size() - 1] : nullptr;
+    return EscolhaPendente() && !mNotas.empty() ? &mProvas[mNotas.size() - 1] : nullptr;
 }
 
 void Andamento::Escolher(const Aprendizados::Id id, const std::size_t quem) {
@@ -366,16 +493,17 @@ void Andamento::PularEscolha(const std::size_t quem) {
 }
 
 void Andamento::Escolheu(const std::size_t quem) {
-    ++mEscolhas[quem];
+    ++(EscolhaDoVeterano(quem) ? mPoderes : mEscolhas)[quem];
     if (kTrocasVoltamACadaEscolha) mTrocas[quem] = kTrocas;
 }
 
 int Andamento::Trocas(const std::size_t quem) const {
-    return EscolhaPendente(quem) ? mTrocas[quem] : 0;
+    return EscolhaPendente(quem) ? mTrocas[quem] + mTrocasDaMonitoria[quem] : 0;
 }
 
 void Andamento::Trocar(const std::size_t quem) {
-    if (Trocas(quem) > 0) --mTrocas[quem];
+    if (Trocas(quem) <= 0) return;
+    --(mTrocas[quem] > 0 ? mTrocas : mTrocasDaMonitoria)[quem];
 }
 
 void Andamento::GuardarEstrelas(const int quantas, const std::size_t quem) {

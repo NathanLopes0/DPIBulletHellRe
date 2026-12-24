@@ -49,6 +49,12 @@ namespace Resultado {
         bool TemLinhaDaFase(const Resumo& r) {
             return !r.aprovado && (r.piorFase || !r.fraseDoFim.empty());
         }
+        /// As linhas de antes da devolutiva: as de sempre - tres sem ficha, quatro com -, a da formatura, a
+        /// das mencoes, a do rival e a do semestre.
+        int AntesDaDevolutiva(const Resumo& r) {
+            return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) +
+                   (LinhaDoRival(r) >= 0 ? 1 : 0) + (LinhaDoSemestre(r) >= 0 ? 1 : 0);
+        }
     }
 
     bool NovoRecorde(const Resumo& r) {
@@ -85,8 +91,8 @@ namespace Resultado {
                              (r.formaturaGravada ? ", para sempre." : "."));
         }
         if (LinhaDasMencoes(r) >= 0) linhas.push_back(r.mencoes);
-        if (LinhaDasHoras(r) >= 0) linhas.push_back(r.horas);
         if (LinhaDoRival(r) >= 0) linhas.push_back(r.rival);
+        if (LinhaDoSemestre(r) >= 0) linhas.push_back(r.semestre);
         // A devolutiva: so de quem reprovou.
         if (TemLinhaDaFase(r)) {
             linhas.push_back(!r.fraseDoFim.empty() ? r.fraseDoFim : Devolutiva::LinhaDaFase(*r.piorFase));
@@ -110,22 +116,16 @@ namespace Resultado {
 
     int LinhaDasCausas(const Resumo& r) {
         if (r.aprovado || r.causas.empty()) return -1;
-        // Depois das de sempre (tres sem ficha, quatro com) e da fase.
-        const int base = r.temFicha ? 4 : 3;
-        return base + (LinhaDoRival(r) >= 0 ? 1 : 0) + (TemLinhaDaFase(r) ? 1 : 0);
+        return AntesDaDevolutiva(r) + (TemLinhaDaFase(r) ? 1 : 0);
     }
 
     int LinhaDaFraseDoFim(const Resumo& r) {
-        if (r.aprovado || r.fraseDoFim.empty()) return -1;
-        return (r.temFicha ? 4 : 3) + (LinhaDoRival(r) >= 0 ? 1 : 0);
+        return r.aprovado || r.fraseDoFim.empty() ? -1 : AntesDaDevolutiva(r);
     }
 
     int LinhaDaParte(const Resumo& r, const size_t quem) {
         if (quem >= r.partes.size()) return -1;
-        const int causas = LinhaDasCausas(r);
-        const int antes = (r.temFicha ? 4 : 3) + (TemLinhaDaFase(r) ? 1 : 0) + (causas >= 0 ? 1 : 0) +
-                          (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) + (LinhaDasHoras(r) >= 0 ? 1 : 0) +
-                          (LinhaDoRival(r) >= 0 ? 1 : 0);
+        const int antes = AntesDaDevolutiva(r) + (TemLinhaDaFase(r) ? 1 : 0) + (LinhaDasCausas(r) >= 0 ? 1 : 0);
         return antes + static_cast<int>(quem) * LinhasPorParte(r);
     }
 
@@ -140,15 +140,15 @@ namespace Resultado {
         return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0);
     }
 
-    int LinhaDasHoras(const Resumo& r) {
-        if (!r.aprovado || r.horas.empty()) return -1;
+    int LinhaDoRival(const Resumo& r) {
+        if (r.rival.empty()) return -1;
         return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0);
     }
 
-    int LinhaDoRival(const Resumo& r) {
-        if (r.rival.empty()) return -1;
+    int LinhaDoSemestre(const Resumo& r) {
+        if (r.semestre.empty()) return -1;
         return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) +
-               (LinhaDasHoras(r) >= 0 ? 1 : 0);
+               (LinhaDoRival(r) >= 0 ? 1 : 0);
     }
 
     int LinhaEmDestaque(const Resumo& r) {

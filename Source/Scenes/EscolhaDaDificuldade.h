@@ -32,7 +32,8 @@ class DrawTrilhaDoSemestreComponent;
 /// Normal ou Dificil: quem vai jogar escolhe, depois de se identificar e antes da selecao de fases.
 /// A dificuldade e de quem joga. Quem ja passou numa secreta, jogando sozinho, ve uma terceira
 /// escolha embaixo dos dois cartoes: o Modo Semestre (Curso/Semestre.h), que tem a curva de
-/// dificuldade dele - e a faixa a mostra, com as provas em miniatura acendendo uma a uma. A
+/// dificuldade dele - e a faixa a mostra, com as provas em miniatura acendendo uma a uma -, e embaixo dela o
+/// botao das horas complementares, que leva as melhorias dele (TelaDasMelhorias). A
 /// escolha em foco cresce, acende a figura dela e ganha a mira (Interface/Destaque.h). Confirmada, ela
 /// pisca antes de a tela trocar (Interface/Confirmacao.h), e quem aperta de novo pula o pisca.
 /// No dia em que o modo abre, a tela o mostra aparecendo antes de deixar escolher (RevelacaoDoSemestre).
@@ -56,10 +57,13 @@ private:
 
     void CriarCartaoDoNivel(int k, float x, float y);
     void CriarFaixaDoSemestre(float x, float y);
+    /// O botao das horas complementares, com o saldo de cada aluno; dourado quando elas ja compram alguma coisa.
+    void CriarBotaoDasHoras(float x, float y);
+    void MostrarBotaoDasHoras(bool mostrar);
     /// Fim da revelacao do modo: vai para as fichas, e a tela passa a ser a de sempre, com o cursor na faixa.
     void TerminarARevelacao();
 
-    /// Se a escolha 'k' (os niveis, e depois deles a faixa do semestre) esta com o cursor.
+    /// Se a escolha 'k' (os niveis, e depois deles a faixa do semestre e o botao das horas) esta com o cursor.
     [[nodiscard]] bool ComOCursor(int k) const;
     /// O pisca da escolha feita, e depois dele 'noFim'.
     void Confirmar(std::function<void()> noFim);
@@ -67,8 +71,11 @@ private:
     void Mostrar();
 
     static constexpr int kFaixa = Dificuldade::kQuantos;   ///< o lugar da faixa em mFocos
+    static constexpr int kHoras = kFaixa + 1;              ///< e o do botao das horas
+    static constexpr int kLugares = kHoras + 1;
 
-    // Com a faixa em foco, o veu cobre os cartoes e o titulo, e ela fica por cima dele, com o rodape.
+    // Com a faixa ou o botao das horas em foco, o veu cobre os cartoes e o titulo, e os dois ficam por cima
+    // dele, com o rodape.
     static constexpr int kOrdemDoTexto = 255;
     static constexpr int kOrdemDoVeu = 260;
     static constexpr int kOrdemDaFaixa = 270;
@@ -81,13 +88,13 @@ private:
     /// As duas figuras de cada cartao, uma de cada lado do nome.
     std::array<std::array<DrawFiguraDoNivelComponent*, 2>, Dificuldade::kQuantos> mFiguras{};
     /// Os pixels que saltam da escolha confirmada.
-    std::array<DrawCursorDeMenuComponent*, Dificuldade::kQuantos + 1> mEstouros{};
+    std::array<DrawCursorDeMenuComponent*, kLugares> mEstouros{};
     Confirmacao mConfirmacao;
-    /// Quanto cada escolha esta em foco (0 a 1): os dois cartoes e a faixa.
-    std::array<float, Dificuldade::kQuantos + 1> mFocos{};
+    /// Quanto cada escolha esta em foco (0 a 1): os dois cartoes, a faixa e o botao das horas.
+    std::array<float, kLugares> mFocos{};
     float mTempo = 0.0f;
     EntradaEmFila mEntrada;
-    /// O que esta em foco: um dos cartoes, ou a faixa do semestre.
+    /// O que esta em foco: um dos cartoes, a faixa do semestre ou o botao das horas.
     Semestre::Cursor mCursor;
 
     /// A faixa do semestre: so existe com Game::SemestreLiberado.
@@ -99,6 +106,9 @@ private:
     /// O titulo e a frase da faixa, e as pecas da novidade (o selo e as faiscas).
     std::vector<DrawTextComponent*> mTextosDaFaixa;
     std::vector<Actor*> mNovidade;
+    /// O botao das horas e o texto dele: escondidos na revelacao, e nulos se o semestre.json nao tem horas.
+    DrawCartaoComponent* mBotaoDasHoras = nullptr;
+    DrawTextComponent* mTextoDasHoras = nullptr;
     DrawCaixaComponent* mVeu = nullptr;
     /// Em volta da faixa, enquanto o modo e novidade para o aluno.
     DrawFaiscasComponent* mFaiscas = nullptr;

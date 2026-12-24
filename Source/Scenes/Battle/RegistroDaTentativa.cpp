@@ -48,6 +48,7 @@ void RegistroDaTentativa::AoComecar(Battle& b) {
     if (semestre) {
         t.etapa = semestre->Feitas() + 1;
         t.semestre = b.GetGame()->SementeDoSemestre();
+        t.substitutiva = semestre->NaSubstitutiva();
     }
 
     // O jogador i E a sessao i: e assim que Battle::CriarJogadores os cria.
@@ -58,7 +59,10 @@ void RegistroDaTentativa::AoComecar(Battle& b) {
         j.matricula = i < sessoes.size() ? sessoes[i].matricula : "";
         if (j.matricula.empty()) j.matricula = Matricula::kVisitante;
         j.visitante = j.matricula == Matricula::kVisitante;
-        if (semestre) j.aprendizados = Aprendizados::Chaves(semestre->Caderno(i));
+        if (semestre) {
+            j.aprendizados = Aprendizados::Chaves(semestre->Caderno(i));
+            j.melhorias = HorasDoSemestre::Chaves(b.GetGame()->HorasDe(i).niveis);
+        }
         t.jogadores.push_back(j);
     }
     if (t.jogadores.size() == 2) {

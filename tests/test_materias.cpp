@@ -490,3 +490,84 @@ TEST_CASE("Materias: aprovadasNaColuna so liga quando aponta para a coluna de tr
     CHECK(l.ColunaDependeDaAnterior(1));
     CHECK_FALSE(l.ColunaDependeDaAnterior(2));
 }
+
+// ---- As optativas: a regra e os requisitos, sem nada a pagar ----
+
+namespace {
+    /// A1 e B1 abrem sempre; a optativa O1 pede A1 e um ouro; a O2, duas aprovacoes e uma no Dificil.
+    Materias::Lista ComOptativas() {
+        return Materias::LerMaterias(R"({ "materias": [
+            { "codigo": "A1", "nome": "INF 1", "professor": "Ana", "chefe": "ana", "coluna": 0,
+              "desbloqueio": { "tipo": "sempre" } },
+            { "codigo": "B1", "nome": "INF 2", "professor": "Bia", "chefe": "bia", "coluna": 0,
+              "desbloqueio": { "tipo": "sempre" } },
+            { "codigo": "O1", "nome": "INF 9", "professor": "Oto", "chefe": "oto", "coluna": 1, "optativa": true,
+              "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A1"],
+                               "requisitos": [ { "tipo": "mencao", "mencao": "ouro" } ] } },
+            { "codigo": "O2", "nome": "INF 8", "professor": "Rui", "chefe": "rui", "coluna": 1, "optativa": true,
+              "desbloqueio": { "tipo": "sempre",
+                               "requisitos": [ { "tipo": "aprovadas", "quantas": 2 }, { "tipo": "mencao", "mencao": "dificil" },
+                                               { "tipo": "mencao", "mencao": "platina" }, { "tipo": "horas", "quantas": 6 } ] } }
+        ] })");
+    }
+}
+
+TEST_CASE("Materias: a optativa abre com a regra e os requisitos, sem pagar nada") {
+    const Materias::Lista c = ComOptativas();
+    // A mencao que nao existe e o requisito de horas, que saiu do curso, ficam de fora, avisados.
+    CHECK(c.problemas.size() == 2u);
+    const int a1 = c.IndiceDe("A1"), b1 = c.IndiceDe("B1"), o1 = c.IndiceDe("O1"), o2 = c.IndiceDe("O2");
+    CHECK(c.Por(o2)->desbloqueio.requisitos.size() == 2u);
+
+    // A frase diz tudo o que falta: a regra e os requisitos.
+    const std::string frase = c.ExigenciaDe(o1);
+    CHECK(frase.find("INF 1") != std::string::npos);
+    CHECK(frase.find("pelo menos 1 menção de ouro") != std::string::npos);
+    CHECK(c.ExigenciaDe(o2).rfind("Precisa de 2 aprova", 0) == 0);
+
+    Progresso p;
+    p.RegistrarNota(a1, 80.0f, Dificuldade::Nivel::Normal);
+    CHECK_FALSE(c.Desbloqueada(o1, p));                   // passou, mas sem ouro
+    p.RegistrarNota(a1, 92.0f, Dificuldade::Nivel::Normal);
+    CHECK(c.Desbloqueada(o1, p));                         // o ouro veio, e ela abre sozinha
+
+    // A outra pede duas aprovacoes (a optativa nao conta) e uma no Dificil.
+    CHECK_FALSE(c.Desbloqueada(o2, p));
+    p.RegistrarNota(b1, 70.0f, Dificuldade::Nivel::Dificil);
+    CHECK(c.Desbloqueada(o2, p));
+}
+
+TEST_CASE("Materias: a optativa comprada quando custava horas continua aberta; a chave so vale nela") {
+    const Materias::Lista c = ComOptativas();
+    Progresso p;
+    p.RegistrarAtividade(Materias::ChaveDaCompra("O1"));
+    CHECK_FALSE(c.RegraCumprida(c.IndiceDe("O1"), p));
+    CHECK(c.Desbloqueada(c.IndiceDe("O1"), p));
+    CHECK_FALSE(c.Desbloqueada(c.IndiceDe("O2"), p));
+    // Uma obrigatoria nunca se comprou: a chave dela nao abre nada.
+    const Materias::Lista obrigatoria = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A1", "nome": "INF 1", "chefe": "ana", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "P1", "nome": "INF 2", "chefe": "pia", "coluna": 1,
+          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A1"] } } ] })");
+    p.RegistrarAtividade(Materias::ChaveDaCompra("P1"));
+    CHECK_FALSE(obrigatoria.Desbloqueada(obrigatoria.IndiceDe("P1"), p));
+}
+
+TEST_CASE("Materias: a lista da optativa diz item por item o que ja foi cumprido e o que falta") {
+    const Materias::Lista c = ComOptativas();
+    const int o1 = c.IndiceDe("O1");
+    Progresso p;
+    p.RegistrarNota(c.IndiceDe("A1"), 80.0f, Dificuldade::Nivel::Normal);
+    auto itens = c.Itens(o1, p);
+    REQUIRE(itens.size() == 2u);
+    CHECK(itens[0].texto == "Passar em INF 1");
+    CHECK(itens[0].cumprido);
+    CHECK(itens[1].texto.rfind("1 men", 0) == 0);
+    CHECK(itens[1].texto.find("tem 0") != std::string::npos);
+    CHECK_FALSE(itens[1].cumprido);
+    p.RegistrarNota(c.IndiceDe("B1"), 95.0f, Dificuldade::Nivel::Normal);
+    itens = c.Itens(o1, p);
+    for (const auto& i : itens) CHECK(i.cumprido);
+    CHECK(itens[1].texto.find("tem 1") != std::string::npos);
+    CHECK(c.Itens(c.IndiceDe("A1"), p).empty());   // a que abre sempre nao pede nada
+}

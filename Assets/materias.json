@@ -105,30 +105,30 @@
       "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "coluna": 2 }
     },
 
-    // ---- As optativas: a direita do TCC, compradas com horas ----
+    // ---- As optativas: a direita do TCC ----
     // Mais dificeis que as obrigatorias, e o professor de cada uma vira orientador do TCC de quem
     // passa nela. Tambem no fim da lista (--batalha 13 e a INF 425). Uma optativa nao pede outra, nem
-    // materia alem da INF 213: pede menções, e as horas da compra.
-    // As tres pedem mais ou menos o mesmo esforco - nove ou dez menções e de 20 a 25 h -, cada uma
-    // puxando para um jeito de jogar: nenhuma e "a proxima" da outra. Todas pedem o Dificil.
+    // materia alem da INF 213: pede menções, e abre sozinha com a ultima delas.
+    // As tres pedem mais ou menos o mesmo esforco - nove ou dez menções -, cada uma puxando para um
+    // jeito de jogar: nenhuma e "a proxima" da outra. Todas pedem o Dificil.
     {
       "codigo": "INF425", "nome": "INF 425",
       "nomeCompleto": "Ciência de Dados", "professor": "Daniel",
       "coluna": 5, "chefe": "daniel", "optativa": true,
       // Os dados pedem precisao: o ouro e o "prestando atencao".
-      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 25,
+      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"],
                        "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 5 },
                                        { "tipo": "mencao", "mencao": "mira", "quantas": 3 },
                                        { "tipo": "mencao", "mencao": "dificil", "quantas": 1 } ] }
     },
 
-    // A visao pede ver de perto: o "sentar na frente", e as horas mais baratas. Nenhuma optativa
-    // pede a nota cheia. --batalha 14 e ela.
+    // A visao pede ver de perto: o "sentar na frente". Nenhuma optativa pede a nota cheia.
+    // --batalha 14 e ela.
     {
       "codigo": "INF429", "nome": "INF 429",
       "nomeCompleto": "Visão Computacional", "professor": "Michel",
       "coluna": 6, "chefe": "michel", "optativa": true,
-      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 20,
+      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"],
                        "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 4 },
                                        { "tipo": "mencao", "mencao": "dePerto", "quantas": 3 },
                                        { "tipo": "mencao", "mencao": "dificil", "quantas": 2 } ] }
@@ -140,7 +140,7 @@
       "codigo": "INF491", "nome": "INF 491",
       "nomeCompleto": "Tópicos Especiais, Bioinformática", "professor": "Sabrina",
       "coluna": 7, "chefe": "sabrina", "optativa": true,
-      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 22,
+      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"],
                        "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 3 },
                                        { "tipo": "mencao", "mencao": "dificil", "quantas": 3 },
                                        { "tipo": "mencao", "mencao": "mira", "quantas": 2 },
@@ -149,9 +149,9 @@
 
     // A optativa secreta: nem aparece na grade ate o aluno passar em 10 materias no Dificil e ter a
     // nota cheia (o 100) em 6 - quaisquer, as optativas inclusive. No dia em que aparece, a selecao
-    // de fases faz a revelacao (Curso/Revelacao.h). Nao custa horas: quem chegou ate
-    // aqui ja pagou. E a mais dificil do jogo, e mexe nos sistemas do proprio jogo. --batalha 16 e ela;
-    // o F10 da selecao de fases a abre para quem desenvolve (e o F9 a fecha de novo).
+    // de fases faz a revelacao (Curso/Revelacao.h). E a mais dificil do jogo, e mexe nos sistemas do
+    // proprio jogo. --batalha 16 e ela; o F10 da selecao de fases a abre para quem desenvolve (e o F9 a
+    // fecha de novo).
     // O "atalho": quem digita o codigo secreto no menu inicial (cima, cima, baixo, baixo, esquerda,
     // direita, esquerda, direita, B, A) a ve aparecer assim que passa na INF 213, sem a regra.
     // A "musica": a dela, no lugar da de sempre (Assets/Sounds).

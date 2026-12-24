@@ -260,25 +260,21 @@ TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e a
     CHECK(l[5] == r.mencoes);
     CHECK(LinhaDaParte(r, 0) == 6);
     CHECK(LinhaDaParte(r, 1) == 8);
-    // As horas complementares vem depois das mencoes, e o lugar na prova da semana ao lado da nota.
-    r.horas = "Horas complementares: +2 h (Fase limpa em INF 213)";
+    // O lugar na prova da semana vai ao lado da nota.
     r.provaDaSemana = "2º de 5";
     l = Linhas(r);
-    CHECK(LinhaDasHoras(r) == 6);
-    CHECK(l[6] == r.horas);
     CHECK(l[0] == "Nota final: 85.00  ·  prova da semana: 2º de 5");
-    CHECK(LinhaDaParte(r, 0) == 7);
+    CHECK(LinhaDaParte(r, 0) == 6);
     // O rival da turma vem por ultimo, antes da parte de cada um.
     r.rival = "Você passou 90112: agora é o 2º da turma";
     l = Linhas(r);
-    CHECK(LinhaDoRival(r) == 7);
-    CHECK(l[7] == r.rival);
-    CHECK(LinhaDaParte(r, 0) == 8);
+    CHECK(LinhaDoRival(r) == 6);
+    CHECK(l[6] == r.rival);
+    CHECK(LinhaDaParte(r, 0) == 7);
     CHECK(l.size() == static_cast<size_t>(kLinhasNoMaximo));   // o resumo mais cheio que existe ainda cabe
-    r.rival.clear();
     r.mencoes.clear();
-    CHECK(LinhaDasHoras(r) == 5);                              // sem as mencoes, sobe uma
-    r.horas.clear();
+    CHECK(LinhaDoRival(r) == 5);                               // sem as mencoes, sobe uma
+    r.rival.clear();
     r.provaDaSemana.clear();
     r.mencoes = "Nova menção: prata";
 
@@ -302,6 +298,37 @@ TEST_CASE("Resultado: quem reprovou ve o rival antes da devolutiva") {
     r.rival.clear();
     CHECK(LinhaDoRival(r) == -1);
     CHECK(LinhaDasCausas(r) == 5);
+}
+
+TEST_CASE("Resultado: o que a prova do semestre deu vem antes da devolutiva, dourado") {
+    Resumo r;
+    r.nota = 82.0f;
+    r.aprovado = true;
+    CHECK(LinhaDoSemestre(r) == -1);
+    r.semestre = "+3 h complementares.";
+    CHECK(LinhaDoSemestre(r) == 3);   // o semestre nao tem a linha do recorde
+    CHECK(Linhas(r)[3] == r.semestre);
+
+    // Quem reprovou a ve do mesmo jeito, e a devolutiva desce uma.
+    r.aprovado = false;
+    r.nota = 41.0f;
+    r.piorFase = Devolutiva::Fase{};
+    r.causas = {Devolutiva::Causa{}};
+    auto l = Linhas(r);
+    CHECK(l[3] == r.semestre);
+    CHECK(LinhaDasCausas(r) == 5);
+    CHECK(l[5].empty());
+
+    // Na dupla, com a frase do professor e os titulos, o resumo mais cheio do semestre ainda cabe.
+    r.fraseDoFim = "Você destruiu a sua própria nota.";
+    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
+    r.titulos = {"quem mais perguntou", "quem mais cobriu"};
+    l = Linhas(r);
+    CHECK(LinhaDaFraseDoFim(r) == 4);
+    CHECK(l[4] == r.fraseDoFim);
+    CHECK(LinhaDaParte(r, 0) == 6);
+    CHECK(LinhaDaParte(r, 1) == 8);
+    CHECK(l.size() <= static_cast<size_t>(kLinhasNoMaximo));
 }
 
 TEST_CASE("Resultado: a frase do chefe toma o lugar da devolutiva, com ou sem a fase") {

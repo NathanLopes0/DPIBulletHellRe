@@ -682,9 +682,8 @@ void MesaDeCartas::AtualizarEstado() {
     if (mEscolhida >= 0) return;
     if (NoBotaoDaTroca()) {
         const Semestre::Andamento* a = mGame->SemestreEmCurso();
-        const int trocas = a ? a->Trocas(mQuem) : 0;
         mEstado->SetText("Trocar esta carta por outra da mesma matéria. " +
-                         (trocas == 1 ? std::string("Resta 1 troca.") : "Restam " + std::to_string(trocas) + " trocas."));
+                         (a ? QuadroDoSemestre::Trocas(a->Trocas(mQuem), a->TrocasDaMonitoria(mQuem)) : ""));
         mEstado->SetColor(ParaVector3(kDourado));
         return;
     }

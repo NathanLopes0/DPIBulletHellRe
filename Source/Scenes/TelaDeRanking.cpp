@@ -356,7 +356,6 @@ void TelaDeRanking::RedesenharSemestres() {
     };
 
     escrever(mTituloAtor, "MELHORES SEMESTRES");
-    escrever(mSubtituloAtor, "As provas aprovadas e, no empate, o CR. O semestre concluído sai em dourado.");
 
     const bool duplas = EmDupla();
     struct Linha {
@@ -374,6 +373,11 @@ void TelaDeRanking::RedesenharSemestres() {
             linhas.push_back({l.posicao, l.matricula, "", l.marca});
         }
     }
+    const bool comMelhorias = std::any_of(linhas.begin(), linhas.end(),
+                                          [](const Linha& l) { return l.marca.melhorias.Soma() > 0; });
+    escrever(mSubtituloAtor, std::string("As provas aprovadas e, no empate, o CR. O semestre concluído sai em dourado.") +
+                                 (comMelhorias ? std::string("  ") + RecordeDoSemestre::kLegendaDoAsterisco + "." : ""));
+
     for (Actor* a : mAvatares) if (a) a->SetState(ActorState::Destroy);
     mAvatares.clear();
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
@@ -393,7 +397,7 @@ void TelaDeRanking::RedesenharSemestres() {
                                                      : "");
         // A coluna do meio diz quantas passou, de quantas fez; a da nota, o CR.
         escrever(mJogadasAtores[i], m ? std::to_string(m->aprovadas) + " de " + std::to_string(m->provas) : "");
-        escrever(mNotaAtores[i], m ? "CR " + ComDuasCasas(m->cr) : "");
+        escrever(mNotaAtores[i], m ? "CR " + ComDuasCasas(m->cr) + RecordeDoSemestre::Asterisco(*m) : "");
         const Vector3 cor = m && m->concluido ? Color::Gold : Color::White;
         pintar(mPosicaoAtores[i], cor);
         pintar(mMatriculaAtores[i], cor);

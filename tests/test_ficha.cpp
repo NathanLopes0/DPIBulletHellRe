@@ -973,6 +973,68 @@ TEST_CASE("Ficha: o melhor semestre e as mencoes dele vao e voltam (versao 13), 
     CHECK(antiga.dados.progresso.MencoesDoSemestre().empty());
 }
 
+TEST_CASE("Ficha: as horas complementares e as melhorias vao e voltam, e a ficha de antes le zerada") {
+    using HorasDoSemestre::Melhoria;
+    Ficha::Dados original;
+    original.matricula = "89384";
+    HorasDoSemestre::Carteira carteira;
+    carteira.horas = 17;
+    carteira.niveis.Por(Melhoria::Monitoria, 2);
+    carteira.niveis.Por(Melhoria::Veterano, 1);
+    original.progresso.RestaurarCarteiraDoSemestre(carteira);
+    // As do recorde sao as que ele tinha naquele semestre, e nao as de agora.
+    RecordeDoSemestre::Marca m;
+    m.provas = 3;
+    m.aprovadas = 2;
+    m.cr = 61.0f;
+    m.melhorias.Por(Melhoria::Monitoria, 1);
+    original.progresso.RegistrarSemestre(m);
+
+    const auto lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    CHECK(lida.dados.progresso.CarteiraDoSemestre().horas == 17);
+    CHECK(HorasDoSemestre::Chaves(lida.dados.progresso.CarteiraDoSemestre().niveis) == "monitoria:2,veterano:1");
+    REQUIRE(lida.dados.progresso.MelhorSemestre().has_value());
+    CHECK(HorasDoSemestre::Chaves(lida.dados.progresso.MelhorSemestre()->melhorias) == "monitoria:1");
+
+    // So horas, sem compra nenhuma, e so compras, sem hora nenhuma, tambem ficam.
+    for (const auto& [horas, nivel] : {std::pair{5, 0}, std::pair{0, 3}}) {
+        CAPTURE(horas);
+        HorasDoSemestre::Carteira uma;
+        uma.horas = horas;
+        uma.niveis.Por(Melhoria::Bolsa, nivel);
+        original.progresso.RestaurarCarteiraDoSemestre(uma);
+        const auto volta = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+        CHECK(volta.dados.progresso.CarteiraDoSemestre().horas == horas);
+        CHECK(volta.dados.progresso.CarteiraDoSemestre().niveis.De(Melhoria::Bolsa) == nivel);
+    }
+
+    const auto antiga = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5 } })", Curso());
+    CHECK(antiga.problemas.empty());
+    CHECK(antiga.dados.progresso.CarteiraDoSemestre().horas == 0);
+    CHECK(antiga.dados.progresso.CarteiraDoSemestre().niveis.Soma() == 0);
+    CHECK(antiga.dados.progresso.MelhorSemestre()->melhorias.Soma() == 0);
+}
+
+TEST_CASE("Ficha: o saldo estragado nao leva junto as melhorias, e a que nao existe e descartada") {
+    using HorasDoSemestre::Melhoria;
+    const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "horasDoSemestre": { "saldo": -3, "melhorias": "atestado:2,estagio:1,bolsa:7" } })", Curso());
+    REQUIRE(r.ok);
+    CHECK(Menciona(r.problemas, "\"saldo\""));
+    CHECK(Menciona(r.problemas, "estagio:1"));
+    CHECK(Menciona(r.problemas, "bolsa:7"));
+    CHECK(r.dados.progresso.CarteiraDoSemestre().horas == 0);
+    CHECK(HorasDoSemestre::Chaves(r.dados.progresso.CarteiraDoSemestre().niveis) == "atestado:2");
+
+    const auto outra = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384", "horasDoSemestre": 12 })", Curso());
+    REQUIRE(outra.ok);
+    CHECK(Menciona(outra.problemas, "horasDoSemestre"));
+    CHECK(outra.dados.progresso.CarteiraDoSemestre().horas == 0);
+}
+
 TEST_CASE("Ficha: o melhor semestre em dupla vai e volta com o parceiro, ao lado do de solo") {
     Ficha::Dados original;
     original.matricula = "12345";

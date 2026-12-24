@@ -304,6 +304,34 @@ TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {
     }
 }
 
+TEST_CASE("Dados: as horas do semestre.json compram as melhorias em alguns semestres, e nenhum preco cai") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    const HorasDoSemestre::Tabela& t = r.horas;
+    REQUIRE_FALSE(t.Vazia());
+    int tudo = 0;
+    for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) {
+        CAPTURE(HorasDoSemestre::Chave(m));
+        for (int nivel = 1; nivel <= HorasDoSemestre::kNiveis; ++nivel) {
+            CAPTURE(nivel);
+            CHECK(t.De(m, nivel).preco > t.De(m, nivel - 1).preco);
+            // Cada compra muda alguma coisa: nenhum nivel e igual ao de antes.
+            CHECK(HorasDoSemestre::OQueFaz(t, m, nivel) != HorasDoSemestre::OQueFaz(t, m, nivel - 1));
+            tudo += t.De(m, nivel).preco;
+        }
+    }
+    // A Prova Substitutiva do ultimo nivel alcanca o semestre inteiro.
+    CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == static_cast<int>(r.etapas.size()));
+
+    // Quem reprova logo na primeira ja leva alguma coisa; quem reprova na terceira compra a mais barata; e
+    // quem passa em todas raspando ainda leva varios semestres para ter tudo.
+    CHECK(HorasDoSemestre::DoSemestre(t, {0.0f}, false) > 0);
+    HorasDoSemestre::Carteira c;
+    c.horas = HorasDoSemestre::DoSemestre(t, {65.0f, 65.0f, 40.0f}, false);
+    CHECK(HorasDoSemestre::PodeComprarAlguma(t, c));
+    CHECK(tudo > 5 * HorasDoSemestre::DoSemestre(t, std::vector<float>(r.etapas.size(), 65.0f), true));
+}
+
 TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
@@ -1141,7 +1169,7 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
         for (const auto& c : col2) if (c == codigo) return aprovado("INF213");
         for (const auto& c : col3) if (c == codigo) return quantas(col2) >= 2;
         if (codigo == "TCC") return quantas(col3) >= 2;
-        // As optativas pedem ouro e a compra, e a secreta o 100 e o Dificil: com 80 em tudo, nunca abrem
+        // As optativas pedem ouro, e a secreta o 100 e o Dificil: com 80 em tudo, nunca abrem
         // (o teste delas vem abaixo).
         return false;
     };
@@ -1173,8 +1201,8 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
 
     CHECK(comparacoes == (1 << 13) * 18);   // as 17 do curso e o tutorial
 
-    // As optativas nao pedem materia alem da INF 213, nem uma a outra: pedem muitas mencoes - nenhuma
-    // a nota cheia - e a compra.
+    // As optativas nao pedem materia alem da INF 213, nem uma a outra: pedem muitas mencoes, nenhuma
+    // a nota cheia.
     const int ds = l.IndiceDe("INF425");
     const int mv = l.IndiceDe("INF429");
     REQUIRE(ds >= 0);
@@ -1184,9 +1212,9 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     CHECK(l.Por(ds)->optativa);
     CHECK(l.Por(mv)->optativa);
     CHECK(l.Por(bio)->optativa);
-    // As tres pedem mais ou menos o mesmo - nove ou dez mencoes e de 20 a 25 h -, sem crescer de uma
-    // para a outra, e todas pedem o Dificil.
-    std::vector<int> precos, mencoes;
+    // As tres pedem mais ou menos o mesmo - nove ou dez mencoes -, sem crescer de uma para a outra, e
+    // todas pedem o Dificil.
+    std::vector<int> mencoes;
     for (const int o : {ds, mv, bio}) {
         CAPTURE(l.CodigoDe(o));
         int total = 0;
@@ -1199,12 +1227,8 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
         CHECK(dificil);
         CHECK(total >= 8);
         CHECK(total <= 11);
-        CHECK(l.PrecoDe(o) >= 20);
-        CHECK(l.PrecoDe(o) <= 25);
-        precos.push_back(l.PrecoDe(o));
         mencoes.push_back(total);
     }
-    CHECK_FALSE((precos[0] < precos[1] && precos[1] < precos[2]));
     CHECK_FALSE((mencoes[0] < mencoes[1] && mencoes[1] < mencoes[2]));
     const auto ouros = [&](Progresso& p, const std::vector<std::string>& codigos) {
         for (const auto& c : codigos) p.RegistrarNota(l.IndiceDe(c), 93.0f, Dificuldade::Nivel::Normal);
@@ -1221,31 +1245,28 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     ouros(p, {"INF110", "INF250", "INF220", "INF340", "INF331"});
     dificeis(p, {"INF110"});
     desafio(p, Mencoes::Mencao::Mira, {"INF110", "INF250", "INF220"});
-    CHECK_FALSE(l.RegraCumprida(ds, p));          // tudo, menos a INF 213
+    CHECK_FALSE(l.Desbloqueada(ds, p));           // tudo, menos a INF 213
     p.RegistrarNota(l.IndiceDe("INF213"), 80.0f, Dificuldade::Nivel::Normal);
-    CHECK(l.RegraCumprida(ds, p));
+    CHECK(l.Desbloqueada(ds, p));
     Progresso quatro;                              // um ouro a menos, e nao abre
     quatro.RegistrarNota(l.IndiceDe("INF213"), 80.0f, Dificuldade::Nivel::Normal);
     ouros(quatro, {"INF110", "INF250", "INF220", "INF340"});
     dificeis(quatro, {"INF110"});
     desafio(quatro, Mencoes::Mencao::Mira, {"INF110", "INF250", "INF220"});
-    CHECK_FALSE(l.RegraCumprida(ds, quatro));
-    CHECK_FALSE(l.Desbloqueada(ds, p));           // falta comprar
-    p.RegistrarAtividade(Materias::ChaveDaCompra("INF425"));
-    CHECK(l.Desbloqueada(ds, p));
+    CHECK_FALSE(l.Desbloqueada(ds, quatro));
+    // Quem a comprou quando ela custava horas continua com ela, tenha as mencoes de hoje ou nao.
+    quatro.RegistrarAtividade(Materias::ChaveDaCompra("INF425"));
+    CHECK(l.Desbloqueada(ds, quatro));
 
     // A INF 429, o MaVIlab: 4 ouros (ja tem cinco), 2 no Dificil e 3 "sentar na frente" - sem a
     // INF 425, que nao entra na conta.
-    CHECK_FALSE(l.RegraCumprida(mv, p));
+    CHECK_FALSE(l.Desbloqueada(mv, p));
     dificeis(p, {"INF250"});
     desafio(p, Mencoes::Mencao::DePerto, {"INF110", "INF250"});
-    CHECK_FALSE(l.RegraCumprida(mv, p));          // falta um "sentar na frente"
+    CHECK_FALSE(l.Desbloqueada(mv, p));           // falta um "sentar na frente"
     desafio(p, Mencoes::Mencao::DePerto, {"INF220"});
-    CHECK(l.RegraCumprida(mv, p));
-    CHECK_FALSE(p.Aprovado(ds));                  // e a INF 425 nem foi feita
-    CHECK_FALSE(l.Desbloqueada(mv, p));
-    p.RegistrarAtividade(Materias::ChaveDaCompra("INF429"));
     CHECK(l.Desbloqueada(mv, p));
+    CHECK_FALSE(p.Aprovado(ds));                  // e a INF 425 nem foi feita
 }
 
 TEST_CASE("Dados: a prova da semana nunca e o TCC nem uma optativa, e passa por todas as outras") {
@@ -3141,7 +3162,6 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     CHECK(m->optativa);
     CHECK(m->chefe == "ferreira");
     CHECK(m->professor == "Lucas Ferreira");
-    CHECK(l.PrecoDe(jd) == 0);   // quem chegou ate aqui ja pagou
     REQUIRE(m->desbloqueio.requisitos.size() == 2);
     CHECK(m->desbloqueio.requisitos[0].mencao == "dificil");
     CHECK(m->desbloqueio.requisitos[0].quantas == 10);
@@ -3188,7 +3208,7 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     dev.RegistrarAtividade(Materias::ChaveDaLiberacao("INF216"));
     CHECK(l.Desbloqueada(jd, dev));
     CHECK_FALSE(l.Escondida(jd, dev));
-    // A liberacao so vale para a secreta: a INF 425 continua pedindo a regra e a compra.
+    // A liberacao so vale para a secreta: a INF 425 continua pedindo a regra.
     Progresso outra;
     outra.RegistrarAtividade(Materias::ChaveDaLiberacao("INF425"));
     CHECK_FALSE(l.Desbloqueada(l.IndiceDe("INF425"), outra));

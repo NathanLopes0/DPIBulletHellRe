@@ -63,7 +63,6 @@ private:
 
     Borda mBordaVoltar{true};
     Borda mBordaRanking{true};
-    Borda mBordaHoras{true};
     Borda mBordaPersonagem{true};
     Borda mBordaEsquerda{true};
     Borda mBordaDireita{true};

@@ -34,19 +34,19 @@ namespace {
     }
 
     std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, const std::uint32_t semente,
-                           const std::vector<std::string>& aFrente) {
+                           const std::vector<std::string>& aFrente, const int quantas) {
         std::vector<Id> faltam;
         for (const Id id : DaMateria(materia)) {
             if (!caderno.Tem(id)) faltam.push_back(id);
         }
-        if (static_cast<int>(faltam.size()) <= kCartas) return faltam;
+        if (static_cast<int>(faltam.size()) <= quantas) return faltam;
 
         // O sorteio (D14, S13), pelo Sorteio do jogo - o mesmo em qualquer maquina: sem reposicao, as
         // primeiras por peso e a ultima, a vaga livre, com todas valendo o mesmo.
         Variacao::Sorteio sorteio(semente);
         std::vector<Id> resto(faltam);
         std::vector<Id> cartas;
-        while (static_cast<int>(cartas.size()) < kCartas) {
+        while (static_cast<int>(cartas.size()) < quantas) {
             const bool livre = static_cast<int>(cartas.size()) >= Pesos::kPorPeso;
             std::vector<int> pesos;
             for (const Id id : resto) pesos.push_back(livre ? 1 : PesoDaCarta(caderno, id, aFrente));

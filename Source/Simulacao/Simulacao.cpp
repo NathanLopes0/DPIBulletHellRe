@@ -45,6 +45,15 @@ namespace Simulacao {
             valor = static_cast<float>(v);
             return true;
         }
+
+        /// A parte do aluno 'quem' num texto de partes separadas por ';', ou a ultima.
+        std::string ParteDe(std::string resto, const std::size_t quem) {
+            for (std::size_t k = 0;; ++k) {
+                const std::size_t corte = resto.find(';');
+                if (k == quem || corte == std::string::npos) return resto.substr(0, corte);
+                resto = resto.substr(corte + 1);
+            }
+        }
     }
 
     bool Configuracao::Ativa() const {
@@ -67,14 +76,8 @@ namespace Simulacao {
         return NoCicloDoFoco(quadro, passo, focoSegurado, focoSolto);
     }
 
-    std::string Configuracao::CadernoDe(const std::size_t quem) const {
-        std::string resto = aprendizados;
-        for (std::size_t k = 0;; ++k) {
-            const std::size_t corte = resto.find(';');
-            if (k == quem || corte == std::string::npos) return resto.substr(0, corte);
-            resto = resto.substr(corte + 1);
-        }
-    }
+    std::string Configuracao::CadernoDe(const std::size_t quem) const { return ParteDe(aprendizados, quem); }
+    std::string Configuracao::MelhoriasDe(const std::size_t quem) const { return ParteDe(melhorias, quem); }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
         std::vector<int> quadros;
@@ -358,6 +361,13 @@ namespace Simulacao {
             else if (a == "--dificil") { c.dificil = true; }
             else if (a == "--semestre") { c.semestre = true; }
             else if (a == "--aprendizados") { valor(c.aprendizados); }
+            else if (a == "--melhorias") { valor(c.melhorias); }
+            else if (a == "--horas") {
+                long n = 0;
+                if (!valor(v)) continue;
+                if (LerInteiro(v, n) && n >= 0 && n <= 9999) c.horas = static_cast<int>(n);
+                else problema("--horas precisa de um numero de 0 a 9999");
+            }
             else if (a == "--etapa") {
                 long n = 0;
                 if (!valor(v)) continue;

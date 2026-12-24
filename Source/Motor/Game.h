@@ -26,6 +26,7 @@
 #include "Configuracao.h"
 #include "../Regras/Dificuldade.h"
 #include "../Curso/Semestre.h"
+#include "../Curso/Aprendizados/Cartas.h"
 
 class IBossFactory;
 class Actor;
@@ -129,6 +130,12 @@ public:
     /// Comeca um semestre com a semente 'semente' (Semestre::Plano), guardando o nivel de agora, que
     /// volta no fim. Falso se as regras tem problema: o modo nao comeca.
     bool ComecarSemestre(std::uint32_t semente);
+    /// As horas complementares do aluno 'quem' (HorasDoSemestre.h): as por gastar e as melhorias que elas
+    /// compraram. As da ficha dele; as do visitante duram enquanto ele joga.
+    [[nodiscard]] const HorasDoSemestre::Carteira& HorasDe(std::size_t quem) const;
+    /// Compra para ele o proximo nivel de 'm', e grava. Vale do proximo semestre em diante. Devolve quantas
+    /// horas custou; zero, sem mudar nada, se elas nao pagam ou se ele ja tem o ultimo.
+    int ComprarMelhoria(HorasDoSemestre::Melhoria m, std::size_t quem);
     /// O semestre em curso (ou acabado, ate SairDoSemestre), ou nulo fora dele.
     [[nodiscard]] const Semestre::Andamento* SemestreEmCurso() const { return mSemestre ? &*mSemestre : nullptr; }
     [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
@@ -143,20 +150,27 @@ public:
     [[nodiscard]] std::string FraseDoFimDoSemestre(const size_t quem = 0) const {
         return quem < mFrasesDoFimDoSemestre.size() ? mFrasesDoFimDoSemestre[quem] : "";
     }
+    /// Quantas horas complementares o semestre que acabou rendeu a cada aluno, prova a prova e no fim; zero
+    /// antes do fim.
+    [[nodiscard]] int HorasDoFimDoSemestre() const { return mHorasDoFimDoSemestre; }
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
     void IrParaAProvaDoSemestre();
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
-    /// para a ficha (D11). 'estrelas': as do Ponto Extra que sobraram no bolso de cada aluno.
-    void RegistrarNotaDoSemestre(float nota, const std::vector<int>& estrelas);
+    /// para a ficha (D11). 'estrelas': as do Ponto Extra que sobraram no bolso de cada aluno. A prova que
+    /// a Prova Substitutiva refaz (Semestre::Andamento::Registrar) nao deixa nota, e comeca de novo com as
+    /// estrelas de antes dela. Devolve quantas horas complementares a prova rendeu a cada aluno.
+    int RegistrarNotaDoSemestre(float nota, const std::vector<int>& estrelas);
     /// As cartas da escolha pendente do aluno 'quem' (Aprendizados::Cartas): tres sorteadas entre os
     /// aprendizados da materia em que ele acabou de passar, com a semente do semestre e a dele
-    /// (Semestre::SementeDaEscolha); nenhuma sem escolha pendente.
+    /// (Semestre::SementeDaEscolha); nenhuma sem escolha pendente. Na do Veterano, de uma materia que nao
+    /// cai no semestre (Semestre::MateriasDoVeterano).
     [[nodiscard]] std::vector<Aprendizados::Id> CartasDoSemestre(std::size_t quem = 0) const;
     /// O que o sorteio das cartas da escolha pendente do aluno 'quem' olha.
     struct SorteioDaEscolha {
         std::string materia;
         std::uint32_t semente = 0;
         std::vector<std::string> aFrente;
+        int quantas = Aprendizados::kCartas;
     };
     [[nodiscard]] SorteioDaEscolha DaEscolhaDoSemestre(std::size_t quem) const;
     /// A carta que entraria no lugar de uma das 'naMesa' do aluno 'quem' (Aprendizados::CartaDaTroca); nada sem
@@ -167,13 +181,19 @@ public:
     std::optional<Aprendizados::Id> TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
     /// O aluno 'quem' aprendeu 'id' na escolha pendente dele (Semestre::Andamento::Escolher).
     void AprenderNoSemestre(Aprendizados::Id id, std::size_t quem = 0);
-    /// Depois do resultado de uma prova: a escolha do aprendizado, se algum aluno tem uma e carta para
-    /// ela (sem carta - a materia ainda nao tem aprendizado -, ela e pulada); senao, a tela do semestre.
+    /// No comeco do semestre e depois do resultado de uma prova: a escolha do aprendizado, se algum aluno
+    /// tem uma e carta para ela (sem carta - a materia ainda nao tem aprendizado -, ela e pulada); senao, a
+    /// tela do semestre.
     void SeguirNoSemestre();
     /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
     void TrancarSemestre();
     /// Sai do semestre, acabado ou nao: o nivel de antes volta.
     void SairDoSemestre();
+    /// Para a tela de dificuldade, com o cursor no Modo Semestre: a volta do fim de um semestre e da tela das
+    /// melhorias, para o proximo ficar a um botao.
+    void VoltarAoModoSemestre();
+    /// Se e essa a volta. Uma vez so: a tela de dificuldade pergunta quando abre.
+    [[nodiscard]] bool TirarVoltaAoModoSemestre();
 
     // ---- Notas ----
 
@@ -344,9 +364,8 @@ public:
     /// Troca a aparencia e grava, se o aluno estiver identificado.
     void DefinirAparencia(const Personagens::Aparencia& aparencia);
 
-    /// As atividades complementares (Horas.h) que o aluno desta posicao acabou de cumprir: entram no
-    /// progresso dele, e vao para o disco com a nota (RegistrarNota, que vem depois). Devolve as que
-    /// ele ainda nao tinha.
+    /// Os desafios (Mencoes.h) que o aluno desta posicao acabou de cumprir: entram no progresso dele, e
+    /// vao para o disco com a nota (RegistrarNota, que vem depois). Devolve os que ele ainda nao tinha.
     std::vector<std::string> RegistrarAtividades(size_t posicao, const std::vector<std::string>& chaves);
 
     /// Se o progresso desta posicao vai para o disco. Visitante nao grava.
@@ -359,14 +378,15 @@ public:
     /// Na dupla, as posicoes para quem a materia ainda esta fechada (vazio se esta aberta para todos).
     [[nodiscard]] std::vector<size_t> FechadaPara(int subject) const;
 
-    /// Compra a optativa com horas para quem ainda nao a tem (Horas::PodeComprar): cada aluno paga
-    /// o preco com o proprio saldo, e a ficha vai para o disco. Compra para todos ou para ninguem:
-    /// se um da dupla nao pode, nada muda. Devolve se comprou.
-    bool ComprarMateria(int subject);
-    /// Para quem desenvolve (F9 na selecao de fases): desfaz a matricula em todas as optativas de
-    /// todos os alunos em jogo - as horas voltam, e a optativa fecha de novo. Grava a ficha.
-    /// Devolve quantas matriculas desfez.
-    int DesfazerMatriculas();
+    /// A optativa que abriu para todos em jogo e ainda nao teve a festa para alguem deles
+    /// (Materias::ChaveDaAbertura): a selecao de fases a faz. -1 quando nao ha.
+    [[nodiscard]] int OptativaParaFestejar();
+    /// A festa da optativa comecou: grava na ficha de todos em jogo, e ela nao se repete.
+    void MarcarFestejada(int subject);
+    /// Para quem desenvolve (F9 na selecao de fases): as festas das optativas e as revelacoes (a da
+    /// secreta, que fecha de novo se foi aberta a mao, e a do Modo Semestre) voltam a acontecer, para
+    /// todos os alunos em jogo. Grava a ficha. Devolve quantas festas e secretas voltaram.
+    int RefazerAsFestas();
     /// Para quem desenvolve (F10 na selecao de fases): abre as materias secretas para todos os
     /// alunos em jogo, sem a regra (Materias::ChaveDaLiberacao). Grava a ficha; o F9 fecha de novo.
     /// Devolve quantas abriu.
@@ -479,6 +499,15 @@ private:
     void RegistrarFimDoSemestre();
     bool mFimDoSemestreRegistrado = false;
     std::vector<std::string> mFrasesDoFimDoSemestre;
+    int mHorasDoFimDoSemestre = 0;
+    bool mVoltandoAoModoSemestre = false;
+    /// A cena para onde o semestre segue (SeguirNoSemestre).
+    [[nodiscard]] Scene::SceneType CenaDoSemestre();
+    /// Da 'horas' a cada aluno, e grava: iguais para os dois da dupla, que as provas sao dos dois. As do
+    /// visitante duram enquanto ele joga.
+    void CreditarHoras(int horas);
+    /// Na simulacao, as --horas e as --melhorias de cada aluno.
+    void DarAsHorasDaSimulacao();
     /// Em que recorde esta partida conta: o de solo ou o de dupla.
     [[nodiscard]] Progresso::Modo ModoDoRecorde() const {
         return QuantosJogadores() > 1 ? Progresso::Modo::Dupla : Progresso::Modo::Solo;

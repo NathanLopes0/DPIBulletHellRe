@@ -41,9 +41,9 @@ cat <<EOF
 menu|400|
 menu-natal|400|--natal
 mapa-do-curso|400|--batalha 7 --candidatos $CURSO --cena selecao
-optativa|400|--batalha 13 --candidatos $CURSO --cena selecao --atividades virada,podio,de-raspao,ponto-extra,cobertura
+optativa|400|--batalha 13 --candidatos $CURSO --cena selecao --atividades desafio-mira@INF110,desafio-mira@INF213,desafio-mira@INF250
 boletim|150|--batalha 0 --candidatos $CURSO --cena boletim
-horas|150|--batalha 0 --candidatos $CURSO --cena horas --atividades virada,podio,de-raspao
+horas|150|--batalha 0 --candidatos $CURSO,INF216 --cena melhorias --horas 14 --melhorias monitoria:1,atestado:2
 personagem|60|--batalha 0 --candidatos INF110 --cena personagem --teclas Down@20
 orientador|400|--batalha 10 --candidatos INF110,INF420,INF321,INF425
 tutorial|900|--batalha 17

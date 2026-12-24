@@ -189,8 +189,11 @@ Atracao::Cartaz Atracao::CriarSemestres(const std::vector<Exportacao::FichaDeAlu
     Cartaz cartaz;
     cartaz.push_back(Texto(dupla ? "MELHORES SEMESTRES EM DUPLA" : "MELHORES SEMESTRES", largura / 2.0f, altura * 0.14f, 44,
                            1000, Color::White));
-    cartaz.push_back(Texto("as provas aprovadas no semestre e, no empate, o CR", largura / 2.0f, altura * 0.21f, 22,
-                           1100, Color::LightBlue));
+    const bool comMelhorias = std::any_of(linhas.begin(), linhas.end(),
+                                          [](const Linha& l) { return l.marca.melhorias.Soma() > 0; });
+    cartaz.push_back(Texto(std::string("as provas aprovadas no semestre e, no empate, o CR") +
+                               (comMelhorias ? std::string("  (") + RecordeDoSemestre::kLegendaDoAsterisco + ")" : ""),
+                           largura / 2.0f, altura * 0.21f, 22, 1100, Color::LightBlue));
 
     constexpr float kPrimeira = 0.32f;
     constexpr float kEspaco = 0.082f;
@@ -215,8 +218,8 @@ Atracao::Cartaz Atracao::CriarSemestres(const std::vector<Exportacao::FichaDeAlu
         cartaz.push_back(Texto(std::to_string(l.marca.aprovadas) + " de " + std::to_string(l.marca.provas),
                                largura * (dupla ? 0.65f : 0.58f), y, 28, 160, Color::LightBlue));
         // O semestre concluido em dourado, como no ranking.
-        cartaz.push_back(Texto("CR " + ComDuasCasas(l.marca.cr), largura * (dupla ? 0.78f : 0.72f), y, 32, 220,
-                               l.marca.concluido ? Color::Gold : Color::White));
+        cartaz.push_back(Texto("CR " + ComDuasCasas(l.marca.cr) + RecordeDoSemestre::Asterisco(l.marca),
+                               largura * (dupla ? 0.78f : 0.72f), y, 32, 220, l.marca.concluido ? Color::Gold : Color::White));
     }
     return cartaz;
 }

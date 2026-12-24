@@ -55,8 +55,8 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 | `chefe` | o nome do chefe, como registrado em `Source/Actors/Teachers/BossFactory/Chefes.cpp` (é também a pasta dele em `Assets/Attacks/`). Pode faltar: a matéria aparece e espera uma batalha. |
 | `orientacao` | `true` se a batalha pede um **orientador** antes de começar — o TCC. Entrar nela pela seleção de fases abre antes a tela de escolha: os três professores das maiores notas aprovadas (em dupla, a maior nota dos dois em cada matéria), e em dupla os dois votam. O escolhido entra na batalha voando ao lado do aluno, invulnerável, e os tiros dele pagam a nota como os do aluno. Cada um ataca com a matéria dele (`Golpe.h`), todos com o mesmo peso: o `for` do André, a pilha do Salles (LIFO), o barramento do Ricardo, a transação do Thiago (tudo sai no COMMIT), o ponteiro do Luizinho, a gramática `S → S S` do Vladimir, a descida do gradiente do Júlio, o Observer da Maria Lúcia (atira a cada quatro tiros do aluno), o `fetch` do Lucas e a janela do TCP do Vitor — e o tiro dele tem a cara da matéria. E cada um traz um **poder** (`Poder.h`), que carrega a cada acerto no chefe e sai no botão 3: o laço sem fim do André, a capivara do Salles, o `HLT` do Ricardo (que congela o chefe e os tiros dele), o `ROLLBACK` do Thiago, o `free()` do Luizinho, o autômato do Vladimir, os agentes do Júlio (os tiros caçam o alvo), a bala de prata da Maria Lúcia (que quebra o escudo do Hugo), o `Promise.all()` do Lucas (doze promessas que vão até o Hugo e voltam, desfazendo os tiros dele pelo caminho) e o `socket()` do Vitor (as paredes dos lados viram rede). Opcional, falso por padrão; um valor que não é booleano vira aviso. |
 | `optativa` | `true` para uma **disciplina optativa**. Ela não entra na grade das obrigatórias: fica na **ala das optativas**, à direita do TCC na seleção de fases, e a câmera desliza até ela quando o cursor passa do TCC (`MapaDaGrade.h`). As optativas usam as colunas **depois** das obrigatórias (com o TCC na 4, a primeira optativa é a 5); cada página da ala tem quatro colunas, nos lugares das colunas 1 a 4 da primeira — o da coluna 0 fica livre para o cartão da matéria —, e a grade delas fica acima dos cartões. Uma optativa numa coluna das obrigatórias vira aviso. Ela conta no "Aprovadas: N de M", como as obrigatórias. Opcional, falso por padrão. |
-| `tutorial` | `true` só na **fase tutorial** (INF 191, `chefe: "generico"`): a primeira entrada de uma matrícula a joga uma vez (`Game::IrParaASelecao`), e ela fica **fora do curso** — `Lista::Escondida` a esconde da seleção e do boletim, `DaColuna` não lhe dá lugar na grade, `DoCurso`/`QuantasDoCurso` a tiram das aprovadas, da média, das menções, das horas e da prova da semana, e a batalha dela acaba sem resultado e sem ir para a ficha (`Battle::EhTutorial`). O chefe é o `Generico.cpp`, e o ritmo das etapas, `Tutorial.h` (o mesmo de `Assets/Attacks/generico/fases.json`). Opcional, falso por padrão |
-| `secreta` | `true` para uma **matéria secreta**: enquanto a regra dela não estiver cumprida, ela não aparece — nem o losango na seleção de fases, nem a linha no boletim (`Lista::Escondida`). Cumprida, surge aberta, com a revelação na seleção de fases (`Curso/Revelacao.h`, uma vez só: `revelada@<código>` na ficha). Os números do curso a contam desde o começo (o "Aprovadas: N de M", as menções possíveis, as horas por matéria e a média do ranking geral, `Lista::DoGeral`): quem conta a grade acha uma a menos, de propósito. Para testá-la, o **F10** da seleção de fases a abre sem a regra, para quem está jogando (`liberada@INF216` na ficha), e o **F9** a fecha de novo. Hoje é a INF 216, do Lucas Ferreira. |
+| `tutorial` | `true` só na **fase tutorial** (INF 191, `chefe: "generico"`): a primeira entrada de uma matrícula a joga uma vez (`Game::IrParaASelecao`), e ela fica **fora do curso** — `Lista::Escondida` a esconde da seleção e do boletim, `DaColuna` não lhe dá lugar na grade, `DoCurso`/`QuantasDoCurso` a tiram das aprovadas, da média, das menções e da prova da semana, e a batalha dela acaba sem resultado e sem ir para a ficha (`Battle::EhTutorial`). O chefe é o `Generico.cpp`, e o ritmo das etapas, `Tutorial.h` (o mesmo de `Assets/Attacks/generico/fases.json`). Opcional, falso por padrão |
+| `secreta` | `true` para uma **matéria secreta**: enquanto a regra dela não estiver cumprida, ela não aparece — nem o losango na seleção de fases, nem a linha no boletim (`Lista::Escondida`). Cumprida, surge aberta, com a revelação na seleção de fases (`Curso/Revelacao.h`, uma vez só: `revelada@<código>` na ficha). Os números do curso a contam desde o começo (o "Aprovadas: N de M", as menções possíveis e a média do ranking geral, `Lista::DoGeral`): quem conta a grade acha uma a menos, de propósito. Para testá-la, o **F10** da seleção de fases a abre sem a regra, para quem está jogando (`liberada@INF216` na ficha), e o **F9** a fecha de novo. Hoje é a INF 216, do Lucas Ferreira. |
 | `atalho` | opcional, só na secreta: o código de uma matéria. Quem digita o **código secreto** no menu inicial (cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A — `Entrada/CodigoSecreto.h`) leva `atalho@<código da secreta>` para a ficha ao entrar na partida, e a secreta abre, sem a regra, assim que essa matéria for aprovada. Fora da secreta, ou com um código que não existe, é relatado e ignorado. O F9 da seleção de fases o apaga junto. A INF 216 tem `"atalho": "INF213"`. |
 | `musica` | opcional: o arquivo de `Assets/Sounds` que toca de fundo na batalha da matéria, no lugar do `backgroundmusic.ogg`. Se não tocar (o arquivo sumiu), o log diz e vai a de sempre; um teste confere que o arquivo existe. Hoje só a INF 216 tem a dela: `"musica": "secret_stage_bgmusic.ogg"`. |
 | `desbloqueio` | quando ela abre |
@@ -67,44 +67,31 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 - `"aprovadoEm"` com `"materias": [...]` — abre quando todas elas estiverem aprovadas
 - `"aprovadasNaColuna"` com `"coluna"` e `"quantas"` — abre com N aprovações naquela coluna
 
-**O preço, só nas optativas.** Qualquer tipo aceita `"preco"`, em horas
-complementares: cumprida a regra, a optativa ainda precisa ser **comprada**.
-Na seleção de fases, o losango fechado diz quanto custa ("INF 480 · 20 h") e o
-**painel de matrícula**, ao lado do cartão, mostra item por item o que ela pede (verde o
-cumprido, rosa o que falta), as horas do aluno em blocos contra o preço, o prêmio
-(o orientador novo) e o botão de matricular-se, que acende quando dá; o losango que já
-pode ser comprado pisca "MATRÍCULAS ABERTAS" — o Botão 1 duas vezes compra, e
-mudar o cursor desfaz a primeira. A compra vai para a ficha entre as atividades
-(`compra@INF480`); as horas gastas são a soma dos preços das compradas, e o
-saldo, as ganhas menos as gastas (`Horas::Saldo`). Na dupla, cada aluno que
-ainda não a tem paga com o próprio saldo, e a compra é de todos ou de ninguém.
-Numa obrigatória, o preço vira aviso e é ignorado: ninguém tranca o curso por
-falta de horas.
-
-```json
-{ "codigo": "INF480", "nome": "INF 480", "coluna": 5, "optativa": true,
-  "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 20 } }
-```
-
 **Os requisitos, além da regra.** O desbloqueio aceita também `"requisitos"`, uma
-lista do que o aluno já conquistou no curso — todos valem junto com a regra, e
-só então a optativa pode ser comprada:
+lista do que o aluno já conquistou no curso — todos valem junto com a regra. Só
+as optativas e a secreta os usam:
 
 | `tipo` | o que pede |
 |---|---|
 | `"mencao"` | `"quantas"` matérias (1, se faltar) com a menção `"mencao"`: `bronze`, `prata`, `ouro`, `notaCheia`, `dificil`, `dupla`, `orientou`, `pacifista`, `intocavel`, `mira` ou `dePerto` (`Mencoes::PelaChave`). Em vez de `"quantas"`, `"fracao"` (de 0 a 1) pede essa parte das matérias com batalha — o leitor conta quando a lista inteira está lida, sem as secretas, e a regra acompanha o curso. Com `"de": "obrigatorias"`, só as obrigatórias contam (e, com `"fracao": 1`, a frase é "em todas as 13 obrigatórias") |
-| `"horas"` | `"quantas"` horas complementares **ganhas** — a carga, e não o saldo: gastar horas numa optativa não fecha outra |
 | `"aprovadas"` | `"quantas"` obrigatórias aprovadas no curso inteiro (as optativas não contam) |
 
-A frase do cartão junta tudo o que falta ("Precisa passar em INF 213, pelo menos
-1 menção de ouro e 20 h"). As optativas do curso não pedem umas às outras, nem
-matéria além da INF 213: o que as separa são as menções e o preço. O requisito que não existe, ou com uma
+A frase do cartão junta tudo o que falta ("Precisa passar em INF 213 e pelo menos
+1 menção de ouro"), e o painel ao lado dele mostra item por item o que ela pede: verde
+o cumprido, rosa o que falta. A optativa abre sozinha com o último item, e a seleção de
+fases leva o cursor até ela e faz a festa, uma vez. Na dupla, basta ela estar aberta
+para um dos dois. As optativas do curso não pedem umas às outras, nem matéria além da
+INF 213: o que as separa são as menções. O requisito que não existe, ou com uma
 menção que não existe, vira aviso e fica de fora — a matéria não.
 
 ```json
-"desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 20,
+"desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"],
                  "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 1 } ] }
 ```
+
+Até dezembro de 2026 as optativas também se compravam, com as horas complementares do
+curso. Quem comprou uma tem `compra@<código>` na ficha, e ela continua aberta para ele
+(`Materias::ChaveDaCompra`); ninguém mais ganha essa chave.
 
 **A optativa dá orientador.** O professor de uma optativa aprovada é um candidato
 a orientador do TCC **a mais** (`Orientacao::Candidatos`): os três das maiores
@@ -910,7 +897,19 @@ seguidas, para quem já passou na matéria secreta. São tantas provas quantas f
     { "grupo": "faceis" },
     { "grupo": "faceis" },
     { "grupo": "medias", "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "aperto": 1 }
-  ]
+  ],
+  "horas": {
+    "porProva": [ { "nota": 0, "horas": 1 }, { "nota": 60, "horas": 2 } ],
+    "concluido": 10
+  },
+  "melhorias": {
+    "monitoria":    [ { "preco": 5, "trocas": 1 }, { "preco": 10, "trocas": 2 }, { "preco": 20, "trocas": 3 } ],
+    "substitutiva": [ { "preco": 10, "ateAProva": 1 }, { "preco": 20, "ateAProva": 2 }, { "preco": 40, "ateAProva": 3 } ],
+    "bolsa":        [ { "preco": 6, "porCento": 4 }, { "preco": 12, "porCento": 8 }, { "preco": 24, "porCento": 12 } ],
+    "atestado":     [ { "preco": 6, "acertos": 1 }, { "preco": 12, "acertos": 2 }, { "preco": 24, "acertos": 3 } ],
+    "veterano":     [ { "preco": 8, "poderes": 1, "cartas": 2 }, { "preco": 16, "poderes": 1, "cartas": 3 },
+                      { "preco": 32, "poderes": 2, "cartas": 3 } ]
+  }
 }
 ```
 
@@ -938,6 +937,19 @@ arquivo, ou tem menos fases do que a etapa pede, joga com as que há.
 O `aperto` é para as últimas etapas, em que o aluno já tem o caderno cheio: cada grau
 põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota
 (`Ajuste::Apertada`). Os projéteis do agravante têm a rapidez deles, e não mudam.
+
+**As horas complementares** (`requisitos-semestre.md`, S14). `"horas"` diz quanto cada
+semestre rende, e `"melhorias"`, o que se compra com isso. Os dois blocos andam juntos:
+sem nenhum, o semestre não rende nada e o botão da tela de dificuldade some.
+
+| | |
+|---|---|
+| `horas.porProva` | as faixas de nota, da menor para a maior: a prova rende as `horas` da mais alta que a `nota` dela alcança. A primeira começa no 0 — toda prova rende —, e uma nota melhor nunca rende menos |
+| `horas.concluido` | as horas a mais de quem passa em todas |
+| `melhorias.<chave>` | três níveis, cada um com o `preco` em horas e o que ele dá no total (e não a mais que o de antes): `trocas` de carta por semestre (`monitoria`), `ateAProva` que a Prova Substitutiva alcança (`substitutiva`), `porCento` a mais em cada Dúvida respondida (`bolsa`), `acertos` por prova que não tiram nota (`atestado`), e `poderes` de antes da primeira prova, cada um escolhido entre tantas `cartas` (`veterano`). Um nível não pode dar menos que o anterior |
+
+As melhorias são as cinco de `HorasDoSemestre::kTodas`: uma chave que falta ou que não
+existe é um problema de leitura, e o modo não começa.
 
 ---
 

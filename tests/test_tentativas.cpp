@@ -348,21 +348,21 @@ TEST_CASE("Tentativas: visitante nao conta vez nem entra no resumo, e lixo nao s
     CHECK(Ler(CabecalhoDasTentativas() + "\n1,abc\n").empty());
 }
 
-TEST_CASE("Tentativas: o formato 7 marca a prova do semestre, que fica fora da vez e do resumo") {
+TEST_CASE("Tentativas: a prova do semestre vem marcada, e fica fora da vez e do resumo") {
     Tentativa t = UmaDupla();
     t.jogadores.resize(1);
     t.modo = "solo";
     const std::string cab = CabecalhoDasTentativas();
-    // As tres colunas novas vem no fim, depois da ultima do formato 6.
-    const std::string fim = ",pecas_do_cerco,semestre,etapa,aprendizados";
+    // As tres colunas do formato 7 vem depois da ultima do 6, e as duas do 8, das horas complementares, no fim.
+    const std::string fim = ",pecas_do_cerco,semestre,etapa,aprendizados,melhorias,substitutiva";
     REQUIRE(cab.size() > fim.size());
     CHECK(cab.substr(cab.size() - fim.size()) == fim);
-    CHECK(kVersaoDoFormato == 7);
+    CHECK(kVersaoDoFormato == 8);
 
-    // A prova do curso deixa as tres vazias.
+    // A prova do curso deixa todas vazias.
     std::string csv = cab + "\n";
     std::vector<std::string> doCurso = LinhasDaTentativa(t, {1});
-    for (const char* nome : {"semestre", "etapa", "aprendizados"}) {
+    for (const char* nome : {"semestre", "etapa", "aprendizados", "melhorias", "substitutiva"}) {
         CAPTURE(nome);
         CHECK(Coluna(cab, doCurso[0], nome).empty());
     }
@@ -372,11 +372,16 @@ TEST_CASE("Tentativas: o formato 7 marca a prova do semestre, que fica fora da v
     t.etapa = 4;
     t.semestre = 7;
     t.jogadores[0].aprendizados = "arvore,overclock";
+    t.jogadores[0].melhorias = "monitoria:2,bolsa:1";
     const auto doSemestre = LinhasDaTentativa(t, {0});
     CHECK(Coluna(cab, doSemestre[0], "semestre") == "7");
     CHECK(Coluna(cab, doSemestre[0], "etapa") == "4");
     CHECK(Coluna(cab, doSemestre[0], "aprendizados") == "arvore,overclock");
-    CHECK(Coluna(cab, doSemestre[0], "formato") == "7");
+    CHECK(Coluna(cab, doSemestre[0], "melhorias") == "monitoria:2,bolsa:1");
+    CHECK(Coluna(cab, doSemestre[0], "substitutiva") == "0");
+    CHECK(Coluna(cab, doSemestre[0], "formato") == "8");
+    t.substitutiva = true;
+    CHECK(Coluna(cab, LinhasDaTentativa(t, {0})[0], "substitutiva") == "1");
     csv += doSemestre[0] + "\n";
 
     const auto linhas = Ler(csv);
@@ -403,7 +408,8 @@ TEST_CASE("Tentativas: o formato 7 marca a prova do semestre, que fica fora da v
     CHECK(Coluna(cab, daDupla[1], "etapa") == "2");
 
     // O arquivo de antes do formato 7 nao tem a coluna: tudo nele e do curso.
-    const std::string semColuna = cab.substr(0, cab.size() - std::string(",semestre,etapa,aprendizados").size());
+    const std::string semColuna =
+        cab.substr(0, cab.size() - std::string(",semestre,etapa,aprendizados,melhorias,substitutiva").size());
     const auto antigas = Ler(semColuna + "\n" + doCurso[0] + "\n");
     REQUIRE(antigas.size() == 1u);
     CHECK_FALSE(antigas[0].doSemestre);

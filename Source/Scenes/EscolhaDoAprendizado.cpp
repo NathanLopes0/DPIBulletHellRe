@@ -18,6 +18,7 @@
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Interface/QuadroDoSemestre.h"
 
 namespace {
     constexpr int kOrdemDoTexto = 110;
@@ -50,22 +51,21 @@ void EscolhaDoAprendizado::Load() {
 
 void EscolhaDoAprendizado::CriarTitulo() {
 
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    if (!a) return;
     const bool emDupla = Alunos() > 1;
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
-    CriarTexto(*this, mFonte.get(), emDupla ? "CADA UM ESCOLHE UM APRENDIZADO" : "ESCOLHA UM APRENDIZADO",
-               Vector2(meio, emDupla ? 20.0f : 28.0f), 30, 700, 38, kOrdemDoTexto);
-
-    // A materia que acabou de passar: a prova da escolha (Semestre::Andamento::ProvaDaEscolha).
-    const Semestre::Andamento* a = mGame->SemestreEmCurso();
-    const Semestre::Prova* prova = a ? a->ProvaDaEscolha() : nullptr;
-    const Materias::Materia* m = prova ? Materias::Carregadas().Por(prova->materia) : nullptr;
-    std::string subtitulo = emDupla ? "O que cada um leva para as próximas provas?" : "O que você leva para as próximas provas?";
-    if (m) {
-        const std::string qual = m->nomeCompleto.empty() ? m->nome : m->nome + " (" + m->nomeCompleto + ")";
-        subtitulo = emDupla ? "Aprovados em " + qual + ": o que cada um leva para as próximas provas?"
-                            : "Aprovado em " + qual + ": o que você leva para as próximas provas?";
+    // De que materia sai o poder do Veterano de cada um: em dupla, um dos dois pode nao ter o que escolher.
+    std::vector<std::string> doVeterano;
+    std::size_t escolhem = 0;
+    for (std::size_t quem = 0; quem < Alunos(); ++quem) {
+        doVeterano.push_back(a->EscolhaDoVeterano(quem) ? mGame->DaEscolhaDoSemestre(quem).materia : "");
+        if (a->EscolhaPendente(quem)) ++escolhem;
     }
-    CriarTexto(*this, mFonte.get(), subtitulo, Vector2(meio, emDupla ? 46.0f : 62.0f), 20, 1100, 28, kOrdemDoTexto)
+    CriarTexto(*this, mFonte.get(), escolhem > 1 ? "CADA UM ESCOLHE UM APRENDIZADO" : "ESCOLHA UM APRENDIZADO",
+               Vector2(meio, emDupla ? 20.0f : 28.0f), 30, 700, 38, kOrdemDoTexto);
+    CriarTexto(*this, mFonte.get(), QuadroDoSemestre::DaEscolha(*a, Materias::Carregadas(), doVeterano),
+               Vector2(meio, emDupla ? 46.0f : 62.0f), 20, 1100, 28, kOrdemDoTexto)
         ->SetColor(Color::LightBlue);
 }
 
@@ -117,6 +117,8 @@ void EscolhaDoAprendizado::CriarRodape() {
 }
 
 std::string EscolhaDoAprendizado::Rodape(const std::size_t quem) const {
+    // Em dupla, so um dos dois pode ter o Veterano: o outro espera, e nao tem o que apertar.
+    if (mMesas[quem]->Vazia()) return " ";
     const Painel::Jogador eu = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
     const std::vector<Painel::Acao> acoes{Painel::Manche(eu, "escolher"),
                                           {eu, Painel::Botao::Um, mNaTroca[quem] ? "trocar a carta" : "aprender"}};
@@ -152,6 +154,7 @@ void EscolhaDoAprendizado::OnUpdate(const float deltaTime) {
     AtualizarRodapes();
     if (!std::all_of(mMesas.begin(), mMesas.end(), [](const auto& mesa) { return mesa->Terminou(); })) return;
 
+    // O Veterano pode ter mais um poder para escolher: a mesma tela, com as cartas dele.
     mSaindo = true;
-    mGame->RequestSceneChange(SceneType::Semestre);
+    mGame->SeguirNoSemestre();
 }

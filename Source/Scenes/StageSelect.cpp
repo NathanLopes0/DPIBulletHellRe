@@ -3,7 +3,6 @@
 //
 
 #include "StageSelect.h"
-#include "../Aluno/Horas.h"
 
 #include <algorithm>
 #include <cmath>
@@ -37,13 +36,13 @@
 
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Fontes.h"
+#include "DesenhoDaFesta.h"
 #include "PainelDeMenu.h"
 #include "SonsDeMenu.h"
 #include "Battle/LeitorDoMenu.h"
 
 namespace {
-    /// A optativa que acabou de ser comprada: a tela volta com a faixa de "matriculado" nela.
-    int sRecemComprada = -1;
+    /// A faixa que diz que uma materia abriu fica isto na tela.
     constexpr float kDuracaoDaFaixa = 2.6f;
 }
 
@@ -66,26 +65,30 @@ void StageSelect::Load() {
     CriarLigacoes();          // depois dos botoes: as linhas saem das posicoes deles
     CreateStaticUI();
     CriarIdentificacaoNaTela();
-    CriarMatricula();
+    CriarOQueFalta();
     UpdateStageInfo();
     SeguirOFoco(true);
 
-    // Voltou da compra: a faixa diz que a matricula saiu.
-    if (sRecemComprada >= 0) {
-        const Materias::Materia* m = Materias::Carregadas().Por(sRecemComprada);
-        auto* faixa = CriarTexto(*this, mStageSelectFont.get(),
-                                 "MATRICULADO EM " + (m ? m->nome : std::string("OPTATIVA")) + "!  A optativa está aberta",
-                                 Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f, 104.0f), 26, 760, 40, 250);
-        faixa->SetColor(Color::Gold);
-        mFaixaDaCompra = faixa->GetOwner();
-        mFaixaAte = kDuracaoDaFaixa;
-        ComecarAFesta(sRecemComprada);
-        sRecemComprada = -1;
+    // A materia secreta que acabou de aparecer: a revelacao, uma vez so (Curso/Revelacao.h). Senao, a
+    // optativa que acabou de abrir: o cursor vai ate ela, com a festa e a faixa.
+    if (const int secreta = mGame->SecretaParaRevelar(); secreta >= 0) {
+        ComecarARevelacao(secreta);
+    } else if (const int optativa = mGame->OptativaParaFestejar(); optativa >= 0) {
+        LevarOCursorPara(optativa);
+        AbriuCom(optativa, "OPTATIVA ABERTA: ", "!");
+        mGame->MarcarFestejada(optativa);
     }
 
-    // A materia secreta que acabou de aparecer: a revelacao, uma vez so (Curso/Revelacao.h).
-    if (const int secreta = mGame->SecretaParaRevelar(); secreta >= 0) ComecarARevelacao(secreta);
+}
 
+void StageSelect::AbriuCom(const int materia, const std::string& antes, const std::string& depois) {
+    const Materias::Materia* m = Materias::Carregadas().Por(materia);
+    auto* faixa = CriarTexto(*this, mStageSelectFont.get(), antes + (m ? m->nome : std::string("a matéria")) + depois,
+                             Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f, 104.0f), 26, 760, 40, 250);
+    faixa->SetColor(Color::Gold);
+    mFaixa = faixa->GetOwner();
+    mFaixaAte = kDuracaoDaFaixa;
+    ComecarAFesta(materia);
 }
 
 void StageSelect::CriarIdentificacaoNaTela() {
@@ -128,7 +131,6 @@ void StageSelect::CriarIdentificacaoNaTela() {
         mStageSelectFont.get(), 1100, 34, 22, 255);
     rodape->SetLarguraDeQuebra(1100);
     rodape->SetAjustarAoTexto(true);
-    mTrocarAtor = trocar.get();
     AddActor(std::move(trocar));
 }
 
@@ -306,28 +308,17 @@ void StageSelect::CreateButton(const std::string& text, int subject, const Vecto
     button->SetAprovado(mGame->Aprovado(subject));
 
     if (!unlocked) {
-        // O nome da materia fechada, embaixo do losango; a optativa com preco diz quanto custa.
-        const int preco = Materias::Carregadas().PrecoDe(subject);
-        const std::string rotuloTexto = preco > 0 ? text + "  ·  " + std::to_string(preco) + " h" : text;
+        // O nome da materia fechada, embaixo do losango.
         auto rotulo = std::make_unique<Actor>(this);
         rotulo->SetPosition(position + Vector2(0.0f, kNomeAbaixoDoCadeado));
         const auto dc = rotulo->AddComponent<DrawTextComponent>(
-            rotuloTexto, mStageSelectFont.get(), 150, 26, 18, 255);
+            text, mStageSelectFont.get(), 150, 26, 18, 255);
         dc->SetLarguraDeQuebra(150);
         dc->SetAjustarAoTexto(true);
 
         // Quem acende o rotulo ao ganhar o foco e o proprio botao, que e quem sabe da selecao.
         button->SetRotuloFechado(rotulo.get());
         NoMapa(AddActor(std::move(rotulo)));
-
-        // A optativa que ja da para comprar avisa no proprio losango: "MATRICULAS ABERTAS", piscando.
-        if (preco > 0 && DaParaComprar(subject)) {
-            auto* selo = CriarTexto(*this, mStageSelectFont.get(), "MATRÍCULAS ABERTAS", position + Vector2(0.0f, -46.0f),
-                                    16, 240, 24);
-            selo->SetColor(Color::Gold);
-            NoMapa(selo->GetOwner());
-            mAVenda.push_back(selo->GetOwner());
-        }
     }
 
     mButtonObservers.push_back(button.get());
@@ -528,7 +519,7 @@ void StageSelect::MostrarCartaoDaProva(const bool mostrar) {
     }
 }
 
-void StageSelect::ComecarAFesta(const int materia, const bool soOCarimbo) {
+void StageSelect::ComecarAFesta(const int materia) {
     for (StageSelectButton* b : mButtonObservers) {
         if (b && b->GetSubject() == materia) mBotaoDaFesta = b;
     }
@@ -539,7 +530,6 @@ void StageSelect::ComecarAFesta(const int materia, const bool soOCarimbo) {
     auto ator = std::make_unique<Actor>(this);
     mFesta = ator->AddComponent<DrawLinhasComponent>(kOrdemDaFesta);
     AddActor(std::move(ator));
-    mFichasDaFesta = soOCarimbo ? 0 : FestaDaMatricula::Fichas(Materias::Carregadas().PrecoDe(materia));
     mTempoDaFesta = 0.0f;
     mCarimbou = false;
 }
@@ -551,75 +541,17 @@ void StageSelect::AtualizarAFesta(const float deltaTime) {
     mFesta->Limpar();
     const Vector2 base = mNoDaFesta < mNosDoMapa.size() ? mNosDoMapa[mNoDaFesta].base + Vector2(mCamera, 0.0f)
                                                          : mBotaoDaFesta->GetPosition();
-    if (mTempoDaFesta >= Duracao(mFichasDaFesta)) {
+    if (mTempoDaFesta >= Duracao(0)) {
         mBotaoDaFesta->SetPosition(base);
         mTempoDaFesta = -1.0f;
         return;
     }
-    const float t = mTempoDaFesta;
-    const SDL_Color ouro{255, 205, 90, 255}, claro{255, 246, 196, 255}, escuro{150, 96, 20, 255};
-
-    // As horas pagam: as fichas saem da fileira de blocos do painel de matricula, onde o aluno as viu.
-    const Vector2 de(kMatriculaX, kMatriculaY - kMatriculaAltura / 2.0f + 170.0f);
-    for (int k = 0; k < mFichasDaFesta; ++k) {
-        const FestaDaMatricula::Ficha f = FichaEm(k, mFichasDaFesta, t, de, base);
-        const float chega = static_cast<float>(k) * kEntreFichas + kVooDaFicha;
-        if (t >= chega) {
-            // O brilho de quando ela entra no losango.
-            if (t < chega + 0.15f) {
-                const float r = 6.0f + 60.0f * (t - chega);
-                mFesta->Acrescentar(base + Vector2(-r, 0.0f), base + Vector2(r, 0.0f), claro);
-                mFesta->Acrescentar(base + Vector2(0.0f, -r * 0.5f), base + Vector2(0.0f, r * 0.5f), claro);
-            }
-            continue;
-        }
-        // O rastro: tres brilhos pelo caminho que ela acabou de fazer, cada um menor e mais apagado.
-        if (f.voando) {
-            for (int r = 1; r <= 3; ++r) {
-                const FestaDaMatricula::Ficha antes = FichaEm(k, mFichasDaFesta, t - 0.035f * static_cast<float>(r), de, base);
-                if (!antes.voando) continue;
-                const float lado = 5.0f - static_cast<float>(r);
-                mFesta->Preencher(antes.onde - Vector2(lado, lado), antes.onde + Vector2(lado, lado),
-                                  SDL_Color{claro.r, claro.g, claro.b, static_cast<Uint8>(200 - 55 * r)});
-            }
-        }
-        // A moeda girando: a largura vai e volta, e o brilho fica do lado de cima.
-        const float meiaLargura = 10.0f * std::max(0.18f, f.largura), meiaAltura = 10.0f;
-        mFesta->Preencher(f.onde - Vector2(meiaLargura, meiaAltura), f.onde + Vector2(meiaLargura, meiaAltura), ouro);
-        mFesta->Preencher(f.onde - Vector2(meiaLargura * 0.5f, meiaAltura * 0.6f),
-                          f.onde + Vector2(meiaLargura * 0.2f, -meiaAltura * 0.1f), claro);
-        mFesta->Acrescentar(f.onde + Vector2(-meiaLargura, meiaAltura), f.onde + Vector2(meiaLargura, meiaAltura), escuro);
-    }
-
-    // O carimbo: o losango pula, o anel abre e as faiscas espirram.
-    const float d = t - Carimbo(mFichasDaFesta);
-    if (d < 0.0f) {
-        mBotaoDaFesta->SetPosition(base);
-        return;
-    }
-    if (!mCarimbou) {
+    const float pulo = DesenharAFesta(*mFesta, base, base, 0, mTempoDaFesta, kMetadeDoLosango);
+    if (!mCarimbou && mTempoDaFesta >= Carimbo(0)) {
         mCarimbou = true;
         if (auto* audio = mGame->GetAudio()) audio->PlaySound("powerup.wav", false);
     }
-    mBotaoDaFesta->SetPosition(base - Vector2(0.0f, Pulo(d)));
-    const FestaDaMatricula::Anel a = AnelEm(d, kMetadeDoLosango);
-    if (a.opacidade > 0.0f) {
-        const SDL_Color cor{ouro.r, ouro.g, ouro.b, static_cast<Uint8>(255.0f * a.opacidade)};
-        // O anel tem a forma do losango: duas vezes mais largo que alto.
-        const Vector2 pontas[4] = {base + Vector2(a.raio, 0.0f), base + Vector2(0.0f, a.raio * 0.5f),
-                                   base + Vector2(-a.raio, 0.0f), base + Vector2(0.0f, -a.raio * 0.5f)};
-        for (int k = 0; k < 4; ++k) {
-            mFesta->Acrescentar(pontas[k], pontas[(k + 1) % 4], cor);
-            mFesta->Acrescentar(pontas[k] + Vector2(0.0f, 2.0f), pontas[(k + 1) % 4] + Vector2(0.0f, 2.0f), cor);
-        }
-    }
-    int k = 0;
-    for (const FestaDaMatricula::Faisca& f : Faiscas(base, d, kFaiscas)) {
-        const SDL_Color c = (k++ % 3 == 0) ? claro : ouro;
-        const float lado = k % 2 == 0 ? 3.0f : 2.0f;
-        mFesta->Preencher(f.onde - Vector2(lado, lado), f.onde + Vector2(lado, lado),
-                          SDL_Color{c.r, c.g, c.b, static_cast<Uint8>(255.0f * f.opacidade)});
-    }
+    mBotaoDaFesta->SetPosition(base - Vector2(0.0f, pulo));
 }
 
 void StageSelect::NoMapa(Actor* ator) {
@@ -770,7 +702,6 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
 
         mSelectedIndex = currSelected; // Atualiza o estado real.
         mSelectedSubject = mButtonObservers[mSelectedIndex]->GetSubject();
-        mConfirmandoCompra = -1;
         mGame->FocarMateria(mSelectedSubject);
         mInputTimer = 0.0f;
         mNoCursor = 0.0f;
@@ -782,10 +713,10 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
 
     // O boletim; dele, o Botao 3 de novo leva ao ranking da materia em foco.
 #ifndef DPI_GABINETE
-    // F9 (desenvolvimento): as optativas fecham de novo, com as horas de volta. O executavel do
+    // F9 (desenvolvimento): as festas das optativas e as revelacoes acontecem de novo. O executavel do
     // gabinete nao tem as duas teclas.
-    if (mBordaDesfazer.Bateu(keyState[SDL_SCANCODE_F9] != 0)) {
-        if (mGame->DesfazerMatriculas() > 0) mGame->RequestSceneChange(SceneType::StageSelect);
+    if (mBordaRefazer.Bateu(keyState[SDL_SCANCODE_F9] != 0)) {
+        if (mGame->RefazerAsFestas() > 0) mGame->RequestSceneChange(SceneType::StageSelect);
         return;
     }
     // F10 (desenvolvimento): as materias secretas abrem sem a regra; o F9 as fecha de novo.
@@ -803,19 +734,6 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
 
     // Precisa ser uma batida nova, e nao o estado.
     const bool apertouEntrar = mBordaEntrar.Bateu(EntrarApertado(keyState));
-    if (apertouEntrar && !mGame->IsStageUnlocked(mSelectedSubject) && DaParaComprar()) {
-        SonsDeMenu::Confirmar(mGame);
-        if (mConfirmandoCompra != mSelectedSubject) {
-            mConfirmandoCompra = mSelectedSubject;
-            UpdateStageInfo();
-        } else if (mGame->ComprarMateria(mSelectedSubject)) {
-            // A tela volta aberta: o losango, a ligacao e o cartao da optativa ja comprada - e a
-            // faixa de "matriculado".
-            sRecemComprada = mSelectedSubject;
-            mGame->RequestSceneChange(SceneType::StageSelect);
-        }
-        return;
-    }
     if (apertouEntrar && mGame->IsStageUnlocked(mSelectedSubject)) {
         SonsDeMenu::Confirmar(mGame);
         mConfirmacao.Comecar([this] { EntrarNaMateria(); });
@@ -848,7 +766,7 @@ void StageSelect::AtualizarOCursor(const float deltaTime) {
                                                                 kOrdemDoCursor);
         AddActor(std::move(ator));
     }
-    // Segue o losango, que anda com a camera e pula na festa da matricula.
+    // Segue o losango, que anda com a camera e pula na festa.
     const StageSelectButton* botao = mButtonObservers[mSelectedIndex];
     mCursor->GetOwner()->SetPosition(botao->GetPosition());
     mCursor->SetCor(!mGame->IsStageUnlocked(mSelectedSubject) ? kCorDoCursorFechado : kCorDoCursor);
@@ -859,48 +777,6 @@ void StageSelect::AtualizarOCursor(const float deltaTime) {
     if (auto* losango = botao->GetComponent<DrawAnimatedComponent>()) {
         losango->SetIsVisible(!mConfirmacao.Andando() || !mConfirmacao.Clarao());
     }
-}
-
-bool StageSelect::DaParaComprar() const {
-    return DaParaComprar(mSelectedSubject);
-}
-
-bool StageSelect::DaParaComprar(const int materia) const {
-    const std::vector<size_t> quem = mGame->FechadaPara(materia);
-    if (quem.empty()) return false;
-    for (const size_t i : quem) {
-        if (Horas::PodeComprar(Materias::Carregadas(), materia, mGame->Sessoes()[i].progresso)
-            != Horas::Compra::Pode) return false;
-    }
-    return true;
-}
-
-std::string StageSelect::FraseDaCompra() const {
-    const Materias::Lista& materias = Materias::Carregadas();
-    const int preco = materias.PrecoDe(mSelectedSubject);
-    const std::string custa = std::to_string(preco) + " h";
-    if (DaParaComprar()) {
-        if (mConfirmandoCompra == mSelectedSubject) return "Botão 1 de novo: matricular-se por " + custa;
-        const auto& p = mGame->Sessoes().front().progresso;
-        return "Optativa: " + custa + " de horas (você tem " +
-               std::to_string(Horas::Saldo(p.Atividades(), materias)) + " h)";
-    }
-    // O que falta, de quem falta: na dupla, o cartao diz quem.
-    const bool dupla = mGame->QuantosJogadores() > 1;
-    for (const size_t i : mGame->FechadaPara(mSelectedSubject)) {
-        const Progresso& p = mGame->Sessoes()[i].progresso;
-        const std::string quem = dupla ? "J" + std::to_string(i + 1) + ": " : std::string();
-        switch (Horas::PodeComprar(materias, mSelectedSubject, p)) {
-            case Horas::Compra::FaltaARegra:
-                return quem + materias.ExigenciaDe(mSelectedSubject) + " e " + custa;
-            case Horas::Compra::FaltaHora:
-                return quem + (dupla ? "custa " : "Custa ") + custa + ", faltam " +
-                       std::to_string(preco - Horas::Saldo(p.Atividades(), materias)) + " h";
-            default:
-                break;
-        }
-    }
-    return "Optativa: " + custa;
 }
 
 // Navegacao. A regra mora em Navegacao, E a forma da grade vem de quem desenhou os botoes.
@@ -924,20 +800,10 @@ void StageSelect::OnUpdate(float deltaTime) {
     if (mNeve) mNeve->Atualizar(deltaTime);
     AtualizarAsLigacoes(deltaTime);
 
-    // O que pede atencao pisca: o selo "MATRICULAS ABERTAS" e o botao de comprar aceso.
-    mPulso += deltaTime;
-    const bool aceso = std::fmod(mPulso, 0.9f) < 0.6f;
-    for (Actor* a : mAVenda) {
-        if (auto* dc = a ? a->GetComponent<DrawTextComponent>() : nullptr) dc->SetIsVisible(aceso);
-    }
-    if (mBotaoDaMatricula && DaParaComprar() && mConfirmandoCompra != mSelectedSubject) {
-        const auto brilho = static_cast<Uint8>(170 + 60 * (0.5f + 0.5f * std::sin(mPulso * 5.0f)));
-        mBotaoDaMatricula->SetFundo(SDL_Color{255, brilho, 60, 240});
-    }
-    if (mFaixaDaCompra && mFaixaAte >= 0.0f) {
+    if (mFaixa && mFaixaAte >= 0.0f) {
         mFaixaAte -= deltaTime;
         if (mFaixaAte < 0.0f) {
-            if (auto* dc = mFaixaDaCompra->GetComponent<DrawTextComponent>()) dc->SetIsVisible(false);
+            if (auto* dc = mFaixa->GetComponent<DrawTextComponent>()) dc->SetIsVisible(false);
         }
     }
 
@@ -989,15 +855,27 @@ namespace {
     }
 }
 
-void StageSelect::ComecarARevelacao(const int materia) {
-    StageSelectButton* botao = nullptr;
-    size_t indice = 0;
+StageSelectButton* StageSelect::LevarOCursorPara(const int materia) {
     for (size_t i = 0; i < mButtonObservers.size(); ++i) {
-        if (mButtonObservers[i] && mButtonObservers[i]->GetSubject() == materia) {
-            botao = mButtonObservers[i];
-            indice = i;
+        if (!mButtonObservers[i] || mButtonObservers[i]->GetSubject() != materia) continue;
+        if (i != mSelectedIndex) {
+            mButtonObservers[mSelectedIndex]->ChangeSelected();
+            mButtonObservers[i]->ChangeSelected();
+            mSelectedIndex = i;
         }
+        mSelectedSubject = materia;
+        mGame->FocarMateria(materia);
+        UpdateStageInfo();
+        SeguirOFoco(false);
+        MostrarCartaoDaProva(false);
+        return mButtonObservers[i];
     }
+    return nullptr;
+}
+
+void StageSelect::ComecarARevelacao(const int materia) {
+    // O cursor vai para ela: a camera desliza ate a ala das optativas enquanto a tela escurece.
+    StageSelectButton* botao = LevarOCursorPara(materia);
     if (!botao) return;
     mMateriaRevelada = materia;
     mBotaoRevelado = botao;
@@ -1005,19 +883,6 @@ void StageSelect::ComecarARevelacao(const int materia) {
     mDesdeOBotao = -1.0f;
     mSoouACarga = false;
     mSoouOEstouro = false;
-
-    // O cursor vai para ela: a camera desliza ate a ala das optativas enquanto a tela escurece.
-    if (indice != mSelectedIndex) {
-        mButtonObservers[mSelectedIndex]->ChangeSelected();
-        mButtonObservers[indice]->ChangeSelected();
-        mSelectedIndex = indice;
-    }
-    mSelectedSubject = materia;
-    mConfirmandoCompra = -1;
-    mGame->FocarMateria(materia);
-    UpdateStageInfo();
-    SeguirOFoco(false);
-    MostrarCartaoDaProva(false);
 
     // O losango de verdade so aparece no fim: ate la, quem esta em cena e o grande.
     if (auto* a = botao->GetComponent<DrawAnimatedComponent>()) a->SetIsVisible(false);
@@ -1174,15 +1039,7 @@ void StageSelect::TerminarARevelacao() {
         if (auto* a = mBotaoRevelado->GetComponent<DrawAnimatedComponent>()) a->SetIsVisible(true);
         if (auto* t = mBotaoRevelado->GetComponent<DrawTextComponent>()) t->SetIsVisible(true);
     }
-    ComecarAFesta(materia, true);
-    const Materias::Materia* m = Materias::Carregadas().Por(materia);
-    auto* faixa = CriarTexto(*this, mStageSelectFont.get(),
-                             (m ? m->nome : std::string("A SECRETA")) + " ESTÁ ABERTA!  Boa sorte.",
-                             Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f, 104.0f), 26, 760, 40, 250);
-    faixa->SetColor(Color::Gold);
-    if (mFaixaDaCompra) mFaixaDaCompra->SetState(ActorState::Destroy);
-    mFaixaDaCompra = faixa->GetOwner();
-    mFaixaAte = kDuracaoDaFaixa;
+    AbriuCom(materia, "", " ESTÁ ABERTA!  Boa sorte.");
 
     // Gravada: nao se repete.
     mGame->MarcarRevelada(materia);
@@ -1214,18 +1071,10 @@ void StageSelect::UpdateStageInfo() const {
     std::string frase;
     Vector3 cor = Color::White;
 
-    if (!mGame->IsStageUnlocked(mSelectedSubject) && materias.PrecoDe(mSelectedSubject) > 0) {
-        // O detalhe esta na matricula, ao lado: aqui so o estado, numa linha.
-        if (mConfirmandoCompra == mSelectedSubject) frase = "Confirme a matrícula ao lado »";
-        else if (DaParaComprar()) frase = "Optativa pronta: falta só a matrícula »";
-        else {
-            bool regra = true;
-            for (const size_t i : mGame->FechadaPara(mSelectedSubject)) {
-                regra = regra && materias.RegraCumprida(mSelectedSubject, mGame->Sessoes()[i].progresso);
-            }
-            frase = regra ? "Faltam horas para se matricular »" : "Optativa trancada: veja o que falta »";
-        }
-        cor = DaParaComprar() ? Color::Gold : Color::LightPink;
+    if (OptativaTrancada()) {
+        // O detalhe esta no painel ao lado: aqui so o estado, numa linha.
+        frase = "Optativa trancada: veja o que falta »";
+        cor = Color::LightPink;
 
     } else if (!mGame->IsStageUnlocked(mSelectedSubject)) {
         frase = materias.ExigenciaDe(mSelectedSubject);
@@ -1290,7 +1139,12 @@ void StageSelect::UpdateStageInfo() const {
                                mGame->CemNoDificil(mSelectedSubject));
     }
 
-    AtualizarMatricula();
+    AtualizarOQueFalta();
+}
+
+bool StageSelect::OptativaTrancada() const {
+    const Materias::Materia* m = Materias::Carregadas().Por(mSelectedSubject);
+    return m && m->optativa && !m->secreta && !mGame->FechadaPara(mSelectedSubject).empty();
 }
 
 bool StageSelect::CartaoGamer() const {
@@ -1435,28 +1289,16 @@ void StageSelect::AtualizarCartaoGamer(const float deltaTime) {
     }
 }
 
-void StageSelect::AtualizarRodape(const std::string& acao) const {
-    if (!mTrocarAtor) return;
-    if (auto* dc = mTrocarAtor->GetComponent<DrawTextComponent>()) {
-        dc->SetText(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, acao},
-                                    {Painel::Jogador::Um, Painel::Botao::Dois, "dificuldade"},
-                                    {Painel::Jogador::Um, Painel::Botao::Tres, "boletim"},
-                                    Painel::BotaoQuatro(Painel::Jogador::Um, "trocar aluno(s)"),
-                        Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "menu")},
-                                   mGame->JeitoDoRodape()));
-    }
-}
-
-void StageSelect::CriarMatricula() {
-    const float topo = kMatriculaY - kMatriculaAltura / 2.0f;
-    const float esquerda = kMatriculaX - kMatriculaLargura / 2.0f;
+void StageSelect::CriarOQueFalta() {
+    const float topo = kPainelY - kPainelAltura / 2.0f;
+    const float esquerda = kPainelX - kPainelLargura / 2.0f;
     const auto caixa = [&](const Vector2& onde, const float w, const float h, const SDL_Color& moldura,
                            const SDL_Color& fundo, const int espessura, const int ordem) {
         auto ator = std::make_unique<Actor>(this);
         ator->SetPosition(onde);
         auto* c = ator->AddComponent<DrawCaixaComponent>(static_cast<int>(w), static_cast<int>(h), moldura, fundo,
                                                          espessura, ordem);
-        mMatricula.push_back(AddActor(std::move(ator)));
+        mOQueFalta.push_back(AddActor(std::move(ator)));
         return c;
     };
     const auto texto = [&](const Vector2& onde, const int tamanho, const int largura, const Vector3& cor,
@@ -1464,130 +1306,64 @@ void StageSelect::CriarMatricula() {
         auto* dc = CriarTexto(*this, mStageSelectFont.get(), " ", onde, tamanho, largura, tamanho + 8, kOrdemDoCartao + 3);
         dc->SetColor(cor);
         dc->SetAEsquerda(aEsquerda);
-        mMatricula.push_back(dc->GetOwner());
+        mOQueFalta.push_back(dc->GetOwner());
         return dc->GetOwner();
     };
 
     const SDL_Color ouro{255, 214, 72, 235};
-    mMolduraDaMatricula = caixa(Vector2(kMatriculaX, kMatriculaY), kMatriculaLargura, kMatriculaAltura, ouro,
-                                SDL_Color{16, 18, 32, 230}, 2, kOrdemDoCartao);
-    mAbaDaMatricula = caixa(Vector2(kMatriculaX, topo + 14.0f), kMatriculaLargura, 28.0f, ouro, ouro, 0, kOrdemDoCartao + 1);
-    mTituloDaMatricula = texto(Vector2(kMatriculaX, topo + 14.0f), 17, static_cast<int>(kMatriculaLargura) - 20,
-                               Vector3(0.12f, 0.09f, 0.02f), false);
+    caixa(Vector2(kPainelX, kPainelY), kPainelLargura, kPainelAltura, ouro, SDL_Color{16, 18, 32, 230}, 2, kOrdemDoCartao);
+    caixa(Vector2(kPainelX, topo + 14.0f), kPainelLargura, 28.0f, ouro, ouro, 0, kOrdemDoCartao + 1);
+    mTituloDoPainel = texto(Vector2(kPainelX, topo + 14.0f), 17, static_cast<int>(kPainelLargura) - 20,
+                            Vector3(0.12f, 0.09f, 0.02f), false);
 
     // O que a optativa pede: uma marca e uma linha por item.
-    const int larguraDoItem = static_cast<int>(kMatriculaLargura) - 60;
-    for (int k = 0; k < kItensDaMatricula; ++k) {
-        const float y = topo + 47.0f + 20.0f * static_cast<float>(k);
+    const int larguraDoItem = static_cast<int>(kPainelLargura) - 60;
+    for (int k = 0; k < kItensDoPainel; ++k) {
+        const float y = topo + 50.0f + 24.0f * static_cast<float>(k);
         mMarcas.push_back(caixa(Vector2(esquerda + 24.0f, y), 14.0f, 14.0f, SDL_Color{0, 0, 0, 0}, SDL_Color{0, 0, 0, 0}, 2,
                                 kOrdemDoCartao + 2));
-        mItens.push_back(texto(Vector2(esquerda + 40.0f + static_cast<float>(larguraDoItem) / 2.0f, y), 15, larguraDoItem,
+        mItens.push_back(texto(Vector2(esquerda + 40.0f + static_cast<float>(larguraDoItem) / 2.0f, y), 16, larguraDoItem,
                                Color::White, true));
     }
-
-    // As horas: o saldo contra o preco, em blocos.
-    mHorasDaMatricula = texto(Vector2(kMatriculaX, topo + 148.0f), 15, static_cast<int>(kMatriculaLargura) - 30,
-                              Color::LightYellow, false);
-    const float passo = 18.0f;
-    const float x0 = kMatriculaX - passo * static_cast<float>(kBlocosDaMatricula - 1) / 2.0f;
-    for (int k = 0; k < kBlocosDaMatricula; ++k) {
-        mBlocos.push_back(caixa(Vector2(x0 + passo * static_cast<float>(k), topo + 170.0f), 14.0f, 12.0f,
-                                SDL_Color{90, 98, 130, 220}, SDL_Color{34, 38, 58, 230}, 1, kOrdemDoCartao + 2));
-    }
-
-    // O botao, e o premio embaixo.
-    mBotaoDaMatricula = caixa(Vector2(kMatriculaX, topo + 205.0f), 320.0f, 34.0f, SDL_Color{20, 16, 6, 255},
-                              SDL_Color{60, 64, 80, 235}, 2, kOrdemDoCartao + 2);
-    mTextoDoBotao = texto(Vector2(kMatriculaX, topo + 205.0f), 17, 300, Color::White, false);
-    mPremioDaMatricula = texto(Vector2(kMatriculaX, topo + 243.0f), 14, static_cast<int>(kMatriculaLargura) - 24,
-                               Color::LightGreen, false);
-    MostrarMatricula(false);
+    mPremioDoPainel = texto(Vector2(kPainelX, topo + kPainelAltura - 20.0f), 14, static_cast<int>(kPainelLargura) - 24,
+                            Color::LightGreen, false);
+    MostrarOQueFalta(false);
 }
 
-void StageSelect::MostrarMatricula(const bool mostrar) const {
-    for (Actor* a : mMatricula) {
+void StageSelect::MostrarOQueFalta(const bool mostrar) const {
+    for (Actor* a : mOQueFalta) {
         if (auto* dc = a ? a->GetComponent<DrawComponent>() : nullptr) dc->SetIsVisible(mostrar);
     }
 }
 
-void StageSelect::AtualizarMatricula() const {
-    if (!mMolduraDaMatricula) return;
-    const Materias::Lista& materias = Materias::Carregadas();
-    const int preco = materias.PrecoDe(mSelectedSubject);
-    const std::vector<size_t> quem = mGame->FechadaPara(mSelectedSubject);
-    const bool vale = preco > 0 && !mGame->IsStageUnlocked(mSelectedSubject) && !quem.empty();
-    MostrarMatricula(vale);
-    if (!vale) {
-        AtualizarRodape("jogar");
-        return;
-    }
+void StageSelect::AtualizarOQueFalta() const {
+    if (!mTituloDoPainel) return;
+    const bool vale = OptativaTrancada();
+    MostrarOQueFalta(vale);
+    if (!vale) return;
 
-    // A lista e a de quem ainda nao tem a optativa (na dupla, o primeiro deles).
-    const size_t aluno = quem.front();
-    const Progresso& p = mGame->Sessoes()[aluno].progresso;
-    const bool dupla = mGame->QuantosJogadores() > 1;
-    EscreverNoCartao(mTituloDaMatricula, std::string("MATRÍCULA NA OPTATIVA") +
-                                             (dupla ? "  ·  J" + std::to_string(aluno + 1) : std::string()),
+    // A lista e a de quem ainda nao abriu a optativa (na dupla, o primeiro deles).
+    const Materias::Lista& materias = Materias::Carregadas();
+    const size_t aluno = mGame->FechadaPara(mSelectedSubject).front();
+    EscreverNoCartao(mTituloDoPainel, std::string("PARA ABRIR A OPTATIVA") +
+                                          (mGame->QuantosJogadores() > 1 ? "  ·  J" + std::to_string(aluno + 1) : std::string()),
                      Vector3(0.12f, 0.09f, 0.02f));
-    const std::vector<Materias::ItemDaExigencia> itens = materias.Itens(mSelectedSubject, p);
-    bool regra = true;
+    const std::vector<Materias::ItemDaExigencia> itens = materias.Itens(mSelectedSubject, mGame->Sessoes()[aluno].progresso);
     for (size_t k = 0; k < mItens.size(); ++k) {
         const bool tem = k < itens.size();
         if (auto* dc = mItens[k]->GetComponent<DrawTextComponent>()) dc->SetIsVisible(tem);
         mMarcas[k]->SetIsVisible(tem);
         if (!tem) continue;
         const bool ok = itens[k].cumprido;
-        regra = regra && ok;
         EscreverNoCartao(mItens[k], itens[k].texto, ok ? Color::LightGreen : Color::LightPink);
         // Cumprido: o quadrado cheio, verde. Faltando: so a borda, rosa.
         mMarcas[k]->SetMoldura(ok ? SDL_Color{60, 170, 90, 255} : SDL_Color{255, 150, 170, 255});
         mMarcas[k]->SetFundo(ok ? SDL_Color{110, 230, 140, 255} : SDL_Color{20, 18, 30, 255});
     }
 
-    // As horas em blocos: cada bloco e um pedaco do preco; o saldo enche da esquerda para a direita.
-    const int saldo = Horas::Saldo(p.Atividades(), materias);
-    const int blocos = std::min(preco, kBlocosDaMatricula);
-    const bool chega = saldo >= preco;
-    for (int k = 0; k < kBlocosDaMatricula; ++k) {
-        DrawCaixaComponent* b = mBlocos[static_cast<size_t>(k)];
-        b->SetIsVisible(k < blocos);
-        const bool cheio = static_cast<float>(saldo) >= static_cast<float>(preco) * static_cast<float>(k + 1) / static_cast<float>(blocos);
-        b->SetFundo(cheio ? (chega ? SDL_Color{255, 210, 70, 255} : SDL_Color{200, 160, 70, 255}) : SDL_Color{34, 38, 58, 230});
-        b->SetMoldura(cheio ? SDL_Color{120, 90, 20, 255} : SDL_Color{90, 98, 130, 220});
-    }
-    EscreverNoCartao(mHorasDaMatricula,
-                     "Preço: " + std::to_string(preco) + " h de horas complementares  ·  você tem " +
-                         std::to_string(saldo) + " h",
-                     chega ? Color::Gold : Color::LightPink);
-
-    // O botao: apagado, pronto (piscando, em OnUpdate) ou pedindo a confirmacao.
-    const bool pode = DaParaComprar();
-    std::string rotulo;
-    Vector3 corDoRotulo = Color::White;
-    if (mConfirmandoCompra == mSelectedSubject && pode) {
-        mBotaoDaMatricula->SetFundo(SDL_Color{230, 100, 50, 245});
-        mBotaoDaMatricula->SetMoldura(SDL_Color{255, 230, 200, 255});
-        rotulo = "CONFIRMAR: BOTÃO 1 DE NOVO";
-        AtualizarRodape("confirmar a matrícula");
-    } else if (pode) {
-        mBotaoDaMatricula->SetFundo(SDL_Color{255, 214, 72, 240});
-        mBotaoDaMatricula->SetMoldura(SDL_Color{120, 80, 10, 255});
-        rotulo = "MATRICULAR-SE  ·  " + std::to_string(preco) + " h";
-        corDoRotulo = Vector3(0.12f, 0.09f, 0.02f);
-        AtualizarRodape("matricular-se");
-    } else {
-        mBotaoDaMatricula->SetFundo(SDL_Color{52, 56, 72, 235});
-        mBotaoDaMatricula->SetMoldura(SDL_Color{90, 98, 130, 220});
-        rotulo = !regra ? std::string("FALTA O QUE ESTÁ EM ROSA")
-                        : "FALTAM " + std::to_string(preco - saldo) + " h PARA SE MATRICULAR";
-        corDoRotulo = Color::LightPink;
-        AtualizarRodape("jogar");
-    }
-    EscreverNoCartao(mTextoDoBotao, rotulo, corDoRotulo);
-
     // O premio: o professor dela vira orientador do TCC.
     const Materias::Materia* m = materias.Por(mSelectedSubject);
-    EscreverNoCartao(mPremioDaMatricula,
+    EscreverNoCartao(mPremioDoPainel,
                      "Prêmio: o Prof. " + (m ? m->professor : std::string()) + " vira seu orientador no TCC",
                      Color::LightGreen);
 }
