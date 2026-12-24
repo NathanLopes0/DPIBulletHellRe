@@ -191,3 +191,21 @@ TEST_CASE("Nota: a extra aparece com uma casa e o sinal") {
     CHECK(Nota::TextoDaExtra(0.0f) == "+0.0");
     CHECK(Nota::TextoDaExtra(120.04f) == "+120.0");
 }
+
+TEST_CASE("Conta: o fator do ganho vale para tudo o que sobe a nota, e nao para o que ela perde") {
+    Nota::Conta conta(40.0f, 2);
+    conta.DefinirGanho(0.6f);
+    conta.Subir(5.0f);
+    CHECK(conta.Valor() == doctest::Approx(43.0f));
+    conta.FecharFase();
+    conta.FecharFase();   // o bonus de fase limpa
+    CHECK(conta.Valor() == doctest::Approx(43.0f + 0.6f * Nota::kBonusDeFaseLimpa));
+    const float antes = conta.Valor();
+    conta.PagarAcertos(10);
+    CHECK(conta.Valor() == doctest::Approx(PontoExtra::NotaDepois(antes, 0, 0.6f * Nota::kGanhoPorAcerto / 2.0f, 10)));
+    Nota::Conta cheia(100.0f, 2);
+    cheia.DefinirGanho(0.6f);
+    cheia.Subir(5.0f);
+    CHECK(cheia.Extra() == doctest::Approx(3.0f));
+    CHECK(cheia.Descer() == doctest::Approx(Nota::PerdaPorJogador(Nota::kPerdaPorAcerto, 2)));
+}

@@ -22,6 +22,9 @@
   // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8); a 3, a de 23/12/2026,
   // tinha seis provas, e o Ponto Extra desde o comeco (7.9).
   "sequencia": 4,
+  // A de quem joga em dupla, que sobe tambem quando so a dupla muda. A 5, a de 24/12/2026, tem o
+  // "apertoDaDupla" (7.12); o recorde de quem joga sozinho segue na 4.
+  "sequenciaDaDupla": 5,
 
   // As oito etapas, na ordem do semestre (D17). "nivel": "normal" (o padrao) ou "dificil". "agravante":
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
@@ -33,15 +36,17 @@
   // ordem do grupo: na terceira caem so as quatro ultimas das faceis, que sao as que tem agravante e fase
   // extra. So a primeira e no Normal; da segunda em diante, tudo no Dificil (D3, D4), e a cada etapa a prova
   // piora em alguma coisa: o grupo, o agravante, as fases ou o aperto.
+  // "apertoDaDupla": 1 nas provas em que a dupla ganha menos nota e perde mais por acerto (Ajuste::ComADupla);
+  // sozinho, nada muda.
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis",    "nivel": "dificil" },
     { "grupo": "faceis",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
-    { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
-    { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 1 },
-    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2 },
-    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2 },
-    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3 }
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "apertoDaDupla": 1 },
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 1, "apertoDaDupla": 1 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1 },
+    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3, "apertoDaDupla": 1 }
   ],
 
   // As horas complementares (requisitos-semestre.md, S14): quanto cada semestre rende. "porProva": as de
