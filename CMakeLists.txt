@@ -181,6 +181,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
+        Source/Interface/NasPilastras.cpp
+        Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/ManualArquivo.cpp
@@ -600,6 +602,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/RelogioDaFase.h
         Source/Scenes/Battle/TelaDoResultado.cpp
         Source/Scenes/Battle/TelaDoResultado.h
+        Source/Scenes/Battle/FormaturaNasPilastras.cpp
+        Source/Scenes/Battle/FormaturaNasPilastras.h
         Source/Scenes/Battle/Battle.h
         Source/Actors/Teachers/Boss.cpp
         Source/Actors/Teachers/Boss.h
@@ -1068,6 +1072,7 @@ add_executable(dpi_tests
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
         tests/test_semestre_aparece.cpp
+        tests/test_nas_pilastras.cpp
         tests/test_semestre_em_dupla.cpp
         tests/test_agravantes.cpp
         tests/test_zonas.cpp
@@ -1148,6 +1153,8 @@ add_executable(dpi_tests
         Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
+        Source/Interface/NasPilastras.cpp
+        Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/Pausa.h

@@ -36,11 +36,6 @@ public:
     /// esta invencivel nao estende nada.
     void DefinirInvencivel(bool invencivel);
 
-    /// Monta a personagem de novo, da sessao: e assim que o aluno que acabou de se formar aparece
-    /// de capelo ainda na tela do resultado.
-    /// O chapeu dos cosmeticos sai: e a hora do capelo.
-    void RecomporPersonagem();
-
     /// Invencivel por qualquer motivo: os quadros de graca depois de apanhar ou a imunidade dada
     /// pelo parceiro.
     [[nodiscard]] bool EstaInvencivel() const { return mInvencivel || mTempoDeImunidade > 0.0f; }
