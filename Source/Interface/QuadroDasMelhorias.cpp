@@ -88,7 +88,7 @@ std::string DoSemestre(const int horas, const std::vector<int>& saldos) {
     if (horas <= 0) return "";
     const std::string rendeu = "O semestre rendeu " + Complementares(horas);
     if (saldos.size() == 1) return rendeu + ": agora você tem " + DeCadaUm(saldos) + ".";
-    return rendeu + " para cada um: agora, " + DeCadaUm(saldos) + ".";
+    return rendeu + " para cada pessoa: agora, " + DeCadaUm(saldos) + ".";
 }
 
 }

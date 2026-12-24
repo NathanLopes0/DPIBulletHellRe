@@ -1,5 +1,5 @@
 //
-// O carimbo de "MATRICULADO", entre escolher a materia e a tela trocar.
+// O carimbo de "MATRICULADE", entre escolher a materia e a tela trocar.
 //
 
 #pragma once

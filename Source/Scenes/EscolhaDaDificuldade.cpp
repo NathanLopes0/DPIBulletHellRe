@@ -134,7 +134,7 @@ void EscolhaDaDificuldade::Load() {
 
     mRodape = Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
                           {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                          {Painel::Jogador::Um, Painel::Botao::Dois, "trocar aluno"},
+                          {Painel::Jogador::Um, Painel::Botao::Dois, "trocar quem joga"},
                           {Painel::Jogador::Um, Painel::Botao::Tres, "personagem"}},
                          mGame->JeitoDoRodape()),
           meio, altura * em.rodape, 22, static_cast<int>(largura * 0.96f), 1,

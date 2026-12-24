@@ -89,8 +89,8 @@ CartaoDaProvaDaSemana::CartaoDaProvaDaSemana(Scene& cena, Font* fonte, CameraDaG
     else meu = dupla ? "a dupla ainda não fez" : "você ainda não fez";
     texto(meu, Vector2(kX, topo + 138.0f), 14, static_cast<int>(kLargura) - 20,
           lugar > 0 ? Color::LightGreen : Color::LightYellow);
-    texto(std::string(dificil ? "Difícil" : "Normal") + (dupla ? " · dupla" : " · sozinho") +
-              " · a mesma prova para todos",
+    texto(std::string(dificil ? "Difícil" : "Normal") + (dupla ? " · dupla" : " · solo") +
+              " · a mesma prova para a turma",
           Vector2(kX, topo + 159.0f), 12, static_cast<int>(kLargura) - 16, Color::LightBlue);
 
     // A marca em cima do botao da materia da semana: e ela que chama o cursor.

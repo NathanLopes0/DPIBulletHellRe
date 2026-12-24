@@ -850,7 +850,7 @@ camada de arte, e a aparência final é a pilha dessas camadas tingidas.
       "pecas": [ { "id": "corpo", "nome": "Corpo", "arte": "Player/Camadas/corpo" } ] }
   ],
   "predefinidas": [
-    { "id": "a", "nome": "Aluno 1",
+    { "id": "a", "nome": "Estudante 1",
       "escolhas": { "pele": { "peca": "corpo", "cor": "tom2" } } }
   ]
 }

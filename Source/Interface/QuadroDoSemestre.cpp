@@ -252,8 +252,8 @@ std::string DaEscolha(const Semestre::Andamento& a, const Materias::Lista& lista
     if (const Semestre::Prova* prova = a.ProvaDaEscolha()) {
         const Materias::Materia* m = lista.Por(prova->materia);
         const std::string qual = m ? NomeInteiro(*m) : "?";
-        return emDupla ? "Aprovados em " + qual + ": o que cada um leva para as próximas provas?"
-                       : "Aprovado em " + qual + ": o que você leva para as próximas provas?";
+        return emDupla ? "Aprovades em " + qual + ": o que cada pessoa leva para as próximas provas?"
+                       : "Aprovade em " + qual + ": o que você leva para as próximas provas?";
     }
 
     // Os que escolhem agora: na dupla, so um dos dois pode ter o Veterano, ou mais de um poder dele.
@@ -261,14 +261,14 @@ std::string DaEscolha(const Semestre::Andamento& a, const Materias::Lista& lista
     for (std::size_t quem = 0; quem < std::min(materias.size(), a.Alunos()); ++quem) {
         if (!materias[quem].empty()) quemEscolhe.push_back(quem);
     }
-    if (quemEscolhe.empty()) return emDupla ? "O que cada um leva para as provas?" : "O que você leva para as provas?";
-    if (quemEscolhe.size() > 1) return "Veterano: o que cada um lembra de uma matéria que já cursou?";
+    if (quemEscolhe.empty()) return emDupla ? "O que cada pessoa leva para as provas?" : "O que você leva para as provas?";
+    if (quemEscolhe.size() > 1) return "Veterane: o que cada pessoa lembra de uma matéria que já cursou?";
     const std::size_t quem = quemEscolhe.front();
     const Materias::Materia* m = lista.Por(lista.IndiceDe(materias[quem]));
     const int poderes = a.Melhorias(quem).poderes;
-    std::string linha = "Veterano";
+    std::string linha = "Veterane";
     if (poderes > 1) linha += " (" + std::to_string(a.PoderesDoVeterano(quem) + 1) + " de " + std::to_string(poderes) + ")";
-    linha += emDupla ? ": o J" + std::to_string(quem + 1) + " já cursou " : ": você já cursou ";
+    linha += emDupla ? ": J" + std::to_string(quem + 1) + " já cursou " : ": você já cursou ";
     return linha + (m ? NomeInteiro(*m) : materias[quem]) + ". O que lembra dela?";
 }
 

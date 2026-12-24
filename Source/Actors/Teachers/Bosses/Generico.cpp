@@ -220,7 +220,7 @@ void Generico::MostrarOFim(const Tutorial::Etapa etapa, const float te) {
                 }
             }
             Letreiro(true, "TUTORIAL CONCLUÍDO!",
-                     mComDupla ? "agora, o que os dois fazem juntos" : "agora é com você: as matérias te esperam",
+                     mComDupla ? "agora, o que vocês fazem em dupla" : "agora é com você: as matérias te esperam",
                      SDL_Color{255, 215, 80, 255}, c.y + c.h * 0.5f + 115.0f);   // embaixo do visto, longe do professor
         } else {
             Letreiro(false);
@@ -478,7 +478,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
 
     switch (mEtapaDaDupla) {
         case E::Chegada:
-            Letreiro(true, "TUTORIAL DA DUPLA", "o que os dois fazem juntos", SDL_Color{255, 255, 255, 255},
+            Letreiro(true, "TUTORIAL DA DUPLA", "o que vocês fazem em dupla", SDL_Color{255, 255, 255, 255},
                      c.y + c.h * 0.42f);
             return;
         case E::Presente:
@@ -557,7 +557,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             const float u = std::clamp(te / 0.5f, 0.0f, 1.0f);
             Visto(Vector2(c.x + c.w / 2.0f, c.y + c.h / 2.0f), 30.0f + 50.0f * u);
             for (int k = 0; k < 3; ++k) Circulo(GetPosition(), 30.0f + std::fmod(te * 120.0f + k * 40.0f, 120.0f), kAmarelo, 28);
-            Letreiro(true, "DUPLA PRONTA!", "agora é com vocês: as matérias esperam os dois",
+            Letreiro(true, "DUPLA PRONTA!", "agora é com vocês: as matérias esperam a dupla",
                      SDL_Color{255, 215, 80, 255}, c.y + c.h * 0.5f + 115.0f);
             return;
         }

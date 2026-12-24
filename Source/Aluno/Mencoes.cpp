@@ -143,7 +143,7 @@ namespace Mencoes {
             case Mencao::Dificil:   return "no Difícil";
             case Mencao::Dupla:     return "em dupla";
             case Mencao::Orientou:  return "orientou o TCC";
-            case Mencao::Pacifista: return "quietinho da turma";
+            case Mencao::Pacifista: return "quietinhe da turma";
             case Mencao::Intocavel: return "intocável";
             case Mencao::Mira:      return "prestando atenção";
             case Mencao::DePerto:   return "sentar na frente";
@@ -162,7 +162,7 @@ namespace Mencoes {
             case Mencao::Dupla:     return "Passe jogando em dupla.";
             case Mencao::Orientou:  return "Passe no TCC com o professor da matéria de orientador.";
             case Mencao::Pacifista: return "Passe sem fazer nenhuma pergunta.";
-            case Mencao::Intocavel: return "Passe sem ser acertado nenhuma vez.";
+            case Mencao::Intocavel: return "Passe sem levar nenhum tiro.";
             case Mencao::Mira:      return "70% das suas dúvidas chegam ao professor (de 50 ou mais).";
             case Mencao::DePerto:   return "Metade dos acertos feitos de perto (de 50 ou mais).";
         }
@@ -173,7 +173,7 @@ namespace Mencoes {
         const std::string ponto = "  ·  ";
         return std::string("B aprovação") + ponto + "P nota 80" + ponto + "O nota 90" + ponto +
                "100 nota cheia" + ponto + "D no Difícil" + ponto + "2 em dupla" + ponto +
-               "T orientou o seu TCC" + ponto + "Q quietinho" + ponto + "I intocável" + ponto +
+               "T orientou o seu TCC" + ponto + "Q quietinhe" + ponto + "I intocável" + ponto +
                "A prestando atenção" + ponto + "F sentar na frente";
     }
 

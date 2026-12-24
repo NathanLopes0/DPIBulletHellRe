@@ -148,12 +148,12 @@ static void executa(u8 op) {
     ps_reset();
     switch (op) {
     case I_LW:                                  /* busca na memoria: a coluna do aluno */
-        ps_add("lw $t0, 0($aluno)");
+        ps_add("lw $t0, 0($voce)");
         i = (u8)(ppx(p) >> 3);
         faixa(i > 1 ? (i > 28 ? 28 : i - 1) : 0, 14, 3, 13, 40, 16, 0, 0);
         break;
     case I_SW:
-        ps_add("sw $t0, 4($aluno)");
+        ps_add("sw $t0, 4($voce)");
         for (i = 0; i < 5; ++i) fire1(EX_X, EX_Y, a, 12 + i * 4, K_BOLA_AZUL, TGT(p));
         break;
     case I_ADD:

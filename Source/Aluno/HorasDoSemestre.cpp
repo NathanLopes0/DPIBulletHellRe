@@ -36,7 +36,7 @@ const char* Nome(const Melhoria m) {
         case Melhoria::Substitutiva: return "Prova Substitutiva";
         case Melhoria::Bolsa:        return "Bolsa de Pesquisa";
         case Melhoria::Atestado:     return "Atestado";
-        case Melhoria::Veterano:     return "Veterano";
+        case Melhoria::Veterano:     return "Veterane";
     }
     return "";
 }

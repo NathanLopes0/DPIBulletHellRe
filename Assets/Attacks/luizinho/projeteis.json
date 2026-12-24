@@ -84,7 +84,7 @@
     "dados":  "Teachers/Projectiles/DPIBHLuizinhoExcecoes.json",
     "animacoes": {
       "Exception": [0], "IOException": [1], "RuntimeException": [2],
-      "NullPointerException": [3], "Reprovado": [4]
+      "NullPointerException": [3], "Reprovade": [4]
     },
     "animacaoInicial": "Exception",
     "ordemDeDesenho": 92

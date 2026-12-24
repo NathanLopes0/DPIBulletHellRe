@@ -29,7 +29,7 @@ CHEFES = [
     ('arroyo', 0x15, 'AR', 'Arroyo', [('TORRES DE HANÓI', '2^n - 1 lances'), ('TÉCNICAS', 'lembre a técnica'),
                                       ('N RAINHAS', 'ache a casa segura'), ('CAIXEIRO', 'a rota mais curta')]),
     ('julio', 0x16, 'JU', 'Julio', [('TOKENS', 'a temperatura sobe'), ('AGENTES', 'pensa, age, observa'),
-                                    ('GUARDRAILS', 'ele prevê o aluno'), ('EM LOOP', 'e e e e e e')]),
+                                    ('GUARDRAILS', 'ele prevê você'), ('EM LOOP', 'e e e e e e')]),
     ('marialucia', 0x17, 'ML', 'MariaLucia', [('CASCATA', 'mudar custa caro'), ('SCRUM', 'a daily'),
                                               ('PADRÕES', 'Observer e Decorator'), ('LOBISOMEM', 'não há bala de prata')]),
     ('vitor', 0x18, 'VI', 'Vitor', [('SEMÁFOROS', 'P(s) e V(s)'), ('THREADS', 'quem tem o núcleo?'),
@@ -181,7 +181,7 @@ t:  delay(|s:1000|t:);
 b:}
 ''',
     'thiago': '''
-k:CREATE TABLE| t: alunos (
+k:CREATE TABLE| t: turma (
 t:  id    |k:INTEGER|t:,
 t:  nome  |k:VARCHAR|t:(|s:40|t:),
 t:  curso |k:CHAR|t:(|s:3|t:),
@@ -189,12 +189,12 @@ t:  nota  |k:INTEGER
 t:);
 
 k:SELECT| t: nome
-k:  FROM| t: alunos
+k:  FROM| t: turma
 k: WHERE| t: nota >= |s:60
 k: ORDER BY| t: nota |k:DESC|t:;
 
 k:BEGIN|t:;
-k:UPDATE| t: alunos
+k:UPDATE| t: turma
 k:   SET| t: nota = nota - |s:6|t:;
 k:ROLLBACK|t:;
 
@@ -331,7 +331,7 @@ b:$| t: ps aux
 t:PID  %CPU  COMMAND
 s:  1| t:   0.1  init
 s: 42| t:  97.3  prova
-s: 43| t:   2.6  aluno
+s: 43| t:   2.6  voce
 
 k:struct| t: pcb |b:{
 t:  |k:int| t: pid, estado;
@@ -406,7 +406,7 @@ t:  Dense(|s:10|t:))
 t:perda.backward()
 
 t:caixa, p = detecta(img)
-g:# aluno: 0.98
+g:# voce: 0.98
 ''',
     'sabrina': '''
 s:>seq1 Homo sapiens
@@ -443,7 +443,7 @@ t:corpo.vy += gravidade * dt;
 k:if| t: (colide(a, b))
 t:  resolve(a, b);
 
-t:save.nota = aluno.nota;
+t:save.nota = voce.nota;
 t:fwrite(&save, ...);
 
 k:enum| b:{| t: PAUSA, OPCOES |b:}

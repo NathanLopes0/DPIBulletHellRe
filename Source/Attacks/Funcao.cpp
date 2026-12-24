@@ -117,8 +117,8 @@ namespace Funcao {
             case Forma::Leque: return "leque(" + N(c.a) + ");";
             case Forma::BaloesDoDobro: return "baloes(dobro(" + N(c.a) + "), " + N(c.b) + ");";
             case Forma::LequeDoMeio: return "leque(meio(" + N(c.a) + ", " + N(c.b) + "));";
-            case Forma::PorValor: return "baloes(aluno - 1, aluno + 1);";
-            case Forma::PorReferencia: return "segue(&aluno);";
+            case Forma::PorValor: return "baloes(voce - 1, voce + 1);";
+            case Forma::PorReferencia: return "segue(&voce);";
         }
         return {};
     }
@@ -126,7 +126,7 @@ namespace Funcao {
     std::string PlacarComValores(const Comando& c, const int casaDoAluno) {
         const auto args = ArgumentosDaExterna(c, casaDoAluno);
         // A copia diz de onde veio: a casa do aluno no instante da chamada.
-        const std::string copia = c.forma == Forma::PorValor ? "aluno = " + N(casaDoAluno) + ": " : "";
+        const std::string copia = c.forma == Forma::PorValor ? "voce = " + N(casaDoAluno) + ": " : "";
         switch (Externa(c)) {
             case Nome::Baloes: return copia + "baloes(" + N(args[0]) + ", " + N(args[1]) + ");";
             case Nome::Leque: return "leque(" + N(args[0]) + ");";

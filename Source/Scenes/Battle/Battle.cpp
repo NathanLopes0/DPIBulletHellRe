@@ -1602,7 +1602,7 @@ void Battle::AbrirOPainelDoResultado() {
 
 std::string Battle::NomeDoAluno(const size_t i) const {
     const std::string& m = mGame->MatriculaDe(i);
-    return (m.empty() || m == Matricula::kVisitante) ? "Aluno " + std::to_string(i + 1) : m;
+    return (m.empty() || m == Matricula::kVisitante) ? "Estudante " + std::to_string(i + 1) : m;
 }
 
 Resultado::Resumo Battle::ResumoDaLuta(const bool aprovado) const {

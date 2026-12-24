@@ -185,7 +185,7 @@ std::string PlacarDaOperacao(const int id, const Operacao& op) {
         case Tipo::Update: return t + "UPDATE SET nota = " + std::to_string(op.nota) + onde;
         case Tipo::Delete: return t + "DELETE" + onde;
         case Tipo::Insert:
-            return t + "INSERT INTO alunos: " + Banco::kNomes[static_cast<size_t>(std::clamp(op.novo.nome, 0, 7))];
+            return t + "INSERT INTO turma: " + Banco::kNomes[static_cast<size_t>(std::clamp(op.novo.nome, 0, 7))];
     }
     return t;
 }

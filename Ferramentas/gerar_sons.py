@@ -22,7 +22,7 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
 - Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
   como nos consoles de 8 bits, baixo: toca a cada passo.
 - Assets/Sounds/menu_confirmar.wav: a opcao foi escolhida. Dois bips da mesma onda, subindo.
-- Assets/Sounds/carimbo.wav: o "MATRICULADO" batendo na selecao de fases (Source/Interface/Carimbo.h). Uma
+- Assets/Sounds/carimbo.wav: o "MATRICULADE" batendo na selecao de fases (Source/Interface/Carimbo.h). Uma
   pancada grave e curta na mesa, com o estalo da borracha no papel.
 - Assets/Sounds/prova1.wav a prova8.wav: as provas do Modo Semestre pousando, no dia em que ele
   aparece (Source/Interface/SemestreAparece.h). Um baque e um bip, cada um uma nota acima do anterior.

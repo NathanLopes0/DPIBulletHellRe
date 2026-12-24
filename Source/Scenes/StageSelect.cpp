@@ -126,7 +126,7 @@ void StageSelect::CriarIdentificacaoNaTela() {
         Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um,   "jogar"},
                         {Painel::Jogador::Um, Painel::Botao::Dois, "dificuldade"},
                         {Painel::Jogador::Um, Painel::Botao::Tres, "boletim"},
-                        Painel::BotaoQuatro(Painel::Jogador::Um, "trocar aluno(s)"),
+                        Painel::BotaoQuatro(Painel::Jogador::Um, "trocar quem joga"),
                         Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "menu")},
                        mGame->JeitoDoRodape()),
         mStageSelectFont.get(), kLarguraDoRodape, 34, 20, 255);

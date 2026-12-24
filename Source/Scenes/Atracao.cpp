@@ -245,8 +245,8 @@ Atracao::Cartaz Atracao::CriarMural(const std::vector<Exportacao::FichaDeAluno>&
     if (formados.empty()) return {};
 
     Cartaz cartaz;
-    cartaz.push_back(Texto("MURAL DOS FORMADOS", largura / 2.0f, altura * 0.14f, 44, 900, Color::Gold));
-    cartaz.push_back(Texto("quem passou no TCC, dos mais recentes", largura / 2.0f, altura * 0.21f,
+    cartaz.push_back(Texto("MURAL DA FORMATURA", largura / 2.0f, altura * 0.14f, 44, 900, Color::Gold));
+    cartaz.push_back(Texto("quem passou no TCC há menos tempo", largura / 2.0f, altura * 0.21f,
                            22, 1100, Color::LightBlue));
 
     // Uma fileira so fica no meio; duas, uma em cima da outra. Cada fileira se centra.

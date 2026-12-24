@@ -58,7 +58,7 @@ void EscolhaDoComeco::Load() {
                                              std::vector<std::string>{"Jogar agora", "Personalizar personagem"},
                                              rodape, kLinhas, medidas);
     const bool emDupla = mGame->QuantosJogadores() > 1;
-    mPainel->SetTitulo(emDupla ? "JOGADOR " + std::to_string(mQuem + 1) + ": COMO COMEÇAR?"
+    mPainel->SetTitulo(emDupla ? "J" + std::to_string(mQuem + 1) + ": COMO COMEÇAR?"
                                : std::string("COMO VOCÊ QUER COMEÇAR?"),
                        Vector3(1.0f, 0.86f, 0.42f));
     mPainel->SetLinhas({"Jogar agora: uma personagem sorteada, sem montar nada.",

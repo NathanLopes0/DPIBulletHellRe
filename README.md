@@ -312,7 +312,7 @@ As matérias formam uma grade, e cada uma abre conforme o que já foi aprovado. 
 seleção de fases cada matéria é um losango em pixel art, verde quando o aluno já passou
 nela, com a maior nota embaixo. Ao trocar de matéria, um risco de luz corre de uma à
 outra, e o caminho até o que a nova abre fica aceso: a trancada diz quanto falta ("TCC
-0 de 2"). Quem escolhe uma leva um carimbo de MATRICULADO antes da batalha.
+0 de 2"). Quem escolhe uma leva um carimbo de MATRICULADE antes da batalha.
 
 | Coluna | Matérias | Abre quando |
 |---|---|---|
@@ -367,7 +367,7 @@ buscar depois disso. São sete selos por matéria: **B** bronze (aprovação), *
 prata (80), **O** ouro (90), **100** nota cheia, **D** aprovado no Difícil, **2**
 aprovado em dupla e **T** (o professor daquela matéria orientou um TCC seu
 aprovado; o TCC não tem este). E quatro **desafios**, passar jogando de outro
-jeito: **Q** quietinho da turma, sem fazer nenhuma pergunta; **I** intocável, sem
+jeito: **Q** quietinhe da turma, sem fazer nenhuma pergunta; **I** intocável, sem
 ser acertado; **A** prestando atenção, com 70% das Dúvidas chegando ao professor; e
 **F** sentar na frente, com metade dos acertos feitos de perto. São onze selos por
 matéria e **186 no curso**. Os selos são pixel art pintada por código (moeda para as
@@ -420,7 +420,7 @@ ficha de cada aluno e só valem ali:
 | **Prova Substitutiva** | refaz uma prova reprovada, uma vez por semestre, até a 4ª | até a 6ª | qualquer uma |
 | **Bolsa de Pesquisa** | cada Dúvida respondida vale 4% a mais | 8% | 12% |
 | **Atestado** | o primeiro acerto sofrido em cada prova não tira nota | os 2 primeiros | os 3 primeiros |
-| **Veterano** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
+| **Veterane** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
 
 **Os cosméticos** ficam na vitrine, que o botão embaixo das melhorias abre: só aparência, e valem em todas
 as provas do jogo. O aluno usa um de cada tipo ao mesmo tempo, e o provador mostra como fica
@@ -434,10 +434,10 @@ antes de comprar:
 | | Cachorro Gordo do RU | Bug de Estimação | BUG ao Contrário (um dinossauro) |
 | **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Puxa-Saco |
 | | Caneta Emprestada | Lista Voadora | Boleto |
-| **Rastro** | Papel Embaixo da Mesa Bamba | Sono Atrasado | Aluno Gaymer |
+| **Rastro** | Papel Embaixo da Mesa Bamba | Sono Atrasado | Estudante Gaymer |
 | | Fila do RU | Craque do Intervalo (uma bola no pé) | Prazo Queimando |
 | **Fala** | Kit de Desculpas | Isso Cai na Prova? | Coach de Palco |
-| | Reunião On-line | Veterano Eterno | Saga de Vilão |
+| | Reunião On-line | Veterane Eterne | Saga de Vilão |
 
 ## Os professores
 
@@ -560,7 +560,7 @@ deixá-la passar, derrubá-la ou atirar no professor é escolha do aluno. No
 **JavaScript** é a **mesma** `<div>`, com tudo o que o CSS fez, e as regras mudam o
 comportamento dela: o `setInterval` a faz atirar, o `mousemove` a faz seguir o
 aluno, o `Math.random()` a teletransporta, o `cloneNode` a duplica. O **Elixir** é
-uma sala de masmorra ("É perigoso ir sozinho!"): o aluno derrota as gosmas, pega a
+uma sala de masmorra ("É perigoso ir sem ajuda!"): o aluno derrota as gosmas, pega a
 chave e abre o baú antes do professor, que precisa acender as tochas primeiro (o
 tiro as apaga). Com o Elixir, as Dúvidas saem de duas em duas. O exame é o
 **Phoenix**: uma fênix que segue o aluno como o LiveView segue o estado e, se as

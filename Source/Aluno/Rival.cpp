@@ -76,11 +76,11 @@ std::string Frase(const Situacao& s) {
         case Tipo::Sozinho:
             return "Ninguém mais jogou: o ranking é seu";
         case Tipo::Estreante:
-            return "Último da turma: " + s.alvo.quem + " com " + Nota::ComDuasCasas(s.alvo.nota);
+            return "Em último na turma: " + s.alvo.quem + " com " + Nota::ComDuasCasas(s.alvo.nota);
         case Tipo::Atras:
             return "Rival: " + s.alvo.quem + " (" + Lugar(s.posicaoDoAlvo) + ") · faltam " + Nota::ComDuasCasas(s.distancia);
         case Tipo::Lider:
-            if (s.distancia <= 0.0f) return "1º da turma, empatado com " + s.alvo.quem;
+            if (s.distancia <= 0.0f) return "1º da turma, em empate com " + s.alvo.quem;
             return "1º da turma · " + s.alvo.quem + " vem " + Nota::ComDuasCasas(s.distancia) + " atrás";
     }
     return {};
@@ -94,8 +94,8 @@ std::string FraseDoResultado(const std::vector<Colega>& colegas, const float ant
         if (passados.size() == 2) quem += " e " + passados[1].quem;
         else if (passados.size() > 2) quem += " e mais " + std::to_string(passados.size() - 1);
         const std::string lugar = Lugar(PosicaoCom(colegas, depois));
-        if (!entraNoRanking) return "Com essa nota você passaria " + quem + " e seria o " + lugar;
-        return "Você passou " + quem + ": agora é o " + lugar + " da turma";
+        if (!entraNoRanking) return "Com essa nota você passaria " + quem + " e ficaria em " + lugar;
+        return "Você passou " + quem + ": agora está em " + lugar + " na turma";
     }
     // Sem passar ninguem: so fala do rival se a nota desta luta chegou perto dele.
     const Situacao s = Da(colegas, depois);

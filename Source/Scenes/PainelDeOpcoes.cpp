@@ -139,7 +139,7 @@ void PainelDeOpcoes::Escrever() {
             mDescricao->SetText("O jogo ocupa a tela inteira (no gabinete, sempre).");
             break;
         case Item::Hitbox:
-            mDescricao->SetText("Mostra na batalha onde um tiro acerta o aluno.");
+            mDescricao->SetText("Mostra na batalha onde um tiro acerta você.");
             break;
         case Item::Daltonismo:
             mDescricao->SetText(mGame->ModoDeDaltonismo() == Daltonismo::Modo::Desligado

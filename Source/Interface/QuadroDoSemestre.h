@@ -87,9 +87,9 @@ namespace QuadroDoSemestre {
 
     // ---- A escolha do aprendizado (EscolhaDoAprendizado) ----
 
-    /// O que vem embaixo do titulo dela: "Aprovado em INF 340 (Banco de Dados): o que você leva para as
+    /// O que vem embaixo do titulo dela: "Aprovade em INF 340 (Banco de Dados): o que você leva para as
     /// próximas provas?". Na do Veterano, 'materias' diz de que materia (o codigo) sai o poder de cada aluno,
-    /// vazio em quem nao escolhe agora: "Veterano: você já cursou INF 340 (Banco de Dados). O que lembra dela?"
+    /// vazio em quem nao escolhe agora: "Veterane: você já cursou INF 340 (Banco de Dados). O que lembra dela?"
     std::string DaEscolha(const Semestre::Andamento& a, const Materias::Lista& lista, const std::vector<std::string>& materias);
     /// Quantas trocas de carta restam ao aluno, e quantas delas sao da Monitoria: "Restam 3 trocas, 2 delas da
     /// Monitoria.".

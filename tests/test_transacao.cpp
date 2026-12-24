@@ -179,7 +179,7 @@ TEST_CASE("Transacao: os placares e as caras") {
     Operacao i;
     i.tipo = Tipo::Insert;
     i.novo.nome = 4;
-    CHECK(Transacao::PlacarDaOperacao(3, i) == "T3: INSERT INTO alunos: Eva");
+    CHECK(Transacao::PlacarDaOperacao(3, i) == "T3: INSERT INTO turma: Eva");
     CHECK(Transacao::PlacarDoBegin(3) == "BEGIN T3");
     CHECK(Transacao::PlacarDoCommit(3) == "T3: COMMIT");
     CHECK(Transacao::PlacarDoRollback(3) == "T3: ROLLBACK");

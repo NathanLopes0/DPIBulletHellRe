@@ -256,7 +256,7 @@ namespace Semaforo {
                 return "saldo = " + std::to_string(e.saldo) + kPonto + "esperado " + std::to_string(n);
             }
         }
-        if (alunoBloqueado) texto = "aluno em P(s)" + std::string(kPonto) + texto;
+        if (alunoBloqueado) texto = "você em P(s)" + std::string(kPonto) + texto;
         return texto;
     }
 

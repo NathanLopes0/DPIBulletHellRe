@@ -480,8 +480,8 @@ static void func_start(u8 form) {
     case 1: ps_add("leque("); pos_a = ps_n; ps_num(fa); ps_add(");"); break;
     case 2: ps_add("baloes(dobro("); pos_a = ps_n; ps_num(fa); ps_add("), "); pos_b = ps_n; ps_num(fb); ps_add(");"); break;
     case 3: ps_add("leque(meio("); pos_a = ps_n; ps_num(fa); ps_add(", "); pos_b = ps_n; ps_num(fb); ps_add("));"); break;
-    case 4: ps_add("segue(aluno);  /* por valor */"); break;
-    default: ps_add("segue(&aluno);  /* referencia */"); break;
+    case 4: ps_add("segue(voce);  /* por valor */"); break;
+    default: ps_add("segue(&voce);  /* referencia */"); break;
     }
     placar(3, 0);
     clear_row(4);
@@ -537,8 +537,8 @@ static u8 func_update(void) {
                 cartoes(C_LEQUE);
                 voa(0, fa, (c_col[C_MEIO] << 3) + 4, 52, C_LEQUE);
                 fstage = 3; break;
-        case 4: ps_add("aluno = "); ps_num(fcell); ps_add(" (a copia)"); break;
-        default: ps_add("&aluno: segue onde ele estiver"); break;
+        case 4: ps_add("voce = "); ps_num(fcell); ps_add(" (a copia)"); break;
+        default: ps_add("&voce: segue onde estiver"); break;
         }
         placar(4, 7);
         ft = 0;
