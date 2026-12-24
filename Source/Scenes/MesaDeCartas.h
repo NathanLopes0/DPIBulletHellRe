@@ -28,6 +28,7 @@ class DrawCaixaComponent;
 class DrawCartaoComponent;
 class DrawFaiscasComponent;
 class DrawLinhasComponent;
+class DrawSimboloDaTrocaComponent;
 class DrawTextComponent;
 class DrawVersoDaCartaComponent;
 class Font;
@@ -38,9 +39,10 @@ class Scene;
 /// linha do que ele ja sabe e o anuncio do que acabou de aprender. As cartas chegam de costas e viram; a
 /// do cursor sobe e ganha a mira na cor da classe, e as outras recuam; a escolhida voa para o caderno do
 /// aluno, no alto da mesa, e as outras se desfazem (Destaque.h). Nada disso segura o botao: confirmar
-/// vale desde o primeiro quadro, e de novo pula o anuncio. O Botao 2 troca a carta do cursor por outra da
-/// mesma materia, enquanto o aluno tem troca (Semestre::kTrocas). Cada efeito e da carta, e nao do lugar dela
-/// na tela.
+/// vale desde o primeiro quadro, e de novo pula o anuncio. Embaixo de cada carta ha o botao da troca, um
+/// quadradinho com duas setas em roda: o manche para baixo leva o cursor ate ele, e o Botao 1 ali troca a
+/// carta por outra da mesma materia, enquanto o aluno tem troca (Semestre::kTrocas). Cada efeito e da carta, e
+/// nao do lugar dela na tela.
 /// Sozinho, a mesa e a tela inteira, com as cartas lado a lado. Em dupla cada um tem metade da tela, e
 /// so a carta do cursor fica inteira (Destaque::Fila); quem termina primeiro espera o outro.
 class MesaDeCartas {
@@ -67,8 +69,10 @@ public:
 
     /// O aluno nao tem o que escolher nesta materia.
     [[nodiscard]] bool Vazia() const { return mCartas.empty(); }
-    /// O aluno ainda pode trocar a carta do cursor por outra da materia (Botao 2).
+    /// O aluno ainda pode trocar a carta do cursor por outra da materia.
     [[nodiscard]] bool PodeTrocar() const { return mPodeTrocar && mEscolhida < 0; }
+    /// O cursor esta no botao da troca, embaixo da carta, e nao nela.
+    [[nodiscard]] bool NoBotaoDaTroca() const { return mNaTroca && PodeTrocar(); }
     /// Escolheu, e o anuncio acabou; ou nao tinha o que escolher.
     [[nodiscard]] bool Terminou() const;
 
@@ -118,6 +122,13 @@ private:
         std::array<std::string, Aprendizados::kRotulos> rotulosEscritos{};
     };
 
+    /// O botao da troca embaixo de uma carta. E do lugar dela na mesa: fica quando a carta sai.
+    struct BotaoDaTroca {
+        DrawCartaoComponent* caixa = nullptr;
+        DrawSimboloDaTrocaComponent* simbolo = nullptr;
+        float foco = 0.0f;
+    };
+
     /// O caderno do aluno, com o que ele ja escolheu.
     [[nodiscard]] const Aprendizados::Caderno* Caderno() const;
 
@@ -135,6 +146,9 @@ private:
     /// carta): os dois inteiros, com a letra menor so quando nao couberem.
     void CriarDescricao(std::size_t indice, const Vector2& topo, float pe);
     void CriarEspera();
+    void CriarBotaoDaTroca();
+    /// O botao da carta 'indice': embaixo dela, aceso com o cursor nele e apagado sem troca para fazer.
+    void AnimarBotaoDaTroca(std::size_t indice, float x, float deltaTime);
     /// A ordem de desenho 'dela' (kDaCarta...) da carta 'indice': cada uma tem uma faixa so sua, para a
     /// folha dela nao levar pedaco de outra.
     [[nodiscard]] int OrdemDaCarta(const std::size_t indice, const int dela) const {
@@ -152,6 +166,8 @@ private:
     void Aprender();
     /// A carta do cursor sai da mesa, e outra da materia chega no lugar dela, de costas, como na abertura.
     void Trocar();
+    /// A carta que entrou na troca ainda esta de costas: o aluno nao a viu, e confirmar nao vale.
+    [[nodiscard]] bool Virando() const;
     [[nodiscard]] std::vector<Aprendizados::Id> NaMesa() const;
     /// A simulacao com piloto escolhe sozinha.
     void EscolherPeloPiloto();
@@ -171,7 +187,10 @@ private:
     std::shared_ptr<DrawFolhaComponent::Textura> mTexturaDasFolhas;
 
     std::vector<CartaNaTela> mCartas;
+    std::vector<BotaoDaTroca> mBotoes;
     int mCursor = 0;
+    /// O cursor desceu para o botao da troca da carta mCursor.
+    bool mNaTroca = false;
     /// O que o aluno ja sabe: e onde a carta escolhida pousa.
     DrawTextComponent* mCaderno = nullptr;
     DrawTextComponent* mConexoes = nullptr;
@@ -193,7 +212,8 @@ private:
     Borda mBordaEsquerda{true};
     Borda mBordaDireita{true};
     Borda mBordaConfirmar{true};
-    Borda mBordaTrocar{true};
+    Borda mBordaCima{true};
+    Borda mBordaBaixo{true};
 
     static constexpr int kOrdemDoTexto = 110;
     static constexpr int kOrdemDoVeuDaTela = 180;

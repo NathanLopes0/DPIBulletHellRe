@@ -20,6 +20,7 @@
 #include "../Components/DrawComponents/DrawFaiscasComponent.h"
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawSimboloDaClasseComponent.h"
+#include "../Components/DrawComponents/DrawSimboloDaTrocaComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/SimboloDaClasse.h"
 #include "../Curso/Aprendizados/Combos.h"
@@ -85,9 +86,17 @@ namespace {
         float cartas;
         Linha estado;
     };
-    constexpr Medidas kTelaInteira{{102.0f, 18, 1100, 1}, {126.0f, 16, 1100, 1}, 418.0f, {712.0f, 18, 1240, 1}};
-    constexpr Medidas kMetade{{100.0f, 16, 570, 2}, {132.0f, 14, 570, 1}, 424.0f, {710.0f, 16, 570, 2}};
+    constexpr Medidas kTelaInteira{{88.0f, 18, 1100, 1}, {110.0f, 16, 1100, 1}, 402.0f, {742.0f, 18, 1240, 1}};
+    constexpr Medidas kMetade{{80.0f, 16, 570, 2}, {110.0f, 14, 570, 1}, 402.0f, {740.0f, 16, 570, 2}};
     const Medidas& MedidasDa(const MesaDeCartas::Lugar& lugar) { return lugar.metade ? kMetade : kTelaInteira; }
+
+    // ---- O botao da troca ----
+
+    constexpr int kLadoDoBotao = 44;
+    /// Do pe da carta ao meio do botao (px).
+    constexpr float kBotaoAbaixo = 32.0f;
+    /// O botao sem troca para fazer.
+    const SDL_Color kApagado{84, 92, 116, 150};
 
     // ---- A carta ----
 
@@ -191,6 +200,7 @@ MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t 
     mEstado = Texto(" ", Vector2(mMeio, medidas.estado.y), medidas.estado.letra, medidas.estado.largura, kCinza,
                     medidas.estado.linhas, kOrdemDasFaiscas);
     if (mLugar.metade) CriarEspera();
+    CriarBotaoDaTroca();
 
     mPodeTrocar = !mCartas.empty() && mGame->CartaDaTrocaDoSemestre(NaMesa(), mQuem).has_value();
     AtualizarEstado();
@@ -380,6 +390,38 @@ void MesaDeCartas::CriarEspera() {
     for (DrawTextComponent* t : mEspera) t->SetIsVisible(false);
 }
 
+void MesaDeCartas::CriarBotaoDaTroca() {
+    for (const CartaNaTela& carta : mCartas) {
+        auto ator = std::make_unique<Actor>(&mCena);
+        ator->SetPosition(carta.centro + Vector2(0.0f, kAltura / 2.0f + kBotaoAbaixo));
+        BotaoDaTroca botao;
+        botao.caixa = ator->AddComponent<DrawCartaoComponent>(kLadoDoBotao, kLadoDoBotao, kCarta,
+                                                              DrawCartaoComponent::Cores{kDourado, kFundoEmFoco}, kOrdemDasFaiscas);
+        botao.caixa->SetCantoneiras(false);
+        botao.simbolo = ator->AddComponent<DrawSimboloDaTrocaComponent>(kOrdemDasFaiscas + 1);
+        mCena.AddActor(std::move(ator));
+        mBotoes.push_back(botao);
+    }
+}
+
+void MesaDeCartas::AnimarBotaoDaTroca(const std::size_t indice, const float x, const float deltaTime) {
+    BotaoDaTroca& botao = mBotoes[indice];
+    const bool daCartaDoCursor = static_cast<int>(indice) == mCursor;
+    botao.foco = Destaque::Andar(botao.foco, daCartaDoCursor && NoBotaoDaTroca(), deltaTime);
+    // Ele chega com a carta dele, e sai quando o aluno escolhe. Na meia tela, so o da carta inteira.
+    const bool visivel = mEscolhida < 0 && Destaque::AndamentoDaVirada(mTempo, static_cast<int>(indice)) >= 1.0f &&
+                         (daCartaDoCursor || !mLugar.metade);
+    botao.caixa->SetIsVisible(visivel);
+    botao.simbolo->SetIsVisible(visivel);
+    if (!visivel) return;
+
+    botao.caixa->GetOwner()->SetPosition(Vector2(x, mCartas[indice].centro.y + kAltura / 2.0f + kBotaoAbaixo));
+    const DrawCartaoComponent::Cores parado = mPodeTrocar ? kCarta : DrawCartaoComponent::Cores{kApagado, kCarta.fundo};
+    botao.caixa->SetCores(parado, DrawCartaoComponent::Cores{kDourado, kFundoEmFoco});
+    botao.caixa->SetFoco(botao.foco, Destaque::Pulso(mTempo));
+    botao.simbolo->SetCor(!mPodeTrocar ? kApagado : botao.foco > 0.0f ? kDourado : kBranco);
+}
+
 std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     const Aprendizados::Caderno* caderno = Caderno();
     if (!caderno) return "";
@@ -521,7 +563,10 @@ void MesaDeCartas::Animar(const float deltaTime) {
     }
     const std::vector<Destaque::NaFila> fila =
         mLugar.metade ? Destaque::Fila(focos, kLargura) : std::vector<Destaque::NaFila>(mCartas.size());
-    for (std::size_t i = 0; i < mCartas.size(); ++i) AnimarCarta(i, fila[i]);
+    for (std::size_t i = 0; i < mCartas.size(); ++i) {
+        AnimarCarta(i, fila[i]);
+        AnimarBotaoDaTroca(i, mCartas[i].centro.x + fila[i].x, deltaTime);
+    }
 
     // Atras de quem fechou um combo a tela escurece, e volta a clarear antes do voo para o caderno.
     if (mGrande) {
@@ -591,7 +636,8 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     }
 
     // O veu de quem nao esta com o cursor; na escolhida, o clarao da escolha.
-    carta.caixa->SetFoco(carta.foco, Destaque::Pulso(mTempo));
+    // Com o cursor no botao da troca, a mira e dele.
+    carta.caixa->SetFoco(NoBotaoDaTroca() ? 0.0f : carta.foco, Destaque::Pulso(mTempo));
     const float clarao = escolhida ? 1.0f - Destaque::Suave(mAnunciando / kDuracaoDoClarao) : 0.0f;
     const SDL_Color veu = clarao > 0.0f ? SDL_Color{255, 255, 255, static_cast<Uint8>(kForcaDoClarao * clarao)}
                                         : SDL_Color{0, 0, 0, static_cast<Uint8>(kForcaDoVeu * (1.0f - foco))};
@@ -630,6 +676,14 @@ void MesaDeCartas::AtualizarEstado() {
     if (mCartas.empty()) return;
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
     if (mEscolhida >= 0) return;
+    if (NoBotaoDaTroca()) {
+        const Semestre::Andamento* a = mGame->SemestreEmCurso();
+        const int trocas = a ? a->Trocas(mQuem) : 0;
+        mEstado->SetText("Trocar esta carta por outra da mesma matéria. " +
+                         (trocas == 1 ? std::string("Resta 1 troca.") : "Restam " + std::to_string(trocas) + " trocas."));
+        mEstado->SetColor(ParaVector3(kDourado));
+        return;
+    }
     // A carta no cursor que fecha conexao ou combo, ou libera o Ponto Extra, explica o que vem, antes da
     // confirmacao.
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
@@ -654,7 +708,8 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
     // O Enter do teclado e do jogador 1, como nas outras telas.
     if (mQuem == 0) confirmar = confirmar || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     const bool confirmou = mBordaConfirmar.Bateu(confirmar);
-    const bool trocou = mBordaTrocar.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Dois));
+    const bool subiu = mBordaCima.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Cima));
+    const bool desceu = mBordaBaixo.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Baixo));
     if (mEscolhida >= 0) {
         // Quem ja viu o anuncio segue na hora.
         if (confirmou) mAnunciando = std::max(mAnunciando, DuracaoDoAnuncio());
@@ -671,8 +726,21 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
         SonsDeMenu::Mudar(mGame);
         AtualizarEstado();
     }
-    if (confirmou) Aprender();
-    else if (trocou) Trocar();
+    // Para baixo, o botao da troca da carta; para cima, ela de novo.
+    if ((desceu && !mNaTroca && PodeTrocar()) || (subiu && mNaTroca)) {
+        mNaTroca = !mNaTroca;
+        SonsDeMenu::Mudar(mGame);
+        AtualizarEstado();
+    }
+    if (!confirmou || Virando()) return;
+    if (NoBotaoDaTroca()) Trocar();
+    else Aprender();
+}
+
+bool MesaDeCartas::Virando() const {
+    if (mCartas.empty()) return false;
+    const float chegou = mCartas[static_cast<std::size_t>(mCursor)].chegou;
+    return chegou > 0.0f && Destaque::AndamentoDaVirada(mTempo - chegou, 0) < 1.0f;
 }
 
 std::vector<Aprendizados::Id> MesaDeCartas::NaMesa() const {
@@ -703,6 +771,8 @@ void MesaDeCartas::Trocar() {
     mCartas[indice] = std::move(carta);
     CriarCarta(indice);
     mPodeTrocar = mGame->CartaDaTrocaDoSemestre(NaMesa(), mQuem).has_value();
+    // Sem outra troca, o cursor volta para a carta.
+    mNaTroca = mNaTroca && mPodeTrocar;
     if (auto* audio = mGame->GetAudio()) audio->PlaySound("powerup.wav", false);
     AtualizarEstado();
 }
