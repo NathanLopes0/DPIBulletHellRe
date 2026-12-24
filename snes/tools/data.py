@@ -6,12 +6,14 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from font import encode, CODE
 import curso
+import chefes
 
 OUT = sys.argv[1]
+chefes_id = {c[0]: i for i, c in enumerate(chefes.CHEFES)}
 
 # ---- tabelas
 with open(os.path.join(OUT, 'tables.s'), 'w') as f:
-    f.write('; gerado por tools/data.py\n.export costab, atantab, _costab, _curvatab\n.segment "RODATA"\n')
+    f.write('; gerado por tools/data.py\n.export costab, atantab, _costab, _curvatab\n.segment "CONSTC"\n')
     cos = [max(-127, min(127, round(127 * math.cos(2 * math.pi * i / 256)))) for i in range(256)]
     f.write('_costab:\ncostab:\n')
     for i in range(0, 256, 16):
@@ -27,6 +29,8 @@ S = {
     'S_SUBTITULO': 'VERSÃO SUPER NINTENDO',
     'S_SOLO': 'MODO SOLO',
     'S_DUPLA': 'MODO DUPLA',
+    'S_TUTORIAL': 'TUTORIAL',
+    'S_PERSONAGEM': 'PERSONAGEM',
     'S_COMO': 'COMO JOGAR',
     'S_MATERIA': 'INF 321 · PROGRAMAÇÃO WEB',
     'S_PROF': 'PROF. LUCAS',
@@ -79,31 +83,31 @@ S = {
     'S_OPTATIVAS': 'OPTATIVAS',
     'S_APROVADAS': 'Aprovadas:',
     'S_DE': 'de',
-    'S_EM_BREVE': 'Em breve na versão SNES',
-    'S_GRADE_DICA': 'B joga · Y volta',
-    'S_MAIS': 'OPTATIVAS ▶',
+    'S_GRADE_DICA': 'L/R nível · X boletim',
+    'S_NORMAL': 'NORMAL',
+    'S_DIFICIL': 'DIFÍCIL',
+    'S_ABRE': 'Trancada:',
+    'S_SECRETA': 'MATÉRIA SECRETA DESBLOQUEADA!',
+    'S_ABRIU': 'ABRIU:',
+    'S_ATALHO': 'CÓDIGO SECRETO!',
+    'S_BOLETIM': 'BOLETIM',
+    'S_CR': 'CR',
+    'S_MENCOES': 'Menções',
+    'S_BOL_DICA': 'cima e baixo · Y volta',
+    'S_MENCAO_NOVA': 'MENÇÃO NOVA:',
+    'S_EXTRA_TCC': 'X       PODER (TCC)',
+    'S_ORIENTADOR': 'QUEM VAI ORIENTAR?',
+    'S_ORI_DICA': 'B escolhe · na prova, X usa',
+    'S_JOGADOR1': 'JOGADOR 1',
+    'S_JOGADOR2': 'JOGADOR 2',
+    'S_P_DICA1': 'direcional escolhe',
+    'S_P_DICA2': 'L/R troca o jogador · B volta',
+    'S_TUT_FIM': 'BOA PROVA!',
     'S_VOLTA_OBRIG': '◀ OBRIGATÓRIAS',
     'S_PROF_': 'Prof.',
     'S_MELHOR_SOLO': 'Solo',
     'S_MELHOR_DUPLA': 'Dupla',
     'S_SEM_NOTA': '--',
-    # o Lucas
-    'S_L1': 'CSS', 'S_L1B': 'as regras mudam a forma',
-    'S_L2': 'JAVASCRIPT', 'S_L2B': 'as regras mudam o comportamento',
-    'S_L3': 'ELIXIR', 'S_L3B': 'é perigoso ir sozinho!',
-    'S_L4': 'PHOENIX', 'S_L4B': 'a fênix renasce',
-    'S_CHAVE': 'Você pegou a chave pequena!',
-    'S_ELIXIR': 'Você bebeu o Elixir!',
-    'S_BEBEU': 'O professor bebeu o Elixir!',
-    'S_FENIX_CAIU': 'A fênix virou cinzas!',
-    'S_CINZAS': 'As cinzas se apagaram!',
-    'S_RENASCE': 'A fênix renasceu!',
-    'S_BROADCAST': 'PubSub.broadcast',
-    # o Andre
-    'S_A1': 'CONDICIONAIS', 'S_A1B': 'if / else',
-    'S_A2': 'LAÇOS', 'S_A2B': 'for / while',
-    'S_A3': 'FUNÇÕES', 'S_A3B': 'chamada e retorno',
-    'S_A4': 'MARATONA', 'S_A4B': 'a prova no BOCA',
 }
 S['S_CJ_D'] = 'DIRECIONAL  MOVER'
 S['S_CJ_B'] = 'B           LANÇAR DÚVIDAS'
@@ -124,7 +128,9 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
         h.write(f'#define {name} {CODE[ch]}\n')
     lay = curso.layout()
     n = len(curso.MATERIAS)
-    h.write(f'#define NMATERIAS {n}\n')
+    h.write(f'#define NMATERIAS {n}\n#define NA_GRADE {curso.NA_GRADE}\n#define MAT_TUTORIAL {curso.NA_GRADE}\n'
+            '#define MAT_SECRETA 16\n#define MAT_213 1\n#define MAT_TCC 12\n')
+    assert curso.MATERIAS[16][0] == 'INF216' and curso.MATERIAS[1][0] == 'INF213' and curso.MATERIAS[12][0] == 'TCC'
     h.write('extern const char* const mat_rotulo[]; extern const char* const mat_nome[];\n')
     h.write('extern const char* const mat_prof[]; extern const char* const mat_abre[];\n')
     h.write('extern const char* const mat_codigo[];\n')
@@ -140,6 +146,66 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
     f.write('const unsigned char mat_pagina[] = {' + ', '.join(str(l[1]) for l in lay) + '};\n')
     f.write('const unsigned char mat_k[] = {' + ', '.join(str(l[2]) for l in lay) + '};\n')
     f.write('const unsigned char mat_r[] = {' + ', '.join(str(l[3]) for l in lay) + '};\n')
-    f.write('const unsigned char mat_chefe[] = {' + ', '.join(str(curso.CHEFES.get(m[5], 255)) for m in curso.MATERIAS) + '};\n')
+    f.write('const unsigned char mat_chefe[] = {' + ', '.join(str(chefes_id.get(m[5], 255)) for m in curso.MATERIAS) + '};\n')
+    # as regras de desbloqueio e as mencoes
+    reg = curso.regras(sys.argv[2])
+    h.write('extern const unsigned char reg_tipo[], reg_a[], reg_b[], reg_mencao[][4], reg_quantas[][4];\n'
+            'extern const char* const menc_letra[]; extern const char* const menc_nome[];\n#define NMENCOES 11\n')
+    for i, m in enumerate(curso.MENCOES):
+        h.write(f'#define ME_{m[1].upper()} {1 << i}\n')
+        for tag, t in (('X', m[0]), ('Y', m[2])):
+            f.write(f'static const char E{tag}{i}[] = {{{", ".join(str(x) for x in encode(t))}, 0}}; /* {t} */\n')
+    f.write('const char* const menc_letra[] = {' + ', '.join(f'EX{i}' for i in range(11)) + '};\n')
+    f.write('const char* const menc_nome[] = {' + ', '.join(f'EY{i}' for i in range(11)) + '};\n')
+    for nome, k in (('reg_tipo', 0), ('reg_a', 1), ('reg_b', 2)):
+        f.write(f'const unsigned char {nome}[] = {{' + ', '.join(str(r[k]) for r in reg) + '};\n')
+    for nome, k in (('reg_mencao', 0), ('reg_quantas', 1)):
+        f.write(f'const unsigned char {nome}[][4] = {{' + ', '.join('{' + ', '.join(str(q[k]) for q in r[3]) + '}' for r in reg) + '};\n')
+    # a personagem: os cabelos e as cores de personagens.json, em tres tons (claro, sombra, contorno)
+    import json
+    import re
+    txt = open(os.path.join(sys.argv[2], 'personagens.json'), encoding='utf-8').read()
+    pers = json.loads(re.sub(r'^\s*//.*$', '', txt, flags=re.M))
+    cats = {c['id']: c for c in pers['categorias']}
+    def tom(rgb, v):
+        c = [int(rgb[i:i + 2], 16) * v // 255 for i in (0, 2, 4)]
+        r, g, b = [min(31, (x + 4) >> 3) for x in c]
+        return r | (g << 5) | (b << 10)
+    h.write('extern const char* const pc_nome[]; extern const unsigned int pc_cor[][3];\n')
+    nomes, cores = [], []
+    for cat in ('pele', 'cabelo', 'camisa', 'calca', 'sapato'):
+        cs = cats[cat]['cores']
+        h.write(f'#define PC_{cat.upper()} {len(nomes)}\n#define N_{cat.upper()} {len(cs)}\n')
+        h.write(f'#define PADRAO_{cat.upper()} {[c["id"] for c in cs].index(cats[cat]["padrao"]["cor"])}\n')
+        for c in cs:
+            f.write(f'static const char PN{len(nomes)}[] = {{{", ".join(str(x) for x in encode(c["nome"]))}, 0}}; /* {c["nome"]} */\n')
+            nomes.append(f'PN{len(nomes)}')
+            cores.append('{' + ', '.join(str(tom(c['rgb'], v)) for v in (255, 185, 105)) + '}')
+    f.write('const char* const pc_nome[] = {' + ', '.join(nomes) + '};\n')
+    f.write('const unsigned int pc_cor[][3] = {' + ', '.join(cores) + '};\n')
+    cab = cats['cabelo']['pecas']
+    h.write(f'#define N_CORTES {len(cab)}\n#define PADRAO_CORTE {[c["id"] for c in cab].index("curto")}\n'
+            f'#define CORTE_LONGO {[c["id"] for c in cab].index("longo")}\nextern const char* const corte_nome[];\n')
+    for i, c in enumerate(cab):
+        f.write(f'static const char CN{i}[] = {{{", ".join(str(x) for x in encode(c["nome"]))}, 0}}; /* {c["nome"]} */\n')
+    f.write('const char* const corte_nome[] = {' + ', '.join(f'CN{i}' for i in range(len(cab))) + '};\n')
+
+    # os nomes das fases: oito por chefe, na ordem de boss_id
+    h.write('extern const char* const fase_nome[]; extern const char* const fase_sub[];\n')
+    nomes, subs = [], []
+    for i, c in enumerate(chefes.CHEFES):
+        for j in range(8):
+            if j < len(c[4]):
+                for tag, txt in (('F', c[4][j][0]), ('G', c[4][j][1])):
+                    b = encode(txt)
+                    assert len(b) <= (16 if tag == 'F' else 31), txt
+                    f.write(f'static const char {tag}{i}_{j}[] = {{{", ".join(str(x) for x in b)}, 0}}; /* {txt} */\n')
+                nomes.append(f'F{i}_{j}')
+                subs.append(f'G{i}_{j}')
+            else:
+                nomes.append('0')
+                subs.append('0')
+    f.write('const char* const fase_nome[] = {' + ', '.join(nomes) + '};\n')
+    f.write('const char* const fase_sub[] = {' + ', '.join(subs) + '};\n')
     h.write('#endif\n')
 print('ok')

@@ -490,3 +490,22 @@ TEST_CASE("Semestre: a tela do fim diz como ele acabou") {
     CHECK(QuadroDoSemestre::Subtitulo(cedo, c) == "Trancado antes da primeira prova.");
     CHECK(QuadroDoSemestre::EstadoDa(cedo, 0) == QuadroDoSemestre::Estado::Fora);
 }
+
+TEST_CASE("Semestre: so no gabinete o tempo da escolha acaba, e a contagem o acompanha") {
+    using namespace QuadroDoSemestre;
+    CHECK_FALSE(EscolheSozinha(true, 0.0f));
+    CHECK_FALSE(EscolheSozinha(true, kTempoDaEscolha - 0.1f));
+    CHECK(EscolheSozinha(true, kTempoDaEscolha));
+    CHECK_FALSE(EscolheSozinha(false, 10.0f * kTempoDaEscolha));   // no computador, nunca
+
+    CHECK(TempoDaEscolha(0.0f) == "Tempo: 1:30");
+    CHECK(TempoDaEscolha(kTempoDaEscolha - 60.0f) == "Tempo: 1:00");
+    CHECK(TempoDaEscolha(kTempoDaEscolha - 8.5f) == "Tempo: 0:09");
+    // O zero so com o tempo acabado, e nunca abaixo dele.
+    CHECK(TempoDaEscolha(kTempoDaEscolha - 0.1f) == "Tempo: 0:01");
+    CHECK(TempoDaEscolha(kTempoDaEscolha) == "Tempo: 0:00");
+    CHECK(TempoDaEscolha(kTempoDaEscolha + 5.0f) == "Tempo: 0:00");
+
+    CHECK_FALSE(TempoAcabando(0.0f));
+    CHECK(TempoAcabando(kTempoDaEscolha - 1.0f));
+}

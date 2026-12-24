@@ -5,6 +5,7 @@
 #include "QuadroDoSemestre.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "../Aluno/Boletim.h"
 #include "../Curso/Aprendizados/Combos.h"
@@ -276,6 +277,19 @@ std::string Trocas(const int quantas, const int daMonitoria) {
     if (daMonitoria >= quantas) linha += ", da Monitoria";
     else if (daMonitoria > 0) linha += ", " + std::to_string(daMonitoria) + " delas da Monitoria";
     return linha + ".";
+}
+
+bool EscolheSozinha(const bool arcade, const float segundosNaTela) {
+    return arcade && segundosNaTela >= kTempoDaEscolha;
+}
+
+bool TempoAcabando(const float segundosNaTela) { return kTempoDaEscolha - segundosNaTela <= kTempoAcabando; }
+
+std::string TempoDaEscolha(const float segundosNaTela) {
+    // Para cima: o zero so aparece quando o tempo acabou mesmo.
+    const int faltam = static_cast<int>(std::ceil(std::max(0.0f, kTempoDaEscolha - segundosNaTela)));
+    const int segundos = faltam % 60;
+    return "Tempo: " + std::to_string(faltam / 60) + (segundos < 10 ? ":0" : ":") + std::to_string(segundos);
 }
 
 }

@@ -41,34 +41,14 @@ typedef int s16;
 #define EV_DESTR 3
 #define EV_T2HIT 5
 
-/* assets (assets.s) */
-#define AS_CORREDOR 0
-#define AS_CORREDOR_MAP 1
-#define AS_LOGO 2
-#define AS_LOGO_MAP 3
-#define AS_FONT 4
-#define AS_OBJ_LUCAS 5
-#define AS_OBJ_ANDRE 6
-#define AS_OBJ_GRADE 7
-#define AS_CG_TITLE 8
-#define AS_CG_LUCAS 9
-#define AS_CG_ANDRE 10
-#define AS_CG_GRADE 11
-#define AS_ED_LUCAS 12
-#define AS_ED_LUCAS_MAP 13
-#define AS_ED_ANDRE 14
-#define AS_ED_ANDRE_MAP 15
-#define AS_DIV 16
-#define AS_VETOR 17
-#define AS_VETOR_MAP 18
-#define AS_GRADE_LIN 19
-#define AS_GRADE_LIN_MAP 20
+#include "assets.h"
+#include "chefes.h"
 
 extern volatile u16 frame_count, joy1, joy2, nmi_ready, bright;
 extern u16 bg1_vofs, bg1_hofs, bg2_vofs, bg2_hofs, flash_r, flash_g, flash_b;
 extern u16 bg3_map[32 * 28];
 extern u8 bg3_dirty[32];
-extern u16 arg0, arg1, arg2;
+extern u16 arg0, arg1, arg2, arg3;
 
 extern s16 bx[MAXB], by[MAXB], bvx[MAXB], bvy[MAXB];
 extern u16 bk[MAXB], bf[MAXB], bt[MAXB];
@@ -91,7 +71,7 @@ extern u16 aim_ret;
 extern s16 ox, oy;
 extern u16 ot, osz;
 extern u16 sfx_id, sfx_ch;
-extern u8 save_buf[80];
+extern u8 save_buf[256];
 extern u16 t2_on;
 extern s16 t2x, t2y;
 extern u16 t2hw, t2hh;
@@ -107,6 +87,7 @@ extern const u8 curvatab[51];
 
 void wait_frame(void);
 void vram_load(void);
+void vram_part(void);
 void cgram_load(void);
 void vram_fill(void);
 void bg3_upload(void);
@@ -114,24 +95,22 @@ void oam_begin(void);
 void oam_put(void);
 void oam_finish(void);
 void spawn(void);
+extern u16 spawn_base, spawn_prox;   /* o spawn so usa lugares de 'spawn_base' (em bytes: 2 * lugar) em diante */
+void bg3_guarda(void);               /* guarda as linhas 11 a 15 do texto (a pausa escreve nelas) */
+void bg3_devolve(void);
 void aim_angle(void);
 void engine_update(void);
 void sfx(void);
 void sram_read(void);
 void sram_write(void);
 
-/* as entradas dos chefes, em outros bancos (far.s) */
-void far_lucas_begin(void);
-void far_lucas_phase(void);
-void far_lucas_update(void);
-void far_lucas_draw(void);
-void far_lucas_event(void);
-void far_lucas_end(void);
-void far_andre_begin(void);
-void far_andre_phase(void);
-void far_andre_update(void);
-void far_andre_draw(void);
-void far_andre_event(void);
-void far_andre_end(void);
+/* a fila de escritas no mapa do BG2 */
+#define QBG2 48
+extern u16 bg2q_a[QBG2], bg2q_v[QBG2], bg2q_n[QBG2];
+extern volatile u16 bg2q_ini, bg2q_fim;
+
+/* entra no banco do chefe da vez (far.s): entrada = EN_*, de chefes.h */
+extern u8 boss_bank;
+void __fastcall__ chefe_call(u8 entrada);
 
 #endif

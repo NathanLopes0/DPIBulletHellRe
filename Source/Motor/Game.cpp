@@ -404,11 +404,13 @@ namespace {
         }
     }
 
-    Scene::SceneType ParaOndeAOciosidadeLeva(const Scene::SceneType atual, const bool pausada) {
+    Scene::SceneType ParaOndeAOciosidadeLeva(const Scene::SceneType atual, const bool pausada, const bool arcade) {
         switch (atual) {
             // A luta em andamento nao e interrompida; a pausada que ninguem retomou, sim.
             case Scene::SceneType::Battle:   return pausada ? Scene::SceneType::MainMenu : Scene::SceneType::None;
             case Scene::SceneType::Atracao:  return Scene::SceneType::None;
+            // No gabinete a escolha da carta tem o tempo dela, e segue sozinha para a tela do semestre.
+            case Scene::SceneType::Aprendizado: return arcade ? Scene::SceneType::None : Scene::SceneType::MainMenu;
             case Scene::SceneType::MainMenu: return Scene::SceneType::Atracao;
             default:                         return Scene::SceneType::MainMenu;
         }
@@ -427,7 +429,7 @@ void Game::AtualizarGabinete(const float deltaTime)
 
     if (!mOciosidade.Ligada() || !mScene) return;
 
-    const Scene::SceneType destino = ParaOndeAOciosidadeLeva(GetCurrSceneType(), mScene->Pausada());
+    const Scene::SceneType destino = ParaOndeAOciosidadeLeva(GetCurrSceneType(), mScene->Pausada(), mGabinete.arcade);
 
     // Um pedido de troca ja feito pela cena nao pode ser atropelado por este.
     if (destino == Scene::SceneType::None || mPendingSceneChange) {

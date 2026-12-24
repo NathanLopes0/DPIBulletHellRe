@@ -38,9 +38,18 @@ class Game:
 
     def bullets(self):
         f = self.arr('_bf', 72, 'H')
-        m = (f & 1) == 1
+        m = (f & 0x41) == 1             # vivos, menos os inofensivos
         return (self.arr('_bx', 72)[m] / 16.0, self.arr('_by', 72)[m] / 16.0,
                 self.arr('_bvx', 72)[m] / 16.0, self.arr('_bvy', 72)[m] / 16.0)
+
+    def faixas(self):
+        """As faixas de perigo (prof.h) que ja machucam ou vao machucar em ate 60 quadros, em pixels."""
+        out = []
+        for i in range(10):
+            if self.u8('_fa_on', i) and self.u8('_fa_av', i) < 60:
+                x, y = self.u8('_fa_x', i) * 8, self.u8('_fa_y', i) * 8
+                out.append((x, y, x + self.u8('_fa_w', i) * 8, y + self.u8('_fa_h', i) * 8))
+        return out
 
 MOVES = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
 
@@ -48,6 +57,7 @@ def choose(g, p, boss_x, skill=1.0):
     """Melhor movimento para o jogador p: (botoes, perigo)."""
     x, y = g.s16('_px', p) / 16.0, g.s16('_py', p) / 16.0
     bx, by, vx, vy = g.bullets()
+    faixas = g.faixas()
     best, bestscore, danger_now = None, None, 0.0
     T = np.arange(1, 13)[:, None]
     if len(bx):
@@ -67,6 +77,12 @@ def choose(g, p, boss_x, skill=1.0):
                 near = np.maximum(0, 12 - np.maximum(ddx, ddy))
                 w = 1.0 / T
                 score -= (hit * 1000 * w).sum() + (near * w).sum() * 2
+            for x0, y0, x1, y1 in faixas:
+                fx1, fy1 = cx[-1, 0], cy[-1, 0]
+                if x0 - 3 < fx1 < x1 + 3 and y0 - 3 < fy1 < y1 + 3:
+                    # dentro: vale o caminho mais curto para fora
+                    score -= 400 + 20 * min(fx1 - x0 if x0 > 10 else 999, x1 - fx1 if x1 < 246 else 999,
+                                            fy1 - y0 if y0 > 42 else 999, y1 - fy1 if y1 < 210 else 999)
             # quer ficar embaixo do professor e perto do fundo
             score -= abs(cx[-1, 0] - boss_x) * 0.4 * skill
             score -= abs(cy[-1, 0] - 175) * 0.15

@@ -49,6 +49,7 @@
 MAXB     = 72          ; projeteis do professor
 MAXS     = 12          ; Duvidas dos alunos
 MAXEV    = 16          ; eventos por quadro para o C
+QBG2     = 48          ; pedidos na fila do BG2
 DATABANK = $83         ; o banco das constantes do C (RODATA) - fica sempre no DB
 
 F_ALIVE   = $0001
@@ -93,8 +94,11 @@ SHOT_HYB  = 160
 .export _aim_x0, _aim_y0, _aim_x1, _aim_y1, _aim_ret
 .export _ox, _oy, _ot, _osz, _sfx_id, _sfx_ch, _save_buf, _bullet_count
 .export _t2_on, _t2x, _t2y, _t2hw, _t2hh, _bg2_patch, _bg2_dirty, _cg_buf, _cg_index, _cg_len, _cg_dirty
+.export _bg2q_a, _bg2q_v, _bg2q_n, _bg2q_ini, _bg2q_fim
 
+.export _linha
 _frame_count: .res 2
+_linha:       .res 2
 _lag_frames:  .res 2
 _joy1:        .res 2
 _joy2:        .res 2
@@ -168,7 +172,7 @@ _osz: .res 2
 _sfx_id: .res 2
 _sfx_ch: .res 2
 sfx_cnt: .res 2
-_save_buf: .res 80
+_save_buf: .res 256
 _t2_on: .res 2            ; o segundo alvo das Duvidas (12.4 e meias larguras)
 _t2x:   .res 2
 _t2y:   .res 2
@@ -180,6 +184,11 @@ _cg_buf:   .res 32        ; cores para a CGRAM no proximo vblank
 _cg_index: .res 2
 _cg_len:   .res 2
 _cg_dirty: .res 2
+_bg2q_a: .res QBG2*2      ; a fila do BG2: endereco (bit 15 = na vertical), valor, quantos
+_bg2q_v: .res QBG2*2
+_bg2q_n: .res QBG2*2
+_bg2q_ini: .res 2         ; o proximo a gravar e o primeiro livre (indices * 2)
+_bg2q_fim: .res 2
 hb:     .res 2
 dhx:    .res 2
 dhy:    .res 2
@@ -192,6 +201,15 @@ tmp1:   .res 2
 tmp2:   .res 2
 rot:    .res 2
 wr16:   .res 2
+lento:  .res 2
+.export _spawn_prox, _spawn_base
+_spawn_prox: .res 2         ; onde o spawn parou de procurar
+_spawn_base: .res 2         ; os primeiros lugares, que um chefe escreve direto e o spawn nao toca
+pn:     .res 2
+gx0:    .res 2            ; o retangulo do golpe
+gx1:    .res 2
+gy0:    .res 2
+gy1:    .res 2
 
 ; ---------------------------------------------------------------- partida
 .segment "STARTUP"
@@ -551,6 +569,53 @@ nmi_fast:
         lda #$01
         sta $420B
 @nocg:
+        ; a fila do BG2 (os chefes): ate 12 pedidos ou 128 palavras por quadro
+        ldx _bg2q_ini
+        cpx _bg2q_fim
+        beq @qfim
+        stz tmp1                ; pedidos
+        stz tmp2                ; palavras (so o byte de baixo)
+@q:     A16
+        lda _bg2q_a,x
+        bmi @qv
+        sta $2116
+        A8
+        lda #$80
+        bra @qm
+@qv:    .a16
+        and #$7FFF
+        sta $2116
+        A8
+        lda #$81                ; anda de 32 em 32 palavras
+@qm:    sta $2115
+        A16
+        lda _bg2q_n,x
+        tay
+        lda _bg2q_v,x
+@qw:    sta $2118
+        dey
+        bne @qw
+        A8
+        lda _bg2q_n,x
+        clc
+        adc tmp2
+        sta tmp2
+        inx
+        inx
+        cpx #QBG2*2
+        bne :+
+        ldx #0
+:       stx _bg2q_ini
+        cpx _bg2q_fim
+        beq @qfim
+        inc tmp1
+        lda tmp1
+        cmp #12
+        bcs @qfim
+        lda tmp2
+        cmp #97
+        bcc @q
+@qfim:  A8
         ; rolagem
         lda _bg1_hofs
         sta $210D
@@ -608,6 +673,16 @@ irq_bank0:
 ; void wait_frame(void)
 .export _wait_frame
 _wait_frame:
+        .a8
+        .i8
+        ; a linha da tela em que o quadro terminou: os testes medem a folga por ela
+        lda $213F
+        lda $2137
+        lda $213D
+        sta _linha
+        lda $213D
+        and #1
+        sta _linha+1
         AXY16
         lda #$0001
         sta _nmi_ready
@@ -637,6 +712,44 @@ _vram_load:
         lda asset_addr,x
         sta $4312
         lda asset_size,x
+        sta $4315
+        ldx _arg0
+        A8
+        lda asset_bank,x
+        sta $4314
+        lda #$01
+        sta $4310
+        lda #$18
+        sta $4311
+        lda #$02
+        sta $420B
+        lda #$81
+        sta $4200
+        RET8
+
+; void vram_part(void): arg3 bytes do asset arg0, a partir do byte arg2 -> VRAM arg1
+.export _vram_part, _arg3
+.segment "BSS"
+_arg3:  .res 2
+.segment "CODE"
+_vram_part:
+        AXY16
+        A8
+        lda #$01
+        sta $4200
+        lda #$80
+        sta $2115
+        A16
+        lda _arg1
+        sta $2116
+        lda _arg0
+        asl a
+        tax
+        lda asset_addr,x
+        clc
+        adc _arg2
+        sta $4312
+        lda _arg3
         sta $4315
         ldx _arg0
         A8
@@ -745,11 +858,11 @@ _bg3_upload:
         sta $4200
         RET8
 
-; ---------------------------------------------------------------- SRAM (32 bytes)
+; ---------------------------------------------------------------- SRAM (256 bytes)
 .export _sram_read, _sram_write
 _sram_read:
         AXY16
-        ldx #78
+        ldx #254
 @l:     lda f:$700000,x
         sta _save_buf,x
         dex
@@ -758,13 +871,549 @@ _sram_read:
         RET8
 _sram_write:
         AXY16
-        ldx #78
+        ldx #254
 @l:     lda _save_buf,x
         sta f:$700000,x
         dex
         dex
         bpl @l
         RET8
+
+; ---------------------------------------------------------------- as contas e as ajudas mais chamadas
+; O cc65 multiplica e divide num laco de 16 voltas. O SNES faz isso em ferragem: estas rotinas tem os
+; nomes das da biblioteca (mul.s e udiv.s do cc65) e tomam o lugar delas em todo o C. O vblank nao
+; mexe nos registros da multiplicacao, entao ninguem os estraga no meio.
+.importzp ptr1, ptr4, sreg
+.import popptr1
+.a8
+.i8
+
+; AX = (o de cima da pilha) * AX
+.export tosumulax, tosmulax, tosumula0, tosmula0
+tosumula0:
+tosmula0:
+        ldx #0
+tosumulax:
+tosmulax:
+        sta ptr4
+        stx ptr4+1
+        ldy #1
+        lda (sp),y
+        tax                     ; o alto da pilha
+        lda (sp)
+        sta $4202
+        ldy ptr4
+        sty $4203               ; baixo * baixo
+        lda sp                  ; tira da pilha, enquanto a conta corre
+        clc
+        adc #2
+        sta sp
+        bcc :+
+        inc sp+1
+:       ldy $4216
+        lda $4217
+        sta tmp1
+        lda ptr4+1
+        beq @a
+        sta $4203               ; baixo * alto
+        nop
+        nop
+        nop
+        lda $4216
+        clc
+        adc tmp1
+        sta tmp1
+@a:     txa
+        beq @b
+        sta $4202               ; alto * baixo
+        lda ptr4
+        sta $4203
+        nop
+        nop
+        nop
+        lda $4216
+        clc
+        adc tmp1
+        sta tmp1
+@b:     ldx tmp1
+        tya
+        rts
+
+; ptr1 / ptr4 -> ptr1, resto em sreg
+.export udiv16, tosudivax, tosudiva0
+tosudiva0:
+        ldx #0
+tosudivax:
+        sta ptr4
+        stx ptr4+1
+        jsr popptr1
+        jsr udiv16
+        lda ptr1
+        ldx ptr1+1
+        rts
+udiv16:
+        AXY16
+        lda ptr4
+        cmp #$0100
+        bcs @longa
+        ldx ptr1
+        stx $4204
+        A8
+        sta $4206               ; 16 ciclos
+        A16
+        nop
+        nop
+        nop
+        nop
+        nop
+        lda $4214
+        sta ptr1
+        lda $4216
+        sta sreg
+        RET8
+        .a16
+        .i16
+@longa: lda #0                  ; o divisor passa de 255: por subtracoes deslocadas
+        ldx #16
+@v:     asl ptr1
+        rol a
+        bcs @s
+        cmp ptr4
+        bcc @n
+@s:     sbc ptr4
+        inc ptr1
+@n:     dex
+        bne @v
+        sta sreg
+        RET8
+
+; void spr(s16 x, s16 y, u16 ta, u8 big): os tres primeiros estao na pilha do C
+.export _spr
+_spr:
+        .a8
+        .i8
+        sta _osz
+        AXY16
+        lda (sp)
+        sta _ot
+        ldy #2
+        lda (sp),y
+        sta _oy
+        ldy #4
+        lda (sp),y
+        sta _ox
+        lda sp
+        clc
+        adc #6
+        sta sp
+        jmp _oam_put
+
+; void fire1(s16 x, s16 y, u8 ang, u8 spd, u16 kind, u16 flags)
+.export _fire1
+_fire1:
+        .a8
+        .i8
+        sta _sp_flags
+        stx _sp_flags+1
+        ldy #2
+        lda (sp),y
+        ldx _dificil
+        beq :+
+        lsr a                   ; no Dificil, 1/4 mais rapido
+        lsr a
+        clc
+        adc (sp),y
+:       sta _sp_spd
+        iny
+        lda (sp),y
+        sta _sp_ang
+        AXY16
+        lda (sp)
+        sta _sp_kind
+        ldy #4
+        lda (sp),y
+        asl a
+        asl a
+        asl a
+        asl a
+        sta _sp_y
+        ldy #6
+        lda (sp),y
+        asl a
+        asl a
+        asl a
+        asl a
+        sta _sp_x
+        lda sp
+        clc
+        adc #8
+        sta sp
+        jmp _spawn
+
+; s16 cosm(u8 a, s16 r), sinm: cos(a) * r / 128, com r entre -255 e 255
+.export _cosm, _sinm
+_sinm:
+        .a8
+        .i8
+        ldy #64
+        bra :+
+_cosm:
+        ldy #0
+:       sta tmp1
+        stx tmp2                ; o sinal de r
+        cpx #0
+        bpl :+
+        eor #$FF
+        inc a
+        sta tmp1
+:       sty tmp0
+        lda (sp)
+        sec
+        sbc tmp0
+        tax
+        inc sp
+        bne :+
+        inc sp+1
+:       lda f:costab,x
+        bpl :+
+        eor #$FF
+        inc a
+        sta $4202
+        lda tmp2
+        eor #$FF
+        sta tmp2
+        bra @m
+:       sta $4202
+@m:     lda tmp1
+        sta $4203
+        nop
+        nop
+        nop
+        A16
+        lda $4216
+        asl a                   ; >> 7 = o byte alto de (x * 2), com o nono bit
+        A8
+        xba
+        ldx #0
+        bcc :+
+        inx
+:       bit tmp2
+        bpl :+
+        eor #$FF                ; o negativo
+        clc
+        adc #1
+        tay
+        txa
+        eor #$FF
+        adc #0
+        tax
+        tya
+:       rts
+
+; s16 ppx(u8 p), ppy(u8 p): o centro do aluno, em pixels
+.export _ppx, _ppy
+_ppy:
+        .a8
+        .i8
+        asl a
+        tay
+        A16
+        lda _py,y
+        bra :+
+_ppx:
+        .a8
+        asl a
+        tay
+        A16
+        lda _px,y
+:       lsr a
+        lsr a
+        lsr a
+        lsr a
+volta_ax:                       ; A de 16 bits -> A e X do C
+        .a16
+        A8
+        xba
+        tax
+        xba
+        rts
+
+; void txt(u8 x, u8 y, u8 pal, const char* s): escreve no mapa do BG3, ate a borda da tela
+.export _txt
+_txt:
+        .a8
+        .i8
+        sta ptr1
+        stx ptr1+1
+        lda (sp)
+        asl a
+        asl a
+        ora #$20                ; a paleta e a prioridade
+        sta tmp1+1
+        stz tmp1
+        ldy #1
+        lda (sp),y
+        tax
+        stx tmp2+1              ; y * 256
+        stz tmp2
+        lda #1
+        sta _bg3_dirty,x
+        iny
+        lda (sp),y
+        sta tmp0
+        stz tmp0+1
+        lda sp
+        clc
+        adc #3
+        sta sp
+        bcc :+
+        inc sp+1
+:       AXY16
+        lda tmp2
+        lsr a
+        lsr a
+        lsr a
+        ora tmp0                ; y * 32 + x
+        asl a
+        tax
+        lda #32
+        sec
+        sbc tmp0
+        bcc @f
+        beq @f
+        tay
+@l:     lda (ptr1)
+        and #$00FF
+        beq @f
+        sec
+        sbc #32
+        ora tmp1
+        sta _bg3_map,x
+        inx
+        inx
+        inc ptr1
+        dey
+        bne @l
+@f:     RET8
+
+; void bg3_guarda(void), bg3_devolve(void): as linhas 11 a 15 do BG3, na RAM de cima ($7E2000)
+.export _bg3_guarda, _bg3_devolve
+_bg3_guarda:
+        AXY16
+        ldx #.loword(_bg3_map + 11*64)
+        ldy #$2000
+        bra :+
+_bg3_devolve:
+        AXY16
+        ldx #$2000
+        ldy #.loword(_bg3_map + 11*64)
+:       lda #5*64-1
+        phb
+        mvn #$7E,#$7E
+        plb
+        RET8
+
+; void ps_add(const char* s): junta a linha do placar, ate 32 letras
+.export _ps_add
+.import _ps, _ps_n
+_ps_add:
+        .a8
+        .i8
+        sta ptr1
+        stx ptr1+1
+        ldx _ps_n
+        ldy #0
+@l:     lda (ptr1),y
+        beq @f
+        cpx #32
+        bcs @f
+        sta _ps,x
+        inx
+        iny
+        bra @l
+@f:     stz _ps,x
+        stx _ps_n
+        rts
+
+; void golpe(s16 x0, s16 y0, s16 x1, s16 y1): machuca o aluno dentro do retangulo
+.export _golpe
+.import _take_hit
+.import _nplayers, _dificil
+_golpe:
+        .a8
+        .i8
+        sta gy1
+        stx gy1+1
+        AXY16
+        lda (sp)
+        sta gx1
+        ldy #2
+        lda (sp),y
+        sta gy0
+        ldy #4
+        lda (sp),y
+        sta gx0
+        lda sp
+        clc
+        adc #6
+        sta sp
+        lda gx1                 ; todo para fora, a esquerda ou acima: nao pega ninguem
+        ora gy1
+        bmi @f
+        ldy #0
+        jsr @um
+        .a16
+        .i16
+        lda _nplayers
+        and #$00FF
+        dec a
+        beq @f
+        ldy #2
+        jsr @um
+@f:     RET8
+        .a16
+        .i16
+@um:    lda _pcol,y
+        beq @r
+        lda _pshield,y
+        bne @r
+        lda _px,y
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        sec
+        sbc gx0
+        bmi @r
+        clc
+        adc gx0
+        cmp gx1
+        bcs @r
+        lda _py,y
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        sec
+        sbc gy0
+        bmi @r
+        clc
+        adc gy0
+        cmp gy1
+        bcs @r
+        tya
+        lsr a
+        AXY8
+        jsr _take_hit
+        AXY16
+@r:     rts
+
+; void pontilha(s16 x0, s16 y0, s16 x1, s16 y1, u8 n, u16 ta): n pontos de (x0, y0) a (x1, y1), que
+; andam. Divide uma vez por eixo e depois so soma.
+.export _pontilha
+_pontilha:
+        .a8
+        .i8
+        sta _ot
+        stx _ot+1
+        stz _osz
+        stz _osz+1
+        lda (sp)
+        beq @nada
+        sta pn
+        stz pn+1
+        AXY16
+        ldy #7
+        jsr @eixo
+        sta gx0
+        lda tmp1
+        sta gx1
+        ldy #5
+        jsr @eixo
+        sta gy0
+        lda tmp1
+        sta gy1
+@p:     lda gx0
+        tax
+        clc
+        adc gx1
+        sta gx0
+        txa
+        jsr asr4
+        sta _ox
+        lda gy0
+        tax
+        clc
+        adc gy1
+        sta gy0
+        txa
+        jsr asr4
+        sta _oy
+        jsr _oam_put
+        AXY16
+        dec pn
+        bne @p
+        AXY8
+@nada:  lda sp
+        clc
+        adc #9
+        sta sp
+        bcc :+
+        inc sp+1
+:       rts
+        .a16
+        .i16
+; um eixo: o comeco esta na pilha em Y, e o fim em Y - 4. Devolve o primeiro ponto (12.4) em A e o
+; passo em tmp1.
+@eixo:  lda (sp),y
+        sta tmp0
+        dey
+        dey
+        dey
+        dey
+        lda (sp),y
+        sec
+        sbc tmp0
+        sta tmp1
+        bpl :+
+        eor #$FFFF
+        inc a
+:       asl a
+        asl a
+        asl a
+        asl a
+        sta $4204
+        A8
+        lda pn
+        sta $4206               ; 16 ciclos
+        A16
+        lda tmp0
+        sec
+        sbc #4
+        asl a
+        asl a
+        asl a
+        asl a
+        sta tmp0
+        lda $4214
+        bit tmp1
+        bpl :+
+        eor #$FFFF
+        inc a
+:       sta tmp1
+        jsr asr3
+        sta wr16
+        lda _frame_count
+        lsr a
+        and #7
+        tax
+        lda tmp0
+@k:     dex
+        bmi @f
+        clc
+        adc wr16
+        bra @k
+@f:     rts
 
 ; ---------------------------------------------------------------- OAM
 ; void oam_begin(void)
@@ -1003,26 +1652,20 @@ put_big_b:
         lda _bk,x
         sta _oam+2,y
         phx
-        lda #2                  ; tamanho
-        sta wr16
-        lda tmp1
-        and #$0100
-        beq :+
-        lda #3
-        sta wr16
-:       tya
+        tya
         lsr a
         lsr a
         pha
         and #$0003
         tax
-        lda wr16
-@sh:    dex
-        bmi @shd
-        asl a
-        asl a
-        bra @sh
-@shd:   sta tmp0
+        A8
+        lda tmp1+1
+        lsr a                   ; o nono bit do x
+        lda tammask,x
+        bcc :+
+        ora himask,x
+:       sta tmp0
+        A16
         pla
         lsr a
         lsr a
@@ -1040,14 +1683,21 @@ put_big_b:
         rts
 
 .pushseg
-.segment "RODATA"
+.segment "CONSTC"
 himask: .byte 1, 4, 16, 64, 0
+tammask: .byte 2, 8, 32, 128, 0   ; o bit do tamanho (16x16)
 .popseg
 
 ; A >>= 4 com sinal
 .a16
 asr4:   cmp #$8000
-        ror a
+        bcs @neg
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        rts
+@neg:   ror a
         cmp #$8000
         ror a
         cmp #$8000
@@ -1062,17 +1712,22 @@ asr4:   cmp #$8000
 .export _spawn
 _spawn:
         AXY16
-        ldx #0
-@f:     lda _bf,x
-        beq @got
-        inx
+        ldx _spawn_prox         ; do ultimo lugar dado em diante: quase sempre o seguinte serve
+        ldy #MAXB
+@f:     inx
         inx
         cpx #MAXB*2
+        bcc :+
+        ldx _spawn_base
+:       lda _bf,x
+        beq @got
+        dey
         bne @f
         lda #$FFFF
         sta _sp_ret
         RET8
-@got:   stx tmp2
+@got:   stx _spawn_prox
+        stx tmp2
         lda _sp_x
         sta _bx,x
         lda _sp_y
@@ -1281,12 +1936,86 @@ _engine_update:
         stz _ev_n
         stz dcount
         stz _bullet_count
+        lda _wave_r             ; onda ou escudo no campo: todos pelo caminho completo
+        ora _pshield
+        ora _pshield+2
+        sta lento
         ldx #0
 @bl:    lda _bf,x
         bit #F_ALIVE
         bne @alive
         jmp @bnext
 @alive: inc _bullet_count
+        bit #F_PROMISE|F_GRAV|F_DESTR|F_HARMLESS
+        bne :+
+        ldy lento
+        beq @curto
+:       jmp @completo
+@curto:
+        ; o caminho curto, do projetil comum: anda e confere os alunos
+        ldy #HB_PLAYER
+        bit #F_BIG
+        beq :+
+        ldy #HB_BIG
+:       sty hb
+        lda _bx,x
+        clc
+        adc _bvx,x
+        sta _bx,x
+        clc
+        adc #128
+        cmp #4352
+        bcs @some
+        lda _by,x
+        clc
+        adc _bvy,x
+        sta _by,x
+        adc #128
+        cmp #3840
+        bcs @some
+        lda _pcol
+        beq @c2
+        lda _bx,x
+        sec
+        sbc _px
+        clc
+        adc hb
+        lsr a
+        cmp hb
+        bcs @c2
+        lda _by,x
+        sec
+        sbc _py
+        clc
+        adc hb
+        lsr a
+        cmp hb
+        bcs @c2
+        ldy #0
+        jmp @atingiu
+@c2:    lda _pcol+2
+        beq @seg
+        lda _bx,x
+        sec
+        sbc _px+2
+        clc
+        adc hb
+        lsr a
+        cmp hb
+        bcs @seg
+        lda _by,x
+        sec
+        sbc _py+2
+        clc
+        adc hb
+        lsr a
+        cmp hb
+        bcs @seg
+        ldy #2
+        jmp @atingiu
+@some:  jmp @kill
+@seg:   jmp @bnext
+@completo:
         ldy #HB_PLAYER
         bit #F_BIG
         beq :+
@@ -1454,7 +2183,7 @@ _engine_update:
         inc a
 :       cmp hb
         bcs @pnext
-        ; atingiu: o C decide o resto
+@atingiu:                       ; o C decide o resto
         lda #0
         sta _pcol,y
         sty tmp2
@@ -1634,7 +2363,7 @@ asr3:   cmp #$8000
         .byte "DPI BULLET HELL      "   ; 21 bytes
         .byte $30               ; LoROM + FastROM
         .byte $02               ; ROM + RAM + bateria
-        .byte $09               ; 512 KB
+        .byte $0A               ; 1 MB
         .byte $01               ; 2 KB de SRAM
         .byte $01               ; NTSC
         .byte $00

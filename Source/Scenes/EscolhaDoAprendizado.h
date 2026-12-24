@@ -23,6 +23,8 @@ class Font;
 /// Em dupla a tela se divide: cada um escolhe o seu na metade dele, com o proprio controle, e ela so
 /// segue quando os dois confirmarem (S11). As cartas, o cursor e o anuncio de cada um sao da
 /// MesaDeCartas.
+/// No gabinete a escolha tem tempo (D13), com a contagem no canto de cima: quando ele acaba, quem ainda nao
+/// escolheu fica com a carta do cursor. Por isso a ociosidade do gabinete nao vale nesta tela.
 class EscolhaDoAprendizado : public Scene {
 public:
     explicit EscolhaDoAprendizado(Game* game);
@@ -41,6 +43,9 @@ private:
     /// Os controles da mesa 'quem': o que o Botao 1 faz depende de onde esta o cursor.
     [[nodiscard]] std::string Rodape(std::size_t quem) const;
     void AtualizarRodapes();
+    void CriarRelogio();
+    /// A contagem do gabinete, e a escolha de quem deixou o tempo acabar.
+    void AtualizarRelogio(float deltaTime);
 
     std::unique_ptr<Font> mFonte;
     std::unique_ptr<Font> mFonteDosRotulos;
@@ -48,5 +53,10 @@ private:
     /// O rodape de cada mesa, e se ele fala da troca.
     std::vector<DrawTextComponent*> mRodapes;
     std::vector<bool> mNaTroca;
+    /// A contagem da escolha; nulo fora do gabinete.
+    DrawTextComponent* mRelogio = nullptr;
+    std::string mRelogioEscrito;
+    /// Desde que a tela abriu (s).
+    float mTempo = 0.0f;
     bool mSaindo = false;
 };

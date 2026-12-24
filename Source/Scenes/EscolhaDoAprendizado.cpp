@@ -26,6 +26,10 @@ namespace {
     constexpr float kTopoDasMetades = 66.0f;
     /// O traco entre as duas metades.
     const SDL_Color kDivisoria{96, 118, 170, 120};
+    /// A contagem do gabinete, no canto de cima a direita: o meio dela, a partir do canto (px).
+    const Vector2 kRelogioEm(84.0f, 24.0f);
+    const Vector3 kCorDoRelogio(0.62f, 0.65f, 0.72f);
+    const Vector3 kRelogioAcabando(1.0f, 0.84f, 0.0f);
 }
 
 EscolhaDoAprendizado::EscolhaDoAprendizado(Game* game)
@@ -47,6 +51,7 @@ void EscolhaDoAprendizado::Load() {
     CriarTitulo();
     CriarMesas();
     CriarRodape();
+    CriarRelogio();
 }
 
 void EscolhaDoAprendizado::CriarTitulo() {
@@ -134,6 +139,31 @@ void EscolhaDoAprendizado::AtualizarRodapes() {
     }
 }
 
+void EscolhaDoAprendizado::CriarRelogio() {
+    if (!mGame->NoGabinete()) return;
+    mRelogioEscrito = QuadroDoSemestre::TempoDaEscolha(mTempo);
+    mRelogio = CriarTexto(*this, mFonte.get(), mRelogioEscrito,
+                          Vector2(static_cast<float>(mGame->GetWindowWidth()) - kRelogioEm.x, kRelogioEm.y), 22, 150, 30, kOrdemDoTexto);
+    mRelogio->SetColor(kCorDoRelogio);
+}
+
+void EscolhaDoAprendizado::AtualizarRelogio(const float deltaTime) {
+    if (!mRelogio) return;
+    mTempo += deltaTime;
+    if (QuadroDoSemestre::EscolheSozinha(mGame->NoGabinete(), mTempo)) {
+        for (const auto& mesa : mMesas) {
+            if (mesa->Escolhendo()) mesa->AcabarOTempo();
+        }
+    }
+    // Com todos servidos, nao ha mais o que contar.
+    mRelogio->SetIsVisible(std::any_of(mMesas.begin(), mMesas.end(), [](const auto& mesa) { return mesa->Escolhendo(); }));
+    const std::string agora = QuadroDoSemestre::TempoDaEscolha(mTempo);
+    if (agora == mRelogioEscrito) return;
+    mRelogioEscrito = agora;
+    mRelogio->SetText(agora);
+    if (QuadroDoSemestre::TempoAcabando(mTempo)) mRelogio->SetColor(kRelogioAcabando);
+}
+
 void EscolhaDoAprendizado::OnProcessInput(const Uint8* keyState) {
     if (mSaindo) return;
     for (const auto& mesa : mMesas) mesa->ProcessarInput(keyState);
@@ -150,6 +180,7 @@ void EscolhaDoAprendizado::OnUpdate(const float deltaTime) {
         return;
     }
 
+    AtualizarRelogio(deltaTime);
     // Cada um ve quando a carta que o parceiro olha se conecta com as dele.
     if (mMesas.size() == 2) {
         for (std::size_t quem = 0; quem < 2; ++quem) mMesas[quem]->VerOParceiro(mMesas[1 - quem]->NoCursor());

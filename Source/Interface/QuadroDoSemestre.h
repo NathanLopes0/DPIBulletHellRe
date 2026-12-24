@@ -95,6 +95,17 @@ namespace QuadroDoSemestre {
     /// Monitoria.".
     std::string Trocas(int quantas, int daMonitoria);
 
+    /// No gabinete a escolha tem tempo (D13), para a maquina nao ficar parada na tela de quem foi embora:
+    /// segundos desde que ela abriu, folgados o bastante para uma dupla ler as cartas e conversar.
+    constexpr float kTempoDaEscolha = 90.0f;
+    /// Nos ultimos segundos a contagem chama a atencao.
+    constexpr float kTempoAcabando = 15.0f;
+    /// O tempo acabou, e quem ainda nao escolheu fica com a carta do cursor. Fora do gabinete, nunca.
+    bool EscolheSozinha(bool arcade, float segundosNaTela);
+    bool TempoAcabando(float segundosNaTela);
+    /// O que falta, como a tela o mostra: "Tempo: 1:30", "Tempo: 0:09".
+    std::string TempoDaEscolha(float segundosNaTela);
+
     // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
 
     /// Uma das provas na grade: como ela esta, o que a celula diz e se e no Dificil.

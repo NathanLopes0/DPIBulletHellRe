@@ -136,8 +136,25 @@ if __name__ == "__main__":
     print("ok", r.frames, r.fmt)
 
 
+def sram(self, dados=None):
+    """Le a memoria do cartucho, ou grava 'dados' no comeco dela (antes de o jogo ligar)."""
+    p = self.lib.retro_get_memory_data(0)
+    if dados is not None:
+        C.memmove(p, dados, len(dados))
+    return C.string_at(p, self.lib.retro_get_memory_size(0))
+
+Retro.sram = sram
+
+
 def poke16(self, addr, value):
     p = self.lib.retro_get_memory_data(2)
     C.memmove(p + addr, value.to_bytes(2, 'little'), 2)
 
 Retro.poke16 = poke16
+
+
+def poke8(self, addr, value):
+    p = self.lib.retro_get_memory_data(2)
+    C.memmove(p + addr, bytes([value]), 1)
+
+Retro.poke8 = poke8
