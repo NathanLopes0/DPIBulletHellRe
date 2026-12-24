@@ -169,8 +169,8 @@ TEST_CASE("Cosmeticos: a loja diz o estado de cada um, e o cursor da a volta") {
     CHECK(QuadroDosCosmeticos::EstadoDe(pato, 3, {}) == Estado::Compravel);
     CHECK(QuadroDosCosmeticos::EstadoDe(pato, 2, {}) == Estado::FaltamHoras);
     CHECK(QuadroDosCosmeticos::NaCelula(pato, Estado::Compravel) == "3 h");
-    CHECK(QuadroDosCosmeticos::Recado(pato, Estado::FaltamHoras, 2) == "Falta 1 h. Provar é de graça.");
-    CHECK(QuadroDosCosmeticos::Recado(pato, Estado::FaltamHoras, 1) == "Faltam 2 h. Provar é de graça.");
+    CHECK(QuadroDosCosmeticos::Recado(pato, Estado::FaltamHoras, 2) == "Falta 1 h.");
+    CHECK(QuadroDosCosmeticos::Recado(pato, Estado::FaltamHoras, 1) == "Faltam 2 h.");
 
     Cursor c = QuadroDosCosmeticos::Mover(loja, {}, 0, -1);
     CHECK(c.linha == QuadroDosCosmeticos::kNoBotao);
