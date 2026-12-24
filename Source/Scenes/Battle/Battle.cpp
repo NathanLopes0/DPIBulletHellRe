@@ -24,6 +24,7 @@
 #include "RelogioDaFase.h"
 #include "ProjectileManager.h"
 #include "TelaDoResultado.h"
+#include "FormaturaNasPilastras.h"
 #include "../../Motor/AudioSystem.h"
 #include "../../Motor/Font.h"
 #include "../../Interface/Pausa.h"
@@ -58,6 +59,7 @@
 #include "../../Regras/Destrutivel.h"
 #include "../../Actors/Orientador/Orientador.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Personagem/PersonagensArquivo.h"
 
 #include "../../Motor/CaminhosArquivo.h"
 #include "../../Motor/Fontes.h"
@@ -565,6 +567,10 @@ void Battle::OnUpdate(float deltaTime) {
     if (mAcabando) {
         // O ClearBossProjectiles() de EncerrarBatalha apenas marca os projeteis.
         if (mProjeteis) mProjeteis->Cleanup();
+        if (mFormatura) {
+            mFormatura->Atualizar(deltaTime);
+            if (!mResultado && mFormatura->Terminou()) AbrirOPainelDoResultado();
+        }
         if (mResultado) mResultado->Avancar(deltaTime);
         return;
     }
@@ -638,6 +644,7 @@ void Battle::OnProcessInput(const Uint8* keyState) {
 
     if (mAcabando) {
         if (mResultado) mResultado->Processar(keyState);
+        else if (mFormatura) mFormatura->Processar(keyState);
         return;
     }
     if (!mPausa) return;
@@ -1569,10 +1576,28 @@ void Battle::MostrarOResultado(const bool aprovado, const Resultado::Resumo& res
     Avisar([&](OuvinteDaBatalha& o) { o.AoTerminar(*this, resultado, mConta.Valor() > 0.0f); });
     CongelarOCampo();
 
+    mResumo = std::make_unique<Resultado::Resumo>(resumo);
+    // Toda aprovacao na materia que forma tem a formatura, a primeira ou nao. Depois de o campo parar, para os
+    // atores dela andarem; e com a marcha no lugar da musica.
+    if (aprovado && !mGame->EmSemestre() && EhDaFormatura()) {
+        mFormatura = std::make_unique<FormaturaNasPilastras>(*this, mFonteDaNota.get(), mMateria);
+        if (mGame->GetAudio()) mGame->GetAudio()->PauseSound(mMusica);
+        return;
+    }
+    AbrirOPainelDoResultado();
+}
+
+bool Battle::EhDaFormatura() const {
+    const Personagens::Formatura& formatura = Personagens::Carregado().formatura;
+    return formatura.Existe() && Materias::Carregadas().IndiceDe(formatura.materia) == mMateria;
+}
+
+void Battle::AbrirOPainelDoResultado() {
+    if (mFormatura && mGame->GetAudio()) mGame->GetAudio()->ResumeSound(mMusica);
     mResultado = std::make_unique<TelaDoResultado>(
         *this, *mGame, mFonteDaNota.get(), mJogadores.size(), mCondicao.Ligada(Experimento::Mecanica::Toque),
         [this]() { Avisar([&](OuvinteDaBatalha& o) { o.AoTocarAqui(*this); }); });
-    mResultado->Mostrar(resumo, mChefe);
+    mResultado->Mostrar(*mResumo, mChefe);
 }
 
 std::string Battle::NomeDoAluno(const size_t i) const {
@@ -1659,7 +1684,6 @@ void Battle::Formar(const std::vector<bool>& formadoAntes, Resultado::Resumo& re
         if (formadoAntes[i] || !mGame->Formado(i)) continue;
         resumo.formados.push_back(NomeDoAluno(i));
         todosGravados = todosGravados && mGame->ProgressoEGravado(i);
-        if (mJogadores[i]) mJogadores[i]->RecomporPersonagem();
     }
     resumo.formaturaGravada = !resumo.formados.empty() && todosGravados;
 }

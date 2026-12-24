@@ -25,6 +25,10 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
 - Assets/Sounds/prova1.wav a prova8.wav: as provas do Modo Semestre pousando, no dia em que ele
   aparece (Source/Interface/SemestreAparece.h). Um baque e um bip, cada um uma nota acima do anterior.
 - Assets/Sounds/semestre.wav: a faixa do modo se abre. A fanfarra: a mesma escala, ate o acorde.
+- Assets/Sounds/formatura.wav: a cena de quem passa no TCC (Source/Interface/NasPilastras.h). O comeco do
+  tema de Pompa e Circunstancia (Elgar, 1901, em dominio publico), no dobro da pressa e em 8 bits, com a
+  caixa da marcha, uma nota por palavra que acende, a do capelo e, no fim, o acorde e as palmas. As batidas
+  sao as da cena: quem muda a BATIDA_DA_MARCHA muda a kBatida de la.
 
 Uso:  python3 Ferramentas/gerar_sons.py [pasta de destino]
 """
@@ -196,6 +200,72 @@ def amostra_da_fanfarra(t):
             + amostra_triangular(t, BAIXO, 1.6 * VOLUME_DA_FANFARRA))
 
 
+# ---- A formatura ----
+
+BATIDA_DA_MARCHA = 0.275         # NasPilastras::kBatida
+CAPELO_POUSA = 10                # em batidas, como NasPilastras::kCapelo e kDiploma, da marcha em diante
+DIPLOMA_CHEGA = 12
+DURACAO_DAS_PALMAS = 2.6
+DURACAO_DA_MARCHA = DIPLOMA_CHEGA * BATIDA_DA_MARCHA + DURACAO_DAS_PALMAS
+VOLUME_DA_MARCHA = 0.12
+
+
+def em_batidas(notas):
+    # (frequencia, batida em que entra, quantas dura) -> (frequencia, inicio em s, duracao em s)
+    return [(f, b * BATIDA_DA_MARCHA, d * BATIDA_DA_MARCHA) for f, b, d in notas]
+
+
+MARCHA = em_batidas([            # do, si-do-re, la, sol, fa, mi-fa-sol, e o arpejo ate o do de cima
+    (1046.5, 0, 2), (987.8, 2, 0.5), (1046.5, 2.5, 0.5), (1174.7, 3, 1),
+    (880.0, 4, 2), (784.0, 6, 2),
+    (698.5, 8, 2), (659.3, 10, 0.5), (698.5, 10.5, 0.5), (784.0, 11, 1),
+    (1046.5, 12, 0.35), (1318.5, 12.35, 0.35), (1568.0, 12.7, 0.35), (2093.0, 13.05, 4.0),
+])
+SEGUNDA_VOZ_DA_MARCHA = em_batidas([
+    (659.3, 0, 2), (587.3, 2, 0.5), (659.3, 2.5, 0.5), (698.5, 3, 1),
+    (698.5, 4, 2), (659.3, 6, 2),
+    (587.3, 8, 2), (523.3, 10, 0.5), (587.3, 10.5, 0.5), (493.9, 11, 1),
+    (659.3, 12, 0.35), (784.0, 12.35, 0.35), (1046.5, 12.7, 0.35), (1318.5, 13.05, 4.0),
+])
+BAIXO_DA_MARCHA = em_batidas(
+    [(f, b, 0.7) for b, f in enumerate([130.8, 196.0, 130.8, 196.0, 174.6, 130.8, 164.8, 196.0, 146.8, 220.0, 196.0, 196.0])]
+    + [(130.8, 12, 1.0), (130.8, 13.05, 4.0)])
+PALAVRAS = em_batidas([(1568.0, 0, 1), (1760.0, 2, 1), (2093.0, 4, 1), (2349.3, 6, 1)])
+CAPELO = em_batidas([(2093.0, CAPELO_POUSA, 1.5)])
+
+
+def amostras_da_marcha():
+    sorteio = random.Random(20261224)
+    n = int(TAXA * DURACAO_DA_MARCHA)
+    # A caixa: uma por batida, e o rufo na batida antes do diploma.
+    caixa = [b * BATIDA_DA_MARCHA for b in range(DIPLOMA_CHEGA - 1)]
+    caixa += [(DIPLOMA_CHEGA - 1 + k / 6) * BATIDA_DA_MARCHA for k in range(7)]
+    ruido = [0.0] * n
+    for inicio in caixa:
+        for i in range(int(TAXA * 0.05)):
+            onde = int(inicio * TAXA) + i
+            if onde < n:
+                ruido[onde] += 0.10 * sorteio.uniform(-1.0, 1.0) * math.exp(-i / TAXA * 90.0)
+    # As palmas: muita gente, cada uma com o estalo dela; enchem depressa e vao embora aos poucos.
+    comeca = DIPLOMA_CHEGA * BATIDA_DA_MARCHA
+    for _ in range(700):
+        u = sorteio.random()
+        forca = min(1.0, u / 0.08) * (1.0 - u) ** 0.8 * sorteio.uniform(0.4, 1.0)
+        onde = int((comeca + u * DURACAO_DAS_PALMAS) * TAXA)
+        for i in range(int(TAXA * 0.02)):
+            if onde + i < n:
+                ruido[onde + i] += 0.20 * forca * sorteio.uniform(-1.0, 1.0) * math.exp(-i / TAXA * 260.0)
+    saida = []
+    for i in range(n):
+        t = i / TAXA
+        saida.append(amostra_quadrada(t, MARCHA, VOLUME_DA_MARCHA)
+                     + amostra_quadrada(t, SEGUNDA_VOZ_DA_MARCHA, 0.55 * VOLUME_DA_MARCHA)
+                     + amostra_triangular(t, BAIXO_DA_MARCHA, 1.6 * VOLUME_DA_MARCHA)
+                     + amostra_do_sinal(t, PALAVRAS, 0.10, 14.0) + amostra_do_sinal(t, CAPELO, 0.20, 10.0)
+                     + ruido[i])
+    return saida
+
+
 # ---- O toque ----
 
 VOLUME_DO_TOQUE = 0.55
@@ -301,6 +371,7 @@ def main(pasta):
         gravar(os.path.join(pasta, f'prova{k + 1}.wav'), prova)
     fanfarra = [amostra_da_fanfarra(i / TAXA) for i in range(int(TAXA * DURACAO_DA_FANFARRA))]
     gravar(os.path.join(pasta, 'semestre.wav'), fanfarra)
+    gravar(os.path.join(pasta, 'formatura.wav'), amostras_da_marcha())
 
 
 if __name__ == '__main__':

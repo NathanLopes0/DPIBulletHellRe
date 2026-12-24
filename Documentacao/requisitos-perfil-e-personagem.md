@@ -163,9 +163,27 @@ de tudo, em cor final — na batalha e na criação de personagem.
   recorde só sobe. A ficha continua na mesma versão.
 - **O momento:** a luta que forma alguém troca o título do resultado por
   **FORMADE!**, em dourado, diz quem ganhou o chapéu ("Você", "A dupla" ou a
-  matrícula) e mostra a personagem de capelo dos dois lados do título; o aluno
-  no campo ganha o capelo ali mesmo. "Para sempre" só aparece quando ficou na
-  ficha de todos os que se formaram.
+  matrícula) e mostra a personagem de capelo dos dois lados do título. "Para
+  sempre" só aparece quando ficou na ficha de todos os que se formaram.
+- **A formatura** (24/12/2026): entre a luta e o resultado, toda aprovação no TCC,
+  a primeira ou não, passa pelas **Quatro Pilastras**, o portal do campus da UFV,
+  como nas fotos: a moldura branca, o painel amarelo com a palavra do lema em letra
+  gótica (*Ediscere, Scire, Agere, Vincere*) e a luminária em cima. O aluno sobe a
+  avenida, e a cada duas batidas da marcha uma delas acende; do outro lado, o
+  professor do TCC joga o capelo, o orientador (ou, sem ele, quem deu a primeira
+  aula do curso) joga o diploma, e todos pulam com papel picado. Na dupla vão os
+  dois, lado a lado, e cada um recebe os seus. O chapéu dos cosméticos sai quando o
+  capelo pousa; o mascote e o rastro vão junto até o fim.
+  - Dura uns 5 s, e o Botão 1, o START ou o Enter pula depois de 0,8 s. O
+    resultado abre por cima, e a festa continua em volta dele. A nota já está
+    gravada quando a cena começa.
+  - Vêm todos os professores do curso. O da matéria secreta só vem se todos os
+    alunos da luta já passaram nela, para a festa não contar o segredo; se foi ele
+    quem orientou, vem sempre, porque os dois já o viram na luta.
+  - Os tempos, os lugares e quem vem são puros (`Interface/NasPilastras.h`), e
+    quem põe em cena é a `Scenes/Battle/FormaturaNasPilastras`. A arte sai de
+    `Ferramentas/gerar_formatura.py`, e a marcha, de `Ferramentas/gerar_sons.py`.
+  - Para ver: `--batalha TCC --orientador INF213 --fim-em 200 --fim-aprovado`.
 - **O visitante** também se forma, mas só até o fim da sessão.
 
 ## 4. Requisitos não-funcionais e restrições

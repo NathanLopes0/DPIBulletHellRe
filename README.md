@@ -110,8 +110,11 @@ Jogar, e então as matérias. A dupla tem um tutorial próprio (em
 acertos sofridos e o que a luta deu: menções novas, o lugar na prova da semana e o
 rival que ficou para trás. Quem reprovou vê a
 **devolutiva**, como numa prova corrigida: a fase em que a nota mais caiu, quanto
-ela custou e o desenho do que mais acertou o aluno. Quem passa no TCC vê
-**FORMADE!**, com a personagem de capelo dos dois lados. O menu só aceita o botão
+ela custou e o desenho do que mais acertou o aluno. Quem passa no TCC vê antes a
+**formatura**: atravessa as Quatro Pilastras da UFV e, do outro lado, recebe o
+capelo e o diploma dos professores, que comemoram junto. São cinco segundos, e o
+Botão 1 pula; o resultado abre por cima da festa, com o título **FORMADE!** na
+primeira vez. O menu só aceita o botão
 depois de um instante, para o tiro que estava apertado não escolher sozinho; no
 gabinete, sem ninguém escolher em 20 segundos, ele volta às matérias.
 

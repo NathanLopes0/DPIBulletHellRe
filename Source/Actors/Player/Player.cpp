@@ -63,15 +63,6 @@ Personagens::Composta Player::MinhaPersonagem(const bool comCapelo) {
     return Personagens::Compor(game, Personagens::Carregado(), game->AparenciaDe(mQuem), comCapelo);
 }
 
-void Player::RecomporPersonagem() {
-    const Personagens::Composta composta = MinhaPersonagem(GetScene()->GetGame()->Formado(mQuem));
-    if (!composta.ok) return;   // fica a de antes
-    mDesenho->TirarGorro();
-    mDesenho->LoadSpriteSheet(composta.chaveDaTextura, composta.atlas);
-    // Mesmo que a luta tenha acabado no meio de uma piscada.
-    mDesenho->SetIsVisible(true);
-}
-
 void Player::DefinirInvencivel(const bool invencivel) {
     // Comecar a invencibilidade recomeca o pisca: a primeira troca e ja no quadro seguinte.
     if (invencivel && !mInvencivel) mTempoDePiscar = kPiscar;

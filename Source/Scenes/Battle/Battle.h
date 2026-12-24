@@ -58,6 +58,7 @@ class ExtraPointItem;
 class Orientador;
 class PausaDaBatalha;
 class TelaDoResultado;
+class FormaturaNasPilastras;
 namespace Resultado { struct Resumo; }
 namespace Mencoes { struct DaMateria; }
 class DevolutivaDaBatalha;
@@ -557,6 +558,10 @@ private:
     /// O painel do resultado, com o toca aqui (TelaDoResultado.h): criado no fim, quando se sabe o
     /// resumo.
     std::unique_ptr<TelaDoResultado> mResultado;
+    /// A cena de quem passou no TCC (FormaturaNasPilastras.h): vem antes do resultado, que espera por ela em
+    /// mResumo, e continua em volta dele.
+    std::unique_ptr<FormaturaNasPilastras> mFormatura;
+    std::unique_ptr<Resultado::Resumo> mResumo;
 
     /// A devolutiva (onde a nota caiu e por que) e a justica da dupla (o que cada aluno fez): um
     /// ouvinte da batalha, que esta guarda em mOuvintes (DevolutivaDaBatalha.h).
@@ -579,6 +584,9 @@ private:
     [[nodiscard]] Resultado::Resumo ResumoDaLuta(bool aprovado) const;
     /// O fim de EncerrarBatalha: a tentativa avisada, o campo parado e a tela do resultado.
     void MostrarOResultado(bool aprovado, const Resultado::Resumo& resumo);
+    void AbrirOPainelDoResultado();
+    /// Esta luta e a da materia que forma (Personagens::Formatura), o TCC.
+    [[nodiscard]] bool EhDaFormatura() const;
     /// Os desafios que esta prova cumpriu (Mencoes.h), na ficha de cada aluno.
     void RegistrarDesafios();
     /// O rival da turma (Rival.h), antes de a nota entrar: o recorde de antes contra o de agora.
@@ -586,7 +594,7 @@ private:
     /// As mencoes novas de quem jogou e o orientador novo no curriculo, depois de a nota entrar.
     [[nodiscard]] std::string FraseDasMencoesNovas(const std::vector<Mencoes::DaMateria>& antes,
                                                    const std::vector<Mencoes::DaMateria>& orientouAntes) const;
-    /// Quem se formou agora ganha o capelo ali mesmo, e o resumo diz.
+    /// Quem se formou agora ganha o capelo, e o resumo diz.
     void Formar(const std::vector<bool>& formadoAntes, Resultado::Resumo& resumo);
     /// O campo para: os atores, os projeteis do chefe, o que ele desenhou, e os alunos invenciveis.
     void CongelarOCampo();
