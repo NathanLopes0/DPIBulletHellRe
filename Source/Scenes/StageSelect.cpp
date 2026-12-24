@@ -270,8 +270,7 @@ void StageSelect::OnProcessInput(const Uint8 *keyState) {
     if (mPerguntaDeSaida->Aberta()) {
         switch (mPerguntaDeSaida->Ler(keyState, startNovo)) {
             case PerguntaDeSaida::Resposta::Ficar:
-                // O Botao 2 que fechou o painel nao volta, no quadro seguinte, para a dificuldade.
-                mBordaTrocar.Segurar();
+                SegurarOsBotoes();
                 break;
             case PerguntaDeSaida::Resposta::Sair:
                 mGame->RequestSceneChange(SceneType::MainMenu);
@@ -360,6 +359,11 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
     }
 }
 
+void StageSelect::SegurarOsBotoes() {
+    for (Borda* b : {&mBordaEntrar, &mBordaTrocar, &mBordaTrocarAlunos, &mBordaRanking, &mBordaDoStart}) b->Segurar();
+    mInputTimer = 0.0f;
+}
+
 bool StageSelect::EntrarApertado(const Uint8* keyState) {
     return Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um) || keyState[SDL_SCANCODE_RETURN] != 0 ||
            keyState[SDL_SCANCODE_KP_ENTER] != 0;
@@ -415,6 +419,7 @@ void StageSelect::OnUpdate(float deltaTime) {
 void StageSelect::TerminarARevelacao() {
     const int materia = mRevelacao->Materia();
     mRevelacao.reset();
+    SegurarOsBotoes();
     // O carimbo da festa, e a faixa diz que ela esta aberta.
     mMateriaAberta->Comemorar(materia, mButtonObservers[mSelectedIndex], "", " ESTÁ ABERTA!  Boa sorte.");
     // Gravada: nao se repete.
