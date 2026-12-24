@@ -232,7 +232,7 @@ namespace {
 bool Liberado(const Materias::Lista& materias, const Progresso& progresso) {
     for (int i = 0; i < materias.Quantas(); ++i) {
         const Materias::Materia* m = materias.Por(i);
-        if (m && m->secreta && progresso.Aprovado(i)) return true;
+        if (m && m->orientacao && progresso.Aprovado(i)) return true;
     }
     return false;
 }

@@ -118,7 +118,7 @@ void EscolhaDaDificuldade::Load() {
         CriarCartaoDoNivel(k, meio + (k == 0 ? -kEntreCartoes : kEntreCartoes), yDosCartoes);
     }
 
-    // O Modo Semestre, para quem ja passou numa secreta; em dupla, um dos dois (requisitos-semestre.md,
+    // O Modo Semestre, para quem ja passou no TCC; em dupla, um dos dois (requisitos-semestre.md,
     // D1 e S11).
     if (comSemestre) {
         auto veu = std::make_unique<Actor>(this);

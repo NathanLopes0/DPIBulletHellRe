@@ -36,13 +36,11 @@ mais forte.
   acompanhar.
 - Todo semestre, até o reprovado, rende **horas complementares**, que compram
   melhorias pequenas para os próximos (S14).
-- O modo só abre para quem passou na matéria secreta (INF 216) pelo menos uma
-  vez.
+- O modo só abre para quem passou no TCC pelo menos uma vez.
 
 O fio da história já existe: na prova 7 da INF 216 (`TresPoderes`), o professor
 de Jogos Digitais enfia um sistema de poderes no jogo — três cápsulas, o aluno
-escolhe uma. Quem passa nele ganha o semestre, em que esse sistema vale de
-verdade.
+escolhe uma. No semestre, que abre depois do TCC, esse sistema vale de verdade.
 
 ## 1. Princípios
 
@@ -64,7 +62,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 
 | # | Questão | Decisão |
 |---|---|---|
-| D1 | Quem abre o modo | **Aprovado numa matéria secreta** (a INF 216), sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`). "Concluir" aqui é passar, com 60. **Proposta**: para a dupla abrir, basta um dos dois |
+| D1 | Quem abre o modo | **Decidido** (24/12/2026): **aprovado no TCC**, sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`); antes era a INF 216, a secreta. "Concluir" aqui é passar, com 60. Quem tinha aberto o modo pela INF 216 e ainda não passou no TCC o vê fechar até passar, sem perder as horas, as melhorias nem o recorde. **Proposta**: para a dupla abrir, basta um dos dois |
 | D2 | Quantas matérias | **Oito** (eram seis; D17): três de aquecimento e cinco que sobem aos poucos |
 | D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil; só a terceira tem extras (D4). Para serem sempre as mesmas, basta deixar três no grupo |
 | D4 | As cinco últimas, e os extras | **Decidido** (22/12/2026, e repartido em oito provas pela D17): duas médias, duas difíceis e uma optativa, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 1, 2, 2, 3 e 3) e fases extras (1, 1, 1, 2, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
@@ -105,7 +103,7 @@ o andamento (D5, D7).
 
 - **A porta**: a escolha da dificuldade (`EscolhaDaDificuldade`) ganha uma
   terceira resposta, a faixa **MODO SEMESTRE** embaixo dos dois cartões, quando
-  `Game::SemestreLiberado` vale: quem joga já passou numa secreta (D1), e na
+  `Game::SemestreLiberado` vale: quem joga já passou no TCC (D1), e na
   dupla basta um dos dois (S11). Os lados trocam entre Normal e Difícil; para baixo o cursor vai à faixa
   e, dela, ao botão das horas complementares (S14), e para cima volta ao nível em que estava
   (`Semestre::Mover`). Ela ficou ali, e não na seleção de fases, porque aquela tela já pergunta
@@ -533,7 +531,7 @@ as notas e o CR são da dupla; o caderno e os combos, de cada um**
 caderno de cada um e também entre os dois (S13, "Entre os dois alunos").
 
 - **Quem entra**: a faixa MODO SEMESTRE aparece também para a dupla quando um dos
-  dois já passou numa secreta (`Semestre::Liberado`): quem já abriu o modo o
+  dois já passou no TCC (`Semestre::Liberado`): quem já abriu o modo o
   mostra a um amigo.
 - **O sorteio** de cada um é outro (`Semestre::SementeDaEscolha`, com o aluno): o
   do primeiro é o de quem joga sozinho com a mesma semente. As cartas podem

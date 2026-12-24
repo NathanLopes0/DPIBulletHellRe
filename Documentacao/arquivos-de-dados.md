@@ -883,7 +883,7 @@ o `nome` é o que aparece. A arte das peças sai de `Ferramentas/gerar_camadas.p
 ## `semestre.json`
 
 As provas do Modo Semestre (`Documentacao/requisitos-semestre.md`): oito matérias
-seguidas, para quem já passou na matéria secreta. São tantas provas quantas forem as
+seguidas, para quem já passou no TCC. São tantas provas quantas forem as
 `etapas`; o exemplo tem três.
 
 ```json

@@ -30,7 +30,7 @@ class DrawTextComponent;
 class DrawTrilhaDoSemestreComponent;
 
 /// Normal ou Dificil: quem vai jogar escolhe, depois de se identificar e antes da selecao de fases.
-/// A dificuldade e de quem joga. Quem ja passou numa secreta, jogando sozinho, ve uma terceira
+/// A dificuldade e de quem joga. Quem ja passou no TCC (em dupla, basta um dos dois) ve uma terceira
 /// escolha embaixo dos dois cartoes: o Modo Semestre (Curso/Semestre.h), que tem a curva de
 /// dificuldade dele - e a faixa a mostra, com as provas em miniatura acendendo uma a uma -, e embaixo dela o
 /// botao das horas complementares, que leva as melhorias dele (TelaDasMelhorias). A

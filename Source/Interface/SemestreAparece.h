@@ -8,7 +8,7 @@
 
 #include "../Motor/Math.h"
 
-/// Quem passa na materia secreta volta da luta direto para a tela de dificuldade, e ela mostra o modo
+/// Quem passa no TCC volta da luta direto para a tela de dificuldade, e ela mostra o modo
 /// novo aparecendo, em cinco tempos:
 ///   - o escuro: a tela de sempre, so com o Normal e o Dificil, apaga em poucos degraus;
 ///   - as provas: caem uma a uma do alto, no meio da tela, cada uma com a nota dela, subindo a escala;

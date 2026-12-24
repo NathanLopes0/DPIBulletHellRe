@@ -98,26 +98,26 @@ TEST_CASE("Semestre: na tela de dificuldade os lados trocam o nivel; o semestre 
     CHECK(em(Semestre::Mover(Semestre::Cursor{Nivel::Normal, Em::Semestre}, 1, -1), Nivel::Normal, Em::Niveis));
 }
 
-TEST_CASE("Semestre: abre para quem passou na secreta, e so para ele") {
+TEST_CASE("Semestre: abre para quem passou no TCC, e so para ele") {
     const Materias::Lista c = Curso();
     Progresso p;
     CHECK_FALSE(Semestre::Liberado(c, p));
 
-    // Passar em tudo o mais nao abre.
+    // Passar em tudo o mais, a secreta inclusive, nao abre.
     p.RegistrarNota(c.IndiceDe("A"), 100.0f, Dificuldade::Nivel::Dificil);
-    p.RegistrarNota(c.IndiceDe("TCC"), 100.0f, Dificuldade::Nivel::Normal);
+    p.RegistrarNota(c.IndiceDe("SEC"), 100.0f, Dificuldade::Nivel::Normal);
     CHECK_FALSE(Semestre::Liberado(c, p));
 
-    // Jogar a secreta sem passar tambem nao.
-    p.RegistrarNota(c.IndiceDe("SEC"), 59.9f, Dificuldade::Nivel::Normal);
+    // Jogar o TCC sem passar tambem nao.
+    p.RegistrarNota(c.IndiceDe("TCC"), 59.9f, Dificuldade::Nivel::Normal);
     CHECK_FALSE(Semestre::Liberado(c, p));
 
     // Passar, em dupla e no Dificil, abre: vale o recorde, em qualquer modo e nivel.
-    p.RegistrarNotaDeDupla(c.IndiceDe("SEC"), 60.0f, Dificuldade::Nivel::Dificil, "parceiro");
+    p.RegistrarNotaDeDupla(c.IndiceDe("TCC"), 60.0f, Dificuldade::Nivel::Dificil, "parceiro");
     CHECK(Semestre::Liberado(c, p));
 
     // E reprovar depois nao fecha.
-    p.RegistrarNota(c.IndiceDe("SEC"), 10.0f, Dificuldade::Nivel::Normal);
+    p.RegistrarNota(c.IndiceDe("TCC"), 10.0f, Dificuldade::Nivel::Normal);
     CHECK(Semestre::Liberado(c, p));
 }
 
@@ -127,15 +127,15 @@ TEST_CASE("Semestre: aparece uma vez para quem o abriu, e so para ele") {
     // Sem ter aberto, nada a revelar.
     CHECK_FALSE(Semestre::FaltaRevelar(c, p));
 
-    p.RegistrarNota(c.IndiceDe("SEC"), 59.9f, Dificuldade::Nivel::Normal);
+    p.RegistrarNota(c.IndiceDe("TCC"), 59.9f, Dificuldade::Nivel::Normal);
     CHECK_FALSE(Semestre::FaltaRevelar(c, p));
-    p.RegistrarNota(c.IndiceDe("SEC"), 60.0f, Dificuldade::Nivel::Normal);
+    p.RegistrarNota(c.IndiceDe("TCC"), 60.0f, Dificuldade::Nivel::Normal);
     CHECK(Semestre::FaltaRevelar(c, p));
 
     // Visto, nao se repete, nem passando de novo.
     p.RegistrarAtividade(Semestre::kChaveDaRevelacao);
     CHECK_FALSE(Semestre::FaltaRevelar(c, p));
-    p.RegistrarNota(c.IndiceDe("SEC"), 100.0f, Dificuldade::Nivel::Dificil);
+    p.RegistrarNota(c.IndiceDe("TCC"), 100.0f, Dificuldade::Nivel::Dificil);
     CHECK_FALSE(Semestre::FaltaRevelar(c, p));
 
     // Ter visto o do amigo nao conta como aberto.
