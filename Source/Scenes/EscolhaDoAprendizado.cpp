@@ -22,7 +22,7 @@
 namespace {
     constexpr int kOrdemDoTexto = 110;
     /// Em dupla, o titulo e dos dois; daqui para baixo, cada metade e de um (px).
-    constexpr float kTopoDasMetades = 80.0f;
+    constexpr float kTopoDasMetades = 66.0f;
     /// O traco entre as duas metades.
     const SDL_Color kDivisoria{96, 118, 170, 120};
 }
@@ -53,7 +53,7 @@ void EscolhaDoAprendizado::CriarTitulo() {
     const bool emDupla = Alunos() > 1;
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
     CriarTexto(*this, mFonte.get(), emDupla ? "CADA UM ESCOLHE UM APRENDIZADO" : "ESCOLHA UM APRENDIZADO",
-               Vector2(meio, emDupla ? 28.0f : 36.0f), 30, 700, 38, kOrdemDoTexto);
+               Vector2(meio, emDupla ? 20.0f : 28.0f), 30, 700, 38, kOrdemDoTexto);
 
     // A materia que acabou de passar: a prova da escolha (Semestre::Andamento::ProvaDaEscolha).
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
@@ -65,7 +65,7 @@ void EscolhaDoAprendizado::CriarTitulo() {
         subtitulo = emDupla ? "Aprovados em " + qual + ": o que cada um leva para as próximas provas?"
                             : "Aprovado em " + qual + ": o que você leva para as próximas provas?";
     }
-    CriarTexto(*this, mFonte.get(), subtitulo, Vector2(meio, emDupla ? 60.0f : 72.0f), 20, 1100, 28, kOrdemDoTexto)
+    CriarTexto(*this, mFonte.get(), subtitulo, Vector2(meio, emDupla ? 46.0f : 62.0f), 20, 1100, 28, kOrdemDoTexto)
         ->SetColor(Color::LightBlue);
 }
 
@@ -97,8 +97,8 @@ void EscolhaDoAprendizado::CriarMesas() {
 void EscolhaDoAprendizado::CriarRodape() {
 
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
-    const float base = static_cast<float>(mGame->GetWindowHeight()) - 34.0f;
-    for (const auto& mesa : mMesas) mOferecem.push_back(mesa->PodeTrocar());
+    const float base = static_cast<float>(mGame->GetWindowHeight()) - 24.0f;
+    for (const auto& mesa : mMesas) mNaTroca.push_back(mesa->NoBotaoDaTroca());
     if (mMesas.size() == 1) {
         mRodapes.push_back(CriarTexto(*this, mFonte.get(), Rodape(0), Vector2(largura / 2.0f, base), 22, 1100, 30, kOrdemDoTexto));
         return;
@@ -110,7 +110,7 @@ void EscolhaDoAprendizado::CriarRodape() {
         DrawTextComponent* linha = CriarTexto(*this, mFonte.get(), Rodape(quem),
                                               Vector2(metade * (static_cast<float>(quem) + 0.5f), base), 18, 570, 26, kOrdemDoTexto);
         linha->SetColor(CorDoTextoDoAluno(quem));
-        // Numa linha so: com a troca ela encolhe ate caber, em vez de quebrar.
+        // Numa linha so: ela encolhe ate caber, em vez de quebrar.
         linha->SetLarguraDeQuebra(2 * 570);
         mRodapes.push_back(linha);
     }
@@ -118,16 +118,16 @@ void EscolhaDoAprendizado::CriarRodape() {
 
 std::string EscolhaDoAprendizado::Rodape(const std::size_t quem) const {
     const Painel::Jogador eu = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
-    std::vector<Painel::Acao> acoes{Painel::Manche(eu, "escolher"), {eu, Painel::Botao::Um, "aprender"}};
-    if (mOferecem[quem]) acoes.emplace_back(eu, Painel::Botao::Dois, Semestre::kTrocas == 1 ? "trocar a carta (1 vez)" : "trocar a carta");
+    const std::vector<Painel::Acao> acoes{Painel::Manche(eu, "escolher"),
+                                          {eu, Painel::Botao::Um, mNaTroca[quem] ? "trocar a carta" : "aprender"}};
     const std::string linha = Painel::Rodape(acoes, mGame->JeitoDoRodape());
     return mMesas.size() == 1 ? linha : "J" + std::to_string(quem + 1) + "   " + linha;
 }
 
 void EscolhaDoAprendizado::AtualizarRodapes() {
     for (std::size_t quem = 0; quem < mRodapes.size(); ++quem) {
-        if (mMesas[quem]->PodeTrocar() == mOferecem[quem]) continue;
-        mOferecem[quem] = mMesas[quem]->PodeTrocar();
+        if (mMesas[quem]->NoBotaoDaTroca() == mNaTroca[quem]) continue;
+        mNaTroca[quem] = mMesas[quem]->NoBotaoDaTroca();
         mRodapes[quem]->SetText(Rodape(quem));
     }
 }
