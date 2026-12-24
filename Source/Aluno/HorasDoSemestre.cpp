@@ -8,6 +8,8 @@
 #include <numeric>
 #include <sstream>
 
+#include "../Regras/Nota.h"
+
 namespace HorasDoSemestre {
 
 const char* Chave(const Melhoria m) {
@@ -52,23 +54,15 @@ Nivel Tabela::De(const Melhoria m, const int nivel) const {
     return niveis[static_cast<std::size_t>(m)][static_cast<std::size_t>(nivel - 1)];
 }
 
-int DaProva(const Tabela& tabela, const float nota) {
-    int horas = 0;
-    for (const Faixa& f : tabela.porProva) {
-        if (nota >= f.nota) horas = f.horas;
-    }
-    return horas;
+int DaProva(const Tabela& tabela, const int prova, const float nota) {
+    if (prova < 0 || prova >= static_cast<int>(tabela.porProva.size()) || nota <= Nota::kNotaMinima) return 0;
+    return nota >= Nota::kNotaAprovacao ? tabela.porProva[static_cast<std::size_t>(prova)] : tabela.reprovada;
 }
 
-int DasProvas(const Tabela& tabela, const std::vector<float>& notas) {
+int DoSemestre(const Tabela& tabela, const std::vector<float>& notas) {
     int horas = 0;
-    for (const float nota : notas) horas += DaProva(tabela, nota);
+    for (std::size_t k = 0; k < notas.size(); ++k) horas += DaProva(tabela, static_cast<int>(k), notas[k]);
     return horas;
-}
-
-int DoFim(const Tabela& tabela, const int jogadas, const bool concluido) {
-    if (jogadas <= 0) return 0;
-    return tabela.porSemestre + (concluido ? tabela.concluido : 0);
 }
 
 int Preco(const Tabela& tabela, const Niveis& niveis, const Melhoria m) {
@@ -112,7 +106,7 @@ std::string OQueFaz(const Tabela& tabela, const Melhoria m, const int nivel) {
             return (n.valor == 1 ? "Mais 1 troca" : "Mais " + quanto + " trocas") + " de carta por semestre.";
         case Melhoria::Substitutiva:
             return "Uma vez por semestre, refaz a prova em que reprovar" +
-                   (n.valor >= tabela.provas ? ", qualquer uma." : ", até a " + quanto + "ª.");
+                   (n.valor >= static_cast<int>(tabela.porProva.size()) ? ", qualquer uma." : ", até a " + quanto + "ª.");
         case Melhoria::Bolsa:
             return "Cada Dúvida respondida vale " + quanto + "% a mais.";
         case Melhoria::Atestado:

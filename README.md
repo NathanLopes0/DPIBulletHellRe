@@ -399,13 +399,13 @@ conexões; embaixo de cada carta há um botão para trocá-la por outra. Reprova
 semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
 o semestre tem o recorde e o ranking dele.
 
-**As horas complementares** são o que fica de um semestre para o outro. Todo semestre rende
-10 h, até o que acaba na primeira prova: já pagam o nível 1 de qualquer melhoria. Cada prova
-aprovada rende mais 1 h, ou 2 h de 90 para cima, e passar nas oito, mais 3 h. Elas se gastam
-embaixo da faixa do Modo Semestre, em cinco melhorias de três níveis, que ficam na ficha de
-cada aluno e só valem ali:
+**As horas complementares** são o que fica de um semestre para o outro. Cada prova aprovada
+rende 3 h (a primeira, 2 h), e a reprovada, 1 h, menos com a nota zerada: perder de propósito
+não rende nada. As três primeiras provas já pagam o nível 1 de qualquer melhoria. As horas se
+gastam embaixo da faixa do Modo Semestre, em cinco melhorias de três níveis, que ficam na
+ficha de cada aluno e só valem ali:
 
-| Melhoria | Nível 1 (10 h) | Nível 2 (20 h) | Nível 3 (40 h) |
+| Melhoria | Nível 1 (8 h) | Nível 2 (16 h) | Nível 3 (32 h) |
 |---|---|---|---|
 | **Monitoria** | 1 troca de carta a mais por semestre | 2 trocas | 3 trocas |
 | **Prova Substitutiva** | refaz uma prova reprovada, uma vez por semestre, até a 4ª | até a 6ª | qualquer uma |

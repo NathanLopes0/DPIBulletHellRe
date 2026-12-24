@@ -58,12 +58,6 @@ namespace HorasDoSemestre {
 
     // ---- Os numeros (Assets/semestre.json) ----
 
-    /// Uma prova com esta nota ou mais rende tantas horas.
-    struct Faixa {
-        float nota = 0.0f;
-        int horas = 0;
-    };
-
     /// Um nivel de uma melhoria.
     struct Nivel {
         int preco = 0;
@@ -76,10 +70,8 @@ namespace HorasDoSemestre {
 
     /// Os blocos "horas" e "melhorias". Vazia - um arquivo sem eles -, os semestres nao rendem nada.
     struct Tabela {
-        int porSemestre = 0;           ///< todo semestre, o reprovado na primeira prova tambem
-        std::vector<Faixa> porProva;   ///< a mais, da menor nota para a maior
-        int concluido = 0;             ///< a mais, para quem passa em todas
-        int provas = 0;                ///< quantas o semestre tem
+        std::vector<int> porProva;     ///< quanto rende cada prova aprovada, na ordem do semestre
+        int reprovada = 0;             ///< quanto rende a que reprovou sem zerar a nota
         std::array<std::array<Nivel, kNiveis>, kTodas.size()> niveis{};
 
         [[nodiscard]] bool Vazia() const { return porProva.empty(); }
@@ -89,14 +81,11 @@ namespace HorasDoSemestre {
 
     // ---- Ganhar e gastar ----
 
-    /// Quanto rende uma prova com esta nota, na hora: a faixa mais alta que ela alcanca, e nada abaixo da
-    /// primeira.
-    int DaProva(const Tabela& tabela, float nota);
-    /// Quanto renderam as provas de um semestre com estas notas.
-    int DasProvas(const Tabela& tabela, const std::vector<float>& notas);
-    /// Quanto ele rende alem delas, quando acaba: o de todo semestre e o de quem passa em todas. Nada sem prova
-    /// jogada - o trancado antes de acabar a primeira nao e um semestre.
-    int DoFim(const Tabela& tabela, int jogadas, bool concluido);
+    /// Quanto rende a prova 'prova' (0, 1, 2...) com esta nota. A zerada, nada: e a unica que acaba antes do
+    /// tempo, e com horas nela perder de proposito renderia mais que jogar.
+    int DaProva(const Tabela& tabela, int prova, float nota);
+    /// Quanto rende um semestre com estas notas.
+    int DoSemestre(const Tabela& tabela, const std::vector<float>& notas);
 
     /// O preco do proximo nivel de 'm'; zero no ultimo, que nao tem proximo.
     int Preco(const Tabela& tabela, const Niveis& niveis, Melhoria m);

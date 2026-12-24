@@ -304,7 +304,7 @@ TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {
     }
 }
 
-TEST_CASE("Dados: todo semestre paga uma melhoria do nivel 1, nenhum paga tres, e nenhum preco cai") {
+TEST_CASE("Dados: tres provas pagam uma melhoria do nivel 1, o semestre inteiro nao paga tres, e nenhum preco cai") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     const HorasDoSemestre::Tabela& t = r.horas;
@@ -321,19 +321,42 @@ TEST_CASE("Dados: todo semestre paga uma melhoria do nivel 1, nenhum paga tres, 
         }
     }
     // A Prova Substitutiva do ultimo nivel alcanca o semestre inteiro.
-    const auto provas = static_cast<int>(r.etapas.size());
-    CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == provas);
+    const std::size_t provas = r.etapas.size();
+    CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == static_cast<int>(provas));
 
-    // O pior semestre - zerar a primeira prova - paga o nivel 1 de qualquer uma; o melhor - 100 em todas - nao
+    // Passar nas tres primeiras paga o nivel 1 de qualquer uma, mesmo zerando a quarta; o semestre inteiro nao
     // paga tres deles, e leva muitos para ter tudo.
     std::vector<int> doNivel1;
     for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) doNivel1.push_back(t.De(m, 1).preco);
     std::sort(doNivel1.begin(), doNivel1.end());
-    const int pior = HorasDoSemestre::DasProvas(t, {0.0f}) + HorasDoSemestre::DoFim(t, 1, false);
-    const int melhor = provas * HorasDoSemestre::DaProva(t, 100.0f) + HorasDoSemestre::DoFim(t, provas, true);
-    CHECK(pior >= doNivel1.back());
-    CHECK(melhor < doNivel1[0] + doNivel1[1] + doNivel1[2]);
-    CHECK(tudo > 10 * melhor);
+    const int inteiro = HorasDoSemestre::DoSemestre(t, std::vector<float>(provas, 60.0f));
+    CHECK(HorasDoSemestre::DoSemestre(t, {60.0f, 60.0f, 60.0f, 0.0f}) >= doNivel1.back());
+    CHECK(inteiro < doNivel1[0] + doNivel1[1] + doNivel1[2]);
+    CHECK(tudo > 10 * inteiro);
+}
+
+TEST_CASE("Dados: largar o semestre cedo nao rende mais horas por minuto que ir ate o fim") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    REQUIRE_FALSE(r.horas.Vazia());
+    // O tempo em fases, de 20 s: as tres de sempre, as extras da etapa e mais uma, que e o que levam as telas
+    // entre uma prova e a proxima.
+    std::vector<int> tempo;
+    for (const Semestre::Etapa& e : r.etapas) tempo.push_back((tempo.empty() ? 0 : tempo.back()) + 3 + e.fasesExtras + 1);
+    const auto porFase = [&](const std::size_t provas, const float nota) {
+        const int horas = HorasDoSemestre::DoSemestre(r.horas, std::vector<float>(provas, nota));
+        return static_cast<float>(horas) / static_cast<float>(tempo[provas - 1]);
+    };
+    // Os dois limites do ritmo - tres provas pagam uma melhoria, e oito nao pagam tres - deixam esta folga.
+    const float inteiro = porFase(r.etapas.size(), 60.0f);
+    for (std::size_t k = 1; k < r.etapas.size(); ++k) {
+        CAPTURE(k);
+        CHECK(porFase(k, 60.0f) < 1.15f * inteiro);
+    }
+    // Repetir so a primeira, a unica no Normal, rende menos que seguir; perder nela, bem menos; e zerar, nada.
+    CHECK(porFase(1, 60.0f) < inteiro);
+    CHECK(porFase(1, 59.0f) < 0.6f * inteiro);
+    CHECK(porFase(1, 0.0f) == 0.0f);
 }
 
 TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {

@@ -150,16 +150,14 @@ public:
     [[nodiscard]] std::string FraseDoFimDoSemestre(const size_t quem = 0) const {
         return quem < mFrasesDoFimDoSemestre.size() ? mFrasesDoFimDoSemestre[quem] : "";
     }
-    /// Quantas horas complementares o semestre que acabou rendeu a cada aluno, prova a prova e no fim; zero
-    /// antes do fim.
+    /// Quantas horas complementares o semestre que acabou rendeu a cada aluno; zero antes do fim.
     [[nodiscard]] int HorasDoFimDoSemestre() const { return mHorasDoFimDoSemestre; }
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
     void IrParaAProvaDoSemestre();
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
     /// para a ficha (D11). 'estrelas': as do Ponto Extra que sobraram no bolso de cada aluno. A prova que
     /// a Prova Substitutiva refaz (Semestre::Andamento::Registrar) nao deixa nota, e comeca de novo com as
-    /// estrelas de antes dela. Devolve quantas horas complementares entraram para cada aluno: as da prova e,
-    /// na que acaba o semestre, as dele.
+    /// estrelas de antes dela. Devolve quantas horas complementares a prova rendeu a cada aluno.
     int RegistrarNotaDoSemestre(float nota, const std::vector<int>& estrelas);
     /// As cartas da escolha pendente do aluno 'quem' (Aprendizados::Cartas): tres sorteadas entre os
     /// aprendizados da materia em que ele acabou de passar, com a semente do semestre e a dele
@@ -188,7 +186,7 @@ public:
     void SeguirNoSemestre();
     /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
     void TrancarSemestre();
-    /// Sai do semestre, acabado ou nao: o nivel de antes volta. O largado no meio rende as horas de todo semestre.
+    /// Sai do semestre, acabado ou nao: o nivel de antes volta.
     void SairDoSemestre();
     /// Para a tela de dificuldade, com o cursor no Modo Semestre: a volta do fim de um semestre e da tela das
     /// melhorias, para o proximo ficar a um botao.
@@ -496,9 +494,8 @@ private:
     std::uint32_t mSementeDoSemestre = 0;
     /// A simulacao com --sair-no-fim, no semestre que acabou (numa nota ou trancado): a linha SEMESTRE, e sai.
     void SairSeOSemestreAcabou() const;
-    /// O semestre que acabou vai para a ficha de cada aluno, uma vez (S9): o recorde, as mencoes e as horas
-    /// dele. Devolve quantas horas, sem as das provas, que ja entraram.
-    int RegistrarFimDoSemestre();
+    /// O semestre que acabou vai para a ficha de cada aluno, uma vez (S9): o recorde e as mencoes dele.
+    void RegistrarFimDoSemestre();
     bool mFimDoSemestreRegistrado = false;
     std::vector<std::string> mFrasesDoFimDoSemestre;
     int mHorasDoFimDoSemestre = 0;

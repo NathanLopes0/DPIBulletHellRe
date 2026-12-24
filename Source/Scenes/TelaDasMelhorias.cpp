@@ -49,7 +49,7 @@ void TelaDasMelhorias::Load() {
     bool semFicha = false;
     for (std::size_t quem = 0; quem < mGame->QuantosJogadores(); ++quem) semFicha = semFicha || !mGame->ProgressoEGravado(quem);
     CriarTexto(*this, mFonte.get(),
-               std::string("Todo semestre rende horas, até o reprovado. ") +
+               std::string("Toda prova rende horas, menos a de nota zerada. ") +
                    (semFicha ? "Sem matrícula, as melhorias valem só até sair." : "As melhorias ficam para sempre."),
                Vector2(meio, 92.0f), 20, 1100, 28, kOrdemDoTexto)->SetColor(Color::LightBlue);
 

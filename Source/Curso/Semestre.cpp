@@ -170,24 +170,22 @@ namespace {
     /// O maior numero de horas de um campo: um zero a mais no arquivo nao vira um semestre que compra tudo.
     constexpr int kMaximoDeHoras = 999;
 
-    /// "horas": quanto cada semestre rende.
-    void LerHoras(const nlohmann::json& horas, HorasDoSemestre::Tabela& t, std::vector<std::string>& problemas) {
-        if (!horas.is_object() || !horas.contains("porProva") || !horas["porProva"].is_array() || horas["porProva"].empty()) {
-            problemas.emplace_back("as \"horas\" deveriam ter uma lista \"porProva\", com pelo menos uma faixa");
+    /// "horas": quanto rende cada uma das 'provas' do semestre.
+    void LerHoras(const nlohmann::json& horas, const size_t provas, HorasDoSemestre::Tabela& t,
+                  std::vector<std::string>& problemas) {
+        const auto serve = [](const nlohmann::json& h) {
+            return h.is_number_integer() && h.get<int>() >= 1 && h.get<int>() <= kMaximoDeHoras;
+        };
+        if (!horas.is_object() || !horas.contains("porProva") || !horas["porProva"].is_array() || horas["porProva"].empty() ||
+            horas["porProva"].size() != provas || !std::all_of(horas["porProva"].begin(), horas["porProva"].end(), serve)) {
+            problemas.push_back("as \"horas\" deveriam ter uma lista \"porProva\", com as horas de cada uma das " +
+                                std::to_string(provas) + " provas");
             return;
         }
-        t.porSemestre = LerInteiro(horas, "semestre", 1, kMaximoDeHoras, "as \"horas\"", problemas);
-        t.concluido = LerInteiro(horas, "concluido", 0, kMaximoDeHoras, "as \"horas\"", problemas);
-        for (const auto& j : horas["porProva"]) {
-            HorasDoSemestre::Faixa f;
-            f.nota = static_cast<float>(LerInteiro(j, "nota", 0, 100, "uma faixa de \"porProva\"", problemas));
-            f.horas = LerInteiro(j, "horas", 1, kMaximoDeHoras, "uma faixa de \"porProva\"", problemas);
-            // Uma nota melhor nunca rende menos.
-            if (!t.porProva.empty() && (f.nota <= t.porProva.back().nota || f.horas < t.porProva.back().horas)) {
-                problemas.emplace_back("as faixas de \"porProva\" sobem, na nota e nas horas");
-            }
-            t.porProva.push_back(f);
-        }
+        t.porProva = horas["porProva"].get<std::vector<int>>();
+        // Reprovar rende menos que passar em qualquer uma.
+        const int menor = *std::min_element(t.porProva.begin(), t.porProva.end());
+        t.reprovada = LerInteiro(horas, "reprovada", 0, menor - 1, "as \"horas\"", problemas);
     }
 
     /// "melhorias": o preco e o efeito de cada nivel. O efeito de cada uma tem o nome dela, e um limite.
@@ -296,9 +294,8 @@ Regras LerRegras(const std::string& texto, const Materias::Lista& materias) {
     if (raiz.contains("horas") != raiz.contains("melhorias")) {
         r.problemas.emplace_back("\"horas\" e \"melhorias\" andam juntas: falta uma das duas");
     } else if (raiz.contains("horas")) {
-        r.horas.provas = static_cast<int>(r.etapas.size());
-        LerHoras(raiz["horas"], r.horas, r.problemas);
-        LerMelhorias(raiz["melhorias"], r.horas.provas, r.horas, r.problemas);
+        LerHoras(raiz["horas"], r.etapas.size(), r.horas, r.problemas);
+        LerMelhorias(raiz["melhorias"], static_cast<int>(r.etapas.size()), r.horas, r.problemas);
     }
     if (r.problemas.empty() && Emparelhar(Candidatos(r)).empty()) {
         r.problemas.emplace_back("as etapas nao cabem: os grupos nao tem materias diferentes para todas as "
@@ -418,8 +415,6 @@ Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Cadern
 const Prova* Andamento::Atual() const {
     return Acabou() ? nullptr : &mProvas[mNotas.size()];
 }
-
-int Andamento::Jogadas() const { return Feitas() + (mSubstituida == Feitas() ? 1 : 0); }
 
 bool Andamento::Registrar(const float nota) {
     if (Acabou()) return false;

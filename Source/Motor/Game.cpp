@@ -715,7 +715,6 @@ void Game::Shutdown()
     // ---- 1. limpeza dos recursos do jogo ----
 
     mScene.reset();
-    SairDoSemestre();
     mManches.Fechar();
 
     // Precisa ser antes de SDL_DestroyRenderer.
@@ -1386,12 +1385,12 @@ int Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estr
     SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
             mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
 
-    // As da prova entram ja, e as do semestre, quando ele acaba.
-    const int horas = HorasDoSemestre::DaProva(Semestre::Carregadas().horas, nota);
+    // As horas entram a cada prova, e nao so no fim: quem larga o semestre no meio fica com as das que fez.
+    const int horas = HorasDoSemestre::DaProva(Semestre::Carregadas().horas, prova - 1, nota);
     CreditarHoras(horas);
-    const int doFim = RegistrarFimDoSemestre();
+    RegistrarFimDoSemestre();
     SairSeOSemestreAcabou();
-    return horas + doFim;
+    return horas;
 }
 
 void Game::CreditarHoras(const int horas) {
@@ -1475,18 +1474,16 @@ void Game::TrancarSemestre() {
     SairSeOSemestreAcabou();
 }
 
-int Game::RegistrarFimDoSemestre() {
-    if (!mSemestre || !mSemestre->Acabou() || mFimDoSemestreRegistrado) return 0;
+void Game::RegistrarFimDoSemestre() {
+    if (!mSemestre || !mSemestre->Acabou() || mFimDoSemestreRegistrado) return;
     mFimDoSemestreRegistrado = true;
+    // O semestre trancado antes da primeira prova nao e um semestre.
+    if (mSemestre->Feitas() == 0) return;
 
-    // As das provas ja entraram, uma a uma (RegistrarNotaDoSemestre).
-    const HorasDoSemestre::Tabela& tabela = Semestre::Carregadas().horas;
-    const int doFim = HorasDoSemestre::DoFim(tabela, mSemestre->Jogadas(), mSemestre->Concluido());
-    CreditarHoras(doFim);
-    mHorasDoFimDoSemestre = HorasDoSemestre::DasProvas(tabela, mSemestre->Notas()) + doFim;
-    // Sem nota nenhuma nao ha recorde. Ele so vai para a ficha de quem tem uma, e nunca da simulacao: o placar e
-    // de gente jogando.
-    if (mSemestre->Feitas() == 0 || mSimulacao.Ativa()) return doFim;
+    // As horas ja entraram, uma prova de cada vez (RegistrarNotaDoSemestre): aqui, so a soma, para a tela do fim.
+    mHorasDoFimDoSemestre = HorasDoSemestre::DoSemestre(Semestre::Carregadas().horas, mSemestre->Notas());
+    // So vai para a ficha de quem tem uma, e nunca da simulacao: o placar e de gente jogando.
+    if (mSimulacao.Ativa()) return;
 
     RecordeDoSemestre::Marca marca;
     marca.provas = mSemestre->Feitas();
@@ -1516,7 +1513,6 @@ int Game::RegistrarFimDoSemestre() {
             SDL_Log("SEMESTRE: nao consegui gravar o semestre na ficha de %s.", mSessoes[quem].matricula.c_str());
         }
     }
-    return doFim;
 }
 
 const HorasDoSemestre::Carteira& Game::HorasDe(const std::size_t quem) const {
@@ -1562,8 +1558,6 @@ void Game::SairSeOSemestreAcabou() const {
 
 void Game::SairDoSemestre() {
     if (!mSemestre) return;
-    // O largado no meio - o gabinete parado, a janela fechada - nao vai para o placar (D13), mas rende como os outros.
-    if (!mSemestre->Acabou()) CreditarHoras(HorasDoSemestre::DoFim(Semestre::Carregadas().horas, mSemestre->Jogadas(), false));
     mSemestre.reset();
     mDificuldade = mNivelAntesDoSemestre;
 }

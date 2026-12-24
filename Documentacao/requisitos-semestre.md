@@ -76,13 +76,13 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
-| D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado: não vai para o placar, mas rende horas como os outros (S14) |
+| D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado. As horas das provas que ele já fez ficam (S14) |
 | D14 | Quantos poderes por matéria | **Decidido**: **seis** por matéria (cinco até a D16), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os seis são um de cada classe — tiro, defesa, campo, raspão e Ponto Extra — e mais um de qualquer das quatro primeiras |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), e o quinto, o do Ponto Extra, veio com a D16 |
 | D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
 | D17 | Oito provas | **Decidido** (23/12/2026): oito matérias, e não seis, para caber mais de uma *build*. **Proposta**: três fáceis, duas médias, duas difíceis e uma optativa, com os extras da D4 subindo aos poucos e um **aperto** nas quatro últimas (1, 2, 2 e 3): cada grau põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota, porque quem chega lá tem até sete aprendizados (4.8, 7.9) |
 | D18 | A classe Raspão | **Decidido** (23/12/2026): os efeitos que acontecem quando o aluno passa de raspão em tantos tiros viram uma classe, com uma *build* só deles, **no lugar da de movimento** (4.9). Se a primeira carta de cada classe libera algo, como a do Ponto Extra libera, fica para depois |
-| D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. Todo semestre rende horas, o reprovado também, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: todo semestre paga pelo menos uma melhoria de nível 1, e nenhum paga três. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
+| D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre não paga três melhorias, passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
 
 ## 3. Os sistemas
 
@@ -783,14 +783,13 @@ O que fica de um semestre para o outro, como nos *roguelikes* que o Nathan citou
 Vampire Survivors): reprovar na segunda prova também é ter avançado. As regras são puras
 (`Aluno/HorasDoSemestre.h`), e os números, do `semestre.json` (`arquivos-de-dados.md`).
 
-**Quanto rende.** Todo semestre rende 10 h quando acaba, o reprovado na primeira prova
-também. Cada prova aprovada rende mais 1 h, ou 2 h de 90 para cima, e passar nas oito, mais
-3 h: de 10 a 29 h.
+**Quanto rende.** Cada prova, na hora. Aprovada, 3 h, e a primeira, a única no Normal, 2 h;
+reprovada, 1 h, e com a nota zerada, nada. O semestre inteiro rende 23 h.
 
 **O que se compra.** Cinco melhorias de três níveis; o número é o que o nível dá no total.
-Tudo junto custa 350 h: 13 semestres perfeitos, ou 35 reprovados na primeira prova.
+Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 
-| Melhoria | O que faz | Nível 1 (10 h) | Nível 2 (20 h) | Nível 3 (40 h) |
+| Melhoria | O que faz | Nível 1 (8 h) | Nível 2 (16 h) | Nível 3 (32 h) |
 |---|---|---|---|---|
 | Monitoria | trocas de carta a mais, no semestre inteiro | 1 | 2 | 3 |
 | Prova Substitutiva | refaz, uma vez por semestre, a prova em que reprovou | até a 4ª | até a 6ª | qualquer uma |
@@ -798,19 +797,23 @@ Tudo junto custa 350 h: 13 semestres perfeitos, ou 35 reprovados na primeira pro
 | Atestado | os primeiros acertos sofridos em cada prova não tiram nota | 1 | 2 | 3 |
 | Veterano | escolhe poder antes da primeira prova | 1, entre 2 cartas | 1, entre 3 | 2, entre 3 |
 
-- **O ritmo** é do Nathan (24/12/2026), que na primeira versão comprou três no primeiro
-  semestre: **todo** semestre paga pelo menos uma de nível 1, e **nenhum** paga três.
-  `test_arquivos_de_dados.cpp` confere os dois. O preço de cada nível é o mesmo nas cinco,
-  para a escolha ser pelo efeito, e não pela mais barata.
-
+- **O ritmo** é do Nathan (24/12/2026), em duas rodadas. Na primeira versão ele comprou três
+  melhorias num semestre só: agora **nenhum paga três**, e passar nas três primeiras provas já
+  paga uma. Na segunda, todo semestre rendia 10 h, e dava para **perder de propósito** na
+  primeira prova, o que leva uns 40 s, e ganhar por minuto umas sete vezes o que rende jogar.
+- **Por isso a zerada não rende**: zerar é o único jeito de uma prova acabar antes do tempo. E
+  as horas acompanham o tempo de prova, para largar o semestre cedo e recomeçar não compensar.
+  Uma melhoria garantida em **três** provas é o mínimo em que a conta fecha: com duas, largar
+  ali renderia uns 70% a mais por minuto que ir até o fim. Com três, a diferença é de no máximo
+  uns 10%, e repetir só a primeira rende menos. `test_arquivos_de_dados.cpp` confere tudo isso.
+- **O preço** de cada nível é o mesmo nas cinco, para a escolha ser pelo efeito, e não pela mais
+  barata.
 - **O semestre continua possível sem nenhuma** (P4). Os efeitos são pequenos, os números das
   provas não mudaram, e a linha de base joga sem melhoria: o piloto parado da segunda prova
   zera a nota em 7 acertos sem nada, e em 10 com a Bolsa e o Atestado no nível 3.
-- **Quando entram.** As da prova são creditadas e gravadas na hora, e as do semestre, quando
-  ele acaba: reprovado, trancado, concluído ou largado no meio (o gabinete parado, a janela
-  fechada). O painel da prova que o acaba já soma as duas. Quem tranca antes de acabar a
-  primeira prova não ganha nada; quem reprova nela e tranca em vez de fazer a Substitutiva,
-  ganha. A prova que a Substitutiva refaz só rende na segunda vez.
+- **Quando entram.** As horas são creditadas e gravadas a cada prova: quem larga o semestre no
+  meio, ou fecha o jogo, fica com as que já ganhou. A prova que a Substitutiva refaz só rende
+  na segunda vez.
 - **De cada aluno.** Ficam na ficha dele (`"horasDoSemestre"`: o saldo e os níveis), sozinho
   ou em dupla, e valem no gabinete também. O visitante as tem enquanto joga. Comprar vale do
   próximo semestre em diante: a tela não abre no meio de um.
@@ -837,9 +840,9 @@ Tudo junto custa 350 h: 13 semestres perfeitos, ou 35 reprovados na primeira pro
   compra das optativas, que abrem quando o aluno junta as menções que cada uma já pedia. Quem
   tinha comprado uma continua com ela, e as atividades antigas ficam na ficha, sem uso.
 
-**O que espera o Nathan**: jogar e dizer se o ritmo novo está bom. Os preços e o que o
-semestre rende são os primeiros botões, e estão no `semestre.json`. Não foi medido quanto
-cada melhoria muda a chance de passar em cada prova.
+**O que espera o Nathan**: jogar e dizer se o ritmo novo está bom. Os preços e o que cada
+prova rende são os primeiros botões, e estão no `semestre.json`. Não foi medido quanto cada
+melhoria muda a chance de passar em cada prova.
 
 ## 4. A ordem
 

@@ -899,17 +899,16 @@ seguidas, para quem já passou na matéria secreta. São tantas provas quantas f
     { "grupo": "medias", "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "aperto": 1 }
   ],
   "horas": {
-    "semestre": 10,
-    "porProva": [ { "nota": 60, "horas": 1 }, { "nota": 90, "horas": 2 } ],
-    "concluido": 3
+    "porProva": [2, 3, 3],
+    "reprovada": 1
   },
   "melhorias": {
-    "monitoria":    [ { "preco": 10, "trocas": 1 }, { "preco": 20, "trocas": 2 }, { "preco": 40, "trocas": 3 } ],
-    "substitutiva": [ { "preco": 10, "ateAProva": 1 }, { "preco": 20, "ateAProva": 2 }, { "preco": 40, "ateAProva": 3 } ],
-    "bolsa":        [ { "preco": 10, "porCento": 4 }, { "preco": 20, "porCento": 8 }, { "preco": 40, "porCento": 12 } ],
-    "atestado":     [ { "preco": 10, "acertos": 1 }, { "preco": 20, "acertos": 2 }, { "preco": 40, "acertos": 3 } ],
-    "veterano":     [ { "preco": 10, "poderes": 1, "cartas": 2 }, { "preco": 20, "poderes": 1, "cartas": 3 },
-                      { "preco": 40, "poderes": 2, "cartas": 3 } ]
+    "monitoria":    [ { "preco": 8, "trocas": 1 }, { "preco": 16, "trocas": 2 }, { "preco": 32, "trocas": 3 } ],
+    "substitutiva": [ { "preco": 8, "ateAProva": 1 }, { "preco": 16, "ateAProva": 2 }, { "preco": 32, "ateAProva": 3 } ],
+    "bolsa":        [ { "preco": 8, "porCento": 4 }, { "preco": 16, "porCento": 8 }, { "preco": 32, "porCento": 12 } ],
+    "atestado":     [ { "preco": 8, "acertos": 1 }, { "preco": 16, "acertos": 2 }, { "preco": 32, "acertos": 3 } ],
+    "veterano":     [ { "preco": 8, "poderes": 1, "cartas": 2 }, { "preco": 16, "poderes": 1, "cartas": 3 },
+                      { "preco": 32, "poderes": 2, "cartas": 3 } ]
   }
 }
 ```
@@ -945,17 +944,17 @@ sem nenhum, o semestre não rende nada e o botão da tela de dificuldade some.
 
 | | |
 |---|---|
-| `horas.semestre` | as horas de todo semestre, de 1 para cima, o reprovado na primeira prova também. Entram quando ele acaba; o trancado antes de acabar a primeira prova não rende |
-| `horas.porProva` | as horas a mais de cada prova, em faixas de nota, da menor para a maior: valem as `horas` da mais alta que a `nota` dela alcança, e abaixo da primeira a prova não rende. Uma nota melhor nunca rende menos |
-| `horas.concluido` | as horas a mais de quem passa em todas |
+| `horas.porProva` | as horas de cada prova aprovada, na ordem das `etapas`: uma para cada, de 1 para cima |
+| `horas.reprovada` | as horas da prova que reprovou sem zerar a nota: de 0 a menos que a menor de `porProva`. A zerada não rende nada, sempre: é a única que acaba antes do tempo, e perder de propósito não pode render mais que jogar |
 | `melhorias.<chave>` | três níveis, cada um com o `preco` em horas e o que ele dá no total (e não a mais que o de antes): `trocas` de carta por semestre (`monitoria`), `ateAProva` que a Prova Substitutiva alcança (`substitutiva`), `porCento` a mais em cada Dúvida respondida (`bolsa`), `acertos` por prova que não tiram nota (`atestado`), e `poderes` de antes da primeira prova, cada um escolhido entre tantas `cartas` (`veterano`). Um nível não pode dar menos que o anterior |
 
 As melhorias são as cinco de `HorasDoSemestre::kTodas`: uma chave que falta ou que não
 existe é um problema de leitura, e o modo não começa.
 
-> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): o pior semestre tem de pagar o
-> nível 1 de qualquer melhoria, e o melhor não pode pagar três. Mudou um número, rode a
-> suíte.
+> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): as três primeiras provas têm de
+> pagar o nível 1 de qualquer melhoria, o semestre inteiro não pode pagar três, e largar o
+> semestre cedo não pode render mais horas por minuto que ir até o fim. Mudou um número,
+> rode a suíte.
 
 ---
 
