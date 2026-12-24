@@ -1144,7 +1144,7 @@ do *cache* passou a ser a `c126_e4`, porque a semente 193 fecha agora a redundâ
 o tamanho e o aviso das zonas são justos, se a prova 4, que continua fácil para quem só desvia
 bem, pede mais, nem quanto valem o índice, a PCA e os outros de movimento na mão de alguém.
 
-**O que falta medir**: a dupla, com dois cadernos no mesmo campo.
+A dupla, com dois cadernos no mesmo campo, foi medida depois (7.12).
 
 ### 4.8 A classe Ponto Extra e as oito provas
 
@@ -2761,8 +2761,7 @@ O que se pretendia, e o que deu:
 - **Os de movimento valem pouco para o piloto**: ele já desvia de quase tudo com a rapidez de
   sempre, e não escolhe caminho por causa deles. A build de movimento fica na borda da faixa;
   quanto ela vale na mão de uma pessoa, a simulação não diz.
-- **A dupla não foi medida**: dois cadernos no mesmo campo só passaram pelas quatro lutas da
-  linha de base.
+- **A dupla não foi medida aqui**: ela está na 7.12.
 
 ### 7.9 A classe Ponto Extra e as oito provas
 
@@ -2834,8 +2833,8 @@ só, é o de depois.
 - **Quem chega ao fim sem *build* nenhuma não passa**: sem poderes, a oitava reprova nas dezesseis.
   O rodízio do piloto, que pega de tudo um pouco, passa em quinze.
 
-**Não foi medido**: a dupla com a classe em um dos dois só, e o que muda para quem vai buscar as
-estrelas.
+**Não foi medido**: o que muda para quem vai buscar as estrelas. A dupla com a classe em um dos dois
+só está na 7.12.
 
 ### 7.10 O gasto do Ponto Extra pela *build*, e os poderes de movimento
 
@@ -2910,3 +2909,81 @@ grande, e a tabela só diz que nenhuma atrapalha além dele.
 | `chmod 777` | −2,3 ± 6,6 | 16 | 5,8 |
 
 O `chmod 777` é o que o piloto menos aproveita: ele mira no professor, e não caça o tiro que abriu.
+
+### 7.12 A dupla
+
+Medida em 24/12/2026 (issue #29), com o piloto `esquiva` nos dois alunos, cada prova sozinha
+(`--etapa K`), nas sementes 1 a 16, na versão `ccc5629`. Os cadernos são os que os dois teriam naquela
+prova, com as cartas sorteadas da tela, o peso das conexões com o parceiro inclusive. **O jogo não
+mudou.** Três jeitos de escolher: ninguém pega carta; os dois pegam **ao acaso**; os dois **combinam** (a
+carta que mais fecha conexão com o parceiro e, no empate, a que mais fecha no próprio caderno). Sozinho,
+quem combina é quem procura conexão no próprio caderno.
+
+A nota e, depois do ponto, os acertos sofridos (na dupla, os dos dois somados):
+
+| Quem | Prova 4 | Prova 5 | Prova 6 | Prova 7 | Prova 8 | Passam | Nota de 99 para cima |
+|---|---|---|---|---|---|---|---|
+| sozinho, sem poderes | 85,8 · 12,5 | 85,4 · 12,2 | 48,5 · 14,7 | 55,5 · 12,9 | 2,1 · 10,8 | 52 de 80 | 0 |
+| sozinho, ao acaso | 89,9 · 10,8 | 94,3 · 9,1 | 91,4 · 10,8 | 87,1 · 6,4 | 80,8 · 10,4 | 79 de 80 | 9 |
+| sozinho, procurando conexão | 91,7 · 10,7 | 93,7 · 9,7 | 88,0 · 12,9 | 89,5 · 7,9 | 83,7 · 11,5 | 79 de 80 | 13 |
+| dupla, sem poderes | 92,9 · 13,9 | 93,4 · 15,7 | 86,6 · 23,1 | 84,7 · 13,6 | 71,5 · 22,6 | 79 de 80 | 2 |
+| dupla, ao acaso | 98,4 · 7,8 | 97,8 · 8,9 | 96,4 · 11,6 | 97,7 · 4,6 | 96,9 · 8,9 | 80 de 80 | 36 |
+| dupla, combinando | 98,3 · 8,5 | 98,1 · 9,1 | 97,1 · 12,9 | 98,3 · 5,8 | 97,9 · 9,0 | 80 de 80 | 46 |
+
+- **A dupla está fácil demais.** Com poderes, ela não reprovou em nenhuma das 160 lutas, e metade delas
+  acaba com 99 ou mais. A última prova não aperta: 97 ou 98, contra 81 a 84 sozinho.
+- **Já é assim sem carta nenhuma**: na oitava, a dupla passa em 15 de 16, e sozinho ninguém passa. Um
+  acerto sofrido custa 2,4 pontos na dupla e 6 sozinho, antes do aperto (`Nota::PerdaPorJogador`).
+
+**As conexões entre os dois não são a causa.** As mesmas lutas, com os mesmos cadernos, com elas e com
+elas desligadas; só entram as provas em que já há alguma entre os dois:
+
+| Piloto | Provas | Lutas | Com | Sem | Diferença |
+|---|---|---|---|---|---|
+| `esquiva` | 4 a 8 | 55 | 98,3 | 97,2 | +1,1 ± 0,4 |
+| `segue` (não desvia) | 6 a 8 | 44 | 84,0 | 83,9 | +0,1 ± 1,5 |
+
+- **Com o `esquiva`, a nota está perto do teto** e esconderia uma diferença maior; por isso o `segue`, que
+  fica longe dele. Também com ele, a diferença cabe no erro.
+- **Uma luta só engana**: a `d1_e6` da linha de base foi de 39,8 a 82,3 com o *backtracking*. Nestas 44, 21
+  subiram mais de um ponto e 16 desceram.
+- **Quantas são**: em 3000 semestres, 0,8 entre os dois por semestre ao acaso, e 1,6 para quem combina;
+  45% e 26% não têm nenhuma.
+
+**As classes, na oitava prova.** Nenhum par reprova nas dezesseis sementes:
+
+| J1 e J2 | Nota · acertos sofridos | 99 ou mais | Tempo sob pressão |
+|---|---|---|---|
+| Ponto Extra e Ponto Extra | 99,3 ± 0,4 · 5,2 | 13 | 25% |
+| defesa e campo | 99,1 ± 0,3 · 6,7 | 11 | 51% |
+| campo e campo | 98,4 ± 0,5 · 11,7 | 8 | 44% |
+| Ponto Extra e tiro | 98,1 ± 0,7 · 8,2 | 10 | 48% |
+| defesa e defesa | 97,3 ± 1,1 · 6,3 | 9 | 61% |
+| Ponto Extra e defesa | 97,0 ± 0,8 · 7,2 | 6 | 45% |
+| tiro e tiro | 96,3 ± 0,9 · 13,1 | 5 | 61% |
+| raspão e raspão | 95,6 ± 1,1 · 11,1 | 4 | 63% |
+
+- **O Ponto Extra nos dois é o que mais esvazia a prova**: sob pressão em um quarto do tempo. Num só dos
+  dois, a nota fica junto da dos outros pares.
+- **Defesa nos dois** passa sem levar tiro em 4 das 16.
+
+**Ajustes experimentados numa cópia à parte**, que não entraram no jogo. *Ganho*: tudo o que sobe a nota da
+dupla, vezes 0,6. *Perda*: cada acerto sofrido, de 2,4 para 4 pontos. Sementes 1 a 8, a nota e quantas
+passam:
+
+| Quem | Prova | Hoje | Só a perda | Só o ganho | Os dois | Sozinho, nas mesmas sementes |
+|---|---|---|---|---|---|---|
+| sem poderes | 6 | 87,0 · 8 | 81,0 · 8 | 79,4 · 8 | 49,0 · 5 | 63,9 · 7 |
+| sem poderes | 8 | 72,3 · 7 | 26,8 · 2 | 37,7 · 1 | 4,8 · 0 | 3,6 · 0 |
+| ao acaso | 6 | 96,3 · 8 | — | 94,5 · 8 | 89,7 · 8 | 89,3 · 8 |
+| ao acaso | 8 | 96,3 · 8 | 94,4 · 8 | 93,6 · 8 | 76,6 · 7 | 77,1 · 7 |
+| combinando | 6 | 96,9 · 8 | 93,8 · 8 | 94,0 · 8 | 88,9 · 8 | 86,5 · 8 |
+| combinando | 8 | 99,9 · 8 | 99,4 · 8 | 98,9 · 8 | 97,3 · 8 | 84,8 · 8 |
+
+- **Os dois juntos põem a dupla que escolhe ao acaso onde está quem joga sozinho.** Quem combina ainda
+  sobra na oitava.
+- Cobrar por acerto sofrido o mesmo que sozinho (6 pontos), sem mexer no ganho, derruba quem não tem
+  poderes (4,5 na oitava) e não alcança quem combina (98,8).
+
+**O que a medida não diz**: os pilotos desviam bem e não se atrapalham. Uma dupla de verdade deve tirar
+menos. O ajuste só foi medido nas provas 6 e 8, em 8 sementes.
