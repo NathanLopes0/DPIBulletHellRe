@@ -36,7 +36,7 @@ protected:
 
     /// O gorro por cima do desenho que acabou de sair: o quadro 'quadro' da folha, desenhado em
     /// 'destino', girado 'angulo' graus em volta do meio e talvez espelhado. Sem gorro, nada.
-    void DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_Rect& destino, double angulo,
+    void DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_FRect& destino, double angulo,
                        bool espelhado);
 
     // Aplica o color mod deste componente na textura, imediatamente antes de desenhar.

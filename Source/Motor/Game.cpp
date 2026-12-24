@@ -56,7 +56,6 @@ Game::Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabi
     mRenderer(nullptr),
     mWindowWidth(windowWidth),
     mWindowHeight(windowHeight),
-    mTicksCount(0),
     mIsGameRunning(true),
     mScene(nullptr),
     mSelectedStage(0),
@@ -143,8 +142,8 @@ bool Game::Initialize() {
     if (mSimulacao.semente) Random::Seed(*mSimulacao.semente);
     else Random::Init();
 
-    // Start counter for deltaTime.
-    mTicksCount = SDL_GetTicks64();
+    AcertarACadencia();
+    mInicioDoQuadro = SDL_GetPerformanceCounter();
 
     LoadInitialScene();
 
@@ -255,11 +254,44 @@ void Game::LoadInitialScene()
 void Game::RunLoop() {
     while (mIsGameRunning)
     {
+        // A espera vem antes de ler os botoes: o quadro responde ao que esta apertado agora, e nao ao
+        // que estava antes de esperar.
+        EsperarOQuadro();
         ProcessInput();
         UpdateGame();
         GenerateOutput();
     }
 }
+
+void Game::EsperarOQuadro() {
+    const auto frequencia = static_cast<double>(SDL_GetPerformanceFrequency());
+    const auto desde = [&] {
+        return static_cast<double>(SDL_GetPerformanceCounter() - mInicioDoQuadro) / frequencia;
+    };
+    // Com passo fixo (--passo), nao ha relogio a esperar: o quadro anda o quanto a maquina der.
+    if (mSimulacao.passo > 0.0f) {
+        mPasso = mSimulacao.passo;
+        return;
+    }
+    // Dorme o grosso da espera, e so os ultimos 2 ms giram: o sono do sistema passa do pedido.
+    const double espera = mCadencia.Espera();
+    for (double falta = espera - desde(); falta > 0.0; falta = espera - desde()) {
+        if (falta > 0.003) SDL_Delay(static_cast<Uint32>((falta - 0.002) * 1000.0));
+    }
+    const Uint64 agora = SDL_GetPerformanceCounter();
+    mPasso = mCadencia.Passo(static_cast<double>(agora - mInicioDoQuadro) / frequencia);
+    mInicioDoQuadro = agora;
+}
+
+void Game::AcertarACadencia() {
+    SDL_RendererInfo desenho{};
+    const bool espera = SDL_GetRendererInfo(mRenderer, &desenho) == 0 && (desenho.flags & SDL_RENDERER_PRESENTVSYNC) != 0;
+    SDL_DisplayMode monitor{};
+    const int qual = SDL_GetWindowDisplayIndex(mWindow);
+    const bool sabe = qual >= 0 && SDL_GetCurrentDisplayMode(qual, &monitor) == 0;
+    mCadencia.DefinirMonitor(sabe ? monitor.refresh_rate : 0, espera);
+}
+
 namespace {
     bool SelectAbreAsOpcoes(Scene::SceneType atual);   // com a tabela da ociosidade, mais abaixo
 }
@@ -279,6 +311,10 @@ void Game::ProcessInput()
             case SDL_WINDOWEVENT:
                 // Quem sai da janela no meio da luta nao quer voltar e achar a nota no chao.
                 if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST && mScene) mScene->AoPerderOFoco();
+                // Outro monitor pode ter outra taxa.
+                if (event.window.event == SDL_WINDOWEVENT_MOVED || event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+                    AcertarACadencia();
+                }
                 break;
             default: ;
         }
@@ -323,37 +359,7 @@ void Game::ProcessInput()
 
 void Game::UpdateGame()
 {
-    float deltaTime = 0.0f;
-    // Calculo de deltaTime pro resto do jogo.
-    {
-        // Com passo fixo (--passo), nao ha relogio a esperar: o quadro anda o quanto a maquina der.
-        if (mSimulacao.passo <= 0.0f)
-        {
-            // Espera pelo menos 16 ms desde o quadro anterior.
-            const Uint64 limite = mTicksCount + 16;
-
-            while (SDL_GetTicks64() < limite) {}
-        }
-
-        // Lê o relógio uma única vez.
-        const Uint64 agora = SDL_GetTicks64();
-
-        // Faz a subtração ainda em inteiro.
-        const Uint64 decorridoMs = agora - mTicksCount;
-
-        mTicksCount = agora;
-
-        // Somente o intervalo pequeno entre quadros vira float.
-        const double segundos =
-            static_cast<double>(decorridoMs) / 1000.0;
-
-        deltaTime = static_cast<float>(
-            std::clamp(segundos, 0.0, 0.05)
-        );
-
-        if (mSimulacao.passo > 0.0f)
-            deltaTime = mSimulacao.passo;
-    }
+    const float deltaTime = mPasso;
 
     // A cena velha fica parada enquanto a tela cobre (Transicao.h).
     if (mScene && !mTransicao.Cobrindo()) {

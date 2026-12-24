@@ -3,6 +3,9 @@
 //
 
 #include "DrawSpriteComponent.h"
+
+#include <cmath>
+
 #include "../../Motor/Daltonizar.h"
 #include "../../Scenes/Scene.h"
 #include "../../Actors/Actor.h"
@@ -58,7 +61,9 @@ void DrawSpriteComponent::Draw(SDL_Renderer *renderer)
     SDL_RenderCopyEx(renderer, mSpriteSheetSurface, &srcrect, &dstrect,
                      0.0, nullptr, flipflag);
 
-    DesenharGorro(renderer, srcrect, dstrect, 0.0, flipflag == SDL_FLIP_HORIZONTAL);
+    const SDL_FRect destino = {static_cast<float>(posx), static_cast<float>(posy),
+                               static_cast<float>(scaledWidth), static_cast<float>(scaledHeight)};
+    DesenharGorro(renderer, srcrect, destino, 0.0, flipflag == SDL_FLIP_HORIZONTAL);
 }
 
 void DrawSpriteComponent::DefinirGorro(const Natal::Gorro& gorro) {
@@ -72,7 +77,7 @@ void DrawSpriteComponent::PrepararGorro(const std::string& caminho) {
     if (GetScene()->GetGame()->EmNatal() && Natal::FolhaDeProfessor(caminho)) mFolhaDoGorro = caminho;
 }
 
-void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_Rect& destino,
+void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_FRect& destino,
                                         const double angulo, const bool espelhado) {
     if (mFolhaDoGorro.empty() && !mGorroDefinido) return;
 
@@ -94,10 +99,11 @@ void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& 
     SDL_QueryTexture(mTexturaDoGorro, nullptr, nullptr, &largura, &altura);
 
     Natal::Desenho desenho;
-    desenho.x = static_cast<float>(destino.x);
-    desenho.y = static_cast<float>(destino.y);
-    desenho.w = static_cast<float>(destino.w);
-    desenho.h = static_cast<float>(destino.h);
+    // A conta do gorro e em pixels inteiros; a fracao do desenho volta depois, e os dois andam juntos.
+    desenho.x = std::floor(destino.x);
+    desenho.y = std::floor(destino.y);
+    desenho.w = destino.w;
+    desenho.h = destino.h;
     desenho.larguraDoQuadro = static_cast<float>(quadro.w);
     desenho.angulo = angulo;
     desenho.espelhado = espelhado;
@@ -109,9 +115,10 @@ void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& 
     Daltonizar::Tinto(mTexturaDoGorro, mColorR, mColorG, mColorB);
     SDL_SetTextureAlphaMod(mTexturaDoGorro, alfa);
 
-    const SDL_Rect onde{r.x, r.y, r.w, r.h};
-    const SDL_Point pivo{r.pivoX, r.pivoY};
-    SDL_RenderCopyEx(renderer, mTexturaDoGorro, nullptr, &onde, r.angulo, &pivo, SDL_FLIP_NONE);
+    const SDL_FRect onde{static_cast<float>(r.x) + destino.x - desenho.x, static_cast<float>(r.y) + destino.y - desenho.y,
+                         static_cast<float>(r.w), static_cast<float>(r.h)};
+    const SDL_FPoint pivo{static_cast<float>(r.pivoX), static_cast<float>(r.pivoY)};
+    SDL_RenderCopyExF(renderer, mTexturaDoGorro, nullptr, &onde, r.angulo, &pivo, SDL_FLIP_NONE);
 }
 
 void DrawSpriteComponent::SetColor(Uint8 red, Uint8 green, Uint8 blue) {
