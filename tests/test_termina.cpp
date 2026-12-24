@@ -21,7 +21,7 @@ TEST_CASE("Termina: cada laco da uma volta por vez e para quando a condicao falh
     CHECK(Passo(Programa::Crescente, 4) == 5);
     CHECK(Passo(Programa::DeTresEmTres, 7) == 10);
     CHECK_FALSE(Passo(Programa::DeTresEmTres, 10));
-    CHECK(Codigo(Programa::DeDoisEmDois) == "enquanto (n != 0) n = n - 2;");
+    CHECK(Codigo(Programa::DeDoisEmDois) == "while n <> 0 do n := n - 2;");
 }
 
 TEST_CASE("Termina: os valores do contador sao as voltas do laco, ate parar ou ate o limite") {
@@ -74,12 +74,13 @@ TEST_CASE("Termina: as rodadas variam o programa e a entrada, e umas param e out
 
 TEST_CASE("Termina: o placar pergunta ao Termina, e o Paradoxo faz o contrario da resposta") {
     const Rodada r{Programa::DeDoisEmDois, 7};
-    CHECK(Placar(r, std::nullopt) == "enquanto (n != 0) n = n - 2;\nTermina(P, 7) = ?");
-    CHECK(Placar(r, false) == "enquanto (n != 0) n = n - 2;\nTermina(P, 7) = NÃO");
+    CHECK(Codigo(Programa::Metade) == "while n > 1 do n := n div 2;");
+    CHECK(Placar(r, std::nullopt) == "while n <> 0 do n := n - 2;\nTermina(P, 7) = ?");
+    CHECK(Placar(r, false) == "while n <> 0 do n := n - 2;\nTermina(P, 7) = NÃO");
     CHECK(Resposta(true) == "SIM");
     CHECK(Pergunta(r) == "Termina(P, 7)");
-    CHECK(PlacarDoParadoxo(true, false) == "Paradoxo: se Termina(Paradoxo)\nSIM → o Paradoxo repete");
-    CHECK(PlacarDoParadoxo(false, false) == "Paradoxo: se Termina(Paradoxo)\nNÃO → o Paradoxo para");
+    CHECK(PlacarDoParadoxo(true, false) == "Paradoxo: while Termina(Paradoxo) do;\nSIM → o Paradoxo repete");
+    CHECK(PlacarDoParadoxo(false, false) == "Paradoxo: while Termina(Paradoxo) do;\nNÃO → o Paradoxo para");
     CHECK(PlacarDoParadoxo(std::nullopt, true) == "Termina não pode existir.\ncontradição!");
     // Ele comeca dizendo que para, e muda de ideia a cada virada.
     CHECK(VereditoDaVirada(0));

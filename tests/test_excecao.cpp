@@ -20,20 +20,22 @@ namespace {
     }
 }
 
-TEST_CASE("Excecao: a hierarquia - o catch do tipo de cima trata o de baixo") {
-    CHECK(EhUm(Tipo::NullPointerException, Tipo::RuntimeException));
-    CHECK(EhUm(Tipo::NullPointerException, Tipo::Exception));
-    CHECK(EhUm(Tipo::IOException, Tipo::Exception));
-    CHECK(EhUm(Tipo::Reprovado, Tipo::Exception));
-    CHECK(EhUm(Tipo::IOException, Tipo::IOException));
-    CHECK_FALSE(EhUm(Tipo::IOException, Tipo::RuntimeException));
-    CHECK_FALSE(EhUm(Tipo::NullPointerException, Tipo::IOException));
-    CHECK_FALSE(EhUm(Tipo::Exception, Tipo::IOException));
+TEST_CASE("Excecao: a hierarquia - o except do tipo de cima trata o de baixo") {
+    CHECK(EhUm(Tipo::EAccessViolation, Tipo::EExternal));
+    CHECK(EhUm(Tipo::EAccessViolation, Tipo::Exception));
+    CHECK(EhUm(Tipo::EInOutError, Tipo::Exception));
+    CHECK(EhUm(Tipo::EReprovado, Tipo::Exception));
+    CHECK(EhUm(Tipo::EInOutError, Tipo::EInOutError));
+    CHECK(EhUm(Tipo::EDivByZero, Tipo::EExternal));
+    CHECK_FALSE(EhUm(Tipo::EDivByZero, Tipo::EAccessViolation));
+    CHECK_FALSE(EhUm(Tipo::EInOutError, Tipo::EExternal));
+    CHECK_FALSE(EhUm(Tipo::EAccessViolation, Tipo::EInOutError));
+    CHECK_FALSE(EhUm(Tipo::Exception, Tipo::EInOutError));
     CHECK(Pai(Tipo::Exception) == Tipo::Exception);
 }
 
 TEST_CASE("Excecao: a excecao sobe ate quem a trata, e cada faixa sem tratamento cai") {
-    // Rodada 0: o catch de f trata a IOException; o finally de g roda no caminho.
+    // Rodada 0: o except de F trata a EInOutError; o finally de g roda no caminho.
     auto p = Propagar(RodadaDaVez(0));
     REQUIRE(p.size() == 4u);
     CHECK(p[0].quadro == 3);
@@ -45,25 +47,25 @@ TEST_CASE("Excecao: a excecao sobe ate quem a trata, e cada faixa sem tratamento
     CHECK(p[3].quadro == 1);
     CHECK(QuemCaptura(RodadaDaVez(0)) == 1);
 
-    // A mesma pilha com outra excecao vai ate o main.
+    // A mesma pilha com outra excecao vai ate o programa.
     CHECK(QuemCaptura(RodadaDaVez(1)) == 0);
     CHECK(Contar(Propagar(RodadaDaVez(1)), Acontece::Desempilha) == 3);
 
-    // A hierarquia: o catch (RuntimeException) de f trata a NullPointerException.
+    // A hierarquia: o except de F trata a EAccessViolation.
     CHECK(QuemCaptura(RodadaDaVez(2)) == 1);
     CHECK(Contar(Propagar(RodadaDaVez(2)), Acontece::Desempilha) == 1);
 
-    // Ninguem trata: a pilha inteira cai, e a excecao escapa do main.
+    // Ninguem trata: a pilha inteira cai, e a excecao escapa do programa.
     const auto tudo = Propagar(RodadaDaVez(3));
     CHECK(QuemCaptura(RodadaDaVez(3)) == -1);
     CHECK(Contar(tudo, Acontece::Desempilha) == 4);
     CHECK(Contar(tudo, Acontece::Finally) == 1);
     CHECK(tudo.back().o == Acontece::Escapa);
 
-    // A repescagem e um catch.
-    CHECK(RodadaDaVez(4).lancada == Tipo::Reprovado);
+    // A repescagem e um except.
+    CHECK(RodadaDaVez(4).lancada == Tipo::EReprovado);
     CHECK(QuemCaptura(RodadaDaVez(4)) == 0);
-    CHECK(PlacarDoDesfecho(RodadaDaVez(4)).find("repescagem();") != std::string::npos);
+    CHECK(PlacarDoDesfecho(RodadaDaVez(4)).find("repescagem;") != std::string::npos);
 }
 
 TEST_CASE("Excecao: a excecao sobe uma faixa a cada kPorQuadro, e a rodada cabe no relogio") {
@@ -73,7 +75,7 @@ TEST_CASE("Excecao: a excecao sobe uma faixa a cada kPorQuadro, e a rodada cabe 
         const Rodada r = RodadaDaVez(k);
         REQUIRE(!r.pilha.empty());
         CHECK(static_cast<int>(r.pilha.size()) <= kMaiorPilha);
-        CHECK(r.pilha.front().funcao == "main");
+        CHECK(r.pilha.front().funcao == "programa");
         // As chamadas empilham antes do lancamento.
         CHECK(static_cast<float>(r.pilha.size() - 1) * kEntreChamadas < kLancamento);
         const auto passos = Propagar(r);
@@ -136,14 +138,15 @@ TEST_CASE("Excecao: a excecao sobe sem cobrir o canto de nenhuma faixa") {
 }
 
 TEST_CASE("Excecao: os textos") {
-    CHECK(Rotulo(Quadro{"f", Tipo::IOException, false}) == "f() · catch (IOException e)");
-    CHECK(Rotulo(Quadro{"g", std::nullopt, true}) == "g() · finally");
-    CHECK(Rotulo(Quadro{"h", std::nullopt, false}) == "h()");
-    CHECK(PlacarDasChamadas(RodadaDaVez(0)) == "main() → f() → g() → h()");
-    CHECK(PlacarDoLancamento(RodadaDaVez(0)).find("h(): throw new IOException();") != std::string::npos);
-    CHECK(PlacarDoDesfecho(RodadaDaVez(0)) == "throw new IOException();\ncapturada em f()");
-    CHECK(PlacarDoDesfecho(RodadaDaVez(3)) == "Exception in thread \"main\"\njava.lang.NullPointerException");
-    CHECK(CaraDaExcecao(Tipo::IOException) == "IOException");
+    CHECK(Rotulo(Quadro{"F", Tipo::EInOutError, false}) == "F · except on EInOutError");
+    CHECK(Rotulo(Quadro{"G", std::nullopt, true}) == "G · finally");
+    CHECK(Rotulo(Quadro{"H", std::nullopt, false}) == "H");
+    CHECK(PlacarDasChamadas(RodadaDaVez(0)) == "programa → F → G → H");
+    CHECK(PlacarDoLancamento(RodadaDaVez(0)).find("H: reset(prova);  { sem o arquivo }") != std::string::npos);
+    CHECK(PlacarDoDesfecho(RodadaDaVez(0)) == "reset(prova);  { sem o arquivo }\nEInOutError capturada em F");
+    CHECK(PlacarDoDesfecho(RodadaDaVez(3)) == "p^ := 60;  { p = nil }\nAn unhandled exception occurred: EAccessViolation");
+    CHECK(PlacarDoDesfecho(RodadaDaVez(1)) == "p^ := 60;  { p = nil }\nEAccessViolation capturada no programa");
+    CHECK(CaraDaExcecao(Tipo::EInOutError) == "EInOutError");
 }
 
 TEST_CASE("Excecao: a cortina do Dificil e mais fechada, e ainda tem um destroco em cima do aluno") {
@@ -174,9 +177,9 @@ TEST_CASE("Excecao: as rodadas sao geradas, e todo desfecho acontece") {
         const Excecao::Rodada r = Excecao::Gerar(s);
         REQUIRE(r.pilha.size() >= 3u);
         REQUIRE(r.pilha.size() <= static_cast<size_t>(Excecao::kMaiorPilha));
-        CHECK(r.pilha.front().funcao == "main");
+        CHECK(r.pilha.front().funcao == "programa");
         CHECK_FALSE(r.pilha.back().captura.has_value());   // quem lanca nao trata a propria
-        CHECK(r.lancada != T::Reprovado);
+        CHECK(r.lancada != T::EReprovado);
         CHECK(r.lancada != T::Exception);
         alturas.insert(r.pilha.size());
         lancadas.insert(static_cast<int>(r.lancada));
@@ -198,10 +201,10 @@ TEST_CASE("Excecao: as rodadas sao geradas, e todo desfecho acontece") {
 
 }
 
-TEST_CASE("Excecao: a ultima rodada de cada volta da luta e sempre o catch da repescagem") {
+TEST_CASE("Excecao: a ultima rodada de cada volta da luta e sempre o except da repescagem") {
     Variacao::Sorteio s = Variacao::SorteioDa(3u, "StateFinal");
     for (int k = 0; k < 2 * Excecao::kRodadas; ++k) {
         const Excecao::Rodada r = Excecao::RodadaDaLuta(s, k);
-        CHECK((r.lancada == Excecao::Tipo::Reprovado) == (k % Excecao::kRodadas == Excecao::kRodadas - 1));
+        CHECK((r.lancada == Excecao::Tipo::EReprovado) == (k % Excecao::kRodadas == Excecao::kRodadas - 1));
     }
 }

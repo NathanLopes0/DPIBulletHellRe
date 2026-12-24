@@ -11,7 +11,7 @@ namespace Excecao {
 
     namespace {
         Quadro Chamada(const std::string& funcao) { return Quadro{funcao, std::nullopt, false}; }
-        Quadro Catch(const std::string& funcao, const Tipo t) { return Quadro{funcao, t, false}; }
+        Quadro Except(const std::string& funcao, const Tipo t) { return Quadro{funcao, t, false}; }
         Quadro Finally(const std::string& funcao) { return Quadro{funcao, std::nullopt, true}; }
 
         const char* const kPonto = " · ";
@@ -20,7 +20,8 @@ namespace Excecao {
 
     Tipo Pai(const Tipo t) {
         switch (t) {
-            case Tipo::NullPointerException: return Tipo::RuntimeException;
+            case Tipo::EAccessViolation:
+            case Tipo::EDivByZero:       return Tipo::EExternal;
             default: return Tipo::Exception;
         }
     }
@@ -36,31 +37,32 @@ namespace Excecao {
 
     std::string Nome(const Tipo t) {
         switch (t) {
-            case Tipo::Exception:            return "Exception";
-            case Tipo::IOException:          return "IOException";
-            case Tipo::RuntimeException:     return "RuntimeException";
-            case Tipo::NullPointerException: return "NullPointerException";
-            case Tipo::Reprovado:            return "Reprovade";
+            case Tipo::Exception:        return "Exception";
+            case Tipo::EInOutError:          return "EInOutError";
+            case Tipo::EExternal:     return "EExternal";
+            case Tipo::EAccessViolation: return "EAccessViolation";
+            case Tipo::EDivByZero:       return "EDivByZero";
+            case Tipo::EReprovado:       return "EReprovade";
         }
         return "";
     }
 
     Rodada RodadaDaVez(const int k) {
         switch (((k % kRodadas) + kRodadas) % kRodadas) {
-            // O catch de f trata a IOException: so h e g caem, e o finally de g roda.
-            case 0: return {{Catch("main", Tipo::Exception), Catch("f", Tipo::IOException), Finally("g"), Chamada("h")},
-                            Tipo::IOException};
-            // A mesma pilha, outra excecao: f nao a trata, e ela vai ate o main.
-            case 1: return {{Catch("main", Tipo::Exception), Catch("f", Tipo::IOException), Finally("g"), Chamada("h")},
-                            Tipo::NullPointerException};
-            // A hierarquia: o catch de RuntimeException trata a NullPointerException.
-            case 2: return {{Chamada("main"), Catch("f", Tipo::RuntimeException), Chamada("h")},
-                            Tipo::NullPointerException};
-            // Ninguem trata: a pilha inteira cai, e o programa capota.
-            case 3: return {{Chamada("main"), Finally("f"), Catch("g", Tipo::IOException), Chamada("h")},
-                            Tipo::NullPointerException};
-            // A repescagem e um catch.
-            default: return {{Catch("main", Tipo::Reprovado), Chamada("f"), Chamada("h")}, Tipo::Reprovado};
+            // O except de F trata a EInOutError: so H e G caem, e o finally de G roda.
+            case 0: return {{Except("programa", Tipo::Exception), Except("F", Tipo::EInOutError), Finally("G"), Chamada("H")},
+                            Tipo::EInOutError};
+            // A mesma pilha, outra excecao: F nao a trata, e ela vai ate o programa.
+            case 1: return {{Except("programa", Tipo::Exception), Except("F", Tipo::EInOutError), Finally("G"), Chamada("H")},
+                            Tipo::EAccessViolation};
+            // A hierarquia: o except de EExternal trata a EAccessViolation.
+            case 2: return {{Chamada("programa"), Except("F", Tipo::EExternal), Chamada("H")},
+                            Tipo::EAccessViolation};
+            // Ninguem trata: a pilha inteira cai, e o programa aborta.
+            case 3: return {{Chamada("programa"), Finally("F"), Except("G", Tipo::EInOutError), Chamada("H")},
+                            Tipo::EAccessViolation};
+            // A repescagem e um except.
+            default: return {{Except("programa", Tipo::EReprovado), Chamada("F"), Chamada("H")}, Tipo::EReprovado};
         }
     }
 
@@ -87,8 +89,8 @@ namespace Excecao {
     }
 
     std::string Rotulo(const Quadro& q) {
-        std::string texto = q.funcao + "()";
-        if (q.captura) texto += std::string(kPonto) + "catch (" + Nome(*q.captura) + " e)";
+        std::string texto = q.funcao;
+        if (q.captura) texto += std::string(kPonto) + "except on " + Nome(*q.captura);
         if (q.finally) texto += std::string(kPonto) + "finally";
         return texto;
     }
@@ -97,23 +99,35 @@ namespace Excecao {
         std::string texto;
         for (size_t i = 0; i < r.pilha.size(); ++i) {
             if (i > 0) texto += kSeta;
-            texto += r.pilha[i].funcao + "()";
+            texto += r.pilha[i].funcao;
         }
         return texto;
     }
 
     std::string PlacarDoLancamento(const Rodada& r) {
-        const std::string quem = r.pilha.empty() ? std::string("main") : r.pilha.back().funcao;
-        return PlacarDasChamadas(r) + "\n" + quem + "(): throw new " + Nome(r.lancada) + "();";
+        const std::string quem = r.pilha.empty() ? std::string("programa") : r.pilha.back().funcao;
+        return PlacarDasChamadas(r) + "\n" + quem + ": " + Comando(r.lancada);
     }
 
     std::string PlacarDoDesfecho(const Rodada& r) {
         const int k = QuemCaptura(r);
-        if (k < 0) return "Exception in thread \"main\"\njava.lang." + Nome(r.lancada);
+        if (k < 0) return Comando(r.lancada) + "\nAn unhandled exception occurred: " + Nome(r.lancada);
         const Quadro& q = r.pilha[static_cast<size_t>(k)];
-        const std::string linha = "throw new " + Nome(r.lancada) + "();";
-        if (r.lancada == Tipo::Reprovado) return linha + "\ncatch (Reprovade e) { repescagem(); }";
-        return linha + "\ncapturada em " + q.funcao + "()";
+        const std::string linha = Comando(r.lancada);
+        if (r.lancada == Tipo::EReprovado) return linha + "\nexcept on EReprovade do repescagem;";
+        return linha + "\n" + Nome(r.lancada) + " capturada " + (k == 0 ? "no " : "em ") + q.funcao;
+    }
+
+    std::string Comando(const Tipo t) {
+        switch (t) {
+            case Tipo::EAccessViolation: return "p^ := 60;  { p = nil }";
+            case Tipo::EDivByZero:       return "nota := nota div n;  { n = 0 }";
+            case Tipo::EInOutError:      return "reset(prova);  { sem o arquivo }";
+            case Tipo::EReprovado:       return "raise EReprovade.Create('nota < 60');";
+            case Tipo::Exception:
+            case Tipo::EExternal:        break;
+        }
+        return "raise " + Nome(t) + ".Create('erro');";
     }
 
     std::string CaraDaExcecao(const Tipo t) {
@@ -143,11 +157,11 @@ namespace Excecao {
         return d;
     }
     Rodada Gerar(Variacao::Sorteio& s) {
-        static const char* const kFuncoes[] = {"main", "f", "g", "h"};
-        static const std::vector<Tipo> kLancaveis = {Tipo::IOException, Tipo::RuntimeException,
-                                                     Tipo::NullPointerException};
-        static const std::vector<Tipo> kCapturaveis = {Tipo::Exception, Tipo::IOException,
-                                                       Tipo::RuntimeException, Tipo::NullPointerException};
+        static const char* const kFuncoes[] = {"programa", "F", "G", "H"};
+        static const std::vector<Tipo> kLancaveis = {Tipo::EInOutError, Tipo::EDivByZero,
+                                                     Tipo::EAccessViolation};
+        static const std::vector<Tipo> kCapturaveis = {Tipo::Exception, Tipo::EInOutError,
+                                                       Tipo::EExternal, Tipo::EAccessViolation};
         Rodada r;
         const int n = s.Inteiro(3, kMaiorPilha);
         for (int i = 0; i < n; ++i) {

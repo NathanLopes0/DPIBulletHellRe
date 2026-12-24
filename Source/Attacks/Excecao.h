@@ -13,7 +13,8 @@
 #include "../Regras/Variacao.h"
 
 /// A final do Luizinho sao os sequenciadores - o que desvia o fluxo para fora da ordem do texto -,
-/// e o maior deles e a excecao.
+/// e o maior deles e a excecao. A linguagem e o Object Pascal, com as classes da SysUtils: o Pascal de
+/// Wirth ainda nao tinha excecoes.
 namespace Excecao {
 
     /// Os nomes que o codigo e os dados dividem. Um teste confere cada um.
@@ -24,10 +25,11 @@ namespace Excecao {
 
     // ---- A hierarquia ----
 
-    enum class Tipo { Exception, IOException, RuntimeException, NullPointerException, Reprovado };
-    constexpr int kTipos = 5;
+    enum class Tipo { Exception, EInOutError, EExternal, EAccessViolation, EDivByZero, EReprovado };
+    constexpr int kTipos = 6;
 
-    /// A superclasse de t; a de Exception e ela mesma.
+    /// A superclasse de t; a de Exception e ela mesma. (Entre EDivByZero e EExternal ha a EIntError, que
+    /// nenhuma rodada usa.)
     Tipo Pai(Tipo t);
 
     /// Se t e um 'base': ele mesmo, ou uma subclasse dele.
@@ -37,15 +39,15 @@ namespace Excecao {
 
     // ---- As rodadas ----
 
-    /// Uma chamada na pilha: a funcao, o tipo que o catch dela trata (se tem
-    /// catch) e se ela tem finally.
+    /// Uma chamada na pilha: a funcao, o tipo que o except dela trata (se
+    /// tem except) e se ela tem finally.
     struct Quadro {
         std::string funcao;
         std::optional<Tipo> captura;
         bool finally = false;
     };
 
-    /// Uma rodada: a pilha, do main (o primeiro) ate quem lanca (o ultimo), e
+    /// Uma rodada: a pilha, do programa (o primeiro) ate quem lanca (o ultimo), e
     /// o tipo lancado.
     struct Rodada {
         std::vector<Quadro> pilha;
@@ -72,10 +74,16 @@ namespace Excecao {
 
     std::string Rotulo(const Quadro& q);
 
-    /// O placar: as chamadas ("main() -> f() -> g() -> h()"), o lancamento e o desfecho.
+    /// O comando que lanca a excecao: "p^ := 60;  { p = nil }" para a EAccessViolation.
+    std::string Comando(Tipo t);
+
+    /// O placar: as chamadas ("programa -> F -> G -> H"), o lancamento e o desfecho.
     std::string PlacarDasChamadas(const Rodada& r);
     std::string PlacarDoLancamento(const Rodada& r);
     std::string PlacarDoDesfecho(const Rodada& r);
+
+    /// Com o que a ultima rodada acaba: o end do programa principal, o unico com ponto final.
+    constexpr const char* kFimDoPrograma = "end.";
 
     /// As caras: a excecao com o nome do tipo, o destroco e o anel do finally.
     std::string CaraDaExcecao(Tipo t);
@@ -86,7 +94,7 @@ namespace Excecao {
 
     struct Retangulo { float x = 0.0f; float y = 0.0f; float w = 0.0f; float h = 0.0f; };
 
-    /// A faixa da chamada de profundidade k (0 e o main), num campo de 'largura'.
+    /// A faixa da chamada de profundidade k (0 e o programa), num campo de 'largura'.
     Retangulo Faixa(int k, float largura);
     constexpr float kTopoDaPilha = 140.0f;
 
@@ -132,10 +140,10 @@ namespace Excecao {
     Degrau DegrauDo(Dificuldade::Nivel n);
     // ---- As rodadas geradas ----
 
-    /// Uma rodada gerada: a pilha tem de 3 a kMaiorPilha chamadas, do main ate quem lanca.
+    /// Uma rodada gerada: a pilha tem de 3 a kMaiorPilha chamadas, do programa ate quem lanca.
     Rodada Gerar(Variacao::Sorteio& s);
 
-    /// A rodada k da luta: gerada, e a ultima de cada kRodadas e sempre o catch (Reprovade e) - a
-    /// repescagem e um catch.
+    /// A rodada k da luta: gerada, e a ultima de cada kRodadas e sempre o except on EReprovade - a
+    /// repescagem e um except.
     Rodada RodadaDaLuta(Variacao::Sorteio& s, int k);
 }

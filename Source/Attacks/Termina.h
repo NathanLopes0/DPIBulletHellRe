@@ -25,15 +25,15 @@ namespace Termina {
 
     /// Os lacos que o professor roda, cada um com uma entrada n.
     enum class Programa {
-        Contagem,       ///< enquanto (n > 0) n = n - 1;   sempre para
-        DeDoisEmDois,   ///< enquanto (n != 0) n = n - 2;  para se n for par
-        Metade,         ///< enquanto (n > 1) n = n / 2;   sempre para
-        Crescente,      ///< enquanto (n > 0) n = n + 1;   nunca para
-        DeTresEmTres    ///< enquanto (n != 10) n = n + 3; para se der 10 no caminho
+        Contagem,       ///< while n > 0 do n := n - 1;    sempre para
+        DeDoisEmDois,   ///< while n <> 0 do n := n - 2;   para se n for par
+        Metade,         ///< while n > 1 do n := n div 2;  sempre para
+        Crescente,      ///< while n > 0 do n := n + 1;    nunca para
+        DeTresEmTres    ///< while n <> 10 do n := n + 3;  para se der 10 no caminho
     };
     constexpr int kProgramas = 5;
 
-    /// O laco, numa linha: "enquanto (n != 0) n = n - 2;".
+    /// O laco em Pascal, numa linha: "while n <> 0 do n := n - 2;".
     std::string Codigo(Programa p);
 
     /// Uma volta do laco: o n seguinte, se a condicao ainda vale; nada, se o laco acabou.
@@ -63,7 +63,7 @@ namespace Termina {
 
     // ---- O Paradoxo ----
 
-    /// O placar do Paradoxo: o programa e, embaixo, o que ele faz com a resposta da vez - ou, no
+    /// O placar do Paradoxo: o programa - "while Termina(Paradoxo) do;", o laco vazio - e, embaixo, o que ele faz com a resposta da vez - ou, no
     /// fim, que o Termina nao pode existir.
     std::string PlacarDoParadoxo(std::optional<bool> veredito, bool contradicao);
 
