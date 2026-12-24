@@ -14,6 +14,7 @@
 
 #include "../Source/Curso/Aprendizados/Aprendizados.h"
 #include "../Source/Curso/Semestre.h"
+#include "../Source/Regras/Variacao.h"
 
 using Aprendizados::Conexao;
 using Aprendizados::Id;
@@ -233,15 +234,70 @@ TEST_CASE("Conexoes: a carta que promete uma conexao com o parceiro a cumpre") {
             CHECK(C::FechaComOParceiro({}, Com({dele.id}), minha.id) == C::EntreOsDois(Com({minha.id}), Com({dele.id})));
         }
     }
+    // E com os cadernos ja cheios, em que um dos dois pode ter a outra peca, as duas ou a propria carta: as que valem
+    // depois e nao valiam antes sao as que ela prometeu.
+    std::vector<Id> todas;
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        if (!Aprendizados::Combos::E(d.id)) todas.push_back(d.id);
+    }
+    int prometidas = 0;
+    int proprias = 0;
+    for (std::uint32_t semente = 0; semente < 400; ++semente) {
+        CAPTURE(semente);
+        Variacao::Sorteio sorteio(semente);
+        std::vector<Id> ids = todas;
+        sorteio.Embaralhar(ids);
+        Aprendizados::Caderno meu, dele;
+        for (std::size_t k = 0; k < 16; ++k) meu.Aprender(ids[k]);
+        sorteio.Embaralhar(ids);
+        for (std::size_t k = 0; k < 16; ++k) dele.Aprender(ids[k]);
+        const std::vector<Conexao> antes = C::EntreOsDois(meu, dele);
+        CHECK(C::EntreOsDois(dele, meu) == antes);
+        // A que um dos dois tem inteira nao vale de novo entre eles.
+        for (const Aprendizados::Caderno* um : {&meu, &dele}) {
+            for (const Conexao c : C::Ativas(*um)) {
+                CHECK(std::find(antes.begin(), antes.end(), c) == antes.end());
+                ++proprias;
+            }
+        }
+        sorteio.Embaralhar(ids);
+        const Id carta = *std::find_if(ids.begin(), ids.end(), [&](const Id id) { return !meu.Tem(id); });
+        const std::vector<Conexao> promete = C::FechaComOParceiro(meu, dele, carta);
+        meu.Aprender(carta);
+        std::vector<Conexao> novas;
+        for (const Conexao c : C::EntreOsDois(meu, dele)) {
+            if (std::find(antes.begin(), antes.end(), c) == antes.end()) novas.push_back(c);
+        }
+        CHECK(novas == promete);
+        prometidas += static_cast<int>(promete.size());
+    }
+    // Os cadernos sorteados passaram pelos dois casos.
+    CHECK(prometidas > 50);
+    CHECK(proprias > 50);
 }
 
-TEST_CASE("Conexoes: na dupla, a peca do Ponto Extra e a que age no lugar certo") {
+TEST_CASE("Conexoes: na dupla, cada uma vale no aluno da peca que responde") {
     for (const C::Descricao& d : C::Lista()) {
         CAPTURE(d.nome);
         // Toda conexao diz quem dispara e quem responde, a de codigo proprio tambem.
         CHECK((d.regra.gatilho == d.a || d.regra.gatilho == d.b));
         // So quem tem a classe Ponto Extra conta estrela: ela responde no aluno dessa peca.
         if (d.regra.efeito == C::Efeito::Estrela) CHECK(Aprendizados::Da(d.Alvo()).tipo == Aprendizados::Tipo::PontoExtra);
+    }
+    // As de codigo proprio, uma por uma: a que pede uma coisa a um poder (Campo::Pedir) fica com quem o tem, e a que
+    // guarda o tiro de um aviso (o outlier, o breakpoint), com quem avisa: na outra ponta, o aviso chega depois.
+    const std::map<Conexao, Id> responde{
+        {Conexao::Desvio, Id::Redirecionado},      {Conexao::DadosDeTreino, Id::Retropropagacao},
+        {Conexao::Await, Id::Promise},             {Conexao::TesteDeTuring, Id::Turing},
+        {Conexao::TabelaParticionada, Id::Select}, {Conexao::VetorOrdenado, Id::Predicao},
+        {Conexao::PopGuloso, Id::Guloso},          {Conexao::Thrashing, Id::Swap},
+        {Conexao::LimpezaDeDados, Id::Outlier},    {Conexao::PassoAPasso, Id::Breakpoint},
+        {Conexao::Restauracao, Id::Retropropagacao}, {Conexao::AddEventListener, Id::Observer}};
+    for (const C::Descricao& d : C::Lista()) {
+        if (d.regra.quando != C::Quando::Propria) continue;
+        CAPTURE(d.nome);
+        REQUIRE(responde.count(d.id) == 1u);
+        CHECK(d.Alvo() == responde.at(d.id));
     }
 }
 
