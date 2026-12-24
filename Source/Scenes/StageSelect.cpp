@@ -22,20 +22,22 @@
 #include "../Motor/Font.h"
 #include "../Motor/Game.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
-#include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
-#include "../Components/DrawComponents/DrawAnimatedComponent.h"
 
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Fontes.h"
 #include "SonsDeMenu.h"
+#include "../Interface/Carimbo.h"
 #include "Selecao/CameraDaGrade.h"
+#include "Selecao/CarimboDaMatricula.h"
 #include "Selecao/CartaoDaMateria.h"
 #include "Selecao/CartaoDaProvaDaSemana.h"
+#include "Selecao/CursorDaGrade.h"
 #include "Selecao/LigacoesDaGrade.h"
 #include "Selecao/MateriaAberta.h"
 #include "Selecao/PainelDaOptativa.h"
 #include "Selecao/PerguntaDeSaida.h"
 #include "Selecao/RevelacaoDaSecreta.h"
+#include "Selecao/RotulosDaGrade.h"
 
 StageSelect::StageSelect(Game *game) : Scene(game, SceneType::StageSelect)
                                        , mStageSelectFont(std::make_unique<Font>())
@@ -55,16 +57,19 @@ void StageSelect::Load() {
     if (mGame->EmNatal()) mNeve = std::make_unique<NeveDeCena>(*this);
     mCamera = std::make_unique<CameraDaGrade>(*this, mStageSelectFont.get());
     CreateStageButtons();
-    // Depois dos botoes: as linhas saem das posicoes deles.
+    // Depois dos botoes: as linhas e os rotulos saem das posicoes deles.
     mLigacoes = std::make_unique<LigacoesDaGrade>(*this, *mCamera, mGrade, mButtonObservers);
+    mRotulos = std::make_unique<RotulosDaGrade>(*this, mStageSelectFont.get(), *mCamera, mButtonObservers);
+    mCursor = std::make_unique<CursorDaGrade>(*this);
     CreateStaticUI();
     mCartao = std::make_unique<CartaoDaMateria>(*this, mStageSelectFont.get());
     mProvaDaSemana = std::make_unique<CartaoDaProvaDaSemana>(*this, mStageSelectFont.get(), *mCamera, mButtonObservers);
     CriarIdentificacaoNaTela();
     mPainelDaOptativa = std::make_unique<PainelDaOptativa>(*this, mStageSelectFont.get());
     mMateriaAberta = std::make_unique<MateriaAberta>(*this, mStageSelectFont.get(), *mCamera);
+    mCarimbo = std::make_unique<CarimboDaMatricula>(*this);
     mPerguntaDeSaida = std::make_unique<PerguntaDeSaida>(*this, mStageSelectFont.get());
-    MostrarAMateria();
+    MostrarAMateria(-1);
     mProvaDaSemana->Mostrar(mSelectedSubject);
     SeguirOFoco(true);
 
@@ -82,7 +87,9 @@ void StageSelect::Load() {
 
 }
 
-void StageSelect::MostrarAMateria() {
+void StageSelect::MostrarAMateria(const int anterior) {
+    mLigacoes->Focar(anterior, static_cast<int>(mSelectedIndex));
+    mRotulos->Focar(mSelectedSubject);
     mCartao->Mostrar(mSelectedSubject);
     mPainelDaOptativa->Mostrar(mSelectedSubject);
 }
@@ -101,8 +108,8 @@ void StageSelect::CriarIdentificacaoNaTela() {
 
         const std::string quemE = quantos > 1 ? ("J" + std::to_string(quem + 1) + "  ") : "";
         const std::string rotulo = mGame->ProgressoEGravado(quem)
-            ? (quemE + "Matricula: " + Matricula::ParaExibir(mGame->MatriculaDe(quem)))
-            : (quemE + "Visitante - nao salva");
+            ? (quemE + "Matrícula: " + Matricula::ParaExibir(mGame->MatriculaDe(quem)))
+            : (quemE + "Visitante - não salva");
         // Ajustado ao texto, como o titulo e a maior nota.
         const auto rotuloDc = aluno->AddComponent<DrawTextComponent>(
             rotulo, mStageSelectFont.get(), 400, 44, 30, 255);
@@ -122,8 +129,8 @@ void StageSelect::CriarIdentificacaoNaTela() {
                         Painel::BotaoQuatro(Painel::Jogador::Um, "trocar aluno(s)"),
                         Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "menu")},
                        mGame->JeitoDoRodape()),
-        mStageSelectFont.get(), 1100, 34, 22, 255);
-    rodape->SetLarguraDeQuebra(1100);
+        mStageSelectFont.get(), kLarguraDoRodape, 34, 20, 255);
+    rodape->SetLarguraDeQuebra(kLarguraDoRodape);
     rodape->SetAjustarAoTexto(true);
     AddActor(std::move(trocar));
 }
@@ -186,20 +193,6 @@ void StageSelect::CreateButton(const std::string& text, int subject, const Vecto
     button->SetPosition(position);
     button->SetAprovado(mGame->Aprovado(subject));
 
-    if (!unlocked) {
-        // O nome da materia fechada, embaixo do losango.
-        auto rotulo = std::make_unique<Actor>(this);
-        rotulo->SetPosition(position + Vector2(0.0f, kNomeAbaixoDoCadeado));
-        const auto dc = rotulo->AddComponent<DrawTextComponent>(
-            text, mStageSelectFont.get(), 150, 26, 18, 255);
-        dc->SetLarguraDeQuebra(150);
-        dc->SetAjustarAoTexto(true);
-
-        // Quem acende o rotulo ao ganhar o foco e o proprio botao, que e quem sabe da selecao.
-        button->SetRotuloFechado(rotulo.get());
-        mCamera->Levar(AddActor(std::move(rotulo)));
-    }
-
     mButtonObservers.push_back(button.get());
     mCamera->Levar(this->AddActor(std::move(button)));
 }
@@ -212,7 +205,7 @@ void StageSelect::CreateStaticUI() {
     auto tituloAtor = std::make_unique<Actor>(this);
     tituloAtor->SetPosition(Vector2(w / 2.0f, 52.f));
     const auto titulo = tituloAtor->AddComponent<DrawTextComponent>(
-        "ESCOLHA A MATERIA", mStageSelectFont.get(), 360, 44, 30, 255);
+        "ESCOLHA A MATÉRIA", mStageSelectFont.get(), 360, 44, 30, 255);
     titulo->SetLarguraDeQuebra(360);
     titulo->SetAjustarAoTexto(true);
     mTituloAtor = AddActor(std::move(tituloAtor));
@@ -254,12 +247,12 @@ void StageSelect::SeguirOFoco(const bool deUmaVez) {
         pagina = colunas[coluna].pagina;
     }
     mCamera->IrPara(pagina, deUmaVez);
-    if (auto* t = mTituloAtor->GetComponent<DrawTextComponent>()) t->SetText(mCamera->NasOptativas() ? "OPTATIVAS" : "ESCOLHA A MATERIA");
+    if (auto* t = mTituloAtor->GetComponent<DrawTextComponent>()) t->SetText(mCamera->NasOptativas() ? "OPTATIVAS" : "ESCOLHA A MATÉRIA");
 }
 
 void StageSelect::OnProcessInput(const Uint8 *keyState) {
 
-    // A materia escolhida pisca: so o botao de entrar ainda faz algo, que e pular o pisca.
+    // A materia escolhida pisca, e o carimbo bate: so o botao de entrar ainda faz algo, que e pular os dois.
     if (mConfirmacao.Andando()) {
         if (mBordaEntrar.Bateu(EntrarApertado(keyState))) mConfirmacao.Pular();
         return;
@@ -318,7 +311,7 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
 
     if (currSelected != mSelectedIndex) {
         // Se houve mudança, atualiza a UI e o estado.
-        mLigacoes->Acender(static_cast<int>(mSelectedIndex), static_cast<int>(currSelected));
+        const auto anterior = static_cast<int>(mSelectedIndex);
         mButtonObservers[mSelectedIndex]->ChangeSelected();
         mButtonObservers[currSelected]->ChangeSelected(); // Seleciona o novo
 
@@ -326,9 +319,9 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
         mSelectedSubject = mButtonObservers[mSelectedIndex]->GetSubject();
         mGame->FocarMateria(mSelectedSubject);
         mInputTimer = 0.0f;
-        mNoCursor = 0.0f;
+        mCursor->Chegar();
         SonsDeMenu::Mudar(mGame);
-        MostrarAMateria();
+        MostrarAMateria(anterior);
         SeguirOFoco(false);
         mProvaDaSemana->Mostrar(mSelectedSubject);
     }
@@ -363,7 +356,7 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
     const bool apertouEntrar = mBordaEntrar.Bateu(EntrarApertado(keyState));
     if (apertouEntrar && mGame->IsStageUnlocked(mSelectedSubject)) {
         SonsDeMenu::Confirmar(mGame);
-        mConfirmacao.Comecar([this] { EntrarNaMateria(); });
+        mConfirmacao.Comecar([this] { EntrarNaMateria(); }, Carimbo::kDuracao);
     }
 }
 
@@ -373,37 +366,13 @@ bool StageSelect::EntrarApertado(const Uint8* keyState) {
 }
 
 void StageSelect::EntrarNaMateria() {
+    mMatriculado = true;
     mGame->SetSelectedStage(mSelectedSubject);
 
     // A materia que pede orientacao passa pela escolha antes da batalha.
     mGame->DefinirOrientador(-1);
     const Materias::Materia* m = Materias::Carregadas().Por(mSelectedSubject);
     mGame->RequestSceneChange((m && m->orientacao) ? SceneType::EscolhaDoOrientador : SceneType::Battle);
-}
-
-void StageSelect::AtualizarOCursor(const float deltaTime) {
-    mNoCursor += deltaTime;
-    mConfirmacao.Atualizar(deltaTime);
-    if (mButtonObservers.empty()) return;
-    if (!mCursor) {
-        auto ator = std::make_unique<Actor>(this);
-        mCursor = ator->AddComponent<DrawCursorDeMenuComponent>(DrawCursorDeMenuComponent::Forma::Garras,
-                                                                static_cast<int>(2.0f * StageSelectButton::kMetade),
-                                                                static_cast<int>(StageSelectButton::kMetade), kCorDoCursor,
-                                                                kOrdemDoCursor);
-        AddActor(std::move(ator));
-    }
-    // Segue o losango, que anda com a camera e pula na festa.
-    const StageSelectButton* botao = mButtonObservers[mSelectedIndex];
-    mCursor->GetOwner()->SetPosition(botao->GetPosition());
-    mCursor->SetCor(!mGame->IsStageUnlocked(mSelectedSubject) ? kCorDoCursorFechado : kCorDoCursor);
-    mCursor->SetTempo(mNoCursor);
-    mCursor->SetIsVisible(!mRevelacao);
-    mCursor->SetEscolha(mConfirmacao.Tempo());
-    // O losango da materia escolhida pisca junto.
-    if (auto* losango = botao->GetComponent<DrawAnimatedComponent>()) {
-        losango->SetIsVisible(!mConfirmacao.Andando() || !mConfirmacao.Clarao());
-    }
 }
 
 // Navegacao. A regra mora em Navegacao, E a forma da grade vem de quem desenhou os botoes.
@@ -425,15 +394,21 @@ void StageSelect::OnUpdate(float deltaTime) {
 
     if(mInputTimer < INPUT_DELAY) mInputTimer += deltaTime;
     if (mNeve) mNeve->Atualizar(deltaTime);
-    mLigacoes->Atualizar(deltaTime);
     mCamera->Atualizar(deltaTime);
+    mLigacoes->Atualizar(deltaTime);
     mMateriaAberta->Atualizar(deltaTime);
     if (mRevelacao) {
         mRevelacao->Atualizar(deltaTime);
         if (mRevelacao->Acabou()) TerminarARevelacao();
     }
     mCartao->Atualizar(deltaTime, mRevelacao != nullptr);
-    AtualizarOCursor(deltaTime);
+    mConfirmacao.Atualizar(deltaTime);
+    mCarimbo->Atualizar(mMatriculado ? Carimbo::kDuracao : mConfirmacao.Tempo());
+    if (mRevelacao) mCursor->Esconder();
+    else if (!mButtonObservers.empty()) {
+        mCursor->Atualizar(deltaTime, *mButtonObservers[mSelectedIndex], !mGame->IsStageUnlocked(mSelectedSubject),
+                           mConfirmacao.Tempo());
+    }
 
 }
 
@@ -456,7 +431,7 @@ StageSelectButton* StageSelect::LevarOCursorPara(const int materia) {
         }
         mSelectedSubject = materia;
         mGame->FocarMateria(materia);
-        MostrarAMateria();
+        MostrarAMateria(-1);
         SeguirOFoco(false);
         mProvaDaSemana->Esconder();
         return mButtonObservers[i];

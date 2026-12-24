@@ -8,24 +8,27 @@
 
 #include <SDL_pixels.h>
 
-#include "../../Curso/MapaDaGrade.h"
+#include "../../Curso/CaminhoDaGrade.h"
 #include "../../Entrada/Navegacao.h"
 
 class CameraDaGrade;
-class DrawCaixaComponent;
+class DrawLinhasComponent;
 class Scene;
 class StageSelectButton;
 
 /// O curso como mapa, e nao como losangos soltos: o tronco entre duas colunas, com um ramo para cada
-/// materia dos dois lados: a que pede alguma coisa da coluna de tras, e a que ela pede. Na troca de foco, a luz corre pelo caminho (MapaDaGrade::Caminho).
+/// materia dos dois lados: a que pede alguma coisa da coluna de tras, e a que ela pede. Na troca de foco, um
+/// risco de luz corre de uma materia a outra, e o caminho ate o que a nova abre acende e fica
+/// (CaminhoDaGrade.h).
 class LigacoesDaGrade {
 public:
     /// Le a posicao dos 'botoes', ja no lugar. 'grade'[coluna][linha] e um indice deles.
     LigacoesDaGrade(Scene& cena, CameraDaGrade& camera, const Navegacao::Grade& grade,
                     const std::vector<StageSelectButton*>& botoes);
 
-    /// Acende o caminho do botao 'anterior' ao 'novo'.
-    void Acender(int anterior, int novo);
+    /// O foco foi do botao 'anterior' (-1: de lugar nenhum, sem o risco de luz) ao 'novo'.
+    void Focar(int anterior, int novo);
+    /// Depois da camera: a luz anda com as linhas.
     void Atualizar(float deltaTime);
 
 private:
@@ -37,31 +40,41 @@ private:
     /// podem competir com os losangos nem com o texto.
     static inline const SDL_Color kCor{72, 92, 140, 200};
 
-    /// A luz: no pico, a linha fica quase branca, e o brilho em volta e um ciano eletrico saturado,
-    /// em duas camadas (o brilho e o halo, mais largo e mais fraco).
-    static inline const SDL_Color kCorAcesa{0, 236, 255, 255};
-    static inline const SDL_Color kNucleoAceso{235, 255, 255, 255};
-    static constexpr float kGrossuraDoBrilho = 6.0f;
-    static constexpr float kGrossuraDoHalo = 14.0f;
-    static constexpr Uint8 kAlfaDoBrilho = 210;
-    static constexpr Uint8 kAlfaDoHalo = 90;
+    /// Uma luz em camadas, da mais larga e fraca a mais fina e forte: um halo, um brilho e o fio.
+    struct Camada {
+        float grossura;
+        SDL_Color cor;   ///< com a opacidade do pico
+    };
+    /// O risco: um ciano eletrico, com o fio quase branco.
+    static inline const std::vector<Camada> kPulso{{14.0f, {0, 200, 255, 90}}, {6.0f, {0, 236, 255, 210}}, {2.0f, {235, 255, 255, 255}}};
+    /// O que a materia abre: a mesma luz, calma, para nao brigar com o risco nem com o cursor.
+    static inline const std::vector<Camada> kAdiante{{10.0f, {0, 170, 255, 46}}, {2.0f, {120, 214, 255, 235}}};
+    /// A ponta do risco.
+    static constexpr float kRaioDaCabeca = 13.0f;
+    static inline const SDL_Color kCorDaCabeca{120, 235, 255, 120};
+    /// A luz e desenhada em pedacos deste comprimento, cada um com o seu brilho.
+    static constexpr float kPedaco = 4.0f;
 
-    static constexpr float kApagada = 1000.0f;
-    /// Um segmento das ligacoes, e quanto ele esta aceso.
-    struct Ligacao {
-        DrawCaixaComponent* linha = nullptr;
-        DrawCaixaComponent* brilho = nullptr;
-        DrawCaixaComponent* halo = nullptr;
-        /// Os segundos desde que acendeu (MapaDaGrade::Luz); negativo enquanto espera a vez.
-        float relogio = kApagada;
+    /// Uma luz andando por um caminho.
+    struct Luz {
+        std::vector<CaminhoDaGrade::Fio> caminho;
+        float alcance = 0.0f;
+        float tempo = 0.0f;      ///< negativo enquanto espera a vez
+        float sumindo = -1.0f;   ///< os segundos desde que comecou a sumir; negativo, ainda nao
     };
 
-    /// Um segmento, como caixa preenchida sem moldura, com o brilho por baixo. 'trecho' diz a que tronco e
-    /// a que botao ele pertence (MapaDaGrade::Trecho).
-    void Linha(float x, float y, float largura, float altura, MapaDaGrade::Trecho trecho);
+    /// Uma linha parada, de 'de' a 'ate', como caixa que a camera leva.
+    void Linha(const MapaDaGrade::Ponto& de, const MapaDaGrade::Ponto& ate);
+    /// Desenha 'luz' nas 'camadas', com o brilho (0 a 1) que 'brilho' da a cada distancia do comeco.
+    template <typename Brilho>
+    void Desenhar(const Luz& luz, const std::vector<Camada>& camadas, Brilho brilho);
 
     Scene& mCena;
     CameraDaGrade& mCamera;
-    std::vector<Ligacao> mLigacoes;
-    std::vector<MapaDaGrade::Trecho> mTrechos;
+    DrawLinhasComponent* mLuz = nullptr;
+    std::vector<CaminhoDaGrade::Ramo> mRamos;
+    /// O que cada botao abre na coluna seguinte (indices dos botoes).
+    std::vector<std::vector<int>> mAbre;
+    std::vector<Luz> mPulsos;
+    std::vector<Luz> mAdiante;   ///< o ultimo e o da materia em foco; os outros estao sumindo
 };

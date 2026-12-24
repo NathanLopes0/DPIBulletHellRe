@@ -223,6 +223,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Materias.cpp
         Source/Curso/MapaDaGrade.cpp
         Source/Curso/MapaDaGrade.h
+        Source/Curso/CaminhoDaGrade.cpp
+        Source/Curso/CaminhoDaGrade.h
         Source/Curso/FestaDaMatricula.cpp
         Source/Curso/FestaDaMatricula.h
         Source/Curso/Revelacao.cpp
@@ -386,10 +388,14 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/StageSelect.cpp
         Source/Scenes/Selecao/CameraDaGrade.cpp
         Source/Scenes/Selecao/CameraDaGrade.h
+        Source/Scenes/Selecao/CarimboDaMatricula.cpp
+        Source/Scenes/Selecao/CarimboDaMatricula.h
         Source/Scenes/Selecao/CartaoDaMateria.cpp
         Source/Scenes/Selecao/CartaoDaMateria.h
         Source/Scenes/Selecao/CartaoDaProvaDaSemana.cpp
         Source/Scenes/Selecao/CartaoDaProvaDaSemana.h
+        Source/Scenes/Selecao/CursorDaGrade.cpp
+        Source/Scenes/Selecao/CursorDaGrade.h
         Source/Scenes/Selecao/LigacoesDaGrade.cpp
         Source/Scenes/Selecao/LigacoesDaGrade.h
         Source/Scenes/Selecao/MateriaAberta.cpp
@@ -400,6 +406,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Selecao/PerguntaDeSaida.h
         Source/Scenes/Selecao/RevelacaoDaSecreta.cpp
         Source/Scenes/Selecao/RevelacaoDaSecreta.h
+        Source/Scenes/Selecao/RotulosDaGrade.cpp
+        Source/Scenes/Selecao/RotulosDaGrade.h
         Source/Scenes/EscolhaDoOrientador.cpp
         Source/Scenes/SelosDeMencao.cpp
         Source/Scenes/SelosDeMencao.h
@@ -1068,6 +1076,7 @@ add_executable(dpi_tests
         tests/test_leitor_do_menu.cpp
         tests/test_rival.cpp
         tests/test_mapa_da_grade.cpp
+        tests/test_caminho_da_grade.cpp
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
@@ -1187,6 +1196,7 @@ add_executable(dpi_tests
         Source/Aluno/Matricula.h
         Source/Curso/Materias.cpp
         Source/Curso/MapaDaGrade.cpp
+        Source/Curso/CaminhoDaGrade.cpp
         Source/Curso/FestaDaMatricula.cpp
         Source/Curso/Revelacao.cpp
         Source/Curso/Aprendizados/Catalogo.cpp

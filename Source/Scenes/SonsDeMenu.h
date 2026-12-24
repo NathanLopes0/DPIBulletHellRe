@@ -1,5 +1,5 @@
 //
-// Os dois sons dos menus: o de mudar de opcao e o de confirmar.
+// Os sons dos menus: o de mudar de opcao, o de confirmar e o do carimbo.
 //
 
 #pragma once
@@ -11,4 +11,6 @@ class Game;
 namespace SonsDeMenu {
     void Mudar(Game* jogo);
     void Confirmar(Game* jogo);
+    /// A batida do "MATRICULADO" (Selecao/CarimboDaMatricula.h).
+    void Carimbar(Game* jogo);
 }

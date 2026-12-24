@@ -187,8 +187,8 @@ std::string Lista::FraseDaRegra(const int indice) const {
 
         case TipoDeDesbloqueio::AprovadasNaColuna: {
             std::string frase = (regra.quantas == 1)
-                                    ? "Precisa de 1 aprovacao "
-                                    : "Precisa de " + std::to_string(regra.quantas) + " aprovacoes ";
+                                    ? "Precisa de 1 aprovação "
+                                    : "Precisa de " + std::to_string(regra.quantas) + " aprovações ";
 
             // "A coluna anterior" so quando ela e mesmo a anterior.
             frase += (regra.coluna == m->coluna - 1)
@@ -215,6 +215,27 @@ bool Lista::Pede(const int quem, const int qual) const {
             return pedida->coluna == d.coluna;
     }
     return false;
+}
+
+Andamento Lista::AndamentoDe(const int indice, const std::vector<const Progresso*>& progressos) const {
+    const Materia* m = Por(indice);
+    if (!m) return {};
+    const Desbloqueio& d = m->desbloqueio;
+    Andamento a;
+    if (d.tipo == TipoDeDesbloqueio::AprovadoEm) a.precisa = static_cast<int>(d.materias.size());
+    if (d.tipo == TipoDeDesbloqueio::AprovadasNaColuna) a.precisa = d.quantas;
+    a.tem = progressos.empty() ? 0 : a.precisa;
+    for (const Progresso* p : progressos) {
+        int tem = 0;
+        if (d.tipo == TipoDeDesbloqueio::AprovadoEm) {
+            tem = static_cast<int>(std::count_if(d.materias.begin(), d.materias.end(),
+                                                 [&](const std::string& codigo) { return p->Aprovado(IndiceDe(codigo)); }));
+        } else if (d.tipo == TipoDeDesbloqueio::AprovadasNaColuna) {
+            tem = p->QuantasAprovadas(DaColuna(d.coluna));
+        }
+        a.tem = std::min(a.tem, tem);
+    }
+    return a;
 }
 
 bool Lista::DesbloqueadaParaTodos(const int indice, const std::vector<const Progresso*>& progressos) const {

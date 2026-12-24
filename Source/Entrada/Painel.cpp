@@ -31,7 +31,7 @@ const Posto& Posicao(const Painel::Jogador quem) {
     static const Posto kUm{
         "SETAS",
         {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT},
-        {{SDL_SCANCODE_SPACE, "ESPACO"}, {SDL_SCANCODE_B, "B"}, {SDL_SCANCODE_N, "N"}},
+        {{SDL_SCANCODE_SPACE, "ESPAÇO"}, {SDL_SCANCODE_B, "B"}, {SDL_SCANCODE_N, "N"}},
         {{SDL_SCANCODE_P, "P"}, {SDL_SCANCODE_O, "O"}},
         {SDL_SCANCODE_LSHIFT, "SHIFT"}};
 
@@ -91,9 +91,9 @@ SDL_Scancode Tecla(const Jogador quem, const Direcao direcao) {
 
 const char* Nome(const Botao botao) {
     switch (botao) {
-        case Botao::Um:   return "BOTAO 1";
-        case Botao::Dois: return "BOTAO 2";
-        case Botao::Tres: return "BOTAO 3";
+        case Botao::Um:   return "BOTÃO 1";
+        case Botao::Dois: return "BOTÃO 2";
+        case Botao::Tres: return "BOTÃO 3";
     }
     return "";
 }
@@ -123,7 +123,7 @@ Acao::Acao(std::string rotulo, std::string tecla, std::string oQueFaz)
     : rotulo(std::move(rotulo)), tecla(std::move(tecla)), oQueFaz(std::move(oQueFaz)) {}
 
 Acao BotaoQuatro(const Jogador quem, std::string oQueFaz) {
-    return Acao{std::string("BOTAO 4"), std::string(NomeDaTeclaDoFoco(quem)), std::move(oQueFaz)};
+    return Acao{std::string("BOTÃO 4"), std::string(NomeDaTeclaDoFoco(quem)), std::move(oQueFaz)};
 }
 
 Acao Manche(const Jogador quem, std::string oQueFaz) {

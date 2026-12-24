@@ -45,7 +45,7 @@ void TelaDoResultado::CriarPainel(const int linhas, const bool comToque) {
     acoes.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, "confirmar");
     // O toca aqui se ensina no proprio rodape: o Botao 3 dos dois, juntos.
     if (comToque) {
-        acoes.emplace_back("BOTAO 3 JUNTOS",
+        acoes.emplace_back("BOTÃO 3 JUNTOS",
                            std::string(Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Botao::Tres)) + " + " +
                                Painel::NomeDaTecla(Painel::Jogador::Dois, Painel::Botao::Tres),
                            "toca aqui");

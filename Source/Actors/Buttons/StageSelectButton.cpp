@@ -29,12 +29,19 @@ StageSelectButton::StageSelectButton(Scene* scene, const std::string& buttonText
     // ---- Adição de Componentes ----
     // O losango de Ferramentas/gerar_interface.py: pixel art de 64 x 32, desenhada em 2x pelo
     // pixel mais proximo. Cada estado e um quadro ja pintado; o foco e o reflexo que atravessa a
-    // pedra (quadros 1 a 6) e uma pausa (o 7 repetido), em kQuadrosPorSegundo.
+    // pedra (seis quadros) e uma pausa (o setimo repetido), em kQuadrosPorSegundo, na cor do estado:
+    // em foco, a materia continua dizendo se o aluno passou nela.
     auto* animComp = AddComponent<DrawAnimatedComponent>(Caminhos::Asset("Icons/DPIBHLosango.png"),
                                                          Caminhos::Asset("Icons/DPIBHLosango.json"));
     if (animComp) {
         animComp->AddAnimation("Aberta", {0});
-        animComp->AddAnimation("Foco", {1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7});
+        const auto reflexo = [](const int de) {
+            std::vector<int> quadros(16, de + 6);
+            for (int k = 0; k < 6; ++k) quadros[static_cast<size_t>(k)] = de + k;
+            return quadros;
+        };
+        animComp->AddAnimation("AbertaEmFoco", reflexo(12));
+        animComp->AddAnimation("AprovadaEmFoco", reflexo(20));
         animComp->AddAnimation("Aprovada", {9});
         animComp->AddAnimation("Fechada", {10});
         animComp->AddAnimation("FechadaEmFoco", {11});
@@ -49,7 +56,7 @@ StageSelectButton::StageSelectButton(Scene* scene, const std::string& buttonText
     if (textComp) textComp->SetAjustarAoTexto(true);
 
     if (mIsLocked && textComp) {
-        // Dentro do losango fechado nao cabe nome.
+        // Dentro do losango fechado nao cabe nome: ele vai embaixo (Scenes/Selecao/RotulosDaGrade.h).
         textComp->SetIsVisible(false);
     }
 
@@ -65,19 +72,12 @@ void StageSelectButton::OnUpdate(const float deltaTime) {
         if (mIsLocked) {
             anim->SetAnimation(mIsSelected ? "FechadaEmFoco" : "Fechada");
         } else if (mIsSelected) {
-            anim->SetAnimation("Foco");
+            anim->SetAnimation(mAprovado ? "AprovadaEmFoco" : "AbertaEmFoco");
         } else {
             anim->SetAnimation(mAprovado ? "Aprovada" : "Aberta");
         }
         // O pulo de quando ganha o foco; parado, a escala volta a ser inteira, e o pixel fica certo.
         anim->SetEscalaPropria(kEscalaDoLosango * (1.0f + kPulo * mPulo * mPulo));
-    }
-
-    // O nome embaixo do cadeado acende com o foco.
-    if (mIsLocked && mRotuloFechado) {
-        if (const auto dc = mRotuloFechado->GetComponent<DrawTextComponent>()) {
-            dc->SetColor(mIsSelected ? kNomeFechadoEmFoco : kNomeFechado);
-        }
     }
 }
 

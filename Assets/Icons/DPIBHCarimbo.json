@@ -1,0 +1,58 @@
+{
+ "frames": [
+  {
+   "filename": "DPIBHCarimbo 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 224,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 224,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 224,
+    "h": 78
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHCarimbo 1.png",
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 224,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 224,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 224,
+    "h": 78
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "Ferramentas/gerar_interface.py",
+  "image": "DPIBHCarimbo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 448,
+   "h": 78
+  },
+  "scale": "1"
+ }
+}

@@ -28,6 +28,9 @@ public:
     /// Se ela esta (ou vai) na ala das optativas.
     [[nodiscard]] bool NasOptativas() const { return EhDasOptativas(mPagina); }
 
+    /// Quanto ela ja andou para o lado (px, negativo): quem desenha direto na tela soma isto ao lugar da grade.
+    [[nodiscard]] float Deslocamento() const { return mDeslocamento; }
+
     /// 'ator' passa a andar com a camera. O lugar dele e o da camera na primeira pagina.
     void Levar(Actor* ator);
     /// Onde a grade poe 'ator' agora, sem contar o que ele se mexe por conta propria (o pulo da festa).

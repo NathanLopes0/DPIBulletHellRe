@@ -122,6 +122,12 @@ namespace Materias {
         Desbloqueio desbloqueio;
     };
 
+    /// Quantas das aprovacoes que uma materia pede ja existem: "2 de 3".
+    struct Andamento {
+        int tem = 0;
+        int precisa = 0;   ///< zero: ela nao pede nenhuma
+    };
+
     /// A lista lida, mais as consultas que o jogo faz sobre ela.
     struct Lista {
         std::vector<Materia> materias;
@@ -186,6 +192,10 @@ namespace Materias {
         [[nodiscard]] std::string ExigenciaDe(int indice) const;
         /// So a frase da regra (as aprovacoes), sem os requisitos.
         [[nodiscard]] std::string FraseDaRegra(int indice) const;
+
+        /// Quanto da regra ja esta cumprido, na conta do mais atrasado destes alunos. So as aprovacoes: os
+        /// requisitos ficam de fora.
+        [[nodiscard]] Andamento AndamentoDe(int indice, const std::vector<const Progresso*>& progressos) const;
 
         /// Se a regra de 'quem' passa por 'qual': pede a aprovacao nela, ou conta a coluna dela. E o que
         /// as linhas da selecao de fases mostram.
