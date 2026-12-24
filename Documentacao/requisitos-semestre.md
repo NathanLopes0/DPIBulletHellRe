@@ -777,7 +777,8 @@ jogava quase não encontrava conexão nenhuma.
 - **Entre os dois alunos** (24/12/2026, pedido do Nathan: que a escolha vire conversa, sem
   complicar o jogo). Uma regra só: **as mesmas conexões valem com uma peça em cada
   caderno**, e quando a carta de um age, a do outro responde. Não há carta, lista nem tela
-  nova, e sozinho nada muda.
+  nova. Sozinho as regras são as mesmas; só o anúncio do nome, no começo da luta, deixou de
+  quebrar em duas linhas.
   - `Conexoes::EntreOsDois` diz quais valem. A que um dos dois já tem inteira é só dele, e
     não vale de novo na dupla.
   - *Na luta*, ela vale no aluno da peça que responde (`Descricao::Alvo`; nas de código
@@ -787,12 +788,26 @@ jogava quase não encontrava conexão nenhuma.
     dourado liga os dois alunos no anúncio e a cada vez que ela age. Na `MEDIDA`, o nome
     leva `(dupla)`.
   - *Na escolha*, a carta tem a etiqueta `CONEXÃO COM J2: nome`, na cor do parceiro, e a
-    linha de baixo diz com que carta dele e o que muda. **O parceiro também vê**: enquanto
-    um está com o cursor nela, a linha das conexões do outro diz
+    linha de baixo diz com que carta dele e o que muda. A etiqueta é uma só: a que fecha
+    também com o que o aluno já tem diz `ATIVA 2 CONEXÕES, 1 COM J2`. **O parceiro também
+    vê**: enquanto um está com o cursor nela, a linha das conexões do outro diz
     `J1 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).`.
+  - *Desde a primeira escolha*, quando ainda não há o que fechar, o plano da carta chama os
+    dois: `Pode virar conexão: pop guloso, se você ou J2 pegar algoritmo guloso (INF 332).`.
   - *No sorteio*, fechar com o parceiro pesa o mesmo que fechar sozinho, uma vez só. O
     caderno do piloto (`Semestre::CadernoDoPiloto`) não conta esse peso: as duplas da linha
     de base seguem com as mesmas cartas, mas agora com as conexões entre elas.
+  - *As contas*, em 2000 semestres de oito provas, com as sete escolhas feitas. Quem procura
+    fica com a carta que fecha com o parceiro e, sem nenhuma, com a que fecha sozinha:
+
+    | A dupla | Entre os dois | Ao menos uma | Três ou mais | De cada um, somadas |
+    |---|---|---|---|---|
+    | escolhe ao acaso | 0,8 | 57% | 5% | 1,2 |
+    | procura conexão | 1,5 | 72% | 21% | 3,9 |
+
+    Ao acaso, a dupla passou de 1,3 para 2,0 conexões por semestre. São poucas de uma vez, e
+    a tela não enche. Uma carta que fecha com o parceiro aparece em 11% das segundas
+    escolhas, em 42% das quintas e em 64% das sétimas.
   - A força dela na nota ainda não foi medida.
 - **Conferido** na primeira entrega: a suíte (`test_conexoes.cpp` e a linha das
   conexões em `test_aprendizados.cpp`, vistos falhando antes), a fumaça

@@ -114,8 +114,6 @@ namespace {
     /// contas (px).
     constexpr float kConexaoEm = 504.0f;
     constexpr int kLarguraDaConexao = 270;
-    /// Da etiqueta dela a da conexao com o parceiro, em cima (px).
-    constexpr float kEntreConexoes = 24.0f;
     constexpr float kNomeEm = 66.0f;
     constexpr float kMateriaEm = 100.0f;
     constexpr float kPreviaEm = 236.0f;   ///< o meio do campo em miniatura
@@ -381,29 +379,21 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
 
     carta.legenda = TextoDaCarta(indice, " ", topo + Vector2(0.0f, kLegendaEm), 15, largura + 14, Color::White);
 
-    // A carta que fecha uma conexao com o que o aluno ja tem diz qual, no pe dela.
+    // A carta que fecha uma conexao, com o que o aluno ja tem ou com o que o parceiro tem, diz qual, no pe dela. A do
+    // parceiro, na cor dele.
     const std::vector<Aprendizados::Conexao> conexoes =
         caderno ? Aprendizados::Conexoes::Fecha(*caderno, carta.id) : std::vector<Aprendizados::Conexao>{};
-    // A que fecha com o que o parceiro tem, na cor dele: embaixo de tudo, ou em cima da outra etiqueta.
     carta.comOParceiro = ComOParceiro(carta.id);
-    const std::vector<Aprendizados::Conexao>& comOParceiro = carta.comOParceiro;
-    const float comOParceiroEm = conexoes.empty() ? kConexaoEm : kConexaoEm - kEntreConexoes;
-    CriarDescricao(indice, topo, !comOParceiro.empty() ? comOParceiroEm - 12.0f : conexoes.empty() ? kDescricaoAte : kConexaoEm - 12.0f);
-    if (!conexoes.empty()) {
-        Etiqueta(indice, conexoes.size() == 1 ? "ATIVA CONEXÃO: " + Aprendizados::Conexoes::Da(conexoes.front()).nome
-                                              : "ATIVA " + std::to_string(conexoes.size()) + " CONEXÕES",
-                 topo + Vector2(0.0f, kConexaoEm), kLarguraDaConexao, kCiano);
-    }
-    if (!comOParceiro.empty()) {
-        const std::string com = "COM " + QuadroDoSemestre::NomeDoAluno(Parceiro());
-        const Hud::Rgb c = Hud::CorDoAluno(Parceiro());
-        Etiqueta(indice, comOParceiro.size() == 1 ? "CONEXÃO " + com + ": " + Aprendizados::Conexoes::Da(comOParceiro.front()).nome
-                                                  : std::to_string(comOParceiro.size()) + " CONEXÕES " + com,
-                 topo + Vector2(0.0f, comOParceiroEm), kLarguraDaConexao, SDL_Color{c.r, c.g, c.b, 255});
+    const bool conecta = !conexoes.empty() || !carta.comOParceiro.empty();
+    CriarDescricao(indice, topo, conecta ? kConexaoEm - 12.0f : kDescricaoAte);
+    if (conecta) {
+        const Hud::Rgb doParceiro = Hud::CorDoAluno(Parceiro());
+        Etiqueta(indice, QuadroDoSemestre::EtiquetaDasConexoes(conexoes, carta.comOParceiro, Parceiro()),
+                 topo + Vector2(0.0f, kConexaoEm), kLarguraDaConexao,
+                 carta.comOParceiro.empty() ? kCiano : SDL_Color{doParceiro.r, doParceiro.g, doParceiro.b, 255});
     }
 
     // A que fecha um dos dois se destaca antes da escolha: as faiscas em volta, na cor da etiqueta.
-    const bool conecta = !conexoes.empty() || !comOParceiro.empty();
     const SDL_Color festa = conecta ? kCiano : kDourado;
     if (combo || conecta) {
         carta.faiscas = ator(carta.centro)->AddComponent<DrawFaiscasComponent>(w, h, festa, kFaiscasDaCarta, kOrdemDasFaiscas);
@@ -492,12 +482,15 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     if (!caderno) return "";
     const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Fecha(*caderno, carta.id);
     const std::optional<Aprendizados::Id> combo = Aprendizados::Combos::Fecha(*caderno, carta.id);
-    if (const std::vector<Aprendizados::Conexao> comOParceiro = ComOParceiro(carta.id); !comOParceiro.empty()) {
-        if (conexoes.empty() && !combo) return QuadroDoSemestre::ComOParceiro(carta.id, comOParceiro, Parceiro());
+    const bool libera = Aprendizados::Estrelas::Libera(*caderno, carta.id);
+    if (!carta.comOParceiro.empty()) {
+        const std::vector<Aprendizados::Conexao>& comOParceiro = carta.comOParceiro;
+        if (conexoes.empty() && !combo && !libera) return QuadroDoSemestre::ComOParceiro(carta.id, comOParceiro, Parceiro());
         // Junto com outra coisa, so os nomes: as frases nao cabem.
         std::string linha = "Conecta com " + QuadroDoSemestre::NomeDoAluno(Parceiro()) + ": " + QuadroDoSemestre::Nomes(comOParceiro) + ".";
         if (!conexoes.empty()) linha += (conexoes.size() == 1 ? " Ativa a conexão " : " Ativa as conexões ") + QuadroDoSemestre::Nomes(conexoes) + ".";
         if (combo) linha += " Fecha o combo " + Aprendizados::Da(*combo).nome + ".";
+        if (libera) linha += " Libera o Ponto Extra: suas Dúvidas soltam estrelas, e o Botão 2 gasta uma e faz o que a carta diz.";
         return linha;
     }
     if (!conexoes.empty() && combo) {
@@ -510,7 +503,7 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
         return "ATIVA CONEXÃO " + c.nome + ": " + c.linha;
     }
     if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
-    if (Aprendizados::Estrelas::Libera(*caderno, carta.id)) {
+    if (libera) {
         return std::string("LIBERA O PONTO EXTRA: suas Dúvidas fazem o professor soltar estrelas. O Botão 2 gasta uma, ") +
                (mLugar.metade ? "protege seu parceiro e faz o que a carta diz." : "e faz o que a carta diz.");
     }
@@ -773,9 +766,11 @@ void MesaDeCartas::AtualizarEstado() {
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
     const std::string explicacao = ExplicacaoDaCarta(carta);
     const Aprendizados::Caderno* caderno = Caderno();
-    // A que ainda nao fecha nada diz o que pode virar: com que carta das proximas provas ela se conecta.
-    const std::string plano = caderno && explicacao.empty()
-        ? QuadroDoSemestre::Plano(*caderno, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas(), mLugar.metade ? 1 : 2)
+    // A que ainda nao fecha nada diz o que pode virar: com que carta das proximas provas ela se conecta, dele ou do
+    // parceiro.
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    const std::string plano = a && explicacao.empty()
+        ? QuadroDoSemestre::Plano(*a, mQuem, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas())
         : std::string();
     mEstado->SetText(!explicacao.empty() ? explicacao : !plano.empty() ? plano
                      : "Na prova, os aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2.");
