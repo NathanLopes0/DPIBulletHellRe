@@ -1,6 +1,6 @@
 //
 // As conexoes (Documento de design do Buildcraft, secao 3): dois aprendizados certos, de classes
-// diferentes, que juntos mudam o jeito de um agir. Vem sozinha quando o caderno tem os dois, sem
+// diferentes, que juntos mudam o jeito de um agir. Todo aprendizado e peca de ao menos uma. Vem sozinha quando o caderno tem os dois, sem
 // carta e sem gastar escolha, e nao entra no caderno: sai dele.
 //
 
@@ -41,10 +41,88 @@ namespace Aprendizados {
         /// retropropagacao (tiro) + snapshot (defesa): a restauracao tambem ensina.
         Restauracao,
         /// event bubbling (raspao) + observer (tiro): a bolha que chega notifica os olhos.
-        AddEventListener
+        AddEventListener,
+        // As de baixo sao so dados (Conexoes::Regra): quando uma peca age, a outra responde.
+        PressaoDeMemoria,      ///< ColetorDeLixo + Malloc
+        ProcessoZumbi,         ///< Fork + Kill9
+        BuildQuebrado,         ///< ErroDeCompilacao + Testes
+        DeployDesfeito,        ///< Rollback + EntregaContinua
+        Webhook,               ///< Trigger + Kanban
+        BibliotecaPadrao,      ///< VetorDinamico + Malloc
+        EntradaESaida,         ///< Dma + RoundRobin
+        ForkBomb,              ///< Bombeamento + Fork
+        FilaDePrioridade,      ///< Heap + Mochila
+        GravacaoEmDisco,       ///< LocalStorage + Swap
+        OperadorSeta,          ///< Sobrecarga + Ponteiro
+        Concatenacao,          ///< Kleene + Acumulador
+        Contrapressao,         ///< Limit + Produtor
+        Recompensa,            ///< Reforco + CasoDeBorda
+        DozeColunas,           ///< Css + Bootstrap
+        AlocacaoPreguicosa,    ///< Preguicosa + Overcommit
+        Backtracking,          ///< ArvoreDeBusca + NRainhas
+        Superescalar,          ///< Pipeline + Semaforo
+        Finally,               ///< TryCatch + Return
+        NovaTentativa,         ///< NaoEncontrado + Rpc
+        Sudo,                  ///< Agentes + Chmod
+        SobreajusteDoModelo,   ///< Alucinacao + Regressao
+        TiroDeMisericordia,    ///< EstadoMorto + BalaDePrata
+        BalanceamentoDeCarga,  ///< Avl + Histograma
+        HyperThreading,        ///< Overclock + Fork
+        FronteiraDeDecisao,    ///< FechoConvexo + KMedias
+        PatosEmFila,           ///< Lista + DuckTyping
+        DetectorDeDeadlock,    ///< Deadlock + Kill9
+        CorrelacaoEspuria,     ///< Alucinacao + Correlacao
+        CodigoDeHamming,       ///< Ecc + Kleene
+        TesteInstavel,         ///< NaoDeterminismo + CasoDeBorda
+        EventoConcorrente,     ///< CondicaoDeCorrida + Observer
+        PonteiroPendente,      ///< Escopo + Ponteiro
+        RedeProfunda,          ///< Neuronio + Regressao
+        MaquinaUniversal,      ///< Overclock + Turing
+        ProxyReverso,          ///< Redirecionado + Rpc
+        MapReduce,             ///< Divisao + KMedias
+        EscalonadorGuloso,     ///< Guloso + RoundRobin
+        InjecaoDeSql,          ///< Select + Bolha
+        PromiseRace,           ///< Promise + CondicaoDeCorrida
+        CopiaDeSeguranca,      ///< EntregaContinua + Snapshot
+        Watchpoint             ///< Breakpoint + Observer
     };
 
     namespace Conexoes {
+
+        /// Quando a regra dispara.
+        enum class Quando {
+            Propria,   ///< a conexao tem codigo so dela na luta, e nao uma regra
+            Agiu,      ///< a cada vez que o 'gatilho' age
+            Serviu,    ///< so quando a vez dele foi util: apagou, capturou ou devolveu alguma coisa
+            Gastou     ///< o aluno gastou um Ponto Extra (o 'gatilho' e a peca da classe)
+        };
+        /// O que a regra faz, com a forca 'quanto'.
+        enum class Efeito {
+            Agir,       ///< a outra peca age na hora
+            Encher,     ///< a outra peca enche 'quanto' (0 a 1) da recarga
+            Notificar,  ///< os olhos do observer atiram
+            Estrela,    ///< 'quanto' acertos a mais na conta da proxima estrela
+            Rajada,     ///< tantas Duvidas no professor, uma atras da outra
+            Leque,      ///< tantas Duvidas de uma vez, abertas em volta do rumo do professor
+            Grade,      ///< tantas Duvidas para cima, uma por coluna do campo
+            Acertar,    ///< tantos acertos no professor, sem voo
+            Abrir       ///< tantos tiros perto do aluno viram derrubaveis
+        };
+        struct Regra {
+            Quando quando = Quando::Propria;
+            Id gatilho = Id::Guardrails;   ///< a peca que dispara; a outra e a que responde
+            Efeito efeito = Efeito::Agir;
+            float quanto = 1.0f;
+            /// No maximo 'vezes' a cada 'janela' s (Cota).
+            int vezes = 1;
+            float janela = 1.0f;
+            std::string carimbo;           ///< o que aparece em cima do aluno
+        };
+        /// O alcance do Efeito::Abrir (px), e o tempo entre as Duvidas da Rajada (s).
+        constexpr float kAlcanceDoAbrir = 320.0f;
+        constexpr float kEntreDaRajada = 0.07f;
+        /// O que separa uma Duvida da outra no Leque (graus).
+        constexpr float kGrausDoLeque = 9.0f;
 
         struct Descricao {
             Conexao id = Conexao::Desvio;
@@ -53,6 +131,9 @@ namespace Aprendizados {
             std::string nome;        ///< "desvio 301": o nome na carta e no caderno
             std::string linha;       ///< o que muda, em lingua de quem joga, numa frase
             std::string conta;       ///< os limites: quantos, de quanto em quanto tempo
+            Regra regra{};           ///< o que ela faz na luta, se nao tem codigo so dela
+            /// A peca que responde ao gatilho da regra.
+            [[nodiscard]] Id Alvo() const { return regra.gatilho == a ? b : a; }
         };
 
         /// Todas, na ordem de Conexao: a lista explicita, sem registro sozinho.
@@ -62,6 +143,9 @@ namespace Aprendizados {
         std::vector<Conexao> Ativas(const Caderno& caderno);
         /// As que a carta 'carta' fecha agora: o caderno tem a outra peca, e nao tem esta.
         std::vector<Conexao> Fecha(const Caderno& caderno, Id carta);
+        /// As que a carta 'carta' deixa pela metade, e que ainda podem fechar neste semestre: a outra peca
+        /// e de uma das materias 'aFrente' (Semestre::MateriasAFrente), e o caderno nao a tem.
+        std::vector<Conexao> Prepara(const Caderno& caderno, Id carta, const std::vector<std::string>& aFrente);
         /// Se 'id' e peca de alguma conexao.
         bool Peca(Id id);
 

@@ -628,13 +628,14 @@ classe** dá o **combo** dela (D15).
   montado à mão — e a `c59_e8`, em que ele chega à última prova com dois (compilação e
   *off-by-one*). As sementes mudam quando o sorteio muda.
 
-### S13. As conexões — *primeira entrega do Buildcraft; doze desde a revisão do equilíbrio (7.8)*
+### S13. As conexões — *primeira entrega do Buildcraft; 54 desde 24/12/2026*
 
 Pedido em 13/12/2026, pelo documento de design do *Buildcraft* (fora do
 repositório): além do combo de classe, uma segunda forma de combinar, a
 **conexão** — dois aprendizados certos, de classes diferentes, que juntos mudam
-o jeito de um agir. Os combos (S12) não mudam. A classe Ponto Extra não tem conexão
-nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
+o jeito de um agir. Os combos (S12) não mudam. Desde 24/12/2026, **todo
+aprendizado é peça de ao menos uma**, os da classe Ponto Extra também: quem
+jogava quase não encontrava conexão nenhuma.
 
 - **As regras**: a conexão vem sozinha quando o caderno tem as duas peças, sem
   carta e sem gastar escolha, e não entra no caderno: sai dele
@@ -669,7 +670,59 @@ nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
   | restauração | retropropagação + *snapshot* | o acerto desfeito solta três Dúvidas de onde pegou | uma a cada 8 s |
   | `addEventListener` | *event bubbling* + *observer* | a bolha que chega ao professor notifica os olhos, e eles atiram | uma a cada 1 s |
 
-- **Na luta**: cada peça avisa o que fez (`Campo::Avisar`), e a conexão, um
+- **As 42 que são só dados** (24/12/2026): cada uma é uma `Conexoes::Regra` na lista —
+  quando o **gatilho** age (ou serve, ou o aluno gasta o Ponto Extra), a outra peça
+  responde: age na hora, enche a recarga, solta Dúvidas, acerta, abre tiros ou conta para
+  a estrela. Uma nova é uma linha em `Conexoes.cpp`; na luta, todas são a `Ligacao`. A
+  cota só se gasta se a outra peça teve o que fazer, e a vez que uma conexão puxou não
+  dispara outra (`Campo::Puxar`).
+
+  | Conexão | Peças | O que muda | Limite |
+  |---|---|---|---|
+  | pressão de memória | coletor de lixo + malloc sem free | Cada vazamento do malloc adianta a próxima passada do coletor de lixo. | 35% da espera por vazamento, até três a cada 10 s. |
+  | processo zumbi | fork() + kill -9 | O tiro que recebe o kill -9 volta como processo filho: o fork() acontece na hora. | Sem esperar a vez dele. Uma vez a cada 8 s. |
+  | build quebrado | erro de compilação + testes | O teste que quebra no seu lugar quebra também o build: o professor trava. | A trava do erro de compilação, uma vez a cada 8 s. |
+  | deploy desfeito | ROLLBACK + entrega contínua | Cada ROLLBACK que devolve a sua nota adianta a próxima estrela. | Vale 20 acertos na conta da estrela. |
+  | webhook | TRIGGER + Kanban | Gastar o Ponto Extra conclui um cartão do Kanban, que cancela os tiros mais velhos. | Até seis tiros, mesmo com poucos em campo. |
+  | stdlib.h | vetor dinâmico + malloc sem free | Cada malloc que vaza também aumenta o vetor: a próxima estrela vem mais cedo. | Vale 5 acertos na conta da estrela. |
+  | E/S assíncrona | DMA + Round Robin | Gastar o Ponto Extra bloqueia os tiros do professor: o rodízio começa na hora. | Sem esperar a vez dele. |
+  | fork bomb | lema do bombeamento + fork() | Gastar o Ponto Extra duplica processos sem parar: um leque de Dúvidas sai de você. | Um, dois, quatro: sete Dúvidas. |
+  | fila de prioridade | heap + problema da mochila | Gastar o Ponto Extra recarrega a heap inteira. | Ela já pode extrair os tiros mais perto de você. |
+  | gravação em disco | localStorage + swap | Gastar o Ponto Extra grava tudo: o que está no swap volta na hora, como Dúvida. | Tudo o que está no disco. |
+  | operator-> | sobrecarga de operador + ponteiro | Gastar o Ponto Extra segue o ponteiro: uma rajada de Dúvidas vai direto no professor. | Seis Dúvidas, uma atrás da outra. |
+  | concatenação | fecho de Kleene + acumulador | Cada palavra que o fecho de Kleene solta soma na conta da próxima estrela. | Vale 8 acertos, uma vez a cada 2 s. |
+  | contrapressão | LIMIT + produtor-consumidor | Gastar o Ponto Extra segura o produtor: o LIMIT começa na hora. | Sem esperar a vez dele. |
+  | recompensa | aprendizado por reforço + caso de borda | Cada defeito que o caso de borda acha é uma recompensa: a próxima estrela vem mais cedo. | Vale 8 acertos, uma vez a cada 2 s. |
+  | doze colunas | CSS responsivo + bootstrap | Gastar o Ponto Extra monta a grade: uma Dúvida sobe em cada coluna do campo. | Doze colunas, de lado a lado, como no Bootstrap. |
+  | alocação preguiçosa | avaliação preguiçosa + overcommit | Gastar o Ponto Extra cobra a memória prometida: as Dúvidas paradas são avaliadas já. | Todas de uma vez, três Dúvidas cada. |
+  | backtracking | árvore de busca + n-rainhas | Quando as rainhas apagam tiros, a busca volta com a solução: Dúvidas no professor. | Quatro Dúvidas, uma vez a cada 8 s. |
+  | superescalar | pipeline + semáforo | Quando a porta do semáforo fecha, os cinco estágios do pipeline saem de uma vez. | Cinco Dúvidas em leque, a cada vez do semáforo. |
+  | finally | try/catch + return | O acerto que o try/catch captura faz um return na hora. | A chamada sai sem esperar as seis Dúvidas. |
+  | nova tentativa | 404 + RPC | O tiro que passa por você no 404 vira uma chamada remota, que chega ao professor. | Três acertos, uma vez a cada 404. |
+  | sudo | agentes + chmod 777 | O chmod 777 também dá permissão aos agentes: eles entram na hora. | Sem esperar a vez deles. Uma vez a cada 6 s. |
+  | sobreajuste | alucinação + regressão | Quando o professor alucina, o modelo decora onde ele está: uma rajada vai nele. | Cinco Dúvidas, a cada alucinação. |
+  | tiro de misericórdia | estado morto + bala de prata | Quando o professor cai no estado morto, a bala de prata sai na hora. | Sem gastar a carga dela. |
+  | balanceamento de carga | árvore AVL + histograma | Quando a AVL gira, a coluna com mais tiros é cortada. | A mais cheia do campo, uma vez a cada 5 s. |
+  | hyper-threading | overclock + fork() | Em 8 GHz, um núcleo vira dois: o processo filho nasce na hora. | Sem esperar a vez dele. Uma vez a cada 6 s. |
+  | fronteira de decisão | fecho convexo + k-médias | Quando o fecho convexo se fecha, os tiros que sobraram perto viram três grupos. | O k-médias na hora, uma vez a cada 5 s. |
+  | patos em fila | lista encadeada + duck typing | Os patos entram na fila: cada revoada dá um nó novo à lista encadeada. | Sem esperar o malloc() dela. Um a cada 2 s. |
+  | detector de deadlock | deadlock + kill -9 | Cada deadlock acha o próximo culpado: o kill -9 fica armado na hora. | Uma vez a cada 3 s. |
+  | correlação espúria | alucinação + correlação | Correlação não é causa, mas convence: o professor alucina na hora. | Sem esperar a vez dela. Uma vez a cada 6 s. |
+  | código de Hamming | ECC + fecho de Kleene | Cada palavra do fecho de Kleene leva bits de paridade, que recarregam o ECC. | 30% da recarga por palavra. |
+  | teste instável | não-determinismo + caso de borda | Cada defeito do caso de borda ora passa, ora falha: adianta o não-determinismo. | Metade da espera, uma vez a cada 2 s. |
+  | evento concorrente | condição de corrida + observer | Dois tiros que se destroem são um evento: os olhos do observer atiram. | Uma vez a cada 1,5 s. |
+  | ponteiro pendente | escopo + ponteiro | Quando o escopo se abre, tiros do professor ficam pendentes: você pode derrubá-los. | Os oito mais perto, a até 320 px; os ponteiros vão atrás. |
+  | rede profunda | neurônio + regressão | O disparo do neurônio passa para mais uma camada, e acerta o professor de novo. | Três acertos, uma vez a cada 2 s. |
+  | máquina universal | overclock + máquina de Turing | Em 8 GHz, a máquina de Turing lê a fita inteira de uma vez. | Uma Dúvida por 1 na fita, uma vez a cada 6 s. |
+  | proxy reverso | 301 + RPC | Cada 301 também é repassado, e chega direto ao professor. | Três acertos, a cada 301. |
+  | MapReduce | divisão e conquista + k-médias | O k-médias agrupa, e a divisão espalha: um leque de Dúvidas sai de você. | Seis Dúvidas, a cada k-médias. |
+  | escalonador guloso | algoritmo guloso + Round Robin | No começo do rodízio, os tiros que esperam podem ser derrubados. | Os oito mais perto, a até 320 px; as gulosas vão atrás. |
+  | injeção de SQL | SELECT + event bubbling | O evento que borbulha leva um DROP TABLE junto, e acerta o professor de novo. | Três acertos, uma vez a cada 2 s. |
+  | Promise.race | Promise + condição de corrida | Dois tiros que se destroem são uma corrida: a promessa que ganha vai no professor. | Duas Dúvidas, uma vez a cada 1,5 s. |
+  | cópia de segurança | entrega contínua + snapshot | Cada vez que a VM volta ao snapshot, a próxima estrela vem mais cedo. | Vale 20 acertos na conta da estrela. |
+  | watchpoint | breakpoint + observer | Cada tiro que o breakpoint para é um aviso: os olhos do observer atiram. | Uma vez a cada 2 s. |
+
+- **Na luta**, as doze de código próprio: cada peça avisa o que fez (`Campo::Avisar`), e a conexão, um
   `Poder` sem barra na grade, lê os avisos do quadro depois dos poderes
   (`AprendizadosEmCampo`, `PoderesDoAluno/Conexoes.cpp`). A que muda um poder
   por dentro não mexe nele: pede (`Campo::Pedir`: ler casas, prever, descarregar,
@@ -683,18 +736,18 @@ nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
   (`Semestre::MateriasAFrente`). A terceira é a **vaga livre**: qualquer das que
   sobraram, com a mesma chance. A carta que fecha sai em três de cada quatro mãos (com
   cinco poderes por matéria, eram quase nove de cada dez), e nunca é garantida.
-- **As contas do sorteio**, em 5000 semestres de oito provas (o caderno depois das sete
-  escolhas; com seis provas e cinco poderes por matéria, quem procurava conexão a fechava
-  em 71%, e duas em 15%):
+- **As contas do sorteio**, em 1000 semestres de oito provas (o caderno depois das sete
+  escolhas). Com doze conexões, fechavam uma 15% dos que escolhiam ao acaso e 79% dos que
+  a procuravam; os pesos são os mesmos:
 
-  | Quem escolhe | Fecha combo | Fecha dois | Fecha conexão | Fecha duas | Abre o Ponto Extra |
-  |---|---|---|---|---|---|
-  | ao acaso | 74% | 9% | 15% | 1% | 68% |
-  | o rodízio do piloto | 70% | 6% | 22% | 1% | 69% |
-  | a classe que mais tem (o montador) | 100% | 16% | 16% | 1% | 0% |
-  | sempre a mesma: tiro, defesa, campo ou raspão | 100% | 15% a 35% | 12% a 28% | até 2% | 0% |
-  | sempre o Ponto Extra | 100% | 34% | 3% | 0% | 99%, em média na 2ª escolha |
-  | quem procura conexão | 99% | 25% | 79% | 26% | 0% |
+  | Quem escolhe | Fecha combo | Fecha dois | Fecha conexão | Fecha duas | Fecha três | Abre o Ponto Extra |
+  |---|---|---|---|---|---|---|
+  | ao acaso | 72% | 7% | 51% | 11% | 1% | 68% |
+  | o rodízio do piloto | 68% | 5% | 52% | 12% | 2% | 73% |
+  | a classe que mais tem (o montador) | 100% | 15% | 36% | 7% | 1% | 0% |
+  | sempre a mesma: tiro, defesa, campo ou raspão | 100% | 16% a 35% | 37% a 55% | 5% a 16% | até 3% | 0% |
+  | sempre o Ponto Extra | 99% | 33% | 39% | 5% | 0% | 99%, em média na 2ª escolha |
+  | quem procura conexão | 90% | 15% | 100% | 87% | 46% | 45% |
 
   Quem fica com toda carta da classe Ponto Extra que aparece junta 3,6 das sete, e fecha
   o *overflow* em 78% dos semestres. Quem nunca a pega joga as oito provas sem o Ponto
@@ -702,7 +755,10 @@ nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
 - **Na tela**: a carta que fecha conexão tem a etiqueta ciano
   `ATIVA CONEXÃO: nome` no pé; com o cursor nela, a linha de baixo explica o
   efeito (e, na que fecha combo, `FECHA O COMBO nome:` e o que ele faz) **antes**
-  da confirmação. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
+  da confirmação. A que fecha mais de uma diz quantas (`ATIVA 2 CONEXÕES`) e quais. A que
+  ainda não fecha nada diz o que pode virar, com as cartas das provas que faltam
+  (`Pode virar conexão: processo zumbi, com kill -9 (INF 451).`): é o que deixa escolher
+  por qual ir. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
   conexões ativas ficam numa linha própria na tela do semestre e no alto da
   escolha, com as duas peças, para consulta.
 - **Conferido** na primeira entrega: a suíte (`test_conexoes.cpp` e a linha das

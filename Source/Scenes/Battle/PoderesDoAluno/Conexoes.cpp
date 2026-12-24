@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -623,12 +624,198 @@ namespace {
         int mFaltam = 0;
         float mProxima = 0.0f;
     };
+
+    // ---- As que sao so dados (Conexoes::Regra): o gatilho age, e a outra peca responde ----
+
+    class Ligacao final : public ConexaoEmCampo {
+    public:
+        Ligacao(Campo& campo, const Aprendizados::Conexao id, const int linha, const Poder& gatilho, Poder& alvo)
+            : ConexaoEmCampo(campo, id, linha), mCarimbo(campo), mRegra(C::Da(id).regra), mGatilho(gatilho), mAlvo(alvo),
+              mCota(mRegra.vezes, mRegra.janela), mVistas(Conta()) {}
+
+        void Desenhar(Campo& campo) override {
+            DrawLinhasComponent& l = campo.Linhas();
+            // O recado: um anel dourado que sai do aluno; e, no acerto sem voo, o clarao no professor.
+            if (mIdade < kVidaDoRecado) {
+                const float u = mIdade / kVidaDoRecado;
+                Circulo(l, campo.Centro(), 20.0f + 26.0f * u, ComAlfa(kDouradoDaConexao, 1.0f - u), 20);
+                if (mAcertou) Clarao(l, *mAcertou, kClarao, u, kDouradoDaConexao);
+            }
+            // Os cantos em volta de cada tiro aberto.
+            if (mAbertos.empty()) return;
+            const float agora = campo.Relogio();
+            for (const BossProjectile* p : campo.TirosSoltos()) {
+                if (std::none_of(mAbertos.begin(), mAbertos.end(), [&](const Lembrado& a) { return a.E(*p, agora); })) continue;
+                const Vector2 centro = CentroDoTiro(*p);
+                const float r = RaioDoTiro(*p) + 7.0f;
+                for (const float x : {-1.0f, 1.0f}) {
+                    for (const float y : {-1.0f, 1.0f}) {
+                        const Vector2 canto = centro + Vector2(x * r, y * r);
+                        Grossa(l, canto, canto - Vector2(x * 6.0f, 0.0f), 2.0f, kDouradoDaConexao);
+                        Grossa(l, canto, canto - Vector2(0.0f, y * 6.0f), 2.0f, kDouradoDaConexao);
+                    }
+                }
+            }
+        }
+
+    private:
+        static constexpr float kVidaDoRecado = 0.35f;
+        static constexpr float kClarao = 34.0f;
+
+        /// O que se conta do gatilho: as vezes dele, ou so as uteis.
+        [[nodiscard]] int Conta() const { return mRegra.quando == C::Quando::Serviu ? mGatilho.Uteis() : mGatilho.Vezes(); }
+
+        /// Se o gatilho agiu por conta dele desde a ultima leitura.
+        bool Disparou(const Campo& campo) {
+            if (mRegra.quando == C::Quando::Gastou) {
+                return std::any_of(campo.Avisos().begin(), campo.Avisos().end(),
+                                   [](const Campo::Aviso& a) { return a.feito == Campo::Feito::Gastou; });
+            }
+            const int agora = Conta();
+            const bool agiu = agora > mVistas;
+            mVistas = agora;
+            return agiu && !campo.Puxado(mGatilho);
+        }
+
+        void Ler(Campo& campo, const float deltaTime) override {
+            mCarimbo.Andar(deltaTime);
+            mIdade += deltaTime;
+            Soltar(campo, deltaTime);
+            Esquecer(campo);
+            // So gasta a cota se a outra peca teve o que fazer.
+            const float t = campo.Relogio();
+            if (!Disparou(campo) || mCota.Restam(t) <= 0 || !Responder(campo)) return;
+            mCota.Gastar(t);
+            mIdade = 0.0f;
+            mCarimbo.Bater(mRegra.carimbo, campo.LugarDoCarimbo(), kDouradoDaConexao);
+            Agiu();
+        }
+
+        /// O efeito da regra. Devolve se alguma coisa aconteceu.
+        bool Responder(Campo& campo) {
+            const int quantos = static_cast<int>(mRegra.quanto);
+            const Vector2 de = campo.Centro();
+            mAcertou.reset();
+            switch (mRegra.efeito) {
+                case C::Efeito::Agir:      return FazerAgir(campo);
+                case C::Efeito::Encher: {
+                    const Aprendizados::Recarga barra = mAlvo.Recarga(campo);
+                    if (barra.agindo || barra.cheia >= 1.0f) return false;
+                    campo.Puxar(mAlvo);
+                    mAlvo.Encher(campo, mRegra.quanto);
+                    return true;
+                }
+                case C::Efeito::Notificar:
+                    campo.Pedir(Campo::Pedido::Notificar, 1);
+                    return true;
+                case C::Efeito::Estrela:
+                    if (!campo.estrelas || !campo.estrelas->Contando()) return false;
+                    campo.ContarAcertos(mRegra.quanto);
+                    return true;
+                case C::Efeito::Rajada:
+                    mFaltam += quantos;
+                    return true;
+                case C::Efeito::Leque: {
+                    const Vector2 rumo = campo.RumoAoProfessor(de);
+                    for (int k = 0; k < quantos; ++k) {
+                        const float grau = C::kGrausDoLeque * (static_cast<float>(k) - 0.5f * static_cast<float>(quantos - 1));
+                        const float a = Math::ToRadians(grau);
+                        campo.aluno.DispararExtra(de, Vector2(rumo.x * Math::Cos(a) - rumo.y * Math::Sin(a),
+                                                              rumo.x * Math::Sin(a) + rumo.y * Math::Cos(a)));
+                    }
+                    return true;
+                }
+                case C::Efeito::Grade: {
+                    const Hud::Caixa f = campo.DentroDaMoldura();
+                    const float coluna = (f.direita - f.esquerda) / static_cast<float>(quantos);
+                    for (int k = 0; k < quantos; ++k) {
+                        campo.aluno.DispararExtra(Vector2(f.esquerda + coluna * (static_cast<float>(k) + 0.5f), de.y),
+                                                  Vector2(0.0f, -1.0f));
+                    }
+                    return true;
+                }
+                case C::Efeito::Acertar:
+                    mAcertou = campo.Acertar(de, quantos);
+                    return mAcertou.has_value();
+                case C::Efeito::Abrir:     return Abrir(campo, quantos);
+            }
+            return false;
+        }
+
+        bool FazerAgir(Campo& campo) {
+            if (mAlvo.SeuRitmo()) {
+                if (mAlvo.Recarga(campo).agindo) return false;
+                campo.Puxar(mAlvo);
+                mAlvo.AgirAgora(campo);
+                return true;
+            }
+            // O que nao tem ritmo age ali mesmo, ou nao tem em que: o disco vazio, nenhum tiro na coluna.
+            const int uteis = mAlvo.Uteis();
+            const int disparos = campo.aluno.Disparos();
+            campo.Puxar(mAlvo);
+            mAlvo.AgirAgora(campo);
+            return mAlvo.Uteis() != uteis || campo.aluno.Disparos() != disparos;
+        }
+
+        bool Abrir(Campo& campo, const int quantos) {
+            int abriu = 0;
+            for (BossProjectile* p : campo.TirosEmVolta(C::kAlcanceDoAbrir)) {
+                if (abriu >= quantos) break;
+                if (p->Derrubavel() || p->Blindado()) continue;
+                p->DefinirDerrubavel(true);
+                mAbertos.emplace_back(*p, campo.Relogio());
+                ++abriu;
+            }
+            return abriu > 0;
+        }
+
+        /// As Duvidas da rajada que ainda faltam sair.
+        void Soltar(const Campo& campo, const float deltaTime) {
+            if (mFaltam <= 0 || deltaTime <= 0.0f) return;
+            mProxima -= deltaTime;
+            while (mFaltam > 0 && mProxima <= 0.0f) {
+                mProxima += C::kEntreDaRajada;
+                --mFaltam;
+                const Vector2 de = campo.Centro();
+                campo.aluno.DispararExtra(de, campo.RumoAoProfessor(de));
+            }
+            if (mFaltam <= 0) mProxima = 0.0f;
+        }
+
+        /// Os abertos que ja sairam do campo.
+        void Esquecer(const Campo& campo) {
+            if (mAbertos.empty()) return;
+            const std::vector<BossProjectile*> soltos = campo.TirosSoltos();
+            const float agora = campo.Relogio();
+            mAbertos.erase(std::remove_if(mAbertos.begin(), mAbertos.end(), [&](const Lembrado& a) {
+                return std::none_of(soltos.begin(), soltos.end(), [&](const BossProjectile* p) { return a.E(*p, agora); });
+            }), mAbertos.end());
+        }
+
+        Carimbo mCarimbo;
+        const C::Regra& mRegra;
+        const Poder& mGatilho;
+        Poder& mAlvo;
+        C::Cota mCota;
+        /// Quantas vezes do gatilho ja foram lidas.
+        int mVistas;
+        float mIdade = kVidaDoRecado;
+        int mFaltam = 0;
+        float mProxima = 0.0f;
+        std::optional<Vector2> mAcertou;
+        std::vector<Lembrado> mAbertos;
+    };
 }
 
-    std::unique_ptr<Poder> CriarConexao(const Aprendizados::Conexao id, Campo& campo, const int linha) {
+    std::unique_ptr<Poder> CriarConexao(const Aprendizados::Conexao id, Campo& campo, const int linha, Poder& a, Poder& b) {
         using Aprendizados::Conexao;
         using Feito = Campo::Feito;
         using Pedido = Campo::Pedido;
+        const C::Descricao& d = C::Da(id);
+        if (d.regra.quando != C::Quando::Propria) {
+            const bool primeira = d.regra.gatilho == d.a;
+            return std::make_unique<Ligacao>(campo, id, linha, primeira ? a : b, primeira ? b : a);
+        }
         switch (id) {
             case Conexao::Desvio:             return std::make_unique<Desvio>(campo, linha);
             case Conexao::DadosDeTreino:      return std::make_unique<DadosDeTreino>(campo, linha);
@@ -653,6 +840,7 @@ namespace {
                 return std::make_unique<Pedinte>(campo, id, linha,
                     Pedinte::Regra{Feito::Borbulhou, Pedido::Notificar, 1,
                                    C::Cota(1, C::AddEventListener::kJanela), "notify()"});
+            default: break;   // as de regra ja sairam
         }
         return nullptr;
     }

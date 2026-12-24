@@ -33,7 +33,7 @@ namespace {
 
 TEST_CASE("Conexoes: a lista e curada, de pares de classes diferentes e com texto") {
     const std::vector<C::Descricao>& lista = C::Lista();
-    REQUIRE(lista.size() == 12u);
+    REQUIRE(lista.size() == 54u);
     std::set<std::pair<Id, Id>> pares;
     for (size_t k = 0; k < lista.size(); ++k) {
         const C::Descricao& d = lista[k];
@@ -56,9 +56,57 @@ TEST_CASE("Conexoes: a lista e curada, de pares de classes diferentes e com text
     CHECK(C::Da(Conexao::DadosDeTreino).b == Id::Retropropagacao);
     CHECK(C::Peca(Id::Guardrails));
     CHECK(C::Peca(Id::Retropropagacao));
-    CHECK(!C::Peca(Id::Kanban));
+    // Toda carta e peca de ao menos uma: nenhuma escolha fecha a porta das conexoes.
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        CAPTURE(d.chave);
+        CHECK(C::Peca(d.id) != Aprendizados::Combos::E(d.id));
+    }
     // Duas pecas nunca sao da mesma materia: o aluno escolhe uma carta por materia, e nao as teria juntas.
     for (const C::Descricao& d : lista) CHECK(Aprendizados::Da(d.a).materia != Aprendizados::Da(d.b).materia);
+}
+
+TEST_CASE("Conexoes: as regras tem gatilho, forca e limite, e nenhuma puxa quem avisa as outras") {
+    int regras = 0;
+    // Os que tem aviso proprio (Campo::Feito): puxados, disparariam as conexoes escritas em codigo.
+    const std::set<Id> avisam{Id::Guardrails, Id::Rejeita, Id::Retropropagacao, Id::Hlt, Id::Neuronio, Id::Select,
+                              Id::Particao, Id::OrderBy, Id::Pilha, Id::Malloc, Id::Outlier, Id::Breakpoint,
+                              Id::Snapshot, Id::Bolha};
+    for (const C::Descricao& d : C::Lista()) {
+        CAPTURE(d.nome);
+        const C::Regra& r = d.regra;
+        if (r.quando == C::Quando::Propria) continue;
+        ++regras;
+        CHECK((r.gatilho == d.a || r.gatilho == d.b));
+        CHECK(d.Alvo() != r.gatilho);
+        CHECK((d.Alvo() == d.a || d.Alvo() == d.b));
+        CHECK(r.quanto > 0.0f);
+        CHECK(r.vezes >= 1);
+        CHECK(r.janela >= 1.0f);
+        CHECK(!r.carimbo.empty());
+        const bool puxa = r.efeito == C::Efeito::Agir || r.efeito == C::Efeito::Encher;
+        if (puxa) CHECK(avisam.count(d.Alvo()) == 0u);
+        if (r.efeito == C::Efeito::Encher) CHECK(r.quanto <= 1.0f);
+        if (r.efeito == C::Efeito::Notificar) CHECK(d.Alvo() == Id::Observer);
+        const auto extra = [](const Id id) { return Aprendizados::Da(id).tipo == Aprendizados::Tipo::PontoExtra; };
+        // Quem dispara no gasto e a peca do Ponto Extra; e so quem o tem conta estrela.
+        if (r.quando == C::Quando::Gastou) CHECK(extra(r.gatilho));
+        if (r.efeito == C::Efeito::Estrela) CHECK((extra(d.a) || extra(d.b)));
+    }
+    CHECK(regras == 42);
+    // As doze primeiras tem codigo so delas.
+    CHECK(C::Da(Conexao::AddEventListener).regra.quando == C::Quando::Propria);
+}
+
+TEST_CASE("Conexoes: a carta diz o que ainda pode fechar") {
+    using V = std::vector<std::string>;
+    // O 301 fecha com os guardrails (INF 420) e com o RPC (INF 310).
+    CHECK(C::Prepara({}, Id::Redirecionado, V{"INF420", "INF310"}) ==
+          std::vector<Conexao>{Conexao::Desvio, Conexao::ProxyReverso});
+    CHECK(C::Prepara({}, Id::Redirecionado, V{"INF420"}) == std::vector<Conexao>{Conexao::Desvio});
+    CHECK(C::Prepara({}, Id::Redirecionado, V{"INF451"}).empty());
+    // A que o aluno ja tem nao prepara nada; a que fecha agora e do Fecha.
+    CHECK(C::Prepara(Com({Id::Redirecionado}), Id::Redirecionado, V{"INF420"}).empty());
+    CHECK(C::Prepara(Com({Id::Guardrails}), Id::Redirecionado, V{"INF420"}).empty());
 }
 
 TEST_CASE("Conexoes: vale com as duas pecas, e a carta diz qual fecha") {
@@ -93,7 +141,7 @@ TEST_CASE("Conexoes: o sorteio pesa o que o aluno ja tem e o que ainda vem") {
     CHECK(peso({Id::Redirecionado}, Id::Retropropagacao, {}) == P::kBase);
     // E a peca cujo par e de uma materia que ainda vem, no meio: o malloc com o swap da INF 451.
     CHECK(peso({}, Id::Malloc, {"INF340", "INF451"}) == P::kBase + P::kPrepara);
-    CHECK(peso({}, Id::Malloc, {"INF340", "INF425"}) == P::kBase);
+    CHECK(peso({}, Id::Malloc, {"INF321", "INF425"}) == P::kBase);
     // As parcelas somam: o snapshot fecha com a retropropagacao, e a classe dele ja esta no caderno.
     CHECK(peso({Id::Retropropagacao, Id::Guardrails}, Id::Snapshot, {}) == P::kBase + P::kDaClasse + P::kFecha);
 }

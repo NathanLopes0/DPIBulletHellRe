@@ -52,7 +52,7 @@ namespace {
             const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes[k]);
             if (k > 0) linha += ", ";
             linha += d.nome;
-            if (comAsPecas) linha += " (" + Aprendizados::Da(d.a).nome + " + " + Aprendizados::Da(d.b).nome + ")";
+            if (comAsPecas && conexoes.size() <= 2) linha += " (" + Aprendizados::Da(d.a).nome + " + " + Aprendizados::Da(d.b).nome + ")";
         }
         return linha + ".";
     }
@@ -83,6 +83,32 @@ std::string Caderno(const Aprendizados::Caderno& caderno) {
 }
 
 std::string Conexoes(const Aprendizados::Caderno& caderno) { return LinhaDasConexoes(caderno, true); }
+
+std::string Nomes(const std::vector<Aprendizados::Conexao>& conexoes) {
+    std::string nomes;
+    for (size_t k = 0; k < conexoes.size(); ++k) {
+        if (k > 0) nomes += k + 1 == conexoes.size() ? " e " : ", ";
+        nomes += Aprendizados::Conexoes::Da(conexoes[k]).nome;
+    }
+    return nomes;
+}
+
+std::string Plano(const Aprendizados::Caderno& caderno, const Aprendizados::Id carta, const std::vector<std::string>& aFrente,
+                  const Materias::Lista& materias, const std::size_t quantas) {
+    const std::vector<Aprendizados::Conexao> prepara = Aprendizados::Conexoes::Prepara(caderno, carta, aFrente);
+    std::string linha;
+    std::size_t ditas = 0;
+    for (const std::string& materia : aFrente) {
+        for (const Aprendizados::Conexao c : prepara) {
+            const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
+            const Aprendizados::Descricao& par = Aprendizados::Da(d.a == carta ? d.b : d.a);
+            if (par.materia != materia || ditas >= quantas) continue;
+            const Materias::Materia* m = materias.Por(materias.IndiceDe(materia));
+            linha += (ditas++ == 0 ? "Pode virar conexão: " : "; ") + d.nome + ", com " + par.nome + " (" + (m ? m->nome : materia) + ")";
+        }
+    }
+    return linha.empty() ? linha : linha + ".";
+}
 
 std::string Caderno(const Semestre::Andamento& a, const std::size_t quem) {
     const Aprendizados::Caderno& dele = a.Caderno(quem);

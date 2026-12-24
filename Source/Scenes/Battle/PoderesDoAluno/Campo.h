@@ -11,6 +11,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -36,6 +37,8 @@ class Player;
 /// Cada aprendizado do caderno, valendo na luta (requisitos-semestre.md, S3 e secao 5): um Poder por
 /// aprendizado, todos com o mesmo Campo. O AprendizadosEmCampo os cria e chama a cada quadro.
 namespace PoderesDoAluno {
+
+    class Poder;
 
     /// O que os poderes do aluno dividem na luta: a batalha, o aluno, a camada de linhas dos efeitos
     /// (por baixo das Duvidas e dos tiros do professor - nada esconde o perigo, V4) e o relogio da
@@ -149,7 +152,8 @@ namespace PoderesDoAluno {
             TiroParou,      ///< o breakpoint parou 'tiro'
             TiroSeguiu,     ///< a parada do breakpoint acabou
             Restaurou,      ///< o snapshot desfez um acerto, que pegou em 'onde'
-            Borbulhou       ///< a bolha chegou ao professor, em 'onde'
+            Borbulhou,      ///< a bolha chegou ao professor, em 'onde'
+            Gastou          ///< o aluno gastou um Ponto Extra
         };
         struct Aviso {
             Feito feito = Feito::Barrou;
@@ -180,7 +184,18 @@ namespace PoderesDoAluno {
             return std::exchange(mPedidos[static_cast<std::size_t>(pedido)], 0);
         }
 
+        /// Uma conexao fez 'poder' agir ou o encheu: a vez que comeca logo depois nao foi dele, e nao dispara
+        /// outra conexao.
+        void Puxar(const Poder& poder) { mPuxados[&poder] = mRelogio; }
+        [[nodiscard]] bool Puxado(const Poder& poder) const {
+            const auto it = mPuxados.find(&poder);
+            return it != mPuxados.end() && mRelogio - it->second < kPuxado;
+        }
+
     private:
+        /// Por quanto tempo depois do puxao a vez ainda e dele (s): o de ritmo age no quadro seguinte.
+        static constexpr float kPuxado = 0.25f;
+        std::unordered_map<const Poder*, float> mPuxados;
         float mAcertosAContar = 0.0f;
         float mOnda = 0.0f;
         bool mTelaToda = false;
@@ -380,8 +395,9 @@ namespace PoderesDoAluno {
 
     /// A conexao 'id' (Aprendizados::Conexoes), valendo na luta: um Poder sem barra na grade, que le
     /// os avisos do Campo e age sobre o que as duas pecas fizeram. 'linha': em que altura o nome dela
-    /// aparece no comeco da luta, para duas nao se cobrirem. Nos Conexoes.cpp.
-    std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo, int linha);
+    /// aparece no comeco da luta, para duas nao se cobrirem. 'a' e 'b': as duas pecas, na ordem da
+    /// Conexoes::Descricao; vivem tanto quanto ela. Nos Conexoes.cpp.
+    std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo, int linha, Poder& a, Poder& b);
 
     /// O centro de um aluno: o do colisor.
     Vector2 CentroDoAluno(const Player& aluno);
