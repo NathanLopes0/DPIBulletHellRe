@@ -498,9 +498,8 @@ produto cartesiano, casa por casa.
 
 <img src="Documentacao/imagens/prof-luizinho.png" width="480" alt="A prova do Luizinho: o laço que gira desenhando uma espiral de tiros">
 
-Linguagens de Programação, e Teoria da Computação, que ele também dá. Cada fase abre
-com a palavra latina por trás do assunto, quase tudo é sorteado por luta, e todo
-código do campo é **Pascal**, a linguagem favorita dele, no azul e amarelo do Turbo
+Linguagens de Programação, e Teoria da Computação, que ele também dá. Quase tudo é
+sorteado por luta, e todo código do campo é **Pascal**, a linguagem favorita dele, no azul e amarelo do Turbo
 Pascal. Na primeira, as **amarrações**: o campo é um programa com um procedimento
 declarado dentro do outro, e a busca do `x` anda do de dentro para fora até achar quem
 o declara; esse responde com um leque de tantos tiros quanto o valor. No fim, `G`

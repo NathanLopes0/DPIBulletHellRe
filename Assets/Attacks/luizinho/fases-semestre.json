@@ -10,7 +10,7 @@
   // metade a coleta e a da geracao jovem, a que passa mais vezes: uma volta a cada 1,66 s, mais rapida.
   "StateFour": {
     "duracao": 20,
-    "anuncio": "Coleta de lixo · colligere, recolher",
+    "anuncio": "Coleta de lixo",
     // As zonas da arena do semestre descansam: as paredes da coleta ja fecham o campo.
     "zonas": false,
     "etapas": [

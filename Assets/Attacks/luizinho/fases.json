@@ -6,7 +6,7 @@
   "StateOne": {
     "duracao": 20,
     "proximo": "StateTwo",
-    "anuncio": "Amarrações · ligāre, atar",
+    "anuncio": "Amarrações",
     "movimento": { "tipo": "Conduzido", "a": 800 },
     "ataques": [
       { "gatilho": "resposta", "estrategia": "WaveAttack", "projetil": "Resposta",
@@ -19,7 +19,7 @@
   "StateTwo": {
     "duracao": 20,
     "proximo": "StateThree",
-    "anuncio": "Conjuntos do Pascal · coniungere, juntar",
+    "anuncio": "Conjuntos do Pascal",
     // As zonas da arena do semestre descansam: a chuva ja fecha o campo, e uma zona podia cair no abrigo.
     "zonas": false,
     "movimento": { "tipo": "Conduzido", "a": 600 },
@@ -37,7 +37,7 @@
   "StateThree": {
     "duracao": 20,
     "proximo": "",
-    "anuncio": "Computabilidade · computāre, calcular",
+    "anuncio": "Computabilidade",
     "movimento": { "tipo": "Conduzido", "a": 600 },
     "ataques": [
       { "gatilho": "volta", "estrategia": "WaveAttack", "projetil": "Volta",
@@ -51,7 +51,7 @@
   "StateFinal": {
     "duracao": 20,
     "proximo": "StateOne",
-    "anuncio": "Exceções · excipere, tirar de fora",
+    "anuncio": "Exceções",
     "movimento": { "tipo": "Conduzido", "a": 900 },
     "ataques": [
       { "gatilho": "excecao", "estrategia": "WaveAttack", "projetil": "Excecao",

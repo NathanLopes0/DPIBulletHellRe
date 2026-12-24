@@ -117,7 +117,7 @@ namespace Excecao {
     // ---- O relogio ----
 
     /// Uma rodada a cada kPorRodada, a primeira kPrimeiro depois de a fase abrir (antes dela o
-    /// placar diz o latim).
+    /// placar diz o titulo).
     constexpr float kPrimeiro = 0.5f;
     constexpr float kPorRodada = (Fase::kDuracao - kPrimeiro) / static_cast<float>(kRodadas);
     constexpr float kEntreChamadas = 0.2f;
