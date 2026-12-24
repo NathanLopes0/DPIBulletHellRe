@@ -747,8 +747,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Prova.h
         Source/Attacks/Amarracao.cpp
         Source/Attacks/Amarracao.h
-        Source/Attacks/Coercao.cpp
-        Source/Attacks/Coercao.h
+        Source/Attacks/Anel.h
+        Source/Attacks/Conjuntos.cpp
+        Source/Attacks/Conjuntos.h
         Source/Attacks/Termina.cpp
         Source/Attacks/Termina.h
         Source/Attacks/Hanoi.cpp
@@ -1013,7 +1014,8 @@ add_executable(dpi_tests
         tests/test_funcao.cpp
         tests/test_prova.cpp
         tests/test_amarracao.cpp
-        tests/test_coercao.cpp
+        tests/test_anel.cpp
+        tests/test_conjuntos.cpp
         tests/test_termina.cpp
         tests/test_excecao.cpp
         tests/test_fases.cpp
@@ -1410,8 +1412,9 @@ add_executable(dpi_tests
         Source/Attacks/Prova.h
         Source/Attacks/Amarracao.cpp
         Source/Attacks/Amarracao.h
-        Source/Attacks/Coercao.cpp
-        Source/Attacks/Coercao.h
+        Source/Attacks/Anel.h
+        Source/Attacks/Conjuntos.cpp
+        Source/Attacks/Conjuntos.h
         Source/Attacks/Termina.cpp
         Source/Attacks/Termina.h
         Source/Attacks/Hanoi.cpp

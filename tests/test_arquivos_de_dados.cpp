@@ -62,7 +62,7 @@
 #include "../Source/Attacks/Prova.h"
 #include "../Source/Attacks/Amarracao.h"
 #include "../Source/Attacks/Termina.h"
-#include "../Source/Attacks/Coercao.h"
+#include "../Source/Attacks/Conjuntos.h"
 #include "../Source/Attacks/Excecao.h"
 #include "../Source/Attacks/Helice.h"
 #include "../Source/Attacks/Pareamento.h"
@@ -3372,74 +3372,39 @@ TEST_CASE("Dados: as amarracoes do Luizinho - o gatilho da resposta, a velocidad
     for (int v = Amarracao::kMenorValor; v <= Amarracao::kMaiorValor; ++v) CHECK(caras.count("X" + std::to_string(v)) == 1);
 }
 
-TEST_CASE("Dados: a coercao do Luizinho - gatilhos, velocidades e caras sao os de Coercao.h") {
-
-    // O Luizinho puxa os gatilhos e pinta cada chip pelo nome de Coercao.h.
+TEST_CASE("Dados: os conjuntos do Luizinho - gatilhos, velocidades e caras sao os de Conjuntos.h") {
     const auto lidas = FasesDoChefe("luizinho");
     const DescricaoDeFase* fase = nullptr;
-    for (const auto& f : lidas.fases) if (f.nome == Coercao::kFaseDosTipos) fase = &f;
+    for (const auto& f : lidas.fases) if (f.nome == Conjuntos::kFaseDosConjuntos) fase = &f;
     REQUIRE(fase != nullptr);
     CHECK(fase->movimento.tipo == "Conduzido");
+    // Uma zona da arena do semestre podia cair no unico abrigo da chuva.
+    CHECK_FALSE(fase->zonas);
 
     const std::map<std::string, float> velocidades = {
-        {Coercao::kGatilhoDoOperador, 0.0f},
-        {Coercao::kGatilhoDoOperando, 0.0f},
-        {Coercao::kGatilhoDoAnel, Coercao::kVelocidadeDoAnel},
-        {Coercao::kGatilhoDoTexto, Coercao::kVelocidadeDoTexto},
-        {Coercao::kGatilhoDoErro, Coercao::kVelocidadeDoErro},
-        {Coercao::kGatilhoDaCompilacao, Coercao::kVelocidadeDaCompilacao},
+        {Conjuntos::kGatilhoDaChuva, Conjuntos::kVelocidadeDaChuva},
+        {Conjuntos::kGatilhoDaAtribuicao, Conjuntos::kVelocidadeDaAtribuicao},
     };
-    std::map<std::string, std::string> projetilDe;
-    for (const auto& a : fase->ataques) CHECK(!a.gatilho.empty());
-    for (const auto& [g, v] : velocidades) {
-        CAPTURE(g);
-        CHECK(GatilhoExiste(g));
-        int quantos = 0;
-        for (const auto& a : fase->ataques) {
-            if (a.gatilho != g) continue;
-            ++quantos;
-            projetilDe[g] = a.projetil;
-            REQUIRE(a.velocidade.has_value());
-            CHECK(*a.velocidade == doctest::Approx(v));
-        }
-        CHECK(quantos == 1);
+    CHECK(fase->ataques.size() == velocidades.size());
+    std::string chip;
+    for (const auto& a : fase->ataques) {
+        CAPTURE(a.gatilho);
+        REQUIRE(velocidades.count(a.gatilho) == 1);
+        CHECK(GatilhoExiste(a.gatilho));
+        REQUIRE(a.velocidade.has_value());
+        CHECK(*a.velocidade == doctest::Approx(velocidades.at(a.gatilho)));
+        if (a.gatilho == Conjuntos::kGatilhoDaChuva) chip = a.projetil;
     }
 
     const auto& tipos = ProjeteisDoChefe("luizinho").projeteis;
-    auto caras = [&tipos](const std::string& tipo) {
-        std::set<std::string> nomes;
-        REQUIRE(tipos.count(tipo) == 1);
-        for (const auto& a : tipos.at(tipo).animacoes) nomes.insert(a.nome);
-        return nomes;
-    };
-
-    const auto operandos = caras(projetilDe[Coercao::kGatilhoDoOperando]);
-    const auto aneis = caras(projetilDe[Coercao::kGatilhoDoAnel]);
-    const auto letras = caras(projetilDe[Coercao::kGatilhoDoTexto]);
-    for (std::uint32_t s = 0; s < 200; ++s) {
-        for (int v = 0; v < Coercao::kComandos; ++v) {
-            const auto c = Coercao::Proximo(v, s * 2654435761u + static_cast<std::uint32_t>(v));
-            const auto r = Coercao::Avaliar(c);
-            CHECK(operandos.count(Coercao::CaraDoOperando(Coercao::Esquerdo(c))) == 1);
-            CHECK(operandos.count(Coercao::CaraDoOperando(Coercao::Direito(c))) == 1);
-            CHECK(operandos.count(Coercao::CaraDoOperando(r.esquerdoDepois)) == 1);
-            CHECK(operandos.count(Coercao::CaraDoOperando(r.direitoDepois)) == 1);
-            if (r.desfecho != Coercao::Desfecho::Valor) continue;
-            if (r.valor.tipo == Coercao::Tipo::Numero) {
-                CHECK(aneis.count(Coercao::CaraDoNumero(r.valor.numero)) == 1);
-            } else {
-                for (const char l : Coercao::Letras(r.valor)) CHECK(letras.count(Coercao::CaraDaLetra(l)) == 1);
-            }
+    REQUIRE(tipos.count(chip) == 1);
+    std::set<std::string> caras;
+    for (const auto& a : tipos.at(chip).animacoes) caras.insert(a.nome);
+    for (int t = 0; t < Conjuntos::kIndices; ++t) {
+        for (int i = 0; i < Conjuntos::kColunas; ++i) {
+            CHECK(caras.count(Conjuntos::Cara(static_cast<Conjuntos::Indice>(t), i)) == 1);
         }
     }
-
-    const auto operadores = caras(projetilDe[Coercao::kGatilhoDoOperador]);
-    for (const auto op : {Coercao::Operacao::Soma, Coercao::Operacao::Produto}) {
-        CHECK(operadores.count(Coercao::CaraDoOperador(op, false)) == 1);
-        CHECK(operadores.count(Coercao::CaraDoOperador(op, true)) == 1);
-    }
-    CHECK(caras(projetilDe[Coercao::kGatilhoDoErro]).count(Coercao::kCaraDoTypeError) == 1);
-    CHECK(caras(projetilDe[Coercao::kGatilhoDaCompilacao]).count(Coercao::kCaraDaCompilacao) == 1);
 }
 
 TEST_CASE("Dados: o Termina do Luizinho - os gatilhos da volta e da contradicao, e a velocidade da espiral") {

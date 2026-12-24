@@ -14,26 +14,20 @@
     ]
   },
 
-  // Fase 2 - sistemas de tipos: a coercao | gesto: a conta em cima do aluno. A mesma conta em
-  // linguagens diferentes (Coercao.h).
+  // Fase 2 - os conjuntos do Pascal | gesto: a chuva nas colunas do conjunto. O campo e um vetor de
+  // nove colunas, e chove nas que cumprem a condicao, como x in ['a'..'c', 'g'..'i'] (Conjuntos.h).
   "StateTwo": {
     "duracao": 20,
     "proximo": "StateThree",
-    "anuncio": "Tipos · coercēre, forçar",
+    "anuncio": "Conjuntos do Pascal · coniungere, juntar",
+    // As zonas da arena do semestre descansam: a chuva ja fecha o campo, e uma zona podia cair no abrigo.
+    "zonas": false,
     "movimento": { "tipo": "Conduzido", "a": 600 },
     "ataques": [
-      { "gatilho": "operador", "estrategia": "WaveAttack", "projetil": "Operador",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "gatilho": "operando", "estrategia": "WaveAttack", "projetil": "Valor",
-        "projeteis": 2, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Valor",
-        "projeteis": 7, "velocidade": 240, "angulo": 308, "intervalo": 0 },
-      { "gatilho": "texto", "estrategia": "WaveAttack", "projetil": "Valor",
-        "projeteis": 4, "velocidade": 420, "angulo": 0, "intervalo": 0 },
-      { "gatilho": "erro", "estrategia": "WaveAttack", "projetil": "Erro",
-        "projeteis": 20, "velocidade": 260, "angulo": 342, "intervalo": 0, "fio": 2 },
-      { "gatilho": "compilacao", "estrategia": "WaveAttack", "projetil": "Erro",
-        "projeteis": 10, "velocidade": 150, "angulo": 324, "intervalo": 0 }
+      { "gatilho": "chuva", "estrategia": "WaveAttack", "projetil": "Valor",
+        "projeteis": 2, "velocidade": 480, "angulo": 0, "anguloCentral": 90, "intervalo": 0 },
+      { "gatilho": "atribuicao", "estrategia": "WaveAttack", "projetil": "Atribuicao",
+        "projeteis": 3, "velocidade": 240, "angulo": 32, "intervalo": 0, "fio": 2 }
     ]
   },
 

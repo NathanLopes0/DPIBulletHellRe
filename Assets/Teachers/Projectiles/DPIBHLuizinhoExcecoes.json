@@ -109,6 +109,28 @@
     "h": 24
    },
    "duration": 120
+  },
+  {
+   "filename": "DPIBHLuizinhoExcecoes 5.placeholder",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 168,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 168,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 168,
+    "h": 24
+   },
+   "duration": 120
   }
  ],
  "meta": {
@@ -118,7 +140,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 168,
-   "h": 120
+   "h": 144
   },
   "scale": "1"
  }

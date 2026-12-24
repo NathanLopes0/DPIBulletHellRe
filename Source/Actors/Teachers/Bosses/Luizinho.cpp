@@ -7,10 +7,10 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../../../Attacks/Anel.h"
 #include "../../../Motor/Random.h"
 #include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../Player/Player.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
@@ -19,21 +19,28 @@
 
 namespace {
 
-    void Colidir(BossProjectile* p, const bool colide) {
-        if (auto* c = p->GetComponent<CircleColliderComponent>()) c->SetEnabled(colide);
-    }
-
-    // Os paineis e os cantos de codigo do exame.
-    constexpr SDL_Color kMolduraDoPainel{100, 120, 165, 190};
-    constexpr SDL_Color kFundoDoPainel{24, 30, 48, 110};
-    constexpr SDL_Color kMolduraDoCanto{120, 140, 180, 230};
-    constexpr SDL_Color kFundoDoCanto{28, 32, 46, 225};
-    constexpr SDL_Color kTintaDoCanto{214, 226, 250, 255};
+    // Os paineis e os cantos de codigo, nas cores do editor do Turbo Pascal: o azul do fundo, o amarelo do
+    // texto e o cinza da moldura.
+    constexpr SDL_Color kMolduraDoPainel{120, 130, 200, 200};
+    constexpr SDL_Color kFundoDoPainel{0, 0, 150, 70};
+    constexpr SDL_Color kMolduraDoCanto{170, 170, 170, 235};
+    constexpr SDL_Color kFundoDoCanto{0, 0, 128, 235};
+    constexpr SDL_Color kTintaDoCanto{255, 255, 85, 255};
     constexpr float kAlturaDoCanto = 26.0f;
     constexpr int kOrdemDosCantos = 57;
 
-    // A linha do professor ate a conta da fase 2.
-    constexpr SDL_Color kLinhaDaChamada{90, 200, 240, 220};
+    // A linha de codigo que roda, a direita do placar da fase.
+    constexpr int kLetraDoCodigo = 24;
+    constexpr float kAlturaDoCodigo = 36.0f;
+    constexpr float kEsquerdaDoCodigo = 384.0f;
+    constexpr float kYDoCodigo = 38.0f;
+
+    /// A primeira e a ultima linha de um texto do placar.
+    std::string PrimeiraLinha(const std::string& texto) { return texto.substr(0, texto.find('\n')); }
+    std::string UltimaLinha(const std::string& texto) {
+        const size_t quebra = texto.rfind('\n');
+        return quebra == std::string::npos ? texto : texto.substr(quebra + 1);
+    }
 
     /// A largura do canto que cabe o texto, na fonte do placar.
     float LarguraDoCanto(const std::string& texto) {
@@ -48,7 +55,7 @@ void Luizinho::SortearALuta() {
     mLutaSorteada = true;
     const Dificuldade::Nivel nivel = NivelDeDificuldade();
     mDegrauDasAmarracoes = Amarracao::DegrauDo(nivel);
-    mDegrauDosTipos = Coercao::DegrauDo(nivel);
+    mDegrauDosConjuntos = Conjuntos::DegrauDo(nivel);
     mDegrauDoTermina = Termina::DegrauDo(nivel);
     mDegrauDasExcecoes = Excecao::DegrauDo(nivel);
     {
@@ -57,8 +64,9 @@ void Luizinho::SortearALuta() {
         mFAEsquerda = sorteio.Chance(0.5f);
     }
     {
-        Variacao::Sorteio sorteio = SorteioDaFase(Coercao::kFaseDosTipos);
-        mOrdemDosTipos = Coercao::OrdemDosComandos(sorteio);
+        Variacao::Sorteio sorteio = SorteioDaFase(Conjuntos::kFaseDosConjuntos);
+        mFormasDosConjuntos = Conjuntos::OrdemDaLuta(sorteio);
+        mIndicesDosConjuntos = Conjuntos::IndicesDaLuta(sorteio);
     }
     mSorteioDasRodadas = SorteioDaFase(Excecao::kFaseDasExcecoes);
 }
@@ -71,7 +79,7 @@ void Luizinho::OnUpdate(const float deltaTime) {
     ComecarLinhas(kOrdemDasLinhas);
 
     AtualizarAmarracoes();
-    AtualizarTipos();
+    AtualizarConjuntos();
     AtualizarTermina();
     AtualizarExcecoes();
 }
@@ -80,7 +88,9 @@ void Luizinho::AoTerminarABatalha() {
     // A tela da nota fica limpa: os projeteis a batalha ja levou.
     for (PainelDeCodigo* p : mPaineis) if (p) p->Mostrar(false);
     for (EtiquetaDeCodigo* c : mCantos) if (c) c->Mostrar(false);
-    LimparConta();
+    for (PainelDeCodigo* p : mColunas) if (p) p->Mostrar(false);
+    for (EtiquetaDeCodigo* c : mIndices) if (c) c->Mostrar(false);
+    EscreverOCodigo("");
     if (mLinhas) mLinhas->Limpar();
     if (mCaixaDoTermina) mCaixaDoTermina->Mostrar(false);
     for (EtiquetaDeCodigo* e : {mPerguntaDoTermina, mRespostaDoTermina, mContador}) if (e) e->Mostrar(false);
@@ -97,15 +107,37 @@ std::vector<BossProjectile*> Luizinho::DispararEm(const char* gatilho, const Vec
     return Boss::DispararEm(gatilho, onde, quantos, centro, abertura, std::nullopt, -1, rapidez);
 }
 
+void Luizinho::EscreverOCodigo(const std::string& linha) {
+    if (linha.empty()) {
+        if (mCodigo) mCodigo->Mostrar(false);
+        return;
+    }
+    if (!mCodigo && mScene) {
+        auto codigo = std::make_unique<EtiquetaDeCodigo>(mScene, linha, static_cast<int>(kAlturaDoCodigo),
+                                                         static_cast<int>(kAlturaDoCodigo), kOrdemDosCantos, kLetraDoCodigo);
+        codigo->Pintar(kMolduraDoCanto, kFundoDoCanto, kTintaDoCanto);
+        mCodigo = codigo.get();
+        mScene->AddActor(std::move(codigo));
+    }
+    if (!mCodigo) return;
+    const float largura = LarguraDoCanto(linha) * static_cast<float>(kLetraDoCodigo) /
+                          static_cast<float>(EtiquetaDeCodigo::kTamanhoDaLetra);
+    mCodigo->Escrever(linha);
+    mCodigo->Redimensionar(static_cast<int>(largura), static_cast<int>(kAlturaDoCodigo));
+    const SDL_FRect campo = Campo();
+    mCodigo->SetPosition(Vector2(campo.x + kEsquerdaDoCodigo + largura / 2.0f, campo.y + kYDoCodigo));
+    mCodigo->Mostrar(true);
+}
+
 // A fase 1: as amarracoes.
 
 namespace {
-    constexpr SDL_Color kMolduraDoInterno{120, 140, 190, 200};
-    constexpr SDL_Color kFundoDoInterno{30, 38, 62, 120};
+    constexpr SDL_Color kMolduraDoInterno{150, 160, 225, 210};
+    constexpr SDL_Color kFundoDoInterno{0, 0, 170, 85};
     constexpr SDL_Color kCantoOlhado{96, 100, 116, 230};     // a busca passou e nao achou x
     constexpr SDL_Color kCantoDoDono{255, 206, 92, 255};     // quem declara o x achado
     constexpr SDL_Color kLinhaDaBusca{150, 200, 255, 220};
-    constexpr SDL_Color kLinhaDaChamadaDeF{220, 140, 255, 220};   // g chama f
+    constexpr SDL_Color kLinhaDaChamadaDeF{220, 140, 255, 220};   // G chama F
     constexpr float kYDoProfessorNoGlobal = 95.0f;
 
     size_t IndiceDoBloco(const Amarracao::Bloco b) { return static_cast<size_t>(b); }
@@ -162,12 +194,13 @@ void Luizinho::DesmontarAmarracoes() {
     mComandoEmCurso = false;
     mBuscaDoComando.clear();
     RestaurarAnuncio(Amarracao::kFaseDasAmarracoes);
+    EscreverOCodigo("");
     mAlvo.reset();
     mNasAmarracoes = false;
 }
 
 void Luizinho::ComecarComando(const float agora) {
-    // Do meio da fase em diante, a pegadinha: g() chama f(), no escopo estatico e depois no dinamico.
+    // Do meio da fase em diante, a pegadinha: G chama F, no escopo estatico e depois no dinamico.
     if (mChamadas < 2 && agora >= Amarracao::kInicioDaChamada) {
         mComando = Amarracao::Chamada(mChamadas == 0 ? Amarracao::Regra::Estatico : Amarracao::Regra::Dinamico);
         ++mChamadas;
@@ -182,6 +215,8 @@ void Luizinho::ComecarComando(const float agora) {
     mComandoEmCurso = true;
     for (int i = 0; i < Amarracao::kBlocos; ++i) PintarCanto(static_cast<Amarracao::Bloco>(i), kMolduraDoCanto);
     TrocarAnuncio(Amarracao::kFaseDasAmarracoes, Amarracao::Placar(mPrograma, mComando, false));
+    // So a chamada de F por G precisa do codigo: nos outros comandos, a declaracao esta nos cantos.
+    EscreverOCodigo(mComando.chamada ? "G chama F: " + UltimaLinha(Amarracao::Placar(mPrograma, mComando, false)) : "");
 
     const SDL_FRect campo = Campo();
     const auto onde = Amarracao::OndeFicaOProfessor(mComando.onde, mFAEsquerda, campo.w, campo.h);
@@ -204,7 +239,7 @@ void Luizinho::Responder() {
 
 void Luizinho::DesenharBusca() {
     if (!mLinhas || mBuscaDoComando.empty()) return;
-    // A chamada: g chama f, e o atira(x) roda em f.
+    // A chamada: G chama F, e o atira(x) roda em F.
     if (mComando.chamada) {
         mLinhas->Acrescentar(OndeFicaOCanto(Amarracao::Bloco::G), OndeFicaOCanto(Amarracao::Bloco::F), kLinhaDaChamadaDeF);
     }
@@ -247,7 +282,11 @@ void Luizinho::AtualizarAmarracoes() {
             ++mSaltos;
             const bool dono = mSaltos == mBuscaDoComando.size();
             PintarCanto(b, dono ? kCantoDoDono : kCantoOlhado);
-            if (dono) TrocarAnuncio(Amarracao::kFaseDasAmarracoes, Amarracao::Placar(mPrograma, mComando, true));
+            if (dono) {
+                const std::string placar = Amarracao::Placar(mPrograma, mComando, true);
+                TrocarAnuncio(Amarracao::kFaseDasAmarracoes, placar);
+                if (mComando.chamada) EscreverOCodigo(UltimaLinha(placar));
+            }
         }
         const float resposta = Amarracao::kAntesDaBusca + porSalto * static_cast<float>(mBuscaDoComando.size()) +
                                Amarracao::kAntesDaResposta;
@@ -264,222 +303,156 @@ void Luizinho::AtualizarAmarracoes() {
     DesenharBusca();
 }
 
-// A fase 2: os sistemas de tipos.
+// A fase 2: os conjuntos.
 
-void Luizinho::LimparConta() {
-    for (Operando& o : mOperandos) {
-        if (Vivo(o.p)) o.p->Kill();
-        o = Operando{};
-    }
-    if (Vivo(mOperador)) mOperador->Kill();
-    mOperador = nullptr;
+namespace {
+    // As colunas do vetor: apagada, a que vai chover e a em que ja chove. O vermelho e o da linha com
+    // ponto de parada do Turbo Pascal.
+    constexpr SDL_Color kMolduraDaSeca{120, 130, 200, 70};
+    constexpr SDL_Color kFundoDaSeca{0, 0, 150, 26};
+    constexpr SDL_Color kMolduraDoAviso{255, 96, 80, 210};
+    constexpr SDL_Color kFundoDoAviso{170, 0, 0, 64};
+    constexpr SDL_Color kFundoDaChuva{170, 0, 0, 112};
+    constexpr SDL_Color kFundoDoIndiceAceso{170, 0, 0, 235};
+    constexpr SDL_Color kMolduraDoX{255, 255, 255, 255};   // o indice da coluna do aluno
+    constexpr float kLarguraDoIndice = 56.0f;
+    constexpr float kIndiceAcimaDoPe = 20.0f;
 }
 
-void Luizinho::DesmontarTipos() {
-    LimparConta();
-    RestaurarAnuncio(Coercao::kFaseDosTipos);
-    mNosTipos = false;
-    mContaDaVez = -1;
-    mEtapa = EtapaDaConta::Esperando;
+void Luizinho::MontarConjuntos() {
+    const SDL_FRect campo = Campo();
+    const float largura = campo.w / static_cast<float>(Conjuntos::kColunas);
+    for (int i = 0; i < Conjuntos::kColunas; ++i) {
+        const auto k = static_cast<size_t>(i);
+        const float x = campo.x + Conjuntos::MeioDaColuna(i, campo.w);
+        if (!mColunas[k] && mScene) {
+            auto painel = std::make_unique<PainelDeCodigo>(mScene, static_cast<int>(largura) - 2,
+                                                           static_cast<int>(campo.h), kOrdemDosPaineis);
+            painel->SetPosition(Vector2(x, campo.y + campo.h / 2.0f));
+            mColunas[k] = painel.get();
+            mScene->AddActor(std::move(painel));
+        }
+        if (!mIndices[k] && mScene) {
+            auto indice = std::make_unique<EtiquetaDeCodigo>(mScene, " ", static_cast<int>(kLarguraDoIndice),
+                                                             static_cast<int>(kAlturaDoCanto), kOrdemDosCantos);
+            indice->SetPosition(Vector2(x, campo.y + campo.h - kIndiceAcimaDoPe));
+            mIndices[k] = indice.get();
+            mScene->AddActor(std::move(indice));
+        }
+        if (mColunas[k]) mColunas[k]->Mostrar(true);
+        if (mIndices[k]) mIndices[k]->Mostrar(true);
+    }
+}
+
+void Luizinho::DesmontarConjuntos() {
+    for (PainelDeCodigo* p : mColunas) if (p) p->Mostrar(false);
+    for (EtiquetaDeCodigo* c : mIndices) if (c) c->Mostrar(false);
+    EscreverOCodigo("");
+    mNosConjuntos = false;
+    mComandoDosConjuntos = -1;
+    mColunasDaChuva = {};
     mAlvo.reset();
 }
 
-void Luizinho::ComecarConta(const int k) {
-    LimparConta();
-    mContaDaVez = k;
-    mConta = Coercao::Proximo(Variacao::NaOrdem(mOrdemDosTipos, k), Random::GetSeed());
-    mInicioDaConta = Coercao::kPrimeiro + static_cast<float>(k) * Coercao::kPorComando;
-    mEtapa = EtapaDaConta::Esperando;
-    TrocarAnuncio(Coercao::kFaseDosTipos, Coercao::Placar(mConta));
-
-    // O professor muda de lugar a cada conta, no alto - e balanca em volta dele (AtualizarTipos).
+void Luizinho::ComecarComandoDosConjuntos(const int k) {
     const SDL_FRect campo = Campo();
-    const float fracao = static_cast<float>(Random::GetSeed() % 1001u) / 1000.0f;
-    mBaseDoProfessor = Vector2(campo.x + Coercao::kXMinimo + fracao * (Coercao::kXMaximo - Coercao::kXMinimo),
-                               campo.y + Coercao::kYDoProfessor);
-    mAlvo = mBaseDoProfessor;
-
-    // Enfeite - o tiro passa por ele, e ele nao acerta.
-    const Coercao::Ponto onde = Coercao::OndeFicaOOperador(PosicaoDoAluno().x - campo.x, campo.w);
-    mOndeDaConta = Vector2(campo.x + onde.x, campo.y + onde.y);
-    const auto criados = DispararEm(Coercao::kGatilhoDoOperador, mOndeDaConta, 1);
-    if (!criados.empty()) {
-        mOperador = criados.front();
-        mOperador->DefinirEnfeite(true);
-        mOperador->DefinirPosto("aviso");
-        Cara(mOperador, Coercao::CaraDoOperador(Coercao::OperacaoDe(mConta.forma), false));
+    const auto i = static_cast<size_t>(k);
+    mComandoDosConjuntos = k;
+    mConjunto = Conjuntos::Proximo(mFormasDosConjuntos[i], mIndicesDosConjuntos[i],
+                                   Conjuntos::ColunaDe(PosicaoDoAluno().x - campo.x, campo.w), Random::GetSeed());
+    mColunasDaChuva = Conjuntos::Avaliar(mConjunto);
+    mLinhasDaChuva = 0;
+    mAtribuiu = false;
+    EscreverOCodigo(Conjuntos::Linha(mConjunto, false));
+    for (int c = 0; c < Conjuntos::kColunas; ++c) {
+        if (EtiquetaDeCodigo* e = mIndices[static_cast<size_t>(c)]) e->Escrever(Conjuntos::Escrito(mConjunto.indice, c));
     }
 }
 
-void Luizinho::LancarOperandos() {
-    const Coercao::Resultado r = Coercao::Avaliar(mConta);
-    const Coercao::Valor valores[2] = {Coercao::Esquerdo(mConta), Coercao::Direito(mConta)};
-    const bool coagidos[2] = {r.coagidoEsquerdo, r.coagidoDireito};
-    const Coercao::Valor depois[2] = {r.esquerdoDepois, r.direitoDepois};
-
-    const Vector2 professor = GetPosition();
-    const auto criados = DispararEm(Coercao::kGatilhoDoOperando, professor, 2);
-    for (size_t i = 0; i < mOperandos.size() && i < criados.size(); ++i) {
-        Operando& o = mOperandos[i];
-        const float lado = (i == 0) ? -1.0f : 1.0f;
-        o.p = criados[i];
-        o.lado = lado;
-        o.de = professor + Vector2(lado * 20.0f, 0.0f);
-        o.para = mOndeDaConta + Vector2(lado * Coercao::kLadoDoOperando, 0.0f);
-        o.depois = coagidos[i] ? Coercao::CaraDoOperando(depois[i]) : "";
-        o.trocou = false;
-        o.p->SetPosition(o.de);
-        Cara(o.p, Coercao::CaraDoOperando(valores[i]));
-    }
-}
-
-void Luizinho::Compilar() {
-    // O compilador recusa antes de rodar.
-    const Vector2 professor = GetPosition();
-    for (Operando& o : mOperandos) {
-        if (Vivo(o.p)) o.p->Kill();
-        o = Operando{};
-    }
-    if (Vivo(mOperador)) mOperador->Kill();
-    mOperador = nullptr;
-
-    const int n = Coercao::kEstilhacosDaCompilacao;
-    const auto cacos = DispararEm(Coercao::kGatilhoDaCompilacao, professor, n,
-                                  Coercao::CentroDoAnel(n, AnguloAteOAluno(professor)), Coercao::AberturaDoAnel(n));
-    for (BossProjectile* c : cacos) Cara(c, Coercao::kCaraDaCompilacao);
-    TrocarAnuncio(Coercao::kFaseDosTipos, Coercao::PlacarComResultado(mConta));
-}
-
-void Luizinho::FazerAConta() {
-    // Os dois tem de chegar: o Ponto Extra que leva um operando leva a conta.
-    for (const Operando& o : mOperandos) if (!Vivo(o.p)) { LimparConta(); return; }
-    for (Operando& o : mOperandos) {
-        o.p->Kill();
-        o = Operando{};
-    }
-
-    const Coercao::Resultado r = Coercao::Avaliar(mConta);
-    const Vector2 onde = mOndeDaConta;
-    const float alvo = AnguloAteOAluno(onde);
-
-    if (r.desfecho == Coercao::Desfecho::ErroDeExecucao) {
-        // O TypeError estoura onde a conta rodou.
-        const int n = Coercao::kEstilhacosDoErro;
-        const auto cacos = DispararEm(Coercao::kGatilhoDoErro, onde, n, Coercao::CentroDoAnel(n, alvo),
-                                      Coercao::AberturaDoAnel(n), mDegrauDosTipos.rapidez);
-        for (BossProjectile* c : cacos) Cara(c, Coercao::kCaraDoTypeError);
-        if (Vivo(mOperador)) Cara(mOperador, Coercao::CaraDoOperador(Coercao::OperacaoDe(mConta.forma), true));
-    }
-    else if (r.valor.tipo == Coercao::Tipo::Numero) {
-        // Um numero n e um anel de n, cada chip com o n escrito.
-        const int n = r.valor.numero;
-        const auto chips = DispararEm(Coercao::kGatilhoDoAnel, onde, n, Coercao::CentroDoAnel(n, alvo),
-                                      Coercao::AberturaDoAnel(n), mDegrauDosTipos.rapidez);
-        for (BossProjectile* c : chips) Cara(c, Coercao::CaraDoNumero(n));
-    }
-    else {
-        // Um texto e a palavra, letra por letra entre aspas, de frente para o aluno.
-        const auto letras = Coercao::Letras(r.valor);
-        const auto desvios = Coercao::DesviosDaPalavra(static_cast<int>(letras.size()), alvo);
-        const auto chips = DispararEm(Coercao::kGatilhoDoTexto, onde, static_cast<int>(letras.size()), alvo, 0.0f,
-                                      mDegrauDosTipos.rapidez);
-        for (size_t i = 0; i < chips.size() && i < letras.size(); ++i) {
-            chips[i]->SetPosition(onde + Vector2(desvios[i].x, desvios[i].y));
-            Cara(chips[i], Coercao::CaraDaLetra(letras[i]));
+void Luizinho::ChoverUmaLinha(const int linha) {
+    const SDL_FRect campo = Campo();
+    const auto desvios = Conjuntos::DesviosDaLinha(linha);
+    for (int i = 0; i < Conjuntos::kColunas; ++i) {
+        if (!mColunasDaChuva[static_cast<size_t>(i)]) continue;
+        const Vector2 meio(campo.x + Conjuntos::MeioDaColuna(i, campo.w), campo.y + Conjuntos::kTopoDaChuva);
+        const auto chips = DispararEm(Conjuntos::kGatilhoDaChuva, meio, static_cast<int>(desvios.size()), 90.0f, 0.0f,
+                                      mDegrauDosConjuntos.rapidez);
+        for (size_t k = 0; k < chips.size() && k < desvios.size(); ++k) {
+            chips[k]->SetPosition(meio + Vector2(desvios[k], 0.0f));
+            Cara(chips[k], Conjuntos::Cara(mConjunto.indice, i));
         }
     }
-    TrocarAnuncio(Coercao::kFaseDosTipos, Coercao::PlacarComResultado(mConta));
 }
 
-void Luizinho::AtualizarTipos() {
-    for (Operando& o : mOperandos) if (o.p && !Vivo(o.p)) o.p = nullptr;
-    if (mOperador && !Vivo(mOperador)) mOperador = nullptr;
+void Luizinho::Atribuir() {
+    const Vector2 de = GetPosition();
+    DispararEm(Conjuntos::kGatilhoDaAtribuicao, de, Conjuntos::kTirosDaAtribuicao, AnguloAteOAluno(de),
+               Conjuntos::kAberturaDaAtribuicao, mDegrauDosConjuntos.rapidez);
+}
 
+void Luizinho::PintarColunas(const int colunaDoAluno) {
+    for (int i = 0; i < Conjuntos::kColunas; ++i) {
+        const auto k = static_cast<size_t>(i);
+        const bool acesa = mColunasDaChuva[k];
+        if (PainelDeCodigo* p = mColunas[k]) {
+            p->Pintar(acesa ? kMolduraDoAviso : kMolduraDaSeca,
+                      !acesa ? kFundoDaSeca : mLinhasDaChuva > 0 ? kFundoDaChuva : kFundoDoAviso);
+        }
+        if (EtiquetaDeCodigo* e = mIndices[k]) {
+            e->Pintar(i == colunaDoAluno ? kMolduraDoX : kMolduraDoCanto, acesa ? kFundoDoIndiceAceso : kFundoDoCanto,
+                      kTintaDoCanto);
+        }
+    }
+}
+
+void Luizinho::AtualizarConjuntos() {
     const auto* fsm = GetComponent<FSMComponent>();
-    const bool aqui = fsm && fsm->GetStateName() == Coercao::kFaseDosTipos && !EhClone();
+    const bool aqui = fsm && fsm->GetStateName() == Conjuntos::kFaseDosConjuntos && !EhClone();
     if (!aqui) {
-        if (mNosTipos) DesmontarTipos();
+        if (mNosConjuntos) DesmontarConjuntos();
         return;
     }
-    if (!mNosTipos) {
-        mNosTipos = true;
-        mContaDaVez = -1;
-        const SDL_FRect campo = Campo();
-        mBaseDoProfessor = Vector2(campo.x + campo.w / 2.0f, campo.y + Coercao::kYDoProfessor);
-        mAlvo = mBaseDoProfessor;
-        mHorariosDosTipos = Coercao::Horarios(Random::GetSeed());
+    const SDL_FRect campo = Campo();
+    if (!mNosConjuntos) {
+        mNosConjuntos = true;
+        mComandoDosConjuntos = -1;
+        mColunasDaChuva = {};
+        mHorariosDosConjuntos = Conjuntos::Horarios(Random::GetSeed());
+        MontarConjuntos();
     }
 
     const float t = fsm->GetStateTime();
-    if (t < Coercao::kPrimeiro) return;
-    // A conta da vez: a ultima cujo horario ja chegou.
-    int k = 0;
-    while (k + 1 < static_cast<int>(mHorariosDosTipos.size()) && t >= mHorariosDosTipos[static_cast<size_t>(k + 1)]) ++k;
-    if (k != mContaDaVez) ComecarConta(k);
-    mAlvo = mBaseDoProfessor + Vector2(Coercao::kBalanco * std::sin(2.0f * Math::Pi * t / Coercao::kPeriodoDoBalanco), 0.0f);
-    const float u = t - mInicioDaConta;
-    const bool estatica = Coercao::TipagemDe(Coercao::LinguagemDe(mConta.forma)) == Coercao::Tipagem::ForteEstatica;
+    mAlvo = Vector2(campo.x + campo.w / 2.0f +
+                        Conjuntos::kBalanco * std::sin(2.0f * Math::Pi * t / Conjuntos::kPeriodoDoBalanco),
+                    campo.y + Conjuntos::kYDoProfessor);
 
-    switch (mEtapa) {
-        case EtapaDaConta::Esperando:
-            if (u >= Coercao::kSaida) {
-                LancarOperandos();
-                mEtapa = estatica ? EtapaDaConta::Checando : EtapaDaConta::Voando;
-            }
-            break;
+    // O comando da vez: o ultimo cujo horario ja chegou.
+    int k = -1;
+    while (k + 1 < static_cast<int>(mHorariosDosConjuntos.size()) &&
+           t >= mHorariosDosConjuntos[static_cast<size_t>(k + 1)]) ++k;
+    if (k >= 0 && k != mComandoDosConjuntos) ComecarComandoDosConjuntos(k);
 
-        case EtapaDaConta::Checando:
-            // Os operandos esperam o compilador na mao do professor.
-            for (Operando& o : mOperandos) {
-                if (Vivo(o.p)) o.p->SetPosition(GetPosition() + Vector2(o.lado * 20.0f, 0.0f));
-            }
-            if (u >= Coercao::kSaida + Coercao::kChecagem) {
-                Compilar();
-                mEtapa = EtapaDaConta::Feita;
-            }
-            break;
-
-        case EtapaDaConta::Voando: {
-            const float s = std::clamp((u - Coercao::kSaida) / mDegrauDosTipos.voo, 0.0f, 1.0f);
-            for (Operando& o : mOperandos) {
-                if (!Vivo(o.p)) continue;
-                // Em arco, cada um para o seu lado: os dois se leem no caminho.
-                const Vector2 reta = o.de + (o.para - o.de) * s;
-                const float arco = std::sin(s * Math::Pi) * kArcoDoVoo * o.lado;
-                o.p->SetPosition(reta + Vector2(arco, 0.0f));
-                // A coercao se ve: no meio do voo o convertido troca de chip.
-                if (!o.trocou && !o.depois.empty() && s >= Coercao::kCoercao) {
-                    Cara(o.p, o.depois);
-                    o.trocou = true;
-                }
-            }
-            if (u >= Coercao::kSaida + mDegrauDosTipos.voo) {
-                FazerAConta();
-                mEtapa = EtapaDaConta::Feita;
-            }
-            break;
+    if (mComandoDosConjuntos >= 0) {
+        const float u = t - mHorariosDosConjuntos[static_cast<size_t>(mComandoDosConjuntos)];
+        while (mLinhasDaChuva < Conjuntos::kLinhas &&
+               u >= Conjuntos::kAviso + Conjuntos::kEntreLinhas * static_cast<float>(mLinhasDaChuva)) {
+            if (mLinhasDaChuva == 0) EscreverOCodigo(Conjuntos::Linha(mConjunto, true));
+            ChoverUmaLinha(mLinhasDaChuva);
+            ++mLinhasDaChuva;
         }
-
-        case EtapaDaConta::Feita:
-            // O operador fica um pouco depois da conta, aceso, e sai.
-            if (u >= Coercao::kSaida + mDegrauDosTipos.voo + 0.8f && Vivo(mOperador)) {
-                mOperador->Kill();
-                mOperador = nullptr;
-            }
-            break;
+        if (!mAtribuiu && Conjuntos::TemAtribuicao(mComandoDosConjuntos) && u >= Conjuntos::kAtribuicao) {
+            mAtribuiu = true;
+            Atribuir();
+        }
     }
-
-    // A conta que vai rodar: uma linha do professor ao operador.
-    if (mEtapa != EtapaDaConta::Feita && Vivo(mOperador) && mLinhas) {
-        mLinhas->Acrescentar(GetPosition(), mOperador->GetPosition(), kLinhaDaChamada);
-    }
+    PintarColunas(Conjuntos::ColunaDe(PosicaoDoAluno().x - campo.x, campo.w));
 }
 
 // A fase 3: o programa Termina.
 
 namespace {
     constexpr SDL_Color kMolduraDoTermina{150, 170, 220, 230};
-    constexpr SDL_Color kFundoDoTermina{20, 26, 42, 220};
+    constexpr SDL_Color kFundoDoTermina{0, 0, 110, 215};
     constexpr SDL_Color kRespostaPensando{150, 156, 176, 255};
     constexpr SDL_Color kRespostaSim{110, 230, 130, 255};
     constexpr SDL_Color kRespostaNao{255, 110, 90, 255};
@@ -530,6 +503,7 @@ void Luizinho::DesmontarTermina() {
     if (mCaixaDoTermina) mCaixaDoTermina->Mostrar(false);
     for (EtiquetaDeCodigo* e : {mPerguntaDoTermina, mRespostaDoTermina, mContador}) if (e) e->Mostrar(false);
     RestaurarAnuncio(Termina::kFaseDoTermina);
+    EscreverOCodigo("");
     mAlvo.reset();
     mNoTermina = false;
     mRodadaDoTerminaEmCurso = false;
@@ -564,6 +538,7 @@ void Luizinho::ComecarRodadaDoTermina(const float agora) {
     MostrarVeredito(std::nullopt);
     if (mPerguntaDoTermina) mPerguntaDoTermina->Escrever(Termina::Pergunta(r));
     TrocarAnuncio(Termina::kFaseDoTermina, Termina::Placar(r, std::nullopt));
+    EscreverOCodigo(Termina::Codigo(r.programa));
     EscreverContador("n = " + std::to_string(r.n), kMolduraDoCanto);
 
     // O professor muda de lugar a cada rodada: a espiral sai de outro ponto.
@@ -581,7 +556,8 @@ void Luizinho::ComecarParadoxo(const float agora) {
     MostrarVeredito(std::nullopt);
     if (mPerguntaDoTermina) mPerguntaDoTermina->Escrever("Termina(Paradoxo)");
     TrocarAnuncio(Termina::kFaseDoTermina, Termina::PlacarDoParadoxo(std::nullopt, false));
-    EscreverContador("Paradoxo()", kMolduraDoCanto);
+    EscreverOCodigo(PrimeiraLinha(Termina::PlacarDoParadoxo(std::nullopt, false)));
+    EscreverContador("Paradoxo", kMolduraDoCanto);
     const SDL_FRect campo = Campo();
     mAlvo = Vector2(campo.x + campo.w / 2.0f, campo.y + kYDoProfessorNoTermina);
 }
@@ -589,7 +565,7 @@ void Luizinho::ComecarParadoxo(const float agora) {
 void Luizinho::DarVolta() {
     const int n = mDegrauDoTermina.bracos;
     const float rapidez = mDegrauDoTermina.velocidade / Termina::kVelocidade;
-    DispararEm(Termina::kGatilhoDaVolta, GetPosition(), n, mGiroDaEspiral, Coercao::AberturaDoAnel(n), rapidez);
+    DispararEm(Termina::kGatilhoDaVolta, GetPosition(), n, mGiroDaEspiral, Anel::Abertura(n), rapidez);
     mGiroDaEspiral += Termina::kGiroPorVolta;
 }
 
@@ -598,12 +574,13 @@ void Luizinho::EstourarOTermina() {
     // O Termina se contradiz e estoura: um anel de cacos, de onde ele estava.
     const Vector2 de = mCaixaDoTermina ? mCaixaDoTermina->GetPosition() : GetPosition();
     const int n = Termina::kCacosDaContradicao;
-    DispararEm(Termina::kGatilhoDaContradicao, de, n, Coercao::CentroDoAnel(n, AnguloAteOAluno(de)),
-               Coercao::AberturaDoAnel(n), mDegrauDoTermina.velocidade / Termina::kVelocidade);
+    DispararEm(Termina::kGatilhoDaContradicao, de, n, Anel::Centro(n, AnguloAteOAluno(de)),
+               Anel::Abertura(n), mDegrauDoTermina.velocidade / Termina::kVelocidade);
     if (mCaixaDoTermina) mCaixaDoTermina->Mostrar(false);
     if (mPerguntaDoTermina) mPerguntaDoTermina->Mostrar(false);
     if (mRespostaDoTermina) mRespostaDoTermina->Mostrar(false);
     TrocarAnuncio(Termina::kFaseDoTermina, Termina::PlacarDoParadoxo(std::nullopt, true));
+    EscreverOCodigo(PrimeiraLinha(Termina::PlacarDoParadoxo(std::nullopt, true)));
     EscreverContador("repete", kRespostaNao);
 }
 
@@ -767,6 +744,7 @@ void Luizinho::DesmontarExcecoes() {
     if (Vivo(mExcecao)) mExcecao->Kill();
     mExcecao = nullptr;
     RestaurarAnuncio(Excecao::kFaseDasExcecoes);
+    EscreverOCodigo("");
     mNasExcecoes = false;
     mRodadaDaVez = -1;
     mPassos.clear();
@@ -791,6 +769,7 @@ void Luizinho::ComecarRodada(const int k) {
     const float fracao = static_cast<float>(Random::GetSeed() % 1001u) / 1000.0f;
     mXDaRodada = Campo().x + Excecao::kXMinimo + fracao * (Excecao::kXMaximo - Excecao::kXMinimo);
     TrocarAnuncio(Excecao::kFaseDasExcecoes, Excecao::PlacarDasChamadas(mRodada));
+    EscreverOCodigo("");
 }
 
 void Luizinho::ExecutarPasso(const Excecao::Passo& p) {
@@ -801,7 +780,7 @@ void Luizinho::ExecutarPasso(const Excecao::Passo& p) {
             const Vector2 onde(mXDaRodada - Excecao::kAEsquerda, MeioDaFaixa(p.quadro).y);
             const int n = Excecao::kAnelDoFinally;
             const auto anel = DispararEm(Excecao::kGatilhoDoFinally, onde, n,
-                                         Coercao::CentroDoAnel(n, AnguloAteOAluno(onde)), Coercao::AberturaDoAnel(n),
+                                         Anel::Centro(n, AnguloAteOAluno(onde)), Anel::Abertura(n),
                                          mDegrauDasExcecoes.rapidez);
             for (BossProjectile* a : anel) Cara(a, Excecao::kCaraDoFinally);
             break;
@@ -818,12 +797,14 @@ void Luizinho::ExecutarPasso(const Excecao::Passo& p) {
             mExcecao = nullptr;
             mAlvo = Vector2(mXDaRodada, MeioDaFaixa(p.quadro).y);
             TrocarAnuncio(Excecao::kFaseDasExcecoes, Excecao::PlacarDoDesfecho(mRodada));
+            EscreverOCodigo(UltimaLinha(Excecao::PlacarDoDesfecho(mRodada)));
             break;
         case Excecao::Acontece::Escapa:
-            // Ninguem tratou: o programa capota.
+            // Ninguem tratou: o programa aborta.
             if (Vivo(mExcecao)) mExcecao->Kill();
             mExcecao = nullptr;
             TrocarAnuncio(Excecao::kFaseDasExcecoes, Excecao::PlacarDoDesfecho(mRodada));
+            EscreverOCodigo(UltimaLinha(Excecao::PlacarDoDesfecho(mRodada)));
             break;
     }
 }
@@ -861,6 +842,7 @@ void Luizinho::AtualizarExcecoes() {
     if (!mLancou && u >= Excecao::kLancamento) {
         mLancou = true;
         TrocarAnuncio(Excecao::kFaseDasExcecoes, Excecao::PlacarDoLancamento(mRodada));
+        EscreverOCodigo(UltimaLinha(Excecao::PlacarDoLancamento(mRodada)));
         const auto criada = DispararEm(Excecao::kGatilhoDaExcecao,
                                        Vector2(mXDaRodada - Excecao::kAEsquerda, MeioDaFaixa(ultimo).y), 1);
         if (!criada.empty()) {
@@ -886,5 +868,7 @@ void Luizinho::AtualizarExcecoes() {
     if (!mRetornou && !mPassos.empty() && subindo >= mPassos.back().quando + Excecao::kRetorno) {
         mRetornou = true;
         for (int i = 0; i < Excecao::kMaiorPilha; ++i) Desempilhar(i, false);
+        // A ultima rodada chega ao fim do programa: o "end" do Pascal com o ponto final.
+        if (mRodadaDaVez == Excecao::kRodadas - 1) EscreverOCodigo(Excecao::kFimDoPrograma);
     }
 }

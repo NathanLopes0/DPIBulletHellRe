@@ -499,17 +499,18 @@ produto cartesiano, casa por casa.
 <img src="Documentacao/imagens/prof-luizinho.png" width="480" alt="A prova do Luizinho: o laço que gira desenhando uma espiral de tiros">
 
 Linguagens de Programação, e Teoria da Computação, que ele também dá. Cada fase abre
-com a palavra latina por trás do assunto, e quase tudo é sorteado por luta. Na
-primeira, as **amarrações**: o campo é um programa, cada bloco com a sua declaração
-de `x`, e a busca do nome anda do bloco de dentro para fora até achar quem declara;
-esse bloco responde com um leque de tantos tiros quanto o valor. No fim, `g()` chama
-`f()`, e o escopo estático e o dinâmico dão respostas diferentes. Na segunda, a mesma
-conta em JavaScript, PHP, Python e Haskell: o convertido troca de cor no voo, e o
-resultado ataca do jeito do tipo dele. Na terceira, o programa **Termina** responde
-se cada laço para, e o laço roda, desenhando uma espiral; no fim, o Paradoxo
-pergunta ao Termina sobre ele mesmo até ele se contradizer e estourar. O exame é uma
-exceção subindo pela pilha de chamadas, e cada faixa que não a trata cai em cima do
-aluno.
+com a palavra latina por trás do assunto, quase tudo é sorteado por luta, e todo
+código do campo é **Pascal**, a linguagem favorita dele, no azul e amarelo do Turbo
+Pascal. Na primeira, as **amarrações**: o campo é um programa com um procedimento
+declarado dentro do outro, e a busca do `x` anda do de dentro para fora até achar quem
+o declara; esse responde com um leque de tantos tiros quanto o valor. No fim, `G`
+chama `F`, e o escopo estático e o dinâmico dão respostas diferentes. Na segunda, os
+**conjuntos**: o campo é um vetor de nove colunas, que pode começar em `1`, em `'a'`
+ou em `60`, e chove nas que cumprem a condição, como `x in ['a'..'c', 'g'..'i']`. Na
+terceira, o programa **Termina** responde se cada laço para, e o laço roda, desenhando
+uma espiral; no fim, o Paradoxo pergunta ao Termina sobre ele mesmo até ele se
+contradizer e estourar. O exame é uma exceção subindo pela pilha de chamadas: cada
+faixa que não a trata cai em cima do aluno, e o programa acaba em `end.`
 
 ### Vladimir — INF 331
 

@@ -13,7 +13,7 @@
 #include "../../Player/Player.h"
 #include "BossesProjectiles/BossProjectile.h"
 #include "PainelDeCodigo.h"
-#include "../../../Attacks/Coercao.h"
+#include "../../../Attacks/Anel.h"
 #include "../../../Attacks/Behaviors.h"
 #include "../../../Components/RigidBodyComponent.h"
 
@@ -1255,8 +1255,8 @@ void Vitor::Estilhacar(const Vector2 onde) {
     // Um anel em tres sai com um caco no aluno - so que ninguem sabe qual.
     const int n = mDegrauDasMensagens.anelDoDescarte;
     const int terco = Acaso(Mensagens::kFaseDasMensagens).Inteiro(0, 2);
-    const float centro = Coercao::CentroDoAnel(n, AnguloAte(onde, PosicaoDoAluno()) + Mensagens::GiroDoDescarte(terco, n));
-    for (BossProjectile* caco : DispararEm(Mensagens::kGatilhoDoDescarte, onde, n, centro, Coercao::AberturaDoAnel(n),
+    const float centro = Anel::Centro(n, AnguloAte(onde, PosicaoDoAluno()) + Mensagens::GiroDoDescarte(terco, n));
+    for (BossProjectile* caco : DispararEm(Mensagens::kGatilhoDoDescarte, onde, n, centro, Anel::Abertura(n),
                                            mDegrauDasMensagens.rapidez)) {
         Cara(caco, Mensagens::kCaraDoDescartado);
     }
@@ -1616,8 +1616,8 @@ void Vitor::ExecutarMensagem(const Mensagens::Evento& e) {
     const float processado = Mensagens::kVelocidadeDoProcessado * rapidez;
     auto anel = [this, aluno, rapidez](const Vector2 de) {
         const int n = mDegrauDasMensagens.anelDoEncontro;
-        DispararEm(Mensagens::kGatilhoDoEncontro, de, n, Coercao::CentroDoAnel(n, AnguloAte(de, aluno)),
-                   Coercao::AberturaDoAnel(n), rapidez);
+        DispararEm(Mensagens::kGatilhoDoEncontro, de, n, Anel::Centro(n, AnguloAte(de, aluno)),
+                   Anel::Abertura(n), rapidez);
     };
     switch (e.o) {
         case Mensagens::Acontece::Envia:
