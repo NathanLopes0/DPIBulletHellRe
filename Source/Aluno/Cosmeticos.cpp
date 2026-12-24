@@ -27,6 +27,18 @@ namespace {
         return valor >= minimo && valor <= maximo;
     }
 
+    constexpr const char* kNumeroDaPiada = "{n}";
+
+    bool LerContagem(const nlohmann::json& j, Item& item) {
+        if (!j.is_object() || !j.contains("de") || !j["de"].is_number_integer() || !j.contains("em") ||
+            !j["em"].is_number_integer()) {
+            return false;
+        }
+        item.contagem = j["de"].get<int>();
+        item.anoDaContagem = j["em"].get<int>();
+        return item.contagem >= 1 && item.piada.find(kNumeroDaPiada) != std::string::npos;
+    }
+
     /// Um item; vazio com o motivo em 'porque'.
     std::optional<Item> LerItem(const nlohmann::json& j, std::string& porque) {
         Item item;
@@ -51,6 +63,16 @@ namespace {
         item.piada = Texto(j, "piada");
         if (item.nome.empty() || item.piada.empty()) {
             porque = "falta o \"nome\" ou a \"piada\"";
+            return std::nullopt;
+        }
+
+        item.antes = Texto(j, "antes");
+        if (j.contains("antes") && !ChaveServe(item.antes)) {
+            porque = "o \"antes\" e a chave de um cosmetico que saiu da lista";
+            return std::nullopt;
+        }
+        if (j.contains("contagem") && !LerContagem(j["contagem"], item)) {
+            porque = "a \"contagem\" precisa de \"de\" (1 para cima) e de \"em\" (o ano), e a piada, de um {n}";
             return std::nullopt;
         }
 
@@ -122,6 +144,13 @@ const char* Nome(const Lugar lugar) {
     return "";
 }
 
+std::string PiadaEm(const Item& item, const int ano) {
+    const std::size_t onde = item.contagem > 0 ? item.piada.find(kNumeroDaPiada) : std::string::npos;
+    if (onde == std::string::npos) return item.piada;
+    const int falta = std::clamp(item.contagem - (ano - item.anoDaContagem), 1, item.contagem);
+    return std::string(item.piada).replace(onde, std::string(kNumeroDaPiada).size(), std::to_string(falta));
+}
+
 std::string Arte(const Item& item) { return kPasta + item.chave + ".png"; }
 std::string Icone(const Item& item) { return kPasta + item.chave + "-icone.png"; }
 
@@ -176,6 +205,12 @@ void Armario::Usar(const Lugar lugar, const std::string& chave) {
     if (chave.empty() || Tem(chave)) mUsa[static_cast<std::size_t>(lugar)] = chave;
 }
 
+void Armario::Trocar(const std::string& antiga, const std::string& nova) {
+    if (mTem.erase(antiga) == 0) return;
+    mTem.insert(nova);
+    std::replace(mUsa.begin(), mUsa.end(), antiga, nova);
+}
+
 int Comprar(const Item& item, int& horas, Armario& armario) {
     if (armario.Tem(item.chave) || horas < item.preco) return 0;
     horas -= item.preco;
@@ -193,11 +228,19 @@ bool Alternar(const Item& item, Armario& armario) {
 std::vector<const Item*> Usando(const Catalogo& catalogo, const Armario& armario) {
     std::vector<const Item*> usa;
     for (const Lugar l : kLugares) {
-        // O lugar e conferido: uma ficha mexida a mao nao poe um chinelo na cabeca.
+        // O lugar e conferido: uma ficha mexida a mao nao poe uma coxinha na cabeca.
         const Item* item = catalogo.Por(armario.Usando(l));
         if (item && item->lugar == l) usa.push_back(item);
     }
     return usa;
+}
+
+Armario ComAsChavesDeHoje(const Catalogo& catalogo, const Armario& armario) {
+    Armario hoje = armario;
+    for (const Item& i : catalogo.itens) {
+        if (!i.antes.empty()) hoje.Trocar(i.antes, i.chave);
+    }
+    return hoje;
 }
 
 Armario LerChaves(const Catalogo& catalogo, const std::string& texto, std::vector<std::string>* desconhecidos) {

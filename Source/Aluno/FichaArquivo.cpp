@@ -10,6 +10,7 @@
 #include <system_error>
 #include <SDL_log.h>
 
+#include "CosmeticosArquivo.h"
 #include "Ficha.h"
 #include "Matricula.h"
 #include "../Motor/CaminhosArquivo.h"
@@ -74,6 +75,8 @@ Ficha::Dados Carregar(const std::string& matricula, const Materias::Lista& mater
     // O nome do arquivo manda, inclusive sobre o que o arquivo diz.
     Ficha::Dados saida = lida.dados;
     saida.matricula = canonica;
+    saida.progresso.RestaurarArmario(
+        Cosmeticos::ComAsChavesDeHoje(Cosmeticos::Carregados(), saida.progresso.ArmarioDeCosmeticos()));
     return saida;
 }
 

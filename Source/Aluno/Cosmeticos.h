@@ -42,13 +42,19 @@ namespace Cosmeticos {
         Lugar lugar = Lugar::Cabeca;
         int preco = 0;           ///< em horas complementares
         std::string nome;
-        std::string piada;       ///< o que a loja diz dele
+        std::string piada;       ///< o que a loja diz dele (PiadaEm)
+        std::string antes;       ///< a chave que ele substituiu no catalogo; vazia, nenhuma
+        int contagem = 0;        ///< o "{n}" da piada no ano 'anoDaContagem'; zero, sem contagem
+        int anoDaContagem = 0;
         float pe = 0.0f;         ///< da cabeca: a altura, no quadro do aluno (px), em que o pe da arte encosta
         int quadros = 1;         ///< do rastro: quantos desenhos a arte tem, lado a lado
         Rastro rastro;
         std::vector<std::string> frases;   ///< da fala
         bool aoSerAcertado = false;        ///< da fala: quando o professor o acerta, e nao de tempos em tempos
     };
+
+    /// A piada nesse ano: o "{n}" desce um a cada ano que passa, ate 1. Um relogio atrasado nao o aumenta.
+    std::string PiadaEm(const Item& item, int ano);
 
     /// Os caminhos, em Assets, da arte em jogo e do icone da loja.
     std::string Arte(const Item& item);
@@ -81,6 +87,8 @@ namespace Cosmeticos {
         [[nodiscard]] const std::string& Usando(const Lugar lugar) const { return mUsa[static_cast<std::size_t>(lugar)]; }
 
         void Ganhar(const std::string& chave) { mTem.insert(chave); }
+        /// 'nova' no lugar de 'antiga', guardada e em uso. Sem a antiga, nada.
+        void Trocar(const std::string& antiga, const std::string& nova);
         /// Poe 'chave' no lugar, no lugar do que estava la. So o que ele tem; vazia, tira.
         void Usar(Lugar lugar, const std::string& chave);
 
@@ -97,6 +105,10 @@ namespace Cosmeticos {
 
     /// O que ele usa, de cada lugar em que usa algo que existe.
     std::vector<const Item*> Usando(const Catalogo& catalogo, const Armario& armario);
+
+    /// O mesmo armario com as chaves de hoje: quem tinha um item substituido (Item::antes) fica com o novo, e o
+    /// usa se usava o antigo.
+    Armario ComAsChavesDeHoje(const Catalogo& catalogo, const Armario& armario);
 
     /// "pato,capivara": o armario de quem tem e usa esses (o --cosmeticos da simulacao). "todos" da tudo,
     /// sem por nada. O que nao existe vai para 'desconhecidos'.

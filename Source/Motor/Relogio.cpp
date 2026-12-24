@@ -8,14 +8,21 @@
 
 namespace Relogio {
 
+namespace {
+    /// O instante em hora local; falso se o relogio do sistema nao responder.
+    bool EmHoraLocal(const std::time_t instante, std::tm& local) {
+#ifdef _WIN32
+        return localtime_s(&local, &instante) == 0;
+#else
+        return localtime_r(&instante, &local) != nullptr;
+#endif
+    }
+}
+
 std::string Formatar(const std::time_t instante) {
 
     std::tm local{};
-#ifdef _WIN32
-    if (localtime_s(&local, &instante) != 0) return "";
-#else
-    if (localtime_r(&instante, &local) == nullptr) return "";
-#endif
+    if (!EmHoraLocal(instante, local)) return "";
 
     char buffer[32];
     const int escritos = std::snprintf(buffer, sizeof(buffer),
@@ -32,14 +39,13 @@ std::string Agora() {
 }
 
 int Mes(const std::time_t instante) {
-
     std::tm local{};
-#ifdef _WIN32
-    if (localtime_s(&local, &instante) != 0) return 0;
-#else
-    if (localtime_r(&instante, &local) == nullptr) return 0;
-#endif
-    return local.tm_mon + 1;
+    return EmHoraLocal(instante, local) ? local.tm_mon + 1 : 0;
+}
+
+int Ano(const std::time_t instante) {
+    std::tm local{};
+    return EmHoraLocal(instante, local) ? local.tm_year + 1900 : 0;
 }
 
 }
