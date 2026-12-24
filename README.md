@@ -353,7 +353,7 @@ INF 213, sem a regra. Vale para uma partida só.
   <img src="Documentacao/imagens/boletim.png" width="49%" alt="O boletim do semestre: as matérias período a período, as notas, a situação e as menções">
   <img src="Documentacao/imagens/horas.png" width="49%" alt="A tela das horas complementares: as cinco melhorias do Modo Semestre, o nível de cada uma e o preço do próximo">
   <br>
-  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com um cone na cabeça e uma capivara atrás, e os quinze cosméticos com o preço em horas">
+  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com um cone na cabeça e uma capivara atrás, e a primeira prateleira de cosméticos, com o preço em horas">
 </p>
 
 **As menções.** Passar abre a matéria seguinte; as menções são o que ainda há para
@@ -416,17 +416,22 @@ ficha de cada aluno e só valem ali:
 | **Atestado** | o primeiro acerto sofrido em cada prova não tira nota | os 2 primeiros | os 3 primeiros |
 | **Veterano** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
 
-**Os cosméticos** são a outra aba dessa tela (Botão 3): não servem para nada, e valem em todas
+**Os cosméticos** são a outra aba dessa tela (Botão 3): só aparência, e valem em todas
 as provas do jogo. O aluno usa um de cada tipo ao mesmo tempo, e o provador mostra como fica
 antes de comprar:
 
 | | 3 h | 5 h | 8 h |
 |---|---|---|---|
 | **Cabeça** | Em Obras (um cone) | Pato de Borracha | Tela Azul |
+| | Café na Cabeça | Abacaxi Herdado | Antena do Wi-Fi |
 | **Mascote** | Capivara Veterana | Impressora do Laboratório | Colega do Trabalho em Grupo |
+| | Pombo do Bandejão | Bug de Estimação | Dino do COBOL |
 | **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Chinelo Voador |
+| | Caneta Emprestada | Cola Aérea | Boleto |
 | **Rastro** | Papel no Sapato | Sono Atrasado | Aluno Gamer |
+| | Fila do Bandejão | Lembretes | Prazo Queimando |
 | **Fala** | Kit de Desculpas | Isso Cai na Prova? | Coach de Palco |
+| | Reunião On-line | Veterano Eterno | Vilão de Novela |
 
 ## Os professores
 

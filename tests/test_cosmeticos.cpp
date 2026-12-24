@@ -148,6 +148,30 @@ TEST_CASE("Cosmeticos: a loja diz o estado de cada um, e o cursor da a volta") {
     CHECK(QuadroDosCosmeticos::NoCursor(loja, QuadroDosCosmeticos::Mover(loja, {}, 2, 1)) == nullptr);
 }
 
+TEST_CASE("Cosmeticos: a loja tem prateleiras de tres linhas, e o cursor passa de uma para a outra") {
+    Catalogo loja;
+    CHECK(QuadroDosCosmeticos::Prateleiras(loja) == 1);
+    for (int i = 0; i < 4; ++i) {
+        Cosmeticos::Item item;
+        item.chave = "chapeu-" + std::to_string(i);
+        item.lugar = Lugar::Cabeca;
+        loja.itens.push_back(item);
+        CHECK(QuadroDosCosmeticos::Prateleiras(loja) == (i < 3 ? 1 : 2));
+    }
+    Cursor c;
+    for (int i = 0; i < 3; ++i) {
+        CHECK(QuadroDosCosmeticos::PrateleiraDe(c.linha) == 0);
+        c = QuadroDosCosmeticos::Mover(loja, c, 0, 1);
+    }
+    CHECK(QuadroDosCosmeticos::PrateleiraDe(c.linha) == 1);
+    CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == loja.Por("chapeu-3"));
+    CHECK(QuadroDosCosmeticos::PrateleiraDe(QuadroDosCosmeticos::Mover(loja, c, 0, 1).linha) == 0);
+
+    CHECK(QuadroDosCosmeticos::AvisoDaPrateleira(0, 1).empty());
+    CHECK(QuadroDosCosmeticos::AvisoDaPrateleira(0, 2) == "Prateleira 1 de 2: desça para ver mais");
+    CHECK(QuadroDosCosmeticos::AvisoDaPrateleira(1, 2) == "Prateleira 2 de 2: suba para voltar");
+}
+
 TEST_CASE("Enfeites: o mascote chega perto e para, sem passar do aluno") {
     Enfeites::Mascote m;
     m.Por(Vector2(100.0f, 100.0f));
