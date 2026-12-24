@@ -103,7 +103,7 @@ private:
     /// O numero de cada prova da trilha, e se ele esta escrito aceso.
     std::vector<DrawTextComponent*> mNumeros;
     std::vector<bool> mNumerosAcesos;
-    /// O titulo e a frase da faixa, e as pecas da novidade (o selo e as faiscas).
+    /// O titulo da faixa, e as pecas da novidade (o selo e as faiscas).
     std::vector<DrawTextComponent*> mTextosDaFaixa;
     std::vector<Actor*> mNovidade;
     /// O botao das horas e o texto dele: escondidos na revelacao, e nulos se o semestre.json nao tem horas.

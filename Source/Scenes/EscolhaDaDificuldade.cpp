@@ -52,12 +52,10 @@ namespace {
 
     /// A faixa do semestre, embaixo dos dois cartoes e da largura deles juntos.
     constexpr int kLarguraDaFaixa = 2 * static_cast<int>(kEntreCartoes) + kLarguraDoCartao;
-    constexpr int kAlturaDaFaixa = 134;
-    /// O que a faixa mostra, de cima para baixo, a partir do meio dela (px): o titulo, a trilha das
-    /// provas (DrawTrilhaDoSemestreComponent) e a frase.
-    constexpr float kTituloDaFaixaEm = -43.0f;
-    constexpr float kTrilhaEm = -1.0f;
-    constexpr float kFraseDaFaixaEm = 45.0f;
+    constexpr int kAlturaDaFaixa = 110;
+    /// O que a faixa mostra, de cima para baixo, a partir do meio dela (px): o titulo e a trilha das
+    /// provas (DrawTrilhaDoSemestreComponent).
+    constexpr float kTituloDaFaixaEm = -31.0f;
     /// O azul do aluno (Hud::CorDoAluno): o semestre e um caminho dele.
     const DrawCartaoComponent::Cores kSemestre{{110, 190, 255, 170}, {24, 38, 58, 235}};
     const DrawCartaoComponent::Cores kSemestreEmFoco{{255, 214, 90, 255}, {30, 46, 68, 250}};
@@ -154,7 +152,7 @@ void EscolhaDaDificuldade::Load() {
         mRodape->SetIsVisible(false);
         MostrarBotaoDasHoras(false);
         RevelacaoDoSemestre::Faixa faixa;
-        faixa.lugar = mTrilha->GetOwner()->GetPosition() - Vector2(0.0f, kTrilhaEm);
+        faixa.lugar = mTrilha->GetOwner()->GetPosition();
         faixa.largura = kLarguraDaFaixa;
         faixa.altura = kAlturaDaFaixa;
         faixa.caixa = mFaixaDoSemestre;
@@ -223,7 +221,7 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     mEstouros[kFaixa] = Estouro(Vector2(x, y), kLarguraDaFaixa, kAlturaDaFaixa);
 
     auto trilha = std::make_unique<Actor>(this);
-    trilha->SetPosition(Vector2(x, y + kTrilhaEm));
+    trilha->SetPosition(Vector2(x, y));
     mTrilha = trilha->AddComponent<DrawTrilhaDoSemestreComponent>(std::move(niveis), kLarguraDaFaixa, kAlturaDaFaixa,
                                                                  kOrdemDaTrilha);
     acrescentar(AddActor(std::move(trilha)), kFaixa);
@@ -236,13 +234,10 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     mTextosDaFaixa.back()->SetColor(Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
     for (int k = 0; k < quantas; ++k) {
         const Vector2 lugar = DrawTrilhaDoSemestreComponent::LugarDaProva(k, quantas);
-        mNumeros.push_back(texto(std::to_string(k + 1), Vector2(lugar.x, lugar.y + kTrilhaEm), 18, 40));
+        mNumeros.push_back(texto(std::to_string(k + 1), lugar, 18, 40));
         mNumeros.back()->SetColor(kNumeroApagado);
     }
     mNumerosAcesos.assign(mNumeros.size(), false);
-    mTextosDaFaixa.push_back(texto(std::to_string(quantas) + " matérias: a primeira no Normal, as outras no Difícil. "
-                                                             "Reprovar encerra o semestre.",
-                                   Vector2(0.0f, kFraseDaFaixaEm), 20, kLarguraDaFaixa - 40));
 
     if (novidade) {
         auto faiscas = std::make_unique<Actor>(this);
@@ -361,6 +356,8 @@ void EscolhaDaDificuldade::OnUpdate(const float deltaTime) {
         foco = Destaque::Andar(foco, ComOCursor(k), deltaTime);
     }
     mEntrada.Atualizar(mTempo);
+    // A fila mostra tudo o que e dela: na revelacao, o botao das horas continua fora.
+    if (mRevelacao) MostrarBotaoDasHoras(false);
     mConfirmacao.Atualizar(deltaTime);
     Mostrar();
     if (!mRevelacao) return;
