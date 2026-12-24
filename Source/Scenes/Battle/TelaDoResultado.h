@@ -55,7 +55,7 @@ private:
     void CriarPainel(int linhas, bool comToque);
     /// A personagem dos alunos dos dois lados do titulo - no solo, a mesma; na dupla, cada aluno do
     /// seu lado: na formatura, de capelo, e na dupla aprovada, para o toca aqui.
-    void MostrarAlunos();
+    void MostrarAlunos(bool formou);
     /// O que mais acertou o aluno, na linha da devolutiva: o desenho de cada projetil e quantas vezes.
     void MostrarCausas(const std::vector<Devolutiva::Causa>& causas, const Vector2& onde, Boss* chefe);
     /// Os dois Botoes 3 juntos sao o toca aqui.

@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "Cosmeticos.h"
 #include "HorasDoSemestre.h"
 #include "RecordeDoSemestre.h"
 #include "../Regras/Dificuldade.h"
@@ -120,6 +121,10 @@ public:
     [[nodiscard]] const HorasDoSemestre::Carteira& CarteiraDoSemestre() const { return mCarteiraDoSemestre; }
     void RestaurarCarteiraDoSemestre(HorasDoSemestre::Carteira carteira) { mCarteiraDoSemestre = carteira; }
 
+    /// Os cosmeticos que as horas compraram, e os que ele usa (Cosmeticos.h). So aparencia.
+    [[nodiscard]] const Cosmeticos::Armario& ArmarioDeCosmeticos() const { return mArmario; }
+    void RestaurarArmario(Cosmeticos::Armario armario) { mArmario = std::move(armario); }
+
     /// Quantas das materias listadas estao aprovadas.
     [[nodiscard]] int QuantasAprovadas(const std::vector<int>& materias) const;
 
@@ -190,6 +195,7 @@ private:
     std::optional<RecordeDoSemestre::Marca> mMelhorSemestreEmDupla;
     std::set<std::string> mMencoesDoSemestre;
     HorasDoSemestre::Carteira mCarteiraDoSemestre;
+    Cosmeticos::Armario mArmario;
 
     /// O registro de uma materia, ou um vazio.
     [[nodiscard]] const Entrada& Ver(int materia) const;

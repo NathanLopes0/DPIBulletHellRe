@@ -904,10 +904,19 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   moedas que voam até ela. O fim do semestre diz quanto ele rendeu e leva para lá no Botão 1.
 - **Na simulação**: `--melhorias "monitoria:2,atestado:1"` (ou `todas`) e `--horas N`
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
-- **Para testar a progressão**: o **F8** tira as melhorias e zera as horas de quem está
-  jogando, na ficha também, e o resto do progresso fica (`Game::DesfazerAsMelhorias`). Vale na
-  tela da dificuldade, na das melhorias e na seleção de fases, e não existe no executável do
-  gabinete.
+- **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na aba ao lado
+  (`TelaDosCosmeticos`, Botão 3). São quinze, três por lugar (cabeça, mascote, dúvida, rastro
+  e fala), a 3, 5 e 8 h: o mais caro custa o nível 1 de uma melhoria, e uma run curta já paga
+  algum. Diferente das melhorias, valem em qualquer prova, porque não mudam colisão, nota nem
+  sorteio: na luta, o `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo
+  dos tiros do professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro
+  atrás dele, e vai no lugar do capelo, menos na festa da formatura. Os
+  nomes, as piadas e as frases estão em `cosmeticos.json` (`arquivos-de-dados.md`), e o que o
+  aluno tem e usa, na ficha (`"cosmeticos"`).
+- **Para testar a progressão**: o **F8** tira as melhorias e os cosméticos e zera as horas de
+  quem está jogando, na ficha também, e o resto do progresso fica
+  (`Game::DesfazerAsMelhorias`). Vale na tela da dificuldade, na das melhorias, na dos
+  cosméticos e na seleção de fases, e não existe no executável do gabinete.
 - **O que saiu do Normal e do Difícil**: as dez atividades que davam horas, a tela delas e a
   compra das optativas, que abrem quando o aluno junta as menções que cada uma já pedia. Quem
   tinha comprado uma continua com ela, e as atividades antigas ficam na ficha, sem uso.

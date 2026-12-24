@@ -64,6 +64,7 @@
 #include "RegistroDaTentativa.h"
 #include "MedidaDoSemestre.h"
 #include "MelhoriasEmCampo.h"
+#include "CosmeticosEmCampo.h"
 #include "../../Interface/QuadroDasMelhorias.h"
 #include "RelatorioDaSimulacao.h"
 #include "ClaroesDaMoldura.h"
@@ -250,6 +251,9 @@ void Battle::Load() {
             mOuvintes.push_back(std::move(emCampo));
         }
     }
+
+    // Os cosmeticos (CosmeticosEmCampo.h): so com alguem usando algum. Valem em qualquer prova, e so desenham.
+    if (CosmeticosEmCampo::Ha(*this)) mOuvintes.push_back(std::make_unique<CosmeticosEmCampo>(*this));
 
     // Tocando desde o Load, ela comecava por cima de uma tela parada.
 

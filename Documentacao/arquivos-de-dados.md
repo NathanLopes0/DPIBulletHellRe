@@ -958,6 +958,30 @@ existe é um problema de leitura, e o modo não começa.
 
 ---
 
+## `cosmeticos.json`
+
+O que as horas complementares compram só de aparência (`Source/Aluno/Cosmeticos.h`). Nenhum
+muda colisão, nota ou sorteio, e eles valem em qualquer prova. Mudar um nome, uma piada, um
+preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`:
+
+| Campo | |
+|---|---|
+| `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou |
+| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada, e a loja tem três por lugar |
+| `preco` | em horas complementares, de 1 para cima |
+| `nome`, `piada` | o que a loja diz dele |
+| `pe` | da `cabeca`: a altura, no desenho do aluno (64 px), em que o pé da arte encosta |
+| `passo`, `aCada` | do `rastro`: quantos pixels o aluno anda entre um pedaço e outro, e de quantos em quantos segundos sai um, mesmo parado. Um dos dois |
+| `vida`, `sobe`, `naCabeca`, `quadros` | do `rastro`: quanto o pedaço dura (s), quanto sobe (px/s), se sai da cabeça e não do pé, e quantos desenhos a arte tem |
+| `quando`, `frases` | da `fala`: `acerto` (quando o professor o acerta) ou `tempo` (de tempos em tempos), e o que ele diz. Todas saem antes de uma repetir |
+
+A arte fica em `Player/Cosmeticos/` (`<chave>.png` e `<chave>-icone.png`), e sai de
+`Ferramentas/gerar_cosmeticos.py`, que diz as medidas de cada lugar. A da `duvida` tem de ter
+o tamanho da folha de sempre, porque o raio do tiro sai dela. A suíte confere as medidas. Um
+item com problema fica de fora, com o motivo no log.
+
+---
+
 ## Onde cada um é lido
 
 Todo arquivo tem um par: uma função **pura** que recebe o texto e devolve dados
@@ -973,6 +997,7 @@ motor.
 | `<professor>/projeteis.json` | `LerProjeteis` | `ProjeteisDeChefeArquivo.cpp` |
 | `personagens.json` | `Personagens::LerCatalogo` | `PersonagensArquivo.cpp` |
 | `semestre.json` | `Semestre::LerRegras` | `SemestreArquivo.cpp` (`Semestre::Carregadas`) |
+| `cosmeticos.json` | `Cosmeticos::LerCatalogo` | `CosmeticosArquivo.cpp` (`Cosmeticos::Carregados`) |
 
 É essa divisão que permite testar a leitura sem SDL e sem disco: os testes
 entregam o texto do JSON direto para a função pura.

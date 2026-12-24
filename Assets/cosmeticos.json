@@ -1,0 +1,96 @@
+{
+  // Os cosmeticos que as horas complementares do Modo Semestre compram (Source/Aluno/Cosmeticos.h). So
+  // aparencia: nenhum muda colisao, nota ou sorteio. O formato esta em arquivos-de-dados.md, e a arte de
+  // cada chave, em Player/Cosmeticos (Ferramentas/gerar_cosmeticos.py).
+  //
+  // Tres por lugar, do mais barato ao mais caro. O aluno usa um de cada lugar ao mesmo tempo.
+  "cosmeticos": [
+    // "pe": a altura, no desenho do aluno (64 px), em que o pe da arte encosta.
+    { "chave": "cone", "lugar": "cabeca", "preco": 3, "pe": 12,
+      "nome": "Em Obras",
+      "piada": "A reforma da sua cabeça fica pronta no semestre que vem. Só não dizem qual." },
+    { "chave": "pato", "lugar": "cabeca", "preco": 5, "pe": 10,
+      "nome": "Pato de Borracha",
+      "piada": "Explique o bug para ele. Ele não ajuda, mas também não julga." },
+    { "chave": "tela-azul", "lugar": "cabeca", "preco": 8, "pe": 34,
+      "nome": "Tela Azul",
+      "piada": "Seu aluno encontrou um problema e precisa ser reiniciado." },
+
+    { "chave": "capivara", "lugar": "mascote", "preco": 3,
+      "nome": "Capivara Veterana",
+      "piada": "Matriculada desde 1926. Nunca reprovou, porque nunca fez prova." },
+    { "chave": "impressora", "lugar": "mascote", "preco": 5,
+      "nome": "Impressora do Laboratório",
+      "piada": "Segue você por toda parte, menos no dia da entrega." },
+    { "chave": "fantasma", "lugar": "mascote", "preco": 8,
+      "nome": "Colega do Trabalho em Grupo",
+      "piada": "Sumiu na segunda semana, mas o nome dele está na capa." },
+
+    { "chave": "coxinha", "lugar": "duvida", "preco": 3,
+      "nome": "Coxinha da Cantina",
+      "piada": "Toda dúvida fica menor depois de uma coxinha." },
+    { "chave": "email", "lugar": "duvida", "preco": 5,
+      "nome": "E-mail das 3h58",
+      "piada": "Professor, desculpe o horário. A entrega era às 4h, né?" },
+    { "chave": "chinelo", "lugar": "duvida", "preco": 8,
+      "nome": "Chinelo Voador",
+      "piada": "Alcance ilimitado e pontaria de mãe." },
+
+    // "passo": quantos pixels ele anda entre um pedaco e outro. "aCada": de quantos em quantos segundos
+    // sai um, mesmo parado. "vida": quanto o pedaco dura (s). "sobe": quanto ele sobe por segundo (px).
+    { "chave": "papel", "lugar": "rastro", "preco": 3,
+      "passo": 10, "vida": 1.1,
+      "nome": "Papel no Sapato",
+      "piada": "A sala inteira viu. Ninguém teve coragem de avisar." },
+    { "chave": "sono", "lugar": "rastro", "preco": 5,
+      "aCada": 0.45, "vida": 1.4, "sobe": 34, "naCabeca": true, "quadros": 3,
+      "nome": "Sono Atrasado",
+      "piada": "Acumulado desde o primeiro período. Não dá para trancar." },
+    { "chave": "rgb", "lugar": "rastro", "preco": 8,
+      "passo": 9, "vida": 0.9, "quadros": 7,
+      "nome": "Aluno Gamer",
+      "piada": "Luzes RGB no tênis: aumentam o seu desempenho em 0%." },
+
+    // "quando": "acerto" fala quando o professor acerta o aluno; "tempo", de tempos em tempos.
+    { "chave": "desculpas", "lugar": "fala", "preco": 3, "quando": "acerto",
+      "nome": "Kit de Desculpas",
+      "piada": "Uma desculpa novinha para cada acerto que você leva.",
+      "frases": [
+        "Na minha máquina funciona!",
+        "O cachorro comeu meu pendrive!",
+        "Caiu a internet!",
+        "Eu ia entregar agora!",
+        "Foi o estagiário!",
+        "Era para hoje?",
+        "O Git apagou tudo!",
+        "Isso não estava no slide!",
+        "Meu grupo não me avisou!"
+      ] },
+    { "chave": "cai-na-prova", "lugar": "fala", "preco": 5, "quando": "tempo",
+      "nome": "Isso Cai na Prova?",
+      "piada": "As perguntas que todo professor adora ouvir de cinco em cinco minutos.",
+      "frases": [
+        "Isso cai na prova?",
+        "Vale ponto?",
+        "Pode ser em dupla?",
+        "É para copiar?",
+        "Vai ter lista?",
+        "A prova é com consulta?",
+        "Já pode ir embora?",
+        "Dá para arredondar?"
+      ] },
+    { "chave": "coach", "lugar": "fala", "preco": 8, "quando": "tempo",
+      "nome": "Coach de Palco",
+      "piada": "Largou o curso para ensinar os outros a terminarem o deles.",
+      "frases": [
+        "Foguete não tem ré!",
+        "Acredite no seu ponteiro!",
+        "Zero é só um começo!",
+        "Seu mindset é exponencial!",
+        "Compile seus sonhos!",
+        "Reprovar é um estado de espírito!",
+        "Vencedores não leem o warning!",
+        "Saia da zona de conforto: use Assembly!"
+      ] }
+  ]
+}

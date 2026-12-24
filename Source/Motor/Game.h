@@ -137,6 +137,16 @@ public:
     /// Compra para ele o proximo nivel de 'm', e grava. Vale do proximo semestre em diante. Devolve quantas
     /// horas custou; zero, sem mudar nada, se elas nao pagam ou se ele ja tem o ultimo.
     int ComprarMelhoria(HorasDoSemestre::Melhoria m, std::size_t quem);
+    /// Os cosmeticos do aluno 'quem' (Cosmeticos.h): o que ele tem e o que usa. Valem em qualquer prova, e
+    /// ficam na ficha dele; os do visitante duram enquanto ele joga.
+    [[nodiscard]] const Cosmeticos::Armario& ArmarioDe(std::size_t quem) const;
+    /// O que ele usa nesse lugar; nulo, nada.
+    [[nodiscard]] const Cosmeticos::Item* CosmeticoDe(std::size_t quem, Cosmeticos::Lugar lugar) const;
+    /// Compra o cosmetico para ele, ja o poe, e grava. Devolve quantas horas custou; zero, sem mudar nada, se
+    /// elas nao pagam ou se ele ja o tem.
+    int ComprarCosmetico(const Cosmeticos::Item& item, std::size_t quem);
+    /// Poe ou tira um cosmetico que ele tem, e grava. Devolve se mudou.
+    bool AlternarCosmetico(const Cosmeticos::Item& item, std::size_t quem);
     /// O semestre em curso (ou acabado, ate SairDoSemestre), ou nulo fora dele.
     [[nodiscard]] const Semestre::Andamento* SemestreEmCurso() const { return mSemestre ? &*mSemestre : nullptr; }
     [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
@@ -296,6 +306,10 @@ public:
     /// O aluno desta posicao ja se formou: passou na materia da formatura (Personagens::Formatura) e
     /// usa o capelo. Vale para o visitante tambem, enquanto a sessao dura.
     [[nodiscard]] bool Formado(size_t posicao) const;
+    /// Se ele aparece de capelo: formado, e sem um chapeu dos cosmeticos, que vai no lugar dele.
+    [[nodiscard]] bool ComCapelo(const size_t posicao) const {
+        return Formado(posicao) && !CosmeticoDe(posicao, Cosmeticos::Lugar::Cabeca);
+    }
 
     /// Abre a criacao de personagem para quem ja entrou: e assim que um perfil que ja existia troca de
     /// personagem, da dificuldade (Botao 3) ou do boletim (manche para cima). A volta e para 'voltarPara'.
@@ -391,9 +405,9 @@ public:
     /// alunos em jogo, sem a regra (Materias::ChaveDaLiberacao). Grava a ficha; o F9 fecha de novo.
     /// Devolve quantas abriu.
     int LiberarSecretas();
-    /// Para quem desenvolve (F8 na dificuldade, na tela das melhorias e na selecao de fases): tira as
-    /// melhorias e zera as horas complementares de todos os alunos em jogo, para a progressao do semestre
-    /// comecar de novo. Grava a ficha; o resto do progresso fica. Devolve se havia o que desfazer.
+    /// Para quem desenvolve (F8 na dificuldade, nas telas das melhorias e dos cosmeticos e na selecao de
+    /// fases): tira as melhorias e os cosmeticos e zera as horas complementares de todos os alunos em jogo,
+    /// para a progressao do semestre comecar de novo. Grava a ficha; o resto do progresso fica. Devolve se havia o que desfazer.
     bool DesfazerAsMelhorias();
     /// Se a materia e secreta e ainda esta fechada para alguem em jogo: a selecao de fases nao a mostra.
     [[nodiscard]] bool MateriaEscondida(int subject) const;
@@ -516,7 +530,7 @@ private:
     /// Da 'horas' a cada aluno, e grava: iguais para os dois da dupla, que as provas sao dos dois. As do
     /// visitante duram enquanto ele joga.
     void CreditarHoras(int horas);
-    /// Na simulacao, as --horas e as --melhorias de cada aluno.
+    /// Na simulacao, as --horas, as --melhorias e os --cosmeticos de cada aluno.
     void DarAsHorasDaSimulacao();
     /// Em que recorde esta partida conta: o de solo ou o de dupla.
     [[nodiscard]] Progresso::Modo ModoDoRecorde() const {
