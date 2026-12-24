@@ -44,7 +44,7 @@ mapa-do-curso|400|--batalha 7 --candidatos $CURSO --cena selecao
 optativa|400|--batalha 13 --candidatos $CURSO --cena selecao --atividades desafio-mira@INF110,desafio-mira@INF213,desafio-mira@INF250
 boletim|150|--batalha 0 --candidatos $CURSO --cena boletim
 horas|150|--batalha 0 --candidatos $CURSO,TCC --cena melhorias --horas 14 --melhorias monitoria:1,atestado:2
-cosmeticos|150|--batalha 0 --candidatos $CURSO,TCC --cena cosmeticos --horas 14 --cosmeticos cone,capivara,papel,coxinha
+cosmeticos|150|--batalha 0 --candidatos $CURSO,TCC --cena cosmeticos --horas 14 --cosmeticos cone,capivara,mesa-bamba,coxinha
 personagem|60|--batalha 0 --candidatos INF110 --cena personagem --teclas Down@20
 orientador|400|--batalha 10 --candidatos INF110,INF420,INF321,INF425
 tutorial|900|--batalha 17

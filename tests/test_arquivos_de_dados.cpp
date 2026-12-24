@@ -3822,6 +3822,8 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
     }
     for (const auto& item : catalogo.itens) {
         CAPTURE(item.chave);
+        // O substituido saiu mesmo da lista.
+        if (!item.antes.empty()) CHECK(catalogo.Por(item.antes) == nullptr);
         CHECK(TamanhoDoPng(Cosmeticos::Icone(item)) == std::pair<int, int>{24, 24});
         if (item.lugar == Lugar::Fala) continue;
         const auto [w, h] = TamanhoDoPng(Cosmeticos::Arte(item));

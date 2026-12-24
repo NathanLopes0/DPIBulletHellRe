@@ -110,6 +110,41 @@ TEST_CASE("Cosmeticos: um por lugar, e o que ele nao tem nao se poe") {
     CHECK(Cosmeticos::Usando(loja, armario).empty());
 }
 
+TEST_CASE("Cosmeticos: quem tinha o item substituido fica com o novo, sem pagar e sem perder o resto") {
+    Catalogo loja = Loja();
+    loja.itens[0].antes = "pombo";
+    Armario a;
+    a.Ganhar("pombo");
+    a.Ganhar("gato");
+    a.Usar(Lugar::Cabeca, "pombo");
+    a.Usar(Lugar::Mascote, "gato");
+    const Armario hoje = Cosmeticos::ComAsChavesDeHoje(loja, a);
+    CHECK(hoje.Tudo() == std::set<std::string>{"gato", "pato"});
+    CHECK(hoje.Usando(Lugar::Cabeca) == "pato");
+    CHECK(hoje.Usando(Lugar::Mascote) == "gato");
+    // Guardado continua guardado, e quem nao o tinha nao ganha nada.
+    a.Usar(Lugar::Cabeca, "");
+    CHECK(Cosmeticos::ComAsChavesDeHoje(loja, a).Usando(Lugar::Cabeca).empty());
+    CHECK(Cosmeticos::ComAsChavesDeHoje(loja, {}).Vazio());
+}
+
+TEST_CASE("Cosmeticos: o numero da piada desce um a cada ano") {
+    const Catalogo loja = Cosmeticos::LerCatalogo(R"({ "cosmeticos": [ { "chave": "dino", "lugar": "mascote",
+        "preco": 8, "nome": "Dino", "piada": "Volta daqui a {n}.", "contagem": { "de": 20, "em": 2026 } } ] })");
+    REQUIRE(loja.itens.size() == 1);
+    const auto& dino = loja.itens[0];
+    CHECK(Cosmeticos::PiadaEm(dino, 2026) == "Volta daqui a 20.");
+    CHECK(Cosmeticos::PiadaEm(dino, 2027) == "Volta daqui a 19.");
+    CHECK(Cosmeticos::PiadaEm(dino, 2045) == "Volta daqui a 1.");
+    CHECK(Cosmeticos::PiadaEm(dino, 2060) == "Volta daqui a 1.");
+    // O relogio do computador zerado.
+    CHECK(Cosmeticos::PiadaEm(dino, 1970) == "Volta daqui a 20.");
+    CHECK(Cosmeticos::PiadaEm(*Loja().Por("pato"), 2027) == "Quack.");
+
+    CHECK(Problemas(R"({ "chave": "dino", "lugar": "mascote", "preco": 8, "nome": "Dino", "piada": "Sem numero.",
+        "contagem": { "de": 20, "em": 2026 } })").size() == 1);
+}
+
 TEST_CASE("Cosmeticos: as chaves da linha de comando") {
     const Catalogo loja = Loja();
     std::vector<std::string> desconhecidos;

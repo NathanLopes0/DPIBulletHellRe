@@ -274,28 +274,27 @@ def fantasma():
     return [contorno(arte([""] + alto + b, 18), (70, 84, 140, 200)) for b in baixo]
 
 
-def pombo():
+def cachorro():
+    """Caramelo, e redondo de tanto ganhar resto de bandeja."""
     alto = [
-        "..............ggg...",
-        ".............ggggg..",
-        ".............ggkgyy.",
-        ".............ggggg..",
-        "............vvuvv...",
-        "...........uvvvv....",
-        "....WWWWWWWgggggg...",
-        "..WWWWGWWWWWggggg...",
-        "WWWWWWWGWWWWWgggg...",
-        "GGWWWWWWGWWWWggg....",
-        "...gWWWWWWWWggg.....",
-        ".....ggggggggg......",
+        "..................m.....",
+        "................nnmmn...",
+        "...............nnnnnnn..",
+        "n.............mmnnknnn..",
+        "nn..nnnnnnnn..mmnnnnnkk.",
+        ".nnnnnnnnnnnnnmmnnnnnnn.",
+        ".nnnnnnnnnnnnnnmnnrrrn..",
+        "nnnnnnnnnnnnnnnnnnnnn...",
+        "nnnnnnnnnnnnnnnrrrr.....",
+        "nnnnnnnnnnnnnnnnny......",
+        "nnnnnnnnnnnnnnnnn.......",
+        "nneeeeeeeeeeeennn.......",
+        ".neeeeeeeeeeeeen........",
+        "..eeeeeeeeeeeee.........",
     ]
-    pes = [["......rr..rr........", "......rrr.rrr......."], [".......rrrr.........", ".......rrrrr........"]]
-    # Ele cisca: a cabeca vai a frente no segundo quadro.
-    quadros = []
-    for k, p in enumerate(pes):
-        linhas = [("." + l[:-1] if k and i < 5 else l) for i, l in enumerate(alto)]
-        quadros.append(contorno(arte([""] + linhas + p + [""], 22)))
-    return quadros
+    pes = [["...mm.nn...mm.nn........", "...mm.nn...mm.nn........"],
+           ["..mm...nn.mm...nn.......", "..mm...nn.mm...nn......."]]
+    return [contorno(por(vazia(26, 19), arte(alto + p, 24), 1, 1)) for p in pes]
 
 
 def bug():
@@ -320,24 +319,25 @@ def bug():
 
 
 def dinossauro():
+    # Azul: verde ja e o bug.
     alto = [
-        "..............vvvvvvv...",
-        ".............vvvvvvvvv..",
-        ".............vvwkvvvvv..",
-        ".............vvvvvvvvv..",
-        ".............vvvvwwwww..",
-        "............ovvvvvvv....",
-        "v..........ovvvvv.......",
-        "vv.......oovvvvvvvv.....",
-        "vvv...oovvvvvvvvv.v.....",
-        ".vvvvvvvvvvvvvvvv.......",
-        "..vvvvvvvvvyyyyv........",
-        "...Vvvvvvvyyyyy.........",
-        ".....Vvvvvvyyyv.........",
-        "......vvvvvvvv..........",
+        "..............bbbbbbb...",
+        ".............bbbbbbbbb..",
+        ".............bbwkbbbbb..",
+        ".............bbbbbbbbb..",
+        ".............bbbbwwwww..",
+        "............obbbbbbb....",
+        "b..........obbbbb.......",
+        "bb.......oobbbbbbbb.....",
+        "bbb...oobbbbbbbbb.b.....",
+        ".bbbbbbbbbbbbbbbb.......",
+        "..bbbbbbbbbccccb........",
+        "...Bbbbbbbccccc.........",
+        ".....Bbbbbbcccb.........",
+        "......bbbbbbbb..........",
     ]
-    pes = [["......VVV..vvv..........", "......VV....vv..........", "......VVV...vvv........."],
-           [".......vvv.VVV..........", ".......vv..VV...........", ".......vvv.............."]]
+    pes = [["......BBB..bbb..........", "......BB....bb..........", "......BBB...bbb........."],
+           [".......bbb.BBB..........", ".......bb..BB...........", ".......bbb.............."]]
     return [contorno(arte([""] + alto + p + [""], 24)) for p in pes]
 
 
@@ -375,41 +375,32 @@ def email():
     return img
 
 
-def sandalia():
-    """Um chinelo de dedo visto de cima: a palmilha branca, a borda azul e as tiras em V."""
+def coracao():
     img = arte([
-        "...bbbbb...",
-        "..bwwwwwb..",
-        ".bwwwwwwwb.",
-        ".bwwwBwwwb.",
-        ".bwwBBBwwb.",
-        ".bwBBwBBwb.",
-        ".bBBwwwBBb.",
-        ".BBwwwwwBB.",
-        ".BBwwwwwBB.",
-        ".BwwwwwwwB.",
-        "..bwwwwwb..",
-        "..bwwwwwb..",
-        "..bwWWWwb..",
-        "..bwwwwwb..",
-        "..bwWWWwb..",
-        "..bwwwwwb..",
-        "...bwwwb...",
-        "....bbb....",
+        "..rrrr....rrrr..",
+        ".rrrrrr..rrrrrr.",
+        "rrwwrrrrrrrrrrrr",
+        "rrwrrrrrrrrrrrrr",
+        "rrwrrrrrrrrrrrrr",
+        "rrrrrrrrrrrrrrRr",
+        "rrrrrrrrrrrrrrRr",
+        ".rrrrrrrrrrrrRr.",
+        "..rrrrrrrrrrRr..",
+        "...rrrrrrrrRr...",
+        "....rrrrrrRr....",
+        ".....rrrrRr.....",
+        "......rrRr......",
+        ".......rr.......",
     ])
-    return img
+    return contorno(por(vazia(24, 24), img, 4, 5))
 
 
-def chinelo():
-    img = sandalia()
-    return contorno(por(vazia(24, 24), img, 7, 3))
-
-
-def icone_do_chinelo():
-    # O par: e assim que se ve que e um chinelo.
+def icone_do_puxa_saco():
+    # Um grande e um pequeno: carinho sem medida.
     img = vazia(24, 24)
-    por(img, contorno(por(vazia(13, 20), sandalia(), 1, 1)), 0, 0)
-    return por(img, contorno(por(vazia(13, 20), sandalia(), 1, 1)), 11, 4)
+    por(img, coracao().crop((3, 4, 21, 20)), 0, 7)
+    pequeno = arte([".pp.pp.", "ppppppp", "ppppppp", ".ppppp.", "..ppp..", "...p..."])
+    return por(img, contorno(por(vazia(9, 8), pequeno, 1, 1)), 15, 1)
 
 
 def esferografica():
@@ -491,14 +482,13 @@ def girando(img, angulos):
 
 
 BALANCO = (0, 8, 14, 8, 0, -8, -14, -8, 0)
-GIRO = tuple(-360 * k / 7 for k in range(7)) + (0, 0)
 
 
 # ---- Rastro ----
 
-def papel():
-    linhas = ["wwwwwwW", "wwwwwwW", "wwwwwwW", "wwwwwwW", "wgwgwgW", "wwwwwwW", "wwwwwwW"]
-    return [arte(linhas)]
+def calco():
+    """O papel dobrado em oito, que ficou para tras quando a mesa andou."""
+    return [contorno(por(vazia(10, 7), arte(["wwwwwwww", "WWWWWWWW", "wwwwwwww", "WWWWWWWW", "gggggggg"]), 1, 1))]
 
 
 def sono():
@@ -582,13 +572,16 @@ def tenis(cor, sombra):
     ]
 
 
-def icone_do_papel():
+def icone_da_mesa():
+    # A perna mais curta e a do papel.
     img = vazia(24, 24)
-    por(img, contorno(arte(tenis("r", "R"), 24)), 0, 3)
-    tira = arte(["wwwwwww..............", "wwwgwwwwwwgwwww......", "..wwwwwwwwwwwwwwwgwww",
-                 ".........wwwwwwwwwwww", ".................wwww"], 24)
-    por(img, contorno(por(vazia(24, 8), tira, 1, 1)), 0, 12)
-    return img
+    d = ImageDraw.Draw(img)
+    d.rectangle((1, 5, 22, 8), fill=CORES["n"])
+    d.line((1, 8, 22, 8), fill=CORES["m"])
+    d.rectangle((3, 9, 5, 21), fill=CORES["G"])
+    d.rectangle((18, 9, 20, 17), fill=CORES["G"])
+    contornada = contorno(img)
+    return por(contornada, calco()[0], 14, 17)
 
 
 def icone_do_sono():
@@ -657,14 +650,14 @@ def main():
         gravar(chave, img)
         gravar(chave + "-icone", no_icone(img))
     for chave, quadros in (("capivara", capivara()), ("impressora", impressora()), ("fantasma", fantasma()),
-                           ("pombo", pombo()), ("bug", bug()), ("dinossauro", dinossauro())):
+                           ("cachorro", cachorro()), ("bug", bug()), ("dinossauro", dinossauro())):
         gravar(chave, lado_a_lado(quadros))
         gravar(chave + "-icone", no_icone(quadros[0]))
-    for chave, img, giros in (("coxinha", coxinha(), BALANCO), ("email", email(), BALANCO), ("chinelo", chinelo(), GIRO),
+    for chave, img, giros in (("coxinha", coxinha(), BALANCO), ("email", email(), BALANCO), ("puxa-saco", coracao(), BALANCO),
                               ("caneta", caneta(), BALANCO), ("aviao", aviao(), BALANCO), ("boleto", boleto(), BALANCO)):
         gravar(chave, folha_do_tiro(girando(img, giros)))
-        gravar(chave + "-icone", {"chinelo": icone_do_chinelo, "caneta": icone_da_caneta}.get(chave, lambda: img)())
-    for chave, quadros, icone in (("papel", papel(), icone_do_papel()), ("sono", sono(), icone_do_sono()),
+        gravar(chave + "-icone", {"puxa-saco": icone_do_puxa_saco, "caneta": icone_da_caneta}.get(chave, lambda: img)())
+    for chave, quadros, icone in (("mesa-bamba", calco(), icone_da_mesa()), ("sono", sono(), icone_do_sono()),
                                   ("rgb", rgb(), icone_do_rgb()),
                                   ("formigas", formigas(), icone_das_formigas()),
                                   ("lembretes", lembretes(), icone_dos_lembretes()),

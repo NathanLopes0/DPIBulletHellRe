@@ -987,10 +987,12 @@ preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`
 
 | Campo | |
 |---|---|
-| `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou |
+| `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou, a não ser com o `antes` |
+| `antes` | opcional: a chave do cosmético que este substituiu. Quem tinha o antigo fica com este ao abrir a ficha |
 | `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada, e a loja mostra três por lugar em cada prateleira, na ordem do arquivo |
 | `preco` | em horas complementares, de 1 para cima |
 | `nome`, `piada` | o que a loja diz dele |
+| `contagem` | opcional: o `{n}` da piada vale `de` no ano `em`, e desce um a cada ano, até 1 |
 | `pe` | da `cabeca`: a altura, no desenho do aluno (64 px), em que o pé da arte encosta |
 | `passo`, `aCada` | do `rastro`: quantos pixels o aluno anda entre um pedaço e outro, e de quantos em quantos segundos sai um, mesmo parado. Um dos dois |
 | `vida`, `sobe`, `naCabeca`, `quadros` | do `rastro`: quanto o pedaço dura (s), quanto sobe (px/s), se sai da cabeça e não do pé, e quantos desenhos a arte tem |

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ctime>
 #include <string>
 
 #include <SDL_scancode.h>
@@ -25,6 +26,7 @@
 #include "../Motor/AudioSystem.h"
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Game.h"
+#include "../Motor/Relogio.h"
 #include "../Personagem/ComporPersonagem.h"
 #include "../Personagem/PersonagensArquivo.h"
 
@@ -218,7 +220,7 @@ void ListaDeCosmeticos::Escrever() {
     if (!item) return;
     const Estado estado = QuadroDosCosmeticos::EstadoDe(*item, horas, mGame->ArmarioDe(mQuem));
     mNome->SetText(item->nome);
-    mPiada->SetText(item->piada);
+    mPiada->SetText(Cosmeticos::PiadaEm(*item, Relogio::Ano(std::time(nullptr))));
     mRecado->SetText(QuadroDosCosmeticos::Recado(*item, estado, horas));
     mRecado->SetColor(estado == Estado::EmUso ? kVerde : estado == Estado::FaltamHoras ? kSemHoras : Color::Gold);
 }

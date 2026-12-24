@@ -424,15 +424,15 @@ antes de comprar:
 | | 3 h | 5 h | 8 h |
 |---|---|---|---|
 | **Cabeça** | Em Obras (um cone) | Pato de Borracha | Tela Azul |
-| | Café na Cabeça | Abacaxi Herdado | Antena do Wi-Fi |
-| **Mascote** | Capivara Veterana | Impressora do Laboratório | Colega do Trabalho em Grupo |
-| | Pombo do Bandejão | Bug de Estimação | Dino do COBOL |
-| **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Chinelo Voador |
-| | Caneta Emprestada | Cola Aérea | Boleto |
-| **Rastro** | Papel no Sapato | Sono Atrasado | Aluno Gamer |
-| | Fila do Bandejão | Lembretes | Prazo Queimando |
+| | Café na Cabeça | Abacaxi Herdado | Wi-Fi da UFV |
+| **Mascote** | Capivara Veterana | Xerox da Florestal | Colega do Trabalho em Grupo |
+| | Cachorro Gordo do RU | Bug de Estimação | BUG ao Contrário (um dinossauro) |
+| **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Puxa-Saco |
+| | Caneta Emprestada | Lista Voadora | Boleto |
+| **Rastro** | Papel Embaixo da Mesa Bamba | Sono Atrasado | Aluno Gaymer |
+| | Fila do RU | Lembretes | Prazo Queimando |
 | **Fala** | Kit de Desculpas | Isso Cai na Prova? | Coach de Palco |
-| | Reunião On-line | Veterano Eterno | Vilão de Novela |
+| | Reunião On-line | Veterano Eterno | Saga de Vilão |
 
 ## Os professores
 
