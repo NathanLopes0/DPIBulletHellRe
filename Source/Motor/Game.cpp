@@ -442,7 +442,9 @@ void Game::AtualizarGabinete(const float deltaTime)
         SDL_Log("GABINETE: %.0fs parado, indo para a cena %d.",
                 static_cast<double>(mGabinete.ociosidade), static_cast<int>(destino));
         mScene->AoSairPorOciosidade();
-        // O semestre largado no meio acaba aqui (D13): o proximo aluno comeca do zero.
+        // O semestre largado no meio acaba aqui, e vai para a ficha como trancado (D13) - antes de soltar o
+        // aluno: o proximo comeca do zero.
+        if (mSemestre && !mSemestre->Acabou()) TrancarSemestre();
         SairDoSemestre();
         JogarComoVisitante();
         RequestSceneChange(destino);

@@ -91,6 +91,8 @@ curioso mostraria a área de trabalho. Ver **Como sair**, abaixo.
 **Volta ao menu sozinha.** Passado o tempo de `--ociosidade` sem ninguém mexer,
 a tela volta ao menu principal **e o perfil do aluno é solto**. Sem isso, quem
 chegasse depois encontraria a sessão de outra pessoa e jogaria no nome dela.
+Um semestre em andamento é trancado antes disso, e fica na ficha do aluno com as
+provas que ele fez.
 
 A **batalha não volta sozinha**: ficar parado é uma forma legítima de desviar, e
 ela já termina por tempo. A exceção é a batalha **pausada**, que ninguém retomou

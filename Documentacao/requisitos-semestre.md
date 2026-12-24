@@ -76,7 +76,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
-| D13 | No gabinete | A escolha entre as provas tem tempo (acabou, escolhe sozinho; S4, feito). **Proposta**: o semestre largado pela ociosidade conta como abandonado. As horas das provas que ele já fez ficam (S14) |
+| D13 | No gabinete | A escolha entre as provas tem tempo (acabou, escolhe sozinho; S4, feito), e o semestre largado pela ociosidade vai para a ficha como trancado (S9, feito). As horas das provas que ele já fez ficam (S14) |
 | D14 | Quantos poderes por matéria | **Decidido**: **seis** por matéria (cinco até a D16), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os seis são um de cada classe — tiro, defesa, campo, raspão e Ponto Extra — e mais um de qualquer das quatro primeiras |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), e o quinto, o do Ponto Extra, veio com a D16 |
 | D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
@@ -448,8 +448,8 @@ testados):
   um.
 - **Quando grava** (`Game::RegistrarFimDoSemestre`): uma vez, quando o semestre
   acaba (reprovou, trancou ou concluiu), só com ficha (o visitante não grava) e
-  nunca na simulação; o trancado antes da primeira prova não conta. A ociosidade
-  do gabinete larga o semestre sem gravar (D13).
+  nunca na simulação; o trancado antes da primeira prova não conta. O largado
+  pela ociosidade do gabinete conta como trancado, e grava igual (D13).
 - **As menções do semestre** (só com o semestre concluído): *semestre concluído*,
   *com distinção* (CR de 90 para cima) e *com um aprendizado só* (um ou nenhum).
   As das matérias (`Mencoes.h`) não mudam: estas são do semestre inteiro. A tela
@@ -1046,8 +1046,8 @@ antes (a do passo 7), que são as dos passos 11 a 13 e as quatro dos combos, que
 não tinham gravada. É a gravação que as seções 4.1 a 4.3 deixavam esperando. A
 sequência nova das provas pediu outra, que é a de agora (4.6).
 
-**O limite conhecido**: o semestre largado pela ociosidade do gabinete não vai
-para a ficha.
+O semestre largado pela ociosidade do gabinete não ia para a ficha; desde 24/12/2026
+ele vai, como trancado (D13).
 
 ### 4.5 A nova sequência de dificuldade
 
