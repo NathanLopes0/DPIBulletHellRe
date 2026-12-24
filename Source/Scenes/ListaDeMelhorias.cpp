@@ -32,11 +32,13 @@ namespace {
     using QuadroDasMelhorias::Estado;
 
     // De cima para baixo (px da tela, que e a mesma sozinho e em dupla).
-    constexpr float kSaldoEm = 142.0f;
-    constexpr float kPrimeiraLinhaEm = 228.0f;
-    constexpr float kEntreLinhas = 98.0f;
-    constexpr int kAlturaDaLinha = 88;
-    constexpr float kRecadoEm = 702.0f;
+    constexpr float kSaldoEm = 134.0f;
+    constexpr float kPrimeiraLinhaEm = 204.0f;
+    constexpr float kEntreLinhas = 85.0f;
+    constexpr int kAlturaDaLinha = 78;
+    constexpr float kRecadoEm = 694.0f;
+    constexpr float kVitrineEm = 630.0f;
+    const Vector2 kTamanhoDaVitrine(380.0f, 50.0f);
 
     /// Um texto: a altura do meio dele a partir do meio da linha, a letra e a altura da caixa (px).
     struct Letra {
@@ -56,7 +58,7 @@ namespace {
         float larguraDoPreco;
     };
     constexpr Medidas kTelaInteira{{0.0f, 34, 42}, {-18.0f, 26, 32}, {17.0f, 19, 28}, {0.0f, 21, 30}, 26, 74.0f, 124.0f};
-    constexpr Medidas kMetade{{0.0f, 28, 42}, {-25.0f, 21, 32}, {14.0f, 15, 42}, {0.0f, 17, 48}, 22, 58.0f, 88.0f};
+    constexpr Medidas kMetade{{0.0f, 28, 42}, {-21.0f, 21, 32}, {15.0f, 15, 42}, {0.0f, 17, 48}, 22, 58.0f, 88.0f};
     const Medidas& MedidasDe(const ListaDeMelhorias::Lugar& lugar) { return lugar.metade ? kMetade : kTelaInteira; }
 
     // Dentro da linha, a partir da borda esquerda dela: o icone e os textos.
@@ -89,7 +91,8 @@ namespace {
 
 ListaDeMelhorias::ListaDeMelhorias(Scene& cena, Font* fonte, const std::size_t quem, const Lugar& lugar,
                                    EntradaEmFila& entrada)
-    : mCena(cena), mGame(cena.GetGame()), mFonte(fonte), mQuem(quem), mLugar(lugar) {
+    : mCena(cena), mGame(cena.GetGame()), mFonte(fonte), mQuem(quem), mLugar(lugar),
+      mVitrine(cena, fonte, "VITRINE DE COSMÉTICOS", Vector2(lugar.meio, kVitrineEm), kTamanhoDaVitrine, 24) {
     const Medidas& medidas = MedidasDe(mLugar);
     mSaldo = CriarTexto(mCena, mFonte, " ", Vector2(mLugar.meio, kSaldoEm), medidas.saldo.tamanho,
                         static_cast<int>(mLugar.largura), medidas.saldo.altura, kOrdemDoTexto);
@@ -109,7 +112,7 @@ ListaDeMelhorias::ListaDeMelhorias(Scene& cena, Font* fonte, const std::size_t q
     }
     mLinhas[static_cast<std::size_t>(mCursor)].foco = 1.0f;
     Escrever();
-    Mostrar();
+    Mostrar(0.0f);
 }
 
 const HorasDoSemestre::Carteira& ListaDeMelhorias::Carteira() const { return mGame->HorasDe(mQuem); }
@@ -180,6 +183,11 @@ void ListaDeMelhorias::Escrever() {
             naTela.niveis[static_cast<std::size_t>(n)]->SetFundo(n < l.nivel ? kNivelCheio : kNivelVazio);
         }
     }
+    if (NaVitrine()) {
+        mRecado->SetText("Chapéus, mascotes e outras coisas que não mudam a prova.");
+        mRecado->SetColor(Color::LightBlue);
+        return;
+    }
     const HorasDoSemestre::Melhoria m = HorasDoSemestre::kTodas[static_cast<std::size_t>(mCursor)];
     const bool festejando = mTempoDaFesta >= 0.0f && static_cast<std::size_t>(mCursor) == mNaFesta;
     mRecado->SetText(festejando ? QuadroDasMelhorias::Comprou(m, Carteira().niveis.De(m))
@@ -214,7 +222,10 @@ void ListaDeMelhorias::ProcessarInput(const Uint8* keyState) {
         SonsDeMenu::Mudar(mGame);
         Escrever();
     }
-    if (mBordaComprar.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Um) || teclado)) Comprar();
+    if (mBordaComprar.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Um) || teclado)) {
+        if (NaVitrine()) mGame->RequestSceneChange(Scene::SceneType::Cosmeticos);
+        else Comprar();
+    }
 }
 
 void ListaDeMelhorias::Atualizar(const float deltaTime) {
@@ -233,11 +244,12 @@ void ListaDeMelhorias::Atualizar(const float deltaTime) {
             Escrever();
         }
     }
-    Mostrar();
+    Mostrar(deltaTime);
 }
 
-void ListaDeMelhorias::Mostrar() {
+void ListaDeMelhorias::Mostrar(const float deltaTime) {
     const float pulso = Destaque::Pulso(mTempo);
+    mVitrine.Atualizar(deltaTime, NaVitrine(), pulso);
     const bool carimbou = mTempoDaFesta >= FestaDaMatricula::Carimbo(mMoedas);
     for (std::size_t k = 0; k < mLinhas.size(); ++k) {
         mLinhas[k].caixa->SetFoco(mLinhas[k].foco, pulso);

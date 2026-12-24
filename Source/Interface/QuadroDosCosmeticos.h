@@ -25,22 +25,22 @@ namespace QuadroDosCosmeticos {
     /// O recado embaixo da piada: "Custa 3 h.", "Faltam 2 h.", "É seu. Confirme para usar."...
     std::string Recado(const Cosmeticos::Item& item, Estado estado, int horas);
 
-    /// A celula da grade: a coluna e o lugar (Cosmeticos::kLugares), e a linha, o item dele.
+    /// A linha do botao das melhorias, em cima da grade.
+    inline constexpr int kNoBotao = -1;
+    /// A celula da grade: a coluna e o lugar (Cosmeticos::kLugares), e a linha, o item dele, ou kNoBotao.
     struct Cursor {
         int coluna = 0;
         int linha = 0;
     };
-    /// Anda 'lado' colunas e 'altura' linhas, dando a volta. Numa coluna mais curta, para na ultima linha dela.
+    /// Anda 'lado' colunas e 'altura' linhas, dando a volta e passando pelo botao entre o fim e o comeco. Numa
+    /// coluna mais curta, para na ultima linha dela.
     Cursor Mover(const Cosmeticos::Catalogo& catalogo, Cursor c, int lado, int altura);
 
-    /// Quantas linhas a loja mostra de cada vez: uma prateleira. Passar da ultima linha troca a prateleira
-    /// das cinco colunas.
-    inline constexpr int kLinhasPorPrateleira = 3;
-    [[nodiscard]] constexpr int PrateleiraDe(const int linha) { return linha / kLinhasPorPrateleira; }
-    /// Quantas prateleiras a coluna mais comprida enche; no minimo uma.
-    int Prateleiras(const Cosmeticos::Catalogo& catalogo);
-    /// O que vai embaixo da grade: qual e, de quantas, e para onde ha mais. Vazio com uma so.
-    std::string AvisoDaPrateleira(int prateleira, int quantas);
+    /// As linhas da coluna mais comprida.
+    int Linhas(const Cosmeticos::Catalogo& catalogo);
+    /// Quanto a grade rola (px) para a 'linha' do cursor aparecer inteira, com um pedaco ('espia') da vizinha a
+    /// mostra: e ele que diz que ha mais. Rola o minimo a partir de 'atual', e nunca passa das pontas.
+    float Rolagem(float atual, int linha, int linhas, float alturaDaLinha, float janela, float espia);
     /// O item do cursor; nulo numa coluna vazia.
     const Cosmeticos::Item* NoCursor(const Cosmeticos::Catalogo& catalogo, Cursor c);
 }

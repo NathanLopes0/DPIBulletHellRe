@@ -34,29 +34,29 @@ std::string Recado(const Cosmeticos::Item& item, const Estado estado, const int 
     return (falta == 1 ? "Falta " : "Faltam ") + EmHoras(falta) + ". Provar é de graça.";
 }
 
-Cursor Mover(const Cosmeticos::Catalogo& catalogo, Cursor c, const int lado, const int altura) {
+Cursor Mover(const Cosmeticos::Catalogo& catalogo, Cursor c, int lado, const int altura) {
     const int colunas = static_cast<int>(Cosmeticos::kLugares.size());
+    if (c.linha == kNoBotao) lado = 0;
     c.coluna = ((c.coluna + lado) % colunas + colunas) % colunas;
     const int linhas = static_cast<int>(catalogo.Do(Cosmeticos::kLugares[static_cast<std::size_t>(c.coluna)]).size());
-    if (linhas == 0) {
-        c.linha = 0;
-        return c;
-    }
-    c.linha = std::min(c.linha, linhas - 1);
-    c.linha = ((c.linha + altura) % linhas + linhas) % linhas;
+    // Uma coluna vazia conta como de uma linha, em que nao ha nada.
+    const int casas = std::max(linhas, 1) + 1;
+    const int casa = std::min(c.linha, casas - 2) - kNoBotao;
+    c.linha = ((casa + altura) % casas + casas) % casas + kNoBotao;
     return c;
 }
 
-int Prateleiras(const Cosmeticos::Catalogo& catalogo) {
-    std::size_t maior = 1;
+int Linhas(const Cosmeticos::Catalogo& catalogo) {
+    std::size_t maior = 0;
     for (const Cosmeticos::Lugar l : Cosmeticos::kLugares) maior = std::max(maior, catalogo.Do(l).size());
-    return PrateleiraDe(static_cast<int>(maior) - 1) + 1;
+    return static_cast<int>(maior);
 }
 
-std::string AvisoDaPrateleira(const int prateleira, const int quantas) {
-    if (quantas <= 1) return "";
-    return "Prateleira " + std::to_string(prateleira + 1) + " de " + std::to_string(quantas) +
-           (prateleira + 1 < quantas ? ": desça para ver mais" : ": suba para voltar");
+float Rolagem(const float atual, const int linha, const int linhas, const float alturaDaLinha, const float janela,
+              const float espia) {
+    const float topo = static_cast<float>(std::max(linha, 0)) * alturaDaLinha;
+    const float rolada = std::clamp(atual, topo + alturaDaLinha + espia - janela, topo - espia);
+    return std::clamp(rolada, 0.0f, std::max(0.0f, static_cast<float>(linhas) * alturaDaLinha - janela));
 }
 
 const Cosmeticos::Item* NoCursor(const Cosmeticos::Catalogo& catalogo, const Cursor c) {

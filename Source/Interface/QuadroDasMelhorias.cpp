@@ -70,7 +70,7 @@ std::string Comprou(const Melhoria m, const int nivel) {
 }
 
 int Mover(const int atual, const int passo) {
-    const int n = static_cast<int>(HorasDoSemestre::kTodas.size());
+    constexpr int n = kNaVitrine + 1;
     return ((atual + passo) % n + n) % n;
 }
 

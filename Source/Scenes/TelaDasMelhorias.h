@@ -17,7 +17,7 @@ class Font;
 /// As melhorias permanentes do Modo Semestre (Aluno/HorasDoSemestre.h), compradas com as horas que cada
 /// semestre rende. Abre da tela de dificuldade e do fim do semestre, e volta para a de dificuldade, com o
 /// cursor no Modo Semestre. O que se compra vai para a ficha na hora, e vale do proximo semestre em diante.
-/// O Botao 3 leva a loja dos cosmeticos (TelaDosCosmeticos). Em dupla cada aluno tem a lista dele, na metade dele (ListaDeMelhorias).
+/// O botao embaixo da lista leva a vitrine dos cosmeticos (TelaDosCosmeticos). Em dupla cada aluno tem a lista dele, na metade dele (ListaDeMelhorias).
 class TelaDasMelhorias : public Scene {
 public:
     explicit TelaDasMelhorias(Game* game);
@@ -33,7 +33,6 @@ private:
     EntradaEmFila mEntrada;
     float mTempo = 0.0f;
     Borda mBordaVoltar{true};
-    Borda mBordaCosmeticos{true};
     /// F8, para quem desenvolve: as horas e as melhorias voltam ao zero (Game::DesfazerAsMelhorias).
     Borda mBordaDesfazer{true};
 };
