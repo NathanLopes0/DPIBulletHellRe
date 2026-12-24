@@ -52,6 +52,7 @@ private:
     /// Um ponto do desenho do aluno (px a partir do meio dele), girado com ele.
     [[nodiscard]] Vector2 NoAluno(Vector2 desvio) const;
     void DesenharORastro();
+    void DesenharABola();
     void DesenharOMascote();
     void MostrarAFala();
 
@@ -64,6 +65,8 @@ private:
     DrawTextComponent* mTexto = nullptr;
 
     std::optional<Enfeites::Mascote> mMascote;
+    /// No lugar do rastro, um ou o outro (Cosmeticos::Rastro::bola).
     std::optional<Enfeites::Rastro> mRastro;
+    std::optional<Enfeites::Bola> mBola;
     std::optional<Enfeites::Fala> mFala;
 };

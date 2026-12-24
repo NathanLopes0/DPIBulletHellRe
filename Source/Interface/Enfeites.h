@@ -34,6 +34,31 @@ namespace Enfeites {
         float mPassos = 0.0f;
     };
 
+    /// A bola no pe do aluno: rola a frente dele enquanto ele anda, e parado ele faz embaixadinha.
+    class Bola {
+    public:
+        void Andar(float deltaTime, Vector2 pe);
+
+        /// O meio da bola.
+        [[nodiscard]] Vector2 Onde() const { return mPe + Vector2(mDesvio, -kRaio - mAlto); }
+        /// O quadro do giro, de 0 a 'quantos' - 1, com a arte dando um gomo (1/5 de volta) em 'quantos'.
+        [[nodiscard]] int Quadro(int quantos) const;
+
+        /// O raio dela, quanto ela vai a frente do pe, e ate onde sobe (px).
+        static constexpr float kRaio = 11.0f;
+        static constexpr float kAFrente = 26.0f;
+        static constexpr float kAltura = 30.0f;
+
+    private:
+        Vector2 mPe = Vector2::Zero;
+        bool mComecou = false;
+        float mLado = 1.0f;
+        float mDesvio = kAFrente;
+        float mGiro = 0.0f;       ///< em gomos
+        float mNoAr = 0.0f;       ///< a parte da embaixadinha, de 0 a 1; zero, no chao
+        float mAlto = 0.0f;
+    };
+
     /// O rastro: os pedacos que o aluno deixa.
     class Rastro {
     public:
@@ -57,7 +82,8 @@ namespace Enfeites {
         Cosmeticos::Rastro mComo;
         int mQuadros;
         std::vector<Pedaco> mPedacos;
-        Vector2 mUltimo = Vector2::Zero;
+        Vector2 mUltimo = Vector2::Zero;   ///< o ultimo pedaco solto
+        Vector2 mAntes = Vector2::Zero;    ///< onde ele estava no quadro anterior
         bool mComecou = false;
         float mEspera = 0.0f;
         int mProximo = 0;
