@@ -68,11 +68,12 @@ namespace Aprendizados {
         constexpr float kMaximo = 8.0f;
         constexpr float kPorRaspao = 1.0f;
         constexpr float kTurbo = 2.5f;
-        constexpr float kLento = 0.4f;
+        constexpr float kLento = 0.25f;
         /// Os tiros freiam por igual; o professor, aos pulsos do clock dele: de cada kCiclo (s), ele so anda e atira
         /// na parte kLento. Se ele seguisse na rapidez de sempre, os tiros do turbo sairiam uns em cima dos
-        /// outros, e chegariam ao aluno num bloco so quando ele acabasse.
-        constexpr float kCiclo = 0.08f;
+        /// outros, e chegariam ao aluno num bloco so quando ele acabasse. A parte dele e um pouco mais que um quadro
+        /// de 60 por segundo: em cada ciclo ele anda pelo menos um.
+        constexpr float kCiclo = 0.07f;
         /// Se o professor anda aos 't' s de luta: o relogio e o da luta, para dois turbos (a dupla) darem os mesmos
         /// pulsos.
         bool ProfessorAnda(float t);

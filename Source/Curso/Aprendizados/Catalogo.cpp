@@ -59,7 +59,7 @@ namespace Aprendizados {
              "Ela vê para onde ele anda e sai no rumo do encontro, e não de onde ele está."},
             {Id::Overclock, "overclock", "INF250", "overclock", "overclock", Tipo::Raspao,
              "Cada raspão sobe o seu clock; em 8 GHz, o professor e os tiros dele ficam em câmera lenta.",
-             "De 3 a 8 GHz, 1 por raspão. No máximo, tudo dele anda a 40% por 2,5 s. Levar tiro esquenta, e o clock "
+             "De 3 a 8 GHz, 1 por raspão. No máximo, tudo dele anda a 25% por 2,5 s. Levar tiro esquenta, e o clock "
              "cai."},
             {Id::Ecc, "ecc", "INF250", "ECC", "ECC", Tipo::Defesa,
              "O código de correção de erro desfaz um acerto.",

@@ -168,7 +168,7 @@ namespace Aprendizados {
                 alto = !alto;
             }
             q.rotulos.push_back({std::to_string(static_cast<int>(ghz)) + " GHz", kX, kY + 0.2f});
-            q.legenda = t < kFecha ? "cada raspão sobe o clock" : t < kFecha + 0.9f ? "em 8 GHz, você roda mais depressa" : "e os tiros, em câmera lenta";
+            q.legenda = t < kFecha ? "cada raspão sobe o clock" : t < kFecha + 0.9f ? "em 8 GHz, você roda mais depressa" : "e o professor e os tiros, em câmera lenta";
             return q;
         }
 

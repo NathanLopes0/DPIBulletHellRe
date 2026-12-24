@@ -1177,18 +1177,22 @@ TEST_CASE("Aprendizados: cada raspao sobe o clock, e no maximo comeca o turbo; l
         CHECK(raspoes == precisa - 1);
         combo.Andar(Aprendizados::Raspoes::kDescanso);
     }
-    // Camera lenta, e nao parada: na luta, o professor anda kLento dos quadros, sem ficar muito tempo parado.
-    int andou = 0;
-    int parado = 0;
-    int maisParado = 0;
-    for (int k = 0; k < 6000; ++k) {
-        const bool anda = ProfessorAnda(static_cast<float>(k) / 60.0f);
-        andou += anda ? 1 : 0;
-        parado = anda ? 0 : parado + 1;
-        maisParado = std::max(maisParado, parado);
+    // Camera lenta, e nao parada: na luta, o professor anda kLento dos quadros, sem ficar muito tempo parado - no
+    // passo da tela e no da simulacao.
+    for (const float passo : {1.0f / 60.0f, 0.016f}) {
+        CAPTURE(passo);
+        int andou = 0;
+        int parado = 0;
+        int maisParado = 0;
+        for (int k = 0; k < 6000; ++k) {
+            const bool anda = ProfessorAnda(static_cast<float>(k) * passo);
+            andou += anda ? 1 : 0;
+            parado = anda ? 0 : parado + 1;
+            maisParado = std::max(maisParado, parado);
+        }
+        CHECK(static_cast<float>(andou) / 6000.0f == doctest::Approx(kLento).epsilon(0.05));
+        CHECK(maisParado <= 5);
     }
-    CHECK(static_cast<float>(andou) / 6000.0f == doctest::Approx(kLento).epsilon(0.05));
-    CHECK(maisParado <= 5);
 }
 
 TEST_CASE("Aprendizados: o estado morto le tres viradas seguidas, e so viradas de verdade") {
