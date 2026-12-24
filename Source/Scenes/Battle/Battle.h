@@ -449,6 +449,8 @@ private:
     std::array<Branco::Estado, 2> mBrancos;
     /// 'aluno' errou uma questao: na dupla, pode dar branco.
     void ErrouNoBranco(Player& aluno);
+    /// O baque de quem levou um tiro.
+    void TocarODano();
     /// Um quadro do branco dos dois: quem esta perto de quem, quem sai sozinho, quem foi explicado, e o
     /// desenho de quem esta de branco.
     void AtualizarOsBrancos(float deltaTime);

@@ -86,7 +86,7 @@ private:
 
     /// A silhueta da folha deslocada 'distancia' pixels nas oito direcoes, na cor 'cor': e do que o
     /// contorno e o brilho sao feitos.
-    void DesenharSilhueta(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_Rect& destino,
+    void DesenharSilhueta(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_FRect& destino,
                           double angulo, SDL_RendererFlip flip, int distancia, SDL_Color cor);
     /// A silhueta da folha (Game::LoadSilhueta), carregada so na primeira vez que alguem a usa.
     SDL_Texture* Silhueta();

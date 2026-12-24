@@ -16,7 +16,9 @@ SoundHandle SoundHandle::Invalid;
 AudioSystem::AudioSystem(int numChannels)
 {
     Mix_Init(MIX_INIT_OGG | MIX_INIT_MP3);
-    Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
+    // 1024 amostras: o som sai uns 23 ms depois do que o causou. Com 2048 eram 46, e o tiro se ouvia
+    // atrasado.
+    Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024);
     Mix_AllocateChannels(numChannels);
     mChannels.resize(numChannels);
 }

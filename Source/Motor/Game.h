@@ -15,6 +15,7 @@
 #include "../Scenes/Scene.h"
 #include "../Personagem/Personagens.h"
 #include "../Aluno/Progresso.h"
+#include "Cadencia.h"
 #include "Gabinete.h"
 #include "../Pesquisa/Experimento.h"
 #include "../Simulacao/Simulacao.h"
@@ -420,6 +421,10 @@ private:
     /// A sessao da posicao que esta na tela de matricula ou de personagem.
     [[nodiscard]] Sessao::Dados& SessaoEntrando();
 
+    /// Espera a hora do quadro (Cadencia.h) e mede o passo dele, mPasso.
+    void EsperarOQuadro();
+    /// A cadencia do monitor em que a janela esta.
+    void AcertarACadencia();
     void ProcessInput();
     void UpdateGame();
     void GenerateOutput();
@@ -444,8 +449,10 @@ private:
     int mWindowWidth;
     int mWindowHeight;
 
-    // Track elapsed time since game start.
-    Uint64 mTicksCount;
+    // O comeco do quadro anterior (SDL_GetPerformanceCounter), a cadencia e o passo deste quadro.
+    Uint64 mInicioDoQuadro = 0;
+    Cadencia mCadencia;
+    float mPasso = 0.0f;
 
     // Track if game is running.
     bool mIsGameRunning;
