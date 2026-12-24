@@ -49,9 +49,6 @@ namespace Aprendizados {
             Tracar(q, Marca::Efeito, cabeca + 0.02f, kFitaY - 0.06f, cabeca, kFitaY - 0.035f);
             q.rotulos.push_back({"q" + std::to_string(Turing::Estado(passo)), centro(Turing::kCasas) + 0.03f, kFitaY});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < 1.1f ? "a cabeça anda na fita, de ponta a ponta"
-                        : t < 2.2f ? "cada 1 lido solta uma Dúvida"
-                                   : "a cada volta, mais um 1 na fita";
             return q;
         }
 
@@ -78,9 +75,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"(a|b)*", 0.72f, 0.4f});
                 if (t > kAcaba + kVoo && t < kAcaba + 1.1f) Circulo(q, Marca::Efeito, 0.5f, 0.12f, 0.06f, 12);
             }
-            q.legenda = t < 1.35f        ? "pela esquerda, a; pela direita, b"
-                        : t < kAcaba ? "parou de raspar: a palavra acabou"
-                                     : "aceita: ela sai como Dúvidas";
             return q;
         }
 
@@ -117,9 +111,6 @@ namespace Aprendizados {
                 Circulo(q, Marca::Efeito, espelho.x, kY, 0.065f);
             }
             q.pontos.push_back({Marca::Aluno, depois ? espelho.x : x, kY});
-            q.legenda = t < kAbre ? "a cada 12 s, o ramo: você em dois estados"
-                        : ramo    ? "o espelho anda espelhado e atira junto"
-                                  : "o acerto rejeita o ramo: você segue no outro";
             return q;
         }
 
@@ -159,9 +150,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"rejeita", kX, kY - 0.22f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kLe ? "a cada 10 s, o autômato lê os tiros perto"
-                        : t < kVolta ? "cada um é rejeitado"
-                                     : "e volta como Dúvida no professor";
             return q;
         }
 
@@ -217,9 +205,6 @@ namespace Aprendizados {
                 Seta(q, Marca::Efeito, x, kY + 0.08f, x + (static_cast<int>(t / kPerna) % 2 == 0 ? 0.08f : -0.08f), kY + 0.08f);
             }
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kComeca ? "cada virada sua é uma letra"
-                        : morto     ? "com três, nenhum tiro do professor nasce"
-                                    : "12 s depois, ele lê outra palavra";
             return q;
         }
 
@@ -246,7 +231,6 @@ namespace Aprendizados {
             if (sairam > 0 && desde < 0.5f) Onda(q, ax, kY, raio);
             if (sairam > 0) q.rotulos.push_back({Bombeamento::Palavra(sairam), ax, kY + 0.15f});
             q.pontos.push_back({Marca::Aluno, ax, kY});
-            q.legenda = sairam <= 1 ? "Botão 2: a onda limpa em volta" : "e o meio se repete: mais duas ondas";
             return q;
         }
     }

@@ -82,11 +82,6 @@ namespace Aprendizados {
             }
             q.pontos.push_back({Marca::Aluno, ax, ay});
 
-            q.legenda = t < kTirou             ? "5 s sem levar tiro: a VM tira um snapshot"
-                        : t < kAcerto          ? "o snapshot fica onde você estava"
-                        : t < kChegou          ? "o acerto é desfeito: de volta, sem perder nota"
-                        : t < kChegou + 0.8f   ? "reboot: os tiros em volta somem"
-                                               : "outro snapshot em 8 s";
             return q;
         }
 
@@ -112,8 +107,6 @@ namespace Aprendizados {
                 const float u = Fase(t, kVolta, kVolta + 1.0f);
                 if (u < 1.0f) q.pontos.push_back({Marca::Duvida, kX, kDiscoY - (kDiscoY - kProfY) * u});
             }
-            q.legenda = t < kRaspa ? "o tiro raspa você, passa e vai para o swap"
-                        : t < kVolta ? "2 s no disco" : "e volta como Dúvida, no professor";
             return q;
         }
 
@@ -148,7 +141,6 @@ namespace Aprendizados {
             }
             if (aberto && t < kFecha + 1.4f) q.rotulos.push_back({"rwxrwxrwx", 0.76f, 0.5f});
             Contar(q, kX, kY, passaram, Chmod::kRaspoes);
-            q.legenda = t < kFecha ? "quatro raspões" : t < kFecha + 0.5f ? "chmod 777: qualquer um mexe neles" : "e as suas Dúvidas os derrubam";
             return q;
         }
 
@@ -173,7 +165,6 @@ namespace Aprendizados {
                 Xis(q, Marca::Efeito, vemX, vemY, 0.03f);
                 q.rotulos.push_back({"kill -9", vemX + 0.06f, vemY - 0.08f});
             }
-            q.legenda = t < kMata ? "o tiro que vai acertar você primeiro" : "recebe SIGKILL e some";
             return q;
         }
 
@@ -217,7 +208,6 @@ namespace Aprendizados {
                 }
             }
             if (daVez >= 0) q.rotulos.push_back({"grupo " + std::to_string(daVez + 1), 0.78f, 0.8f});
-            q.legenda = t < kLiga ? "a cada 15 s, os tiros entram no rodízio" : "só um grupo anda de cada vez";
             return q;
         }
 
@@ -247,7 +237,6 @@ namespace Aprendizados {
             }
             if (t >= kPaga) q.rotulos.push_back({"pago", kX - 0.16f, kY + 0.14f});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kGasta + 0.7f ? "fiado, e os tiros mais perto morrem" : "a próxima estrela paga a dívida";
             return q;
         }
     }

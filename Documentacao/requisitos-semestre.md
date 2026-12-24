@@ -244,11 +244,17 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   menos a última: três cartas no molde das do orientador, cada uma com o tipo
   (tiro, raspão, defesa, campo ou Ponto Extra), o nome, a matéria e o
   professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
-  poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
-  passo, o que ele faz e, em azul claro, a conta dele (`Descricao::conta`: de
-  quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Na prova, os
-  aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2." O manche
-  escolhe e o Botão 1 aprende.
+  poder em miniatura, em pontos, traços e rótulos curtos), o que ele faz numa frase e os
+  números dele. Embaixo, a dica: "Os poderes agem sozinhos na prova. Só o Ponto Extra usa
+  um botão, o 2." O manche escolhe e o Botão 1 aprende.
+- **O texto da carta** (24/12/2026, pedido do usuário: havia texto demais) é para quem não
+  cursa Computação: o tema fica no nome e na prévia, e a frase (`Descricao::linha`, até 80
+  letras) só diz o que acontece. Os números (`Descricao::numeros`, até três) são um ícone com
+  um texto curto embaixo (`DrawIconeDoPoderComponent`): o relógio (a cada quanto), a ampulheta
+  (por quanto tempo), os raspões, a Dúvida, a mira (acertos no professor), o tiro do
+  professor, o escudo e a estrela, nas cores da prévia. Distâncias em px e detalhes finos não
+  vão na carta: estão nas constantes de `Poderes/`. A legenda de cada passo da prévia saiu. As
+  frases dos combos e das conexões seguem a mesma regra, na linha embaixo das cartas.
 - **A troca** (23/12/2026): embaixo de cada carta há um botão com duas setas em roda. O manche
   para baixo leva o cursor até ele, e o Botão 1 ali troca a carta por outra da mesma matéria,
   sorteada por peso entre as que o aluno não tem e que não estão na mesa
@@ -303,9 +309,9 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   e a linha de baixo diz os dois: "Você aprendeu *pipeline* e fechou o combo:
   compilação."
 - **Desde a classe Ponto Extra** (4.8): a carta que o libera leva a etiqueta amarela
-  `LIBERA O PONTO EXTRA`, e, com o cursor nela, a linha de baixo diz o que ele é: "suas
-  Dúvidas fazem o professor soltar estrelas. O Botão 2 gasta uma, e faz o que a carta diz"
-  — em dupla, também "protege seu parceiro". Escolhida, o carimbo é `PONTO EXTRA!`, com o
+  `LIBERA O PONTO EXTRA`, e, com o cursor nela, a linha de baixo diz o que ele é: "acerte o
+  professor para ganhar estrelas, e gaste no Botão 2" — em dupla, também "Gastar também
+  protege seu parceiro". Escolhida, o carimbo é `PONTO EXTRA!`, com o
   momento maior do combo.
 
 ### S5. O especial do Botão 3 — *descartado*

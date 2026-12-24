@@ -13,8 +13,8 @@
 namespace Aprendizados {
 
     /// O poder em miniatura, para a carta da escolha: um campo de 1 x 1 (o professor em cima, o
-    /// aluno embaixo) em pontos, tracos e rotulos curtos, com a legenda do passo - como a previa dos
-    /// poderes de orientador (Poder::Previa). Volta ao comeco a cada kCicloDaPrevia.
+    /// aluno embaixo) em pontos, tracos e rotulos curtos - como a previa dos
+    /// poderes de orientador (Poder::Previa), mas sem legenda: a carta ja diz o que ele faz. Volta ao comeco a cada kCicloDaPrevia.
     enum class Marca { Aluno, Professor, TiroDoProfessor, Duvida, Efeito, Apagado, Estrela };
     struct Ponto {
         Marca marca = Marca::Duvida;
@@ -38,7 +38,6 @@ namespace Aprendizados {
         std::vector<Traco> tracos;
         /// No maximo kRotulos, para a carta guardar o texto de cada um.
         std::vector<Rotulo> rotulos;
-        std::string legenda;
     };
     constexpr float kCicloDaPrevia = 3.2f;
     constexpr int kRotulos = 2;

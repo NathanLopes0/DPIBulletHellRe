@@ -47,7 +47,6 @@ namespace Aprendizados {
             for (float x = 0.08f; x < previstoX + 0.03f; x += 0.05f) Tracar(q, Marca::Efeito, x, kY, x + 0.025f, kY);
             Xis(q, Marca::Efeito, previstoX, kY, 0.025f);
             q.rotulos.push_back({"previsto", previstoX, kY + 0.08f});
-            q.legenda = treinado ? "treinado, toda Dúvida vai onde ele vai estar" : "cada acerto treina o modelo";
             return q;
         }
 
@@ -84,7 +83,6 @@ namespace Aprendizados {
             const int passaram = Raspar(q, kX, kY, {{0.2f, 1.0f}, {0.55f, -1.0f}, {0.9f, 1.0f}, {kFecha, -1.0f}}, t);
             Contar(q, kX, kY, passaram, Correlacao::kRaspoes);
             if (t >= kFecha && t < kFecha + 1.1f) q.rotulos.push_back({"r = 1,00", 0.8f, 0.16f});
-            q.legenda = t < kFecha ? "quatro raspões" : t < kFecha + 0.9f ? "quem anda como o último que raspou você" : "some do campo todo";
             return q;
         }
 
@@ -115,7 +113,6 @@ namespace Aprendizados {
             const float tiroY = 0.2f + 0.6f * s;
             if (t >= kLiga && tiroY > kY - 0.18f) tiroX = kX + std::min(0.25f, 4.0f * (tiroY - (kY - 0.18f)));
             NoCampo(q, Marca::TiroDoProfessor, tiroX, tiroY);
-            q.legenda = t < kLiga ? "a cada 15 s, você fica fora da curva" : "por 2,5 s, os tiros perto de você desviam";
             return q;
         }
 
@@ -143,8 +140,6 @@ namespace Aprendizados {
                 if (t >= kJunta) Retangulo(q, Marca::Efeito, c[0] - 0.02f, c[1] - 0.028f, c[0] + 0.02f, c[1] + 0.028f);
             }
             if (t >= kJunta) q.rotulos.push_back({"k = 3", kX, kY - 0.12f});
-            q.legenda = t < kJunta ? "a cada 12 s, os tiros em volta viram 3 grupos"
-                                   : "cada grupo vira um tiro só, no centróide";
             return q;
         }
 
@@ -183,9 +178,6 @@ namespace Aprendizados {
             }
             if (t >= kCorta) Tracar(q, Marca::Efeito, meioDela, 0.22f, meioDela, 0.92f);
             q.pontos.push_back({Marca::Aluno, 0.3f + (meioDela - 0.3f) * Fase(t, kMarca, kChega), 0.84f});
-            q.legenda = t < kChega  ? "a coluna com mais tiros fica marcada"
-                        : t < kCorta ? "fique 0,8 s dentro dela..."
-                                     : "e ela é cortada: os tiros somem";
             return q;
         }
 
@@ -222,7 +214,6 @@ namespace Aprendizados {
             }
             if (t >= kVolta) q.rotulos.push_back({"com reposição", 0.8f, kY - 0.04f});
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kVolta ? "gastou: metade dos tiros some..." : "e o primeiro da prova volta para o bolso";
             return q;
         }
     }

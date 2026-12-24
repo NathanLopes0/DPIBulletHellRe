@@ -55,7 +55,7 @@ namespace {
     }
 }
 
-TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um, ate seis por materia") {
+TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e numeros de cada um, ate seis por materia") {
     std::set<std::string> chaves;
     std::map<std::string, std::vector<Id>> porMateria;
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
@@ -68,8 +68,16 @@ TEST_CASE("Aprendizados: o catalogo tem nome, materia, frase e contas de cada um
         // O nome curto cabe na celula da grade do canto da luta (GradeDoSemestre): ate 10 letras.
         CHECK(!d.curto.empty());
         CHECK(Caracteres(d.curto) <= 10u);
+        // A frase e curta, e os numeros cabem lado a lado embaixo dela. O combo nao tem carta, nem numeros.
         CHECK(!d.linha.empty());
-        CHECK(!d.conta.empty());
+        CHECK(Caracteres(d.linha) <= static_cast<std::size_t>(Aprendizados::kLetrasDaFrase));
+        CHECK(d.numeros.empty() == Aprendizados::Combos::E(d.id));
+        CHECK(static_cast<int>(d.numeros.size()) <= Aprendizados::kNumeros);
+        for (const Aprendizados::Numero& n : d.numeros) {
+            CAPTURE(n.texto);
+            CHECK(!n.texto.empty());
+            CHECK(Caracteres(n.texto) <= static_cast<std::size_t>(Aprendizados::LetrasDoNumero(static_cast<int>(d.numeros.size()))));
+        }
         CHECK(Aprendizados::Da(d.id).chave == d.chave);
         CHECK(Aprendizados::DaChave(d.chave) == d.id);
         CHECK(!Aprendizados::NomeDoTipo(d.tipo).empty());
@@ -1805,29 +1813,28 @@ TEST_CASE("Aprendizados: letra grega so nos rotulos da previa, que sao escritos 
         CAPTURE(d.chave);
         CHECK_FALSE(TemLetraGrega(d.nome));
         CHECK_FALSE(TemLetraGrega(d.linha));
-        CHECK_FALSE(TemLetraGrega(d.conta));
-        if (Aprendizados::Combos::E(d.id)) continue;
-        for (float t = 0.0f; t < Aprendizados::kCicloDaPrevia; t += 0.05f) {
-            CAPTURE(t);
-            CHECK_FALSE(TemLetraGrega(Aprendizados::Previa(d.id, t).legenda));
-        }
+        for (const Aprendizados::Numero& n : d.numeros) CHECK_FALSE(TemLetraGrega(n.texto));
     }
 }
 
-TEST_CASE("Aprendizados: a previa de cada um tem desenho e legenda o ciclo inteiro, dentro do campo") {
+TEST_CASE("Aprendizados: a previa de cada um tem desenho que se mexe o ciclo inteiro, dentro do campo") {
     for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
         // O combo nao tem carta, nem previa: vem junto com a terceira da classe (S12).
         if (Aprendizados::Combos::E(d.id)) continue;
-        std::set<std::string> legendas;
+        // O desenho do quadro, para saber se ele muda.
+        const auto desenho = [&d](const float t) {
+            const Aprendizados::Quadro q = Aprendizados::Previa(d.id, t);
+            std::vector<float> xy;
+            for (const auto& p : q.pontos) xy.insert(xy.end(), {static_cast<float>(p.marca), p.x, p.y});
+            for (const auto& l : q.tracos) xy.insert(xy.end(), {static_cast<float>(l.cor), l.x0, l.y0, l.x1, l.y1});
+            return xy;
+        };
+        bool mexeu = false;
         for (float t = 0.0f; t < Aprendizados::kCicloDaPrevia; t += 0.05f) {
             CAPTURE(d.chave);
             CAPTURE(t);
             const Aprendizados::Quadro q = Aprendizados::Previa(d.id, t);
-            CHECK(!q.legenda.empty());
-            // Numa linha da carta cabem umas 46 letras; a segunda linha cairia em cima do texto dela.
-            CHECK(std::count_if(q.legenda.begin(), q.legenda.end(),
-                                [](const char c) { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; }) <= 46);
-            legendas.insert(q.legenda);
+            mexeu = mexeu || desenho(t) != desenho(0.0f);
             CHECK(q.pontos.size() >= 2);
             CHECK(static_cast<int>(q.rotulos.size()) <= Aprendizados::kRotulos);
             const bool temAluno = std::any_of(q.pontos.begin(), q.pontos.end(), [](const auto& p) {
@@ -1848,12 +1855,12 @@ TEST_CASE("Aprendizados: a previa de cada um tem desenho e legenda o ciclo intei
                 return noCampo(traco.x0, traco.y0) && noCampo(traco.x1, traco.y1);
             }));
         }
-        // A previa conta uma historia: a legenda muda pelo menos uma vez no ciclo.
+        // A previa conta uma historia: o desenho muda no ciclo, e volta ao comeco no seguinte.
         CAPTURE(d.chave);
-        CHECK(legendas.size() >= 2u);
-        // E volta ao comeco a cada ciclo.
-        CHECK(Aprendizados::Previa(d.id, 0.3f).legenda ==
-              Aprendizados::Previa(d.id, 0.3f + Aprendizados::kCicloDaPrevia).legenda);
+        CHECK(mexeu);
+        const std::vector<float> antes = desenho(0.31f), depois = desenho(0.31f + Aprendizados::kCicloDaPrevia);
+        REQUIRE(antes.size() == depois.size());
+        for (std::size_t k = 0; k < antes.size(); ++k) CHECK(antes[k] == doctest::Approx(depois[k]).epsilon(0.001));
     }
 }
 

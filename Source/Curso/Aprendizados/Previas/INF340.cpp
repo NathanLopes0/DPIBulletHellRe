@@ -70,9 +70,6 @@ namespace Aprendizados {
             }
             const float alunoX = kX - 0.26f * Fase(t, 0.7f, 1.4f);
             q.pontos.push_back({Marca::Aluno, alunoX, kY});
-            q.legenda = t < kAdia + 0.3f ? "uma Dúvida em cada quatro não é avaliada"
-                        : t < kForca     ? "o thunk espera o professor passar em cima"
-                                         : "forçado, ele solta três Dúvidas para o alto";
             return q;
         }
 
@@ -107,9 +104,6 @@ namespace Aprendizados {
             }
             if (t >= kChega) Circulo(q, Marca::Efeito, kX, kProfY, 0.05f + 0.1f * (t - kChega), 14);
             if (passaram > 0 && t < kFecha + 0.5f) q.rotulos.push_back({DuckTyping::Metodo(passaram), kX, kY + 0.16f});
-            q.legenda = t < kFecha         ? "ele anda, nada e grasna como um pato?"
-                        : t < kChega ? "então os tiros mais perto são patos"
-                                     : "e cada um acerta o professor";
             return q;
         }
 
@@ -139,9 +133,6 @@ namespace Aprendizados {
                 }
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kAbre ? "a cada 15 s, um bloco try se abre"
-                        : t < kPega ? "o acerto que vier nele é capturado"
-                                    : "catch: sem perder nota, e o finally responde";
             return q;
         }
 
@@ -177,9 +168,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"GC", 0.5f, 0.75f});
             }
             q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
-            q.legenda = t < kMarca  ? "os tiros do professor envelhecem no campo"
-                        : t < kVarre ? "mark: o terço mais velho"
-                                     : "sweep: a varredura leva os marcados";
             return q;
         }
 
@@ -226,9 +214,6 @@ namespace Aprendizados {
             if (ultimaMorte >= 0.0f && t < ultimaMorte + 0.3f) q.rotulos.push_back({"~", morteX + 0.04f, kFundo + 0.02f});
             if (t >= kFecha && t < kFecha + 0.6f) q.rotulos.push_back({"}", 0.66f, kFundo});
             q.pontos.push_back({Marca::Aluno, 0.5f, 0.86f});
-            q.legenda = t < kAbre   ? "a cada 12 s, o professor ganha um bloco { }"
-                        : aberto    ? "o tiro que nasce nele morre ao sair"
-                                    : "no }, morrem os que ainda estavam dentro";
             return q;
         }
 
@@ -261,7 +246,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"operator<<", kX + 0.24f, kY - 0.08f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kGasta ? "gastar o Ponto Extra travava o tiro" : "agora, na sobrecarga, ele sai em leque";
             return q;
         }
     }
