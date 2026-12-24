@@ -503,9 +503,9 @@ testados):
   comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
   oito etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
-  piloto, uma luta por combo e uma com dois (S12, desde o passo 9), quatro em dupla
-  (S11, desde o passo 15) e duas com conexões (S13) — 42 lutas —, comparadas
-  quadro a quadro com as gravadas em
+  piloto, uma luta por combo e uma com dois (S12, desde o passo 9), cinco em dupla
+  (S11, desde o passo 15; uma delas com conexões entre os dois alunos) e duas com
+  conexões (S13) — 43 lutas —, comparadas quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
@@ -814,6 +814,18 @@ jogava quase não encontrava conexão nenhuma.
     a tela não enche. Uma carta que fecha com o parceiro aparece em 11% das segundas
     escolhas, em 42% das quintas e em 64% das sétimas.
   - A força dela na nota ainda não foi medida.
+  - *A linha de base do semestre* foi regravada de novo em 24/12/2026, com a autorização do
+    Nathan, e foi de 42 para 43 lutas. No CI, as 84 tradicionais e 41 das 42 saíram
+    idênticas, quadro a quadro. Só mudou a `d1_e6`, a única em que os dois cadernos fecham
+    uma conexão (o *backtracking*): de reprovada, com 39,82, a aprovada, com 82,32. É a
+    mesma luta que nas regravações de antes foi de 34 a 86 e de 86 a 40, e sozinha ela não
+    mede a força. Entrou a `d3_e4`, com os dois cadernos montados à mão: agem oito entre os
+    dois, cinco com código próprio (*await*, dados de treino, *pop* guloso, restauração e
+    tabela particionada) e três que são só dados.
+  - *O que as duas pegam*, visto com a ligação quebrada de propósito: sem o `Ligar`, as duas
+    mudam, e a `d1_e6` volta à nota de antes; sem os avisos do parceiro, ou com a tabela
+    particionada no corredor errado, muda a `d3_e4`. O que elas não pegam: o *pop* guloso
+    que não olha os tiros que o parceiro já segura, porque isso não acontece nelas.
 - **Conferido** na primeira entrega: a suíte (`test_conexoes.cpp` e a linha das
   conexões em `test_aprendizados.cpp`, vistos falhando antes), a fumaça
   tradicional `b0_N_1`, idêntica, e fotos da luta e da escolha. As outras dez
