@@ -130,7 +130,7 @@ private:
     void DesenharCenario();
     /// Fase 1: a trilha de cada coluna, por onde os bits descem.
     void DesenharTrilhas();
-    /// Fase 2: a onda quadrada do clock, como num osciloscopio.
+    /// Fase 2: a onda quadrada do clock, passando pelo professor: o sobe e desce dele e o nivel dela.
     void DesenharOnda(float agora);
     /// Fase 3: as setas entre os estagios, com o pulso do ciclo.
     void DesenharSetas();
@@ -138,8 +138,4 @@ private:
     void DesenharFios();
 
     DrawLinhasComponent* mCenario = nullptr;
-    /// Os instantes em que o clock mudou de nivel; o primeiro e o comeco da onda.
-    std::vector<float> mBordasDaOnda;
-    bool mOndaComecouAlta = false;
-    bool mOndaAlta = false;
 };

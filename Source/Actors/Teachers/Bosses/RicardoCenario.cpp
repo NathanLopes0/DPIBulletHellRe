@@ -7,12 +7,15 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Motor/Game.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "BossesProjectiles/BossProjectile.h"
 
@@ -42,12 +45,20 @@ namespace {
     }
 
     // ---- Fase 2: a onda do clock ----
-    constexpr SDL_Color kOnda{90, 230, 120, 95};
-    constexpr SDL_Color kEixoDaOnda{90, 230, 120, 26};
-    constexpr SDL_Color kPontaDaOnda{120, 255, 150, 120};
-    constexpr float kAlto = 82.0f;           ///< o y do nivel alto, logo abaixo do placar
-    constexpr float kBaixo = 116.0f;
-    constexpr float kPixelsPorSegundo = 110.0f;
+    // Ele e a ponta do osciloscopio: a onda corre para a esquerda e passa por ele nos dois niveis em que o
+    // movimento OndaQuadrada o poe (MovementStrategies.cpp; a amplitude e o "a" da fase em fases.json).
+    constexpr float kMeioDaOnda = 0.18f;     ///< da altura da tela
+    constexpr float kAmplitude = 60.0f;
+    constexpr float kPixelsPorSegundo = 150.0f;
+    constexpr float kDoRotulo = 52.0f;       ///< o lugar do "CLK", antes do comeco da onda
+    constexpr float kSetaDaSubida = 6.0f;
+    constexpr float kSoAteEsta = 4.0f;       ///< Hz: acima dela as setas se encavalam
+    constexpr SDL_Color kJaPassou{90, 230, 120, 190};
+    constexpr SDL_Color kVemAi{90, 230, 120, 80};
+    constexpr SDL_Color kNivel{90, 230, 120, 24};
+    constexpr SDL_Color kRotulo{150, 240, 170, 170};
+    constexpr SDL_Color kLuzDoAlto{90, 230, 120, 90};
+    constexpr float kRaioDoAlto = 84.0f;
 
     // ---- Fase 3: as setas entre os estagios ----
     constexpr SDL_Color kSeta{120, 146, 184, 120};
@@ -75,11 +86,7 @@ void Ricardo::DesenharCenario() {
 
     const std::string fase = fsm->GetStateName();
     DesenharTrilhas();
-    if (fase == Relogio::kFaseDoRelogio) {
-        DesenharOnda(fsm->GetStateTime());
-    } else {
-        mBordasDaOnda.clear();
-    }
+    if (fase == Relogio::kFaseDoRelogio) DesenharOnda(fsm->GetStateTime());
     if (mNoPipeline) DesenharSetas();
     if (fase == Blink::kFaseDoBlink) DesenharFios();
 }
@@ -96,31 +103,62 @@ void Ricardo::DesenharTrilhas() {
 }
 
 void Ricardo::DesenharOnda(const float agora) {
-    const bool alto = Relogio::Alto(agora, mFrequencia);
-    // Cada mudanca de nivel fica anotada: a onda guarda as frequencias por que ja passou.
-    if (mBordasDaOnda.empty()) {
-        mOndaComecouAlta = alto;
-        mOndaAlta = alto;
-        mBordasDaOnda.push_back(agora);
-    } else if (alto != mOndaAlta) {
-        mOndaAlta = alto;
-        mBordasDaOnda.push_back(agora);
+    if (!mScene->GetGame()) return;
+    const SDL_FRect campo = PorDentro(mScene->GetPlayfieldBounds());
+    const float meio = static_cast<float>(mScene->GetGame()->GetWindowHeight()) * kMeioDaOnda;
+    const float alto = meio - kAmplitude / 2.0f, baixo = meio + kAmplitude / 2.0f;
+    const float esquerda = campo.x + kDoRotulo, direita = campo.x + campo.w;
+    const float aqui = GetPosition().x;
+
+    // "CLK", em tracos, e os dois niveis.
+    const auto traco = [&](const float x1, const float y1, const float x2, const float y2) {
+        const Vector2 canto(campo.x + 8.0f, meio - 7.0f);
+        mCenario->Acrescentar(canto + Vector2(x1, y1), canto + Vector2(x2, y2), kRotulo);
+    };
+    traco(0, 0, 8, 0);   traco(0, 0, 0, 14);   traco(0, 14, 8, 14);
+    traco(13, 0, 13, 14); traco(13, 14, 21, 14);
+    traco(26, 0, 26, 14); traco(26, 7, 34, 0);  traco(26, 7, 34, 14);
+    for (const float y : {alto, baixo}) mCenario->Acrescentar(Vector2(esquerda, y), Vector2(direita, y), kNivel);
+
+    // No nivel alto ele fica aceso. Quanto mais depressa o clock, mais fraca a luz: ela nao pisca forte.
+    if (Relogio::Alto(agora, mFrequencia)) {
+        SDL_Color luz = kLuzDoAlto;
+        luz.a = static_cast<Uint8>(static_cast<float>(luz.a) / std::max(1.0f, mFrequencia));
+        mCenario->Clarear(GetPosition(), kRaioDoAlto, luz);
     }
 
-    const SDL_FRect campo = PorDentro(mScene->GetPlayfieldBounds());
-    const float direita = campo.x + campo.w;
-    const auto x = [&](const float t) { return std::max(campo.x, direita - (agora - t) * kPixelsPorSegundo); };
-    mCenario->Acrescentar(Vector2(campo.x, kBaixo), Vector2(direita, kBaixo), kEixoDaOnda);
-    bool nivel = mOndaComecouAlta;
-    for (std::size_t k = 0; k < mBordasDaOnda.size(); ++k, nivel = !nivel) {
-        const float de = x(mBordasDaOnda[k]);
-        const float ate = k + 1 < mBordasDaOnda.size() ? x(mBordasDaOnda[k + 1]) : direita;
-        if (ate <= campo.x) continue;   // ja saiu pela esquerda
-        const float y = nivel ? kAlto : kBaixo;
-        mCenario->Acrescentar(Vector2(de, y), Vector2(ate, y), kOnda);
-        if (k > 0 && de > campo.x) mCenario->Acrescentar(Vector2(de, kAlto), Vector2(de, kBaixo), kOnda);
+    // A esquerda dele, o que o clock ja fez; a direita, mais apagado, o que vem ai.
+    const auto x = [&](const float t) { return aqui + (t - agora) * kPixelsPorSegundo; };
+    const float fimDaTela = agora + (direita - aqui) / kPixelsPorSegundo;
+    float t = std::max(0.0f, agora - (aqui - esquerda) / kPixelsPorSegundo);
+    std::optional<bool> antes;
+    for (const auto& [fim, placar] : EtapasDa(Relogio::kFaseDoRelogio)) {
+        const float f = Relogio::LerFrequencia(placar).value_or(1.0f);
+        const float ate = std::min(fim, fimDaTela);
+        // De meio em meio periodo: o nivel de cada um sai do meio dele, longe das bordas.
+        while (t < ate) {
+            const float borda = std::min(ate, (std::floor(t * 2.0f * f + 0.01f) + 1.0f) / (2.0f * f));
+            const bool nivel = Relogio::Alto((t + borda) / 2.0f, f);
+            const float y = nivel ? alto : baixo;
+            const SDL_Color cor = t < agora ? kJaPassou : kVemAi;
+            if (antes && *antes != nivel) {
+                mCenario->Acrescentar(Vector2(x(t), alto), Vector2(x(t), baixo), cor);
+                // A borda de subida, a que move os registradores, leva a seta dos livros.
+                if (nivel && f <= kSoAteEsta) {
+                    mCenario->Triangulo(Vector2(x(t), meio - kSetaDaSubida), Vector2(x(t) - kSetaDaSubida, meio + kSetaDaSubida),
+                                        Vector2(x(t) + kSetaDaSubida, meio + kSetaDaSubida), cor);
+                }
+            }
+            if (t < agora && borda > agora) {
+                mCenario->Acrescentar(Vector2(x(t), y), Vector2(aqui, y), kJaPassou);
+                mCenario->Acrescentar(Vector2(aqui, y), Vector2(x(borda), y), kVemAi);
+            } else {
+                mCenario->Acrescentar(Vector2(x(t), y), Vector2(x(borda), y), cor);
+            }
+            antes = nivel;
+            t = borda;
+        }
     }
-    mCenario->Clarear(Vector2(direita, mOndaAlta ? kAlto : kBaixo), 16.0f, kPontaDaOnda);
 }
 
 void Ricardo::DesenharSetas() {
