@@ -177,7 +177,6 @@ void Andre::ApagarVetor() {
     mAcesoDoIndice.clear();
     mPuladoDoIndice.clear();
     mCachos.clear();
-    mSubindo.clear();
 }
 
 void Andre::AgendarCacho(const int casa, const float quando, const int dono) {
@@ -186,8 +185,6 @@ void Andre::AgendarCacho(const int casa, const float quando, const int dono) {
 
 void Andre::AtualizarVetor(const bool preciso) {
     // O que o campo ja levou sai da conta antes de qualquer disparo deste quadro.
-    mSubindo.erase(std::remove_if(mSubindo.begin(), mSubindo.end(),
-                                  [](const Subindo& s) { return !Vivo(s.p); }), mSubindo.end());
     for (BossProjectile*& p : mIndices) if (!Vivo(p)) p = nullptr;
 
     if (!preciso) {
@@ -214,7 +211,7 @@ void Andre::AtualizarVetor(const bool preciso) {
         if (mRelogio < it->quando + mDegrauDoLaco.aviso) { ++it; continue; }
         const Cacho c = *it;
         it = mCachos.erase(it);
-        SoltarCacho(c.casa, c.dono);
+        SoltarCacho(c.casa);
     }
 
     for (int i = 0; i < static_cast<int>(mIndices.size()); ++i) {
@@ -229,7 +226,7 @@ void Andre::AtualizarVetor(const bool preciso) {
     }
 }
 
-void Andre::SoltarCacho(const int casa, const int dono) {
+void Andre::SoltarCacho(const int casa) {
     const SDL_FRect campo = Campo();
     const Vector2 onde(campo.x + Laco::XDaCasa(casa, campo.w), campo.y + campo.h + Laco::kAbaixoDoChao);
     const int n = mDegrauDoLaco.baloesPorCacho;
@@ -241,7 +238,6 @@ void Andre::SoltarCacho(const int casa, const int dono) {
         // A velocidade e a do ataque em fases.json.
         baloes[k]->SetPosition(onde + Vector2(lado, kDesvioDoCacho[k % Laco::kBaloesPorCacho]));
         Cara(baloes[k], cor);
-        if (dono == mDonoQueOJuizMata) mSubindo.push_back(Subindo{baloes[k], dono});
     }
 }
 
@@ -507,7 +503,8 @@ void Andre::DesenharFluxograma(const float agora) {
 
 void Andre::DesmontarCondicional() {
     for (BossProjectile* p : mRotulos) if (Vivo(p)) p->Kill();
-    for (const Balao& b : mBaloes) if (Vivo(b.p)) b.p->Kill();
+    // Os baloes ainda no ar sobem sozinhos ate sair da tela, em vez de sumir com o fluxograma.
+    for (const Balao& b : mBaloes) if (Vivo(b.p)) Andar(b.p, Vector2(0.0f, -kVelocidadeDeSaida));
     mRotulos.clear();
     mAcesoAte.clear();
     mBaloes.clear();
@@ -521,7 +518,6 @@ void Andre::AtualizarLaco(const Sessao& s) {
     if (!ativo || s.numero != mSessaoDoLaco) {
         if (mSessaoDoLaco >= 0) {
             mRodando = false;
-            mDonoQueOJuizMata = -1;
             RestaurarAnuncio(mFaseDoLaco);
             mSessaoDoLaco = -1;
         }
@@ -549,17 +545,14 @@ void Andre::AtualizarLaco(const Sessao& s) {
     while (mProximaVisita < mVisitas.size() && mVisitas[mProximaVisita].quando <= t) {
         Visitar(mVisitas[mProximaVisita++]);
     }
-    // O juiz do boca mata o while (1).
+    // O juiz do boca mata o while (1): os cachos que ainda iam subir nao sobem. Os baloes que ja
+    // subiram seguem ate sair da tela.
     if (mPrograma.forma == Laco::Forma::Infinito && !mTempoEsgotado && t >= Laco::kLimiteDeTempo) {
         mTempoEsgotado = true;
         TrocarAnuncio(mFaseDoLaco, Laco::kTempoEsgotado);
-        for (const Subindo& b : mSubindo) if (b.dono == mDonoDoLaco && Vivo(b.p)) b.p->Kill();
-        mSubindo.erase(std::remove_if(mSubindo.begin(), mSubindo.end(),
-                                      [this](const Subindo& b) { return b.dono == mDonoDoLaco; }), mSubindo.end());
         mCachos.erase(std::remove_if(mCachos.begin(), mCachos.end(),
                                      [this](const Cacho& c) { return c.dono == mDonoDoLaco; }), mCachos.end());
         for (float& ate : mAcesoDoIndice) ate = -1.0f;
-        mDonoQueOJuizMata = -1;
     }
     if (t >= mDuracaoDoLaco) {
         mRodando = false;
@@ -577,7 +570,6 @@ void Andre::NovoLaco(const float agora) {
     mInicioDoLaco = agora;
     mRodando = true;
     mTempoEsgotado = false;
-    mDonoQueOJuizMata = mPrograma.forma == Laco::Forma::Infinito ? mDonoDoLaco : -1;
     TrocarAnuncio(mFaseDoLaco, Laco::Placar(mPrograma));
     MudarDeLugar(Laco::kXMinimo, Laco::kXMaximo, Laco::kYDoProfessor);
 }
