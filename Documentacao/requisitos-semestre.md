@@ -76,7 +76,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
-| D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado. As horas das provas que ele já fez ficam (S14) |
+| D13 | No gabinete | A escolha entre as provas tem tempo (acabou, escolhe sozinho; S4, feito). **Proposta**: o semestre largado pela ociosidade conta como abandonado. As horas das provas que ele já fez ficam (S14) |
 | D14 | Quantos poderes por matéria | **Decidido**: **seis** por matéria (cinco até a D16), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os seis são um de cada classe — tiro, defesa, campo, raspão e Ponto Extra — e mais um de qualquer das quatro primeiras |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), e o quinto, o do Ponto Extra, veio com a D16 |
 | D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
@@ -291,8 +291,13 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   de destino no renderizador ela aparece no lugar, sem o movimento. Cada efeito é
   da carta, e não do lugar dela na tela, para a escolha em dupla poder usá-los.
 - **Ficou para depois**: o símbolo da matéria girando em volta do aluno
-  (seção 5.1); e o tempo da escolha no gabinete (D13) — por enquanto, a
-  ociosidade de sempre encerra o semestre largado ali.
+  (seção 5.1).
+- **O tempo da escolha, no gabinete** (D13, 24/12/2026, issue 30): 90 s
+  (`QuadroDoSemestre::kTempoDaEscolha`), com a contagem no canto de cima, dourada nos
+  últimos 15. É um relógio só para a tela, folgado para a dupla conversar, e mexer no
+  manche não o renova. Quando acaba, cada aluno que ainda não confirmou fica com a carta
+  do cursor dele, e o semestre segue para a tela entre as provas, onde a ociosidade de
+  sempre assume. Nesta tela ela não vale no gabinete. Fora dele, nada muda.
 - **Desde o passo 9** (S12): a etiqueta da classe diz quantos o aluno já tem
   dela (`TIRO 2/3`), e a carta que fecha um combo diz qual vem junto
   (`+ COMBO: compilação`, em dourado). Escolhida, ela ganha o carimbo `COMBO!`,
