@@ -10,6 +10,7 @@
 
 #include "OuvinteDaBatalha.h"
 #include "../../Curso/Aprendizados/Caderno.h"
+#include "../../Curso/Aprendizados/Conexoes.h"
 #include "../../Curso/Aprendizados/Ritmo.h"
 
 class Battle;
@@ -40,6 +41,10 @@ public:
     AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno,
                         const Aprendizados::Caderno* doParceiro = nullptr);
     ~AprendizadosEmCampo() override;
+
+    /// As conexoes entre os dois alunos da dupla (Conexoes::EntreOsDois): cada uma vale no de quem tem a peca que
+    /// responde. Uma vez, com os dois prontos e antes da luta; sem nenhuma, nada muda.
+    static void Ligar(AprendizadosEmCampo& um, AprendizadosEmCampo& outro);
 
     /// O acerto que viria em 'aluno' (Battle::AlunoAcertado pergunta antes de tirar a nota): o
     /// snapshot o desfaz - a VM restaura, e o aluno volta pelo caminho que fez. Devolve se desfez.
@@ -73,15 +78,23 @@ private:
     /// Soma os acertos do quadro na conta das estrelas, e cada uma que fechou cai do professor mais perto -
     /// ou fica com o poder que a guarda.
     void SoltarAsEstrelas();
+    /// O poder do aprendizado 'id'; nulo se o aluno nao o tem.
+    [[nodiscard]] PoderesDoAluno::Poder* Peca(Aprendizados::Id id) const;
+    /// A conexao 'd' passa a valer neste aluno, com as pecas 'a' e 'b': uma e do outro se ela e 'daDupla'.
+    void Conectar(const Aprendizados::Conexoes::Descricao& d, PoderesDoAluno::Poder& a, PoderesDoAluno::Poder& b, bool daDupla);
 
     Player& mAluno;
+    Aprendizados::Caderno mCaderno;
     MedidaDoSemestre* mMedida = nullptr;
+    /// O aprendizado de cada poder, na ordem de mPoderes.
+    std::vector<Aprendizados::Id> mIds;
     /// A chave de cada poder, na ordem de mPoderes: o nome dele na medida.
     std::vector<std::string> mChaves;
     std::unique_ptr<PoderesDoAluno::Campo> mCampo;
     /// Um por aprendizado, na ordem do caderno.
     std::vector<std::unique_ptr<PoderesDoAluno::Poder>> mPoderes;
-    /// Uma por conexao que o caderno fecha (Aprendizados::Conexoes), na ordem da lista: agem depois dos
+    /// Uma por conexao que o caderno fecha (Aprendizados::Conexoes), na ordem da lista, e as da dupla que valem
+    /// neste aluno: agem depois dos
     /// poderes, com o que eles avisaram no quadro, e nao tem barra na grade.
     std::vector<std::unique_ptr<PoderesDoAluno::Poder>> mConexoes;
     /// O nome de cada uma, na ordem de mConexoes: o que a medida escreve.

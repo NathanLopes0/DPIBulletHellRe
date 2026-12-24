@@ -23,11 +23,13 @@
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF220.h"
 #include "../../../Curso/Aprendizados/Poderes/INF332.h"
 #include "../../../Curso/Aprendizados/Poderes/INF420.h"
 #include "../../../Interface/Hud.h"
+#include "../../../Interface/QuadroDoSemestre.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -53,31 +55,77 @@ namespace {
 
     /// O molde de todas: o anuncio do nome no comeco da luta, e nenhuma barra na grade - a conexao
     /// nao esta no caderno.
+    /// Na da dupla, uma peca e de cada aluno: ela vale no campo de quem responde, le tambem os avisos do outro, e
+    /// uma linha liga os dois no anuncio e a cada vez que ela age.
     class ConexaoEmCampo : public Poder {
     public:
         ConexaoEmCampo(Campo& campo, const Aprendizados::Conexao id, const int linha)
-            : mId(id), mLinha(linha), mAnuncio(campo) {}
+            : mId(id), mLinha(linha), mAnuncio(TextoDoAnuncio(campo)) {}
+
+        /// Uma peca e do outro aluno. Antes da luta.
+        void SerDaDupla() { mDaDupla = true; }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mAnuncio.Andar(deltaTime);
+            mLigou += deltaTime;
             if (!mAnunciada && campo.Relogio() >= kAnuncioEm) {
                 mAnunciada = true;
                 // Uma linha por conexao, para duas nao se cobrirem.
                 const float linha = 22.0f * static_cast<float>(mLinha);
-                mAnuncio.Bater("conexão: " + C::Da(mId).nome, campo.Centro() + Vector2(0.0f, -92.0f - linha), kDouradoDaConexao);
+                const std::string com =
+                    mDaDupla ? "conexão com " + QuadroDoSemestre::NomeDoAluno(1 - campo.aluno.Quem()) + ": " : "conexão: ";
+                mLigou = 0.0f;
+                mAnuncio.Bater(com + C::Da(mId).nome, campo.Centro() + Vector2(0.0f, -92.0f - linha), kDouradoDaConexao);
             }
-            Ler(campo, deltaTime);
+            LerEMarcar(campo, deltaTime);
         }
 
-        void AntesDasColisoes(Campo& campo) override { Ler(campo, 0.0f); }
+        void AntesDasColisoes(Campo& campo) final { LerEMarcar(campo, 0.0f); }
+
+        void Desenhar(Campo& campo) final {
+            // Da carta de um para a do outro.
+            if (mDaDupla && campo.Parceiro() && mLigou < kVidaDaLinha) {
+                Tracejado(campo.Linhas(), campo.Parceiro()->Centro(), campo.Centro(), 9.0f, campo.Relogio() * 160.0f, 3.0f,
+                          ComAlfa(kDouradoDaConexao, 1.0f - mLigou / kVidaDaLinha));
+            }
+            Tracar(campo);
+        }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override { return {}; }
 
     protected:
         /// Le os avisos do quadro: chamado nas duas fases, e o Campo os esquece depois de cada uma.
         virtual void Ler(Campo& campo, float deltaTime) = 0;
+        /// O desenho dela, nas linhas do campo.
+        virtual void Tracar(Campo& campo) = 0;
+
+        [[nodiscard]] bool DaDupla() const { return mDaDupla; }
+        /// Os avisos que ela le: os do aluno e, na da dupla, tambem os do outro.
+        [[nodiscard]] std::vector<Campo::Aviso> Avisos(const Campo& campo) const {
+            std::vector<Campo::Aviso> avisos = campo.Avisos();
+            if (mDaDupla) avisos.insert(avisos.end(), campo.AvisosDoParceiro().begin(), campo.AvisosDoParceiro().end());
+            return avisos;
+        }
 
     private:
+        static constexpr float kVidaDaLinha = 0.6f;
+
+        /// Mais largo que o dos carimbos, e numa linha so: "conexão com J1: balanceamento de carga".
+        static DrawTextComponent* TextoDoAnuncio(const Campo& campo) {
+            DrawTextComponent* texto = campo.Texto(18, 360);
+            texto->SetLarguraDeQuebra(720);
+            return texto;
+        }
+
+        void LerEMarcar(Campo& campo, const float deltaTime) {
+            const int antes = Uteis();
+            Ler(campo, deltaTime);
+            if (Uteis() != antes) mLigou = 0.0f;
+        }
+
+        bool mDaDupla = false;
+        /// Ha quanto tempo ela agiu, ou foi anunciada (s).
+        float mLigou = kVidaDaLinha;
         Aprendizados::Conexao mId;
         int mLinha;
         Carimbo mAnuncio;
@@ -92,7 +140,7 @@ namespace {
             : ConexaoEmCampo(campo, Aprendizados::Conexao::Desvio, linha), mCarimbo(campo),
               mCota(C::Desvio::kMaximo, C::Desvio::kJanela) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // A seta do 301 em cada tiro desviado: de onde ele foi barrado para o professor.
             DrawLinhasComponent& l = campo.Linhas();
             for (const Seta& s : mSetas) {
@@ -116,7 +164,7 @@ namespace {
             for (Seta& s : mSetas) s.idade += deltaTime;
             mSetas.erase(std::remove_if(mSetas.begin(), mSetas.end(), [](const Seta& s) { return s.idade > kVidaDaSeta; }),
                          mSetas.end());
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito != Campo::Feito::Barrou || !mCota.Gastar(campo.Relogio())) continue;
                 const Vector2 rumo = RumoAoProfessor(campo, a.onde);
                 campo.aluno.DispararExtra(a.onde, rumo);
@@ -144,7 +192,7 @@ namespace {
         DadosDeTreino(Campo& campo, const int linha)
             : ConexaoEmCampo(campo, Aprendizados::Conexao::DadosDeTreino, linha), mCarimbo(campo) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // Os dados guardados: um quadradinho cada, numa coluna a esquerda do aluno, como pontos de
             // um conjunto de treino.
             if (mDados <= 0) return;
@@ -159,7 +207,7 @@ namespace {
     private:
         void Ler(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito == Campo::Feito::Rejeitou) {
                     mDados = C::DadosDeTreino::Guardar(mDados, 1);
                 } else if (a.feito == Campo::Feito::Retropropagou && mDados > 0) {
@@ -197,7 +245,7 @@ namespace {
         Await(Campo& campo, const int linha)
             : ConexaoEmCampo(campo, Aprendizados::Conexao::Await, linha), mCarimbo(campo) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // As que esperam: um anel em cada, e a linha que as junta - uma espera so.
             DrawLinhasComponent& l = campo.Linhas();
             for (std::size_t k = 0; k < mOnde.size(); ++k) {
@@ -210,7 +258,7 @@ namespace {
         void Ler(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             bool voltou = false;
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito == Campo::Feito::ClockParou) {
                     mParado = true;
                     mCabem = C::Await::kMaximo;
@@ -296,7 +344,7 @@ namespace {
         Pedinte(Campo& campo, const Aprendizados::Conexao id, const int linha, Regra regra)
             : ConexaoEmCampo(campo, id, linha), mCarimbo(campo), mRegra(std::move(regra)) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // O recado: um anel dourado que sai do aluno para a outra peca.
             if (mIdade >= kVidaDoRecado) return;
             const float u = mIdade / kVidaDoRecado;
@@ -310,7 +358,7 @@ namespace {
             mCarimbo.Andar(deltaTime);
             mIdade += deltaTime;
             const float t = campo.Relogio();
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito != mRegra.quando || !mRegra.cota.Gastar(t)) continue;
                 campo.Pedir(mRegra.pedido, mRegra.quanto);
                 mIdade = 0.0f;
@@ -331,13 +379,13 @@ namespace {
         TabelaParticionada(Campo& campo, const int linha)
             : ConexaoEmCampo(campo, Aprendizados::Conexao::TabelaParticionada, linha), mCarimbo(campo) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // As duas particoes lidas: as colunas das bordas, apagando com a da consulta.
             if (mIdade >= Aprendizados::Select::kVidaDaColuna) return;
             const float alfa = 0.8f * (1.0f - mIdade / Aprendizados::Select::kVidaDaColuna);
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             for (const float lado : {-1.0f, 1.0f}) {
-                const float x = mX + lado * Aprendizados::Particao::kCorredor;
+                const float x = mCorredor + lado * Aprendizados::Particao::kCorredor;
                 Retangulo(campo.Linhas(), Vector2(x - Aprendizados::Select::kMeiaColuna, f.y + 2.0f),
                           Vector2(x + Aprendizados::Select::kMeiaColuna, f.y + f.h - 2.0f), ComAlfa(kDouradoDaConexao, alfa));
             }
@@ -347,7 +395,7 @@ namespace {
         void Ler(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             mIdade += deltaTime;
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito == Campo::Feito::CorredorAbriu) {
                     mAberto = true;
                     mCabem = C::TabelaParticionada::kLinhas;
@@ -359,14 +407,15 @@ namespace {
             }
         }
 
-        /// Se um corpo em 'x', de raio 'raio', esta numa das bordas do corredor do aluno em 'aluno'.
+        /// Se um corpo em 'x', de raio 'raio', esta numa das bordas do corredor do aluno em 'aluno': na da dupla, o
+        /// corredor e em volta do outro, e a coluna da consulta, deste.
         static bool NaBorda(const float aluno, const float x, const float raio) {
             using namespace Aprendizados;
             return Select::NaColuna(aluno - Particao::kCorredor, x, raio) || Select::NaColuna(aluno + Particao::kCorredor, x, raio);
         }
 
         void Consultar(Campo& campo, const float x) {
-            mX = x;
+            mCorredor = DaDupla() && campo.Parceiro() ? campo.Parceiro()->Centro().x : x;
             mIdade = 0.0f;
             int linhas = 0;
             // O professor numa borda leva, se a coluna do meio ja nao o leu: a consulta alcanca mais, e nao
@@ -377,7 +426,7 @@ namespace {
                 const auto* colisor = corpo->GetComponent<CircleColliderComponent>();
                 const float raio = colisor ? colisor->GetRadius() : 0.0f;
                 const Vector2 centro = CentroDe(*corpo);
-                if (!Aprendizados::Select::NaColuna(x, centro.x, raio) && NaBorda(x, centro.x, raio)) respostas.push_back(centro);
+                if (!Aprendizados::Select::NaColuna(x, centro.x, raio) && NaBorda(mCorredor, centro.x, raio)) respostas.push_back(centro);
             }
             for (const Vector2& centro : respostas) campo.aluno.DispararExtra(centro, Vector2(0.0f, -1.0f));
             linhas += static_cast<int>(respostas.size());
@@ -386,7 +435,7 @@ namespace {
                 if (!p->Derrubavel()) continue;
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 const Vector2 onde = CentroDe(*p);
-                if (!NaBorda(x, onde.x, colisor ? colisor->GetRadius() : 0.0f)) continue;
+                if (!NaBorda(mCorredor, onde.x, colisor ? colisor->GetRadius() : 0.0f)) continue;
                 p->Kill();
                 campo.batalha.Faiscar(onde, Hud::Faisca::Derrubada);
                 campo.aluno.DispararExtra(onde, RumoAoProfessor(campo, onde));
@@ -402,7 +451,8 @@ namespace {
         bool mAberto = false;
         /// Quantas linhas ainda cabem neste corredor.
         int mCabem = 0;
-        float mX = 0.0f;
+        /// O meio do corredor (px).
+        float mCorredor = 0.0f;
         float mIdade = 1000.0f;
     };
 
@@ -413,7 +463,7 @@ namespace {
         PopGuloso(Campo& campo, const int linha)
             : ConexaoEmCampo(campo, Aprendizados::Conexao::PopGuloso, linha), mCarimbo(campo) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // Cada uma com um tracejado ate o que escolheu.
             for (const Escolha& e : mEscolhas) {
                 Tracejado(campo.Linhas(), e.de, e.ate, 7.0f, campo.Relogio() * 60.0f, 2.0f, ComAlfa(kDouradoDaConexao, 0.7f));
@@ -423,7 +473,7 @@ namespace {
     private:
         void Ler(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito == Campo::Feito::Devolveu) mDevolvidas.insert(a.duvida);
             }
             mEscolhas.clear();
@@ -438,7 +488,9 @@ namespace {
                 if (!tiro || tiro->GetState() != ActorState::Active || mDevolvidas.count(tiro->Id()) == 0) continue;
                 vivas.insert(tiro->Id());
                 auto* corpo = tiro->GetComponent<RigidBodyComponent>();
-                if (!corpo || campo.Presa(tiro->Id())) continue;
+                // A devolvida e de quem tem a pilha: na da dupla, os poderes do outro tambem a podem segurar.
+                const bool presa = campo.Presa(tiro->Id()) || (DaDupla() && campo.Parceiro() && campo.Parceiro()->Presa(tiro->Id()));
+                if (!corpo || presa) continue;
                 const Vector2 de = tiro->GetPosition();
                 const int alvo = Aprendizados::Guloso::Alvo(de, derrubaveis);
                 if (alvo < 0) {
@@ -480,7 +532,7 @@ namespace {
         LimpezaDeDados(Campo& campo, const int linha)
             : ConexaoEmCampo(campo, Aprendizados::Conexao::LimpezaDeDados, linha), mCarimbo(campo) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // O repetido riscado, ligado ao que ficou.
             DrawLinhasComponent& l = campo.Linhas();
             for (const Limpo& s : mLimpos) {
@@ -500,7 +552,7 @@ namespace {
                           mLimpos.end());
             bool acabou = false;
             const float t = campo.Relogio();
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito == Campo::Feito::Desviou && a.tiro) mDesviados[a.tiro] = Lembrado(*a.tiro, t);
                 if (a.feito == Campo::Feito::DesviosAcabaram) acabou = true;
             }
@@ -544,7 +596,7 @@ namespace {
         PassoAPasso(Campo& campo, const int linha)
             : ConexaoEmCampo(campo, Aprendizados::Conexao::PassoAPasso, linha), mCarimbo(campo) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             // A mira do depurador no tiro aberto.
             const BossProjectile* p = Aberto(campo);
             if (!p) return;
@@ -560,7 +612,7 @@ namespace {
     private:
         void Ler(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito == Campo::Feito::TiroSeguiu) {
                     // Seguiu: volta a ser o tiro que era.
                     if (BossProjectile* p = Aberto(campo)) p->DefinirDerrubavel(false);
@@ -595,14 +647,14 @@ namespace {
             : ConexaoEmCampo(campo, Aprendizados::Conexao::Restauracao, linha), mCarimbo(campo),
               mCota(1, C::Restauracao::kJanela) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             if (mFaltam > 0) Circulo(campo.Linhas(), mDe, 12.0f, kDouradoDaConexao, 16);
         }
 
     private:
         void Ler(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            for (const Campo::Aviso& a : campo.Avisos()) {
+            for (const Campo::Aviso& a : Avisos(campo)) {
                 if (a.feito != Campo::Feito::Restaurou || !mCota.Gastar(campo.Relogio())) continue;
                 mDe = a.onde;
                 mFaltam = C::Restauracao::kDuvidas;
@@ -634,7 +686,7 @@ namespace {
             : ConexaoEmCampo(campo, id, linha), mCarimbo(campo), mRegra(C::Da(id).regra), mGatilho(gatilho), mAlvo(alvo),
               mCota(mRegra.vezes, mRegra.janela), mVistas(Conta()) {}
 
-        void Desenhar(Campo& campo) override {
+        void Tracar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             // O recado: um anel dourado que sai do aluno; e, no acerto sem voo, o clarao no professor.
             if (mIdade < kVidaDoRecado) {
@@ -669,13 +721,17 @@ namespace {
         /// Se o gatilho agiu por conta dele desde a ultima leitura.
         bool Disparou(const Campo& campo) {
             if (mRegra.quando == C::Quando::Gastou) {
-                return std::any_of(campo.Avisos().begin(), campo.Avisos().end(),
+                // Na da dupla, so o gasto do outro: o Ponto Extra que este aluno gasta nao e a peca dela.
+                const std::vector<Campo::Aviso>& avisos = DaDupla() ? campo.AvisosDoParceiro() : campo.Avisos();
+                return std::any_of(avisos.begin(), avisos.end(),
                                    [](const Campo::Aviso& a) { return a.feito == Campo::Feito::Gastou; });
             }
             const int agora = Conta();
             const bool agiu = agora > mVistas;
             mVistas = agora;
-            return agiu && !campo.Puxado(mGatilho);
+            // Quem puxou o gatilho o marcou no campo de quem o tem.
+            const Campo& dele = DaDupla() && campo.Parceiro() ? *campo.Parceiro() : campo;
+            return agiu && !dele.Puxado(mGatilho);
         }
 
         void Ler(Campo& campo, const float deltaTime) override {
@@ -817,9 +873,8 @@ namespace {
         std::optional<Vector2> mAcertou;
         std::vector<Lembrado> mAbertos;
     };
-}
 
-    std::unique_ptr<Poder> CriarConexao(const Aprendizados::Conexao id, Campo& campo, const int linha, Poder& a, Poder& b) {
+    std::unique_ptr<ConexaoEmCampo> Montar(const Aprendizados::Conexao id, Campo& campo, const int linha, Poder& a, Poder& b) {
         using Aprendizados::Conexao;
         using Feito = Campo::Feito;
         using Pedido = Campo::Pedido;
@@ -855,5 +910,13 @@ namespace {
             default: break;   // as de regra ja sairam
         }
         return nullptr;
+    }
+}
+
+    std::unique_ptr<Poder> CriarConexao(const Aprendizados::Conexao id, Campo& campo, const int linha, Poder& a, Poder& b,
+                                        const bool daDupla) {
+        std::unique_ptr<ConexaoEmCampo> conexao = Montar(id, campo, linha, a, b);
+        if (conexao && daDupla) conexao->SerDaDupla();
+        return conexao;
     }
 }

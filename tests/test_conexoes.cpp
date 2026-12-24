@@ -201,6 +201,61 @@ TEST_CASE("Conexoes: as materias a frente sao as que ainda dao carta") {
     CHECK(Semestre::MateriasAFrente({}, 0).empty());
 }
 
+TEST_CASE("Conexoes: na dupla, valem com uma peca em cada caderno") {
+    const Aprendizados::Caderno vazio;
+    const Aprendizados::Caderno so301 = Com({Id::Redirecionado});
+    const Aprendizados::Caderno soGrade = Com({Id::Guardrails});
+    CHECK(C::EntreOsDois(vazio, vazio).empty());
+    CHECK(C::EntreOsDois(so301, so301).empty());
+    // Tanto faz quem tem qual.
+    CHECK(C::EntreOsDois(so301, soGrade) == std::vector<Conexao>{Conexao::Desvio});
+    CHECK(C::EntreOsDois(soGrade, so301) == std::vector<Conexao>{Conexao::Desvio});
+    // A que um dos dois ja tem inteira e dele, e nao vale de novo na dupla.
+    const Aprendizados::Caderno osDois = Com({Id::Redirecionado, Id::Guardrails});
+    CHECK(C::EntreOsDois(osDois, soGrade).empty());
+    CHECK(C::EntreOsDois(so301, osDois).empty());
+
+    // A carta que fecha com o parceiro, e a que nao.
+    CHECK(C::FechaComOParceiro(vazio, so301, Id::Guardrails) == std::vector<Conexao>{Conexao::Desvio});
+    CHECK(C::FechaComOParceiro(vazio, so301, Id::Retropropagacao).empty());
+    CHECK(C::FechaComOParceiro(vazio, vazio, Id::Guardrails).empty());
+    // Com o par no proprio caderno ela e so do aluno (Fecha); e a que o parceiro ja tem nao fecha nada com ele.
+    CHECK(C::FechaComOParceiro(so301, so301, Id::Guardrails).empty());
+    CHECK(C::FechaComOParceiro(vazio, osDois, Id::Guardrails).empty());
+}
+
+TEST_CASE("Conexoes: a carta que promete uma conexao com o parceiro a cumpre") {
+    // Em toda dupla de cartas: o que a tela diz antes da escolha e o que vale na luta depois dela.
+    for (const Aprendizados::Descricao& minha : Aprendizados::Catalogo()) {
+        for (const Aprendizados::Descricao& dele : Aprendizados::Catalogo()) {
+            CAPTURE(minha.chave);
+            CAPTURE(dele.chave);
+            CHECK(C::FechaComOParceiro({}, Com({dele.id}), minha.id) == C::EntreOsDois(Com({minha.id}), Com({dele.id})));
+        }
+    }
+}
+
+TEST_CASE("Conexoes: na dupla, a peca do Ponto Extra e a que age no lugar certo") {
+    for (const C::Descricao& d : C::Lista()) {
+        CAPTURE(d.nome);
+        // Toda conexao diz quem dispara e quem responde, a de codigo proprio tambem.
+        CHECK((d.regra.gatilho == d.a || d.regra.gatilho == d.b));
+        // So quem tem a classe Ponto Extra conta estrela: ela responde no aluno dessa peca.
+        if (d.regra.efeito == C::Efeito::Estrela) CHECK(Aprendizados::Da(d.Alvo()).tipo == Aprendizados::Tipo::PontoExtra);
+    }
+}
+
+TEST_CASE("Conexoes: na dupla, o sorteio puxa a carta que fecha com o parceiro") {
+    namespace P = Aprendizados::Pesos;
+    const Aprendizados::Caderno so301 = Com({Id::Redirecionado});
+    CHECK(Aprendizados::PesoDaCarta({}, Id::Guardrails, {}, &so301) == P::kBase + P::kFecha);
+    CHECK(Aprendizados::PesoDaCarta({}, Id::Retropropagacao, {}, &so301) == P::kBase);
+    CHECK(Aprendizados::PesoDaCarta({}, Id::Guardrails, {}) == P::kBase);
+    // Uma vez so, mesmo com uma conexao de cada jeito: o neuronio fecha com a maquina de Turing e com a regressao.
+    const Aprendizados::Caderno regressao = Com({Id::Regressao});
+    CHECK(Aprendizados::PesoDaCarta(Com({Id::Turing}), Id::Neuronio, {}, &regressao) == P::kBase + P::kFecha);
+}
+
 TEST_CASE("Conexoes: a cota limita as vezes por janela") {
     C::Cota cota(3, 5.0f);
     CHECK(cota.Restam(0.0f) == 3);

@@ -20,22 +20,25 @@ namespace Aprendizados {
     ///
     /// As primeiras Pesos::kPorPeso saem por peso (PesoDaCarta): o que o aluno ja tem puxa o sorteio, e
     /// nao o decide. A ultima e a vaga livre: qualquer das que sobraram, com a mesma chance. 'aFrente':
-    /// as materias que ainda vao dar carta neste semestre (Semestre::MateriasAFrente).
+    /// as materias que ainda vao dar carta neste semestre (Semestre::MateriasAFrente). 'parceiro': na dupla,
+    /// o caderno do outro aluno, com que as cartas tambem se conectam (Conexoes::FechaComOParceiro).
     constexpr int kCartas = 3;
     std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, std::uint32_t semente,
-                           const std::vector<std::string>& aFrente = {}, int quantas = kCartas);
+                           const std::vector<std::string>& aFrente = {}, int quantas = kCartas,
+                           const Caderno* parceiro = nullptr);
 
     /// Os pesos do sorteio (requisitos-semestre.md, S13).
     namespace Pesos {
         constexpr int kPorPeso = 2;   ///< quantas cartas saem por peso
         constexpr int kBase = 2;      ///< toda carta
         constexpr int kDaClasse = 1;  ///< a mais: o aluno ja tem um poder da classe dela
-        constexpr int kFecha = 6;     ///< a mais: ela fecha uma conexao agora
+        constexpr int kFecha = 6;     ///< a mais: ela fecha uma conexao agora, sozinha ou com o parceiro
         constexpr int kPrepara = 2;   ///< a mais: o par dela, numa conexao, e de uma materia a frente
     }
     /// A carta que entra no lugar de uma das 'naMesa', quando o aluno troca (S4): outra da mesma materia, que
     /// ele nao tem e que nao esta na mesa, por peso. Nada se nao sobrou nenhuma.
     std::optional<Id> CartaDaTroca(const Caderno& caderno, const std::string& materia, std::uint32_t semente,
-                                   const std::vector<Id>& naMesa, const std::vector<std::string>& aFrente = {});
-    int PesoDaCarta(const Caderno& caderno, Id id, const std::vector<std::string>& aFrente);
+                                   const std::vector<Id>& naMesa, const std::vector<std::string>& aFrente = {},
+                                   const Caderno* parceiro = nullptr);
+    int PesoDaCarta(const Caderno& caderno, Id id, const std::vector<std::string>& aFrente, const Caderno* parceiro = nullptr);
 }

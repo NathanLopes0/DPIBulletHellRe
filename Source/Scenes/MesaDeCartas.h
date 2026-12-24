@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -18,6 +19,7 @@
 #include "../Components/DrawComponents/DrawFolhaComponent.h"
 #include "../Curso/Aprendizados/Caderno.h"
 #include "../Curso/Aprendizados/Catalogo.h"
+#include "../Curso/Aprendizados/Conexoes.h"
 #include "../Curso/Aprendizados/Previas/Previa.h"
 #include "../Entrada/Borda.h"
 #include "../Interface/Destaque.h"
@@ -76,6 +78,12 @@ public:
     /// Escolheu, e o anuncio acabou; ou nao tinha o que escolher.
     [[nodiscard]] bool Terminou() const;
 
+    /// A carta que o aluno esta olhando, antes de escolher; nada depois, ou sem carta nenhuma.
+    [[nodiscard]] std::optional<Aprendizados::Id> NoCursor() const;
+    /// Em dupla, a cada quadro: o parceiro esta olhando 'carta' (o NoCursor da mesa dele). Se ela se conecta com
+    /// o caderno deste aluno, a linha das conexoes dele o diz; e o que o parceiro ja escolheu entra na mesa.
+    void VerOParceiro(std::optional<Aprendizados::Id> carta);
+
     /// Quanto a carta escolhida fica em destaque, contando o voo dela (s); a que fecha um combo ou uma
     /// conexao fica mais.
     static constexpr float kAnuncio = 1.4f;
@@ -105,6 +113,8 @@ private:
         DrawCartaoComponent* fita = nullptr;
         /// Embaixo da carta encolhida, o nome do tamanho de se ler; nulo sozinho.
         DrawTextComponent* nome = nullptr;
+        /// O que ela fecha com o parceiro, como a etiqueta diz.
+        std::vector<Aprendizados::Conexao> comOParceiro;
         float foco = 0.0f;
         /// Quando ela chegou a mesa (s): zero para as da abertura, e a hora da troca para a que entrou nela.
         float chegou = 0.0f;
@@ -131,6 +141,10 @@ private:
 
     /// O caderno do aluno, com o que ele ja escolheu.
     [[nodiscard]] const Aprendizados::Caderno* Caderno() const;
+    /// O outro aluno da dupla, o caderno dele (nulo sozinho), e o que a 'carta' fecha com ele.
+    [[nodiscard]] std::size_t Parceiro() const { return 1 - mQuem; }
+    [[nodiscard]] const Aprendizados::Caderno* DoParceiro() const;
+    [[nodiscard]] std::vector<Aprendizados::Conexao> ComOParceiro(Aprendizados::Id carta) const;
 
     DrawTextComponent* Texto(const std::string& conteudo, const Vector2& onde, int tamanho, int largura,
                              const Vector3& cor, int linhas = 1, int ordem = kOrdemDoTexto);
@@ -164,6 +178,10 @@ private:
     /// A carta pousou no caderno: a linha dele mostra o que entrou.
     void Pousar();
     void Aprender();
+    /// Os atores da carta 'indice' saem de cena.
+    void Desmontar(std::size_t indice);
+    /// A carta 'indice' de novo no lugar dela, com o que ela diz agora.
+    void Remontar(std::size_t indice);
     /// A carta do cursor sai da mesa, e outra da materia chega no lugar dela, de costas, como na abertura.
     void Trocar();
     /// A carta que entrou na troca ainda esta de costas: o aluno nao a viu, e confirmar nao vale.
@@ -194,6 +212,9 @@ private:
     /// O que o aluno ja sabe: e onde a carta escolhida pousa.
     DrawTextComponent* mCaderno = nullptr;
     DrawTextComponent* mConexoes = nullptr;
+    /// O que a linha das conexoes diz agora, e quantos poderes do parceiro a mesa ja contou.
+    std::string mConexoesEscritas;
+    std::size_t mDoParceiroVistos = 0;
     DrawTextComponent* mEstado = nullptr;
     /// Escurece a mesa, atras das cartas, quando a escolhida fecha um combo ou uma conexao.
     DrawCaixaComponent* mVeuDaTela = nullptr;

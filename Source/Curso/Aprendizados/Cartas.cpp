@@ -24,17 +24,19 @@ namespace {
     }
 }
 
-    int PesoDaCarta(const Caderno& caderno, const Id id, const std::vector<std::string>& aFrente) {
+    int PesoDaCarta(const Caderno& caderno, const Id id, const std::vector<std::string>& aFrente,
+                    const Caderno* parceiro) {
         int peso = Pesos::kBase;
         if (Combos::DaClasse(caderno, Da(id).tipo) > 0) peso += Pesos::kDaClasse;
-        if (!Conexoes::Fecha(caderno, id).empty()) peso += Pesos::kFecha;
+        const bool comOParceiro = parceiro && !Conexoes::FechaComOParceiro(caderno, *parceiro, id).empty();
+        if (comOParceiro || !Conexoes::Fecha(caderno, id).empty()) peso += Pesos::kFecha;
         // O par dela ainda pode sair: e de uma materia que vai dar carta, e o aluno nao o tem.
         if (!Conexoes::Prepara(caderno, id, aFrente).empty()) peso += Pesos::kPrepara;
         return peso;
     }
 
     std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, const std::uint32_t semente,
-                           const std::vector<std::string>& aFrente, const int quantas) {
+                           const std::vector<std::string>& aFrente, const int quantas, const Caderno* parceiro) {
         std::vector<Id> faltam;
         for (const Id id : DaMateria(materia)) {
             if (!caderno.Tem(id)) faltam.push_back(id);
@@ -49,7 +51,7 @@ namespace {
         while (static_cast<int>(cartas.size()) < quantas) {
             const bool livre = static_cast<int>(cartas.size()) >= Pesos::kPorPeso;
             std::vector<int> pesos;
-            for (const Id id : resto) pesos.push_back(livre ? 1 : PesoDaCarta(caderno, id, aFrente));
+            for (const Id id : resto) pesos.push_back(livre ? 1 : PesoDaCarta(caderno, id, aFrente, parceiro));
             const std::size_t k = Sortear(sorteio, pesos);
             cartas.push_back(resto[k]);
             resto.erase(resto.begin() + static_cast<std::ptrdiff_t>(k));
@@ -64,13 +66,14 @@ namespace {
     }
 
     std::optional<Id> CartaDaTroca(const Caderno& caderno, const std::string& materia, const std::uint32_t semente,
-                                   const std::vector<Id>& naMesa, const std::vector<std::string>& aFrente) {
+                                   const std::vector<Id>& naMesa, const std::vector<std::string>& aFrente,
+                                   const Caderno* parceiro) {
         std::vector<Id> faltam;
         std::vector<int> pesos;
         for (const Id id : DaMateria(materia)) {
             if (caderno.Tem(id) || std::find(naMesa.begin(), naMesa.end(), id) != naMesa.end()) continue;
             faltam.push_back(id);
-            pesos.push_back(PesoDaCarta(caderno, id, aFrente));
+            pesos.push_back(PesoDaCarta(caderno, id, aFrente, parceiro));
         }
         if (faltam.empty()) return std::nullopt;
         Variacao::Sorteio sorteio(semente);

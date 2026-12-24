@@ -523,8 +523,9 @@ testados):
 ### S11. A dupla — *feito no passo 15*
 
 Dois alunos jogam o semestre inteiro, cada um com os seus poderes. **As provas,
-as notas e o CR são da dupla; o caderno, as conexões e os combos, de cada um**
-(`Semestre::Andamento`, com um caderno e uma escolha por aluno).
+as notas e o CR são da dupla; o caderno e os combos, de cada um**
+(`Semestre::Andamento`, com um caderno e uma escolha por aluno). As conexões valem no
+caderno de cada um e também entre os dois (S13, "Entre os dois alunos").
 
 - **Quem entra**: a faixa MODO SEMESTRE aparece também para a dupla quando um dos
   dois já passou numa secreta (`Semestre::Liberado`): quem já abriu o modo o
@@ -773,6 +774,26 @@ jogava quase não encontrava conexão nenhuma.
   por qual ir. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
   conexões ativas ficam numa linha própria na tela do semestre e no alto da
   escolha, com as duas peças, para consulta.
+- **Entre os dois alunos** (24/12/2026, pedido do Nathan: que a escolha vire conversa, sem
+  complicar o jogo). Uma regra só: **as mesmas conexões valem com uma peça em cada
+  caderno**, e quando a carta de um age, a do outro responde. Não há carta, lista nem tela
+  nova, e sozinho nada muda.
+  - `Conexoes::EntreOsDois` diz quais valem. A que um dos dois já tem inteira é só dele, e
+    não vale de novo na dupla.
+  - *Na luta*, ela vale no aluno da peça que responde (`Descricao::Alvo`; nas de código
+    próprio, o `gatilho` da `Regra` serve só para isso). `AprendizadosEmCampo::Ligar` junta
+    os dois campos, e cada um recebe uma cópia dos avisos do outro
+    (`Campo::AvisosDoParceiro`). O anúncio diz `conexão com J1: nome`, e um tracejado
+    dourado liga os dois alunos no anúncio e a cada vez que ela age. Na `MEDIDA`, o nome
+    leva `(dupla)`.
+  - *Na escolha*, a carta tem a etiqueta `CONEXÃO COM J2: nome`, na cor do parceiro, e a
+    linha de baixo diz com que carta dele e o que muda. **O parceiro também vê**: enquanto
+    um está com o cursor nela, a linha das conexões do outro diz
+    `J1 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).`.
+  - *No sorteio*, fechar com o parceiro pesa o mesmo que fechar sozinho, uma vez só. O
+    caderno do piloto (`Semestre::CadernoDoPiloto`) não conta esse peso: as duplas da linha
+    de base seguem com as mesmas cartas, mas agora com as conexões entre elas.
+  - A força dela na nota ainda não foi medida.
 - **Conferido** na primeira entrega: a suíte (`test_conexoes.cpp` e a linha das
   conexões em `test_aprendizados.cpp`, vistos falhando antes), a fumaça
   tradicional `b0_N_1`, idêntica, e fotos da luta e da escolha. As outras dez

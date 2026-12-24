@@ -12,40 +12,52 @@ namespace Aprendizados {
         static const std::vector<Descricao> lista = {
             {Conexao::Desvio, Id::Redirecionado, Id::Guardrails, "desvio 301",
              "Cada tiro que os guardrails barram volta como Dúvida contra o professor.",
-             "Até 3 a cada 5 s: uma por tiro barrado."},
+             "Até 3 a cada 5 s: uma por tiro barrado.",
+             {Quando::Propria, Id::Guardrails}},
             {Conexao::DadosDeTreino, Id::Rejeita, Id::Retropropagacao, "dados de treino",
              "Cada tiro que o autômato rejeita reforça a próxima retropropagação.",
-             "Uma Dúvida a mais por tiro rejeitado, até 3 a mais; gastas na próxima volta."},
+             "Uma Dúvida a mais por tiro rejeitado, até 3 a mais; gastas na próxima volta.",
+             {Quando::Propria, Id::Rejeita}},
             {Conexao::Await, Id::Hlt, Id::Promise, "await",
              "As Dúvidas atiradas com o clock parado esperam, e saem juntas quando ele volta.",
-             "Até 6, duas vezes mais rápidas, todas no professor."},
+             "Até 6, duas vezes mais rápidas, todas no professor.",
+             {Quando::Propria, Id::Hlt}},
             {Conexao::TesteDeTuring, Id::Turing, Id::Neuronio, "teste de Turing",
              "Cada disparo do neurônio adianta a cabeça da máquina de Turing.",
-             "Quatro casas lidas na hora; um disparo a cada 2 s."},
+             "Quatro casas lidas na hora; um disparo a cada 2 s.",
+             {Quando::Propria, Id::Neuronio}},
             {Conexao::TabelaParticionada, Id::Select, Id::Particao, "tabela particionada",
              "Com o corredor da partição aberto, a consulta lê também as duas bordas dele.",
-             "Até 8 derrubáveis por corredor; cada um volta como Dúvida no professor."},
+             "Até 8 derrubáveis por corredor; cada um volta como Dúvida no professor.",
+             {Quando::Propria, Id::Particao}},
             {Conexao::VetorOrdenado, Id::OrderBy, Id::Predicao, "vetor ordenado",
              "Depois de um ORDER BY, as próximas cinco Dúvidas miram onde o professor vai estar.",
-             "Com tudo em ordem, a predição acerta. Uma vez a cada 2 s."},
+             "Com tudo em ordem, a predição acerta. Uma vez a cada 2 s.",
+             {Quando::Propria, Id::OrderBy}},
             {Conexao::PopGuloso, Id::Pilha, Id::Guloso, "pop guloso",
              "O que a pilha devolve vai primeiro no derrubável mais perto.",
-             "Sem nenhum à vista, no professor."},
+             "Sem nenhum à vista, no professor.",
+             {Quando::Propria, Id::Pilha}},
             {Conexao::Thrashing, Id::Malloc, Id::Swap, "thrashing",
              "Quando a memória do professor começa a vazar, o swap descarrega na hora, em leque.",
-             "Tudo o que está no disco; uma vez a cada 3 s."},
+             "Tudo o que está no disco; uma vez a cada 3 s.",
+             {Quando::Propria, Id::Malloc}},
             {Conexao::LimpezaDeDados, Id::Distinct, Id::Outlier, "limpeza de dados",
              "No fim do outlier, os tiros desviados que ficaram juntos são repetidos, e somem.",
-             "A menos de 40 px um do outro; até 8."},
+             "A menos de 40 px um do outro; até 8.",
+             {Quando::Propria, Id::Distinct}},
             {Conexao::PassoAPasso, Id::Divisao, Id::Breakpoint, "passo a passo",
              "O tiro parado no breakpoint pode ser derrubado, e a Dúvida que o derruba se divide.",
-             "Só enquanto ele está parado."},
+             "Só enquanto ele está parado.",
+             {Quando::Propria, Id::Divisao}},
             {Conexao::Restauracao, Id::Retropropagacao, Id::Snapshot, "restauração",
              "O acerto que o snapshot desfaz também volta para o professor.",
-             "Três Dúvidas, de onde ele pegou; uma vez a cada 8 s."},
+             "Três Dúvidas, de onde ele pegou; uma vez a cada 8 s.",
+             {Quando::Propria, Id::Snapshot}},
             {Conexao::AddEventListener, Id::Bolha, Id::Observer, "addEventListener",
              "A bolha que chega ao professor notifica os olhos do observer, e eles atiram.",
-             "Uma bolha a cada 1 s."},
+             "Uma bolha a cada 1 s.",
+             {Quando::Propria, Id::Bolha}},
             // As que sao so dados: quando o gatilho age, a outra peca responde.
             {Conexao::PressaoDeMemoria, Id::ColetorDeLixo, Id::Malloc, "pressão de memória",
              "Cada vazamento do malloc adianta a próxima passada do coletor de lixo.",
@@ -250,6 +262,30 @@ namespace Aprendizados {
             if (std::find(aFrente.begin(), aFrente.end(), Aprendizados::Da(par).materia) != aFrente.end()) prepara.push_back(d.id);
         }
         return prepara;
+    }
+
+    std::vector<Conexao> Conexoes::EntreOsDois(const Caderno& um, const Caderno& outro) {
+        std::vector<Conexao> juntos;
+        for (const Descricao& d : Lista()) {
+            // Uma peca em cada caderno, e nenhum dos dois com as duas.
+            const bool umTemSoA = um.Tem(d.a) && !um.Tem(d.b);
+            const bool umTemSoB = um.Tem(d.b) && !um.Tem(d.a);
+            const bool outroTemSoA = outro.Tem(d.a) && !outro.Tem(d.b);
+            const bool outroTemSoB = outro.Tem(d.b) && !outro.Tem(d.a);
+            if ((umTemSoA && outroTemSoB) || (umTemSoB && outroTemSoA)) juntos.push_back(d.id);
+        }
+        return juntos;
+    }
+
+    std::vector<Conexao> Conexoes::FechaComOParceiro(const Caderno& caderno, const Caderno& parceiro, const Id carta) {
+        std::vector<Conexao> fecha;
+        if (caderno.Tem(carta) || parceiro.Tem(carta)) return fecha;
+        for (const Descricao& d : Lista()) {
+            if (d.a != carta && d.b != carta) continue;
+            const Id par = d.a == carta ? d.b : d.a;
+            if (parceiro.Tem(par) && !caderno.Tem(par)) fecha.push_back(d.id);
+        }
+        return fecha;
     }
 
     bool Conexoes::Peca(const Id id) {

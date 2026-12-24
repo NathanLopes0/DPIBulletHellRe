@@ -223,6 +223,10 @@ void Battle::Load() {
             mAprendizados[quem] = aprendizados.get();
             mOuvintes.push_back(std::move(aprendizados));
         }
+        // As conexoes com uma peca em cada caderno.
+        if (mAprendizados.size() == 2 && mAprendizados[0] && mAprendizados[1]) {
+            AprendizadosEmCampo::Ligar(*mAprendizados[0], *mAprendizados[1]);
+        }
     }
     // O agravante da etapa (S7, AgravanteEmCampo.h): so no semestre, na etapa com agravante e na materia
     // que ja tem o dela - fora disso, nada disto nasce (P1).

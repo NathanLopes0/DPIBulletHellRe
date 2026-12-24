@@ -168,9 +168,20 @@ namespace PoderesDoAluno {
         };
         void Avisar(const Feito feito, const Vector2 onde, BossProjectile* tiro = nullptr, const std::uint64_t duvida = 0) {
             mAvisos.push_back({feito, onde, tiro, duvida});
+            if (mParceiro) mParceiro->mAvisosDoParceiro.push_back(mAvisos.back());
         }
         [[nodiscard]] const std::vector<Aviso>& Avisos() const { return mAvisos; }
-        void EsquecerAvisos() { mAvisos.clear(); }
+        void EsquecerAvisos() {
+            mAvisos.clear();
+            mAvisosDoParceiro.clear();
+        }
+
+        /// O campo do outro aluno, quando os dois tem conexoes juntos (Conexoes::EntreOsDois); nulo sem nenhuma.
+        /// Cada um recebe uma copia dos avisos do outro, e a esquece depois de a ler: os dois campos andam um
+        /// depois do outro, e ler os do outro direto perderia os que ele ja esqueceu.
+        void Ligar(Campo& parceiro) { mParceiro = &parceiro; }
+        [[nodiscard]] const Campo* Parceiro() const { return mParceiro; }
+        [[nodiscard]] const std::vector<Aviso>& AvisosDoParceiro() const { return mAvisosDoParceiro; }
 
         /// O contrario do aviso: o que uma conexao pede a um poder. O poder atende no quadro seguinte
         /// (Atender devolve quanto foi pedido, e zera), sem saber de quem veio, e o que ele faz por um
@@ -205,6 +216,8 @@ namespace PoderesDoAluno {
         bool mTelaToda = false;
         std::array<int, static_cast<std::size_t>(Pedido::Quantos)> mPedidos{};
         std::vector<Aviso> mAvisos;
+        std::vector<Aviso> mAvisosDoParceiro;
+        Campo* mParceiro = nullptr;
         DrawLinhasComponent* mLinhas = nullptr;
         std::unordered_set<std::uint64_t> mPresas;
         /// As linhas dos nomes das conexoes, uma por nome que ainda se le.
@@ -404,8 +417,10 @@ namespace PoderesDoAluno {
     /// A conexao 'id' (Aprendizados::Conexoes), valendo na luta: um Poder sem barra na grade, que le
     /// os avisos do Campo e age sobre o que as duas pecas fizeram. 'linha': em que altura o nome dela
     /// aparece no comeco da luta, para duas nao se cobrirem. 'a' e 'b': as duas pecas, na ordem da
-    /// Conexoes::Descricao; vivem tanto quanto ela. Nos Conexoes.cpp.
-    std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo, int linha, Poder& a, Poder& b);
+    /// Conexoes::Descricao; vivem tanto quanto ela. 'daDupla': uma peca e de cada aluno (Conexoes::EntreOsDois), e
+    /// 'campo' e o de quem responde, ja ligado ao do outro (Campo::Ligar). Nos Conexoes.cpp.
+    std::unique_ptr<Poder> CriarConexao(Aprendizados::Conexao id, Campo& campo, int linha, Poder& a, Poder& b,
+                                        bool daDupla = false);
 
     /// O centro de um aluno: o do colisor.
     Vector2 CentroDoAluno(const Player& aluno);
