@@ -78,6 +78,7 @@ namespace Simulacao {
 
     std::string Configuracao::CadernoDe(const std::size_t quem) const { return ParteDe(aprendizados, quem); }
     std::string Configuracao::MelhoriasDe(const std::size_t quem) const { return ParteDe(melhorias, quem); }
+    std::string Configuracao::CosmeticosDe(const std::size_t quem) const { return ParteDe(cosmeticos, quem); }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
         std::vector<int> quadros;
@@ -362,6 +363,7 @@ namespace Simulacao {
             else if (a == "--semestre") { c.semestre = true; }
             else if (a == "--aprendizados") { valor(c.aprendizados); }
             else if (a == "--melhorias") { valor(c.melhorias); }
+            else if (a == "--cosmeticos") { valor(c.cosmeticos); }
             else if (a == "--horas") {
                 long n = 0;
                 if (!valor(v)) continue;

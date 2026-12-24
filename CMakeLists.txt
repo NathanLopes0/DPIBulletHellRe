@@ -168,6 +168,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDosCosmeticos.cpp
+        Source/Interface/QuadroDosCosmeticos.h
+        Source/Interface/Enfeites.cpp
+        Source/Interface/Enfeites.h
         Source/Interface/QuadroDasMelhorias.cpp
         Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
@@ -356,6 +360,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Aluno/Ficha.h
         Source/Aluno/RecordeDoSemestre.cpp
         Source/Aluno/RecordeDoSemestre.h
+        Source/Aluno/Cosmeticos.cpp
+        Source/Aluno/Cosmeticos.h
         Source/Aluno/HorasDoSemestre.cpp
         Source/Aluno/HorasDoSemestre.h
         Source/Aluno/FichaArquivo.cpp
@@ -385,6 +391,18 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/EscolhaDoAprendizado.h
         Source/Scenes/MesaDeCartas.cpp
         Source/Scenes/MesaDeCartas.h
+        Source/Aluno/CosmeticosArquivo.cpp
+        Source/Aluno/CosmeticosArquivo.h
+        Source/Scenes/AbasDasHoras.cpp
+        Source/Scenes/AbasDasHoras.h
+        Source/Scenes/EnfeitesDoAluno.cpp
+        Source/Scenes/EnfeitesDoAluno.h
+        Source/Scenes/TelaDosCosmeticos.cpp
+        Source/Scenes/TelaDosCosmeticos.h
+        Source/Scenes/ListaDeCosmeticos.cpp
+        Source/Scenes/ListaDeCosmeticos.h
+        Source/Components/DrawComponents/DrawFigurinhasComponent.cpp
+        Source/Components/DrawComponents/DrawFigurinhasComponent.h
         Source/Scenes/TelaDasMelhorias.cpp
         Source/Scenes/TelaDasMelhorias.h
         Source/Scenes/ListaDeMelhorias.cpp
@@ -445,6 +463,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/Agravantes/PopUp.cpp
         Source/Scenes/Battle/Agravantes/Barramento.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
+        Source/Scenes/Battle/CosmeticosEmCampo.cpp
+        Source/Scenes/Battle/CosmeticosEmCampo.h
         Source/Scenes/Battle/MelhoriasEmCampo.cpp
         Source/Scenes/Battle/MelhoriasEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
@@ -997,6 +1017,7 @@ add_executable(dpi_tests
         tests/test_matricula.cpp
         tests/test_ficha.cpp
         tests/test_recorde_do_semestre.cpp
+        tests/test_cosmeticos.cpp
         tests/test_horas_do_semestre.cpp
         tests/test_materias.cpp
         tests/test_orientacao.cpp
@@ -1090,6 +1111,10 @@ add_executable(dpi_tests
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDosCosmeticos.cpp
+        Source/Interface/QuadroDosCosmeticos.h
+        Source/Interface/Enfeites.cpp
+        Source/Interface/Enfeites.h
         Source/Interface/QuadroDasMelhorias.cpp
         Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
@@ -1224,6 +1249,8 @@ add_executable(dpi_tests
         Source/Aluno/Ficha.h
         Source/Aluno/RecordeDoSemestre.cpp
         Source/Aluno/RecordeDoSemestre.h
+        Source/Aluno/Cosmeticos.cpp
+        Source/Aluno/Cosmeticos.h
         Source/Aluno/HorasDoSemestre.cpp
         Source/Aluno/HorasDoSemestre.h
         Source/Aluno/Progresso.h

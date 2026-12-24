@@ -1,0 +1,226 @@
+//
+// Os cosmeticos: o catalogo, a compra, o armario, a loja e o movimento dos enfeites.
+//
+
+#include "doctest.h"
+
+#include <algorithm>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Interface/Enfeites.h"
+#include "../Source/Interface/QuadroDosCosmeticos.h"
+
+using Cosmeticos::Armario;
+using Cosmeticos::Catalogo;
+using Cosmeticos::Lugar;
+using QuadroDosCosmeticos::Cursor;
+using QuadroDosCosmeticos::Estado;
+
+namespace {
+    Catalogo Loja() {
+        return Cosmeticos::LerCatalogo(R"({ "cosmeticos": [
+            { "chave": "pato", "lugar": "cabeca", "preco": 3, "pe": 10, "nome": "Pato", "piada": "Quack." },
+            { "chave": "cone", "lugar": "cabeca", "preco": 5, "pe": 12, "nome": "Cone", "piada": "Obras." },
+            { "chave": "gato", "lugar": "mascote", "preco": 4, "nome": "Gato", "piada": "Miau." },
+            { "chave": "coach", "lugar": "fala", "preco": 8, "quando": "tempo", "nome": "Coach", "piada": "Vai!",
+              "frases": ["um", "dois"] }
+        ] })");
+    }
+
+    std::vector<std::string> Problemas(const std::string& item) {
+        const Catalogo c = Cosmeticos::LerCatalogo("{ \"cosmeticos\": [" + item + "] }");
+        CHECK(c.itens.empty());
+        return c.problemas;
+    }
+}
+
+TEST_CASE("Cosmeticos: o catalogo le cada lugar, e o item com problema fica de fora com o motivo") {
+    const Catalogo loja = Loja();
+    CHECK(loja.problemas.empty());
+    REQUIRE(loja.itens.size() == 4);
+    CHECK(loja.Do(Lugar::Cabeca).size() == 2);
+    CHECK(loja.Do(Lugar::Rastro).empty());
+    REQUIRE(loja.Por("coach"));
+    CHECK(loja.Por("coach")->frases.size() == 2);
+    CHECK_FALSE(loja.Por("coach")->aoSerAcertado);
+    CHECK(loja.Por("chapeu") == nullptr);
+
+    CHECK(Problemas(R"({ "chave": "../x", "lugar": "cabeca", "preco": 3, "pe": 1, "nome": "a", "piada": "b" })").size() == 1);
+    CHECK(Problemas(R"({ "chave": "x", "lugar": "joelho", "preco": 3, "nome": "a", "piada": "b" })").size() == 1);
+    CHECK(Problemas(R"({ "chave": "x", "lugar": "mascote", "preco": 0, "nome": "a", "piada": "b" })").size() == 1);
+    CHECK(Problemas(R"({ "chave": "x", "lugar": "mascote", "preco": 3, "nome": "a" })").size() == 1);
+    CHECK(Problemas(R"({ "chave": "x", "lugar": "cabeca", "preco": 3, "nome": "a", "piada": "b" })").size() == 1);
+    // Um rastro sem passo nem tempo nunca soltaria nada.
+    CHECK(Problemas(R"({ "chave": "x", "lugar": "rastro", "preco": 3, "nome": "a", "piada": "b" })").size() == 1);
+    CHECK(Problemas(R"({ "chave": "x", "lugar": "fala", "quando": "tempo", "preco": 3, "nome": "a", "piada": "b" })").size() == 1);
+    CHECK(Problemas("7").size() == 1);
+    CHECK(Cosmeticos::LerCatalogo("{").problemas.size() == 1);
+    CHECK(Cosmeticos::LerCatalogo("{}").problemas.size() == 1);
+
+    const Catalogo repetido = Cosmeticos::LerCatalogo(R"({ "cosmeticos": [
+        { "chave": "a", "lugar": "mascote", "preco": 3, "nome": "a", "piada": "b" },
+        { "chave": "a", "lugar": "mascote", "preco": 9, "nome": "a", "piada": "b" } ] })");
+    CHECK(repetido.problemas.size() == 1);
+    REQUIRE(repetido.itens.size() == 1);
+    CHECK(repetido.itens[0].preco == 3);
+}
+
+TEST_CASE("Cosmeticos: comprar cobra uma vez so e ja poe; sem horas nada muda") {
+    const Catalogo loja = Loja();
+    Armario armario;
+    int horas = 7;
+    CHECK(Cosmeticos::Comprar(*loja.Por("coach"), horas, armario) == 0);
+    CHECK(horas == 7);
+    CHECK(armario.Vazio());
+
+    CHECK(Cosmeticos::Comprar(*loja.Por("pato"), horas, armario) == 3);
+    CHECK(horas == 4);
+    CHECK(armario.Usando(Lugar::Cabeca) == "pato");
+    CHECK(Cosmeticos::Comprar(*loja.Por("pato"), horas, armario) == 0);
+    CHECK(horas == 4);
+
+    // O preco exato paga.
+    CHECK(Cosmeticos::Comprar(*loja.Por("gato"), horas, armario) == 4);
+    CHECK(horas == 0);
+}
+
+TEST_CASE("Cosmeticos: um por lugar, e o que ele nao tem nao se poe") {
+    const Catalogo loja = Loja();
+    Armario armario;
+    CHECK_FALSE(Cosmeticos::Alternar(*loja.Por("pato"), armario));
+    armario.Usar(Lugar::Cabeca, "pato");
+    CHECK(armario.Usando(Lugar::Cabeca).empty());
+
+    armario.Ganhar("pato");
+    armario.Ganhar("cone");
+    CHECK(Cosmeticos::Alternar(*loja.Por("pato"), armario));
+    CHECK(Cosmeticos::Alternar(*loja.Por("cone"), armario));
+    CHECK(armario.Usando(Lugar::Cabeca) == "cone");
+    CHECK(armario.Tem("pato"));
+    CHECK(Cosmeticos::Alternar(*loja.Por("cone"), armario));
+    CHECK(armario.Usando(Lugar::Cabeca).empty());
+
+    // O que saiu do catalogo, ou esta no lugar errado, nao aparece.
+    armario.Ganhar("sumiu");
+    armario.Usar(Lugar::Mascote, "sumiu");
+    armario.Usar(Lugar::Fala, "pato");
+    CHECK(Cosmeticos::Usando(loja, armario).empty());
+}
+
+TEST_CASE("Cosmeticos: as chaves da linha de comando") {
+    const Catalogo loja = Loja();
+    std::vector<std::string> desconhecidos;
+    const Armario a = Cosmeticos::LerChaves(loja, "pato,,gato,nada", &desconhecidos);
+    CHECK(a.Usando(Lugar::Cabeca) == "pato");
+    CHECK(a.Usando(Lugar::Mascote) == "gato");
+    CHECK(desconhecidos == std::vector<std::string>{"nada"});
+    const Armario todos = Cosmeticos::LerChaves(loja, "todos");
+    CHECK(todos.Tudo().size() == loja.itens.size());
+    CHECK(Cosmeticos::Usando(loja, todos).empty());
+    CHECK(Cosmeticos::LerChaves(loja, "").Vazio());
+}
+
+TEST_CASE("Cosmeticos: a loja diz o estado de cada um, e o cursor da a volta") {
+    const Catalogo loja = Loja();
+    const Armario a = Cosmeticos::LerChaves(loja, "todos");
+    Armario usando = a;
+    usando.Usar(Lugar::Cabeca, "pato");
+    const auto& pato = *loja.Por("pato");
+    CHECK(QuadroDosCosmeticos::EstadoDe(pato, 0, usando) == Estado::EmUso);
+    CHECK(QuadroDosCosmeticos::EstadoDe(pato, 0, a) == Estado::Guardado);
+    CHECK(QuadroDosCosmeticos::EstadoDe(pato, 3, {}) == Estado::Compravel);
+    CHECK(QuadroDosCosmeticos::EstadoDe(pato, 2, {}) == Estado::FaltamHoras);
+    CHECK(QuadroDosCosmeticos::NaCelula(pato, Estado::Compravel) == "3 h");
+    CHECK(QuadroDosCosmeticos::Recado(pato, Estado::FaltamHoras, 2) == "Falta 1 h. Provar é de graça.");
+    CHECK(QuadroDosCosmeticos::Recado(pato, Estado::FaltamHoras, 1) == "Faltam 2 h. Provar é de graça.");
+
+    Cursor c = QuadroDosCosmeticos::Mover(loja, {}, 0, -1);
+    CHECK(c.linha == 1);
+    // A coluna ao lado e mais curta: para na ultima linha dela.
+    c = QuadroDosCosmeticos::Mover(loja, c, 1, 0);
+    CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == loja.Por("gato"));
+    c = QuadroDosCosmeticos::Mover(loja, {}, -1, 0);
+    CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == loja.Por("coach"));
+    // Uma coluna vazia nao derruba nada.
+    CHECK(QuadroDosCosmeticos::NoCursor(loja, QuadroDosCosmeticos::Mover(loja, {}, 2, 1)) == nullptr);
+}
+
+TEST_CASE("Enfeites: o mascote chega perto e para, sem passar do aluno") {
+    Enfeites::Mascote m;
+    m.Por(Vector2(100.0f, 100.0f));
+    CHECK(m.Quadro() == 0);
+    const Vector2 longe(600.0f, 100.0f);
+    m.Andar(0.016f, longe);
+    CHECK(m.ParaADireita());
+    for (int k = 0; k < 300; ++k) m.Andar(0.016f, longe);
+    CHECK((longe - m.Onde()).Length() == doctest::Approx(Enfeites::Mascote::kPerto).epsilon(0.02));
+    CHECK(m.Quadro() == 0);
+    m.Andar(0.016f, Vector2(0.0f, 100.0f));
+    CHECK_FALSE(m.ParaADireita());
+    // Em cima dele, ele fica onde esta.
+    const Vector2 antes = m.Onde();
+    m.Andar(0.016f, antes);
+    CHECK(m.Onde().x == doctest::Approx(antes.x));
+}
+
+TEST_CASE("Enfeites: o rastro sai pelo caminho andado, em roda, e some no fim da vida") {
+    Cosmeticos::Rastro como;
+    como.passo = 10.0f;
+    como.vida = 0.5f;
+    Enfeites::Rastro r(como, 3);
+    r.Andar(0.016f, Vector2(0.0f, 0.0f));
+    r.Andar(0.016f, Vector2(0.0f, 0.0f));
+    CHECK(r.Pedacos().empty());
+    // Num quadro so de 45 px, os quatro pedacos do caminho.
+    r.Andar(0.016f, Vector2(45.0f, 0.0f));
+    REQUIRE(r.Pedacos().size() == 4);
+    CHECK(r.Pedacos()[1].onde.x == doctest::Approx(20.0f));
+    CHECK(r.Pedacos()[2].quadro == 2);
+    CHECK(r.Pedacos()[3].quadro == 0);
+    CHECK(r.Luz(r.Pedacos()[0]) == doctest::Approx(1.0f));
+    // Um salto nao risca o campo.
+    r.Andar(0.016f, Vector2(500.0f, 0.0f));
+    CHECK(r.Pedacos().size() == 4);
+    r.Andar(0.45f, Vector2(500.0f, 0.0f));
+    CHECK(r.Luz(r.Pedacos()[0]) < 0.5f);
+    r.Andar(0.1f, Vector2(500.0f, 0.0f));
+    CHECK(r.Pedacos().empty());
+
+    Cosmeticos::Rastro parado;
+    parado.aCada = 0.2f;
+    parado.sobe = 50.0f;
+    Enfeites::Rastro z(parado, 1);
+    for (int k = 0; k < 30; ++k) z.Andar(0.01f, Vector2(0.0f, 0.0f));
+    REQUIRE(z.Pedacos().size() == 1);
+    CHECK(z.Pedacos()[0].onde.y < 0.0f);
+}
+
+TEST_CASE("Enfeites: a fala passa por todas as frases antes de repetir") {
+    for (int quantas = 1; quantas <= 12; ++quantas) {
+        CAPTURE(quantas);
+        Enfeites::Fala f(quantas, true, 5);
+        CHECK(f.Frase() == -1);
+        std::set<int> ditas;
+        for (int k = 0; k < quantas; ++k) {
+            f.FoiAcertado();
+            REQUIRE(f.Frase() >= 0);
+            REQUIRE(f.Frase() < quantas);
+            ditas.insert(f.Frase());
+        }
+        CHECK(static_cast<int>(ditas.size()) == quantas);
+        f.Andar(Enfeites::Fala::kDura + 0.01f);
+        CHECK(f.Frase() == -1);
+    }
+    // A de tempos em tempos nao liga para o acerto, e a do acerto nao fala sozinha.
+    Enfeites::Fala tempo(3, false, 0);
+    tempo.FoiAcertado();
+    CHECK(tempo.Frase() == -1);
+    tempo.Andar(Enfeites::Fala::kPrimeira + 0.01f);
+    CHECK(tempo.Frase() >= 0);
+    Enfeites::Fala acerto(3, true, 0);
+    acerto.Andar(60.0f);
+    CHECK(acerto.Frase() == -1);
+}

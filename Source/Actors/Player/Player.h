@@ -36,6 +36,7 @@ public:
 
     /// Monta a personagem de novo, da sessao: e assim que o aluno que acabou de se formar aparece
     /// de capelo ainda na tela do resultado.
+    /// O chapeu dos cosmeticos sai: e a hora do capelo.
     void RecomporPersonagem();
 
     /// Invencivel por qualquer motivo: os quadros de graca depois de apanhar ou a imunidade dada
@@ -179,8 +180,8 @@ private:
     DrawAnimatedComponent* mDesenho = nullptr;
     RigidBodyComponent* mCorpo = nullptr;
 
-    /// A personagem da sessao deste aluno (ComporPersonagem.h), com o capelo de quem se formou.
-    Personagens::Composta MinhaPersonagem();
+    /// A personagem da sessao deste aluno (ComporPersonagem.h), com ou sem o capelo de quem se formou.
+    Personagens::Composta MinhaPersonagem(bool comCapelo);
 
     // ---- A entrada ----
     void LerManche(const Uint8* state);

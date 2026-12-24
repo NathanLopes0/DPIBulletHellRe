@@ -39,7 +39,7 @@ Player::Player(Scene* scene, const size_t quem) : Actor(scene), mQuem(quem) {
     // A aparencia vem do perfil, e nao de um caminho fixo; o sprite antigo e o plano B.
     std::string folha = Caminhos::Asset("Player/DPIBHPlayer.png");
     std::string atlas = Caminhos::Asset("Player/DPIBHPlayer.json");
-    const Personagens::Composta composta = MinhaPersonagem();
+    const Personagens::Composta composta = MinhaPersonagem(GetScene()->GetGame()->ComCapelo(mQuem));
     if (composta.ok) {
         folha = composta.chaveDaTextura;   // ja esta no cache de texturas
         atlas = composta.atlas;
@@ -58,14 +58,15 @@ Player::Player(Scene* scene, const size_t quem) : Actor(scene), mQuem(quem) {
     colisor->SetTag(ColliderTag::Player);
 }
 
-Personagens::Composta Player::MinhaPersonagem() {
+Personagens::Composta Player::MinhaPersonagem(const bool comCapelo) {
     Game* game = GetScene()->GetGame();
-    return Personagens::Compor(game, Personagens::Carregado(), game->AparenciaDe(mQuem), game->Formado(mQuem));
+    return Personagens::Compor(game, Personagens::Carregado(), game->AparenciaDe(mQuem), comCapelo);
 }
 
 void Player::RecomporPersonagem() {
-    const Personagens::Composta composta = MinhaPersonagem();
+    const Personagens::Composta composta = MinhaPersonagem(GetScene()->GetGame()->Formado(mQuem));
     if (!composta.ok) return;   // fica a de antes
+    mDesenho->TirarGorro();
     mDesenho->LoadSpriteSheet(composta.chaveDaTextura, composta.atlas);
     // Mesmo que a luta tenha acabado no meio de uma piscada.
     mDesenho->SetIsVisible(true);

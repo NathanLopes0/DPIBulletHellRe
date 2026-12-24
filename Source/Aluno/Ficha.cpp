@@ -130,6 +130,21 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
         s << "  \"horasDoSemestre\": { \"saldo\": " << carteira.horas << ", \"melhorias\": \""
           << HorasDoSemestre::Chaves(carteira.niveis) << "\" },\n";
     }
+    // Os cosmeticos: tudo o que ele tem, e o que usa em cada lugar.
+    if (const Cosmeticos::Armario& armario = dados.progresso.ArmarioDeCosmeticos(); !armario.Vazio()) {
+        s << "  \"cosmeticos\": { \"tem\": [";
+        bool primeiro = true;
+        for (const std::string& chave : armario.Tudo()) {
+            s << (primeiro ? "" : ", ") << "\"" << chave << "\"";
+            primeiro = false;
+        }
+        s << "]";
+        for (const Cosmeticos::Lugar lugar : Cosmeticos::kLugares) {
+            const std::string& usa = armario.Usando(lugar);
+            if (!usa.empty()) s << ", \"" << Cosmeticos::Chave(lugar) << "\": \"" << usa << "\"";
+        }
+        s << " },\n";
+    }
 
     s << "  \"materias\": [";
 
@@ -417,6 +432,32 @@ namespace {
         return carteira;
     }
 
+    /// Os cosmeticos, opcionais. Nao sao conferidos contra o catalogo: o que saiu dele fica na ficha.
+    Cosmeticos::Armario LerArmario(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        Cosmeticos::Armario armario;
+        if (!raiz.contains("cosmeticos")) return armario;
+        const nlohmann::json& j = raiz["cosmeticos"];
+        const std::string onde = "\"cosmeticos\"";
+        if (!j.is_object() || !j.contains("tem") || !j["tem"].is_array()) {
+            problemas.emplace_back(onde + " deveria ser um objeto com a lista \"tem\"; foi descartado");
+            return armario;
+        }
+        for (const auto& c : j["tem"]) {
+            if (c.is_string() && Cosmeticos::ChaveServe(c.get<std::string>())) armario.Ganhar(c.get<std::string>());
+            else problemas.emplace_back(onde + ": ha um que nao e uma chave; foi descartado");
+        }
+        for (const Cosmeticos::Lugar lugar : Cosmeticos::kLugares) {
+            const char* campo = Cosmeticos::Chave(lugar);
+            if (!j.contains(campo)) continue;
+            if (j[campo].is_string() && armario.Tem(j[campo].get<std::string>())) {
+                armario.Usar(lugar, j[campo].get<std::string>());
+            } else {
+                problemas.emplace_back(onde + ": o de \"" + campo + "\" nao esta entre os que ele tem; ficou sem");
+            }
+        }
+        return armario;
+    }
+
     /// O melhor semestre de um modo (versao 13), opcional: o que nao fecha e descartado, com o motivo.
     std::optional<RecordeDoSemestre::Marca> LerSemestre(const nlohmann::json& raiz, const std::string& chave,
                                                         std::vector<std::string>& problemas) {
@@ -509,6 +550,7 @@ Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
     }
     saida.dados.progresso.RestaurarMencoesDoSemestre(LerMencoesDoSemestre(raiz, saida.problemas));
     saida.dados.progresso.RestaurarCarteiraDoSemestre(LerCarteira(raiz, saida.problemas));
+    saida.dados.progresso.RestaurarArmario(LerArmario(raiz, saida.problemas));
 
     // Sem lista de materias e um aluno que se identificou e ainda nao jogou.
     if (!raiz.contains("materias")) {

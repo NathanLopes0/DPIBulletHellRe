@@ -352,6 +352,8 @@ INF 213, sem a regra. Vale para uma partida só.
 <p align="center">
   <img src="Documentacao/imagens/boletim.png" width="49%" alt="O boletim do semestre: as matérias período a período, as notas, a situação e as menções">
   <img src="Documentacao/imagens/horas.png" width="49%" alt="A tela das horas complementares: as cinco melhorias do Modo Semestre, o nível de cada uma e o preço do próximo">
+  <br>
+  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com um cone na cabeça e uma capivara atrás, e os quinze cosméticos com o preço em horas">
 </p>
 
 **As menções.** Passar abre a matéria seguinte; as menções são o que ainda há para
@@ -413,6 +415,18 @@ ficha de cada aluno e só valem ali:
 | **Bolsa de Pesquisa** | cada Dúvida respondida vale 4% a mais | 8% | 12% |
 | **Atestado** | o primeiro acerto sofrido em cada prova não tira nota | os 2 primeiros | os 3 primeiros |
 | **Veterano** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
+
+**Os cosméticos** são a outra aba dessa tela (Botão 3): não servem para nada, e valem em todas
+as provas do jogo. O aluno usa um de cada tipo ao mesmo tempo, e o provador mostra como fica
+antes de comprar:
+
+| | 3 h | 5 h | 8 h |
+|---|---|---|---|
+| **Cabeça** | Em Obras (um cone) | Pato de Borracha | Tela Azul |
+| **Mascote** | Capivara Veterana | Impressora do Laboratório | Colega do Trabalho em Grupo |
+| **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Chinelo Voador |
+| **Rastro** | Papel no Sapato | Sono Atrasado | Aluno Gamer |
+| **Fala** | Kit de Desculpas | Isso Cai na Prova? | Coach de Palco |
 
 ## Os professores
 
@@ -735,7 +749,8 @@ Ao lado de `Assets/`, o jogo cria uma pasta `Saves/`:
 - **`<matrícula>.json`**: uma ficha por aluno, com a personagem, os recordes de
   cada matéria (sozinho e em dupla, no Normal e no Difícil), as tentativas, as
   datas de aprovação, o currículo de orientações, as reprovações seguidas (de onde sai
-  o ajuste de dificuldade), o melhor semestre e as horas e melhorias do Modo Semestre.
+  o ajuste de dificuldade), o melhor semestre, as horas e melhorias do Modo Semestre
+  e os cosméticos.
   A nota vai para o disco **uma vez, no fim da batalha**.
 - **`notas.csv`**: a planilha do professor, uma linha por aluno e matéria, com os
   quatro recordes. É regravada a cada batalha e é **derivada** das fichas: apagá-la
@@ -786,9 +801,9 @@ máquina e o pacote para o Ubuntu 20.04 do gabinete, sem internet
 
 Atalhos de desenvolvimento na seleção de fases: **F9** faz as festas das optativas e
 as revelações acontecerem de novo, e fecha a secreta que o F10 abriu; **F10** abre as
-secretas, com a revelação; **F8** tira as melhorias e zera as horas complementares do
-Modo Semestre, de quem está jogando, e vale também na tela da dificuldade e na das
-melhorias. Nenhum pede confirmação.
+secretas, com a revelação; **F8** tira as melhorias e os cosméticos e zera as horas
+complementares do Modo Semestre, de quem está jogando, e vale também na tela da
+dificuldade, na das melhorias e na dos cosméticos. Nenhum pede confirmação.
 
 ### Os testes
 

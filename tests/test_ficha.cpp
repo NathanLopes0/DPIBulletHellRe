@@ -1110,3 +1110,34 @@ TEST_CASE("Ficha: o semestre que nao fecha e a mencao que nao existe sao descart
     CHECK(minimo.dados.progresso.MelhorSemestre()->aprendizados.empty());
     CHECK(minimo.dados.progresso.MelhorSemestre()->sequencia == 1);
 }
+
+TEST_CASE("Ficha: os cosmeticos vao e voltam, e o que nao se entende e descartado com o motivo") {
+    using Cosmeticos::Lugar;
+    Ficha::Dados original;
+    original.matricula = "12345";
+    CHECK(Ficha::Serializar(original, Curso()).find("cosmeticos") == std::string::npos);
+
+    Cosmeticos::Armario armario;
+    armario.Ganhar("pato");
+    armario.Ganhar("tela-azul");
+    armario.Usar(Lugar::Cabeca, "pato");
+    original.progresso.RestaurarArmario(armario);
+    const auto lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Tudo() == armario.Tudo());
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Cabeca) == "pato");
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Fala).empty());
+
+    const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "cosmeticos": { "tem": ["pato", "a\"b", 3], "cabeca": "cone", "mascote": "pato" } })", Curso());
+    REQUIRE(r.ok);
+    CHECK(r.problemas.size() == 3);
+    CHECK(Menciona(r.problemas, "\"cabeca\""));
+    CHECK(r.dados.progresso.ArmarioDeCosmeticos().Tudo() == std::set<std::string>{"pato"});
+    CHECK(r.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Cabeca).empty());
+
+    const auto outra = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384", "cosmeticos": "pato" })", Curso());
+    REQUIRE(outra.ok);
+    CHECK(Menciona(outra.problemas, "\"cosmeticos\""));
+}

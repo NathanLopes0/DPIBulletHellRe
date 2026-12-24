@@ -1,0 +1,117 @@
+//
+// O movimento dos cosmeticos do aluno.
+//
+
+#include "Enfeites.h"
+
+#include <algorithm>
+#include <cmath>
+#include <numeric>
+
+namespace Enfeites {
+
+namespace {
+    /// Quao depressa o mascote tira a distancia que sobra (por segundo).
+    constexpr float kPressa = 7.0f;
+    /// Abaixo disto ele esta parado (px/s), e o desenho nao fica trocando de pe.
+    constexpr float kParado = 12.0f;
+    constexpr float kPassosPorSegundo = 7.0f;
+    /// A parte da vida de um pedaco em que ele ainda esta inteiro.
+    constexpr float kInteiro = 0.55f;
+}
+
+void Mascote::Por(const Vector2 pe) {
+    mOnde = pe - Vector2(kPerto, 0.0f);
+    mParaADireita = true;
+    mAndando = false;
+}
+
+void Mascote::Andar(const float deltaTime, const Vector2 pe) {
+    if (deltaTime <= 0.0f) return;
+    const Vector2 falta = pe - mOnde;
+    const float distancia = falta.Length();
+    const float sobra = distancia - kPerto;
+    mAndando = false;
+    if (sobra <= 0.0f) return;
+    const Vector2 passo = falta * (sobra * (1.0f - std::exp(-kPressa * deltaTime)) / distancia);
+    mOnde = mOnde + passo;
+    mAndando = passo.Length() / deltaTime > kParado;
+    if (!mAndando) return;
+    mPassos += deltaTime * kPassosPorSegundo;
+    // Subindo reto ele nao fica virando de um lado para o outro.
+    if (std::fabs(passo.x) > 0.2f * std::fabs(passo.y)) mParaADireita = passo.x > 0.0f;
+}
+
+int Mascote::Quadro() const { return mAndando ? static_cast<int>(mPassos) % 2 : 0; }
+
+Rastro::Rastro(const Cosmeticos::Rastro& como, const int quadros) : mComo(como), mQuadros(std::max(1, quadros)) {}
+
+void Rastro::Soltar(const Vector2 onde) {
+    mPedacos.push_back(Pedaco{onde, mProximo, 0.0f});
+    mProximo = (mProximo + 1) % mQuadros;
+}
+
+void Rastro::Andar(const float deltaTime, const Vector2 deOnde) {
+    for (Pedaco& p : mPedacos) {
+        p.idade += deltaTime;
+        p.onde.y -= mComo.sobe * deltaTime;
+    }
+    mPedacos.erase(std::remove_if(mPedacos.begin(), mPedacos.end(),
+                                  [this](const Pedaco& p) { return p.idade >= mComo.vida; }), mPedacos.end());
+    if (!mComecou) {
+        mComecou = true;
+        mUltimo = deOnde;
+    }
+    if (mComo.passo > 0.0f) {
+        Vector2 falta = deOnde - mUltimo;
+        // Um salto (o blink, a troca de lugar) nao risca o campo inteiro.
+        constexpr float kSalto = 90.0f;
+        if (falta.Length() > kSalto) {
+            mUltimo = deOnde;
+        } else {
+            while (falta.Length() >= mComo.passo) {
+                mUltimo = mUltimo + falta * (mComo.passo / falta.Length());
+                Soltar(mUltimo);
+                falta = deOnde - mUltimo;
+            }
+        }
+    }
+    if (mComo.aCada > 0.0f) {
+        mEspera += deltaTime;
+        if (mEspera >= mComo.aCada) {
+            mEspera = 0.0f;
+            Soltar(deOnde);
+        }
+    }
+}
+
+float Rastro::Luz(const Pedaco& p) const {
+    const float u = p.idade / mComo.vida;
+    return u <= kInteiro ? 1.0f : std::clamp((1.0f - u) / (1.0f - kInteiro), 0.0f, 1.0f);
+}
+
+Fala::Fala(const int quantas, const bool aoSerAcertado, const unsigned comeco)
+    : mQuantas(std::max(1, quantas)), mAoSerAcertado(aoSerAcertado),
+      mFrase(static_cast<int>(comeco % static_cast<unsigned>(mQuantas))), mSalto(mQuantas / 2 + 1) {
+    while (std::gcd(mSalto, mQuantas) != 1) ++mSalto;
+}
+
+void Fala::Falar() {
+    mFrase = (mFrase + mSalto) % mQuantas;
+    mResta = kDura;
+}
+
+void Fala::FoiAcertado() {
+    if (mAoSerAcertado) Falar();
+}
+
+void Fala::Andar(const float deltaTime) {
+    mResta = std::max(0.0f, mResta - deltaTime);
+    if (mAoSerAcertado) return;
+    mEspera -= deltaTime;
+    if (mEspera > 0.0f) return;
+    mEspera += kEntreFrases;
+    Falar();
+}
+
+}

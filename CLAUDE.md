@@ -27,7 +27,7 @@ seção com `grep -n` e leia só ela.
 - `Source/Aluno/`, `Personagem/`, `Interface/`, `Entrada/`, `Pesquisa/`: perfil,
   personagem, contas da HUD, painel do gabinete e registro das tentativas.
 - `Assets/`: sprites, sons e os JSON (`materias.json`, `semestre.json`, `personagens.json`,
-  `painel.json`, `como-jogar.json`, `Attacks/<chefe>/`). Os formatos estão em
+  `cosmeticos.json`, `painel.json`, `como-jogar.json`, `Attacks/<chefe>/`). Os formatos estão em
   `Documentacao/arquivos-de-dados.md`, e o professor novo em `adicionar-um-chefe.md`.
 - `tests/`: a suíte (doctest), só da camada pura.
 

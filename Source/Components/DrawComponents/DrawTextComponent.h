@@ -35,6 +35,9 @@ public:
     /// A cor do texto.
     void SetColor(const Vector3& cor);
 
+    /// A largura do texto de agora no tamanho natural, em pixels do jogo: para uma caixa em volta dele.
+    [[nodiscard]] float LarguraNatural() const;
+
     void Draw(SDL_Renderer* renderer) override;
 
 protected:
