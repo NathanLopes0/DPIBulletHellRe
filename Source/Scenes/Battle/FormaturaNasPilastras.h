@@ -4,7 +4,9 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
+#include <iterator>
 #include <memory>
 #include <vector>
 
@@ -12,6 +14,7 @@
 
 #include "../EnfeitesDoAluno.h"
 #include "../../Entrada/Borda.h"
+#include "../../Entrada/Painel.h"
 #include "../../Interface/NasPilastras.h"
 #include "../../Motor/AudioSystem.h"
 #include "../../Motor/Math.h"
@@ -92,5 +95,6 @@ private:
     bool mMontada = false;
     bool mTocou = false;
     SoundHandle mMarcha;
-    Borda mBorda{true};
+    Borda mStart{true};
+    std::array<Borda, std::size(Painel::kJogadores)> mBotoes{Borda{true}, Borda{true}};
 };

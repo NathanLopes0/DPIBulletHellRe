@@ -80,7 +80,8 @@ namespace NasPilastras {
         std::vector<int> outros;
     };
     /// Todos os do curso. O de uma materia secreta so vem se todos os alunos ja passaram nela: a festa nao conta
-    /// o segredo. Sem orientador ('orientador' < 0), quem joga o diploma e quem deu a primeira aula do curso.
+    /// o segredo. Quem orientou vem sempre, porque ja lutou ao lado deles. Sem orientador ('orientador' < 0), quem
+    /// joga o diploma e quem deu a primeira aula do curso.
     Convidados Convidar(const Materias::Lista& materias, const std::vector<const Progresso*>& alunos, int tcc,
                         int orientador);
 

@@ -178,7 +178,8 @@ de tudo, em cor final — na batalha e na criação de personagem.
     resultado abre por cima, e a festa continua em volta dele. A nota já está
     gravada quando a cena começa.
   - Vêm todos os professores do curso. O da matéria secreta só vem se todos os
-    alunos da luta já passaram nela, para a festa não contar o segredo.
+    alunos da luta já passaram nela, para a festa não contar o segredo; se foi ele
+    quem orientou, vem sempre, porque os dois já o viram na luta.
   - Os tempos, os lugares e quem vem são puros (`Interface/NasPilastras.h`), e
     quem põe em cena é a `Scenes/Battle/FormaturaNasPilastras`. A arte sai de
     `Ferramentas/gerar_formatura.py`, e a marcha, de `Ferramentas/gerar_sons.py`.

@@ -158,6 +158,8 @@ TEST_CASE("NasPilastras: o professor da materia secreta so vem para quem ja pass
     // Na dupla, a festa nao conta o segredo ao parceiro.
     CHECK_FALSE(veio({&conhece, &naoConhece}));
     CHECK(veio({&conhece, &conhece}));
+    // Quem orientou ja lutou ao lado deles: vem sempre.
+    CHECK(Convidar(curso, {&conhece, &naoConhece}, kTcc, kFerreira).diploma == kFerreira);
 }
 
 TEST_CASE("NasPilastras: cada professor tem o seu lugar, a vista e longe do caminho") {

@@ -204,13 +204,14 @@ FormaturaNasPilastras::Professor FormaturaNasPilastras::Chamar(const int materia
 }
 
 void FormaturaNasPilastras::Processar(const Uint8* keyState) {
-    bool apertou = keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER] ||
-                   Painel::AlgumApertado(keyState, Painel::Sistema::Start);
-    for (const Painel::Jogador quem : Painel::kJogadores) {
-        apertou = apertou || Painel::Apertado(keyState, quem, Painel::Botao::Um);
+    // As bordas andam sempre: o tiro que veio apertado da luta nao pula nada. E sao separadas, para o tiro que
+    // um ainda segura nao prender o botao do outro.
+    bool pular = mStart.Bateu(keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER] ||
+                              Painel::AlgumApertado(keyState, Painel::Sistema::Start));
+    for (std::size_t i = 0; i < mBotoes.size(); ++i) {
+        pular = mBotoes[i].Bateu(Painel::Apertado(keyState, Painel::kJogadores[i], Painel::Botao::Um)) || pular;
     }
-    // A borda anda sempre: o tiro que veio apertado da luta nao pula nada.
-    if (!mBorda.Bateu(apertou) || mTempo < NasPilastras::kPodePular || Terminou()) return;
+    if (!pular || mTempo < NasPilastras::kPodePular || Terminou()) return;
     SonsDeMenu::Confirmar(&mJogo);
     if (auto* audio = mJogo.GetAudio()) audio->SetSoundVolume(mMarcha, 0);
     mTempo = NasPilastras::kFim;
