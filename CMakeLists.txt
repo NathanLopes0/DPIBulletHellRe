@@ -140,6 +140,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Branco.h
         Source/Regras/Juntos.cpp
         Source/Regras/Juntos.h
+        Source/Regras/Balanco.cpp
+        Source/Regras/Balanco.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
         Source/Regras/PoseDoFerreira.cpp
@@ -1063,6 +1065,7 @@ add_executable(dpi_tests
         tests/test_resultado.cpp
         tests/test_devolutiva.cpp
         tests/test_manual.cpp
+        tests/test_balanco.cpp
         tests/test_borda.cpp
         tests/test_eixo_do_manche.cpp
         tests/test_barra_da_nota.cpp
@@ -1088,6 +1091,8 @@ add_executable(dpi_tests
         Source/Regras/Branco.h
         Source/Regras/Juntos.cpp
         Source/Regras/Juntos.h
+        Source/Regras/Balanco.cpp
+        Source/Regras/Balanco.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
         Source/Regras/PoseDoFerreira.cpp

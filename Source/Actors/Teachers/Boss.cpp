@@ -160,10 +160,16 @@ void Boss::AtualizarPose(const float deltaTime) {
     desenho->SetIsPaused(Congelado());
     if (Congelado()) return;
     const Vector2 aqui = GetPosition();
-    const float andou = mOndeEstava ? (aqui - *mOndeEstava).Length() : 0.0f;
+    const Vector2 passo = mOndeEstava ? aqui - *mOndeEstava : Vector2::Zero;
+    const float andou = passo.Length();
     mOndeEstava = aqui;
     mPose.Passar(deltaTime, andou);
     const PoseDoProfessor::Animacao agora = mPose.Agora();
+    mBalanco.Passar(deltaTime, passo.x, andou);
+    // O tranco vem no comeco do ataque, e nao em cada tiro do fluxo.
+    if (agora == PoseDoProfessor::Animacao::Atacando && !mAtacava) mBalanco.Golpear();
+    mAtacava = agora == PoseDoProfessor::Animacao::Atacando;
+    desenho->DefinirBalanco(mBalanco.Inclinacao(), mBalanco.Recuo(), mBalanco.Respiro());
     std::string nome = PoseDoProfessor::Nome(agora);
     float ritmo = PoseDoProfessor::Ritmo(agora);
     if (agora != PoseDoProfessor::Animacao::Perguntado) {
