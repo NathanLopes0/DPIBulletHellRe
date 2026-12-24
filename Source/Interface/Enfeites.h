@@ -57,7 +57,8 @@ namespace Enfeites {
         Cosmeticos::Rastro mComo;
         int mQuadros;
         std::vector<Pedaco> mPedacos;
-        Vector2 mUltimo = Vector2::Zero;
+        Vector2 mUltimo = Vector2::Zero;   ///< o ultimo pedaco solto
+        Vector2 mAntes = Vector2::Zero;    ///< onde ele estava no quadro anterior
         bool mComecou = false;
         float mEspera = 0.0f;
         int mProximo = 0;

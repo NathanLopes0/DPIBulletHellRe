@@ -257,6 +257,17 @@ TEST_CASE("Enfeites: o rastro sai pelo caminho andado, em roda, e some no fim da
     CHECK(z.Pedacos()[0].onde.y < 0.0f);
 }
 
+TEST_CASE("Enfeites: um rastro de passo largo tambem sai, e um salto de um quadro so nao") {
+    Cosmeticos::Rastro como;
+    como.passo = 120.0f;
+    como.vida = 5.0f;
+    Enfeites::Rastro rastro(como, 1);
+    for (int i = 0; i <= 50; ++i) rastro.Andar(0.016f, Vector2(5.0f * static_cast<float>(i), 0.0f));
+    CHECK(rastro.Pedacos().size() == 2);
+    rastro.Andar(0.016f, Vector2(900.0f, 0.0f));
+    CHECK(rastro.Pedacos().size() == 2);
+}
+
 TEST_CASE("Enfeites: a fala passa por todas as frases antes de repetir") {
     for (int quantas = 1; quantas <= 12; ++quantas) {
         CAPTURE(quantas);

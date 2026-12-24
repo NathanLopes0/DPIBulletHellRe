@@ -61,12 +61,13 @@ void Rastro::Andar(const float deltaTime, const Vector2 deOnde) {
     if (!mComecou) {
         mComecou = true;
         mUltimo = deOnde;
+        mAntes = deOnde;
     }
     if (mComo.passo > 0.0f) {
         Vector2 falta = deOnde - mUltimo;
         // Um salto (o blink, a troca de lugar) nao risca o campo inteiro.
         constexpr float kSalto = 90.0f;
-        if (falta.Length() > kSalto) {
+        if ((deOnde - mAntes).Length() > kSalto) {
             mUltimo = deOnde;
         } else {
             while (falta.Length() >= mComo.passo) {
@@ -76,6 +77,7 @@ void Rastro::Andar(const float deltaTime, const Vector2 deOnde) {
             }
         }
     }
+    mAntes = deOnde;
     if (mComo.aCada > 0.0f) {
         mEspera += deltaTime;
         if (mEspera >= mComo.aCada) {
