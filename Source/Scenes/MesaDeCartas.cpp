@@ -146,11 +146,6 @@ namespace {
     constexpr float kNomeAbaixo = 21.0f;
     constexpr int kLarguraDoNome = 116;
 
-    Vector3 ParaVector3(const SDL_Color& c) {
-        return Vector3(static_cast<float>(c.r) / 255.0f, static_cast<float>(c.g) / 255.0f,
-                       static_cast<float>(c.b) / 255.0f);
-    }
-
     /// As marcas da previa, nas cores da batalha: o aluno branco, o professor lilas, o tiro dele
     /// vermelho, a Duvida branca, a estrela e a onda dela amarelas, e o efeito na cor do aluno 'quem' - a
     /// dos efeitos na batalha.

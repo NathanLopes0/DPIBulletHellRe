@@ -7,14 +7,14 @@
 #include <cmath>
 
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 
 namespace PoderesDoAluno {
 
     Vector2 CentroDoTiro(const BossProjectile& tiro) {
-        const auto* colisor = tiro.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : tiro.GetPosition();
+        return CentroDe(tiro);
     }
 
     float RaioDoTiro(const BossProjectile& tiro) {

@@ -31,7 +31,6 @@ public:
     ~Luizinho() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void AoTerminarABatalha() override;
 
 protected:
@@ -62,11 +61,7 @@ private:
                                             float rapidez = 1.0f);
 
 
-    /// O angulo, em graus, de 'de' ate o aluno.
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
 
-    /// Para onde o movimento "Conduzido" leva o professor.
-    std::optional<Vector2> mAlvo;
 
     static constexpr int kOrdemDasLinhas = 80;
 

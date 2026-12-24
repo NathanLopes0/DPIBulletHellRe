@@ -17,7 +17,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF310.h"
@@ -34,11 +34,6 @@ namespace {
     constexpr float kAnda = 260.0f;
     constexpr float kSaida = 30.0f;
     constexpr float kChegada = 44.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class Rpc final : public Poder {
     public:

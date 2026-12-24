@@ -79,10 +79,6 @@ namespace {
         return Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
     }
 
-    float Suave(const float u) {
-        const float x = std::clamp(u, 0.0f, 1.0f);
-        return x * x * (3.0f - 2.0f * x);
-    }
 }
 
 Sabrina::Sabrina(Scene* scene) : Boss(scene) {
@@ -102,16 +98,8 @@ void Sabrina::SortearALuta() {
 
 BossProjectile* Sabrina::Um(const char* gatilho, const Vector2 onde, const std::string& cara,
                             const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez.value_or(0.0f));
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade, 0.0f);
+    if (!p) return nullptr;
     Cara(p, cara);
     if (!velocidade) Parar(p);
     return p;
@@ -137,37 +125,6 @@ std::vector<BossProjectile*> Sabrina::Bases(const char* gatilho, const Vector2 d
     return criados;
 }
 
-float Sabrina::AnguloAteOAluno(const Vector2 de) const {
-    return AnguloAte(de, PosicaoDoAluno());
-}
-
-float Sabrina::AnguloAte(const Vector2 de, const Vector2 para) {
-    const Vector2 d = para - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
-}
-
-void Sabrina::Mover(BossProjectile* p, const Vector2 onde, const Vector2 velocidade) {
-    if (!p) return;
-    p->SetPosition(onde);
-    // A velocidade so serve ao raspao e ao desenho: a posicao quem manda e a professora.
-    if (auto* rb = p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(velocidade);
-}
-
-std::vector<Player*> Sabrina::Jogadores() const {
-    std::vector<Player*> v;
-    if (const Battle* b = Batalha()) {
-        for (Player* p : b->Jogadores()) {
-            if (p) v.push_back(p);
-        }
-    }
-    return v;
-}
-
-bool Sabrina::NoCampo(const Vector2 p, const float folga) const {
-    const SDL_FRect c = Campo();
-    return p.x >= c.x - folga && p.x <= c.x + c.w + folga && p.y >= c.y - folga && p.y <= c.y + c.h + folga;
-}
-
 void Sabrina::Preencher(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
     if (mLinhas) mLinhas->Preencher(de, ate, cor);
 }
@@ -190,15 +147,6 @@ void Sabrina::Termometro(const float agora, const float minima, const float maxi
     }
 }
 
-std::optional<Vector2> Sabrina::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
-void Sabrina::Varrer(const float t, const float amplitude, const float periodo) {
-    const SDL_FRect c = Campo();
-    mAlvo = Vector2(c.x + c.w * (0.5f + amplitude * Math::Sin(Math::TwoPi * t / periodo)), c.y + 62.0f);
-}
-
 SDL_Color Sabrina::CorDa(const Base b, const Uint8 alfa) {
     switch (b) {
         case Base::A: return SDL_Color{110, 220, 120, alfa};
@@ -213,11 +161,11 @@ void Sabrina::Posicionar(Conta& c, const Helice::NaTela& tela, const bool frente
     const Vector2 antes = c.posta ? c.onde : tela.onde;
     c.onde = tela.onde;
     c.posta = true;
-    if (!frente || !NoCampo(tela.onde, -4.0f)) {
+    if (!frente || !DentroDoCampo(tela.onde, -4.0f)) {
         // Atras: o contorno apagado, por onde se passa.
         Matar(c.p);
         c.frente = false;
-        if (NoCampo(tela.onde, 0.0f)) Circulo(tela.onde, 6.5f * tela.escala, contorno, 8);
+        if (DentroDoCampo(tela.onde, 0.0f)) Circulo(tela.onde, 6.5f * tela.escala, contorno, 8);
         return;
     }
     if (!Vivo(c.p)) {
@@ -262,12 +210,7 @@ void Sabrina::OnUpdate(const float deltaTime) {
         Desmontar();
         mFase = fase;
     }
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
 
     if (fase == Helice::kFase) AtualizarHelice(t, deltaTime);
     else if (fase == Pareamento::kFase) AtualizarCodigo(t, deltaTime);
@@ -367,7 +310,7 @@ void Sabrina::AtualizarHelice(const float t, const float deltaTime) {
     const int etapa = EtapaNoTempo(t);
     const float inicio = etapa == 0 ? 0.0f : etapa == 1 ? kDuracoes[0] : kDuracoes[0] + kDuracoes[1];
     const float tEtapa = t - inicio;
-    Varrer(t, 0.3f, 8.0f);
+    VarrerOAlto(t, 0.3f, 8.0f);
 
     // A forma: de pe na helice e na desnaturacao, deitada na torcao.
     const int forma = etapa == 1 ? 1 : 0;
@@ -857,7 +800,7 @@ void Sabrina::AtualizarCodigo(const float t, const float deltaTime) {
     const float inicio = etapa == 0 ? 0.0f : etapa == 1 ? kDuracoes[0] : kDuracoes[0] + kDuracoes[1];
     const float tEtapa = t - inicio;
     const bool rna = etapa > 0;
-    Varrer(t, 0.32f, 7.5f);
+    VarrerOAlto(t, 0.32f, 7.5f);
     AtualizarBases(deltaTime, rna);
     const float fitaY = c.y + 124.0f;
 
@@ -1068,7 +1011,7 @@ void Sabrina::AtualizarOGlobulo(const float deltaTime, const Vector2 aluno) {
         p = Helice::GirarEmY(p, mGiroY);
         p = Helice::GirarEmX(p, mGiroX);
         Helice::NaTela tela = Helice::Projetar(p, mCentroDoGlobulo, kDistanciaDaCamera);
-        if (u < 1.0f) tela.onde = mDeOnde[k] + (tela.onde - mDeOnde[k]) * Suave(u);
+        if (u < 1.0f) tela.onde = mDeOnde[k] + (tela.onde - mDeOnde[k]) * Math::Suave(u);
         const bool frente = Helice::NaFrente(p.z, g.raioDoGlobulo, g.limiar);
         Posicionar(mAtomos[k], tela, frente, kGatilhoDoAtomo, CaraDaFamilia(mFamilias[k]), deltaTime,
                    CorDaFamilia(mFamilias[k], 90));
@@ -1195,7 +1138,7 @@ void Sabrina::AtualizarOEncaixe(const float deltaTime) {
 
 void Sabrina::AtualizarProteina(const float t, const float deltaTime) {
     const int etapa = Dobramento::EtapaNoTempo(t);
-    Varrer(t, 0.3f, 7.0f);
+    VarrerOAlto(t, 0.3f, 7.0f);
     const Vector2 aluno = PosicaoDoAluno();
 
     // Os pedacos soltos somem com o tempo.
@@ -1519,7 +1462,7 @@ void Sabrina::AtualizarOCrispr(const float t, const float deltaTime) {
 
 void Sabrina::AtualizarSequenciamento(const float t, const float deltaTime) {
     const int etapa = Sequenciamento::EtapaNoTempo(t);
-    Varrer(t, 0.3f, 7.0f);
+    VarrerOAlto(t, 0.3f, 7.0f);
     if (Vivo(mTesoura) && mRelogio >= mTesouraAte) Matar(mTesoura);
 
     // ---- A PCR: cada ciclo dobra as copias, e o tiro derruba o primer ----

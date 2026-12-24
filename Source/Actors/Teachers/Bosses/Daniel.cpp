@@ -46,7 +46,6 @@ namespace {
     constexpr float kRaioDaAmostra = 15.0f;
     constexpr float kRaioDoOutlier = 15.0f;
     constexpr float kRaioDoNucleo = 20.0f;
-    constexpr float kYDoProfessor = 62.0f;
     constexpr float kYDasFontes = 118.0f;
     constexpr float kYDoProfessorNoModelo = 150.0f;
     /// O leque do professor, sem tipo: fechado o bastante para quem fica parado embaixo dele levar.
@@ -192,25 +191,12 @@ void Daniel::Desmontar(const bool manterOsPontos) {
     if (mEfeitos) mEfeitos->Limpar();
 }
 
-void Daniel::Varrer(const float t, const float amplitude, const float periodo) {
-    const SDL_FRect c = Campo();
-    mAlvo = Vector2(c.x + c.w * (0.5f + amplitude * Math::Sin(Math::TwoPi * t / periodo)), c.y + kYDoProfessor);
-}
-
 // ---- O que as fases dividem ----
 
 BossProjectile* Daniel::Um(const char* gatilho, const Vector2 onde, const std::string& cara,
                            const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez.value_or(0.0f));
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade, 0.0f);
+    if (!p) return nullptr;
     Cara(p, cara);
     Andar(p, velocidade.value_or(Vector2::Zero));
     return p;
@@ -226,19 +212,8 @@ BossProjectile* Daniel::Monstrinho(const char* gatilho, const Vector2 onde, cons
 void Daniel::Leque(const Vector2 de, const int quantos, const float abertura, const float velocidade) {
     const float centro = AnguloAteOAluno(de);
     const auto criados = DispararEm(kGatilhoDoLeque, de, std::max(1, quantos), centro, abertura, velocidade);
-    const size_t n = criados.size();
-    const float inicio = centro - abertura / 2.0f;
-    const float passo = n > 1 ? abertura / static_cast<float>(n - 1) : 0.0f;
-    for (size_t i = 0; i < n; ++i) {
-        const float a = Math::ToRadians(inicio + passo * static_cast<float>(i));
-        Andar(criados[i], Vector2(Math::Cos(a), Math::Sin(a)) * velocidade);
-    }
+    AndarEmLeque(criados, centro, abertura, velocidade);
     SomDoDisparo();
-}
-
-float Daniel::AnguloAteOAluno(const Vector2 de) const {
-    const Vector2 d = PosicaoDoAluno() - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
 void Daniel::Linha(const Vector2 de, const Vector2 ate, const SDL_Color cor, const bool emCima) {
@@ -454,7 +429,7 @@ void Daniel::AtualizarTipos() {
         for (BossProjectile*& s : mSelos) Matar(s);
         mSelos.assign(jogadores.size(), nullptr);
     }
-    ProjectileManager* gerente = const_cast<Battle*>(b)->GerenteDeProjeteis();
+    ProjectileManager* gerente = b->GerenteDeProjeteis();
     for (size_t i = 0; i < jogadores.size(); ++i) {
         Player* aluno = jogadores[i];
         if (!aluno) continue;
@@ -554,7 +529,7 @@ void Daniel::AndarOsEfeitos(const float deltaTime) {
 void Daniel::RastroDosTiros() {
     const Battle* b = Batalha();
     if (!b) return;
-    ProjectileManager* gerente = const_cast<Battle*>(b)->GerenteDeProjeteis();
+    ProjectileManager* gerente = b->GerenteDeProjeteis();
     if (!gerente) return;
     // O tiro do aluno deixa um rastro pequeno do elemento dele: a fagulha, a gota, a folha.
     for (const auto& tiro : gerente->GetPlayerProjectiles()) {
@@ -568,7 +543,7 @@ void Daniel::RastroDosTiros() {
 float Daniel::Golpear(const Vector2 onde, const float raio, const int tipo, const bool fechado) {
     const Battle* b = Batalha();
     if (!b) return 0.0f;
-    ProjectileManager* gerente = const_cast<Battle*>(b)->GerenteDeProjeteis();
+    ProjectileManager* gerente = b->GerenteDeProjeteis();
     if (!gerente) return 0.0f;
     float dano = 0.0f;
     for (const auto& tiro : gerente->GetPlayerProjectiles()) {
@@ -623,7 +598,7 @@ void Daniel::Pousar(Amostra& a) {
 void Daniel::AtualizarColeta(const float t, const float deltaTime) {
     const SDL_FRect c = Campo();
     const Ecossistema::Degrau& g = mDegrauDaColeta;
-    Varrer(t, 0.3f, 10.0f);
+    VarrerOAlto(t, 0.3f, 10.0f);
     DesenharGrafico();
 
     // As fontes, no alto: o sensor, a planilha e a API.
@@ -786,7 +761,7 @@ void Daniel::Iterar(const float t, const bool instavel, const std::vector<Vector
     }
     if (mDeslizeDesde >= 0.0f) {
         const float u = std::clamp((t - mDeslizeDesde) / std::max(0.05f, g.deslize), 0.0f, 1.0f);
-        const float suave = u * u * (3.0f - 2.0f * u);
+        const float suave = Math::Suave(u);
         for (size_t k = 0; k < mCentros.size(); ++k) mCentros[k] = mDeOnde[k] + (mParaOnde[k] - mDeOnde[k]) * suave;
         if (u >= 1.0f) {
             mDeslizeDesde = -1.0f;
@@ -843,7 +818,7 @@ void Daniel::DesenharOsGrupos(const float t, const bool instavel, const std::vec
 void Daniel::AtualizarAgrupamento(const float t, const float deltaTime) {
     (void)deltaTime;
     const Agrupamento::Degrau& g = mDegrauDoAgrupamento;
-    Varrer(t, 0.3f, 12.0f);
+    VarrerOAlto(t, 0.3f, 12.0f);
     DesenharGrafico();
     MontarOsDados();
     for (const Ponto& p : mPontos) if (p.p) p.p->RenovarTempoDeVida();
@@ -1168,7 +1143,7 @@ void Daniel::AtualizarSobreajuste(const float t, const float deltaTime) {
     const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
     const auto& jogadores = b->Jogadores();
     // Mais baixo que nas outras fases: os nucleos giram em volta dele inteiros, longe do alto.
-    Varrer(t, 0.22f, 14.0f);
+    VarrerOAlto(t, 0.22f, 14.0f);
     if (mAlvo) mAlvo->y = Campo().y + kYDoProfessorNoModelo;
     const Vector2 professor = GetPosition();
 
@@ -1392,7 +1367,7 @@ void Daniel::AtualizarConfusao(const float t, const float deltaTime) {
     const Confusao::Degrau& g = mDegrauDaConfusao;
     const Confusao::Grade grade = GradeDaMatriz();
     const auto& jogadores = b->Jogadores();
-    Varrer(t, 0.3f, 10.0f);
+    VarrerOAlto(t, 0.3f, 10.0f);
 
     // Os erros de cada casa, agora: a casa acende enquanto tem um.
     Confusao::Matriz errosNaCasa{};

@@ -32,6 +32,12 @@ std::string TextoDaExtra(const float extra) {
     return "+" + std::to_string(decimos / 10) + "." + std::to_string(decimos % 10);
 }
 
+std::string ComDuasCasas(const float nota) {
+    char texto[32];
+    std::snprintf(texto, sizeof(texto), "%.2f", static_cast<double>(nota));
+    return texto;
+}
+
 bool ECheia(const float nota) {
     // >= e nao ==: Somar ja limita em kNotaMaxima, entao passar nao deveria acontecer.
     return nota >= kNotaMaxima;

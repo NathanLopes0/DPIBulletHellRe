@@ -106,7 +106,6 @@ private:
     static constexpr Uint8 kRetratoApagado = 90;
 
     [[nodiscard]] static Painel::Jogador DoAluno(int aluno);
-    [[nodiscard]] static Vector3 ParaVector3(const SDL_Color& cor);
     [[nodiscard]] SDL_Color CorDoAluno(int aluno) const;
     [[nodiscard]] bool EmDupla() const { return mVotacao.Alunos() > 1; }
 

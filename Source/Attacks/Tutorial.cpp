@@ -7,21 +7,16 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Etapas.h"
+
 namespace Tutorial {
 
     Etapa EtapaEm(const float t) {
-        float fim = 0.0f;
-        for (std::size_t k = 0; k < kEtapas; ++k) {
-            fim += kDuracoes[k];
-            if (t < fim) return static_cast<Etapa>(k);
-        }
-        return Etapa::Fim;
+        return static_cast<Etapa>(Etapas::NoTempo(kDuracoes, t));
     }
 
     float ComecoDa(const Etapa e) {
-        float comeco = 0.0f;
-        for (std::size_t k = 0; k < static_cast<std::size_t>(e) && k < kEtapas; ++k) comeco += kDuracoes[k];
-        return comeco;
+        return Etapas::ComecoDa(kDuracoes, static_cast<std::size_t>(e));
     }
 
     float NaEtapa(const float t) {

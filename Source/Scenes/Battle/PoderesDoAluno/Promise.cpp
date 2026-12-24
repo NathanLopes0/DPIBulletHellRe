@@ -18,7 +18,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -40,11 +40,6 @@ namespace {
     constexpr float kClarao = 40.0f;
     /// O ".then()" aparece no maximo uma vez a cada tanto (s): com muitas promessas, nao fica na tela.
     constexpr float kEntreCarimbos = 2.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class Promise final : public Poder {
     public:

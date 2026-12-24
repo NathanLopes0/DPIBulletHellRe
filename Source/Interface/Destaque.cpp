@@ -50,8 +50,7 @@ namespace Destaque {
     }
 
     float Suave(const float x) {
-        const float u = DeZeroAUm(x);
-        return u * u * (3.0f - 2.0f * u);
+        return Math::Suave(x);
     }
 
     float Estalo(const float x) {

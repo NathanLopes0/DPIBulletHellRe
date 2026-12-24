@@ -526,10 +526,6 @@ void Salles::AtualizarHash(const float deltaTime) {
     }
 }
 
-std::optional<Vector2> Salles::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
 void Salles::DerrubarPilha() {
     // A pilha cai aberta em leque, cada bloco num angulo.
     const int n = static_cast<int>(mPilha.size());

@@ -14,7 +14,7 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -35,11 +35,6 @@ namespace {
     constexpr float kMeiaFaixa = 4.0f;
     /// O que passa pisca por tanto (s).
     constexpr float kPisca = 0.45f;
-
-    Vector2 CentroDe(const BossProjectile& p) {
-        const auto* colisor = p.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : p.GetPosition();
-    }
 
     class Semaforo final : public Poder {
     public:

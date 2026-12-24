@@ -31,24 +31,11 @@ void Goulart::SortearALuta() {
 
 BossProjectile* Goulart::Um(const char* gatilho, const Vector2 onde, const std::string& cara, const float escala,
                             const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez);
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade);
+    if (!p) return nullptr;
     p->SetScale(escala);
     Cara(p, cara);
     return p;
-}
-
-float Goulart::AnguloAteOAluno(const Vector2 de) const {
-    const Vector2 d = PosicaoDoAluno() - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
 void Goulart::Levar(BossProjectile* p, const Vector2 para, const float deltaTime, const float rapidez) {
@@ -62,17 +49,9 @@ void Goulart::Faixa(const float de, const float ate, const float y, const int li
     for (int i = 0; i < linhas; ++i) Linha(Vector2(de, y + 1.5f * static_cast<float>(i)), Vector2(ate, y + 1.5f * static_cast<float>(i)), cor);
 }
 
-void Goulart::PlacarDaFase(const std::string& fase, const std::string& texto) {
-    if (AnuncioDaFase(fase) != texto) RegistrarAnuncio(fase, texto);
-}
-
 void Goulart::Avisar(const std::string& texto, const float duracao) {
     mAviso = texto;
     mAvisoAte = mRelogio + duracao;
-}
-
-std::optional<Vector2> Goulart::AlvoDoMovimento() const {
-    return mAlvo;
 }
 
 void Goulart::Desmontar() {
@@ -102,12 +81,7 @@ void Goulart::OnUpdate(const float deltaTime) {
         Desmontar();
         mFase = fase;
     }
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
 
     if (fase == Escalonador::kFase) AtualizarEscalonador(t, deltaTime);
     else if (fase == Paginacao::kFase) AtualizarPaginacao(t, deltaTime);

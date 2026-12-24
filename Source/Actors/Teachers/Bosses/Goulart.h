@@ -36,7 +36,6 @@ public:
     ~Goulart() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void OnDerrubou(BossProjectile* qual) override;
     void AoTerminarABatalha() override;
 
@@ -61,7 +60,6 @@ private:
     BossProjectile* Um(const char* gatilho, Vector2 onde, const std::string& cara, float escala = 1.0f,
                        std::optional<Vector2> velocidade = std::nullopt);
 
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
     /// Leva o projetil 'p' na direcao de 'para', sem passar dele: o cartao que anda ate a vaga.
     static void Levar(BossProjectile* p, Vector2 para, float deltaTime, float rapidez = 9.0f);
 
@@ -72,14 +70,12 @@ private:
     /// Uma faixa grossa: 'linhas' linhas lado a lado, de 'de' a 'ate' em x, na altura 'y'.
     void Faixa(float de, float ate, float y, int linhas, SDL_Color cor);
 
-    void PlacarDaFase(const std::string& fase, const std::string& texto);
     /// Um texto no placar por um instante: fork, kill -9, falta de pagina...
     void Avisar(const std::string& texto, float duracao = 1.1f);
     std::string mAviso;
     float mAvisoAte = -1.0f;
     float mRelogio = 0.0f;
 
-    std::optional<Vector2> mAlvo;
 
     // ---- Fase 1: o escalonador ----
 

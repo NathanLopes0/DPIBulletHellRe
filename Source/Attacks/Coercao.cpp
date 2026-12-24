@@ -10,14 +10,14 @@
 #include <random>
 #include <utility>
 
+#include "../Motor/Math.h"
+
 namespace Coercao {
 
     namespace {
         /// Os produtos do "a" * "b": de 8 a 16, para o anel ter o que contar.
         constexpr std::array<std::pair<int, int>, 8> kProdutos = {{
             {2, 4}, {2, 5}, {3, 4}, {2, 7}, {3, 5}, {4, 4}, {2, 6}, {4, 3}}};
-
-        constexpr float kPi = 3.14159265358979f;
 
         int Entre(std::mt19937& g, const int de, const int ate) {
             return std::uniform_int_distribution<int>(de, ate)(g);
@@ -226,7 +226,7 @@ namespace Coercao {
     std::vector<Ponto> DesviosDaPalavra(const int letras, const float direcao) {
         // De frente para quem recebe: a palavra que desce le da esquerda para
         // a direita na tela.
-        const float rad = direcao * kPi / 180.0f;
+        const float rad = direcao * Math::Pi / 180.0f;
         const float px = std::sin(rad);
         const float py = -std::cos(rad);
         std::vector<Ponto> desvios;

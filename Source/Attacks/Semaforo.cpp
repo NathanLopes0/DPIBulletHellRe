@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../Motor/Math.h"
+
 namespace Semaforo {
 
     namespace {
@@ -205,8 +207,7 @@ namespace Semaforo {
 
     Ponto NoGiro(const int i, const int n, const float t) {
         if (n <= 0) return {};
-        const float volta = 6.2831853f;
-        const float a = volta * (static_cast<float>(i) / static_cast<float>(n) + kVoltasPorSegundo * t);
+        const float a = Math::TwoPi * (static_cast<float>(i) / static_cast<float>(n) + kVoltasPorSegundo * t);
         return {kRaioDoGiro * std::cos(a), kRaioDoGiro * std::sin(a)};
     }
 

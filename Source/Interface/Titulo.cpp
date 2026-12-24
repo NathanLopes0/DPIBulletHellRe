@@ -8,6 +8,8 @@
 #include <cmath>
 #include <limits>
 
+#include "../Motor/Math.h"
+
 namespace Titulo {
 
 namespace {
@@ -52,10 +54,9 @@ std::vector<Colocada> Montar(const std::vector<Retangulo>& quadros, const float 
 }
 
 int Balanco(const float tempo, const size_t letra) {
-    constexpr float kVolta = 6.28318530718f;
     const float fase = tempo / kPeriodoDoBalanco - kAtrasoEntreLetras * static_cast<float>(letra);
     // Para cima primeiro, e em pixels inteiros.
-    return static_cast<int>(std::lround(-kAlturaDoBalanco * std::sin(kVolta * fase)));
+    return static_cast<int>(std::lround(-kAlturaDoBalanco * std::sin(Math::TwoPi * fase)));
 }
 
 int XDaBala(const float tempo, const Faixa& faixa, const int bala, const float larguraDaTela,

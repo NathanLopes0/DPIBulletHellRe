@@ -8,6 +8,8 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "Etapas.h"
+
 namespace Disco {
 
     const char* Nome(const Algoritmo a) {
@@ -20,12 +22,7 @@ namespace Disco {
     }
 
     int EtapaNoTempo(const float t) {
-        float fim = 0.0f;
-        for (size_t k = 0; k < kDuracoes.size(); ++k) {
-            fim += kDuracoes[k];
-            if (t < fim) return static_cast<int>(k);
-        }
-        return static_cast<int>(kDuracoes.size()) - 1;
+        return Etapas::NoTempo(kDuracoes, t);
     }
 
     float XDoCilindro(const int c, const float x, const float largura) {

@@ -38,7 +38,6 @@ public:
     ~Arroyo() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void AoTerminarABatalha() override;
     /// No Hanoi, a conta do disco no ar que caiu (na dupla, o fio da explicacao): fica de fora ate
     /// o disco pousar.
@@ -63,7 +62,6 @@ private:
     BossProjectile* Um(const char* gatilho, Vector2 onde, const std::string& cara, float escala = 1.0f,
                        std::optional<Vector2> velocidade = std::nullopt);
 
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
     /// Um leque de 'quantos' mirado no aluno, mais aberto quanto mais tiros.
     void LequeNoAluno(const char* gatilho, Vector2 de, int quantos);
 
@@ -77,7 +75,6 @@ private:
     /// Uma linha grossa: tres lado a lado.
     void Grossa(Vector2 de, Vector2 ate, SDL_Color cor);
 
-    std::optional<Vector2> mAlvo;
     [[nodiscard]] float AlturaDoProfessor() const;
 
     /// A fase da vez ja tirou os sorteios dela? A troca de fase (Desmontar) zera.

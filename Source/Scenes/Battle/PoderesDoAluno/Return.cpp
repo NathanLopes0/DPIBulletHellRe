@@ -20,6 +20,7 @@
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
@@ -35,11 +36,6 @@ namespace {
     /// O cartao: a meia largura e a meia altura (px).
     constexpr float kCartaoX = 18.0f;
     constexpr float kCartaoY = 11.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class Return final : public Poder {
     public:

@@ -44,7 +44,6 @@ public:
     ~Daniel() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override { return mAlvo; }
     void AoTerminarABatalha() override;
 
 protected:
@@ -72,15 +71,11 @@ private:
     /// Um leque do professor, mirado no aluno.
     void Leque(Vector2 de, int quantos, float abertura, float velocidade);
 
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
 
     std::string mFase;
     float mRelogio = 0.0f;
     /// 'manterOsPontos': da coleta para as k-medias, os pontos do grafico ficam.
     void Desmontar(bool manterOsPontos = false);
-    std::optional<Vector2> mAlvo;
-    /// O professor varre o alto devagar: 'periodo' segundos de um lado ao outro e de volta.
-    void Varrer(float t, float amplitude, float periodo);
 
     // O desenho: o das linhas (Boss::mLinhas) embaixo dos projeteis, e o dos efeitos por cima.
     DrawLinhasComponent* mEfeitos = nullptr;

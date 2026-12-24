@@ -89,7 +89,7 @@ void Vladimir::AtualizarFita() {
         mMarcas.fill(nullptr);
         if (mAnuncioDaFita.empty()) mAnuncioDaFita = AnuncioDaFase(Fita::kFaseDaFita);
         RegistrarAnuncio(Fita::kFaseDaFita, mAnuncioDaFita);
-        CriarLinhas();
+        CriarLinhas(kOrdemDasLinhas);
     }
 
     // A marca que nao esta mais na fileira sai da conta (o pool pode te-la dado a outro tiro).
@@ -211,10 +211,6 @@ std::string Vladimir::AvisoDoIntercambio() const {
     return Alfabeto::kAvisoDaTroca;
 }
 
-std::optional<Vector2> Vladimir::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
 std::string Vladimir::CaraDoEstado(const int q, const bool aceso) {
     return "Q" + std::to_string(q) + (aceso ? "Aceso" : "");
 }
@@ -222,16 +218,6 @@ std::string Vladimir::CaraDoEstado(const int q, const bool aceso) {
 Vector2 Vladimir::CentroDoEstado(const int q) {
     const auto i = static_cast<size_t>(q < 0 || q >= Automato::kEstados ? 0 : q);
     return Vector2(Automato::kXDosEstados[i], Automato::kYDosEstados[i]);
-}
-
-std::vector<BossProjectile*> Vladimir::NoPosto(const char* posto) const {
-    std::vector<BossProjectile*> achados;
-    const auto* batalha = Batalha();
-    if (!batalha || !batalha->GerenteDeProjeteis()) return achados;
-    for (const auto& p : batalha->GerenteDeProjeteis()->GetBossProjectiles()) {
-        if (p && p->GetState() == ActorState::Active && p->Posto() == posto) achados.push_back(p.get());
-    }
-    return achados;
 }
 
 void Vladimir::OnIntercambio() {
@@ -356,13 +342,6 @@ std::vector<BossProjectile*> Vladimir::DispararDe(const char* gatilho, const Vec
     return mDisparados;
 }
 
-void Vladimir::CriarLinhas() {
-    if (mLinhas || !mScene) return;
-    auto ator = std::make_unique<Actor>(mScene);
-    mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-    mScene->AddActor(std::move(ator));
-}
-
 void Vladimir::ComecarRodada(const int rodada, const float inicio) {
     // O que sobrou da linha anterior sai.
     for (BossProjectile* no : NoPosto(Compilador::kPostoDaArvore)) no->Kill();
@@ -409,7 +388,7 @@ void Vladimir::AtualizarCompilador(const float deltaTime) {
         mLexemas.clear();
         if (mAnuncioDoCompilador.empty()) mAnuncioDoCompilador = AnuncioDaFase(kFaseDoCompilador);
         RegistrarAnuncio(kFaseDoCompilador, mAnuncioDoCompilador);
-        CriarLinhas();
+        CriarLinhas(kOrdemDasLinhas);
         const auto largura = static_cast<float>(mScene && mScene->GetGame() ? mScene->GetGame()->GetWindowWidth() : 1200);
         mAlvo = Vector2(largura / 2.0f, kYDaLinha);
     }

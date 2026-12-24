@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "Player.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/RigidBodyComponent.h"
@@ -142,15 +143,11 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
             // colega que precisa dele. As contas sao nos centros dos colisores; o alvo volta para a
             // posicao do ator, que e o que o piloto compara.
             if (const Player* outro = b->JogadorEm(1) ? b->OutroJogador(&aluno) : nullptr) {
-                const auto centro = [](const Player& p) {
-                    const auto* c = p.GetComponent<CircleColliderComponent>();
-                    return c ? c->GetCenter() : p.GetPosition();
-                };
-                const Vector2 desvio = centro(aluno) - aluno.GetPosition();
+                const Vector2 desvio = CentroDe(aluno) - aluno.GetPosition();
                 Simulacao::NaDupla d;
                 d.eu = b->JogadorEm(1) == &aluno ? 1 : 0;
-                d.onde = centro(aluno);
-                d.parceiro = centro(*outro);
+                d.onde = CentroDe(aluno);
+                d.parceiro = CentroDe(*outro);
                 d.deBranco = aluno.DeBranco();
                 d.parceiroDeBranco = outro->DeBranco();
                 d.emFoco = aluno.GetScene()->GetGame()->ConfiguracaoDaSimulacao().emFoco;

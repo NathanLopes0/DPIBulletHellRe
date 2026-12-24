@@ -7,8 +7,6 @@
 
 #include <SDL_scancode.h>
 #include <algorithm>
-#include <iomanip>
-#include <sstream>
 
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Fontes.h"
@@ -31,14 +29,9 @@
 #include "../Personagem/ComporPersonagem.h"
 #include "../Personagem/PersonagensArquivo.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Regras/Nota.h"
 
 namespace {
-
-    std::string ComDuasCasas(const float nota) {
-        std::ostringstream s;
-        s << std::fixed << std::setprecision(2) << nota;
-        return s.str();
-    }
 }
 
 Atracao::Atracao(Game* game)
@@ -161,7 +154,7 @@ Atracao::Cartaz Atracao::CriarMelhores(const std::vector<Exportacao::FichaDeAlun
             cartaz.push_back(Texto(Matricula::ParaOutros(l.um), largura * 0.50f, y, 32, 240, Color::White));
         }
         // Sem dourado por nota cheia aqui, e sem verde de aprovacao.
-        cartaz.push_back(Texto(ComDuasCasas(l.nota), largura * (dupla ? 0.69f : 0.64f), y, 32, 200,
+        cartaz.push_back(Texto(Nota::ComDuasCasas(l.nota), largura * (dupla ? 0.69f : 0.64f), y, 32, 200,
                                l.posicao == 1 ? Color::Gold : Color::White));
     }
 
@@ -215,7 +208,7 @@ Atracao::Cartaz Atracao::CriarSemestres(const std::vector<Exportacao::FichaDeAlu
         cartaz.push_back(Texto(std::to_string(l.marca.aprovadas) + " de " + std::to_string(l.marca.provas),
                                largura * (dupla ? 0.65f : 0.58f), y, 28, 160, Color::LightBlue));
         // O semestre concluido em dourado, como no ranking.
-        cartaz.push_back(Texto("CR " + ComDuasCasas(l.marca.cr), largura * (dupla ? 0.78f : 0.72f), y, 32, 220,
+        cartaz.push_back(Texto("CR " + Nota::ComDuasCasas(l.marca.cr), largura * (dupla ? 0.78f : 0.72f), y, 32, 220,
                                l.marca.concluido ? Color::Gold : Color::White));
     }
     return cartaz;

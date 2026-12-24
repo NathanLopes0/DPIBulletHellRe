@@ -37,7 +37,6 @@ public:
     ~Michel() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void OnDerrubou(BossProjectile* qual) override;
     void AoTerminarABatalha() override;
 
@@ -61,12 +60,8 @@ private:
     BossProjectile* Um(const char* gatilho, Vector2 onde, const std::string& cara,
                        std::optional<Vector2> velocidade = std::nullopt);
 
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
-    [[nodiscard]] static float AnguloAte(Vector2 de, Vector2 para);
-    static void Mover(BossProjectile* p, Vector2 onde, Vector2 velocidade);
     /// As posicoes dos alunos em campo.
     [[nodiscard]] std::vector<Vector2> Alunos() const;
-    [[nodiscard]] bool NoCampo(Vector2 p, float folga = 0.0f) const;
 
     std::string mFase;
     void Desmontar();
@@ -78,9 +73,6 @@ private:
     float mRelogio = 0.0f;
     int mEtapaAnterior = -1;
 
-    std::optional<Vector2> mAlvo;
-    /// O professor varre o alto: 'periodo' segundos de um lado ao outro e de volta.
-    void Varrer(float t, float amplitude, float periodo);
 
     // ---- Fase 1: a camera escura ----
 

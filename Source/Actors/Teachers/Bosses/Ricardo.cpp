@@ -251,16 +251,6 @@ void Ricardo::AtualizarPipeline(const float deltaTime) {
     }
 }
 
-std::vector<BossProjectile*> Ricardo::NoPosto(const char* posto) const {
-    std::vector<BossProjectile*> achados;
-    const auto* batalha = Batalha();
-    if (!batalha || !batalha->GerenteDeProjeteis()) return achados;
-    for (const auto& p : batalha->GerenteDeProjeteis()->GetBossProjectiles()) {
-        if (p && p->GetState() == ActorState::Active && p->Posto() == posto) achados.push_back(p.get());
-    }
-    return achados;
-}
-
 Logica::Porta Ricardo::PortaEm(const float t) const {
     if (const auto porta = Logica::LerPorta(AnuncioDaFaseEm(Logica::kFaseDasPortas, t), Logica::kBits)) {
         return *porta;

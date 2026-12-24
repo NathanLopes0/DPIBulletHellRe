@@ -21,6 +21,7 @@
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
@@ -46,11 +47,6 @@ namespace {
         if (rumo.LengthSq() < 1.0f) rumo = Vector2(0.0f, -1.0f);
         rumo.Normalize();
         return rumo;
-    }
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
     }
 
     /// O molde de todas: o anuncio do nome no comeco da luta, e nenhuma barra na grade - a conexao

@@ -256,7 +256,7 @@ public:
 
     /// Para onde o professor quer ir, quando e ele quem diz - o movimento "Conduzido" de fases.json
     /// o leva ate la. Sem alvo, o Conduzido o deixa parado.
-    [[nodiscard]] virtual std::optional<Vector2> AlvoDoMovimento() const { return std::nullopt; }
+    [[nodiscard]] const std::optional<Vector2>& AlvoDoMovimento() const { return mAlvo; }
 
     /// A fase em que o chefe esta agindo - a mesma que escolhe o movimento e os ataques do quadro.
     /// Vazio antes do primeiro OnUpdate.
@@ -301,9 +301,27 @@ protected:
     /// Onde esta o aluno mirado; sem aluno, o meio do pe do campo.
     [[nodiscard]] Vector2 PosicaoDoAluno() const;
 
+    /// Os alunos da luta, sem os vazios. Fora de uma batalha, nenhum.
+    [[nodiscard]] std::vector<Player*> Jogadores() const;
+
+    /// O rumo de 'de' a 'para', em graus.
+    [[nodiscard]] static float AnguloAte(Vector2 de, Vector2 para);
+    /// O rumo de 'de' ao aluno mirado (PosicaoDoAluno), em graus.
+    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
+
+    /// Se 'p' esta no campo, com 'folga' (px) para fora dele.
+    [[nodiscard]] bool DentroDoCampo(Vector2 p, float folga = 0.0f) const;
+
     /// Aponta 'd' de 'de' para o aluno, normalizado; sem aluno, deixa 'd' como esta.
     void ApontarParaOAluno(const Vector2& de, Vector2& d) const;
 
+    /// Para onde o movimento "Conduzido" leva o professor (AlvoDoMovimento).
+    std::optional<Vector2> mAlvo;
+    /// Poe o alvo a varrer o alto do campo: 'periodo' segundos de um lado ao outro e de volta.
+    void VarrerOAlto(float t, float amplitude, float periodo);
+
+    /// Troca o texto do placar da fase, se ele e outro, sem guardar o do arquivo.
+    void PlacarDaFase(const std::string& fase, const std::string& texto);
     /// Troca o texto do placar de uma fase, guardando o do arquivo para RestaurarAnuncio.
     void TrocarAnuncio(const std::string& fase, const std::string& texto);
 
@@ -339,6 +357,10 @@ protected:
                                             std::optional<float> abertura = std::nullopt,
                                             std::optional<float> velocidade = std::nullopt, int alvo = -1,
                                             float rapidez = 1.0f);
+    /// Puxa 'gatilho' e fica com um projetil so, parado em 'onde'; nulo se nenhum nasceu. Com 'velocidade', o
+    /// disparo sai no rumo e na rapidez dela; sem ela, na rapidez 'semRumo' - vazia, a de fases.json.
+    BossProjectile* SoltarUm(const char* gatilho, Vector2 onde, std::optional<Vector2> velocidade,
+                             std::optional<float> semRumo = std::nullopt);
     /// Se um disparo dirigido esta em curso: o chefe que acrescenta algo a ele, no CustomizeAttackParams.
     [[nodiscard]] bool EmDisparoDirigido() const { return mDirigido.has_value(); }
 
@@ -353,11 +375,22 @@ protected:
     static void Cara(BossProjectile* p, const std::string& cara);
     static void Andar(BossProjectile* p, Vector2 velocidade);
     static void Parar(BossProjectile* p);
+    /// Poe 'p' em 'onde'. Quem o leva e o chefe: a 'velocidade' so serve ao raspao e ao desenho.
+    static void Mover(BossProjectile* p, Vector2 onde, Vector2 velocidade);
+    /// Os 'ps' de um disparo de 'centro' e 'abertura' (graus) ja andando, no leque do WaveAttack: ele so poe a
+    /// velocidade no primeiro quadro do tiro, e quem le o tiro no quadro em que ele nasce precisa dela ja.
+    static void AndarEmLeque(const std::vector<BossProjectile*>& ps, float centro, float abertura, float velocidade);
+    /// Os projeteis do chefe que estao no posto 'posto', na ordem em que nasceram.
+    [[nodiscard]] std::vector<BossProjectile*> NoPosto(const std::string& posto) const;
 
     // ---- O desenho de linhas no campo ----
 
     /// As linhas do quadro: o chefe que desenha a cria na primeira vez e a limpa a cada quadro.
     DrawLinhasComponent* mLinhas = nullptr;
+    /// Cria as linhas, na ordem de desenho 'ordem', se ainda nao existem.
+    void CriarLinhas(int ordem);
+    /// O comeco do quadro de quem desenha: cria as linhas, se for a primeira vez, e as limpa.
+    void ComecarLinhas(int ordem);
     void Linha(Vector2 de, Vector2 ate, SDL_Color cor);
     void Tracejada(Vector2 de, Vector2 ate, SDL_Color cor, float traco = 8.0f);
     void Circulo(Vector2 centro, float raio, SDL_Color cor, int lados = 16);

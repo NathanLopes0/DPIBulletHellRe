@@ -12,7 +12,7 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF340.h"
 #include "../../../Interface/Hud.h"
@@ -24,11 +24,6 @@ namespace {
 
     /// O ponto do mark em cada marcado (px).
     constexpr float kMarca = 4.0f;
-
-    Vector2 CentroDe(const BossProjectile& p) {
-        const auto* colisor = p.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : p.GetPosition();
-    }
 
     class ColetorDeLixo final : public Poder {
     public:

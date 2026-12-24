@@ -14,7 +14,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF331.h"
 #include "../../../Interface/Hud.h"
@@ -29,11 +29,6 @@ namespace {
     constexpr float kEstado = 9.0f;
     constexpr float kAnel = 46.0f;
     constexpr float kAbrir = 0.15f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     /// A ponta de seta em 'ponta', vindo de 'rumo' (unitario).
     void Ponta(DrawLinhasComponent& l, const Vector2 ponta, const Vector2 rumo, const SDL_Color cor) {

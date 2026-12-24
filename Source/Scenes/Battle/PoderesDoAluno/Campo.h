@@ -429,7 +429,6 @@ namespace PoderesDoAluno {
 
     /// A cor com o alfa vezes 'alfa' (0 a 1).
     SDL_Color ComAlfa(SDL_Color c, float alfa);
-    Vector3 ParaVector3(const SDL_Color& c);
     void Circulo(DrawLinhasComponent& l, Vector2 centro, float raio, SDL_Color cor, int lados = 16);
     void Retangulo(DrawLinhasComponent& l, Vector2 de, Vector2 ate, SDL_Color cor);
     /// Um traco cheio de 'a' a 'b', com 'largura' px.

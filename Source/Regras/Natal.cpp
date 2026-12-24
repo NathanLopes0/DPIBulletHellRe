@@ -7,11 +7,11 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../Motor/Math.h"
+
 namespace Natal {
 
 namespace {
-    constexpr float kVolta = 6.28318530718f;
-
     /// A cabeca de quem tem corpo: a aba um pouco mais larga que ela, descendo um terco dela, e o
     /// gorro so um pouco torto.
     constexpr float kAbaPorCabeca = 1.12f;
@@ -179,7 +179,7 @@ Neve::Floco Neve::Sortear(const bool noAlto) {
     f.queda = (kQuedaDoMenor + perto * (kQuedaDoMaior - kQuedaDoMenor)) * (0.85f + 0.3f * zeroUm(mSorteio));
     f.luz = 150.0f + perto * 95.0f;
     f.balanco = 6.0f + 16.0f * zeroUm(mSorteio);
-    f.fase = kVolta * zeroUm(mSorteio);
+    f.fase = Math::TwoPi * zeroUm(mSorteio);
     f.x = mLargura * zeroUm(mSorteio);
     f.y = noAlto ? -f.lado - 40.0f * zeroUm(mSorteio) : mAltura * zeroUm(mSorteio);
     return f;
@@ -188,7 +188,7 @@ Neve::Floco Neve::Sortear(const bool noAlto) {
 void Neve::Atualizar(const float deltaTime) {
     for (Floco& f : mFlocos) {
         f.y += f.queda * deltaTime;
-        f.fase = std::fmod(f.fase + kVolta * kRitmoDoBalanco * deltaTime, kVolta);
+        f.fase = std::fmod(f.fase + Math::TwoPi * kRitmoDoBalanco * deltaTime, Math::TwoPi);
         // Saiu por baixo: volta por cima, num lugar novo.
         if (f.y - f.lado > mAltura) f = Sortear(true);
     }

@@ -6,17 +6,12 @@
 #include "Matricula.h"
 
 #include <algorithm>
-#include <cstdio>
+
+#include "../Regras/Nota.h"
 
 namespace Rival {
 
 namespace {
-
-    std::string Numero(const float v) {
-        char b[32];
-        std::snprintf(b, sizeof(b), "%.2f", static_cast<double>(v));
-        return b;
-    }
 
     std::string Lugar(const int p) { return std::to_string(p) + "º"; }
 
@@ -81,12 +76,12 @@ std::string Frase(const Situacao& s) {
         case Tipo::Sozinho:
             return "Ninguém mais jogou: o ranking é seu";
         case Tipo::Estreante:
-            return "Último da turma: " + s.alvo.quem + " com " + Numero(s.alvo.nota);
+            return "Último da turma: " + s.alvo.quem + " com " + Nota::ComDuasCasas(s.alvo.nota);
         case Tipo::Atras:
-            return "Rival: " + s.alvo.quem + " (" + Lugar(s.posicaoDoAlvo) + ") · faltam " + Numero(s.distancia);
+            return "Rival: " + s.alvo.quem + " (" + Lugar(s.posicaoDoAlvo) + ") · faltam " + Nota::ComDuasCasas(s.distancia);
         case Tipo::Lider:
             if (s.distancia <= 0.0f) return "1º da turma, empatado com " + s.alvo.quem;
-            return "1º da turma · " + s.alvo.quem + " vem " + Numero(s.distancia) + " atrás";
+            return "1º da turma · " + s.alvo.quem + " vem " + Nota::ComDuasCasas(s.distancia) + " atrás";
     }
     return {};
 }
@@ -105,7 +100,7 @@ std::string FraseDoResultado(const std::vector<Colega>& colegas, const float ant
     // Sem passar ninguem: so fala do rival se a nota desta luta chegou perto dele.
     const Situacao s = Da(colegas, depois);
     if (s.tipo == Tipo::Atras && s.distancia <= kPerto) {
-        return "Faltaram " + Numero(s.distancia) + " para passar " + s.alvo.quem;
+        return "Faltaram " + Nota::ComDuasCasas(s.distancia) + " para passar " + s.alvo.quem;
     }
     return {};
 }

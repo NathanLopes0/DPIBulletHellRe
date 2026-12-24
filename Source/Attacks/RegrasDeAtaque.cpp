@@ -9,6 +9,9 @@
 
 namespace {
 
+    using LeituraDeJson::Contem;
+    using LeituraDeJson::Numero;
+
     const std::vector<std::string> kMotions   = {"Path", "Tracking", "Wobble", "MiraPeriodica",
                                                  "Amarrar", "Ancorar"};
     const std::vector<std::string> kModifiers = {"Accelerate", "SlowDown", "Activate",
@@ -21,21 +24,12 @@ namespace {
                                               "baldes", "chaves", "arvore", "vetor",
                                               "tabela", "aviso", "cronograma", "objetivo"};
 
-    bool Contem(const std::vector<std::string>& lista, const std::string& v) {
-        for (const auto& x : lista) if (x == v) return true;
-        return false;
-    }
-
-    float Campo(const nlohmann::json& j, const char* nome, float padrao) {
-        return (j.contains(nome) && j[nome].is_number()) ? j[nome].get<float>() : padrao;
-    }
-
     RitmoDeCiclos LerRitmo(const nlohmann::json& j) {
         RitmoDeCiclos r;
         if (!j.is_object()) return r;
-        r.atraso           = Campo(j, "atraso", 0.0f);
-        r.duracaoInvestida = Campo(j, "investida", 0.2f);
-        r.duracaoPausa     = Campo(j, "pausa", 1.0f);
+        r.atraso           = Numero(j, "atraso", 0.0f);
+        r.duracaoInvestida = Numero(j, "investida", 0.2f);
+        r.duracaoPausa     = Numero(j, "pausa", 1.0f);
         r.repeticoes       = (j.contains("repeticoes") && j["repeticoes"].is_number_integer())
                              ? j["repeticoes"].get<int>() : 1;
         return r;
@@ -58,21 +52,21 @@ namespace {
         d.formaPorIndice  = (j.contains("formaPorIndice") && j["formaPorIndice"].is_string())
                                 ? j["formaPorIndice"].get<std::string>() : "";
         d.mira            = (j.contains("mira")  && j["mira"].is_string())  ? j["mira"].get<std::string>()  : "";
-        d.parametroDaMira = Campo(j, "antecipacao", 0.0f);
-        d.velocidade      = Campo(j, "velocidade", 0.0f);
-        d.atraso          = Campo(j, "atraso", 0.0f);
-        d.pararPor        = Campo(j, "pararPor", 0.0f);
+        d.parametroDaMira = Numero(j, "antecipacao", 0.0f);
+        d.velocidade      = Numero(j, "velocidade", 0.0f);
+        d.atraso          = Numero(j, "atraso", 0.0f);
+        d.pararPor        = Numero(j, "pararPor", 0.0f);
 
         if (j.contains("pararNoPonto") && j["pararNoPonto"].is_number_integer()) {
             d.pararNoPonto = j["pararNoPonto"].get<int>();
         }
-        d.forca           = Campo(j, "forca", 0.0f);
-        d.duracao         = Campo(j, "duracao", 0.0f);
-        d.amplitude       = Campo(j, "amplitude", 0.0f);
-        d.frequencia      = Campo(j, "frequencia", 0.0f);
-        d.fator           = Campo(j, "fator", 1.0f);
-        d.moduloInvestida = Campo(j, "investida", 0.0f);
-        d.moduloPausa     = Campo(j, "pausa", 0.0f);
+        d.forca           = Numero(j, "forca", 0.0f);
+        d.duracao         = Numero(j, "duracao", 0.0f);
+        d.amplitude       = Numero(j, "amplitude", 0.0f);
+        d.frequencia      = Numero(j, "frequencia", 0.0f);
+        d.fator           = Numero(j, "fator", 1.0f);
+        d.moduloInvestida = Numero(j, "investida", 0.0f);
+        d.moduloPausa     = Numero(j, "pausa", 0.0f);
 
         if (j.contains("velocidadeInicial") && j["velocidadeInicial"].is_array()
             && j["velocidadeInicial"].size() == 2) {
@@ -84,10 +78,10 @@ namespace {
         d.escreve = (j.contains("escreve") && j["escreve"].is_string())
                         ? j["escreve"].get<std::string>() : "";
 
-        d.resolve = Campo(j, "resolve", 0.5f);
+        d.resolve = Numero(j, "resolve", 0.5f);
 
-        d.dx = Campo(j, "dx", 0.0f);
-        d.dy = Campo(j, "dy", 0.0f);
+        d.dx = Numero(j, "dx", 0.0f);
+        d.dy = Numero(j, "dy", 0.0f);
 
         // A janela que nao ficaria e recusada.
         if (d.tipo == "Ancorar") {
@@ -100,7 +94,7 @@ namespace {
             return d;
         }
 
-        d.comprimento = Campo(j, "comprimento", 0.0f);
+        d.comprimento = Numero(j, "comprimento", 0.0f);
         if (j.contains("sentido") && j["sentido"].is_string()) d.sentido = j["sentido"].get<std::string>();
 
         // A corda que nao amarraria nada e recusada.
@@ -267,7 +261,7 @@ namespace {
                 return false;
             }
 
-            const float naPausa = Campo(inv, "velocidadeNaPausa", 15.0f);
+            const float naPausa = Numero(inv, "velocidadeNaPausa", 15.0f);
             if (naPausa <= 0.0f) {
                 // A direcao mora dentro do vetor velocidade.
                 problemas.emplace_back(onde + "\"velocidadeNaPausa\" nao pode ser zero: a "
@@ -285,7 +279,7 @@ namespace {
             DescricaoDeBehavior pulso;
             pulso.tipo = "PulsoDeVelocidade";
             pulso.ritmo = ritmo;   // O mesmo ritmo, por construcao.
-            pulso.moduloInvestida = Campo(inv, "velocidadeNaInvestida", 0.0f);
+            pulso.moduloInvestida = Numero(inv, "velocidadeNaInvestida", 0.0f);
             pulso.moduloPausa = naPausa;
             r.modifiers.push_back(pulso);
         }

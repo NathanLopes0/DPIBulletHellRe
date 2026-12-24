@@ -414,7 +414,7 @@ namespace {
             if (!mAtivo) return;
             const float t = o.Tempo() - mInicio;
             const float u = std::clamp(t / Poder::kJuntaDasKMedias, 0.0f, 1.0f);
-            const float suave = u * u * (3.0f - 2.0f * u);
+            const float suave = Math::Suave(u);
             for (const Membro& m : mMembros) {
                 if (!Vivo(o, m) || m.grupo < 0) continue;
                 const Vector2 c = mCentros[static_cast<size_t>(m.grupo)];

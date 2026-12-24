@@ -6,9 +6,9 @@
 #include "Boletim.h"
 
 #include <algorithm>
-#include <cstdio>
 
 #include "../Regras/Dificuldade.h"
+#include "../Regras/Nota.h"
 
 namespace Boletim {
 
@@ -78,9 +78,7 @@ namespace Boletim {
 
     std::string Nota(const float n) {
         if (n <= 0.0f) return "-";
-        char b[16];
-        std::snprintf(b, sizeof(b), "%.2f", static_cast<double>(n));
-        return b;
+        return Nota::ComDuasCasas(n);
     }
 
     std::string Periodo(const int n) {

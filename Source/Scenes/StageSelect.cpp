@@ -20,8 +20,6 @@
 #include "../Curso/MateriasArquivo.h"
 #include "../Regras/Nota.h"
 #include "../Entrada/Navegacao.h"
-#include <sstream>
-#include <iomanip>
 #include "../Motor/Math.h"
 #include "../Actors/Buttons/StageSelectButton.h"
 #include "../Motor/Font.h"
@@ -476,10 +474,8 @@ void StageSelect::CriarProvaDaSemana() {
         caixa(Vector2(kProvaX - 112.0f, y), 12.0f, 12.0f, medalhas[i], medalhas[i], 0, kOrdemDoCartao + 1);
         if (static_cast<size_t>(i) < ranking.size()) {
             const ProvaDaSemana::Colocado& c = ranking[static_cast<size_t>(i)];
-            std::stringstream nota;
-            nota << std::fixed << std::setprecision(2) << c.nota;
             texto(c.quem, Vector2(kProvaX - 6.0f, y), 15, 172, i == 0 ? Color::White : Color::LightBlue, true);
-            texto(nota.str(), Vector2(kProvaX + 100.0f, y), 15, 60, i == 0 ? Color::White : Color::LightBlue);
+            texto(Nota::ComDuasCasas(c.nota), Vector2(kProvaX + 100.0f, y), 15, 60, i == 0 ? Color::White : Color::LightBlue);
         } else {
             texto("ninguém ainda", Vector2(kProvaX - 6.0f, y), 14, 172, Vector3(0.5f, 0.52f, 0.62f), true);
         }
@@ -1106,9 +1102,7 @@ void StageSelect::UpdateStageInfo() const {
             frase = CartaoGamer() ? "NOVO DESAFIANTE!" : "Ainda nao jogou";
         } else {
             // Duas casas pelo mesmo motivo da barra de nota da batalha.
-            std::stringstream ss;
-            ss << (CartaoGamer() ? "HI-SCORE  " : "Maior nota: ") << std::fixed << std::setprecision(2) << nota;
-            frase = ss.str();
+            frase = (CartaoGamer() ? "HI-SCORE  " : "Maior nota: ") + Nota::ComDuasCasas(nota);
         }
 
         // O dourado entra aqui tambem, e nao so na batalha.

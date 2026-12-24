@@ -319,7 +319,7 @@ Actor* Orientador::Figura(const std::string& folha, const std::vector<int>& quad
 std::vector<BossProjectile*> Orientador::TirosSoltos(Battle& batalha) const {
     std::vector<BossProjectile*> soltos;
     if (const ProjectileManager* tiros = batalha.GerenteDeProjeteis()) {
-        for (const auto& p : const_cast<ProjectileManager*>(tiros)->GetBossProjectiles()) {
+        for (const auto& p : tiros->GetBossProjectiles()) {
             if (!p || p->GetState() != ActorState::Active) continue;
             if (!p->Posto().empty() || p->Enfeite() || p->Abrigo()) continue;
             soltos.push_back(p.get());

@@ -13,7 +13,7 @@
 
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -35,11 +35,6 @@ namespace {
     constexpr float kLinhaAte = 112.0f;
     constexpr float kMeiaLinha = 13.0f;
     constexpr float kPulso = 8.0f;
-
-    Vector2 CentroDe(const BossProjectile& p) {
-        const auto* colisor = p.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : p.GetPosition();
-    }
 
     class Breakpoint final : public Poder {
     public:

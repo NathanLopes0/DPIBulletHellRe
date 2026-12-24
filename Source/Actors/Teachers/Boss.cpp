@@ -406,13 +406,8 @@ void Boss::Disparar(const std::string& gatilho, const int alvo, const float rapi
 
 std::vector<Vector2> Boss::PontosDoPosto(const std::string& posto) const {
     std::vector<Vector2> pontos;
-    const auto* batalha = Batalha();
-    if (posto.empty() || !batalha || !batalha->GerenteDeProjeteis()) return pontos;
-
-    for (const auto& p : batalha->GerenteDeProjeteis()->GetBossProjectiles()) {
-        if (!p || p->GetState() != ActorState::Active) continue;
-        if (p->Posto() == posto) pontos.push_back(p->GetPosition());
-    }
+    if (posto.empty()) return pontos;
+    for (const BossProjectile* p : NoPosto(posto)) pontos.push_back(p->GetPosition());
     return pontos;
 }
 
@@ -473,6 +468,20 @@ std::vector<BossProjectile*> Boss::DispararEm(const char* gatilho, const Vector2
     return mCriadosNoDirigido;
 }
 
+BossProjectile* Boss::SoltarUm(const char* gatilho, const Vector2 onde, const std::optional<Vector2> velocidade,
+                               const std::optional<float> semRumo) {
+    std::optional<float> centro, rapidez = semRumo;
+    if (velocidade) {
+        centro = AnguloAte(Vector2::Zero, *velocidade);
+        rapidez = velocidade->Length();
+    }
+    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez);
+    if (criados.empty()) return nullptr;
+    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
+    criados.front()->SetPosition(onde);
+    return criados.front();
+}
+
 // ---- Os projeteis que o chefe segura ----
 
 bool Boss::Vivo(const BossProjectile* p) {
@@ -503,7 +512,46 @@ void Boss::Parar(BossProjectile* p) {
     Andar(p, Vector2::Zero);
 }
 
+void Boss::Mover(BossProjectile* p, const Vector2 onde, const Vector2 velocidade) {
+    if (!p) return;
+    p->SetPosition(onde);
+    Andar(p, velocidade);
+}
+
+void Boss::AndarEmLeque(const std::vector<BossProjectile*>& ps, const float centro, const float abertura,
+                        const float velocidade) {
+    const size_t n = ps.size();
+    const float inicio = centro - abertura / 2.0f;
+    const float passo = n > 1 ? abertura / static_cast<float>(n - 1) : 0.0f;
+    for (size_t i = 0; i < n; ++i) {
+        const float a = Math::ToRadians(inicio + passo * static_cast<float>(i));
+        Andar(ps[i], Vector2(Math::Cos(a), Math::Sin(a)) * velocidade);
+    }
+}
+
+std::vector<BossProjectile*> Boss::NoPosto(const std::string& posto) const {
+    std::vector<BossProjectile*> achados;
+    const auto* batalha = Batalha();
+    if (!batalha || !batalha->GerenteDeProjeteis()) return achados;
+    for (const auto& p : batalha->GerenteDeProjeteis()->GetBossProjectiles()) {
+        if (Vivo(p.get()) && p->Posto() == posto) achados.push_back(p.get());
+    }
+    return achados;
+}
+
 // ---- O desenho de linhas ----
+
+void Boss::CriarLinhas(const int ordem) {
+    if (mLinhas || !mScene) return;
+    auto ator = std::make_unique<Actor>(mScene);
+    mLinhas = ator->AddComponent<DrawLinhasComponent>(ordem);
+    mScene->AddActor(std::move(ator));
+}
+
+void Boss::ComecarLinhas(const int ordem) {
+    CriarLinhas(ordem);
+    if (mLinhas) mLinhas->Limpar();
+}
 
 void Boss::Linha(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
     if (mLinhas) mLinhas->Acrescentar(de, ate, cor);
@@ -685,6 +733,35 @@ Vector2 Boss::PosicaoDoAluno() const {
     return Vector2(campo.x + campo.w / 2.0f, campo.y + campo.h - 60.0f);
 }
 
+std::vector<Player*> Boss::Jogadores() const {
+    std::vector<Player*> alunos;
+    if (!mBatalha) return alunos;
+    for (Player* p : mBatalha->Jogadores()) {
+        if (p) alunos.push_back(p);
+    }
+    return alunos;
+}
+
+float Boss::AnguloAte(const Vector2 de, const Vector2 para) {
+    const Vector2 d = para - de;
+    return Math::ToDegrees(Math::Atan2(d.y, d.x));
+}
+
+float Boss::AnguloAteOAluno(const Vector2 de) const {
+    return AnguloAte(de, PosicaoDoAluno());
+}
+
+bool Boss::DentroDoCampo(const Vector2 p, const float folga) const {
+    const SDL_FRect c = Campo();
+    return p.x >= c.x - folga && p.x <= c.x + c.w + folga && p.y >= c.y - folga && p.y <= c.y + c.h + folga;
+}
+
+void Boss::VarrerOAlto(const float t, const float amplitude, const float periodo) {
+    constexpr float kYDoAlto = 62.0f;
+    const SDL_FRect c = Campo();
+    mAlvo = Vector2(c.x + c.w * (0.5f + amplitude * Math::Sin(Math::TwoPi * t / periodo)), c.y + kYDoAlto);
+}
+
 void Boss::ApontarParaOAluno(const Vector2& de, Vector2& d) const {
     if (const Player* aluno = Aluno()) {
         d = aluno->GetPosition() - de;
@@ -692,9 +769,13 @@ void Boss::ApontarParaOAluno(const Vector2& de, Vector2& d) const {
     }
 }
 
+void Boss::PlacarDaFase(const std::string& fase, const std::string& texto) {
+    if (AnuncioDaFase(fase) != texto) RegistrarAnuncio(fase, texto);
+}
+
 void Boss::TrocarAnuncio(const std::string& fase, const std::string& texto) {
     if (mAnunciosDoArquivo.count(fase) == 0) mAnunciosDoArquivo[fase] = AnuncioDaFase(fase);
-    if (AnuncioDaFase(fase) != texto) RegistrarAnuncio(fase, texto);
+    PlacarDaFase(fase, texto);
 }
 
 void Boss::RestaurarAnuncio(const std::string& fase) {

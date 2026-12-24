@@ -17,7 +17,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF332.h"
@@ -116,8 +116,7 @@ namespace {
                 if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
                 if (tiro->Murchando() || tiro->Extra()) continue;
                 for (const BossProjectile* p : derrubaveis) {
-                    const auto* colisor = p->GetComponent<CircleColliderComponent>();
-                    const Vector2 centro = colisor ? colisor->GetCenter() : p->GetPosition();
+                    const Vector2 centro = CentroDe(*p);
                     if (!tiro->AlcancaCirculo(centro, kDerrubou)) continue;
                     Vector2 rumo;
                     float rapidez = 0.0f;

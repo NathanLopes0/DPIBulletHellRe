@@ -23,18 +23,6 @@
 
 namespace {
 
-    bool Vivo(const BossProjectile* p) { return p && p->GetState() == ActorState::Active; }
-
-    void PorCara(BossProjectile* p, const std::string& cara) {
-        if (auto* anim = p->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) {
-            anim->SetAnimation(cara);
-        }
-    }
-
-    void Parar(BossProjectile* p) {
-        if (auto* rb = p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
-    }
-
     void Lancar(BossProjectile* p, const float graus, const float velocidade) {
         const float a = Math::ToRadians(graus);
         if (auto* rb = p->GetComponent<RigidBodyComponent>()) {
@@ -89,11 +77,6 @@ namespace {
         d->SetColor(canal(cor.r), canal(cor.g), canal(cor.b));
     }
 
-    float Suave(const float u) {
-        const float v = std::clamp(u, 0.0f, 1.0f);
-        return v * v * (3.0f - 2.0f * v);
-    }
-
     // A final: a mesa, os filosofos conforme o que fazem, e as esperas.
     constexpr SDL_Color kCorDaMesa{186, 130, 80, 230};
     constexpr SDL_Color kPensando{150, 170, 210, 255};
@@ -119,10 +102,6 @@ namespace {
 }
 
 Vitor::Vitor(Scene* scene) : Boss(scene) {
-}
-
-std::optional<Vector2> Vitor::AlvoDoMovimento() const {
-    return mAlvo;
 }
 
 Variacao::Sorteio& Vitor::Acaso(const std::string& fase) {
@@ -464,7 +443,7 @@ void Vitor::Mandar(const int thread) {
                                     Vector2(mColunas[static_cast<size_t>(thread)], campo.y + Semaforo::kNasce), 1,
                                     std::nullopt, std::nullopt, mDegrauDosSemaforos.rapidez);
     for (BossProjectile* p : criadas) {
-        PorCara(p, Semaforo::Nome(thread));
+        Cara(p, Semaforo::Nome(thread));
         mThreads[static_cast<size_t>(thread)].descendo.push_back({p, false});
     }
 }
@@ -879,7 +858,7 @@ void Vitor::ExecutarNaThread(const int i, const Threads::Acontecimento& a) {
             if (a.n < 0 || a.n >= static_cast<int>(fio.rotina.trabalhadores.size())) break;
             const Threads::Trabalhador& w = fio.rotina.trabalhadores[static_cast<size_t>(a.n)];
             const Vector2 lugar(w.x, GeometriaDaThread(i).yDaBarreira);
-            for (BossProjectile* p : Boss::DispararEm(Threads::kGatilhoDoTrabalhador, de, 1, Angulo(de, lugar),
+            for (BossProjectile* p : Boss::DispararEm(Threads::kGatilhoDoTrabalhador, de, 1, AnguloAte(de, lugar),
                                                       std::nullopt, w.velocidade)) {
                 Cara(p, cara);
                 fio.tiros.push_back({p, Vector2::Zero, -1, false, a.n});
@@ -951,9 +930,9 @@ void Vitor::MoverAsCopias(const float t) {
         const Vector2 vaga = LugarDaThread(i);
         Vector2 onde = vaga;
         if (t < Threads::kDivide) {
-            onde = GetPosition() + (vaga - GetPosition()) * Suave(t / Threads::kDivide);
+            onde = GetPosition() + (vaga - GetPosition()) * Math::Suave(t / Threads::kDivide);
         } else if (t >= Threads::kJunta) {
-            onde = vaga + (GetPosition() - vaga) * Suave((t - Threads::kJunta) / (Threads::kJuntou - Threads::kJunta));
+            onde = vaga + (GetPosition() - vaga) * Math::Suave((t - Threads::kJunta) / (Threads::kJuntou - Threads::kJunta));
         }
         fio.copia->SetPosition(onde);
         Parar(fio.copia);
@@ -1245,7 +1224,7 @@ void Vitor::AtualizarANuvemDoFork() {
     const char* cara = mTempoNoFork < kFork.abre ? Nuvem::kCaraProcessando : Nuvem::kCaraOciosa;
     for (BossProjectile* nuvem : nuvens) {
         nuvem->SetScale(escala);
-        PorCara(nuvem, cara);
+        Cara(nuvem, cara);
     }
 }
 
@@ -1265,26 +1244,21 @@ void Vitor::DispararNuvem(const char* gatilho) {
     Disparar(gatilho);
 }
 
-float Vitor::Angulo(const Vector2 de, const Vector2 para) {
-    const Vector2 d = para - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
-}
-
 float Vitor::AnguloAdiante(const Vector2 de, const float rapidez, const float quanto) const {
     const Vector2 aluno = PosicaoDoAluno();
     const Mensagens::Ponto alvo = Mensagens::Mira({de.x, de.y}, {aluno.x, aluno.y},
                                                   {mVelocidadeDoAluno.x, mVelocidadeDoAluno.y}, rapidez, quanto);
-    return Angulo(de, Vector2(alvo.x, alvo.y));
+    return AnguloAte(de, Vector2(alvo.x, alvo.y));
 }
 
 void Vitor::Estilhacar(const Vector2 onde) {
     // Um anel em tres sai com um caco no aluno - so que ninguem sabe qual.
     const int n = mDegrauDasMensagens.anelDoDescarte;
     const int terco = Acaso(Mensagens::kFaseDasMensagens).Inteiro(0, 2);
-    const float centro = Coercao::CentroDoAnel(n, Angulo(onde, PosicaoDoAluno()) + Mensagens::GiroDoDescarte(terco, n));
+    const float centro = Coercao::CentroDoAnel(n, AnguloAte(onde, PosicaoDoAluno()) + Mensagens::GiroDoDescarte(terco, n));
     for (BossProjectile* caco : DispararEm(Mensagens::kGatilhoDoDescarte, onde, n, centro, Coercao::AberturaDoAnel(n),
                                            mDegrauDasMensagens.rapidez)) {
-        PorCara(caco, Mensagens::kCaraDoDescartado);
+        Cara(caco, Mensagens::kCaraDoDescartado);
     }
 }
 
@@ -1440,7 +1414,7 @@ void Vitor::EstourarCerco() {
     const Vector2 c = NoCampo(Filosofos::Centro(Campo().w));
     for (BossProjectile* p : mCerco) {
         if (!Vivo(p)) continue;
-        Lancar(p, Angulo(c, p->GetPosition()), mDegrauDoJantar.velocidadeDoEstouro);
+        Lancar(p, AnguloAte(c, p->GetPosition()), mDegrauDoJantar.velocidadeDoEstouro);
     }
     mCerco.clear();
 }
@@ -1528,7 +1502,7 @@ void Vitor::AtualizarJantar(const float deltaTime) {
         float& proxima = mProximaGarfada[static_cast<size_t>(f)];
         if (u < proxima) continue;
         const Vector2 de = NoCampo(Filosofos::Lugar(f, campo.w));
-        DispararEm(Filosofos::kGatilhoDaGarfada, de, Filosofos::kGarfadasPorLeque, Angulo(de, aluno), kAbertoDaGarfada,
+        DispararEm(Filosofos::kGatilhoDaGarfada, de, Filosofos::kGarfadasPorLeque, AnguloAte(de, aluno), kAbertoDaGarfada,
                    mDegrauDoJantar.rapidez);
         proxima = u + mDegrauDoJantar.entreGarfadas *
                       Acaso(Filosofos::kFaseDoJantar).Real(1.0f - Filosofos::kDesvioDaGarfada,
@@ -1642,7 +1616,7 @@ void Vitor::ExecutarMensagem(const Mensagens::Evento& e) {
     const float processado = Mensagens::kVelocidadeDoProcessado * rapidez;
     auto anel = [this, aluno, rapidez](const Vector2 de) {
         const int n = mDegrauDasMensagens.anelDoEncontro;
-        DispararEm(Mensagens::kGatilhoDoEncontro, de, n, Coercao::CentroDoAnel(n, Angulo(de, aluno)),
+        DispararEm(Mensagens::kGatilhoDoEncontro, de, n, Coercao::CentroDoAnel(n, AnguloAte(de, aluno)),
                    Coercao::AberturaDoAnel(n), rapidez);
     };
     switch (e.o) {
@@ -1652,7 +1626,7 @@ void Vitor::ExecutarMensagem(const Mensagens::Evento& e) {
             const auto criados = DispararEm(Mensagens::kGatilhoDoEnvelope, PosicaoDe(e.de), 1);
             for (BossProjectile* p : criados) {
                 Parar(p);
-                PorCara(p, Mensagens::kCaraDoEnvelope);
+                Cara(p, Mensagens::kCaraDoEnvelope);
                 mEnvelopes.push_back({p, e.de, mRelogioDasMensagens, e.voo, e.paraNaPorta, e.descartado});
             }
             if (e.o == Mensagens::Acontece::Envia && rodada == Mensagens::Rodada::Rpc) mEsperandoRpc = true;
@@ -1701,7 +1675,7 @@ void Vitor::MoverEnvelopes(const float u) {
         float s = it->voo > 0.0f ? (u - it->saiu) / it->voo : 1.0f;
         if (it->paraNaPorta && s >= Mensagens::kNaPorta) {
             s = Mensagens::kNaPorta;
-            PorCara(it->p, Mensagens::kCaraDoEsperando);
+            Cara(it->p, Mensagens::kCaraDoEsperando);
         }
         const Vector2 de = PosicaoDe(it->de);
         const Vector2 para = PosicaoDe(it->de == Mensagens::kCliente ? Mensagens::kServidor : Mensagens::kCliente);

@@ -19,22 +19,6 @@
 #include "BossesProjectiles/BossProjectile.h"
 
 namespace {
-    bool Vivo(const BossProjectile* p) { return p && p->GetState() == ActorState::Active; }
-
-    std::uint32_t Sorteio() {
-        return static_cast<std::uint32_t>(Random::GetIntRange(0, std::numeric_limits<int>::max()));
-    }
-
-    void Parar(BossProjectile* p) {
-        if (auto* rb = p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
-    }
-
-    void PorCara(BossProjectile* p, const std::string& cara) {
-        if (auto* anim = p->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) {
-            anim->SetAnimation(cara);
-        }
-    }
-
     constexpr SDL_Color kApagado{110, 130, 170, 200};
     constexpr SDL_Color kAceso{255, 214, 72, 255};
     constexpr SDL_Color kVerdadeiro{96, 222, 112, 255};
@@ -83,21 +67,12 @@ Andre::Andre(Scene* scene) : Boss(scene)
 {
 }
 
-std::optional<Vector2> Andre::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
 void Andre::OnUpdate(const float deltaTime) {
     Boss::OnUpdate(deltaTime);
     if (EhClone()) return;
     mRelogio += deltaTime;
 
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
 
     const Sessao s = SessaoAtual();
     AtualizarCondicional(deltaTime, s);
@@ -175,7 +150,7 @@ std::vector<BossProjectile*> Andre::DispararEm(const char* gatilho, const Vector
 
 void Andre::MudarDeLugar(const float de, const float ate, const float y) {
     const SDL_FRect campo = Campo();
-    const float fracao = static_cast<float>(Sorteio() % 1001u) / 1000.0f;
+    const float fracao = static_cast<float>(Random::GetSeed() % 1001u) / 1000.0f;
     mAlvo = Vector2(campo.x + de + fracao * (ate - de), campo.y + y);
 }
 
@@ -195,7 +170,7 @@ void Andre::CriarVetor() {
         if (!p) continue;
         p->DefinirEnfeite(true);
         Parar(p);
-        PorCara(p, Laco::CaraDoIndice(i));
+        Cara(p, Laco::CaraDoIndice(i));
     }
 }
 
@@ -250,10 +225,10 @@ void Andre::AtualizarVetor(const bool preciso) {
         if (!p) continue;
         Parar(p);
         const auto k = static_cast<size_t>(i);
-        if (mRelogio < mErroAte) PorCara(p, Laco::CaraDoIndiceErro(i));
-        else if (mRelogio < mAcesoDoIndice[k]) PorCara(p, Laco::CaraDoIndiceAceso(i));
-        else if (mRelogio < mPuladoDoIndice[k]) PorCara(p, Laco::CaraDoIndicePulado(i));
-        else PorCara(p, Laco::CaraDoIndice(i));
+        if (mRelogio < mErroAte) Cara(p, Laco::CaraDoIndiceErro(i));
+        else if (mRelogio < mAcesoDoIndice[k]) Cara(p, Laco::CaraDoIndiceAceso(i));
+        else if (mRelogio < mPuladoDoIndice[k]) Cara(p, Laco::CaraDoIndicePulado(i));
+        else Cara(p, Laco::CaraDoIndice(i));
     }
 }
 
@@ -262,13 +237,13 @@ void Andre::SoltarCacho(const int casa, const int dono) {
     const Vector2 onde(campo.x + Laco::XDaCasa(casa, campo.w), campo.y + campo.h + Laco::kAbaixoDoChao);
     const int n = mDegrauDoLaco.baloesPorCacho;
     const auto baloes = DispararEm(Laco::kGatilhoDoCacho, onde, n, std::nullopt, mDegrauDoLaco.rapidez);
-    const char* cor = kCoresDoBalaoOriginal[Sorteio() % 3u];
+    const char* cor = kCoresDoBalaoOriginal[Random::GetSeed() % 3u];
     const float meio = (static_cast<float>(n) - 1.0f) / 2.0f;
     for (size_t k = 0; k < baloes.size() && k < static_cast<size_t>(n); ++k) {
         const float lado = (static_cast<float>(k) - meio) * mDegrauDoLaco.ladoDoCacho;
         // A velocidade e a do ataque em fases.json.
         baloes[k]->SetPosition(onde + Vector2(lado, kDesvioDoCacho[k % Laco::kBaloesPorCacho]));
-        PorCara(baloes[k], cor);
+        Cara(baloes[k], cor);
         if (dono == mDonoQueOJuizMata) mSubindo.push_back(Subindo{baloes[k], dono});
     }
 }
@@ -352,7 +327,7 @@ void Andre::AtualizarCondicional(const float deltaTime, const Sessao& s) {
         if (!p) continue;
         Parar(p);
         const bool aceso = k < mAcesoAte.size() && agora < mAcesoAte[k];
-        PorCara(p, aceso ? Condicional::CaraDoRotuloAceso(mComando, static_cast<int>(k))
+        Cara(p, aceso ? Condicional::CaraDoRotuloAceso(mComando, static_cast<int>(k))
                          : Condicional::CaraDoRotulo(mComando, static_cast<int>(k)));
     }
 
@@ -360,7 +335,7 @@ void Andre::AtualizarCondicional(const float deltaTime, const Sessao& s) {
 }
 
 void Andre::NovoComando(const float agora) {
-    mComando = Condicional::Proximo(Variacao::NaOrdem(mOrdemDoSe, mVez++), Sorteio());
+    mComando = Condicional::Proximo(Variacao::NaOrdem(mOrdemDoSe, mVez++), Random::GetSeed());
     ++mFeitosDoSe;
     mProximoComando = static_cast<float>(mFeitosDoSe) * Condicional::kPorComando;
     mBaloesDoComando = 0;
@@ -382,20 +357,20 @@ void Andre::NovoComando(const float agora) {
         if (!p) continue;
         p->DefinirEnfeite(true);
         Parar(p);
-        PorCara(p, Condicional::CaraDoRotulo(mComando, k));
+        Cara(p, Condicional::CaraDoRotulo(mComando, k));
     }
 }
 
 void Andre::SoltarBalao() {
     Balao b;
     b.c = mComando;
-    b.n = Condicional::Sortear(mComando, Sorteio());
-    b.cor = static_cast<int>(Sorteio() % static_cast<std::uint32_t>(Condicional::kCores));
+    b.n = Condicional::Sortear(mComando, Random::GetSeed());
+    b.cor = static_cast<int>(Random::GetSeed() % static_cast<std::uint32_t>(Condicional::kCores));
     const auto criados = DispararEm(Condicional::kGatilhoDoBalao, GetPosition());
     if (criados.empty()) return;
     b.p = criados.front();
     Parar(b.p);
-    PorCara(b.p, Condicional::CaraDoBalao(b.n, b.cor));
+    Cara(b.p, Condicional::CaraDoBalao(b.n, b.cor));
     mBaloes.push_back(b);
 }
 
@@ -420,7 +395,7 @@ void Andre::AtualizarBaloes(const float deltaTime, const float agora) {
                 const int depois = Condicional::Depois(b.c, b.n);
                 if (depois != b.n) {
                     b.n = depois;
-                    PorCara(p, Condicional::CaraDoBalao(b.n, b.cor));
+                    Cara(p, Condicional::CaraDoBalao(b.n, b.cor));
                 }
                 b.ramos = Condicional::Executados(b.c, b.n);
                 b.etapa = Etapa::Decidindo;
@@ -493,7 +468,7 @@ void Andre::Estourar(const Condicional::Comando& c, const int ramo, const int co
     for (size_t k = 0; k < pedacos.size() && k < confetes.size(); ++k) {
         const float tremor = Random::GetFloatRange(0.0f, kTremor);
         pedacos[k]->SetPosition(Vector2(confetes[k].x, y - confetes[k].acima - tremor));
-        PorCara(pedacos[k], Condicional::CaraDoConfete(cor));
+        Cara(pedacos[k], Condicional::CaraDoConfete(cor));
     }
     if (c == mComando && ramo >= 0 && static_cast<size_t>(ramo) < mAcesoAte.size()) {
         mAcesoAte[static_cast<size_t>(ramo)] = agora + kRotuloAceso;
@@ -596,10 +571,10 @@ void Andre::AtualizarLaco(const Sessao& s) {
 }
 
 void Andre::NovoLaco(const float agora) {
-    mPrograma = Laco::Proximo(Variacao::NaOrdem(mOrdemDoLaco, mVezDoLaco++), Sorteio());
+    mPrograma = Laco::Proximo(Variacao::NaOrdem(mOrdemDoLaco, mVezDoLaco++), Random::GetSeed());
     ++mFeitosDoLaco;
     ++mDonoDoLaco;
-    mVisitas = Laco::Execucao(mPrograma, Sorteio());
+    mVisitas = Laco::Execucao(mPrograma, Random::GetSeed());
     mDuracaoDoLaco = Laco::Duracao(mPrograma, mVisitas);
     mProximaVisita = 0;
     mInicioDoLaco = agora;
@@ -628,7 +603,7 @@ void Andre::Visitar(const Laco::Visita& v) {
             const Vector2 borda(direita ? campo.x + campo.w : campo.x, campo.y + campo.h - Laco::kAcimaDoChao);
             const float angulo = direita ? 180.0f + Laco::kInclinacaoDoDespejo : 360.0f - Laco::kInclinacaoDoDespejo;
             const auto bytes = DispararEm(Laco::kGatilhoDoDespejo, borda, 0, angulo, mDegrauDoLaco.rapidez);
-            for (size_t k = 0; k < bytes.size(); ++k) PorCara(bytes[k], Laco::CaraDoByte(static_cast<int>(k)));
+            for (size_t k = 0; k < bytes.size(); ++k) Cara(bytes[k], Laco::CaraDoByte(static_cast<int>(k)));
             break;
         }
     }
@@ -642,7 +617,7 @@ BossProjectile* Andre::PorCartao(const Funcao::Nome f, const Vector2 onde) {
     if (!p) return nullptr;
     p->DefinirEnfeite(true);
     Parar(p);
-    PorCara(p, Funcao::CaraDoCartao(f));
+    Cara(p, Funcao::CaraDoCartao(f));
     return p;
 }
 
@@ -664,7 +639,7 @@ void Andre::Levar(const std::vector<int>& valores, const Vector2 de, const std::
         BossProjectile* p = criados.front();
         p->DefinirEnfeite(true);
         Parar(p);
-        PorCara(p, Funcao::CaraDoValor(valores[k]));
+        Cara(p, Funcao::CaraDoValor(valores[k]));
         mValores.push_back(Valor{p, desvio, para});
     }
 }
@@ -769,7 +744,7 @@ void Andre::AtualizarFuncao(const float deltaTime, const Sessao& s) {
     // Os cartoes: o de dentro aceso enquanto executa; o de fora enquanto executa e um pouco depois.
     if (Vivo(mCartaoDeDentro)) {
         const bool aceso = mPasso == Passo::NaDeDentro;
-        PorCara(mCartaoDeDentro, aceso ? Funcao::CaraDoCartaoAceso(Funcao::Interna(mChamada))
+        Cara(mCartaoDeDentro, aceso ? Funcao::CaraDoCartaoAceso(Funcao::Interna(mChamada))
                                        : Funcao::CaraDoCartao(Funcao::Interna(mChamada)));
         Parar(mCartaoDeDentro);
         if (mLinhas) {
@@ -779,7 +754,7 @@ void Andre::AtualizarFuncao(const float deltaTime, const Sessao& s) {
     }
     if (Vivo(mCartaoDeFora)) {
         const bool aceso = mPasso == Passo::NaDeFora || mPasso == Passo::Seguindo || agora < mForaAcesoAte;
-        PorCara(mCartaoDeFora, aceso ? Funcao::CaraDoCartaoAceso(Funcao::Externa(mChamada))
+        Cara(mCartaoDeFora, aceso ? Funcao::CaraDoCartaoAceso(Funcao::Externa(mChamada))
                                      : Funcao::CaraDoCartao(Funcao::Externa(mChamada)));
         Parar(mCartaoDeFora);
         if (mLinhas) {
@@ -790,7 +765,7 @@ void Andre::AtualizarFuncao(const float deltaTime, const Sessao& s) {
 }
 
 void Andre::NovaChamada(const float agora) {
-    mChamada = Funcao::Proximo(Variacao::NaOrdem(mOrdemDaFuncao, mVezDaFuncao++), Sorteio());
+    mChamada = Funcao::Proximo(Variacao::NaOrdem(mOrdemDaFuncao, mVezDaFuncao++), Random::GetSeed());
     ++mFeitasDaFuncao;
     TrocarAnuncio(mFaseDaFuncao, Funcao::Placar(mChamada));
     MudarDeLugar(Funcao::kXMinimo, Funcao::kXMaximo, Funcao::kYDoProfessor);
@@ -801,7 +776,7 @@ void Andre::NovaChamada(const float agora) {
     mOndeDeFora = Vector2(campo.x + campo.w / 2.0f, campo.y + Funcao::kYDoCartao);
     mCartaoDeFora = PorCartao(Funcao::Externa(mChamada), mOndeDeFora);
     if (Funcao::TemInterna(mChamada)) {
-        const bool esquerda = (Sorteio() % 2u) == 0u;
+        const bool esquerda = (Random::GetSeed() % 2u) == 0u;
         mOndeDeDentro = Vector2(campo.x + campo.w * (esquerda ? Funcao::kXDoLado : 1.0f - Funcao::kXDoLado),
                                 campo.y + Funcao::kYDoCartaoDeDentro);
         mCartaoDeDentro = PorCartao(Funcao::Interna(mChamada), mOndeDeDentro);
@@ -893,7 +868,7 @@ void Andre::AtualizarProva() {
     if (Prova::Aceito(mProblema, mProva)) {
         for (BossProjectile* p : DispararEm(Prova::kGatilhoDoTrofeu, GetPosition())) {
             p->DefinirEnfeite(true);
-            PorCara(p, Prova::CaraDoTrofeu(mProblema, mProva));
+            Cara(p, Prova::CaraDoTrofeu(mProblema, mProva));
         }
     }
     TrocarAnuncio(Prova::kFaseDaProva, k >= 0 ? Prova::Abertura(k, mProva) : Prova::Veredito(mProblema, mProva));

@@ -6,13 +6,11 @@
 
 #include <algorithm>
 
+#include "../Motor/Math.h"
+
 namespace Nuvem {
 
     namespace {
-        float Suave(const float u) {
-            const float v = std::clamp(u, 0.0f, 1.0f);
-            return v * v * (3.0f - 2.0f * v);
-        }
     }
 
     bool Visivel(const Fork& f, const float t, const bool nasceuDentro) {
@@ -23,12 +21,12 @@ namespace Nuvem {
     float Saida(const Fork& f, const float t) {
         if (t <= f.abre) return 0.0f;
         if (t >= f.sai) return 1.0f;
-        return Suave((t - f.abre) / (f.sai - f.abre));
+        return Math::Suave((t - f.abre) / (f.sai - f.abre));
     }
 
     float Crescimento(const Fork& f, const float t) {
         if (t <= f.junta) return 0.0f;
         if (t >= f.entra) return 1.0f;
-        return Suave((t - f.junta) / (f.entra - f.junta));
+        return Math::Suave((t - f.junta) / (f.entra - f.junta));
     }
 }

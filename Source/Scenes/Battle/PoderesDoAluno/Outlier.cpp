@@ -12,7 +12,7 @@
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -33,11 +33,6 @@ namespace {
     /// O traco curvo de quem desviou fica tanto (s), em pontos deste raio (px).
     constexpr float kVidaDoTraco = 0.4f;
     constexpr float kPonto = 3.5f;
-
-    Vector2 CentroDe(const BossProjectile& p) {
-        const auto* colisor = p.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : p.GetPosition();
-    }
 
     class Outlier final : public Poder {
     public:

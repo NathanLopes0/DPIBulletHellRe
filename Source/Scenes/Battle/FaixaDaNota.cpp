@@ -6,9 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iomanip>
 #include <memory>
-#include <sstream>
 #include <string>
 
 #include "../Scene.h"
@@ -19,13 +17,6 @@
 #include "../../Regras/Nota.h"
 
 namespace {
-
-/// Duas casas, e nao uma.
-std::string ComDuasCasas(const float nota) {
-    std::stringstream ss;
-    ss << std::fixed << std::setprecision(2) << nota;
-    return ss.str();
-}
 
 } // namespace
 
@@ -61,7 +52,7 @@ FaixaDaNota::FaixaDaNota(Scene& cena, Font* fonte, const int larguraDaTela, cons
         kPlacaLargura, kPlacaAltura - 4, kMolduraDaPlacaDaNota, kFundoDaPlacaDaNota, 1, kOrdemDaPlaca);
     // A nota de partida desde o primeiro quadro.
     auto* numero = texto->AddComponent<DrawTextComponent>(
-        ComDuasCasas(nota), fonte, 200, tamanhoDaNota + 8, tamanhoDaNota, 304);
+        Nota::ComDuasCasas(nota), fonte, 200, tamanhoDaNota + 8, tamanhoDaNota, 304);
     numero->SetAjustarAoTexto(true);
 
     const auto textoX = static_cast<float>(larguraDaTela) / 2.f;
@@ -151,7 +142,7 @@ void FaixaDaNota::Atualizar(const float daConta, const bool faseLimpa) {
 
 void FaixaDaNota::AtualizarTexto(const float nota, const bool faseLimpa) {
     auto* texto = mTexto->GetComponent<DrawTextComponent>();
-    texto->SetText(ComDuasCasas(nota));
+    texto->SetText(Nota::ComDuasCasas(nota));
 
     // O dourado segue a nota, em vez de ser ligado uma vez e ficar aceso.
     const bool cheia = Nota::ECheia(nota);

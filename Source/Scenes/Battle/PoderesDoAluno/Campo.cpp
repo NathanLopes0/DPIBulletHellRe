@@ -17,7 +17,7 @@
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Curso/Aprendizados/Alvos.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
@@ -58,8 +58,7 @@ namespace PoderesDoAluno {
     }
 
     Vector2 CentroDoAluno(const Player& aluno) {
-        const auto* c = aluno.GetComponent<CircleColliderComponent>();
-        return c ? c->GetCenter() : aluno.GetPosition();
+        return CentroDe(aluno);
     }
 
     Vector2 Campo::Centro() const { return CentroDoAluno(aluno); }
@@ -141,8 +140,7 @@ namespace PoderesDoAluno {
     std::optional<Vector2> Campo::CentroDoProfessor(const Vector2 maisPertoDe) const {
         const Boss* professor = ProfessorMaisPerto(maisPertoDe);
         if (!professor) return std::nullopt;
-        const auto* colisor = professor->GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : professor->GetPosition();
+        return CentroDe(*professor);
     }
 
     Vector2 Campo::RumoAoProfessor(const Vector2 de) const {
@@ -327,10 +325,6 @@ namespace PoderesDoAluno {
     SDL_Color ComAlfa(SDL_Color c, const float alfa) {
         c.a = static_cast<Uint8>(std::clamp(static_cast<float>(c.a) * alfa, 0.0f, 255.0f));
         return c;
-    }
-
-    Vector3 ParaVector3(const SDL_Color& c) {
-        return Vector3(static_cast<float>(c.r) / 255.0f, static_cast<float>(c.g) / 255.0f, static_cast<float>(c.b) / 255.0f);
     }
 
     void Circulo(DrawLinhasComponent& l, const Vector2 centro, const float raio, const SDL_Color cor, const int lados) {

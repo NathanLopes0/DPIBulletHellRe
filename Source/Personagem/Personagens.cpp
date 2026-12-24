@@ -12,13 +12,8 @@
 
 namespace {
 
-    std::string Texto(const nlohmann::json& j, const char* nome, const std::string& padrao = "") {
-        return (j.contains(nome) && j[nome].is_string()) ? j[nome].get<std::string>() : padrao;
-    }
-
-    int Inteiro(const nlohmann::json& j, const char* nome, const int padrao) {
-        return (j.contains(nome) && j[nome].is_number_integer()) ? j[nome].get<int>() : padrao;
-    }
+    using LeituraDeJson::Inteiro;
+    using LeituraDeJson::Texto;
 
     int ValorDoDigito(const char c) {
         if (c >= '0' && c <= '9') return c - '0';

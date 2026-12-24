@@ -29,7 +29,6 @@ public:
     void OnUpdate(float deltaTime) override;
     void AoTerminarABatalha() override;
 
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override { return mAlvo; }
     /// O Elixir do aluno: enquanto dura, cada acerto vale mais (Masmorra::Degrau::fatorDoGanho).
     [[nodiscard]] float FatorDoGanho() const override;
     /// A gosma, a fenix ou as cinzas que o tiro do aluno derrubou.
@@ -57,7 +56,6 @@ private:
     BossProjectile* Peca(const char* gatilho, Vector2 onde, const std::string& cara);
     /// Um leque mirado no aluno, saindo de 'de'.
     void Leque(const char* gatilho, Vector2 de, int quantos, float abertura, float velocidade);
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
     /// Segura no lugar: a peca nao anda nem envelhece (o projetil morre aos 20 s de vida).
     static void Prender(BossProjectile* p, Vector2 onde);
     [[nodiscard]] Dom::Campo CampoPuro() const;
@@ -68,7 +66,6 @@ private:
 
     std::string mFase;
     float mRelogio = 0.0f;
-    std::optional<Vector2> mAlvo;
     /// Desfaz o que a fase deixou no campo; 'manterADiv' guarda a <div> (da fase 1 para a 2).
     void Desmontar(bool manterADiv = false);
     /// O professor no alto, de um lado ao outro.

@@ -10,7 +10,7 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF213.h"
 #include "../../../Interface/Hud.h"
@@ -32,8 +32,7 @@ namespace {
         std::vector<Vector2> centros;
         centros.reserve(tiros.size());
         for (const BossProjectile* p : tiros) {
-            const auto* colisor = p->GetComponent<CircleColliderComponent>();
-            centros.push_back(colisor ? colisor->GetCenter() : p->GetPosition());
+            centros.push_back(CentroDe(*p));
         }
         return centros;
     }

@@ -32,8 +32,8 @@ public:
     void AddBossProjectiles(std::vector<std::unique_ptr<BossProjectile>> projectiles);
 
     // Acesso para usar para colisão.
-    [[nodiscard]] const std::vector<std::unique_ptr<PlayerProjectile>>& GetPlayerProjectiles() { return mPlayerProjectiles; }
-    [[nodiscard]] const std::vector<std::unique_ptr<BossProjectile>>& GetBossProjectiles() { return mBossProjectiles; }
+    [[nodiscard]] const std::vector<std::unique_ptr<PlayerProjectile>>& GetPlayerProjectiles() const { return mPlayerProjectiles; }
+    [[nodiscard]] const std::vector<std::unique_ptr<BossProjectile>>& GetBossProjectiles() const { return mBossProjectiles; }
 
     void ClearBossProjectiles() const;
 

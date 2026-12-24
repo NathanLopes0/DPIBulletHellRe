@@ -45,8 +45,6 @@ private:
 
     void AtualizarPortas();
 
-    /// Os projeteis do chefe que estao no posto nomeado.
-    [[nodiscard]] std::vector<BossProjectile*> NoPosto(const char* posto) const;
 
     /// A porta escrita no placar no instante 't' da fase 1 - o placar e a porta (Logica::LerPorta).
     [[nodiscard]] Logica::Porta PortaEm(float t) const;

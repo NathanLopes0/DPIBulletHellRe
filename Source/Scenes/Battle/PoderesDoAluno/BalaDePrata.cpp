@@ -16,7 +16,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF221.h"
 
@@ -28,11 +28,6 @@ namespace {
     /// O anel prateado em volta dela (px).
     constexpr float kAnel = PlayerProjectile::kRaioDoTiro * B::kEscala + 5.0f;
     constexpr SDL_Color kPrata{205, 210, 220, 255};
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class BalaDePrata final : public Poder {
     public:

@@ -9,8 +9,6 @@
 
 #include <SDL_scancode.h>
 #include <algorithm>
-#include <iomanip>
-#include <sstream>
 
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Fontes.h"
@@ -76,12 +74,6 @@ namespace {
     const SDL_Color kMolduraApagada{235, 235, 235, 70};
     const SDL_Color kFundoApagado{34, 38, 48, 120};
     const Vector3 kNomeApagado(0.62f, 0.64f, 0.70f);
-
-    std::string ComDuasCasas(const float nota) {
-        std::ostringstream s;
-        s << std::fixed << std::setprecision(2) << nota;
-        return s.str();
-    }
 }
 
 TelaDeRanking::TelaDeRanking(Game* game)
@@ -274,7 +266,7 @@ void TelaDeRanking::Redesenhar() {
                 Avatar(linhas[i].matricula, Vector2(largura * kColunaAvatar, y));
             }
         }
-        escrever(mNotaAtores[i],    temLinha ? ComDuasCasas(nota) : "");
+        escrever(mNotaAtores[i],    temLinha ? Nota::ComDuasCasas(nota) : "");
 
         // Uma das duas colunas de nome fica vazia.
         // As matriculas dos outros saem borradas (Matricula::ParaOutros): o ranking e publico.
@@ -393,7 +385,7 @@ void TelaDeRanking::RedesenharSemestres() {
                                                      : "");
         // A coluna do meio diz quantas passou, de quantas fez; a da nota, o CR.
         escrever(mJogadasAtores[i], m ? std::to_string(m->aprovadas) + " de " + std::to_string(m->provas) : "");
-        escrever(mNotaAtores[i], m ? "CR " + ComDuasCasas(m->cr) : "");
+        escrever(mNotaAtores[i], m ? "CR " + Nota::ComDuasCasas(m->cr) : "");
         const Vector3 cor = m && m->concluido ? Color::Gold : Color::White;
         pintar(mPosicaoAtores[i], cor);
         pintar(mMatriculaAtores[i], cor);

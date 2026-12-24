@@ -66,6 +66,9 @@ namespace Nota {
     /// mostram: "+37.5", com uma casa.
     std::string TextoDaExtra(float extra);
 
+    /// A nota (ou o CR) como o jogo a mostra: com duas casas e ponto, "59.97".
+    std::string ComDuasCasas(float nota);
+
     /// O que acontece ao fim da terceira fase de um chefe (a ultima regular: Boss::UltimaFaseRegular;
     /// a do Lucas Ferreira e a setima).
     enum class Desfecho {

@@ -131,7 +131,7 @@ void Ferreira::AtualizarFisica(const float t, const float deltaTime) {
         mAlvo = Ponto(*vale, c, chao, u, Profundidade(*vale, c, chao) - 60.0f);
         DesenharOChao(*vale, chao, pes, kChaoLinha, false);
     } else {
-        Varrer(t, 0.3f, 8.0f);
+        VarrerOAlto(t, 0.3f, 8.0f);
     }
 
     // Antes da virada: a seta no meio do campo e o chao novo, piscando.

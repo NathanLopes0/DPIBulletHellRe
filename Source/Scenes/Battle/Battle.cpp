@@ -33,6 +33,7 @@
 #include "../../Actors/Teachers/Boss.h"
 #include "../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
@@ -773,8 +774,7 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
 bool Battle::AcertarOAluno(Player& aluno, const std::string& causa) {
     if (!EmCombate() || aluno.EstaInvencivel()) return false;
     aluno.DefinirInvencivel(true);
-    const auto* colisor = ColisorDe(&aluno);
-    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     AlunoAcertado(aluno, causa, 1.0f, false);
     return true;
 }
@@ -783,8 +783,7 @@ void Battle::GolpearSemContar(Player& aluno, const float nota) {
     if (!EmCombate()) return;
     mConta.Definir(nota);
     aluno.DefinirInvencivel(true);
-    const auto* colisor = ColisorDe(&aluno);
-    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     if (mMoldura) mMoldura->Desenho().Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
 }
 
@@ -803,11 +802,7 @@ void Battle::ErrouNoBranco(Player& aluno) {
 void Battle::AtualizarOsBrancos(const float deltaTime) {
     if (mJogadores.size() < 2 || !mJogadores[0] || !mJogadores[1]) return;
     const bool ligado = mCondicao.Ligada(Experimento::Mecanica::Branco);
-    const auto centro = [&](const Player* p) {
-        const auto* c = ColisorDe(p);
-        return c ? c->GetCenter() : p->GetPosition();
-    };
-    const bool perto = (centro(mJogadores[0]) - centro(mJogadores[1])).Length() <= Branco::kAlcance;
+    const bool perto = (CentroDe(*mJogadores[0]) - CentroDe(*mJogadores[1])).Length() <= Branco::kAlcance;
 
     bool explicou = false;
     for (size_t i = 0; i < 2; ++i) {
@@ -844,8 +839,7 @@ void Battle::AtualizarOsBrancos(const float deltaTime) {
 }
 
 Vector2 Battle::CentroDoAluno(const Player* p) const {
-    const auto* c = p ? ColisorDe(p) : nullptr;
-    return c ? c->GetCenter() : (p ? p->GetPosition() : Vector2::Zero);
+    return p ? CentroDe(*p) : Vector2::Zero;
 }
 
 bool Battle::NaTurma(const Player* quem) const {
@@ -981,8 +975,7 @@ bool Battle::CadeadoAcertado(const PlayerProjectile& tiro, const std::size_t met
 }
 
 void Battle::CortadoPeloFio(const BossProjectile& projetil) {
-    const auto* c = projetil.GetComponent<CircleColliderComponent>();
-    CortouComOFio(c ? c->GetCenter() : projetil.GetPosition());
+    CortouComOFio(CentroDe(projetil));
 }
 
 void Battle::CortouComOFio(const Vector2 onde) {
@@ -999,8 +992,7 @@ void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t ex
     Player* colega = mJogadores[explicado];
     Avisar([&](OuvinteDaBatalha& o) { o.AoExplicar(*this, *quem, *colega); });
     ++mFeitos.explicacoes;
-    const auto* c = ColisorDe(colega);
-    const Vector2 onde = c ? c->GetCenter() : colega->GetPosition();
+    const Vector2 onde = CentroDe(*colega);
     EncherOMedidor(explicador, Ajuda::Pontos(Ajuda::Tipo::Explicacao) * fracao, onde);
     mEfeitos->Faiscar(onde, Hud::Faisca::Coleta);
     // O valeu: o coracao sobe de quem foi ajudado, na cor de quem ajudou.
@@ -1309,8 +1301,7 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     if (!oOutro) {
         // Sozinho, o Ponto Extra limpa a tela, como sempre fez. No semestre, quem diz o que ele faz sao os
         // poderes do aluno, no aviso ai em cima (AprendizadosEmCampo::AoUsarPontoExtra).
-        const auto* colisor = ColisorDe(quemGastou);
-        const Vector2 centro = colisor ? colisor->GetCenter() : quemGastou->GetPosition();
+        const Vector2 centro = CentroDe(*quemGastou);
         if (!mGame->EmSemestre()) mEfeitos->SoltarOnda(centro);
         mEfeitos->Faiscar(centro, Hud::Faisca::Coleta);
         return;
@@ -1339,10 +1330,7 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoSincronizar(*this); });
     ++mFeitos.sincronias;
     if (!mCondicao.Ligada(Experimento::Mecanica::Sincronia)) return;
-    const auto* a = ColisorDe(quemGastou);
-    const auto* b = ColisorDe(oOutro);
-    const Vector2 meio = ((a ? a->GetCenter() : quemGastou->GetPosition()) +
-                          (b ? b->GetCenter() : oOutro->GetPosition())) * 0.5f;
+    const Vector2 meio = (CentroDe(*quemGastou) + CentroDe(*oOutro)) * 0.5f;
     mEfeitos->SoltarOnda(meio);
     mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
     // A sincronia e dos dois: metade para cada lado do medidor.
@@ -1371,8 +1359,7 @@ void Battle::ComecarOEstudoEmGrupo() {
     Vector2 meio = Vector2::Zero;
     for (Player* p : mJogadores) {
         if (!p) continue;
-        const auto* c = ColisorDe(p);
-        meio += (c ? c->GetCenter() : p->GetPosition()) * (1.0f / static_cast<float>(mJogadores.size()));
+        meio += CentroDe(*p) * (1.0f / static_cast<float>(mJogadores.size()));
         p->GanharPontoExtra();
     }
     mEfeitos->SoltarOnda(meio);

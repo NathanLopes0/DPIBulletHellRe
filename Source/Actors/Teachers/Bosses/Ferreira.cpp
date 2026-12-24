@@ -57,32 +57,11 @@ void Ferreira::SortearALuta() {
 
 BossProjectile* Ferreira::Um(const char* gatilho, const Vector2 onde, const std::string& cara,
                              const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez.value_or(0.0f));
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade, 0.0f);
+    if (!p) return nullptr;
     Cara(p, cara);
     Andar(p, velocidade.value_or(Vector2::Zero));
     return p;
-}
-
-void Ferreira::DarVelocidade(const std::vector<BossProjectile*>& ps, const float centro, const float abertura,
-                             const float velocidade) {
-    // O mesmo leque do WaveAttack, mas ja: ele so poe a velocidade no primeiro quadro do tiro, e quem
-    // le o tiro no quadro em que ele nasce (o lag, a travada) precisa dela agora.
-    const size_t n = ps.size();
-    const float inicio = centro - abertura / 2.0f;
-    const float passo = n > 1 ? abertura / static_cast<float>(n - 1) : 0.0f;
-    for (size_t i = 0; i < n; ++i) {
-        const float a = Math::ToRadians(inicio + passo * static_cast<float>(i));
-        Andar(ps[i], Vector2(Math::Cos(a), Math::Sin(a)) * velocidade);
-    }
 }
 
 BossProjectile* Ferreira::Peca(const char* gatilho, const Vector2 onde, const std::string& cara) {
@@ -102,7 +81,7 @@ std::vector<BossProjectile*> Ferreira::Anel(const char* gatilho, const int quant
     const int n = std::max(1, quantos);
     const float centro = mSorteio.Real(0.0f, 360.0f), abertura = 360.0f - 360.0f / static_cast<float>(n);
     auto criados = DispararEm(gatilho, GetPosition() + Vector2(0.0f, 30.0f), n, centro, abertura, velocidade);
-    DarVelocidade(criados, centro, abertura, velocidade);
+    AndarEmLeque(criados, centro, abertura, velocidade);
     for (BossProjectile* p : criados) Cara(p, cara);
     SomDoDisparo();
     return criados;
@@ -113,15 +92,10 @@ std::vector<BossProjectile*> Ferreira::Leque(const char* gatilho, const int quan
     const Vector2 de = GetPosition() + Vector2(0.0f, 40.0f);
     const float centro = AnguloAteOAluno(de);
     auto criados = DispararEm(gatilho, de, std::max(1, quantos), centro, abertura, velocidade);
-    DarVelocidade(criados, centro, abertura, velocidade);
+    AndarEmLeque(criados, centro, abertura, velocidade);
     for (BossProjectile* p : criados) Cara(p, cara);
     SomDoDisparo();
     return criados;
-}
-
-float Ferreira::AnguloAteOAluno(const Vector2 de) const {
-    const Vector2 d = PosicaoDoAluno() - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
 Vector2 Ferreira::VelocidadeDe(const BossProjectile* p) {
@@ -129,24 +103,9 @@ Vector2 Ferreira::VelocidadeDe(const BossProjectile* p) {
     return rb ? rb->GetVelocity() : Vector2::Zero;
 }
 
-std::vector<Player*> Ferreira::Jogadores() const {
-    std::vector<Player*> v;
-    if (const Battle* b = Batalha()) {
-        for (Player* p : b->Jogadores()) {
-            if (p) v.push_back(p);
-        }
-    }
-    return v;
-}
-
 float Ferreira::RaioDe(const Player* aluno) {
     const auto* colisor = aluno ? aluno->GetComponent<CircleColliderComponent>() : nullptr;
     return colisor ? colisor->GetRadius() : 6.0f;
-}
-
-bool Ferreira::NoCampo(const Vector2 p, const float folga) const {
-    const SDL_FRect c = Campo();
-    return p.x >= c.x - folga && p.x <= c.x + c.w + folga && p.y >= c.y - folga && p.y <= c.y + c.h + folga;
 }
 
 float Ferreira::Nota() const {
@@ -419,15 +378,6 @@ void Ferreira::Esconder(std::vector<EtiquetaDeCodigo*>& grupo) {
     for (EtiquetaDeCodigo* e : grupo) {
         if (e) e->Mostrar(false);
     }
-}
-
-std::optional<Vector2> Ferreira::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
-void Ferreira::Varrer(const float t, const float amplitude, const float periodo) {
-    const SDL_FRect c = Campo();
-    mAlvo = Vector2(c.x + c.w * (0.5f + amplitude * Math::Sin(Math::TwoPi * t / periodo)), c.y + 62.0f);
 }
 
 std::string Ferreira::ComandoDaEtapa(const std::string& fase, const float t) const {

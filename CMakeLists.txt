@@ -69,6 +69,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawTextComponent.h
         Source/Components/ColliderComponents/CircleColliderComponent.cpp
         Source/Components/ColliderComponents/CircleColliderComponent.h
+        Source/Components/ColliderComponents/CentroDe.h
         Source/Scenes/MainMenu.cpp
         Source/Scenes/Identificacao.cpp
         Source/Scenes/Identificacao.h
@@ -707,6 +708,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Paginacao.h
         Source/Attacks/Disco.cpp
         Source/Attacks/Disco.h
+        Source/Attacks/Etapas.h
         Source/Attacks/Agrupamento.cpp
         Source/Attacks/Agrupamento.h
         Source/Attacks/Tipos.cpp
@@ -1349,6 +1351,7 @@ add_executable(dpi_tests
         Source/Attacks/Paginacao.h
         Source/Attacks/Disco.cpp
         Source/Attacks/Disco.h
+        Source/Attacks/Etapas.h
         Source/Attacks/Agrupamento.cpp
         Source/Attacks/Agrupamento.h
         Source/Attacks/Tipos.cpp
