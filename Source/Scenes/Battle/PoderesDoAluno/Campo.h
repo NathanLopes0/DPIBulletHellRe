@@ -177,6 +177,7 @@ namespace PoderesDoAluno {
             Prever,       ///< a predicao: as proximas tantas Duvidas preveem
             Descarregar,  ///< o swap: tudo o que esta no disco sai ja, em leque
             Notificar,    ///< o observer: os olhos atiram ja
+            Retornar,     ///< o return: o retorno que espera volta ja, ou sai uma chamada
             Quantos
         };
         void Pedir(const Pedido pedido, const int quanto) { mPedidos[static_cast<std::size_t>(pedido)] += quanto; }

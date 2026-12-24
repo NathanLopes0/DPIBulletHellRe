@@ -86,7 +86,9 @@ TEST_CASE("Conexoes: as regras tem gatilho, forca e limite, e nenhuma puxa quem 
         const bool puxa = r.efeito == C::Efeito::Agir || r.efeito == C::Efeito::Encher;
         if (puxa) CHECK(avisam.count(d.Alvo()) == 0u);
         if (r.efeito == C::Efeito::Encher) CHECK(r.quanto <= 1.0f);
+        // Os pedidos tem um poder so que os atende.
         if (r.efeito == C::Efeito::Notificar) CHECK(d.Alvo() == Id::Observer);
+        if (r.efeito == C::Efeito::Retornar) CHECK(d.Alvo() == Id::Return);
         const auto extra = [](const Id id) { return Aprendizados::Da(id).tipo == Aprendizados::Tipo::PontoExtra; };
         // Quem dispara no gasto e a peca do Ponto Extra; e so quem o tem conta estrela.
         if (r.quando == C::Quando::Gastou) CHECK(extra(r.gatilho));
