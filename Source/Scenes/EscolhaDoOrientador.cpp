@@ -91,15 +91,6 @@ Actor* EscolhaDoOrientador::Texto(const std::string& conteudo, const Vector2& on
     return dc->GetOwner();
 }
 
-void EscolhaDoOrientador::Escrever(Actor* ator, const std::string& texto, const Vector3& cor) {
-    if (!ator) return;
-    if (const auto dc = ator->GetComponent<DrawTextComponent>()) {
-        // Espaco, e nao vazio: ver StageSelect::EscreverNoCartao.
-        dc->SetText(texto.empty() ? std::string(" ") : texto);
-        dc->SetColor(cor);
-    }
-}
-
 void EscolhaDoOrientador::CriarCabecalho() {
 
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
@@ -309,7 +300,7 @@ void EscolhaDoOrientador::DesenharPrevias() {
         // A legenda so e reescrita quando o passo muda.
         if (quadro.legenda != previa.escrita) {
             previa.escrita = quadro.legenda;
-            Escrever(previa.legenda, quadro.legenda, Color::White);
+            EscreverTexto(previa.legenda, quadro.legenda, Color::White);
         }
     }
 }
@@ -487,5 +478,5 @@ void EscolhaDoOrientador::Atualizar() {
 
     Vector3 cor = Color::White;
     const std::string frase = FraseDoEstado(cor);
-    Escrever(mEstado, frase, cor);
+    EscreverTexto(mEstado, frase, cor);
 }

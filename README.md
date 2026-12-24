@@ -857,6 +857,7 @@ Source/          o jogo
   Actors/          o aluno, os professores, o orientador, os projéteis
   Attacks/         as estratégias de ataque e os comportamentos de projétil
   Scenes/          as telas: menu, matrícula, personagem, seleção, batalha...
+    Selecao/       as partes da seleção de fases (StageSelect): câmera, cartões, revelação...
   Components/      desenho, colisão, física, máquina de estados
   Movements/       o movimento dos professores
 Assets/          sprites, fontes, sons e os JSON que descrevem o jogo
