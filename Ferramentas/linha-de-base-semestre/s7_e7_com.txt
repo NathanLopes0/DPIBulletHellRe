@@ -82,7 +82,7 @@ q04800 nota=29.8946 sofridos=29
 q04860 nota=28.3389 sofridos=30
 q04920 nota=20.5389 sofridos=31
 q04980 nota=20.5389 sofridos=31
-q05040 nota=20.6975 sofridos=31
+q05040 nota=21.1735 sofridos=31
 q05100 nota=14.1669 sofridos=32
 q05160 nota=14.6429 sofridos=32
 q05220 nota=9.0642 sofridos=33

@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "../Motor/Math.h"
+#include "../Regras/PontoExtra.h"
 
 /// Os tiros sao secos e andam para fora do professor. A estrela e o contrario: vem numa bolha que respira, os brilhos
 /// andam para dentro dela, e perto de um aluno ela se estica para ele e solta um fio de brilhos ate ele. E forma e
@@ -41,9 +42,9 @@ namespace BolhaDaEstrela {
         return {Vector2(std::cos(angulo), std::sin(angulo)) * raio, std::min(1.0f, 1.6f * u)};
     }
 
-    /// Quanto ela chama um aluno a 'distancia' px: 0 de kChamaDe para longe, 1 de kChamaToda para perto.
+    /// Quanto ela chama um aluno a 'distancia' px: 0 de kChamaDe para longe, 1 de kChamaToda, onde ela ja e puxada, para perto.
     constexpr float kChamaDe = 260.0f;
-    constexpr float kChamaToda = 150.0f;
+    constexpr float kChamaToda = PontoExtra::kPuxaDe;
 
     inline float Chamado(const float distancia) {
         return std::clamp((kChamaDe - distancia) / (kChamaDe - kChamaToda), 0.0f, 1.0f);

@@ -138,6 +138,16 @@ namespace PontoExtra {
         Vector2 velocidade;
     };
 
+    /// Perto de um aluno com lugar no bolso, a estrela e puxada para ele: a menos de kPuxaDe px, por cima da queda, com
+    /// kPuxaDeLonge px/s na borda ate kPuxaDePerto nele. O aluno anda mais depressa (300): e uma ajuda para quem
+    /// foi busca-la, e nao a busca - a que vem sozinha de qualquer lugar e o DMA.
+    constexpr float kPuxaDe = 150.0f;
+    constexpr float kPuxaDeLonge = 60.0f;
+    constexpr float kPuxaDePerto = 240.0f;
+
+    /// Quanto a estrela em 'estrela' anda em 'dt' puxada para 'aluno': zero longe dele, e nunca passa dele.
+    [[nodiscard]] Vector2 Puxao(Vector2 estrela, Vector2 aluno, float dt);
+
     /// O jogo de plataforma do Lucas Ferreira (Plataforma.h, INF 216): a estrela cai para o lado da
     /// gravidade 'g' (unitario) e para no chao, em vez de sair do campo. 'chao' e onde o centro dela
     /// para, contado ao longo de 'g' - Vector2::Dot(ponto, g) - e e o mesmo do centro do aluno em pe,

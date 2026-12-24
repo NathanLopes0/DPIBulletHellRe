@@ -80,6 +80,14 @@ namespace PontoExtra {
         return nota;
     }
 
+    Vector2 Puxao(const Vector2 estrela, const Vector2 aluno, const float dt) {
+        const Vector2 falta = aluno - estrela;
+        const float distancia = falta.Length();
+        if (distancia >= kPuxaDe || distancia <= 0.0f || dt <= 0.0f) return Vector2::Zero;
+        const float rapidez = kPuxaDePerto + (kPuxaDeLonge - kPuxaDePerto) * distancia / kPuxaDe;
+        return falta * std::min(1.0f, rapidez * dt / distancia);
+    }
+
     Estrela CairAteOChao(Estrela e, const Vector2 g, const float chao, const float dt) {
         const float fundo = Vector2::Dot(e.posicao, g);
         // Meio pixel de folga, como a do aluno (Player::AndarNaPlataforma): a que ja esta no chao nao
