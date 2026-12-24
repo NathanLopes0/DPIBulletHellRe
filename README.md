@@ -785,7 +785,9 @@ máquina e o pacote para o Ubuntu 20.04 do gabinete, sem internet
 
 Atalhos de desenvolvimento na seleção de fases: **F9** faz as festas das optativas e
 as revelações acontecerem de novo, e fecha a secreta que o F10 abriu; **F10** abre as
-secretas, com a revelação.
+secretas, com a revelação; **F8** tira as melhorias e zera as horas complementares do
+Modo Semestre, de quem está jogando, e vale também na tela da dificuldade e na das
+melhorias. Nenhum pede confirmação.
 
 ### Os testes
 

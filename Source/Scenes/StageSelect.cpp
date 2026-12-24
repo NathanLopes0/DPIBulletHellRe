@@ -714,7 +714,7 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
     // O boletim; dele, o Botao 3 de novo leva ao ranking da materia em foco.
 #ifndef DPI_GABINETE
     // F9 (desenvolvimento): as festas das optativas e as revelacoes acontecem de novo. O executavel do
-    // gabinete nao tem as duas teclas.
+    // gabinete nao tem as tres teclas.
     if (mBordaRefazer.Bateu(keyState[SDL_SCANCODE_F9] != 0)) {
         if (mGame->RefazerAsFestas() > 0) mGame->RequestSceneChange(SceneType::StageSelect);
         return;
@@ -722,6 +722,11 @@ void StageSelect::HandleSelectionInput(const Uint8 *keyState) {
     // F10 (desenvolvimento): as materias secretas abrem sem a regra; o F9 as fecha de novo.
     if (mBordaLiberar.Bateu(keyState[SDL_SCANCODE_F10] != 0)) {
         if (mGame->LiberarSecretas() > 0) mGame->RequestSceneChange(SceneType::StageSelect);
+        return;
+    }
+    // F8 (desenvolvimento): as horas e as melhorias do Modo Semestre voltam ao zero.
+    if (mBordaDesfazer.Bateu(keyState[SDL_SCANCODE_F8] != 0)) {
+        if (mGame->DesfazerAsMelhorias()) mGame->RequestSceneChange(SceneType::StageSelect);
         return;
     }
 #endif

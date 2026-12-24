@@ -422,6 +422,14 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
         return;
     }
 
+#ifndef DPI_GABINETE
+    // F8 (desenvolvimento): as horas e as melhorias do Modo Semestre voltam ao zero.
+    if (mBordaDesfazer.Bateu(keyState[SDL_SCANCODE_F8] != 0)) {
+        if (mGame->DesfazerAsMelhorias()) mGame->VoltarAoModoSemestre();
+        return;
+    }
+#endif
+
     // Qualquer um dos dois escolhe: os dois jogam no mesmo nivel.
     bool esquerda = false, direita = false, cima = false, baixo = false, confirmar = false;
     for (const Painel::Jogador quem : Painel::kJogadores) {

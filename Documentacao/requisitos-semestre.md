@@ -836,6 +836,10 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   moedas que voam até ela. O fim do semestre diz quanto ele rendeu e leva para lá no Botão 1.
 - **Na simulação**: `--melhorias "monitoria:2,atestado:1"` (ou `todas`) e `--horas N`
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
+- **Para testar a progressão**: o **F8** tira as melhorias e zera as horas de quem está
+  jogando, na ficha também, e o resto do progresso fica (`Game::DesfazerAsMelhorias`). Vale na
+  tela da dificuldade, na das melhorias e na seleção de fases, e não existe no executável do
+  gabinete.
 - **O que saiu do Normal e do Difícil**: as dez atividades que davam horas, a tela delas e a
   compra das optativas, que abrem quando o aluno junta as menções que cada uma já pedia. Quem
   tinha comprado uma continua com ela, e as atividades antigas ficam na ficha, sem uso.

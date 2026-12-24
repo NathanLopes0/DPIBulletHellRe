@@ -33,4 +33,6 @@ private:
     EntradaEmFila mEntrada;
     float mTempo = 0.0f;
     Borda mBordaVoltar{true};
+    /// F8, para quem desenvolve: as horas e as melhorias voltam ao zero (Game::DesfazerAsMelhorias).
+    Borda mBordaDesfazer{true};
 };

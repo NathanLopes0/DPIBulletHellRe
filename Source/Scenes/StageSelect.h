@@ -324,6 +324,9 @@ private:
     /// F10, para quem desenvolve: abre as materias secretas sem a regra (Game::LiberarSecretas).
     Borda mBordaLiberar{true};
 
+    /// F8, para quem desenvolve: as horas e as melhorias do semestre voltam ao zero (Game::DesfazerAsMelhorias).
+    Borda mBordaDesfazer{true};
+
     /// Borda do enter, e comeca em true. A cena anterior (identificacao) termina com o enter
     /// apertado - e ele que manda para ca.
     Borda mBordaEntrar{true};

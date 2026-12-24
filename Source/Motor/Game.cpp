@@ -942,6 +942,21 @@ int Game::LiberarSecretas() {
     return abertas;
 }
 
+bool Game::DesfazerAsMelhorias() {
+    bool havia = false;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        const HorasDoSemestre::Carteira antes = HorasDe(i);
+        if (antes.horas == 0 && antes.niveis.Soma() == 0) continue;
+        havia = true;
+        mSessoes[i].progresso.RestaurarCarteiraDoSemestre({});
+        if (ProgressoEGravado(i)) GravarFicha(i);
+        // O que havia fica no log, para quem quiser devolver a mao na ficha.
+        SDL_Log("GAME: (dev) aluno %zu sem as %d hora(s) e as melhorias \"%s\".", i + 1, antes.horas,
+                HorasDoSemestre::Chaves(antes.niveis).c_str());
+    }
+    return havia;
+}
+
 int Game::SecretaParaRevelar() const {
     const Materias::Lista& materias = Materias::Carregadas();
     for (int i = 0; i < materias.Quantas(); ++i) {

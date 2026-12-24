@@ -390,6 +390,10 @@ public:
     /// alunos em jogo, sem a regra (Materias::ChaveDaLiberacao). Grava a ficha; o F9 fecha de novo.
     /// Devolve quantas abriu.
     int LiberarSecretas();
+    /// Para quem desenvolve (F8 na dificuldade, na tela das melhorias e na selecao de fases): tira as
+    /// melhorias e zera as horas complementares de todos os alunos em jogo, para a progressao do semestre
+    /// comecar de novo. Grava a ficha; o resto do progresso fica. Devolve se havia o que desfazer.
+    bool DesfazerAsMelhorias();
     /// Se a materia e secreta e ainda esta fechada para alguem em jogo: a selecao de fases nao a mostra.
     [[nodiscard]] bool MateriaEscondida(int subject) const;
     /// A materia secreta que acabou de aparecer e ainda nao foi revelada para alguem em jogo

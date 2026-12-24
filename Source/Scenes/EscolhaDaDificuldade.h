@@ -128,4 +128,6 @@ private:
     /// O Botao 3 de cada painel abre a personagem daquele aluno.
     Borda mBordaPersonagemUm{true};
     Borda mBordaPersonagemDois{true};
+    /// F8, para quem desenvolve: as horas e as melhorias do semestre voltam ao zero (Game::DesfazerAsMelhorias).
+    Borda mBordaDesfazer{true};
 };

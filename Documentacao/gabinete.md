@@ -20,8 +20,8 @@ bash Ferramentas/executavel-gabinete.sh   # dist/DPIBulletHellRe-gabinete.tar.gz
 e é compilado com `DPI_GABINETE` (no `CMakeLists.txt`). Esse executável **já abre no
 modo gabinete**, sem precisar do `--arcade`, e não tem nada do que é para quem
 desenvolve: o modo de simulação (a batalha direta, os pilotos, as fotos) é
-ignorado, e as teclas F9 e F10 da seleção de fases não existem. Ele leva o SDL2
-junto (em `lib/`) e não pede nada além do que o Ubuntu já tem.
+ignorado, e as teclas F8, F9 e F10 (README, § "Para quem desenvolve") não existem. Ele
+leva o SDL2 junto (em `lib/`) e não pede nada além do que o Ubuntu já tem.
 
 **Rode o script num Ubuntu 20.04** — uma máquina, um container ou um chroot
 (`debootstrap focal`): o executável funciona na glibc de quem compilou ou numa

@@ -91,5 +91,12 @@ void TelaDasMelhorias::OnProcessInput(const Uint8* keyState) {
         mGame->VoltarAoModoSemestre();
         return;
     }
+#ifndef DPI_GABINETE
+    // F8 (desenvolvimento): as horas e as melhorias voltam ao zero, e a tela abre de novo.
+    if (mBordaDesfazer.Bateu(keyState[SDL_SCANCODE_F8] != 0)) {
+        if (mGame->DesfazerAsMelhorias()) mGame->RequestSceneChange(SceneType::Melhorias);
+        return;
+    }
+#endif
     for (const auto& lista : mListas) lista->ProcessarInput(keyState);
 }
