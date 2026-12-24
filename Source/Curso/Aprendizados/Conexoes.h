@@ -111,7 +111,9 @@ namespace Aprendizados {
         };
         struct Regra {
             Quando quando = Quando::Propria;
-            Id gatilho = Id::Guardrails;   ///< a peca que dispara; a outra e a que responde
+            /// A peca que dispara; a outra e a que responde. Na Propria, so diz em quem a conexao vale quando
+            /// ela e da dupla (EntreOsDois): no aluno da peca que responde.
+            Id gatilho = Id::Guardrails;
             Efeito efeito = Efeito::Agir;
             float quanto = 1.0f;
             /// No maximo 'vezes' a cada 'janela' s (Cota).
@@ -147,6 +149,15 @@ namespace Aprendizados {
         /// As que a carta 'carta' deixa pela metade, e que ainda podem fechar neste semestre: a outra peca
         /// e de uma das materias 'aFrente' (Semestre::MateriasAFrente), e o caderno nao a tem.
         std::vector<Conexao> Prepara(const Caderno& caderno, Id carta, const std::vector<std::string>& aFrente);
+
+        // ---- Entre os dois alunos da dupla ----
+
+        /// As mesmas conexoes, com uma peca em cada caderno: quando a carta de um age, a do outro responde.
+        /// As que o 'um' e o 'outro' fecham juntos, na ordem da lista. A que um deles ja tem inteira e so
+        /// dele (Ativas), e nao vale de novo aqui.
+        std::vector<Conexao> EntreOsDois(const Caderno& um, const Caderno& outro);
+        /// As que a carta 'carta' fecha agora com o caderno do parceiro: ele tem a outra peca, e o aluno nao.
+        std::vector<Conexao> FechaComOParceiro(const Caderno& caderno, const Caderno& parceiro, Id carta);
         /// Se 'id' e peca de alguma conexao.
         bool Peca(Id id);
 

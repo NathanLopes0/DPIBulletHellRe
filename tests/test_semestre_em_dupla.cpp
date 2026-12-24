@@ -207,3 +207,31 @@ TEST_CASE("Semestre em dupla: as linhas das telas dizem de quem e cada caderno")
     CHECK(QuadroDoSemestre::Caderno(so, 0) == QuadroDoSemestre::Caderno(deDois));
     CHECK(QuadroDoSemestre::Conexoes(so, 0) == "Conexão: desvio 301 (301 + guardrails).");
 }
+
+TEST_CASE("Semestre em dupla: as telas dizem o que se conecta entre os dois") {
+    using Aprendizados::Conexao;
+    Aprendizados::Caderno deUm, deDois;
+    deUm.Aprender(Id::Redirecionado);
+    deDois.Aprender(Id::Guardrails);
+    deDois.Aprender(Id::Rejeita);
+    deDois.Aprender(Id::Retropropagacao);
+    const Semestre::Andamento a(Provas(3), std::vector<Aprendizados::Caderno>{deUm, deDois});
+    REQUIRE(a.DoParceiro(0) != nullptr);
+    CHECK(a.DoParceiro(0)->Itens() == deDois.Itens());
+    CHECK(a.DoParceiro(1)->Itens() == deUm.Itens());
+    CHECK(QuadroDoSemestre::Conexoes(a, 0) == "Com J2: desvio 301.");
+    CHECK(QuadroDoSemestre::Conexoes(a, 1) == "Conexão: dados de treino. Com J1: desvio 301.");
+
+    // Na escolha, quem olha a carta le o que ela faz, e o parceiro le o convite.
+    CHECK(QuadroDoSemestre::ComOParceiro(Id::Guardrails, {Conexao::Desvio}, 0) ==
+          "CONEXÃO COM J1, desvio 301 (301 de J1): Cada tiro que os guardrails barram volta como Dúvida contra o professor.");
+    CHECK(QuadroDoSemestre::ComOParceiro(Id::Redirecionado, {Conexao::Desvio, Conexao::ProxyReverso}, 1) ==
+          "CONEXÕES COM J2: desvio 301 e proxy reverso.");
+    CHECK(QuadroDoSemestre::ComOParceiro(Id::Guardrails, {}, 0).empty());
+    CHECK(QuadroDoSemestre::Convite(Id::Guardrails, {Conexao::Desvio}, 1) ==
+          "J2 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).");
+    CHECK(QuadroDoSemestre::Convite(Id::Guardrails, {}, 1).empty());
+
+    // Sozinho, nao ha parceiro.
+    CHECK(Semestre::Andamento(Provas(3), deUm).DoParceiro(0) == nullptr);
+}

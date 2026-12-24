@@ -395,7 +395,8 @@ Quem passa na matéria secreta abre uma terceira resposta na tela da dificuldade
 semestre inteiro de uma vez, **oito provas seguidas**, sorteadas das mais fáceis às
 optativas, cada uma mais apertada que a anterior. A cada aprovação o aluno escolhe **um
 de três poderes** da matéria em que acabou de passar, e eles se juntam em combos e
-conexões; embaixo de cada carta há um botão para trocá-la por outra. Reprovar encerra o
+conexões; embaixo de cada carta há um botão para trocá-la por outra. Em dupla, as conexões
+valem também entre os dois: uma carta de cada um, e a escolha vira conversa. Reprovar encerra o
 semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
 o semestre tem o recorde e o ranking dele.
 

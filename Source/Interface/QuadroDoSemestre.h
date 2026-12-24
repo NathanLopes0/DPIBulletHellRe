@@ -59,9 +59,20 @@ namespace QuadroDoSemestre {
                       const Materias::Lista& materias, std::size_t quantas);
     /// As duas linhas do aluno 'quem' nas telas do semestre. Sozinho, as de cima. Em dupla cada um tem
     /// metade da tela: a do caderno diz de quem ele e, "J2: overclock, árvore de busca.", e a das conexoes
-    /// so da os nomes, "Conexão: desvio 301.".
+    /// so da os nomes, "Conexão: desvio 301.", com as da dupla depois: "Com J2: await.".
     std::string Caderno(const Semestre::Andamento& a, std::size_t quem);
     std::string Conexoes(const Semestre::Andamento& a, std::size_t quem);
+
+    // ---- As conexoes entre os dois alunos (Aprendizados::Conexoes::EntreOsDois) ----
+
+    /// "J1", "J2".
+    std::string NomeDoAluno(std::size_t quem);
+    /// O que a 'carta' de um aluno faz com o caderno do parceiro, que e o aluno 'parceiro': "CONEXÃO COM J2,
+    /// desvio 301 (guardrails de J2): " e a linha dela; com mais de uma, so os nomes. Vazia sem nenhuma.
+    std::string ComOParceiro(Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes, std::size_t parceiro);
+    /// O que o aluno le enquanto o parceiro, o aluno 'parceiro', olha a 'carta': "J1 pode pegar guardrails:
+    /// conecta com a sua carta 301 (desvio 301).". Vazia sem nenhuma.
+    std::string Convite(Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes, std::size_t parceiro);
 
     // ---- A escolha do aprendizado (EscolhaDoAprendizado) ----
 

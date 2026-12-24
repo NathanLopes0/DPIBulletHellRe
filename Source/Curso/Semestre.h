@@ -207,6 +207,10 @@ namespace Semestre {
 
         /// O que o aluno 'quem' aprendeu no semestre, na ordem.
         [[nodiscard]] const Aprendizados::Caderno& Caderno(const std::size_t quem = 0) const { return mCadernos[quem]; }
+        /// O caderno do outro aluno da dupla; nulo para quem joga sozinho.
+        [[nodiscard]] const Aprendizados::Caderno* DoParceiro(const std::size_t quem) const {
+            return mCadernos.size() == 2 && quem < 2 ? &mCadernos[1 - quem] : nullptr;
+        }
         /// Se ha uma escolha de aprendizado por fazer: uma por prova aprovada, com o semestre ainda
         /// andando - a ultima prova nao tem mais para onde levar o que se aprendeu (D8) -, e as do Veterano.
         /// Na dupla, enquanto um dos dois nao escolheu.

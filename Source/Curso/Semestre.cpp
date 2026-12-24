@@ -386,7 +386,8 @@ Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, c
     Aprendizados::Caderno caderno;
     const int escolhas = std::min(aprovadas, static_cast<int>(codigos.size()) - 1);
     for (int k = 0; k < escolhas; ++k) {
-        // As mesmas cartas sorteadas da tela (Game::CartasDoSemestre), e a de quem escolhe.
+        // As mesmas cartas sorteadas da tela (Game::CartasDoSemestre), e a de quem escolhe. Em dupla, sem o peso
+        // das conexoes com o parceiro: aqui cada um monta o caderno sozinho.
         const std::vector<Aprendizados::Id> cartas =
             Aprendizados::Cartas(caderno, codigos[static_cast<size_t>(k)], SementeDaEscolha(semente, k, quem),
                                  MateriasAFrente(codigos, k));

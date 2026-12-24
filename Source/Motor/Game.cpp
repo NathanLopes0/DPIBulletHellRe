@@ -1443,7 +1443,8 @@ Game::SorteioDaEscolha Game::DaEscolhaDoSemestre(const size_t quem) const {
 std::vector<Aprendizados::Id> Game::CartasDoSemestre(const size_t quem) const {
     if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return {};
     const SorteioDaEscolha s = DaEscolhaDoSemestre(quem);
-    return Aprendizados::Cartas(mSemestre->Caderno(quem), s.materia, s.semente, s.aFrente, s.quantas);
+    return Aprendizados::Cartas(mSemestre->Caderno(quem), s.materia, s.semente, s.aFrente, s.quantas,
+                                mSemestre->DoParceiro(quem));
 }
 
 std::optional<Aprendizados::Id> Game::CartaDaTrocaDoSemestre(const std::vector<Aprendizados::Id>& naMesa,
@@ -1451,7 +1452,8 @@ std::optional<Aprendizados::Id> Game::CartaDaTrocaDoSemestre(const std::vector<A
     if (!mSemestre || mSemestre->Trocas(quem) <= 0) return std::nullopt;
     const SorteioDaEscolha s = DaEscolhaDoSemestre(quem);
     return Aprendizados::CartaDaTroca(mSemestre->Caderno(quem), s.materia,
-                                      Semestre::SementeDaTroca(s.semente, mSemestre->Trocas(quem)), naMesa, s.aFrente);
+                                      Semestre::SementeDaTroca(s.semente, mSemestre->Trocas(quem)), naMesa, s.aFrente,
+                                      mSemestre->DoParceiro(quem));
 }
 
 std::optional<Aprendizados::Id> Game::TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, const size_t quem) {

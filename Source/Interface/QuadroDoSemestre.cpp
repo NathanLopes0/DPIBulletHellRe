@@ -63,6 +63,11 @@ namespace {
         }
         return linha + ".";
     }
+
+    /// O nome da peca da conexao que nao e a 'carta'.
+    std::string NomeDoPar(const Aprendizados::Conexoes::Descricao& d, const Aprendizados::Id carta) {
+        return Aprendizados::Da(d.a == carta ? d.b : d.a).nome;
+    }
 }
 
 std::vector<Celula> Grade(const Semestre::Andamento& a, const Materias::Lista& materias) {
@@ -120,11 +125,37 @@ std::string Plano(const Aprendizados::Caderno& caderno, const Aprendizados::Id c
 std::string Caderno(const Semestre::Andamento& a, const std::size_t quem) {
     const Aprendizados::Caderno& dele = a.Caderno(quem);
     if (a.Alunos() == 1) return Caderno(dele);
-    return "J" + std::to_string(quem + 1) + ": " + (dele.Vazio() ? "nenhum aprendizado ainda" : Itens(dele)) + ".";
+    return NomeDoAluno(quem) + ": " + (dele.Vazio() ? "nenhum aprendizado ainda" : Itens(dele)) + ".";
 }
 
 std::string Conexoes(const Semestre::Andamento& a, const std::size_t quem) {
-    return LinhaDasConexoes(a.Caderno(quem), a.Alunos() == 1);
+    std::string linha = LinhaDasConexoes(a.Caderno(quem), a.Alunos() == 1);
+    const Aprendizados::Caderno* parceiro = a.DoParceiro(quem);
+    if (!parceiro) return linha;
+    const std::vector<Aprendizados::Conexao> juntos = Aprendizados::Conexoes::EntreOsDois(a.Caderno(quem), *parceiro);
+    if (juntos.empty()) return linha;
+    if (!linha.empty()) linha += " ";
+    return linha + "Com " + NomeDoAluno(1 - quem) + ": " + Nomes(juntos) + ".";
+}
+
+std::string NomeDoAluno(const std::size_t quem) { return "J" + std::to_string(quem + 1); }
+
+std::string ComOParceiro(const Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes,
+                         const std::size_t parceiro) {
+    if (conexoes.empty()) return "";
+    const std::string outro = NomeDoAluno(parceiro);
+    if (conexoes.size() > 1) return "CONEXÕES COM " + outro + ": " + Nomes(conexoes) + ".";
+    const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes.front());
+    return "CONEXÃO COM " + outro + ", " + d.nome + " (" + NomeDoPar(d, carta) + " de " + outro + "): " + d.linha;
+}
+
+std::string Convite(const Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes,
+                    const std::size_t parceiro) {
+    if (conexoes.empty()) return "";
+    const std::string comeco = NomeDoAluno(parceiro) + " pode pegar " + Aprendizados::Da(carta).nome + ": conecta com ";
+    if (conexoes.size() > 1) return comeco + "as suas cartas (" + Nomes(conexoes) + ").";
+    const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes.front());
+    return comeco + "a sua carta " + NomeDoPar(d, carta) + " (" + d.nome + ").";
 }
 
 std::string Aprovacoes(const int n) {

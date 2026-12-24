@@ -29,7 +29,7 @@ namespace {
 
 AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const Aprendizados::Caderno& caderno,
                                          const Aprendizados::Caderno* doParceiro)
-    : mAluno(aluno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)),
+    : mAluno(aluno), mCaderno(caderno), mCampo(std::make_unique<PoderesDoAluno::Campo>(batalha, aluno, kOrdem)),
       mSinais(std::make_unique<PoderesDoAluno::SinaisEmCampo>()) {
     mCampo->Linhas().DefinirPixels(kPixelDosPoderes, kForcaDoBrilho);
     if (Aprendizados::Estrelas::Liberadas(caderno)) {
@@ -37,7 +37,6 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
         const std::string rotulo = "semestre, estrelas " + std::to_string(aluno.Quem());
         mCampo->estrelas.emplace(Variacao::Misturar(batalha.GetGame()->SementeDaProvaDoSemestre(), Variacao::Rotulo(rotulo)));
     }
-    std::vector<Aprendizados::Id> ids;
     for (const Aprendizados::Id id : caderno.Itens()) {
         if (auto poder = PoderesDoAluno::Criar(id, *mCampo, caderno)) {
             const Aprendizados::Ritmo* ritmo = poder->SeuRitmo();
@@ -47,38 +46,59 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
                 mFaixa = std::make_unique<PoderesDoAluno::FaixaDoRaspao>();
             }
             mPoderes.push_back(std::move(poder));
-            ids.push_back(id);
+            mIds.push_back(id);
             mChaves.push_back(Aprendizados::Da(id).chave);
         }
     }
     // Os combos (S12): cada um rege os poderes de materia da classe dele, para puxar as alavancas.
     for (size_t k = 0; k < mPoderes.size(); ++k) {
-        if (!Aprendizados::Combos::E(ids[k])) continue;
-        const Aprendizados::Tipo tipo = Aprendizados::Da(ids[k]).tipo;
+        if (!Aprendizados::Combos::E(mIds[k])) continue;
+        const Aprendizados::Tipo tipo = Aprendizados::Da(mIds[k]).tipo;
         std::vector<PoderesDoAluno::Poder*> classe;
         for (size_t j = 0; j < mPoderes.size(); ++j) {
-            if (!Aprendizados::Combos::E(ids[j]) && Aprendizados::Da(ids[j]).tipo == tipo) {
+            if (!Aprendizados::Combos::E(mIds[j]) && Aprendizados::Da(mIds[j]).tipo == tipo) {
                 classe.push_back(mPoderes[j].get());
             }
         }
         mPoderes[k]->Reger(*mCampo, classe);
     }
     // As conexoes: saem do caderno, sem estar nele.
-    const auto peca = [&](const Aprendizados::Id id) -> PoderesDoAluno::Poder* {
-        const auto it = std::find(ids.begin(), ids.end(), id);
-        return it == ids.end() ? nullptr : mPoderes[static_cast<size_t>(it - ids.begin())].get();
-    };
     for (const Aprendizados::Conexao c : Aprendizados::Conexoes::Ativas(caderno)) {
         const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
-        PoderesDoAluno::Poder* a = peca(d.a);
-        PoderesDoAluno::Poder* b = peca(d.b);
-        if (!a || !b) continue;
-        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo, static_cast<int>(mConexoes.size()), *a, *b)) {
-            mSinais->Vigiar(*conexao, {Aprendizados::Da(d.a).tipo, Aprendizados::Da(d.b).tipo}, true,
-                            PoderesDoAluno::kDouradoDaConexao);
-            mConexoes.push_back(std::move(conexao));
-            mNomesDasConexoes.push_back(d.nome);
-        }
+        PoderesDoAluno::Poder* a = Peca(d.a);
+        PoderesDoAluno::Poder* b = Peca(d.b);
+        if (a && b) Conectar(d, *a, *b, false);
+    }
+}
+
+PoderesDoAluno::Poder* AprendizadosEmCampo::Peca(const Aprendizados::Id id) const {
+    const auto it = std::find(mIds.begin(), mIds.end(), id);
+    return it == mIds.end() ? nullptr : mPoderes[static_cast<size_t>(it - mIds.begin())].get();
+}
+
+void AprendizadosEmCampo::Conectar(const Aprendizados::Conexoes::Descricao& d, PoderesDoAluno::Poder& a,
+                                   PoderesDoAluno::Poder& b, const bool daDupla) {
+    auto conexao = PoderesDoAluno::CriarConexao(d.id, *mCampo, static_cast<int>(mConexoes.size()), a, b, daDupla);
+    if (!conexao) return;
+    mSinais->Vigiar(*conexao, {Aprendizados::Da(d.a).tipo, Aprendizados::Da(d.b).tipo}, true, PoderesDoAluno::kDouradoDaConexao);
+    mConexoes.push_back(std::move(conexao));
+    mNomesDasConexoes.push_back(daDupla ? d.nome + " (dupla)" : d.nome);
+}
+
+void AprendizadosEmCampo::Ligar(AprendizadosEmCampo& um, AprendizadosEmCampo& outro) {
+    const std::vector<Aprendizados::Conexao> juntos = Aprendizados::Conexoes::EntreOsDois(um.mCaderno, outro.mCaderno);
+    if (juntos.empty()) return;
+    um.mCampo->Ligar(*outro.mCampo);
+    outro.mCampo->Ligar(*um.mCampo);
+    for (const Aprendizados::Conexao c : juntos) {
+        const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
+        AprendizadosEmCampo& responde = um.mCaderno.Tem(d.Alvo()) ? um : outro;
+        const AprendizadosEmCampo& dispara = &responde == &um ? outro : um;
+        PoderesDoAluno::Poder* alvo = responde.Peca(d.Alvo());
+        PoderesDoAluno::Poder* gatilho = dispara.Peca(d.regra.gatilho);
+        if (!alvo || !gatilho) continue;
+        const bool primeira = d.Alvo() == d.a;
+        responde.Conectar(d, primeira ? *alvo : *gatilho, primeira ? *gatilho : *alvo, true);
     }
 }
 

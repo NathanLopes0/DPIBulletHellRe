@@ -150,6 +150,10 @@ void EscolhaDoAprendizado::OnUpdate(const float deltaTime) {
         return;
     }
 
+    // Cada um ve quando a carta que o parceiro olha se conecta com as dele.
+    if (mMesas.size() == 2) {
+        for (std::size_t quem = 0; quem < 2; ++quem) mMesas[quem]->VerOParceiro(mMesas[1 - quem]->NoCursor());
+    }
     for (const auto& mesa : mMesas) mesa->Atualizar(deltaTime);
     AtualizarRodapes();
     if (!std::all_of(mMesas.begin(), mMesas.end(), [](const auto& mesa) { return mesa->Terminou(); })) return;
