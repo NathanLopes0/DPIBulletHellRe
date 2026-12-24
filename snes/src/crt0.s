@@ -202,7 +202,9 @@ tmp2:   .res 2
 rot:    .res 2
 wr16:   .res 2
 lento:  .res 2
-livre:  .res 2            ; onde o spawn parou de procurar
+.export _spawn_prox, _spawn_base
+_spawn_prox: .res 2         ; onde o spawn parou de procurar
+_spawn_base: .res 2         ; os primeiros lugares, que um chefe escreve direto e o spawn nao toca
 pn:     .res 2
 gx0:    .res 2            ; o retangulo do golpe
 gx1:    .res 2
@@ -1194,6 +1196,23 @@ _txt:
         bne @l
 @f:     RET8
 
+; void bg3_guarda(void), bg3_devolve(void): as linhas 11 a 15 do BG3, na RAM de cima ($7E2000)
+.export _bg3_guarda, _bg3_devolve
+_bg3_guarda:
+        AXY16
+        ldx #.loword(_bg3_map + 11*64)
+        ldy #$2000
+        bra :+
+_bg3_devolve:
+        AXY16
+        ldx #$2000
+        ldy #.loword(_bg3_map + 11*64)
+:       lda #5*64-1
+        phb
+        mvn #$7E,#$7E
+        plb
+        RET8
+
 ; void ps_add(const char* s): junta a linha do placar, ate 32 letras
 .export _ps_add
 .import _ps, _ps_n
@@ -1238,6 +1257,9 @@ _golpe:
         clc
         adc #6
         sta sp
+        lda gx1                 ; todo para fora, a esquerda ou acima: nao pega ninguem
+        ora gy1
+        bmi @f
         ldy #0
         jsr @um
         .a16
@@ -1690,13 +1712,13 @@ asr4:   cmp #$8000
 .export _spawn
 _spawn:
         AXY16
-        ldx livre               ; do ultimo lugar dado em diante: quase sempre o seguinte serve
+        ldx _spawn_prox         ; do ultimo lugar dado em diante: quase sempre o seguinte serve
         ldy #MAXB
 @f:     inx
         inx
         cpx #MAXB*2
         bcc :+
-        ldx #0
+        ldx _spawn_base
 :       lda _bf,x
         beq @got
         dey
@@ -1704,7 +1726,7 @@ _spawn:
         lda #$FFFF
         sta _sp_ret
         RET8
-@got:   stx livre
+@got:   stx _spawn_prox
         stx tmp2
         lda _sp_x
         sta _bx,x

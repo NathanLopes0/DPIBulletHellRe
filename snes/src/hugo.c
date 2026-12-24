@@ -224,8 +224,9 @@ static void objetivo(void) {
         if (!ob_pega) {
             ob_pega = encosta(ob_x[0], ob_y[0], 14);
             if (ob_pega) { play(SFX_PECA, 2); diz("agora entregue na sala", 1); }
-        } else if (encosta(sala_x, sala_y, 24) == ob_pega) {
-            abre_janela();
+        } else {                                /* so vale quem esta com o livro */
+            s16 x = ppx(ob_pega - 1) - sala_x, y = ppy(ob_pega - 1) - sala_y;
+            if (x > -24 && x < 24 && y > -24 && y < 24) abre_janela();
         }
         break;
     }

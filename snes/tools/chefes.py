@@ -101,8 +101,8 @@ ARTE = {
                + _seq(['INSTR', 'SETOR', 'BLOCO', 'CHAMADA'], 'GoulartTiros', 16, 16, range(4), 8, 8, 6)
                + _seq(['TRAP'], 'GoulartTrap', 18, 18, (0,), 16, 16, 5),
     'hugo': _seq(['FOLHA', 'LIVRO', 'DUVIDA', 'MEMORANDO', 'GRAFICO', 'RESPA', 'RESPB', 'RESPC', 'RASURA', 'BUG',
-                  'REFERENCIA', 'ESCUDO', 'MEDALHA'],
-                 'HugoTcc', 32, 32, (0, 1, 2, 10, 13, 14, 15, 16, 17, 18, 19, 25, 27), 16, 16, 5),
+                  'REFERENCIA', 'MEDALHA'],
+                 'HugoTcc', 32, 32, (0, 1, 2, 10, 13, 14, 15, 16, 17, 18, 19, 27), 16, 16, 5),
     'daniel': _seq(['FOGO', 'AGUA', 'PLANTA', 'OUTLIER', 'INTERROGA'], 'DanielDados', 16, 16, (0, 1, 2, 5, 6), 16, 16, 5)
               + _seq(['PFOGO', 'PAGUA', 'PPLANTA', 'POUTLIER'], 'DanielDados', 16, 16, (0, 1, 2, 5), 8, 8, 5)
               + _seq(['CFOGO', 'CAGUA', 'CPLANTA'], 'DanielCentroides', 28, 28, (0, 1, 2), 16, 16, 6)
@@ -116,7 +116,7 @@ ARTE = {
                + _seq(['FITA', 'ONDA', 'PRIMER', 'AMINO', 'PROTEASE'], 'SabrinaGenomica', 24, 24, (0, 1, 2, 4, 5), 16, 16, 6)
                + _seq(['POLI', 'RIBO', 'CAS9'], 'SabrinaMaquinas', 48, 48, (0, 1, 2), 32, 32, 6)
                + _seq(['MOL0', 'MOL1', 'MOL2', 'MOL3'], 'SabrinaMoleculas', 20, 20, (0, 1, 2, 3), 8, 8, 6),
-    'ferreira': _seq(['CAIXA', 'LANCA', 'BLOCO', 'ESTOURO'], 'FerreiraFisica', 28, 28, (0, 1, 4, 5), 16, 16, 5)
+    'ferreira': _seq(['CAIXA'], 'FerreiraFisica', 28, 28, (0,), 16, 16, 5)
                 + _seq(['DISCO', 'DISCOF', 'DISCOP'], 'FerreiraSave', 34, 34, range(3), 16, 16, 6)
                 + _seq(['PLASMA', 'MOEDA', 'GLITCH', 'PIXEL', 'RELOGIO'], 'FerreiraTiros', 20, 20, range(5), 8, 8, 5)
                 + _seq(['PODER', 'PODERX'], 'FerreiraPoder', 20, 20, (0, 1), 16, 16, 5),

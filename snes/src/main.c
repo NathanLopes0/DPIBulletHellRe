@@ -388,10 +388,11 @@ static void personagem(void) {
 /* cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A: abre o atalho da secreta */
 static u8 codigo_n;
 
-static void codigo(void) {
+/* 1 quando o botao foi o ultimo do codigo: o menu nao o ve */
+static u8 codigo(void) {
     static const u16 seq[10] = { K_UP, K_UP, K_DOWN, K_DOWN, K_LEFT, K_RIGHT, K_LEFT, K_RIGHT, K_B, K_A };
     u16 k = pad_new[0];
-    if (!k) return;
+    if (!k) return 0;
     if (k == seq[codigo_n]) ++codigo_n;
     else codigo_n = k == K_UP ? 1 : 0;
     if (codigo_n == 10) {
@@ -401,7 +402,9 @@ static void codigo(void) {
         play(SFX_APROVADO, 2);
         clear_row(26);
         txtc(26, 1, S_ATALHO);
+        return 1;
     }
+    return 0;
 }
 
 /* 1 solo, 2 dupla, 3 tutorial */
@@ -433,7 +436,7 @@ static u8 title(void) {
         wait_frame();
         read_pads();
         rnd();
-        codigo();
+        if (codigo()) continue;
         if (pad_new[0] & K_UP) {
             menu_sel = menu_sel ? menu_sel - 1 : NMENU - 1;
             draw_menu();
@@ -1000,7 +1003,7 @@ static void player_update(u8 p) {
         if (p == 0 || !(frame_count & 1)) play(SFX_TIRO, (u8)p * 4);
     }
 
-    if ((pad_new[p] & K_A) && extra[p]) {
+    if ((pad_new[p] & K_A) && extra[p] && !result) {        /* depois do veredito a nota nao muda */
         --extra[p];
         ++spent;
         hud_extras();
@@ -1157,10 +1160,9 @@ static void start_phase(u8 ph) {
 }
 
 static u8 pause_menu(void) {
-    clear_row(12);
-    clear_row(13);
-    clear_row(15);
-    msg_t = 0;
+    u8 y;
+    bg3_guarda();                              /* o chefe pode ter texto nas linhas 11 a 15 */
+    for (y = 11; y < 16; ++y) clear_row(y);
     txtc(11, 1, S_PAUSA);
     txtc(13, 0, S_PAUSA1);
     txtc(14, 6, S_PAUSA2);
@@ -1170,16 +1172,15 @@ static u8 pause_menu(void) {
         if ((pad_new[0] | pad_new[1]) & K_START) break;
         if ((pad_new[0] | pad_new[1]) & K_SELECT) return 1;
     }
-    clear_row(11);
-    clear_row(13);
-    clear_row(14);
-    if (announce_t) announce();
+    bg3_devolve();
+    for (y = 11; y < 16; ++y) bg3_dirty[y] = 1;
     return 0;
 }
 
 static void battle_setup(void) {
     u8 p;
     screen_off();
+    spawn_base = 0;
     clear_engine();
     video_common(AS_DO_CHEFE(boss_id, 0));
     arg0 = AS_DO_CHEFE(boss_id, 1); cgram_load();
@@ -1253,7 +1254,7 @@ static void battle(void) {
         wait_frame();
         read_pads();
         ++anim;
-        if ((pad_new[0] | pad_new[1]) & K_START) {
+        if (!result && ((pad_new[0] | pad_new[1]) & K_START)) {
             if (pause_menu()) {
                 play(MUSICA_PARA, 0);
                 result = 3;

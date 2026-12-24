@@ -95,6 +95,9 @@ void oam_begin(void);
 void oam_put(void);
 void oam_finish(void);
 void spawn(void);
+extern u16 spawn_base, spawn_prox;   /* o spawn so usa lugares de 'spawn_base' (em bytes: 2 * lugar) em diante */
+void bg3_guarda(void);               /* guarda as linhas 11 a 15 do texto (a pausa escreve nelas) */
+void bg3_devolve(void);
 void aim_angle(void);
 void engine_update(void);
 void sfx(void);

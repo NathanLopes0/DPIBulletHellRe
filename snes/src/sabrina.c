@@ -44,11 +44,13 @@ static void reserva(u8 n) {
         bvx[i] = bvy[i] = 0;
     }
     res_n = n;
+    spawn_base = spawn_prox = (u16)n << 1;         /* o spawn passa a usar so os de cima */
 }
 static void solta_reserva(void) {
     u8 i;
     for (i = 0; i < res_n; ++i) bf[i] = 0;
     res_n = 0;
+    spawn_base = 0;
 }
 
 /* ================================================================== a dupla helice */
@@ -411,7 +413,7 @@ static void pcr(void) {
         }
         play(SFX_TOQUE, 1);
     } else if (ci_t == 52) {
-        for (i = 0; i < 4; ++i) if (pr_on & (1 << i)) bvy[pr_s[i]] = 0;
+        for (i = 0; i < 4; ++i) if ((pr_on & (1 << i)) && bk[pr_s[i]] == SBK_PRIMER) bvy[pr_s[i]] = 0;
     } else if (ci_t >= 84) {
         if (ci_t == 84) {
             for (i = n = 0; i < 4; ++i) if ((pr_on & (1 << i)) && bk[pr_s[i]] == SBK_PRIMER && (bf[pr_s[i]] & F_ALIVE)) ++n;

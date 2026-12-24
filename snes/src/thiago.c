@@ -103,7 +103,7 @@ static void consulta(void) {
             v = tipo == 3 ? (u8)sorteia(3) : 30 + (u8)sorteia(6) * 10;
             for (l = n = 0; l < NLIN; ++l)
                 if (tipo == 0 ? nota_de[l] >= v : tipo == 1 ? nota_de[l] < v : curso[l] == v) ++n;
-            if (n > 4) nota_de[(u8)sorteia(NLIN)] = 20 + (u8)sorteia(79);
+            if (!n || n > 4) nota_de[(u8)sorteia(NLIN)] = 20 + (u8)sorteia(79);
             if (!n) curso[(u8)sorteia(NLIN)] = (u8)sorteia(3);
         } while (!n || n > 4);
         for (l = 0; l < NLIN; ++l) linha(l);

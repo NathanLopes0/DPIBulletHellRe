@@ -137,7 +137,7 @@ static void gradiente(void) {
         s = fl_s[i];
         if (!(bf[s] & F_ALIVE) || bk[s] != K_BOLA_CIANO) { fl_t[i] = 0; continue; }
         y = (by[s] >> 7) - 9;
-        if (y < 0 || y > 18) continue;
+        if (y < 0 || y > 18 || (u16)bx[s] > 4095) continue;
         d = cel[(linha_de[(u8)y] << 3) + ((u8)(bx[s] >> 8) >> 1)] << 6;
         a = (u8)bt[s];
         e = (s8)(d - a);
@@ -294,8 +294,9 @@ static void rede(void) {
     for (i = 0; i < NNE; ++i) if (ne_on[i]) --ne_on[i];
     /* a retropropagacao: a saida mais perto do aluno aprende */
     if (phase_t > 400 && !(phase_t % 100)) {
+        k = pick_target();
         for (i = 7, m = 999; i < NNE; ++i) {
-            d = ppx(pick_target()) - ne_x[i];
+            d = ppx(k) - ne_x[i];
             if (d < 0) d = -d;
             if (!ne_off[i] && d < m) { m = d; aprende = i; }
         }
