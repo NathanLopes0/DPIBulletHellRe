@@ -88,8 +88,9 @@ tirar() {
         return 1
     fi
     # 256 cores bastam para a pixel art e cortam o PNG pela metade (os fundos de foto das telas de menu
-    # pesavam 700 KB).
-    python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(sys.argv[2], optimize=True)' \
+    # pesavam 700 KB). Escolhidas pela cobertura, e nao pela mediana: ela gastava todas no fundo, e um icone
+    # pequeno perdia a cor.
+    python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").quantize(256, method=Image.Quantize.MAXCOVERAGE, kmeans=4, dither=Image.Dither.FLOYDSTEINBERG).save(sys.argv[2], optimize=True)' \
         "$bmp" "$DESTINO/$nome.png" && echo "ok  $nome.png"
 }
 export -f tirar
