@@ -29,6 +29,7 @@ namespace {
     /// A contagem do gabinete, no canto de cima a direita: o meio dela, a partir do canto (px).
     const Vector2 kRelogioEm(84.0f, 24.0f);
     const Vector3 kCorDoRelogio(0.62f, 0.65f, 0.72f);
+    const Vector3 kRelogioAcabando(1.0f, 0.84f, 0.0f);
 }
 
 EscolhaDoAprendizado::EscolhaDoAprendizado(Game* game)
@@ -160,7 +161,7 @@ void EscolhaDoAprendizado::AtualizarRelogio(const float deltaTime) {
     if (agora == mRelogioEscrito) return;
     mRelogioEscrito = agora;
     mRelogio->SetText(agora);
-    if (QuadroDoSemestre::TempoAcabando(mTempo)) mRelogio->SetColor(Color::LightYellow);
+    if (QuadroDoSemestre::TempoAcabando(mTempo)) mRelogio->SetColor(kRelogioAcabando);
 }
 
 void EscolhaDoAprendizado::OnProcessInput(const Uint8* keyState) {
