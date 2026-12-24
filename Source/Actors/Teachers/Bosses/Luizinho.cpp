@@ -6,14 +6,11 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 #include "../../../Motor/Random.h"
 #include "../../../Components/AIComponents/FSMComponent.h"
-#include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
-#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../Player/Player.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"

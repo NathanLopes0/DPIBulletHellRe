@@ -39,7 +39,6 @@ namespace {
     constexpr float kAlturaDoBloco = 6.0f;
     constexpr float kAoLado = 38.0f;
 
-    /// O centro do professor: o do colisor.
     class Pilha final : public Poder {
     public:
         explicit Pilha(Campo& campo) : mCarimbo(campo) {

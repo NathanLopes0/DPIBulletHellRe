@@ -4,8 +4,6 @@
 
 #include "Nuvem.h"
 
-#include <algorithm>
-
 #include "../Motor/Math.h"
 
 namespace Nuvem {
