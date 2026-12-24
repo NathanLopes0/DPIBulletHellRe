@@ -78,23 +78,35 @@ void ExtraPointItem::CairNoChao(const float deltaTime) {
     rb->SetVelocity(agora.velocidade);
 }
 
-void ExtraPointItem::ChamarQuemPega() {
+std::optional<Vector2> ExtraPointItem::QuemPega() const {
     const auto* batalha = dynamic_cast<Battle*>(mScene);
-    if (!batalha || !mBolha) return;
+    if (!batalha) return std::nullopt;
     std::optional<Vector2> perto;
     for (const Player* aluno : batalha->Jogadores()) {
-        // Quem ainda nao tem o Ponto Extra (o Modo Semestre) nao a pega: ela nao o chama.
-        if (!aluno || aluno->CabemNoBolso() <= 0) continue;
+        // Com o bolso cheio, ou sem ele (o Modo Semestre), a estrela se perderia: ela fica para o parceiro.
+        if (!aluno || aluno->PontosExtras() >= aluno->CabemNoBolso()) continue;
         const Vector2 onde = CentroDe(*aluno);
         if (!perto || (onde - GetPosition()).LengthSq() < (*perto - GetPosition()).LengthSq()) perto = onde;
     }
-    mBolha->Chamar(perto);
+    return perto;
+}
+
+void ExtraPointItem::IrAte(const Vector2 aluno, const float deltaTime) {
+    Vector2 passo = PontoExtra::Puxao(GetPosition(), aluno, deltaTime);
+    // No jogo de plataforma, a queda e o chao sao da gravidade: ela so desliza para o lado dele.
+    if (mChao) {
+        const Vector2 g = Plataforma::Direcao(*mChao);
+        passo = passo - g * Vector2::Dot(passo, g);
+    }
+    SetPosition(GetPosition() + passo);
 }
 
 void ExtraPointItem::OnUpdate(float deltaTime) {
-    ChamarQuemPega();
+    const std::optional<Vector2> aluno = QuemPega();
+    if (mBolha) mBolha->Chamar(aluno);
     // Pausada, nao cai: o corpo ja esta parado (Congelar).
     if (mParada) return;
+    if (aluno) IrAte(*aluno, deltaTime);
     // No jogo de plataforma, cai para o chao de agora e fica nele.
     if (mChao) {
         CairNoChao(deltaTime);
