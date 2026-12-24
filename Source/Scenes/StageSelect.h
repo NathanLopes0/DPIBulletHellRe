@@ -80,6 +80,9 @@ private:
     void SeguirOFoco(bool deUmaVez);
 
     [[nodiscard]] static bool EntrarApertado(const Uint8* keyState);
+    /// O que ja esta apertado agora nao conta aqui: quem fechou uma pergunta, ou seguiu a revelacao, ainda esta com
+    /// o dedo no botao que respondeu.
+    void SegurarOsBotoes();
     /// A materia em foco, aberta: a batalha, ou antes dela a escolha do orientador.
     void EntrarNaMateria();
     /// A secreta foi revelada: a festa, a faixa e a marca de que nao se repete.
