@@ -36,4 +36,10 @@ namespace Aprendizados {
         mTomadas[k] = agora + dura;
         return static_cast<int>(k);
     }
+
+    int Andares::Linhas(const float agora) const {
+        std::size_t k = mTomadas.size();
+        while (k > 0 && mTomadas[k - 1] <= agora) --k;
+        return static_cast<int>(k);
+    }
 }

@@ -25,6 +25,8 @@ namespace Aprendizados {
 
         /// A linha do carimbo batido em 'agora', que se le por 'dura' (s): a primeira sem outro.
         int Linha(float agora, float dura);
+        /// Quantas linhas os carimbos que ainda se leem em 'agora' ocupam, ate a mais alta.
+        [[nodiscard]] int Linhas(float agora) const;
 
     private:
         struct Andar {

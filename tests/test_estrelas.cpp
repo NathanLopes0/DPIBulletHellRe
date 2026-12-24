@@ -379,4 +379,11 @@ TEST_CASE("Estrelas: os desenhos em cima do aluno nao se cobrem, e os carimbos v
     CHECK(andares.Linha(10.5f, 0.8f) == 2);
     CHECK(andares.Linha(11.0f, 0.8f) == 0);
     CHECK(andares.Linha(11.2f, 0.8f) == 1);
+
+    // O nome da conexao vai acima da linha mais alta que ainda se le, com uma livre no meio ou nao.
+    CHECK(andares.Linhas(11.25f) == 3);
+    CHECK(andares.Linhas(11.5f) == 2);
+    CHECK(andares.Linhas(11.9f) == 2);   // a de baixo ja sumiu, a de cima nao
+    CHECK(andares.Linhas(12.1f) == 0);
+    CHECK(Aprendizados::Andares(38.0f).Linhas(0.0f) == 0);
 }

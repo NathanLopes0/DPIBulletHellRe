@@ -167,7 +167,7 @@ namespace {
                     mFaltam += mDados;
                     mProxima = Aprendizados::Retropropagacao::kEntreDuvidas *
                                static_cast<float>(Aprendizados::Retropropagacao::kDuvidas);
-                    mCarimbo.Bater("+" + std::to_string(mDados) + " treino", campo.Centro() + Vector2(0.0f, -72.0f),
+                    mCarimbo.Bater("+" + std::to_string(mDados) + " treino", campo.LugarDoNomeDaConexao(),
                                    kDouradoDaConexao);
                     mDados = 0;
                     Agiu();
@@ -266,7 +266,7 @@ namespace {
             }
             if (resolvidas == 0) return;
             Agiu();
-            mCarimbo.Bater("await ×" + std::to_string(resolvidas), campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+            mCarimbo.Bater("await ×" + std::to_string(resolvidas), campo.LugarDoNomeDaConexao(), kDouradoDaConexao);
         }
 
         Carimbo mCarimbo;
@@ -314,7 +314,7 @@ namespace {
                 if (a.feito != mRegra.quando || !mRegra.cota.Gastar(t)) continue;
                 campo.Pedir(mRegra.pedido, mRegra.quanto);
                 mIdade = 0.0f;
-                mCarimbo.Bater(mRegra.carimbo, campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+                mCarimbo.Bater(mRegra.carimbo, campo.LugarDoNomeDaConexao(), kDouradoDaConexao);
                 Agiu();
             }
         }
@@ -395,7 +395,7 @@ namespace {
             }
             if (linhas == 0) return;
             Agiu();
-            mCarimbo.Bater("PARTITION BY", campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+            mCarimbo.Bater("PARTITION BY", campo.LugarDoNomeDaConexao(), kDouradoDaConexao);
         }
 
         Carimbo mCarimbo;
@@ -524,7 +524,7 @@ namespace {
             }
             if (limpos == 0) return;
             Agiu();
-            mCarimbo.Bater("dropna()", campo.Centro() + Vector2(0.0f, -72.0f), kDouradoDaConexao);
+            mCarimbo.Bater("dropna()", campo.LugarDoNomeDaConexao(), kDouradoDaConexao);
         }
 
         struct Limpo {
@@ -693,7 +693,7 @@ namespace {
             if (!Disparou(campo) || mCota.Restam(t) <= 0 || !Responder(campo)) return;
             mCota.Gastar(t);
             mIdade = 0.0f;
-            mCarimbo.Bater(mRegra.carimbo, campo.LugarDoCarimbo(), kDouradoDaConexao);
+            mCarimbo.Bater(mRegra.carimbo, campo.LugarDoNomeDaConexao(), kDouradoDaConexao);
             Agiu();
         }
 

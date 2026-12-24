@@ -33,6 +33,15 @@ namespace {
 
 namespace PoderesDoAluno {
 
+    namespace {
+        /// Os carimbos em cima do aluno: do ultimo desenho ao primeiro, e de um ao outro (px).
+        constexpr float kFolga = 8.0f;
+        constexpr float kEntreLinhas = 20.0f;
+        /// O nome de uma conexao nunca bate mais perto do aluno que isto (px): os carimbos que os poderes
+        /// batem sempre no mesmo lugar vao ate 74 px dele (o do estado morto).
+        constexpr float kNomeDaConexao = 96.0f;
+    }
+
     Campo::Campo(Battle& b, Player& a, const int ordem) : batalha(b), aluno(a), mOrdem(ordem) {
         auto efeitos = std::make_unique<Actor>(&b);
         mLinhas = efeitos->AddComponent<DrawLinhasComponent>(ordem);
@@ -168,10 +177,16 @@ namespace PoderesDoAluno {
     }
 
     Vector2 Campo::LugarDoCarimbo() {
-        constexpr float kFolga = 8.0f;
-        constexpr float kEntreLinhas = 20.0f;
         const int linha = andares.Linha(mRelogio, Carimbo::kVida);
         return Centro() - Vector2(0.0f, andares.Topo() + kFolga + kEntreLinhas * static_cast<float>(linha));
+    }
+
+    Vector2 Campo::LugarDoNomeDaConexao() {
+        // Uma linha alem das tomadas: a peca que a conexao faz agir bate o carimbo dela logo depois.
+        const int tomadas = andares.Linhas(mRelogio) + 1;
+        const float carimbos = andares.Topo() + kFolga + kEntreLinhas * static_cast<float>(tomadas);
+        const int linha = mNomesDasConexoes.Linha(mRelogio, Carimbo::kVida);
+        return Centro() - Vector2(0.0f, std::max(carimbos, kNomeDaConexao) + kEntreLinhas * static_cast<float>(linha));
     }
 
     // ---- O carimbo ----

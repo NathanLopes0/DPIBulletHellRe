@@ -738,7 +738,9 @@ jogava quase não encontrava conexão nenhuma.
   por dentro não mexe nele: pede (`Campo::Pedir`: ler casas, prever, descarregar,
   notificar), e o poder atende no quadro seguinte sem saber de quem veio. O que
   ele faz por um pedido não vira aviso: é assim que uma conexão não dispara
-  outra. No começo da luta, o nome de cada uma aparece em cima do aluno.
+  outra. No começo da luta, o nome de cada uma aparece em cima do aluno. Quando ela age, o
+  carimbo dourado bate acima dos carimbos dos poderes (`Campo::LugarDoNomeDaConexao`): as
+  duas peças escrevem na mesma hora, e ele sairia por cima delas.
 - **O sorteio** (`Aprendizados::Cartas`, `Pesos`): duas das três cartas saem por
   peso, sem reposição. Toda carta vale 2; mais 1 se o aluno já tem poder da
   classe dela; mais 6 se ela fecha uma conexão agora; mais 2 se o par dela, numa

@@ -118,6 +118,9 @@ namespace PoderesDoAluno {
         Aprendizados::Andares andares{38.0f};
         /// Onde bater o carimbo de um deles: acima dos desenhos, e dos carimbos que ainda se leem.
         [[nodiscard]] Vector2 LugarDoCarimbo();
+        /// Onde bater o nome dourado de uma conexao: acima dos carimbos dos poderes. As duas pecas dela agem na
+        /// mesma hora, e o nome ficaria por cima do que elas escrevem.
+        [[nodiscard]] Vector2 LugarDoNomeDaConexao();
 
         /// O snapshot diz onde esta o titulo da janela da VM, e se ela esta restaurando: o mostrador
         /// do overclock nao fica por cima de um nem aparece na outra.
@@ -204,6 +207,8 @@ namespace PoderesDoAluno {
         std::vector<Aviso> mAvisos;
         DrawLinhasComponent* mLinhas = nullptr;
         std::unordered_set<std::uint64_t> mPresas;
+        /// As linhas dos nomes das conexoes, uma por nome que ainda se le.
+        Aprendizados::Andares mNomesDasConexoes{0.0f};
         int mOrdem = 0;
         float mRelogio = 0.0f;
     };
