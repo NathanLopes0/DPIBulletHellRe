@@ -94,6 +94,7 @@ void Player::OnUpdate(const float deltaTime) {
     AtualizarCamera();
     PrenderNoCampo();
     AndarNaPlataforma(deltaTime);
+    AtualizarBalanco(deltaTime);
     // Cada um so anda o relogio dele; quem pinta e um so.
     AtualizarCorrente(deltaTime);
     mTempoDeImpulso = std::max(0.0f, mTempoDeImpulso - deltaTime);
@@ -218,6 +219,8 @@ void Player::Atirar() {
     audio->SetSoundVolume(audio->PlaySound("plst00.wav", false, "tiro", LimiteDeSom::kTiro), kVolumeDoTiro);
 
     mRecargaDoTiro = kEntreTiros;
+    // No foco o aluno mira um vao: o corpo fica quieto.
+    if (!mFocado) mBalanco.Golpear();
 }
 
 void Player::LerBotaoDoPontoExtra(const Uint8* keyState) {
@@ -268,6 +271,17 @@ void Player::AtualizarInvencibilidade(const float deltaTime) {
 
 void Player::AtualizarAnimacao() {
     mDesenho->SetAnimation(mAndando ? "Moving" : "Idle");
+}
+
+void Player::AtualizarBalanco(const float deltaTime) {
+    Vector2 andou = mOndeEstava ? GetPosition() - *mOndeEstava : Vector2::Zero;
+    mOndeEstava = GetPosition();
+    // Preso na camera, quem anda e o mundo.
+    if (mNaCamera) andou = mIntencaoDaCamera * deltaTime;
+    // A direita dele, que gira com ele no modo de plataforma.
+    const float giro = -GetRotation();
+    mBalanco.Passar(deltaTime, Vector2::Dot(andou, Vector2(std::cos(giro), std::sin(giro))), andou.Length());
+    mDesenho->DefinirBalanco(mBalanco.Inclinacao(), mBalanco.Recuo(), mBalanco.Respiro());
 }
 
 void Player::DescontarRecarga(const float deltaTime) {

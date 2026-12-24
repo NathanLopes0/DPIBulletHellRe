@@ -46,6 +46,10 @@ public:
     /// na dupla, o do projetil que vai num aluno (Battle::MarcarOCaminhoDosAlunos).
     void DefinirBrilho(bool ligado, SDL_Color cor = SDL_Color{0, 0, 0, 0}, int alcance = 0);
 
+    /// O corpo deste desenho em volta do ator, que nao sai do lugar (Balanco.h): inclinado 'inclinacao'
+    /// graus para a direita, 'recuo' px para os pes e 'respiro' px mais alto, com os pes no chao.
+    void DefinirBalanco(float inclinacao, float recuo, float respiro);
+
     /// O rastro do modo deus (Poder::Tipo::ModoDeus): a cada kEntreEcos uma copia do desenho fica para
     /// tras, tingida da cor seguinte do arco-iris (Hud::ArcoIris), e some em kVidaDoEco. Desligado, as
     /// copias que ja estao no campo terminam de sumir.
@@ -58,6 +62,13 @@ public:
     void DefinirRastroDeCor(bool ligado, SDL_Color cor);
 
 private:
+    /// Os graus do desenho, no sentido do SDL (horario): o giro do ator mais a inclinacao do corpo.
+    [[nodiscard]] double Angulo() const;
+
+    float mInclinacao = 0.0f;
+    float mRecuo = 0.0f;
+    float mRespiro = 0.0f;
+
     /// O quadro da folha e o retangulo na tela do desenho de agora; false sem desenho.
     bool QuadroAtual(SDL_Rect& quadro, SDL_Rect& destino) const;
     void DesenharEcos(SDL_Renderer* renderer);

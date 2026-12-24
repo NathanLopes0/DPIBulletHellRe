@@ -22,6 +22,7 @@
 #include "Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Regras/Dificuldade.h"
 #include "../../Regras/Variacao.h"
+#include "../../Regras/Balanco.h"
 #include "../../Regras/PoseDoProfessor.h"
 
 class Battle;
@@ -450,6 +451,8 @@ private:
     /// A pose: o que ela decide e onde o desenho estava no quadro anterior, para medir o passo.
     PoseDoProfessor::Estado mPose;
     bool mComPoses = false;
+    Balanco mBalanco{Balanco::kDoProfessor};
+    bool mAtacava = false;
     std::optional<Vector2> mOndeEstava;
     void AtualizarPose(float deltaTime);
     float mCongelado = 0.0f;   ///< Os segundos de hlt que faltam.

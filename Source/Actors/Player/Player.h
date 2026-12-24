@@ -14,6 +14,7 @@
 #include "../../Entrada/EixoDoManche.h"
 #include "../../Entrada/Painel.h"
 #include "../../Regras/Acerto.h"
+#include "../../Regras/Balanco.h"
 #include "../../Regras/Plataforma.h"
 #include "../../Regras/PontoExtra.h"
 #include "../../Regras/Raspao.h"
@@ -198,6 +199,10 @@ private:
     PilotoDoAluno mPiloto;
     /// Se o aluno esta andando: decide a animacao.
     bool mAndando = false;
+    /// O balanco do desenho, e onde ele estava no quadro anterior.
+    Balanco mBalanco{Balanco::kDoAluno};
+    std::optional<Vector2> mOndeEstava;
+    void AtualizarBalanco(float deltaTime);
 
     // ---- O modo de plataforma ----
     std::optional<Plataforma::Lado> mChao;
