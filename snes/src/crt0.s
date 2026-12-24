@@ -202,6 +202,7 @@ tmp2:   .res 2
 rot:    .res 2
 wr16:   .res 2
 lento:  .res 2
+livre:  .res 2            ; onde o spawn parou de procurar
 pn:     .res 2
 gx0:    .res 2            ; o retangulo do golpe
 gx1:    .res 2
@@ -1135,6 +1136,86 @@ volta_ax:                       ; A de 16 bits -> A e X do C
         xba
         rts
 
+; void txt(u8 x, u8 y, u8 pal, const char* s): escreve no mapa do BG3, ate a borda da tela
+.export _txt
+_txt:
+        .a8
+        .i8
+        sta ptr1
+        stx ptr1+1
+        lda (sp)
+        asl a
+        asl a
+        ora #$20                ; a paleta e a prioridade
+        sta tmp1+1
+        stz tmp1
+        ldy #1
+        lda (sp),y
+        tax
+        stx tmp2+1              ; y * 256
+        stz tmp2
+        lda #1
+        sta _bg3_dirty,x
+        iny
+        lda (sp),y
+        sta tmp0
+        stz tmp0+1
+        lda sp
+        clc
+        adc #3
+        sta sp
+        bcc :+
+        inc sp+1
+:       AXY16
+        lda tmp2
+        lsr a
+        lsr a
+        lsr a
+        ora tmp0                ; y * 32 + x
+        asl a
+        tax
+        lda #32
+        sec
+        sbc tmp0
+        bcc @f
+        beq @f
+        tay
+@l:     lda (ptr1)
+        and #$00FF
+        beq @f
+        sec
+        sbc #32
+        ora tmp1
+        sta _bg3_map,x
+        inx
+        inx
+        inc ptr1
+        dey
+        bne @l
+@f:     RET8
+
+; void ps_add(const char* s): junta a linha do placar, ate 32 letras
+.export _ps_add
+.import _ps, _ps_n
+_ps_add:
+        .a8
+        .i8
+        sta ptr1
+        stx ptr1+1
+        ldx _ps_n
+        ldy #0
+@l:     lda (ptr1),y
+        beq @f
+        cpx #32
+        bcs @f
+        sta _ps,x
+        inx
+        iny
+        bra @l
+@f:     stz _ps,x
+        stx _ps_n
+        rts
+
 ; void golpe(s16 x0, s16 y0, s16 x1, s16 y1): machuca o aluno dentro do retangulo
 .export _golpe
 .import _take_hit
@@ -1549,26 +1630,20 @@ put_big_b:
         lda _bk,x
         sta _oam+2,y
         phx
-        lda #2                  ; tamanho
-        sta wr16
-        lda tmp1
-        and #$0100
-        beq :+
-        lda #3
-        sta wr16
-:       tya
+        tya
         lsr a
         lsr a
         pha
         and #$0003
         tax
-        lda wr16
-@sh:    dex
-        bmi @shd
-        asl a
-        asl a
-        bra @sh
-@shd:   sta tmp0
+        A8
+        lda tmp1+1
+        lsr a                   ; o nono bit do x
+        lda tammask,x
+        bcc :+
+        ora himask,x
+:       sta tmp0
+        A16
         pla
         lsr a
         lsr a
@@ -1588,12 +1663,19 @@ put_big_b:
 .pushseg
 .segment "CONSTC"
 himask: .byte 1, 4, 16, 64, 0
+tammask: .byte 2, 8, 32, 128, 0   ; o bit do tamanho (16x16)
 .popseg
 
 ; A >>= 4 com sinal
 .a16
 asr4:   cmp #$8000
-        ror a
+        bcs @neg
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        rts
+@neg:   ror a
         cmp #$8000
         ror a
         cmp #$8000
@@ -1608,17 +1690,22 @@ asr4:   cmp #$8000
 .export _spawn
 _spawn:
         AXY16
-        ldx #0
-@f:     lda _bf,x
-        beq @got
-        inx
+        ldx livre               ; do ultimo lugar dado em diante: quase sempre o seguinte serve
+        ldy #MAXB
+@f:     inx
         inx
         cpx #MAXB*2
+        bcc :+
+        ldx #0
+:       lda _bf,x
+        beq @got
+        dey
         bne @f
         lda #$FFFF
         sta _sp_ret
         RET8
-@got:   stx tmp2
+@got:   stx livre
+        stx tmp2
         lda _sp_x
         sta _bx,x
         lda _sp_y

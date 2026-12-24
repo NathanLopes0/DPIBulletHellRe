@@ -49,16 +49,6 @@ u8 slen(const char* s) {
     return n;
 }
 
-void txt(u8 x, u8 y, u8 pal, const char* s) {
-    u16* p = &bg3_map[((u16)y << 5) + x];
-    u16 attr = ((u16)pal << 10) | 0x2000;
-    while (*s && x < 32) {
-        *p++ = (u8)(*s++ - 32) | attr;
-        ++x;
-    }
-    bg3_dirty[y] = 1;
-}
-
 void txtc(u8 y, u8 pal, const char* s) {
     u8 n = slen(s);
     txt(n >= 32 ? 0 : (u8)((32 - n) >> 1), y, pal, s);
@@ -118,10 +108,6 @@ void ps_reset(void) { ps_n = 0; ps[0] = 0; }
 void ps_ch(u8 c) {
     if (ps_n < 32) ps[ps_n++] = c;
     ps[ps_n] = 0;
-}
-
-void ps_add(const char* s) {
-    while (*s) ps_ch(*s++);
 }
 
 void ps_num(s16 v) {

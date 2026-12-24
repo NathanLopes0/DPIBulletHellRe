@@ -70,7 +70,7 @@ static u8 walk_to(s16 tx, s16 ty, s16 v) {
 #define DF_REVIDA 128
 
 static u8 dv_on, dv_w, dv_h, dv_f, dv_spd, dv_flash, dv_warn, dv_drawn_w, dv_drawn_h, dv_drawn_pal;
-static u8 dv_drawn_warn;
+static u8 dv_drawn_warn, dv_clone;         /* dv_clone: a copia do cloneNode, ao lado dela */
 static s16 dv_x, dv_y, dv_vx, dv_vy;      /* canto de cima a esquerda, 12.4 */
 static u8 dv_over_p, dv_over_t, dv_int_p, dv_int_t, dv_fan_p, dv_fan_t, dv_tel_p, dv_tel_t;
 static u8 dv_bomb, dv_drop, dv_rev, dv_recuo, dv_blink;
@@ -79,7 +79,17 @@ static u8 nbox;
 static s16 bx0[4], by0[4], bx1[4], by1[4];   /* as caixas de agora, em pixels */
 
 static u8 cur_w(void) {
-    return (dv_f & DF_PULSA) && (boss_t & 64) ? dv_w + 1 : dv_w;
+    u8 w = dv_w;
+    if ((dv_f & DF_PULSA) && (boss_t & 64)) ++w;
+    if (dv_clone && w > 7) w = 7;               /* as duas cabem nos 16 tiles do BG2 */
+    return w;
+}
+
+/* a largura do conjunto: a <div> e a copia, com um tile entre elas */
+static u8 tot_w(void) {
+    u8 w = cur_w();
+    if (dv_clone) w += w + 1;
+    return w;
 }
 
 static u8 cur_h(void) {
@@ -130,6 +140,11 @@ static void div_layout(void) {
         bx0[0] = x; by0[0] = y;
         bx1[0] = x + (w << 3);
         by1[0] = y + (h << 3);
+        if (dv_clone) {
+            nbox = 2;
+            bx0[1] = bx1[0] + 8; by0[1] = y;
+            bx1[1] = bx0[1] + (w << 3); by1[1] = by1[0];
+        }
     }
     if (w == dv_drawn_w && h == dv_drawn_h && pal == dv_drawn_pal && dv_warn == dv_drawn_warn) return;
     dv_drawn_w = w;
@@ -148,6 +163,7 @@ static void div_layout(void) {
         box_map(bw + 1, bh + 1, bw, bh, ((u16)pal << 10) | 0x2000);
     } else {
         box_map(0, 0, w, h, ((u16)pal << 10) | 0x2000);
+        if (nbox == 2) box_map(w + 1, 0, w, h, ((u16)pal << 10) | 0x2000);
     }
     bg2_dirty = 1;
 }
@@ -172,6 +188,7 @@ static void div_new(void) {
     dv_over_p = 168;            /* entreTransbordos = 2,8 s */
     dv_over_t = 168;
     dv_int_p = dv_fan_p = dv_tel_p = 0;
+    dv_clone = 0;
     dv_bomb = dv_drop = dv_rev = dv_recuo = dv_blink = dv_flash = 0;
     dv_drawn_w = 0;
     REG(0x212C) = 0x17;
@@ -194,7 +211,7 @@ static void div_speed(u8 mais) {
 static void div_move(void) {
     s16 maxx, maxy, x, y, tx;
     u8 p;
-    u8 w = cur_w(), h = cur_h();
+    u8 w = tot_w(), h = cur_h();
     maxx = (248 - (w << 3)) << 4;
     maxy = (((dv_f & DF_DESCE) ? 186 : 128) - (h << 3)) << 4;
     if (dv_blink) {
@@ -314,7 +331,7 @@ static void div_attack(void) {
 }
 
 /* ---- as regras */
-#define NEFEITOS 18
+#define NEFEITOS 19
 static const char T0[] = "width: 200%;";
 static const char T1[] = "height: 200%;";
 static const char T2[] = "padding: 40px;";
@@ -333,8 +350,9 @@ static const char T14[] = "div.onmouseover = despejar;";
 static const char T15[] = "div.x = Math.random();";
 static const char T16[] = "setTimeout(explodir, 3000);";
 static const char T17[] = "requestAnimationFrame(acelerar);";
+static const char T18[] = "div.cloneNode(true);";
 static const char* const texto[NEFEITOS] = { T0, T1, T2, T3, T4, T5, T6, T7, T8, T9,
-                                             T10, T11, T12, T13, T14, T15, T16, T17 };
+                                             T10, T11, T12, T13, T14, T15, T16, T17, T18 };
 
 /* se a regra ja nao mudaria nada (Dom::Inutil) */
 static u8 inutil(u8 e) {
@@ -353,6 +371,7 @@ static u8 inutil(u8 e) {
     case 13: return (dv_f & DF_SEGUE) != 0;
     case 14: return (dv_f & DF_SOBRE) != 0;
     case 16: return dv_bomb != 0;
+    case 18: return dv_clone || (dv_f & DF_GRID);
     }
     return 0;
 }
@@ -364,7 +383,7 @@ static void aplicar(u8 e) {
     case 2: if (dv_w < 12) ++dv_w; if (dv_w < 12) ++dv_w; if (dv_h < 8) ++dv_h; break;
     case 3: dv_f |= DF_RED; break;
     case 4: div_speed(5); break;
-    case 5: dv_f |= DF_GRID; if (dv_w < 7) dv_w = 7; if (dv_h < 5) dv_h = 5; break;
+    case 5: dv_f |= DF_GRID; dv_clone = 0; if (dv_w < 7) dv_w = 7; if (dv_h < 5) dv_h = 5; break;
     case 6: dv_f |= DF_PULSA; break;
     case 7: dv_f |= DF_CENTRA; break;
     case 8: dv_over_p = (dv_over_p * 3) >> 2; if (dv_over_p < 108) dv_over_p = 108;
@@ -381,6 +400,7 @@ static void aplicar(u8 e) {
              dv_tel_t = 60; break;
     case 16: dv_bomb = 180; break;               /* kPavio = 3 s */
     case 17: div_speed(4); break;
+    case 18: dv_clone = 1; dv_drawn_w = 0; break;
     }
     dv_flash = 20;
 }
@@ -402,7 +422,7 @@ static void lance(void) {
     if (i == MAXR) return;
     tries = 0;
     do {
-        e = js ? 10 + (u8)(rnd() % 8) : (u8)(rnd() % 10);
+        e = js ? 10 + (u8)(rnd() % 9) : (u8)(rnd() % 10);
         if (js && e == 17 && (rnd() & 1)) e = 15;
     } while (inutil(e) && ++tries < 8);
     /* os primeiros lances vao na <div>; depois, 3 em 4 (Dom::kChanceDeMirarADiv) */

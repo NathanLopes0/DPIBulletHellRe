@@ -570,7 +570,8 @@ static u8 cr_n, acesas;
 static void sobe_creditos(void) {
     u8 y;
     /* sobe uma linha; a de baixo e a proxima frase */
-    memmove(&bg3_map[CR_ALTO << 5], &bg3_map[(CR_ALTO + 1) << 5], (CR_BAIXO - CR_ALTO) << 6);
+    /* o memcpy do cc65 copia de baixo para cima: serve, com o destino antes da origem */
+    memcpy(&bg3_map[CR_ALTO << 5], &bg3_map[(CR_ALTO + 1) << 5], (CR_BAIXO - CR_ALTO) << 6);
     clear_row(CR_BAIXO);
     for (y = CR_ALTO; y < CR_BAIXO; ++y) bg3_dirty[y] = 1;
     if (cr_n < NCRED) txtc(CR_BAIXO, cr_n == NCRED - 1 ? 1 : 6, creditos[cr_n]);

@@ -618,7 +618,7 @@ static void grade_move(s8 dc, s8 dr) {
 }
 
 /* aberta() conta a grade inteira: a conta e feita uma vez, ao entrar */
-static u8 aberta_ja[NMATERIAS];
+u8 aberta_ja[NMATERIAS];             /* global: o teste do desbloqueio (tools/desbloqueio.py) o le */
 
 static void grade_draw(u16 t) {
     u8 i, f;
