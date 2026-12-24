@@ -1052,6 +1052,15 @@ No que é do jogo de sempre entraram valores que só o semestre muda: o alcance 
 passo inteiro) e, no aviso de raspão, qual tiro passou. A linha `MEDIDA` ganhou `raspoes=`. O
 piloto que desvia conta com o freio: ele vê os tiros lentos, como todo mundo vê.
 
+**A linha de base do semestre foi regravada** em 23/12/2026, com a autorização do Nathan. Das 40
+lutas, 23 saíram idênticas, quadro a quadro: as 16 sem caderno, e as sete em que ele não tem carta
+da classe. Mudaram 16. Em 15, o caderno do piloto passou a ter um poder de raspão. Na outra, a
+`c5_e4`, só o sorteio mudou: com a fila circular saiu a conexão dela com o *observer*, que pesava
+nas cartas da INF 213, e o *heap* veio no lugar da lista encadeada. A luta com dois combos trocou
+de semente (é a `c59_e8`, no lugar da `c26_e8`), porque a antiga já não fechava os dois. Das nove em
+que o piloto não zera, cinco subiram e quatro desceram, a que mais desceu, 3,7 pontos; e a dupla da
+sexta prova da semente 1 passou de reprovada, com 34, a aprovada, com 86.
+
 **O que espera o Nathan**: jogar com a classe. O piloto raspa sem querer, só por desviar
 rente; quem procura o raspão tira mais dela, e leva mais tiro. O descanso e o alcance da faixa
 são os dois primeiros botões. As medidas estão na 7.11. E falta decidir se a primeira carta de

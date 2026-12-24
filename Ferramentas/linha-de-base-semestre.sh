@@ -30,8 +30,7 @@
 # o piloto teria juntado com o sorteio dele.
 #
 # Cada uma: --semestre --semente S --etapa K, --passo 0.016, o piloto que segue o chefe e atira
-# sempre. Sem --poder: no semestre nao ha orientador. Com o overclock, o piloto segura o foco ate o
-# clock encher e solta (Game::FocoDoPiloto).
+# sempre. Sem --poder: no semestre nao ha orientador.
 #
 # Ninguem ve estas lutas, e a nota nao depende do desenho: a janela e pequena, e quem desenha e o SDL
 # (SDL_RENDER_DRIVER=software). Uma luta leva uns 6 s, em vez de 25, e usa 0,3 GB, em vez de 2,5.
