@@ -119,7 +119,7 @@ namespace {
             std::unordered_set<std::uint64_t> vivas;
             std::vector<Vector2> novos;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando() || tiro->Extra()) continue;
                 vivas.insert(tiro->Id());
                 if (!mVistas.insert(tiro->Id()).second) continue;
@@ -127,9 +127,7 @@ namespace {
                 novos.push_back(tiro->GetPosition());
                 tiro->Gastar();
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             if (novos.empty()) return;
             // Cabem kNoCampo: os mais velhos sao forcados para caber os novos.
             const int forcados = Forcados(static_cast<int>(mThunks.size()), static_cast<int>(novos.size()));

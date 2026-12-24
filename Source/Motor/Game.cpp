@@ -48,7 +48,6 @@
 #include "../Actors/Actor.h"
 
 #include "CaminhosArquivo.h"
-#include "Relogio.h"
 #include "../Regras/Natal.h"
 #include "ConfiguracaoArquivo.h"
 

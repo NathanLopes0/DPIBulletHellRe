@@ -13,7 +13,7 @@
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF221.h"
@@ -34,11 +34,6 @@ namespace {
     constexpr float kFaixa = 5.0f;
     constexpr float kPronto = 9.0f;
     constexpr float kClarao = 24.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class Kanban final : public Poder {
     public:
@@ -116,8 +111,7 @@ namespace {
             const std::vector<std::size_t> cancelados = K::Cancelados(idades, limite, K::kPorCartao);
             if (cancelados.empty()) return;
             for (const std::size_t i : cancelados) {
-                const auto* colisor = tiros[i]->GetComponent<CircleColliderComponent>();
-                mRiscos.push_back({colisor ? colisor->GetCenter() : tiros[i]->GetPosition(), 0.0f});
+                mRiscos.push_back({CentroDe(*tiros[i]), 0.0f});
                 tiros[i]->Kill();
             }
             Agiu();

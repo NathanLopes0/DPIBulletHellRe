@@ -15,6 +15,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
@@ -81,8 +82,7 @@ namespace {
                 const auto antes = mIdades.find(p);
                 const bool novo = !mComecando && (antes == mIdades.end() || p->TempoDeVida() < antes->second);
                 if (!novo) continue;
-                const auto* colisor = p->GetComponent<CircleColliderComponent>();
-                mBarrados.push_back({colisor ? colisor->GetCenter() : p->GetPosition(), 0.0f});
+                mBarrados.push_back({CentroDe(*p), 0.0f});
                 p->Kill();
             }
             mComecando = false;

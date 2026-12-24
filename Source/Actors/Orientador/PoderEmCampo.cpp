@@ -35,6 +35,14 @@ namespace {
     /// O tiro do hlt: o tiro guardado ainda e o mesmo se a idade bate.
     constexpr float kFolgaDaIdade = 0.15f;
 
+    /// O pool recicla o projetil: o ponteiro guardado ('p') so e o mesmo tiro se ainda esta ativo e a idade
+    /// dele bate com a que tinha ('idade') quando foi guardado ('desde').
+    template <typename Guardado>
+    bool Mesmo(const Orientador& o, const Guardado& c) {
+        if (!c.p || c.p->GetState() != ActorState::Active) return false;
+        return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
+    }
+
     /// As figuras de um poder (a capivara, os agentes) saem quando ele acaba.
     void Desfazer(std::vector<Actor*>& figuras) {
         for (Actor* f : figuras) if (f) f->SetState(ActorState::Destroy);
@@ -200,12 +208,6 @@ namespace {
             float idade = 0.0f;
             float desde = 0.0f;
         };
-        /// O pool recicla o projetil: o ponteiro guardado so e o mesmo tiro se ainda esta ativo e a
-        /// idade dele bate com a de quando congelou.
-        static bool Mesmo(const Orientador& o, const Congelado& c) {
-            if (!c.p || c.p->GetState() != ActorState::Active) return false;
-            return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
-        }
         std::vector<Congelado> mCongelados;
         std::unordered_set<const BossProjectile*> mJaCongelados;
     };
@@ -414,7 +416,7 @@ namespace {
             if (!mAtivo) return;
             const float t = o.Tempo() - mInicio;
             const float u = std::clamp(t / Poder::kJuntaDasKMedias, 0.0f, 1.0f);
-            const float suave = u * u * (3.0f - 2.0f * u);
+            const float suave = Math::Suave(u);
             for (const Membro& m : mMembros) {
                 if (!Vivo(o, m) || m.grupo < 0) continue;
                 const Vector2 c = mCentros[static_cast<size_t>(m.grupo)];
@@ -536,11 +538,6 @@ namespace {
             float idade = 0.0f;
             float desde = 0.0f;
         };
-        /// O pool recicla o projetil: o guardado so e o mesmo tiro se esta ativo e a idade bate.
-        static bool Mesmo(const Orientador& o, const Tiro& c) {
-            if (!c.p || c.p->GetState() != ActorState::Active) return false;
-            return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
-        }
         float mInicio = 0.0f;
         int mProximoGrupo = 0;
         std::vector<Tiro> mTiros;
@@ -1024,11 +1021,6 @@ namespace {
             float idade = 0.0f;
             float desde = 0.0f;
         };
-        /// O pool recicla o projetil: o guardado so e o mesmo tiro se esta ativo e a idade bate.
-        static bool Mesmo(const Orientador& o, const Parado& c) {
-            if (!c.p || c.p->GetState() != ActorState::Active) return false;
-            return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
-        }
 
         float mPorta = 0.0f;
         bool mFechada = false;

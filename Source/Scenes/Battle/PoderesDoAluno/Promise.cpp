@@ -18,7 +18,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -41,11 +41,6 @@ namespace {
     /// O ".then()" aparece no maximo uma vez a cada tanto (s): com muitas promessas, nao fica na tela.
     constexpr float kEntreCarimbos = 2.0f;
 
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
-
     class Promise final : public Poder {
     public:
         explicit Promise(Campo& campo) : mCarimbo(campo), mPendente(campo.Texto(15, 80)) {
@@ -65,7 +60,7 @@ namespace {
             // As Duvidas novas do aluno (as dele e as dos outros poderes): a quarta de cada quatro promete.
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 // A que outro poder ja segura (Campo::Prender) conta, mas fica com ele.
@@ -88,9 +83,7 @@ namespace {
                 campo.Soltar(it->first);
                 mPendentes.erase(it);
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             for (auto it = mPendentes.begin(); it != mPendentes.end();) {
                 if (vivas.count(it->first)) {
                     ++it;

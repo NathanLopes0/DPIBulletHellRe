@@ -19,7 +19,7 @@
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -39,11 +39,6 @@ namespace {
     constexpr float kBraco = 8.0f;
     constexpr float kPulso = 10.0f;
 
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
-
     class Guloso final : public Poder {
     public:
         explicit Guloso(Campo& campo) : mMin(campo.Texto(16, 40)) {
@@ -62,7 +57,7 @@ namespace {
             // As Duvidas novas do aluno (as dele e as dos outros poderes): a terceira de cada tres e gulosa.
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 if (mVistas.insert(tiro->Id()).second && Gulosa(mDuvidas++)) {
@@ -79,9 +74,7 @@ namespace {
                 }
                 Seguir(campo, *tiro, derrubaveis, it->second);
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             for (auto it = mGulosas.begin(); it != mGulosas.end();) {
                 it = vivas.count(it->first) ? std::next(it) : mGulosas.erase(it);
             }

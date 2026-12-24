@@ -74,7 +74,7 @@ ZonasEmCampo::ZonasEmCampo(PoderesDoAluno::Campo& campo, std::vector<Player*> al
         DrawTextComponent* t = CriarTexto(campo.batalha, campo.batalha.FonteDoPlacar(), mNome, Vector2::Zero, kLetra, 260,
                                           kLetra + 8, kOrdemDoNome);
         t->SetIsVisible(false);
-        t->SetColor(PoderesDoAluno::ParaVector3(kNome));
+        t->SetColor(ParaVector3(kNome));
         mRotulos.push_back(t);
         mEscritos.push_back(mNome);
     }

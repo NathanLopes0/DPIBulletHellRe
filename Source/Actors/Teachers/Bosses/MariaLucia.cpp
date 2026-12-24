@@ -45,32 +45,11 @@ void MariaLucia::SortearALuta() {
 
 BossProjectile* MariaLucia::Um(const char* gatilho, const Vector2 onde, const std::string& cara, const float escala,
                                const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez);
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade);
+    if (!p) return nullptr;
     p->SetScale(escala);
     Cara(p, cara);
     return p;
-}
-
-float MariaLucia::AnguloAte(const Vector2 de, const Vector2 para) const {
-    const Vector2 d = para - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
-}
-
-void MariaLucia::PlacarDaFase(const std::string& fase, const std::string& texto) {
-    if (AnuncioDaFase(fase) != texto) RegistrarAnuncio(fase, texto);
-}
-
-std::optional<Vector2> MariaLucia::AlvoDoMovimento() const {
-    return mAlvo;
 }
 
 void MariaLucia::Desmontar() {
@@ -116,12 +95,7 @@ void MariaLucia::OnUpdate(const float deltaTime) {
         Desmontar();
         mFase = fase;
     }
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
 
     if (fase == Cascata::kFaseDaCascata) AtualizarCascata(t);
     else if (fase == Scrum::kFase) AtualizarScrum(t);

@@ -33,6 +33,7 @@
 #include "../../Actors/Teachers/Boss.h"
 #include "../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
@@ -103,10 +104,62 @@ void Battle::Load() {
     // 1.
     mProjeteis = std::make_unique<ProjectileManager>(this);
 
+    MedidaDoSemestre* const medidaDoSemestre = CriarOuvintes();
+
+    // Toda batalha comeca em 40, mesmo que o aluno ja tenha tirado mais nesta materia, e sem os
+    // acertos de ontem: quem foi atingido ontem nao perde a nota cheia de hoje.
+    mConta = Nota::Conta(Progresso::kNotaInicial, mGame->QuantosJogadores());
+    mAvisoDeFaseLimpa = 0.0f;
+
+    // O modo e a semente antes do chefe: a fabrica e o chefe podem perguntar pelos dois.
+    mNivel = mGame->NivelDeDificuldade();
+
+    EscolherOAjuste();
+    EscolherASemente();
+
+    // 2.
+    CriarJogadores();
+    // No semestre, o bolso de cada aluno e o do caderno dele: sem a classe Ponto Extra, fechado
+    // (Aprendizados::Estrelas; requisitos-semestre.md, D16).
+    if (const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr) {
+        for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
+            if (mJogadores[quem]) mJogadores[quem]->DefinirBolso(andamento->BolsoDe(quem));
+        }
+    }
+    // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start). Sorteados
+    // so nas materias em que cabem; nas outras, so os que o tutorial da dupla pede.
+    if (mJogadores.size() >= 2) {
+        const Materias::Materia* m = Materias::Carregadas().Por(mMateria);
+        const bool sorteia = m && Momentos::Cabem(m->orientacao, m->secreta, m->tutorial);
+        mMomentos = std::make_unique<MomentosDaDupla>(*this, mGame->GetWindowWidth(), sorteia);
+    }
+    CriarChefe();
+    CriarOrientador();
+    CriarHUD();
+    // A base e privada: a conversao para as regras so vale aqui dentro, e nao no make_unique.
+    Colisoes::Regras& regras = *this;
+    mColisoes = std::make_unique<Colisoes>(mJogadores, mCorpos, mPontosExtras, *mEfeitos, regras);
+    mDesenhoSobreOsAlunos = std::make_unique<DesenhoSobreOsAlunos>(*this);
+    mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
+    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds(),
+                                              mGame->EmSemestre());
+    if (mGame->EmSemestre()) LigarOSemestre(medidaDoSemestre);
+
+    // Os cosmeticos (CosmeticosEmCampo.h): so com alguem usando algum. Valem em qualquer prova, e so desenham.
+    if (CosmeticosEmCampo::Ha(*this)) mOuvintes.push_back(std::make_unique<CosmeticosEmCampo>(*this));
+
+    // Tocando desde o Load, ela comecava por cima de uma tela parada.
+
+    // 3.
+    ComecarCarregamento();
+
+}
+
+MedidaDoSemestre* Battle::CriarOuvintes() {
+    const bool semestre = mGame->EmSemestre();
     // O registro da tentativa ouve a batalha desde o comeco. Na simulacao ele nao grava: os dados da
     // pesquisa sao so de gente jogando. A prova do semestre grava, com as colunas que a separam das do
     // curso (o formato 7 do tentativas.csv; requisitos-semestre.md, S9).
-    const bool semestre = mGame->EmSemestre();
     mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa()));
     // E o relatorio da simulacao, quando pedido (--relatorio). No semestre, a luta nao fecha o jogo: quem
     // sai no fim e o semestre (Game::RegistrarNotaDoSemestre) - menos na medida de uma etapa so (--etapa).
@@ -129,38 +182,36 @@ void Battle::Load() {
     auto contagem = std::make_unique<ContagemDaProva>();
     mContagem = contagem.get();
     mOuvintes.push_back(std::move(contagem));
+    return medidaDoSemestre;
+}
 
-    // Toda batalha comeca em 40, mesmo que o aluno ja tenha tirado mais nesta materia, e sem os
-    // acertos de ontem: quem foi atingido ontem nao perde a nota cheia de hoje.
-    mConta = Nota::Conta(Progresso::kNotaInicial, mGame->QuantosJogadores());
-    mAvisoDeFaseLimpa = 0.0f;
-
-    // O modo e a semente antes do chefe: a fabrica e o chefe podem perguntar pelos dois.
-    mNivel = mGame->NivelDeDificuldade();
-
+void Battle::EscolherOAjuste() {
+    const bool semestre = mGame->EmSemestre();
     // O ajuste automatico de dificuldade (Ajuste.h): quem vem reprovando nesta materia ganha uma prova
     // um pouco mais leve. Na dupla, o menor dos dois degraus; a simulacao diz o dela (--ajuste).
-    {
-        std::vector<int> degraus;
-        for (const Sessao::Dados& s : mGame->Sessoes()) {
-            degraus.push_back(Ajuste::NivelPara(s.progresso.ReprovacoesSeguidas(mMateria),
-                                                s.progresso.Aprovado(mMateria), mNivel));
-        }
-        int degrau = Ajuste::DaDupla(degraus);
-        if (!mCondicao.Ligada(Experimento::Mecanica::Ajuste)) degrau = 0;
-        // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo: nunca alivia, e nas
-        // ultimas provas aperta.
-        if (semestre) degrau = 0;
-        if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
-        mAjuste = Ajuste::Do(degrau);
-        const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
-        if (andamento && andamento->Atual() && degrau == 0) mAjuste = Ajuste::Apertada(andamento->Atual()->aperto);
-        mConta.DefinirAlivio(mAjuste.perda);
-        if (mAjuste.nivel > 0) {
-            SDL_Log("BATALHA: ajuste de dificuldade no degrau %d (velocidade x%.2f, perda x%.2f)", mAjuste.nivel,
-                    static_cast<double>(mAjuste.velocidade), static_cast<double>(mAjuste.perda));
-        }
+    std::vector<int> degraus;
+    for (const Sessao::Dados& s : mGame->Sessoes()) {
+        degraus.push_back(Ajuste::NivelPara(s.progresso.ReprovacoesSeguidas(mMateria),
+                                            s.progresso.Aprovado(mMateria), mNivel));
     }
+    int degrau = Ajuste::DaDupla(degraus);
+    if (!mCondicao.Ligada(Experimento::Mecanica::Ajuste)) degrau = 0;
+    // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo: nunca alivia, e nas
+    // ultimas provas aperta.
+    if (semestre) degrau = 0;
+    if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
+    mAjuste = Ajuste::Do(degrau);
+    const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
+    if (andamento && andamento->Atual() && degrau == 0) mAjuste = Ajuste::Apertada(andamento->Atual()->aperto);
+    mConta.DefinirAlivio(mAjuste.perda);
+    if (mAjuste.nivel > 0) {
+        SDL_Log("BATALHA: ajuste de dificuldade no degrau %d (velocidade x%.2f, perda x%.2f)", mAjuste.nivel,
+                static_cast<double>(mAjuste.velocidade), static_cast<double>(mAjuste.perda));
+    }
+}
+
+void Battle::EscolherASemente() {
+    const bool semestre = mGame->EmSemestre();
     // A simulacao prende a semente da luta (--variacao, ou a --semente); o jogo, nao.
     const auto& sim = mGame->ConfiguracaoDaSimulacao();
     mSemente = sim.variacao ? *sim.variacao
@@ -185,54 +236,31 @@ void Battle::Load() {
     }
     SDL_Log("BATALHA: semente %u, modo %s%s", mSemente, Dificuldade::Chave(mNivel),
             mProvaDaSemana ? " (prova da semana)" : semestre ? " (semestre)" : "");
+}
 
-    // 2.
-    CriarJogadores();
-    // No semestre, o bolso de cada aluno e o do caderno dele: sem a classe Ponto Extra, fechado
-    // (Aprendizados::Estrelas; requisitos-semestre.md, D16).
-    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr) {
-        for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
-            if (mJogadores[quem]) mJogadores[quem]->DefinirBolso(andamento->BolsoDe(quem));
-        }
-    }
-    // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start). Sorteados
-    // so nas materias em que cabem; nas outras, so os que o tutorial da dupla pede.
-    if (mJogadores.size() >= 2) {
-        const Materias::Materia* m = Materias::Carregadas().Por(mMateria);
-        const bool sorteia = m && Momentos::Cabem(m->orientacao, m->secreta, m->tutorial);
-        mMomentos = std::make_unique<MomentosDaDupla>(*this, mGame->GetWindowWidth(), sorteia);
-    }
-    CriarChefe();
-    CriarOrientador();
-    CriarHUD();
-    // A base e privada: a conversao para as regras so vale aqui dentro, e nao no make_unique.
-    Colisoes::Regras& regras = *this;
-    mColisoes = std::make_unique<Colisoes>(mJogadores, mCorpos, mPontosExtras, *mEfeitos, regras);
-    mDesenhoSobreOsAlunos = std::make_unique<DesenhoSobreOsAlunos>(*this);
-    mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
-    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds(),
-                                              mGame->EmSemestre());
+void Battle::LigarOSemestre(MedidaDoSemestre* medidaDoSemestre) {
+    const Semestre::Andamento* andamento = mGame->SemestreEmCurso();
+    if (!andamento) return;
+
     // O que cada aluno aprendeu no semestre vale na luta (AprendizadosEmCampo.h): so no semestre, e so
     // com algum aprendizado - fora dele, nada disto nasce (requisitos-semestre.md, P1).
-    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr) {
-        mAprendizados.assign(mJogadores.size(), nullptr);
-        for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
-            if (!mJogadores[quem] || andamento->Caderno(quem).Vazio()) continue;
-            auto aprendizados = std::make_unique<AprendizadosEmCampo>(
-                *this, *mJogadores[quem], andamento->Caderno(quem), quem > 0 ? &andamento->Caderno(0) : nullptr);
-            aprendizados->Medir(medidaDoSemestre);
-            mAprendizados[quem] = aprendizados.get();
-            mOuvintes.push_back(std::move(aprendizados));
-        }
-        // As conexoes com uma peca em cada caderno.
-        if (mAprendizados.size() == 2 && mAprendizados[0] && mAprendizados[1]) {
-            AprendizadosEmCampo::Ligar(*mAprendizados[0], *mAprendizados[1]);
-        }
+    mAprendizados.assign(mJogadores.size(), nullptr);
+    for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
+        if (!mJogadores[quem] || andamento->Caderno(quem).Vazio()) continue;
+        auto aprendizados = std::make_unique<AprendizadosEmCampo>(
+            *this, *mJogadores[quem], andamento->Caderno(quem), quem > 0 ? &andamento->Caderno(0) : nullptr);
+        aprendizados->Medir(medidaDoSemestre);
+        mAprendizados[quem] = aprendizados.get();
+        mOuvintes.push_back(std::move(aprendizados));
     }
+    // As conexoes com uma peca em cada caderno.
+    if (mAprendizados.size() == 2 && mAprendizados[0] && mAprendizados[1]) {
+        AprendizadosEmCampo::Ligar(*mAprendizados[0], *mAprendizados[1]);
+    }
+
     // O agravante da etapa (S7, AgravanteEmCampo.h): so no semestre, na etapa com agravante e na materia
     // que ja tem o dela - fora disso, nada disto nasce (P1).
-    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
-        andamento && andamento->Atual() && andamento->Atual()->agravante > 0 && !mJogadores.empty() && mJogadores[0]) {
+    if (andamento->Atual() && andamento->Atual()->agravante > 0 && !mJogadores.empty() && mJogadores[0]) {
         const Semestre::Prova& prova = *andamento->Atual();
         if (const Materias::Materia* m = Materias::Carregadas().Por(prova.materia)) {
             if (const auto id = Agravantes::DaMateria(m->codigo)) {
@@ -240,27 +268,18 @@ void Battle::Load() {
             }
         }
     }
+
     // O que as horas complementares de cada um compraram e que mexe na nota (MelhoriasEmCampo.h): so no
     // semestre, e so com quem tenha alguma dessas (P1).
-    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr) {
-        std::vector<HorasDoSemestre::Efeitos> melhorias;
-        for (size_t quem = 0; quem < andamento->Alunos(); ++quem) melhorias.push_back(andamento->Melhorias(quem));
-        if (std::any_of(melhorias.begin(), melhorias.end(), [](const auto& e) { return e.NaLuta(); })) {
-            auto emCampo = std::make_unique<MelhoriasEmCampo>(*this, std::move(melhorias));
-            mMelhorias = emCampo.get();
-            mOuvintes.push_back(std::move(emCampo));
-        }
+    std::vector<HorasDoSemestre::Efeitos> melhorias;
+    for (size_t quem = 0; quem < andamento->Alunos(); ++quem) melhorias.push_back(andamento->Melhorias(quem));
+    if (std::any_of(melhorias.begin(), melhorias.end(), [](const auto& e) { return e.NaLuta(); })) {
+        auto emCampo = std::make_unique<MelhoriasEmCampo>(*this, std::move(melhorias));
+        mMelhorias = emCampo.get();
+        mOuvintes.push_back(std::move(emCampo));
     }
-
-    // Os cosmeticos (CosmeticosEmCampo.h): so com alguem usando algum. Valem em qualquer prova, e so desenham.
-    if (CosmeticosEmCampo::Ha(*this)) mOuvintes.push_back(std::make_unique<CosmeticosEmCampo>(*this));
-
-    // Tocando desde o Load, ela comecava por cima de uma tela parada.
-
-    // 3.
-    ComecarCarregamento();
-
 }
+
 void Battle::CriarChefe() {
 
     if (IBossFactory *factory = mGame->GetFactory(mMateria)) {
@@ -779,8 +798,7 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
 bool Battle::AcertarOAluno(Player& aluno, const std::string& causa) {
     if (!EmCombate() || aluno.EstaInvencivel()) return false;
     aluno.DefinirInvencivel(true);
-    const auto* colisor = ColisorDe(&aluno);
-    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     AlunoAcertado(aluno, causa, 1.0f, false);
     return true;
 }
@@ -789,8 +807,7 @@ void Battle::GolpearSemContar(Player& aluno, const float nota) {
     if (!EmCombate()) return;
     mConta.Definir(nota);
     aluno.DefinirInvencivel(true);
-    const auto* colisor = ColisorDe(&aluno);
-    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     if (mMoldura) mMoldura->Desenho().Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
     TocarODano();
 }
@@ -814,11 +831,7 @@ void Battle::ErrouNoBranco(Player& aluno) {
 void Battle::AtualizarOsBrancos(const float deltaTime) {
     if (mJogadores.size() < 2 || !mJogadores[0] || !mJogadores[1]) return;
     const bool ligado = mCondicao.Ligada(Experimento::Mecanica::Branco);
-    const auto centro = [&](const Player* p) {
-        const auto* c = ColisorDe(p);
-        return c ? c->GetCenter() : p->GetPosition();
-    };
-    const bool perto = (centro(mJogadores[0]) - centro(mJogadores[1])).Length() <= Branco::kAlcance;
+    const bool perto = (CentroDe(*mJogadores[0]) - CentroDe(*mJogadores[1])).Length() <= Branco::kAlcance;
 
     bool explicou = false;
     for (size_t i = 0; i < 2; ++i) {
@@ -855,8 +868,7 @@ void Battle::AtualizarOsBrancos(const float deltaTime) {
 }
 
 Vector2 Battle::CentroDoAluno(const Player* p) const {
-    const auto* c = p ? ColisorDe(p) : nullptr;
-    return c ? c->GetCenter() : (p ? p->GetPosition() : Vector2::Zero);
+    return p ? CentroDe(*p) : Vector2::Zero;
 }
 
 bool Battle::NaTurma(const Player* quem) const {
@@ -992,8 +1004,7 @@ bool Battle::CadeadoAcertado(const PlayerProjectile& tiro, const std::size_t met
 }
 
 void Battle::CortadoPeloFio(const BossProjectile& projetil) {
-    const auto* c = projetil.GetComponent<CircleColliderComponent>();
-    CortouComOFio(c ? c->GetCenter() : projetil.GetPosition());
+    CortouComOFio(CentroDe(projetil));
 }
 
 void Battle::CortouComOFio(const Vector2 onde) {
@@ -1010,8 +1021,7 @@ void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t ex
     Player* colega = mJogadores[explicado];
     Avisar([&](OuvinteDaBatalha& o) { o.AoExplicar(*this, *quem, *colega); });
     ++mFeitos.explicacoes;
-    const auto* c = ColisorDe(colega);
-    const Vector2 onde = c ? c->GetCenter() : colega->GetPosition();
+    const Vector2 onde = CentroDe(*colega);
     EncherOMedidor(explicador, Ajuda::Pontos(Ajuda::Tipo::Explicacao) * fracao, onde);
     mEfeitos->Faiscar(onde, Hud::Faisca::Coleta);
     // O valeu: o coracao sobe de quem foi ajudado, na cor de quem ajudou.
@@ -1320,8 +1330,7 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     if (!oOutro) {
         // Sozinho, o Ponto Extra limpa a tela, como sempre fez. No semestre, quem diz o que ele faz sao os
         // poderes do aluno, no aviso ai em cima (AprendizadosEmCampo::AoUsarPontoExtra).
-        const auto* colisor = ColisorDe(quemGastou);
-        const Vector2 centro = colisor ? colisor->GetCenter() : quemGastou->GetPosition();
+        const Vector2 centro = CentroDe(*quemGastou);
         if (!mGame->EmSemestre()) mEfeitos->SoltarOnda(centro);
         mEfeitos->Faiscar(centro, Hud::Faisca::Coleta);
         return;
@@ -1350,10 +1359,7 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoSincronizar(*this); });
     ++mFeitos.sincronias;
     if (!mCondicao.Ligada(Experimento::Mecanica::Sincronia)) return;
-    const auto* a = ColisorDe(quemGastou);
-    const auto* b = ColisorDe(oOutro);
-    const Vector2 meio = ((a ? a->GetCenter() : quemGastou->GetPosition()) +
-                          (b ? b->GetCenter() : oOutro->GetPosition())) * 0.5f;
+    const Vector2 meio = (CentroDe(*quemGastou) + CentroDe(*oOutro)) * 0.5f;
     mEfeitos->SoltarOnda(meio);
     mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
     // A sincronia e dos dois: metade para cada lado do medidor.
@@ -1382,8 +1388,7 @@ void Battle::ComecarOEstudoEmGrupo() {
     Vector2 meio = Vector2::Zero;
     for (Player* p : mJogadores) {
         if (!p) continue;
-        const auto* c = ColisorDe(p);
-        meio += (c ? c->GetCenter() : p->GetPosition()) * (1.0f / static_cast<float>(mJogadores.size()));
+        meio += CentroDe(*p) * (1.0f / static_cast<float>(mJogadores.size()));
         p->GanharPontoExtra();
     }
     mEfeitos->SoltarOnda(meio);

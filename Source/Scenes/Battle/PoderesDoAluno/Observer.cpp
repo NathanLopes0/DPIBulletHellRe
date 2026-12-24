@@ -13,7 +13,7 @@
 #include "../../../Actors/Actor.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF221.h"
 
@@ -34,11 +34,6 @@ namespace {
     constexpr float kLuz = 26.0f;
     /// O pulso do notify() corre do professor ao olho em tanto (s); o olho pisca por tanto.
     constexpr float kPulso = 0.25f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class ObserverDoAluno final : public Poder {
     public:

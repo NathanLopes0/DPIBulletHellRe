@@ -12,7 +12,7 @@
 #include "../Battle.h"
 #include "../../../Actors/Actor.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF110.h"
@@ -37,11 +37,6 @@ namespace {
     /// Os erros que ele ja tem: um X para cada, lado a lado, no lugar da mensagem (px).
     constexpr float kXis = 5.0f;
     constexpr float kEntreXis = 18.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class ErroDeCompilacao final : public Poder {
     public:

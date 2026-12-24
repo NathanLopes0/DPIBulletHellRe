@@ -10,24 +10,12 @@
 
 namespace {
 
+    using LeituraDeJson::Booleano;
+    using LeituraDeJson::Contem;
+    using LeituraDeJson::Numero;
+    using LeituraDeJson::Texto;
+
     const std::vector<std::string> kDimensoes = {"largura", "altura"};
-
-    bool Contem(const std::vector<std::string>& lista, const std::string& v) {
-        for (const auto& x : lista) if (x == v) return true;
-        return false;
-    }
-
-    std::string Texto(const nlohmann::json& j, const char* nome, const std::string& padrao = "") {
-        return (j.contains(nome) && j[nome].is_string()) ? j[nome].get<std::string>() : padrao;
-    }
-
-    float Numero(const nlohmann::json& j, const char* nome, const float padrao) {
-        return (j.contains(nome) && j[nome].is_number()) ? j[nome].get<float>() : padrao;
-    }
-
-    bool Booleano(const nlohmann::json& j, const char* nome, const bool padrao) {
-        return (j.contains(nome) && j[nome].is_boolean()) ? j[nome].get<bool>() : padrao;
-    }
 
     /// Le a lista de animacoes.
     bool LerAnimacoes(const nlohmann::json& j, const std::string& onde,

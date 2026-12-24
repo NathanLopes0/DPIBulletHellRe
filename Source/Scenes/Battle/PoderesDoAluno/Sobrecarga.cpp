@@ -76,14 +76,12 @@ namespace {
             std::unordered_set<std::uint64_t> vivas;
             std::vector<PlayerProjectile*> novas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 vivas.insert(tiro->Id());
                 if (!mVistas.insert(tiro->Id()).second || tiro->Extra() || tiro->Murchando()) continue;
                 novas.push_back(tiro.get());
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             if (mResta <= 0.0f) return;
             for (const PlayerProjectile* tiro : novas) {
                 const auto* corpo = tiro->GetComponent<RigidBodyComponent>();

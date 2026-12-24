@@ -13,7 +13,7 @@
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF340.h"
 
@@ -27,11 +27,6 @@ namespace {
     /// O tracejado do bloco: o traco e o passo (px).
     constexpr float kTraco = 8.0f;
     constexpr float kPasso = 14.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     /// A linha de 'de' a 'ate' tracejada.
     void Tracejar(DrawLinhasComponent& l, const Vector2 de, const Vector2 ate, const SDL_Color cor) {

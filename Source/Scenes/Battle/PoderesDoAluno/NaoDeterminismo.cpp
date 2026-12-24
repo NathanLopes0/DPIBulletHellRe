@@ -176,7 +176,7 @@ namespace {
             std::unordered_set<std::uint64_t> vivas;
             const Vector2 espelho = Espelhado(campo);
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 vivas.insert(tiro->Id());
                 if (!mVistas.insert(tiro->Id()).second || tiro->Murchando() || tiro->Extra() || !mRamo) continue;
                 Vector2 rumo(0.0f, -1.0f);
@@ -188,9 +188,7 @@ namespace {
                 const Vector2 desvio = tiro->GetPosition() - campo.aluno.GetPosition();
                 espelhadas.emplace_back(espelho + Vector2(-desvio.x, desvio.y), Vector2(-rumo.x, rumo.y));
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             for (const auto& [onde, rumo] : espelhadas) {
                 if (PlayerProjectile* extra = campo.aluno.DispararExtra(onde, rumo)) mVistas.insert(extra->Id());
             }

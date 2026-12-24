@@ -5,18 +5,8 @@
 #include "Resultado.h"
 #include "../Regras/Nota.h"
 
-#include <cstdio>
 
 namespace Resultado {
-
-    namespace {
-        /// Com duas casas e ponto, como a barra da nota.
-        std::string Nota(const float n) {
-            char b[16];
-            std::snprintf(b, sizeof(b), "%.2f", static_cast<double>(n));
-            return b;
-        }
-    }
 
     const char* Texto(const Opcao o) {
         switch (o) {
@@ -66,8 +56,8 @@ namespace Resultado {
     namespace {
         /// A nota com a extra ao lado, quando ela e um 100 com extra: "100.00  +37.5".
         std::string ComExtra(const float nota, const float extra) {
-            if (!::Nota::ECheia(nota) || extra <= 0.0f) return Nota(nota);
-            return Nota(nota) + "  " + ::Nota::TextoDaExtra(extra);
+            if (!::Nota::ECheia(nota) || extra <= 0.0f) return Nota::ComDuasCasas(nota);
+            return Nota::ComDuasCasas(nota) + "  " + ::Nota::TextoDaExtra(extra);
         }
     }
 

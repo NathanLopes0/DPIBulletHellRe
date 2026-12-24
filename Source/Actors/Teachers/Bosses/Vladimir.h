@@ -28,7 +28,6 @@ public:
 
     [[nodiscard]] std::string AvisoDoIntercambio() const override;
     void OnIntercambio() override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
 
     /// O Tracking que o "a" ganha ao virar "b" na troca: a forca e a duracao do "b" da fase 1, que
     /// e o que o aluno aprendeu a esperar de um "b".
@@ -63,8 +62,6 @@ private:
 
     void AtualizarAutomato();
 
-    /// Os projeteis do chefe que estao no posto nomeado.
-    [[nodiscard]] std::vector<BossProjectile*> NoPosto(const char* posto) const;
 
     [[nodiscard]] static Vector2 CentroDoEstado(int q);
 
@@ -80,7 +77,6 @@ private:
     float mProximoPasso = 0.0f;
     std::string mAnuncioDoAutomato;   ///< o da fase em fases.json, devolvido no fim
 
-    std::optional<Vector2> mAlvo;
 
     /// Formando o automato: de onde sai o que nasce, e com que cara.
     bool mFormando = false;
@@ -127,7 +123,6 @@ private:
     std::vector<BossProjectile*> mLexemas;   ///< a ficha de cada token caindo, por indice
     bool mFilaParada = false;            ///< os tokens ja pararam para o parser
 
-    void CriarLinhas();
 
     /// Disparando de um lugar (DispararDe): de onde e para onde sai o que
     /// nasce, com que cara, e quem nasceu.

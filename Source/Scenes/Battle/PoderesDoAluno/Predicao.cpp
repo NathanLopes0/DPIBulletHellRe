@@ -15,7 +15,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF250.h"
@@ -30,11 +30,6 @@ namespace {
     constexpr float kVaoDoTraco = 6.0f;
     constexpr float kRaioDaMira = 10.0f;
 
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
-
     class Predicao final : public Poder {
     public:
         explicit Predicao(Campo& campo) : mCarimbo(campo) {}
@@ -43,7 +38,7 @@ namespace {
             mCarimbo.Andar(deltaTime);
             if (mMira >= 0.0f && (mMira += deltaTime) > kVidaDaMira) mMira = -1.0f;
             const Boss* professor = campo.ProfessorMaisPerto(campo.Centro());
-            Medir(professor, deltaTime);
+            mPasso.Medir(professor, deltaTime);
             // As pedidas nao se acumulam: valem as do ultimo pedido.
             if (const int pedidas = campo.Atender(Campo::Pedido::Prever)) mPedidas = pedidas;
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
@@ -51,7 +46,7 @@ namespace {
             // As Duvidas novas do aluno: a quarta de cada quatro preve.
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 vivas.insert(tiro->Id());
                 if (!mVistas.insert(tiro->Id()).second || tiro->Murchando()) continue;
                 // A quarta de cada quatro, e as que a conexao pediu.
@@ -64,7 +59,7 @@ namespace {
                 const float rapidez = corpo->GetVelocity().Length();
                 if (rapidez < 1.0f) continue;
                 const Vector2 de = tiro->GetPosition();
-                const Vector2 encontro = Encontro(de, CentroDe(*professor), mVelocidade, rapidez);
+                const Vector2 encontro = Encontro(de, CentroDe(*professor), mPasso.Velocidade(), rapidez);
                 Vector2 rumo = encontro - de;
                 if (rumo.LengthSq() < 1.0f) continue;
                 rumo.Normalize();
@@ -74,9 +69,7 @@ namespace {
                 mMira = 0.0f;
                 mCarimbo.Bater("previsto", encontro + Vector2(0.0f, kRaioDaMira + 16.0f), campo.Cor());
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
         }
 
         void Desenhar(Campo& campo) override {
@@ -116,29 +109,13 @@ namespace {
         std::unordered_set<std::uint64_t> mVistas;
         int mDuvidas = 0;
         int mPedidas = 0;
-        /// O professor medido, onde estava no quadro passado e a media da velocidade dele (px/s).
-        const Boss* mProfessor = nullptr;
-        bool mTemUltimo = false;
-        Vector2 mUltimo;
-        Vector2 mVelocidade;
+        /// A velocidade do professor, para mirar em onde ele vai estar.
+        PassoDoProfessor mPasso;
         /// A ultima predicao: de onde saiu, o encontro e ha quanto tempo (s); negativo apagada.
         Vector2 mDe;
         Vector2 mEncontro;
         float mMira = -1.0f;
 
-        /// A velocidade do professor e a media de kMedia s de passos dele.
-        void Medir(const Boss* professor, const float deltaTime) {
-            if (professor != mProfessor) {
-                mProfessor = professor;
-                mTemUltimo = false;
-                mVelocidade = Vector2::Zero;
-            }
-            if (!professor || deltaTime <= 0.0f) return;
-            const Vector2 agora = CentroDe(*professor);
-            if (mTemUltimo) mVelocidade = Media(mVelocidade, agora - mUltimo, deltaTime);
-            mUltimo = agora;
-            mTemUltimo = true;
-        }
     };
 }
 

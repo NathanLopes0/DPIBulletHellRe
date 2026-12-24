@@ -10,7 +10,7 @@
 
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF321.h"
@@ -75,8 +75,7 @@ namespace {
             const Vector2 c = campo.Centro();
             mDesvios.clear();
             for (BossProjectile* p : campo.TirosSoltos()) {
-                const auto* colisor = p->GetComponent<CircleColliderComponent>();
-                const Vector2 onde = colisor ? colisor->GetCenter() : p->GetPosition();
+                const Vector2 onde = CentroDe(*p);
                 if ((onde - c).LengthSq() > kAlcance * kAlcance) continue;
                 auto* corpo = p->GetComponent<RigidBodyComponent>();
                 if (!corpo) continue;

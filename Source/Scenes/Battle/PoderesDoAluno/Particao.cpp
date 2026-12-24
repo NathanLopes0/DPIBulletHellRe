@@ -11,7 +11,7 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF332.h"
 
@@ -42,8 +42,7 @@ namespace {
             }
             // O deslize anda no tempo da luta: e o tiro do professor que se move.
             for (BossProjectile* p : campo.TirosSoltos()) {
-                const auto* colisor = p->GetComponent<CircleColliderComponent>();
-                const Vector2 centro = colisor ? colisor->GetCenter() : p->GetPosition();
+                const Vector2 centro = CentroDe(*p);
                 const float x = Desliza(centro.x, c.y - centro.y, c.x, deltaTime);
                 if (x != centro.x) p->SetPosition(p->GetPosition() + Vector2(x - centro.x, 0.0f));
             }

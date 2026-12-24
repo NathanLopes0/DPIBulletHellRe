@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 namespace Nota {
 
@@ -30,6 +31,12 @@ std::string TextoDaExtra(const float extra) {
     // Uma casa, arredondada, sem passar pelo locale.
     const long decimos = std::lround(std::max(0.0f, extra) * 10.0f);
     return "+" + std::to_string(decimos / 10) + "." + std::to_string(decimos % 10);
+}
+
+std::string ComDuasCasas(const float nota) {
+    char texto[32];
+    std::snprintf(texto, sizeof(texto), "%.2f", static_cast<double>(nota));
+    return texto;
 }
 
 bool ECheia(const float nota) {

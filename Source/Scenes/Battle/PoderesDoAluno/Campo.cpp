@@ -14,10 +14,12 @@
 #include "../../TextoDeCena.h"
 #include "../../../Actors/Actor.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Curso/Aprendizados/Alvos.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/INF250.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
@@ -58,8 +60,7 @@ namespace PoderesDoAluno {
     }
 
     Vector2 CentroDoAluno(const Player& aluno) {
-        const auto* c = aluno.GetComponent<CircleColliderComponent>();
-        return c ? c->GetCenter() : aluno.GetPosition();
+        return CentroDe(aluno);
     }
 
     Vector2 Campo::Centro() const { return CentroDoAluno(aluno); }
@@ -124,6 +125,23 @@ namespace PoderesDoAluno {
         return zonas && zonas->Perigosa(onde, em);
     }
 
+    bool Campo::MinhaNoAr(const PlayerProjectile* duvida) const {
+        return duvida && duvida->GetState() == ActorState::Active && duvida->Dono() == &aluno;
+    }
+
+    void PassoDoProfessor::Medir(const Boss* professor, const float deltaTime) {
+        if (professor != mProfessor) {
+            mProfessor = professor;
+            mTemUltimo = false;
+            mVelocidade = Vector2::Zero;
+        }
+        if (!professor || deltaTime <= 0.0f) return;
+        const Vector2 agora = CentroDe(*professor);
+        if (mTemUltimo) mVelocidade = Aprendizados::Predicao::Media(mVelocidade, agora - mUltimo, deltaTime);
+        mUltimo = agora;
+        mTemUltimo = true;
+    }
+
     Boss* Campo::ProfessorMaisPerto(const Vector2 onde) const {
         Boss* melhor = nullptr;
         float perto = 0.0f;
@@ -141,8 +159,7 @@ namespace PoderesDoAluno {
     std::optional<Vector2> Campo::CentroDoProfessor(const Vector2 maisPertoDe) const {
         const Boss* professor = ProfessorMaisPerto(maisPertoDe);
         if (!professor) return std::nullopt;
-        const auto* colisor = professor->GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : professor->GetPosition();
+        return CentroDe(*professor);
     }
 
     Vector2 Campo::RumoAoProfessor(const Vector2 de) const {
@@ -327,10 +344,6 @@ namespace PoderesDoAluno {
     SDL_Color ComAlfa(SDL_Color c, const float alfa) {
         c.a = static_cast<Uint8>(std::clamp(static_cast<float>(c.a) * alfa, 0.0f, 255.0f));
         return c;
-    }
-
-    Vector3 ParaVector3(const SDL_Color& c) {
-        return Vector3(static_cast<float>(c.r) / 255.0f, static_cast<float>(c.g) / 255.0f, static_cast<float>(c.b) / 255.0f);
     }
 
     void Circulo(DrawLinhasComponent& l, const Vector2 centro, const float raio, const SDL_Color cor, const int lados) {

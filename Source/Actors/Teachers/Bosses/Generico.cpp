@@ -239,12 +239,7 @@ void Generico::OnUpdate(const float deltaTime) {
         for (auto& e : etapas) e.second.clear();
         RegistrarEtapas(kFase, etapas);
     }
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
     EsconderTeclas();
 
     Battle* b = Batalha();
@@ -341,7 +336,7 @@ void Generico::ComecarADupla() {
 
 TutorialDaDupla::Desempenho Generico::FeitosAgora() const {
     TutorialDaDupla::Desempenho d;
-    const Battle* b = const_cast<Generico*>(this)->Batalha();
+    const Battle* b = Batalha();
     if (!b) return d;
     const Battle::FeitosDaDupla& f = b->Feitos();
     d.presentes = f.presentes;

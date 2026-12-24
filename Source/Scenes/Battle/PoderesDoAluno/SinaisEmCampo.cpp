@@ -86,7 +86,7 @@ namespace PoderesDoAluno {
 
         DrawLinhasComponent& l = campo.Linhas();
         for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-            if (!tiro || tiro->GetState() != ActorState::Active || tiro->Murchando() || tiro->Dono() != &campo.aluno) continue;
+            if (!campo.MinhaNoAr(tiro.get()) || tiro->Murchando()) continue;
             auto it = mRastros.find(tiro->Id());
             if (it == mRastros.end()) {
                 // So as que um poder soltou, ou tirou do rumo: a do gatilho segue sem nada.

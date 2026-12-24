@@ -34,7 +34,6 @@ public:
     ~Vitor() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void AoTerminarABatalha() override;
 
     /// A fase do fork, que a nuvem abre (Nuvem.h).
@@ -62,8 +61,6 @@ private:
     static constexpr float kMemoriaDoAndar = 0.25f;
 
 
-    /// Para onde o movimento "Conduzido" leva o professor.
-    std::optional<Vector2> mAlvo;
 
     /// O acaso de cada fase nesta luta - o escalonador, as threads, a latencia, o jantar -, da semente
     /// da batalha. Criado na primeira vez e nunca recomecado: a volta seguinte pela fase continua a
@@ -376,8 +373,6 @@ private:
     /// Puxa um gatilho das nuvens.
     void DispararNuvem(const char* gatilho);
 
-    /// O angulo, em graus, de 'de' ate 'para'.
-    static float Angulo(Vector2 de, Vector2 para);
 
     [[nodiscard]] float AnguloAdiante(Vector2 de, float rapidez, float quanto) const;
 

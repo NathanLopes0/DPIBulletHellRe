@@ -2,12 +2,13 @@
 // reserved.
 
 #pragma once
+#include <algorithm>
 #include <cmath>
 
 namespace Math
 {
-	const float Pi = 3.1415926535f;
-	const float TwoPi = Pi * 2.0f;
+	inline constexpr float Pi = 3.1415926535f;
+	inline constexpr float TwoPi = Pi * 2.0f;
 
 	inline float ToRadians(float degrees)
 	{
@@ -19,16 +20,24 @@ namespace Math
 		return radians * 180.0f / Pi;
 	}
 
+	/// De 0 a 1 com 'u' de 0 a 1 (fora disso, para nas pontas), devagar no comeco e no fim: o passo que o
+	/// olho acompanha.
+	inline float Suave(const float u)
+	{
+		const float v = std::clamp(u, 0.0f, 1.0f);
+		return v * v * (3.0f - 2.0f * v);
+	}
+
+	/// Um numero de 0 a 1 que so depende de 'k' e de 'semente': o mesmo instante desenha sempre igual.
+	inline float RuidoFixo(const int k, const int semente)
+	{
+		const float x = std::sin(static_cast<float>(k) * 12.9898f + static_cast<float>(semente) * 78.233f) * 43758.5453f;
+		return x - std::floor(x);
+	}
+
 	inline bool NearZero(float val, float epsilon = 0.001f)
 	{
-		if (fabs(val) <= epsilon)
-		{
-			return true;
-		}
-		else
-		{
-			return false;
-		}
+		return fabs(val) <= epsilon;
 	}
 
 	template <typename T>

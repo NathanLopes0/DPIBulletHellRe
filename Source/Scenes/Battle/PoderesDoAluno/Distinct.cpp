@@ -9,7 +9,7 @@
 
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF220.h"
 #include "../../../Interface/Hud.h"
@@ -42,8 +42,7 @@ namespace {
             std::vector<Vector2> onde;
             onde.reserve(soltos.size());
             for (const BossProjectile* p : soltos) {
-                const auto* colisor = p->GetComponent<CircleColliderComponent>();
-                onde.push_back(colisor ? colisor->GetCenter() : p->GetPosition());
+                onde.push_back(CentroDe(*p));
             }
             for (const Par& par : Repetidos(onde)) {
                 soltos[par.sai]->Kill();

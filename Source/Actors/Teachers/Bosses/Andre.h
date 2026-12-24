@@ -29,7 +29,6 @@ public:
     ~Andre() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
 
 protected:
 
@@ -62,7 +61,6 @@ private:
                                             float rapidez = 1.0f);
 
 
-    std::optional<Vector2> mAlvo;
 
     /// O professor vai para um x sorteado entre 'de' e 'ate', na altura 'y'.
     void MudarDeLugar(float de, float ate, float y);

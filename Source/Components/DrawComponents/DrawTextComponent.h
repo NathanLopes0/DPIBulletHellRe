@@ -6,7 +6,13 @@
 
 #include "DrawComponent.h"
 #include <string>
+#include <SDL_pixels.h>
 #include "../../Motor/Math.h"
+
+/// A cor 'c' como o DrawTextComponent a pede (SetColor): cada canal de 0 a 1.
+[[nodiscard]] inline Vector3 ParaVector3(const SDL_Color& c) {
+    return Vector3(static_cast<float>(c.r) / 255.0f, static_cast<float>(c.g) / 255.0f, static_cast<float>(c.b) / 255.0f);
+}
 
 class DrawTextComponent : public DrawComponent {
 

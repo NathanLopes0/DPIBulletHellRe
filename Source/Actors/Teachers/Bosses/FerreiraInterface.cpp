@@ -38,7 +38,7 @@ void Ferreira::AtualizarABarraDaNota(const float t, const float deltaTime) {
     const int etapa = JogosDigitais::Etapa(kDuracoes, t);
     const float te = JogosDigitais::NaEtapa(kDuracoes, t);
     TrocouDeEtapa(etapa);
-    Varrer(t, 0.3f, 9.0f);
+    VarrerOAlto(t, 0.3f, 9.0f);
 
     if (etapa == kEtapaDaAbertura) {
         AtualizarAbertura(te);
@@ -65,7 +65,7 @@ void Ferreira::TocarSom(const char* som) {
 void Ferreira::AtualizarCamera(const float te, const float deltaTime) {
     using namespace HudHostil;
     const Camera momento = CameraEm(te);
-    Varrer(te, 0.3f, 9.0f);
+    VarrerOAlto(te, 0.3f, 9.0f);
     if (!mCameraAvisada) {
         // O aviso tem som: ninguem pode ser pego de surpresa.
         mCameraAvisada = true;
@@ -237,7 +237,7 @@ void Ferreira::EnquadrarOAluno(const float te) {
         return;
     }
     const float v = std::clamp((te - desliza) / kDeslizaAteAAncora, 0.0f, 1.0f);
-    const float u = v * v * (3.0f - 2.0f * v);
+    const float u = Math::Suave(v);
     // O aluno desliza ate a ancora e fica; o mundo desliza o mesmo (na dupla, a media dos dois): e a
     // camera que vai ate ele, e nao ele que anda.
     Vector2 total = Vector2::Zero;
@@ -658,7 +658,7 @@ void Ferreira::AtualizarQuebra(const float deltaTime) {
     const SDL_Color vazio{120, 120, 150, 255};
     for (const Caco& c : mCacos) {
         const Vector2 centro = OndeDoCaco(c, mQuebrada);
-        if (!NoCampo(centro, 40.0f)) continue;
+        if (!DentroDoCampo(centro, 40.0f)) continue;
         const float a = Math::ToRadians(c.giro * mQuebrada);
         const Vector2 u = Vector2(Math::Cos(a), Math::Sin(a)) * (c.lado / 2.0f);
         const Vector2 v(-u.y, u.x);

@@ -22,6 +22,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -45,11 +46,6 @@ namespace {
     /// A Duvida errou quando passa tanto (px) do alto do professor.
     constexpr float kPassou = 12.0f;
 
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
-
     class Regressao final : public Poder {
     public:
         explicit Regressao(Campo& campo) : mCarimbo(campo) {}
@@ -64,7 +60,7 @@ namespace {
             int erraram = 0;
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 // As do gatilho contam: a ultima de cada tantas mira pela reta (ou a proxima, com a
@@ -78,9 +74,7 @@ namespace {
                 if (tiro->GetPosition().y < topo && mVoando.erase(tiro->Id()) > 0) ++erraram;
             }
             Treinar(campo, vivas, erraram);
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
         }
 
         void AoAcertarOProfessor(Campo& /*campo*/) override { ++mAcertaram; }

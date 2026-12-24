@@ -7,15 +7,12 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Etapas.h"
+
 namespace Virtualizacao {
 
     int EtapaNoTempo(const float t) {
-        float fim = 0.0f;
-        for (size_t k = 0; k < kDuracoes.size(); ++k) {
-            fim += kDuracoes[k];
-            if (t < fim) return static_cast<int>(k);
-        }
-        return static_cast<int>(kDuracoes.size()) - 1;
+        return Etapas::NoTempo(kDuracoes, t);
     }
 
     Vector2 Host(const int k, const float x, const float y, const float largura, const float altura) {
@@ -57,9 +54,7 @@ namespace Virtualizacao {
     }
 
     Vector2 NaMigracao(const Vector2& de, const Vector2& para, const float u) {
-        const float v = std::clamp(u, 0.0f, 1.0f);
-        const float suave = v * v * (3.0f - 2.0f * v);
-        return de + (para - de) * suave;
+        return de + (para - de) * Math::Suave(u);
     }
 
     std::string PlacarDoTrap(const int vm) {

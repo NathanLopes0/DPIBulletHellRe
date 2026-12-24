@@ -7,15 +7,12 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Etapas.h"
+
 namespace Convolucao {
 
     int EtapaNoTempo(const float t) {
-        float fim = 0.0f;
-        for (size_t k = 0; k < kDuracoes.size(); ++k) {
-            fim += kDuracoes[k];
-            if (t < fim) return static_cast<int>(k);
-        }
-        return static_cast<int>(kDuracoes.size()) - 1;
+        return Etapas::NoTempo(kDuracoes, t);
     }
 
     float Grade::Em(const int c, const int l) const {

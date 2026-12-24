@@ -36,7 +36,6 @@ public:
     ~MariaLucia() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void OnDerrubou(BossProjectile* qual) override;
     void AoTerminarABatalha() override;
 
@@ -65,7 +64,6 @@ private:
     BossProjectile* Um(const char* gatilho, Vector2 onde, const std::string& cara, float escala = 1.0f,
                        std::optional<Vector2> velocidade = std::nullopt);
 
-    [[nodiscard]] float AnguloAte(Vector2 de, Vector2 para) const;
 
     std::string mFase;
     void Desmontar();
@@ -74,13 +72,11 @@ private:
     /// Os circulos dela sao mais redondos que o padrao (Boss::Circulo).
     void Circulo(Vector2 centro, float raio, SDL_Color cor, int lados = 40) { Boss::Circulo(centro, raio, cor, lados); }
 
-    void PlacarDaFase(const std::string& fase, const std::string& texto);
     /// Um texto no placar por um instante, e depois volta ao da etapa.
     std::string mAvisoNoPlacar;
     float mAvisoAte = -1.0f;
 
     float mRelogio = 0.0f;
-    std::optional<Vector2> mAlvo;
 
     // ---- Fase 1: a cascata ----
 

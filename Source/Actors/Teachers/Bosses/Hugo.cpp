@@ -162,7 +162,7 @@ void Hugo::TrocarDeFase(const std::string& nova) {
 
     // Entrando.
     if (nova == Cronograma::kFaseDaProposta) {
-        CriarLinhas();
+        CriarLinhas(kOrdemDasLinhas);
         NovoCronograma();
     } else if (nova == Tcc::kFaseDoTema) {
         mProximoTema = Tcc::kPrimeiro;
@@ -200,24 +200,13 @@ bool Hugo::Vivo(const BossProjectile* p, const float idade) {
 }
 
 void Hugo::MatarPosto(const std::string& posto) {
-    if (const auto* batalha = Batalha(); batalha && batalha->GerenteDeProjeteis()) {
-        for (const auto& p : batalha->GerenteDeProjeteis()->GetBossProjectiles()) {
-            if (p && p->GetState() == ActorState::Active && p->Posto() == posto) p->Kill();
-        }
-    }
+    for (BossProjectile* p : NoPosto(posto)) p->Kill();
 }
 
 void Hugo::EscreverNoPlacar(const std::string& fase, const std::string& texto) {
     (void)fase;
     mPrincipal = texto;
     RefazerPlacar();
-}
-
-void Hugo::CriarLinhas() {
-    if (mLinhas || !mScene) return;
-    auto ator = std::make_unique<Actor>(mScene);
-    mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-    mScene->AddActor(std::move(ator));
 }
 
 std::vector<BossProjectile*> Hugo::DispararDe(const char* gatilho, const Vector2 onde, const float rumo) {

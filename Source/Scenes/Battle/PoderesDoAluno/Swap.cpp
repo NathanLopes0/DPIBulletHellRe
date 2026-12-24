@@ -15,6 +15,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
@@ -41,11 +42,6 @@ namespace {
     /// O leque da conexao: o angulo entre as Duvidas (rad) e quanto a frente do aluno elas saem (px).
     constexpr float kDoLeque = 0.3f;
     constexpr float kAoLeque = 40.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class Swap final : public Poder {
     public:

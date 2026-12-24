@@ -65,7 +65,7 @@ void Ferreira::AtualizarCreditos(const float te, const float deltaTime) {
     const float meio = c.x + c.w / 2.0f;
 
     // Ele fica de lado, num canto do alto, sem levar tiro - e volta pelo lado, se estava fora.
-    if (!NoCampo(GetPosition(), 60.0f)) SetPosition(Vector2(c.x + c.w + 60.0f, c.y + 84.0f));
+    if (!DentroDoCampo(GetPosition(), 60.0f)) SetPosition(Vector2(c.x + c.w + 60.0f, c.y + 84.0f));
     mAlvo = Vector2(c.x + c.w - 96.0f, c.y + 84.0f);
     mSemLevarTiro = true;
 

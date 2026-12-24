@@ -14,7 +14,7 @@
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/ExtraPointItem.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -31,11 +31,6 @@ namespace {
 
     /// O barramento limpo no gasto se ve por tanto (s).
     constexpr float kMostra = 0.4f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class Dma final : public Poder {
     public:

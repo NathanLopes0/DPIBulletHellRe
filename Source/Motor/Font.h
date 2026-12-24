@@ -13,6 +13,8 @@ class Font
 public:
 	Font();
 	~Font();
+	Font(const Font&) = delete;
+	Font& operator=(const Font&) = delete;
 
 	/// Guarda o arquivo e confere que ele abre. Os tamanhos abrem sob demanda; o destrutor os fecha.
 	bool Load(const std::string& fileName);

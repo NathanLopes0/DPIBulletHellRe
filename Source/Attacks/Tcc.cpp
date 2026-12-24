@@ -226,7 +226,7 @@ namespace Tcc {
             }
         }
 
-        void DoDaniel(Golpe::Rodada& r, const int k, const Dificuldade::Nivel n) {
+        void DoDaniel(Golpe::Rodada& r, const Dificuldade::Nivel n) {
             auto& tiros = r.tiros;
             const auto N = Nivelado(n);
             // As k-medias: tres grupos de tiros, cada um num rumo - o centroide -, com o
@@ -316,7 +316,7 @@ namespace Tcc {
             case Materia::Vitor: DoVitor(r, n); break;
             case Materia::Arroyo: DoArroyo(r, n); break;
             case Materia::Goulart: DoGoulart(r, n); break;
-            case Materia::Daniel: DoDaniel(r, k, n); break;
+            case Materia::Daniel: DoDaniel(r, n); break;
             case Materia::Michel: DoMichel(r, n); break;
             case Materia::Sabrina: DaSabrina(r, n); break;
             case Materia::Ferreira: DoFerreira(r, n); break;

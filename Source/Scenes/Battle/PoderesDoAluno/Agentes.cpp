@@ -17,7 +17,7 @@
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -142,9 +142,8 @@ namespace {
             std::vector<Vector2> velocidades;
             for (const BossProjectile* p : campo.TirosSoltos()) {
                 if (!p->Derrubavel() || p->Blindado()) continue;
-                const auto* colisor = p->GetComponent<CircleColliderComponent>();
                 const auto* corpo = p->GetComponent<RigidBodyComponent>();
-                onde.push_back(colisor ? colisor->GetCenter() : p->GetPosition());
+                onde.push_back(CentroDe(*p));
                 velocidades.push_back(corpo ? corpo->GetVelocity() : Vector2::Zero);
             }
             const int k = Aprendizados::Alvos::MaisPerto(campo.Centro(), onde, kVigia);

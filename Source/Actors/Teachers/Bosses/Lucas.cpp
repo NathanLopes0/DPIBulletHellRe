@@ -109,12 +109,7 @@ void Lucas::OnUpdate(const float deltaTime) {
         Desmontar(mFase == Dom::kFaseDoCss && fase == Dom::kFaseDoJs);
         mFase = fase;
     }
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
     EsconderEtiquetas();
 
     const Battle* b = Batalha();
@@ -199,16 +194,8 @@ void Lucas::OnDerrubou(BossProjectile* qual) {
 
 BossProjectile* Lucas::Um(const char* gatilho, const Vector2 onde, const std::string& cara,
                           const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez.value_or(0.0f));
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade, 0.0f);
+    if (!p) return nullptr;
     Cara(p, cara);
     Andar(p, velocidade.value_or(Vector2::Zero));
     return p;
@@ -223,20 +210,8 @@ BossProjectile* Lucas::Peca(const char* gatilho, const Vector2 onde, const std::
 void Lucas::Leque(const char* gatilho, const Vector2 de, const int quantos, const float abertura, const float velocidade) {
     const float centro = AnguloAteOAluno(de);
     const auto criados = DispararEm(gatilho, de, std::max(1, quantos), centro, abertura, velocidade);
-    // O mesmo leque do WaveAttack, mas ja (ele so poe a velocidade no primeiro quadro).
-    const size_t n = criados.size();
-    const float inicio = centro - abertura / 2.0f;
-    const float passo = n > 1 ? abertura / static_cast<float>(n - 1) : 0.0f;
-    for (size_t i = 0; i < n; ++i) {
-        const float a = Math::ToRadians(inicio + passo * static_cast<float>(i));
-        Andar(criados[i], Vector2(Math::Cos(a), Math::Sin(a)) * velocidade);
-    }
+    AndarEmLeque(criados, centro, abertura, velocidade);
     SomDoDisparo();
-}
-
-float Lucas::AnguloAteOAluno(const Vector2 de) const {
-    const Vector2 d = PosicaoDoAluno() - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
 void Lucas::Prender(BossProjectile* p, const Vector2 onde) {
@@ -455,7 +430,7 @@ void Lucas::AtualizarDom(const float t, const float deltaTime, const bool js) {
         }
         // O onclick: o tiro do aluno que passa pela <div> volta como leque.
         if (d.div.revida && tiros) {
-            for (const auto& tiro : const_cast<ProjectileManager*>(tiros)->GetPlayerProjectiles()) {
+            for (const auto& tiro : tiros->GetPlayerProjectiles()) {
                 if (!tiro || tiro->GetState() != ActorState::Active) continue;
                 if (!Dom::Toca(d.div, tiro->GetPosition(), 6.0f, agora) || !Dom::Revidar(d.div, agora)) continue;
                 Leque("revide", centro, g.tirosDoRevide, 30.0f, 230.0f);

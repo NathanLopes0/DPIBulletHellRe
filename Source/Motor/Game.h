@@ -41,6 +41,8 @@ public:
     Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabinete = {},
          const Simulacao::Configuracao& simulacao = {});
     ~Game();
+    Game(const Game&) = delete;
+    Game& operator=(const Game&) = delete;
 
     bool Initialize();
     void RunLoop();

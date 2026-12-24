@@ -4,7 +4,6 @@
 
 #include "Simulacao.h"
 
-
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
@@ -12,6 +11,7 @@
 #include <cstdlib>
 #include <iterator>
 #include <limits>
+#include <utility>
 
 namespace Simulacao {
 
@@ -331,6 +331,33 @@ namespace Simulacao {
         return doAnterior <= menor + 0.02f ? anterior : melhor;
     }
 
+    namespace {
+        /// Os parametros que so guardam um texto.
+        constexpr std::pair<const char*, std::string Configuracao::*> kTextos[] = {
+            {"--batalha", &Configuracao::batalha},           {"--orientador", &Configuracao::orientador},
+            {"--candidatos", &Configuracao::candidatos},     {"--cena", &Configuracao::cena},
+            {"--atividades", &Configuracao::atividades},     {"--estado", &Configuracao::estado},
+            {"--fotos-em", &Configuracao::pastaDasFotos},    {"--aprendizados", &Configuracao::aprendizados},
+            {"--melhorias", &Configuracao::melhorias},       {"--cosmeticos", &Configuracao::cosmeticos},
+        };
+        /// Os que so ligam alguma coisa.
+        constexpr std::pair<const char*, bool Configuracao::*> kBandeiras[] = {
+            {"--dificil", &Configuracao::dificil},       {"--semestre", &Configuracao::semestre},
+            {"--atira", &Configuracao::atira},           {"--em-foco", &Configuracao::emFoco},
+            {"--poder", &Configuracao::poder},           {"--relatorio", &Configuracao::relatorio},
+            {"--sair-no-fim", &Configuracao::sairNoFim}, {"--imortal", &Configuracao::imortal},
+            {"--fim-aprovado", &Configuracao::fimAprovado},
+        };
+
+        /// O campo do parametro 'nome' em 'tabela', ou nulo.
+        template <typename Campo, std::size_t N>
+        Campo Configuracao::* Achar(const std::pair<const char*, Campo Configuracao::*> (&tabela)[N],
+                                    const std::string& nome) {
+            for (const auto& [parametro, campo] : tabela) if (nome == parametro) return campo;
+            return nullptr;
+        }
+    }
+
     Configuracao Ler(const std::vector<std::string>& argumentos, std::vector<std::string>* problemas) {
         Configuracao c;
         const auto problema = [&](const std::string& p) { if (problemas) problemas->push_back(p); };
@@ -345,12 +372,8 @@ namespace Simulacao {
             };
             std::string v;
 
-            if (a == "--batalha") { valor(c.batalha); }
-            else if (a == "--orientador") { valor(c.orientador); }
-            else if (a == "--candidatos") { valor(c.candidatos); }
-            else if (a == "--cena") { valor(c.cena); }
-            else if (a == "--atividades") { valor(c.atividades); }
-            else if (a == "--estado") { valor(c.estado); }
+            if (const auto texto = Achar(kTextos, a)) { valor(c.*texto); }
+            else if (const auto bandeira = Achar(kBandeiras, a)) { c.*bandeira = true; }
             else if (a == "--tutorial") {
                 if (!valor(c.tutorial)) continue;
                 if (c.tutorial != "solo" && c.tutorial != "dupla" && c.tutorial != "os-dois") {
@@ -358,12 +381,6 @@ namespace Simulacao {
                     c.tutorial.clear();
                 }
             }
-            else if (a == "--fotos-em") { valor(c.pastaDasFotos); }
-            else if (a == "--dificil") { c.dificil = true; }
-            else if (a == "--semestre") { c.semestre = true; }
-            else if (a == "--aprendizados") { valor(c.aprendizados); }
-            else if (a == "--melhorias") { valor(c.melhorias); }
-            else if (a == "--cosmeticos") { valor(c.cosmeticos); }
             else if (a == "--horas") {
                 long n = 0;
                 if (!valor(v)) continue;
@@ -395,13 +412,6 @@ namespace Simulacao {
                 if (LerSemSinal(v, n)) c.ajuste = static_cast<int>(n);
                 else problema(a + " precisa de um numero inteiro sem sinal");
             }
-            else if (a == "--atira") { c.atira = true; }
-            else if (a == "--em-foco") { c.emFoco = true; }
-            else if (a == "--poder") { c.poder = true; }
-            else if (a == "--relatorio") { c.relatorio = true; }
-            else if (a == "--sair-no-fim") { c.sairNoFim = true; }
-            else if (a == "--imortal") { c.imortal = true; }
-            else if (a == "--fim-aprovado") { c.fimAprovado = true; }
             else if (a == "--jogadores") {
                 long n = 0;
                 if (!valor(v)) continue;

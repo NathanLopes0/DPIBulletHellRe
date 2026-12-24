@@ -7,6 +7,8 @@
 #include <cmath>
 #include <utility>
 
+#include "../../Motor/Math.h"
+
 namespace {
     /// A barra cheia: a conta dela para num fio abaixo de 1.
     constexpr float kCheia = 0.9999f;
@@ -39,7 +41,7 @@ namespace {
     std::vector<std::pair<float, float>> Anel(const float raio, const int lados) {
         std::vector<std::pair<float, float>> pontos;
         for (int k = 0; k < lados; ++k) {
-            const float a = 6.2831853f * static_cast<float>(k) / static_cast<float>(lados);
+            const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(lados);
             pontos.emplace_back(raio * std::cos(a), raio * std::sin(a));
         }
         return pontos;

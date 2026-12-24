@@ -3,6 +3,8 @@
 
 #include "Random.h"
 
+#include <limits>
+
 #include "../Regras/Variacao.h"
 
 void Random::Init()
@@ -29,3 +31,8 @@ int Random::GetIntRange(int min, int max)
 }
 
 std::mt19937 Random::sGenerator;
+
+std::uint32_t Random::GetSeed()
+{
+	return static_cast<std::uint32_t>(GetIntRange(0, std::numeric_limits<int>::max()));
+}

@@ -12,6 +12,7 @@
 #include "Pixels.h"
 #include "../../Actors/Actor.h"
 #include "../../Interface/Destaque.h"
+#include "../../Motor/Math.h"
 
 namespace {
     constexpr float kVoltaDaFaisca = 1.5f;
@@ -19,12 +20,6 @@ namespace {
     constexpr float kEspalhadas = 11.0f;
     /// Cada cruz cresce e encolhe em tantos quadros.
     constexpr int kQuadrosDaFaisca = 3;
-
-    /// Um numero de 0 a 1 que so depende de 'k' e de 'semente': cada faisca tem o seu lugar.
-    float Sorteio(const int k, const int semente) {
-        const float x = std::sin(static_cast<float>(k) * 12.9898f + static_cast<float>(semente) * 78.233f) * 43758.5453f;
-        return x - std::floor(x);
-    }
 
     int Px(const float x) { return static_cast<int>(std::lround(x)); }
 }
@@ -55,12 +50,12 @@ void DrawFaiscasComponent::Draw(SDL_Renderer* renderer) {
     constexpr int kLado = Pixels::kLado;
     // As cruzinhas: a cada volta, noutro lugar da beirada.
     for (int k = 0; k < mQuantas && mForca > 0.0f; ++k) {
-        const float fase = mTempo / kVoltaDaFaisca + Sorteio(k, 1);
+        const float fase = mTempo / kVoltaDaFaisca + Math::RuidoFixo(k, 1);
         const int volta = static_cast<int>(std::floor(fase));
         const float brilho = std::sin(Math::Pi * (fase - std::floor(fase)));
-        const float longe = kLongeDaCaixa + kEspalhadas * Sorteio(k + volta, 4);
+        const float longe = kLongeDaCaixa + kEspalhadas * Math::RuidoFixo(k + volta, 4);
         // Um ponto do contorno, andando dele: em cima, a direita, embaixo e a esquerda.
-        float ao = Sorteio(k * 31 + volta, 2) * 2.0f * (w + h);
+        float ao = Math::RuidoFixo(k * 31 + volta, 2) * 2.0f * (w + h);
         Vector2 onde;
         if (ao < w) onde = Vector2(ao, -longe);
         else if ((ao -= w) < h) onde = Vector2(w + longe, ao);

@@ -21,7 +21,7 @@
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -48,11 +48,6 @@ namespace {
     constexpr const char* kNoProfessor = "*p";
     constexpr const char* kNoSeguinte = "*p++";
 
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
-
     class Ponteiro final : public Poder {
     public:
         explicit Ponteiro(Campo& campo) {
@@ -72,7 +67,7 @@ namespace {
             }
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 // As do gatilho contam: a quinta de cada cinco e um ponteiro (ou a proxima, com a
@@ -91,9 +86,7 @@ namespace {
                 if (dele == mPonteiros.end()) continue;
                 Seguir(campo, *tiro, dele->second, derrubaveis, deltaTime);
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             for (auto it = mPonteiros.begin(); it != mPonteiros.end();) {
                 if (vivas.count(it->first)) {
                     ++it;

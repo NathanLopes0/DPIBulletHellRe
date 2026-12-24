@@ -16,12 +16,6 @@ namespace {
     float NaGrade(const float x) { return std::round(x / kPixel) * kPixel; }
     float Limitar(const float x) { return std::clamp(x, 0.0f, 1.0f); }
 
-    /// Um numero de 0 a 1 que so depende de 'k' e de 'semente': o mesmo instante desenha sempre igual.
-    float Sorteio(const int k, const int semente) {
-        const float x = std::sin(static_cast<float>(k) * 12.9898f + static_cast<float>(semente) * 78.233f) * 43758.5453f;
-        return x - std::floor(x);
-    }
-
     // ---- Os poucos quadros ----
     constexpr int kDegrausDoVeu = 4;
     constexpr float kEstalo = 0.28f;
@@ -111,8 +105,8 @@ namespace SemestreAparece {
         const float u = desde / kVidaDaPoeira;
         for (int k = 0; k < kGraosDaPoeira; ++k) {
             const float lado = k % 2 == 0 ? -1.0f : 1.0f;
-            const float longe = 14.0f + (26.0f + 26.0f * Sorteio(k, 1)) * u;
-            const float alto = (10.0f + 22.0f * Sorteio(k, 2)) * std::sin(Math::Pi * std::min(1.0f, 0.15f + u));
+            const float longe = 14.0f + (26.0f + 26.0f * Math::RuidoFixo(k, 1)) * u;
+            const float alto = (10.0f + 22.0f * Math::RuidoFixo(k, 2)) * std::sin(Math::Pi * std::min(1.0f, 0.15f + u));
             Pixel p;
             p.onde = Vector2(NaGrade(pe.x + lado * longe), NaGrade(pe.y - alto));
             p.lado = u < 0.5f ? 2 * Destaque::kPixel : Destaque::kPixel;
@@ -126,11 +120,11 @@ namespace SemestreAparece {
         std::vector<Pixel> papeis;
         if (desde < 0.0f || desde >= kVidaDoConfete) return papeis;
         for (int k = 0; k < quantos; ++k) {
-            const float vida = kVidaDoConfete * (0.6f + 0.4f * Sorteio(k, 3));
+            const float vida = kVidaDoConfete * (0.6f + 0.4f * Math::RuidoFixo(k, 3));
             if (desde > vida) continue;
-            const float deOnde = Sorteio(k, 4) - 0.5f;
-            const float sobe = 380.0f + 320.0f * Sorteio(k, 5);
-            const float paraOLado = 2.0f * deOnde * (60.0f + 160.0f * Sorteio(k, 6));
+            const float deOnde = Math::RuidoFixo(k, 4) - 0.5f;
+            const float sobe = 380.0f + 320.0f * Math::RuidoFixo(k, 5);
+            const float paraOLado = 2.0f * deOnde * (60.0f + 160.0f * Math::RuidoFixo(k, 6));
             Pixel p;
             p.onde = Vector2(NaGrade(meio.x + deOnde * largura + paraOLado * desde),
                              NaGrade(meio.y - sobe * desde + 0.5f * kGravidade * desde * desde));

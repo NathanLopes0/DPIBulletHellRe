@@ -20,6 +20,7 @@
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
@@ -40,11 +41,6 @@ namespace {
     /// aceleram quando a levam).
     constexpr float kAindaJunta = 1.2f;
 
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
-
     class Compilacao final : public Poder {
     public:
         Compilacao(Campo& campo, const int vale) : mCarimbo(campo), mVale(vale), mRotulo(campo.Texto(12, 80)) {
@@ -56,7 +52,7 @@ namespace {
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
-            Medir(campo.ProfessorMaisPerto(campo.Centro()), deltaTime);
+            mPasso.Medir(campo.ProfessorMaisPerto(campo.Centro()), deltaTime);
             Eliminar(campo);
             const int vezes = kRitmo.Vezes(Agora());
             if (vezes <= mVezes) return;
@@ -91,25 +87,8 @@ namespace {
         int mVezes = 0;
         /// As Duvidas da compilada (PlayerProjectile::Id).
         std::vector<std::uint64_t> mDuvidas;
-        /// O professor medido, onde estava no quadro passado e a media da velocidade dele (px/s), como
-        /// a predicao mede (Aprendizados::Predicao::Media).
-        const Boss* mProfessor = nullptr;
-        bool mTemUltimo = false;
-        Vector2 mUltimo;
-        Vector2 mVelocidade;
-
-        void Medir(const Boss* professor, const float deltaTime) {
-            if (professor != mProfessor) {
-                mProfessor = professor;
-                mTemUltimo = false;
-                mVelocidade = Vector2::Zero;
-            }
-            if (!professor || deltaTime <= 0.0f) return;
-            const Vector2 agora = CentroDe(*professor);
-            if (mTemUltimo) mVelocidade = Aprendizados::Predicao::Media(mVelocidade, agora - mUltimo, deltaTime);
-            mUltimo = agora;
-            mTemUltimo = true;
-        }
+        /// A velocidade do professor, para mirar em onde ele vai estar.
+        PassoDoProfessor mPasso;
 
         void Compilar(Campo& campo) {
             // Os poderes de tiro agem juntos...
@@ -118,7 +97,7 @@ namespace {
             // lenta, e tantas juntas.
             const Vector2 de = campo.Centro();
             const Boss* alvo = campo.ProfessorMaisPerto(de);
-            Vector2 rumo = alvo ? Aprendizados::Predicao::Encontro(de, CentroDe(*alvo), mVelocidade, kRapidez) - de
+            Vector2 rumo = alvo ? Aprendizados::Predicao::Encontro(de, CentroDe(*alvo), mPasso.Velocidade(), kRapidez) - de
                                 : Vector2(0.0f, -1.0f);
             if (rumo.LengthSq() < 1.0f) rumo = Vector2(0.0f, -1.0f);
             rumo.Normalize();

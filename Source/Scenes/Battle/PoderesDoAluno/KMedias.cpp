@@ -13,7 +13,7 @@
 #include "../Battle.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF425.h"
 #include "../../../Interface/Hud.h"
@@ -29,11 +29,6 @@ namespace {
     /// O desenho fica mais que a vez, apagando: os grupos juntos se leem depois do puxao (s).
     constexpr float kVidaDoDesenho = 1.2f;
     constexpr float kClarao = 40.0f;
-
-    Vector2 CentroDe(const BossProjectile& p) {
-        const auto* colisor = p.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : p.GetPosition();
-    }
 
     /// O alfa de cada grupo: o mesmo tom (a cor do aluno), tres forcas.
     SDL_Color CorDoGrupo(const Campo& campo, const int g, const float alfa) {

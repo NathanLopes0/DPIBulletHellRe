@@ -17,7 +17,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF310.h"
@@ -34,11 +34,6 @@ namespace {
     constexpr float kAnda = 260.0f;
     constexpr float kSaida = 30.0f;
     constexpr float kChegada = 44.0f;
-
-    Vector2 CentroDe(const Actor& quem) {
-        const auto* colisor = quem.GetComponent<CircleColliderComponent>();
-        return colisor ? colisor->GetCenter() : quem.GetPosition();
-    }
 
     class Rpc final : public Poder {
     public:
@@ -59,7 +54,7 @@ namespace {
             if (!gerente) return;
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 // As do gatilho contam: a sexta de cada seis e remota (ou a proxima, com a compilacao).
@@ -67,9 +62,7 @@ namespace {
                 const bool remota = mProxima || Remota(mDuvidas++);
                 if (remota && Chamar(campo, *tiro)) mProxima = false;
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
         }
 
         void Desenhar(Campo& campo) override {

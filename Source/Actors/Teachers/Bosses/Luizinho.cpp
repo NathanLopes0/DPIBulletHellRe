@@ -6,14 +6,11 @@
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 #include "../../../Motor/Random.h"
 #include "../../../Components/AIComponents/FSMComponent.h"
-#include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
-#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../Player/Player.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
@@ -21,18 +18,6 @@
 #include "PainelDeCodigo.h"
 
 namespace {
-
-    bool Vivo(const BossProjectile* p) { return p && p->GetState() == ActorState::Active; }
-
-    std::uint32_t Sorteio() {
-        return static_cast<std::uint32_t>(Random::GetIntRange(0, std::numeric_limits<int>::max()));
-    }
-
-    void PorCara(BossProjectile* p, const std::string& cara) {
-        if (auto* anim = p->GetComponent<DrawAnimatedComponent>(); anim && anim->GetAnimation() != cara) {
-            anim->SetAnimation(cara);
-        }
-    }
 
     void Colidir(BossProjectile* p, const bool colide) {
         if (auto* c = p->GetComponent<CircleColliderComponent>()) c->SetEnabled(colide);
@@ -59,10 +44,6 @@ namespace {
 Luizinho::Luizinho(Scene* scene) : Boss(scene) {
 }
 
-std::optional<Vector2> Luizinho::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
 void Luizinho::SortearALuta() {
     mLutaSorteada = true;
     const Dificuldade::Nivel nivel = NivelDeDificuldade();
@@ -87,12 +68,7 @@ void Luizinho::OnUpdate(const float deltaTime) {
 
     Boss::OnUpdate(deltaTime);
 
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
 
     AtualizarAmarracoes();
     AtualizarTipos();
@@ -119,11 +95,6 @@ std::vector<BossProjectile*> Luizinho::DispararEm(const char* gatilho, const Vec
                                      const std::optional<float> abertura, const float rapidez) {
     // O disparo dirigido do Boss, com o fator de rapidez do Disparar no lugar da velocidade.
     return Boss::DispararEm(gatilho, onde, quantos, centro, abertura, std::nullopt, -1, rapidez);
-}
-
-float Luizinho::AnguloAteOAluno(const Vector2 de) const {
-    const Vector2 d = PosicaoDoAluno() - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
 // A fase 1: as amarracoes.
@@ -201,7 +172,7 @@ void Luizinho::ComecarComando(const float agora) {
         mComando = Amarracao::Chamada(mChamadas == 0 ? Amarracao::Regra::Estatico : Amarracao::Regra::Dinamico);
         ++mChamadas;
     } else {
-        mComando = Amarracao::Proximo(Sorteio(), mBlocoAnterior);
+        mComando = Amarracao::Proximo(Random::GetSeed(), mBlocoAnterior);
     }
     mBlocoAnterior = mComando.onde;
     mBuscaDoComando = Amarracao::Busca(mPrograma, mComando);
@@ -227,7 +198,7 @@ void Luizinho::Responder() {
     const float desvio = Amarracao::DesvioDaRajada(Random::GetFloatRange(0.0f, 1.0f));
     for (BossProjectile* p : DispararEm(Amarracao::kGatilhoDaResposta, de, valor, AnguloAteOAluno(de) + desvio,
                                         Amarracao::AberturaDoLeque(valor), rapidez)) {
-        PorCara(p, "X" + std::to_string(valor));
+        Cara(p, "X" + std::to_string(valor));
     }
 }
 
@@ -316,14 +287,14 @@ void Luizinho::DesmontarTipos() {
 void Luizinho::ComecarConta(const int k) {
     LimparConta();
     mContaDaVez = k;
-    mConta = Coercao::Proximo(Variacao::NaOrdem(mOrdemDosTipos, k), Sorteio());
+    mConta = Coercao::Proximo(Variacao::NaOrdem(mOrdemDosTipos, k), Random::GetSeed());
     mInicioDaConta = Coercao::kPrimeiro + static_cast<float>(k) * Coercao::kPorComando;
     mEtapa = EtapaDaConta::Esperando;
     TrocarAnuncio(Coercao::kFaseDosTipos, Coercao::Placar(mConta));
 
     // O professor muda de lugar a cada conta, no alto - e balanca em volta dele (AtualizarTipos).
     const SDL_FRect campo = Campo();
-    const float fracao = static_cast<float>(Sorteio() % 1001u) / 1000.0f;
+    const float fracao = static_cast<float>(Random::GetSeed() % 1001u) / 1000.0f;
     mBaseDoProfessor = Vector2(campo.x + Coercao::kXMinimo + fracao * (Coercao::kXMaximo - Coercao::kXMinimo),
                                campo.y + Coercao::kYDoProfessor);
     mAlvo = mBaseDoProfessor;
@@ -336,7 +307,7 @@ void Luizinho::ComecarConta(const int k) {
         mOperador = criados.front();
         mOperador->DefinirEnfeite(true);
         mOperador->DefinirPosto("aviso");
-        PorCara(mOperador, Coercao::CaraDoOperador(Coercao::OperacaoDe(mConta.forma), false));
+        Cara(mOperador, Coercao::CaraDoOperador(Coercao::OperacaoDe(mConta.forma), false));
     }
 }
 
@@ -358,7 +329,7 @@ void Luizinho::LancarOperandos() {
         o.depois = coagidos[i] ? Coercao::CaraDoOperando(depois[i]) : "";
         o.trocou = false;
         o.p->SetPosition(o.de);
-        PorCara(o.p, Coercao::CaraDoOperando(valores[i]));
+        Cara(o.p, Coercao::CaraDoOperando(valores[i]));
     }
 }
 
@@ -375,7 +346,7 @@ void Luizinho::Compilar() {
     const int n = Coercao::kEstilhacosDaCompilacao;
     const auto cacos = DispararEm(Coercao::kGatilhoDaCompilacao, professor, n,
                                   Coercao::CentroDoAnel(n, AnguloAteOAluno(professor)), Coercao::AberturaDoAnel(n));
-    for (BossProjectile* c : cacos) PorCara(c, Coercao::kCaraDaCompilacao);
+    for (BossProjectile* c : cacos) Cara(c, Coercao::kCaraDaCompilacao);
     TrocarAnuncio(Coercao::kFaseDosTipos, Coercao::PlacarComResultado(mConta));
 }
 
@@ -396,15 +367,15 @@ void Luizinho::FazerAConta() {
         const int n = Coercao::kEstilhacosDoErro;
         const auto cacos = DispararEm(Coercao::kGatilhoDoErro, onde, n, Coercao::CentroDoAnel(n, alvo),
                                       Coercao::AberturaDoAnel(n), mDegrauDosTipos.rapidez);
-        for (BossProjectile* c : cacos) PorCara(c, Coercao::kCaraDoTypeError);
-        if (Vivo(mOperador)) PorCara(mOperador, Coercao::CaraDoOperador(Coercao::OperacaoDe(mConta.forma), true));
+        for (BossProjectile* c : cacos) Cara(c, Coercao::kCaraDoTypeError);
+        if (Vivo(mOperador)) Cara(mOperador, Coercao::CaraDoOperador(Coercao::OperacaoDe(mConta.forma), true));
     }
     else if (r.valor.tipo == Coercao::Tipo::Numero) {
         // Um numero n e um anel de n, cada chip com o n escrito.
         const int n = r.valor.numero;
         const auto chips = DispararEm(Coercao::kGatilhoDoAnel, onde, n, Coercao::CentroDoAnel(n, alvo),
                                       Coercao::AberturaDoAnel(n), mDegrauDosTipos.rapidez);
-        for (BossProjectile* c : chips) PorCara(c, Coercao::CaraDoNumero(n));
+        for (BossProjectile* c : chips) Cara(c, Coercao::CaraDoNumero(n));
     }
     else {
         // Um texto e a palavra, letra por letra entre aspas, de frente para o aluno.
@@ -414,7 +385,7 @@ void Luizinho::FazerAConta() {
                                       mDegrauDosTipos.rapidez);
         for (size_t i = 0; i < chips.size() && i < letras.size(); ++i) {
             chips[i]->SetPosition(onde + Vector2(desvios[i].x, desvios[i].y));
-            PorCara(chips[i], Coercao::CaraDaLetra(letras[i]));
+            Cara(chips[i], Coercao::CaraDaLetra(letras[i]));
         }
     }
     TrocarAnuncio(Coercao::kFaseDosTipos, Coercao::PlacarComResultado(mConta));
@@ -436,7 +407,7 @@ void Luizinho::AtualizarTipos() {
         const SDL_FRect campo = Campo();
         mBaseDoProfessor = Vector2(campo.x + campo.w / 2.0f, campo.y + Coercao::kYDoProfessor);
         mAlvo = mBaseDoProfessor;
-        mHorariosDosTipos = Coercao::Horarios(Sorteio());
+        mHorariosDosTipos = Coercao::Horarios(Random::GetSeed());
     }
 
     const float t = fsm->GetStateTime();
@@ -478,7 +449,7 @@ void Luizinho::AtualizarTipos() {
                 o.p->SetPosition(reta + Vector2(arco, 0.0f));
                 // A coercao se ve: no meio do voo o convertido troca de chip.
                 if (!o.trocou && !o.depois.empty() && s >= Coercao::kCoercao) {
-                    PorCara(o.p, o.depois);
+                    Cara(o.p, o.depois);
                     o.trocou = true;
                 }
             }
@@ -581,7 +552,7 @@ void Luizinho::EscreverContador(const std::string& texto, const SDL_Color moldur
 }
 
 void Luizinho::ComecarRodadaDoTermina(const float agora) {
-    mRodadaDoTermina = Termina::Proxima(Sorteio(), mProgramaAnterior);
+    mRodadaDoTermina = Termina::Proxima(Random::GetSeed(), mProgramaAnterior);
     const Termina::Rodada& r = mRodadaDoTermina;
     mProgramaAnterior = static_cast<int>(r.programa);
     mValoresDoLaco = Termina::Valores(r.programa, r.n, Termina::kMaisVoltas);
@@ -783,7 +754,7 @@ void Luizinho::Desempilhar(const int i, const bool quebrando) {
                                       static_cast<int>(xs.size()), 90.0f, 0.0f, mDegrauDasExcecoes.rapidez);
         for (size_t k = 0; k < cacos.size() && k < xs.size(); ++k) {
             cacos[k]->SetPosition(Vector2(campo.x + xs[k], y));
-            PorCara(cacos[k], Excecao::kCaraDoDestroco);
+            Cara(cacos[k], Excecao::kCaraDoDestroco);
         }
     }
     if (f.painel) f.painel->SetState(ActorState::Destroy);
@@ -817,7 +788,7 @@ void Luizinho::ComecarRodada(const int k) {
     mLancou = false;
     mRetornou = false;
     mCapturouEm = -1;
-    const float fracao = static_cast<float>(Sorteio() % 1001u) / 1000.0f;
+    const float fracao = static_cast<float>(Random::GetSeed() % 1001u) / 1000.0f;
     mXDaRodada = Campo().x + Excecao::kXMinimo + fracao * (Excecao::kXMaximo - Excecao::kXMinimo);
     TrocarAnuncio(Excecao::kFaseDasExcecoes, Excecao::PlacarDasChamadas(mRodada));
 }
@@ -832,7 +803,7 @@ void Luizinho::ExecutarPasso(const Excecao::Passo& p) {
             const auto anel = DispararEm(Excecao::kGatilhoDoFinally, onde, n,
                                          Coercao::CentroDoAnel(n, AnguloAteOAluno(onde)), Coercao::AberturaDoAnel(n),
                                          mDegrauDasExcecoes.rapidez);
-            for (BossProjectile* a : anel) PorCara(a, Excecao::kCaraDoFinally);
+            for (BossProjectile* a : anel) Cara(a, Excecao::kCaraDoFinally);
             break;
         }
         case Excecao::Acontece::Desempilha:
@@ -895,7 +866,7 @@ void Luizinho::AtualizarExcecoes() {
         if (!criada.empty()) {
             mExcecao = criada.front();
             mExcecao->DefinirEnfeite(true);
-            PorCara(mExcecao, Excecao::CaraDaExcecao(mRodada.lancada));
+            Cara(mExcecao, Excecao::CaraDaExcecao(mRodada.lancada));
         }
     }
     if (!mLancou) return;

@@ -2,6 +2,7 @@
 // reserved.
 
 #pragma  once
+#include <cstdint>
 #include <random>
 #include "Math.h"
 
@@ -19,6 +20,9 @@ public:
 
 	// Get an int from the specified range.
 	static int GetIntRange(int min, int max);
+
+	/// Um numero sem sinal de 31 bits, para semear o que se sorteia fora daqui.
+	static std::uint32_t GetSeed();
 
 private:
 	static std::mt19937 sGenerator;

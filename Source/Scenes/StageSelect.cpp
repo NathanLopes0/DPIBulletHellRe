@@ -20,8 +20,6 @@
 #include "../Curso/MateriasArquivo.h"
 #include "../Regras/Nota.h"
 #include "../Entrada/Navegacao.h"
-#include <sstream>
-#include <iomanip>
 #include "../Motor/Math.h"
 #include "../Actors/Buttons/StageSelectButton.h"
 #include "../Motor/Font.h"
@@ -476,10 +474,8 @@ void StageSelect::CriarProvaDaSemana() {
         caixa(Vector2(kProvaX - 112.0f, y), 12.0f, 12.0f, medalhas[i], medalhas[i], 0, kOrdemDoCartao + 1);
         if (static_cast<size_t>(i) < ranking.size()) {
             const ProvaDaSemana::Colocado& c = ranking[static_cast<size_t>(i)];
-            std::stringstream nota;
-            nota << std::fixed << std::setprecision(2) << c.nota;
             texto(c.quem, Vector2(kProvaX - 6.0f, y), 15, 172, i == 0 ? Color::White : Color::LightBlue, true);
-            texto(nota.str(), Vector2(kProvaX + 100.0f, y), 15, 60, i == 0 ? Color::White : Color::LightBlue);
+            texto(Nota::ComDuasCasas(c.nota), Vector2(kProvaX + 100.0f, y), 15, 60, i == 0 ? Color::White : Color::LightBlue);
         } else {
             texto("ninguém ainda", Vector2(kProvaX - 6.0f, y), 14, 172, Vector3(0.5f, 0.52f, 0.62f), true);
         }
@@ -1106,9 +1102,7 @@ void StageSelect::UpdateStageInfo() const {
             frase = CartaoGamer() ? "NOVO DESAFIANTE!" : "Ainda nao jogou";
         } else {
             // Duas casas pelo mesmo motivo da barra de nota da batalha.
-            std::stringstream ss;
-            ss << (CartaoGamer() ? "HI-SCORE  " : "Maior nota: ") << std::fixed << std::setprecision(2) << nota;
-            frase = ss.str();
+            frase = (CartaoGamer() ? "HI-SCORE  " : "Maior nota: ") + Nota::ComDuasCasas(nota);
         }
 
         // O dourado entra aqui tambem, e nao so na batalha.
@@ -1282,10 +1276,7 @@ void StageSelect::AtualizarCartaoGamer(const float deltaTime) {
     // As letras em neon, trocando de cor dez vezes por segundo (cada troca refaz a letra).
     static constexpr float kTrocas = 0.1f;
     if (std::fmod(t, kTrocas) < deltaTime || t < deltaTime * 1.5f) {
-        const auto vetor = [](const SDL_Color c) {
-            return Vector3(static_cast<float>(c.r) / 255.0f, static_cast<float>(c.g) / 255.0f, static_cast<float>(c.b) / 255.0f);
-        };
-        if (auto* dc = mNomeAtor ? mNomeAtor->GetComponent<DrawTextComponent>() : nullptr) dc->SetColor(vetor(Neon(t * 0.6f + 1.0f, 255)));
+        if (auto* dc = mNomeAtor ? mNomeAtor->GetComponent<DrawTextComponent>() : nullptr) dc->SetColor(ParaVector3(Neon(t * 0.6f + 1.0f, 255)));
         if (auto* dc = mEstadoAtor ? mEstadoAtor->GetComponent<DrawTextComponent>() : nullptr) {
             const float nota = mGame->GetMelhorNotaNoNivel(mSelectedSubject);
             if (nota <= 0.0f) dc->SetColor(std::fmod(t, 0.5f) < 0.25f ? Vector3(1.0f, 0.85f, 0.3f) : Vector3(1.0f, 0.3f, 0.9f));

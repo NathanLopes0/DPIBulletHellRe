@@ -7,8 +7,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iomanip>
-#include <sstream>
 
 #include <SDL_scancode.h>
 
@@ -38,11 +36,6 @@ EscolhaDoOrientador::EscolhaDoOrientador(Game* game)
 
 Painel::Jogador EscolhaDoOrientador::DoAluno(const int aluno) {
     return aluno == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
-}
-
-Vector3 EscolhaDoOrientador::ParaVector3(const SDL_Color& cor) {
-    return Vector3(static_cast<float>(cor.r) / 255.0f, static_cast<float>(cor.g) / 255.0f,
-                   static_cast<float>(cor.b) / 255.0f);
 }
 
 SDL_Color EscolhaDoOrientador::CorDoAluno(const int aluno) const {
@@ -196,11 +189,10 @@ void EscolhaDoOrientador::CriarCartao(const int indice) {
     Guardar(Texto(m ? m->nomeCompleto : std::string(), topo + Vector2(0.0f, kNomeDaMateriaEm), 16, largura,
                   Color::LightBlue, 2));
 
-    std::stringstream nota;
-    nota << "Nota " << std::fixed << std::setprecision(2) << c.nota;
-    if (EmDupla()) nota << "  (de J" << c.deQuem + 1 << ")";
+    std::string nota = "Nota " + Nota::ComDuasCasas(c.nota);
+    if (EmDupla()) nota += "  (de J" + std::to_string(c.deQuem + 1) + ")";
     const Vector3 corDaNota = Nota::ECheia(c.nota) ? Color::Gold : Color::LightGreen;
-    Guardar(Texto(nota.str(), topo + Vector2(0.0f, kNotaEm), 20, largura, corDaNota));
+    Guardar(Texto(nota, topo + Vector2(0.0f, kNotaEm), 20, largura, corDaNota));
 
     CriarCurriculo(indice, topo);
     CriarPrevia(indice, topo);

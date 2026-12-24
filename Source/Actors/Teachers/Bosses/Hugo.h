@@ -29,7 +29,6 @@ public:
 
     void OnUpdate(float deltaTime) override;
 
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override { return mAlvo; }
 
     // ---- O escudo (Objetivo.h) ----
 
@@ -82,7 +81,6 @@ private:
     bool mViuOAluno = false;
     /// Onde mirar o tiro que sai de 'de' a 'velocidade' (Tcc::Mira).
     [[nodiscard]] Vector2 MiraDe(const Vector2& de, float velocidade, float adiantamento) const;
-    std::optional<Vector2> mAlvo;
 
     /// Dispara 'gatilho' de 'onde', no rumo 'rumo' (graus). Devolve o que nasceu.
     std::vector<BossProjectile*> DispararDe(const char* gatilho, Vector2 onde, float rumo);
@@ -96,7 +94,6 @@ private:
     float mRumoDoDisparo = 90.0f;
     std::vector<BossProjectile*> mDisparados;
 
-    void CriarLinhas();
 
     std::string mFase;
     void TrocarDeFase(const std::string& nova);

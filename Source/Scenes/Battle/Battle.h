@@ -49,6 +49,7 @@ class GradeDoSemestre;
 class RelogioDaFase;
 class EfeitosDaBatalha;
 class AprendizadosEmCampo;
+class MedidaDoSemestre;
 class MelhoriasEmCampo;
 class DesenhoSobreOsAlunos;
 class MedidorDaDupla;
@@ -329,6 +330,14 @@ private:
     bool CadeadoAcertado(const PlayerProjectile& tiro, std::size_t metade) override;
 
     // ---- Funções Auxiliares de Lógica Interna ----
+    // Os passos do Load, na ordem dele.
+    /// Quem ouve a luta: o registro, o relatorio, a devolutiva e a contagem. Devolve a medida dos poderes, se a
+    /// simulacao a pediu no semestre.
+    MedidaDoSemestre* CriarOuvintes();
+    void EscolherOAjuste();
+    void EscolherASemente();
+    /// O que so existe no semestre (P1): os aprendizados, o agravante e as melhorias.
+    void LigarOSemestre(MedidaDoSemestre* medidaDoSemestre);
     void CriarHUD();
     void CriarJogadores();
     void CriarChefe();
