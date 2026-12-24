@@ -55,6 +55,25 @@ TEST_CASE("ajuste: o aperto das ultimas provas do semestre e o contrario dele") 
     CHECK(Apertada(3).nivel == 0);
 }
 
+TEST_CASE("ajuste: o aperto da dupla no semestre pesa no ganho e na perda, e so em dupla") {
+    const Degrau prova = Apertada(3);
+    // Sozinho, ou na prova sem ele, o degrau e o mesmo.
+    for (const Degrau& d : {ComADupla(prova, 1, 1), ComADupla(prova, 0, 2)}) {
+        CHECK(d.ganho == doctest::Approx(1.0f));
+        CHECK(d.perda == doctest::Approx(prova.perda));
+        CHECK(d.velocidade == doctest::Approx(prova.velocidade));
+    }
+    const Degrau dupla = ComADupla(prova, 1, 2);
+    CHECK(dupla.ganho == doctest::Approx(0.6f));
+    CHECK(dupla.velocidade == doctest::Approx(prova.velocidade));
+    // Ele soma com o aperto da prova. Sem aperto, um acerto tira 4 pontos, e nao 2,4.
+    CHECK(dupla.perda == doctest::Approx(prova.perda * 5.0f / 3.0f));
+    Nota::Conta conta(80.0f, 2);
+    conta.DefinirAlivio(ComADupla(Apertada(0), 1, 2).perda);
+    conta.Descer();
+    CHECK(conta.Valor() == doctest::Approx(76.0f));
+}
+
 TEST_CASE("ajuste: a conta da nota perde menos com o alivio") {
     Nota::Conta sem(80.0f);
     Nota::Conta com(80.0f);

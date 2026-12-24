@@ -152,6 +152,7 @@ namespace {
             e.agravante = LerQuantos(j, "agravante", kMaiorAgravante, aEtapa, r.problemas);
             e.fasesExtras = LerQuantos(j, "fasesExtras", kMaximoDeFasesExtras, aEtapa, r.problemas);
             e.aperto = LerQuantos(j, "aperto", Ajuste::kMaiorAperto, aEtapa, r.problemas);
+            e.apertoDaDupla = LerQuantos(j, "apertoDaDupla", Ajuste::kMaiorApertoDaDupla, aEtapa, r.problemas);
             r.etapas.push_back(std::move(e));
         }
     }
@@ -283,13 +284,14 @@ Regras LerRegras(const std::string& texto, const Materias::Lista& materias) {
     }
     LerGrupos(raiz["grupos"], materias, r);
     LerEtapas(raiz["etapas"], r);
-    if (raiz.contains("sequencia")) {
-        if (raiz["sequencia"].is_number_integer() && raiz["sequencia"].get<int>() >= 1) {
-            r.sequencia = raiz["sequencia"].get<int>();
-        } else {
-            r.problemas.emplace_back("a \"sequencia\" e um inteiro de 1 para cima");
-        }
-    }
+    const auto lerSequencia = [&raiz, &r](const std::string& nome, int& sequencia) {
+        if (!raiz.contains(nome)) return;
+        if (raiz[nome].is_number_integer() && raiz[nome].get<int>() >= 1) sequencia = raiz[nome].get<int>();
+        else r.problemas.push_back("a \"" + nome + "\" e um inteiro de 1 para cima");
+    };
+    lerSequencia("sequencia", r.sequencia);
+    r.sequenciaDaDupla = r.sequencia;
+    lerSequencia("sequenciaDaDupla", r.sequenciaDaDupla);
     // As horas e o que elas compram vem juntas: uma sem a outra nao serve para nada.
     if (raiz.contains("horas") != raiz.contains("melhorias")) {
         r.problemas.emplace_back("\"horas\" e \"melhorias\" andam juntas: falta uma das duas");
@@ -319,7 +321,7 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
     std::vector<Prova> provas;
     for (size_t k = 0; k < regras.etapas.size(); ++k) {
         const Etapa& e = regras.etapas[k];
-        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras, e.aperto});
+        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras, e.aperto, e.apertoDaDupla});
     }
     return provas;
 }

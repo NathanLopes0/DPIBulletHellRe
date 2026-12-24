@@ -457,7 +457,8 @@ testados):
   `semestre.json` diz qual é a sequência (`"sequencia"`), a marca guarda a dela
   (sem número, a primeira), e a primeira marca da mais nova toma o lugar da de
   antes, com qualquer nota. O ranking só mostra a mais nova que alguém já jogou.
-  As menções já ganhas ficam. Está na 4 desde as oito provas (D17): um semestre de seis
+  As menções já ganhas ficam. A dupla tem a dela (`"sequenciaDaDupla"`), que sobe também quando só a
+  dupla muda: está na 5, desde o aperto da dupla (7.12). A outra está na 4 desde as oito provas (D17): um semestre de seis
   não se compara com um de oito.
 - **O ranking de semestres**: o Botão 3 na tela do fim abre a `TelaDeRanking`
   em duas listas, *Sozinho* e *Em dupla* (`PedidoDeRanking::semestre`;
@@ -551,6 +552,8 @@ caderno de cada um e também entre os dois (S13, "Entre os dois alunos").
   guarda o zero do primeiro, que os prenderia para sempre.
 - **Os projéteis extras** (S7) olham os dois alunos: o que mira num deles alterna,
   e o que nasce no campo nasce longe dos dois.
+- **O aperto da dupla** (7.12): da quarta prova em diante, o que sobe a nota vale 60%, e um acerto sofrido
+  tira 4 pontos, e não 2,4 (`"apertoDaDupla"`, `Ajuste::ComADupla`).
 - **O que a dupla já tem** — o fio, o cadeado duplo, o intercâmbio, o toca aqui —
   vale dentro do semestre. Nas fases extras, o cadeado fecha em metade das lutas,
   como na terceira (`requisitos-coop-2.md`, 2.7).
@@ -905,8 +908,8 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 - **Na simulação**: `--melhorias "monitoria:2,atestado:1"` (ou `todas`) e `--horas N`
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
 - **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na aba ao lado
-  (`TelaDosCosmeticos`, Botão 3). São quinze, três por lugar (cabeça, mascote, dúvida, rastro
-  e fala), a 3, 5 e 8 h: o mais caro custa o nível 1 de uma melhoria, e uma run curta já paga
+  (`TelaDosCosmeticos`, Botão 3). São trinta, seis por lugar em duas prateleiras de três
+  (cabeça, mascote, dúvida, rastro e fala), a 3, 5 e 8 h: o mais caro custa o nível 1 de uma melhoria, e uma run curta já paga
   algum. Diferente das melhorias, valem em qualquer prova, porque não mudam colisão, nota nem
   sorteio: na luta, o `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo
   dos tiros do professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro
@@ -2923,8 +2926,8 @@ O `chmod 777` é o que o piloto menos aproveita: ele mira no professor, e não c
 
 Medida em 24/12/2026 (issue #29), com o piloto `esquiva` nos dois alunos, cada prova sozinha
 (`--etapa K`), nas sementes 1 a 16, na versão `ccc5629`. Os cadernos são os que os dois teriam naquela
-prova, com as cartas sorteadas da tela, o peso das conexões com o parceiro inclusive. **O jogo não
-mudou.** Três jeitos de escolher: ninguém pega carta; os dois pegam **ao acaso**; os dois **combinam** (a
+prova, com as cartas sorteadas da tela, o peso das conexões com o parceiro inclusive. As três primeiras
+tabelas são de antes do aperto da dupla, que veio dela (no fim da seção). Três jeitos de escolher: ninguém pega carta; os dois pegam **ao acaso**; os dois **combinam** (a
 carta que mais fecha conexão com o parceiro e, no empate, a que mais fecha no próprio caderno). Sozinho,
 quem combina é quem procura conexão no próprio caderno.
 
@@ -2976,7 +2979,7 @@ elas desligadas; só entram as provas em que já há alguma entre os dois:
   dois, a nota fica junto da dos outros pares.
 - **Defesa nos dois** passa sem levar tiro em 4 das 16.
 
-**Ajustes experimentados numa cópia à parte**, que não entraram no jogo. *Ganho*: tudo o que sobe a nota da
+**Ajustes experimentados numa cópia à parte**, antes de escolher um. *Ganho*: tudo o que sobe a nota da
 dupla, vezes 0,6. *Perda*: cada acerto sofrido, de 2,4 para 4 pontos. Sementes 1 a 8, a nota e quantas
 passam:
 
@@ -2995,4 +2998,24 @@ passam:
   poderes (4,5 na oitava) e não alcança quem combina (98,8).
 
 **O que a medida não diz**: os pilotos desviam bem e não se atrapalham. Uma dupla de verdade deve tirar
-menos. O ajuste só foi medido nas provas 6 e 8, em 8 sementes.
+menos.
+
+**O aperto da dupla.** O Nathan escolheu os dois juntos, da quarta prova em diante, no mesmo dia:
+`"apertoDaDupla"` no `semestre.json`, `Ajuste::ComADupla` e `Nota::Conta::DefinirGanho`. Tudo o que sobe a
+nota da dupla vale 60%, e cada acerto sofrido tira 4 pontos, e não 2,4, antes do aperto da prova. As provas
+que faltavam, com ele no jogo, nas sementes 1 a 8 (a 6 e a 8 são as da tabela de cima; a oitava ao acaso foi
+refeita no jogo e deu o mesmo):
+
+| Quem | Prova 4 | Prova 5 | Prova 7 |
+|---|---|---|---|
+| dupla, sem poderes | 92,1 → 75,6 | 93,1 → 76,0 | 84,0 → 61,8 (2 reprovam) |
+| dupla, ao acaso | 98,1 → 92,4 | 97,8 → 93,1 | 97,1 → 92,2 |
+| dupla, combinando | 98,6 → 94,3 | 98,8 → 94,6 | 99,1 → 94,7 |
+| sozinho, ao acaso | 92,1 | 91,4 | 87,0 |
+
+- **Ao acaso, a dupla fica de 0 a 5 pontos de quem joga sozinho** nas cinco provas.
+- **Sem carta nenhuma, ela fica abaixo de sozinho na quarta e na quinta** (87,4 e 88,5), e ainda passa.
+- **A linha de base**: das cinco em dupla, as das provas 2 e 3 seguem idênticas, e as outras três foram
+  regravadas. O `segue`, que não desvia, passa a zerar a `d1_e6` (82,3) e a `d7_e8` (65,8), como sozinho; a
+  `d3_e4` vai de 92,1 a 74,1.
+- **O recorde em dupla recomeça** (`"sequenciaDaDupla"`, a 5); o de quem joga sozinho segue na 4.

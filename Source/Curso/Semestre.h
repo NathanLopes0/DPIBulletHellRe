@@ -63,13 +63,14 @@ namespace Semestre {
 
     /// Uma etapa do semestre: de que grupo sai a materia, em que nivel ela e jogada, com que
     /// agravante (0: a prova de sempre), com quantas fases a mais do professor (0: as de sempre) e com que
-    /// aperto (0: nenhum; Ajuste::Apertada).
+    /// aperto (0: nenhum; Ajuste::Apertada), e se em dupla ela aperta mais (0: nao; Ajuste::ComADupla).
     struct Etapa {
         std::string grupo;
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
         int agravante = 0;
         int fasesExtras = 0;
         int aperto = 0;
+        int apertoDaDupla = 0;
     };
 
     /// Assets/semestre.json lido.
@@ -79,6 +80,8 @@ namespace Semestre {
         /// Qual sequencia de provas e esta, de 1 para cima. Sobe quando a dificuldade das provas muda:
         /// o recorde de uma sequencia nao se compara com o de outra (RecordeDoSemestre::Melhor).
         int sequencia = 1;
+        /// A mesma, de quem joga em dupla: sobe tambem quando so a dupla muda. Sem ela no arquivo, a de cima.
+        int sequenciaDaDupla = 1;
         /// O que o semestre rende e o que se compra com isso. Vazia num arquivo sem "horas" e "melhorias".
         HorasDoSemestre::Tabela horas;
         /// Frases prontas dizendo o que esta errado. Com alguma, nao ha semestre (Plano e vazio).
@@ -100,6 +103,7 @@ namespace Semestre {
         int agravante = 0;
         int fasesExtras = 0;
         int aperto = 0;
+        int apertoDaDupla = 0;
     };
 
     /// As provas do semestre da semente 'semente', uma por etapa: a materia sorteada do grupo da

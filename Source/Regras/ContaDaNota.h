@@ -31,7 +31,8 @@ namespace Nota {
         [[nodiscard]] float PorJogador(float bruto) const;
 
         /// Soma um ganho bruto, inteiro: o que e de um jogador passa antes por PorJogador. O teto cai
-        /// com os acertos sofridos (Nota::Somar). O que passa da nota cheia vai para a extra.
+        /// com os acertos sofridos (Nota::Somar). O que passa da nota cheia vai para a extra. Vale vezes o
+        /// fator de DefinirGanho.
         void Subir(float bruto);
 
         /// Cobra um acerto sofrido: a perda dividida e aliviada (Nota::PerdaPorJogador), vezes
@@ -71,11 +72,15 @@ namespace Nota {
         /// O ajuste automatico de dificuldade e o aperto do semestre (Ajuste.h): cada acerto sofrido tira
         /// 'fatorDaPerda' do que tiraria. 1 e a prova de sempre.
         void DefinirAlivio(const float fatorDaPerda) { mFatorDaPerda = fatorDaPerda; }
+        /// O aperto da dupla no semestre (Ajuste::ComADupla): tudo o que sobe a nota vale 'fatorDoGanho' do
+        /// que valeria. 1 e a prova de sempre.
+        void DefinirGanho(const float fatorDoGanho) { mFatorDoGanho = fatorDoGanho; }
 
     private:
         float mNota;
         float mExtra = 0.0f;
         float mFatorDaPerda = 1.0f;
+        float mFatorDoGanho = 1.0f;
         std::size_t mJogadores;
         int mAcertosSofridos = 0;
         int mAcertosNaFase = 0;

@@ -202,8 +202,12 @@ void Battle::EscolherOAjuste() {
     if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
     mAjuste = Ajuste::Do(degrau);
     const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
-    if (andamento && andamento->Atual() && degrau == 0) mAjuste = Ajuste::Apertada(andamento->Atual()->aperto);
+    if (andamento && andamento->Atual() && degrau == 0) {
+        mAjuste = Ajuste::ComADupla(Ajuste::Apertada(andamento->Atual()->aperto), andamento->Atual()->apertoDaDupla,
+                                    mGame->QuantosJogadores());
+    }
     mConta.DefinirAlivio(mAjuste.perda);
+    mConta.DefinirGanho(mAjuste.ganho);
     if (mAjuste.nivel > 0) {
         SDL_Log("BATALHA: ajuste de dificuldade no degrau %d (velocidade x%.2f, perda x%.2f)", mAjuste.nivel,
                 static_cast<double>(mAjuste.velocidade), static_cast<double>(mAjuste.perda));

@@ -17,6 +17,7 @@
 #include <string>
 
 #include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Interface/QuadroDosCosmeticos.h"
 #include "../Source/Attacks/FasesDeAtaque.h"
 #include "../Source/Attacks/FasesExtras.h"
 #include "../Source/Attacks/PathShapes.h"
@@ -213,6 +214,7 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     CHECK_MESSAGE(r.problemas.empty(), "problemas em semestre.json:" << Juntar(r.problemas));
     REQUIRE(r.etapas.size() == 8);
+    CHECK(r.sequenciaDaDupla > r.sequencia);   // a dupla mudou sozinha (7.12)
     CHECK(r.sequencia >= 4);   // as de antes tinham seis provas: o recorde delas nao se compara com o desta
     for (std::uint32_t semente = 0; semente < 100; ++semente) {
         CAPTURE(semente);
@@ -233,6 +235,7 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CHECK(plano[k].agravante == kAgravantes[k]);
             CHECK(plano[k].fasesExtras == kFasesExtras[k]);
             CHECK(plano[k].aperto == kApertos[k]);
+            CHECK(plano[k].apertoDaDupla == (k >= 3 ? 1 : 0));   // a dupla, da quarta em diante (7.12)
             // Toda prova com agravante cai numa materia que tem o dela.
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);
@@ -3793,8 +3796,10 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
     CHECK_MESSAGE(catalogo.problemas.empty(), "problemas em cosmeticos.json:" << Juntar(catalogo.problemas));
     for (const Lugar lugar : Cosmeticos::kLugares) {
         CAPTURE(Cosmeticos::Chave(lugar));
-        // A loja tem tres linhas.
-        CHECK(catalogo.Do(lugar).size() == 3);
+        // Prateleiras cheias: sem buraco na grade da loja.
+        const auto dele = catalogo.Do(lugar);
+        CHECK(dele.size() == static_cast<std::size_t>(QuadroDosCosmeticos::Prateleiras(catalogo) *
+                                                      QuadroDosCosmeticos::kLinhasPorPrateleira));
     }
     for (const auto& item : catalogo.itens) {
         CAPTURE(item.chave);

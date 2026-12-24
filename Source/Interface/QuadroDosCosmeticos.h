@@ -32,6 +32,15 @@ namespace QuadroDosCosmeticos {
     };
     /// Anda 'lado' colunas e 'altura' linhas, dando a volta. Numa coluna mais curta, para na ultima linha dela.
     Cursor Mover(const Cosmeticos::Catalogo& catalogo, Cursor c, int lado, int altura);
+
+    /// Quantas linhas a loja mostra de cada vez: uma prateleira. Passar da ultima linha troca a prateleira
+    /// das cinco colunas.
+    inline constexpr int kLinhasPorPrateleira = 3;
+    [[nodiscard]] constexpr int PrateleiraDe(const int linha) { return linha / kLinhasPorPrateleira; }
+    /// Quantas prateleiras a coluna mais comprida enche; no minimo uma.
+    int Prateleiras(const Cosmeticos::Catalogo& catalogo);
+    /// O que vai embaixo da grade: qual e, de quantas, e para onde ha mais. Vazio com uma so.
+    std::string AvisoDaPrateleira(int prateleira, int quantas);
     /// O item do cursor; nulo numa coluna vazia.
     const Cosmeticos::Item* NoCursor(const Cosmeticos::Catalogo& catalogo, Cursor c);
 }

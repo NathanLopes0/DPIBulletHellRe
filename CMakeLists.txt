@@ -201,6 +201,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Entrada/Manches.cpp
         Source/Entrada/Manches.h
         Source/Entrada/Borda.h
+        Source/Entrada/EixoDoManche.h
         Source/Aluno/Sessao.cpp
         Source/Aluno/Sessao.h
         Source/Aluno/Ranking.cpp
@@ -1079,6 +1080,7 @@ add_executable(dpi_tests
         tests/test_devolutiva.cpp
         tests/test_manual.cpp
         tests/test_borda.cpp
+        tests/test_eixo_do_manche.cpp
         tests/test_barra_da_nota.cpp
         tests/test_hud.cpp
         tests/test_fundo_do_campo.cpp

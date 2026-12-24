@@ -47,6 +47,18 @@ Cursor Mover(const Cosmeticos::Catalogo& catalogo, Cursor c, const int lado, con
     return c;
 }
 
+int Prateleiras(const Cosmeticos::Catalogo& catalogo) {
+    std::size_t maior = 1;
+    for (const Cosmeticos::Lugar l : Cosmeticos::kLugares) maior = std::max(maior, catalogo.Do(l).size());
+    return PrateleiraDe(static_cast<int>(maior) - 1) + 1;
+}
+
+std::string AvisoDaPrateleira(const int prateleira, const int quantas) {
+    if (quantas <= 1) return "";
+    return "Prateleira " + std::to_string(prateleira + 1) + " de " + std::to_string(quantas) +
+           (prateleira + 1 < quantas ? ": desça para ver mais" : ": suba para voltar");
+}
+
 const Cosmeticos::Item* NoCursor(const Cosmeticos::Catalogo& catalogo, const Cursor c) {
     if (c.coluna < 0 || c.coluna >= static_cast<int>(Cosmeticos::kLugares.size())) return nullptr;
     const auto dela = catalogo.Do(Cosmeticos::kLugares[static_cast<std::size_t>(c.coluna)]);

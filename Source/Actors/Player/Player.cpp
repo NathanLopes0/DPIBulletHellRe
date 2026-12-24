@@ -127,12 +127,11 @@ void Player::LerManche(const Uint8* keyState) {
     mFocado = Painel::FocoApertado(keyState, eu);
     const float velocidade = VelocidadeDeAndar();
 
-    float vx = 0.0f;
-    float vy = 0.0f;
-    if (Painel::Apertado(keyState, eu, Painel::Direcao::Cima)) vy -= velocidade;
-    else if (Painel::Apertado(keyState, eu, Painel::Direcao::Baixo)) vy += velocidade;
-    if (Painel::Apertado(keyState, eu, Painel::Direcao::Esquerda)) vx -= velocidade;
-    else if (Painel::Apertado(keyState, eu, Painel::Direcao::Direita)) vx += velocidade;
+    const auto apertado = [&](const Painel::Direcao d) { return Painel::Apertado(keyState, eu, d); };
+    const int x = mEixoX.Ler(apertado(Painel::Direcao::Esquerda), apertado(Painel::Direcao::Direita));
+    const int y = mEixoY.Ler(apertado(Painel::Direcao::Cima), apertado(Painel::Direcao::Baixo));
+    const float vx = velocidade * static_cast<float>(x);
+    const float vy = velocidade * static_cast<float>(y);
 
     mAndando = vx != 0.0f || vy != 0.0f;
     if (mChao) {

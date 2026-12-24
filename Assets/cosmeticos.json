@@ -3,7 +3,8 @@
   // aparencia: nenhum muda colisao, nota ou sorteio. O formato esta em arquivos-de-dados.md, e a arte de
   // cada chave, em Player/Cosmeticos (Ferramentas/gerar_cosmeticos.py).
   //
-  // Tres por lugar, do mais barato ao mais caro. O aluno usa um de cada lugar ao mesmo tempo.
+  // A loja mostra tres por lugar em cada prateleira, na ordem daqui: em cada tres, do mais barato ao mais
+  // caro. O aluno usa um de cada lugar ao mesmo tempo.
   "cosmeticos": [
     // "pe": a altura, no desenho do aluno (64 px), em que o pe da arte encosta.
     { "chave": "cone", "lugar": "cabeca", "preco": 3, "pe": 12,
@@ -15,6 +16,15 @@
     { "chave": "tela-azul", "lugar": "cabeca", "preco": 8, "pe": 34,
       "nome": "Tela Azul",
       "piada": "Seu aluno encontrou um problema e precisa ser reiniciado." },
+    { "chave": "cafe", "lugar": "cabeca", "preco": 3, "pe": 12,
+      "nome": "Café na Cabeça",
+      "piada": "Dizem que assim o efeito é mais rápido. Dizem os que não dormem há três dias." },
+    { "chave": "abacaxi", "lugar": "cabeca", "preco": 5, "pe": 14,
+      "nome": "Abacaxi Herdado",
+      "piada": "O grupo do semestre passado deixou para você descascar." },
+    { "chave": "antena", "lugar": "cabeca", "preco": 8, "pe": 12,
+      "nome": "Antena do Wi-Fi",
+      "piada": "Se você ficar em um pé só, perto da janela, pega um tracinho." },
 
     { "chave": "capivara", "lugar": "mascote", "preco": 3,
       "nome": "Capivara Veterana",
@@ -25,6 +35,15 @@
     { "chave": "fantasma", "lugar": "mascote", "preco": 8,
       "nome": "Colega do Trabalho em Grupo",
       "piada": "Sumiu na segunda semana, mas o nome dele está na capa." },
+    { "chave": "pombo", "lugar": "mascote", "preco": 3,
+      "nome": "Pombo do Bandejão",
+      "piada": "Almoça lá todo dia e nunca pagou. É o verdadeiro dono do campus." },
+    { "chave": "bug", "lugar": "mascote", "preco": 5,
+      "nome": "Bug de Estimação",
+      "piada": "Não é um defeito: é um bichinho. Se tentar matar, voltam dois." },
+    { "chave": "dinossauro", "lugar": "mascote", "preco": 8,
+      "nome": "Dino do COBOL",
+      "piada": "Extinto há milhões de anos, e o banco ainda liga para ele de madrugada." },
 
     { "chave": "coxinha", "lugar": "duvida", "preco": 3,
       "nome": "Coxinha da Cantina",
@@ -35,6 +54,15 @@
     { "chave": "chinelo", "lugar": "duvida", "preco": 8,
       "nome": "Chinelo Voador",
       "piada": "Alcance ilimitado e pontaria de mãe." },
+    { "chave": "caneta", "lugar": "duvida", "preco": 3,
+      "nome": "Caneta Emprestada",
+      "piada": "Foi emprestada só por um minutinho, em 2019." },
+    { "chave": "aviao", "lugar": "duvida", "preco": 5,
+      "nome": "Cola Aérea",
+      "piada": "Era a resposta da questão 3. Agora é a resposta de quem pegar." },
+    { "chave": "boleto", "lugar": "duvida", "preco": 8,
+      "nome": "Boleto",
+      "piada": "Atravessa o campus, o tempo e o fim de semana. Sempre acha você." },
 
     // "passo": quantos pixels ele anda entre um pedaco e outro. "aCada": de quantos em quantos segundos
     // sai um, mesmo parado. "vida": quanto o pedaco dura (s). "sobe": quanto ele sobe por segundo (px).
@@ -50,6 +78,18 @@
       "passo": 9, "vida": 0.9, "quadros": 7,
       "nome": "Aluno Gamer",
       "piada": "Luzes RGB no tênis: aumentam o seu desempenho em 0%." },
+    { "chave": "formigas", "lugar": "rastro", "preco": 3,
+      "passo": 34, "vida": 1.6, "quadros": 4,
+      "nome": "Fila do Bandejão",
+      "piada": "Começa em você e termina quando a comida acabar." },
+    { "chave": "lembretes", "lugar": "rastro", "preco": 5,
+      "passo": 24, "vida": 1.3, "quadros": 4,
+      "nome": "Lembretes",
+      "piada": "Um para cada coisa importante que você já esqueceu. Este também." },
+    { "chave": "fogo", "lugar": "rastro", "preco": 8,
+      "passo": 13, "vida": 0.7, "sobe": 16, "quadros": 3,
+      "nome": "Prazo Queimando",
+      "piada": "A entrega é hoje. O trabalho também começa hoje." },
 
     // "quando": "acerto" fala quando o professor acerta o aluno; "tempo", de tempos em tempos.
     { "chave": "desculpas", "lugar": "fala", "preco": 3, "quando": "acerto",
@@ -91,6 +131,45 @@
         "Reprovar é um estado de espírito!",
         "Vencedores não leem o warning!",
         "Saia da zona de conforto: use Assembly!"
+      ] },
+    { "chave": "reuniao", "lugar": "fala", "preco": 3, "quando": "tempo",
+      "nome": "Reunião On-line",
+      "piada": "Podia ter sido um e-mail. Aquele das 3h58, inclusive.",
+      "frases": [
+        "Você está no mudo!",
+        "Estão vendo a minha tela?",
+        "Minha internet está ruim!",
+        "Travou? Travei?",
+        "Vou desligar a câmera!",
+        "Pode falar, desculpa!",
+        "Quem está com eco?",
+        "Vou ter que sair às dez!"
+      ] },
+    { "chave": "veterano", "lugar": "fala", "preco": 5, "quando": "tempo",
+      "nome": "Veterano Eterno",
+      "piada": "Está no último período desde o penúltimo século.",
+      "frases": [
+        "No meu tempo era pior!",
+        "Essa prova eu já fiz seis vezes!",
+        "Calma, depois piora!",
+        "Eu tenho a prova de 1998!",
+        "Esse prédio era tudo mato!",
+        "Ano que vem eu formo!",
+        "Já ouviu falar em disquete?",
+        "Estudar? Na véspera!"
+      ] },
+    { "chave": "vilao", "lugar": "fala", "preco": 8, "quando": "acerto",
+      "nome": "Vilão de Novela",
+      "piada": "Cada acerto que você leva é o começo de uma vingança em 180 capítulos.",
+      "frases": [
+        "Isso não vai ficar assim!",
+        "Você me paga, em décimos!",
+        "Eu voltarei na substitutiva!",
+        "Guarde bem este nome!",
+        "Era tudo parte do plano!",
+        "Esse ponto era meu!",
+        "Ninguém me tira do sério... ai!",
+        "Vou recorrer desta nota!"
       ] }
   ]
 }

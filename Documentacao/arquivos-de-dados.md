@@ -916,8 +916,9 @@ seguidas, para quem já passou no TCC. São tantas provas quantas forem as
 | | |
 |---|---|
 | `grupos` | cada grupo, uma lista de códigos de `materias.json`, **da matéria mais fácil para a mais difícil**. Só entra matéria que se joga sem mais nada: com `chefe`, sem `orientacao` (o TCC) e fora do `tutorial` |
-| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3), as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2) e o `aperto` (de 0, o padrão, a 3) |
+| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3), as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2) o `aperto` (de 0, o padrão, a 3) e o `apertoDaDupla` (0, o padrão, ou 1) |
 | `sequencia` | qual sequência de provas é esta, de 1 (o padrão) para cima. **Suba quando a dificuldade das provas mudar**: o recorde de semestre guarda a dele, e só se compara com o da mesma |
+| `sequenciaDaDupla` | a de quem joga em dupla: suba também quando só a dupla mudar. Sem ela, vale a `sequencia` |
 
 Cada semestre sorteia uma matéria do grupo de cada etapa, **sem repetir nenhuma**
 (`Semestre::Plano`). Etapas seguidas do mesmo grupo jogam as sorteadas na ordem
@@ -937,6 +938,9 @@ arquivo, ou tem menos fases do que a etapa pede, joga com as que há.
 O `aperto` é para as últimas etapas, em que o aluno já tem o caderno cheio: cada grau
 põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota
 (`Ajuste::Apertada`). Os projéteis do agravante têm a rapidez deles, e não mudam.
+
+O `apertoDaDupla` só vale com dois alunos: tudo o que sobe a nota vale 60%, e cada acerto sofrido tira 4
+pontos, e não 2,4, antes do `aperto` (`Ajuste::ComADupla`; as medidas em `requisitos-semestre.md`, 7.12).
 
 **As horas complementares** (`requisitos-semestre.md`, S14). `"horas"` diz quanto cada
 semestre rende, e `"melhorias"`, o que se compra com isso. Os dois blocos andam juntos:
@@ -967,7 +971,7 @@ preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`
 | Campo | |
 |---|---|
 | `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou |
-| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada, e a loja tem três por lugar |
+| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada, e a loja mostra três por lugar em cada prateleira, na ordem do arquivo |
 | `preco` | em horas complementares, de 1 para cima |
 | `nome`, `piada` | o que a loja diz dele |
 | `pe` | da `cabeca`: a altura, no desenho do aluno (64 px), em que o pé da arte encosta |

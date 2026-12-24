@@ -32,16 +32,17 @@ namespace {
     using QuadroDosCosmeticos::Estado;
 
     // De cima para baixo (px da tela, que e a mesma sozinho e em dupla).
-    constexpr float kSaldoEm = 132.0f;
-    constexpr float kProvadorEm = 262.0f;
+    constexpr float kSaldoEm = 106.0f;
+    constexpr float kProvadorEm = 238.0f;
     constexpr int kAlturaDoProvador = 212;
-    constexpr float kNomesEm = 385.0f;
-    constexpr float kPrimeiraLinhaEm = 440.0f;
-    constexpr float kEntreLinhas = 72.0f;
-    constexpr int kAlturaDaCelula = 64;
+    constexpr float kNomesEm = 361.0f;
+    constexpr float kPrimeiraLinhaEm = 412.0f;
+    constexpr float kEntreLinhas = 69.0f;
+    constexpr int kAlturaDaCelula = 61;
     constexpr int kFolgaDaCelula = 8;
-    constexpr float kNomeEm = 640.0f;
-    constexpr float kPiadaEm = 672.0f;
+    constexpr float kPrateleiraEm = 602.0f;
+    constexpr float kNomeEm = 643.0f;
+    constexpr float kPiadaEm = 675.0f;
     constexpr float kRecadoEm = 712.0f;
 
     constexpr float kLadoDoIcone = 48.0f;
@@ -89,6 +90,8 @@ ListaDeCosmeticos::ListaDeCosmeticos(Scene& cena, Font* fonte, const std::size_t
     mSaldo->SetColor(mLugar.metade ? CorDoTextoDoAluno(mQuem) : Color::Gold);
     CriarOProvador();
     CriarAGrade();
+    mPrateleira = texto(kPrateleiraEm, 17, 24);
+    mPrateleira->SetColor(Color::LightBlue);
     mNome = texto(kNomeEm, 26, 32);
     mPiada = texto(kPiadaEm, mLugar.metade ? 17 : 20, 44);
     mPiada->SetColor(kDaFrase);
@@ -145,11 +148,11 @@ void ListaDeCosmeticos::CriarAGrade() {
         CriarTexto(mCena, mFonte, Cosmeticos::Nome(Cosmeticos::kLugares[coluna]), Vector2(x, kNomesEm),
                    mLugar.metade ? 17 : 20, static_cast<int>(passo), 26, kOrdemDoTexto)->SetColor(Color::LightBlue);
         const auto itens = catalogo.Do(Cosmeticos::kLugares[coluna]);
-        for (std::size_t linha = 0; linha < itens.size(); ++linha) {
-            const float y = kPrimeiraLinhaEm + kEntreLinhas * static_cast<float>(linha);
+        for (int linha = 0; linha < static_cast<int>(itens.size()); ++linha) {
+            const float y = kPrimeiraLinhaEm + kEntreLinhas * static_cast<float>(linha % QuadroDosCosmeticos::kLinhasPorPrateleira);
             Celula c;
-            c.item = itens[linha];
-            c.onde = {static_cast<int>(coluna), static_cast<int>(linha)};
+            c.item = itens[static_cast<std::size_t>(linha)];
+            c.onde = {static_cast<int>(coluna), linha};
             auto caixa = std::make_unique<Actor>(&mCena);
             caixa->SetPosition(Vector2(x, y));
             c.caixa = caixa->AddComponent<DrawCartaoComponent>(static_cast<int>(passo) - kFolgaDaCelula, kAlturaDaCelula, kParada,
@@ -172,6 +175,19 @@ void ListaDeCosmeticos::CriarAGrade() {
     }
 }
 
+void ListaDeCosmeticos::MostrarAPrateleira() {
+    const int prateleira = QuadroDosCosmeticos::PrateleiraDe(mCursor.linha);
+    for (const Celula& c : mCelulas) {
+        const bool aVista = QuadroDosCosmeticos::PrateleiraDe(c.onde.linha) == prateleira;
+        c.caixa->SetIsVisible(aVista);
+        c.icone->SetIsVisible(aVista);
+        c.texto->SetIsVisible(aVista);
+    }
+    const std::string aviso =
+        QuadroDosCosmeticos::AvisoDaPrateleira(prateleira, QuadroDosCosmeticos::Prateleiras(Cosmeticos::Carregados()));
+    mPrateleira->SetText(aviso.empty() ? " " : aviso);
+}
+
 void ListaDeCosmeticos::Provar() {
     std::vector<const Cosmeticos::Item*> veste = Cosmeticos::Usando(Cosmeticos::Carregados(), mGame->ArmarioDe(mQuem));
     if (const Cosmeticos::Item* provando = NoCursor()) {
@@ -187,6 +203,7 @@ void ListaDeCosmeticos::Provar() {
 }
 
 void ListaDeCosmeticos::Escrever() {
+    MostrarAPrateleira();
     const int horas = mGame->HorasDe(mQuem).horas;
     const std::string saldo = QuadroDasMelhorias::Saldo(horas);
     mSaldo->SetText(mLugar.metade ? "J" + std::to_string(mQuem + 1) + ": " + saldo : saldo);
