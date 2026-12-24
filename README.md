@@ -420,7 +420,7 @@ ficha de cada aluno e só valem ali:
 | **Atestado** | o primeiro acerto sofrido em cada prova não tira nota | os 2 primeiros | os 3 primeiros |
 | **Veterano** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
 
-**Os cosméticos** são a outra aba dessa tela (Botão 3): só aparência, e valem em todas
+**Os cosméticos** ficam na vitrine, que o botão embaixo das melhorias abre: só aparência, e valem em todas
 as provas do jogo. O aluno usa um de cada tipo ao mesmo tempo, e o provador mostra como fica
 antes de comprar:
 

@@ -3,8 +3,8 @@
   // aparencia: nenhum muda colisao, nota ou sorteio. O formato esta em arquivos-de-dados.md, e a arte de
   // cada chave, em Player/Cosmeticos (Ferramentas/gerar_cosmeticos.py).
   //
-  // A loja mostra tres por lugar em cada prateleira, na ordem daqui: em cada tres, do mais barato ao mais
-  // caro. O aluno usa um de cada lugar ao mesmo tempo.
+  // A loja os mostra na ordem daqui, com uma coluna por lugar do mesmo tamanho: em cada tres, do mais barato
+  // ao mais caro. O aluno usa um de cada lugar ao mesmo tempo.
   // "antes": a chave que ele substituiu. Quem tinha comprado o antigo fica com este.
   "cosmeticos": [
     // "pe": a altura, no desenho do aluno (64 px), em que o pe da arte encosta.

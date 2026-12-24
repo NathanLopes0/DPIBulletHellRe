@@ -3815,10 +3815,8 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
     CHECK_MESSAGE(catalogo.problemas.empty(), "problemas em cosmeticos.json:" << Juntar(catalogo.problemas));
     for (const Lugar lugar : Cosmeticos::kLugares) {
         CAPTURE(Cosmeticos::Chave(lugar));
-        // Prateleiras cheias: sem buraco na grade da loja.
-        const auto dele = catalogo.Do(lugar);
-        CHECK(dele.size() == static_cast<std::size_t>(QuadroDosCosmeticos::Prateleiras(catalogo) *
-                                                      QuadroDosCosmeticos::kLinhasPorPrateleira));
+        // Colunas do mesmo tamanho: sem buraco na grade da loja.
+        CHECK(static_cast<int>(catalogo.Do(lugar).size()) == QuadroDosCosmeticos::Linhas(catalogo));
     }
     for (const auto& item : catalogo.itens) {
         CAPTURE(item.chave);

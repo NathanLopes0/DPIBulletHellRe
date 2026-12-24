@@ -907,9 +907,10 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   moedas que voam até ela. O fim do semestre diz quanto ele rendeu e leva para lá no Botão 1.
 - **Na simulação**: `--melhorias "monitoria:2,atestado:1"` (ou `todas`) e `--horas N`
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
-- **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na aba ao lado
-  (`TelaDosCosmeticos`, Botão 3). São trinta, seis por lugar em duas prateleiras de três
-  (cabeça, mascote, dúvida, rastro e fala), a 3, 5 e 8 h: o mais caro custa o nível 1 de uma melhoria, e uma run curta já paga
+- **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na vitrine
+  (`TelaDosCosmeticos`), que se abre no botão embaixo da lista das melhorias e tem um igual para
+  voltar. São trinta, seis por lugar, numa grade que rola com o cursor e deixa um pedaço da linha
+  vizinha à mostra (cabeça, mascote, dúvida, rastro e fala), a 3, 5 e 8 h: o mais caro custa o nível 1 de uma melhoria, e uma run curta já paga
   algum. Diferente das melhorias, valem em qualquer prova, porque não mudam colisão, nota nem
   sorteio: na luta, o `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo
   dos tiros do professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro

@@ -7,7 +7,6 @@
 
 #include <SDL_scancode.h>
 
-#include "AbasDasHoras.h"
 #include "FundoDeCena.h"
 #include "TextoDeCena.h"
 #include "../Actors/Actor.h"
@@ -41,7 +40,7 @@ void TelaDosCosmeticos::Load() {
     const auto altura = static_cast<float>(mGame->GetWindowHeight());
     const float meio = largura / 2.0f;
 
-    CriarAbasDasHoras(*this, mFonte.get(), true, "", kOrdemDoTexto);
+    CriarTexto(*this, mFonte.get(), "VITRINE DE COSMÉTICOS", Vector2(meio, 48.0f), 42, static_cast<int>(largura), 52, kOrdemDoTexto);
 
     if (mGame->QuantosJogadores() < 2) {
         mListas.push_back(std::make_unique<ListaDeCosmeticos>(*this, mFonte.get(), 0,
@@ -59,8 +58,7 @@ void TelaDosCosmeticos::Load() {
 
     CriarTexto(*this, mFonte.get(),
                Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                               {Painel::Jogador::Um, Painel::Botao::Um, "comprar ou usar"},
-                               {Painel::Jogador::Um, Painel::Botao::Tres, "melhorias"},
+                               {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
                                {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
                               mGame->JeitoDoRodape()),
                Vector2(meio, altura * 0.945f), 22, static_cast<int>(largura * 0.96f), 30, kOrdemDoTexto);
@@ -71,17 +69,13 @@ void TelaDosCosmeticos::OnUpdate(const float deltaTime) {
 }
 
 void TelaDosCosmeticos::OnProcessInput(const Uint8* keyState) {
-    // Em dupla qualquer um dos dois volta ou troca de aba, como na tela das melhorias.
+    // Em dupla qualquer um dos dois volta, como na tela das melhorias.
     const auto apertou = [&](const Painel::Botao b) {
         return Painel::Apertado(keyState, Painel::Jogador::Um, b) ||
                (mListas.size() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, b));
     };
     if (mBordaVoltar.Bateu(keyState[SDL_SCANCODE_ESCAPE] || apertou(Painel::Botao::Dois))) {
         mGame->VoltarAoModoSemestre();
-        return;
-    }
-    if (mBordaAba.Bateu(apertou(Painel::Botao::Tres))) {
-        mGame->RequestSceneChange(SceneType::Melhorias);
         return;
     }
 #ifndef DPI_GABINETE

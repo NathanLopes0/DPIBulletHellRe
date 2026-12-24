@@ -39,7 +39,9 @@ namespace QuadroDasMelhorias {
     /// O recado de quem acabou de comprar: "Monitoria no nível 2!".
     std::string Comprou(HorasDoSemestre::Melhoria m, int nivel);
 
-    /// A linha 'passo' casas depois de 'atual', dando a volta.
+    /// Depois da ultima melhoria, o cursor para no botao da vitrine dos cosmeticos.
+    inline constexpr int kNaVitrine = static_cast<int>(HorasDoSemestre::kTodas.size());
+    /// A linha 'passo' casas depois de 'atual', com o botao da vitrine no fim, dando a volta.
     int Mover(int atual, int passo);
 
     /// "20 h para gastar".

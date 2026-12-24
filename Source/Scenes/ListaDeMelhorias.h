@@ -10,6 +10,7 @@
 
 #include <SDL_stdinc.h>
 
+#include "BotaoDasHoras.h"
 #include "../Aluno/HorasDoSemestre.h"
 #include "../Entrada/Borda.h"
 #include "../Interface/QuadroDasMelhorias.h"
@@ -26,7 +27,7 @@ class Scene;
 
 /// O lado de um aluno na tela das melhorias (TelaDasMelhorias): o saldo dele no alto e uma linha por
 /// melhoria - o icone, o nome, o que o proximo nivel faz, os niveis que ele tem e o preco. O manche anda pela
-/// lista, e o Botao 1 compra: as moedas saem do saldo e o nivel acende (DesenhoDaFesta.h), sem segurar o
+/// lista e, no fim dela, pelo botao da vitrine dos cosmeticos. O Botao 1 compra: as moedas saem do saldo e o nivel acende (DesenhoDaFesta.h), sem segurar o
 /// botao. Sozinho, ela ocupa o meio da tela; em dupla, cada um tem metade, com o proprio controle.
 class ListaDeMelhorias {
 public:
@@ -59,8 +60,9 @@ private:
     /// O que a carteira do aluno diz agora: o saldo, os precos, os niveis e o recado.
     void Escrever();
     void Comprar();
+    [[nodiscard]] bool NaVitrine() const { return mCursor == QuadroDasMelhorias::kNaVitrine; }
     /// O foco de cada linha, a festa e o pisca de quem nao tem horas, como estao agora.
-    void Mostrar();
+    void Mostrar(float deltaTime);
 
     Scene& mCena;
     Game* mGame;
@@ -71,6 +73,7 @@ private:
     std::vector<NaTela> mLinhas;
     DrawTextComponent* mSaldo = nullptr;
     DrawTextComponent* mRecado = nullptr;
+    BotaoDasHoras mVitrine;
     int mCursor = 0;
     float mTempo = 0.0f;
 

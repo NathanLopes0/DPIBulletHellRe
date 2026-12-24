@@ -417,8 +417,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/MesaDeCartas.h
         Source/Aluno/CosmeticosArquivo.cpp
         Source/Aluno/CosmeticosArquivo.h
-        Source/Scenes/AbasDasHoras.cpp
-        Source/Scenes/AbasDasHoras.h
+        Source/Scenes/BotaoDasHoras.cpp
+        Source/Scenes/BotaoDasHoras.h
         Source/Scenes/EnfeitesDoAluno.cpp
         Source/Scenes/EnfeitesDoAluno.h
         Source/Scenes/TelaDosCosmeticos.cpp
@@ -427,6 +427,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/ListaDeCosmeticos.h
         Source/Components/DrawComponents/DrawFigurinhasComponent.cpp
         Source/Components/DrawComponents/DrawFigurinhasComponent.h
+        Source/Components/DrawComponents/DrawRecorteComponent.cpp
+        Source/Components/DrawComponents/DrawRecorteComponent.h
         Source/Scenes/TelaDasMelhorias.cpp
         Source/Scenes/TelaDasMelhorias.h
         Source/Scenes/ListaDeMelhorias.cpp

@@ -404,8 +404,9 @@ TEST_CASE("Horas do semestre: a lista mostra o nivel, o preco e se da para compr
     CHECK(QuadroDasMelhorias::Comprou(Melhoria::Bolsa, 1) == "Bolsa de Pesquisa no nível 1!");
 
     CHECK(QuadroDasMelhorias::Mover(0, 1) == 1);
-    CHECK(QuadroDasMelhorias::Mover(0, -1) == 4);
-    CHECK(QuadroDasMelhorias::Mover(4, 1) == 0);
+    CHECK(QuadroDasMelhorias::Mover(0, -1) == QuadroDasMelhorias::kNaVitrine);
+    CHECK(QuadroDasMelhorias::Mover(4, 1) == QuadroDasMelhorias::kNaVitrine);
+    CHECK(QuadroDasMelhorias::Mover(QuadroDasMelhorias::kNaVitrine, 1) == 0);
 }
 
 TEST_CASE("Horas do semestre: o saldo no botao, na prova e no fim do semestre") {

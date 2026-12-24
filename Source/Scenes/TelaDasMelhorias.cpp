@@ -8,7 +8,6 @@
 
 #include <SDL_scancode.h>
 
-#include "AbasDasHoras.h"
 #include "FundoDeCena.h"
 #include "TextoDeCena.h"
 #include "../Actors/Actor.h"
@@ -48,10 +47,11 @@ void TelaDasMelhorias::Load() {
     // Quem nao tem ficha perde as melhorias ao sair: melhor saber antes de gastar.
     bool semFicha = false;
     for (std::size_t quem = 0; quem < mGame->QuantosJogadores(); ++quem) semFicha = semFicha || !mGame->ProgressoEGravado(quem);
-    CriarAbasDasHoras(*this, mFonte.get(), false,
-                      std::string("Toda prova rende horas, menos a de nota zerada. ") +
-                          (semFicha ? "Sem matrícula, as melhorias valem só até sair." : "As melhorias ficam para sempre."),
-                      kOrdemDoTexto);
+    CriarTexto(*this, mFonte.get(), "HORAS COMPLEMENTARES", Vector2(meio, 48.0f), 42, static_cast<int>(largura), 52, kOrdemDoTexto);
+    CriarTexto(*this, mFonte.get(),
+               std::string("Toda prova rende horas, menos a de nota zerada. ") +
+                   (semFicha ? "Sem matrícula, as melhorias valem só até sair." : "As melhorias ficam para sempre."),
+               Vector2(meio, 92.0f), 20, static_cast<int>(largura), 28, kOrdemDoTexto)->SetColor(Color::LightBlue);
 
     if (!emDupla) {
         mListas.push_back(std::make_unique<ListaDeMelhorias>(*this, mFonte.get(), 0,
@@ -69,8 +69,7 @@ void TelaDasMelhorias::Load() {
 
     CriarTexto(*this, mFonte.get(),
                Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                               {Painel::Jogador::Um, Painel::Botao::Um, "comprar"},
-                               {Painel::Jogador::Um, Painel::Botao::Tres, "cosméticos"},
+                               {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
                                {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
                               mGame->JeitoDoRodape()),
                Vector2(meio, altura * 0.945f), 22, static_cast<int>(largura * 0.96f), 30, kOrdemDoTexto);
@@ -90,11 +89,6 @@ void TelaDasMelhorias::OnProcessInput(const Uint8* keyState) {
                         (mListas.size() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, Painel::Botao::Dois));
     if (mBordaVoltar.Bateu(voltar)) {
         mGame->VoltarAoModoSemestre();
-        return;
-    }
-    if (mBordaCosmeticos.Bateu(Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Tres) ||
-                               (mListas.size() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, Painel::Botao::Tres)))) {
-        mGame->RequestSceneChange(SceneType::Cosmeticos);
         return;
     }
 #ifndef DPI_GABINETE

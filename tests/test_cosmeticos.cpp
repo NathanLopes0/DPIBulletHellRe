@@ -173,7 +173,14 @@ TEST_CASE("Cosmeticos: a loja diz o estado de cada um, e o cursor da a volta") {
     CHECK(QuadroDosCosmeticos::Recado(pato, Estado::FaltamHoras, 1) == "Faltam 2 h. Provar é de graça.");
 
     Cursor c = QuadroDosCosmeticos::Mover(loja, {}, 0, -1);
+    CHECK(c.linha == QuadroDosCosmeticos::kNoBotao);
+    CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == nullptr);
+    // Do botao so se sai para cima ou para baixo.
+    CHECK(QuadroDosCosmeticos::Mover(loja, c, 1, 0).coluna == 0);
+    CHECK(QuadroDosCosmeticos::Mover(loja, c, 0, 1).linha == 0);
+    c = QuadroDosCosmeticos::Mover(loja, c, 0, -1);
     CHECK(c.linha == 1);
+    CHECK(QuadroDosCosmeticos::Mover(loja, c, 0, 1).linha == QuadroDosCosmeticos::kNoBotao);
     // A coluna ao lado e mais curta: para na ultima linha dela.
     c = QuadroDosCosmeticos::Mover(loja, c, 1, 0);
     CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == loja.Por("gato"));
@@ -183,28 +190,20 @@ TEST_CASE("Cosmeticos: a loja diz o estado de cada um, e o cursor da a volta") {
     CHECK(QuadroDosCosmeticos::NoCursor(loja, QuadroDosCosmeticos::Mover(loja, {}, 2, 1)) == nullptr);
 }
 
-TEST_CASE("Cosmeticos: a loja tem prateleiras de tres linhas, e o cursor passa de uma para a outra") {
-    Catalogo loja;
-    CHECK(QuadroDosCosmeticos::Prateleiras(loja) == 1);
-    for (int i = 0; i < 4; ++i) {
-        Cosmeticos::Item item;
-        item.chave = "chapeu-" + std::to_string(i);
-        item.lugar = Lugar::Cabeca;
-        loja.itens.push_back(item);
-        CHECK(QuadroDosCosmeticos::Prateleiras(loja) == (i < 3 ? 1 : 2));
-    }
-    Cursor c;
-    for (int i = 0; i < 3; ++i) {
-        CHECK(QuadroDosCosmeticos::PrateleiraDe(c.linha) == 0);
-        c = QuadroDosCosmeticos::Mover(loja, c, 0, 1);
-    }
-    CHECK(QuadroDosCosmeticos::PrateleiraDe(c.linha) == 1);
-    CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == loja.Por("chapeu-3"));
-    CHECK(QuadroDosCosmeticos::PrateleiraDe(QuadroDosCosmeticos::Mover(loja, c, 0, 1).linha) == 0);
-
-    CHECK(QuadroDosCosmeticos::AvisoDaPrateleira(0, 1).empty());
-    CHECK(QuadroDosCosmeticos::AvisoDaPrateleira(0, 2) == "Prateleira 1 de 2: desça para ver mais");
-    CHECK(QuadroDosCosmeticos::AvisoDaPrateleira(1, 2) == "Prateleira 2 de 2: suba para voltar");
+TEST_CASE("Cosmeticos: a grade rola o minimo, e deixa um pedaco da linha vizinha a mostra") {
+    using QuadroDosCosmeticos::Rolagem;
+    // Seis linhas de 70 numa janela de 240: cabem tres e um pedaco de 30.
+    const auto ate = [](const float atual, const int linha) { return Rolagem(atual, linha, 6, 70.0f, 240.0f, 30.0f); };
+    for (const int linha : {QuadroDosCosmeticos::kNoBotao, 0, 1, 2}) CHECK(ate(0.0f, linha) == 0.0f);
+    // A quarta inteira, e um pedaco da quinta.
+    CHECK(ate(0.0f, 3) == 70.0f);
+    // A ultima encosta embaixo, e o pedaco a mostra passa a ser o de cima.
+    CHECK(ate(140.0f, 5) == 180.0f);
+    CHECK(ate(180.0f, 3) == 180.0f);
+    CHECK(ate(180.0f, 2) == 110.0f);
+    CHECK(ate(180.0f, 0) == 0.0f);
+    // O que cabe inteiro nao rola.
+    CHECK(Rolagem(0.0f, 2, 3, 70.0f, 240.0f, 30.0f) == 0.0f);
 }
 
 TEST_CASE("Enfeites: o mascote chega perto e para, sem passar do aluno") {
