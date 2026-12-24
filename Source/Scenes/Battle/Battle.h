@@ -546,7 +546,7 @@ private:
     /// A devolutiva (onde a nota caiu e por que) e a justica da dupla (o que cada aluno fez): um
     /// ouvinte da batalha, que esta guarda em mOuvintes (DevolutivaDaBatalha.h).
     DevolutivaDaBatalha* mDevolutiva = nullptr;
-    /// O que as horas complementares perguntam da prova (Horas.h).
+    /// O que os desafios perguntam da prova (Mencoes.h).
     class ContagemDaProva* mContagem = nullptr;
 
     /// Esta luta e a prova da semana (ProvaDaSemana.h): a materia dela, na semana dela - a semente e
@@ -554,8 +554,8 @@ private:
     bool mProvaDaSemana = false;
     ProvaDaSemana::Semana mSemanaDaProva;
     /// Poe a nota no ranking da semana e devolve o lugar de quem jogou ("2o de 5"); vazio para o
-    /// visitante. 'posicao' sai com o lugar, ou zero.
-    std::string EntrarNoRankingDaSemana(int& posicao);
+    /// visitante.
+    std::string EntrarNoRankingDaSemana();
 
     // ---- O fim da batalha (EncerrarBatalha), em pedacos ----
     /// A matricula do aluno da posicao 'i'; o visitante e "Aluno 1" ou "Aluno 2".
@@ -564,9 +564,8 @@ private:
     [[nodiscard]] Resultado::Resumo ResumoDaLuta(bool aprovado) const;
     /// O fim de EncerrarBatalha: a tentativa avisada, o campo parado e a tela do resultado.
     void MostrarOResultado(bool aprovado, const Resultado::Resumo& resumo);
-    /// As horas complementares e os desafios que esta prova cumpriu (Horas.h, Mencoes.h), na ficha de
-    /// cada aluno; devolve a frase das horas novas.
-    std::string RegistrarHorasEDesafios(int lugarNaSemana);
+    /// Os desafios que esta prova cumpriu (Mencoes.h), na ficha de cada aluno.
+    void RegistrarDesafios();
     /// O rival da turma (Rival.h), antes de a nota entrar: o recorde de antes contra o de agora.
     [[nodiscard]] std::string FraseDoRival(bool temFicha) const;
     /// As mencoes novas de quem jogou e o orientador novo no curriculo, depois de a nota entrar.

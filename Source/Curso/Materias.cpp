@@ -10,7 +10,6 @@
 #include <optional>
 #include <set>
 
-#include "../Aluno/Horas.h"
 #include "../Aluno/Mencoes.h"
 #include "../Motor/JsonDeDados.h"
 
@@ -128,7 +127,7 @@ namespace {
         }
     }
 
-    /// "pelo menos 1 mencao de ouro", "40 h ganhas", "6 aprovacoes no curso".
+    /// "pelo menos 1 mencao de ouro", "6 aprovacoes no curso".
     std::string FraseDoRequisito(const Requisito& r) {
         const std::string n = std::to_string(r.quantas);
         switch (r.tipo) {
@@ -142,8 +141,6 @@ namespace {
                 return "pelo menos " + n + (r.quantas == 1 ? " menção " : " menções ") +
                        MencaoNaFrase(*m) + (r.soObrigatorias ? " nas obrigatórias" : "");
             }
-            case TipoDeRequisito::Horas:
-                return n + " h de atividades complementares";
             case TipoDeRequisito::Aprovadas:
                 return n + (r.quantas == 1 ? " aprovação" : " aprovações") + " no curso";
         }
@@ -254,6 +251,10 @@ std::string ChaveDaCompra(const std::string& codigo) {
     return "compra@" + codigo;
 }
 
+std::string ChaveDaAbertura(const std::string& codigo) {
+    return "aberta@" + codigo;
+}
+
 std::string ChaveDaLiberacao(const std::string& codigo) {
     return "liberada@" + codigo;
 }
@@ -264,16 +265,6 @@ std::string ChaveDaRevelacao(const std::string& codigo) {
 
 std::string ChaveDoAtalho(const std::string& codigo) {
     return "atalho@" + codigo;
-}
-
-int Lista::PrecoDe(const int indice) const {
-    const Materia* m = Por(indice);
-    return m ? m->desbloqueio.preco : 0;
-}
-
-bool Lista::Comprada(const int indice, const Progresso& progresso) const {
-    const Materia* m = Por(indice);
-    return m && progresso.Atividades().count(ChaveDaCompra(m->codigo)) > 0;
 }
 
 bool Lista::Escondida(const int indice, const Progresso& progresso) const {
@@ -293,8 +284,11 @@ bool Lista::Desbloqueada(const int indice, const Progresso& progresso) const {
         const int atalho = IndiceDe(m->atalho);
         if (atalho >= 0 && progresso.Aprovado(atalho)) return true;
     }
-    if (!RegraCumprida(indice, progresso)) return false;
-    return PrecoDe(indice) <= 0 || Comprada(indice, progresso);
+    // Quem comprou a optativa quando ela custava horas continua com ela.
+    if (const Materia* m = Por(indice); m && m->optativa && progresso.Atividades().count(ChaveDaCompra(m->codigo)) > 0) {
+        return true;
+    }
+    return RegraCumprida(indice, progresso);
 }
 
 int Lista::Contagem(const Requisito& r, const Progresso& progresso) const {
@@ -309,9 +303,6 @@ int Lista::Contagem(const Requisito& r, const Progresso& progresso) const {
             }
             return com;
         }
-        case TipoDeRequisito::Horas:
-            // A carga, e nao o saldo: gastar horas numa optativa nao fecha outra.
-            return Horas::De(progresso.Atividades());
         case TipoDeRequisito::Aprovadas: {
             int aprovadas = 0;
             for (int i = 0; i < Quantas(); ++i) {
@@ -409,13 +400,6 @@ namespace {
 
         const std::string tipo = Texto(j, "tipo");
 
-        // O preco vale para qualquer tipo: e o que se paga depois de cumprida a regra.
-        saida.preco = Inteiro(j, "preco", 0);
-        if (saida.preco < 0) {
-            problemas.emplace_back(onde + "\"preco\" e em horas, 0 ou mais; ficou sem preco");
-            saida.preco = 0;
-        }
-
         // Os requisitos, que valem junto com a regra. O que esta errado fica de fora, com aviso -
         // mas a materia nao: sem o requisito, ela so fica mais facil de abrir.
         if (j.contains("requisitos")) {
@@ -450,13 +434,11 @@ namespace {
                                 continue;
                             }
                         }
-                    } else if (tipoDoRequisito == "horas") {
-                        req.tipo = TipoDeRequisito::Horas;
                     } else if (tipoDoRequisito == "aprovadas") {
                         req.tipo = TipoDeRequisito::Aprovadas;
                     } else {
                         problemas.emplace_back(onde + "requisito \"" + tipoDoRequisito + "\" nao existe "
-                                                      "(use mencao, horas ou aprovadas); ignorado");
+                                                      "(use mencao ou aprovadas); ignorado");
                         continue;
                     }
                     if (req.quantas < 1) {
@@ -597,11 +579,6 @@ namespace {
         }
         if (!LerDesbloqueio(j["desbloqueio"], onde, problemas, m.desbloqueio)) {
             return std::nullopt;
-        }
-        // So optativa se compra: uma obrigatoria que custasse horas trancaria o curso de quem nao as tem.
-        if (m.desbloqueio.preco > 0 && !m.optativa) {
-            problemas.emplace_back(onde + "so optativa tem \"preco\"; esta abre so com a regra");
-            m.desbloqueio.preco = 0;
         }
         return m;
     }

@@ -260,25 +260,21 @@ TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e a
     CHECK(l[5] == r.mencoes);
     CHECK(LinhaDaParte(r, 0) == 6);
     CHECK(LinhaDaParte(r, 1) == 8);
-    // As horas complementares vem depois das mencoes, e o lugar na prova da semana ao lado da nota.
-    r.horas = "Horas complementares: +2 h (Fase limpa em INF 213)";
+    // O lugar na prova da semana vai ao lado da nota.
     r.provaDaSemana = "2º de 5";
     l = Linhas(r);
-    CHECK(LinhaDasHoras(r) == 6);
-    CHECK(l[6] == r.horas);
     CHECK(l[0] == "Nota final: 85.00  ·  prova da semana: 2º de 5");
-    CHECK(LinhaDaParte(r, 0) == 7);
+    CHECK(LinhaDaParte(r, 0) == 6);
     // O rival da turma vem por ultimo, antes da parte de cada um.
     r.rival = "Você passou 90112: agora é o 2º da turma";
     l = Linhas(r);
-    CHECK(LinhaDoRival(r) == 7);
-    CHECK(l[7] == r.rival);
-    CHECK(LinhaDaParte(r, 0) == 8);
+    CHECK(LinhaDoRival(r) == 6);
+    CHECK(l[6] == r.rival);
+    CHECK(LinhaDaParte(r, 0) == 7);
     CHECK(l.size() == static_cast<size_t>(kLinhasNoMaximo));   // o resumo mais cheio que existe ainda cabe
-    r.rival.clear();
     r.mencoes.clear();
-    CHECK(LinhaDasHoras(r) == 5);                              // sem as mencoes, sobe uma
-    r.horas.clear();
+    CHECK(LinhaDoRival(r) == 5);                               // sem as mencoes, sobe uma
+    r.rival.clear();
     r.provaDaSemana.clear();
     r.mencoes = "Nova menção: prata";
 

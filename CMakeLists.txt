@@ -73,8 +73,6 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Opcoes.cpp
         Source/Scenes/PainelDeOpcoes.cpp
         Source/Scenes/TelaDeRanking.cpp
-        Source/Scenes/TelaDasHoras.cpp
-        Source/Scenes/TelaDasHoras.h
         Source/Scenes/TelaDoBoletim.cpp
         Source/Scenes/TelaDoBoletim.h
         Source/Scenes/TelaComoJogar.cpp
@@ -101,6 +99,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/PainelDeMenu.h
         Source/Scenes/SonsDeMenu.cpp
         Source/Scenes/SonsDeMenu.h
+        Source/Scenes/DesenhoDaFesta.cpp
+        Source/Scenes/DesenhoDaFesta.h
         Source/Scenes/TextoDeCena.cpp
         Source/Scenes/TextoDeCena.h
         Source/Scenes/Opcoes.h
@@ -193,10 +193,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Aluno/Sessao.cpp
         Source/Aluno/Sessao.h
         Source/Aluno/Ranking.cpp
-        Source/Aluno/Horas.cpp
         Source/Aluno/Rival.cpp
         Source/Aluno/Rival.h
-        Source/Aluno/Horas.h
         Source/Aluno/ProvaDaSemana.cpp
         Source/Aluno/ProvaDaSemana.h
         Source/Aluno/Mencoes.cpp
@@ -1004,7 +1002,6 @@ add_executable(dpi_tests
         tests/test_simulacao.cpp
         tests/test_conta_da_nota.cpp
         tests/test_leitor_do_menu.cpp
-        tests/test_horas.cpp
         tests/test_rival.cpp
         tests/test_mapa_da_grade.cpp
         tests/test_ajuste.cpp
@@ -1101,9 +1098,7 @@ add_executable(dpi_tests
         Source/Aluno/Sessao.cpp
         Source/Aluno/Sessao.h
         Source/Aluno/Ranking.cpp
-        Source/Aluno/Horas.cpp
         Source/Aluno/Rival.cpp
-        Source/Aluno/Horas.h
         Source/Aluno/ProvaDaSemana.cpp
         Source/Aluno/ProvaDaSemana.h
         Source/Aluno/Mencoes.cpp

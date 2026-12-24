@@ -18,7 +18,6 @@
 #include "../Components/DrawComponents/DrawComponent.h"
 #include "../Scenes/MainMenu.h"
 #include "../Aluno/FichaArquivo.h"
-#include "../Aluno/Horas.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Personagem/PersonagensArquivo.h"
 #include "../Aluno/ExportacaoArquivo.h"
@@ -28,7 +27,6 @@
 #include "../Scenes/Opcoes.h"
 #include "../Scenes/TelaDeRanking.h"
 #include "../Scenes/TelaDoBoletim.h"
-#include "../Scenes/TelaDasHoras.h"
 #include "../Scenes/TelaComoJogar.h"
 #include "../Scenes/Atracao.h"
 #include "../Scenes/CriacaoDePersonagem.h"
@@ -212,7 +210,7 @@ void Game::LoadInitialScene()
                 nota -= 8.0f;
                 resto = virgula == std::string::npos ? std::string() : resto.substr(virgula + 1);
             }
-            // --atividades: as horas complementares que ele ja cumpriu (para fotografar a compra).
+            // --atividades: os desafios que ele ja cumpriu e o que a ficha marca (para fotografar uma optativa).
             for (std::string resto2 = mSimulacao.atividades; !resto2.empty();) {
                 const size_t virgula = resto2.find(',');
                 mSessoes.front().progresso.RegistrarAtividade(resto2.substr(0, virgula));
@@ -225,7 +223,6 @@ void Game::LoadInitialScene()
                 ChangeScene(Scene::SceneType::StageSelect);
             }
             else if (mSimulacao.cena == "boletim") ChangeScene(Scene::SceneType::Boletim);
-            else if (mSimulacao.cena == "horas") ChangeScene(Scene::SceneType::Horas);
             // A atracao do gabinete, com as fichas que estiverem na pasta dos saves.
             else if (mSimulacao.cena == "atracao") ChangeScene(Scene::SceneType::Atracao);
             // A pagina das mencoes que a matricula nova ve antes da selecao (IrParaASelecao).
@@ -394,7 +391,6 @@ namespace {
             case Scene::SceneType::StageSelect:
             case Scene::SceneType::EscolhaDaDificuldade:
             case Scene::SceneType::Boletim:
-            case Scene::SceneType::Horas:
             case Scene::SceneType::ComoJogar:
                 return true;
             default:
@@ -764,9 +760,6 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
         case Scene::SceneType::Boletim:
             mScene = std::make_unique<TelaDoBoletim>(this);
             break;
-        case Scene::SceneType::Horas:
-            mScene = std::make_unique<TelaDasHoras>(this);
-            break;
         case Scene::SceneType::ComoJogar:
             mScene = std::make_unique<TelaComoJogar>(this);
             break;
@@ -870,49 +863,56 @@ std::vector<size_t> Game::FechadaPara(const int subject) const {
     return quem;
 }
 
-bool Game::ComprarMateria(const int subject) {
+int Game::OptativaParaFestejar() {
     const Materias::Lista& materias = Materias::Carregadas();
-    const std::vector<size_t> quem = FechadaPara(subject);
-    if (quem.empty()) return false;
-    for (const size_t i : quem) {
-        if (Horas::PodeComprar(materias, subject, mSessoes[i].progresso) != Horas::Compra::Pode) return false;
-    }
-    const std::string chave = Materias::ChaveDaCompra(materias.CodigoDe(subject));
-    for (const size_t i : quem) {
-        mSessoes[i].progresso.RegistrarAtividade(chave);
-        if (ProgressoEGravado(i) && !GravarFicha(i)) {
-            SDL_Log("GAME: nao consegui gravar a compra de %s na ficha de %s; ela vale para esta sessao.",
-                    chave.c_str(), mSessoes[i].matricula.c_str());
+    for (int i = 0; i < materias.Quantas(); ++i) {
+        const Materias::Materia* m = materias.Por(i);
+        // A secreta tem a revelacao dela (SecretaParaRevelar).
+        if (!m || !m->optativa || m->secreta || !IsStageUnlocked(i)) continue;
+        for (const Sessao::Dados& s : mSessoes) {
+            // Quem a comprou quando ela custava horas ja teve a festa.
+            const std::set<std::string>& chaves = s.progresso.Atividades();
+            if (chaves.count(Materias::ChaveDaAbertura(m->codigo)) == 0 && chaves.count(Materias::ChaveDaCompra(m->codigo)) == 0) {
+                return i;
+            }
         }
     }
-    SDL_Log("GAME: %s comprada com %d h por %zu aluno(s).", chave.c_str(), materias.PrecoDe(subject), quem.size());
-    return true;
+    return -1;
 }
 
-int Game::DesfazerMatriculas() {
-    const Materias::Lista& materias = Materias::Carregadas();
-    int desfeitas = 0;
+void Game::MarcarFestejada(const int subject) {
+    const std::string codigo = Materias::Carregadas().CodigoDe(subject);
+    if (codigo.empty()) return;
     for (size_t i = 0; i < mSessoes.size(); ++i) {
-        // E o Modo Semestre volta a aparecer, para quem ja o abriu.
+        if (mSessoes[i].progresso.RegistrarAtividade(Materias::ChaveDaAbertura(codigo)) && ProgressoEGravado(i)) {
+            GravarFicha(i);
+        }
+    }
+}
+
+int Game::RefazerAsFestas() {
+    const Materias::Lista& materias = Materias::Carregadas();
+    int refeitas = 0;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        // O Modo Semestre volta a aparecer, para quem ja o abriu.
         bool mudou = mSessoes[i].progresso.EsquecerAtividade(Semestre::kChaveDaRevelacao);
         for (const Materias::Materia& m : materias.materias) {
             // A secreta aberta a mao (F10) fecha junto - e a revelacao volta a acontecer.
             if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaLiberacao(m.codigo))) {
                 mudou = true;
-                ++desfeitas;
+                ++refeitas;
             }
             if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaRevelacao(m.codigo))) mudou = true;
             if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDoAtalho(m.codigo))) mudou = true;
-            if (!m.optativa) continue;
-            if (mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaCompra(m.codigo))) {
+            if (mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaAbertura(m.codigo))) {
                 mudou = true;
-                ++desfeitas;
+                ++refeitas;
             }
         }
         if (mudou && ProgressoEGravado(i)) GravarFicha(i);
     }
-    SDL_Log("GAME: (dev) %d matricula(s) em optativa desfeita(s).", desfeitas);
-    return desfeitas;
+    SDL_Log("GAME: (dev) %d festa(s) para ver de novo.", refeitas);
+    return refeitas;
 }
 
 int Game::LiberarSecretas() {

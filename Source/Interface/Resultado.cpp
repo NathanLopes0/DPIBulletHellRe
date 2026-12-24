@@ -85,7 +85,6 @@ namespace Resultado {
                              (r.formaturaGravada ? ", para sempre." : "."));
         }
         if (LinhaDasMencoes(r) >= 0) linhas.push_back(r.mencoes);
-        if (LinhaDasHoras(r) >= 0) linhas.push_back(r.horas);
         if (LinhaDoRival(r) >= 0) linhas.push_back(r.rival);
         // A devolutiva: so de quem reprovou.
         if (TemLinhaDaFase(r)) {
@@ -124,8 +123,7 @@ namespace Resultado {
         if (quem >= r.partes.size()) return -1;
         const int causas = LinhaDasCausas(r);
         const int antes = (r.temFicha ? 4 : 3) + (TemLinhaDaFase(r) ? 1 : 0) + (causas >= 0 ? 1 : 0) +
-                          (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) + (LinhaDasHoras(r) >= 0 ? 1 : 0) +
-                          (LinhaDoRival(r) >= 0 ? 1 : 0);
+                          (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) + (LinhaDoRival(r) >= 0 ? 1 : 0);
         return antes + static_cast<int>(quem) * LinhasPorParte(r);
     }
 
@@ -140,15 +138,9 @@ namespace Resultado {
         return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0);
     }
 
-    int LinhaDasHoras(const Resumo& r) {
-        if (!r.aprovado || r.horas.empty()) return -1;
-        return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0);
-    }
-
     int LinhaDoRival(const Resumo& r) {
         if (r.rival.empty()) return -1;
-        return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) +
-               (LinhaDasHoras(r) >= 0 ? 1 : 0);
+        return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0);
     }
 
     int LinhaEmDestaque(const Resumo& r) {

@@ -83,9 +83,10 @@ public:
     /// Quantos TCCs aprovados do aluno o professor desta materia orientou.
     [[nodiscard]] int Orientacoes(int materia) const;
 
-    /// As atividades complementares cumpridas (Horas.h), pela chave. Devolve se a chave e nova.
+    /// O que a ficha marca pela chave: os desafios (Mencoes.h), o que ja foi revelado e festejado
+    /// (Materias::ChaveDaRevelacao e as vizinhas dela). Devolve se a chave e nova.
     bool RegistrarAtividade(const std::string& chave) { return !chave.empty() && mAtividades.insert(chave).second; }
-    /// Tira uma atividade (a tecla de desenvolvedor que desfaz as matriculas). Devolve se havia.
+    /// Tira uma atividade (a tecla de desenvolvedor que refaz as festas). Devolve se havia.
     bool EsquecerAtividade(const std::string& chave) { return mAtividades.erase(chave) > 0; }
     [[nodiscard]] const std::set<std::string>& Atividades() const { return mAtividades; }
     void RestaurarAtividades(std::set<std::string> chaves) { mAtividades = std::move(chaves); }
@@ -174,7 +175,8 @@ private:
     /// Um registro por materia, e nao mapas paralelos.
     std::map<int, Entrada> mPorMateria;
 
-    /// As chaves das atividades complementares cumpridas: do aluno, e nao de uma materia.
+    /// As chaves do que a ficha marca: do aluno, e nao de uma materia. As das horas complementares de
+    /// antes ("virada", "fase-limpa@INF213") ficam na ficha de quem as tem, e nao valem nada.
     std::set<std::string> mAtividades;
 
     /// O melhor semestre e as mencoes dele: do aluno, e nao de uma materia.

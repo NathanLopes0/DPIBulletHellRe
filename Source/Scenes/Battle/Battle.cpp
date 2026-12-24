@@ -48,7 +48,6 @@
 #include "../../Regras/Cobertura.h"
 #include "../../Aluno/Matricula.h"
 #include "../../Aluno/Mencoes.h"
-#include "../../Aluno/Horas.h"
 #include "../../Aluno/Rival.h"
 #include "../../Aluno/FichaArquivo.h"
 #include "../../Aluno/ProvaDaSemanaArquivo.h"
@@ -123,7 +122,7 @@ void Battle::Load() {
     auto devolutiva = std::make_unique<DevolutivaDaBatalha>(mGame->QuantosJogadores(), mCondicao);
     mDevolutiva = devolutiva.get();
     mOuvintes.push_back(std::move(devolutiva));
-    // E a contagem das horas complementares.
+    // E a contagem que os desafios pedem.
     auto contagem = std::make_unique<ContagemDaProva>();
     mContagem = contagem.get();
     mOuvintes.push_back(std::move(contagem));
@@ -689,8 +688,7 @@ void Battle::VerificarColisoes() {
     }
 }
 
-std::string Battle::EntrarNoRankingDaSemana(int& posicao) {
-    posicao = 0;
+std::string Battle::EntrarNoRankingDaSemana() {
     const bool dupla = mJogadores.size() > 1;
     const bool dificil = mNivel == Dificuldade::Nivel::Dificil;
     const std::string quando = Relogio::Agora();
@@ -714,7 +712,7 @@ std::string Battle::EntrarNoRankingDaSemana(int& posicao) {
     if (quem.empty()) return "";
 
     const auto ranking = ProvaDaSemana::Ranking(ProvaDaSemana::Carregar(), mSemanaDaProva, dupla, dificil);
-    posicao = ProvaDaSemana::PosicaoDe(ranking, quem);
+    const int posicao = ProvaDaSemana::PosicaoDe(ranking, quem);
     if (posicao <= 0) return "";
     return std::to_string(posicao) + "º de " + std::to_string(ranking.size());
 }
@@ -1481,7 +1479,7 @@ void Battle::EncerrarBatalha(bool aprovado) {
     Resultado::Resumo resumo = ResumoDaLuta(aprovado);
 
     // O semestre se registra a parte (requisitos-semestre.md, D11): nada vai para a ficha - nem a nota,
-    // nem o recorde, as horas, as mencoes, o rival ou o capelo -, e a nota vai para o andamento dele.
+    // nem o recorde, as mencoes, o rival ou o capelo -, e a nota vai para o andamento dele.
     if (mGame->EmSemestre()) {
         resumo.temFicha = false;
         std::vector<int> estrelas;
@@ -1496,8 +1494,7 @@ void Battle::EncerrarBatalha(bool aprovado) {
     for (size_t i = 0; i < mJogadores.size(); ++i) formadoAntes.push_back(mGame->Formado(i));
 
     // A prova da semana: a nota entra no ranking dela, e o lugar vai ao lado da nota.
-    int lugarNaSemana = 0;
-    if (mProvaDaSemana) resumo.provaDaSemana = EntrarNoRankingDaSemana(lugarNaSemana);
+    if (mProvaDaSemana) resumo.provaDaSemana = EntrarNoRankingDaSemana();
 
     // As mencoes de antes desta nota (Mencoes.h): as da materia, e as da materia do orientador.
     const Materias::Lista& materias = Materias::Carregadas();
@@ -1507,7 +1504,7 @@ void Battle::EncerrarBatalha(bool aprovado) {
         orientouAntes.push_back(Mencoes::Da(sessao.progresso, materias, mGame->Orientador()));
     }
 
-    if (aprovado) resumo.horas = RegistrarHorasEDesafios(lugarNaSemana);
+    if (aprovado) RegistrarDesafios();
     resumo.rival = FraseDoRival(resumo.temFicha);
 
     // O unico ponto em que a nota vai para o armazenamento persistente.
@@ -1567,43 +1564,17 @@ Resultado::Resumo Battle::ResumoDaLuta(const bool aprovado) const {
     return resumo;
 }
 
-std::string Battle::RegistrarHorasEDesafios(const int lugarNaSemana) {
-    const Materias::Lista& materias = Materias::Carregadas();
-    // As horas complementares (Horas.h): o que esta prova cumpriu, para cada aluno. Entram na ficha
-    // junto com a nota; a tela diz as novas (na dupla, as de qualquer um dos dois).
-    Horas::Feito feito;
-    feito.materia = materias.CodigoDe(mMateria);
-    feito.aprovado = true;
-    feito.dupla = mJogadores.size() > 1;
-    feito.acertosSofridos = mConta.AcertosSofridos();
-    feito.fasesLimpas = mConta.FasesLimpas();
-    feito.menorNota = mContagem ? mContagem->MenorNota() : 100.0f;
-    feito.raspoes = mContagem ? mContagem->Raspoes() : 0;
-    feito.pontosExtras = mContagem ? mContagem->PontosExtras() : 0;
-    feito.coberturas = mContagem ? mContagem->Coberturas() : 0;
-    feito.poderes = mOrientador ? mOrientador->Poderes() : 0;
-    feito.provaDaSemana = mProvaDaSemana;
-    feito.posicaoNaSemana = lugarNaSemana;
-    std::vector<std::string> novas;
-    for (size_t i = 0; i < mGame->Sessoes().size(); ++i) {
-        const Progresso& p = mGame->Sessoes()[i].progresso;
-        feito.aprovacoesNaMateria = p.Tentativas(mMateria) - p.Reprovacoes(mMateria) + 1;
-        for (const std::string& chave : mGame->RegistrarAtividades(i, Horas::Cumpridas(feito))) {
-            if (std::find(novas.begin(), novas.end(), chave) == novas.end()) novas.push_back(chave);
-        }
-    }
-
-    // Os desafios (Mencoes.h): como a prova foi jogada, da dupla inteira. Entram na ficha como as
-    // horas; a linha das mencoes novas os anuncia.
+void Battle::RegistrarDesafios() {
+    // Os desafios (Mencoes.h): como a prova foi jogada, da dupla inteira. Entram na ficha junto com a
+    // nota; a linha das mencoes novas os anuncia.
     Mencoes::Prova prova;
     prova.aprovado = true;
     for (const Player* aluno : mJogadores) if (aluno) prova.tiros += aluno->Disparos();
     prova.acertosNoProfessor = mContagem ? mContagem->AcertosNoProfessor() : 0;
     prova.acertosDePerto = mContagem ? mContagem->AcertosDePerto() : 0;
     prova.acertosSofridos = mConta.AcertosSofridos();
-    const std::vector<std::string> desafios = Mencoes::Desafios(prova, feito.materia);
+    const std::vector<std::string> desafios = Mencoes::Desafios(prova, Materias::Carregadas().CodigoDe(mMateria));
     for (size_t i = 0; i < mGame->Sessoes().size(); ++i) mGame->RegistrarAtividades(i, desafios);
-    return Horas::FraseDasNovas(novas, materias);
 }
 
 std::string Battle::FraseDoRival(const bool temFicha) const {

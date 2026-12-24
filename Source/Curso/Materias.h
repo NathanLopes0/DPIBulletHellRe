@@ -22,7 +22,6 @@ namespace Materias {
     /// O que uma optativa pede alem da regra: o que o aluno ja conquistou no curso.
     enum class TipoDeRequisito {
         Mencao,      ///< 'quantas' materias com a mencao 'mencao' ("ouro", "dificil", ...: Mencoes::PelaChave)
-        Horas,       ///< 'quantas' horas complementares ganhas: a carga, e nao o saldo
         Aprovadas    ///< 'quantas' obrigatorias aprovadas no curso
     };
 
@@ -51,16 +50,16 @@ namespace Materias {
         int quantas = 0;                     ///< AprovadasNaColuna
         int coluna = 0;                      ///< AprovadasNaColuna
 
-        /// So nas optativas: as horas complementares que o aluno gasta para abri-la, depois de
-        /// cumprida a regra. 0: abre so com a regra, como as obrigatorias.
-        int preco = 0;
         /// O que mais a regra pede ("requisitos"), todos juntos: "pelo menos 1 mencao de ouro".
         std::vector<Requisito> requisitos;
     };
 
-    /// A chave da compra de uma optativa na ficha, entre as atividades: "compra@INF480". As horas
-    /// gastas sao a soma dos precos das compradas (Horas::Gastas).
+    /// A chave de uma optativa que o aluno comprou quando elas custavam horas (ate 24/12/2026):
+    /// "compra@INF480". Ninguem mais a ganha, mas quem a tem na ficha continua com a optativa aberta.
     std::string ChaveDaCompra(const std::string& codigo);
+    /// A chave da festa de uma optativa, depois que o aluno a viu abrir (a selecao de fases a festeja
+    /// uma vez so, Curso/FestaDaMatricula.h): "aberta@INF480".
+    std::string ChaveDaAbertura(const std::string& codigo);
     /// A chave de uma materia secreta aberta a mao por quem desenvolve (F10 na selecao de fases):
     /// "liberada@INF216". Com ela na ficha, a materia abre sem a regra.
     std::string ChaveDaLiberacao(const std::string& codigo);
@@ -106,7 +105,7 @@ namespace Materias {
         bool secreta = false;
         /// A fase tutorial (INF 191): joga-se uma vez, na primeira entrada de uma matricula
         /// (Game::IrParaASelecao), e nada mais. Nunca aparece na selecao nem no boletim, nao entra em
-        /// conta nenhuma do curso (as aprovadas, a media, as mencoes, as horas, a prova da semana) e a
+        /// conta nenhuma do curso (as aprovadas, a media, as mencoes, a prova da semana) e a
         /// nota dela nao vai para a ficha.
         bool tutorial = false;
         /// So na secreta: o codigo da materia que, aprovada, a abre para quem digitou o codigo
@@ -160,26 +159,20 @@ namespace Materias {
         [[nodiscard]] std::vector<int> DoGeral() const;
 
         /// Esta materia esta liberada para este progresso? Nao recorre: "aprovado em X" olha a nota
-        /// de X, e nao se X esta desbloqueada. A optativa com preco abre com a regra cumprida e
-        /// comprada.
+        /// de X, e nao se X esta desbloqueada. A optativa comprada quando custava horas continua aberta.
         [[nodiscard]] bool Desbloqueada(int indice, const Progresso& progresso) const;
-        /// So a regra (aprovacoes e requisitos), sem olhar a compra: a optativa com preco ja pode
-        /// ser comprada.
+        /// So a regra: as aprovacoes e os requisitos.
         [[nodiscard]] bool RegraCumprida(int indice, const Progresso& progresso) const;
         /// Se o aluno cumpre este requisito.
         [[nodiscard]] bool Cumpre(const Requisito& r, const Progresso& progresso) const;
-        /// Quanto o aluno ja tem do que o requisito conta (as mencoes, as horas, as aprovacoes).
+        /// Quanto o aluno ja tem do que o requisito conta (as mencoes, as aprovacoes).
         [[nodiscard]] int Contagem(const Requisito& r, const Progresso& progresso) const;
         /// A lista do que a materia pede, item por item, cada um cumprido ou nao: a regra (uma linha
-        /// por materia exigida, ou a das aprovacoes na coluna) e os requisitos. Sem o preco.
+        /// por materia exigida, ou a das aprovacoes na coluna) e os requisitos.
         [[nodiscard]] std::vector<ItemDaExigencia> Itens(int indice, const Progresso& progresso) const;
         /// A materia secreta que este aluno ainda nao abriu, e a fase tutorial: nao se mostram.
         [[nodiscard]] bool Escondida(int indice, const Progresso& progresso) const;
 
-        /// O aluno ja comprou esta optativa?
-        [[nodiscard]] bool Comprada(int indice, const Progresso& progresso) const;
-        /// O preco em horas (0: nao se compra).
-        [[nodiscard]] int PrecoDe(int indice) const;
         /// Liberada para todos estes alunos - a dupla: a materia so abre se estiver aberta para os
         /// dois, e o mapa e o de quem esta mais atras. Sem ninguem, fechada.
         [[nodiscard]] bool DesbloqueadaParaTodos(int indice, const std::vector<const Progresso*>& progressos) const;

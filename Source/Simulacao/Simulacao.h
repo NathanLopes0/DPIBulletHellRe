@@ -47,8 +47,8 @@ namespace Simulacao {
         std::string candidatos;       ///< --candidatos "INF110,INF213": abre a tela que escolhe o orientador,
                                       ///< como se o aluno tivesse passado nessas materias (para fotografa-la),
                                       ///< no nivel de --dificil: o 100 da primeira no Dificil e a medalha do cartao
-        std::string cena;             ///< --cena selecao|boletim|horas|atracao|entrada|personagem|comojogar|troca|comeco: com --candidatos, abre essa tela no lugar
-        std::string atividades;       ///< --atividades "virada,podio": com --candidatos, as horas que o aluno ja tem
+        std::string cena;             ///< --cena selecao|boletim|atracao|entrada|personagem|comojogar|troca|comeco: com --candidatos, abre essa tela no lugar
+        std::string atividades;       ///< --atividades "mira@INF213,compra@INF425": com --candidatos, os desafios e o que mais a ficha do aluno ja marca
         bool dificil = false;         ///< --dificil; sem ele, Normal
         bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
         std::string aprendizados;     ///< --aprendizados "overclock,agentes": com --semestre, o que o aluno ja sabe

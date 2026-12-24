@@ -96,7 +96,7 @@ TEST_CASE("Boletim: as optativas numa secao so, no fim, e fora da conta das apro
       "materias": [
         { "codigo": "A1", "nome": "INF 1", "professor": "Ana", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
         { "codigo": "OP", "nome": "INF 9", "professor": "Eva", "coluna": 2, "optativa": true,
-          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A1"], "preco": 5 } },
+          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A1"] } },
         { "codigo": "B1", "nome": "INF 2", "professor": "Bia", "coluna": 1,
           "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A1"] } }
       ]

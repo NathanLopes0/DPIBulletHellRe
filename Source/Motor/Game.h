@@ -344,9 +344,8 @@ public:
     /// Troca a aparencia e grava, se o aluno estiver identificado.
     void DefinirAparencia(const Personagens::Aparencia& aparencia);
 
-    /// As atividades complementares (Horas.h) que o aluno desta posicao acabou de cumprir: entram no
-    /// progresso dele, e vao para o disco com a nota (RegistrarNota, que vem depois). Devolve as que
-    /// ele ainda nao tinha.
+    /// Os desafios (Mencoes.h) que o aluno desta posicao acabou de cumprir: entram no progresso dele, e
+    /// vao para o disco com a nota (RegistrarNota, que vem depois). Devolve os que ele ainda nao tinha.
     std::vector<std::string> RegistrarAtividades(size_t posicao, const std::vector<std::string>& chaves);
 
     /// Se o progresso desta posicao vai para o disco. Visitante nao grava.
@@ -359,14 +358,15 @@ public:
     /// Na dupla, as posicoes para quem a materia ainda esta fechada (vazio se esta aberta para todos).
     [[nodiscard]] std::vector<size_t> FechadaPara(int subject) const;
 
-    /// Compra a optativa com horas para quem ainda nao a tem (Horas::PodeComprar): cada aluno paga
-    /// o preco com o proprio saldo, e a ficha vai para o disco. Compra para todos ou para ninguem:
-    /// se um da dupla nao pode, nada muda. Devolve se comprou.
-    bool ComprarMateria(int subject);
-    /// Para quem desenvolve (F9 na selecao de fases): desfaz a matricula em todas as optativas de
-    /// todos os alunos em jogo - as horas voltam, e a optativa fecha de novo. Grava a ficha.
-    /// Devolve quantas matriculas desfez.
-    int DesfazerMatriculas();
+    /// A optativa que abriu para todos em jogo e ainda nao teve a festa para alguem deles
+    /// (Materias::ChaveDaAbertura): a selecao de fases a faz. -1 quando nao ha.
+    [[nodiscard]] int OptativaParaFestejar();
+    /// A festa da optativa comecou: grava na ficha de todos em jogo, e ela nao se repete.
+    void MarcarFestejada(int subject);
+    /// Para quem desenvolve (F9 na selecao de fases): as festas das optativas e as revelacoes (a da
+    /// secreta, que fecha de novo se foi aberta a mao, e a do Modo Semestre) voltam a acontecer, para
+    /// todos os alunos em jogo. Grava a ficha. Devolve quantas festas e secretas voltaram.
+    int RefazerAsFestas();
     /// Para quem desenvolve (F10 na selecao de fases): abre as materias secretas para todos os
     /// alunos em jogo, sem a regra (Materias::ChaveDaLiberacao). Grava a ficha; o F9 fecha de novo.
     /// Devolve quantas abriu.
