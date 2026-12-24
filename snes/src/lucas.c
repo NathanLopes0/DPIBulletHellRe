@@ -11,6 +11,8 @@
  */
 #pragma static-locals(on)
 #pragma code-name("LUCASCODE")
+#pragma rodata-name("LUCASRO")
+#pragma bss-name("LUCASBSS")
 
 #include <string.h>
 #include "game.h"
@@ -632,7 +634,7 @@ static void phase_masmorra(void) {
             tx = ppx(p) - key_x; ty = ppy(p) - key_y;
             if (tx > -10 && tx < 10 && ty > -12 && ty < 12) {
                 key_held = p + 1;
-                message(S_CHAVE, 1);
+                message("Você pegou a chave pequena!", 1);
                 play(SFX_PONTO_EXTRA, 3);
             }
         }
@@ -646,7 +648,7 @@ static void phase_masmorra(void) {
             p_elixir[p] = 360;                       /* Degrau::bonus = 6 s */
             drink_t = 72;                            /* kErguido */
             drink_p = p;
-            message(S_ELIXIR, 5);
+            message("Você bebeu o Elixir!", 5);
             play(SFX_APROVADO, 3);
             end_round(M_ALUNO);
             return;
@@ -665,7 +667,7 @@ static void phase_masmorra(void) {
         } else lighting = 0;
     } else if (walk_to(chest_x, chest_y - 34, 13)) {
         chest_open = 1;
-        message(S_BEBEU, 4);
+        message("O professor bebeu o Elixir!", 4);
         play(SFX_REPROVADO, 2);
         end_round(M_FURIA);
         return;
@@ -787,7 +789,7 @@ static void phase_fenix(void) {
             }
         } else if (tick(1, 240)) {
             bc_warn = 36;                              /* kAvisoDoBroadcast */
-            txtc(3, 7, S_BROADCAST);
+            txtc(3, 7, "PubSub.broadcast");
         }
         /* o corpo dela queima */
         for (p = 0; p < nplayers; ++p) {
@@ -802,7 +804,7 @@ static void phase_fenix(void) {
             ++fe_ver;
             fe_hp = 30;
             fe_state = F_VOANDO;
-            message(S_RENASCE, 4);
+            message("A fênix renasceu!", 4);
             play(SFX_DISPARO_A, 1);
         }
     } else if (fe_state == F_APAGADA) {
@@ -838,10 +840,6 @@ static void draw_fenix(void) {
 
 /* ================================================================== as entradas */
 void lucas_begin(void) {
-    phase_name[0] = S_L1; phase_sub[0] = S_L1B;
-    phase_name[1] = S_L2; phase_sub[1] = S_L2B;
-    phase_name[2] = S_L3; phase_sub[2] = S_L3B;
-    phase_name[3] = S_L4; phase_sub[3] = S_L4B;
     dv_on = 0;
     set_cg(&pal_editor[0], 32, 9);
 }
@@ -978,7 +976,7 @@ void lucas_event(void) {
                 ash_hp = 6;
                 if (fe_y > 190) fe_y = 190;
                 add_nota(300);                      /* kPremioPorDerrubar */
-                message(S_FENIX_CAIU, 1);
+                message("A fênix virou cinzas!", 1);
                 play(SFX_EXPLICOU, 3);
                 bc_warn = 0;
                 clear_row(3);
@@ -988,7 +986,7 @@ void lucas_event(void) {
                 fe_state = F_APAGADA;
                 fe_timer = 240;                     /* kApagada = 4 s */
                 add_nota(200);                      /* kPremioPorApagar */
-                message(S_CINZAS, 5);
+                message("As cinzas se apagaram!", 5);
                 play(SFX_PONTO_EXTRA, 3);
             }
         }

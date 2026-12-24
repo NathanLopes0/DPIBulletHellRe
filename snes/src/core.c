@@ -21,8 +21,9 @@ u8 p_slow[2], p_freeze[2];
 u16 p_elixir[2];
 u16 gain_mult;
 u8 boss_pal;
-const char* phase_name[4];
-const char* phase_sub[4];
+u16 tiros, de_perto;
+u8 dificil, orientador, fases_n, tem_exame;
+u16 fase_quadros;
 u8 evc_t, evc_a, evc_used;
 u16 evc_b;
 s16 evc_x, evc_y;
@@ -39,14 +40,6 @@ u16 rnd(void) {
     seed ^= seed >> 9;
     seed ^= seed << 8;
     return seed;
-}
-
-s16 cosm(u8 a, s16 r) {
-    return (costab[a] * r) >> 7;
-}
-
-s16 sinm(u8 a, s16 r) {
-    return (costab[(u8)(a - 64)] * r) >> 7;
 }
 
 /* ------------------------------------------------------------------ texto (BG3) */
@@ -116,15 +109,73 @@ void fmt_u(u16 v) {
     nbuf[i] = 0;
 }
 
-/* ------------------------------------------------------------------ sprites, som, mensagens */
-void spr(s16 x, s16 y, u16 ta, u8 big) {
-    ox = x;
-    oy = y;
-    ot = ta;
-    osz = big;
-    oam_put();
+/* ------------------------------------------------------------------ o placar */
+char ps[34];
+u8 ps_n;
+
+void ps_reset(void) { ps_n = 0; ps[0] = 0; }
+
+void ps_ch(u8 c) {
+    if (ps_n < 32) ps[ps_n++] = c;
+    ps[ps_n] = 0;
 }
 
+void ps_add(const char* s) {
+    while (*s) ps_ch(*s++);
+}
+
+void ps_num(s16 v) {
+    if (v < 0) {
+        ps_ch('-');
+        v = -v;
+    }
+    fmt_u(v);
+    ps_add(nbuf);
+}
+
+void placar(u8 row, u8 pal) {
+    clear_row(row);
+    txtc(row, pal, ps);
+}
+
+/* ------------------------------------------------------------------ o BG2 */
+u8 fa_x[MAXFA], fa_y[MAXFA], fa_w[MAXFA], fa_h[MAXFA], fa_av[MAXFA], fa_on[MAXFA], fa_volta[MAXFA];
+
+void bg2n(u8 x, u8 y, u8 n, u8 vertical, u8 tile, u8 pal) {
+    u8 i = (u8)bg2q_fim >> 1, prox;
+    if (!n || x > 31 || y > 27) return;
+    prox = i + 1;
+    if (prox == QBG2) prox = 0;
+    while ((u8)(prox << 1) == (u8)bg2q_ini) wait_frame();   /* cheia: o vblank abre lugar */
+    bg2q_a[i] = (0x5C00 + ((u16)y << 5) + x) | (vertical ? 0x8000 : 0);
+    bg2q_v[i] = tile ? tile | ((u16)pal << 10) | 0x2000 : 0;
+    bg2q_n[i] = n;
+    bg2q_fim = (u16)prox << 1;
+}
+
+void bg2_ret(u8 x, u8 y, u8 w, u8 h, u8 tile, u8 pal) {
+    u8 i;
+    if (h > w) for (i = 0; i < w; ++i) bg2n(x + i, y, h, 1, tile, pal);
+    else for (i = 0; i < h; ++i) bg2n(x, y + i, w, 0, tile, pal);
+}
+
+void bg2_caixa(u8 x, u8 y, u8 w, u8 h, u8 pal) {
+    u8 r = x + w - 1, b = y + h - 1;
+    bg2n(x + 1, y, w - 2, 0, BG_T, pal);
+    bg2n(x + 1, b, w - 2, 0, BG_B, pal);
+    bg2n(x, y + 1, h - 2, 1, BG_L, pal);
+    bg2n(r, y + 1, h - 2, 1, BG_R, pal);
+    bg2n(x, y, 1, 0, BG_TL, pal);
+    bg2n(r, y, 1, 0, BG_TR, pal);
+    bg2n(x, b, 1, 0, BG_BL, pal);
+    bg2n(r, b, 1, 0, BG_BR, pal);
+}
+
+void bg2_limpa(void) {
+    bg2_ret(0, 0, 32, 28, 0, 0);
+}
+
+/* ------------------------------------------------------------------ sprites, som, mensagens */
 void play(u8 id, u8 ch) {
     sfx_id = id;
     sfx_ch = ch;
@@ -155,14 +206,6 @@ void draw_boss(s16 x, s16 y, u8 pal) {
     spr(l + 16, t + 32, TA(T_BOSS + 66, attr), 1);
 }
 
-s16 ppx(u8 p) {
-    return px[p] >> 4;
-}
-
-s16 ppy(u8 p) {
-    return py[p] >> 4;
-}
-
 u8 nearest_player(s16 x, s16 y) {
     s16 d0, d1, e;
     if (nplayers == 1) return 0;
@@ -180,14 +223,18 @@ void kill_bullets(void) {
 }
 
 /* ------------------------------------------------------------------ disparos */
-void fire1(s16 x, s16 y, u8 ang, u8 spd, u16 kind, u16 flags) {
-    sp_x = x << 4;
-    sp_y = y << 4;
-    sp_ang = ang;
-    sp_spd = spd;
-    sp_kind = kind;
-    sp_flags = flags;
-    spawn();
+u8 solta(s16 x, s16 y, s16 vx, s16 vy, u16 kind, u16 flags) {
+    fire1(x, y, 0, 0, kind, flags);
+    if (sp_ret == 0xFFFF) return 255;
+    bvx[sp_ret] = vx;
+    bvy[sp_ret] = vy;
+    return (u8)sp_ret;
+}
+
+void dirige(u8 slot, u8 ang, u8 spd) {
+    if (dificil) spd += spd >> 2;
+    bvx[slot] = (costab[ang] * (s16)spd) >> 7;
+    bvy[slot] = (costab[(u8)(ang - 64)] * (s16)spd) >> 7;
 }
 
 u8 aim_at(s16 x, s16 y, u8 p) {
@@ -253,7 +300,7 @@ void take_hit(u8 p) {
     sub_nota(nplayers == 1 ? 600 : 240);   /* kPerdaPorAcerto, repartido e aliviado em dupla */
     if (hits_taken < 255) ++hits_taken;
     phase_hit = 1;
-    inv[p] = 120;
+    inv[p] = dificil ? 45 : 120;
     pcol[p] = 0;
     flash_r = 10;
     flash_g = 0;

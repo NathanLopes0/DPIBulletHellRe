@@ -13,11 +13,13 @@
  */
 #pragma static-locals(on)
 #pragma code-name("ANDRECODE")
+#pragma rodata-name("ANDRERO")
+#pragma bss-name("ANDREBSS")
 
 #include <string.h>
 #include "game.h"
 
-#define K_PONTO TA(DT_PONTO, DA_PONTO)
+#define K_PTVIRG TA(DT_PONTO, DA_PONTO)
 #define K_BYTE  TA(DT_BYTE, DA_BYTE)
 
 static const u8 bal_tile[4] = { DT_BALAO_BRANCO, DT_BALAO_VERMELHO, DT_BALAO_AZUL, DT_BALAO_AMARELO };
@@ -27,26 +29,6 @@ static const u8 dig_tile[15] = { DT_DIG_0, DT_DIG_1, DT_DIG_2, DT_DIG_3, DT_DIG_
                                  DT_DIG_7, DT_DIG_8, DT_DIG_9, DT_DIG_A, DT_DIG_B, DT_DIG_C, DT_DIG_D, DT_DIG_E };
 /* o meio de cada casa do vetor (12 casas de 256/12 px) */
 static const u8 cell_x[12] = { 11, 32, 53, 75, 96, 117, 139, 160, 181, 203, 224, 245 };
-
-/* ------------------------------------------------------------------ o placar */
-static char ps[34];
-static u8 ps_n;
-
-static void ps_reset(void) { ps_n = 0; ps[0] = 0; }
-static void ps_add(const char* s) {
-    while (*s && ps_n < 32) ps[ps_n++] = *s++;
-    ps[ps_n] = 0;
-}
-static void ps_num(s16 v) {
-    if (v < 0) { ps_add("-"); v = -v; }
-    if (v >= 10) { ps[ps_n++] = '0' + (u8)(v / 10); }
-    ps[ps_n++] = '0' + (u8)(v % 10);
-    ps[ps_n] = 0;
-}
-static void placar(u8 row, u8 pal) {
-    clear_row(row);
-    txtc(row, pal, ps);
-}
 
 /* ------------------------------------------------------------------ o professor anda */
 static s16 goal_x, goal_y;
@@ -481,7 +463,7 @@ static u8 func_update(void) {
         case 1: case 3:
             p = pick_target();
             fan(boss_px, boss_py + 8, aim_at(boss_px, boss_py + 8, p), fa, (u8)(36 / (fa > 1 ? fa - 1 : 1)),
-                21, K_PONTO, TGT(p));
+                21, K_PTVIRG, TGT(p));
             boss_sound();
             fstage = 2;
             break;
@@ -566,10 +548,6 @@ static void prova_update(void) {
 static u8 step, busy;
 
 void andre_begin(void) {
-    phase_name[0] = S_A1; phase_sub[0] = S_A1B;
-    phase_name[1] = S_A2; phase_sub[1] = S_A2B;
-    phase_name[2] = S_A3; phase_sub[2] = S_A3B;
-    phase_name[3] = S_A4; phase_sub[3] = S_A4B;
     goal_x = 128;
     goal_y = 84;
 }
@@ -600,7 +578,7 @@ void andre_update(void) {
     if (phase_t < 70) return;
     if (phase < 3 && !(phase_t % (phase == 0 ? 140 : 170))) {
         u8 p = pick_target();
-        fan(boss_px, boss_py + 8, aim_at(boss_px, boss_py + 8, p), 3, 10, 16, K_PONTO, TGT(p));
+        fan(boss_px, boss_py + 8, aim_at(boss_px, boss_py + 8, p), 3, 10, 16, K_PTVIRG, TGT(p));
     }
     switch (phase) {
     case 0:

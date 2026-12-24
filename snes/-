@@ -1,0 +1,586 @@
+; da65 V2.18 - Ubuntu 2.19-1
+; Created:    2026-12-24 14:58:33
+; Input file: /tmp/b0.bin
+; Page:       1
+
+
+        .setcpu "65C02"
+
+L2020           := $2020
+L4749           := $4749
+L514E           := $514E
+L7A7B           := $7A7B
+L7D7D           := $7D7D
+L9EC8           := $9EC8
+LA02F           := $A02F
+LA037           := $A037
+LA2A1           := $A2A1
+LA2C1           := $A2C1
+        .byte   $03
+        lda     $00
+        sec
+        sbc     #$02
+        sta     $00
+        bcs     LA30C
+        dec     $01
+LA30C:  lda     ($00),y
+        tax
+        dey
+        lda     ($00),y
+        ldy     #$00
+        sta     ($00),y
+        iny
+        txa
+        sta     ($00),y
+        rts
+
+        stx     $11
+        cpx     #$00
+        bpl     LA324
+        jsr     LA2A1
+LA324:  sta     $0E
+        stx     $0F
+        jsr     LA02F
+        stx     $10
+        cpx     #$00
+        bpl     LA334
+        jsr     LA2A1
+LA334:  sta     $08
+        stx     $09
+        jmp     LA458
+
+        sta     $10
+        jsr     LA02F
+        ldy     $10
+        pha
+        tya
+        and     #$0F
+        beq     LA358
+        sec
+        sbc     #$08
+        beq     LA35A
+        bcc     LA35F
+        tay
+        pla
+LA351:  asl     a
+        dey
+        bne     LA351
+        tax
+        tya
+        rts
+
+LA358:  pla
+        rts
+
+LA35A:  pla
+        tax
+        lda     #$00
+        rts
+
+LA35F:  adc     #$08
+        tay
+        pla
+        stx     $10
+LA365:  asl     a
+        rol     $10
+        dey
+        bne     LA365
+        ldx     $10
+        rts
+
+        sta     $10
+        jsr     LA02F
+        ldy     $10
+        pha
+        tya
+        and     #$0F
+        beq     LA38C
+        sec
+        sbc     #$08
+        beq     LA38E
+        bcc     LA393
+        tay
+        pla
+        txa
+LA385:  lsr     a
+        dey
+        bne     LA385
+        ldx     #$00
+        rts
+
+LA38C:  pla
+        rts
+
+LA38E:  pla
+        txa
+        ldx     #$00
+        rts
+
+LA393:  adc     #$08
+        tay
+        pla
+        stx     $10
+LA399:  lsr     $10
+        ror     a
+        dey
+        bne     LA399
+        ldx     $10
+        rts
+
+        stx     $10
+        lsr     $10
+        ror     a
+        ldx     $10
+        rts
+
+        stx     $10
+        lsr     $10
+        ror     a
+        lsr     $10
+        ror     a
+        ldx     $10
+        rts
+
+        stx     $10
+        lsr     $10
+        ror     a
+        lsr     $10
+        ror     a
+        lsr     $10
+        ror     a
+        ldx     $10
+        rts
+
+        stx     $10
+        lsr     $10
+        ror     a
+        lsr     $10
+        ror     a
+        lsr     $10
+        ror     a
+        lsr     $10
+        ror     a
+        ldx     $10
+        rts
+
+        pha
+        sty     $10
+        ldy     #$01
+        lda     ($00),y
+        sta     $09
+        dey
+        lda     ($00),y
+        sta     $08
+        ldy     $10
+        pla
+        sta     ($08),y
+        jmp     LA037
+
+        ldy     #$00
+        sta     ($00),y
+        iny
+        pha
+        txa
+        sta     ($00),y
+        pla
+        rts
+
+        sty     $10
+        pha
+        ldy     #$01
+        lda     ($00),y
+        sta     $09
+        dey
+        lda     ($00),y
+        sta     $08
+        ldy     $10
+        iny
+        txa
+        sta     ($08),y
+        dey
+        pla
+        sta     ($08),y
+        jmp     LA037
+
+        ldx     #$00
+        sec
+        eor     #$FF
+        ldy     #$00
+        adc     ($00),y
+        iny
+        pha
+        txa
+        eor     #$FF
+        adc     ($00),y
+        tax
+        pla
+        jmp     L9EC8
+
+        ldy     #$00
+        sec
+        eor     #$FF
+        adc     ($00),y
+        sta     ($00),y
+        pha
+        iny
+        txa
+        eor     #$FF
+        adc     ($00),y
+        sta     ($00),y
+        tax
+        pla
+        rts
+
+        tya
+        eor     #$FF
+        sec
+        adc     $00
+        sta     $00
+        bcs     LA446
+        dec     $01
+LA446:  rts
+
+        ldx     #$00
+        sta     $0E
+        stx     $0F
+        jsr     LA2C1
+        jsr     LA458
+        lda     $08
+        ldx     $09
+        rts
+
+LA458:  lda     #$00
+        sta     $03
+        ldy     #$10
+        ldx     $0F
+        beq     LA481
+LA462:  asl     $08
+        rol     $09
+        rol     a
+        rol     $03
+        tax
+        cmp     $0E
+        lda     $03
+        sbc     $0F
+        bcc     LA47A
+        sta     $03
+        txa
+        sbc     $0E
+        tax
+        inc     $08
+LA47A:  txa
+        dey
+        bne     LA462
+        sta     $02
+        rts
+
+LA481:  asl     $08
+        rol     $09
+        rol     a
+        bcs     LA48C
+        cmp     $0E
+        bcc     LA490
+LA48C:  sbc     $0E
+        inc     $08
+LA490:  dey
+        bne     LA481
+        sta     $02
+        rts
+
+        ldx     #$00
+        sta     $0E
+        stx     $0F
+        jsr     LA2C1
+        jsr     LA458
+        lda     $02
+        ldx     $03
+        rts
+
+        lda     #$02
+        sta     $08
+        lda     #$02
+        sta     $09
+        lda     #$00
+        tay
+        ldx     #$15
+        beq     LA4C0
+LA4B6:  sta     ($08),y
+        iny
+        bne     LA4B6
+        inc     $09
+        dex
+        bne     LA4B6
+LA4C0:  cpy     #$57
+        beq     LA4C9
+        sta     ($08),y
+        iny
+        bne     LA4C0
+LA4C9:  rts
+
+        .byte   $01
+LA4CB:  tsb     $10
+        rti
+
+        brk
+        bbr7    $7F,LA551
+        bbr7    $7E,LA553
+        ror     L7D7D,x
+        .byte   $7C
+LA4D9:  .byte   $7B
+        ply
+        ply
+        adc     $7678,y
+        adc     $74,x
+        .byte   $73
+        adc     ($70),y
+        bbr6    $6D,LA552
+        ror     a
+        pla
+        ror     $64
+        .byte   $62
+        rts
+
+        lsr     $5A5C,x
+        cli
+        eor     $53,x
+        eor     ($4E),y
+        .byte   $4C
+LA4F6:  eor     #$47
+        .byte   $44
+        eor     ($3F,x)
+        bit     $3639,x
+        .byte   $33
+        and     ($2E),y
+        .byte   $2B
+        plp
+LA503:  and     $22
+        bbr1    $1C,LA521
+        asl     $13,x
+        bpl     LA518
+        ora     #$06
+LA50E:  .byte   $03
+        brk
+        sbc     $F7FA,x
+        .byte   $F4
+        beq     LA503
+        nop
+        .byte   $E7
+LA518:  cpx     $E1
+        dec     $D8DB,x
+        cmp     $D2,x
+        .byte   $CF
+        .byte   $CD
+LA521:  dex
+        smb4    $C4
+        cmp     ($BF,x)
+        ldy     $B7B9,x
+        ldy     $B2,x
+        bbs2    $AD,LA4D9
+        tay
+        ldx     $A4
+        ldx     #$A0
+        stz     $9A9C,x
+        tya
+        stx     $95,y
+        .byte   $93
+        sta     ($90),y
+        bbs0    $8D,LA4CB
+        .byte   $8B
+        txa
+        dey
+        smb0    $86
+        stx     $85
+        sty     $83
+        .byte   $83
+        .byte   $82
+        .byte   $82
+        .byte   $82
+        sta     ($81,x)
+        sta     ($81,x)
+        .byte   $81
+LA551:  .byte   $81
+LA552:  .byte   $81
+LA553:  .byte   $82
+        .byte   $82
+        .byte   $82
+        .byte   $83
+        .byte   $83
+        sty     $85
+        stx     $86
+        smb0    $88
+        txa
+        .byte   $8B
+        sty     $8F8D
+        bcc     LA4F6
+        .byte   $93
+        sta     $96,x
+        tya
+        txs
+        stz     $A09E
+        ldx     #$A4
+        ldx     $A8
+        .byte   $AB
+        lda     $B2AF
+        ldy     $B7,x
+        lda     $BFBC,y
+        cmp     ($C4,x)
+        smb4    $CA
+        cmp     $D2CF
+        cmp     $D8,x
+        stp
+        dec     $E4E1,x
+        smb6    $EA
+        sbc     $F4F0
+        smb7    $FA
+        sbc     $0300,x
+        asl     $09
+        tsb     $1310
+        asl     $19,x
+        trb     $221F
+        and     $28
+        .byte   $2B
+        rol     $3331
+        rol     $39,x
+        bit     $413F,x
+        .byte   $44
+        rmb4    $49
+        jmp     L514E
+
+        .byte   $53
+        eor     $58,x
+        phy
+        .byte   $5C
+        lsr     $6260,x
+        stz     $66
+        pla
+        ror     a
+        .byte   $6B
+        adc     $706F
+        adc     ($73),y
+        stz     $75,x
+        ror     $78,x
+        adc     $7A7A,y
+        .byte   $7B
+        jmp     (L7D7D,x)
+        ror     $7E7E,x
+        bbr7    $7F,LA64E
+        brk
+        ora     ($03,x)
+        tsb     $05
+        asl     $08
+        ora     #$0A
+        .byte   $0B
+        tsb     $0F0D
+        bpl     LA5EF
+        ora     ($13)
+        trb     $15
+        asl     $17,x
+        clc
+        .byte   $19
+LA5E6:  ora     $1B1A,y
+        trb     $1D1D
+        asl     $1F1F,x
+LA5EF:  jsr     L2020
+        bbs7    $F8,LA5E6
+        sbc     #$E2
+        stp
+        .byte   $D3
+        cpy     $BEC5
+        smb3    $B0
+        tax
+        .byte   $A3
+        stz     $9096
+        bit     #$83
+        adc     $7177,x
+        .byte   $6B
+        ror     $60
+        .byte   $5B
+        eor     $50,x
+        .byte   $4B
+        lsr     $41
+        bit     $3337,x
+        rol     $262A
+        .byte   $22
+        asl     $171A,x
+        trb     $10
+        ora     $080B
+        asl     $04
+        .byte   $02
+        ora     ($00,x)
+        .byte   $FF
+        .byte   $FF
+LA627:  bbs7    $FF,$A629
+LA62A:  bbs7    $FF,$A62C
+LA62D:  bbs7    $FF,$A62F
+LA630:  bbs7    $FF,$A632
+LA633:  bbs7    $FF,$A635
+LA636:  bbs7    $FF,$A638
+LA639:  bbs7    $FF,$A63B
+LA63C:  bbs7    $FF,$A63E
+LA63F:  bbs7    $FF,$A641
+LA642:  bbs7    $FF,$A644
+LA645:  bbs7    $FF,$A647
+LA648:  bbs7    $FF,$A64A
+LA64B:  bbs7    $FF,$A64D
+LA64E:  .byte   $FF
+        .byte   $FF
+LA650:  bbs7    $FF,$A652
+LA653:  bbs7    $FF,$A655
+LA656:  bbs7    $FF,$A658
+LA659:  bbs7    $FF,$A65B
+LA65C:  bbs7    $FF,$A65E
+LA65F:  bbs7    $FF,$A661
+LA662:  bbs7    $FF,$A664
+LA665:  bbs7    $FF,$A667
+LA668:  bbs7    $FF,$A66A
+LA66B:  bbs7    $FF,$A66D
+LA66E:  bbs7    $FF,$A670
+LA671:  bbs7    $FF,$A673
+LA674:  bbs7    $FF,$A676
+LA677:  bbs7    $FF,$A679
+LA67A:  bbs7    $FF,$A67C
+LA67D:  bbs7    $FF,$A67F
+LA680:  bbs7    $FF,$A682
+LA683:  bbs7    $FF,$A685
+LA686:  bbs7    $FF,$A688
+LA689:  bbs7    $FF,$A68B
+LA68C:  bbs7    $FF,$A68E
+LA68F:  bbs7    $FF,$A691
+LA692:  bbs7    $FF,$A694
+LA695:  bbs7    $FF,$A697
+LA698:  bbs7    $FF,$A69A
+LA69B:  bbs7    $FF,$A69D
+LA69E:  bbs7    $FF,$A6A0
+LA6A1:  bbs7    $FF,$A6A3
+LA6A4:  bbs7    $FF,$A6A6
+LA6A7:  bbs7    $FF,$A6A9
+LA6AA:  bbs7    $FF,$A6AC
+LA6AD:  bbs7    $FF,$A6AF
+LA6B0:  bbs7    $FF,$A6B2
+LA6B3:  bbs7    $FF,$A6B5
+LA6B6:  bbs7    $FF,$A6B8
+LA6B9:  bbs7    $FF,$A6BB
+LA6BC:  bbs7    $FF,$A6BE
+LA6BF:  bbs7    $FF,$A6C1
+LA6C2:  bbs7    $FF,$A6C4
+LA6C5:  bbs7    $FF,$A6C7
+LA6C8:  bbs7    $FF,$A6CA
+LA6CB:  bbs7    $FF,$A6CD
+LA6CE:  bbs7    $FF,$A6D0
+LA6D1:  bbs7    $FF,$A6D3
+LA6D4:  bbs7    $FF,$A6D6
+LA6D7:  bbs7    $FF,$A6D9
+LA6DA:  bbs7    $FF,$A6DC
+LA6DD:  bbs7    $FF,$A6DF
+LA6E0:  bbs7    $FF,$A6E2
+LA6E3:  bbs7    $FF,$A6E5
+LA6E6:  bbs7    $FF,$A6E8
+LA6E9:  bbs7    $FF,$A6EB
+LA6EC:  bbs7    $FF,$A6EE
+LA6EF:  bbs7    $FF,$A6F1
+LA6F2:  bbs7    $FF,$A6F4
+LA6F5:  bbs7    $FF,$A6F7
+LA6F8:  bbs7    $FF,$A6FA
+LA6FB:  bbs7    $FF,$A6FD
+LA6FE:  .byte   $FF
+        .byte   $FF
