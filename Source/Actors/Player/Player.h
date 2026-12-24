@@ -11,6 +11,7 @@
 
 #include "../Actor.h"
 #include "PilotoDoAluno.h"
+#include "../../Entrada/EixoDoManche.h"
 #include "../../Entrada/Painel.h"
 #include "../../Regras/Acerto.h"
 #include "../../Regras/Plataforma.h"
@@ -192,6 +193,7 @@ private:
     /// nao o botao segurado.
     void LerBotaoDoSinal(const Uint8* state);
     bool mSinalAntes = false;
+    EixoDoManche mEixoX, mEixoY;
     /// Quem anda no lugar do manche quando o jogo roda sozinho.
     PilotoDoAluno mPiloto;
     /// Se o aluno esta andando: decide a animacao.
