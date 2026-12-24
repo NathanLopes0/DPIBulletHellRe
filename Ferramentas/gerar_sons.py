@@ -17,6 +17,8 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   explicou com mais um degrau, porque foram os dois.
 - Assets/Sounds/dano.wav: um tiro acertou o aluno, e a nota caiu. Um baque abafado que desce, com um
   estalo no comeco: mais grave que tudo o que toca na luta, para se ouvir sem subir o volume.
+- Assets/Sounds/ponto_extra.wav: o aluno pegou um Ponto Extra. Um "pop" de bolha e quatro notas subindo,
+  re-sol-si-re, com a ultima acesa num acorde e um eco: a recompensa. Antes era o powerup.wav, um chiado.
 - Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
   que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
 - Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
@@ -111,6 +113,24 @@ DURACAO_DO_DANO = 0.24
 
 VOLUME_DO_CARIMBO = 0.8
 DURACAO_DO_CARIMBO = 0.26
+
+# ---- O Ponto Extra ----
+
+SUBIDA_DO_PONTO_EXTRA = [        # re-sol-si, depressa, e o re de cima
+    (1174.7, 0.03, 0.055),
+    (1568.0, 0.085, 0.055),
+    (1975.5, 0.14, 0.055),
+    (2349.3, 0.195, 0.24),
+]
+SINOS_DO_PONTO_EXTRA = [         # o acorde de sol embaixo da ultima nota
+    (784.0, 0.03, 0.20),
+    (1174.7, 0.195, 0.40),
+    (1568.0, 0.195, 0.40),
+    (2349.3, 0.195, 0.40),
+]
+ECO_DO_PONTO_EXTRA = 0.11
+DURACAO_DO_PONTO_EXTRA = 0.62
+VOLUME_DO_PONTO_EXTRA = 0.15
 
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
@@ -338,6 +358,25 @@ def amostras_do_carimbo():
     return saida
 
 
+def amostras_do_ponto_extra():
+    n = int(TAXA * DURACAO_DO_PONTO_EXTRA)
+    seco = []
+    fase = 0.0
+    for i in range(n):
+        t = i / TAXA
+        # O pop da bolha: um tom curto que sobe de 300 a 900 Hz.
+        fase += (300.0 + 600.0 * min(1.0, t / 0.045)) / TAXA
+        pop = math.sin(2 * math.pi * fase) * min(1.0, t / 0.003) * max(0.0, 1.0 - t / 0.05)
+        seco.append(0.28 * pop + amostra_quadrada(t, SUBIDA_DO_PONTO_EXTRA, VOLUME_DO_PONTO_EXTRA)
+                    + amostra_do_sinal(t, SINOS_DO_PONTO_EXTRA, 0.22, 9.0))
+    atraso = int(TAXA * ECO_DO_PONTO_EXTRA)
+    saida = []
+    for i, v in enumerate(seco):
+        eco = 0.28 * seco[i - atraso] if i >= atraso else 0.0
+        saida.append((v + eco) * min(1.0, (n - i) / (0.08 * TAXA)))
+    return saida
+
+
 def amostras_da_peca():
     # O mesmo estalo da palma, um so e mais curto.
     sorteio = random.Random(20261201)
@@ -387,6 +426,7 @@ def main(pasta):
     gravar(os.path.join(pasta, 'dano.wav'), amostras_do_dano())
     gravar(os.path.join(pasta, 'carimbo.wav'), amostras_do_carimbo())
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
+    gravar(os.path.join(pasta, 'ponto_extra.wav'), amostras_do_ponto_extra())
     mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
              for i in range(int(TAXA * DURACAO_DE_MUDAR))]
     gravar(os.path.join(pasta, 'menu_mudar.wav'), mudar)

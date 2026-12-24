@@ -51,7 +51,7 @@ namespace {
             }
             mIdade = 0.0f;
             mCarimbo.Bater("com reposição", campo.LugarDoCarimbo(), kBranco);
-            campo.Tocar("powerup.wav", 40);
+            campo.Tocar("ponto_extra.wav", 60);
             Agiu();
         }
 

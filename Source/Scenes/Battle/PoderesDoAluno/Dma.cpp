@@ -19,6 +19,7 @@
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF250.h"
+#include "../../../Interface/BolhaDaEstrela.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -82,7 +83,7 @@ namespace {
             const Vector2 c = campo.Centro();
             for (const Vector2& onde : mVindo) {
                 Tracejado(l, onde, c, kTraco, campo.Relogio() * kAnda, 3.0f, campo.Cor(150));
-                Circulo(l, onde, 20.0f, campo.Cor(200), 16);
+                Circulo(l, onde, BolhaDaEstrela::kRaio + 5.0f, campo.Cor(200), 24);   // por fora da bolha dela
             }
             mRotulo->GetOwner()->SetPosition(mVindo.front() + Vector2(mVindo.front().x < c.x ? -kRotulo : kRotulo, 0.0f));
         }

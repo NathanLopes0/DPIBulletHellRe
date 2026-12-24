@@ -4,10 +4,14 @@
 
 #include "ExtraPointItem.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../../Components/DrawComponents/DrawBolhaDaEstrelaComponent.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Motor/Game.h"
 #include "../../Regras/PontoExtra.h"
+#include "../../Scenes/Battle/Battle.h"
+#include "../Player/Player.h"
 
 #include "../../Motor/CaminhosArquivo.h"
 
@@ -21,6 +25,8 @@ ExtraPointItem::ExtraPointItem(Scene* scene) : Actor(scene) {
     );
     dc->AddAnimation("Idle", {0,1,2,3,4,5,6,7,8});
     dc->SetAnimation("Idle");
+    // A bolha em volta: o convite para pegar.
+    mBolha = AddComponent<DrawBolhaDaEstrelaComponent>();
 
     // Um empurrãozinho pra cima quando ele nasce, pra ficar bonitinho.
     auto rb = AddComponent<RigidBodyComponent>();
@@ -47,6 +53,7 @@ void ExtraPointItem::DefinirChao(const std::optional<Plataforma::Lado> lado, con
 void ExtraPointItem::Congelar(const bool parada) {
     if (parada == mParada) return;
     mParada = parada;
+    if (mBolha) mBolha->Parar(parada);
     auto* rb = GetComponent<RigidBodyComponent>();
     if (!rb) return;
     if (parada) {
@@ -71,7 +78,21 @@ void ExtraPointItem::CairNoChao(const float deltaTime) {
     rb->SetVelocity(agora.velocidade);
 }
 
+void ExtraPointItem::ChamarQuemPega() {
+    const auto* batalha = dynamic_cast<Battle*>(mScene);
+    if (!batalha || !mBolha) return;
+    std::optional<Vector2> perto;
+    for (const Player* aluno : batalha->Jogadores()) {
+        // Quem ainda nao tem o Ponto Extra (o Modo Semestre) nao a pega: ela nao o chama.
+        if (!aluno || aluno->CabemNoBolso() <= 0) continue;
+        const Vector2 onde = CentroDe(*aluno);
+        if (!perto || (onde - GetPosition()).LengthSq() < (*perto - GetPosition()).LengthSq()) perto = onde;
+    }
+    mBolha->Chamar(perto);
+}
+
 void ExtraPointItem::OnUpdate(float deltaTime) {
+    ChamarQuemPega();
     // Pausada, nao cai: o corpo ja esta parado (Congelar).
     if (mParada) return;
     // No jogo de plataforma, cai para o chao de agora e fica nele.
