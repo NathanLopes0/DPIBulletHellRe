@@ -67,6 +67,11 @@ namespace Resultado {
         /// quanto faltou para o mais perto. Vazia quando nao ha o que dizer.
         std::string rival;
 
+        /// No semestre, o que a prova deu: as horas complementares (QuadroDasMelhorias::DaProva) ou, na
+        /// reprovada que a Prova Substitutiva refaz, o aviso dela. Uma linha dourada, antes da devolutiva;
+        /// vazia fora dele.
+        std::string semestre;
+
         /// O que o chefe quis dizer no fim (Battle::DefinirFraseDoFim): toma o lugar da linha da
         /// devolutiva, em quem reprovou. Vazia, a devolutiva de sempre.
         std::string fraseDoFim;
@@ -94,7 +99,7 @@ namespace Resultado {
 
     /// Quantas Linhas um resumo tem no maximo: as quatro de sempre, a do rival, as duas da devolutiva e
     /// as quatro da dupla com titulos - ou, para quem passou, a da formatura e a das mencoes no lugar das
-    /// duas da devolutiva.
+    /// duas da devolutiva. No semestre nao ha recorde nem rival, e a dele cabe.
     constexpr int kLinhasNoMaximo = 11;
 
     /// Quantas linhas a parte de cada aluno ocupa: duas com o titulo, uma sem.
@@ -108,6 +113,9 @@ namespace Resultado {
 
     /// A linha do rival da turma, dourada, depois das mencoes (e antes da devolutiva); -1 sem ela.
     int LinhaDoRival(const Resumo& r);
+
+    /// A linha do que a prova do semestre deu, dourada, depois da do rival; -1 sem ela.
+    int LinhaDoSemestre(const Resumo& r);
 
     /// A linha da frase do chefe (Resumo::fraseDoFim), que vai vermelha no lugar da da fase; -1 sem ela.
     int LinhaDaFraseDoFim(const Resumo& r);

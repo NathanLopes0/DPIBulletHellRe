@@ -185,7 +185,7 @@ private:
     void AtualizarOQueFalta() const;
     void MostrarOQueFalta(bool mostrar) const;
     static constexpr float kPainelX = 700.0f;
-    static constexpr float kPainelY = 649.0f;
+    static constexpr float kPainelY = 642.0f;
     static constexpr float kPainelLargura = 400.0f;
     static constexpr float kPainelAltura = 200.0f;
     static constexpr int kItensDoPainel = 5;

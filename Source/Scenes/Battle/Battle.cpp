@@ -63,6 +63,8 @@
 #include "DevolutivaDaBatalha.h"
 #include "RegistroDaTentativa.h"
 #include "MedidaDoSemestre.h"
+#include "MelhoriasEmCampo.h"
+#include "../../Interface/QuadroDasMelhorias.h"
 #include "RelatorioDaSimulacao.h"
 #include "ClaroesDaMoldura.h"
 #include "TelaDeCarregamento.h"
@@ -231,6 +233,17 @@ void Battle::Load() {
             if (const auto id = Agravantes::DaMateria(m->codigo)) {
                 mOuvintes.push_back(std::make_unique<AgravanteEmCampo>(*this, mJogadores, *id, prova.agravante));
             }
+        }
+    }
+    // O que as horas complementares de cada um compraram e que mexe na nota (MelhoriasEmCampo.h): so no
+    // semestre, e so com quem tenha alguma dessas (P1).
+    if (const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr) {
+        std::vector<HorasDoSemestre::Efeitos> melhorias;
+        for (size_t quem = 0; quem < andamento->Alunos(); ++quem) melhorias.push_back(andamento->Melhorias(quem));
+        if (std::any_of(melhorias.begin(), melhorias.end(), [](const auto& e) { return e.NaLuta(); })) {
+            auto emCampo = std::make_unique<MelhoriasEmCampo>(*this, std::move(melhorias));
+            mMelhorias = emCampo.get();
+            mOuvintes.push_back(std::move(emCampo));
         }
     }
 
@@ -745,7 +758,9 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     for (AprendizadosEmCampo* aprendizados : mAprendizados) {
         if (aprendizados && aprendizados->DesfazerOAcerto(aluno)) return;
     }
-    const float perda = mConta.Descer(multiplicador);
+    // O atestado das horas complementares: o acerto conta, e a nota fica.
+    const bool perdoado = mMelhorias && mMelhorias->Perdoar(PosicaoDoAluno(&aluno), aluno.GetPosition());
+    const float perda = mConta.Descer(perdoado ? 0.0f : multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
     ErrouNoBranco(aluno);
@@ -1021,8 +1036,10 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
         const float fator = mCondicao.Ligada(Experimento::Mecanica::Perto) ? fatorDaDistancia : 1.0f;
         // A Duvida da turma vale mais, e e uma ajuda: enche o lado de quem perguntou.
         const float turma = tiro.DaTurma() ? Juntos::kFatorDaTurma : 1.0f;
+        // E a de quem tem a Bolsa de Pesquisa, um pouco mais.
+        const float bolsa = mMelhorias ? mMelhorias->Ganho(quem) : 1.0f;
         mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f) *
-                                       FatorDaDupla() * turma * tiro.Peso()));
+                                       FatorDaDupla() * turma * tiro.Peso() * bolsa));
         if (tiro.DaTurma() && quem >= 0) {
             const Player& aluno = *mJogadores[static_cast<size_t>(quem)];
             Avisar([&](OuvinteDaBatalha& o) { o.AoPerguntarEmTurma(*this, aluno); });
@@ -1484,7 +1501,11 @@ void Battle::EncerrarBatalha(bool aprovado) {
         resumo.temFicha = false;
         std::vector<int> estrelas;
         for (const Player* aluno : mJogadores) estrelas.push_back(aluno ? aluno->PontosExtras() : 0);
-        mGame->RegistrarNotaDoSemestre(mConta.Valor(), estrelas);
+        const int horas = mGame->RegistrarNotaDoSemestre(mConta.Valor(), estrelas);
+        // Reprovou, e a prova da vez continua sendo esta: a Prova Substitutiva a refaz.
+        resumo.semestre = !aprovado && mGame->SemestreEmCurso()->NaSubstitutiva()
+                              ? QuadroDasMelhorias::Substitutiva(mJogadores.size() > 1)
+                              : QuadroDasMelhorias::DaProva(horas);
         MostrarOResultado(aprovado, resumo);
         return;
     }

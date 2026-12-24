@@ -11,6 +11,7 @@
 
 #include "Aprendizados/Caderno.h"
 #include "Materias.h"
+#include "../Aluno/HorasDoSemestre.h"
 #include "../Aluno/Progresso.h"
 #include "../Regras/Dificuldade.h"
 #include "../Regras/PontoExtra.h"
@@ -35,17 +36,18 @@ namespace Semestre {
     /// amigo da dupla tem a revelacao dele no dia em que passar.
     bool FaltaRevelar(const Materias::Lista& materias, const Progresso& progresso);
 
-    /// O cursor da tela de dificuldade: um dos dois niveis, lado a lado, ou o semestre, na faixa
-    /// embaixo deles.
+    /// O cursor da tela de dificuldade, de cima para baixo: um dos dois niveis, lado a lado, o semestre, na
+    /// faixa embaixo deles, ou o botao das horas complementares (Aluno/HorasDoSemestre.h).
     struct Cursor {
+        enum class Em { Niveis, Semestre, Horas };
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
-        bool noSemestre = false;
+        Em onde = Em::Niveis;
     };
 
-    /// Um toque do manche nessa tela. 'lado' (-1 esquerda, 1 direita) troca o nivel, e na faixa nao faz
-    /// nada; 'altura' (1 baixo, -1 cima) vai para a faixa e volta dela, para o nivel em que estava. Na
-    /// diagonal vale a altura.
-    Cursor Mover(Cursor c, int lado, int altura);
+    /// Um toque do manche nessa tela. 'lado' (-1 esquerda, 1 direita) troca o nivel, e fora dos niveis nao
+    /// faz nada; 'altura' (1 baixo, -1 cima) anda um lugar, e os niveis voltam no que estava. Na diagonal
+    /// vale a altura. Sem 'comHoras', a faixa do semestre e o ultimo lugar.
+    Cursor Mover(Cursor c, int lado, int altura, bool comHoras = true);
 
     /// O maior agravante de uma etapa (D4).
     constexpr int kMaiorAgravante = 3;
@@ -77,6 +79,8 @@ namespace Semestre {
         /// Qual sequencia de provas e esta, de 1 para cima. Sobe quando a dificuldade das provas muda:
         /// o recorde de uma sequencia nao se compara com o de outra (RecordeDoSemestre::Melhor).
         int sequencia = 1;
+        /// O que o semestre rende e o que se compra com isso. Vazia num arquivo sem "horas" e "melhorias".
+        HorasDoSemestre::Tabela horas;
         /// Frases prontas dizendo o que esta errado. Com alguma, nao ha semestre (Plano e vazio).
         std::vector<std::string> problemas;
 
@@ -105,14 +109,22 @@ namespace Semestre {
     std::vector<Prova> Plano(const Regras& regras, std::uint32_t semente);
 
     /// A semente da batalha da prova 'etapa' (0, 1, 2...) do semestre 'semente': cada prova com a sua, e
-    /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta.
-    std::uint32_t SementeDaProva(std::uint32_t semente, int etapa);
+    /// todas presas na do semestre - a mesma semente, o mesmo semestre, luta por luta. A 'substitutiva'
+    /// da mesma prova e outra luta.
+    std::uint32_t SementeDaProva(std::uint32_t semente, int etapa, bool substitutiva = false);
     /// A semente do sorteio das cartas da escolha depois da prova 'etapa' (0, 1, 2...) do semestre
     /// 'semente' (Aprendizados::Cartas, D14): o mesmo semestre, as mesmas cartas. Na dupla, cada aluno
     /// tem o sorteio dele ('quem', 0 ou 1; S11): o do primeiro e o de quem joga sozinho.
     std::uint32_t SementeDaEscolha(std::uint32_t semente, int etapa, std::size_t quem = 0);
+    /// O mesmo para o poder 'poder' (0, 1...) que o Veterano escolhe antes da primeira prova.
+    std::uint32_t SementeDoVeterano(std::uint32_t semente, int poder, std::size_t quem = 0);
+    /// De que materia sai cada poder do Veterano, na ordem: uma que tem aprendizado e que nao cai neste
+    /// semestre ('codigos': as que caem). E o que ele ja tinha cursado.
+    std::vector<std::string> MateriasDoVeterano(const std::vector<std::string>& codigos, std::uint32_t semente,
+                                                std::size_t quem = 0);
     /// Quantas cartas o aluno pode trocar por outra da mesma materia (Aprendizados::CartaDaTroca), e se elas
-    /// voltam a cada escolha; com 'false', sao tantas no semestre inteiro.
+    /// voltam a cada escolha; com 'false', sao tantas no semestre inteiro. As da Monitoria sao a mais, e
+    /// nao voltam.
     constexpr int kTrocas = 1;
     constexpr bool kTrocasVoltamACadaEscolha = true;
     /// A semente da carta que entra na troca, presa na da escolha: outra a cada troca ('resta': quantas o
@@ -146,8 +158,10 @@ namespace Semestre {
     public:
         /// 'caderno': o que o aluno ja sabe ao comecar - vazio, menos na simulacao (--aprendizados).
         explicit Andamento(std::vector<Prova> provas, Aprendizados::Caderno caderno = {});
-        /// Um caderno por aluno, na ordem das sessoes. Vazio vale por um aluno so, sem nada.
-        Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Caderno> cadernos);
+        /// Um caderno por aluno, na ordem das sessoes. Vazio vale por um aluno so, sem nada. 'melhorias': o
+        /// que as horas complementares de cada um compraram; quem falta nela nao tem nenhuma.
+        Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Caderno> cadernos,
+                  std::vector<HorasDoSemestre::Efeitos> melhorias = {});
 
         [[nodiscard]] std::size_t Alunos() const { return mCadernos.size(); }
 
@@ -157,8 +171,10 @@ namespace Semestre {
         /// Quantas provas o aluno ja fez: a da vez e a deste indice.
         [[nodiscard]] int Feitas() const { return static_cast<int>(mNotas.size()); }
 
-        /// A nota da prova da vez. Reprovar encerra o semestre (D5). Depois do fim, nada muda.
-        void Registrar(float nota);
+        /// A nota da prova da vez. Reprovar encerra o semestre (D5) - menos na prova que a Prova Substitutiva
+        /// alcanca: essa nota nao entra, e a mesma prova volta a ser a da vez. Devolve se a nota entrou.
+        /// Depois do fim, nada muda.
+        bool Registrar(float nota);
 
         /// O aluno desistiu no meio (a pausa da batalha, ou a tela entre as provas): o semestre
         /// acaba com as notas que tinha. Depois do fim, nada muda.
@@ -175,17 +191,33 @@ namespace Semestre {
         [[nodiscard]] float CR() const;
         [[nodiscard]] const std::vector<float>& Notas() const { return mNotas; }
 
+        // ---- As horas complementares (Aluno/HorasDoSemestre.h) ----
+
+        /// O que as melhorias do aluno 'quem' valem neste semestre: as que ele tinha ao comecar.
+        [[nodiscard]] const HorasDoSemestre::Efeitos& Melhorias(const std::size_t quem = 0) const { return mMelhorias[quem]; }
+        /// Reprovar na prova da vez ainda nao encerra o semestre: a Prova Substitutiva a alcanca, e nao foi
+        /// gasta. E uma por semestre; em dupla basta a de um, e as dos dois sao a mesma.
+        [[nodiscard]] bool TemSubstitutiva() const;
+        /// A prova da vez e a substitutiva: ele ja a fez uma vez.
+        [[nodiscard]] bool NaSubstitutiva() const { return !Acabou() && mSubstituida == Feitas(); }
+        /// A substitutiva deste semestre ja foi gasta, nesta prova ou numa de antes.
+        [[nodiscard]] bool GastouASubstitutiva() const { return mSubstituida >= 0; }
+
         // ---- Os aprendizados (Aprendizados/Caderno.h) ----
 
         /// O que o aluno 'quem' aprendeu no semestre, na ordem.
         [[nodiscard]] const Aprendizados::Caderno& Caderno(const std::size_t quem = 0) const { return mCadernos[quem]; }
         /// Se ha uma escolha de aprendizado por fazer: uma por prova aprovada, com o semestre ainda
-        /// andando - a ultima prova nao tem mais para onde levar o que se aprendeu (D8).
+        /// andando - a ultima prova nao tem mais para onde levar o que se aprendeu (D8) -, e as do Veterano.
         /// Na dupla, enquanto um dos dois nao escolheu.
         [[nodiscard]] bool EscolhaPendente() const;
         /// A de um aluno so.
         [[nodiscard]] bool EscolhaPendente(std::size_t quem) const;
-        /// A prova que deu a escolha pendente (a ultima feita), ou nula sem escolha pendente.
+        /// A escolha pendente dele e do Veterano: de antes da primeira prova, e nao de uma aprovacao.
+        [[nodiscard]] bool EscolhaDoVeterano(std::size_t quem) const;
+        /// Quantos poderes do Veterano ele ja escolheu: o da escolha pendente e o deste indice.
+        [[nodiscard]] int PoderesDoVeterano(const std::size_t quem) const { return mPoderes[quem]; }
+        /// A prova que deu a escolha pendente (a ultima feita), ou nula sem escolha pendente e nas do Veterano.
         [[nodiscard]] const Prova* ProvaDaEscolha() const;
         /// O aluno 'quem' escolheu 'id' na escolha pendente dele: ele o aprende - e, se ela fecha a classe,
         /// o combo junto (S12). Sem escolha pendente, nada muda.
@@ -193,9 +225,12 @@ namespace Semestre {
         /// A escolha pendente nao tinha carta (a materia ainda nao tem aprendizado, ou o aluno ja tem
         /// todos os dela): passa sem nada.
         void PularEscolha(std::size_t quem = 0);
-        /// Quantas cartas o aluno 'quem' ainda pode trocar na escolha pendente dele; nenhuma sem escolha.
+        /// Quantas cartas o aluno 'quem' ainda pode trocar na escolha pendente dele, com as da Monitoria;
+        /// nenhuma sem escolha.
         [[nodiscard]] int Trocas(std::size_t quem = 0) const;
-        /// Ele trocou uma. Sem troca para fazer, nada muda.
+        /// Quantas dessas sao da Monitoria: as que nao voltam na proxima escolha.
+        [[nodiscard]] int TrocasDaMonitoria(const std::size_t quem = 0) const { return mTrocasDaMonitoria[quem]; }
+        /// Ele trocou uma: a da escolha, e so depois dela uma da Monitoria. Sem troca para fazer, nada muda.
         void Trocar(std::size_t quem = 0);
 
         // ---- O Ponto Extra (Aprendizados/Estrelas.h) ----
@@ -213,10 +248,15 @@ namespace Semestre {
         bool mTrancado = false;
         /// Um por aluno, nunca vazio.
         std::vector<Aprendizados::Caderno> mCadernos;
-        /// As escolhas que cada aluno fez ou pulou: uma por prova aprovada.
+        /// As melhorias de cada aluno, e a prova que a substitutiva refez (0, 1, 2...; -1 sem usar).
+        std::vector<HorasDoSemestre::Efeitos> mMelhorias;
+        int mSubstituida = -1;
+        /// As escolhas que cada aluno fez ou pulou: uma por prova aprovada, e as do Veterano a parte.
         std::vector<int> mEscolhas;
-        /// As trocas que cada aluno ainda tem (kTrocas).
+        std::vector<int> mPoderes;
+        /// As trocas que cada aluno ainda tem (kTrocas), e as da Monitoria.
         std::vector<int> mTrocas;
+        std::vector<int> mTrocasDaMonitoria;
         /// A escolha de 'quem' acabou.
         void Escolheu(std::size_t quem);
         /// As estrelas que sobraram da ultima prova, por aluno.

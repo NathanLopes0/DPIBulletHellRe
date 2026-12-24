@@ -58,6 +58,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawSimboloDaClasseComponent.h
         Source/Components/DrawComponents/DrawSimboloDaTrocaComponent.cpp
         Source/Components/DrawComponents/DrawSimboloDaTrocaComponent.h
+        Source/Components/DrawComponents/DrawIconeDaMelhoriaComponent.cpp
+        Source/Components/DrawComponents/DrawIconeDaMelhoriaComponent.h
         Source/Components/DrawComponents/SimboloDaClasse.cpp
         Source/Components/DrawComponents/SimboloDaClasse.h
         Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.cpp
@@ -166,6 +168,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDasMelhorias.cpp
+        Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
         Source/Interface/Manual.cpp
@@ -352,6 +356,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Aluno/Ficha.h
         Source/Aluno/RecordeDoSemestre.cpp
         Source/Aluno/RecordeDoSemestre.h
+        Source/Aluno/HorasDoSemestre.cpp
+        Source/Aluno/HorasDoSemestre.h
         Source/Aluno/FichaArquivo.cpp
         Source/Aluno/FichaArquivo.h
         Source/Motor/ConfiguracaoArquivo.cpp
@@ -379,6 +385,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/EscolhaDoAprendizado.h
         Source/Scenes/MesaDeCartas.cpp
         Source/Scenes/MesaDeCartas.h
+        Source/Scenes/TelaDasMelhorias.cpp
+        Source/Scenes/TelaDasMelhorias.h
+        Source/Scenes/ListaDeMelhorias.cpp
+        Source/Scenes/ListaDeMelhorias.h
         Source/Actors/Orientador/Orientador.cpp
         Source/Actors/Orientador/PoderEmCampo.cpp
         Source/Actors/Orientador/PoderEmCampo.h
@@ -435,6 +445,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/Agravantes/PopUp.cpp
         Source/Scenes/Battle/Agravantes/Barramento.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
+        Source/Scenes/Battle/MelhoriasEmCampo.cpp
+        Source/Scenes/Battle/MelhoriasEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Campo.h
         Source/Scenes/Battle/PoderesDoAluno/TirosDoProfessor.cpp
@@ -984,6 +996,7 @@ add_executable(dpi_tests
         tests/test_matricula.cpp
         tests/test_ficha.cpp
         tests/test_recorde_do_semestre.cpp
+        tests/test_horas_do_semestre.cpp
         tests/test_materias.cpp
         tests/test_orientacao.cpp
         tests/test_escolta.cpp
@@ -1076,6 +1089,8 @@ add_executable(dpi_tests
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDasMelhorias.cpp
+        Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
         Source/Interface/Manual.cpp
@@ -1208,6 +1223,8 @@ add_executable(dpi_tests
         Source/Aluno/Ficha.h
         Source/Aluno/RecordeDoSemestre.cpp
         Source/Aluno/RecordeDoSemestre.h
+        Source/Aluno/HorasDoSemestre.cpp
+        Source/Aluno/HorasDoSemestre.h
         Source/Aluno/Progresso.h
         Source/Motor/Caminhos.cpp
         Source/Motor/Caminhos.h

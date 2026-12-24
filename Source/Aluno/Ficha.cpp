@@ -113,6 +113,7 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
         if (!sem->parceiro.empty()) s << ", \"parceiro\": \"" << sem->parceiro << "\"";
         if (!sem->quando.empty()) s << ", \"quando\": \"" << sem->quando << "\"";
         if (!sem->aprendizados.empty()) s << ", \"aprendizados\": \"" << sem->aprendizados << "\"";
+        if (sem->melhorias.Soma() > 0) s << ", \"melhorias\": \"" << HorasDoSemestre::Chaves(sem->melhorias) << "\"";
         s << ", \"sequencia\": " << sem->sequencia << " },\n";
     }
     if (!dados.progresso.MencoesDoSemestre().empty()) {
@@ -123,6 +124,12 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
             primeiraMencao = false;
         }
         s << "],\n";
+    }
+    // As horas por gastar e as melhorias compradas: so de quem ja ganhou alguma.
+    const HorasDoSemestre::Carteira& carteira = dados.progresso.CarteiraDoSemestre();
+    if (carteira.horas > 0 || carteira.niveis.Soma() > 0) {
+        s << "  \"horasDoSemestre\": { \"saldo\": " << carteira.horas << ", \"melhorias\": \""
+          << HorasDoSemestre::Chaves(carteira.niveis) << "\" },\n";
     }
 
     s << "  \"materias\": [";
@@ -388,6 +395,36 @@ namespace {
         }
         return e;
     }
+    /// As "melhorias" de 'j' ("monitoria:2,atestado:1"), opcionais: a que nao se entende e descartada.
+    HorasDoSemestre::Niveis LerMelhorias(const nlohmann::json& j, const std::string& onde, std::vector<std::string>& problemas) {
+        if (!j.contains("melhorias")) return {};
+        if (!j["melhorias"].is_string()) {
+            problemas.emplace_back(onde + ": as \"melhorias\" deveriam ser um texto; foram descartadas");
+            return {};
+        }
+        std::vector<std::string> desconhecidas;
+        const HorasDoSemestre::Niveis niveis = HorasDoSemestre::LerChaves(j["melhorias"].get<std::string>(), &desconhecidas);
+        for (const std::string& d : desconhecidas) problemas.emplace_back(onde + ": nao ha a melhoria \"" + d + "\"; foi descartada");
+        return niveis;
+    }
+
+    /// As horas complementares do semestre, opcionais: a ficha de antes delas le zerada.
+    HorasDoSemestre::Carteira LerCarteira(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        HorasDoSemestre::Carteira carteira;
+        if (!raiz.contains("horasDoSemestre")) return carteira;
+        const nlohmann::json& j = raiz["horasDoSemestre"];
+        const std::string onde = "\"horasDoSemestre\"";
+        if (!j.is_object()) {
+            problemas.emplace_back(onde + " deveria ser um objeto; foi descartado");
+            return carteira;
+        }
+        // Um saldo estragado nao leva junto o que ele ja comprou.
+        if (j.contains("saldo") && j["saldo"].is_number_integer() && j["saldo"].get<int>() >= 0) carteira.horas = j["saldo"].get<int>();
+        else problemas.emplace_back(onde + ": o \"saldo\" e um inteiro de 0 para cima; ficou em 0");
+        carteira.niveis = LerMelhorias(j, onde, problemas);
+        return carteira;
+    }
+
     /// O melhor semestre de um modo (versao 13), opcional: o que nao fecha e descartado, com o motivo.
     std::optional<RecordeDoSemestre::Marca> LerSemestre(const nlohmann::json& raiz, const std::string& chave,
                                                         std::vector<std::string>& problemas) {
@@ -424,6 +461,7 @@ namespace {
         if (j.contains("aprendizados") && j["aprendizados"].is_string()) {
             m.aprendizados = j["aprendizados"].get<std::string>();
         }
+        m.melhorias = LerMelhorias(j, onde, problemas);
         if (j.contains("sequencia")) {
             m.sequencia = inteiro("sequencia");
             if (m.sequencia < 1) {
@@ -479,6 +517,7 @@ Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
         saida.dados.progresso.RestaurarMelhorSemestre(LerSemestre(raiz, chave, saida.problemas), modo);
     }
     saida.dados.progresso.RestaurarMencoesDoSemestre(LerMencoesDoSemestre(raiz, saida.problemas));
+    saida.dados.progresso.RestaurarCarteiraDoSemestre(LerCarteira(raiz, saida.problemas));
 
     // Sem lista de materias e um aluno que se identificou e ainda nao jogou.
     if (!raiz.contains("materias")) {

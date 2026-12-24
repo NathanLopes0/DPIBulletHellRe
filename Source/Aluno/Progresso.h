@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "HorasDoSemestre.h"
 #include "RecordeDoSemestre.h"
 #include "../Regras/Dificuldade.h"
 #include "../Regras/Nota.h"
@@ -114,6 +115,11 @@ public:
     [[nodiscard]] const std::set<std::string>& MencoesDoSemestre() const { return mMencoesDoSemestre; }
     void RestaurarMencoesDoSemestre(std::set<std::string> chaves) { mMencoesDoSemestre = std::move(chaves); }
 
+    /// As horas complementares por gastar e as melhorias que elas compraram (HorasDoSemestre.h). Do aluno,
+    /// e as mesmas sozinho e em dupla.
+    [[nodiscard]] const HorasDoSemestre::Carteira& CarteiraDoSemestre() const { return mCarteiraDoSemestre; }
+    void RestaurarCarteiraDoSemestre(HorasDoSemestre::Carteira carteira) { mCarteiraDoSemestre = carteira; }
+
     /// Quantas das materias listadas estao aprovadas.
     [[nodiscard]] int QuantasAprovadas(const std::vector<int>& materias) const;
 
@@ -183,6 +189,7 @@ private:
     std::optional<RecordeDoSemestre::Marca> mMelhorSemestre;
     std::optional<RecordeDoSemestre::Marca> mMelhorSemestreEmDupla;
     std::set<std::string> mMencoesDoSemestre;
+    HorasDoSemestre::Carteira mCarteiraDoSemestre;
 
     /// O registro de uma materia, ou um vazio.
     [[nodiscard]] const Entrada& Ver(int materia) const;

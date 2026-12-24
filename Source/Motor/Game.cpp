@@ -35,6 +35,7 @@
 #include "../Scenes/EscolhaDoComeco.h"
 #include "../Scenes/EscolhaDoOrientador.h"
 #include "../Scenes/EscolhaDaDificuldade.h"
+#include "../Scenes/TelaDasMelhorias.h"
 #include "../Scenes/TelaDoSemestre.h"
 #include "../Scenes/EscolhaDoAprendizado.h"
 #include "../Curso/Aprendizados/Cartas.h"
@@ -179,9 +180,10 @@ void Game::LoadInitialScene()
     // semestre e a --semente; sem ela, uma nova (e o log diz qual foi).
     if (mSimulacao.semestre) {
         DefinirModoDeJogo(mSimulacao.jogadores >= 2 ? Sessao::Modo::Dois : Sessao::Modo::Um);
+        DarAsHorasDaSimulacao();
         const std::uint32_t semente = mSimulacao.semente ? *mSimulacao.semente : Variacao::SementeNova();
         if (ComecarSemestre(semente)) {
-            ChangeScene(Scene::SceneType::Semestre);
+            ChangeScene(CenaDoSemestre());
             return;
         }
     }
@@ -210,6 +212,7 @@ void Game::LoadInitialScene()
                 nota -= 8.0f;
                 resto = virgula == std::string::npos ? std::string() : resto.substr(virgula + 1);
             }
+            DarAsHorasDaSimulacao();
             // --atividades: os desafios que ele ja cumpriu e o que a ficha marca (para fotografar uma optativa).
             for (std::string resto2 = mSimulacao.atividades; !resto2.empty();) {
                 const size_t virgula = resto2.find(',');
@@ -231,6 +234,8 @@ void Game::LoadInitialScene()
             else if (mSimulacao.cena == "comeco") ChangeScene(Scene::SceneType::EscolhaDoComeco);
             // A escolha da dificuldade: com a INF 216 nos --candidatos, ela mostra a entrada do semestre.
             else if (mSimulacao.cena == "dificuldade") ChangeScene(Scene::SceneType::EscolhaDaDificuldade);
+            // Onde se gastam as horas complementares: com --horas e --melhorias, para ela ter o que mostrar.
+            else if (mSimulacao.cena == "melhorias") ChangeScene(Scene::SceneType::Melhorias);
             else if (mSimulacao.cena == "personagem") ChangeScene(Scene::SceneType::CriacaoDePersonagem);
             else if (mSimulacao.cena == "entrada") {
                 mManualDaEntrada = true;
@@ -392,6 +397,7 @@ namespace {
             case Scene::SceneType::EscolhaDaDificuldade:
             case Scene::SceneType::Boletim:
             case Scene::SceneType::ComoJogar:
+            case Scene::SceneType::Melhorias:
                 return true;
             default:
                 return false;
@@ -791,6 +797,9 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
             break;
         case Scene::SceneType::Aprendizado:
             mScene = std::make_unique<EscolhaDoAprendizado>(this);
+            break;
+        case Scene::SceneType::Melhorias:
+            mScene = std::make_unique<TelaDasMelhorias>(this);
             break;
         default:
             mScene = std::make_unique<MainMenu>(this);
@@ -1299,10 +1308,17 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
             SDL_Log("SEMESTRE: --aprendizados: nao ha aprendizado '%s'.", chave.c_str());
         }
     }
-    mSemestre.emplace(std::move(provas), std::move(cadernos));
+    std::vector<HorasDoSemestre::Efeitos> melhorias;
+    for (const Sessao::Dados& sessao : mSessoes) {
+        const HorasDoSemestre::Niveis& niveis = sessao.progresso.CarteiraDoSemestre().niveis;
+        melhorias.push_back(HorasDoSemestre::EfeitosDe(Semestre::Carregadas().horas, niveis));
+        if (niveis.Soma() > 0) SDL_Log("SEMESTRE: com as melhorias %s", HorasDoSemestre::Chaves(niveis).c_str());
+    }
+    mSemestre.emplace(std::move(provas), std::move(cadernos), std::move(melhorias));
     mSementeDoSemestre = semente;
     mFimDoSemestreRegistrado = false;
     mFrasesDoFimDoSemestre.clear();
+    mHorasDoFimDoSemestre = 0;
     // --etapa: as provas de antes ficam aprovadas, raspando, e o que se escolheu nelas ja esta no caderno.
     for (int k = 1; k < etapa; ++k) {
         mSemestre->Registrar(Progresso::kNotaDeAprovacao);
@@ -1342,7 +1358,8 @@ bool Game::FocoDoPiloto() const {
 }
 
 std::uint32_t Game::SementeDaProvaDoSemestre() const {
-    return Semestre::SementeDaProva(mSementeDoSemestre, mSemestre ? mSemestre->Feitas() : 0);
+    if (!mSemestre) return Semestre::SementeDaProva(mSementeDoSemestre, 0);
+    return Semestre::SementeDaProva(mSementeDoSemestre, mSemestre->Feitas(), mSemestre->NaSubstitutiva());
 }
 
 void Game::IrParaAProvaDoSemestre() {
@@ -1357,32 +1374,61 @@ void Game::IrParaAProvaDoSemestre() {
     RequestSceneChange(Scene::SceneType::Battle);
 }
 
-void Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estrelas) {
-    if (!mSemestre) return;
+int Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estrelas) {
+    if (!mSemestre) return 0;
     const int prova = mSemestre->Feitas() + 1;
-    mSemestre->Registrar(nota);
+    if (!mSemestre->Registrar(nota)) {
+        SDL_Log("SEMESTRE: prova %d, nota %.2f; a Prova Substitutiva a refaz", prova, static_cast<double>(nota));
+        return 0;
+    }
     for (size_t quem = 0; quem < estrelas.size(); ++quem) mSemestre->GuardarEstrelas(estrelas[quem], quem);
     SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
             mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
 
+    // As horas entram a cada prova, e nao so no fim: quem larga o semestre no meio fica com as das que fez.
+    const int horas = HorasDoSemestre::DaProva(Semestre::Carregadas().horas, nota);
+    CreditarHoras(horas);
     RegistrarFimDoSemestre();
     SairSeOSemestreAcabou();
+    return horas;
+}
+
+void Game::CreditarHoras(const int horas) {
+    if (horas <= 0) return;
+    for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
+        HorasDoSemestre::Carteira carteira = HorasDe(quem);
+        carteira.horas += horas;
+        mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
+        if (mSimulacao.Ativa() || !ProgressoEGravado(quem)) continue;
+        if (!GravarFicha(quem)) {
+            SDL_Log("SEMESTRE: nao consegui gravar as horas na ficha de %s.", mSessoes[quem].matricula.c_str());
+        }
+    }
 }
 
 Game::SorteioDaEscolha Game::DaEscolhaDoSemestre(const size_t quem) const {
-    const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
-    const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
     // O sorteio da escolha e preso na semente do semestre, na prova que a deu (a ultima feita) e no aluno.
     const int etapa = mSemestre->Feitas() - 1;
     std::vector<std::string> codigos;
     for (const Semestre::Prova& p : mSemestre->Provas()) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
-    return {codigo, Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem), Semestre::MateriasAFrente(codigos, etapa)};
+    const std::vector<std::string> aFrente = Semestre::MateriasAFrente(codigos, etapa);
+    if (mSemestre->EscolhaDoVeterano(quem)) {
+        // A de antes da primeira prova: cada poder de uma materia que nao cai no semestre.
+        const std::vector<std::string> cursadas = Semestre::MateriasDoVeterano(codigos, mSementeDoSemestre, quem);
+        const int poder = mSemestre->PoderesDoVeterano(quem);
+        const bool ha = poder < static_cast<int>(cursadas.size());
+        return {ha ? cursadas[static_cast<size_t>(poder)] : "", Semestre::SementeDoVeterano(mSementeDoSemestre, poder, quem),
+                aFrente, mSemestre->Melhorias(quem).cartas};
+    }
+    const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
+    const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
+    return {codigo, Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem), aFrente};
 }
 
 std::vector<Aprendizados::Id> Game::CartasDoSemestre(const size_t quem) const {
     if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return {};
     const SorteioDaEscolha s = DaEscolhaDoSemestre(quem);
-    return Aprendizados::Cartas(mSemestre->Caderno(quem), s.materia, s.semente, s.aFrente);
+    return Aprendizados::Cartas(mSemestre->Caderno(quem), s.materia, s.semente, s.aFrente, s.quantas);
 }
 
 std::optional<Aprendizados::Id> Game::CartaDaTrocaDoSemestre(const std::vector<Aprendizados::Id>& naMesa,
@@ -1407,7 +1453,7 @@ void Game::AprenderNoSemestre(const Aprendizados::Id id, const size_t quem) {
     SDL_Log("SEMESTRE: aprendeu %s%s", Aprendizados::Da(id).chave.c_str(), quem > 0 ? " (aluno 2)" : "");
 }
 
-void Game::SeguirNoSemestre() {
+Scene::SceneType Game::CenaDoSemestre() {
     bool escolhe = false;
     for (size_t quem = 0; mSemestre && quem < mSemestre->Alunos(); ++quem) {
         if (!mSemestre->EscolhaPendente(quem)) continue;
@@ -1415,8 +1461,10 @@ void Game::SeguirNoSemestre() {
         if (CartasDoSemestre(quem).empty()) mSemestre->PularEscolha(quem);
         else escolhe = true;
     }
-    RequestSceneChange(escolhe ? Scene::SceneType::Aprendizado : Scene::SceneType::Semestre);
+    return escolhe ? Scene::SceneType::Aprendizado : Scene::SceneType::Semestre;
 }
+
+void Game::SeguirNoSemestre() { RequestSceneChange(CenaDoSemestre()); }
 
 void Game::TrancarSemestre() {
     if (!mSemestre) return;
@@ -1429,9 +1477,15 @@ void Game::TrancarSemestre() {
 void Game::RegistrarFimDoSemestre() {
     if (!mSemestre || !mSemestre->Acabou() || mFimDoSemestreRegistrado) return;
     mFimDoSemestreRegistrado = true;
-    // So vai para a ficha de quem tem uma, e nunca da simulacao: o placar e de gente jogando. O semestre
-    // trancado antes da primeira prova nao e um semestre.
-    if (mSimulacao.Ativa() || mSemestre->Feitas() == 0) return;
+    // O semestre trancado antes da primeira prova nao e um semestre.
+    if (mSemestre->Feitas() == 0) return;
+
+    // As das provas ja entraram, uma a uma (RegistrarNotaDoSemestre): faltam as de quem passou em todas.
+    const HorasDoSemestre::Tabela& tabela = Semestre::Carregadas().horas;
+    if (mSemestre->Concluido()) CreditarHoras(tabela.concluido);
+    mHorasDoFimDoSemestre = HorasDoSemestre::DoSemestre(tabela, mSemestre->Notas(), mSemestre->Concluido());
+    // So vai para a ficha de quem tem uma, e nunca da simulacao: o placar e de gente jogando.
+    if (mSimulacao.Ativa()) return;
 
     RecordeDoSemestre::Marca marca;
     marca.provas = mSemestre->Feitas();
@@ -1440,6 +1494,10 @@ void Game::RegistrarFimDoSemestre() {
     marca.concluido = mSemestre->Concluido();
     marca.quando = Relogio::Agora();
     marca.sequencia = Semestre::Carregadas().sequencia;
+    // As de agora sao as do comeco: a tela que as vende nao abre no meio de um semestre.
+    for (const Sessao::Dados& sessao : mSessoes) {
+        marca.melhorias = HorasDoSemestre::AsMaiores(marca.melhorias, sessao.progresso.CarteiraDoSemestre().niveis);
+    }
 
     // Em dupla as provas e o CR sao dos dois; o caderno, o recorde e as mencoes, de cada um.
     mFrasesDoFimDoSemestre.assign(mSessoes.size(), "");
@@ -1455,11 +1513,41 @@ void Game::RegistrarFimDoSemestre() {
             if (progresso.RegistrarMencaoDoSemestre(RecordeDoSemestre::Chave(m))) novas.push_back(m);
         }
         mFrasesDoFimDoSemestre[quem] = RecordeDoSemestre::FraseDoFim(recorde, novas);
-        SDL_Log("SEMESTRE: %d de %d, CR %.2f%s; %zu mencao(oes) nova(s).", marca.aprovadas, marca.provas,
-                static_cast<double>(marca.cr), recorde ? ", recorde novo" : "", novas.size());
-        if ((recorde || !novas.empty()) && !GravarFicha(quem)) {
+        SDL_Log("SEMESTRE: %d de %d, CR %.2f%s; %zu mencao(oes) nova(s); %d hora(s) complementar(es).", marca.aprovadas,
+                marca.provas, static_cast<double>(marca.cr), recorde ? ", recorde novo" : "", novas.size(), mHorasDoFimDoSemestre);
+        if (!GravarFicha(quem)) {
             SDL_Log("SEMESTRE: nao consegui gravar o semestre na ficha de %s.", mSessoes[quem].matricula.c_str());
         }
+    }
+}
+
+const HorasDoSemestre::Carteira& Game::HorasDe(const std::size_t quem) const {
+    static const HorasDoSemestre::Carteira kNenhuma;
+    return quem < mSessoes.size() ? mSessoes[quem].progresso.CarteiraDoSemestre() : kNenhuma;
+}
+
+int Game::ComprarMelhoria(const HorasDoSemestre::Melhoria m, const std::size_t quem) {
+    if (quem >= mSessoes.size()) return 0;
+    HorasDoSemestre::Carteira carteira = HorasDe(quem);
+    const int preco = HorasDoSemestre::Comprar(Semestre::Carregadas().horas, carteira, m);
+    if (preco == 0) return 0;
+    mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
+    SDL_Log("SEMESTRE: %s no nivel %d, por %d hora(s); sobraram %d.", HorasDoSemestre::Chave(m), carteira.niveis.De(m), preco,
+            carteira.horas);
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("SEMESTRE: nao consegui gravar a compra na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return preco;
+}
+
+void Game::DarAsHorasDaSimulacao() {
+    for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
+        std::vector<std::string> desconhecidas;
+        HorasDoSemestre::Carteira carteira;
+        carteira.horas = mSimulacao.horas;
+        carteira.niveis = HorasDoSemestre::LerChaves(mSimulacao.MelhoriasDe(quem), &desconhecidas);
+        for (const std::string& d : desconhecidas) SDL_Log("SEMESTRE: --melhorias: nao ha a melhoria '%s'.", d.c_str());
+        mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
     }
 }
 
@@ -1478,6 +1566,17 @@ void Game::SairDoSemestre() {
     if (!mSemestre) return;
     mSemestre.reset();
     mDificuldade = mNivelAntesDoSemestre;
+}
+
+void Game::VoltarAoModoSemestre() {
+    mVoltandoAoModoSemestre = true;
+    RequestSceneChange(Scene::SceneType::EscolhaDaDificuldade);
+}
+
+bool Game::TirarVoltaAoModoSemestre() {
+    const bool era = mVoltandoAoModoSemestre;
+    mVoltandoAoModoSemestre = false;
+    return era;
 }
 
 bool Game::GravarFicha(const size_t posicao) {

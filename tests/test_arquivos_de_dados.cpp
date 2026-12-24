@@ -304,6 +304,34 @@ TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {
     }
 }
 
+TEST_CASE("Dados: as horas do semestre.json compram as melhorias em alguns semestres, e nenhum preco cai") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    const HorasDoSemestre::Tabela& t = r.horas;
+    REQUIRE_FALSE(t.Vazia());
+    int tudo = 0;
+    for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) {
+        CAPTURE(HorasDoSemestre::Chave(m));
+        for (int nivel = 1; nivel <= HorasDoSemestre::kNiveis; ++nivel) {
+            CAPTURE(nivel);
+            CHECK(t.De(m, nivel).preco > t.De(m, nivel - 1).preco);
+            // Cada compra muda alguma coisa: nenhum nivel e igual ao de antes.
+            CHECK(HorasDoSemestre::OQueFaz(t, m, nivel) != HorasDoSemestre::OQueFaz(t, m, nivel - 1));
+            tudo += t.De(m, nivel).preco;
+        }
+    }
+    // A Prova Substitutiva do ultimo nivel alcanca o semestre inteiro.
+    CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == static_cast<int>(r.etapas.size()));
+
+    // Quem reprova logo na primeira ja leva alguma coisa; quem reprova na terceira compra a mais barata; e
+    // quem passa em todas raspando ainda leva varios semestres para ter tudo.
+    CHECK(HorasDoSemestre::DoSemestre(t, {0.0f}, false) > 0);
+    HorasDoSemestre::Carteira c;
+    c.horas = HorasDoSemestre::DoSemestre(t, {65.0f, 65.0f, 40.0f}, false);
+    CHECK(HorasDoSemestre::PodeComprarAlguma(t, c));
+    CHECK(tudo > 5 * HorasDoSemestre::DoSemestre(t, std::vector<float>(r.etapas.size(), 65.0f), true));
+}
+
 TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);

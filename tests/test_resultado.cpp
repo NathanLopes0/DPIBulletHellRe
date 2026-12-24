@@ -300,6 +300,37 @@ TEST_CASE("Resultado: quem reprovou ve o rival antes da devolutiva") {
     CHECK(LinhaDasCausas(r) == 5);
 }
 
+TEST_CASE("Resultado: o que a prova do semestre deu vem antes da devolutiva, dourado") {
+    Resumo r;
+    r.nota = 82.0f;
+    r.aprovado = true;
+    CHECK(LinhaDoSemestre(r) == -1);
+    r.semestre = "+3 h complementares.";
+    CHECK(LinhaDoSemestre(r) == 3);   // o semestre nao tem a linha do recorde
+    CHECK(Linhas(r)[3] == r.semestre);
+
+    // Quem reprovou a ve do mesmo jeito, e a devolutiva desce uma.
+    r.aprovado = false;
+    r.nota = 41.0f;
+    r.piorFase = Devolutiva::Fase{};
+    r.causas = {Devolutiva::Causa{}};
+    auto l = Linhas(r);
+    CHECK(l[3] == r.semestre);
+    CHECK(LinhaDasCausas(r) == 5);
+    CHECK(l[5].empty());
+
+    // Na dupla, com a frase do professor e os titulos, o resumo mais cheio do semestre ainda cabe.
+    r.fraseDoFim = "Você destruiu a sua própria nota.";
+    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
+    r.titulos = {"quem mais perguntou", "quem mais cobriu"};
+    l = Linhas(r);
+    CHECK(LinhaDaFraseDoFim(r) == 4);
+    CHECK(l[4] == r.fraseDoFim);
+    CHECK(LinhaDaParte(r, 0) == 6);
+    CHECK(LinhaDaParte(r, 1) == 8);
+    CHECK(l.size() <= static_cast<size_t>(kLinhasNoMaximo));
+}
+
 TEST_CASE("Resultado: a frase do chefe toma o lugar da devolutiva, com ou sem a fase") {
     Resumo r;
     r.nota = 0.0f;

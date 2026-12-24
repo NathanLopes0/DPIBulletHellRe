@@ -15,7 +15,8 @@ namespace Tentativas {
     /// A versao do formato, gravada em toda linha: mudar uma coluna e mudar isto. Coluna nova vai
     /// sempre no fim (TrocarCabecalho).
     /// 7: o Modo Semestre - "semestre", "etapa" e "aprendizados", vazias nas provas do curso.
-    constexpr int kVersaoDoFormato = 7;
+    /// 8: as horas complementares do semestre - "melhorias" e "substitutiva", vazias nas provas do curso.
+    constexpr int kVersaoDoFormato = 8;
 
     enum class Resultado { Aprovado, Reprovado, Abandonou };
     const char* Nome(Resultado r);
@@ -67,6 +68,8 @@ namespace Tentativas {
         /// No Modo Semestre, o caderno dele ao comecar a prova, como o --aprendizados ("arvore,overclock"):
         /// em dupla, cada um tem o seu.
         std::string aprendizados;
+        /// Desde o formato 8: as melhorias dele neste semestre, como o --melhorias ("monitoria:2,bolsa:1").
+        std::string melhorias;
     };
 
     struct Tentativa {
@@ -107,6 +110,7 @@ namespace Tentativas {
         // Desde o formato 7: o Modo Semestre (requisitos-semestre.md, S9 e D11).
         int etapa = 0;               ///< a prova do semestre (1 a 8); 0 numa prova do curso
         std::uint32_t semestre = 0;  ///< a semente do semestre; so com etapa
+        bool substitutiva = false;   ///< a prova que a Prova Substitutiva refez (formato 8)
         std::vector<Jogador> jogadores;
         std::vector<Fase> fases;
     };

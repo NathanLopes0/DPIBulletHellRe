@@ -1,5 +1,5 @@
 //
-// A festa da matricula: o que a selecao de fases desenha quando uma optativa acaba de ser comprada.
+// A festa da matricula: a da optativa que acaba de abrir e a da melhoria que acaba de ser comprada.
 //
 
 #include "FestaDaMatricula.h"

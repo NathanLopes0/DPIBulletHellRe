@@ -4,6 +4,8 @@
 
 #include "QuadroDoSemestre.h"
 
+#include <algorithm>
+
 #include "../Aluno/Boletim.h"
 #include "../Curso/Aprendizados/Combos.h"
 #include "../Curso/Aprendizados/Conexoes.h"
@@ -29,6 +31,11 @@ namespace {
         if (prova < 0 || prova >= static_cast<int>(a.Provas().size())) return "";
         const Materias::Materia* m = materias.Por(a.Provas()[static_cast<size_t>(prova)].materia);
         return m ? m->nomeCompleto : "";
+    }
+
+    /// "INF 340 (Banco de Dados)": o nome curto e o inteiro.
+    std::string NomeInteiro(const Materias::Materia& m) {
+        return m.nomeCompleto.empty() ? m.nome : m.nome + " (" + m.nomeCompleto + ")";
     }
 
     /// "overclock, árvore de busca, compilação (combo)", na ordem do caderno.
@@ -138,9 +145,9 @@ std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& mater
         const int k = a.Feitas();
         const std::string completo = NomeCompletoDa(a, materias, k);
         const std::string qual = NomeDa(a, materias, k) + (completo.empty() ? "" : ", " + completo);
-        if (k == 0) return std::to_string(total) + " matérias seguidas. A primeira: " + qual + ".";
-        return "Prova " + std::to_string(k + 1) + " de " + std::to_string(total) + ": " + qual + ".  " + cr +
-               " até aqui.";
+        if (k == 0 && !a.NaSubstitutiva()) return std::to_string(total) + " matérias seguidas. A primeira: " + qual + ".";
+        return "Prova " + std::to_string(k + 1) + " de " + std::to_string(total) + (a.NaSubstitutiva() ? ", a substitutiva: " : ": ") +
+               qual + "." + (k == 0 ? "" : "  " + cr + " até aqui.");
     }
     if (a.Concluido()) return std::to_string(total) + " de " + std::to_string(total) + ", com " + cr + ".";
     if (a.Trancado()) {
@@ -151,6 +158,13 @@ std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& mater
     const int reprovada = a.Feitas() - 1;
     return NomeDa(a, materias, reprovada) + " ficou abaixo de 60, na prova " + std::to_string(reprovada + 1) +
            ": " + Aprovacoes(a.Aprovadas()) + ", " + cr + ".";
+}
+
+std::string Regra(const Semestre::Andamento& a) {
+    if (a.NaSubstitutiva()) return "É a Prova Substitutiva: reprovar de novo encerra o semestre.";
+    if (!a.TemSubstitutiva()) return "Reprovar numa matéria encerra o semestre.";
+    return std::string("Reprovar nesta prova ainda não encerra o semestre: ") + (a.Alunos() > 1 ? "vocês têm" : "você tem") +
+           " a Prova Substitutiva.";
 }
 
 Estado EstadoDa(const Semestre::Andamento& a, const int prova) {
@@ -169,13 +183,45 @@ std::string FimDoCartao(const Semestre::Andamento& a, const int prova) {
         case Estado::Reprovada:
             return Boletim::Nota(a.Notas()[static_cast<size_t>(prova)]);
         case Estado::DaVez:
-            return "PRÓXIMA";
+            return a.NaSubstitutiva() ? "DE NOVO" : "PRÓXIMA";
         case Estado::Fora:
             return "-";
         case Estado::Futura:
             break;
     }
     return "";
+}
+
+std::string DaEscolha(const Semestre::Andamento& a, const Materias::Lista& lista, const std::vector<std::string>& materias) {
+    const bool emDupla = a.Alunos() > 1;
+    if (const Semestre::Prova* prova = a.ProvaDaEscolha()) {
+        const Materias::Materia* m = lista.Por(prova->materia);
+        const std::string qual = m ? NomeInteiro(*m) : "?";
+        return emDupla ? "Aprovados em " + qual + ": o que cada um leva para as próximas provas?"
+                       : "Aprovado em " + qual + ": o que você leva para as próximas provas?";
+    }
+
+    // Os que escolhem agora: na dupla, so um dos dois pode ter o Veterano, ou mais de um poder dele.
+    std::vector<std::size_t> quemEscolhe;
+    for (std::size_t quem = 0; quem < std::min(materias.size(), a.Alunos()); ++quem) {
+        if (!materias[quem].empty()) quemEscolhe.push_back(quem);
+    }
+    if (quemEscolhe.empty()) return emDupla ? "O que cada um leva para as provas?" : "O que você leva para as provas?";
+    if (quemEscolhe.size() > 1) return "Veterano: o que cada um lembra de uma matéria que já cursou?";
+    const std::size_t quem = quemEscolhe.front();
+    const Materias::Materia* m = lista.Por(lista.IndiceDe(materias[quem]));
+    const int poderes = a.Melhorias(quem).poderes;
+    std::string linha = "Veterano";
+    if (poderes > 1) linha += " (" + std::to_string(a.PoderesDoVeterano(quem) + 1) + " de " + std::to_string(poderes) + ")";
+    linha += emDupla ? ": o J" + std::to_string(quem + 1) + " já cursou " : ": você já cursou ";
+    return linha + (m ? NomeInteiro(*m) : materias[quem]) + ". O que lembra dela?";
+}
+
+std::string Trocas(const int quantas, const int daMonitoria) {
+    std::string linha = quantas == 1 ? "Resta 1 troca" : "Restam " + std::to_string(quantas) + " trocas";
+    if (daMonitoria >= quantas) linha += ", da Monitoria";
+    else if (daMonitoria > 0) linha += ", " + std::to_string(daMonitoria) + " delas da Monitoria";
+    return linha + ".";
 }
 
 }

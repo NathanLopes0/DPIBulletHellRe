@@ -5,6 +5,7 @@
 #include "EscolhaDaDificuldade.h"
 #include "TextoDeCena.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <utility>
 
@@ -27,6 +28,7 @@
 #include "../Components/DrawComponents/DrawTrilhaDoSemestreComponent.h"
 #include "../Curso/SemestreArquivo.h"
 #include "../Interface/Destaque.h"
+#include "../Interface/QuadroDasMelhorias.h"
 #include "../Regras/Variacao.h"
 
 namespace {
@@ -36,6 +38,17 @@ namespace {
     constexpr float kFiguraDeLado = 146.0f;
     constexpr float kFiguraEm = -98.0f;
     constexpr float kEntreCartoes = 250.0f;   ///< do meio da tela ao meio de cada cartao
+
+    /// O meio de cada parte da tela, da altura dela. Com o Modo Semestre os cartoes sobem: a faixa dele e o
+    /// botao das horas entram embaixo.
+    struct Alturas {
+        float titulo;
+        float subtitulo;
+        float cartoes;
+        float rodape;
+    };
+    constexpr Alturas kSoOsNiveis{0.15f, 0.24f, 0.50f, 0.89f};
+    constexpr Alturas kComOSemestre{0.09f, 0.16f, 0.42f, 0.955f};
 
     /// A faixa do semestre, embaixo dos dois cartoes e da largura deles juntos.
     constexpr int kLarguraDaFaixa = 2 * static_cast<int>(kEntreCartoes) + kLarguraDoCartao;
@@ -48,6 +61,11 @@ namespace {
     /// O azul do aluno (Hud::CorDoAluno): o semestre e um caminho dele.
     const DrawCartaoComponent::Cores kSemestre{{110, 190, 255, 170}, {24, 38, 58, 235}};
     const DrawCartaoComponent::Cores kSemestreEmFoco{{255, 214, 90, 255}, {30, 46, 68, 250}};
+    /// Dos cartoes a faixa, e dela ao botao das horas complementares (px).
+    constexpr float kFolgaDaFaixa = 20.0f;
+    constexpr float kFolgaDoBotao = 24.0f;
+    constexpr int kLarguraDoBotao = 500;
+    constexpr int kAlturaDoBotao = 46;
 
     // As cores da linha escolhida das Opcoes e do menu: o mesmo dourado.
     const DrawCartaoComponent::Cores kParado{{235, 235, 235, 90}, {34, 38, 48, 170}};
@@ -87,12 +105,14 @@ void EscolhaDaDificuldade::Load() {
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
     const auto altura = static_cast<float>(mGame->GetWindowHeight());
     const float meio = largura / 2.0f;
-    const float yDosCartoes = altura * 0.50f;
+    const bool comSemestre = mGame->SemestreLiberado();
+    const Alturas& em = comSemestre ? kComOSemestre : kSoOsNiveis;
+    const float yDosCartoes = altura * em.cartoes;
 
-    Texto("DIFICULDADE", meio, altura * 0.15f, 52, 760);
+    Texto("DIFICULDADE", meio, altura * em.titulo, 52, 760);
     Texto(mGame->QuantosJogadores() > 1 ? "Escolham juntos como vão encarar o semestre."
                                         : "Como você vai encarar o semestre?",
-          meio, altura * 0.24f, 24, 900);
+          meio, altura * em.subtitulo, 24, 900);
 
     for (int k = 0; k < Dificuldade::kQuantos; ++k) {
         CriarCartaoDoNivel(k, meio + (k == 0 ? -kEntreCartoes : kEntreCartoes), yDosCartoes);
@@ -100,14 +120,18 @@ void EscolhaDaDificuldade::Load() {
 
     // O Modo Semestre, para quem ja passou numa secreta; em dupla, um dos dois (requisitos-semestre.md,
     // D1 e S11).
-    if (mGame->SemestreLiberado()) {
+    if (comSemestre) {
         auto veu = std::make_unique<Actor>(this);
         veu->SetPosition(Vector2(meio, altura / 2.0f));
         constexpr SDL_Color kNada{0, 0, 0, 0};
         mVeu = veu->AddComponent<DrawCaixaComponent>(static_cast<int>(largura), static_cast<int>(altura), kNada,
                                                      kNada, 0, kOrdemDoVeu);
         AddActor(std::move(veu));
-        CriarFaixaDoSemestre(meio, yDosCartoes + kAlturaDoCartao / 2.0f + 22.0f + kAlturaDaFaixa / 2.0f);
+        const float yDaFaixa = yDosCartoes + (kAlturaDoCartao + kAlturaDaFaixa) / 2.0f + kFolgaDaFaixa;
+        CriarFaixaDoSemestre(meio, yDaFaixa);
+        if (!Semestre::Carregadas().horas.Vazia()) {
+            CriarBotaoDasHoras(meio, yDaFaixa + (kAlturaDaFaixa + kAlturaDoBotao) / 2.0f + kFolgaDoBotao);
+        }
     }
 
     mRodape = Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
@@ -115,18 +139,20 @@ void EscolhaDaDificuldade::Load() {
                           {Painel::Jogador::Um, Painel::Botao::Dois, "trocar aluno"},
                           {Painel::Jogador::Um, Painel::Botao::Tres, "personagem"}},
                          mGame->JeitoDoRodape()),
-          meio, altura * (mFaixaDoSemestre ? 0.935f : 0.89f), 22, static_cast<int>(largura * 0.96f), 1,
+          meio, altura * em.rodape, 22, static_cast<int>(largura * 0.96f), 1,
           kOrdemDoTextoDaFaixa)->GetComponent<DrawTextComponent>();
 
-    // O cursor comeca onde a partida esta, ja em foco.
+    // O cursor comeca onde a partida esta, ja em foco; quem volta do semestre, no semestre.
     mCursor.nivel = mGame->NivelDeDificuldade();
-    for (int k = 0; k <= kFaixa; ++k) mFocos[static_cast<size_t>(k)] = ComOCursor(k) ? 1.0f : 0.0f;
+    if (mGame->TirarVoltaAoModoSemestre() && mFaixaDoSemestre) mCursor.onde = Semestre::Cursor::Em::Semestre;
+    for (int k = 0; k < kLugares; ++k) mFocos[static_cast<size_t>(k)] = ComOCursor(k) ? 1.0f : 0.0f;
     mEntrada.Atualizar(0.0f);
     Mostrar();
 
     // O dia em que o modo abriu: ele aparece antes de a tela deixar escolher.
     if (mFaixaDoSemestre && mGame->SemestreParaRevelar()) {
         mRodape->SetIsVisible(false);
+        MostrarBotaoDasHoras(false);
         RevelacaoDoSemestre::Faixa faixa;
         faixa.lugar = mTrilha->GetOwner()->GetPosition() - Vector2(0.0f, kTrilhaEm);
         faixa.largura = kLarguraDaFaixa;
@@ -234,6 +260,33 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     }
 }
 
+void EscolhaDaDificuldade::CriarBotaoDasHoras(const float x, const float y) {
+    std::vector<int> saldos;
+    bool compra = false;
+    for (std::size_t quem = 0; quem < mGame->QuantosJogadores(); ++quem) {
+        const HorasDoSemestre::Carteira& dele = mGame->HorasDe(quem);
+        saldos.push_back(dele.horas);
+        compra = compra || HorasDoSemestre::PodeComprarAlguma(Semestre::Carregadas().horas, dele);
+    }
+
+    auto botao = std::make_unique<Actor>(this);
+    botao->SetPosition(Vector2(x, y));
+    mBotaoDasHoras = botao->AddComponent<DrawCartaoComponent>(kLarguraDoBotao, kAlturaDoBotao, kSemestre, kSemestreEmFoco,
+                                                              kOrdemDaFaixa);
+    mEntrada.Acrescentar(AddActor(std::move(botao)), kHoras);
+    mEstouros[kHoras] = Estouro(Vector2(x, y), kLarguraDoBotao, kAlturaDoBotao);
+    Actor* texto = Texto(QuadroDasMelhorias::Botao(saldos), x, y, 21, kLarguraDoBotao - 24, 1, kOrdemDoTextoDaFaixa);
+    mEntrada.Acrescentar(texto, kHoras);
+    mTextoDasHoras = texto->GetComponent<DrawTextComponent>();
+    if (compra) mTextoDasHoras->SetColor(Color::Gold);
+}
+
+void EscolhaDaDificuldade::MostrarBotaoDasHoras(const bool mostrar) {
+    if (!mBotaoDasHoras) return;
+    mBotaoDasHoras->SetIsVisible(mostrar);
+    mTextoDasHoras->SetIsVisible(mostrar);
+}
+
 DrawCursorDeMenuComponent* EscolhaDaDificuldade::Estouro(const Vector2& onde, const int largura, const int altura) {
     auto ator = std::make_unique<Actor>(this);
     ator->SetPosition(onde);
@@ -254,8 +307,10 @@ Actor* EscolhaDaDificuldade::Texto(const std::string& conteudo, const float x, c
 }
 
 bool EscolhaDaDificuldade::ComOCursor(const int k) const {
-    if (k == kFaixa) return mCursor.noSemestre;
-    return !mCursor.noSemestre && Dificuldade::kNiveis[k] == mCursor.nivel;
+    using Em = Semestre::Cursor::Em;
+    if (k == kFaixa) return mCursor.onde == Em::Semestre;
+    if (k == kHoras) return mCursor.onde == Em::Horas;
+    return mCursor.onde == Em::Niveis && Dificuldade::kNiveis[k] == mCursor.nivel;
 }
 
 void EscolhaDaDificuldade::Mostrar() {
@@ -270,7 +325,7 @@ void EscolhaDaDificuldade::Mostrar() {
             if (figura) figura->SetFoco(mFocos[i], mTempo);
         }
     }
-    for (int k = 0; k <= kFaixa; ++k) {
+    for (int k = 0; k < kLugares; ++k) {
         if (auto* e = mEstouros[static_cast<size_t>(k)]) e->SetEscolha(ComOCursor(k) ? mConfirmacao.Tempo() : -1.0f);
     }
     // Enquanto ele aparece, a faixa e o veu sao da revelacao.
@@ -279,7 +334,13 @@ void EscolhaDaDificuldade::Mostrar() {
     const float foco = Destaque::EmPassos(mFocos[kFaixa], Destaque::kPassosDoFoco);
     mFaixaDoSemestre->SetFoco(foco, pulso);
     mFaixaDoSemestre->SetClarao(ComOCursor(kFaixa) && mConfirmacao.Clarao());
-    mVeu->SetFundo({0, 0, 0, static_cast<Uint8>(kForcaDoVeu * foco)});
+    const float focoDasHoras = Destaque::EmPassos(mFocos[kHoras], Destaque::kPassosDoFoco);
+    if (mBotaoDasHoras) {
+        mBotaoDasHoras->SetFoco(focoDasHoras, pulso);
+        mBotaoDasHoras->SetClarao(ComOCursor(kHoras) && mConfirmacao.Clarao());
+    }
+    // De um para o outro o veu fica: so os niveis o tiram.
+    mVeu->SetFundo({0, 0, 0, static_cast<Uint8>(kForcaDoVeu * std::min(1.0f, foco + focoDasHoras))});
     mTrilha->SetFoco(foco);
     mTrilha->SetTempo(mTempo);
     if (mFaiscas) mFaiscas->SetTempo(mTempo);
@@ -295,7 +356,7 @@ void EscolhaDaDificuldade::Mostrar() {
 
 void EscolhaDaDificuldade::OnUpdate(const float deltaTime) {
     mTempo += deltaTime;
-    for (int k = 0; k <= kFaixa; ++k) {
+    for (int k = 0; k < kLugares; ++k) {
         float& foco = mFocos[static_cast<size_t>(k)];
         foco = Destaque::Andar(foco, ComOCursor(k), deltaTime);
     }
@@ -304,7 +365,7 @@ void EscolhaDaDificuldade::OnUpdate(const float deltaTime) {
     Mostrar();
     if (!mRevelacao) return;
     mRevelacao->Atualizar(deltaTime);
-    if (mRevelacao->Indo()) mCursor.noSemestre = true;
+    if (mRevelacao->Indo()) mCursor.onde = Semestre::Cursor::Em::Semestre;
     if (mRevelacao->Terminou()) TerminarARevelacao();
 }
 
@@ -312,6 +373,7 @@ void EscolhaDaDificuldade::TerminarARevelacao() {
     mRevelacao.reset();
     mGame->MarcarSemestreRevelado();
     mRodape->SetIsVisible(true);
+    MostrarBotaoDasHoras(true);
     // A trilha continua toda acesa, como a revelacao a deixou, e dali segue a volta dela.
     const int quantas = static_cast<int>(mNumeros.size());
     mTempo = Destaque::VoltaDaTrilha(quantas) + Destaque::kEntrePassos * static_cast<float>(quantas);
@@ -371,7 +433,7 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
     }
     confirmar = confirmar || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
 
-    // Sem a faixa do semestre nao ha nada embaixo: cima e baixo trocam o nivel, como os lados.
+    // Sem o semestre nao ha nada embaixo: cima e baixo trocam o nivel, como os lados.
     if (!mFaixaDoSemestre) {
         esquerda = esquerda || cima;
         direita = direita || baixo;
@@ -385,18 +447,21 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
     if (mBordaBaixo.Bateu(baixo)) altura += 1;
     if (lado != 0 || altura != 0) {
         const Semestre::Cursor antes = mCursor;
-        mCursor = Semestre::Mover(mCursor, lado, altura);
-        if (mCursor.noSemestre != antes.noSemestre || (!mCursor.noSemestre && mCursor.nivel != antes.nivel)) {
-            SonsDeMenu::Mudar(mGame);
-        }
+        mCursor = Semestre::Mover(mCursor, lado, altura, mBotaoDasHoras != nullptr);
+        if (mCursor.onde != antes.onde || mCursor.nivel != antes.nivel) SonsDeMenu::Mudar(mGame);
     }
 
     if (mBordaConfirmar.Bateu(confirmar)) {
-        if (mCursor.noSemestre) {
-            // Cada semestre com a sua semente: o plano sorteado sai no log (Game::ComecarSemestre).
+        if (mCursor.onde == Semestre::Cursor::Em::Semestre) {
+            // Cada semestre com a sua semente: o plano sorteado sai no log (Game::ComecarSemestre). Quem tem o
+            // Veterano escolhe um poder antes da primeira prova.
             Confirmar([this] {
-                if (mGame->ComecarSemestre(Variacao::SementeNova())) mGame->RequestSceneChange(SceneType::Semestre);
+                if (mGame->ComecarSemestre(Variacao::SementeNova())) mGame->SeguirNoSemestre();
             });
+            return;
+        }
+        if (mCursor.onde == Semestre::Cursor::Em::Horas) {
+            Confirmar([this] { mGame->RequestSceneChange(SceneType::Melhorias); });
             return;
         }
         Confirmar([this] {

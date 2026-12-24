@@ -19,7 +19,9 @@
 #include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Curso/MateriasArquivo.h"
+#include "../Curso/SemestreArquivo.h"
 #include "../Interface/Destaque.h"
+#include "../Interface/QuadroDasMelhorias.h"
 #include "../Interface/QuadroDoSemestre.h"
 #include "../Regras/Dificuldade.h"
 
@@ -30,6 +32,8 @@ namespace {
     constexpr float kEntreCartoes = 143.0f;   ///< de um meio de cartao ao outro
     /// A regra do modo - e, no fim, o recorde -, embaixo dos cadernos e da linha das conexoes (da altura).
     constexpr float kRegraEm = 0.772f;
+    /// Embaixo dela: o aviso do trancar e, no fim, as horas que o semestre rendeu.
+    constexpr float kAvisoEm = 0.815f;
 
     // As cores da escolha da dificuldade: a da vez no mesmo dourado do cursor de la.
     const SDL_Color kFundo{34, 38, 48, 170};
@@ -89,13 +93,18 @@ void TelaDoSemestre::Load() {
 
     // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
     if (!a->Acabou()) {
-        Texto("Reprovar numa matéria encerra o semestre.", meio, altura * kRegraEm, 22, 900)->SetColor(kApagado);
+        Texto(QuadroDoSemestre::Regra(*a), meio, altura * kRegraEm, 22, 900)
+            ->SetColor(a->TemSubstitutiva() || a->NaSubstitutiva() ? Color::LightBlue : kApagado);
+        mAviso = Texto(" ", meio, altura * kAvisoEm, 24, 1000);
+        mAviso->SetColor(kVermelho);
     } else {
         CriarFrasesDoFim(altura * kRegraEm);
+        std::vector<int> saldos;
+        for (std::size_t quem = 0; quem < a->Alunos(); ++quem) saldos.push_back(mGame->HorasDe(quem).horas);
+        const std::string horas = QuadroDasMelhorias::DoSemestre(mGame->HorasDoFimDoSemestre(), saldos);
+        if (!horas.empty()) Texto(horas, meio, altura * kAvisoEm, 22, 1100)->SetColor(Color::Gold);
     }
 
-    mAviso = Texto(" ", meio, altura * 0.815f, 24, 1000);
-    mAviso->SetColor(kVermelho);
     mRodape = Texto(" ", meio, altura * 0.89f, 22, static_cast<int>(largura * 0.96f));
     MostrarRodape();
     mEntrada.Atualizar(0.0f);
@@ -237,7 +246,16 @@ void TelaDoSemestre::MostrarRodape() {
         acoes = {{Painel::Jogador::Um, Painel::Botao::Um, "fazer a prova"},
                  {Painel::Jogador::Um, Painel::Botao::Dois, "trancar o semestre"}};
     } else {
-        acoes = {{Painel::Jogador::Um, Painel::Botao::Um, "voltar"}};
+        if (TemOQueGastar()) {
+            bool compra = false;
+            for (std::size_t quem = 0; quem < a->Alunos(); ++quem) {
+                compra = compra || HorasDoSemestre::PodeComprarAlguma(Semestre::Carregadas().horas, mGame->HorasDe(quem));
+            }
+            acoes = {{Painel::Jogador::Um, Painel::Botao::Um, compra ? "gastar as horas" : "ver as melhorias"},
+                     {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}};
+        } else {
+            acoes = {{Painel::Jogador::Um, Painel::Botao::Um, "voltar"}};
+        }
         if (a) acoes.push_back({Painel::Jogador::Um, Painel::Botao::Tres, "ver o ranking"});
     }
     if (mRodape) mRodape->SetText(Painel::Rodape(acoes, mGame->JeitoDoRodape()));
@@ -254,12 +272,26 @@ void TelaDoSemestre::Seguir() {
         return;
     }
     SonsDeMenu::Confirmar(mGame);
+    if (TemOQueGastar()) {
+        mGame->SairDoSemestre();
+        mGame->RequestSceneChange(SceneType::Melhorias);
+        return;
+    }
     Sair();
+}
+
+bool TelaDoSemestre::TemOQueGastar() const {
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    if (!a || !a->Acabou() || mGame->HorasDoFimDoSemestre() <= 0) return false;
+    for (std::size_t quem = 0; quem < a->Alunos(); ++quem) {
+        if (!HorasDoSemestre::TemTodas(mGame->HorasDe(quem).niveis)) return true;
+    }
+    return false;
 }
 
 void TelaDoSemestre::Sair() {
     mGame->SairDoSemestre();
-    mGame->RequestSceneChange(SceneType::EscolhaDaDificuldade);
+    mGame->VoltarAoModoSemestre();
 }
 
 void TelaDoSemestre::OnUpdate(const float deltaTime) {

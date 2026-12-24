@@ -65,32 +65,37 @@ TEST_CASE("Semestre: o curso de mentira dos testes nao tem problema") {
     CHECK(Curso().problemas.empty());
 }
 
-TEST_CASE("Semestre: na tela de dificuldade os lados trocam o nivel, e o semestre fica embaixo") {
+TEST_CASE("Semestre: na tela de dificuldade os lados trocam o nivel; o semestre fica embaixo, e as horas, embaixo dele") {
     using Dificuldade::Nivel;
-    const auto em = [](const Semestre::Cursor& c, const Nivel nivel, const bool noSemestre) {
-        return c.nivel == nivel && c.noSemestre == noSemestre;
-    };
-    const Semestre::Cursor normal{Nivel::Normal, false}, dificil{Nivel::Dificil, false};
+    using Em = Semestre::Cursor::Em;
+    const auto em = [](const Semestre::Cursor& c, const Nivel nivel, const Em onde) { return c.nivel == nivel && c.onde == onde; };
+    const Semestre::Cursor normal{Nivel::Normal, Em::Niveis}, dificil{Nivel::Dificil, Em::Niveis};
 
     // Para os lados, so os dois niveis: nenhum toque chega ao semestre.
-    CHECK(em(Semestre::Mover(normal, 1, 0), Nivel::Dificil, false));
-    CHECK(em(Semestre::Mover(dificil, 1, 0), Nivel::Normal, false));
-    CHECK(em(Semestre::Mover(normal, -1, 0), Nivel::Dificil, false));
+    CHECK(em(Semestre::Mover(normal, 1, 0), Nivel::Dificil, Em::Niveis));
+    CHECK(em(Semestre::Mover(dificil, 1, 0), Nivel::Normal, Em::Niveis));
+    CHECK(em(Semestre::Mover(normal, -1, 0), Nivel::Dificil, Em::Niveis));
 
-    // Para baixo, o semestre, de qualquer um dos dois; para cima, de volta ao nivel em que estava.
+    // Para baixo, um lugar por toque, de qualquer um dos dois niveis; para cima, de volta ao em que estava.
     for (const Semestre::Cursor& c : {normal, dificil}) {
-        const Semestre::Cursor embaixo = Semestre::Mover(c, 0, 1);
-        CHECK(em(embaixo, c.nivel, true));
-        CHECK(em(Semestre::Mover(embaixo, 0, 1), c.nivel, true));
-        CHECK(em(Semestre::Mover(embaixo, 0, -1), c.nivel, false));
+        const Semestre::Cursor semestre = Semestre::Mover(c, 0, 1);
+        CHECK(em(semestre, c.nivel, Em::Semestre));
+        const Semestre::Cursor horas = Semestre::Mover(semestre, 0, 1);
+        CHECK(em(horas, c.nivel, Em::Horas));
+        CHECK(em(Semestre::Mover(horas, 0, 1), c.nivel, Em::Horas));
+        CHECK(em(Semestre::Mover(horas, 0, -1), c.nivel, Em::Semestre));
+        CHECK(em(Semestre::Mover(semestre, 0, -1), c.nivel, Em::Niveis));
         // La embaixo os lados nao fazem nada, e em cima, para cima tambem nao.
-        CHECK(em(Semestre::Mover(embaixo, 1, 0), c.nivel, true));
-        CHECK(em(Semestre::Mover(c, 0, -1), c.nivel, false));
+        CHECK(em(Semestre::Mover(semestre, 1, 0), c.nivel, Em::Semestre));
+        CHECK(em(Semestre::Mover(horas, -1, 0), c.nivel, Em::Horas));
+        CHECK(em(Semestre::Mover(c, 0, -1), c.nivel, Em::Niveis));
+        // Sem as horas no semestre.json, a faixa do semestre e o ultimo lugar.
+        CHECK(em(Semestre::Mover(semestre, 0, 1, false), c.nivel, Em::Semestre));
     }
 
     // O manche na diagonal: vale a altura, e o nivel nao troca junto.
-    CHECK(em(Semestre::Mover(normal, 1, 1), Nivel::Normal, true));
-    CHECK(em(Semestre::Mover(Semestre::Cursor{Nivel::Normal, true}, 1, -1), Nivel::Normal, false));
+    CHECK(em(Semestre::Mover(normal, 1, 1), Nivel::Normal, Em::Semestre));
+    CHECK(em(Semestre::Mover(Semestre::Cursor{Nivel::Normal, Em::Semestre}, 1, -1), Nivel::Normal, Em::Niveis));
 }
 
 TEST_CASE("Semestre: abre para quem passou na secreta, e so para ele") {

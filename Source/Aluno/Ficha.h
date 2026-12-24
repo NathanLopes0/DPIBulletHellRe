@@ -20,7 +20,8 @@ namespace Ficha {
     /// "extraDuplaDificil"), que desempata os 100 no ranking.
     /// 13: o Modo Semestre - o melhor semestre ("semestre") e as mencoes dele ("mencoesDoSemestre").
     /// A "sequencia" das provas dele entrou depois, opcional: sem ela, a primeira. E o melhor semestre em
-    /// dupla ("semestreDupla", com o "parceiro") tambem.
+    /// dupla ("semestreDupla", com o "parceiro") tambem, e depois as horas complementares dele
+    /// ("horasDoSemestre") e as "melhorias" com que cada recorde foi feito: sem elas, nenhuma.
     inline constexpr int kVersaoAtual = 13;
 
     struct Dados {

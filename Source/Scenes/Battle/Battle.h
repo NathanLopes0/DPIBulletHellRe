@@ -49,6 +49,7 @@ class GradeDoSemestre;
 class RelogioDaFase;
 class EfeitosDaBatalha;
 class AprendizadosEmCampo;
+class MelhoriasEmCampo;
 class DesenhoSobreOsAlunos;
 class MedidorDaDupla;
 class MomentosDaDupla;
@@ -371,6 +372,9 @@ private:
     /// Os aprendizados do semestre de cada aluno (dos ouvintes), na ordem de mJogadores: so no semestre,
     /// e nulo para quem nao tem nenhum; vazio fora dele.
     std::vector<AprendizadosEmCampo*> mAprendizados;
+    /// As melhorias das horas complementares que mexem na nota (dos ouvintes): so no semestre, e so com
+    /// um aluno que tenha alguma; nulo fora disso.
+    MelhoriasEmCampo* mMelhorias = nullptr;
 
     /// Anuncia a todos os ouvintes, na ordem em que entraram:
     /// Avisar([&](OuvinteDaBatalha& o) { o.AoLimparFase(*this); }).

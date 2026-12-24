@@ -152,6 +152,24 @@ TEST_CASE("Simulacao: na dupla, os --aprendizados de cada aluno sao separados po
     CHECK(Ler({"--semestre"}).CadernoDe(1).empty());
 }
 
+TEST_CASE("Simulacao: as --melhorias sao de cada aluno, como os --aprendizados, e as --horas, um numero") {
+    std::vector<std::string> problemas;
+    const Configuracao dois = Ler({"--semestre", "--jogadores", "2", "--melhorias", "todas;bolsa:1", "--horas", "40"}, &problemas);
+    CHECK(problemas.empty());
+    CHECK(dois.MelhoriasDe(0) == "todas");
+    CHECK(dois.MelhoriasDe(1) == "bolsa:1");
+    CHECK(dois.horas == 40);
+    // Sem os dois, ninguem tem nada: e o que mantem as linhas de base.
+    CHECK(Ler({"--semestre"}).MelhoriasDe(0).empty());
+    CHECK(Ler({"--semestre"}).horas == 0);
+    for (const char* errado : {"-1", "dez", "10000"}) {
+        CAPTURE(errado);
+        std::vector<std::string> p;
+        CHECK(Ler({"--horas", errado}, &p).horas == 0);
+        CHECK(p.size() == 1u);
+    }
+}
+
 TEST_CASE("Simulacao: o ciclo do foco segura, solta e recomeca") {
     // Um quarto de segundo por quadro: 1 s segurado sao os quadros 0 a 3, e 0,5 s solto, o 4 e o 5.
     CHECK(NoCicloDoFoco(0, 0.25f, 1.0f, 0.5f));

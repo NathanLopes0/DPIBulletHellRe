@@ -212,6 +212,8 @@ namespace PoderesDoAluno {
     class Carimbo {
     public:
         explicit Carimbo(const Campo& campo);
+        /// O de quem nao e um poder (MelhoriasEmCampo): 'texto' vem escondido.
+        explicit Carimbo(DrawTextComponent* texto) : mTexto(texto) {}
         void Bater(const std::string& texto, Vector2 onde, SDL_Color cor);
         void Andar(float deltaTime);
         static constexpr float kVida = 0.8f;

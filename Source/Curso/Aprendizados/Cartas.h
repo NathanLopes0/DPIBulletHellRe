@@ -14,16 +14,16 @@
 namespace Aprendizados {
 
     /// As cartas da escolha depois de aprovar a materia 'materia' (o codigo), para quem tem 'caderno'
-    /// (D8, D14, S4): kCartas sorteadas com 'semente' entre os aprendizados dela que ele ainda nao tem,
-    /// e na ordem do catalogo. Com kCartas ou menos, saem todos, e a semente nao muda nada; sem
+    /// (D8, D14, S4): 'quantas' sorteadas com 'semente' entre os aprendizados dela que ele ainda nao tem,
+    /// e na ordem do catalogo. Com tantos ou menos, saem todos, e a semente nao muda nada; sem
     /// nenhum, vazio, e a escolha e pulada. A mesma semente da sempre as mesmas cartas.
     ///
     /// As primeiras Pesos::kPorPeso saem por peso (PesoDaCarta): o que o aluno ja tem puxa o sorteio, e
     /// nao o decide. A ultima e a vaga livre: qualquer das que sobraram, com a mesma chance. 'aFrente':
     /// as materias que ainda vao dar carta neste semestre (Semestre::MateriasAFrente).
-    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, std::uint32_t semente,
-                           const std::vector<std::string>& aFrente = {});
     constexpr int kCartas = 3;
+    std::vector<Id> Cartas(const Caderno& caderno, const std::string& materia, std::uint32_t semente,
+                           const std::vector<std::string>& aFrente = {}, int quantas = kCartas);
 
     /// Os pesos do sorteio (requisitos-semestre.md, S13).
     namespace Pesos {

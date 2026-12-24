@@ -23,6 +23,10 @@ namespace QuadroDoSemestre {
     /// A linha de baixo do titulo: a prova da vez e o CR ate aqui; no fim, como acabou.
     std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);
 
+    /// A regra do modo, embaixo dos cadernos, enquanto ele corre: reprovar encerra o semestre - menos na
+    /// prova que a Prova Substitutiva ainda alcanca (HorasDoSemestre.h).
+    std::string Regra(const Semestre::Andamento& a);
+
     /// Como esta a prova 'prova' (0, 1, 2...), para o cartao dela.
     enum class Estado {
         Aprovada,    ///< feita, com 60 ou mais
@@ -33,8 +37,8 @@ namespace QuadroDoSemestre {
     };
     Estado EstadoDa(const Semestre::Andamento& a, int prova);
 
-    /// A ultima linha do cartao: a nota da feita, "PRÓXIMA" na da vez, "-" na que ficou de fora e
-    /// nada na que ainda vem.
+    /// A ultima linha do cartao: a nota da feita, "PRÓXIMA" na da vez - "DE NOVO" na substitutiva -, "-" na
+    /// que ficou de fora e nada na que ainda vem.
     std::string FimDoCartao(const Semestre::Andamento& a, int prova);
 
     /// "1 aprovação", "3 aprovações".
@@ -58,6 +62,16 @@ namespace QuadroDoSemestre {
     /// so da os nomes, "Conexão: desvio 301.".
     std::string Caderno(const Semestre::Andamento& a, std::size_t quem);
     std::string Conexoes(const Semestre::Andamento& a, std::size_t quem);
+
+    // ---- A escolha do aprendizado (EscolhaDoAprendizado) ----
+
+    /// O que vem embaixo do titulo dela: "Aprovado em INF 340 (Banco de Dados): o que você leva para as
+    /// próximas provas?". Na do Veterano, 'materias' diz de que materia (o codigo) sai o poder de cada aluno,
+    /// vazio em quem nao escolhe agora: "Veterano: você já cursou INF 340 (Banco de Dados). O que lembra dela?"
+    std::string DaEscolha(const Semestre::Andamento& a, const Materias::Lista& lista, const std::vector<std::string>& materias);
+    /// Quantas trocas de carta restam ao aluno, e quantas delas sao da Monitoria: "Restam 3 trocas, 2 delas da
+    /// Monitoria.".
+    std::string Trocas(int quantas, int daMonitoria);
 
     // ---- A grade no canto da luta (S8, GradeDoSemestre) ----
 

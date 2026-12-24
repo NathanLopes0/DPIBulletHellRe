@@ -102,6 +102,11 @@ SEMESTRE = [
      'o agravante na luta: a Battle so o cria com EmSemestre(), na etapa com agravante'),
     (r'^Source/Scenes/Battle/MedidaDoSemestre\.(cpp|h)$',
      'a medida dos poderes: a Battle so a cria com EmSemestre() e --relatorio, e ela so conta'),
+    (r'^Source/Aluno/HorasDoSemestre\.(cpp|h)$',
+     'as horas complementares (S14): a ficha so guarda a carteira, e quem credita, cobra e aplica e o Game,'
+     ' guardado'),
+    (r'^Source/Scenes/Battle/MelhoriasEmCampo\.(cpp|h)$',
+     'as melhorias das horas na luta: a Battle so as cria com EmSemestre(), e com quem tenha uma delas'),
     (r'^Assets/semestre\.json$',
      'as regras do semestre: so o Semestre::Carregadas as le, e so ao comecar um'),
     (r'^Assets/Attacks/[^/]+/fases-semestre\.json$',
@@ -110,6 +115,10 @@ SEMESTRE = [
 SEMESTRE_TELAS = [
     (r'^Source/Scenes/(TelaDoSemestre|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
      'as telas entre as provas: so o Game as abre, e so no semestre'),
+    (r'^Source/(Scenes/(TelaDasMelhorias|ListaDeMelhorias)|Interface/QuadroDasMelhorias)\.(cpp|h)$',
+     'onde se gastam as horas complementares: do botao embaixo da faixa do modo, e do fim de um semestre'),
+    (r'^Source/Components/DrawComponents/DrawIconeDaMelhoriaComponent\.(cpp|h)$',
+     'os icones das melhorias: so a ListaDeMelhorias os desenha'),
     (r'^Source/Interface/QuadroDoSemestre\.(cpp|h)$', 'o quadro da luta do semestre'),
     (r'^Source/(Interface/SemestreAparece|Scenes/RevelacaoDoSemestre)\.(cpp|h)$',
      'o modo aparecendo na tela de dificuldade, no dia em que o aluno o abre (Game::SemestreParaRevelar)'),
@@ -139,10 +148,13 @@ PORTAS = {
     'Source/Scenes/Battle/TelaDoResultado.cpp': 'tudo do semestre sob EmSemestre(), menos a volta para a tela'
                                                 ' de dificuldade no dia em que o modo abre'
                                                 ' (Game::SemestreParaRevelar): depois da nota gravada',
+    'Source/Interface/Resultado.h': 'declara a linha do que a prova do semestre deu, vazia fora dele',
+    'Source/Interface/Resultado.cpp': 'a linha do semestre so existe com Resumo::semestre cheio, que a Battle so'
+                                      ' preenche com EmSemestre(). Depois da luta',
     'Source/Scenes/EscolhaDaDificuldade.h': 'a entrada do semestre no menu',
     'Source/Scenes/EscolhaDaDificuldade.cpp': 'a entrada do semestre no menu, so quando escolhida, e a revelacao'
                                               ' dela, uma vez por aluno',
-    'Source/Scenes/Scene.h': 'so os dois SceneType das telas do semestre',
+    'Source/Scenes/Scene.h': 'so os tres SceneType das telas do semestre',
     'Source/Actors/Teachers/Bosses/Ferreira.h': 'so o nome: o metodo PoderesDoAluno e a fase da INF 216,'
                                                 ' sem relacao com o semestre',
     'Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp': 'so o nome do metodo Ferreira::PoderesDoAluno',
@@ -156,7 +168,7 @@ PORTAS = {
     'Source/Aluno/Ranking.h': 'declara o ranking de semestres',
     'Source/Aluno/Ranking.cpp': 'o ranking de semestres: so a TelaDeRanking e a Atracao o leem,'
                                 ' das fichas',
-    'Source/Pesquisa/Tentativas.h': 'as colunas do semestre (formato 7): vazias com etapa 0',
+    'Source/Pesquisa/Tentativas.h': 'as colunas do semestre (formato 8): vazias com etapa 0',
     'Source/Pesquisa/Tentativas.cpp': 'as colunas do semestre, so com etapa; a linha do semestre fica fora'
                                       ' da vez e do resumo',
     'Source/Scenes/Battle/RegistroDaTentativa.cpp': 'le o andamento so com EmSemestre()',

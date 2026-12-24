@@ -22,8 +22,9 @@ class DrawTextComponent;
 
 /// As provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
 /// destaque e as que faltam apagadas. O Botao 1 leva a prova da vez; o Botao 2, apertado duas
-/// vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e o
-/// Botao 1 volta para a escolha da dificuldade.
+/// vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
+/// complementares que ele rendeu, que o Botao 1 leva para gastar (TelaDasMelhorias) e o Botao 2 guarda, de volta
+/// a escolha da dificuldade. Sem horas, os dois voltam.
 /// Em dupla as provas e as notas sao dos dois, e cada um tem o caderno dele, na metade da tela em que
 /// escolheu (EscolhaDoAprendizado); qualquer um dos dois segue.
 /// No comeco e no fim as provas entram em fila; entre duas, o brilho passa da aprovada para a
@@ -56,6 +57,9 @@ private:
     /// O rodape e o aviso do trancar.
     void MostrarRodape();
     void Seguir();
+    /// No fim, o semestre rendeu horas e ainda ha melhoria para comprar: o Botao 1 vai para a tela delas.
+    [[nodiscard]] bool TemOQueGastar() const;
+    /// Fecha o semestre e volta para a escolha da dificuldade, com o cursor nele.
     void Sair();
 
     /// O brilho sai da prova aprovada e chega na da vez neste tempo (s).
