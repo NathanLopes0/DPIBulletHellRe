@@ -908,12 +908,13 @@ ser editado no C++ mesmo.
 ## Versão Super Nintendo
 
 A pasta [`snes/`](snes/README.md) tem uma versão experimental do jogo para o SNES
-(em desenvolvimento), com a grade do curso e duas provas, INF 110 (André) e INF 321
-(Lucas), em modo solo e dupla. A ROM roda em emulador ou em flash card (EverDrive,
-FXPAK Pro). Detalhes e o que ainda falta estão no [README dela](snes/README.md).
+(em desenvolvimento), com a grade do curso inteira: as 12 obrigatórias, as 4 optativas e o
+tutorial, em modo solo e dupla, no Normal e no Difícil, com o desbloqueio, as menções e o
+boletim. A ROM roda em emulador ou em flash card (EverDrive, FXPAK Pro). Detalhes e o que
+ainda falta estão no [README dela](snes/README.md).
 
 <p align="center">
-  <img src="snes/docs/prints/02-grade.png" width="32%" alt="A grade do curso na versão SNES">
-  <img src="snes/docs/prints/03-andre-condicionais.png" width="32%" alt="A prova do André na versão SNES">
-  <img src="snes/docs/prints/10-lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
+  <img src="snes/docs/prints/grade.png" width="32%" alt="A grade do curso na versão SNES">
+  <img src="snes/docs/prints/arroyo.png" width="32%" alt="As Torres de Hanói do Arroyo na versão SNES">
+  <img src="snes/docs/prints/lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
 </p>

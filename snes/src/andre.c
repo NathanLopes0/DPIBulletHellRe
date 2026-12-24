@@ -8,16 +8,18 @@
  *   sobe um cacho de baloes. O laco que sai do vetor capota (segfault) e despeja a memoria; o
  *   while (1) e morto pelo juiz (Time limit exceeded).
  * Fase 3 (Attacks/Funcao.h): as funcoes - baloes(a, b), leque(n), as de dentro (dobro, meio) e a
- *   passagem por valor e por referencia.
+ *   passagem por valor e por referencia. Cada funcao tem um cartao, e os valores voam ate ele.
  * Final (Attacks/Prova.h): a maratona no BOCA, cinco problemas, e o ultimo da NO.
  */
 #pragma static-locals(on)
 #pragma code-name("ANDRECODE")
+#pragma rodata-name("ANDRERO")
+#pragma bss-name("ANDREBSS")
 
 #include <string.h>
 #include "game.h"
 
-#define K_PONTO TA(DT_PONTO, DA_PONTO)
+#define K_PTVIRG TA(DT_PONTO, DA_PONTO)
 #define K_BYTE  TA(DT_BYTE, DA_BYTE)
 
 static const u8 bal_tile[4] = { DT_BALAO_BRANCO, DT_BALAO_VERMELHO, DT_BALAO_AZUL, DT_BALAO_AMARELO };
@@ -27,26 +29,6 @@ static const u8 dig_tile[15] = { DT_DIG_0, DT_DIG_1, DT_DIG_2, DT_DIG_3, DT_DIG_
                                  DT_DIG_7, DT_DIG_8, DT_DIG_9, DT_DIG_A, DT_DIG_B, DT_DIG_C, DT_DIG_D, DT_DIG_E };
 /* o meio de cada casa do vetor (12 casas de 256/12 px) */
 static const u8 cell_x[12] = { 11, 32, 53, 75, 96, 117, 139, 160, 181, 203, 224, 245 };
-
-/* ------------------------------------------------------------------ o placar */
-static char ps[34];
-static u8 ps_n;
-
-static void ps_reset(void) { ps_n = 0; ps[0] = 0; }
-static void ps_add(const char* s) {
-    while (*s && ps_n < 32) ps[ps_n++] = *s++;
-    ps[ps_n] = 0;
-}
-static void ps_num(s16 v) {
-    if (v < 0) { ps_add("-"); v = -v; }
-    if (v >= 10) { ps[ps_n++] = '0' + (u8)(v / 10); }
-    ps[ps_n++] = '0' + (u8)(v % 10);
-    ps[ps_n] = 0;
-}
-static void placar(u8 row, u8 pal) {
-    clear_row(row);
-    txtc(row, pal, ps);
-}
 
 /* ------------------------------------------------------------------ o professor anda */
 static s16 goal_x, goal_y;
@@ -249,6 +231,7 @@ static void cond_end(void) {
     u8 i;
     for (i = 0; i < MAXBAL; ++i) b_on[i] = 0;
     dec_on = 0;
+    clear_row(5);
     clear_row(6);
 }
 
@@ -410,6 +393,71 @@ static void loop_draw(void) {
 static u8 fform, fa, fb, fstage, fi, fend_t, fcell;
 static u16 ft;
 
+/* os cartoes: as cinco funcoes na linha 5, a chamada acesa, e embaixo dela o que ela recebeu. Os
+ * valores saem do codigo (ou do aluno, por valor) e voam ate o cartao; o retorno da funcao de
+ * dentro voa dele ate o da de fora. */
+#define C_BALOES 0
+#define C_LEQUE 1
+#define C_DOBRO 2
+#define C_MEIO 3
+#define C_SEGUE 4
+static const char* const c_nome[5] = { "baloes", "leque", "dobro", "meio", "segue" };
+static const u8 c_col[5] = { 1, 8, 14, 20, 25 };
+static u8 v_on[2], v_n[2], v_col[2], pos_a, pos_b;
+static s16 v_x[2], v_y[2];
+
+static void cartoes(u8 aceso) {
+    u8 i;
+    clear_row(5);
+    clear_row(6);
+    for (i = 0; i < 5; ++i) txt(c_col[i], 5, i == aceso ? 1 : 6, c_nome[i]);
+}
+
+/* o valor n sai de (x, y) para o lugar k (0 ou 1) do cartao c */
+static void voa(u8 k, u8 n, s16 x, s16 y, u8 c) {
+    v_on[k] = 1;
+    v_n[k] = n;
+    v_x[k] = x << 4;
+    v_y[k] = y << 4;
+    v_col[k] = c_col[c] + k * 3;
+}
+
+static void voam(void) {
+    u8 k;
+    for (k = 0; k < 2; ++k) {
+        if (!v_on[k]) continue;
+        if (!voar(&v_x[k], &v_y[k], ((s16)v_col[k] << 3) + 4, 52)) continue;
+        v_on[k] = 0;
+        fmt_u(v_n[k]);
+        txt(v_col[k], 6, 5, nbuf);
+        play(SFX_TOQUE, 2);
+    }
+}
+
+static void valores_draw(void) {
+    u8 k, n;
+    s16 x, y;
+    for (k = 0; k < 2; ++k) {
+        if (!v_on[k]) continue;
+        n = v_n[k];
+        x = v_x[k] >> 4;
+        y = (v_y[k] >> 4) - 4;
+        if (n > 9) {
+            n -= 10;
+            spr(x - 7, y, TA(dig_tile[1], DA_DIG_0), 0);
+            spr(x - 1, y, TA(dig_tile[n], DA_DIG_0), 0);
+        } else {
+            spr(x - 4, y, TA(dig_tile[n], DA_DIG_0), 0);
+        }
+        spr(x - 8, y - 3, TA(bal_tile[3], DA_BALAO_BRANCO), 1);      /* num balao, para ler no escuro */
+    }
+}
+
+/* o centro, em pixels, do caractere 'pos' da linha de codigo que esta em ps */
+static s16 no_codigo(u8 pos) {
+    return ((s16)((u8)((32 - ps_n) >> 1) + pos) << 3) + 4;
+}
+
 static u8 casa_do_aluno(u8 p) {
     s16 x = ppx(p);
     u8 c = (u8)(((u16)x * 12) >> 8);
@@ -417,6 +465,7 @@ static u8 casa_do_aluno(u8 p) {
 }
 
 static void func_start(u8 form) {
+    u8 k;
     fform = form;
     switch (form) {
     case 0: fa = (u8)(rnd() % 6); fb = fa + 3 + (u8)(rnd() % 4); break;
@@ -427,19 +476,33 @@ static void func_start(u8 form) {
     }
     ps_reset();
     switch (form) {
-    case 0: ps_add("baloes("); ps_num(fa); ps_add(", "); ps_num(fb); ps_add(");"); break;
-    case 1: ps_add("leque("); ps_num(fa); ps_add(");"); break;
-    case 2: ps_add("baloes(dobro("); ps_num(fa); ps_add("), "); ps_num(fb); ps_add(");"); break;
-    case 3: ps_add("leque(meio("); ps_num(fa); ps_add(", "); ps_num(fb); ps_add("));"); break;
+    case 0: ps_add("baloes("); pos_a = ps_n; ps_num(fa); ps_add(", "); pos_b = ps_n; ps_num(fb); ps_add(");"); break;
+    case 1: ps_add("leque("); pos_a = ps_n; ps_num(fa); ps_add(");"); break;
+    case 2: ps_add("baloes(dobro("); pos_a = ps_n; ps_num(fa); ps_add("), "); pos_b = ps_n; ps_num(fb); ps_add(");"); break;
+    case 3: ps_add("leque(meio("); pos_a = ps_n; ps_num(fa); ps_add(", "); pos_b = ps_n; ps_num(fb); ps_add("));"); break;
     case 4: ps_add("segue(aluno);  /* por valor */"); break;
     default: ps_add("segue(&aluno);  /* referencia */"); break;
     }
     placar(3, 0);
     clear_row(4);
+    cartoes(form == 0 ? C_BALOES : form == 1 ? C_LEQUE : form == 2 ? C_DOBRO : form == 3 ? C_MEIO : C_SEGUE);
+    v_on[0] = v_on[1] = 0;
+    switch (form) {
+    case 0: voa(0, fa, no_codigo(pos_a), 28, C_BALOES); voa(1, fb, no_codigo(pos_b), 28, C_BALOES); break;
+    case 1: voa(0, fa, no_codigo(pos_a), 28, C_LEQUE); break;
+    case 2: voa(0, fa, no_codigo(pos_a), 28, C_DOBRO); break;
+    case 3: voa(0, fa, no_codigo(pos_a), 28, C_MEIO); voa(1, fb, no_codigo(pos_b), 28, C_MEIO); break;
+    case 4:                                     /* por valor: a copia sai do aluno na chamada */
+        k = pick_target();
+        fcell = casa_do_aluno(k);
+        voa(0, fcell, ppx(k), ppy(k), C_SEGUE);
+        break;
+    }
+    pos_b = no_codigo(pos_b) >> 3;
     fstage = 0;
     ft = 0;
     fend_t = 0;
-    mudar_de_lugar(68);
+    mudar_de_lugar(84);
 }
 
 static u8 func_update(void) {
@@ -447,24 +510,37 @@ static u8 func_update(void) {
     cachos_update();
     if (lit_cell_t) --lit_cell_t;
     ++ft;
+    voam();
+    if (fstage == 3) {                          /* o retorno voa ate a funcao de fora */
+        if (ft < 30 || v_on[0] || v_on[1]) return 0;
+        fstage = 1;
+        ft = 0;
+        return 0;
+    }
     if (fstage == 0) {
-        if (ft < 30) return 0;                  /* os valores voam ate o cartao */
+        if (ft < 30 || v_on[0] || v_on[1]) return 0;    /* os valores voam ate o cartao */
+        fstage = 1;
         ps_reset();
         switch (fform) {
         case 0: ps_add("baloes("); ps_num(fa); ps_add(", "); ps_num(fb); ps_add(");"); fi = fa; break;
         case 1: ps_add("leque("); ps_num(fa); ps_add(");"); break;
         case 2: ps_add("dobro("); ps_num(fa); ps_add(") = "); ps_num(fa * 2);
                 ps_add(" -> baloes("); ps_num(fa * 2); ps_add(", "); ps_num(fb); ps_add(")");
-                fi = fa * 2; fa = fa * 2; break;
+                fi = fa * 2; fa = fa * 2;
+                cartoes(C_BALOES);
+                voa(0, fa, (c_col[C_DOBRO] << 3) + 4, 52, C_BALOES);
+                voa(1, fb, (pos_b << 3) + 4, 28, C_BALOES);
+                fstage = 3; break;
         case 3: ps_add("meio("); ps_num(fa); ps_add(", "); ps_num(fb); ps_add(") = ");
                 ps_num((fa + fb) >> 1); ps_add(" -> leque("); ps_num((fa + fb) >> 1); ps_add(")");
-                fa = (fa + fb) >> 1; break;
-        case 4: p = pick_target(); fcell = casa_do_aluno(p);
-                ps_add("aluno = "); ps_num(fcell); ps_add(" (a copia)"); break;
+                fa = (fa + fb) >> 1;
+                cartoes(C_LEQUE);
+                voa(0, fa, (c_col[C_MEIO] << 3) + 4, 52, C_LEQUE);
+                fstage = 3; break;
+        case 4: ps_add("aluno = "); ps_num(fcell); ps_add(" (a copia)"); break;
         default: ps_add("&aluno: segue onde ele estiver"); break;
         }
         placar(4, 7);
-        fstage = 1;
         ft = 0;
         return 0;
     }
@@ -481,7 +557,7 @@ static u8 func_update(void) {
         case 1: case 3:
             p = pick_target();
             fan(boss_px, boss_py + 8, aim_at(boss_px, boss_py + 8, p), fa, (u8)(36 / (fa > 1 ? fa - 1 : 1)),
-                21, K_PONTO, TGT(p));
+                21, K_PTVIRG, TGT(p));
             boss_sound();
             fstage = 2;
             break;
@@ -489,6 +565,11 @@ static u8 func_update(void) {
             if (!(ft % 24)) {                    /* kEntreSegue */
                 p = pick_target();
                 c = fform == 4 ? fcell : casa_do_aluno(p);
+                if (fform == 5) {               /* por referencia: o cartao ve o aluno andar */
+                    clear_cols(c_col[C_SEGUE], 6, 3);
+                    fmt_u(c);
+                    txt(c_col[C_SEGUE], 6, 5, nbuf);
+                }
                 lit(c);
                 agendar(c, 1, 0);
             }
@@ -566,10 +647,6 @@ static void prova_update(void) {
 static u8 step, busy;
 
 void andre_begin(void) {
-    phase_name[0] = S_A1; phase_sub[0] = S_A1B;
-    phase_name[1] = S_A2; phase_sub[1] = S_A2B;
-    phase_name[2] = S_A3; phase_sub[2] = S_A3B;
-    phase_name[3] = S_A4; phase_sub[3] = S_A4B;
     goal_x = 128;
     goal_y = 84;
 }
@@ -600,7 +677,7 @@ void andre_update(void) {
     if (phase_t < 70) return;
     if (phase < 3 && !(phase_t % (phase == 0 ? 140 : 170))) {
         u8 p = pick_target();
-        fan(boss_px, boss_py + 8, aim_at(boss_px, boss_py + 8, p), 3, 10, 16, K_PONTO, TGT(p));
+        fan(boss_px, boss_py + 8, aim_at(boss_px, boss_py + 8, p), 3, 10, 16, K_PTVIRG, TGT(p));
     }
     switch (phase) {
     case 0:
@@ -638,6 +715,7 @@ void andre_update(void) {
 void andre_draw(void) {
     if (phase == 0 || (phase == 3 && (prob == 0 || prob == 3))) cond_draw();
     if (phase >= 1) loop_draw();
+    if (phase == 2 || (phase == 3 && prob == 2)) valores_draw();
     if (troph_on) {
         spr(troph_x - 4, troph_y - 6, TA(dig_tile[10 + troph_k], DA_DIG_0), 0);
         spr(troph_x - 8, troph_y - 9, TA(bal_tile[troph_k & 3], DA_BALAO_BRANCO), 1);
