@@ -8,6 +8,7 @@
 #include <cmath>
 #include <fstream>
 #include <memory>
+#include <string>
 #include <utility>
 
 #include <SDL_log.h>
@@ -40,12 +41,13 @@ namespace {
     constexpr int kOrdemDasSombras = 601;
     constexpr int kOrdemDeTras = 602;
     constexpr int kOrdemDaFrente = 603;
-    constexpr int kOrdemDosAlunos = 604;
-    constexpr int kOrdemDasPilastras = 605;
-    constexpr int kOrdemNoAr = 606;
-    constexpr int kOrdemDoPapel = 607;
-    constexpr int kOrdemDoAviso = 608;
-    constexpr int kOrdemDosBlocos = 609;
+    constexpr int kOrdemDosEnfeites = 604;     // e as tres seguintes (EnfeitesDoAluno)
+    constexpr int kOrdemDosAlunos = 608;
+    constexpr int kOrdemDasPilastras = 609;
+    constexpr int kOrdemNoAr = 610;
+    constexpr int kOrdemDoPapel = 611;
+    constexpr int kOrdemDoAviso = 612;
+    constexpr int kOrdemDosBlocos = 613;
 
     // ---- As folhas (Ferramentas/gerar_formatura.py) ----
     constexpr const char* kCenario = "Formatura/avenida.png";
@@ -58,6 +60,8 @@ namespace {
     constexpr float kPesDoAluno = 30.0f * kEscalaDoAluno;
     constexpr float kCapeloDoAluno = 23.0f * kEscalaDoAluno;
     constexpr float kDiplomaErguido = 72.0f;
+    /// O mesmo, ate os pes, no tamanho da luta: o dos enfeites.
+    constexpr float kPesNaLuta = 30.0f;
     /// Do meio do quadro do professor (128 px) aos pes, e as maos de quem joga, acima da cabeca.
     constexpr float kPesDoProfessor = 64.0f;
     constexpr float kMaosDoProfessor = 128.0f;
@@ -151,8 +155,25 @@ void FormaturaNasPilastras::ReceberOsAlunos() {
         desenho->SetAnimFPS(1.0f / NasPilastras::kBatida * 2.0f);
         desenho->SetAnimation("Andando");
         PorOChapeu(*desenho, mJogo.CosmeticoDe(i, Cosmeticos::Lugar::Cabeca));
-        mAlunos.push_back({mCena.AddActor(std::move(ator)), desenho});
+
+        Aluno a;
+        a.ator = mCena.AddActor(std::move(ator));
+        a.desenho = desenho;
+        const auto quantos = static_cast<int>(mJogo.QuantosJogadores());
+        Acompanhar(a, i, NasPilastras::PesDoAluno(static_cast<int>(i), quantos, mTempo));
+        mAlunos.push_back(std::move(a));
     }
+}
+
+void FormaturaNasPilastras::Acompanhar(Aluno& a, const std::size_t quem, const Vector2& pes) {
+    // So o mascote e o rastro: a fala ficaria por cima do diploma.
+    const std::vector<const Cosmeticos::Item*> itens{mJogo.CosmeticoDe(quem, Cosmeticos::Lugar::Mascote),
+                                                     mJogo.CosmeticoDe(quem, Cosmeticos::Lugar::Rastro)};
+    if (!itens[0] && !itens[1]) return;
+    a.guia = mCena.AddActor(std::make_unique<Actor>(&mCena));
+    a.guia->SetPosition(pes - Vector2(0.0f, kPesNaLuta));
+    a.enfeites = std::make_unique<EnfeitesDoAluno>(mCena, mFonte, *a.guia, kOrdemDosEnfeites);
+    a.enfeites->Vestir(itens);
 }
 
 FormaturaNasPilastras::Professor FormaturaNasPilastras::Chamar(const int materia, const NasPilastras::Lugar& lugar) {
@@ -207,14 +228,14 @@ void FormaturaNasPilastras::Atualizar(const float deltaTime) {
     if (!mMontada) Montar();
     mSombras->Limpar();
     MoverOsProfessores();
-    MoverOsAlunos();
+    MoverOsAlunos(deltaTime);
     DesenharAsPilastras();
     DesenharOQueVoa();
     DesenharOPapelPicado();
     mAviso->SetIsVisible(mTempo >= NasPilastras::kPodePular && !Terminou());
 }
 
-void FormaturaNasPilastras::MoverOsAlunos() {
+void FormaturaNasPilastras::MoverOsAlunos(const float deltaTime) {
     const auto quantos = static_cast<int>(mAlunos.size());
     for (std::size_t i = 0; i < mAlunos.size(); ++i) {
         Aluno& a = mAlunos[i];
@@ -223,6 +244,10 @@ void FormaturaNasPilastras::MoverOsAlunos() {
         a.ator->SetPosition(pes - Vector2(0.0f, kPesDoAluno + pulo));
         a.desenho->SetAnimation(NasPilastras::Andando(mTempo) ? "Andando" : "Parado");
         DesenharASombra(pes, pulo, 26.0f);
+        if (a.enfeites) {
+            a.guia->SetPosition(pes - Vector2(0.0f, kPesNaLuta));
+            a.enfeites->Atualizar(deltaTime);
+        }
         if (mTempo >= NasPilastras::kCapelo && !a.comCapelo) PorOCapelo(i);
     }
 }

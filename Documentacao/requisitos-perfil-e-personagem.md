@@ -173,7 +173,7 @@ de tudo, em cor final — na batalha e na criação de personagem.
   professor do TCC joga o capelo, o orientador (ou, sem ele, quem deu a primeira
   aula do curso) joga o diploma, e todos pulam com papel picado. Na dupla vão os
   dois, lado a lado, e cada um recebe os seus. O chapéu dos cosméticos sai quando o
-  capelo pousa.
+  capelo pousa; o mascote e o rastro vão junto até o fim.
   - Dura uns 5 s, e o Botão 1, o START ou o Enter pula depois de 0,8 s. O
     resultado abre por cima, e a festa continua em volta dele. A nota já está
     gravada quando a cena começa.

@@ -5,11 +5,12 @@
 #pragma once
 
 #include <cstddef>
-#include <string>
+#include <memory>
 #include <vector>
 
 #include <SDL_stdinc.h>
 
+#include "../EnfeitesDoAluno.h"
 #include "../../Entrada/Borda.h"
 #include "../../Interface/NasPilastras.h"
 #include "../../Motor/AudioSystem.h"
@@ -43,6 +44,10 @@ private:
         Actor* ator = nullptr;
         DrawAnimatedComponent* desenho = nullptr;
         bool comCapelo = false;
+        /// O mascote e o rastro dele, se usa, que seguem um ator sem desenho: sao do tamanho da luta, e ele aqui
+        /// e maior.
+        Actor* guia = nullptr;
+        std::unique_ptr<EnfeitesDoAluno> enfeites;
     };
     struct Professor {
         Actor* ator = nullptr;
@@ -54,10 +59,11 @@ private:
     /// demora uns quadros, e assim ninguem ve o jogo parar.
     void Montar();
     void ReceberOsAlunos();
+    void Acompanhar(Aluno& a, std::size_t quem, const Vector2& pes);
     /// O professor da materia 'materia', com os pes em 'lugar'; sem desenho, 'ator' e nulo.
     [[nodiscard]] Professor Chamar(int materia, const NasPilastras::Lugar& lugar);
 
-    void MoverOsAlunos();
+    void MoverOsAlunos(float deltaTime);
     void MoverOsProfessores();
     void PorOCapelo(std::size_t quem);
     void DesenharASombra(const Vector2& pes, float altura, float meiaLargura);
