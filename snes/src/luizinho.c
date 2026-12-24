@@ -212,7 +212,7 @@ static void parada(void) {
 
 /* ================================================================== a excecao */
 #define FAIXAS_EX 7
-static const char* const ex_nome[4] = { "IOException", "NullPointer", "Reprovado", "Runtime" };
+static const char* const ex_nome[4] = { "IOException", "NullPointer", "Reprovade", "Runtime" };
 static u8 ex_tipo, ex_trata, ex_i, ex_on;
 static u8 ex_c[FAIXAS_EX];
 

@@ -154,7 +154,7 @@ void TelaDoBoletim::Redesenhar() {
 
     // Quem: a matricula, ou o aviso de que o visitante nao salva; na dupla, na cor do aluno.
     std::string quem = visitante ? std::string("Visitante - não salva") : "Matrícula " + matricula;
-    if (dupla) quem = "Aluno " + std::to_string(mAluno + 1) + ": " + quem;
+    if (dupla) quem = "Estudante " + std::to_string(mAluno + 1) + ": " + quem;
     const Hud::Rgb c = Hud::CorDoAluno(mAluno);
     Escrever(mAlunoAtor, quem, dupla ? Vector3(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f) : Color::LightBlue);
 
@@ -221,7 +221,7 @@ void TelaDoBoletim::Redesenhar() {
     Escrever(mPosicaoAtor, posicao, Color::LightBlue);
 
     std::vector<Painel::Acao> itens;
-    if (dupla) itens.push_back(Painel::Manche(Painel::Jogador::Um, "trocar de aluno"));
+    if (dupla) itens.push_back(Painel::Manche(Painel::Jogador::Um, "trocar de boletim"));
     itens.emplace_back("MANCHE ACIMA", "CIMA", "personagem");
     itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Dois, "voltar");
     itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Tres, "ranking");

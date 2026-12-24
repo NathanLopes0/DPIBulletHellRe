@@ -211,7 +211,7 @@
   // ---- Combinacoes prontas ----
   "predefinidas": [
     {
-      "id": "a", "nome": "Aluno 1",
+      "id": "a", "nome": "Estudante 1",
       "escolhas": {
         "pele":   { "peca": "corpo", "cor": "tom2" },
         "cabelo": { "peca": "curto", "cor": "castanho" },
@@ -220,7 +220,7 @@
       }
     },
     {
-      "id": "b", "nome": "Aluno 2",
+      "id": "b", "nome": "Estudante 2",
       "escolhas": {
         "pele":   { "peca": "corpo", "cor": "tom4" },
         "cabelo": { "peca": "longo", "cor": "preto" },
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "c", "nome": "Aluno 3",
+      "id": "c", "nome": "Estudante 3",
       "escolhas": {
         "pele":   { "peca": "corpo", "cor": "tom6" },
         "cabelo": { "peca": "coque", "cor": "preto" },
@@ -238,7 +238,7 @@
       }
     },
     {
-      "id": "d", "nome": "Aluno 4",
+      "id": "d", "nome": "Estudante 4",
       "escolhas": {
         "pele":   { "peca": "corpo", "cor": "tom3" },
         "cabelo": { "peca": "espetado", "cor": "ruivo" },
@@ -247,7 +247,7 @@
       }
     },
     {
-      "id": "e", "nome": "Aluno 5",
+      "id": "e", "nome": "Estudante 5",
       "escolhas": {
         "pele":   { "peca": "corpo", "cor": "tom5" },
         "cabelo": { "peca": "curto", "cor": "grisalho" },
@@ -256,7 +256,7 @@
       }
     },
     {
-      "id": "f", "nome": "Aluno 6",
+      "id": "f", "nome": "Estudante 6",
       "escolhas": {
         "pele":   { "peca": "corpo", "cor": "tom1" },
         "cabelo": { "peca": "longo", "cor": "loiro" },
@@ -265,7 +265,7 @@
       }
     },
     {
-      "id": "g", "nome": "Aluno 7",
+      "id": "g", "nome": "Estudante 7",
       "escolhas": {
         "pele":    { "peca": "corpo", "cor": "tom9" },
         "cabelo":  { "peca": "black", "cor": "preto" },
@@ -276,7 +276,7 @@
       }
     },
     {
-      "id": "h", "nome": "Aluno 8",
+      "id": "h", "nome": "Estudante 8",
       "escolhas": {
         "pele":    { "peca": "corpo", "cor": "tom7" },
         "cabelo":  { "peca": "rabo", "cor": "rosa" },
@@ -287,7 +287,7 @@
       }
     },
     {
-      "id": "i", "nome": "Aluno 9",
+      "id": "i", "nome": "Estudante 9",
       "escolhas": {
         "pele":    { "peca": "corpo", "cor": "tom8" },
         "cabelo":  { "peca": "moicano", "cor": "verde" },

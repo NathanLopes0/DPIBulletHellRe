@@ -135,7 +135,7 @@ namespace Excecao {
     /// Uma rodada gerada: a pilha tem de 3 a kMaiorPilha chamadas, do main ate quem lanca.
     Rodada Gerar(Variacao::Sorteio& s);
 
-    /// A rodada k da luta: gerada, e a ultima de cada kRodadas e sempre o catch (Reprovado e) - a
+    /// A rodada k da luta: gerada, e a ultima de cada kRodadas e sempre o catch (Reprovade e) - a
     /// repescagem e um catch.
     Rodada RodadaDaLuta(Variacao::Sorteio& s, int k);
 }

@@ -103,7 +103,7 @@ void EscolhaDoOrientador::CriarCabecalho() {
         : std::string("A banca cobra monografias e perguntas.");
     Texto(banca, Vector2(meio, 68.0f), 20, 1000, Color::LightBlue);
 
-    Texto(EmDupla() ? "Cada um vota no poder que quer do lado: se discordarem, fica o da maior nota."
+    Texto(EmDupla() ? "Cada pessoa vota no poder que quer do lado: se discordarem, fica o da maior nota."
                     : "Quem luta ao seu lado? Cada professor traz um poder da matéria dele: é o botão 3.",
           Vector2(meio, 93.0f), 18, 1000, Color::LightYellow);
 }
@@ -430,7 +430,7 @@ std::string EscolhaDoOrientador::FraseDoEstado(Vector3& cor) const {
         cor = Color::Gold;
         const std::string quem = "Prof. " + mCandidatos[static_cast<size_t>(mEscolhido)].professor;
         if (!EmDupla())               return "Orientador: " + quem;
-        if (mVotacao.Concordaram())   return "Os dois escolheram o " + quem;
+        if (mVotacao.Concordaram())   return "Vocês escolheram o " + quem;
         return "Votos diferentes: fica o " + quem + ", da maior nota";
     }
 
@@ -440,7 +440,7 @@ std::string EscolhaDoOrientador::FraseDoEstado(Vector3& cor) const {
     const bool um = mVotacao.Votou(0);
     const bool dois = mVotacao.Votou(1);
     if (!um && !dois) return "Faltam os dois votos";
-    return um ? "Falta o voto do J2" : "Falta o voto do J1";
+    return um ? "Falta o voto de J2" : "Falta o voto de J1";
 }
 
 void EscolhaDoOrientador::Atualizar() {

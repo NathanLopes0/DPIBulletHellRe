@@ -52,7 +52,7 @@ void TrocaDeAlunos::Load() {
     mPainel = std::make_unique<PainelDeMenu>(*this, mFonte.get(), " ",
                                              std::vector<std::string>(kNomes, kNomes + kQuantas), rodape,
                                              kLinhas, medidas);
-    mPainel->SetTitulo("TROCAR ALUNO(S)", Vector3(1.0f, 0.86f, 0.42f));
+    mPainel->SetTitulo("TROCAR QUEM JOGA", Vector3(1.0f, 0.86f, 0.42f));
     mPainel->SetLinhas({"Quem joga agora? Escolha o modo e entre com a matrícula.",
                         "O progresso de quem estava jogando já está guardado."});
     mPainel->Selecionar(mSelecionada);

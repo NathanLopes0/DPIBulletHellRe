@@ -17,7 +17,7 @@
                   revelacao da secreta (1 a 8, o reflexo que passa pela pedra),
                   aprovada (9), fechada (10), fechada em foco (11), e o reflexo do
                   foco na aberta (12 a 19) e na aprovada (20 a 27).
-  DPIBHCarimbo    o "MATRICULADO" que bate na tela ao escolher a materia
+  DPIBHCarimbo    o "MATRICULADE" que bate na tela ao escolher a materia
                   (CarimboDaMatricula), em pixel art desenhada em 3x: ainda no ar,
                   uma sombra (0), e batido, com a tinta gasta (1).
 
@@ -82,7 +82,7 @@ MENCOES = [
     ("placa",  (240, 104, 104), "D"),
     ("placa",  (110, 200, 255), "2"),
     ("placa",  (186, 158, 250), "T"),
-    ("escudo", (140, 225, 160), "Q"),   # quietinho da turma
+    ("escudo", (140, 225, 160), "Q"),   # quietinhe da turma
     ("escudo", (255, 150, 205), "I"),   # intocavel
     ("escudo", (100, 225, 215), "A"),   # prestando atencao
     ("escudo", (255, 160, 60),  "F"),   # sentar na frente
@@ -520,7 +520,7 @@ def gerar_medalha():
 # deixaria as letras serrilhadas.
 
 CL, CA = 224, 78           # o quadro, em pixels de arte (o jogo desenha em 3x)
-TEXTO_DO_CARIMBO = "MATRICULADO"
+TEXTO_DO_CARIMBO = "MATRICULADE"
 ENTRE_LETRAS = 3
 INCLINACAO = 0.15          # quanto ele sobe para a direita
 TINTA_DO_CARIMBO = (214, 40, 52)
@@ -536,7 +536,7 @@ LETRAS = {
     "U": ["XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XXXXXXX", ".XXXXX."],
     "L": ["XX....", "XX....", "XX....", "XX....", "XX....", "XX....", "XX....", "XXXXXX", "XXXXXX"],
     "D": ["XXXXX..", "XXXXXX.", "XX..XXX", "XX...XX", "XX...XX", "XX...XX", "XX..XXX", "XXXXXX.", "XXXXX.."],
-    "O": [".XXXXX.", "XXXXXXX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XXXXXXX", ".XXXXX."],
+    "E": ["XXXXXX", "XXXXXX", "XX....", "XX....", "XXXXX.", "XXXXX.", "XX....", "XXXXXX", "XXXXXX"],
 }
 
 

@@ -132,7 +132,7 @@ namespace {
                 l.Acrescentar(x + Vector2(-2.5f, 2.5f), x + Vector2(2.5f, -2.5f), ComAlfa(kBranco, 0.8f));
                 Contorno(l, c + Vector2(0.0f, 2.0f), restaurando ? kVerde : campo.Cor(170));
                 mTitulo->SetText(restaurando ? "restaurando... " + std::to_string(static_cast<int>(u * 100.0f)) + "%"
-                                             : "aluno · snapshot " + std::to_string(mSnapshots));
+                                             : "você · snapshot " + std::to_string(mSnapshots));
                 mTitulo->SetColor(ParaVector3(restaurando ? kVerde : kBranco));
                 mTitulo->GetOwner()->SetPosition(c + Vector2(0.0f, kAlturaDoTitulo));
             }

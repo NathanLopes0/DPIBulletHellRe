@@ -67,7 +67,7 @@ void EscolhaDoAprendizado::CriarTitulo() {
         doVeterano.push_back(a->EscolhaDoVeterano(quem) ? mGame->DaEscolhaDoSemestre(quem).materia : "");
         if (a->EscolhaPendente(quem)) ++escolhem;
     }
-    CriarTexto(*this, mFonte.get(), escolhem > 1 ? "CADA UM ESCOLHE UM APRENDIZADO" : "ESCOLHA UM APRENDIZADO",
+    CriarTexto(*this, mFonte.get(), escolhem > 1 ? "CADA PESSOA ESCOLHE UM APRENDIZADO" : "ESCOLHA UM APRENDIZADO",
                Vector2(meio, emDupla ? 20.0f : 28.0f), 30, 700, 38, kOrdemDoTexto);
     CriarTexto(*this, mFonte.get(), QuadroDoSemestre::DaEscolha(*a, Materias::Carregadas(), doVeterano),
                Vector2(meio, emDupla ? 46.0f : 62.0f), 20, 1100, 28, kOrdemDoTexto)

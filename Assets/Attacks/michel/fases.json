@@ -91,7 +91,7 @@
     "etapas": [
       { "nome": "Segmentacao", "duracao": 7.0, "anuncio": "Segmentação: a máscara de onde você está" },
       { "nome": "Recorrente",  "duracao": 6.0, "anuncio": "Recorrente: a rede prevê seu caminho" },
-      { "nome": "Deteccao",    "duracao": 7.0, "anuncio": "Detecção: esconda-se entre os colegas" }
+      { "nome": "Deteccao",    "duracao": 7.0, "anuncio": "Detecção: esconda-se entre colegas" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [

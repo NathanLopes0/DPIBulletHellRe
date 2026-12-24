@@ -40,7 +40,7 @@ namespace Excecao {
             case Tipo::IOException:          return "IOException";
             case Tipo::RuntimeException:     return "RuntimeException";
             case Tipo::NullPointerException: return "NullPointerException";
-            case Tipo::Reprovado:            return "Reprovado";
+            case Tipo::Reprovado:            return "Reprovade";
         }
         return "";
     }
@@ -112,7 +112,7 @@ namespace Excecao {
         if (k < 0) return "Exception in thread \"main\"\njava.lang." + Nome(r.lancada);
         const Quadro& q = r.pilha[static_cast<size_t>(k)];
         const std::string linha = "throw new " + Nome(r.lancada) + "();";
-        if (r.lancada == Tipo::Reprovado) return linha + "\ncatch (Reprovado e) { repescagem(); }";
+        if (r.lancada == Tipo::Reprovado) return linha + "\ncatch (Reprovade e) { repescagem(); }";
         return linha + "\ncapturada em " + q.funcao + "()";
     }
 

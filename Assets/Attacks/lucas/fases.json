@@ -69,7 +69,7 @@
   "StateThree": {
     "duracao": 20,
     "proximo": "",
-    "anuncio": "Elixir · É perigoso ir sozinho!",
+    "anuncio": "Elixir · É perigoso ir sem ajuda!",
     "movimento": { "tipo": "Conduzido", "a": 420 },
     "ataques": [
       { "gatilho": "gosma", "estrategia": "WaveAttack", "projetil": "Gosma",

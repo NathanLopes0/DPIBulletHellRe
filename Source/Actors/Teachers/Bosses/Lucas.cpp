@@ -552,7 +552,7 @@ void Lucas::NovoCiclo(const float t) {
     mDesfecho = Desfecho::EmAberto;
     mInicioDaFuria = -1.0f;
     mProximoLeque = t + 1.2f;
-    TrocarAnuncio(Masmorra::kFase, "É perigoso ir sozinho!");
+    TrocarAnuncio(Masmorra::kFase, "É perigoso ir sem ajuda!");
 }
 
 void Lucas::AtualizarAsGosmas(const float deltaTime, const std::vector<Player*>& alunos) {

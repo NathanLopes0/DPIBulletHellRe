@@ -6,7 +6,7 @@
     {
       "titulo": "A matéria",
       "linhas": [
-        "Cada matéria é um professor do DPI, e você é o aluno.",
+        "Cada matéria é um professor do DPI, e você é estudante.",
         "Ele passa três provas seguidas, e uma prova final se você precisar.",
         "Você tem uma nota. Ela começa em 40, e se terminar as 3 provas com mais de 60, você passa.",
         "Acerte o professor com as suas Dúvidas e masterize a matéria para não perder nota.",
@@ -16,7 +16,7 @@
     {
       "titulo": "Os botões",
       "linhas": [
-        "Manche: mover o aluno, e escolher nas telas.",
+        "Manche: mover a personagem, e escolher nas telas.",
         "Botão 1: lançar Dúvidas (é só segurar: elas saem sem parar), e confirmar.",
         "Botão 2: gastar um Ponto Extra, e voltar nas telas.",
         "Botão 3: em algumas provas, ele faz algo a mais.",
@@ -24,7 +24,7 @@
         "Start pausa a prova, e Select abre as opções. O rodapé de cada tela diz o resto."
       ],
       "no_computador": [
-        "Jogador 1: setas, Espaço, B e N.   Jogador 2: W A S D, F, E e H.",
+        "J1: setas, Espaço, B e N.   J2: W A S D, F, E e H.",
         "Foco: Shift e Q.   Start: P e T.   Select: O e R.   Esc também pausa."
       ]
     },
@@ -34,19 +34,19 @@
         "Entre com a sua matrícula e monte a sua personagem.",
         "Troque de visual quando quiser.",
         "Como visitante você joga tudo, mas nada fica guardado.",
-        "Chame alguém para o Modo Dupla: tem coisas que só se descobre com um amigo."
+        "Chame alguém para o Modo Dupla: tem coisas que só se descobre com companhia."
       ]
     },
     {
       "titulo": "Em dupla",
       "mostrar": "dupla",
       "linhas": [
-        "O Ponto Extra é do colega: gaste e ele ganha um escudo. Se ele responder com o dele, sai a onda.",
-        "Deu branco (três erros em pouco tempo)? Você não pergunta. Fique perto do colega: ele explica.",
-        "Os dois de branco, juntos, se lembram devagar. Sozinho, o branco passa em seis segundos.",
-        "Os dois no foco, perto: o fio entre vocês desfaz as questões de contorno vermelho.",
+        "O Ponto Extra é da outra pessoa: gaste e ela ganha um escudo. Se ela responder com o dela, sai a onda.",
+        "Deu branco (três erros em pouco tempo)? Você não pergunta. Fique perto da outra pessoa: ela explica.",
+        "Se der branco em vocês ao mesmo tempo, fiquem perto: a memória volta devagar. Longe, leva seis segundos.",
+        "Vocês no foco, e perto: o fio entre vocês desfaz as questões de contorno vermelho.",
         "Bem pertinho, vocês perguntam como turma: a Dúvida sai maior e vale mais.",
-        "O cadeado duplo: cada um abre a sua metade, na sua cor. Aberto, o professor fica sem resposta.",
+        "O cadeado duplo: cada pessoa abre a sua metade, na sua cor. Aberto, o professor fica sem resposta.",
         "Cada ajuda enche o medidor da dupla. Cheio, vem o estudo em grupo: cada Dúvida vale o dobro."
       ]
     },

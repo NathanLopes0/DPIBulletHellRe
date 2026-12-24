@@ -422,7 +422,7 @@ TEST_CASE("Horas do semestre: o saldo no botao, na prova e no fim do semestre") 
     CHECK(QuadroDasMelhorias::DoSemestre(12, {20}) == "O semestre rendeu 12 h complementares: agora você tem 20 h.");
     CHECK(QuadroDasMelhorias::DoSemestre(1, {1}) == "O semestre rendeu 1 h complementar: agora você tem 1 h.");
     CHECK(QuadroDasMelhorias::DoSemestre(12, {20, 12}) ==
-          "O semestre rendeu 12 h complementares para cada um: agora, J1 20 h, J2 12 h.");
+          "O semestre rendeu 12 h complementares para cada pessoa: agora, J1 20 h, J2 12 h.");
 }
 
 TEST_CASE("Horas do semestre: a tela entre as provas conta com a substitutiva") {
@@ -447,21 +447,21 @@ TEST_CASE("Horas do semestre: a tela entre as provas conta com a substitutiva") 
 TEST_CASE("Horas do semestre: a escolha diz de onde vem a carta, e quantas trocas restam") {
     const Materias::Lista c = Curso();
     Semestre::Andamento so = Andamento({"veterano:1"});
-    CHECK(QuadroDoSemestre::DaEscolha(so, c, {"A"}) == "Veterano: você já cursou INF 1 (Contas). O que lembra dela?");
+    CHECK(QuadroDoSemestre::DaEscolha(so, c, {"A"}) == "Veterane: você já cursou INF 1 (Contas). O que lembra dela?");
     so.PularEscolha();
     so.Registrar(80.0f);
-    CHECK(QuadroDoSemestre::DaEscolha(so, c, {""}) == "Aprovado em INF 1 (Contas): o que você leva para as próximas provas?");
+    CHECK(QuadroDoSemestre::DaEscolha(so, c, {""}) == "Aprovade em INF 1 (Contas): o que você leva para as próximas provas?");
 
     // Na dupla, com um dos dois, os dois, e o segundo poder de um deles.
     Semestre::Andamento dupla = Andamento({"veterano:1", "veterano:3"});
-    CHECK(QuadroDoSemestre::DaEscolha(dupla, c, {"A", "B"}) == "Veterano: o que cada um lembra de uma matéria que já cursou?");
+    CHECK(QuadroDoSemestre::DaEscolha(dupla, c, {"A", "B"}) == "Veterane: o que cada pessoa lembra de uma matéria que já cursou?");
     dupla.PularEscolha(0);
     dupla.PularEscolha(1);
-    CHECK(QuadroDoSemestre::DaEscolha(dupla, c, {"", "C"}) == "Veterano (2 de 2): o J2 já cursou INF 3. O que lembra dela?");
+    CHECK(QuadroDoSemestre::DaEscolha(dupla, c, {"", "C"}) == "Veterane (2 de 2): J2 já cursou INF 3. O que lembra dela?");
     dupla.PularEscolha(1);
     dupla.Registrar(80.0f);
     CHECK(QuadroDoSemestre::DaEscolha(dupla, c, {"", ""}) ==
-          "Aprovados em INF 1 (Contas): o que cada um leva para as próximas provas?");
+          "Aprovades em INF 1 (Contas): o que cada pessoa leva para as próximas provas?");
 
     CHECK(QuadroDoSemestre::Trocas(1, 0) == "Resta 1 troca.");
     CHECK(QuadroDoSemestre::Trocas(1, 1) == "Resta 1 troca, da Monitoria.");

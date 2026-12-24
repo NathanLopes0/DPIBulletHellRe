@@ -253,7 +253,7 @@ def contradicao():
 # ---- A FINAL: AS EXCECOES ---------------------------------------------------
 
 XW, XH = 168, 24   # a excecao: o nome do tipo num chip; e enfeite, sem colisor
-EXCECOES = ["Exception", "IOException", "RuntimeException", "NullPointerException", "Reprovado"]
+EXCECOES = ["Exception", "IOException", "RuntimeException", "NullPointerException", "Reprovade"]
 
 
 def excecao(nome):

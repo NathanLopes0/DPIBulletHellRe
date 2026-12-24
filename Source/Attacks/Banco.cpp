@@ -264,7 +264,7 @@ namespace Banco {
 
     std::string Sql(const Escrita& e) {
         switch (e.comando) {
-            case Comando::Insert: return std::string("INSERT INTO alunos: ") + kNomes[static_cast<size_t>(std::clamp(e.novo.nome, 0, 7))];
+            case Comando::Insert: return std::string("INSERT INTO turma: ") + kNomes[static_cast<size_t>(std::clamp(e.novo.nome, 0, 7))];
             case Comando::Update: return "UPDATE SET nota = " + std::to_string(e.nota) + " WHERE " + TextoDaCondicao(e.onde);
             case Comando::Delete: return "DELETE WHERE " + TextoDaCondicao(e.onde);
         }

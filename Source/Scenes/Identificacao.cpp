@@ -94,7 +94,7 @@ void Identificacao::CriarTextos() {
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
 
     // O titulo tinha sumido por causa disso.
-    const std::string titulo = mEmDupla ? ("JOGADOR " + std::to_string(mQuem + 1))
+    const std::string titulo = mEmDupla ? ("MATRICULA DE J" + std::to_string(mQuem + 1))
                                         : std::string("SUA MATRICULA");
 
     const char* ajuda = "Digite sua matricula, ou entre como visitante";

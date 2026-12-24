@@ -137,14 +137,14 @@ TEST_CASE("Resultado: com os titulos, a parte de cada aluno e o titulo e, embaix
     r.aprovado = true;
     r.temFicha = true;
     r.recordeAntes = 80.0f;
-    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
     r.titulos = {"quem mais cobriu", "fez 95 perguntas"};
     const auto l = Linhas(r);
     REQUIRE(l.size() == 8u);
     CHECK(LinhasPorParte(r) == 2);
     CHECK(l[4] == "89384, quem mais cobriu");
     CHECK(l[5] == "120 acertos, 8 coberturas, 3 sofridos");
-    CHECK(l[6] == "Aluno 2, fez 95 perguntas");
+    CHECK(l[6] == "Estudante 2, fez 95 perguntas");
     CHECK(l[7] == "95 acertos, 2 coberturas, 5 sofridos");
     CHECK(LinhaDaParte(r, 0) == 4);
     CHECK(LinhaDaParte(r, 1) == 6);
@@ -197,8 +197,8 @@ TEST_CASE("Resultado: na dupla, a formatura diz quem se formou, antes da parte d
     r.aprovado = true;
     r.temFicha = true;
     r.recordeAntes = 80.0f;
-    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
-    r.formados = {"89384", "Aluno 2"};
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
+    r.formados = {"89384", "Estudante 2"};
     auto l = Linhas(r);
     REQUIRE(l.size() == 7u);
     CHECK(l[4] == "A dupla ganhou o chapéu de formatura.");
@@ -212,9 +212,9 @@ TEST_CASE("Resultado: na dupla, a formatura diz quem se formou, antes da parte d
     r.formados = {"89384"};
     r.formaturaGravada = true;
     CHECK(Linhas(r)[4] == "89384 ganhou o chapéu de formatura, para sempre.");
-    r.formados = {"Aluno 2"};
+    r.formados = {"Estudante 2"};
     r.formaturaGravada = false;
-    CHECK(Linhas(r)[4] == "Aluno 2 ganhou o chapéu de formatura.");
+    CHECK(Linhas(r)[4] == "Estudante 2 ganhou o chapéu de formatura.");
 }
 
 TEST_CASE("Resultado: so o gabinete volta sozinho, e so depois da espera") {
@@ -252,7 +252,7 @@ TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e a
 
     // Com a formatura, vem logo depois dela; e a parte de cada um desce uma linha.
     r.formados = {"89384"};
-    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
     r.titulos = {"quem mais perguntou", "quem mais cobriu"};
     l = Linhas(r);
     CHECK(LinhaDaFormatura(r) == 4);
@@ -266,7 +266,7 @@ TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e a
     CHECK(l[0] == "Nota final: 85.00  ·  prova da semana: 2º de 5");
     CHECK(LinhaDaParte(r, 0) == 6);
     // O rival da turma vem por ultimo, antes da parte de cada um.
-    r.rival = "Você passou 90112: agora é o 2º da turma";
+    r.rival = "Você passou 90112: agora está em 2º na turma";
     l = Linhas(r);
     CHECK(LinhaDoRival(r) == 6);
     CHECK(l[6] == r.rival);
@@ -321,7 +321,7 @@ TEST_CASE("Resultado: o que a prova do semestre deu vem antes da devolutiva, dou
 
     // Na dupla, com a frase do professor e os titulos, o resumo mais cheio do semestre ainda cabe.
     r.fraseDoFim = "Você destruiu a sua própria nota.";
-    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
     r.titulos = {"quem mais perguntou", "quem mais cobriu"};
     l = Linhas(r);
     CHECK(LinhaDaFraseDoFim(r) == 4);

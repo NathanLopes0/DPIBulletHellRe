@@ -1,5 +1,5 @@
 //
-// O carimbo de "MATRICULADO".
+// O carimbo de "MATRICULADE".
 //
 
 #include "CarimboDaMatricula.h"

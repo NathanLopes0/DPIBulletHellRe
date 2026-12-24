@@ -418,7 +418,7 @@ static void laboratorio(void) {
         }
         if (la_t) return;
         for (i = 0, m = 0, alvo = 0; i < NCO + nplayers; ++i) if (conf[i] > m) { m = conf[i]; alvo = i; }
-        ps_reset(); ps_add(alvo < NCO ? "pessoa: um colega " : "pessoa: o aluno! "); CENTESIMO(m);
+        ps_reset(); ps_add(alvo < NCO ? "pessoa: colega " : "pessoa: você! "); CENTESIMO(m);
         placar(3, alvo < NCO ? 5 : 4);
         la_e = 3;
         la_t = 110;

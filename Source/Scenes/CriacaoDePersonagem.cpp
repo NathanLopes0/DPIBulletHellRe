@@ -144,7 +144,7 @@ void CriacaoDePersonagem::Load() {
     mQuem = mGame->PosicaoEntrando();
     const bool emDupla = mGame->QuantosJogadores() > 1;
 
-    Texto(emDupla ? ("PERSONAGEM DO JOGADOR " + std::to_string(mQuem + 1))
+    Texto(emDupla ? ("PERSONAGEM DE J" + std::to_string(mQuem + 1))
                   : std::string("SUA PERSONAGEM"),
           largura / 2.0f, altura * 0.09f, 52, 900);
 

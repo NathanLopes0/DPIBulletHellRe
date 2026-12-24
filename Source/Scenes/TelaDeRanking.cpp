@@ -111,7 +111,7 @@ void TelaDeRanking::Load() {
 
     // As abas: as listas das notas, as dos semestres, ou as duas.
     mListas = Ranking::Abas(!mPedido.semestre, ComSemestres());
-    std::vector<std::string> nomes{"Sozinho", "Em dupla"};
+    std::vector<std::string> nomes{"Solo", "Em dupla"};
     if (!mPedido.semestre) {
         nomes.clear();
         for (const Ranking::Lista& lista : mListas) nomes.push_back(Ranking::NomeDaLista(lista));
@@ -395,7 +395,7 @@ void TelaDeRanking::RedesenharSemestres() {
 
     Escrever(mVazioAtor, !linhas.empty() ? ""
                          : duplas        ? "Nenhuma dupla terminou um semestre ainda."
-                                         : "Ninguém terminou um semestre sozinho ainda.");
+                                         : "Ninguém terminou um semestre solo ainda.");
     Escrever(mRodapeAtor, Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "trocar de lista"),
                                           {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
                                          mGame->JeitoDoRodape()));

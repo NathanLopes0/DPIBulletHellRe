@@ -87,6 +87,12 @@ Teste novo tem de ser visto falhando pelo motivo certo antes de valer (`build-e-
 
 ### Convenções
 - Nomes e textos em português; siga o estilo do arquivo vizinho.
+- **Gênero neutro nos textos do jogo.** Não se sabe se quem joga é homem, mulher ou de outro
+  gênero. Todo texto que aparece na tela e fala de quem joga (telas, JSON, falas, cosméticos)
+  usa uma palavra sem gênero ("estudante", "quem joga", "solo", "a outra pessoa", "J1") e, só
+  quando não houver uma natural, a forma com "e" ("Aprovade", "MATRICULADE", "Veterane").
+  Professores e professoras reais ficam como são; nomes no código, chaves salvas e rótulos de
+  sorteio (`Variacao::Rotulo`) não mudam.
 - Mensagem de commit em português, só ASCII, em lista, com título
   `tipo(área): ...` (feat, fix, refactor, docs, test, chore). Escreva-a num arquivo e use
   `git commit -F`.

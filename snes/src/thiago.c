@@ -83,7 +83,7 @@ static void consulta(void) {
         l = (v + 2) & 3;
         ps_add(", ");
         ps_add(l == 0 ? "id" : l == 1 ? "nome" : l == 2 ? "curso" : "nota");
-        ps_add(" FROM alunos");
+        ps_add(" FROM turma");
         acerta_coluna(v, 54);
         acerta_coluna(l, 54);
     } else if (tipo == 4) {                     /* o ORDER BY: as linhas trocam, e a primeira responde */
@@ -161,7 +161,7 @@ static void dml_faz(u8 tipo, u8 l) {
 static void dml_texto(u8 tipo, u8 l) {
     ps_reset();
     switch (tipo) {
-    case 0: ps_add("INSERT INTO alunos ..."); break;
+    case 0: ps_add("INSERT INTO turma ..."); break;
     case 1: ps_add("DELETE ... WHERE id = "); ps_num(quem[l] + 1); break;
     default: ps_add("UPDATE nota = nota - 6 ..."); break;
     }
@@ -274,7 +274,7 @@ static void produto(void) {
     if (n) {
         ++pc_modo;
         ps_reset();
-        ps_add((pc_modo & 1) ? "FROM cursos, alunos" : "FROM alunos CROSS JOIN cursos");
+        ps_add((pc_modo & 1) ? "FROM cursos, turma" : "FROM turma CROSS JOIN cursos");
         placar(3, 1);
         pergunta(5, 14, 16, TA(THT_CELULA, THA_CELULA));
     }

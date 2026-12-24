@@ -435,7 +435,7 @@ void MesaDeCartas::CriarDescricao(const std::size_t indice, const Vector2& topo)
 void MesaDeCartas::CriarEspera() {
     const Vector2 meio(mMeio, MedidasDa(mLugar).cartas);
     const std::string outro = mQuem == 0 ? "J2" : "J1";
-    mEspera[0] = Texto("PRONTO", meio + Vector2(0.0f, -20.0f), 34, 400, CorDoTextoDoAluno(mQuem));
+    mEspera[0] = Texto("ESCOLHA FEITA", meio + Vector2(0.0f, -20.0f), 34, 400, CorDoTextoDoAluno(mQuem));
     mEspera[1] = Texto("Esperando a escolha de " + outro + ".", meio + Vector2(0.0f, 22.0f), 20, 400, kCinza);
     for (DrawTextComponent* t : mEspera) t->SetIsVisible(false);
 }
@@ -500,7 +500,7 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
     if (libera) {
         return std::string("LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no Botão 2.") +
-               (mLugar.metade ? " Gastar também protege seu parceiro." : "");
+               (mLugar.metade ? " Gastar também protege a outra pessoa." : "");
     }
     return "";
 }
