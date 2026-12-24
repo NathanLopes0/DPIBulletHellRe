@@ -39,9 +39,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"pid 2", filhoX, kY - 0.09f});
             }
             if (t >= kSai) q.rotulos.push_back({"exit(0)", x(t - 0.5f), kY - 0.09f});
-            q.legenda = t < kNasce ? "a cada 10 s, fork()"
-                        : t < kSai ? "o filho repete o seu caminho e atira junto"
-                                   : "depois de 6 s, exit(0)";
             return q;
         }
 
@@ -68,7 +65,6 @@ namespace Aprendizados {
                     q.rotulos.push_back({"200 OK", kX + 0.12f, kPerto});
                 }
             }
-            q.legenda = t < kChama ? "uma Dúvida em cada seis é remota" : "ela aparece perto do professor";
             return q;
         }
 
@@ -100,7 +96,6 @@ namespace Aprendizados {
                      de.y + 0.8f * (ate.y - de.y));
             }
             Contar(q, kX, kY, passaram, Deadlock::kRaspoes);
-            q.legenda = t < kFecha ? "cinco raspões" : t < kMorre ? "cada tiro espera o seguinte: ninguém anda" : "e todos morrem juntos";
             return q;
         }
 
@@ -136,7 +131,6 @@ namespace Aprendizados {
             }
             // O que vem sozinho segue.
             NoCampo(q, Marca::TiroDoProfessor, 0.86f, 0.3f + 0.15f * t);
-            q.legenda = chocou ? "condição de corrida: os dois se destroem" : "dois tiros chegam juntos ao mesmo lugar";
             return q;
         }
 
@@ -169,9 +163,6 @@ namespace Aprendizados {
                 NoCampo(q, Marca::TiroDoProfessor, x, std::min(y, 0.99f));
             }
             if (t >= kAbre) q.rotulos.push_back({"V(s)", 0.1f, kPorta - 0.05f});
-            q.legenda = t < kFecha ? "a cada 15 s, P(s)"
-                        : fechada  ? "os tiros fazem fila e passam um de cada vez"
-                                   : "no V(s), quem esperava morre de inanição";
             return q;
         }
 
@@ -215,7 +206,6 @@ namespace Aprendizados {
                 if (k < noBolso) q.pontos.push_back({Marca::Estrela, x, kY + 0.14f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t >= kAbre ? "gastou: a onda sai do professor" : cheio ? "cheio: a próxima espera a vaga" : "bolso vazio: o professor produz em dobro";
             return q;
         }
     }

@@ -78,9 +78,6 @@ namespace Aprendizados {
             q.rotulos.push_back({std::to_string(cheias) + "/" + std::to_string(Select::kCasas), x0 - 0.07f, 0.92f});
 
             q.pontos.push_back({Marca::Aluno, kX, kAlunoY});
-            q.legenda = t < kConsulta            ? "oito Dúvidas enchem a consulta"
-                        : t < kConsulta + kColuna ? "a nona é um SELECT na sua coluna"
-                                                  : "acerta na hora, sem tempo de voo";
             return q;
         }
 
@@ -113,9 +110,6 @@ namespace Aprendizados {
                 }
                 q.rotulos.push_back({"ORDER BY x", 0.8f, 0.09f});
             }
-            q.legenda = t < kFecha          ? "cinco raspões fecham a conta"
-                        : t < kFecha + 0.9f ? "os tiros se arrumam em colunas"
-                                            : "e você fica no corredor entre duas";
             return q;
         }
 
@@ -150,9 +144,6 @@ namespace Aprendizados {
             else if (t >= kFim && t < kFim + 0.8f) q.rotulos.push_back({"ROLLBACK", kX, kY - 0.27f});
 
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kAcerto ? "BEGIN: a transação se abre em volta"
-                        : t < kFim  ? "o acerto tira nota, dentro dela"
-                                    : "no fim, ROLLBACK: a nota volta";
             return q;
         }
 
@@ -192,9 +183,6 @@ namespace Aprendizados {
             q.rotulos.push_back({std::to_string(ficam) + " tiros", 0.84f, 0.1f});
 
             q.pontos.push_back({Marca::Aluno, 0.5f, 0.88f});
-            q.legenda = t < kDistinct          ? "tiros colados, em pares e grupos"
-                        : t < kDistinct + 0.9f ? "DISTINCT: de cada grupo, fica um"
-                                               : "e de novo a cada 8 s";
             return q;
         }
 
@@ -259,9 +247,6 @@ namespace Aprendizados {
             q.rotulos.push_back({std::to_string(contar(false)) + " andando", 0.82f, 0.08f});
 
             q.pontos.push_back({Marca::Aluno, 0.5f + 0.25f * std::sin(Math::TwoPi * t / kCicloDaPrevia), 0.9f});
-            q.legenda = t < kComeca ? "o professor enche o campo de tiros"
-                        : agindo    ? "LIMIT 16: o tiro a mais espera a vez parado"
-                                    : "no fim, a fila sai aos poucos";
             return q;
         }
 
@@ -287,7 +272,6 @@ namespace Aprendizados {
                 q.rotulos.push_back({"AFTER INSERT", kX, kY + 0.17f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kPega ? "a estrela cai do professor" : "entrou no bolso: a onda limpa em volta";
             return q;
         }
     }

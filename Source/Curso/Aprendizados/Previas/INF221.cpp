@@ -41,7 +41,6 @@ namespace Aprendizados {
                 }
             }
             if (notifica) q.rotulos.push_back({"notify()", profX, kProfY + 0.1f});
-            q.legenda = notifica ? "ele muda de direção: cada olho atira nele" : "a cada 15 acertos, um olho se inscreve";
             return q;
         }
 
@@ -67,7 +66,6 @@ namespace Aprendizados {
                     q.rotulos.push_back({"!!!!!", 0.5f, 0.22f});
                 }
             }
-            q.legenda = t < kSai ? "dezesseis acertos carregam a bala de prata" : "cinco Dúvidas juntas, que acertam como cinco";
             return q;
         }
 
@@ -106,7 +104,6 @@ namespace Aprendizados {
             }
             if (passaram > 0 && t < kAcha + 0.4f) q.rotulos.push_back({CasoDeBorda::Teste(passaram), 0.68f, kY});
             if (dobrando) q.rotulos.push_back({"×2", 0.62f, kProfY});
-            q.legenda = t < kAcha ? "cada raspão testa a borda: n - 1, n, n + 1" : "achou: as oito seguintes valem o dobro";
             return q;
         }
 
@@ -132,7 +129,6 @@ namespace Aprendizados {
                 Xis(q, Marca::Efeito, kX + 0.06f, kY - 0.115f, 0.02f);
                 q.rotulos.push_back({"teste quebrou", kX, kY - 0.2f});
             }
-            q.legenda = t < kChega ? "a cada 8 s sem levar tiro, um teste passa" : "o acerto quebra um teste, e não tira nota";
             return q;
         }
 
@@ -157,7 +153,6 @@ namespace Aprendizados {
                 q.pontos.push_back({Marca::Duvida, 0.5f, 0.8f - 0.6f * std::fmod(feito * 3.0f, 1.0f)});
                 Tracar(q, Marca::Efeito, 0.64f, 0.18f, 0.64f + 0.26f * feito, 0.18f);
             }
-            q.legenda = t < kCorta ? "cada dez acertos concluem um cartão" : "e o cartão cancela os tiros mais velhos";
             return q;
         }
 
@@ -189,7 +184,6 @@ namespace Aprendizados {
                 q.pontos.push_back({Marca::Estrela, ax + 0.14f * (1.0f - Fase(t, kEntrega + 0.3f, kPega)), kY - 0.1f + 0.1f * Fase(t, kEntrega, kPega)});
             }
             q.pontos.push_back({Marca::Aluno, ax, kY});
-            q.legenda = t < kEntrega ? "20 s sem levar tiro: build, test, deploy" : "uma estrela, entregue ao seu lado";
             return q;
         }
     }

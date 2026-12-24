@@ -131,8 +131,6 @@ private:
         /// O campo em miniatura: o canto de cima, a esquerda, e as linhas da previa.
         Vector2 canto;
         DrawLinhasComponent* previa = nullptr;
-        DrawTextComponent* legenda = nullptr;
-        std::string escrita;
         std::array<DrawTextComponent*, Aprendizados::kRotulos> rotulos{};
         std::array<std::string, Aprendizados::kRotulos> rotulosEscritos{};
     };
@@ -161,9 +159,8 @@ private:
                                 SDL_Color cor);
     void CriarCaderno();
     void CriarCarta(std::size_t indice);
-    /// O que o poder faz e as contas dele, entre a legenda da previa e 'pe' (px, a partir do topo da
-    /// carta): os dois inteiros, com a letra menor so quando nao couberem.
-    void CriarDescricao(std::size_t indice, const Vector2& topo, float pe);
+    /// O que o poder faz, numa frase, e embaixo os numeros dele: cada um com o icone e o texto curto.
+    void CriarDescricao(std::size_t indice, const Vector2& topo);
     void CriarEspera();
     void CriarBotaoDaTroca();
     /// O botao da carta 'indice': embaixo dela, aceso com o cursor nele e apagado sem troca para fazer.

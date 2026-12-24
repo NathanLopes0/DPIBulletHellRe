@@ -104,7 +104,6 @@ namespace Aprendizados {
                 }
                 if (u <= 1.0f) q.pontos.push_back({Marca::Duvida, x, y});
             }
-            q.legenda = t < 0.9f ? "a Dúvida compara < ou > e vira" : "uma em cada duas busca o professor";
             return q;
         }
 
@@ -131,9 +130,6 @@ namespace Aprendizados {
             // O peso dos raspoes de um lado so.
             for (int k = 0; k < passaram && u <= 0.0f; ++k) Circulo(q, Marca::Efeito, kX + 0.1f + 0.035f * static_cast<float>(k), kY, 0.012f, 8);
             if (u > 0.0f && u < 1.0f) q.rotulos.push_back({"rotação à esquerda", 0.5f, 0.9f});
-            q.legenda = t < kFecha           ? "dois raspões a mais pela direita"
-                        : t < kFecha + kGiro ? "a árvore gira os tiros em volta"
-                                             : "e eles saem para longe de você";
             return q;
         }
 
@@ -199,9 +195,6 @@ namespace Aprendizados {
             if (t >= kMalloc && t < kMalloc + 0.8f) q.rotulos.push_back({"malloc()", nos.back().first + 0.13f, nos.back().second - 0.08f});
 
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kFree     ? "quatro nós em arco barram os tiros"
-                        : t < kMalloc ? "o tiro que encosta num nó some: free()"
-                                      : "um nó novo a cada 4 s: malloc()";
             return q;
         }
 
@@ -263,9 +256,6 @@ namespace Aprendizados {
             }
 
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kExtracoes[0] ? "os tiros mais perto viram uma heap"
-                        : t < 2.3f        ? "extractMin(): o mais perto sai antes"
-                                          : "três de cada vez, a cada 9 s";
             return q;
         }
 
@@ -317,8 +307,6 @@ namespace Aprendizados {
             if (t >= kPop && saiu < naPilha + 2) q.rotulos.push_back({"pop()", cx - 0.17f, cy - 0.06f});
 
             q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kPop ? "a capivara empilha os tiros: push()"
-                                 : "pop(): no professor, o último primeiro";
             return q;
         }
 
@@ -357,7 +345,6 @@ namespace Aprendizados {
                 q.pontos.push_back({Marca::Estrela, 0.5f + (ate - 0.5f) * cai, 0.16f + (kFundo + 0.5f * kLado * kAspecto - 0.16f) * cai});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
-            q.legenda = t < kChega ? "o bolso é um vetor de três casas" : "a quarta estrela dobra o vetor";
             return q;
         }
     }

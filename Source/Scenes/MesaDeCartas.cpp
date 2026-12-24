@@ -18,6 +18,7 @@
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
 #include "../Components/DrawComponents/DrawFaiscasComponent.h"
+#include "../Components/DrawComponents/DrawIconeDoPoderComponent.h"
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawSimboloDaClasseComponent.h"
 #include "../Components/DrawComponents/DrawSimboloDaTrocaComponent.h"
@@ -110,24 +111,22 @@ namespace {
     constexpr int kLarguraDaEtiqueta = 176;
     constexpr float kComboEm = 126.0f;
     constexpr int kLarguraDoCombo = 250;
-    /// A etiqueta da conexao que a carta ativa (Aprendizados::Conexoes), no pe da carta, embaixo das
-    /// contas (px).
+    /// A etiqueta da conexao que a carta ativa (Aprendizados::Conexoes), no pe da carta, embaixo dos
+    /// numeros (px).
     constexpr float kConexaoEm = 504.0f;
     constexpr int kLarguraDaConexao = 270;
     constexpr float kNomeEm = 66.0f;
     constexpr float kMateriaEm = 100.0f;
     constexpr float kPreviaEm = 236.0f;   ///< o meio do campo em miniatura
-    constexpr float kLegendaEm = 346.0f;
-    constexpr float kLinhaEm = 392.0f;
-    constexpr float kContaEm = 456.0f;
-    /// Os dois textos, a linha e as contas, ficam daqui (px, a partir do topo da carta) ate a etiqueta da
-    /// conexao, ou ate a beirada; e a letra deles, a menor em que ainda se le.
-    constexpr float kDescricaoDe = 362.0f;
-    constexpr float kDescricaoAte = 508.0f;
-    constexpr float kEntreOsDois = 6.0f;
-    constexpr int kLetraDaLinha = 16;
-    constexpr int kLetraDaConta = 15;
+    /// A frase do que o poder faz, no meio do lugar dela, e a letra: a menor em que ainda se le (px).
+    constexpr float kFraseEm = 382.0f;
+    constexpr float kAlturaDaFrase = 92.0f;
+    constexpr int kLetraDaFrase = 18;
     constexpr int kMenorLetra = 12;
+    /// Os numeros dele: os icones, e o texto de cada um embaixo.
+    constexpr float kIconesEm = 445.0f;
+    constexpr float kNumerosEm = 472.0f;
+    constexpr int kLetraDoNumero = 16;
     /// O campo em miniatura: o professor em cima e o aluno embaixo, como na batalha.
     constexpr float kPreviaLargura = 244.0f;
     constexpr float kPreviaAltura = 176.0f;
@@ -372,15 +371,13 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
         r->SetIsVisible(false);
     }
 
-    carta.legenda = TextoDaCarta(indice, " ", topo + Vector2(0.0f, kLegendaEm), 15, largura + 14, Color::White);
-
     // A carta que fecha uma conexao, com o que o aluno ja tem ou com o que o parceiro tem, diz qual, no pe dela. A do
     // parceiro, na cor dele.
     const std::vector<Aprendizados::Conexao> conexoes =
         caderno ? Aprendizados::Conexoes::Fecha(*caderno, carta.id) : std::vector<Aprendizados::Conexao>{};
     carta.comOParceiro = ComOParceiro(carta.id);
     const bool conecta = !conexoes.empty() || !carta.comOParceiro.empty();
-    CriarDescricao(indice, topo, conecta ? kConexaoEm - 12.0f : kDescricaoAte);
+    CriarDescricao(indice, topo);
     if (conecta) {
         const Hud::Rgb doParceiro = Hud::CorDoAluno(Parceiro());
         Etiqueta(indice, QuadroDoSemestre::EtiquetaDasConexoes(conexoes, carta.comOParceiro, Parceiro()),
@@ -408,28 +405,31 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
     }
 }
 
-void MesaDeCartas::CriarDescricao(const std::size_t indice, const Vector2& topo, const float pe) {
+void MesaDeCartas::CriarDescricao(const std::size_t indice, const Vector2& topo) {
     const Aprendizados::Descricao& d = Aprendizados::Da(mCartas[indice].id);
     const int largura = static_cast<int>(kLargura) - 30;
 
-    // Cada texto no lugar de sempre; o que nao cabe empurra o de baixo, e so depois a letra diminui.
-    const auto altura = [&](const std::string& texto, const int letra) {
-        return mLetras.texto->AlturaDe(texto, letra, static_cast<unsigned>(largura), EscalaDaTela(mGame->GetRenderer()));
-    };
-    int letraDaLinha = kLetraDaLinha, letraDaConta = kLetraDaConta;
-    float linhaEm = 0.0f, contaEm = 0.0f;
-    while (true) {
-        const float daLinha = altura(d.linha, letraDaLinha), daConta = altura(d.conta, letraDaConta);
-        linhaEm = std::max(kDescricaoDe + daLinha / 2.0f, kLinhaEm);
-        contaEm = std::max(linhaEm + (daLinha + daConta) / 2.0f + kEntreOsDois, kContaEm);
-        if (contaEm + daConta / 2.0f <= pe || letraDaConta <= kMenorLetra) break;
-        --letraDaLinha;
-        --letraDaConta;
+    // A letra so diminui se a frase nao couber no lugar dela.
+    int letra = kLetraDaFrase;
+    while (letra > kMenorLetra && mLetras.texto->AlturaDe(d.linha, letra, static_cast<unsigned>(largura),
+                                                          EscalaDaTela(mGame->GetRenderer())) > kAlturaDaFrase) {
+        --letra;
     }
-    // Quatro linhas de caixa: eles saem no tamanho da letra, e nao encolhidos.
-    TextoDaCarta(indice, d.linha, topo + Vector2(0.0f, linhaEm), letraDaLinha, largura, Color::LightYellow, 4);
-    // As contas: de quanto em quanto tempo, por quanto, quantos.
-    TextoDaCarta(indice, d.conta, topo + Vector2(0.0f, contaEm), letraDaConta, largura, Color::LightBlue, 4);
+    DrawTextComponent* frase = TextoDaCarta(indice, d.linha, topo + Vector2(0.0f, kFraseEm), letra, largura, Color::LightYellow, 4);
+    frase->SetLarguraDeQuebra(static_cast<unsigned>(largura));
+
+    // Os numeros, lado a lado, cada um no meio da coluna dele.
+    const float coluna = static_cast<float>(largura) / static_cast<float>(std::max<std::size_t>(1, d.numeros.size()));
+    for (std::size_t k = 0; k < d.numeros.size(); ++k) {
+        const float x = (static_cast<float>(k) - 0.5f * static_cast<float>(d.numeros.size() - 1)) * coluna;
+        const Vector2 onde = topo + Vector2(x, kIconesEm);
+        auto icone = std::make_unique<Actor>(&mCena);
+        icone->SetPosition(onde);
+        icone->AddComponent<DrawIconeDoPoderComponent>(d.numeros[k].icone, OrdemDaCarta(indice, kDaCartaOTexto));
+        mCartas[indice].pecas.emplace_back(mCena.AddActor(std::move(icone)), onde);
+        TextoDaCarta(indice, d.numeros[k].texto, topo + Vector2(x, kNumerosEm), kLetraDoNumero, static_cast<int>(coluna) - 4,
+                     Color::LightBlue);
+    }
 }
 
 void MesaDeCartas::CriarEspera() {
@@ -485,7 +485,7 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
         std::string linha = "Conecta com " + QuadroDoSemestre::NomeDoAluno(Parceiro()) + ": " + QuadroDoSemestre::Nomes(comOParceiro) + ".";
         if (!conexoes.empty()) linha += (conexoes.size() == 1 ? " Ativa a conexão " : " Ativa as conexões ") + QuadroDoSemestre::Nomes(conexoes) + ".";
         if (combo) linha += " Fecha o combo " + Aprendizados::Da(*combo).nome + ".";
-        if (libera) linha += " Libera o Ponto Extra: suas Dúvidas soltam estrelas, e o Botão 2 gasta uma e faz o que a carta diz.";
+        if (libera) linha += " Libera o Ponto Extra: acerte o professor para ganhar estrelas, e gaste no Botão 2.";
         return linha;
     }
     if (!conexoes.empty() && combo) {
@@ -499,8 +499,8 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     }
     if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
     if (libera) {
-        return std::string("LIBERA O PONTO EXTRA: suas Dúvidas fazem o professor soltar estrelas. O Botão 2 gasta uma, ") +
-               (mLugar.metade ? "protege seu parceiro e faz o que a carta diz." : "e faz o que a carta diz.");
+        return std::string("LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no Botão 2.") +
+               (mLugar.metade ? " Gastar também protege seu parceiro." : "");
     }
     return "";
 }
@@ -561,7 +561,7 @@ void MesaDeCartas::DesenharPrevias() {
             }
         }
 
-        // Os rotulos e a legenda so sao reescritos quando mudam.
+        // Os rotulos so sao reescritos quando mudam.
         for (std::size_t k = 0; k < carta.rotulos.size(); ++k) {
             DrawTextComponent* r = carta.rotulos[k];
             if (k >= quadro.rotulos.size()) {
@@ -575,10 +575,6 @@ void MesaDeCartas::DesenharPrevias() {
             }
             r->GetOwner()->SetPosition(noCampo(rotulo.x, rotulo.y));
             r->SetIsVisible(true);
-        }
-        if (quadro.legenda != carta.escrita) {
-            carta.escrita = quadro.legenda;
-            carta.legenda->SetText(quadro.legenda.empty() ? std::string(" ") : quadro.legenda);
         }
     }
 }
@@ -768,7 +764,7 @@ void MesaDeCartas::AtualizarEstado() {
         ? QuadroDoSemestre::Plano(*a, mQuem, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas())
         : std::string();
     mEstado->SetText(!explicacao.empty() ? explicacao : !plano.empty() ? plano
-                     : "Na prova, os aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2.");
+                     : "Os poderes agem sozinhos na prova. Só o Ponto Extra usa um botão, o 2.");
     // Na cor da etiqueta: ciano a conexao, dourado o combo e o Ponto Extra.
     const bool conexao = caderno && (!Aprendizados::Conexoes::Fecha(*caderno, carta.id).empty() || !ComOParceiro(carta.id).empty());
     mEstado->SetColor(!explicacao.empty() ? ParaVector3(conexao ? kCiano : kDourado) : plano.empty() ? kCinza : Color::LightBlue);

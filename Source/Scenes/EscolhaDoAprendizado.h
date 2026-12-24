@@ -17,7 +17,7 @@ class Font;
 /// A escolha do Modo Semestre depois de cada prova aprovada (requisitos-semestre.md, S4): as cartas
 /// dos aprendizados da materia em que o aluno passou (Aprendizados::Cartas) - a de tiro, a de defesa
 /// e a de campo -, cada uma com o tipo, o nome, o poder funcionando num campo em miniatura
-/// (Aprendizados::Previa) e as contas dele, no molde das cartas do orientador. O manche escolhe e o
+/// (Aprendizados::Previa), o que ele faz numa frase e os numeros dele, com icones, no molde das cartas do orientador. O manche escolhe e o
 /// Botao 1 aprende - ou, no botao embaixo da carta, a troca por outra da materia, uma vez por escolha; depois, a
 /// tela do semestre.
 /// Em dupla a tela se divide: cada um escolhe o seu na metade dele, com o proprio controle, e ela so
