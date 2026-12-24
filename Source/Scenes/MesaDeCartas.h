@@ -69,6 +69,9 @@ public:
     void ProcessarInput(const Uint8* keyState);
     void Atualizar(float deltaTime);
 
+    /// O tempo da escolha acabou (no gabinete): quem ainda nao escolheu fica com a carta do cursor.
+    void AcabarOTempo() { Aprender(); }
+
     /// O aluno nao tem o que escolher nesta materia.
     [[nodiscard]] bool Vazia() const { return mCartas.empty(); }
     /// O aluno ainda pode trocar a carta do cursor por outra da materia.
@@ -77,6 +80,8 @@ public:
     [[nodiscard]] bool NoBotaoDaTroca() const { return mNaTroca && PodeTrocar(); }
     /// Escolheu, e o anuncio acabou; ou nao tinha o que escolher.
     [[nodiscard]] bool Terminou() const;
+    /// Ainda tem carta para escolher.
+    [[nodiscard]] bool Escolhendo() const { return !mCartas.empty() && mEscolhida < 0; }
 
     /// A carta que o aluno esta olhando, antes de escolher; nada depois, ou sem carta nenhuma.
     [[nodiscard]] std::optional<Aprendizados::Id> NoCursor() const;

@@ -96,6 +96,11 @@ A **batalha não volta sozinha**: ficar parado é uma forma legítima de desviar
 ela já termina por tempo. A exceção é a batalha **pausada**, que ninguém retomou
 (ver a pausa, abaixo).
 
+**A escolha da carta do Modo Semestre segue sozinha.** Ela tem 90 segundos, com a
+contagem no canto de cima da tela (`QuadroDoSemestre::kTempoDaEscolha`). Quando o tempo
+acaba, quem ainda não confirmou fica com a carta do cursor, e o jogo vai para a tela do
+semestre, onde a ociosidade de sempre assume.
+
 **Do menu a ociosidade leva para a frente**, não de volta: passado o mesmo tempo
 parado no menu principal, entra a **tela de atração** — o título com a chamada,
 os melhores do curso (no Normal, no Difícil e as duplas de cada um, com a personagem de cada aluno) e o mural dos formados (quem passou no TCC, de capelo, dos
