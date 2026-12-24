@@ -75,6 +75,9 @@ private:
     std::string mFase;
     float mRelogio = 0.0f;
     /// 'manterOsPontos': da coleta para as k-medias, os pontos do grafico ficam.
+    /// Antes de qualquer disparo do quadro: o que morreu no quadro passado e esquecido (o pool o reaproveita,
+    /// e o ponteiro passaria a ser de outro projetil).
+    void EsquecerOsMortos();
     void Desmontar(bool manterOsPontos = false);
 
     // O desenho: o das linhas (Boss::mLinhas) embaixo dos projeteis, e o dos efeitos por cima.

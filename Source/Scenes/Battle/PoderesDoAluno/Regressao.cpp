@@ -60,7 +60,7 @@ namespace {
             int erraram = 0;
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 // As do gatilho contam: a ultima de cada tantas mira pela reta (ou a proxima, com a
@@ -74,9 +74,7 @@ namespace {
                 if (tiro->GetPosition().y < topo && mVoando.erase(tiro->Id()) > 0) ++erraram;
             }
             Treinar(campo, vivas, erraram);
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
         }
 
         void AoAcertarOProfessor(Campo& /*campo*/) override { ++mAcertaram; }

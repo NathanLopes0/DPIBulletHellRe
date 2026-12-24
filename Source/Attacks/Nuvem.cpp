@@ -10,9 +10,6 @@
 
 namespace Nuvem {
 
-    namespace {
-    }
-
     bool Visivel(const Fork& f, const float t, const bool nasceuDentro) {
         if (t >= f.abre) return true;
         return !nasceuDentro && t < f.entra;

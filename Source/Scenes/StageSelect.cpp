@@ -1276,10 +1276,7 @@ void StageSelect::AtualizarCartaoGamer(const float deltaTime) {
     // As letras em neon, trocando de cor dez vezes por segundo (cada troca refaz a letra).
     static constexpr float kTrocas = 0.1f;
     if (std::fmod(t, kTrocas) < deltaTime || t < deltaTime * 1.5f) {
-        const auto vetor = [](const SDL_Color c) {
-            return Vector3(static_cast<float>(c.r) / 255.0f, static_cast<float>(c.g) / 255.0f, static_cast<float>(c.b) / 255.0f);
-        };
-        if (auto* dc = mNomeAtor ? mNomeAtor->GetComponent<DrawTextComponent>() : nullptr) dc->SetColor(vetor(Neon(t * 0.6f + 1.0f, 255)));
+        if (auto* dc = mNomeAtor ? mNomeAtor->GetComponent<DrawTextComponent>() : nullptr) dc->SetColor(ParaVector3(Neon(t * 0.6f + 1.0f, 255)));
         if (auto* dc = mEstadoAtor ? mEstadoAtor->GetComponent<DrawTextComponent>() : nullptr) {
             const float nota = mGame->GetMelhorNotaNoNivel(mSelectedSubject);
             if (nota <= 0.0f) dc->SetColor(std::fmod(t, 0.5f) < 0.25f ? Vector3(1.0f, 0.85f, 0.3f) : Vector3(1.0f, 0.3f, 0.9f));

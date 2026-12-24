@@ -40,6 +40,8 @@ public:
 
     explicit Scene(Game* game, SceneType sceneType);
     virtual ~Scene() = default;
+    Scene(const Scene&) = delete;
+    Scene& operator=(const Scene&) = delete;
 
     void ProcessInput(const Uint8* keyState);
     void Update(float deltaTime);

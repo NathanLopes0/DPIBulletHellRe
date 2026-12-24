@@ -55,7 +55,7 @@ namespace {
             std::unordered_set<std::uint64_t> vivas;
             bool chamadaViva = false;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 if (mVistas.insert(tiro->Id()).second && !tiro->Extra() && Chama(mDuvidas++) && !mChamada &&
@@ -67,9 +67,7 @@ namespace {
                     Guiar(campo, *tiro, mChamada->seguidas);
                 }
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             // A chamada que saiu do campo sem acertar acaba ali.
             if (mChamada && !chamadaViva) {
                 campo.Soltar(mChamada->id);

@@ -53,7 +53,7 @@ public:
 private:
     /// Uma peca da faixa e o lugar dela.
     struct Peca {
-        Actor* ator;
+        Actor* ator = nullptr;
         Vector2 lugar;
     };
 

@@ -74,6 +74,8 @@ public:
     AudioSystem(int numChannels = 8);
     // Destroy the AudioSystem.
     ~AudioSystem();
+    AudioSystem(const AudioSystem&) = delete;
+    AudioSystem& operator=(const AudioSystem&) = delete;
 
     // Updates the status of all the active sounds every frame.
     void Update();

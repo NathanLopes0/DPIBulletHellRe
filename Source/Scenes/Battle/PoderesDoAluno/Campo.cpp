@@ -14,9 +14,11 @@
 #include "../../TextoDeCena.h"
 #include "../../../Actors/Actor.h"
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Curso/Aprendizados/Alvos.h"
+#include "../../../Curso/Aprendizados/Poderes/INF250.h"
 #include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
@@ -121,6 +123,23 @@ namespace PoderesDoAluno {
     bool Campo::EmZona(const Vector2 onde, const float em) const {
         const ZonasEmCampo* zonas = batalha.Zonas();
         return zonas && zonas->Perigosa(onde, em);
+    }
+
+    bool Campo::MinhaNoAr(const PlayerProjectile* duvida) const {
+        return duvida && duvida->GetState() == ActorState::Active && duvida->Dono() == &aluno;
+    }
+
+    void PassoDoProfessor::Medir(const Boss* professor, const float deltaTime) {
+        if (professor != mProfessor) {
+            mProfessor = professor;
+            mTemUltimo = false;
+            mVelocidade = Vector2::Zero;
+        }
+        if (!professor || deltaTime <= 0.0f) return;
+        const Vector2 agora = CentroDe(*professor);
+        if (mTemUltimo) mVelocidade = Aprendizados::Predicao::Media(mVelocidade, agora - mUltimo, deltaTime);
+        mUltimo = agora;
+        mTemUltimo = true;
     }
 
     Boss* Campo::ProfessorMaisPerto(const Vector2 onde) const {

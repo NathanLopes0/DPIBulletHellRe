@@ -22,9 +22,9 @@ public:
 
 private:
     struct Peca {
-        Actor* ator;
+        Actor* ator = nullptr;
         Vector2 lugar;
-        int fila;
+        int fila = 0;
     };
     std::vector<Peca> mPecas;
     bool mTerminou = false;

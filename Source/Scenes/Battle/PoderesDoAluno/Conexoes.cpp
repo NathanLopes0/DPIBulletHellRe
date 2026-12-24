@@ -270,7 +270,7 @@ namespace {
             int resolvidas = 0;
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 const std::uint64_t id = tiro->Id();
                 vivas.insert(id);
@@ -297,9 +297,7 @@ namespace {
                 mEsperam.erase(it);
                 ++resolvidas;
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             for (auto it = mEsperam.begin(); it != mEsperam.end();) {
                 if (vivas.count(it->first)) {
                     ++it;
@@ -505,9 +503,7 @@ namespace {
                 mCarimbo.Bater("min()", de + Vector2(0.0f, -20.0f), kDouradoDaConexao);
             }
             mDevolvidas = vivas;
-            for (auto it = mViradas.begin(); it != mViradas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mViradas.erase(it);
-            }
+            SoAsVivas(mViradas, vivas);
         }
 
         struct Escolha {

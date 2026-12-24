@@ -37,14 +37,7 @@ namespace Math
 
 	inline bool NearZero(float val, float epsilon = 0.001f)
 	{
-		if (fabs(val) <= epsilon)
-		{
-			return true;
-		}
-		else
-		{
-			return false;
-		}
+		return fabs(val) <= epsilon;
 	}
 
 	template <typename T>

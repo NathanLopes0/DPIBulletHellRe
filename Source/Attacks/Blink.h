@@ -4,8 +4,6 @@
 
 #pragma once
 
-#include <string>
-
 #include "../Regras/Dificuldade.h"
 #include "../Regras/Variacao.h"
 

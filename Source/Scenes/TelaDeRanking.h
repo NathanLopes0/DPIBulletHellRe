@@ -36,10 +36,16 @@ private:
     Actor* Texto(const std::string& conteudo, float x, float y, int tamanho,
                  int larguraMaxima, bool aEsquerda = false);
 
+    static void Escrever(Actor* ator, const std::string& texto);
+    static void Pintar(Actor* ator, const Vector3& cor);
+    void ApagarAvatares();
+
     /// Reescreve as linhas a partir da materia selecionada e da lista.
     void Redesenhar();
     /// O ranking de semestres (Ranking::DeSemestres e DuplasNosSemestres; S9, S11).
     void RedesenharSemestres();
+    /// No rodape, a posicao de quem esta jogando, quando ela nao cabe no topo. 'contadas': as materias da media.
+    void EscreverASuaPosicao(const std::vector<int>& contadas);
     /// A aba aberta acende.
     void AcenderAAba();
 

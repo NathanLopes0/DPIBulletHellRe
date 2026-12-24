@@ -79,10 +79,7 @@ void Daniel::SortearALuta() {
 
 // ---- O quadro ----
 
-void Daniel::OnUpdate(const float deltaTime) {
-    if (!mLutaSorteada && !EhClone()) SortearALuta();
-    // Antes de qualquer disparo deste quadro: o que morreu no quadro passado e esquecido (o pool o
-    // reaproveita, e o ponteiro passaria a ser de outro projetil).
+void Daniel::EsquecerOsMortos() {
     for (BossProjectile*& s : mSelos) if (!Vivo(s)) s = nullptr;
     for (BossProjectile*& e : mEscolhas) if (!Vivo(e)) e = nullptr;
     for (BossProjectile*& l : mLegenda) if (!Vivo(l)) l = nullptr;
@@ -95,6 +92,11 @@ void Daniel::OnUpdate(const float deltaTime) {
                     mOutliers.end());
     for (Nucleo& n : mNucleos) if (!Vivo(n.p)) n.p = nullptr;
     for (auto it = mJaPassou.begin(); it != mJaPassou.end();) it = Vivo(*it) ? std::next(it) : mJaPassou.erase(it);
+}
+
+void Daniel::OnUpdate(const float deltaTime) {
+    if (!mLutaSorteada && !EhClone()) SortearALuta();
+    EsquecerOsMortos();
 
     Boss::OnUpdate(deltaTime);
     if (EhClone()) return;

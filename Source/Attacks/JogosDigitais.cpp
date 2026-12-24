@@ -478,7 +478,7 @@ namespace HudHostil {
         const float voltaEm = kDuracoes[kEtapaDaBarraDePe] - kVoltaDaBarra;
         const Varredura v = NaVarredura(std::min(te, voltaEm) - kComecoDePe, idaDePe);
         const Vector2 aqui = Vector2::Lerp(esquerda, direita, Math::Suave(v.onde));
-        const bool espelhada = (v.espelhada ? 1 : 0) != deslocamento ? true : false;
+        const bool espelhada = (v.espelhada ? 1 : 0) != deslocamento;
         if (te < voltaEm) {
             p.centro = aqui;
             p.comprimento = c.h;

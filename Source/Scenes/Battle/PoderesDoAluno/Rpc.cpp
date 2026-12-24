@@ -54,7 +54,7 @@ namespace {
             if (!gerente) return;
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
                 // As do gatilho contam: a sexta de cada seis e remota (ou a proxima, com a compilacao).
@@ -62,9 +62,7 @@ namespace {
                 const bool remota = mProxima || Remota(mDuvidas++);
                 if (remota && Chamar(campo, *tiro)) mProxima = false;
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
         }
 
         void Desenhar(Campo& campo) override {

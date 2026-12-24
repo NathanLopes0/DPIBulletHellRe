@@ -36,7 +36,7 @@ namespace {
             if (!gerente) return;
             std::unordered_set<std::uint64_t> vivas;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Murchando() || tiro->Dono() != &campo.aluno) {
+                if (!campo.MinhaNoAr(tiro.get()) || tiro->Murchando()) {
                     continue;
                 }
                 vivas.insert(tiro->Id());

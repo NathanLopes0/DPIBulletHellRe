@@ -16,10 +16,6 @@
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Regras/Nota.h"
 
-namespace {
-
-} // namespace
-
 FaixaDaNota::FaixaDaNota(Scene& cena, Font* fonte, const int larguraDaTela, const int alturaDaTela,
                          const float nota, const Dificuldade::Nivel nivel)
     : mLarguraDaTela(larguraDaTela), mAlturaDaTela(alturaDaTela) {

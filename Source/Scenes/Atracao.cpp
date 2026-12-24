@@ -31,9 +31,6 @@
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Regras/Nota.h"
 
-namespace {
-}
-
 Atracao::Atracao(Game* game)
     : Scene(game, SceneType::Atracao)
     , mFonte(std::make_unique<Font>())

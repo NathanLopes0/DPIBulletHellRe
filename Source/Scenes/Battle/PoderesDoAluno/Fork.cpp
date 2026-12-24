@@ -93,7 +93,7 @@ namespace {
             std::unordered_set<std::uint64_t> vivas;
             const Vector2 c = campo.Centro();
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 vivas.insert(tiro->Id());
                 if (!mVistas.insert(tiro->Id()).second || tiro->Extra() || tiro->Murchando() || !filho) continue;
                 Vector2 rumo(0.0f, -1.0f);
@@ -104,9 +104,7 @@ namespace {
                 }
                 repetidas.emplace_back(*filho + (tiro->GetPosition() - c), rumo);
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             for (const auto& [onde, rumo] : repetidas) campo.aluno.DispararExtra(onde, rumo);
         }
 

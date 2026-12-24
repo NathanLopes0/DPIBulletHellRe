@@ -63,7 +63,7 @@ namespace {
             std::unordered_map<std::uint64_t, PlayerProjectile*> vivas;
             std::vector<PlayerProjectile*> emOrdem;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.emplace(tiro->Id(), tiro.get());
                 emOrdem.push_back(tiro.get());
@@ -76,9 +76,7 @@ namespace {
                 if (tiro->Extra() || !mVistas.insert(tiro->Id()).second) continue;
                 if (SeDivide(mDuvidas++)) mDividindo.push_back({tiro->Id(), 0, t});
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             // Cada uma, depois de kVoo do relogio do poder, vira duas. A que outro poder segura
             // (Campo::Prender) espera: o voo dela conta de novo quando for solta.
             std::vector<Dividindo> proximas;
@@ -113,7 +111,7 @@ namespace {
             }
             if (derrubaveis.empty()) return;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando() || tiro->Extra()) continue;
                 for (const BossProjectile* p : derrubaveis) {
                     const Vector2 centro = CentroDe(*p);

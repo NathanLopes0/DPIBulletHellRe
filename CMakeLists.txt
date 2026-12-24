@@ -977,6 +977,7 @@ add_executable(dpi_tests
         tests/test_ponto_extra.cpp
         tests/test_estrelas.cpp
         tests/test_ajuda.cpp
+        tests/test_ajudas_puras.cpp
         tests/test_branco.cpp
         tests/test_juntos.cpp
         tests/test_pose_do_professor.cpp

@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -33,6 +34,7 @@ class BossProjectile;
 class DrawLinhasComponent;
 class DrawTextComponent;
 class Player;
+class PlayerProjectile;
 
 /// Cada aprendizado do caderno, valendo na luta (requisitos-semestre.md, S3 e secao 5): um Poder por
 /// aprendizado, todos com o mesmo Campo. O AprendizadosEmCampo os cria e chama a cada quadro.
@@ -82,6 +84,8 @@ namespace PoderesDoAluno {
         /// Se 'onde' esta numa zona da arena que machuca, ou vai machucar em ate 'em' s (ZonasEmCampo): o
         /// poder que muda o aluno de lugar nao o poe la.
         [[nodiscard]] bool EmZona(Vector2 onde, float em = 0.6f) const;
+        /// Se 'duvida' e deste aluno e ainda esta no ar.
+        [[nodiscard]] bool MinhaNoAr(const PlayerProjectile* duvida) const;
         /// O corpo do professor mais perto de 'onde', se ha algum.
         [[nodiscard]] Boss* ProfessorMaisPerto(Vector2 onde) const;
         /// O centro dele, o do colisor; vazio sem nenhum.
@@ -241,6 +245,26 @@ namespace PoderesDoAluno {
         DrawTextComponent* mTexto = nullptr;
         float mIdade = -1.0f;
         Vector2 mOnde;
+    };
+
+    /// Esquece, das Duvidas que um poder ja viu ('vistas'), as que nao estao mais entre as 'vivas' do quadro.
+    template <typename Vivas>
+    void SoAsVivas(std::unordered_set<std::uint64_t>& vistas, const Vivas& vivas) {
+        for (auto it = vistas.begin(); it != vistas.end();) it = vivas.count(*it) ? std::next(it) : vistas.erase(it);
+    }
+
+    /// A velocidade do professor medida pelos passos dele (Aprendizados::Predicao::Media): para mirar em onde
+    /// ele vai estar. Troca de professor, a conta recomeca.
+    class PassoDoProfessor {
+    public:
+        void Medir(const Boss* professor, float deltaTime);
+        [[nodiscard]] const Vector2& Velocidade() const { return mVelocidade; }
+
+    private:
+        const Boss* mProfessor = nullptr;
+        bool mTemUltimo = false;
+        Vector2 mUltimo;
+        Vector2 mVelocidade;
     };
 
     /// Um aprendizado valendo na luta.

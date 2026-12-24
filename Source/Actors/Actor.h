@@ -26,6 +26,8 @@ class Actor {
 public:
     explicit Actor(Scene* scene);
     virtual ~Actor() = default;
+    Actor(const Actor&) = delete;
+    Actor& operator=(const Actor&) = delete;
 
     // Update function called from Game (not overridable)
     void Update(float deltaTime);

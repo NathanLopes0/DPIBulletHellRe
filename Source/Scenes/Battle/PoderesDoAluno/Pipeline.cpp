@@ -53,7 +53,7 @@ namespace {
             std::unordered_set<std::uint64_t> vivas;
             bool nova = false;
             for (const auto& tiro : gerente->GetPlayerProjectiles()) {
-                if (!tiro || tiro->GetState() != ActorState::Active || tiro->Dono() != &campo.aluno) continue;
+                if (!campo.MinhaNoAr(tiro.get())) continue;
                 vivas.insert(tiro->Id());
                 if (!mVistas.insert(tiro->Id()).second || tiro->Murchando()) continue;
                 nova = true;
@@ -67,9 +67,7 @@ namespace {
                 }
                 mPendentes.push_back({t + kAtraso, rumo});
             }
-            for (auto it = mVistas.begin(); it != mVistas.end();) {
-                it = vivas.count(*it) ? std::next(it) : mVistas.erase(it);
-            }
+            SoAsVivas(mVistas, vivas);
             // A bolha: sem Duvida por kBolha, um estagio esvazia.
             if (!nova) SemDuvida(mEstado, deltaTime);
             while (!mPendentes.empty() && mPendentes.front().quando <= t) {
