@@ -79,6 +79,14 @@ namespace {
                 campo.Soltar(mChamada->id);
                 mChamada.reset();
             }
+            // O pedido de uma conexao (Campo::Pedido): o retorno que espera volta ja; sem ele, sai uma chamada.
+            // Com uma no ar, o pedido espera ela acertar, ou se perder.
+            if (campo.Atender(Campo::Pedido::Retornar) > 0) mPedido = true;
+            if (mPedido && !mChamada) {
+                mPedido = false;
+                if (mRetorno) Pegar(campo);
+                else Chamar(campo, 1);
+            }
             if (mRetorno) Cair(campo);
         }
 
@@ -213,7 +221,11 @@ namespace {
                 return;
             }
             if ((mRetorno->onde - campo.Centro()).LengthSq() > kPegar * kPegar || mChamada) return;
-            // Pego: { } em volta do aluno, e a chamada de novo, mais rapida.
+            Pegar(campo);
+        }
+
+        /// O retorno pego: { } em volta do aluno, e a chamada de novo, mais rapida.
+        void Pegar(Campo& campo) {
             const int seguidas = mRetorno->seguidas + 1;
             mRetorno.reset();
             mCarimbo.Bater("{ f(x) }", campo.Centro() + Vector2(0.0f, -48.0f), campo.Cor());
@@ -241,6 +253,8 @@ namespace {
         std::string mEscrito;
         std::unordered_set<std::uint64_t> mVistas;
         int mDuvidas = 0;
+        /// Uma conexao pediu o retorno, e a chamada no ar ainda nao acertou.
+        bool mPedido = false;
         std::optional<Chamada> mChamada;
         std::optional<Retorno> mRetorno;
     };

@@ -98,9 +98,10 @@ namespace Aprendizados {
         };
         /// O que a regra faz, com a forca 'quanto'.
         enum class Efeito {
-            Agir,       ///< a outra peca age na hora
+            Agir,       ///< a outra peca age na hora; se ja esta na vez dela, outra comeca quando essa acabar
             Encher,     ///< a outra peca enche 'quanto' (0 a 1) da recarga
             Notificar,  ///< os olhos do observer atiram
+            Retornar,   ///< o retorno que espera no campo volta para o aluno; sem nenhum, sai uma chamada
             Estrela,    ///< 'quanto' acertos a mais na conta da proxima estrela
             Rajada,     ///< tantas Duvidas no professor, uma atras da outra
             Leque,      ///< tantas Duvidas de uma vez, abertas em volta do rumo do professor

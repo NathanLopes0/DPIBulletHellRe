@@ -12,6 +12,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "../Battle.h"
@@ -682,6 +683,11 @@ namespace {
             mIdade += deltaTime;
             Soltar(campo, deltaTime);
             Esquecer(campo);
+            // A vez que ficou na fila comeca quando a de agora acaba.
+            if (mNaFila && !mAlvo.Recarga(campo).agindo) {
+                mNaFila = false;
+                FazerAgir(campo);
+            }
             // So gasta a cota se a outra peca teve o que fazer.
             const float t = campo.Relogio();
             if (!Disparou(campo) || mCota.Restam(t) <= 0 || !Responder(campo)) return;
@@ -707,6 +713,9 @@ namespace {
                 }
                 case C::Efeito::Notificar:
                     campo.Pedir(Campo::Pedido::Notificar, 1);
+                    return true;
+                case C::Efeito::Retornar:
+                    campo.Pedir(Campo::Pedido::Retornar, 1);
                     return true;
                 case C::Efeito::Estrela:
                     if (!campo.estrelas || !campo.estrelas->Contando()) return false;
@@ -744,7 +753,8 @@ namespace {
 
         bool FazerAgir(Campo& campo) {
             if (mAlvo.SeuRitmo()) {
-                if (mAlvo.Recarga(campo).agindo) return false;
+                // Ainda na vez dela: a proxima fica na fila, uma so, e a que esta em campo dura mais.
+                if (mAlvo.Recarga(campo).agindo) return !std::exchange(mNaFila, true);
                 campo.Puxar(mAlvo);
                 mAlvo.AgirAgora(campo);
                 return true;
@@ -799,6 +809,8 @@ namespace {
         C::Cota mCota;
         /// Quantas vezes do gatilho ja foram lidas.
         int mVistas;
+        /// Uma vez puxada espera a de agora acabar.
+        bool mNaFila = false;
         float mIdade = kVidaDoRecado;
         int mFaltam = 0;
         float mProxima = 0.0f;
