@@ -31,7 +31,7 @@ std::string Recado(const Cosmeticos::Item& item, const Estado estado, const int 
         case Estado::FaltamHoras: break;
     }
     const int falta = item.preco - horas;
-    return (falta == 1 ? "Falta " : "Faltam ") + EmHoras(falta) + ". Provar é de graça.";
+    return (falta == 1 ? "Falta " : "Faltam ") + EmHoras(falta) + ".";
 }
 
 Cursor Mover(const Cosmeticos::Catalogo& catalogo, Cursor c, int lado, const int altura) {
