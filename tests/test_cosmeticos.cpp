@@ -268,6 +268,36 @@ TEST_CASE("Enfeites: um rastro de passo largo tambem sai, e um salto de um quadr
     CHECK(rastro.Pedacos().size() == 2);
 }
 
+TEST_CASE("Enfeites: a bola rola a frente de quem anda, e sobe e desce com quem para") {
+    using Enfeites::Bola;
+    Bola bola;
+    Vector2 pe(100.0f, 500.0f);
+    const auto andar = [&](const float dx, const int quadros) {
+        float maior = 0.0f;
+        for (int i = 0; i < quadros; ++i) {
+            pe.x += dx;
+            bola.Andar(0.016f, pe);
+            maior = std::max(maior, pe.y - Bola::kRaio - bola.Onde().y);
+        }
+        return maior;
+    };
+    std::set<int> quadros;
+    for (int i = 0; i < 60; ++i) {
+        CHECK(andar(4.0f, 1) == doctest::Approx(0.0f));
+        quadros.insert(bola.Quadro(4));
+    }
+    CHECK(quadros == std::set<int>{0, 1, 2, 3});
+    CHECK(bola.Onde().x - pe.x == doctest::Approx(Bola::kAFrente).epsilon(0.02));
+
+    // Parado, a embaixadinha; e quem sai para o outro lado leva a bola junto, de volta ao chao.
+    const float alto = andar(0.0f, 60);
+    CHECK(alto > Bola::kAltura * 0.9f);
+    CHECK(alto <= Bola::kAltura + 0.01f);
+    andar(-4.0f, 60);
+    CHECK(andar(-4.0f, 1) == doctest::Approx(0.0f));
+    CHECK(bola.Onde().x < pe.x);
+}
+
 TEST_CASE("Enfeites: a fala passa por todas as frases antes de repetir") {
     for (int quantas = 1; quantas <= 12; ++quantas) {
         CAPTURE(quantas);

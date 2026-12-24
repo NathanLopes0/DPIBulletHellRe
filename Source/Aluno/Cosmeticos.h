@@ -35,6 +35,7 @@ namespace Cosmeticos {
         float vida = 1.0f;       ///< quanto um pedaco dura (s)
         float sobe = 0.0f;       ///< quanto ele sobe (px/s)
         bool naCabeca = false;   ///< sai da cabeca, e nao do pe
+        bool bola = false;       ///< nao solta nada: e uma bola no pe dele (Enfeites::Bola)
     };
 
     struct Item {

@@ -86,9 +86,10 @@ namespace {
                                 Numero(j, "aCada", 0.05f, 10.0f, item.rastro.aCada) &&
                                 Numero(j, "vida", 0.1f, 5.0f, item.rastro.vida) &&
                                 Numero(j, "sobe", 0.0f, 200.0f, item.rastro.sobe) && Numero(j, "quadros", 1.0f, 32.0f, quadros);
-            // Sem nenhum dos dois ele nunca soltaria nada.
-            if (!servem || (item.rastro.passo <= 0.0f && item.rastro.aCada <= 0.0f)) {
-                porque = "o rastro precisa de \"passo\" ou de \"aCada\", e de numeros na faixa";
+            item.rastro.bola = j.contains("bola") && j["bola"].is_boolean() && j["bola"].get<bool>();
+            // Sem nenhum dos tres ele nunca mostraria nada.
+            if (!servem || (!item.rastro.bola && item.rastro.passo <= 0.0f && item.rastro.aCada <= 0.0f)) {
+                porque = "o rastro precisa de \"passo\", de \"aCada\" ou de \"bola\", e de numeros na faixa";
                 return std::nullopt;
             }
             item.quadros = static_cast<int>(quadros);

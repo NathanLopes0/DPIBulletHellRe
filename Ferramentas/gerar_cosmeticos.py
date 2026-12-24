@@ -18,6 +18,7 @@ mesmas imagens.
     python3 Ferramentas/gerar_cosmeticos.py
 """
 from PIL import Image, ImageDraw
+import math
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +26,7 @@ SAIDA = os.path.join(RAIZ, "Assets", "Player", "Cosmeticos")
 
 ESCURO = (26, 24, 38, 255)
 CORES = {
-    "k": ESCURO,
+    "k": ESCURO, "K": (54, 52, 68, 255),
     "w": (250, 250, 246, 255), "W": (206, 212, 224, 255),
     "g": (150, 156, 172, 255), "G": (92, 98, 118, 255),
     "o": (246, 122, 32, 255), "O": (196, 80, 18, 255),
@@ -275,25 +276,25 @@ def fantasma():
 
 
 def cachorro():
-    """Caramelo, e redondo de tanto ganhar resto de bandeja."""
+    """Branco e preto, e redondo de tanto ganhar resto de bandeja."""
     alto = [
-        "..................m.....",
-        "................nnmmn...",
-        "...............nnnnnnn..",
-        "n.............mmnnknnn..",
-        "nn..nnnnnnnn..mmnnnnnkk.",
-        ".nnnnnnnnnnnnnmmnnnnnnn.",
-        ".nnnnnnnnnnnnnnmnnrrrn..",
-        "nnnnnnnnnnnnnnnnnnnnn...",
-        "nnnnnnnnnnnnnnnrrrr.....",
-        "nnnnnnnnnnnnnnnnny......",
-        "nnnnnnnnnnnnnnnnn.......",
-        "nneeeeeeeeeeeennn.......",
-        ".neeeeeeeeeeeeen........",
-        "..eeeeeeeeeeeee.........",
+        "..................K.....",
+        "................KKKKw...",
+        "...............KKKKKww..",
+        "K.............KKKKwkww..",
+        "KK..wwwwwwww..KKKwwwwkk.",
+        ".KwwwKKKKKwwwwKKwwwwwww.",
+        ".wwwKKKKKKKwwwKKwwrrrw..",
+        "wwwwKKKKKKKKwwwwwwwww...",
+        "KwwwwKKKKKKwwwwrrrr.....",
+        "KKwwwwKKKKwwwwwwwy......",
+        "KKKwwwwwwwwwwwKKw.......",
+        "KKwWWWWWWWWWWWKKw.......",
+        ".wWWWWWWWWWWWWWw........",
+        "..WWWWWWWWWWWWW.........",
     ]
-    pes = [["...mm.nn...mm.nn........", "...mm.nn...mm.nn........"],
-           ["..mm...nn.mm...nn.......", "..mm...nn.mm...nn......."]]
+    pes = [["...KK.ww...KK.ww........", "...KK.ww...KK.ww........"],
+           ["..KK...ww.KK...ww.......", "..KK...ww.KK...ww......."]]
     return [contorno(por(vazia(26, 19), arte(alto + p, 24), 1, 1)) for p in pes]
 
 
@@ -519,17 +520,27 @@ def formigas():
     return quadros
 
 
-def lembretes():
+def bola():
+    """Um giro de 72 graus em quatro quadros: com cinco gomos em volta, o quinto quadro e o primeiro."""
     quadros = []
-    for letra, sombra in (("y", "Y"), ("p", "r"), ("c", "b"), ("v", "V")):
-        q = vazia(9, 9)
+    for k in range(4):
+        q = vazia(13, 13)
         d = ImageDraw.Draw(q)
-        d.rectangle((0, 0, 8, 8), fill=CORES[letra])
-        d.line((0, 0, 8, 0), fill=CORES[sombra])
-        d.line((2, 3, 6, 3), fill=ESCURO)
-        d.line((2, 5, 5, 5), fill=ESCURO)
-        d.polygon([(8, 6), (8, 8), (6, 8)], fill=CORES[sombra])
-        quadros.append(q)
+        d.ellipse((1, 1, 11, 11), fill=CORES["w"])
+        d.rectangle((5, 5, 7, 7), fill=ESCURO)
+        for gomo in range(5):
+            a = math.radians(72 * gomo + 18 * k)
+            x, y = 6 + 4.6 * math.cos(a), 6 + 4.6 * math.sin(a)
+            for px in range(13):
+                for py in range(13):
+                    if (px - x) ** 2 + (py - y) ** 2 <= 1.3 and q.getpixel((px, py))[3]:
+                        q.putpixel((px, py), ESCURO)
+        # A sombra fica embaixo, por mais que ela gire.
+        for x in range(13):
+            for y in range(13):
+                if q.getpixel((x, y)) == CORES["w"] and (x - 5) ** 2 + (y - 4) ** 2 > 30:
+                    q.putpixel((x, y), CORES["W"])
+        quadros.append(contorno(q))
     return quadros
 
 
@@ -610,14 +621,6 @@ def icone_das_formigas():
     return por(img, comum, 9, 11)
 
 
-def icone_dos_lembretes():
-    img = vazia(24, 24)
-    a, b, c, _ = lembretes()
-    for q, x, y in ((b, 1, 1), (c, 12, 3), (a, 6, 11)):
-        por(img, contorno(por(vazia(11, 11), q, 1, 1)), x, y)
-    return img
-
-
 def balao(simbolo, x):
     img = vazia(24, 24)
     d = ImageDraw.Draw(img)
@@ -660,7 +663,7 @@ def main():
     for chave, quadros, icone in (("mesa-bamba", calco(), icone_da_mesa()), ("sono", sono(), icone_do_sono()),
                                   ("rgb", rgb(), icone_do_rgb()),
                                   ("formigas", formigas(), icone_das_formigas()),
-                                  ("lembretes", lembretes(), icone_dos_lembretes()),
+                                  ("bola", bola(), no_icone(ampliado(bola()[0].crop((1, 1, 12, 12))))),
                                   ("fogo", fogo(), no_icone(ampliado(contorno(por(vazia(11, 11), fogo()[0], 1, 1)))))):
         gravar(chave, lado_a_lado(quadros))
         gravar(chave + "-icone", icone)

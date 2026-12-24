@@ -18,6 +18,12 @@ namespace {
     constexpr float kPassosPorSegundo = 7.0f;
     /// A parte da vida de um pedaco em que ele ainda esta inteiro.
     constexpr float kInteiro = 0.55f;
+
+    // A bola.
+    constexpr float kPressaDaBola = 9.0f;
+    constexpr float kEmbaixadinha = 0.62f;          ///< quanto dura uma (s)
+    constexpr float kGomosPorEmbaixadinha = 3.0f;
+    constexpr float kGomosPorVolta = 5.0f;
 }
 
 void Mascote::Por(const Vector2 pe) {
@@ -43,6 +49,34 @@ void Mascote::Andar(const float deltaTime, const Vector2 pe) {
 }
 
 int Mascote::Quadro() const { return mAndando ? static_cast<int>(mPassos) % 2 : 0; }
+
+void Bola::Andar(const float deltaTime, const Vector2 pe) {
+    if (!mComecou) {
+        mComecou = true;
+        mPe = pe;
+        return;
+    }
+    if (deltaTime <= 0.0f) return;
+    const Vector2 passo = pe - mPe;
+    mPe = pe;
+    const bool andando = passo.Length() / deltaTime > kParado;
+    if (std::fabs(passo.x) / deltaTime > kParado) mLado = passo.x > 0.0f ? 1.0f : -1.0f;
+    const float ajuste = (mLado * kAFrente - mDesvio) * (1.0f - std::exp(-kPressaDaBola * deltaTime));
+    mDesvio += ajuste;
+    mGiro += (passo.x + ajuste) / (Math::TwoPi * kRaio) * kGomosPorVolta;
+
+    // Quem sai andando deixa a bola cair antes: ela nao some do ar.
+    if (andando && mNoAr <= 0.0f) return;
+    mNoAr += deltaTime / kEmbaixadinha;
+    mGiro += mLado * kGomosPorEmbaixadinha * deltaTime / kEmbaixadinha;
+    if (mNoAr >= 1.0f) mNoAr = andando ? 0.0f : mNoAr - std::floor(mNoAr);
+    mAlto = kAltura * 4.0f * mNoAr * (1.0f - mNoAr);
+}
+
+int Bola::Quadro(const int quantos) const {
+    const float gomo = mGiro - std::floor(mGiro);
+    return std::min(quantos - 1, static_cast<int>(gomo * static_cast<float>(quantos)));
+}
 
 Rastro::Rastro(const Cosmeticos::Rastro& como, const int quadros) : mComo(como), mQuadros(std::max(1, quadros)) {}
 
