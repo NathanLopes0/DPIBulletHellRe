@@ -115,6 +115,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Font.h
         Source/Motor/AudioSystem.cpp
         Source/Motor/AudioSystem.h
+        Source/Motor/Cadencia.cpp
+        Source/Motor/Cadencia.h
         Source/Motor/LimiteDeSom.cpp
         Source/Motor/LimiteDeSom.h
         Source/Motor/Random.cpp
@@ -904,6 +906,7 @@ add_executable(dpi_tests
         tests/test_sabrina.cpp
         tests/test_ferreira.cpp
         tests/test_festa_da_matricula.cpp
+        tests/test_cadencia.cpp
         tests/test_limite_de_som.cpp
         tests/test_path_aim.cpp
         tests/test_motion_contract.cpp
@@ -1218,6 +1221,8 @@ add_executable(dpi_tests
         Source/Personagem/Personagens.h
         Source/Motor/Relogio.cpp
         Source/Motor/Relogio.h
+        Source/Motor/Cadencia.cpp
+        Source/Motor/Cadencia.h
         Source/Motor/LimiteDeSom.cpp
         Source/Motor/LimiteDeSom.h
         Source/Aluno/Exportacao.cpp

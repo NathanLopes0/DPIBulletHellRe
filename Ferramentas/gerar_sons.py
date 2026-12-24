@@ -15,6 +15,8 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   toques curtos e secos descendo, "tric-trac": a tranca.
 - Assets/Sounds/destrancou.wav: o cadeado abriu a tempo. Quatro toques subindo, do-mi-sol-do: o
   explicou com mais um degrau, porque foram os dois.
+- Assets/Sounds/dano.wav: um tiro acertou o aluno, e a nota caiu. Um baque abafado que desce, com um
+  estalo no comeco: mais grave que tudo o que toca na luta, para se ouvir sem subir o volume.
 - Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
   que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
 - Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
@@ -95,6 +97,9 @@ TOQUES_DO_DESTRANCOU = [         # do-mi-sol-do
 ]
 DURACAO_DO_DESTRANCOU = 0.33
 VOLUME_DO_DESTRANCOU = 0.28
+
+VOLUME_DO_DANO = 0.55
+DURACAO_DO_DANO = 0.24
 
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
@@ -221,6 +226,22 @@ def amostras_do_toque():
     return saida
 
 
+def amostras_do_dano():
+    sorteio = random.Random(20261224)
+    saida = []
+    fase = 0.0
+    for i in range(int(TAXA * DURACAO_DO_DANO)):
+        t = i / TAXA
+        # O tom cai de 330 a 110 Hz, com um harmonico para se ouvir em alto-falante pequeno.
+        fase += (110.0 + 220.0 * math.exp(-t * 22.0)) / TAXA
+        corpo = math.sin(2 * math.pi * fase) + 0.35 * math.sin(4 * math.pi * fase)
+        corpo *= min(1.0, t / 0.002) * math.exp(-t * 15.0) / 1.35
+        estalo = sorteio.uniform(-1.0, 1.0) * math.exp(-t * 160.0)
+        fim = min(1.0, (DURACAO_DO_DANO - t) / 0.02)
+        saida.append((corpo + 0.35 * estalo) * fim * VOLUME_DO_DANO)
+    return saida
+
+
 def amostras_da_peca():
     # O mesmo estalo da palma, um so e mais curto.
     sorteio = random.Random(20261201)
@@ -267,6 +288,7 @@ def main(pasta):
     destrancou = [amostra_do_sinal(i / TAXA, TOQUES_DO_DESTRANCOU, VOLUME_DO_DESTRANCOU)
                   for i in range(int(TAXA * DURACAO_DO_DESTRANCOU))]
     gravar(os.path.join(pasta, 'destrancou.wav'), destrancou)
+    gravar(os.path.join(pasta, 'dano.wav'), amostras_do_dano())
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
     mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
              for i in range(int(TAXA * DURACAO_DE_MUDAR))]

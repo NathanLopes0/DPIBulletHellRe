@@ -767,6 +767,8 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     const bool perdoado = mMelhorias && mMelhorias->Perdoar(PosicaoDoAluno(&aluno), aluno.GetPosition());
     const float perda = mConta.Descer(perdoado ? 0.0f : multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
+    // O perdoado ja tem o som dele (MelhoriasEmCampo).
+    if (!perdoado) TocarODano();
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
     ErrouNoBranco(aluno);
 }
@@ -785,6 +787,11 @@ void Battle::GolpearSemContar(Player& aluno, const float nota) {
     aluno.DefinirInvencivel(true);
     Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     if (mMoldura) mMoldura->Desenho().Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
+    TocarODano();
+}
+
+void Battle::TocarODano() {
+    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("dano.wav", false);
 }
 
 void Battle::ErrouNoBranco(Player& aluno) {
