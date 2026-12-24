@@ -25,9 +25,13 @@ public:
     void Congelar(bool parada);
 
 private:
+    /// Diz a bolha (DrawBolhaDaEstrelaComponent) quem ela chama: o aluno mais perto, dos que tem bolso.
+    void ChamarQuemPega();
+
     /// A queda no jogo de plataforma (PontoExtra::CairAteOChao).
     void CairNoChao(float deltaTime);
 
+    class DrawBolhaDaEstrelaComponent* mBolha = nullptr;
     std::optional<Plataforma::Lado> mChao;
     float mMargem = 0.0f;
     bool mParada = false;

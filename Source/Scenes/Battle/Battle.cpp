@@ -1095,7 +1095,7 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
 void Battle::PontoExtraPego(Player& aluno, const bool coube, const bool primeiroDoQuadro) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoPegarPontoExtra(*this, aluno, coube); });
     // O som toca uma vez por quadro, por mais Pontos Extras que se peguem nele.
-    if (primeiroDoQuadro) mGame->GetAudio()->PlaySound("powerup.wav", false);
+    if (primeiroDoQuadro) mGame->GetAudio()->PlaySound("ponto_extra.wav", false);
 }
 
 Cobertura::Aluno Battle::AlunoDaCobertura(const Player* aluno) const {
@@ -1404,7 +1404,7 @@ void Battle::ComecarOEstudoEmGrupo() {
     }
     mEfeitos->SoltarOnda(meio);
     mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
-    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("powerup.wav", false);
+    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("ponto_extra.wav", false);
 }
 
 float Battle::FatorDaDupla() const {

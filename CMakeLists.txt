@@ -66,6 +66,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/SimboloDaClasse.h
         Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.cpp
         Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.h
+        Source/Components/DrawComponents/DrawBolhaDaEstrelaComponent.cpp
+        Source/Components/DrawComponents/DrawBolhaDaEstrelaComponent.h
         Source/Components/DrawComponents/DrawLinhasComponent.cpp
         Source/Components/DrawComponents/DrawLinhasComponent.h
         Source/Components/DrawComponents/DrawTextComponent.h
@@ -335,6 +337,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Daltonizar.cpp
         Source/Motor/Daltonizar.h
         Source/Interface/FundoDoCampo.cpp
+        Source/Interface/BolhaDaEstrela.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
@@ -1103,6 +1106,7 @@ add_executable(dpi_tests
         tests/test_borda.cpp
         tests/test_eixo_do_manche.cpp
         tests/test_barra_da_nota.cpp
+        tests/test_bolha_da_estrela.cpp
         tests/test_hud.cpp
         tests/test_fundo_do_campo.cpp
         tests/test_personagens.cpp
@@ -1272,6 +1276,7 @@ add_executable(dpi_tests
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
         Source/Interface/FundoDoCampo.cpp
+        Source/Interface/BolhaDaEstrela.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
