@@ -12,7 +12,7 @@ por que - em cada linha de base:
     python3 -B -m unittest discover -s Ferramentas/testes     # os testes deste script
 
   a tradicional  Ferramentas/linha-de-base.sh, as 84 batalhas, b<i>_<N|D>_<1|2> e tcc_<codigo>
-  a do semestre  Ferramentas/linha-de-base-semestre.sh, as 42 lutas, s<semente>_e<etapa>_<sem|com>,
+  a do semestre  Ferramentas/linha-de-base-semestre.sh, as 43 lutas, s<semente>_e<etapa>_<sem|com>,
                  c<semente>_e<etapa> e d<semente>_e<etapa>
   o semestre     Ferramentas/semestre-inteiro.sh: as oito provas seguidas, com as telas entre elas e a
   inteiro        escolha do aprendizado, que a linha de base do semestre pula (--etapa)

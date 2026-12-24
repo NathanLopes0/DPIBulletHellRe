@@ -29,8 +29,9 @@
 # E duas com conexoes (S13), tambem c<semente>_e<etapa>, com o caderno montado a mao: o piloto quase
 # nunca junta uma.
 #
-# E quatro em dupla (S11), d<semente>_e<etapa> (SO='^d' so elas): dois alunos, cada um com o caderno que
-# o piloto teria juntado com o sorteio dele.
+# E cinco em dupla (S11), d<semente>_e<etapa> (SO='^d' so elas): dois alunos, cada um com o caderno que
+# o piloto teria juntado com o sorteio dele. Na d3_e4 os dois cadernos sao montados a mao, para as
+# conexoes entre os dois alunos (S13).
 #
 # Cada uma: --semestre --semente S --etapa K, --passo 0.016, o piloto que segue o chefe e atira
 # sempre. Sem --poder: no semestre nao ha orientador.
@@ -50,8 +51,10 @@ COMBOS="6:4:montador 8:4:montador 5:4:montador 585:4:montador 7:4:trigger,mochil
 # As conexoes que sao so dados (Conexoes::Regra): entre as duas lutas agem onze, com todo gatilho e todo
 # efeito. A linha MEDIDA do --relatorio diz quantas vezes cada uma agiu.
 CONEXOES="3:4:corrida,observer,promise,css,bootstrap,guloso,roundrobin,malloc,realloc 3:6:fork,kill9,overclock,bombeamento,trycatch,return,deadlock,neuronio,regressao"
-# As lutas em dupla: "semente:etapa", uma prova facil, uma facil com fase extra, uma dificil e uma optativa.
-DUPLAS="1:2 7:3 1:6 7:8"
+# As lutas em dupla: "semente:etapa", uma prova facil, uma facil com fase extra, uma dificil e uma optativa; e
+# "semente:etapa:aprendizados", com o caderno de cada um (J1;J2). Nesta agem oito conexoes entre os dois alunos,
+# cinco com codigo proprio e tres que sao so dados, e nenhum dos dois tem uma sozinho.
+DUPLAS="1:2 7:3 1:6 7:8 3:4:particao,hlt,pilha,snapshot,rejeita,trycatch,corrida;select,promise,guloso,retropropagacao,return,observer"
 modo="${1:-}"
 
 # A conta de P4, de uma pasta de saidas: uma linha por semente e etapa.
@@ -96,7 +99,7 @@ tabela() {  # pasta
     done
     echo "as duplas (S11), com o caderno de cada um:"
     for C in $DUPLAS; do
-        IFS=: read -r S K <<< "$C"
+        IFS=: read -r S K A <<< "$C"
         linha_da_luta "$S" "$K" "$d/d${S}_e${K}.txt"
     done
 }
@@ -117,8 +120,8 @@ lista() {
         echo "c${S}_e${K} --semestre --semente $S --etapa $K --aprendizados $A"
     done
     for C in $DUPLAS; do
-        IFS=: read -r S K <<< "$C"
-        echo "d${S}_e${K} --semestre --semente $S --etapa $K --jogadores 2 --aprendizados piloto"
+        IFS=: read -r S K A <<< "$C"
+        echo "d${S}_e${K} --semestre --semente $S --etapa $K --jogadores 2 --aprendizados ${A:-piloto}"
     done
 }
 if [ "$modo" = "--lista" ]; then lista | awk '{print $1}' | grep -E "${SO:-.}"; exit 0; fi

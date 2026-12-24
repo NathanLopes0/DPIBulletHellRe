@@ -498,9 +498,9 @@ testados):
   comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
   oito etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
-  piloto, uma luta por combo e uma com dois (S12, desde o passo 9), quatro em dupla
-  (S11, desde o passo 15) e duas com conexões (S13) — 42 lutas —, comparadas
-  quadro a quadro com as gravadas em
+  piloto, uma luta por combo e uma com dois (S12, desde o passo 9), cinco em dupla
+  (S11, desde o passo 15; uma delas com conexões entre os dois alunos) e duas com
+  conexões (S13) — 43 lutas —, comparadas quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um

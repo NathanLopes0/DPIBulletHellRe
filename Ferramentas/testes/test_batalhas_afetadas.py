@@ -35,12 +35,12 @@ _spec.loader.exec_module(ba)
 
 MATERIAS = '{"materias": [{"codigo": "INF110", "chefe": "andre"}, {"codigo": "INF213", "chefe": "salles"}]}\n'
 TRADICIONAIS = [f'b{i}_{m}_{j}' for i in '01' for m in 'ND' for j in '12'] + ['tcc_INF110', 'tcc_INF213']
-# A materia de cada etapa das sementes 1 e 7 (a c7_e4 herda a da s7_e4; as outras de combo e as de conexao nao tem
-# gravada, e a materia delas fica desconhecida).
+# A materia de cada etapa das sementes 1 e 7 (a c7_e4 herda a da s7_e4; as outras de combo, as de conexao e a d3_e4
+# nao tem gravada, e a materia delas fica desconhecida).
 PLANO = {('1', k): ('INF110' if int(k) % 2 else 'INF213') for k in '12345678'}
 PLANO.update({('7', k): ('INF213' if int(k) % 2 else 'INF110') for k in '12345678'})
 DUPLAS = [('1', '2'), ('7', '3'), ('1', '6'), ('7', '8')]
-SEM_GRAVADA = {'c6_e4', 'c8_e4', 'c5_e4', 'c585_e4', 'c40_e8', 'c3_e4', 'c3_e6'}
+SEM_GRAVADA = {'c6_e4', 'c8_e4', 'c5_e4', 'c585_e4', 'c40_e8', 'c3_e4', 'c3_e6', 'd3_e4'}
 
 
 def lutas_da_materia(codigo):
@@ -143,7 +143,7 @@ class RepositorioDeMentira(unittest.TestCase):
 
     def assertTudo(self, s):
         self.assertEqual((s['so'], s['quantas'], s['parado']), ('.', str(len(TRADICIONAIS)), 'true'))
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '42', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '43', 'true'))
 
     def assertNada(self, s):
         self.assertEqual((s['quantas'], s['quantas_semestre'], s['parado'], s['semestre_inteiro']),
@@ -156,7 +156,7 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
         self.acrescentar('Source/Curso/Aprendizados/Ritmo.cpp')
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '42', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '43', 'true'))
         self.assertIn('semestre   Source/Curso/Aprendizados/Ritmo.cpp', rel)
 
     def test_a_pasta_no_lugar_do_aprendizados_de_antes_roda_so_o_semestre(self):
@@ -174,20 +174,20 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
                       CMAKE.replace(lista, lista + '        Source/Curso/Aprendizados/Catalogo.cpp\n'))
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '42', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '43', 'true'))
         self.assertIn('semestre   Source/Curso/Aprendizados.cpp', rel)
 
     def test_um_poder_do_aluno_roda_o_semestre_e_nao_as_tradicionais(self):
         self.acrescentar('Source/Scenes/Battle/PoderesDoAluno/Turing.cpp')
         s, _ = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['quantas_semestre'], s['semestre_inteiro']), ('42', 'true'))
+        self.assertEqual((s['quantas_semestre'], s['semestre_inteiro']), ('43', 'true'))
 
     def test_o_semestre_json_roda_as_lutas_do_semestre(self):
         self.acrescentar('Assets/semestre.json', '\n')
         s, _ = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '42', 'true'))
+        self.assertEqual((s['so_semestre'], s['quantas_semestre'], s['semestre_inteiro']), ('.', '43', 'true'))
 
     def test_as_fases_extras_de_um_professor_rodam_so_as_lutas_dele_no_semestre(self):
         # O fases-semestre.json fica na pasta do professor, mas o jogo de sempre nao o le.
@@ -293,7 +293,7 @@ class OConservador(RepositorioDeMentira):
             '        Source/Scenes/Battle/PoderesDoAluno/Kleene.cpp\n'))
         s, rel = self.escolha()
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual(s['quantas_semestre'], '42')
+        self.assertEqual(s['quantas_semestre'], '43')
         self.assertIn('Kleene.cpp (entrou ou saiu do CMakeLists.txt)', rel)
 
     def test_o_cmake_que_tira_um_arquivo_compartilhado_roda_tudo(self):

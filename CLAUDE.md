@@ -98,7 +98,7 @@ Teste novo tem de ser visto falhando pelo motivo certo antes de valer (`build-e-
 ## Estratégia de testes
 
 Custos (4 núcleos): a suíte é o mais barato. A linha de base do semestre leva uns 2 min
-(42 lutas) e a tradicional uns 30 min (84 batalhas). Com sanitizers,
+(43 lutas) e a tradicional uns 30 min (84 batalhas). Com sanitizers,
 `qualidade.sh testes` leva alguns minutos; o `tidy` sozinho, uns 40 min. Cada processo
 do jogo usa ~2,5 GB (na do semestre, com a janela pequena, 0,3), então no máximo `PARALELO=3`.
 
@@ -107,12 +107,12 @@ do jogo usa ~2,5 GB (na do semestre, com a janela pequena, 0,3), então no máxi
   × Normal/Difícil, mais 16 TCC). Compara a nota quadro a quadro com
   `Ferramentas/linha-de-base/`. Os nomes são `b<i>_<N|D>_<1|2>` e `tcc_<código>`. Filtre
   com `SO` (grep -E no nome), por exemplo `SO='^b3_'` ou `SO='^b0_N_1$'`.
-- `Ferramentas/linha-de-base-semestre.sh` é o semestre: 42 lutas (sementes 1 e 7 ×
+- `Ferramentas/linha-de-base-semestre.sh` é o semestre: 43 lutas (sementes 1 e 7 ×
   etapas 1–8, sem e com o caderno do piloto; uma por combo, `c<semente>_e4`, e uma com
-  dois, `c40_e8`; duas com conexões, `c3_e4` e `c3_e6`; e quatro em dupla,
-  `d<semente>_e<etapa>`). Compara com `Ferramentas/linha-de-base-semestre/`. Use
-  `SO='^s7_'`, `SO='_e4_'`, `SO='^c'` ou `SO='^d'`; `--tabela` mostra a tabela da gravada
-  sem rodar.
+  dois, `c40_e8`; duas com conexões, `c3_e4` e `c3_e6`; e cinco em dupla,
+  `d<semente>_e<etapa>`, uma delas com conexões entre os dois alunos, `d3_e4`). Compara com
+  `Ferramentas/linha-de-base-semestre/`. Use `SO='^s7_'`, `SO='_e4_'`, `SO='^c'` ou
+  `SO='^d'`; `--tabela` mostra a tabela da gravada sem rodar.
 - `Ferramentas/parado-reprova.sh` confere que o piloto parado não aprova com ninguém.
 - `Ferramentas/semestre-inteiro.sh` joga as oito provas seguidas, com as telas entre elas,
   sozinho e em dupla (~13 min no GitHub); só confere que o semestre chega ao fim.
