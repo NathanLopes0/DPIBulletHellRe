@@ -967,7 +967,7 @@ preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`
 | Campo | |
 |---|---|
 | `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou |
-| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada, e a loja tem três por lugar |
+| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada, e a loja mostra três por lugar em cada prateleira, na ordem do arquivo |
 | `preco` | em horas complementares, de 1 para cima |
 | `nome`, `piada` | o que a loja diz dele |
 | `pe` | da `cabeca`: a altura, no desenho do aluno (64 px), em que o pé da arte encosta |

@@ -151,6 +151,55 @@ def tela_azul():
     return contorno(img)
 
 
+def cafe():
+    img = vazia(32, 23)
+    d = ImageDraw.Draw(img)
+    # A fumaca, a xicara, a asa e o pires.
+    for x in (11, 16, 20):
+        for y, desvio in ((1, 0), (2, 1), (3, 1), (4, 0), (5, 0)):
+            d.point((x + desvio, y), fill=CORES["W"])
+    d.rectangle((24, 10, 27, 15), outline=CORES["w"], width=2)
+    d.rectangle((8, 8, 23, 15), fill=CORES["w"])
+    d.rectangle((10, 16, 21, 18), fill=CORES["w"])
+    d.rectangle((21, 9, 23, 15), fill=CORES["W"])
+    d.rectangle((9, 8, 22, 9), fill=CORES["M"])
+    por(img, arte([".r.r.", "rrrrr", ".rrr.", "..r.."]), 13, 11)
+    d.rectangle((5, 19, 26, 20), fill=CORES["w"])
+    d.line((7, 21, 24, 21), fill=CORES["W"])
+    return contorno(img)
+
+
+def abacaxi():
+    img = vazia(32, 32)
+    d = ImageDraw.Draw(img)
+    for ponta, base in (((8, 4), 13), ((23, 4), 18), ((11, 1), 14), ((20, 1), 17), ((15, 0), 15)):
+        d.polygon([ponta, (base - 2, 13), (base + 2, 13)], fill=CORES["V" if base in (13, 18) else "v"])
+    d.ellipse((7, 11, 24, 30), fill=CORES["y"])
+    corpo = img.copy()
+    for y in range(12, 31):
+        for x in range(7, 25):
+            if corpo.getpixel((x, y)) == CORES["y"]:
+                if (x + y) % 5 == 0 or (x - y) % 5 == 0:
+                    img.putpixel((x, y), CORES["Y"])
+                if (x + y) % 5 == 0 and (x - y) % 5 == 0:
+                    img.putpixel((x, y), CORES["M"])
+    return contorno(img)
+
+
+def antena():
+    img = vazia(32, 26)
+    d = ImageDraw.Draw(img)
+    # O prato, virado para um satelite que nunca responde.
+    d.polygon([(14, 16), (17, 16), (19, 24), (12, 24)], fill=CORES["G"])
+    d.chord((4, -2, 25, 19), 20, 200, fill=CORES["W"])
+    d.line((5, 4, 24, 12), fill=CORES["w"], width=3)
+    d.line((14, 8, 19, 2), fill=CORES["g"], width=2)
+    d.rectangle((18, 1, 20, 3), fill=CORES["r"])
+    por(img, arte(["c..c.", ".c..c", ".c..c", ".c..c", "c..c."]), 23, 1)
+    d.rectangle((9, 24, 22, 24), fill=CORES["G"])
+    return contorno(img)
+
+
 # ---- Mascote ----
 
 def capivara():
@@ -225,6 +274,73 @@ def fantasma():
     return [contorno(arte([""] + alto + b, 18), (70, 84, 140, 200)) for b in baixo]
 
 
+def pombo():
+    alto = [
+        "..............ggg...",
+        ".............ggggg..",
+        ".............ggkgyy.",
+        ".............ggggg..",
+        "............vvuvv...",
+        "...........uvvvv....",
+        "....WWWWWWWgggggg...",
+        "..WWWWGWWWWWggggg...",
+        "WWWWWWWGWWWWWgggg...",
+        "GGWWWWWWGWWWWggg....",
+        "...gWWWWWWWWggg.....",
+        ".....ggggggggg......",
+    ]
+    pes = [["......rr..rr........", "......rrr.rrr......."], [".......rrrr.........", ".......rrrrr........"]]
+    # Ele cisca: a cabeca vai a frente no segundo quadro.
+    quadros = []
+    for k, p in enumerate(pes):
+        linhas = [("." + l[:-1] if k and i < 5 else l) for i, l in enumerate(alto)]
+        quadros.append(contorno(arte([""] + linhas + p + [""], 22)))
+    return quadros
+
+
+def bug():
+    quadros = []
+    for k in range(2):
+        img = vazia(24, 18)
+        d = ImageDraw.Draw(img)
+        for i, x in enumerate((6, 11, 16)):
+            passo = 1 if (i + k) % 2 else -1
+            d.line((x, 12, x + passo, 16), fill=CORES["G"], width=2)
+        d.ellipse((2, 3, 17, 14), fill=CORES["v"])
+        d.line((3, 9, 16, 9), fill=CORES["V"])
+        for x, y in ((6, 6), (11, 5), (8, 11), (13, 11)):
+            d.rectangle((x, y, x + 1, y + 1), fill=CORES["V"])
+        d.ellipse((14, 5, 21, 13), fill=CORES["G"])
+        d.rectangle((18, 7, 19, 9), fill=CORES["w"])
+        d.point((19, 8), fill=ESCURO)
+        d.line((19, 5, 21, 1 + k), fill=CORES["G"])
+        d.line((17, 5, 17, 1 + k), fill=CORES["G"])
+        quadros.append(contorno(img))
+    return quadros
+
+
+def dinossauro():
+    alto = [
+        "..............vvvvvvv...",
+        ".............vvvvvvvvv..",
+        ".............vvwkvvvvv..",
+        ".............vvvvvvvvv..",
+        ".............vvvvwwwww..",
+        "............ovvvvvvv....",
+        "v..........ovvvvv.......",
+        "vv.......oovvvvvvvv.....",
+        "vvv...oovvvvvvvvv.v.....",
+        ".vvvvvvvvvvvvvvvv.......",
+        "..vvvvvvvvvyyyyv........",
+        "...Vvvvvvvyyyyy.........",
+        ".....Vvvvvvyyyv.........",
+        "......vvvvvvvv..........",
+    ]
+    pes = [["......VVV..vvv..........", "......VV....vv..........", "......VVV...vvv........."],
+           [".......vvv.VVV..........", ".......vv..VV...........", ".......vvv.............."]]
+    return [contorno(arte([""] + alto + p + [""], 24)) for p in pes]
+
+
 # ---- Duvida: 24 x 24, sem dobrar o pixel ----
 
 def coxinha():
@@ -259,16 +375,106 @@ def email():
     return img
 
 
+def sandalia():
+    """Um chinelo de dedo visto de cima: a palmilha branca, a borda azul e as tiras em V."""
+    img = arte([
+        "...bbbbb...",
+        "..bwwwwwb..",
+        ".bwwwwwwwb.",
+        ".bwwwBwwwb.",
+        ".bwwBBBwwb.",
+        ".bwBBwBBwb.",
+        ".bBBwwwBBb.",
+        ".BBwwwwwBB.",
+        ".BBwwwwwBB.",
+        ".BwwwwwwwB.",
+        "..bwwwwwb..",
+        "..bwwwwwb..",
+        "..bwWWWwb..",
+        "..bwwwwwb..",
+        "..bwWWWwb..",
+        "..bwwwwwb..",
+        "...bwwwb...",
+        "....bbb....",
+    ])
+    return img
+
+
 def chinelo():
+    img = sandalia()
+    return contorno(por(vazia(24, 24), img, 7, 3))
+
+
+def icone_do_chinelo():
+    # O par: e assim que se ve que e um chinelo.
+    img = vazia(24, 24)
+    por(img, contorno(por(vazia(13, 20), sandalia(), 1, 1)), 0, 0)
+    return por(img, contorno(por(vazia(13, 20), sandalia(), 1, 1)), 11, 4)
+
+
+def esferografica():
+    """De ponta para cima, que e o que vai na frente: a ponta de metal, o corpo azul, o clipe e o botao."""
+    return arte([
+        "...k...",
+        "...g...",
+        "..WgG..",
+        "..WgG..",
+        ".wWgGG.",
+        ".bbbbB.",
+        ".bcbbB.",
+        ".bcbbB.",
+        ".bcbbB.",
+        ".bcbbB.",
+        ".bcbbB.",
+        ".bcbbBW",
+        ".bcbbBW",
+        ".bcbbBW",
+        ".bcbbBW",
+        ".bbbbBW",
+        ".wWWgWW",
+        "..bbB..",
+        "..bbB..",
+        "..WgG..",
+        "..WgG..",
+    ])
+
+
+def caneta():
+    return contorno(por(vazia(24, 24), esferografica(), 8, 1))
+
+
+def icone_da_caneta():
+    # Inclinada, como quem escreve.
+    deitada = por(vazia(30, 30), esferografica(), 11, 4).rotate(140, Image.NEAREST)
+    return contorno(por(vazia(24, 24), deitada.crop((3, 3, 27, 27)), 0, 0))
+
+
+def aviao():
     img = vazia(24, 24)
     d = ImageDraw.Draw(img)
-    d.ellipse((7, 1, 16, 12), fill=CORES["c"])
-    d.rectangle((8, 7, 15, 17), fill=CORES["c"])
-    d.ellipse((8, 13, 15, 22), fill=CORES["c"])
-    d.line((9, 20, 14, 20), fill=CORES["b"])
-    d.line((11, 5, 8, 11), fill=CORES["B"], width=2)
-    d.line((12, 5, 15, 11), fill=CORES["B"], width=2)
-    d.rectangle((11, 3, 12, 5), fill=CORES["B"])
+    d.polygon([(12, 1), (2, 20), (9, 17)], fill=CORES["w"])
+    d.polygon([(12, 1), (21, 20), (14, 17)], fill=CORES["w"])
+    d.polygon([(12, 1), (9, 17), (11, 22)], fill=CORES["g"])
+    d.polygon([(12, 1), (14, 17), (12, 22)], fill=CORES["W"])
+    # As linhas do caderno.
+    for a, b in (((6, 14), (9, 13)), ((4, 18), (8, 16)), ((15, 13), (18, 14)), ((15, 16), (19, 18))):
+        d.line(a + b, fill=CORES["c"])
+    return contorno(img)
+
+
+def boleto():
+    img = vazia(24, 24)
+    d = ImageDraw.Draw(img)
+    d.rectangle((3, 2, 20, 21), fill=CORES["w"])
+    d.rectangle((3, 2, 20, 5), fill=CORES["y"])
+    d.line((5, 8, 14, 8), fill=CORES["g"])
+    d.line((5, 10, 11, 10), fill=CORES["g"])
+    for y, linha in enumerate((".rrr", "r...", ".rr.", "...r", "rrr.")):
+        for x, letra in enumerate(linha):
+            if letra == "r":
+                d.point((15 + x, 7 + y), fill=CORES["r"])
+    for x in (5, 6, 8, 10, 11, 13, 15, 16, 18):
+        d.line((x, 14, x, 19), fill=ESCURO)
     return contorno(img)
 
 
@@ -300,6 +506,50 @@ def sono():
     medio = ["ccccc..", "...cc..", "..cc...", ".cc....", "ccccc..", "", "", ""]
     pequeno = ["cccc...", "..c....", ".c.....", "cccc...", "", "", "", ""]
     return [contorno(por(vazia(9, 10), arte(z, 7), 1, 1)) for z in (pequeno, medio, grande)]
+
+
+def formigas():
+    """A fila anda para a direita; a segunda leva um pedaco de folha, e a quarta, um grao."""
+    corpo = [
+        "..........r.r",
+        ".rrr.....rr..",
+        "rRrrr.rr.rrkr",
+        "rrrrrrrrrrrrr",
+        ".rrr.rrrr.rr.",
+        "...r..r..r...",
+        "..r...r...r..",
+    ]
+    quadros = []
+    for carga in (None, "v", None, "y"):
+        q = vazia(15, 13)
+        por(q, arte(corpo, 13), 1, 5)
+        if carga:
+            ImageDraw.Draw(q).rectangle((4, 1, 9, 5), fill=CORES[carga])
+        quadros.append(contorno(q))
+    return quadros
+
+
+def lembretes():
+    quadros = []
+    for letra, sombra in (("y", "Y"), ("p", "r"), ("c", "b"), ("v", "V")):
+        q = vazia(9, 9)
+        d = ImageDraw.Draw(q)
+        d.rectangle((0, 0, 8, 8), fill=CORES[letra])
+        d.line((0, 0, 8, 0), fill=CORES[sombra])
+        d.line((2, 3, 6, 3), fill=ESCURO)
+        d.line((2, 5, 5, 5), fill=ESCURO)
+        d.polygon([(8, 6), (8, 8), (6, 8)], fill=CORES[sombra])
+        quadros.append(q)
+    return quadros
+
+
+def fogo():
+    chamas = [
+        ["....r....", "....rr...", "..r.rrr..", "..rrror..", ".rrroorr.", ".rrooyor.", ".rooyyor.", "..royyr..", "...rrr..."],
+        ["...r.....", "...rr..r.", "..rrr.rr.", "..rorrrr.", ".rrooror.", ".royoorr.", ".royyoor.", "..ryyor..", "...rrr..."],
+        [".....r...", "..r.rr...", "..rrrr...", ".rrorrr..", ".rroorrr.", ".rooyorr.", ".royyyor.", "..royyr..", "...rrr..."],
+    ]
+    return [arte(c, 9) for c in chamas]
 
 
 def rgb():
@@ -356,6 +606,25 @@ def icone_do_rgb():
     return img
 
 
+def ampliado(img, vezes=2):
+    return img.resize((img.width * vezes, img.height * vezes), Image.NEAREST)
+
+
+def icone_das_formigas():
+    img = vazia(24, 24)
+    comum, com_folha = formigas()[:2]
+    por(img, com_folha, 0, 0)
+    return por(img, comum, 9, 11)
+
+
+def icone_dos_lembretes():
+    img = vazia(24, 24)
+    a, b, c, _ = lembretes()
+    for q, x, y in ((b, 1, 1), (c, 12, 3), (a, 6, 11)):
+        por(img, contorno(por(vazia(11, 11), q, 1, 1)), x, y)
+    return img
+
+
 def balao(simbolo, x):
     img = vazia(24, 24)
     d = ImageDraw.Draw(img)
@@ -369,6 +638,13 @@ SIMBOLO_DA_PERGUNTA = [".bbbb.", "bb..bb", "....bb", "...bb.", "..bb..", "..bb..
 SIMBOLO_DO_COACH = ["....rr....", "...rggr...", "...gccg...", "...gccg...", "...gggg...", "..rggggr..", ".rrggggrr.",
                     "...oyyo...", "....oo...."]
 
+SIMBOLO_DA_REUNIAO = ["..rgggg..r", "..grgggGr.", "..ggrgGrg.", "..gggrrgg.", "G.ggrrGg.G", "G..rrgg..G", ".Gr.gg..G.",
+                      ".rGGGGGG..", "r...GG....", "...GGGG..."]
+SIMBOLO_DO_VETERANO = ["...kkkk...", ".kkkkkkkk.", "kkkkkkkkkk", ".kkkkkkkky", "..knnnnk.y", "..nknnkn.y", "..WnnnnW..",
+                       "..WWWWWW..", "...WWWW...", "....WW...."]
+SIMBOLO_DO_VILAO = ["r........r", "rr......rr", ".rrrrrrrr.", ".rrrrrrrr.", ".rkkrrkkr.", ".rrykkyrr.", ".rrrrrrrr.",
+                    ".rkwwwwkr.", "..rkkkkr..", "...rrrr..."]
+
 
 def gravar(nome, img):
     img.save(os.path.join(SAIDA, nome + ".png"))
@@ -376,21 +652,28 @@ def gravar(nome, img):
 
 def main():
     os.makedirs(SAIDA, exist_ok=True)
-    for chave, img in (("cone", cone()), ("pato", pato()), ("tela-azul", tela_azul())):
+    for chave, img in (("cone", cone()), ("pato", pato()), ("tela-azul", tela_azul()),
+                       ("cafe", cafe()), ("abacaxi", abacaxi()), ("antena", antena())):
         gravar(chave, img)
         gravar(chave + "-icone", no_icone(img))
-    for chave, quadros in (("capivara", capivara()), ("impressora", impressora()), ("fantasma", fantasma())):
+    for chave, quadros in (("capivara", capivara()), ("impressora", impressora()), ("fantasma", fantasma()),
+                           ("pombo", pombo()), ("bug", bug()), ("dinossauro", dinossauro())):
         gravar(chave, lado_a_lado(quadros))
         gravar(chave + "-icone", no_icone(quadros[0]))
-    for chave, img, giros in (("coxinha", coxinha(), BALANCO), ("email", email(), BALANCO), ("chinelo", chinelo(), GIRO)):
+    for chave, img, giros in (("coxinha", coxinha(), BALANCO), ("email", email(), BALANCO), ("chinelo", chinelo(), GIRO),
+                              ("caneta", caneta(), BALANCO), ("aviao", aviao(), BALANCO), ("boleto", boleto(), BALANCO)):
         gravar(chave, folha_do_tiro(girando(img, giros)))
-        gravar(chave + "-icone", img)
+        gravar(chave + "-icone", {"chinelo": icone_do_chinelo, "caneta": icone_da_caneta}.get(chave, lambda: img)())
     for chave, quadros, icone in (("papel", papel(), icone_do_papel()), ("sono", sono(), icone_do_sono()),
-                                  ("rgb", rgb(), icone_do_rgb())):
+                                  ("rgb", rgb(), icone_do_rgb()),
+                                  ("formigas", formigas(), icone_das_formigas()),
+                                  ("lembretes", lembretes(), icone_dos_lembretes()),
+                                  ("fogo", fogo(), no_icone(ampliado(contorno(por(vazia(11, 11), fogo()[0], 1, 1)))))):
         gravar(chave, lado_a_lado(quadros))
         gravar(chave + "-icone", icone)
     for chave, simbolo, x in (("desculpas", SIMBOLO_DA_DESCULPA, 7), ("cai-na-prova", SIMBOLO_DA_PERGUNTA, 9),
-                              ("coach", SIMBOLO_DO_COACH, 7)):
+                              ("coach", SIMBOLO_DO_COACH, 7), ("reuniao", SIMBOLO_DA_REUNIAO, 7),
+                              ("veterano", SIMBOLO_DO_VETERANO, 7), ("vilao", SIMBOLO_DO_VILAO, 7)):
         gravar(chave + "-icone", balao(simbolo, x))
 
 

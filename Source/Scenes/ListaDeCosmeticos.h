@@ -54,6 +54,8 @@ private:
 
     void CriarOProvador();
     void CriarAGrade();
+    /// So os cosmeticos da prateleira do cursor.
+    void MostrarAPrateleira();
     /// O aluno do provador com o que ele usa, e o do cursor por cima.
     void Provar();
     /// Os textos e as cores, como estao agora.
@@ -71,6 +73,7 @@ private:
     std::vector<Celula> mCelulas;
     QuadroDosCosmeticos::Cursor mCursor;
     DrawTextComponent* mSaldo = nullptr;
+    DrawTextComponent* mPrateleira = nullptr;
     DrawTextComponent* mNome = nullptr;
     DrawTextComponent* mPiada = nullptr;
     DrawTextComponent* mRecado = nullptr;

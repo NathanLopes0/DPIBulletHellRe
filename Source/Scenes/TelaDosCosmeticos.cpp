@@ -4,7 +4,6 @@
 
 #include "TelaDosCosmeticos.h"
 
-#include <string>
 
 #include <SDL_scancode.h>
 
@@ -42,12 +41,7 @@ void TelaDosCosmeticos::Load() {
     const auto altura = static_cast<float>(mGame->GetWindowHeight());
     const float meio = largura / 2.0f;
 
-    bool semFicha = false;
-    for (std::size_t quem = 0; quem < mGame->QuantosJogadores(); ++quem) semFicha = semFicha || !mGame->ProgressoEGravado(quem);
-    CriarAbasDasHoras(*this, mFonte.get(), true,
-                      std::string("Não servem para nada, e valem em todas as provas. ") +
-                          (semFicha ? "Sem matrícula, duram só até sair." : "O que você compra é seu para sempre."),
-                      kOrdemDoTexto);
+    CriarAbasDasHoras(*this, mFonte.get(), true, "", kOrdemDoTexto);
 
     if (mGame->QuantosJogadores() < 2) {
         mListas.push_back(std::make_unique<ListaDeCosmeticos>(*this, mFonte.get(), 0,

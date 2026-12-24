@@ -17,6 +17,7 @@
 #include <string>
 
 #include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Interface/QuadroDosCosmeticos.h"
 #include "../Source/Attacks/FasesDeAtaque.h"
 #include "../Source/Attacks/FasesExtras.h"
 #include "../Source/Attacks/PathShapes.h"
@@ -3793,8 +3794,10 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
     CHECK_MESSAGE(catalogo.problemas.empty(), "problemas em cosmeticos.json:" << Juntar(catalogo.problemas));
     for (const Lugar lugar : Cosmeticos::kLugares) {
         CAPTURE(Cosmeticos::Chave(lugar));
-        // A loja tem tres linhas.
-        CHECK(catalogo.Do(lugar).size() == 3);
+        // Prateleiras cheias: sem buraco na grade da loja.
+        const auto dele = catalogo.Do(lugar);
+        CHECK(dele.size() == static_cast<std::size_t>(QuadroDosCosmeticos::Prateleiras(catalogo) *
+                                                      QuadroDosCosmeticos::kLinhasPorPrateleira));
     }
     for (const auto& item : catalogo.itens) {
         CAPTURE(item.chave);
