@@ -28,7 +28,7 @@ OS PROJETEIS SAO AS PECAS DE UM CIRCUITO:
             o LED do pino 13 aceso.
     Led     o tiro da placa acesa: a luz vermelha do LED.
 """
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import json, math, os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,14 +48,12 @@ COR_OR  = (184, 134, 255)
 COR_XOR = (255, 196, 92)
 COR_NOT = (92, 220, 226)
 
-# As letras da folha, de 3x5 pixels (o M, o W e o N tem 5 de largura): sem a suavizacao de uma fonte
-# de verdade, que ampliada vira borrao.
+# As letras dos rotulos dos estagios, de 3x5 pixels (o M e o W tem 5 de largura): sem a suavizacao de
+# uma fonte de verdade, que ampliada vira borrao.
 LETRAS = {
-    "a": "010 101 111 101 101", "b": "110 101 110 101 110", "d": "110 101 101 101 110",
-    "e": "111 100 110 100 111", "f": "111 100 110 100 100", "i": "111 010 010 010 111",
-    "j": "001 001 001 101 010", "l": "100 100 100 100 111", "m": "10001 11011 10101 10001 10001",
-    "n": "10001 11001 10101 10011 10001", "o": "111 101 101 101 111", "p": "110 101 110 100 100",
-    "s": "111 100 111 001 111", "w": "10001 10001 10101 11011 10001", "x": "101 101 010 101 101",
+    "b": "110 101 110 101 110", "d": "110 101 101 101 110", "e": "111 100 110 100 111",
+    "f": "111 100 110 100 100", "i": "111 010 010 010 111", "m": "10001 11011 10101 10001 10001",
+    "w": "10001 10001 10101 11011 10001", "x": "101 101 010 101 101",
 }
 
 
@@ -219,13 +217,10 @@ ESTAGIO = (120, 146, 184, 255)   # a moldura do estagio
 SOQUETE = (40, 56, 88, 90)       # o fundo dela, translucido
 ETIQUETA = (44, 60, 92, 255)
 ROTULO  = (222, 234, 250, 255)
-CHIP    = (22, 26, 38, 255)
-CHIP_CLARO = (52, 60, 80, 255)
-PINO    = (176, 188, 204, 255)
+CHIP    = (24, 30, 48, 255)
+BORDA_CHIP = (90, 230, 120, 255)  # o verde da camiseta
+PINO    = (120, 140, 160, 255)
 BOLHA   = (150, 190, 230, 140)
-
-# A faixa do chip diz o que a instrucao faz: memoria, conta ou desvio.
-COR_DA_INSTRUCAO = {"lw": COR_AND, "sw": COR_AND, "add": VERDE[:3], "addi": VERDE[:3], "bne": COR_XOR, "j": COR_XOR}
 
 
 def estagio(nome):
@@ -244,19 +239,15 @@ def estagio(nome):
 
 
 def instrucao(texto):
-    """A INSTRUCAO: um chip preto, com as perninhas, a marca do pino 1 e a instrucao escrita."""
+    """A INSTRUCAO: um chip com a instrucao escrita, e as perninhas."""
     im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    cor = COR_DA_INSTRUCAO[texto] + (255,)
-    for x in (4, 11, 19, 26):
-        d.rectangle([x, 7, x + 1, 9], fill=PINO)
-        d.rectangle([x, 23, x + 1, 25], fill=PINO)
-    d.rectangle([2, 10, 29, 22], fill=CHIP)
-    d.line([2, 10, 29, 10], fill=CHIP_CLARO)
-    d.line([2, 10, 2, 22], fill=CHIP_CLARO)
-    d.rectangle([3, 20, 28, 21], fill=cor)
-    d.point((4, 12), fill=PINO)
-    escreve(d, 16, 13, texto, mistura(cor, (255, 255, 255), 0.45) + (255,))
+    for x in (9, 15, 21):
+        d.line([x, 8, x, 10], fill=PINO, width=1)
+        d.line([x, 22, x, 24], fill=PINO, width=1)
+    d.rounded_rectangle([3, 10, 28, 22], radius=3, fill=CHIP, outline=BORDA_CHIP, width=1)
+    fonte = ImageFont.load_default(size=9)
+    d.text((16, 16), texto, fill=BORDA_CHIP, font=fonte, anchor="mm")
     return im
 
 
@@ -264,9 +255,11 @@ def bolha():
     """A BOLHA: o estagio vazio - uma bolha translucida escrita nop."""
     im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.ellipse([5, 6, 26, 27], fill=(90, 130, 190, 36), outline=BOLHA, width=1)
-    d.line([9, 12, 12, 9], fill=(220, 236, 255, 170))
-    escreve(d, 16, 15, "nop", BOLHA[:3] + (200,))
+    d.ellipse([6, 7, 25, 26], outline=BOLHA, width=1)
+    d.point((11, 12), fill=BOLHA)
+    d.point((12, 11), fill=BOLHA)
+    fonte = ImageFont.load_default(size=8)
+    d.text((16, 17), "nop", fill=BOLHA, font=fonte, anchor="mm")
     return im
 
 
