@@ -112,7 +112,6 @@ private:
     /// Um texto centrado em 'onde', que encolhe para caber na largura.
     Actor* Texto(const std::string& conteudo, const Vector2& onde, int tamanho,
                  int largura, const Vector3& cor, int linhas = 1);
-    static void Escrever(Actor* ator, const std::string& texto, const Vector3& cor);
 
     void CriarCabecalho();
     void CriarCartao(int indice);

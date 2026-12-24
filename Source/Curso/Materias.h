@@ -49,6 +49,9 @@ namespace Materias {
         std::vector<std::string> materias;   ///< AprovadoEm: os codigos exigidos
         int quantas = 0;                     ///< AprovadasNaColuna
         int coluna = 0;                      ///< AprovadasNaColuna
+        /// AprovadasNaColuna, em vez do numero: a coluna em que esta materia esta ("colunaDe"). O leitor
+        /// a troca por 'coluna' quando a grade esta montada, e a regra acompanha a grade se ela mudar.
+        std::string colunaDe;
 
         /// O que mais a regra pede ("requisitos"), todos juntos: "pelo menos 1 mencao de ouro".
         std::vector<Requisito> requisitos;
@@ -86,8 +89,9 @@ namespace Materias {
         /// Quem da a materia. Independente de 'chefe': o TCC e do Hugo e nao tem batalha.
         std::string professor;
 
-        /// A posicao na grade da selecao de fase, a partir de 0. A coluna tambem e o que as regras
-        /// de desbloqueio usam, entao ela e declarada uma vez.
+        /// A coluna na grade da selecao de fases, a partir de 0. Sai dos pre-requisitos: uma depois da
+        /// mais adiantada das que ela pede; as optativas, na ala depois das obrigatorias (MapaDaGrade.h).
+        /// Quem escreve "coluna" no arquivo a fixa a mao: o periodo de uma materia que nao pede nada.
         int coluna = 0;
 
         /// Qual chefe esta materia usa. Vazio = batalha ainda nao feita, que e o caso de seis das
@@ -183,8 +187,9 @@ namespace Materias {
         /// So a frase da regra (as aprovacoes), sem os requisitos.
         [[nodiscard]] std::string FraseDaRegra(int indice) const;
 
-        /// Se toda materia desta coluna depende apenas da coluna de tras.
-        [[nodiscard]] bool ColunaDependeDaAnterior(int coluna) const;
+        /// Se a regra de 'quem' passa por 'qual': pede a aprovacao nela, ou conta a coluna dela. E o que
+        /// as linhas da selecao de fases mostram.
+        [[nodiscard]] bool Pede(int quem, int qual) const;
     };
 
     /// Interpreta o texto de materias.json. Nunca lanca.

@@ -382,6 +382,22 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Fontes.h
         Source/Motor/EscalaDaTela.h
         Source/Scenes/StageSelect.cpp
+        Source/Scenes/Selecao/CameraDaGrade.cpp
+        Source/Scenes/Selecao/CameraDaGrade.h
+        Source/Scenes/Selecao/CartaoDaMateria.cpp
+        Source/Scenes/Selecao/CartaoDaMateria.h
+        Source/Scenes/Selecao/CartaoDaProvaDaSemana.cpp
+        Source/Scenes/Selecao/CartaoDaProvaDaSemana.h
+        Source/Scenes/Selecao/LigacoesDaGrade.cpp
+        Source/Scenes/Selecao/LigacoesDaGrade.h
+        Source/Scenes/Selecao/MateriaAberta.cpp
+        Source/Scenes/Selecao/MateriaAberta.h
+        Source/Scenes/Selecao/PainelDaOptativa.cpp
+        Source/Scenes/Selecao/PainelDaOptativa.h
+        Source/Scenes/Selecao/PerguntaDeSaida.cpp
+        Source/Scenes/Selecao/PerguntaDeSaida.h
+        Source/Scenes/Selecao/RevelacaoDaSecreta.cpp
+        Source/Scenes/Selecao/RevelacaoDaSecreta.h
         Source/Scenes/EscolhaDoOrientador.cpp
         Source/Scenes/SelosDeMencao.cpp
         Source/Scenes/SelosDeMencao.h

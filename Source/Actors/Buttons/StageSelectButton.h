@@ -14,6 +14,9 @@ class Font;
 class StageSelectButton : public Button {
 
 public:
+    /// Do centro do losango ate a ponta. Ele tem 128 de largura.
+    static constexpr float kMetade = 64.0f;
+
     explicit StageSelectButton(Scene* scene, const std::string& buttonText,
                                int subject, const std::string& fontPath, bool isLocked);
     ~StageSelectButton() override = default;

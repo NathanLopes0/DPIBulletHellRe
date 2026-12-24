@@ -321,9 +321,10 @@ num lampejo, só a ligação entre as duas.
 | optativa | INF 491 — Tópicos Especiais, Bioinformática *(Sabrina)* | INF 213, 3 menções de ouro, 3 no Difícil, 2 "prestando atenção" e 2 "sentar na frente" |
 | secreta | INF 216 — Projeto e Implementação de Jogos Digitais *(Lucas Ferreira)* | **não aparece** até o aluno ter 10 matérias aprovadas no Difícil e 6 com a nota cheia |
 
-Quem decide tudo isso é `Assets/materias.json`: a ordem, as colunas, as regras de
-desbloqueio, o professor e qual chefe atende cada matéria. Não há lista de
-matérias no C++.
+Quem decide tudo isso é `Assets/materias.json`: a ordem, as regras de
+desbloqueio, o professor e qual chefe atende cada matéria. A coluna de cada uma sai
+dos pré-requisitos dela, e a grade se ajeita sozinha quando entra uma matéria nova.
+Não há lista de matérias no C++.
 
 **As optativas** ficam numa ala à direita da grade: com o cursor passando do TCC, a
 seleção desliza até ela. São **mais difíceis** que as obrigatórias e pedem **menções**
@@ -862,6 +863,7 @@ Source/          o jogo
   Actors/          o aluno, os professores, o orientador, os projéteis
   Attacks/         as estratégias de ataque e os comportamentos de projétil
   Scenes/          as telas: menu, matrícula, personagem, seleção, batalha...
+    Selecao/       as partes da seleção de fases (StageSelect): câmera, cartões, revelação...
   Components/      desenho, colisão, física, máquina de estados
   Movements/       o movimento dos professores
 Assets/          sprites, fontes, sons e os JSON que descrevem o jogo

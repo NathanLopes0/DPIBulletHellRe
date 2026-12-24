@@ -29,18 +29,17 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
   "materias": [
     { "codigo": "INF110", "nome": "INF 110",
       "nomeCompleto": "Programação 1", "professor": "André",
-      "coluna": 0, "chefe": "andre",
+      "chefe": "andre",
       "desbloqueio": { "tipo": "sempre" } },
 
     { "codigo": "INF340", "nome": "INF 340",
       "nomeCompleto": "Linguagens de Programação", "professor": "Luizinho",
-      "coluna": 2,
       "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"] } },
 
     { "codigo": "TCC", "nome": "TCC",
       "nomeCompleto": "Trabalho de Conclusão de Curso", "professor": "Hugo",
-      "coluna": 4, "orientacao": true,
-      "desbloqueio": { "tipo": "aprovadasNaColuna", "coluna": 3, "quantas": 2 } }
+      "orientacao": true,
+      "desbloqueio": { "tipo": "aprovadasNaColuna", "colunaDe": "INF420", "quantas": 2 } }
   ]
 }
 ```
@@ -51,10 +50,10 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 | `nome` | o que aparece no botão |
 | `nomeCompleto` | o nome da disciplina. Pode faltar — é só não mostrar. |
 | `professor` | quem dá a matéria. **Não** escolhe chefe nenhum; ver abaixo. |
-| `coluna` | em que coluna da grade o botão fica (0 é a da esquerda) |
+| `coluna` | **opcional, e quase nunca se escreve**: a coluna da grade sai do `desbloqueio` (veja "A grade se monta sozinha", abaixo). Escrita, ela fixa a coluna à mão (0 é a da esquerda): serve para o período de uma matéria que não pede nenhuma outra. |
 | `chefe` | o nome do chefe, como registrado em `Source/Actors/Teachers/BossFactory/Chefes.cpp` (é também a pasta dele em `Assets/Attacks/`). Pode faltar: a matéria aparece e espera uma batalha. |
 | `orientacao` | `true` se a batalha pede um **orientador** antes de começar — o TCC. Entrar nela pela seleção de fases abre antes a tela de escolha: os três professores das maiores notas aprovadas (em dupla, a maior nota dos dois em cada matéria), e em dupla os dois votam. O escolhido entra na batalha voando ao lado do aluno, invulnerável, e os tiros dele pagam a nota como os do aluno. Cada um ataca com a matéria dele (`Golpe.h`), todos com o mesmo peso: o `for` do André, a pilha do Salles (LIFO), o barramento do Ricardo, a transação do Thiago (tudo sai no COMMIT), o ponteiro do Luizinho, a gramática `S → S S` do Vladimir, a descida do gradiente do Júlio, o Observer da Maria Lúcia (atira a cada quatro tiros do aluno), o `fetch` do Lucas e a janela do TCP do Vitor — e o tiro dele tem a cara da matéria. E cada um traz um **poder** (`Poder.h`), que carrega a cada acerto no chefe e sai no botão 3: o laço sem fim do André, a capivara do Salles, o `HLT` do Ricardo (que congela o chefe e os tiros dele), o `ROLLBACK` do Thiago, o `free()` do Luizinho, o autômato do Vladimir, os agentes do Júlio (os tiros caçam o alvo), a bala de prata da Maria Lúcia (que quebra o escudo do Hugo), o `Promise.all()` do Lucas (doze promessas que vão até o Hugo e voltam, desfazendo os tiros dele pelo caminho) e o `socket()` do Vitor (as paredes dos lados viram rede). Opcional, falso por padrão; um valor que não é booleano vira aviso. |
-| `optativa` | `true` para uma **disciplina optativa**. Ela não entra na grade das obrigatórias: fica na **ala das optativas**, à direita do TCC na seleção de fases, e a câmera desliza até ela quando o cursor passa do TCC (`MapaDaGrade.h`). As optativas usam as colunas **depois** das obrigatórias (com o TCC na 4, a primeira optativa é a 5); cada página da ala tem quatro colunas, nos lugares das colunas 1 a 4 da primeira — o da coluna 0 fica livre para o cartão da matéria —, e a grade delas fica acima dos cartões. Uma optativa numa coluna das obrigatórias vira aviso. Ela conta no "Aprovadas: N de M", como as obrigatórias. Opcional, falso por padrão. |
+| `optativa` | `true` para uma **disciplina optativa**. Ela não entra na grade das obrigatórias: fica na **ala das optativas**, à direita do TCC na seleção de fases, e a câmera desliza até ela quando o cursor passa do TCC (`MapaDaGrade.h`). As optativas entram na ala na ordem da lista (a que pede outra optativa, depois dela; a secreta, por último): quatro por linha e até três linhas por página, com o lugar da esquerda livre para o cartão da matéria e a grade acima dos cartões. Uma optativa com `coluna` escrita no meio das obrigatórias vira aviso. Ela conta no "Aprovadas: N de M", como as obrigatórias. Opcional, falso por padrão. |
 | `tutorial` | `true` só na **fase tutorial** (INF 191, `chefe: "generico"`): a primeira entrada de uma matrícula a joga uma vez (`Game::IrParaASelecao`), e ela fica **fora do curso** — `Lista::Escondida` a esconde da seleção e do boletim, `DaColuna` não lhe dá lugar na grade, `DoCurso`/`QuantasDoCurso` a tiram das aprovadas, da média, das menções e da prova da semana, e a batalha dela acaba sem resultado e sem ir para a ficha (`Battle::EhTutorial`). O chefe é o `Generico.cpp`, e o ritmo das etapas, `Tutorial.h` (o mesmo de `Assets/Attacks/generico/fases.json`). Opcional, falso por padrão |
 | `secreta` | `true` para uma **matéria secreta**: enquanto a regra dela não estiver cumprida, ela não aparece — nem o losango na seleção de fases, nem a linha no boletim (`Lista::Escondida`). Cumprida, surge aberta, com a revelação na seleção de fases (`Curso/Revelacao.h`, uma vez só: `revelada@<código>` na ficha). Os números do curso a contam desde o começo (o "Aprovadas: N de M", as menções possíveis e a média do ranking geral, `Lista::DoGeral`): quem conta a grade acha uma a menos, de propósito. Para testá-la, o **F10** da seleção de fases a abre sem a regra, para quem está jogando (`liberada@INF216` na ficha), e o **F9** a fecha de novo. Hoje é a INF 216, do Lucas Ferreira. |
 | `atalho` | opcional, só na secreta: o código de uma matéria. Quem digita o **código secreto** no menu inicial (cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A — `Entrada/CodigoSecreto.h`) leva `atalho@<código da secreta>` para a ficha ao entrar na partida, e a secreta abre, sem a regra, assim que essa matéria for aprovada. Fora da secreta, ou com um código que não existe, é relatado e ignorado. O F9 da seleção de fases o apaga junto. A INF 216 tem `"atalho": "INF213"`. |
@@ -65,7 +64,25 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 
 - `"sempre"` — sempre aberta
 - `"aprovadoEm"` com `"materias": [...]` — abre quando todas elas estiverem aprovadas
-- `"aprovadasNaColuna"` com `"coluna"` e `"quantas"` — abre com N aprovações naquela coluna
+- `"aprovadasNaColuna"` com `"colunaDe"` e `"quantas"` — abre com N aprovações na coluna em que
+  está a matéria `"colunaDe"` (um código). Assim a regra continua certa quando a grade muda. O número
+  da coluna, em `"coluna"`, também é aceito, mas não acompanha a grade
+
+**A grade se monta sozinha.** Uma matéria nova entra no **fim da lista**, com o
+`desbloqueio` dela, e a seleção de fases lhe dá um lugar:
+
+- **A coluna** é uma depois da mais adiantada das matérias que ela pede (`PorNasColunas`, em
+  `Materias.cpp`). Quem não pede nada fica na primeira. Se ela entrar no meio de uma cadeia, as
+  seguintes andam uma coluna para a direita.
+- **A posição** sai de quantas matérias há em cada coluna (`Curso/MapaDaGrade.h`): elas se espaçam em
+  volta do meio, sem passar por cima dos cartões. As que não cabem uma embaixo da outra vão em
+  zigue-zague, e as colunas que não cabem na tela continuam numa página à direita.
+- **As linhas** ligam só quem pede a quem é pedido, entre colunas vizinhas.
+- **O limite:** seis matérias numa coluna cabem em qualquer lugar da grade; longe dos cartões, até nove.
+  Passando disso os losangos se encostam, e o log e um teste avisam.
+- Pré-requisito que não existe no jogo (uma MAT, uma EST) não se escreve: um código desconhecido deixa a
+  matéria trancada para sempre, com aviso. Pré-requisitos em círculo também viram aviso.
+- O mesmo `professor` pode estar em mais de uma matéria; cada uma aponta para o seu `chefe`.
 
 **Os requisitos, além da regra.** O desbloqueio aceita também `"requisitos"`, uma
 lista do que o aluno já conquistou no curso — todos valem junto com a regra. Só

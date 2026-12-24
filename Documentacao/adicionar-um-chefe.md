@@ -257,9 +257,16 @@ volta sozinha para a seleção.
 ## 7. Ligar à matéria, em `Assets/materias.json`
 
 ```json
-{ "codigo": "INF220", "nome": "INF 220", "coluna": 2, "chefe": "thiago",
+{ "codigo": "INF220", "nome": "INF 220",
+  "nomeCompleto": "Banco de Dados", "professor": "Thiago", "chefe": "thiago",
   "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"] } }
 ```
+
+Ponha a matéria no **fim da lista** (o índice de cada uma é o número da batalha na
+simulação e na linha de base) e escreva só os pré-requisitos. **Não há posição para
+escolher:** a seleção de fases a põe na coluna depois da mais adiantada das que ela
+pede, e o resto da grade se ajeita. As regras e os limites estão em
+`arquivos-de-dados.md`, "A grade se monta sozinha".
 
 Uma matéria sem `chefe` é válida: aparece na grade e espera um.
 
@@ -273,6 +280,9 @@ professor pela metade:
 CHECK(comChefe == 5);   // quantas matérias têm professor
 const std::set<std::string> kFabricasRegistradas = {"salles", "ricardo", "andre", "julio", "thiago"};
 ```
+
+Outro guarda ("a grade sai dos pre-requisitos") conta as matérias de cada coluna:
+com a matéria nova, um dos números sobe. Confira a tela e atualize-o.
 
 Se você esqueceu o passo 6, o segundo guarda falha dizendo o nome que ficou sem
 fábrica. É esse o trabalho dele.

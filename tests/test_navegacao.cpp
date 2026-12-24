@@ -179,3 +179,17 @@ TEST_CASE("Navegacao: a grade antiga tambem funciona, se um dia voltar") {
     CHECK(Navegacao::Baixo(antiga, 4) == 1);      // volta na coluna
     CHECK(Navegacao::Direita(antiga, 8) == 9);
 }
+
+TEST_CASE("Navegacao: com as alturas, a seta do lado vai para o mais perto na tela") {
+
+    // A coluna de quatro e a de dois sao centradas: as linhas nao se alinham.
+    const Navegacao::Grade grade = { {0,1,2,3}, {4,5}, {6} };
+    const std::vector<float> alturas = { 211, 329, 447, 565, 329, 447, 388 };
+    CHECK(Navegacao::Direita(grade, 0, alturas) == 4);
+    CHECK(Navegacao::Direita(grade, 1, alturas) == 4);
+    CHECK(Navegacao::Direita(grade, 2, alturas) == 5);
+    CHECK(Navegacao::Direita(grade, 3, alturas) == 5);
+    CHECK(Navegacao::Esquerda(grade, 5, alturas) == 2);
+    CHECK(Navegacao::Esquerda(grade, 6, alturas) == 4);   // no empate, o de cima
+    CHECK(Navegacao::Direita(grade, 6, alturas) == 1);    // e a volta continua valendo
+}

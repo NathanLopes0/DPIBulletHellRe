@@ -5,6 +5,7 @@
 #include "Navegacao.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace Navegacao {
 
@@ -33,7 +34,17 @@ namespace {
         return std::min(linhaAtual, tamanhoDestino - 1);
     }
 
-    size_t AoLado(const Grade& grade, const size_t atual, const int passo) {
+    /// O botao da coluna de destino mais perto na altura; no empate, o de cima.
+    size_t MaisPerto(const std::vector<size_t>& destino, const size_t atual, const std::vector<float>& alturas) {
+        size_t melhor = destino.front();
+        for (const size_t i : destino) {
+            if (std::fabs(alturas[i] - alturas[atual]) < std::fabs(alturas[melhor] - alturas[atual])) melhor = i;
+        }
+        return melhor;
+    }
+
+    /// 'alturas' vazia: vale a linha, e nao a altura.
+    size_t AoLado(const Grade& grade, const size_t atual, const int passo, const std::vector<float>& alturas = {}) {
 
         size_t coluna = 0, linha = 0;
         if (!Onde(grade, atual, coluna, linha)) return atual;
@@ -52,6 +63,7 @@ namespace {
         const int ondeVou = ((ondeEstou + passo) % quantas + quantas) % quantas;
 
         const std::vector<size_t>& destino = grade[comBotao[static_cast<size_t>(ondeVou)]];
+        if (!alturas.empty()) return MaisPerto(destino, atual, alturas);
         return destino[LinhaDestino(linha, grade[coluna].size(), destino.size())];
     }
 }
@@ -90,5 +102,12 @@ size_t Baixo(const Grade& grade, const size_t atual) {
 
 size_t Esquerda(const Grade& grade, const size_t atual) { return AoLado(grade, atual, -1); }
 size_t Direita (const Grade& grade, const size_t atual) { return AoLado(grade, atual, +1); }
+
+size_t Esquerda(const Grade& grade, const size_t atual, const std::vector<float>& alturas) {
+    return AoLado(grade, atual, -1, alturas);
+}
+size_t Direita(const Grade& grade, const size_t atual, const std::vector<float>& alturas) {
+    return AoLado(grade, atual, +1, alturas);
+}
 
 }

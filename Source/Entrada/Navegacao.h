@@ -27,6 +27,11 @@ namespace Navegacao {
     /// O vizinho da direita, dando a volta para a primeira coluna.
     size_t Direita(const Grade& grade, size_t atual);
 
+    /// Os mesmos vizinhos dos lados quando as linhas de duas colunas nao se alinham: alturas[indice] e o y de
+    /// cada botao, e a selecao vai para o mais perto na altura - no empate, o de cima.
+    size_t Esquerda(const Grade& grade, size_t atual, const std::vector<float>& alturas);
+    size_t Direita(const Grade& grade, size_t atual, const std::vector<float>& alturas);
+
     /// Em que coluna e linha esta um indice. Devolve false se nao estiver na grade - o que nao
     /// deveria acontecer, e por isso e dito em vez de adivinhado.
     bool Onde(const Grade& grade, size_t atual, size_t& coluna, size_t& linha);
