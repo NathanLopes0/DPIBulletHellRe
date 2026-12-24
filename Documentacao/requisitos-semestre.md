@@ -498,8 +498,9 @@ testados):
   comparável de um passo para o outro.
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
   oito etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
-  piloto, uma luta por combo e uma com dois (S12, desde o passo 9) e quatro em dupla
-  (S11, desde o passo 15) — 40 lutas —, comparadas quadro a quadro com as gravadas em
+  piloto, uma luta por combo e uma com dois (S12, desde o passo 9), quatro em dupla
+  (S11, desde o passo 15) e duas com conexões (S13) — 42 lutas —, comparadas
+  quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
@@ -631,9 +632,9 @@ classe** dá o **combo** dela (D15).
   dela entre as cinco primeiras provas (`Combos::Possiveis`) — em 173 dos 1000
   (tiro, campo e movimento) e 316 (defesa).
 - **Medir** (S10): a linha de base do semestre tem uma luta por combo — a `c6_e4`
-  (compilação), a `c22_e4` (*off-by-one*), a `c5_e4` (redundância) e a `c306_e4`
+  (compilação), a `c8_e4` (*off-by-one*), a `c5_e4` (redundância) e a `c585_e4`
   (interrupção), do piloto que monta *build*, e a `c7_e4`, o *overflow*, com o caderno
-  montado à mão — e a `c59_e8`, em que ele chega à última prova com dois (compilação e
+  montado à mão — e a `c40_e8`, em que ele chega à última prova com dois (compilação e
   *off-by-one*). As sementes mudam quando o sorteio muda.
 
 ### S13. As conexões — *primeira entrega do Buildcraft; 54 desde 24/12/2026*
@@ -774,6 +775,20 @@ jogava quase não encontrava conexão nenhuma.
   conexões em `test_aprendizados.cpp`, vistos falhando antes), a fumaça
   tradicional `b0_N_1`, idêntica, e fotos da luta e da escolha. As outras dez
   foram medidas uma a uma na prova 6 (seção 7.8) e fotografadas na luta.
+- **A linha de base do semestre foi regravada** em 24/12/2026, com a autorização do
+  Nathan, e foi de 40 para 42 lutas. Das 40, 20 saíram idênticas, quadro a quadro: as 16
+  sem caderno e as quatro em que o piloto tem as mesmas cartas. Nas outras 20 o sorteio
+  deu outras cartas, porque agora toda carta tem par. Três delas estão ali por um combo
+  que o caderno já não fechava, e trocaram de semente: a `c8_e4` (*off-by-one*, no lugar
+  da `c22_e4`), a `c585_e4` (interrupção, no lugar da `c306_e4`) e a `c40_e8` (dois
+  combos, no lugar da `c59_e8`). Entraram a `c3_e4` e a `c3_e6`, com o caderno montado à
+  mão: entre as duas agem onze das que são só dados, com todo gatilho e todo efeito da
+  `Regra`. Das nove em que o piloto não zerava, uma subiu e oito desceram. Três das cinco
+  quedas de até 5 pontos são a mesma troca, as n-rainhas no lugar do guloso na semente 7
+  (na 1 foi o contrário, e a nota subiu). A que mais desceu, a dupla da sexta prova da
+  semente 1, foi de aprovada, com 86, a reprovada, com 40, com outros cadernos nos dois
+  alunos: na regravação anterior ela tinha ido de 34 a 86. São poucas lutas para dizer se
+  o semestre ficou mais difícil, e isso não foi medido.
 - **De fora, de propósito**: *fork* + não-determinismo e lista + coletor, que só
   multiplicariam uma o número da outra. As afinidades também não entraram.
 

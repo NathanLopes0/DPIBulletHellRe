@@ -1,17 +1,35 @@
-ETAPA 5 materia=INF420 nivel=dificil agravante=2 fasesExtras=1 aperto=1 aprendizados=arvore,nrainhas,404,return
+ETAPA 5 materia=INF420 nivel=dificil agravante=2 fasesExtras=1 aperto=1 aprendizados=arvore,guloso,localstorage,ponteiro,compilacao
 q00060 nota=41.9040 sofridos=0
-q00120 nota=45.8707 sofridos=0
-q00180 nota=36.1960 sofridos=2
-q00240 nota=32.3107 sofridos=3
-q00300 nota=29.6947 sofridos=4
-q00360 nota=33.5027 sofridos=4
-q00420 nota=23.0347 sofridos=6
-q00480 nota=19.4667 sofridos=7
-q00540 nota=23.2747 sofridos=7
-q00600 nota=20.5001 sofridos=8
-q00660 nota=24.3081 sofridos=8
-q00720 nota=13.3641 sofridos=10
-q00780 nota=10.2721 sofridos=11
-q00840 nota=6.8627 sofridos=12
-q00900 nota=4.2467 sofridos=13
-FIM nota=0.0000 acertos_sofridos=14 acertos_dados=110 aprovado=0
+q00120 nota=51.5827 sofridos=0
+q00180 nota=52.5347 sofridos=0
+q00240 nota=46.7454 sofridos=1
+q00300 nota=44.1294 sofridos=2
+q00360 nota=41.6721 sofridos=3
+q00420 nota=39.0561 sofridos=4
+q00480 nota=34.6948 sofridos=5
+q00540 nota=38.5028 sofridos=5
+q00600 nota=35.5695 sofridos=6
+q00660 nota=39.3775 sofridos=6
+q00720 nota=28.5922 sofridos=8
+q00780 nota=25.6588 sofridos=9
+q00840 nota=22.5668 sofridos=10
+q00900 nota=19.4748 sofridos=11
+q00960 nota=15.5895 sofridos=12
+q01020 nota=13.6082 sofridos=13
+q01080 nota=17.4162 sofridos=13
+q01140 nota=14.3242 sofridos=14
+q01200 nota=17.1802 sofridos=14
+q01260 nota=14.2468 sofridos=15
+q01320 nota=18.0725 sofridos=15
+q01380 nota=21.0095 sofridos=15
+q01440 nota=24.9973 sofridos=15
+q01500 nota=28.0522 sofridos=15
+q01560 nota=25.3687 sofridos=16
+q01620 nota=30.3089 sofridos=16
+q01680 nota=26.4757 sofridos=17
+q01740 nota=28.6970 sofridos=17
+q01800 nota=23.8597 sofridos=18
+q01860 nota=13.5503 sofridos=20
+q01920 nota=15.6130 sofridos=20
+q01980 nota=4.1930 sofridos=22
+FIM nota=0.0000 acertos_sofridos=23 acertos_dados=224 aprovado=0

@@ -26,6 +26,9 @@
 # ele fechou dois. O overflow ele nao fecha - a carta da classe Ponto Extra vem por ultimo na mao, e ele
 # comeca pela primeira -, e o caderno dele e montado a mao, com um poder da classe de cada materia facil.
 #
+# E duas com conexoes (S13), tambem c<semente>_e<etapa>, com o caderno montado a mao: o piloto quase
+# nunca junta uma.
+#
 # E quatro em dupla (S11), d<semente>_e<etapa> (SO='^d' so elas): dois alunos, cada um com o caderno que
 # o piloto teria juntado com o sorteio dele.
 #
@@ -43,7 +46,10 @@ ETAPAS="1 2 3 4 5 6 7 8"   # as oito provas de Assets/semestre.json
 # Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, off-by-one, redundancia,
 # interrupcao e overflow), e uma prova com dois (compilacao e off-by-one). As cartas saem do sorteio (Cartas.h): se ele
 # mudar, confira na tabela que cada um ainda fecha o dele, e troque a semente do que nao fechar.
-COMBOS="6:4:montador 22:4:montador 5:4:montador 306:4:montador 7:4:trigger,mochila,dma,overflow 59:8:montador"
+COMBOS="6:4:montador 8:4:montador 5:4:montador 585:4:montador 7:4:trigger,mochila,dma,overflow 40:8:montador"
+# As conexoes que sao so dados (Conexoes::Regra): entre as duas lutas agem onze, com todo gatilho e todo
+# efeito. A linha MEDIDA do --relatorio diz quantas vezes cada uma agiu.
+CONEXOES="3:4:corrida,observer,promise,css,bootstrap,guloso,roundrobin,malloc,realloc 3:6:fork,kill9,overclock,bombeamento,trycatch,return,deadlock,neuronio,regressao"
 # As lutas em dupla: "semente:etapa", uma prova facil, uma facil com fase extra, uma dificil e uma optativa.
 DUPLAS="1:2 7:3 1:6 7:8"
 modo="${1:-}"
@@ -83,6 +89,11 @@ tabela() {  # pasta
         IFS=: read -r S K A <<< "$C"
         linha_da_luta "$S" "$K" "$d/c${S}_e${K}.txt"
     done
+    echo "as conexoes (S13), com o caderno montado a mao:"
+    for C in $CONEXOES; do
+        IFS=: read -r S K A <<< "$C"
+        linha_da_luta "$S" "$K" "$d/c${S}_e${K}.txt"
+    done
     echo "as duplas (S11), com o caderno de cada um:"
     for C in $DUPLAS; do
         IFS=: read -r S K <<< "$C"
@@ -101,7 +112,7 @@ lista() {
         if [ "$K" != 1 ]; then echo "s${S}_e${K}_com --semestre --semente $S --etapa $K --aprendizados piloto"; fi
     done; done
     local C A
-    for C in $COMBOS; do
+    for C in $COMBOS $CONEXOES; do
         IFS=: read -r S K A <<< "$C"
         echo "c${S}_e${K} --semestre --semente $S --etapa $K --aprendizados $A"
     done
