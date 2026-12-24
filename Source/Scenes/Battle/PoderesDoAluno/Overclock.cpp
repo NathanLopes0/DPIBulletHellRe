@@ -27,6 +27,8 @@ namespace {
     /// O mostrador aparece daqui para cima (GHz): o aluno ve a camera lenta chegando, e o resto do tempo a onda
     /// basta.
     constexpr float kMostradorDesde = 5.0f;
+    /// O andar da onda e do mostrador, quando vao para cima da cabeca (px).
+    constexpr float kAltura = 32.0f;
     /// O acento do que esquenta: o clock perto do maximo.
     constexpr SDL_Color kQuente{255, 176, 84, 255};
     /// Cair de menos que isto (GHz) nao se anuncia.
@@ -38,7 +40,8 @@ namespace {
 
     class Overclock final : public Poder {
     public:
-        explicit Overclock(Campo& campo) : mCarimbo(campo), mMostrador(campo.Texto(15, 80)) {
+        explicit Overclock(Campo& campo)
+            : mCarimbo(campo), mMostrador(campo.Texto(15, 80)), mAndar(campo.andares.Reservar(kAltura, true)) {
             // O aluno para no campo com o centro a uma altura do desenho do fundo, e o desenho dele vai
             // ate meia altura abaixo disso (Player::PrenderNoCampo, MolduraDoCampo).
             const SDL_FRect area = campo.batalha.GetPlayfieldBounds();
@@ -101,17 +104,18 @@ namespace {
                 if (!mOndaEmCima && precisa > mFundoVisivel) mOndaEmCima = true;
                 if (mOndaEmCima && precisa + 16.0f <= mFundoVisivel) mOndaEmCima = false;
                 const bool embaixo = !mOndaEmCima;
+                const float pe = c.y - campo.andares.Pe(mAndar);
                 const float x0 = std::max(c.x - 34.0f, area.x + 2.0f);
                 const float x1 = std::min(c.x + 34.0f, area.x + area.w - 2.0f);
                 const float u = (mClock.Ghz() - kMinimo) / (kMaximo - kMinimo);
                 const SDL_Color cor = turbo ? kBranco : campo.Cor(static_cast<Uint8>(90.0f + 150.0f * u));
-                OndaQuadrada(l, x0, x1, embaixo ? c.y + 34.0f : c.y - 40.0f, 34.0f / mClock.Ghz(), 9.0f, mFase, cor);
+                OndaQuadrada(l, x0, x1, embaixo ? c.y + 34.0f : pe - 5.0f, 34.0f / mClock.Ghz(), 9.0f, mFase, cor);
                 if (mClock.Ghz() >= kMostradorDesde) {
                     mostrador = true;
                     mMostrador->SetText(EmGhz(mClock.Ghz()));
                     mMostrador->SetColor(ParaVector3(turbo ? kBranco : mClock.Ghz() >= kMaximo - kPorRaspao ? kQuente : campo.Cor()));
                     const Vector2 onde(std::clamp(c.x, area.x + 40.0f, area.x + area.w - 40.0f),
-                                       embaixo ? c.y + 50.0f : c.y - 56.0f);
+                                       embaixo ? c.y + 50.0f : pe - 22.0f);
                     mMostrador->GetOwner()->SetPosition(onde);
                     // Em cima do titulo da janela da VM o mostrador sai; a onda fica, e ela tambem diz
                     // o clock.
@@ -135,6 +139,7 @@ namespace {
 
         Carimbo mCarimbo;
         DrawTextComponent* mMostrador = nullptr;
+        int mAndar;
         Clock mClock;
         float mFase = 0.0f;
         /// A onda e o mostrador vao para cima da cabeca quando nao cabem embaixo; voltam com folga,
