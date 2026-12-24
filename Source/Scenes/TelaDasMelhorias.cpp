@@ -8,6 +8,7 @@
 
 #include <SDL_scancode.h>
 
+#include "AbasDasHoras.h"
 #include "FundoDeCena.h"
 #include "TextoDeCena.h"
 #include "../Actors/Actor.h"
@@ -44,14 +45,13 @@ void TelaDasMelhorias::Load() {
     const float meio = largura / 2.0f;
     const bool emDupla = mGame->QuantosJogadores() > 1;
 
-    CriarTexto(*this, mFonte.get(), "HORAS COMPLEMENTARES", Vector2(meio, 48.0f), 42, 900, 52, kOrdemDoTexto);
     // Quem nao tem ficha perde as melhorias ao sair: melhor saber antes de gastar.
     bool semFicha = false;
     for (std::size_t quem = 0; quem < mGame->QuantosJogadores(); ++quem) semFicha = semFicha || !mGame->ProgressoEGravado(quem);
-    CriarTexto(*this, mFonte.get(),
-               std::string("Toda prova rende horas, menos a de nota zerada. ") +
-                   (semFicha ? "Sem matrícula, as melhorias valem só até sair." : "As melhorias ficam para sempre."),
-               Vector2(meio, 92.0f), 20, 1100, 28, kOrdemDoTexto)->SetColor(Color::LightBlue);
+    CriarAbasDasHoras(*this, mFonte.get(), false,
+                      std::string("Toda prova rende horas, menos a de nota zerada. ") +
+                          (semFicha ? "Sem matrícula, as melhorias valem só até sair." : "As melhorias ficam para sempre."),
+                      kOrdemDoTexto);
 
     if (!emDupla) {
         mListas.push_back(std::make_unique<ListaDeMelhorias>(*this, mFonte.get(), 0,
@@ -70,6 +70,7 @@ void TelaDasMelhorias::Load() {
     CriarTexto(*this, mFonte.get(),
                Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
                                {Painel::Jogador::Um, Painel::Botao::Um, "comprar"},
+                               {Painel::Jogador::Um, Painel::Botao::Tres, "cosméticos"},
                                {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
                               mGame->JeitoDoRodape()),
                Vector2(meio, altura * 0.945f), 22, static_cast<int>(largura * 0.96f), 30, kOrdemDoTexto);
@@ -91,8 +92,13 @@ void TelaDasMelhorias::OnProcessInput(const Uint8* keyState) {
         mGame->VoltarAoModoSemestre();
         return;
     }
+    if (mBordaCosmeticos.Bateu(Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Tres) ||
+                               (mListas.size() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, Painel::Botao::Tres)))) {
+        mGame->RequestSceneChange(SceneType::Cosmeticos);
+        return;
+    }
 #ifndef DPI_GABINETE
-    // F8 (desenvolvimento): as horas e as melhorias voltam ao zero, e a tela abre de novo.
+    // F8 (desenvolvimento): as horas e o que elas compraram voltam ao zero, e a tela abre de novo.
     if (mBordaDesfazer.Bateu(keyState[SDL_SCANCODE_F8] != 0)) {
         if (mGame->DesfazerAsMelhorias()) mGame->RequestSceneChange(SceneType::Melhorias);
         return;

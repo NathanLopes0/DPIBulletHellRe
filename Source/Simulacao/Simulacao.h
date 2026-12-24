@@ -47,7 +47,7 @@ namespace Simulacao {
         std::string candidatos;       ///< --candidatos "INF110,INF213": abre a tela que escolhe o orientador,
                                       ///< como se o aluno tivesse passado nessas materias (para fotografa-la),
                                       ///< no nivel de --dificil: o 100 da primeira no Dificil e a medalha do cartao
-        std::string cena;             ///< --cena selecao|boletim|atracao|entrada|personagem|comojogar|troca|comeco|dificuldade|melhorias: com --candidatos, abre essa tela no lugar
+        std::string cena;             ///< --cena selecao|boletim|atracao|entrada|personagem|comojogar|troca|comeco|dificuldade|melhorias|cosmeticos: com --candidatos, abre essa tela no lugar
         std::string atividades;       ///< --atividades "desafio-mira@INF213,aberta@INF425": com --candidatos, os desafios e o que mais a ficha do aluno ja marca
         bool dificil = false;         ///< --dificil; sem ele, Normal
         bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
@@ -59,6 +59,8 @@ namespace Simulacao {
         std::string melhorias;        ///< --melhorias "monitoria:2,atestado:1" ou "todas": com --semestre ou --candidatos,
                                       ///< o que as horas complementares do aluno ja compraram (HorasDoSemestre::LerChaves).
                                       ///< Na dupla, as de cada um separadas por ';'; sem ele, nenhuma
+        std::string cosmeticos;       ///< --cosmeticos "pato,capivara": os que o aluno tem e usa, em qualquer prova
+                                      ///< (Cosmeticos::LerChaves); "todos" da tudo, sem por nada. Na dupla, por ';'
         int horas = 0;                ///< --horas N: com --semestre ou --candidatos, as que ele tem para gastar
         int etapa = 0;                ///< --etapa K: com --semestre, direto na prova K, com as de antes aprovadas; o
                                       ///< relatorio sai no fim dela (a medida de uma etapa, requisitos-semestre.md S10)
@@ -112,6 +114,8 @@ namespace Simulacao {
         [[nodiscard]] std::string CadernoDe(std::size_t quem) const;
         /// O mesmo, das --melhorias.
         [[nodiscard]] std::string MelhoriasDe(std::size_t quem) const;
+        /// O mesmo, dos --cosmeticos.
+        [[nodiscard]] std::string CosmeticosDe(std::size_t quem) const;
 
         /// Algum parametro de simulacao veio? So para o log de quem abriu o jogo.
         [[nodiscard]] bool Ativa() const;

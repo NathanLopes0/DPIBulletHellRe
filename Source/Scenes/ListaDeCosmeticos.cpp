@@ -1,0 +1,295 @@
+//
+// A loja dos cosmeticos de um aluno: o provador e a grade.
+//
+
+#include "ListaDeCosmeticos.h"
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+
+#include <SDL_scancode.h>
+
+#include "Scene.h"
+#include "SonsDeMenu.h"
+#include "TextoDeCena.h"
+#include "../Actors/Actor.h"
+#include "../Aluno/CosmeticosArquivo.h"
+#include "../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../Components/DrawComponents/DrawCartaoComponent.h"
+#include "../Components/DrawComponents/DrawFigurinhasComponent.h"
+#include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Entrada/Painel.h"
+#include "../Interface/Destaque.h"
+#include "../Interface/QuadroDasMelhorias.h"
+#include "../Motor/AudioSystem.h"
+#include "../Motor/CaminhosArquivo.h"
+#include "../Motor/Game.h"
+#include "../Personagem/ComporPersonagem.h"
+#include "../Personagem/PersonagensArquivo.h"
+
+namespace {
+    using QuadroDosCosmeticos::Estado;
+
+    // De cima para baixo (px da tela, que e a mesma sozinho e em dupla).
+    constexpr float kSaldoEm = 132.0f;
+    constexpr float kProvadorEm = 262.0f;
+    constexpr int kAlturaDoProvador = 212;
+    constexpr float kNomesEm = 385.0f;
+    constexpr float kPrimeiraLinhaEm = 440.0f;
+    constexpr float kEntreLinhas = 72.0f;
+    constexpr int kAlturaDaCelula = 64;
+    constexpr int kFolgaDaCelula = 8;
+    constexpr float kNomeEm = 640.0f;
+    constexpr float kPiadaEm = 672.0f;
+    constexpr float kRecadoEm = 712.0f;
+
+    constexpr float kLadoDoIcone = 48.0f;
+    constexpr float kIconeNaTela = 2.0f;   ///< o icone e de 24 px
+
+    constexpr int kOrdemDaCaixa = 100;
+    constexpr int kOrdemDosTiros = 101;
+    constexpr int kOrdemDosEnfeites = 102;
+    constexpr int kOrdemDoAluno = 108;
+    constexpr int kOrdemDoIcone = 110;
+    constexpr int kOrdemDoTexto = 120;
+
+    // O passeio do provador.
+    constexpr float kVoltasPorSegundo = 0.11f;
+    constexpr float kMargemDoPasseio = 96.0f;
+    /// Do meio do provador ao meio do aluno: o chapeu e a fala ficam em cima.
+    constexpr float kAlunoAbaixoDoMeio = 62.0f;
+    constexpr float kPrimeiraFala = 0.35f;
+    constexpr float kEntreFalas = 3.0f;
+    constexpr float kEntreDuvidas = 0.55f;
+    constexpr float kRapidezDaDuvida = 260.0f;
+    constexpr int kLadoDaDuvida = 24;
+    constexpr int kQuadrosDaDuvida = 7;
+
+    constexpr float kPiscaDoNegado = 0.45f;
+    constexpr float kPiscadasPorSegundo = 9.0f;
+
+    const DrawCartaoComponent::Cores kParada{{235, 235, 235, 70}, {34, 38, 48, 190}};
+    const DrawCartaoComponent::Cores kEmUso{{120, 214, 140, 200}, {30, 58, 44, 215}};
+    const DrawCartaoComponent::Cores kComCursor{{255, 214, 90, 255}, {58, 52, 34, 225}};
+    const DrawCartaoComponent::Cores kProvador{{96, 118, 170, 160}, {20, 24, 36, 215}};
+    const Vector3 kVerde(0.55f, 0.86f, 0.6f);
+    const Vector3 kSemHoras(0.62f, 0.64f, 0.7f);
+    const Vector3 kNegado(1.0f, 0.45f, 0.42f);
+    const Vector3 kDaFrase(0.8f, 0.86f, 0.94f);
+}
+
+ListaDeCosmeticos::ListaDeCosmeticos(Scene& cena, Font* fonte, const std::size_t quem, const Lugar& lugar)
+    : mCena(cena), mGame(cena.GetGame()), mFonte(fonte), mQuem(quem), mLugar(lugar) {
+    const auto texto = [&](const float y, const int tamanho, const int altura) {
+        return CriarTexto(mCena, mFonte, " ", Vector2(mLugar.meio, y), tamanho, static_cast<int>(mLugar.largura), altura,
+                          kOrdemDoTexto);
+    };
+    mSaldo = texto(kSaldoEm, mLugar.metade ? 26 : 30, 36);
+    mSaldo->SetColor(mLugar.metade ? CorDoTextoDoAluno(mQuem) : Color::Gold);
+    CriarOProvador();
+    CriarAGrade();
+    mNome = texto(kNomeEm, 26, 32);
+    mPiada = texto(kPiadaEm, mLugar.metade ? 17 : 20, 44);
+    mPiada->SetColor(kDaFrase);
+    mRecado = texto(kRecadoEm, mLugar.metade ? 17 : 19, 26);
+    Provar();
+    Escrever();
+}
+
+const Cosmeticos::Item* ListaDeCosmeticos::NoCursor() const {
+    return QuadroDosCosmeticos::NoCursor(Cosmeticos::Carregados(), mCursor);
+}
+
+void ListaDeCosmeticos::CriarOProvador() {
+    auto caixa = std::make_unique<Actor>(&mCena);
+    caixa->SetPosition(Vector2(mLugar.meio, kProvadorEm));
+    caixa->AddComponent<DrawCartaoComponent>(static_cast<int>(mLugar.largura), kAlturaDoProvador, kProvador, kProvador,
+                                             kOrdemDaCaixa);
+    mCena.AddActor(std::move(caixa));
+
+    auto tiros = std::make_unique<Actor>(&mCena);
+    mTiros = tiros->AddComponent<DrawFigurinhasComponent>(kOrdemDosTiros);
+    mCena.AddActor(std::move(tiros));
+
+    auto aluno = std::make_unique<Actor>(&mCena);
+    aluno->SetPosition(Vector2(mLugar.meio, kProvadorEm + kAlunoAbaixoDoMeio));
+    mAluno = mCena.AddActor(std::move(aluno));
+    PorACara(mGame->ComCapelo(mQuem));
+    mEnfeites = std::make_unique<EnfeitesDoAluno>(mCena, mFonte, *mAluno, kOrdemDosEnfeites);
+}
+
+void ListaDeCosmeticos::PorACara(const bool comCapelo) {
+    auto* desenho = mAluno->GetComponent<DrawAnimatedComponent>();
+    if (desenho && comCapelo == mDeCapelo) return;
+    const Personagens::Composta c =
+        Personagens::Compor(mGame, Personagens::Carregado(), mGame->AparenciaDe(mQuem), comCapelo);
+    if (!c.ok) return;
+    mDeCapelo = comCapelo;
+    if (desenho) {
+        desenho->LoadSpriteSheet(c.chaveDaTextura, c.atlas);
+        return;
+    }
+    desenho = mAluno->AddComponent<DrawAnimatedComponent>(c.chaveDaTextura, c.atlas, kOrdemDoAluno);
+    desenho->AddAnimation("Andando", {0, 1, 2, 3});
+    desenho->SetAnimFPS(8.0f);
+    desenho->SetAnimation("Andando");
+}
+
+void ListaDeCosmeticos::CriarAGrade() {
+    const Cosmeticos::Catalogo& catalogo = Cosmeticos::Carregados();
+    const float passo = mLugar.largura / static_cast<float>(Cosmeticos::kLugares.size());
+    const float esquerda = mLugar.meio - mLugar.largura / 2.0f;
+    for (std::size_t coluna = 0; coluna < Cosmeticos::kLugares.size(); ++coluna) {
+        const float x = esquerda + passo * (static_cast<float>(coluna) + 0.5f);
+        CriarTexto(mCena, mFonte, Cosmeticos::Nome(Cosmeticos::kLugares[coluna]), Vector2(x, kNomesEm),
+                   mLugar.metade ? 17 : 20, static_cast<int>(passo), 26, kOrdemDoTexto)->SetColor(Color::LightBlue);
+        const auto itens = catalogo.Do(Cosmeticos::kLugares[coluna]);
+        for (std::size_t linha = 0; linha < itens.size(); ++linha) {
+            const float y = kPrimeiraLinhaEm + kEntreLinhas * static_cast<float>(linha);
+            Celula c;
+            c.item = itens[linha];
+            c.onde = {static_cast<int>(coluna), static_cast<int>(linha)};
+            auto caixa = std::make_unique<Actor>(&mCena);
+            caixa->SetPosition(Vector2(x, y));
+            c.caixa = caixa->AddComponent<DrawCartaoComponent>(static_cast<int>(passo) - kFolgaDaCelula, kAlturaDaCelula, kParada,
+                                                               kComCursor, kOrdemDaCaixa);
+            c.caixa->SetCantoneiras(false);
+            mCena.AddActor(std::move(caixa));
+
+            // O icone e o texto, lado a lado, no meio da celula.
+            const float larguraDoTexto = mLugar.metade ? 46.0f : 66.0f;
+            const float comeco = x - (kLadoDoIcone + larguraDoTexto) / 2.0f;
+            auto icone = std::make_unique<Actor>(&mCena);
+            icone->SetPosition(Vector2(comeco + kLadoDoIcone / 2.0f, y));
+            c.icone = icone->AddComponent<DrawSpriteComponent>(Caminhos::Asset(Cosmeticos::Icone(*c.item)), kOrdemDoIcone);
+            c.icone->SetEscalaPropria(kIconeNaTela);
+            mCena.AddActor(std::move(icone));
+            c.texto = CriarTexto(mCena, mFonte, " ", Vector2(comeco + kLadoDoIcone + larguraDoTexto / 2.0f + 2.0f, y),
+                                 mLugar.metade ? 15 : 20, static_cast<int>(larguraDoTexto), 28, kOrdemDoTexto);
+            mCelulas.push_back(c);
+        }
+    }
+}
+
+void ListaDeCosmeticos::Provar() {
+    std::vector<const Cosmeticos::Item*> veste = Cosmeticos::Usando(Cosmeticos::Carregados(), mGame->ArmarioDe(mQuem));
+    if (const Cosmeticos::Item* provando = NoCursor()) {
+        veste.erase(std::remove_if(veste.begin(), veste.end(), [&](const auto* i) { return i->lugar == provando->lugar; }),
+                    veste.end());
+        veste.push_back(provando);
+        if (provando->lugar == Cosmeticos::Lugar::Fala) mProximaFala = kPrimeiraFala;
+    }
+    const bool deChapeu = std::any_of(veste.begin(), veste.end(),
+                                      [](const auto* i) { return i->lugar == Cosmeticos::Lugar::Cabeca; });
+    PorACara(mGame->Formado(mQuem) && !deChapeu);
+    mEnfeites->Vestir(veste);
+}
+
+void ListaDeCosmeticos::Escrever() {
+    const int horas = mGame->HorasDe(mQuem).horas;
+    const std::string saldo = QuadroDasMelhorias::Saldo(horas);
+    mSaldo->SetText(mLugar.metade ? "J" + std::to_string(mQuem + 1) + ": " + saldo : saldo);
+    for (const Celula& c : mCelulas) {
+        const Estado estado = QuadroDosCosmeticos::EstadoDe(*c.item, horas, mGame->ArmarioDe(mQuem));
+        c.texto->SetText(QuadroDosCosmeticos::NaCelula(*c.item, estado));
+        c.texto->SetColor(estado == Estado::EmUso ? kVerde : estado == Estado::Guardado ? Color::White
+                          : estado == Estado::Compravel ? Color::Gold : kSemHoras);
+        c.caixa->SetCores(estado == Estado::EmUso ? kEmUso : kParada, kComCursor);
+    }
+    const Cosmeticos::Item* item = NoCursor();
+    if (!item) return;
+    const Estado estado = QuadroDosCosmeticos::EstadoDe(*item, horas, mGame->ArmarioDe(mQuem));
+    mNome->SetText(item->nome);
+    mPiada->SetText(item->piada);
+    mRecado->SetText(QuadroDosCosmeticos::Recado(*item, estado, horas));
+    mRecado->SetColor(estado == Estado::EmUso ? kVerde : estado == Estado::FaltamHoras ? kSemHoras : Color::Gold);
+}
+
+void ListaDeCosmeticos::Confirmar() {
+    const Cosmeticos::Item* item = NoCursor();
+    if (!item) return;
+    if (mGame->AlternarCosmetico(*item, mQuem)) {
+        SonsDeMenu::Confirmar(mGame);
+    } else if (mGame->ComprarCosmetico(*item, mQuem) > 0) {
+        if (auto* audio = mGame->GetAudio()) audio->PlaySound("powerup.wav", false);
+    } else {
+        mNegado = kPiscaDoNegado;
+        return;
+    }
+    Provar();
+    Escrever();
+}
+
+void ListaDeCosmeticos::ProcessarInput(const Uint8* keyState) {
+    const Painel::Jogador eu = mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
+    const bool teclado = mQuem == 0 && (keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER]);
+    int lado = 0, altura = 0;
+    if (mBordaCima.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Cima))) altura -= 1;
+    if (mBordaBaixo.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Baixo))) altura += 1;
+    if (mBordaEsquerda.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Esquerda))) lado -= 1;
+    if (mBordaDireita.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Direita))) lado += 1;
+    if (lado != 0 || altura != 0) {
+        mCursor = QuadroDosCosmeticos::Mover(Cosmeticos::Carregados(), mCursor, lado, altura);
+        mNegado = 0.0f;
+        SonsDeMenu::Mudar(mGame);
+        Provar();
+        Escrever();
+    }
+    if (mBordaConfirmar.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Um) || teclado)) Confirmar();
+}
+
+void ListaDeCosmeticos::Atualizar(const float deltaTime) {
+    mTempo += deltaTime;
+    AndarNoProvador(deltaTime);
+    if (mNegado > 0.0f) {
+        mNegado = std::max(0.0f, mNegado - deltaTime);
+        if (mNegado <= 0.0f) Escrever();
+    }
+    const float pulso = Destaque::Pulso(mTempo);
+    for (Celula& c : mCelulas) {
+        const bool noCursor = c.onde.coluna == mCursor.coluna && c.onde.linha == mCursor.linha;
+        c.foco = Destaque::Andar(c.foco, noCursor, deltaTime);
+        c.caixa->SetFoco(c.foco, pulso);
+        if (noCursor && mNegado > 0.0f) {
+            const bool aceso = Destaque::QuadroEm(kPiscaDoNegado - mNegado, kPiscadasPorSegundo, 2) == 0;
+            c.texto->SetColor(aceso ? kNegado : kSemHoras);
+        }
+    }
+}
+
+void ListaDeCosmeticos::AndarNoProvador(const float deltaTime) {
+    // De um lado ao outro, freando nas pontas: o rastro e o mascote precisam de caminho.
+    mPasseio += deltaTime * kVoltasPorSegundo;
+    const float ate = mLugar.largura / 2.0f - kMargemDoPasseio;
+    mAluno->SetPosition(Vector2(mLugar.meio + ate * Math::Sin(mPasseio * Math::TwoPi), kProvadorEm + kAlunoAbaixoDoMeio));
+    mProximaFala -= deltaTime;
+    if (mProximaFala <= 0.0f) {
+        mProximaFala = kEntreFalas;
+        mEnfeites->Falar();
+    }
+    mEnfeites->Atualizar(deltaTime);
+
+    mProximaDuvida -= deltaTime;
+    if (mProximaDuvida <= 0.0f) {
+        mProximaDuvida = kEntreDuvidas;
+        mDuvidas.push_back(mAluno->GetPosition());
+    }
+    const float alto = kProvadorEm - static_cast<float>(kAlturaDoProvador) / 2.0f + static_cast<float>(kLadoDaDuvida);
+    for (Vector2& d : mDuvidas) d.y -= kRapidezDaDuvida * deltaTime;
+    mDuvidas.erase(std::remove_if(mDuvidas.begin(), mDuvidas.end(), [&](const Vector2& d) { return d.y < alto; }), mDuvidas.end());
+
+    // A folha da duvida: a do cursor, a que ele usa, ou a de sempre.
+    const Cosmeticos::Item* provando = NoCursor();
+    const Cosmeticos::Item* cara = provando && provando->lugar == Cosmeticos::Lugar::Duvida
+                                       ? provando : mGame->CosmeticoDe(mQuem, Cosmeticos::Lugar::Duvida);
+    SDL_Texture* folha = mGame->LoadTexture(Caminhos::Asset(
+        cara ? Cosmeticos::Arte(*cara) : mQuem == 1 ? "Player/PlayerProjectile2.png" : "Player/PlayerProjectile1.png"));
+    const int quadro = Destaque::QuadroEm(mTempo, 10.0f, kQuadrosDaDuvida);
+    mTiros->Limpar();
+    for (const Vector2& d : mDuvidas) {
+        mTiros->Acrescentar({folha, SDL_Rect{(quadro % 3) * kLadoDaDuvida, (quadro / 3) * kLadoDaDuvida, kLadoDaDuvida, kLadoDaDuvida},
+                             SDL_Rect{static_cast<int>(d.x) - kLadoDaDuvida / 2, static_cast<int>(d.y) - kLadoDaDuvida / 2,
+                                      kLadoDaDuvida, kLadoDaDuvida}, 1.0f, false});
+    }
+}

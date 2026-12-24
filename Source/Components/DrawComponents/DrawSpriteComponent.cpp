@@ -66,8 +66,11 @@ void DrawSpriteComponent::Draw(SDL_Renderer *renderer)
     DesenharGorro(renderer, srcrect, destino, 0.0, flipflag == SDL_FLIP_HORIZONTAL);
 }
 
-void DrawSpriteComponent::DefinirGorro(const Natal::Gorro& gorro) {
+void DrawSpriteComponent::DefinirGorro(const Natal::Gorro& gorro, const std::string& arte) {
     mGorroDefinido = gorro;
+    if (arte == mArteDoGorro) return;
+    mArteDoGorro = arte;
+    mTexturaDoGorro = nullptr;
 }
 
 void DrawSpriteComponent::PrepararGorro(const std::string& caminho) {
@@ -93,7 +96,7 @@ void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& 
     }
     if (!gorro) return;
 
-    if (!mTexturaDoGorro) mTexturaDoGorro = GetScene()->GetGame()->LoadTexture(Caminhos::Asset(Natal::kFolhaDoGorro));
+    if (!mTexturaDoGorro) mTexturaDoGorro = GetScene()->GetGame()->LoadTexture(Caminhos::Asset(mArteDoGorro));
     if (!mTexturaDoGorro) return;
     int largura = 0, altura = 0;
     SDL_QueryTexture(mTexturaDoGorro, nullptr, nullptr, &largura, &altura);
@@ -113,7 +116,7 @@ void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& 
     Uint8 alfa = 255;
     if (mSpriteSheetSurface) SDL_GetTextureAlphaMod(mSpriteSheetSurface, &alfa);
     Daltonizar::Tinto(mTexturaDoGorro, mColorR, mColorG, mColorB);
-    SDL_SetTextureAlphaMod(mTexturaDoGorro, alfa);
+    SDL_SetTextureAlphaMod(mTexturaDoGorro, static_cast<Uint8>(static_cast<float>(alfa) * mLuzDoGorro));
 
     const SDL_FRect onde{static_cast<float>(r.x) + destino.x - desenho.x, static_cast<float>(r.y) + destino.y - desenho.y,
                          static_cast<float>(r.w), static_cast<float>(r.h)};

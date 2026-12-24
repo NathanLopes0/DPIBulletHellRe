@@ -36,6 +36,8 @@
 #include "../Scenes/EscolhaDoOrientador.h"
 #include "../Scenes/EscolhaDaDificuldade.h"
 #include "../Scenes/TelaDasMelhorias.h"
+#include "../Scenes/TelaDosCosmeticos.h"
+#include "../Aluno/CosmeticosArquivo.h"
 #include "../Scenes/TelaDoSemestre.h"
 #include "../Scenes/EscolhaDoAprendizado.h"
 #include "../Curso/Aprendizados/Cartas.h"
@@ -234,6 +236,7 @@ void Game::LoadInitialScene()
             else if (mSimulacao.cena == "dificuldade") ChangeScene(Scene::SceneType::EscolhaDaDificuldade);
             // Onde se gastam as horas complementares: com --horas e --melhorias, para ela ter o que mostrar.
             else if (mSimulacao.cena == "melhorias") ChangeScene(Scene::SceneType::Melhorias);
+            else if (mSimulacao.cena == "cosmeticos") ChangeScene(Scene::SceneType::Cosmeticos);
             else if (mSimulacao.cena == "personagem") ChangeScene(Scene::SceneType::CriacaoDePersonagem);
             else if (mSimulacao.cena == "entrada") {
                 mManualDaEntrada = true;
@@ -243,6 +246,7 @@ void Game::LoadInitialScene()
             else ChangeScene(Scene::SceneType::Battle);
             return;
         }
+        if (!mSimulacao.cosmeticos.empty()) DarAsHorasDaSimulacao();
         ChangeScene(Scene::SceneType::Battle);
         return;
     }
@@ -403,6 +407,7 @@ namespace {
             case Scene::SceneType::Boletim:
             case Scene::SceneType::ComoJogar:
             case Scene::SceneType::Melhorias:
+            case Scene::SceneType::Cosmeticos:
                 return true;
             default:
                 return false;
@@ -810,6 +815,9 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
         case Scene::SceneType::Melhorias:
             mScene = std::make_unique<TelaDasMelhorias>(this);
             break;
+        case Scene::SceneType::Cosmeticos:
+            mScene = std::make_unique<TelaDosCosmeticos>(this);
+            break;
         default:
             mScene = std::make_unique<MainMenu>(this);
             break;
@@ -955,13 +963,17 @@ bool Game::DesfazerAsMelhorias() {
     bool havia = false;
     for (size_t i = 0; i < mSessoes.size(); ++i) {
         const HorasDoSemestre::Carteira antes = HorasDe(i);
-        if (antes.horas == 0 && antes.niveis.Soma() == 0) continue;
+        const Cosmeticos::Armario armario = ArmarioDe(i);
+        if (antes.horas == 0 && antes.niveis.Soma() == 0 && armario.Vazio()) continue;
         havia = true;
         mSessoes[i].progresso.RestaurarCarteiraDoSemestre({});
+        mSessoes[i].progresso.RestaurarArmario({});
         if (ProgressoEGravado(i)) GravarFicha(i);
         // O que havia fica no log, para quem quiser devolver a mao na ficha.
-        SDL_Log("GAME: (dev) aluno %zu sem as %d hora(s) e as melhorias \"%s\".", i + 1, antes.horas,
-                HorasDoSemestre::Chaves(antes.niveis).c_str());
+        std::string cosmeticos;
+        for (const std::string& chave : armario.Tudo()) cosmeticos += (cosmeticos.empty() ? "" : ",") + chave;
+        SDL_Log("GAME: (dev) aluno %zu sem as %d hora(s), as melhorias \"%s\" e os cosmeticos \"%s\".", i + 1,
+                antes.horas, HorasDoSemestre::Chaves(antes.niveis).c_str(), cosmeticos.c_str());
     }
     return havia;
 }
@@ -1560,6 +1572,44 @@ int Game::ComprarMelhoria(const HorasDoSemestre::Melhoria m, const std::size_t q
     return preco;
 }
 
+const Cosmeticos::Armario& Game::ArmarioDe(const std::size_t quem) const {
+    static const Cosmeticos::Armario kNenhum;
+    return quem < mSessoes.size() ? mSessoes[quem].progresso.ArmarioDeCosmeticos() : kNenhum;
+}
+
+const Cosmeticos::Item* Game::CosmeticoDe(const std::size_t quem, const Cosmeticos::Lugar lugar) const {
+    const std::string& chave = ArmarioDe(quem).Usando(lugar);
+    if (chave.empty()) return nullptr;
+    const Cosmeticos::Item* item = Cosmeticos::Carregados().Por(chave);
+    return item && item->lugar == lugar ? item : nullptr;
+}
+
+int Game::ComprarCosmetico(const Cosmeticos::Item& item, const std::size_t quem) {
+    if (quem >= mSessoes.size()) return 0;
+    HorasDoSemestre::Carteira carteira = HorasDe(quem);
+    Cosmeticos::Armario armario = ArmarioDe(quem);
+    const int preco = Cosmeticos::Comprar(item, carteira.horas, armario);
+    if (preco == 0) return 0;
+    mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
+    mSessoes[quem].progresso.RestaurarArmario(std::move(armario));
+    SDL_Log("COSMETICOS: %s, por %d hora(s); sobraram %d.", item.chave.c_str(), preco, carteira.horas);
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("COSMETICOS: nao consegui gravar a compra na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return preco;
+}
+
+bool Game::AlternarCosmetico(const Cosmeticos::Item& item, const std::size_t quem) {
+    if (quem >= mSessoes.size()) return false;
+    Cosmeticos::Armario armario = ArmarioDe(quem);
+    if (!Cosmeticos::Alternar(item, armario)) return false;
+    mSessoes[quem].progresso.RestaurarArmario(std::move(armario));
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("COSMETICOS: nao consegui gravar a troca na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return true;
+}
+
 void Game::DarAsHorasDaSimulacao() {
     for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
         std::vector<std::string> desconhecidas;
@@ -1567,6 +1617,10 @@ void Game::DarAsHorasDaSimulacao() {
         carteira.horas = mSimulacao.horas;
         carteira.niveis = HorasDoSemestre::LerChaves(mSimulacao.MelhoriasDe(quem), &desconhecidas);
         for (const std::string& d : desconhecidas) SDL_Log("SEMESTRE: --melhorias: nao ha a melhoria '%s'.", d.c_str());
+        desconhecidas.clear();
+        mSessoes[quem].progresso.RestaurarArmario(
+            Cosmeticos::LerChaves(Cosmeticos::Carregados(), mSimulacao.CosmeticosDe(quem), &desconhecidas));
+        for (const std::string& d : desconhecidas) SDL_Log("COSMETICOS: --cosmeticos: nao ha o '%s'.", d.c_str());
         mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
     }
 }

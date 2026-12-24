@@ -78,6 +78,7 @@ namespace Simulacao {
 
     std::string Configuracao::CadernoDe(const std::size_t quem) const { return ParteDe(aprendizados, quem); }
     std::string Configuracao::MelhoriasDe(const std::size_t quem) const { return ParteDe(melhorias, quem); }
+    std::string Configuracao::CosmeticosDe(const std::size_t quem) const { return ParteDe(cosmeticos, quem); }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
         std::vector<int> quadros;
@@ -337,7 +338,7 @@ namespace Simulacao {
             {"--candidatos", &Configuracao::candidatos},     {"--cena", &Configuracao::cena},
             {"--atividades", &Configuracao::atividades},     {"--estado", &Configuracao::estado},
             {"--fotos-em", &Configuracao::pastaDasFotos},    {"--aprendizados", &Configuracao::aprendizados},
-            {"--melhorias", &Configuracao::melhorias},
+            {"--melhorias", &Configuracao::melhorias},       {"--cosmeticos", &Configuracao::cosmeticos},
         };
         /// Os que so ligam alguma coisa.
         constexpr std::pair<const char*, bool Configuracao::*> kBandeiras[] = {

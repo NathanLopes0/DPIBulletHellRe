@@ -16,6 +16,7 @@
 #include <sstream>
 #include <string>
 
+#include "../Source/Aluno/Cosmeticos.h"
 #include "../Source/Attacks/FasesDeAtaque.h"
 #include "../Source/Attacks/FasesExtras.h"
 #include "../Source/Attacks/PathShapes.h"
@@ -3784,4 +3785,26 @@ TEST_CASE("Dados: a Sabrina - cada gatilho que ela puxa esta na fase dela, e cad
     CHECK(tipos.at(projetil[Sequenciamento::kGatilhoDoGenoma]).derrubavel);
     CHECK(tipos.at(projetil[Dobramento::kGatilhoDoSitio]).abrigo);
     CHECK_FALSE(tipos.at(projetil[Dobramento::kGatilhoDoAtomo]).derrubavel);
+}
+
+TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmetico tem a arte do lugar dele") {
+    using Cosmeticos::Lugar;
+    const auto catalogo = Cosmeticos::LerCatalogo(LerArquivo("cosmeticos.json"));
+    CHECK_MESSAGE(catalogo.problemas.empty(), "problemas em cosmeticos.json:" << Juntar(catalogo.problemas));
+    for (const Lugar lugar : Cosmeticos::kLugares) {
+        CAPTURE(Cosmeticos::Chave(lugar));
+        // A loja tem tres linhas.
+        CHECK(catalogo.Do(lugar).size() == 3);
+    }
+    for (const auto& item : catalogo.itens) {
+        CAPTURE(item.chave);
+        CHECK(TamanhoDoPng(Cosmeticos::Icone(item)) == std::pair<int, int>{24, 24});
+        if (item.lugar == Lugar::Fala) continue;
+        const auto [w, h] = TamanhoDoPng(Cosmeticos::Arte(item));
+        if (item.lugar == Lugar::Cabeca) CHECK(w == 32);
+        if (item.lugar == Lugar::Mascote) CHECK(w % 2 == 0);
+        if (item.lugar == Lugar::Rastro) CHECK(w % item.quadros == 0);
+        // A folha da duvida de sempre: o raio do tiro sai do quadro dela.
+        if (item.lugar == Lugar::Duvida) CHECK(std::pair<int, int>{w, h} == TamanhoDoPng("Player/PlayerProjectile1.png"));
+    }
 }

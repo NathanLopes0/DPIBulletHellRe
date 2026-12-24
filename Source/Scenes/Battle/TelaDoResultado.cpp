@@ -9,6 +9,7 @@
 #include <string>
 #include <utility>
 
+#include "../EnfeitesDoAluno.h"
 #include "../PainelDeMenu.h"
 #include "../Scene.h"
 #include "../TextoDeCena.h"
@@ -80,7 +81,7 @@ void TelaDoResultado::Mostrar(const Resultado::Resumo& resumo, Boss* chefe) {
     if (Resultado::LinhaDoRival(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDoRival(resumo), Color::LightGreen);
     if (Resultado::LinhaDoSemestre(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDoSemestre(resumo), Color::Gold);
     if (Resultado::LinhaDaFraseDoFim(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDaFraseDoFim(resumo), Color::LightPink);
-    if (formou || duplaAprovada) MostrarAlunos();
+    if (formou || duplaAprovada) MostrarAlunos(formou);
     // A justica: cada aluno na cor dele, com o titulo e os numeros.
     for (size_t i = 0; i < resumo.partes.size(); ++i) {
         const Hud::Rgb c = Hud::CorDoAluno(i);
@@ -96,7 +97,7 @@ void TelaDoResultado::Mostrar(const Resultado::Resumo& resumo, Boss* chefe) {
     if (linhaDasCausas >= 0) MostrarCausas(resumo.causas, mPainel->OndeDaLinha(linhaDasCausas), chefe);
 }
 
-void TelaDoResultado::MostrarAlunos() {
+void TelaDoResultado::MostrarAlunos(const bool formou) {
     if (mJogadores == 0 || !mPainel) return;
     const Vector2 titulo = mPainel->OndeDoTitulo();
     const size_t ultimo = mJogadores - 1;
@@ -104,8 +105,11 @@ void TelaDoResultado::MostrarAlunos() {
     // aluno estava quando a luta acabou.
     const std::pair<size_t, float> lados[] = {{0, -1.0f}, {ultimo, 1.0f}};
     for (const auto& [quem, lado] : lados) {
+        // Na formatura, quem tem o capelo vai com ele; fora dela, ou sem ele, com o chapeu dos cosmeticos.
+        const bool capelo = formou ? mJogo.Formado(quem) : mJogo.ComCapelo(quem);
         const Personagens::Composta c = Personagens::Compor(&mJogo, Personagens::Carregado(),
-                                                            mJogo.AparenciaDe(quem), mJogo.Formado(quem));
+                                                            mJogo.AparenciaDe(quem),
+                                                            capelo);
         if (!c.ok) continue;
         auto formando = std::make_unique<Actor>(&mCena);
         formando->SetPosition(titulo + Vector2(lado * kAfastamentoDoFormando, 0.0f));
@@ -114,6 +118,7 @@ void TelaDoResultado::MostrarAlunos() {
         desenho->AddAnimation("Andando", {0, 1, 2, 3});
         desenho->SetAnimFPS(6.0f);
         desenho->SetAnimation("Andando");
+        if (!capelo) PorOChapeu(*desenho, mJogo.CosmeticoDe(quem, Cosmeticos::Lugar::Cabeca));
         const Vector2 base = formando->GetPosition();
         mAvatares.push_back(Avatar{mCena.AddActor(std::move(formando)), base});
     }
