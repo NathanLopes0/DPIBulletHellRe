@@ -17,7 +17,7 @@
 namespace {
     // ---- As miniaturas ----
     constexpr float kEntreProvas = 84.0f;   ///< de um meio ao outro, e da ultima ao capelo
-    constexpr float kBase = 23.0f;          ///< o pe delas, a partir do meio da faixa
+    constexpr float kBase = 34.0f;          ///< o pe delas, a partir do meio da faixa
     constexpr int kLarguraDaPrimeira = 28;
     constexpr int kAlturaDaPrimeira = 32;
     constexpr int kDegraus = 1;

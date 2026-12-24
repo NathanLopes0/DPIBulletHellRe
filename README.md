@@ -309,8 +309,10 @@ título estoura em dourado e se ouve uma palma.
 </p>
 
 As matérias formam uma grade, e cada uma abre conforme o que já foi aprovado. Na
-seleção de fases cada matéria é um losango em pixel art, e trocar de matéria acende,
-num lampejo, só a ligação entre as duas.
+seleção de fases cada matéria é um losango em pixel art, verde quando o aluno já passou
+nela, com a maior nota embaixo. Ao trocar de matéria, um risco de luz corre de uma à
+outra, e o caminho até o que a nova abre fica aceso: a trancada diz quanto falta ("TCC
+0 de 2"). Quem escolhe uma leva um carimbo de MATRICULADO antes da batalha.
 
 | Coluna | Matérias | Abre quando |
 |---|---|---|
@@ -866,7 +868,7 @@ Source/          o jogo
   Actors/          o aluno, os professores, o orientador, os projéteis
   Attacks/         as estratégias de ataque e os comportamentos de projétil
   Scenes/          as telas: menu, matrícula, personagem, seleção, batalha...
-    Selecao/       as partes da seleção de fases (StageSelect): câmera, cartões, revelação...
+    Selecao/       as partes da seleção de fases (StageSelect): câmera, linhas, rótulos, cartões...
   Components/      desenho, colisão, física, máquina de estados
   Movements/       o movimento dos professores
 Assets/          sprites, fontes, sons e os JSON que descrevem o jogo

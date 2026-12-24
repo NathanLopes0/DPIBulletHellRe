@@ -60,9 +60,9 @@ TEST_CASE("Painel: as setas sao do jogador 1 e o W A S D e do jogador 2") {
 TEST_CASE("Painel: cada botao tem um nome so dele, e o nome NAO depende da posicao") {
 
     // O gabinete tem os botoes 1, 2 e 3 dos dois lados.
-    CHECK(std::string(Painel::Nome(Painel::Botao::Um))   == "BOTAO 1");
-    CHECK(std::string(Painel::Nome(Painel::Botao::Dois)) == "BOTAO 2");
-    CHECK(std::string(Painel::Nome(Painel::Botao::Tres)) == "BOTAO 3");
+    CHECK(std::string(Painel::Nome(Painel::Botao::Um))   == "BOTÃO 1");
+    CHECK(std::string(Painel::Nome(Painel::Botao::Dois)) == "BOTÃO 2");
+    CHECK(std::string(Painel::Nome(Painel::Botao::Tres)) == "BOTÃO 3");
 }
 
 TEST_CASE("Painel: o nome da tecla nao e vazio nem repetido, em nenhuma posicao") {
@@ -169,9 +169,9 @@ TEST_CASE("Painel: no gabinete a tecla NAO aparece") {
     const std::string linha = Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "jogar"}},
                                              Painel::Jeito::SoOPainel);
 
-    CHECK(linha.find("ESPACO") == std::string::npos);
+    CHECK(linha.find("ESPAÇO") == std::string::npos);
     CHECK(linha.find('(') == std::string::npos);
-    CHECK(linha == std::string("BOTAO 1") + Painel::kEntreNomeEAcao + "jogar");
+    CHECK(linha == std::string("BOTÃO 1") + Painel::kEntreNomeEAcao + "jogar");
 }
 
 TEST_CASE("Painel: o rodape junta os itens com o mesmo espacamento") {
@@ -180,9 +180,9 @@ TEST_CASE("Painel: o rodape junta os itens com o mesmo espacamento") {
                                               {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
                                              Painel::Jeito::SoOPainel);
 
-    CHECK(linha == std::string("BOTAO 1") + Painel::kEntreNomeEAcao + "jogar"
+    CHECK(linha == std::string("BOTÃO 1") + Painel::kEntreNomeEAcao + "jogar"
                  + Painel::kEntreAcoes
-                 + "BOTAO 2" + Painel::kEntreNomeEAcao + "voltar");
+                 + "BOTÃO 2" + Painel::kEntreNomeEAcao + "voltar");
 }
 
 TEST_CASE("Painel: o manche entra no rodape sem ser botao, e tem tecla propria") {
@@ -191,7 +191,7 @@ TEST_CASE("Painel: o manche entra no rodape sem ser botao, e tem tecla propria")
                                                  {Painel::Jogador::Um, Painel::Botao::Um, "digitar"}},
                                                 Painel::Jeito::SoOPainel);
     CHECK(semTecla.find("MANCHE") == 0);
-    CHECK(semTecla.find("BOTAO 1") != std::string::npos);
+    CHECK(semTecla.find("BOTÃO 1") != std::string::npos);
     CHECK(semTecla.find("SETAS") == std::string::npos);
 
     const std::string comTecla = Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher")},
@@ -212,7 +212,7 @@ TEST_CASE("Painel: rodape vazio e linha vazia, e um item so nao leva separador")
 
     const std::string um = Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Tres, "ranking"}},
                                           Painel::Jeito::SoOPainel);
-    CHECK(um == std::string("BOTAO 3") + Painel::kEntreNomeEAcao + "ranking");
+    CHECK(um == std::string("BOTÃO 3") + Painel::kEntreNomeEAcao + "ranking");
     CHECK(um.find(Painel::kEntreAcoes) == std::string::npos);
 }
 

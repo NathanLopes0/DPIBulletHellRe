@@ -128,7 +128,8 @@ o andamento (D5, D7).
   livro que vira a página, o Difícil uma chama, e o menu principal e o losango da
   seleção de fases, um cursor (`DrawCursorDeMenuComponent`). Quem confirma vê a
   escolha piscar por 0,26 s antes de a tela trocar (`Interface/Confirmacao.h`), e
-  o botão de novo pula. Mudar de opção e confirmar têm um som cada
+  o botão de novo pula; na seleção de fases, a espera é a do carimbo de
+  MATRICULADO (`Interface/Carimbo.h`). Mudar de opção e confirmar têm um som cada
   (`Scenes/SonsDeMenu.h`, gerados por `Ferramentas/gerar_sons.py`). Os traços e as
   luzes dos poderes, na luta e na prévia das cartas, saem em pixels também
   (`DrawLinhasComponent::DefinirPixels`).

@@ -8,8 +8,6 @@
 #include <string>
 #include <vector>
 
-#include <SDL_pixels.h>
-
 #include "Scene.h"
 #include "../Entrada/Borda.h"
 #include "../Entrada/Navegacao.h"
@@ -19,8 +17,9 @@
 class Actor;
 class CameraDaGrade;
 class CartaoDaMateria;
+class CarimboDaMatricula;
 class CartaoDaProvaDaSemana;
-class DrawCursorDeMenuComponent;
+class CursorDaGrade;
 class Font;
 class LigacoesDaGrade;
 class MateriaAberta;
@@ -28,6 +27,7 @@ class NeveDeCena;
 class PainelDaOptativa;
 class PerguntaDeSaida;
 class RevelacaoDaSecreta;
+class RotulosDaGrade;
 class StageSelectButton;
 
 /// A selecao de fases: monta a grade das materias, le o painel e guarda qual esta em foco. O resto da tela
@@ -50,13 +50,12 @@ private:
     static constexpr int RESERVA_DE_BOTOES = 16;
     static constexpr float INPUT_DELAY = 0.2f; // Exemplo de constante para o timer
 
-    /// Quanto o nome de uma materia fechada fica abaixo do centro do losango.
-    /// O losango tem 64 de altura, entao 44 deixa o nome logo embaixo dele.
-    static constexpr float kNomeAbaixoDoCadeado = 44.0f;
-
     /// Quanto uma linha de aluno fica abaixo da anterior, quando ha dois. O
     /// rotulo tem 44 de altura, entao 38 os encosta sem os sobrepor.
     static constexpr float kEntreOsAlunos = 38.0f;
+
+    /// O rodape, numa linha so.
+    static constexpr int kLarguraDoRodape = 1170;
 
     // ---- A montagem da tela ----
     /// Os losangos, nas colunas dos pre-requisitos (Materias) e nos lugares que o mapa da (MapaDaGrade).
@@ -74,8 +73,9 @@ private:
     [[nodiscard]] size_t HandleSelectedChange(const Uint8* keyState, size_t currSelected) const;
     /// Poe o cursor na materia, e a camera vai atras. Devolve o botao dela, ou nulo se ela nao esta na tela.
     StageSelectButton* LevarOCursorPara(int materia);
-    /// O cartao e o painel ao lado dele falam da materia em foco.
-    void MostrarAMateria();
+    /// Tudo o que fala da materia em foco: as linhas que saem dela, os rotulos, o cartao e o painel ao lado.
+    /// 'anterior': o botao de onde o foco veio, com o risco de luz entre os dois; -1, de lugar nenhum.
+    void MostrarAMateria(int anterior);
     /// A camera vai para a pagina da coluna do botao em foco.
     void SeguirOFoco(bool deUmaVez);
 
@@ -85,15 +85,10 @@ private:
     /// A secreta foi revelada: a festa, a faixa e a marca de que nao se repete.
     void TerminarARevelacao();
 
-    /// O cursor de pixels em volta do losango em foco: chega de fora a cada mudanca, e pisca com o losango
-    /// quando a materia e escolhida, antes de a tela trocar (Interface/Confirmacao.h).
-    void AtualizarOCursor(float deltaTime);
-    DrawCursorDeMenuComponent* mCursor = nullptr;
-    float mNoCursor = 0.0f;
+    /// A materia escolhida: o cursor pisca, o carimbo bate, e so entao a tela troca.
     Confirmacao mConfirmacao;
-    static constexpr int kOrdemDoCursor = 125;   ///< por cima do losango e do nome dele
-    static inline const SDL_Color kCorDoCursor{255, 214, 90, 255};
-    static inline const SDL_Color kCorDoCursorFechado{150, 158, 180, 255};
+    /// A tela ja vai trocar: o carimbo fica nela enquanto a transicao a cobre.
+    bool mMatriculado = false;
 
     std::unique_ptr<Font> mStageSelectFont{};
     size_t mSelectedIndex{};
@@ -115,11 +110,14 @@ private:
     std::unique_ptr<NeveDeCena> mNeve;             ///< so em dezembro
     std::unique_ptr<CameraDaGrade> mCamera;
     std::unique_ptr<LigacoesDaGrade> mLigacoes;
+    std::unique_ptr<RotulosDaGrade> mRotulos;
+    std::unique_ptr<CursorDaGrade> mCursor;
     std::unique_ptr<CartaoDaMateria> mCartao;
     std::unique_ptr<PainelDaOptativa> mPainelDaOptativa;
     std::unique_ptr<CartaoDaProvaDaSemana> mProvaDaSemana;
     std::unique_ptr<MateriaAberta> mMateriaAberta;
     std::unique_ptr<RevelacaoDaSecreta> mRevelacao;   ///< so enquanto ela acontece
+    std::unique_ptr<CarimboDaMatricula> mCarimbo;
     std::unique_ptr<PerguntaDeSaida> mPerguntaDeSaida;
 
     // ---- As bordas ----

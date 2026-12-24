@@ -13,9 +13,13 @@
                   quadro 0 e a medalha parada; do 1 ao 6, um brilho atravessa a
                   moeda na diagonal.
   DPIBHLosango    o losango de cada materia da selecao de fases, em pixel art de
-                  64 x 32 desenhada em 2x. Os quadros: aberta (0), em foco (1 a
-                  8, o reflexo que passa pela pedra), aprovada (9), fechada (10)
-                  e fechada em foco (11).
+                  64 x 32 desenhada em 2x. Os quadros: aberta (0), a vermelha da
+                  revelacao da secreta (1 a 8, o reflexo que passa pela pedra),
+                  aprovada (9), fechada (10), fechada em foco (11), e o reflexo do
+                  foco na aberta (12 a 19) e na aprovada (20 a 27).
+  DPIBHCarimbo    o "MATRICULADO" que bate na tela ao escolher a materia
+                  (CarimboDaMatricula), em pixel art desenhada em 3x: ainda no ar,
+                  uma sombra (0), e batido, com a tinta gasta (1).
 
 O sombreamento e o de pixel art: a luz vem de cima e da esquerda, cada cor tem
 tres ou quatro tons (sem degrade), o contorno e o tom mais escuro dela, e um
@@ -24,7 +28,7 @@ pontilhado de xadrez faz a passagem de um tom para o outro.
   python3 Ferramentas/gerar_interface.py
 """
 from PIL import Image
-import json, math, os
+import json, math, os, random
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICONES = os.path.join(RAIZ, "Assets", "Icons")
@@ -222,15 +226,18 @@ import colorsys
 LL, LA = 64, 32            # o quadro, em pixels de arte (o jogo desenha em 2x: 128 x 64)
 MX, MY = LL // 2, LA // 2
 
-QUADROS_DO_REFLEXO = 8     # o foco e uma animacao: o reflexo passa e a pedra descansa
+QUADROS_DO_REFLEXO = 8     # uma animacao: o reflexo passa e a pedra descansa
 
+ABERTA, APROVADA = (60, 92, 220), (46, 170, 108)
 ESTADOS = [
-    # nome,             cor de base,      fechada
-    ("aberta",          (60, 92, 220),    False),
-    ("foco",            (232, 58, 64),    False),
-    ("aprovada",        (46, 170, 108),   False),
-    ("fechada",         (84, 88, 116),    True),
-    ("fechada-foco",    (128, 134, 178),  True),
+    # nome,             cor de base,      fechada, com o reflexo
+    ("aberta",          ABERTA,           False,   False),
+    ("secreta",         (232, 58, 64),    False,   True),
+    ("aprovada",        APROVADA,         False,   False),
+    ("fechada",         (84, 88, 116),    True,    False),
+    ("fechada-foco",    (128, 134, 178),  True,    False),
+    ("aberta-foco",     ABERTA,           False,   True),
+    ("aprovada-foco",   APROVADA,         False,   True),
 ]
 
 
@@ -397,8 +404,8 @@ def cadeado(px):
 
 def gerar_losango():
     quadros = []
-    for nome, cor, fechada in ESTADOS:
-        if nome == "foco":
+    for _, cor, fechada, com_reflexo in ESTADOS:
+        if com_reflexo:
             # O reflexo entra pela esquerda e sai pela direita; os ultimos quadros descansam.
             for k in range(QUADROS_DO_REFLEXO):
                 faixa = 24 + k * 14 if k < 6 else None
@@ -507,8 +514,104 @@ def gerar_medalha():
     gravar("DPIBHMedalha", folha, ML, MA, len(quadros))
 
 
+# -------------------------------------------------------------- o carimbo ----
+#
+# O carimbo e montado reto e depois inclinado em degraus de um pixel, colunas e linhas: um giro de verdade
+# deixaria as letras serrilhadas.
+
+CL, CA = 224, 78           # o quadro, em pixels de arte (o jogo desenha em 3x)
+TEXTO_DO_CARIMBO = "MATRICULADO"
+ENTRE_LETRAS = 3
+INCLINACAO = 0.15          # quanto ele sobe para a direita
+TINTA_DO_CARIMBO = (214, 40, 52)
+
+# As letras, de 7 x 9, com o traco de dois pixels; o carimbo as usa no dobro.
+LETRAS = {
+    "M": ["XX...XX", "XXX.XXX", "XXXXXXX", "XX.X.XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX"],
+    "A": ["..XXX..", ".XXXXX.", "XX...XX", "XX...XX", "XX...XX", "XXXXXXX", "XXXXXXX", "XX...XX", "XX...XX"],
+    "T": ["XXXXXX", "XXXXXX", "..XX..", "..XX..", "..XX..", "..XX..", "..XX..", "..XX..", "..XX.."],
+    "R": ["XXXXXX.", "XXXXXXX", "XX...XX", "XX...XX", "XXXXXX.", "XXXXX..", "XX.XX..", "XX..XX.", "XX...XX"],
+    "I": ["XX", "XX", "XX", "XX", "XX", "XX", "XX", "XX", "XX"],
+    "C": [".XXXXX.", "XXXXXXX", "XX...XX", "XX.....", "XX.....", "XX.....", "XX...XX", "XXXXXXX", ".XXXXX."],
+    "U": ["XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XXXXXXX", ".XXXXX."],
+    "L": ["XX....", "XX....", "XX....", "XX....", "XX....", "XX....", "XX....", "XXXXXX", "XXXXXX"],
+    "D": ["XXXXX..", "XXXXXX.", "XX..XXX", "XX...XX", "XX...XX", "XX...XX", "XX..XXX", "XXXXXX.", "XXXXX.."],
+    "O": [".XXXXX.", "XXXXXXX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XX...XX", "XXXXXXX", ".XXXXX."],
+}
+
+
+def forma_do_carimbo():
+    """Os pixels de tinta do carimbo, ja inclinado."""
+    letras = [LETRAS[ch] for ch in TEXTO_DO_CARIMBO]
+    largura = sum(2 * len(g[0]) for g in letras) + ENTRE_LETRAS * (len(letras) - 1)
+    altura = 2 * len(letras[0])
+    reto = set()
+    x = 0
+    for g in letras:
+        for l, linha in enumerate(g):
+            for c, ch in enumerate(linha):
+                if ch == "X":
+                    reto |= {(x + 2 * c + i, 2 * l + j) for i in (0, 1) for j in (0, 1)}
+        x += 2 * len(g[0]) + ENTRE_LETRAS
+    # A moldura dupla: a de fora grossa, a de dentro fina.
+    for folga, traco in ((11, 3), (6, 1)):
+        for y in range(-folga, altura + folga):
+            for x in range(-folga, largura + folga):
+                fora = min(x + folga, largura + folga - 1 - x, y + folga, altura + folga - 1 - y)
+                if fora < traco:
+                    reto.add((x, y))
+    # Do quadro para o carimbo reto: cada pixel pergunta de onde veio.
+    forma = set()
+    for y in range(CA):
+        for x in range(CL):
+            dx, dy = x - CL // 2, y - CA // 2
+            v = dy + round(dx * INCLINACAO)
+            u = dx - round(v * INCLINACAO)
+            if (u + largura // 2, v + altura // 2) in reto:
+                forma.add((x, y))
+    return forma
+
+
+def carimbo(batido):
+    forma = forma_do_carimbo()
+    im = Image.new("RGBA", (CL, CA), (0, 0, 0, 0))
+    px = im.load()
+    sorteio = random.Random(110)
+    # As falhas da tinta: manchas onde a borracha nao encostou direito.
+    falhas = [(sorteio.uniform(0, CL), sorteio.uniform(0, CA), sorteio.uniform(4.0, 11.0)) for _ in range(18)]
+    for y in range(CA):
+        for x in range(CL):
+            if (x, y) not in forma:
+                continue
+            if not batido:
+                px[x, y] = escurecer(TINTA_DO_CARIMBO, 0.45) + (120,)
+                continue
+            falha = max([0.0] + [1.0 - math.hypot(x - a, y - b) / r for a, b, r in falhas])
+            sorte = sorteio.random()
+            if sorte < 0.55 * falha:
+                continue
+            # A tinta se acumula na beira de baixo de cada traco, e e mais clara na de cima.
+            c = TINTA_DO_CARIMBO
+            if (x, y + 1) not in forma:
+                c = escurecer(c, 0.35)
+            elif (x, y - 1) not in forma:
+                c = clarear(c, 0.28)
+            elif sorte > 0.94:
+                c = clarear(c, 0.15)
+            px[x, y] = c + (255,)
+    return im
+
+
+def gerar_carimbo():
+    folha = Image.new("RGBA", (CL * 2, CA), (0, 0, 0, 0))
+    folha.paste(carimbo(False), (0, 0))
+    folha.paste(carimbo(True), (CL, 0))
+    gravar("DPIBHCarimbo", folha, CL, CA, 2)
+
+
 if __name__ == "__main__":
     gerar_selos()
     gerar_medalha()
     gerar_losango()
-    print("ok: Assets/Icons/DPIBHSelos, DPIBHMedalha e DPIBHLosango")
+    gerar_carimbo()
+    print("ok: Assets/Icons/DPIBHSelos, DPIBHMedalha, DPIBHLosango e DPIBHCarimbo")

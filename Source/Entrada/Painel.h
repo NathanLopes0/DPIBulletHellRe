@@ -42,11 +42,11 @@ constexpr Direcao kDirecoes[] = {Direcao::Cima, Direcao::Baixo,
 /// A tecla que esta posicao manda quando o manche vai para este lado.
 [[nodiscard]] SDL_Scancode Tecla(Jogador quem, Direcao direcao);
 
-/// Como o botao se chama na tela: "BOTAO 1". Nao depende da posicao - o gabinete tem os botoes 1, 2
+/// Como o botao se chama na tela: "BOTÃO 1". Nao depende da posicao - o gabinete tem os botoes 1, 2
 /// e 3 dos dois lados.
 [[nodiscard]] const char* Nome(Botao botao);
 
-/// Como a tecla do botao se chama na tela: "ESPACO".
+/// Como a tecla do botao se chama na tela: "ESPAÇO".
 [[nodiscard]] const char* NomeDaTecla(Jogador quem, Botao botao);
 
 /// Como as teclas do manche se chamam na tela, de uma vez: "SETAS", "WASD".
@@ -94,8 +94,8 @@ constexpr Direcao kDirecoes[] = {Direcao::Cima, Direcao::Baixo,
 
 /// Como o rodape nomeia o que apertar. No gabinete nao ha teclado, entao dizer a tecla seria ruido.
 enum class Jeito {
-    SoOPainel,   ///< "BOTAO 1  jogar"
-    ComATecla    ///< "BOTAO 1 (ESPACO)  jogar"
+    SoOPainel,   ///< "BOTÃO 1  jogar"
+    ComATecla    ///< "BOTÃO 1 (ESPAÇO)  jogar"
 };
 
 /// Um item do rodape: o que apertar e o que isso faz.
@@ -105,8 +105,8 @@ struct Acao {
     /// Para o manche, que nao e botao.
     Acao(std::string rotulo, std::string tecla, std::string oQueFaz);
 
-    std::string rotulo;   ///< "BOTAO 1", "MANCHE"
-    std::string tecla;    ///< "ESPACO", "SETAS" - so aparece em Jeito::ComATecla.
+    std::string rotulo;   ///< "BOTÃO 1", "MANCHE"
+    std::string tecla;    ///< "ESPAÇO", "SETAS" - so aparece em Jeito::ComATecla.
     std::string oQueFaz;
 };
 
@@ -114,8 +114,8 @@ struct Acao {
 /// "MANCHE  escolher", e com a tecla "MANCHE (SETAS)  escolher".
 [[nodiscard]] Acao Manche(Jogador quem, std::string oQueFaz);
 
-/// O botao de foco (o Botao 4 do painel) como item de rodape: "BOTAO 4  trocar", e com a tecla
-/// "BOTAO 4 (SHIFT)  trocar". Na batalha ele e o foco; nas telas, um botao como os outros.
+/// O botao de foco (o Botao 4 do painel) como item de rodape: "BOTÃO 4  trocar", e com a tecla
+/// "BOTÃO 4 (SHIFT)  trocar". Na batalha ele e o foco; nas telas, um botao como os outros.
 [[nodiscard]] Acao BotaoQuatro(Jogador quem, std::string oQueFaz);
 
 /// Um botao de sistema como item de rodape: "START  continuar", e com a tecla "START (P)  continuar".

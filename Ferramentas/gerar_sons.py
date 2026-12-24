@@ -22,6 +22,8 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
 - Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
   como nos consoles de 8 bits, baixo: toca a cada passo.
 - Assets/Sounds/menu_confirmar.wav: a opcao foi escolhida. Dois bips da mesma onda, subindo.
+- Assets/Sounds/carimbo.wav: o "MATRICULADO" batendo na selecao de fases (Source/Interface/Carimbo.h). Uma
+  pancada grave e curta na mesa, com o estalo da borracha no papel.
 - Assets/Sounds/prova1.wav a prova8.wav: as provas do Modo Semestre pousando, no dia em que ele
   aparece (Source/Interface/SemestreAparece.h). Um baque e um bip, cada um uma nota acima do anterior.
 - Assets/Sounds/semestre.wav: a faixa do modo se abre. A fanfarra: a mesma escala, ate o acorde.
@@ -104,6 +106,11 @@ VOLUME_DO_DESTRANCOU = 0.28
 
 VOLUME_DO_DANO = 0.55
 DURACAO_DO_DANO = 0.24
+
+# ---- O carimbo ----
+
+VOLUME_DO_CARIMBO = 0.8
+DURACAO_DO_CARIMBO = 0.26
 
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
@@ -312,6 +319,25 @@ def amostras_do_dano():
     return saida
 
 
+def amostras_do_carimbo():
+    sorteio = random.Random(20261110)
+    saida = []
+    fase = 0.0
+    anterior = 0.0
+    for i in range(int(TAXA * DURACAO_DO_CARIMBO)):
+        t = i / TAXA
+        # A mesa: um tom que cai de 210 a 70 Hz, com um harmonico para se ouvir em alto-falante pequeno.
+        fase += (70.0 + 140.0 * math.exp(-t * 40.0)) / TAXA
+        mesa = math.sin(2 * math.pi * fase) + 0.4 * math.sin(6 * math.pi * fase)
+        mesa *= min(1.0, t / 0.001) * math.exp(-t * 20.0) / 1.4
+        # A borracha no papel: um ruido abafado, que some bem antes.
+        anterior += 0.45 * (sorteio.uniform(-1.0, 1.0) - anterior)
+        borracha = anterior * math.exp(-t * 70.0)
+        fim = min(1.0, (DURACAO_DO_CARIMBO - t) / 0.02)
+        saida.append((0.75 * mesa + 0.6 * borracha) * fim * VOLUME_DO_CARIMBO)
+    return saida
+
+
 def amostras_da_peca():
     # O mesmo estalo da palma, um so e mais curto.
     sorteio = random.Random(20261201)
@@ -359,6 +385,7 @@ def main(pasta):
                   for i in range(int(TAXA * DURACAO_DO_DESTRANCOU))]
     gravar(os.path.join(pasta, 'destrancou.wav'), destrancou)
     gravar(os.path.join(pasta, 'dano.wav'), amostras_do_dano())
+    gravar(os.path.join(pasta, 'carimbo.wav'), amostras_do_carimbo())
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
     mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
              for i in range(int(TAXA * DURACAO_DE_MUDAR))]

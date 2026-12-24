@@ -63,12 +63,14 @@ CartaoDaMateria::CartaoDaMateria(Scene& cena, Font* fonte)
 
     mCodigoAtor    = Linha(kY - 86.f, 30, Color::White);
     mNomeAtor      = Linha(kY - 46.f, 22, Color::LightYellow);
-    // O nome comprido (o da INF 216, o da INF 310) nao quebra em duas linhas, que a caixa espremeria:
-    // fica numa linha so, um pouco menor.
-    if (auto* dc = mNomeAtor->GetComponent<DrawTextComponent>()) dc->SetLarguraDeQuebra(4000);
     mProfessorAtor = Linha(kY - 12.f, 20, Color::LightBlue);
     mEstadoAtor    = Linha(kY + 24.f, 22, Color::White);
     mRivalAtor     = Linha(kY + 56.f, 17, Color::LightBlue);
+    // O nome comprido (o da INF 216, o da INF 310) e a exigencia de uma fechada nao quebram em duas linhas, que
+    // a caixa espremeria: ficam numa linha so, um pouco menor.
+    for (const Actor* ator : {mNomeAtor, mEstadoAtor}) {
+        if (auto* dc = ator->GetComponent<DrawTextComponent>()) dc->SetLarguraDeQuebra(4000);
+    }
     mMencoes = std::make_unique<SelosDeMencao>(
         mCena, Vector2(kX - SelosDeMencao::kLarguraDaFileira / 2.0f, kY + 88.f));
 }
@@ -180,7 +182,7 @@ void CartaoDaMateria::EscreverOEstado() {
 
     } else if (m && m->chefe.empty()) {
         // Seis das onze materias ainda nao tem batalha.
-        frase = "Batalha ainda nao pronta";
+        frase = "Batalha ainda não pronta";
         cor = Color::LightBlue;
 
     } else {
@@ -188,7 +190,7 @@ void CartaoDaMateria::EscreverOEstado() {
 
         if (nota <= 0.0f) {
             // Na secreta, quem chega pela primeira vez e o desafiante novo.
-            frase = Gamer() ? "NOVO DESAFIANTE!" : "Ainda nao jogou";
+            frase = Gamer() ? "NOVO DESAFIANTE!" : "Ainda não jogou";
         } else {
             // Duas casas pelo mesmo motivo da barra de nota da batalha.
             frase = (Gamer() ? "HI-SCORE  " : "Maior nota: ") + Nota::ComDuasCasas(nota);

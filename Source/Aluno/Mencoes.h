@@ -119,6 +119,8 @@ namespace Mencoes {
         unsigned char b = 255;
     };
     Cor CorDa(Mencao m);
+    /// A mencao que esta nota da, entre as que saem so dela (bronze, prata, ouro e 100); sem aprovacao, nenhuma.
+    std::optional<Mencao> DaNota(float nota);
 
     /// "Nova menção: prata" / "Novas menções: ouro, em dupla"; vazio sem nenhuma.
     std::string FraseDasNovas(const std::vector<Mencao>& novas);

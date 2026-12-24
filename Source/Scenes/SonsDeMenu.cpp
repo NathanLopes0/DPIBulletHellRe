@@ -1,5 +1,5 @@
 //
-// Os dois sons dos menus.
+// Os sons dos menus.
 //
 
 #include "SonsDeMenu.h"
@@ -15,3 +15,4 @@ namespace {
 
 void SonsDeMenu::Mudar(Game* jogo) { Tocar(jogo, "menu_mudar.wav"); }
 void SonsDeMenu::Confirmar(Game* jogo) { Tocar(jogo, "menu_confirmar.wav"); }
+void SonsDeMenu::Carimbar(Game* jogo) { Tocar(jogo, "carimbo.wav"); }

@@ -195,3 +195,12 @@ TEST_CASE("Mencoes: os desafios cumpridos acendem o selo, e contam no curso") {
     for (const Mencao m : kTodas) CHECK(std::string(ComoGanhar(m)).size() > 10u);
     CHECK(FraseDasNovas({Mencao::Intocavel}) == "Nova menção: intocável");
 }
+
+TEST_CASE("Mencoes: a nota sozinha ja diz de que cor ela e") {
+    CHECK_FALSE(Mencoes::DaNota(0.0f).has_value());
+    CHECK_FALSE(Mencoes::DaNota(59.9f).has_value());
+    CHECK(Mencoes::DaNota(60.0f) == Mencoes::Mencao::Bronze);
+    CHECK(Mencoes::DaNota(80.0f) == Mencoes::Mencao::Prata);
+    CHECK(Mencoes::DaNota(90.0f) == Mencoes::Mencao::Ouro);
+    CHECK(Mencoes::DaNota(100.0f) == Mencoes::Mencao::NotaCheia);
+}

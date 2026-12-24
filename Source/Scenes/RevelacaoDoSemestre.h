@@ -35,7 +35,7 @@ public:
         DrawCartaoComponent* caixa = nullptr;
         DrawTrilhaDoSemestreComponent* trilha = nullptr;
         std::vector<DrawTextComponent*> numeros;   ///< um por prova
-        std::vector<DrawTextComponent*> textos;    ///< o titulo e a frase: so com a faixa aberta
+        std::vector<DrawTextComponent*> textos;    ///< o titulo: so com a faixa aberta
         std::vector<Actor*> novidade;              ///< o selo e as faiscas: so com ela no lugar
     };
 

@@ -320,7 +320,7 @@ TEST_CASE("Materias: aprovacoes na coluna de tras sao 'a coluna anterior'") {
           "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "coluna": 0 } }
       ]
     })");
-    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovacoes na coluna anterior");
+    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovações na coluna anterior");
 }
 
 TEST_CASE("Materias: coluna que NAO e a anterior aparece numerada a partir de 1") {
@@ -333,7 +333,7 @@ TEST_CASE("Materias: coluna que NAO e a anterior aparece numerada a partir de 1"
           "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "coluna": 0 } }
       ]
     })");
-    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovacoes na coluna 1");
+    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovações na coluna 1");
 }
 
 TEST_CASE("Materias: uma aprovacao so e dita no singular") {
@@ -344,7 +344,7 @@ TEST_CASE("Materias: uma aprovacao so e dita no singular") {
           "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "coluna": 0 } }
       ]
     })");
-    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 1 aprovacao na coluna anterior");
+    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 1 aprovação na coluna anterior");
 }
 
 TEST_CASE("Materias: indice fora da lista nao tem exigencia nem quebra") {
@@ -663,4 +663,29 @@ TEST_CASE("Materias: a lista da optativa diz item por item o que ja foi cumprido
     for (const auto& i : itens) CHECK(i.cumprido);
     CHECK(itens[1].texto.find("tem 1") != std::string::npos);
     CHECK(c.Itens(c.IndiceDe("A1"), p).empty());   // a que abre sempre nao pede nada
+}
+
+TEST_CASE("Materias: quanto falta conta as aprovacoes da regra, e na dupla vale o mais atrasado") {
+    const Materias::Lista l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "nome": "A", "chefe": "ana", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "nome": "B", "chefe": "bia", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "C", "nome": "C", "chefe": "cid", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A", "B"] } },
+        { "codigo": "D", "nome": "D", "chefe": "dora",
+          "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "coluna": 0 } } ] })");
+    const int c = l.IndiceDe("C"), d = l.IndiceDe("D");
+    Progresso adiantado, atrasado;
+    CHECK(l.AndamentoDe(c, {&adiantado}).tem == 0);
+    CHECK(l.AndamentoDe(c, {&adiantado}).precisa == 2);
+    adiantado.RegistrarNota(l.IndiceDe("A"), 70.0f, Dificuldade::Nivel::Normal);
+    atrasado.RegistrarNota(l.IndiceDe("A"), 59.0f, Dificuldade::Nivel::Normal);
+    CHECK(l.AndamentoDe(c, {&adiantado}).tem == 1);
+    CHECK(l.AndamentoDe(c, {&adiantado, &atrasado}).tem == 0);
+    CHECK(l.AndamentoDe(d, {&adiantado}).tem == 1);
+    // Nunca passa do que ela pede: "1 de 1", e nao "2 de 1".
+    adiantado.RegistrarNota(l.IndiceDe("B"), 70.0f, Dificuldade::Nivel::Normal);
+    CHECK(l.AndamentoDe(d, {&adiantado}).tem == 1);
+    // A que abre sempre nao pede nada, e sem aluno ninguem tem nada.
+    CHECK(l.AndamentoDe(l.IndiceDe("A"), {&adiantado}).precisa == 0);
+    CHECK(l.AndamentoDe(c, {}).tem == 0);
+    CHECK(l.AndamentoDe(99, {&adiantado}).precisa == 0);
 }

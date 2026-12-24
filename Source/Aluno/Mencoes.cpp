@@ -194,6 +194,14 @@ namespace Mencoes {
         return {};
     }
 
+    std::optional<Mencao> DaNota(const float nota) {
+        if (Nota::ECheia(nota)) return Mencao::NotaCheia;
+        if (nota >= kNotaDoOuro) return Mencao::Ouro;
+        if (nota >= kNotaDaPrata) return Mencao::Prata;
+        if (nota >= Progresso::kNotaDeAprovacao) return Mencao::Bronze;
+        return std::nullopt;
+    }
+
     std::string FraseDasNovas(const std::vector<Mencao>& novas) {
         if (novas.empty()) return "";
         std::string frase = novas.size() == 1 ? "Nova menção: " : "Novas menções: ";
