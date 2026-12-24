@@ -55,8 +55,14 @@ namespace QuadroDoSemestre {
     std::string Nomes(const std::vector<Aprendizados::Conexao>& conexoes);
     /// Com que cartas das provas 'aFrente' (os codigos) a 'carta' ainda se conecta, ate 'quantas':
     /// "Pode virar conexão: desvio 301, com guardrails (INF 420)."; vazia sem nenhuma. As mais proximas primeiro.
+    /// Com 'parceiro' (o nome dele), a outra peca pode ser de qualquer um dos dois: "desvio 301, se você ou J2 pegar
+    /// guardrails (INF 420).".
     std::string Plano(const Aprendizados::Caderno& caderno, Aprendizados::Id carta, const std::vector<std::string>& aFrente,
-                      const Materias::Lista& materias, std::size_t quantas);
+                      const Materias::Lista& materias, std::size_t quantas, const std::string& parceiro = {});
+    /// O da mesa do aluno 'quem': sozinho, ate duas; em dupla, uma, que e o que cabe na metade dele, e de qualquer um
+    /// dos dois - menos quando o parceiro ja tem a 'carta': com o par, a conexao seria so dele.
+    std::string Plano(const Semestre::Andamento& a, std::size_t quem, Aprendizados::Id carta,
+                      const std::vector<std::string>& aFrente, const Materias::Lista& materias);
     /// As duas linhas do aluno 'quem' nas telas do semestre. Sozinho, as de cima. Em dupla cada um tem
     /// metade da tela: a do caderno diz de quem ele e, "J2: overclock, árvore de busca.", e a das conexoes
     /// so da os nomes, "Conexão: desvio 301.", com as da dupla depois: "Com J2: await.".
@@ -67,6 +73,11 @@ namespace QuadroDoSemestre {
 
     /// "J1", "J2".
     std::string NomeDoAluno(std::size_t quem);
+    /// A etiqueta no pe da carta, uma so: as conexoes que ela fecha com o que o aluno tem ('minhas') e com o que o
+    /// parceiro tem. "ATIVA CONEXÃO: desvio 301", "CONEXÃO COM J2: desvio 301", "ATIVA 2 CONEXÕES, 1 COM J2"; vazia
+    /// sem nenhuma.
+    std::string EtiquetaDasConexoes(const std::vector<Aprendizados::Conexao>& minhas,
+                                    const std::vector<Aprendizados::Conexao>& comOParceiro, std::size_t parceiro);
     /// O que a 'carta' de um aluno faz com o caderno do parceiro, que e o aluno 'parceiro': "CONEXÃO COM J2,
     /// desvio 301 (guardrails de J2): " e a linha dela; com mais de uma, so os nomes. Vazia sem nenhuma.
     std::string ComOParceiro(Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes, std::size_t parceiro);

@@ -232,6 +232,25 @@ TEST_CASE("Semestre em dupla: as telas dizem o que se conecta entre os dois") {
           "J2 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).");
     CHECK(QuadroDoSemestre::Convite(Id::Guardrails, {}, 1).empty());
 
+    // A etiqueta da carta e uma so, com as dela e as do parceiro.
+    using V = std::vector<Conexao>;
+    CHECK(QuadroDoSemestre::EtiquetaDasConexoes({}, {}, 1).empty());
+    CHECK(QuadroDoSemestre::EtiquetaDasConexoes(V{Conexao::Desvio}, {}, 1) == "ATIVA CONEXÃO: desvio 301");
+    CHECK(QuadroDoSemestre::EtiquetaDasConexoes(V{Conexao::Desvio, Conexao::Await}, {}, 1) == "ATIVA 2 CONEXÕES");
+    CHECK(QuadroDoSemestre::EtiquetaDasConexoes({}, V{Conexao::Desvio}, 1) == "CONEXÃO COM J2: desvio 301");
+    CHECK(QuadroDoSemestre::EtiquetaDasConexoes({}, V{Conexao::Desvio, Conexao::Await}, 0) == "2 CONEXÕES COM J1");
+    CHECK(QuadroDoSemestre::EtiquetaDasConexoes(V{Conexao::Desvio}, V{Conexao::Await}, 1) == "ATIVA 2 CONEXÕES, 1 COM J2");
+
+    // O plano chama os dois: a outra peca pode ser de qualquer um. Se o parceiro ja tem a carta, com o par a conexao
+    // seria so dele, e o plano e so do aluno.
+    const std::vector<std::string> aFrente{"INF310", "INF420"};
+    CHECK(QuadroDoSemestre::Plano(a, 1, Id::Neuronio, {"INF425"}, {}) ==
+          "Pode virar conexão: rede profunda, se você ou J1 pegar regressão (INF425).");
+    CHECK(QuadroDoSemestre::Plano(a, 1, Id::Redirecionado, {"INF310"}, {}) ==
+          "Pode virar conexão: proxy reverso, com RPC (INF310).");
+    CHECK(QuadroDoSemestre::Plano(Semestre::Andamento(Provas(3)), 0, Id::Redirecionado, aFrente, {}) ==
+          "Pode virar conexão: proxy reverso, com RPC (INF310); desvio 301, com guardrails (INF420).");
+
     // Sozinho, nao ha parceiro.
     CHECK(Semestre::Andamento(Provas(3), deUm).DoParceiro(0) == nullptr);
 }
