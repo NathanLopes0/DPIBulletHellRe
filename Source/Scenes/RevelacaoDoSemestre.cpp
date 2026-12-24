@@ -111,7 +111,7 @@ RevelacaoDoSemestre::RevelacaoDoSemestre(Scene& cena, Font* fonte, DrawCaixaComp
     };
     mTitulo = texto("NOVO MODO LIBERADO!", altura * 0.24f, 60, Color::Gold);
     mLugarDoTitulo = mTitulo->GetOwner()->GetPosition();
-    mFrase = texto("A matéria secreta abriu um caminho novo: o semestre inteiro, uma prova atrás da outra.",
+    mFrase = texto("Achou que o TCC era o fim? Falta um semestre inteiro, uma prova atrás da outra.",
                    altura * 0.665f, 24, Color::White);
     mAviso = texto(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "continuar"}}, jogo->JeitoDoRodape()),
                    altura * 0.80f, 26, Color::LightYellow);

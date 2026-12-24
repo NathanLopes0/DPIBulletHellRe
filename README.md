@@ -391,7 +391,7 @@ borrados.
 
 ## O Modo Semestre
 
-Quem passa na matéria secreta abre uma terceira resposta na tela da dificuldade: um
+Quem passa no TCC abre uma terceira resposta na tela da dificuldade: um
 semestre inteiro de uma vez, **oito provas seguidas**, sorteadas das mais fáceis às
 optativas, cada uma mais apertada que a anterior. A cada aprovação o aluno escolhe **um
 de três poderes** da matéria em que acabou de passar, e eles se juntam em combos e

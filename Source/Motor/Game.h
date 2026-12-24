@@ -116,8 +116,8 @@ public:
 
     // ---- O Modo Semestre (Curso/Semestre.h) ----
 
-    /// Se esta partida pode abrir o semestre: quem joga ja passou numa secreta (D1); em dupla, basta um
-    /// dos dois (S11).
+    /// Se esta partida pode abrir o semestre: quem joga ja passou no TCC (D1); em dupla, basta um dos
+    /// dois (S11).
     [[nodiscard]] bool SemestreLiberado() const;
     /// Se o semestre ainda e novidade: quem joga nunca terminou um assim, sozinho ou em dupla
     /// (Progresso::MelhorSemestre).

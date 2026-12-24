@@ -232,7 +232,7 @@ void Game::LoadInitialScene()
             else if (mSimulacao.cena == "comojogar") ChangeScene(Scene::SceneType::ComoJogar);
             else if (mSimulacao.cena == "troca") ChangeScene(Scene::SceneType::TrocaDeAlunos);
             else if (mSimulacao.cena == "comeco") ChangeScene(Scene::SceneType::EscolhaDoComeco);
-            // A escolha da dificuldade: com a INF 216 nos --candidatos, ela mostra a entrada do semestre.
+            // A escolha da dificuldade: com o TCC nos --candidatos, ela mostra a entrada do semestre.
             else if (mSimulacao.cena == "dificuldade") ChangeScene(Scene::SceneType::EscolhaDaDificuldade);
             // Onde se gastam as horas complementares: com --horas e --melhorias, para ela ter o que mostrar.
             else if (mSimulacao.cena == "melhorias") ChangeScene(Scene::SceneType::Melhorias);

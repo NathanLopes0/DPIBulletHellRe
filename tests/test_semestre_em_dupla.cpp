@@ -38,17 +38,17 @@ namespace {
     }
 }
 
-TEST_CASE("Semestre em dupla: basta um dos dois ter passado na secreta") {
+TEST_CASE("Semestre em dupla: basta um dos dois ter passado no TCC") {
     const Materias::Lista curso = Materias::LerMaterias(R"({ "materias": [
         { "codigo": "A", "nome": "INF 1", "professor": "Ana", "chefe": "ana", "coluna": 0,
           "desbloqueio": { "tipo": "sempre" } },
-        { "codigo": "SEC", "nome": "INF 7", "professor": "Fer", "chefe": "fer", "coluna": 1,
-          "optativa": true, "secreta": true, "desbloqueio": { "tipo": "sempre" } }
+        { "codigo": "TCC", "nome": "TCC", "professor": "Tom", "chefe": "tom", "coluna": 1,
+          "orientacao": true, "desbloqueio": { "tipo": "sempre" } }
     ] })");
     Progresso passou;
-    passou.RegistrarNota(curso.IndiceDe("SEC"), 60.0f, Dificuldade::Nivel::Normal);
+    passou.RegistrarNota(curso.IndiceDe("TCC"), 60.0f, Dificuldade::Nivel::Normal);
     Progresso naoPassou;
-    naoPassou.RegistrarNota(curso.IndiceDe("SEC"), 59.0f, Dificuldade::Nivel::Normal);
+    naoPassou.RegistrarNota(curso.IndiceDe("TCC"), 59.0f, Dificuldade::Nivel::Normal);
     naoPassou.RegistrarNota(curso.IndiceDe("A"), 100.0f, Dificuldade::Nivel::Normal);
 
     CHECK(Semestre::Liberado(curso, {&passou, &naoPassou}));

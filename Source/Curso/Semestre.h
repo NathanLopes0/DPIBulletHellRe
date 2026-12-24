@@ -23,8 +23,8 @@
 /// Scene nem SDL.
 namespace Semestre {
 
-    /// O modo abre para quem ja passou numa materia secreta (a INF 216), sozinho ou em dupla, em
-    /// qualquer nivel (D1): e o recorde que conta, e nao a ultima nota.
+    /// O modo abre para quem ja passou no TCC (a materia com Materia::orientacao), sozinho ou em dupla,
+    /// em qualquer nivel (D1): e o recorde que conta, e nao a ultima nota.
     bool Liberado(const Materias::Lista& materias, const Progresso& progresso);
     /// Na dupla (S11), basta um dos dois: quem ja abriu o modo o mostra a um amigo.
     bool Liberado(const Materias::Lista& materias, const std::vector<const Progresso*>& daDupla);
@@ -33,7 +33,7 @@ namespace Semestre {
     /// da materia secreta (Materias::ChaveDaRevelacao).
     constexpr const char* kChaveDaRevelacao = "revelado@semestre";
     /// Se este aluno abriu o modo e ainda nao o viu aparecer. So conta quem abriu por conta propria: o
-    /// amigo da dupla tem a revelacao dele no dia em que passar.
+    /// amigo da dupla tem a revelacao dele no dia em que passar no TCC.
     bool FaltaRevelar(const Materias::Lista& materias, const Progresso& progresso);
 
     /// O cursor da tela de dificuldade, de cima para baixo: um dos dois niveis, lado a lado, o semestre, na
