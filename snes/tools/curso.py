@@ -79,7 +79,8 @@ def regras(assets):
             assert len(d['materias']) == 1
             r = (1, ordem.index(d['materias'][0]), 1)
         elif d['tipo'] == 'aprovadasNaColuna':
-            r = (2, d['coluna'], d['quantas'])
+            # "colunaDe": a coluna em que aquela materia esta
+            r = (2, MATERIAS[ordem.index(d['colunaDe'])][4], d['quantas'])
         else:
             assert d['tipo'] == 'sempre', d
             r = (0, 0, 0)

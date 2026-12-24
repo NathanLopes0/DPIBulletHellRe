@@ -6,6 +6,8 @@
 
 #include <algorithm>
 
+#include <SDL_log.h>
+
 #include "TextoDeCena.h"
 #include "../Entrada/Painel.h"
 #include "FundoDeCena.h"
@@ -127,61 +129,39 @@ void StageSelect::CriarIdentificacaoNaTela() {
 }
 
 void StageSelect::CreateStageButtons() {
-    const auto screenW = static_cast<float>(mGame->GetWindowWidth());
-    const auto screenH = static_cast<float>(mGame->GetWindowHeight());
-    const float startY = screenH * kTopoDaGrade;
-    const float endY = screenH * kFundoDaGrade;
-
-    // A grade vem de materias.json, e nao de listas escritas aqui; o x de cada coluna, e a pagina dela,
-    // do mapa: as obrigatorias na primeira pagina, as optativas nas seguintes.
     const Materias::Lista& materias = Materias::Carregadas();
     const int quantasColunas = materias.QuantasColunas();
-    mCamera->DefinirColunas(MapaDaGrade::Colunas(materias.QuantasColunasObrigatorias(), quantasColunas, screenW));
-    const std::vector<MapaDaGrade::Coluna>& colunas = mCamera->Colunas();
 
-    // O passo vertical de cada pagina: a coluna mais cheia dela divide a altura.
-    std::vector<size_t> maxRows(static_cast<size_t>(mCamera->Paginas()), 0);
-    for (int c = 0; c < quantasColunas; ++c) {
-        size_t& m = maxRows[static_cast<size_t>(colunas[static_cast<size_t>(c)].pagina)];
-        m = std::max(m, materias.DaColuna(c).size());
+    // As materias que aparecem, por coluna: a secreta ainda fechada nao tem nem losango, nem nome.
+    std::vector<std::vector<int>> porColuna;
+    std::vector<MapaDaGrade::Pedido> pedidos;
+    for (int coluna = 0; coluna < quantasColunas; ++coluna) {
+        std::vector<int> visiveis = materias.DaColuna(coluna);
+        visiveis.erase(std::remove_if(visiveis.begin(), visiveis.end(),
+                                      [this](const int m) { return mGame->MateriaEscondida(m); }),
+                       visiveis.end());
+        pedidos.push_back({static_cast<int>(visiveis.size()), coluna >= materias.QuantasColunasObrigatorias()});
+        porColuna.push_back(std::move(visiveis));
     }
 
-    // Criação dos botões.
+    const MapaDaGrade::Tela tela{static_cast<float>(mGame->GetWindowWidth()),
+                                 static_cast<float>(mGame->GetWindowHeight()),
+                                 {CartaoDaMateria::Canto(), CartaoDaProvaDaSemana::Canto()}};
+    mCamera->DefinirColunas(MapaDaGrade::Montar(pedidos, tela));
 
-    mGrade.assign(static_cast<size_t>(quantasColunas), {});
-
-    for (int coluna = 0; coluna < quantasColunas; ++coluna) {
-
-        const std::vector<int> daColuna = materias.DaColuna(coluna);
-        if (daColuna.empty()) continue;
-
-        const MapaDaGrade::Coluna& lugar = colunas[static_cast<size_t>(coluna)];
-        const float xPos = lugar.x;
-        const size_t linhasDaPagina = maxRows[static_cast<size_t>(lugar.pagina)];
-        // Nas paginas das optativas a grade fica acima dos cartoes, que ocupam os dois cantos de baixo.
-        const float fundo = lugar.pagina == 0 ? endY : screenH * kFundoDasOptativas;
-        const float stepY = linhasDaPagina > 1 ? (fundo - startY) / static_cast<float>(linhasDaPagina - 1) : 0.0f;
-
-        for (size_t i = 0; i < daColuna.size(); ++i) {
-
-            // Coluna de uma materia so fica centrada na vertical.
-            const float yPos = (daColuna.size() == 1)
-                                   ? (startY + fundo) / 2.0f
-                                   : startY + stepY * static_cast<float>(i);
-
-            const Materias::Materia* m = materias.Por(daColuna[i]);
-            if (m == nullptr) continue;
-            // A materia secreta ainda fechada nao aparece: nem o losango, nem o nome.
-            if (mGame->MateriaEscondida(daColuna[i])) continue;
-
-            mGrade[static_cast<size_t>(coluna)].push_back(mButtonObservers.size());
-
-            CreateButton(m->nome, (daColuna[i]),
-                         Vector2(xPos, yPos));
+    mGrade.assign(porColuna.size(), {});
+    for (size_t c = 0; c < porColuna.size(); ++c) {
+        const MapaDaGrade::Coluna& coluna = mCamera->Colunas()[c];
+        if (coluna.apertada) SDL_Log("SELECAO: a coluna %d tem materias demais (%d) e os losangos se encostam", static_cast<int>(c), pedidos[c].materias);
+        for (size_t i = 0; i < porColuna[c].size(); ++i) {
+            const MapaDaGrade::Ponto& lugar = coluna.lugares[i];
+            mGrade[c].push_back(mButtonObservers.size());
+            mAlturas.push_back(lugar.y);
+            CreateButton(materias.Por(porColuna[c][i])->nome, porColuna[c][i], Vector2(lugar.x, lugar.y));
         }
     }
 
-    // 5.
+    // O foco: a materia em que o aluno estava, ou a primeira.
     if (!mButtonObservers.empty()) {
         mSelectedIndex = 0;
         for (size_t i = 0; i < mButtonObservers.size(); ++i) {
@@ -274,7 +254,7 @@ void StageSelect::SeguirOFoco(const bool deUmaVez) {
         pagina = colunas[coluna].pagina;
     }
     mCamera->IrPara(pagina, deUmaVez);
-    if (auto* t = mTituloAtor->GetComponent<DrawTextComponent>()) t->SetText(pagina == 0 ? "ESCOLHA A MATERIA" : "OPTATIVAS");
+    if (auto* t = mTituloAtor->GetComponent<DrawTextComponent>()) t->SetText(mCamera->NasOptativas() ? "OPTATIVAS" : "ESCOLHA A MATERIA");
 }
 
 void StageSelect::OnProcessInput(const Uint8 *keyState) {
@@ -435,8 +415,8 @@ size_t StageSelect::HandleSelectedChange(const Uint8 *keyState, const size_t cur
 
     if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Cima))     return Navegacao::Cima(mGrade, currSelected);
     if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Baixo))    return Navegacao::Baixo(mGrade, currSelected);
-    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Esquerda)) return Navegacao::Esquerda(mGrade, currSelected);
-    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Direita))  return Navegacao::Direita(mGrade, currSelected);
+    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Esquerda)) return Navegacao::Esquerda(mGrade, currSelected, mAlturas);
+    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Direita))  return Navegacao::Direita(mGrade, currSelected, mAlturas);
 
     return currSelected;
 }

@@ -50,12 +50,6 @@ private:
     static constexpr int RESERVA_DE_BOTOES = 16;
     static constexpr float INPUT_DELAY = 0.2f; // Exemplo de constante para o timer
 
-    /// Onde a grade de materias comeca e termina, em fracao da altura.
-    static constexpr float kTopoDaGrade = 0.19f;
-    static constexpr float kFundoDaGrade = 0.78f;
-    /// O fundo da grade nas paginas das optativas: acima do cartao da materia.
-    static constexpr float kFundoDasOptativas = 0.56f;
-
     /// Quanto o nome de uma materia fechada fica abaixo do centro do losango.
     /// O losango tem 64 de altura, entao 44 deixa o nome logo embaixo dele.
     static constexpr float kNomeAbaixoDoCadeado = 44.0f;
@@ -65,6 +59,7 @@ private:
     static constexpr float kEntreOsAlunos = 38.0f;
 
     // ---- A montagem da tela ----
+    /// Os losangos, nas colunas dos pre-requisitos (Materias) e nos lugares que o mapa da (MapaDaGrade).
     void CreateStageButtons();
     void CreateButton(const std::string& text, int subject, const Vector2& position);
     /// O titulo e o avanco no curso.
@@ -112,6 +107,7 @@ private:
     /// A forma da grade, montada em CreateStageButtons junto com os botoes. mGrade[coluna][linha] =
     /// indice em mButtonObservers.
     Navegacao::Grade mGrade;
+    std::vector<float> mAlturas;   ///< o y de cada botao, na ordem deles
 
     Actor* mTituloAtor = nullptr;
 

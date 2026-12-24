@@ -11,6 +11,7 @@
 #include <SDL_pixels.h>
 
 #include "../../Aluno/Exportacao.h"
+#include "../../Curso/MapaDaGrade.h"
 #include "../../Motor/Math.h"
 #include "../SelosDeMencao.h"
 
@@ -31,6 +32,11 @@ public:
     void Mostrar(int materia);
     /// 'escondido': a revelacao esta na frente, e o neon espera.
     void Atualizar(float deltaTime, bool escondido);
+
+    /// O canto da tela que ele cobre: a grade fica acima dele.
+    [[nodiscard]] static MapaDaGrade::Cartao Canto() {
+        return {kX - kLargura / 2.0f, kX + kLargura / 2.0f, kY - kAltura / 2.0f};
+    }
 
 private:
     static constexpr float kX = 268.0f;

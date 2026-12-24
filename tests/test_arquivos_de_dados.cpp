@@ -72,6 +72,7 @@
 #include "../Source/Attacks/JogosDigitais.h"
 #include <regex>
 #include "../Source/Attacks/PastaDoChefe.h"
+#include "../Source/Curso/MapaDaGrade.h"
 #include "../Source/Curso/Materias.h"
 #include "../Source/Curso/Orientacao.h"
 #include "../Source/Curso/Agravantes/Agravantes.h"
@@ -1680,18 +1681,36 @@ TEST_CASE("Dados: toda materia com professor ja tem batalha - o TCC foi a ultima
     CHECK(comProfessorSemChefe == 0);
 }
 
-TEST_CASE("Dados: toda coluna do curso depende da anterior, entao a grade pode ser ligada") {
+TEST_CASE("Dados: a grade sai dos pre-requisitos, e cada coluna se liga a de tras") {
 
-    // E o que autoriza a tela de selecao a desenhar o tronco entre as colunas.
-    // As optativas ficam de fora: estao em outra pagina, e nao se ligam ao TCC.
+    // Ninguem escreve a coluna no materias.json. Uma materia nova muda estes numeros: confira a tela e
+    // atualize-os.
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
     REQUIRE(l.QuantasColunas() == 9);
     REQUIRE(l.QuantasColunasObrigatorias() == 5);
 
-    CHECK_FALSE(l.ColunaDependeDaAnterior(0));
+    std::vector<size_t> quantas;
+    for (int c = 0; c < l.QuantasColunas(); ++c) quantas.push_back(l.DaColuna(c).size());
+    CHECK(quantas == std::vector<size_t>{1, 1, 5, 5, 1, 1, 1, 1, 1});
+    CHECK(l.CodigoDe(l.DaColuna(4).front()) == "TCC");
+    CHECK(l.CodigoDe(l.DaColuna(8).front()) == "INF216");
+
+    // Cabem todas, sem uma encostar na outra (a tela de test_mapa_da_grade.cpp).
+    std::vector<MapaDaGrade::Pedido> pedidos;
+    for (int c = 0; c < l.QuantasColunas(); ++c) {
+        pedidos.push_back({static_cast<int>(quantas[static_cast<size_t>(c)]), c >= l.QuantasColunasObrigatorias()});
+    }
+    for (const auto& c : MapaDaGrade::Montar(pedidos, {1200.0f, 800.0f, {{68.0f, 468.0f, 501.0f}, {910.0f, 1182.0f, 564.0f}}})) {
+        CHECK_FALSE(c.apertada);
+    }
+
+    // Todas as obrigatorias tem linha chegando da coluna de tras.
     for (int c = 1; c < l.QuantasColunasObrigatorias(); ++c) {
-        CAPTURE(c);
-        CHECK(l.ColunaDependeDaAnterior(c));
+        for (const int m : l.DaColuna(c)) {
+            CAPTURE(l.CodigoDe(m));
+            const std::vector<int> antes = l.DaColuna(c - 1);
+            CHECK(std::any_of(antes.begin(), antes.end(), [&](const int a) { return l.Pede(m, a); }));
+        }
     }
 }
 

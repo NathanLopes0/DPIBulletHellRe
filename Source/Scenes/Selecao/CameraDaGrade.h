@@ -14,7 +14,7 @@ class Font;
 class Game;
 class Scene;
 
-/// O mapa: as obrigatorias na primeira pagina, as optativas nas seguintes (MapaDaGrade.h). Quem poe um ator
+/// O mapa: as paginas das obrigatorias, e depois delas as das optativas (MapaDaGrade.h). Quem poe um ator
 /// na grade o entrega aqui, e ele desliza com a camera.
 class CameraDaGrade {
 public:
@@ -25,6 +25,8 @@ public:
     [[nodiscard]] int Paginas() const { return mPaginas; }
     /// A pagina para onde ela vai, ou em que ja esta.
     [[nodiscard]] int Pagina() const { return mPagina; }
+    /// Se ela esta (ou vai) na ala das optativas.
+    [[nodiscard]] bool NasOptativas() const { return EhDasOptativas(mPagina); }
 
     /// 'ator' passa a andar com a camera. O lugar dele e o da camera na primeira pagina.
     void Levar(Actor* ator);
@@ -42,6 +44,7 @@ private:
         Vector2 base;
     };
     void Reposicionar();
+    [[nodiscard]] bool EhDasOptativas(int pagina) const;
     /// As setas que dizem que ha outra pagina de cada lado.
     void AtualizarDicas();
 

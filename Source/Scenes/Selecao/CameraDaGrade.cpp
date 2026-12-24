@@ -4,6 +4,8 @@
 
 #include "CameraDaGrade.h"
 
+#include <algorithm>
+
 #include "../../Actors/Actor.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Motor/Game.h"
@@ -15,6 +17,12 @@ CameraDaGrade::CameraDaGrade(Scene& cena, Font* fonte) : mCena(cena), mGame(cena
 void CameraDaGrade::DefinirColunas(std::vector<MapaDaGrade::Coluna> colunas) {
     mColunas = std::move(colunas);
     mPaginas = MapaDaGrade::Paginas(mColunas);
+}
+
+bool CameraDaGrade::EhDasOptativas(const int pagina) const {
+    return std::any_of(mColunas.begin(), mColunas.end(), [pagina](const MapaDaGrade::Coluna& c) {
+        return c.optativa && c.pagina == pagina && !c.lugares.empty();
+    });
 }
 
 void CameraDaGrade::Levar(Actor* ator) {
@@ -63,8 +71,14 @@ void CameraDaGrade::AtualizarDicas() {
     }
     if (mDicaDireita) {
         auto* d = mDicaDireita->GetComponent<DrawTextComponent>();
-        d->SetText(mPagina == 0 ? "OPTATIVAS »" : "MAIS »");
+        d->SetText(!NasOptativas() && EhDasOptativas(mPagina + 1) ? "OPTATIVAS »" : "MAIS »");
         d->SetIsVisible(mPagina + 1 < mPaginas);
     }
-    if (mDicaEsquerda) mDicaEsquerda->GetComponent<DrawTextComponent>()->SetIsVisible(mPagina > 0);
+    if (mDicaEsquerda) {
+        auto* e = mDicaEsquerda->GetComponent<DrawTextComponent>();
+        e->SetText(NasOptativas() && !EhDasOptativas(mPagina - 1) ? "« OBRIGATÓRIAS" : "« MAIS");
+        e->SetIsVisible(mPagina > 0);
+        // Entre as obrigatorias ha linhas vindo da pagina de tras: a seta desce, para nao ficar em cima delas.
+        mDicaEsquerda->SetPosition(Vector2(96.0f, h * (NasOptativas() ? 0.48f : 0.6f)));
+    }
 }

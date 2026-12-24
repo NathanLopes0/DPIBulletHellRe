@@ -6,6 +6,8 @@
 
 #include <vector>
 
+#include "../../Curso/MapaDaGrade.h"
+
 class Actor;
 class CameraDaGrade;
 class Font;
@@ -23,12 +25,19 @@ public:
     void Mostrar(int materia);
     void Esconder();
 
+    /// O canto da tela que ele cobre: a grade fica acima dele.
+    [[nodiscard]] static MapaDaGrade::Cartao Canto() {
+        return {kX - kLargura / 2.0f, kX + kLargura / 2.0f, kY - kAltura / 2.0f};
+    }
+
 private:
     static constexpr float kX = 1046.0f;
     static constexpr float kY = 652.0f;
     static constexpr float kLargura = 272.0f;
     static constexpr float kAltura = 176.0f;
     static constexpr int kOrdem = 70;
+    /// Mais perto que isto da de cima, a marca cairia em cima do nome dela.
+    static constexpr float kFolgaDaMarca = 106.0f;
 
     Scene& mCena;
     Game* mGame;

@@ -23,20 +23,36 @@ LigacoesDaGrade::LigacoesDaGrade(Scene& cena, CameraDaGrade& camera, const Naveg
     for (size_t c = 0; c + 1 < grade.size(); ++c) {
 
         if (grade[c].empty() || grade[c + 1].empty()) continue;
-        if (!materias.ColunaDependeDaAnterior(static_cast<int>(c) + 1)) continue;
-        // De uma pagina para a outra nao ha linha: o corredor muda de ala.
-        if (mCamera.Colunas()[c].pagina != mCamera.Colunas()[c + 1].pagina) continue;
+        // De uma pagina para a outra, so entre as obrigatorias: a linha sai pela beira da tela e chega na
+        // seguinte. Na ala das optativas o corredor muda.
+        const MapaDaGrade::Coluna& esta = mCamera.Colunas()[c];
+        const MapaDaGrade::Coluna& seguinte = mCamera.Colunas()[c + 1];
+        if (esta.pagina != seguinte.pagina && (esta.optativa || seguinte.optativa)) continue;
 
-        const float xEsquerda = botoes[grade[c].front()]->GetPosition().x
-                              + StageSelectButton::kMetade;
-        const float xDireita = botoes[grade[c + 1].front()]->GetPosition().x
-                             - StageSelectButton::kMetade;
+        // So quem pede, e quem e pedido: uma linha a mais diria que uma materia depende de outra.
+        const auto pede = [&](const size_t quem, const size_t qual) {
+            return materias.Pede(botoes[quem]->GetSubject(), botoes[qual]->GetSubject());
+        };
+        std::vector<size_t> saem, chegam;
+        for (const size_t i : grade[c]) {
+            if (std::any_of(grade[c + 1].begin(), grade[c + 1].end(), [&](const size_t j) { return pede(j, i); })) saem.push_back(i);
+        }
+        for (const size_t j : grade[c + 1]) {
+            if (std::any_of(grade[c].begin(), grade[c].end(), [&](const size_t i) { return pede(j, i); })) chegam.push_back(j);
+        }
+        if (saem.empty()) continue;
+
+        // O tronco fica no meio do vao entre as duas colunas; num zigue-zague, cada ramo sai da ponta do seu losango.
+        float xEsquerda = botoes[grade[c].front()]->GetPosition().x;
+        for (const size_t i : grade[c]) xEsquerda = std::max(xEsquerda, botoes[i]->GetPosition().x);
+        float xDireita = botoes[grade[c + 1].front()]->GetPosition().x;
+        for (const size_t i : grade[c + 1]) xDireita = std::min(xDireita, botoes[i]->GetPosition().x);
         const float xTronco = (xEsquerda + xDireita) / 2.0f;
 
         // O tronco, em pedacos de uma altura de botao a outra: a luz acende so os do caminho.
         std::vector<float> alturas;
-        for (const size_t lado : {c, c + 1}) {
-            for (const size_t i : grade[lado]) alturas.push_back(botoes[i]->GetPosition().y);
+        for (const auto* lado : {&saem, &chegam}) {
+            for (const size_t i : *lado) alturas.push_back(botoes[i]->GetPosition().y);
         }
         std::sort(alturas.begin(), alturas.end());
         alturas.erase(std::unique(alturas.begin(), alturas.end()), alturas.end());
@@ -45,16 +61,12 @@ LigacoesDaGrade::LigacoesDaGrade(Scene& cena, CameraDaGrade& camera, const Naveg
                   {static_cast<int>(c), -1, alturas[k], alturas[k + 1]});
         }
 
-        for (const size_t i : grade[c]) {
+        const auto ramo = [&](const size_t i, const float de, const float ate) {
             const float y = botoes[i]->GetPosition().y;
-            Linha((xEsquerda + xTronco) / 2.0f, y, xTronco - xEsquerda, kGrossura,
-                  {static_cast<int>(c), static_cast<int>(i), y, y});
-        }
-        for (const size_t i : grade[c + 1]) {
-            const float y = botoes[i]->GetPosition().y;
-            Linha((xTronco + xDireita) / 2.0f, y, xDireita - xTronco, kGrossura,
-                  {static_cast<int>(c), static_cast<int>(i), y, y});
-        }
+            Linha((de + ate) / 2.0f, y, ate - de, kGrossura, {static_cast<int>(c), static_cast<int>(i), y, y});
+        };
+        for (const size_t i : saem) ramo(i, botoes[i]->GetPosition().x + StageSelectButton::kMetade, xTronco);
+        for (const size_t i : chegam) ramo(i, xTronco, botoes[i]->GetPosition().x - StageSelectButton::kMetade);
     }
 }
 

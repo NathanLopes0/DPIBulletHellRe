@@ -17,7 +17,7 @@ class Scene;
 class StageSelectButton;
 
 /// O curso como mapa, e nao como losangos soltos: o tronco entre duas colunas, com um ramo para cada
-/// materia dos dois lados. Na troca de foco, a luz corre pelo caminho (MapaDaGrade::Caminho).
+/// materia dos dois lados: a que pede alguma coisa da coluna de tras, e a que ela pede. Na troca de foco, a luz corre pelo caminho (MapaDaGrade::Caminho).
 class LigacoesDaGrade {
 public:
     /// Le a posicao dos 'botoes', ja no lugar. 'grade'[coluna][linha] e um indice deles.

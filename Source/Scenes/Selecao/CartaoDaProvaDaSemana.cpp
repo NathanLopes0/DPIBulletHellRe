@@ -4,6 +4,7 @@
 
 #include "CartaoDaProvaDaSemana.h"
 
+#include <algorithm>
 #include <string>
 
 #include "CameraDaGrade.h"
@@ -94,8 +95,14 @@ CartaoDaProvaDaSemana::CartaoDaProvaDaSemana(Scene& cena, Font* fonte, CameraDaG
     // A marca em cima do botao da materia da semana: e ela que chama o cursor.
     for (const StageSelectButton* botao : botoes) {
         if (!botao || botao->GetSubject() != materia) continue;
-        auto* marca = CriarTexto(mCena, mFonte, "PROVA DA SEMANA", botao->GetPosition() + Vector2(0.0f, -44.0f),
-                                 13, 160, 20);
+        // Numa coluna cheia, o nome da materia fechada de cima ocupa esse lugar: a marca encolhe e vai para o lado.
+        const Vector2 onde = botao->GetPosition();
+        const bool ocupado = std::any_of(botoes.begin(), botoes.end(), [&](const StageSelectButton* outro) {
+            const Vector2 p = outro->GetPosition();
+            return p.x == onde.x && p.y < onde.y && onde.y - p.y < kFolgaDaMarca && !mGame->IsStageUnlocked(outro->GetSubject());
+        });
+        auto* marca = CriarTexto(mCena, mFonte, ocupado ? "SEMANA" : "PROVA DA SEMANA",
+                                 onde + Vector2(ocupado ? 58.0f : 0.0f, -44.0f), 13, 160, 20);
         marca->SetColor(Color::Gold);
         camera.Levar(marca->GetOwner());
     }
