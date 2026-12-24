@@ -1,6 +1,6 @@
 //
-// As regras puras dos poderes da INF 332: a divisao e conquista, o algoritmo guloso, a analise
-// amortizada, as n-rainhas, a particao e o problema da mochila. O lado SDL de cada um esta em
+// As regras puras dos poderes da INF 332: a divisao e conquista, o algoritmo guloso, o fecho
+// convexo, as n-rainhas, a particao e o problema da mochila. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF332.cpp.
 //
 
@@ -44,25 +44,18 @@ namespace Aprendizados {
         int Alvo(Vector2 duvida, const std::vector<Vector2>& derrubaveis);
     }
 
-    // ---- A analise amortizada (INF 332): parado, o aluno junta credito; andando, gasta e corre ----
-    namespace Amortizada {
-        /// Uma moeda a cada kJuntar (s) parado, ate kMoedas; cada uma paga kPorMoeda (s) de corrida kFator
-        /// vezes mais rapida.
-        constexpr float kJuntar = 0.5f;
-        constexpr int kMoedas = 4;
-        constexpr float kPorMoeda = 0.5f;
-        constexpr float kFator = 1.5f;
-        /// As moedas (o potencial), o tempo juntando a proxima e o que falta da que se gasta (s).
-        struct Conta {
-            int moedas = 0;
-            float juntando = 0.0f;
-            float gastando = 0.0f;
-        };
-        /// A conta depois de 'dt' s: parado, junta; andando, a moeda da vez paga a corrida, e acabada entra
-        /// a proxima. Cada um so anda o seu relogio: parar nao perde a moeda que se gasta.
-        Conta Passar(Conta c, bool andando, float dt);
-        /// Andando, se o aluno corre: ha moeda sendo gasta.
-        bool Corre(const Conta& c);
+    // ---- O fecho convexo (INF 332): cada raspao marca um ponto, e o que o contorno cerca some ----
+    namespace FechoConvexo {
+        /// Cada raspao marca onde o aluno estava; com kRaspoes pontos, o contorno se fecha em kFecha (s), e os tiros
+        /// dentro dele, ou a ate kMargem (px), somem. Raspar em lugares diferentes cerca mais.
+        constexpr int kRaspoes = 5;
+        constexpr float kFecha = 0.3f;
+        constexpr float kMargem = 48.0f;
+        /// Os cantos do fecho de 'pontos', em volta dele (a cadeia monotona de Andrew). Um ponto so, ou todos no
+        /// mesmo lugar, e ele mesmo; todos numa reta, as duas pontas.
+        std::vector<Vector2> Fecho(std::vector<Vector2> pontos);
+        /// Se 'onde' esta dentro do 'fecho', ou a ate 'margem' (px) dele.
+        bool Dentro(const std::vector<Vector2>& fecho, Vector2 onde, float margem = kMargem);
     }
 
     // ---- As n-rainhas (INF 332): quatro rainhas em volta do aluno apagam os tiros nas linhas delas ----

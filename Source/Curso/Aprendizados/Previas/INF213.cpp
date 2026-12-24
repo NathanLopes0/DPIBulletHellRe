@@ -1,5 +1,5 @@
 //
-// As previas dos poderes da INF 213 (o Salles): a arvore de busca, a fila circular, a lista
+// As previas dos poderes da INF 213 (o Salles): a arvore de busca, a arvore AVL, a lista
 // encadeada, a heap e a pilha. As regras deles estao em Poderes/INF213.h.
 //
 
@@ -108,42 +108,32 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDaFila(const float t) {
+        Quadro PreviaDaAvl(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
-            constexpr float kY = 0.78f;
-            constexpr float kRapidez = 0.3f;
-            constexpr float kComeco = 0.32f;
-            constexpr float kMinimo = 0.04f;
-            constexpr float kMaximo = 0.96f;
-            constexpr float kVolta = (kComeco - kMinimo) / kRapidez;
-            constexpr float kLigou = 0.4f;
-            const float x = t < kVolta ? kComeco - kRapidez * t : kMaximo - kRapidez * (t - kVolta);
-
-            // Os tiros caem na esquerda: ele sai por ali e entra pela direita.
-            for (int k = 0; k < 3; ++k) {
-                NoCampo(q, Marca::TiroDoProfessor, 0.1f + 0.1f * static_cast<float>(k),
-                        0.25f + std::fmod(t * 0.25f + 0.2f * static_cast<float>(k), 0.7f));
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.62f;
+            constexpr float kFecha = 0.95f;
+            constexpr float kGiro = 1.0f;
+            constexpr float kPx = 600.0f;   // a largura do campo na luta: a rotacao conta em px
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            const int passaram = Raspar(q, kX, kY, {{0.35f, 1.0f}, {0.85f, 1.0f}}, t);
+            // Os tiros em volta: na rotacao, cada um da meia-volta no aluno e sai para longe.
+            const std::pair<float, float> kTiros[] = {{-0.16f, -0.12f}, {0.05f, -0.22f}, {0.20f, -0.10f}, {0.24f, 0.10f}};
+            const float u = Fase(t, kFecha, kFecha + kGiro);
+            const float foge = std::max(0.0f, t - kFecha - kGiro) * 0.9f;
+            for (const auto& [dx, dy] : kTiros) {
+                const Vector2 d = Avl::Girar(Vector2(dx, dy) * kPx, -1, u) * ((1.0f + foge) / kPx);
+                const float x = kX + d.x;
+                const float y = kY + d.y * kAspecto + (t < kFecha ? 0.04f * (t - kFecha) : 0.0f);
+                NoCampo(q, Marca::TiroDoProfessor, x, y);
+                if (u > 0.0f && u < 1.0f) Tracar(q, Marca::Efeito, kX, kY, x, y);
             }
-
-            // As bordas ligadas: tracejadas, de alto a baixo.
-            if (t >= kLigou) {
-                for (const float bx : {0.02f, 0.98f}) {
-                    for (float y = 0.06f; y < 0.94f; y += 0.08f) Tracar(q, Marca::Efeito, bx, y, bx, y + 0.04f);
-                }
-            }
-            // A volta: um anel onde ele sai e outro onde ele entra.
-            const float anel = Fase(t, kVolta, kVolta + 0.6f);
-            if (t >= kVolta && anel < 1.0f) {
-                Circulo(q, Marca::Efeito, kMinimo, kY, 0.02f + 0.06f * anel, 10);
-                Circulo(q, Marca::Efeito, kMaximo, kY, 0.08f - 0.06f * anel, 10);
-            }
-            if (t >= kVolta && t < kVolta + 0.9f) q.rotulos.push_back({"(i + 1) % n", 0.78f, kY - 0.12f});
-
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kLigou          ? "a cada 12 s, as bordas se ligam"
-                        : t < kVolta + 0.9f ? "saindo de um lado, entra do outro"
-                                            : "por 4 s, só pelos lados";
+            // O peso dos raspoes de um lado so.
+            for (int k = 0; k < passaram && u <= 0.0f; ++k) Circulo(q, Marca::Efeito, kX + 0.1f + 0.035f * static_cast<float>(k), kY, 0.012f, 8);
+            if (u > 0.0f && u < 1.0f) q.rotulos.push_back({"rotação à esquerda", 0.5f, 0.9f});
+            q.legenda = t < kFecha           ? "dois raspões a mais pela direita"
+                        : t < kFecha + kGiro ? "a árvore gira os tiros em volta"
+                                             : "e eles saem para longe de você";
             return q;
         }
 

@@ -41,8 +41,9 @@ namespace {
             a.x = onde.x;
             a.y = onde.y;
             if (const auto* rb = p->GetComponent<RigidBodyComponent>()) {
-                a.vx = rb->GetVelocity().x;
-                a.vy = rb->GetVelocity().y;
+                // Em camera lenta (o overclock do semestre), ele ve os tiros lentos, como todo mundo.
+                a.vx = rb->GetVelocity().x * gerente->Freado();
+                a.vy = rb->GetVelocity().y * gerente->Freado();
             }
             if (const auto* colisor = p->GetComponent<CircleColliderComponent>()) a.raio = colisor->GetRadius();
             ameacas.push_back(a);
@@ -215,11 +216,10 @@ bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& anda
     }
     float raio = 6.0f;
     if (const auto* colisor = aluno.GetComponent<CircleColliderComponent>()) raio = colisor->GetRadius();
-    // O impulso que desce tem hora de acabar; o que um poder renova a cada quadro nao desce. O que espera o
-    // embalo nao esta na velocidade de agora.
+    // O impulso que desce tem hora de acabar; o que alguem renova a cada quadro nao desce.
     Simulacao::Impulso impulso;
     const float resta = aluno.RestaDoImpulso();
-    if (resta > 0.0f && resta < mRestaDoImpulso && aluno.ImpulsoValendo()) impulso = {aluno.FatorDoImpulso(), resta};
+    if (resta > 0.0f && resta < mRestaDoImpulso) impulso = {aluno.FatorDoImpulso(), resta};
     mRestaDoImpulso = resta;
     const Simulacao::Rumo r = Simulacao::Desviar(eu.x, eu.y, raio, aluno.VelocidadeDeAndar(), ameacas, alvoX, alvoY, faixa,
                                                  Simulacao::Rumo{mRumoX, mRumoY}, ZonasAVista(aluno, batalha), impulso);

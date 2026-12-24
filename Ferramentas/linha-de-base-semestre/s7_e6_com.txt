@@ -1,4 +1,4 @@
-ETAPA 6 materia=INF425 nivel=dificil agravante=2 fasesExtras=2 aperto=2 aprendizados=indice,guloso,dma,preguicosa,guardrails
+ETAPA 6 materia=INF425 nivel=dificil agravante=2 fasesExtras=2 aperto=2 aprendizados=orderby,guloso,dma,preguicosa,guardrails
 q00060 nota=40.9520 sofridos=0
 q00120 nota=41.9040 sofridos=0
 q00180 nota=44.7600 sofridos=0
@@ -10,29 +10,30 @@ q00480 nota=55.2321 sofridos=0
 q00540 nota=62.7494 sofridos=0
 q00600 nota=63.1867 sofridos=0
 q00660 nota=55.8160 sofridos=1
-q00720 nota=57.2440 sofridos=1
-q00780 nota=59.1480 sofridos=1
-q00840 nota=51.3480 sofridos=2
-q00900 nota=46.5626 sofridos=3
-q00960 nota=47.0386 sofridos=3
-q01020 nota=40.1906 sofridos=4
-q01080 nota=40.6666 sofridos=4
-q01140 nota=41.6187 sofridos=4
-q01200 nota=35.8813 sofridos=5
-q01260 nota=36.8333 sofridos=5
-q01320 nota=38.7373 sofridos=5
-q01380 nota=35.8560 sofridos=6
-q01440 nota=41.0920 sofridos=6
-q01500 nota=40.2734 sofridos=7
-q01560 nota=40.8828 sofridos=8
-q01620 nota=33.2414 sofridos=9
-q01680 nota=26.2348 sofridos=10
-q01740 nota=14.7601 sofridos=12
-q01800 nota=18.5681 sofridos=12
-q01860 nota=23.0108 sofridos=12
-q01920 nota=20.2881 sofridos=13
-q01980 nota=8.1788 sofridos=15
-q02040 nota=10.7174 sofridos=15
-q02100 nota=8.3121 sofridos=16
-q02160 nota=5.1134 sofridos=17
-FIM nota=0.0000 acertos_sofridos=18 acertos_dados=153 aprovado=0
+q00720 nota=56.7680 sofridos=1
+q00780 nota=58.6720 sofridos=1
+q00840 nota=58.6720 sofridos=1
+q00900 nota=54.0453 sofridos=2
+q00960 nota=54.5213 sofridos=2
+q01020 nota=47.1973 sofridos=3
+q01080 nota=47.6733 sofridos=3
+q01140 nota=48.6253 sofridos=3
+q01200 nota=42.8880 sofridos=4
+q01260 nota=43.8400 sofridos=4
+q01320 nota=45.2680 sofridos=4
+q01380 nota=42.8627 sofridos=5
+q01440 nota=47.3054 sofridos=5
+q01500 nota=44.7414 sofridos=6
+q01560 nota=45.8268 sofridos=7
+q01620 nota=38.1855 sofridos=8
+q01680 nota=31.1788 sofridos=9
+q01740 nota=19.7041 sofridos=11
+q01800 nota=23.5121 sofridos=11
+q01860 nota=27.4788 sofridos=11
+q01920 nota=25.2321 sofridos=12
+q01980 nota=21.0815 sofridos=13
+q02040 nota=23.1441 sofridos=13
+q02100 nota=18.3588 sofridos=14
+q02160 nota=15.4775 sofridos=15
+q02220 nota=11.4855 sofridos=16
+FIM nota=0.0000 acertos_sofridos=18 acertos_dados=160 aprovado=0

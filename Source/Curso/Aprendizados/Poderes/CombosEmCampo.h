@@ -7,7 +7,6 @@
 
 #include <vector>
 
-#include "../../../Motor/Math.h"
 #include "../Caderno.h"
 #include "../Ritmo.h"
 
@@ -26,32 +25,15 @@ namespace Aprendizados {
         int Vale(const Caderno& caderno);
     }
 
-    // ---- O cache (o combo de movimento): o ritmo mais rapido, e os lugares guardados ----
-    namespace Cache {
-        /// Os poderes de movimento andam o relogio 30% mais depressa fora da vez.
-        constexpr float kNaEspera = 1.3f;
-        /// Um lugar guardado a cada tanto (s) sem levar tiro, ate kLugares: sai o mais velho. Levar
-        /// tiro invalida o cache inteiro.
-        constexpr float kEntreLugares = 0.5f;
-        constexpr int kLugares = 8;
-        /// O cache hit: armado, o acerto nao conta - o aluno volta ao lugar guardado mais livre, a pelo
-        /// menos kLonge px de onde o tiro pegou (mais perto, o mesmo tiro pegaria de novo). Arma aos
-        /// kPrimeiro s de luta, e de novo kRecarga s depois de cada hit.
-        constexpr float kPrimeiro = 6.0f;
-        constexpr float kRecarga = 10.0f;
-        constexpr float kLonge = 70.0f;
-        /// O lugar mais livre: o que tem menos tiros a menos de kVizinhanca px - no empate, o mais novo.
-        constexpr float kVizinhanca = 120.0f;
-        /// O indice do lugar mais livre entre 'lugares' (do mais velho ao mais novo), com os tiros do
-        /// professor em 'tiros'; -1 sem lugar nenhum.
-        int MaisLivre(const std::vector<Vector2>& lugares, const std::vector<Vector2>& tiros);
-        /// O lugar do cache hit, com o tiro pegando em 'aqui': o indice, em 'lugares', do mais livre
-        /// entre os que ficam a pelo menos kLonge px dali; -1 sem nenhum.
-        int Destino(const std::vector<Vector2>& lugares, Vector2 aqui, const std::vector<Vector2>& tiros);
-        /// Se esta armado aos 't' s, com o ultimo hit aos 'ultimo' s (negativo: nenhum).
-        bool Armado(float t, float ultimo);
-        /// A barra aos 't' s: cheia armado; enchendo ate armar.
-        Recarga EmT(float t, float ultimo);
+    // ---- O off-by-one (o combo de raspao): errar por um, de proposito ----
+    namespace OffByOne {
+        /// A conta de cada poder de raspao comeca em 1, e nao em zero (Raspoes::Conta::ComecarDeUm).
+        ///
+        /// A faixa do raspao fica kMaisLarga vezes mais larga (Regras/Raspao.h), e cada raspao solta uma Duvida a
+        /// mais no professor: no maximo kMaximo a cada kJanela (s).
+        constexpr float kMaisLarga = 1.25f;
+        constexpr int kMaximo = 3;
+        constexpr float kJanela = 1.0f;
     }
 
     // ---- A redundancia (o combo de defesa): o RAID 1 ----

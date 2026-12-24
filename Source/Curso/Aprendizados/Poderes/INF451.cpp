@@ -6,11 +6,9 @@
 
 #include <cmath>
 
-#include "../../../Regras/Raspao.h"
-
 namespace Aprendizados {
 
-    bool Swap::Saiu(const float distancia, const float raio) { return distancia - raio > Raspao::kAlcance; }
+    bool Swap::Saiu(const float distancia, const float raio, const float alcance) { return distancia - raio > alcance; }
 
     bool Swap::Disco::Guardar(const float t) {
         if (Quantos() >= kCabem) return false;
@@ -31,21 +29,6 @@ namespace Aprendizados {
         const int eram = Quantos();
         mEntradas.clear();
         return eram;
-    }
-
-    int TrocaDeContexto::Lado(const Vector2 rumo) {
-        if (rumo.x >= kDeLado) return 1;
-        return rumo.x <= -kDeLado ? -1 : 0;
-    }
-
-    bool TrocaDeContexto::Armado(const float t, const float ultimo) {
-        return ultimo < 0.0f ? t >= kEspera : t - ultimo >= kEspera;
-    }
-
-    Recarga TrocaDeContexto::EmT(const float t, const float ultimo) {
-        if (Armado(t, ultimo)) return {true, 1.0f};
-        const float de = ultimo < 0.0f ? 0.0f : ultimo;
-        return Enchendo(de, de + kEspera, t);
     }
 
     std::optional<float> Kill9::Chega(const Vector2 ate, const Vector2 velocidade, const float perto) {

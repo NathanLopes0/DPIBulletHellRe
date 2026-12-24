@@ -54,7 +54,6 @@ namespace PoderesDoAluno {
 
     void SinaisEmCampo::Desenhar(Campo& campo) {
         DesenharAsOndas(campo);
-        RiscarAPressa(campo);
         SeguirAsDuvidas(campo);
     }
 
@@ -77,21 +76,6 @@ namespace PoderesDoAluno {
                     l.Acrescentar(centro + Vector2(r.x0, r.y0) * onda.raio, centro + Vector2(r.x1, r.y1) * onda.raio, cor);
                 }
             }
-        }
-    }
-
-    void SinaisEmCampo::RiscarAPressa(Campo& campo) const {
-        const auto* corpo = campo.aluno.GetComponent<RigidBodyComponent>();
-        if (!campo.aluno.ImpulsoValendo() || !corpo) return;
-        Vector2 rumo = corpo->GetVelocity();
-        if (rumo.LengthSq() < 1.0f) return;
-        rumo.Normalize();
-        const Vector2 lado(-rumo.y, rumo.x);
-        const Vector2 centro = campo.Centro();
-        for (int k = 0; k < S::kRiscos; ++k) {
-            const S::RiscoDaPressa r = S::Pressa(campo.Relogio(), k);
-            const Vector2 base = centro + lado * r.lado;
-            campo.Linhas().Acrescentar(base - rumo * r.de, base - rumo * r.ate, ComAlfa(campo.Cor(), r.opacidade));
         }
     }
 

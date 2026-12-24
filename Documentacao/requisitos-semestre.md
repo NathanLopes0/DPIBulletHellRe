@@ -75,10 +75,11 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
 | D13 | No gabinete | **Proposta**: a escolha entre as provas tem tempo (parado, escolhe sozinho), e o semestre largado pela ociosidade conta como abandonado |
-| D14 | Quantos poderes por matéria | **Decidido**: **seis** por matéria (cinco até a D16), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os seis são um de cada classe — tiro, defesa, campo, movimento e Ponto Extra — e mais um de qualquer das quatro primeiras |
+| D14 | Quantos poderes por matéria | **Decidido**: **seis** por matéria (cinco até a D16), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os seis são um de cada classe — tiro, defesa, campo, raspão e Ponto Extra — e mais um de qualquer das quatro primeiras |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), e o quinto, o do Ponto Extra, veio com a D16 |
 | D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
 | D17 | Oito provas | **Decidido** (23/12/2026): oito matérias, e não seis, para caber mais de uma *build*. **Proposta**: três fáceis, duas médias, duas difíceis e uma optativa, com os extras da D4 subindo aos poucos e um **aperto** nas quatro últimas (1, 2, 2 e 3): cada grau põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota, porque quem chega lá tem até sete aprendizados (4.8, 7.9) |
+| D18 | A classe Raspão | **Decidido** (23/12/2026): os efeitos que acontecem quando o aluno passa de raspão em tantos tiros viram uma classe, com uma *build* só deles, **no lugar da de movimento** (4.9). Se a primeira carta de cada classe libera algo, como a do Ponto Extra libera, fica para depois |
 
 ## 3. Os sistemas
 
@@ -183,7 +184,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   não no `Player`: ele é do semestre, e a batalha o recebe pronto.
 
   Cada assunto mora no seu arquivo (era um `Aprendizados.cpp` só até o passo 10):
-  `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo`, `Impulso`, `Sinais` (V10),
+  `Catalogo`, `Caderno`, `Cartas`, `Combos`, `Ritmo`, `Raspoes` (a conta e o descanso
+  da classe Raspão, 4.9), `Rumo` (para que lado se anda, e a virada), `Sinais` (V10),
   `Estrelas` (o Ponto Extra, 4.8) e `Andares` (o lugar dos desenhos em cima do aluno)
   na raiz; em `Poderes/`, as regras de cada matéria (`INF213.h`…) e as dos combos
   em campo;
@@ -202,12 +204,13 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   criados por `PoderesDoAluno::Criar`; o que eles dividem está em `Campo.h` — a
   batalha, o aluno, o relógio da luta (que só anda com a luta valendo), a camada
   de linhas, o carimbo (V5) e os tiros soltos do professor. Os ganchos são os que
-  já existiam — o impulso (`Player::Impulsionar`), a proteção
-  (`Player::Proteger`), o tiro a mais (`Player::DispararExtra`), as Dúvidas no
+  já existiam — a proteção (`Player::Proteger`), o tiro a mais (`Player::DispararExtra`), as Dúvidas no
   ar, que ele vira a cada quadro, no molde do Ferreira, e `Battle::AlunoAcertado`,
-  que pergunta antes de tirar a nota (o *snapshot* desfaz o acerto ali) — e um
-  novo: o tiro falso (`BossProjectile::DefinirFalso`), que não acerta nem raspa
-  o aluno, e que o piloto não desvia (o da alucinação). O pedaço de uma coisa
+  que pergunta antes de tirar a nota (o *snapshot* desfaz o acerto ali) — e
+  dois novos: o tiro falso (`BossProjectile::DefinirFalso`), que não acerta nem raspa
+  o aluno, e que o piloto não desvia (o da alucinação), e o freio
+  (`ProjectileManager::Frear`), que vale um quadro e faz os tiros do professor andarem
+  só uma parte do passo (a câmera lenta do *overclock*). O pedaço de uma coisa
   que o chefe repõe a cada quadro (`BossProjectile::DefinirCenario`: a `<div>`
   do Lucas, a barra e a cobrinha do Ferreira, o sítio, a hélice e o glóbulo da
   Sabrina, o disco e o caixeiro do Arroyo) machuca, mas não é tiro solto: os
@@ -222,20 +225,21 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   (tiro duplo, leque, escudo, teleguiado, ricochete, gigante e drone) continuam
   só nela.
 - Os ganchos de que o catálogo (seção 5) precisa: o tiro que sai e o que voa; o
-  foco (segurar, soltar, dois toques); o raspão; o acerto que viria (para
+  foco (segurar, soltar, dois toques); o raspão, com o tiro que passou
+  (`Poder::AoRaspar`); o acerto que viria (para
   desfazê-lo, ou para segurar o tiro antes); o tiro derrubado; o professor
   mudando de direção; e o Ponto Extra — a estrela pega (`Poder::AoPegarPontoExtra`),
   a gasta (`AoGastarPontoExtra`), quanto vale cada acerto na conta da próxima
   (`AMaisPorAcerto`) e a que fica guardada em vez de cair (`GuardarEstrela`).
-- O que já existe e ajuda: o impulso (`Player::Impulsionar`, no *overclock*), o
-  rastro (`Player::LigarRastro`), o guiar dos agentes (`Poder::Guiar`, na árvore
-  de busca) e o raspão (`Raspao.h`, no plantão de dúvidas).
+- O que já existe e ajuda: o rastro (`Player::LigarRastro`), o guiar dos agentes
+  (`Poder::Guiar`, na árvore de busca) e o raspão (`Raspao.h`, do plantão de dúvidas), de
+  que vive uma classe inteira (4.9).
 
 ### S4. A escolha: um de três — *feito no passo 3; as cartas da matéria no passo 6; o sorteio no passo 7*
 
 - A tela (`EscolhaDoAprendizado`), depois do resultado de cada prova aprovada,
   menos a última: três cartas no molde das do orientador, cada uma com o tipo
-  (tiro, movimento, defesa, campo ou Ponto Extra), o nome, a matéria e o
+  (tiro, raspão, defesa, campo ou Ponto Extra), o nome, a matéria e o
   professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
   poder em miniatura, em pontos, traços e rótulos curtos), a legenda de cada
   passo, o que ele faz e, em azul claro, a conta dele (`Descricao::conta`: de
@@ -250,7 +254,7 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   oferecer a troca. O piloto não troca, então as contas do sorteio (S13) são de quem não troca.
 - As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
   sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
-  ainda não tem, e na ordem do catálogo — os de tiro, o de movimento, os de
+  ainda não tem, e na ordem do catálogo — os de tiro, o de raspão, os de
   defesa, os de campo e o do Ponto Extra. Duas saem por peso (S13) e a terceira é a
   vaga livre. O
   sorteio é o do jogo (`Variacao::Sorteio`, o mesmo em qualquer máquina), com a
@@ -259,8 +263,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   saem todos, e a semente não muda nada; sem nenhum, a escolha é pulada.
 - A tela tem movimento, e os tempos dele são contas puras e testadas
   (`Destaque`). As cartas chegam de costas, uma atrás da outra, e viram: o verso
-  mostra o símbolo da classe (`SimboloDaClasse`: a seta do tiro, as divisas do
-  movimento, o escudo da defesa, o alvo do campo e a estrela do Ponto Extra), que fica
+  mostra o símbolo da classe (`SimboloDaClasse`: a seta do tiro, os dois tiros que passam
+  rente do raspão, o escudo da defesa, o alvo do campo e a estrela do Ponto Extra), que fica
   depois ao lado da etiqueta. A do cursor sobe e ganha a mira na cor da classe, e as outras escurecem.
   A que fecha um combo ou uma conexão tem faíscas em volta antes de ser
   escolhida.
@@ -303,7 +307,7 @@ rejeita).
 ### S6. O catálogo dos aprendizados
 
 O conteúdo de S3: **seis poderes passivos por matéria** (D14) — um de cada
-classe, tiro, defesa, campo, movimento e Ponto Extra, e mais um de qualquer das
+classe, tiro, defesa, campo, raspão e Ponto Extra, e mais um de qualquer das
 quatro primeiras — para as treze matérias que podem dar escolha (seção 5.2).
 Cada um entra com o teste do que é puro, a prévia da carta, a recarga na grade
 do canto (S8) e a medição de S10. Entram em levas, matéria por matéria
@@ -360,9 +364,8 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
     e só conta o centro do colisor: a imunidade (o 404, o `try`) passa por ela, e o
     que desfaz acerto a desfaz. No resultado ela aparece pelo nome.
   - **Com os poderes**: o professor parado (o `HLT` e a interrupção) para o relógio
-    das zonas. Quem muda de lugar de uma vez (o `goto`, o balanceamento, a troca de
-    contexto, o *cache*, o não-determinismo) não escolhe um lugar numa zona que
-    vale (`Campo::EmZona`), e quem salta tem 0,8 s de graça para sair de uma. A mesma
+    das zonas. Quem muda de lugar de uma vez (o não-determinismo) não escolhe um lugar
+    numa zona que vale (`Campo::EmZona`), e quem salta tem 0,8 s de graça para sair de uma. A mesma
     graça vale para quem está preso na corrente do Vitor, contada de quando ela solta:
     ninguém leva a zona de que não teve como sair.
   - **O descanso**: nas fases em que o próprio professor já fecha o campo de parede a
@@ -543,7 +546,7 @@ as notas e o CR são da dupla; o caderno, as conexões e os combos, de cada um**
 
 Pedido depois do passo 6: o poder continua sendo da matéria, mas montar a
 *build* tem de valer a pena. Cada poder é de uma **classe** — tiro, defesa,
-campo, movimento ou Ponto Extra, a etiqueta da carta —, e juntar **três da mesma
+campo, raspão ou Ponto Extra, a etiqueta da carta —, e juntar **três da mesma
 classe** dá o **combo** dela (D15).
 
 - **Como se ganha**: na escolha que completa a terceira da classe, o combo vem
@@ -563,8 +566,7 @@ classe** dá o **combo** dela (D15).
   (`Poder::Agora`). Sem combo, ele é o relógio da luta, bit a bit: um teste diz
   isso em 5000 passos, e as 22 lutas da linha de base do semestre saíram iguais
   às do passo 8, quadro a quadro. O combo mexe no relógio dos poderes da classe
-  dele — **mais depressa na espera** (`naEspera`: a recarga anda mais rápido) e
-  **mais devagar na vez** (`naVez`: a vez dura mais) —, e cada poder sabe **agir
+  dele — **mais devagar na vez** (`naVez`: a vez dura mais) —, e cada poder sabe **agir
   agora** (`Poder::AgirAgora`: o relógio pula para o começo da próxima vez,
   `Ritmo::Pular`; o que age por contagem ou por evento age já), **encher** uma
   fração da espera (`Poder::Encher`, `Ritmo::Adiantar`) e dizer quantas vezes
@@ -575,8 +577,9 @@ classe** dá o **combo** dela (D15).
   era o que fazia o `HLT` esquecer a velocidade dos tiros (7.8). O que fica no
   relógio da luta é o que é do mundo, e não do ritmo do poder: o `HLT` conta o
   tempo dos tiros do professor nele. Por que assim, e não um ganho escrito em cada
-  poder: as alavancas do plano — agir junto, ritmo mais rápido, vez mais longa —
-  valem para os poderes de hoje e para os que vierem, sem um caso para cada um.
+  poder: as alavancas do plano — agir junto, vez mais longa — valem para os poderes de
+  hoje e para os que vierem, sem um caso para cada um. Os de raspão não têm relógio,
+  e sim uma conta; a alavanca deles é `Poder::ComecarDeUm`.
 - **Os combos**:
   - **tiro → compilação** (`gcc -O2`): aos 5 s, e depois a cada 10 s, os poderes
     de tiro agem juntos, e sai a Dúvida compilada: tantas Dúvidas juntas quantos
@@ -587,13 +590,10 @@ classe** dá o **combo** dela (D15).
     morto**: o tiro solto do professor que ela toca cai. Os poderes que contam
     Dúvidas veem cada uma das dela — a consulta do `SELECT`, a busca da árvore, a
     mira da predição —, e é assim que ela leva o efeito de cada um.
-  - **movimento → *cache***: os poderes de movimento esperam 30% menos
-    (`naEspera` 1,3). O aluno guarda os lugares por onde passou, um a cada
-    0,5 s, até oito (os quadradinhos no chão). Armado — aos 6 s, e de novo 10 s
-    depois de cada *hit* —, o acerto vira **_cache hit_**: ele não conta, e o
-    aluno volta ao lugar guardado mais livre (o com menos tiros a 120 px), a
-    pelo menos 70 px de onde o tiro pegou (`Cache::Destino`). Levar tiro sem
-    *cache hit* invalida o *cache*: os lugares se vão.
+  - **raspão → *off-by-one*** (`i <= n`; 4.9): a conta de cada poder de raspão começa em 1,
+    e não em 0 — já, e toda vez que recomeça (`Poder::ComecarDeUm`) —; a faixa do raspão fica
+    25% mais larga (`Player::DefinirAlcanceDoRaspao`), e o anel em volta do aluno cresce com
+    ela; e cada raspão solta uma Dúvida a mais no professor, até três por segundo.
   - **defesa → redundância** (o RAID 1): quando um poder de defesa serve — barra,
     apaga ou desfaz (`Poder::Uteis`) —, o mais vazio dos outros enche metade da
     espera (`Encher` 0,5), no máximo um a cada 4 s — o que um disco escreve, o
@@ -608,13 +608,10 @@ classe** dá o **combo** dela (D15).
     o professor solta o triplo —, **gastar limpa a tela toda**, e a que não cabe no bolso transborda: em vez de se
     perder, estoura numa onda curta (260 px) em volta do aluno. O registrador de oito
     *bits* embaixo do professor conta até estourar.
-- **O que mudou depois da primeira medida** (seção 7.5): o *cache* saltava
-  antes do acerto — armado, com um tiro a menos de 70 px vindo para o aluno —, e
-  piorou a prova nas duas amostras; o tiro que vinha nem sempre acertava, e o
-  salto, de até 408 px, tirava o aluno de baixo do professor. Agora ele só salta
-  quando o tiro acerta. A compilação era do tamanho de uma Dúvida e mirava onde
-  o professor estava: lenta assim, errava, e mal mexeu na nota. Ficou grande,
-  mira no encontro e elimina o código morto.
+- **O que mudou depois da primeira medida** (seção 7.5): a compilação era do tamanho de
+  uma Dúvida e mirava onde o professor estava: lenta assim, errava, e mal mexeu na nota.
+  Ficou grande, mira no encontro e elimina o código morto. O combo da classe de movimento,
+  o *cache*, saiu com ela (4.9).
 - **O piloto que monta *build*** (S10), antes da nova sequência, do sorteio com
   pesos e das oito provas (S13 tem os números de hoje): em 1000 semestres, ele fecha combo em
   107 (64 compilações, 22 redundâncias e 21 *caches*), e o do rodízio em 10. A
@@ -623,11 +620,10 @@ classe** dá o **combo** dela (D15).
   dela entre as cinco primeiras provas (`Combos::Possiveis`) — em 173 dos 1000
   (tiro, campo e movimento) e 316 (defesa).
 - **Medir** (S10): a linha de base do semestre tem uma luta por combo — a `c6_e4`
-  (compilação), a `c22_e4` (*cache*), a `c5_e4` (redundância) e a `c306_e4`
+  (compilação), a `c22_e4` (*off-by-one*), a `c5_e4` (redundância) e a `c306_e4`
   (interrupção), do piloto que monta *build*, e a `c7_e4`, o *overflow*, com o caderno
-  montado à mão — e a `c26_e8`, em que ele chega à última prova com dois. As sementes
-  mudam quando o sorteio muda; a conta de P4 com e sem cada um dos quatro primeiros
-  está na seção 7.5.
+  montado à mão — e a `c59_e8`, em que ele chega à última prova com dois (compilação e
+  *off-by-one*). As sementes mudam quando o sorteio muda.
 
 ### S13. As conexões — *primeira entrega do Buildcraft; doze desde a revisão do equilíbrio (7.8)*
 
@@ -654,20 +650,21 @@ nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
     depois das três dele, e os gasta (o carimbo `+N treino`). A recarga da
     retropropagação continua a mesma.
 - **As outras dez** (22/12/2026, na revisão do equilíbrio), escolhidas pelo que
-  mudam no jeito de jogar, e não pela força:
+  mudam no jeito de jogar, e não pela força. As quatro com uma peça de movimento
+  trocaram de par com a classe Raspão (4.9):
 
   | Conexão | Peças | O que muda | Limite |
   |---|---|---|---|
   | *await* | `HLT` + *Promise* | as Dúvidas atiradas com o *clock* parado esperam no ar e saem juntas, no professor, quando ele volta | 6 por vez |
-  | fita paga | Turing + amortizada | cada moeda gasta andando faz a cabeça ler duas casas na hora | 4 moedas a cada 4 s |
+  | teste de Turing | Turing + neurônio | cada disparo do neurônio faz a cabeça ler quatro casas na hora | uma vez a cada 2 s |
   | tabela particionada | `SELECT` + partição | com o corredor aberto, a consulta lê também as duas bordas: o derrubável vira Dúvida, e o professor numa delas leva | 8 linhas por corredor |
-  | desvio previsto | predição + *transition* | depois da meia-volta, as três próximas Dúvidas preveem | uma a cada 2 s |
+  | vetor ordenado | `ORDER BY` + predição | com os tiros em ordem, as cinco próximas Dúvidas preveem: num vetor ordenado, a predição de desvio acerta quase sempre | uma vez a cada 2 s |
   | pop guloso | pilha + guloso | o que a pilha devolve vai primeiro no derrubável mais perto | só as devolvidas |
-  | *write-back* | *transition* + *swap* | a meia-volta até 0,5 s depois de um tiro ir para o disco o descarrega na hora | uma a cada 3 s |
+  | *thrashing* | `malloc` sem `free` + *swap* | quando a memória do professor começa a vazar, o disco descarrega na hora, em leque | uma vez a cada 3 s |
   | limpeza de dados | `DISTINCT` + *outlier* | no fim do *outlier*, os desviados a menos de 40 px um do outro são repetidos, e somem | 8 por vez |
   | passo a passo | divisão + *breakpoint* | o tiro parado vira derrubável, e a Dúvida que o derruba se divide | só enquanto parado |
   | restauração | retropropagação + *snapshot* | o acerto desfeito solta três Dúvidas de onde pegou | uma a cada 8 s |
-  | notificação circular | fila circular + *observer* | dar a volta pela borda faz os olhos atirarem | uma a cada 1 s |
+  | `addEventListener` | *event bubbling* + *observer* | a bolha que chega ao professor notifica os olhos, e eles atiram | uma a cada 1 s |
 
 - **Na luta**: cada peça avisa o que fez (`Campo::Avisar`), e a conexão, um
   `Poder` sem barra na grade, lê os avisos do quadro depois dos poderes
@@ -689,12 +686,12 @@ nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
 
   | Quem escolhe | Fecha combo | Fecha dois | Fecha conexão | Fecha duas | Abre o Ponto Extra |
   |---|---|---|---|---|---|
-  | ao acaso | 73% | 9% | 15% | 1% | 68% |
-  | o rodízio do piloto | 70% | 6% | 22% | 1% | 68% |
-  | a classe que mais tem (o montador) | 100% | 16% | 17% | 1% | 0% |
-  | sempre a mesma das quatro classes de antes | 100% | 15% a 36% | 14% a 25% | até 2% | 0% |
-  | sempre o Ponto Extra | 99% | 34% | 4% | 0% | 99%, em média na 2ª escolha |
-  | quem procura conexão | 99% | 25% | 78% | 29% | 0% |
+  | ao acaso | 74% | 9% | 15% | 1% | 68% |
+  | o rodízio do piloto | 70% | 6% | 22% | 1% | 69% |
+  | a classe que mais tem (o montador) | 100% | 16% | 16% | 1% | 0% |
+  | sempre a mesma: tiro, defesa, campo ou raspão | 100% | 15% a 35% | 12% a 28% | até 2% | 0% |
+  | sempre o Ponto Extra | 100% | 34% | 3% | 0% | 99%, em média na 2ª escolha |
+  | quem procura conexão | 99% | 25% | 79% | 26% | 0% |
 
   Quem fica com toda carta da classe Ponto Extra que aparece junta 3,6 das sete, e fecha
   o *overflow* em 78% dos semestres. Quem nunca a pega joga as oito provas sem o Ponto
@@ -732,6 +729,7 @@ nenhuma: os poderes dela já conversam entre si, pelas mesmas estrelas.
 | 14 | `feat/semestre-placar` | S9 | sim |
 | 15 | `feat/semestre-dupla` | S11, a dupla (feito) | sim |
 | 16 | `feat/semestre-ponto-extra` | a classe Ponto Extra, com um poder em cada matéria e o combo dela (D16), e o semestre de oito provas (D17) (feito; 4.8) | sim |
+| 17 | `feat/semestre-raspao` | a classe Raspão, com um poder em cada matéria e o combo dela, no lugar da de movimento (D18) (feito; 4.9) | sim |
 
 O passo 6 começa pela INF 420 porque é o exemplo que pediu a revisão (os agentes
 e os *guardrails*); as fáceis vêm logo depois porque todo semestre passa por
@@ -1013,9 +1011,9 @@ quase sempre são outras; e a dificuldade delas (o agravante menor na quarta, e 
 ser a do *overflow*. O `segue`, que não desvia, sozinho zera da quinta prova em diante, com e sem
 poderes.
 
-**Depois da regravação, o gasto e a troca mudaram.** A linha de base do semestre e as medidas da
-7.9 ainda são as da onda de tela toda em todo gasto; falta medir a oitava prova de novo e regravar,
-com autorização, junto com a revisão dos poderes de movimento.
+**Depois da regravação, o gasto e a troca mudaram**, e a linha de base foi regravada outra vez no
+mesmo dia, com autorização, com eles e com a revisão que os poderes de movimento tiveram. As
+medidas da 7.9 são as da onda de tela toda em todo gasto; as de depois estão na 7.10.
 
 **O recorde de semestre recomeça**: o `semestre.json` foi à sequência 4 (S9).
 
@@ -1023,26 +1021,50 @@ com autorização, junto com a revisão dos poderes de movimento.
 mais que ele; se a *build* de Ponto Extra ficar forte ou fraca demais na mão, o primeiro botão é o
 `Overflow::kVezes`.
 
-### 4.9 Os poderes de movimento: controle e recompensa
+### 4.9 A classe Raspão, no lugar da de movimento
 
-Correr numa tela cheia de tiros atrapalhava, e proteger quem corre invadia a defesa. A
-divisão ficou assim: **a defesa perdoa o erro; o movimento ajuda a não errar e paga o risco**.
+Pedida pelo Nathan em 23/12/2026: efeitos que acontecem quando o aluno passa de raspão em
+tantos tiros, com uma *build* só deles. Ela entrou no lugar da classe de movimento inteira: os
+treze poderes, o *cache* (o combo) e a peça de movimento de quatro conexões saíram. Correr
+numa tela cheia de tiros mais atrapalhava do que ajudava, e proteger quem corre invadia a
+defesa; o que a classe tinha de melhor era pagar o raspão, e isso virou a classe.
 
-- **O embalo** (`Impulso::Embalo`): nenhum poder empurra o aluno antes de 0,2 s com a mesma
-  direção segurada (a vizinha, a 45 graus, conta; virar mais recomeça), nem no foco. O toque
-  curto sai sempre na velocidade de sempre. Quem confere é o `Player` (`ImpulsoValendo`), só
-  para o impulso que os poderes pedem por `Campo::Impulsionar`; o dos professores não muda.
-- **Os que levavam o aluno sozinhos** só agem no rumo em que ele já corre: o `goto`, o
-  balanceamento, a troca de contexto e o gradiente.
-- **Ninguém protege**: a troca de contexto perdeu os 0,3 s sem levar tiro. O `cache` (o combo)
-  ainda desfaz um acerto, como todo combo pode.
-- **A recompensa** (`Impulso::Carga`): no ímpeto de um poder de movimento — o impulso, o passo
-  mudado pela PCA ou pelo gradiente, ou 1 s depois de um salto —, cada tiro raspado carrega as
-  duas próximas Dúvidas do gatilho, até dez. A carregada vale dois acertos na nota. Ele pode
-  ser acertado como sempre. *Se vê*: um risco por Dúvida carregada, em arco embaixo do aluno, o
-  carimbo `+2 Dúvidas` e o anel branco nas que voam (`EmbaloEmCampo`).
-- **A variedade**: a PCA e o gradiente trocam velocidade por precisão quando ele está entre os
-  tiros.
+- **O raspão** é o de sempre (`Regras/Raspao.h`): o tiro que entra na faixa de 24 px do centro
+  do aluno, passando por ele. Cada tiro raspa uma vez só, e raspa também quem acerta o aluno
+  logo depois. Com um poder da classe no caderno, a faixa se vê: um anel fino em volta do
+  aluno, que acende do lado em que o tiro passou (`FaixaDoRaspao`).
+- **A conta** (`Raspoes::Conta`): cada poder age depois de tantos raspões — de dois, na AVL, a
+  cinco. Três contam de outro jeito: o neurônio soma o peso de cada um, a AVL só soma os que
+  desequilibram, e o fecho de Kleene junta letras até o aluno parar de raspar. A conta fecha no
+  meio das colisões, e o poder age no quadro seguinte.
+- **O descanso** (`Raspoes::kDescanso`, 6 s): depois de agir, o raspão não conta para aquele
+  poder. Na primeira prova passa um tiro rente a cada seis segundos, e na oitava, mais de um por
+  segundo; sem o descanso, o mesmo poder agiria dez vezes mais no fim do semestre que no
+  começo. Com ele, no campo cheio, cada um age a cada 8 a 10 s, o ritmo dos de campo.
+- **O risco é do aluno.** Nenhum deles protege do tiro que acerta: quem perdoa o erro é a
+  defesa. O que eles dão é tempo, espaço ou acerto no professor.
+- **O que saiu junto**: o embalo, a carga e o combo que devolvia o aluno a um lugar guardado
+  (`Impulso.h`), a alavanca `naEspera` dos relógios e o impulso que esperava o embalo no
+  `Player`. O impulso dos professores (o FPS da INF 216, o Ferreira) não mudou.
+
+No que é do jogo de sempre entraram valores que só o semestre muda: o alcance da faixa no
+`Player` (o padrão é o de sempre), o freio dos tiros (`ProjectileManager::Frear`; sem pedido, o
+passo inteiro) e, no aviso de raspão, qual tiro passou. A linha `MEDIDA` ganhou `raspoes=`. O
+piloto que desvia conta com o freio: ele vê os tiros lentos, como todo mundo vê.
+
+**A linha de base do semestre foi regravada** em 23/12/2026, com a autorização do Nathan. Das 40
+lutas, 23 saíram idênticas, quadro a quadro: as 16 sem caderno, e as sete em que ele não tem carta
+da classe. Mudaram 16. Em 15, o caderno do piloto passou a ter um poder de raspão. Na outra, a
+`c5_e4`, só o sorteio mudou: com a fila circular saiu a conexão dela com o *observer*, que pesava
+nas cartas da INF 213, e o *heap* veio no lugar da lista encadeada. A luta com dois combos trocou
+de semente (é a `c59_e8`, no lugar da `c26_e8`), porque a antiga já não fechava os dois. Das nove em
+que o piloto não zera, cinco subiram e quatro desceram, a que mais desceu, 3,7 pontos; e a dupla da
+sexta prova da semente 1 passou de reprovada, com 34, a aprovada, com 86.
+
+**O que espera o Nathan**: jogar com a classe. O piloto raspa sem querer, só por desviar
+rente; quem procura o raspão tira mais dela, e leva mais tiro. O descanso e o alcance da faixa
+são os dois primeiros botões. As medidas estão na 7.11. E falta decidir se a primeira carta de
+cada classe libera algo, como a de Ponto Extra faz; ficou para depois, a pedido dele.
 
 ## 5. O catálogo
 
@@ -1072,7 +1094,7 @@ Tudo aqui é proposta: os números são o ponto de partida da medição (S10).
 | V7 | **A Dúvida continua reconhecível.** O poder a muda (larga, em grade, com uma sílaba ao lado), mas o `?` fica, e tudo o que o poder solta tem a cor do aluno: ele sempre sabe o que é dele. |
 | V8 | **Sem depender só da cor.** Tudo passa por `Pincel::Cor` (o modo daltônico) e, quando a cor diz alguma coisa (os grupos das k-médias), um símbolo diz também. |
 | V9 | **Feito de traço, ponto e texto**, como os golpes dos chefes e a prévia dos poderes (`Poder::Previa`). As figuras que já existem (a capivara do Salles, os agentes do Júlio) podem voltar; folha nova, quase nunca. Cada poder tem uma prévia animada para a carta (S4). Os símbolos saem da fonte Carlito, que tem `λ`, `ε`, `÷`, `×` e `°`; o resto é desenhado em traço. Todo traço de poder brilha: em volta dele, uma luz da mesma cor, que some em 7 px e só soma ao que está embaixo, sem cobrir nada (V4) — na luta e na prévia da carta. |
-| V10 | **Todo poder avisa do mesmo jeito.** Quando um age, sai do aluno uma onda com a forma da classe dele: a seta do tiro, as divisas do movimento, o escudo da defesa, os anéis do campo. Quando ele termina de recarregar, a mesma forma fecha no aluno. O combo e a conexão soltam três, maiores; a da conexão é dourada e reveza as formas das duas peças. O que age sem parar aparece só na primeira vez, até descansar 3 s. A Dúvida que um poder solta ou desvia leva um rastro curto e um anel; a do gatilho segue sem nada. O aluno que um poder deixa mais rápido solta riscos para trás enquanto anda. As regras são de `Aprendizados::Sinais`, e o desenho, de `SinaisEmCampo`: poder novo já nasce com isso, sem código próprio. |
+| V10 | **Todo poder avisa do mesmo jeito.** Quando um age, sai do aluno uma onda com a forma da classe dele: a seta do tiro, o aluno entre dois tiros que passam do raspão, o escudo da defesa, os anéis do campo. Quando ele termina de recarregar, a mesma forma fecha no aluno. O combo e a conexão soltam três, maiores; a da conexão é dourada e reveza as formas das duas peças. O que age sem parar aparece só na primeira vez, até descansar 3 s. A Dúvida que um poder solta ou desvia leva um rastro curto e um anel; a do gatilho segue sem nada. As regras são de `Aprendizados::Sinais`, e o desenho, de `SinaisEmCampo`: poder novo já nasce com isso, sem código próprio. |
 | V11 | **Onde o poder agiu, um clarão.** O tiro que some, o par que se choca, a saída e a chegada de um salto: um anel que abre e uma luz que apaga em meio segundo (`Clarao`, no `Campo`), por baixo dos tiros (V4). O traço que se lê no meio da luta é grosso (`Grossa`, `Tracejado`, `PontaDeSeta`, `Xis`). O que fica na borda do campo é desenhado dentro da moldura (`Campo::DentroDaMoldura`), que cobre o fim dele. |
 
 ### 5.2 Os seis poderes de cada matéria
@@ -1081,32 +1103,30 @@ As treze matérias das sete primeiras etapas — as fáceis, as médias e as
 difíceis — têm seis poderes cada (D14, D16): um de cada classe e mais um, de
 qualquer uma das quatro primeiras. As classes são **tiro** (o ataque), **defesa**
 (o aluno e o que chega nele), **campo** (os tiros do professor, ou o próprio
-professor), **movimento** (como o aluno anda) e **Ponto Extra** (as estrelas: quem
-as solta, quantas cabem e o que gastar faz; 4.8). A escolha mostra três deles, sorteados. Os três primeiros de cada
-uma foram desenhados na revisão do passo 6; o movimento e o quinto (—) são
-desenhados na leva de cada matéria, e os da INF 420 (passo 7) e das duas levas
-das fáceis — INF 220, INF 213 e INF 250 (passo 8); INF 331, INF 332 e INF 321
-(passo 10) — já estão aqui. A INF 250 já
-tinha o movimento (o *overclock*), e a defesa dela saiu na leva (o ECC). As optativas (INF 429 e
+professor), **raspão** (o que acontece quando os tiros passam rente; 4.9) e **Ponto Extra**
+(as estrelas: quem as solta, quantas cabem e o que gastar faz; 4.8). A escolha mostra três deles,
+sorteados. Os três primeiros de cada uma foram desenhados na revisão do passo 6, o quinto, na
+leva de cada matéria (a defesa da INF 250, o ECC, também), e os de raspão, todos juntos, no
+lugar dos de movimento. As optativas (INF 429 e
 INF 491) só caem na oitava etapa, que não dá escolha, e ficam sem poderes; se
 `semestre.json` as puser antes, a escolha delas é pulada até elas ganharem os
 seus (o detector e o PCR estão na reserva, seção 5.3).
 
-| Matéria | Tiro | Defesa | Campo | Movimento | O quinto | Ponto Extra |
+| Matéria | Tiro | Defesa | Campo | Raspão | O quinto | Ponto Extra |
 |---|---|---|---|---|---|---|
-| INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | índice | `LIMIT` (campo) | `TRIGGER` |
-| INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | fila circular | *heap* (defesa) | vetor dinâmico |
+| INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | `ORDER BY` | `LIMIT` (campo) | `TRIGGER` |
+| INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | árvore AVL | *heap* (defesa) | vetor dinâmico |
 | INF 250 · Ricardo · Organização de Computadores | *pipeline* | ECC | `HLT` | *overclock* | predição de desvio (tiro) | DMA |
 | INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | fecho de Kleene | estado morto (campo) | lema do bombeamento |
-| INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | análise amortizada | algoritmo guloso (tiro) | problema da mochila |
-| INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | `transition` | `Promise` (tiro) | `localStorage` |
-| INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | despacho dinâmico | escopo (campo) | sobrecarga de operador |
-| INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | `goto` | ponteiro (tiro) | acumulador |
-| INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | balanceamento de carga | RPC (tiro) | produtor-consumidor |
-| INF 420 · Júlio · Inteligência Artificial | agentes | *guardrails* | alucinação | gradiente descendente | retropropagação (tiro) | aprendizado por reforço |
-| INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias | PCA | histograma (campo) | *bootstrap* |
-| INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban | *sprint* | bala de prata (tiro) | entrega contínua |
-| INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin | troca de contexto | `kill -9` (defesa) | *overcommit* |
+| INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | fecho convexo | algoritmo guloso (tiro) | problema da mochila |
+| INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | *event bubbling* | `Promise` (tiro) | `localStorage` |
+| INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | *duck typing* | escopo (campo) | sobrecarga de operador |
+| INF 110 · André · Programação 1 | `return` | *breakpoint* | erro de compilação | `malloc` sem `free` | ponteiro (tiro) | acumulador |
+| INF 310 · Vitor · Programação Concorrente e Distribuída | `fork()` | condição de corrida | semáforo | *deadlock* | RPC (tiro) | produtor-consumidor |
+| INF 420 · Júlio · Inteligência Artificial | agentes | *guardrails* | alucinação | neurônio | retropropagação (tiro) | aprendizado por reforço |
+| INF 425 · Daniel · Ciência de Dados | regressão | *outlier* | k-médias | correlação | histograma (campo) | *bootstrap* |
+| INF 221 · Maria Lúcia · Engenharia de Software | *observer* | testes | Kanban | caso de borda | bala de prata (tiro) | entrega contínua |
+| INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin | `chmod 777` | `kill -9` (defesa) | *overcommit* |
 
 Onze vêm do catálogo de antes (o `return`, a árvore, o *overclock*, o
 `SELECT`, a avaliação preguiçosa, o não-determinismo, o CSS, o `fork()`, a
@@ -1114,15 +1134,12 @@ divisão e conquista, o *observer* e o *snapshot*) e a regressão vem da reserva
 agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
 são novos, e nove deles são a versão passiva de um poder de orientador. Essa
 conta é a dos três primeiros de cada matéria; os das levas são todos novos: os
-dois da INF 420 no passo 7, seis no passo 8 (o índice, o `LIMIT`, a fila
-circular, a *heap*, a predição de desvio e o ECC), seis no passo 10 (o fecho
-de Kleene, o estado morto, a análise amortizada, a `transition`, a `Promise` e
-o guloso, que vem da reserva) e seis no passo 11 (o despacho dinâmico, o
-escopo, o `goto`, o balanceamento de carga, o RPC e o ponteiro, que vem da
-reserva) e seis no passo 12 (a PCA, a troca de contexto e, da reserva, o
-histograma, a *sprint*, a bala de prata e o `kill -9`). Os treze da classe Ponto
+da INF 420 no passo 7 e os das outras nos passos 8 a 12, sendo da reserva o guloso, o
+ponteiro, o histograma, a bala de prata e o `kill -9`. Os treze da classe Ponto
 Extra vieram juntos, no passo 16; só o `TRIGGER` tinha o nome na reserva, com outra
-regra.
+regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
+*overclock* e o fecho de Kleene ficaram com o nome e mudaram de regra, e o `ORDER BY` e o
+*deadlock* saíram da reserva.
 
 #### INF 420 · Júlio · Inteligência Artificial (feito nos passos 6 e 7)
 
@@ -1153,20 +1170,13 @@ regra.
   o professor, com os traços correndo para cima, por onde as três sobem; o fio
   some em 0,6 s. Na grade, a barra fica cheia esperando o acerto, acende com o
   fio e enche de novo até o fim da recarga.
-- **gradiente descendente** (movimento; passo 7). *Joga*: a cada 10 s, por
-  3,5 s, os tiros soltos perto do aluno (até 150 px, dentro do campo) viram um
-  relevo — um morro em cada tiro, mais alto quanto mais perto —, e o aluno
-  que anda morro abaixo, para onde há menos tiros, acelera: até 150 px/s a mais (a
-  metade da rapidez dele), mais quanto mais perto os tiros, e só no embalo (4.9).
-  Morro acima, para o meio deles, freia — até 0,6 da rapidez —, e passa com precisão.
-  O rumo é sempre o do aluno, e parado nada muda. Até a 4.9, ele deslizava sozinho
-  na descida. Não escorrega no chão do jogo de
-  plataforma, preso na câmera nem na volta do *snapshot*. *Se vê*: a seta da
-  descida saindo do aluno, com o `∇` (um triângulo de ponta para baixo) na
-  base, e três curvas de nível do lado dos tiros; escorregando, um rastro de
-  setas pequenas. O carimbo `gradiente` sai no começo da vez. No plano, era
-  andar 1,5 vez mais rápido descendo; medido, o bônus deixou as lutas do
-  piloto quase iguais ou piores (seção 7.3).
+- **neurônio** (raspão). *Joga*: cada raspão é uma sinapse, e pesa mais quanto mais rente o
+  tiro passou: 1, 2 ou 3, pelo terço da faixa a que ele chegou, conferido quando ele começa a
+  se afastar. Com 8, o neurônio dispara: um pulso corre até o professor e vale cinco Dúvidas.
+  Depois vem o período refratário (o descanso, 4.9), e sinapse nenhuma soma. *Se vê*: o
+  potencial, um anel em volta do aluno que se fecha até o limiar; um dendrito de cada tiro que
+  passou, mais grosso quanto mais pesa; e o axônio, ondulado, com o pulso correndo nele e o
+  carimbo `disparou!`.
 - **aprendizado por reforço** (Ponto Extra; passo 16). *Joga*: gastar é a ação, e o
   campo naquela hora, a recompensa: cada dois tiros do professor em campo contam como
   um acerto para a próxima estrela, até 20 — um quarto dela — e mais 10 px na onda, que
@@ -1184,16 +1194,11 @@ regra.
   apaga de cima para baixo em 0,45 s; o contador são oito casas numa coluna do
   lado esquerdo do aluno (o *pipeline* fica do direito), enchendo de baixo para
   cima.
-- **índice** (movimento), reativo desde a revisão do equilíbrio (7.8). *Joga*: o
-  campo vira oito colunas, e a que o aluno deixa entra no índice 3,5 s depois.
-  Voltar a uma indexada não varre a tabela: ele anda 1,5 vez mais rápido por meio
-  segundo, e a entrada se gasta. Quem vai e volta pelo caminho que já fez corre;
-  quem só foge para a frente, não. O impulso não soma com o de outro poder: com um
-  valendo, a entrada se gasta à toa. O *cache* (S12) grava as entradas mais
-  depressa. *Se vê*: as oito folhas da árvore B+ no chão do campo, uma por coluna e
-  cada uma ligada à seguinte, que enchem enquanto a entrada é gravada e acendem
-  prontas; correndo, os riscos atrás do aluno e o carimbo `index seek`. O impulso, como o de
-  todo poder de movimento, só vale no embalo (4.9).
+- **`ORDER BY`** (raspão) — *da reserva*. *Joga*: cinco raspões, e os tiros a até 300 px do aluno
+  vão, em 0,3 s, para a coluna mais perto de cada um, e dali caem retos (a 140 px/s, ou na
+  rapidez que tinham). As colunas ficam a 64 px uma da outra, com o aluno no meio de duas:
+  parado, ele só leva raspão delas; o tiro grande vai para a primeira em que não encosta nele.
+  *Se vê*: as colunas tracejadas, descendo, por 2 s, e o carimbo `ORDER BY x`.
 - **`ROLLBACK`** (defesa). *Joga*: a cada 20 s, `BEGIN`: uma transação de 5 s se
   abre em volta do aluno. Se a nota cair até o fim, `ROLLBACK`: ela volta ao que
   era no `BEGIN`; se não, `COMMIT`. Dentro da transação, dá para arriscar mais.
@@ -1231,14 +1236,12 @@ regra.
   `<` ou `>`, ligado ao anterior: o galho, que some em meio segundo. Sem os
   níveis, fica uma em cada duas (eram uma em três, todas, e todas com o outro
   filho).
-- **fila circular** (movimento). *Joga*: a cada 12 s, por 4 s, as bordas do lado
-  do campo se ligam: o aluno que encosta numa delas andando para fora sai pela
-  outra, como o índice que volta ao começo. Só pelos lados, e não no chão do jogo
-  de plataforma nem preso na câmera, onde a borda é parede de verdade. *Se vê*:
-  as duas bordas tracejadas, com os traços andando — a da esquerda desce e a da
-  direita sobe, a fila dando a volta —, que apagam no último meio segundo; a
-  volta deixa um anel que abre na saída e outro na chegada, com o carimbo
-  `(i + 1) % n`.
+- **árvore AVL** (raspão). *Joga*: cada raspão pesa para o lado em que o tiro passou. Com dois a
+  mais de um lado que do outro, a árvore desequilibra e gira: os tiros a até 170 px dão
+  meia-volta no aluno em 0,8 s, sem chegar a menos de 56 px dele — fora da faixa do raspão —, e
+  saem para longe. Pesou a direita, a rotação é à esquerda. Em dupla, quem passaria em cima do
+  colega some. *Se vê*: um peso ao lado do aluno, no lado que pende; girando, ele é a raiz, e
+  cada tiro, um nó preso nela por um galho; o carimbo `rotação à esquerda`.
 - **lista encadeada** (defesa). *Joga*: quatro nós em arco em cima do aluno, como
   um guarda-chuva. O tiro que encosta num nó some, e o nó também (`free()`); a
   cada 4 s, enquanto falta algum, um nó novo entra no fim da lista (`malloc()`).
@@ -1285,17 +1288,15 @@ regra.
   some e aparece recomeça a conta) e mira no encontro. Se ele foge mais rápido
   que a Dúvida, ela vai para onde ele está. *Se vê*: por meio segundo, o
   tracejado da Dúvida até o encontro e uma mira lá, com o carimbo `previsto`.
-- ***overclock*** (movimento) — *já em jogo* (passo 3), agora sem o foco e, na
-  revisão do equilíbrio (7.8), com o calor. *Joga*: o clock sobe sozinho, de 1 a
-  8 GHz em 8 s — a menos de 170 px do professor, em 4. Em 8 GHz ele espera a
-  primeira corrida do aluno (0,25 s para o mesmo lado) e arranca: por 1,5 s o
-  aluno corre 1,6 vez mais rápido, no embalo (4.9), e solta uma Dúvida a mais em cada
-  borda do clock; depois volta a 1 GHz. Levar tiro na subida corta pela metade o que o
-  clock subiu. O arranque não soma com outro impulso: com um valendo, o clock
-  espera em 8 GHz. *Se vê*: a onda quadrada embaixo do aluno, que acelera com o
-  mostrador `4 GHz`, e alaranja perto do professor, dentro do anel que aparece
-  em volta dele; no arranque, o aluno fica branco de quente e o rastro é a
-  própria onda.
+- ***overclock*** (raspão) — *em jogo desde o passo 3*, com outra regra desde a 4.9. *Joga*:
+  cada raspão sobe o clock do aluno em 1 GHz, de 3 a 8. Em 8, ele roda mais depressa que o
+  professor: por 2,5 s, o professor e os tiros dele andam a 25%, em câmera lenta. Os tiros
+  freiam por igual (`ProjectileManager::Frear`), e o professor, aos pulsos: de cada 0,07 s, ele
+  só anda e atira na parte dele (`Overclock::ProfessorAnda`) — se ele seguisse na rapidez de
+  sempre, os tiros sairiam uns em cima dos outros, e chegariam num bloco só. Levar tiro
+  esquenta: na subida, corta pela metade o que o clock subiu. *Se vê*: a onda quadrada embaixo
+  do aluno, que aperta e acelera com o clock; de 5 GHz em diante, o mostrador; na câmera lenta,
+  o véu no campo e o anel do que falta.
 - **ECC** (defesa). *Joga*: armado — a primeira vez aos 6 s de luta, e de novo
   15 s depois de cada correção —, o código de correção de erro desfaz o próximo
   acerto: o acerto vira um bit virado, que o ECC desvira, e a nota não cai. Como
@@ -1354,16 +1355,13 @@ uma a cada duas.
   diagrama do autômato abre em volta do aluno, na metade de cima — `q0`, `q1` e
   o estado de rejeição, com um `×`, e as transições —; um traço vai até cada
   tiro lido, que vira `×` e sai como Dúvida; o carimbo `rejeita`.
-- **fecho de Kleene** (movimento). *Joga*: andando para o mesmo lado (as oito
-  direções, de 45 em 45 graus), cada 0,4 s soma uma letra à palavra — `a`,
-  `aa`, `aaa` —, e com quatro o aluno arranca: anda 1,4 vez mais rápido enquanto
-  não virar nem parar. Virar ou parar por 0,12 s zera a palavra; menos que isso
-  — um toque solto no teclado, a diagonal de passagem — não. O arranque é
-  renovado a cada quadro e não soma com outro impulso (o índice, o
-  *overclock*): com um deles valendo, a palavra espera. A palavra cresce no
-  relógio do poder, e o cache (S12) a faz crescer mais depressa. *Se vê*: cada
-  letra fica no rastro, onde foi lida, e some com a palavra; no arranque, as
-  letras acendem e `a*` aparece em cima do aluno, acima da fita da Turing.
+- **fecho de Kleene** (raspão), com outra regra desde a 4.9. *Joga*: cada raspão escreve uma
+  letra: `a`, se o tiro passou pela esquerda; `b`, se pela direita. Com 1,5 s sem raspar, ou com
+  dez letras, a palavra acaba e é aceita: cada letra sai como Dúvida, direto no professor, uma a
+  cada 0,05 s — e duas por letra, se ela tiver cinco ou mais. Levar tiro rejeita a palavra, e
+  dela não sai nada: seguir raspando é a aposta. *Se vê*: a palavra em cima do aluno, com a
+  linha que encurta até ela acabar, brancas quando já vale em dobro; o carimbo `(a|b)*: 10` ou
+  `rejeitada`.
 - **estado morto** (campo; o quinto), reativo desde a revisão do equilíbrio
   (7.8). *Joga*: o aluno escreve andando. Cada virada é uma letra, depois de
   40 px para o lado novo (o toque curto não conta), e com três em 2 s o autômato
@@ -1413,18 +1411,11 @@ uma a cada duas.
   borda do corredor. O pivô anda com o aluno, e o deslize anda no tempo da luta
   (é o tiro do professor que se move). *Se vê*: a linha do pivô sobe do aluno;
   as bordas do corredor, tracejadas, com `<` e `>` para fora; o carimbo `pivô`.
-- **análise amortizada** (movimento). *Joga*: parado, o aluno junta crédito —
-  uma moeda a cada 0,5 s, até quatro —; andando, gasta: cada moeda paga 0,5 s de
-  corrida 1,5 vez mais rápida, e acabada uma entra a próxima. Parar não perde a
-  moeda que se gasta. Parado só conta depois de 0,12 s sem andar, o mesmo tempo
-  do fecho de Kleene. A corrida é renovada a cada quadro e não soma com outro
-  impulso; o do índice tem o mesmo fator, e por isso ela só se renova quando o
-  impulso valendo é dela (`Aprendizados::Impulso::PodeRenovar`). A conta anda
-  no relógio do poder (o cache a acelera).
-  O piloto `segue` da simulação nunca fica 0,12 s parado, e por isso ela quase
-  não age na linha de base. *Se vê*: a pilha de moedas à esquerda do aluno (à
-  direita fica a estrela dele), a próxima aparecendo aos poucos, e `Φ = n`, o
-  potencial; a moeda gasta sobe e some.
+- **fecho convexo** (raspão). *Joga*: cada raspão marca no campo o lugar em que o aluno estava. No
+  quinto, o contorno dos pontos se fecha (`FechoConvexo::Fecho`), e 0,3 s depois os tiros dentro
+  dele, ou a até 48 px, somem. Raspar em lugares diferentes cerca mais; parado, ele limpa só
+  em volta. *Se vê*: os pontos e o contorno que eles já dão, fino; ao fechar, ele acende e o
+  miolo clareia, com o carimbo `fecho convexo`.
 - **algoritmo guloso** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em
   cada três (as do aluno e as dos outros poderes) é gulosa: a cada quadro ela
   vira, na mesma rapidez, para o derrubável mais perto dela, até 260 px; sem
@@ -1472,15 +1463,10 @@ uma a cada duas.
   modificador age: para ele, o `301` não é permanente. *Se vê*: o alcance tracejado em
   volta do aluno e, onde estava cada tiro, uma seta curva do rumo antigo ao
   novo; o carimbo `301`.
-- **`transition`** (movimento). *Joga*: virar não freia — a meia-volta, de 135
-  graus para mais (nas oito direções do fecho de Kleene), vira um impulso de
-  0,6 s, 1,6 vez mais rápido, no máximo um a cada 1 s; o embalo do rumo novo (4.9) sai
-  desse tempo (era 0,3 s, sem embalo). Desde a revisão do
-  equilíbrio (7.8), só conta a de quem vinha andando há 0,25 s sem virar: o toque
-  curto, de acertar a mira ou passar numa brecha, não vira impulso. Parado mais de
-  0,12 s, o rumo de antes se esquece: começar a andar não é virar. Não soma com
-  outro impulso. *Se vê*: a curva do *ease-out* ao lado do aluno, com um ponto andando
-  nela, e o carimbo `transition`.
+- ***event bubbling*** (raspão). *Joga*: quatro raspões, e um evento borbulha do aluno até o
+  professor (`bubbles: true`), a 280 px/s: a bolha cresce de 24 a 48 px de raio, estoura até oito
+  tiros no caminho e, chegando, vale três Dúvidas. *Se vê*: a bolha, com o brilho e as
+  bolhinhas atrás, e ao lado dela o elemento por onde o evento passa: `<div>`, `<body>`, `<html>`.
 - **`Promise`** (tiro; o quinto). *Joga*: uma Dúvida em cada quatro (as do aluno
   e as dos outros poderes) é uma promessa: voa 0,12 s, para no ar, pendente,
   por 0,6 s — e já derruba o que encostar —, e resolvida sai duas vezes mais
@@ -1518,15 +1504,10 @@ uma a cada duas.
   apagando cada marcado que alcança (o *sweep*); o carimbo `GC`. Na
   interrupção (S12), ele passa junto com o IRQ; a varredura, com a vez mais
   longa, vai mais devagar, e leva o que foi marcado do mesmo jeito.
-- **despacho dinâmico** (movimento). *Joga*: quando um tiro do professor chega a
-  até 90 px do aluno, no embalo (4.9), o despacho escolhe o método pelo tipo de agora: por 1,5 s
-  o aluno é um `AlunoComPressa`, e o `andar()` dele é 1,35 vez mais rápido;
-  depois, 3 s de `Aluno` até o despacho poder de novo. O impulso não soma com
-  outro (o índice, a análise amortizada…): com um deles valendo, o despacho
-  espera. A espera corre no relógio do poder, e o *cache* (S12) a encurta.
-  *Se vê*: o tipo em cima do aluno, como numa declaração
-  (`aluno : AlunoComPressa`), com `override` piscando na troca; de volta,
-  `aluno : Aluno`, apagado, até poder de novo.
+- ***duck typing*** (raspão). *Joga*: três raspões, e os tiros mais perto passam no teste — se
+  anda, nada e grasna como um pato, é um pato: até quatro, a até 150 px do aluno, viram patos,
+  voam para o professor a 620 px/s e valem uma Dúvida cada um. *Se vê*: `anda()`, `nada()` e
+  `grasna()`, um por raspão, e os patos, batendo a asa.
 - **escopo** (campo; o quinto). *Joga*: a cada 12 s, por 3 s, um bloco `{ }` se
   abre em volta do professor, de 240 por 170 px: o tiro que nasce dentro dele
   morre ao sair do bloco — a variável sai do escopo —, e no `}` morrem os que
@@ -1569,16 +1550,10 @@ uma a cada duas.
   cada erro que ele já tem; travado, `error: expected ';'` com o sublinhado ondulado
   do editor e um `^` embaixo dele (com ele no alto do campo, tudo vai para baixo). Na
   interrupção (S12), ele trava junto, sem gastar os erros, e a trava dura 50% mais.
-- **`goto`** (movimento). *Joga*: a cada 8 s o `goto` fica armado, e o aluno
-  andando salta para o rótulo à frente: até 110 px no rumo em que anda (as oito
-  direções), no lugar mais longe sem perigo a menos de 28 px da borda dele (os
-  tiros que o acertariam, os postos inclusive, e o corpo do professor), de 22 em
-  22 px, e dentro dos limites dele. Com o *snapshot* voltando, ele não salta.
-  Sem lugar livre, parado ou fora do embalo (4.9), ele espera armado. No modo de plataforma e na
-  câmera do Lucas Ferreira não há salto. A espera corre no relógio do poder, e o
-  *cache* (S12) a encurta. *Se vê*: `L1:` fica onde o aluno estava e `L2:` onde
-  ele chegou, ligados por uma seta tracejada; o carimbo `goto L2;`; armado, um
-  `:` pisca ao lado do aluno.
+- **`malloc` sem `free`** (raspão). *Joga*: quatro raspões, e a memória do professor começa a
+  vazar: ele perde um acerto por segundo, por 8 s. Cabem quatro vazamentos ao mesmo tempo, e
+  mais um recomeça o mais velho. Entre duas fases, nada vaza. *Se vê*: quatro blocos embaixo do
+  professor, cheios os que vazam, cada um pingando no seu tempo; o carimbo `malloc()`.
 - **ponteiro** (tiro; o quinto) — *da reserva*. *Joga*: uma Dúvida em cada cinco
   é um ponteiro, e aponta para o último alvo que o aluno acertou. Se foi o professor
   (`*p`), ela sabe onde ele está, e não onde estava, e voa atrás dele, virando até
@@ -1620,18 +1595,11 @@ uma a cada duas.
   fase do Vitor, na cor do aluno; a fila dos tiros parados, e o que passa pisca.
   Na interrupção (S12), ela fecha junto, e a porta fica fechada 50% mais (a fila
   não anda mais devagar).
-- **balanceamento de carga** (movimento). *Joga*: a cada 10 s o balanceador fica
-  armado e olha a metade de baixo do campo como dois nós, o da esquerda e o da
-  direita: se o nó do aluno tem pelo menos quatro tiros do professor e o dobro
-  dos do outro, e o aluno já corre para o outro (4.9), ele migra — é levado, na mesma altura, para o outro nó, no
-  espelho de onde estava (o lugar do espelho do não-determinismo), se lá não há
-  perigo a menos de 40 px da borda dele (os tiros que o acertariam e o corpo do
-  professor). Senão, espera armado. Com o *snapshot* voltando, não migra. No
-  modo de plataforma e na câmera do Lucas Ferreira não migra. A espera corre no
-  relógio do poder, e o *cache* (S12) a encurta. *Se vê*: embaixo, as duas
-  barras de carga (`nó 0`, `nó 1`), rentes ao fundo da moldura, com a conta de
-  tiros de cada um; na migração, uma seta do lugar de antes ao novo, com
-  `migrate`; o carimbo `migrou`.
+- ***deadlock*** (raspão) — *da reserva*. *Joga*: cinco raspões, e os seis tiros mais perto do aluno,
+  a até 200 px, entram em espera circular: ninguém anda, e 1,5 s depois todos morrem. Travados,
+  eles ainda acertam quem encostar. Com menos de dois por perto não há ciclo, e ele espera. *Se
+  vê*: um colchete em volta de cada um e a seta tracejada até o que ele espera, a do último até o
+  primeiro.
 - **RPC** (tiro; o quinto). *Joga*: uma Dúvida em cada seis é uma chamada
   remota: some do aluno e aparece a 120 px do professor, entre ele e o aluno, já
   voando para ele, na mesma rapidez. Com o aluno já a menos de 120 px do
@@ -1674,17 +1642,11 @@ uma a cada duas.
   símbolo dele (V8). O tiro que fica é o mais perto do centróide; com o
   centróide a menos de 60 px do aluno, ele fica onde estava. Na interrupção
   (S12), ele age junto com o IRQ.
-- **PCA** (movimento), reativa desde a revisão do equilíbrio (7.8). *Joga*: os
-  passos do aluno são os dados. Depois de 0,6 s andando quase só num eixo (90% da
-  variância dos passos nele), a análise o acha, e nele o aluno anda 1,6 vez mais
-  rápido, indo ou voltando; no outro, como sempre. O eixo se perde com o aluno
-  parado por 0,25 s ou quando ele muda de rumo (menos de 70% da variância); o desvio
-  curto não o perde. O impulso não soma com outro: com um valendo, ou fora do embalo
-  (4.9), o ganho espera. Cercado — quatro tiros a até 120 px —, a redução de dimensão
-  vira precisão: ele anda a 0,65 da rapidez em qualquer rumo, até sobrarem menos de três. O
-  *cache* (S12) acha o eixo antes. *Se vê*: a nuvem dos passos, uma elipse em volta
-  do aluno, com a seta `PC1` no eixo dela e a `PC2`, curta e apagada, no outro; com precisão, um
-  círculo de mira do tamanho da faixa do raspão.
+- **correlação** (raspão). *Joga*: quatro raspões, e somem os tiros que andam no mesmo rumo do
+  último que raspou o aluno, no campo todo: a correlação entre dois rumos é o cosseno do ângulo
+  entre as velocidades, e saem os de 0,97 para cima (uns 14 graus), do maior ao menor, até dez.
+  Rende mais contra a cortina que contra o leque: escolher qual tiro raspar por último é a
+  jogada. *Se vê*: uma reta com seta em cada um que some, todas paralelas, e o carimbo `r = 0,98`.
 - **histograma** (campo; o quinto), reativo desde a revisão do equilíbrio (7.8).
   *Joga*: o campo vira oito colunas, e a que tem mais tiros do professor (três ou
   mais; no empate, a mais perto do aluno) fica marcada. O aluno que fica 0,8 s
@@ -1723,15 +1685,11 @@ uma a cada duas.
   barra do próximo e um quadrado por cartão pronto; cada tiro cancelado é riscado
   e some. Na interrupção (S12), o IRQ dá um cartão a mais, com o limite em 30.
   Até a revisão do equilíbrio (7.8), o limite de 40 valia o tempo todo, de graça.
-- ***sprint*** (movimento) — *da reserva* —, reativa desde a revisão do equilíbrio
-  (7.8). *Joga*: doze acertos no professor sem levar tiro enchem o *backlog*, e a
-  *sprint* começa: por 4 s, o aluno anda 1,3 vez mais rápido, e cada Dúvida do
-  gatilho sai com outra ao lado. O prazo não estica, como no Scrum. Quem acerta mais
-  doze dentro dela entrega tudo, e o próximo *backlog* enche com seis. Levar tiro
-  fora dela o esvazia. O impulso não soma com outro: com um valendo, a *sprint*
-  espera. Com o *cache* (S12), cada acerto enche mais. *Se vê*: em cima do aluno, um
-  quadrinho por acerto que falta (o *burndown*) e, embaixo, a barra do prazo
-  descendo; no fim, o carimbo `entregue!` ou `fim do prazo`.
+- **caso de borda** (raspão). *Joga*: raspar é testar a borda, e uma borda pede três testes — um a
+  menos, ela, e um a mais. No terceiro raspão o teste falha: achado o defeito, as oito próximas
+  Dúvidas do gatilho valem dois acertos cada uma na nota. *Se vê*: `n - 1`, `n` e `n + 1`, um por
+  raspão; depois, um risco embaixo do aluno por Dúvida que ainda sai carregada, e o anel branco
+  nas que voam.
 - **bala de prata** (tiro; o quinto) — *da reserva* —, carregada pelo aluno desde a
   revisão do equilíbrio (7.8). *Joga*: dezesseis acertos no professor a carregam, e
   ela sai, mirada nele: cinco Dúvidas juntas, uma em cima da outra, que voam como uma
@@ -1767,13 +1725,10 @@ uma a cada duas.
   volta, e no grupo da vez o anel se fecha; um relógio de quatro fatias, perto do
   aluno, gira com o *quantum*, e o quarto aceso é o arco que anda. Na interrupção
   (S12), a vez dura 50% mais.
-- **troca de contexto** (movimento). *Joga*: armado a cada 6 s: quando um tiro
-  do professor chega a 50 px do aluno que corre de lado (4.9), o escalonador troca de
-  contexto — o aluno volta 90 px adiante, para onde já ia, se lá estiver livre; senão,
-  espera. Ele não fica protegido: até a 4.9, passava 0,3 s sem levar tiro, a cada 9 s,
-  e o lado era o mais vazio. A espera corre no relógio do poder, e o *cache* (S12) a encurta. *Se
-  vê*: o contorno do aluno fica onde ele estava, com `ctx save`, ligado por um
-  traço ao lugar novo, onde sai `ctx restore`.
+- **`chmod 777`** (raspão). *Joga*: quatro raspões, e os dez tiros mais perto do aluno, a até
+  240 px, ganham permissão para todos: viram derrubáveis, com o contorno vermelho de sempre (V3).
+  Quem os derruba é o tiro do aluno. *Se vê*: um clarão em cada um e, embaixo dele, os nove
+  quadradinhos de `rwxrwxrwx`; o carimbo `chmod 777`.
 - **`kill -9`** (defesa; o quinto) — *da reserva* —, reativo desde a revisão do
   equilíbrio (7.8). *Joga*: armado, ele espera o tiro que vai acertar o aluno, se o
   aluno seguir como vai: o que chegaria primeiro, a menos de 0,25 s dele, recebe
@@ -1796,17 +1751,21 @@ Para trocar um poder que não der certo na medição.
 | INF 110 (André) | laço `for`: a cada oito Dúvidas, as três seguintes saem juntas, em fila (`i = 0, 1, 2`) |
 | INF 213 (Salles) | fila: os tiros derrubados entram na fila e saem dela, na ordem, como Dúvidas |
 | INF 250 (Ricardo) | interrupção: o tiro que chega perto gera um `IRQ`, e a rotina de tratamento o apaga |
-| INF 220 (Thiago) | `ORDER BY`: os tiros perto do aluno se reordenam e abrem uma passagem; *trigger*: levar tiro dispara um leque |
+| INF 220 (Thiago) | *trigger*: levar tiro dispara um leque |
 | INF 340 (Luizinho) | JIT: atirando sem parar, o laço quente é compilado e as Dúvidas saem mais rápido |
 | INF 331 (Vladimir) | compilador: três Dúvidas viram *tokens*, a árvore sintática as junta, e sai uma instrução maior |
 | INF 420 (Júlio) | temperatura (do catálogo de antes, pelo foco); retropropagação: cada acerto sofrido ensina a rede, e o acerto dado vale mais |
 | INF 321 (Lucas) | *cookies*: cada acerto deixa um *cookie* no professor, e o próximo acerto vale mais; `Promise.all()`: várias promessas resolvem juntas |
-| INF 310 (Vitor) | *deadlock*: os tiros perto do aluno travam em pares, cada um esperando o outro |
 | INF 332 (Arroyo) | programação dinâmica: o padrão de tiro que já acertou o aluno fica na tabela, e da próxima vez se apaga |
 | INF 425 (Daniel) | classificador (do catálogo de antes, pelo foco) |
 | INF 429 (Michel) | detector: o tiro que vai acertar ganha uma caixa (`bala 0.97`) e para por um instante; *data augmentation* |
 | INF 491 (Sabrina) | PCR: acertos seguidos amplificam a Dúvida; CRISPR |
 | do campus | plantão de dúvidas (o raspão vira Dúvida), xerox (o Ponto Extra com cópia), biblioteca (o foco desacelera os tiros) — não são de matéria, e as cartas agora são só da matéria aprovada |
+
+Os treze de movimento saíram com a classe (4.9), e as regras deles estão no histórico do Git: o
+índice, a fila circular, a análise amortizada, a `transition`, o despacho dinâmico, o `goto`, o
+balanceamento de carga, o gradiente descendente, a PCA, a *sprint* e a troca de contexto, além
+do *overclock* e do fecho de Kleene de antes.
 
 ### 5.4 Agravantes
 
@@ -2676,7 +2635,7 @@ estrelas.
 A oitava prova, com o aperto, nas mesmas 16 sementes e com o mesmo piloto `esquiva` da 7.9: a
 nota, os acertos sofridos e quantas das dezesseis passam. Entre as duas colunas mudaram duas
 coisas: o gasto do Ponto Extra só faz o que os poderes pegos fazem (4.8), e os poderes de
-movimento têm o embalo, a recompensa e a variedade (4.9).
+movimento tinham o embalo, a recompensa e a variedade (a classe saiu depois: 4.9).
 
 | *Build* | Antes (7.9) | Agora | Passam |
 |---|---|---|---|
@@ -2693,3 +2652,54 @@ movimento têm o embalo, a recompensa e a variedade (4.9).
 - **A de movimento ficou onde estava**, dentro do erro: o que o embalo e a proteção perdida
   tiraram do piloto, o raspão quase devolve. O piloto foge de todo tiro, e não raspa de
   propósito; quem arrisca deve tirar mais da recompensa. Isso não foi medido.
+
+### 7.11 A classe Raspão
+
+A oitava prova, com o aperto, nas mesmas 16 sementes e com o mesmo piloto `esquiva` da 7.10: a
+nota, os acertos sofridos e quantas das dezesseis passam. Com as cartas novas, os cadernos das
+outras *builds* também mudaram em parte dos semestres.
+
+| *Build* | Nota · acertos sofridos | Passam |
+|---|---|---|
+| sem poderes | 2,1 ± 1,8 · 10,8 | 0 |
+| campo | 84,0 ± 2,5 · 12,6 | 16 |
+| defesa | 83,3 ± 3,1 · 6,4 | 16 |
+| raspão | 82,9 ± 2,7 · 11,1 | 16 |
+| Ponto Extra | 82,3 ± 3,0 · 13,8 | 16 |
+| quem procura conexão | 81,9 ± 2,4 · 14,0 | 16 |
+| tiro | 77,8 ± 2,3 · 14,8 | 16 |
+
+- **A de raspão fica no meio das outras**; a de movimento, que saiu, tirava 76,0 na mesma prova.
+  Sem o combo ela tira 80,2 ± 3,6, e quinze passam: o *off-by-one* ajuda, e não carrega a *build*.
+- **O piloto raspa sem querer**, só por desviar rente: 101 vezes por minuto com o combo, que alarga
+  a faixa, e de 50 a 75 nas outras *builds*. Quem procura o raspão enche as contas mais depressa, e
+  se arrisca mais. Isso não foi medido.
+- **O descanso saiu daqui.** Sem ele, a *build* tirava 95,5 ± 1,4, com 7,5 acertos sofridos: longe das
+  outras. Com 4 s, tirou 88,1 ± 2,8. Ficou em 6 s, e as quatro que mais rendiam perderam um pouco:
+  a bolha, os patos, a correlação e a palavra de Kleene.
+- **A câmera lenta do *overclock*** passou por três versões, na sexta prova. Freando só os tiros, ela
+  atrapalhava: o professor seguia atirando na rapidez de sempre, e os tiros vinham empilhados. Com
+  o professor junto, a 40%, a nota ainda caía 10,2 ± 8,9; a 25%, sobe 2,6 ± 8,3. O piloto reage na
+  hora, e o que a câmera lenta dá é tempo de reação: na mão de alguém, ela deve valer mais.
+
+Cada carta sozinha, na sexta prova (a INF 221 ou a INF 425, difíceis), com o mesmo piloto: quanto a
+nota muda na mesma luta. Sem poderes, ele passa em 16 de 24, e quando não passa tira zero: o erro é
+grande, e a tabela só diz que nenhuma atrapalha além dele.
+
+| Carta | Nota | Lutas | Vezes por minuto |
+|---|---|---|---|
+| *event bubbling* | +16,3 ± 11,7 | 8 | 5,7 |
+| *duck typing* | +14,2 ± 10,1 | 8 | 6,5 |
+| árvore AVL | +12,6 ± 10,8 | 8 | 5,8 |
+| fecho de Kleene | +11,7 ± 9,6 | 8 | 4,8 |
+| correlação | +8,4 ± 4,5 | 8 | 5,8 |
+| `malloc` sem `free` | +7,8 ± 6,9 | 16 | 6,0 |
+| fecho convexo | +6,6 ± 6,1 | 24 | 5,3 |
+| neurônio | +5,3 ± 8,5 | 16 | 4,5 |
+| `ORDER BY` | +5,0 ± 4,4 | 8 | 5,2 |
+| *deadlock* | +4,2 ± 9,0 | 24 | 5,5 |
+| *overclock* | +2,6 ± 8,3 | 24 | 5,1 |
+| caso de borda | +2,3 ± 4,6 | 8 | 6,3 |
+| `chmod 777` | −2,3 ± 6,6 | 16 | 5,8 |
+
+O `chmod 777` é o que o piloto menos aproveita: ele mira no professor, e não caça o tiro que abriu.

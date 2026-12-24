@@ -19,7 +19,7 @@ seção com `grep -n` e leia só ela.
 - `Source/Attacks/`, `Source/Movements/`: as estratégias dos chefes, montadas do JSON.
 - `Source/Regras/`: as regras puras da luta (nota, Ponto Extra, raspão, dupla...).
 - `Source/Curso/`: matérias, mapa e orientação. Do semestre: `Semestre` (regras e
-  andamento) e a pasta `Aprendizados/` (catálogo, caderno, cartas, combos, ritmo e impulso;
+  andamento) e a pasta `Aprendizados/` (catálogo, caderno, cartas, combos, ritmo e raspões;
   as regras de cada matéria em `Poderes/` e as prévias das cartas em `Previas/`).
 - `Source/Scenes/Battle/PoderesDoAluno/`: um `.cpp` por poder do aluno (lado SDL), atrás
   de `Campo.h`. Quem cria os poderes é o `AprendizadosEmCampo`.
@@ -109,7 +109,7 @@ do jogo usa ~2,5 GB (na do semestre, com a janela pequena, 0,3), então no máxi
   com `SO` (grep -E no nome), por exemplo `SO='^b3_'` ou `SO='^b0_N_1$'`.
 - `Ferramentas/linha-de-base-semestre.sh` é o semestre: 40 lutas (sementes 1 e 7 ×
   etapas 1–8, sem e com o caderno do piloto; uma por combo, `c<semente>_e4`, e uma com
-  dois, `c26_e8`; e quatro em dupla, `d<semente>_e<etapa>`). Compara com `Ferramentas/linha-de-base-semestre/`. Use
+  dois, `c59_e8`; e quatro em dupla, `d<semente>_e<etapa>`). Compara com `Ferramentas/linha-de-base-semestre/`. Use
   `SO='^s7_'`, `SO='_e4_'`, `SO='^c'` ou `SO='^d'`; `--tabela` mostra a tabela da gravada
   sem rodar.
 - `Ferramentas/parado-reprova.sh` confere que o piloto parado não aprova com ninguém.

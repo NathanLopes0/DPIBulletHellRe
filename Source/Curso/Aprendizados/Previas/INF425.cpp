@@ -1,12 +1,14 @@
 //
-// As previas dos poderes da INF 425, o Daniel: a regressao, a PCA, o outlier, o k-medias e o histograma.
-// As regras deles estao em Poderes/INF425.h.
+// As previas dos poderes da INF 425, o Daniel: a regressao, a correlacao, o outlier, o k-medias e o
+// histograma. As regras deles estao em Poderes/INF425.h.
 //
 
 #include "PreviasDosPoderes.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <vector>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF425.h"
@@ -49,44 +51,40 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDaPca(const float t) {
+        Quadro PreviaDaCorrelacao(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.8f;
-            constexpr float kRapidez = 0.3f;
-            constexpr float kLiga = 0.9f;
-            constexpr float kDe = 0.2f;
-            constexpr float kVai = 0.6f;
-            // O aluno vai e volta de lado; achado o eixo, mais depressa.
-            const auto onde = [&](const float s) {
-                const float andou = kRapidez * (std::min(s, kLiga) + Pca::kFator * std::max(0.0f, s - kLiga));
-                const float resto = std::fmod(andou, 2.0f * kVai);
-                return kDe + (resto < kVai ? resto : 2.0f * kVai - resto);
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.78f;
+            constexpr float kFecha = 1.3f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            // Duas familias de tiros: os da diagonal, como o ultimo que raspou o aluno, e os outros.
+            struct Tiro {
+                float x, y;
+                Vector2 v;
             };
-            const float x = onde(t);
-            if (t < kLiga) {
-                // Os passos dele sao os dados.
-                for (float s = 0.0f; s < t - 0.05f; s += 0.12f) Circulo(q, Marca::Apagado, onde(s), kY, 0.008f, 6);
-            } else {
-                Seta(q, Marca::Efeito, x, kY, x + 0.12f, kY);
-                Seta(q, Marca::Efeito, x, kY, x - 0.12f, kY);
-                // A nuvem dos passos: a elipse esticada no eixo.
-                constexpr int kLados = 18;
-                float ax = x + 0.12f;
-                float ay = kY;
-                for (int k = 1; k <= kLados; ++k) {
-                    const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados);
-                    const float px = x + 0.12f * std::cos(a);
-                    const float py = kY + 0.06f * std::sin(a);
-                    Tracar(q, Marca::Apagado, ax, ay, px, py);
-                    ax = px;
-                    ay = py;
+            const Vector2 diagonal(0.10f, 0.24f);
+            const std::vector<Tiro> kTiros = {{0.10f, 0.20f, diagonal}, {0.24f, 0.28f, diagonal}, {0.38f, 0.18f, diagonal},
+                                              {0.56f, 0.26f, diagonal}, {0.74f, 0.20f, diagonal}, {0.90f, 0.30f, Vector2(-0.16f, 0.12f)},
+                                              {0.66f, 0.42f, Vector2(-0.14f, 0.14f)}, {0.18f, 0.52f, Vector2(0.0f, 0.10f)}};
+            std::vector<Vector2> velocidades;
+            for (const Tiro& tiro : kTiros) velocidades.push_back(tiro.v * 1000.0f);
+            const std::vector<std::size_t> fortes = Correlacao::Correlacionados(diagonal * 1000.0f, velocidades);
+            for (std::size_t k = 0; k < kTiros.size(); ++k) {
+                const Tiro& tiro = kTiros[k];
+                const bool forte = std::find(fortes.begin(), fortes.end(), k) != fortes.end();
+                const float anda = forte ? std::min(t, kFecha) : t;
+                const float x = tiro.x + tiro.v.x * anda;
+                const float y = tiro.y + tiro.v.y * anda;
+                if (!forte || t < kFecha) {
+                    NoCampo(q, Marca::TiroDoProfessor, x, y);
+                } else if (t < kFecha + 0.9f) {
+                    Seta(q, Marca::Efeito, x - 0.4f * tiro.v.x, y - 0.4f * tiro.v.y, x + 0.4f * tiro.v.x, y + 0.4f * tiro.v.y);
                 }
-                q.rotulos.push_back({"PC1", x + 0.17f, kY});
-                q.rotulos.push_back({"1,6x", x, kY - 0.12f});
             }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kLiga ? "andar num eixo só mostra a PC1" : "nela, 1,6 vez mais rápido; cercado, preciso";
+            const int passaram = Raspar(q, kX, kY, {{0.2f, 1.0f}, {0.55f, -1.0f}, {0.9f, 1.0f}, {kFecha, -1.0f}}, t);
+            Contar(q, kX, kY, passaram, Correlacao::kRaspoes);
+            if (t >= kFecha && t < kFecha + 1.1f) q.rotulos.push_back({"r = 1,00", 0.8f, 0.16f});
+            q.legenda = t < kFecha ? "quatro raspões" : t < kFecha + 0.9f ? "quem anda como o último que raspou você" : "some do campo todo";
             return q;
         }
 

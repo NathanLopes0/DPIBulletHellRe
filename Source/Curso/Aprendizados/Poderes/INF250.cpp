@@ -81,26 +81,35 @@ namespace Aprendizados {
 
     // ---- O overclock ----
 
-    float Overclock::Ciclo::Clock() const {
-        return Arrancando() ? kClockMaximo : kClockMinimo + (kClockMaximo - kClockMinimo) * subiu / kSubida;
+    bool Overclock::ProfessorAnda(const float t) { return std::fmod(t, kCiclo) < kLento * kCiclo; }
+
+    void Overclock::Clock::ComecarDeUm() {
+        mComeca = kMinimo + kPorRaspao;
+        mGhz = std::max(mGhz, mComeca);
     }
 
-    bool Overclock::Ciclo::Andar(const float dt, const bool perto, const bool corre) {
-        if (Arrancando()) {
-            arranque = std::max(0.0f, arranque - dt);
-            return false;
-        }
-        subiu = std::min(kSubida, subiu + (perto ? kQuente : 1.0f) * dt);
-        if (subiu < kSubida || !corre) return false;
-        subiu = 0.0f;
-        arranque = kArranque;
+    bool Overclock::Clock::Raspou() {
+        if (mDescanso.Valendo()) return false;
+        mGhz = std::min(kMaximo, mGhz + kPorRaspao);
+        if (mGhz < kMaximo) return false;
+        mGhz = mComeca;
+        mTurbo = kTurbo;
+        mDescanso.Comecar();
         return true;
     }
 
-    void Overclock::Ciclo::Cair() { subiu /= 2.0f; }
+    void Overclock::Clock::Andar(const float dt) {
+        mTurbo = std::max(0.0f, mTurbo - dt);
+        mDescanso.Andar(dt);
+    }
 
-    Recarga Overclock::Ciclo::NaGrade() const {
-        return Arrancando() ? Recarga{true, arranque / kArranque} : Recarga{false, subiu / kSubida};
+    void Overclock::Clock::Esquentar() {
+        if (!NoTurbo()) mGhz = mComeca + (mGhz - mComeca) / 2.0f;
+    }
+
+    Recarga Overclock::Clock::NaGrade() const {
+        if (mDescanso.Valendo()) return mDescanso.NaGrade();
+        return {false, (mGhz - kMinimo) / (kMaximo - kMinimo)};
     }
 
     // ---- O ECC ----

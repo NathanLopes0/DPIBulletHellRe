@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -20,6 +21,7 @@
 #include "../../../Curso/Aprendizados/Caderno.h"
 #include "../../../Curso/Aprendizados/Conexoes.h"
 #include "../../../Curso/Aprendizados/Estrelas.h"
+#include "../../../Curso/Aprendizados/Raspoes.h"
 #include "../../../Curso/Aprendizados/Ritmo.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/Math.h"
@@ -68,6 +70,10 @@ namespace PoderesDoAluno {
         /// sem os falsos da alucinacao.
         /// O pedaco do cenario (BossProjectile::Cenario) tambem fica de fora (Aprendizados::Alvos).
         [[nodiscard]] std::vector<BossProjectile*> TirosSoltos() const;
+        /// Dos soltos, os que se veem no campo e acertariam o aluno, a ate 'alcance' px dele: os 'quantos' mais
+        /// perto, do mais perto ao mais longe.
+        [[nodiscard]] std::vector<BossProjectile*> TirosEmVolta(float alcance, int quantos = kTodos) const;
+        static constexpr int kTodos = std::numeric_limits<int>::max();
         /// Os tiros soltos e os pedacos do cenario: para quem so foge deles, e nao os apaga nem move.
         [[nodiscard]] std::vector<const BossProjectile*> Perigos() const;
         /// Se 'onde' esta numa zona da arena que machuca, ou vai machucar em ate 'em' s (ZonasEmCampo): o
@@ -75,6 +81,13 @@ namespace PoderesDoAluno {
         [[nodiscard]] bool EmZona(Vector2 onde, float em = 0.6f) const;
         /// O corpo do professor mais perto de 'onde', se ha algum.
         [[nodiscard]] Boss* ProfessorMaisPerto(Vector2 onde) const;
+        /// O centro dele, o do colisor; vazio sem nenhum.
+        [[nodiscard]] std::optional<Vector2> CentroDoProfessor(Vector2 maisPertoDe) const;
+        /// O rumo (unitario) de 'de' a ele; sem nenhum, para cima.
+        [[nodiscard]] Vector2 RumoAoProfessor(Vector2 de) const;
+        /// 'quantas' Duvidas que acertam ja o professor mais perto de 'de'. Devolve onde ele esta; sem nenhum,
+        /// nada sai.
+        std::optional<Vector2> Acertar(Vector2 de, int quantas) const;
         void Tocar(const std::string& som, int volume = -1) const;
 
         // ---- As estrelas do Ponto Extra deste aluno (Aprendizados::Estrelas) ----
@@ -97,20 +110,8 @@ namespace PoderesDoAluno {
         /// Ate onde vai a onda do gasto (PontoExtra::kTelaToda, sem fim), e esquece; nada se nenhum poder a pediu.
         [[nodiscard]] std::optional<float> OndaDoGasto();
 
-        // ---- O impeto dos poderes de movimento (Aprendizados::Impulso) ----
-
-        /// Um poder empurra o aluno: so vale no embalo (Player::Impulsionar). E por aqui que eles o fazem.
-        void Impulsionar(float segundos, float fator);
-        /// O rumo em que ele anda (unitario); zero, parado.
-        [[nodiscard]] Vector2 Rumo() const;
-        /// Um poder mudou o aluno de lugar, ou o passo dele: por 'segundos', ele esta no impeto.
-        void DarImpeto(const float segundos) { mImpeto = mImpeto > segundos ? mImpeto : segundos; }
-        void PassarOImpeto(const float deltaTime) { mImpeto -= deltaTime; }
-        /// Se um poder de movimento age no aluno agora: o raspao de agora carrega as Duvidas (EmbaloEmCampo).
-        [[nodiscard]] bool NoImpeto() const;
-
-        /// Os andares em cima do aluno: os poderes do Ponto Extra agem todos no mesmo gasto, e cada um reserva
-        /// o lugar do que desenha ali.
+        /// Os andares em cima do aluno: os poderes do Ponto Extra agem todos no mesmo gasto, e os de raspao as
+        /// vezes no mesmo raspao. Cada um reserva o lugar do que desenha ali.
         Aprendizados::Andares andares{38.0f};
         /// Onde bater o carimbo de um deles: acima dos desenhos, e dos carimbos que ainda se leem.
         [[nodiscard]] Vector2 LugarDoCarimbo();
@@ -136,19 +137,19 @@ namespace PoderesDoAluno {
             Retropropagou,  ///< a retropropagacao comecou a devolver um acerto, de 'onde'
             ClockParou,     ///< o HLT comecou
             ClockVoltou,    ///< o HLT acabou
-            PagouMoeda,     ///< a analise amortizada gastou uma moeda
+            Disparou,       ///< o neuronio chegou ao limiar
             Consultou,      ///< o SELECT leu a coluna de 'onde'
             CorredorAbriu,  ///< a particao comecou
             CorredorFechou, ///< a particao acabou
-            Virou,          ///< a transition deu o impulso de uma meia-volta
+            Ordenou,        ///< o ORDER BY arrumou os tiros em colunas
             Devolveu,       ///< a pilha devolveu a Duvida 'duvida', de 'onde'
-            FoiProDisco,    ///< o swap guardou um tiro
+            Vazou,          ///< um malloc sem free comecou a vazar
             Desviou,        ///< o outlier desviou 'tiro'
             DesviosAcabaram,///< o outlier acabou
             TiroParou,      ///< o breakpoint parou 'tiro'
             TiroSeguiu,     ///< a parada do breakpoint acabou
             Restaurou,      ///< o snapshot desfez um acerto, que pegou em 'onde'
-            DeuAVolta       ///< a fila circular levou o aluno a outra borda, em 'onde'
+            Borbulhou       ///< a bolha chegou ao professor, em 'onde'
         };
         struct Aviso {
             Feito feito = Feito::Barrou;
@@ -182,7 +183,6 @@ namespace PoderesDoAluno {
     private:
         float mAcertosAContar = 0.0f;
         float mOnda = 0.0f;
-        float mImpeto = 0.0f;
         bool mTelaToda = false;
         std::array<int, static_cast<std::size_t>(Pedido::Quantos)> mPedidos{};
         std::vector<Aviso> mAvisos;
@@ -225,6 +225,10 @@ namespace PoderesDoAluno {
         virtual void AoAcertarOProfessor(Campo& /*campo*/) {}
         /// Uma Duvida do aluno derrubou um projetil do professor, em 'onde'.
         virtual void AoDerrubar(Campo& /*campo*/, Vector2 /*onde*/) {}
+        /// O aluno passou de raspao em 'tiro' (Regras/Raspao.h). Vem no meio das colisoes: aqui o poder so
+        /// conta, e age no Atualizar do quadro seguinte.
+        virtual void AoRaspar(Campo& /*campo*/, const BossProjectile& /*tiro*/,
+                              const Aprendizados::Raspoes::TiroRente& /*rente*/) {}
 
         // ---- O Ponto Extra ----
 
@@ -263,6 +267,8 @@ namespace PoderesDoAluno {
         /// Quantas vezes ele foi util: barrou, apagou ou desfez. O de ritmo tambem conta, com Agiu: a vez
         /// que passa sem tiro nenhum nao e util. A redundancia ve um poder de defesa por aqui.
         [[nodiscard]] int Uteis() const { return mUteis; }
+        /// Comecar a conta em 1, e nao em zero (o off-by-one): so os de raspao tem o que contar.
+        virtual void ComecarDeUm() {}
         /// O combo recebe os poderes de materia da classe dele, para puxar as alavancas (S12): so o
         /// combo faz alguma coisa.
         virtual void Reger(Campo& /*campo*/, const std::vector<Poder*>& /*classe*/) {}
@@ -289,16 +295,16 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarOverclock(Campo& campo);
     std::unique_ptr<Poder> CriarAgentes(Campo& campo);
     std::unique_ptr<Poder> CriarRetropropagacao(Campo& campo);
-    std::unique_ptr<Poder> CriarGradiente(Campo& campo);
+    std::unique_ptr<Poder> CriarNeuronio(Campo& campo);
     std::unique_ptr<Poder> CriarGuardrails(Campo& campo);
     std::unique_ptr<Poder> CriarAlucinacao(Campo& campo);
     std::unique_ptr<Poder> CriarSnapshot(Campo& campo);
     std::unique_ptr<Poder> CriarSelect(Campo& campo);
-    std::unique_ptr<Poder> CriarIndice(Campo& campo);
+    std::unique_ptr<Poder> CriarOrderBy(Campo& campo);
     std::unique_ptr<Poder> CriarRollback(Campo& campo);
     std::unique_ptr<Poder> CriarDistinct(Campo& campo);
     std::unique_ptr<Poder> CriarLimit(Campo& campo);
-    std::unique_ptr<Poder> CriarFilaCircular(Campo& campo);
+    std::unique_ptr<Poder> CriarAvl(Campo& campo);
     std::unique_ptr<Poder> CriarLista(Campo& campo);
     std::unique_ptr<Poder> CriarHeap(Campo& campo);
     std::unique_ptr<Poder> CriarPilha(Campo& campo);
@@ -313,40 +319,40 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarEstadoMorto(Campo& campo);
     std::unique_ptr<Poder> CriarDivisao(Campo& campo);
     std::unique_ptr<Poder> CriarGuloso(Campo& campo);
-    std::unique_ptr<Poder> CriarAmortizada(Campo& campo);
+    std::unique_ptr<Poder> CriarFechoConvexo(Campo& campo);
     std::unique_ptr<Poder> CriarNRainhas(Campo& campo);
     std::unique_ptr<Poder> CriarParticao(Campo& campo);
     std::unique_ptr<Poder> CriarCss(Campo& campo);
     std::unique_ptr<Poder> CriarPromise(Campo& campo);
-    std::unique_ptr<Poder> CriarTransition(Campo& campo);
+    std::unique_ptr<Poder> CriarBolha(Campo& campo);
     std::unique_ptr<Poder> CriarNaoEncontrado(Campo& campo);
     std::unique_ptr<Poder> CriarRedirecionado(Campo& campo);
     std::unique_ptr<Poder> CriarReturn(Campo& campo);
     std::unique_ptr<Poder> CriarPonteiro(Campo& campo);
-    std::unique_ptr<Poder> CriarGoto(Campo& campo);
+    std::unique_ptr<Poder> CriarMalloc(Campo& campo);
     std::unique_ptr<Poder> CriarBreakpoint(Campo& campo);
     std::unique_ptr<Poder> CriarErroDeCompilacao(Campo& campo);
     std::unique_ptr<Poder> CriarFork(Campo& campo);
     std::unique_ptr<Poder> CriarRpc(Campo& campo);
-    std::unique_ptr<Poder> CriarBalanceamento(Campo& campo);
+    std::unique_ptr<Poder> CriarDeadlock(Campo& campo);
     std::unique_ptr<Poder> CriarCondicaoDeCorrida(Campo& campo);
     std::unique_ptr<Poder> CriarSemaforo(Campo& campo);
     std::unique_ptr<Poder> CriarRegressao(Campo& campo);
-    std::unique_ptr<Poder> CriarPca(Campo& campo);
+    std::unique_ptr<Poder> CriarCorrelacao(Campo& campo);
     std::unique_ptr<Poder> CriarOutlier(Campo& campo);
     std::unique_ptr<Poder> CriarKMedias(Campo& campo);
     std::unique_ptr<Poder> CriarHistograma(Campo& campo);
     std::unique_ptr<Poder> CriarObserver(Campo& campo);
     std::unique_ptr<Poder> CriarBalaDePrata(Campo& campo);
-    std::unique_ptr<Poder> CriarSprint(Campo& campo);
+    std::unique_ptr<Poder> CriarCasoDeBorda(Campo& campo);
     std::unique_ptr<Poder> CriarTestes(Campo& campo);
     std::unique_ptr<Poder> CriarKanban(Campo& campo);
     std::unique_ptr<Poder> CriarSwap(Campo& campo);
-    std::unique_ptr<Poder> CriarTrocaDeContexto(Campo& campo);
+    std::unique_ptr<Poder> CriarChmod(Campo& campo);
     std::unique_ptr<Poder> CriarKill9(Campo& campo);
     std::unique_ptr<Poder> CriarRoundRobin(Campo& campo);
     std::unique_ptr<Poder> CriarPreguicosa(Campo& campo);
-    std::unique_ptr<Poder> CriarDespacho(Campo& campo);
+    std::unique_ptr<Poder> CriarDuckTyping(Campo& campo);
     std::unique_ptr<Poder> CriarTryCatch(Campo& campo);
     std::unique_ptr<Poder> CriarColetorDeLixo(Campo& campo);
     std::unique_ptr<Poder> CriarEscopo(Campo& campo);
@@ -367,7 +373,7 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarOvercommit(Campo& campo);
     // Os combos (S12): o caderno inteiro, para contar a classe.
     std::unique_ptr<Poder> CriarCompilacao(Campo& campo, const Aprendizados::Caderno& caderno);
-    std::unique_ptr<Poder> CriarCache(Campo& campo);
+    std::unique_ptr<Poder> CriarOffByOne(Campo& campo);
     std::unique_ptr<Poder> CriarRedundancia(Campo& campo);
     std::unique_ptr<Poder> CriarInterrupcao(Campo& campo);
     std::unique_ptr<Poder> CriarOverflow(Campo& campo);

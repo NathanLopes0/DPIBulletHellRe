@@ -164,13 +164,13 @@ void Colisoes::Raspar(Player& aluno, const CircleColliderComponent& colisor, Bos
     if (aluno.EstaInvencivel() || !projetil.Posto().empty()) return;
     // A conta da faixa antes de procurar o corpo rigido: quase todo projetil passa longe.
     if (!Raspao::NaFaixa(colisor.GetCenter(), colisor.GetRadius(), colisorDoProjetil.GetCenter(),
-                         colisorDoProjetil.GetRadius())) return;
+                         colisorDoProjetil.GetRadius(), aluno.AlcanceDoRaspao())) return;
     const auto* rb = projetil.GetComponent<RigidBodyComponent>();
     if (!rb || rb->GetVelocity().Length() < Raspao::kRapidezMinima) return;
     if (aluno.JaRaspou(&projetil, projetil.TempoDeVida())) return;
 
     aluno.Raspou(&projetil, projetil.TempoDeVida());
-    mRegras.AlunoRaspou(aluno, Raspao::OndeFaisca(colisor.GetCenter(), colisorDoProjetil.GetCenter()));
+    mRegras.AlunoRaspou(aluno, projetil, Raspao::OndeFaisca(colisor.GetCenter(), colisorDoProjetil.GetCenter()));
 }
 
 void Colisoes::TiroDoAlunoNosProjeteis(Boss* chefe, const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos,

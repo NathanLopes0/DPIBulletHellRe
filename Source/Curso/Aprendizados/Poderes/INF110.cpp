@@ -38,38 +38,24 @@ namespace Aprendizados {
         return Vector2(std::cos(a), std::sin(a)) * rapidez;
     }
 
-    Vector2 Goto::Rumo(const int direcao) {
-        if (direcao < 1 || direcao > 8) return Vector2::Zero;
-        const float a = static_cast<float>(direcao - 1) * Math::Pi / 4.0f;
-        return Vector2(std::cos(a), std::sin(a));
+    void Malloc::Memoria::Vazar() {
+        if (Abertos() >= kCabem) mAbertos.erase(mAbertos.begin());
+        mAbertos.push_back(0.0f);
     }
 
-    std::optional<Vector2> Goto::Destino(const Vector2 de, const Vector2 rumo, const std::vector<Perigo>& perigos,
-                                         const Vector2 minimo, const Vector2 maximo) {
-        if (rumo.LengthSq() < 1.0e-6f) return std::nullopt;
-        // Do mais longe ao mais perto: o primeiro lugar livre e dentro dos limites.
-        const int passos = static_cast<int>(std::floor(kAlcance / kPasso + 1.0e-3f));
-        for (int k = passos; k >= 1; --k) {
-            const Vector2 p = de + rumo * (kPasso * static_cast<float>(k));
-            if (p.x < minimo.x || p.x > maximo.x || p.y < minimo.y || p.y > maximo.y) continue;
-            const bool livre = std::none_of(perigos.begin(), perigos.end(), [&](const Perigo& perigo) {
-                const float longe = kLivre + perigo.raio;
-                return (perigo.centro - p).LengthSq() < longe * longe;
-            });
-            if (livre) return p;
+    int Malloc::Memoria::Andar(const float dt) {
+        int acertos = 0;
+        for (float& idade : mAbertos) {
+            const float antes = idade;
+            idade = std::min(kDura, idade + dt);
+            acertos += static_cast<int>(std::floor(idade / kEntre)) - static_cast<int>(std::floor(antes / kEntre));
         }
-        return std::nullopt;
+        mAbertos.erase(std::remove_if(mAbertos.begin(), mAbertos.end(), [](const float idade) { return idade >= kDura; }),
+                       mAbertos.end());
+        return acertos;
     }
 
-    bool Goto::Armado(const float t, const float ultimo) {
-        return t >= (ultimo < 0.0f ? kEspera : ultimo + kEspera);
-    }
-
-    Recarga Goto::EmT(const float t, const float ultimo) {
-        if (Armado(t, ultimo)) return {true, 1.0f};
-        const float de = ultimo < 0.0f ? 0.0f : ultimo;
-        return Enchendo(de, de + kEspera, t);
-    }
+    float Malloc::Memoria::Resta() const { return mAbertos.empty() ? 0.0f : 1.0f - mAbertos.back() / kDura; }
 
     bool Breakpoint::Pode(const float t, const float ultimo) { return ultimo < 0.0f || t - ultimo >= kEntre; }
 

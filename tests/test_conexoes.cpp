@@ -85,15 +85,15 @@ TEST_CASE("Conexoes: o sorteio pesa o que o aluno ja tem e o que ainda vem") {
     };
     // Caderno vazio e nada a frente: todas valem o mesmo.
     for (const Id id : Aprendizados::DaMateria("INF420")) CHECK(peso({}, id, {}) == P::kBase);
-    // A classe que o aluno ja tem puxa um pouco (o gradiente e o overclock sao de movimento).
-    CHECK(peso({Id::Overclock}, Id::Gradiente, {}) == P::kBase + P::kDaClasse);
+    // A classe que o aluno ja tem puxa um pouco (o neuronio e o overclock sao de raspao).
+    CHECK(peso({Id::Overclock}, Id::Neuronio, {}) == P::kBase + P::kDaClasse);
     CHECK(peso({Id::Overclock}, Id::Agentes, {}) == P::kBase);
     // Fechar uma conexao agora puxa muito mais: o 301 com a grade.
     CHECK(peso({Id::Redirecionado}, Id::Guardrails, {}) == P::kBase + P::kFecha);
     CHECK(peso({Id::Redirecionado}, Id::Retropropagacao, {}) == P::kBase);
-    // E a peca cujo par e de uma materia que ainda vem, no meio: a transition com o swap da INF 451.
-    CHECK(peso({}, Id::Transition, {"INF110", "INF451"}) == P::kBase + P::kPrepara);
-    CHECK(peso({}, Id::Transition, {"INF110", "INF425"}) == P::kBase);
+    // E a peca cujo par e de uma materia que ainda vem, no meio: o malloc com o swap da INF 451.
+    CHECK(peso({}, Id::Malloc, {"INF340", "INF451"}) == P::kBase + P::kPrepara);
+    CHECK(peso({}, Id::Malloc, {"INF340", "INF425"}) == P::kBase);
     // As parcelas somam: o snapshot fecha com a retropropagacao, e a classe dele ja esta no caderno.
     CHECK(peso({Id::Retropropagacao, Id::Guardrails}, Id::Snapshot, {}) == P::kBase + P::kDaClasse + P::kFecha);
 }
@@ -137,7 +137,7 @@ TEST_CASE("Conexoes: sem peso nenhum, as seis saem por igual") {
         CHECK(n < kSementes * 55 / 100);
     }
     // Com tres ou menos faltando, saem todas, com peso ou sem.
-    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Gradiente, Id::Reforco});
+    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Neuronio, Id::Reforco});
     CHECK(Aprendizados::Cartas(c, "INF420", 3u) == std::vector<Id>{Id::Retropropagacao, Id::Guardrails, Id::Alucinacao});
 }
 

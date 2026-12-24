@@ -98,7 +98,7 @@ TEST_CASE("Sinais: o combo e a conexao soltam tres ondas maiores; os outros, uma
 }
 
 TEST_CASE("Sinais: cada classe tem a forma dela, dentro do circulo da onda") {
-    const std::vector<Tipo> classes{Tipo::Tiro, Tipo::Movimento, Tipo::Defesa, Tipo::Campo, Tipo::PontoExtra};
+    const std::vector<Tipo> classes{Tipo::Tiro, Tipo::Raspao, Tipo::Defesa, Tipo::Campo, Tipo::PontoExtra};
     const auto iguais = [](const std::vector<S::Risco>& a, const std::vector<S::Risco>& b) {
         return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const S::Risco& r, const S::Risco& s) {
             return std::hypot(r.x0 - s.x0, r.y0 - s.y0) + std::hypot(r.x1 - s.x1, r.y1 - s.y1) < 0.001f;
@@ -113,29 +113,6 @@ TEST_CASE("Sinais: cada classe tem a forma dela, dentro do circulo da onda") {
         }
         for (size_t j = 0; j < k; ++j) CHECK_FALSE(iguais(forma, S::Forma(classes[j])));
     }
-}
-
-TEST_CASE("Sinais: os riscos da pressa ficam para tras, revezados, e somem") {
-    for (int k = 0; k < S::kRiscos; ++k) {
-        S::RiscoDaPressa antes = S::Pressa(0.0f, k);
-        int recomecos = 0;
-        for (float t = 0.01f; t < 1.2f; t += 0.01f) {
-            const S::RiscoDaPressa r = S::Pressa(t, k);
-            CHECK(r.de > 0.0f);          // sempre atras do aluno
-            CHECK(r.ate > r.de);
-            CHECK(r.opacidade >= 0.0f);
-            CHECK(r.opacidade <= 1.0f);
-            if (r.de < antes.de) ++recomecos;
-            else CHECK(r.opacidade < antes.opacidade);   // mais longe, mais apagado
-            antes = r;
-        }
-        CHECK(recomecos >= 3);
-    }
-    // No mesmo instante, cada um num ponto do caminho: nunca somem todos juntos.
-    float maisForte = 0.0f;
-    for (int k = 0; k < S::kRiscos; ++k) maisForte = std::max(maisForte, S::Pressa(0.42f, k).opacidade);
-    CHECK(maisForte > 0.6f);
-    CHECK(S::Pressa(0.42f, 0).de != doctest::Approx(S::Pressa(0.42f, 1).de));
 }
 
 TEST_CASE("Sinais: o rastro e das Duvidas que sairam do rumo, e apaga para tras") {

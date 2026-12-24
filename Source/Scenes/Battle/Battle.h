@@ -318,7 +318,7 @@ private:
     // ---- As colisoes (Colisoes.h): elas acham, a batalha paga e cobra ----
     std::unique_ptr<Colisoes> mColisoes;
     void AlunoAcertado(Player& aluno, const std::string& causa, float multiplicador, bool porUmTiro) override;
-    void AlunoRaspou(Player& aluno, const Vector2& onde) override;
+    void AlunoRaspou(Player& aluno, const BossProjectile& projetil, const Vector2& onde) override;
     /// Se o projetil ia no parceiro de quem o derrubou, e uma cobertura (Cobertura.h): paga inteira, com
     /// a faisca dela e o valeu. Devolve se foi.
     bool ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectile& projetil) override;

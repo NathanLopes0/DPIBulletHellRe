@@ -1,6 +1,6 @@
 //
-// As previas dos poderes da INF 332: a divisao e conquista, o algoritmo guloso, a analise
-// amortizada, as n-rainhas e a particao. As regras deles estao em Poderes/INF332.h.
+// As previas dos poderes da INF 332: a divisao e conquista, o algoritmo guloso, o fecho convexo, as
+// n-rainhas e a particao. As regras deles estao em Poderes/INF332.h.
 //
 
 #include "PreviasDosPoderes.h"
@@ -94,31 +94,48 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDaAmortizada(const float t) {
+        Quadro PreviaDoFechoConvexo(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.84f;
-            constexpr float kParado = 1.6f;
-            constexpr float kMoeda = 0.36f;
-            constexpr float kRapidez = 0.28f;
-            const float x = t < kParado ? 0.15f : 0.15f + kRapidez * Amortizada::kFator * (t - kParado);
-            // Parado, uma moeda a cada kMoeda; andando, cada uma paga kMoeda de corrida.
-            const int juntas = std::min(Amortizada::kMoedas, static_cast<int>(std::min(t, kParado) / kMoeda));
-            const int gastas = t < kParado ? 0 : std::min(juntas, 1 + static_cast<int>((t - kParado) / kMoeda));
-            const int moedas = juntas - gastas;
-            for (int k = 0; k < moedas; ++k) {
-                Circulo(q, Marca::Efeito, x - 0.07f, kY + 0.05f - 0.035f * static_cast<float>(k), 0.014f, 8);
+            constexpr float kFecha = 1.75f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.1f});
+            // O aluno anda e marca um ponto em cada raspao.
+            const std::vector<Vector2> kPontos = {Vector2(0.24f, 0.80f), Vector2(0.20f, 0.46f), Vector2(0.50f, 0.30f),
+                                                  Vector2(0.80f, 0.48f), Vector2(0.74f, 0.82f)};
+            constexpr float kPasso = 0.4f;
+            constexpr float kPrimeiro = 0.1f;
+            const float anda = std::clamp((t - kPrimeiro) / kPasso, 0.0f, static_cast<float>(kPontos.size() - 1));
+            const auto k0 = static_cast<std::size_t>(anda);
+            const std::size_t k1 = std::min(k0 + 1, kPontos.size() - 1);
+            const Vector2 aluno = kPontos[k0] + (kPontos[k1] - kPontos[k0]) * (anda - static_cast<float>(k0));
+            std::vector<Vector2> marcados;
+            for (std::size_t k = 0; k < kPontos.size(); ++k) {
+                const float quando = kPrimeiro + kPasso * static_cast<float>(k);
+                if (t < quando) break;
+                marcados.push_back(kPontos[k]);
+                // O tiro que passou rente ali.
+                if (t < quando + 0.25f) NoCampo(q, Marca::TiroDoProfessor, kPontos[k].x + 0.066f, kPontos[k].y + 0.75f * (t - quando));
             }
-            if (t >= kParado) {
-                // A que se gasta sobe e some; atras, o rastro da corrida.
-                const float u = std::fmod(t - kParado, kMoeda) / kMoeda;
-                q.pontos.push_back({Marca::Efeito, x - 0.07f, kY - 0.02f - 0.1f * u});
-                Tracar(q, Marca::Efeito, std::max(0.03f, x - 0.18f), kY + 0.02f, x - 0.04f, kY + 0.02f);
+            const std::vector<Vector2> fecho = FechoConvexo::Fecho(marcados);
+            const bool fechou = t >= kFecha;
+            for (const auto& [x, y] : CampoCheio()) {
+                if (fechou && FechoConvexo::Dentro(fecho, Vector2(x, y), 0.02f)) {
+                    if (t < kFecha + 0.35f) Xis(q, Marca::Efeito, x, y, 0.014f);
+                    continue;
+                }
+                q.pontos.push_back({Marca::TiroDoProfessor, x, y});
             }
-            q.rotulos.push_back({"Φ = " + std::to_string(moedas), x - 0.07f, kY - 0.16f});
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < kParado ? "parado, você junta crédito"
-                                    : "andando, cada moeda paga a corrida";
+            if (t < kFecha + 0.8f) {
+                for (const Vector2& p : marcados) Circulo(q, Marca::Efeito, p.x, p.y, 0.012f, 8);
+                const Marca cor = fechou ? Marca::Efeito : Marca::Apagado;
+                for (std::size_t k = 0; k < fecho.size(); ++k) {
+                    const Vector2& a = fecho[k];
+                    const Vector2& b = fecho[(k + 1) % fecho.size()];
+                    Tracar(q, cor, a.x, a.y, b.x, b.y);
+                }
+            }
+            q.pontos.push_back({Marca::Aluno, aluno.x, aluno.y});
+            q.rotulos.push_back({std::to_string(marcados.size()) + "/" + std::to_string(FechoConvexo::kRaspoes), 0.5f, 0.94f});
+            q.legenda = t < kFecha ? "cada raspão marca um ponto" : t < kFecha + 0.8f ? "com cinco, o contorno se fecha" : "e tudo o que ele cercou some";
             return q;
         }
 

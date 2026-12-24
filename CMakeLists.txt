@@ -230,8 +230,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Ritmo.h
         Source/Curso/Aprendizados/Alvos.cpp
         Source/Curso/Aprendizados/Alvos.h
-        Source/Curso/Aprendizados/Impulso.cpp
-        Source/Curso/Aprendizados/Impulso.h
+        Source/Curso/Aprendizados/Rumo.cpp
+        Source/Curso/Aprendizados/Rumo.h
+        Source/Curso/Aprendizados/Raspoes.cpp
+        Source/Curso/Aprendizados/Raspoes.h
         Source/Curso/Aprendizados/Sinais.cpp
         Source/Curso/Aprendizados/Sinais.h
         Source/Curso/Aprendizados/Poderes/INF213.cpp
@@ -435,24 +437,26 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Campo.h
-        Source/Scenes/Battle/PoderesDoAluno/EmbaloEmCampo.cpp
-        Source/Scenes/Battle/PoderesDoAluno/EmbaloEmCampo.h
+        Source/Scenes/Battle/PoderesDoAluno/TirosDoProfessor.cpp
+        Source/Scenes/Battle/PoderesDoAluno/TirosDoProfessor.h
+        Source/Scenes/Battle/PoderesDoAluno/RaspaoEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/RaspaoEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.cpp
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overclock.cpp
         Source/Scenes/Battle/PoderesDoAluno/Agentes.cpp
         Source/Scenes/Battle/PoderesDoAluno/Retropropagacao.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Gradiente.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Neuronio.cpp
         Source/Scenes/Battle/PoderesDoAluno/Guardrails.cpp
         Source/Scenes/Battle/PoderesDoAluno/Alucinacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Snapshot.cpp
         Source/Scenes/Battle/PoderesDoAluno/Select.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Indice.cpp
+        Source/Scenes/Battle/PoderesDoAluno/OrderBy.cpp
         Source/Scenes/Battle/PoderesDoAluno/Rollback.cpp
         Source/Scenes/Battle/PoderesDoAluno/Distinct.cpp
         Source/Scenes/Battle/PoderesDoAluno/Limit.cpp
-        Source/Scenes/Battle/PoderesDoAluno/FilaCircular.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Avl.cpp
         Source/Scenes/Battle/PoderesDoAluno/Lista.cpp
         Source/Scenes/Battle/PoderesDoAluno/Heap.cpp
         Source/Scenes/Battle/PoderesDoAluno/Pilha.cpp
@@ -467,41 +471,41 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/EstadoMorto.cpp
         Source/Scenes/Battle/PoderesDoAluno/Divisao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Guloso.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Amortizada.cpp
+        Source/Scenes/Battle/PoderesDoAluno/FechoConvexo.cpp
         Source/Scenes/Battle/PoderesDoAluno/NRainhas.cpp
         Source/Scenes/Battle/PoderesDoAluno/Particao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Css.cpp
         Source/Scenes/Battle/PoderesDoAluno/Promise.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Transition.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Bolha.cpp
         Source/Scenes/Battle/PoderesDoAluno/NaoEncontrado.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redirecionado.cpp
         Source/Scenes/Battle/PoderesDoAluno/Preguicosa.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Despacho.cpp
+        Source/Scenes/Battle/PoderesDoAluno/DuckTyping.cpp
         Source/Scenes/Battle/PoderesDoAluno/TryCatch.cpp
         Source/Scenes/Battle/PoderesDoAluno/ColetorDeLixo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Escopo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Return.cpp
         Source/Scenes/Battle/PoderesDoAluno/Ponteiro.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Goto.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Malloc.cpp
         Source/Scenes/Battle/PoderesDoAluno/Breakpoint.cpp
         Source/Scenes/Battle/PoderesDoAluno/ErroDeCompilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Fork.cpp
         Source/Scenes/Battle/PoderesDoAluno/Rpc.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Balanceamento.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Deadlock.cpp
         Source/Scenes/Battle/PoderesDoAluno/CondicaoDeCorrida.cpp
         Source/Scenes/Battle/PoderesDoAluno/Semaforo.cpp
         Source/Scenes/Battle/PoderesDoAluno/Regressao.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Pca.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Correlacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Outlier.cpp
         Source/Scenes/Battle/PoderesDoAluno/KMedias.cpp
         Source/Scenes/Battle/PoderesDoAluno/Histograma.cpp
         Source/Scenes/Battle/PoderesDoAluno/Observer.cpp
         Source/Scenes/Battle/PoderesDoAluno/BalaDePrata.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Sprint.cpp
+        Source/Scenes/Battle/PoderesDoAluno/CasoDeBorda.cpp
         Source/Scenes/Battle/PoderesDoAluno/Testes.cpp
         Source/Scenes/Battle/PoderesDoAluno/Kanban.cpp
         Source/Scenes/Battle/PoderesDoAluno/Swap.cpp
-        Source/Scenes/Battle/PoderesDoAluno/TrocaDeContexto.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Chmod.cpp
         Source/Scenes/Battle/PoderesDoAluno/Kill9.cpp
         Source/Scenes/Battle/PoderesDoAluno/RoundRobin.cpp
         Source/Scenes/Battle/PoderesDoAluno/Trigger.cpp
@@ -518,7 +522,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/EntregaContinua.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overcommit.cpp
         Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
-        Source/Scenes/Battle/PoderesDoAluno/Cache.cpp
+        Source/Scenes/Battle/PoderesDoAluno/OffByOne.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
         Source/Scenes/Battle/PoderesDoAluno/Interrupcao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overflow.cpp
@@ -1120,7 +1124,8 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Alvos.cpp
         Source/Curso/Aprendizados/Ritmo.cpp
-        Source/Curso/Aprendizados/Impulso.cpp
+        Source/Curso/Aprendizados/Rumo.cpp
+        Source/Curso/Aprendizados/Raspoes.cpp
         Source/Curso/Aprendizados/Sinais.cpp
         Source/Curso/Aprendizados/Poderes/INF213.cpp
         Source/Curso/Aprendizados/Poderes/INF220.cpp

@@ -12,7 +12,7 @@
 class ContagemDaProva : public OuvinteDaBatalha {
 public:
     void AoFimDoQuadro(Battle& b) override;
-    void AoRaspar(Battle&, const Player&) override { ++mRaspoes; }
+    void AoRaspar(Battle&, const Player&, const BossProjectile&) override { ++mRaspoes; }
     void AoUsarPontoExtra(Battle&, const Player&) override { ++mPontosExtras; }
     void AoCobrir(Battle&, const Player&, const Player&) override { ++mCoberturas; }
     /// Os desafios (Mencoes.h): os tiros dos alunos que acertaram o professor, e os feitos de perto. O

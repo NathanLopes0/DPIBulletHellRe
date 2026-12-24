@@ -13,11 +13,12 @@
 /// fim, escreve uma linha na saida padrao, que as linhas de base nao leem (elas so olham ETAPA, q... e
 /// FIM):
 ///
-///     MEDIDA seg=100 pressao=0.76 vivos=124.0 serviu=ecc:7,lista:4 apagou=ecc:2,lista:16 desfez=ecc:5 ...
+///     MEDIDA seg=100 pressao=0.76 vivos=124.0 raspoes=31 serviu=ecc:7,lista:4 apagou=ecc:2,lista:16 desfez=ecc:5 ...
 ///
-/// 'pressao' e a parte do tempo com dois ou mais perigos a menos de kPerto px do aluno; 'serviu', quantas
-/// vezes cada poder e cada conexao agiu (Poder::Uteis); 'apagou', os tiros soltos que cada um tirou do
-/// campo; 'desfez', os acertos que cada um desfez; 'duvidas', as Duvidas que cada um pos no campo;
+/// 'pressao' e a parte do tempo com dois ou mais perigos a menos de kPerto px do aluno; 'raspoes', os tiros
+/// que passaram rente (Raspao.h); 'serviu', quantas vezes cada poder e cada conexao agiu (Poder::Uteis);
+/// 'apagou', os tiros soltos que cada um tirou do campo; 'desfez', os acertos que cada um desfez; 'duvidas',
+/// as Duvidas que cada um pos no campo;
 /// 'causas', os acertos sofridos pela causa; 'estrelas', as do Ponto Extra que os acertos fecharam, as pegas,
 /// as que nao couberam no bolso e as gastas.
 class MedidaDoSemestre : public OuvinteDaBatalha {
@@ -27,6 +28,7 @@ public:
     void AoAntesDasColisoes(Battle& b) override;
     void AoPassarOTempo(Battle& b, float deltaTime, bool emPausa) override;
     void AoPerderNota(Battle& b, const Player& aluno, const std::string& causa, float perda) override;
+    void AoRaspar(Battle&, const Player&, const BossProjectile&) override { ++mRaspoes; }
     void AoPegarPontoExtra(Battle& b, const Player& aluno, bool coube) override;
     void AoUsarPontoExtra(Battle& b, const Player& aluno) override;
     void AoDecidir(Battle& b, bool aprovado) override;
@@ -46,6 +48,7 @@ private:
     int mQuadros = 0;
     int mSobPressao = 0;
     long mVivos = 0;
+    int mRaspoes = 0;
     float mSegundos = 0.0f;
     std::map<std::string, int> mServiu;
     std::map<std::string, int> mApagou;

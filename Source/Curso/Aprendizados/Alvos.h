@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 #include "../../Motor/Math.h"
@@ -19,8 +20,8 @@ namespace Aprendizados::Alvos {
         bool cenario = false;   ///< pedaco de uma coisa que o chefe repoe a cada quadro (a <div> do Lucas)
     };
 
-    /// Um tiro de verdade no campo, solto ou pedaco do cenario: o que os poderes que fogem do perigo
-    /// (a troca de contexto, o cache, o despacho, o nao-determinismo) tem de ver.
+    /// Um tiro de verdade no campo, solto ou pedaco do cenario: o que o poder que foge do perigo (o
+    /// nao-determinismo) tem de ver.
     bool Perigo(const Marcas& m);
 
     /// Um tiro solto: o que os poderes contam, apagam e desviam. O pedaco do cenario nao e: apagado, o
@@ -30,4 +31,8 @@ namespace Aprendizados::Alvos {
     /// O indice do mais perto de 'de' entre os de 'onde', a ate 'alcance' (px); no empate, o primeiro. -1 sem
     /// nenhum.
     int MaisPerto(Vector2 de, const std::vector<Vector2>& onde, float alcance);
+
+    /// Os indices dos ate 'quantos' mais perto de 'de' entre os de 'onde', a ate 'alcance' (px), do mais perto
+    /// ao mais longe; no empate, na ordem de 'onde'.
+    std::vector<std::size_t> OsMaisPerto(Vector2 de, const std::vector<Vector2>& onde, float alcance, int quantos);
 }

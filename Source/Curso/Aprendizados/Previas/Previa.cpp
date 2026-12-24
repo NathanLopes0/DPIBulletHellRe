@@ -20,20 +20,20 @@ namespace Aprendizados {
             case Id::Overclock:     return PreviaDoOverclock(t);
             case Id::Agentes:       return PreviaDosAgentes(t);
             case Id::Retropropagacao: return PreviaDaRetropropagacao(t);
-            case Id::Gradiente:     return PreviaDoGradiente(t);
+            case Id::Neuronio:      return PreviaDoNeuronio(t);
             case Id::Guardrails:    return PreviaDosGuardrails(t);
             case Id::Alucinacao:    return PreviaDaAlucinacao(t);
             case Id::Snapshot:      return PreviaDoSnapshot(t);
             case Id::Swap:          return PreviaDoSwap(t);
-            case Id::TrocaDeContexto: return PreviaDaTrocaDeContexto(t);
+            case Id::Chmod:         return PreviaDoChmod(t);
             case Id::Kill9:         return PreviaDoKill9(t);
             case Id::RoundRobin:    return PreviaDoRoundRobin(t);
             case Id::Select:        return PreviaDoSelect(t);
-            case Id::Indice:        return PreviaDoIndice(t);
+            case Id::OrderBy:       return PreviaDoOrderBy(t);
             case Id::Rollback:      return PreviaDoRollback(t);
             case Id::Distinct:      return PreviaDoDistinct(t);
             case Id::Limit:         return PreviaDoLimit(t);
-            case Id::FilaCircular:  return PreviaDaFila(t);
+            case Id::Avl:           return PreviaDaAvl(t);
             case Id::Lista:         return PreviaDaLista(t);
             case Id::Heap:          return PreviaDaHeap(t);
             case Id::Pilha:         return PreviaDaPilha(t);
@@ -48,37 +48,37 @@ namespace Aprendizados {
             case Id::EstadoMorto:   return PreviaDoEstadoMorto(t);
             case Id::Divisao:       return PreviaDaDivisao(t);
             case Id::Guloso:        return PreviaDoGuloso(t);
-            case Id::Amortizada:    return PreviaDaAmortizada(t);
+            case Id::FechoConvexo:  return PreviaDoFechoConvexo(t);
             case Id::NRainhas:      return PreviaDasRainhas(t);
             case Id::Particao:      return PreviaDaParticao(t);
             case Id::Css:           return PreviaDoCss(t);
             case Id::Promise:       return PreviaDaPromise(t);
-            case Id::Transition:    return PreviaDaTransition(t);
+            case Id::Bolha:         return PreviaDaBolha(t);
             case Id::NaoEncontrado: return PreviaDo404(t);
             case Id::Redirecionado: return PreviaDo301(t);
             case Id::Preguicosa:    return PreviaDaPreguicosa(t);
-            case Id::Despacho:      return PreviaDoDespacho(t);
+            case Id::DuckTyping:    return PreviaDoPato(t);
             case Id::TryCatch:      return PreviaDoTryCatch(t);
             case Id::ColetorDeLixo: return PreviaDoColetor(t);
             case Id::Escopo:        return PreviaDoEscopo(t);
             case Id::Return:        return PreviaDoReturn(t);
             case Id::Ponteiro:      return PreviaDoPonteiro(t);
-            case Id::Goto:          return PreviaDoGoto(t);
+            case Id::Malloc:        return PreviaDoMalloc(t);
             case Id::Breakpoint:    return PreviaDoBreakpoint(t);
             case Id::ErroDeCompilacao: return PreviaDoErro(t);
             case Id::Fork:          return PreviaDoFork(t);
             case Id::Rpc:           return PreviaDoRpc(t);
-            case Id::Balanceamento: return PreviaDoBalanceamento(t);
+            case Id::Deadlock:      return PreviaDoDeadlock(t);
             case Id::CondicaoDeCorrida: return PreviaDaCorrida(t);
             case Id::Semaforo:      return PreviaDoSemaforo(t);
             case Id::Regressao:     return PreviaDaRegressao(t);
-            case Id::Pca:           return PreviaDaPca(t);
+            case Id::Correlacao:    return PreviaDaCorrelacao(t);
             case Id::Outlier:       return PreviaDoOutlier(t);
             case Id::KMedias:       return PreviaDoKMedias(t);
             case Id::Histograma:    return PreviaDoHistograma(t);
             case Id::Observer:      return PreviaDoObserver(t);
             case Id::BalaDePrata:   return PreviaDaBalaDePrata(t);
-            case Id::Sprint:        return PreviaDaSprint(t);
+            case Id::CasoDeBorda:   return PreviaDoCasoDeBorda(t);
             case Id::Testes:        return PreviaDosTestes(t);
             case Id::Kanban:        return PreviaDoKanban(t);
             case Id::Trigger:       return PreviaDoTrigger(t);
@@ -96,7 +96,7 @@ namespace Aprendizados {
             case Id::Overcommit:    return PreviaDoOvercommit(t);
             // O combo nao tem carta: vem junto com a terceira da classe (S12).
             case Id::Compilacao:
-            case Id::Cache:
+            case Id::OffByOne:
             case Id::Redundancia:
             case Id::Interrupcao:
             case Id::Overflow:      return {};

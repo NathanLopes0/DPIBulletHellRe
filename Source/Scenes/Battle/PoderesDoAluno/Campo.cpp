@@ -3,6 +3,7 @@
 //
 
 #include "Campo.h"
+#include "TirosDoProfessor.h"
 
 #include <algorithm>
 #include <cmath>
@@ -16,12 +17,10 @@
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Curso/Aprendizados/Alvos.h"
-#include "../../../Curso/Aprendizados/Poderes/INF331.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
-#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/AudioSystem.h"
 #include "../../../Motor/Game.h"
@@ -81,6 +80,25 @@ namespace PoderesDoAluno {
         return soltos;
     }
 
+    std::vector<BossProjectile*> Campo::TirosEmVolta(const float alcance, const int quantos) const {
+        const SDL_FRect f = batalha.GetPlayfieldBounds();
+        std::vector<BossProjectile*> visiveis;
+        std::vector<Vector2> onde;
+        for (BossProjectile* p : TirosSoltos()) {
+            // O da classe do aluno passa por ele.
+            if (p->Classe() >= 0 && p->Classe() == aluno.Classe()) continue;
+            const Vector2 c = CentroDoTiro(*p);
+            if (c.x < f.x || c.x > f.x + f.w || c.y < f.y || c.y > f.y + f.h) continue;
+            visiveis.push_back(p);
+            onde.push_back(c);
+        }
+        std::vector<BossProjectile*> perto;
+        for (const std::size_t k : Aprendizados::Alvos::OsMaisPerto(Centro(), onde, alcance, quantos)) {
+            perto.push_back(visiveis[k]);
+        }
+        return perto;
+    }
+
     std::vector<const BossProjectile*> Campo::Perigos() const {
         std::vector<const BossProjectile*> perigos;
         if (ProjectileManager* gerente = batalha.GerenteDeProjeteis()) {
@@ -109,6 +127,27 @@ namespace PoderesDoAluno {
             }
         }
         return melhor;
+    }
+
+    std::optional<Vector2> Campo::CentroDoProfessor(const Vector2 maisPertoDe) const {
+        const Boss* professor = ProfessorMaisPerto(maisPertoDe);
+        if (!professor) return std::nullopt;
+        const auto* colisor = professor->GetComponent<CircleColliderComponent>();
+        return colisor ? colisor->GetCenter() : professor->GetPosition();
+    }
+
+    Vector2 Campo::RumoAoProfessor(const Vector2 de) const {
+        const std::optional<Vector2> professor = CentroDoProfessor(de);
+        Vector2 rumo = professor ? *professor - de : Vector2(0.0f, -1.0f);
+        if (rumo.LengthSq() < 1.0f) rumo = Vector2(0.0f, -1.0f);
+        rumo.Normalize();
+        return rumo;
+    }
+
+    std::optional<Vector2> Campo::Acertar(const Vector2 de, const int quantas) const {
+        const std::optional<Vector2> professor = CentroDoProfessor(de);
+        for (int k = 0; professor && k < quantas; ++k) aluno.DispararExtra(*professor, Vector2(0.0f, -1.0f));
+        return professor;
     }
 
     void Campo::Tocar(const std::string& som, const int volume) const {
@@ -162,20 +201,6 @@ namespace PoderesDoAluno {
         mTexto->GetOwner()->SetPosition(mOnde - Vector2(0.0f, pulo));
     }
 
-    // ---- O impeto ----
-
-    void Campo::Impulsionar(const float segundos, const float fator) { aluno.Impulsionar(segundos, fator, true); }
-
-    Vector2 Campo::Rumo() const {
-        const auto* corpo = aluno.GetComponent<RigidBodyComponent>();
-        Vector2 v = corpo ? corpo->GetVelocity() : Vector2(0.0f, 0.0f);
-        if (v.LengthSq() < Aprendizados::Kleene::kParado * Aprendizados::Kleene::kParado) return Vector2(0.0f, 0.0f);
-        v.Normalize();
-        return v;
-    }
-
-    bool Campo::NoImpeto() const { return mImpeto > 0.0f || aluno.ImpulsoDePoder(); }
-
     // ---- O relogio do poder e as alavancas ----
 
     void Poder::AgirAgora(Campo& /*campo*/) {
@@ -199,20 +224,20 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::Overclock:     return CriarOverclock(campo);
             case Aprendizados::Id::Agentes:       return CriarAgentes(campo);
             case Aprendizados::Id::Retropropagacao: return CriarRetropropagacao(campo);
-            case Aprendizados::Id::Gradiente:     return CriarGradiente(campo);
+            case Aprendizados::Id::Neuronio:      return CriarNeuronio(campo);
             case Aprendizados::Id::Guardrails:    return CriarGuardrails(campo);
             case Aprendizados::Id::Alucinacao:    return CriarAlucinacao(campo);
             case Aprendizados::Id::Snapshot:      return CriarSnapshot(campo);
             case Aprendizados::Id::Swap:          return CriarSwap(campo);
-            case Aprendizados::Id::TrocaDeContexto: return CriarTrocaDeContexto(campo);
+            case Aprendizados::Id::Chmod:         return CriarChmod(campo);
             case Aprendizados::Id::Kill9:         return CriarKill9(campo);
             case Aprendizados::Id::RoundRobin:    return CriarRoundRobin(campo);
             case Aprendizados::Id::Select:       return CriarSelect(campo);
-            case Aprendizados::Id::Indice:       return CriarIndice(campo);
+            case Aprendizados::Id::OrderBy:      return CriarOrderBy(campo);
             case Aprendizados::Id::Rollback:     return CriarRollback(campo);
             case Aprendizados::Id::Distinct:     return CriarDistinct(campo);
             case Aprendizados::Id::Limit:        return CriarLimit(campo);
-            case Aprendizados::Id::FilaCircular: return CriarFilaCircular(campo);
+            case Aprendizados::Id::Avl:          return CriarAvl(campo);
             case Aprendizados::Id::Lista:        return CriarLista(campo);
             case Aprendizados::Id::Heap:         return CriarHeap(campo);
             case Aprendizados::Id::Pilha:        return CriarPilha(campo);
@@ -227,41 +252,41 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::EstadoMorto:  return CriarEstadoMorto(campo);
             case Aprendizados::Id::Divisao:       return CriarDivisao(campo);
             case Aprendizados::Id::Guloso:        return CriarGuloso(campo);
-            case Aprendizados::Id::Amortizada:    return CriarAmortizada(campo);
+            case Aprendizados::Id::FechoConvexo:  return CriarFechoConvexo(campo);
             case Aprendizados::Id::NRainhas:      return CriarNRainhas(campo);
             case Aprendizados::Id::Particao:      return CriarParticao(campo);
             case Aprendizados::Id::Css:           return CriarCss(campo);
             case Aprendizados::Id::Promise:       return CriarPromise(campo);
-            case Aprendizados::Id::Transition:    return CriarTransition(campo);
+            case Aprendizados::Id::Bolha:         return CriarBolha(campo);
             case Aprendizados::Id::NaoEncontrado: return CriarNaoEncontrado(campo);
             case Aprendizados::Id::Redirecionado: return CriarRedirecionado(campo);
             case Aprendizados::Id::Preguicosa:    return CriarPreguicosa(campo);
-            case Aprendizados::Id::Despacho:      return CriarDespacho(campo);
+            case Aprendizados::Id::DuckTyping:    return CriarDuckTyping(campo);
             case Aprendizados::Id::TryCatch:      return CriarTryCatch(campo);
             case Aprendizados::Id::ColetorDeLixo: return CriarColetorDeLixo(campo);
             case Aprendizados::Id::Escopo:        return CriarEscopo(campo);
             case Aprendizados::Id::Return:        return CriarReturn(campo);
             case Aprendizados::Id::Ponteiro:      return CriarPonteiro(campo);
-            case Aprendizados::Id::Goto:          return CriarGoto(campo);
+            case Aprendizados::Id::Malloc:        return CriarMalloc(campo);
             case Aprendizados::Id::Breakpoint:    return CriarBreakpoint(campo);
             case Aprendizados::Id::ErroDeCompilacao: return CriarErroDeCompilacao(campo);
             case Aprendizados::Id::Fork:          return CriarFork(campo);
             case Aprendizados::Id::Rpc:           return CriarRpc(campo);
-            case Aprendizados::Id::Balanceamento: return CriarBalanceamento(campo);
+            case Aprendizados::Id::Deadlock:      return CriarDeadlock(campo);
             case Aprendizados::Id::CondicaoDeCorrida: return CriarCondicaoDeCorrida(campo);
             case Aprendizados::Id::Semaforo:      return CriarSemaforo(campo);
             case Aprendizados::Id::Regressao:     return CriarRegressao(campo);
-            case Aprendizados::Id::Pca:           return CriarPca(campo);
+            case Aprendizados::Id::Correlacao:    return CriarCorrelacao(campo);
             case Aprendizados::Id::Outlier:       return CriarOutlier(campo);
             case Aprendizados::Id::KMedias:       return CriarKMedias(campo);
             case Aprendizados::Id::Histograma:    return CriarHistograma(campo);
             case Aprendizados::Id::Observer:      return CriarObserver(campo);
             case Aprendizados::Id::BalaDePrata:   return CriarBalaDePrata(campo);
-            case Aprendizados::Id::Sprint:        return CriarSprint(campo);
+            case Aprendizados::Id::CasoDeBorda:   return CriarCasoDeBorda(campo);
             case Aprendizados::Id::Testes:        return CriarTestes(campo);
             case Aprendizados::Id::Kanban:        return CriarKanban(campo);
             case Aprendizados::Id::Compilacao:   return CriarCompilacao(campo, caderno);
-            case Aprendizados::Id::Cache:        return CriarCache(campo);
+            case Aprendizados::Id::OffByOne:     return CriarOffByOne(campo);
             case Aprendizados::Id::Redundancia:  return CriarRedundancia(campo);
             case Aprendizados::Id::Interrupcao:  return CriarInterrupcao(campo);
             case Aprendizados::Id::Trigger:       return CriarTrigger(campo);

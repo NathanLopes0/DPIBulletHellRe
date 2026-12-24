@@ -11,6 +11,7 @@
 
 class Actor;
 class Battle;
+class BossProjectile;
 class Player;
 
 /// O que acontece na batalha, anunciado a quem quiser ouvir (padrao observer). Por que ouvintes.
@@ -53,9 +54,9 @@ public:
     /// pela distancia, mesmo que a condicao do experimento nao pague o perto.
     virtual void AoAcertarDePerto(Battle&, const Player& aluno) {}
 
-    /// Um projetil passou rente ao aluno sem acerta-lo (Raspao.h). Conta mesmo que a condicao nao
+    /// 'projetil' passou rente ao aluno sem acerta-lo (Raspao.h). Conta mesmo que a condicao nao
     /// pague o raspao.
-    virtual void AoRaspar(Battle&, const Player& aluno) {}
+    virtual void AoRaspar(Battle&, const Player& aluno, const BossProjectile& projetil) {}
 
     /// Na dupla, um projetil destrutivel passou a ir no aluno 'alvo' (Cobertura::AlunoNoCaminho):
     /// para o parceiro, uma chance de cobri-lo. Uma vez por projetil, brilhe ele ou nao.

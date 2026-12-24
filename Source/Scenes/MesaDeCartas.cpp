@@ -96,7 +96,7 @@ namespace {
     constexpr float kEntreCartas = 370.0f;
     /// O que a carta mostra, de cima para baixo, em px a partir do topo dela.
     constexpr float kEtiquetasEm = 24.0f;
-    /// A etiqueta da classe com a conta ("MOVIMENTO 2/3"), e a do combo que a carta fecha - ou a do Ponto
+    /// A etiqueta da classe com a conta ("RASPAO 2/3"), e a do combo que a carta fecha - ou a do Ponto
     /// Extra, na que o libera -, entre a materia e o campo em miniatura (px).
     constexpr int kLarguraDaEtiqueta = 176;
     constexpr float kComboEm = 126.0f;

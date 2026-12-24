@@ -33,20 +33,9 @@ namespace Aprendizados {
 
     Vector2 Preguicosa::Rumo(const int k) { return NoLeque(k, kRajada, kEntreAsDaRajada); }
 
-    bool Despacho::Perto(const Vector2 aluno, const std::vector<Vector2>& tiros) {
-        return std::any_of(tiros.begin(), tiros.end(),
-                           [&](const Vector2& p) { return (p - aluno).LengthSq() <= kAlcance * kAlcance; });
-    }
-
-    bool Despacho::Pode(const float t, const float ultima) {
-        return ultima < 0.0f || t - ultima >= kPressa + kEspera;
-    }
-
-    Recarga Despacho::EmT(const float t, const float ultima) {
-        if (ultima < 0.0f) return {false, 1.0f};
-        const float desde = t - ultima;
-        if (desde < kPressa) return {true, 1.0f - desde / kPressa};
-        return {false, std::clamp((desde - kPressa) / kEspera, 0.0f, 1.0f)};
+    const char* DuckTyping::Metodo(const int n) {
+        if (n <= 1) return "anda()";
+        return n == 2 ? "nada()" : "grasna()";
     }
 
     Vector2 TryCatch::Rumo(const int k) { return NoLeque(k, kDuvidas, kEntreAsDoLeque); }

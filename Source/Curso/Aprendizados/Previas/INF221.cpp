@@ -1,12 +1,14 @@
 //
-// As previas dos poderes da INF 221, a Maria Lucia: o observer, a bala de prata, a sprint, os testes e o
-// Kanban. As regras deles estao em Poderes/INF221.h.
+// As previas dos poderes da INF 221, a Maria Lucia: o observer, a bala de prata, o caso de borda, os
+// testes e o Kanban. As regras deles estao em Poderes/INF221.h.
 //
 
 #include "PreviasDosPoderes.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <vector>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF221.h"
@@ -69,29 +71,42 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDaSprint(const float t) {
+        Quadro PreviaDoCasoDeBorda(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.84f;
-            constexpr float kLiga = 1.1f;
-            const bool correndo = t >= kLiga;
-            const float x = 0.5f + 0.16f * std::sin((correndo ? 1.3f : 1.0f) * 1.6f * t);
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            const float y = kY - 0.14f - 0.52f * std::fmod(t, 0.4f) / 0.4f;
-            NoCampo(q, Marca::Duvida, x, y);
-            // O backlog enchendo, e depois o burndown: um quadrinho por ponto.
-            constexpr int kQuadros = 8;
-            const float u = correndo ? 1.0f - Fase(t, kLiga, kCicloDaPrevia - 0.3f) : Fase(t, 0.0f, kLiga);
-            const int cheios = static_cast<int>(std::ceil(u * static_cast<float>(kQuadros)));
-            for (int k = 0; k < kQuadros; ++k) {
-                const float de = x - 0.12f + 0.03f * static_cast<float>(k);
-                Retangulo(q, k < cheios ? Marca::Efeito : Marca::Apagado, de, kY - 0.1f, de + 0.02f, kY - 0.075f);
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.76f;
+            constexpr float kProfY = 0.12f;
+            constexpr float kSobe = 1.3f;
+            constexpr float kEntre = 0.2f;
+            constexpr float kPrimeira = 0.05f;
+            constexpr float kAcha = 1.2f;
+            q.pontos.push_back({Marca::Professor, kX, kProfY});
+            const int passaram = Raspar(q, kX, kY, {{0.3f, 1.0f}, {0.75f, -1.0f}, {kAcha, 1.0f}}, t);
+            // Achado o defeito, as Duvidas seguintes sobem com o anel.
+            int carregadas = 0;
+            bool dobrando = false;
+            for (int n = 0; kPrimeira + kEntre * static_cast<float>(n) <= t; ++n) {
+                const float sai = kPrimeira + kEntre * static_cast<float>(n);
+                const bool carregada = sai > kAcha && carregadas < CasoDeBorda::kDuvidas;
+                if (carregada) ++carregadas;
+                const float y = kY - 0.07f - kSobe * (t - sai);
+                if (y < kProfY + 0.04f) {
+                    if (carregada && y > kProfY - 0.2f) {
+                        dobrando = true;
+                        Circulo(q, Marca::Efeito, kX, kProfY, 0.06f, 14);
+                    }
+                    continue;
+                }
+                q.pontos.push_back({Marca::Duvida, kX, y});
+                if (carregada) Circulo(q, Marca::Efeito, kX, y, 0.026f, 10);
             }
-            if (correndo) {
-                NoCampo(q, Marca::Duvida, x + 0.04f, y);
-                q.rotulos.push_back({"sprint", x + 0.2f, kY - 0.09f});
+            for (int k = 0; t >= kAcha && k < CasoDeBorda::kDuvidas - carregadas; ++k) {
+                const float x = kX + 0.022f * (static_cast<float>(k) - 0.5f * static_cast<float>(CasoDeBorda::kDuvidas - carregadas - 1));
+                Tracar(q, Marca::Efeito, x, kY + 0.1f, x, kY + 0.13f);
             }
-            q.legenda = correndo ? "por 4 s, mais rápido, com Dúvidas em dobro" : "os acertos enchem o backlog da sprint";
+            if (passaram > 0 && t < kAcha + 0.4f) q.rotulos.push_back({CasoDeBorda::Teste(passaram), 0.68f, kY});
+            if (dobrando) q.rotulos.push_back({"×2", 0.62f, kProfY});
+            q.legenda = t < kAcha ? "cada raspão testa a borda: n - 1, n, n + 1" : "achou: as oito seguintes valem o dobro";
             return q;
         }
 

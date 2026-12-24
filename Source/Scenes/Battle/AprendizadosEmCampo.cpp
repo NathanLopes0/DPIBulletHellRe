@@ -10,8 +10,9 @@
 #include "Battle.h"
 #include "MedidaDoSemestre.h"
 #include "PoderesDoAluno/Campo.h"
-#include "PoderesDoAluno/EmbaloEmCampo.h"
+#include "PoderesDoAluno/RaspaoEmCampo.h"
 #include "PoderesDoAluno/SinaisEmCampo.h"
+#include "PoderesDoAluno/TirosDoProfessor.h"
 #include "../../Actors/Player/Player.h"
 #include "../../Actors/Teachers/Boss.h"
 #include "../../Curso/Aprendizados/Combos.h"
@@ -42,8 +43,8 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
             const Aprendizados::Ritmo* ritmo = poder->SeuRitmo();
             if (ritmo && doParceiro && doParceiro->Tem(id)) poder->Relogio().Partir(ritmo->ComecoDoSegundo());
             mSinais->Vigiar(*poder, {Aprendizados::Da(id).tipo}, Aprendizados::Combos::E(id), mCampo->Cor());
-            if (Aprendizados::Da(id).tipo == Aprendizados::Tipo::Movimento && !mEmbalo) {
-                mEmbalo = std::make_unique<PoderesDoAluno::EmbaloEmCampo>(*mCampo);
+            if (Aprendizados::Da(id).tipo == Aprendizados::Tipo::Raspao && !mFaixa) {
+                mFaixa = std::make_unique<PoderesDoAluno::FaixaDoRaspao>();
             }
             mPoderes.push_back(std::move(poder));
             ids.push_back(id);
@@ -124,16 +125,14 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
     mCampo->Andar(deltaTime);
     if (mCampo->estrelas) mCampo->estrelas->Andar(deltaTime);
     SoltarAsEstrelas();
-    if (mEmbalo) mEmbalo->Atualizar(*mCampo, deltaTime);
+    if (mFaixa) mFaixa->Atualizar(deltaTime);
     for (size_t k = 0; k < mPoderes.size(); ++k) {
         const auto& poder = mPoderes[k];
-        // O relogio de cada poder anda com o da luta: com combo, mais depressa fora da vez ou mais
-        // devagar nela (S12). A vez e o que a Recarga diz que age - na pilha, devolvendo tambem. Sem
-        // alavanca, o agindo nem e perguntado.
+        // O relogio de cada poder anda com o da luta: com combo, mais devagar na vez (S12). A vez e o que a
+        // Recarga diz que age - na pilha, devolvendo tambem. Sem alavanca, o agindo nem e perguntado.
         Aprendizados::RelogioDoPoder& relogio = poder->Relogio();
         if (const Aprendizados::Ritmo* ritmo = poder->SeuRitmo()) relogio.Puxar(*ritmo);
-        const bool comAlavanca = relogio.naEspera != 1.0f || relogio.naVez != 1.0f;
-        relogio.Andar(deltaTime, comAlavanca && poder->Recarga(*mCampo).agindo);
+        relogio.Andar(deltaTime, relogio.naVez != 1.0f && poder->Recarga(*mCampo).agindo);
         Medindo(mChaves[k], *poder, [&] { poder->Atualizar(*mCampo, deltaTime); });
     }
     // As conexoes leem o que os poderes avisaram no quadro - e o que o acerto do quadro anterior
@@ -159,7 +158,7 @@ void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {
 void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {
     mCampo->Linhas().Limpar();
     mSinais->Desenhar(*mCampo);
-    if (mEmbalo) mEmbalo->Desenhar(*mCampo);
+    if (mFaixa) mFaixa->Desenhar(*mCampo);
     for (const auto& poder : mPoderes) poder->Desenhar(*mCampo);
     for (const auto& conexao : mConexoes) conexao->Desenhar(*mCampo);
 }
@@ -169,8 +168,14 @@ void AprendizadosEmCampo::AoSerAcertado(Battle& /*b*/, const Player& aluno, cons
     for (const auto& poder : mPoderes) poder->AoSerAcertado(*mCampo);
 }
 
-void AprendizadosEmCampo::AoRaspar(Battle& /*b*/, const Player& aluno) {
-    if (mEmbalo && &aluno == &mAluno) mEmbalo->Raspou(*mCampo);
+void AprendizadosEmCampo::AoRaspar(Battle& /*b*/, const Player& aluno, const BossProjectile& projetil) {
+    if (!mFaixa || &aluno != &mAluno) return;
+    const Aprendizados::Raspoes::TiroRente rente{mCampo->Centro(), PoderesDoAluno::CentroDoTiro(projetil),
+                                                 PoderesDoAluno::VelocidadeDoTiro(projetil)};
+    mFaixa->Raspou(rente);
+    for (size_t k = 0; k < mPoderes.size(); ++k) {
+        Medindo(mChaves[k], *mPoderes[k], [&] { mPoderes[k]->AoRaspar(*mCampo, projetil, rente); });
+    }
 }
 
 void AprendizadosEmCampo::AoDerrubar(Battle& /*b*/, const Actor* quemAtirou, const Vector2& onde) {

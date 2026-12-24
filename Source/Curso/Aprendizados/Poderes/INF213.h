@@ -1,5 +1,5 @@
 //
-// As regras puras dos poderes da INF 213 (o Salles): a arvore de busca, a fila circular, a lista
+// As regras puras dos poderes da INF 213 (o Salles): a arvore de busca, a arvore AVL, a lista
 // encadeada, a heap, a pilha e o vetor dinamico. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF213.cpp.
 //
@@ -7,10 +7,10 @@
 #pragma once
 
 #include <cstddef>
-#include <optional>
 #include <vector>
 
 #include "../../../Motor/Math.h"
+#include "../Raspoes.h"
 #include "../Ritmo.h"
 
 namespace Aprendizados {
@@ -41,19 +41,39 @@ namespace Aprendizados {
         constexpr float kVidaDoGalho = 0.5f;
     }
 
-    // ---- A fila circular (INF 213, o Salles): as bordas do campo se ligam ----
-    namespace FilaCircular {
-        /// A cada 12 s, por 4 s.
-        constexpr Ritmo kRitmo{5.0f, 12.0f, 4.0f};
-        /// Encostado na borda e andando para fora (mais rapido que isto, px/s), o aluno sai do outro
-        /// lado.
-        constexpr float kAndando = 1.0f;
-        constexpr float kEncostado = 0.5f;
-        /// Para onde vai o aluno em 'x', andando a 'vx', com o campo dele de 'minimo' a 'maximo' (os
-        /// limites do Player::PrenderNoCampo): a outra borda, se ele encosta numa andando para fora.
-        std::optional<float> Volta(float x, float vx, float minimo, float maximo);
-        /// A volta deixa um anel na saida e na chegada por este tempo (s).
-        constexpr float kVidaDaVolta = 0.4f;
+    // ---- A arvore AVL (INF 213, o Salles): raspao demais de um lado, e ela gira ----
+    namespace Avl {
+        /// O fator de balanceamento: os raspoes pela direita menos os pela esquerda, desde a ultima rotacao. Em
+        /// kLimite, para qualquer lado, a arvore gira, e ele recomeca.
+        constexpr int kLimite = 2;
+        /// A rotacao: os tiros a ate kAlcance (px) dao meia-volta em torno do aluno em kGira (s), a pelo menos
+        /// kFolga (px) dele - fora da faixa do raspao -, e saem para longe, a pelo menos kSai (px/s).
+        constexpr float kAlcance = 170.0f;
+        constexpr float kGira = 0.8f;
+        constexpr float kFolga = 56.0f;
+        constexpr float kSai = 260.0f;
+        class Fator {
+        public:
+            /// O combo da classe (o off-by-one): ele comeca em 1, e nao em zero.
+            void ComecarDeUm();
+            /// Mais um raspao, pelo 'lado' (-1 a esquerda, 1 a direita). Devolve o giro, se ela desequilibrou:
+            /// pesou a direita, a rotacao e a esquerda (-1); pesou a esquerda, e a direita (1). Senao, 0.
+            int Pesar(int lado);
+            /// Ela girou: descansa, e ate la nenhum raspao pesa.
+            void Girou() { mDescanso.Comecar(); }
+            void Andar(const float dt) { mDescanso.Andar(dt); }
+            [[nodiscard]] int Quanto() const { return mFator; }
+            /// A barra: o peso ate desequilibrar; depois de girar, a do descanso.
+            [[nodiscard]] Recarga NaGrade() const;
+
+        private:
+            int mComeca = 0;
+            int mFator = 0;
+            Raspoes::Descanso mDescanso;
+        };
+        /// Onde esta, com 'u' (0 a 1) da rotacao para o lado 'giro' feita, quem estava em 'desvio' (px, do centro
+        /// do aluno) quando ela comecou.
+        Vector2 Girar(Vector2 desvio, int giro, float u);
     }
 
     // ---- A lista encadeada (INF 213): quatro nos em arco barram tiros ----

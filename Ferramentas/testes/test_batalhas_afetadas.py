@@ -40,7 +40,7 @@ TRADICIONAIS = [f'b{i}_{m}_{j}' for i in '01' for m in 'ND' for j in '12'] + ['t
 PLANO = {('1', k): ('INF110' if int(k) % 2 else 'INF213') for k in '12345678'}
 PLANO.update({('7', k): ('INF213' if int(k) % 2 else 'INF110') for k in '12345678'})
 DUPLAS = [('1', '2'), ('7', '3'), ('1', '6'), ('7', '8')]
-SEM_GRAVADA = {'c6_e4', 'c22_e4', 'c5_e4', 'c306_e4', 'c26_e8'}
+SEM_GRAVADA = {'c6_e4', 'c22_e4', 'c5_e4', 'c306_e4', 'c59_e8'}
 
 
 def lutas_da_materia(codigo):

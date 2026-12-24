@@ -52,11 +52,13 @@ namespace {
                 Ligar(forma, {{0.0f, -0.98f}, {0.78f, -0.1f}, {0.3f, -0.1f}, {0.3f, 0.72f}, {-0.3f, 0.72f}, {-0.3f, -0.1f},
                               {-0.78f, -0.1f}}, true);
                 break;
-            case Aprendizados::Tipo::Movimento:
-                // Uma divisa para cada lado: o aluno anda para os dois.
+            case Aprendizados::Tipo::Raspao:
+                // De cada lado, o arco da faixa e o tiro que passa rente a ele, com a ponta para baixo.
                 for (const float lado : {-1.0f, 1.0f}) {
-                    Ligar(forma, {{0.55f * lado, -0.6f}, {1.0f * lado, 0.0f}, {0.55f * lado, 0.6f}}, false);
-                    Ligar(forma, {{0.25f * lado, -0.6f}, {0.7f * lado, 0.0f}, {0.25f * lado, 0.6f}}, false);
+                    Ligar(forma, {{0.2f * lado, -0.38f}, {0.34f * lado, -0.21f}, {0.39f * lado, 0.0f}, {0.34f * lado, 0.21f},
+                                  {0.2f * lado, 0.38f}}, false);
+                    Ligar(forma, {{0.68f * lado, -0.72f}, {0.68f * lado, 0.72f}}, false);
+                    Ligar(forma, {{0.52f * lado, 0.48f}, {0.68f * lado, 0.72f}, {0.84f * lado, 0.48f}}, false);
                 }
                 break;
             case Aprendizados::Tipo::Defesa:
@@ -137,13 +139,13 @@ namespace Aprendizados::Sinais {
 
     const std::vector<Risco>& Forma(const Tipo tipo) {
         static const std::vector<Risco> kTiro = Montar(Tipo::Tiro);
-        static const std::vector<Risco> kMovimento = Montar(Tipo::Movimento);
+        static const std::vector<Risco> kRaspao = Montar(Tipo::Raspao);
         static const std::vector<Risco> kDefesa = Montar(Tipo::Defesa);
         static const std::vector<Risco> kCampo = Montar(Tipo::Campo);
         static const std::vector<Risco> kPontoExtra = Montar(Tipo::PontoExtra);
         switch (tipo) {
             case Tipo::Tiro:       return kTiro;
-            case Tipo::Movimento:  return kMovimento;
+            case Tipo::Raspao:     return kRaspao;
             case Tipo::Defesa:     return kDefesa;
             case Tipo::PontoExtra: return kPontoExtra;
             case Tipo::Campo:      break;
@@ -159,14 +161,5 @@ namespace Aprendizados::Sinais {
     float OpacidadeDoRastro(const int k) {
         if (k < 0 || k >= kRastro) return 0.0f;
         return 0.6f * (1.0f - static_cast<float>(k) / static_cast<float>(kRastro));
-    }
-
-    RiscoDaPressa Pressa(const float t, const int k) {
-        constexpr float kLados[kRiscos] = {-20.0f, 12.0f, -6.0f, 20.0f, 3.0f};
-        constexpr float kVida = 0.3f;
-        const float vez = t / kVida + static_cast<float>(k) / static_cast<float>(kRiscos);
-        const float u = vez - std::floor(vez);
-        const float de = 14.0f + 44.0f * u;
-        return {de, de + 12.0f + 26.0f * u * (1.0f - u) * 4.0f, kLados[k], 0.85f * (1.0f - u)};
     }
 }

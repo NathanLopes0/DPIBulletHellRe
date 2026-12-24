@@ -1,6 +1,6 @@
 //
-// As previas dos poderes da INF 420 (o Julio): os agentes, a retropropagacao, o gradiente
-// descendente, os guardrails e a alucinacao. As regras deles estao em Poderes/INF420.h.
+// As previas dos poderes da INF 420 (o Julio): os agentes, a retropropagacao, o neuronio, os
+// guardrails e a alucinacao. As regras deles estao em Poderes/INF420.h.
 //
 
 #include "PreviasDosPoderes.h"
@@ -123,89 +123,55 @@ namespace Aprendizados {
             return q;
         }
 
-        Quadro PreviaDoGradiente(const float t) {
+        Quadro PreviaDoNeuronio(const float t) {
             Quadro q;
-            q.pontos.push_back({Marca::Professor, 0.5f, 0.14f});
-            // A previa e um pedaco do campo de perto: 1 de largura sao 500 px, e a altura vai na
-            // proporcao do quadro da carta (kTelaX x kTelaY px de tela).
-            constexpr float kTelaX = 244.0f;
-            constexpr float kTelaY = 176.0f;
-            constexpr float kPxX = 500.0f;
-            constexpr float kPxY = kPxX * kTelaY / kTelaX;
-
-            // A vez, apertada no ciclo: o relevo aparece, e o aluno escorrega ate sair dele.
-            constexpr float kComeca = 0.35f;
-            constexpr float kDesce = 1.1f;
-            constexpr float kParou = 2.0f;
-            constexpr float kDe = 0.62f;
-            constexpr float kAte = 0.38f;
-            constexpr float kAlunoY = 0.8f;
-            const auto ondeEsta = [&](const float s) {
-                const float u = Fase(s, kDesce, kParou);
-                return kDe + (kAte - kDe) * (1.0f - (1.0f - u) * (1.0f - u));
-            };
-            const float ax = ondeEsta(t);
-
-            // Os tiros caem devagar, em cacho, do lado direito do aluno.
-            const float cai = 0.025f * t;
-            std::vector<Vector2> emPx;
-            for (const auto& [x, y] : {std::pair<float, float>{0.70f, 0.70f}, {0.76f, 0.78f}, {0.69f, 0.86f}}) {
-                q.pontos.push_back({Marca::TiroDoProfessor, x, y + cai});
-                emPx.emplace_back(x * kPxX, (y + cai) * kPxY);
-            }
-
-            // 'comprimento' px de tela ao longo de 'd' a partir do aluno, e 'lado' px para o lado.
-            const auto ao = [&](const Vector2 d, const float comprimento, const float lado) {
-                return std::pair<float, float>{ax + (d.x * comprimento - d.y * lado) / kTelaX,
-                                               kAlunoY + (d.y * comprimento + d.x * lado) / kTelaY};
-            };
-            const Vector2 d = Gradiente::Descida(Vector2(ax * kPxX, kAlunoY * kPxY), emPx);
-            if (t >= kComeca && d.LengthSq() > 0.5f) {
-                // O nabla na base da seta: o triangulo de ponta para baixo.
-                const auto [bx, by] = ao(d, 15.0f, 0.0f);
-                const float lx = 5.0f / kTelaX;
-                const float ly = 4.5f / kTelaY;
-                Tracar(q, Marca::Aluno, bx - lx, by - ly, bx + lx, by - ly);
-                Tracar(q, Marca::Aluno, bx + lx, by - ly, bx, by + ly);
-                Tracar(q, Marca::Aluno, bx, by + ly, bx - lx, by - ly);
-                // A seta da descida.
-                const auto [x0, y0] = ao(d, 23.0f, 0.0f);
-                const auto [x1, y1] = ao(d, 48.0f, 0.0f);
-                const auto [ex, ey] = ao(d, 41.0f, 5.0f);
-                const auto [fx, fy] = ao(d, 41.0f, -5.0f);
-                Tracar(q, Marca::Efeito, x0, y0, x1, y1);
-                Tracar(q, Marca::Efeito, ex, ey, x1, y1);
-                Tracar(q, Marca::Efeito, fx, fy, x1, y1);
-                // Tres curvas de nivel do lado dos tiros: arcos em volta do morro atras do aluno.
-                constexpr float kMorro = 64.0f;
-                for (int k = 0; k < 3; ++k) {
-                    const float raio = 26.0f + 11.0f * static_cast<float>(k);
-                    const float abertura = 0.55f - 0.08f * static_cast<float>(k);
-                    std::pair<float, float> antes{};
-                    for (int s = 0; s <= 6; ++s) {
-                        const float a = -abertura + 2.0f * abertura * static_cast<float>(s) / 6.0f;
-                        const Vector2 r(d.x * std::cos(a) - d.y * std::sin(a), d.x * std::sin(a) + d.y * std::cos(a));
-                        const std::pair<float, float> p{ax + (r.x * raio - d.x * kMorro) / kTelaX,
-                                                        kAlunoY + (r.y * raio - d.y * kMorro) / kTelaY};
-                        if (s > 0) Tracar(q, k == 0 ? Marca::Efeito : Marca::Apagado, antes.first, antes.second, p.first, p.second);
-                        antes = p;
-                    }
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.74f;
+            constexpr float kDispara = 1.5f;
+            constexpr float kPulso = 0.45f;
+            constexpr float kProfY = 0.12f;
+            q.pontos.push_back({Marca::Professor, kX, kProfY});
+            const std::vector<Rente> kTiros = {{0.25f, -1.0f}, {0.8f, 1.0f}, {kDispara, -1.0f}};
+            constexpr int kPesos[] = {2, 3, 3};
+            const int passaram = Raspar(q, kX, kY, kTiros, t);
+            int soma = 0;
+            for (int k = 0; k < passaram; ++k) {
+                soma += kPesos[k];
+                // O dendrito de cada raspao, com um traco por ponto de peso.
+                const auto i = static_cast<std::size_t>(k);
+                const float desde = t - kTiros[i].quando;
+                if (desde > 0.45f) continue;
+                for (int p = 0; p < kPesos[k]; ++p) {
+                    const float y = kY + 0.018f * (static_cast<float>(p) - 0.5f * static_cast<float>(kPesos[k] - 1));
+                    Tracar(q, Marca::Efeito, kX + kTiros[i].lado * 0.09f, y, kX + kTiros[i].lado * 0.15f, y);
                 }
             }
-            // Escorregando: o rastro de setas pequenas.
-            for (int k = 1; k <= 4; ++k) {
-                const float tk = t - 0.1f * static_cast<float>(k);
-                if (tk < kDesce || tk > 1.78f) continue;
-                const float xk = ondeEsta(tk);
-                const Marca cor = k <= 2 ? Marca::Efeito : Marca::Apagado;
-                Tracar(q, cor, xk + 4.0f / kTelaX, kAlunoY - 4.0f / kTelaY, xk, kAlunoY);
-                Tracar(q, cor, xk + 4.0f / kTelaX, kAlunoY + 4.0f / kTelaY, xk, kAlunoY);
+            q.rotulos.push_back({std::to_string(soma) + "/" + std::to_string(Neuronio::kLimiar), kX, kY + 0.16f});
+            if (passaram > 0 && t < kDispara) {
+                q.rotulos.push_back({"+" + std::to_string(kPesos[passaram - 1]), kX + 0.2f * kTiros[static_cast<std::size_t>(passaram - 1)].lado, kY});
             }
-            q.pontos.push_back({Marca::Aluno, ax, kAlunoY});
-            q.legenda = t < kComeca ? "os tiros perto de você viram um relevo"
-                        : t < kDesce ? "a seta aponta a descida: menos tiros"
-                        : t < 2.2f   ? "fugindo para lá, você acelera"
-                                     : "a cada 10 s, por 3,5 s";
+            // O disparo: o axonio ondulado, com o pulso correndo ate o professor.
+            if (t >= kDispara) {
+                const float corre = Fase(t, kDispara, kDispara + kPulso);
+                constexpr int kTrechos = 20;
+                const auto ponto = [&](const float u) {
+                    return Vector2(kX + 0.03f * std::sin(2.0f * Math::TwoPi * u) * std::sin(Math::Pi * u), kY - 0.08f + (kProfY + 0.05f - kY + 0.08f) * u);
+                };
+                for (int k = 0; k < kTrechos; ++k) {
+                    const float u = static_cast<float>(k) / kTrechos;
+                    if (u > corre) break;
+                    const Vector2 a = ponto(u);
+                    const Vector2 b = ponto(u + 1.0f / kTrechos);
+                    Tracar(q, corre - u < 0.2f && corre < 1.0f ? Marca::Duvida : Marca::Efeito, a.x, a.y, b.x, b.y);
+                }
+                if (corre >= 1.0f && t < kDispara + kPulso + 0.5f) {
+                    Circulo(q, Marca::Efeito, kX, kProfY, 0.05f + 0.1f * (t - kDispara - kPulso), 14);
+                }
+            }
+            q.legenda = t < 0.8f                ? "cada raspão é uma sinapse"
+                        : t < kDispara          ? "quanto mais rente, mais ela pesa"
+                        : t < kDispara + kPulso ? "no limiar, o neurônio dispara"
+                                                : "e acerta o professor: cinco Dúvidas";
             return q;
         }
 

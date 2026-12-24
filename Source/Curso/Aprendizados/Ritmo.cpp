@@ -70,11 +70,7 @@ namespace Aprendizados {
     }
 
     void RelogioDoPoder::Andar(const float dt, const bool agindo) {
-        // Sem alavanca, a mesma soma do relogio da luta (Campo::Andar).
-        if (naEspera == 1.0f && naVez == 1.0f) {
-            t += dt;
-            return;
-        }
-        t += agindo ? dt / naVez : dt * naEspera;
+        // Sem alavanca, a mesma soma do relogio da luta (Campo::Andar): dividir por 1 nao muda 'dt'.
+        t += agindo ? dt / naVez : dt;
     }
 }

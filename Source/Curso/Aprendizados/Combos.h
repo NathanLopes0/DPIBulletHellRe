@@ -19,7 +19,7 @@ namespace Aprendizados {
         constexpr int kParaCombo = 3;
         /// Se 'id' e um combo, e nao um aprendizado de materia.
         bool E(Id id);
-        /// O combo da classe 'tipo': a compilacao (tiro), o cache (movimento), a redundancia (defesa),
+        /// O combo da classe 'tipo': a compilacao (tiro), o off-by-one (raspao), a redundancia (defesa),
         /// a interrupcao (campo) e o overflow (Ponto Extra).
         Id Do(Tipo tipo);
         /// Quantos aprendizados de materia da classe 'tipo' o caderno tem: o combo nao conta.

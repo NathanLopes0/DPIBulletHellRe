@@ -41,41 +41,17 @@ namespace Aprendizados {
         return professor + rumo * kDoProfessor;
     }
 
-    int Balanceamento::No(const float x, const float esquerda, const float direita) {
-        return x < (esquerda + direita) / 2.0f ? 0 : 1;
-    }
-
-    std::pair<int, int> Balanceamento::Cargas(const std::vector<Vector2>& tiros, const float esquerda,
-                                              const float direita, const float meio) {
-        std::pair<int, int> cargas{0, 0};
-        for (const Vector2& tiro : tiros) {
-            if (tiro.y < meio) continue;
-            (No(tiro.x, esquerda, direita) == 0 ? cargas.first : cargas.second) += 1;
+    std::vector<std::size_t> Deadlock::Ciclo(const std::vector<Vector2>& onde) {
+        std::vector<std::size_t> ciclo(onde.size());
+        Vector2 meio(0.0f, 0.0f);
+        for (std::size_t k = 0; k < onde.size(); ++k) {
+            ciclo[k] = k;
+            meio += onde[k] * (1.0f / static_cast<float>(onde.size()));
         }
-        return cargas;
-    }
-
-    bool Balanceamento::Migra(const int meus, const int outros) { return meus >= kMinimo && meus >= 2 * outros; }
-
-    bool Balanceamento::ParaOOutro(const int no, const Vector2 rumo) {
-        return (no == 0 ? rumo.x : -rumo.x) >= kDeLado;
-    }
-
-    bool Balanceamento::Livre(const Vector2 onde, const std::vector<Perigo>& perigos) {
-        return std::none_of(perigos.begin(), perigos.end(), [&](const Perigo& perigo) {
-            const float longe = kLivre + perigo.raio;
-            return (perigo.centro - onde).LengthSq() < longe * longe;
-        });
-    }
-
-    bool Balanceamento::Armado(const float t, const float ultimo) {
-        return t >= (ultimo < 0.0f ? kEspera : ultimo + kEspera);
-    }
-
-    Recarga Balanceamento::EmT(const float t, const float ultimo) {
-        if (Armado(t, ultimo)) return {true, 1.0f};
-        const float de = ultimo < 0.0f ? 0.0f : ultimo;
-        return Enchendo(de, de + kEspera, t);
+        const auto angulo = [&](const std::size_t k) { return std::atan2(onde[k].y - meio.y, onde[k].x - meio.x); };
+        std::stable_sort(ciclo.begin(), ciclo.end(),
+                         [&](const std::size_t a, const std::size_t b) { return angulo(a) < angulo(b); });
+        return ciclo;
     }
 
     bool CondicaoDeCorrida::Cruzam(const Tiro& a, const Tiro& b) {

@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstddef>
 #include <string>
+#include <vector>
 
 #include "../../../Motor/Math.h"
 #include "../Poderes/INF331.h"
@@ -56,35 +57,30 @@ namespace Aprendizados {
 
         Quadro PreviaDoKleene(const float t) {
             Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.74f;
+            constexpr float kAcaba = 1.9f;
+            constexpr float kVoo = 0.35f;
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            constexpr float kY = 0.84f;
-            constexpr float kRapidez = 0.2f;
-            constexpr float kVira = 2.3f;
-            const float arranque = Kleene::kLetra * static_cast<float>(Kleene::kParaArrancar);
-            const float rapida = kRapidez * Kleene::kFator;
-            const auto xEm = [&](const float s) {
-                if (s < arranque) return 0.12f + kRapidez * s;
-                if (s < kVira) return 0.12f + kRapidez * arranque + rapida * (s - arranque);
-                return 0.12f + kRapidez * arranque + rapida * (kVira - arranque) - kRapidez * (s - kVira);
-            };
-            const float x = xEm(t);
-            // A palavra: uma letra a cada kLetra andando para o mesmo lado; virar zera.
-            const float desde = t < kVira ? 0.0f : kVira;
-            const int letras = std::min(Kleene::kMaximo, static_cast<int>((t - desde) / Kleene::kLetra));
-            for (int k = 1; k <= letras; ++k) {
-                q.pontos.push_back({Marca::Efeito, xEm(desde + Kleene::kLetra * static_cast<float>(k)), kY + 0.06f});
+            const std::vector<Rente> kTiros = {{0.2f, -1.0f}, {0.5f, 1.0f}, {0.8f, 1.0f}, {1.05f, -1.0f}, {1.3f, 1.0f}};
+            const int passaram = Raspar(q, kX, kY, kTiros, t);
+            if (t < kAcaba) {
+                Kleene::Palavra palavra;
+                for (int k = 0; k < passaram; ++k) palavra.Ler(static_cast<int>(kTiros[static_cast<std::size_t>(k)].lado));
+                if (!palavra.Letras().empty()) q.rotulos.push_back({palavra.Letras(), kX, kY - 0.14f});
+            } else {
+                // A palavra aceita: duas Duvidas por letra, uma atras da outra.
+                const int duvidas = Kleene::Vale(static_cast<int>(kTiros.size()));
+                for (int k = 0; k < duvidas; ++k) {
+                    const float u = Fase(t, kAcaba + 0.07f * static_cast<float>(k), kAcaba + 0.07f * static_cast<float>(k) + kVoo);
+                    if (u > 0.0f && u < 1.0f) NoCampo(q, Marca::Duvida, kX, kY - 0.06f - (kY - 0.2f) * u);
+                }
+                q.rotulos.push_back({"(a|b)*", 0.72f, 0.4f});
+                if (t > kAcaba + kVoo && t < kAcaba + 1.1f) Circulo(q, Marca::Efeito, 0.5f, 0.12f, 0.06f, 12);
             }
-            q.rotulos.push_back({letras == 0 ? "ε" : std::string(static_cast<std::size_t>(std::min(letras, 5)), 'a'), x, kY - 0.1f});
-            const bool arrancou = t < kVira && letras >= Kleene::kParaArrancar;
-            if (arrancou) {
-                q.rotulos.push_back({"a*", x, kY - 0.18f});
-                Tracar(q, Marca::Efeito, x - 0.09f, kY - 0.02f, x - 0.04f, kY - 0.02f);
-                Tracar(q, Marca::Efeito, x - 0.09f, kY + 0.02f, x - 0.04f, kY + 0.02f);
-            }
-            q.pontos.push_back({Marca::Aluno, x, kY});
-            q.legenda = t < arranque ? "andando para o mesmo lado, a palavra cresce"
-                        : t < kVira  ? "com quatro letras, a*: você arranca"
-                                     : "virar ou parar zera a palavra";
+            q.legenda = t < 1.35f        ? "pela esquerda, a; pela direita, b"
+                        : t < kAcaba ? "parou de raspar: a palavra acabou"
+                                     : "aceita: ela sai como Dúvidas";
             return q;
         }
 

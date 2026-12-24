@@ -40,9 +40,9 @@ public:
         /// dele) ou esbarrando no professor (Devolutiva::kEsbarrao, 'porUmTiro' falso).
         virtual void AlunoAcertado(Player& aluno, const std::string& causa, float multiplicador, bool porUmTiro) = 0;
 
-        /// Um projetil passou rente ao aluno sem acerta-lo, a primeira vez (Raspao.h). 'onde': a
+        /// 'projetil' passou rente ao aluno sem acerta-lo, a primeira vez (Raspao.h). 'onde': a
         /// borda do aluno, do lado do projetil.
-        virtual void AlunoRaspou(Player& aluno, const Vector2& onde) = 0;
+        virtual void AlunoRaspou(Player& aluno, const BossProjectile& projetil, const Vector2& onde) = 0;
 
         /// O tiro de um aluno derrubou um projetil do chefe. Devolve se foi uma cobertura (Cobertura.h),
         /// que tem a faisca dela no lugar da derrubada.

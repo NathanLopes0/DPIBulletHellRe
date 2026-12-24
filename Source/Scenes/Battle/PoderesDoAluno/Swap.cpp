@@ -66,11 +66,11 @@ namespace {
                 const float idade = p->TempoDeVida();
                 if (!campo.aluno.JaRaspou(p, idade) || mVistos.Lembra(p, idade)) continue;
                 const auto* colisor = p->GetComponent<CircleColliderComponent>();
-                if (!S::Saiu((CentroDe(*p) - campo.Centro()).Length(), colisor ? colisor->GetRadius() : 0.0f)) continue;
+                if (!S::Saiu((CentroDe(*p) - campo.Centro()).Length(), colisor ? colisor->GetRadius() : 0.0f,
+                             campo.aluno.AlcanceDoRaspao())) continue;
                 mVistos.Lembrar(p, idade);
                 if (!mDisco.Guardar(t)) continue;
                 mRiscos.push_back({CentroDe(*p), 0.0f});
-                campo.Avisar(Campo::Feito::FoiProDisco, CentroDe(*p));
                 p->Kill();
             }
             Devolver(campo, mDisco.Voltam(t));

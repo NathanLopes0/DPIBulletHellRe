@@ -1,5 +1,5 @@
 //
-// As regras puras dos poderes da INF 321: o CSS responsivo, a Promise, a transition, o 404, o 301 e o
+// As regras puras dos poderes da INF 321: o CSS responsivo, a Promise, o event bubbling, o 404, o 301 e o
 // localStorage. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
 // Previas/INF321.cpp.
 //
@@ -49,32 +49,21 @@ namespace Aprendizados {
         Fase EmQue(float idade);
     }
 
-    // ---- A transition (INF 321): virar nao freia, cada meia-volta e um impulso ----
-    namespace Transition {
-        /// O impulso da meia-volta: o tempo (s) - o embalo do rumo novo (Impulso::kEmbalo) sai dele - e o fator;
-        /// no maximo um a cada kEntre (s).
-        constexpr float kImpulso = 0.6f;
-        constexpr float kFator = 1.6f;
-        constexpr float kEntre = 1.0f;
-        /// So vira quem vinha correndo: ha kCorrida (s) andando sem dar meia-volta. O toque para o lado - acertar a
-        /// mira, passar numa brecha - nao vira impulso: ali o aluno quer andar pouco.
-        constexpr float kCorrida = 0.25f;
-        /// Parado mais que isto (s), o rumo de antes se esquece: comecar a andar nao e virar.
-        constexpr float kEsquece = 0.12f;
-        /// Se ir de 'antes' para 'agora' (as direcoes de Kleene::Direcao, de 1 a 8) e uma meia-volta: 135
-        /// graus ou mais. Parado (0) nao vira.
-        bool MeiaVolta(int antes, int agora);
-        /// O rumo do aluno, quadro a quadro: diz a meia-volta que vira impulso.
-        class Rumo {
-        public:
-            /// Mais 'dt' s com o aluno indo em 'direcao' (0, parado). Devolve se ele deu, agora, a meia-volta
-            /// de quem vinha correndo.
-            bool Andar(float dt, int direcao);
-        private:
-            int mAntes = 0;
-            float mCorrendo = 0.0f;
-            float mParado = 0.0f;
-        };
+    // ---- O event bubbling (INF 321): o evento nasce no aluno e sobe ate o professor ----
+    namespace Bolha {
+        constexpr int kRaspoes = 4;
+        /// A bolha sobe a kRapidez (px/s) atras do professor, e cresce de kRaio a kRaioNoTopo (px) no caminho: o
+        /// evento passa por cada ancestral. Ela estoura ate kEstoura tiros e, chegando nele, vale kVale Duvidas.
+        constexpr float kRapidez = 280.0f;
+        constexpr float kRaio = 24.0f;
+        constexpr float kRaioNoTopo = 48.0f;
+        constexpr int kEstoura = 8;
+        constexpr int kVale = 3;
+        /// O raio dela, e o elemento por onde passa ("div", "body", "html"), com 'u' (0 a 1) do caminho feito.
+        float Raio(float u);
+        const char* Elemento(float u);
+        /// Quanto do caminho ja foi, de quem saiu a 'inteiro' (px) do professor e esta a 'falta' (px).
+        float Caminho(float inteiro, float falta);
     }
 
     // ---- O 404 (INF 321): por um tempo, os tiros passam pelo aluno sem achar ninguem ----

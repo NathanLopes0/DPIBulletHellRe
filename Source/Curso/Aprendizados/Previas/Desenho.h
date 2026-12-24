@@ -35,10 +35,21 @@ namespace Aprendizados {
         void Tracejado(Quadro& q, Marca cor, float x0, float y0, float x1, float y1, float traco);
         /// Um ponto da previa so entra se estiver dentro do campo.
         void NoCampo(Quadro& q, Marca marca, float x, float y);
-        /// Uma onda do Ponto Extra, redonda na tela (kAspecto): abre de (cx, cy), com 'raio' na largura. Zero, nada.
-        void Onda(Quadro& q, float cx, float cy, float raio);
+        /// Uma onda, redonda na tela (kAspecto): abre de (cx, cy), com 'raio' na largura. Zero, nada. Sem dizer a
+        /// cor, a do Ponto Extra.
+        void Onda(Quadro& q, float cx, float cy, float raio, Marca cor = Marca::Estrela);
         /// Os 'tiros' que a onda de (cx, cy) com 'raio' ainda nao apagou.
         void ForaDaOnda(Quadro& q, const std::vector<std::pair<float, float>>& tiros, float cx, float cy, float raio);
+        /// O aluno da classe Raspao em (x, y), com a faixa em volta dele, e os tiros que passam rente: o de
+        /// 'quando' s, por 'lado' (-1 a esquerda, 1 a direita). A faixa acende em cada um. Devolve quantos ja
+        /// passaram.
+        struct Rente {
+            float quando = 0.0f;
+            float lado = 1.0f;
+        };
+        int Raspar(Quadro& q, float x, float y, const std::vector<Rente>& tiros, float t);
+        /// "2/5", ao lado do aluno em (x, y): a conta dos raspoes.
+        void Contar(Quadro& q, float x, float y, int raspoes, int precisa);
         /// Um campo cheio de tiros do professor, para as previas do Ponto Extra limparem.
         const std::vector<std::pair<float, float>>& CampoCheio();
     }
