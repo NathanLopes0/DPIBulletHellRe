@@ -45,7 +45,7 @@ namespace {
         "etapas": [
             { "grupo": "faceis" },
             { "grupo": "faceis" },
-            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 3 }
+            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 3, "apertoDaDupla": 1 }
         ]
     })";
 
@@ -159,10 +159,12 @@ TEST_CASE("Semestre: as regras lidas") {
     CHECK(r.etapas[0].agravante == 0);
     CHECK(r.etapas[0].fasesExtras == 0);
     CHECK(r.etapas[0].aperto == 0);
+    CHECK(r.etapas[0].apertoDaDupla == 0);
     CHECK(r.etapas[2].nivel == Dificuldade::Nivel::Dificil);
     CHECK(r.etapas[2].agravante == 2);
     CHECK(r.etapas[2].fasesExtras == 1);
     CHECK(r.etapas[2].aperto == 3);
+    CHECK(r.etapas[2].apertoDaDupla == 1);
 }
 
 TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
@@ -191,7 +193,8 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras ou aperto
             "g",
             { "grupo": "g", "fasesExtras": 3 },
             { "grupo": "g", "fasesExtras": "duas" },
-            { "grupo": "g", "aperto": 4 }
+            { "grupo": "g", "aperto": 4 },
+            { "grupo": "g", "apertoDaDupla": 2 }
         ]
     })", Curso());
     CHECK(Menciona(r.problemas, "a etapa 1 cita o grupo \"nenhum\""));
@@ -202,6 +205,7 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras ou aperto
     CHECK(Menciona(r.problemas, "a etapa 6: o \"fasesExtras\" e um inteiro de 0 a 2"));
     CHECK(Menciona(r.problemas, "a etapa 7: o \"fasesExtras\""));
     CHECK(Menciona(r.problemas, "a etapa 8: o \"aperto\" e um inteiro de 0 a 3"));
+    CHECK(Menciona(r.problemas, "a etapa 9: o \"apertoDaDupla\" e um inteiro de 0 a 1"));
 }
 
 TEST_CASE("Semestre: o arquivo sem grupos, sem etapas ou quebrado") {
@@ -225,6 +229,11 @@ TEST_CASE("Semestre: a sequencia de provas e um inteiro de 1 para cima, e sem el
     CHECK(com("\"sequencia\": 3, ").problemas.empty());
     CHECK(Menciona(com("\"sequencia\": 0, ").problemas, "\"sequencia\""));
     CHECK(Menciona(com("\"sequencia\": \"2\", ").problemas, "\"sequencia\""));
+    // A da dupla, sem ela no arquivo, e a mesma; com ela, nao mexe na de quem joga sozinho.
+    CHECK(com("\"sequencia\": 3, ").sequenciaDaDupla == 3);
+    CHECK(com("\"sequencia\": 3, \"sequenciaDaDupla\": 4, ").sequenciaDaDupla == 4);
+    CHECK(com("\"sequencia\": 3, \"sequenciaDaDupla\": 4, ").sequencia == 3);
+    CHECK(Menciona(com("\"sequenciaDaDupla\": 0, ").problemas, "\"sequenciaDaDupla\""));
 }
 
 TEST_CASE("Semestre: as etapas tem de caber sem repetir materia") {
@@ -276,10 +285,12 @@ TEST_CASE("Semestre: o plano - uma materia do grupo por etapa, sem repetir, e a 
         CHECK(plano[0].agravante == 0);
         CHECK(plano[0].fasesExtras == 0);
         CHECK(plano[0].aperto == 0);
+        CHECK(plano[0].apertoDaDupla == 0);
         CHECK(plano[2].nivel == Dificuldade::Nivel::Dificil);
         CHECK(plano[2].agravante == 2);
         CHECK(plano[2].fasesExtras == 1);
         CHECK(plano[2].aperto == 3);
+        CHECK(plano[2].apertoDaDupla == 1);
 
         // A mesma semente, o mesmo semestre.
         CHECK(MateriasDo(Semestre::Plano(r, semente)) == m);

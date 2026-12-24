@@ -34,4 +34,11 @@ Degrau Apertada(const int aperto) {
     return d;
 }
 
+Degrau ComADupla(Degrau degrau, const int aperto, const std::size_t jogadores) {
+    if (aperto <= 0 || jogadores < 2) return degrau;
+    degrau.ganho *= kGanhoDaDupla;
+    degrau.perda *= kPerdaDaDupla;
+    return degrau;
+}
+
 }

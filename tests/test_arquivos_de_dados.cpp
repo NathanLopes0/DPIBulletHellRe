@@ -213,6 +213,7 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     CHECK_MESSAGE(r.problemas.empty(), "problemas em semestre.json:" << Juntar(r.problemas));
     REQUIRE(r.etapas.size() == 8);
+    CHECK(r.sequenciaDaDupla > r.sequencia);   // a dupla mudou sozinha (7.12)
     CHECK(r.sequencia >= 4);   // as de antes tinham seis provas: o recorde delas nao se compara com o desta
     for (std::uint32_t semente = 0; semente < 100; ++semente) {
         CAPTURE(semente);
@@ -233,6 +234,7 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CHECK(plano[k].agravante == kAgravantes[k]);
             CHECK(plano[k].fasesExtras == kFasesExtras[k]);
             CHECK(plano[k].aperto == kApertos[k]);
+            CHECK(plano[k].apertoDaDupla == (k >= 3 ? 1 : 0));   // a dupla, da quarta em diante (7.12)
             // Toda prova com agravante cai numa materia que tem o dela.
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);

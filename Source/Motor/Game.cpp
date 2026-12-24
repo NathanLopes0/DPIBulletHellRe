@@ -1529,7 +1529,8 @@ void Game::RegistrarFimDoSemestre() {
     marca.cr = mSemestre->CR();
     marca.concluido = mSemestre->Concluido();
     marca.quando = Relogio::Agora();
-    marca.sequencia = Semestre::Carregadas().sequencia;
+    const Semestre::Regras& regras = Semestre::Carregadas();
+    marca.sequencia = ModoDoRecorde() == Progresso::Modo::Dupla ? regras.sequenciaDaDupla : regras.sequencia;
 
     // Em dupla as provas e o CR sao dos dois; o caderno, o recorde e as mencoes, de cada um.
     mFrasesDoFimDoSemestre.assign(mSessoes.size(), "");
