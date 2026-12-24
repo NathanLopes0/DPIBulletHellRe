@@ -79,8 +79,8 @@ as optativas e a secreta os usam:
 A frase do cartão junta tudo o que falta ("Precisa passar em INF 213 e pelo menos
 1 menção de ouro"), e o painel ao lado dele mostra item por item o que ela pede: verde
 o cumprido, rosa o que falta. A optativa abre sozinha com o último item, e a seleção de
-fases leva o cursor até ela e faz a festa, uma vez. Na dupla, basta ela estar aberta
-para um dos dois. As optativas do curso não pedem umas às outras, nem matéria além da
+fases leva o cursor até ela e faz a festa, uma vez. Na dupla, ela tem de estar aberta
+para os dois. As optativas do curso não pedem umas às outras, nem matéria além da
 INF 213: o que as separa são as menções. O requisito que não existe, ou com uma
 menção que não existe, vira aviso e fica de fora — a matéria não.
 
@@ -899,16 +899,17 @@ seguidas, para quem já passou na matéria secreta. São tantas provas quantas f
     { "grupo": "medias", "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "aperto": 1 }
   ],
   "horas": {
-    "porProva": [ { "nota": 0, "horas": 1 }, { "nota": 60, "horas": 2 } ],
-    "concluido": 10
+    "semestre": 10,
+    "porProva": [ { "nota": 60, "horas": 1 }, { "nota": 90, "horas": 2 } ],
+    "concluido": 3
   },
   "melhorias": {
-    "monitoria":    [ { "preco": 5, "trocas": 1 }, { "preco": 10, "trocas": 2 }, { "preco": 20, "trocas": 3 } ],
+    "monitoria":    [ { "preco": 10, "trocas": 1 }, { "preco": 20, "trocas": 2 }, { "preco": 40, "trocas": 3 } ],
     "substitutiva": [ { "preco": 10, "ateAProva": 1 }, { "preco": 20, "ateAProva": 2 }, { "preco": 40, "ateAProva": 3 } ],
-    "bolsa":        [ { "preco": 6, "porCento": 4 }, { "preco": 12, "porCento": 8 }, { "preco": 24, "porCento": 12 } ],
-    "atestado":     [ { "preco": 6, "acertos": 1 }, { "preco": 12, "acertos": 2 }, { "preco": 24, "acertos": 3 } ],
-    "veterano":     [ { "preco": 8, "poderes": 1, "cartas": 2 }, { "preco": 16, "poderes": 1, "cartas": 3 },
-                      { "preco": 32, "poderes": 2, "cartas": 3 } ]
+    "bolsa":        [ { "preco": 10, "porCento": 4 }, { "preco": 20, "porCento": 8 }, { "preco": 40, "porCento": 12 } ],
+    "atestado":     [ { "preco": 10, "acertos": 1 }, { "preco": 20, "acertos": 2 }, { "preco": 40, "acertos": 3 } ],
+    "veterano":     [ { "preco": 10, "poderes": 1, "cartas": 2 }, { "preco": 20, "poderes": 1, "cartas": 3 },
+                      { "preco": 40, "poderes": 2, "cartas": 3 } ]
   }
 }
 ```
@@ -944,12 +945,17 @@ sem nenhum, o semestre não rende nada e o botão da tela de dificuldade some.
 
 | | |
 |---|---|
-| `horas.porProva` | as faixas de nota, da menor para a maior: a prova rende as `horas` da mais alta que a `nota` dela alcança. A primeira começa no 0 — toda prova rende —, e uma nota melhor nunca rende menos |
+| `horas.semestre` | as horas de todo semestre, de 1 para cima, o reprovado na primeira prova também. Entram quando ele acaba; o trancado antes de acabar a primeira prova não rende |
+| `horas.porProva` | as horas a mais de cada prova, em faixas de nota, da menor para a maior: valem as `horas` da mais alta que a `nota` dela alcança, e abaixo da primeira a prova não rende. Uma nota melhor nunca rende menos |
 | `horas.concluido` | as horas a mais de quem passa em todas |
 | `melhorias.<chave>` | três níveis, cada um com o `preco` em horas e o que ele dá no total (e não a mais que o de antes): `trocas` de carta por semestre (`monitoria`), `ateAProva` que a Prova Substitutiva alcança (`substitutiva`), `porCento` a mais em cada Dúvida respondida (`bolsa`), `acertos` por prova que não tiram nota (`atestado`), e `poderes` de antes da primeira prova, cada um escolhido entre tantas `cartas` (`veterano`). Um nível não pode dar menos que o anterior |
 
 As melhorias são as cinco de `HorasDoSemestre::kTodas`: uma chave que falta ou que não
 existe é um problema de leitura, e o modo não começa.
+
+> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): o pior semestre tem de pagar o
+> nível 1 de qualquer melhoria, e o melhor não pode pagar três. Mudou um número, rode a
+> suíte.
 
 ---
 

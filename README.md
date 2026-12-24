@@ -385,8 +385,8 @@ pontos.
 **O ranking** (do menu, a média do curso; do boletim, a matéria em foco) tem
 **quatro listas**: Normal, Difícil, Normal em dupla e Difícil em dupla. Cada nível
 tem o seu topo. O do curso ganha mais duas, **Semestre** e **Semestre em dupla**, quando
-alguém libera o Modo Semestre; ali, um asterisco marca quem jogou com melhorias. Cada linha traz a personagem do aluno, de capelo para quem já se
-formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
+alguém libera o Modo Semestre. Cada linha traz a personagem do aluno, de capelo para quem
+já se formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
 borrados.
 
 ## O Modo Semestre
@@ -399,18 +399,19 @@ conexões; embaixo de cada carta há um botão para trocá-la por outra. Reprova
 semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
 o semestre tem o recorde e o ranking dele.
 
-**As horas complementares** são o que fica de um semestre para o outro. Toda prova rende
-horas, a reprovada também: 1 h abaixo de 60, 2 h de 60 para cima, 3 h de 75 e 4 h de 90, e
-mais 10 h para quem passa nas oito. Elas se gastam embaixo da faixa do Modo Semestre, em
-cinco melhorias de três níveis, que ficam na ficha de cada aluno e só valem ali:
+**As horas complementares** são o que fica de um semestre para o outro. Todo semestre rende
+10 h, até o que acaba na primeira prova: já pagam o nível 1 de qualquer melhoria. Cada prova
+aprovada rende mais 1 h, ou 2 h de 90 para cima, e passar nas oito, mais 3 h. Elas se gastam
+embaixo da faixa do Modo Semestre, em cinco melhorias de três níveis, que ficam na ficha de
+cada aluno e só valem ali:
 
-| Melhoria | Nível 1 | Nível 2 | Nível 3 |
+| Melhoria | Nível 1 (10 h) | Nível 2 (20 h) | Nível 3 (40 h) |
 |---|---|---|---|
-| **Monitoria** | 1 troca de carta a mais por semestre (5 h) | 2 trocas (10 h) | 3 trocas (20 h) |
-| **Prova Substitutiva** | refaz uma prova reprovada, uma vez por semestre, até a 4ª (10 h) | até a 6ª (20 h) | qualquer uma (40 h) |
-| **Bolsa de Pesquisa** | cada Dúvida respondida vale 4% a mais (6 h) | 8% (12 h) | 12% (24 h) |
-| **Atestado** | o primeiro acerto sofrido em cada prova não tira nota (6 h) | os 2 primeiros (12 h) | os 3 primeiros (24 h) |
-| **Veterano** | começa com um poder, escolhido entre 2 cartas (8 h) | entre 3 cartas (16 h) | dois poderes (32 h) |
+| **Monitoria** | 1 troca de carta a mais por semestre | 2 trocas | 3 trocas |
+| **Prova Substitutiva** | refaz uma prova reprovada, uma vez por semestre, até a 4ª | até a 6ª | qualquer uma |
+| **Bolsa de Pesquisa** | cada Dúvida respondida vale 4% a mais | 8% | 12% |
+| **Atestado** | o primeiro acerto sofrido em cada prova não tira nota | os 2 primeiros | os 3 primeiros |
+| **Veterano** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
 
 ## Os professores
 

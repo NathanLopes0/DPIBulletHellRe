@@ -113,7 +113,6 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
         if (!sem->parceiro.empty()) s << ", \"parceiro\": \"" << sem->parceiro << "\"";
         if (!sem->quando.empty()) s << ", \"quando\": \"" << sem->quando << "\"";
         if (!sem->aprendizados.empty()) s << ", \"aprendizados\": \"" << sem->aprendizados << "\"";
-        if (sem->melhorias.Soma() > 0) s << ", \"melhorias\": \"" << HorasDoSemestre::Chaves(sem->melhorias) << "\"";
         s << ", \"sequencia\": " << sem->sequencia << " },\n";
     }
     if (!dados.progresso.MencoesDoSemestre().empty()) {
@@ -395,19 +394,6 @@ namespace {
         }
         return e;
     }
-    /// As "melhorias" de 'j' ("monitoria:2,atestado:1"), opcionais: a que nao se entende e descartada.
-    HorasDoSemestre::Niveis LerMelhorias(const nlohmann::json& j, const std::string& onde, std::vector<std::string>& problemas) {
-        if (!j.contains("melhorias")) return {};
-        if (!j["melhorias"].is_string()) {
-            problemas.emplace_back(onde + ": as \"melhorias\" deveriam ser um texto; foram descartadas");
-            return {};
-        }
-        std::vector<std::string> desconhecidas;
-        const HorasDoSemestre::Niveis niveis = HorasDoSemestre::LerChaves(j["melhorias"].get<std::string>(), &desconhecidas);
-        for (const std::string& d : desconhecidas) problemas.emplace_back(onde + ": nao ha a melhoria \"" + d + "\"; foi descartada");
-        return niveis;
-    }
-
     /// As horas complementares do semestre, opcionais: a ficha de antes delas le zerada.
     HorasDoSemestre::Carteira LerCarteira(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
         HorasDoSemestre::Carteira carteira;
@@ -418,10 +404,16 @@ namespace {
             problemas.emplace_back(onde + " deveria ser um objeto; foi descartado");
             return carteira;
         }
-        // Um saldo estragado nao leva junto o que ele ja comprou.
+        // Um saldo estragado nao leva junto o que ele ja comprou, e a melhoria que nao se entende e descartada.
         if (j.contains("saldo") && j["saldo"].is_number_integer() && j["saldo"].get<int>() >= 0) carteira.horas = j["saldo"].get<int>();
         else problemas.emplace_back(onde + ": o \"saldo\" e um inteiro de 0 para cima; ficou em 0");
-        carteira.niveis = LerMelhorias(j, onde, problemas);
+        if (j.contains("melhorias") && j["melhorias"].is_string()) {
+            std::vector<std::string> desconhecidas;
+            carteira.niveis = HorasDoSemestre::LerChaves(j["melhorias"].get<std::string>(), &desconhecidas);
+            for (const std::string& d : desconhecidas) problemas.emplace_back(onde + ": nao ha a melhoria \"" + d + "\"; foi descartada");
+        } else {
+            problemas.emplace_back(onde + ": as \"melhorias\" deveriam ser um texto; ficou sem nenhuma");
+        }
         return carteira;
     }
 
@@ -461,7 +453,6 @@ namespace {
         if (j.contains("aprendizados") && j["aprendizados"].is_string()) {
             m.aprendizados = j["aprendizados"].get<std::string>();
         }
-        m.melhorias = LerMelhorias(j, onde, problemas);
         if (j.contains("sequencia")) {
             m.sequencia = inteiro("sequencia");
             if (m.sequencia < 1) {

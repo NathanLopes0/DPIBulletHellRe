@@ -176,14 +176,15 @@ namespace {
             problemas.emplace_back("as \"horas\" deveriam ter uma lista \"porProva\", com pelo menos uma faixa");
             return;
         }
+        t.porSemestre = LerInteiro(horas, "semestre", 1, kMaximoDeHoras, "as \"horas\"", problemas);
         t.concluido = LerInteiro(horas, "concluido", 0, kMaximoDeHoras, "as \"horas\"", problemas);
         for (const auto& j : horas["porProva"]) {
             HorasDoSemestre::Faixa f;
             f.nota = static_cast<float>(LerInteiro(j, "nota", 0, 100, "uma faixa de \"porProva\"", problemas));
             f.horas = LerInteiro(j, "horas", 1, kMaximoDeHoras, "uma faixa de \"porProva\"", problemas);
-            // Toda prova rende, a zerada tambem, e uma nota melhor nunca rende menos.
-            if (t.porProva.empty() ? f.nota > 0.0f : f.nota <= t.porProva.back().nota || f.horas < t.porProva.back().horas) {
-                problemas.emplace_back("as faixas de \"porProva\" comecam na nota 0 e sobem, na nota e nas horas");
+            // Uma nota melhor nunca rende menos.
+            if (!t.porProva.empty() && (f.nota <= t.porProva.back().nota || f.horas < t.porProva.back().horas)) {
+                problemas.emplace_back("as faixas de \"porProva\" sobem, na nota e nas horas");
             }
             t.porProva.push_back(f);
         }
@@ -417,6 +418,8 @@ Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Cadern
 const Prova* Andamento::Atual() const {
     return Acabou() ? nullptr : &mProvas[mNotas.size()];
 }
+
+int Andamento::Jogadas() const { return Feitas() + (mSubstituida == Feitas() ? 1 : 0); }
 
 bool Andamento::Registrar(const float nota) {
     if (Acabou()) return false;

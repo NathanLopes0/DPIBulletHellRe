@@ -49,8 +49,6 @@ namespace HorasDoSemestre {
 
     /// Tudo no ultimo nivel: nao ha mais o que comprar.
     bool TemTodas(const Niveis& niveis);
-    /// De cada melhoria, o maior dos dois niveis: as que valeram num semestre em dupla.
-    Niveis AsMaiores(const Niveis& a, const Niveis& b);
 
     /// O que a ficha guarda: as horas por gastar e o que elas ja compraram.
     struct Carteira {
@@ -78,7 +76,8 @@ namespace HorasDoSemestre {
 
     /// Os blocos "horas" e "melhorias". Vazia - um arquivo sem eles -, os semestres nao rendem nada.
     struct Tabela {
-        std::vector<Faixa> porProva;   ///< da menor nota para a maior
+        int porSemestre = 0;           ///< todo semestre, o reprovado na primeira prova tambem
+        std::vector<Faixa> porProva;   ///< a mais, da menor nota para a maior
         int concluido = 0;             ///< a mais, para quem passa em todas
         int provas = 0;                ///< quantas o semestre tem
         std::array<std::array<Nivel, kNiveis>, kTodas.size()> niveis{};
@@ -90,10 +89,14 @@ namespace HorasDoSemestre {
 
     // ---- Ganhar e gastar ----
 
-    /// Quanto rende uma prova com esta nota: a faixa mais alta que ela alcanca.
+    /// Quanto rende uma prova com esta nota, na hora: a faixa mais alta que ela alcanca, e nada abaixo da
+    /// primeira.
     int DaProva(const Tabela& tabela, float nota);
-    /// Quanto rende um semestre com estas notas.
-    int DoSemestre(const Tabela& tabela, const std::vector<float>& notas, bool concluido);
+    /// Quanto renderam as provas de um semestre com estas notas.
+    int DasProvas(const Tabela& tabela, const std::vector<float>& notas);
+    /// Quanto ele rende alem delas, quando acaba: o de todo semestre e o de quem passa em todas. Nada sem prova
+    /// jogada - o trancado antes de acabar a primeira nao e um semestre.
+    int DoFim(const Tabela& tabela, int jogadas, bool concluido);
 
     /// O preco do proximo nivel de 'm'; zero no ultimo, que nao tem proximo.
     int Preco(const Tabela& tabela, const Niveis& niveis, Melhoria m);

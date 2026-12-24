@@ -47,12 +47,6 @@ int Niveis::Soma() const { return std::accumulate(mNiveis.begin(), mNiveis.end()
 
 bool TemTodas(const Niveis& niveis) { return niveis.Soma() == static_cast<int>(kTodas.size()) * kNiveis; }
 
-Niveis AsMaiores(const Niveis& a, const Niveis& b) {
-    Niveis maiores;
-    for (const Melhoria m : kTodas) maiores.Por(m, std::max(a.De(m), b.De(m)));
-    return maiores;
-}
-
 Nivel Tabela::De(const Melhoria m, const int nivel) const {
     if (nivel < 1 || nivel > kNiveis) return {};
     return niveis[static_cast<std::size_t>(m)][static_cast<std::size_t>(nivel - 1)];
@@ -66,10 +60,15 @@ int DaProva(const Tabela& tabela, const float nota) {
     return horas;
 }
 
-int DoSemestre(const Tabela& tabela, const std::vector<float>& notas, const bool concluido) {
-    int horas = concluido ? tabela.concluido : 0;
+int DasProvas(const Tabela& tabela, const std::vector<float>& notas) {
+    int horas = 0;
     for (const float nota : notas) horas += DaProva(tabela, nota);
     return horas;
+}
+
+int DoFim(const Tabela& tabela, const int jogadas, const bool concluido) {
+    if (jogadas <= 0) return 0;
+    return tabela.porSemestre + (concluido ? tabela.concluido : 0);
 }
 
 int Preco(const Tabela& tabela, const Niveis& niveis, const Melhoria m) {

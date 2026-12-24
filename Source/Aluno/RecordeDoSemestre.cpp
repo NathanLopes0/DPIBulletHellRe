@@ -19,8 +19,6 @@ int QuantosAprendizados(const Marca& m) {
     return 1 + static_cast<int>(std::count(m.aprendizados.begin(), m.aprendizados.end(), ','));
 }
 
-const char* Asterisco(const Marca& m) { return m.melhorias.Soma() > 0 ? " *" : ""; }
-
 std::vector<Mencao> Ganhas(const Marca& m) {
     std::vector<Mencao> ganhas;
     if (!m.concluido) return ganhas;

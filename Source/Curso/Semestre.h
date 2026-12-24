@@ -170,6 +170,9 @@ namespace Semestre {
         [[nodiscard]] const Prova* Atual() const;
         /// Quantas provas o aluno ja fez: a da vez e a deste indice.
         [[nodiscard]] int Feitas() const { return static_cast<int>(mNotas.size()); }
+        /// Quantas ele ja jogou ate o fim: as feitas e a reprovada que a substitutiva ainda nao refez, que nao
+        /// tem nota.
+        [[nodiscard]] int Jogadas() const;
 
         /// A nota da prova da vez. Reprovar encerra o semestre (D5) - menos na prova que a Prova Substitutiva
         /// alcanca: essa nota nao entra, e a mesma prova volta a ser a da vez. Devolve se a nota entrou.

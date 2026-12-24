@@ -304,7 +304,7 @@ TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {
     }
 }
 
-TEST_CASE("Dados: as horas do semestre.json compram as melhorias em alguns semestres, e nenhum preco cai") {
+TEST_CASE("Dados: todo semestre paga uma melhoria do nivel 1, nenhum paga tres, e nenhum preco cai") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     const HorasDoSemestre::Tabela& t = r.horas;
@@ -321,15 +321,19 @@ TEST_CASE("Dados: as horas do semestre.json compram as melhorias em alguns semes
         }
     }
     // A Prova Substitutiva do ultimo nivel alcanca o semestre inteiro.
-    CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == static_cast<int>(r.etapas.size()));
+    const auto provas = static_cast<int>(r.etapas.size());
+    CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == provas);
 
-    // Quem reprova logo na primeira ja leva alguma coisa; quem reprova na terceira compra a mais barata; e
-    // quem passa em todas raspando ainda leva varios semestres para ter tudo.
-    CHECK(HorasDoSemestre::DoSemestre(t, {0.0f}, false) > 0);
-    HorasDoSemestre::Carteira c;
-    c.horas = HorasDoSemestre::DoSemestre(t, {65.0f, 65.0f, 40.0f}, false);
-    CHECK(HorasDoSemestre::PodeComprarAlguma(t, c));
-    CHECK(tudo > 5 * HorasDoSemestre::DoSemestre(t, std::vector<float>(r.etapas.size(), 65.0f), true));
+    // O pior semestre - zerar a primeira prova - paga o nivel 1 de qualquer uma; o melhor - 100 em todas - nao
+    // paga tres deles, e leva muitos para ter tudo.
+    std::vector<int> doNivel1;
+    for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) doNivel1.push_back(t.De(m, 1).preco);
+    std::sort(doNivel1.begin(), doNivel1.end());
+    const int pior = HorasDoSemestre::DasProvas(t, {0.0f}) + HorasDoSemestre::DoFim(t, 1, false);
+    const int melhor = provas * HorasDoSemestre::DaProva(t, 100.0f) + HorasDoSemestre::DoFim(t, provas, true);
+    CHECK(pior >= doNivel1.back());
+    CHECK(melhor < doNivel1[0] + doNivel1[1] + doNivel1[2]);
+    CHECK(tudo > 10 * melhor);
 }
 
 TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {

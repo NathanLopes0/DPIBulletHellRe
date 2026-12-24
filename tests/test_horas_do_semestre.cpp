@@ -34,8 +34,8 @@ namespace {
         ] })");
     }
 
-    constexpr const char* kHoras = R"({ "porProva": [ { "nota": 0, "horas": 1 }, { "nota": 60, "horas": 2 },
-                                                      { "nota": 90, "horas": 4 } ], "concluido": 10 })";
+    constexpr const char* kHoras = R"({ "semestre": 5, "porProva": [ { "nota": 60, "horas": 2 }, { "nota": 90, "horas": 4 } ],
+                                        "concluido": 10 })";
     constexpr const char* kMelhorias = R"({
         "monitoria":    [ { "preco": 5, "trocas": 1 }, { "preco": 10, "trocas": 2 }, { "preco": 20, "trocas": 3 } ],
         "substitutiva": [ { "preco": 10, "ateAProva": 1 }, { "preco": 20, "ateAProva": 2 }, { "preco": 40, "ateAProva": 3 } ],
@@ -92,7 +92,8 @@ TEST_CASE("Horas do semestre: sem os dois blocos o semestre nao rende nada, e co
     const Semestre::Regras sem = Regras("", "");
     CHECK(sem.problemas.empty());
     CHECK(sem.horas.Vazia());
-    CHECK(HorasDoSemestre::DoSemestre(sem.horas, {80.0f, 95.0f, 100.0f}, true) == 0);
+    CHECK(HorasDoSemestre::DasProvas(sem.horas, {80.0f, 95.0f, 100.0f}) == 0);
+    CHECK(HorasDoSemestre::DoFim(sem.horas, 3, true) == 0);
     CHECK(HorasDoSemestre::Preco(sem.horas, Niveis{}, Melhoria::Bolsa) == 0);
     CHECK_FALSE(HorasDoSemestre::PodeComprarAlguma(sem.horas, Carteira{999, {}}));
 
@@ -102,19 +103,21 @@ TEST_CASE("Horas do semestre: sem os dois blocos o semestre nao rende nada, e co
     const Semestre::Regras com = Regras(kHoras, kMelhorias);
     CHECK(com.problemas.empty());
     CHECK(com.horas.provas == 3);
+    CHECK(com.horas.porSemestre == 5);
     CHECK(com.horas.concluido == 10);
     CHECK(com.horas.De(Melhoria::Veterano, 3).valor == 2);
     CHECK(com.horas.De(Melhoria::Veterano, 3).cartas == 3);
 }
 
-TEST_CASE("Horas do semestre: as faixas comecam no zero e sobem") {
+TEST_CASE("Horas do semestre: todo semestre tem de render, e as faixas da nota sobem") {
     const auto com = [](const std::string& horas) { return Regras(horas, kMelhorias).problemas; };
-    CHECK(Menciona(com(R"({ "porProva": [], "concluido": 0 })"), "porProva"));
-    CHECK(Menciona(com(Trocando(kHoras, "\"nota\": 0", "\"nota\": 10")), "comecam na nota 0"));
-    CHECK(Menciona(com(Trocando(kHoras, "\"nota\": 90", "\"nota\": 60")), "comecam na nota 0"));
-    CHECK(Menciona(com(Trocando(kHoras, "\"horas\": 4", "\"horas\": 1")), "comecam na nota 0"));
+    CHECK(Menciona(com(Trocando(kHoras, "\"semestre\": 5", "\"semestre\": 0")), "o \"semestre\" e um inteiro de 1"));
+    CHECK(Menciona(com(Trocando(kHoras, "\"semestre\": 5, ", "")), "o \"semestre\" e um inteiro de 1"));
+    CHECK(Menciona(com(R"({ "semestre": 5, "porProva": [], "concluido": 0 })"), "porProva"));
+    CHECK(Menciona(com(Trocando(kHoras, "\"nota\": 90", "\"nota\": 60")), "sobem, na nota e nas horas"));
+    CHECK(Menciona(com(Trocando(kHoras, "\"horas\": 4", "\"horas\": 1")), "sobem, na nota e nas horas"));
     CHECK(Menciona(com(Trocando(kHoras, "\"horas\": 2", "\"horas\": \"duas\"")), "o \"horas\" e um inteiro"));
-    CHECK(Menciona(com(Trocando(kHoras, ", \"concluido\": 10", "")), "o \"concluido\" e um inteiro"));
+    CHECK(Menciona(com(Trocando(kHoras, "\"concluido\": 10", "\"concluidos\": 10")), "o \"concluido\" e um inteiro"));
 }
 
 TEST_CASE("Horas do semestre: cada melhoria tem tres niveis, e nenhum da menos que o de antes") {
@@ -133,20 +136,27 @@ TEST_CASE("Horas do semestre: cada melhoria tem tres niveis, e nenhum da menos q
 
 // ---- Ganhar e gastar ----
 
-TEST_CASE("Horas do semestre: toda prova rende, a zerada tambem, e a nota melhor rende mais") {
+TEST_CASE("Horas do semestre: todo semestre rende, o reprovado na primeira prova tambem, e cada aprovada rende mais") {
     const Tabela t = ATabela();
-    CHECK(HorasDoSemestre::DaProva(t, 0.0f) == 1);
-    CHECK(HorasDoSemestre::DaProva(t, 59.99f) == 1);
+    CHECK(HorasDoSemestre::DaProva(t, 0.0f) == 0);
+    CHECK(HorasDoSemestre::DaProva(t, 59.99f) == 0);
     CHECK(HorasDoSemestre::DaProva(t, 60.0f) == 2);
     CHECK(HorasDoSemestre::DaProva(t, 89.99f) == 2);
     CHECK(HorasDoSemestre::DaProva(t, 90.0f) == 4);
     CHECK(HorasDoSemestre::DaProva(t, 100.0f) == 4);
 
-    // Chegar mais longe rende mais, e passar em todas, mais ainda.
-    CHECK(HorasDoSemestre::DoSemestre(t, {}, false) == 0);
-    CHECK(HorasDoSemestre::DoSemestre(t, {30.0f}, false) == 1);
-    CHECK(HorasDoSemestre::DoSemestre(t, {70.0f, 95.0f, 30.0f}, false) == 7);
-    CHECK(HorasDoSemestre::DoSemestre(t, {70.0f, 95.0f, 60.0f}, true) == 18);
+    // As de todo semestre entram quando ele acaba, com as de quem passou em todas. O trancado antes da primeira
+    // prova nao e um semestre.
+    CHECK(HorasDoSemestre::DoFim(t, 0, false) == 0);
+    CHECK(HorasDoSemestre::DoFim(t, 1, false) == 5);
+    CHECK(HorasDoSemestre::DoFim(t, 3, false) == 5);
+    CHECK(HorasDoSemestre::DoFim(t, 3, true) == 15);
+
+    // As das provas entram uma a uma: chegar mais longe rende mais.
+    CHECK(HorasDoSemestre::DasProvas(t, {}) == 0);
+    CHECK(HorasDoSemestre::DasProvas(t, {30.0f}) == 0);
+    CHECK(HorasDoSemestre::DasProvas(t, {70.0f, 95.0f, 30.0f}) == 6);
+    CHECK(HorasDoSemestre::DasProvas(t, {70.0f, 95.0f, 60.0f}) == 8);
 }
 
 TEST_CASE("Horas do semestre: a compra cobra o preco do proximo nivel, e para no ultimo") {
@@ -191,9 +201,6 @@ TEST_CASE("Horas do semestre: os niveis vao e voltam como texto, e o que nao se 
     const Niveis n = HorasDoSemestre::LerChaves("bolsa:4,estagio:1,atestado:x,veterano:2", &desconhecidas);
     CHECK(HorasDoSemestre::Chaves(n) == "veterano:2");
     CHECK(desconhecidas == std::vector<std::string>{"bolsa:4", "estagio:1", "atestado:x"});
-
-    // Na dupla, de cada uma vale a do que tem mais.
-    CHECK(HorasDoSemestre::Chaves(HorasDoSemestre::AsMaiores(Com("bolsa:1,atestado:3"), Com("bolsa:2"))) == "bolsa:2,atestado:3");
 }
 
 // ---- O que elas fazem ----
@@ -239,9 +246,12 @@ TEST_CASE("Horas do semestre: a Prova Substitutiva refaz a prova reprovada, uma 
     CHECK(a.Atual()->materia == 1);
     CHECK(a.NaSubstitutiva());
     CHECK_FALSE(a.TemSubstitutiva());
+    // Sem nota, mas jogada: e o que as horas do fim olham.
+    CHECK(a.Jogadas() == 2);
 
     // Refeita, vale a nota nova; e a proxima ja nao tem a rede.
     CHECK(a.Registrar(70.0f));
+    CHECK(a.Jogadas() == 2);
     CHECK_FALSE(a.NaSubstitutiva());
     CHECK(a.GastouASubstitutiva());
     CHECK(a.Notas() == std::vector<float>{80.0f, 70.0f});
@@ -257,6 +267,14 @@ TEST_CASE("Horas do semestre: reprovar de novo na substitutiva, ou alem de onde 
     CHECK(deNovo.Registrar(20.0f));
     CHECK(deNovo.Acabou());
     CHECK(deNovo.Notas() == std::vector<float>{20.0f});
+
+    // Quem tranca em vez de refazer ja jogou a primeira prova: e um semestre, e rende. Quem tranca antes, nao.
+    Semestre::Andamento desistiu = Andamento({"substitutiva:3"});
+    CHECK(desistiu.Jogadas() == 0);
+    CHECK_FALSE(desistiu.Registrar(10.0f));
+    desistiu.Trancar();
+    CHECK(desistiu.Feitas() == 0);
+    CHECK(desistiu.Jogadas() == 1);
 
     Semestre::Andamento longe = Andamento({"substitutiva:1"});
     CHECK(longe.Registrar(90.0f));
@@ -432,6 +450,10 @@ TEST_CASE("Horas do semestre: a tela entre as provas conta com a substitutiva") 
     CHECK(QuadroDoSemestre::Subtitulo(a, c) == "Prova 1 de 3, a substitutiva: INF 1, Contas.");
     CHECK(QuadroDoSemestre::FimDoCartao(a, 0) == "DE NOVO");
     CHECK(QuadroDoSemestre::Regra(a) == "É a Prova Substitutiva: reprovar de novo encerra o semestre.");
+    // Quem a tranca ja fez a primeira prova, e a tela do fim nao pode dizer que nao: ela rendeu horas.
+    Semestre::Andamento trancado = a;
+    trancado.Trancar();
+    CHECK(QuadroDoSemestre::Subtitulo(trancado, c) == "Trancado antes da Prova Substitutiva.");
     a.Registrar(75.0f);
     CHECK(QuadroDoSemestre::Subtitulo(a, c) == "Prova 2 de 3: INF 2.  CR 75.00 até aqui.");
     CHECK(QuadroDoSemestre::FimDoCartao(a, 1) == "PRÓXIMA");

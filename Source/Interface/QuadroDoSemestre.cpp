@@ -151,7 +151,7 @@ std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& mater
     }
     if (a.Concluido()) return std::to_string(total) + " de " + std::to_string(total) + ", com " + cr + ".";
     if (a.Trancado()) {
-        if (a.Feitas() == 0) return "Trancado antes da primeira prova.";
+        if (a.Feitas() == 0) return a.Jogadas() > 0 ? "Trancado antes da Prova Substitutiva." : "Trancado antes da primeira prova.";
         return "Trancado depois de " + std::to_string(a.Feitas()) + (a.Feitas() == 1 ? " prova" : " provas") +
                ": " + Aprovacoes(a.Aprovadas()) + ", " + cr + ".";
     }

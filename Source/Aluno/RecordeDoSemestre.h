@@ -9,8 +9,6 @@
 #include <string>
 #include <vector>
 
-#include "HorasDoSemestre.h"
-
 /// O que a ficha guarda do semestre (requisitos-semestre.md, S9; versao 13 da ficha). Puro: nao
 /// conhece o andamento do semestre (Curso/Semestre.h), disco nem SDL - quem monta a marca e o Game,
 /// no fim do semestre.
@@ -25,9 +23,6 @@ namespace RecordeDoSemestre {
         std::string quando;    ///< "2026-12-22 14:30:00"
         /// O caderno do aluno no fim, como o --aprendizados o escreve ("arvore,overclock"); vazio sem nenhum.
         std::string aprendizados;
-        /// As melhorias que ele tinha ao comecar o semestre (HorasDoSemestre.h); em dupla, as dos dois
-        /// (AsMaiores). Com alguma, o ranking o marca. A marca que nao diz e de antes delas, e nao tinha nenhuma.
-        HorasDoSemestre::Niveis melhorias;
         /// Em dupla, a matricula de quem jogou junto; vazia com um visitante. Sozinho, vazia.
         std::string parceiro;
         /// De que sequencia de provas ele e (Semestre::Regras::sequencia). A marca que nao diz e da
@@ -42,11 +37,6 @@ namespace RecordeDoSemestre {
 
     /// Quantos aprendizados a marca juntou (as chaves de 'aprendizados').
     int QuantosAprendizados(const Marca& m);
-
-    /// O que vai ao lado do CR no ranking: " *" no semestre feito com alguma melhoria, que ajuda quem a tem, e
-    /// nada nos outros. A legenda sai junto da lista em que ha algum.
-    const char* Asterisco(const Marca& m);
-    constexpr const char* kLegendaDoAsterisco = "* com melhorias";
 
     // ---- As mencoes do semestre ----
     // As das materias (Mencoes.h) sao de cada materia; estas sao do semestre inteiro, e a ficha guarda

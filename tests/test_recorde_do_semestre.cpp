@@ -105,17 +105,6 @@ TEST_CASE("RecordeDoSemestre: as chaves vao e voltam, e a frase do fim diz o que
           "Novo recorde de semestre! Novas menções: semestre concluído, com distinção");
 }
 
-TEST_CASE("RecordeDoSemestre: o ranking marca o semestre feito com melhorias, e so ele") {
-    Marca m = Semestre(6, 6, 91.0f);
-    CHECK(std::string(RecordeDoSemestre::Asterisco(m)).empty());
-    m.melhorias.Por(HorasDoSemestre::Melhoria::Atestado, 1);
-    CHECK(std::string(RecordeDoSemestre::Asterisco(m)) == " *");
-    CHECK(RecordeDoSemestre::kLegendaDoAsterisco[0] == '*');
-    // A marca so avisa: quem passou em mais e tirou mais continua na frente.
-    CHECK(RecordeDoSemestre::Melhor(m, Semestre(6, 6, 90.0f)));
-    CHECK_FALSE(RecordeDoSemestre::Melhor(m, Semestre(6, 6, 91.0f)));
-}
-
 TEST_CASE("Ranking: os semestres vao do melhor ao pior, o empate repete a posicao e quem nao terminou fica fora") {
     const Marca a = Semestre(6, 6, 80.0f), b = Semestre(6, 6, 80.0f), c = Semestre(4, 3, 70.0f),
                 d = Semestre(6, 6, 91.0f);
