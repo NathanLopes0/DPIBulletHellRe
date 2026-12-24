@@ -246,12 +246,15 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   quanto em quanto age, por quanto tempo e o que faz). Embaixo, a dica: "Na prova, os
   aprendizados agem sozinhos, quando a carta diz. O Ponto Extra, no Botão 2." O manche
   escolhe e o Botão 1 aprende.
-- **A troca** (23/12/2026): o Botão 2 troca a carta do cursor por outra da mesma matéria,
+- **A troca** (23/12/2026): embaixo de cada carta há um botão com duas setas em roda. O manche
+  para baixo leva o cursor até ele, e o Botão 1 ali troca a carta por outra da mesma matéria,
   sorteada por peso entre as que o aluno não tem e que não estão na mesa
   (`Aprendizados::CartaDaTroca`). Uma vez por escolha, e cada aluno da dupla tem a dele. O
   número e se ela volta a cada escolha são duas constantes (`Semestre::kTrocas` e
-  `kTrocasVoltamACadaEscolha`). A carta nova chega de costas e vira, e o rodapé deixa de
-  oferecer a troca. O piloto não troca, então as contas do sorteio (S13) são de quem não troca.
+  `kTrocasVoltamACadaEscolha`). A carta nova chega de costas e vira, e o botão
+  apaga quando não há mais troca. (Até 24/12/2026 a troca era no Botão 2, sem nada na
+  tela além do rodapé, e o jogador não a percebia.) O piloto não troca, então as contas do
+  sorteio (S13) são de quem não troca.
 - As cartas (`Aprendizados::Cartas`, puro e testado; D8, D9, D14): três
   sorteadas entre os poderes da matéria que acabou de ser aprovada que o aluno
   ainda não tem, e na ordem do catálogo — os de tiro, o de raspão, os de
