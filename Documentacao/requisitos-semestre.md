@@ -1173,6 +1173,9 @@ de poderes o libera e o modifica, com uma *build* em que o professor solta muito
 estrelas, e as provas passam de seis para oito, para caber mais *build*. Fora do semestre
 nada muda.
 
+- **A estrela convida** (24/12/2026): ela cai numa bolha que junta brilhos
+  (`BolhaDaEstrela.h`) e, a menos de 150 px de quem tem lugar no bolso, é puxada
+  (`PontoExtra::Puxao`), mais devagar do que se anda. Vale para o jogo inteiro.
 - **Quem libera** (D16): sem poder nenhum da classe, o bolso fica fechado, o professor não
   solta estrela, e o Botão 2 não faz nada. O primeiro que o aluno aprende, em qualquer
   matéria, abre tudo; a carta avisa antes ("LIBERA O PONTO EXTRA"). Cada matéria que dá
