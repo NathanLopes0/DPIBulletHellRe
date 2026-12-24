@@ -29,15 +29,7 @@ namespace {
         if (Combos::DaClasse(caderno, Da(id).tipo) > 0) peso += Pesos::kDaClasse;
         if (!Conexoes::Fecha(caderno, id).empty()) peso += Pesos::kFecha;
         // O par dela ainda pode sair: e de uma materia que vai dar carta, e o aluno nao o tem.
-        const bool prepara = std::any_of(Conexoes::Lista().begin(), Conexoes::Lista().end(), [&](const auto& c) {
-            if (c.a != id && c.b != id) return false;
-            const Id par = c.a == id ? c.b : c.a;
-            return std::any_of(aFrente.begin(), aFrente.end(), [&](const std::string& materia) {
-                const std::vector<Id> dela = DaMateria(materia);
-                return std::find(dela.begin(), dela.end(), par) != dela.end();
-            });
-        });
-        if (prepara) peso += Pesos::kPrepara;
+        if (!Conexoes::Prepara(caderno, id, aFrente).empty()) peso += Pesos::kPrepara;
         return peso;
     }
 

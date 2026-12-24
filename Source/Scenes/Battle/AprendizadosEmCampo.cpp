@@ -64,9 +64,16 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
         mPoderes[k]->Reger(*mCampo, classe);
     }
     // As conexoes: saem do caderno, sem estar nele.
+    const auto peca = [&](const Aprendizados::Id id) -> PoderesDoAluno::Poder* {
+        const auto it = std::find(ids.begin(), ids.end(), id);
+        return it == ids.end() ? nullptr : mPoderes[static_cast<size_t>(it - ids.begin())].get();
+    };
     for (const Aprendizados::Conexao c : Aprendizados::Conexoes::Ativas(caderno)) {
-        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo, static_cast<int>(mConexoes.size()))) {
-            const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
+        const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
+        PoderesDoAluno::Poder* a = peca(d.a);
+        PoderesDoAluno::Poder* b = peca(d.b);
+        if (!a || !b) continue;
+        if (auto conexao = PoderesDoAluno::CriarConexao(c, *mCampo, static_cast<int>(mConexoes.size()), *a, *b)) {
             mSinais->Vigiar(*conexao, {Aprendizados::Da(d.a).tipo, Aprendizados::Da(d.b).tipo}, true,
                             PoderesDoAluno::kDouradoDaConexao);
             mConexoes.push_back(std::move(conexao));
@@ -209,6 +216,8 @@ void AprendizadosEmCampo::AoUsarPontoExtra(Battle& /*b*/, const Player& aluno) {
     }
     if (const std::optional<float> alcance = mCampo->OndaDoGasto()) mCampo->batalha.SoltarOnda(mCampo->Centro(), *alcance);
     if (mCampo->estrelas) mCampo->estrelas->Gastou();
+    // As conexoes o leem no quadro seguinte.
+    mCampo->Avisar(PoderesDoAluno::Campo::Feito::Gastou, mCampo->Centro());
 }
 
 void AprendizadosEmCampo::SoltarAsEstrelas() {

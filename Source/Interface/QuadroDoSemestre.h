@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "../Curso/Aprendizados/Conexoes.h"
 #include "../Curso/Materias.h"
 #include "../Curso/Semestre.h"
 
@@ -44,7 +45,14 @@ namespace QuadroDoSemestre {
     std::string Caderno(const Aprendizados::Caderno& caderno);
     /// A linha das conexoes que o caderno fecha, com as duas pecas de cada (Aprendizados::Conexoes):
     /// "Conexão: desvio 301 (301 + guardrails)."; vazia sem nenhuma.
+    /// Com tres ou mais, so os nomes: as pecas nao cabem na linha.
     std::string Conexoes(const Aprendizados::Caderno& caderno);
+    /// Os nomes das 'conexoes': "desvio 301", "desvio 301 e retry", "a, b e c".
+    std::string Nomes(const std::vector<Aprendizados::Conexao>& conexoes);
+    /// Com que cartas das provas 'aFrente' (os codigos) a 'carta' ainda se conecta, ate 'quantas':
+    /// "Pode virar conexão: desvio 301, com guardrails (INF 420)."; vazia sem nenhuma. As mais proximas primeiro.
+    std::string Plano(const Aprendizados::Caderno& caderno, Aprendizados::Id carta, const std::vector<std::string>& aFrente,
+                      const Materias::Lista& materias, std::size_t quantas);
     /// As duas linhas do aluno 'quem' nas telas do semestre. Sozinho, as de cima. Em dupla cada um tem
     /// metade da tela: a do caderno diz de quem ele e, "J2: overclock, árvore de busca.", e a das conexoes
     /// so da os nomes, "Conexão: desvio 301.".
