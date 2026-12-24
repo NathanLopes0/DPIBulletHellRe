@@ -787,6 +787,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/ExtraPointItem.cpp
         Source/Actors/Teachers/ExtraPointItem.h
         Source/Actors/Teachers/Bosses/Ricardo.cpp
+        Source/Actors/Teachers/Bosses/RicardoCenario.cpp
         Source/Actors/Teachers/Bosses/Ricardo.h
         Source/Actors/Teachers/Bosses/Andre.cpp
         Source/Actors/Teachers/Bosses/Arroyo.cpp

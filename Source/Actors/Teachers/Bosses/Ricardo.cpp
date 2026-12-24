@@ -77,6 +77,7 @@ void Ricardo::OnUpdate(const float deltaTime) {
     AtualizarRelogio();
     AtualizarPipeline(deltaTime);
     AtualizarBlink();
+    DesenharCenario();
 }
 
 void Ricardo::AtualizarBlink() {
