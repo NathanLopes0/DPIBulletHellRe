@@ -18,7 +18,7 @@ class Player;
 class Scene;
 
 /// Linhas na frente do aluno (100): o escudo e o que se le, e nao o sprite. So a dupla tem feixe,
-/// escudo, sinal e valeu - sozinho, so com a hitbox ligada ha o que desenhar, e o desenho nem nasce.
+/// escudo, sinal e valeu - sozinho, so com o foco segurado ha o que desenhar, e o desenho nem nasce.
 class DesenhoSobreOsAlunos {
 public:
     explicit DesenhoSobreOsAlunos(Scene& cena);
@@ -47,8 +47,8 @@ public:
     void Turma(const Player* um, const Player* outro);
 
     /// Um quadro: anda e redesenha tudo. 'foco': em quem a mira do professor esta presa (Papeis.h), -1
-    /// se em ninguem. 'hitbox': a opcao da tela de Opcoes.
-    void Atualizar(float deltaTime, const std::vector<Player*>& jogadores, int foco, bool hitbox);
+    /// se em ninguem.
+    void Atualizar(float deltaTime, const std::vector<Player*>& jogadores, int foco);
 
     /// O relogio do pulso do escudo, que tambem pulsa o brilho dos projeteis a caminho de um aluno.
     [[nodiscard]] float Pulso() const { return mPulso; }

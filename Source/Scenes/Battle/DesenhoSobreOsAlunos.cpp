@@ -45,13 +45,12 @@ void DesenhoSobreOsAlunos::Branco(const Player* quem, const std::size_t cor, con
     mBrancos.push_back(BrancoNoQuadro{quem, cor, resto, parceiro, explicado, corDeQuemExplica});
 }
 
-void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Player*>& jogadores, const int foco,
-                                     const bool hitbox) {
-    // Quem segura o foco ve a propria hitbox, mesmo com a opcao desligada: o classico dos bullet hell.
+void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Player*>& jogadores, const int foco) {
+    // Quem segura o foco ve a propria hitbox: o classico dos bullet hell.
     const bool algumFocado = std::any_of(jogadores.begin(), jogadores.end(),
                                          [](const Player* p) { return p && p->Focado(); });
     if (!mLinhas) {
-        if (jogadores.size() < 2 && !hitbox && !algumFocado) return;   // so a dupla tem feixe e escudo
+        if (jogadores.size() < 2 && !algumFocado) return;   // so a dupla tem feixe e escudo
         auto ator = std::make_unique<Actor>(&mCena);
         mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdem);
         mCena.AddActor(std::move(ator));
@@ -111,10 +110,10 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
         for (float dy = 0.0f; dy <= 2.0f; dy += 1.0f) v(dy, 7.0f, SDL_Color{255, 80, 70, alfa});
     }
 
-    // A hitbox (opcao da tela de Opcoes, ou o foco segurado): o circulo de colisao de verdade, cheio,
+    // A hitbox, so com o foco segurado: o circulo de colisao de verdade, cheio,
     // com a borda e um ponto no meio.
     for (const Player* p : jogadores) {
-        if (!p || (!hitbox && !p->Focado())) continue;
+        if (!p || !p->Focado()) continue;
         const auto* c = p->GetComponent<CircleColliderComponent>();
         if (!c) continue;
         const SDL_Color vermelho{255, 70, 70, 230};

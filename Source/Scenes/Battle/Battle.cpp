@@ -571,7 +571,7 @@ void Battle::OnUpdate(float deltaTime) {
     MostrarOsConvites();
     AtualizarOsBrancos(deltaTime);
     AtualizarOsMomentos(deltaTime);
-    mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira(), mGame && mGame->MostrarHitbox());
+    mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira());
     mEstudoEmGrupo = std::max(0.0f, mEstudoEmGrupo - deltaTime);
     if (mMedidorDaDupla && mCondicao.Ligada(Experimento::Mecanica::Medidor)) {
         mMedidorDaDupla->Atualizar(deltaTime, mMedidorDaAjuda.Fracao(0), mMedidorDaAjuda.Fracao(1),
