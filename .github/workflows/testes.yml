@@ -16,7 +16,7 @@
 #                (Ferramentas/linha-de-base-semestre.sh); e o semestre inteiro, com as telas entre as
 #                provas (Ferramentas/semestre-inteiro.sh).
 #
-# SO O QUE A MUDANCA PODE TER MEXIDO. As 84 levam meia hora; o Ferramentas/batalhas-afetadas.py le
+# SO O QUE A MUDANCA PODE TER MEXIDO. As 89 levam meia hora; o Ferramentas/batalhas-afetadas.py le
 # os arquivos que mudaram e escolhe, nas duas linhas de base (as regras estao nele): a documentacao e
 # os testes nao rodam nada; a criacao de personagem, as telas e as imagens rodam uma luta de cada,
 # para ver o jogo abrir e o aluno lutar; um professor roda as dele (as quatro da materia, o TCC com
@@ -28,17 +28,17 @@
 #   push numa branch   (INTEGRACAO, abaixo: a feat/modo-semestre) o commit de antes do push,
 #   de integracao      se ele existe e e ancestral do HEAD: so o que aquele push trouxe, inclusive
 #                      o que o merge de um passo trouxe - um passo ja testado nao roda de novo, e um
-#                      merge so de semestre nao roda as 84. Se o commit de antes nao serve (branch
+#                      merge so de semestre nao roda as 89. Se o commit de antes nao serve (branch
 #                      nova, push forcado), o ponto em que ela saiu da master: a branch inteira.
 #                      Como a master, as execucoes dela nunca sao canceladas; uma que falhou tem de
 #                      ser rodada de novo (Re-run), porque o proximo push nao a cobre;
 #   push noutra branch o ponto em que ela saiu da master ou de uma branch de integracao, o mais
 #                      recente: uma branch de passo so testa o passo, e nao o semestre inteiro de novo;
 #   pull request       o ponto em que ele sai da branch de destino: o PR inteiro (o da
-#                      feat/modo-semestre para a master testa o semestre todo, as 84 inclusive).
+#                      feat/modo-semestre para a master testa o semestre todo, as 89 inclusive).
 # O Ferramentas/base-da-mudanca.py escolhe esse ponto (as regras e os testes estao nele).
-# Para rodar as 84 a mao: aba Actions, Testes, "Run workflow" (ja vem marcado "todas"). E todo
-# domingo a master roda as 84, para pegar o que a escolha deixasse passar.
+# Para rodar as 89 a mao: aba Actions, Testes, "Run workflow" (ja vem marcado "todas"). E todo
+# domingo a master roda as 89, para pegar o que a escolha deixasse passar.
 #
 # QUANDO AS BATALHAS FICAM VERMELHAS. Uma refatoracao tem de dar as batalhas identicas. Uma mudanca
 # de fase ou de balanceamento muda algumas de proposito: o resumo da execucao (a pagina dela, na
@@ -66,11 +66,11 @@ on:
   workflow_dispatch:
     inputs:
       todas:
-        description: "Rodar as 84 batalhas (desmarcado: so as que a mudanca mexe)"
+        description: "Rodar as 89 batalhas (desmarcado: so as que a mudanca mexe)"
         type: boolean
         default: true
   schedule:
-    - cron: "17 6 * * 0"   # domingo, 3h17 em Brasilia: as 84, na master
+    - cron: "17 6 * * 0"   # domingo, 3h17 em Brasilia: as 89, na master
 
 # Um push novo na mesma branch cancela a execucao que ainda rodava: ela ja nao interessa (a
 # proxima testa a branch inteira de novo). O mesmo vale para um pull request. Na master e nas

@@ -2,7 +2,7 @@
 """
 O QUE UMA MUDANCA PODE TER MEXIDO, NAS DUAS LINHAS DE BASE.
 
-Rodar as 84 batalhas tradicionais leva meia hora; uma mudanca na criacao de personagem nao mexe na
+Rodar as 89 batalhas tradicionais leva meia hora; uma mudanca na criacao de personagem nao mexe na
 nota de nenhuma, uma num professor so mexe nas dele, e uma que so o Modo Semestre executa nao mexe
 em nenhuma delas. Este script le os arquivos que mudaram entre dois commits e diz o que rodar - e
 por que - em cada linha de base:
@@ -11,7 +11,7 @@ por que - em cada linha de base:
     python3 Ferramentas/batalhas-afetadas.py --todas          # tudo
     python3 -B -m unittest discover -s Ferramentas/testes     # os testes deste script
 
-  a tradicional  Ferramentas/linha-de-base.sh, as 84 batalhas, b<i>_<N|D>_<1|2> e tcc_<codigo>
+  a tradicional  Ferramentas/linha-de-base.sh, as 89 batalhas, b<i>_<N|D>_<1|2> e tcc_<codigo>
   a do semestre  Ferramentas/linha-de-base-semestre.sh, as 43 lutas, s<semente>_e<etapa>_<sem|com>,
                  c<semente>_e<etapa> e d<semente>_e<etapa>
   o semestre     Ferramentas/semestre-inteiro.sh: as oito provas seguidas, com as telas entre elas e a
@@ -32,7 +32,7 @@ AS REGRAS, de cada arquivo mudado (as escolhas de todos se somam):
              numa regra abaixo. Na duvida, tudo: errar para mais so custa tempo.
   semestre   o que so o Modo Semestre executa (SEMESTRE, abaixo, com o porque de cada um): as lutas
              do semestre, o semestre inteiro e UMA batalha tradicional, para ver o jogo abrir.
-             Nenhuma das 84 alem dessa. Vale enquanto o portao das PORTAS passa (abaixo). O
+             Nenhuma das 89 alem dessa. Vale enquanto o portao das PORTAS passa (abaixo). O
              fases-semestre.json de um professor (as fases extras dele) roda so as lutas do semestre em
              que a materia dele cai.
   tela do    as telas e o desenho do semestre (SEMESTRE_TELAS): o semestre inteiro, que passa por

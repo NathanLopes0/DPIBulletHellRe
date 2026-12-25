@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# A LINHA DE BASE: 84 batalhas que nao podem mudar sem querer.
+# A LINHA DE BASE: 89 batalhas que nao podem mudar sem querer.
 #
-# Roda o jogo sozinho (o modo de simulacao, Source/Simulacao/Simulacao.h) nas dezessete
-# materias, nos dois modos e nas duas dificuldades, e no TCC com cada um dos dezesseis
+# Roda o jogo sozinho (o modo de simulacao, Source/Simulacao/Simulacao.h) nas dezoito
+# materias, nos dois modos e nas duas dificuldades, e no TCC com cada um dos dezessete
 # orientadores - sempre com a mesma semente, o mesmo passo de tempo e o mesmo piloto -
 # e compara a nota quadro a quadro com a gravada em Ferramentas/linha-de-base/.
 #
@@ -21,7 +21,7 @@
 # SAIDA    onde ficam as saidas desta rodada (padrao: uma pasta temporaria)
 # SO       uma expressao regular (grep -E) sobre o nome da partida: roda, compara e grava so as que
 #          casam (b16_N_1, tcc_INF216...). Para conferir uma mudanca que so mexe num professor, sem
-#          esperar as 84; antes de juntar no master, as 84.
+#          esperar as 89; antes de juntar no master, as 89.
 #
 # Cada batalha: --semente B*7+3 (11 no TCC), --passo 0.016, o piloto que segue o
 # chefe, atirando sempre e com o poder do orientador solto sozinho. O piloto e a
@@ -47,13 +47,13 @@ SO="${SO:-.}"
 
 # A lista: "nome parametros...", uma batalha por linha. NENHUMA LINHA PODE TERMINAR EM
 # ESPACO: para o xargs -L, o espaco no fim emenda a linha com a seguinte, e as duas
-# batalhas viram uma so (com os parametros da ultima).
+# batalhas viram uma so (com os parametros da ultima). A 17 fica de fora: e o tutorial.
 lista() {
-    for B in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do for M in N D; do for J in 1 2; do
+    for B in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 18; do for M in N D; do for J in 1 2; do
         dificil=""; [ $M = D ] && dificil=" --dificil"
         echo "b${B}_${M}_${J} --batalha $B --jogadores $J --semente $((B*7+3)) --orientador INF213${dificil}"
     done; done; done
-    for O in INF110 INF221 INF220 INF250 INF331 INF420 INF340 INF321 INF310 INF213 INF332 INF451 INF425 INF429 INF491 INF216; do
+    for O in INF110 INF221 INF220 INF250 INF331 INF420 INF340 INF321 INF310 INF213 INF332 INF451 INF425 INF429 INF491 INF216 INF281; do
         echo "tcc_${O} --batalha 10 --jogadores 1 --semente 11 --orientador $O"
     done
 }
