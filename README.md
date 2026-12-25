@@ -188,7 +188,9 @@ contagem **3, 2, 1** dá tempo de achar o aluno no meio dos tiros.
   uma estrela e três riscos azuis quando um tiro passa raspando.
 
 O fundo do campo é um caderno quadriculado no escuro, para os tiros saltarem aos
-olhos.
+olhos. Na abertura e a cada troca de fase, um desenho da matéria aparece sem foco e
+some antes de a luta esquentar. Quando chega a prova final, o fundo esquenta para o
+vermelho escuro e fica assim até o fim.
 
 ## A nota
 

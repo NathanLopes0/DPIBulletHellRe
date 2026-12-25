@@ -17,6 +17,15 @@ namespace FundoDoCampo {
     constexpr Rgb kTopo{22, 27, 46};
     constexpr Rgb kBase{9, 11, 20};
 
+    /// O degrade de um fundo; cada materia tem o seu (CenasDoFundo.h).
+    struct Tom {
+        Rgb topo, base;
+    };
+    constexpr Tom kTomDeSempre{kTopo, kBase};
+    /// Na prova final o fundo vai para este tom, a partir de cima.
+    constexpr Rgb kPerigo{62, 18, 26};
+    constexpr float kForcaDoPerigo = 0.8f;
+
     /// O quadriculado, em pixels do jogo: uma linha a cada kEntreLinhas, e uma mais forte a cada
     /// kForteACada (a de 200 em 200, que cai no meio da tela).
     constexpr float kEntreLinhas = 40.0f;
@@ -34,7 +43,7 @@ namespace FundoDoCampo {
 
     /// O fundo em 'largura' x 'altura' pixels da tela, com 'escala' pixels da tela por pixel do jogo:
     /// ARGB8888, linha por linha, opaco.
-    std::vector<std::uint32_t> Pintar(int largura, int altura, float escala);
+    std::vector<std::uint32_t> Pintar(int largura, int altura, float escala, const Tom& tom = kTomDeSempre);
 
     // ---- O fundo que anda (a camera do Lucas Ferreira) ----
 
@@ -42,7 +51,7 @@ namespace FundoDoCampo {
     /// grade se desloca. O fundo sem a grade - opaco, como Pintar -, e a grade sozinha: a cor dela com
     /// a mistura no alfa (transparente fora das linhas). Uma por cima da outra, como o SDL mistura,
     /// dao o mesmo fundo de Pintar, a menos da vinheta nas linhas.
-    std::vector<std::uint32_t> PintarSemGrade(int largura, int altura, float escala);
+    std::vector<std::uint32_t> PintarSemGrade(int largura, int altura, float escala, const Tom& tom = kTomDeSempre);
     std::vector<std::uint32_t> PintarAGrade(int largura, int altura, float escala);
     /// A grade se repete a cada kPeriodo pixels do jogo (a linha forte): basta andar o resto.
     constexpr float kPeriodo = kEntreLinhas * static_cast<float>(kForteACada);

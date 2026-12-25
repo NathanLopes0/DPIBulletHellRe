@@ -340,6 +340,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Daltonismo.h
         Source/Motor/Daltonizar.cpp
         Source/Motor/Daltonizar.h
+        Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/BolhaDaEstrela.h
         Source/Interface/Hud.h
@@ -477,6 +478,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/MedidaDoSemestre.h
         Source/Scenes/Battle/ClaroesDaMoldura.cpp
         Source/Scenes/Battle/ClaroesDaMoldura.h
+        Source/Scenes/Battle/FundoDaBatalha.cpp
+        Source/Scenes/Battle/FundoDaBatalha.h
         Source/Scenes/Battle/Colisoes.cpp
         Source/Scenes/Battle/Colisoes.h
         Source/Scenes/Battle/DesenhoSobreOsAlunos.cpp
@@ -857,6 +860,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.h
+        Source/Components/DrawComponents/CenasDoFundo.cpp
+        Source/Components/DrawComponents/CenasDoFundo.h
+        Source/Components/DrawComponents/PincelDoFundo.cpp
+        Source/Components/DrawComponents/PincelDoFundo.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.h
         Source/Components/DrawComponents/DrawRelogioDaFaseComponent.cpp
         Source/Components/DrawComponents/DrawRelogioDaFaseComponent.h
@@ -1136,6 +1143,7 @@ add_executable(dpi_tests
         tests/test_bolha_da_estrela.cpp
         tests/test_hud.cpp
         tests/test_fundo_do_campo.cpp
+        tests/test_aparicao_do_fundo.cpp
         tests/test_personagens.cpp
         tests/test_dica_da_coluna.cpp
         tests/test_exportacao.cpp
@@ -1302,6 +1310,7 @@ add_executable(dpi_tests
         Source/Attacks/TutorialDaDupla.cpp
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
+        Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/BolhaDaEstrela.h
         Source/Interface/Hud.h

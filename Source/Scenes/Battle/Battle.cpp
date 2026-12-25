@@ -72,6 +72,8 @@
 #include "../../Interface/QuadroDasMelhorias.h"
 #include "RelatorioDaSimulacao.h"
 #include "ClaroesDaMoldura.h"
+#include "FundoDaBatalha.h"
+#include "../../Components/DrawComponents/CenasDoFundo.h"
 #include "TelaDeCarregamento.h"
 #include "../../Components/AIComponents/FSMComponent.h"
 
@@ -336,10 +338,13 @@ void Battle::CriarHUD() {
 
     // Cria a HUD para segurar todas as infos.
     mHUD = std::make_unique<BattleHUD>(this);
+    const Materias::Materia* aqui = Materias::Carregadas().Por(mMateria);
     mMoldura = std::make_unique<MolduraDoCampo>(*this, GetPlayfieldBounds(), mGame->GetWindowWidth(),
-                                                mGame->GetWindowHeight(), mJogadores);
+                                                mGame->GetWindowHeight(), mJogadores,
+                                                aqui ? CenasDoFundo::Da(aqui->codigo) : nullptr);
     mEfeitos = std::make_unique<EfeitosDaBatalha>(*this);
     mOuvintes.push_back(std::make_unique<ClaroesDaMoldura>(mMoldura->Desenho()));
+    mOuvintes.push_back(std::make_unique<FundoDaBatalha>(mMoldura->Fundo()));
 
     // A capsula do tempo segue o professor, e o BattleHUD a esvazia.
     if (mChefe) {
