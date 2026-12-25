@@ -45,6 +45,11 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "centroide", "estrategia": "WaveAttack", "projetil": "Centroide",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // Os nucleos em volta do professor, do tipo que vence o do aluno, e os tiros do que esta aberto.
+      { "som": false, "gatilho": "nucleo", "estrategia": "WaveAttack", "projetil": "Nucleo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "esfera", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 210, "angulo": 0, "intervalo": 0 },
       // O anel de cada grupo, no tipo da maioria dele (a cara e a classe vem do Daniel.cpp).
       { "gatilho": "convergiu", "estrategia": "CircleSpreadAttack", "projetil": "Monstrinho",
         "projeteis": 10, "velocidade": 110, "variar": { "giro": 18 },
@@ -57,15 +62,16 @@
     ]
   },
 
-  // Fase 3 - o overfitting: o modelo decora os passos do aluno, e na validacao nao generaliza.
+  // Fase 3 - o overfitting: o modelo decora os passos do aluno, atira para onde ele
+  // ia, e na validacao nao generaliza.
   "StateThree": {
     "duracao": 20,
     "proximo": "",
     "anuncio": "Overfitting: o modelo decorou você",
     "etapas": [
-      { "nome": "Treino",    "duracao": 4.0,  "anuncio": "Treino: ele grava os seus passos" },
-      { "nome": "Previsao",  "duracao": 10.0, "anuncio": "Previsão: mude o caminho" },
-      { "nome": "Validacao", "duracao": 6.0,  "anuncio": "Validação: quebre os núcleos" }
+      { "nome": "Treino",    "duracao": 4.0,  "anuncio": "Treino: o modelo grava os seus passos" },
+      { "nome": "Previsao",  "duracao": 10.0, "anuncio": "Previsão: mira travou? Mude!" },
+      { "nome": "Validacao", "duracao": 6.0,  "anuncio": "Validação: quebre as esferas" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },
     "ataques": [
@@ -75,12 +81,9 @@
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "nucleo", "estrategia": "WaveAttack", "projetil": "Nucleo",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
-      // A previsao: um nucleo atira para onde o aluno estava indo, no tipo dele.
-      { "gatilho": "previsao", "estrategia": "WaveAttack", "projetil": "Monstrinho",
-        "projeteis": 1, "velocidade": 220, "angulo": 0, "intervalo": 0 },
-      // O que o modelo decorou: os nucleos atiram no lugar por onde o aluno mais passou.
-      { "som": false, "gatilho": "decorado", "estrategia": "WaveAttack", "projetil": "Monstrinho",
-        "projeteis": 1, "velocidade": 200, "angulo": 0, "intervalo": 0 },
+      // A previsao: a mira travou, e os nucleos atiram nela, no tipo deles.
+      { "som": false, "gatilho": "previsao", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 340, "angulo": 0, "intervalo": 0 },
       { "gatilho": "estouro", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 4, "velocidade": 210, "angulo": 36, "intervalo": 0, "fio": 2 }
     ]
@@ -102,6 +105,11 @@
       // Os monstrinhos do triangulo do canto.
       { "som": false, "gatilho": "amostra", "estrategia": "WaveAttack", "projetil": "Monstrinho",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // Os nucleos em volta do professor, do tipo que vence o do aluno, e os tiros do que esta aberto.
+      { "som": false, "gatilho": "nucleo", "estrategia": "WaveAttack", "projetil": "Nucleo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "esfera", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 210, "angulo": 0, "intervalo": 0 },
       // O monstrinho que o modelo classifica: voa do professor ate a casa da matriz.
       { "som": false, "gatilho": "classificar", "estrategia": "WaveAttack", "projetil": "Monstrinho",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },

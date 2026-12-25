@@ -641,9 +641,12 @@ de fogo, água e planta. No começo, o aluno fica em cima de um até o anel fech
 esse é o tipo dele até o fim: o tiro do seu tipo passa, o do tipo que você vence
 você **absorve**, e o do que vence o seu machuca. Depois vêm as **k-médias** (os
 grupos atacam com o tipo da maioria, e os outliers puxam um centróide para fora), o
-**overfitting** (o modelo decora os passos do aluno e atira onde ele costuma estar:
-quem muda o caminho faz o modelo errar) e, no exame, a **matriz de confusão**: cada
-monstrinho mal classificado atira, e o tiro do aluno o corrige.
+**overfitting** (a mira do modelo fica onde o aluno vai estar se continuar andando
+igual; ela trava, e as esferas atiram nela: quem muda o caminho faz o modelo errar, e
+elas abrem) e, no exame, a **matriz de confusão**: cada
+monstrinho mal classificado atira, e o tiro do aluno o corrige. Das k-médias em
+diante, três **esferas** do tipo que vence o do aluno giram em volta do professor e
+atiram: o dano nelas se guarda de uma fase para a outra, e a quebrada não volta.
 
 ### Michel — INF 429, optativa
 
