@@ -127,7 +127,7 @@ MATERIAS_NOVAS = [
     ("Daniel",     "DPIBHDanielDados",         0),   # o monstrinho de fogo, um dado do catalogo
     ("Michel",     "DPIBHMichelNeuronios",     0),   # o neuronio da rede
     ("Sabrina",    "DPIBHSabrinaBases",        0),   # a base A, o nucleotideo
-    ("Ferreira",   "DPIBHFerreiraTiros",       1),   # a moeda do jogo
+    ("Ferreira",   "DPIBHFerreiraTiros",       1),   # a moeda do jogo: so no retrato do poder dele
     ("Mauro",      "DPIBHMauroBalas",          0),   # a bala de caramelo: so no poder dele, que da nota
 ]
 
@@ -266,14 +266,16 @@ def folha():
         0 Pagina   1 Monografia   2 Pergunta   3 a 12 as materias (MATERIAS)
         13 Assinatura   14 a 16 os slides 1 a 3   17 Correcao   18 Bug
         19 Referencia   20 Versao   21 Caixa   22 Arroyo   23 Goulart   24 Daniel   25 Michel   26 Sabrina
-        27 Ferreira   28 Mauro (o caramelo do poder)
+        27 Ferreira (a moeda do poder)   28 Mauro (o caramelo do poder)
         (MATERIAS_NOVAS)
         29 a restricao "<=", o que o Hugo atira com o Mauro   30 a 32 os slides apagados
+        33 o espinho, o que o Hugo atira com o Lucas Ferreira
     """
     desenhos = ([pagina(), monografia(), pergunta()] + [ladrilho(f, q, 3 + i) for i, (_, f, q) in enumerate(MATERIAS)] +
                 [assinatura(), slide("1"), slide("2"), slide("3"), correcao(), bug()] +
                 [referencia(), versao(), caixa()] + [ladrilho(f, q, 22 + i) for i, (_, f, q) in enumerate(MATERIAS_NOVAS)] +
-                [ladrilho("DPIBHMauroRestricoes", 0, 29, 32.0)] + [slide(n, aceso=False) for n in "123"])
+                [ladrilho("DPIBHMauroRestricoes", 0, 29, 32.0)] + [slide(n, aceso=False) for n in "123"] +
+                [ladrilho("DPIBHFerreiraFisica", 1, 33)])
     f = Image.new("RGBA", (128, 32 * ((len(desenhos) + 3) // 4)), (0, 0, 0, 0))
     for i, im in enumerate(desenhos):
         f.alpha_composite(im, ((i % 4) * 32, (i // 4) * 32))
