@@ -186,6 +186,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Atualizacao.h
         Source/Motor/Atualizador.cpp
         Source/Motor/Atualizador.h
+        Source/Motor/SistemaDoAtualizador.h
+        Source/Motor/SistemaDoAtualizadorWindows.cpp
+        Source/Motor/SistemaDoAtualizadorLinux.cpp
         Source/Interface/Pausa.cpp
         Source/Interface/Resultado.cpp
         Source/Interface/Devolutiva.cpp
@@ -1010,8 +1013,11 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE DPI_VERSAO="${DPI_VERSAO}")
 
 target_link_libraries(${PROJECT_NAME} ${SDL2_LIBRARIES} SDL2_image::SDL2_image SDL2_mixer::SDL2_mixer SDL2_ttf::SDL2_ttf)
 if(WIN32)
-    # A versao nova procurada ao abrir (Source/Motor/Atualizador.cpp).
+    # A versao nova procurada ao abrir (Source/Motor/SistemaDoAtualizadorWindows.cpp).
     target_link_libraries(${PROJECT_NAME} winhttp)
+else()
+    find_package(Threads REQUIRED)
+    target_link_libraries(${PROJECT_NAME} Threads::Threads)
 endif()
 
 # OS EXECUTAVEIS PARA DISTRIBUIR (Ferramentas/executavel-windows.sh e -linux.sh).

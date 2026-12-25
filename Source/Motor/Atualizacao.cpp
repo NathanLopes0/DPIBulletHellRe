@@ -19,6 +19,11 @@ namespace {
                std::all_of(numero.begin(), numero.end(), [](const unsigned char c) { return std::isalnum(c) || c == '.'; });
     }
 
+    /// Se a linha comeca com 'nome', o numero que vem depois.
+    void LerNumero(const std::string& linha, const std::string& nome, long long& destino) {
+        if (linha.compare(0, nome.size(), nome) == 0) destino = std::strtoll(linha.c_str() + nome.size(), nullptr, 10);
+    }
+
     std::string EmMegabytes(const long long bytes) {
         char texto[32];
         std::snprintf(texto, sizeof(texto), "%.1f", static_cast<double>(bytes) / (1024.0 * 1024.0));
@@ -36,11 +41,9 @@ Versao Ler(const std::string& texto) {
     std::string linha;
     for (bool primeira = true; std::getline(linhas, linha); primeira = false) {
         while (!linha.empty() && std::isspace(static_cast<unsigned char>(linha.back()))) linha.pop_back();
-        static const std::string kDownload = "download: ";
         if (primeira) versao.numero = linha;
-        else if (linha.compare(0, kDownload.size(), kDownload) == 0) {
-            versao.download = std::strtoll(linha.c_str() + kDownload.size(), nullptr, 10);
-        }
+        LerNumero(linha, "download: ", versao.download);
+        LerNumero(linha, "ordem: ", versao.ordem);
     }
     return versao;
 }
@@ -50,7 +53,9 @@ bool DeveProcurar(const std::vector<std::string>& argumentos) {
 }
 
 bool HaNova(const Versao& daPasta, const Versao& publicada) {
-    return PareceVersao(publicada.numero) && publicada.download > 0 && publicada.numero != daPasta.numero;
+    if (!PareceVersao(publicada.numero) || publicada.download <= 0) return false;
+    if (daPasta.ordem > 0 && publicada.ordem > 0) return publicada.ordem > daPasta.ordem;
+    return publicada.numero != daPasta.numero;
 }
 
 float Fracao(const long long baixados, const long long total) {
