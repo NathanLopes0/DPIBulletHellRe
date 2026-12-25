@@ -9,6 +9,7 @@
 #include "Battle.h"
 #include "../../Motor/Game.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/SemestreArquivo.h"
 #include "../../Curso/Aprendizados/Caderno.h"
 #include "../../Aluno/Matricula.h"
 #include "../../Regras/Nota.h"
@@ -61,7 +62,8 @@ void RegistroDaTentativa::AoComecar(Battle& b) {
         j.visitante = j.matricula == Matricula::kVisitante;
         if (semestre) {
             j.aprendizados = Aprendizados::Chaves(semestre->Caderno(i));
-            j.melhorias = HorasDoSemestre::Chaves(b.GetGame()->HorasDe(i).niveis);
+            j.melhorias = HorasDoSemestre::Chaves(
+                HorasDoSemestre::NiveisDe(Semestre::Carregadas().horas, semestre->Melhorias(i)));
         }
         t.jogadores.push_back(j);
     }

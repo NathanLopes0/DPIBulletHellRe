@@ -59,6 +59,7 @@ namespace {
     constexpr float kNotasEm = 508.0f;
     constexpr float kEntreNotas = 24.0f;
     constexpr float kRaioDoSimbolo = 13.0f;
+    constexpr float kDoSimboloAEtiqueta = 9.0f;
 
     const SDL_Color kMoldura{96, 118, 170, 170};
     const SDL_Color kFundo{12, 16, 34, 225};
@@ -195,10 +196,15 @@ void PainelDosPoderes::CriarDetalhe() {
     };
 
     const SDL_Color cor = CorDo(item);
-    const DrawTextComponent* etiqueta = texto(d.etiqueta, 0.0f, kEtiquetaEm, 17, largura - 60.0f, ParaVector3(cor));
-    if (item.grupo != Grupo::Conexao) {
-        const float x = std::min(etiqueta->LarguraNatural(), largura - 60.0f) / 2.0f + 22.0f;
-        Actor* simbolo = NovoAtor(Vector2(mMeioDoDetalhe - x, kTopo + kEtiquetaEm));
+    // O simbolo da classe e a etiqueta sao um conjunto so, e e ele que fica no meio: com o simbolo, o texto vai para o
+    // lado a metade do lugar dele.
+    const bool comSimbolo = item.grupo != Grupo::Conexao;
+    const float dx = comSimbolo ? kRaioDoSimbolo + kDoSimboloAEtiqueta / 2.0f : 0.0f;
+    const DrawTextComponent* etiqueta = texto(d.etiqueta, dx, kEtiquetaEm, 17, largura - 60.0f, ParaVector3(cor));
+    if (comSimbolo) {
+        const float metade = std::min(etiqueta->LarguraNatural(), largura - 60.0f) / 2.0f;
+        const float x = dx - metade - kDoSimboloAEtiqueta - kRaioDoSimbolo;
+        Actor* simbolo = NovoAtor(Vector2(mMeioDoDetalhe + x, kTopo + kEtiquetaEm));
         simbolo->AddComponent<DrawSimboloDaClasseComponent>(Aprendizados::Da(item.id).tipo, kRaioDoSimbolo, kOrdemDoTexto);
         mDetalhe.push_back(simbolo);
     }

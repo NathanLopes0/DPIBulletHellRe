@@ -190,8 +190,9 @@ void ListaDeMelhorias::Escrever() {
     }
     const HorasDoSemestre::Melhoria m = HorasDoSemestre::kTodas[static_cast<std::size_t>(mCursor)];
     const bool festejando = mTempoDaFesta >= 0.0f && static_cast<std::size_t>(mCursor) == mNaFesta;
-    mRecado->SetText(festejando ? QuadroDasMelhorias::Comprou(m, Carteira().niveis.De(m))
-                                : QuadroDasMelhorias::Recado(tabela, Carteira(), m));
+    const std::string recado = festejando ? QuadroDasMelhorias::Comprou(m, Carteira().niveis.De(m))
+                                          : QuadroDasMelhorias::Recado(tabela, Carteira(), m);
+    mRecado->SetText(recado.empty() ? " " : recado);
     mRecado->SetColor(festejando ? Color::Gold : Color::LightBlue);
 }
 

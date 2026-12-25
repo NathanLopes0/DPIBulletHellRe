@@ -4,7 +4,6 @@
 
 #pragma once
 
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -33,8 +32,8 @@ namespace QuadroDasMelhorias {
     std::vector<Linha> Linhas(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre::Carteira& carteira);
 
     /// O recado embaixo da lista, sobre a melhoria do cursor: quanto falta para o proximo nivel e o que o
-    /// aluno ja tem dela. "Faltam 3 h para o nível 2. Hoje: mais 1 troca de carta por semestre." Nunca vazio:
-    /// a que ele nao tem e ja pode comprar diz de quando em diante vale.
+    /// aluno ja tem dela. "Faltam 3 h para o nível 2. Hoje: mais 1 troca de carta por semestre." Vazio na
+    /// que ele nao tem e ja pode comprar.
     std::string Recado(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre::Carteira& carteira,
                        HorasDoSemestre::Melhoria m);
     /// O recado de quem acabou de comprar: "Monitoria no nível 2!".
@@ -53,9 +52,8 @@ namespace QuadroDasMelhorias {
 
     // ---- No semestre ----
 
-    /// O resultado de uma prova: "+3 h complementares.", e com uma faixa de nota acima, o que ela daria:
-    /// "+2 h complementares (com nota 70, seriam 3 h).". Vazio sem nenhuma.
-    std::string DaProva(int horas, const std::optional<HorasDoSemestre::Proxima>& proxima = std::nullopt);
+    /// O resultado de uma prova: "+3 h complementares.". Vazio sem nenhuma.
+    std::string DaProva(int horas);
     /// O da prova reprovada que a Prova Substitutiva refaz: "Prova Substitutiva: você faz esta prova de
     /// novo.", ou "vocês fazem", na dupla.
     std::string Substitutiva(bool dupla);

@@ -25,8 +25,8 @@ class DrawTextComponent;
 
 /// As provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
 /// destaque e as que faltam apagadas. Embaixo delas, as opcoes: ir para a prova da vez, em que o cursor comeca,
-/// ver os poderes em detalhe (TelaDosPoderes), que o Botao 3 tambem abre e so existe com algum poder, e trancar o
-/// semestre, confirmado duas vezes. Ela guarda o semestre ao abrir (Game::GuardarSemestre): fechar o jogo aqui nao o
+/// ver os poderes em detalhe (TelaDosPoderes), que o Botao 3 tambem abre e so existe com algum poder, gastar as
+/// horas complementares (TelaDasMelhorias), e trancar o semestre, confirmado duas vezes. Ela guarda o semestre ao abrir (Game::GuardarSemestre): fechar o jogo aqui nao o
 /// perde, e o Botao 2 sai para continuar depois. Quem joga sem matricula nao guarda: o Botao 2, apertado duas vezes,
 /// tranca. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
 /// complementares que ele rendeu, que o Botao 1 leva para gastar (TelaDasMelhorias) e o Botao 2 guarda, de volta
@@ -51,7 +51,7 @@ public:
     static constexpr float kEsperaNaSimulacao = 1.5f;
 
 private:
-    enum class Opcao { Prova, Poderes, Trancar };
+    enum class Opcao { Prova, Poderes, Horas, Trancar };
 
     /// Um texto centrado em (x, y), no molde da escolha da dificuldade.
     DrawTextComponent* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
@@ -65,6 +65,8 @@ private:
     /// As opcoes embaixo dos cartoes, quando ha outra alem da prova.
     void CriarOpcoes();
     void VerOsPoderes();
+    /// A loja das horas complementares, que volta para esta tela.
+    void AbrirALoja();
     /// O primeiro aperto avisa, e o segundo tranca: um so, sem querer, jogaria fora o semestre inteiro.
     void Trancar();
     /// O brilho de cada cartao como ele esta agora.

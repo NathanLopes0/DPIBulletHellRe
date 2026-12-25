@@ -230,7 +230,12 @@ namespace Semestre {
 
         // ---- As horas complementares (Aluno/HorasDoSemestre.h) ----
 
-        /// O que as melhorias do aluno 'quem' valem neste semestre: as que ele tinha ao comecar.
+        /// A primeira prova ainda esta por fazer: o semestre nao comecou de verdade.
+        [[nodiscard]] bool AntesDaPrimeiraProva() const { return !Acabou() && mNotas.empty() && !GastouASubstitutiva(); }
+        /// O que as melhorias de cada aluno passam a valer. So antes da primeira prova: dela em diante, nada muda, e o
+        /// que se compra fica para o proximo semestre. As trocas da Monitoria ja gastas continuam gastas.
+        void PorMelhorias(const std::vector<HorasDoSemestre::Efeitos>& melhorias);
+        /// O que as melhorias do aluno 'quem' valem neste semestre: as que ele tinha ao ir para a primeira prova.
         [[nodiscard]] const HorasDoSemestre::Efeitos& Melhorias(const std::size_t quem = 0) const { return mMelhorias[quem]; }
         /// Reprovar na prova da vez ainda nao encerra o semestre: a Prova Substitutiva a alcanca, e nao foi
         /// gasta. E uma por semestre; em dupla basta a de um, e as dos dois sao a mesma.

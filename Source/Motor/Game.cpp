@@ -1381,14 +1381,12 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
             SDL_Log("SEMESTRE: --aprendizados: nao ha aprendizado '%s'.", chave.c_str());
         }
     }
-    std::vector<HorasDoSemestre::Efeitos> melhorias;
     for (const Sessao::Dados& sessao : mSessoes) {
         const HorasDoSemestre::Niveis& niveis = sessao.progresso.CarteiraDoSemestre().niveis;
-        melhorias.push_back(HorasDoSemestre::EfeitosDe(Semestre::Carregadas().horas, niveis));
         if (niveis.Soma() > 0) SDL_Log("SEMESTRE: com as melhorias %s", HorasDoSemestre::Chaves(niveis).c_str());
     }
     const Semestre::Regras& regras = Semestre::Carregadas();
-    PorEmJogo(Semestre::Andamento(std::move(provas), std::move(cadernos), std::move(melhorias)), semente,
+    PorEmJogo(Semestre::Andamento(std::move(provas), std::move(cadernos), MelhoriasEmJogo()), semente,
               ModoDoRecorde() == Progresso::Modo::Dupla ? regras.sequenciaDaDupla : regras.sequencia);
     // --etapa: as provas de antes ficam aprovadas, raspando, e o que se escolheu nelas ja esta no caderno.
     for (int k = 1; k < etapa; ++k) {
@@ -1596,7 +1594,10 @@ Scene::SceneType Game::CenaDoSemestre() {
     return escolhe ? Scene::SceneType::Aprendizado : Scene::SceneType::Semestre;
 }
 
-void Game::SeguirNoSemestre() { RequestSceneChange(CenaDoSemestre()); }
+void Game::SeguirNoSemestre() {
+    if (mSemestre) mSemestre->PorMelhorias(MelhoriasEmJogo());
+    RequestSceneChange(CenaDoSemestre());
+}
 
 void Game::TrancarSemestre() {
     if (!mSemestre) return;
@@ -1647,6 +1648,14 @@ void Game::RegistrarFimDoSemestre() {
             SDL_Log("SEMESTRE: nao consegui gravar o semestre na ficha de %s.", mSessoes[quem].matricula.c_str());
         }
     }
+}
+
+std::vector<HorasDoSemestre::Efeitos> Game::MelhoriasEmJogo() const {
+    std::vector<HorasDoSemestre::Efeitos> melhorias;
+    for (const Sessao::Dados& sessao : mSessoes) {
+        melhorias.push_back(HorasDoSemestre::EfeitosDe(Semestre::Carregadas().horas, sessao.progresso.CarteiraDoSemestre().niveis));
+    }
+    return melhorias;
 }
 
 const HorasDoSemestre::Carteira& Game::HorasDe(const std::size_t quem) const {
@@ -1750,6 +1759,11 @@ void Game::SairDoSemestre() {
 void Game::VoltarAoModoSemestre() {
     mVoltandoAoModoSemestre = true;
     RequestSceneChange(Scene::SceneType::EscolhaDaDificuldade);
+}
+
+void Game::SairDaLojaDasHoras() {
+    if (mSemestre) SeguirNoSemestre();
+    else VoltarAoModoSemestre();
 }
 
 bool Game::TirarVoltaAoModoSemestre() {

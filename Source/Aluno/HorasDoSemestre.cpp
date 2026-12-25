@@ -65,17 +65,6 @@ int DaProva(const Tabela& tabela, const int prova, const float nota) {
     return std::max(tabela.porProva[static_cast<std::size_t>(prova)] + daNota, tabela.reprovada + 1);
 }
 
-std::optional<Proxima> ProximaFaixa(const Tabela& tabela, const int prova, const float nota) {
-    const int rendeu = DaProva(tabela, prova, nota);
-    if (rendeu <= 0) return std::nullopt;
-    if (nota < Nota::kNotaAprovacao) return Proxima{Nota::kNotaAprovacao, DaProva(tabela, prova, Nota::kNotaAprovacao)};
-    for (const Faixa& f : tabela.porNota) {
-        if (f.de <= nota) continue;
-        if (const int horas = DaProva(tabela, prova, f.de); horas > rendeu) return Proxima{f.de, horas};
-    }
-    return std::nullopt;
-}
-
 int DoSemestre(const Tabela& tabela, const std::vector<float>& notas) {
     int horas = 0;
     for (std::size_t k = 0; k < notas.size(); ++k) horas += DaProva(tabela, static_cast<int>(k), notas[k]);
@@ -113,6 +102,24 @@ Efeitos EfeitosDe(const Tabela& tabela, const Niveis& niveis) {
     e.poderes = nivel(Melhoria::Veterano).valor;
     e.cartas = nivel(Melhoria::Veterano).cartas;
     return e;
+}
+
+Niveis NiveisDe(const Tabela& tabela, const Efeitos& efeitos) {
+    Niveis niveis;
+    const auto por = [&](const Melhoria m, const int valor, const int cartas = 0) {
+        for (int nivel = kNiveis; nivel > 0; --nivel) {
+            const Nivel n = tabela.De(m, nivel);
+            if (n.valor <= 0 || n.valor > valor || n.cartas > cartas) continue;
+            niveis.Por(m, nivel);
+            return;
+        }
+    };
+    por(Melhoria::Monitoria, efeitos.trocas);
+    por(Melhoria::Substitutiva, efeitos.substitutivaAte);
+    por(Melhoria::Bolsa, efeitos.bolsa);
+    por(Melhoria::Atestado, efeitos.perdoados);
+    por(Melhoria::Veterano, efeitos.poderes, efeitos.cartas);
+    return niveis;
 }
 
 std::string OQueFaz(const Tabela& tabela, const Melhoria m, const int nivel) {

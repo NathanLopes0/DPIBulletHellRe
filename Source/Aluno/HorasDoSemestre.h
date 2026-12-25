@@ -93,13 +93,6 @@ namespace HorasDoSemestre {
     /// nota (Tabela::porNota), e sempre mais que a reprovada. A zerada, nada: e a unica que acaba antes do
     /// tempo, e com horas nela perder de proposito renderia mais que jogar.
     int DaProva(const Tabela& tabela, int prova, float nota);
-    /// A menor nota que faria a prova render mais do que rendeu com esta, e quantas horas ela daria.
-    struct Proxima {
-        float nota = 0.0f;
-        int horas = 0;
-    };
-    /// Vazio na zerada e em quem ja ganhou o maximo.
-    std::optional<Proxima> ProximaFaixa(const Tabela& tabela, int prova, float nota);
     /// Quanto rende um semestre com estas notas.
     int DoSemestre(const Tabela& tabela, const std::vector<float>& notas);
 
@@ -129,6 +122,9 @@ namespace HorasDoSemestre {
         [[nodiscard]] bool NaLuta() const { return bolsa > 0 || perdoados > 0; }
     };
     Efeitos EfeitosDe(const Tabela& tabela, const Niveis& niveis);
+    /// O contrario: os niveis que dao estes efeitos. O semestre guarda so os efeitos, e o aluno pode ter comprado mais
+    /// depois de ele comecar.
+    Niveis NiveisDe(const Tabela& tabela, const Efeitos& efeitos);
 
     /// O que 'm' faz no nivel 'nivel' (1 a kNiveis), para o cartao dela na tela das melhorias.
     std::string OQueFaz(const Tabela& tabela, Melhoria m, int nivel);

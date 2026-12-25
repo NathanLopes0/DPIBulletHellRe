@@ -173,7 +173,7 @@ o andamento (D5, D7).
   dupla, com as duas, em qualquer ordem). Dali se sai pelo Botão 2, fechando o jogo ou
   pela ociosidade, e a faixa do modo passa a dizer **Continuar o semestre: prova 4 de 8**.
   Voltam as provas, as notas, os poderes, as trocas, a Prova Substitutiva já gasta, as
-  estrelas, as melhorias de quando ele começou e a semente: sair e voltar não sorteia nada
+  estrelas, as melhorias com que ele foi para a primeira prova e a semente: sair e voltar não sorteia nada
   de novo. **Começar a prova apaga o arquivo**, e trancar também: sair no meio de uma prova,
   ou antes de chegar à tela seguinte, perde o semestre, para não dar outra chance.
   Quem quer outro semestre tranca o que está no meio. Visitante não guarda. O formato é
@@ -937,7 +937,7 @@ Vampire Survivors): reprovar na segunda prova também é ter avançado. As regra
 | zerada | nada | nada |
 
 O semestre inteiro rende 16 h raspando, 23 h com notas de 70 a 89 (o que todo semestre rendia
-antes) e 31 h com 90 em tudo. O resultado da prova diz quanto a próxima faixa daria.
+antes) e 31 h com 90 em tudo. O resultado da prova diz só quanto ela rendeu.
 
 **O que se compra.** Cinco melhorias de três níveis; o número é o que o nível dá no total.
 Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
@@ -969,8 +969,10 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   meio, ou fecha o jogo, fica com as que já ganhou. A prova que a Substitutiva refaz só rende
   na segunda vez.
 - **De cada aluno.** Ficam na ficha dele (`"horasDoSemestre"`: o saldo e os níveis), sozinho
-  ou em dupla, e valem no gabinete também. O visitante as tem enquanto joga. Comprar vale do
-  próximo semestre em diante: a tela não abre no meio de um.
+  ou em dupla, e valem no gabinete também. O visitante as tem enquanto joga. O que se compra
+  antes da primeira prova já vale neste semestre (o Veterano até abre a escolha das cartas);
+  depois que ela começou, só no próximo (`Andamento::PorMelhorias`). Vale também para o semestre
+  guardado. Os cosméticos valem na hora.
 - **Em dupla**, os dois ganham as mesmas horas, e cada um tem as suas melhorias: a Bolsa vale
   para as Dúvidas dele, o Atestado, para os acertos que ele leva, a Monitoria e o Veterano,
   para as cartas dele. A Substitutiva basta um ter, e é uma por semestre, e não uma para cada.
@@ -990,6 +992,8 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   abre a `TelaDasMelhorias` (em dupla, uma `ListaDeMelhorias` para cada um, com o próprio
   controle): cada linha diz o que o próximo nível faz e quanto custa, e a compra paga em
   moedas que voam até ela. O fim do semestre diz quanto ele rendeu e leva para lá no Botão 1.
+  A tela do semestre também a abre, antes da primeira prova e entre as provas, na opção **Horas
+  complementares** (#98); de lá, sair volta para o semestre.
 - **Na simulação**: `--melhorias "monitoria:2,atestado:1"` (ou `todas`) e `--horas N`
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
 - **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na vitrine

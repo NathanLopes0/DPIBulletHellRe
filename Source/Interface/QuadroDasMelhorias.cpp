@@ -60,7 +60,7 @@ std::string Recado(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre:
     if (falta > 0) {
         recado = (falta == 1 ? "Falta " : "Faltam ") + EmHoras(falta) + " para o nível " + std::to_string(nivel + 1) + ".";
     }
-    if (nivel == 0) return recado.empty() ? "Vale do próximo semestre em diante." : recado;
+    if (nivel == 0) return recado;
     if (!recado.empty()) recado += " ";
     return recado + "Hoje: " + NoMeio(HorasDoSemestre::OQueFaz(tabela, m, nivel));
 }
@@ -78,12 +78,9 @@ std::string Saldo(const int horas) { return EmHoras(horas) + " para gastar"; }
 
 std::string Botao(const std::vector<int>& saldos) { return "HORAS COMPLEMENTARES: " + DeCadaUm(saldos); }
 
-std::string DaProva(const int horas, const std::optional<HorasDoSemestre::Proxima>& proxima) {
+std::string DaProva(const int horas) {
     if (horas <= 0) return "";
-    const std::string ganhou = "+" + Complementares(horas);
-    if (!proxima) return ganhou + ".";
-    return ganhou + " (com nota " + std::to_string(static_cast<int>(proxima->nota)) + ", seriam " +
-           EmHoras(proxima->horas) + ").";
+    return "+" + Complementares(horas) + ".";
 }
 
 std::string Substitutiva(const bool dupla) {

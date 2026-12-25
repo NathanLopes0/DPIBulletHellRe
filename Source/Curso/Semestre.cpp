@@ -502,6 +502,14 @@ bool Andamento::Registrar(const float nota) {
     return true;
 }
 
+void Andamento::PorMelhorias(const std::vector<HorasDoSemestre::Efeitos>& melhorias) {
+    if (!AntesDaPrimeiraProva()) return;
+    for (std::size_t quem = 0; quem < Alunos() && quem < melhorias.size(); ++quem) {
+        mTrocasDaMonitoria[quem] = std::max(0, mTrocasDaMonitoria[quem] + melhorias[quem].trocas - mMelhorias[quem].trocas);
+        mMelhorias[quem] = melhorias[quem];
+    }
+}
+
 bool Andamento::TemSubstitutiva() const {
     if (Acabou() || GastouASubstitutiva()) return false;
     return std::any_of(mMelhorias.begin(), mMelhorias.end(), [this](const HorasDoSemestre::Efeitos& e) {
