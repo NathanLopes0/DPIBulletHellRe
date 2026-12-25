@@ -59,6 +59,7 @@
 #include "../../Regras/Destrutivel.h"
 #include "../../Actors/Orientador/Orientador.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/SemestreArquivo.h"
 #include "../../Personagem/PersonagensArquivo.h"
 
 #include "../../Motor/CaminhosArquivo.h"
