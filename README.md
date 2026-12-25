@@ -861,7 +861,7 @@ confiando.
 
 O jogo também **roda sozinho**, sem tela (o modo de simulação: `--batalha`,
 `--piloto`, `--semente`, `--fotos`...), para medir a dificuldade e fotografar. É
-assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 84 batalhas,
+assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 89 batalhas,
 cada professor no Normal e no Difícil, sozinho e em dupla, e o TCC com cada
 orientador, comparadas byte a byte com as gravadas. Uma refatoração tem de dar todas
 idênticas. As fotos deste README saem do mesmo modo:
@@ -871,7 +871,7 @@ idênticas. As fotos deste README saem do mesmo modo:
 AddressSanitizer e UBSan, e as batalhas. As batalhas rodam só as que a mudança pode
 ter mexido (`Ferramentas/batalhas-afetadas.py`): nenhuma para documentação, uma para
 a criação de personagem ou as telas, as do professor para uma mudança num professor,
-e as 84 para o motor e as regras. Os detalhes estão em
+e as 89 para o motor e as regras. Os detalhes estão em
 `Documentacao/build-e-testes.md`.
 
 ### Organização do código

@@ -537,7 +537,7 @@ testados):
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
-  agravante novo muda esta de propósito, e as 84 não podem mudar (P1).
+  agravante novo muda esta de propósito, e as 89 não podem mudar (P1).
 - **A conta de P4** sai no fim de cada rodada do script (com `--tabela`, da
   gravada): em cada etapa, a nota sem e com os aprendizados, os acertos
   sofridos e o caderno. A primeira está na seção 7.

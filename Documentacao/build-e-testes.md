@@ -198,10 +198,10 @@ Actions também dá para rodar de novo à mão (**Run workflow**).
 
 #### Só o que a mudança mexe, nas duas linhas de base
 
-As 84 batalhas levam uns 36 minutos no GitHub (medido em 13/12/2026; o trabalho
-inteiro das Batalhas, com a compilação e o piloto parado, 42). Por isso elas não
-rodam todas a cada push. O `Ferramentas/batalhas-afetadas.py` lê os arquivos
-que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
+As 89 batalhas levam uns 38 minutos no GitHub (36 medidos em 13/12/2026, quando
+eram 84; o trabalho inteiro das Batalhas, com a compilação e o piloto parado,
+42). Por isso elas não rodam todas a cada push. O
+`Ferramentas/batalhas-afetadas.py` lê os arquivos que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
 
 | O que mudou | Tradicional | Semestre |
 |---|---|---|
@@ -212,7 +212,7 @@ que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
 | um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |
 | uma gravada, ou o script de uma linha de base | ela, ou a linha de base toda | idem |
 | o `CMakeLists.txt` só na lista de fontes | o que os arquivos que entraram ou saíram escolhem | idem |
-| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 84 e o piloto parado | as 43 e o semestre inteiro |
+| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 89 e o piloto parado | as 43 e o semestre inteiro |
 
 As regras, com o porquê de cada arquivo do semestre, estão no cabeçalho do
 script; na dúvida, ele escolhe tudo, porque errar para mais só custa tempo. O
@@ -226,7 +226,7 @@ python3 Ferramentas/batalhas-afetadas.py origin/feat/modo-semestre
 python3 -B -m unittest discover -s Ferramentas/testes -v
 ```
 
-**O portão das `PORTAS`.** Um arquivo do semestre só pula as 84 se nada de fora
+**O portão das `PORTAS`.** Um arquivo do semestre só pula as 89 se nada de fora
 do semestre o usar sem guarda. A cada execução, o script procura em `Source/`
 quem, fora da lista do semestre, cita um nome dele no código (`Semestre`,
 `Aprendizad…`, `PoderesDoAluno`; comentário não conta) ou inclui um arquivo
@@ -243,7 +243,7 @@ com o porquê; um teste da Suíte também acusa a diferença.
   workflow), o commit de antes do push, se ele existe e é ancestral do `HEAD`:
   só o que aquele push trouxe, inclusive o que o merge de um passo trouxe. Um
   passo já testado num push anterior não roda de novo, e o merge de um passo só
-  de semestre roda as lutas do semestre e a fumaça, sem as 84; um merge que
+  de semestre roda as lutas do semestre e a fumaça, sem as 89; um merge que
   traz código compartilhado, ou um arquivo desconhecido, continua rodando tudo.
   Se o commit de antes não serve (branch nova, push forçado, história
   reescrita), o ponto em que ela saiu da master: a branch inteira, como antes;
@@ -251,7 +251,7 @@ com o porquê; um teste da Suíte também acusa a diferença.
   `feat/modo-semestre`, o mais recente: uma branch de passo testa só o passo;
 - num pull request, o ponto em que ele sai da branch de destino: o PR inteiro.
   O PR da `feat/modo-semestre` para a master é a validação do conjunto: ele
-  classifica tudo o que o semestre mudou desde a master (as 84 inclusive, se
+  classifica tudo o que o semestre mudou desde a master (as 89 inclusive, se
   algo compartilhado mudou).
 
 Quem escolhe esse ponto é o `Ferramentas/base-da-mudanca.py` (as regras estão
@@ -431,17 +431,17 @@ dois jogadores há mais colisões, e cada uma consome números do mesmo sorteado
 
 ### A linha de base
 
-`Ferramentas/linha-de-base.sh` roda **84 batalhas** — as dezessete matérias (as
-optativas INF 425, INF 429 e INF 491 e a secreta INF 216 inclusive), solo e
-dupla, Normal e Difícil, e o TCC com cada um dos dezesseis orientadores — e compara
+`Ferramentas/linha-de-base.sh` roda **89 batalhas** — as dezoito matérias (as
+optativas INF 281, INF 425, INF 429 e INF 491 e a secreta INF 216 inclusive), solo e
+dupla, Normal e Difícil, e o TCC com cada um dos dezessete orientadores — e compara
 a nota, quadro a quadro, com a gravada em `Ferramentas/linha-de-base/`:
 
 ```bash
-bash Ferramentas/linha-de-base.sh               # identicas=84 diferentes=0
+bash Ferramentas/linha-de-base.sh               # identicas=89 diferentes=0
 bash Ferramentas/linha-de-base.sh --atualizar   # grava a de agora
 ```
 
-**Uma refatoração tem de dar 84 idênticas, byte a byte.** Uma mudança de
+**Uma refatoração tem de dar 89 idênticas, byte a byte.** Uma mudança de
 balanceamento muda algumas de propósito: confira quais mudaram, e quanto — o
 script mostra a linha `FIM` de antes e de agora —, e só então grave a nova com
 `--atualizar`, no mesmo commit. Cada batalha ocupa uns 2,5 GB; `PARALELO=3` é o
@@ -490,7 +490,7 @@ dupla).
 
 A pasta é outra porque o `linha-de-base.sh` compara tudo o que está na dele, e
 as duas mudam por razões diferentes: um aprendizado, um agravante ou uma regra
-do semestre mudam esta de propósito, e as 84 não podem mudar com nada do
+do semestre mudam esta de propósito, e as 89 não podem mudar com nada do
 semestre. Uma mudança numa matéria do semestre muda as duas: grave as duas, no
 mesmo commit. O workflow do GitHub roda esta quando a mudança mexe no semestre, e
 uma luta diferente da gravada reprova ([No GitHub, a cada push](#no-github-a-cada-push)).

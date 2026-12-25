@@ -14,7 +14,7 @@
 #
 # A pasta e outra, e nao a Ferramentas/linha-de-base/, porque a linha-de-base.sh compara tudo o que
 # esta la. Uma mudanca que so mexe no semestre (o plano, os aprendizados, os agravantes) muda esta de
-# proposito, e as 84 batalhas nao: grave esta com --atualizar, no mesmo commit da mudanca. Uma mudanca
+# proposito, e as 89 batalhas nao: grave esta com --atualizar, no mesmo commit da mudanca. Uma mudanca
 # numa materia muda as duas.
 #
 # JOGO, PARALELO, SAIDA e SO como na linha-de-base.sh. As partidas sao s<semente>_e<etapa>_<sem|com>
