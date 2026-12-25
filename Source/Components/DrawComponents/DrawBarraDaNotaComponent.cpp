@@ -201,4 +201,27 @@ void DrawBarraDaNotaComponent::Desenhar(SDL_Renderer* renderer, const int x, con
     };
     marca(BarraDaNota::kMarcaDoExame, kAmbar);
     marca(BarraDaNota::kMarcaDaAprovacao, kVerdeDaAprovacao);
+
+    // 7.
+    if (mCheia) DesenharOsRaios(renderer, x, y);
+}
+
+void DrawBarraDaNotaComponent::DesenharOsRaios(SDL_Renderer* renderer, const int x, const int y) const {
+    for (int r = 0; r < BarraDaNota::kRaios; ++r) {
+        const auto pontos = BarraDaNota::Raio(r, mTempo, mLargura, mAltura);
+        // O halo ambar por baixo, para o miolo branco aparecer em cima do dourado.
+        for (const bool halo : {true, false}) {
+            Cor(renderer, halo ? SDL_Color{190, 95, 0, 170} : SDL_Color{255, 255, 245, 255});
+            const int grossura = halo ? 2 : 1;
+            for (std::size_t i = 1; i < pontos.size(); ++i) {
+                const auto& a = pontos[i - 1];
+                const auto& b = pontos[i];
+                if (a.x < 0.0f || b.x > static_cast<float>(mLargura)) continue;
+                for (int d = -grossura; d <= grossura - (halo ? 0 : 1); ++d) {
+                    SDL_RenderDrawLine(renderer, x + static_cast<int>(a.x) + d, y + static_cast<int>(a.y),
+                                       x + static_cast<int>(b.x) + d, y + static_cast<int>(b.y));
+                }
+            }
+        }
+    }
 }

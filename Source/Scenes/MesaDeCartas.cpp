@@ -19,7 +19,6 @@
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
 #include "../Components/DrawComponents/DrawFaiscasComponent.h"
 #include "../Components/DrawComponents/DrawIconeDoPoderComponent.h"
-#include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawSimboloDaClasseComponent.h"
 #include "../Components/DrawComponents/DrawSimboloDaTrocaComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
@@ -42,9 +41,6 @@ namespace {
     const SDL_Color kFundoEmFoco{22, 28, 54, 250};
     const SDL_Color kMolduraDaPrevia{70, 86, 130, 230};
     const SDL_Color kFundoDaPrevia{6, 8, 18, 235};
-    /// Os tracos da previa em pixels, como os poderes na luta (AprendizadosEmCampo), na escala dela.
-    constexpr int kPixelDaPrevia = 2;
-    constexpr float kForcaDoBrilho = 0.25f;
     const SDL_Color kNada{0, 0, 0, 0};
     const SDL_Color kDourado{255, 214, 0, 255};
     const SDL_Color kBranco{255, 255, 255, 255};
@@ -129,12 +125,10 @@ namespace {
     constexpr float kNumerosEm = 472.0f;
     constexpr int kLetraDoNumero = 16;
     /// O campo em miniatura: o professor em cima e o aluno embaixo, como na batalha.
-    constexpr float kPreviaLargura = 244.0f;
-    constexpr float kPreviaAltura = 176.0f;
+    constexpr float kPreviaLargura = PreviaDoPoder::kLargura;
+    constexpr float kPreviaAltura = PreviaDoPoder::kAltura;
     /// A previa de cada carta anda um pouco depois da anterior, para as tres nao baterem juntas.
     constexpr float kAtrasoEntrePrevias = 0.5f;
-    /// A letra dos rotulos da previa.
-    constexpr int kLetraDoRotulo = 14;
     /// O simbolo da classe, a esquerda da etiqueta dela (px, a partir do meio da carta).
     constexpr float kSimboloEm = -111.0f;
     constexpr float kRaioDoSimbolo = 13.0f;
@@ -145,25 +139,6 @@ namespace {
     /// O nome embaixo da carta encolhida: a distancia dela, e a largura (px).
     constexpr float kNomeAbaixo = 21.0f;
     constexpr int kLarguraDoNome = 116;
-
-    /// As marcas da previa, nas cores da batalha: o aluno branco, o professor lilas, o tiro dele
-    /// vermelho, a Duvida branca, a estrela e a onda dela amarelas, e o efeito na cor do aluno 'quem' - a
-    /// dos efeitos na batalha.
-    SDL_Color CorDaMarca(const Aprendizados::Marca marca, const std::size_t quem) {
-        switch (marca) {
-            case Aprendizados::Marca::Aluno:           return kBranco;
-            case Aprendizados::Marca::Professor:       return SDL_Color{178, 150, 250, 255};
-            case Aprendizados::Marca::TiroDoProfessor: return SDL_Color{240, 96, 96, 255};
-            case Aprendizados::Marca::Duvida:          return SDL_Color{235, 240, 255, 255};
-            case Aprendizados::Marca::Apagado:         return SDL_Color{120, 128, 150, 255};
-            case Aprendizados::Marca::Estrela:         return SimboloDaClasse::Cor(Aprendizados::Tipo::PontoExtra);
-            case Aprendizados::Marca::Efeito: {
-                const Hud::Rgb c = Hud::CorDoAluno(quem);
-                return SDL_Color{c.r, c.g, c.b, 255};
-            }
-        }
-        return kBranco;
-    }
 }
 
 MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t quem, const Lugar& lugar,
@@ -362,15 +337,9 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
     Actor* campo = peca(meio);
     campo->AddComponent<DrawCaixaComponent>(static_cast<int>(kPreviaLargura) + 8, static_cast<int>(kPreviaAltura) + 8,
                                             kMolduraDaPrevia, kFundoDaPrevia, 1, OrdemDaCarta(indice, kDaCartaAPrevia));
-    carta.previa = campo->AddComponent<DrawLinhasComponent>(OrdemDaCarta(indice, kDaCartaAPrevia + 1));
-    carta.previa->DefinirPixels(kPixelDaPrevia, kForcaDoBrilho);
-    carta.canto = meio - Vector2(kPreviaLargura / 2.0f, kPreviaAltura / 2.0f);
     // Os rotulos andam com a previa, e nao com as pecas (DesenharPrevias).
-    for (DrawTextComponent*& r : carta.rotulos) {
-        r = CriarTexto(mCena, mLetras.rotulo, " ", meio, kLetraDoRotulo, 150, kLetraDoRotulo + 8,
-                       OrdemDaCarta(indice, kDaCartaAPrevia + 3));
-        r->SetIsVisible(false);
-    }
+    carta.previa.Criar(mCena, campo, mLetras.rotulo, OrdemDaCarta(indice, kDaCartaAPrevia + 1));
+    carta.canto = meio - Vector2(kPreviaLargura / 2.0f, kPreviaAltura / 2.0f);
 
     // A carta que fecha uma conexao, com o que o aluno ja tem ou com o que o parceiro tem, diz qual, no pe dela. A do
     // parceiro, na cor dele.
@@ -511,76 +480,10 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
 }
 
 void MesaDeCartas::DesenharPrevias() {
-
     for (std::size_t i = 0; i < mCartas.size(); ++i) {
         CartaNaTela& carta = mCartas[i];
-        carta.previa->Limpar();
-
         const float tempo = std::max(0.0f, mTempo - (carta.chegou > 0.0f ? carta.chegou : kAtrasoEntrePrevias * static_cast<float>(i)));
-        const Aprendizados::Quadro quadro = Aprendizados::Previa(carta.id, tempo);
-        const auto noCampo = [&carta](const float x, const float y) {
-            return carta.canto + Vector2(x * kPreviaLargura + carta.desvio.x, y * kPreviaAltura + carta.desvio.y);
-        };
-        const auto corDa = [this](const Aprendizados::Marca marca) { return CorDaMarca(marca, mQuem); };
-        DrawLinhasComponent& l = *carta.previa;
-
-        for (const Aprendizados::Traco& t : quadro.tracos) {
-            l.Acrescentar(noCampo(t.x0, t.y0), noCampo(t.x1, t.y1), corDa(t.cor));
-        }
-        for (const Aprendizados::Ponto& p : quadro.pontos) {
-            const Vector2 c = noCampo(p.x, p.y);
-            const SDL_Color cor = corDa(p.marca);
-            const auto poligono = [&](const std::vector<Vector2>& cantos) {
-                for (std::size_t k = 0; k < cantos.size(); ++k) l.Acrescentar(c + cantos[k], c + cantos[(k + 1) % cantos.size()], cor);
-            };
-            switch (p.marca) {
-                case Aprendizados::Marca::Aluno:       // um triangulo, de ponta para cima
-                case Aprendizados::Marca::Apagado:     // o mesmo, apagado: a copia, o contorno
-                    poligono({Vector2(0.0f, -7.0f), Vector2(6.0f, 5.0f), Vector2(-6.0f, 5.0f)});
-                    break;
-                case Aprendizados::Marca::Professor:   // o cartao do professor
-                    poligono({Vector2(-9.0f, -7.0f), Vector2(9.0f, -7.0f), Vector2(9.0f, 7.0f), Vector2(-9.0f, 7.0f)});
-                    poligono({Vector2(-5.0f, -3.0f), Vector2(5.0f, -3.0f), Vector2(5.0f, 3.0f), Vector2(-5.0f, 3.0f)});
-                    break;
-                case Aprendizados::Marca::Duvida:      // o balao, com a ponta embaixo
-                    poligono({Vector2(-4.0f, -3.5f), Vector2(4.0f, -3.5f), Vector2(4.0f, 2.5f), Vector2(-1.0f, 2.5f),
-                              Vector2(-3.0f, 5.0f), Vector2(-3.0f, 2.5f), Vector2(-4.0f, 2.5f)});
-                    break;
-                case Aprendizados::Marca::Estrela: {   // a do item: quatro pontas, cheia
-                    std::vector<Vector2> pontas;
-                    for (int k = 0; k < 8; ++k) {
-                        const float a = 0.25f * Math::Pi * static_cast<float>(k);
-                        pontas.push_back(Vector2(Math::Cos(a), Math::Sin(a)) * (k % 2 == 0 ? 8.0f : 3.0f));
-                    }
-                    for (std::size_t k = 0; k < pontas.size(); ++k) {
-                        l.Triangulo(c, c + pontas[k], c + pontas[(k + 1) % pontas.size()], cor);
-                    }
-                    poligono(pontas);
-                    break;
-                }
-                case Aprendizados::Marca::TiroDoProfessor:
-                case Aprendizados::Marca::Efeito:
-                    poligono({Vector2(0.0f, -3.0f), Vector2(3.0f, 0.0f), Vector2(0.0f, 3.0f), Vector2(-3.0f, 0.0f)});
-                    poligono({Vector2(0.0f, -1.0f), Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(-1.0f, 0.0f)});
-                    break;
-            }
-        }
-
-        // Os rotulos so sao reescritos quando mudam.
-        for (std::size_t k = 0; k < carta.rotulos.size(); ++k) {
-            DrawTextComponent* r = carta.rotulos[k];
-            if (k >= quadro.rotulos.size()) {
-                r->SetIsVisible(false);
-                continue;
-            }
-            const Aprendizados::Rotulo& rotulo = quadro.rotulos[k];
-            if (rotulo.texto != carta.rotulosEscritos[k]) {
-                carta.rotulosEscritos[k] = rotulo.texto;
-                r->SetText(rotulo.texto);
-            }
-            r->GetOwner()->SetPosition(noCampo(rotulo.x, rotulo.y));
-            r->SetIsVisible(true);
-        }
+        carta.previa.Desenhar(carta.id, tempo, carta.canto + carta.desvio, Vector2(kPreviaLargura, kPreviaAltura), mQuem);
     }
 }
 
@@ -866,7 +769,7 @@ void MesaDeCartas::Desmontar(const std::size_t indice) {
     // A cena leva os atores dela no fim do quadro, antes de desenhar.
     const CartaNaTela& velha = mCartas[indice];
     for (const auto& [ator, onde] : velha.pecas) ator->SetState(ActorState::Destroy);
-    for (const DrawTextComponent* rotulo : velha.rotulos) rotulo->GetOwner()->SetState(ActorState::Destroy);
+    for (Actor* rotulo : velha.previa.Rotulos()) rotulo->SetState(ActorState::Destroy);
     velha.verso->GetOwner()->SetState(ActorState::Destroy);
     if (velha.faiscas) velha.faiscas->GetOwner()->SetState(ActorState::Destroy);
     if (velha.nome) velha.nome->GetOwner()->SetState(ActorState::Destroy);

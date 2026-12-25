@@ -34,6 +34,7 @@ public:
         EscolhaDoOrientador,
         Battle,
         Semestre,   ///< o Modo Semestre entre as provas, e o fim dele (TelaDoSemestre)
+        Poderes,    ///< o que o aluno tem no semestre, em detalhe (TelaDosPoderes)
         Aprendizado,///< a escolha do aprendizado depois de cada prova aprovada (EscolhaDoAprendizado)
         Melhorias,  ///< onde se gastam as horas complementares do semestre (TelaDasMelhorias)
         Cosmeticos  ///< e a loja dos cosmeticos, ao lado (TelaDosCosmeticos)

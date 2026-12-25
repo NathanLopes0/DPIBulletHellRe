@@ -16,11 +16,11 @@
 #include <SDL_rect.h>
 #include <SDL_stdinc.h>
 
+#include "PreviaDoPoder.h"
 #include "../Components/DrawComponents/DrawFolhaComponent.h"
 #include "../Curso/Aprendizados/Caderno.h"
 #include "../Curso/Aprendizados/Catalogo.h"
 #include "../Curso/Aprendizados/Conexoes.h"
-#include "../Curso/Aprendizados/Previas/Previa.h"
 #include "../Entrada/Borda.h"
 #include "../Interface/Destaque.h"
 #include "../Motor/Math.h"
@@ -29,7 +29,6 @@ class Actor;
 class DrawCaixaComponent;
 class DrawCartaoComponent;
 class DrawFaiscasComponent;
-class DrawLinhasComponent;
 class DrawSimboloDaTrocaComponent;
 class DrawTextComponent;
 class DrawVersoDaCartaComponent;
@@ -133,11 +132,9 @@ private:
         Vector2 desvio;
         /// Os atores da carta, e o lugar de cada um com ela parada.
         std::vector<std::pair<Actor*, Vector2>> pecas;
-        /// O campo em miniatura: o canto de cima, a esquerda, e as linhas da previa.
+        /// O campo em miniatura: o canto de cima, a esquerda, e a previa.
         Vector2 canto;
-        DrawLinhasComponent* previa = nullptr;
-        std::array<DrawTextComponent*, Aprendizados::kRotulos> rotulos{};
-        std::array<std::string, Aprendizados::kRotulos> rotulosEscritos{};
+        PreviaDoPoder previa;
     };
 
     /// O botao da troca embaixo de uma carta. E do lugar dela na mesa: fica quando a carta sai.

@@ -6,6 +6,17 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+
+namespace {
+    /// Um numero de 0 a 1 que so depende de 'a', 'b' e 'c'.
+    float Ruido(const std::uint32_t a, const std::uint32_t b, const std::uint32_t c) {
+        std::uint32_t h = a * 374761393u + b * 668265263u + c * 2246822519u;
+        h = (h ^ (h >> 13)) * 1274126177u;
+        h ^= h >> 16;
+        return static_cast<float>(h & 0xFFFFu) / 65535.0f;
+    }
+}
 
 namespace BarraDaNota {
 
@@ -42,6 +53,45 @@ namespace BarraDaNota {
 
         e.brilho = std::max(0.0f, e.brilho - kApagaBrilho * dt);
         e.tremor = std::max(0.0f, e.tremor - kApagaTremor * dt);
+    }
+
+    std::array<Ponto, kPontosDoRaio> Raio(const int qual, const float tempo, const int largura, const int altura) {
+        // Cada um na sua rapidez, para nao andarem em fila.
+        const float rapidez = 520.0f + 110.0f * static_cast<float>(qual);
+        const float percurso = static_cast<float>(largura) + kComprimentoDoRaio;
+        const float saida = percurso * static_cast<float>(qual) / static_cast<float>(kRaios);
+        const float comeco = std::fmod(tempo * rapidez + saida, percurso) - kComprimentoDoRaio;
+        const auto forma = static_cast<std::uint32_t>(tempo * kFormasPorSegundo);
+
+        std::array<Ponto, kPontosDoRaio> pontos;
+        const float meio = static_cast<float>(altura) / 2.0f;
+        for (int i = 0; i < kPontosDoRaio; ++i) {
+            // Um ponto para cima, o outro para baixo: e o ziguezague. As pontas ficam perto do meio.
+            const float lado = i % 2 == 0 ? -1.0f : 1.0f;
+            const bool ponta = i == 0 || i == kPontosDoRaio - 1;
+            const float tamanho = ponta ? 0.15f : 0.10f + 0.90f * Ruido(static_cast<std::uint32_t>(qual), forma, static_cast<std::uint32_t>(i));
+            // Os passos desiguais: iguais, seria uma serra, e nao um raio.
+            const float passo = ponta ? 0.0f : 0.8f * (Ruido(static_cast<std::uint32_t>(qual) + 17u, forma, static_cast<std::uint32_t>(i)) - 0.5f);
+            pontos[static_cast<std::size_t>(i)] = {
+                comeco + kComprimentoDoRaio * (static_cast<float>(i) + passo) / static_cast<float>(kPontosDoRaio - 1),
+                meio + lado * tamanho * (meio + kSobraDoRaio)};
+        }
+        return pontos;
+    }
+
+    Quebra QuebraDoCem(const float t) {
+        Quebra q;
+        if (t < 0.0f || t >= kDuracaoDaQuebra) return q;
+        q.opacidade = 1.0f;
+        if (t < kRachaEm) return q;
+        const float s = t - kRachaEm;
+        const float u = s / (kDuracaoDaQuebra - kRachaEm);
+        q.afastamento = 5.0f + 30.0f * u;
+        q.queda = 70.0f * s * s;
+        q.giro = 0.55f * u;
+        q.cinza = std::min(1.0f, u * 2.0f);
+        q.opacidade = 1.0f - u * u;
+        return q;
     }
 
     float X(const float nota, const int largura) {

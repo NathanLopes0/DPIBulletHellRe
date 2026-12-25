@@ -42,7 +42,7 @@ vezes do painel:
 | **Manche** | setas | W A S D | move o aluno e escolhe nas telas |
 | **Botão 1** | Espaço | F | lança Dúvidas (segurado, atira sem parar); confirma; digita |
 | **Botão 2** | B | E | volta e apaga; na batalha, gasta um Ponto Extra |
-| **Botão 3** | N | H | na criação da personagem, passa do objeto para a cor; na dificuldade, troca a personagem; na seleção, abre o boletim; na dupla, dá um sinal ao parceiro; no TCC, solta o poder do orientador; os dois juntos, no fim da dupla aprovada, fazem o toca aqui |
+| **Botão 3** | N | H | na criação da personagem, passa do objeto para a cor; na dificuldade, troca a personagem; na seleção, abre o boletim; entre as provas do Modo Semestre, abre os seus poderes em detalhe; na dupla, dá um sinal ao parceiro; no TCC, solta o poder do orientador; os dois juntos, no fim da dupla aprovada, fazem o toca aqui |
 | **Botão 4 (foco)** | Shift | Q | segurado na batalha, o aluno anda na **metade da velocidade** e a hitbox aparece; na seleção de fases, troca de aluno(s) |
 | **Start** | P | T | pausa a batalha; na seleção de fases, volta ao menu principal (depois de um "Tem certeza?") |
 | **Select** | O | R | nas telas de menu, abre as Opções; na batalha, pausa e abre as Opções |
@@ -199,13 +199,14 @@ anterior fica guardada na ficha, mas não é o ponto de partida). Cada professor
 **três fases de 20 segundos** (as etapas do TCC duram 30), e o fim da terceira
 decide: abaixo de 40 reprova, e com 60 ou mais aprova. Entre 40 e 59, vem a **fase
 final**, o exame, a última chance de passar. Quem termina com **100** também a joga:
-é o **teste final**, que acende na faixa da nota quando ela chega à nota cheia.
+é o **teste final**.
 
 A **barra da nota**, na base da tela, tem duas marcas: a âmbar no 40 (o exame) e a
 verde no 60 (a aprovação). Ela corre atrás da nota em vez de saltar: um acerto
 sofrido deixa um **rastro vermelho** do que foi perdido, e a barra sacode; a nota
-que sobe dá um clarão. Abaixo do 40 a moldura pulsa em vermelho, e no 100 brilha em
-ouro.
+que sobe dá um clarão. Abaixo do 40 a moldura pulsa em vermelho, e no 100 a barra
+inteira fica dourada, com raiozinhos passando por ela. No terceiro acerto sofrido,
+quando o 100 deixa de ser possível, um "100" dourado se quebra em cima da ponta da barra.
 
 - **Subir até 60 é fácil**: 43 acertos. Acima disso cada ponto custa mais que o
   anterior, e a nota cheia sai por **301 acertos**. Uma batalha de 60 segundos tem

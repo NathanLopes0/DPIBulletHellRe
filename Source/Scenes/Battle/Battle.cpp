@@ -615,7 +615,7 @@ void Battle::OnUpdate(float deltaTime) {
     if (mCapturando > 0.0f) mCapturando = std::max(0.0f, mCapturando - deltaTime);
 
     if (mRelogio && mChefe && mHUD) mRelogio->Seguir(*mChefe, mHUD->Restante());
-    mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f);
+    mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f, Nota::PerdeuACheia(mConta.AcertosSofridos()));
 
     AtualizarIntercambio(deltaTime);
     AtualizarPlacar();
@@ -1505,7 +1505,7 @@ void Battle::DestruirANota(std::string frase) {
     mNotaDestruida = true;
     mConta.Definir(0.0f);
     // A faixa para de andar com a luta: o zero tem de estar nela antes.
-    if (mFaixa) mFaixa->Atualizar(0.0f, false);
+    if (mFaixa) mFaixa->Atualizar(0.0f, false, Nota::PerdeuACheia(mConta.AcertosSofridos()));
     EncerrarBatalha(false);
 }
 
