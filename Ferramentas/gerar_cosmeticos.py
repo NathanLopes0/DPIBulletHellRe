@@ -96,6 +96,24 @@ def no_icone(img):
     return por(vazia(24, 24), img, (24 - img.width) // 2, (24 - img.height) // 2)
 
 
+LETRAS = {
+    "2": ["xxx", "..x", "xxx", "x..", "xxx"], "3": ["xxx", "..x", ".xx", "..x", "xxx"], "4": ["x.x", "x.x", "xxx", "..x", "..x"],
+    "R": ["xxx", "x.x", "xx.", "x.x", "x.x"], "U": ["x.x", "x.x", "x.x", "x.x", "xxx"],
+    "t": ["x.", "xx", "x.", "x.", "xx"], ",": [".", ".", ".", "x", "x"],
+}
+
+
+def escrito(texto, cor, vezes=1):
+    """O texto em letras de cinco pixels de altura (vezes 'vezes'), com um pixel entre elas."""
+    letras = [ampliado(arte([l.replace("x", cor) for l in LETRAS[c]]), vezes) for c in texto]
+    img = vazia(sum(l.width for l in letras) + len(letras) - 1, 5 * vezes)
+    x = 0
+    for l in letras:
+        por(img, l, x, 0)
+        x += l.width + 1
+    return img
+
+
 # ---- Cabeca ----
 
 def cone():
@@ -270,22 +288,31 @@ def guarda_chuva():
 
 
 def lata():
-    """A lata de doce de leite, aberta, com o doce escorrendo e a colher espetada."""
-    img = vazia(32, 27)
+    """A do recorde: 3,4 toneladas, com a escada para chegar na tampa e a bandeira de Minas em cima."""
+    img = vazia(32, 35)
     d = ImageDraw.Draw(img)
-    d.line((20, 1, 18, 8), fill=CORES["g"], width=2)
-    d.rectangle((6, 8, 25, 25), fill=CORES["e"])
-    d.rectangle((6, 13, 25, 21), fill=CORES["r"])
-    d.line((25, 8, 25, 25), fill=CORES["E"])
-    d.line((6, 25, 25, 25), fill=CORES["g"])
-    d.line((6, 24, 25, 24), fill=CORES["W"])
+    d.line((17, 1, 17, 9), fill=CORES["g"])
+    por(img, arte(["wwwwwwwww", "wwwwrwwww", "wwwrrrwww", "wwrrrrrww", "wrrrrrrrw", "wwwwwwwww"]), 18, 1)
+    d.rectangle((5, 10, 29, 33), fill=CORES["e"])
+    d.rectangle((5, 19, 29, 30), fill=CORES["r"])
+    d.line((29, 10, 29, 33), fill=CORES["E"])
+    d.line((29, 19, 29, 30), fill=CORES["R"])
+    d.line((5, 32, 29, 32), fill=CORES["W"])
+    d.line((5, 33, 29, 33), fill=CORES["g"])
     # A vaquinha do rotulo.
-    por(img, arte(["k......k", "kwwwwwwk", ".wkwwkw.", ".wwwwww.", ".wppppw.", "..pppp.."]), 12, 14)
-    d.rectangle((5, 6, 26, 8), fill=CORES["d"])
-    d.line((7, 6, 24, 6), fill=CORES["l"])
-    for x, y in ((7, 13), (8, 11), (22, 12), (23, 15), (24, 10)):
-        d.line((x, 8, x, y), fill=CORES["d"])
-    return contorno(img)
+    por(img, arte(["k......k", "kwwwwwwk", ".wkwwkw.", ".wwwwww.", ".wppppw.", "..pppp.."]), 14, 12)
+    por(img, escrito("3,4t", "w", 2), 8, 20)
+    d.rectangle((4, 8, 30, 10), fill=CORES["d"])
+    d.line((6, 8, 28, 8), fill=CORES["l"])
+    for x, y in ((9, 14), (10, 12), (24, 13), (26, 16), (27, 12)):
+        d.line((x, 10, x, y), fill=CORES["d"])
+    escada = vazia(7, 27)
+    d = ImageDraw.Draw(escada)
+    for y in range(3, 26, 4):
+        d.line((2, y, 4, y), fill=CORES["n"])
+    d.line((1, 1, 1, 25), fill=CORES["n"])
+    d.line((5, 1, 5, 25), fill=CORES["m"])
+    return por(contorno(img), contorno(escada), 0, 8)
 
 
 def ninho():
@@ -323,6 +350,29 @@ def pilastras():
         por(img, arte(letra), x + 1, 10)
     d.rectangle((1, 26, 30, 27), fill=CORES["v"])
     d.rectangle((1, 28, 30, 29), fill=CORES["V"])
+    return contorno(img)
+
+
+def pipoca():
+    """O balde do CineCom, com duas que pularam."""
+    img = vazia(32, 29)
+    d = ImageDraw.Draw(img)
+    for x, y, r in ((9, 9, 3), (22, 9, 3), (13, 6, 3), (18, 6, 3), (15, 9, 3), (16, 3, 2), (7, 11, 2), (24, 11, 2)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=CORES["w"])
+    d.rectangle((6, 10, 24, 12), fill=CORES["w"])
+    for x, y in ((9, 10), (14, 7), (19, 7), (22, 10), (16, 4), (16, 10), (12, 9), (7, 11)):
+        d.line((x, y, x + 1, y), fill=CORES["y"])
+        d.point((x + 1, y + 1), fill=CORES["l"])
+    # As listras fecham para baixo com o balde.
+    for y in range(12, 28):
+        a, b = 5.5 + (y - 12) / 6, 25.5 - (y - 12) / 6
+        for x in range(int(a), int(b) + 1):
+            d.point((x, y), fill=CORES["rw"[int((x - a) / (b - a + 0.01) * 7) % 2]])
+    d.line((5, 12, 25, 12), fill=CORES["W"])
+    for x, y in ((3, 5), (28, 3)):
+        d.rectangle((x - 1, y, x + 1, y + 1), fill=CORES["w"])
+        d.point((x, y - 1), fill=CORES["w"])
+        d.point((x, y + 1), fill=CORES["y"])
     return contorno(img)
 
 
@@ -594,30 +644,44 @@ def trem():
 
 
 def onibus():
+    """O Capivarao, com a cara, as orelhas e a laranja da capivara, levando gente para o RU 2."""
     quadros = []
     for k in range(2):
-        img = vazia(42, 24)
+        img = vazia(46, 27)
         d = ImageDraw.Draw(img)
-        # As malas em cima, e tudo balanca menos as rodas.
+        # Tudo balanca, menos as rodas.
         y = 1 - k
-        d.rectangle((6, 1 + y, 12, 4 + y), fill=CORES["m"])
-        d.rectangle((14, 2 + y, 18, 4 + y), fill=CORES["u"])
-        d.rectangle((20, 1 + y, 27, 4 + y), fill=CORES["w"])
-        d.line((20, 2 + y, 27, 2 + y), fill=CORES["c"])
-        d.rounded_rectangle((1, 5 + y, 40, 19 + y), 2, fill=CORES["v"])
-        d.rectangle((1, 14 + y, 40, 15 + y), fill=CORES["y"])
-        d.rectangle((1, 18 + y, 40, 19 + y), fill=CORES["V"])
-        for x in (3, 10, 17, 24):
-            d.rectangle((x, 7 + y, x + 5, 12 + y), fill=CORES["c"])
-            d.rectangle((x + 1, 9 + y, x + 3, 12 + y), fill=CORES["m" if x % 4 else "n"])
-            d.line((x + 1, 9 + y, x + 3, 9 + y), fill=ESCURO)
-        d.rectangle((31, 7 + y, 34, 18 + y), fill=CORES["W"])
-        d.rectangle((36, 7 + y, 40, 13 + y), fill=CORES["c"])
-        d.rectangle((39, 16 + y, 40, 17 + y), fill=CORES["w"])
-        for x in (6, 27):
-            d.ellipse((x, 16, x + 6, 22), fill=CORES["K"])
-            d.rectangle((x + 2, 18, x + 4, 20), fill=CORES["g"])
-            d.point((x + (2 if k else 4), 18), fill=CORES["w"])
+        d.ellipse((30, 3 + y, 33, 8 + y), fill=CORES["m"])
+        d.rectangle((31, 5 + y, 32, 7 + y), fill=CORES["M"])
+        d.ellipse((35, 2 + y, 39, 6 + y), fill=CORES["o"])
+        d.line((38, 1 + y, 39, 1 + y), fill=CORES["v"])
+        d.point((36, 3 + y), fill=CORES["y"])
+        d.rounded_rectangle((1, 8 + y, 38, 21 + y), 3, fill=CORES["m"])
+        d.rounded_rectangle((27, 7 + y, 44, 21 + y), 4, fill=CORES["m"])
+        d.line((4, 8 + y, 27, 8 + y), fill=CORES["n"])
+        d.line((31, 7 + y, 41, 7 + y), fill=CORES["n"])
+        d.rectangle((1, 19 + y, 41, 21 + y), fill=CORES["M"])
+        d.line((1, 17 + y, 28, 17 + y), fill=CORES["e"])
+        d.line((1, 18 + y, 28, 18 + y), fill=CORES["R"])
+        for x, pele, cabelo in ((3, "n", "k"), (10, "M", "k"), (17, "e", "o")):
+            d.rectangle((x, 10 + y, x + 5, 15 + y), fill=CORES["c"])
+            d.rectangle((x + 1, 11 + y, x + 4, 15 + y), fill=CORES[pele])
+            d.line((x + 1, 11 + y, x + 4, 11 + y), fill=CORES[cabelo])
+            d.line((x + 1, 11 + y, x + 1, 13 + y), fill=CORES[cabelo])
+            d.point([(x + 2, 13 + y), (x + 4, 13 + y)], fill=ESCURO)
+        # A porta.
+        d.rectangle((24, 10 + y, 28, 19 + y), fill=CORES["W"])
+        d.line((26, 10 + y, 26, 19 + y), fill=CORES["G"])
+        # O olho, o focinho e o farol.
+        d.rectangle((35, 10 + y, 36, 12 + y), fill=ESCURO)
+        d.point((35, 10 + y), fill=CORES["w"])
+        d.rectangle((42, 9 + y, 43, 10 + y), fill=ESCURO)
+        d.line((39, 16 + y, 44, 16 + y), fill=CORES["M"])
+        d.rectangle((43, 18 + y, 44, 19 + y), fill=CORES["y"])
+        for x in (6, 31):
+            d.ellipse((x, 18, x + 7, 25), fill=CORES["K"])
+            d.rectangle((x + 2, 20, x + 5, 23), fill=CORES["g"])
+            d.point((x + (2 if k else 5), 20), fill=CORES["w"])
         quadros.append(contorno(img))
     return quadros
 
@@ -654,6 +718,37 @@ def piscina():
         for x, levanta in ((8, a), (31, b)):
             d.rectangle((x, 21, x + 1, 24 - levanta), fill=CORES["n"])
             d.rectangle((x, 24 - levanta, x + 4, 25 - levanta), fill=CORES["r"])
+        quadros.append(contorno(img))
+    return quadros
+
+
+def mapa():
+    """Quem acabou de chegar, atras de um mapa aberto, procurando para os dois lados."""
+    quadros = []
+    for k in range(2):
+        img = vazia(28, 27)
+        d = ImageDraw.Draw(img)
+        a, b = (0, 1) if k == 0 else (1, 0)
+        for x, levanta in ((9, a), (16, b)):
+            d.rectangle((x, 20, x + 2, 23 - levanta), fill=CORES["B"])
+            d.rectangle((x, 24 - levanta, x + 3, 25 - levanta), fill=CORES["w"])
+        d.rounded_rectangle((8, 2, 19, 12), 2, fill=CORES["n"])
+        d.rectangle((8, 1, 19, 4), fill=CORES["y"])
+        d.rectangle((17, 4, 22, 5), fill=CORES["Y"])
+        for x in (12, 17):
+            d.rectangle((x, 6, x + 1, 8), fill=CORES["w"])
+            d.point((x + 1 - k, 7), fill=ESCURO)
+        # As dobras, o gramado, a lagoa e o caminho ate o X.
+        for n in range(4):
+            x, y = 2 + 6 * n, 10 + n % 2
+            d.rectangle((x, y, x + 5, y + 10), fill=CORES["we"[n % 2]])
+        d.ellipse((4, 13, 8, 16), fill=CORES["v"])
+        d.ellipse((18, 15, 23, 19), fill=CORES["c"])
+        for x, y in ((5, 18), (8, 17), (10, 18), (13, 17), (14, 15), (16, 14)):
+            d.line((x, y, x + 1, y), fill=CORES["r"])
+        por(img, arte(["r.r", ".r.", "r.r"]), 19, 11)
+        d.rectangle((1, 14, 2, 16), fill=CORES["n"])
+        d.rectangle((25, 14, 26, 16), fill=CORES["n"])
         quadros.append(contorno(img))
     return quadros
 
@@ -902,6 +997,30 @@ def vaga():
     return img
 
 
+def pastel():
+    """O da feira: retangular, fechado a garfo, com as bolhas da fritura e uma mordida."""
+    img = vazia(24, 24)
+    d = ImageDraw.Draw(img)
+    d.rectangle((1, 5, 22, 19), fill=CORES["d"])
+    for x in range(1, 23, 2):
+        d.line((x, 5, x, 6), fill=CORES["D"])
+        d.line((x, 18, x, 19), fill=CORES["D"])
+    for y in range(6, 19, 2):
+        d.line((1, y, 2, y), fill=CORES["D"])
+        d.line((21, y, 22, y), fill=CORES["D"])
+    d.rounded_rectangle((4, 8, 19, 16), 3, fill=CORES["l"])
+    for caixa in ((5, 9, 9, 12), (8, 13, 11, 15), (12, 12, 17, 15)):
+        d.ellipse(caixa, fill=(255, 224, 150, 255))
+        d.line((caixa[0] + 1, caixa[3], caixa[2] - 1, caixa[3]), fill=CORES["d"])
+    # A mordida mostra o queijo.
+    for sobra, cor in ((1, CORES["y"]), (0, (0, 0, 0, 0))):
+        for x, y, r in ((22, 5, 4), (18, 4, 3), (23, 10, 3)):
+            d.ellipse((x - r - sobra, y - r - sobra, x + r + sobra, y + r + sobra), fill=cor)
+    d.rectangle((0, 0, 23, 4), fill=(0, 0, 0, 0))
+    d.line((23, 0, 23, 23), fill=(0, 0, 0, 0))
+    return contorno(img)
+
+
 def folha_do_tiro(quadros):
     """Os quadros na ordem de PlayerProjectile1.json: 3 x 3, da esquerda para a direita."""
     folha = vazia(72, 72)
@@ -1007,6 +1126,13 @@ def barro():
         por(q, arte([l[::-1] for l in pe] if k else pe), 5 * k + (0 if k else 1), 1)
         quadros.append(q)
     return quadros
+
+
+def molhadas():
+    """Um pe descalco, o outro e uma poca."""
+    pe = [".c.c..", "c.c.c.", "......", ".cccc.", ".ccccc", "..cccc", "..ccc.", ".cccc.", ".cwcc.", "..cc.."]
+    poca = [".......", ".......", "..ccc..", ".cwcccc", "ccccccc", ".ccccc.", "...c...", ".......", ".....c."]
+    return [por(vazia(9, 12), arte(linhas), 1, 1) for linhas in (pe, [l[::-1] for l in pe], poca)]
 
 
 def copinho():
@@ -1148,6 +1274,48 @@ def icone_das_pilastras():
     return contorno(img)
 
 
+def icone_da_lata():
+    # Sem a escada e a vaquinha, para o peso caber.
+    img = vazia(24, 24)
+    d = ImageDraw.Draw(img)
+    d.line((12, 1, 12, 7), fill=CORES["g"])
+    por(img, arte(["wwwwwww", "wwwrwww", "wwrrrww", "wrrrrrw", "wwwwwww"]), 13, 1)
+    d.rectangle((3, 8, 20, 22), fill=CORES["e"])
+    d.rectangle((3, 12, 20, 20), fill=CORES["r"])
+    d.line((20, 12, 20, 20), fill=CORES["R"])
+    d.line((3, 22, 20, 22), fill=CORES["g"])
+    d.rectangle((2, 6, 21, 8), fill=CORES["d"])
+    d.line((4, 6, 19, 6), fill=CORES["l"])
+    for x, y in ((4, 11), (5, 9), (17, 10), (18, 12)):
+        d.line((x, 8, x, y), fill=CORES["d"])
+    return contorno(por(img, escrito("3,4t", "w"), 6, 14))
+
+
+def icone_do_capivarao():
+    # De frente, com o letreiro. Em jogo ele nao tem um: quando anda para a esquerda, sairia espelhado.
+    img = vazia(24, 24)
+    d = ImageDraw.Draw(img)
+    for x in (4, 16):
+        d.rectangle((x, 20, x + 3, 22), fill=CORES["K"])
+        d.ellipse((x - 1, 2, x + 4, 7), fill=CORES["m"])
+        d.rectangle((x + 1, 4, x + 2, 5), fill=CORES["M"])
+    d.ellipse((9, 1, 14, 6), fill=CORES["o"])
+    d.line((13, 1, 14, 1), fill=CORES["v"])
+    d.point((10, 2), fill=CORES["y"])
+    d.rounded_rectangle((2, 5, 21, 20), 3, fill=CORES["m"])
+    d.rectangle((2, 18, 21, 20), fill=CORES["M"])
+    d.rectangle((5, 5, 17, 11), fill=ESCURO)
+    por(img, escrito("RU2", "y"), 6, 6)
+    for x, brilho, farol in ((4, 4, 3), (18, 18, 19)):
+        d.rectangle((x, 13, x + 1, 15), fill=ESCURO)
+        d.point((brilho, 13), fill=CORES["w"])
+        d.rectangle((farol, 18, farol + 1, 19), fill=CORES["y"])
+    d.rounded_rectangle((7, 13, 16, 19), 2, fill=CORES["n"])
+    d.point([(10, 15), (13, 15)], fill=ESCURO)
+    d.line((10, 17, 13, 17), fill=CORES["M"])
+    return contorno(img)
+
+
 def icone_da_neblina():
     # O mesmo ar do rastro, mais claro, tapando um predio.
     img = vazia(24, 24)
@@ -1211,6 +1379,9 @@ SIMBOLO_DO_RODEIO = ["...gggg...", "..gGgGgg..", "..ggGgGg..", "..gGgGgg..", "..
                      "r...KK...r", "....KK....", "...KKKK..."]
 SIMBOLO_DO_DISCURSO = [".eeeeeeee.", ".ekkkkkee.", ".eeeeeeee.", ".ekkkkkke.", ".eeeeeeee.", ".ekkkkeee.", ".eeeeerre.",
                        ".ekkkerre.", ".eeeeer.r."]
+# Uma latinha com a colher espetada, e a nota dela.
+SIMBOLO_DO_DOCE = [".......gW.", "......gW..", ".llllgWdd.", "dddddddddd", "rdrrrrrdrd", "rrwrrwwwrr", "rwwrrwrwrr", "rrwrrwrwrr",
+                   "rrwrrwwwrr", "eeeeeeeeee"]
 
 
 def gravar(nome, img):
@@ -1222,20 +1393,21 @@ def main():
     for chave, img in (("cone", cone()), ("pato", pato()), ("tela-azul", tela_azul()),
                        ("cafe", cafe()), ("abacaxi", abacaxi()), ("antena", antena()),
                        ("bandeja", bandeja()), ("palha", palha()), ("livros", livros()), ("guarda-chuva", guarda_chuva()),
-                       ("lata", lata()), ("ninho", ninho()), ("pilastras", pilastras())):
+                       ("lata", lata()), ("ninho", ninho()), ("pilastras", pilastras()), ("pipoca", pipoca())):
         gravar(chave, img)
-        gravar(chave + "-icone", icone_das_pilastras() if chave == "pilastras" else no_icone(img))
+        gravar(chave + "-icone", {"pilastras": icone_das_pilastras, "lata": icone_da_lata}.get(chave, lambda: no_icone(img))())
     for chave, quadros in (("capivara", capivara()), ("impressora", impressora()), ("fantasma", fantasma()),
                            ("cachorro", cachorro()), ("bug", bug()), ("dinossauro", dinossauro()),
                            ("quero-quero", quero_quero()), ("frango", frango()), ("cigarra", cigarra()),
-                           ("vaca", vaca()), ("trem", trem()), ("onibus", onibus()), ("piscina", piscina())):
+                           ("vaca", vaca()), ("trem", trem()), ("onibus", onibus()), ("piscina", piscina()),
+                           ("mapa", mapa())):
         gravar(chave, lado_a_lado(quadros))
-        gravar(chave + "-icone", no_icone(quadros[0]))
+        gravar(chave + "-icone", icone_do_capivarao() if chave == "onibus" else no_icone(quadros[0]))
     for chave, img, giros in (("coxinha", coxinha(), BALANCO), ("email", email(), BALANCO), ("puxa-saco", coracao(), BALANCO),
                               ("caneta", caneta(), BALANCO), ("aviao", aviao(), BALANCO), ("boleto", boleto(), BALANCO),
                               ("pao-de-queijo", pao_de_queijo(), BALANCO), ("laranja", laranja(), BALANCO), ("suco", suco(), BALANCO),
                               ("carteirinha", carteirinha(), BALANCO), ("queijo", queijo(), BALANCO), ("colher", colher(), BALANCO),
-                              ("vaga", vaga(), BALANCO)):
+                              ("vaga", vaga(), BALANCO), ("pastel", pastel(), BALANCO)):
         gravar(chave, folha_do_tiro(girando(img, giros)))
         gravar(chave + "-icone", {"puxa-saco": icone_do_puxa_saco, "caneta": icone_da_caneta}.get(chave, lambda: img)())
     for chave, quadros, icone in (("mesa-bamba", calco(), icone_da_mesa()), ("sono", sono(), icone_do_sono()),
@@ -1251,7 +1423,9 @@ def main():
                                   ("ipe", petalas(), espalhados((ampliado(petalas()[0]), 0, 0), (ampliado(petalas()[3]), 10, 9),
                                                                 (petalas()[1], 15, 1), (petalas()[2], 2, 15))),
                                   ("confete", confete(), espalhados((confete()[0], 0, 0), (confete()[1], 9, 1), (confete()[3], 1, 11),
-                                                                    (confete()[4], 9, 11)))):
+                                                                    (confete()[4], 9, 11))),
+                                  ("sem-toalha", molhadas(), espalhados((ampliado(molhadas()[0]), 0, 0), (molhadas()[1], 14, 1),
+                                                                        (molhadas()[2], 14, 12)))):
         gravar(chave, lado_a_lado(quadros))
         gravar(chave + "-icone", icone)
     for chave, simbolo, x in (("desculpas", SIMBOLO_DA_DESCULPA, 7), ("cai-na-prova", SIMBOLO_DA_PERGUNTA, 9),
@@ -1260,7 +1434,7 @@ def main():
                               ("cardapio", SIMBOLO_DO_CARDAPIO, 7), ("carona", SIMBOLO_DA_CARONA, 7),
                               ("republica", SIMBOLO_DA_LOUCA, 7), ("mineires", SIMBOLO_DO_UAI, 7),
                               ("sapiens", SIMBOLO_DO_SAPIENS, 7), ("rodeio", SIMBOLO_DO_RODEIO, 7),
-                              ("discurso", SIMBOLO_DO_DISCURSO, 7)):
+                              ("discurso", SIMBOLO_DO_DISCURSO, 7), ("prova-do-doce", SIMBOLO_DO_DOCE, 7)):
         gravar(chave + "-icone", balao(simbolo, x))
 
 

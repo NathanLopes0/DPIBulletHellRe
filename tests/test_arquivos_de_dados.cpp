@@ -3942,3 +3942,16 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
         if (item.lugar == Lugar::Duvida) CHECK(std::pair<int, int>{w, h} == TamanhoDoPng("Player/PlayerProjectile1.png"));
     }
 }
+
+TEST_CASE("Dados: ha um cosmetico de doce de leite em cada lugar, para o conjunto completo") {
+    const auto catalogo = Cosmeticos::LerCatalogo(LerArquivo("cosmeticos.json"));
+    const std::vector<std::string> conjunto{"lata", "vaca", "colher", "pingos", "prova-do-doce"};
+    std::set<Cosmeticos::Lugar> lugares;
+    for (const std::string& chave : conjunto) {
+        CAPTURE(chave);
+        const auto* item = catalogo.Por(chave);
+        CHECK(item != nullptr);
+        if (item != nullptr) lugares.insert(item->lugar);
+    }
+    CHECK(lugares.size() == Cosmeticos::kLugares.size());
+}
