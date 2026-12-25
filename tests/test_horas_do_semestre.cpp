@@ -383,6 +383,54 @@ TEST_CASE("Horas do semestre: o Veterano escolhe antes da primeira prova, e so e
     CHECK_FALSE(largou.EscolhaPendente());
 }
 
+TEST_CASE("Horas do semestre: a compra vale neste semestre ate a primeira prova, e dela em diante so no proximo") {
+    const auto comprou = [](const std::string& dele) {
+        return std::vector<Efeitos>{HorasDoSemestre::EfeitosDe(ATabela(), Com(dele))};
+    };
+    Semestre::Andamento a = Andamento({"monitoria:1,veterano:1"});
+    // Gasta a troca da escolha e a da Monitoria, e escolhe o poder do Veterano.
+    a.Trocar();
+    a.Trocar();
+    a.Escolher(Aprendizados::Id::Overclock);
+    CHECK_FALSE(a.EscolhaPendente());
+
+    // A troca gasta continua gasta, e o Veterano no ultimo nivel da mais um poder, e nao dois.
+    CHECK(a.AntesDaPrimeiraProva());
+    a.PorMelhorias(comprou("monitoria:2,bolsa:1,veterano:3"));
+    CHECK(a.Melhorias().bolsa == 4);
+    CHECK(a.TrocasDaMonitoria() == 1);
+    CHECK(a.EscolhaDoVeterano(0));
+    a.PularEscolha();
+    CHECK_FALSE(a.EscolhaPendente());
+    // De novo com as mesmas, nada muda.
+    a.PorMelhorias(comprou("monitoria:2,bolsa:1,veterano:3"));
+    CHECK(a.TrocasDaMonitoria() == 1);
+    CHECK_FALSE(a.EscolhaPendente());
+
+    a.Registrar(80.0f);
+    CHECK_FALSE(a.AntesDaPrimeiraProva());
+    a.PorMelhorias(comprou("monitoria:3,bolsa:3,substitutiva:3"));
+    CHECK(a.Melhorias().bolsa == 4);
+    CHECK(a.TrocasDaMonitoria() == 1);
+    CHECK_FALSE(a.TemSubstitutiva());
+
+    // Reprovar na primeira, com a substitutiva por fazer, tambem e ter comecado.
+    Semestre::Andamento refaz = Andamento({"substitutiva:1"});
+    refaz.Registrar(10.0f);
+    CHECK_FALSE(refaz.AntesDaPrimeiraProva());
+    refaz.PorMelhorias(comprou("substitutiva:1,bolsa:2"));
+    CHECK(refaz.Melhorias().bolsa == 0);
+}
+
+TEST_CASE("Horas do semestre: dos efeitos se volta aos niveis") {
+    const Tabela t = ATabela();
+    for (const char* chaves : {"", "todas", "monitoria:1,substitutiva:2,bolsa:3", "atestado:2,veterano:1", "veterano:2"}) {
+        const Niveis n = Com(chaves);
+        CHECK(HorasDoSemestre::Chaves(HorasDoSemestre::NiveisDe(t, HorasDoSemestre::EfeitosDe(t, n))) ==
+              HorasDoSemestre::Chaves(n));
+    }
+}
+
 TEST_CASE("Horas do semestre: o poder do Veterano sai de uma materia que nao cai no semestre") {
     const std::vector<std::string> plano{"INF220", "INF213", "INF332"};
     const std::vector<std::string> cursadas = Semestre::MateriasDoVeterano(plano, 7, 0);
@@ -439,7 +487,7 @@ TEST_CASE("Horas do semestre: a lista mostra o nivel, o preco e se da para compr
           "Faltam 2 h para o nível 2. Hoje: mais 1 troca de carta por semestre.");
     CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Substitutiva) == "Faltam 2 h para o nível 1.");
     CHECK(QuadroDasMelhorias::Recado(t, Carteira{9, {}}, Melhoria::Substitutiva) == "Falta 1 h para o nível 1.");
-    CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Bolsa) == "Vale do próximo semestre em diante.");
+    CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Bolsa).empty());
     CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Atestado) == "No último nível: não há mais o que comprar aqui.");
     CHECK(QuadroDasMelhorias::Comprou(Melhoria::Bolsa, 1) == "Bolsa de Pesquisa no nível 1!");
 

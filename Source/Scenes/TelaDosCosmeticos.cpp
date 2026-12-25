@@ -72,7 +72,7 @@ void TelaDosCosmeticos::OnProcessInput(const Uint8* keyState) {
                (mListas.size() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, b));
     };
     if (mBordaVoltar.Bateu(keyState[SDL_SCANCODE_ESCAPE] || apertou(Painel::Botao::Dois))) {
-        mGame->VoltarAoModoSemestre();
+        mGame->SairDaLojaDasHoras();
         return;
     }
 #ifndef DPI_GABINETE
