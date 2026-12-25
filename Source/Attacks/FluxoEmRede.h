@@ -55,15 +55,15 @@ namespace FluxoEmRede {
     constexpr float kAvisoDoDestino = 0.7f;
 
     struct Degrau {
-        float entrePacotes = 0.40f;
-        float rapidezDoPacote = 165.0f;
-        int entreguesPorAnel = 5;          ///< a cada tantos que chegam, o destino atira
-        int tirosDoDestino = 7;
-        float velocidadeDoDestino = 150.0f;
-        float vidaDoGargalo = 7.0f;        ///< Duvidas ate romper
-        float descanso = 1.8f;             ///< entre uma rede cortada e a seguinte
-        float entreLeques = 2.6f;
-        int tirosDoLeque = 3;
+        float entrePacotes = 0.32f;
+        float rapidezDoPacote = 185.0f;
+        int entreguesPorAnel = 4;          ///< a cada tantos que chegam, o destino atira
+        int tirosDoDestino = 9;
+        float velocidadeDoDestino = 170.0f;
+        float vidaDoGargalo = 9.0f;        ///< Duvidas ate romper
+        float descanso = 1.5f;             ///< entre uma rede cortada e a seguinte
+        float entreLeques = 2.0f;
+        int tirosDoLeque = 5;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 }

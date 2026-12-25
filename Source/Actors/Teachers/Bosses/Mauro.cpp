@@ -41,8 +41,10 @@ namespace {
     constexpr float kVelocidadeDoLeque = 215.0f;
     /// O raio do gargalo de um arco, em que a Duvida acerta (o dela conta a mais).
     constexpr float kRaioDoGargalo = 16.0f;
-    /// Quanto o corte minimo paga, alem das balas que caem dele.
-    constexpr float kPremioDoCorte = 1.5f;
+    /// Por quanto tempo a regra da prova fica escrita embaixo do professor (s).
+    constexpr float kTempoDaRegra = 6.0f;
+    /// O alto do campo em que nenhuma bala jogada cai (px): e do professor.
+    constexpr float kAltoDasJogadas = 260.0f;
     /// Quantas balas arremessadas dizem "pegue!".
     constexpr int kJogadasComNome = 2;
     constexpr float kVidaDoPapel = 1.1f;
@@ -126,16 +128,22 @@ void Mauro::OnUpdate(const float deltaTime) {
         else if (fase == FluxoEmRede::kFase) AtualizarRede(t, passo);
         else if (fase == BranchAndBound::kFase) AtualizarRamos(t);
         else if (fase == Descida::kFase) AtualizarDescida(t);
+        else DeixarADaExtra(t);
+        JogarAGuardada();
         AtualizarAsBalas();
+        DesenharOAnel();
     }
     EsconderRotulosSobrando();
 }
 
-void Mauro::AoTerminarABatalha() { Desmontar(); }
+void Mauro::AoTerminarABatalha() {
+    Desmontar();
+    TirarAsBalas([](const Bala&) { return true; });
+}
 
 void Mauro::Desmontar() {
-    for (Bala& b : mBalas) Matar(b.p);
-    mBalas.clear();
+    TirarAsDaFase();
+    mEtapaDaExtra = -1;
     mPapeis.clear();
     mProximoLeque = 1.4f;
 
@@ -243,30 +251,65 @@ void Mauro::EsconderRotulosSobrando() {
 
 const char* Mauro::FolhaDoPontoExtra() const { return "Teachers/Projectiles/DPIBHMauroPontoExtra"; }
 
-void Mauro::AoPegaremOPontoExtra(const Vector2 onde) { Adocar(onde); }
+void Mauro::AoPegaremOPontoExtra(const Vector2 onde) { Adocar(onde, Caramelo::kNotaDoPontoExtra); }
 
-void Mauro::Adocar(const Vector2 onde) {
+void Mauro::Adocar(const Vector2 onde, const float nota) {
     Battle* b = Batalha();
     if (!b) return;
-    b->Conquistar(Caramelo::kNota);
+    b->Conquistar(nota);
     b->SoltarOnda(onde, Caramelo::kOnda);
 }
 
-void Mauro::AoSerPerguntado() {
-    // Quem pergunta ganha: a cada tantas Duvidas ouvidas, uma bala para perto da turma.
-    if (EhClone() || ++mPerguntas < Caramelo::kPerguntas) return;
-    mPerguntas = 0;
+Vector2 Mauro::LugarDaJogada() {
     const SDL_FRect c = Campo();
-    const Vector2 aluno = PosicaoDoAluno();
-    const float lado = aluno.x < c.x + c.w / 2.0f ? 1.0f : -1.0f;
-    Vector2 para(std::clamp(aluno.x + lado * mSorteio.Real(110.0f, 260.0f), c.x + 60.0f, c.x + c.w - 60.0f),
-                 std::clamp(aluno.y - mSorteio.Real(-20.0f, 150.0f), c.y + 260.0f, c.y + c.h - 60.0f));
-    // Na programacao inteira, no que ainda esta aberto: no ramo podado ninguem a pega.
-    if (mFase == BranchAndBound::kFase) para = BranchAndBound::Sobra(Problema(), mArvore, mPodas).MaisPerto(para, kFolgaDaBala);
-    Jogar(GetPosition(), para, Caramelo::kEspera);
+    std::vector<Vector2> alunos, candidatos;
+    for (const Player* aluno : Jogadores()) alunos.push_back(CentroDe(*aluno));
+    for (int k = 0; k < 8; ++k) {
+        Vector2 onde(mSorteio.Real(c.x + 60.0f, c.x + c.w - 60.0f), mSorteio.Real(c.y + kAltoDasJogadas, c.y + c.h - 60.0f));
+        // Na programacao inteira, no que ainda esta aberto: no ramo podado ninguem a pega.
+        if (mFase == BranchAndBound::kFase) onde = BranchAndBound::Sobra(Problema(), mArvore, mPodas).MaisPerto(onde, kFolgaDaBala);
+        candidatos.push_back(onde);
+    }
+    return Caramelo::Lugar(candidatos, alunos);
 }
 
-void Mauro::Jogar(const Vector2 de, const Vector2 para, const float espera) {
+void Mauro::JogarAGuardada() {
+    Battle* b = Batalha();
+    if (!b || mRelogio < mProximaJogada) return;
+    const auto noCampo = std::count_if(mBalas.begin(), mBalas.end(), [](const Bala& x) { return !x.daFase; });
+    if (noCampo >= Caramelo::kNoCampo ) return;
+    const int vale = Caramelo::Vale(b->GanhoGuardado());
+    if (vale < 1 || !b->ResgatarGanho(Caramelo::kCusto * static_cast<float>(vale))) return;
+    mProximaJogada = mRelogio + Caramelo::kEntreJogadas;
+    Jogar(GetPosition(), LugarDaJogada(), Caramelo::kEspera, vale);
+}
+
+void Mauro::DeixarADaExtra(const float t) {
+    const int etapa = static_cast<int>(t / Caramelo::kEtapaDaExtra);
+    if (etapa == mEtapaDaExtra) return;
+    mEtapaDaExtra = etapa;
+    TirarAsDaFase();
+    const SDL_FRect c = Campo();
+    if (const auto onde = Caramelo::DaExtra(mFase, etapa)) Deixar(Vector2(c.x + c.w * onde->x, c.y + c.h * onde->y), true);
+}
+
+void Mauro::DesenharOAnel() {
+    const Battle* b = Batalha();
+    if (!b) return;
+    constexpr int kLados = 40;
+    constexpr float kRaio = 62.0f;
+    const Vector2 centro = GetPosition();
+    Circulo(centro, kRaio, Alfa(kCaramelo, 0.3f), kLados);
+    const int cheios = static_cast<int>(std::floor(static_cast<float>(kLados) * Caramelo::Quanto(b->GanhoGuardado())));
+    const auto ponto = [&centro](const int k) {
+        const float a = Math::TwoPi * static_cast<float>(k) / static_cast<float>(kLados) - Math::Pi / 2.0f;
+        return centro + Vector2(Math::Cos(a), Math::Sin(a)) * kRaio;
+    };
+    for (int k = 0; k < cheios; ++k) Grossa(ponto(k), ponto(k + 1), kCaramelo, 5);
+    if (mRelogio < kTempoDaRegra) Rotulo("só bala de caramelo dá nota!", centro + Vector2(0.0f, 92.0f), kCaramelo, 270, 32);
+}
+
+void Mauro::Jogar(const Vector2 de, const Vector2 para, const float espera, const int vale) {
     BossProjectile* p = Um(Caramelo::kGatilhoDaBala, de, Caramelo::kCaraDaBala);
     if (!p) return;
     p->DefinirEnfeite(true);
@@ -276,6 +319,7 @@ void Mauro::Jogar(const Vector2 de, const Vector2 para, const float espera) {
     b.para = para;
     b.nasceu = mRelogio;
     b.espera = espera;
+    b.vale = vale;
     mBalas.push_back(b);
     ++mJogadas;
 }
@@ -328,12 +372,14 @@ void Mauro::AtualizarAsBalas() {
         const float pulso = std::fmod(mRelogio, 1.1f) / 1.1f;
         Circulo(onde, 20.0f + 14.0f * pulso, Alfa(kCaramelo, 1.0f - pulso), 20);
         Circulo(onde, 20.0f, Alfa(kCaramelo, 0.55f), 20);
+        // A recheada diz quanto vale.
+        if (b.vale > 1) Rotulo("x" + std::to_string(b.vale), onde + Vector2(0.0f, 36.0f), kCaramelo, 40);
         if (!b.daFase && mJogadas <= kJogadasComNome) Rotulo("pegue!", onde + Vector2(0.0f, -38.0f), kCaramelo, 76);
         for (const Player* aluno : alunos) {
             const Vector2 centro = CentroDe(*aluno);
             if ((centro - onde).Length() > Caramelo::kAlcance) continue;
             if (b.deVerdade) {
-                Adocar(centro);
+                Adocar(centro, Caramelo::kNota * static_cast<float>(b.vale));
                 if (Battle* bb = Batalha()) bb->Faiscar(onde, Hud::Faisca::Coleta);
                 if (mScene && mScene->GetGame() && mScene->GetGame()->GetAudio()) {
                     mScene->GetGame()->GetAudio()->PlaySound("ponto_extra.wav", false);
@@ -643,7 +689,15 @@ void Mauro::RomperOGargalo(const float t) {
         b->Faiscar(meio, Hud::Faisca::Derrubada);
         mArcos[i].capacidade = 0;
         mFluxo = FluxoEmRede::Maximo(mArcos).porArco;
-        for (Pacote& k : mPacotes) if (k.arco == i) Matar(k.p);
+        // Os pacotes que iam por ele transbordam: saem da rede, no rumo do aluno.
+        for (Pacote& k : mPacotes) {
+            if (k.arco != i || !Vivo(k.p)) continue;
+            Vector2 rumo(0.0f, 1.0f);
+            ApontarParaOAluno(k.p->GetPosition(), rumo);
+            Andar(k.p, rumo * mDegrauDaRede.velocidadeDoDestino);
+            k.p = nullptr;
+        }
+        mPacotes.erase(std::remove_if(mPacotes.begin(), mPacotes.end(), [](const Pacote& k) { return !k.p; }), mPacotes.end());
     }
     const bool cortada = std::all_of(mCorte.begin(), mCorte.end(), [this](const std::size_t i) { return mVidaDoArco[i] <= 0.0f; });
     if (!cortada) return;
@@ -657,7 +711,6 @@ void Mauro::RomperOGargalo(const float t) {
         const Vector2 meio = MeioDoArco(i);
         Jogar(meio, Vector2(meio.x, std::min(meio.y + 150.0f, c.y + c.h - 80.0f)), Caramelo::kEspera);
     }
-    b->Conquistar(kPremioDoCorte);
     mDestinoAtiraEm = 0.0f;
     mProximaRede = t + mDegrauDaRede.descanso;
 }
@@ -728,8 +781,13 @@ BranchAndBound::Ret Mauro::Problema() const {
     return BranchAndBound::Ret{c.x, c.y + kAltoDoProfessor, c.w, c.h - kAltoDoProfessor};
 }
 
-std::optional<Vector2> Mauro::LugarDoPiloto(const Vector2 quer) const {
-    if (mFase != BranchAndBound::kFase || mArvore.divisoes.empty()) return std::nullopt;
+std::optional<Vector2> Mauro::LugarDoPiloto(Vector2 quer, const Vector2 eu) const {
+    std::optional<Vector2> bala;
+    for (const Bala& b : mBalas) {
+        if (b.deVerdade && (!bala || (b.para - eu).Length() < (*bala - eu).Length())) bala = b.para;
+    }
+    if (mFase != BranchAndBound::kFase || mArvore.divisoes.empty()) return bala;
+    quer = bala.value_or(quer);
     const int divisoes = static_cast<int>(mArvore.divisoes.size());
     // Com folga: o ladrilho da poda passa um pouco da borda do ramo.
     return BranchAndBound::Sobra(Problema(), mArvore, std::min(mPodas + 1, divisoes)).MaisPerto(quer, kFolgaDoPiloto);
@@ -758,9 +816,19 @@ BossProjectile* Mauro::PorOX(const Vector2 onde) {
 }
 
 void Mauro::Podar(const BranchAndBound::Ret& r) {
-    // A bala que estava ali se perde com o ramo.
-    TirarAsBalas([&r](const Bala& b) { return r.Contem(b.para); });
-    for (const Vector2& onde : BranchAndBound::Grade(r)) mPodados.push_back(Podado{PorOX(onde), onde, mRelogio});
+    using namespace BranchAndBound;
+    // A bala que ele jogou ali pula para o que fica aberto; a da fase se perde com o ramo.
+    TirarAsBalas([&r](const Bala& b) { return b.daFase && r.Contem(b.para); });
+    const Ret aberto = Sobra(Problema(), mArvore, mPodas + 1);
+    for (Bala& b : mBalas) {
+        if (!r.Contem(b.para)) continue;
+        b.de = b.p->GetPosition();
+        b.para = aberto.MaisPerto(b.para, kFolgaDaBala);
+        b.nasceu = mRelogio;
+    }
+    for (const Vector2& onde : Grade(r)) mPodados.push_back(Podado{PorOX(onde), onde, mRelogio});
+    // E do meio do que se fechou sai um anel, que atravessa para o lado aberto.
+    Anel(r.Centro(), mDegrauDosRamos.tirosDaPoda, mDegrauDosRamos.velocidadeDaPoda);
     SomDoDisparo();
 }
 

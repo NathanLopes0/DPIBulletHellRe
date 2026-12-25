@@ -209,3 +209,33 @@ TEST_CASE("Conta: o fator do ganho vale para tudo o que sobe a nota, e nao para 
     CHECK(cheia.Extra() == doctest::Approx(3.0f));
     CHECK(cheia.Descer() == doctest::Approx(Nota::PerdaPorJogador(Nota::kPerdaPorAcerto, 2)));
 }
+
+TEST_CASE("Conta: com os ganhos guardados, so o que o professor entrega sobe a nota") {
+    Nota::Conta conta(40.0f);
+    conta.GuardarOsGanhos();
+    conta.FecharFase();
+    conta.Subir(1.0f);
+    CHECK(conta.FecharFase());   // a fase foi limpa, e conta como limpa
+    conta.PagarAcertos(2);
+    CHECK(conta.Valor() == doctest::Approx(40.0f));
+    const float guardado = 1.0f + Nota::kBonusDeFaseLimpa + 2.0f * Nota::kGanhoPorAcerto;
+    CHECK(conta.Guardado() == doctest::Approx(guardado));
+
+    CHECK_FALSE(conta.Resgatar(guardado + 1.0f));
+    CHECK(conta.Guardado() == doctest::Approx(guardado));
+    CHECK(conta.Resgatar(10.0f));
+    CHECK(conta.Guardado() == doctest::Approx(guardado - 10.0f));
+    CHECK(conta.Valor() == doctest::Approx(40.0f));   // resgatar nao paga: quem paga e a bala pega
+
+    conta.Entregar(5.0f);
+    CHECK(conta.Valor() == doctest::Approx(45.0f));
+    conta.Descer();   // o acerto sofrido cobra como sempre
+    CHECK(conta.Valor() == doctest::Approx(45.0f - Nota::kPerdaPorAcerto));
+}
+
+TEST_CASE("Conta: sem guardar, Subir paga na hora e nada fica guardado") {
+    Nota::Conta conta(40.0f);
+    conta.Subir(5.0f);
+    CHECK(conta.Valor() == doctest::Approx(45.0f));
+    CHECK(conta.Guardado() == 0.0f);
+}

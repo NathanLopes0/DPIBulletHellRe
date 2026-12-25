@@ -179,7 +179,7 @@
       "desbloqueio": { "tipo": "sempre" }
     },
 
-    // A quarta optativa, a mais tranquila delas: pede menos que as outras. Entrou depois do tutorial, no
+    // A quarta optativa: pede menos que as outras para abrir. Entrou depois do tutorial, no
     // fim da lista, para nenhum indice mudar; na ala, vem depois das outras tres. --batalha 18 e ela.
     {
       "codigo": "INF281", "nome": "INF 281",

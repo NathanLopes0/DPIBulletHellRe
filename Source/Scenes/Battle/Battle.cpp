@@ -304,6 +304,7 @@ void Battle::CriarChefe() {
         // O original e o primeiro corpo.
         mCorpos.clear();
         if (mChefe) mCorpos.push_back(mChefe);
+        if (mChefe && mChefe->SoPagaNoQueEntrega()) mConta.GuardarOsGanhos();
 
         mChefe->SetPosition(Vector2(static_cast<float>(mGame->GetWindowWidth())/2.0f,
                                         static_cast<float>(mGame->GetWindowHeight())/6.0f));

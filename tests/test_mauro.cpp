@@ -15,6 +15,7 @@
 #include "../Source/Attacks/Descida.h"
 #include "../Source/Attacks/FluxoEmRede.h"
 #include "../Source/Attacks/Simplex.h"
+#include "../Source/Regras/ContaDaNota.h"
 
 namespace {
     constexpr auto kNormal = Dificuldade::Nivel::Normal;
@@ -228,6 +229,50 @@ TEST_CASE("Caramelo: a bala sai da mao, sobe num arco, cai no lugar e pisca ante
     CHECK(apagou);
 }
 
+TEST_CASE("Caramelo: a bala jogada cai longe de quem joga, e o anel enche com as Duvidas ouvidas") {
+    using namespace Caramelo;
+    const std::vector<Vector2> candidatos = {Vector2(110, 100), Vector2(600, 500), Vector2(900, 500)};
+    // O primeiro que esta longe de todos.
+    CHECK((Lugar(candidatos, {Vector2(100, 100)}) - candidatos[1]).Length() < 1e-3f);
+    CHECK((Lugar(candidatos, {Vector2(100, 100), Vector2(620, 500)}) - candidatos[2]).Length() < 1e-3f);
+    CHECK((Lugar(candidatos, {}) - candidatos[0]).Length() < 1e-3f);
+    // Ninguem longe o bastante: o que fica mais longe do aluno mais perto.
+    CHECK((Lugar({Vector2(110, 100), Vector2(200, 100)}, {Vector2(100, 100)}) - Vector2(200, 100)).Length() < 1e-3f);
+
+    CHECK(Quanto(0.0f) == 0.0f);
+    CHECK(Vale(kCusto * 0.9f) == 0);
+    CHECK(Vale(kCusto * 1.1f) == 1);
+    CHECK(Vale(kCusto * 9.0f) == kRecheada);
+    CHECK(Quanto(kCusto / 2.0f) == doctest::Approx(0.5f));
+    CHECK(Quanto(kCusto * 5.0f) == 1.0f);
+
+    // kPerguntas Duvidas de longe rendem uma bala, e as outras coisas que dariam nota contam junto.
+    Nota::Conta conta(40.0f);
+    conta.GuardarOsGanhos();
+    for (int k = 0; k < kPerguntas - 1; ++k) conta.Subir(Nota::kGanhoPorAcerto);
+    CHECK_FALSE(conta.Resgatar(kCusto));
+    conta.Subir(Nota::kGanhoPorAcerto * 1.1f);
+    CHECK(conta.Resgatar(kCusto));
+}
+
+TEST_CASE("Caramelo: a bala das fases extras fica fora das faixas que a etapa atinge") {
+    using namespace Caramelo;
+    // As de fases-semestre.json: as colunas (de quatro) de cada rota; e as linhas ou colunas (de cinco) da dualidade.
+    const std::vector<std::set<int>> rotas = {{0, 2, 3}, {0, 1, 3}, {0, 1, 2}, {0, 1, 3}, {0, 2, 3}};
+    const std::vector<std::set<int>> linhas = {{0, 2, 4}, {}, {1, 3}, {}, {2}};
+    const std::vector<std::set<int>> colunas = {{}, {1, 3}, {}, {0, 2, 4}, {2}};
+    for (int k = 0; k < 5; ++k) {
+        CAPTURE(k);
+        const auto t = DaExtra(kFaseDoTransporte, k), d = DaExtra(kFaseDaDualidade, k);
+        REQUIRE((t && d));
+        CHECK(rotas[static_cast<std::size_t>(k)].count(static_cast<int>(t->x * 4.0f)) == 0);
+        CHECK(linhas[static_cast<std::size_t>(k)].count(static_cast<int>(d->y * 5.0f)) == 0);
+        CHECK(colunas[static_cast<std::size_t>(k)].count(static_cast<int>(d->x * 5.0f)) == 0);
+    }
+    CHECK_FALSE(DaExtra(kFaseDoTransporte, 5));
+    CHECK_FALSE(DaExtra(Simplex::kFase, 0));
+}
+
 TEST_CASE("FluxoEmRede: o destino avisa antes de atirar, e um aviso nao atropela o outro") {
     using namespace FluxoEmRede;
     for (const auto nivel : {kNormal, kDificil}) {
@@ -246,5 +291,6 @@ TEST_CASE("Mauro: no Dificil, todo degrau aperta") {
     CHECK(BranchAndBound::DegrauDo(kDificil).aviso < BranchAndBound::DegrauDo(kNormal).aviso);
     // Mesmo no Dificil, o aviso da poda deixa atravessar meio campo (300 px/s).
     CHECK(BranchAndBound::DegrauDo(kDificil).aviso * 300.0f > 0.4f * kLargura);
+    CHECK(BranchAndBound::DegrauDo(kDificil).tirosDaPoda > BranchAndBound::DegrauDo(kNormal).tirosDaPoda);
     CHECK(Descida::DegrauDo(kDificil).entreBolinhas < Descida::DegrauDo(kNormal).entreBolinhas);
 }

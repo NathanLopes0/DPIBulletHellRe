@@ -56,13 +56,13 @@ namespace Descida {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.entreBolinhas = 0.15f;
-        d.rapidez = 195.0f;
-        d.entreAneis = 2.0f;
-        d.tirosDoAnel = 13;
-        d.velocidadeDoAnel = 150.0f;
-        d.entreLeques = 1.6f;
-        d.tirosDoLeque = 4;
+        d.entreBolinhas = 0.11f;
+        d.rapidez = 215.0f;
+        d.entreAneis = 1.6f;
+        d.tirosDoAnel = 16;
+        d.velocidadeDoAnel = 165.0f;
+        d.entreLeques = 1.35f;
+        d.tirosDoLeque = 5;
         return d;
     }
 }

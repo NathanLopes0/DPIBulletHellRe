@@ -21,11 +21,11 @@
   // primeiras provas no Normal e nenhuma fase extra; a 2, a de 22/12/2026, ainda nao tinha as zonas da
   // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8); a 3, a de 23/12/2026,
   // tinha seis provas, e o Ponto Extra desde o comeco (7.9); a 4, a de 24/12/2026, ainda nao tinha a INF 281
-  // entre as optativas.
-  "sequencia": 5,
+  // entre as optativas; na 5, a mesma INF 281 dava nota por acerto, e era mais facil.
+  "sequencia": 6,
   // A de quem joga em dupla, que sobe tambem quando so a dupla muda. A 5, a de 24/12/2026, tem o
-  // "apertoDaDupla" (7.12), e a 6, a INF 281.
-  "sequenciaDaDupla": 6,
+  // "apertoDaDupla" (7.12), e a 6, a INF 281; a 7, ela mais dificil.
+  "sequenciaDaDupla": 7,
 
   // As oito etapas, na ordem do semestre (D17). "nivel": "normal" (o padrao) ou "dificil". "agravante":
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a

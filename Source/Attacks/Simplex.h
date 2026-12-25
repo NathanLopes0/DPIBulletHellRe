@@ -76,15 +76,15 @@ namespace Simplex {
     float Apertado(float t, float quando);
 
     struct Degrau {
-        float rapidezDoPivo = 300.0f;
-        float paradaNoVertice = 0.55f;
-        int tirosDoAnel = 8;
-        float velocidadeDoAnel = 125.0f;
-        int tirosDoOtimo = 12;
-        float entreGotas = 0.28f;          ///< a chuva do lado de fora
-        float velocidadeDaGota = 235.0f;
-        float entreLeques = 2.6f;
-        int tirosDoLeque = 3;
+        float rapidezDoPivo = 340.0f;
+        float paradaNoVertice = 0.48f;
+        int tirosDoAnel = 10;
+        float velocidadeDoAnel = 140.0f;
+        int tirosDoOtimo = 16;
+        float entreGotas = 0.22f;          ///< a chuva do lado de fora
+        float velocidadeDaGota = 255.0f;
+        float entreLeques = 2.0f;
+        int tirosDoLeque = 5;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 }

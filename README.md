@@ -339,8 +339,7 @@ dos pré-requisitos dela, e a grade se ajeita sozinha quando entra uma matéria 
 Não há lista de matérias no C++.
 
 **As optativas** ficam numa ala à direita da grade: com o cursor passando do TCC, a
-seleção desliza até ela. São **mais difíceis** que as obrigatórias (a INF 281, do Mauro, é a
-mais tranquila) e pedem **menções** além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, explica
+seleção desliza até ela. São **mais difíceis** que as obrigatórias e pedem **menções** além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, explica
 os desafios que ela pede ("prestando atenção", "sentar na frente"), e
 a optativa abre sozinha com o último. Cada uma puxa para um jeito de jogar (a
 precisão, o de perto, o Difícil), e nenhuma é "a próxima" da outra. No dia em que ela
@@ -673,9 +672,9 @@ com G; no RNA, A com U) não machuca e vale nota; as outras machucam. Na
 
 <img src="Documentacao/imagens/prof-mauro.png" width="480" alt="A prova do Mauro: a região viável no meio do campo, com o pivô do Simplex andando para o ótimo, onde está a bala de caramelo, e outra bala jogada para a turma">
 
-Pesquisa Operacional 2, a mais tranquila das optativas. O Mauro dá **bala de caramelo a quem
-pergunta**: a cada tantas dúvidas que ele ouve, joga uma para a turma, e ela é a única bala do
-jogo que se quer pegar (vale nota e solta uma onda que limpa os tiros em volta). O **Ponto Extra
+Pesquisa Operacional 2. O Mauro dá **bala de caramelo a quem pergunta**, e nesta prova **só as
+balas dão nota**: acertar o professor enche o anel em volta dele, e a cada tantas dúvidas ele joga
+uma em algum lugar do campo. É preciso ir buscá-la, e ela solta uma onda que limpa os tiros em volta. O **Ponto Extra
 dele também é uma bala**, com o mesmo brinde. O resto é ler o problema antes de correr. Na
 **programação linear**, a região viável protege da chuva de restrições, o Simplex só anda pelos
 vértices, e a seta do objetivo diz em qual deles está a bala de verdade (as outras são só o

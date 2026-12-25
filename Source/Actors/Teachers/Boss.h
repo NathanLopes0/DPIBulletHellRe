@@ -175,6 +175,12 @@ public:
     /// Ferreira duram o dobro: o acerto vale pouco mais que a metade, e a nota anda no ritmo das outras.
     [[nodiscard]] virtual float FatorDoGanho() const { return 1.0f; }
 
+    /// Este professor so da nota no que ele mesmo entrega (as balas de caramelo do Mauro): nada mais sobe a
+    /// nota - nem o acerto nele, nem o raspao, nem a fase limpa. O que pagariam fica guardado
+    /// (Battle::GanhoGuardado), e e ele quem o troca por entregas. O que
+    /// sobra guardado quando a luta acaba se perde, com o bonus da ultima fase.
+    [[nodiscard]] virtual bool SoPagaNoQueEntrega() const { return false; }
+
     // ---- As fases ----
 
     /// A fase em cujo fim a nota decide (Nota::AposTerceiraFase): a terceira, para quase todos; o
