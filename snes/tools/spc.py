@@ -21,9 +21,9 @@ SAMPLES_AT = 0x0700
 RATE = 16000
 
 SFX = [  # (nome no C, arquivo, volume)
-    ('SFX_TIRO', 'plst00.wav', 0x28),
-    ('SFX_DISPARO_A', 'tan00.wav', 0x30),
-    ('SFX_DISPARO_B', 'tan01.wav', 0x30),
+    ('SFX_TIRO', 'tiro1.wav', 0x28),
+    ('SFX_DISPARO_A', 'disparo1.wav', 0x7f),
+    ('SFX_DISPARO_B', 'disparo2.wav', 0x7f),
     ('SFX_DANO', 'branco.wav', 0x7f),
     ('SFX_PONTO_EXTRA', 'powerup.wav', 0x68),
     ('SFX_TOQUE', 'toque.wav', 0x60),
@@ -263,7 +263,7 @@ def driver(nsfx):
 
 
 # ---------------------------------------------------------------- BRR
-def load_wav(path, max_s=None):
+def load_wav(path):
     w = wave.open(path)
     n, ch, sw, fr = w.getnframes(), w.getnchannels(), w.getsampwidth(), w.getframerate()
     raw = w.readframes(n)
@@ -278,8 +278,6 @@ def load_wav(path, max_s=None):
     x = np.convolve(x, k, mode='same')
     t = np.arange(0, len(x) - 1, fr / RATE)
     y = np.interp(t, np.arange(len(x)), x)
-    if max_s:
-        y = y[:int(max_s * RATE)]
     peak = np.abs(y).max() or 1
     y = y * min(1.0, 30000 / peak)
     # some no fim, sem estalo
@@ -348,7 +346,7 @@ def main():
     addr = SAMPLES_AT
     blobs = bytearray()
     for name, f, _ in SFX:
-        brr = brr_encode(load_wav(os.path.join(SND, f), 0.42 if f.startswith('tan') else None))
+        brr = brr_encode(load_wav(os.path.join(SND, f)))
         directory += bytes([addr & 255, addr >> 8, addr & 255, addr >> 8])
         blobs += brr
         print(f'{name:16s} {f:16s} {len(brr):6d} bytes @ ${addr:04X}')

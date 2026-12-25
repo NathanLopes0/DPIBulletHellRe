@@ -206,8 +206,7 @@ void Player::Atirar() {
         ++mDisparos;
     }
 
-    auto* audio = mScene->GetGame()->GetAudio();
-    audio->SetSoundVolume(audio->PlaySound("plst00.wav", false, "tiro", LimiteDeSom::kTiro), kVolumeDoTiro);
+    mScene->GetGame()->GetAudio()->TocarVariacao(LimiteDeSom::kSomDoTiro, LimiteDeSom::kTiro, kVolumeDoTiro);
 
     mRecargaDoTiro = kEntreTiros;
     // No foco o aluno mira um vao: o corpo fica quieto.
