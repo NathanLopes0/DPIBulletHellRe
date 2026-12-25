@@ -324,9 +324,9 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   sempre assume. Nesta tela ela não vale no gabinete. Fora dele, nada muda.
 - **Desde o passo 9** (S12): a etiqueta da classe diz quantos o aluno já tem
   dela (`TIRO 2/3`), e a carta que fecha um combo diz qual vem junto
-  (`+ COMBO: compilação`, em dourado). Escolhida, ela ganha o carimbo `COMBO!`,
+  (`+ COMBO: linkagem`, em dourado). Escolhida, ela ganha o carimbo `COMBO!`,
   e a linha de baixo diz os dois: "Você aprendeu *pipeline* e fechou o combo:
-  compilação."
+  linkagem."
 - **Desde a classe Ponto Extra** (4.8): a carta que o libera leva a etiqueta amarela
   `LIBERA O PONTO EXTRA`, e, com o cursor nela, a linha de baixo diz o que ele é: "acerte o
   professor para ganhar estrelas, e gaste no Botão 2" — em dupla, também "Gastar também
@@ -407,7 +407,7 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
     e só conta o centro do colisor: a imunidade (o 404, o `try`) passa por ela, e o
     que desfaz acerto a desfaz. No resultado ela aparece pelo nome.
   - **Com os poderes**: o professor parado (o `HLT` e a interrupção) para o relógio
-    das zonas. Quem muda de lugar de uma vez (o não-determinismo) não escolhe um lugar
+    das zonas. Quem muda de lugar de uma vez (o não determinismo) não escolhe um lugar
     numa zona que vale (`Campo::EmZona`), e quem salta tem 0,8 s de graça para sair de uma. A mesma
     graça vale para quem está preso na corrente do Vitor, contada de quando ela solta:
     ninguém leva a zona de que não teve como sair.
@@ -627,7 +627,7 @@ classe** dá o **combo** dela (D15).
   três de outra e uma de sobra), e o mais cedo que um chega é depois da terceira
   prova — a tempo das cinco últimas.
 - **Na escolha**, a etiqueta da classe diz quantos o aluno já tem (`TIRO 2/3`), e
-  a carta que fecha um combo diz qual vem junto (`+ COMBO: compilação`), como
+  a carta que fecha um combo diz qual vem junto (`+ COMBO: linkagem`), como
   na seção S4.
 - **As alavancas do motor** — a mudança de arquitetura do passo: cada poder tem
   o **seu relógio** (`Aprendizados::RelogioDoPoder`), que o
@@ -650,7 +650,7 @@ classe** dá o **combo** dela (D15).
   hoje e para os que vierem, sem um caso para cada um. Os de raspão não têm relógio,
   e sim uma conta; a alavanca deles é `Poder::ComecarDeUm`.
 - **Os combos**:
-  - **tiro → compilação** (`gcc -O2`): aos 5 s, e depois a cada 10 s, os poderes
+  - **tiro → linkagem** (`gcc -O2`; no código, `Compilacao`, o nome de antes): aos 5 s, e depois a cada 10 s, os poderes
     de tiro agem juntos, e sai a Dúvida compilada: tantas Dúvidas juntas quantos
     poderes de tiro o caderno tem, no mínimo três, uma em cima da outra, num anel
     com o nome `a.out`. Ela é **grande** (2,2 vezes uma Dúvida, no desenho e no
@@ -683,7 +683,7 @@ classe** dá o **combo** dela (D15).
     a 80% da velocidade de sempre, e não pela metade, e o tempo dos poderes da classe corre uma
     vez e meia mais depressa (`Poder::AcelerarNoFoco`): a onda do *polling* vem a cada 1,3 s, e
     o lote enche em 2 s.
-- **O que mudou depois da primeira medida** (seção 7.5): a compilação era do tamanho de
+- **O que mudou depois da primeira medida** (seção 7.5): a linkagem era do tamanho de
   uma Dúvida e mirava onde o professor estava: lenta assim, errava, e mal mexeu na nota.
   Ficou grande, mira no encontro e elimina o código morto. O combo da classe de movimento,
   o *cache*, saiu com ela (4.9).
@@ -695,10 +695,10 @@ classe** dá o **combo** dela (D15).
   dela entre as cinco primeiras provas (`Combos::Possiveis`) — em 173 dos 1000
   (tiro, campo e movimento) e 316 (defesa).
 - **Medir** (S10): a linha de base do semestre tem uma luta por combo — a `c8_e4`
-  (compilação), a `c17_e4` (*off-by-one*), a `c46_e4` (redundância) e a `c41_e4`
+  (linkagem), a `c17_e4` (*off-by-one*), a `c46_e4` (redundância) e a `c41_e4`
   (interrupção), do piloto que monta *build*, e a `c7_e4`, o *overflow*, e a `c9_e4`, o modo
   kernel, com o caderno montado à mão — e a `c20_e8`, em que ele chega à última prova com dois
-  (compilação e *off-by-one*). As sementes mudam quando o sorteio muda.
+  (linkagem e *off-by-one*). As sementes mudam quando o sorteio muda.
 
 ### S13. As conexões — *primeira entrega do Buildcraft; 65 desde 25/12/2026*
 
@@ -784,7 +784,7 @@ as da proposta que o Nathan aprovou.
   | detector de deadlock | deadlock + kill -9 | Cada deadlock acha o próximo culpado: o kill -9 fica armado na hora. | Uma vez a cada 3 s. |
   | correlação espúria | alucinação + correlação | Correlação não é causa, mas convence: o professor alucina na hora. | Sem esperar a vez dela. Uma vez a cada 6 s. |
   | código de Hamming | ECC + fecho de Kleene | Cada palavra do fecho de Kleene leva bits de paridade, que recarregam o ECC. | 30% da recarga por palavra. |
-  | teste instável | não-determinismo + caso de borda | Cada defeito do caso de borda ora passa, ora falha: adianta o não-determinismo. | Metade da espera, uma vez a cada 2 s. |
+  | teste instável | não determinismo + caso de borda | Cada defeito do caso de borda ora passa, ora falha: adianta o não determinismo. | Metade da espera, uma vez a cada 2 s. |
   | evento concorrente | condição de corrida + observer | Dois tiros que se destroem são um evento: os olhos do observer atiram. | Uma vez a cada 1,5 s. |
   | ponteiro pendente | escopo + ponteiro | Quando o escopo se abre, tiros do professor ficam pendentes: você pode derrubá-los. | Os oito mais perto, a até 320 px; os ponteiros vão atrás. |
   | rede profunda | neurônio + regressão | O disparo do neurônio passa para mais uma camada, e acerta o professor de novo. | Três acertos, uma vez a cada 2 s. |
@@ -918,7 +918,7 @@ as da proposta que o Nathan aprovou.
   semente 1, foi de aprovada, com 86, a reprovada, com 40, com outros cadernos nos dois
   alunos: na regravação anterior ela tinha ido de 34 a 86. São poucas lutas para dizer se
   o semestre ficou mais difícil, e isso não foi medido.
-- **De fora, de propósito**: *fork* + não-determinismo e lista + coletor, que só
+- **De fora, de propósito**: *fork* + não determinismo e lista + coletor, que só
   multiplicariam uma o número da outra. As afinidades também não entraram.
 
 ### S14. As horas complementares — *feito em 24/12/2026*
@@ -1062,7 +1062,7 @@ matéria, os pilotos `caca` e `segue`), e o código passou por revisão. No marc
   está velha desde antes deste passo), e só duas lutas mudam em relação à base:
   `s1_e5_com` (36,32 → 68,92) e `s1_e6_com` (63,90 → 64,22). A INF 110, que não
   tinha carta, agora dá cinco: na semente 1 o piloto pega o `return` na etapa 4
-  e fecha a compilação, e o caderno das etapas 5 e 6 muda. A gravação nova
+  e fecha a linkagem, e o caderno das etapas 5 e 6 muda. A gravação nova
   espera a autorização para o `--atualizar`.
 
 ### 4.2 Depois do passo 12
@@ -1097,7 +1097,7 @@ dos poderes novos no próximo marco.
 - O erro de compilação trava o professor como o HLT: o chefe que atira por conta
   própria depois do `Boss::OnUpdate` segue atirando.
 - Com o aluno parado, o filho do `fork()` fica embaixo dele: só o `pid` aparece.
-- O balanceamento usa o espelho do não-determinismo (`Poderes/INF331.h`).
+- O balanceamento usa o espelho do não determinismo (`Poderes/INF331.h`).
 - O Round Robin reconhece o tiro como o semáforo (endereço e idade) e só prende
   a posição; o *swap* usa a memória dos raspões do aluno (`Acerto::Memoria`), e
   o tiro que raspou com o *swap* cheio não volta a ser visto.
@@ -1491,7 +1491,7 @@ seus (o detector e o PCR estão na reserva, seção 5.3).
 | INF 220 · Thiago · Banco de Dados | `SELECT` | `ROLLBACK` | `DISTINCT` | `ORDER BY` | `LIMIT` (campo) | `TRIGGER` | `JOIN` |
 | INF 213 · Salles · Estruturas de Dados | árvore de busca | lista encadeada | pilha | árvore AVL | *heap* (defesa) | vetor dinâmico | recursão |
 | INF 250 · Ricardo · Organização de Computadores | *pipeline* | ECC | `HLT` | *overclock* | predição de desvio (tiro) | DMA | SIMD |
-| INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não-determinismo | o autômato rejeita | fecho de Kleene | estado morto (campo) | lema do bombeamento | palavra vazia |
+| INF 331 · Vladimir · Linguagens Formais e Autômatos | máquina de Turing | não determinismo | o autômato rejeita | fecho de Kleene | estado morto (campo) | lema do bombeamento | palavra vazia |
 | INF 332 · Arroyo · Projeto e Análise de Algoritmos | divisão e conquista | n-rainhas | partição | fecho convexo | algoritmo guloso (tiro) | problema da mochila | busca binária |
 | INF 321 · Lucas · Programação Web | CSS responsivo | `404` | `301` | *event bubbling* | `Promise` (tiro) | `localStorage` | *polling* |
 | INF 340 · Luizinho · Linguagens de Programação | avaliação preguiçosa | `try`/`catch` | coletor de lixo | *duck typing* | escopo (campo) | sobrecarga de operador | gerador |
@@ -1503,7 +1503,7 @@ seus (o detector e o PCR estão na reserva, seção 5.3).
 | INF 451 · Goulart · Sistemas Operacionais | *swap* | *snapshot* | Round Robin | `chmod 777` | `kill -9` (defesa) | *overcommit* | `sleep()` |
 
 Onze vêm do catálogo de antes (o `return`, a árvore, o *overclock*, o
-`SELECT`, a avaliação preguiçosa, o não-determinismo, o CSS, o `fork()`, a
+`SELECT`, a avaliação preguiçosa, o não determinismo, o CSS, o `fork()`, a
 divisão e conquista, o *observer* e o *snapshot*) e a regressão vem da reserva,
 agora sem níveis; os que pediam o foco agem sozinhos. Os outros vinte e sete
 são novos, e nove deles são a versão passiva de um poder de orientador. Essa
@@ -1725,11 +1725,11 @@ uma a cada duas.
   anda nela de um lado para o outro, uma casa a cada 0,2 s. Cada `1` lido solta
   uma Dúvida daquela casa, para cima. O programa é um castor ocupado: a cada
   volta ele escreve mais um `1`, do meio para as pontas, e mais Dúvidas saem;
-  com a fita cheia, ela é apagada e o programa recomeça. Na compilação (S12), a
+  com a fita cheia, ela é apagada e o programa recomeça. Na linkagem (S12), a
   cabeça lê a fita toda de uma vez. *Se vê*: a fita, com `0` e `1` em traço de
   letra de código; a cabeça, um triângulo em cima da casa lida, e o estado
   (`q2`) no fim da fita; o `1` lido pisca quando a Dúvida sai.
-- **não-determinismo** (defesa) — *do catálogo de antes*, agora sozinho.
+- **não determinismo** (defesa) — *do catálogo de antes*, agora sozinho.
   *Joga*: a cada 12 s, o aluno abre um ramo: por 2 s ele está em dois estados,
   ele e o espelho dele, do outro lado do campo (nos mesmos limites do aluno),
   que anda espelhado e atira junto — cada Dúvida do gatilho sai também do
@@ -1791,7 +1791,7 @@ uma a cada duas.
   Dúvidas por disparo, em média). A Dúvida que outro poder segura (a
   promessa no ar, a que gira no CSS; abaixo) espera para se dividir: o voo dela
   conta de novo quando ela é solta. Na
-  compilação (S12), a próxima Dúvida do gatilho já se divide. *Se vê*: cada
+  linkagem (S12), a próxima Dúvida do gatilho já se divide. *Se vê*: cada
   divisão deixa um `÷` e o traço da recursão, de onde ela se dividiu até cada
   filha, que some em 0,3 s.
 - **n-rainhas** (defesa). *Joga*: a cada 10 s, um tabuleiro de 4 × 4 casas de
@@ -1896,7 +1896,7 @@ uma a cada duas.
   Dúvidas para o alto. Cabem quatro no campo; a quinta força a mais velha. *Se
   vê*: cada *thunk* é um `λ` numa caixinha que pulsa devagar, com um pontilhado
   subindo até o alto; forçada, o `λ` vira um `!` e a caixa solta a rajada. Na
-  compilação (S12), a análise de rigor do `-O2` força os *thunks* do campo todos
+  linkagem (S12), a análise de rigor do `-O2` força os *thunks* do campo todos
   de uma vez.
 - **`try`/`catch`** (defesa). *Joga*: a cada 15 s, um bloco `try` se abre em
   volta do aluno por 3 s. O acerto que vier nele é capturado: não tira nota, e o
@@ -1942,7 +1942,7 @@ uma a cada duas.
   é uma escolha. Enquanto o retorno espera, não sai chamada nova: uma função por
   vez. *Se vê*: um cartão branco com `f(x)` em letra de código, logo acima da
   Dúvida (ela cobre o meio do cartão); na volta ele diz `return 3` (as chamadas
-  seguidas); pegá-lo fecha um `{ }` em volta do aluno. Na compilação (S12), a
+  seguidas); pegá-lo fecha um `{ }` em volta do aluno. Na linkagem (S12), a
   chamada sai na hora.
 - ***breakpoint*** (defesa). *Joga*: o primeiro tiro que chega a 60 px do aluno
   para ali por 1,5 s, como num depurador; um a cada 2 s. O aluno sai do caminho
@@ -1971,7 +1971,7 @@ uma a cada duas.
   240° por segundo, sem perder a rapidez. Se foi um projétil derrubável, ela vai no
   seguinte (`*p++`, desde a revisão do equilíbrio, 7.8): o mais perto de onde aquele
   caiu, a até 360 px; se esse some, no seguinte dele, e sem vizinho, no professor.
-  Quem quer limpar o campo derruba um, e os ponteiros seguem a lista. Na compilação
+  Quem quer limpar o campo derruba um, e os ponteiros seguem a lista. Na linkagem
   (S12), a próxima já é um ponteiro. *Se vê*: o rótulo `*p` ou `*p++` em cima dela, e
   uma seta tracejada até o alvo enquanto ela voa.
 - **acumulador** (Ponto Extra; passo 16). *Joga*: cada Ponto Extra gasto na prova vale mais
@@ -1991,7 +1991,7 @@ uma a cada duas.
   também dele, no mesmo rumo (as dos outros poderes não se repetem). Ele não
   leva tiro: é só processo. *Se vê*: o filho é o aluno em contorno, com o `pid`
   em cima (`pid 2`), ligado ao pai por um traço fino que pulsa; no fim,
-  `exit(0)`. Na compilação (S12), o `fork()` é na hora.
+  `exit(0)`. Na linkagem (S12), o `fork()` é na hora.
 - **condição de corrida** (defesa), reativa desde a revisão do equilíbrio (7.8).
   *Joga*: dois tiros do professor que chegam ao mesmo lugar, na mesma hora, se
   destroem. Eles se encostam a até 200 px do aluno, vindos de rumos diferentes (25
@@ -2022,7 +2022,7 @@ uma a cada duas.
   ela segue como estava: ela é chamada logo antes das colisões, depois de os
   outros poderes andarem, e a que outro já pegou fica com ele. O salto não varre
   o caminho (`PlayerProjectile::Saltar`): ela não acerta o que ficou entre o
-  aluno e o professor. Na compilação (S12), a próxima já é remota. *Se vê*: onde
+  aluno e o professor. Na linkagem (S12), a próxima já é remota. *Se vê*: onde
   ela some, `rpc()`; onde aparece, `200 OK`; e um tracejado entre os dois
   lugares — a rede — que some em meio segundo.
 - **produtor-consumidor** (Ponto Extra; passo 16). *Joga*: o professor produz as estrelas, e
@@ -2048,7 +2048,7 @@ uma a cada duas.
   professor, a reta tracejada que passa por eles e segue adiante, e o `x` do
   previsto, onde a Dúvida mira; o carimbo `R² = 0,99` quando todas miram e `R² = 0`
   quando ele recomeça. A reta é a dos mínimos quadrados dos lugares do último
-  segundo, um a cada 0,1 s; a mira é uma só, quando ela sai. Na compilação (S12), a
+  segundo, um a cada 0,1 s; a mira é uma só, quando ela sai. Na linkagem (S12), a
   próxima já mira.
 - ***outlier*** (defesa). *Joga*: a cada 15 s, por 2,5 s, o aluno fica fora da
   curva: os tiros que chegam a 90 px dele desviam. *Se vê*: o sino da gaussiana
@@ -2096,7 +2096,7 @@ uma a cada duas.
   aluno, ligado ao professor por um fio pontilhado (a inscrição); no `notify()`,
   um pulso corre do professor até cada olho, que pisca e atira. Mudar de
   direção é virar mais de 60 graus, no máximo um `notify()` a cada 0,4 s. Na
-  compilação (S12), um olho se inscreve na hora.
+  linkagem (S12), um olho se inscreve na hora.
 - **testes** (defesa). *Joga*: a cada 8 s sem levar tiro, um teste passa, até
   três. O acerto que viria quebra um teste em vez de tirar nota. *Se vê*: os três
   testes em cima do aluno, `✓` quando passam e `✗` quando quebram; o carimbo
@@ -2117,7 +2117,7 @@ uma a cada duas.
 - **bala de prata** (tiro; o quinto) — *da reserva* —, carregada pelo aluno desde a
   revisão do equilíbrio (7.8). *Joga*: dezesseis acertos no professor a carregam, e
   ela sai, mirada nele: cinco Dúvidas juntas, uma em cima da outra, que voam como uma
-  só e acertam como cinco. Levar um tiro tira metade da carga. Na compilação (S12),
+  só e acertam como cinco. Levar um tiro tira metade da carga. Na linkagem (S12),
   ela sai na hora, sem gastar a carga. *Se vê*: a bala, maior, num anel prateado; o
   carimbo `no silver bullet?` quando ela sai.
 - **entrega contínua** (Ponto Extra; passo 16). *Joga*: a cada 20 s sem levar tiro, uma
@@ -2141,7 +2141,7 @@ uma a cada duas.
   era um escudo em volta do aluno. Quanto mais cheia a tela, mais raspões e
   mais Dúvidas. *Se vê*: o tiro raspado encolhe num risco até o ícone do disco,
   no pé do campo, que acende com o contador; na volta, a Dúvida sai do disco.
-  Cabem oito no *swap*. Na compilação (S12), os que estão nele voltam na hora.
+  Cabem oito no *swap*. Na linkagem (S12), os que estão nele voltam na hora.
 - ***snapshot*** (defesa) — *já em jogo* (passo 3). *Joga*: a VM do aluno tira
   um *snapshot* a cada 5 s em que ele não leva tiro. O acerto que viria é
   desfeito: a VM restaura, o aluno volta para onde estava no *snapshot*, pelo
@@ -2567,7 +2567,7 @@ Ainda sem agravante nenhum (S7).
 
 | Luta | Matéria | Sem nada | O caderno sem o combo | Com o combo | O caderno |
 |---|---|---|---|---|---|
-| `c166_e4` | INF 420 | 0,00! · 30 | 77,62 · 38 | 71,72 · 28 | `SELECT`, árvore, *pipeline* e a compilação |
+| `c166_e4` | INF 420 | 0,00! · 30 | 77,62 · 38 | 71,72 · 28 | `SELECT`, árvore, *pipeline* e a linkagem |
 | `c193_e4` | INF 420 | 0,00! · 15 | 0,00! · 44 | 64,82 · 36 | índice, fila circular, *overclock* e o *cache* |
 | `c296_e4` | INF 310 | 0,00! · 36 | 57,09! · 34 | 83,25 · 9 | `ROLLBACK`, lista, ECC e a redundância |
 | `c7_e4` | INF 420 | 37,35! · 31 | 65,25 · 35 | 81,37 · 30 | `DISTINCT`, pilha, `HLT` e a interrupção, montado à mão |
@@ -2576,7 +2576,7 @@ Ainda sem agravante nenhum (S7).
   fecha um combo a tempo da quarta prova, uma para cada combo que ele fecha
   (S12) — e por acaso com as mesmas três da classe que a tabela de baixo monta
   à mão. A interrupção ele nunca fecha. As duas que o caderno sozinho perdia (a
-  `c193` e a `c296`) passam com o combo, e na `c166` a compilação baixa a nota
+  `c193` e a `c296`) passam com o combo, e na `c166` a linkagem baixa a nota
   (77,62 → 71,72) com dez acertos sofridos a menos: uma luta só é uma amostra
   só, como as seções 7.2 a 7.4 já diziam, e a tabela de baixo é a leitura
   melhor.
@@ -2589,7 +2589,7 @@ Ainda sem agravante nenhum (S7).
 |---|---|---|---|---|
 | — (sem nada) | 28,97! · 33 | 70,15 · 26 | 37,35! · 31 | 0,00! · 19 |
 | `SELECT`, árvore, *pipeline* | 86,35 · 39 | 78,87 · 24 | 75,59 · 35 | 72,84 · 26 |
-| … e a compilação | 86,74 · 36 | 86,26 · 19 | 77,28 · 29 | 79,22 · 24 |
+| … e a linkagem | 86,74 · 36 | 86,26 · 19 | 77,28 · 29 | 79,22 · 24 |
 | índice, fila circular, *overclock* | 78,92 · 38 | 68,77 · 24 | 78,71 · 39 | 38,64! · 29 |
 | … e o *cache* | 77,07 · 31 | 74,23 · 19 | 79,60 · 24 | 71,27 · 20 |
 | `ROLLBACK`, lista, ECC | 83,49 · 23 | 70,97 · 16 | 71,64 · 18 | 66,13 · 23 |
@@ -2600,7 +2600,7 @@ Ainda sem agravante nenhum (S7).
 O que elas dizem:
 
 - **Os quatro ajudam na média e baixam os acertos sofridos**, somadas as quatro
-  provas: a compilação dá +4,0 na nota (124 acertos sofridos viram 108), o
+  provas: a linkagem dá +4,0 na nota (124 acertos sofridos viram 108), o
   *cache* +9,3 (130 → 94), a redundância +13,5 (80 → 20) e a interrupção +1,2
   (94 → 79).
 - **A redundância é o mais forte**: com o `ROLLBACK`, a lista e o ECC, o aluno
@@ -2629,7 +2629,7 @@ O que elas dizem:
 | só a espera menor | 63,20 | 37,10! |
 | a de agora: o salto só no acerto (`Cache::Destino`), e a espera menor | 79,60 | 64,82 |
 
-  O salto era o que piorava. A compilação da primeira versão, do tamanho de uma
+  O salto era o que piorava. A linkagem da primeira versão, do tamanho de uma
   Dúvida e mirando onde o professor estava, mal mexeu na nota (75,6 → 73,1 na
   s7 e4; 77,6 → 71,3 na s166 e4).
 - **Os números do plano ficam**: nenhum combo piora a média, e o mais forte e o
@@ -2640,7 +2640,7 @@ O que elas dizem:
   com o escorregão do gradiente fica para quando se medir o gradiente de novo.
 - **Proposta** para o passo 10: medir os poderes novos (INF 331, INF 332 e
   INF 321) do mesmo jeito, nas quatro provas de Difícil, e ver se algum muda o
-  que o combo da classe dele leva (a compilação leva o efeito de cada poder de
+  que o combo da classe dele leva (a linkagem leva o efeito de cada poder de
   tiro do caderno).
 
 ### 7.6 A conta de P4 no passo 10
@@ -2676,7 +2676,7 @@ INF 321 com os cinco poderes cada. Ainda sem agravante nenhum (S7).
 | — (sem nada) | 28,97! · 33 | 70,15 · 26 | 37,35! · 31 | 0,00! · 19 | — | 109 |
 | máquina de Turing | 78,85 · 39 | 77,41 · 23 | 70,21 · 30 | 75,12 · 35 | +41,3 | 127 |
 | fecho de Kleene | 38,31! · 32 | 75,05 · 25 | 20,98! · 34 | 0,00! · 19 | −0,5 | 110 |
-| não-determinismo | 70,84 · 34 | 63,55 · 21 | 64,32 · 35 | 24,02! · 27 | +21,6 | 117 |
+| não determinismo | 70,84 · 34 | 63,55 · 21 | 64,32 · 35 | 24,02! · 27 | +21,6 | 117 |
 | o autômato rejeita | 68,14 · 38 | 76,79 · 26 | 25,47! · 34 | 0,00! · 21 | +8,5 | 119 |
 | estado morto | 35,48! · 30 | 65,72 · 20 | 70,54 · 36 | 0,00! · 22 | +8,8 | 108 |
 | divisão e conquista | 80,56 · 39 | 70,77 · 24 | 71,15 · 30 | 36,52! · 31 | +30,6 | 124 |
@@ -2695,10 +2695,10 @@ INF 321 com os cinco poderes cada. Ainda sem agravante nenhum (S7).
 | Caderno | s1 e4: INF 110, Difícil +1 | s1 e5: INF 425, Difícil +2 | s7 e4: INF 420, Difícil +1 | s7 e5: INF 425, Difícil +2 | Média da nota | Acertos sofridos |
 |---|---|---|---|---|---|---|
 | Turing, divisão, CSS | 60,54 · 32 | 80,90 · 24 | 70,30 · 45 | 72,35 · 31 | +36,9 | 132 |
-| … e a compilação | 65,48 · 31 | 85,95 · 23 | 85,90 · 32 | 79,72 · 29 | +45,1 | 115 |
+| … e a linkagem | 65,48 · 31 | 85,95 · 23 | 85,90 · 32 | 79,72 · 29 | +45,1 | 115 |
 | Kleene, amortizada, `transition` | 26,91! · 35 | 70,37 · 26 | 59,99! · 38 | 0,00! · 19 | +5,2 | 118 |
 | … e o *cache* | 73,23 · 36 | 78,87 · 23 | 36,90! · 31 | 17,97! · 28 | +17,6 | 118 |
-| não-determinismo, rainhas, `404` | 69,31 · 32 | 70,74 · 17 | 72,97 · 30 | 62,34 · 20 | +34,7 | 99 |
+| não determinismo, rainhas, `404` | 69,31 · 32 | 70,74 · 17 | 72,97 · 30 | 62,34 · 20 | +34,7 | 99 |
 | … e a redundância | 62,53 · 34 | 62,15 · 21 | 66,64 · 25 | 30,02! · 26 | +21,2 | 106 |
 | rejeita, partição, `301` | 73,95 · 34 | 68,04 · 28 | 71,58 · 36 | 62,36 · 29 | +34,9 | 127 |
 | … e a interrupção | 73,00 · 36 | 74,46 · 21 | 80,92 · 39 | 75,59 · 22 | +41,9 | 118 |
@@ -2707,7 +2707,7 @@ O que elas dizem:
 
 - **A máquina de Turing é o mais forte da leva**: +41,3 na média, e passa nas
   quatro; sozinha, chega perto da *build* de `SELECT`, árvore e *pipeline* da
-  seção 7.5 (+44,3). Depois vêm a divisão (+30,6) e o não-determinismo (+21,6).
+  seção 7.5 (+44,3). Depois vêm a divisão (+30,6) e o não determinismo (+21,6).
 - **Os de movimento baixam a nota do piloto**: a `transition` (−17,1, zerando
   três das quatro), a análise amortizada (−10,6) e o fecho de Kleene (−0,5). Os
   acertos sofridos quase não mudam (116, 117 e 110, contra 109): o que cai é a
@@ -2717,11 +2717,11 @@ O que elas dizem:
   defeito dos poderes; é o primeiro a ver no passo seguinte, antes dos
   agravantes. (Visto na revisão do equilíbrio, 7.8: na `transition`, era a regra,
   que fazia de todo toque para o lado um impulso.)
-- **O combo da classe ajuda em três das quatro *builds***: a compilação (+36,9 →
+- **O combo da classe ajuda em três das quatro *builds***: a linkagem (+36,9 →
   +45,1), o *cache* (+5,2 → +17,6) e a interrupção (+34,9 → +41,9). **A
   redundância, aqui, piora** (+34,7 → +21,2; 99 → 106 acertos sofridos), ao
   contrário da seção 7.5. Também fica para investigar; uma hipótese, não
-  medida: o não-determinismo e o `404` agem pelo relógio, e encher a espera
+  medida: o não determinismo e o `404` agem pelo relógio, e encher a espera
   deles pode fazê-los agir fora da hora em que o tiro chega.
 - **O guloso, o CSS, o `404` e o `301` mal mexem sozinhos** (+0,4 a +6,8).
 
@@ -2782,9 +2782,9 @@ cinco:
 |---|---|---|---|
 | defesa | lista, n-rainhas, ECC (e a redundância) | *breakpoint* | *snapshot* |
 | campo | `DISTINCT`, pilha, `HLT` (e a interrupção) | coletor | Kanban |
-| tiro | árvore, Turing, *Promise* (e a compilação) | ponteiro | *observer* |
+| tiro | árvore, Turing, *Promise* (e a linkagem) | ponteiro | *observer* |
 | movimento | fila, amortizada, *transition* (e o *cache*) | gradiente | troca de contexto |
-| híbrida | árvore, rejeita, *Promise* | retropropagação (e a compilação) | *observer* |
+| híbrida | árvore, rejeita, *Promise* | retropropagação (e a linkagem) | *observer* |
 | só defesa | `ROLLBACK`, lista, ECC (e a redundância) | *breakpoint* | `kill -9` |
 
 Para isso, a luta do semestre com `--relatorio` ganhou a linha `MEDIDA`

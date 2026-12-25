@@ -180,7 +180,7 @@ namespace Aprendizados {
              "30% da recarga por palavra.",
              {Quando::Agiu, Id::Kleene, Efeito::Encher, 0.3f, 1, 1.0f, "paridade ok"}},
             {Conexao::TesteInstavel, Id::NaoDeterminismo, Id::CasoDeBorda, "teste instável",
-             "Cada defeito do caso de borda faz o espelho do não-determinismo vir mais cedo.",
+             "Cada defeito do caso de borda faz o espelho do não determinismo vir mais cedo.",
              "Metade da espera, uma vez a cada 2 s.",
              {Quando::Agiu, Id::CasoDeBorda, Efeito::Encher, 0.5f, 1, 2.0f, "flaky"}},
             {Conexao::EventoConcorrente, Id::CondicaoDeCorrida, Id::Observer, "evento concorrente",

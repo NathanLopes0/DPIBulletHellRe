@@ -2265,7 +2265,7 @@ TEST_CASE("Semestre: a tela diz o que o aluno aprendeu") {
     c.Aprender(Id::Select);
     Aprendizados::Combos::Aprender(c, Id::Agentes);
     CHECK(QuadroDoSemestre::Caderno(c) ==
-          "Aprendizados: overclock, árvore de busca, SELECT, agentes, compilação (combo).");
+          "Aprendizados: overclock, árvore de busca, SELECT, agentes, linkagem (combo).");
     // As conexoes, numa linha so delas, com as duas pecas.
     Aprendizados::Caderno d;
     d.Aprender(Id::Guardrails);

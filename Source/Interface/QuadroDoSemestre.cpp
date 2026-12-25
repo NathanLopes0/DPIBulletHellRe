@@ -39,7 +39,7 @@ namespace {
         return m.nomeCompleto.empty() ? m.nome : m.nome + " (" + m.nomeCompleto + ")";
     }
 
-    /// "overclock, árvore de busca, compilação (combo)", na ordem do caderno.
+    /// "overclock, árvore de busca, linkagem (combo)", na ordem do caderno.
     std::string Itens(const Aprendizados::Caderno& caderno) {
         std::string itens;
         for (const Aprendizados::Id id : caderno.Itens()) {
