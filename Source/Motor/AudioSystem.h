@@ -91,8 +91,12 @@ public:
     // Resumes the sound if it is currently paused.
     void ResumeSound(SoundHandle sound);
 
-    // Stops all sounds on all channels.
-    void StopAllSounds();
+    /// Para todos os sons de todos os canais. 'menos': o que continua (a musica que atravessa a troca de
+    /// tela); sem ele, nenhum.
+    void StopAllSounds(SoundHandle menos = {});
+
+    /// Se o som ainda esta num canal, tocando ou pausado.
+    [[nodiscard]] bool NoAr(SoundHandle sound) const { return mHandleMap.count(sound) > 0; }
 
     // Cache all sounds under Assets/Sounds.
     void CacheAllSounds();

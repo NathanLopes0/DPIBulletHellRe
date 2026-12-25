@@ -166,16 +166,15 @@ void AudioSystem::ResumeSound(SoundHandle sound)
 }
 
 // Stops all sounds on all channels.
-void AudioSystem::StopAllSounds()
+void AudioSystem::StopAllSounds(const SoundHandle menos)
 {
-    Mix_HaltChannel(-1);
-
-    for(auto & mChannel : mChannels)
+    for (int i = 0; i < static_cast<int>(mChannels.size()); i++)
     {
-        mChannel.Reset();
+        if (menos.IsValid() && mChannels[i] == menos) continue;
+        Mix_HaltChannel(i);
+        mHandleMap.erase(mChannels[i]);
+        mChannels[i].Reset();
     }
-
-    mHandleMap.clear();
 }
 
 // Cache all sounds under Assets/Sounds.

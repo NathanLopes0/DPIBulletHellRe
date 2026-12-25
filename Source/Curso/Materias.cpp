@@ -266,6 +266,11 @@ std::string ChaveDoAtalho(const std::string& codigo) {
     return "atalho@" + codigo;
 }
 
+std::string MusicaDaBatalha(const Materia* materia, const std::string& daProva) {
+    if (!daProva.empty()) return daProva;
+    return materia && !materia->musica.empty() ? materia->musica : kMusicaPadrao;
+}
+
 bool Lista::Escondida(const int indice, const Progresso& progresso) const {
     const Materia* m = Por(indice);
     if (m && m->tutorial) return true;

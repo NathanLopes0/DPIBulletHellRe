@@ -123,6 +123,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Font.h
         Source/Motor/AudioSystem.cpp
         Source/Motor/AudioSystem.h
+        Source/Motor/MusicaDasTelas.cpp
+        Source/Motor/MusicaDasTelas.h
         Source/Motor/Cadencia.cpp
         Source/Motor/Cadencia.h
         Source/Motor/LimiteDeSom.cpp

@@ -293,6 +293,7 @@ namespace {
                 const float rapidez = C::Await::kFator * PlayerProjectile::kVelocidade;
                 corpo->DefinirVelocidadeMaxima(rapidez);
                 corpo->SetVelocity(RumoAoProfessor(campo, tiro->GetPosition()) * rapidez);
+                tiro->Carregar(C::Await::kVale * tiro->Peso());
                 campo.Soltar(id);
                 mEsperam.erase(it);
                 ++resolvidas;

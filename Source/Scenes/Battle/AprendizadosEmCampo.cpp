@@ -159,7 +159,8 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
         // Recarga diz que age - na pilha, devolvendo tambem. Sem alavanca, o agindo nem e perguntado.
         Aprendizados::RelogioDoPoder& relogio = poder->Relogio();
         if (const Aprendizados::Ritmo* ritmo = poder->SeuRitmo()) relogio.Puxar(*ritmo);
-        relogio.Andar(deltaTime, relogio.naVez != 1.0f && poder->Recarga(*mCampo).agindo);
+        const bool segura = mCampo->clockParado && poder->EsperaOClock();
+        relogio.Andar(deltaTime, (segura || relogio.naVez != 1.0f) && poder->Recarga(*mCampo).agindo, segura);
         Medindo(mChaves[k], *poder, [&] { poder->Atualizar(*mCampo, deltaTime); });
     }
     // As conexoes leem o que os poderes avisaram no quadro - e o que o acerto do quadro anterior
@@ -180,6 +181,7 @@ void AprendizadosEmCampo::AoAntesDasColisoes(Battle& /*b*/) {
         Medindo(mNomesDasConexoes[k], *mConexoes[k], [&] { mConexoes[k]->AntesDasColisoes(*mCampo); });
     }
     mCampo->EsquecerAvisos();
+    mCampo->EsquecerEmpurroes();
 }
 
 void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {

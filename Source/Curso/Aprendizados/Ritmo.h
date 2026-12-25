@@ -67,8 +67,9 @@ namespace Aprendizados {
         float encher = 0.0f;
         /// O que ficou do quadro passado, no ritmo do poder: antes de andar e do Atualizar dele.
         void Puxar(const Ritmo& ritmo);
-        /// 'dt' s de luta valendo, com o poder agindo ou nao.
-        void Andar(float dt, bool agindo);
+        /// 'dt' s de luta valendo, com o poder agindo ou nao. 'segurada': o HLT parou os tiros de que a vez dele
+        /// precisa, e ela nao se gasta ate o clock voltar; fora da vez, a espera anda igual.
+        void Andar(float dt, bool agindo, bool segurada = false);
         /// Partir de 'quando' (s), no lugar do zero: antes da luta.
         void Partir(float quando) { t = desde = quando; }
         /// A barra 'dele' (Poder::Recarga), do poder de ritmo 'ritmo', para a grade: a primeira espera de

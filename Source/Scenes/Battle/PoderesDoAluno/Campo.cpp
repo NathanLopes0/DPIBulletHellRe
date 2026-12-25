@@ -90,6 +90,11 @@ namespace PoderesDoAluno {
         return soltos;
     }
 
+    void Campo::Empurrar(BossProjectile& tiro, const float dx) {
+        tiro.SetPosition(tiro.GetPosition() + Vector2(dx, 0.0f));
+        mEmpurrados[&tiro] += dx;
+    }
+
     std::vector<BossProjectile*> Campo::TirosEmVolta(const float alcance, const int quantos) const {
         const SDL_FRect f = batalha.GetPlayfieldBounds();
         std::vector<BossProjectile*> visiveis;
