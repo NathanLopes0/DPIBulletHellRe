@@ -185,37 +185,39 @@ TEST_CASE("Dados: Assets/como-jogar.json nao tem problema nenhum") {
     // precisa saber como voltar (requisitos-coop-2.md, D19).
     const int dupla = Manual::PaginaDaDupla(r.paginas);
     REQUIRE(dupla >= 0);
-    const auto& linhas = r.paginas[static_cast<std::size_t>(dupla)].linhas;
-    CHECK(linhas.size() <= static_cast<std::size_t>(Manual::kLinhasNoMaximo));
     bool branco = false;
-    for (const auto& linha : linhas) branco = branco || linha.find("branco") != std::string::npos;
+    for (int k = dupla; k <= Manual::UltimaDaDupla(r.paginas, dupla); ++k) {
+        for (const auto& t : r.paginas[static_cast<std::size_t>(k)].topicos) branco = branco || t.imagem == "branco";
+    }
     CHECK(branco);
     CHECK(r.paginas.size() > 0);
     // Quem entra com uma matricula nova ve a pagina das mencoes antes das fases (Game::IrParaASelecao).
     CHECK(Manual::PaginaDasMencoes(r.paginas) >= 0);
 
-    // O gabinete tambem tem o que ler: uma pagina so de teclas ficaria vazia la (Manual::Linhas). A
-    // das mencoes e escrita pelo jogo, e nao tem linhas.
     for (const auto& p : r.paginas) {
         CAPTURE(p.titulo);
-        CHECK((p.mencoes || !Manual::Linhas(p, true).empty()));
-        for (const auto& linha : p.linhas) {
-            CAPTURE(linha);
-            for (const char* tecla : {"Esc ", "Espaço", "W A S D", "setas"}) {
-                CHECK(linha.find(tecla) == std::string::npos);
+        std::vector<std::string> textos = {p.titulo};
+        for (const auto& t : p.topicos) {
+            textos.push_back(t.titulo);
+            textos.push_back(t.texto);
+            // A imagem existe, com os quadros que a tela toca.
+            if (t.imagem.empty()) continue;
+            CAPTURE(t.imagem);
+            CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Manual/" + t.imagem + ".png"));
+            const auto folha = nlohmann::json::parse(LerArquivo("Manual/" + t.imagem + ".json"));
+            CHECK(folha.at("frames").size() == static_cast<std::size_t>(Manual::kQuadrosDaImagem));
+        }
+        for (const auto& texto : textos) {
+            CAPTURE(texto);
+            // O gabinete nao tem teclado: nenhum texto cita uma tecla.
+            for (const char* tecla : {"Esc ", "Espaço", "W A S D", "setas"}) CHECK(texto.find(tecla) == std::string::npos);
+            // So o que a fonte desenha, e nenhuma marca sobra.
+            for (const auto jeito : {Painel::Jeito::SoOPainel, Painel::Jeito::ComATecla}) {
+                CHECK(Manual::Texto(texto, jeito).find_first_of("#$%&*+/;=@[\\]^_`{}~") == std::string::npos);
             }
+            // No computador nenhum botao e chamado pelo numero.
+            CHECK(Manual::Texto(texto, Painel::Jeito::ComATecla).find("Botão ") == std::string::npos);
         }
-
-        // So o que a fonte desenha.
-        std::vector<std::string> todas = Manual::Linhas(p, false);
-        todas.push_back(p.titulo);
-        for (const auto& linha : todas) {
-            CAPTURE(linha);
-            CHECK(linha.find_first_of("#$%&*+/;=@[\\]^_`{}~") == std::string::npos);
-        }
-        // No computador nenhum botao e chamado pelo numero, e no gabinete nenhuma marca sobra.
-        for (const auto& linha : Manual::Linhas(p, false)) CHECK(linha.find("Botão ") == std::string::npos);
-        for (const auto& linha : Manual::Linhas(p, true)) CHECK(linha.find('{') == std::string::npos);
     }
 }
 

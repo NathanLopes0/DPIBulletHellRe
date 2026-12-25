@@ -101,8 +101,7 @@ TEST_CASE("Controles: na dupla, cada um ve o que tem na mao") {
 }
 
 TEST_CASE("Controles: o Como Jogar chama os botoes pelo nome do controle") {
-    Manual::Pagina p;
-    p.linhas = {"{botao 2} volta, {botao 4} foca, {start} pausa, {manche} anda"};
-    CHECK(Manual::Linhas(p, false, Jeito::PS5).front() == "Círculo volta, L2 foca, Options pausa, Direcional anda");
-    CHECK(Manual::Linhas(p, false, Jeito::ComATecla).front() == Manual::Linhas(p, false).front());
+    const std::string texto = "{botao 2} volta, {botao 4} foca, {start} pausa, {manche} anda";
+    CHECK(Manual::Texto(texto, Jeito::PS5) == "Círculo volta, L2 foca, Options pausa, Direcional anda");
+    CHECK(Manual::Texto(texto, Jeito::SoOPainel) == "Botão 2 volta, Botão 4 foca, Start pausa, Manche anda");
 }
