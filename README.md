@@ -367,7 +367,7 @@ INF 213, sem a regra. Vale para uma partida só.
   <img src="Documentacao/imagens/boletim.png" width="49%" alt="O boletim do semestre: as matérias período a período, as notas, a situação e as menções">
   <img src="Documentacao/imagens/horas.png" width="49%" alt="A tela das horas complementares: as cinco melhorias do Modo Semestre, o nível de cada uma e o preço do próximo">
   <br>
-  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com um cone na cabeça e uma capivara atrás, e a primeira prateleira de cosméticos, com o preço em horas">
+  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com uma bandeja do RU na cabeça e a vaca do doce de leite atrás, e o começo da grade de cosméticos, com o preço em horas">
 </p>
 
 **As menções.** Passar abre a matéria seguinte; as menções são o que ainda há para

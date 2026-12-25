@@ -24,10 +24,10 @@ namespace QuadroDoSemestre {
     /// 'prova' (1, 2, 3...) de 'quantas', "CONTINUAR O SEMESTRE: PROVA 4 DE 8". Zero, sem nenhum.
     std::string DaFaixa(int prova, int quantas);
 
-    /// A linha de baixo do titulo: a prova da vez e o CR ate aqui; no fim, como acabou.
+    /// A linha de baixo do titulo: a materia da vez, "INF 250 - Organização de Computadores"; no fim, como acabou.
     std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);
 
-    /// A regra do modo, embaixo dos cadernos, enquanto ele corre: reprovar encerra o semestre. Vazia na prova que a
+    /// A regra do modo, embaixo dos cartoes, enquanto ele corre: reprovar encerra o semestre. Vazia na prova que a
     /// Prova Substitutiva ainda alcanca (HorasDoSemestre.h): quem reprova nela ve a substitutiva chegar
     /// (SubstitutivaChega.h).
     std::string Regra(const Semestre::Andamento& a);

@@ -492,7 +492,7 @@ static u8 title(void) {
     bg3_upload();
     oam_begin();
     oam_finish();
-    play(MUSICA_LIGA, 0);
+    play(MUS_SELECAO, 0);
     fade_in();
     for (;;) {
         ++t;
@@ -798,6 +798,7 @@ static u8 grade(void) {
     grade_panel();
     bg3_upload();
     grade_draw(0);
+    play(MUS_SELECAO, 0);
     fade_in();
     for (;;) {
         ++t;
@@ -1074,7 +1075,7 @@ static void player_update(u8 p) {
             spawn_shot(p, 0);
         }
         fire_cd[p] = 7;                /* PontoExtra::kEntreTiros = 0,12 s */
-        if (p == 0 || !(frame_count & 1)) play(SFX_TIRO, (u8)p * 4);
+        if (p == 0 || !(frame_count & 1)) play(SFX_TIRO, 0);
     }
 
     if ((pad_new[p] & K_A) && extra[p] && !result) {        /* depois do veredito a nota nao muda */
@@ -1321,7 +1322,8 @@ static void battle_setup(void) {
     hud_extras();
     bg3_upload();
     draw_battle();
-    play(MUSICA_LIGA, 0);
+    play(materia == MAT_TCC ? MUS_TCC : boss_id == CH_FERREIRA ? MUS_SECRETA
+        : sem_on && et_musica[sem_etapa] ? MUS_DIFICIL : MUS_BATALHA, 0);
     fade_in();
 }
 
@@ -1573,6 +1575,7 @@ static u8 tela_do_semestre(u8 qual) {
     load(AS_CORREDOR, 0x0000);
     load(AS_CORREDOR_MAP, 0x5800);
     REG(0x212C) = 0x15;
+    play(MUS_SELECAO, 0);
     if (qual == SEM_CARTA) {
         txt(1, 22, 7, S_SEM_PROXIMA);
         linha_da_prova(23, n, 0, 20);

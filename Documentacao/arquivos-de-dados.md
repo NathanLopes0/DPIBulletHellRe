@@ -993,7 +993,7 @@ preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`
 |---|---|
 | `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou, a não ser com o `antes` |
 | `antes` | opcional: a chave do cosmético que este substituiu. Quem tinha o antigo fica com este ao abrir a ficha |
-| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada, e a loja os mostra na ordem do arquivo |
+| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada. A loja os mostra na ordem do arquivo, que é do mais barato ao mais caro, com o mesmo tanto em cada lugar (a suíte confere) |
 | `preco` | em horas complementares, de 1 para cima |
 | `nome`, `piada` | o que a loja diz dele |
 | `contagem` | opcional: o `{n}` da piada vale `de` no ano `em`, e desce um a cada ano, até 1 |

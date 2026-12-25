@@ -179,8 +179,7 @@ o andamento (D5, D7).
   Quem quer outro semestre tranca o que está no meio. Visitante não guarda. O formato é
   puro, em `Curso/SemestreGuardado.h`.
 - **O fim**: a mesma tela, com o título do fim (concluído, trancado ou "fim do
-  semestre"), as notas, o CR e a linha dos aprendizados juntados (a mesma das
-  telas entre as provas).
+  semestre"), as notas e o CR. Entre as provas, a linha de cima é só a matéria da vez (#92).
 - **O curso intacto (D11)**: a prova do semestre não grava nada do curso na ficha (nota,
   recorde, menções, rival, capelo) e nunca é a prova da semana. O que ela deixa são as
   horas complementares (S14), que só valem neste modo. Ela entra
@@ -592,8 +591,8 @@ caderno de cada um e também entre os dois (S13, "Entre os dois alunos").
   e as outras encolhem ao lado dela (`Destaque::Fila`). Quem escolhe primeiro vê
   *PRONTO*, e a tela só segue quando os dois confirmarem. As cartas, o cursor e o
   anúncio de um aluno são uma `MesaDeCartas`; sozinho, a mesa é a tela inteira.
-- **A tela do semestre** mostra os dois cadernos, cada um na cor do aluno, e no
-  fim o que cada um ganhou. Qualquer um dos dois segue.
+- **A tela do semestre** mostra no fim o que cada um ganhou, na cor dele; os dois cadernos
+  ficam em **Ver poderes** (#92). Qualquer um dos dois segue.
 - **Na luta**, os poderes dos dois valem ao mesmo tempo, cada um na cor do dono
   (V2): um `AprendizadosEmCampo` por aluno. **O poder que os dois têm se reveza**:
   o relógio do segundo aluno começa meio período atrás
@@ -995,14 +994,18 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
 - **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na vitrine
   (`TelaDosCosmeticos`), que se abre no botão embaixo da lista das melhorias e tem um igual para
-  voltar. São trinta, seis por lugar, numa grade que rola com o cursor e deixa um pedaço da linha
-  vizinha à mostra (cabeça, mascote, dúvida, rastro e fala), a 3, 5 e 8 h: o mais caro custa o nível 1 de uma melhoria, e uma run curta já paga
-  algum. Diferente das melhorias, valem em qualquer prova, porque não mudam colisão, nota nem
-  sorteio: na luta, o `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo
-  dos tiros do professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro
-  atrás dele, e vai no lugar do capelo, menos na festa da formatura. Os
-  nomes, as piadas e as frases estão em `cosmeticos.json` (`arquivos-de-dados.md`), e o que o
-  aluno tem e usa, na ficha (`"cosmeticos"`).
+  voltar. São 65, treze por lugar (cabeça, mascote, dúvida, rastro e fala), numa grade que rola
+  com o cursor e deixa um pedaço da linha vizinha à mostra. Cada coluna vai do mais barato ao
+  mais caro, de 1 a 50 h: uma run curta já paga algum, e os de luxo pedem mais que um semestre
+  inteiro com 70 em tudo, que rende 23 h. As piadas são com lugares, comidas e costumes da UFV e
+  de Viçosa, e nunca com pessoas: o jogo fica anos num gabinete da universidade. Diferente das
+  melhorias, valem em qualquer prova, porque não mudam colisão, nota nem sorteio: na luta, o
+  `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo dos tiros do
+  professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro atrás dele, e a
+  fala sobe para cima dele: as duas contas seguem o tamanho de cada um
+  (`Enfeites::AtrasDoChapeu` e `AlturaDaFala`). Ele vai no lugar do capelo, menos na festa da
+  formatura. Os nomes, as piadas e as frases estão em `cosmeticos.json`
+  (`arquivos-de-dados.md`), e o que o aluno tem e usa, na ficha (`"cosmeticos"`).
 - **Para testar a progressão**: o **F8** tira as melhorias e os cosméticos e zera as horas de
   quem está jogando, na ficha também, e o resto do progresso fica
   (`Game::DesfazerAsMelhorias`). Vale na tela da dificuldade, na das melhorias, na dos

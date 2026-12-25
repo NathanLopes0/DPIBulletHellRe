@@ -204,10 +204,7 @@ std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& mater
     if (!a.Acabou()) {
         const int k = a.Feitas();
         const std::string completo = NomeCompletoDa(a, materias, k);
-        const std::string qual = NomeDa(a, materias, k) + (completo.empty() ? "" : ", " + completo);
-        if (k == 0 && !a.NaSubstitutiva()) return std::to_string(total) + " matérias seguidas. A primeira: " + qual + ".";
-        return "Prova " + std::to_string(k + 1) + " de " + std::to_string(total) + (a.NaSubstitutiva() ? ", a substitutiva: " : ": ") +
-               qual + "." + (k == 0 ? "" : "  " + cr + " até aqui.");
+        return NomeDa(a, materias, k) + (completo.empty() ? "" : " - " + completo);
     }
     if (a.Concluido()) return std::to_string(total) + " de " + std::to_string(total) + ", com " + cr + ".";
     if (a.Trancado()) {

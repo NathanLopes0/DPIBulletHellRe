@@ -19,6 +19,15 @@ namespace {
     /// A parte da vida de um pedaco em que ele ainda esta inteiro.
     constexpr float kInteiro = 0.55f;
 
+    // O balao da fala: do meio do aluno ao meio dele, sem chapeu, e a folga entre ele e um chapeu (px).
+    constexpr float kAcimaDoCabelo = 54.0f;
+    constexpr float kFolgaDoChapeu = 4.0f;
+
+    // O chapeu: a arte tem 32 px de largura, e cada um vale dois na tela.
+    constexpr float kMeiaLarguraDoChapeu = 32.0f;
+    /// A de um tiro pequeno, e a do chapeu que pende com o corpo de quem anda (Balanco.h).
+    constexpr float kFolgaDoTiro = 14.0f;
+
     // A bola.
     constexpr float kPressaDaBola = 9.0f;
     constexpr float kEmbaixadinha = 0.62f;          ///< quanto dura uma (s)
@@ -124,6 +133,15 @@ void Rastro::Andar(const float deltaTime, const Vector2 deOnde) {
 float Rastro::Luz(const Pedaco& p) const {
     const float u = p.idade / mComo.vida;
     return u <= kInteiro ? 1.0f : std::clamp((1.0f - u) / (1.0f - kInteiro), 0.0f, 1.0f);
+}
+
+float AlturaDaFala(const float topoDoChapeu, const float alturaDoBalao) {
+    return std::max(kAcimaDoCabelo, topoDoChapeu + kFolgaDoChapeu + alturaDoBalao / 2.0f);
+}
+
+bool AtrasDoChapeu(const Vector2 onde, const float pe, const float topo) {
+    return std::fabs(onde.x) < kMeiaLarguraDoChapeu + kFolgaDoTiro && -onde.y > pe - kFolgaDoTiro &&
+           -onde.y < topo + kFolgaDoTiro;
 }
 
 Fala::Fala(const int quantas, const bool aoSerAcertado, const unsigned comeco)

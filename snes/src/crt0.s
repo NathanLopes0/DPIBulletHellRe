@@ -11,7 +11,7 @@
 .import _main
 .import copydata, zerobss
 .import _boss_bank
-.importzp sp
+.importzp sp, ptr1, ptr2         ; ptr1 e ptr2 sao vizinhos: juntos, um endereco de 24 bits
 .import __CSTACK_START__, __CSTACK_SIZE__
 .export __STARTUP__ : absolute = 1
 
@@ -271,6 +271,8 @@ fast_reset:
         lda #$008F
         sta _bright
         A8
+        lda $2140               ; o contador em que a carga do som parou: o zerobss apagou o nosso
+        sta sfx_cnt
         lda #$81
         sta $4200               ; NMI + leitura automatica dos controles
         AXY8
@@ -362,47 +364,81 @@ clear_mem:
 zero:   .word 0
 
 ; ---------------------------------------------------------------- som (SPC700)
-.import __SPCDATA_LOAD__, __SPCDATA_SIZE__
+.import __SPCDATA_LOAD__, __SPCDATA_SIZE__, __MUSDATA_LOAD__, __MUSDATA_SIZE__
 .a8
 .i16
 spc_boot:
-        ldx #$BBAA
+        ldx #$BBAA              ; o programa da partida do SPC esta pronto
 @w0:    cpx $2140
         bne @w0
+        ldx #.loword(__SPCDATA_LOAD__)
+        stx ptr1
+        lda #^__SPCDATA_LOAD__
+        sta ptr2
+        ldx #.loword(__SPCDATA_SIZE__)
+        stx tmp2
         ldx #$0200
+        lda #$CC
+        jsr spc_bloco
+        ; as musicas: os dois primeiros bytes sao o endereco delas la
+        pha
+        ldx #.loword(__MUSDATA_LOAD__)
+        stx ptr1
+        lda #^__MUSDATA_LOAD__
+        sta ptr2
+        ldy #$0000
+        lda [ptr1],y
+        xba
+        iny
+        lda [ptr1],y
+        xba
+        tax
+        phx
+        ldx ptr1
+        inx
+        inx
+        stx ptr1
+        plx
+        ldy #.loword(__MUSDATA_SIZE__ - 2)
+        sty tmp2
+        pla
+        jsr spc_bloco
+        ldx #$0200              ; e comeca o driver
         stx $2142
+        stz $2141
+        sta $2140
+@w3:    cmp $2140
+        bne @w3
+        sta sfx_cnt
+        stz sfx_cnt+1
+        rts
+
+; manda tmp2 bytes de [ptr1] para o endereco x do SPC; a = o contador que abre o bloco, e volta com o do proximo
+spc_bloco:
+        stx $2142
+        pha
         lda #$01
         sta $2141
-        lda #$CC
+        pla
         sta $2140
 @w1:    cmp $2140
         bne @w1
         ldy #$0000
-        tyx
-@loop:  lda f:__SPCDATA_LOAD__,x
+@loop:  lda [ptr1],y
         sta $2141
         tya
         sta $2140
 @w2:    cmp $2140
         bne @w2
         iny
-        inx
-        cpx #__SPCDATA_SIZE__
+        cpy tmp2
         bne @loop
-        ldx #$0200
-        stx $2142
-        stz $2141
         tya
         clc
         adc #$02
         bne @nz
         inc a
-@nz:    sta $2140
-@w3:    cmp $2140
-        bne @w3
-        sta sfx_cnt
-        stz sfx_cnt+1
-        rts
+@nz:    rts
 
 ; void sfx(void): toca sfx_id no canal sfx_ch
 .export _sfx
