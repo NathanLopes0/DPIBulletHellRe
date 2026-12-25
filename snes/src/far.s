@@ -11,10 +11,11 @@
 ; ----------------------------------------------------------------------------
 .p816
 .smart -
-.export _chefe_call, _boss_bank
+.export _chefe_call, _boss_bank, _boss_entra
 
 .segment "BSS"
 _boss_bank: .res 1
+_boss_entra: .res 1
 alvo:       .res 3
 
 .segment "CODE"
@@ -22,6 +23,8 @@ alvo:       .res 3
 .i8
 ; void __fastcall__ chefe_call(u8 entrada): entrada = EN_* (chefes.h)
 _chefe_call:
+        clc
+        adc _boss_entra         ; o segundo chefe do banco tem as entradas dele logo depois
         sta alvo
         lda #$A8
         sta alvo+1

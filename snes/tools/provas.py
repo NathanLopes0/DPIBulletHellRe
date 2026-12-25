@@ -33,13 +33,13 @@ MAT = {m[5]: i for i, m in enumerate(curso.MATERIAS)}
 def save_cheio(dificil=False):
     """Um save com tudo aprovado e todas as mencoes: a grade inteira aberta."""
     s = bytearray(256)
-    s[0:4] = b'DPI4'
+    s[0:4] = b'DPI5'
     s[4] = 1 if dificil else 0
     s[6:16] = bytes([3, 2, 2, 11, 9, 18, 5, 0, 7, 9])
-    for i in range(17):
+    for i in range(18):
         s[16 + 8 * i:24 + 8 * i] = struct.pack('<4H', 7000 + 100 * i, 0, 0, 0)
-        s[152 + 2 * i:154 + 2 * i] = struct.pack('<H', 0x7BF if curso.MATERIAS[i][0] == 'TCC' else 0x7FF)
-    s[203:206] = b'\xff\xff\xff'
+        s[160 + 2 * i:162 + 2 * i] = struct.pack('<H', 0x7BF if curso.MATERIAS[i][0] == 'TCC' else 0x7FF)
+    s[214:217] = b'\xff\xff\xff'
     s[255] = (0x5A + sum(s[:255])) & 255
     return bytes(s)
 

@@ -129,6 +129,7 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
     lay = curso.layout()
     n = len(curso.MATERIAS)
     h.write(f'#define NMATERIAS {n}\n#define NA_GRADE {curso.NA_GRADE}\n#define MAT_TUTORIAL {curso.NA_GRADE}\n'
+            f'#define COL_ULTIMA {max(m[4] for m in curso.MATERIAS if m[4] != 255)}\n'
             '#define MAT_SECRETA 16\n#define MAT_213 1\n#define MAT_TCC 12\n')
     assert curso.MATERIAS[16][0] == 'INF216' and curso.MATERIAS[1][0] == 'INF213' and curso.MATERIAS[12][0] == 'TCC'
     h.write('extern const char* const mat_rotulo[]; extern const char* const mat_nome[];\n')

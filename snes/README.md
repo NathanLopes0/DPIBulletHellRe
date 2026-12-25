@@ -1,7 +1,7 @@
 # DPI Bullet Hell — versão Super Nintendo (em desenvolvimento)
 
 > **Status: em desenvolvimento.** Esta é uma versão experimental do DPI Bullet Hell para o Super
-> Nintendo. A grade do curso está completa: as 12 obrigatórias, as 4 optativas (com a secreta) e o
+> Nintendo. A grade do curso está completa: as 12 obrigatórias, as 5 optativas (com a secreta) e o
 > tutorial, todas jogáveis do começo ao resultado. Falta calibrar a dificuldade com gente jogando e
 > testar a ROM num console de verdade (ver [O que falta](#o-que-falta)). Regras, balanceamento e
 > organização do código ainda podem mudar.
@@ -86,8 +86,10 @@ as notas ficam, e as aprovações saem delas.
 | TCC, Hugo: a defesa, com o poder do orientador | INF 425, Daniel: a matriz de confusão |
 | ![INF 429](docs/prints/michel.png) | ![INF 491](docs/prints/sabrina.png) |
 | INF 429, Michel: a rede neural e o *dropout* | INF 491, Sabrina: a dupla hélice |
-| ![INF 216](docs/prints/ferreira.png) | ![Tutorial](docs/prints/tutorial.png) |
-| INF 216, Lucas Ferreira: a física | O tutorial da INF 191 |
+| ![INF 281](docs/prints/mauro.png) | ![INF 216](docs/prints/ferreira.png) |
+| INF 281, Mauro: o Simplex e as balas de caramelo | INF 216, Lucas Ferreira: a física |
+| ![Tutorial](docs/prints/tutorial.png) | |
+| O tutorial da INF 191 | |
 
 ### INF 110 · Programação 1 (André)
 
@@ -274,6 +276,20 @@ alguns segundos, e quem demora perde o prazo.
    sítio ativo.
 4. **Sequenciar** (exame): a PCR, o *shotgun* e o CRISPR.
 
+### INF 281 · Pesquisa Operacional 2 (Mauro)
+
+Só as **balas de caramelo** dão nota. A cada 12 Dúvidas que ele ouve (24 em dupla), joga uma em algum lugar do
+campo; quem a pega também limpa os tiros em volta.
+
+1. **Simplex.** O pivô anda de vértice em vértice até o ótimo, que a seta `c` aponta, e lá está a bala. As
+   restrições caem de cima, e a região viável protege delas. No meio da fase uma restrição aperta.
+2. **Redes.** Os pacotes vão da fonte ao destino, que atira quando os recebe. Romper a tiro os arcos finos é o
+   corte mínimo, e ele vale duas balas.
+3. **Inteira.** O *branch and bound* divide o campo em dois, com o `z` de cada ramo, e poda o pior. Às vezes é
+   de máximo, às vezes de mínimo. Na solução inteira está a bala.
+4. **Não linear** (exame): as bolinhas rolam para o vale mais perto e transbordam. A bala de verdade está no
+   mínimo global; nos outros vales só há o papel.
+
 ### INF 216 · Projeto e Implementação de Jogos (Lucas Ferreira), a optativa secreta
 
 Oito fases de 20 s, sem exame.
@@ -316,7 +332,7 @@ e usar o Ponto Extra.
   banco 0 com as telas e o laço da batalha (`main.c`), e **um banco para cada professor**, com o código, os
   textos e as tabelas dele. `main.c` entra num chefe por `jsl` (`far.s`), e dentro do chefe o DB é o banco
   dele. As variáveis dos chefes dividem o mesmo pedaço da RAM (`$1880-$1DFF`), porque só um joga por vez.
-- **Quanto cada prova ocupa**: de 5 a 16 KB de código e textos, dos 22 KB do banco dela, e uns 14 KB de
+- **Quanto cada prova ocupa**: de 5 a 16 KB de código e textos, dos 22 KB do banco dela (a INF 281 divide o banco com o tutorial), e uns 14 KB de
   gráficos (sprites, paletas e a folha de código do fundo).
 - **CPU**: a lógica do jogo em C. O que precisa ser rápido está em assembly 65816 de 16 bits
   (`src/crt0.s`): movimento e colisão de até 72 projéteis e 12 Dúvidas, montagem da OAM com rodízio
@@ -333,8 +349,8 @@ e usar o Ponto Extra.
   losangos).
 - **Professores**: 32×48, na resolução do desenho original (a grade dele é de 2 px), para os olhos e os
   óculos saírem inteiros. O que sobra na altura sai em linhas da testa, do tronco e das pernas
-  (`tools/profs.py`). São seis quadros (parado, piscando, respirando, dois passos e o ataque), no fim do
-  banco de cada chefe (`$EE00`); o vblank copia o da vez para a VRAM.
+  (`tools/profs.py`). São seis quadros (parado, piscando, respirando, dois passos e o ataque), no
+  fim do banco de cada chefe; o vblank copia o da vez para a VRAM.
 - **Som**: um driver próprio para o SPC700 (`tools/spc.py` traz um mini-assembler) que toca os efeitos
   originais convertidos para BRR e uma música original em lá menor, com três vozes. As
   músicas do jogo original (cada .ogg tem de 2 a 4 MB) não cabem nos 64 KB de RAM de áudio do SNES.
@@ -360,7 +376,7 @@ snes/
   docs/prints/     as capturas deste README
   src/
     main.c         banco 0: título, grade, boletim, personagem, resultado e o laço da batalha
-    <professor>.c  um banco cada: andre, salles, ricardo, thiago, luizinho, vladimir, arroyo, julio,
+    <professor>.c  um banco cada (mauro e generico dividem um): andre, salles, ricardo, thiago, luizinho, vladimir, arroyo, julio,
                    marialucia, lucas, vitor, goulart, hugo, daniel, michel, sabrina, ferreira e
                    generico (o tutorial)
     core.c         compartilhado: o estado da batalha, a nota, os disparos, o placar, o BG2
@@ -406,7 +422,7 @@ python3 tools/desbloqueio.py                 # a grade, a SRAM e o save antigo
 O bot (`tools/bot.py`) lê os projéteis e as faixas de perigo na RAM e desvia. Com `--exame`, a nota é posta
 em 43 no fim da terceira fase, para o exame final entrar. Medido com ele:
 
-- as 18 provas vão do começo ao resultado no **snes9x** e no **bsnes-mercury (accuracy)**, solo no Normal,
+- as 19 provas vão do começo ao resultado no **snes9x** e no **bsnes-mercury (accuracy)**, solo no Normal,
   com no máximo **0,8%** de quadros atrasados;
 - em dupla no Difícil, no snes9x, elas também chegam ao resultado; as mais pesadas são a do Júlio (5%), a do
   Daniel (4%) e a do Arroyo (3,5%), uma lentidão de leve, como nos jogos da época;

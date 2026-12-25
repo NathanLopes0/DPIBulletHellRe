@@ -90,16 +90,16 @@ static void clear_engine(void) {
 }
 
 /* ------------------------------------------------------------------ o que fica gravado (SRAM)
- * O save mora em save_buf: "DPI4", o nivel, os avisos, as duas personagens, e por materia as quatro
+ * O save mora em save_buf: "DPI5", o nivel, os avisos, as duas personagens, e por materia as quatro
  * melhores notas (Normal solo e dupla, Dificil solo e dupla), as mencoes e quantas provas fez. O
- * save "DPI3", das duas primeiras provas, e convertido. */
+ * save "DPI4" (17 materias) e o "DPI3", das duas primeiras provas, sao convertidos. */
 #define sv_nivel  save_buf[4]
 #define sv_avisos save_buf[5]                          /* bit 0: o codigo secreto */
 #define sv_pers   ((u8 (*)[5])&save_buf[6])            /* corte, pele, cabelo, camisa, calca */
 #define sv_best   ((u16 (*)[4])&save_buf[16])
-#define sv_menc   ((u16*)&save_buf[152])
-#define sv_provas (&save_buf[186])
-#define sv_vistas (&save_buf[203])                     /* as materias que a grade ja mostrou abertas */
+#define sv_menc   ((u16*)&save_buf[160])
+#define sv_provas (&save_buf[196])
+#define sv_vistas (&save_buf[214])                     /* as materias que a grade ja mostrou abertas */
 
 static u8 soma_save(void) {
     u8 i, c = 0x5A;
@@ -118,7 +118,7 @@ static void save_novo(void) {
 
 static void save_cabecalho(void) {
     u8 p;
-    save_buf[0] = 'D'; save_buf[1] = 'P'; save_buf[2] = 'I'; save_buf[3] = '4';
+    save_buf[0] = 'D'; save_buf[1] = 'P'; save_buf[2] = 'I'; save_buf[3] = '5';
     sv_nivel = sv_avisos = 0;
     for (p = 0; p < 2; ++p) {
         sv_pers[p][0] = p ? CORTE_LONGO : PADRAO_CORTE;
@@ -143,7 +143,18 @@ static void load_save(void) {
     u16 a, b;
     sram_read();
     if (save_buf[0] == 'D' && save_buf[1] == 'P' && save_buf[2] == 'I') {
-        if (save_buf[3] == '4' && save_buf[255] == soma_save()) return;
+        if (save_buf[3] == '5' && save_buf[255] == soma_save()) return;
+        if (save_buf[3] == '4' && save_buf[255] == soma_save()) {     /* 17 materias: abre lugar para mais uma */
+            memmove(&save_buf[214], &save_buf[203], 3);
+            memmove(&save_buf[196], &save_buf[186], 17);
+            memmove(&save_buf[160], &save_buf[152], 34);
+            memset(&save_buf[152], 0, 8);
+            memset(&save_buf[194], 0, 2);
+            save_buf[213] = 0;
+            memset(&save_buf[217], 0, 255 - 217);
+            save_buf[3] = '5';
+            return;
+        }
         if (save_buf[3] == '3') {
             /* de tras para a frente: o lugar novo fica sempre depois do velho */
             for (i = 16; i-- > 0; ) {
@@ -212,6 +223,13 @@ static u8 anim;
  * banco do chefe (boss_bank), e o vblank copia o da vez quando ele muda. */
 static u8 prof_q;                              /* 1 + o quadro que esta na VRAM; 0 = nenhum */
 
+static void entra_no_chefe(u8 c) {
+    boss_bank = chefe_banco[c];
+    boss_entra = chefe_entra[c];
+    prof_arte = chefe_arte[c];
+    prof_q = 0;
+}
+
 static void draw_boss(s16 x, s16 y, u8 pal) {
     static const u8 passo[4] = { Q_PASSO1, Q_PARADO, Q_PASSO2, Q_PARADO };
     static s16 antes;
@@ -233,6 +251,7 @@ static void draw_boss(s16 x, s16 y, u8 pal) {
     } else {
         q = t & 32 ? Q_RESPIRA : Q_PARADO;
     }
+    if (prof_arte == chefe_arte[CH_GENERICO]) q = Q_PARADO;    /* o tutorial so tem esse quadro */
     if (++q != prof_q) prof_n = prof_q = q;
     y -= 24;
     for (i = 0; i < 6; i += 2) {
@@ -452,8 +471,7 @@ static u8 title(void) {
     load(AS_CORREDOR, 0x0000);
     load(AS_CORREDOR_MAP, 0x5800);
     load(AS_LOGO, 0x4000);
-    boss_bank = chefe_banco[CH_LUCAS];
-    prof_q = 0;
+    entra_no_chefe(CH_LUCAS);
     load(AS_LOGO_MAP, 0x5C00);
     REG(0x212C) = 0x17;
     title_text();
@@ -644,7 +662,7 @@ static void grade_move(s8 dc, s8 dr) {
         }
     } else {
         if (dc < 0 && c > 0) n = in_column(c - 1, r);
-        if (dc > 0 && c < 8) n = in_column(c + 1, r);
+        if (dc > 0 && c < COL_ULTIMA) n = in_column(c + 1, r);
     }
     if (n == 255) return;
     play(SFX_TOQUE, 3);
@@ -722,7 +740,7 @@ static void boletim(void) {
     ln_ch(' ');
     fmt_u(total);
     ln_add(nbuf);
-    ln_add("/186");
+    ln_add("/197");
     txtc(21, 1, line);
     txt(1, 23, 6, "B 60 P 80 O 90 ★ 100 D Difícil");
     txt(1, 24, 6, "2 dupla T TCC Q sem perguntas");
@@ -807,7 +825,7 @@ static const char* const poder_nome[] = {
     "o autômato rejeita os tiros", "busca binária: some a metade", "agentes: os tiros caçam",
     "a bala de prata: abre o Hugo", "P(s): um tiro de cada vez", "Round Robin: um grupo por vez",
     "", "k-médias: muitos viram poucos", "câmera escura: volta invertido", "dupla hélice: varre os tiros",
-    "modo deus: invencível"
+    "modo deus: invencível", "", "caramelo: limpa em volta"
 };
 
 static void escolhe_orientador(void) {
@@ -1081,7 +1099,7 @@ static void process_events(void) {
         evc_used = 0;
         switch (evc_t) {
         case EV_BOSSHIT:
-            raw = nplayers == 1 ? 48 : 24;          /* kGanhoPorAcerto, repartido */
+            raw = !gain_mult ? 0 : nplayers == 1 ? 48 : 24;     /* kGanhoPorAcerto, repartido */
             f = near_factor(p);
             raw = (raw * f) >> 8;
             if (p_elixir[p]) raw += raw >> 1;       /* o Elixir: cada acerto vale mais */
@@ -1229,8 +1247,8 @@ static void battle_setup(void) {
     } else {
         load(boss_id == CH_LUCAS ? AS_DIV : AS_KIT, 0x4000);
     }
-    boss_bank = chefe_banco[boss_id];
-    prof_q = boss_fala = 0;
+    entra_no_chefe(boss_id);
+    boss_fala = 0;
     memset((void*)OVL_INICIO, 0, OVL_TAM);      /* as variaveis do chefe */
     REG(0x212C) = 0x15;     /* BG1, BG3 e sprites; o chefe liga o BG2 quando quer */
     memset(fx_t, 0, sizeof fx_t);

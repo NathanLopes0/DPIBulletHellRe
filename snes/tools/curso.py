@@ -28,15 +28,16 @@ MATERIAS = [
     ('INF425', '425', 'Ciência de Dados', 'Daniel', 5, 'daniel', 'optativa: pede menções'),
     ('INF429', '429', 'Visão Computacional', 'Michel', 6, 'michel', 'optativa: pede menções'),
     ('INF491', '491', 'Bioinformática', 'Sabrina', 7, 'sabrina', 'optativa: pede menções'),
-    ('INF216', '216', 'Projeto e Impl. de Jogos', 'Lucas Ferreira', 8, 'ferreira', 'a optativa secreta'),
+    ('INF216', '216', 'Projeto e Impl. de Jogos', 'Lucas Ferreira', 9, 'ferreira', 'a optativa secreta'),
+    ('INF281', '281', 'Pesquisa Operacional 2', 'Mauro', 8, 'mauro', 'optativa: pede menções'),
     # o tutorial: fica no menu do titulo, fora da grade e fora das contas
     ('INF191', '191', 'Introdução à Computação', 'Silva', 255, 'generico', 'no menu'),
 ]
 
 # as colunas da primeira pagina (obrigatorias) e da segunda (optativas)
-COL_K = {0: 2, 1: 8, 2: 14, 3: 20, 4: 26, 5: 5, 6: 11, 7: 17, 8: 23}
+COL_K = {0: 2, 1: 8, 2: 14, 3: 20, 4: 26, 5: 5, 6: 11, 7: 17, 8: 23, 9: 14}
 ROWS_5 = [5, 9, 13, 17, 21]
-NA_GRADE = 17                  # as que contam; depois delas, so o tutorial
+NA_GRADE = 18                  # as que contam; depois delas, so o tutorial
 
 
 def layout():
@@ -47,7 +48,8 @@ def layout():
     out = [None] * len(MATERIAS)
     for col, idxs in por_coluna.items():
         page = 255 if col == 255 else 0 if col <= 4 else 1
-        rows = ROWS_5[:len(idxs)] if len(idxs) > 1 else [13]
+        # na segunda pagina, a secreta fica separada, embaixo das outras
+        rows = ROWS_5[:len(idxs)] if len(idxs) > 1 else [18] if col == 9 else [9] if page == 1 else [13]
         for j, i in enumerate(idxs):
             out[i] = (i, page, COL_K.get(col, 0), rows[j])
     return out

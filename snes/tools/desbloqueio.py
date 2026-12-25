@@ -21,16 +21,16 @@ import retro
 from retro import bit, B
 
 NOMES = [m[0] for m in curso.MATERIAS]
-REGRAS = curso.regras(os.path.join(provas.RAIZ, '..', 'Assets'))[:17]
+REGRAS = curso.regras(os.path.join(provas.RAIZ, '..', 'Assets'))[:18]
 COLUNA = [m[4] for m in curso.MATERIAS]
-N = 17                                  # a INF 191 fica fora da grade: e o tutorial do menu
+N = 18                                  # a INF 191 fica fora da grade: e o tutorial do menu
 BRONZE = 1
 
 
 def mencoes(g):
     a = g.S['_save_buf']
     w = g.r.wram()
-    return [w[a + 152 + 2 * i] | w[a + 153 + 2 * i] << 8 for i in range(17)]
+    return [w[a + 160 + 2 * i] | w[a + 161 + 2 * i] << 8 for i in range(18)]
 
 
 def abertas_pelas_regras(m):
@@ -39,9 +39,9 @@ def abertas_pelas_regras(m):
     for i, (tipo, a, b, req) in enumerate(REGRAS):
         if tipo == 1 and not m[a] & BRONZE:
             continue
-        if tipo == 2 and sum(1 for k in range(17) if COLUNA[k] == a and m[k] & BRONZE) < b:
+        if tipo == 2 and sum(1 for k in range(18) if COLUNA[k] == a and m[k] & BRONZE) < b:
             continue
-        if any(q != 255 and sum(1 for x in m[:17] if x >> q & 1) < n for q, n in req):
+        if any(q != 255 and sum(1 for x in m[:18] if x >> q & 1) < n for q, n in req):
             continue
         out.add(i)
     return out
@@ -101,7 +101,7 @@ def main():
         ab, regra = abertas_na_rom(g), abertas_pelas_regras(m)
         assert ab == regra, (f'depois de {[NOMES[i] for i in feitas]}: a ROM abriu {sorted(NOMES[i] for i in ab)}, '
                              f'as regras {sorted(NOMES[i] for i in regra)}')
-        falta = [i for i in sorted(ab) if i < 17 and not m[i] & BRONZE]
+        falta = [i for i in sorted(ab) if i < 18 and not m[i] & BRONZE]
         if not falta:
             break
         passa(g, falta[0])
@@ -116,6 +116,20 @@ def main():
     g = grade(dump)
     assert mencoes(g) == antes and abertas_na_rom(g) == ab, 'a SRAM nao guardou o andamento'
     print('religado: a SRAM guardou o andamento')
+    # o save de 17 materias (DPI4), com a soma dele
+    velho = bytearray(256)
+    velho[0:4] = b'DPI4'
+    velho[16:18] = struct.pack('<H', 8300)
+    velho[16 + 8 * 16:18 + 8 * 16] = struct.pack('<H', 6200)
+    velho[152:154], velho[152 + 32:154 + 32] = struct.pack('<H', 3), struct.pack('<H', 1)
+    velho[186], velho[202], velho[203:206] = 4, 7, b'\x01\x02\x01'
+    velho[255] = (0x5A + sum(velho[:255])) & 255
+    g = grade(bytes(velho))
+    w = g.r.wram()[g.S['_save_buf']:][:256]
+    m = mencoes(g)
+    assert m[0] == 3 and m[16] == 1 and m[17] == 0 and w[196] == 4 and w[212] == 7 and w[213] == 0, (m, w[196:217])
+    assert struct.unpack('<H', w[144:146])[0] == 6200 and w[152:160] == bytes(8)
+    print('save de 17 materias (DPI4): convertido')
     velho = bytearray(b'DPI3' + bytes(252))
     velho[4:12] = struct.pack('<4H', 8300, 0, 6100, 9200)
     g = grade(bytes(velho))
