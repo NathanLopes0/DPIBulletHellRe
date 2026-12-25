@@ -85,7 +85,7 @@ void TelaDasMelhorias::OnProcessInput(const Uint8* keyState) {
                         Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Dois) ||
                         (mListas.size() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, Painel::Botao::Dois));
     if (mBordaVoltar.Bateu(voltar)) {
-        mGame->VoltarAoModoSemestre();
+        mGame->SairDaLojaDasHoras();
         return;
     }
 #ifndef DPI_GABINETE

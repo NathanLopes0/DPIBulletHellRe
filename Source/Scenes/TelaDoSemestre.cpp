@@ -42,8 +42,11 @@ namespace {
     constexpr float kAvisoEm = 0.790f;
     /// As opcoes, entre o aviso e o rodape (px).
     constexpr float kOpcoesEm = 710.0f;
-    constexpr float kEntreOpcoes = 330.0f;
     constexpr float kLarguraDaOpcao = 300.0f;
+    constexpr float kFolgaDaOpcao = 30.0f;
+    /// As quatro juntas, na largura dos cartoes.
+    constexpr float kLarguraDeQuatro = 268.0f;
+    constexpr float kFolgaDeQuatro = 20.0f;
     constexpr float kAlturaDaOpcao = 46.0f;
 
     /// As camadas dos cartoes; os da substitutiva chegando tem as dela (ChegadaDaSubstitutiva).
@@ -132,14 +135,17 @@ void TelaDoSemestre::Load() {
 void TelaDoSemestre::CriarOpcoes() {
     std::vector<std::pair<Opcao, const char*>> quais{{Opcao::Prova, "PRÓXIMA PROVA"}};
     if (QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) quais.emplace_back(Opcao::Poderes, "VER PODERES");
+    if (!Semestre::Carregadas().horas.Vazia()) quais.emplace_back(Opcao::Horas, "HORAS COMPLEMENTARES");
     // Sem guardar, quem tranca e o Botao 2.
     if (mGame->SemestreEstaGuardado()) quais.emplace_back(Opcao::Trancar, "TRANCAR O SEMESTRE");
     if (quais.size() < 2) return;
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
-    const Vector2 tamanho(kLarguraDaOpcao, kAlturaDaOpcao);
+    const bool quatro = quais.size() > 3;
+    const Vector2 tamanho(quatro ? kLarguraDeQuatro : kLarguraDaOpcao, kAlturaDaOpcao);
+    const float entre = tamanho.x + (quatro ? kFolgaDeQuatro : kFolgaDaOpcao);
     for (std::size_t k = 0; k < quais.size(); ++k) {
-        const float x = meio + (static_cast<float>(k) - static_cast<float>(quais.size() - 1) / 2.0f) * kEntreOpcoes;
-        mOpcoes.emplace_back(*this, mFonte.get(), quais[k].second, Vector2(x, kOpcoesEm), tamanho, 24,
+        const float x = meio + (static_cast<float>(k) - static_cast<float>(quais.size() - 1) / 2.0f) * entre;
+        mOpcoes.emplace_back(*this, mFonte.get(), quais[k].second, Vector2(x, kOpcoesEm), tamanho, quatro ? 20 : 24,
                              quais[k].first == Opcao::Trancar ? BotaoDasHoras::Tom::Desistir : BotaoDasHoras::Tom::Normal);
         mQuais.push_back(quais[k].first);
     }
@@ -158,6 +164,11 @@ void TelaDoSemestre::Trancar() {
 void TelaDoSemestre::VerOsPoderes() {
     SonsDeMenu::Confirmar(mGame);
     mGame->RequestSceneChange(SceneType::Poderes);
+}
+
+void TelaDoSemestre::AbrirALoja() {
+    SonsDeMenu::Confirmar(mGame);
+    mGame->RequestSceneChange(SceneType::Melhorias);
 }
 
 void TelaDoSemestre::CriarFrasesDoFim(const float y) {
@@ -422,6 +433,7 @@ void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
         switch (mQuais.empty() ? Opcao::Prova : mQuais[mOpcao]) {
             case Opcao::Prova:   Seguir(); break;
             case Opcao::Poderes: VerOsPoderes(); break;
+            case Opcao::Horas:   AbrirALoja(); break;
             case Opcao::Trancar: Trancar(); break;
         }
         return;

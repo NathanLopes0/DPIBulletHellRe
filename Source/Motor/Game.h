@@ -160,8 +160,8 @@ public:
     /// As horas complementares do aluno 'quem' (HorasDoSemestre.h): as por gastar e as melhorias que elas
     /// compraram. As da ficha dele; as do visitante duram enquanto ele joga.
     [[nodiscard]] const HorasDoSemestre::Carteira& HorasDe(std::size_t quem) const;
-    /// Compra para ele o proximo nivel de 'm', e grava. Vale do proximo semestre em diante. Devolve quantas
-    /// horas custou; zero, sem mudar nada, se elas nao pagam ou se ele ja tem o ultimo.
+    /// Compra para ele o proximo nivel de 'm', e grava. Antes da primeira prova, vale ja neste semestre
+    /// (SeguirNoSemestre); depois dela, do proximo em diante. Devolve quantas horas custou; zero, sem mudar nada, se elas nao pagam ou se ele ja tem o ultimo.
     int ComprarMelhoria(HorasDoSemestre::Melhoria m, std::size_t quem);
     /// Os cosmeticos do aluno 'quem' (Cosmeticos.h): o que ele tem e o que usa. Valem em qualquer prova, e
     /// ficam na ficha dele; os do visitante duram enquanto ele joga.
@@ -228,15 +228,18 @@ public:
     [[nodiscard]] std::optional<float> TirarNotaSubstituida() { return std::exchange(mNotaSubstituida, std::nullopt); }
     /// No comeco do semestre e depois do resultado de uma prova: a escolha do aprendizado, se algum aluno
     /// tem uma e carta para ela (sem carta - a materia ainda nao tem aprendizado -, ela e pulada); senao, a
-    /// tela do semestre.
+    /// tela do semestre. Antes da primeira prova, as melhorias compradas ate aqui passam a valer nele.
     void SeguirNoSemestre();
     /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
     void TrancarSemestre();
     /// Sai do semestre, acabado ou nao: o nivel de antes volta.
     void SairDoSemestre();
-    /// Para a tela de dificuldade, com o cursor no Modo Semestre: a volta do fim de um semestre e da tela das
-    /// melhorias, para o proximo ficar a um botao.
+    /// Para a tela de dificuldade, com o cursor no Modo Semestre: a volta do fim de um semestre e da loja
+    /// das horas, para o proximo ficar a um botao.
     void VoltarAoModoSemestre();
+    /// Da loja das horas complementares (TelaDasMelhorias e TelaDosCosmeticos) para onde ela foi aberta: o semestre em
+    /// curso, ou a tela de dificuldade.
+    void SairDaLojaDasHoras();
     /// Se e essa a volta. Uma vez so: a tela de dificuldade pergunta quando abre.
     [[nodiscard]] bool TirarVoltaAoModoSemestre();
 
@@ -576,6 +579,8 @@ private:
     [[nodiscard]] Scene::SceneType CenaDoSemestre();
     /// O --semestre: comeca o semestre e diz a tela dele, ou nullopt se nao deu.
     [[nodiscard]] std::optional<Scene::SceneType> EntrarNoSemestreDoParametro();
+    /// O que as melhorias de cada aluno em jogo valem num semestre.
+    [[nodiscard]] std::vector<HorasDoSemestre::Efeitos> MelhoriasEmJogo() const;
     /// Da 'horas' a cada aluno, e grava: iguais para os dois da dupla, que as provas sao dos dois. As do
     /// visitante duram enquanto ele joga.
     void CreditarHoras(int horas);

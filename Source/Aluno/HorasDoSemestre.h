@@ -129,6 +129,9 @@ namespace HorasDoSemestre {
         [[nodiscard]] bool NaLuta() const { return bolsa > 0 || perdoados > 0; }
     };
     Efeitos EfeitosDe(const Tabela& tabela, const Niveis& niveis);
+    /// O contrario: os niveis que dao estes efeitos. O semestre guarda so os efeitos, e o aluno pode ter comprado mais
+    /// depois de ele comecar.
+    Niveis NiveisDe(const Tabela& tabela, const Efeitos& efeitos);
 
     /// O que 'm' faz no nivel 'nivel' (1 a kNiveis), para o cartao dela na tela das melhorias.
     std::string OQueFaz(const Tabela& tabela, Melhoria m, int nivel);

@@ -33,8 +33,8 @@ namespace QuadroDasMelhorias {
     std::vector<Linha> Linhas(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre::Carteira& carteira);
 
     /// O recado embaixo da lista, sobre a melhoria do cursor: quanto falta para o proximo nivel e o que o
-    /// aluno ja tem dela. "Faltam 3 h para o nível 2. Hoje: mais 1 troca de carta por semestre." Nunca vazio:
-    /// a que ele nao tem e ja pode comprar diz de quando em diante vale.
+    /// aluno ja tem dela. "Faltam 3 h para o nível 2. Hoje: mais 1 troca de carta por semestre." Vazio na
+    /// que ele nao tem e ja pode comprar.
     std::string Recado(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre::Carteira& carteira,
                        HorasDoSemestre::Melhoria m);
     /// O recado de quem acabou de comprar: "Monitoria no nível 2!".

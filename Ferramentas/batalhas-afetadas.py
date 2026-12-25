@@ -116,7 +116,7 @@ SEMESTRE_TELAS = [
     (r'^Source/Scenes/(TelaDoSemestre|TelaDosPoderes|PainelDosPoderes|PreviaDoPoder|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
      'as telas entre as provas: so o Game as abre, e so no semestre'),
     (r'^Source/(Scenes/(TelaDasMelhorias|ListaDeMelhorias)|Interface/QuadroDasMelhorias)\.(cpp|h)$',
-     'onde se gastam as horas complementares: do botao embaixo da faixa do modo, e do fim de um semestre'),
+     'onde se gastam as horas complementares: do botao embaixo da faixa do modo, da tela do semestre e do fim dele'),
     (r'^Source/(Scenes/(TelaDosCosmeticos|ListaDeCosmeticos|BotaoDasHoras)|Interface/QuadroDosCosmeticos|Components/DrawComponents/DrawRecorteComponent)\.(cpp|h)$',
      'a loja dos cosmeticos, ao lado da tela das melhorias'),
     (r'^Source/Components/DrawComponents/DrawIconeDaMelhoriaComponent\.(cpp|h)$',

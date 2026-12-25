@@ -115,6 +115,24 @@ Efeitos EfeitosDe(const Tabela& tabela, const Niveis& niveis) {
     return e;
 }
 
+Niveis NiveisDe(const Tabela& tabela, const Efeitos& efeitos) {
+    Niveis niveis;
+    const auto por = [&](const Melhoria m, const int valor, const int cartas = 0) {
+        for (int nivel = kNiveis; nivel > 0; --nivel) {
+            const Nivel n = tabela.De(m, nivel);
+            if (n.valor <= 0 || n.valor > valor || n.cartas > cartas) continue;
+            niveis.Por(m, nivel);
+            return;
+        }
+    };
+    por(Melhoria::Monitoria, efeitos.trocas);
+    por(Melhoria::Substitutiva, efeitos.substitutivaAte);
+    por(Melhoria::Bolsa, efeitos.bolsa);
+    por(Melhoria::Atestado, efeitos.perdoados);
+    por(Melhoria::Veterano, efeitos.poderes, efeitos.cartas);
+    return niveis;
+}
+
 std::string OQueFaz(const Tabela& tabela, const Melhoria m, const int nivel) {
     const Nivel n = tabela.De(m, nivel);
     const std::string quanto = std::to_string(n.valor);

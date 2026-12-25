@@ -60,7 +60,7 @@ std::string Recado(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre:
     if (falta > 0) {
         recado = (falta == 1 ? "Falta " : "Faltam ") + EmHoras(falta) + " para o nível " + std::to_string(nivel + 1) + ".";
     }
-    if (nivel == 0) return recado.empty() ? "Vale do próximo semestre em diante." : recado;
+    if (nivel == 0) return recado;
     if (!recado.empty()) recado += " ";
     return recado + "Hoje: " + NoMeio(HorasDoSemestre::OQueFaz(tabela, m, nivel));
 }
