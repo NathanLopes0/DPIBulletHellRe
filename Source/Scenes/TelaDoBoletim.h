@@ -72,7 +72,7 @@ private:
     std::vector<LinhaDeTela> mLinhas;
     Actor* mResumoAtor = nullptr;
     Actor* mPosicaoAtor = nullptr;
-    Actor* mRodapeAtor = nullptr;
+    class DrawRodapeComponent* mRodape = nullptr;
 
     std::unique_ptr<FileiraDeBroches> mBroches;
     class DrawAnimatedComponent* mBrocheDoNome = nullptr;

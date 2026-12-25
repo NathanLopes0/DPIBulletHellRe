@@ -21,6 +21,7 @@
 #include "../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 
 namespace {
     /// A placa atras do texto: a foto do corredor e clara e cheia de detalhe, e texto branco solto
@@ -30,7 +31,6 @@ namespace {
 
     /// Em fracao da altura da tela, como as outras telas de menu.
     constexpr float kTopoDaPlaca = 0.155f;
-    constexpr float kRodape = 0.93f;
 
     /// A partir do topo da placa, em pixels.
     constexpr float kTituloNaPlaca = 52.0f;
@@ -179,7 +179,7 @@ void TelaComoJogar::Load() {
     mSetaAnterior = Texto("<", meio - kSetas, yIndicador, 24, 40);
     mSetaProxima = Texto(">", meio + kSetas, yIndicador, 24, 40);
 
-    mRodape = Texto("", meio, altura * kRodape, 24, 1000);
+    mRodape = CriarRodape(*this, mFonte.get(), {});
 
     CriarAsMencoes(topo, meio);
 
@@ -220,16 +220,13 @@ void TelaComoJogar::Mostrar() {
     mSetaProxima->SetIsVisible(temProxima);
 
     if (mDaEntrada) {
-        mRodape->SetText(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "escolher a matéria"}},
-                                        mGame->JeitoDoRodape()));
+        mRodape->SetAcoes({{Painel::Jogador::Um, Painel::Botao::Um, "escolher a matéria"}});
         return;
     }
 
-    mRodape->SetText(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "páginas"),
-                                     {Painel::Jogador::Um, Painel::Botao::Um,
-                                      temProxima ? "próxima" : "terminar"},
-                                     {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
-                                    mGame->JeitoDoRodape()));
+    mRodape->SetAcoes({Painel::Manche(Painel::Jogador::Um, "páginas", Painel::kParaOsLados),
+                       {Painel::Jogador::Um, Painel::Botao::Um, temProxima ? "próxima" : "terminar"},
+                       {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}});
 }
 
 void TelaComoJogar::Sair() {

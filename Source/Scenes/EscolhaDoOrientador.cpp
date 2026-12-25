@@ -103,8 +103,9 @@ void EscolhaDoOrientador::CriarCabecalho() {
         : std::string("A banca cobra monografias e perguntas.");
     Texto(banca, Vector2(meio, 68.0f), 20, 1000, Color::LightBlue);
 
-    Texto(EmDupla() ? "Cada pessoa vota no poder que quer do lado: se discordarem, fica o da maior nota."
-                    : "Quem luta ao seu lado? Cada professor traz um poder da matéria dele: é o botão 3.",
+    Texto(EmDupla() ? std::string("Cada pessoa vota no poder que quer do lado: se discordarem, fica o da maior nota.")
+                    : "Quem luta ao seu lado? Cada professor traz um poder da matéria dele: é o " +
+                          Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Tres, mGame->JeitoDoRodape()) + ".",
           Vector2(meio, 93.0f), 18, 1000, Color::LightYellow);
 }
 
@@ -327,28 +328,20 @@ void EscolhaDoOrientador::CriarCursores() {
 
 void EscolhaDoOrientador::CriarRodape() {
 
-    const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
-    const float base = static_cast<float>(mGame->GetWindowHeight()) - 34.0f;
-
     if (!EmDupla()) {
-        Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                              {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                              {Painel::Jogador::Um, Painel::Botao::Dois, "desfazer ou voltar"}},
-                             mGame->JeitoDoRodape()),
-              Vector2(meio, base), 22, 1100, Color::White);
+        ::CriarRodape(*this, mFonte.get(), {Painel::Manche(Painel::Jogador::Um, "escolher"),
+                                            {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                                            {Painel::Jogador::Um, Painel::Botao::Dois, "desfazer ou voltar"}});
         return;
     }
 
-    // Uma linha por aluno, da cor dele.
+    // Metade da faixa para cada aluno, na cor dele.
     for (int a = 0; a < mVotacao.Alunos(); ++a) {
         const Painel::Jogador quem = DoAluno(a);
-        const std::string linha = "J" + std::to_string(a + 1) + "   " + Painel::Rodape(
-            {Painel::Manche(quem, "escolher"),
-             {quem, Painel::Botao::Um, "votar"},
-             {quem, Painel::Botao::Dois, a == 0 ? "desfazer ou voltar" : "desfazer"}},
-            mGame->JeitoDoRodape());
-        Texto(linha, Vector2(meio, base - 34.0f * static_cast<float>(mVotacao.Alunos() - 1 - a)),
-              20, 1100, ParaVector3(CorDoAluno(a)));
+        CriarRodapeDoAluno(*this, mFonte.get(), static_cast<std::size_t>(a),
+                           {Painel::Manche(quem, "escolher"),
+                            {quem, Painel::Botao::Um, "votar"},
+                            {quem, Painel::Botao::Dois, a == 0 ? "desfazer ou voltar" : "desfazer"}});
     }
 }
 

@@ -42,8 +42,8 @@ constexpr Direcao kDirecoes[] = {Direcao::Cima, Direcao::Baixo,
 /// A tecla que esta posicao manda quando o manche vai para este lado.
 [[nodiscard]] SDL_Scancode Tecla(Jogador quem, Direcao direcao);
 
-/// Como o botao se chama na tela: "BOTÃO 1". Nao depende da posicao - o gabinete tem os botoes 1, 2
-/// e 3 dos dois lados.
+/// O numero do botao no gabinete: "1". Nao depende da posicao - o gabinete tem os botoes 1, 2 e 3 dos
+/// dois lados.
 [[nodiscard]] const char* Nome(Botao botao);
 
 /// Como a tecla do botao se chama na tela: "ESPAÇO".
@@ -92,43 +92,79 @@ constexpr Direcao kDirecoes[] = {Direcao::Cima, Direcao::Baixo,
 /// Se esta posicao segura o foco neste quadro.
 [[nodiscard]] bool FocoApertado(const Uint8* teclado, Jogador quem);
 
-/// Como o rodape nomeia o que apertar. No gabinete nao ha teclado, entao dizer a tecla seria ruido.
+/// Que maquina e esta: no gabinete cada botao e o numero dele; no computador, a tecla. Um ou outro,
+/// nunca os dois: o que a tela mostra e o que a mao encontra.
 enum class Jeito {
-    SoOPainel,   ///< "BOTÃO 1  jogar"
-    ComATecla    ///< "BOTÃO 1 (ESPAÇO)  jogar"
+    SoOPainel,   ///< o gabinete: um disco "2"
+    ComATecla    ///< o computador: uma tecla "B"
+};
+
+/// Como um texto corrido chama o botao: "Botão 2" no gabinete, "B" no computador. Cabe depois de um
+/// artigo ("aperte o ...").
+[[nodiscard]] std::string NoTexto(Jogador quem, Botao botao, Jeito jeito);
+
+/// O caractere do botao desenhado com tracos (Botoes::Tracos): '2' no gabinete, 'B' no computador, e
+/// '_' na barra de espaco, cujo nome nao cabe no botao.
+[[nodiscard]] char Simbolo(Jogador quem, Botao botao, Jeito jeito);
+
+/// Os lados do manche que valem para uma acao.
+struct Lados {
+    bool cima = true;
+    bool baixo = true;
+    bool esquerda = true;
+    bool direita = true;
+};
+constexpr Lados kTodosOsLados{};
+constexpr Lados kCimaEBaixo{true, true, false, false};
+constexpr Lados kParaOsLados{false, false, true, true};
+constexpr Lados kSoParaCima{true, false, false, false};
+
+/// A imagem de um botao (o rodape a desenha: DrawRodapeComponent).
+struct Figura {
+    enum class Forma {
+        Disco,     ///< um botao do gabinete, com o numero
+        Capsula,   ///< o START ou o SELECT do gabinete, com o nome
+        Manche,    ///< o manche do gabinete, com uma seta em cada lado que vale
+        Tecla,     ///< uma tecla do computador, com o nome
+        Direcoes   ///< as teclas do manche no computador, no lugar delas no teclado
+    };
+    Forma forma = Forma::Disco;
+    /// O que se escreve nela. Nas Direcoes, uma letra por lado, na ordem de Direcao ("WSAD"); vazio, setas.
+    std::string texto;
+    Lados lados;
 };
 
 /// Um item do rodape: o que apertar e o que isso faz.
 struct Acao {
+    /// O mesmo botao nas duas maquinas.
+    struct Peca {
+        Figura noPainel;
+        Figura naTecla;
+    };
+
     Acao(Jogador quem, Botao botao, std::string oQueFaz);
 
-    /// Para o manche, que nao e botao.
-    Acao(std::string rotulo, std::string tecla, std::string oQueFaz);
+    /// O que nao e um botao so: o manche, dois botoes juntos, ou um recado sem botao nenhum.
+    Acao(std::vector<Peca> pecas, std::string oQueFaz);
 
-    std::string rotulo;   ///< "BOTÃO 1", "MANCHE"
-    std::string tecla;    ///< "ESPAÇO", "SETAS" - so aparece em Jeito::ComATecla.
+    std::vector<Peca> pecas;   ///< mais de uma: apertadas juntas
     std::string oQueFaz;
 };
 
-/// O manche como item de rodape: Manche(Jogador::Um, "escolher") ->
-/// "MANCHE  escolher", e com a tecla "MANCHE (SETAS)  escolher".
-[[nodiscard]] Acao Manche(Jogador quem, std::string oQueFaz);
+/// As imagens do item nesta maquina, na ordem.
+[[nodiscard]] std::vector<Figura> Figuras(const Acao& acao, Jeito jeito);
 
-/// O botao de foco (o Botao 4 do painel) como item de rodape: "BOTÃO 4  trocar", e com a tecla
-/// "BOTÃO 4 (SHIFT)  trocar". Na batalha ele e o foco; nas telas, um botao como os outros.
+/// O manche como item de rodape, com os lados que valem.
+[[nodiscard]] Acao Manche(Jogador quem, std::string oQueFaz, Lados lados = kTodosOsLados);
+
+/// O botao de foco (o Botao 4 do painel) como item de rodape. Na batalha ele e o foco; nas telas, um
+/// botao como os outros.
 [[nodiscard]] Acao BotaoQuatro(Jogador quem, std::string oQueFaz);
 
-/// Um botao de sistema como item de rodape: "START  continuar", e com a tecla "START (P)  continuar".
+/// Um botao de sistema como item de rodape.
 [[nodiscard]] Acao BotaoDeSistema(Jogador quem, Sistema botao, std::string oQueFaz);
 
-/// O espaco entre o nome e o que ele faz.
-constexpr const char* kEntreNomeEAcao = "  ";
-
-/// O espaco entre um item e o seguinte. Um so lugar, para os rodapes de todas
-/// as telas ficarem iguais.
-constexpr const char* kEntreAcoes = "      ";
-
-/// Monta a linha do rodape.
-[[nodiscard]] std::string Rodape(const std::vector<Acao>& acoes, Jeito jeito);
+/// O mesmo botao das duas posicoes, apertado junto: o toca aqui.
+[[nodiscard]] Acao OsDois(Botao botao, std::string oQueFaz);
 
 } // namespace Painel

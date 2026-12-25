@@ -360,7 +360,7 @@ Emmerich e Masuch, "compartilhar o sucesso" é uma categoria própria de
 interação; e movimento coordenado aproxima (Isbister).
 
 **Na dupla aprovada, o resultado mostra os dois avatares** dos lados do título,
-como na formatura. O rodapé ensina: **"BOTÃO 3 JUNTOS — toca aqui"**. Os dois
+como na formatura. O rodapé ensina: **os Botões 3 dos dois, "juntos: toca aqui"**. Os dois
 apertando com até meio segundo de diferença (`Comunicacao::kJanelaDoToque`), os
 avatares **pulam**, o título **estoura em dourado** — uma coroa de raios em cima
 e embaixo dele, que não cobre a palavra nem os avatares — e se ouve uma

@@ -18,6 +18,7 @@
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Interface/QuadroDoSemestre.h"
 
 namespace {
@@ -50,7 +51,7 @@ void EscolhaDoAprendizado::Load() {
     CriarFundoDoCorredor(*this);
     CriarTitulo();
     CriarMesas();
-    CriarRodape();
+    CriarRodapes();
     CriarRelogio();
 }
 
@@ -99,44 +100,33 @@ void EscolhaDoAprendizado::CriarMesas() {
     AddActor(std::move(divisoria));
 }
 
-void EscolhaDoAprendizado::CriarRodape() {
+void EscolhaDoAprendizado::CriarRodapes() {
 
-    const auto largura = static_cast<float>(mGame->GetWindowWidth());
-    const float base = static_cast<float>(mGame->GetWindowHeight()) - 24.0f;
     for (const auto& mesa : mMesas) mNaTroca.push_back(mesa->NoBotaoDaTroca());
     if (mMesas.size() == 1) {
-        mRodapes.push_back(CriarTexto(*this, mFonte.get(), Rodape(0), Vector2(largura / 2.0f, base), 22, 1100, 30, kOrdemDoTexto));
+        mRodapes.push_back(CriarRodape(*this, mFonte.get(), Acoes(0), kOrdemDoTexto));
         return;
     }
-
     // Embaixo de cada metade, os controles de quem escolhe nela, da cor dele.
-    const float metade = largura / 2.0f;
     for (std::size_t quem = 0; quem < mMesas.size(); ++quem) {
-        DrawTextComponent* linha = CriarTexto(*this, mFonte.get(), Rodape(quem),
-                                              Vector2(metade * (static_cast<float>(quem) + 0.5f), base), 18, 570, 26, kOrdemDoTexto);
-        linha->SetColor(CorDoTextoDoAluno(quem));
-        // Numa linha so: ela encolhe ate caber, em vez de quebrar.
-        linha->SetLarguraDeQuebra(2 * 570);
-        mRodapes.push_back(linha);
+        mRodapes.push_back(CriarRodapeDoAluno(*this, mFonte.get(), quem, Acoes(quem), kOrdemDoTexto));
     }
 }
 
-std::string EscolhaDoAprendizado::Rodape(const std::size_t quem) const {
+std::vector<Painel::Acao> EscolhaDoAprendizado::Acoes(const std::size_t quem) const {
     // Em dupla, so um dos dois pode ter o Veterano: o outro espera, e nao tem o que apertar.
-    if (mMesas[quem]->Vazia()) return " ";
+    if (mMesas[quem]->Vazia()) return {};
     const Painel::Jogador eu = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
-    const std::vector<Painel::Acao> acoes{Painel::Manche(eu, "escolher"),
-                                          {eu, Painel::Botao::Um, mNaTroca[quem] ? "trocar a carta" : "aprender"},
-                                          {eu, Painel::Botao::Dois, "recusar"}};
-    const std::string linha = Painel::Rodape(acoes, mGame->JeitoDoRodape());
-    return mMesas.size() == 1 ? linha : "J" + std::to_string(quem + 1) + "   " + linha;
+    return {Painel::Manche(eu, "escolher"),
+            {eu, Painel::Botao::Um, mNaTroca[quem] ? "trocar a carta" : "aprender"},
+            {eu, Painel::Botao::Dois, "recusar"}};
 }
 
 void EscolhaDoAprendizado::AtualizarRodapes() {
     for (std::size_t quem = 0; quem < mRodapes.size(); ++quem) {
         if (mMesas[quem]->NoBotaoDaTroca() == mNaTroca[quem]) continue;
         mNaTroca[quem] = mMesas[quem]->NoBotaoDaTroca();
-        mRodapes[quem]->SetText(Rodape(quem));
+        mRodapes[quem]->SetAcoes(Acoes(quem));
     }
 }
 

@@ -23,9 +23,9 @@
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
-#include "../Interface/Botoes.h"
+#include "../Components/DrawComponents/BotaoEmLinhas.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Interface/DicaDaColuna.h"
-#include "../Regras/PontoExtra.h"
 
 namespace {
 
@@ -62,10 +62,7 @@ namespace {
     // no vao entre as colunas; e a moldura tracejada da celula para onde ele leva.
     constexpr float kRaioDoDisco = 15.0f;
     constexpr float kAlturaDoAlgarismo = 17.0f;
-    constexpr SDL_Color kSombraDoDisco = { 18,  20,  30, 235};
     constexpr SDL_Color kDiscoApagado  = {184, 190, 206, 240};
-    constexpr SDL_Color kDiscoAceso    = {255, 214,  90, 255};
-    constexpr SDL_Color kAnelDoDisco   = {240, 244, 255, 255};
     constexpr SDL_Color kTracejado     = {235, 235, 235, 110};
     constexpr float kTraco = 9.0f;
     constexpr float kVaoDoTraco = 6.0f;
@@ -211,14 +208,7 @@ void CriacaoDePersonagem::Load() {
               largura / 2.0f, altura * 0.80f, 24, 1000);
     }
 
-    // Uma linha so para o manche, e o rodape saindo dos botoes.
-    Texto("MANCHE  cima e baixo escolhem a linha - os lados trocam",
-          largura / 2.0f, altura * 0.88f, 22, 1100);
-    mRodapeAtor = Texto(Painel::Rodape({{PainelDaVez(), Painel::Botao::Tres, "Alternar objeto / cor"},
-                          {PainelDaVez(), Painel::Botao::Um,   "confirmar"},
-                          {PainelDaVez(), Painel::Botao::Dois, "voltar"}},
-                         mGame->JeitoDoRodape()),
-          largura / 2.0f, altura * 0.92f, 22, 1000);
+    mRodape = CriarRodape(*this, mFonte.get(), {});
 
     Recompor();
     Redesenhar();
@@ -350,28 +340,19 @@ void CriacaoDePersonagem::DesenharDica() {
         tracejar(Vector2(x1 - 1.0f, y0), Vector2(x1 - 1.0f, y1));
     }
 
-    // O disco do 3, no vao entre as colunas. Apertado, afunda e acende, como o do tutorial.
+    // O Botao 3, no vao entre as colunas. Apertado, afunda e acende, como o do tutorial.
     const bool aceso = DicaDaColuna::Aceso(mDesdeQueChegou, mDesdeQueApertou, mJaUsouOTres);
-    const Vector2 centro(largura * kBotaoX, y);
-    const Vector2 c = centro + Vector2(0.0f, aceso ? 2.0f : 0.0f);
-    const auto disco = [&](const Vector2 meio, const SDL_Color cor) {
-        for (float dy = -kRaioDoDisco; dy < kRaioDoDisco; dy += 1.0f) {
-            const float yy = dy + 0.5f;
-            const float meia = std::sqrt(std::max(0.0f, kRaioDoDisco * kRaioDoDisco - yy * yy));
-            mDica->Preencher(meio + Vector2(-meia, dy), meio + Vector2(meia, dy + 1.0f), cor);
-        }
-    };
-    if (!aceso) disco(centro + Vector2(0.0f, 2.0f), kSombraDoDisco);
-    disco(c, aceso ? kDiscoAceso : kDiscoApagado);
-    for (const auto& [a, b] : PontoExtra::Anel(c, kRaioDoDisco, 20)) mDica->Acrescentar(a, b, kAnelDoDisco);
-    for (const auto& [a, b] : Botoes::Algarismo('3', c, kAlturaDoAlgarismo)) mDica->Acrescentar(a, b, kSombraDoDisco);
+    BotaoEmLinhas::Desenhar(*mDica, Vector2(largura * kBotaoX, y),
+                            Painel::Simbolo(PainelDaVez(), Painel::Botao::Tres, mGame->JeitoDoRodape()), !mGame->NoGabinete(),
+                            aceso, {kRaioDoDisco, kAlturaDoAlgarismo, kDiscoApagado});
 }
 
 void CriacaoDePersonagem::AtualizarRodape() const {
 
-    if (!mRodapeAtor) return;
+    if (!mRodape) return;
 
-    std::vector<Painel::Acao> acoes;
+    std::vector<Painel::Acao> acoes{Painel::Manche(PainelDaVez(), "linha", Painel::kCimaEBaixo),
+                                    Painel::Manche(PainelDaVez(), "trocar", Painel::kParaOsLados)};
 
     // O Botao 3 so aparece quando as duas colunas
     // permitem alguma alteracao nesta categoria.
@@ -382,7 +363,7 @@ void CriacaoDePersonagem::AtualizarRodape() const {
         acoes.emplace_back(
             PainelDaVez(),
             Painel::Botao::Tres,
-            "Alternar para " + destino
+            "ir para " + destino
         );
     }
 
@@ -399,14 +380,7 @@ void CriacaoDePersonagem::AtualizarRodape() const {
         "voltar"
     );
 
-    const std::string texto = Painel::Rodape(
-        acoes,
-        mGame->JeitoDoRodape()
-    );
-
-    if (auto* dc = mRodapeAtor->GetComponent<DrawTextComponent>()) {
-        dc->SetText(texto);
-    }
+    mRodape->SetAcoes(std::move(acoes));
 }
 
 void CriacaoDePersonagem::Trocar(const int passo) {

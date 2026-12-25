@@ -14,6 +14,7 @@
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Entrada/Painel.h"
 #include "../Motor/Configuracao.h"
 #include "../Motor/Game.h"
@@ -83,12 +84,18 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
     mDescricao = Texto("", meio, altura * 0.76f, 22, 760)->GetComponent<DrawTextComponent>();
     Escrever();
 
-    // O botao 1 tambem troca, sem aparecer escrito - como o enter.
-    Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher e trocar"),
-                          {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"},
-                          Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Select, "voltar")},
-                         mGame->JeitoDoRodape()),
-          meio, altura * 0.89f, 24, 760);
+    // O botao 1 tambem troca, sem aparecer no rodape, como o enter. Por cima da batalha, a faixa e a do pe
+    // da placa.
+    std::vector<Painel::Acao> acoes{Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo),
+                                    Painel::Manche(Painel::Jogador::Um, "trocar", Painel::kParaOsLados),
+                                    {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"},
+                                    Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Select, "voltar")};
+    DrawRodapeComponent* rodape =
+        mLugar == Lugar::Pausa
+            ? CriarRodapeDaPlaca(mCena, mFonte, std::move(acoes), Vector2(meio, altura * (0.5f + kAlturaDaPlaca / 2.0f)),
+                                 kLarguraDaPlaca, 3, mOrdem + 3)
+            : CriarRodape(mCena, mFonte, std::move(acoes), mOrdem + 3);
+    mAtores.push_back(rodape->GetOwner());
 
     if (mLugar == Lugar::Pausa) Mostrar(false);
 }
@@ -105,6 +112,7 @@ void PainelDeOpcoes::Mostrar(const bool visivel) {
     for (Actor* a : mAtores) {
         if (auto* c = a->GetComponent<DrawCaixaComponent>()) c->SetIsVisible(visivel);
         if (auto* t = a->GetComponent<DrawTextComponent>()) t->SetIsVisible(visivel);
+        if (auto* r = a->GetComponent<DrawRodapeComponent>()) r->SetIsVisible(visivel);
     }
     if (!visivel) return;
     for (Borda* b : {&mBordaVoltar, &mBordaTrocar, &mBordaEsquerda, &mBordaDireita, &mBordaCima, &mBordaBaixo}) b->Segurar();

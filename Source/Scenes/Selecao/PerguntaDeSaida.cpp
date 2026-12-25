@@ -16,10 +16,9 @@ PerguntaDeSaida::PerguntaDeSaida(Scene& cena, Font* fonte) : mCena(cena), mGame(
 
 void PerguntaDeSaida::Abrir() {
     if (!mPainel) {
-        const std::string rodape = Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                                                   {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                                                   {Painel::Jogador::Um, Painel::Botao::Dois, "ficar"}},
-                                                  mGame->JeitoDoRodape());
+        const std::vector<Painel::Acao> rodape{Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo),
+                                               {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                                               {Painel::Jogador::Um, Painel::Botao::Dois, "ficar"}};
         PainelDeMenu::Medidas medidas;
         medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(1);
         mPainel = std::make_unique<PainelDeMenu>(

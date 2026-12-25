@@ -290,7 +290,12 @@ void Orientador::EncherComOTempo(const float deltaTime) {
 void Orientador::AvisarSePronto() {
     if (!PoderPronto() || mAvisouPronto) return;
     mAvisouPronto = true;
-    Anunciar("BOTÃO 3: " + mPoder.nome + "\n" + mProfessor + " está pronto");
+    // Em dupla o poder e dos dois: as duas teclas.
+    const Game* jogo = GetScene()->GetGame();
+    const auto tres = [&](const Painel::Jogador quem) { return Painel::NoTexto(quem, Painel::Botao::Tres, jogo->JeitoDoRodape()); };
+    std::string botao = tres(Painel::Jogador::Um);
+    if (!jogo->NoGabinete() && jogo->QuantosJogadores() > 1) botao += " ou " + tres(Painel::Jogador::Dois);
+    Anunciar("Aperte " + botao + ": " + mPoder.nome + "\n" + mProfessor + " está pronto");
     GetScene()->GetGame()->GetAudio()->PlaySound("powerup.wav", false);
 }
 

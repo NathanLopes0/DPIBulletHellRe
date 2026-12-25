@@ -174,7 +174,7 @@ void Ferreira::AtualizarOMenuDaCamera(const float te, const float deltaTime) {
         for (const Pausa::Opcao o : Pausa::kOpcoes) pausa.emplace_back(Pausa::Texto(o));
         pausa.emplace_back(kOpcaoDoProfessor);
         const auto linhas = LinhasDasOpcoes(OpcoesDaCamera{});
-        const std::string rodape = "o professor está com o controle";
+        const std::vector<Painel::Acao> rodape{{std::vector<Painel::Acao::Peca>{}, "o professor está com o controle"}};
         mPausaDoProfessor = std::make_unique<PainelDeMenu>(*mScene, b->FonteDaNota(), "PAUSA", pausa, rodape, 0, medidas);
         mOpcoesDoProfessor = std::make_unique<PainelDeMenu>(*mScene, b->FonteDaNota(), "OPÇÕES DA CÂMERA",
                                                             std::vector<std::string>(linhas.begin(), linhas.end()), rodape, 0,

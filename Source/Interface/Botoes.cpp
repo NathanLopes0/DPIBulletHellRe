@@ -49,4 +49,52 @@ namespace Botoes {
         }
         return tracos;
     }
+
+    std::vector<Segmento> Tracos(const char simbolo, const Vector2 centro, const float altura) {
+        const float h = altura / 2.0f, w = altura * 0.32f;
+        std::vector<Segmento> tracos;
+        // Um traco grosso: tres paralelos, como os do algarismo.
+        const auto grosso = [&](const float x0, const float y0, const float x1, const float y1) {
+            for (float s = -1.0f; s <= 1.0f; s += 1.0f) {
+                const Vector2 off = std::fabs(y1 - y0) > std::fabs(x1 - x0) ? Vector2(s, 0.0f) : Vector2(0.0f, s);
+                tracos.emplace_back(centro + Vector2(x0, y0) + off, centro + Vector2(x1, y1) + off);
+            }
+        };
+        switch (simbolo) {
+            case 'B':
+                grosso(-w, -h, -w, h);
+                grosso(-w, -h, w * 0.6f, -h);
+                grosso(-w, 0.0f, w * 0.6f, 0.0f);
+                grosso(-w, h, w * 0.6f, h);
+                // As duas barrigas, com o canto cortado: e o que a separa de um 8.
+                grosso(w, -h * 0.75f, w, -h * 0.25f);
+                grosso(w, h * 0.25f, w, h * 0.75f);
+                break;
+            case 'E':
+            case 'F':
+                grosso(-w, -h, -w, h);
+                grosso(-w, -h, w, -h);
+                grosso(-w, 0.0f, w * 0.6f, 0.0f);
+                if (simbolo == 'E') grosso(-w, h, w, h);
+                break;
+            case 'H':
+                grosso(-w, -h, -w, h);
+                grosso(w, -h, w, h);
+                grosso(-w, 0.0f, w, 0.0f);
+                break;
+            case 'N':
+                grosso(-w, -h, -w, h);
+                grosso(w, -h, w, h);
+                grosso(-w, -h, w, h);
+                break;
+            case '_':
+                grosso(-altura * 0.5f, 0.0f, -altura * 0.5f, h * 0.6f);
+                grosso(altura * 0.5f, 0.0f, altura * 0.5f, h * 0.6f);
+                grosso(-altura * 0.5f, h * 0.6f, altura * 0.5f, h * 0.6f);
+                break;
+            default:
+                return Algarismo(simbolo, centro, altura);
+        }
+        return tracos;
+    }
 }

@@ -1,6 +1,7 @@
 // O manual do jogo: as paginas da tela "Como Jogar", do menu principal. Cada pagina tem um titulo e
 // as linhas, de cima para baixo; a de "mostrar": "mencoes" e a grade dos selos, escrita pelo jogo
-// (Mencoes::ComoGanhar). Curto de proposito: o resto o aluno descobre jogando.
+// (Mencoes::ComoGanhar). O botão vai entre chaves ("{botao 2}") e sai com o nome que tem na máquina: "Botão 2"
+// no gabinete, a tecla no computador (Manual::Linhas). Curto de proposito: o resto o aluno descobre jogando.
 {
   "paginas": [
     {
@@ -16,16 +17,16 @@
     {
       "titulo": "Os botões",
       "linhas": [
-        "Manche: mover a personagem, e escolher nas telas.",
-        "Botão 1: lançar Dúvidas (é só segurar: elas saem sem parar), e confirmar.",
-        "Botão 2: gastar um Ponto Extra, e voltar nas telas.",
-        "Botão 3: em algumas provas, ele faz algo a mais.",
-        "Botão 4: o foco. Segurado, você anda devagar e vê onde pode ser acertado.",
-        "Start pausa a prova, e Select abre as opções. O rodapé de cada tela diz o resto."
+        "{manche}: mover a personagem, e escolher nas telas.",
+        "{botao 1}: lançar Dúvidas (é só segurar: elas saem sem parar), e confirmar.",
+        "{botao 2}: gastar um Ponto Extra, e voltar nas telas.",
+        "{botao 3}: em algumas provas, ele faz algo a mais.",
+        "{botao 4}: o foco. Segurado, você anda devagar e vê onde pode ser acertado.",
+        "{start} pausa a prova, e {select} abre as opções. O rodapé de cada tela diz o resto."
       ],
       "no_computador": [
-        "J1: setas, Espaço, B e N.   J2: W A S D, F, E e H.",
-        "Foco: Shift e Q.   Start: P e T.   Select: O e R.   Esc também pausa."
+        "Quem é J2 usa W A S D para mover, F, E e H para os três botões, e Q para o foco.",
+        "T também pausa a prova, e Esc também. R também abre as opções."
       ]
     },
     {

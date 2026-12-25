@@ -73,7 +73,7 @@ private:
     void Andar(int passo);
     /// O que a opcao em foco faz, depois do pisca.
     void Escolher();
-    /// "BOTÃO 1 confirmar", ao lado da moldura, andando com ela: quem chega ao gabinete nao sabe o que
+    /// O Botao 1 e "confirmar", ao lado da moldura, andando com ela: quem chega ao gabinete nao sabe o que
     /// apertar.
     Actor* mDicaAtor{};
     /// O Modo Dupla em foco ganha a moldura e a letra douradas, num pulso lento: o convite para jogar

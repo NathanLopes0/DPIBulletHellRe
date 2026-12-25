@@ -34,11 +34,12 @@ namespace {
     /// Onde os desenhos ficam em relacao ao aluno: acima dele, longe da chuva que vem de cima.
     const Vector2 kAcimaDoAluno(0.0f, -100.0f);
     constexpr float kRaioDoBotao = 22.0f;
+    constexpr float kAlturaDaTecla = 38.0f;
     /// O manche desenhado: o raio da base, a altura da haste e o raio da bola.
     constexpr float kBaseDoManche = 19.0f;
     constexpr float kHasteDoManche = 32.0f;
     constexpr float kBolaDoManche = 10.0f;
-    /// Onde a tecla do computador fica, debaixo do desenho; e o vao entre dois desenhos lado a lado.
+    /// Onde as teclas do manche ficam no computador, debaixo do desenho; e o vao entre dois desenhos lado a lado.
     constexpr float kTeclaAbaixo = 52.0f;
     constexpr float kLadoALado = 48.0f;
     constexpr float kSetaNaBarraDura = 0.6f;
@@ -142,30 +143,26 @@ void Generico::MostrarOsControles(const Tutorial::Etapa etapa, const float te, c
                 break;
             case Tutorial::Etapa::Atirar: {
                 // O Botao 1 segurado: as Duvidas saem sozinhas, sem precisar apertar de novo.
-                BotaoSegurado(sobre, '1', te);
-                if (noComputador) EscreverTecla(tecla, Painel::NomeDaTecla(quem, Painel::Botao::Um), sobre + Vector2(0.0f, kTeclaAbaixo));
+                BotaoSegurado(sobre, '1', noComputador ? Painel::NomeDaTecla(quem, Painel::Botao::Um) : nullptr, tecla, te);
                 LinhaAteOProfessor(sobre, te);
                 break;
             }
             case Tutorial::Etapa::SobeEDesce:
                 // Os dois juntos: desviar e atirar.
                 Manche(sobre + Vector2(-kLadoALado, 0.0f), Tutorial::LadoDoManche(te));
-                BotaoSegurado(sobre + Vector2(kLadoALado, 0.0f), '1', te);
-                if (noComputador) {
-                    EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(-kLadoALado, kTeclaAbaixo));
-                    EscreverTecla(tecla, Painel::NomeDaTecla(quem, Painel::Botao::Um), sobre + Vector2(kLadoALado, kTeclaAbaixo));
-                }
+                BotaoSegurado(sobre + Vector2(kLadoALado, 0.0f), '1',
+                              noComputador ? Painel::NomeDaTecla(quem, Painel::Botao::Um) : nullptr, tecla, te);
+                if (noComputador) EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(-kLadoALado, kTeclaAbaixo));
                 break;
             case Tutorial::Etapa::Foco: {
-                BotaoSegurado(sobre, '4', te);
-                if (noComputador) EscreverTecla(tecla, Painel::NomeDaTeclaDoFoco(quem), sobre + Vector2(0.0f, kTeclaAbaixo));
+                BotaoSegurado(sobre, '4', noComputador ? Painel::NomeDaTeclaDoFoco(quem) : nullptr, tecla, te);
                 break;
             }
             case Tutorial::Etapa::PontoExtra: {
                 if (a->PontosExtras() > 0) {
                     // Com ele na mao: o Botao 2, que limpa a chuva.
-                    Botao(sobre, '2', Tutorial::BotaoApertado(te));
-                    if (noComputador) EscreverTecla(tecla, Painel::NomeDaTecla(quem, Painel::Botao::Dois), sobre + Vector2(0.0f, kTeclaAbaixo));
+                    Botao(sobre, '2', noComputador ? Painel::NomeDaTecla(quem, Painel::Botao::Dois) : nullptr, tecla,
+                          Tutorial::BotaoApertado(te));
                 } else if (i < mOndeDoPontoExtra.size()) {
                     SetaAteOPontoExtra(a, i, te);
                 }
@@ -486,22 +483,16 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
                 if (a->PontosExtras() <= 0) continue;
-                Botao(acima(a), '2', Tutorial::BotaoApertado(te));
-                if (noComputador) {
-                    EscreverTecla(tecla, Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Dois),
-                                  acima(a) + Vector2(0.0f, kTeclaAbaixo));
-                }
+                Botao(acima(a), '2', noComputador ? Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Dois) : nullptr, tecla,
+                      Tutorial::BotaoApertado(te));
                 Tracejado(a->GetPosition() + Vector2(0.0f, -26.0f), dupla[1 - i]->GetPosition() + Vector2(0.0f, -26.0f), te, kVerde);
             }
             break;
         case E::Resposta:
             // Um comeca: o Botao 2 so no primeiro. O convite acende no outro sozinho (D17), com o Botao 2 dele.
             if (um->PontosExtras() > 0) {
-                Botao(acima(um), '2', Tutorial::BotaoApertado(te));
-                if (noComputador) {
-                    EscreverTecla(tecla, Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Botao::Dois),
-                                  acima(um) + Vector2(0.0f, kTeclaAbaixo));
-                }
+                Botao(acima(um), '2', noComputador ? Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Botao::Dois) : nullptr, tecla,
+                      Tutorial::BotaoApertado(te));
                 Tracejado(um->GetPosition() + Vector2(0.0f, -26.0f), outro->GetPosition() + Vector2(0.0f, -26.0f), te, kAmarelo);
             }
             break;
@@ -509,10 +500,8 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             // Os dois Botoes 4 segurados, e a linha entre os dois: o fio, que a chuva vermelha cruza.
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
-                BotaoSegurado(acima(a), '4', te);
-                if (noComputador) {
-                    EscreverTecla(tecla, Painel::NomeDaTeclaDoFoco(Painel::kJogadores[i]), acima(a) + Vector2(0.0f, kTeclaAbaixo));
-                }
+                BotaoSegurado(acima(a), '4', noComputador ? Painel::NomeDaTeclaDoFoco(Painel::kJogadores[i]) : nullptr, tecla,
+                              te);
             }
             if (!(um->Focado() && outro->Focado())) {
                 const Vector2 de = um->GetPosition(), ate = outro->GetPosition();
@@ -533,11 +522,8 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             const float raio = (corpo ? corpo->GetRadius() : 40.0f) + Cadeado::kFolga;
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
-                BotaoSegurado(acima(a), '1', te);
-                if (noComputador) {
-                    EscreverTecla(tecla, Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Um),
-                                  acima(a) + Vector2(0.0f, kTeclaAbaixo));
-                }
+                BotaoSegurado(acima(a), '1', noComputador ? Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Um) : nullptr, tecla,
+                              te);
                 const Vector2 metade = centro + Vector2(i == 0 ? -0.6f * raio : 0.6f * raio, 0.8f * raio);
                 Tracejado(acima(a) + Vector2(0.0f, -kRaioDoBotao - 6.0f), metade, te, kAmarelo);
             }
@@ -546,11 +532,8 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
         case E::Festa:
             // Os dois Botoes 3: o toca aqui.
             for (std::size_t i = 0; i < 2; ++i) {
-                Botao(acima(dupla[i]), '3', Tutorial::BotaoApertado(te));
-                if (noComputador) {
-                    EscreverTecla(tecla, Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Tres),
-                                  acima(dupla[i]) + Vector2(0.0f, kTeclaAbaixo));
-                }
+                Botao(acima(dupla[i]), '3', noComputador ? Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Tres) : nullptr, tecla,
+                      Tutorial::BotaoApertado(te));
             }
             break;
         case E::Fim: {
@@ -638,7 +621,22 @@ void Generico::Manche(const Vector2 centro, const Vector2 lado) {
     Seta(topo + lado * (kBolaDoManche + 6.0f), topo + lado * (kBolaDoManche + 28.0f), kBranco, 9.0f);
 }
 
-void Generico::Botao(const Vector2 centro, const char numero, const bool apertado) {
+void Generico::Botao(const Vector2 centro, const char numero, const char* nomeDaTecla, size_t& k, const bool apertado) {
+    // No computador, a tecla com o nome dela no lugar do disco com o numero.
+    if (nomeDaTecla) {
+        const Vector2 meio = centro + Vector2(0.0f, apertado ? 3.0f : 0.0f);
+        const Vector2 meia(LarguraDaTecla(nomeDaTecla) / 2.0f, kAlturaDaTecla / 2.0f);
+        EscreverTecla(k, nomeDaTecla, meio);
+        if (EtiquetaDeCodigo* e = Tecla(k - 1)) {
+            e->Redimensionar(static_cast<int>(2.0f * meia.x), static_cast<int>(kAlturaDaTecla));
+            e->Pintar(kEscuro, apertado ? kAmarelo : SDL_Color{232, 236, 246, 255}, SDL_Color{20, 26, 52, 255});
+        }
+        // A beira de baixo, que some quando ela afunda.
+        if (!apertado) for (float s = 0.0f; s < 4.0f; s += 1.0f) {
+            Linha(meio + Vector2(-meia.x, meia.y + s), meio + Vector2(meia.x, meia.y + s), kApagado);
+        }
+        return;
+    }
     // Apertado, o botao afunda e acende.
     const Vector2 c = centro + Vector2(0.0f, apertado ? 2.0f : 0.0f);
     if (!apertado) Disco(centro + Vector2(0.0f, 3.0f), kRaioDoBotao, kEscuro);
@@ -647,11 +645,21 @@ void Generico::Botao(const Vector2 centro, const char numero, const bool apertad
     Algarismo(numero, c, 24.0f, kEscuro);
 }
 
-void Generico::BotaoSegurado(const Vector2 centro, const char numero, const float te) {
+float Generico::LarguraDaTecla(const std::string& nome) { return nome.size() > 1 ? 92.0f : kAlturaDaTecla; }
+
+void Generico::BotaoSegurado(const Vector2 centro, const char numero, const char* nomeDaTecla, size_t& k, const float te) {
     // Segurado: sempre aceso, com o anel de quem segura pulsando em volta. E o desenho do tiro
     // (o Botao 1 segurado atira sem parar) e o do foco.
-    Botao(centro, numero, true);
-    const float raio = kRaioDoBotao + 7.0f + 3.0f * std::sin(te * 6.0f);
+    Botao(centro, numero, nomeDaTecla, k, true);
+    const float folga = 7.0f + 3.0f * std::sin(te * 6.0f);
+    if (nomeDaTecla) {
+        const Vector2 meio = centro + Vector2(0.0f, 3.0f);
+        for (const float f : {folga, folga + 1.0f}) {
+            Retangulo(meio, LarguraDaTecla(nomeDaTecla) + 2.0f * f, kAlturaDaTecla + 2.0f * f, kAmarelo);
+        }
+        return;
+    }
+    const float raio = kRaioDoBotao + folga;
     Circulo(centro, raio, kAmarelo, 28);
     Circulo(centro, raio + 1.0f, kAmarelo, 28);
 }
@@ -680,7 +688,6 @@ EtiquetaDeCodigo* Generico::Tecla(const size_t k) {
     if (!mScene) return nullptr;
     while (mTeclas.size() <= k) {
         auto nova = std::make_unique<EtiquetaDeCodigo>(mScene, " ", 90, 24, kOrdemDasLinhas + 1);
-        nova->Pintar(SDL_Color{235, 240, 255, 120}, SDL_Color{10, 12, 24, 215}, SDL_Color{240, 244, 255, 255});
         nova->Mostrar(false);
         mTeclas.push_back(nova.get());
         mScene->AddActor(std::move(nova));
@@ -723,6 +730,8 @@ void Generico::Letreiro(const bool mostrar, const std::string& titulo, const std
 void Generico::EscreverTecla(size_t& k, const std::string& texto, const Vector2 onde) {
     EtiquetaDeCodigo* e = Tecla(k++);
     if (!e) return;
+    e->Redimensionar(90, 24);
+    e->Pintar(SDL_Color{235, 240, 255, 120}, SDL_Color{10, 12, 24, 215}, SDL_Color{240, 244, 255, 255});
     e->Escrever(texto);
     e->SetPosition(onde);
     e->Mostrar(true);

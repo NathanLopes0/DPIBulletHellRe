@@ -19,6 +19,7 @@ struct TeclaDoBotao {
 /// do gabinete sao duas instancias disto.
 struct Posto {
     const char* nomeDoManche;
+    const char* letrasDoManche; ///< uma por lado, na ordem de Painel::Direcao; vazio, as setas
     SDL_Scancode manche[4];     ///< na ordem de Painel::Direcao
     TeclaDoBotao botoes[3];     ///< na ordem de Painel::Botao
     TeclaDoBotao sistema[2];    ///< na ordem de Painel::Sistema: START e SELECT
@@ -29,14 +30,14 @@ struct Posto {
 /// teclado de computador porque e nele que o jogo e testado.
 const Posto& Posicao(const Painel::Jogador quem) {
     static const Posto kUm{
-        "SETAS",
+        "SETAS", "",
         {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT},
         {{SDL_SCANCODE_SPACE, "ESPAÇO"}, {SDL_SCANCODE_B, "B"}, {SDL_SCANCODE_N, "N"}},
         {{SDL_SCANCODE_P, "P"}, {SDL_SCANCODE_O, "O"}},
         {SDL_SCANCODE_LSHIFT, "SHIFT"}};
 
     static const Posto kDois{
-        "WASD",
+        "WASD", "WSAD",
         {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D},
         {{SDL_SCANCODE_F, "F"}, {SDL_SCANCODE_E, "E"}, {SDL_SCANCODE_H, "H"}},
         {{SDL_SCANCODE_T, "T"}, {SDL_SCANCODE_R, "R"}},
@@ -77,6 +78,12 @@ int Coluna(const Painel::Direcao direcao) {
     return 0;
 }
 
+/// As duas imagens de um botao de jogo.
+Painel::Acao::Peca PecaDoBotao(const Painel::Jogador quem, const Painel::Botao botao) {
+    using Forma = Painel::Figura::Forma;
+    return {{Forma::Disco, Painel::Nome(botao), {}}, {Forma::Tecla, Painel::NomeDaTecla(quem, botao), {}}};
+}
+
 } // namespace
 
 namespace Painel {
@@ -91,9 +98,9 @@ SDL_Scancode Tecla(const Jogador quem, const Direcao direcao) {
 
 const char* Nome(const Botao botao) {
     switch (botao) {
-        case Botao::Um:   return "BOTÃO 1";
-        case Botao::Dois: return "BOTÃO 2";
-        case Botao::Tres: return "BOTÃO 3";
+        case Botao::Um:   return "1";
+        case Botao::Dois: return "2";
+        case Botao::Tres: return "3";
     }
     return "";
 }
@@ -114,20 +121,6 @@ bool Apertado(const Uint8* teclado, const Jogador quem, const Botao botao) {
 bool Apertado(const Uint8* teclado, const Jogador quem, const Direcao direcao) {
     if (!teclado) return false;
     return teclado[Tecla(quem, direcao)] != 0;
-}
-
-Acao::Acao(const Jogador quem, const Botao botao, std::string oQueFaz)
-    : rotulo(Nome(botao)), tecla(NomeDaTecla(quem, botao)), oQueFaz(std::move(oQueFaz)) {}
-
-Acao::Acao(std::string rotulo, std::string tecla, std::string oQueFaz)
-    : rotulo(std::move(rotulo)), tecla(std::move(tecla)), oQueFaz(std::move(oQueFaz)) {}
-
-Acao BotaoQuatro(const Jogador quem, std::string oQueFaz) {
-    return Acao{std::string("BOTÃO 4"), std::string(NomeDaTeclaDoFoco(quem)), std::move(oQueFaz)};
-}
-
-Acao Manche(const Jogador quem, std::string oQueFaz) {
-    return Acao{std::string("MANCHE"), std::string(NomeDoManche(quem)), std::move(oQueFaz)};
 }
 
 SDL_Scancode Tecla(const Jogador quem, const Sistema botao) {
@@ -171,23 +164,43 @@ bool FocoApertado(const Uint8* teclado, const Jogador quem) {
     return teclado[TeclaDoFoco(quem)] != 0;
 }
 
-Acao BotaoDeSistema(const Jogador quem, const Sistema botao, std::string oQueFaz) {
-    return Acao{std::string(Nome(botao)), std::string(NomeDaTecla(quem, botao)), std::move(oQueFaz)};
+std::string NoTexto(const Jogador quem, const Botao botao, const Jeito jeito) {
+    return jeito == Jeito::SoOPainel ? std::string("Botão ") + Nome(botao) : std::string(NomeDaTecla(quem, botao));
 }
 
-std::string Rodape(const std::vector<Acao>& acoes, const Jeito jeito) {
-    std::string linha;
-    for (const Acao& acao : acoes) {
-        if (!linha.empty()) linha += kEntreAcoes;
+char Simbolo(const Jogador quem, const Botao botao, const Jeito jeito) {
+    const std::string nome = jeito == Jeito::SoOPainel ? Nome(botao) : NomeDaTecla(quem, botao);
+    return nome.size() == 1 ? nome.front() : '_';
+}
 
-        linha += acao.rotulo;
-        if (jeito == Jeito::ComATecla && !acao.tecla.empty()) {
-            linha += " (" + acao.tecla + ")";
-        }
-        linha += kEntreNomeEAcao;
-        linha += acao.oQueFaz;
-    }
-    return linha;
+Acao::Acao(const Jogador quem, const Botao botao, std::string oQueFaz)
+    : pecas{PecaDoBotao(quem, botao)}, oQueFaz(std::move(oQueFaz)) {}
+
+Acao::Acao(std::vector<Peca> pecas, std::string oQueFaz) : pecas(std::move(pecas)), oQueFaz(std::move(oQueFaz)) {}
+
+std::vector<Figura> Figuras(const Acao& acao, const Jeito jeito) {
+    std::vector<Figura> figuras;
+    for (const Acao::Peca& p : acao.pecas) figuras.push_back(jeito == Jeito::SoOPainel ? p.noPainel : p.naTecla);
+    return figuras;
+}
+
+Acao Manche(const Jogador quem, std::string oQueFaz, const Lados lados) {
+    const Acao::Peca peca{{Figura::Forma::Manche, "", lados}, {Figura::Forma::Direcoes, Posicao(quem).letrasDoManche, lados}};
+    return Acao{std::vector<Acao::Peca>{peca}, std::move(oQueFaz)};
+}
+
+Acao BotaoQuatro(const Jogador quem, std::string oQueFaz) {
+    const Acao::Peca peca{{Figura::Forma::Disco, "4", {}}, {Figura::Forma::Tecla, NomeDaTeclaDoFoco(quem), {}}};
+    return Acao{std::vector<Acao::Peca>{peca}, std::move(oQueFaz)};
+}
+
+Acao BotaoDeSistema(const Jogador quem, const Sistema botao, std::string oQueFaz) {
+    const Acao::Peca peca{{Figura::Forma::Capsula, Nome(botao), {}}, {Figura::Forma::Tecla, NomeDaTecla(quem, botao), {}}};
+    return Acao{std::vector<Acao::Peca>{peca}, std::move(oQueFaz)};
+}
+
+Acao OsDois(const Botao botao, std::string oQueFaz) {
+    return Acao{std::vector<Acao::Peca>{PecaDoBotao(Jogador::Um, botao), PecaDoBotao(Jogador::Dois, botao)}, std::move(oQueFaz)};
 }
 
 } // namespace Painel

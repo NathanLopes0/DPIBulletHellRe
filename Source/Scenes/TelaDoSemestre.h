@@ -73,7 +73,7 @@ private:
     /// O pisca do cartao da vez quando o aluno vai para a prova, e os pixels que saltam dele.
     Confirmacao mConfirmacao;
     DrawCursorDeMenuComponent* mEstouro = nullptr;
-    DrawTextComponent* mRodape = nullptr;
+    class DrawRodapeComponent* mRodape = nullptr;
     DrawTextComponent* mAviso = nullptr;
     float mTempo = 0.0f;
     /// Os segundos que faltam para o segundo aperto do Botao 2 trancar; zero sem o primeiro.

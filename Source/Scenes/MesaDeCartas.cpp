@@ -87,15 +87,16 @@ namespace {
         float cartas;
         Linha estado;
     };
-    constexpr Medidas kTelaInteira{{88.0f, 18, 1100, 1}, {110.0f, 16, 1100, 1}, 402.0f, {742.0f, 18, 1240, 1}};
-    constexpr Medidas kMetade{{80.0f, 16, 570, 2}, {110.0f, 14, 570, 1}, 402.0f, {740.0f, 16, 570, 2}};
+    // Tudo acima do rodape (Rodape::kAltura), que comeca em y = 752.
+    constexpr Medidas kTelaInteira{{88.0f, 18, 1100, 1}, {110.0f, 16, 1100, 1}, 402.0f, {733.0f, 18, 1170, 1}};
+    constexpr Medidas kMetade{{80.0f, 16, 570, 2}, {110.0f, 14, 570, 1}, 398.0f, {729.0f, 15, 570, 2}};
     const Medidas& MedidasDa(const MesaDeCartas::Lugar& lugar) { return lugar.metade ? kMetade : kTelaInteira; }
 
     // ---- O botao da troca ----
 
     constexpr int kLadoDoBotao = 44;
     /// Do pe da carta ao meio do botao (px).
-    constexpr float kBotaoAbaixo = 32.0f;
+    constexpr float kBotaoAbaixo = 28.0f;
     /// O botao sem troca para fazer.
     const SDL_Color kApagado{84, 92, 116, 150};
 
@@ -472,6 +473,10 @@ void MesaDeCartas::AnimarBotaoDaTroca(const std::size_t indice, const float x, c
     botao.simbolo->SetCor(!mPodeTrocar ? kApagado : botao.foco > 0.0f ? kDourado : kBranco);
 }
 
+std::string MesaDeCartas::BotaoDois() const {
+    return Painel::NoTexto(mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um, Painel::Botao::Dois, mGame->JeitoDoRodape());
+}
+
 std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     const Aprendizados::Caderno* caderno = Caderno();
     if (!caderno) return "";
@@ -485,7 +490,7 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
         std::string linha = "Conecta com " + QuadroDoSemestre::NomeDoAluno(Parceiro()) + ": " + QuadroDoSemestre::Nomes(comOParceiro) + ".";
         if (!conexoes.empty()) linha += (conexoes.size() == 1 ? " Ativa a conexão " : " Ativa as conexões ") + QuadroDoSemestre::Nomes(conexoes) + ".";
         if (combo) linha += " Fecha o combo " + Aprendizados::Da(*combo).nome + ".";
-        if (libera) linha += " Libera o Ponto Extra: acerte o professor para ganhar estrelas, e gaste no Botão 2.";
+        if (libera) linha += " Libera o Ponto Extra: acerte o professor para ganhar estrelas, e gaste no " + BotaoDois() + ".";
         return linha;
     }
     if (!conexoes.empty() && combo) {
@@ -499,7 +504,7 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     }
     if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
     if (libera) {
-        return std::string("LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no Botão 2.") +
+        return std::string("LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no ") + BotaoDois() + "." +
                (mLugar.metade ? " Gastar também protege a outra pessoa." : "");
     }
     return "";
@@ -614,7 +619,7 @@ void MesaDeCartas::Aprender() {
     if (!comOParceiro.empty()) {
         feito += " e conectou com " + QuadroDoSemestre::NomeDoAluno(Parceiro()) + ": " + QuadroDoSemestre::Nomes(comOParceiro);
     }
-    if (libera) feito += " e liberou o Ponto Extra: Botão 2";
+    if (libera) feito += " e liberou o Ponto Extra: " + BotaoDois();
     mEstado->SetText(feito + ".");
     mEstado->SetColor(ParaVector3(kDourado));
 }
@@ -764,7 +769,7 @@ void MesaDeCartas::AtualizarEstado() {
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
     if (Decidiu()) return;
     if (Recusando()) {
-        mEstado->SetText("Seguir sem levar nenhuma carta? Aperte o Botão 2 de novo.");
+        mEstado->SetText("Seguir sem levar nenhuma carta? Aperte o " + BotaoDois() + " de novo.");
         mEstado->SetColor(ParaVector3(kDourado));
         return;
     }
@@ -787,7 +792,7 @@ void MesaDeCartas::AtualizarEstado() {
         ? QuadroDoSemestre::Plano(*a, mQuem, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas())
         : std::string();
     mEstado->SetText(!explicacao.empty() ? explicacao : !plano.empty() ? plano
-                     : "Os poderes agem sozinhos na prova. Só o Ponto Extra usa um botão, o 2.");
+                     : "Os poderes agem sozinhos na prova. Só o Ponto Extra se aperta: " + BotaoDois() + ".");
     // Na cor da etiqueta: ciano a conexao, dourado o combo e o Ponto Extra.
     const bool conexao = caderno && (!Aprendizados::Conexoes::Fecha(*caderno, carta.id).empty() || !ComOParceiro(carta.id).empty());
     mEstado->SetColor(!explicacao.empty() ? ParaVector3(conexao ? kCiano : kDourado) : plano.empty() ? kCinza : Color::LightBlue);

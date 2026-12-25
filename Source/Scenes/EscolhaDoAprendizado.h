@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "../Entrada/Painel.h"
 #include "Scene.h"
 #include "MesaDeCartas.h"
 
@@ -39,9 +40,9 @@ private:
     [[nodiscard]] std::size_t Alunos() const;
     void CriarTitulo();
     void CriarMesas();
-    void CriarRodape();
+    void CriarRodapes();
     /// Os controles da mesa 'quem': o que o Botao 1 faz depende de onde esta o cursor.
-    [[nodiscard]] std::string Rodape(std::size_t quem) const;
+    [[nodiscard]] std::vector<Painel::Acao> Acoes(std::size_t quem) const;
     void AtualizarRodapes();
     void CriarRelogio();
     /// A contagem do gabinete, e a escolha de quem deixou o tempo acabar.
@@ -51,7 +52,7 @@ private:
     std::unique_ptr<Font> mFonteDosRotulos;
     std::vector<std::unique_ptr<MesaDeCartas>> mMesas;
     /// O rodape de cada mesa, e se ele fala da troca.
-    std::vector<DrawTextComponent*> mRodapes;
+    std::vector<class DrawRodapeComponent*> mRodapes;
     std::vector<bool> mNaTroca;
     /// A contagem da escolha; nulo fora do gabinete.
     DrawTextComponent* mRelogio = nullptr;

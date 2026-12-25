@@ -26,6 +26,7 @@
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../Components/DrawComponents/DrawSpriteComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../../Curso/Materias.h"
 #include "../../Curso/MateriasArquivo.h"
 #include "../../Entrada/Painel.h"
@@ -134,8 +135,8 @@ void FormaturaNasPilastras::Montar() {
         mConvidados.push_back(Chamar(quem.outros[k], NasPilastras::LugarDoConvidado(static_cast<int>(k))));
     }
 
-    const std::string pular = Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "pular"}}, mJogo.JeitoDoRodape());
-    mAviso = CriarTexto(mCena, mFonte, pular, Vector2(largura / 2.0f, altura - 24.0f), 18, 400, 28, kOrdemDoAviso);
+    mAviso = CriarDica(mCena, mFonte, {{Painel::Jogador::Um, Painel::Botao::Um, "pular"}}, Vector2(largura / 2.0f, altura - 24.0f),
+                       Rodape::kLetra, 400, kOrdemDoAviso);
     SDL_Log("FORMATURA: %zu aluno(s) nas Quatro Pilastras, com %zu professor(es).", mAlunos.size(),
             mConvidados.size() + 2);
 }

@@ -113,12 +113,10 @@ void Identificacao::CriarTextos() {
 
     mErroAtor  = Texto(" ", altura * 0.425f, 26, 1040, 40);
 
-    // Linhas proprias em vez de uma longa.
-    Texto(Painel::Rodape({Painel::Manche(PainelDaVez(), "escolher"),
-                          {PainelDaVez(), Painel::Botao::Um,   "digitar"},
-                          {PainelDaVez(), Painel::Botao::Dois, "apagar / voltar"}},
-                         mGame->JeitoDoRodape()),
-          altura * 0.955f, 22, 1100, 34);
+    CriarRodape(*this, mFonte.get(),
+                {Painel::Manche(PainelDaVez(), "escolher"),
+                 {PainelDaVez(), Painel::Botao::Um,   "digitar"},
+                 {PainelDaVez(), Painel::Botao::Dois, "apagar / voltar"}});
 
     CriarTeclado();
 }

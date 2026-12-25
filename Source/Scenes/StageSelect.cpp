@@ -127,20 +127,13 @@ void StageSelect::CriarIdentificacaoNaTela() {
             mGame->Sessoes()[quem].progresso);
     }
 
-    auto trocar = std::make_unique<Actor>(this);
-    trocar->SetPosition(Vector2(largura / 2.0f, static_cast<float>(mGame->GetWindowHeight()) - 40.f));
-    // O rodape sai dos botoes, e nao de texto solto: ver Painel.h.
-    const auto rodape = trocar->AddComponent<DrawTextComponent>(
-        Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um,   "jogar"},
-                        {Painel::Jogador::Um, Painel::Botao::Dois, "dificuldade"},
-                        {Painel::Jogador::Um, Painel::Botao::Tres, "boletim"},
-                        Painel::BotaoQuatro(Painel::Jogador::Um, "trocar quem joga"),
-                        Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "menu")},
-                       mGame->JeitoDoRodape()),
-        mStageSelectFont.get(), kLarguraDoRodape, 34, 20, 255);
-    rodape->SetLarguraDeQuebra(kLarguraDoRodape);
-    rodape->SetAjustarAoTexto(true);
-    AddActor(std::move(trocar));
+    // O rodape sai dos botoes que a cena escuta, e nao de texto solto: ver Painel.h.
+    CriarRodape(*this, mStageSelectFont.get(),
+                {{Painel::Jogador::Um, Painel::Botao::Um,   "jogar"},
+                 {Painel::Jogador::Um, Painel::Botao::Dois, "dificuldade"},
+                 {Painel::Jogador::Um, Painel::Botao::Tres, "boletim"},
+                 Painel::BotaoQuatro(Painel::Jogador::Um, "trocar quem joga"),
+                 Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "menu")});
 }
 
 void StageSelect::CreateStageButtons() {

@@ -18,6 +18,7 @@
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
 #include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Curso/SemestreArquivo.h"
 #include "../Interface/Destaque.h"
@@ -73,7 +74,7 @@ void TelaDoSemestre::Load() {
     if (!a) {
         // Sem semestre nao ha o que mostrar: so a volta.
         Texto("SEMESTRE", meio, altura * 0.15f, 52, 760);
-        mRodape = Texto(" ", meio, altura * 0.89f, 22, static_cast<int>(largura * 0.96f));
+        mRodape = CriarRodape(*this, mFonte.get(), {});
         MostrarRodape();
         return;
     }
@@ -105,7 +106,7 @@ void TelaDoSemestre::Load() {
         if (!horas.empty()) Texto(horas, meio, altura * kAvisoEm, 22, 1100)->SetColor(Color::Gold);
     }
 
-    mRodape = Texto(" ", meio, altura * 0.89f, 22, static_cast<int>(largura * 0.96f));
+    mRodape = CriarRodape(*this, mFonte.get(), {});
     MostrarRodape();
     mEntrada.Atualizar(0.0f);
     Brilhar();
@@ -258,9 +259,10 @@ void TelaDoSemestre::MostrarRodape() {
         }
         if (a) acoes.push_back({Painel::Jogador::Um, Painel::Botao::Tres, "ver o ranking"});
     }
-    if (mRodape) mRodape->SetText(Painel::Rodape(acoes, mGame->JeitoDoRodape()));
+    if (mRodape) mRodape->SetAcoes(acoes);
     if (mAviso) {
-        mAviso->SetText(mTrancando > 0.0f ? "Aperte o Botão 2 de novo para trancar o semestre." : " ");
+        const std::string dois = Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Dois, mGame->JeitoDoRodape());
+        mAviso->SetText(mTrancando > 0.0f ? "Aperte o " + dois + " de novo para trancar o semestre." : std::string(" "));
     }
 }
 

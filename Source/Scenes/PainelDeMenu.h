@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "../Entrada/Painel.h"
 #include "../Motor/Math.h"
 
 class Actor;
@@ -25,7 +26,7 @@ public:
     };
 
     PainelDeMenu(Scene& cena, Font* fonte, const std::string& titulo,
-                 const std::vector<std::string>& opcoes, const std::string& rodape,
+                 const std::vector<std::string>& opcoes, std::vector<Painel::Acao> rodape,
                  int linhas, Medidas medidas);
 
     void Mostrar(bool visivel);

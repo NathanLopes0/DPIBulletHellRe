@@ -115,7 +115,7 @@ private:
     /// O modo aparecendo, so na primeira vez (Game::SemestreParaRevelar); nulo depois.
     std::unique_ptr<RevelacaoDoSemestre> mRevelacao;
     /// O que os botoes fazem, no pe da tela: escondido na revelacao.
-    DrawTextComponent* mRodape = nullptr;
+    class DrawRodapeComponent* mRodape = nullptr;
 
     /// As bordas, para uma acao por toque. Comecam em true: o botao 1 que confirmou a matricula nao
     /// confirma a dificuldade junto.
