@@ -166,7 +166,7 @@ void Game::LoadInitialScene()
     }
 
     // O mapa do joystick do painel (MapaDoManche.h); os joysticks em si chegam como eventos.
-    mManches.Carregar(Caminhos::Asset("painel.json"));
+    mManches.Carregar(Caminhos::Asset("painel.json"), mGabinete.arcade);
 
     // As opcoes depois da base: o arquivo mora em Saves, que e relativa a ela.
     mConfiguracao = ConfiguracaoArquivo::Carregar();

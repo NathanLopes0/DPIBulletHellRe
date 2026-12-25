@@ -75,7 +75,7 @@ private:
     /// O botao de um aluno no que ele tem na mao: o simbolo do disco (Botoes::Tracos), e no teclado a tecla.
     struct NaTela {
         char simbolo;
-        const char* nomeDaTecla;   ///< nulo fora do teclado
+        const char* nomeDaTecla;   ///< nulo no que se desenha redondo
     };
     [[nodiscard]] static NaTela NaMao(Painel::Jogador quem, Painel::Botao botao, const Painel::Jeitos& jeitos);
     [[nodiscard]] static NaTela FocoNaMao(Painel::Jogador quem, const Painel::Jeitos& jeitos);

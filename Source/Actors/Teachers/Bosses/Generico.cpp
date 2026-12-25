@@ -627,7 +627,9 @@ Generico::NaTela Generico::NaMao(const Painel::Jogador quem, const Painel::Botao
 
 Generico::NaTela Generico::FocoNaMao(const Painel::Jogador quem, const Painel::Jeitos& jeitos) {
     const Painel::Jeito jeito = jeitos.De(quem);
-    return {Painel::SimboloDoFoco(quem, jeito), jeito == Painel::Jeito::ComATecla ? Painel::NomeDaTeclaDoFoco(quem) : nullptr};
+    // O L2 nao e redondo: desenha-se como uma tecla, com o nome dele.
+    if (Painel::EControle(jeito)) return {' ', Painel::NomeDoGatilho(jeito)};
+    return {'4', jeito == Painel::Jeito::ComATecla ? Painel::NomeDaTeclaDoFoco(quem) : nullptr};
 }
 
 void Generico::Botao(const Vector2 centro, const NaTela& botao, size_t& k, const bool apertado) {
