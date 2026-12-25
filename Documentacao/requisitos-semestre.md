@@ -2292,7 +2292,7 @@ professor; serve para ordenar, e não diz quanto um aluno tira.
 | INF 110 (André) | 74,5 | 0,0 | médias |
 | INF 310 (Vitor) | 72,4 | 22,9 | médias |
 | INF 420 (Júlio) | 67,1 | 31,3 | médias |
-| INF 425 (Daniel) | 70,7 (75,5 até 25/12/2026) | 0,0 (30,9) | difíceis |
+| INF 425 (Daniel) | 73,1 (75,5 até 25/12/2026) | 0,0 (30,9) | difíceis |
 | INF 221 (Maria Lúcia) | 63,3 | 67,0 | difíceis |
 | INF 451 (Goulart) | 63,2 | 36,0 | difíceis |
 | INF 281 (Mauro) | 70,2 | 60,1 | optativas |
