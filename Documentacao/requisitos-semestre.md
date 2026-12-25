@@ -776,7 +776,7 @@ as da proposta que o Nathan aprovou.
   | nova tentativa | 404 + RPC | O tiro que passa por você no 404 vira uma chamada remota, que chega ao professor. | Três acertos, uma vez a cada 404. |
   | sudo | agentes + chmod 777 | O chmod 777 também dá permissão aos agentes: eles entram na hora. | Se já estão em campo, ficam mais uma vez. Uma vez a cada 8 s. |
   | sobreajuste | alucinação + regressão | Quando o professor alucina, o modelo decora onde ele está: uma rajada vai nele. | Cinco Dúvidas, a cada alucinação. |
-  | tiro de misericórdia | estado morto + bala de prata | Quando o professor cai no estado morto, a bala de prata sai na hora. | Sem gastar a carga dela. |
+  | tiro certeiro | estado morto + bala de prata | Quando o professor cai no estado morto, a bala de prata sai na hora. | Sem gastar a carga dela. |
   | balanceamento de carga | árvore AVL + histograma | Quando a AVL gira, a coluna com mais tiros é cortada. | A mais cheia do campo, uma vez a cada 5 s. |
   | hyper-threading | overclock + fork() | Em 8 GHz, um núcleo vira dois: o processo filho nasce na hora. | Se ele já está em campo, fica mais uma vez. Uma vez a cada 8 s. |
   | fronteira de decisão | fecho convexo + k-médias | Quando o fecho convexo se fecha, os tiros que sobraram perto viram três grupos. | O k-médias na hora, uma vez a cada 5 s. |
