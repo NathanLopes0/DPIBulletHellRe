@@ -122,6 +122,10 @@ private:
     [[nodiscard]] static SDL_Color CorDaMarca(Poder::Marca marca);
     void CriarCursores();
     void CriarRodape();
+    /// O que se escolhe aqui, com o nome do botao do poder.
+    [[nodiscard]] std::string Explicacao() const;
+    Actor* mExplicacao = nullptr;
+    std::string mExplicado;
 
     /// Redesenha cursores, selos e a linha de estado a partir da votacao.
     void Atualizar();

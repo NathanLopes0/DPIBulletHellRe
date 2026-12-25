@@ -62,6 +62,11 @@ Configuracao Padrao();
 /// um erro no arquivo nao pode impedir o gabinete de abrir.
 Configuracao Ler(const std::string& texto, std::vector<std::string>* problemas);
 
+/// O controle reconhecido (Controles.h) nao usa os numeros do painel.json: o SDL ja sabe onde cada botao
+/// dele fica, e a Leitura sai sempre nesta ordem, a do SDL_GameController. O Botao 1 e o de confirmar (a
+/// cruz, o A), o 2 o de voltar (o circulo, o B), o 3 o quadrado ou o X, e o foco o triangulo ou o Y.
+[[nodiscard]] Posicao DoControle(int dispositivo);
+
 /// O estado de um joystick num quadro, como o SDL o da.
 struct Leitura {
     std::vector<Sint16> eixos;

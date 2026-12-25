@@ -196,10 +196,10 @@ void DesenhoSobreOsAlunos::DesenharConvites() {
 
 void DesenhoSobreOsAlunos::BotaoPequeno(const Vector2 centro, const std::size_t quem, const Painel::Botao botao,
                                         const bool apertado) {
-    // Como o do tutorial, menor: a tecla de quem o ve, no computador; o numero, no gabinete.
-    const Game* jogo = mCena.GetGame();
+    // Como o do tutorial, menor: a tecla de quem o ve, no computador; o numero, no gabinete; o botao, no controle.
     const Painel::Jogador dele = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
-    BotaoEmLinhas::Desenhar(*mLinhas, centro, Painel::Simbolo(dele, botao, jogo->JeitoDoRodape()), !jogo->NoGabinete(), apertado,
+    const Painel::Jeito jeito = mCena.GetGame()->JeitoDosBotoes(dele);
+    BotaoEmLinhas::Desenhar(*mLinhas, centro, Painel::Simbolo(dele, botao, jeito), jeito == Painel::Jeito::ComATecla, apertado,
                             {kRaioDoBotao, 14.0f, SDL_Color{150, 156, 176, 220}});
 }
 

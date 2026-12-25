@@ -13,6 +13,8 @@
 #include "../../Actors/Actor.h"
 #include "../../Motor/EscalaDaTela.h"
 #include "../../Motor/Font.h"
+#include "../../Motor/Game.h"
+#include "../../Scenes/Scene.h"
 
 namespace {
     using Forma = Painel::Figura::Forma;
@@ -39,6 +41,28 @@ namespace {
     constexpr SDL_Color kBrilhoDaBola{255, 160, 150, 255};
     constexpr SDL_Color kHaste{206, 212, 230, 255};
     constexpr SDL_Color kSeta{255, 214, 90, 255};
+    /// O controle: o plastico escuro do botao, a beira dele e o que esta impresso em branco.
+    constexpr SDL_Color kPlastico{46, 52, 74, 255};
+    constexpr SDL_Color kBeiraDoPlastico{112, 124, 160, 255};
+    constexpr SDL_Color kImpresso{240, 244, 255, 255};
+    constexpr SDL_Color kBracoApagado{92, 102, 136, 255};
+
+    /// A cor do que esta impresso no botao do controle: os simbolos da PlayStation e as letras do Xbox tem
+    /// cada um a sua.
+    SDL_Color CorDoImpresso(const char icone, const Painel::Jeito controle) {
+        const bool xbox = controle == Painel::Jeito::Xbox360 || controle == Painel::Jeito::Xbox;
+        switch (icone) {
+            case 'x': return {134, 170, 255, 255};
+            case 'o': return {255, 106, 106, 255};
+            case 'q': return {244, 146, 220, 255};
+            case 't': return {82, 220, 170, 255};
+            case 'A': return xbox ? SDL_Color{124, 222, 90, 255} : kImpresso;
+            case 'B': return xbox ? SDL_Color{255, 106, 96, 255} : kImpresso;
+            case 'X': return xbox ? SDL_Color{102, 176, 255, 255} : kImpresso;
+            case 'Y': return xbox ? SDL_Color{255, 212, 72, 255} : kImpresso;
+            default:  return kImpresso;
+        }
+    }
 
     /// Uma caixa de canto cortado, em pixels de kPixel.
     void Caixa(SDL_Renderer* r, const int x, const int y, const int w, const int h, const int degraus, const SDL_Color cor) {
@@ -78,9 +102,9 @@ namespace {
     }
 }
 
-DrawRodapeComponent::DrawRodapeComponent(Actor* owner, Font* font, const Painel::Jeito jeito, const int largura,
+DrawRodapeComponent::DrawRodapeComponent(Actor* owner, Font* font, const int largura,
                                          const bool naFaixa, const int letra, const int drawOrder)
-    : DrawComponent(owner, drawOrder), mFont(font), mJeito(jeito), mLargura(largura), mNaFaixa(naFaixa), mLetra(letra) {}
+    : DrawComponent(owner, drawOrder), mFont(font), mJeitos(owner->GetScene()->GetGame()->JeitosDosBotoes()), mLargura(largura), mNaFaixa(naFaixa), mLetra(letra) {}
 
 DrawRodapeComponent::~DrawRodapeComponent() { SoltarTextos(); }
 
@@ -100,7 +124,7 @@ void DrawRodapeComponent::SetCorDoTexto(const SDL_Color cor) { mCorDoTexto = cor
 void DrawRodapeComponent::Montar() {
     SoltarTextos();
     const int folga = mNaFaixa ? 2 * Rodape::kFolga : 0;
-    mMontagem = Rodape::Montar(mAcoes, mJeito, mAcoes.empty() ? std::string() : mRotulo, mLetra,
+    mMontagem = Rodape::Montar(mAcoes, mJeitos, mAcoes.empty() ? std::string() : mRotulo, mLetra,
                                static_cast<float>(mLargura - folga), [this](const std::string& texto, const int letra) {
                                    return static_cast<float>(mFont->LarguraDe(texto, letra));
                                });
@@ -204,6 +228,102 @@ void DrawRodapeComponent::DesenharManche(SDL_Renderer* renderer, const Painel::L
     if (lados.direita) Seta(renderer, x + 36.0f * u, meio, 1, 0, passos, kSeta);
 }
 
+void DrawRodapeComponent::DesenharFace(SDL_Renderer* renderer, const Painel::Figura& figura, const float x, const float y,
+                                       const float raio, const int letra) {
+    Elipse(renderer, x, y, raio, raio, Pixels::kMarinho);
+    Elipse(renderer, x, y, raio - 1.0f, raio - 1.0f, kBeiraDoPlastico);
+    Elipse(renderer, x, y, raio - 3.0f, raio - 3.0f, kPlastico);
+
+    const SDL_Color cor = CorDoImpresso(figura.icone, figura.controle);
+    Pincel::Cor(renderer, cor);
+    const int cx = static_cast<int>(std::lround(x)), cy = static_cast<int>(std::lround(y));
+    // Metade do lado do simbolo, em pixels de kPixel.
+    const int m = std::max(2, static_cast<int>(std::lround(raio * 0.5f / kPixel)));
+    const auto bloco = [&](const int px, const int py, const int w, const int h) {
+        Pixels::Retangulo(renderer, cx + px * kPixel, cy + py * kPixel, w * kPixel, h * kPixel);
+    };
+    switch (figura.icone) {
+        case 'x':
+            for (int k = -m; k < m; ++k) {
+                bloco(std::min(k, m - 2), k, 2, 1);
+                bloco(std::max(-k - 2, -m), k, 2, 1);
+            }
+            break;
+        case 'o':
+            Elipse(renderer, x, y, raio * 0.6f, raio * 0.6f, cor);
+            Elipse(renderer, x, y, raio * 0.6f - 2.5f, raio * 0.6f - 2.5f, kPlastico);
+            break;
+        case 'q':
+            bloco(-m, -m, 2 * m, 1);
+            bloco(-m, m - 1, 2 * m, 1);
+            bloco(-m, -m, 1, 2 * m);
+            bloco(m - 1, -m, 1, 2 * m);
+            break;
+        case 't': {
+            // Da ponta para a base, um degrau a cada duas linhas.
+            const int linhas = 2 * m - 1;
+            for (int k = 0; k < linhas; ++k) {
+                const int meia = 1 + k * m / linhas;
+                bloco(-meia, k - m, 1, 1);
+                bloco(meia - 1, k - m, 1, 1);
+            }
+            bloco(-m - 1, m - 1, 2 * m + 2, 1);
+            break;
+        }
+        case '=':
+            for (int k = -1; k <= 1; ++k) bloco(-m, 2 * k, 2 * m, 1);
+            break;
+        case '#': {
+            // Duas janelas, uma na frente da outra.
+            const auto janela = [&](const int px, const int py) {
+                Pincel::Cor(renderer, cor);
+                bloco(px, py, m + 2, m + 1);
+                Pincel::Cor(renderer, kPlastico);
+                bloco(px + 1, py + 1, m, m - 1);
+            };
+            janela(-m, -m + 1);
+            janela(-m + 2, -m + 3);
+            break;
+        }
+        case '+':
+            bloco(-1, -m, 2, 2 * m);
+            bloco(-m, -1, 2 * m, 2);
+            break;
+        case '-':
+            bloco(-m, -1, 2 * m, 2);
+            break;
+        default:
+            Escrever(renderer, std::string(1, figura.icone), letra, cor, x, y);
+            break;
+    }
+}
+
+void DrawRodapeComponent::DesenharDirecional(SDL_Renderer* renderer, const Painel::Lados& lados, const float x, const float y,
+                                             const float lado) const {
+    // A cruz em tres tercos: cada braco que vale fica aceso, com a seta.
+    const int px = static_cast<int>(std::lround(x)), py = static_cast<int>(std::lround(y));
+    const int terco = static_cast<int>(std::lround(lado / 3.0f / kPixel)) * kPixel;
+    const int inteiro = 3 * terco;
+    const auto cruz = [&](const int folga, const SDL_Color cor) {
+        Pincel::Cor(renderer, cor);
+        Pixels::Retangulo(renderer, px + terco - folga, py - folga, terco + 2 * folga, inteiro + 2 * folga);
+        Pixels::Retangulo(renderer, px - folga, py + terco - folga, inteiro + 2 * folga, terco + 2 * folga);
+    };
+    cruz(kPixel, Pixels::kMarinho);
+    cruz(0, kBeiraDoPlastico);
+    cruz(-kPixel, kPlastico);
+    const int passos = terco >= 10 ? 3 : 2;
+    const auto braco = [&](const bool vale, const int dx, const int dy) {
+        const float cx = static_cast<float>(px) + static_cast<float>(inteiro) / 2.0f + static_cast<float>(dx * (terco - 1));
+        const float cy = static_cast<float>(py) + static_cast<float>(inteiro) / 2.0f + static_cast<float>(dy * (terco - 1));
+        Seta(renderer, cx, cy, dx, dy, passos, vale ? kSeta : kBracoApagado);
+    };
+    braco(lados.cima, 0, -1);
+    braco(lados.baixo, 0, 1);
+    braco(lados.esquerda, -1, 0);
+    braco(lados.direita, 1, 0);
+}
+
 void DrawRodapeComponent::DesenharFigura(SDL_Renderer* renderer, const Rodape::Pedaco& pedaco, const float x, const float y) {
     const Rodape::Tamanho t = Rodape::DaFigura(pedaco.figura, mMontagem.letra, [&](const std::string&, int) { return 0.0f; });
     const int px = static_cast<int>(std::lround(x)), w = static_cast<int>(std::lround(pedaco.largura));
@@ -228,6 +348,12 @@ void DrawRodapeComponent::DesenharFigura(SDL_Renderer* renderer, const Rodape::P
             Elipse(renderer, cx, y, raio - 2.0f, raio - 4.0f, kDisco);
             Escrever(renderer, pedaco.figura.texto, letra, kTinta, cx, y);
             break;
+        case Forma::Face:
+            DesenharFace(renderer, pedaco.figura, cx, y, raio, letra);
+            break;
+        case Forma::Direcional:
+            DesenharDirecional(renderer, pedaco.figura.lados, static_cast<float>(px), static_cast<float>(py), t.altura);
+            break;
         case Forma::Capsula:
             Caixa(renderer, px, py, w, h, 3, Pixels::kMarinho);
             Caixa(renderer, px + kPixel, py + kPixel, w - 2 * kPixel, h - 2 * kPixel, 3, kBeiraDaCapsula);
@@ -242,6 +368,12 @@ void DrawRodapeComponent::DesenharFigura(SDL_Renderer* renderer, const Rodape::P
 
 void DrawRodapeComponent::Draw(SDL_Renderer* renderer) {
     if (!IsVisible()) return;
+
+    // Alguem ligou um controle, ou voltou para o teclado: as imagens trocam na hora.
+    if (const Painel::Jeitos agora = mOwner->GetScene()->GetGame()->JeitosDosBotoes(); agora != mJeitos) {
+        mJeitos = agora;
+        Montar();
+    }
 
     // A tela mudou de tamanho: os textos sao desenhados de novo, nitidos no tamanho novo.
     const float escala = EscalaDaTela(renderer);

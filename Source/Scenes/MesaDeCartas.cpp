@@ -446,13 +446,14 @@ void MesaDeCartas::AnimarBotaoDaTroca(const std::size_t indice, const float x, c
     botao.simbolo->SetCor(!mPodeTrocar ? kApagado : botao.foco > 0.0f ? kDourado : kBranco);
 }
 
+Painel::Jogador MesaDeCartas::PainelDele() const { return mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um; }
+
 std::string MesaDeCartas::BotaoDois() const {
-    return Painel::NoTexto(mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um, Painel::Botao::Dois, mGame->JeitoDoRodape());
+    return Painel::NoTexto(PainelDele(), Painel::Botao::Dois, mGame->JeitoDosBotoes(PainelDele()));
 }
 
 std::string MesaDeCartas::BotaoDoFoco() const {
-    if (mGame->JeitoDoRodape() == Painel::Jeito::SoOPainel) return "Botão 4";
-    return Painel::NomeDaTeclaDoFoco(mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um);
+    return Painel::FocoNoTexto(PainelDele(), mGame->JeitoDosBotoes(PainelDele()));
 }
 
 std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
@@ -685,6 +686,7 @@ void MesaDeCartas::Pousar() {
 
 void MesaDeCartas::AtualizarEstado() {
     if (mCartas.empty()) return;
+    mJeito = mGame->JeitoDosBotoes(PainelDele());
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
     if (Decidiu()) return;
     if (Recusando()) {
@@ -843,6 +845,8 @@ void MesaDeCartas::Atualizar(const float deltaTime) {
         mRecusando = std::max(0.0f, mRecusando - deltaTime);
         if (!Recusando()) AtualizarEstado();
     }
+    // Trocou o teclado pelo controle, ou o contrario: a linha chama os botoes pelo nome novo.
+    if (mJeito != mGame->JeitoDosBotoes(PainelDele())) AtualizarEstado();
     Animar(deltaTime);
     DesenharPrevias();
 }

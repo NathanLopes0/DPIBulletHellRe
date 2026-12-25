@@ -27,25 +27,21 @@ namespace Manual {
             return saida;
         }
 
-        /// O nome de cada botao nas duas maquinas: a marca no arquivo, no gabinete e no computador.
+        /// A marca de cada botao no arquivo, e o nome dele no que o jogador 1 tem na mao.
         struct Marca {
             const char* marca;
-            std::string noGabinete;
-            std::string noComputador;
+            std::string nome;
         };
-        std::vector<Marca> Marcas() {
+        std::vector<Marca> Marcas(const Painel::Jeito jeito) {
             using namespace Painel;
             constexpr Jogador um = Jogador::Um;
-            const auto botao = [](const char* marca, const Botao b) {
-                return Marca{marca, NoTexto(um, b, Jeito::SoOPainel), NoTexto(um, b, Jeito::ComATecla)};
-            };
-            return {{"{manche}", "Manche", NomeDoManche(um)},
-                    botao("{botao 1}", Botao::Um),
-                    botao("{botao 2}", Botao::Dois),
-                    botao("{botao 3}", Botao::Tres),
-                    {"{botao 4}", "Botão 4", NomeDaTeclaDoFoco(um)},
-                    {"{start}", "Start", NomeDaTecla(um, Sistema::Start)},
-                    {"{select}", "Select", NomeDaTecla(um, Sistema::Select)}};
+            return {{"{manche}", MancheNoTexto(um, jeito)},
+                    {"{botao 1}", NoTexto(um, Botao::Um, jeito)},
+                    {"{botao 2}", NoTexto(um, Botao::Dois, jeito)},
+                    {"{botao 3}", NoTexto(um, Botao::Tres, jeito)},
+                    {"{botao 4}", FocoNoTexto(um, jeito)},
+                    {"{start}", NoTexto(um, Sistema::Start, jeito)},
+                    {"{select}", NoTexto(um, Sistema::Select, jeito)}};
         }
     }
 
@@ -95,14 +91,17 @@ namespace Manual {
     }
 
     std::vector<std::string> Linhas(const Pagina& p, const bool arcade) {
+        return Linhas(p, arcade, arcade ? Painel::Jeito::SoOPainel : Painel::Jeito::ComATecla);
+    }
+
+    std::vector<std::string> Linhas(const Pagina& p, const bool arcade, const Painel::Jeito jeito) {
         std::vector<std::string> saida = p.linhas;
         if (!arcade) saida.insert(saida.end(), p.noComputador.begin(), p.noComputador.end());
         if (static_cast<int>(saida.size()) > kLinhasNoMaximo) saida.resize(kLinhasNoMaximo);
-        for (const Marca& m : Marcas()) {
-            const std::string& nome = arcade ? m.noGabinete : m.noComputador;
+        for (const Marca& m : Marcas(jeito)) {
             for (std::string& linha : saida) {
-                for (size_t k = linha.find(m.marca); k != std::string::npos; k = linha.find(m.marca, k + nome.size())) {
-                    linha.replace(k, std::string(m.marca).size(), nome);
+                for (size_t k = linha.find(m.marca); k != std::string::npos; k = linha.find(m.marca, k + m.nome.size())) {
+                    linha.replace(k, std::string(m.marca).size(), m.nome);
                 }
             }
         }

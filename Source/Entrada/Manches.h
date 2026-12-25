@@ -6,6 +6,7 @@
 
 #include <SDL.h>
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,11 @@ public:
     /// SELECT que chegaram por evento (MapaDoManche::DonoDoSistema), por uns quadros.
     void Apertar(Uint8* teclado, int quantasTeclas);
 
+    /// O que este jogador tem na mao: o teclado, ou o controle dele - o ultimo em que mexeu. O controle
+    /// reconhecido vale desde que e ligado; o que nao se reconhece (que pode ser um aparelho qualquer que se
+    /// diz joystick), so depois de um toque.
+    [[nodiscard]] Painel::Jeito JeitoDe(Painel::Jogador quem) const;
+
     [[nodiscard]] bool AlgumLigado() const { return !mAbertos.empty(); }
 
     /// Fecha todos. Antes do SDL_Quit.
@@ -39,12 +45,23 @@ private:
     struct Aberto {
         SDL_Joystick* joystick = nullptr;
         SDL_JoystickID id = -1;
+        /// Aberto tambem como controle, quando o jogo o reconhece e o SDL conhece os botoes dele; senao nulo.
+        SDL_GameController* controle = nullptr;
+        Painel::Jeito jeito = Painel::Jeito::SoOPainel;
         /// Para o diagnostico: de que lado da zona morta cada eixo estava (-1, 0 ou 1).
         std::vector<int> lados;
     };
 
     [[nodiscard]] int Indice(SDL_JoystickID id) const;
     [[nodiscard]] MapaDoManche::Leitura Ler(const Aberto& aberto) const;
+    /// De que posicao e este dispositivo; -1: de nenhuma.
+    [[nodiscard]] int DonoDe(int dispositivo) const;
+    /// O jogador deste dispositivo mexeu nele, ou no teclado.
+    void Usou(int dispositivo);
+    void UsouOTeclado(SDL_Scancode tecla);
+
+    /// Se a ultima coisa em que cada jogador mexeu foi o controle, e nao o teclado.
+    std::array<bool, 2> mNoControle{false, false};
 
     /// O START e o SELECT chegam tambem pelo evento do botao, de qualquer joystick: a tecla do dono
     /// fica apertada por kQuadrosDoPulso quadros, e quem nasceu com o dispositivo trocado nao perde

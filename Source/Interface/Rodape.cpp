@@ -16,16 +16,17 @@ namespace {
         return std::round(v * static_cast<float>(letra) / static_cast<float>(Rodape::kLetra));
     }
 
-    /// Na letra de sempre (px): a altura da tecla e do disco, a do manche, e o que a tecla tem a mais que o nome.
+    /// Na letra de sempre (px): a altura da tecla e do disco, a do manche, a do direcional do controle, e o que a tecla tem a mais que o nome.
     constexpr float kBotao = 30.0f;
     constexpr float kManche = 40.0f;
+    constexpr float kDirecional = 34.0f;
     constexpr float kFolgaDoNome = 16.0f;
     /// Entre a imagem e o que ela faz, entre duas apertadas juntas, e de um item ao seguinte.
     constexpr float kAntesDoTexto = 8.0f;
     constexpr float kEntreJuntas = 5.0f;
     constexpr float kEntreItens = 32.0f;
 
-    Rodape::Montagem NaLetraDada(const std::vector<Painel::Acao>& acoes, const Painel::Jeito jeito, const std::string& rotulo,
+    Rodape::Montagem NaLetraDada(const std::vector<Painel::Acao>& acoes, const Painel::Jeitos& jeitos, const std::string& rotulo,
                                  const int letra, const Rodape::Medir& medir) {
         Rodape::Montagem m;
         m.letra = letra;
@@ -43,7 +44,7 @@ namespace {
         for (const Painel::Acao& acao : acoes) {
             if (!m.pedacos.empty()) x += NaLetra(kEntreItens, letra);
             bool primeira = true;
-            for (const Painel::Figura& figura : Painel::Figuras(acao, jeito)) {
+            for (const Painel::Figura& figura : Painel::Figuras(acao, jeitos)) {
                 if (!primeira) x += NaLetra(kEntreJuntas, letra);
                 primeira = false;
                 Rodape::Pedaco p;
@@ -76,7 +77,10 @@ namespace Rodape {
         const float botao = NaLetra(kBotao, letra);
         switch (figura.forma) {
             case Forma::Disco:
+            case Forma::Face:
                 return {botao, botao};
+            case Forma::Direcional:
+                return {NaLetra(kDirecional, letra), NaLetra(kDirecional, letra)};
             case Forma::Manche:
                 return {NaLetra(kManche, letra), NaLetra(kManche, letra)};
             case Forma::Direcoes: {
@@ -97,11 +101,11 @@ namespace Rodape {
         return {std::max(botao, medir(figura.texto, LetraDaFigura(figura, letra)) + NaLetra(kFolgaDoNome, letra)), botao};
     }
 
-    Montagem Montar(const std::vector<Painel::Acao>& acoes, const Painel::Jeito jeito, const std::string& rotulo,
+    Montagem Montar(const std::vector<Painel::Acao>& acoes, const Painel::Jeitos& jeitos, const std::string& rotulo,
                     const int letra, const float cabe, const Medir& medir) {
-        Montagem m = NaLetraDada(acoes, jeito, rotulo, letra, medir);
+        Montagem m = NaLetraDada(acoes, jeitos, rotulo, letra, medir);
         for (int menor = letra - 1; m.largura > cabe && menor >= kMenorLetra; --menor) {
-            m = NaLetraDada(acoes, jeito, rotulo, menor, medir);
+            m = NaLetraDada(acoes, jeitos, rotulo, menor, medir);
         }
         return m;
     }

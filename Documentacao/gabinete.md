@@ -228,10 +228,23 @@ com todas as letras, porque a sessão do aluno acaba ali.
 **O rodapé mostra a imagem do botão, a da máquina em que se joga.** No gabinete
 (`--arcade`), um disco com o número, o START e o SELECT com o nome e o manche com
 uma seta em cada lado que vale. No computador, a tecla: o mesmo "voltar" é um disco
-**2** lá e uma tecla **B** aqui. Nunca os dois juntos. Quem decide é o `Game`, numa
-linha só (`JeitoDoRodape`) — não cada tela. A regra vale para tudo que fala de um
+**2** lá e uma tecla **B** aqui. Nunca os dois juntos. Quem decide é o `Game`, num
+lugar só (`JeitoDosBotoes`) — não cada tela. A regra vale para tudo que fala de um
 botão: os avisos (`Painel::NoTexto`), o "Como Jogar" (`"{botao 2}"` no
 `como-jogar.json`), o tutorial e os convites da dupla (`Painel::Simbolo`).
+
+**No computador, quem joga com um controle vê os botões dele.** O jogo reconhece os da
+PlayStation (3, 4 e 5), os do Xbox (360 e do One em diante) e os da Nintendo, e troca as
+teclas pelos símbolos ou letras impressos no controle, com o START e o SELECT pelo nome de
+cada um (OPTIONS e SHARE, por exemplo). Cada jogador vê o aparelho em que mexeu por último
+(`Manches::JeitoDe`): ligar o controle já mostra os botões dele, e apertar uma tecla do jogo
+traz as teclas de volta. O joystick que o jogo não reconhece mostra os discos com número,
+depois do primeiro toque. O tipo vem do SDL e, no que ele não sabe, de
+`Source/Entrada/Controles.h`; um controle que se apresenta como o de Xbox 360 (os que passam
+por um programa de emulação, por exemplo) aparece como tal. O reconhecido não usa os números
+do `painel.json`, só o `dispositivo`: o SDL sabe onde cada botão fica, e o Botão 1 é a cruz ou o A, o
+2 o círculo ou o B, o 3 o quadrado ou o X, e o foco o triângulo ou o Y
+(`MapaDoManche::DoControle`). No gabinete a **imagem** é sempre a do painel.
 
 **O rodapé tem o espaço dele**: uma faixa de 48 px (`Rodape::kAltura`) no pé da tela,
 ou no pé da placa, nos menus por cima da cena. Nada mais entra nela: numa tela nova, o

@@ -214,6 +214,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Configuracao.h
         Source/Entrada/Painel.cpp
         Source/Entrada/Painel.h
+        Source/Entrada/Controles.cpp
+        Source/Entrada/Controles.h
         Source/Entrada/MapaDoManche.cpp
         Source/Entrada/MapaDoManche.h
         Source/Entrada/CodigoSecreto.cpp
@@ -1125,6 +1127,7 @@ add_executable(dpi_tests
         tests/test_teclado.cpp
         tests/test_gabinete.cpp
         tests/test_painel.cpp
+        tests/test_controles.cpp
         tests/test_rodape.cpp
         tests/test_mapa_do_manche.cpp
         tests/test_codigo_secreto.cpp
@@ -1265,6 +1268,8 @@ add_executable(dpi_tests
         Source/Entrada/Painel.cpp
         Source/Scenes/Battle/LeitorDoMenu.cpp
         Source/Entrada/Painel.h
+        Source/Entrada/Controles.cpp
+        Source/Entrada/Controles.h
         Source/Entrada/MapaDoManche.cpp
         Source/Entrada/MapaDoManche.h
         Source/Entrada/CodigoSecreto.cpp

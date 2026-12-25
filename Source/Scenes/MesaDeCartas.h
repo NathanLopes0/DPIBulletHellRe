@@ -17,6 +17,7 @@
 #include <SDL_stdinc.h>
 
 #include "PreviaDoPoder.h"
+#include "../Entrada/Painel.h"
 #include "../Components/DrawComponents/DrawFolhaComponent.h"
 #include "../Curso/Aprendizados/Caderno.h"
 #include "../Curso/Aprendizados/Catalogo.h"
@@ -201,6 +202,9 @@ private:
     void AtualizarEstado();
     /// A linha de estado da carta no cursor, antes de escolher: o que a conexao e o combo que ela
     /// fecha fazem, para o aluno saber antes de confirmar.
+    [[nodiscard]] Painel::Jogador PainelDele() const;
+    /// O que ele tinha na mao quando a linha de estado foi escrita.
+    Painel::Jeito mJeito = Painel::Jeito::ComATecla;
     /// Como a tela chama o Botao 2 deste aluno (Painel::NoTexto): recusa a carta, e gasta o Ponto Extra na prova.
     [[nodiscard]] std::string BotaoDois() const;
     /// O mesmo, do Botao 4: o foco.

@@ -34,7 +34,7 @@ namespace {
                                   const int largura, const bool naFaixa, const int letra, const int ordem) {
         auto ator = std::make_unique<Actor>(&cena);
         ator->SetPosition(onde);
-        auto* rodape = ator->AddComponent<DrawRodapeComponent>(fonte, cena.GetGame()->JeitoDoRodape(), largura, naFaixa, letra, ordem);
+        auto* rodape = ator->AddComponent<DrawRodapeComponent>(fonte, largura, naFaixa, letra, ordem);
         rodape->SetAcoes(std::move(acoes));
         cena.AddActor(std::move(ator));
         return rodape;
