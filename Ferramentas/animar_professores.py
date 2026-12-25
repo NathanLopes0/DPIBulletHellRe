@@ -55,7 +55,7 @@ LADO = 128
 COLUNAS = 8
 ANIMACOES = [("Idle", 24), ("Andando", 8), ("Atacando", 10), ("Perguntado", 8)]
 # Quem usa oculos: a lente brilha uma vez por respiracao.
-OCULOS = {"Daniel", "Goulart", "Lucas", "Luizinho", "MariaLucia", "Sabrina", "Salles"}
+OCULOS = {"Daniel", "Goulart", "Lucas", "Luizinho", "MariaLucia", "Mauro", "Sabrina", "Salles"}
 # O gorro de Natal acha a cabeca nas primeiras linhas opacas do quadro (Natal::NaCabeca): nada do que o
 # professor ergue chega a menos disto do alto da cabeca.
 FOLGA_DO_GORRO = 14
@@ -264,7 +264,14 @@ def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None):
         for y in range(y0, y0 + fecha):
             for x in range(x0, x1 + 1):
                 px[x, y] = cilio if palpebra == 2 and y > y1 - 2 else pele
-    if fala and boca:
+    if fala and boca and boca[2] - boca[0] > SORRISO_LARGO:
+        # O sorriso mais largo que o queixo (o do Mauro): os dentes ficam, e so o labio de baixo desce, em curva.
+        x0, _, x1, y1 = boca
+        for passo in range(fala + 1):
+            y, canto = y1 - 1 + 2 * passo, 6 + 2 * passo
+            for x in range(x0 + canto, x1 - canto + 1):
+                px[x, y] = px[x, y + 1] = LABIO if passo == fala else DENTRO_DA_BOCA
+    elif fala and boca:
         x0, y0, x1, y1 = boca
         canto = 2 if x1 - x0 > 12 else 0
         for x in range(x0 + canto, x1 - canto + 1):
@@ -286,6 +293,7 @@ def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None):
 BRANCO = (255, 255, 255, 255)
 DENTRO_DA_BOCA = (110, 30, 42, 255)
 LABIO = (224, 125, 98, 255)
+SORRISO_LARGO = 28
 
 
 class Boneco:

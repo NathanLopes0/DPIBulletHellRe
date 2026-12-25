@@ -282,6 +282,23 @@ OBJETOS = {
         "...addddddb...",
         "......ab......",
     ]),
+    # INF 281: a mochila
+    "Mauro": ({"a": (110, 60, 30), "b": (200, 120, 55), "c": (235, 165, 85), "d": (250, 215, 110), "e": (150, 85, 40)}, [
+        ".....aaaa.....",
+        "....a....a....",
+        "...aaaaaaaa...",
+        "..abccccccba..",
+        "..abccccccba..",
+        ".aabbbbbbbbaa.",
+        "aeabbbddbbbaea",
+        "aeaaaaddaaaaea",
+        "aeabbbbbbbbaea",
+        "aeabeeeeeebaea",
+        "aeabeccccebaea",
+        ".aabeeeeeebaa.",
+        "..abbbbbbbba..",
+        "..aaaaaaaaaa..",
+    ]),
 }
 
 
