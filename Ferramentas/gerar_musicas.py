@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """
 Gera as musicas do jogo (Assets/Sounds/*.ogg), compostas para ele, em estilo de console de 16 bits. Cada
-uma repete sem emenda, e as quatro tem o mesmo tema, cada uma do seu jeito.
+uma repete sem emenda, e as cinco tem o mesmo tema, cada uma do seu jeito.
 
 - selecao.ogg: a selecao de fases, calma (Source/Motor/MusicaDasTelas.h).
 - batalha.ogg: as batalhas (Materias::kMusicaPadrao).
 - prova_dificil.ogg: as provas mais dificeis do Modo Semestre ("musica" em Assets/semestre.json).
-- secreta.ogg: a fase secreta, INF 216 ("musica" em Assets/materias.json). Acompanha a luta, prova a prova.
+- secreta.ogg: a fase secreta, a INF 216 ("musica" em Assets/materias.json).
+- tcc.ogg: o TCC, tambem no materias.json.
+
+As duas ultimas acompanham a luta, com uma parte para cada fase dela: a duracao das partes sai do
+Assets/Attacks/<chefe>/fases.json, e quem muda a de uma fase gera a musica de novo.
 
 A partitura de cada uma e o Ferramentas/musicas/<nome>.py; os instrumentos, a escrita das notas e a mesa de som
 ficam ao lado. Nenhum som e gravado: tudo sai de conta. Precisa do numpy e do ffmpeg.
 
-Uso:  python3 Ferramentas/gerar_musicas.py [--em pasta] [selecao batalha prova_dificil secreta]
+Uso:  python3 Ferramentas/gerar_musicas.py [--em pasta] [selecao batalha prova_dificil secreta tcc]
 """
 
 import argparse
@@ -23,16 +27,22 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, 'Ferramentas'))
 
-MUSICAS = ('selecao', 'batalha', 'prova_dificil', 'secreta')
+MUSICAS = ('selecao', 'batalha', 'prova_dificil', 'secreta', 'tcc')
 QUALIDADE = '5'   # do Vorbis: uns 160 kb/s
 
 
-def gravar(destino, som, taxa):
-    """O .ogg, pelo ffmpeg. Sem data nem nome do programa: a mesma partitura da o mesmo arquivo."""
+def gravar(destino, som, taxa, partes):
+    """
+    O .ogg, pelo ffmpeg. Sem data nem nome do programa: a mesma partitura da o mesmo arquivo. 'partes': os segundos
+    em que comecam as fases da luta e o ultimo acorde, que vao escritos nele (tests/test_arquivos_de_dados.cpp os
+    confere com as fases).
+    """
     comando = ['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(taxa), '-ac', '2', '-i', '-',
                '-c:a', 'libvorbis', '-q:a', QUALIDADE, '-map_metadata', '-1', '-fflags', '+bitexact',
-               '-flags:a', '+bitexact', '-serial_offset', '1', destino]
-    subprocess.run(comando, input=som.astype('<f4').tobytes(), check=True)
+               '-flags:a', '+bitexact', '-serial_offset', '1']
+    if partes:
+        comando += ['-metadata', 'PARTES=' + ' '.join(f'{s:.3f}' for s in partes)]
+    subprocess.run(comando + [destino], input=som.astype('<f4').tobytes(), check=True)
 
 
 def main():
@@ -48,7 +58,7 @@ def main():
         m = partitura.compor()
         som = partitura.acabamento(m)
         destino = os.path.join(pedido.em, partitura.ARQUIVO)
-        gravar(destino, som, 44100)
+        gravar(destino, som, 44100, [m.segundos(compasso * 16) for compasso in m.partes])
         print(f'{destino}: {m.duracao:.1f} s, {os.path.getsize(destino) / 1e6:.1f} MB')
 
 
