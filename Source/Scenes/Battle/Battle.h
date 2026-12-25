@@ -90,8 +90,13 @@ public:
     [[nodiscard]] Orientador* OrientadorEmCampo() const { return mOrientador; }
 
     /// Paga uma conquista da dupla: um ganho bruto, inteiro (nao passa por Nota::PorJogador - ver
-    /// Nota::Conta::Subir).
-    void Conquistar(const float bruto) { if (EmCombate()) mConta.Subir(bruto); }
+    /// Nota::Conta::Subir). Vale tambem com o professor que so paga no que entrega: e a entrega dele.
+    void Conquistar(const float bruto) { if (EmCombate()) mConta.Entregar(bruto); }
+
+    /// O que os alunos fizeram por merecer com o professor que so paga no que entrega
+    /// (Boss::SoPagaNoQueEntrega), em bruto: quanto ha, e tirar 'quanto' dali para uma entrega.
+    [[nodiscard]] float GanhoGuardado() const { return mConta.Guardado(); }
+    bool ResgatarGanho(const float quanto) { return EmCombate() && mConta.Resgatar(quanto); }
 
     /// A nota desce 'perda' sem ser um acerto sofrido: o teto e a fase limpa nao mudam (as regras
     /// invertidas do Lucas Ferreira, em que o acerto no professor cobra).

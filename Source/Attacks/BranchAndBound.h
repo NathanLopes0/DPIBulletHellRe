@@ -72,11 +72,13 @@ namespace BranchAndBound {
     constexpr float kSolucao = 1.5f;
 
     struct Degrau {
-        float aviso = 2.9f;                ///< da divisao a poda
-        float entreLeques = 2.6f;
-        int tirosDoLeque = 3;
-        float entrePenas = 0.85f;          ///< os numeros que caem no que sobrou
-        float velocidadeDaPena = 170.0f;
+        float aviso = 2.5f;                ///< da divisao a poda
+        float entreLeques = 2.0f;
+        int tirosDoLeque = 5;
+        float entrePenas = 0.6f;          ///< os numeros que caem no que sobrou
+        float velocidadeDaPena = 190.0f;
+        int tirosDaPoda = 10;              ///< o anel que sai do ramo que se fecha
+        float velocidadeDaPoda = 130.0f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 }

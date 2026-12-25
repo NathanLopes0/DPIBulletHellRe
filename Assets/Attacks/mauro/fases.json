@@ -67,6 +67,10 @@
       // Os numeros quebrados que caem no que ainda esta aberto.
       { "som": false, "gatilho": "chuva", "estrategia": "WaveAttack", "projetil": "Quebrado",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // O anel do ramo que se fecha.
+      { "gatilho": "anel", "estrategia": "CircleSpreadAttack", "projetil": "Tiro",
+        "projeteis": 10, "velocidade": 130, "variar": { "giro": 18 },
+        "regras": "anel" },
       { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
         "projeteis": 4, "velocidade": 215, "angulo": 24, "intervalo": 0, "fio": 2 }
     ]

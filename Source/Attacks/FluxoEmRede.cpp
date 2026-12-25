@@ -103,15 +103,15 @@ namespace FluxoEmRede {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.entrePacotes = 0.30f;
-        d.rapidezDoPacote = 195.0f;
-        d.entreguesPorAnel = 5;
-        d.tirosDoDestino = 9;
-        d.velocidadeDoDestino = 175.0f;
-        d.vidaDoGargalo = 10.0f;
-        d.descanso = 1.3f;
-        d.entreLeques = 1.6f;
-        d.tirosDoLeque = 4;
+        d.entrePacotes = 0.24f;
+        d.rapidezDoPacote = 215.0f;
+        d.entreguesPorAnel = 4;
+        d.tirosDoDestino = 11;
+        d.velocidadeDoDestino = 195.0f;
+        d.vidaDoGargalo = 12.0f;
+        d.descanso = 1.2f;
+        d.entreLeques = 1.35f;
+        d.tirosDoLeque = 5;
         return d;
     }
 }

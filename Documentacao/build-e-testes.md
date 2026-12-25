@@ -561,18 +561,26 @@ sementes 101 a 103:
 | `segue` | 72 a 77 (aprova nas três) | 30 a 74 (aprova em duas) |
 | `esquiva` | 78 a 88 (aprova nas três) | 84 a 94 (aprova nas três) |
 
-A INF 281, do Mauro, é a mais fácil das optativas: aprova até com o `segue`, no Normal. Sozinho,
-com as sementes 101 a 103:
+Na INF 281, do Mauro, só as balas de caramelo dão nota (`Boss::SoPagaNoQueEntrega`). O acerto no
+professor, o raspão, a fase limpa e o Ponto Extra gasto não a sobem: enchem o anel em volta dele
+(`Nota::Conta::Guardado`), e a cada `Caramelo::kCusto`, o que pagariam 12 Dúvidas de longe, ele joga uma
+bala em algum lugar do campo, a 190 px ou mais de quem joga. Cada bala pega vale 4 de bruto, e a do
+Ponto Extra, 2. O que ainda está no anel quando a luta acaba se perde. Sozinho, com as sementes 101 a 103:
 
 | Piloto | Normal | Difícil |
 |---|---|---|
-| `segue` | 64 a 78 (aprova nas três) | 32 a 61 (aprova em uma) |
-| `esquiva` | 80 a 90 (aprova nas três) | 80 a 85 (aprova nas três) |
+| `segue` | 2 a 30 (reprova nas três) | 0 (zera nas três) |
+| `esquiva` | 66 a 81 (aprova nas três) | 36 a 75 (aprova em uma) |
 
-Os dois leem uma coisa só da fase: na programação inteira, vão para o ramo que não vai ser
-podado (`Mauro::LugarDoPiloto`). Sem isso, a poda acertava o `segue` a cada divisão, e o número
-media quem não olha os limites. As balas de caramelo eles não procuram: quem joga e as pega
-passa deles. O `parado` zera, nos dois modos.
+É o tamanho da INF 429. Antes de 25/12/2026, com nota por acerto, o `esquiva` tirava 80 a 90 no Normal e
+80 a 85 no Difícil. Em dupla, o `esquiva` tira 81 e 84 no Normal e 84 e 69 no Difícil (sementes 101 e
+102). Na oitava prova do semestre, com um caderno de nove poderes, o `esquiva` tira 75 na semente 20, e
+sem nenhum poder zera: os poderes de ataque servem para as balas virem mais depressa.
+
+Os dois pilotos vão até a bala de verdade mais perto e, na programação inteira, sem sair do ramo que não
+vai ser podado (`Mauro::LugarDoPiloto`). Eles sabem qual é a do ótimo e a do mínimo global: quem joga
+precisa ler a fase. O `caca` prefere o contorno vermelho no x, e nesta prova mede mal. O `parado` zera,
+nos dois modos.
 
 A luta é feita de tiros com tipo, e o `esquiva` desvia de todos (ele só sabe
 que o do próprio tipo passa: não absorve nada). O `segue` fica embaixo do

@@ -151,9 +151,10 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
                 if (auto x = ferreira->MiraDoPiloto(aluno.GetPosition())) { alvo = *x; segueOChefe = false; }
                 if (auto o = ferreira->LugarDoPiloto(aluno.GetPosition())) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
             }
-            // Com o Mauro, na programacao inteira, embaixo dele mas dentro do ramo que fica.
+            // Com o Mauro, a bala de caramelo mais perto: so ela da nota. Na programacao inteira, dentro do ramo
+            // que fica.
             if (const auto* mauro = dynamic_cast<const Mauro*>(b->Chefe())) {
-                if (auto o = mauro->LugarDoPiloto(Vector2(alvo, alvoY))) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
+                if (auto o = mauro->LugarDoPiloto(Vector2(alvo, alvoY), aluno.GetPosition())) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
             }
             // Na dupla, o piloto parceiro (Simulacao::AlvoNaDupla): cada um do seu lado, e indo ate o
             // colega que precisa dele. As contas sao nos centros dos colisores; o alvo volta para a

@@ -84,11 +84,13 @@ namespace BranchAndBound {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.aviso = 2.4f;
-        d.entreLeques = 1.6f;
-        d.tirosDoLeque = 4;
-        d.entrePenas = 0.55f;
-        d.velocidadeDaPena = 200.0f;
+        d.aviso = 2.0f;
+        d.entreLeques = 1.35f;
+        d.tirosDoLeque = 5;
+        d.entrePenas = 0.38f;
+        d.velocidadeDaPena = 225.0f;
+        d.tirosDaPoda = 14;
+        d.velocidadeDaPoda = 155.0f;
         return d;
     }
 }

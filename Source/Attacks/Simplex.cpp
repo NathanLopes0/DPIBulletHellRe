@@ -99,15 +99,15 @@ namespace Simplex {
     Degrau DegrauDo(const Dificuldade::Nivel n) {
         Degrau d;
         if (n != Dificuldade::Nivel::Dificil) return d;
-        d.rapidezDoPivo = 360.0f;
-        d.paradaNoVertice = 0.45f;
-        d.tirosDoAnel = 10;
-        d.velocidadeDoAnel = 150.0f;
-        d.tirosDoOtimo = 16;
-        d.entreGotas = 0.20f;
-        d.velocidadeDaGota = 270.0f;
-        d.entreLeques = 1.6f;
-        d.tirosDoLeque = 4;
+        d.rapidezDoPivo = 420.0f;
+        d.paradaNoVertice = 0.36f;
+        d.tirosDoAnel = 12;
+        d.velocidadeDoAnel = 165.0f;
+        d.tirosDoOtimo = 20;
+        d.entreGotas = 0.15f;
+        d.velocidadeDaGota = 295.0f;
+        d.entreLeques = 1.35f;
+        d.tirosDoLeque = 5;
         return d;
     }
 }

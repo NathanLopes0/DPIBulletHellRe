@@ -1,5 +1,5 @@
 //
-// O chefe da INF 281 - Pesquisa Operacional 2, a mais tranquila das optativas.
+// O chefe da INF 281 - Pesquisa Operacional 2.
 //
 
 #pragma once
@@ -21,7 +21,8 @@ class BossProjectile;
 class EtiquetaDeCodigo;
 
 /// O professor de Pesquisa Operacional 2 (INF 281, optativa). Quem pergunta na aula dele ganha uma bala de
-/// caramelo, e na prova tambem (Caramelo.h): e a unica bala do jogo que se quer pegar. Cada fase e um
+/// caramelo, e na prova tambem (Caramelo.h): e a unica bala do jogo que se quer pegar, e a unica coisa que da
+/// nota nesta prova. O acerto nele nao paga: enche o anel em volta dele, e cheio, ele joga uma. Cada fase e um
 /// capitulo da ementa, e em todas ler o problema vale mais que desviar depressa:
 ///   1. a programacao linear (Simplex.h) - a regiao viavel protege da chuva, e o Simplex so anda pelos
 ///      vertices; a seta do objetivo diz em qual deles esta a bala, e depois uma restricao aperta;
@@ -37,15 +38,17 @@ public:
 
     void OnUpdate(float deltaTime) override;
     void AoTerminarABatalha() override;
-    void AoSerPerguntado() override;
+    /// So as balas de caramelo pagam; o que os acertos pagariam vira bala jogada (JogarAGuardada).
+    [[nodiscard]] bool SoPagaNoQueEntrega() const override { return true; }
 
     /// O Ponto Extra dele e uma bala de caramelo, e quem a pega ganha tambem o que toda bala da.
     [[nodiscard]] const char* FolhaDoPontoExtra() const override;
     void AoPegaremOPontoExtra(Vector2 onde) override;
 
-    /// Para onde vai o piloto da simulacao (PilotoDoAluno): na programacao inteira, o lugar do ramo que
-    /// fica mais perto de 'quer' - e o que faz quem le os limites. Sem nada, o de sempre.
-    [[nodiscard]] std::optional<Vector2> LugarDoPiloto(Vector2 quer) const;
+    /// Para onde vai o piloto da simulacao (PilotoDoAluno), que esta em 'eu': a bala de verdade mais perto
+    /// dele, ou, sem nenhuma, 'quer'. Na programacao inteira, sem sair do ramo que fica - e o que faz quem le
+    /// os limites. Sem nada, o de sempre.
+    [[nodiscard]] std::optional<Vector2> LugarDoPiloto(Vector2 quer, Vector2 eu) const;
 
 private:
     // ---- A luta ----
@@ -59,6 +62,7 @@ private:
     float mProximoLeque = 0.0f;
     /// Antes de qualquer disparo do quadro: o que morreu no quadro passado e esquecido (o pool o reaproveita).
     void EsquecerOsMortos();
+    /// Tira o que a fase armou. As balas jogadas e ainda no chao ficam: quem as ganhou ainda pode pega-las.
     void Desmontar();
 
     static constexpr int kOrdemDasLinhas = 82;
@@ -91,11 +95,17 @@ private:
         bool daFase = false;       ///< a que a fase pos num lugar dela, e tira
     };
     std::vector<Bala> mBalas;
-    int mPerguntas = 0;
     int mJogadas = 0;
+    float mProximaJogada = 0.0f;                  ///< no relogio da luta
     /// O papel vazio que alguem abriu: onde, e desde quando.
     std::vector<std::pair<Vector2, float>> mPapeis;
     void Jogar(Vector2 de, Vector2 para, float espera);
+    /// Com o anel cheio (Battle::GanhoGuardado), joga uma bala em algum lugar do campo.
+    void JogarAGuardada();
+    /// O lugar da proxima jogada: sorteado, longe dos alunos e no que esta aberto.
+    [[nodiscard]] Vector2 LugarDaJogada();
+    /// O anel em volta do professor: quanto falta para a proxima bala. No comeco da luta, diz a regra.
+    void DesenharOAnel();
     /// Tira as balas que 'quais' escolhe.
     template <typename Quais>
     void TirarAsBalas(Quais quais);
@@ -106,7 +116,7 @@ private:
     void Recolher(Vector2 onde);
     void AtualizarAsBalas();
     /// O que toda bala da: a nota e a onda curta em volta de quem a pegou.
-    void Adocar(Vector2 onde);
+    void Adocar(Vector2 onde, float nota);
 
     // ---- Fase 1: a programacao linear ----
 

@@ -47,14 +47,14 @@ namespace Descida {
     int NoFundoDe(const std::vector<Vale>& vales, Vector2 p);
 
     struct Degrau {
-        float entreBolinhas = 0.21f;
-        float rapidez = 165.0f;
-        float entreAneis = 2.6f;           ///< cada vale solta um, um de cada vez
-        int tirosDoAnel = 9;
-        float velocidadeDoAnel = 125.0f;
-        float duracaoDoTerreno = 6.6f;
-        float entreLeques = 2.6f;
-        int tirosDoLeque = 3;
+        float entreBolinhas = 0.16f;
+        float rapidez = 185.0f;
+        float entreAneis = 2.1f;           ///< cada vale solta um, um de cada vez
+        int tirosDoAnel = 12;
+        float velocidadeDoAnel = 140.0f;
+        float duracaoDoTerreno = 6.0f;
+        float entreLeques = 2.0f;
+        int tirosDoLeque = 5;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
 }

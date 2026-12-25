@@ -35,6 +35,15 @@ namespace Nota {
         /// fator de DefinirGanho.
         void Subir(float bruto);
 
+        /// O professor que so da nota no que ele entrega (Boss::SoPagaNoQueEntrega): dai em diante, o que Subir
+        /// e PagarAcertos pagariam nao sobe a nota, e fica guardado com ele, bruto, ate Resgatar.
+        void GuardarOsGanhos() { mGuarda = true; }
+        /// Tira do que esta guardado 'quanto' de bruto, e devolve true; sem tanto, nao tira nada.
+        bool Resgatar(float quanto);
+        [[nodiscard]] float Guardado() const { return mGuardado; }
+        /// Sobe a nota como Subir, mesmo com os ganhos guardados: o que o professor entregou.
+        void Entregar(float bruto);
+
         /// Cobra um acerto sofrido: a perda dividida e aliviada (Nota::PerdaPorJogador), vezes
         /// 'multiplicador'. Devolve quanto a nota caiu - perto do zero, menos que a perda. A extra
         /// perde o mesmo, sem passar de zero.
@@ -86,5 +95,7 @@ namespace Nota {
         int mAcertosNaFase = 0;
         bool mPrimeiraFase = true;
         int mFasesLimpas = 0;
+        bool mGuarda = false;
+        float mGuardado = 0.0f;
     };
 }
