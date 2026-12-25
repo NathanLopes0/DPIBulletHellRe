@@ -67,6 +67,16 @@ static void mostra_palavra(void) {
     for (i = 0; i < pal_n; ++i) putch(16 - pal_n + (i << 1), 3, i == pal_i ? 1 : i < pal_i ? 6 : 0, pal[i] ? 'b' : 'a');
 }
 
+/* o proximo passo, a vista antes de ele dar: o estado de destino acende na cor da letra (verde vai
+ * reto, vermelho persegue), e os pontos correm pela seta ate la (o desenho, em vladimir_draw) */
+static u8 destino, vai_para;                    /* vai_para: 1 com um passo anunciado */
+static void anuncia(void) {
+    vai_para = pal_i < pal_n;
+    if (!vai_para) return;
+    destino = delta[estado][pal[pal_i]];
+    bola_estado(destino, pal[pal_i] ^ troca ? PAL_PERIGO : PAL_VERDE);
+}
+
 static void automato(void) {
     u8 l, p;
     s16 x;
@@ -75,6 +85,7 @@ static void automato(void) {
         troca = 1;
         message("Intercâmbio: a persegue!", 4);
         play(SFX_SINAL, 3);
+        if (vai_para) anuncia();
     }
     if (--espera) return;
     if (pal_i >= pal_n) {
@@ -93,6 +104,7 @@ static void automato(void) {
         for (l = 0; l < pal_n; ++l) pal[l] = (u8)(rnd() >> 5) & 1;
         pal_i = 0;
         mostra_palavra();
+        anuncia();
         espera = 40;
         return;
     }
@@ -110,6 +122,7 @@ static void automato(void) {
         fan(x, 98, 64, 5, 14, 19, l ? PB : PA, 0);
     }
     play(SFX_DISPARO_A, 1);
+    anuncia();
     espera = 25;
 }
 
@@ -118,7 +131,12 @@ static void automato(void) {
 static const u8 no_x[7] = { 10, 16, 26, 21, 15, 4, 9 };       /* 2, 3, y, *, +, x, = */
 static const u8 no_y[7] = { 17, 20, 20, 17, 14, 14, 11 };
 static const u8 no_op[7] = { 0, 0, 1, 2, 3, 4, 5 };
+static const u8 no_pai[7] = { 4, 3, 3, 4, 6, 6, 6 };
 static u8 no_v[7], cp_est, cp_i;
+
+static void moldura(u8 i, u8 cor) {
+    bg2_caixa(no_x[i] - 1, no_y[i] - 1, 3, 3, cor);
+}
 
 static void compilador(void) {
     u8 p, i, x;
@@ -149,12 +167,9 @@ static void compilador(void) {
     case 2:                                     /* a arvore, da raiz para as folhas */
         --cp_i;
         putch(no_x[cp_i], no_y[cp_i], 5, no_v[cp_i]);
-        bg2_caixa(no_x[cp_i] - 1, no_y[cp_i] - 1, 3, 3, PAL_VERDE);
-        if (cp_i == 6) { bg2n(5, 12, 11, 0, BG_H, PAL_CINZA); }
-        if (cp_i == 4) { bg2n(11, 15, 11, 0, BG_H, PAL_CINZA); }
-        if (cp_i == 3) { bg2n(17, 18, 10, 0, BG_H, PAL_CINZA); }
+        moldura(cp_i, PAL_VERDE);
         espera = 6;
-        if (!cp_i) { cp_est = 3; espera = 24; }
+        if (!cp_i) { cp_est = 3; espera = 24; moldura(0, PAL_AVISO); }
         break;
     default:                                    /* as instrucoes miram no aluno */
         p = pick_target();
@@ -172,10 +187,11 @@ static void compilador(void) {
         x = aim_at(nx, ny, p);
         if (no_op[cp_i] == 2 || no_op[cp_i] == 3) fan(nx, ny, x, dificil ? 9 : 7, 12, 18, K_BOLA_VERDE, TGT(p));
         else fan(nx, ny, x, 3, 7, 23, K_BOLA_CIANO, TGT(p));
-        bg2_caixa(no_x[cp_i] - 1, no_y[cp_i] - 1, 3, 3, PAL_PERIGO);
+        moldura(cp_i, PAL_PERIGO);
         boss_sound();
         espera = 19;
         if (++cp_i == 6) { cp_est = 0; espera = 50; }
+        else moldura(cp_i, PAL_AVISO);          /* o proximo a virar instrucao acende */
         break;
     }
 }
@@ -296,7 +312,7 @@ void vladimir_phase(void) {
     espera = 60;
     switch (phase) {
     case 0:
-        estado = troca = pal_n = pal_i = 0;
+        estado = troca = pal_n = pal_i = vai_para = 0;
         for (i = 0; i < 3; ++i) bola_estado(i, PAL_AZUL);
         bg2n(9, 11, 6, 0, BG_HT, PAL_CINZA);
         bg2n(17, 11, 6, 0, BG_HT, PAL_CINZA);
@@ -323,6 +339,23 @@ void vladimir_update(void) {
 }
 
 void vladimir_draw(void) {
+    u8 i, k;
+    s16 x, d;
+    if (phase == 0 && vai_para && phase_t >= 40 && destino != estado && espera < 26) {
+        x = ((s16)est_x[estado] << 3) + 4;
+        d = ((s16)est_x[destino] - est_x[estado]) << 3;
+        k = pal[pal_i] ^ troca;
+        for (i = 0; i < 3; ++i) {               /* tres pontos, que andam conforme a hora chega */
+            s16 f = 28 - espera - (i << 2);
+            if (f > 0) spr(x + (d * f >> 5), 92, k ? K_BOLA_VERMELHA : K_BOLA_VERDE, 0);
+        }
+    }
+    if (phase == 1 && cp_est >= 2)              /* os ramos da arvore, metade por quadro */
+        for (i = boss_t & 1; i < 6; i += 2) {
+            if (cp_est == 2 && i < cp_i) continue;
+            k = no_pai[i];
+            pontilha(((s16)no_x[k] << 3) + 4, ((s16)no_y[k] << 3) + 8, ((s16)no_x[i] << 3) + 4, ((s16)no_y[i] << 3) - 4, 4, K_PONTO);
+        }
 }
 
 void vladimir_event(void) {

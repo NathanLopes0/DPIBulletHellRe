@@ -22,8 +22,8 @@ CHEFES = [
                                         ('PIPELINE', 'cuidado com o EX'), ('ARDUINO', 'quatro Blinks')]),
     ('thiago', 0x12, 'TH', 'Thiago', [('CONSULTAS', 'saia do resultado'), ('DML', 'INSERT, UPDATE, DELETE'),
                                       ('TRANSAÇÕES', 'derrube o selo: ROLLBACK'), ('PRODUTO', 'CROSS JOIN')]),
-    ('luizinho', 0x13, 'LU', 'Luizinho', [('AMARRAÇÕES', 'quem declara o x?'), ('COERÇÃO', 'o tipo decide'),
-                                          ('A PARADA', 'Termina(P) = ?'), ('EXCEÇÃO', 'ache o catch')]),
+    ('luizinho', 0x13, 'LU', 'Luizinho', [('AMARRAÇÕES', 'quem declara o x?'), ('CONJUNTOS', 'saia do conjunto'),
+                                          ('A PARADA', 'Termina(P) = ?'), ('EXCEÇÃO', 'ache o except')]),
     ('vladimir', 0x14, 'VL', 'Vladimir', [('AUTÔMATO', 'a vai reto, b persegue'), ('COMPILADOR', 'tokens, árvore, código'),
                                           ('MÁQ. DE TURING', 'o castor ocupado'), ('3x + 1', 'será que para?')]),
     ('arroyo', 0x15, 'AR', 'Arroyo', [('TORRES DE HANÓI', '2^n - 1 lances'), ('TÉCNICAS', 'lembre a técnica'),
@@ -37,7 +37,7 @@ CHEFES = [
     ('goulart', 0x19, 'GO', 'Goulart', [('PROCESSOS', 'Round Robin'), ('MEMÓRIA', 'você é a referência'),
                                         ('DISCO', 'FCFS, SSTF e SCAN'), ('NUVEM', 'o hipervisor')]),
     ('hugo', 0x1A, 'HU', 'Hugo', [('PROPOSTA', 'colha as assinaturas'), ('DESENVOLVIMENTO', 'cace os bugs'),
-                                  ('DEFESA', 'responda a banca'), ('CORREÇÕES', 'apague o vermelho')]),
+                                  ('DEFESA', 'passe os slides'), ('CORREÇÕES', 'apague o vermelho')]),
     ('daniel', 0x1B, 'DN', 'Daniel', [('COLETA', 'escolha o seu tipo'), ('K-MÉDIAS', 'o grupo decide'),
                                       ('OVERFITTING', 'mude o seu caminho'), ('CONFUSÃO', 'corrija a matriz')]),
     ('michel', 0x1C, 'MI', 'Michel', [('IMAGEM', 'a câmera escura'), ('DESCRITORES', 'gradiente e filtro'),
@@ -73,8 +73,7 @@ ARTE = {
     'thiago': _seq(['T1', 'T2', 'T3', 'T4'], 'ThiagoSelo', 40, 40, (0, 2, 4, 6), 16, 16, 5)
               + _seq(['CELULA'], 'ThiagoCelula', 16, 16, (0,), 8, 8, 6)
               + _seq(['CACO0', 'CACO1'], 'ThiagoCaco', 12, 12, (0, 1), 8, 8, 6),
-    'luizinho': _seq(['SOMA', 'VEZES', 'SOMAX', 'VEZESX'], 'LuizinhoOperadores', 40, 40, range(4), 16, 16, 5)
-                + _seq([f'R{i}' for i in range(1, 10)], 'LuizinhoRespostas', 24, 24, range(9), 16, 16, 5)
+    'luizinho': _seq([f'R{i}' for i in range(1, 10)], 'LuizinhoRespostas', 24, 24, range(9), 16, 16, 5)
                 + _seq(['CONTRA'], 'LuizinhoContradicao', 24, 24, (0,), 16, 16, 6)
                 + _seq(['VOLTA'], 'LuizinhoVoltas', 16, 16, (0,), 8, 8, 6)
                 + _seq(['CHAMADA'], 'LuizinhoPilha', 18, 18, (1,), 16, 16, 6),
@@ -103,9 +102,9 @@ ARTE = {
                + _seq(['PEDIDO', 'PEDIDO1', 'FOME'], 'GoulartPedidos', 26, 26, range(3), 16, 16, 5)
                + _seq(['INSTR', 'SETOR', 'BLOCO', 'CHAMADA'], 'GoulartTiros', 16, 16, range(4), 8, 8, 6)
                + _seq(['TRAP'], 'GoulartTrap', 18, 18, (0,), 16, 16, 5),
-    'hugo': _seq(['FOLHA', 'LIVRO', 'DUVIDA', 'MEMORANDO', 'GRAFICO', 'RESPA', 'RESPB', 'RESPC', 'RASURA', 'BUG',
+    'hugo': _seq(['FOLHA', 'LIVRO', 'DUVIDA', 'MEMORANDO', 'GRAFICO', 'RASURA', 'BUG',
                   'REFERENCIA', 'MEDALHA'],
-                 'HugoTcc', 32, 32, (0, 1, 2, 10, 13, 14, 15, 16, 17, 18, 19, 27), 16, 16, 5),
+                 'HugoTcc', 32, 32, (0, 1, 2, 10, 13, 17, 18, 19, 27), 16, 16, 5),
     'daniel': _seq(['FOGO', 'AGUA', 'PLANTA', 'OUTLIER', 'INTERROGA'], 'DanielDados', 16, 16, (0, 1, 2, 5, 6), 16, 16, 5)
               + _seq(['PFOGO', 'PAGUA', 'PPLANTA', 'POUTLIER'], 'DanielDados', 16, 16, (0, 1, 2, 5), 8, 8, 5)
               + _seq(['CFOGO', 'CAGUA', 'CPLANTA'], 'DanielCentroides', 28, 28, (0, 1, 2), 16, 16, 6)
@@ -213,26 +212,33 @@ g:-- quem esta no resultado
 g:-- leva a consulta
 ''',
     'luizinho': '''
-k:let| t: x = |s:1
-k:function| t: f() |b:{
-t:  |k:return| t: x
-b:}
-k:function| t: g() |b:{
-t:  |k:let| t: x = |s:2
-t:  |k:return| t: f()
-b:}
+k:program| t: Aula;
+k:var| t: x: |k:integer|t:;
 
-s:"5"| t: + |s:3|   g: // "53"
-s:"5"| t: - |s:3|   g: // 2
+k:procedure| t: F;
+k:begin
+t:  writeln(x)
+k:end|t:;
 
-t:termina |b:::| t: Prog -> Bool
-t:paradoxo p =
-t:  |k:if| t: termina p
-t:  |k:then| t: laco
-t:  |k:else| s: True
+k:type
+t:  Notas = |k:set of| s: 0..100|t:;
+k:var
+t:  v: |k:array| t:[|s:1..9|t:] |k:of| t: Notas;
 
-k:try| b: {| t: prova() |b:}
-k:catch| t: (e) |b:{| t: |b:}
+k:if| t: x |k:in| t: [|s:1..3|t:, |s:7|t:] |k:then
+t:  nota := nota - |s:1|t:;
+
+k:function| t: Termina(p): boolean;
+k:begin
+t:  Termina := |s:true
+k:end|t:;
+
+k:try
+t:  Prova
+k:except
+t:  |k:on| t: EReprovade |k:do| t: ;
+k:end|t:;
+k:end|t:.
 ''',
     'vladimir': '''
 t:S -> aSb | s: vazio

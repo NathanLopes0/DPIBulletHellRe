@@ -73,7 +73,7 @@ as notas ficam, e as aprovações saem delas.
 | ![INF 213](docs/prints/salles.png) | ![INF 250](docs/prints/ricardo.png) |
 | INF 213, Salles: a tabela hash e a capivara | INF 250, Ricardo: o pipeline, com o `lw` no EX |
 | ![INF 220](docs/prints/thiago.png) | ![INF 340](docs/prints/luizinho.png) |
-| INF 220, Thiago: as colunas que o `SELECT` busca | INF 340, Luizinho: a coerção do JavaScript |
+| INF 220, Thiago: as colunas que o `SELECT` busca | INF 340, Luizinho: os conjuntos do Pascal |
 | ![INF 331](docs/prints/vladimir.png) | ![INF 332](docs/prints/arroyo.png) |
 | INF 331, Vladimir: a árvore vira instruções | INF 332, Arroyo: as Torres de Hanói |
 | ![INF 420](docs/prints/julio.png) | ![INF 221](docs/prints/marialucia.png) |
@@ -125,7 +125,8 @@ Em qualquer fase pode passar uma capivara. Embaixo dela nenhum tiro chega.
 ### INF 250 · Organização de Computadores (Ricardo)
 
 1. **Portas lógicas.** Duas palavras de 8 bits entram na porta, e o resultado cai: só o bit 1 machuca.
-2. **Clock.** Os bits só andam na borda de subida, de 1 a 8 Hz.
+2. **Clock.** O professor é a ponta da onda: ela corre pelo campo, passa por ele, e ele sobe e desce com o
+   nível. Os bits só andam na borda de subida, a verde, de 1 a 8 Hz.
 3. **Pipeline.** As instruções passam por IF, ID, EX, MEM e WB, e a que está no EX ataca do jeito dela.
    O desvio tomado esvazia o pipeline.
 4. **Arduino** (exame): quatro placas rodando o Blink, cada uma com o seu `delay`.
@@ -142,18 +143,24 @@ A tabela `alunos` fica escrita no campo, e o aluno lê a consulta para sair do q
 
 ### INF 340 · Linguagens de Programação (Luizinho)
 
+Todo código do campo é Pascal.
+
 1. **Amarrações.** Três blocos, um dentro do outro: a busca do `x` anda até o bloco que o declara, e ele
    responde com um leque de `x` tiros. No fim, o escopo estático e o dinâmico respondem de lugares
    diferentes.
-2. **Coerção.** A mesma conta em JavaScript, PHP, Python e Haskell: o resultado ataca do jeito do tipo dele.
+2. **Conjuntos.** O campo é um vetor de nove colunas, que começa em `1`, em `'a'` ou em `60`, e acendem as
+   que cumprem a condição: `x in [1..3, 6]`, a união, a diferença, a interseção, o `not` e o subintervalo,
+   em que cai o que ficou de fora (*Runtime error 201*).
 3. **A parada.** O `Termina` diz se o laço para, e o laço roda numa espiral. No fim, o paradoxo.
-4. **Exceção** (exame): ela sobe pela pilha de chamadas, e a faixa que não trata cai.
+4. **Exceção** (exame): ela sobe pela pilha de chamadas, e a faixa sem o `except` certo cai.
 
 ### INF 331 · Linguagens Formais e Autômatos (Vladimir)
 
 1. **Autômato.** Ele lê a palavra e atira cada letra: o `a` vai reto e o `b` persegue, até o Programa de
-   Intercâmbio trocar os dois.
-2. **Compilador.** A linha vira tokens, depois a árvore sintática e depois as instruções, que miram.
+   Intercâmbio trocar os dois. O próximo estado acende antes do passo: verde se o tiro vai reto, vermelho se
+   persegue.
+2. **Compilador.** A linha vira tokens, depois a árvore sintática e depois as instruções, que miram. O próximo nó a
+   atirar acende.
 3. **Máquina de Turing.** O castor ocupado de quatro estados: 107 passos e 13 marcas.
 4. **3x + 1** (exame): será que para?
 
@@ -245,8 +252,8 @@ alguns segundos, e quem demora perde o prazo.
 1. **Proposta**: colher as três assinaturas ou ficar na sala da reunião.
 2. **Desenvolvimento**: caçar os quatro bugs ou colher as referências, entre ataques com o nome da área do
    orientador.
-3. **Defesa**: responder às perguntas da banca, acertando a tiro o balão da resposta certa, ou chegar perto
-   dele na arguição.
+3. **Defesa**: passar os slides 1, 2 e 3 a tiro, na ordem (os outros o tiro atravessa), ou chegar perto dele
+   na arguição.
 4. **Correções**: apagar as marcas em vermelho ou levar a versão final até a sala, sem deixar cair.
 
 ### INF 425 · Ciência de Dados (Daniel)
@@ -255,8 +262,12 @@ alguns segundos, e quem demora perde o prazo.
    tipo dele passa, o do tipo que ele vence vale nota, e o do que o vence machuca.
 2. **K-médias.** Três centróides puxam os pontos e atacam com o tipo da maioria. O *outlier* arrasta um deles
    até ser derrubado.
-3. **Overfitting.** O modelo aprende onde o aluno costuma ficar e atira lá. Na validação ele erra tudo.
+3. **Overfitting.** A mira do modelo segue para onde o aluno vai estar, trava, e as esferas atiram nela. Quem
+   muda o caminho faz o modelo errar, e elas abrem.
 4. **Confusão** (exame): na matriz 3 × 3, o que está fora da diagonal ataca. Três Dúvidas o corrigem.
+
+Das k-médias em diante, três **esferas** do tipo que vence o do aluno giram em volta do professor e atiram. O
+dano nelas se guarda de uma fase para a outra, e a quebrada não volta.
 
 ### INF 429 · Visão Computacional (Michel)
 
