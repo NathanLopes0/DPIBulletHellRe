@@ -248,6 +248,11 @@ namespace PoderesDoAluno {
         if (SeuRitmo()) mRelogio.encher += fracao;
     }
 
+    bool Poder::CabeMais(const Campo& campo) const {
+        const Aprendizados::Recarga barra = Recarga(campo);
+        return !barra.agindo && barra.cheia < 1.0f;
+    }
+
     int Poder::Vezes() const {
         const Aprendizados::Ritmo* ritmo = SeuRitmo();
         return ritmo ? ritmo->Vezes(mRelogio.t) : mVezes;
@@ -340,6 +345,20 @@ namespace PoderesDoAluno {
             case Aprendizados::Id::EntregaContinua: return CriarEntregaContinua(campo);
             case Aprendizados::Id::Overcommit:    return CriarOvercommit(campo);
             case Aprendizados::Id::Overflow:      return CriarOverflow(campo);
+            case Aprendizados::Id::Join:          return CriarJoin(campo);
+            case Aprendizados::Id::Recursao:      return CriarRecursao(campo);
+            case Aprendizados::Id::Simd:          return CriarSimd(campo);
+            case Aprendizados::Id::PalavraVazia:  return CriarPalavraVazia(campo);
+            case Aprendizados::Id::BuscaBinaria:  return CriarBuscaBinaria(campo);
+            case Aprendizados::Id::Polling:       return CriarPolling(campo);
+            case Aprendizados::Id::Gerador:       return CriarGerador(campo);
+            case Aprendizados::Id::While:         return CriarWhile(campo);
+            case Aprendizados::Id::Mutex:         return CriarMutex(campo);
+            case Aprendizados::Id::Lote:          return CriarLote(campo);
+            case Aprendizados::Id::Amostragem:    return CriarAmostragem(campo);
+            case Aprendizados::Id::CodeFreeze:    return CriarCodeFreeze(campo);
+            case Aprendizados::Id::Sleep:         return CriarSleep(campo);
+            case Aprendizados::Id::ModoKernel:    return CriarModoKernel(campo);
         }
         return nullptr;
     }

@@ -123,13 +123,13 @@ const char* ComoGanhar(const Mencao m) {
         case Mencao::Indecise:       return "Use todas as trocas de carta de um semestre.";
         case Mencao::Estilo:         return "Conclua o semestre usando um cosmético.";
         case Mencao::LookCompleto:   return "Conclua o semestre usando cabeça, mascote, dúvida, rastro e fala.";
-        case Mencao::TurmaDourada:   return "Complete o combo das cinco classes, somando os semestres.";
+        case Mencao::TurmaDourada:   return "Complete o combo das seis classes, somando os semestres.";
     }
     return "";
 }
 
 std::string FaltaParaADourada(const std::set<std::string>& fechadas) {
-    constexpr std::array<const char*, kClasses.size()> kNomes{"Tiro", "Raspão", "Defesa", "Campo", "Ponto Extra"};
+    constexpr std::array<const char*, kClasses.size()> kNomes{"Tiro", "Raspão", "Defesa", "Campo", "Ponto Extra", "Foco"};
     std::string faltam;
     for (std::size_t i = 0; i < kClasses.size(); ++i) {
         if (fechadas.count(kClasses[i]) > 0) continue;

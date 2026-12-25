@@ -64,4 +64,8 @@ namespace Aprendizados {
     int LocalStorage::Ler(const int salvas, const int comeca, const int cabem) {
         return std::min(cabem, comeca + std::max(0, salvas));
     }
+
+    // ---- O polling ----
+
+    const char* Polling::Resposta(const int tiros) { return tiros > 0 ? "200 OK" : "304"; }
 }

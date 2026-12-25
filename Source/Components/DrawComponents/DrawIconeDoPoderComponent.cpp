@@ -119,5 +119,6 @@ void DrawIconeDoPoderComponent::Draw(SDL_Renderer* renderer) {
         case Aprendizados::Icone::Raspao:  daClasse(Aprendizados::Tipo::Raspao); break;
         case Aprendizados::Icone::Escudo:  daClasse(Aprendizados::Tipo::Defesa); break;
         case Aprendizados::Icone::Estrela: daClasse(Aprendizados::Tipo::PontoExtra); break;
+        case Aprendizados::Icone::Foco:    daClasse(Aprendizados::Tipo::Foco); break;
     }
 }

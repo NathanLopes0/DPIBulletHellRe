@@ -34,17 +34,20 @@ namespace {
 
 TEST_CASE("Conexoes: a lista e curada, de pares de classes diferentes e com texto") {
     const std::vector<C::Descricao>& lista = C::Lista();
-    REQUIRE(lista.size() == 54u);
+    REQUIRE(lista.size() == 65u);
     std::set<std::pair<Id, Id>> pares;
     for (size_t k = 0; k < lista.size(); ++k) {
         const C::Descricao& d = lista[k];
         CAPTURE(d.nome);
         CHECK(static_cast<size_t>(d.id) == k);
         CHECK(&C::Da(d.id) == &d);
-        // Duas pecas de materia, de classes diferentes, e na ordem do catalogo.
+        // Duas pecas de materia, de classes diferentes, e na ordem do catalogo. A classe Foco e a excecao: a
+        // barreira e o long polling ligam dois poderes dela, porque so ela tem o que fazer com o foco (D20).
         CHECK(!Aprendizados::Combos::E(d.a));
         CHECK(!Aprendizados::Combos::E(d.b));
-        CHECK(Aprendizados::Da(d.a).tipo != Aprendizados::Da(d.b).tipo);
+        const bool doFoco = d.id == Conexao::Barreira || d.id == Conexao::LongPolling;
+        CHECK((Aprendizados::Da(d.a).tipo == Aprendizados::Da(d.b).tipo) == doFoco);
+        if (doFoco) CHECK(Aprendizados::Da(d.a).tipo == Aprendizados::Tipo::Foco);
         CHECK(static_cast<int>(d.a) < static_cast<int>(d.b));
         CHECK(pares.insert({d.a, d.b}).second);
         CHECK(!d.nome.empty());
@@ -97,7 +100,7 @@ TEST_CASE("Conexoes: as regras tem gatilho, forca e limite, e nenhuma puxa quem 
         if (r.quando == C::Quando::Gastou) CHECK(extra(r.gatilho));
         if (r.efeito == C::Efeito::Estrela) CHECK((extra(d.a) || extra(d.b)));
     }
-    CHECK(regras == 42);
+    CHECK(regras == 53);
     // As doze primeiras tem codigo so delas.
     CHECK(C::Da(Conexao::AddEventListener).regra.quando == C::Quando::Propria);
 }
@@ -169,28 +172,28 @@ TEST_CASE("Conexoes: a carta que fecha sai quase sempre, e nunca sozinha") {
         // A mesma semente, as mesmas cartas.
         CHECK(Aprendizados::Cartas(so301, "INF420", semente) == cartas);
     }
-    // Peso, e nao garantia: sem peso ela sairia em metade das maos; com ele, em tres de cada quatro.
-    CHECK(fecham > kSementes * 70 / 100);
-    CHECK(fecham < kSementes * 85 / 100);
-    // E as seis da materia continuam saindo.
-    CHECK(vistas.size() == 6u);
+    // Peso, e nao garantia: sem peso ela sairia em tres de cada sete maos; com ele, em sete de cada dez.
+    CHECK(fecham > kSementes * 64 / 100);
+    CHECK(fecham < kSementes * 79 / 100);
+    // E as sete da materia continuam saindo.
+    CHECK(vistas.size() == 7u);
 }
 
-TEST_CASE("Conexoes: sem peso nenhum, as seis saem por igual") {
+TEST_CASE("Conexoes: sem peso nenhum, as sete saem por igual") {
     std::map<Id, int> vezes;
     constexpr int kSementes = 2000;
     for (std::uint32_t semente = 0; semente < kSementes; ++semente) {
         for (const Id id : Aprendizados::Cartas({}, "INF420", semente)) ++vezes[id];
     }
-    REQUIRE(vezes.size() == 6u);
-    // Tres de seis: metade das maos cada uma.
+    REQUIRE(vezes.size() == 7u);
+    // Tres de sete: 43% das maos cada uma.
     for (const auto& [id, n] : vezes) {
         CAPTURE(static_cast<int>(id));
-        CHECK(n > kSementes * 45 / 100);
-        CHECK(n < kSementes * 55 / 100);
+        CHECK(n > kSementes * 38 / 100);
+        CHECK(n < kSementes * 48 / 100);
     }
     // Com tres ou menos faltando, saem todas, com peso ou sem.
-    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Neuronio, Id::Reforco});
+    const Aprendizados::Caderno c = Com({Id::Redirecionado, Id::Agentes, Id::Neuronio, Id::Reforco, Id::Lote});
     CHECK(Aprendizados::Cartas(c, "INF420", 3u) == std::vector<Id>{Id::Retropropagacao, Id::Guardrails, Id::Alucinacao});
 }
 

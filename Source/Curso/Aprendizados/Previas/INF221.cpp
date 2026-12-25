@@ -186,5 +186,52 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, ax, kY});
             return q;
         }
+
+        Quadro PreviaDoCodeFreeze(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.72f;
+            constexpr float kCongela = 0.7f;
+            constexpr float kQuebra = kCongela + CodeFreeze::kDura;
+            constexpr float kSolta = 2.8f;
+            constexpr float kDesce = 0.42f;
+            constexpr float kRaio = kPorPixel * CodeFreeze::kRaio;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const auto cristal = [&](const float x, const float y, const float tamanho) {
+                for (int r = 0; r < 3; ++r) {
+                    const float a = Math::Pi * static_cast<float>(r) / 3.0f;
+                    const float dx = tamanho * std::cos(a);
+                    const float dy = tamanho * kAspecto * std::sin(a);
+                    Tracar(q, Marca::Efeito, x - dx, y - dy, x + dx, y + dy);
+                }
+            };
+            const auto aberta = [](const float quando) { return Fase(quando, kCongela, kCongela + CodeFreeze::kAbre); };
+            const float ate = std::min(t, kQuebra);
+            constexpr float kPasso = 0.04f;
+            for (int n = 0; n < 9; ++n) {
+                const float x = 0.14f + 0.72f * std::fmod(0.37f * static_cast<float>(n), 1.0f);
+                float y = 0.4f - 0.224f * static_cast<float>(n % 5);
+                // Os que estao na area, e os que entram nela, param: a conta anda em passos curtos.
+                bool parado = false;
+                for (float s = 0.0f; s < ate; s += kPasso) {
+                    parado = std::hypot(x - kX, (y - kY) / kAspecto) < kRaio * aberta(s);
+                    if (!parado) y += kDesce * std::min(kPasso, ate - s);
+                }
+                // No lancamento, os parados quebram, e os outros seguem.
+                const float depois = std::max(0.0f, t - kQuebra);
+                if (parado && t >= kQuebra) {
+                    if (depois < 0.3f) cristal(x, y, 0.03f + 0.12f * depois);
+                    continue;
+                }
+                y += kDesce * depois;
+                if (y <= 0.18f) continue;
+                NoCampo(q, Marca::TiroDoProfessor, x, y);
+                if (parado) cristal(x, y, 0.03f);
+            }
+            if (t < kQuebra) Onda(q, kX, kY, kRaio * aberta(t), Marca::Efeito);
+            if (t >= kCongela && t < kSolta) q.rotulos.push_back({t < kQuebra ? "freeze" : "release", kX, kY + 0.16f});
+            Focar(q, kX, kY, t >= kCongela && t < kSolta);
+            return q;
+        }
     }
 }

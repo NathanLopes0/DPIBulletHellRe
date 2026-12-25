@@ -221,5 +221,40 @@ namespace Aprendizados {
             for (int k = gastos; k < 3; ++k) q.pontos.push_back({Marca::Estrela, kX - 0.07f + 0.07f * static_cast<float>(k), kY + 0.13f});
             return q;
         }
+
+        Quadro PreviaDoWhile(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.72f;
+            constexpr float kProfY = 0.12f;
+            constexpr float kEntre = 0.4f;
+            constexpr float kBate = 1.9f;
+            constexpr float kSolta = 2.4f;
+            constexpr float kGira = 0.085f / While::kRaio;
+            q.pontos.push_back({Marca::Professor, 0.5f, kProfY});
+            // Uma Duvida a mais por volta; a que barra o tiro some com ele, e as outras vao no professor no break.
+            const int entraram = std::min(While::kMaximo, static_cast<int>(std::min(t, kBate) / kEntre));
+            const int giram = t < kBate ? entraram : While::kMaximo - 1;
+            if (t < kSolta) {
+                for (int k = 0; k < giram; ++k) {
+                    const Vector2 lugar = While::Lugar(k, giram, 0.8f * t) * kGira;
+                    q.pontos.push_back({Marca::Duvida, kX + lugar.x, kY + lugar.y * kAspecto});
+                }
+            } else {
+                const float u = Fase(t, kSolta, kSolta + 0.55f);
+                for (int k = 0; k < giram && u < 1.0f; ++k) {
+                    const Vector2 lugar = While::Lugar(k, giram, 0.8f * kSolta) * kGira;
+                    const float x = kX + lugar.x, y = kY + lugar.y * kAspecto;
+                    q.pontos.push_back({Marca::Duvida, x + (0.5f - x) * u, y + (kProfY + 0.05f - y) * u});
+                }
+            }
+            constexpr float kParaX = 0.62f;
+            constexpr float kParaY = 0.60f;
+            if (t < kBate) NoCampo(q, Marca::TiroDoProfessor, kParaX + 0.1f * (kBate - t), kParaY - 0.2f * (kBate - t));
+            else if (t < kBate + 0.35f) Xis(q, Marca::Efeito, kParaX, kParaY, 0.018f);
+            q.rotulos.push_back({t < kSolta ? "while" : "break;", kX, kY + 0.2f});
+            Focar(q, kX, kY, t < kSolta);
+            return q;
+        }
     }
 }

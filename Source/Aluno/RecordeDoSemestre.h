@@ -81,7 +81,7 @@ namespace RecordeDoSemestre {
     constexpr int kLugaresDoLook = 5;
 
     /// As classes dos aprendizados, na ordem de Aprendizados::Tipo: as chaves na ficha ("classesFechadas").
-    constexpr std::array<const char*, 5> kClasses{"tiro", "raspao", "defesa", "campo", "pontoExtra"};
+    constexpr std::array<const char*, 6> kClasses{"tiro", "raspao", "defesa", "campo", "pontoExtra", "foco"};
     constexpr std::size_t kRaspao = 1;
     constexpr std::size_t kPontoExtra = 4;
 

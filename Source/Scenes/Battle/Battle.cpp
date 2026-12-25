@@ -59,6 +59,7 @@
 #include "../../Motor/Relogio.h"
 #include "../../Regras/Destrutivel.h"
 #include "../../Actors/Orientador/Orientador.h"
+#include "../../Curso/Aprendizados/Foco.h"
 #include "../../Curso/MateriasArquivo.h"
 #include "../../Curso/SemestreArquivo.h"
 #include "../../Personagem/PersonagensArquivo.h"
@@ -126,10 +127,13 @@ void Battle::Load() {
     // 2.
     CriarJogadores();
     // No semestre, o bolso de cada aluno e o do caderno dele: sem a classe Ponto Extra, fechado
-    // (Aprendizados::Estrelas; requisitos-semestre.md, D16).
+    // (Aprendizados::Estrelas; requisitos-semestre.md, D16). E o Botao 4 so vale com a classe Foco
+    // (Aprendizados::Foco, D20).
     if (const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr) {
         for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
-            if (mJogadores[quem]) mJogadores[quem]->DefinirBolso(andamento->BolsoDe(quem));
+            if (!mJogadores[quem]) continue;
+            mJogadores[quem]->DefinirBolso(andamento->BolsoDe(quem));
+            mJogadores[quem]->LiberarOFoco(Aprendizados::Foco::Liberado(andamento->Caderno(quem)));
         }
     }
     // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start). Sorteados
@@ -1436,8 +1440,8 @@ void Battle::ProfessorSoltaPontoExtra(const Vector2 position) {
     if (!mGame->EmSemestre()) SoltarPontoExtra(position);
 }
 
-void Battle::SoltarOnda(const Vector2 centro, const float alcance) {
-    if (mEfeitos) mEfeitos->SoltarOnda(centro, alcance);
+void Battle::SoltarOnda(const Vector2 centro, const float alcance, const std::optional<SDL_Color> cor) {
+    if (mEfeitos) mEfeitos->SoltarOnda(centro, alcance, cor);
 }
 
 void Battle::DefinirChaoDosPontosExtras(const std::optional<Plataforma::Lado> lado, const float margem) {

@@ -91,4 +91,16 @@ namespace Aprendizados {
     float Reforco::Onda(const int recompensa) { return kOnda + kPorAcerto * static_cast<float>(recompensa); }
 
     int Reforco::Recompensa(const int tiros) { return std::clamp(tiros / kTiros, 0, kTeto); }
+
+    // ---- O lote ----
+
+    int Lote::Quantas(const float fracao) {
+        return std::clamp(static_cast<int>(std::floor(fracao * static_cast<float>(kMaximo) + 1.0e-3f)), 0, kMaximo);
+    }
+
+    Vector2 Lote::Lugar(const int k) {
+        constexpr int kLinhas = kMaximo / kColunas;
+        return Vector2((static_cast<float>(k % kColunas) - 0.5f * static_cast<float>(kColunas - 1)) * kCelula,
+                       (static_cast<float>(k / kColunas) - 0.5f * static_cast<float>(kLinhas - 1)) * kCelula);
+    }
 }

@@ -1,7 +1,8 @@
 //
 // As conexoes (Documento de design do Buildcraft, secao 3): dois aprendizados certos, de classes
-// diferentes, que juntos mudam o jeito de um agir. Todo aprendizado e peca de ao menos uma. Vem sozinha quando o caderno tem os dois, sem
-// carta e sem gastar escolha, e nao entra no caderno: sai dele.
+// diferentes - menos as duas do foco, que juntam dois dele -, que juntos mudam o jeito de um agir. Todo
+// aprendizado e peca de ao menos uma. Vem sozinha quando o caderno tem os dois, sem carta e sem gastar
+// escolha, e nao entra no caderno: sai dele.
 //
 
 #pragma once
@@ -84,7 +85,20 @@ namespace Aprendizados {
         InjecaoDeSql,          ///< Select + Bolha
         PromiseRace,           ///< Promise + CondicaoDeCorrida
         CopiaDeSeguranca,      ///< EntregaContinua + Snapshot
-        Watchpoint             ///< Breakpoint + Observer
+        Watchpoint,            ///< Breakpoint + Observer
+        // As da classe Foco: cada poder dela e peca de uma, com um de outra classe...
+        Indice,                ///< Avl + Join
+        MergeSort,             ///< Recursao + Divisao
+        Gpu,                   ///< Simd + Neuronio
+        EntradaVazia,          ///< PalavraVazia + CasoDeBorda
+        GitBisect,             ///< BuscaBinaria + Testes
+        IaGenerativa,          ///< Gerador + Agentes
+        LoopInfinito,          ///< While + Kill9
+        TesteAB,               ///< Amostragem + EntregaContinua
+        VersaoEstavel,         ///< CodeFreeze + Snapshot
+        // ...e as duas que juntam dois do foco.
+        Barreira,              ///< Mutex + Lote
+        LongPolling            ///< Polling + Sleep
     };
 
     namespace Conexoes {

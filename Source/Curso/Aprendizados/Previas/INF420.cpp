@@ -297,5 +297,44 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, kX, kY});
             return q;
         }
+
+        Quadro PreviaDoLote(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.82f;
+            constexpr float kProfY = 0.12f;
+            constexpr float kSolta = 2.0f;
+            constexpr float kAte = 0.7f;
+            constexpr float kMatrizY = kY - 0.2f;
+            constexpr float kCelula = 0.022f / Lote::kCelula;
+            q.pontos.push_back({Marca::Professor, 0.5f, kProfY});
+            // No foco nao sai tiro nenhum: a matriz do lote enche, casa por casa.
+            const int cheias = t < kSolta ? Lote::Quantas(t / (0.9f * kSolta)) : 0;
+            for (int k = 0; k < cheias; ++k) {
+                const Vector2 lugar = Lote::Lugar(k) * kCelula;
+                const float x = kX + lugar.x, y = kMatrizY + lugar.y * kAspecto;
+                for (const float dy : {-0.004f, 0.004f}) Tracar(q, Marca::Efeito, x - 0.007f, y + dy, x + 0.007f, y + dy);
+            }
+            if (t < kSolta) {
+                constexpr float kMeiaL = 0.5f * static_cast<float>(Lote::kColunas) * 0.022f + 0.004f;
+                constexpr float kMeiaA = 0.5f * static_cast<float>(Lote::kMaximo / Lote::kColunas) * 0.022f * kAspecto + 0.006f;
+                Retangulo(q, Marca::Apagado, kX - kMeiaL, kMatrizY - kMeiaA, kX + kMeiaL, kMatrizY + kMeiaA);
+            } else {
+                // Ao soltar, o lote inteiro vai de uma vez.
+                for (int k = 0; k < 16; ++k) {
+                    const float u = Fase(t, kSolta + 0.02f * static_cast<float>(k), kSolta + 0.02f * static_cast<float>(k) + kAte);
+                    if (u <= 0.0f || u >= 1.0f) continue;
+                    const Vector2 lugar = Lote::Lugar(2 * k) * kCelula;
+                    const float x = kX + lugar.x, y = kMatrizY + lugar.y * kAspecto;
+                    q.pontos.push_back({Marca::Duvida, x + (0.5f - x) * 0.6f * u, y + (kProfY + 0.05f - y) * u});
+                }
+            }
+            if (t < kSolta + 0.7f) {
+                const int n = t < kSolta ? cheias : Lote::kMaximo;
+                q.rotulos.push_back({"batch = " + std::to_string(n), kX + 0.22f, kY});
+            }
+            Focar(q, kX, kY, t < kSolta);
+            return q;
+        }
     }
 }

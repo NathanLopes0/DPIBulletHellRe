@@ -50,6 +50,10 @@ namespace Aprendizados {
         int Raspar(Quadro& q, float x, float y, const std::vector<Rente>& tiros, float t);
         /// "2/5", ao lado do aluno em (x, y): a conta dos raspoes.
         void Contar(Quadro& q, float x, float y, int raspoes, int precisa);
+        /// O aluno da classe Foco em (x, y): com o botao segurado, o visor em volta dele.
+        void Focar(Quadro& q, float x, float y, bool segurando);
+        /// Os px da luta na largura do campo da previa: o alcance de um poder, no tamanho dele.
+        constexpr float kPorPixel = 0.0012f;
         /// Um campo cheio de tiros do professor, para as previas do Ponto Extra limparem.
         const std::vector<std::pair<float, float>>& CampoCheio();
     }

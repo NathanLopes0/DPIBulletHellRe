@@ -43,9 +43,11 @@ namespace {
             a.x = onde.x;
             a.y = onde.y;
             if (const auto* rb = p->GetComponent<RigidBodyComponent>()) {
-                // Em camera lenta (o overclock do semestre), ele ve os tiros lentos, como todo mundo.
-                a.vx = rb->GetVelocity().x * gerente->Freado();
-                a.vy = rb->GetVelocity().y * gerente->Freado();
+                // Freados (o overclock e o code freeze do semestre), ele ve os tiros lentos, ou parados, como
+                // todo mundo.
+                const float andam = gerente->FreadoEm(onde);
+                a.vx = rb->GetVelocity().x * andam;
+                a.vy = rb->GetVelocity().y * andam;
             }
             if (const auto* colisor = p->GetComponent<CircleColliderComponent>()) a.raio = colisor->GetRadius();
             ameacas.push_back(a);
@@ -88,6 +90,15 @@ namespace {
         const auto* b = dynamic_cast<const Battle*>(aluno.GetScene());
         const auto* f = b ? dynamic_cast<const Ferreira*>(b->Chefe()) : nullptr;
         if (f && aluno.NaCamera() && f->CameraInvertida()) corpo.SetVelocity(corpo.GetVelocity() * -1.0f);
+    }
+
+    /// Se quem joga e um piloto que joga de verdade - o que segue, o que desvia ou o que caca -, no Modo
+    /// Semestre: so la ele usa os botoes dos aprendizados.
+    bool JogaOSemestre(Player& aluno) {
+        const Game* jogo = aluno.GetScene()->GetGame();
+        if (!jogo || !jogo->EmSemestre()) return false;
+        const Simulacao::Piloto piloto = jogo->ConfiguracaoDaSimulacao().piloto;
+        return piloto == Simulacao::Piloto::Segue || piloto == Simulacao::Piloto::Esquiva || piloto == Simulacao::Piloto::Caca;
     }
 }
 
@@ -187,12 +198,7 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
 }
 
 bool PilotoDoAluno::GastaOPontoExtra(Player& aluno) const {
-    const Game* jogo = aluno.GetScene()->GetGame();
-    if (!jogo || !jogo->EmSemestre()) return false;
-    const Simulacao::Piloto piloto = jogo->ConfiguracaoDaSimulacao().piloto;
-    if (piloto != Simulacao::Piloto::Segue && piloto != Simulacao::Piloto::Esquiva && piloto != Simulacao::Piloto::Caca) {
-        return false;
-    }
+    if (!JogaOSemestre(aluno)) return false;
     auto* batalha = dynamic_cast<Battle*>(aluno.GetScene());
     // Na dupla, ele protege o parceiro: e o aperto dele que conta.
     const Player* outro = batalha ? batalha->OutroJogador(&aluno) : nullptr;
@@ -204,6 +210,12 @@ bool PilotoDoAluno::GastaOPontoExtra(Player& aluno) const {
     });
     return Simulacao::GastarPontoExtra(aluno.PontosExtras(), aluno.CabemNoBolso(), static_cast<int>(perto),
                                        static_cast<int>(ameacas.size()));
+}
+
+bool PilotoDoAluno::SeguraOFoco(Player& aluno) const {
+    const Game* jogo = aluno.GetScene()->GetGame();
+    // Com o foco pedido na linha de comando, e ela quem diz.
+    return JogaOSemestre(aluno) && !jogo->ConfiguracaoDaSimulacao().FocoPedido() && jogo->PilotoNoFoco();
 }
 
 bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& andando, const float alvoX, const float alvoY) {

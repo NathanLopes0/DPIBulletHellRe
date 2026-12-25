@@ -10,8 +10,9 @@
 #include "../../Motor/Math.h"
 
 /// Uma forma para cada Aprendizados::Tipo, com traco e preenchimento: a seta que sobe (tiro), o aluno com um
-/// tiro rente de cada lado (raspao), o escudo (defesa), o alvo (campo) e a estrela de quatro pontas (Ponto
-/// Extra, a do item que cai do professor). E a segunda pista da classe, junto com a cor, na carta e na luta.
+/// tiro rente de cada lado (raspao), o escudo (defesa), o alvo (campo), a estrela de quatro pontas (Ponto
+/// Extra, a do item que cai do professor) e o visor, com o ponto no meio (foco). E a segunda pista da classe,
+/// junto com a cor, na carta e na luta.
 namespace SimboloDaClasse {
 
     /// A cor da classe, a mesma da etiqueta da carta.

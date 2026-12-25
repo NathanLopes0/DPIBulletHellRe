@@ -5,33 +5,37 @@
 
 #pragma once
 
+#include <array>
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace Aprendizados {
 
-    /// O que o poder mexe no jogo: a etiqueta da carta. O de Ponto Extra tambem o libera: no semestre, o
-    /// aluno comeca sem ele (Estrelas.h).
-    enum class Tipo { Tiro, Raspao, Defesa, Campo, PontoExtra };
+    /// O que o poder mexe no jogo: a etiqueta da carta. O de Ponto Extra e o de Foco tambem os liberam: no
+    /// semestre, o aluno comeca sem os dois (Estrelas.h, Foco.h).
+    enum class Tipo { Tiro, Raspao, Defesa, Campo, PontoExtra, Foco };
+    /// Todas as classes, na ordem delas.
+    constexpr std::array<Tipo, 6> kTipos{Tipo::Tiro,  Tipo::Raspao,     Tipo::Defesa,
+                                         Tipo::Campo, Tipo::PontoExtra, Tipo::Foco};
 
-    /// Os aprendizados do catalogo, na ordem da secao 5.2: os seis de cada materia facil, os das medias, os
+    /// Os aprendizados do catalogo, na ordem da secao 5.2: os sete de cada materia facil, os das medias, os
     /// das dificeis e, no fim, os combos (S12), um por classe, na ordem de Tipo.
     enum class Id {
-        Select, OrderBy, Rollback, Distinct, Limit, Trigger,
-        ArvoreDeBusca, Avl, Lista, Heap, Pilha, VetorDinamico,
-        Pipeline, Predicao, Overclock, Ecc, Hlt, Dma,
-        Turing, Kleene, NaoDeterminismo, Rejeita, EstadoMorto, Bombeamento,
-        Divisao, Guloso, FechoConvexo, NRainhas, Particao, Mochila,
-        Css, Promise, Bolha, NaoEncontrado, Redirecionado, LocalStorage,
-        Preguicosa, DuckTyping, TryCatch, ColetorDeLixo, Escopo, Sobrecarga,
-        Return, Ponteiro, Malloc, Breakpoint, ErroDeCompilacao, Acumulador,
-        Fork, Rpc, Deadlock, CondicaoDeCorrida, Semaforo, Produtor,
-        Agentes, Retropropagacao, Neuronio, Guardrails, Alucinacao, Reforco,
-        Regressao, Correlacao, Outlier, KMedias, Histograma, Bootstrap,
-        Observer, BalaDePrata, CasoDeBorda, Testes, Kanban, EntregaContinua,
-        Swap, Chmod, Snapshot, Kill9, RoundRobin, Overcommit,
-        Compilacao, OffByOne, Redundancia, Interrupcao, Overflow
+        Select, OrderBy, Rollback, Distinct, Limit, Trigger, Join,
+        ArvoreDeBusca, Avl, Lista, Heap, Pilha, VetorDinamico, Recursao,
+        Pipeline, Predicao, Overclock, Ecc, Hlt, Dma, Simd,
+        Turing, Kleene, NaoDeterminismo, Rejeita, EstadoMorto, Bombeamento, PalavraVazia,
+        Divisao, Guloso, FechoConvexo, NRainhas, Particao, Mochila, BuscaBinaria,
+        Css, Promise, Bolha, NaoEncontrado, Redirecionado, LocalStorage, Polling,
+        Preguicosa, DuckTyping, TryCatch, ColetorDeLixo, Escopo, Sobrecarga, Gerador,
+        Return, Ponteiro, Malloc, Breakpoint, ErroDeCompilacao, Acumulador, While,
+        Fork, Rpc, Deadlock, CondicaoDeCorrida, Semaforo, Produtor, Mutex,
+        Agentes, Retropropagacao, Neuronio, Guardrails, Alucinacao, Reforco, Lote,
+        Regressao, Correlacao, Outlier, KMedias, Histograma, Bootstrap, Amostragem,
+        Observer, BalaDePrata, CasoDeBorda, Testes, Kanban, EntregaContinua, CodeFreeze,
+        Swap, Chmod, Snapshot, Kill9, RoundRobin, Overcommit, Sleep,
+        Compilacao, OffByOne, Redundancia, Interrupcao, Overflow, ModoKernel
     };
 
     /// O que um numero da carta conta: cada um tem o seu desenho (DrawIconeDoPoderComponent).
@@ -43,7 +47,8 @@ namespace Aprendizados {
         Acerto,    ///< quantos acertos no professor
         Tiro,      ///< quantos tiros do professor
         Escudo,    ///< quantos tiros ele barra ou desfaz
-        Estrela    ///< a estrela do Ponto Extra
+        Estrela,   ///< a estrela do Ponto Extra
+        Foco       ///< de quanto em quanto, ou por quanto tempo, com o foco segurado
     };
     /// Um numero da carta: o desenho e o texto curto embaixo dele ("a cada 12 s").
     struct Numero {
@@ -68,7 +73,7 @@ namespace Aprendizados {
     };
 
     /// Todos, na ordem do catalogo: os de cada materia juntos, pela classe - os de tiro, o de
-    /// raspao, os de defesa, os de campo e o de Ponto Extra -, e os combos no fim.
+    /// raspao, os de defesa, os de campo, o de Ponto Extra e o de Foco -, e os combos no fim.
     const std::vector<Descricao>& Catalogo();
     const Descricao& Da(Id id);
     /// Os aprendizados da materia de codigo 'codigo' ("INF420"), na ordem do catalogo; vazio se ela
@@ -76,6 +81,6 @@ namespace Aprendizados {
     std::vector<Id> DaMateria(const std::string& codigo);
     /// O aprendizado de chave 'chave' ("overclock"), se existe.
     std::optional<Id> DaChave(const std::string& chave);
-    /// "TIRO", "RASPÃO", "DEFESA", "CAMPO", "PONTO EXTRA": a etiqueta da carta.
+    /// "TIRO", "RASPÃO", "DEFESA", "CAMPO", "PONTO EXTRA", "FOCO": a etiqueta da carta.
     std::string NomeDoTipo(Tipo tipo);
 }

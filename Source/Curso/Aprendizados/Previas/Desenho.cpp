@@ -143,6 +143,21 @@ namespace Aprendizados {
             q.rotulos.push_back({std::to_string(std::min(raspoes, precisa)) + "/" + std::to_string(precisa), x, y + 0.16f});
         }
 
+        void Focar(Quadro& q, const float x, const float y, const bool segurando) {
+            q.pontos.push_back({Marca::Aluno, x, y});
+            if (!segurando) return;
+            constexpr float kLado = 0.05f;
+            constexpr float kBraco = 0.022f;
+            for (const float sx : {-1.0f, 1.0f}) {
+                for (const float sy : {-1.0f, 1.0f}) {
+                    const float cx = x + sx * kLado;
+                    const float cy = y + sy * kLado * kAspecto;
+                    Tracar(q, Marca::Foco, cx, cy, cx - sx * kBraco, cy);
+                    Tracar(q, Marca::Foco, cx, cy, cx, cy - sy * kBraco * kAspecto);
+                }
+            }
+        }
+
         const std::vector<std::pair<float, float>>& CampoCheio() {
             static const std::vector<std::pair<float, float>> kTiros = {
                 {0.12f, 0.34f}, {0.26f, 0.44f}, {0.38f, 0.31f}, {0.62f, 0.38f}, {0.74f, 0.30f}, {0.88f, 0.42f}, {0.18f, 0.58f},

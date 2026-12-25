@@ -91,7 +91,7 @@ class ABranchDeIntegracao(Historia):
         self.assertEqual(tba.ba.arquivos_mudados(base, 'HEAD', self.raiz), ['Source/Curso/Aprendizados/Ritmo.cpp'])
         s = self.rodaria(base)
         self.assertSoAFumacaTradicional(s)
-        self.assertEqual((s['quantas_semestre'], s['semestre_inteiro']), ('45', 'true'))
+        self.assertEqual((s['quantas_semestre'], s['semestre_inteiro']), ('47', 'true'))
         # Desde a master (o jeito de antes), o Player ainda estaria no diff e tudo rodaria.
         self.assertTudo(self.rodaria(self.base))
 

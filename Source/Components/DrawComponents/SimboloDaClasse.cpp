@@ -72,6 +72,7 @@ namespace SimboloDaClasse {
             case Aprendizados::Tipo::Campo:      return SDL_Color{200, 160, 255, 255};
             // O amarelo da estrela que cai do professor.
             case Aprendizados::Tipo::PontoExtra: return SDL_Color{255, 232, 84, 255};
+            case Aprendizados::Tipo::Foco:       return SDL_Color{255, 150, 205, 255};
         }
         return SDL_Color{255, 255, 255, 255};
     }
@@ -151,6 +152,25 @@ namespace SimboloDaClasse {
                         linha(y, -x - 0.08f, -x + 0.08f);
                         linha(y, x - 0.08f, x + 0.08f);
                     }
+                    break;
+                }
+                case Aprendizados::Tipo::Foco: {
+                    // O visor: os quatro cantos do quadro, com o miolo translucido, e o ponto de quem mira no meio.
+                    constexpr float kFora = 0.85f, kDentro = 0.63f, kBraco = 0.36f;
+                    const float a = std::fabs(v);
+                    if (a > kFora) break;
+                    Pincel::Cor(renderer, cor, alfa);
+                    if (a > kBraco) {
+                        const float ate = a > kDentro ? kBraco : kDentro;
+                        linha(y, -kFora, -ate);
+                        linha(y, ate, kFora);
+                    }
+                    const float ponto = std::sqrt(std::max(0.0f, 0.30f * 0.30f - v * v));
+                    if (ponto > 0.0f) linha(y, -ponto, ponto);
+                    if (a > kDentro) break;
+                    Pincel::Cor(renderer, cor, alfa * 0.2f);
+                    linha(y, -kDentro, -ponto);
+                    linha(y, ponto, kDentro);
                     break;
                 }
             }

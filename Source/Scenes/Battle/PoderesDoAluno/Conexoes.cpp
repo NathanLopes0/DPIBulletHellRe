@@ -754,8 +754,7 @@ namespace {
             switch (mRegra.efeito) {
                 case C::Efeito::Agir:      return FazerAgir(campo);
                 case C::Efeito::Encher: {
-                    const Aprendizados::Recarga barra = mAlvo.Recarga(campo);
-                    if (barra.agindo || barra.cheia >= 1.0f) return false;
+                    if (!mAlvo.CabeMais(campo)) return false;
                     campo.Puxar(mAlvo);
                     mAlvo.Encher(campo, mRegra.quanto);
                     return true;

@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -246,6 +247,36 @@ namespace Aprendizados {
                 q.rotulos.push_back({"operator<<", kX + 0.24f, kY - 0.08f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
+            return q;
+        }
+
+        Quadro PreviaDoGerador(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.82f;
+            constexpr float kPrimeiro = 0.25f;
+            constexpr float kEntre = 0.36f;
+            constexpr float kSobe = 0.8f;
+            // No meio da sequencia ele solta o foco, e o gerador lembra onde parou.
+            constexpr int kAntesDeSoltar = 3;
+            constexpr float kSolta = 1.15f;
+            constexpr float kSolto = 0.45f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Um termo da sequencia por vez, aberto em leque.
+            for (int n = 0; n < Gerador::kTermos; ++n) {
+                const float sai = kPrimeiro + kEntre * static_cast<float>(n) + (n >= kAntesDeSoltar ? kSolto : 0.0f);
+                if (t < sai) break;
+                const int quantas = Gerador::Termo(n);
+                const float d = 0.1f + kSobe * (t - sai);
+                for (int k = 0; k < quantas; ++k) {
+                    const float graus = Gerador::kGraus * (static_cast<float>(k) - 0.5f * static_cast<float>(quantas - 1));
+                    const float a = graus * Math::Pi / 180.0f;
+                    const float y = kY - d * std::cos(a);
+                    if (y > 0.18f) NoCampo(q, Marca::Duvida, kX + d * std::sin(a), y);
+                }
+                if (t < sai + kEntre) q.rotulos.push_back({"yield " + std::to_string(quantas), kX + 0.18f, kY});
+            }
+            Focar(q, kX, kY, t < kSolta || t >= kSolta + kSolto);
             return q;
         }
     }

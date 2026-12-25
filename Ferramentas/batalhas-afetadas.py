@@ -12,7 +12,7 @@ por que - em cada linha de base:
     python3 -B -m unittest discover -s Ferramentas/testes     # os testes deste script
 
   a tradicional  Ferramentas/linha-de-base.sh, as 89 batalhas, b<i>_<N|D>_<1|2> e tcc_<codigo>
-  a do semestre  Ferramentas/linha-de-base-semestre.sh, as 45 lutas, s<semente>_e<etapa>_<sem|com>,
+  a do semestre  Ferramentas/linha-de-base-semestre.sh, as 47 lutas, s<semente>_e<etapa>_<sem|com>,
                  c<semente>_e<etapa> e d<semente>_e<etapa>
   o semestre     Ferramentas/semestre-inteiro.sh: as oito provas seguidas, com as telas entre elas e a
   inteiro        escolha do aprendizado, que a linha de base do semestre pula (--etapa)
@@ -140,11 +140,13 @@ PORTAS = {
     'Source/Motor/Game.cpp': 'as funcoes do semestre so agem com o andamento cheio; Semestre::Liberado'
                              ' so decide se o menu mostra a entrada',
     'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados, mGradeDoSemestre e mZonas',
-    'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade so com EmSemestre()',
+    'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade, e tranca o foco de quem nao'
+                                       ' o liberou, so com EmSemestre()',
     'Source/Actors/Teachers/BossFactory/IBossFactory.cpp': 'pede as fases extras da prova so com EmSemestre();'
                                                            ' fora dele, zero',
     'Source/Actors/Player/PilotoDoAluno.cpp': 'olha as zonas da arena (Battle::Zonas), que so o agravante define:'
-                                              ' fora do semestre e nulo, e o Desviar recebe a lista vazia',
+                                              ' fora do semestre e nulo, e o Desviar recebe a lista vazia. E so'
+                                              ' usa os botoes dos aprendizados com EmSemestre()',
     'Source/Scenes/Battle/PausaDaBatalha.h': 'so o bool noSemestre',
     'Source/Scenes/Battle/PausaDaBatalha.cpp': 'so o bool noSemestre, que a Battle tira de EmSemestre()',
     'Source/Scenes/Battle/TelaDoResultado.cpp': 'tudo do semestre sob EmSemestre(), menos a volta para a tela'

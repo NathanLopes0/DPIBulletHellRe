@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 110 (o Andre): o return, o ponteiro, o malloc sem free, o breakpoint,
-// o erro de compilacao e o acumulador. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
-// previa da carta em Previas/INF110.cpp.
+// o erro de compilacao, o acumulador e o while. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/,
+// e a previa da carta em Previas/INF110.cpp.
 //
 
 #pragma once
@@ -129,5 +129,21 @@ namespace Aprendizados {
         constexpr float kOnda = 140.0f;
         constexpr float kPorGasto = 40.0f;
         float Onda(int n);
+    }
+
+    // ---- O while (INF 110): enquanto o aluno segura o foco, o laco roda ----
+    namespace While {
+        /// A cada volta de kVolta (s) entra mais uma Duvida no laco, ate kMaximo; todas giram a kRaio (px) do
+        /// aluno. Ao soltar o foco, break: elas vao no professor.
+        constexpr float kVolta = 0.8f;
+        constexpr int kMaximo = 4;
+        constexpr float kRaio = 46.0f;
+        /// Cada uma barra um tiro que encoste nela, e os dois somem: o raio dela (px).
+        constexpr float kRaioDaDuvida = 14.0f;
+        /// Onde esta a Duvida 'k' das 'n' do laco, com ele rodando ha 't' s, do centro do aluno: uma volta
+        /// inteira a cada kVolta s, e a mesma distancia de uma a outra.
+        Vector2 Lugar(int k, int n, float t);
+        /// Se o tiro em 'tiro', de raio 'raio', encosta na Duvida em 'duvida'.
+        bool Encosta(Vector2 duvida, Vector2 tiro, float raio);
     }
 }

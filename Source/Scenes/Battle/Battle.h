@@ -230,8 +230,9 @@ public:
     void ProfessorSoltaPontoExtra(Vector2 position);
     /// As estrelas do Ponto Extra no campo. As que ja sairam dele nao estao ativas.
     [[nodiscard]] const std::vector<ExtraPointItem*>& EstrelasEmCampo() const { return mPontosExtras; }
-    /// Uma onda como a do Ponto Extra, de 'centro' ate 'alcance' px dele (PontoExtra::RaioDaOnda).
-    void SoltarOnda(Vector2 centro, float alcance);
+    /// Uma onda como a do Ponto Extra, de 'centro' ate 'alcance' px dele (PontoExtra::RaioDaOnda). Com 'cor', a
+    /// de outro poder, nessa cor (EfeitosDaBatalha::SoltarOnda).
+    void SoltarOnda(Vector2 centro, float alcance, std::optional<SDL_Color> cor = std::nullopt);
     /// A nota sobe como com mais 'quantos' acertos de um aluno no professor.
     void PagarAcertos(int quantos) { mConta.PagarAcertos(quantos); }
 

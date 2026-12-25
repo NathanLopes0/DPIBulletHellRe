@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <string>
 #include <utility>
 
 #include "../../../Motor/Math.h"
@@ -345,6 +346,38 @@ namespace Aprendizados {
                 q.pontos.push_back({Marca::Estrela, 0.5f + (ate - 0.5f) * cai, 0.16f + (kFundo + 0.5f * kLado * kAspecto - 0.16f) * cai});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
+            return q;
+        }
+
+        Quadro PreviaDaRecursao(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.80f;
+            constexpr float kSolta = 1.9f;
+            constexpr float kEntre = 0.34f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // No foco, uma chamada espera dentro da outra: um anel a mais por vez. Ao soltar, elas retornam, de
+            // dentro para fora, e cada retorno e uma onda.
+            const int chamadas = std::min(Recursao::kMaximo, static_cast<int>(t / kEntre));
+            float limpo = 0.0f;
+            for (int k = 0; k < Recursao::kMaximo; ++k) {
+                const float raio = kPorPixel * Recursao::Onda(k);
+                const float volta = kSolta + 0.14f * static_cast<float>(k);
+                if (t < volta) {
+                    if (k < chamadas) Onda(q, kX, kY, raio, Marca::Apagado);
+                    continue;
+                }
+                const float u = Fase(t, volta, volta + 0.25f);
+                limpo = std::max(limpo, raio * u);
+                if (u < 1.0f) Onda(q, kX, kY, raio * u, Marca::Efeito);
+            }
+            ForaDaOnda(q, CampoCheio(), kX, kY, limpo);
+            if (t < kSolta && chamadas > 0) {
+                q.rotulos.push_back({"f(" + std::to_string(Recursao::kMaximo - chamadas) + ")", kX + 0.14f, kY});
+            } else if (t >= kSolta && t < kSolta + 0.9f) {
+                q.rotulos.push_back({"return", kX + 0.14f, kY});
+            }
+            Focar(q, kX, kY, t < kSolta);
             return q;
         }
     }

@@ -251,6 +251,14 @@ namespace Simulacao {
     constexpr int kAperto = 4;
     constexpr int kValeAPena = 6;
 
+    // ---- O foco do piloto, no Modo Semestre ----
+
+    /// Com algum aprendizado da classe Foco, o piloto segura o foco por kSeguraOFoco s e o solta por
+    /// kSoltaOFoco, sem parar: o bastante para encher o que se enche nele, e um folego para correr. E o jeito de
+    /// quem montou a build dele, e nao olha os tiros para decidir.
+    constexpr float kSeguraOFoco = 3.2f;
+    constexpr float kSoltaOFoco = 0.8f;
+
     // ---- O piloto que desvia, no jogo de plataforma ----
 
     /// Um dos seis jeitos de jogar plataforma: andar para um lado ou para o outro ao longo do chao, ou

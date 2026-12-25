@@ -1,7 +1,7 @@
 //
-// As regras puras dos poderes da INF 321: o CSS responsivo, a Promise, o event bubbling, o 404, o 301 e o
-// localStorage. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
-// Previas/INF321.cpp.
+// As regras puras dos poderes da INF 321: o CSS responsivo, a Promise, o event bubbling, o 404, o 301, o
+// localStorage e o polling. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta
+// em Previas/INF321.cpp.
 //
 
 #pragma once
@@ -93,5 +93,14 @@ namespace Aprendizados {
         constexpr float kAlcance = 240.0f;
         /// Quanto tempo o "getItem()" fica em cima do aluno no comeco da prova (s).
         constexpr float kMostra = 2.5f;
+    }
+
+    // ---- O polling (INF 321): perguntar ao servidor, de tempos em tempos, se ha novidade ----
+    namespace Polling {
+        /// A cada kEntre s com o foco segurado, uma onda apaga os tiros a ate kAlcance (px) do aluno.
+        constexpr float kEntre = 2.0f;
+        constexpr float kAlcance = 140.0f;
+        /// A resposta do servidor, com 'tiros' na area: "200 OK", ou "304" sem nenhum - nada mudou.
+        const char* Resposta(int tiros);
     }
 }

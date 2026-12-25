@@ -109,4 +109,12 @@ namespace Aprendizados {
     int Bombeamento::Sairam(const float desde) {
         return std::clamp(static_cast<int>(std::floor(desde / kEntre)), 0, kVezes);
     }
+
+    float PalavraVazia::Raio(const float inteiro, const float aberta) {
+        return inteiro * (1.0f - (1.0f - kFracao) * std::clamp(aberta, 0.0f, 1.0f));
+    }
+
+    bool PalavraVazia::Salvou(const float distancia, const float raio, const float inteiro, const float agora) {
+        return distancia <= inteiro + raio && distancia > agora + raio;
+    }
 }

@@ -271,5 +271,31 @@ namespace Aprendizados {
             if (t >= kChega) Circulo(q, Marca::Efeito, ax, kY, 0.05f + 0.04f * Fase(t, kChega, kCicloDaPrevia), 14);
             return q;
         }
+
+        Quadro PreviaDoSimd(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.82f;
+            constexpr float kSegura = 0.9f;
+            constexpr float kSolta = 2.7f;
+            constexpr float kCadencia = 0.22f;
+            constexpr float kSobe = 0.55f;
+            constexpr float kEntre = 0.05f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Uma Duvida por vez; no foco, a mesma instrucao vale para as duas pistas.
+            for (int n = 0; static_cast<float>(n) * kCadencia <= t; ++n) {
+                const float sai = static_cast<float>(n) * kCadencia;
+                const float y = kY - 0.1f - kSobe * (t - sai);
+                if (y < 0.18f) continue;
+                const int pistas = sai >= kSegura && sai < kSolta ? Simd::kPistas : 1;
+                const float ate = 0.5f * kEntre * static_cast<float>(pistas - 1);
+                for (int k = 0; k < pistas; ++k) NoCampo(q, Marca::Duvida, kX - ate + kEntre * static_cast<float>(k), y);
+                if (pistas > 1) Tracar(q, Marca::Efeito, kX - ate, y, kX + ate, y);
+            }
+            const bool foco = t >= kSegura && t < kSolta;
+            q.rotulos.push_back({foco ? "ADDPS" : "ADDSS", kX + 0.17f, kY});
+            Focar(q, kX, kY, foco);
+            return q;
+        }
     }
 }

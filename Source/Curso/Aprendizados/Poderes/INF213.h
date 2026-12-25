@@ -1,6 +1,6 @@
 //
 // As regras puras dos poderes da INF 213 (o Salles): a arvore de busca, a arvore AVL, a lista
-// encadeada, a heap, a pilha e o vetor dinamico. O lado SDL de cada um esta em
+// encadeada, a heap, a pilha, o vetor dinamico e a recursao. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF213.cpp.
 //
 
@@ -140,5 +140,19 @@ namespace Aprendizados {
         constexpr float kOnda = 100.0f;
         constexpr float kPorEstrela = 50.0f;
         float Onda(int havia);
+    }
+
+    // ---- A recursao (INF 213): no foco a funcao chama ela mesma, e na volta cada chamada e uma onda ----
+    namespace Recursao {
+        /// Uma chamada a cada kChamada s com o foco segurado, ate kMaximo na pilha. Ao soltar, chega o caso
+        /// base, e elas retornam, da ultima para a primeira, uma a cada kRetorno s.
+        constexpr float kChamada = 0.6f;
+        constexpr int kMaximo = 5;
+        constexpr float kRetorno = 0.12f;
+        /// Ate onde vai (px, do aluno) a onda do retorno 'k' (0 e o do caso base): cada uma cobre a de dentro,
+        /// como cada chamada espera a que ela fez.
+        constexpr float kOnda = 80.0f;
+        constexpr float kPorRetorno = 45.0f;
+        float Onda(int k);
     }
 }

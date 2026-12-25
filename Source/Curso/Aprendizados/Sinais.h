@@ -58,7 +58,7 @@ namespace Aprendizados::Sinais {
         float x0 = 0.0f, y0 = 0.0f, x1 = 0.0f, y1 = 0.0f;
     };
     /// A forma da classe em tracos: a seta (tiro), os riscos que passam rente dos dois lados (raspao), o escudo
-    /// (defesa), os dois aneis (campo) e a estrela (Ponto Extra). As mesmas do simbolo da carta
+    /// (defesa), os dois aneis (campo), a estrela (Ponto Extra) e o visor (Foco). As mesmas do simbolo da carta
     /// (SimboloDaClasse).
     const std::vector<Risco>& Forma(Tipo tipo);
 

@@ -28,17 +28,29 @@ void ProjectileManager::Update(float deltaTime)
         proj->Update(deltaTime);
     }
     mFreado = std::exchange(mFreio, 1.0f);
+    mAreasFreadas = std::exchange(mAreas, {});
     for (const auto& proj : mBossProjectiles)
     {
         const Vector2 antes = proj->GetPosition();
         proj->Update(deltaTime);
-        if (mFreado < 1.0f && proj->Posto().empty() && !proj->Cenario())
+        const float freado = FreadoEm(antes);
+        if (freado < 1.0f && proj->Posto().empty() && !proj->Cenario())
         {
-            proj->SetPosition(antes + (proj->GetPosition() - antes) * mFreado);
+            proj->SetPosition(antes + (proj->GetPosition() - antes) * freado);
         }
     }
     // 2.
     CleanupProjectiles();
+}
+
+float ProjectileManager::FreadoEm(const Vector2 onde) const
+{
+    float freado = mFreado;
+    for (const AreaLenta& a : mAreasFreadas)
+    {
+        if (a.fator < freado && (onde - a.centro).LengthSq() <= a.raio * a.raio) freado = a.fator;
+    }
+    return freado;
 }
 
 void ProjectileManager::AddPlayerProjectile(std::unique_ptr<PlayerProjectile> projectile)

@@ -46,7 +46,7 @@ namespace Aprendizados {
                 }
             }
             q.rotulos.push_back({Css::Regra(media), x, kY - 0.13f});
-            q.pontos.push_back({Marca::Aluno, x, kY});
+            Focar(q, x, kY, media == Css::Media::Foco);
             return q;
         }
 
@@ -203,6 +203,36 @@ namespace Aprendizados {
                     NoCampo(q, Marca::TiroDoProfessor, 0.14f + 0.12f * static_cast<float>(k), 0.18f + 0.22f * (t - kMuda));
                 }
             }
+            return q;
+        }
+
+        Quadro PreviaDoPolling(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.74f;
+            constexpr float kBate[2] = {0.7f, 2.3f};
+            constexpr float kPergunta = 0.45f;
+            constexpr float kAbre = 0.22f;
+            constexpr float kDesce = 0.16f;
+            constexpr float kRaio = kPorPixel * Polling::kAlcance;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Os tiros descem em volta do aluno; a onda de cada pergunta apaga os que ja chegaram perto.
+            constexpr float kTiros[][2] = {{0.44f, 0.54f}, {0.57f, 0.60f}, {0.61f, 0.50f}, {0.40f, 0.32f}, {0.53f, 0.36f},
+                                           {0.60f, 0.26f}, {0.20f, 0.46f}, {0.82f, 0.40f}};
+            for (const auto& [x, y0] : kTiros) {
+                bool apagado = false;
+                for (const float bate : kBate) {
+                    const float dy = (y0 + kDesce * bate - kY) / kAspecto;
+                    apagado = apagado || (t >= bate + 0.5f * kAbre && std::hypot(x - kX, dy) <= kRaio);
+                }
+                if (!apagado) NoCampo(q, Marca::TiroDoProfessor, x, y0 + kDesce * t);
+            }
+            for (const float bate : kBate) {
+                if (t >= bate - kPergunta && t < bate) q.rotulos.push_back({"GET /", kX, kY - 0.13f});
+                if (t >= bate && t < bate + 0.6f) q.rotulos.push_back({Polling::Resposta(1), kX, kY - 0.13f});
+                if (t >= bate && t < bate + 2.0f * kAbre) Onda(q, kX, kY, kRaio * Fase(t, bate, bate + kAbre), Marca::Efeito);
+            }
+            Focar(q, kX, kY, t >= 0.2f && t < 3.0f);
             return q;
         }
     }

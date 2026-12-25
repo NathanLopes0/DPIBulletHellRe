@@ -117,4 +117,17 @@ namespace Aprendizados {
     std::vector<std::size_t> Mochila::Encher(const Vector2 aluno, const std::vector<Vector2>& tiros, const int cabem) {
         return Alvos::OsMaisPerto(aluno, tiros, std::numeric_limits<float>::infinity(), cabem);
     }
+
+    BuscaBinaria::Trecho BuscaBinaria::Busca::Passo(const float x, const float esquerda, const float direita) {
+        if (mPassos <= 0 || mPassos >= kPassos || !mTrecho.Tem(x)) {
+            mTrecho = {esquerda, direita};
+            mPassos = 0;
+        }
+        ++mPassos;
+        const float meio = mTrecho.Meio();
+        Trecho fora = mTrecho;
+        (x < meio ? fora.lo : fora.hi) = meio;
+        (x < meio ? mTrecho.hi : mTrecho.lo) = meio;
+        return fora;
+    }
 }

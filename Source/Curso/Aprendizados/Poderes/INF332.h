@@ -1,6 +1,6 @@
 //
 // As regras puras dos poderes da INF 332: a divisao e conquista, o algoritmo guloso, o fecho
-// convexo, as n-rainhas, a particao e o problema da mochila. O lado SDL de cada um esta em
+// convexo, as n-rainhas, a particao, o problema da mochila e a busca binaria. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF332.cpp.
 //
 
@@ -96,5 +96,35 @@ namespace Aprendizados {
         /// Os que entram, pelos indices em 'tiros': os que mais valem para quem esta em 'aluno' - os mais
         /// perto -, do mais perto ao mais longe, ate encher: cabem 'cabem'.
         std::vector<std::size_t> Encher(Vector2 aluno, const std::vector<Vector2>& tiros, int cabem = kCabem);
+    }
+
+    // ---- A busca binaria (INF 332): o professor procura o aluno, e descarta metade do campo por vez ----
+    namespace BuscaBinaria {
+        /// Um passo a cada kPasso s com o foco segurado: a metade do trecho em que o aluno nao esta e
+        /// descartada, com os tiros dela. Depois de kPassos, ou se o aluno saiu do trecho, a busca recomeca do
+        /// campo inteiro.
+        constexpr float kPasso = 3.0f;
+        constexpr int kPassos = 4;
+        /// O pedaco do campo, de parede a parede, que a busca ainda olha (px).
+        struct Trecho {
+            float lo = 0.0f;
+            float hi = 0.0f;
+            [[nodiscard]] float Meio() const { return (lo + hi) / 2.0f; }
+            [[nodiscard]] bool Tem(float x) const { return x >= lo && x <= hi; }
+        };
+        class Busca {
+        public:
+            /// Um passo, com o aluno em 'x' e o campo de 'esquerda' a 'direita'. Devolve a metade descartada.
+            Trecho Passo(float x, float esquerda, float direita);
+            /// O trecho que sobrou, e quantos passos ja foram dados nele; nenhum antes do primeiro.
+            [[nodiscard]] const Trecho& Resta() const { return mTrecho; }
+            [[nodiscard]] int Passos() const { return mPassos; }
+            /// Do campo inteiro, no proximo passo.
+            void Recomecar() { mPassos = 0; }
+
+        private:
+            Trecho mTrecho;
+            int mPassos = 0;
+        };
     }
 }

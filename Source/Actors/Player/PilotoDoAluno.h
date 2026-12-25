@@ -20,6 +20,10 @@ public:
     /// Extra e uma classe de aprendizados e a medida precisa dele: nas batalhas de sempre, nenhum piloto o gasta.
     [[nodiscard]] bool GastaOPontoExtra(Player& aluno) const;
 
+    /// Se o piloto segura o Botao 4 agora (Simulacao::SegurarOFoco). So no Modo Semestre, e so com algum
+    /// aprendizado da classe Foco: sem um, segurar so o deixaria mais devagar.
+    [[nodiscard]] bool SeguraOFoco(Player& aluno) const;
+
 private:
     /// O piloto que desvia (Simulacao::Desviar): os tiros do chefe que machucam, vistos daqui.
     bool Desviar(Player& aluno, RigidBodyComponent& corpo, bool& andando, float alvoX, float alvoY);

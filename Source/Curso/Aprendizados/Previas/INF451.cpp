@@ -239,5 +239,37 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, kX, kY});
             return q;
         }
+
+        Quadro PreviaDoSleep(const float t) {
+            Quadro q;
+            constexpr float kY = 0.80f;
+            constexpr float kDorme = 0.24f;
+            constexpr float kAcorda = 1.5f;
+            constexpr float kPara = 2.6f;
+            constexpr float kCorre = 0.52f;
+            constexpr float kBarra = 0.1f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const auto lugar = [](const float quando) { return kDorme + kCorre * Fase(quando, kAcorda, kPara); };
+            const float x = lugar(t);
+            // Dormindo, os segundos se guardam na barra embaixo do aluno; acordado, ele os gasta correndo.
+            const float guardado = t < kAcorda ? t / kAcorda : 1.0f - Fase(t, kAcorda, kPara);
+            Tracar(q, Marca::Apagado, x - 0.5f * kBarra, kY + 0.12f, x + 0.5f * kBarra, kY + 0.12f);
+            if (guardado > 0.0f) Tracar(q, Marca::Efeito, x - 0.5f * kBarra, kY + 0.11f, x + (guardado - 0.5f) * kBarra, kY + 0.11f);
+            if (t < kAcorda) {
+                q.rotulos.push_back({"zzz", x + 0.09f, kY - 0.1f - 0.03f * std::fmod(t, 0.75f)});
+            } else {
+                for (int k = 1; k <= 2 && t < kPara; ++k) q.pontos.push_back({Marca::Apagado, lugar(t - 0.09f * static_cast<float>(k)), kY});
+                // Em dobro, enquanto dura.
+                for (int n = 0; n < 8; ++n) {
+                    const float sai = kAcorda + 0.14f * static_cast<float>(n);
+                    const float y = kY - 0.1f - 0.75f * (t - sai);
+                    if (t < sai || sai >= kPara || y < 0.18f) continue;
+                    for (const float dx : {-0.02f, 0.02f}) NoCampo(q, Marca::Duvida, lugar(sai) + dx, y);
+                }
+                if (t < kAcorda + 0.7f) q.rotulos.push_back({"wake()", x, kY - 0.15f});
+            }
+            Focar(q, x, kY, t < kAcorda);
+            return q;
+        }
     }
 }

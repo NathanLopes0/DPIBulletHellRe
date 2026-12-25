@@ -1,6 +1,6 @@
 //
 // As regras puras dos poderes da INF 451 (o Goulart): o swap, o chmod 777, o snapshot, o kill -9, o Round
-// Robin e o overcommit. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
+// Robin, o overcommit e o sleep(). O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
 // carta em Previas/INF451.cpp.
 //
 
@@ -103,5 +103,30 @@ namespace Aprendizados {
         /// E, quando a memoria falta, o OOM killer: cada gasto mata ate tantos tiros, os mais perto do aluno
         /// (Mochila::Encher).
         constexpr int kMata = 16;
+    }
+
+    // ---- O sleep() (INF 451): o processo dorme no foco, e acorda descansado ----
+    namespace Sleep {
+        /// Com o foco segurado, o aluno dorme: cada segundo fica guardado, ate kMaximo. Ao soltar, ele acorda, e
+        /// por esse mesmo tempo corre kCorre vezes mais rapido e atira em dobro.
+        constexpr float kMaximo = 3.0f;
+        constexpr float kCorre = 1.6f;
+        /// Menos que isto (s) foi so um toque no botao: ele nem chegou a dormir.
+        constexpr float kMinimo = 0.25f;
+        /// As conexoes podem guardar mais que o foco: ate tanto (s).
+        constexpr float kTeto = 5.0f;
+        class Sono {
+        public:
+            /// Mais 'dt' s com o foco segurado.
+            void Dormir(float dt);
+            /// Mais 'segundos' de uma conexao.
+            void Somar(float segundos);
+            /// Acordou: por quantos segundos ele corre; zero se foi so um toque.
+            float Acordar();
+            [[nodiscard]] float Guardados() const { return mGuardados; }
+
+        private:
+            float mGuardados = 0.0f;
+        };
     }
 }

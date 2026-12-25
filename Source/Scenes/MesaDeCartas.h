@@ -203,6 +203,8 @@ private:
     /// fecha fazem, para o aluno saber antes de confirmar.
     /// Como a tela chama o Botao 2 deste aluno (Painel::NoTexto): recusa a carta, e gasta o Ponto Extra na prova.
     [[nodiscard]] std::string BotaoDois() const;
+    /// O mesmo, do Botao 4: o foco.
+    [[nodiscard]] std::string BotaoDoFoco() const;
     [[nodiscard]] std::string ExplicacaoDaCarta(const CartaNaTela& carta) const;
 
     Scene& mCena;

@@ -20,6 +20,7 @@ class Player;
 namespace PoderesDoAluno {
     class Campo;
     class FaixaDoRaspao;
+    class VisorDoFoco;
     class Poder;
     class SinaisEmCampo;
 }
@@ -103,4 +104,6 @@ private:
     std::unique_ptr<PoderesDoAluno::SinaisEmCampo> mSinais;
     /// A faixa do raspao em volta do aluno; so com algum poder de raspao no caderno.
     std::unique_ptr<PoderesDoAluno::FaixaDoRaspao> mFaixa;
+    /// O visor em volta de quem segura o foco; nulo sem nenhum poder da classe Foco.
+    std::unique_ptr<PoderesDoAluno::VisorDoFoco> mVisor;
 };

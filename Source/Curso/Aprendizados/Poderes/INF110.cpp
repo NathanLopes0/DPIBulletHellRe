@@ -94,4 +94,15 @@ namespace Aprendizados {
     }
 
     int Acumulador::AMais(const int n) { return std::clamp(kPasso * n, 0, kTeto); }
+
+    Vector2 While::Lugar(const int k, const int n, const float t) {
+        // A primeira sai de cima do aluno, e o laco roda no sentido do relogio.
+        const float a = Math::TwoPi * (t / kVolta + static_cast<float>(k) / static_cast<float>(std::max(1, n))) - Math::Pi / 2.0f;
+        return Vector2(kRaio * std::cos(a), kRaio * std::sin(a));
+    }
+
+    bool While::Encosta(const Vector2 duvida, const Vector2 tiro, const float raio) {
+        const float perto = kRaioDaDuvida + std::max(0.0f, raio);
+        return (tiro - duvida).LengthSq() <= perto * perto;
+    }
 }

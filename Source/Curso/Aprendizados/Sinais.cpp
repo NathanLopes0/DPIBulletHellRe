@@ -82,6 +82,16 @@ namespace {
                 Ligar(forma, pontas, true);
                 break;
             }
+            case Aprendizados::Tipo::Foco:
+                // O visor de quem foca: os quatro cantos do quadro, e a mira no meio.
+                for (const float x : {-1.0f, 1.0f}) {
+                    for (const float y : {-1.0f, 1.0f}) {
+                        Ligar(forma, {{0.7f * x, 0.3f * y}, {0.7f * x, 0.7f * y}, {0.3f * x, 0.7f * y}}, false);
+                    }
+                }
+                Ligar(forma, {{-0.16f, 0.0f}, {0.16f, 0.0f}}, false);
+                Ligar(forma, {{0.0f, -0.16f}, {0.0f, 0.16f}}, false);
+                break;
         }
         return forma;
     }
@@ -145,11 +155,13 @@ namespace Aprendizados::Sinais {
         static const std::vector<Risco> kDefesa = Montar(Tipo::Defesa);
         static const std::vector<Risco> kCampo = Montar(Tipo::Campo);
         static const std::vector<Risco> kPontoExtra = Montar(Tipo::PontoExtra);
+        static const std::vector<Risco> kFoco = Montar(Tipo::Foco);
         switch (tipo) {
             case Tipo::Tiro:       return kTiro;
             case Tipo::Raspao:     return kRaspao;
             case Tipo::Defesa:     return kDefesa;
             case Tipo::PontoExtra: return kPontoExtra;
+            case Tipo::Foco:       return kFoco;
             case Tipo::Campo:      break;
         }
         return kCampo;

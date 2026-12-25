@@ -116,4 +116,10 @@ namespace Aprendizados {
         while (casas < estrelas && casas < kMaximo) casas *= 2;
         return std::min(casas, kMaximo);
     }
+
+    // ---- A recursao ----
+
+    float Recursao::Onda(const int k) {
+        return kOnda + kPorRetorno * static_cast<float>(std::clamp(k, 0, kMaximo - 1));
+    }
 }

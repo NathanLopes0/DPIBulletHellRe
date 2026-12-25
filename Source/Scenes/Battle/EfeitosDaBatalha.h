@@ -6,7 +6,10 @@
 
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <vector>
+
+#include <SDL_pixels.h>
 
 #include "../../Interface/Hud.h"
 #include "../../Motor/Math.h"
@@ -27,8 +30,9 @@ public:
     /// mesmo tempo, as mais velhas saem.
     void Faiscar(const Vector2& onde, Hud::Faisca tipo, int quem = -1);
 
-    /// A onda do Ponto Extra abre de 'centro' (PontoExtra::RaioDaOnda), ate 'alcance' px dele.
-    void SoltarOnda(const Vector2& centro, float alcance = PontoExtra::kTelaToda);
+    /// A onda do Ponto Extra abre de 'centro' (PontoExtra::RaioDaOnda), ate 'alcance' px dele. Com 'cor', ela
+    /// nao e a dele: sai nessa cor, e os tiros que apaga nao viram moeda.
+    void SoltarOnda(const Vector2& centro, float alcance = PontoExtra::kTelaToda, std::optional<SDL_Color> cor = std::nullopt);
 
     /// Anda as ondas; cada projetil do chefe que uma alcanca se dissolve, faisca e vira moeda.
     void AvancarOndas(float deltaTime, const std::vector<std::unique_ptr<BossProjectile>>& projeteis);
@@ -50,6 +54,7 @@ private:
     struct Onda {
         Vector2 centro;
         float alcance = PontoExtra::kTelaToda;
+        std::optional<SDL_Color> cor;
         float t = 0.0f;
     };
     struct Moeda {

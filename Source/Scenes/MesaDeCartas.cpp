@@ -26,6 +26,7 @@
 #include "../Curso/Aprendizados/Combos.h"
 #include "../Curso/Aprendizados/Conexoes.h"
 #include "../Curso/Aprendizados/Estrelas.h"
+#include "../Curso/Aprendizados/Foco.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Entrada/Painel.h"
 #include "../Interface/Hud.h"
@@ -318,9 +319,12 @@ void MesaDeCartas::CriarCarta(const std::size_t indice) {
         Etiqueta(indice, "+ COMBO: " + Aprendizados::Da(*combo).nome, topo + Vector2(0.0f, kComboEm), kLarguraDoCombo,
                  kDourado);
     }
-    // E a primeira da classe Ponto Extra, que ela o libera: nunca fecha a classe junto.
+    // E a primeira da classe Ponto Extra, ou da classe Foco, que ela o libera: nunca fecha a classe junto.
     if (caderno && Aprendizados::Estrelas::Libera(*caderno, carta.id)) {
         Etiqueta(indice, "LIBERA O PONTO EXTRA", topo + Vector2(0.0f, kComboEm), kLarguraDoCombo, cor);
+    }
+    if (caderno && Aprendizados::Foco::Libera(*caderno, carta.id)) {
+        Etiqueta(indice, "LIBERA O MODO FOCO", topo + Vector2(0.0f, kComboEm), kLarguraDoCombo, cor);
     }
 
     TextoDaCarta(indice, d.nome, topo + Vector2(0.0f, kNomeEm), 28, largura, Color::White);
@@ -446,20 +450,27 @@ std::string MesaDeCartas::BotaoDois() const {
     return Painel::NoTexto(mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um, Painel::Botao::Dois, mGame->JeitoDoRodape());
 }
 
+std::string MesaDeCartas::BotaoDoFoco() const {
+    if (mGame->JeitoDoRodape() == Painel::Jeito::SoOPainel) return "Botão 4";
+    return Painel::NomeDaTeclaDoFoco(mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um);
+}
+
 std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     const Aprendizados::Caderno* caderno = Caderno();
     if (!caderno) return "";
     const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Fecha(*caderno, carta.id);
     const std::optional<Aprendizados::Id> combo = Aprendizados::Combos::Fecha(*caderno, carta.id);
     const bool libera = Aprendizados::Estrelas::Libera(*caderno, carta.id);
+    const bool liberaOFoco = Aprendizados::Foco::Libera(*caderno, carta.id);
     if (!carta.comOParceiro.empty()) {
         const std::vector<Aprendizados::Conexao>& comOParceiro = carta.comOParceiro;
-        if (conexoes.empty() && !combo && !libera) return QuadroDoSemestre::ComOParceiro(carta.id, comOParceiro, Parceiro());
+        if (conexoes.empty() && !combo && !libera && !liberaOFoco) return QuadroDoSemestre::ComOParceiro(carta.id, comOParceiro, Parceiro());
         // Junto com outra coisa, so os nomes: as frases nao cabem.
         std::string linha = "Conecta com " + QuadroDoSemestre::NomeDoAluno(Parceiro()) + ": " + QuadroDoSemestre::Nomes(comOParceiro) + ".";
         if (!conexoes.empty()) linha += (conexoes.size() == 1 ? " Ativa a conexão " : " Ativa as conexões ") + QuadroDoSemestre::Nomes(conexoes) + ".";
         if (combo) linha += " Fecha o combo " + Aprendizados::Da(*combo).nome + ".";
         if (libera) linha += " Libera o Ponto Extra: acerte o professor para ganhar estrelas, e gaste no " + BotaoDois() + ".";
+        if (liberaOFoco) linha += " Libera o Modo Foco: segure " + BotaoDoFoco() + " na prova.";
         return linha;
     }
     if (!conexoes.empty() && combo) {
@@ -475,6 +486,9 @@ std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
     if (libera) {
         return std::string("LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no ") + BotaoDois() + "." +
                (mLugar.metade ? " Gastar também protege a outra pessoa." : "");
+    }
+    if (liberaOFoco) {
+        return "LIBERA O MODO FOCO: segure " + BotaoDoFoco() + " na prova para andar devagar, ver onde pode ser acertado e usar este poder.";
     }
     return "";
 }
@@ -501,6 +515,7 @@ void MesaDeCartas::Aprender() {
     const std::vector<Aprendizados::Conexao> comOParceiro = ComOParceiro(carta.id);
     const bool conectou = !conexoes.empty() || !comOParceiro.empty();
     const bool libera = caderno && Aprendizados::Estrelas::Libera(*caderno, carta.id);
+    const bool liberaOFoco = caderno && Aprendizados::Foco::Libera(*caderno, carta.id);
     mGame->AprenderNoSemestre(carta.id, mQuem);
     if (auto* audio = mGame->GetAudio()) {
         audio->PlaySound("powerup.wav", false);
@@ -511,7 +526,7 @@ void MesaDeCartas::Aprender() {
     // As outras se desfazem (AnimarCarta); a escolhida ganha o carimbo, no meio do campo dela.
     mGrande = combo.has_value() || conectou;
     if (caderno) carta.classe->SetText(Aprendizados::Combos::Etiqueta(*caderno, Aprendizados::Da(carta.id).tipo));
-    carta.carimbo->SetText(conectou ? "CONEXÃO!" : combo ? "COMBO!" : libera ? "PONTO EXTRA!" : "APRENDIDO!");
+    carta.carimbo->SetText(conectou ? "CONEXÃO!" : combo ? "COMBO!" : libera ? "PONTO EXTRA!" : liberaOFoco ? "MODO FOCO!" : "APRENDIDO!");
     carta.carimbo->SetIsVisible(true);
     carta.fita->SetIsVisible(true);
     std::string feito = "Você aprendeu " + Aprendizados::Da(carta.id).nome;
@@ -523,6 +538,7 @@ void MesaDeCartas::Aprender() {
         feito += " e conectou com " + QuadroDoSemestre::NomeDoAluno(Parceiro()) + ": " + QuadroDoSemestre::Nomes(comOParceiro);
     }
     if (libera) feito += " e liberou o Ponto Extra: " + BotaoDois();
+    if (liberaOFoco) feito += " e liberou o Modo Foco: segure " + BotaoDoFoco();
     mEstado->SetText(feito + ".");
     mEstado->SetColor(ParaVector3(kDourado));
 }
@@ -683,8 +699,8 @@ void MesaDeCartas::AtualizarEstado() {
         mEstado->SetColor(ParaVector3(kDourado));
         return;
     }
-    // A carta no cursor que fecha conexao ou combo, ou libera o Ponto Extra, explica o que vem, antes da
-    // confirmacao.
+    // A carta no cursor que fecha conexao ou combo, ou libera o Ponto Extra ou o Modo Foco, explica o que vem,
+    // antes da confirmacao.
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
     const std::string explicacao = ExplicacaoDaCarta(carta);
     const Aprendizados::Caderno* caderno = Caderno();
@@ -695,8 +711,9 @@ void MesaDeCartas::AtualizarEstado() {
         ? QuadroDoSemestre::Plano(*a, mQuem, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas())
         : std::string();
     mEstado->SetText(!explicacao.empty() ? explicacao : !plano.empty() ? plano
-                     : "Os poderes agem sozinhos na prova. Só o Ponto Extra se aperta: " + BotaoDois() + ".");
-    // Na cor da etiqueta: ciano a conexao, dourado o combo e o Ponto Extra.
+                     : "Os poderes agem sozinhos na prova. Só se aperta o Ponto Extra (" + BotaoDois() + "), e se segura o foco (" +
+                           BotaoDoFoco() + ").");
+    // Na cor da etiqueta: ciano a conexao, dourado o combo e o que a carta libera.
     const bool conexao = caderno && (!Aprendizados::Conexoes::Fecha(*caderno, carta.id).empty() || !ComOParceiro(carta.id).empty());
     mEstado->SetColor(!explicacao.empty() ? ParaVector3(conexao ? kCiano : kDourado) : plano.empty() ? kCinza : Color::LightBlue);
 }

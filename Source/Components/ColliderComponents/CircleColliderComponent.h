@@ -15,6 +15,8 @@ public:
     CircleColliderComponent(Actor* owner, float radius, int updateOrder = 10);
 
     [[nodiscard]] float GetRadius() const;
+    /// Outro raio, na escala 1: a hitbox que encolhe no foco (a palavra vazia, do semestre).
+    void DefinirRaio(const float raio) { mRadius = raio; }
 
     [[nodiscard]] const Vector2& GetCenter() const;
     [[nodiscard]] bool Intersect(const CircleColliderComponent& b) const;

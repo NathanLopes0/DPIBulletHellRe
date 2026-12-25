@@ -274,5 +274,42 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, kX, kY});
             return q;
         }
+
+        Quadro PreviaDoJoin(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.80f;
+            constexpr float kProfY = 0.12f;
+            constexpr float kCai = 0.06f;
+            constexpr float kLiga = 0.3f;
+            constexpr float kJunta = 0.35f;
+            q.pontos.push_back({Marca::Professor, kX, kProfY});
+            // Dois pares, um de cada vez: os dois tiros se juntam no meio do caminho entre eles, e o que sai dali e
+            // uma Duvida.
+            struct Par {
+                float quando, ax, ay, bx, by;
+            };
+            constexpr Par kPares[] = {{0.8f, 0.34f, 0.52f, 0.68f, 0.46f}, {2.0f, 0.22f, 0.36f, 0.56f, 0.28f}};
+            for (const Par& p : kPares) {
+                const float desce = kCai * std::min(t, p.quando);
+                const float mx = 0.5f * (p.ax + p.bx);
+                const float my = 0.5f * (p.ay + p.by) + desce;
+                const float u = Fase(t, p.quando, p.quando + kJunta);
+                if (u < 1.0f) {
+                    const float x0 = p.ax + (mx - p.ax) * u * u, y0 = p.ay + desce + (my - p.ay - desce) * u * u;
+                    const float x1 = p.bx + (mx - p.bx) * u * u, y1 = p.by + desce + (my - p.by - desce) * u * u;
+                    q.pontos.push_back({Marca::TiroDoProfessor, x0, y0});
+                    q.pontos.push_back({Marca::TiroDoProfessor, x1, y1});
+                    if (t < p.quando - kLiga) continue;
+                    Tracar(q, Marca::Efeito, x0, y0, x1, y1);
+                    q.rotulos.push_back({"JOIN", mx, my - 0.08f});
+                    continue;
+                }
+                const float v = Fase(t, p.quando + kJunta, p.quando + kJunta + 0.6f);
+                if (v < 1.0f) q.pontos.push_back({Marca::Duvida, mx + (kX - mx) * v, my + (kProfY + 0.05f - my) * v});
+            }
+            Focar(q, kX, kY, t >= 0.2f && t < 3.0f);
+            return q;
+        }
     }
 }

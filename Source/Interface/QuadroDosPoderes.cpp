@@ -17,8 +17,6 @@ namespace Combos = Aprendizados::Combos;
 namespace Conexoes = Aprendizados::Conexoes;
 
 namespace {
-    constexpr Tipo kClasses[] = {Tipo::Tiro, Tipo::Raspao, Tipo::Defesa, Tipo::Campo, Tipo::PontoExtra};
-
     /// "tiro": a classe no meio de uma frase.
     std::string NaFrase(const Tipo tipo) {
         switch (tipo) {
@@ -27,6 +25,7 @@ namespace {
             case Tipo::Defesa:     return "defesa";
             case Tipo::Campo:      return "campo";
             case Tipo::PontoExtra: return "Ponto Extra";
+            case Tipo::Foco:       return "foco";
         }
         return "";
     }
@@ -91,7 +90,7 @@ std::vector<Item> Itens(const Semestre::Andamento& a, const std::size_t quem) {
         item.pecas = {id};
         itens.push_back(std::move(item));
     }
-    for (const Tipo tipo : kClasses) {
+    for (const Tipo tipo : Aprendizados::kTipos) {
         const int tem = std::min(Combos::DaClasse(meu, tipo), Combos::kParaCombo);
         const Aprendizados::Descricao& d = Aprendizados::Da(Combos::Do(tipo));
         const bool fechado = meu.Tem(d.id);

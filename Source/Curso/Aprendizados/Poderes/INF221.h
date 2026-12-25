@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 221 (a Maria Lucia): o observer, a bala de prata, o caso de borda, os
-// testes, o Kanban e a entrega continua. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
-// previa da carta em Previas/INF221.cpp.
+// testes, o Kanban, a entrega continua e o code freeze. O lado SDL de cada um esta em
+// Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF221.cpp.
 //
 
 #pragma once
@@ -123,5 +123,16 @@ namespace Aprendizados {
         constexpr float kAoLado = 90.0f;
         constexpr float kAcima = 60.0f;
         Vector2 Lugar(Vector2 aluno, float esquerda, float direita);
+    }
+
+    // ---- O code freeze (INF 221): na vespera do prazo, nada mais muda ----
+    namespace CodeFreeze {
+        /// Com o foco segurado, os tiros que estao a ate kRaio (px) do aluno param, e os que entram tambem, por
+        /// kDura (s). Acabado o tempo, ou solto o foco, todos quebram. A area abre em kAbre (s).
+        constexpr float kRaio = 170.0f;
+        constexpr float kDura = 1.5f;
+        constexpr float kAbre = 0.25f;
+        /// Depois de quebrar, quanto ate poder congelar de novo (s).
+        constexpr float kRecarga = 6.0f;
     }
 }
