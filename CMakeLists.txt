@@ -859,6 +859,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/ProgressBarComponent.h
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.cpp
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.h
+        Source/Components/DrawComponents/DrawCemPerdidoComponent.cpp
+        Source/Components/DrawComponents/DrawCemPerdidoComponent.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.h

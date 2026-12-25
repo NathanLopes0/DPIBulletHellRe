@@ -14,9 +14,9 @@ class Actor;
 class Font;
 class Scene;
 
-/// A barra da nota (DrawBarraDaNotaComponent), o numero no meio dela, o "TESTE FINAL" (acende na
-/// nota cheia e nao apaga mais), o "FASE LIMPA" (acende e apaga) e o selo do Dificil. So mostra:
-/// quem conta a nota e Nota::Conta.
+/// A barra da nota (DrawBarraDaNotaComponent; dourada e com raios na nota cheia), o numero no meio
+/// dela, o "100" que se quebra quando a nota cheia sai do alcance, o "FASE LIMPA" (acende e apaga) e
+/// o selo do Dificil. So mostra: quem conta a nota e Nota::Conta.
 class FaixaDaNota {
 public:
     /// Do fundo da tela ate o topo da barra. O campo acaba onde a faixa comeca
@@ -26,8 +26,9 @@ public:
     FaixaDaNota(Scene& cena, Font* fonte, int larguraDaTela, int alturaDaTela, float nota,
                 Dificuldade::Nivel nivel);
 
-    /// Um quadro com a nota em 'nota'. 'faseLimpa': o aviso de fase limpa esta aceso.
-    void Atualizar(float nota, bool faseLimpa);
+    /// Um quadro com a nota em 'nota'. 'faseLimpa': o aviso de fase limpa esta aceso. 'perdeuACheia': o
+    /// 100 nao e mais possivel (Nota::PerdeuACheia); no quadro em que passa a ser assim, o "100" se quebra.
+    void Atualizar(float nota, bool faseLimpa, bool perdeuACheia);
 
     /// Onde a barra acaba com a nota em 'nota': para onde voam as moedas do Ponto Extra (solta, a
     /// barra leva a ponta junto).
@@ -54,7 +55,7 @@ public:
     void EsconderNumero(bool esconder);
     /// A faixa mostra 'nota' no lugar da de verdade, enquanto houver: o 100 que o Lucas Ferreira
     /// escreve na abertura, e que o golpe dele derruba antes de a conta o ter. Com 100 a placa fica
-    /// dourada e o teste final acende, como com a nota cheia de verdade.
+    /// e a barra ficam douradas, como com a nota cheia de verdade.
     void MostrarNoLugar(std::optional<float> nota) { mNoLugar = nota; }
     /// A barra se quebrou (o Ponto Extra do aluno no golpe do Lucas Ferreira): ela some, e o rodape
     /// fica so com o lugar vazio dela e o numero.
@@ -74,8 +75,9 @@ private:
     std::optional<float> mNoLugar;
     Actor* mBarra = nullptr;
     Actor* mTexto = nullptr;
-    /// O "TESTE FINAL": escondido ate a nota chegar a 100, e dali em diante fica.
-    Actor* mTesteFinal = nullptr;
+    /// O "100" que se quebra, em cima da ponta da barra.
+    Actor* mCemPerdido = nullptr;
+    bool mPerdeuACheia = false;
     Actor* mFaseLimpa = nullptr;
     /// O contorno do lugar vazio, aceso enquanto a barra esta solta.
     Actor* mEncaixe = nullptr;
@@ -92,7 +94,7 @@ private:
     static constexpr int kMargemLateral = 40;
 
     static constexpr int kPlacaLargura = 112;
-    /// A dos avisos e mais larga: "TESTE FINAL" tem onze letras contra as seis de "100.00".
+    /// A do aviso e mais larga: "FASE LIMPA" tem dez letras contra as seis de "100.00".
     static constexpr int kPlacaDoAvisoLargura = 196;
     /// A mesma altura da barra, e nao um numero proprio: dois pixels de diferenca ja faziam a placa
     /// aparecer por cima da moldura.
