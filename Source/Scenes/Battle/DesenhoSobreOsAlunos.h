@@ -10,6 +10,7 @@
 
 #include <SDL_pixels.h>
 
+#include "../../Entrada/Painel.h"
 #include "../../Motor/Math.h"
 
 class DrawLinhasComponent;
@@ -30,9 +31,9 @@ public:
     void Valeu(const Player* coberto, std::size_t cor);
     /// O convite da sincronia (requisitos-coop-2.md, D17), so neste quadro: um anel dourado - a cor
     /// do Ponto Extra e da onda, e nao a do aluno, que se confundiria com o azul do escudo - em volta
-    /// de 'quem', com 'resto' (de 1 a 0) ainda por fechar, e o Botao 2 piscando em cima dele. Quem
+    /// de 'quem', da posicao 'posicao', com 'resto' (de 1 a 0) ainda por fechar, e o Botao 2 piscando em cima dele. Quem
     /// chama, chama a cada quadro em que o convite vale.
-    void Convite(const Player* quem, float resto);
+    void Convite(const Player* quem, std::size_t posicao, float resto);
     /// O branco (requisitos-coop-2.md, D19), so neste quadro. Em 'quem', da posicao 'cor': a nuvem com
     /// o "?", o Botao 1 riscado e o anel que se esvazia com 'resto' (o que falta para passar sozinho).
     /// Se 'parceiro' pode explicar, a linha tracejada dele ate 'quem' e o circulo do alcance, na cor de
@@ -72,6 +73,7 @@ private:
     };
     struct ConviteNoQuadro {
         const Player* quem = nullptr;
+        std::size_t posicao = 0;         ///< a dele: de quem e o Botao 2
         float resto = 0.0f;
     };
     struct BrancoNoQuadro {
@@ -92,8 +94,8 @@ private:
     /// espessura em volta de 'raio'.
     void Arco(Vector2 centro, float raio, float fracao, SDL_Color cor);
     void DesenharConvites();
-    /// Um botao do painel, pequeno, com o numero dele: aceso quando 'apertado' (Botoes.h).
-    void BotaoPequeno(Vector2 centro, char numero, bool apertado);
+    /// O botao do aluno 'quem', pequeno: aceso quando 'apertado' (BotaoEmLinhas.h).
+    void BotaoPequeno(Vector2 centro, std::size_t quem, Painel::Botao botao, bool apertado);
 
     Scene& mCena;
     DrawLinhasComponent* mLinhas = nullptr;

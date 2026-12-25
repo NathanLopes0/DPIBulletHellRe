@@ -207,6 +207,9 @@ TEST_CASE("Dados: Assets/como-jogar.json nao tem problema nenhum") {
             CAPTURE(linha);
             CHECK(linha.find_first_of("#$%&*+/;=@[\\]^_`{}~") == std::string::npos);
         }
+        // No computador nenhum botao e chamado pelo numero, e no gabinete nenhuma marca sobra.
+        for (const auto& linha : Manual::Linhas(p, false)) CHECK(linha.find("Botão ") == std::string::npos);
+        for (const auto& linha : Manual::Linhas(p, true)) CHECK(linha.find('{') == std::string::npos);
     }
 }
 

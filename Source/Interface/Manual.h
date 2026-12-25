@@ -34,7 +34,9 @@ namespace Manual {
     Lido LerManual(const std::string& textoJson);
 
     /// As linhas da pagina nesta maquina. No gabinete, so as de sempre: o painel nao tem teclado, e
-    /// nenhum texto anuncia tecla que ele nao tem.
+    /// nenhum texto anuncia tecla que ele nao tem. O botao escrito entre chaves ("{botao 2}", "{manche}",
+    /// "{start}") sai com o nome dele nesta maquina: "Botão 2" no gabinete, "B" no computador (as do
+    /// jogador 1).
     std::vector<std::string> Linhas(const Pagina& p, bool arcade);
 
     /// Quantas linhas uma pagina mostra no maximo: e quantas a tela reserva.

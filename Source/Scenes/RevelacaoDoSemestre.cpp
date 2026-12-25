@@ -22,6 +22,7 @@
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawTrilhaDoSemestreComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Entrada/Painel.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/SemestreAparece.h"
@@ -113,8 +114,9 @@ RevelacaoDoSemestre::RevelacaoDoSemestre(Scene& cena, Font* fonte, DrawCaixaComp
     mLugarDoTitulo = mTitulo->GetOwner()->GetPosition();
     mFrase = texto("Achou que o TCC era o fim? Falta um semestre inteiro, uma prova atrás da outra.",
                    altura * 0.665f, 24, Color::White);
-    mAviso = texto(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "continuar"}}, jogo->JeitoDoRodape()),
-                   altura * 0.80f, 26, Color::LightYellow);
+    mAviso = CriarDica(cena, fonte, {{Painel::Jogador::Um, Painel::Botao::Um, "continuar"}}, Vector2(mMeio.x, altura * 0.80f), 24,
+                       600, kOrdemDosTextos);
+    mAviso->SetIsVisible(false);
     SDL_Log("DIFICULDADE: a revelacao do Modo Semestre.");
     Atualizar(0.0f);
 }
@@ -139,7 +141,7 @@ void RevelacaoDoSemestre::Processar(const Uint8* keyState) {
 
 void RevelacaoDoSemestre::Seguir() {
     mDesdeOBotao = 0.0f;
-    for (DrawTextComponent* t : {mTitulo, mFrase, mAviso}) t->SetIsVisible(false);
+    for (DrawComponent* t : std::initializer_list<DrawComponent*>{mTitulo, mFrase, mAviso}) t->SetIsVisible(false);
 }
 
 void RevelacaoDoSemestre::Atualizar(const float deltaTime) {

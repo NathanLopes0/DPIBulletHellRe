@@ -71,10 +71,12 @@ private:
 
     /// O manche, com a bola apontando para 'lado'.
     void Manche(Vector2 centro, Vector2 lado);
-    /// Um botao do painel com o numero dele, aceso quando apertado.
-    void Botao(Vector2 centro, char numero, bool apertado);
+    /// Um botao do painel com o numero dele, aceso quando apertado; no computador, a tecla 'nomeDaTecla'
+    /// (nula no gabinete), que gasta a etiqueta 'k'.
+    void Botao(Vector2 centro, char numero, const char* nomeDaTecla, size_t& k, bool apertado);
     /// O botao segurado: aceso, com o anel pulsando - o Botao 1 (atira sem parar) e o 4 (o foco).
-    void BotaoSegurado(Vector2 centro, char numero, float te);
+    void BotaoSegurado(Vector2 centro, char numero, const char* nomeDaTecla, size_t& k, float te);
+    [[nodiscard]] static float LarguraDaTecla(const std::string& nome);
     /// O "+" verde ou o "-" vermelho.
     void Sinal(Vector2 centro, bool mais, float tamanho);
     void Visto(Vector2 centro, float tamanho);

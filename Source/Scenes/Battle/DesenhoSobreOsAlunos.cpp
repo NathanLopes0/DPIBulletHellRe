@@ -13,10 +13,11 @@
 #include "../../Actors/Player/Player.h"
 #include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../Components/DrawComponents/BotaoEmLinhas.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
-#include "../../Interface/Botoes.h"
 #include "../../Interface/Comunicacao.h"
 #include "../../Interface/Hud.h"
+#include "../../Motor/Game.h"
 #include "../../Regras/Branco.h"
 #include "../../Regras/Juntos.h"
 #include "../../Regras/PontoExtra.h"
@@ -35,8 +36,8 @@ void DesenhoSobreOsAlunos::Valeu(const Player* coberto, const std::size_t cor) {
     mValeus.push_back(ValeuEmCampo{coberto, cor, 0.0f});
 }
 
-void DesenhoSobreOsAlunos::Convite(const Player* quem, const float resto) {
-    mConvites.push_back(ConviteNoQuadro{quem, resto});
+void DesenhoSobreOsAlunos::Convite(const Player* quem, const std::size_t posicao, const float resto) {
+    mConvites.push_back(ConviteNoQuadro{quem, posicao, resto});
 }
 
 void DesenhoSobreOsAlunos::Branco(const Player* quem, const std::size_t cor, const float resto, const Player* parceiro,
@@ -188,29 +189,18 @@ void DesenhoSobreOsAlunos::DesenharConvites() {
         Arco(centro, kRaioDoConvite, c.resto, dourado);
         // O botao pisca no ritmo de quem aperta: aperte agora.
         const bool apertado = std::fmod(mPulso, 0.5f) < 0.25f;
-        BotaoPequeno(centro + Vector2(0.0f, -kAlturaDoBotao), '2', apertado);
+        BotaoPequeno(centro + Vector2(0.0f, -kAlturaDoBotao), c.posicao, Painel::Botao::Dois, apertado);
     }
     mConvites.clear();
 }
 
-void DesenhoSobreOsAlunos::BotaoPequeno(const Vector2 centro, const char numero, const bool apertado) {
-    // Como o botao do tutorial, menor: a sombra embaixo, o disco (aceso quando apertado), a borda e o
-    // numero escuro.
-    const SDL_Color escuro{18, 20, 30, 235}, apagado{150, 156, 176, 220}, aceso{255, 214, 90, 255},
-                    branco{240, 244, 255, 255};
-    const Vector2 c = centro + Vector2(0.0f, apertado ? 2.0f : 0.0f);
-    const auto disco = [&](const Vector2 meio, const SDL_Color cor) {
-        const float r = kRaioDoBotao;
-        for (float dy = -r; dy < r; dy += 1.0f) {
-            const float y = dy + 0.5f;
-            const float meia = std::sqrt(std::max(0.0f, r * r - y * y));
-            mLinhas->Preencher(meio + Vector2(-meia, dy), meio + Vector2(meia, dy + 1.0f), cor);
-        }
-    };
-    if (!apertado) disco(centro + Vector2(0.0f, 2.0f), escuro);
-    disco(c, apertado ? aceso : apagado);
-    for (const auto& [a, b] : PontoExtra::Anel(c, kRaioDoBotao, 20)) mLinhas->Acrescentar(a, b, branco);
-    for (const auto& [a, b] : Botoes::Algarismo(numero, c, 14.0f)) mLinhas->Acrescentar(a, b, escuro);
+void DesenhoSobreOsAlunos::BotaoPequeno(const Vector2 centro, const std::size_t quem, const Painel::Botao botao,
+                                        const bool apertado) {
+    // Como o do tutorial, menor: a tecla de quem o ve, no computador; o numero, no gabinete.
+    const Game* jogo = mCena.GetGame();
+    const Painel::Jogador dele = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
+    BotaoEmLinhas::Desenhar(*mLinhas, centro, Painel::Simbolo(dele, botao, jogo->JeitoDoRodape()), !jogo->NoGabinete(), apertado,
+                            {kRaioDoBotao, 14.0f, SDL_Color{150, 156, 176, 220}});
 }
 
 void DesenhoSobreOsAlunos::Arco(const Vector2 centro, const float raio, const float fracao, const SDL_Color cor) {
@@ -287,7 +277,7 @@ void DesenhoSobreOsAlunos::DesenharBrancos() {
         mLinhas->Preencher(q + Vector2(-1.0f, 6.0f), q + Vector2(1.0f, 8.0f), escuro);
         // ... e, ao lado dela, o Botao 1 riscado: perguntar, agora, nao da.
         const Vector2 botao = n + Vector2(34.0f, 4.0f);
-        BotaoPequeno(botao, '1', false);
+        BotaoPequeno(botao, b.cor, Painel::Botao::Um, false);
         for (float s = -1.0f; s <= 1.0f; s += 1.0f) {
             mLinhas->Acrescentar(botao + Vector2(-12.0f + s, -12.0f), botao + Vector2(12.0f + s, 12.0f), vermelho);
             mLinhas->Acrescentar(botao + Vector2(12.0f + s, -12.0f), botao + Vector2(-12.0f + s, 12.0f), vermelho);

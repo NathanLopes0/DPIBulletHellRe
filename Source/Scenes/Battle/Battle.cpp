@@ -143,7 +143,7 @@ void Battle::Load() {
     mColisoes = std::make_unique<Colisoes>(mJogadores, mCorpos, mPontosExtras, *mEfeitos, regras);
     mDesenhoSobreOsAlunos = std::make_unique<DesenhoSobreOsAlunos>(*this);
     mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
-    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds(),
+    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), GetPlayfieldBounds(),
                                               mGame->EmSemestre());
     if (mGame->EmSemestre()) LigarOSemestre(medidaDoSemestre);
 
@@ -1427,7 +1427,7 @@ void Battle::MostrarOsConvites() {
         Player* parceiro = mJogadores[1 - i];
         const float resto = PontoExtra::RestoDoConvite(mRelogioDaLuta, mUltimoPontoExtra[i], JanelaDaSincronia());
         if (!parceiro || resto <= 0.0f || !parceiro->PodeGastarPontoExtra()) continue;
-        mDesenhoSobreOsAlunos->Convite(parceiro, resto);
+        mDesenhoSobreOsAlunos->Convite(parceiro, 1 - i, resto);
     }
 }
 

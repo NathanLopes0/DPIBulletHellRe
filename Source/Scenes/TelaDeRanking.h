@@ -95,7 +95,6 @@ private:
     std::vector<Actor*> mJogadasAtores;
     std::vector<Actor*> mNotaAtores;
 
-    Actor* mRodapeAtor{};
 
     Borda mBordaVoltar{true};
     Borda mBordaAlternar{true};

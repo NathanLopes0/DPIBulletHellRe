@@ -4,6 +4,7 @@
 
 #include "Manual.h"
 
+#include "../Entrada/Painel.h"
 #include "../Motor/JsonDeDados.h"
 
 namespace Manual {
@@ -24,6 +25,27 @@ namespace Manual {
                 else problemas.push_back(onde + ": um item de \"" + campo + "\" nao e texto, e ficou de fora.");
             }
             return saida;
+        }
+
+        /// O nome de cada botao nas duas maquinas: a marca no arquivo, no gabinete e no computador.
+        struct Marca {
+            const char* marca;
+            std::string noGabinete;
+            std::string noComputador;
+        };
+        std::vector<Marca> Marcas() {
+            using namespace Painel;
+            constexpr Jogador um = Jogador::Um;
+            const auto botao = [](const char* marca, const Botao b) {
+                return Marca{marca, NoTexto(um, b, Jeito::SoOPainel), NoTexto(um, b, Jeito::ComATecla)};
+            };
+            return {{"{manche}", "Manche", NomeDoManche(um)},
+                    botao("{botao 1}", Botao::Um),
+                    botao("{botao 2}", Botao::Dois),
+                    botao("{botao 3}", Botao::Tres),
+                    {"{botao 4}", "Botão 4", NomeDaTeclaDoFoco(um)},
+                    {"{start}", "Start", NomeDaTecla(um, Sistema::Start)},
+                    {"{select}", "Select", NomeDaTecla(um, Sistema::Select)}};
         }
     }
 
@@ -76,6 +98,14 @@ namespace Manual {
         std::vector<std::string> saida = p.linhas;
         if (!arcade) saida.insert(saida.end(), p.noComputador.begin(), p.noComputador.end());
         if (static_cast<int>(saida.size()) > kLinhasNoMaximo) saida.resize(kLinhasNoMaximo);
+        for (const Marca& m : Marcas()) {
+            const std::string& nome = arcade ? m.noGabinete : m.noComputador;
+            for (std::string& linha : saida) {
+                for (size_t k = linha.find(m.marca); k != std::string::npos; k = linha.find(m.marca, k + nome.size())) {
+                    linha.replace(k, std::string(m.marca).size(), nome);
+                }
+            }
+        }
         return saida;
     }
 

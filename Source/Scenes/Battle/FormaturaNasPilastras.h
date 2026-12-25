@@ -89,7 +89,7 @@ private:
     DrawFigurinhasComponent* mNoAr = nullptr;     ///< os capelos e os diplomas
     DrawLinhasComponent* mPapel = nullptr;
     DrawLinhasComponent* mBlocos = nullptr;
-    DrawTextComponent* mAviso = nullptr;
+    class DrawRodapeComponent* mAviso = nullptr;
 
     float mTempo = 0.0f;
     bool mMontada = false;

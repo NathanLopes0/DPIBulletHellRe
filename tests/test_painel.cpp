@@ -3,7 +3,9 @@
 #include "doctest.h"
 
 #include "../Source/Entrada/Painel.h"
+#include "../Source/Interface/Botoes.h"
 
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -60,9 +62,9 @@ TEST_CASE("Painel: as setas sao do jogador 1 e o W A S D e do jogador 2") {
 TEST_CASE("Painel: cada botao tem um nome so dele, e o nome NAO depende da posicao") {
 
     // O gabinete tem os botoes 1, 2 e 3 dos dois lados.
-    CHECK(std::string(Painel::Nome(Painel::Botao::Um))   == "BOTÃO 1");
-    CHECK(std::string(Painel::Nome(Painel::Botao::Dois)) == "BOTÃO 2");
-    CHECK(std::string(Painel::Nome(Painel::Botao::Tres)) == "BOTÃO 3");
+    CHECK(std::string(Painel::Nome(Painel::Botao::Um))   == "1");
+    CHECK(std::string(Painel::Nome(Painel::Botao::Dois)) == "2");
+    CHECK(std::string(Painel::Nome(Painel::Botao::Tres)) == "3");
 }
 
 TEST_CASE("Painel: o nome da tecla nao e vazio nem repetido, em nenhuma posicao") {
@@ -125,95 +127,74 @@ TEST_CASE("Painel: teclado ausente nao e botao nem manche apertado") {
     }
 }
 
-TEST_CASE("Painel: o rodape anuncia o NOME do botao que a cena escuta") {
-
-    // Este e o teste que importa.
-    for (const Painel::Botao b : Painel::kBotoes) {
-        const std::string linha = Painel::Rodape({{Painel::Jogador::Um, b, "fazer alguma coisa"}},
-                                                 Painel::Jeito::SoOPainel);
-
-        CHECK(linha.find(Painel::Nome(b)) != std::string::npos);
-        CHECK(linha.find("fazer alguma coisa") != std::string::npos);
-
-        // E nao anuncia os outros.
-        for (const Painel::Botao outro : Painel::kBotoes) {
-            if (outro == b) continue;
-            CHECK(linha.find(Painel::Nome(outro)) == std::string::npos);
-        }
-    }
-}
-
-TEST_CASE("Painel: no computador o rodape diz TAMBEM a tecla, e e a tecla DAQUELA posicao") {
-
-    // Quem esta testando no teclado nao tem como saber qual e o botao 2.
+TEST_CASE("Painel: a imagem do botao e o numero no gabinete e a tecla daquela posicao no computador") {
+    using Forma = Painel::Figura::Forma;
     for (const Painel::Jogador quem : Painel::kJogadores) {
         for (const Painel::Botao b : Painel::kBotoes) {
-            const std::string linha = Painel::Rodape({{quem, b, "jogar"}}, Painel::Jeito::ComATecla);
+            const Painel::Acao acao{quem, b, "jogar"};
+            CHECK(acao.oQueFaz == "jogar");
 
-            CHECK(linha.find(Painel::Nome(b)) != std::string::npos);
-            CHECK(linha.find(std::string("(") + Painel::NomeDaTecla(quem, b) + ")") != std::string::npos);
+            const auto noGabinete = Painel::Figuras(acao, Painel::Jeito::SoOPainel);
+            REQUIRE(noGabinete.size() == 1);
+            CHECK(noGabinete[0].forma == Forma::Disco);
+            CHECK(noGabinete[0].texto == Painel::Nome(b));
 
-            const std::vector<Uint8> teclado = TecladoCom(Painel::Tecla(quem, b));
-            CHECK(Painel::Apertado(teclado.data(), quem, b));
-
-            // E a tecla do outro lado nao aparece nesta linha.
-            const auto outro = quem == Painel::Jogador::Um ? Painel::Jogador::Dois : Painel::Jogador::Um;
-            CHECK(linha.find(std::string("(") + Painel::NomeDaTecla(outro, b) + ")") == std::string::npos);
+            const auto noComputador = Painel::Figuras(acao, Painel::Jeito::ComATecla);
+            REQUIRE(noComputador.size() == 1);
+            CHECK(noComputador[0].forma == Forma::Tecla);
+            CHECK(noComputador[0].texto == Painel::NomeDaTecla(quem, b));
         }
+    }
+    // O exemplo do pedido: o mesmo botao e B no teclado e 2 no gabinete.
+    const Painel::Acao voltar{Painel::Jogador::Um, Painel::Botao::Dois, "voltar"};
+    CHECK(Painel::Figuras(voltar, Painel::Jeito::ComATecla)[0].texto == "B");
+    CHECK(Painel::Figuras(voltar, Painel::Jeito::SoOPainel)[0].texto == "2");
+}
+
+TEST_CASE("Painel: o manche mostra so os lados que valem, e no computador as teclas daquela posicao") {
+    using Forma = Painel::Figura::Forma;
+    const Painel::Acao lados = Painel::Manche(Painel::Jogador::Um, "trocar", Painel::kParaOsLados);
+    for (const Painel::Jeito jeito : {Painel::Jeito::SoOPainel, Painel::Jeito::ComATecla}) {
+        const Painel::Figura f = Painel::Figuras(lados, jeito).front();
+        CHECK(f.forma == (jeito == Painel::Jeito::SoOPainel ? Forma::Manche : Forma::Direcoes));
+        CHECK(f.texto.empty());
+        CHECK(f.lados.esquerda);
+        CHECK(f.lados.direita);
+        CHECK_FALSE(f.lados.cima);
+        CHECK_FALSE(f.lados.baixo);
+    }
+    // As letras do jogador 2, na ordem de Painel::Direcao, sao as teclas que ele aperta.
+    const std::string letras = Painel::Figuras(Painel::Manche(Painel::Jogador::Dois, "x"), Painel::Jeito::ComATecla)[0].texto;
+    REQUIRE(letras.size() == std::size(Painel::kDirecoes));
+    for (std::size_t k = 0; k < letras.size(); ++k) {
+        CHECK(Painel::Tecla(Painel::Jogador::Dois, Painel::kDirecoes[k]) == SDL_SCANCODE_A + (letras[k] - 'A'));
     }
 }
 
-TEST_CASE("Painel: no gabinete a tecla NAO aparece") {
-
-    // La nao ha teclado.
-    const std::string linha = Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "jogar"}},
-                                             Painel::Jeito::SoOPainel);
-
-    CHECK(linha.find("ESPAÇO") == std::string::npos);
-    CHECK(linha.find('(') == std::string::npos);
-    CHECK(linha == std::string("BOTÃO 1") + Painel::kEntreNomeEAcao + "jogar");
+TEST_CASE("Painel: os dois botoes juntos sao duas imagens, a de cada posicao") {
+    const Painel::Acao toque = Painel::OsDois(Painel::Botao::Tres, "toca aqui");
+    const auto teclas = Painel::Figuras(toque, Painel::Jeito::ComATecla);
+    REQUIRE(teclas.size() == 2);
+    CHECK(teclas[0].texto == Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Botao::Tres));
+    CHECK(teclas[1].texto == Painel::NomeDaTecla(Painel::Jogador::Dois, Painel::Botao::Tres));
+    CHECK(Painel::Figuras(toque, Painel::Jeito::SoOPainel).size() == 2);
 }
 
-TEST_CASE("Painel: o rodape junta os itens com o mesmo espacamento") {
-
-    const std::string linha = Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "jogar"},
-                                              {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
-                                             Painel::Jeito::SoOPainel);
-
-    CHECK(linha == std::string("BOTÃO 1") + Painel::kEntreNomeEAcao + "jogar"
-                 + Painel::kEntreAcoes
-                 + "BOTÃO 2" + Painel::kEntreNomeEAcao + "voltar");
-}
-
-TEST_CASE("Painel: o manche entra no rodape sem ser botao, e tem tecla propria") {
-
-    const std::string semTecla = Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                                                 {Painel::Jogador::Um, Painel::Botao::Um, "digitar"}},
-                                                Painel::Jeito::SoOPainel);
-    CHECK(semTecla.find("MANCHE") == 0);
-    CHECK(semTecla.find("BOTÃO 1") != std::string::npos);
-    CHECK(semTecla.find("SETAS") == std::string::npos);
-
-    const std::string comTecla = Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher")},
-                                                Painel::Jeito::ComATecla);
-    CHECK(comTecla.find("(SETAS)") != std::string::npos);
-
-    // E o manche do jogador 2 anuncia o manche dele.
-    const std::string doDois = Painel::Rodape({Painel::Manche(Painel::Jogador::Dois, "escolher")},
-                                              Painel::Jeito::ComATecla);
-    CHECK(doDois.find("(WASD)") != std::string::npos);
-    CHECK(doDois.find("SETAS") == std::string::npos);
-}
-
-TEST_CASE("Painel: rodape vazio e linha vazia, e um item so nao leva separador") {
-
-    CHECK(Painel::Rodape({}, Painel::Jeito::SoOPainel).empty());
-    CHECK(Painel::Rodape({}, Painel::Jeito::ComATecla).empty());
-
-    const std::string um = Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Tres, "ranking"}},
-                                          Painel::Jeito::SoOPainel);
-    CHECK(um == std::string("BOTÃO 3") + Painel::kEntreNomeEAcao + "ranking");
-    CHECK(um.find(Painel::kEntreAcoes) == std::string::npos);
+TEST_CASE("Painel: o texto corrido e o desenho em tracos chamam o botao como a maquina dele") {
+    CHECK(Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Dois, Painel::Jeito::SoOPainel) == "Botão 2");
+    CHECK(Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Dois, Painel::Jeito::ComATecla) == "B");
+    CHECK(Painel::NoTexto(Painel::Jogador::Dois, Painel::Botao::Dois, Painel::Jeito::ComATecla) == "E");
+    for (const Painel::Jogador quem : Painel::kJogadores) {
+        for (const Painel::Botao b : Painel::kBotoes) {
+            for (const Painel::Jeito jeito : {Painel::Jeito::SoOPainel, Painel::Jeito::ComATecla}) {
+                const char simbolo = Painel::Simbolo(quem, b, jeito);
+                CAPTURE(simbolo);
+                CHECK_FALSE(Botoes::Tracos(simbolo, Vector2(0.0f, 0.0f), 14.0f).empty());
+            }
+        }
+    }
+    CHECK(Painel::Simbolo(Painel::Jogador::Um, Painel::Botao::Dois, Painel::Jeito::ComATecla) == 'B');
+    CHECK(Painel::Simbolo(Painel::Jogador::Um, Painel::Botao::Um, Painel::Jeito::ComATecla) == '_');
 }
 
 TEST_CASE("Painel: tecla de letra se chama pela propria letra") {
@@ -276,8 +257,9 @@ TEST_CASE("Painel: cada posicao tem START e SELECT, e nenhuma tecla deles e de o
 
 TEST_CASE("Painel: START e SELECT no rodape, com a tecla so no computador") {
     const Painel::Acao start = Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "continuar");
-    CHECK(Painel::Rodape({start}, Painel::Jeito::SoOPainel) == std::string("START") + Painel::kEntreNomeEAcao + "continuar");
-    CHECK(Painel::Rodape({start}, Painel::Jeito::ComATecla) == std::string("START (P)") + Painel::kEntreNomeEAcao + "continuar");
+    CHECK(Painel::Figuras(start, Painel::Jeito::SoOPainel)[0].texto == "START");
+    CHECK(Painel::Figuras(start, Painel::Jeito::SoOPainel)[0].forma == Painel::Figura::Forma::Capsula);
+    CHECK(Painel::Figuras(start, Painel::Jeito::ComATecla)[0].texto == "P");
     CHECK(std::string(Painel::Nome(Painel::Sistema::Select)) == "SELECT");
 }
 

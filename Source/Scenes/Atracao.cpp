@@ -29,6 +29,7 @@
 #include "../Personagem/ComporPersonagem.h"
 #include "../Personagem/PersonagensArquivo.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Regras/Nota.h"
 
 Atracao::Atracao(Game* game)
@@ -85,9 +86,10 @@ Atracao::Cartaz Atracao::CriarChamada() {
     cartaz.push_back(Texto(mGame->EmNatal() ? Natal::kFraseDaAtracao : "Uma graduação em formato de Arcade",
                            largura / 2.0f, altura * 0.86f, 28, 1000, Color::White));
 
-    cartaz.push_back(Texto(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "jogar"}},
-                                          mGame->JeitoDoRodape()),
-                           largura / 2.0f, altura * 0.945f, 32, 700, Color::Gold));
+    DrawRodapeComponent* jogar = CriarDica(*this, mFonte.get(), {{Painel::Jogador::Um, Painel::Botao::Um, "jogar"}},
+                                           Vector2(largura / 2.0f, altura * 0.945f), 32, 700);
+    jogar->SetCorDoTexto(SDL_Color{255, 214, 90, 255});
+    cartaz.push_back(jogar);
 
     return cartaz;
 }

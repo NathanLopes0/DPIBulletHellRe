@@ -13,6 +13,7 @@
 #include "../Components/DrawComponents/DrawCursorDeMenuComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawSpriteComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 
 #include "../Motor/CaminhosArquivo.h"
 #include "TituloDeCena.h"
@@ -76,8 +77,7 @@ namespace {
     constexpr SDL_Color kFundoDaDupla = { 58,  50,  30, 170};
 
     /// A dica do botao, a direita da moldura.
-    constexpr int kTamanhoDaDica = 20;
-    constexpr int kLarguraDaDica = 300;
+    constexpr int kLarguraDaDica = 230;
     constexpr float kVaoDaDica = 20.0f;
     /// A placa das opcoes e mais larga que a moldura, isto a mais.
     constexpr int kSobraDaPlaca = 60;
@@ -293,12 +293,10 @@ void MainMenu::CriarOpcoes() {
     AddActor(std::move(selecao));
 
     // A dica do botao 1, que anda com a moldura (PosicionarSelecao).
-    mDicaAtor = CriarTexto(*this, mMainMenuFont.get(),
-                           Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "confirmar"}}, mGame->JeitoDoRodape()),
-                           Vector2(largura / 2.0f, AlturaDaOpcao(0, altura)), kTamanhoDaDica, kLarguraDaDica,
-                           kTamanhoDaDica + 8)->GetOwner();
+    mDicaAtor = CriarDica(*this, mMainMenuFont.get(), {{Painel::Jogador::Um, Painel::Botao::Um, "confirmar"}},
+                          Vector2(largura / 2.0f, AlturaDaOpcao(0, altura)), Rodape::kLetra, kLarguraDaDica)->GetOwner();
     // Sobre a foto do fundo, uma placa como a das opcoes, para a letra nao sumir na mesa.
-    mDicaAtor->AddComponent<DrawCaixaComponent>(kLarguraDaDica, kTamanhoDaDica + 16, kSemBorda, kFundoPlaca, 0, 85);
+    mDicaAtor->AddComponent<DrawCaixaComponent>(kLarguraDaDica, Rodape::kAltura, kSemBorda, kFundoPlaca, 0, 85);
 
     for (int i = 0; i < kQuantasOpcoes; ++i) {
 

@@ -24,11 +24,12 @@
 
 namespace {
     /// O rodape de sempre, e o das linhas que se ajustam pelos lados do manche.
-    std::string RodapeDaPausa(const Painel::Jeito jeito, const bool ajusta) {
-        return Painel::Rodape({Painel::Manche(Painel::Jogador::Um, ajusta ? "escolher e ajustar" : "escolher"),
-                               {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                               Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "continuar")},
-                              jeito);
+    std::vector<Painel::Acao> RodapeDaPausa(const bool ajusta) {
+        std::vector<Painel::Acao> acoes{Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo)};
+        if (ajusta) acoes.push_back(Painel::Manche(Painel::Jogador::Um, "ajustar", Painel::kParaOsLados));
+        acoes.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, "confirmar");
+        acoes.push_back(Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Start, "continuar"));
+        return acoes;
     }
 
     const SDL_Color kBranco{235, 240, 255, 255};
@@ -36,9 +37,9 @@ namespace {
     const SDL_Color kVermelho{255, 70, 60, 255};
 }
 
-PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const Painel::Jeito jeito, const SDL_FRect& campo,
+PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const SDL_FRect& campo,
                                const bool noSemestre)
-    : mCena(cena), mFonte(fonte), mJeito(jeito) {
+    : mCena(cena), mFonte(fonte) {
     // No semestre, a prova nao se refaz: continuar, mexer nas opcoes ou trancar o semestre.
     if (noSemestre) {
         mOpcoes = {Pausa::Opcao::Continuar, Pausa::Opcao::Opcoes, Pausa::Opcao::Sair};
@@ -83,7 +84,7 @@ PainelDeMenu& PausaDaBatalha::PainelCom(const size_t extras) {
         PainelDeMenu::Medidas medidas;
         medidas.ordem = kOrdem;
         medidas.alturaDaPlaca = PainelDeMenu::AlturaJustaParaOpcoes(static_cast<int>(opcoes.size()));
-        p = std::make_unique<PainelDeMenu>(mCena, mFonte, "PAUSA", opcoes, RodapeDaPausa(mJeito, extras > 0), 0, medidas);
+        p = std::make_unique<PainelDeMenu>(mCena, mFonte, "PAUSA", opcoes, RodapeDaPausa(extras > 0), 0, medidas);
     }
     return *p;
 }
@@ -95,7 +96,7 @@ PainelDeMenu& PausaDaBatalha::SubmenuCom(const size_t linhas) {
         medidas.ordem = kOrdem;
         medidas.alturaDaPlaca = PainelDeMenu::AlturaParaOpcoes(static_cast<int>(linhas));
         p = std::make_unique<PainelDeMenu>(mCena, mFonte, " ", std::vector<std::string>(linhas, " "),
-                                           RodapeDaPausa(mJeito, true), 0, medidas);
+                                           RodapeDaPausa(true), 0, medidas);
     }
     return *p;
 }

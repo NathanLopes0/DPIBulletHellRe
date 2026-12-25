@@ -181,9 +181,9 @@ o log diz o que foi.
 **As duas posições são usadas** no Modo Dupla; no Modo Solo, só a do jogador 1.
 
 **Toda tela é inteiramente operável com os três.** Nenhuma ação fica só no
-teclado, e nenhum rodapé anuncia tecla que o painel não tem — `Painel::Rodape`
-monta o texto a partir do próprio botão que a cena escuta, então as duas coisas
-não têm como divergir. `ENTER` e `ESC` continuam valendo para quem desenvolve,
+teclado, e nenhum rodapé anuncia tecla que o painel não tem — a imagem sai do próprio
+botão que a cena escuta (`Painel::Acao`), então as duas coisas não têm como
+divergir. `ENTER` e `ESC` continuam valendo para quem desenvolve,
 mas **não aparecem escritos em lugar nenhum**.
 
 **Cada posição tem um Start e um Select** (`Painel::Sistema`), fora dos botões
@@ -193,8 +193,8 @@ numeração comum dos encoders "zero delay"; o nome antigo `"pausa"` ainda vale
 como o Start).
 
 **O Start pausa a batalha**, de qualquer jogador: abre o mesmo menu do
-computador — continuar, opções, recomeçar a fase, sair dela —, o rodapé diz
-"START continuar", e apertá-lo de novo também continua, com a contagem 3, 2, 1.
+computador — continuar, opções, recomeçar a fase, sair dela —, o rodapé mostra
+o START com "continuar", e apertá-lo de novo também continua, com a contagem 3, 2, 1.
 No computador o `ESC` faz o mesmo, sem aparecer escrito.
 
 **O Select abre as opções**, de qualquer jogador, nas telas de menu — o menu
@@ -225,11 +225,19 @@ Cada tela dá o significado dos botões no rodapé. O Botão 2 é quase sempre
 "voltar" — na seleção de fases, voltar é trocar de aluno, e o rodapé diz isso
 com todas as letras, porque a sessão do aluno acaba ali.
 
-**Fora do gabinete, o rodapé mostra também a tecla**: "BOTÃO 1 (ESPAÇO)
-jogar". Quem está testando no computador não tem botão na mão e não tem como
-saber qual é o Botão 2. Com `--arcade` a tecla some, porque lá não há teclado e
-ela seria ruído. Quem decide isso é o `Game`, numa linha só
-(`JeitoDoRodape`) — não cada tela.
+**O rodapé mostra a imagem do botão, a da máquina em que se joga.** No gabinete
+(`--arcade`), um disco com o número, o START e o SELECT com o nome e o manche com
+uma seta em cada lado que vale. No computador, a tecla: o mesmo "voltar" é um disco
+**2** lá e uma tecla **B** aqui. Nunca os dois juntos. Quem decide é o `Game`, numa
+linha só (`JeitoDoRodape`) — não cada tela. A regra vale para tudo que fala de um
+botão: os avisos (`Painel::NoTexto`), o "Como Jogar" (`"{botao 2}"` no
+`como-jogar.json`), o tutorial e os convites da dupla (`Painel::Simbolo`).
+
+**O rodapé tem o espaço dele**: uma faixa de 48 px (`Rodape::kAltura`) no pé da tela,
+ou no pé da placa, nos menus por cima da cena. Nada mais entra nela: numa tela nova, o
+conteúdo acaba em y = 752. As telas a criam com `CriarRodape` (`TextoDeCena.h`), e em
+dupla cada aluno tem a sua metade, na cor dele (`CriarRodapeDoAluno`). As contas estão
+em `Interface/Rodape.h`, e o desenho em `DrawRodapeComponent`.
 
 ---
 
@@ -264,8 +272,8 @@ leva em cada tela está numa tabela só, em `ParaOndeAOciosidadeLeva`.
 condição sempre verdadeira.
 
 `Source/Entrada/Painel.h` tem os botões: a tecla de cada um, o nome com que cada um
-aparece escrito, e o montador de rodapé. Nenhuma cena escreve `SDL_SCANCODE_`
+aparece escrito, e a imagem dele em cada máquina. Nenhuma cena escreve `SDL_SCANCODE_`
 para os botões do painel.
 
-Os testes estão em `tests/test_gabinete.cpp`, `tests/test_painel.cpp` e
-`tests/test_mapa_do_manche.cpp`.
+Os testes estão em `tests/test_gabinete.cpp`, `tests/test_painel.cpp`,
+`tests/test_rodape.cpp` e `tests/test_mapa_do_manche.cpp`.

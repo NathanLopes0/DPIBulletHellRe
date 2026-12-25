@@ -26,6 +26,7 @@
 #include "../Components/DrawComponents/DrawFiguraDoNivelComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawTrilhaDoSemestreComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Curso/SemestreArquivo.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/QuadroDasMelhorias.h"
@@ -45,10 +46,9 @@ namespace {
         float titulo;
         float subtitulo;
         float cartoes;
-        float rodape;
     };
-    constexpr Alturas kSoOsNiveis{0.15f, 0.24f, 0.50f, 0.89f};
-    constexpr Alturas kComOSemestre{0.09f, 0.16f, 0.42f, 0.955f};
+    constexpr Alturas kSoOsNiveis{0.15f, 0.24f, 0.50f};
+    constexpr Alturas kComOSemestre{0.09f, 0.16f, 0.42f};
 
     /// A faixa do semestre, embaixo dos dois cartoes e da largura deles juntos.
     constexpr int kLarguraDaFaixa = 2 * static_cast<int>(kEntreCartoes) + kLarguraDoCartao;
@@ -132,13 +132,12 @@ void EscolhaDaDificuldade::Load() {
         }
     }
 
-    mRodape = Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                          {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                          {Painel::Jogador::Um, Painel::Botao::Dois, "trocar quem joga"},
-                          {Painel::Jogador::Um, Painel::Botao::Tres, "personagem"}},
-                         mGame->JeitoDoRodape()),
-          meio, altura * em.rodape, 22, static_cast<int>(largura * 0.96f), 1,
-          kOrdemDoTextoDaFaixa)->GetComponent<DrawTextComponent>();
+    mRodape = CriarRodape(*this, mFonte.get(),
+                          {Painel::Manche(Painel::Jogador::Um, "escolher"),
+                           {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                           {Painel::Jogador::Um, Painel::Botao::Dois, "trocar quem joga"},
+                           {Painel::Jogador::Um, Painel::Botao::Tres, "personagem"}},
+                          kOrdemDoTextoDaFaixa);
 
     // O cursor comeca onde a partida esta, ja em foco; quem volta do semestre, no semestre.
     mCursor.nivel = mGame->NivelDeDificuldade();

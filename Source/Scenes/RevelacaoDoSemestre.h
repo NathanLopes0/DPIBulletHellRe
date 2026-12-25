@@ -77,7 +77,7 @@ private:
     DrawFaiscasComponent* mOndas = nullptr;
     DrawTextComponent* mTitulo = nullptr;
     DrawTextComponent* mFrase = nullptr;
-    DrawTextComponent* mAviso = nullptr;
+    class DrawRodapeComponent* mAviso = nullptr;
     Vector2 mLugarDoTitulo;
 
     float mTempo = 0.0f;

@@ -14,6 +14,7 @@
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../../Curso/MateriasArquivo.h"
 #include "../../Curso/Revelacao.h"
 #include "../../Entrada/Painel.h"
@@ -100,8 +101,8 @@ RevelacaoDaSecreta::RevelacaoDaSecreta(Scene& cena, Font* fonte, const int mater
         mNomes.push_back(texto("Prof. " + m->professor, altura * 0.755f, 24, Color::LightBlue));
     }
     mNomes.push_back(texto(Revelacao::Parabens(materias.QuantasDoCurso()), altura * 0.815f, 26, Color::Gold));
-    mAviso = texto(Painel::Rodape({{Painel::Jogador::Um, Painel::Botao::Um, "continuar"}}, mGame->JeitoDoRodape()),
-                   altura * 0.92f, 26, Color::LightYellow);
+    mAviso = CriarDica(mCena, mFonte, {{Painel::Jogador::Um, Painel::Botao::Um, "continuar"}},
+                       Vector2(largura / 2.0f, altura * 0.92f), 24, 600, ordem);
     SDL_Log("SELECAO: a revelacao de %s.", m ? m->codigo.c_str() : "?");
 }
 
@@ -115,7 +116,7 @@ void RevelacaoDaSecreta::Ler(const Uint8* keyState) {
     if (auto* audio = mGame->GetAudio()) audio->PlaySound("toque.wav", false);
     for (Actor* a : mNomes) a->GetComponent<DrawTextComponent>()->SetIsVisible(false);
     mTitulo->GetComponent<DrawTextComponent>()->SetIsVisible(false);
-    mAviso->GetComponent<DrawTextComponent>()->SetIsVisible(false);
+    mAviso->SetIsVisible(false);
 }
 
 void RevelacaoDaSecreta::Atualizar(const float deltaTime) {
@@ -188,13 +189,13 @@ void RevelacaoDaSecreta::Atualizar(const float deltaTime) {
             mTitulo->SetPosition(Vector2(largura / 2.0f, -60.0f + (altura * 0.14f + 60.0f) * u) + sacudida);
         }
         for (Actor* a : mNomes) a->GetComponent<DrawTextComponent>()->SetIsVisible(Nome(t) > 0.5f);
-        mAviso->GetComponent<DrawTextComponent>()->SetIsVisible(Aviso(t));
+        mAviso->SetIsVisible(Aviso(t));
     }
 }
 
 void RevelacaoDaSecreta::Terminar() {
     mAcabou = true;
-    for (Actor* a : {mLosangoGrande, mFundo->GetOwner(), mFrente->GetOwner(), mTitulo, mAviso}) {
+    for (Actor* a : {mLosangoGrande, mFundo->GetOwner(), mFrente->GetOwner(), mTitulo, mAviso->GetOwner()}) {
         a->SetState(ActorState::Destroy);
     }
     for (Actor* a : mNomes) a->SetState(ActorState::Destroy);

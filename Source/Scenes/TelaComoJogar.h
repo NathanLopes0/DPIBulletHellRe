@@ -60,7 +60,7 @@ private:
     DrawTextComponent* mIndicador = nullptr;
     DrawTextComponent* mSetaAnterior = nullptr;
     DrawTextComponent* mSetaProxima = nullptr;
-    DrawTextComponent* mRodape = nullptr;
+    class DrawRodapeComponent* mRodape = nullptr;
 
     /// As bordas, para uma acao por toque.
     Borda mBordaVoltar{true};

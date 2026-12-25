@@ -18,6 +18,7 @@
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Curso/Semestre.h"
 #include "../Entrada/Painel.h"
@@ -137,7 +138,7 @@ void TelaDoBoletim::Load() {
     // O que cada selo quer dizer esta no Como Jogar: aqui o espaco e das materias.
     mResumoAtor  = Texto(" ", largura / 2.0f, altura * 0.865f, 24, 1100);
     mPosicaoAtor = Texto(" ", largura / 2.0f, altura * 0.91f, 18, 1100);
-    mRodapeAtor  = Texto(" ", largura / 2.0f, altura * 0.96f, 20, 1100);
+    mRodape = CriarRodape(*this, mFonte.get(), {});
 
     Redesenhar();
 }
@@ -335,15 +336,15 @@ void TelaDoBoletim::EscreverRodape() {
             itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, usa ? "tirar do nome" : "pôr ao lado do nome");
         }
         itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Dois, "voltar");
-        Escrever(mRodapeAtor, Painel::Rodape(itens, mGame->JeitoDoRodape()), Color::White);
+        mRodape->SetAcoes(itens);
         return;
     }
     if (TemBroches()) itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, "broches");
-    if (mGame->Sessoes().size() > 1) itens.push_back(Painel::Manche(Painel::Jogador::Um, "trocar de boletim"));
-    itens.emplace_back("MANCHE ACIMA", "CIMA", "personagem");
+    if (mGame->Sessoes().size() > 1) itens.push_back(Painel::Manche(Painel::Jogador::Um, "trocar de boletim", Painel::kParaOsLados));
+    itens.push_back(Painel::Manche(Painel::Jogador::Um, "personagem", Painel::kSoParaCima));
     itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Dois, "voltar");
     itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Tres, "ranking");
-    Escrever(mRodapeAtor, Painel::Rodape(itens, mGame->JeitoDoRodape()), Color::White);
+    mRodape->SetAcoes(itens);
 }
 
 void TelaDoBoletim::OnProcessInput(const Uint8* keyState) {

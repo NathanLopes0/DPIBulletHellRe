@@ -56,12 +56,9 @@ void TelaDosCosmeticos::Load() {
         AddActor(std::move(divisoria));
     }
 
-    CriarTexto(*this, mFonte.get(),
-               Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                               {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                               {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
-                              mGame->JeitoDoRodape()),
-               Vector2(meio, altura * 0.945f), 22, static_cast<int>(largura * 0.96f), 30, kOrdemDoTexto);
+    CriarRodape(*this, mFonte.get(), {Painel::Manche(Painel::Jogador::Um, "escolher"),
+                                      {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                                      {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}}, kOrdemDoTexto);
 }
 
 void TelaDosCosmeticos::OnUpdate(const float deltaTime) {

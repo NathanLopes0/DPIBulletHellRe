@@ -41,10 +41,9 @@ void TrocaDeAlunos::Load() {
 
     CriarFundoDoCorredor(*this);
 
-    const std::string rodape = Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                                               {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                                               {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
-                                              mGame->JeitoDoRodape());
+    const std::vector<Painel::Acao> rodape{Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo),
+                                           {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                                           {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}};
     PainelDeMenu::Medidas medidas;
     medidas.larguraDaPlaca = kLargura;
     medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(kLinhas);

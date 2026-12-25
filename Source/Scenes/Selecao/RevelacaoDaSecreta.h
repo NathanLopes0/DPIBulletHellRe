@@ -51,7 +51,7 @@ private:
     DrawLinhasComponent* mFundo = nullptr;    ///< o veu, a carga e as ondas
     DrawLinhasComponent* mFrente = nullptr;   ///< o halo, as faiscas e o clarao
     Actor* mTitulo = nullptr;
-    Actor* mAviso = nullptr;
+    class DrawRodapeComponent* mAviso = nullptr;
     std::vector<Actor*> mNomes;               ///< o nome, o professor e os parabens
     Borda mBorda{true};
 };

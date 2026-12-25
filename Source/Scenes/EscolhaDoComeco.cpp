@@ -46,10 +46,9 @@ void EscolhaDoComeco::Load() {
     CriarFundoDoCorredor(*this);
     mQuem = mGame->PosicaoEntrando();
 
-    const std::string rodape = Painel::Rodape({Painel::Manche(PainelDaVez(), "escolher"),
-                                               {PainelDaVez(), Painel::Botao::Um, "confirmar"},
-                                               {PainelDaVez(), Painel::Botao::Dois, "voltar"}},
-                                              mGame->JeitoDoRodape());
+    const std::vector<Painel::Acao> rodape{Painel::Manche(PainelDaVez(), "escolher", Painel::kCimaEBaixo),
+                                           {PainelDaVez(), Painel::Botao::Um, "confirmar"},
+                                           {PainelDaVez(), Painel::Botao::Dois, "voltar"}};
     PainelDeMenu::Medidas medidas;
     medidas.larguraDaPlaca = kLargura;
     medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(kLinhas);

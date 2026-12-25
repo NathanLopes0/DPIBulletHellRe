@@ -43,6 +43,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawTextComponent.cpp
         Source/Components/DrawComponents/DrawCaixaComponent.cpp
         Source/Components/DrawComponents/DrawCaixaComponent.h
+        Source/Components/DrawComponents/BotaoEmLinhas.cpp
+        Source/Components/DrawComponents/BotaoEmLinhas.h
+        Source/Components/DrawComponents/DrawRodapeComponent.cpp
+        Source/Components/DrawComponents/DrawRodapeComponent.h
         Source/Components/DrawComponents/DrawCartaoComponent.cpp
         Source/Components/DrawComponents/DrawCartaoComponent.h
         Source/Components/DrawComponents/DrawFaiscasComponent.cpp
@@ -343,6 +347,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Comunicacao.h
         Source/Interface/Botoes.cpp
         Source/Interface/Botoes.h
+        Source/Interface/Rodape.cpp
+        Source/Interface/Rodape.h
         Source/Interface/DicaDaColuna.cpp
         Source/Interface/DicaDaColuna.h
         Source/Regras/Acerto.cpp
@@ -1054,6 +1060,7 @@ add_executable(dpi_tests
         tests/test_teclado.cpp
         tests/test_gabinete.cpp
         tests/test_painel.cpp
+        tests/test_rodape.cpp
         tests/test_mapa_do_manche.cpp
         tests/test_codigo_secreto.cpp
         tests/test_revelacao.cpp
@@ -1286,6 +1293,8 @@ add_executable(dpi_tests
         Source/Interface/Comunicacao.h
         Source/Interface/Botoes.cpp
         Source/Interface/Botoes.h
+        Source/Interface/Rodape.cpp
+        Source/Interface/Rodape.h
         Source/Interface/DicaDaColuna.cpp
         Source/Interface/DicaDaColuna.h
         Source/Regras/Acerto.cpp

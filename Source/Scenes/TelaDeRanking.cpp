@@ -136,7 +136,9 @@ void TelaDeRanking::Load() {
     if (const auto dc = mSubtituloAtor->GetComponent<DrawTextComponent>()) {
         dc->SetColor(Color::LightBlue);   // e uma nota de rodape, nao um titulo
     }
-    mRodapeAtor = Texto(" ", largura / 2.0f, altura * 0.93f, 22, 1000);
+    // O manche troca de lista, dando a volta.
+    CriarRodape(*this, mFonte.get(), {Painel::Manche(Painel::Jogador::Um, "trocar de lista", Painel::kParaOsLados),
+                                      {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}});
 
     // Comeca na lista da partida.
     const bool emDupla = mGame->QuantosJogadores() > 1;
@@ -300,12 +302,6 @@ void TelaDeRanking::Redesenhar() {
     // A lista vazia diz de qual lista fala.
     Escrever(mVazioAtor, quantasTem > 0 ? "" : "Ninguem tem nota nesta lista ainda.");
 
-    // O manche troca de lista, dando a volta.
-    Escrever(mRodapeAtor, Painel::Rodape({
-        Painel::Manche(Painel::Jogador::Um, "trocar de lista"),
-        {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"},
-    }, mGame->JeitoDoRodape()));
-
     EscreverASuaPosicao(contadas);
 }
 
@@ -396,9 +392,6 @@ void TelaDeRanking::RedesenharSemestres() {
     Escrever(mVazioAtor, !linhas.empty() ? ""
                          : duplas        ? "Nenhuma dupla terminou um semestre ainda."
                                          : "Ninguém terminou um semestre solo ainda.");
-    Escrever(mRodapeAtor, Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "trocar de lista"),
-                                          {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
-                                         mGame->JeitoDoRodape()));
 
     // A posicao de quem esta jogando, quando ela nao cabe no topo. Sozinho nao ha dupla de quem perguntar.
     int posicao = 0;

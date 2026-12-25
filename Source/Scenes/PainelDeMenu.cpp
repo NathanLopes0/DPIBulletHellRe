@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include "Scene.h"
 #include "TextoDeCena.h"
@@ -13,9 +14,12 @@
 #include "../Motor/Game.h"
 #include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
+#include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 
 namespace {
+    constexpr int kMolduraDaPlaca = 3;
+
     /// Um texto que encolhe para caber, em vez de esticar (TextoDeCena.h).
     Actor* Texto(Scene& cena, Font* fonte, const std::string& texto, const Vector2& onde,
                  const int largura, const int altura, const int tamanho, const int ordem) {
@@ -27,11 +31,12 @@ namespace {
         if (auto* c = a->GetComponent<DrawCaixaComponent>()) c->SetIsVisible(visivel);
         if (auto* c = a->GetComponent<DrawCartaoComponent>()) c->SetIsVisible(visivel);
         if (auto* t = a->GetComponent<DrawTextComponent>()) t->SetIsVisible(visivel);
+        if (auto* r = a->GetComponent<DrawRodapeComponent>()) r->SetIsVisible(visivel);
     }
 }
 
 PainelDeMenu::PainelDeMenu(Scene& cena, Font* fonte, const std::string& titulo,
-                           const std::vector<std::string>& opcoes, const std::string& rodape,
+                           const std::vector<std::string>& opcoes, std::vector<Painel::Acao> rodape,
                            const int linhas, const Medidas medidas)
     : mMedidas(medidas)
 {
@@ -52,7 +57,7 @@ PainelDeMenu::PainelDeMenu(Scene& cena, Font* fonte, const std::string& titulo,
     placa->SetPosition(mMeio);
     placa->AddComponent<DrawCaixaComponent>(medidas.larguraDaPlaca, medidas.alturaDaPlaca,
                                             SDL_Color{120, 140, 180, 230}, SDL_Color{12, 13, 17, 225},
-                                            3, o + 1);
+                                            kMolduraDaPlaca, o + 1);
     mPlaca = cena.AddActor(std::move(placa));
 
     mTitulo = Texto(cena, fonte, titulo, Vector2(mMeio.x, topo + kAlturaDoTitulo),
@@ -78,8 +83,8 @@ PainelDeMenu::PainelDeMenu(Scene& cena, Font* fonte, const std::string& titulo,
         mOpcoes[i]->SetPosition(Vector2(mMeio.x, YDaOpcao(static_cast<int>(i))));
     }
 
-    mRodape = Texto(cena, fonte, rodape, Vector2(mMeio.x, baixo - 40.0f),
-                    medidas.larguraDaPlaca - 40, 28, 18, o + 3);
+    mRodape = CriarRodapeDaPlaca(cena, fonte, std::move(rodape), Vector2(mMeio.x, baixo), medidas.larguraDaPlaca,
+                                 kMolduraDaPlaca, o + 3)->GetOwner();
 
     Selecionar(0);
     Mostrar(false);

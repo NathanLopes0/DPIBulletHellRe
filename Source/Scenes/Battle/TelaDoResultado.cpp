@@ -41,16 +41,10 @@ void TelaDoResultado::CriarPainel(const int linhas, const bool comToque) {
     // Sem o ESC no rodape: a luta acabou, e quem escolhe e o painel. No semestre a opcao e uma so,
     // e o manche nao tem o que escolher.
     std::vector<Painel::Acao> acoes;
-    if (!mJogo.EmSemestre()) acoes.push_back(Painel::Manche(Painel::Jogador::Um, "escolher"));
+    if (!mJogo.EmSemestre()) acoes.push_back(Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo));
     acoes.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, "confirmar");
     // O toca aqui se ensina no proprio rodape: o Botao 3 dos dois, juntos.
-    if (comToque) {
-        acoes.emplace_back("BOTÃO 3 JUNTOS",
-                           std::string(Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Botao::Tres)) + " + " +
-                               Painel::NomeDaTecla(Painel::Jogador::Dois, Painel::Botao::Tres),
-                           "toca aqui");
-    }
-    const std::string rodape = Painel::Rodape(acoes, mJogo.JeitoDoRodape());
+    if (comToque) acoes.push_back(Painel::OsDois(Painel::Botao::Tres, "juntos: toca aqui"));
 
     // Mais alta que a da pausa: cabem as linhas do resumo entre o titulo e as opcoes. A do semestre
     // tem uma opcao so: encolhe o passo da que falta, para o vao nao ficar acima dela.
@@ -59,7 +53,7 @@ void TelaDoResultado::CriarPainel(const int linhas, const bool comToque) {
     const int faltam = std::max(0, Resultado::kQuantas - static_cast<int>(opcoes.size()));
     medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(linhas) - PainelDeMenu::PassoDasOpcoes() * faltam;
     medidas.ordem = kOrdem;
-    mPainel = std::make_unique<PainelDeMenu>(mCena, mFonte, " ", opcoes, rodape, linhas, medidas);
+    mPainel = std::make_unique<PainelDeMenu>(mCena, mFonte, " ", opcoes, std::move(acoes), linhas, medidas);
 }
 
 void TelaDoResultado::Mostrar(const Resultado::Resumo& resumo, Boss* chefe) {
