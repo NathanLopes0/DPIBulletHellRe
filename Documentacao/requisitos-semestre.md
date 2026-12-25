@@ -937,7 +937,7 @@ Vampire Survivors): reprovar na segunda prova também é ter avançado. As regra
 | zerada | nada | nada |
 
 O semestre inteiro rende 16 h raspando, 23 h com notas de 70 a 89 (o que todo semestre rendia
-antes) e 31 h com 90 em tudo. O resultado da prova diz quanto a próxima faixa daria.
+antes) e 31 h com 90 em tudo. O resultado da prova diz só quanto ela rendeu.
 
 **O que se compra.** Cinco melhorias de três níveis; o número é o que o nível dá no total.
 Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.

@@ -65,17 +65,6 @@ int DaProva(const Tabela& tabela, const int prova, const float nota) {
     return std::max(tabela.porProva[static_cast<std::size_t>(prova)] + daNota, tabela.reprovada + 1);
 }
 
-std::optional<Proxima> ProximaFaixa(const Tabela& tabela, const int prova, const float nota) {
-    const int rendeu = DaProva(tabela, prova, nota);
-    if (rendeu <= 0) return std::nullopt;
-    if (nota < Nota::kNotaAprovacao) return Proxima{Nota::kNotaAprovacao, DaProva(tabela, prova, Nota::kNotaAprovacao)};
-    for (const Faixa& f : tabela.porNota) {
-        if (f.de <= nota) continue;
-        if (const int horas = DaProva(tabela, prova, f.de); horas > rendeu) return Proxima{f.de, horas};
-    }
-    return std::nullopt;
-}
-
 int DoSemestre(const Tabela& tabela, const std::vector<float>& notas) {
     int horas = 0;
     for (std::size_t k = 0; k < notas.size(); ++k) horas += DaProva(tabela, static_cast<int>(k), notas[k]);

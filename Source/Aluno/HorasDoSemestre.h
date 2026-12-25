@@ -93,13 +93,6 @@ namespace HorasDoSemestre {
     /// nota (Tabela::porNota), e sempre mais que a reprovada. A zerada, nada: e a unica que acaba antes do
     /// tempo, e com horas nela perder de proposito renderia mais que jogar.
     int DaProva(const Tabela& tabela, int prova, float nota);
-    /// A menor nota que faria a prova render mais do que rendeu com esta, e quantas horas ela daria.
-    struct Proxima {
-        float nota = 0.0f;
-        int horas = 0;
-    };
-    /// Vazio na zerada e em quem ja ganhou o maximo.
-    std::optional<Proxima> ProximaFaixa(const Tabela& tabela, int prova, float nota);
     /// Quanto rende um semestre com estas notas.
     int DoSemestre(const Tabela& tabela, const std::vector<float>& notas);
 
