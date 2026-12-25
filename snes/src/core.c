@@ -20,6 +20,7 @@ u16 answered, covers, spent, team_hits;
 u8 p_slow[2], p_freeze[2];
 u16 p_elixir[2];
 u16 gain_mult;
+u8 rigor;
 u8 boss_pal;
 u16 tiros, de_perto;
 u8 dificil, orientador, fases_n, tem_exame;
@@ -273,7 +274,7 @@ void sub_nota(u16 loss) {
 
 void take_hit(u8 p) {
     if (inv[p] || p_elixir[p]) return;
-    sub_nota(nplayers == 1 ? 600 : 240);   /* kPerdaPorAcerto, repartido e aliviado em dupla */
+    sub_nota(nplayers == 1 ? 600 + 90 * rigor : 240 + 36 * rigor);   /* kPerdaPorAcerto, repartido e aliviado em dupla */
     if (hits_taken < 255) ++hits_taken;
     phase_hit = 1;
     inv[p] = dificil ? 45 : 120;

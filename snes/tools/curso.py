@@ -63,7 +63,7 @@ def centro(k, r):
 # ---- as mencoes, na ordem dos bits (Source/Aluno/Mencoes.h): letra, chave de materias.json, nome
 MENCOES = [('B', 'bronze', 'aprovação'), ('P', 'prata', 'nota 80'), ('O', 'ouro', 'nota 90'),
            ('100', 'notaCheia', 'nota cheia'), ('D', 'dificil', 'no Difícil'), ('2', 'dupla', 'em dupla'),
-           ('T', 'orientador', 'orientou um TCC'), ('Q', 'pacifista', 'quietinho da turma'),
+           ('T', 'orientador', 'orientou um TCC'), ('Q', 'pacifista', 'quietinhe da turma'),
            ('I', 'intocavel', 'intocável'), ('A', 'mira', 'prestando atenção'), ('F', 'dePerto', 'sentar na frente')]
 
 

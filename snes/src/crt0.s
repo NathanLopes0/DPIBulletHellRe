@@ -185,7 +185,8 @@ _cg_buf:   .res 32        ; cores para a CGRAM no proximo vblank
 _cg_index: .res 2
 _cg_len:   .res 2
 _cg_dirty: .res 2
-.export _prof_n, _prof_arte
+.export _prof_n, _prof_arte, _prof_banco
+_prof_banco: .res 1
 _prof_arte: .res 2
 _prof_n:   .res 2         ; 1 + o quadro do professor a copiar; 0 = nada
 _bg2q_a: .res QBG2*2      ; a fila do BG2: endereco (bit 15 = na vertical), valor, quantos
@@ -582,7 +583,7 @@ nmi_fast:
         sta $4300
         lda #$18
         sta $4301
-        lda _boss_bank
+        lda _prof_banco
         sta $4304
         A16
         lda _prof_n

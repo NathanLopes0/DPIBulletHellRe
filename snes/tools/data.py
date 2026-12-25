@@ -30,6 +30,13 @@ S = {
     'S_SOLO': 'MODO SOLO',
     'S_DUPLA': 'MODO DUPLA',
     'S_TUTORIAL': 'TUTORIAL',
+    'S_SEMESTRE': 'MODO SEMESTRE',
+    'S_SEM_FECHADO': 'Passe no TCC para abrir',
+    'S_SEM_PROXIMA': 'próxima',
+    'S_SEM_CONCLUIDO': 'SEMESTRE CONCLUÍDO!',
+    'S_SEM_ACABOU': 'O SEMESTRE ACABOU',
+    'S_CEM': 'NOTA 100!',
+    'S_CEM_PERDIDO': 'o 100 saiu do alcance',
     'S_PERSONAGEM': 'PERSONAGEM',
     'S_COMO': 'COMO JOGAR',
     'S_MATERIA': 'INF 321 · PROGRAMAÇÃO WEB',
@@ -67,9 +74,9 @@ S = {
     'S_PAUSA': 'PAUSA',
     'S_PAUSA1': 'START CONTINUA',
     'S_PAUSA2': 'SELECT SAI DA PROVA',
-    'S_APROVADO': 'APROVADO!',
+    'S_APROVADO': 'APROVADE!',
     'S_APROVADA': 'DUPLA APROVADA!',
-    'S_REPROVADO': 'REPROVADO',
+    'S_REPROVADO': 'REPROVADE',
     'S_REPROVADA': 'DUPLA REPROVADA',
     'S_NOTA_FINAL': 'NOTA FINAL',
     'S_RESPONDIDAS': 'DÚVIDAS RESPONDIDAS',
@@ -148,6 +155,22 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
     f.write('const unsigned char mat_k[] = {' + ', '.join(str(l[2]) for l in lay) + '};\n')
     f.write('const unsigned char mat_r[] = {' + ', '.join(str(l[3]) for l in lay) + '};\n')
     f.write('const unsigned char mat_chefe[] = {' + ', '.join(str(chefes_id.get(m[5], 255)) for m in curso.MATERIAS) + '};\n')
+    # o plano do Modo Semestre (semestre.json): as materias de cada grupo, da mais facil para a mais dificil,
+    # e as oito etapas
+    import json
+    import re
+    sem = json.loads(re.sub(r'^\s*//.*$', '', open(os.path.join(sys.argv[2], 'semestre.json'), encoding='utf-8').read(), flags=re.M))
+    grupos = list(sem['grupos'])
+    codigos = [m[0] for m in curso.MATERIAS]
+    f.write('const unsigned char sem_grupo[][6] = {' + ', '.join(
+        '{' + ', '.join(str(codigos.index(c)) for c in sem['grupos'][g]) + '}' for g in grupos) + '};\n')
+    f.write('const unsigned char sem_quantas[] = {' + ', '.join(str(len(sem['grupos'][g])) for g in grupos) + '};\n')
+    f.write('const unsigned char et_grupo[] = {' + ', '.join(str(grupos.index(e['grupo'])) for e in sem['etapas']) + '};\n')
+    f.write('const unsigned char et_dificil[] = {' + ', '.join(str(int(e.get('nivel') == 'dificil')) for e in sem['etapas']) + '};\n')
+    f.write('const unsigned char et_agravante[] = {' + ', '.join(str(e.get('agravante', 0)) for e in sem['etapas']) + '};\n')
+    f.write('const unsigned char et_aperto[] = {' + ', '.join(str(e.get('aperto', 0)) for e in sem['etapas']) + '};\n')
+    h.write(f'#define NGRUPOS {len(grupos)}\n#define NETAPAS {len(sem["etapas"])}\n'
+            'extern const unsigned char sem_grupo[][6], sem_quantas[], et_grupo[], et_dificil[], et_agravante[], et_aperto[];\n')
     # as regras de desbloqueio e as mencoes
     reg = curso.regras(sys.argv[2])
     h.write('extern const unsigned char reg_tipo[], reg_a[], reg_b[], reg_mencao[][4], reg_quantas[][4];\n'
@@ -163,8 +186,6 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
     for nome, k in (('reg_mencao', 0), ('reg_quantas', 1)):
         f.write(f'const unsigned char {nome}[][4] = {{' + ', '.join('{' + ', '.join(str(q[k]) for q in r[3]) + '}' for r in reg) + '};\n')
     # a personagem: os cabelos e as cores de personagens.json, em tres tons (claro, sombra, contorno)
-    import json
-    import re
     txt = open(os.path.join(sys.argv[2], 'personagens.json'), encoding='utf-8').read()
     pers = json.loads(re.sub(r'^\s*//.*$', '', txt, flags=re.M))
     cats = {c['id']: c for c in pers['categorias']}
