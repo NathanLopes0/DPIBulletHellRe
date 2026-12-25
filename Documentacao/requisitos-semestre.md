@@ -1763,8 +1763,9 @@ uma a cada duas.
   aos 4 s, e de novo 12 s depois de cada palavra. Na interrupção (S12), o
   professor cai com o IRQ, e a leitura do aluno não se gasta. *Se vê*: os três
   estados em cima do aluno, um aceso por letra; no estado morto, um círculo em
-  volta do professor, com a volta em si mesmo em cima e o rótulo `morto`; um `×`
-  por um instante onde cada tiro não nasceu; o carimbo `estado morto`.
+  volta do professor, com a volta em si mesmo em cima e o rótulo `sem saída`; um `×`
+  por um instante onde cada tiro não nasceu; o carimbo `sem saída`. O professor nunca é
+  chamado de morto na luta: o jogo fica anos no gabinete, com professores de verdade.
 - **lema do bombeamento** (Ponto Extra; passo 16). *Joga*: cada gasto se repete. Sai uma
   onda de 300 px na hora, e mais duas, uma a cada 1 s, de onde o aluno estiver.
   *Se vê*: a palavra em cima do aluno, com o meio bombeado a cada onda: `uvwxy`,

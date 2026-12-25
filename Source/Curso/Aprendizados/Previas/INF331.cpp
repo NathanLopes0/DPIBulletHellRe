@@ -192,7 +192,7 @@ namespace Aprendizados {
                 // O estado em volta dele, com a volta em si mesmo.
                 Circulo(q, Marca::Efeito, kProfX, kProfY, 0.1f, 16);
                 Circulo(q, Marca::Efeito, kProfX + 0.1f, kProfY - 0.07f, 0.035f, 10);
-                q.rotulos.push_back({"morto", kProfX - 0.18f, kProfY});
+                q.rotulos.push_back({"sem saída", kProfX - 0.26f, kProfY});
                 q.rotulos.push_back({"Σ", kProfX + 0.17f, kProfY - 0.1f});
             } else if (t < kComeca) {
                 // Os estados em cima do aluno: um acende a cada letra. No chao, por onde ele virou.
