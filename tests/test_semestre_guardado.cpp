@@ -75,6 +75,11 @@ TEST_CASE("Semestre guardado: o que volta do arquivo e o mesmo semestre") {
     CHECK(lido->semente == 4294967295u);
     CHECK(lido->sequencia == 7);
     CHECK(lido->matriculas == antes.matriculas);
+    // O guardado de antes dos dados gerais nao tem o codigo deles.
+    CHECK(lido->registro.empty());
+    SemestreGuardado::Dados comCodigo = antes;
+    comCodigo.registro = "00ff";
+    CHECK(IdaEVolta(comCodigo)->registro == "00ff");
 
     const Semestre::Andamento a = Semestre::Andamento::De(lido->retrato);
     REQUIRE(a.Alunos() == 2);

@@ -25,6 +25,8 @@ namespace SemestreGuardado {
         /// De quem ele e, na ordem de Retrato::alunos.
         std::vector<std::string> matriculas;
         Semestre::Retrato retrato;
+        /// O codigo dele nos dados gerais (DadosDoSemestre::Diario::Codigo); vazio no guardado por uma versao de antes.
+        std::string registro;
     };
 
     /// O nome do arquivo de quem joga: "semestre-12345.json", ou "semestre-12345-678.json" na dupla, a mesma em

@@ -181,6 +181,12 @@ PORTAS = {
     'Source/Pesquisa/Tentativas.h': 'as colunas do semestre (formato 8): vazias com etapa 0',
     'Source/Pesquisa/Tentativas.cpp': 'as colunas do semestre, so com etapa; a linha do semestre fica fora'
                                       ' da vez e do resumo',
+    'Source/Pesquisa/DadosDoSemestre.h': 'os dados gerais do modo: so o Game os anota, das funcoes do semestre, e'
+                                         ' nunca na simulacao',
+    'Source/Pesquisa/DadosDoSemestre.cpp': 'idem',
+    'Source/Pesquisa/ResumoDoSemestre.cpp': 'a pagina do resumo: so le o arquivo dos dados',
+    'Source/Pesquisa/DadosDoSemestreArquivo.h': 'o disco dos dados gerais: so o Diario o chama',
+    'Source/Pesquisa/DadosDoSemestreArquivo.cpp': 'idem',
     'Source/Scenes/Battle/RegistroDaTentativa.cpp': 'le o andamento so com EmSemestre()',
     'Source/Scenes/TelaDeRanking.h': 'declara as listas de semestres',
     'Source/Scenes/TelaDeRanking.cpp': 'as listas de semestres saem das fichas; Semestre::Liberado so decide'

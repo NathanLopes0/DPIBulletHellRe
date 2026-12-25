@@ -384,10 +384,17 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Pesquisa/Tentativas.h
         Source/Pesquisa/Experimento.cpp
         Source/Pesquisa/Experimento.h
+        Source/Pesquisa/DadosDoSemestre.cpp
+        Source/Pesquisa/DadosDoSemestre.h
+        Source/Pesquisa/ResumoDoSemestre.cpp
         Source/Simulacao/Simulacao.cpp
         Source/Simulacao/Simulacao.h
         Source/Pesquisa/TentativasArquivo.cpp
         Source/Pesquisa/TentativasArquivo.h
+        Source/Pesquisa/PlanilhaNoDisco.cpp
+        Source/Pesquisa/PlanilhaNoDisco.h
+        Source/Pesquisa/DadosDoSemestreArquivo.cpp
+        Source/Pesquisa/DadosDoSemestreArquivo.h
         Source/Personagem/Personagens.cpp
         Source/Personagem/Personagens.h
         Source/Personagem/PersonagensArquivo.cpp
@@ -1179,6 +1186,7 @@ add_executable(dpi_tests
         tests/test_plataforma.cpp
         tests/test_objetivo.cpp
         tests/test_tentativas.cpp
+        tests/test_dados_do_semestre.cpp
         tests/test_experimento.cpp
         tests/test_comunicacao.cpp
         tests/test_simulacao.cpp
@@ -1409,6 +1417,9 @@ add_executable(dpi_tests
         Source/Pesquisa/Tentativas.h
         Source/Pesquisa/Experimento.cpp
         Source/Pesquisa/Experimento.h
+        Source/Pesquisa/DadosDoSemestre.cpp
+        Source/Pesquisa/DadosDoSemestre.h
+        Source/Pesquisa/ResumoDoSemestre.cpp
         Source/Simulacao/Simulacao.cpp
         Source/Simulacao/Simulacao.h
         Source/Personagem/Personagens.cpp
