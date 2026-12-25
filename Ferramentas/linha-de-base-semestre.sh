@@ -25,8 +25,9 @@
 # piloto que monta build ja fechou o combo (--aprendizados montador) - e, na oitava prova, a de um em que
 # ele fechou dois. O overflow ele nao fecha - a carta da classe Ponto Extra vem por ultimo na mao, e ele
 # comeca pela primeira -, e o caderno dele e montado a mao, com um poder da classe de cada materia facil.
-# A c2_e8, tambem do piloto que monta build, esta aqui pela materia: e a da INF 491, a optativa que o
-# sorteio das outras lutas da oitava prova nao da. Ela passa pelas seis fases, as extras inclusive.
+# A c2_e8 e a c23_e3, tambem do piloto que monta build, estao aqui pela materia: a INF 491 e a INF 331,
+# que o sorteio das outras lutas nao da. A c2_e8 passa pelas seis fases, e a c23_e3, pelas quatro, as
+# extras inclusive. Com elas, toda materia do semestre tem uma luta gravada.
 #
 # E duas com conexoes (S13), tambem c<semente>_e<etapa>, com o caderno montado a mao: o piloto quase
 # nunca junta uma.
@@ -49,8 +50,8 @@ ETAPAS="1 2 3 4 5 6 7 8"   # as oito provas de Assets/semestre.json
 # Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, off-by-one, redundancia,
 # interrupcao e overflow), e uma prova com dois (compilacao e off-by-one). As cartas saem do sorteio (Cartas.h): se ele
 # mudar, confira na tabela que cada um ainda fecha o dele, e troque a semente do que nao fechar. A 2:8 e a
-# da INF 491: se o sorteio das provas mudar, confira que ela ainda cai.
-COMBOS="6:4:montador 8:4:montador 5:4:montador 585:4:montador 7:4:trigger,mochila,dma,overflow 40:8:montador 2:8:montador"
+# da INF 491, e a 23:3, a da INF 331: se o sorteio das provas mudar, confira que elas ainda caem.
+COMBOS="6:4:montador 8:4:montador 5:4:montador 585:4:montador 7:4:trigger,mochila,dma,overflow 40:8:montador 2:8:montador 23:3:montador"
 # As conexoes que sao so dados (Conexoes::Regra): entre as duas lutas agem onze, com todo gatilho e todo
 # efeito. A linha MEDIDA do --relatorio diz quantas vezes cada uma agiu.
 CONEXOES="3:4:corrida,observer,promise,css,bootstrap,guloso,roundrobin,malloc,realloc 3:6:fork,kill9,overclock,bombeamento,trycatch,return,deadlock,neuronio,regressao"

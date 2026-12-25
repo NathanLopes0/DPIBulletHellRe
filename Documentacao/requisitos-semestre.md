@@ -533,8 +533,8 @@ testados):
   oito etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
   piloto, uma luta por combo e uma com dois (S12, desde o passo 9), cinco em dupla
   (S11, desde o passo 15; uma delas com conexões entre os dois alunos), duas com
-  conexões (S13) e uma da INF 491, a optativa que o sorteio das outras não dá
-  (desde 25/12/2026) — 44 lutas —, comparadas quadro a quadro com as gravadas em
+  conexões (S13), e uma da INF 491 e uma da INF 331, que o sorteio das outras não dá
+  (desde 25/12/2026) — 45 lutas —, comparadas quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
