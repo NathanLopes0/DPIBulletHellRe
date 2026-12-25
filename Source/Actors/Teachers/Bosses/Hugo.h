@@ -18,7 +18,6 @@
 
 class BossProjectile;
 class DrawLinhasComponent;
-class Font;
 class Player;
 
 /// O professor do TCC, a ultima materia do curso - e a batalha mais dificil do jogo.
@@ -41,7 +40,7 @@ public:
 
     [[nodiscard]] bool Blindado() const { return mEscudo; }
 
-    /// Onde esta o alvo que falta derrubar - na defesa, a resposta certa. Vazio com a janela aberta
+    /// Onde esta o alvo que falta derrubar - na defesa, o slide da vez. Vazio com a janela aberta
     /// ou sem alvo em campo.
     [[nodiscard]] std::optional<Vector2> ObjetivoAtual() const;
 
@@ -174,8 +173,7 @@ private:
     void AbrirJanela();
     void MatarAlvos();
     void DesenharEscudo();
-    /// O placar: o texto da vez (mPrincipal) e, embaixo, o objetivo; na defesa,
-    /// a pergunta com as respostas.
+    /// O placar: o texto da vez (mPrincipal) e, embaixo, o objetivo.
     void RefazerPlacar();
 
     struct AlvoEmCampo {
@@ -185,7 +183,10 @@ private:
         Vector2 paragem;
         int k = 0;
         bool caiu = false;
+        bool espera = false;     ///< o slide que ainda nao e o da vez: o tiro o atravessa
     };
+    /// O alvo ainda conta para o tiro: nao caiu, continua em campo e esta na vez.
+    [[nodiscard]] bool PorDerrubar(const AlvoEmCampo& a) const;
     Objetivo::Etapa mEtapa = Objetivo::Etapa::Nenhuma;
     bool mEscudo = false;
     float mJanelaAte = 0.0f;
@@ -193,9 +194,6 @@ private:
     float mProximoObjetivo = 0.0f;
     std::vector<AlvoEmCampo> mAlvos;
     Variacao::Sorteio mSorteioDoObjetivo{0u};
-    Objetivo::Questao mQuestao;
-    Golpe::Materia mQuemPergunta = Golpe::Materia::Generico;
-    int mQuestoes = 0;
     std::string mPrincipal;
     std::string mPlacarFeito;
     DrawLinhasComponent* mEscudoLinhas = nullptr;
@@ -246,12 +244,8 @@ private:
     void DesenharFios();
     void DesenharAndar();
 
-    /// A resposta escrita embaixo de cada balao da defesa: no placar nao cabem tres respostas e a
-    /// pergunta.
-    std::unique_ptr<Font> mFonte;
-    std::array<Actor*, 3> mRotulos{};
-    void Rotular();
-    void ApagarRotulos();
+    /// Na defesa, acende o slide da vez e apaga os outros (Objetivo::SlideDaVez).
+    void AcenderOSlide();
 
     // ---- Final: as correcoes ----
 
