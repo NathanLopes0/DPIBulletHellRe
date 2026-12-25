@@ -102,8 +102,9 @@ namespace {
     }
 }
 
-FormaturaNasPilastras::FormaturaNasPilastras(Scene& cena, Font* fonte, const int tcc)
-    : mCena(cena), mJogo(*cena.GetGame()), mFonte(fonte), mTcc(tcc) {
+FormaturaNasPilastras::FormaturaNasPilastras(Scene& cena, Font* fonte, const int tcc,
+                                             std::function<void()> aoTocarAMarcha)
+    : mCena(cena), mJogo(*cena.GetGame()), mFonte(fonte), mTcc(tcc), mAoTocarAMarcha(std::move(aoTocarAMarcha)) {
     mBlocos = mCena.AddActor(std::make_unique<Actor>(&mCena))->AddComponent<DrawLinhasComponent>(kOrdemDosBlocos);
 }
 
@@ -223,6 +224,7 @@ void FormaturaNasPilastras::Atualizar(const float deltaTime) {
     mTempo += deltaTime;
     if (!mTocou && mTempo >= NasPilastras::kMarcha) {
         mTocou = true;
+        mAoTocarAMarcha();
         if (auto* audio = mJogo.GetAudio()) mMarcha = audio->PlaySound("formatura.wav", false);
     }
     DesenharOsBlocos();

@@ -129,6 +129,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Cadencia.h
         Source/Motor/LimiteDeSom.cpp
         Source/Motor/LimiteDeSom.h
+        Source/Motor/LeitorDaMusica.cpp
+        Source/Motor/LeitorDaMusica.h
+        Source/Regras/PartesDaMusica.cpp
+        Source/Regras/PartesDaMusica.h
         Source/Motor/Random.cpp
         Source/Motor/Math.cpp
         Source/Aluno/Progresso.cpp
@@ -488,6 +492,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/MedidaDoSemestre.h
         Source/Scenes/Battle/ClaroesDaMoldura.cpp
         Source/Scenes/Battle/ClaroesDaMoldura.h
+        Source/Scenes/Battle/MusicaDaBatalha.cpp
+        Source/Scenes/Battle/MusicaDaBatalha.h
         Source/Scenes/Battle/FundoDaBatalha.cpp
         Source/Scenes/Battle/FundoDaBatalha.h
         Source/Scenes/Battle/Colisoes.cpp
@@ -1010,6 +1016,7 @@ add_executable(dpi_tests
         tests/test_festa_da_matricula.cpp
         tests/test_cadencia.cpp
         tests/test_limite_de_som.cpp
+        tests/test_leitor_da_musica.cpp
         tests/test_path_aim.cpp
         tests/test_motion_contract.cpp
         tests/test_investida.cpp
@@ -1353,6 +1360,10 @@ add_executable(dpi_tests
         Source/Motor/Cadencia.h
         Source/Motor/LimiteDeSom.cpp
         Source/Motor/LimiteDeSom.h
+        Source/Motor/LeitorDaMusica.cpp
+        Source/Motor/LeitorDaMusica.h
+        Source/Regras/PartesDaMusica.cpp
+        Source/Regras/PartesDaMusica.h
         Source/Aluno/Exportacao.cpp
         Source/Aluno/Exportacao.h
         Source/Aluno/Ficha.cpp

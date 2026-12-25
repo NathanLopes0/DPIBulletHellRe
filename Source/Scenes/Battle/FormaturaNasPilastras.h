@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <vector>
@@ -34,8 +35,9 @@ class Scene;
 /// volta do resultado, que a batalha abre quando Terminou.
 class FormaturaNasPilastras {
 public:
-    /// 'tcc': a materia desta luta, que forma. Os alunos e o orientador sao os da sessao.
-    FormaturaNasPilastras(Scene& cena, Font* fonte, int tcc);
+    /// 'tcc': a materia desta luta, que forma. Os alunos e o orientador sao os da sessao. 'aoTocarAMarcha':
+    /// chamado quando ela comeca.
+    FormaturaNasPilastras(Scene& cena, Font* fonte, int tcc, std::function<void()> aoTocarAMarcha);
 
     /// O Botao 1 de qualquer painel, o START ou o Enter pula para o fim.
     void Processar(const Uint8* keyState);
@@ -79,6 +81,7 @@ private:
     Game& mJogo;
     Font* mFonte = nullptr;
     int mTcc = -1;
+    std::function<void()> mAoTocarAMarcha;
     std::vector<Aluno> mAlunos;
     Professor mDoCapelo;
     Professor mDoDiploma;
