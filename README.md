@@ -270,8 +270,8 @@ estão em `Documentacao/requisitos-coop.md` e `requisitos-coop-2.md`.
 professor** (um **v** vermelho em cima do aluno avisa), e, quando os dois acertam
 parecido, ele reveza. O outro fica livre para **cobrir**: derrubar um projétil que
 ia no parceiro vale inteiro, como a fase limpa. Para isso se ver, o projétil
-destrutível que vai num aluno **brilha na cor dele**. Quem foi coberto solta um
-**coração** na cor de quem cobriu: o valeu.
+destrutível que vai num aluno **brilha na cor dele**. Quem foi coberto solta uma
+**joinha** na cor de quem cobriu: o valeu.
 
 **O Ponto Extra é do outro.** Em vez de limpar a tela, um feixe sai de quem o
 gastou e dá ao parceiro um **escudo** que destrói os projéteis do chefe por três

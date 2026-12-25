@@ -1015,7 +1015,7 @@ void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t ex
     const Vector2 onde = CentroDe(*colega);
     EncherOMedidor(explicador, Ajuda::Pontos(Ajuda::Tipo::Explicacao) * fracao, onde);
     mEfeitos->Faiscar(onde, Hud::Faisca::Coleta);
-    // O valeu: o coracao sobe de quem foi ajudado, na cor de quem ajudou.
+    // O valeu: a joinha sobe de quem foi ajudado, na cor de quem ajudou.
     if (mCondicao.Ligada(Experimento::Mecanica::Valeu)) mDesenhoSobreOsAlunos->Valeu(colega, explicador);
 }
 

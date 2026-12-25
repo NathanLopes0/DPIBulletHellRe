@@ -207,7 +207,7 @@ variável do estudo —, o gabinete abre com `--condicao` (ver `gabinete.md`):
 | `sem-perto` | A dúvida de perto vale o mesmo que a de longe, e o "!!" some. |
 | `sem-devolutiva` | Quem reprova não vê onde a nota mais caiu nem o que mais o acertou. |
 | `sem-sincronia` | Os dois Pontos Extras gastos juntos dão só os dois escudos: a onda não sai. As `sincronias` continuam contadas. |
-| `sem-valeu` | Quem foi coberto não solta o coração na cor de quem cobriu. |
+| `sem-valeu` | Quem foi coberto não solta a joinha na cor de quem cobriu. |
 | `sem-sinal` | O Botão 3 não mostra o anel nem toca o som na batalha em dupla. Os `sinais` continuam contados. |
 | `sem-toque` | No resultado da dupla aprovada, o Botão 3 dos dois não faz os avatares pularem, nem estoura, nem toca a palma, e o rodapé não ensina. Os toques continuam contados em `tentativas_toques.csv`. |
 | `sem-ajuste` | O ajuste automático de dificuldade não entra: quem vem reprovando joga a prova de sempre, e a coluna `ajuste` fica em `0`. As reprovações seguidas continuam contadas na ficha. |
