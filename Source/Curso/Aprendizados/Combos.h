@@ -20,7 +20,7 @@ namespace Aprendizados {
         /// Se 'id' e um combo, e nao um aprendizado de materia.
         bool E(Id id);
         /// O combo da classe 'tipo': a compilacao (tiro), o off-by-one (raspao), a redundancia (defesa),
-        /// a interrupcao (campo) e o overflow (Ponto Extra).
+        /// a interrupcao (campo), o overflow (Ponto Extra) e o modo kernel (Foco).
         Id Do(Tipo tipo);
         /// Quantos aprendizados de materia da classe 'tipo' o caderno tem: o combo nao conta.
         int DaClasse(const Caderno& caderno, Tipo tipo);

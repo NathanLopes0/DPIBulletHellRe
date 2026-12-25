@@ -554,7 +554,8 @@ PontoExtra::Bolso Andamento::BolsoDe(const std::size_t quem) const {
 RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, const std::size_t quem, const int cosmeticos) {
     using Aprendizados::Tipo;
     static_assert(static_cast<std::size_t>(Tipo::Raspao) == RecordeDoSemestre::kRaspao &&
-                  static_cast<std::size_t>(Tipo::PontoExtra) == RecordeDoSemestre::kPontoExtra);
+                  static_cast<std::size_t>(Tipo::PontoExtra) == RecordeDoSemestre::kPontoExtra &&
+                  Aprendizados::kTipos.size() == RecordeDoSemestre::kClasses.size());
     RecordeDoSemestre::Jeito j;
     j.notas = a.Notas();
     j.refezAPrimeira = a.SubstituiuAPrimeira();

@@ -4,7 +4,9 @@
 
 #include "INF451.h"
 
+#include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace Aprendizados {
 
@@ -59,5 +61,19 @@ namespace Aprendizados {
     int RoundRobin::DaVez(const float desde) {
         if (desde <= 0.0f) return 0;
         return static_cast<int>(std::floor(desde / kQuantum)) % kGrupos;
+    }
+
+    void Sleep::Sono::Dormir(const float dt) {
+        // O que uma conexao pos acima do que o foco guarda, fica.
+        if (mGuardados < kMaximo) mGuardados = std::min(kMaximo, mGuardados + std::max(0.0f, dt));
+    }
+
+    void Sleep::Sono::Somar(const float segundos) {
+        mGuardados = std::min(kTeto, mGuardados + std::max(0.0f, segundos));
+    }
+
+    float Sleep::Sono::Acordar() {
+        const float dormiu = std::exchange(mGuardados, 0.0f);
+        return dormiu >= kMinimo ? dormiu : 0.0f;
     }
 }

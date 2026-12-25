@@ -80,4 +80,14 @@ namespace Aprendizados {
         return {Vector2(rumo.x * c + rumo.y * s, rumo.y * c - rumo.x * s),
                 Vector2(rumo.x * c - rumo.y * s, rumo.y * c + rumo.x * s)};
     }
+
+    int Gerador::Termo(const int n) {
+        int a = 1, b = 1;
+        for (int k = 0; k < std::max(0, n) % kTermos; ++k) {
+            const int proximo = a + b;
+            a = b;
+            b = proximo;
+        }
+        return a;
+    }
 }

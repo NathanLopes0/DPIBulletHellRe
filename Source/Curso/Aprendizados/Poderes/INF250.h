@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 250 (o Ricardo): o pipeline, a predicao de desvio, o
-// overclock, o ECC, o HLT e o DMA. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
-// previa da carta em Previas/INF250.cpp.
+// overclock, o ECC, o HLT, o DMA e o SIMD. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e
+// a previa da carta em Previas/INF250.cpp.
 //
 
 #pragma once
@@ -137,5 +137,13 @@ namespace Aprendizados {
         constexpr float kMeiaFaixa = 70.0f;
         /// Se 'onde' esta nela.
         bool NoBarramento(Vector2 onde, Vector2 aluno, Vector2 professor);
+    }
+
+    // ---- O SIMD (INF 250): uma instrucao, varios dados ----
+    namespace Simd {
+        /// Com o foco segurado, cada Duvida do botao sai em kPistas de uma vez, lado a lado, a kEntrePistas
+        /// (px) uma da outra. O lote, que no foco nao atira, enche tantas vezes mais depressa.
+        constexpr int kPistas = 2;
+        constexpr float kEntrePistas = 18.0f;
     }
 }

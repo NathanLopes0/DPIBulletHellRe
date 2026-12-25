@@ -208,5 +208,44 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, kX, kY});
             return q;
         }
+
+        Quadro PreviaDoMutex(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.76f;
+            constexpr float kSegura = 0.3f;
+            constexpr float kTranca = 1.0f;
+            constexpr float kBate = 2.0f;
+            constexpr float kRaio = 0.075f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            const bool trancado = t >= kTranca && t < kBate;
+            // O cadeado em cima do aluno: o arco levantado, aberto; trancado, encaixado no corpo.
+            constexpr float kCx = kX;
+            constexpr float kCy = kY - 0.2f;
+            constexpr float kMeia = 0.024f;
+            const Marca cor = trancado ? Marca::Efeito : Marca::Apagado;
+            Retangulo(q, cor, kCx - kMeia, kCy, kCx + kMeia, kCy + 0.05f);
+            Tracar(q, cor, kCx, kCy + 0.018f, kCx, kCy + 0.034f);
+            const float sobe = trancado ? 0.0f : 0.018f;
+            constexpr float kArco = 0.016f;
+            constexpr int kLados = 6;
+            for (int k = 0; k < kLados; ++k) {
+                const float a0 = Math::Pi * static_cast<float>(k) / static_cast<float>(kLados);
+                const float a1 = Math::Pi * static_cast<float>(k + 1) / static_cast<float>(kLados);
+                Tracar(q, cor, kCx + kArco * std::cos(a0), kCy - 0.016f - sobe - kArco * kAspecto * std::sin(a0),
+                       kCx + kArco * std::cos(a1), kCy - 0.016f - sobe - kArco * kAspecto * std::sin(a1));
+            }
+            Tracar(q, cor, kCx - kArco, kCy - 0.016f - sobe, kCx - kArco, kCy);
+            Tracar(q, cor, kCx + kArco, kCy - 0.016f - sobe, kCx + kArco, trancado ? kCy : kCy - sobe);
+            if (trancado) Onda(q, kX, kY, kRaio, Marca::Efeito);
+            // O tiro que ia acertar para no cadeado.
+            const float falta = kBate - t;
+            if (falta > 0.0f) NoCampo(q, Marca::TiroDoProfessor, kX - 0.05f - 0.12f * falta, kY - 0.08f - 0.24f * falta);
+            else if (falta > -0.4f) Xis(q, Marca::Efeito, kX - 0.05f, kY - 0.08f, 0.02f);
+            if (trancado) q.rotulos.push_back({"lock()", kX + 0.15f, kCy + 0.02f});
+            else if (t >= kBate && t < kBate + 0.8f) q.rotulos.push_back({"unlock()", kX + 0.16f, kCy + 0.02f});
+            Focar(q, kX, kY, t >= kSegura && t < 3.0f);
+            return q;
+        }
     }
 }

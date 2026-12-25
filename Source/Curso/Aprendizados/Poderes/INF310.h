@@ -1,6 +1,6 @@
 //
 // As regras puras dos poderes da INF 310 (o Vitor): o fork(), o RPC, o deadlock, a condicao de corrida, o
-// semaforo e o produtor-consumidor. O lado SDL de cada um esta em
+// semaforo, o produtor-consumidor e o mutex. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF310.cpp.
 //
 
@@ -117,5 +117,16 @@ namespace Aprendizados {
         float AMais(int noBolso);
         /// Se a estrela que fechou agora espera, com 'noBolso' de 'cabem' e 'esperando' ja na fila.
         bool Segura(int noBolso, int cabem, int esperando);
+    }
+
+    // ---- O mutex (INF 310): um de cada vez na regiao critica, e no foco ela e o aluno ----
+    namespace Mutex {
+        /// lock() depois de kTranca s com o foco segurado: trancado, o proximo tiro que acertar o aluno nao
+        /// conta, e o cadeado se abre. Soltar o foco tambem o abre, e a espera de trancar recomeca.
+        constexpr float kTranca = 1.0f;
+        /// Usado, ele leva kRecarga (s) ate poder trancar de novo, com o foco ou sem ele.
+        constexpr float kRecarga = 6.0f;
+        /// Logo depois do acerto que ele segurou, o aluno passa este tempo (s) sem levar tiro.
+        constexpr float kGraca = 0.6f;
     }
 }

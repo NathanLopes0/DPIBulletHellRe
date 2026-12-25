@@ -251,12 +251,14 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);
             if (plano[k].agravante > 0) CHECK(Agravantes::DaMateria(codigo).has_value());
-            // Toda escolha tem um poder que libera o Ponto Extra (D16): sao sete chances.
+            // Toda escolha tem um poder que libera o Ponto Extra (D16) e um que libera o Modo Foco (D20): sao
+            // sete chances de cada.
             const std::vector<Aprendizados::Id> daMateria = Aprendizados::DaMateria(codigo);
             if (k + 1 < plano.size()) {
-                CHECK(std::any_of(daMateria.begin(), daMateria.end(), [](const Aprendizados::Id id) {
-                    return Aprendizados::Da(id).tipo == Aprendizados::Tipo::PontoExtra;
-                }));
+                for (const Aprendizados::Tipo tipo : {Aprendizados::Tipo::PontoExtra, Aprendizados::Tipo::Foco}) {
+                    CHECK(std::any_of(daMateria.begin(), daMateria.end(),
+                                      [tipo](const Aprendizados::Id id) { return Aprendizados::Da(id).tipo == tipo; }));
+                }
             }
         }
     }

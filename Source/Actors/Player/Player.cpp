@@ -104,8 +104,9 @@ void Player::LerManche(const Uint8* keyState) {
     // e o piloto da simulacao, que a escreve direto, a devolve.
     const Vector2 daPlataforma = mCorpo->GetVelocity();
     // O piloto da simulacao nao segura o foco: a medida e a de sempre. Com --em-foco, segura - a
-    // medida do fio da dupla (Game::FocoDoPiloto). Sem piloto, o manche abaixo decide.
-    mFocado = GetScene()->GetGame()->FocoDoPiloto();
+    // medida do fio da dupla (Game::FocoDoPiloto) -, e com a classe Foco do semestre tambem. Sem piloto, o
+    // manche abaixo decide.
+    mFocado = mFocoLiberado && (GetScene()->GetGame()->FocoDoPiloto() || mPiloto.SeguraOFoco(*this));
     if (mPiloto.Dirigir(*this, *mCorpo, mAndando)) {
         if (mChao) {
             mIntencao = mCorpo->GetVelocity();
@@ -116,7 +117,7 @@ void Player::LerManche(const Uint8* keyState) {
 
     // A velocidade e lida com o fator da corrente e o do foco; kVelocidade fica intacta.
     const Painel::Jogador eu = MeuPainel();
-    mFocado = Painel::FocoApertado(keyState, eu);
+    mFocado = mFocoLiberado && Painel::FocoApertado(keyState, eu);
     const float velocidade = VelocidadeDeAndar();
 
     const auto apertado = [&](const Painel::Direcao d) { return Painel::Apertado(keyState, eu, d); };
@@ -164,8 +165,9 @@ void Player::AndarNaPlataforma(const float deltaTime) {
 }
 
 void Player::LerBotaoDeTiro(const Uint8* keyState) {
-    // A sobrecarga trava o tiro, e o branco tambem. O piloto da simulacao atira sempre que pode (--atira).
-    if (TravadoPelaSobrecarga() || mDeBranco) return;
+    // A sobrecarga trava o tiro, o branco tambem, e o foco de quem enche o lote. O piloto da simulacao atira
+    // sempre que pode (--atira).
+    if (TiroTravado() || (mFocado && mSeguraOTiroNoFoco)) return;
     const bool atira = GetScene()->GetGame()->ConfiguracaoDaSimulacao().atira ||
                        Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Um);
     if (atira) Atirar();

@@ -1,6 +1,6 @@
 //
 // As regras puras dos poderes da INF 340 (o Luizinho): a avaliacao preguicosa, o duck typing, o
-// try/catch, o coletor de lixo, o escopo e a sobrecarga de operador. O lado SDL de cada um esta em
+// try/catch, o coletor de lixo, o escopo, a sobrecarga de operador e o gerador. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF340.cpp.
 //
 
@@ -97,5 +97,19 @@ namespace Aprendizados {
         constexpr float kGraus = 14.0f;
         /// Os rumos das duas a mais de uma Duvida que sai no rumo 'rumo'.
         std::array<Vector2, 2> Leque(Vector2 rumo);
+    }
+
+    // ---- O gerador (INF 340): a funcao que devolve um valor por vez, e lembra onde parou ----
+    namespace Gerador {
+        /// yield a cada kEntre s com o foco segurado: a sequencia de Fibonacci em Duvidas a mais, abertas em
+        /// leque no professor. Depois de kTermos ela recomeca; solto o foco, ele lembra onde parou.
+        constexpr float kEntre = 1.0f;
+        constexpr int kTermos = 6;
+        /// O termo 'n' (0, 1, 2...): 1, 1, 2, 3, 5, 8, e de novo.
+        int Termo(int n);
+        /// O leque dele: os graus entre uma Duvida e outra.
+        constexpr float kGraus = 5.0f;
+        /// Puxado por uma conexao, list(g): a sequencia inteira, um termo a cada tanto (s).
+        constexpr float kEntreTermos = 0.12f;
     }
 }

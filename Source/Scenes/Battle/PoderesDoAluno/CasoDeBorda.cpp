@@ -34,6 +34,12 @@ namespace {
     public:
         explicit CasoDeBorda(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
+        /// Puxado por uma conexao, o defeito aparece sem os raspoes.
+        void AgirAgora(Campo& campo) override {
+            Achar(campo);
+            Agiu();
+        }
+
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
@@ -58,10 +64,14 @@ namespace {
         }
 
         bool Agir(Campo& campo, const Aprendizados::Raspoes::TiroRente& /*rente*/) override {
+            Achar(campo);
+            return true;
+        }
+
+        void Achar(Campo& campo) {
             mDuvidas = kDuvidas;
             Carimbar(campo, std::string(Teste(kRaspoes)) + ": falhou!");
             campo.Tocar("toque.wav", 45);
-            return true;
         }
 
         /// As Duvidas que saem levam a carga. A que um poder soltou nao a gasta: ela e de quem atira.

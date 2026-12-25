@@ -15,7 +15,7 @@ namespace Aprendizados {
     /// O poder em miniatura, para a carta da escolha: um campo de 1 x 1 (o professor em cima, o
     /// aluno embaixo) em pontos, tracos e rotulos curtos - como a previa dos
     /// poderes de orientador (Poder::Previa), mas sem legenda: a carta ja diz o que ele faz. Volta ao comeco a cada kCicloDaPrevia.
-    enum class Marca { Aluno, Professor, TiroDoProfessor, Duvida, Efeito, Apagado, Estrela };
+    enum class Marca { Aluno, Professor, TiroDoProfessor, Duvida, Efeito, Apagado, Estrela, Foco };
     struct Ponto {
         Marca marca = Marca::Duvida;
         float x = 0.0f;

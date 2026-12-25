@@ -109,10 +109,18 @@ public:
 
     /// Se o aluno segura o foco neste quadro (Painel::TeclaDoFoco): anda devagar e mostra a hitbox.
     [[nodiscard]] bool Focado() const { return mFocado; }
+    /// Se o Botao 4 vale para ele. De sempre, sim; quem o tranca e o Modo Semestre, ate o primeiro aprendizado
+    /// da classe Foco (Aprendizados::Foco): trancado, segurar nao faz nada.
+    void LiberarOFoco(const bool liberado) { mFocoLiberado = liberado; }
+    [[nodiscard]] bool FocoLiberado() const { return mFocoLiberado; }
+    /// Se ele para de atirar enquanto segura o foco: as Duvidas vao para o lote (INF 420).
+    void SegurarOTiroNoFoco(const bool segura) { mSeguraOTiroNoFoco = segura; }
+    /// A que fracao da velocidade ele anda no foco. Quem a muda e o combo da classe Foco.
+    void DefinirFatorDoFoco(const float fator) { mFatorDoFoco = fator; }
 
     /// Quao rapido o aluno anda neste instante, ja com a corrente e o foco. Fonte unica.
     [[nodiscard]] float VelocidadeDeAndar() const {
-        return kVelocidade * (mTempoDeCorrente > 0.0f ? mFatorDaCorrente : 1.0f) * (mFocado ? kFatorDoFoco : 1.0f) *
+        return kVelocidade * (mTempoDeCorrente > 0.0f ? mFatorDaCorrente : 1.0f) * (mFocado ? mFatorDoFoco : 1.0f) *
                (mTempoDeImpulso > 0.0f ? mFatorDoImpulso : 1.0f);
     }
 
@@ -134,6 +142,8 @@ public:
     /// e o aluno fica cinza - mas continua andando. Quem decide entrar e sair e a batalha.
     void DefinirDeBranco(bool deBranco) { mDeBranco = deBranco; }
     [[nodiscard]] bool DeBranco() const { return mDeBranco; }
+    /// Se o botao de tiro nao vale agora: na sobrecarga, ou de branco.
+    [[nodiscard]] bool TiroTravado() const { return TravadoPelaSobrecarga() || mDeBranco; }
 
     /// Se o Botao 2 gastaria um Ponto Extra agora: ha um no bolso, e a espera do ultimo ja passou.
     /// E o que o convite da sincronia pergunta antes de acender (requisitos-coop-2.md, D17).
@@ -247,6 +257,9 @@ private:
     SDL_Color mTintaDoReforco{255, 255, 255, 255};
     /// O foco segurado neste quadro: anda devagar e mostra a hitbox.
     bool mFocado = false;
+    bool mFocoLiberado = true;
+    bool mSeguraOTiroNoFoco = false;
+    float mFatorDoFoco = kFatorDoFoco;
     /// De branco: nao pergunta (DefinirDeBranco).
     bool mDeBranco = false;
     float mPulsoDoBranco = 0.0f;

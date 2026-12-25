@@ -98,7 +98,7 @@ TEST_CASE("Sinais: o combo e a conexao soltam tres ondas maiores; os outros, uma
 }
 
 TEST_CASE("Sinais: cada classe tem a forma dela, dentro do circulo da onda") {
-    const std::vector<Tipo> classes{Tipo::Tiro, Tipo::Raspao, Tipo::Defesa, Tipo::Campo, Tipo::PontoExtra};
+    const auto& classes = Aprendizados::kTipos;
     const auto iguais = [](const std::vector<S::Risco>& a, const std::vector<S::Risco>& b) {
         return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const S::Risco& r, const S::Risco& s) {
             return std::hypot(r.x0 - s.x0, r.y0 - s.y0) + std::hypot(r.x1 - s.x1, r.y1 - s.y1) < 0.001f;

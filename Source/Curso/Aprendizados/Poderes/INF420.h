@@ -1,6 +1,6 @@
 //
 // As regras puras dos poderes da INF 420 (o Julio): os agentes, a retropropagacao, o neuronio, os
-// guardrails, a alucinacao e o aprendizado por reforco. O lado SDL de cada um esta em
+// guardrails, a alucinacao, o aprendizado por reforco e o lote. O lado SDL de cada um esta em
 // Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF420.cpp.
 //
 
@@ -135,5 +135,21 @@ namespace Aprendizados {
         float Onda(int recompensa);
         /// O "+r" sobe do aluno por tanto tempo (s).
         constexpr float kMostra = 0.9f;
+    }
+
+    // ---- O lote (INF 420): a rede nao aprende um exemplo por vez, e sim um lote deles ----
+    namespace Lote {
+        /// Com o foco segurado o aluno nao atira, e as Duvidas vao para o lote: ele enche em kSegundos, com
+        /// kMaximo delas - no mesmo tempo, o botao atiraria umas 25. Ao soltar, o lote inteiro vai no professor
+        /// de uma vez.
+        constexpr float kSegundos = 3.0f;
+        constexpr int kMaximo = 32;
+        /// Quantas ha no lote com 'fracao' (0 a 1) dele cheia.
+        int Quantas(float fracao);
+        /// A matriz do lote: kColunas por linha, com kCelula (px) de uma celula a outra. Onde fica a Duvida
+        /// 'k', do centro dela: a primeira no canto de cima, a esquerda.
+        constexpr int kColunas = 8;
+        constexpr float kCelula = 9.0f;
+        Vector2 Lugar(int k);
     }
 }

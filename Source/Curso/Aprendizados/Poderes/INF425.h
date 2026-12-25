@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 425 (o Daniel): a regressao, o outlier, o k-medias, a correlacao, o
-// histograma e o bootstrap. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
-// carta em Previas/INF425.cpp.
+// histograma, o bootstrap e a amostragem. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a
+// previa da carta em Previas/INF425.cpp.
 //
 
 #pragma once
@@ -145,5 +145,15 @@ namespace Aprendizados {
         /// Gastar sorteia uma amostra dos tiros do professor, e ela some: um sim, um nao, na ordem em que estao
         /// em campo. Se o de indice 'i' esta nela.
         bool NaAmostra(std::size_t i);
+    }
+
+    // ---- A amostragem (INF 425): alguns poucos dizem o que todos fazem ----
+    namespace Amostragem {
+        /// A cada kEntre s com o foco segurado, o tiro mais perto do aluno que ainda nao esta na amostra, a ate
+        /// kAlcance (px), entra nela; ate kMaximo. Marcado, ele ainda acerta. Ao soltar o foco, os da amostra
+        /// viram Duvidas no professor.
+        constexpr float kEntre = 0.25f;
+        constexpr int kMaximo = 10;
+        constexpr float kAlcance = 320.0f;
     }
 }

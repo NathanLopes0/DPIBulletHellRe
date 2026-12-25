@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "../../../Motor/Math.h"
@@ -214,6 +216,39 @@ namespace Aprendizados {
             }
             if (t >= kVolta) q.rotulos.push_back({"com reposição", 0.8f, kY - 0.04f});
             q.pontos.push_back({Marca::Aluno, kX, kY});
+            return q;
+        }
+
+        Quadro PreviaDaAmostragem(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.84f;
+            constexpr float kProfY = 0.12f;
+            constexpr float kPrimeiro = 0.3f;
+            constexpr float kEntre = 0.2f;
+            constexpr float kSolta = 2.0f;
+            constexpr float kVoa = 0.7f;
+            constexpr int kNaAmostra = 8;
+            q.pontos.push_back({Marca::Professor, 0.5f, kProfY});
+            // Os mais perto do aluno entram na amostra, um de cada vez; ao soltar, eles viram Duvidas.
+            std::vector<std::pair<float, float>> tiros = CampoCheio();
+            std::sort(tiros.begin(), tiros.end(), [](const auto& a, const auto& b) {
+                return std::hypot(a.first - kX, (a.second - kY) / kAspecto) < std::hypot(b.first - kX, (b.second - kY) / kAspecto);
+            });
+            const int marcados = std::clamp(static_cast<int>(std::floor((t - kPrimeiro) / kEntre)) + 1, 0, kNaAmostra);
+            for (std::size_t k = 0; k < tiros.size(); ++k) {
+                const auto& [x, y] = tiros[k];
+                const bool naAmostra = static_cast<int>(k) < marcados;
+                if (naAmostra && t >= kSolta) {
+                    const float u = Fase(t, kSolta, kSolta + kVoa);
+                    if (u < 1.0f) q.pontos.push_back({Marca::Duvida, x + (0.5f - x) * u, y + (kProfY + 0.05f - y) * u});
+                    continue;
+                }
+                q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+                if (naAmostra) Onda(q, x, y, 0.024f, Marca::Efeito);
+            }
+            if (marcados > 0 && t < kSolta + kVoa) q.rotulos.push_back({"n = " + std::to_string(marcados), kX + 0.17f, kY});
+            Focar(q, kX, kY, t < kSolta);
             return q;
         }
     }

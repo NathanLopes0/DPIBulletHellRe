@@ -203,7 +203,7 @@ TEST_CASE("RecordeDoSemestre: as mencoes de como o semestre foi jogado") {
     CHECK_FALSE(Ganhou(concluiu, raspao, Mencao::TurmaDourada));
 }
 
-TEST_CASE("Progresso: as classes fechadas somam entre semestres, e a quinta da a turma dourada") {
+TEST_CASE("Progresso: as classes fechadas somam entre semestres, e a sexta da a turma dourada") {
     Progresso p;
     const Marca m = UmSemestre(3, 2, 70.0f, "a,b,c");
     for (std::size_t i = 0; i < RecordeDoSemestre::kClasses.size(); ++i) {
@@ -216,7 +216,7 @@ TEST_CASE("Progresso: as classes fechadas somam entre semestres, e a quinta da a
         else CHECK(novas == std::vector<Mencao>{Mencao::TurmaDourada});
         if (i == 2) {
             CHECK(RecordeDoSemestre::FaltaParaADourada(p.ClassesFechadas()) ==
-                  "Para a versão dourada, falta fechar: Campo, Ponto Extra.");
+                  "Para a versão dourada, falta fechar: Campo, Ponto Extra, Foco.");
         }
     }
     CHECK(RecordeDoSemestre::FaltaParaADourada(p.ClassesFechadas()).empty());
@@ -274,10 +274,10 @@ TEST_CASE("Semestre: o jeito do aluno sai do andamento") {
     CHECK(j.notas == std::vector<float>{75.0f});
     CHECK(j.emDupla);
     CHECK(j.cosmeticos == 2);
-    CHECK(j.fechou == std::array<bool, 5>{false, true, false, false, false});
+    CHECK(j.fechou == std::array<bool, 6>{false, true, false, false, false, false});
     CHECK(j.conexoes == static_cast<int>(Aprendizados::Conexoes::Ativas(um).size()));
     CHECK(j.conexoes >= 1);
-    CHECK(Semestre::JeitoDe(a, 1, 0).fechou == std::array<bool, 5>{});
+    CHECK(Semestre::JeitoDe(a, 1, 0).fechou == std::array<bool, 6>{});
 
     // Recusar todas as cartas deixa o caderno vazio: a Autodidata.
     Semestre::Andamento sem(provas);

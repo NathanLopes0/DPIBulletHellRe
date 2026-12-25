@@ -1412,6 +1412,10 @@ bool Game::FocoDoPiloto() const {
     return mSimulacao.FocoDoPiloto(mQuadro);
 }
 
+bool Game::PilotoNoFoco() const {
+    return Simulacao::NoCicloDoFoco(mQuadro, mSimulacao.passo, Simulacao::kSeguraOFoco, Simulacao::kSoltaOFoco);
+}
+
 std::uint32_t Game::SementeDaProvaDoSemestre() const {
     if (!mSemestre) return Semestre::SementeDaProva(mSementeDoSemestre, 0);
     return Semestre::SementeDaProva(mSementeDoSemestre, mSemestre->Feitas(), mSemestre->NaSubstitutiva());

@@ -10,6 +10,7 @@
 #include "Battle.h"
 #include "MedidaDoSemestre.h"
 #include "PoderesDoAluno/Campo.h"
+#include "PoderesDoAluno/FocoEmCampo.h"
 #include "PoderesDoAluno/RaspaoEmCampo.h"
 #include "PoderesDoAluno/SinaisEmCampo.h"
 #include "PoderesDoAluno/TirosDoProfessor.h"
@@ -44,6 +45,9 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
             mSinais->Vigiar(*poder, {Aprendizados::Da(id).tipo}, Aprendizados::Combos::E(id), mCampo->Cor());
             if (Aprendizados::Da(id).tipo == Aprendizados::Tipo::Raspao && !mFaixa) {
                 mFaixa = std::make_unique<PoderesDoAluno::FaixaDoRaspao>();
+            }
+            if (Aprendizados::Da(id).tipo == Aprendizados::Tipo::Foco && !mVisor) {
+                mVisor = std::make_unique<PoderesDoAluno::VisorDoFoco>();
             }
             mPoderes.push_back(std::move(poder));
             mIds.push_back(id);
@@ -119,14 +123,14 @@ void AprendizadosEmCampo::Medindo(const std::string& quem, const PoderesDoAluno:
 
 bool AprendizadosEmCampo::DesfazerOAcerto(const Player& aluno) {
     if (&aluno != &mAluno) return false;
-    // Primeiro os de ritmo (o try aberto, o nao-determinismo), que voltam sozinhos na proxima vez; so
-    // depois os de uso unico (o snapshot, o ECC, os combos), que guardam a vez para o acerto que os de
-    // ritmo nao pegariam. Em cada grupo, na ordem do caderno (os combos depois da carta que os
+    // Primeiro os que voltam (o try aberto, o nao-determinismo, o mutex trancado); so depois os que
+    // demoram ou tem uma vez so (o snapshot, o ECC, os combos), que guardam a vez para o acerto que os
+    // primeiros nao pegariam. Em cada grupo, na ordem do caderno (os combos depois da carta que os
     // fechou): o primeiro que desfaz gasta a vez dele.
-    for (const bool deRitmo : {true, false}) {
+    for (const bool volta : {true, false}) {
         for (size_t k = 0; k < mPoderes.size(); ++k) {
             const auto& poder = mPoderes[k];
-            if ((poder->SeuRitmo() != nullptr) != deRitmo) continue;
+            if (poder->VoltaLogo() != volta) continue;
             bool desfez = false;
             Medindo(mChaves[k], *poder, [&] { desfez = poder->DesfazerOAcerto(*mCampo); });
             if (!desfez) continue;
@@ -153,6 +157,7 @@ void AprendizadosEmCampo::AoPassarOTempo(Battle& /*b*/, const float deltaTime, c
     if (mCampo->estrelas) mCampo->estrelas->Andar(deltaTime);
     SoltarAsEstrelas();
     if (mFaixa) mFaixa->Atualizar(deltaTime);
+    if (mVisor) mVisor->Atualizar(*mCampo, deltaTime);
     for (size_t k = 0; k < mPoderes.size(); ++k) {
         const auto& poder = mPoderes[k];
         // O relogio de cada poder anda com o da luta: com combo, mais devagar na vez (S12). A vez e o que a
@@ -188,6 +193,7 @@ void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {
     mCampo->Linhas().Limpar();
     mSinais->Desenhar(*mCampo);
     if (mFaixa) mFaixa->Desenhar(*mCampo);
+    if (mVisor) mVisor->Desenhar(*mCampo);
     for (const auto& poder : mPoderes) poder->Desenhar(*mCampo);
     for (const auto& conexao : mConexoes) conexao->Desenhar(*mCampo);
 }

@@ -66,4 +66,12 @@ namespace Aprendizados {
         /// A que nao cabe no bolso transborda: uma onda curta, ate tantos px do aluno.
         constexpr float kAlcance = 260.0f;
     }
+
+    // ---- O modo kernel (o combo de Foco): o foco sem o preco dele ----
+    namespace ModoKernel {
+        /// Com ele, o aluno anda no foco a kAnda da velocidade de sempre, e nao pela metade, e o que os poderes
+        /// da classe contam com o foco segurado anda kRapidez vezes mais depressa.
+        constexpr float kAnda = 0.8f;
+        constexpr float kRapidez = 1.5f;
+    }
 }

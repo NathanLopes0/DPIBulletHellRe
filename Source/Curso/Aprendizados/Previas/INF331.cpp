@@ -233,5 +233,27 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, ax, kY});
             return q;
         }
+
+        Quadro PreviaDaPalavraVazia(const float t) {
+            Quadro q;
+            constexpr float kX = 0.5f;
+            constexpr float kY = 0.72f;
+            constexpr float kSegura = 0.5f;
+            constexpr float kSolta = 2.8f;
+            constexpr float kHitbox = 0.042f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // Os tiros passam por onde a hitbox estava: encolhida, ela nao encosta em nenhum.
+            for (int n = 0; n < 6; ++n) {
+                const float lado = n % 2 == 0 ? -1.0f : 1.0f;
+                const float y = kY + 0.5f * (t - 1.1f - 0.3f * static_cast<float>(n));
+                if (y > 0.18f) NoCampo(q, Marca::TiroDoProfessor, kX + 0.032f * lado, y);
+            }
+            const float aberta = std::min(Fase(t, kSegura, kSegura + PalavraVazia::kAbre), 1.0f - Fase(t, kSolta, kSolta + PalavraVazia::kAbre));
+            Onda(q, kX, kY, PalavraVazia::Raio(kHitbox, aberta), Marca::Efeito);
+            const bool foco = t >= kSegura && t < kSolta;
+            if (foco) q.rotulos.push_back({"ε", kX + 0.12f, kY});
+            Focar(q, kX, kY, foco);
+            return q;
+        }
     }
 }

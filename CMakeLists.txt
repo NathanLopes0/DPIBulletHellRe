@@ -256,6 +256,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Combos.h
         Source/Curso/Aprendizados/Estrelas.cpp
         Source/Curso/Aprendizados/Estrelas.h
+        Source/Curso/Aprendizados/Foco.cpp
+        Source/Curso/Aprendizados/Foco.h
         Source/Curso/Aprendizados/Andares.cpp
         Source/Curso/Aprendizados/Andares.h
         Source/Curso/Aprendizados/Conexoes.cpp
@@ -544,6 +546,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/TirosDoProfessor.h
         Source/Scenes/Battle/PoderesDoAluno/RaspaoEmCampo.cpp
         Source/Scenes/Battle/PoderesDoAluno/RaspaoEmCampo.h
+        Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.cpp
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp
@@ -624,11 +628,25 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/Bootstrap.cpp
         Source/Scenes/Battle/PoderesDoAluno/EntregaContinua.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overcommit.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Join.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Recursao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Simd.cpp
+        Source/Scenes/Battle/PoderesDoAluno/PalavraVazia.cpp
+        Source/Scenes/Battle/PoderesDoAluno/BuscaBinaria.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Polling.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Gerador.cpp
+        Source/Scenes/Battle/PoderesDoAluno/While.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Mutex.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Lote.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Amostragem.cpp
+        Source/Scenes/Battle/PoderesDoAluno/CodeFreeze.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Sleep.cpp
         Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
         Source/Scenes/Battle/PoderesDoAluno/OffByOne.cpp
         Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
         Source/Scenes/Battle/PoderesDoAluno/Interrupcao.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overflow.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ModoKernel.cpp
         Source/Scenes/Battle/PoderesDoAluno/Conexoes.cpp
         Source/Scenes/Battle/FaixaDaNota.cpp
         Source/Scenes/Battle/FaixaDaNota.h
@@ -1090,6 +1108,7 @@ add_executable(dpi_tests
         tests/test_transicao.cpp
         tests/test_ponto_extra.cpp
         tests/test_estrelas.cpp
+        tests/test_foco.cpp
         tests/test_ajuda.cpp
         tests/test_ajudas_puras.cpp
         tests/test_branco.cpp
@@ -1273,6 +1292,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Cartas.cpp
         Source/Curso/Aprendizados/Combos.cpp
         Source/Curso/Aprendizados/Estrelas.cpp
+        Source/Curso/Aprendizados/Foco.cpp
         Source/Curso/Aprendizados/Andares.cpp
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Alvos.cpp

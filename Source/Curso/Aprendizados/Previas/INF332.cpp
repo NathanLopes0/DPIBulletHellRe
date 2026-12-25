@@ -262,5 +262,41 @@ namespace Aprendizados {
             q.pontos.push_back({Marca::Aluno, kX, kY});
             return q;
         }
+
+        Quadro PreviaDaBuscaBinaria(const float t) {
+            Quadro q;
+            constexpr float kX = 0.41f;
+            constexpr float kY = 0.82f;
+            constexpr float kPrimeiro = 0.7f;
+            constexpr float kEntre = 0.75f;
+            constexpr float kRisca = 0.35f;
+            constexpr float kTopo = 0.22f;
+            constexpr float kPe = 0.92f;
+            q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
+            // A cada passo, a metade em que o aluno nao esta e riscada, e os tiros dela somem.
+            BuscaBinaria::Busca busca;
+            BuscaBinaria::Trecho resta{0.0f, 1.0f};
+            for (int k = 0; k < 3; ++k) {
+                const float quando = kPrimeiro + kEntre * static_cast<float>(k);
+                if (t < quando) break;
+                const BuscaBinaria::Trecho fora = busca.Passo(kX, 0.0f, 1.0f);
+                resta = busca.Resta();
+                const float meio = kX < fora.lo ? fora.lo : fora.hi;
+                Tracar(q, Marca::Efeito, meio, kTopo, meio, kPe);
+                if (t >= quando + kRisca) continue;
+                const float largura = fora.hi - fora.lo;
+                for (int linha = 0; linha < 5; ++linha) {
+                    const float y = kTopo + 0.06f + 0.14f * static_cast<float>(linha);
+                    Tracar(q, Marca::Efeito, fora.lo + 0.1f * largura, y + 0.05f, fora.hi - 0.1f * largura, y);
+                }
+            }
+            for (const auto& [x, y] : CampoCheio()) {
+                if (resta.Tem(x)) q.pontos.push_back({Marca::TiroDoProfessor, x, y});
+            }
+            q.rotulos.push_back({"lo", std::clamp(resta.lo, 0.05f, 0.95f), 0.96f});
+            q.rotulos.push_back({"hi", std::clamp(resta.hi, 0.05f, 0.95f), 0.96f});
+            Focar(q, kX, kY, t >= 0.2f && t < 3.0f);
+            return q;
+        }
     }
 }

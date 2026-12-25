@@ -157,6 +157,8 @@ public:
     [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
     /// Se o piloto da simulacao segura o foco agora: o da linha de comando (Simulacao::FocoDoPiloto).
     [[nodiscard]] bool FocoDoPiloto() const;
+    /// O mesmo, para o piloto que aprendeu a usar o foco no Modo Semestre: em ciclos (Simulacao::kSeguraOFoco).
+    [[nodiscard]] bool PilotoNoFoco() const;
     /// A semente da batalha da prova da vez (Semestre::SementeDaProva).
     [[nodiscard]] std::uint32_t SementeDaProvaDoSemestre() const;
     /// A semente do semestre em curso: a que o tentativas.csv grava (formato 7).

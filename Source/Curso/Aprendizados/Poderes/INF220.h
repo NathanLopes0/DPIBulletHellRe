@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 220 (o Thiago): o SELECT, o ORDER BY, o ROLLBACK, o DISTINCT, o
-// LIMIT e o TRIGGER. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em
-// Previas/INF220.cpp.
+// LIMIT, o JOIN e o TRIGGER. O lado SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da
+// carta em Previas/INF220.cpp.
 //
 
 #pragma once
@@ -95,6 +95,15 @@ namespace Aprendizados {
             /// Quantos saem nestes 'dt' s.
             int Andar(float dt);
         };
+    }
+
+    // ---- O JOIN (INF 220): no foco, dois tiros viram uma linha so, e ela e do aluno ----
+    namespace Join {
+        /// A cada kEntre s com o foco segurado, os dois tiros mais perto do aluno, a ate kAlcance (px), se
+        /// juntam no meio do caminho entre eles, em kJunta (s), e saem dali como uma Duvida no professor.
+        constexpr float kEntre = 1.0f;
+        constexpr float kAlcance = 260.0f;
+        constexpr float kJunta = 0.2f;
     }
 
     // ---- O TRIGGER (INF 220): pegar uma estrela apaga os tiros em volta ----

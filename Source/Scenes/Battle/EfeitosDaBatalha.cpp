@@ -23,8 +23,8 @@ void EfeitosDaBatalha::Faiscar(const Vector2& onde, const Hud::Faisca tipo, cons
     mFaiscas.push_back({onde, tipo, 0.0f, quem});
 }
 
-void EfeitosDaBatalha::SoltarOnda(const Vector2& centro, const float alcance) {
-    mOndas.push_back(Onda{centro, alcance, 0.0f});
+void EfeitosDaBatalha::SoltarOnda(const Vector2& centro, const float alcance, const std::optional<SDL_Color> cor) {
+    mOndas.push_back(Onda{centro, alcance, cor, 0.0f});
 }
 
 void EfeitosDaBatalha::AvancarOndas(const float deltaTime, const std::vector<std::unique_ptr<BossProjectile>>& projeteis) {
@@ -42,7 +42,7 @@ void EfeitosDaBatalha::AvancarOndas(const float deltaTime, const std::vector<std
             p->Kill();
             mDissolvidos.push_back(p.get());
             Faiscar(onde, Hud::Faisca::Dissolvido);
-            if (mMoedas.size() < kMaximoDeMoedas) mMoedas.push_back(Moeda{onde, 0.0f});
+            if (!o.cor && mMoedas.size() < kMaximoDeMoedas) mMoedas.push_back(Moeda{onde, 0.0f});
         }
     }
     mOndas.erase(std::remove_if(mOndas.begin(), mOndas.end(),
@@ -157,8 +157,9 @@ void EfeitosDaBatalha::Desenhar(const float deltaTime, const Vector2& pontaDaBar
         for (int k = 0; k < 3; ++k) {
             const float rk = raio - static_cast<float>(k) * 7.0f;
             if (rk <= 0.0f) continue;
-            const SDL_Color cor{255, static_cast<Uint8>(225 - 25 * k), static_cast<Uint8>(120 - 30 * k),
-                                alfa(some * (1.0f - 0.3f * static_cast<float>(k)))};
+            SDL_Color cor{255, static_cast<Uint8>(225 - 25 * k), static_cast<Uint8>(120 - 30 * k),
+                          alfa(some * (1.0f - 0.3f * static_cast<float>(k)))};
+            if (o.cor) cor = SDL_Color{o.cor->r, o.cor->g, o.cor->b, cor.a};
             for (const auto& [a, b] : PontoExtra::Anel(o.centro, rk, lados)) mLinhas->Acrescentar(a, b, cor);
         }
     }

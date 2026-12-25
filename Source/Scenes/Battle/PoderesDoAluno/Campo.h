@@ -131,6 +131,10 @@ namespace PoderesDoAluno {
         std::optional<Vector2> tituloDaVm;
         bool restaurando = false;
 
+        /// Quantas Duvidas saem por vez no foco (o SIMD): o lote, que nele nao atira, enche tantas vezes mais
+        /// depressa.
+        int pistas = 1;
+
         /// O HLT deste aluno parou o clock: os tiros do professor estao congelados.
         bool clockParado = false;
         /// Leva 'tiro' 'dx' px para o lado. O HLT deste aluno segura cada tiro congelado no lugar dele, e le daqui
@@ -292,6 +296,9 @@ namespace PoderesDoAluno {
         virtual void Desenhar(Campo& campo) = 0;
         /// O acerto que viria no aluno (Battle::AlunoAcertado): devolve se o desfez.
         virtual bool DesfazerOAcerto(Campo& /*campo*/) { return false; }
+        /// Se a vez de desfazer um acerto volta logo: este gasta a dele antes de quem demora ou so tem uma
+        /// (AprendizadosEmCampo::DesfazerOAcerto). A do de ritmo volta.
+        [[nodiscard]] virtual bool VoltaLogo() const { return SeuRitmo() != nullptr; }
         /// O aluno foi acertado de verdade.
         virtual void AoSerAcertado(Campo& /*campo*/) {}
         /// Uma Duvida do aluno acertou o professor, e ele a ouviu (o escudo nao ouve).
@@ -343,8 +350,13 @@ namespace PoderesDoAluno {
         /// Quantas vezes ele foi util: barrou, apagou ou desfez. O de ritmo tambem conta, com Agiu: a vez
         /// que passa sem tiro nenhum nao e util. A redundancia ve um poder de defesa por aqui.
         [[nodiscard]] int Uteis() const { return mUteis; }
+        /// Se encher ainda muda alguma coisa nele: quem esta na vez, ou ja cheio, nao.
+        [[nodiscard]] virtual bool CabeMais(const Campo& campo) const;
         /// Comecar a conta em 1, e nao em zero (o off-by-one): so os de raspao tem o que contar.
         virtual void ComecarDeUm() {}
+        /// O que ele conta com o foco segurado anda 'vezes' mais depressa (o modo kernel): so os da classe Foco
+        /// contam nele.
+        virtual void AcelerarNoFoco(float /*vezes*/) {}
         /// O combo recebe os poderes de materia da classe dele, para puxar as alavancas (S12): so o
         /// combo faz alguma coisa.
         virtual void Reger(Campo& /*campo*/, const std::vector<Poder*>& /*classe*/) {}
@@ -356,6 +368,8 @@ namespace PoderesDoAluno {
             ++mVezes;
             ++mUteis;
         }
+        /// O poder agiu, e nao tinha em que: a vez conta, e a utilidade nao.
+        void AgiuEmVao() { ++mVezes; }
 
     private:
         Aprendizados::RelogioDoPoder mRelogio;
@@ -447,12 +461,27 @@ namespace PoderesDoAluno {
     std::unique_ptr<Poder> CriarBootstrap(Campo& campo);
     std::unique_ptr<Poder> CriarEntregaContinua(Campo& campo);
     std::unique_ptr<Poder> CriarOvercommit(Campo& campo);
+    // Os da classe Foco (D20), um por materia.
+    std::unique_ptr<Poder> CriarJoin(Campo& campo);
+    std::unique_ptr<Poder> CriarRecursao(Campo& campo);
+    std::unique_ptr<Poder> CriarSimd(Campo& campo);
+    std::unique_ptr<Poder> CriarPalavraVazia(Campo& campo);
+    std::unique_ptr<Poder> CriarBuscaBinaria(Campo& campo);
+    std::unique_ptr<Poder> CriarPolling(Campo& campo);
+    std::unique_ptr<Poder> CriarGerador(Campo& campo);
+    std::unique_ptr<Poder> CriarWhile(Campo& campo);
+    std::unique_ptr<Poder> CriarMutex(Campo& campo);
+    std::unique_ptr<Poder> CriarLote(Campo& campo);
+    std::unique_ptr<Poder> CriarAmostragem(Campo& campo);
+    std::unique_ptr<Poder> CriarCodeFreeze(Campo& campo);
+    std::unique_ptr<Poder> CriarSleep(Campo& campo);
     // Os combos (S12): o caderno inteiro, para contar a classe.
     std::unique_ptr<Poder> CriarCompilacao(Campo& campo, const Aprendizados::Caderno& caderno);
     std::unique_ptr<Poder> CriarOffByOne(Campo& campo);
     std::unique_ptr<Poder> CriarRedundancia(Campo& campo);
     std::unique_ptr<Poder> CriarInterrupcao(Campo& campo);
     std::unique_ptr<Poder> CriarOverflow(Campo& campo);
+    std::unique_ptr<Poder> CriarModoKernel(Campo& campo);
 
     /// A conexao 'id' (Aprendizados::Conexoes), valendo na luta: um Poder sem barra na grade, que le
     /// os avisos do Campo e age sobre o que as duas pecas fizeram. 'linha': em que altura o nome dela

@@ -31,6 +31,7 @@ namespace {
             case Aprendizados::Marca::Duvida:          return SDL_Color{235, 240, 255, 255};
             case Aprendizados::Marca::Apagado:         return SDL_Color{120, 128, 150, 255};
             case Aprendizados::Marca::Estrela:         return SimboloDaClasse::Cor(Aprendizados::Tipo::PontoExtra);
+            case Aprendizados::Marca::Foco:            return SimboloDaClasse::Cor(Aprendizados::Tipo::Foco);
             case Aprendizados::Marca::Efeito: {
                 const Hud::Rgb c = Hud::CorDoAluno(quem);
                 return SDL_Color{c.r, c.g, c.b, 255};
@@ -99,6 +100,7 @@ void PreviaDoPoder::Desenhar(const Aprendizados::Id id, const float tempo, const
             }
             case Aprendizados::Marca::TiroDoProfessor:
             case Aprendizados::Marca::Efeito:
+            case Aprendizados::Marca::Foco:
                 poligono({Vector2(0.0f, -3.0f), Vector2(3.0f, 0.0f), Vector2(0.0f, 3.0f), Vector2(-3.0f, 0.0f)});
                 poligono({Vector2(0.0f, -1.0f), Vector2(1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(-1.0f, 0.0f)});
                 break;

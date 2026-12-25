@@ -1,7 +1,7 @@
 //
 // As regras puras dos poderes da INF 331 (o Vladimir): a maquina de Turing, o fecho de Kleene, o
-// nao-determinismo, o automato que rejeita, o estado morto e o lema do bombeamento. O lado SDL de cada um
-// esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF331.cpp.
+// nao-determinismo, o automato que rejeita, o estado morto, o lema do bombeamento e a palavra vazia. O lado
+// SDL de cada um esta em Scenes/Battle/PoderesDoAluno/, e a previa da carta em Previas/INF331.cpp.
 //
 
 #pragma once
@@ -136,5 +136,18 @@ namespace Aprendizados {
         std::string Palavra(int i);
         /// Quantas das repetidas ja sairam 'desde' s depois do gasto (0 a kVezes).
         int Sairam(float desde);
+    }
+
+    // ---- A palavra vazia (INF 331): a unica de tamanho zero ----
+    namespace PalavraVazia {
+        /// Com o foco segurado, o raio da hitbox do aluno cai a kFracao do de sempre, em kAbre (s), e volta no
+        /// mesmo tanto quando ele solta. Nao chega a zero: ela tem de se ver.
+        constexpr float kFracao = 0.15f;
+        constexpr float kAbre = 0.25f;
+        /// O raio dela, com 'aberta' (0 a 1) do encolher feito e o de sempre 'inteiro' (px).
+        float Raio(float inteiro, float aberta);
+        /// Se o tiro a 'distancia' (px, entre os centros), de raio 'raio', acertaria a hitbox de sempre e passa
+        /// pela de agora: foi ela que salvou o aluno.
+        bool Salvou(float distancia, float raio, float inteiro, float agora);
     }
 }
