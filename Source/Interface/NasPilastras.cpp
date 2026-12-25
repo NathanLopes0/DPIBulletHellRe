@@ -118,13 +118,14 @@ namespace NasPilastras {
         for (int i = 0; i < materias.Quantas(); ++i) {
             const Materias::Materia& m = *materias.Por(i);
             if (i == c.capelo || i == c.diploma || m.chefe.empty() || !materias.DoCurso(i)) continue;
-            const bool conhecido = std::all_of(alunos.begin(), alunos.end(), [i](const Progresso* p) {
-                return p && p->Aprovado(i);
-            });
-            if (m.secreta && !conhecido) continue;
+            const auto passou = [i](const Progresso* p) { return p && p->Aprovado(i); };
+            const bool vem = m.secreta ? std::all_of(alunos.begin(), alunos.end(), passou)
+                                       : std::any_of(alunos.begin(), alunos.end(), passou);
+            if (!vem) continue;
             if (c.diploma < 0) c.diploma = i;
             else c.outros.push_back(i);
         }
+        if (c.diploma < 0) c.diploma = tcc;
         return c;
     }
 
@@ -145,8 +146,8 @@ namespace NasPilastras {
     }
 
     // Quem joga levanta os bracos com a coisa no ar.
-    Gesto GestoDoCapelo(const float t) {
-        const bool jogando = t >= kCapelo - kVooDoArremesso && t < kCapelo;
+    Gesto GestoDoCapelo(const float t, const bool osDois) {
+        const bool jogando = t >= kCapelo - kVooDoArremesso && (t < kCapelo || osDois);
         return jogando || t >= kDiploma ? Gesto::Comemorando : Gesto::Esperando;
     }
     Gesto GestoDoDiploma(const float t) {

@@ -170,20 +170,22 @@ de tudo, em cor final — na batalha e na criação de personagem.
   como nas fotos: a moldura branca, o painel amarelo com a palavra do lema em letra
   gótica (*Ediscere, Scire, Agere, Vincere*) e a luminária em cima. O aluno sobe a
   avenida, e a cada duas batidas da marcha uma delas acende; do outro lado, o
-  professor do TCC joga o capelo, o orientador (ou, sem ele, quem deu a primeira
-  aula do curso) joga o diploma, e todos pulam com papel picado. Na dupla vão os
-  dois, lado a lado, e cada um recebe os seus. O chapéu dos cosméticos sai quando o
+  professor do TCC joga o capelo, o orientador (ou, sem ele, o da primeira matéria
+  aprovada) joga o diploma, e todos pulam com papel picado. Na dupla vão os dois,
+  lado a lado, e cada um recebe os seus. O chapéu dos cosméticos sai quando o
   capelo pousa; o mascote e o rastro vão junto até o fim.
   - Dura uns 5 s, e o Botão 1, o START ou o Enter pula depois de 0,8 s. O
     resultado abre por cima, e a festa continua em volta dele. A nota já está
     gravada quando a cena começa.
-  - Vêm todos os professores do curso. O da matéria secreta só vem se todos os
-    alunos da luta já passaram nela, para a festa não contar o segredo; se foi ele
-    quem orientou, vem sempre, porque os dois já o viram na luta.
+  - Só vêm os professores das matérias em que a pessoa já passou (25/12/2026); na
+    dupla, basta uma das duas ter passado. O da matéria secreta só vem se as duas
+    passaram nela, para a festa não contar o segredo. O do TCC e quem orientou vêm
+    sempre.
   - Os tempos, os lugares e quem vem são puros (`Interface/NasPilastras.h`), e
     quem põe em cena é a `Scenes/Battle/FormaturaNasPilastras`. A arte sai de
     `Ferramentas/gerar_formatura.py`, e a marcha, de `Ferramentas/gerar_sons.py`.
-  - Para ver: `--batalha TCC --orientador INF213 --fim-em 200 --fim-aprovado`.
+  - Para ver: `--batalha TCC --candidatos INF110,INF213,INF220 --orientador INF213
+    --fim-em 200 --fim-aprovado`; os `--candidatos` são as matérias aprovadas.
 - **O visitante** também se forma, mas só até o fim da sessão.
 
 ## 4. Requisitos não-funcionais e restrições

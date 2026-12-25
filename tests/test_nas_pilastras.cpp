@@ -31,7 +31,7 @@ namespace {
         l.materias[5].tutorial = true;
         return l;
     }
-    constexpr int kTcc = 2, kSalles = 1, kFerreira = 4;
+    constexpr int kSalles = 1, kTcc = 2, kOptativa = 3, kFerreira = 4, kTutorial = 5, kSemChefe = 6;
 
     Progresso Aprovado(const std::vector<int>& materias) {
         Progresso p;
@@ -128,22 +128,37 @@ TEST_CASE("NasPilastras: o capelo e o diploma saem da mao de quem joga e chegam 
     CHECK_FALSE(CapeloEm(kChega - kQuadro, mao, aluno).voando);
 }
 
-TEST_CASE("NasPilastras: vem os professores do curso, e o orientador entrega o diploma") {
+TEST_CASE("NasPilastras: so vem os professores das materias em que o aluno ja passou, e o orientador entrega o diploma") {
     const Materias::Lista curso = Curso();
-    const Progresso aluno = Aprovado({0, kSalles, kTcc});
+    Progresso aluno = Aprovado({0, kSalles, kTcc, kTutorial, kSemChefe});
+    // Reprovar nao basta: o da optativa nao vem.
+    aluno.RegistrarNota(kOptativa, 40.0f, Dificuldade::Nivel::Normal);
     const Convidados c = Convidar(curso, {&aluno}, kTcc, kSalles);
     CHECK(c.capelo == kTcc);
     CHECK(c.diploma == kSalles);
-    // Sem quem ja entrega, sem o da secreta, sem o do tutorial e sem a materia que nao tem professor em jogo.
-    CHECK(c.outros == std::vector<int>{0, 3});
+    // Sem quem ja entrega, sem o do tutorial e sem a materia que nao tem professor em jogo.
+    CHECK(c.outros == std::vector<int>{0});
 
-    // Sem orientador, quem entrega o diploma e o da primeira materia do curso, e ninguem falta nem vem duas vezes.
+    // Na dupla, basta um dos dois ter passado, e ninguem vem duas vezes.
+    const Progresso parceiro = Aprovado({0, kOptativa, kTcc});
+    CHECK(Convidar(curso, {&aluno, &parceiro}, kTcc, kSalles).outros == std::vector<int>{0, kOptativa});
+    CHECK(Convidar(curso, {&parceiro, &aluno}, kTcc, kSalles).outros == std::vector<int>{0, kOptativa});
+
+    // Sem orientador, quem entrega o diploma e o da primeira materia aprovada, na ordem do curso.
     for (const int ninguem : {-1, kTcc}) {
         const Convidados sem = Convidar(curso, {&aluno}, kTcc, ninguem);
         CHECK(sem.capelo == kTcc);
         CHECK(sem.diploma == 0);
-        CHECK(sem.outros == std::vector<int>{kSalles, 3});
+        CHECK(sem.outros == std::vector<int>{kSalles});
     }
+
+    // So com o TCC, o professor dele entrega os dois; com orientador, vem os dois.
+    const Progresso soOTcc = Aprovado({kTcc});
+    const Convidados um = Convidar(curso, {&soOTcc}, kTcc, -1);
+    CHECK(um.capelo == kTcc);
+    CHECK(um.diploma == kTcc);
+    CHECK(um.outros.empty());
+    CHECK(Convidar(curso, {&soOTcc}, kTcc, kSalles).diploma == kSalles);
 }
 
 TEST_CASE("NasPilastras: o professor da materia secreta so vem para quem ja passou com ele") {
@@ -209,10 +224,13 @@ TEST_CASE("NasPilastras: os professores esperam, quem joga levanta os bracos, e 
     // Uns acenam, outros so esperam.
     CHECK(acenando > 0);
     CHECK(acenando < kOutros);
-    CHECK(GestoDoCapelo(kChega - kQuadro) == Gesto::Esperando);
-    CHECK(GestoDoCapelo(kChega + kBatida) == Gesto::Comemorando);
-    CHECK(GestoDoCapelo(kCapelo + kBatida) == Gesto::Esperando);
-    CHECK(GestoDoCapelo(kFim) == Gesto::Comemorando);
+    for (const bool osDois : {false, true}) {
+        CHECK(GestoDoCapelo(kChega - kQuadro, osDois) == Gesto::Esperando);
+        CHECK(GestoDoCapelo(kChega + kBatida, osDois) == Gesto::Comemorando);
+        // Com o diploma no ar, so fica de bracos levantados se foi ele quem jogou.
+        CHECK(GestoDoCapelo(kCapelo + kBatida, osDois) == (osDois ? Gesto::Comemorando : Gesto::Esperando));
+        CHECK(GestoDoCapelo(kFim, osDois) == Gesto::Comemorando);
+    }
     CHECK(GestoDoDiploma(kCapelo - kQuadro) == Gesto::Esperando);
     CHECK(GestoDoDiploma(kCapelo + kBatida) == Gesto::Comemorando);
 }
