@@ -56,12 +56,11 @@ namespace QuadroDosPoderes {
         std::string frase;     ///< o que faz
         std::string conta;     ///< os limites da conexao, ou o que falta para o combo; vazia no poder
         std::vector<Aprendizados::Numero> numeros;   ///< so no poder
-        std::vector<std::string> notas;              ///< com o que o poder combina e se conecta
+        std::vector<std::string> notas;              ///< com o que o poder se conecta, ou ainda pode se conectar
     };
     /// 'aFrente': os codigos das materias em que ainda se escolhe carta neste semestre (Semestre::MateriasAFrente).
     Detalhe Detalhar(const Semestre::Andamento& a, std::size_t quem, const Item& item, const std::vector<std::string>& aFrente,
                      const Materias::Lista& materias);
-    /// Quantas notas cabem no detalhe, e quantas delas podem ser de conexoes que ainda nao fecharam.
+    /// Quantas notas cabem no detalhe: uma por conexao do poder, e a que apresenta as que ainda podem.
     constexpr std::size_t kNotas = 5;
-    constexpr std::size_t kPossiveis = 2;
 }

@@ -157,12 +157,15 @@ o andamento (D5, D7).
   com uma semente por prova (`Semestre::SementeDaProva`); o painel do fim dela só
   tem **Continuar**, que volta à tela do semestre — depois de uma aprovada,
   passando antes pela escolha do aprendizado (S4, `Game::SeguirNoSemestre`).
-- **Ver os poderes** (#57): com algum poder no caderno, a tela do semestre tem duas opções
-  embaixo dos cartões, **Próxima prova** (onde o cursor começa) e **Ver poderes**, que o
-  Botão 3 também abre. A `TelaDosPoderes` (um `PainelDosPoderes` por aluno, com os textos
-  em `Interface/QuadroDosPoderes.h`) lista os poderes, os combos, fechados ou pela metade,
-  e as conexões, inclusive as da dupla; do que está no cursor, mostra a prévia, o que faz,
-  os números e com o que se conecta. O Botão 2 ou o 3 volta.
+- **Ver os poderes** (#57): com algum poder no caderno, a tela do semestre tem, embaixo dos
+  cartões, a opção **Ver poderes**, ao lado de **Próxima prova** (onde o cursor começa), e o
+  Botão 3 também a abre; antes do primeiro poder não há o que ver, e ela não aparece. A
+  `TelaDosPoderes` (um `PainelDosPoderes` por aluno, com os textos em
+  `Interface/QuadroDosPoderes.h`) lista os poderes, os combos, fechados ou pela metade, e as
+  conexões, inclusive as da dupla; do que está no cursor, mostra a prévia, o que faz, os
+  números e com o que se conecta. A conexão que o poder ainda pode fechar só aparece com uma
+  matéria que falta neste semestre e ainda dá carta (`Semestre::MateriasAFrente`), e do combo
+  quem fala é a linha dele na lista, e não cada poder da classe (#102). O Botão 2 ou o 3 volta.
 - **Trancar**: na pausa da prova, as linhas são **Continuar**, **Opções** e **Trancar o
   semestre** (recomeçar a fase seria a segunda chance que D5 não dá); na tela do
   semestre, a opção **Trancar o semestre**, confirmada duas vezes em 3 segundos (o

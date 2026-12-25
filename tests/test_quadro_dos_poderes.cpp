@@ -73,27 +73,60 @@ TEST_CASE("Quadro dos poderes: em dupla, a conexao entre os dois aparece para os
     CHECK(QuadroDosPoderes::Itens(Andamento({{}, {Id::Guardrails}}), 0).empty());
 }
 
-TEST_CASE("Quadro dos poderes: o detalhe do poder diz o combo, as conexoes que valem e as que ainda podem") {
+TEST_CASE("Quadro dos poderes: o detalhe do poder diz as conexoes que valem e as que ainda podem, e nada do combo") {
+    using V = std::vector<std::string>;
     const auto a = Andamento({{Id::Redirecionado}});
     const Item item = QuadroDosPoderes::Itens(a, 0)[0];
-    auto d = QuadroDosPoderes::Detalhar(a, 0, item, {"INF420"}, {});
+    const auto d = QuadroDosPoderes::Detalhar(a, 0, item, {"INF420"}, {});
     CHECK(d.etiqueta == "CAMPO");
     CHECK(d.frase == Aprendizados::Da(Id::Redirecionado).linha);
-    CHECK(d.notas == std::vector<std::string>{"Combo interrupção: 1 de 3 poderes de campo.",
-                                              "Pode virar conexão: desvio 301, com guardrails (INF420)."});
-    // Sem a materia do par a frente, nao promete.
-    CHECK(QuadroDosPoderes::Detalhar(a, 0, item, {"INF451"}, {}).notas.size() == 1);
+    CHECK(d.notas == V{"Pode virar conexão neste semestre:", "desvio 301, com guardrails (INF420)"});
 
     // Com o par, ela vale, e deixa de ser promessa.
     const auto fechada = Andamento({{Id::Redirecionado, Id::Guardrails}});
-    d = QuadroDosPoderes::Detalhar(fechada, 0, item, {"INF420"}, {});
-    CHECK(d.notas[1] == "Conexão desvio 301, com guardrails.");
-    CHECK(d.notas.size() == 2);
+    CHECK(QuadroDosPoderes::Detalhar(fechada, 0, item, {"INF420"}, {}).notas == V{"Conexão desvio 301, com guardrails."});
     // Com o par no caderno do parceiro, tambem.
     const auto dupla = Andamento({{Id::Redirecionado}, {Id::Guardrails}});
-    d = QuadroDosPoderes::Detalhar(dupla, 0, item, {"INF420"}, {});
-    CHECK(d.notas[1] == "Conexão desvio 301, com guardrails de J2.");
-    CHECK(d.notas.size() == 2);
+    CHECK(QuadroDosPoderes::Detalhar(dupla, 0, item, {"INF420"}, {}).notas == V{"Conexão desvio 301, com guardrails de J2."});
+
+    // Com o combo fechado, tambem nao: ele e de todos da classe, e quem o conta e a lista.
+    const auto comCombo = Andamento({{Id::Select, Id::Fork, Id::Rpc}});
+    for (std::size_t k = 0; k < 3; ++k) {
+        CHECK(QuadroDosPoderes::Detalhar(comCombo, 0, QuadroDosPoderes::Itens(comCombo, 0)[k], {}, {}).notas.empty());
+    }
+}
+
+TEST_CASE("Quadro dos poderes: so promete conexao com materia que ainda vai dar carta neste semestre") {
+    using V = std::vector<std::string>;
+    // O 301 se conecta com o guardrails, da INF 420, e com o RPC, da INF 310.
+    const auto a = Andamento({{Id::Redirecionado}});
+    const Item item = QuadroDosPoderes::Itens(a, 0)[0];
+    const auto notas = [&](const V& grade, const int feita) {
+        return QuadroDosPoderes::Detalhar(a, 0, item, Semestre::MateriasAFrente(grade, feita), {}).notas;
+    };
+    // A INF 310 nao esta na grade.
+    CHECK(notas({"INF321", "INF420", "INF250", "INF451"}, 0) == V{"Pode virar conexão neste semestre:", "desvio 301, com guardrails (INF420)"});
+    // A INF 420 ja foi feita, ou e a ultima, que nao da carta.
+    CHECK(notas({"INF321", "INF420", "INF250", "INF451"}, 1).empty());
+    CHECK(notas({"INF321", "INF250", "INF451", "INF420"}, 0).empty());
+    // Com as duas, a mais proxima primeiro.
+    CHECK(notas({"INF321", "INF310", "INF420", "INF451"}, 0) ==
+          V{"Pode virar conexão neste semestre:", "proxy reverso, com RPC (INF310)", "desvio 301, com guardrails (INF420)"});
+}
+
+TEST_CASE("Quadro dos poderes: todas as conexoes que ainda podem aparecem, e cabem no detalhe") {
+    // O neuronio tem tres, cada uma com uma materia: a que nao aparecesse passaria por impossivel.
+    const auto a = Andamento({{Id::Neuronio}});
+    const auto d = QuadroDosPoderes::Detalhar(a, 0, QuadroDosPoderes::Itens(a, 0)[0], {"INF331", "INF425", "INF250"}, {});
+    CHECK(d.notas == std::vector<std::string>{"Pode virar conexão neste semestre:", "teste de Turing, com máquina de Turing (INF331)",
+                                              "rede profunda, com regressão (INF425)", "GPU, com SIMD (INF250)"});
+
+    for (const Aprendizados::Descricao& poder : Aprendizados::Catalogo()) {
+        std::size_t dele = 0;
+        for (const Aprendizados::Conexoes::Descricao& c : Aprendizados::Conexoes::Lista()) dele += c.a == poder.id || c.b == poder.id ? 1 : 0;
+        CAPTURE(poder.nome);
+        CHECK(1 + dele <= QuadroDosPoderes::kNotas);   // uma linha para cada, e a que apresenta as possiveis
+    }
 }
 
 TEST_CASE("Quadro dos poderes: o detalhe do combo diz quantos faltam") {
