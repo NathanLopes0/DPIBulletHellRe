@@ -100,7 +100,6 @@ private:
     Borda mBordaVoltar{true};
 
     // ---- O teclado digital ----
-    Navegacao::Grade mGradeDoTeclado;
     size_t mTeclaSelecionada = 0;
     std::vector<DrawCaixaComponent*> mCaixasDasTeclas;
 

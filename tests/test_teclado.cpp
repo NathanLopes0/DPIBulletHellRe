@@ -86,7 +86,6 @@ TEST_CASE("Teclado: dentro de uma coluna, a grade vai de cima para baixo") {
 TEST_CASE("Teclado: toda tecla e alcancavel pelas setas") {
 
     // Sem teclado fisico, uma tecla inalcancavel e uma funcao que o aluno nao tem como usar.
-    const auto grade = Teclado::Grade();
     const auto& teclas = Teclado::Teclas();
 
     std::set<size_t> vistos{Teclado::Inicial()};
@@ -94,9 +93,9 @@ TEST_CASE("Teclado: toda tecla e alcancavel pelas setas") {
     while (!fila.empty()) {
         const size_t onde = fila.back();
         fila.pop_back();
-        for (const auto mover : {Navegacao::Cima, Navegacao::Baixo,
-                                 Navegacao::Esquerda, Navegacao::Direita}) {
-            if (const size_t destino = mover(grade, onde); vistos.insert(destino).second) {
+        for (const auto mover : {Teclado::Cima, Teclado::Baixo,
+                                 Teclado::Esquerda, Teclado::Direita}) {
+            if (const size_t destino = mover(onde); vistos.insert(destino).second) {
                 fila.push_back(destino);
             }
         }
@@ -110,16 +109,39 @@ TEST_CASE("Teclado: toda tecla e alcancavel pelas setas") {
 
 TEST_CASE("Teclado: nenhuma seta sai da grade") {
 
-    const auto grade = Teclado::Grade();
     const size_t quantas = Teclado::Teclas().size();
 
     for (size_t i = 0; i < quantas; ++i) {
-        for (const auto mover : {Navegacao::Cima, Navegacao::Baixo,
-                                 Navegacao::Esquerda, Navegacao::Direita}) {
+        for (const auto mover : {Teclado::Cima, Teclado::Baixo,
+                                 Teclado::Esquerda, Teclado::Direita}) {
             CAPTURE(i);
-            CHECK(mover(grade, i) < quantas);
+            CHECK(mover(i) < quantas);
         }
     }
+}
+
+TEST_CASE("Teclado: o Modo Visitante fica fora do bloco, e so se chega nele por cima e por baixo") {
+
+    const auto& teclas = Teclado::Teclas();
+    const size_t visitante = IndiceDe("MODO VISITANTE");
+    REQUIRE(visitante < teclas.size());
+
+    for (size_t i = 0; i < teclas.size(); ++i) {
+        if (i == visitante) continue;
+        CAPTURE(teclas[i].rotulo);
+        CHECK(teclas[i].linha < teclas[visitante].linha);
+        CHECK(Teclado::Esquerda(i) != visitante);
+        CHECK(Teclado::Direita(i) != visitante);
+    }
+
+    CHECK(Teclado::Esquerda(visitante) == visitante);
+    CHECK(Teclado::Direita(visitante) == visitante);
+
+    // Embaixo de cada coluna, e em cima dela dando a volta.
+    for (const char* ponta : {"7", "0", "9", "VOLTAR"}) { CAPTURE(ponta); CHECK(Teclado::Baixo(IndiceDe(ponta)) == visitante); }
+    for (const char* ponta : {"1", "2", "3", "APAGAR"}) { CAPTURE(ponta); CHECK(Teclado::Cima(IndiceDe(ponta)) == visitante); }
+    CHECK(Teclado::Cima(visitante) == IndiceDe("0"));
+    CHECK(Teclado::Baixo(visitante) == IndiceDe("2"));
 }
 
 TEST_CASE("Teclado: a tecla inicial existe e e um digito") {
@@ -133,7 +155,6 @@ TEST_CASE("Teclado: a tecla inicial existe e e um digito") {
 TEST_CASE("Teclado: dá para digitar uma matricula inteira so com as setas") {
 
     // A travessia completa, que e o que o aluno faz de verdade.
-    const auto grade = Teclado::Grade();
     const auto& teclas = Teclado::Teclas();
 
     std::string digitado;
@@ -145,9 +166,9 @@ TEST_CASE("Teclado: dá para digitar uma matricula inteira so com as setas") {
         bool achou = teclas[onde].acao == Teclado::Acao::Digito && teclas[onde].digito == alvo;
         while (!achou && !fila.empty()) {
             const size_t atual = fila.back(); fila.pop_back();
-            for (const auto mover : {Navegacao::Cima, Navegacao::Baixo,
-                                     Navegacao::Esquerda, Navegacao::Direita}) {
-                const size_t d = mover(grade, atual);
+            for (const auto mover : {Teclado::Cima, Teclado::Baixo,
+                                     Teclado::Esquerda, Teclado::Direita}) {
+                const size_t d = mover(atual);
                 if (!vistos.insert(d).second) continue;
                 if (teclas[d].acao == Teclado::Acao::Digito && teclas[d].digito == alvo) {
                     onde = d; achou = true; break;
