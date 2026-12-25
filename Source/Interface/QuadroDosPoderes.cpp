@@ -38,19 +38,14 @@ namespace {
         return m ? m->nome : codigo;
     }
 
-    /// Com o que o poder 'id' do aluno combina e se conecta: o que ja vale primeiro.
+    /// Com o que o poder 'id' do aluno se conecta: o que ja vale primeiro, e depois o que ainda pode valer, so com as
+    /// materias 'aFrente'. Do combo, nada: ele e de todos da classe, e quem o conta e a linha dele na lista.
     std::vector<std::string> NotasDo(const Semestre::Andamento& a, const std::size_t quem, const Id id,
                                      const std::vector<std::string>& aFrente, const Materias::Lista& materias) {
         const Aprendizados::Caderno& meu = a.Caderno(quem);
         const Aprendizados::Caderno* parceiro = a.DoParceiro(quem);
-        const Tipo tipo = Aprendizados::Da(id).tipo;
-        const std::string combo = Aprendizados::Da(Combos::Do(tipo)).nome;
 
         std::vector<std::string> notas;
-        notas.push_back(meu.Tem(Combos::Do(tipo))
-                            ? "Faz parte do combo " + combo + "."
-                            : "Combo " + combo + ": " + std::to_string(Combos::DaClasse(meu, tipo)) + " de " +
-                                  std::to_string(Combos::kParaCombo) + " poderes de " + NaFrase(tipo) + ".");
         for (const Aprendizados::Conexao c : Conexoes::Ativas(meu)) {
             const Conexoes::Descricao& d = Conexoes::Da(c);
             if (Usa(d, id)) notas.push_back("Conexão " + d.nome + ", com " + Aprendizados::Da(Par(d, id)).nome + ".");
@@ -62,17 +57,17 @@ namespace {
                 if (Usa(d, id)) notas.push_back("Conexão " + d.nome + ", com " + Aprendizados::Da(Par(d, id)).nome + " de " + outro + ".");
             }
         }
-        std::size_t possiveis = 0;
+        std::vector<std::string> possiveis;
         for (const std::string& materia : aFrente) {
             for (const Conexoes::Descricao& d : Conexoes::Lista()) {
-                if (!Usa(d, id) || possiveis >= kPossiveis) continue;
+                if (!Usa(d, id)) continue;
                 const Aprendizados::Descricao& par = Aprendizados::Da(Par(d, id));
                 if (par.materia != materia || meu.Tem(par.id) || (parceiro && parceiro->Tem(par.id))) continue;
-                notas.push_back("Pode virar conexão: " + d.nome + ", com " + par.nome + " (" + NomeDaMateria(materias, materia) + ").");
-                ++possiveis;
+                possiveis.push_back(d.nome + ", com " + par.nome + " (" + NomeDaMateria(materias, materia) + ")");
             }
         }
-        if (notas.size() > kNotas) notas.resize(kNotas);
+        if (!possiveis.empty()) notas.push_back("Pode virar conexão neste semestre:");
+        notas.insert(notas.end(), possiveis.begin(), possiveis.end());
         return notas;
     }
 }

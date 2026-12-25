@@ -29,6 +29,8 @@ on:
       - "Ferramentas/linha-de-base/**"
       - "Ferramentas/linha-de-base-semestre/**"
       - ".github/workflows/testes.yml"
+      - ".github/workflows/versao-linux.yml"
+      - "Ferramentas/pacote-linux/**"
   pull_request:
     paths:
       - ".github/workflows/versao-de-teste.yml"
@@ -39,6 +41,7 @@ on:
       - "Ferramentas/testes/atualizador.ps1"
       - "Ferramentas/testes/atualizar-ao-abrir.ps1"
       - "Source/Motor/Atualiza*"
+      - "Source/Motor/SistemaDoAtualizador*"
       - "Source/Scenes/TelaDeAtualizacao.*"
 
 # Uma publicacao por vez, sem interromper a que ja esta trocando os arquivos da pagina. Das que

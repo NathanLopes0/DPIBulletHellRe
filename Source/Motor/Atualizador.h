@@ -11,9 +11,9 @@
 
 #include "Atualizacao.h"
 
-/// So existe na pasta do pacote de teste do Windows, que traz o versao.txt e o Atualizador/ (o mesmo
-/// script do Atualizar.bat). Fora dela - no Linux, no gabinete, na pasta de quem desenvolve - Comecar
-/// devolve nulo, e o jogo abre como sempre.
+/// So age na pasta de um pacote que traz o versao.txt e o Atualizador/: o de teste do Windows, que segue
+/// a feat/modo-semestre, e o do Linux, que segue a master. Fora dela - no gabinete, na pasta de quem
+/// desenvolve - Comecar devolve nulo, e o jogo abre como sempre.
 ///
 /// O jogo procura a versao nova enquanto carrega. Se ha uma, a TelaDeAtualizacao manda Baixar: o
 /// script baixa e prepara tudo numa pasta de trabalho, sem tocar no jogo. So depois disso o jogo se

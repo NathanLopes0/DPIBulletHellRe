@@ -144,6 +144,7 @@ PORTAS = {
     'Source/Motor/MusicaDasTelas.cpp': 'so os SceneType das telas do semestre, para a musica calma tocar nelas; a luta'
                                        ' toca a sua',
     'Source/Motor/Atualizador.cpp': 'so repassa o parametro --semestre ao reabrir o jogo; nao chama o semestre',
+    'Source/Motor/SistemaDoAtualizadorWindows.cpp': 'so o -Semestre do script que reabre o jogo',
     'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados, mGradeDoSemestre e mZonas',
     'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade, e tranca o foco de quem nao'
                                        ' o liberou, so com EmSemestre()',
@@ -196,7 +197,7 @@ PORTAS = {
 # O que nao entra no jogo.
 NENHUMA = [r'.*\.md$', r'^Documentacao/', r'^tests/', r'^Ferramentas/.*\.py$', r'^\.gitignore$',
            r'^\.gitattributes$', r'^\.clang-tidy$', r'^LICENSE', r'^\.claude/',
-           r'^Ferramentas/fotos-do-readme\.sh$', r'^Ferramentas/pacote-de-teste/',
+           r'^Ferramentas/fotos-do-readme\.sh$', r'^Ferramentas/pacote-(de-teste|linux)/',
            r'^Ferramentas/testes/']
 # O que aparece em jogo mas nao mexe na nota.
 FUMACA_REGRAS = [r'^\.github/', r'^Source/Personagem/', r'^Source/Interface/', r'^Source/Pesquisa/',

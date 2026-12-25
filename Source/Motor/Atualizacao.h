@@ -18,6 +18,8 @@ namespace Atualizacao {
     struct Versao {
         std::string numero;       ///< a primeira linha: "2.31"
         long long download = 0;   ///< o tamanho do zip em bytes, so no publicado; zero se nao diz
+        /// Quantos commits a versao tem por tras, so no pacote do Linux; zero se nao diz.
+        long long ordem = 0;
     };
     Versao Ler(const std::string& texto);
 
@@ -27,7 +29,8 @@ namespace Atualizacao {
     bool DeveProcurar(const std::vector<std::string>& argumentos);
 
     /// Se 'publicada' e outra versao, e da para baixa-la. Uma resposta que nao e um versao.txt (a
-    /// pagina de entrada de uma rede, por exemplo) nao conta.
+    /// pagina de entrada de uma rede, por exemplo) nao conta. Quando as duas dizem a ordem, so a maior
+    /// e nova: um pacote feito de um commit que ainda nao chegou a master nao volta para tras.
     bool HaNova(const Versao& daPasta, const Versao& publicada);
 
     /// Quanto do download ja veio, de 0 a 1.
