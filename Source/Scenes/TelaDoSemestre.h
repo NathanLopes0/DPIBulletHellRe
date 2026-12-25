@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "BotaoDasHoras.h"
 #include "EntradaEmFila.h"
 #include "Scene.h"
 #include "../Entrada/Borda.h"
@@ -21,8 +22,9 @@ class DrawCursorDeMenuComponent;
 class DrawTextComponent;
 
 /// As provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
-/// destaque e as que faltam apagadas. O Botao 1 leva a prova da vez; o Botao 2, apertado duas
-/// vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
+/// destaque e as que faltam apagadas. Embaixo delas, duas opcoes: ir para a prova da vez, em que o cursor comeca, ou
+/// ver os poderes em detalhe (TelaDosPoderes), que o Botao 3 tambem abre; sem poder nenhum ainda, so ha a prova. O
+/// Botao 1 confirma; o Botao 2, apertado duas vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
 /// complementares que ele rendeu, que o Botao 1 leva para gastar (TelaDasMelhorias) e o Botao 2 guarda, de volta
 /// a escolha da dificuldade. Sem horas, os dois voltam.
 /// Em dupla as provas e as notas sao dos dois, e cada um tem o caderno dele, na metade da tela em que
@@ -52,6 +54,9 @@ private:
     void CriarCadernos();
     /// No fim, o recorde e as mencoes que o semestre deu na ficha (S9).
     void CriarFrasesDoFim(float y);
+    /// As opcoes embaixo dos cartoes, quando ha poder para ver.
+    void CriarOpcoes();
+    void VerOsPoderes();
     /// O brilho de cada cartao como ele esta agora.
     void Brilhar();
     /// O rodape e o aviso do trancar.
@@ -75,6 +80,9 @@ private:
     DrawCursorDeMenuComponent* mEstouro = nullptr;
     class DrawRodapeComponent* mRodape = nullptr;
     DrawTextComponent* mAviso = nullptr;
+    /// A de ir para a prova e a de ver os poderes; vazio quando so ha a prova.
+    std::vector<BotaoDasHoras> mOpcoes;
+    std::size_t mOpcao = 0;
     float mTempo = 0.0f;
     /// Os segundos que faltam para o segundo aperto do Botao 2 trancar; zero sem o primeiro.
     float mTrancando = 0.0f;
@@ -84,6 +92,8 @@ private:
     /// Comecam em true: o botao que trouxe ate aqui nao vale nesta tela.
     Borda mBordaConfirmar{true};
     Borda mBordaVoltar{true};
-    /// No fim, o Botao 3 abre o ranking de semestres (S9).
-    Borda mBordaRanking{true};
+    /// Entre as provas, o Botao 3 abre os poderes; no fim, o ranking de semestres (S9).
+    Borda mBordaTres{true};
+    Borda mBordaEsquerda{true};
+    Borda mBordaDireita{true};
 };

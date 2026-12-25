@@ -40,6 +40,7 @@
 #include "../Scenes/TelaDosCosmeticos.h"
 #include "../Aluno/CosmeticosArquivo.h"
 #include "../Scenes/TelaDoSemestre.h"
+#include "../Scenes/TelaDosPoderes.h"
 #include "../Scenes/EscolhaDoAprendizado.h"
 #include "../Curso/Aprendizados/Cartas.h"
 #include "../Curso/SemestreArquivo.h"
@@ -826,6 +827,9 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
             break;
         case Scene::SceneType::Aprendizado:
             mScene = std::make_unique<EscolhaDoAprendizado>(this);
+            break;
+        case Scene::SceneType::Poderes:
+            mScene = std::make_unique<TelaDosPoderes>(this);
             break;
         case Scene::SceneType::Melhorias:
             mScene = std::make_unique<TelaDasMelhorias>(this);
