@@ -290,12 +290,10 @@ public:
     [[nodiscard]] int VolumeDaMusica() const { return mConfiguracao.volumeMusica; }
     [[nodiscard]] int VolumeDosEfeitos() const { return mConfiguracao.volumeEfeitos; }
     [[nodiscard]] bool TelaCheia() const { return mConfiguracao.telaCheia; }
-    [[nodiscard]] bool MostrarHitbox() const { return mConfiguracao.mostrarHitbox; }
 
     void DefinirVolumeDaMusica(int volume);
     void DefinirVolumeDosEfeitos(int volume);
     void DefinirTelaCheia(bool cheia);
-    void DefinirHitbox(bool mostrar);
     /// O modo daltonismo. As linhas, as caixas e o texto mudam na hora; as imagens ja carregadas sao
     /// refeitas na proxima troca de tela (LimparTexturas).
     void DefinirDaltonismo(Daltonismo::Modo modo);

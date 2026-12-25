@@ -43,7 +43,7 @@ vezes do painel:
 | **Botão 1** | Espaço | F | lança Dúvidas (segurado, atira sem parar); confirma; digita |
 | **Botão 2** | B | E | volta e apaga; na batalha, gasta um Ponto Extra |
 | **Botão 3** | N | H | na criação da personagem, passa do objeto para a cor; na dificuldade, troca a personagem; na seleção, abre o boletim; entre as provas do Modo Semestre, abre os seus poderes em detalhe; na dupla, dá um sinal ao parceiro; no TCC, solta o poder do orientador; os dois juntos, no fim da dupla aprovada, fazem o toca aqui |
-| **Botão 4 (foco)** | Shift | Q | segurado na batalha, o aluno anda na **metade da velocidade** e a hitbox aparece; na seleção de fases, troca de aluno(s) |
+| **Botão 4 (foco)** | Shift | Q | segurado na batalha, o aluno anda na **metade da velocidade** e a hitbox (o círculo onde um tiro acerta de verdade, bem menor que o desenho) aparece, só enquanto ele segura; na seleção de fases, troca de aluno(s) |
 | **Start** | P | T | pausa a batalha; na seleção de fases, volta ao menu principal (depois de um "Tem certeza?") |
 | **Select** | O | R | nas telas de menu, abre as Opções; na batalha, pausa e abre as Opções |
 | — | Enter, Esc, 0–9, Backspace | — | atalhos de teclado para quem desenvolve |
@@ -140,8 +140,7 @@ ao menu. Num gabinete com fila, quem acabou de jogar deixa o próximo entrar na
 hora. Ao voltar de uma batalha, o cursor fica na última matéria escolhida.
 
 **As Opções** (do menu, da pausa da batalha, ou do Select em qualquer tela de menu e na luta) têm o volume da
-música e o dos efeitos, a tela cheia (só no computador), a **hitbox** (o círculo
-onde um tiro acerta o aluno de verdade, bem menor que o desenho) e o
+música e o dos efeitos, a tela cheia (só no computador) e o
 **daltonismo**: deuteranopia, protanopia ou tritanopia. Ligado, o jogo ajusta
 todas as cores — imagens, linhas, caixas e texto — para aquela visão (a simulação
 de Machado, Oliveira e Fernandes e a correção de Fidaner). As opções são da
