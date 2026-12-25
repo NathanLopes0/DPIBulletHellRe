@@ -2,7 +2,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File Ferramentas/testes/atualizador.ps1 -Publicado <pasta>
 #
-# <pasta> tem o DPIBulletHellRe-windows.zip e o versao.txt, como na pagina da versao de teste.
+# <pasta> tem o DPIBulletHellRe-windows.zip e o versao.txt, como na pagina da versao do Windows.
 # Roda no GitHub (.github/workflows/versao-de-teste.yml), no Windows PowerShell 5.1.
 param([Parameter(Mandatory = $true)][string]$Publicado)
 

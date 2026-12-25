@@ -1,4 +1,4 @@
-# ATUALIZA O JOGO nesta pasta para a versao de teste mais nova. Quem chama este script e o proprio
+# ATUALIZA O JOGO nesta pasta para a versao mais nova da master. Quem chama este script e o proprio
 # jogo, ao abrir (Source/Motor/Atualizador.cpp), ou o Atualizar.bat.
 #
 # Compara o versao.txt daqui com o publicado; se forem diferentes, baixa o zip, extrai numa pasta
