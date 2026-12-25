@@ -81,14 +81,14 @@ q04800 nota=81.8888 sofridos=15
 q04860 nota=83.8025 sofridos=15
 q04920 nota=79.5786 sofridos=16
 q04980 nota=79.5786 sofridos=16
-q05040 nota=82.4469 sofridos=16
-q05100 nota=85.0958 sofridos=16
-q05160 nota=86.5081 sofridos=16
-q05220 nota=82.7186 sofridos=17
-q05280 nota=84.0201 sofridos=17
-q05340 nota=79.6003 sofridos=18
-q05400 nota=81.8157 sofridos=18
-q05460 nota=77.8200 sofridos=19
-q05520 nota=80.6881 sofridos=19
-q05580 nota=82.1804 sofridos=19
-FIM nota=82.1804 acertos_sofridos=19 acertos_dados=358 aprovado=1
+q05040 nota=79.5786 sofridos=16
+q05100 nota=80.2905 sofridos=16
+q05160 nota=80.9775 sofridos=16
+q05220 nota=82.9224 sofridos=16
+q05280 nota=78.5203 sofridos=17
+q05340 nota=80.1298 sofridos=17
+q05400 nota=82.2228 sofridos=17
+q05460 nota=77.9983 sofridos=18
+q05520 nota=75.0619 sofridos=19
+q05580 nota=78.6171 sofridos=19
+FIM nota=80.1225 acertos_sofridos=19 acertos_dados=336 aprovado=1

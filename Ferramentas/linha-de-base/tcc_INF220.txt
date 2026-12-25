@@ -76,19 +76,19 @@ q04500 nota=77.2740 sofridos=18
 q04560 nota=75.7725 sofridos=19
 q04620 nota=77.9799 sofridos=19
 q04680 nota=71.9799 sofridos=20
-q04740 nota=76.8646 sofridos=20
-q04800 nota=73.3420 sofridos=21
-q04860 nota=75.6337 sofridos=21
-q04920 nota=79.4751 sofridos=21
-q04980 nota=76.1255 sofridos=22
-q05040 nota=78.3937 sofridos=22
-q05100 nota=82.0372 sofridos=22
-q05160 nota=83.7743 sofridos=22
-q05220 nota=79.4795 sofridos=23
-q05280 nota=80.5896 sofridos=23
-q05340 nota=80.5896 sofridos=23
-q05400 nota=80.5896 sofridos=23
-q05460 nota=80.9279 sofridos=23
-q05520 nota=75.5873 sofridos=24
-q05580 nota=75.5873 sofridos=24
-FIM nota=75.5873 acertos_sofridos=24 acertos_dados=367 aprovado=1
+q04740 nota=72.9745 sofridos=20
+q04800 nota=72.9745 sofridos=20
+q04860 nota=76.8774 sofridos=20
+q04920 nota=75.2764 sofridos=19
+q04980 nota=71.8483 sofridos=20
+q05040 nota=74.5522 sofridos=20
+q05100 nota=78.8588 sofridos=20
+q05160 nota=80.9661 sofridos=20
+q05220 nota=76.8612 sofridos=21
+q05280 nota=78.5980 sofridos=21
+q05340 nota=81.4802 sofridos=21
+q05400 nota=83.0605 sofridos=21
+q05460 nota=83.2488 sofridos=21
+q05520 nota=77.8310 sofridos=22
+q05580 nota=77.8310 sofridos=22
+FIM nota=72.2180 acertos_sofridos=23 acertos_dados=368 aprovado=1
