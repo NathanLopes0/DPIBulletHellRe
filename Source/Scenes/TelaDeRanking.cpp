@@ -170,6 +170,7 @@ bool TelaDeRanking::ComSemestres() const {
     if (mGame->SemestreLiberado()) return true;
     const Materias::Lista& materias = Materias::Carregadas();
     return std::any_of(mFichas.begin(), mFichas.end(), [&](const Exportacao::FichaDeAluno& f) {
+        if (Matricula::ForaDoRanking(f.matricula)) return false;   // so ela nao abre uma aba vazia
         return Semestre::Liberado(materias, f.progresso) || f.progresso.MelhorSemestre() ||
                f.progresso.MelhorSemestre(Progresso::Modo::Dupla);
     });

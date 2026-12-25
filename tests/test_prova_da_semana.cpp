@@ -136,5 +136,12 @@ TEST_CASE("ProvaDaSemana: o ranking e a melhor nota de cada um naquela semana, m
     CHECK(dupla[0].quem == "100 + 200");
     CHECK(Quem(entradas[7]) == Quem(entradas[8]));
     CHECK(Ranking({}, s, false, false).empty());
+
+    // A matricula de desenvolvimento fica fora, sozinha ou em dupla.
+    entradas.push_back({sem, "A1", false, false, "1", "", 100.0f, ""});
+    entradas.push_back({sem, "A1", true, false, "200", "1", 100.0f, ""});
+    CHECK(Ranking(entradas, s, false, false).size() == 3u);
+    CHECK(Ranking(entradas, s, false, false)[0].quem == "200");
+    CHECK(Ranking(entradas, s, true, false).size() == 1u);
     CHECK(kPodio == 3);
 }

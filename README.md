@@ -400,7 +400,8 @@ pontos.
 tem o seu topo. O do curso ganha mais duas, **Semestre** e **Semestre em dupla**, quando
 alguém libera o Modo Semestre. Cada linha traz a personagem do aluno, de capelo para quem
 já se formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
-borrados.
+borrados. A matrícula **1**, de quem desenvolve o jogo, fica fora de todos os rankings,
+sozinha ou em dupla.
 
 ## O Modo Semestre
 

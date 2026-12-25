@@ -8,6 +8,8 @@
 #include <map>
 #include <utility>
 
+#include "Matricula.h"
+
 namespace Ranking {
 
 namespace {
@@ -40,6 +42,7 @@ namespace {
         linhas.reserve(fichas.size());
 
         for (const auto& f : fichas) {
+            if (Matricula::ForaDoRanking(f.matricula)) continue;
             // Nao disputou: fora.
             if (const float nota = notaDe(f); nota > 0.0f) {
                 linhas.push_back(Linha{1, f.matricula, nota, extraDe(f), jogadasDe(f)});
@@ -134,6 +137,8 @@ namespace {
 
             // Parceiro igual ao proprio aluno so sai de ficha editada a mao.
             if (parceiro == f.matricula) continue;
+
+            if (Matricula::ForaDoRanking(f.matricula) || Matricula::ForaDoRanking(parceiro)) continue;
 
             const Chave chave = ChaveDa(f.matricula, parceiro);
             // As duas fichas guardam a mesma prova; vale a melhor, pela mesma regra do ranking.
@@ -312,6 +317,7 @@ namespace {
 std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const size_t quantas) {
     std::map<std::string, RecordeDoSemestre::Marca> porAluno;
     for (const auto& f : fichas) {
+        if (Matricula::ForaDoRanking(f.matricula)) continue;
         if (const auto& m = f.progresso.MelhorSemestre()) porAluno.emplace(f.matricula, *m);
     }
     std::vector<LinhaDeSemestre> linhas;
@@ -326,6 +332,7 @@ std::vector<LinhaDeSemestreEmDupla> DuplasNosSemestres(const std::vector<Exporta
         const auto& m = f.progresso.MelhorSemestre(Progresso::Modo::Dupla);
         // O visitante e a ficha editada a mao ficam fora, como em DuplasDe.
         if (!m || m->parceiro.empty() || m->parceiro == f.matricula) continue;
+        if (Matricula::ForaDoRanking(f.matricula) || Matricula::ForaDoRanking(m->parceiro)) continue;
         const auto [it, nova] = porDupla.try_emplace(ChaveDa(f.matricula, m->parceiro), *m);
         if (!nova && RecordeDoSemestre::Melhor(*m, it->second)) it->second = *m;
     }

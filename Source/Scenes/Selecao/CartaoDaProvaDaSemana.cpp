@@ -11,6 +11,7 @@
 #include "RotulosDaGrade.h"
 #include "../../Actors/Actor.h"
 #include "../../Actors/Buttons/StageSelectButton.h"
+#include "../../Aluno/Matricula.h"
 #include "../../Aluno/ProvaDaSemanaArquivo.h"
 #include "../../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
@@ -85,6 +86,7 @@ CartaoDaProvaDaSemana::CartaoDaProvaDaSemana(Scene& cena, Font* fonte, CameraDaG
     const int lugar = visitante ? 0 : ProvaDaSemana::PosicaoDe(ranking, ProvaDaSemana::Quem(eu));
     std::string meu;
     if (visitante) meu = "visitante não entra no ranking";
+    else if (Matricula::ForaDoRanking(eu.matricula) || Matricula::ForaDoRanking(eu.parceiro)) meu = "fora do ranking";
     else if (lugar > 0) meu = (dupla ? "a dupla: " : "você: ") + std::to_string(lugar) + "º de " + std::to_string(ranking.size());
     else meu = dupla ? "a dupla ainda não fez" : "você ainda não fez";
     texto(meu, Vector2(kX, topo + 138.0f), 14, static_cast<int>(kLargura) - 20,

@@ -1664,7 +1664,8 @@ std::string Battle::FraseDoRival(const bool temFicha) const {
     const Materias::Lista& materias = Materias::Carregadas();
     const Rival::Turma turma = Rival::DaTurma(FichaArquivo::TodasAsFichas(materias), mMateria, mNivel, alunos,
                                               mGame->Sessoes().front().progresso);
-    return Rival::FraseDoResultado(turma.colegas, turma.nota, std::max(turma.nota, mConta.Valor()), temFicha);
+    const bool entra = temFicha && std::none_of(alunos.begin(), alunos.end(), Matricula::ForaDoRanking);
+    return Rival::FraseDoResultado(turma.colegas, turma.nota, std::max(turma.nota, mConta.Valor()), entra);
 }
 
 std::string Battle::FraseDasMencoesNovas(const std::vector<Mencoes::DaMateria>& antes,
