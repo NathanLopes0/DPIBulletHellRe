@@ -36,10 +36,10 @@ namespace {
     constexpr int kLarguraDoCartao = 130;
     constexpr int kAlturaDoCartao = 250;
     constexpr float kEntreCartoes = 143.0f;   ///< de um meio de cartao ao outro
-    /// A regra do modo - e, no fim, o recorde -, embaixo dos cadernos e da linha das conexoes (da altura).
-    constexpr float kRegraEm = 0.772f;
+    /// A regra do modo - e, no fim, o recorde -, embaixo dos cartoes (da altura).
+    constexpr float kRegraEm = 0.735f;
     /// Embaixo dela: o aviso do trancar e, no fim, as horas que o semestre rendeu.
-    constexpr float kAvisoEm = 0.815f;
+    constexpr float kAvisoEm = 0.790f;
     /// As opcoes, entre o aviso e o rodape (px).
     constexpr float kOpcoesEm = 710.0f;
     constexpr float kEntreOpcoes = 330.0f;
@@ -108,8 +108,6 @@ void TelaDoSemestre::Load() {
         CriarCartao(k, x, yDosCartoes);
     }
 
-    CriarCadernos();
-
     // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
     if (!a->Acabou()) {
         if (const std::string regra = QuadroDoSemestre::Regra(*a); !regra.empty()) {
@@ -129,28 +127,6 @@ void TelaDoSemestre::Load() {
     MostrarRodape();
     mEntrada.Atualizar(0.0f);
     Brilhar();
-}
-
-void TelaDoSemestre::CriarCadernos() {
-    const Semestre::Andamento& a = *mGame->SemestreEmCurso();
-    const auto largura = static_cast<float>(mGame->GetWindowWidth());
-    const auto altura = static_cast<float>(mGame->GetWindowHeight());
-    // O que o aluno ja aprendeu vai com ele para a proxima (Curso/Aprendizados/Caderno.h). As conexoes,
-    // logo embaixo: e onde ele as consulta entre as provas (Aprendizados::Conexoes).
-    if (a.Alunos() == 1) {
-        const float meio = largura / 2.0f;
-        Texto(QuadroDoSemestre::Caderno(a, 0), meio, altura * 0.705f, 22, 1100)->SetColor(Color::LightYellow);
-        const std::string conexoes = QuadroDoSemestre::Conexoes(a, 0);
-        if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.738f, 18, 1100)->SetColor(Color::LightBlue);
-        return;
-    }
-    const float metade = largura / 2.0f;
-    for (std::size_t quem = 0; quem < a.Alunos(); ++quem) {
-        const float meio = metade * (static_cast<float>(quem) + 0.5f);
-        Texto(QuadroDoSemestre::Caderno(a, quem), meio, altura * 0.695f, 17, 570, 2)->SetColor(CorDoTextoDoAluno(quem));
-        const std::string conexoes = QuadroDoSemestre::Conexoes(a, quem);
-        if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.737f, 16, 570)->SetColor(Color::LightBlue);
-    }
 }
 
 void TelaDoSemestre::CriarOpcoes() {
@@ -192,10 +168,10 @@ void TelaDoSemestre::CriarFrasesDoFim(const float y) {
         if (!deUm.empty()) Texto(deUm, largura / 2.0f, y, 24, 1100)->SetColor(Color::Gold);
         return;
     }
-    // Um dos dois ja tinha o recorde ou a mencao: cada frase embaixo do caderno do aluno dela.
+    // Um dos dois ja tinha o recorde ou a mencao: cada frase na metade da tela e na cor de quem a ganhou.
     const float metade = largura / 2.0f;
-    if (!deUm.empty()) Texto(deUm, metade * 0.5f, y, 18, 570)->SetColor(Color::Gold);
-    if (!deDois.empty()) Texto(deDois, metade * 1.5f, y, 18, 570)->SetColor(Color::Gold);
+    if (!deUm.empty()) Texto("J1: " + deUm, metade * 0.5f, y, 18, 570)->SetColor(CorDoTextoDoAluno(0));
+    if (!deDois.empty()) Texto("J2: " + deDois, metade * 1.5f, y, 18, 570)->SetColor(CorDoTextoDoAluno(1));
 }
 
 void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) {

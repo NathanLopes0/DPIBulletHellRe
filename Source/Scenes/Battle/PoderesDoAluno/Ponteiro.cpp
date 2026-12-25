@@ -70,9 +70,9 @@ namespace {
                 if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
-                // As do gatilho contam: a quinta de cada cinco e um ponteiro (ou a proxima, com a
+                // As do gatilho e as do lote contam: a quinta de cada cinco e um ponteiro (ou a proxima, com a
                 // compilacao). A que outro poder ja segura conta, mas fica com ele.
-                if (mVistas.insert(tiro->Id()).second && !tiro->Extra()) {
+                if (mVistas.insert(tiro->Id()).second && campo.ContaParaSeguir(*tiro)) {
                     const bool aponta = mProxima || Aponta(mDuvidas++);
                     if (aponta && campo.Prender(tiro->Id())) {
                         mPonteiros[tiro->Id()] = mUltimo;

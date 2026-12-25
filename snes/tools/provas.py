@@ -44,8 +44,8 @@ def save_cheio(dificil=False):
     return bytes(s)
 
 
-def abre(chave, dupla=False, dificil=False, nucleo='snes9x'):
-    """Liga a ROM e entra na prova do chefe."""
+def abre(chave, dupla=False, dificil=False, nucleo='snes9x', antes=None):
+    """Liga a ROM e entra na prova do chefe; 'antes(g)' roda na grade, com ela ja escolhida."""
     g = bot.Game(ROM, LAB, retro.BSNES if nucleo == 'bsnes' else retro.SNES9X)
     g.r.sram(save_cheio(dificil))
     g.r.run(130)
@@ -55,6 +55,8 @@ def abre(chave, dupla=False, dificil=False, nucleo='snes9x'):
     g.r.run(2, bit(B)); g.r.run(100)
     if chave != 'generico':
         g.r.poke8(g.S['_grade_sel'], MAT[chave])
+        if antes:
+            antes(g)
         g.r.run(2, bit(B)); g.r.run(100)
         if chave == 'hugo':
             g.r.run(60); g.r.run(2, bit(B)); g.r.run(60)

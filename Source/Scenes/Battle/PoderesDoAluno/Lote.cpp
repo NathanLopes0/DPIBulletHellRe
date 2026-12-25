@@ -1,6 +1,7 @@
 //
 // O lote (INF 420, o Julio) valendo na luta: com o foco segurado o aluno para de atirar, e as Duvidas vao para
-// o lote. Ao soltar, ele inteiro vai no professor de uma vez.
+// o lote. Ao soltar, ele inteiro sai para cima de uma vez. Os poderes de tiro
+// que seguem o professor contam as Duvidas dele como as do gatilho (Campo::ContaParaSeguir).
 //
 
 #include "FocoEmCampo.h"
@@ -9,6 +10,7 @@
 #include <string>
 
 #include "../../../Actors/Player/Player.h"
+#include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF420.h"
 
@@ -92,7 +94,7 @@ namespace {
                 const int linha = std::min(kColunas, mSaem);
                 for (int k = 0; k < linha; ++k) {
                     const Vector2 de = meio + Lugar(k);
-                    campo.aluno.DispararExtra(de, campo.RumoAoProfessor(de));
+                    if (const auto* duvida = campo.aluno.DispararExtra(de, Vector2(0.0f, -1.0f))) campo.MarcarDoLote(duvida->Id());
                 }
                 mSaem -= linha;
             }

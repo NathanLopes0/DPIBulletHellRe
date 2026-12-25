@@ -31,8 +31,8 @@ class DrawTextComponent;
 /// tranca. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
 /// complementares que ele rendeu, que o Botao 1 leva para gastar (TelaDasMelhorias) e o Botao 2 guarda, de volta
 /// a escolha da dificuldade. Sem horas, os dois voltam.
-/// Em dupla as provas e as notas sao dos dois, e cada um tem o caderno dele, na metade da tela em que
-/// escolheu (EscolhaDoAprendizado); qualquer um dos dois segue.
+/// O que cada aluno aprendeu, os combos e as conexoes ficam so em TelaDosPoderes. Em dupla as provas e as notas sao dos
+/// dois; qualquer um dos dois segue.
 /// No comeco e no fim as provas entram em fila; entre duas, o brilho passa da aprovada para a
 /// proxima, e o semestre concluido acende todas, uma atras da outra (Interface/Destaque.h). Quem reprovou e tem a
 /// Prova Substitutiva ve o cartao da prova se quebrar, e o dela chegar no lugar (ChegadaDaSubstitutiva).
@@ -60,8 +60,6 @@ private:
     /// O cartao da prova no estado 'estado', com 'fim' embaixo; 'ordem' poe a caixa numa camada, e o texto logo acima.
     ChegadaDaSubstitutiva::Cartao MontarCartao(int prova, Vector2 onde, QuadroDoSemestre::Estado estado,
                                                const std::string& fim, int ordemDaCaixa, int ordemDoTexto);
-    /// O que cada aluno ja aprendeu, com as conexoes - ou, sem nenhuma, o que falta para o Ponto Extra.
-    void CriarCadernos();
     /// No fim, o recorde e as mencoes que o semestre deu na ficha (S9).
     void CriarFrasesDoFim(float y);
     /// As opcoes embaixo dos cartoes, quando ha outra alem da prova.

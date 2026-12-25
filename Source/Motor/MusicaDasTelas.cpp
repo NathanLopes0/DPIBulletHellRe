@@ -9,8 +9,14 @@
 #include "../Curso/Materias.h"
 
 namespace {
-    /// As telas que se abrem da selecao de fases, ou de uma destas, e voltam para ela.
-    bool AbreDaSelecao(const Scene::SceneType cena) {
+    /// As telas em que ela comeca, se ainda nao toca.
+    bool ComecaEm(const Scene::SceneType cena) {
+        return cena == Scene::SceneType::StageSelect || cena == Scene::SceneType::Semestre ||
+               cena == Scene::SceneType::Aprendizado;
+    }
+
+    /// As telas que se abrem da selecao de fases, ou da do semestre, ou de uma destas, e voltam para ela.
+    bool SegueEm(const Scene::SceneType cena) {
         switch (cena) {
             case Scene::SceneType::Boletim:
             case Scene::SceneType::Ranking:
@@ -21,6 +27,7 @@ namespace {
             case Scene::SceneType::TrocaDeAlunos:
             case Scene::SceneType::EscolhaDoOrientador:
             case Scene::SceneType::Opcoes:
+            case Scene::SceneType::Poderes:
                 return true;
             default:
                 return false;
@@ -29,10 +36,10 @@ namespace {
 }
 
 void MusicaDasTelas::TrocarDeCena(const Scene::SceneType nova) {
-    const bool naSelecao = nova == Scene::SceneType::StageSelect;
-    if (!naSelecao && !AbreDaSelecao(nova)) mMusica.Reset();
+    const bool comeca = ComecaEm(nova);
+    if (!comeca && !SegueEm(nova)) mMusica.Reset();
     mAudio.StopAllSounds(mMusica);
-    if (!naSelecao || mAudio.NoAr(mMusica)) return;
+    if (!comeca || mAudio.NoAr(mMusica)) return;
 
     mMusica = mAudio.PlaySound(Materias::kMusicaDaSelecao, true);
     if (!mMusica.IsValid()) return;

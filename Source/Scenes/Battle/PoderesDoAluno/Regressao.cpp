@@ -63,10 +63,11 @@ namespace {
                 if (!campo.MinhaNoAr(tiro.get())) continue;
                 if (tiro->Murchando()) continue;
                 vivas.insert(tiro->Id());
-                // As do gatilho contam: a ultima de cada tantas mira pela reta (ou a proxima, com a
-                // compilacao). A que outro poder ja segura conta, mas fica com ele.
-                if (mVistas.insert(tiro->Id()).second && !tiro->Extra()) {
-                    mVoando.insert(tiro->Id());
+                // As do gatilho e as do lote contam: a ultima de cada tantas mira pela reta (ou a proxima, com a
+                // compilacao). A que outro poder ja segura conta, mas fica com ele. So as do gatilho
+                // treinam o modelo: um lote que passa ao lado o zeraria.
+                if (mVistas.insert(tiro->Id()).second && campo.ContaParaSeguir(*tiro)) {
+                    if (!tiro->Extra()) mVoando.insert(tiro->Id());
                     const bool mira = mProxima || mModelo.Mira(mDuvidas++);
                     if (mira && Mirar(campo, *tiro)) mProxima = false;
                 }

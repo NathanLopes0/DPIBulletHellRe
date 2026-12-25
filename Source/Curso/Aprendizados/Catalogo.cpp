@@ -218,7 +218,7 @@ namespace Aprendizados {
              "Gaste com muitos tiros em campo: limpa mais e adianta a próxima estrela.",
              {{Icone::Estrela, "ao gastar"}}},
             {Id::Lote, "lote", "INF420", "lote", "lote", Tipo::Foco,
-             "No foco, você junta Dúvidas sem atirar. Solte, e todas saem.",
+             "No foco, você junta Dúvidas sem atirar. Solte, e todas saem para cima.",
              {{Icone::Foco, "até 3 s no foco"}, {Icone::Duvida, "até 32 Dúvidas"}}},
             {Id::Regressao, "regressao", "INF425", "regressão", "regressão", Tipo::Tiro,
              "Quanto mais você acerta, mais Dúvidas preveem aonde o professor vai.",
