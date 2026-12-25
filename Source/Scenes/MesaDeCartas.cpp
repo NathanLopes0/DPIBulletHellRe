@@ -221,7 +221,7 @@ std::vector<Aprendizados::Conexao> MesaDeCartas::ComOParceiro(const Aprendizados
 }
 
 std::optional<Aprendizados::Id> MesaDeCartas::NoCursor() const {
-    if (mCartas.empty() || mEscolhida >= 0) return std::nullopt;
+    if (mCartas.empty() || Decidiu()) return std::nullopt;
     return mCartas[static_cast<std::size_t>(mCursor)].id;
 }
 
@@ -235,7 +235,7 @@ void MesaDeCartas::VerOParceiro(const std::optional<Aprendizados::Id> carta) {
     // conexao que uma delas prometia, ou, no Veterano, em que as materias dos dois sao outras, trouxe o par de uma.
     if (parceiro->Itens().size() != mDoParceiroVistos) {
         mDoParceiroVistos = parceiro->Itens().size();
-        if (mEscolhida < 0) {
+        if (!Decidiu()) {
             for (std::size_t i = 0; i < mCartas.size(); ++i) {
                 if (ComOParceiro(mCartas[i].id) != mCartas[i].comOParceiro) Remontar(i);
             }
@@ -459,7 +459,7 @@ void MesaDeCartas::AnimarBotaoDaTroca(const std::size_t indice, const float x, c
     const bool daCartaDoCursor = static_cast<int>(indice) == mCursor;
     botao.foco = Destaque::Andar(botao.foco, daCartaDoCursor && NoBotaoDaTroca(), deltaTime);
     // Ele chega com a carta dele, e sai quando o aluno escolhe. Na meia tela, so o da carta inteira.
-    const bool visivel = mEscolhida < 0 && Destaque::AndamentoDaVirada(mTempo, static_cast<int>(indice)) >= 1.0f &&
+    const bool visivel = !Decidiu() && Destaque::AndamentoDaVirada(mTempo, static_cast<int>(indice)) >= 1.0f &&
                          (daCartaDoCursor || !mLugar.metade);
     botao.caixa->SetIsVisible(visivel);
     botao.simbolo->SetIsVisible(visivel);
@@ -581,7 +581,7 @@ void MesaDeCartas::DesenharPrevias() {
 
 void MesaDeCartas::Aprender() {
 
-    if (mEscolhida >= 0 || mCartas.empty()) return;
+    if (Decidiu() || mCartas.empty()) return;
     mEscolhida = mCursor;
     mAnunciando = 0.0f;
     CartaNaTela& carta = mCartas[static_cast<std::size_t>(mEscolhida)];
@@ -619,6 +619,24 @@ void MesaDeCartas::Aprender() {
     mEstado->SetColor(ParaVector3(kDourado));
 }
 
+void MesaDeCartas::Recusar() {
+    if (Decidiu() || mCartas.empty()) return;
+    if (!Recusando()) {
+        // Um aperto so, sem querer, jogaria a carta fora.
+        mRecusando = kJanelaDeRecusar;
+        SonsDeMenu::Mudar(mGame);
+        AtualizarEstado();
+        return;
+    }
+    mRecusando = 0.0f;
+    mRecusou = true;
+    mAnunciando = 0.0f;
+    mGame->RecusarNoSemestre(mQuem);
+    SonsDeMenu::Confirmar(mGame);
+    mEstado->SetText("Você seguiu sem levar carta nenhuma.");
+    mEstado->SetColor(kCinza);
+}
+
 void MesaDeCartas::Animar(const float deltaTime) {
     std::vector<float> focos;
     for (std::size_t i = 0; i < mCartas.size(); ++i) {
@@ -654,7 +672,7 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     // Em foco a carta inteira sobe; entrando, ela ainda vem de baixo. Quem escolhe antes de ela chegar
     // nao espera: a carta ja esta no lugar.
     // A que entrou numa troca vira sozinha, sem esperar a vez.
-    const float andamento = mEscolhida >= 0 ? 1.0f : Destaque::AndamentoDaVirada(mTempo - carta.chegou, carta.chegou > 0.0f ? 0 : i);
+    const float andamento = Decidiu() ? 1.0f : Destaque::AndamentoDaVirada(mTempo - carta.chegou, carta.chegou > 0.0f ? 0 : i);
     const Destaque::Virada virada = Destaque::ViradaEm(andamento);
     const Vector2 desvio(lugar.x, -(kSobe * foco - virada.descida));
     const Vector2 naTela = carta.centro + desvio;
@@ -670,7 +688,7 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
         pose.opacidade = virada.frente ? 1.0f : 0.0f;
     }
     const float voo = escolhida ? Destaque::Voo(mAnunciando, DuracaoDoAnuncio()) : 0.0f;
-    if (mEscolhida >= 0 && !escolhida) {
+    if (Decidiu() && !escolhida) {
         naFolha = true;
         pose.desfeita = Destaque::Desfeita(mAnunciando);
     } else if (voo > 0.0f) {
@@ -697,7 +715,7 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     if (carta.nome) {
         carta.nome->GetOwner()->SetPosition(
             Vector2(naTela.x, carta.centro.y + kAltura * Destaque::kEncolhida / 2.0f + kNomeAbaixo));
-        carta.nome->SetIsVisible(mEscolhida < 0 && andamento >= 1.0f && carta.foco <= 0.0f);
+        carta.nome->SetIsVisible(!Decidiu() && andamento >= 1.0f && carta.foco <= 0.0f);
     }
 
     // O veu de quem nao esta com o cursor; na escolhida, o clarao da escolha.
@@ -720,7 +738,7 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     carta.faiscas->SetTempo(mTempo);
     // Elas aparecem com a carta ja de frente; escolhida uma, so as dela seguem, e ate o voo.
     float vistas = andamento >= 1.0f ? kFaiscasSemFoco + (1.0f - kFaiscasSemFoco) * foco : 0.0f;
-    if (mEscolhida >= 0) vistas = escolhida && voo <= 0.0f ? 1.0f : 0.0f;
+    if (Decidiu()) vistas = escolhida && voo <= 0.0f ? 1.0f : 0.0f;
     carta.faiscas->SetForca(vistas);
     carta.faiscas->SetOndas(escolhida ? mAnunciando : -1.0f);
 }
@@ -744,7 +762,12 @@ void MesaDeCartas::Pousar() {
 void MesaDeCartas::AtualizarEstado() {
     if (mCartas.empty()) return;
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
-    if (mEscolhida >= 0) return;
+    if (Decidiu()) return;
+    if (Recusando()) {
+        mEstado->SetText("Seguir sem levar nenhuma carta? Aperte o Botão 2 de novo.");
+        mEstado->SetColor(ParaVector3(kDourado));
+        return;
+    }
     if (NoBotaoDaTroca()) {
         const Semestre::Andamento* a = mGame->SemestreEmCurso();
         mEstado->SetText("Trocar esta carta por outra da mesma matéria. " +
@@ -771,7 +794,7 @@ void MesaDeCartas::AtualizarEstado() {
 }
 
 bool MesaDeCartas::Terminou() const {
-    return mCartas.empty() || (mEscolhida >= 0 && mAnunciando >= DuracaoDoAnuncio());
+    return mCartas.empty() || (Decidiu() && mAnunciando >= DuracaoDoAnuncio());
 }
 
 void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
@@ -784,10 +807,21 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
     const bool confirmou = mBordaConfirmar.Bateu(confirmar);
     const bool subiu = mBordaCima.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Cima));
     const bool desceu = mBordaBaixo.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Baixo));
-    if (mEscolhida >= 0) {
+    const bool recusou = mBordaRecusar.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Dois));
+    if (Decidiu()) {
         // Quem ja viu o anuncio segue na hora.
         if (confirmou) mAnunciando = std::max(mAnunciando, DuracaoDoAnuncio());
         return;
+    }
+
+    if (recusou) {
+        Recusar();
+        return;
+    }
+    // Qualquer outra coisa que ele aperte desiste de recusar.
+    if (Recusando() && (confirmou || subiu || desceu || esquerda || direita)) {
+        mRecusando = 0.0f;
+        AtualizarEstado();
     }
 
     if (mBordaEsquerda.Bateu(esquerda) && mCursor > 0) {
@@ -865,7 +899,7 @@ void MesaDeCartas::EscolherPeloPiloto() {
     // A simulacao com piloto joga o semestre inteiro sozinha: fica com a carta do rodizio (S10), ou,
     // com --aprendizados montador, com a da classe que ele mais tem (S12).
     const auto& sim = mGame->ConfiguracaoDaSimulacao();
-    if (sim.piloto == Simulacao::Piloto::Nenhum || mEscolhida >= 0 || mTempo < kEsperaNaSimulacao) return;
+    if (sim.piloto == Simulacao::Piloto::Nenhum || Decidiu() || mTempo < kEsperaNaSimulacao) return;
     const Aprendizados::Caderno* caderno = Caderno();
     if (caderno && sim.CadernoDe(mQuem) == "montador") {
         mCursor = std::max(0, Semestre::CartaDoMontador(*caderno, NaMesa()));
@@ -879,7 +913,11 @@ void MesaDeCartas::EscolherPeloPiloto() {
 void MesaDeCartas::Atualizar(const float deltaTime) {
     mTempo += deltaTime;
     EscolherPeloPiloto();
-    if (mEscolhida >= 0) mAnunciando += deltaTime;
+    if (Decidiu()) mAnunciando += deltaTime;
+    if (Recusando()) {
+        mRecusando = std::max(0.0f, mRecusando - deltaTime);
+        if (!Recusando()) AtualizarEstado();
+    }
     Animar(deltaTime);
     DesenharPrevias();
 }

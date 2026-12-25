@@ -149,6 +149,8 @@ public:
     int ComprarCosmetico(const Cosmeticos::Item& item, std::size_t quem);
     /// Poe ou tira um cosmetico que ele tem, e grava. Devolve se mudou.
     bool AlternarCosmetico(const Cosmeticos::Item& item, std::size_t quem);
+    /// Poe a mencao do semestre ao lado do nome dele, ou a tira, e grava (Progresso::AlternarBroche).
+    bool AlternarBroche(RecordeDoSemestre::Mencao m, std::size_t quem);
     /// O semestre em curso (ou acabado, ate SairDoSemestre), ou nulo fora dele.
     [[nodiscard]] const Semestre::Andamento* SemestreEmCurso() const { return mSemestre ? &*mSemestre : nullptr; }
     [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
@@ -193,6 +195,8 @@ public:
     std::optional<Aprendizados::Id> TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
     /// O aluno 'quem' aprendeu 'id' na escolha pendente dele (Semestre::Andamento::Escolher).
     void AprenderNoSemestre(Aprendizados::Id id, std::size_t quem = 0);
+    /// O aluno 'quem' recusou as cartas da escolha pendente dele (Semestre::Andamento::PularEscolha).
+    void RecusarNoSemestre(std::size_t quem = 0);
     /// No comeco do semestre e depois do resultado de uma prova: a escolha do aprendizado, se algum aluno
     /// tem uma e carta para ela (sem carta - a materia ainda nao tem aprendizado -, ela e pulada); senao, a
     /// tela do semestre.

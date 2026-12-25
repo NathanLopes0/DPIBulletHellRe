@@ -13,6 +13,7 @@
 #include "Materias.h"
 #include "../Aluno/HorasDoSemestre.h"
 #include "../Aluno/Progresso.h"
+#include "../Aluno/RecordeDoSemestre.h"
 #include "../Regras/Dificuldade.h"
 #include "../Regras/PontoExtra.h"
 
@@ -206,6 +207,8 @@ namespace Semestre {
         [[nodiscard]] bool NaSubstitutiva() const { return !Acabou() && mSubstituida == Feitas(); }
         /// A substitutiva deste semestre ja foi gasta, nesta prova ou numa de antes.
         [[nodiscard]] bool GastouASubstitutiva() const { return mSubstituida >= 0; }
+        /// Ela foi gasta na primeira prova.
+        [[nodiscard]] bool SubstituiuAPrimeira() const { return mSubstituida == 0; }
 
         // ---- Os aprendizados (Aprendizados/Caderno.h) ----
 
@@ -230,8 +233,8 @@ namespace Semestre {
         /// O aluno 'quem' escolheu 'id' na escolha pendente dele: ele o aprende - e, se ela fecha a classe,
         /// o combo junto (S12). Sem escolha pendente, nada muda.
         void Escolher(Aprendizados::Id id, std::size_t quem = 0);
-        /// A escolha pendente nao tinha carta (a materia ainda nao tem aprendizado, ou o aluno ja tem
-        /// todos os dela): passa sem nada.
+        /// O aluno recusou as cartas, ou a escolha pendente nao tinha nenhuma (a materia ainda nao tem
+        /// aprendizado, ou ele ja tem todos os dela): passa sem nada.
         void PularEscolha(std::size_t quem = 0);
         /// Quantas cartas o aluno 'quem' ainda pode trocar na escolha pendente dele, com as da Monitoria;
         /// nenhuma sem escolha.
@@ -240,6 +243,8 @@ namespace Semestre {
         [[nodiscard]] int TrocasDaMonitoria(const std::size_t quem = 0) const { return mTrocasDaMonitoria[quem]; }
         /// Ele trocou uma: a da escolha, e so depois dela uma da Monitoria. Sem troca para fazer, nada muda.
         void Trocar(std::size_t quem = 0);
+        /// Ele fez todas as escolhas do semestre, e nelas gastou todas as trocas, as da Monitoria tambem.
+        [[nodiscard]] bool UsouAsTrocas(std::size_t quem = 0) const;
 
         // ---- O Ponto Extra (Aprendizados/Estrelas.h) ----
 
@@ -265,9 +270,15 @@ namespace Semestre {
         /// As trocas que cada aluno ainda tem (kTrocas), e as da Monitoria.
         std::vector<int> mTrocas;
         std::vector<int> mTrocasDaMonitoria;
+        /// Se alguma escolha dele ficou para tras com a troca dela por fazer.
+        std::vector<bool> mSobrouTroca;
         /// A escolha de 'quem' acabou.
         void Escolheu(std::size_t quem);
         /// As estrelas que sobraram da ultima prova, por aluno.
         std::vector<int> mEstrelas;
     };
+
+    /// Como o aluno 'quem' jogou o semestre 'a', para as mencoes dele (RecordeDoSemestre::Ganhas).
+    /// 'cosmeticos': em quantos lugares ele usa algum.
+    RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, std::size_t quem, int cosmeticos);
 }

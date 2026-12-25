@@ -124,6 +124,16 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
         }
         s << "],\n";
     }
+    if (!dados.progresso.ClassesFechadas().empty()) {
+        s << "  \"classesFechadas\": [";
+        bool primeiraClasse = true;
+        for (const std::string& chave : dados.progresso.ClassesFechadas()) {
+            s << (primeiraClasse ? "" : ", ") << "\"" << chave << "\"";
+            primeiraClasse = false;
+        }
+        s << "],\n";
+    }
+    if (!dados.progresso.Broche().empty()) s << "  \"broche\": \"" << dados.progresso.Broche() << "\",\n";
     // As horas por gastar e as melhorias compradas: so de quem ja ganhou alguma.
     const HorasDoSemestre::Carteira& carteira = dados.progresso.CarteiraDoSemestre();
     if (carteira.horas > 0 || carteira.niveis.Soma() > 0) {
@@ -518,6 +528,31 @@ namespace {
         }
         return chaves;
     }
+
+    /// As classes que ja tiveram o combo, opcionais: as que nao existem sao descartadas.
+    std::set<std::string> LerClassesFechadas(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        std::set<std::string> chaves;
+        if (!raiz.contains("classesFechadas")) return chaves;
+        if (!raiz["classesFechadas"].is_array()) {
+            problemas.emplace_back("\"classesFechadas\" deveria ser uma lista; foi descartada");
+            return chaves;
+        }
+        const auto& todas = RecordeDoSemestre::kClasses;
+        for (const auto& c : raiz["classesFechadas"]) {
+            const std::string chave = c.is_string() ? c.get<std::string>() : std::string();
+            if (std::find(todas.begin(), todas.end(), chave) != todas.end()) chaves.insert(chave);
+            else problemas.emplace_back("ha uma classe fechada que nao existe; foi descartada");
+        }
+        return chaves;
+    }
+
+    /// O broche ao lado do nome, opcional: so uma mencao do semestre que a ficha tem.
+    void LerBroche(const nlohmann::json& raiz, Progresso& progresso, std::vector<std::string>& problemas) {
+        if (!raiz.contains("broche")) return;
+        const std::optional<RecordeDoSemestre::Mencao> m =
+            raiz["broche"].is_string() ? RecordeDoSemestre::PelaChave(raiz["broche"].get<std::string>()) : std::nullopt;
+        if (!m || !progresso.AlternarBroche(*m)) problemas.emplace_back("o \"broche\" nao e de uma mencao que ele tem; foi descartado");
+    }
 } // namespace
 
 Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
@@ -549,6 +584,8 @@ Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
         saida.dados.progresso.RestaurarMelhorSemestre(LerSemestre(raiz, chave, saida.problemas), modo);
     }
     saida.dados.progresso.RestaurarMencoesDoSemestre(LerMencoesDoSemestre(raiz, saida.problemas));
+    saida.dados.progresso.RestaurarClassesFechadas(LerClassesFechadas(raiz, saida.problemas));
+    LerBroche(raiz, saida.dados.progresso, saida.problemas);
     saida.dados.progresso.RestaurarCarteiraDoSemestre(LerCarteira(raiz, saida.problemas));
     saida.dados.progresso.RestaurarArmario(LerArmario(raiz, saida.problemas));
 

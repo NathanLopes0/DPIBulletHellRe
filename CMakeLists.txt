@@ -414,6 +414,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Selecao/RotulosDaGrade.cpp
         Source/Scenes/Selecao/RotulosDaGrade.h
         Source/Scenes/EscolhaDoOrientador.cpp
+        Source/Scenes/FileiraDeBroches.cpp
+        Source/Scenes/FileiraDeBroches.h
         Source/Scenes/SelosDeMencao.cpp
         Source/Scenes/SelosDeMencao.h
         Source/Scenes/EntradaEmFila.cpp

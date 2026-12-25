@@ -115,6 +115,20 @@ public:
     }
     [[nodiscard]] const std::set<std::string>& MencoesDoSemestre() const { return mMencoesDoSemestre; }
     void RestaurarMencoesDoSemestre(std::set<std::string> chaves) { mMencoesDoSemestre = std::move(chaves); }
+    [[nodiscard]] bool TemMencaoDoSemestre(const RecordeDoSemestre::Mencao m) const {
+        return mMencoesDoSemestre.count(RecordeDoSemestre::Chave(m)) > 0;
+    }
+    /// As mencoes de um semestre que acabou, e as classes que ele fechou: a que completa todas da a dourada.
+    /// Devolve so as novas, na ordem de RecordeDoSemestre::kTodas.
+    std::vector<RecordeDoSemestre::Mencao> RegistrarMencoes(const RecordeDoSemestre::Marca& marca,
+                                                            const RecordeDoSemestre::Jeito& jeito);
+    /// As classes de que ele ja fechou o combo, em qualquer semestre (RecordeDoSemestre::kClasses).
+    [[nodiscard]] const std::set<std::string>& ClassesFechadas() const { return mClassesFechadas; }
+    void RestaurarClassesFechadas(std::set<std::string> chaves) { mClassesFechadas = std::move(chaves); }
+    /// O broche que aparece ao lado do nome: a chave de uma mencao do semestre que ele tem; vazia, nenhum.
+    [[nodiscard]] const std::string& Broche() const { return mBroche; }
+    /// Poe a mencao ao lado do nome, ou a tira se ja e ela. Sem a mencao, nada muda. Devolve se mudou.
+    bool AlternarBroche(RecordeDoSemestre::Mencao m);
 
     /// As horas complementares por gastar e as melhorias que elas compraram (HorasDoSemestre.h). Do aluno,
     /// e as mesmas sozinho e em dupla.
@@ -194,6 +208,8 @@ private:
     std::optional<RecordeDoSemestre::Marca> mMelhorSemestre;
     std::optional<RecordeDoSemestre::Marca> mMelhorSemestreEmDupla;
     std::set<std::string> mMencoesDoSemestre;
+    std::set<std::string> mClassesFechadas;
+    std::string mBroche;
     HorasDoSemestre::Carteira mCarteiraDoSemestre;
     Cosmeticos::Armario mArmario;
 

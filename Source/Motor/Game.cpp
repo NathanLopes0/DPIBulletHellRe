@@ -219,6 +219,18 @@ void Game::LoadInitialScene()
                 mSessoes.front().progresso.RegistrarAtividade(resto2.substr(0, virgula));
                 resto2 = virgula == std::string::npos ? std::string() : resto2.substr(virgula + 1);
             }
+            // --mencoes: os broches do semestre que ele ja tem, com o primeiro ao lado do nome.
+            for (std::string resto2 = mSimulacao.mencoes; !resto2.empty();) {
+                const size_t virgula = resto2.find(',');
+                Progresso& progresso = mSessoes.front().progresso;
+                if (const auto m = RecordeDoSemestre::PelaChave(resto2.substr(0, virgula))) {
+                    progresso.RegistrarMencaoDoSemestre(RecordeDoSemestre::Chave(*m));
+                    if (progresso.Broche().empty()) progresso.AlternarBroche(*m);
+                } else {
+                    SDL_Log("BROCHES: --mencoes: nao ha a '%s'.", resto2.substr(0, virgula).c_str());
+                }
+                resto2 = virgula == std::string::npos ? std::string() : resto2.substr(virgula + 1);
+            }
             // Com --orientador a batalha comeca direto, ja com as notas: e como se confere o resultado.
             // Na selecao, o cursor ja comeca na materia de --batalha (para fotografar uma optativa).
             if (mSimulacao.cena == "selecao") {
@@ -1491,6 +1503,12 @@ void Game::AprenderNoSemestre(const Aprendizados::Id id, const size_t quem) {
     SDL_Log("SEMESTRE: aprendeu %s%s", Aprendizados::Da(id).chave.c_str(), quem > 0 ? " (aluno 2)" : "");
 }
 
+void Game::RecusarNoSemestre(const size_t quem) {
+    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return;
+    mSemestre->PularEscolha(quem);
+    SDL_Log("SEMESTRE: recusou as cartas%s", quem > 0 ? " (aluno 2)" : "");
+}
+
 Scene::SceneType Game::CenaDoSemestre() {
     bool escolhe = false;
     for (size_t quem = 0; mSemestre && quem < mSemestre->Alunos(); ++quem) {
@@ -1541,10 +1559,11 @@ void Game::RegistrarFimDoSemestre() {
 
         Progresso& progresso = mSessoes[quem].progresso;
         const bool recorde = progresso.RegistrarSemestre(marca, ModoDoRecorde());
-        std::vector<RecordeDoSemestre::Mencao> novas;
-        for (const RecordeDoSemestre::Mencao m : RecordeDoSemestre::Ganhas(marca)) {
-            if (progresso.RegistrarMencaoDoSemestre(RecordeDoSemestre::Chave(m))) novas.push_back(m);
-        }
+        const auto cosmeticos = std::count_if(Cosmeticos::kLugares.begin(), Cosmeticos::kLugares.end(), [&](const auto lugar) {
+            return CosmeticoDe(quem, lugar) != nullptr;
+        });
+        const std::vector<RecordeDoSemestre::Mencao> novas =
+            progresso.RegistrarMencoes(marca, Semestre::JeitoDe(*mSemestre, quem, static_cast<int>(cosmeticos)));
         mFrasesDoFimDoSemestre[quem] = RecordeDoSemestre::FraseDoFim(recorde, novas);
         SDL_Log("SEMESTRE: %d de %d, CR %.2f%s; %zu mencao(oes) nova(s); %d hora(s) complementar(es).", marca.aprovadas,
                 marca.provas, static_cast<double>(marca.cr), recorde ? ", recorde novo" : "", novas.size(), mHorasDoFimDoSemestre);
@@ -1583,6 +1602,14 @@ const Cosmeticos::Item* Game::CosmeticoDe(const std::size_t quem, const Cosmetic
     if (chave.empty()) return nullptr;
     const Cosmeticos::Item* item = Cosmeticos::Carregados().Por(chave);
     return item && item->lugar == lugar ? item : nullptr;
+}
+
+bool Game::AlternarBroche(const RecordeDoSemestre::Mencao m, const std::size_t quem) {
+    if (quem >= mSessoes.size() || !mSessoes[quem].progresso.AlternarBroche(m)) return false;
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("BROCHES: nao consegui gravar o broche na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return true;
 }
 
 int Game::ComprarCosmetico(const Cosmeticos::Item& item, const std::size_t quem) {

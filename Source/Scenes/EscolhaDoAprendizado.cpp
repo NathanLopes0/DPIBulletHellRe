@@ -126,7 +126,8 @@ std::string EscolhaDoAprendizado::Rodape(const std::size_t quem) const {
     if (mMesas[quem]->Vazia()) return " ";
     const Painel::Jogador eu = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
     const std::vector<Painel::Acao> acoes{Painel::Manche(eu, "escolher"),
-                                          {eu, Painel::Botao::Um, mNaTroca[quem] ? "trocar a carta" : "aprender"}};
+                                          {eu, Painel::Botao::Um, mNaTroca[quem] ? "trocar a carta" : "aprender"},
+                                          {eu, Painel::Botao::Dois, "recusar"}};
     const std::string linha = Painel::Rodape(acoes, mGame->JeitoDoRodape());
     return mMesas.size() == 1 ? linha : "J" + std::to_string(quem + 1) + "   " + linha;
 }

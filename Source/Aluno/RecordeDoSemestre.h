@@ -5,7 +5,9 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -46,21 +48,73 @@ namespace RecordeDoSemestre {
         Concluido,       ///< passou nas provas todas
         Distincao,       ///< concluido com CR de kCRDaDistincao para cima
         UmAprendizado,   ///< concluido com um aprendizado so, ou nenhum
+        // ---- Pela build ----
+        TurmaFechada,    ///< fechou o combo de uma classe, mesmo sem concluir
+        TudoSeConecta,   ///< concluido com kConexoes conexoes ativas
+        PassouRaspando,  ///< concluido com o combo de raspao
+        CacaDecimos,     ///< concluido com o combo de Ponto Extra
+        // ---- Pelo desafio ----
+        Autodidata,      ///< concluido sem pegar nenhuma carta
+        DosSonhos,       ///< concluido com kNotaDosSonhos ou mais em todas as provas
+        EuRecupero,      ///< concluido depois de ir mal na primeira prova (Jeito::FoiMalNaPrimeira)
+        // ---- Pela graca ----
+        EmGrupo,         ///< concluido em dupla
+        Indecise,        ///< usou todas as trocas de carta do semestre, mesmo reprovando na ultima prova
+        Estilo,          ///< concluido usando um cosmetico
+        LookCompleto,    ///< concluido usando um cosmetico de cada lugar
+        // ---- A versao dourada da TurmaFechada: o mesmo broche, noutra cor ----
+        TurmaDourada,    ///< fechou o combo das kClasses classes, somando os semestres
     };
-    constexpr std::array<Mencao, 3> kTodas{Mencao::Concluido, Mencao::Distincao, Mencao::UmAprendizado};
+    constexpr std::array<Mencao, 15> kTodas{
+        Mencao::Concluido,      Mencao::Distincao,   Mencao::UmAprendizado, Mencao::TurmaFechada, Mencao::TudoSeConecta,
+        Mencao::PassouRaspando, Mencao::CacaDecimos, Mencao::Autodidata,    Mencao::DosSonhos,    Mencao::EuRecupero,
+        Mencao::EmGrupo,        Mencao::Indecise,    Mencao::Estilo,        Mencao::LookCompleto, Mencao::TurmaDourada};
+    /// Os broches do boletim, na ordem de kTodas: um por mencao, menos a dourada, que e a cor de outro.
+    constexpr std::size_t kBroches = kTodas.size() - 1;
+
     constexpr float kCRDaDistincao = 90.0f;
+    constexpr float kNotaDosSonhos = 90.0f;
+    /// Ir mal na primeira prova: passar com menos que isto, ou precisar da Prova Substitutiva nela.
+    constexpr float kNotaRuim = 70.0f;
+    constexpr int kConexoes = 3;
+    /// Os lugares de cosmetico (Cosmeticos::kLugares).
+    constexpr int kLugaresDoLook = 5;
 
-    /// As que este semestre ganhou, na ordem de kTodas.
-    std::vector<Mencao> Ganhas(const Marca& m);
+    /// As classes dos aprendizados, na ordem de Aprendizados::Tipo: as chaves na ficha ("classesFechadas").
+    constexpr std::array<const char*, 5> kClasses{"tiro", "raspao", "defesa", "campo", "pontoExtra"};
+    constexpr std::size_t kRaspao = 1;
+    constexpr std::size_t kPontoExtra = 4;
 
-    /// A chave na ficha: "concluido", "distincao", "umAprendizado".
+    /// Como o semestre foi jogado: o que as mencoes perguntam e a Marca nao guarda.
+    struct Jeito {
+        std::vector<float> notas;              ///< a de cada prova, na ordem
+        bool refezAPrimeira = false;           ///< a Prova Substitutiva foi gasta na primeira prova
+        std::array<bool, kClasses.size()> fechou{};   ///< o combo de cada classe, na ordem de kClasses
+        int conexoes = 0;                      ///< as ativas no fim, com as da dupla
+        bool emDupla = false;
+        bool usouAsTrocas = false;             ///< todas as trocas de todas as escolhas do semestre
+        int cosmeticos = 0;                    ///< em quantos lugares ele usa algum
+
+        [[nodiscard]] bool FoiMalNaPrimeira() const;
+    };
+
+    /// As que este semestre ganhou, na ordem de kTodas. A dourada soma semestres: quem a da e o Progresso.
+    std::vector<Mencao> Ganhas(const Marca& m, const Jeito& jeito = {});
+
+    /// A chave na ficha: "concluido", "distincao", "umAprendizado", "turmaFechada"...
     const char* Chave(Mencao m);
     /// A mencao dessa chave; vazio se nenhuma tem esse nome.
     std::optional<Mencao> PelaChave(const std::string& chave);
-    /// O nome, para a frase do fim: "semestre concluído", "com distinção", "com um aprendizado só".
+    /// O nome, para a frase do fim e o broche: "Semestre Concluído", "Turma Fechada"...
     const char* Nome(Mencao m);
+    /// Como se ganha, numa frase curta.
+    const char* ComoGanhar(Mencao m);
 
-    /// A frase do fim do semestre: "Novo recorde de semestre! Nova menção: semestre concluído". Vazio
-    /// sem recorde e sem mencao nova.
+    /// O que falta para a dourada, com as classes ja fechadas: "Para a versão dourada, falta fechar: campo, defesa."
+    std::string FaltaParaADourada(const std::set<std::string>& fechadas);
+
+    /// A frase do fim do semestre: "Novo recorde de semestre! Nova menção: Semestre Concluído". Vazio
+    /// sem recorde e sem mencao nova. Com mais de kNomesNaFrase, as outras viram conta: "e mais 2 (no boletim)".
+    constexpr std::size_t kNomesNaFrase = 3;
     std::string FraseDoFim(bool recorde, const std::vector<Mencao>& novas);
 }

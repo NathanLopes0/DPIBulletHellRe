@@ -3,6 +3,7 @@
 //
 
 #include "StageSelect.h"
+#include "FileiraDeBroches.h"
 
 #include <algorithm>
 
@@ -117,6 +118,13 @@ void StageSelect::CriarIdentificacaoNaTela() {
         rotuloDc->SetAjustarAoTexto(true);
 
         AddActor(std::move(aluno));
+
+        // O broche do semestre que ele escolheu, a esquerda do nome.
+        const float larguraDoNome = std::min(400.f, static_cast<float>(mStageSelectFont->LarguraDe(rotulo, 30)));
+        const Vector2 nome(230.f, 52.f + static_cast<float>(quem) * kEntreOsAlunos);
+        FileiraDeBroches::MostrarODoNome(
+            FileiraDeBroches::CriarODoNome(*this, FileiraDeBroches::AoLadoDe(nome, larguraDoNome), 255),
+            mGame->Sessoes()[quem].progresso);
     }
 
     auto trocar = std::make_unique<Actor>(this);

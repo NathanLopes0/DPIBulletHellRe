@@ -8,6 +8,7 @@
 #include <cstdio>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "TextoDeCena.h"
 #include "../Actors/Actor.h"
 #include "../Aluno/FichaArquivo.h"
@@ -15,7 +16,10 @@
 #include "../Aluno/Ranking.h"
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
+#include "../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../Curso/MateriasArquivo.h"
+#include "../Curso/Semestre.h"
 #include "../Entrada/Painel.h"
 #include "../Interface/Hud.h"
 #include "../Motor/CaminhosArquivo.h"
@@ -34,6 +38,19 @@ namespace {
     constexpr float kColunaSituacao   = 0.59f;
     constexpr float kColunaTentativas = 0.685f;
     constexpr float kColunaMencoes    = 0.73f;
+
+    /// O titulo e o nome (da altura): com os broches, eles sobem e dao o lugar.
+    constexpr float kTituloEm = 0.075f, kTituloComBroches = 0.04f;
+    constexpr float kNomeEm = 0.13f, kNomeComBroches = 0.086f;
+    constexpr float kBrochesEm = 0.136f;
+    constexpr int kLetraDoNome = 24;
+    /// O quadro do broche do cursor, por cima do comeco da tabela.
+    constexpr float kQuadroEm = 0.232f;
+    constexpr float kLarguraDoQuadro = 820.0f;
+    constexpr float kAlturaDoQuadro = 104.0f;
+    constexpr int kOrdemDoQuadro = 300;
+    const SDL_Color kMolduraDoQuadro{255, 214, 90, 230};
+    const SDL_Color kFundoDoQuadro{14, 18, 36, 250};
 
     constexpr float kTopoDaTabela = 0.215f;
     constexpr float kPassoDaTabela = 0.034f;
@@ -82,8 +99,9 @@ void TelaDoBoletim::Load() {
         mFichas.push_back(f);
     }
 
-    Texto("BOLETIM DO SEMESTRE", largura / 2.0f, altura * 0.075f, 40, 900);
-    mAlunoAtor = Texto(" ", largura / 2.0f, altura * 0.13f, 24, 900);
+    mTituloAtor = Texto("BOLETIM DO SEMESTRE", largura / 2.0f, altura * kTituloEm, 40, 900);
+    mAlunoAtor = Texto(" ", largura / 2.0f, altura * kNomeEm, kLetraDoNome, 900);
+    CriarBroches();
 
     // Os titulos das colunas.
     const float yTitulos = altura * 0.18f;
@@ -124,6 +142,73 @@ void TelaDoBoletim::Load() {
     Redesenhar();
 }
 
+void TelaDoBoletim::CriarBroches() {
+    const auto altura  = static_cast<float>(mGame->GetWindowHeight());
+    const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
+    mBroches = std::make_unique<FileiraDeBroches>(*this, Vector2(meio, altura * kBrochesEm));
+    mBrocheDoNome = FileiraDeBroches::CriarODoNome(*this, Vector2(meio, altura * kNomeEm));
+
+    const float y = altura * kQuadroEm;
+    mQuadro = CriarCaixa(*this, Vector2(meio, y), kLarguraDoQuadro, kAlturaDoQuadro, kMolduraDoQuadro, kFundoDoQuadro, 2,
+                         kOrdemDoQuadro);
+    const auto linha = [&](const float dy, const int tamanho) {
+        return CriarTexto(*this, mFonte.get(), " ", Vector2(meio, y + dy), tamanho, static_cast<int>(kLarguraDoQuadro) - 30,
+                          tamanho + 8, kOrdemDoQuadro + 1)->GetOwner();
+    };
+    mNomeDoBroche     = linha(-31.0f, 24);
+    mComoGanhar       = linha(1.0f, 20);
+    mSituacaoDoBroche = linha(31.0f, 18);
+}
+
+bool TelaDoBoletim::TemBroches() const {
+    const Progresso& progresso = mGame->Sessoes()[mAluno].progresso;
+    return Semestre::Liberado(Materias::Carregadas(), progresso) || !progresso.MencoesDoSemestre().empty() ||
+           !progresso.ClassesFechadas().empty();
+}
+
+void TelaDoBoletim::MostrarOBroche() {
+    const bool dentro = mNoBroche >= 0;
+    mBroches->Apontar(mNoBroche);
+    mQuadro->SetIsVisible(dentro);
+    MostrarAtores({mNomeDoBroche, mComoGanhar, mSituacaoDoBroche}, dentro);
+    if (!dentro) return;
+
+    using RecordeDoSemestre::Mencao;
+    const Progresso& progresso = mGame->Sessoes()[mAluno].progresso;
+    const Mencao m = RecordeDoSemestre::kTodas[static_cast<size_t>(mNoBroche)];
+    const bool tem = progresso.TemMencaoDoSemestre(m);
+    const bool dourada = m == Mencao::TurmaFechada && progresso.TemMencaoDoSemestre(Mencao::TurmaDourada);
+    Escrever(mNomeDoBroche, RecordeDoSemestre::Nome(dourada ? Mencao::TurmaDourada : m), tem ? Color::Gold : Color::White);
+    Escrever(mComoGanhar, RecordeDoSemestre::ComoGanhar(dourada ? Mencao::TurmaDourada : m), Color::White);
+    std::string situacao = !tem ? "Ainda falta ganhar."
+                           : progresso.Broche() == RecordeDoSemestre::Chave(m) ? "Está ao lado do seu nome."
+                                                                               : "Você já ganhou.";
+    if (tem && m == Mencao::TurmaFechada && !dourada) {
+        situacao += " " + RecordeDoSemestre::FaltaParaADourada(progresso.ClassesFechadas());
+    }
+    Escrever(mSituacaoDoBroche, situacao, tem ? Color::LightGreen : kApagado);
+}
+
+void TelaDoBoletim::NosBroches(const bool confirmou, const bool voltou, const bool esquerda, const bool direita) {
+    constexpr int kQuantos = static_cast<int>(RecordeDoSemestre::kBroches);
+    if (voltou) {
+        mNoBroche = -1;
+        SonsDeMenu::Mudar(mGame);
+    } else if (confirmou) {
+        if (!mGame->AlternarBroche(RecordeDoSemestre::kTodas[static_cast<size_t>(mNoBroche)], mAluno)) return;
+        SonsDeMenu::Confirmar(mGame);
+        Redesenhar();
+        return;
+    } else if (esquerda || direita) {
+        mNoBroche = (mNoBroche + (direita ? 1 : kQuantos - 1)) % kQuantos;
+        SonsDeMenu::Mudar(mGame);
+    } else {
+        return;
+    }
+    MostrarOBroche();
+    EscreverRodape();
+}
+
 Actor* TelaDoBoletim::Texto(const std::string& conteudo, const float x, const float y, const int tamanho,
                             const int larguraMaxima, const bool aEsquerda) {
     // Uma coluna alinhada a esquerda e desenhada a partir do x dado, e nao centrada nele.
@@ -157,6 +242,22 @@ void TelaDoBoletim::Redesenhar() {
     if (dupla) quem = "Estudante " + std::to_string(mAluno + 1) + ": " + quem;
     const Hud::Rgb c = Hud::CorDoAluno(mAluno);
     Escrever(mAlunoAtor, quem, dupla ? Vector3(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f) : Color::LightBlue);
+
+    // Os broches do semestre, e o que ele escolheu ao lado do nome.
+    const Progresso& progresso = sessoes[mAluno].progresso;
+    const bool comBroches = TemBroches();
+    const auto noLugar = [this](Actor* ator, const float y) {
+        ator->SetPosition(Vector2(ator->GetPosition().x, static_cast<float>(mGame->GetWindowHeight()) * y));
+    };
+    noLugar(mTituloAtor, comBroches ? kTituloComBroches : kTituloEm);
+    noLugar(mAlunoAtor, comBroches ? kNomeComBroches : kNomeEm);
+    if (comBroches) mBroches->Mostrar(progresso);
+    else mBroches->Esconder();
+    if (FileiraDeBroches::MostrarODoNome(mBrocheDoNome, progresso)) {
+        mBrocheDoNome->GetOwner()->SetPosition(FileiraDeBroches::AoLadoDe(
+            mAlunoAtor->GetPosition(), static_cast<float>(mFonte->LarguraDe(quem, kLetraDoNome))));
+    }
+    MostrarOBroche();
 
     // A tabela: uma linha por materia; o periodo so na primeira dele, com um fio em cima.
     const Boletim::Dados d = Boletim::Montar(sessoes[mAluno].progresso, materias);
@@ -220,8 +321,25 @@ void TelaDoBoletim::Redesenhar() {
     }
     Escrever(mPosicaoAtor, posicao, Color::LightBlue);
 
+    EscreverRodape();
+}
+
+void TelaDoBoletim::EscreverRodape() {
     std::vector<Painel::Acao> itens;
-    if (dupla) itens.push_back(Painel::Manche(Painel::Jogador::Um, "trocar de boletim"));
+    if (mNoBroche >= 0) {
+        const Progresso& progresso = mGame->Sessoes()[mAluno].progresso;
+        const RecordeDoSemestre::Mencao m = RecordeDoSemestre::kTodas[static_cast<size_t>(mNoBroche)];
+        itens.push_back(Painel::Manche(Painel::Jogador::Um, "escolher"));
+        if (progresso.TemMencaoDoSemestre(m)) {
+            const bool usa = progresso.Broche() == RecordeDoSemestre::Chave(m);
+            itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, usa ? "tirar do nome" : "pôr ao lado do nome");
+        }
+        itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Dois, "voltar");
+        Escrever(mRodapeAtor, Painel::Rodape(itens, mGame->JeitoDoRodape()), Color::White);
+        return;
+    }
+    if (TemBroches()) itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, "broches");
+    if (mGame->Sessoes().size() > 1) itens.push_back(Painel::Manche(Painel::Jogador::Um, "trocar de boletim"));
     itens.emplace_back("MANCHE ACIMA", "CIMA", "personagem");
     itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Dois, "voltar");
     itens.emplace_back(Painel::Jogador::Um, Painel::Botao::Tres, "ranking");
@@ -232,7 +350,24 @@ void TelaDoBoletim::OnProcessInput(const Uint8* keyState) {
 
     const bool voltar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Dois)
                      || keyState[SDL_SCANCODE_ESCAPE];
-    if (mBordaVoltar.Bateu(voltar)) {
+    const bool confirmar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um) ||
+                           keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
+    const bool confirmou = mBordaConfirmar.Bateu(confirmar);
+    const bool voltou = mBordaVoltar.Bateu(voltar);
+    const bool esquerda = mBordaEsquerda.Bateu(Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Direcao::Esquerda));
+    const bool direita = mBordaDireita.Bateu(Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Direcao::Direita));
+    if (mNoBroche >= 0) {
+        NosBroches(confirmou, voltou, esquerda, direita);
+        return;
+    }
+    if (confirmou && TemBroches()) {
+        mNoBroche = 0;
+        SonsDeMenu::Confirmar(mGame);
+        MostrarOBroche();
+        EscreverRodape();
+        return;
+    }
+    if (voltou) {
         mGame->RequestSceneChange(SceneType::StageSelect);
         return;
     }
@@ -253,8 +388,6 @@ void TelaDoBoletim::OnProcessInput(const Uint8* keyState) {
     }
 
     // Na dupla, o manche para os lados troca de aluno.
-    const bool esquerda = mBordaEsquerda.Bateu(Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Direcao::Esquerda));
-    const bool direita = mBordaDireita.Bateu(Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Direcao::Direita));
     const size_t quantos = mGame->Sessoes().size();
     if ((esquerda || direita) && quantos > 1) {
         mAluno = (mAluno + (direita ? 1 : quantos - 1)) % quantos;
