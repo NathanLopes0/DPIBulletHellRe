@@ -89,6 +89,32 @@ TEST_CASE("Foco: o que dura enquanto ele segura abre e fecha aos poucos, sem pas
     CHECK(a.Quanto() == 0.0f);
 }
 
+TEST_CASE("Foco: os numeros escritos na carta sao os das regras") {
+    namespace A = Aprendizados;
+    const auto carta = [](const Id id, const std::size_t k) { return A::Da(id).numeros.at(k).texto; };
+    // "2", "1,5": como a carta escreve.
+    const auto n = [](const float valor) {
+        const long decimos = std::lround(10.0f * valor);
+        return std::to_string(decimos / 10) + (decimos % 10 == 0 ? "" : "," + std::to_string(decimos % 10));
+    };
+    CHECK(carta(Id::Join, 0) == "a cada " + n(A::Join::kEntre) + " s no foco");
+    CHECK(carta(Id::Recursao, 0) == n(1.0f / A::Recursao::kChamada) + " por segundo, até " + std::to_string(A::Recursao::kMaximo));
+    CHECK(carta(Id::BuscaBinaria, 0) == "a cada " + n(A::BuscaBinaria::kPasso) + " s no foco");
+    CHECK(carta(Id::Polling, 0) == "a cada " + n(A::Polling::kEntre) + " s no foco");
+    CHECK(carta(Id::Gerador, 0) == "a cada " + n(A::Gerador::kEntre) + " s no foco");
+    CHECK(carta(Id::While, 0) == n(1.0f / A::While::kVolta) + " por segundo");
+    CHECK(carta(Id::While, 1) == "até " + std::to_string(A::While::kMaximo) + " Dúvidas");
+    CHECK(carta(Id::Mutex, 0) == "após " + n(A::Mutex::kTranca) + " s");
+    CHECK(carta(Id::Mutex, 2) == "volta em " + n(A::Mutex::kRecarga) + " s");
+    CHECK(carta(Id::Lote, 0) == "até " + n(A::Lote::kSegundos) + " s no foco");
+    CHECK(carta(Id::Lote, 1) == "até " + std::to_string(A::Lote::kMaximo) + " Dúvidas");
+    CHECK(carta(Id::Amostragem, 0) == n(1.0f / A::Amostragem::kEntre) + " tiros por segundo");
+    CHECK(carta(Id::Amostragem, 1) == "até " + std::to_string(A::Amostragem::kMaximo) + " tiros");
+    CHECK(carta(Id::CodeFreeze, 0) == "a cada " + n(A::CodeFreeze::kRecarga) + " s");
+    CHECK(carta(Id::CodeFreeze, 1) == "por " + n(A::CodeFreeze::kDura) + " s");
+    CHECK(carta(Id::Sleep, 0) == "até " + n(A::Sleep::kMaximo) + " s no foco");
+}
+
 TEST_CASE("Foco: a INF 213 e a INF 340 - as ondas da recursao e a sequencia do gerador") {
     namespace R = Aprendizados::Recursao;
     // Cada retorno cobre o de dentro, e o ultimo nao passa do campo.
@@ -104,16 +130,16 @@ TEST_CASE("Foco: a INF 213 e a INF 340 - as ondas da recursao e a sequencia do g
     CHECK(G::Termo(-2) == 1);
 }
 
-TEST_CASE("Foco: a INF 331 - a palavra vazia encolhe a hitbox, e so conta o tiro que ela salvou") {
+TEST_CASE("Foco: a INF 331 - a palavra vazia encolhe a hitbox ate 3 px, e so conta o tiro que ela salvou") {
     namespace P = Aprendizados::PalavraVazia;
     constexpr float kInteiro = 6.4f;
     CHECK(P::Raio(kInteiro, 0.0f) == doctest::Approx(kInteiro));
-    CHECK(P::Raio(kInteiro, 1.0f) == doctest::Approx(kInteiro * P::kFracao));
-    CHECK(P::Raio(kInteiro, 0.5f) < kInteiro);
-    CHECK(P::Raio(kInteiro, 0.5f) > P::Raio(kInteiro, 1.0f));
+    CHECK(P::Raio(kInteiro, 1.0f) == doctest::Approx(3.0f));
+    CHECK(P::Raio(kInteiro, 0.5f) == doctest::Approx(4.7f));
+    // Nunca menos que 3 px, nem quando a hitbox de sempre ja e pequena; e ela nao cresce.
     CHECK(P::Raio(kInteiro, 7.0f) == P::Raio(kInteiro, 1.0f));
-    // Ela nunca some: um tiro no meio dela ainda acerta.
-    CHECK(P::Raio(kInteiro, 1.0f) > 0.0f);
+    CHECK(P::Raio(3.5f, 1.0f) == doctest::Approx(3.0f));
+    CHECK(P::Raio(2.0f, 1.0f) == doctest::Approx(2.0f));
 
     const float agora = P::Raio(kInteiro, 1.0f);
     constexpr float kTiro = 8.0f;
