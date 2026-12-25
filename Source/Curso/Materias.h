@@ -82,6 +82,13 @@ namespace Materias {
     /// A da selecao de fases (Motor/MusicaDasTelas.h).
     constexpr const char* kMusicaDaSelecao = "selecao.ogg";
 
+    /// A musica de fundo de uma batalha: o arquivo de Assets/Sounds, e se ela foi composta para as fases da luta, uma
+    /// parte para cada uma, e por isso a acompanha (Scenes/Battle/MusicaDaBatalha.h).
+    struct Musica {
+        std::string arquivo;
+        bool porFase = false;
+    };
+
     struct Materia {
         /// A chave estavel. Vai para o save do aluno e para a exportacao do professor.
         std::string codigo;
@@ -121,16 +128,16 @@ namespace Materias {
         /// So na secreta: o codigo da materia que, aprovada, a abre para quem digitou o codigo
         /// secreto no menu inicial (ChaveDoAtalho). Vazio: o codigo nao a abre.
         std::string atalho;
-        /// A musica de fundo da batalha, em Assets/Sounds ("secreta.ogg"). Vazio: a
-        /// de sempre (kMusicaPadrao).
+        /// A musica de fundo da batalha, em Assets/Sounds ("secreta.ogg"), composta para as
+        /// fases dela. Vazio: a de sempre (kMusicaPadrao).
         std::string musica;
 
         Desbloqueio desbloqueio;
     };
 
-    /// O arquivo da musica de fundo de uma batalha: a que a prova do semestre pede ('daProva', de
-    /// Semestre::Prova; vazia fora dele), senao a da materia, senao a de sempre. 'materia' pode ser nula.
-    std::string MusicaDaBatalha(const Materia* materia, const std::string& daProva);
+    /// A musica de fundo de uma batalha: a que a prova do semestre pede ('daProva', de Semestre::Etapa;
+    /// vazia fora dele), senao a da materia, senao a de sempre. 'materia' pode ser nula.
+    Musica MusicaDaBatalha(const Materia* materia, const Musica& daProva);
 
     /// Quantas das aprovacoes que uma materia pede ja existem: "2 de 3".
     struct Andamento {

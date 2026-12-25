@@ -65,7 +65,7 @@ namespace Semestre {
     /// Uma etapa do semestre: de que grupo sai a materia, em que nivel ela e jogada, com que
     /// agravante (0: a prova de sempre), com quantas fases a mais do professor (0: as de sempre) e com que
     /// aperto (0: nenhum; Ajuste::Apertada), se em dupla ela aperta mais (0: nao; Ajuste::ComADupla), e a
-    /// musica dela em Assets/Sounds (vazia: a da materia; Materias::MusicaDaBatalha).
+    /// musica dela (vazia: a da materia; Materias::MusicaDaBatalha).
     struct Etapa {
         std::string grupo;
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
@@ -73,7 +73,7 @@ namespace Semestre {
         int fasesExtras = 0;
         int aperto = 0;
         int apertoDaDupla = 0;
-        std::string musica;
+        Materias::Musica musica;
     };
 
     /// Assets/semestre.json lido.
@@ -92,6 +92,9 @@ namespace Semestre {
 
         /// O grupo de nome 'nome', ou nulo.
         [[nodiscard]] const Grupo* GrupoDe(const std::string& nome) const;
+
+        /// A etapa da prova 'prova' (0, 1, 2...), ou nulo.
+        [[nodiscard]] const Etapa* EtapaDe(int prova) const;
     };
 
     /// Le o texto de Assets/semestre.json. Toda materia citada tem de existir em 'materias' e ter
@@ -99,7 +102,8 @@ namespace Semestre {
     /// E as etapas tem de caber: ha sempre um plano em que nenhuma materia se repete. Nunca lanca.
     Regras LerRegras(const std::string& texto, const Materias::Lista& materias);
 
-    /// Uma prova do semestre.
+    /// Uma prova do semestre. A musica nao esta aqui: ela e a que a etapa tem hoje (Regras::EtapaDe), tambem num
+    /// semestre guardado antes de ela mudar.
     struct Prova {
         int materia = -1;   ///< o indice em Materias::Lista
         Dificuldade::Nivel nivel = Dificuldade::Nivel::Normal;
@@ -107,7 +111,6 @@ namespace Semestre {
         int fasesExtras = 0;
         int aperto = 0;
         int apertoDaDupla = 0;
-        std::string musica;
     };
 
     /// As provas do semestre da semente 'semente', uma por etapa: a materia sorteada do grupo da

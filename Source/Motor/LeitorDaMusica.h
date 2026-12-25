@@ -8,7 +8,7 @@
 #include <cstdint>
 
 /// Le uma musica inteira, que esta na memoria, em laco. Alem de tocar, ele sabe onde ela esta, a leva a outro
-/// ponto sem estalo e a segura, como a mao que para um disco. Quem le e a thread do som; quem pergunta e pede e
+/// ponto sem estalo e a atrasa ou para, como a mao no disco. Quem le e a thread do som; quem pergunta e pede e
 /// a do jogo.
 class LeitorDaMusica {
 public:
@@ -26,9 +26,9 @@ public:
     /// Vai para outro instante, no proximo pedaco: um lugar some enquanto o outro aparece.
     void IrPara(std::int64_t quadro);
 
-    /// Segura a musica, ou a solta. Ela desacelera ate parar, e na volta acelera: o que andou a mais numa ponta,
-    /// anda a menos na outra, e no fim ela so perdeu o tempo em que ficou segura.
-    void Segurar(bool segura) { mSegura = segura; }
+    /// O ritmo dela, de 0 (parada) a 1 (o dela). Ela desacelera e acelera ate ele: o que andou a mais numa ponta,
+    /// anda a menos na outra, e no fim ela so perdeu o que o ritmo pediu.
+    void Ritmo(double ritmo) { mAlvo = ritmo; }
 
     /// Em instantes: quanto o lugar velho leva para sumir, quanto o novo leva para aparecer, e quanto ela leva para
     /// parar.
@@ -55,5 +55,5 @@ private:
     static constexpr std::int64_t kNenhum = -1;
     std::atomic<std::int64_t> mOnde{0};
     std::atomic<std::int64_t> mPedido{kNenhum};
-    std::atomic<bool> mSegura{false};
+    std::atomic<double> mAlvo{1.0};
 };

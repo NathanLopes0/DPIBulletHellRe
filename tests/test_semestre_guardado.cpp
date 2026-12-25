@@ -34,7 +34,6 @@ namespace {
         provas[1].fasesExtras = 1;
         provas[1].aperto = 3;
         provas[1].apertoDaDupla = 1;
-        provas[1].musica = "x.ogg";
         return provas;
     }
 
@@ -90,7 +89,6 @@ TEST_CASE("Semestre guardado: o que volta do arquivo e o mesmo semestre") {
     CHECK(a.Provas()[1].fasesExtras == 1);
     CHECK(a.Provas()[1].aperto == 3);
     CHECK(a.Provas()[1].apertoDaDupla == 1);
-    CHECK(a.Provas()[1].musica == "x.ogg");
     CHECK(a.Notas() == std::vector<float>{73.123456f});
     CHECK(a.Feitas() == 1);
     CHECK_FALSE(a.Acabou());
@@ -115,6 +113,17 @@ TEST_CASE("Semestre guardado: a materia vai pelo codigo, e nao pela ordem do cur
     REQUIRE(lido);
     CHECK(lido->retrato.provas[0].materia == 2);
     CHECK(lido->retrato.provas[2].materia == 0);
+}
+
+TEST_CASE("Semestre guardado: o de antes, que guardava a musica de cada prova, continua valendo") {
+    const Materias::Lista curso = Curso();
+    const std::string texto = Trocando(SemestreGuardado::Serializar(DaDupla(), curso), "\"aperto\": 3",
+                                       "\"aperto\": 3, \"musica\": \"velha.ogg\"");
+    const auto lido = SemestreGuardado::Desserializar(texto, curso);
+    REQUIRE(lido);
+    CHECK(lido->retrato.provas[1].aperto == 3);
+    // Quem diz a musica e a etapa de hoje, e o arquivo novo nao a guarda.
+    CHECK(SemestreGuardado::Serializar(*lido, curso).find("musica") == std::string::npos);
 }
 
 TEST_CASE("Semestre guardado: um arquivo por pessoa e por dupla, em qualquer ordem, e nenhum de visitante") {

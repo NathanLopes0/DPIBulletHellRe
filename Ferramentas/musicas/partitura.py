@@ -21,11 +21,11 @@ def midi(nome):
     return altura + 12 * (int(m[3]) + 1)
 
 
-def notas(texto, tom=0):
+def notas(texto, tom=0, passos=PASSOS):
     """
     A linha que o texto diz, 'tom' semitons acima. 'r' e a pausa; antes da nota, '>' a acentua, '(' a toca
-    baixo e '~' a liga na anterior, deslizando. O '|' fecha o compasso, e um que nao soma dezesseis e erro: e
-    o engano mais facil de cometer escrevendo musica em texto.
+    baixo e '~' a liga na anterior, deslizando. O '|' fecha o compasso, e um que nao soma os 'passos' dele (doze,
+    na valsa) e erro: e o engano mais facil de cometer escrevendo musica em texto.
     """
     saida, passo = [], 0
     for numero, compasso in enumerate(_compassos(texto), 1):
@@ -39,7 +39,7 @@ def notas(texto, tom=0):
                 forca = 1.0 if '>' in marcas else (0.6 if '(' in marcas else 0.85)
                 saida.append((passo, dur, midi(nome) + tom, forca, '~' in marcas))
             passo += dur
-        if passo - comeco != PASSOS:
+        if passo - comeco != passos:
             raise ValueError(f'compasso {numero} soma {passo - comeco}: {compasso.strip()!r}')
     return saida
 
@@ -85,17 +85,20 @@ class Acorde:
         return [n for n in range(chao, chao + 72) if n % 12 in self.classes][:quantas]
 
 
-def cifra(texto, tom=0):
+def cifra(texto, tom=0, passos=PASSOS):
     """
     [(passo, duracao, Acorde)]: os nomes de um compasso o dividem por igual, e um repetido segura o mesmo acorde:
-    "C C C F/A" sao tres tempos de do e um de fa.
+    "C C C F/A" sao tres tempos de do e um de fa. '-' e um tempo sem acorde nenhum, em que tudo o que sai deles se
+    cala. 'passos': os de cada compasso, doze na valsa.
     """
     saida, passo = [], 0
     for compasso in _compassos(texto):
         nomes = compasso.split()
-        cada, antes = PASSOS // len(nomes), None
+        cada, antes = passos // len(nomes), None
         for nome in nomes:
-            if nome == antes:
+            if nome == '-':
+                pass
+            elif nome == antes:
                 comeco, dur, acorde = saida.pop()
                 saida.append((comeco, dur + cada, acorde))
             else:
@@ -188,8 +191,8 @@ def segunda_voz(linha, acordes, perto=3, longe=9):
     """A segunda voz de um solo: a nota do acorde logo abaixo de cada nota dele, a uma terca ou mais."""
     saida = []
     for passo, dur, altura, forca, liga in linha:
-        acorde = next(a for inicio, d, a in acordes if inicio <= passo < inicio + d)
-        abaixo = [altura - i for i in range(perto, longe + 1) if (altura - i) % 12 in acorde.classes]
+        classes = next((a.classes for inicio, d, a in acordes if inicio <= passo < inicio + d), ())
+        abaixo = [altura - i for i in range(perto, longe + 1) if (altura - i) % 12 in classes]
         if abaixo:
             saida.append((passo, dur, abaixo[0], forca, liga))
     return saida

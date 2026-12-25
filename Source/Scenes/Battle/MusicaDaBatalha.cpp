@@ -9,16 +9,16 @@
 #include "../../Attacks/FasesDeAtaqueArquivo.h"
 #include "../../Curso/Materias.h"
 
-void MusicaDaBatalha::Comecar(const Materias::Materia* materia, const std::string& daProva) {
+void MusicaDaBatalha::Comecar(const Materias::Materia* materia, const Materias::Musica& daProva) {
     if (!mAudio) return;
-    const std::string musica = Materias::MusicaDaBatalha(materia, daProva);
-    mMusica = mAudio->PlaySound(musica, true);
+    const Materias::Musica musica = Materias::MusicaDaBatalha(materia, daProva);
+    mMusica = mAudio->PlaySound(musica.arquivo, true);
     if (mMusica.IsValid()) {
-        SDL_Log("BATALHA: tocando %s.", musica.c_str());
-        mAcompanha = materia && musica == materia->musica;
-        if (mAcompanha) mUltimoAcorde = DuracaoDaLutaInteira(materia->chefe);
-    } else if (musica != Materias::kMusicaPadrao) {
-        SDL_Log("BATALHA: a musica %s nao tocou; vai a de sempre.", musica.c_str());
+        SDL_Log("BATALHA: tocando %s.", musica.arquivo.c_str());
+        mAcompanha = musica.porFase;
+        if (mAcompanha && materia) mUltimoAcorde = DuracaoDaLutaInteira(materia->chefe);
+    } else if (musica.arquivo != Materias::kMusicaPadrao) {
+        SDL_Log("BATALHA: a musica %s nao tocou; vai a de sempre.", musica.arquivo.c_str());
         mMusica = mAudio->PlaySound(Materias::kMusicaPadrao, true);
     }
     mAudio->SetSoundVolume(mMusica, kVolume);
@@ -48,6 +48,10 @@ void MusicaDaBatalha::AoMudarDeFase(const float duracao) {
     if (const auto certo = mPartes.Entrar(duracao, *onde)) mAudio->LevarA(mMusica, *certo);
 }
 
-void MusicaDaBatalha::SeguirORelogio(const bool parado) {
-    if (mAcompanha) mAudio->Segurar(mMusica, parado);
+void MusicaDaBatalha::SeguirORelogio(const float deltaTime, const bool parado) {
+    if (mAcompanha) mAudio->Ritmo(mMusica, mRitmo.Andar(deltaTime, parado));
+}
+
+void MusicaDaBatalha::Soltar() {
+    if (mAcompanha) mAudio->Ritmo(mMusica, 1.0);
 }

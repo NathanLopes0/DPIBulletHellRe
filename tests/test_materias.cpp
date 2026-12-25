@@ -157,11 +157,22 @@ TEST_CASE("Materias: regra que cita codigo inexistente e relatada") {
 TEST_CASE("Materias: a musica da batalha - a da prova do semestre, a da materia ou a de sempre, nesta ordem") {
     Materias::Materia semMusica, comMusica;
     comMusica.musica = "dela.ogg";
-    CHECK(Materias::MusicaDaBatalha(&semMusica, "") == Materias::kMusicaPadrao);
-    CHECK(Materias::MusicaDaBatalha(nullptr, "") == Materias::kMusicaPadrao);
-    CHECK(Materias::MusicaDaBatalha(&comMusica, "") == "dela.ogg");
-    CHECK(Materias::MusicaDaBatalha(&semMusica, "da-prova.ogg") == "da-prova.ogg");
-    CHECK(Materias::MusicaDaBatalha(&comMusica, "da-prova.ogg") == "da-prova.ogg");
+    CHECK(Materias::MusicaDaBatalha(&semMusica, {}).arquivo == Materias::kMusicaPadrao);
+    CHECK(Materias::MusicaDaBatalha(nullptr, {}).arquivo == Materias::kMusicaPadrao);
+    CHECK(Materias::MusicaDaBatalha(&comMusica, {}).arquivo == "dela.ogg");
+    CHECK(Materias::MusicaDaBatalha(&semMusica, {"da-prova.ogg", false}).arquivo == "da-prova.ogg");
+    CHECK(Materias::MusicaDaBatalha(&comMusica, {"da-prova.ogg", false}).arquivo == "da-prova.ogg");
+}
+
+TEST_CASE("Materias: so acompanha a luta a musica composta para as fases dela - a da materia, e a da prova que o diz") {
+    Materias::Materia semMusica, comMusica;
+    comMusica.musica = "dela.ogg";
+    CHECK(Materias::MusicaDaBatalha(&comMusica, {}).porFase);
+    CHECK_FALSE(Materias::MusicaDaBatalha(&semMusica, {}).porFase);
+    CHECK_FALSE(Materias::MusicaDaBatalha(nullptr, {}).porFase);
+    // A da prova diz por si, seja qual for a materia sorteada.
+    CHECK(Materias::MusicaDaBatalha(&semMusica, {"da-prova.ogg", true}).porFase);
+    CHECK_FALSE(Materias::MusicaDaBatalha(&comMusica, {"da-prova.ogg", false}).porFase);
 }
 
 TEST_CASE("Materias: o atalho do codigo secreto - so na secreta, e de uma materia que existe") {

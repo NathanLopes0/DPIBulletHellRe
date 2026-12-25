@@ -357,6 +357,24 @@ def corda_solta(altura, dur, forca, _de):
     return estereo(s * v, s * v)
 
 
+def cravo(altura, dur, forca, _de):
+    """O cravo: a corda beliscada, que nasce brilhante e se apaga, com a oitava de cima junto."""
+    solta = int(dur * TAXA)
+    n = solta + int(0.10 * TAXA)
+    t = tempo(n)
+    lados = []
+    for cents, comeco in ((-2.5, 0.0), (2.5, 0.21)):
+        s = np.zeros(n)
+        for oitava, peso in ((0, 1.0), (12, 0.45)):
+            h = altura + oitava
+            voltas = fase(n, h, cents, comeco=comeco)
+            s += peso * np.exp(-t / 0.10) * ler(tabela('cravo claro', pulso(0.10, 8000.0), hertz(h)), voltas)
+            s += 0.6 * peso * np.exp(-t / 0.50) * ler(tabela('cravo escuro', pulso(0.30, 2600.0), hertz(h)), voltas)
+        lados.append(s)
+    v = envelope(n, solta, 0.001, 0.2, 1.0, 0.09) * (0.65 + 0.35 * forca)
+    return estereo(lados[0] * v, lados[1] * v)
+
+
 # ---- A bateria ----
 # As amostras saem uma vez, sempre as mesmas (a semente e fixa), e a partitura as repete.
 

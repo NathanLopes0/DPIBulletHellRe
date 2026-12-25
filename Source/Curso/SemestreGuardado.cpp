@@ -27,7 +27,7 @@ namespace {
     json DaProva(const Semestre::Prova& p, const Materias::Lista& materias) {
         return {{"materia", materias.CodigoDe(p.materia)}, {"nivel", Dificuldade::Chave(p.nivel)},
                 {"agravante", p.agravante}, {"fasesExtras", p.fasesExtras}, {"aperto", p.aperto},
-                {"apertoDaDupla", p.apertoDaDupla}, {"musica", p.musica}};
+                {"apertoDaDupla", p.apertoDaDupla}};
     }
 
     Semestre::Prova LerProva(const json& j, const Materias::Lista& materias) {
@@ -38,7 +38,6 @@ namespace {
         p.fasesExtras = Inteiro(j, "fasesExtras", 0, Semestre::kMaximoDeFasesExtras);
         p.aperto = Inteiro(j, "aperto", 0, Ajuste::kMaiorAperto);
         p.apertoDaDupla = Inteiro(j, "apertoDaDupla", 0, Ajuste::kMaiorApertoDaDupla);
-        p.musica = LeituraDeJson::Texto(j, "musica");
         return p;
     }
 

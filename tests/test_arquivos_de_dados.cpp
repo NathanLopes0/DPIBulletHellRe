@@ -228,6 +228,12 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
     REQUIRE(r.etapas.size() == 8);
     CHECK(r.sequenciaDaDupla > r.sequencia);   // a dupla mudou sozinha (7.12)
     CHECK(r.sequencia >= 4);   // as de antes tinham seis provas: o recorde delas nao se compara com o desta
+    // A sexta e a setima tem a mesma musica, e a ultima, uma so dela, que anda com as fases.
+    for (std::size_t k = 0; k < r.etapas.size(); ++k) {
+        CAPTURE(k);
+        CHECK(r.etapas[k].musica.arquivo == (k == 7 ? "prova_final.ogg" : k >= 5 ? "prova_dificil.ogg" : ""));
+        CHECK(r.etapas[k].musica.porFase == (k == 7));
+    }
     for (std::uint32_t semente = 0; semente < 100; ++semente) {
         CAPTURE(semente);
         const auto plano = Semestre::Plano(r, semente);
@@ -248,7 +254,6 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CHECK(plano[k].fasesExtras == kFasesExtras[k]);
             CHECK(plano[k].aperto == kApertos[k]);
             CHECK(plano[k].apertoDaDupla == (k >= 3 ? 1 : 0));   // a dupla, da quarta em diante (7.12)
-            CHECK(plano[k].musica == (k >= 5 ? "prova_dificil.ogg" : ""));   // as tres mais dificeis tem a delas
             // Toda prova com agravante cai numa materia que tem o dela.
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);
@@ -269,32 +274,30 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
 TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     std::set<std::string> pedidas{Materias::kMusicaPadrao, Materias::kMusicaDaSelecao};
-    for (const Materias::Materia& m : materias.materias) pedidas.insert(Materias::MusicaDaBatalha(&m, ""));
+    for (const Materias::Materia& m : materias.materias) pedidas.insert(Materias::MusicaDaBatalha(&m, {}).arquivo);
     for (const Semestre::Etapa& e : Semestre::LerRegras(LerArquivo("semestre.json"), materias).etapas) {
-        pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica));
+        pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica).arquivo);
     }
-    CHECK(pedidas.size() == 5);   // a da selecao, a de sempre, a das provas dificeis, a do TCC e a da secreta
+    // A da selecao, a de sempre, a das provas dificeis, a da ultima do semestre, a do TCC e a da secreta.
+    CHECK(pedidas.size() == 6);
     for (const std::string& musica : pedidas) {
         INFO(musica);
         CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + musica));
     }
 }
 
-TEST_CASE("Dados: cada parte da musica de uma materia comeca com uma fase da luta") {
-    // O gerador escreve no .ogg em que segundo comecam cada parte e o ultimo acorde (Ferramentas/gerar_musicas.py).
-    const std::string marca = "PARTES=";
-    int comMusica = 0;
-    for (const Materias::Materia& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
-        if (m.musica.empty()) continue;
-        ++comMusica;
-        CAPTURE(m.codigo);
-        const std::string ogg = LerArquivo("Sounds/" + m.musica, std::ios::binary);
+namespace {
+    /// Confere que a 'musica' tem uma parte para cada fase de 'lista', no segundo em que ela comeca, e o ultimo
+    /// acorde no fim da luta. O gerador os escreve no .ogg (Ferramentas/gerar_musicas.py).
+    void ConferirAsPartes(const std::string& musica, const std::vector<DescricaoDeFase>& lista) {
+        const std::string marca = "PARTES=";
+        const std::string ogg = LerArquivo("Sounds/" + musica, std::ios::binary);
         const std::size_t onde = ogg.find(marca);
         REQUIRE_MESSAGE(onde != std::string::npos, "a musica nao diz onde comeca cada parte");
         std::istringstream partes(ogg.substr(onde + marca.size(), 256));
         // A luta comeca na StateOne, segue o "proximo" de cada fase, e a ultima e a StateFinal.
         std::map<std::string, DescricaoDeFase> fases;
-        for (const DescricaoDeFase& f : FasesDoChefe(m.chefe).fases) fases[f.nome] = f;
+        for (const DescricaoDeFase& f : lista) fases[f.nome] = f;
         double comeco = 0.0;
         for (std::string nome = "StateOne"; !fases.empty();) {
             CAPTURE(nome);
@@ -313,7 +316,34 @@ TEST_CASE("Dados: cada parte da musica de uma materia comeca com uma fase da lut
         CHECK(fim == doctest::Approx(comeco).epsilon(0.0001));
         CHECK_FALSE(static_cast<bool>(partes >> fim));
     }
+}
+
+TEST_CASE("Dados: cada parte da musica de uma materia comeca com uma fase da luta") {
+    int comMusica = 0;
+    for (const Materias::Materia& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
+        if (m.musica.empty()) continue;
+        ++comMusica;
+        CAPTURE(m.codigo);
+        ConferirAsPartes(m.musica, FasesDoChefe(m.chefe).fases);
+    }
     CHECK(comMusica == 2);   // o TCC e a secreta
+}
+
+TEST_CASE("Dados: a musica por fase do semestre serve a toda materia que pode cair na prova dela") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const Semestre::Regras regras = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    int lutas = 0;
+    for (const Semestre::Etapa& etapa : regras.etapas) {
+        if (!etapa.musica.porFase) continue;
+        for (const int materia : regras.GrupoDe(etapa.grupo)->materias) {
+            const std::string& chefe = materias.materias[static_cast<std::size_t>(materia)].chefe;
+            CAPTURE(chefe);
+            ConferirAsPartes(etapa.musica.arquivo, FasesExtras::Juntar(FasesDoChefe(chefe).fases, FasesExtrasDoChefe(chefe).fases,
+                                                               etapa.fasesExtras).fases);
+            ++lutas;
+        }
+    }
+    CHECK(lutas == 3);   // as optativas, na ultima prova
 }
 
 TEST_CASE("Dados: as variacoes dos sons de tiro estao em Assets/Sounds") {
