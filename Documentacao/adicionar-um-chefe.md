@@ -116,6 +116,7 @@ animação própria: valem as poses de sempre.
 | Goulart | `Ferramentas/desenhar_goulart.py` | Luizinho |
 | Thiago, Michel, Hugo, Sabrina, Vladimir, Vitor, Daniel e Mauro | `Ferramentas/desenhar_retratos.py` | Arroyo |
 | Maria Lúcia (só a roupa) | `Ferramentas/desenhar_maria_lucia.py` | o próprio desenho dela |
+| Julio (só o cabelo) | `Ferramentas/desenhar_julio.py` | o próprio desenho dele |
 
 Esses retratos são arte final. Em cima do molde vem o que é de cada um:
 cabelo, barba, boca e as cores da roupa.
