@@ -1,6 +1,6 @@
 //
-// A interrupcao (o combo de campo, S12) valendo na luta: a cada 12 s chega um IRQ - o professor para
-// por 1 s (Boss::Congelar), e os poderes de campo agem juntos (Poder::AgirAgora). A vez de cada um
+// A interrupcao (o combo de campo, S12) valendo na luta: a cada 10 s chega um IRQ - o professor para
+// por 1,5 s (Boss::Congelar), e os poderes de campo agem juntos (Poder::AgirAgora). A vez de cada um
 // deles fica 50% mais longa (Aprendizados::RelogioDoPoder::naVez).
 //
 

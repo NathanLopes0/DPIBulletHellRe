@@ -116,7 +116,7 @@ TEST_CASE("Estrelas: a conta fecha uma estrela a cada tantos acertos, e o acerto
         CHECK(estrelas >= 2000 / kMais);
         // A mesma semente, a mesma conta.
         CHECK(cairam(E::Conta(semente), 1.0f, 1000) == cairam(E::Conta(semente), 1.0f, 1000));
-        // Com o overflow, o triplo de estrelas para os mesmos acertos.
+        // Com o overflow, o dobro de estrelas para os mesmos acertos.
         const int normal = cairam(E::Conta(semente), 1.0f, 8000);
         const int comCombo = cairam(E::Conta(semente), Aprendizados::Overflow::kVezes, 8000);
         CHECK(static_cast<float>(comCombo) ==

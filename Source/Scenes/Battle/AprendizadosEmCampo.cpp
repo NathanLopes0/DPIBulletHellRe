@@ -124,8 +124,8 @@ void AprendizadosEmCampo::Medindo(const std::string& quem, const PoderesDoAluno:
 bool AprendizadosEmCampo::DesfazerOAcerto(const Player& aluno) {
     if (&aluno != &mAluno) return false;
     // Primeiro os que voltam (o try aberto, o nao-determinismo, o mutex trancado); so depois os que
-    // demoram ou tem uma vez so (o snapshot, o ECC, os combos), que guardam a vez para o acerto que os
-    // primeiros nao pegariam. Em cada grupo, na ordem do caderno (os combos depois da carta que os
+    // demoram ou tem uma vez so (o snapshot, o ECC, os combos que nao voltam), que guardam a vez para o acerto que os
+    // primeiros nao pegariam. Em cada grupo, na ordem do caderno (os combos que nao voltam depois da carta que os
     // fechou): o primeiro que desfaz gasta a vez dele.
     for (const bool volta : {true, false}) {
         for (size_t k = 0; k < mPoderes.size(); ++k) {
