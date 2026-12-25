@@ -25,7 +25,8 @@ int LinhaDaGrade(const int p, const float escala) {
 
 namespace {
     /// O fundo, com ou sem a grade.
-    std::vector<std::uint32_t> PintarCom(const int largura, const int altura, const float escala, const bool comGrade) {
+    std::vector<std::uint32_t> PintarCom(const int largura, const int altura, const float escala, const Tom& tom,
+                                         const bool comGrade) {
         std::vector<std::uint32_t> pixels;
         if (largura <= 0 || altura <= 0) return pixels;
         pixels.resize(static_cast<size_t>(largura) * static_cast<size_t>(altura));
@@ -42,9 +43,9 @@ namespace {
 
         for (int y = 0; y < altura; ++y) {
             const float t = altura > 1 ? static_cast<float>(y) / static_cast<float>(altura - 1) : 0.0f;
-            const float r = Canal(kTopo.r, kBase.r, t);
-            const float g = Canal(kTopo.g, kBase.g, t);
-            const float b = Canal(kTopo.b, kBase.b, t);
+            const float r = Canal(tom.topo.r, tom.base.r, t);
+            const float g = Canal(tom.topo.g, tom.base.g, t);
+            const float b = Canal(tom.topo.b, tom.base.b, t);
             const int linha = comGrade ? LinhaDaGrade(y, escala) : 0;
 
             std::uint32_t* saida = pixels.data() + static_cast<size_t>(y) * static_cast<size_t>(largura);
@@ -63,12 +64,12 @@ namespace {
     }
 }
 
-std::vector<std::uint32_t> Pintar(const int largura, const int altura, const float escala) {
-    return PintarCom(largura, altura, escala, true);
+std::vector<std::uint32_t> Pintar(const int largura, const int altura, const float escala, const Tom& tom) {
+    return PintarCom(largura, altura, escala, tom, true);
 }
 
-std::vector<std::uint32_t> PintarSemGrade(const int largura, const int altura, const float escala) {
-    return PintarCom(largura, altura, escala, false);
+std::vector<std::uint32_t> PintarSemGrade(const int largura, const int altura, const float escala, const Tom& tom) {
+    return PintarCom(largura, altura, escala, tom, false);
 }
 
 std::vector<std::uint32_t> PintarAGrade(const int largura, const int altura, const float escala) {

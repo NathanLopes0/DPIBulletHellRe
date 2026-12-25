@@ -276,6 +276,12 @@ pede, e o resto da grade se ajeita. As regras e os limites estão em
 
 Uma matéria sem `chefe` é válida: aparece na grade e espera um.
 
+O fundo da batalha também é da matéria: o tom, as duas cores e o desenho sem foco que
+aparece nas trocas de fase são uma linha da tabela em
+`Source/Components/DrawComponents/CenasDoFundo.cpp`, pelo `codigo`. Sem a linha, a
+batalha fica só com o caderno quadriculado. O desenho não pode parecer com os ataques do
+professor.
+
 ## 8. Avisar os testes
 
 Dois guardas em `tests/test_arquivos_de_dados.cpp` espelham o C++ e **vão
