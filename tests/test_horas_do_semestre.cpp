@@ -476,13 +476,12 @@ TEST_CASE("Horas do semestre: a tela entre as provas conta com a substitutiva") 
     CHECK(QuadroDoSemestre::Regra(Andamento({"", "substitutiva:1"})).empty());
     CHECK(QuadroDoSemestre::Regra(Andamento({""})) == "Reprovar numa matéria encerra o semestre.");
 
-    // Logo na primeira ainda nao ha CR para mostrar.
     a.Registrar(10.0f);
-    CHECK(QuadroDoSemestre::Subtitulo(a, c) == "Prova 1 de 3, a substitutiva: INF 1, Contas.");
+    CHECK(QuadroDoSemestre::Subtitulo(a, c) == "INF 1 - Contas");
     CHECK(QuadroDoSemestre::FimDoCartao(a, 0) == "DE NOVO");
     CHECK(QuadroDoSemestre::Regra(a) == "É a Prova Substitutiva: reprovar de novo encerra o semestre.");
     a.Registrar(75.0f);
-    CHECK(QuadroDoSemestre::Subtitulo(a, c) == "Prova 2 de 3: INF 2.  CR 75.00 até aqui.");
+    CHECK(QuadroDoSemestre::Subtitulo(a, c) == "INF 2");
     CHECK(QuadroDoSemestre::FimDoCartao(a, 1) == "PRÓXIMA");
     CHECK(QuadroDoSemestre::Regra(a) == "Reprovar numa matéria encerra o semestre.");
 }
