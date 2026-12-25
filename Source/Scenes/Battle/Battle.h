@@ -47,6 +47,7 @@ class MolduraDoCampo;
 class PlacarDaFase;
 class GradeDoSemestre;
 class RelogioDaFase;
+class EfeitoDaTroca;
 class EfeitosDaBatalha;
 class AprendizadosEmCampo;
 class MedidaDoSemestre;
@@ -354,7 +355,6 @@ private:
     void AtualizarPlacar();
 
     // ---- O intercambio: os alunos trocam de lugar ("intercambio" em fases.json) ----
-    void CriarIntercambio();
     void AtualizarIntercambio(float deltaTime);
 
     // ---- Membros de Estado da Batalha ----
@@ -534,16 +534,9 @@ private:
     std::string mFraseDoFim;
     bool mNotaDestruida = false;
 
-    /// Um marcador por aluno, no lugar onde ele vai cair. So aparecem durante
-    /// o aviso, e andam junto com o destino - que muda quando os alunos andam.
-    std::vector<Actor*> mMarcadoresDoIntercambio;
-
-    // O que o placar diz enquanto o aviso esta aceso e do chefe: ver
-    // Boss::AvisoDoIntercambio.
-
-    /// Logo acima dos projeteis (88 a 92) e abaixo do aluno (100).
-    static constexpr int kOrdemDoMarcador = 95;
-
+    /// O aviso que cresce ate a troca, e o efeito no quadro dela (EfeitoDaTroca.h). O que o placar diz
+    /// enquanto o aviso esta aceso e do chefe: ver Boss::AvisoDoIntercambio.
+    std::unique_ptr<EfeitoDaTroca> mEfeitoDaTroca;
 
     std::vector<ExtraPointItem*> mPontosExtras;
     /// O chao das estrelas no jogo de plataforma, e se o menu da camera as parou: valem tambem para

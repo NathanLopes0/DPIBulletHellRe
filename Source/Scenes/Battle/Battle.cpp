@@ -15,6 +15,7 @@
 #include "AprendizadosEmCampo.h"
 #include "Agravantes/AgravanteEmCampo.h"
 #include "DesenhoSobreOsAlunos.h"
+#include "EfeitoDaTroca.h"
 #include "EfeitosDaBatalha.h"
 #include "FaixaDaNota.h"
 #include "MolduraDoCampo.h"
@@ -38,7 +39,6 @@
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
-#include "../../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../../Components/DrawComponents/DrawMolduraDoCampoComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Actors/Teachers/ExtraPointItem.h"
@@ -368,7 +368,7 @@ void Battle::CriarHUD() {
         mGradeDoSemestre = std::make_unique<GradeDoSemestre>(*this, mFonteDaNota.get(), mMoldura->AreaDoAluno().direita,
                                                              *andamento, Materias::Carregadas());
     }
-    CriarIntercambio();
+    mEfeitoDaTroca = std::make_unique<EfeitoDaTroca>(*this);
 
 }
 void Battle::CriarJogadores() {
@@ -404,26 +404,6 @@ void Battle::AtualizarPlacar() {
                                                                   : mChefe->TituloDaFase(mChefe->FaseAtual()));
 }
 
-void Battle::CriarIntercambio() {
-
-    // Um marcador por aluno, do tamanho dele.
-    for (const Player* jogador : mJogadores) {
-        if (!jogador) continue;
-        const auto* sprite = jogador->GetComponent<DrawAnimatedComponent>();
-        const int largura = sprite ? sprite->GetSpriteWidth()  : 32;
-        const int altura  = sprite ? sprite->GetSpriteHeight() : 48;
-
-        auto marcador = std::make_unique<Actor>(this);
-        auto contorno = marcador->AddComponent<DrawCaixaComponent>(
-            largura + 8, altura + 8, SDL_Color{235, 235, 225, 220}, SDL_Color{0, 0, 0, 0},
-            2, kOrdemDoMarcador);
-        contorno->SetIsVisible(false);
-
-        mMarcadoresDoIntercambio.push_back(marcador.get());
-        this->AddActor(std::move(marcador));
-    }
-}
-
 void Battle::AtualizarIntercambio(const float deltaTime) {
     if (!mChefe) return;
 
@@ -452,17 +432,12 @@ void Battle::AtualizarIntercambio(const float deltaTime) {
         for (size_t i = 0; i < mJogadores.size() && i < destinos.size(); ++i) {
             if (mJogadores[i]) mJogadores[i]->SetPosition(destinos[i]);
         }
+        mEfeitoDaTroca->Trocou(posicoes, destinos);
         // O chefe fica sabendo, depois que os alunos ja estao no lugar novo.
         mChefe->OnIntercambio();
     }
 
-    const bool aceso = Intercambio::Avisando(mRelogioDoIntercambio);
-    for (size_t i = 0; i < mMarcadoresDoIntercambio.size(); ++i) {
-        Actor* marcador = mMarcadoresDoIntercambio[i];
-        if (!marcador) continue;
-        if (i < destinos.size()) marcador->SetPosition(destinos[i]);
-        marcador->GetComponent<DrawCaixaComponent>()->SetIsVisible(aceso && i < destinos.size());
-    }
+    mEfeitoDaTroca->Atualizar(deltaTime, Intercambio::Proximidade(mRelogioDoIntercambio), posicoes, destinos);
 }
 
 void Battle::ComecarCarregamento() {

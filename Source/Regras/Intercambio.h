@@ -31,4 +31,20 @@ namespace Intercambio {
 
     /// O aviso esta aceso? (do inicio do aviso ate a troca)
     bool Avisando(const Relogio& r);
+
+    // ---- O desenho da troca (EfeitoDaTroca.h) ----
+
+    /// Quanto antes da troca o desenho comeca a crescer: bem antes do aviso do placar.
+    inline constexpr float kPreparo = 3.0f;
+
+    /// Quao perto esta a troca: 0 ate faltar 'preparo' segundos, e dai cresce por igual ate 1, no
+    /// quadro dela. Num periodo mais curto que 'preparo', cresce o periodo inteiro.
+    float Proximidade(const Relogio& r, float preparo = kPreparo);
+
+    /// O pulso do desenho, de 0 a 1, para uma 'proximidade': bate cada vez mais depressa, e chega a
+    /// troca aceso.
+    float Pulso(float proximidade);
+
+    /// O ponto 'u' (0 a 1) do caminho de 'de' a 'ate': um arco que passa 'altura' px acima da reta.
+    Vector2 NoCaminho(const Vector2& de, const Vector2& ate, float altura, float u);
 }
