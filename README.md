@@ -749,7 +749,7 @@ funcionando num campo em miniatura:
 
 **O Hugo é blindado**, porque o TCC ainda não está pronto, e cada etapa tem
 objetivos que abrem uma janela em que ele toma dano. Uma maneira é derrubar a tiro
-(as assinaturas, os bugs, a resposta certa da banca, as marcas em vermelho); a outra
+(as assinaturas, os bugs, os slides da apresentação na ordem, as marcas em vermelho); a outra
 é **andar** no meio dos tiros (a reunião de orientação, as referências, a arguição,
 a entrega da versão final). Blindado, ele fica escuro, com um cadeado no peito e um
 escudo de placas, uma por coisa a fazer; aberto, uma mira dourada o cerca com o

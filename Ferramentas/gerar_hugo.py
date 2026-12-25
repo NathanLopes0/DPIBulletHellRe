@@ -128,12 +128,12 @@ MATERIAS_NOVAS = [
     ("Michel",     "DPIBHMichelNeuronios",     0),   # o neuronio da rede
     ("Sabrina",    "DPIBHSabrinaBases",        0),   # a base A, o nucleotideo
     ("Ferreira",   "DPIBHFerreiraTiros",       1),   # a moeda do jogo
-    ("Mauro",      "DPIBHMauroBalas",          0),   # a bala de caramelo
+    ("Mauro",      "DPIBHMauroBalas",          0),   # a bala de caramelo: so no poder dele, que da nota
 ]
 
 
-def ladrilho(folha, quadro, aqui=None):
-    """O quadro 'quadro' da folha de outro professor, cabendo em 32 px. Se a folha de origem nao
+def ladrilho(folha, quadro, aqui=None, lado=30.0):
+    """O quadro 'quadro' da folha de outro professor, cabendo em 'lado' px (de 32). Se a folha de origem nao
     existe mais (a do professor foi refeita), fica o ladrilho que ja esta na DPIBHHugoTcc, no quadro
     'aqui': a folha se regera sem mudar o que o aluno ja conhece."""
     pasta = os.path.join(RAIZ, "Assets", "Teachers", "Projectiles")
@@ -147,7 +147,7 @@ def ladrilho(folha, quadro, aqui=None):
         r = json.load(f)["frames"][quadro]["frame"]
     recorte = im.crop((r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"]))
     recorte = recorte.crop(recorte.getbbox() or (0, 0, r["w"], r["h"]))
-    escala = 30.0 / max(recorte.width, recorte.height)
+    escala = lado / max(recorte.width, recorte.height)
     recorte = recorte.resize((max(1, round(recorte.width * escala)), max(1, round(recorte.height * escala))),
                              Image.NEAREST)
     saida = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
@@ -181,16 +181,23 @@ def assinatura():
     return im
 
 
-def resposta(letra):
-    """A RESPOSTA: o balao azul com a letra - A, B ou C - do placar."""
+def slide(numero, aceso=True):
+    """O SLIDE da defesa: a tela do projetor com o numero dele. Aceso, e o da vez; apagado, o tiro o
+    atravessa (Objetivo::SlideDaVez)."""
     im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.ellipse([2, 2, 29, 26], fill=AZUL_BALAO, outline=PRETO, width=2)
-    d.polygon([(9, 23), (7, 30), (15, 25)], fill=AZUL_BALAO, outline=PRETO)
-    f = fonte(20)
-    caixa = d.textbbox((0, 0), letra, font=f)
+    tela, faixa, tinta, metal = ((PAPEL, CAPA, PRETO, LINHA) if aceso else
+                                 ((74, 78, 112, 205), (92, 98, 142, 205), (178, 184, 218, 235), (104, 108, 140, 205)))
+    d.rectangle([1, 2, 30, 4], fill=metal)                       # o rolo da tela
+    d.rectangle([3, 5, 28, 24], fill=tela)
+    d.rectangle([3, 5, 28, 7], fill=faixa)                       # a barra do titulo
+    d.line([15, 25, 15, 28], fill=metal, width=2)                # o pe
+    d.line([10, 29, 21, 29], fill=metal, width=2)
+    f = ImageFont.truetype(os.path.join(RAIZ, "Assets", "Fonts", "SairaSemiCondensed-SemiBold.ttf"), 20)
+    d.fontmode = "1"
+    caixa = d.textbbox((0, 0), numero, font=f)
     w, h = caixa[2] - caixa[0], caixa[3] - caixa[1]
-    d.text((16 - w / 2 - caixa[0], 14 - h / 2 - caixa[1]), letra, font=f, fill=TINTA)
+    d.text((16 - w / 2 - caixa[0], 16 - h / 2 - caixa[1]), numero, font=f, fill=tinta)
     return im
 
 
@@ -257,14 +264,16 @@ def folha():
     """Quatro quadros por linha, de 32 px. As linhas novas vao sempre no FIM.
 
         0 Pagina   1 Monografia   2 Pergunta   3 a 12 as materias (MATERIAS)
-        13 Assinatura   14 A   15 B   16 C   17 Correcao   18 Bug
+        13 Assinatura   14 a 16 os slides 1 a 3   17 Correcao   18 Bug
         19 Referencia   20 Versao   21 Caixa   22 Arroyo   23 Goulart   24 Daniel   25 Michel   26 Sabrina
-        27 Ferreira   28 Mauro
+        27 Ferreira   28 Mauro (o caramelo do poder)
         (MATERIAS_NOVAS)
+        29 a restricao "<=", o que o Hugo atira com o Mauro   30 a 32 os slides apagados
     """
     desenhos = ([pagina(), monografia(), pergunta()] + [ladrilho(f, q, 3 + i) for i, (_, f, q) in enumerate(MATERIAS)] +
-                [assinatura(), resposta("A"), resposta("B"), resposta("C"), correcao(), bug()] +
-                [referencia(), versao(), caixa()] + [ladrilho(f, q, 22 + i) for i, (_, f, q) in enumerate(MATERIAS_NOVAS)])
+                [assinatura(), slide("1"), slide("2"), slide("3"), correcao(), bug()] +
+                [referencia(), versao(), caixa()] + [ladrilho(f, q, 22 + i) for i, (_, f, q) in enumerate(MATERIAS_NOVAS)] +
+                [ladrilho("DPIBHMauroRestricoes", 0, 29, 32.0)] + [slide(n, aceso=False) for n in "123"])
     f = Image.new("RGBA", (128, 32 * ((len(desenhos) + 3) // 4)), (0, 0, 0, 0))
     for i, im in enumerate(desenhos):
         f.alpha_composite(im, ((i % 4) * 32, (i // 4) * 32))

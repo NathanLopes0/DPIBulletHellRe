@@ -4,12 +4,10 @@
 
 #pragma once
 
-#include <array>
 #include <string>
 #include <vector>
 
 #include "../Regras/Dificuldade.h"
-#include "../Regras/Golpe.h"
 #include "../Motor/Math.h"
 #include "../Regras/Variacao.h"
 
@@ -23,7 +21,7 @@ namespace Objetivo {
     Etapa DaFase(const std::string& fase);
 
     constexpr const char* kPostoDoObjetivo = "objetivo";
-    constexpr const char* kGatilhoDoAlvo = "alvo";     ///< assinatura, resposta, correcao
+    constexpr const char* kGatilhoDoAlvo = "alvo";     ///< assinatura, slide, correcao
     constexpr const char* kGatilhoDoBug = "bug";
 
     /// A faixa do campo onde os alvos ficam: abaixo do cronograma, acima do aluno.
@@ -38,9 +36,9 @@ namespace Objetivo {
         bool certo = true;
     };
 
-    /// Os alvos de um objetivo novo da 'etapa', numa janela de 'largura'. Na defesa, 'certa' (0 a
-    /// 2) e a resposta certa.
-    std::vector<Alvo> Gerar(Etapa etapa, Variacao::Sorteio& s, float largura, Dificuldade::Nivel n, int certa = 0);
+    /// Os alvos de um objetivo novo da 'etapa', numa janela de 'largura'. Na defesa, os slides na
+    /// ordem da apresentacao, em lugares embaralhados.
+    std::vector<Alvo> Gerar(Etapa etapa, Variacao::Sorteio& s, float largura, Dificuldade::Nivel n);
 
     Vector2 Balanco(Etapa etapa, const Vector2& lugar, int k, float t);
 
@@ -48,17 +46,17 @@ namespace Objetivo {
     Vector2 Paragem(Variacao::Sorteio& s, float largura);
     constexpr float kRapidezDoBug = 130.0f;
 
-    // ---- A defesa ----
+    // ---- A defesa: os slides ----
 
-    /// Uma pergunta da banca, com as tres respostas na ordem do placar.
-    struct Questao {
-        std::string pergunta;
-        std::array<std::string, 3> respostas;
-        int certa = 0;
-    };
+    /// A apresentacao: os slides 1, 2 e 3 em campo ao mesmo tempo, fora de ordem, e o aluno os passa na
+    /// ordem. So o da vez esta aceso e cai com o tiro; os outros ficam apagados, e o tiro os atravessa.
+    constexpr int kSlides = 3;
 
-    /// A pergunta do professor 'm', com as respostas embaralhadas.
-    Questao Perguntar(Golpe::Materia m, Variacao::Sorteio& s);
+    /// O slide da vez: o primeiro que ainda nao passou. -1 com todos passados.
+    int SlideDaVez(const std::vector<bool>& passados);
+
+    /// A animacao do slide 'k' (0 e o primeiro): "Slide1", e "Slide1Apagado" fora da vez dele.
+    std::string AnimacaoDoSlide(int k, bool daVez);
 
     // ---- A janela ----
 
