@@ -78,7 +78,13 @@ std::string Saldo(const int horas) { return EmHoras(horas) + " para gastar"; }
 
 std::string Botao(const std::vector<int>& saldos) { return "HORAS COMPLEMENTARES: " + DeCadaUm(saldos); }
 
-std::string DaProva(const int horas) { return horas > 0 ? "+" + Complementares(horas) + "." : ""; }
+std::string DaProva(const int horas, const std::optional<HorasDoSemestre::Proxima>& proxima) {
+    if (horas <= 0) return "";
+    const std::string ganhou = "+" + Complementares(horas);
+    if (!proxima) return ganhou + ".";
+    return ganhou + " (com nota " + std::to_string(static_cast<int>(proxima->nota)) + ", seriam " +
+           EmHoras(proxima->horas) + ").";
+}
 
 std::string Substitutiva(const bool dupla) {
     return std::string("Prova Substitutiva: ") + (dupla ? "vocês fazem" : "você faz") + " esta prova de novo.";

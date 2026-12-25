@@ -966,14 +966,15 @@ sem nenhum, o semestre não rende nada e o botão da tela de dificuldade some.
 | | |
 |---|---|
 | `horas.porProva` | as horas de cada prova aprovada, na ordem das `etapas`: uma para cada, de 1 para cima |
+| `horas.porNota` | opcional: as faixas da nota da prova aprovada, da menor para a maior. Cada uma vale da nota `de` (60 a 100) até a próxima, e soma `horas` (ou tira, se negativo) às de `porProva`. Nenhuma rende menos que a anterior, e a aprovada rende sempre pelo menos 1 h a mais que a reprovada |
 | `horas.reprovada` | as horas da prova que reprovou sem zerar a nota: de 0 a menos que a menor de `porProva`. A zerada não rende nada, sempre: é a única que acaba antes do tempo, e perder de propósito não pode render mais que jogar |
 | `melhorias.<chave>` | três níveis, cada um com o `preco` em horas e o que ele dá no total (e não a mais que o de antes): `trocas` de carta por semestre (`monitoria`), `ateAProva` que a Prova Substitutiva alcança (`substitutiva`), `porCento` a mais em cada Dúvida respondida (`bolsa`), `acertos` por prova que não tiram nota (`atestado`), e `poderes` de antes da primeira prova, cada um escolhido entre tantas `cartas` (`veterano`). Um nível não pode dar menos que o anterior |
 
 As melhorias são as cinco de `HorasDoSemestre::kTodas`: uma chave que falta ou que não
 existe é um problema de leitura, e o modo não começa.
 
-> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): as três primeiras provas têm de
-> pagar o nível 1 de qualquer melhoria, o semestre inteiro não pode pagar três, e largar o
+> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): com 70 de nota, as três primeiras provas têm de
+> pagar o nível 1 de qualquer melhoria (com 60, as quatro primeiras), o semestre inteiro abaixo de 90 não pode pagar três, e largar o
 > semestre cedo não pode render mais horas por minuto que ir até o fim. Mudou um número,
 > rode a suíte.
 
