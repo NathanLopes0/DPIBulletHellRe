@@ -261,7 +261,7 @@ private:
     bool mRiscou = false;
     /// O veredito da validacao, acima da curva: a culpa e do modelo, e nao do aluno.
     EtiquetaDeCodigo* mVeredito = nullptr;
-    /// Os rotulos curtos do campo ("você vai pra cá", "mude o caminho!", "o modelo errou!"), reaproveitados a cada quadro.
+    /// Os rotulos curtos do campo (os da matriz de confusao), reaproveitados a cada quadro.
     std::vector<EtiquetaDeCodigo*> mRotulos;
     size_t mRotulosUsados = 0;
     void Rotulo(const std::string& texto, Vector2 onde, SDL_Color tinta, int largura = 96);
