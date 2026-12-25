@@ -179,6 +179,11 @@ PORTAS = {
                                        ' se as abas aparecem. Fora da luta',
     'Source/Scenes/Atracao.h': 'declara o cartaz dos semestres',
     'Source/Scenes/Atracao.cpp': 'o cartaz dos semestres sai das fichas; nao chama o semestre',
+    # Os broches das mencoes: saem da ficha, no boletim e na selecao de fases. Fora da luta.
+    'Source/Scenes/FileiraDeBroches.h': 'desenha as mencoes do semestre que a ficha tem; nao chama o semestre',
+    'Source/Scenes/FileiraDeBroches.cpp': 'desenha as mencoes do semestre que a ficha tem; nao chama o semestre',
+    'Source/Scenes/TelaDoBoletim.cpp': 'os broches saem da ficha; Semestre::Liberado so decide se a fileira'
+                                       ' aparece. Fora da luta',
 }
 
 # O que nao entra no jogo.
