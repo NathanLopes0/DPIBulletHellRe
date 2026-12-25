@@ -131,6 +131,17 @@ namespace PoderesDoAluno {
         std::optional<Vector2> tituloDaVm;
         bool restaurando = false;
 
+        /// O HLT deste aluno parou o clock: os tiros do professor estao congelados.
+        bool clockParado = false;
+        /// Leva 'tiro' 'dx' px para o lado. O HLT deste aluno segura cada tiro congelado no lugar dele, e le daqui
+        /// quanto o lugar mudou no quadro (Empurrao).
+        void Empurrar(BossProjectile& tiro, float dx);
+        [[nodiscard]] float Empurrao(const BossProjectile& tiro) const {
+            const auto it = mEmpurrados.find(&tiro);
+            return it != mEmpurrados.end() ? it->second : 0.0f;
+        }
+        void EsquecerEmpurroes() { mEmpurrados.clear(); }
+
         /// As Duvidas que um poder segura - a promessa no ar, a que gira no CSS -, pelo Id: os outros nao
         /// mexem no rumo delas, e a divisao espera. Uma Duvida tem um dono so: Prender devolve se ela ficou
         /// com quem pediu. Quem prende solta, quando larga a Duvida ou quando ela some.
@@ -219,6 +230,8 @@ namespace PoderesDoAluno {
         float mOnda = 0.0f;
         bool mTelaToda = false;
         std::array<int, static_cast<std::size_t>(Pedido::Quantos)> mPedidos{};
+        /// Quanto cada tiro foi empurrado no quadro (px): o ponteiro so serve de chave.
+        std::unordered_map<const BossProjectile*, float> mEmpurrados;
         std::vector<Aviso> mAvisos;
         std::vector<Aviso> mAvisosDoParceiro;
         Campo* mParceiro = nullptr;
@@ -316,6 +329,9 @@ namespace PoderesDoAluno {
         /// O ritmo dele, se age de tempos em tempos: por ele as alavancas pulam e adiantam o relogio, e
         /// as vezes dele se contam.
         [[nodiscard]] virtual const Aprendizados::Ritmo* SeuRitmo() const { return nullptr; }
+        /// Se a vez dele nao se gasta com os tiros congelados (Campo::clockParado): o que ele faz neles so serve
+        /// quando o clock volta.
+        [[nodiscard]] virtual bool EsperaOClock() const { return false; }
         /// Agir agora (a compilacao e a interrupcao): o de ritmo pula o relogio ate a proxima vez, no quadro
         /// seguinte (RelogioDoPoder::Puxar); os outros dizem o que e agir.
         virtual void AgirAgora(Campo& campo);

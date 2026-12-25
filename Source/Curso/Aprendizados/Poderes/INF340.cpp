@@ -33,6 +33,26 @@ namespace Aprendizados {
 
     Vector2 Preguicosa::Rumo(const int k) { return NoLeque(k, kRajada, kEntreAsDaRajada); }
 
+    std::vector<int> Preguicosa::Repartir(const std::vector<Vector2>& duvidas, const std::vector<Vector2>& alvos) {
+        std::vector<int> quais;
+        quais.reserve(duvidas.size());
+        std::vector<bool> pego(alvos.size(), false);
+        for (const Vector2& de : duvidas) {
+            int melhor = -1;
+            float menor = 0.0f;
+            for (std::size_t k = 0; k < alvos.size(); ++k) {
+                if (pego[k]) continue;
+                const float d = (alvos[k] - de).LengthSq();
+                if (melhor >= 0 && d >= menor) continue;
+                melhor = static_cast<int>(k);
+                menor = d;
+            }
+            if (melhor >= 0) pego[static_cast<std::size_t>(melhor)] = true;
+            quais.push_back(melhor);
+        }
+        return quais;
+    }
+
     const char* DuckTyping::Metodo(const int n) {
         if (n <= 1) return "anda()";
         return n == 2 ? "nada()" : "grasna()";
