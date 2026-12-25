@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <optional>
+#include <string>
 #include <vector>
 
 #include "../Motor/Math.h"
@@ -46,6 +48,18 @@ namespace Caramelo {
     /// O lugar da jogada: dos 'candidatos', o primeiro a kLongeDoAluno de todos os 'alunos'; sem nenhum, o que
     /// fica mais longe do aluno mais perto dele. Sem candidatos, a origem.
     Vector2 Lugar(const std::vector<Vector2>& candidatos, const std::vector<Vector2>& alunos);
+    /// Nas fases extras do semestre (Assets/Attacks/mauro/fases-semestre.json), as etapas de kEtapaDaExtra s, e a
+    /// bala que cada uma deixa onde a conta manda, em fracao do campo: no transporte, no destino ja atendido; na
+    /// dualidade, entre as linhas do primal e entre as colunas do dual. Vazio fora delas.
+    constexpr const char* kFaseDoTransporte = "StateFour";
+    constexpr const char* kFaseDaDualidade = "StateFive";
+    constexpr float kEtapaDaExtra = 4.0f;
+    std::optional<Vector2> DaExtra(const std::string& fase, int etapa);
+
+    /// Quantas vale a bala jogada com 'guardado' de bruto: a recheada junta ate kRecheada, quando os alunos
+    /// ganham mais depressa do que ele joga (os cadernos de ataque do semestre). Zero, ainda nao da para jogar.
+    constexpr int kRecheada = 2;
+    int Vale(float guardado);
     /// Quanto falta para a proxima, de 0 (nada ouvido) a 1 (ja pode jogar), com 'guardado' de bruto.
     float Quanto(float guardado);
 

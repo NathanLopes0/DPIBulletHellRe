@@ -92,6 +92,7 @@ private:
         float nasceu = 0.0f;       ///< no relogio da luta
         float espera = 0.0f;       ///< quanto fica no chao; zero, ate alguem a tirar
         bool deVerdade = true;     ///< falsa: so o papel
+        int vale = 1;              ///< quantas balas ela paga (Caramelo::Vale)
         bool daFase = false;       ///< a que a fase pos num lugar dela, e tira
     };
     std::vector<Bala> mBalas;
@@ -99,11 +100,14 @@ private:
     float mProximaJogada = 0.0f;                  ///< no relogio da luta
     /// O papel vazio que alguem abriu: onde, e desde quando.
     std::vector<std::pair<Vector2, float>> mPapeis;
-    void Jogar(Vector2 de, Vector2 para, float espera);
+    void Jogar(Vector2 de, Vector2 para, float espera, int vale = 1);
     /// Com o anel cheio (Battle::GanhoGuardado), joga uma bala em algum lugar do campo.
     void JogarAGuardada();
     /// O lugar da proxima jogada: sorteado, longe dos alunos e no que esta aberto.
     [[nodiscard]] Vector2 LugarDaJogada();
+    /// Nas fases extras do semestre, a bala de cada etapa (Caramelo::DaExtra).
+    void DeixarADaExtra(float t);
+    int mEtapaDaExtra = -1;
     /// O anel em volta do professor: quanto falta para a proxima bala. No comeco da luta, diz a regra.
     void DesenharOAnel();
     /// Tira as balas que 'quais' escolhe.

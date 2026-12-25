@@ -128,6 +128,7 @@ void Mauro::OnUpdate(const float deltaTime) {
         else if (fase == FluxoEmRede::kFase) AtualizarRede(t, passo);
         else if (fase == BranchAndBound::kFase) AtualizarRamos(t);
         else if (fase == Descida::kFase) AtualizarDescida(t);
+        else DeixarADaExtra(t);
         JogarAGuardada();
         AtualizarAsBalas();
         DesenharOAnel();
@@ -142,6 +143,7 @@ void Mauro::AoTerminarABatalha() {
 
 void Mauro::Desmontar() {
     TirarAsDaFase();
+    mEtapaDaExtra = -1;
     mPapeis.clear();
     mProximoLeque = 1.4f;
 
@@ -275,9 +277,20 @@ void Mauro::JogarAGuardada() {
     Battle* b = Batalha();
     if (!b || mRelogio < mProximaJogada) return;
     const auto noCampo = std::count_if(mBalas.begin(), mBalas.end(), [](const Bala& x) { return !x.daFase; });
-    if (noCampo >= Caramelo::kNoCampo || !b->ResgatarGanho(Caramelo::kCusto)) return;
+    if (noCampo >= Caramelo::kNoCampo ) return;
+    const int vale = Caramelo::Vale(b->GanhoGuardado());
+    if (vale < 1 || !b->ResgatarGanho(Caramelo::kCusto * static_cast<float>(vale))) return;
     mProximaJogada = mRelogio + Caramelo::kEntreJogadas;
-    Jogar(GetPosition(), LugarDaJogada(), Caramelo::kEspera);
+    Jogar(GetPosition(), LugarDaJogada(), Caramelo::kEspera, vale);
+}
+
+void Mauro::DeixarADaExtra(const float t) {
+    const int etapa = static_cast<int>(t / Caramelo::kEtapaDaExtra);
+    if (etapa == mEtapaDaExtra) return;
+    mEtapaDaExtra = etapa;
+    TirarAsDaFase();
+    const SDL_FRect c = Campo();
+    if (const auto onde = Caramelo::DaExtra(mFase, etapa)) Deixar(Vector2(c.x + c.w * onde->x, c.y + c.h * onde->y), true);
 }
 
 void Mauro::DesenharOAnel() {
@@ -296,7 +309,7 @@ void Mauro::DesenharOAnel() {
     if (mRelogio < kTempoDaRegra) Rotulo("só bala de caramelo dá nota!", centro + Vector2(0.0f, 92.0f), kCaramelo, 270, 32);
 }
 
-void Mauro::Jogar(const Vector2 de, const Vector2 para, const float espera) {
+void Mauro::Jogar(const Vector2 de, const Vector2 para, const float espera, const int vale) {
     BossProjectile* p = Um(Caramelo::kGatilhoDaBala, de, Caramelo::kCaraDaBala);
     if (!p) return;
     p->DefinirEnfeite(true);
@@ -306,6 +319,7 @@ void Mauro::Jogar(const Vector2 de, const Vector2 para, const float espera) {
     b.para = para;
     b.nasceu = mRelogio;
     b.espera = espera;
+    b.vale = vale;
     mBalas.push_back(b);
     ++mJogadas;
 }
@@ -358,12 +372,14 @@ void Mauro::AtualizarAsBalas() {
         const float pulso = std::fmod(mRelogio, 1.1f) / 1.1f;
         Circulo(onde, 20.0f + 14.0f * pulso, Alfa(kCaramelo, 1.0f - pulso), 20);
         Circulo(onde, 20.0f, Alfa(kCaramelo, 0.55f), 20);
+        // A recheada diz quanto vale.
+        if (b.vale > 1) Rotulo("x" + std::to_string(b.vale), onde + Vector2(0.0f, 36.0f), kCaramelo, 40);
         if (!b.daFase && mJogadas <= kJogadasComNome) Rotulo("pegue!", onde + Vector2(0.0f, -38.0f), kCaramelo, 76);
         for (const Player* aluno : alunos) {
             const Vector2 centro = CentroDe(*aluno);
             if ((centro - onde).Length() > Caramelo::kAlcance) continue;
             if (b.deVerdade) {
-                Adocar(centro, Caramelo::kNota);
+                Adocar(centro, Caramelo::kNota * static_cast<float>(b.vale));
                 if (Battle* bb = Batalha()) bb->Faiscar(onde, Hud::Faisca::Coleta);
                 if (mScene && mScene->GetGame() && mScene->GetGame()->GetAudio()) {
                     mScene->GetGame()->GetAudio()->PlaySound("ponto_extra.wav", false);
