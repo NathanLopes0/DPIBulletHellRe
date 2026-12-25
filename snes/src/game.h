@@ -24,6 +24,7 @@ extern u16 pad[2], pad_old[2], pad_new[2];
 /* ---- a batalha */
 extern u16 nota;                   /* centesimos */
 extern u8 hits_taken, phase, phase_hit, result, target, alt, boss_flash, boss_hidden;
+extern u8 boss_fala;               /* quadros que ele ainda fica com o braco erguido */
 extern u16 phase_t, boss_t;
 extern s16 boss_px, boss_py;       /* o centro do professor, em pixels */
 extern u8 inv[2], moving[2], focus[2], extra[2], hr[2];
@@ -88,7 +89,6 @@ void sub_nota(u16 loss);
 void take_hit(u8 p);
 void fx_add(u8 type, s16 x, s16 y, u16 tile, u8 life);
 void set_cg(const u16* cols, u8 index, u8 n);
-void draw_boss(s16 x, s16 y, u8 pal);
 s16 ppx(u8 p);                     /* o centro do aluno, em pixels */
 s16 ppy(u8 p);
 u8 nearest_player(s16 x, s16 y);
@@ -97,6 +97,9 @@ void kill_bullets(void);
 u8 solta(s16 x, s16 y, s16 vx, s16 vy, u16 kind, u16 flags);  /* velocidade em 12.4; 255 = cheio */
 void dirige(u8 slot, u8 ang, u8 spd);          /* muda o rumo de um projetil */
 void golpe(s16 x0, s16 y0, s16 x1, s16 y1);    /* machuca o aluno dentro do retangulo */
+
+/* o professor: seis pecas de 16x16 seguidas, na segunda tabela de sprites (atributo | 1) */
+#define T_PROF 0xC0
 
 /* ---- o placar: uma linha montada aos pedacos */
 extern char ps[34];

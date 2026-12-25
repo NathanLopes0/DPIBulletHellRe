@@ -12,7 +12,7 @@ u8 nplayers, materia, boss_id;
 u16 pad[2], pad_old[2], pad_new[2];
 
 u16 nota;
-u8 hits_taken, phase, phase_hit, result, target, alt, boss_flash, boss_hidden;
+u8 hits_taken, phase, phase_hit, result, target, alt, boss_flash, boss_hidden, boss_fala;
 u16 phase_t, boss_t;
 s16 boss_px, boss_py;
 u8 inv[2], moving[2], focus[2], extra[2], hr[2];
@@ -181,17 +181,6 @@ void set_cg(const u16* cols, u8 index, u8 n) {
     cg_dirty = 1;
 }
 
-void draw_boss(s16 x, s16 y, u8 pal) {
-    u8 attr = 0x30 | (pal << 1);
-    s16 l = x - 16, t = y - 24;
-    spr(l, t, TA(T_BOSS, attr), 1);
-    spr(l + 16, t, TA(T_BOSS + 2, attr), 1);
-    spr(l, t + 16, TA(T_BOSS + 32, attr), 1);
-    spr(l + 16, t + 16, TA(T_BOSS + 34, attr), 1);
-    spr(l, t + 32, TA(T_BOSS + 64, attr), 1);
-    spr(l + 16, t + 32, TA(T_BOSS + 66, attr), 1);
-}
-
 u8 nearest_player(s16 x, s16 y) {
     s16 d0, d1, e;
     if (nplayers == 1) return 0;
@@ -256,6 +245,7 @@ u8 pick_target(void) {
 }
 
 void boss_sound(void) {
+    boss_fala = 18;                            /* o quadro do ataque: o braco erguido */
     play((boss_t & 64) ? SFX_DISPARO_A : SFX_DISPARO_B, 1);
 }
 

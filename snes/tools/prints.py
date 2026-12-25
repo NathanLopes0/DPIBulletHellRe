@@ -15,7 +15,7 @@ import bot
 import provas
 from retro import bit, A, B, DOWN, RIGHT, UP, X, Y
 
-OUT = os.path.join(provas.RAIZ, 'docs/prints')
+OUT = os.environ.get("SAIDA") or os.path.join(provas.RAIZ, "docs/prints")
 
 # (arquivo, chefe, fase, quadro da fase, em dupla)
 CENAS = [

@@ -10,6 +10,7 @@
 
 .import _main
 .import copydata, zerobss
+.import _boss_bank
 .importzp sp
 .import __CSTACK_START__, __CSTACK_SIZE__
 .export __STARTUP__ : absolute = 1
@@ -184,6 +185,8 @@ _cg_buf:   .res 32        ; cores para a CGRAM no proximo vblank
 _cg_index: .res 2
 _cg_len:   .res 2
 _cg_dirty: .res 2
+.export _prof_n
+_prof_n:   .res 2         ; 1 + o quadro do professor a copiar; 0 = nada
 _bg2q_a: .res QBG2*2      ; a fila do BG2: endereco (bit 15 = na vertical), valor, quantos
 _bg2q_v: .res QBG2*2
 _bg2q_n: .res QBG2*2
@@ -569,6 +572,44 @@ nmi_fast:
         lda #$01
         sta $420B
 @nocg:
+        ; o quadro do professor: duas linhas de 12 tiles, do banco do chefe para $7C00 e $7D00
+        lda _prof_n
+        beq @noprof
+        lda #$80
+        sta $2115
+        lda #$01
+        sta $4300
+        lda #$18
+        sta $4301
+        lda _boss_bank
+        sta $4304
+        A16
+        lda _prof_n
+        dec a
+        asl a
+        adc _prof_n
+        dec a                   ; 3 * quadro
+        xba                     ; * 768
+        clc
+        adc #$EE00              ; ARTE, em liga.py
+        sta $4302
+        lda #$7C00
+        sta $2116
+        lda #384
+        sta $4305
+        A8
+        lda #$01
+        sta $420B
+        A16
+        lda #$7D00
+        sta $2116
+        lda #384
+        sta $4305
+        A8
+        lda #$01
+        sta $420B
+        stz _prof_n
+@noprof:
         ; a fila do BG2 (os chefes): ate 12 pedidos ou 128 palavras por quadro
         ldx _bg2q_ini
         cpx _bg2q_fim
