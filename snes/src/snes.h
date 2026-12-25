@@ -79,6 +79,7 @@ extern u16 bg2_patch[16 * 10];
 extern u16 bg2_dirty;
 extern u16 cg_buf[16];
 extern u16 cg_index, cg_len, cg_dirty;
+extern u16 prof_n;                   /* 1 + o quadro do professor para o proximo vblank; 0 = nada */
 extern volatile u16 lag_frames;
 extern const u16 pal_editor[27];
 

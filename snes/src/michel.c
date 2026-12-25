@@ -526,11 +526,11 @@ void michel_draw(void) {
         }
         if (phase_t < 30 || (boss_t & 1)) break;
         /* a imagem do professor: os mesmos sprites, virados na vertical */
-        a = 0xB0 | (boss_pal << 1);
+        a = 0xB1 | (boss_pal << 1);
         x = img_x - 16;
-        spr(x, 208, TA(T_BOSS, a), 1); spr(x + 16, 208, TA(T_BOSS + 2, a), 1);
-        spr(x, 192, TA(T_BOSS + 32, a), 1); spr(x + 16, 192, TA(T_BOSS + 34, a), 1);
-        spr(x, 176, TA(T_BOSS + 64, a), 1); spr(x + 16, 176, TA(T_BOSS + 66, a), 1);
+        spr(x, 208, TA(T_PROF, a), 1); spr(x + 16, 208, TA(T_PROF + 2, a), 1);
+        spr(x, 192, TA(T_PROF + 4, a), 1); spr(x + 16, 192, TA(T_PROF + 6, a), 1);
+        spr(x, 176, TA(T_PROF + 8, a), 1); spr(x + 16, 176, TA(T_PROF + 10, a), 1);
         if (img_t && (img_t & 4)) spr(img_x - 4, 168, K_BOLA_AMARELA, 0);
         break;
     case 1:

@@ -18,6 +18,7 @@ import chefes
 
 OUT = sys.argv[1]
 OVL = 0x1880                       # onde comecam as variaveis do chefe da vez
+ARTE = 0xEE00                      # no fim do banco de cada chefe, os quadros do professor (6 de 768 bytes)
 FIM = 0x1E00                       # dali em diante, a pilha do C
 
 por_banco = {c[1]: c[0] for c in chefes.CHEFES}
@@ -41,7 +42,8 @@ for key, b, *_ in chefes.CHEFES:
     k = key.upper()
     mem.append(f'OVL{b:X}: start = ${OVL:04X}, size = ${FIM - OVL:04X}, type = rw;')
     seg += [f'{k}ENTRA: load = HI{b:X}, type = ro, start = $A800;', f'{k}CODE: load = HI{b:X}, type = ro;',
-            f'{k}RO: load = HI{b:X}, type = ro, optional = yes;', f'{k}BSS: load = OVL{b:X}, type = bss, optional = yes;']
+            f'{k}RO: load = HI{b:X}, type = ro, optional = yes;', f'{k}ARTE: load = HI{b:X}, type = ro, start = ${ARTE:04X};',
+            f'{k}BSS: load = OVL{b:X}, type = bss, optional = yes;']
 with open(os.path.join(OUT, 'snes.cfg'), 'w') as f:
     f.write(f"""# gerado por tools/liga.py
 MEMORY {{
@@ -78,6 +80,7 @@ with open(os.path.join(OUT, 'entradas.s'), 'w') as f:
         f.write(f'.segment "{key.upper()}ENTRA"\n')
         for e in ENTRADAS:
             f.write(f'        .import _{key}_{e}\n        jsr _{key}_{e}\n        rtl\n')
+        f.write(f'.segment "{key.upper()}ARTE"\n        .incbin "gen/prof_{key}.bin"\n')
     f.write('.segment "RODATA"\n_chefe_banco: .byte ' + ', '.join(f'${0x80 + c[1]:02X}' for c in chefes.CHEFES) + '\n')
 with open(os.path.join(OUT, 'chefes.h'), 'w') as f:
     f.write('/* gerado por tools/liga.py */\n#ifndef CHEFES_H\n#define CHEFES_H\n')

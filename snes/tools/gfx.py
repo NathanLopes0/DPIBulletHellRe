@@ -14,6 +14,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 import font
 import chefes
+import profs
 
 ORIG = sys.argv[1]            # Assets/ do jogo original
 OUT = sys.argv[2]             # build/gen
@@ -672,24 +673,34 @@ def recolor(c):
         return snap((min(255, b + 30), int(g * 0.75 + 40), int(r * 0.5)))
     return c
 
-def boss_cell(png):
-    img = down(Image.open(os.path.join(ORIG, png)), 3)
-    idx, pal = quantize_rgba(img, 15)
-    return fit(idx, 32, 48, top=2), pal
+def professor(key, foto):
+    """Os quadros do professor, em prof_<key>.bin, e a paleta. Cada quadro tem seis pecas de 16x16 em
+    duas linhas de 12 tiles: o vblank copia so o quadro da vez para a VRAM (crt0.s, prof_n)."""
+    qs, pal = profs.quadros(ORIG, foto, snap)
+    dados = b''
+    for q in qs:
+        for meia in (0, 8):
+            for p in range(6):
+                for t in (0, 8):
+                    y, x = p // 2 * 16 + meia, p % 2 * 16 + t
+                    dados += tile_4bpp(q[y:y + 8, x:x + 8])
+    write(f'prof_{key}.bin', dados)
+    cores = np.array([BACKDROP] + pal, np.uint8)
+    save_prev(f'prof_{key}.png', np.concatenate([cores[q] for q in qs], 1), 4)
+    return pal
 
 FLASH = lambda pal: [snap(tuple(min(255, int(v * 0.35 + 190)) for v in c)) for c in pal]
 COMMON_PALS = {0: ppal, 1: [recolor(c) for c in ppal],
                3: [hexrgb(c) for c in PAL_BULLET[1:]], 4: [hexrgb(c) for c in PAL_FX[1:]]}
 
 
-def base_sheet(boss_png=None, kit=False):
+def base_sheet(prof=None, kit=False):
     sh = Sheet()
     for i, c in enumerate(PLAYER_CELLS):
         sh.put(c, i * 2, 0, 0)
     pals = dict(COMMON_PALS)
-    if boss_png:
-        cell, bpal = boss_cell(boss_png)
-        sh.put(cell, 8, 0, 2)
+    if prof:
+        bpal = professor(*prof)
         pals[2] = bpal
         pals[7] = FLASH(bpal)
     for i, (name, m, pal) in enumerate(SMALL):
@@ -721,7 +732,7 @@ def web_items(names, png, cw, ch, scale):
 SHEETS = {}
 
 # ---- Lucas
-sh, pals = base_sheet('Teachers/DPIBHLucas.png')
+sh, pals = base_sheet(('lucas', 'Lucas'))
 fen_cells, fen_pal = web_items(range(4), 'Teachers/Projectiles/DPIBHLucasFenix.png', 64, 64, 2)
 for i, c in enumerate(fen_cells):
     sh.add(f'FENIX{i}', fit(c, 32, 32), 6)
@@ -737,7 +748,7 @@ for name, m, pal in EXTRA_SMALL['lucas']:
 SHEETS['lucas'] = (sh, pals)
 
 # ---- Andre
-sh, pals = base_sheet('Teachers/DPIBHAndre.png')
+sh, pals = base_sheet(('andre', 'Andre'))
 bal_cells, bal_pal = web_items([0, 6, 12, 18], 'Teachers/Projectiles/DPIBHAndreBaloon.png', 32, 32, 2)
 for name, c in zip(['BALAO_BRANCO', 'BALAO_VERMELHO', 'BALAO_AZUL', 'BALAO_AMARELO'], bal_cells):
     sh.add(name, fit(c, 16, 16, top=1), 5)
@@ -752,7 +763,7 @@ SHEETS['andre'] = (sh, pals)
 
 # ---- Os outros professores: a foto, o kit e os desenhos de chefes.ARTE
 for key, _, prefixo, foto, _ in chefes.NOVOS:
-    sh, pals = base_sheet(f'Teachers/DPIBH{foto}.png', kit=True)
+    sh, pals = base_sheet((key, foto), kit=True)
     for pal_no in (5, 6):
         itens = [a for a in chefes.ARTE[key] if a[7] == pal_no]
         if not itens:
@@ -1262,7 +1273,8 @@ with open(os.path.join(OUT, 'gfx.h'), 'w') as f:
     f.write('/* gerado por tools/gfx.py */\n#ifndef GFX_H\n#define GFX_H\n\n')
     for i in range(4):
         f.write(f'#define T_PLAYER{i} {i * 2}\n')
-    f.write('#define T_BOSS 8\n')
+    for i, n in enumerate(profs.NOMES):
+        f.write(f'#define Q_{n} {i}\n')
     for name, m, pal in SMALL:
         t, _ = SHEETS['lucas'][0].names[name]
         f.write(f'#define T_{name} {t}\n#define A_{name} 0x{0x30 | (pal << 1):02X}\n')

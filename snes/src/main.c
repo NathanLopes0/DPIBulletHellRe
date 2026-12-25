@@ -208,6 +208,40 @@ static u8 aberta(u8 i) {
 /* ------------------------------------------------------------------ desenho comum */
 static u8 anim;
 
+/* O professor: seis pecas de 16x16 na segunda tabela de sprites ($7C00). O quadro da animacao mora no
+ * banco do chefe (boss_bank), e o vblank copia o da vez quando ele muda. */
+static u8 prof_q;                              /* 1 + o quadro que esta na VRAM; 0 = nenhum */
+
+static void draw_boss(s16 x, s16 y, u8 pal) {
+    static const u8 passo[4] = { Q_PASSO1, Q_PARADO, Q_PASSO2, Q_PARADO };
+    static s16 antes;
+    static u8 anda_t;
+    u8 i, q, attr = 0x31 | (pal << 1), t = (u8)frame_count;
+    s16 l = x - 16;
+    if (x != antes) {
+        antes = x;
+        anda_t = 10;
+    }
+    if (anda_t) --anda_t;
+    if (boss_fala) {
+        --boss_fala;
+        q = Q_ATACA;
+    } else if (anda_t) {
+        q = passo[(t >> 3) & 3];
+    } else if (t > 200 && t < 209) {
+        q = Q_PISCA;
+    } else {
+        q = t & 32 ? Q_RESPIRA : Q_PARADO;
+    }
+    if (++q != prof_q) prof_n = prof_q = q;
+    y -= 24;
+    for (i = 0; i < 6; i += 2) {
+        spr(l, y, TA(T_PROF + (i << 1), attr), 1);
+        spr(l + 16, y, TA(T_PROF + 2 + (i << 1), attr), 1);
+        y += 16;
+    }
+}
+
 /* Os alunos moram na segunda tabela de sprites, no fim da VRAM ($7400): o jogador 1 nas colunas 0 a
  * 7 e o 2 nas 8 a 15. O corte de cabelo escolhe o desenho e as cores vao para a CGRAM. */
 static void veste(u8 p) {
@@ -418,6 +452,8 @@ static u8 title(void) {
     load(AS_CORREDOR, 0x0000);
     load(AS_CORREDOR_MAP, 0x5800);
     load(AS_LOGO, 0x4000);
+    boss_bank = chefe_banco[CH_LUCAS];
+    prof_q = 0;
     load(AS_LOGO_MAP, 0x5C00);
     REG(0x212C) = 0x17;
     title_text();
@@ -1194,6 +1230,7 @@ static void battle_setup(void) {
         load(boss_id == CH_LUCAS ? AS_DIV : AS_KIT, 0x4000);
     }
     boss_bank = chefe_banco[boss_id];
+    prof_q = boss_fala = 0;
     memset((void*)OVL_INICIO, 0, OVL_TAM);      /* as variaveis do chefe */
     REG(0x212C) = 0x15;     /* BG1, BG3 e sprites; o chefe liga o BG2 quando quer */
     memset(fx_t, 0, sizeof fx_t);

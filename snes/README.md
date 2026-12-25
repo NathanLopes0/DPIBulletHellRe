@@ -329,8 +329,12 @@ e usar o Ponto Extra.
   as ligações da grade, a `<div>` (redesenhada no vblank quando muda, e posta no lugar pela rolagem),
   o vetor do chão ou as caixas, tabelas e faixas dos outros professores, escritas por uma fila que o
   vblank esvazia. BG3 é o texto (fonte 5×7 com minúsculas e os acentos do português). Cada tela
-  tem a sua folha de sprites: o aluno, o professor reduzidos a 1/3 dos originais, os projéteis, e o
-  que é dela (a fênix, as peças da web, os balões, os losangos).
+  tem a sua folha de sprites: os projéteis e o que é dela (a fênix, as peças da web, os balões, os
+  losangos).
+- **Professores**: 32×48, na resolução do desenho original (a grade dele é de 2 px), para os olhos e os
+  óculos saírem inteiros. O que sobra na altura sai em linhas da testa, do tronco e das pernas
+  (`tools/profs.py`). São seis quadros (parado, piscando, respirando, dois passos e o ataque), no fim do
+  banco de cada chefe (`$EE00`); o vblank copia o da vez para a VRAM.
 - **Som**: um driver próprio para o SPC700 (`tools/spc.py` traz um mini-assembler) que toca os efeitos
   originais convertidos para BRR e uma música original em lá menor, com três vozes. As
   músicas do jogo original (cada .ogg tem de 2 a 4 MB) não cabem nos 64 KB de RAM de áudio do SNES.
@@ -371,6 +375,7 @@ snes/
     liga.py        gera o mapa de memória do link e as entradas de cada banco
     texto.py       converte os acentos dos textos em C para a fonte da ROM
     gfx.py         converte os PNGs de Assets/ para tiles, mapas e paletas do SNES
+    profs.py       os quadros dos professores, em 32x48
     font.py        a fonte 5x7 com minúsculas e os acentos do português
     spc.py         o driver do SPC700, os efeitos em BRR e a música
     data.py        tabelas (seno, arco-tangente, curva da nota), os textos e a tabela das matérias
