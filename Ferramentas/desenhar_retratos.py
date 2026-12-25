@@ -656,7 +656,8 @@ def daniel(g):
         for X in range(64):
             if g[Y][X] in laranja:
                 g[Y][X] = marrom if Y < 35 else dobra
-    for X0 in (26, 38):
+    # Uma de cada lado, na beirada do tronco: as duas somem debaixo do ombro.
+    for X0 in (24, 38):
         for Y in range(35, 47):
             for X in (X0, X0 + 1):
                 if g[Y][X] in laranja:
