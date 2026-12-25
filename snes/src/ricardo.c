@@ -3,7 +3,8 @@
  *
  * Fase 1 (Attacks/Logica.h): duas palavras de 8 bits entram nas portas; o resultado cai no campo, e
  *   so o bit 1 machuca. A porta de cada palavra e sorteada.
- * Fase 2 (Attacks/Relogio.h): o clock. Os registradores so andam na borda de subida, de 1 a 8 Hz.
+ * Fase 2 (Attacks/Relogio.h): o clock. Os registradores so andam na borda de subida, de 1 a 8 Hz, e o
+ *   professor e a ponta da onda: ela passa por ele, que sobe e desce com o nivel.
  * Fase 3 (Attacks/Pipeline.h): as instrucoes passam por IF, ID, EX, MEM e WB, e a que esta no EX
  *   ataca do jeito dela; o desvio tomado esvazia o pipeline.
  * Exame: quatro Arduinos rodando o Blink, cada um com o seu delay.
@@ -79,10 +80,22 @@ static void portas(void) {
 }
 
 /* ================================================================== o clock */
-static u8 ck_nivel, ck_t, ck_meio, ck_n;
+/* A onda mora no BG2 e corre 2 pixels por quadro, pela rolagem. O nivel de agora e o da coluna em que
+ * o professor esta (x = 128): quem marca a hora e a propria onda. Meio periodo tem 8, 4, 2 e 1 tiles,
+ * que da 1, 2, 4 e 8 Hz. */
+#define ONDA_ALTA 7                             /* a linha do nivel alto e a do baixo, em tiles */
+#define ONDA_BAIXA 10
+static u8 ck_nivel, ck_meio, ck_n, ck_col;
 static s16 rx[MAXB], ry[MAXB];                  /* a velocidade de cada registrador na borda */
-static const u8 ck_meia[4] = { 30, 15, 8, 4 };  /* meio periodo: 1, 2, 4 e 8 Hz */
 static const char* const ck_nome[4] = { "clk = 1 Hz", "clk = 2 Hz", "clk = 4 Hz", "clk = 8 Hz: overclock!" };
+
+/* a coluna x da onda na frequencia da vez; a borda de subida, a que vale, e verde */
+static void onda(u8 x) {
+    u8 m = 3 - ck_n, alto = (x >> m) & 1, borda = !(x & ((1 << m) - 1));
+    bg2n(x, ONDA_ALTA, 4, 1, borda ? BG_L : 0, alto ? PAL_VERDE : PAL_CINZA);
+    if (borda) bg2n(x, ONDA_BAIXA, 1, 0, 0, 0);
+    bg2n(x, alto ? ONDA_ALTA : ONDA_BAIXA, 1, 0, borda && alto ? BG_TL : BG_T, alto ? PAL_VERDE : PAL_CINZA);
+}
 
 static void registrador(s16 x, s16 y, u8 ang, u8 v) {
     u8 s;
@@ -98,20 +111,24 @@ static void registrador(s16 x, s16 y, u8 ang, u8 v) {
 static void clock(void) {
     u8 i, f, p;
     f = phase_t < 330 ? 0 : phase_t < 620 ? 1 : phase_t < 920 ? 2 : 3;
-    if (f != ck_n || !ck_t) {
-        if (f != ck_n) { ps_reset(); ps_add(ck_nome[f]); placar(3, f == 3 ? 4 : 7); }
+    if (f != ck_n && !(bg2_hofs & 127)) {       /* troca de frequencia: a onda para, e e redesenhada */
         ck_n = f;
+        ck_col = 0;
+        ps_reset(); ps_add(ck_nome[f]); placar(3, f == 3 ? 4 : 7);
     }
-    if (ck_t) --ck_t;
-    if (!ck_t) {
-        ck_nivel ^= 1;
-        ck_t = ck_meia[f];
+    if (ck_col < 32) {
+        for (i = 0; i < 4; ++i) onda(ck_col++);
+        return;
+    }
+    bg2_hofs = (bg2_hofs + 2) & 255;
+    i = (u8)((u8)(bg2_hofs + 128) >> (6 - ck_n)) & 1;
+    if (i != ck_nivel) {
+        ck_nivel = i;
         for (i = 0; i < MAXB; ++i) {
             if (!(bf[i] & F_ALIVE) || !bt[i]) continue;
             bvx[i] = ck_nivel ? rx[i] : 0;
             bvy[i] = ck_nivel ? ry[i] : 0;
         }
-        bg2_ret(2, 26, 28, 1, ck_nivel ? BG_T : BG_B, ck_nivel ? PAL_VERDE : PAL_CINZA);
         if (ck_nivel) {
             play(SFX_TOQUE, 1);
             ++ck_meio;
@@ -122,11 +139,14 @@ static void clock(void) {
                     f = aim_at(boss_px, boss_py + 10, p);
                     for (i = 0; i < 5; ++i) registrador(boss_px, boss_py + 10, (u8)(f + (i - 2) * 12), 34);
                 } else {
-                    for (i = 0; i < 6; ++i) registrador(24 + i * 42 - (ck_meio & 4) * 4, 72, 64, 30);
+                    for (i = 0; i < 6; ++i) registrador(24 + i * 42 - (ck_meio & 4) * 4, 92, 64, 30);
                 }
             }
         }
     }
+    /* ele acompanha o nivel; quanto mais depressa a onda, menos ele alcanca */
+    p = ck_nivel ? 58 : 80;
+    if ((u8)boss_py < p) boss_py += 3; else if ((u8)boss_py > p + 2) boss_py -= 3;
 }
 
 /* ================================================================== o pipeline */
@@ -222,6 +242,7 @@ void ricardo_begin(void) {
 
 void ricardo_phase(void) {
     u8 i;
+    bg2_hofs = 0;
     quadro_limpo();
     clear_row(10);
     clear_row(11);
@@ -229,7 +250,7 @@ void ricardo_phase(void) {
     memset(bt, 0, sizeof bt);
     switch (phase) {
     case 0: pt = 60; pr = 0; break;
-    case 1: ck_n = 255; ck_t = 60; ck_nivel = 0; break;
+    case 1: ck_n = 255; ck_col = 32; ck_nivel = 0; boss_px = 128; boss_py = 80; break;
     case 2:
         for (i = 0; i < 5; ++i) {
             est[i] = I_NOP;
@@ -246,7 +267,7 @@ void ricardo_phase(void) {
 
 void ricardo_update(void) {
     faixas();
-    balanca(phase == 2 ? 90 : 76, 56);
+    if (phase != 1) balanca(phase == 2 ? 90 : 76, 56);
     if (phase_t < 40) return;
     switch (phase) {
     case 0:
@@ -278,6 +299,7 @@ void ricardo_event(void) {
 }
 
 void ricardo_end(void) {
+    bg2_hofs = 0;
     quadro_limpo();
     clear_row(10);
     clear_row(11);

@@ -6,7 +6,7 @@
  * Normal (10 nas correcoes) e 6,5 s no Dificil.
  *   Proposta: as assinaturas (tiro) e a reuniao de orientacao (ficar na sala).
  *   Desenvolvimento, na area do orientador: os bugs (tiro) e as referencias (colher).
- *   Defesa, com dois professores na banca: a resposta certa (tiro) e a arguicao (chegar perto).
+ *   Defesa, com dois professores na banca: os slides 1, 2 e 3 na ordem (tiro) e a arguicao (chegar perto).
  *   Correcoes: as marcas em vermelho (tiro) e a entrega da versao final (levar o livro).
  *
  * O poder do orientador (Source/Actors/Orientador) carrega com o tempo e com os acertos e sai no X.
@@ -27,29 +27,24 @@ static u8 espera, passo, rodada, parado;
 #define OB_REUNIAO 2
 #define OB_BUGS 3
 #define OB_REFS 4
-#define OB_BANCA 5
+#define OB_SLIDES 5
 #define OB_ARGUI 6
 #define OB_RASURA 7
 #define OB_ENTREGA 8
 #define MAXOB 5
-static u8 ob, ob_falta, ob_por, ob_s[MAXOB], ob_n, ob_certa, ob_pega, folga;
+static u8 ob, ob_falta, ob_por, ob_s[MAXOB], ob_n, ob_pega, folga;
 static u16 ob_t, ob_kind, janela, ob_prog;
 static s16 ob_x[MAXOB], ob_y[MAXOB];
 static s16 sala_x, sala_y;
 
-typedef struct { const char* q; const char* r; u8 certa; } Questao;
-static const Questao questoes[] = {
-    { "v[10] em C: o último índice?", "A) 10   B) 9   C) 11", 1 },
-    { "busca binária em n itens?", "A) log n   B) n   C) n^2", 0 },
-    { "a pilha devolve primeiro o...", "A) menor  B) maior  C) último", 2 },
-    { "1011 em decimal?", "A) 13   B) 9   C) 11", 2 },
-    { "dois locks trocados dão...", "A) deadlock  B) cache  C) RAII", 0 },
-    { "chave primária repete?", "A) sim   B) não   C) às vezes", 1 },
-    { "a^n b^n é linguagem...", "A) regular  B) livre  C) vazia", 1 },
-    { "testou na sua máquina. E?", "A) chega  B) nada  C) no CI", 2 }
-};
-#define NQUEST 8
-static u8 quest;
+/* a defesa: os slides, em caixas do BG2; so o da vez leva tiro */
+static u8 sl_x[3], sl_v;
+
+static void slide(u8 i, u8 pal) {
+    u8 x = sl_x[i];
+    if (pal) bg2_caixa(x, 12, 6, 4, pal); else bg2_ret(x, 12, 6, 4, 0, 0);
+    if (pal) putch(x + 3, 14, pal == PAL_AVISO ? 1 : 6, '1' + i); else clear_cols(x, 14, 6);
+}
 
 static void diz(const char* s, u8 pal) {
     ps_reset();
@@ -59,8 +54,9 @@ static void diz(const char* s, u8 pal) {
 
 static void tira_objetos(void) {
     u8 i;
+    if (ob == OB_SLIDES) clear_row(14);
     for (i = 0; i < MAXOB; ++i)
-        if (ob_s[i] != 255) { if (bk[ob_s[i]] == ob_kind || ob == OB_BANCA) bf[ob_s[i]] = 0; ob_s[i] = 255; }
+        if (ob_s[i] != 255) { if (bk[ob_s[i]] == ob_kind) bf[ob_s[i]] = 0; ob_s[i] = 255; }
 }
 
 static void conta(const char* s, u8 n) {
@@ -87,7 +83,7 @@ static void abre_janela(void) {
 
 /* o proximo objetivo: um de tiro, um de andar */
 static void novo_objetivo(void) {
-    u8 i;
+    u8 i, k, n;
     ob = 1 + (phase << 1) + (rodada & 1);
     ++rodada;
     ob_t = ob_prog = 0;
@@ -107,14 +103,14 @@ static void novo_objetivo(void) {
         ob_n = 5; ob_kind = HUK_RASURA;
         for (i = 0; i < 5; ++i) { ob_x[i] = 48 + (s16)i * 40; ob_y[i] = 100 + (s16)(rnd() & 31); }
         break;
-    case OB_BANCA:
-        ob_n = 3;
-        quest = (quest + 1 + (u8)(rnd() & 3)) % NQUEST;
-        ob_certa = questoes[quest].certa;
-        for (i = 0; i < 3; ++i) { ob_x[i] = 64 + (s16)i * 64; ob_y[i] = 104; }
-        diz(questoes[quest].q, 1);
-        ps_reset(); ps_add(questoes[quest].r);
-        placar(4, 2);
+    case OB_SLIDES:                             /* embaralhados no telao, e passam na ordem */
+        ob_falta = 3;
+        sl_v = 5 * nplayers;
+        i = (u8)sorteia(3);
+        n = (rnd() & 1) ? 1 : 2;
+        for (k = 0; k < 3; ++k) { sl_x[k] = 4 + i * 9; i = (i + n) % 3; }
+        for (k = 0; k < 3; ++k) slide(k, k ? PAL_CINZA : PAL_AVISO);
+        diz("passe os slides na ordem", 1);
         break;
     case OB_REUNIAO:
         i = 4 + (u8)sorteia(17);
@@ -142,7 +138,7 @@ static void novo_objetivo(void) {
         break;
     }
     ob_por = ob_n;
-    if (ob_n && ob != OB_BANCA) ob_falta = ob_n;
+    if (ob_n) ob_falta = ob_n;
 }
 
 /* poe em campo os que ainda nao entraram, um por quadro; e conta os que sobram */
@@ -150,7 +146,6 @@ static u8 vivos(void) {
     u8 i, s, n = 0;
     if (ob_por) {
         i = ob_por - 1;
-        if (ob == OB_BANCA) ob_kind = i == 0 ? HUK_RESPA : i == 1 ? HUK_RESPB : HUK_RESPC;
         s = solta(ob_x[i], ob_y[i], ob == OB_BUGS ? ((i & 1) ? 13 : -13) : 0, ob == OB_BUGS ? 7 - (s16)(i * 5) : 0,
                   ob_kind, ob == OB_BUGS ? F_BIG | F_DESTR | F_SOLID : F_BIG | F_DESTR | F_SOLID | F_HARMLESS);
         if (s != 255) { ob_s[i] = s; --ob_por; }
@@ -196,8 +191,18 @@ static void objetivo(void) {
         if (!n) { abre_janela(); return; }
         conta(ob == OB_ASSINA ? "colha as assinaturas: " : ob == OB_BUGS ? "cace os bugs: " : "apague o vermelho: ", n);
         break;
-    case OB_BANCA:
-        vivos();
+    case OB_SLIDES:                             /* os outros o tiro atravessa */
+        i = 3 - ob_falta;
+        n = come_tiros((s16)sl_x[i] << 3, 96, ((s16)sl_x[i] << 3) + 48, 128);
+        if (!n) return;
+        play(SFX_TOQUE, 2);
+        if (n < sl_v) { sl_v -= n; return; }
+        slide(i, 0);
+        fx_add(FX_SPARK, ((s16)sl_x[i] << 3) + 24, 112, TA(T_BRILHO, A_BRILHO), 16);
+        play(SFX_PECA, 2);
+        if (!--ob_falta) { abre_janela(); return; }
+        sl_v = 5 * nplayers;
+        slide(i + 1, PAL_AVISO);
         break;
     case OB_REUNIAO:
     case OB_ARGUI:
@@ -556,12 +561,12 @@ void hugo_begin(void) {
     tem_exame = 0;
     fase_quadros = 1800;                        /* etapas de 30 s */
     pw_carga = CARGA / 2;
-    quest = (u8)sorteia(NQUEST);
 }
 
 void hugo_phase(void) {
     u8 i, k;
     quadro_limpo();
+    clear_row(14);
     for (i = 0; i < MAXOB; ++i) ob_s[i] = 255;
     ob = OB_NADA;
     ob_n = 0;
@@ -597,8 +602,7 @@ void hugo_draw(void) {
         spr(boss_px + r - 4, boss_py + r - 4, K_BOLA_AMARELA, 0);
     } else {                                    /* o cadeado no peito, e uma placa por coisa a fazer */
         spr(boss_px - 4, boss_py, K_CADEADO, 0);
-        n = ob == OB_NADA ? 0 : ob_n || ob == OB_REFS ? ob_falta : 1;
-        if (ob == OB_BANCA) n = 1;
+        n = ob == OB_NADA ? 0 : ob_n || ob == OB_REFS || ob == OB_SLIDES ? ob_falta : 1;
         for (i = 0; i < n; ++i) {
             u8 k = (u8)((boss_t << 1) + i * 51);
             spr(boss_px - 4 + cosm(k, 25), boss_py - 4 + sinm(k, 25), TA(T_ESCUDO, A_ESCUDO), 0);
@@ -628,7 +632,7 @@ void hugo_draw(void) {
 }
 
 void hugo_event(void) {
-    u8 i, s;
+    u8 i;
     if (evc_t == EV_PLAYERHIT) {
         if (pw_t && orientador == CH_LUIZINHO) { /* a excecao foi capturada */
             evc_used = 1;
@@ -641,22 +645,6 @@ void hugo_event(void) {
             ob_pega = 0;
             diz("o livro caiu: pegue de novo", 4);
         }
-        return;
-    }
-    if (evc_t != EV_DESTR || ob != OB_BANCA) return;
-    s = (u8)evc_b;
-    for (i = 0; i < 3; ++i) {
-        if (ob_s[i] != s) continue;
-        ob_s[i] = 255;
-        if (i == ob_certa) { abre_janela(); return; }
-        tira_objetos();
-        ob = OB_NADA;
-        clear_row(4);
-        diz("resposta errada: outra...", 4);
-        ring(boss_px, boss_py + 10, 10, 6, 17, HUK_DUVIDA, F_BIG);
-        play(SFX_DANO, 1);
-        folga = 50;
-        --rodada;                               /* pergunta de novo */
         return;
     }
 }

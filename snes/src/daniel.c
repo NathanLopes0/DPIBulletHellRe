@@ -6,7 +6,10 @@
  *   vence planta, planta vence agua, agua vence fogo.
  * Fase 1 (Attacks/Ecossistema.h): a escolha do monstrinho e a coleta dos dados.
  * Fase 2 (Attacks/Agrupamento.h): as k-medias, com a maioria do grupo e os outliers.
- * Fase 3 (Attacks/Sobreajuste.h): o modelo decora o caminho do aluno e atira onde ele costuma estar.
+ * Fase 3 (Attacks/Sobreajuste.h): o overfitting. A mira do modelo segue para onde o aluno vai, trava, e
+ *   as esferas atiram nela: quem muda o caminho o faz errar, e elas abrem.
+ * Da fase 2 em diante, tres esferas do tipo que vence o do aluno giram em volta do professor e atiram;
+ *   o dano nelas se guarda, e a quebrada nao volta.
  * Exame (Attacks/Confusao.h): a matriz de confusao, corrigida a tiro.
  */
 #pragma static-locals(on)
@@ -227,7 +230,7 @@ static void kmedias(void) {
         if (espera) { --espera; return; }
         k = km_i;
         g = pick_target();
-        ring(ce_x[k], ce_y[k], dificil ? 8 : 7, (u8)rnd(), 13, PEQUENO(ce_ti[k]), 0);
+        ring(ce_x[k], ce_y[k], nplayers == 2 ? 5 : dificil ? 8 : 7, (u8)rnd(), 13, PEQUENO(ce_ti[k]), 0);
         fire1(ce_x[k], ce_y[k], aim_at(ce_x[k], ce_y[k], g), 19, GRANDE(ce_ti[k]), F_BIG | TGT(g));
         ps_reset();
         ps_add("grupo "); ps_num(k + 1); ps_add(": maioria "); ps_add(nome[ce_ti[k]]);
@@ -255,81 +258,147 @@ static void kmedias(void) {
     }
 }
 
+/* ================================================================== as esferas */
+static u8 nu_ab, nu_v[3], nu_fecha;             /* a da vez, a vida de cada uma, e se estao fechadas */
+static s16 nu_x[3], nu_y[3];
+
+/* o tipo que machuca o aluno; em dupla, elas se dividem entre os dois */
+static u8 nu_tipo(u8 i) {
+    u8 t = tipo[nplayers == 2 ? i & 1 : 0];
+    return t == 0 ? 1 : t == 1 ? 2 : 0;
+}
+
+static u8 nu_resta(void) { return nu_v[0] | nu_v[1] | nu_v[2]; }
+
+static void nu_proxima(void) {
+    if (!nu_resta()) return;
+    do { if (++nu_ab == 3) nu_ab = 0; } while (!nu_v[nu_ab]);
+}
+
+/* giram, apanham (uma por quadro) e, com 'atira', soltam um leque da que esta na vez */
+static void esferas(u8 atira) {
+    u8 i, n, p, a;
+    i = (u8)(boss_t % 6);                       /* uma por quadro, quadro sim, quadro nao */
+    if (i & 1) goto tiro;
+    i >>= 1;
+    a = (u8)(boss_t >> 2) + i * 85;
+    nu_x[i] = boss_px + cosm(a, 46);
+    nu_y[i] = boss_py + 16 + sinm(a, 24);
+    if (nu_v[i]) {
+        n = come_tiros(nu_x[i] - 13, nu_y[i] - 13, nu_x[i] + 13, nu_y[i] + 13);
+        if (n) {
+            play(SFX_TOQUE, 2);
+            if (!nu_fecha) {
+                add_nota((nplayers == 1 ? 24 : 12) * (u16)n);
+                if (nu_v[i] > n) nu_v[i] -= n;
+                else {
+                    nu_v[i] = 0;
+                    fx_add(FX_SPARK, nu_x[i], nu_y[i], TA(T_BRILHO, A_BRILHO), 20);
+                    message(nu_resta() ? "uma esfera quebrou" : "o modelo ficou sem esferas", 5);
+                    play(SFX_PECA, 2);
+                    if (i == nu_ab) nu_proxima();
+                }
+            }
+        }
+    }
+tiro:
+    if (!atira || !nu_resta()) return;
+    if (!(boss_t % 150)) nu_proxima();
+    if (boss_t % (phase == 1 ? 150 : dificil ? 58 : 76)) return;
+    p = pick_target();
+    fan(nu_x[nu_ab], nu_y[nu_ab], aim_at(nu_x[nu_ab], nu_y[nu_ab], p), 3, 13, 16, PEQUENO(nu_tipo(nu_ab)), TGT(p));
+    boss_sound();
+}
+
 /* ================================================================== o overfitting */
 #define NTR 7
-static u8 hist[32], tr_x[NTR], tr_y[NTR], tr_i, nu_ab, nu_v[3], mira_c, mira_t, valida;
-static const s8 nu_dx[3] = { -38, 0, 38 }, nu_dy[3] = { 10, 34, 10 };
+#define SEGUE 60                                /* a mira segue, trava e e julgada */
+#define TRAVA 22
+#define JULGA 40
+static u8 tr_x[NTR], tr_y[NTR], tr_i, mi_e, mi_t, mi_p, mi_ok;
+static s16 mi_x, mi_y, ve_x, ve_y;
 
-static u8 casa(u8 p) {                          /* o campo em 8 x 4 casas de 32 x 44 */
-    u8 y = (u8)ppy(p);
-    return (u8)(ppx(p) >> 5) + (y < 84 ? 0 : y < 128 ? 8 : y < 172 ? 16 : 24);
+/* onde o aluno vai estar se continuar andando como agora */
+static void preve(void) {
+    s16 x = ppx(mi_p), y = ppy(mi_p);
+    if (!(mi_t & 7)) {                          /* oito quadros de passo, seis vezes adiante */
+        mi_x = x + (x - ve_x) * 6;
+        mi_y = y + (y - ve_y) * 6;
+        if (mi_x < 14) mi_x = 14; else if (mi_x > 242) mi_x = 242;
+        if (mi_y < 90) mi_y = 90; else if (mi_y > 210) mi_y = 210;
+        ve_x = x; ve_y = y;
+    }
 }
-static u8 casa_x(u8 c) { return ((c & 7) << 5) + 16; }
-static u8 casa_y(u8 c) { return 62 + (c >> 3) * 44; }
 
 static void sobreajuste(void) {
-    u8 i, m, p, x, y;
-    /* o treino: por onde os alunos andam */
-    if (!(phase_t & 7)) {
-        p = nplayers == 2 ? (u8)(phase_t >> 3) & 1 : 0;
-        i = casa(p);
-        if (hist[i] < 250) ++hist[i];
-    }
-    if (!(phase_t % 24)) {
-        p = nplayers == 2 ? (u8)(tr_i & 1) : 0;
-        tr_x[tr_i] = (u8)ppx(p); tr_y[tr_i] = (u8)ppy(p);
+    u8 i, a;
+    s16 x, y;
+    if (!(phase_t % 24)) {                      /* os dados de treino: por onde os alunos andam */
+        i = nplayers == 2 ? (u8)(tr_i & 1) : 0;
+        tr_x[tr_i] = (u8)ppx(i); tr_y[tr_i] = (u8)ppy(i);
         if (++tr_i == NTR) tr_i = 0;
     }
-    /* a validacao: dados novos, que o modelo nunca viu; ele erra todos, e os nucleos ficam abertos */
-    valida = phase_t > 780 && phase_t < 960;
-    if (phase_t == 780) {
-        ps_reset(); ps_add("validação: acurácia 0.33"); placar(3, 4);
-        message("ele não generaliza!", 5);
-        mira_t = 0;
-    }
-    if (valida) nu_ab = (u8)(phase_t >> 4) % 3;
-    if (nu_v[nu_ab]) {
-        t2_on = 1;
-        t2x = (boss_px + nu_dx[nu_ab]) << 4;
-        t2y = (boss_py + nu_dy[nu_ab]) << 4;
-    } else t2_on = 0;
-    if (valida) {
-        if (!(phase_t & 31))                    /* o erro: tiros para onde nao ha ninguem */
-            fire1(boss_px, boss_py + 10, ppx(0) > 128 ? 90 + (rnd() & 31) : 10 + (rnd() & 31), 18,
-                  GRANDE(um_tipo()), F_BIG);
+    esferas(mi_e == 0);
+    if (mi_t) --mi_t;
+    switch (mi_e) {
+    case 0:                                     /* o treino, no comeco da fase */
+        if (phase_t < 220) return;
+        break;
+    case 1:                                     /* a mira segue o aluno */
+        preve();
+        if (mi_t) return;
+        mi_e = 2;
+        mi_t = TRAVA;
+        ps_reset(); ps_add("travou: mude o caminho!"); placar(3, 4);
+        play(SFX_SINAL, 3);
         return;
-    }
-    if (mira_t) {                               /* a casa decorada pisca e o nucleo aberto atira nela */
-        --mira_t;
-        if (mira_t < 24 && !(mira_t & 7)) {
-            x = boss_px + nu_dx[nu_ab]; y = boss_py + nu_dy[nu_ab];
+    case 2:                                     /* travada: as esferas (ou ele) atiram nela */
+        if (mi_t & 7 || mi_t > 16) return;
+        for (i = 0; i < 3; ++i) {
+            if (nu_resta() && !nu_v[i]) continue;
+            x = nu_resta() ? nu_x[i] : boss_px; y = nu_resta() ? nu_y[i] : boss_py + 10;
             aim_x0 = x; aim_y0 = y;
-            aim_x1 = casa_x(mira_c); aim_y1 = casa_y(mira_c);
+            aim_x1 = mi_x; aim_y1 = mi_y;
             aim_angle();
-            fire1(x, y, (u8)aim_ret, 26, GRANDE(nu_ab), F_BIG);
-            fire1(x, y, (u8)aim_ret + 12, 20, PEQUENO(nu_ab), 0);
-            fire1(x, y, (u8)aim_ret - 12, 20, PEQUENO(nu_ab), 0);
-            boss_sound();
+            a = (u8)aim_ret;
+            if (!nu_resta()) a += (i << 4) - 16;
+            fire1(x, y, a, 34, PEQUENO(nu_tipo(i)), 0);
         }
+        play(SFX_DISPARO_A, 1);
+        if (mi_t) return;
+        mi_e = 3;
+        mi_t = JULGA;
         return;
-    }
-    if (--espera) return;
-    espera = dificil ? 16 : 26;
-    for (i = 0, m = 0, mira_c = 0; i < 32; ++i) if (hist[i] > m) { m = hist[i]; mira_c = i; }
-    hist[mira_c] >>= 1;                         /* o que ele ja usou pesa menos */
-    if (passo++ & 1) mira_c = casa(pick_target());
-    do { if (++nu_ab == 3) nu_ab = 0; } while (!nu_v[nu_ab] && (nu_v[0] | nu_v[1] | nu_v[2]));
-    if (!(nu_v[0] | nu_v[1] | nu_v[2])) {        /* os tres quebraram: ele treina outro modelo */
-        nu_v[0] = nu_v[1] = nu_v[2] = 9;
-        ring(boss_px, boss_py + 10, 14, 0, 15, PEQUENO(um_tipo()), 0);
-        message("modelo novo: fit(X, y)", 1);
-        espera = 80;
+    case 3:                                     /* os tiros chegam: o aluno estava la? */
+        if (mi_t) return;
+        x = ppx(mi_p) - mi_x; y = ppy(mi_p) - mi_y;
+        if (x < 0) x = -x;
+        if (y < 0) y = -y;
+        mi_ok = x + y < 36;
+        ps_reset();
+        if (mi_ok) {
+            ps_add("previsível: o modelo acertou"); placar(3, 4);
+            ring(mi_x, mi_y - 40, dificil ? 10 : 8, (u8)rnd(), 14, PEQUENO(nu_tipo(0)), 0);
+        } else {
+            nu_fecha = 0;
+            ps_add("o modelo errou: esferas abertas!"); placar(3, 5);
+            play(SFX_EXPLICOU, 3);
+        }
+        mi_e = 4;
+        mi_t = mi_ok ? 40 : 130;
         return;
+    default:                                    /* as abertas apanham, e vem outra previsao */
+        if (mi_t) return;
+        break;
     }
-    ps_reset();
-    ps_add("ele decorou: ("); ps_num(casa_x(mira_c)); ps_add(", "); ps_num(casa_y(mira_c)); ps_ch(')');
-    placar(3, cor_t[nu_ab]);
-    mira_t = dificil ? 44 : 54;
+    mi_e = 1;
+    mi_t = dificil ? SEGUE - 14 : SEGUE;
+    mi_p = pick_target();
+    ve_x = ppx(mi_p); ve_y = ppy(mi_p);
+    mi_x = ve_x; mi_y = ve_y;
+    nu_fecha = 1;
+    nu_proxima();
+    ps_reset(); ps_add("o modelo prevê o seu caminho"); placar(3, 1);
 }
 
 /* ================================================================== a matriz de confusao */
@@ -438,7 +507,9 @@ void daniel_phase(void) {
     passo = 0;
     t2_on = 0;
     ou_on = 0;
+    nu_fecha = 0;
     if (phase) legenda();
+    if (phase == 1) nu_v[0] = nu_v[1] = nu_v[2] = (dificil ? 18 : 14) * nplayers;
     switch (phase) {
     case 1:
         pontos_novos();
@@ -446,11 +517,9 @@ void daniel_phase(void) {
         bg2n(1, 10, 15, 1, BG_V, PAL_CINZA);
         break;
     case 2:
-        memset(hist, 0, sizeof hist);
         for (i = 0; i < NTR; ++i) { tr_x[i] = (u8)ppx(0); tr_y[i] = (u8)ppy(0); }
-        nu_v[0] = nu_v[1] = nu_v[2] = 9;
-        t2hw = 150; t2hh = 150;
-        nu_ab = mira_t = tr_i = 0;
+        tr_i = mi_e = mi_t = 0;
+        ps_reset(); ps_add("treino: fit(X, y)"); placar(3, 6);
         break;
     case 3:
         memset(am_e, 0, sizeof am_e);
@@ -470,9 +539,9 @@ void daniel_update(void) {
         return;
     }
     if (phase_t < 40) return;
-    if (phase == 1) kmedias();
+    if (phase == 1) { kmedias(); esferas(1); }
     else if (phase == 2) sobreajuste();
-    else confusao();
+    else { confusao(); esferas(1); }
 }
 
 void daniel_draw(void) {
@@ -487,6 +556,11 @@ void daniel_draw(void) {
                 spr(x - 20 + (i << 3), y, anel[p] > (u8)(i * 9) ? K_BOLA_AMARELA : K_PONTO, 0);
         }
     }
+    if (phase)
+        for (i = 0; i < 3; ++i) {
+            if (!nu_v[i] || !nu_x[i] || (nu_fecha && (boss_t & 2))) continue;      /* a fechada pisca, apagada */
+            spr(nu_x[i] - 8, nu_y[i] - 8, TA(nu_t[nu_tipo(i)], DNA_NFOGO), 1);
+        }
     switch (phase) {
     case 0:
         for (p = 0, k = 0; p < nplayers; ++p) if (tipo[p] == SEM_TIPO) k = 1;
@@ -502,11 +576,12 @@ void daniel_draw(void) {
         if (++vez == 3) vez = 0;
         for (i = 0; i < 3; ++i) spr((s16)ce_x[i] - 8, (s16)ce_y[i] - 8, TA(ce_t[ce_ti[i]], DNA_CFOGO), 1);
         for (i = 0; i < NPT; ++i) {
+            if (nplayers == 2 && ((i ^ (u8)boss_t) & 1)) continue;
             x = pt_x[i]; y = pt_y[i];
             spr(x - 4, y - 4, PEQUENO(pt_t[i]), 0);
             /* a linha da atribuicao: um traco no meio do caminho, um terco dos pontos por quadro */
             if (km_e && km_e < 4 && pt_g[i] < 3 && pt_f[i] == vez)
-                pontilha(x, y, ce_x[pt_g[i]], ce_y[pt_g[i]], 3, K_PONTO);
+                pontilha(x, y, ce_x[pt_g[i]], ce_y[pt_g[i]], 2, K_PONTO);
         }
         if (ou_on) {
             spr((s16)ou_x - 8, (s16)ou_y - 8, TA(DNT_OUTLIER, DNA_OUTLIER), 1);
@@ -514,23 +589,21 @@ void daniel_draw(void) {
         }
         break;
     case 2:
-        for (i = 0; i < 3; ++i) {
-            x = boss_px + nu_dx[i]; y = boss_py + nu_dy[i];
-            if (!nu_v[i]) { spr(x - 4, y - 4, K_XIS, 0); continue; }
-            if (i != nu_ab && !valida && (boss_t & 2)) continue;       /* o fechado pisca, apagado */
-            spr(x - 8, y - 8, TA(nu_t[i], DNA_NFOGO), 1);
-        }
         /* a curva que passa por todos os dados de treino */
-        if (!valida || (boss_t & 8))
-            for (i = 0; i < NTR; ++i) {
-                k = i + 1 == NTR ? 0 : i + 1;
-                spr((s16)tr_x[i] - 4, (s16)tr_y[i] - 4, K_BOLA_BRANCA, 0);
-                if (k != tr_i) pontilha(tr_x[i], tr_y[i], tr_x[k], tr_y[k], 3, K_PONTO);
-            }
-        if (mira_t && (mira_t & 4)) {
-            x = casa_x(mira_c); y = casa_y(mira_c);
-            spr(x - 16, y - 16, K_XIS, 0); spr(x + 8, y - 16, K_XIS, 0);
-            spr(x - 16, y + 8, K_XIS, 0); spr(x + 8, y + 8, K_XIS, 0);
+        for (i = 0; i < NTR; ++i) {
+            k = i + 1 == NTR ? 0 : i + 1;
+            spr((s16)tr_x[i] - 4, (s16)tr_y[i] - 4, K_BOLA_BRANCA, 0);
+            if (k != tr_i && ((i ^ (u8)boss_t) & 1)) pontilha(tr_x[i], tr_y[i], tr_x[k], tr_y[k], 3, K_PONTO);
+        }
+        if (!mi_e || (mi_e == 4 && mi_t < 90 && !mi_ok)) break;
+        /* a mira: fecha enquanto segue; travada, pisca; julgada, verde se o modelo errou */
+        k = mi_e == 1 ? 10 + (mi_t >> 3) : 10;
+        if (mi_e == 2 && (mi_t & 4)) break;
+        {
+            u16 q = mi_e == 1 ? K_BOLA_AMARELA : mi_e == 4 && !mi_ok ? K_BOLA_VERDE : K_BOLA_VERMELHA;
+            spr(mi_x - k - 4, mi_y - 4, q, 0); spr(mi_x + k - 4, mi_y - 4, q, 0);
+            spr(mi_x - 4, mi_y - k - 4, q, 0); spr(mi_x - 4, mi_y + k - 4, q, 0);
+            if (mi_e == 1) pontilha(ppx(mi_p), ppy(mi_p), mi_x, mi_y, 4, K_PONTO);
         }
         break;
     default:
@@ -572,19 +645,6 @@ void daniel_event(void) {
             t2_on = 0;
             add_nota(nplayers == 1 ? 200 : 100);
             message("outlier removido", 5);
-            play(SFX_PECA, 2);
-        }
-    } else if (phase == 2 && nu_v[nu_ab]) {
-        /* o tipo que o aluno vence apanha o dobro */
-        t = nu_ab == vence[tipo[a]] ? 2 : 1;
-        add_nota(nplayers == 1 ? 30 * t : 15 * t);
-        if (nu_v[nu_ab] > t) nu_v[nu_ab] -= t;
-        else {
-            nu_v[nu_ab] = 0;
-            t2_on = 0;
-            mira_t = 0;
-            fx_add(FX_SPARK, boss_px + nu_dx[nu_ab], boss_py + nu_dy[nu_ab], TA(T_BRILHO, A_BRILHO), 20);
-            message("um núcleo quebrou", 5);
             play(SFX_PECA, 2);
         }
     }
