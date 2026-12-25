@@ -30,6 +30,7 @@
 #include "../Curso/Semestre.h"
 #include "../Curso/Aprendizados/Cartas.h"
 
+class Atualizador;
 class IBossFactory;
 class MusicaDasTelas;
 class Actor;
@@ -45,6 +46,13 @@ public:
     ~Game();
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
+
+    /// A versao nova que se procura ao abrir (Atualizador.h); nulo, o jogo abre como sempre. Antes de
+    /// Initialize.
+    void DefinirAtualizador(std::unique_ptr<Atualizador> atualizador);
+    [[nodiscard]] Atualizador* AtualizadorDoJogo() const { return mAtualizador.get(); }
+    /// Da TelaDeAtualizacao para a primeira tela do jogo.
+    void SeguirSemAtualizar();
 
     bool Initialize();
     void RunLoop();
@@ -568,6 +576,8 @@ private:
     bool mVoltandoAoModoSemestre = false;
     /// A cena para onde o semestre segue (SeguirNoSemestre).
     [[nodiscard]] Scene::SceneType CenaDoSemestre();
+    /// O --semestre: comeca o semestre e diz a tela dele, ou nullopt se nao deu.
+    [[nodiscard]] std::optional<Scene::SceneType> EntrarNoSemestreDoParametro();
     /// Da 'horas' a cada aluno, e grava: iguais para os dois da dupla, que as provas sao dos dois. As do
     /// visitante duram enquanto ele joga.
     void CreditarHoras(int horas);
@@ -589,6 +599,8 @@ private:
     bool mRecarregarTexturas = false;
     void LimparTexturas();
     Scene::SceneType mNextScene;
+
+    std::unique_ptr<Atualizador> mAtualizador;
 
     // ---- Gabinete ----
 

@@ -1,8 +1,12 @@
+#include "Atualizador.h"
 #include "Game.h"
 #include "Gabinete.h"
 #include "../Simulacao/Simulacao.h"
 
+#include <algorithm>
+#include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 // Screen dimension constants.
@@ -17,6 +21,12 @@ int main(int argc, char** argv)
         if (argv[i]) argumentos.emplace_back(argv[i]);
     }
 
+    // A versao nova, procurada enquanto o jogo carrega. Uma troca que a luz interrompeu e desfeita antes
+    // de abrir qualquer arquivo do jogo.
+    if (Atualizador::ConsertarTrocaInterrompida(argumentos)) return 0;
+    std::unique_ptr<Atualizador> atualizador = Atualizador::Comecar(argumentos);
+    argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), Atualizacao::kSemAtualizar), argumentos.end());
+
 #ifdef DPI_GABINETE
     // O executavel do gabinete (Ferramentas/executavel-gabinete.sh): sempre no modo gabinete, e
     // nada do modo de simulacao - nem a batalha direta, nem o piloto, nem as fotos.
@@ -30,6 +40,7 @@ int main(int argc, char** argv)
 #endif
 
     Game game = Game(SCREEN_WIDTH, SCREEN_HEIGHT, Gabinete::Ler(argumentos), simulacao);
+    game.DefinirAtualizador(std::move(atualizador));
     bool success = game.Initialize();
     if (success)
     {

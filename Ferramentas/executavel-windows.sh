@@ -98,9 +98,9 @@ if [ -n "${PACOTE_DE_TESTE:-}" ]; then
 
 Para ir direto ao Modo Semestre, sem desbloquea-lo: "Jogar Modo Semestre.bat".
 
-Para atualizar: feche o jogo e de dois cliques em Atualizar.bat. Ele baixa a
-versao de teste mais nova e troca os arquivos do jogo. A pasta Saves fica como
-esta.
+O jogo se atualiza sozinho ao abrir, quando ha internet e uma versao nova. Sem
+internet, ele abre na versao que esta aqui. A pasta Saves fica como esta. Para
+atualizar a mao, feche o jogo e de dois cliques em Atualizar.bat.
 TXT
     # O tamanho do jogo extraido, que o atualizador compara com o da versao instalada.
     jogo="$(find "$PACOTE" -type f ! -name versao.txt -printf '%s\n' | awk '{s += $1} END {printf "%d", s}')"
@@ -108,7 +108,8 @@ TXT
 fi
 (cd "$DIST" && zip -qr "DPIBulletHellRe-windows.zip" "DPIBulletHellRe-windows")
 if [ -n "${PACOTE_DE_TESTE:-}" ]; then
-    # O publicado diz ainda o tamanho do zip, que nao cabe dentro do proprio zip.
-    { cat "$PACOTE/versao.txt"; echo "download: $(stat -c %s "$PACOTE.zip")"; } > "$DIST/versao.txt"
+    # O publicado diz ainda o tamanho e o resumo do zip, que nao cabem dentro do proprio zip.
+    { cat "$PACOTE/versao.txt"; echo "download: $(stat -c %s "$PACOTE.zip")"
+      echo "sha256: $(sha256sum "$PACOTE.zip" | cut -d' ' -f1)"; } > "$DIST/versao.txt"
 fi
 echo "== pronto: $PACOTE.zip ($(du -h "$PACOTE.zip" | cut -f1))"

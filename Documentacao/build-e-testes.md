@@ -70,6 +70,17 @@ tamanhos, e o atualizador mostra quanto a versão nova cresce em relação à
 instalada. O `Ferramentas/testes/atualizador.ps1`
 o testa num Windows, no mesmo workflow, antes de publicar.
 
+**O jogo se atualiza ao abrir**, nesse mesmo pacote. Enquanto carrega, ele lê o
+`versao.txt` da página (`Source/Motor/Atualizador.cpp`), por no máximo 3 segundos;
+sem resposta, abre na versão que tem. Se há outra versão, a `TelaDeAtualizacao`
+baixa e prepara tudo na pasta `.atualizacao/`, com o mesmo `atualizar.ps1`. Só então
+o jogo se fecha, e o script troca os arquivos e o abre de novo com
+`--sem-atualizar`. Uma troca que falha ou é interrompida devolve os arquivos de
+antes. Só procura quem abre o jogo sem parâmetros ou com `--semestre`: o gabinete,
+as simulações, o Linux e a pasta de quem desenvolve ficam de fora. O
+`Ferramentas/testes/atualizar-ao-abrir.ps1` testa isso com o executável de verdade,
+nos pull requests que mexem no atualizador.
+
 Cada versão publicada ganha um número, que o `Ferramentas/proxima-versao.py` tira
 dos commits que entraram desde a anterior: com um `feat`, sobe o segundo (1.1 →
 1.2); sem nenhum, o terceiro (1.1 → 1.1.1). O primeiro só sobe à mão, no `GRANDE`

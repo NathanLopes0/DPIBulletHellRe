@@ -90,6 +90,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/TrocaDeAlunos.cpp
         Source/Scenes/EscolhaDoComeco.cpp
         Source/Scenes/EscolhaDoComeco.h
+        Source/Scenes/TelaDeAtualizacao.cpp
+        Source/Scenes/TelaDeAtualizacao.h
         Source/Actors/Teachers/Bosses/Generico.cpp
         Source/Actors/Teachers/Bosses/Generico.h
         Source/Attacks/Tutorial.cpp
@@ -180,6 +182,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Entrada/Teclado.h
         Source/Motor/Gabinete.cpp
         Source/Motor/Gabinete.h
+        Source/Motor/Atualizacao.cpp
+        Source/Motor/Atualizacao.h
+        Source/Motor/Atualizador.cpp
+        Source/Motor/Atualizador.h
         Source/Interface/Pausa.cpp
         Source/Interface/Resultado.cpp
         Source/Interface/Devolutiva.cpp
@@ -1003,6 +1009,10 @@ endif()
 target_compile_definitions(${PROJECT_NAME} PRIVATE DPI_VERSAO="${DPI_VERSAO}")
 
 target_link_libraries(${PROJECT_NAME} ${SDL2_LIBRARIES} SDL2_image::SDL2_image SDL2_mixer::SDL2_mixer SDL2_ttf::SDL2_ttf)
+if(WIN32)
+    # A versao nova procurada ao abrir (Source/Motor/Atualizador.cpp).
+    target_link_libraries(${PROJECT_NAME} winhttp)
+endif()
 
 # OS EXECUTAVEIS PARA DISTRIBUIR (Ferramentas/executavel-windows.sh e -linux.sh).
 # DPI_SEM_CONSOLE: no Windows, o jogo abre sem a janela preta do console (os SDL_Log
@@ -1133,6 +1143,7 @@ add_executable(dpi_tests
         tests/test_tabela.cpp
         tests/test_teclado.cpp
         tests/test_gabinete.cpp
+        tests/test_atualizacao.cpp
         tests/test_painel.cpp
         tests/test_controles.cpp
         tests/test_rodape.cpp
@@ -1245,6 +1256,8 @@ add_executable(dpi_tests
         Source/Entrada/Teclado.h
         Source/Motor/Gabinete.cpp
         Source/Motor/Gabinete.h
+        Source/Motor/Atualizacao.cpp
+        Source/Motor/Atualizacao.h
         Source/Interface/Pausa.cpp
         Source/Interface/Resultado.cpp
         Source/Interface/Devolutiva.cpp

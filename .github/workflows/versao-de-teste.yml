@@ -37,6 +37,9 @@ on:
       - "Ferramentas/proxima-versao.py"
       - "Ferramentas/pacote-de-teste/**"
       - "Ferramentas/testes/atualizador.ps1"
+      - "Ferramentas/testes/atualizar-ao-abrir.ps1"
+      - "Source/Motor/Atualiza*"
+      - "Source/Scenes/TelaDeAtualizacao.*"
 
 # Uma publicacao por vez, sem interromper a que ja esta trocando os arquivos da pagina. Das que
 # esperam, o GitHub guarda so a mais nova.
@@ -110,6 +113,23 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File Ferramentas/testes/atualizador.ps1 -Publicado publicado
           exit $LASTEXITCODE
+
+      # Num pull request que mexe nisso. Na publicacao, nao: ele baixa a versao da pagina, e uma rede
+      # ruim naquela hora seguraria a versao nova.
+      - name: Testar o jogo se atualizando ao abrir
+        if: github.event_name == 'pull_request'
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File Ferramentas/testes/atualizar-ao-abrir.ps1 -Publicado publicado -Fotos fotos
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: fotos-da-atualizacao
+          path: fotos
+          if-no-files-found: ignore
+          retention-days: 7
 
   publicar:
     name: Publicar

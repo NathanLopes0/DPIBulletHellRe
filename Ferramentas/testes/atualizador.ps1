@@ -94,6 +94,15 @@ try {
     Atualizar $jogo (Endereco $ruim)
     Intacta $jogo
 
+    Write-Host '== download do tamanho certo, com um byte trocado'
+    [IO.File]::WriteAllText((Join-Path $ruim 'versao.txt'), $versao)
+    $bytes[[int]($bytes.Length / 2)] = $bytes[[int]($bytes.Length / 2)] -bxor 0xFF
+    [IO.File]::WriteAllBytes((Join-Path $ruim 'DPIBulletHellRe-windows.zip'), $bytes)
+    $jogo = Instalar 'byte trocado'
+    Atualizar $jogo (Endereco $ruim)
+    Intacta $jogo
+    Conferir ($script:saida -match 'nao confere') 'diz que o download nao confere'
+
     if ($noWindows) {
         # So o Windows impede de mover um arquivo aberto.
         Write-Host '== um arquivo em uso no meio da troca'
