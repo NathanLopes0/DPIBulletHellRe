@@ -518,6 +518,8 @@ def vladimir(g):
     salpica(desenho, "D", "E", 4, range(15, 32))
     salpica(desenho, "W", "E", 7, range(26, 32))
     pinta(g, desenho, pal)
+    # O rosto mais fino que o do molde, como o do Daniel; aqui a barba desce ate a linha 31.
+    afina(g, (22, 31, 32, 43), range(0, 32))
     mar = ((28, 128, 150, 255), (18, 96, 118, 255), (24, 112, 134, 255))
     areia, areia_sombra = (232, 206, 150, 255), (200, 170, 114, 255)
     roupa(g, mar, (areia, areia_sombra), (SAPATO, SAPATO_LUZ))
