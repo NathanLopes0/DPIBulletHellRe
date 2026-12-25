@@ -1,27 +1,32 @@
 """
-A musica da fase secreta (INF 216, a dos jogos digitais): re menor, 176 batidas por minuto, 142 compassos.
+A musica da fase secreta (INF 216, a dos jogos digitais): re menor, 142 compassos.
 
-Ela acompanha a luta, que dura sempre os mesmos 192 s, com uma parte para cada prova de Assets/Attacks/ferreira:
+Ela acompanha a luta: uma parte para cada prova do Assets/Attacks/ferreira/fases.json, que dura o que ela dura. O
+andamento sai dai, e fica entre 168 e 181 batidas por minuto.
 
   compasso   segundo   parte
         0       0,0    a abertura e a barra: o tema vem de longe, quatro vezes mais lento, depois duas, depois
                        na velocidade dele - e tudo para, meio compasso, antes do rife
-       20      27,3    a camera: o rife pesado, na metade do andamento, e entao no andamento inteiro
-       36      49,1    a fisica: um jogo de plataforma de 8 bits, que sobe uma terca menor a cada lado em que a
+       20      26,5    a camera: o rife pesado, na metade do andamento, e entao no andamento inteiro
+       36      48,5    a fisica: um jogo de plataforma de 8 bits, que sobe uma terca menor a cada lado em que a
                        gravidade cai - fa, la bemol, si e re, as quatro pontas da volta
-       66      90,0    o fogo amigo: duas cobras, uma atras da outra, que crescem a cada frase
-       82     111,8    o FPS sem limite: a parte mais corrida, e o jogo trava no fim dela
-       95     129,5    o save: um lugar seguro, com o tema no piano, e a subida
-      107     145,9    os poderes: o tema grande, com o coro
-      126     171,8    os creditos: o mesmo tema em re maior. O ultimo acorde cai com o fim da luta
+       66      88,5    o fogo amigo: duas cobras, uma atras da outra, que crescem a cada frase
+       82     110,5    o FPS sem limite: a parte mais corrida, e o jogo trava no fim dela
+       95     128,5    o save: um lugar seguro, com o tema no piano, e a subida
+      107     144,5    os poderes: o tema grande, com o coro
+      126     170,5    os creditos: o mesmo tema em re maior. O ultimo acorde cai com o fim da luta, aos 190,5
 """
 
 from . import instrumentos as som
+from .fases import andamentos, duracoes
 from .mesa import Musica, acabar
 from .partitura import a_partir, alargar, arpejo, baixo, base, cifra, notas, raizes, segunda_voz, trecho, trechos
 
 ARQUIVO = 'secreta.ogg'
-BPM = 176
+
+# Quantos compassos tem cada fase. Os dois do ultimo acorde vem depois da luta.
+COMPASSOS = (20, 16, 30, 16, 13, 12, 19, 14)
+DEPOIS = 2
 
 # A equalizacao final: (Hz, oitavas, dB).
 CORES = ((280.0, 0.7, -1.5), (3600.0, 0.8, 1.5), (10000.0, 1.0, 3.0))
@@ -216,7 +221,8 @@ def _bateria_de_8_bits():
 
 
 def compor():
-    m = Musica([(142, BPM)])
+    fases = andamentos(COMPASSOS, duracoes('ferreira'))
+    m = Musica(fases + [(DEPOIS, fases[-1][1])])
     # A abertura e o save tem as faixas deles, mais baixas: e a diferenca que faz o resto ser grande.
     m.faixa('fundo', som.cordas(700.0, 0.9, 1.2), -22.5, sala=0.4)
     m.faixa('longe', som.sino, -20.0, lado=0.1, eco=0.55, sala=0.6)
@@ -239,8 +245,8 @@ def compor():
     m.faixa('coro', som.coro, -19.0, sala=0.35, cede=0.30, corte=(180.0, 0.0))
     m.faixa('efeitos', None, -20.0, sala=0.25)
 
-    camera, fisica, cobras, fps = 20, 36, 66, 82
-    save, poderes, creditos = 95, 107, 126
+    m.partes = [sum(COMPASSOS[:k]) for k in range(len(COMPASSOS) + 1)]
+    _, camera, fisica, cobras, fps, save, poderes, creditos, _ = m.partes
     pecas, chip = _bateria(), _bateria_de_8_bits()
     abafada = som.guitarra(True)
 

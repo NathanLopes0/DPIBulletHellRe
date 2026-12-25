@@ -86,13 +86,21 @@ class Acorde:
 
 
 def cifra(texto, tom=0):
-    """[(passo, duracao, Acorde)]: os acordes de um compasso o dividem por igual."""
+    """
+    [(passo, duracao, Acorde)]: os nomes de um compasso o dividem por igual, e um repetido segura o mesmo acorde:
+    "C C C F/A" sao tres tempos de do e um de fa.
+    """
     saida, passo = [], 0
     for compasso in _compassos(texto):
         nomes = compasso.split()
+        cada, antes = PASSOS // len(nomes), None
         for nome in nomes:
-            saida.append((passo, PASSOS // len(nomes), Acorde(nome, tom)))
-            passo += PASSOS // len(nomes)
+            if nome == antes:
+                comeco, dur, acorde = saida.pop()
+                saida.append((comeco, dur + cada, acorde))
+            else:
+                saida.append((passo, cada, Acorde(nome, tom)))
+            passo, antes = passo + cada, nome
     return saida
 
 

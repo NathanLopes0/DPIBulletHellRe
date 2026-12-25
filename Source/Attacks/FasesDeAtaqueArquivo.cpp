@@ -322,3 +322,9 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
             nomeDoConjunto.c_str(), fases.size());
     return true;
 }
+
+double DuracaoDaLutaInteira(const std::string& chefe) {
+    double soma = 0.0;
+    for (const DescricaoDeFase& fase : Lidas(chefe).fases) soma += fase.duracao;
+    return soma;
+}

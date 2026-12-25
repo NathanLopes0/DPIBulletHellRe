@@ -67,7 +67,15 @@ class Musica:
         self.total = self.fim + int(sobra * TAXA)
         self.faixas = {}
         self.bumbos = []
+        self.partes = []   # na musica que acompanha a luta, os compassos em que comecam as fases e o ultimo acorde
         self._prontas = {}
+        # Onde o andamento muda, para o eco: os trechos seguidos no mesmo andamento sao um so.
+        self._andamentos = []
+        passo = 0
+        for quantos, bpm in compassos:
+            if not self._andamentos or self._andamentos[-1][1] != bpm:
+                self._andamentos.append((passo, bpm))
+            passo += quantos * PASSOS
 
     def segundos(self, passo):
         """Em que segundo cai um passo, tambem os quebrados e os de depois do fim."""
@@ -184,16 +192,27 @@ class Musica:
                 seco += som
                 ao_eco += f['eco'] * som
                 a_sala += f['sala'] * som
-        atraso, volta, corte = eco
-        d = int(round((self.relogio[-1] - self.relogio[-5]) / 4 * atraso * TAXA))
-        repete = filtrar(ao_eco, passa(180.0, corte, 1))
-        for vez in range(1, 7):
-            repete = repete[:, ::-1]   # de um lado para o outro
-            seco[d * vez:] += repete[:self.total - d * vez] * volta ** (vez - 1)
-            repete = filtrar(repete, passa(0.0, corte * 1.3, 1))
+        fins = [passo for passo, _ in self._andamentos[1:]] + [None]
+        for (de, bpm), ate in zip(self._andamentos, fins):
+            self._ecoar(seco, ao_eco, eco, bpm, de, ate)
         if a_sala.any():
             seco += reverberar(a_sala, sala)
         return seco
+
+    def _ecoar(self, seco, ao_eco, eco, bpm, de, ate):
+        """O eco do que toca entre dois passos, no andamento de la ('ate' nulo: o fim, com a cauda)."""
+        atraso, volta, corte = eco
+        d = int(round(15.0 / np.mean(bpm) * atraso * TAXA))
+        a = int(round(self.segundos(de) * TAXA))
+        b = self.total if ate is None else int(round(self.segundos(ate) * TAXA))
+        trecho = np.zeros((min(self.total, b + 7 * d) - a, 2), dtype=np.float32)
+        trecho[:b - a] = ao_eco[a:b]
+        aqui = seco[a:a + len(trecho)]
+        repete = filtrar(trecho, passa(180.0, corte, 1))
+        for vez in range(1, 7):
+            repete = repete[:, ::-1]   # de um lado para o outro
+            aqui[d * vez:] += repete[:len(trecho) - d * vez] * volta ** (vez - 1)
+            repete = filtrar(repete, passa(0.0, corte * 1.3, 1))
 
 
 def reverberar(x, cauda):

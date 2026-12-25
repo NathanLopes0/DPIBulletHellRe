@@ -44,6 +44,7 @@ class ProjectileManager;
 class BattleHUD;
 class FaixaDaNota;
 class MolduraDoCampo;
+class MusicaDaBatalha;
 class PlacarDaFase;
 class GradeDoSemestre;
 class RelogioDaFase;
@@ -242,9 +243,6 @@ public:
     void MoverPontosExtras(Vector2 passo);
     /// O menu da camera dele pausa o campo: a estrela para junto, e volta com a velocidade que tinha.
     void CongelarPontosExtras(bool parada);
-    /// A musica dele: o volume dela vezes 'fator' (1: o de sempre, kVolumeDaMusica). Vale ate outra
-    /// chamada - a dele volta ao 1 no fim da etapa.
-    void DefinirVolumeDaMusica(float fator);
 
     /// Na dupla, o aluno 'quem' (0 ou 1) ajudou com 'tipo' em 'onde': enche o lado dele do medidor
     /// (Ajuda.h), com o "+" voando de 'onde' ate a barra; cheio, comeca o estudo em grupo.
@@ -592,10 +590,8 @@ private:
     /// O campo para: os atores, os projeteis do chefe, o que ele desenhou, e os alunos invenciveis.
     void CongelarOCampo();
 
-    SoundHandle mMusica;
-    /// O volume da musica (de 128): acima do disparo do chefe, que e limitado (LimiteDeSom.h). As
-    /// musicas saem do gerador a uns -11 LUFS (Ferramentas/gerar_musicas.py), e aqui descem 3,7 dB.
-    static constexpr int kVolumeDaMusica = 84;
+    /// A musica, do fim do carregamento em diante (MusicaDaBatalha.h).
+    std::unique_ptr<MusicaDaBatalha> mMusica;
 
     // ---- Tela de Carregamento (pré-aquecimento dos pools de projétil) ----
     bool mCarregando = false;

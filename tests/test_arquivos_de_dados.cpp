@@ -102,9 +102,9 @@
 
 namespace {
 
-    std::string LerArquivo(const std::string& caminhoRelativo) {
+    std::string LerArquivo(const std::string& caminhoRelativo, const std::ios::openmode modo = std::ios::in) {
         const std::string caminho = std::string(DPI_ASSETS_DIR) + "/" + caminhoRelativo;
-        std::ifstream arquivo(caminho);
+        std::ifstream arquivo(caminho, modo);
         REQUIRE_MESSAGE(arquivo.is_open(), "nao consegui abrir " << caminho);
         std::ostringstream conteudo;
         conteudo << arquivo.rdbuf();
@@ -269,11 +269,47 @@ TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
     for (const Semestre::Etapa& e : Semestre::LerRegras(LerArquivo("semestre.json"), materias).etapas) {
         pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica));
     }
-    CHECK(pedidas.size() == 4);   // a da selecao, a de sempre, a das provas dificeis e a da secreta
+    CHECK(pedidas.size() == 5);   // a da selecao, a de sempre, a das provas dificeis, a do TCC e a da secreta
     for (const std::string& musica : pedidas) {
         INFO(musica);
         CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + musica));
     }
+}
+
+TEST_CASE("Dados: cada parte da musica de uma materia comeca com uma fase da luta") {
+    // O gerador escreve no .ogg em que segundo comecam cada parte e o ultimo acorde (Ferramentas/gerar_musicas.py).
+    const std::string marca = "PARTES=";
+    int comMusica = 0;
+    for (const Materias::Materia& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
+        if (m.musica.empty()) continue;
+        ++comMusica;
+        CAPTURE(m.codigo);
+        const std::string ogg = LerArquivo("Sounds/" + m.musica, std::ios::binary);
+        const std::size_t onde = ogg.find(marca);
+        REQUIRE_MESSAGE(onde != std::string::npos, "a musica nao diz onde comeca cada parte");
+        std::istringstream partes(ogg.substr(onde + marca.size(), 256));
+        // A luta comeca na StateOne, segue o "proximo" de cada fase, e a ultima e a StateFinal.
+        std::map<std::string, DescricaoDeFase> fases;
+        for (const DescricaoDeFase& f : FasesDoChefe(m.chefe).fases) fases[f.nome] = f;
+        double comeco = 0.0;
+        for (std::string nome = "StateOne"; !fases.empty();) {
+            CAPTURE(nome);
+            REQUIRE(fases.count(nome) == 1);
+            const DescricaoDeFase fase = fases.at(nome);
+            fases.erase(nome);
+            double parte = -1.0;
+            partes >> parte;
+            CHECK(parte == doctest::Approx(comeco).epsilon(0.0001));
+            comeco += fase.duracao;
+            nome = fase.proximo.empty() ? "StateFinal" : fase.proximo;
+        }
+        // E o ultimo acorde, com o fim da luta.
+        double fim = -1.0;
+        partes >> fim;
+        CHECK(fim == doctest::Approx(comeco).epsilon(0.0001));
+        CHECK_FALSE(static_cast<bool>(partes >> fim));
+    }
+    CHECK(comMusica == 2);   // o TCC e a secreta
 }
 
 TEST_CASE("Dados: as variacoes dos sons de tiro estao em Assets/Sounds") {

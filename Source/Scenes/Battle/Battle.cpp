@@ -19,6 +19,7 @@
 #include "EfeitosDaBatalha.h"
 #include "FaixaDaNota.h"
 #include "MolduraDoCampo.h"
+#include "MusicaDaBatalha.h"
 #include "PausaDaBatalha.h"
 #include "PlacarDaFase.h"
 #include "GradeDoSemestre.h"
@@ -489,21 +490,11 @@ void Battle::TerminarCarregamento() {
     mTelaDeCarregamento->Remover();
     mTelaDeCarregamento.reset();
 
-    if (mGame->GetAudio() && !mMusica.IsValid()) {
-        // A prova do semestre e a materia podem pedir a sua (as mais dificeis e a secreta tem a delas).
-        const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
-        const Semestre::Prova* prova = andamento ? andamento->Atual() : nullptr;
-        const std::string musica =
-            Materias::MusicaDaBatalha(Materias::Carregadas().Por(mMateria), prova ? prova->musica : "");
-        mMusica = mGame->GetAudio()->PlaySound(musica, true);
-        if (!mMusica.IsValid() && musica != Materias::kMusicaPadrao) {
-            SDL_Log("BATALHA: a musica %s nao tocou; vai a de sempre.", musica.c_str());
-            mMusica = mGame->GetAudio()->PlaySound(Materias::kMusicaPadrao, true);
-        } else if (mMusica.IsValid()) {
-            SDL_Log("BATALHA: tocando %s.", musica.c_str());
-        }
-        mGame->GetAudio()->SetSoundVolume(mMusica, kVolumeDaMusica);
-    }
+    // A prova do semestre e a materia podem pedir a sua (as mais dificeis, a secreta e o TCC tem a delas).
+    const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
+    const Semestre::Prova* prova = andamento ? andamento->Atual() : nullptr;
+    mMusica = std::make_unique<MusicaDaBatalha>(mGame->GetAudio());
+    mMusica->Comecar(Materias::Carregadas().Por(mMateria), prova ? prova->musica : "");
 
     // Reativa o Player, pausado em ComecarCarregamento().
     for (Player* jogador : mJogadores) {
@@ -587,6 +578,7 @@ void Battle::OnUpdate(float deltaTime) {
     mEfeitos->Desenhar(deltaTime, mFaixa->Ponta(mConta.Valor()));
 
     if (mHUD) mHUD->OnUpdate(deltaTime, mChefe && mChefe->Congelado());
+    if (mMusica) mMusica->SeguirORelogio(mChefe && mChefe->Congelado());
     if (mCapturando > 0.0f) mCapturando = std::max(0.0f, mCapturando - deltaTime);
 
     if (mRelogio && mChefe && mHUD) mRelogio->Seguir(*mChefe, mHUD->Restante());
@@ -673,12 +665,12 @@ void Battle::AbrirPausa() {
     for (Player* jogador : mJogadores) {
         if (jogador) if (auto* rb = jogador->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
     }
-    if (mGame->GetAudio()) mGame->GetAudio()->PauseSound(mMusica);
+    if (mMusica) mMusica->Pausar();
 }
 
 void Battle::Retomar() {
     mAtoresCongelados = false;
-    if (mGame->GetAudio()) mGame->GetAudio()->ResumeSound(mMusica);
+    if (mMusica) mMusica->Retomar();
 }
 
 void Battle::SairDaBatalha(const SceneType destino) {
@@ -1211,6 +1203,7 @@ void Battle::AoMudarDeFase(const float novaDuracao) {
     if (mHUD) {
         mHUD->ResetTimeBar(novaDuracao);
     }
+    if (mMusica) mMusica->AoMudarDeFase(novaDuracao);
 
     // O FSM ja esta na fase nova quando avisa (FSMComponent::SetState).
     const auto* fsm = mChefe ? mChefe->GetComponent<FSMComponent>() : nullptr;
@@ -1461,12 +1454,6 @@ void Battle::MoverPontosExtras(const Vector2 passo) {
     }
 }
 
-void Battle::DefinirVolumeDaMusica(const float fator) {
-    if (!mGame->GetAudio() || !mMusica.IsValid()) return;
-    const int volume = static_cast<int>(std::lround(static_cast<float>(kVolumeDaMusica) * std::max(0.0f, fator)));
-    mGame->GetAudio()->SetSoundVolume(mMusica, std::clamp(volume, 0, 128));
-}
-
 void Battle::CongelarPontosExtras(const bool parada) {
     mPontosExtrasParados = parada;
     for (ExtraPointItem* item : mPontosExtras) {
@@ -1561,13 +1548,15 @@ void Battle::MostrarOResultado(const bool aprovado, const Resultado::Resumo& res
     const auto resultado = aprovado ? Tentativas::Resultado::Aprovado : Tentativas::Resultado::Reprovado;
     Avisar([&](OuvinteDaBatalha& o) { o.AoTerminar(*this, resultado, mConta.Valor() > 0.0f); });
     CongelarOCampo();
+    if (mMusica) mMusica->SeguirORelogio(false);
 
     mResumo = std::make_unique<Resultado::Resumo>(resumo);
     // Toda aprovacao na materia que forma tem a formatura, a primeira ou nao. Depois de o campo parar, para os
-    // atores dela andarem; e com a marcha no lugar da musica.
+    // atores dela andarem; e com a marcha no lugar da musica, que antes da o ultimo acorde.
     if (aprovado && !mGame->EmSemestre() && EhDaFormatura()) {
-        mFormatura = std::make_unique<FormaturaNasPilastras>(*this, mFonteDaNota.get(), mMateria);
-        if (mGame->GetAudio()) mGame->GetAudio()->PauseSound(mMusica);
+        if (mMusica) mMusica->TocarOUltimoAcorde();
+        mFormatura = std::make_unique<FormaturaNasPilastras>(*this, mFonteDaNota.get(), mMateria,
+                                                             [this]() { if (mMusica) mMusica->Pausar(); });
         return;
     }
     AbrirOPainelDoResultado();
@@ -1579,7 +1568,7 @@ bool Battle::EhDaFormatura() const {
 }
 
 void Battle::AbrirOPainelDoResultado() {
-    if (mFormatura && mGame->GetAudio()) mGame->GetAudio()->ResumeSound(mMusica);
+    if (mFormatura && mMusica) mMusica->Recomecar();
     mResultado = std::make_unique<TelaDoResultado>(
         *this, *mGame, mFonteDaNota.get(), mJogadores.size(), mCondicao.Ligada(Experimento::Mecanica::Toque),
         [this]() { Avisar([&](OuvinteDaBatalha& o) { o.AoTocarAqui(*this); }); });

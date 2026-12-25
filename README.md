@@ -775,8 +775,9 @@ Difícil.
   a chamada por "Boas festas, DPI!".
 - **A trilha** é do próprio jogo, no estilo de um console de 16 bits: uma música calma
   na seleção de fases, uma para as batalhas, uma mais pesada para as três últimas provas
-  do Modo Semestre e a da matéria secreta, que começa devagar e muda a cada prova da
-  luta. As quatro variam o mesmo tema, e saem de `Ferramentas/gerar_musicas.py`.
+  do Modo Semestre, a do TCC e a da matéria secreta, que começa devagar. Nas duas
+  últimas, a música muda junto com cada fase da luta. As cinco variam o mesmo tema, e
+  saem de `Ferramentas/gerar_musicas.py`.
 - **O som** tem limite: o disparo do professor e o tiro do aluno não empilham
   cópias a ponto de cobrir a música. Cada um dos dois tem quatro variações, para não
   cansar, e os efeitos também são do próprio jogo (`Ferramentas/gerar_sons.py`).

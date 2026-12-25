@@ -78,10 +78,12 @@
     },
 
     // ---- Coluna 4: o fim do curso ----
+    // A "musica": a dela, no lugar da de sempre (Assets/Sounds). Tem uma parte para cada fase da luta: quem
+    // muda a duracao de uma gera a musica de novo (Ferramentas/gerar_musicas.py).
     {
       "codigo": "TCC", "nome": "TCC",
       "nomeCompleto": "Trabalho de Conclusão de Curso", "professor": "Hugo",
-      "chefe": "hugo", "orientacao": true,
+      "chefe": "hugo", "orientacao": true, "musica": "tcc.ogg",
       "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "colunaDe": "INF420" }
     },
 
@@ -155,7 +157,7 @@
     // fecha de novo).
     // O "atalho": quem digita o codigo secreto no menu inicial (cima, cima, baixo, baixo, esquerda,
     // direita, esquerda, direita, B, A) a ve aparecer assim que passa na INF 213, sem a regra.
-    // A "musica": a dela, no lugar da de sempre (Assets/Sounds).
+    // A "musica": a dela, com uma parte para cada fase, como a do TCC.
     {
       "codigo": "INF216", "nome": "INF 216",
       "nomeCompleto": "Projeto e Implementação de Jogos Digitais", "professor": "Lucas Ferreira",

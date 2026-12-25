@@ -6,10 +6,12 @@
 #include <unordered_map>
 #include <memory>
 #include <map>
+#include <optional>
 #include <SDL_mixer.h>
 #include <string>
 #include <vector>
 #include "SDL_stdinc.h"
+#include "LeitorDaMusica.h"
 #include "LimiteDeSom.h"
 
 struct Mix_Chunk;
@@ -95,6 +97,17 @@ public:
     // Resumes the sound if it is currently paused.
     void ResumeSound(SoundHandle sound);
 
+    // ---- A musica: o som em laco (LeitorDaMusica.h) ----
+
+    /// Em que segundo ela esta. Nada, se ela nao toca, ou se a placa abriu num formato que o leitor nao le.
+    [[nodiscard]] std::optional<double> Onde(SoundHandle musica) const;
+
+    /// Leva-a a outro segundo, sem estalo.
+    void LevarA(SoundHandle musica, double segundo);
+
+    /// Segura-a, como a mao que para um disco, ou a solta.
+    void Segurar(SoundHandle musica, bool segura);
+
     /// Para todos os sons de todos os canais. 'menos': o que continua (a musica que atravessa a troca de
     /// tela); sem ele, nenhum.
     void StopAllSounds(SoundHandle menos = {});
@@ -134,7 +147,7 @@ private:
         bool mIsPaused = false;
         int mVolume = 128;   ///< o que quem tocou pediu, antes da opcao
         std::string mGrupo;  ///< o grupo do limite (LimiteDeSom.h)
-
+        std::unique_ptr<LeitorDaMusica> mLeitor;   ///< so o som em laco
     };
 
     // Tracks the active SoundHandle for each channel
@@ -152,6 +165,11 @@ private:
 
     // Used to track the last audio handle value used Will increment prior to playing a new sound.
     SoundHandle mLastHandle;
+
+    /// Poe um leitor no canal, que ainda nao toca. Nulo: o SDL_mixer toca o som sozinho, em laco, como os outros.
+    [[nodiscard]] std::unique_ptr<LeitorDaMusica> AbrirLeitor(int canal, const Mix_Chunk& som);
+    [[nodiscard]] LeitorDaMusica* LeitorDe(SoundHandle musica) const;
+    int mTaxa = 0;   ///< instantes por segundo, da placa
 
     /// Quantas copias do 'grupo' ainda tocam (a musica nao conta).
     [[nodiscard]] int TocandoNoGrupo(const std::string& grupo) const;
