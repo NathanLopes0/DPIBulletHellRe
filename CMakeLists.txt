@@ -418,6 +418,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Selecao/CursorDaGrade.h
         Source/Scenes/Selecao/LigacoesDaGrade.cpp
         Source/Scenes/Selecao/LigacoesDaGrade.h
+        Source/Scenes/Selecao/LugarDaSecreta.cpp
+        Source/Scenes/Selecao/LugarDaSecreta.h
         Source/Scenes/Selecao/MateriaAberta.cpp
         Source/Scenes/Selecao/MateriaAberta.h
         Source/Scenes/Selecao/PainelDaOptativa.cpp

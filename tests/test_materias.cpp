@@ -529,6 +529,18 @@ TEST_CASE("Materias: a quinta optativa vai para a linha de baixo, e a decima ter
     CHECK(ColunaDe(l, "O12") == 5);
 }
 
+TEST_CASE("Materias: a secreta tem uma coluna so dela, mesmo com lugar nas linhas das optativas") {
+    std::string texto = R"({ "materias": [ { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "S", "optativa": true, "secreta": true, "desbloqueio": { "tipo": "sempre" } })";
+    for (int i = 0; i < 5; ++i) {
+        texto += R"(, { "codigo": "O)" + std::to_string(i) + R"(", "optativa": true, "desbloqueio": { "tipo": "sempre" } })";
+    }
+    const auto l = Materias::LerMaterias(texto + "] }");
+    CHECK(l.problemas.empty());
+    CHECK(ColunaDe(l, "O4") == 1);
+    CHECK(ColunaDe(l, "S") == 5);
+}
+
 TEST_CASE("Materias: pre-requisito que da a volta e avisado, e nao trava a leitura") {
     const auto l = Materias::LerMaterias(R"({ "materias": [
         { "codigo": "X", "desbloqueio": { "tipo": "sempre" } },

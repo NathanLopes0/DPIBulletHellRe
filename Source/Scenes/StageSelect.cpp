@@ -34,6 +34,7 @@
 #include "Selecao/CartaoDaProvaDaSemana.h"
 #include "Selecao/CursorDaGrade.h"
 #include "Selecao/LigacoesDaGrade.h"
+#include "Selecao/LugarDaSecreta.h"
 #include "Selecao/MateriaAberta.h"
 #include "Selecao/PainelDaOptativa.h"
 #include "Selecao/PerguntaDeSaida.h"
@@ -60,6 +61,7 @@ void StageSelect::Load() {
     CreateStageButtons();
     // Depois dos botoes: as linhas e os rotulos saem das posicoes deles.
     mLigacoes = std::make_unique<LigacoesDaGrade>(*this, *mCamera, mGrade, mButtonObservers);
+    LugarDaSecreta::Criar(*this, mStageSelectFont.get(), *mCamera);
     mRotulos = std::make_unique<RotulosDaGrade>(*this, mStageSelectFont.get(), *mCamera, mButtonObservers);
     mCursor = std::make_unique<CursorDaGrade>(*this);
     CreateStaticUI();
@@ -148,7 +150,8 @@ void StageSelect::CreateStageButtons() {
         visiveis.erase(std::remove_if(visiveis.begin(), visiveis.end(),
                                       [this](const int m) { return mGame->MateriaEscondida(m); }),
                        visiveis.end());
-        pedidos.push_back({static_cast<int>(visiveis.size()), coluna >= materias.QuantasColunasObrigatorias()});
+        const bool secreta = std::any_of(visiveis.begin(), visiveis.end(), [&](const int m) { return materias.Por(m)->secreta; });
+        pedidos.push_back({static_cast<int>(visiveis.size()), coluna >= materias.QuantasColunasObrigatorias(), secreta});
         porColuna.push_back(std::move(visiveis));
     }
 
@@ -165,8 +168,19 @@ void StageSelect::CreateStageButtons() {
             const MapaDaGrade::Ponto& lugar = coluna.lugares[i];
             mGrade[c].push_back(mButtonObservers.size());
             mAlturas.push_back(lugar.y);
+            mLados.push_back(lugar.x);
+            if (coluna.secreta) mSeparados.botoes.push_back(mGrade[c].back());
             CreateButton(materias.Por(porColuna[c][i])->nome, porColuna[c][i], Vector2(lugar.x, lugar.y));
         }
+    }
+
+    for (const MapaDaGrade::Coluna& secreta : mCamera->Colunas()) {
+        if (!secreta.secreta || secreta.lugares.empty()) continue;
+        for (size_t c = 0; c < mGrade.size(); ++c) {
+            const MapaDaGrade::Coluna& coluna = mCamera->Colunas()[c];
+            if (coluna.optativa && !coluna.secreta && coluna.pagina == secreta.pagina) mSeparados.acima.push_back(c);
+        }
+        break;
     }
 
     // O foco: a materia em que o aluno estava, ou a primeira.
@@ -387,8 +401,8 @@ size_t StageSelect::HandleSelectedChange(const Uint8 *keyState, const size_t cur
     // A selecao e sempre do jogador 1, tambem no co-op: a materia que ele abriu e a que a dupla joga.
     constexpr Painel::Jogador kQuem = Painel::Jogador::Um;
 
-    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Cima))     return Navegacao::Cima(mGrade, currSelected);
-    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Baixo))    return Navegacao::Baixo(mGrade, currSelected);
+    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Cima))     return Navegacao::Cima(mGrade, currSelected, mSeparados, mLados);
+    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Baixo))    return Navegacao::Baixo(mGrade, currSelected, mSeparados, mLados);
     if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Esquerda)) return Navegacao::Esquerda(mGrade, currSelected, mAlturas);
     if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Direita))  return Navegacao::Direita(mGrade, currSelected, mAlturas);
 

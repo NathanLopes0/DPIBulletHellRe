@@ -29,6 +29,7 @@ namespace MapaDaGrade {
     struct Pedido {
         int materias = 0;        ///< quantas aparecem nela
         bool optativa = false;
+        bool secreta = false;    ///< so entre as optativas: fica no lugar separado
     };
 
     struct Ponto {
@@ -40,6 +41,7 @@ namespace MapaDaGrade {
     struct Coluna {
         int pagina = 0;
         bool optativa = false;
+        bool secreta = false;
         std::vector<Ponto> lugares;   ///< o centro de cada materia, de cima para baixo
         bool zigueZague = false;      ///< as materias se alternam dos dois lados do meio da coluna
         bool apertada = false;        ///< nem assim cabem: os losangos se encostam
@@ -58,6 +60,11 @@ namespace MapaDaGrade {
     constexpr int kLinhasDasOptativas = 3;
     /// A coluna, dentro da ala, da optativa de numero 'lugar' (de 0 em diante).
     int ColunaDaOptativa(int lugar);
+
+    /// A optativa secreta nao entra nessas linhas: fica sozinha, embaixo delas e no meio, na ultima pagina da ala.
+    /// Enquanto ela aparece, as optativas da pagina sobem para lhe dar lugar. Mais de uma, lado a lado.
+    constexpr float kAlturaDaSecreta = 0.55f;
+    constexpr float kFundoAcimaDaSecreta = 0.4075f;
 
     /// Onde a grade comeca e termina, em fracao da altura; na ala das optativas, acima dos dois cartoes.
     constexpr float kTopo = 0.19f;
