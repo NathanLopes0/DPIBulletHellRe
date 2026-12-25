@@ -157,6 +157,46 @@ TEST_CASE("Horas do semestre: a aprovada rende as da vez dela, a reprovada rende
     CHECK(HorasDoSemestre::DoSemestre(t, {70.0f, 95.0f, 60.0f}) == 10);
 }
 
+TEST_CASE("Horas do semestre: a nota da aprovada muda quanto ela rende, e nunca abaixo da reprovada") {
+    const std::string comFaixas =
+        Trocando(kHoras, "\"reprovada\"",
+                 R"("porNota": [ { "de": 60, "horas": -1 }, { "de": 70, "horas": 0 }, { "de": 90, "horas": 1 } ], "reprovada")");
+    const Semestre::Regras r = Regras(comFaixas, kMelhorias);
+    REQUIRE(r.problemas.empty());
+    const Tabela& t = r.horas;
+    CHECK(HorasDoSemestre::DaProva(t, 1, 60.0f) == 2);
+    CHECK(HorasDoSemestre::DaProva(t, 1, 69.9f) == 2);
+    CHECK(HorasDoSemestre::DaProva(t, 1, 70.0f) == 3);
+    CHECK(HorasDoSemestre::DaProva(t, 1, 89.9f) == 3);
+    CHECK(HorasDoSemestre::DaProva(t, 1, 90.0f) == 4);
+    CHECK(HorasDoSemestre::DaProva(t, 1, 100.0f) == 4);
+    // A primeira valeria 1 h raspando, o mesmo que reprovar: fica em 2.
+    CHECK(HorasDoSemestre::DaProva(t, 0, 60.0f) == 2);
+    CHECK(HorasDoSemestre::DaProva(t, 0, 90.0f) == 3);
+    CHECK(HorasDoSemestre::DaProva(t, 1, 59.0f) == 1);
+    CHECK(HorasDoSemestre::DaProva(t, 1, 0.0f) == 0);
+
+    // O que a proxima faixa daria: pula a que nao rende mais, e nao ha acima da ultima nem na zerada.
+    const auto proxima = [&](const int prova, const float nota) {
+        const auto p = HorasDoSemestre::ProximaFaixa(t, prova, nota);
+        return p ? std::vector<int>{static_cast<int>(p->nota), p->horas} : std::vector<int>{};
+    };
+    CHECK(proxima(1, 30.0f) == std::vector<int>{60, 2});
+    CHECK(proxima(1, 65.0f) == std::vector<int>{70, 3});
+    CHECK(proxima(1, 70.0f) == std::vector<int>{90, 4});
+    CHECK(proxima(0, 65.0f) == std::vector<int>{90, 3});
+    CHECK(proxima(1, 95.0f).empty());
+    CHECK(proxima(1, 0.0f).empty());
+
+    const auto errada = [](const std::string& faixas) {
+        return Regras(Trocando(kHoras, "\"reprovada\"", "\"porNota\": " + faixas + ", \"reprovada\""), kMelhorias).problemas;
+    };
+    CHECK(Menciona(errada("3"), "deveria ser uma lista de faixas"));
+    CHECK(Menciona(errada(R"([ { "de": 50, "horas": 0 } ])"), "o \"de\" e um inteiro de 60 a 100"));
+    CHECK(Menciona(errada(R"([ { "de": 70, "horas": 0 }, { "de": 60, "horas": 1 } ])"), "da menor nota para a maior"));
+    CHECK(Menciona(errada(R"([ { "de": 60, "horas": 1 }, { "de": 70, "horas": 0 } ])"), "nenhuma rende menos"));
+}
+
 TEST_CASE("Horas do semestre: a compra cobra o preco do proximo nivel, e para no ultimo") {
     const Tabela t = ATabela();
     Carteira c;
@@ -416,6 +456,9 @@ TEST_CASE("Horas do semestre: o saldo no botao, na prova e no fim do semestre") 
     CHECK(QuadroDasMelhorias::DaProva(0).empty());
     CHECK(QuadroDasMelhorias::DaProva(1) == "+1 h complementar.");
     CHECK(QuadroDasMelhorias::DaProva(3) == "+3 h complementares.");
+    CHECK(QuadroDasMelhorias::DaProva(2, HorasDoSemestre::Proxima{70.0f, 3}) ==
+          "+2 h complementares (com nota 70, seriam 3 h).");
+    CHECK(QuadroDasMelhorias::DaProva(0, HorasDoSemestre::Proxima{70.0f, 3}).empty());
     CHECK(QuadroDasMelhorias::Substitutiva(false) == "Prova Substitutiva: você faz esta prova de novo.");
     CHECK(QuadroDasMelhorias::Substitutiva(true) == "Prova Substitutiva: vocês fazem esta prova de novo.");
     CHECK(QuadroDasMelhorias::DoSemestre(0, {20}).empty());

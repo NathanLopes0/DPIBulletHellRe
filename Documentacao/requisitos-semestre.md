@@ -879,8 +879,18 @@ O que fica de um semestre para o outro, como nos *roguelikes* que o Nathan citou
 Vampire Survivors): reprovar na segunda prova também é ter avançado. As regras são puras
 (`Aluno/HorasDoSemestre.h`), e os números, do `semestre.json` (`arquivos-de-dados.md`).
 
-**Quanto rende.** Cada prova, na hora. Aprovada, 3 h, e a primeira, a única no Normal, 2 h;
-reprovada, 1 h, e com a nota zerada, nada. O semestre inteiro rende 23 h.
+**Quanto rende.** Cada prova, na hora, conforme a nota (pedido do Nathan, 25/12/2026):
+
+| Nota | Da 2ª à 8ª | A 1ª, a única no Normal |
+|---|---|---|
+| 90 ou mais | 4 h | 3 h |
+| 70 a 89 | 3 h | 2 h |
+| 60 a 69 | 2 h | 2 h |
+| reprovada | 1 h | 1 h |
+| zerada | nada | nada |
+
+O semestre inteiro rende 16 h raspando, 23 h com notas de 70 a 89 (o que todo semestre rendia
+antes) e 31 h com 90 em tudo. O resultado da prova diz quanto a próxima faixa daria.
 
 **O que se compra.** Cinco melhorias de três níveis; o número é o que o nível dá no total.
 Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
@@ -895,7 +905,8 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 
 - **O ritmo** é do Nathan (24/12/2026), em duas rodadas. Na primeira versão ele comprou três
   melhorias num semestre só: agora **nenhum paga três**, e passar nas três primeiras provas já
-  paga uma. Na segunda, todo semestre rendia 10 h, e dava para **perder de propósito** na
+  paga uma. Com as horas pela nota, isso vale com 70 ou mais: raspando, são quatro provas, e só
+  um semestre quase todo de 90 para cima paga três. Na segunda, todo semestre rendia 10 h, e dava para **perder de propósito** na
   primeira prova, o que leva uns 40 s, e ganhar por minuto umas sete vezes o que rende jogar.
 - **Por isso a zerada não rende**: zerar é o único jeito de uma prova acabar antes do tempo. E
   as horas acompanham o tempo de prova, para largar o semestre cedo e recomeçar não compensar.

@@ -410,9 +410,10 @@ valem também entre os dois: uma carta de cada um, e a escolha vira conversa. Re
 semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
 o semestre tem o recorde e o ranking dele.
 
-**As horas complementares** são o que fica de um semestre para o outro. Cada prova aprovada
-rende 3 h (a primeira, 2 h), e a reprovada, 1 h, menos com a nota zerada: perder de propósito
-não rende nada. As três primeiras provas já pagam o nível 1 de qualquer melhoria. As horas se
+**As horas complementares** são o que fica de um semestre para o outro. Cada prova rende
+conforme a nota: 4 h com 90 ou mais, 3 h de 70 a 89 e 2 h de 60 a 69 (a primeira, 3, 2 e 2 h). A
+reprovada rende 1 h, menos com a nota zerada: perder de propósito não rende nada. Três provas com
+70 ou mais já pagam o nível 1 de qualquer melhoria. As horas se
 gastam embaixo da faixa do Modo Semestre, em cinco melhorias de três níveis, que ficam na
 ficha de cada aluno e só valem ali:
 

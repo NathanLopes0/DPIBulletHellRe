@@ -59,6 +59,7 @@
 #include "../../Regras/Destrutivel.h"
 #include "../../Actors/Orientador/Orientador.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/SemestreArquivo.h"
 #include "../../Personagem/PersonagensArquivo.h"
 
 #include "../../Motor/CaminhosArquivo.h"
@@ -1533,11 +1534,13 @@ void Battle::EncerrarBatalha(bool aprovado) {
         resumo.temFicha = false;
         std::vector<int> estrelas;
         for (const Player* aluno : mJogadores) estrelas.push_back(aluno ? aluno->PontosExtras() : 0);
+        const int prova = mGame->SemestreEmCurso()->Feitas();
         const int horas = mGame->RegistrarNotaDoSemestre(mConta.Valor(), estrelas);
         // Reprovou, e a prova da vez continua sendo esta: a Prova Substitutiva a refaz.
         resumo.semestre = !aprovado && mGame->SemestreEmCurso()->NaSubstitutiva()
                               ? QuadroDasMelhorias::Substitutiva(mJogadores.size() > 1)
-                              : QuadroDasMelhorias::DaProva(horas);
+                              : QuadroDasMelhorias::DaProva(horas, HorasDoSemestre::ProximaFaixa(Semestre::Carregadas().horas,
+                                                                                                 prova, mConta.Valor()));
         MostrarOResultado(aprovado, resumo);
         return;
     }

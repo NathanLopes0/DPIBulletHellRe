@@ -17,6 +17,7 @@
 #include "Aprendizados/Estrelas.h"
 #include "../Motor/JsonDeDados.h"
 #include "../Regras/Ajuste.h"
+#include "../Regras/Nota.h"
 #include "../Regras/Variacao.h"
 
 namespace Semestre {
@@ -172,6 +173,26 @@ namespace {
     /// O maior numero de horas de um campo: um zero a mais no arquivo nao vira um semestre que compra tudo.
     constexpr int kMaximoDeHoras = 999;
 
+    /// "porNota": as faixas da nota da prova aprovada, em ordem. Opcional: sem ela, toda aprovada rende igual.
+    void LerFaixas(const nlohmann::json& faixas, HorasDoSemestre::Tabela& t, std::vector<std::string>& problemas) {
+        if (!faixas.is_array()) {
+            problemas.push_back("o \"porNota\" das \"horas\" deveria ser uma lista de faixas");
+            return;
+        }
+        for (const auto& j : faixas) {
+            const std::string onde = "o \"porNota\", faixa " + std::to_string(t.porNota.size() + 1);
+            HorasDoSemestre::Faixa f;
+            f.de = static_cast<float>(LerInteiro(j, "de", static_cast<int>(Nota::kNotaAprovacao),
+                                                 static_cast<int>(Nota::kNotaMaxima), onde, problemas));
+            f.horas = LerInteiro(j, "horas", -kMaximoDeHoras, kMaximoDeHoras, onde, problemas);
+            // Nota maior nunca rende menos.
+            if (!t.porNota.empty() && (f.de <= t.porNota.back().de || f.horas < t.porNota.back().horas)) {
+                problemas.push_back(onde + ": as faixas vao da menor nota para a maior, e nenhuma rende menos que a de antes");
+            }
+            t.porNota.push_back(f);
+        }
+    }
+
     /// "horas": quanto rende cada uma das 'provas' do semestre.
     void LerHoras(const nlohmann::json& horas, const size_t provas, HorasDoSemestre::Tabela& t,
                   std::vector<std::string>& problemas) {
@@ -188,6 +209,7 @@ namespace {
         // Reprovar rende menos que passar em qualquer uma.
         const int menor = *std::min_element(t.porProva.begin(), t.porProva.end());
         t.reprovada = LerInteiro(horas, "reprovada", 0, menor - 1, "as \"horas\"", problemas);
+        if (horas.contains("porNota")) LerFaixas(horas["porNota"], t, problemas);
     }
 
     /// "melhorias": o preco e o efeito de cada nivel. O efeito de cada uma tem o nome dela, e um limite.
