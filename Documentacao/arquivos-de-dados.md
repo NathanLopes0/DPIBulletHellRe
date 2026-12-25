@@ -199,7 +199,10 @@ arquivo já é o mapa de fases, com quatro nomes fixos: `StateOne`, `StateTwo`,
 > lugar; sozinho, o aluno vai para a posição espelhada (`x` vira
 > `largura − x`, na mesma altura) — o lugar onde o outro aluno estaria. Durante
 > o aviso o placar diz "Programa de Intercâmbio" (ou o que o professor disser,
-> em `Boss::AvisoDoIntercambio`) e um contorno marca onde cada um vai cair. No
+> em `Boss::AvisoDoIntercambio`). No campo o aviso cresce nos últimos 3 s
+> (`Intercambio::kPreparo`): um anel se fecha em volta do aluno, um caminho de
+> pontos mostra para onde ele vai e quatro cantos marcam onde ele cai; na troca,
+> um rastro e um clarão (`EfeitoDaTroca.h`). No
 > Vladimir o intercâmbio vale nas quatro fases, e no quadro da troca as letras
 > em voo trocam também — o "a" passa a perseguir e o "b" segue reto
 > (`Alfabeto.h`, `Vladimir::OnIntercambio`); por isso o placar dele avisa

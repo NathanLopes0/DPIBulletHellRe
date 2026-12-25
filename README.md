@@ -400,7 +400,8 @@ pontos.
 tem o seu topo. O do curso ganha mais duas, **Semestre** e **Semestre em dupla**, quando
 alguém libera o Modo Semestre. Cada linha traz a personagem do aluno, de capelo para quem
 já se formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
-borrados.
+borrados. A matrícula **1**, de quem desenvolve o jogo, fica fora de todos os rankings,
+sozinha ou em dupla.
 
 ## O Modo Semestre
 
@@ -748,7 +749,7 @@ funcionando num campo em miniatura:
 
 **O Hugo é blindado**, porque o TCC ainda não está pronto, e cada etapa tem
 objetivos que abrem uma janela em que ele toma dano. Uma maneira é derrubar a tiro
-(as assinaturas, os bugs, a resposta certa da banca, as marcas em vermelho); a outra
+(as assinaturas, os bugs, os slides da apresentação na ordem, as marcas em vermelho); a outra
 é **andar** no meio dos tiros (a reunião de orientação, as referências, a arguição,
 a entrega da versão final). Blindado, ele fica escuro, com um cadeado no peito e um
 escudo de placas, uma por coisa a fazer; aberto, uma mira dourada o cerca com o
@@ -862,7 +863,7 @@ confiando.
 
 O jogo também **roda sozinho**, sem tela (o modo de simulação: `--batalha`,
 `--piloto`, `--semente`, `--fotos`...), para medir a dificuldade e fotografar. É
-assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 84 batalhas,
+assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 89 batalhas,
 cada professor no Normal e no Difícil, sozinho e em dupla, e o TCC com cada
 orientador, comparadas byte a byte com as gravadas. Uma refatoração tem de dar todas
 idênticas. As fotos deste README saem do mesmo modo:
@@ -872,7 +873,7 @@ idênticas. As fotos deste README saem do mesmo modo:
 AddressSanitizer e UBSan, e as batalhas. As batalhas rodam só as que a mudança pode
 ter mexido (`Ferramentas/batalhas-afetadas.py`): nenhuma para documentação, uma para
 a criação de personagem ou as telas, as do professor para uma mudança num professor,
-e as 84 para o motor e as regras. Os detalhes estão em
+e as 89 para o motor e as regras. Os detalhes estão em
 `Documentacao/build-e-testes.md`.
 
 ### Organização do código

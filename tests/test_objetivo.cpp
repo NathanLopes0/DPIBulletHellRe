@@ -10,7 +10,6 @@
 #include <string>
 
 #include "../Source/Attacks/Objetivo.h"
-#include "../Source/Attacks/Tcc.h"
 
 using namespace Objetivo;
 
@@ -26,28 +25,20 @@ TEST_CASE("Objetivo: cada etapa tem os alvos dela, dentro da faixa e longe uns d
         for (std::uint32_t semente = 0; semente < 100; ++semente) {
             Variacao::Sorteio s = Variacao::SorteioDa(semente, "objetivo");
             for (const Etapa e : {Etapa::Proposta, Etapa::Desenvolvimento, Etapa::Defesa, Etapa::Correcoes}) {
-                const auto alvos = Gerar(e, s, largura, nivel, static_cast<int>(semente % 3));
+                const auto alvos = Gerar(e, s, largura, nivel);
                 REQUIRE(alvos.size() >= 2u);
-                int certos = 0;
                 for (size_t i = 0; i < alvos.size(); ++i) {
                     const Alvo& a = alvos[i];
                     CHECK(a.lugar.x >= kMargem);
                     CHECK(a.lugar.x <= largura - kMargem);
                     CHECK(a.lugar.y >= kYDeCima - 60.0f);
                     CHECK(a.lugar.y <= kYDeBaixo);
-                    if (a.certo) ++certos;
+                    CHECK(a.certo);
                     for (size_t j = 0; j < i; ++j) CHECK(std::fabs(a.lugar.x - alvos[j].lugar.x) > 80.0f);
                     // Balancando, o alvo nao sai de perto do lugar dele.
                     for (float t = 0.0f; t < 10.0f; t += 0.37f) {
                         CHECK((Balanco(e, a.lugar, static_cast<int>(i), t) - a.lugar).Length() < 80.0f);
                     }
-                }
-                // Na defesa so uma resposta e certa - e e a do placar.
-                if (e == Etapa::Defesa) {
-                    CHECK(certos == 1);
-                    CHECK(alvos[semente % 3].certo);
-                } else {
-                    CHECK(certos == static_cast<int>(alvos.size()));
                 }
             }
         }
@@ -57,26 +48,32 @@ TEST_CASE("Objetivo: cada etapa tem os alvos dela, dentro da faixa e longe uns d
           Gerar(Etapa::Desenvolvimento, s, largura, Dificuldade::Nivel::Normal).size());
 }
 
-TEST_CASE("Objetivo: a banca pergunta, e a resposta certa e embaralhada entre A, B e C") {
-    std::set<int> posicoesDaCerta;
-    for (const Golpe::Materia m : Tcc::kMaterias) {
-        for (std::uint32_t semente = 0; semente < 20; ++semente) {
+TEST_CASE("Objetivo: os slides da defesa vem fora de ordem, e so o da vez esta aceso") {
+    std::set<int> ondeOPrimeiro;
+    for (const auto nivel : Dificuldade::kNiveis) {
+        for (std::uint32_t semente = 0; semente < 100; ++semente) {
             Variacao::Sorteio s = Variacao::SorteioDa(semente, "defesa");
-            const Questao q = Perguntar(m, s);
-            CHECK(q.certa >= 0);
-            CHECK(q.certa < 3);
-            posicoesDaCerta.insert(q.certa);
-            std::set<std::string> distintas(q.respostas.begin(), q.respostas.end());
-            CHECK(distintas.size() == 3u);
-            // A pergunta e a da banca (Tcc::Pergunta), e a certa e a mesma em toda ordem.
-            CHECK(q.pergunta == Tcc::Pergunta(m));
-            Variacao::Sorteio outro = Variacao::SorteioDa(semente + 1000, "defesa");
-            const Questao r = Perguntar(m, outro);
-            CHECK(r.respostas[static_cast<size_t>(r.certa)] == q.respostas[static_cast<size_t>(q.certa)]);
+            const auto slides = Gerar(Etapa::Defesa, s, 1200.0f, nivel);
+            REQUIRE(slides.size() == static_cast<size_t>(kSlides));
+            // Da esquerda para a direita nunca e 1, 2, 3: passar os slides nao e varrer o campo.
+            CHECK_FALSE((slides[0].lugar.x < slides[1].lugar.x && slides[1].lugar.x < slides[2].lugar.x));
+            int antes = 0;
+            for (size_t k = 0; k < slides.size(); ++k) {
+                CHECK(slides[k].animacao == AnimacaoDoSlide(static_cast<int>(k), k == 0));
+                if (slides[k].lugar.x < slides[0].lugar.x) ++antes;
+            }
+            ondeOPrimeiro.insert(antes);
         }
     }
-    CHECK(posicoesDaCerta.size() == 3u);
+    CHECK(ondeOPrimeiro.size() == 3u);
 
+    CHECK(SlideDaVez({false, false, false}) == 0);
+    CHECK(SlideDaVez({true, false, false}) == 1);
+    CHECK(SlideDaVez({true, true, false}) == 2);
+    CHECK(SlideDaVez({true, true, true}) == -1);
+    CHECK(SlideDaVez({}) == -1);
+    CHECK(AnimacaoDoSlide(1, true) == "Slide2");
+    CHECK(AnimacaoDoSlide(1, false) == "Slide2Apagado");
 }
 
 TEST_CASE("Objetivo: a janela e mais curta no Dificil, e mais longa nas correcoes") {
@@ -98,6 +95,7 @@ TEST_CASE("Objetivo: a janela e mais curta no Dificil, e mais longa nas correcoe
     CHECK(Falta(Etapa::Proposta, 1) == "falta 1 assinatura");
     CHECK(Falta(Etapa::Desenvolvimento, 3) == "faltam 3 bugs");
     CHECK(Falta(Etapa::Correcoes, 2) == "faltam 2 correções");
+    CHECK(Falta(Etapa::Defesa, 1) == "falta 1 slide");
 }
 
 TEST_CASE("Objetivo: as etapas alternam derrubar e andar, a partir da sorteada") {

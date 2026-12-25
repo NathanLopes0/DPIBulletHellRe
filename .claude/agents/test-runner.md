@@ -45,7 +45,7 @@ do repositório já está no seu contexto; siga a seção "Estratégia de testes
    - rode os casos ligados à mudança (`./build/dpi_tests -tc="*...*"` ou `-sf="*...*"`) e
      depois a suíte toda;
    - rode a linha de base só se a mudança mexe no que ela mede, e primeiro com `SO`.
-4. Validação que deve passar de ~5 minutos e não foi pedida explicitamente (as 84
+4. Validação que deve passar de ~5 minutos e não foi pedida explicitamente (as 89
    batalhas, a linha de base do semestre inteira, `Ferramentas/qualidade.sh`): **não
    rode**. Devolva a recomendação com o comando exato e o tempo estimado.
 5. Leia a saída longa por `tail` e `grep` (falhas, `identicas=`, `diferentes=`, linhas

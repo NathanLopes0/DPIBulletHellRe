@@ -61,6 +61,13 @@ namespace Matricula {
     /// digitos fica toda borrada; o que nao e matricula (o visitante) passa como esta.
     std::string ParaOutros(const std::string& canonica);
 
+    /// A matricula de quem desenvolve o jogo: a ficha dela tem tudo completo, para testar.
+    inline const char* kDeDesenvolvimento = "1";
+
+    /// Se a matricula fica fora de todos os rankings (os da materia, do curso, de semestres e da
+    /// semana) e nao conta posicao para ninguem. A ficha dela continua gravando como as outras.
+    bool ForaDoRanking(const std::string& canonica);
+
     /// O rotulo de quem escolheu jogar sem se identificar.
     inline const char* kVisitante = "visitante";
 }

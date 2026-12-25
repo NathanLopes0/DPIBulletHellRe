@@ -508,6 +508,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/ContagemDaProva.h
         Source/Scenes/Battle/DevolutivaDaBatalha.cpp
         Source/Scenes/Battle/DevolutivaDaBatalha.h
+        Source/Scenes/Battle/EfeitoDaTroca.cpp
+        Source/Scenes/Battle/EfeitoDaTroca.h
         Source/Scenes/Battle/EfeitosDaBatalha.cpp
         Source/Scenes/Battle/EfeitosDaBatalha.h
         Source/Scenes/Battle/AprendizadosEmCampo.cpp

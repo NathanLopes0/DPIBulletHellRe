@@ -532,12 +532,13 @@ testados):
 - **A linha de base do semestre** (`Ferramentas/linha-de-base-semestre.sh`): as
   oito etapas das sementes 1 e 7, cada uma sem aprendizado nenhum e com os do
   piloto, uma luta por combo e uma com dois (S12, desde o passo 9), cinco em dupla
-  (S11, desde o passo 15; uma delas com conexões entre os dois alunos) e duas com
-  conexões (S13) — 43 lutas —, comparadas quadro a quadro com as gravadas em
+  (S11, desde o passo 15; uma delas com conexões entre os dois alunos), duas com
+  conexões (S13), e uma da INF 491 e uma da INF 331, que o sorteio das outras não dá
+  (desde 25/12/2026) — 45 lutas —, comparadas quadro a quadro com as gravadas em
   `Ferramentas/linha-de-base-semestre/`. Ela fica numa pasta à parte, e não em
   `Ferramentas/linha-de-base/`, porque o script de lá compara tudo o que está na
   pasta dele, e as duas mudam por razões diferentes: um aprendizado ou um
-  agravante novo muda esta de propósito, e as 84 não podem mudar (P1).
+  agravante novo muda esta de propósito, e as 89 não podem mudar (P1).
 - **A conta de P4** sai no fim de cada rodada do script (com `--tabela`, da
   gravada): em cada etapa, a nota sem e com os aprendizados, os acertos
   sofridos e o caderno. A primeira está na seção 7.

@@ -32,7 +32,8 @@
   },
 
   // A materia: o projetil de cada professor, copiado da folha dele (Ferramentas/gerar_hugo.py) - o
-  // tema do orientador e as perguntas da banca.
+  // tema do orientador e as perguntas da banca. A do Mauro e a placa de restricao, e nao a bala de
+  // caramelo (o quadro 28): ela e coisa boa de pegar, e aqui aparece so no poder dele.
   "Materia": {
     "sprite": "Teachers/Projectiles/DPIBHHugoTcc.png",
     "dados":  "Teachers/Projectiles/DPIBHHugoTcc.json",
@@ -40,7 +41,7 @@
       "Folha": [0],
       "Andre": [3], "Salles": [4], "Ricardo": [5], "Thiago": [6], "Luizinho": [7],
       "Vladimir": [8], "Julio": [9], "MariaLucia": [10], "Lucas": [11], "Vitor": [12], "Arroyo": [22], "Goulart": [23], "Daniel": [24], "Michel": [25], "Sabrina": [26],
-                    "Ferreira": [27], "Mauro": [28]
+                    "Ferreira": [27], "Mauro": [29]
     },
     "animacaoInicial": "Folha",
     "escala": 1.3,
@@ -53,7 +54,9 @@
     "sprite": "Teachers/Projectiles/DPIBHHugoTcc.png",
     "dados":  "Teachers/Projectiles/DPIBHHugoTcc.json",
     "animacoes": {
-      "Assinatura": [13], "A": [14], "B": [15], "C": [16], "Correcao": [17],
+      "Assinatura": [13], "Correcao": [17],
+      "Slide1": [14], "Slide2": [15], "Slide3": [16],
+      "Slide1Apagado": [30], "Slide2Apagado": [31], "Slide3Apagado": [32],
       "Referencia": [19], "Versao": [20], "Caixa": [21]
     },
     "animacaoInicial": "Assinatura",

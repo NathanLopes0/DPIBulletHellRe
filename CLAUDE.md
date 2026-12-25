@@ -104,18 +104,18 @@ Teste novo tem de ser visto falhando pelo motivo certo antes de valer (`build-e-
 ## Estratégia de testes
 
 Custos (4 núcleos): a suíte é o mais barato. A linha de base do semestre leva uns 2 min
-(43 lutas) e a tradicional uns 30 min (84 batalhas). Com sanitizers,
+(45 lutas) e a tradicional uns 30 min (89 batalhas). Com sanitizers,
 `qualidade.sh testes` leva alguns minutos; o `tidy` sozinho, uns 40 min. Cada processo
 do jogo usa ~2,5 GB (na do semestre, com a janela pequena, 0,3), então no máximo `PARALELO=3`.
 
 ### As duas linhas de base
-- `Ferramentas/linha-de-base.sh` é o jogo de sempre: 84 batalhas (17 matérias × solo/dupla
-  × Normal/Difícil, mais 16 TCC). Compara a nota quadro a quadro com
+- `Ferramentas/linha-de-base.sh` é o jogo de sempre: 89 batalhas (18 matérias × solo/dupla
+  × Normal/Difícil, mais 17 TCC). Compara a nota quadro a quadro com
   `Ferramentas/linha-de-base/`. Os nomes são `b<i>_<N|D>_<1|2>` e `tcc_<código>`. Filtre
   com `SO` (grep -E no nome), por exemplo `SO='^b3_'` ou `SO='^b0_N_1$'`.
-- `Ferramentas/linha-de-base-semestre.sh` é o semestre: 43 lutas (sementes 1 e 7 ×
-  etapas 1–8, sem e com o caderno do piloto; uma por combo, `c<semente>_e4`, e uma com
-  dois, `c40_e8`; duas com conexões, `c3_e4` e `c3_e6`; e cinco em dupla,
+- `Ferramentas/linha-de-base-semestre.sh` é o semestre: 45 lutas (sementes 1 e 7 ×
+  etapas 1–8, sem e com o caderno do piloto; uma por combo, `c<semente>_e4`, uma com
+  dois, `c40_e8`, a da INF 491, `c2_e8`, e a da INF 331, `c23_e3`; duas com conexões, `c3_e4` e `c3_e6`; e cinco em dupla,
   `d<semente>_e<etapa>`, uma delas com conexões entre os dois alunos, `d3_e4`). Compara com
   `Ferramentas/linha-de-base-semestre/`. Use `SO='^s7_'`, `SO='_e4_'`, `SO='^c'` ou
   `SO='^d'`; `--tabela` mostra a tabela da gravada sem rodar.
@@ -146,13 +146,13 @@ do jogo usa ~2,5 GB (na do semestre, com a janela pequena, 0,3), então no máxi
    filtrado, a suíte toda, as linhas de base com `SO` e por fim as completas.
 4. **Só semestre:** a suíte, a linha de base do semestre (filtrada primeiro) e uma fumaça
    tradicional (`SO='^b0_N_1$'`); numa tela do semestre, `semestre-inteiro.sh`. Dispense as
-   84 só quando puder mostrar que o código novo só roda em caminhos guardados pelo
+   89 só quando puder mostrar que o código novo só roda em caminhos guardados pelo
    semestre, e diga quais são.
 5. **Compartilhada:** use o `SO` de cada linha de base que
    `python3 Ferramentas/batalhas-afetadas.py <base> HEAD` escolhe. Ele compara commits, não
    a cópia de trabalho, então para mudança não commitada escolha pela lista do item 2. Os
    testes dele: `python3 -B -m unittest discover -s Ferramentas/testes`.
-6. Nunca rode `qualidade.sh` inteiro sem pedido. As validações completas (as 84, os
+6. Nunca rode `qualidade.sh` inteiro sem pedido. As validações completas (as 89, os
    sanitizers e o `tidy`) ficam para os marcos: fim de passo, antes de merge e antes de
    entrega.
 
