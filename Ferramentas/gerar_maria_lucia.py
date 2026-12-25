@@ -1,19 +1,9 @@
 #!/usr/bin/env python3
-"""Arte PROVISORIA da Maria Lucia (INF 221) e dos projeteis dela.
+"""A Maria Lucia (INF 221 - Engenharia de Software): o retrato e os projeteis.
 
-Mesmo estilo de cartao do Julio, do Thiago, do Vladimir e do Vitor: e
-deliberadamente um placeholder, para nao se passar por arte final. Trocar o PNG
-basta - o json de quadro continua valendo.
-
-O MOTIVO DO CARTAO E UMA CLASSE EM UML: a caixa de tres reparticoes (nome,
-atributos, metodos) com a seta de generalizacao saindo por cima. E para
-Engenharia de Software o que o automato de dois estados e para Linguagens
-Formais e o fork/join e para Concorrencia - qualquer pessoa que cursou a
-materia reconhece de longe, e diz a materia sem escrever o nome dela.
-
-O TRIANGULO E VAZADO DE PROPOSITO. Em UML, ponta cheia e associacao e ponta
-vazada e heranca; desenhar cheio seria escrever a palavra errada num cartao
-cujo trabalho inteiro e ser lido de longe.
+O RETRATO e arte final, e quem desenha a roupa dele e desenhar_maria_lucia.py;
+este script so o grava junto com o resto. Os projeteis sao PROVISORIOS: trocar
+os PNG basta - os json de quadro continuam valendo.
 
 OS PROJETEIS SAO AS DUAS COISAS QUE UM PROJETO ACUMULA, e eles se comportam
 diferente (a licao que o Vladimir custou tres versoes a aprender - dois
@@ -42,13 +32,14 @@ AS LINHAS SEGUINTES SAO OS PROCESSOS E A IHC (do 119 em diante):
                 proprio olho, que tambem e post-it.
 """
 from PIL import Image, ImageDraw
-import json, os
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import desenhar_maria_lucia  # noqa: E402  (o retrato em arte final)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-CARTAO = (74, 94, 128, 255)
-BORDA  = (150, 180, 220, 255)
-TINTA  = (228, 238, 250, 255)
 TRACO  = (40, 52, 70, 255)
 PAPEL  = (226, 232, 243, 255)   # o branco da caixa de classe
 RISCO  = (108, 126, 154, 255)   # as linhas que fingem texto dentro dela
@@ -89,34 +80,6 @@ def quadro_json(nome, w, h, quadros=1, lado=None):
                  "image": f"{nome}.png", "format": "RGBA8888",
                  "size": {"w": w, "h": h}, "scale": "1"},
     }
-
-
-def maria_lucia():
-    """O cartao da professora: uma classe em UML, com heranca."""
-    im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 123, 123], radius=10, fill=CARTAO, outline=BORDA, width=2)
-
-    # A seta de GENERALIZACAO, saindo por cima: triangulo VAZADO.
-    d.polygon([(64, 10), (57, 22), (71, 22)], outline=TINTA, fill=CARTAO)
-    d.line([64, 22, 64, 30], fill=TINTA, width=2)
-
-    # A CAIXA DE CLASSE, em tres reparticoes.
-    d.rectangle([26, 30, 101, 86], fill=PAPEL, outline=TRACO, width=2)
-    d.line([26, 46, 101, 46], fill=TRACO, width=2)   # nome | atributos
-    d.line([26, 66, 101, 66], fill=TRACO, width=2)   # atributos | metodos
-
-    # O nome da classe, centralizado e mais grosso - e o que um diagrama faz.
-    d.line([46, 38, 81, 38], fill=TRACO, width=3)
-
-    # Atributos e metodos: riscos curtos alinhados a esquerda.
-    for y in (53, 59):
-        d.line([32, y, 78, y], fill=RISCO, width=2)
-    for y in (73, 79):
-        d.line([32, y, 70, y], fill=RISCO, width=2)
-
-    d.text((31, 96), "MARIA LUCIA", fill=TINTA)
-    return im
 
 
 def requisito():
@@ -459,7 +422,7 @@ def lobisomem(fase):
 
 
 if __name__ == "__main__":
-    grava(maria_lucia(), "DPIBHMariaLucia", "Assets/Teachers")
+    desenhar_maria_lucia.grava()
     grava(folha(), "DPIBHMariaLuciaRequisito", "Assets/Teachers/Projectiles", quadros=48, lado=32)
 
     im = placas()
