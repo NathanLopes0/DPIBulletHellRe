@@ -7,8 +7,8 @@
 #
 # Num pull request que mexe no atualizador, compila e testa, sem publicar.
 #
-# O numero sai do Ferramentas/proxima-versao.py, contado desde a ultima publicada aqui: nao e o
-# mesmo da versao de teste do Windows.
+# O numero e o mesmo da versao do Windows (versao-de-teste.yml): sai do Ferramentas/proxima-versao.py,
+# contado desde a ultima publicada la.
 name: Versao do Linux
 
 on:
@@ -74,10 +74,14 @@ jobs:
       # Sem conseguir ler a publicada, para aqui: seguir recomecaria a contagem.
       - name: Numero da versao
         run: |
-          if ! erro="$(gh release download "$TAG" -p versao.txt -D publicada 2>&1)"; then
+          # O versao.txt do Windows some da pagina por um instante enquanto e trocado.
+          for vez in 1 2 3 4; do
+            if erro="$(gh release download teste-semestre -p versao.txt -D publicada 2>&1)"; then break; fi
             echo "$erro"
-            [[ "$erro" == *"release not found"* ]] || exit 1
-          fi
+            [[ "$erro" != *"release not found"* ]] || break
+            [ "$vez" -lt 4 ] || exit 1
+            sleep 15
+          done
           versao="$(python3 Ferramentas/proxima-versao.py publicada/versao.txt)"
           rm -rf publicada
           echo "Versao $versao"

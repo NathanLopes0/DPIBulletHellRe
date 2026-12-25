@@ -94,6 +94,8 @@ if [ -n "${PACOTE_DE_TESTE:-}" ]; then
     TZ=America/Sao_Paulo git -C "$RAIZ" log -1 --date=format-local:'%d/%m/%Y %H:%M' \
         --format='%cd' >> "$PACOTE/versao.txt"
     echo "commit: $commit" >> "$PACOTE/versao.txt"
+    # Quantos commits ha: decide qual versao e a mais nova. Um pacote a frente da master nao volta.
+    echo "ordem: $(git -C "$RAIZ" rev-list --count HEAD)" >> "$PACOTE/versao.txt"
     cat >> "$PACOTE/LEIA-ME.txt" <<'TXT'
 
 Para ir direto ao Modo Semestre, sem desbloquea-lo: "Jogar Modo Semestre.bat".

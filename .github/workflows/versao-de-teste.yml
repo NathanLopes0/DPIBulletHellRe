@@ -1,27 +1,27 @@
-# A VERSAO DE TESTE DO MODO SEMESTRE para Windows, sempre na mesma pagina:
+# A VERSAO DO WINDOWS, pela master, sempre na mesma pagina:
 #   https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre
 #
-# A cada push na feat/modo-semestre que mexe no jogo: compila o pacote (com o Atualizar.bat dentro),
-# testa o atualizador num Windows e troca o zip e o versao.txt da pagina. O Atualizar.bat na pasta de
-# quem joga compara o versao.txt e baixa o zip dali. Nao espera os Testes (testes.yml): a versao
-# publicada pode ser de um commit que eles ainda vao reprovar.
+# A cada push na master que mexe no jogo: compila o pacote (com o Atualizar.bat dentro), testa o
+# atualizador num Windows e troca o zip e o versao.txt da pagina. O jogo, ao abrir, e o Atualizar.bat
+# comparam o versao.txt da pasta com o de la. Nao espera os Testes (testes.yml).
 #
-# Um push cujo ultimo commit diz "skip ci" (entre colchetes) nao roda os Testes,
-# mas tambem nao gera a versao. Para poupar so os Testes, cancele a execucao deles.
+# O nome teste-semestre (e o deste arquivo) e do tempo em que a pagina seguia a feat/modo-semestre. Ele
+# fica: e o endereco que os jogos ja instalados procuram, e por ele todos passam para a master.
+#
+# Um push cujo ultimo commit diz "skip ci" (entre colchetes) nao gera a versao.
 #
 # Num pull request que mexe no atualizador, compila e testa, sem publicar.
 #
-# Cada versao publicada ganha um numero (1.0, 1.1, 1.1.1...), que sai do Ferramentas/proxima-versao.py
-# e aparece no titulo da pagina.
+# Cada versao publicada ganha um numero (2.0, 2.1, 2.1.1...), que sai do Ferramentas/proxima-versao.py
+# e aparece no titulo da pagina. O Linux usa o mesmo (versao-linux.yml).
 #
-# A tag teste-semestre fica no commit da primeira publicacao (nao e movida); o commit do pacote e o
-# da linha "commit:" do versao.txt. Os lancamentos de verdade sao os do
-# executaveis.yml, com as tags v*.
-name: Versao de teste
+# A tag fica no commit da primeira publicacao (nao e movida); o commit do pacote e o da linha
+# "commit:" do versao.txt. Os lancamentos de verdade sao os do executaveis.yml, com as tags v*.
+name: Versao do Windows
 
 on:
   push:
-    branches: [feat/modo-semestre]
+    branches: [master]
     paths-ignore:
       - "**.md"
       - "Documentacao/**"
@@ -159,8 +159,8 @@ jobs:
         run: |
           versao="$(head -1 publicado/versao.txt | tr -d '\r')"
           commit="$(git rev-parse HEAD)"
-          titulo="Modo Semestre, versao de teste $versao"
-          notas="Gerada a cada mudanca da feat/modo-semestre. Extraia o zip numa pasta; depois, o Atualizar.bat busca as versoes novas sem mexer nos saves."
+          titulo="DPI Bullet Hell para Windows $versao"
+          notas="Gerada a cada mudanca da master. Extraia o zip numa pasta e abra o DPIBulletHellRe.exe; depois, o jogo se atualiza sozinho ao abrir, sem mexer nos saves."
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Uma execucao antiga rodada de novo nao pode voltar a pagina para tras.
             if gh release download "$TAG" -p versao.txt -D atual 2>/dev/null; then

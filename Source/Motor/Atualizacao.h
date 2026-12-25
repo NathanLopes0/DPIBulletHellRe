@@ -18,7 +18,7 @@ namespace Atualizacao {
     struct Versao {
         std::string numero;       ///< a primeira linha: "2.31"
         long long download = 0;   ///< o tamanho do zip em bytes, so no publicado; zero se nao diz
-        /// Quantos commits a versao tem por tras, so no pacote do Linux; zero se nao diz.
+        /// Quantos commits a versao tem por tras; zero nos pacotes de antes, que nao dizem.
         long long ordem = 0;
     };
     Versao Ler(const std::string& texto);

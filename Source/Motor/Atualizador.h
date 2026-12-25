@@ -11,8 +11,8 @@
 
 #include "Atualizacao.h"
 
-/// So age na pasta de um pacote que traz o versao.txt e o Atualizador/: o de teste do Windows, que segue
-/// a feat/modo-semestre, e o do Linux, que segue a master. Fora dela - no gabinete, na pasta de quem
+/// So age na pasta de um pacote que traz o versao.txt e o Atualizador/: o do Windows e o do Linux, que
+/// seguem a master. Fora dela - no gabinete, na pasta de quem
 /// desenvolve - Comecar devolve nulo, e o jogo abre como sempre.
 ///
 /// O jogo procura a versao nova enquanto carrega. Se ha uma, a TelaDeAtualizacao manda Baixar: o

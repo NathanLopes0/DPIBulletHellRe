@@ -59,11 +59,11 @@ O workflow `.github/workflows/executaveis.yml` roda os dois scripts no GitHub:
 numa tag `v*` publica os pacotes numa Release; pela aba Actions (**Run
 workflow**) deixa os pacotes nos *Artifacts* da execução.
 
-**A versão de teste do Modo Semestre** sai sozinha: a cada push na
-`feat/modo-semestre` que mexe no jogo, o `.github/workflows/versao-de-teste.yml`
+**A versão do Windows** sai sozinha: a cada push na `master` que mexe no jogo, o `.github/workflows/versao-de-teste.yml`
 compila o pacote do Windows e troca o que está na página
 [teste-semestre](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre),
-sem esperar os Testes. O pacote leva o que há em `Ferramentas/pacote-de-teste/`:
+sem esperar os Testes. (O nome é do tempo em que ela seguia a `feat/modo-semestre`; ele
+fica porque é o endereço que os jogos já instalados procuram.) O pacote leva o que há em `Ferramentas/pacote-de-teste/`:
 o `Atualizar.bat` compara o `versao.txt` da pasta com o da página, baixa o zip e
 troca só os arquivos do jogo (o `Saves/` fica). O `versao.txt` traz também os
 tamanhos, e o atualizador mostra quanto a versão nova cresce em relação à
@@ -81,8 +81,8 @@ as simulações e a pasta de quem desenvolve ficam de fora. O
 `Ferramentas/testes/atualizar-ao-abrir.ps1` testa isso com o executável de verdade,
 nos pull requests que mexem no atualizador.
 
-**No Linux**, o `.tar.gz` do `executavel-linux.sh` também se atualiza ao abrir, mas
-pela `master`: a cada push nela que mexe no jogo, o
+**No Linux**, o `.tar.gz` do `executavel-linux.sh` também se atualiza ao abrir,
+pela `master`, com o mesmo número do Windows: a cada push nela que mexe no jogo, o
 `.github/workflows/versao-linux.yml` gera o pacote, testa a atualização
 (`Ferramentas/testes/atualizar-ao-abrir.sh`) e troca o que está na página
 [linux-master](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/linux-master).

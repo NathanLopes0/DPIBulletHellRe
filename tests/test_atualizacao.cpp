@@ -67,7 +67,7 @@ TEST_CASE("Atualizacao: o andamento do download") {
 
 TEST_CASE("Atualizacao: com a ordem dos commits, so a mais nova conta") {
 
-    // O pacote do Linux segue a master. Um feito a mao, de um commit que ela ainda nao tem, fica.
+    // Os pacotes seguem a master. Um feito a mao, de um commit que ela ainda nao tem, fica.
     CHECK(Atualizacao::HaNova({"2.0", 0, 900}, {"2.1", 100, 910}));
     CHECK_FALSE(Atualizacao::HaNova({"abc1234", 0, 1200}, {"2.1", 100, 910}));
     CHECK_FALSE(Atualizacao::HaNova({"abc1234", 0, 910}, {"2.1", 100, 910}));
