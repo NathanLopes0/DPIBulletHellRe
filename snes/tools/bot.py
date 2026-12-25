@@ -2,6 +2,7 @@
 import re
 import struct
 import numpy as np
+import chefes
 import retro
 from retro import bit, B, Y, START, UP, DOWN, LEFT, RIGHT, A, L, SELECT
 
@@ -51,6 +52,7 @@ class Game:
                 out.append((x, y, x + self.u8('_fa_w', i) * 8, y + self.u8('_fa_h', i) * 8))
         return out
 
+MAURO = [c[0] for c in chefes.CHEFES].index('mauro')
 MOVES = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
 
 def choose(g, p, boss_x, skill=1.0):
@@ -58,6 +60,11 @@ def choose(g, p, boss_x, skill=1.0):
     x, y = g.s16('_px', p) / 16.0, g.s16('_py', p) / 16.0
     bx, by, vx, vy = g.bullets()
     faixas = g.faixas()
+    alvo_y = 175
+    for i in range(5 if g.u8('_boss_id') == MAURO else 0):     # as balas de caramelo: so elas dao nota
+        if g.u8('_ba_on', i) in (1, 2):
+            boss_x, alvo_y = g.s16('_ba_x', i), g.s16('_ba_y', i)
+            break
     best, bestscore, danger_now = None, None, 0.0
     T = np.arange(1, 13)[:, None]
     if len(bx):
@@ -85,7 +92,7 @@ def choose(g, p, boss_x, skill=1.0):
                                             fy1 - y0 if y0 > 42 else 999, y1 - fy1 if y1 < 210 else 999)
             # quer ficar embaixo do professor e perto do fundo
             score -= abs(cx[-1, 0] - boss_x) * 0.4 * skill
-            score -= abs(cy[-1, 0] - 175) * 0.15
+            score -= abs(cy[-1, 0] - alvo_y) * (0.15 if alvo_y == 175 else 0.4)
             if best is None or score > bestscore:
                 best, bestscore = (dx, dy, focus), score
     dx, dy, focus = best

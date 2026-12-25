@@ -79,6 +79,7 @@ extern u16 bg2_patch[16 * 10];
 extern u16 bg2_dirty;
 extern u16 cg_buf[16];
 extern u16 cg_index, cg_len, cg_dirty;
+extern u16 prof_arte;                /* onde comecam os quadros do professor, no banco dele */
 extern u16 prof_n;                   /* 1 + o quadro do professor para o proximo vblank; 0 = nada */
 extern volatile u16 lag_frames;
 extern const u16 pal_editor[27];
@@ -111,7 +112,7 @@ extern u16 bg2q_a[QBG2], bg2q_v[QBG2], bg2q_n[QBG2];
 extern volatile u16 bg2q_ini, bg2q_fim;
 
 /* entra no banco do chefe da vez (far.s): entrada = EN_*, de chefes.h */
-extern u8 boss_bank;
+extern u8 boss_bank, boss_entra;
 void __fastcall__ chefe_call(u8 entrada);
 
 #endif

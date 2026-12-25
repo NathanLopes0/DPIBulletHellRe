@@ -134,7 +134,7 @@ def quadros(orig, foto, snap):
         qs = [_nativo(folha.crop((q % 8 * 128, q // 8 * 128, q % 8 * 128 + 128, q // 8 * 128 + 128)))
               for q in OUTROS.get(foto, QUADROS)]
     else:
-        qs = [_nativo(Image.open(os.path.join(orig, f'Teachers/DPIBH{foto}.png')))] * len(NOMES)
+        qs = [_nativo(Image.open(os.path.join(orig, f'Teachers/DPIBH{foto}.png'))) for _ in NOMES]
     if foto in ESTAMPA:
         for q, dy in zip(qs, TRONCO):
             _estampa(q, foto, dy)

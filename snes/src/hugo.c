@@ -233,9 +233,9 @@ static void objetivo(void) {
 }
 
 /* ================================================================== os ataques */
-static const char* const tema[17] = {
+static const char* const tema[19] = {
     "promessas", "matrizes", "pilhas", "clock", "consultas", "exceções", "autômatos", "buscas", "agentes",
-    "testes", "semáforos", "escalonador", "", "k-médias", "câmeras", "genomas", "jogos"
+    "testes", "semáforos", "escalonador", "", "k-médias", "câmeras", "genomas", "jogos", "", "caramelos"
 };
 static u8 giro, rajada;
 
@@ -305,9 +305,9 @@ static void ataque(void) {
 /* ================================================================== o poder do orientador */
 /* 15 s sem acertar nada; o modo deus leva o dobro */
 #define CARGA (orientador == CH_FERREIRA ? 1800u : 900u)
-static const char* const poder[17] = {
+static const char* const poder[19] = {
     "all()", "for for", "push pop", "HLT", "BEGIN", "catch", "rejeita", "busca", "agentes", "prata", "P(s)",
-    "RR", "", "k-médias", "câmera", "hélice", "deus"
+    "RR", "", "k-médias", "câmera", "hélice", "deus", "", "balas"
 };
 static u16 pw_carga, pw_t, pw_vistos, pw_nota;
 static u8 pw_p, pw_n;
@@ -347,7 +347,7 @@ static void anda_de_novo(u8 i, u8 cada) {
 static void barra_do_poder(void) {
     u8 n, i;
     u16 k = pw_carga, sexto = CARGA / 6;
-    if (orientador > 16 || orientador == CH_HUGO) return;
+    if (orientador > CH_MAURO || orientador == CH_HUGO) return;
     clear_cols(7, 26, 18);
     ps_reset();
     ps_add("X ");
@@ -384,6 +384,7 @@ static void solta_poder(u8 p) {
         break;
     case CH_GOULART: para(0, 1); break;
     case CH_DANIEL: pw_t = 2; break;
+    case CH_MAURO: pw_t = 181; break;
     case CH_FERREIRA: pw_t = 480; pshield[p] = 480; break;
     }
     barra_do_poder();
@@ -392,7 +393,7 @@ static void solta_poder(u8 p) {
 static void atualiza_poder(void) {
     u8 i, p, k;
     s16 x, y, r;
-    if (orientador > 16 || orientador == CH_HUGO) return;
+    if (orientador > CH_MAURO || orientador == CH_HUGO) return;
     if (!pw_t) {
         if (pw_carga < CARGA) {
             pw_carga += 1 + 3 * (answered - pw_vistos);
@@ -429,6 +430,12 @@ static void atualiza_poder(void) {
         if (pw_t) break;
         if (nota < pw_nota) { nota = pw_nota; hud_dirty = 1; message("ROLLBACK: a nota voltou", 5); play(SFX_EXPLICOU, 3); }
         else message("COMMIT", 5);
+        break;
+    case CH_MAURO:                              /* uma bala por segundo: limpa em volta e adoca a nota */
+        if (pw_t % 60) break;
+        come_projeteis(x - 44, y - 44, x + 44, y + 44);
+        add_nota(100);
+        play(SFX_PECA, 2);
         break;
     case CH_VLADIMIR:                           /* o automato rejeita: o que chega perto vira Duvida */
         for (i = come_projeteis(x - 36, y - 36, x + 36, y + 28); i; --i) duvida(x - 24 + (s16)(i & 7) * 7, y - 14);
@@ -527,6 +534,9 @@ static void desenha_poder(void) {
             if (i & 1) k += 128;
             spr(x - 4 + cosm(k, 40), r - 4, (i & 1) ? K_BOLA_AZUL : K_BOLA_VERMELHA, 0);
         }
+        break;
+    case CH_MAURO:
+        for (i = 0; i < 8; ++i) { k = (i << 5) + (u8)boss_t; r = 60 - (s16)(pw_t % 60); spr(x - 4 + cosm(k, r), y - 4 + sinm(k, r), K_BOLA_LARANJA, 0); }
         break;
     case CH_LUIZINHO:
         spr(x - 14, y - 6, K_SETA, 0);

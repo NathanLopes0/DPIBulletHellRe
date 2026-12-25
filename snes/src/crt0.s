@@ -185,7 +185,8 @@ _cg_buf:   .res 32        ; cores para a CGRAM no proximo vblank
 _cg_index: .res 2
 _cg_len:   .res 2
 _cg_dirty: .res 2
-.export _prof_n
+.export _prof_n, _prof_arte
+_prof_arte: .res 2
 _prof_n:   .res 2         ; 1 + o quadro do professor a copiar; 0 = nada
 _bg2q_a: .res QBG2*2      ; a fila do BG2: endereco (bit 15 = na vertical), valor, quantos
 _bg2q_v: .res QBG2*2
@@ -591,7 +592,7 @@ nmi_fast:
         dec a                   ; 3 * quadro
         xba                     ; * 768
         clc
-        adc #$EE00              ; ARTE, em liga.py
+        adc _prof_arte
         sta $4302
         lda #$7C00
         sta $2116

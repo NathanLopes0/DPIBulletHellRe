@@ -50,6 +50,9 @@ CHEFES = [
                                           ('OS PODERES', 'pegue um'), ('CRÉDITOS', 'obrigado por jogar')]),
     ('generico', 0x1F, 'GE', 'Generico', [('DESVIAR', 'ande com o direcional'), ('PERGUNTAR', 'segure B'),
                                           ('FOCO', 'segure L ou R'), ('PONTO EXTRA', 'aperte A')]),
+    # divide o banco com o tutorial, que e pequeno (liga.py, LUGAR)
+    ('mauro', 0x1F, 'MU', 'Mauro', [('SIMPLEX', 'siga a seta c'), ('REDES', 'corte os arcos finos'),
+                                    ('INTEIRA', 'fique no melhor z'), ('NÃO LINEAR', 'o vale mais fundo')]),
 ]
 NOVOS = [c for c in CHEFES if c[0] not in ('lucas', 'andre')]
 
@@ -120,6 +123,14 @@ ARTE = {
                 + _seq(['DISCO', 'DISCOF', 'DISCOP'], 'FerreiraSave', 34, 34, range(3), 16, 16, 6)
                 + _seq(['PLASMA', 'MOEDA', 'GLITCH', 'PIXEL', 'RELOGIO'], 'FerreiraTiros', 20, 20, range(5), 8, 8, 5)
                 + _seq(['PODER', 'PODERX'], 'FerreiraPoder', 20, 20, (0, 1), 16, 16, 5),
+    'mauro': _seq(['BALA'], 'MauroBalas', 16, 16, (0,), 16, 16, 5)
+             + _seq(['PIVO'], 'MauroPivo', 22, 22, (0,), 16, 16, 5)
+             + _seq(['PACOTE'], 'MauroPacotes', 16, 16, (0,), 16, 16, 5)
+             + _seq(['ALVO'], 'MauroPodas', 28, 28, (0,), 16, 16, 6)
+             + _seq(['MENOR', 'MAIOR'], 'MauroRestricoes', 16, 16, (0, 1), 16, 16, 6)
+             + _seq(['QUEBRADO'], 'MauroQuebrados', 22, 16, (0,), 16, 16, 6)
+             + _seq(['LOSANGO', 'REDONDO'], 'MauroTiros', 12, 12, (0, 1), 8, 8, 5)
+             + _seq(['BOLINHA'], 'MauroBolinhas', 12, 12, (0,), 8, 8, 6),
     'generico': _seq(['BOLA', 'BOLAC'], 'GenericoBola', 32, 32, (0, 1), 16, 16, 5)
                 + _seq(['BOLINHA'], 'GenericoBola', 32, 32, (0,), 8, 8, 5),
 }
@@ -131,7 +142,7 @@ TOM = {
     'julio': (0.8, 1.15, 1.25), 'marialucia': (1.05, 0.95, 1.25), 'vitor': (0.8, 1.05, 1.3),
     'goulart': (1.0, 1.05, 1.1), 'hugo': (1.3, 0.95, 0.85), 'daniel': (1.1, 1.0, 1.2),
     'michel': (1.0, 0.95, 1.3), 'sabrina': (0.9, 1.2, 1.05), 'ferreira': (1.3, 0.8, 1.3),
-    'generico': (1.0, 1.1, 1.0),
+    'generico': (1.0, 1.1, 1.0), 'mauro': (0.85, 1.1, 1.25),
 }
 
 # O texto do fundo: k: palavra-chave, t: texto, s: valor, b: chave, g: comentario
@@ -448,6 +459,31 @@ t:fwrite(&save, ...);
 
 k:enum| b:{| t: PAUSA, OPCOES |b:}
 t:camera.inverter = |s:true|t:;
+''',
+    'mauro': '''
+g:/* pesquisa operacional 2 */
+k:max| t: z = |s:3|t:x + |s:2|t:y
+k:s.a.
+t:  x +   y <= |s:4
+t:  x + |s:3|t:y <= |s:6
+t:  x, y >= |s:0
+
+k:while| t: (custo_reduzido() < |s:0|t:)
+t:  pivo(entra, sai);
+
+t:fluxo = max_flow(s, t);
+t:corte = min_cut(s, t);
+k:assert| t: (fluxo == corte);
+
+t:ramo(x <= |s:3|t:);
+t:ramo(x >= |s:4|t:);
+k:if| t: (z < melhor) poda();
+
+k:do| b:{
+t:  x = x - passo * grad(x);
+b:}| k:while| t: (norma > eps);
+
+g:/* pergunte: vale bala */
 ''',
     'generico': '''
 g:/* Bem-vindo ao DPI! */

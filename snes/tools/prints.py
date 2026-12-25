@@ -28,7 +28,7 @@ CENAS = [
     ('vitor', 'vitor', 3, 520, False), ('goulart', 'goulart', 1, 700, False),
     ('hugo', 'hugo', 2, 700, False), ('daniel', 'daniel', 3, 520, False),
     ('michel', 'michel', 2, 880, False), ('sabrina', 'sabrina', 0, 520, False),
-    ('ferreira', 'ferreira', 2, 700, False), ('tutorial', 'generico', 1, 500, False),
+    ('ferreira', 'ferreira', 2, 700, False), ('mauro', 'mauro', 0, 520, False), ('tutorial', 'generico', 1, 500, False),
     ('dupla', 'lucas', 0, 616, True),
 ]
 
@@ -77,10 +77,10 @@ def telas(_):
     g.r.screenshot(f'{OUT}/boletim.png')
     # a grade no meio do curso: as quatro primeiras aprovadas
     s = bytearray(provas.save_cheio())
-    s[16:203] = bytes(187)
+    s[16:214] = bytes(198)
     for i, n in ((0, 7850), (1, 9120), (3, 6400), (2, 8230)):
         s[16 + 8 * i:18 + 8 * i] = n.to_bytes(2, 'little')
-        s[152 + 2 * i] = 1 | (2 if n >= 8000 else 0) | (4 if n >= 9000 else 0)
+        s[160 + 2 * i] = 1 | (2 if n >= 8000 else 0) | (4 if n >= 9000 else 0)
     s[255] = (0x5A + sum(s[:255])) & 255
     g = bot.Game(provas.ROM, provas.LAB)
     g.r.sram(bytes(s))
