@@ -85,6 +85,18 @@ abrir_o_jogo() {
     exec "./$JOGO" "${SEMESTRE[@]+"${SEMESTRE[@]}"}" --sem-atualizar
 }
 
+# Poe os arquivos da pasta $1 por cima dos da $2, um a um: em nenhum instante falta algum.
+por_cima() {
+    local arquivo
+    for arquivo in "$1"/*; do
+        [ ! -e "$arquivo" ] || mv -f -- "$arquivo" "$2/${arquivo##*/}" || return 1
+    done
+}
+# Guarda uma copia de $1 na "antigo", sem tirar o original do lugar.
+guardar_copia() {
+    cp -a -- "$PASTA/$1" "$TRABALHO/$1" && mv -- "$TRABALHO/$1" "$ANTIGO/$1"
+}
+
 # Devolve os arquivos de antes. Enquanto a pasta "antigo" existir, a troca nao terminou.
 restaurar() {
     [ -d "$ANTIGO" ] || return 0
@@ -92,7 +104,10 @@ restaurar() {
     for item in "$ANTIGO"/*; do
         [ -e "$item" ] || continue
         nome="${item##*/}"
-        rm -rf -- "${PASTA:?}/$nome" && mv -- "$item" "$PASTA/$nome" || return 1
+        if [ "$nome" = lib ]; then por_cima "$item" "$PASTA/lib" && rmdir "$item" || return 1
+        elif [ -d "$item" ]; then rm -rf -- "${PASTA:?}/$nome" && mv -- "$item" "$PASTA/$nome" || return 1
+        else mv -f -- "$item" "$PASTA/$nome" || return 1
+        fi
     done
     rmdir "$ANTIGO"
 }
@@ -121,8 +136,8 @@ baixar() {
     conferir_o_pacote
 }
 
-# Poe cada item do pacote no lugar, e guarda o de antes. O executavel por ultimo, e sem sair do lugar:
-# se a luz cair no meio, ainda ha um para abrir, e ele desfaz a troca.
+# Poe cada item do pacote no lugar, e guarda o de antes. O executavel (por ultimo) e a lib/ nunca saem
+# do lugar: se a luz cair no meio, ainda ha um jogo que abre, e ele desfaz a troca.
 por_no_lugar() {
     local item nome
     for item in "$NOVO/$PACOTE"/*; do
@@ -130,10 +145,14 @@ por_no_lugar() {
         case "$nome" in Saves|"$JOGO") continue ;; esac
         # O que nao mudou (o SDL, quase sempre) nao sai do lugar.
         ! diff -rq "$item" "$PASTA/$nome" >/dev/null 2>&1 || continue
+        if [ "$nome" = lib ]; then
+            guardar_copia lib && por_cima "$item" "$PASTA/lib" || return 1
+            continue
+        fi
         if [ -e "$PASTA/$nome" ]; then mv -- "$PASTA/$nome" "$ANTIGO/$nome" || return 1; fi
         mv -- "$item" "$PASTA/$nome" || return 1
     done
-    cp -p -- "$PASTA/$JOGO" "$TRABALHO/$JOGO" && mv -- "$TRABALHO/$JOGO" "$ANTIGO/$JOGO" || return 1
+    guardar_copia "$JOGO" || return 1
     mv -f -- "$NOVO/$PACOTE/$JOGO" "$PASTA/$JOGO" || return 1
     # A troca vale a partir daqui: renomear e um passo so, apagar nao.
     mv -- "$ANTIGO" "$TRABALHO/lixo"

@@ -104,7 +104,7 @@ jobs:
               fi
             fi
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$titulo" --notes "$notas"
+            gh release create "$TAG" --latest=false --target "$GITHUB_SHA" --title "$titulo" --notes "$notas"
           fi
           # O versao.txt por ultimo: quem atualiza no meio so ve a versao nova com o pacote dela no lugar.
           gh release upload "$TAG" dist/DPIBulletHellRe-linux.tar.gz --clobber

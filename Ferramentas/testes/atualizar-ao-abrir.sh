@@ -13,6 +13,7 @@ RAIZ="$(mktemp -d "${TMPDIR:-/tmp}/dpi ao abrir XXXXXX")"
 # Sem espacos: vira um endereco file://.
 PAGINAS="$(mktemp -d /tmp/dpi-paginas-XXXXXX)"
 JOGO=DPIBulletHellRe
+LIB=libSDL2_ttf-2.0.so.0
 FALHAS=0
 export SDL_VIDEODRIVER=offscreen SDL_RENDER_DRIVER=software SDL_AUDIODRIVER=dummy
 
@@ -39,6 +40,9 @@ instalar() { # nome; a pasta sai em $PASTA
     tar -xzf "$PUBLICADO/DPIBulletHellRe-linux.tar.gz" -C "$PASTA" --strip-components=1
     printf 'antes\nordem: 1\n' > "$PASTA/versao.txt"
     echo velho > "$PASTA/Assets/velho.txt"
+    # Uma lib de outra versao: um byte a mais no fim nao a impede de carregar.
+    printf 'x' >> "$PASTA/lib/$LIB"
+    LIB_DE_ANTES="$(sha256sum < "$PASTA/lib/$LIB")"
     mkdir "$PASTA/Saves"
     echo antes > "$PASTA/Saves/meu.txt"
     endereco "$PASTA" "file://$PAGINAS/publicado"
@@ -60,6 +64,7 @@ reabriu() { # espera um jogo que nao e o $PID, com a versao no lugar
 }
 versao() { [ "$(head -1 "$PASTA/versao.txt")" = "$1" ]; }
 um_aberto() { [ "$(abertos "$PASTA" | wc -l)" = 1 ]; }
+lib_de_antes() { [ "$(sha256sum < "$PASTA/lib/$LIB")" = "$LIB_DE_ANTES" ]; }
 vivo() { [ -n "$(abertos "$PASTA" | grep -x "$PID")" ]; }
 segue_na_de_antes() {
     sleep 6
@@ -81,6 +86,7 @@ conferir 'so um jogo aberto' um_aberto
 conferir 'reabriu com --semestre, sem procurar de novo' grep -qz -- '--sem-atualizar' "/proc/${NOVO_PID:-0}/cmdline"
 conferir 'com o --semestre de antes' grep -qz -- '--semestre' "/proc/${NOVO_PID:-0}/cmdline"
 conferir 'um Asset que saiu do jogo nao fica' nao test -e "$PASTA/Assets/velho.txt"
+conferir 'a lib e a nova' nao lib_de_antes
 conferir 'o save ficou' grep -qx antes "$PASTA/Saves/meu.txt"
 conferir 'a pasta de trabalho some' nao test -e "$PASTA/.atualizacao"
 fechar "$PASTA"
@@ -136,6 +142,7 @@ PATH="$RAIZ/falso:$PATH" abrir
 conferir 'o jogo reabriu' reabriu
 conferir 'a versao de antes ficou' versao antes
 conferir 'os Assets de antes ficaram' test -e "$PASTA/Assets/velho.txt"
+conferir 'a lib de antes ficou' lib_de_antes
 conferir 'nao sobra nada para desfazer' nao test -e "$PASTA/.atualizacao/antigo"
 fechar "$PASTA"
 
@@ -144,8 +151,11 @@ instalar interrompida
 endereco "$PASTA" "file://$PAGINAS/nenhuma"
 mkdir -p "$PASTA/.atualizacao/antigo"
 mv "$PASTA/Assets" "$PASTA/Atualizador" "$PASTA/.atualizacao/antigo/"
+cp -r "$PASTA/lib" "$PASTA/.atualizacao/antigo/"
+tar -xzf "$PUBLICADO/DPIBulletHellRe-linux.tar.gz" -C "$PASTA" --strip-components=1 "DPIBulletHellRe-linux/lib/$LIB"
 abrir
 conferir 'o jogo reabriu' reabriu
+conferir 'a lib voltou' lib_de_antes
 conferir 'os Assets voltaram' test -e "$PASTA/Assets/velho.txt"
 conferir 'o atualizador voltou' test -e "$PASTA/Atualizador/atualizar.sh"
 conferir 'nao sobra nada para desfazer' nao test -e "$PASTA/.atualizacao/antigo"
