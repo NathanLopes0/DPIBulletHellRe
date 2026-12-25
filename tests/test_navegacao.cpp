@@ -186,16 +186,16 @@ TEST_CASE("Navegacao: para baixo das optativas esta a secreta, e dela se volta")
     const Navegacao::Grade grade = { {0}, {1,2}, {3}, {4}, {5} };
     const std::vector<float> lados = { 100, 300, 300, 500, 700, 480 };
     const Navegacao::Separados separados{ {1,2,3}, {5} };
-    CHECK(Navegacao::Baixo(grade, 1, separados, lados) == 2);   // ainda ha uma na coluna
-    CHECK(Navegacao::Baixo(grade, 2, separados, lados) == 5);
-    CHECK(Navegacao::Baixo(grade, 4, separados, lados) == 5);
-    CHECK(Navegacao::Cima(grade, 3, separados, lados) == 5);    // a volta
-    CHECK(Navegacao::Cima(grade, 5, separados, lados) == 3);    // a mais perto
-    CHECK(Navegacao::Baixo(grade, 5, separados, lados) == 3);
-    CHECK(Navegacao::Baixo(grade, 0, separados, lados) == 0);   // a obrigatoria nao esta em cima dela
+    CHECK(Navegacao::DescerComSeparados(grade, 1, separados, lados) == 2);   // ainda ha uma na coluna
+    CHECK(Navegacao::DescerComSeparados(grade, 2, separados, lados) == 5);
+    CHECK(Navegacao::DescerComSeparados(grade, 4, separados, lados) == 5);
+    CHECK(Navegacao::SubirComSeparados(grade, 3, separados, lados) == 5);    // a volta
+    CHECK(Navegacao::SubirComSeparados(grade, 5, separados, lados) == 3);    // a mais perto
+    CHECK(Navegacao::DescerComSeparados(grade, 5, separados, lados) == 3);
+    CHECK(Navegacao::DescerComSeparados(grade, 0, separados, lados) == 0);   // a obrigatoria nao esta em cima dela
     // sem secreta a vista, como sempre
-    CHECK(Navegacao::Baixo(grade, 2, {}, lados) == 1);
-    CHECK(Navegacao::Baixo(grade, 3, {}, lados) == 3);
+    CHECK(Navegacao::DescerComSeparados(grade, 2, {}, lados) == 1);
+    CHECK(Navegacao::DescerComSeparados(grade, 3, {}, lados) == 3);
 }
 
 TEST_CASE("Navegacao: com as alturas, a seta do lado vai para o mais perto na tela") {

@@ -39,8 +39,8 @@ namespace Navegacao {
         std::vector<size_t> acima;    ///< as colunas em cima deles
         std::vector<size_t> botoes;   ///< os indices dos botoes separados
     };
-    size_t Cima(const Grade& grade, size_t atual, const Separados& separados, const std::vector<float>& lados);
-    size_t Baixo(const Grade& grade, size_t atual, const Separados& separados, const std::vector<float>& lados);
+    size_t SubirComSeparados(const Grade& grade, size_t atual, const Separados& separados, const std::vector<float>& lados);
+    size_t DescerComSeparados(const Grade& grade, size_t atual, const Separados& separados, const std::vector<float>& lados);
 
     /// Em que coluna e linha esta um indice. Devolve false se nao estiver na grade - o que nao
     /// deveria acontecer, e por isso e dito em vez de adivinhado.

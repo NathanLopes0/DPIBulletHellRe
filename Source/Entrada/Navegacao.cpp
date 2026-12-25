@@ -118,12 +118,12 @@ size_t Baixo(const Grade& grade, const size_t atual) {
     return (linha + 1 >= minha.size()) ? minha.front() : minha[linha + 1];
 }
 
-size_t Cima(const Grade& grade, const size_t atual, const Separados& separados, const std::vector<float>& lados) {
+size_t SubirComSeparados(const Grade& grade, const size_t atual, const Separados& separados, const std::vector<float>& lados) {
     const size_t destino = PelosSeparados(grade, atual, true, separados, lados);
     return destino != atual ? destino : Cima(grade, atual);
 }
 
-size_t Baixo(const Grade& grade, const size_t atual, const Separados& separados, const std::vector<float>& lados) {
+size_t DescerComSeparados(const Grade& grade, const size_t atual, const Separados& separados, const std::vector<float>& lados) {
     const size_t destino = PelosSeparados(grade, atual, false, separados, lados);
     return destino != atual ? destino : Baixo(grade, atual);
 }
