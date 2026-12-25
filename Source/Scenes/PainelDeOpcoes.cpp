@@ -37,7 +37,7 @@ namespace {
     const SDL_Color kMoldura{235, 235, 235, 110};
     const SDL_Color kFundo{34, 38, 48, 150};
 
-    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Hitbox", "Daltonismo"};
+    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Daltonismo"};
 
     std::string Volume(const int v) {
         return v == 0 ? std::string("< mudo >") : "< " + std::to_string(v) + " >";
@@ -71,7 +71,7 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
 
     Texto("OPÇÕES", meio, altura * 0.15f, 52, 760);
 
-    for (const Item item : {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Hitbox, Item::Daltonismo}) {
+    for (const Item item : {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Daltonismo}) {
         if (item == Item::TelaCheia && mGame->NoGabinete()) continue;
         const float y = altura * (kPrimeiraLinha + kEntreLinhas * static_cast<float>(Quantos()));
         Linha linha;
@@ -129,7 +129,6 @@ void PainelDeOpcoes::Escrever() {
             case Item::Musica:    valor->SetText(Volume(mGame->VolumeDaMusica())); break;
             case Item::Efeitos:   valor->SetText(Volume(mGame->VolumeDosEfeitos())); break;
             case Item::TelaCheia: valor->SetText(SimOuNao(mGame->TelaCheia())); break;
-            case Item::Hitbox:    valor->SetText(SimOuNao(mGame->MostrarHitbox())); break;
             case Item::Daltonismo:
                 valor->SetText(std::string("< ") + Daltonismo::Nome(mGame->ModoDeDaltonismo()) + " >");
                 break;
@@ -145,9 +144,6 @@ void PainelDeOpcoes::Escrever() {
             break;
         case Item::TelaCheia:
             mDescricao->SetText("O jogo ocupa a tela inteira (no gabinete, sempre).");
-            break;
-        case Item::Hitbox:
-            mDescricao->SetText("Mostra na batalha onde um tiro acerta você.");
             break;
         case Item::Daltonismo:
             mDescricao->SetText(mGame->ModoDeDaltonismo() == Daltonismo::Modo::Desligado
@@ -173,7 +169,6 @@ void PainelDeOpcoes::Trocar(const int passo, const bool peloBotao) {
             break;
         }
         case Item::TelaCheia: mGame->DefinirTelaCheia(!mGame->TelaCheia()); break;
-        case Item::Hitbox:    mGame->DefinirHitbox(!mGame->MostrarHitbox()); break;
         case Item::Daltonismo: mGame->DefinirDaltonismo(Daltonismo::Mover(mGame->ModoDeDaltonismo(), passo)); break;
     }
     Escrever();

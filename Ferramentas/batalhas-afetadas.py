@@ -141,6 +141,8 @@ PORTAS = {
     'Source/Motor/Game.h': 'guarda o andamento num std::optional, vazio fora do semestre',
     'Source/Motor/Game.cpp': 'as funcoes do semestre so agem com o andamento cheio; Semestre::Liberado'
                              ' so decide se o menu mostra a entrada',
+    'Source/Motor/MusicaDasTelas.cpp': 'so os SceneType das telas do semestre, para a musica calma tocar nelas; a luta'
+                                       ' toca a sua',
     'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados, mGradeDoSemestre e mZonas',
     'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade, e tranca o foco de quem nao'
                                        ' o liberou, so com EmSemestre()',

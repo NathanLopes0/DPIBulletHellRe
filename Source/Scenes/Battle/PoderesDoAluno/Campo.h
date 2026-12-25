@@ -112,9 +112,7 @@ namespace PoderesDoAluno {
 
         /// O gasto de agora limpa mais 'px' em volta do aluno: as ondas dos poderes viram uma so, com a soma delas.
         void AlargarAOnda(const float px) { mOnda += px; }
-        /// O gasto de agora limpa a tela toda (o overflow), como fora do semestre.
-        void LimparATela() { mTelaToda = true; }
-        /// Ate onde vai a onda do gasto (PontoExtra::kTelaToda, sem fim), e esquece; nada se nenhum poder a pediu.
+        /// Ate onde vai a onda do gasto, e esquece; nada se nenhum poder a pediu.
         [[nodiscard]] std::optional<float> OndaDoGasto();
 
         /// Os andares em cima do aluno: os poderes do Ponto Extra agem todos no mesmo gasto, e os de raspao as
@@ -239,7 +237,6 @@ namespace PoderesDoAluno {
         std::unordered_map<const Poder*, float> mPuxados;
         float mAcertosAContar = 0.0f;
         float mOnda = 0.0f;
-        bool mTelaToda = false;
         std::array<int, static_cast<std::size_t>(Pedido::Quantos)> mPedidos{};
         /// Quanto cada tiro foi empurrado no quadro (px): o ponteiro so serve de chave.
         std::unordered_map<const BossProjectile*, float> mEmpurrados;
