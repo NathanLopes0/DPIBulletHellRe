@@ -1438,6 +1438,11 @@ sem caderno e as quatro de caderno montado à mão que já existiam. Em 21, o ca
 novas: as das quatro sementes em que os combos agora se fecham, no lugar de outras quatro, a do modo kernel
 (`c9_e4`) e a das outras oito conexões da classe (`c9_e6`).
 
+Com o peso novo da classe (7.14), quatro delas foram regravadas no mesmo dia, também com a autorização dele: as
+únicas com uma carta de Foco que protege. A `c9_e4` foi de 98,2 a 89,9, com 20 acertos sofridos, e não 11; a
+`c9_e6`, de dezesseis poderes, de 96,2 a 100, com um só nas duas; a `s1_e7_com`, de 12,2 a zero; e a `s1_e8_com`
+zera como antes. As outras 43 saíram idênticas.
+
 **O que espera o Nathan**: jogar com a classe. O piloto segura o foco pelo relógio; na mão de alguém, o que
 carrega (o lote, a recursão, o `sleep()`) rende pela hora em que se solta. Os primeiros botões são os 4 s do
 *polling*, o 1,5 s do `JOIN` e o segundo da recursão, a *build* de que ele reclamou; as medidas estão na 7.13 e
