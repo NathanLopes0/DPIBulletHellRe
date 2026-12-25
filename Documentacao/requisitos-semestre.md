@@ -1000,16 +1000,19 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 - **Na simulação**: `--melhorias "monitoria:2,atestado:1"` (ou `todas`) e `--horas N`
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
 - **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na vitrine
-  (`TelaDosCosmeticos`), que se abre no botão embaixo da lista das melhorias e tem um igual para
-  voltar. São 65, treze por lugar (cabeça, mascote, dúvida, rastro e fala), numa grade que rola
-  com o cursor e deixa um pedaço da linha vizinha à mostra. Cada coluna vai do mais barato ao
-  mais caro, de 1 a 50 h: uma run curta já paga algum, e os de luxo pedem mais que um semestre
-  inteiro com 70 em tudo, que rende 23 h. As piadas são com lugares, comidas e costumes da UFV e
-  de Viçosa, e nunca com pessoas: o jogo fica anos num gabinete da universidade. Diferente das
-  melhorias, valem em qualquer prova, porque não mudam colisão, nota nem sorteio: na luta, o
-  `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo dos tiros do
-  professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro atrás dele, e a
-  fala sobe para cima dele: as duas contas seguem o tamanho de cada um
+  (`TelaDosCosmeticos`), que se abre no botão embaixo da lista das melhorias e tem um igual
+  para voltar. São 70, catorze por lugar (cabeça, mascote, dúvida, rastro e fala), numa grade
+  que rola com o cursor e deixa um pedaço da linha vizinha à mostra. Cada coluna vai do mais
+  barato ao mais caro, de 1 a 50 h: uma run curta já paga algum, e os de luxo pedem mais que
+  um semestre inteiro com 70 em tudo, que rende 23 h. As piadas são com lugares, comidas e
+  costumes da UFV e de Viçosa, e nunca com pessoas: o jogo fica anos num gabinete da
+  universidade. Falam com quem ainda está na graduação, e não desfazem de uma comida que todo
+  mundo ama. Em cada lugar há um de doce de leite (`lata`, `vaca`, `colher`, `pingos` e
+  `prova-do-doce`), para quem quiser o conjunto completo: quem tirar um põe outro. Diferente
+  das melhorias, valem em qualquer prova, porque não mudam colisão, nota nem sorteio: na
+  luta, o `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo dos tiros
+  do professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro atrás
+  dele, e a fala sobe para cima dele: as duas contas seguem o tamanho de cada um
   (`Enfeites::AtrasDoChapeu` e `AlturaDaFala`). Ele vai no lugar do capelo, menos na festa da
   formatura. Os nomes, as piadas e as frases estão em `cosmeticos.json`
   (`arquivos-de-dados.md`), e o que o aluno tem e usa, na ficha (`"cosmeticos"`).
