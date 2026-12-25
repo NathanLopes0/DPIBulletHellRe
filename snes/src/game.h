@@ -41,6 +41,7 @@ extern u16 fase_quadros;
 extern u8 p_slow[2];               /* quadros andando devagar (a regra de CSS pesa) */
 extern u8 p_freeze[2];             /* quadros travado (o alert() do JavaScript) */
 extern u16 p_elixir[2];            /* quadros com o Elixir */
+extern u8 rigor;                  /* no semestre: cada grau tira 15% mais nota por acerto sofrido */
 extern u16 gain_mult;              /* o ganho dos acertos no professor, em 1/256 */
 extern u8 boss_pal;                /* a paleta do professor (2; 7 = lampejo) */
 
@@ -52,7 +53,7 @@ extern s16 evc_x, evc_y;
 /* ---- efeitos */
 #define MAXFX 12
 #define FX_RISE 1
-#define FX_HEART 2
+#define FX_VALEU 2
 #define FX_SPARK 3
 #define FX_SINAL 4
 extern u8 fx_type[MAXFX], fx_t[MAXFX];

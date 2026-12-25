@@ -54,6 +54,9 @@ CHEFES = [
     ('mauro', 0x1F, 'MU', 'Mauro', [('SIMPLEX', 'siga a seta c'), ('REDES', 'corte os arcos finos'),
                                     ('INTEIRA', 'fique no melhor z'), ('NÃO LINEAR', 'o vale mais fundo')]),
 ]
+# quem nao e chefe mas mora num banco e entra pelas mesmas entradas (liga.py): (chave, banco)
+MORADORES = [('semestre', 0x16)]
+
 NOVOS = [c for c in CHEFES if c[0] not in ('lucas', 'andre')]
 
 

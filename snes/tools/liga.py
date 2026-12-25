@@ -20,17 +20,18 @@ OUT = sys.argv[1]
 OVL = 0x1880                       # onde comecam as variaveis do chefe da vez
 # no fim do banco de cada chefe, os quadros do professor (6 de 768 bytes; o generico nao se mexe)
 QUADRO = 768
-QUADROS = {'generico': 1}
+QUADROS = {'generico': 1, 'semestre': 0}
+TODOS = [c[:2] for c in chefes.CHEFES] + chefes.MORADORES
 FIM = 0x1E00                       # dali em diante, a pilha do C
 
-por_banco = {c[1]: c[0] for c in chefes.CHEFES}
+por_banco = {c[1]: c[0] for c in TODOS}
 # dois chefes pequenos podem dividir um banco: o segundo tem lugar 1, com as entradas e os quadros dele
 # logo depois e logo antes dos do primeiro
 LUGAR = {}
-for i, c in enumerate(chefes.CHEFES):
-    LUGAR[c[0]] = sum(1 for d in chefes.CHEFES[:i] if d[1] == c[1])
+for i, c in enumerate(TODOS):
+    LUGAR[c[0]] = sum(1 for d in TODOS[:i] if d[1] == c[1])
 ARTE, livre = {}, {}
-for key, b, *_ in chefes.CHEFES:
+for key, b in TODOS:
     livre[b] = ARTE[key] = livre.get(b, 0x10000) - QUADRO * QUADROS.get(key, 6)
 mem, seg = [], []
 for b in range(32):
@@ -48,14 +49,14 @@ for b in range(32):
             seg.append('SPCDATA: load = ROM5, type = ro, define = yes;')
         else:
             seg.append(f'BANK{b:X}: load = ROM{b:X}, type = ro, optional = yes;')
-for key, b, *_ in chefes.CHEFES:
+for key, b in TODOS:
     k, l = key.upper(), LUGAR[key]
     mem.append(f'OVL{b:X}_{l}: start = ${OVL:04X}, size = ${FIM - OVL:04X}, type = rw;')
     # a ordem dentro do banco: as entradas, o codigo, as constantes e, no fim, os quadros (o lugar 1 antes)
     seg += [(b, 0, l, f'{k}ENTRA: load = HI{b:X}, type = ro, start = ${0xA800 + 24 * l:04X};'),
             (b, 1, l, f'{k}CODE: load = HI{b:X}, type = ro;'),
             (b, 2, l, f'{k}RO: load = HI{b:X}, type = ro, optional = yes;'),
-            (b, 3, -l, f'{k}ARTE: load = HI{b:X}, type = ro, start = ${ARTE[key]:04X};'),
+            (b, 3, -l, f'{k}ARTE: load = HI{b:X}, type = ro, optional = yes, start = ${ARTE[key]:04X};'),
             (b, 4, l, f'{k}BSS: load = OVL{b:X}_{l}, type = bss, optional = yes;')]
 seg = [t if isinstance(t, str) else t[3] for t in sorted(seg, key=lambda t: (0,) if isinstance(t, str) else t[:3])]
 with open(os.path.join(OUT, 'snes.cfg'), 'w') as f:
@@ -90,17 +91,18 @@ FEATURES {{
 ENTRADAS = ['begin', 'phase', 'update', 'draw', 'event', 'end']
 with open(os.path.join(OUT, 'entradas.s'), 'w') as f:
     f.write('; gerado por tools/liga.py\n.p816\n.export _chefe_banco\n')
-    for key, *_ in chefes.CHEFES:
+    for key, _ in TODOS:
         f.write(f'.segment "{key.upper()}ENTRA"\n')
         for e in ENTRADAS:
             f.write(f'        .import _{key}_{e}\n        jsr _{key}_{e}\n        rtl\n')
-        f.write(f'.segment "{key.upper()}ARTE"\n        .incbin "gen/prof_{key}.bin", 0, {QUADRO * QUADROS.get(key, 6)}\n')
-    f.write('.segment "RODATA"\n_chefe_banco: .byte ' + ', '.join(f'${0x80 + c[1]:02X}' for c in chefes.CHEFES) + '\n')
-    f.write('.export _chefe_entra, _chefe_arte\n_chefe_entra: .byte ' + ', '.join(str(24 * LUGAR[c[0]]) for c in chefes.CHEFES)
-            + '\n_chefe_arte: .word ' + ', '.join(f'${ARTE[c[0]]:04X}' for c in chefes.CHEFES) + '\n')
+        if QUADROS.get(key, 6):
+            f.write(f'.segment "{key.upper()}ARTE"\n        .incbin "gen/prof_{key}.bin", 0, {QUADRO * QUADROS.get(key, 6)}\n')
+    f.write('.segment "RODATA"\n_chefe_banco: .byte ' + ', '.join(f'${0x80 + c[1]:02X}' for c in TODOS) + '\n')
+    f.write('.export _chefe_entra, _chefe_arte\n_chefe_entra: .byte ' + ', '.join(str(24 * LUGAR[c[0]]) for c in TODOS)
+            + '\n_chefe_arte: .word ' + ', '.join(f'${ARTE[c[0]]:04X}' for c in TODOS) + '\n')
 with open(os.path.join(OUT, 'chefes.h'), 'w') as f:
     f.write('/* gerado por tools/liga.py */\n#ifndef CHEFES_H\n#define CHEFES_H\n')
-    for i, (key, *_) in enumerate(chefes.CHEFES):
+    for i, (key, _) in enumerate(TODOS):
         f.write(f'#define CH_{key.upper()} {i}\n')
     for i, e in enumerate(ENTRADAS):
         f.write(f'#define EN_{e.upper()} {i * 4}\n')

@@ -12,10 +12,10 @@ python3 tools/data.py build/gen "$ORIG"
 python3 tools/assets.py build/gen
 python3 tools/liga.py build/gen
 OBJS=
-for n in core main $CHEFES; do
+for n in core main $CHEFES semestre; do
   python3 tools/texto.py src/$n.c build/gen/$n.c
 done
-for n in core main strings $CHEFES; do
+for n in core main strings $CHEFES semestre; do
   cc65 -O -Oirs --cpu 65c02 -t none -I src -I build/gen build/gen/$n.c -o build/obj/$n.s
   ca65 --cpu 65c02 build/obj/$n.s -o build/obj/$n.o
   OBJS="$OBJS build/obj/$n.o"

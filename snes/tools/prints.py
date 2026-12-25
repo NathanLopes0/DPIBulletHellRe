@@ -63,14 +63,14 @@ def telas(_):
     g.r.sram(provas.save_cheio())
     g.r.run(200)
     g.r.screenshot(f'{OUT}/titulo.png')
-    for _ in range(3):
+    for _ in range(4):
         g.r.run(2, bit(DOWN)); g.r.run(8)
     g.r.run(2, bit(B)); g.r.run(20)
     for _ in range(4):
         g.r.run(2, bit(RIGHT)); g.r.run(12)
     g.r.screenshot(f'{OUT}/personagem.png')
     g.r.run(2, bit(B)); g.r.run(20)
-    for _ in range(3):
+    for _ in range(4):
         g.r.run(2, bit(UP)); g.r.run(8)
     g.r.run(2, bit(B)); g.r.run(100)
     g.r.run(2, bit(X)); g.r.run(30)

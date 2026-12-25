@@ -26,6 +26,8 @@ Tiradas do emulador (snes9x) por `tools/prints.py`, com o bot jogando. As das pr
 | Título | A grade no meio do curso: verde é aprovada, azul é aberta, cinza é trancada |
 | ![Boletim](docs/prints/boletim.png) | ![A personagem](docs/prints/personagem.png) |
 | O boletim, com as menções | A personagem montável |
+| ![Modo Semestre](docs/prints/semestre.png) | ![O fim do semestre](docs/prints/semestre-fim.png) |
+| Modo Semestre: um aprendizado entre três | As oito provas e o CR |
 | ![Modo dupla](docs/prints/dupla.png) | ![Resultado](docs/prints/resultado.png) |
 | Dupla: os Pontos Extras gastos juntos (sincronia) | O resultado, com a nota cheia |
 
@@ -57,12 +59,40 @@ se ela está trancada, o que falta para abrir.
 - **Normal e Difícil**: no Difícil, os tiros correm 1/4 mais, saem mais tiros em quase todo ataque e a
   invencibilidade depois de um acerto cai de 2 s para 0,75 s. Cada nível guarda as suas notas.
 - **Menções**: as onze do PC (aprovação, 80, 90, nota cheia, no Difícil, em dupla, orientou um TCC,
-  quietinho da turma, intocável, prestando atenção e sentar na frente). O **boletim** mostra as de cada
+  quietinhe da turma, intocável, prestando atenção e sentar na frente). O **boletim** mostra as de cada
   matéria e o CR.
 - **Personagem**: corte, tom de pele, cor do cabelo, camisa e calça de cada jogador, com os cortes do PC.
 
 Tudo fica gravado na SRAM do cartucho (`.srm` nos emuladores). O save das ROMs anteriores é convertido:
 as notas ficam, e as aprovações saem delas.
+
+## O Modo Semestre
+
+Abre no menu do título depois de passar no TCC. São **oito provas seguidas**, sorteadas pelos grupos de
+`Assets/semestre.json` (três fáceis, duas médias, duas difíceis e uma optativa), a primeira no Normal e as
+outras no Difícil. Reprovar encerra o semestre. As notas não mexem no curso: ficam gravados só o recorde (as
+aprovadas e o CR) do solo e o da dupla.
+
+A cada aprovação, um **aprendizado** entre três, dos doze que há. Todos agem sozinhos, e em dupla valem para os
+dois:
+
+| Aprendizado | O que faz |
+|---|---|
+| Ponto Extra | sem ele, o semestre não tem a estrela: ela volta a cair, e a prova começa com uma |
+| Threads | perguntando, saem mais duas Dúvidas, uma de cada lado |
+| Agente | pergunta sozinho, embaixo do professor |
+| Rollback | o primeiro acerto sofrido da fase não tira nota |
+| Teste unitário | um escudo de 3 s a cada 15 |
+| Coleta de lixo | a cada 8 s somem os tiros da metade de baixo |
+| Interrupção | um acerto sofrido apaga os outros tiros |
+| Árvore AVL | andar 1/4 mais depressa |
+| Guloso | a pergunta de perto vale o dobro |
+| Regressão | acertar vale mais enquanto ninguém apanha na fase |
+| Try / except | o dobro do tempo invencível depois de um acerto |
+| Dropout | some o tiro mais perto, um por segundo |
+
+Da terceira prova em diante chovem tiros a mais, lentos (o agravante), e da quinta em diante um acerto sofrido
+tira até 45% mais nota (o aperto).
 
 ## As provas
 
@@ -323,7 +353,8 @@ e usar o Ponto Extra.
 
 - **A Nota no lugar das vidas**: cada Dúvida que acerta o professor sobe a nota, com ganho menor
   acima de 60 (a curva `((110 − n)/50)^1,5`). Cada acerto sofrido tira 6 pontos. Com 3 acertos
-  sofridos, a nota cheia (100) deixa de ser possível.
+  sofridos, a nota cheia (100) deixa de ser possível, e o jogo avisa. Quem chega ao 100 vê a nota piscar em
+  dourado.
 - **Pergunta de perto vale mais**: até 1,5× o ganho. Perto o bastante, o "!" vira "!!".
 - **Bônus de fase limpa** (+12) e o **desfecho da terceira fase**: abaixo de 40 reprova, 60 ou mais
   aprova, entre 40 e 60 (ou com nota cheia) vai para o **exame final**.
@@ -332,7 +363,7 @@ e usar o Ponto Extra.
   Extra vira um escudo para o parceiro, e gastos juntos (até 0,5 s) dão a **sincronia**.
 - **Dupla**: a nota é uma só. Ganhos e perdas são repartidos, e a perda é aliviada em 0,8. O professor
   mira em quem mais acerta (um "v" vermelho mostra quem). Derrubar um projétil que ia no parceiro é
-  uma **cobertura**, que vale inteira e faz subir um coração.
+  uma **cobertura**, que vale inteira e faz subir uma joinha.
 
 ## Por dentro
 
@@ -386,6 +417,7 @@ snes/
   rom/             a ROM pronta
   docs/prints/     as capturas deste README
   src/
+    semestre.c     o Modo Semestre: os aprendizados e as telas dele (no banco do Júlio)
     main.c         banco 0: título, grade, boletim, personagem, resultado e o laço da batalha
     <professor>.c  um banco cada (mauro e generico dividem um): andre, salles, ricardo, thiago, luizinho, vladimir, arroyo, julio,
                    marialucia, lucas, vitor, goulart, hugo, daniel, michel, sabrina, ferreira e
@@ -412,6 +444,7 @@ snes/
     retro.py       frontend libretro sem janela, para os testes
     bot.py         um jogador automático que desvia lendo a RAM
     provas.py      joga as provas com o bot e mede os quadros atrasados
+    semestre.py    joga o Modo Semestre inteiro
     desbloqueio.py confere a grade, do cartucho vazio até o TCC
     prints.py      tira as capturas deste README
 ```
@@ -427,6 +460,7 @@ cd snes
 python3 tools/provas.py --exame              # todas as provas, solo, no Normal
 python3 tools/provas.py --exame --dupla --dificil
 python3 tools/provas.py hugo --fotos 240     # uma só, com uma folha de capturas em build/provas/
+python3 tools/semestre.py                    # o Modo Semestre, da abertura ao recorde
 python3 tools/desbloqueio.py                 # a grade, a SRAM e o save antigo
 ```
 
@@ -451,7 +485,7 @@ em 43 no fim da terceira fase, para o exame final entrar. Medido com ele:
 
 - **Matrícula e ranking**: servem para o gabinete, onde muita gente divide a mesma máquina. O cartucho é de
   uma casa só, e o save já guarda as notas.
-- **Modo Semestre**: é quase um segundo jogo (as cartas, os combos, o caderno, as conexões), com efeitos que
-  se somam aos do professor na mesma luta. Fica no PC.
+- **O resto do Modo Semestre**: os sete poderes de cada matéria, os combos, as conexões, as horas complementares, as fases extras
+  e os agravantes de cada matéria. No cartucho ficam as oito provas e doze aprendizados.
 - **Raspão, nota extra e ajuste automático da dificuldade**: ficam no PC.
 - **Uma música para cada prova**: a música do PC não cabe na memória de áudio do SNES.

@@ -10,6 +10,7 @@
 
 #include <string.h>
 #include "game.h"
+#include "semestre.h"
 
 /* os graficos do chefe b (assets.h): 0 sprites, 1 cores, 2 fundo, 3 mapa do fundo */
 #define AS_DO_CHEFE(b, k) (u8)(AS_CHEFES + ((b) << 2) + (k))
@@ -224,10 +225,22 @@ static u8 anim;
 static u8 prof_q;                              /* 1 + o quadro que esta na VRAM; 0 = nenhum */
 
 static void entra_no_chefe(u8 c) {
-    boss_bank = chefe_banco[c];
+    boss_bank = prof_banco = chefe_banco[c];
     boss_entra = chefe_entra[c];
     prof_arte = chefe_arte[c];
     prof_q = 0;
+}
+
+/* uma entrada de semestre.c, sem perder o chefe da vez */
+static void sem_call(u8 entrada) {
+    static u8 b, e;
+    b = boss_bank;
+    e = boss_entra;
+    boss_bank = chefe_banco[CH_SEMESTRE];
+    boss_entra = chefe_entra[CH_SEMESTRE];
+    chefe_call(entrada);
+    boss_bank = b;
+    boss_entra = e;
 }
 
 static void draw_boss(s16 x, s16 y, u8 pal) {
@@ -330,15 +343,15 @@ static void aprovadas_line(u8 x, u8 y) {
 /* ================================================================== titulo */
 static u8 menu_sel;
 
-#define NMENU 5
+#define NMENU 6
 
 static void draw_menu(void) {
     u8 i;
-    static const char* const items[NMENU] = { S_SOLO, S_DUPLA, S_TUTORIAL, S_PERSONAGEM, S_COMO };
+    static const char* const items[NMENU] = { S_SOLO, S_DUPLA, S_TUTORIAL, S_SEMESTRE, S_PERSONAGEM, S_COMO };
     for (i = 0; i < NMENU; ++i) {
-        clear_row(14 + i * 2);
-        txt(11, 14 + i * 2, menu_sel == i ? 1 : 0, items[i]);
-        if (menu_sel == i) putch(9, 14 + i * 2, 1, CH_TRI_R);
+        clear_row(13 + i * 2);
+        txt(11, 13 + i * 2, menu_sel == i ? 1 : 0, items[i]);
+        if (menu_sel == i) putch(9, 13 + i * 2, 1, CH_TRI_R);
     }
 }
 
@@ -371,7 +384,8 @@ static void como_jogar(void) {
 }
 
 static void title_text(void) {
-    txtc(12, 7, S_SUBTITULO);
+    clear_row(12);
+    txtc(11, 7, S_SUBTITULO);
     draw_menu();
     clear_row(25);
     aprovadas_line(9, 25);
@@ -460,7 +474,7 @@ static u8 codigo(void) {
     return 0;
 }
 
-/* 1 solo, 2 dupla, 3 tutorial */
+/* 1 solo, 2 dupla, 3 tutorial, 4 semestre */
 static u8 title(void) {
     u16 t = 0;
     screen_off();
@@ -503,9 +517,13 @@ static u8 title(void) {
         }
         /* no meio do codigo secreto, o B e do codigo */
         if ((pad_new[0] & (K_B | K_START | K_A)) && codigo_n != 9) {
-            if (menu_sel >= 3) {
+            if (menu_sel == 3 && !aprovada(MAT_TCC)) {
+                clear_row(26);
+                txtc(26, 4, S_SEM_FECHADO);
+                play(SFX_REPROVADO, 3);
+            } else if (menu_sel >= 4) {
                 play(SFX_TOQUE, 3);
-                if (menu_sel == 3) personagem(); else como_jogar();
+                if (menu_sel == 4) personagem(); else como_jogar();
                 title_text();
             } else {
                 play(SFX_PONTO_EXTRA, 3);
@@ -893,6 +911,7 @@ static u8 star_on, star_cnt;
 static s16 star_x, star_y;
 static u8 announce_t;
 static u8 sec_left, sec_frames;
+static u8 cem;                                  /* bit 0: a nota chegou a 100; bit 1: o 100 saiu do alcance */
 
 static void fx_draw(void) {
     u8 i, k;
@@ -905,7 +924,7 @@ static void fx_draw(void) {
             if (fx_t[i] & 1) --fx_y[i];
             spr(fx_x[i] - 4, fx_y[i] - 4, fx_tile[i], 0);
             break;
-        case FX_HEART:
+        case FX_VALEU:
             if (!(fx_t[i] & 3)) --fx_y[i];
             spr(fx_x[i] - 4, fx_y[i] - 4, fx_tile[i], 0);
             break;
@@ -954,7 +973,7 @@ static u16 near_factor(u8 p) {
 
 /* ---- HUD */
 static void hud_nota(void) {
-    u8 pal = nota >= 10000 ? 1 : nota >= 6000 ? 5 : nota >= 4000 ? 1 : 4;
+    u8 pal = nota >= 10000 ? (frame_count & 8 ? 1 : 0) : nota >= 6000 ? 5 : nota >= 4000 ? 1 : 4;
     txt(1, 1, 0, S_NOTA);
     clear_cols(6, 1, 5);
     fmt_nota(nota);
@@ -1027,6 +1046,7 @@ static void player_update(u8 p) {
     sp = focus[p] ? 12 : 24;           /* 1,5 px por quadro; metade no foco */
     if (p_freeze[p]) { sp = sp / 5; --p_freeze[p]; }
     else if (p_slow[p]) { sp = (sp * 3) / 5; --p_slow[p]; }
+    if (TEM(C_VELOZ)) sp += sp >> 2;
     if (p_elixir[p]) { sp += sp >> 2; --p_elixir[p]; }
     if (k & K_LEFT) dx = -sp;
     if (k & K_RIGHT) dx = sp;
@@ -1112,7 +1132,7 @@ static void process_events(void) {
             fx_add(FX_RISE, evc_x, evc_y,
                    f >= 346 ? (p ? TA(T_RESP22, A_RESP22) : TA(T_RESP21, A_RESP21))
                             : (p ? TA(T_RESP2, A_RESP2) : TA(T_RESP1, A_RESP1)), 20);
-            if (++star_cnt >= 80 && !star_on) {      /* PontoExtra::kAcertosParaCair */
+            if (++star_cnt >= 80 && !star_on && (!sem_on || TEM(C_PONTO))) {      /* PontoExtra::kAcertosParaCair */
                 star_cnt = 0;
                 star_on = 1;
                 star_x = boss_px;
@@ -1131,8 +1151,8 @@ static void process_events(void) {
             if (nplayers == 2 && tgt && tgt != p + 1) {
                 add_nota(48);
                 ++covers;
-                fx_add(FX_HEART, ppx(tgt - 1), ppy(tgt - 1) - 18,
-                       p ? TA(T_CORACAO2, A_CORACAO2) : TA(T_CORACAO1, A_CORACAO1), 40);
+                fx_add(FX_VALEU, ppx(tgt - 1), ppy(tgt - 1) - 18,
+                       p ? TA(T_JOINHA2, A_JOINHA2) : TA(T_JOINHA1, A_JOINHA1), 40);
             } else {
                 add_nota(nplayers == 1 ? 48 : 24);
             }
@@ -1256,7 +1276,9 @@ static void battle_setup(void) {
     nota = NOTA_INICIAL;
     hits_taken = 0;
     tiros = de_perto = 0;
-    dificil = materia == MAT_TUTORIAL ? 0 : sv_nivel;
+    dificil = materia == MAT_TUTORIAL ? 0 : sem_on ? et_dificil[sem_etapa] : sv_nivel;
+    rigor = sem_on ? et_aperto[sem_etapa] : 0;
+    cem = 0;
     fases_n = 3;
     tem_exame = 1;
     fase_quadros = FASE_QUADROS;
@@ -1293,6 +1315,7 @@ static void battle_setup(void) {
     bossx = boss_px << 4;
     bossy = (boss_py + 2) << 4;
     chefe_call(EN_BEGIN);
+    if (sem_on) sem_call(EN_BEGIN);
     start_phase(0);
     hud_nota();
     hud_extras();
@@ -1322,6 +1345,7 @@ static void battle(void) {
         if (!result) {
             ++boss_t;
             chefe_call(EN_UPDATE);
+            if (sem_on) sem_call(EN_UPDATE);
             bossx = boss_px << 4;
             bossy = (boss_py + 2) << 4;
             ++phase_t;
@@ -1345,7 +1369,18 @@ static void battle(void) {
         if (hud_dirty) {
             hud_dirty = 0;
             hud_nota();
-        }
+            if (nota >= 10000 && !(cem & 1)) {  /* a festa do 100: o aviso, o clarao e as estrelas na nota */
+                cem |= 1;
+                message(S_CEM, 1);
+                play(SFX_EXPLICOU, 3);
+                flash_r = flash_g = 10;
+                for (p = 0; p < 5; ++p) fx_add(FX_RISE, 44 + (p << 3), 26 + ((p & 1) << 2), TA(T_ESTRELA, A_ESTRELA), 40);
+            }
+            if (hits_taken >= 3 && !(cem & 2)) {
+                cem |= 2;
+                message(S_CEM_PERDIDO, 6);
+            }
+        } else if (nota >= 10000 && !(anim & 7)) hud_nota();   /* o 100 fica piscando em dourado */
         if (!result) hud_time();
         if (announce_t && !--announce_t) {
             clear_row(12);
@@ -1420,9 +1455,9 @@ static u16 mencoes_da_prova(void) {
 }
 
 static void result_screen(void) {
-    u8 rec = 0, k = (sv_nivel << 1) + nplayers - 1, i;
+    u8 rec = 0, k = (dificil << 1) + nplayers - 1, i;
     u16 t = 0, novas = 0, m;
-    if (materia != MAT_TUTORIAL) {
+    if (materia != MAT_TUTORIAL && !sem_on) {   /* o semestre nao mexe no curso */
         if (nota > sv_best[materia][k]) {
             sv_best[materia][k] = nota;
             rec = 1;
@@ -1465,7 +1500,7 @@ static void result_screen(void) {
     stat_line(16, S_SOFRIDOS, hits_taken);
     stat_line(18, S_PONTOS, spent);
     if (nplayers == 2) stat_line(20, S_COBERTURAS, covers);
-    if (sv_nivel && materia != MAT_TUTORIAL) txtc(5, 4, S_DIFICIL);
+    if (dificil) txtc(5, 4, S_DIFICIL);
     if (rec) txtc(21, 1, S_NOVO);
     if (novas) {                                /* uma linha: os nomes ate caberem */
         ln_reset();
@@ -1478,7 +1513,7 @@ static void result_screen(void) {
         txtc(22, 7, S_MENCAO_NOVA);
         txtc(23, 1, line);
     }
-    txtc(25, 6, S_VOLTA);
+    txtc(25, 6, sem_on ? S_PAUSA1 : S_VOLTA);
     bg3_upload();
     oam_begin();
     oam_finish();
@@ -1497,6 +1532,117 @@ static void result_screen(void) {
     fade_out();
 }
 
+/* ================================================================== o Modo Semestre (semestre.c) */
+#define sv_sem (&save_buf[nplayers == 2 ? 220 : 217])   /* o recorde: aprovadas e CR, solo e dupla */
+static u8 sem_plano[NETAPAS];
+static u16 sem_nota[NETAPAS];
+
+/* de cada grupo saem tantas materias quantas etapas ele tem, da mais facil para a mais dificil */
+static void planeja(void) {
+    u8 g, i, e = 0, falta, resta;
+    for (g = 0; g < NGRUPOS; ++g) {
+        for (i = falta = 0; i < NETAPAS; ++i) if (et_grupo[i] == g) ++falta;
+        resta = sem_quantas[g];
+        for (i = 0; falta; ++i, --resta) {
+            if ((u8)((rnd() >> 3) % resta) >= falta) continue;
+            sem_plano[e++] = sem_grupo[g][i];
+            --falta;
+        }
+    }
+}
+
+static void linha_da_prova(u8 y, u8 i, u8 pal, u8 cabe) {
+    putch(1, y, pal, '1' + i);
+    txt(3, y, pal, mat_codigo[sem_plano[i]]);
+    ln_reset();
+    ln_add(mat_nome[sem_plano[i]]);
+    if (line_n > cabe) { line[cabe - 1] = '.'; line[cabe] = 0; }
+    txt(11, y, pal, line);
+}
+
+static u8 tela_do_semestre(u8 qual) {
+    u8 i, n = sem_etapa;
+    u8 t = 0;
+    u16 cr = 0;
+    sem_tela = qual;
+    sem_fim = 0;
+    screen_off();
+    video_common(AS_OBJ_GRADE);
+    arg0 = AS_CG_GRADE; cgram_load();
+    veste_todos();
+    load(AS_CORREDOR, 0x0000);
+    load(AS_CORREDOR_MAP, 0x5800);
+    REG(0x212C) = 0x15;
+    if (qual == SEM_CARTA) {
+        txt(1, 22, 7, S_SEM_PROXIMA);
+        linha_da_prova(23, n, 0, 20);
+    } else if (qual == SEM_FIM) {               /* n provas feitas; so a ultima pode ser reprovada */
+        i = n && sem_nota[n - 1] < 6000 ? n - 1 : n;
+        txtc(2, i == NETAPAS ? 1 : 4, i == NETAPAS ? S_SEM_CONCLUIDO : S_SEM_ACABOU);
+        t = i;
+        for (i = 0; i < n; ++i) {
+            linha_da_prova(5 + i, i, 0, 15);
+            fmt_nota(sem_nota[i]);
+            txt(31 - slen(nbuf), 5 + i, sem_nota[i] >= 6000 ? 5 : 4, nbuf);
+            /* a media sem somar tudo, que nao cabe em 16 bits */
+            cr = i ? cr + ((s16)(sem_nota[i] - cr) / (s16)(i + 1)) : sem_nota[0];
+        }
+        ln_reset(); ln_add(S_CR); ln_ch(' '); fmt_nota(cr); ln_add(nbuf);
+        txtc(15, 1, line);
+        if (n && (t > sv_sem[0] || (t == sv_sem[0] && cr > *(u16*)&sv_sem[1]))) {
+            sv_sem[0] = t;
+            *(u16*)&sv_sem[1] = cr;
+            store_save();
+            txtc(17, 1, S_NOVO);
+        }
+        txtc(26, 6, S_VOLTA);
+    }
+    sem_call(EN_PHASE);
+    bg3_upload();
+    oam_begin();
+    oam_finish();
+    fade_in();
+    while (!sem_fim) {
+        ++t;
+        oam_begin();
+        if (qual == SEM_ABRE) {
+            draw_player(0, nplayers == 2 ? 112 : 128, 196, (u8)((t >> 4) & 3));
+            if (nplayers == 2) draw_player(1, 144, 196, (u8)((t >> 4) + 2 & 3));
+        }
+        oam_finish();
+        wait_frame();
+        read_pads();
+        rnd();
+        sem_call(EN_DRAW);
+    }
+    fade_out();
+    return sem_fim;
+}
+
+static void semestre(void) {
+    nplayers = 1;
+    sem_etapa = 0;
+    if (tela_do_semestre(SEM_ABRE) == 2) return;
+    planeja();
+    sem_on = 1;
+    sem_cartas = 0;
+    orientador = 255;
+    for (;;) {
+        materia = sem_plano[sem_etapa];
+        boss_id = mat_chefe[materia];
+        sem_agravante = et_agravante[sem_etapa];
+        battle();
+        if (result == 3) break;                 /* saiu no meio: a prova nao conta */
+        result_screen();
+        sem_nota[sem_etapa++] = nota;
+        if (result != 1 || sem_etapa == NETAPAS) break;
+        tela_do_semestre(SEM_CARTA);
+    }
+    tela_do_semestre(SEM_FIM);
+    sem_on = 0;
+    sem_cartas = 0;
+}
+
 /* ================================================================== */
 void main(void) {
     u8 m;
@@ -1513,6 +1659,7 @@ void main(void) {
             if (result != 3) result_screen();
             continue;
         }
+        if (m == 4) { semestre(); continue; }
         nplayers = m;
         for (;;) {
             m = grade();
