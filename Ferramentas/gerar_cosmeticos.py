@@ -680,7 +680,7 @@ def onibus():
         d.line((45, 6 + y, 46, 9 + y), fill=CORES["w"])
         # O nome vira um rabisco: quando ele anda para a esquerda, a arte sai espelhada.
         d.rounded_rectangle((23, 13 + y, 34, 17 + y), 1, fill=tijolo)
-        por(img, arte(["w.w.w.w.w.", "wwwwwwwwww", ".w.w.w.w.w"]), 24, 14 + y)
+        por(img, arte(["w.ww.www.w", "wwww.w.www", "ww.www.w.w"]), 24, 14 + y)
         por(img, arte(["..YYYYY..", ".YwwwwwY.", "YwwwwmwwY", "YwwmmmmmY", "YwmmmkmmY", "YmmmmmmmY", "YmmmmmMMY", ".YmmmmwY.",
                        "..YYYYY.."]), 14, 12 + y)
         d.polygon([(43, 18 + y), (50, 16 + y), (50, 20 + y), (43, 20 + y)], fill=azul)
