@@ -1,7 +1,8 @@
 //
 // A avaliacao preguicosa (INF 340, o Luizinho) valendo na luta: uma Duvida do gatilho em cada quatro nao
 // e avaliada - fica parada onde saiu, como um thunk. Quando o professor passa em cima dela, ela e
-// forcada e solta tres Duvidas para o alto. Cabem quatro no campo; a quinta forca a mais velha.
+// forcada e solta tres Duvidas para o alto. Cabem quatro no campo; a quinta forca a mais velha. Na conexao
+// alocacao preguicosa, as soltas perseguem os destrutiveis mais perto; sem nenhum, o professor.
 //
 
 #include "Campo.h"
@@ -10,6 +11,7 @@
 #include <array>
 #include <cstdint>
 #include <deque>
+#include <limits>
 #include <unordered_set>
 #include <vector>
 
@@ -18,9 +20,12 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Actors/Teachers/Boss.h"
+#include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
+#include "../../../Components/ColliderComponents/CentroDe.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF340.h"
 
 namespace PoderesDoAluno {
@@ -55,6 +60,7 @@ namespace {
             mForcados.erase(std::remove_if(mForcados.begin(), mForcados.end(),
                                            [](const Forcado& f) { return f.idade > kVidaDoForcado; }),
                             mForcados.end());
+            Guiar(campo);
             Adiar(campo);
             // O professor passa em cima: o thunk da coluna dele e forcado. O que nasceu com ele em cima
             // espera ele sair da coluna e voltar (Forca).
@@ -86,6 +92,8 @@ namespace {
                     l.Acrescentar(Vector2(c.x, y), Vector2(c.x, y - kTraco), campo.Cor(70));
                 }
             }
+            // As guiadas: o tracejado ate o que cada uma persegue.
+            for (const Mira& m : mMiras) Tracejado(l, m.de, m.ate, kTraco, campo.Relogio() * 90.0f, 2.0f, campo.Cor(170));
             // Forcado: o lambda virou '!', e a caixa abre.
             for (const Forcado& fo : mForcados) {
                 const float u = fo.idade / kVidaDoForcado;
@@ -104,9 +112,11 @@ namespace {
             return {false, static_cast<float>(mDuvidas % kCadaQuantas) / static_cast<float>(kCadaQuantas - 1)};
         }
 
-        /// Agir agora (a compilacao, S12): a analise de rigor do -O2 forca os thunks todos de uma vez.
+        /// Agir agora (a compilacao, S12): a analise de rigor do -O2 forca os thunks todos de uma vez. Puxada
+        /// pela conexao (a alocacao preguicosa), as Duvidas deles saem guiadas.
         void AgirAgora(Campo& campo) override {
-            for (const Thunk& th : mThunks) Forcar(campo, th.onde);
+            const bool guiadas = campo.Puxado(*this);
+            for (const Thunk& th : mThunks) Forcar(campo, th.onde, guiadas);
             mThunks.clear();
         }
 
@@ -140,6 +150,45 @@ namespace {
             }
         }
 
+        /// As que a conexao soltou viram, a cada quadro, para o destrutivel que lhes cabe (Repartir), ou para o
+        /// professor.
+        void Guiar(Campo& campo) {
+            mMiras.clear();
+            ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
+            if (mGuiadas.empty() || !gerente) return;
+            std::vector<PlayerProjectile*> guiadas;
+            std::vector<Vector2> onde;
+            std::unordered_set<std::uint64_t> vivas;
+            for (const auto& tiro : gerente->GetPlayerProjectiles()) {
+                if (!campo.MinhaNoAr(tiro.get()) || tiro->Murchando() || mGuiadas.count(tiro->Id()) == 0) continue;
+                vivas.insert(tiro->Id());
+                // A que outro poder segura (Campo::Prender) fica com ele.
+                if (campo.Presa(tiro->Id())) continue;
+                guiadas.push_back(tiro.get());
+                onde.push_back(tiro->GetPosition());
+            }
+            SoAsVivas(mGuiadas, vivas);
+            std::vector<Vector2> alvos;
+            for (const BossProjectile* p : campo.TirosEmVolta(std::numeric_limits<float>::infinity())) {
+                if (p->Derrubavel() && !p->Blindado()) alvos.push_back(CentroDe(*p));
+            }
+            const std::vector<int> quais = Repartir(onde, alvos);
+            for (std::size_t k = 0; k < guiadas.size(); ++k) {
+                auto* corpo = guiadas[k]->GetComponent<RigidBodyComponent>();
+                if (!corpo) continue;
+                Vector2 rumo = campo.RumoAoProfessor(onde[k]);
+                if (quais[k] >= 0) {
+                    const Vector2 alvo = alvos[static_cast<std::size_t>(quais[k])];
+                    mMiras.push_back({onde[k], alvo});
+                    rumo = alvo - onde[k];
+                    // Em cima do alvo: a colisao resolve.
+                    if (rumo.LengthSq() < 1.0f) continue;
+                    rumo.Normalize();
+                }
+                corpo->SetVelocity(rumo * PlayerProjectile::kVelocidade);
+            }
+        }
+
         static bool ProfessorEmCima(const Campo& campo, const float x) {
             for (const Boss* corpo : campo.batalha.Corpos()) {
                 if (!corpo || corpo->GetState() != ActorState::Active) continue;
@@ -151,8 +200,11 @@ namespace {
         }
 
         /// Forcado: a rajada sobe em leque de onde ele estava.
-        void Forcar(Campo& campo, const Vector2 onde) {
-            for (int k = 0; k < kRajada; ++k) campo.aluno.DispararExtra(onde, Rumo(k));
+        void Forcar(Campo& campo, const Vector2 onde, const bool guiadas = false) {
+            for (int k = 0; k < kRajada; ++k) {
+                const PlayerProjectile* duvida = campo.aluno.DispararExtra(onde, Rumo(k));
+                if (guiadas && duvida) mGuiadas.insert(duvida->Id());
+            }
             mForcados.push_back({onde, 0.0f});
             // Ao lado do thunk: em cima do aluno ficam os carimbos dos outros poderes.
             mCarimbo.Bater("force", onde + Vector2(34.0f, -22.0f), campo.Cor());
@@ -171,6 +223,13 @@ namespace {
             bool saiu = false;
         };
         std::deque<Thunk> mThunks;
+        /// As Duvidas que a conexao soltou e ainda voam, e o que cada uma persegue no quadro.
+        std::unordered_set<std::uint64_t> mGuiadas;
+        struct Mira {
+            Vector2 de;
+            Vector2 ate;
+        };
+        std::vector<Mira> mMiras;
         float mPulsando = 0.0f;
         struct Forcado {
             Vector2 onde;

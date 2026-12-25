@@ -645,7 +645,9 @@ classe** dá o **combo** dela (D15).
   - **campo → interrupção** (`IRQ`): aos 6 s, e depois a cada 12 s, o professor
     para por 1 s (`Boss::Congelar`; com o `HLT`, vale o mais longo dos dois), e
     os poderes de campo agem juntos, com a vez 50% mais longa (`naVez` 1,5). O
-    professor parado fica entre colchetes.
+    professor parado fica entre colchetes. Com o `HLT` e a partição, o pivô empurra os
+    tiros congelados, e a vez dele só começa a contar quando o clock volta
+    (`Poder::EsperaOClock`): antes, o `HLT` devolvia cada tiro ao lugar, e ele não fazia nada.
   - **Ponto Extra → *overflow*** (4.8): cada acerto conta por três na próxima estrela —
     o professor solta o triplo —, **gastar limpa a tela toda**, e a que não cabe no bolso transborda: em vez de se
     perder, estoura numa onda curta (260 px) em volta do aluno. O registrador de oito
@@ -698,7 +700,7 @@ jogava quase não encontrava conexão nenhuma.
 
   | Conexão | Peças | O que muda | Limite |
   |---|---|---|---|
-  | *await* | `HLT` + *Promise* | as Dúvidas atiradas com o *clock* parado esperam no ar e saem juntas, no professor, quando ele volta | 6 por vez |
+  | *await* | `HLT` + *Promise* | as Dúvidas atiradas com o *clock* parado esperam no ar e saem juntas, no professor, quando ele volta, cada uma valendo por duas | 6 por vez |
   | teste de Turing | Turing + neurônio | cada disparo do neurônio faz a cabeça ler quatro casas na hora | uma vez a cada 2 s |
   | tabela particionada | `SELECT` + partição | com o corredor aberto, a consulta lê também as duas bordas: o derrubável vira Dúvida, e o professor numa delas leva | 8 linhas por corredor |
   | vetor ordenado | `ORDER BY` + predição | com os tiros em ordem, as cinco próximas Dúvidas preveem: num vetor ordenado, a predição de desvio acerta quase sempre | uma vez a cada 2 s |
@@ -734,7 +736,7 @@ jogava quase não encontrava conexão nenhuma.
   | contrapressão | LIMIT + produtor-consumidor | Gastar o Ponto Extra segura o produtor: o LIMIT começa na hora. | Sem esperar a vez dele. |
   | recompensa | aprendizado por reforço + caso de borda | Cada defeito que o caso de borda acha é uma recompensa: a próxima estrela vem mais cedo. | Vale 8 acertos, uma vez a cada 2 s. |
   | doze colunas | CSS responsivo + bootstrap | Gastar o Ponto Extra monta a grade: uma Dúvida sobe em cada coluna do campo. | Doze colunas, de lado a lado, como no Bootstrap. |
-  | alocação preguiçosa | avaliação preguiçosa + overcommit | Gastar o Ponto Extra cobra a memória prometida: as Dúvidas paradas são avaliadas já. | Todas de uma vez, três Dúvidas cada. |
+  | alocação preguiçosa | avaliação preguiçosa + overcommit | Gastar o Ponto Extra cobra a memória prometida: as Dúvidas paradas são avaliadas já, e cada uma persegue o destrutível mais perto (uma por alvo). | Todas de uma vez, três Dúvidas cada; as que ficam sem alvo vão no professor. |
   | backtracking | árvore de busca + n-rainhas | Quando as rainhas apagam tiros, a busca volta com a solução: Dúvidas no professor. | Quatro Dúvidas, uma vez a cada 8 s. |
   | superescalar | pipeline + semáforo | Quando a porta do semáforo fecha, os cinco estágios do pipeline saem de uma vez. | Cinco Dúvidas em leque, a cada vez do semáforo. |
   | finally | try/catch + return | O acerto que o try/catch captura traz o retorno de volta na hora, e ele chama de novo. | Sem retorno no campo, sai uma chamada nova, sem esperar as seis Dúvidas. |
