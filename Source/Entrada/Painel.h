@@ -124,7 +124,11 @@ struct Jeitos {
 /// PlayStation. Cabe depois de um artigo ("aperte o ...").
 [[nodiscard]] std::string NoTexto(Jogador quem, Botao botao, Jeito jeito);
 
-/// O mesmo para o botao de foco ("Botão 4", "SHIFT", "Triângulo"), os de sistema ("Start", "P", "Options") e
+/// O gatilho esquerdo do controle, que e o foco nele: "L2", "LT", "ZL". O botao de cima (o Botao 4 das telas)
+/// tambem foca.
+[[nodiscard]] const char* NomeDoGatilho(Jeito jeito);
+
+/// O mesmo para o botao de foco ("Botão 4", "SHIFT", "L2"), os de sistema ("Start", "P", "Options") e
 /// o manche ("Manche", "SETAS", "Direcional").
 [[nodiscard]] std::string FocoNoTexto(Jogador quem, Jeito jeito);
 [[nodiscard]] std::string NoTexto(Jogador quem, Sistema botao, Jeito jeito);
@@ -134,7 +138,6 @@ struct Jeitos {
 /// '_' na barra de espaco, cujo nome nao cabe no botao. No controle, a letra dele, ou 'x', 'o', 'q' e 't'
 /// para a cruz, o circulo, o quadrado e o triangulo.
 [[nodiscard]] char Simbolo(Jogador quem, Botao botao, Jeito jeito);
-[[nodiscard]] char SimboloDoFoco(Jogador quem, Jeito jeito);
 
 /// Os lados do manche que valem para uma acao.
 struct Lados {

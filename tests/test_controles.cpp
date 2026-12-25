@@ -70,7 +70,10 @@ TEST_CASE("Controles: cada botao tem no controle uma imagem so dele") {
 TEST_CASE("Controles: o texto e os tracos falam do mesmo botao que a imagem") {
     using namespace Painel;
     CHECK(NoTexto(Jogador::Um, Botao::Dois, Jeito::PS4) == "Círculo");
-    CHECK(FocoNoTexto(Jogador::Dois, Jeito::PS4) == "Triângulo");
+    CHECK(FocoNoTexto(Jogador::Dois, Jeito::PS4) == "L2");
+    CHECK(FocoNoTexto(Jogador::Um, Jeito::Xbox) == "LT");
+    CHECK(FocoNoTexto(Jogador::Um, Jeito::Nintendo) == "ZL");
+    CHECK(FocoNoTexto(Jogador::Um, Jeito::SoOPainel) == "Botão 4");
     CHECK(NoTexto(Jogador::Um, Botao::Dois, Jeito::Xbox) == "B");
     CHECK(NoTexto(Jogador::Um, Sistema::Start, Jeito::PS4) == "Options");
     CHECK(NoTexto(Jogador::Um, Sistema::Select, Jeito::Xbox360) == "Back");
@@ -80,9 +83,6 @@ TEST_CASE("Controles: o texto e os tracos falam do mesmo botao que a imagem") {
             CHECK(Figuras(Acao{Jogador::Um, b, "x"}, jeito).front().icone == simbolo);
             CHECK_FALSE(Botoes::Tracos(simbolo, Vector2(0.0f, 0.0f), 14.0f).empty());
         }
-        const char foco = SimboloDoFoco(Jogador::Um, jeito);
-        CHECK(Figuras(BotaoQuatro(Jogador::Um, "x"), jeito).front().icone == foco);
-        CHECK_FALSE(Botoes::Tracos(foco, Vector2(0.0f, 0.0f), 14.0f).empty());
     }
 }
 
@@ -103,6 +103,6 @@ TEST_CASE("Controles: na dupla, cada um ve o que tem na mao") {
 TEST_CASE("Controles: o Como Jogar chama os botoes pelo nome do controle") {
     Manual::Pagina p;
     p.linhas = {"{botao 2} volta, {botao 4} foca, {start} pausa, {manche} anda"};
-    CHECK(Manual::Linhas(p, false, Jeito::PS5).front() == "Círculo volta, Triângulo foca, Options pausa, Direcional anda");
+    CHECK(Manual::Linhas(p, false, Jeito::PS5).front() == "Círculo volta, L2 foca, Options pausa, Direcional anda");
     CHECK(Manual::Linhas(p, false, Jeito::ComATecla).front() == Manual::Linhas(p, false).front());
 }

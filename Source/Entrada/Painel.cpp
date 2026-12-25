@@ -84,7 +84,7 @@ Painel::Acao::Peca PecaDoBotao(const Painel::Jogador quem, const Painel::Botao b
     return {{Forma::Disco, Painel::Nome(botao), {}}, {Forma::Tecla, Painel::NomeDaTecla(quem, botao), {}}, quem};
 }
 
-/// O que esta impresso nos quatro botoes de um controle, na ordem dos Botoes 1, 2, 3 e 4 (o foco): o de
+/// O que esta impresso nos quatro botoes de um controle, na ordem dos Botoes 1, 2, 3 e 4: o de
 /// baixo, o da direita, o da esquerda e o de cima. Na Nintendo o A e o da direita, e quem le o controle
 /// (Manches) o segue pela letra: o Botao 1 e sempre o A.
 const char* Impressos(const Painel::Jeito jeito) {
@@ -235,8 +235,25 @@ std::string NoTexto(const Jogador quem, const Botao botao, const Jeito jeito) {
     return jeito == Jeito::SoOPainel ? std::string("Botão ") + Nome(botao) : std::string(NomeDaTecla(quem, botao));
 }
 
+const char* NomeDoGatilho(const Jeito jeito) {
+    switch (jeito) {
+        case Jeito::Xbox360:
+        case Jeito::Xbox:
+            return "LT";
+        case Jeito::Nintendo:
+            return "ZL";
+        case Jeito::PS3:
+        case Jeito::PS4:
+        case Jeito::PS5:
+        case Jeito::SoOPainel:
+        case Jeito::ComATecla:
+            break;
+    }
+    return "L2";
+}
+
 std::string FocoNoTexto(const Jogador quem, const Jeito jeito) {
-    if (EControle(jeito)) return NomeDoImpresso(SimboloDoFoco(quem, jeito));
+    if (EControle(jeito)) return NomeDoGatilho(jeito);
     return jeito == Jeito::SoOPainel ? std::string("Botão 4") : std::string(NomeDaTeclaDoFoco(quem));
 }
 
@@ -264,12 +281,6 @@ std::string MancheNoTexto(const Jogador quem, const Jeito jeito) {
 char Simbolo(const Jogador quem, const Botao botao, const Jeito jeito) {
     if (jeito != Jeito::ComATecla) return Impressos(jeito)[Coluna(botao)];
     const std::string nome = NomeDaTecla(quem, botao);
-    return nome.size() == 1 ? nome.front() : '_';
-}
-
-char SimboloDoFoco(const Jogador quem, const Jeito jeito) {
-    if (jeito != Jeito::ComATecla) return Impressos(jeito)[3];
-    const std::string nome = NomeDaTeclaDoFoco(quem);
     return nome.size() == 1 ? nome.front() : '_';
 }
 

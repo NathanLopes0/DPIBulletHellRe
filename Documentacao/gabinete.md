@@ -238,13 +238,17 @@ PlayStation (3, 4 e 5), os do Xbox (360 e do One em diante) e os da Nintendo, e 
 teclas pelos símbolos ou letras impressos no controle, com o START e o SELECT pelo nome de
 cada um (OPTIONS e SHARE, por exemplo). Cada jogador vê o aparelho em que mexeu por último
 (`Manches::JeitoDe`): ligar o controle já mostra os botões dele, e apertar uma tecla do jogo
-traz as teclas de volta. O joystick que o jogo não reconhece mostra os discos com número,
-depois do primeiro toque. O tipo vem do SDL e, no que ele não sabe, de
+traz as teclas de volta. O controle sem marca conhecida mostra os discos com número, também ao
+ser ligado; o joystick que nem o SDL conhece, depois do primeiro toque. O tipo vem do SDL e, no que ele não sabe, de
 `Source/Entrada/Controles.h`; um controle que se apresenta como o de Xbox 360 (os que passam
 por um programa de emulação, por exemplo) aparece como tal. O reconhecido não usa os números
 do `painel.json`, só o `dispositivo`: o SDL sabe onde cada botão fica, e o Botão 1 é a cruz ou o A, o
-2 o círculo ou o B, o 3 o quadrado ou o X, e o foco o triângulo ou o Y
-(`MapaDoManche::DoControle`). No gabinete a **imagem** é sempre a do painel.
+2 o círculo ou o B, o 3 o quadrado ou o X, e o 4 o triângulo ou o Y
+(`MapaDoManche::DoControle`). O **foco** é o gatilho esquerdo (L2, LT ou ZL), e o Botão 4 também
+foca. O aluno e os menus andam pelo direcional e pelo analógico esquerdo.
+
+**No gabinete nada disso vale** (`--arcade`): todo joystick é o encoder do painel, mesmo o que se
+apresenta como um controle de marca, e valem só os números do `painel.json` e as imagens do painel.
 
 **O rodapé tem o espaço dele**: uma faixa de 48 px (`Rodape::kAltura`) no pé da tela,
 ou no pé da placa, nos menus por cima da cena. Nada mais entra nela: numa tela nova, o

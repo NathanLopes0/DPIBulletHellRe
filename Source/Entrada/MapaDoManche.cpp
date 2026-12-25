@@ -98,6 +98,7 @@ Posicao DoControle(const int dispositivo) {
     p.dispositivo = dispositivo;
     p.botoes = {0, 1, 2};
     p.foco = 3;
+    p.focoTambem = kGatilhoDoControle;
     p.select = 4;
     p.start = 6;
     return p;
@@ -205,7 +206,7 @@ void Apertar(const Leitura& leitura, const Posicao& posicao, const float zonaMor
     for (const Painel::Sistema s : Painel::kSistemas) {
         if (Apertado(leitura, posicao, s)) ligar(Painel::Tecla(quem, s));
     }
-    if (BotaoApertado(leitura, posicao.foco)) ligar(Painel::TeclaDoFoco(quem));
+    if (BotaoApertado(leitura, posicao.foco) || BotaoApertado(leitura, posicao.focoTambem)) ligar(Painel::TeclaDoFoco(quem));
 }
 
 } // namespace MapaDoManche
