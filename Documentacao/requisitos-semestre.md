@@ -776,7 +776,7 @@ as da proposta que o Nathan aprovou.
   | nova tentativa | 404 + RPC | O tiro que passa por você no 404 vira uma chamada remota, que chega ao professor. | Três acertos, uma vez a cada 404. |
   | sudo | agentes + chmod 777 | O chmod 777 também dá permissão aos agentes: eles entram na hora. | Se já estão em campo, ficam mais uma vez. Uma vez a cada 8 s. |
   | sobreajuste | alucinação + regressão | Quando o professor alucina, o modelo decora onde ele está: uma rajada vai nele. | Cinco Dúvidas, a cada alucinação. |
-  | tiro de misericórdia | estado morto + bala de prata | Quando o professor cai no estado morto, a bala de prata sai na hora. | Sem gastar a carga dela. |
+  | tiro certeiro | estado morto + bala de prata | Quando o professor cai no estado morto, a bala de prata sai na hora. | Sem gastar a carga dela. |
   | balanceamento de carga | árvore AVL + histograma | Quando a AVL gira, a coluna com mais tiros é cortada. | A mais cheia do campo, uma vez a cada 5 s. |
   | hyper-threading | overclock + fork() | Em 8 GHz, um núcleo vira dois: o processo filho nasce na hora. | Se ele já está em campo, fica mais uma vez. Uma vez a cada 8 s. |
   | fronteira de decisão | fecho convexo + k-médias | Quando o fecho convexo se fecha, os tiros que sobraram perto viram três grupos. | O k-médias na hora, uma vez a cada 5 s. |
@@ -1770,8 +1770,9 @@ uma a cada duas.
   aos 4 s, e de novo 12 s depois de cada palavra. Na interrupção (S12), o
   professor cai com o IRQ, e a leitura do aluno não se gasta. *Se vê*: os três
   estados em cima do aluno, um aceso por letra; no estado morto, um círculo em
-  volta do professor, com a volta em si mesmo em cima e o rótulo `morto`; um `×`
-  por um instante onde cada tiro não nasceu; o carimbo `estado morto`.
+  volta do professor, com a volta em si mesmo em cima e o rótulo `sem saída`; um `×`
+  por um instante onde cada tiro não nasceu; o carimbo `sem saída`. O professor nunca é
+  chamado de morto na luta: o jogo fica anos no gabinete, com professores de verdade.
 - **lema do bombeamento** (Ponto Extra; passo 16). *Joga*: cada gasto se repete. Sai uma
   onda de 300 px na hora, e mais duas, uma a cada 1 s, de onde o aluno estiver.
   *Se vê*: a palavra em cima do aluno, com o meio bombeado a cada onda: `uvwxy`,

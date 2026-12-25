@@ -42,7 +42,7 @@ namespace {
     class EstadoMorto final : public Poder {
     public:
         explicit EstadoMorto(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(14, 80)) {
-            mRotulo->SetText("morto");
+            mRotulo->SetText("sem saída");
             mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -115,7 +115,7 @@ namespace {
             const Vector2 ponta = centro + Vector2(5.0f, -raio);
             l.Acrescentar(ponta, ponta + Vector2(1.0f, -6.0f), cor);
             l.Acrescentar(ponta, ponta + Vector2(6.0f, -2.0f), cor);
-            mRotulo->GetOwner()->SetPosition(volta + Vector2(kVolta + 26.0f, -4.0f));
+            mRotulo->GetOwner()->SetPosition(volta + Vector2(kVolta + 42.0f, -4.0f));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
@@ -130,7 +130,7 @@ namespace {
             mComecando = true;
             mLeitura = {};
             Agiu();
-            mCarimbo.Bater("estado morto", campo.Centro() + Vector2(0.0f, -kAcima - 24.0f), campo.Cor());
+            mCarimbo.Bater("sem saída", campo.Centro() + Vector2(0.0f, -kAcima - 24.0f), campo.Cor());
             campo.Tocar("toque.wav", 45);
         }
 

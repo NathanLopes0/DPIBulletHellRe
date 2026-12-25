@@ -85,7 +85,7 @@ namespace Aprendizados {
             {Id::Rejeita, "rejeita", "INF331", "o autômato rejeita", "rejeita", Tipo::Campo,
              "Os tiros perto de você viram Dúvidas suas.",
              {{Icone::Espera, "a cada 10 s"}, {Icone::Tiro, "até 8 tiros"}}},
-            {Id::EstadoMorto, "estadomorto", "INF331", "estado morto", "morto", Tipo::Campo,
+            {Id::EstadoMorto, "estadomorto", "INF331", "estado morto", "estado", Tipo::Campo,
              "Mude de direção 3 vezes em 2 s, e o professor para de atirar.",
              {{Icone::Espera, "a cada 12 s"}, {Icone::Duracao, "por 1,5 s"}}},
             {Id::Bombeamento, "bombeamento", "INF331", "lema do bombeamento", "bombear", Tipo::PontoExtra,
