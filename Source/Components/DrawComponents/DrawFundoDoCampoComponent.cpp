@@ -93,12 +93,13 @@ void DrawFundoDoCampoComponent::DesenharCena(SDL_Renderer* renderer) {
     SDL_BlendMode mistura = SDL_BLENDMODE_NONE;
     SDL_GetRenderDrawBlendMode(renderer, &mistura);
 
-    // O degrade e a cena, pequenos; depois, de textura em textura, ate perder o foco.
-    SDL_SetRenderTarget(renderer, mSemFoco[0]);
+    // O degrade (o mesmo do caderno, para o tom nao mudar quando a cena some) e a cena, pequenos;
+    // depois, de textura em textura, ate perder o foco.
+    if (SDL_SetRenderTarget(renderer, mSemFoco[0]) != 0) return;
     constexpr float kReduzido = 1.0f / static_cast<float>(kReducoes[0]);
     SDL_RenderSetScale(renderer, kReduzido, kReduzido);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-    const auto cor = [](const FundoDoCampo::Rgb c) { return Daltonizar::NaTela({c.r, c.g, c.b, 255}); };
+    const auto cor = [](const FundoDoCampo::Rgb c) { return SDL_Color{c.r, c.g, c.b, 255}; };
     const SDL_Color topo = cor(mCena->tom.topo), base = cor(mCena->tom.base);
     constexpr float w = PincelDoFundo::kLargura, h = PincelDoFundo::kAltura;
     const SDL_Vertex v[4] = {{{0, 0}, topo, {0, 0}}, {{w, 0}, topo, {0, 0}}, {{0, h}, base, {0, 0}}, {{w, h}, base, {0, 0}}};

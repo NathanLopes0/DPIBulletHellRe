@@ -52,10 +52,10 @@ void PincelDoFundo::Cheia(const float x, const float y, const float w, const flo
 }
 
 void PincelDoFundo::Caixa(const float x, const float y, const float w, const float h, const float luz, const Rgb cor) const {
-    Linha(x, y, x + w, y, luz, cor);
-    Linha(x, y + h, x + w, y + h, luz, cor);
-    Linha(x, y, x, y + h, luz, cor);
-    Linha(x + w, y, x + w, y + h, luz, cor);
+    Linha(x, y, x + w, y, luz, cor, 6.0f);
+    Linha(x, y + h, x + w, y + h, luz, cor, 6.0f);
+    Linha(x, y, x, y + h, luz, cor, 6.0f);
+    Linha(x + w, y, x + w, y + h, luz, cor, 6.0f);
 }
 
 void PincelDoFundo::Elipse(const float x, const float y, const float rx, const float ry, const float luz, const Rgb cor,
