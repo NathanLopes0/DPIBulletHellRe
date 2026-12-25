@@ -1414,11 +1414,11 @@ anda segurando e se ele atira segurando (`Player`), o raio do ponto em que ele �
 (`CircleColliderComponent::DefinirRaio`), o freio só em volta de um lugar
 (`ProjectileManager::FrearEmVolta`) e a cor da onda (`EfeitosDaBatalha::SoltarOnda`).
 
-**A linha de base do semestre** muda, porque com sete cartas por matéria o sorteio é outro, e com ele os
-cadernos. Das 47 lutas, 20 saem idênticas, quadro a quadro: as 16 sem caderno e as quatro de caderno montado
-à mão que já existiam. Em 21, o caderno do piloto mudou. Seis são novas: as das quatro sementes em que os
-combos agora se fecham, a do modo kernel (`c9_e4`) e a das outras oito conexões da classe (`c9_e6`). Regravar
-espera a autorização do Nathan.
+**A linha de base do semestre foi regravada** em 25/12/2026, com a autorização do Nathan: com sete cartas
+por matéria o sorteio é outro, e com ele os cadernos. Das 47 lutas, 20 saíram idênticas, quadro a quadro: as 16
+sem caderno e as quatro de caderno montado à mão que já existiam. Em 21, o caderno do piloto mudou. Seis são
+novas: as das quatro sementes em que os combos agora se fecham, no lugar de outras quatro, a do modo kernel
+(`c9_e4`) e a das outras oito conexões da classe (`c9_e6`).
 
 **O que espera o Nathan**: jogar com a classe. O piloto segura o foco pelo relógio; na mão de alguém, o que
 carrega (o lote, a recursão, o `sleep()`) rende pela hora em que se solta. Os primeiros botões são os 3 s da
