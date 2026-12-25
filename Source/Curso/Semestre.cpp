@@ -154,6 +154,10 @@ namespace {
             e.fasesExtras = LerQuantos(j, "fasesExtras", kMaximoDeFasesExtras, aEtapa, r.problemas);
             e.aperto = LerQuantos(j, "aperto", Ajuste::kMaiorAperto, aEtapa, r.problemas);
             e.apertoDaDupla = LerQuantos(j, "apertoDaDupla", Ajuste::kMaiorApertoDaDupla, aEtapa, r.problemas);
+            if (j.contains("musica")) {
+                if (j["musica"].is_string()) e.musica = j["musica"].get<std::string>();
+                if (e.musica.empty()) r.problemas.push_back(aEtapa + ": a \"musica\" e o nome de um arquivo de Assets/Sounds");
+            }
             r.etapas.push_back(std::move(e));
         }
     }
@@ -322,7 +326,8 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
     std::vector<Prova> provas;
     for (size_t k = 0; k < regras.etapas.size(); ++k) {
         const Etapa& e = regras.etapas[k];
-        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras, e.aperto, e.apertoDaDupla});
+        provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras, e.aperto, e.apertoDaDupla,
+                               e.musica});
     }
     return provas;
 }

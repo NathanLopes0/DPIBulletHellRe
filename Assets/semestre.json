@@ -38,15 +38,19 @@
   // piora em alguma coisa: o grupo, o agravante, as fases ou o aperto.
   // "apertoDaDupla": 1 nas provas em que a dupla ganha menos nota e perde mais por acerto (Ajuste::ComADupla);
   // sozinho, nada muda.
+  // "musica": o arquivo de Assets/Sounds que toca na prova, no lugar da de sempre. As tres ultimas tem a delas.
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis",    "nivel": "dificil" },
     { "grupo": "faceis",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
     { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "apertoDaDupla": 1 },
     { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 1, "apertoDaDupla": 1 },
-    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1 },
-    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1 },
-    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3, "apertoDaDupla": 1 }
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1,
+      "musica": "prova_dificil.ogg" },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1,
+      "musica": "prova_dificil.ogg" },
+    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3, "apertoDaDupla": 1,
+      "musica": "prova_dificil.ogg" }
   ],
 
   // As horas complementares (requisitos-semestre.md, S14): quanto cada semestre rende. "porProva": as de

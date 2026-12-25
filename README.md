@@ -751,6 +751,10 @@ Difícil.
 - **Em dezembro**, os professores e o D do título ganham gorro, a linha do DPI
   encolhe para ele caber, e neva no menu, na seleção de fases e na atração, que troca
   a chamada por "Boas festas, DPI!".
+- **A trilha** é do próprio jogo, no estilo de um console de 16 bits: uma música calma
+  na seleção de fases, uma para as batalhas, uma mais pesada para as três últimas provas
+  do Modo Semestre e a da matéria secreta, que começa devagar e muda a cada prova da
+  luta. As quatro variam o mesmo tema, e saem de `Ferramentas/gerar_musicas.py`.
 - **O som** tem limite: o disparo do professor e o tiro do aluno não empilham
   cópias a ponto de cobrir a música.
 

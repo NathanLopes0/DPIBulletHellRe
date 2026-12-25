@@ -39,13 +39,14 @@ namespace {
     }
 
     /// Duas etapas do grupo das faceis e uma das dificeis, no Dificil, com o agravante 2, uma fase extra e o
-    /// aperto 3.
+    /// aperto 3 e a musica dela.
     constexpr const char* kRegras = R"({
         "grupos": { "faceis": ["A", "B", "C"], "dificeis": ["D", "E"] },
         "etapas": [
             { "grupo": "faceis" },
             { "grupo": "faceis" },
-            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 3, "apertoDaDupla": 1 }
+            { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 3, "apertoDaDupla": 1,
+              "musica": "brava.ogg" }
         ]
     })";
 
@@ -160,11 +161,18 @@ TEST_CASE("Semestre: as regras lidas") {
     CHECK(r.etapas[0].fasesExtras == 0);
     CHECK(r.etapas[0].aperto == 0);
     CHECK(r.etapas[0].apertoDaDupla == 0);
+    CHECK(r.etapas[0].musica.empty());
     CHECK(r.etapas[2].nivel == Dificuldade::Nivel::Dificil);
     CHECK(r.etapas[2].agravante == 2);
     CHECK(r.etapas[2].fasesExtras == 1);
     CHECK(r.etapas[2].aperto == 3);
     CHECK(r.etapas[2].apertoDaDupla == 1);
+    CHECK(r.etapas[2].musica == "brava.ogg");
+    // E a prova leva a da etapa dela.
+    const std::vector<Semestre::Prova> plano = Semestre::Plano(r, 1);
+    REQUIRE(plano.size() == 3);
+    CHECK(plano[0].musica.empty());
+    CHECK(plano[2].musica == "brava.ogg");
 }
 
 TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
@@ -182,7 +190,7 @@ TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
     CHECK(Semestre::Plano(r, 1).empty());
 }
 
-TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras ou aperto errados") {
+TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras, aperto ou musica errados") {
     const auto r = Semestre::LerRegras(R"({
         "grupos": { "g": ["A", "B", "C", "D", "E"] },
         "etapas": [
@@ -194,7 +202,9 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras ou aperto
             { "grupo": "g", "fasesExtras": 3 },
             { "grupo": "g", "fasesExtras": "duas" },
             { "grupo": "g", "aperto": 4 },
-            { "grupo": "g", "apertoDaDupla": 2 }
+            { "grupo": "g", "apertoDaDupla": 2 },
+            { "grupo": "g", "musica": 3 },
+            { "grupo": "g", "musica": "" }
         ]
     })", Curso());
     CHECK(Menciona(r.problemas, "a etapa 1 cita o grupo \"nenhum\""));
@@ -206,6 +216,8 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras ou aperto
     CHECK(Menciona(r.problemas, "a etapa 7: o \"fasesExtras\""));
     CHECK(Menciona(r.problemas, "a etapa 8: o \"aperto\" e um inteiro de 0 a 3"));
     CHECK(Menciona(r.problemas, "a etapa 9: o \"apertoDaDupla\" e um inteiro de 0 a 1"));
+    CHECK(Menciona(r.problemas, "a etapa 10: a \"musica\" e o nome de um arquivo de Assets/Sounds"));
+    CHECK(Menciona(r.problemas, "a etapa 11: a \"musica\""));
 }
 
 TEST_CASE("Semestre: o arquivo sem grupos, sem etapas ou quebrado") {
