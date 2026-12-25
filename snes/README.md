@@ -394,8 +394,11 @@ e usar o Ponto Extra.
   (`tools/profs.py`). São seis quadros (parado, piscando, respirando, dois passos e o ataque), no
   fim do banco de cada chefe; o vblank copia o da vez para a VRAM.
 - **Som**: um driver próprio para o SPC700 (`tools/spc.py` traz um mini-assembler) que toca os efeitos
-  originais convertidos para BRR e uma música original em lá menor, com três vozes. As
-  músicas do jogo original (cada .ogg tem de 2 a 4 MB) não cabem nos 64 KB de RAM de áudio do SNES.
+  originais convertidos para BRR e as cinco músicas do PC: a da seleção, a das provas, a das três
+  últimas provas do semestre, a da fase secreta e a do TCC. Os .ogg (de 2 a 4 MB cada) não caberiam nos
+  64 KB de RAM de áudio, então `tools/musica.py` lê as partituras de `Ferramentas/musicas/` e as reduz a
+  quatro vozes (bateria, solo, baixo e arpejo). As cinco inteiras ocupam 12,5 KB, porque cada compasso
+  repetido só é guardado uma vez, e o eco é o do próprio chip.
 
 ## Como compilar
 
@@ -436,7 +439,8 @@ snes/
     gfx.py         converte os PNGs de Assets/ para tiles, mapas e paletas do SNES
     profs.py       os quadros dos professores, em 32x48
     font.py        a fonte 5x7 com minúsculas e os acentos do português
-    spc.py         o driver do SPC700, os efeitos em BRR e a música
+    spc.py         o driver do SPC700, os efeitos e os instrumentos em BRR
+    musica.py      reduz as partituras do PC (Ferramentas/musicas/) às quatro vozes da música
     data.py        tabelas (seno, arco-tangente, curva da nota), os textos e a tabela das matérias
     assets.py      põe cada gráfico num banco da ROM
     bancos.py      copia o código compartilhado para os bancos de código
@@ -444,6 +448,7 @@ snes/
     retro.py       frontend libretro sem janela, para os testes
     bot.py         um jogador automático que desvia lendo a RAM
     provas.py      joga as provas com o bot e mede os quadros atrasados
+    ouve.py        grava as músicas em build/musicas/ e confere as notas no som
     semestre.py    joga o Modo Semestre inteiro
     desbloqueio.py confere a grade, do cartucho vazio até o TCC
     prints.py      tira as capturas deste README
@@ -462,15 +467,18 @@ python3 tools/provas.py --exame --dupla --dificil
 python3 tools/provas.py hugo --fotos 240     # uma só, com uma folha de capturas em build/provas/
 python3 tools/semestre.py                    # o Modo Semestre, da abertura ao recorde
 python3 tools/desbloqueio.py                 # a grade, a SRAM e o save antigo
+python3 tools/ouve.py                        # as músicas, também em .wav, em build/musicas/
 ```
 
 O bot (`tools/bot.py`) lê os projéteis e as faixas de perigo na RAM e desvia. Com `--exame`, a nota é posta
 em 43 no fim da terceira fase, para o exame final entrar. Medido com ele:
 
 - as 19 provas vão do começo ao resultado no **snes9x** e no **bsnes-mercury (accuracy)**, solo no Normal,
-  com no máximo **0,8%** de quadros atrasados;
-- em dupla no Difícil, no snes9x, elas também chegam ao resultado; as mais pesadas são a do Júlio (5%), a do
-  Daniel (4%) e a do Arroyo (3,5%), uma lentidão de leve, como nos jogos da época;
+  com no máximo **1,3%** de quadros atrasados;
+- em dupla no Difícil, no snes9x, elas também chegam ao resultado; as mais pesadas são a do Júlio (6%), a do
+  Arroyo (3,6%) e a da Sabrina (3,5%), uma lentidão de leve, como nos jogos da época;
+- o Modo Semestre vai da primeira à oitava prova, sozinho e em dupla. As últimas, com os agravantes e os
+  aprendizados juntos, são as que mais pesam (até 8% de quadros atrasados);
 - do cartucho vazio, passando sempre com 60, a grade abre na ordem das regras até o TCC, e a SRAM guarda o
   andamento.
 
@@ -488,4 +496,5 @@ em 43 no fim da terceira fase, para o exame final entrar. Medido com ele:
 - **O resto do Modo Semestre**: os sete poderes de cada matéria, os combos, as conexões, as horas complementares, as fases extras
   e os agravantes de cada matéria. No cartucho ficam as oito provas e doze aprendizados.
 - **Raspão, nota extra e ajuste automático da dificuldade**: ficam no PC.
-- **Uma música para cada prova**: a música do PC não cabe na memória de áudio do SNES.
+- **A música acompanhando cada fase**: no PC, a do TCC e a da fase secreta mudam junto com a prova. Aqui elas
+  tocam inteiras, no tempo delas.

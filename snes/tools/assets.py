@@ -20,6 +20,7 @@ for c in chefes.CHEFES:                    # quatro por chefe, na ordem do boss_
     LISTA += [(f'obj_{c[0]}', f'obj_{c[0]}.bin'), (f'cg_{c[0]}', f'cgram_{c[0]}.bin'),
               (f'ed_{c[0]}', f'editor_{c[0]}.bin'), (f'ed_{c[0]}_map', f'editor_{c[0]}_map.bin')]
 livre = {b: 32768 for b in BANCOS}
+livre[15] -= os.path.getsize(os.path.join(OUT, 'musica.bin'))   # as musicas moram no fim do ultimo
 with open(os.path.join(OUT, 'assets.s'), 'w') as f, open(os.path.join(OUT, 'assets.h'), 'w') as h:
     f.write('; gerado por tools/assets.py\n.export asset_addr, asset_bank, asset_size\n')
     h.write('/* gerado por tools/assets.py */\n#ifndef ASSETS_H\n#define ASSETS_H\n')
@@ -33,7 +34,7 @@ with open(os.path.join(OUT, 'assets.s'), 'w') as f, open(os.path.join(OUT, 'asse
             h.write(f'#define AS_{name.upper()} {i}\n')
     h.write(f'/* os do chefe b: AS_CHEFES + 4 * b, na ordem sprites, cores, fundo, mapa do fundo */\n'
             f'#define AS_CHEFES {NCOMUNS}\n#endif\n')
-    f.write('.segment "SPCDATA"\n        .incbin "gen/spc.bin"\n')
+    f.write('.segment "SPCDATA"\n        .incbin "gen/spc.bin"\n.segment "MUSDATA"\n        .incbin "gen/musica.bin"\n')
     f.write('.segment "RODATA"\nasset_addr:\n')
     for name, _ in LISTA:
         f.write(f'  .word .loword(A_{name})\n')

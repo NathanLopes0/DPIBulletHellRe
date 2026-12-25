@@ -49,6 +49,8 @@ for b in range(32):
             seg.append('SPCDATA: load = ROM5, type = ro, define = yes;')
         else:
             seg.append(f'BANK{b:X}: load = ROM{b:X}, type = ro, optional = yes;')
+        if b == 15:
+            seg.append('MUSDATA: load = ROMF, type = ro, define = yes;')
 for key, b in TODOS:
     k, l = key.upper(), LUGAR[key]
     mem.append(f'OVL{b:X}_{l}: start = ${OVL:04X}, size = ${FIM - OVL:04X}, type = rw;')
