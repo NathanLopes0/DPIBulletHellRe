@@ -110,6 +110,18 @@ try {
     Conferir ($linha -match '--semestre --sem-atualizar') 'reabriu no Modo Semestre, sem procurar de novo'
     Fechar
 
+    Write-Host '== dois jogos abertos juntos: nenhum fica pela metade'
+    $jogo = Instalar 'dois'
+    $a = Abrir $jogo
+    $b = Abrir $jogo
+    Start-Sleep -Seconds 45
+    Fotografar 'dois'
+    Conferir ((Abertos).Count -ge 1) 'sobrou um jogo aberto'
+    Conferir ((Versao $jogo) -ne '') 'a pasta tem versao'
+    Conferir ((Test-Path -LiteralPath (Join-Path $jogo 'Assets/semestre.json')) -and (Test-Path -LiteralPath (Join-Path $jogo 'DPIBulletHellRe.exe'))) 'o jogo esta inteiro'
+    Conferir (-not (Test-Path -LiteralPath (Join-Path $jogo '.atualizacao/antigo'))) 'nenhuma troca ficou pela metade'
+    Fechar
+
     Write-Host '== no gabinete: nem procura'
     $jogo = Instalar 'gabinete'
     $p = Abrir $jogo '--arcade'

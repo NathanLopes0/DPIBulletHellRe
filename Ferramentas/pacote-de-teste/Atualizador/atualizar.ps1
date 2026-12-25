@@ -64,6 +64,12 @@ function Mover([string]$de, [string]$para) {
     }
 }
 
+# Se os dois sao o mesmo arquivo. As DLLs quase nunca mudam, e ficar sem uma impede o jogo de abrir.
+function Iguais([string]$um, [string]$outro) {
+    if (-not (Test-Path -LiteralPath $um -PathType Leaf) -or -not (Test-Path -LiteralPath $outro -PathType Leaf)) { return $false }
+    (Get-FileHash -LiteralPath $um).Hash -eq (Get-FileHash -LiteralPath $outro).Hash
+}
+
 # Espera o jogo que chamou sair. O executavel aberto nao pode ser trocado.
 function EsperarOJogo {
     if ($Processo -gt 0) {
@@ -167,6 +173,7 @@ function Trocar {
         foreach ($item in $itens) {
             if ($item.Name -eq 'Saves') { continue }
             $destino = Join-Path $jogo $item.Name
+            if (Iguais $item.FullName $destino) { continue }
             if (Test-Path -LiteralPath $destino) { Mover $destino (Join-Path $antigo $item.Name) }
             Mover $item.FullName $destino
         }

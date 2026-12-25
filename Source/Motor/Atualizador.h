@@ -45,7 +45,8 @@ public:
     bool Baixar();
     [[nodiscard]] Estado ComoEsta() const;
     [[nodiscard]] long long Baixados() const;
-    /// Para o download, se ele ainda anda, e apaga o que veio.
+    /// Para o download, se ele ainda anda. A pasta de trabalho fica: ela pode ser a de outro jogo aberto
+    /// que tambem se atualiza, e so o script, um por vez, mexe nela. O proximo download a limpa.
     void Desistir();
 
     /// Com o download pronto: o script espera este processo sair, troca os arquivos e abre o jogo. Se

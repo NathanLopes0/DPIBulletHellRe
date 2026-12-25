@@ -106,8 +106,11 @@ namespace {
         const UINT n = GetSystemDirectoryW(sistema, MAX_PATH);
         if (n == 0 || n >= MAX_PATH) return nullptr;
         const std::wstring powershell = std::wstring(sistema, n) + L"\\WindowsPowerShell\\v1.0\\powershell.exe";
+        // Na raiz de uma unidade ("D:\") a barra final escaparia as aspas que a seguem.
+        std::wstring onde = pasta.wstring();
+        if (!onde.empty() && onde.back() == L'\\') onde += L'\\';
         std::wstring linha = L"\"" + powershell + L"\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" +
-                             script.wstring() + L"\" -Fase " + fase + L" -Pasta \"" + pasta.wstring() + L"\" -Processo " +
+                             script.wstring() + L"\" -Fase " + fase + L" -Pasta \"" + onde + L"\" -Processo " +
                              std::to_wstring(GetCurrentProcessId());
         if (semestre) linha += L" -Semestre";
 
@@ -244,15 +247,11 @@ void Atualizador::Desistir() {
     }
     CloseHandle(mDentro->script);
     mDentro->script = nullptr;
-    // Nunca com uma troca pela metade ali dentro: os arquivos de antes estao nela.
-    std::error_code ec;
-    if (!Existe(Antigo(mDentro->pasta))) fs::remove_all(Trabalho(mDentro->pasta), ec);
 }
 
 bool Atualizador::Trocar() {
     if (ComoEsta() != Estado::Pronta) return false;
     if (!PassarAVez(Script(mDentro->pasta), mDentro->pasta, L"trocar", mDentro->semestre)) return false;
-    // O que foi baixado agora e do script: o destrutor nao o apaga.
     CloseHandle(mDentro->script);
     mDentro->script = nullptr;
     return true;
