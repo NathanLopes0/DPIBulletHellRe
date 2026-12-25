@@ -1094,12 +1094,6 @@ void Game::LimparTexturas() {
     mTextureCache.clear();
 }
 
-void Game::DefinirHitbox(const bool mostrar) {
-    if (mConfiguracao.mostrarHitbox == mostrar) return;
-    mConfiguracao.mostrarHitbox = mostrar;
-    ConfiguracaoArquivo::Gravar(mConfiguracao);
-}
-
 void Game::DefinirModoDeJogo(const Sessao::Modo modo) {
 
     mModoDeJogo = modo;

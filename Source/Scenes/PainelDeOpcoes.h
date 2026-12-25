@@ -18,7 +18,7 @@ class Game;
 class Scene;
 
 /// As configuracoes da maquina (Configuracao.h), uma por linha: o volume da musica e o dos efeitos, a
-/// tela cheia, a hitbox do aluno visivel e o daltonismo. Mostra, le os botoes e troca o valor na hora;
+/// tela cheia e o daltonismo. Mostra, le os botoes e troca o valor na hora;
 /// quem a abriu decide o que fazer quando o jogador volta.
 class PainelDeOpcoes {
 public:
@@ -37,7 +37,7 @@ public:
     bool Processar(const Uint8* keyState);
 
 private:
-    enum class Item { Musica, Efeitos, TelaCheia, Hitbox, Daltonismo };
+    enum class Item { Musica, Efeitos, TelaCheia, Daltonismo };
 
     [[nodiscard]] int Quantos() const { return static_cast<int>(mLinhas.size()); }
 
