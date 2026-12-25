@@ -37,7 +37,8 @@ public:
         Poderes,    ///< o que o aluno tem no semestre, em detalhe (TelaDosPoderes)
         Aprendizado,///< a escolha do aprendizado depois de cada prova aprovada (EscolhaDoAprendizado)
         Melhorias,  ///< onde se gastam as horas complementares do semestre (TelaDasMelhorias)
-        Cosmeticos  ///< e a loja dos cosmeticos, ao lado (TelaDosCosmeticos)
+        Cosmeticos, ///< e a loja dos cosmeticos, ao lado (TelaDosCosmeticos)
+        Atualizacao ///< a versao nova sendo baixada, antes do menu (TelaDeAtualizacao)
     };
 
     explicit Scene(Game* game, SceneType sceneType);

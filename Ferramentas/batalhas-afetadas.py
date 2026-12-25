@@ -143,6 +143,7 @@ PORTAS = {
                              ' so decide se o menu mostra a entrada',
     'Source/Motor/MusicaDasTelas.cpp': 'so os SceneType das telas do semestre, para a musica calma tocar nelas; a luta'
                                        ' toca a sua',
+    'Source/Motor/Atualizador.cpp': 'so repassa o parametro --semestre ao reabrir o jogo; nao chama o semestre',
     'Source/Scenes/Battle/Battle.h': 'so declara mAprendizados, mGradeDoSemestre e mZonas',
     'Source/Scenes/Battle/Battle.cpp': 'cria os aprendizados, o agravante e a grade, e tranca o foco de quem nao'
                                        ' o liberou, so com EmSemestre()',

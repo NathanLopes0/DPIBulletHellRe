@@ -12,6 +12,7 @@
 #include "SDL_image.h"
 #include "Random.h"
 #include "../Regras/Destrutivel.h"
+#include "Atualizador.h"
 #include "AudioSystem.h"
 #include "MusicaDasTelas.h"
 #include "Font.h"
@@ -38,6 +39,7 @@
 #include "../Scenes/EscolhaDaDificuldade.h"
 #include "../Scenes/TelaDasMelhorias.h"
 #include "../Scenes/TelaDosCosmeticos.h"
+#include "../Scenes/TelaDeAtualizacao.h"
 #include "../Aluno/CosmeticosArquivo.h"
 #include "../Scenes/TelaDoSemestre.h"
 #include "../Scenes/TelaDosPoderes.h"
@@ -76,6 +78,13 @@ Game::Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabi
 }
 
 Game::~Game() = default;
+
+void Game::DefinirAtualizador(std::unique_ptr<Atualizador> atualizador) { mAtualizador = std::move(atualizador); }
+
+void Game::SeguirSemAtualizar() {
+    const auto semestre = mSimulacao.semestre ? EntrarNoSemestreDoParametro() : std::nullopt;
+    RequestSceneChange(semestre.value_or(Scene::SceneType::MainMenu));
+}
 
 bool Game::Initialize() {
 
@@ -181,14 +190,15 @@ void Game::LoadInitialScene()
 
     InitializeBossFactory();
 
-    // --semestre: o Modo Semestre, direto na tela dele, sozinho ou em dupla (--jogadores 2). A semente do
-    // semestre e a --semente; sem ela, uma nova (e o log diz qual foi).
+    // Uma versao nova vem antes de tudo; a tela dela segue para a primeira do jogo (SeguirSemAtualizar).
+    if (mAtualizador && mAtualizador->HaVersaoNova()) {
+        ChangeScene(Scene::SceneType::Atualizacao);
+        return;
+    }
+
     if (mSimulacao.semestre) {
-        DefinirModoDeJogo(mSimulacao.jogadores >= 2 ? Sessao::Modo::Dois : Sessao::Modo::Um);
-        DarAsHorasDaSimulacao();
-        const std::uint32_t semente = mSimulacao.semente ? *mSimulacao.semente : Variacao::SementeNova();
-        if (ComecarSemestre(semente)) {
-            ChangeScene(CenaDoSemestre());
+        if (const auto cena = EntrarNoSemestreDoParametro()) {
+            ChangeScene(*cena);
             return;
         }
     }
@@ -269,6 +279,16 @@ void Game::LoadInitialScene()
     }
     ChangeScene(Scene::SceneType::MainMenu);
 
+}
+
+std::optional<Scene::SceneType> Game::EntrarNoSemestreDoParametro() {
+    // --semestre: o Modo Semestre, direto na tela dele, sozinho ou em dupla (--jogadores 2). A semente do
+    // semestre e a --semente; sem ela, uma nova (e o log diz qual foi).
+    DefinirModoDeJogo(mSimulacao.jogadores >= 2 ? Sessao::Modo::Dois : Sessao::Modo::Um);
+    DarAsHorasDaSimulacao();
+    const std::uint32_t semente = mSimulacao.semente ? *mSimulacao.semente : Variacao::SementeNova();
+    if (!ComecarSemestre(semente)) return std::nullopt;
+    return CenaDoSemestre();
 }
 
 void Game::RunLoop() {
@@ -838,6 +858,9 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
             break;
         case Scene::SceneType::Cosmeticos:
             mScene = std::make_unique<TelaDosCosmeticos>(this);
+            break;
+        case Scene::SceneType::Atualizacao:
+            mScene = std::make_unique<TelaDeAtualizacao>(this);
             break;
         default:
             mScene = std::make_unique<MainMenu>(this);
