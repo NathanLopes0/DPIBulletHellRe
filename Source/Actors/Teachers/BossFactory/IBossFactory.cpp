@@ -50,7 +50,7 @@ void IBossFactory::ConfigureComponents(Boss* boss) {
         for (const auto a : {PoseDoProfessor::Animacao::Parado, PoseDoProfessor::Animacao::Andando, PoseDoProfessor::Animacao::Atacando,
                              PoseDoProfessor::Animacao::Perguntado}) {
             std::vector<int> quadros;
-            for (int i = 0; i < PoseDoProfessor::kQuadros; ++i) quadros.push_back(PoseDoProfessor::PrimeiroQuadro(a) + i);
+            static const int de[4] = {0, 24, 32, 42}, n[4] = {24, 8, 10, 8}; const int k = static_cast<int>(a); if (Pasta() == "ferreira") { for (int i = 0; i < PoseDoProfessor::kQuadros; ++i) quadros.push_back(PoseDoProfessor::PrimeiroQuadro(a) + i); } else for (int i = 0; i < n[k]; ++i) quadros.push_back(de[k] + i);
             drawComp->AddAnimation(PoseDoProfessor::Nome(a), quadros);
         }
         // As animacoes a mais da folha - as do Ferreira, uma por comando (Ferramentas/desenhar_ferreira.py):

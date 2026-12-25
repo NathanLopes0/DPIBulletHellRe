@@ -842,7 +842,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.cpp
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.cpp
-        Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp
+        Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp Source/Components/DrawComponents/FundoDaMateria.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.h
         Source/Components/DrawComponents/DrawRelogioDaFaseComponent.cpp

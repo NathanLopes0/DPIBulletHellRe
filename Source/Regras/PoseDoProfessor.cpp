@@ -30,17 +30,17 @@ int PrimeiroQuadro(const Animacao a) {
 
 float Ritmo(const Animacao a) {
     switch (a) {
-        case Animacao::Andando: return 8.0f;
-        case Animacao::Atacando: return static_cast<float>(kQuadros) / kDuracaoDoAtaque;
-        case Animacao::Perguntado: return static_cast<float>(kQuadros) / kDuracaoDaPergunta;
+        case Animacao::Andando: return 14.0f;
+        case Animacao::Atacando: return 14.0f;
+        case Animacao::Perguntado: return 10.0f;
         case Animacao::Parado: break;
     }
-    return 2.5f;
+    return 8.0f;
 }
 
 void Estado::Atacou() {
-    if (mDesdeOAtaque < kEntreAtaques) return;
-    mAtaque = kDuracaoDoAtaque;
+    if (mDesdeOAtaque < 1.6f) return;
+    mAtaque = 0.72f;
     mDesdeOAtaque = 0.0f;
 }
 
@@ -51,7 +51,7 @@ void Estado::FoiPerguntado() {
 void Estado::Passar(const float dt, const float andou) {
     if (dt <= 0.0f) return;
     mAtaque = std::max(0.0f, mAtaque - dt);
-    mDesdeOAtaque = std::min(mDesdeOAtaque + dt, kEntreAtaques);
+    mDesdeOAtaque = std::min(mDesdeOAtaque + dt, 1.6f);
     mPergunta = std::max(0.0f, mPergunta - dt);
 
     const float agora = andou > kSalto ? 0.0f : andou / dt;
