@@ -20,7 +20,9 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
 - Assets/Sounds/tiro1.wav a tiro4.wav: o tiro do aluno. Um sopro curto e macio, com um "tup" que cai.
 - Assets/Sounds/disparo1.wav a disparo4.wav: o disparo do professor. O mesmo sopro, mais grave e mais longo.
 - Assets/Sounds/ponto_extra.wav: o aluno pegou um Ponto Extra. Um "pop" de bolha e quatro notas subindo,
-  re-sol-si-re, com a ultima acesa num acorde e um eco: a recompensa. Antes era o powerup.wav, um chiado.
+  re-sol-si-re, com a ultima acesa num acorde e um eco: a recompensa.
+- Assets/Sounds/powerup.wav: algo ficou mais forte (o poder do orientador, a compra, a carta escolhida, a
+  materia que abre). Tres assobios curtos, cada um saindo de mais alto, e um trinado que brilha e some.
 - Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
   que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
 - Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
@@ -161,6 +163,19 @@ DISPARO = {
     'corpo': 0.15, 'tom': (420.0, 190.0, 0.035), 'some_o_corpo': 0.050,
     'volume': 1.6,
 }
+
+# ---- O powerup ----
+
+ASSOBIOS_DO_POWERUP = [          # sol, si, re: de onde cada um sai, e quando; todos sobem uma quinta
+    (392.0, 0.00),
+    (493.9, 0.075),
+    (587.3, 0.150),
+]
+DURACAO_DO_ASSOBIO = 0.07
+TRINADO_DO_POWERUP = (1174.7, 1568.0)   # re e sol, trocando a cada quadro de um console
+DURACAO_DO_POWERUP = 0.52
+VOLUME_DO_POWERUP = 0.30
+
 
 # ---- Os menus ----
 
@@ -450,6 +465,37 @@ def amostras_do_sopro(som, vez):
     return saida
 
 
+def pulso_macio(fase, freq):
+    # O pulso de um quarto de ciclo, so com os harmonicos que cabem e com os de cima abafados.
+    total = 0.0
+    k = 1
+    while k <= 12 and k * freq < 9000.0:
+        total += math.sin(math.pi * k / 4) / k * math.cos(2 * math.pi * k * fase) / (1.0 + (k * freq / 4500.0) ** 2)
+        k += 1
+    return total
+
+
+def amostras_do_powerup():
+    n = int(TAXA * DURACAO_DO_POWERUP)
+    saida = []
+    fase = 0.0
+    trinado = ASSOBIOS_DO_POWERUP[-1][1] + DURACAO_DO_ASSOBIO
+    for i in range(n):
+        t = i / TAXA
+        if t < trinado:
+            de, inicio = [a for a in ASSOBIOS_DO_POWERUP if t >= a[1]][-1]
+            u = min(1.0, (t - inicio) / DURACAO_DO_ASSOBIO)
+            freq = de * 1.5 ** u
+            forca = min(1.0, (t - inicio) / 0.004) * min(1.0, max(0.0, inicio + DURACAO_DO_ASSOBIO - t) / 0.012)
+        else:
+            u = t - trinado
+            freq = TRINADO_DO_POWERUP[int(u * 30.0) % 2]
+            forca = min(1.0, u / 0.004) * math.exp(-u * 9.0) * min(1.0, (n - i) / (0.03 * TAXA))
+        fase += freq / TAXA
+        saida.append(pulso_macio(fase, freq) * forca * VOLUME_DO_POWERUP)
+    return saida
+
+
 def gravar(destino, amostras):
     quadros = bytearray()
     for v in amostras:
@@ -487,6 +533,7 @@ def main(pasta):
     gravar(os.path.join(pasta, 'carimbo.wav'), amostras_do_carimbo())
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
     gravar(os.path.join(pasta, 'ponto_extra.wav'), amostras_do_ponto_extra())
+    gravar(os.path.join(pasta, 'powerup.wav'), amostras_do_powerup())
     mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
              for i in range(int(TAXA * DURACAO_DE_MUDAR))]
     gravar(os.path.join(pasta, 'menu_mudar.wav'), mudar)

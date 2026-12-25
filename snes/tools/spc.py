@@ -25,7 +25,7 @@ SFX = [  # (nome no C, arquivo, volume)
     ('SFX_DISPARO_A', 'disparo1.wav', 0x7f),
     ('SFX_DISPARO_B', 'disparo2.wav', 0x7f),
     ('SFX_DANO', 'branco.wav', 0x7f),
-    ('SFX_PONTO_EXTRA', 'powerup.wav', 0x68),
+    ('SFX_PONTO_EXTRA', 'powerup.wav', 0x7f),
     ('SFX_TOQUE', 'toque.wav', 0x60),
     ('SFX_SINAL', 'sinal.wav', 0x68),
     ('SFX_EXPLICOU', 'explicou.wav', 0x68),
