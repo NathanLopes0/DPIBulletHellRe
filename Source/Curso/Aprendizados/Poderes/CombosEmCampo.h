@@ -31,8 +31,8 @@ namespace Aprendizados {
         ///
         /// A faixa do raspao fica kMaisLarga vezes mais larga (Regras/Raspao.h), e cada raspao solta uma Duvida a
         /// mais no professor: no maximo kMaximo a cada kJanela (s).
-        constexpr float kMaisLarga = 1.25f;
-        constexpr int kMaximo = 3;
+        constexpr float kMaisLarga = 1.4f;
+        constexpr int kMaximo = 5;
         constexpr float kJanela = 1.0f;
     }
 
@@ -42,7 +42,9 @@ namespace Aprendizados {
         /// recarga: o disco mais vazio. So um, e no maximo um a cada kEntre s de luta: com todos enchendo
         /// a cada vez, tres defesas se pagavam umas as outras, e o ciclo nao parava mais.
         constexpr float kEncher = 0.5f;
-        constexpr float kEntre = 4.0f;
+        constexpr float kEntre = 3.0f;
+        /// O primeiro acerto da prova e desfeito, e o espelho volta a ter a copia kVolta s depois de cada um.
+        constexpr float kVolta = 20.0f;
         /// Qual enche: o mais vazio de 'recargas', fora 'quem' (o que foi util), os que estao agindo e os
         /// ja cheios. No empate, o primeiro; -1 sem nenhum.
         int MaisVazio(const std::vector<Recarga>& recargas, int quem);
@@ -50,19 +52,20 @@ namespace Aprendizados {
 
     // ---- A interrupcao (o combo de campo): o professor para, e os de campo agem juntos ----
     namespace Interrupcao {
-        /// A cada 12 s, o professor para por 1 s, e os poderes de campo agem juntos (Ritmo::Pular).
-        constexpr Ritmo kRitmo{6.0f, 12.0f, 1.0f};
+        /// A cada 10 s, o professor para por 1,5 s, e os poderes de campo agem juntos (Ritmo::Pular).
+        constexpr Ritmo kRitmo{5.0f, 10.0f, 1.5f};
         /// A vez dos poderes de campo fica 50% mais longa.
         constexpr float kNaVez = 1.5f;
     }
 
     // ---- O overflow (o combo de Ponto Extra): estrelas demais para o bolso ----
     namespace Overflow {
-        /// Com ele, gastar limpa a tela toda (PontoExtra::kTelaToda), como fora do semestre.
-        ///
+        /// Com ele, a onda do gasto vai kNoGasto px mais longe (Campo::AlargarAOnda), alem do que os poderes da
+        /// classe pedem.
+        constexpr float kNoGasto = 220.0f;
         /// Cada acerto conta por kVezes na conta da proxima estrela. O que outro poder da classe somar soma a
         /// isto, e nao multiplica.
-        constexpr float kVezes = 3.0f;
+        constexpr float kVezes = 2.0f;
         /// A que nao cabe no bolso transborda: uma onda curta, ate tantos px do aluno.
         constexpr float kAlcance = 260.0f;
     }

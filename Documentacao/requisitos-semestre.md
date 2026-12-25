@@ -660,22 +660,22 @@ classe** dá o **combo** dela (D15).
     mira da predição —, e é assim que ela leva o efeito de cada um.
   - **raspão → *off-by-one*** (`i <= n`; 4.9): a conta de cada poder de raspão começa em 1,
     e não em 0 — já, e toda vez que recomeça (`Poder::ComecarDeUm`) —; a faixa do raspão fica
-    25% mais larga (`Player::DefinirAlcanceDoRaspao`), e o anel em volta do aluno cresce com
-    ela; e cada raspão solta uma Dúvida a mais no professor, até três por segundo.
+    40% mais larga (`Player::DefinirAlcanceDoRaspao`), e o anel em volta do aluno cresce com
+    ela; e cada raspão solta uma Dúvida a mais no professor, até cinco por segundo (7.15).
   - **defesa → redundância** (o RAID 1): quando um poder de defesa serve — barra,
     apaga ou desfaz (`Poder::Uteis`) —, o mais vazio dos outros enche metade da
-    espera (`Encher` 0,5), no máximo um a cada 4 s — o que um disco escreve, o
-    espelho também tem —; e o primeiro acerto de cada prova é desfeito. Antes
-    (7.8), toda vez enchia todos os outros, e três defesas se pagavam sozinhas. Os dois discos ao lado do aluno ficam inteiros até lá, e
+    espera (`Encher` 0,5), no máximo um a cada 3 s — o que um disco escreve, o
+    espelho também tem —; e o primeiro acerto da prova é desfeito, e depois mais um a cada 20 s (7.15). Antes
+    (7.8), toda vez enchia todos os outros, e três defesas se pagavam sozinhas. Os dois discos ao lado do aluno aparecem enquanto há cópia, e
     acendem quando espelham.
-  - **campo → interrupção** (`IRQ`): aos 6 s, e depois a cada 12 s, o professor
-    para por 1 s (`Boss::Congelar`; com o `HLT`, vale o mais longo dos dois), e
+  - **campo → interrupção** (`IRQ`): aos 5 s, e depois a cada 10 s, o professor
+    para por 1,5 s (`Boss::Congelar`; com o `HLT`, vale o mais longo dos dois), e
     os poderes de campo agem juntos, com a vez 50% mais longa (`naVez` 1,5). O
     professor parado fica entre colchetes. Com o `HLT` e a partição, o pivô empurra os
     tiros congelados, e a vez dele só começa a contar quando o clock volta
     (`Poder::EsperaOClock`): antes, o `HLT` devolvia cada tiro ao lugar, e ele não fazia nada.
-  - **Ponto Extra → *overflow*** (4.8): cada acerto conta por três na próxima estrela —
-    o professor solta o triplo —, **gastar limpa a tela toda**, e a que não cabe no bolso transborda: em vez de se
+  - **Ponto Extra → *overflow*** (4.8): cada acerto conta por dois na próxima estrela —
+    o professor solta o dobro —, **gastar limpa 220 px mais longe**, e a que não cabe no bolso transborda: em vez de se
     perder, estoura numa onda curta (260 px) em volta do aluno. O registrador de oito
     *bits* embaixo do professor conta até estourar.
   - **Foco → modo kernel** (o anel 0; 4.10): é o foco sem o preço dele. Segurando, o aluno anda
@@ -1281,11 +1281,10 @@ nada muda.
   | *bootstrap* | metade dos tiros do campo some |
   | entrega contínua | onda de 240 px (`hotfix`) |
   | *overcommit* | os 16 tiros mais perto morrem (o OOM *killer*) |
-  | *overflow* (o combo) | a tela toda |
+  | *overflow* (o combo) | mais 220 px na onda (era a tela toda; 7.15) |
 
   As ondas em volta do aluno viram uma só, com a soma dos alcances (`Campo::AlargarAOnda`):
-  nenhuma se perde embaixo da outra. Em dupla vale o mesmo, a tela toda do *overflow*
-  inclusive, e a sincronia continua soltando a onda dela.
+  nenhuma se perde embaixo da outra. Em dupla vale o mesmo, e a sincronia continua soltando a onda dela.
 - **De quem é a estrela**: com a classe, cada aluno conta os próprios acertos
   (`Aprendizados::Estrelas::Conta`), com a regra de sempre — uma a cada 80, oito para mais
   ou para menos —, e as que ele fecha caem do professor. Em dupla, só um dos dois pode ter
@@ -1295,7 +1294,7 @@ nada muda.
   o aluno nem atira; aqui, a mochila e a sobrecarga de operador acertam justamente nesse
   tempo. E o que o reforço e o *bootstrap* devolvem, juntos, é pouco mais de meia estrela por
   gasto. A primeira versão não tinha nenhum dos dois freios, e se pagava sozinha (7.9).
-- **O *overflow*** (S12), o quinto combo: o professor solta o triplo, e a estrela que não cabe
+- **O *overflow*** (S12), o quinto combo: o professor solta o dobro (o triplo, até 25/12/2026), e a estrela que não cabe
   estoura. Quanto ele solta é uma constante (`Overflow::kVezes`).
 - **Os andares** (`Andares`): os poderes da classe agem todos no mesmo gasto. Cada desenho em
   cima do aluno reserva o andar dele, e os carimbos sobem por cima de todos, um por linha.
@@ -3368,3 +3367,40 @@ Cada carta sozinha, na mesma prova, sem desviar: tiros levados a cada 100 s.
   Ponto Extra, e acima do tiro, de quem procura conexão e do raspão.
 - **O que a medida não diz**: uma pessoa fica entre os dois pilotos, e segura o foco quando quer, e não pelo
   relógio.
+
+### 7.15 As builds completas, depois de jogadas
+
+O Nathan sentiu o Foco e o Ponto Extra acima das outras: vinha um deles, e era obrigatório pegar. O pedido
+(25/12/2026) é que fechar uma *build* de qualquer classe valha a pena, com as duas ou sem elas, sem mexer nas
+batalhas. A medida é da *build* completa: quatro cartas sorteadas da classe, o combo dela e três de tiro,
+defesa e campo, as mesmas três para todas em cada semente. As de dois combos têm três cartas de cada classe,
+os dois combos e mais uma. É a oitava prova, com o aperto, nas sementes 1 a 16: a nota e quantas passam. Sem
+desviar é o `segue` com `--imortal`; desviando, o `esquiva`.
+
+| *Build* | Sem desviar, antes | Agora | Desviando, antes | Agora |
+|---|---|---|---|---|
+| Ponto Extra | 67,2 ± 5,4 · 13 | 43,3 ± 8,0 · 7 | 81,5 ± 2,0 · 16 | 73,5 ± 6,0 · 15 |
+| campo | 39,2 ± 6,7 · 5 | 42,5 ± 7,7 · 7 | 71,6 ± 5,8 · 13 | 78,9 ± 2,4 · 16 |
+| defesa | 15,7 ± 4,8 · 1 | 39,0 ± 6,7 · 6 | 77,8 ± 3,9 · 14 | 84,7 ± 3,1 · 16 |
+| raspão | 35,9 ± 6,5 · 5 | 37,5 ± 6,8 · 6 | 77,2 ± 1,9 · 16 | 77,2 ± 3,8 · 15 |
+| tiro (não mudou) | 44,6 ± 6,0 · 7 | | 77,0 ± 5,9 · 15 | |
+| Foco (não mudou) | 35,2 ± 6,5 · 5 | | 68,2 ± 6,0 · 13 | |
+| sem combo, de tudo um pouco | 23,6 ± 6,3 · 2 | | 69,6 ± 6,1 · 12 | |
+| Foco e Ponto Extra | 80,5 ± 4,5 · 15 | 62,4 ± 7,5 · 11 | 82,1 ± 3,8 · 16 | 79,3 ± 3,5 · 15 |
+| campo e raspão | | 57,3 ± 6,6 · 12 | | |
+| tiro e campo | | 56,6 ± 7,4 · 12 | | |
+| tiro e defesa | | 49,7 ± 6,2 · 10 | | |
+
+- **O Ponto Extra sobrava, e o Foco sozinho não**: o que o *overflow* limpava, a tela toda com o triplo de
+  estrelas, valia por qualquer outra classe para quem não desvia. Só o combo mudou: o dobro de estrelas, e
+  220 px a mais na onda. As cartas da classe são as mesmas.
+- **Os outros combos subiram**: a redundância desfaz mais um acerto a cada 20 s, e não só o primeiro da prova,
+  e espelha a cada 3 s; a interrupção vem a cada 10 s, e não 12, e para o professor por 1,5 s; o *off-by-one*
+  alarga a faixa em 40%, e não 25%, e solta até cinco Dúvidas por segundo, e não três.
+- **Fechar combo vale**: as de um combo ficam entre 35 e 45 sem desviar, e as de dois, entre 50 e 62; quem pega
+  de tudo um pouco, 24.
+- **As classes fecham parecido**: em 3000 semestres, quem só quer uma delas a fecha em 67% (Ponto Extra) a 91%
+  (tiro). O sorteio não favorece as duas novas.
+- **O que a medida não diz**: o piloto não busca estrela, não raspa de propósito e segura o foco pelo relógio.
+  Diferenças de menos de uns 8 pontos cabem no erro. Se o Ponto Extra ainda sobrar na mão, o primeiro botão é o
+  `Overflow::kNoGasto`; se faltar, também.

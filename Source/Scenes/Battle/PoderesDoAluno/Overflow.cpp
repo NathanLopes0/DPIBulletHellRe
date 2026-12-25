@@ -1,6 +1,6 @@
 //
-// O overflow (o combo de Ponto Extra, S12) valendo na luta: o professor solta o triplo de estrelas - cada
-// acerto conta por tres -, e a que nao cabe no bolso transborda numa onda curta.
+// O overflow (o combo de Ponto Extra, S12) valendo na luta: o professor solta o dobro de estrelas - cada
+// acerto conta por dois -, gastar limpa mais longe, e a que nao cabe no bolso transborda numa onda curta.
 //
 
 #include "Campo.h"
@@ -43,8 +43,7 @@ namespace {
         }
 
         void AoGastarPontoExtra(Campo& campo) override {
-            // A limpeza da tela toda e o que a classe completa conquista.
-            campo.LimparATela();
+            campo.AlargarAOnda(O::kNoGasto);
             mClarao = kEstouro;
             Agiu();
         }

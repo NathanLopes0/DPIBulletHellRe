@@ -1,12 +1,13 @@
 //
 // A redundancia (o combo de defesa, S12) valendo na luta: o RAID 1, o disco espelhado. Quando um poder
 // de defesa e util (Poder::Uteis), o mais vazio dos outros enche metade da recarga (Poder::Encher) - o que
-// um disco escreve, o espelho tambem tem -, no maximo um a cada 4 s; e o primeiro acerto de cada prova e
-// desfeito.
+// um disco escreve, o espelho tambem tem -, no maximo um a cada 3 s; e o primeiro acerto da prova e desfeito,
+// e depois mais um a cada 20 s.
 //
 
 #include "Campo.h"
 
+#include <algorithm>
 #include <vector>
 
 #include "../Battle.h"
@@ -71,10 +72,10 @@ namespace {
             }
         }
 
-        /// O primeiro acerto da prova e desfeito: o espelho tinha a copia.
+        /// O espelho tinha a copia: o acerto e desfeito, e ela volta kVolta s depois.
         bool DesfazerOAcerto(Campo& campo) override {
-            if (mUsou) return false;
-            mUsou = true;
+            if (!TemACopia(campo)) return false;
+            mVolta = campo.Relogio() + kVolta;
             mEspelhou = 0.0f;
             campo.aluno.DefinirInvencivel(false);
             campo.aluno.Proteger(kProtecao);
@@ -84,9 +85,9 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            // Os dois discos espelhados ao lado do aluno: inteiros enquanto o espelho do primeiro acerto
-            // vale, e acesos quando espelham.
-            if (mUsou && mEspelhou < 0.0f) return;
+            // Os dois discos espelhados ao lado do aluno: inteiros enquanto o espelho tem a copia, e
+            // acesos quando espelham.
+            if (!TemACopia(campo) && mEspelhou < 0.0f) return;
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = OndeOsDiscos(campo);
             const SDL_Color cor = mEspelhou >= 0.0f ? kBranco : campo.Cor(200);
@@ -97,20 +98,23 @@ namespace {
             }
         }
 
-        /// Cheia enquanto o primeiro acerto ainda e desfeito; acesa quando espelha.
-        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
+        /// Enchendo ate o espelho ter a copia de novo; acesa quando espelha.
+        [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& campo) const override {
             if (mEspelhou >= 0.0f) return {true, 1.0f - mEspelhou / kPisca};
-            return {false, mUsou ? 0.0f : 1.0f};
+            return {false, std::clamp(1.0f - (mVolta - campo.Relogio()) / kVolta, 0.0f, 1.0f)};
         }
 
     private:
+        [[nodiscard]] bool TemACopia(const Campo& campo) const { return campo.Relogio() >= mVolta; }
+
         Carimbo mCarimbo;
         std::vector<Poder*> mClasse;
         /// As vezes uteis de cada um no quadro passado.
         std::vector<int> mVezes;
         /// Quando o espelho pode encher outro (o relogio da luta).
         float mProximo = 0.0f;
-        bool mUsou = false;
+        /// Quando o espelho tem a copia de novo (o relogio da luta): o primeiro acerto ja encontra uma.
+        float mVolta = 0.0f;
         float mEspelhou = -1.0f;
     };
 }
