@@ -193,6 +193,11 @@ TEST_CASE("Mencoes: os desafios cumpridos acendem o selo, e contam no curso") {
     CHECK(std::string(Nome(Mencao::Pacifista)) == "quietinhe da turma");
     CHECK(std::string(Nome(Mencao::DePerto)) == "sentar na frente");
     for (const Mencao m : kTodas) CHECK(std::string(ComoGanhar(m)).size() > 10u);
+    // "Prestando atencao" se explica pelas duvidas que nao erram; o painel da optativa explica os desafios.
+    CHECK(std::string(ComoGanhar(Mencao::Mira)).find("não erram") != std::string::npos);
+    CHECK(std::string(EmPoucasPalavras(Mencao::Mira)).find("não erram") != std::string::npos);
+    for (const Mencao m : kDesafios) CHECK(std::string(EmPoucasPalavras(m)).size() > 10u);
+    CHECK(std::string(EmPoucasPalavras(Mencao::Ouro)).empty());
     CHECK(FraseDasNovas({Mencao::Intocavel}) == "Nova menção: intocável");
 }
 

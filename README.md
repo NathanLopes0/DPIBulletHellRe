@@ -333,7 +333,8 @@ Não há lista de matérias no C++.
 
 **As optativas** ficam numa ala à direita da grade: com o cursor passando do TCC, a
 seleção desliza até ela. São **mais difíceis** que as obrigatórias e pedem **menções**
-além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, e
+além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, explica
+os desafios que ela pede ("prestando atenção", "sentar na frente"), e
 a optativa abre sozinha com o último. Cada uma puxa para um jeito de jogar (a
 precisão, o de perto, o Difícil), e nenhuma é "a próxima" da outra. No dia em que ela
 abre há uma festinha: o cursor vai até o losango, que pula e solta faíscas douradas. O
@@ -368,7 +369,7 @@ prata (80), **O** ouro (90), **100** nota cheia, **D** aprovado no Difícil, **2
 aprovado em dupla e **T** (o professor daquela matéria orientou um TCC seu
 aprovado; o TCC não tem este). E quatro **desafios**, passar jogando de outro
 jeito: **Q** quietinhe da turma, sem fazer nenhuma pergunta; **I** intocável, sem
-ser acertado; **A** prestando atenção, com 70% das Dúvidas chegando ao professor; e
+ser acertado; **A** prestando atenção, com Dúvidas que não erram (até 3 erros a cada 10); e
 **F** sentar na frente, com metade dos acertos feitos de perto. São onze selos por
 matéria e **186 no curso**. Os selos são pixel art pintada por código (moeda para as
 notas, placa para o Difícil, a dupla e o TCC, escudo para os desafios), e quem tira

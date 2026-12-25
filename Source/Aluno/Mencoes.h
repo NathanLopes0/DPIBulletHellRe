@@ -30,7 +30,7 @@ namespace Mencoes {
         // (desafio-pacifista, -mira, -de-perto): o aluno ve os de Nome.
         Pacifista,   ///< "quietinhe da turma": aprovado sem fazer nenhuma pergunta
         Intocavel,   ///< aprovado sem ser acertado nenhuma vez
-        Mira,        ///< "prestando atencao": kPrecisaoDaMira das duvidas acertando o professor
+        Mira,        ///< "prestando atencao": as duvidas nao erram (kPrecisaoDaMira delas, ou mais, no professor)
         DePerto      ///< "sentar na frente": kFracaoDePerto dos acertos feitos de perto (o "!!")
     };
     constexpr int kQuantas = 11;
@@ -108,6 +108,10 @@ namespace Mencoes {
 
     /// Como se ganha, numa frase curta, para a pagina das mencoes do manual.
     const char* ComoGanhar(Mencao m);
+
+    /// O que e o desafio, para caber embaixo do nome dele no painel da optativa trancada; vazio nas
+    /// outras mencoes, que o nome ja explica.
+    const char* EmPoucasPalavras(Mencao m);
 
     /// A legenda do boletim, numa linha.
     std::string Legenda();
