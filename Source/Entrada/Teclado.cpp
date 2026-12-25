@@ -25,8 +25,8 @@ namespace {
             Numero('7', 0, 2), Numero('8', 1, 2), Numero('9', 2, 2),
                                Numero('0', 1, 3),
 
-            Comando(Acao::Apagar, "APAGAR", 0),
-            Comando(Acao::Entrar, "ENTRAR", 1),
+            Comando(Acao::Entrar, "ENTRAR", 0),
+            Comando(Acao::Apagar, "APAGAR", 1),
             Comando(Acao::Voltar, "VOLTAR", 2),
 
             // Fora do bloco: quem procura o ENTRAR nao passa por ele.
