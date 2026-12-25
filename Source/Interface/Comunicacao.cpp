@@ -58,19 +58,24 @@ namespace Comunicacao {
         return 1.0f - t / kDuracaoDoEstouro;
     }
 
-    const std::vector<Faixa>& Coracao() {
-        //  ..XX.XX..
-        //  .XXXXXXX.
-        //  XXXXXXXXX
-        //  XXXXXXXXX
-        //  .XXXXXXX.
-        //  ..XXXXX..
-        //  ...XXX...
-        //  ....X....
-        static const std::vector<Faixa> kCoracao = {
-            {0, 2, 3}, {0, 5, 6}, {1, 1, 7}, {2, 0, 8}, {3, 0, 8},
-            {4, 1, 7}, {5, 2, 6}, {6, 3, 5}, {7, 4, 4},
+    const std::vector<Faixa>& Joinha() {
+        // O polegar na ponta da mao, e os dedos dobrados separados: no meio de um punho liso, ele se
+        // leria como outro dedo.
+        //  ....XX.....
+        //  ....XX.....
+        //  ...XXX.....
+        //  ...XXXXXXX.
+        //  XX.XXXX....
+        //  XX.XXXXXXXX
+        //  XX.XXXX....
+        //  XX.XXXXXXXX
+        //  XX.XXXX....
+        //  XX..XXXXXX.
+        static const std::vector<Faixa> kJoinha = {
+            {0, 4, 5}, {1, 4, 5}, {2, 3, 5}, {3, 3, 9}, {4, 0, 1}, {4, 3, 6},
+            {5, 0, 1}, {5, 3, 10}, {6, 0, 1}, {6, 3, 6}, {7, 0, 1}, {7, 3, 10},
+            {8, 0, 1}, {8, 3, 6}, {9, 0, 1}, {9, 4, 9},
         };
-        return kCoracao;
+        return kJoinha;
     }
 }

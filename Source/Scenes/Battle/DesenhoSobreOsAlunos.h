@@ -27,7 +27,7 @@ public:
     void Feixe(const Player* de, const Player* ate);
     /// O sinal do Botao 3: um anel em volta de quem chamou, na cor da posicao 'cor' (Comunicacao.h).
     void Sinal(const Player* quem, std::size_t cor);
-    /// O valeu: o coracao sobe de quem foi coberto, na cor da posicao de quem cobriu.
+    /// O valeu: a joinha sobe de quem foi coberto, na cor da posicao de quem cobriu.
     void Valeu(const Player* coberto, std::size_t cor);
     /// O convite da sincronia (requisitos-coop-2.md, D17), so neste quadro: um anel dourado - a cor
     /// do Ponto Extra e da onda, e nao a do aluno, que se confundiria com o azul do escudo - em volta
@@ -68,7 +68,7 @@ private:
     };
     struct ValeuEmCampo {
         const Player* coberto = nullptr;
-        std::size_t cor = 0;             ///< a posicao de quem cobriu: a cor do coracao
+        std::size_t cor = 0;             ///< a posicao de quem cobriu: a cor da joinha
         float t = 0.0f;
     };
     struct ConviteNoQuadro {

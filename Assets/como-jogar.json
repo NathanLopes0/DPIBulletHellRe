@@ -36,8 +36,8 @@
           "texto": "Entre com a matrícula, monte sua personagem e mude o visual quando quiser. Visitante joga tudo, mas não guarda nada." },
         { "imagem": "caminho", "titulo": "Rumo ao TCC",
           "texto": "Passou numa matéria? Ela abre as próximas, até chegar no TCC." },
-        { "imagem": "companhia", "titulo": "Chame alguém",
-          "texto": "No Modo Dupla tem coisa que só se descobre com companhia." }
+        { "imagem": "companhia", "titulo": "Chame mais alguém",
+          "texto": "No Modo Dupla tem jogada que só dá para fazer em equipe." }
       ]
     },
     {
@@ -53,13 +53,13 @@
       ]
     },
     {
-      "titulo": "Em dupla: melhor de perto",
+      "titulo": "Em dupla: jogadas de equipe",
       "mostrar": "dupla",
       "topicos": [
         { "imagem": "turma", "titulo": "Perguntem como turma",
-          "texto": "Bem pertinho, as Dúvidas saem maiores e valem mais." },
-        { "imagem": "fio", "titulo": "Estiquem o fio",
-          "texto": "Segurem o foco sem se afastar muito. O fio entre vocês desfaz o que tem contorno vermelho." },
+          "texto": "Lado a lado, as Dúvidas saem maiores e valem mais." },
+        { "imagem": "fio", "titulo": "Armem a rede",
+          "texto": "Segurem o foco sem se afastar muito. O fio entre J1 e J2 desfaz o que tem contorno vermelho." },
         { "imagem": "cadeado", "titulo": "Abram o cadeado",
           "texto": "Cada pessoa abre a metade da sua cor. Aberto, as Dúvidas valem o dobro." }
       ]

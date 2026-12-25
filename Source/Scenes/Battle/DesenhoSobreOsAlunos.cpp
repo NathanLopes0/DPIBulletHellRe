@@ -157,19 +157,19 @@ void DesenhoSobreOsAlunos::DesenharComunicacao(const float deltaTime) {
         }
     }
 
-    // O valeu: o coracao sobe da cabeca de quem foi coberto, na cor de quem cobriu, e apaga.
+    // O valeu: a joinha sobe da cabeca de quem foi coberto, na cor de quem cobriu, e apaga.
     for (ValeuEmCampo& v : mValeus) v.t += deltaTime;
     mValeus.erase(std::remove_if(mValeus.begin(), mValeus.end(),
         [](const ValeuEmCampo& v) { return Comunicacao::AlfaDoValeu(v.t) <= 0.0f; }), mValeus.end());
-    constexpr float p = static_cast<float>(Comunicacao::kPixelDoCoracao);
+    constexpr float p = static_cast<float>(Comunicacao::kPixelDaJoinha);
     for (const ValeuEmCampo& v : mValeus) {
         if (!v.coberto) continue;
         const Vector2 meio = CentroDe(*v.coberto) -
                              Vector2(0.0f, Comunicacao::kAlturaDoValeu + Comunicacao::SubidaDoValeu(v.t));
-        const Vector2 canto = meio - Vector2(p * Comunicacao::kLarguraDoCoracao, p * Comunicacao::kAlturaDoCoracao) * 0.5f;
+        const Vector2 canto = meio - Vector2(p * Comunicacao::kLarguraDaJoinha, p * Comunicacao::kAlturaDaJoinha) * 0.5f;
         const SDL_Color cor = corDe(v.cor, Comunicacao::AlfaDoValeu(v.t));
-        for (const Comunicacao::Faixa& f : Comunicacao::Coracao()) {
-            for (int dy = 0; dy < Comunicacao::kPixelDoCoracao; ++dy) {
+        for (const Comunicacao::Faixa& f : Comunicacao::Joinha()) {
+            for (int dy = 0; dy < Comunicacao::kPixelDaJoinha; ++dy) {
                 const float y = canto.y + p * static_cast<float>(f.linha) + static_cast<float>(dy);
                 mLinhas->Acrescentar(Vector2(canto.x + p * static_cast<float>(f.de), y),
                                      Vector2(canto.x + p * static_cast<float>(f.ate + 1) - 1.0f, y),

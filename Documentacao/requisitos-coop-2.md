@@ -122,7 +122,7 @@ prêmio, e as ajudas continuam contadas.
 
 O parceiro que **encosta nele** (até 90 px de centro a centro) por **0,8 s**
 **explica a matéria**: o branco acaba, quem explicou solta o "valeu" (D15) ao
-contrário — o coração sobe de quem foi ajudado, na cor de quem ajudou — e o
+contrário — a joinha sobe de quem foi ajudado, na cor de quem ajudou — e o
 medidor ganha 3. Depois de sair do branco, explicado ou não, o aluno tem **6 s
 de calma**, em que não dá branco de novo. Só na dupla: sozinho não há quem
 explique, e o branco seria só castigo.

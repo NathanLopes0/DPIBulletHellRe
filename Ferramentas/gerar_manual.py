@@ -149,7 +149,6 @@ def desenho(im, linhas, x, y, cores, lado=PX):
                 ret(im, x0 + i * lado, y0 + j * lado, x0 + (i + 1) * lado, y0 + (j + 1) * lado, cores[c])
 
 
-CORACAO = (".##.##.", "#######", "#######", ".#####.", "..###..", "...#...")
 CADEADO = ("..####..", ".#....#.", ".#....#.", "########", "###..###", "###..###", "########", "########")
 VISTO = (".......#", "......##", "#....##.", "##..##..", ".####...", "..##....")
 SETA = ("#...", "##..", "###.", "####", "###.", "##..", "#...")
@@ -262,9 +261,16 @@ def companhia(k):
     for i, (quem, cor) in enumerate(((ALUNO_1, J1), (ALUNO_2, J2))):
         x = 88 + 114 * i
         disco(im, x, 160, 28, tuple(c // 3 for c in cor))
-        por(im, quem[passo(k)], x, 112 - 5 * max(0.0, onda(k, 4 * i)), 1.75)
+        # Pulam no mesmo tempo: e o toca aqui da dupla aprovada.
+        por(im, quem[passo(k)], x, 112 - 10 * max(0.0, onda(k)), 1.75)
         escrever(im, f"J{i + 1}", x, 30, 22, cor)
-    desenho(im, CORACAO, 145, 78 - 3 * onda(k), {"#": (255, 100, 130)}, 4)
+    # O estouro dourado entre os dois, no alto do pulo, abre e some.
+    if 1 <= k <= 5:
+        for i in range(8):
+            a = i * math.pi / 4
+            for r in range(4 + 3 * k, 10 + 4 * k, 4):
+                x, y = round(145 + r * math.cos(a)), round(86 + r * math.sin(a))
+                ret(im, x - 2, y - 2, x + 2, y + 2, OURO if k < 4 else AMBAR)
     return im
 
 
@@ -335,8 +341,8 @@ def medidor(k):
 
 def turma(k):
     im = fundo()
-    por(im, ALUNO_1[passo(k)], 126, 158)
-    por(im, ALUNO_2[passo(k)], 164, 158)
+    por(im, ALUNO_1[passo(k)], 112, 158)
+    por(im, ALUNO_2[passo(k)], 178, 158)
     for volta in range(-1, 3):
         y = 30 + 56 * volta - 7 * k + 56
         if -20 < y < 116:
