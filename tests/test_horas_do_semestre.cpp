@@ -471,9 +471,9 @@ TEST_CASE("Horas do semestre: o saldo no botao, na prova e no fim do semestre") 
 TEST_CASE("Horas do semestre: a tela entre as provas conta com a substitutiva") {
     const Materias::Lista c = Curso();
     Semestre::Andamento a = Andamento({"substitutiva:3"});
-    CHECK(QuadroDoSemestre::Regra(a) == "Reprovar nesta prova ainda não encerra o semestre: você tem a Prova Substitutiva.");
-    CHECK(QuadroDoSemestre::Regra(Andamento({"", "substitutiva:1"})) ==
-          "Reprovar nesta prova ainda não encerra o semestre: vocês têm a Prova Substitutiva.");
+    // Com ela na manga, a tela nao diz que reprovar encerra o semestre.
+    CHECK(QuadroDoSemestre::Regra(a).empty());
+    CHECK(QuadroDoSemestre::Regra(Andamento({"", "substitutiva:1"})).empty());
     CHECK(QuadroDoSemestre::Regra(Andamento({""})) == "Reprovar numa matéria encerra o semestre.");
 
     // Logo na primeira ainda nao ha CR para mostrar.

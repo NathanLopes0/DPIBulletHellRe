@@ -198,10 +198,6 @@ std::string DaFaixa(const int prova, const int quantas) {
     return "CONTINUAR O SEMESTRE: PROVA " + std::to_string(prova) + " DE " + std::to_string(quantas);
 }
 
-std::string Guardado() {
-    return "Semestre guardado: dá para sair agora e voltar nesta prova. No meio dela, não.";
-}
-
 std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias) {
     const int total = static_cast<int>(a.Provas().size());
     const std::string cr = "CR " + Boletim::Nota(a.CR());
@@ -226,9 +222,7 @@ std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& mater
 
 std::string Regra(const Semestre::Andamento& a) {
     if (a.NaSubstitutiva()) return "É a Prova Substitutiva: reprovar de novo encerra o semestre.";
-    if (!a.TemSubstitutiva()) return "Reprovar numa matéria encerra o semestre.";
-    return std::string("Reprovar nesta prova ainda não encerra o semestre: ") + (a.Alunos() > 1 ? "vocês têm" : "você tem") +
-           " a Prova Substitutiva.";
+    return a.TemSubstitutiva() ? "" : "Reprovar numa matéria encerra o semestre.";
 }
 
 Estado EstadoDa(const Semestre::Andamento& a, const int prova) {

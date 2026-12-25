@@ -10,10 +10,12 @@
 #include <vector>
 
 #include "BotaoDasHoras.h"
+#include "ChegadaDaSubstitutiva.h"
 #include "EntradaEmFila.h"
 #include "Scene.h"
 #include "../Entrada/Borda.h"
 #include "../Interface/Confirmacao.h"
+#include "../Interface/QuadroDoSemestre.h"
 
 class Font;
 class Actor;
@@ -32,7 +34,8 @@ class DrawTextComponent;
 /// Em dupla as provas e as notas sao dos dois, e cada um tem o caderno dele, na metade da tela em que
 /// escolheu (EscolhaDoAprendizado); qualquer um dos dois segue.
 /// No comeco e no fim as provas entram em fila; entre duas, o brilho passa da aprovada para a
-/// proxima, e o semestre concluido acende todas, uma atras da outra (Interface/Destaque.h).
+/// proxima, e o semestre concluido acende todas, uma atras da outra (Interface/Destaque.h). Quem reprovou e tem a
+/// Prova Substitutiva ve o cartao da prova se quebrar, e o dela chegar no lugar (ChegadaDaSubstitutiva).
 class TelaDoSemestre : public Scene {
 public:
     explicit TelaDoSemestre(Game* game);
@@ -52,8 +55,11 @@ private:
 
     /// Um texto centrado em (x, y), no molde da escolha da dificuldade.
     DrawTextComponent* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
-                             int linhas = 1);
+                             int linhas = 1, int ordem = 255);
     void CriarCartao(int prova, float x, float y);
+    /// O cartao da prova no estado 'estado', com 'fim' embaixo; 'ordem' poe a caixa numa camada, e o texto logo acima.
+    ChegadaDaSubstitutiva::Cartao MontarCartao(int prova, Vector2 onde, QuadroDoSemestre::Estado estado,
+                                               const std::string& fim, int ordemDaCaixa, int ordemDoTexto);
     /// O que cada aluno ja aprendeu, com as conexoes - ou, sem nenhuma, o que falta para o Ponto Extra.
     void CriarCadernos();
     /// No fim, o recorde e as mencoes que o semestre deu na ficha (S9).
@@ -80,6 +86,8 @@ private:
 
     std::unique_ptr<Font> mFonte;
     std::vector<DrawCartaoComponent*> mCartoes;
+    /// So enquanto ela acontece.
+    std::unique_ptr<ChegadaDaSubstitutiva> mChegada;
     EntradaEmFila mEntrada;
     /// O pisca do cartao da vez quando o aluno vai para a prova, e os pixels que saltam dele.
     Confirmacao mConfirmacao;

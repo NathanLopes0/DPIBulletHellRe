@@ -17,12 +17,17 @@ class Scene;
 /// cursor da lista tambem para, como o da troca das cartas. Quem o confirma e a lista.
 class BotaoDasHoras {
 public:
-    BotaoDasHoras(Scene& cena, Font* fonte, const std::string& nome, Vector2 onde, Vector2 tamanho, int letra);
+    /// A cor com o cursor nele: o dourado das listas, ou o vermelho de quem desiste.
+    enum class Tom { Normal, Desistir };
+
+    BotaoDasHoras(Scene& cena, Font* fonte, const std::string& nome, Vector2 onde, Vector2 tamanho, int letra,
+                  Tom tom = Tom::Normal);
 
     void Atualizar(float deltaTime, bool noCursor, float pulso);
 
 private:
     DrawCartaoComponent* mCaixa = nullptr;
     DrawTextComponent* mTexto = nullptr;
+    Tom mTom = Tom::Normal;
     float mFoco = 0.0f;
 };

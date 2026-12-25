@@ -24,14 +24,12 @@ namespace QuadroDoSemestre {
     /// 'prova' (1, 2, 3...) de 'quantas', "CONTINUAR O SEMESTRE: PROVA 4 DE 8". Zero, sem nenhum.
     std::string DaFaixa(int prova, int quantas);
 
-    /// Entre as provas, com o semestre guardado (Game::GuardarSemestre): que da para sair, e que no meio da prova nao.
-    std::string Guardado();
-
     /// A linha de baixo do titulo: a prova da vez e o CR ate aqui; no fim, como acabou.
     std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);
 
-    /// A regra do modo, embaixo dos cadernos, enquanto ele corre: reprovar encerra o semestre - menos na
-    /// prova que a Prova Substitutiva ainda alcanca (HorasDoSemestre.h).
+    /// A regra do modo, embaixo dos cadernos, enquanto ele corre: reprovar encerra o semestre. Vazia na prova que a
+    /// Prova Substitutiva ainda alcanca (HorasDoSemestre.h): quem reprova nela ve a substitutiva chegar
+    /// (SubstitutivaChega.h).
     std::string Regra(const Semestre::Andamento& a);
 
     /// Como esta a prova 'prova' (0, 1, 2...), para o cartao dela.

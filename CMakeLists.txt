@@ -197,6 +197,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
+        Source/Interface/SubstitutivaChega.h
         Source/Interface/NasPilastras.cpp
         Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp
@@ -449,6 +450,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/RevelacaoDoSemestre.h
         Source/Scenes/EscolhaDaDificuldade.cpp
         Source/Scenes/EscolhaDaDificuldade.h
+        Source/Scenes/ChegadaDaSubstitutiva.cpp
+        Source/Scenes/ChegadaDaSubstitutiva.h
         Source/Scenes/TelaDoSemestre.cpp
         Source/Scenes/TelaDoSemestre.h
         Source/Scenes/EscolhaDoAprendizado.cpp
@@ -1167,6 +1170,7 @@ add_executable(dpi_tests
         tests/test_rival.cpp
         tests/test_mapa_da_grade.cpp
         tests/test_caminho_da_grade.cpp
+        tests/test_substitutiva_chega.cpp
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
         tests/test_semestre.cpp
@@ -1258,6 +1262,7 @@ add_executable(dpi_tests
         Source/Interface/QuadroDasMelhorias.h
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
+        Source/Interface/SubstitutivaChega.h
         Source/Interface/NasPilastras.cpp
         Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp
