@@ -20,7 +20,7 @@ TEST_CASE("Poder: cada orientador tem um poder dele, e quem nao e professor nao 
                                     Golpe::Materia::Julio, Golpe::Materia::MariaLucia, Golpe::Materia::Lucas,
                                     Golpe::Materia::Vitor, Golpe::Materia::Arroyo, Golpe::Materia::Goulart,
                                     Golpe::Materia::Daniel, Golpe::Materia::Michel, Golpe::Materia::Sabrina,
-                                    Golpe::Materia::Ferreira};
+                                    Golpe::Materia::Ferreira, Golpe::Materia::Mauro};
     std::set<int> tipos;
     std::set<std::string> nomes;
     std::set<int> quadros;
@@ -37,9 +37,9 @@ TEST_CASE("Poder: cada orientador tem um poder dele, e quem nao e professor nao 
         quadros.insert(QuadroDaMateria(m));
         if (Ataca(d.tipo)) ++atacam;
     }
-    CHECK(tipos.size() == 16u);    // dezesseis orientadores, dezesseis poderes diferentes
-    CHECK(nomes.size() == 16u);
-    CHECK(quadros.size() == 16u);
+    CHECK(tipos.size() == 17u);    // dezessete orientadores, dezessete poderes diferentes
+    CHECK(nomes.size() == 17u);
+    CHECK(quadros.size() == 17u);
     // Ha dos dois jeitos: os que atacam e os que defendem.
     CHECK(atacam >= 3);
     CHECK(atacam <= 7);
@@ -53,6 +53,29 @@ TEST_CASE("Poder: cada orientador tem um poder dele, e quem nao e professor nao 
     CHECK(QuadroDaMateria(Golpe::Materia::Michel) == kQuadroDoMichel);
     CHECK(QuadroDaMateria(Golpe::Materia::Sabrina) == kQuadroDaSabrina);
     CHECK(QuadroDaMateria(Golpe::Materia::Ferreira) == kQuadroDoFerreira);
+    CHECK(QuadroDaMateria(Golpe::Materia::Mauro) == kQuadroDoMauro);
+}
+
+TEST_CASE("Poder: as balas de caramelo do Mauro - os tiros perto viram balas, e elas vem para o aluno") {
+    const Descricao d = Da(Golpe::Materia::Mauro);
+    CHECK(d.tipo == Tipo::Caramelos);
+    CHECK_FALSE(Ataca(Tipo::Caramelos));   // sai assim que fica pronto: limpa o que esta em volta
+    CHECK(d.raio == doctest::Approx(kAlcanceDosCaramelos));
+    // So os de perto, do mais perto ao mais longe.
+    const Vector2 aluno(500.0f, 600.0f);
+    CHECK(ViramCaramelos({}, aluno).empty());
+    const std::vector<Vector2> tiros = {Vector2(500.0f, 400.0f), Vector2(500.0f, 100.0f), Vector2(510.0f, 600.0f)};
+    CHECK(ViramCaramelos(tiros, aluno) == std::vector<int>{2, 0});
+    // E no maximo kCaramelos.
+    const std::vector<Vector2> muitos(static_cast<size_t>(kCaramelos) + 20, Vector2(500.0f, 550.0f));
+    CHECK(ViramCaramelos(muitos, aluno).size() == static_cast<size_t>(kCaramelos));
+    // Longe, a bala so cai; perto, vem para o aluno e nao passa dele.
+    const Vector2 longe(500.0f, 300.0f);
+    CHECK(AndaOCaramelo(longe, aluno, 1.0f).y == doctest::Approx(300.0f + kQuedaDosCaramelos));
+    CHECK(AndaOCaramelo(longe, aluno, 1.0f).x == doctest::Approx(500.0f));
+    Vector2 bala(500.0f + kPuxaoDosCaramelos - 1.0f, 600.0f);
+    for (int k = 0; k < 60; ++k) bala = AndaOCaramelo(bala, aluno, 1.0f / 60.0f);
+    CHECK((bala - aluno).Length() == doctest::Approx(0.0f));
 }
 
 TEST_CASE("Poder: o modo deus do Lucas Ferreira - invencivel, e raios que apagam o tiro mais perto") {

@@ -357,7 +357,7 @@ uma matéria não tem o dela, a etapa vale só pelo nível (o Difícil).
 - **Os níveis**: 1 nas etapas 3 e 4, 2 nas etapas 5 e 6, e 3 nas etapas 7 e 8 (D4). Cada
   agravante diz o que cresce de um nível para o outro: mais tiros, mais rápidos e
   mais vezes.
-- **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425), o *deadlock* (INF 310), a paginação (INF 451), a convolução (INF 429), o laço infinito (INF 110), o vazamento de memória (INF 340), a mutação (INF 491) e o *scope creep* (INF 221), no passo 13; a recursão (INF 332), a fita (INF 331), o *pop-up* (INF 321) e o barramento (INF 250), na nova sequência: os treze da 5.4.
+- **Feitos**: o mapa de calor (INF 420), o *overfitting* (INF 425), o *deadlock* (INF 310), a paginação (INF 451), a convolução (INF 429), o laço infinito (INF 110), o vazamento de memória (INF 340), a mutação (INF 491) e o *scope creep* (INF 221), no passo 13; a recursão (INF 332), a fita (INF 331), o *pop-up* (INF 321) e o barramento (INF 250), na nova sequência: os treze da 5.4; e o plano de corte (INF 281), que veio com ela em 25/12/2026.
 - **As duas sem agravante**: a INF 220 e a INF 213 são as mais fáceis do grupo
   delas, e as três fáceis sorteadas se jogam na ordem do grupo; então nenhuma das
   duas é a terceira prova. Um teste confere, em cem sementes, que toda prova com
@@ -1353,7 +1353,7 @@ professor), **raspão** (o que acontece quando os tiros passam rente; 4.9) e **P
 (as estrelas: quem as solta, quantas cabem e o que gastar faz; 4.8). A escolha mostra três deles,
 sorteados. Os três primeiros de cada uma foram desenhados na revisão do passo 6, o quinto, na
 leva de cada matéria (a defesa da INF 250, o ECC, também), e os de raspão, todos juntos, no
-lugar dos de movimento. As optativas (INF 429 e
+lugar dos de movimento. As optativas (INF 281, INF 429 e
 INF 491) só caem na oitava etapa, que não dá escolha, e ficam sem poderes; se
 `semestre.json` as puser antes, a escolha delas é pulada até elas ganharem os
 seus (o detector e o PCR estão na reserva, seção 5.3).
@@ -2036,6 +2036,7 @@ conquista, o `SELECT`, o CSS) mostram o que valem.
 | INF 425 (Daniel) | *overfitting* | os tiros se juntam em cima do caminho que o aluno acabou de fazer. *Feito*: o caminho é o dos últimos 3 s, um ponto a cada 0,25 s, sem o último segundo; a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 3, 4 ou 5 pontos espalhados dele recebem um tiro cada, da parede mais perto, a 80, 95 ou 110 px/s; os pontos aparecem ligados por um instante. *Com zonas* (S7): a validação cruzada. O campo vira 5 dobras (colunas); a cada 11 s, 3, 4 ou 5 delas são o teste, uma depois da outra (1,4 s de aviso, que começa quando a anterior fecha, e 0,8, 0,9 ou 1,0 s fechada), nunca a vizinha da anterior: decorar um lugar não generaliza |
 | INF 429 (Michel) | convolução | uma grade de tiros lentos varre o campo como um *kernel*. *Feito*: o *kernel* é uma grade de 3 por 3 tiros, a 30 px um do outro, com dois furos (nível 1 e 2) ou um (nível 3) que mudam de lugar a cada vez; a cada 8, 7 ou 6 s, ele varre uma das 4 faixas do campo, de cima para baixo, alternando o lado de onde vem, a 55, 65 ou 75 px/s, com a grade desenhada em volta. *Com zonas* (S7): a cada 11 s, a janela varre uma imagem de 2 linhas por 4 colunas, uma posição a cada 1,0, 0,9 ou 0,8 s, cada uma com 2 s de aviso; quem está na linha dela muda de linha, ou passa por trás. No nível 1, uma linha só; o lado e a linha por onde ela começa mudam a cada vez |
 | INF 491 (Sabrina) | mutação | os tiros mudam de tipo enquanto voam: maiores, mais rápidos, divididos. *Feito*: a cada 6, 5 ou 4 s (nível 1, 2 ou 3), 2, 3 ou 4 tiros soltos do chefe, espalhados entre os que estão no campo, andando e a mais de 150 px do aluno, mudam no ar, em rodízio: ficam 1,6 vez maiores, 1,5 vez mais rápidos, ou se dividem em dois, abertos 25° para cada lado. Cada tiro muda uma vez só, e um anel marca o lugar. *Com zonas* (S7): a seleção. A cada 10 s, três gerações, em pulsos de 0,5, 0,6 ou 0,7 s com 1,4 s de aviso, fecham o campo todo, menos três nichos; de uma para a outra os nichos andam 6% da largura e estreitam, de 24% a 16%: sobrevive quem acompanha o seu |
+| INF 281 (Mauro) | plano de corte | uma restrição a mais corta um canto do campo (o corte de Gomory). *Feito*: a cada 8, 7 ou 6 s (nível 1, 2 ou 3), uma reta inclinada de 8, 9 ou 10 ladrilhos, a 58 px um do outro, desce de um canto do alto, alternando o lado, a 70, 80 ou 90 px/s; faltam nela dois ladrilhos seguidos, num lugar que muda a cada vez, e é por ali que se passa. Sem zonas: nas fases dele o lugar onde se fica já é a pergunta |
 
 ### 5.5 As fases extras
 
@@ -2069,6 +2070,8 @@ disparo para o outro sai da semente, como em toda fase.
 | INF 429 (Michel) | *Modelo de difusão: do ruído à imagem* | uma nuvem de ruído vira, passo a passo, a imagem do prompt (uma vila, uma floresta, uma cidade à noite), que para um instante e cai inteira. O aluno passa pelas ruas, pelos vãos e pelas vielas |
 | INF 491 (Sabrina) | *BLAST: a semente e a extensão* | as sementes param em alturas diferentes do campo, e dali o alinhamento se estende para os dois lados, letra por letra. Cada linha fecha uma altura, e o aluno fica no vão entre duas, com as bases caindo em cima |
 | INF 491 (Sabrina) | *Evolução: mutação e seleção* | cada anel é uma geração, e cada letra, um jeito de voar: reto, ondulado, disparado ou perseguindo. A seleção deixa os que mais acertam, e a espécie que sobra persegue e dispara. É a última fase do semestre |
+| INF 281 (Mauro) | *Problema do transporte: origens e destinos* | três origens despacham carga para quatro destinos, as colunas do campo. Em cada uma das cinco rotas, um destino já foi atendido, e nele não cai nada; o seguinte é sempre vizinho do de agora |
+| INF 281 (Mauro) | *Dualidade: o primal e o dual* | o que no primal vem deitado, em linhas, no dual vem em pé, em colunas, e no lugar trocado. No fim, a dualidade forte: os dois juntos, com um anel |
 
 ## 6. Os grupos, pela linha de base
 
@@ -2091,13 +2094,17 @@ professor; serve para ordenar, e não diz quanto um aluno tira.
 | INF 425 (Daniel) | 75,5 | 30,9 | difíceis |
 | INF 221 (Maria Lúcia) | 63,3 | 67,0 | difíceis |
 | INF 451 (Goulart) | 63,2 | 36,0 | difíceis |
+| INF 281 (Mauro) | 70,2 | 60,1 | optativas |
 | INF 429 (Michel) | 35,0 | 0,0 | optativas |
 | INF 491 (Sabrina) | 4,0 | 0,0 | optativas |
 
 Ficam de fora o TCC (pede orientador), a INF 216 (a secreta, que mexe nos
 sistemas do jogo e tem os poderes dela) e a INF 191 (o tutorial). A INF 425 vai
 com as difíceis apesar do Normal alto: é optativa, e o Difícil dela é dos mais
-baixos.
+baixos. A INF 281 entrou em 25/12/2026, medida do mesmo jeito (a semente é 129), e
+fica entre as optativas mesmo sendo mais fácil que as médias: o grupo só cai na oitava
+prova, a que não dá escolha, e ela ainda não tem poderes. Com ela, a sequência passou a
+ser a 5, e a da dupla, a 6.
 
 ## 7. Como medir
 

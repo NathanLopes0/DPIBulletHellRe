@@ -12,19 +12,20 @@
     "medias": ["INF340", "INF110", "INF310", "INF420"],
     // Daniel 75,5 (o Dificil dele e dos mais baixos, 30,9) | Maria Lucia 63,3 | Goulart 63,2
     "dificeis": ["INF425", "INF221", "INF451"],
-    // Michel 35,0 | Sabrina 4,0
-    "optativas": ["INF429", "INF491"]
+    // Mauro 66,7 (e a mais facil delas, e ainda sem poderes: por isso aqui) | Michel 35,0 | Sabrina 4,0
+    "optativas": ["INF281", "INF429", "INF491"]
   },
 
   // Qual sequencia de provas e esta. Suba quando a dificuldade delas mudar: o recorde de semestre so se
   // compara com o da mesma sequencia (RecordeDoSemestre.h). A 1, sem numero nas fichas, tinha as tres
   // primeiras provas no Normal e nenhuma fase extra; a 2, a de 22/12/2026, ainda nao tinha as zonas da
   // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8); a 3, a de 23/12/2026,
-  // tinha seis provas, e o Ponto Extra desde o comeco (7.9).
-  "sequencia": 4,
+  // tinha seis provas, e o Ponto Extra desde o comeco (7.9); a 4, a de 24/12/2026, ainda nao tinha a INF 281
+  // entre as optativas.
+  "sequencia": 5,
   // A de quem joga em dupla, que sobe tambem quando so a dupla muda. A 5, a de 24/12/2026, tem o
-  // "apertoDaDupla" (7.12); o recorde de quem joga sozinho segue na 4.
-  "sequenciaDaDupla": 5,
+  // "apertoDaDupla" (7.12), e a 6, a INF 281.
+  "sequenciaDaDupla": 6,
 
   // As oito etapas, na ordem do semestre (D17). "nivel": "normal" (o padrao) ou "dificil". "agravante":
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a

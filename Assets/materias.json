@@ -175,6 +175,18 @@
       "nomeCompleto": "Introdução à Ciência da Computação", "professor": "Silva",
       "chefe": "generico", "tutorial": true,
       "desbloqueio": { "tipo": "sempre" }
+    },
+
+    // A quarta optativa, a mais tranquila delas: pede menos que as outras. Entrou depois do tutorial, no
+    // fim da lista, para nenhum indice mudar; na ala, vem depois das outras tres. --batalha 18 e ela.
+    {
+      "codigo": "INF281", "nome": "INF 281",
+      "nomeCompleto": "Pesquisa Operacional 2", "professor": "Mauro",
+      "chefe": "mauro", "optativa": true,
+      "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"],
+                       "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 2 },
+                                       { "tipo": "mencao", "mencao": "mira", "quantas": 1 },
+                                       { "tipo": "mencao", "mencao": "dePerto", "quantas": 1 } ] }
     }
   ]
 }

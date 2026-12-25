@@ -22,6 +22,7 @@
 #include "../Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../Teachers/Bosses/Ferreira.h"
 #include "../Teachers/Bosses/Hugo.h"
+#include "../Teachers/Bosses/Mauro.h"
 
 namespace {
 
@@ -138,6 +139,10 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
             if (const auto* ferreira = dynamic_cast<const Ferreira*>(b->Chefe())) {
                 if (auto x = ferreira->MiraDoPiloto(aluno.GetPosition())) { alvo = *x; segueOChefe = false; }
                 if (auto o = ferreira->LugarDoPiloto(aluno.GetPosition())) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
+            }
+            // Com o Mauro, na programacao inteira, embaixo dele mas dentro do ramo que fica.
+            if (const auto* mauro = dynamic_cast<const Mauro*>(b->Chefe())) {
+                if (auto o = mauro->LugarDoPiloto(Vector2(alvo, alvoY))) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
             }
             // Na dupla, o piloto parceiro (Simulacao::AlvoNaDupla): cada um do seu lado, e indo ate o
             // colega que precisa dele. As contas sao nos centros dos colisores; o alvo volta para a

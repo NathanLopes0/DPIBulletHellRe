@@ -24,6 +24,7 @@ namespace Agravantes {
         if (codigo == "INF331") return Id::Fita;
         if (codigo == "INF321") return Id::PopUp;
         if (codigo == "INF250") return Id::Barramento;
+        if (codigo == "INF281") return Id::PlanoDeCorte;
         return std::nullopt;
     }
 
@@ -40,6 +41,7 @@ namespace Agravantes {
             case Id::Fita:         return "Simbolo";
             case Id::PopUp:        return "Codigo";
             case Id::Barramento:   return "Bit";
+            case Id::PlanoDeCorte: return "Restricao";
             case Id::LacoInfinito:
             case Id::Vazamento:    break;
         }
@@ -356,5 +358,22 @@ namespace Agravantes {
 
     bool Barramento::Subindo(const int nivel, const float t) {
         return t >= 0.0f && std::fmod(t, Clock(nivel)) < kSubida;
+    }
+
+    float PlanoDeCorte::Periodo(const int nivel) { return PorNivel<float>(nivel, {8.0f, 7.0f, 6.0f}); }
+    int PlanoDeCorte::Casas(const int nivel) { return PorNivel<int>(nivel, {8, 9, 10}); }
+    float PlanoDeCorte::Rapidez(const int nivel) { return PorNivel<float>(nivel, {70.0f, 80.0f, 90.0f}); }
+
+    bool PlanoDeCorte::Tem(const int nivel, const int vez, const int casa) {
+        const int casas = Casas(nivel);
+        if (casa < 0 || casa >= casas) return false;
+        // O vao nunca fica numa ponta, e muda de lugar a cada vez.
+        const int vao = 1 + (2 + 3 * std::max(0, vez)) % (casas - kVao - 1);
+        return casa < vao || casa >= vao + kVao;
+    }
+
+    float PlanoDeCorte::X(const int vez, const int casa, const float esquerda, const float direita) {
+        const float doCanto = kEspaco * (static_cast<float>(casa) + 0.5f);
+        return vez % 2 == 0 ? esquerda + doCanto : direita - doCanto;
     }
 }

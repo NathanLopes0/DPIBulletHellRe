@@ -25,7 +25,7 @@ namespace {
 
     constexpr Id kTodos[] = {Id::MapaDeCalor, Id::Overfitting, Id::Deadlock,   Id::Paginacao, Id::Convolucao,
                              Id::LacoInfinito, Id::Vazamento,  Id::Mutacao,    Id::ScopeCreep, Id::Recursao,
-                             Id::Fita,         Id::PopUp,      Id::Barramento};
+                             Id::Fita,         Id::PopUp,      Id::Barramento, Id::PlanoDeCorte};
     constexpr int kVezes = 8;
 
     /// Onde o centro do aluno pode ir, no campo de verdade (1200 x 746, menos um desenho de cada lado), numa

@@ -3,6 +3,9 @@
 //
 
 #include "ExtraPointItem.h"
+
+#include <string>
+
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/DrawComponents/DrawBolhaDaEstrelaComponent.h"
 #include "../../Components/ColliderComponents/CentroDe.h"
@@ -15,13 +18,14 @@
 
 #include "../../Motor/CaminhosArquivo.h"
 
-ExtraPointItem::ExtraPointItem(Scene* scene) : Actor(scene) {
+ExtraPointItem::ExtraPointItem(Scene* scene, const char* folha) : Actor(scene) {
 
     SetScale(2.0f);
     // Visual.
+    const std::string desenho = folha ? folha : "Icons/DPIBHPowerIcon";
     auto dc = AddComponent<DrawAnimatedComponent>(
-        Caminhos::Asset("Icons/DPIBHPowerIcon.png"),
-        Caminhos::Asset("Icons/DPIBHPowerIcon.json")
+        Caminhos::Asset(desenho + ".png"),
+        Caminhos::Asset(desenho + ".json")
     );
     dc->AddAnimation("Idle", {0,1,2,3,4,5,6,7,8});
     dc->SetAnimation("Idle");

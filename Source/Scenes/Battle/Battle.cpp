@@ -1094,6 +1094,7 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
 
 void Battle::PontoExtraPego(Player& aluno, const bool coube, const bool primeiroDoQuadro) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoPegarPontoExtra(*this, aluno, coube); });
+    if (coube && mChefe) mChefe->AoPegaremOPontoExtra(CentroDe(aluno));
     // O som toca uma vez por quadro, por mais Pontos Extras que se peguem nele.
     if (primeiroDoQuadro) mGame->GetAudio()->PlaySound("ponto_extra.wav", false);
 }
@@ -1443,7 +1444,7 @@ void Battle::Faiscar(const Vector2& onde, const Hud::Faisca tipo) {
 }
 
 void Battle::SoltarPontoExtra(Vector2 position) {
-    auto item = std::make_unique<ExtraPointItem>(this);
+    auto item = std::make_unique<ExtraPointItem>(this, mChefe ? mChefe->FolhaDoPontoExtra() : nullptr);
     item->SetPosition(position);
     // No jogo de plataforma do Lucas Ferreira, ja nasce caindo para o chao de agora; e, com o campo
     // pausado pelo menu da camera, nasce parada.

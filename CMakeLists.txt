@@ -509,6 +509,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/Agravantes/Fita.cpp
         Source/Scenes/Battle/Agravantes/PopUp.cpp
         Source/Scenes/Battle/Agravantes/Barramento.cpp
+        Source/Scenes/Battle/Agravantes/PlanoDeCorte.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/CosmeticosEmCampo.cpp
         Source/Scenes/Battle/CosmeticosEmCampo.h
@@ -788,6 +789,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Sobreajuste.h
         Source/Attacks/Confusao.cpp
         Source/Attacks/Confusao.h
+        Source/Attacks/Simplex.cpp
+        Source/Attacks/Simplex.h
+        Source/Attacks/FluxoEmRede.cpp
+        Source/Attacks/FluxoEmRede.h
+        Source/Attacks/BranchAndBound.cpp
+        Source/Attacks/BranchAndBound.h
+        Source/Attacks/Descida.cpp
+        Source/Attacks/Descida.h
+        Source/Attacks/Caramelo.cpp
+        Source/Attacks/Caramelo.h
         Source/Attacks/CameraEscura.cpp
         Source/Attacks/CameraEscura.h
         Source/Attacks/Convolucao.cpp
@@ -864,6 +875,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/Arroyo.cpp
         Source/Actors/Teachers/Bosses/Arroyo.h
         Source/Actors/Teachers/Bosses/Goulart.cpp
+        Source/Actors/Teachers/Bosses/Mauro.cpp
+        Source/Actors/Teachers/Bosses/Mauro.h
         Source/Actors/Teachers/Bosses/Daniel.cpp
         Source/Actors/Teachers/Bosses/Daniel.h
         Source/Actors/Teachers/Bosses/Michel.cpp
@@ -969,6 +982,7 @@ add_executable(dpi_tests
         tests/test_arroyo.cpp
         tests/test_goulart.cpp
         tests/test_daniel.cpp
+        tests/test_mauro.cpp
         tests/test_michel.cpp
         tests/test_sabrina.cpp
         tests/test_ferreira.cpp
@@ -1458,6 +1472,16 @@ add_executable(dpi_tests
         Source/Attacks/Sobreajuste.h
         Source/Attacks/Confusao.cpp
         Source/Attacks/Confusao.h
+        Source/Attacks/Simplex.cpp
+        Source/Attacks/Simplex.h
+        Source/Attacks/FluxoEmRede.cpp
+        Source/Attacks/FluxoEmRede.h
+        Source/Attacks/BranchAndBound.cpp
+        Source/Attacks/BranchAndBound.h
+        Source/Attacks/Descida.cpp
+        Source/Attacks/Descida.h
+        Source/Attacks/Caramelo.cpp
+        Source/Attacks/Caramelo.h
         Source/Attacks/CameraEscura.cpp
         Source/Attacks/CameraEscura.h
         Source/Attacks/Convolucao.cpp

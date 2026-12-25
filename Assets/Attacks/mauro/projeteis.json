@@ -1,0 +1,86 @@
+{
+  // Os projeteis do Mauro (INF 281 - Pesquisa Operacional 2, optativa). As folhas sao de
+  // Ferramentas/gerar_mauro.py.
+
+  // A bala de caramelo: a unica que se quer pegar (um enfeite: o Mauro.cpp ve quem a pegou).
+  "Bala": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroBalas.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroBalas.json",
+    "animacoes": { "Bala": [0] },
+    "animacaoInicial": "Bala",
+    "escala": 2.2,
+    "ordemDeDesenho": 96
+  },
+
+  // O leque do professor e os aneis do pivo, do destino e dos vales.
+  "Tiro": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroTiros.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroTiros.json",
+    "animacoes": { "Leque": [0], "Anel": [1] },
+    "animacaoInicial": "Leque",
+    "escala": 1.7,
+    "ordemDeDesenho": 91
+  },
+
+  // A restricao: chove fora da regiao viavel, e no semestre e o plano de corte.
+  "Restricao": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroRestricoes.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroRestricoes.json",
+    "animacoes": { "Menor": [0], "Maior": [1] },
+    "animacaoInicial": "Menor",
+    "escala": 1.7,
+    "colisorDivisor": 2.4,
+    "ordemDeDesenho": 89
+  },
+
+  // O pivo do Simplex, que anda pelos vertices da regiao.
+  "Pivo": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroPivo.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroPivo.json",
+    "animacoes": { "Pivo": [0] },
+    "animacaoInicial": "Pivo",
+    "escala": 1.9,
+    "ordemDeDesenho": 92
+  },
+
+  // O pacote que anda pela rede, da fonte ao destino.
+  "Pacote": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroPacotes.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroPacotes.json",
+    "animacoes": { "Pacote": [0] },
+    "animacaoInicial": "Pacote",
+    "escala": 1.8,
+    "ordemDeDesenho": 90
+  },
+
+  // O ladrilho do ramo podado: a parede da fase 3.
+  "Poda": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroPodas.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroPodas.json",
+    "animacoes": { "Poda": [0] },
+    "animacaoInicial": "Poda",
+    "escala": 2.0,
+    "ordemDeDesenho": 84
+  },
+
+  // O 2,5: o numero que nao e inteiro, no que ainda esta aberto.
+  "Quebrado": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroQuebrados.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroQuebrados.json",
+    "animacoes": { "Quebrado": [0] },
+    "animacaoInicial": "Quebrado",
+    "escala": 1.7,
+    "colisorDivisor": 2.8,
+    "ordemDeDesenho": 89
+  },
+
+  // A bolinha que desce o terreno para o vale mais perto.
+  "Bolinha": {
+    "sprite": "Teachers/Projectiles/DPIBHMauroBolinhas.png",
+    "dados":  "Teachers/Projectiles/DPIBHMauroBolinhas.json",
+    "animacoes": { "Bolinha": [0] },
+    "animacaoInicial": "Bolinha",
+    "escala": 1.7,
+    "ordemDeDesenho": 89
+  }
+}

@@ -632,8 +632,73 @@ def daniel(g):
     ], dados, 28, 40)
 
 
+# ---- Mauro --------------------------------------------------------------------------------------
+# O rosto comprido, com as entradas fundas e o bico de cabelo castanho-escuro no meio; as costeletas
+# curtas e a sombra da barba feita; os oculos sem aro (so a ponte, as hastes e o brilho da lente); o
+# sorriso aberto, de quem e da galera; a camisa social azul-petroleo de manga curta, com a gola de
+# botao, e a calca cinza. No bolso do peito, a caneta e uma bala de caramelo; no pulso, o relogio.
+
+def mauro(g):
+    pele, sombra = (240, 196, 158, 255), (222, 170, 130, 255)
+    troca(g, {PELE: pele, PELE_SOMBRA: sombra, (224, 172, 134, 255): (208, 154, 116, 255)})
+    pal = dict(PALETA, s=pele, o=sombra, L=(252, 220, 186, 255), H=(54, 38, 32, 255), G=(82, 60, 48, 255),
+               b=(66, 46, 38, 255), D=(214, 172, 142, 255), v=(178, 190, 204, 255), V=(236, 244, 250, 255))
+    sem_cabelo(g)
+    desenho = {
+        2:  linha((11, "HHHHHHHHHHHH"), fundo="."),
+        3:  linha((8, "HHHGHHHHGHHHHHGHHH"), fundo="."),
+        4:  linha((6, "HHHGHHHGHHHHHGHHHGHHHH"), fundo="."),
+        5:  linha((5, "HHHGHHHHGHHHHHHGHHHHGHHH"), fundo="."),
+        6:  linha((5, "HHHHss"), (11, "sHHHGHHHGHHs"), (23, "ssHHHH"), fundo="."),
+        7:  linha((4, "HHHH"), (8, "sLLsssHHGHHHssssss"), (26, "HHHH"), fundo="."),
+        8:  linha((4, "HHH"), (7, "sLLLssssHHHHssssssss"), (27, "HHH"), fundo="."),
+        9:  linha((4, "HHG"), (7, "ssLssssssHHsssssssss"), (27, "GHH"), fundo="."),
+        10: linha((4, "HHG"), (7, "s" * 20), (27, "GHH"), fundo="."),
+        11: linha((4, "HH"), (6, "s" * 22), (28, "HH"), fundo="."),
+        12: linha((4, "HH"), (6, "s" * 22), (28, "HH"), fundo="."),
+        13: linha((4, "HH"), (6, "ss"), (8, "bbbbbb"), (14, "s" * 6), (20, "bbbbbb"), (26, "ss"), (28, "HH"),
+                  fundo="."),
+        14: linha((4, "HH"), (6, "s" * 22), (28, "HH"), fundo="."),
+    }
+    # As costeletas, os oculos (a haste, a borda de baixo, a ponte) e a sombra da barba.
+    junta(desenho, {Y: [(5, "H"), (28, "H")] for Y in (15, 16, 17)})
+    junta(desenho, {
+        15: [(6, "vv"), (26, "vv")],
+        16: [(7, "v"), (14, "v"), (15, "vvvv"), (19, "v"), (26, "v")],
+        17: [(7, "v"), (14, "v"), (19, "v"), (26, "v")],
+        18: [(7, "v"), (14, "v"), (19, "v"), (26, "v")],
+        19: [(8, "vvvvvv"), (20, "vvvvvv")],
+        22: [(6, "D"), (27, "D")],
+        23: [(6, "DD"), (9, "k"), (10, "D" * 14), (24, "k"), (26, "DD")],
+        24: [(6, "DD"), (9, "mttttttttttttttm"), (26, "DD")],
+        25: [(7, "DD"), (10, "mmttttttttttmm"), (25, "DD")],
+        26: [(8, "DD"), (12, "mmmmmmmmmm"), (24, "DD")],
+        27: [(9, "DDDD"), (13, "D" * 8), (21, "DDDD")],
+    })
+    pinta(g, desenho, pal)
+    petroleo = ((52, 118, 148, 255), (36, 90, 118, 255), (44, 104, 132, 255))
+    roupa(g, petroleo, ((92, 92, 100, 255), (68, 68, 78, 255)), ((52, 36, 30, 255), (86, 62, 50, 255)))
+    botoes(g, petroleo[1], range(37, 53))
+    bolso = dict(d=petroleo[1], c=(236, 240, 244, 255), a=(214, 142, 52, 255), A=(250, 196, 92, 255),
+                 r=(250, 232, 190, 255))
+    estampa(g, [
+        ".....c",
+        ".aA..c",
+        "raaarc",
+        "dddddd",
+        "d....d",
+        "d....d",
+        "d....d",
+        ".dddd.",
+    ], bolso, 33, 38)
+    # O relogio de metal, no pulso.
+    for X, Y in ((43, 42), (43, 41), (44, 41), (44, 40), (45, 40), (45, 39)):
+        if g[Y][X] in (pele, sombra):
+            g[Y][X] = (206, 212, 220, 255) if (X + Y) % 2 else (150, 160, 172, 255)
+
+
 QUEM = {"Thiago": thiago, "Michel": michel, "Hugo": hugo, "Sabrina": sabrina,
-        "Vladimir": vladimir, "Vitor": vitor, "Daniel": daniel}
+        "Vladimir": vladimir, "Vitor": vitor, "Daniel": daniel, "Mauro": mauro}
 
 
 def retrato(nome):
