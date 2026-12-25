@@ -4,6 +4,8 @@
 
 #include "Automato.h"
 
+#include <cmath>
+
 #include "Alfabeto.h"
 
 namespace Automato {
@@ -75,6 +77,39 @@ namespace Automato {
     void Trocar(Leitura& l) {
         if (Terminou(l)) return;
         l.palavra = l.palavra.substr(0, l.lidos) + Alfabeto::TrocarPalavra(Resto(l));
+    }
+
+    Passo Previsto(const Leitura& l, const bool trocaAntes) {
+        Leitura copia = l;
+        if (trocaAntes) Trocar(copia);
+        return Ler(copia);
+    }
+
+    Ponto Seta::Em(const float u) const {
+        const float v = 1.0f - u;
+        return {v * v * de.x + 2.0f * v * u * controle.x + u * u * ate.x,
+                v * v * de.y + 2.0f * v * u * controle.y + u * u * ate.y};
+    }
+
+    Seta SetaDe(const int de, const int para) {
+        const auto centro = [](const int q) {
+            const auto i = static_cast<std::size_t>(q < 0 || q >= kEstados ? kInicial : q);
+            return Ponto{kXDosEstados[i], kYDosEstados[i]};
+        };
+        const Ponto a = centro(de), b = centro(para);
+        if (de == para) {
+            const float pe = a.y + kRaioDoEstado;
+            return {{a.x - 34.0f, pe - 10.0f}, {a.x, pe + 110.0f}, {a.x + 34.0f, pe - 10.0f}};
+        }
+        // A de q2 a q0 passa por cima de q1.
+        const float curva = de == kAceitacao && para == kInicial ? 150.0f : 40.0f;
+        const float dx = b.x - a.x, dy = b.y - a.y, n = std::hypot(dx, dy);
+        const Ponto controle{(a.x + b.x) / 2.0f - dy / n * curva, (a.y + b.y) / 2.0f + dx / n * curva};
+        const auto borda = [&](const Ponto& c) {
+            const float rx = controle.x - c.x, ry = controle.y - c.y, r = (kRaioDoEstado + 6.0f) / std::hypot(rx, ry);
+            return Ponto{c.x + rx * r, c.y + ry * r};
+        };
+        return {borda(a), controle, borda(b)};
     }
 
     std::string NomeDoEstado(const int q) {

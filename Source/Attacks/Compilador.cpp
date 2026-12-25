@@ -142,9 +142,9 @@ namespace Compilador {
 
     std::string CaraDoNo(const Arvore& a, const int no) {
         const std::string& texto = a.nos[static_cast<size_t>(no)].texto;
-        if (texto == "a") return "IdA";
-        if (texto == "b") return "IdB";
-        return CaraDoLexema(texto);
+        if (texto == "a") return "NoA";
+        if (texto == "b") return "NoB";
+        return "No" + CaraDoLexema(texto);
     }
 
     Plano Sortear(Variacao::Sorteio& s) {

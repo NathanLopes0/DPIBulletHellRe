@@ -12,7 +12,8 @@
     "ordemDeDesenho": 90
   },
 
-  // As fichas do compilador da fase 2: um cartao claro por lexema (x, =, operadores, ; e algarismos).
+  // O compilador da fase 2, no desenho das outras fases: um disco por lexema que cai (x, =, operadores,
+  // ; e algarismos), como as letras, e um anel por no da arvore ("No..."), como os estados do automato.
   "Lexema": {
     "sprite": "Teachers/Projectiles/DPIBHVladimirFicha.png",
     "dados":  "Teachers/Projectiles/DPIBHVladimirFicha.json",
@@ -20,15 +21,18 @@
       "X": [0], "Igual": [1], "Mais": [2], "Menos": [3], "Vezes": [4], "Fim": [5],
       "N1": [6], "N2": [7], "N3": [8], "N4": [9], "N5": [10],
       "N6": [11], "N7": [12], "N8": [13], "N9": [14],
-      "IdA": [21], "IdB": [22]
+      "NoX": [21], "NoIgual": [22], "NoMais": [23], "NoMenos": [24], "NoVezes": [25],
+      "NoN1": [26], "NoN2": [27], "NoN3": [28], "NoN4": [29], "NoN5": [30],
+      "NoN6": [31], "NoN7": [32], "NoN8": [33], "NoN9": [34],
+      "NoA": [35], "NoB": [36]
     },
     "animacaoInicial": "X",
     "colisorDivisor": 4,
     "ordemDeDesenho": 88
   },
 
-  // As instrucoes da maquina de pilha, no terminal escuro: o que cada no da arvore vira na geracao
-  // de codigo, mirado no aluno.
+  // As instrucoes da maquina de pilha, em capsulas na cor do no de onde sairam: o que cada no da
+  // arvore vira na geracao de codigo, mirado no aluno.
   "Instrucao": {
     "sprite": "Teachers/Projectiles/DPIBHVladimirFicha.png",
     "dados":  "Teachers/Projectiles/DPIBHVladimirFicha.json",

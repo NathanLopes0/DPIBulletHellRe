@@ -4,6 +4,7 @@
 
 #include "doctest.h"
 
+#include <cmath>
 #include <string>
 
 #include "../Source/Attacks/Automato.h"
@@ -83,6 +84,42 @@ TEST_CASE("Automato: o intercambio troca so o que falta ler") {
     Automato::Leitura lida{"ab", 2, 2};
     Automato::Trocar(lida);
     CHECK(lida.palavra == "ab");
+}
+
+TEST_CASE("Automato: o passo previsto e o que a leitura da, com a troca que cair antes dele") {
+    const Automato::Leitura l{"aab", 1, 1};
+    Automato::Passo p = Automato::Previsto(l, false);
+    CHECK(p.letra == 'a');
+    CHECK(p.para == 1);
+    CHECK(l.lidos == 1);        // prever nao anda
+
+    p = Automato::Previsto(l, true);
+    CHECK(p.letra == 'b');
+    CHECK(p.para == 2);
+    Automato::Leitura trocada = l;
+    Automato::Trocar(trocada);
+    CHECK(Automato::Ler(trocada).para == p.para);
+
+    CHECK(Automato::Previsto(Automato::Leitura{"ab", 2, 2}, false).letra == 0);
+}
+
+TEST_CASE("Automato: a seta do aviso vai da borda de um estado a do outro, por dentro do campo") {
+    const auto distancia = [](const Automato::Ponto& p, const int q) {
+        const auto i = static_cast<std::size_t>(q);
+        return std::hypot(p.x - Automato::kXDosEstados[i], p.y - Automato::kYDosEstados[i]);
+    };
+    for (int de = 0; de < Automato::kEstados; ++de) {
+        for (int para = 0; para < Automato::kEstados; ++para) {
+            if (de == 0 && para == 2) continue;   // nenhuma letra leva de q0 a q2
+            CAPTURE(de);
+            CAPTURE(para);
+            const Automato::Seta s = Automato::SetaDe(de, para);
+            CHECK(std::fabs(distancia(s.Em(0.0f), de) - Automato::kRaioDoEstado) < 8.0f);
+            CHECK(std::fabs(distancia(s.Em(1.0f), para) - Automato::kRaioDoEstado) < 8.0f);
+            for (int q = 0; q < Automato::kEstados; ++q) CHECK(distancia(s.Em(0.5f), q) > Automato::kRaioDoEstado);
+            CHECK(s.Em(0.5f).y > 0.0f);
+        }
+    }
 }
 
 TEST_CASE("Automato: a palavra sorteada e de {a, b}, do tamanho da faixa, e a mesma para a mesma semente") {
