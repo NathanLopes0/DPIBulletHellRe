@@ -3401,6 +3401,8 @@ desviar é o `segue` com `--imortal`; desviando, o `esquiva`.
   de tudo um pouco, 24.
 - **As classes fecham parecido**: em 3000 semestres, quem só quer uma delas a fecha em 67% (Ponto Extra) a 91%
   (tiro). O sorteio não favorece as duas novas.
+- **A linha de base do semestre foi regravada**, com a autorização do Nathan: 13 das 47 lutas, só as que têm a
+  divisão, o lote, o *overflow*, a redundância, a interrupção ou o *off-by-one*. As outras 34 saíram idênticas.
 - **O que a medida não diz**: o piloto não busca estrela, não raspa de propósito e segura o foco pelo relógio.
   Diferenças de menos de uns 8 pontos cabem no erro. Se o Ponto Extra ainda sobrar na mão, o primeiro botão é o
   `Overflow::kNoGasto`; se faltar, também.
