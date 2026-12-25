@@ -91,8 +91,9 @@ bool Game::Initialize() {
 
     // O joystick e o encoder do painel, quando ele nao se apresenta como teclado (Manches.h). Sem
     // foco ele continua valendo: no gabinete, nao ha quem clique de volta na janela.
+    // O GAMECONTROLLER traz o JOYSTICK junto, e o mapa dos botoes dos controles conhecidos.
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
-    if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK) != 0)
+    if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
     {
         SDL_Log("Unable to initialize SDL: %s", SDL_GetError());
         return false;

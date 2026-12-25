@@ -189,7 +189,7 @@ void TelaComoJogar::Load() {
 void TelaComoJogar::Mostrar() {
     const auto& paginas = Manual::Carregado().paginas;
     const int quantas = static_cast<int>(paginas.size());
-    const bool arcade = mGame->NoGabinete();
+    mJeito = mGame->JeitoDosBotoes(Painel::Jogador::Um);
 
     std::vector<std::string> linhas;
     bool mencoes = false;
@@ -202,7 +202,7 @@ void TelaComoJogar::Mostrar() {
         const Manual::Pagina& p = paginas[static_cast<size_t>(mPagina)];
         mTitulo->SetText(p.titulo);
         mencoes = p.mencoes;
-        if (!mencoes) linhas = Manual::Linhas(p, arcade);
+        if (!mencoes) linhas = Manual::Linhas(p, mGame->NoGabinete(), mJeito);
         mIndicador->SetText(Manual::Indicador(mPagina, quantas));
         mIndicador->SetIsVisible(!mDaEntrada);
     }
@@ -234,6 +234,8 @@ void TelaComoJogar::Sair() {
 }
 
 void TelaComoJogar::OnProcessInput(const Uint8* keyState) {
+
+    if (mJeito != mGame->JeitoDosBotoes(Painel::Jogador::Um)) Mostrar();
 
     const bool voltar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Dois)
                      || keyState[SDL_SCANCODE_ESCAPE];

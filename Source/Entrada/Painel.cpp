@@ -81,7 +81,71 @@ int Coluna(const Painel::Direcao direcao) {
 /// As duas imagens de um botao de jogo.
 Painel::Acao::Peca PecaDoBotao(const Painel::Jogador quem, const Painel::Botao botao) {
     using Forma = Painel::Figura::Forma;
-    return {{Forma::Disco, Painel::Nome(botao), {}}, {Forma::Tecla, Painel::NomeDaTecla(quem, botao), {}}};
+    return {{Forma::Disco, Painel::Nome(botao), {}}, {Forma::Tecla, Painel::NomeDaTecla(quem, botao), {}}, quem};
+}
+
+/// O que esta impresso nos quatro botoes de um controle, na ordem dos Botoes 1, 2, 3 e 4 (o foco): o de
+/// baixo, o da direita, o da esquerda e o de cima. Na Nintendo o A e o da direita, e quem le o controle
+/// (Manches) o segue pela letra: o Botao 1 e sempre o A.
+const char* Impressos(const Painel::Jeito jeito) {
+    switch (jeito) {
+        case Painel::Jeito::PS3:
+        case Painel::Jeito::PS4:
+        case Painel::Jeito::PS5:
+            return "xoqt";
+        case Painel::Jeito::Xbox360:
+        case Painel::Jeito::Xbox:
+        case Painel::Jeito::Nintendo:
+            return "ABXY";
+        case Painel::Jeito::SoOPainel:
+        case Painel::Jeito::ComATecla:
+            break;
+    }
+    return "1234";
+}
+
+/// O nome do que esta impresso.
+std::string NomeDoImpresso(const char c) {
+    switch (c) {
+        case 'x': return "X";
+        case 'o': return "Círculo";
+        case 'q': return "Quadrado";
+        case 't': return "Triângulo";
+        default:  return std::string(1, c);
+    }
+}
+
+/// A imagem do botao no controle, pela dele no painel.
+Painel::Figura NoControle(const Painel::Figura& noPainel, const Painel::Jeito jeito) {
+    using Forma = Painel::Figura::Forma;
+    Painel::Figura f = noPainel;
+    f.controle = jeito;
+    if (noPainel.forma == Forma::Manche) {
+        f.forma = Forma::Direcional;
+    } else if (noPainel.forma == Forma::Disco) {
+        f.forma = Forma::Face;
+        f.icone = Impressos(jeito)[noPainel.texto.front() - '1'];
+        f.texto.clear();
+    } else if (noPainel.forma == Forma::Capsula) {
+        const bool start = noPainel.texto == Painel::Nome(Painel::Sistema::Start);
+        const auto icone = [&](const char c) {
+            f.forma = Forma::Face;
+            f.icone = c;
+            f.texto.clear();
+        };
+        switch (jeito) {
+            case Painel::Jeito::PS4:      f.texto = start ? "OPTIONS" : "SHARE"; break;
+            case Painel::Jeito::PS5:      f.texto = start ? "OPTIONS" : "CREATE"; break;
+            case Painel::Jeito::Xbox360:  f.texto = start ? "START" : "BACK"; break;
+            case Painel::Jeito::Xbox:     icone(start ? '=' : '#'); break;
+            case Painel::Jeito::Nintendo: icone(start ? '+' : '-'); break;
+            case Painel::Jeito::PS3:
+            case Painel::Jeito::SoOPainel:
+            case Painel::Jeito::ComATecla:
+                break;
+        }
+    }
+    return f;
 }
 
 } // namespace
@@ -164,12 +228,48 @@ bool FocoApertado(const Uint8* teclado, const Jogador quem) {
     return teclado[TeclaDoFoco(quem)] != 0;
 }
 
+bool EControle(const Jeito jeito) { return jeito != Jeito::SoOPainel && jeito != Jeito::ComATecla; }
+
 std::string NoTexto(const Jogador quem, const Botao botao, const Jeito jeito) {
+    if (EControle(jeito)) return NomeDoImpresso(Simbolo(quem, botao, jeito));
     return jeito == Jeito::SoOPainel ? std::string("Botão ") + Nome(botao) : std::string(NomeDaTecla(quem, botao));
 }
 
+std::string FocoNoTexto(const Jogador quem, const Jeito jeito) {
+    if (EControle(jeito)) return NomeDoImpresso(SimboloDoFoco(quem, jeito));
+    return jeito == Jeito::SoOPainel ? std::string("Botão 4") : std::string(NomeDaTeclaDoFoco(quem));
+}
+
+std::string NoTexto(const Jogador quem, const Sistema botao, const Jeito jeito) {
+    const bool start = botao == Sistema::Start;
+    switch (jeito) {
+        case Jeito::ComATecla: return NomeDaTecla(quem, botao);
+        case Jeito::PS4:       return start ? "Options" : "Share";
+        case Jeito::PS5:       return start ? "Options" : "Create";
+        case Jeito::Xbox360:   return start ? "Start" : "Back";
+        case Jeito::Xbox:      return start ? "Menu" : "View";
+        case Jeito::Nintendo:  return start ? "Mais" : "Menos";   // a fonte nao tem o "+"
+        case Jeito::PS3:
+        case Jeito::SoOPainel:
+            break;
+    }
+    return start ? "Start" : "Select";
+}
+
+std::string MancheNoTexto(const Jogador quem, const Jeito jeito) {
+    if (EControle(jeito)) return "Direcional";
+    return jeito == Jeito::SoOPainel ? "Manche" : NomeDoManche(quem);
+}
+
 char Simbolo(const Jogador quem, const Botao botao, const Jeito jeito) {
-    const std::string nome = jeito == Jeito::SoOPainel ? Nome(botao) : NomeDaTecla(quem, botao);
+    if (jeito != Jeito::ComATecla) return Impressos(jeito)[Coluna(botao)];
+    const std::string nome = NomeDaTecla(quem, botao);
+    return nome.size() == 1 ? nome.front() : '_';
+}
+
+char SimboloDoFoco(const Jogador quem, const Jeito jeito) {
+    if (jeito != Jeito::ComATecla) return Impressos(jeito)[3];
+    const std::string nome = NomeDaTeclaDoFoco(quem);
     return nome.size() == 1 ? nome.front() : '_';
 }
 
@@ -178,24 +278,27 @@ Acao::Acao(const Jogador quem, const Botao botao, std::string oQueFaz)
 
 Acao::Acao(std::vector<Peca> pecas, std::string oQueFaz) : pecas(std::move(pecas)), oQueFaz(std::move(oQueFaz)) {}
 
-std::vector<Figura> Figuras(const Acao& acao, const Jeito jeito) {
+std::vector<Figura> Figuras(const Acao& acao, const Jeitos& jeitos) {
     std::vector<Figura> figuras;
-    for (const Acao::Peca& p : acao.pecas) figuras.push_back(jeito == Jeito::SoOPainel ? p.noPainel : p.naTecla);
+    for (const Acao::Peca& p : acao.pecas) {
+        const Jeito jeito = jeitos.De(p.quem);
+        figuras.push_back(EControle(jeito) ? NoControle(p.noPainel, jeito) : jeito == Jeito::SoOPainel ? p.noPainel : p.naTecla);
+    }
     return figuras;
 }
 
 Acao Manche(const Jogador quem, std::string oQueFaz, const Lados lados) {
-    const Acao::Peca peca{{Figura::Forma::Manche, "", lados}, {Figura::Forma::Direcoes, Posicao(quem).letrasDoManche, lados}};
+    const Acao::Peca peca{{Figura::Forma::Manche, "", lados}, {Figura::Forma::Direcoes, Posicao(quem).letrasDoManche, lados}, quem};
     return Acao{std::vector<Acao::Peca>{peca}, std::move(oQueFaz)};
 }
 
 Acao BotaoQuatro(const Jogador quem, std::string oQueFaz) {
-    const Acao::Peca peca{{Figura::Forma::Disco, "4", {}}, {Figura::Forma::Tecla, NomeDaTeclaDoFoco(quem), {}}};
+    const Acao::Peca peca{{Figura::Forma::Disco, "4", {}}, {Figura::Forma::Tecla, NomeDaTeclaDoFoco(quem), {}}, quem};
     return Acao{std::vector<Acao::Peca>{peca}, std::move(oQueFaz)};
 }
 
 Acao BotaoDeSistema(const Jogador quem, const Sistema botao, std::string oQueFaz) {
-    const Acao::Peca peca{{Figura::Forma::Capsula, Nome(botao), {}}, {Figura::Forma::Tecla, NomeDaTecla(quem, botao), {}}};
+    const Acao::Peca peca{{Figura::Forma::Capsula, Nome(botao), {}}, {Figura::Forma::Tecla, NomeDaTecla(quem, botao), {}}, quem};
     return Acao{std::vector<Acao::Peca>{peca}, std::move(oQueFaz)};
 }
 

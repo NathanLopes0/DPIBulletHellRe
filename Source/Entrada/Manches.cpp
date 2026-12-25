@@ -8,6 +8,48 @@
 #include <fstream>
 #include <sstream>
 
+#include "Controles.h"
+
+namespace {
+    /// Que controle e este: o SDL diz, e o nome e o fabricante completam o que ele nao sabe. O gabinete
+    /// compila com um SDL mais velho, que conhece menos tipos.
+    Painel::Jeito JeitoDoControle(const int indice, SDL_Joystick* j) {
+        using Painel::Jeito;
+#if SDL_VERSION_ATLEAST(2, 0, 12)
+        switch (SDL_GameControllerTypeForIndex(indice)) {
+            case SDL_CONTROLLER_TYPE_XBOX360: return Jeito::Xbox360;
+            case SDL_CONTROLLER_TYPE_XBOXONE: return Jeito::Xbox;
+            case SDL_CONTROLLER_TYPE_PS3: return Jeito::PS3;
+            case SDL_CONTROLLER_TYPE_PS4: return Jeito::PS4;
+            case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO: return Jeito::Nintendo;
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+            case SDL_CONTROLLER_TYPE_PS5: return Jeito::PS5;
+#endif
+            default: break;
+        }
+#else
+        (void)indice;
+#endif
+        const char* nome = SDL_JoystickName(j);
+        return Controles::Reconhecer(SDL_JoystickGetVendor(j), SDL_JoystickGetProduct(j), nome ? nome : "");
+    }
+
+    const char* NomeDoJeito(const Painel::Jeito jeito) {
+        switch (jeito) {
+            case Painel::Jeito::PS3:      return "PlayStation 3";
+            case Painel::Jeito::PS4:      return "PlayStation 4";
+            case Painel::Jeito::PS5:      return "PlayStation 5";
+            case Painel::Jeito::Xbox360:  return "Xbox 360";
+            case Painel::Jeito::Xbox:     return "Xbox";
+            case Painel::Jeito::Nintendo: return "Nintendo";
+            case Painel::Jeito::SoOPainel:
+            case Painel::Jeito::ComATecla:
+                break;
+        }
+        return "sem marca";
+    }
+}
+
 void Manches::Carregar(const std::string& caminho) {
     std::ifstream arquivo(caminho);
     if (!arquivo) {
@@ -29,8 +71,40 @@ int Manches::Indice(const SDL_JoystickID id) const {
     return -1;
 }
 
+int Manches::DonoDe(const int dispositivo) const {
+    for (size_t p = 0; p < mConfiguracao.posicoes.size(); ++p) {
+        if (mConfiguracao.posicoes[p].dispositivo == dispositivo) return static_cast<int>(p);
+    }
+    return -1;
+}
+
+void Manches::Usou(const int dispositivo) {
+    if (const int dono = DonoDe(dispositivo); dono >= 0) mNoControle[static_cast<size_t>(dono)] = true;
+}
+
+void Manches::UsouOTeclado(const SDL_Scancode tecla) {
+    for (size_t p = 0; p < mNoControle.size(); ++p) {
+        const Painel::Jogador quem = Painel::kJogadores[p];
+        bool dele = tecla == Painel::TeclaDoFoco(quem);
+        for (const Painel::Direcao d : Painel::kDirecoes) dele = dele || tecla == Painel::Tecla(quem, d);
+        for (const Painel::Botao b : Painel::kBotoes) dele = dele || tecla == Painel::Tecla(quem, b);
+        for (const Painel::Sistema s : Painel::kSistemas) dele = dele || tecla == Painel::Tecla(quem, s);
+        if (dele) mNoControle[p] = false;
+    }
+}
+
+Painel::Jeito Manches::JeitoDe(const Painel::Jogador quem) const {
+    const size_t p = quem == Painel::Jogador::Dois ? 1 : 0;
+    const int dispositivo = mConfiguracao.posicoes[p].dispositivo;
+    if (!mNoControle[p] || dispositivo < 0 || static_cast<size_t>(dispositivo) >= mAbertos.size()) return Painel::Jeito::ComATecla;
+    return mAbertos[static_cast<size_t>(dispositivo)].jeito;
+}
+
 void Manches::AoEvento(const SDL_Event& evento) {
     switch (evento.type) {
+        case SDL_KEYDOWN:
+            if (evento.key.repeat == 0) UsouOTeclado(evento.key.keysym.scancode);
+            return;
         case SDL_JOYDEVICEADDED: {
             SDL_Joystick* j = SDL_JoystickOpen(evento.jdevice.which);
             if (!j) {
@@ -42,17 +116,27 @@ void Manches::AoEvento(const SDL_Event& evento) {
             Aberto a;
             a.joystick = j;
             a.id = id;
+            // Reconhecido, mas sem o mapa dos botoes no SDL: seguem os numeros do painel.json, e a tela nao
+            // promete um botao que pode ser outro.
+            const Painel::Jeito jeito = JeitoDoControle(evento.jdevice.which, j);
+            if (Painel::EControle(jeito) && SDL_IsGameController(evento.jdevice.which)) {
+                a.controle = SDL_GameControllerOpen(evento.jdevice.which);
+                if (a.controle) a.jeito = jeito;
+            }
             a.lados.assign(static_cast<size_t>(std::max(0, SDL_JoystickNumAxes(j))), 0);
             mAbertos.push_back(a);
             const char* nome = SDL_JoystickName(j);
             SDL_Log("MANCHE: joystick %d ligado: \"%s\" (%d eixos, %d direcionais, %d botoes)",
                     static_cast<int>(mAbertos.size()) - 1, nome ? nome : "sem nome", SDL_JoystickNumAxes(j),
                     SDL_JoystickNumHats(j), SDL_JoystickNumButtons(j));
+            SDL_Log("MANCHE: joystick %d e um controle %s", static_cast<int>(mAbertos.size()) - 1, NomeDoJeito(a.jeito));
+            if (a.controle) Usou(static_cast<int>(mAbertos.size()) - 1);
             return;
         }
         case SDL_JOYDEVICEREMOVED: {
             const int i = Indice(evento.jdevice.which);
             if (i < 0) return;
+            if (SDL_GameController* c = mAbertos[static_cast<size_t>(i)].controle) SDL_GameControllerClose(c);
             SDL_JoystickClose(mAbertos[static_cast<size_t>(i)].joystick);
             mAbertos.erase(mAbertos.begin() + i);
             SDL_Log("MANCHE: joystick %d desligado", i);
@@ -63,6 +147,9 @@ void Manches::AoEvento(const SDL_Event& evento) {
             const int botao = evento.jbutton.button;
             const bool diagnostico = Diagnosticar();
             if (diagnostico) SDL_Log("MANCHE: joystick %d, botao %d", dispositivo, botao);
+            Usou(dispositivo);
+            // No controle reconhecido o numero cru do botao nao diz nada: o START e o SELECT saem da leitura.
+            if (dispositivo >= 0 && mAbertos[static_cast<size_t>(dispositivo)].controle) return;
             for (const Painel::Sistema s : Painel::kSistemas) {
                 const int dono = MapaDoManche::DonoDoSistema(mConfiguracao, dispositivo, botao, s);
                 if (dono < 0) continue;
@@ -75,6 +162,7 @@ void Manches::AoEvento(const SDL_Event& evento) {
             return;
         }
         case SDL_JOYHATMOTION: {
+            if (evento.jhat.value != SDL_HAT_CENTERED) Usou(Indice(evento.jhat.which));
             if (evento.jhat.value != SDL_HAT_CENTERED && Diagnosticar()) {
                 SDL_Log("MANCHE: joystick %d, direcional %d = %s%s%s%s", Indice(evento.jhat.which), evento.jhat.hat,
                         (evento.jhat.value & SDL_HAT_UP) ? "cima " : "", (evento.jhat.value & SDL_HAT_DOWN) ? "baixo " : "",
@@ -92,6 +180,11 @@ void Manches::AoEvento(const SDL_Event& evento) {
             const int lado = v >= mConfiguracao.zonaMorta ? 1 : (v <= -mConfiguracao.zonaMorta ? -1 : 0);
             if (lado == lados[evento.jaxis.axis]) return;
             lados[evento.jaxis.axis] = lado;
+            // So os eixos do manche: o gatilho de um controle em repouso ja esta numa ponta.
+            if (const int dono = DonoDe(i); lado != 0 && dono >= 0) {
+                const MapaDoManche::Posicao& p = mConfiguracao.posicoes[static_cast<size_t>(dono)];
+                if (evento.jaxis.axis == p.eixoX || evento.jaxis.axis == p.eixoY) Usou(i);
+            }
             if (lado != 0 && Diagnosticar()) SDL_Log("MANCHE: joystick %d, eixo %d %s", i, evento.jaxis.axis, lado > 0 ? "+" : "-");
             return;
         }
@@ -111,6 +204,18 @@ bool Manches::Diagnosticar() {
 
 MapaDoManche::Leitura Manches::Ler(const Aberto& aberto) const {
     MapaDoManche::Leitura l;
+    if (SDL_GameController* c = aberto.controle) {
+        // Na ordem de MapaDoManche::DoControle.
+        for (const auto e : {SDL_CONTROLLER_AXIS_LEFTX, SDL_CONTROLLER_AXIS_LEFTY}) l.eixos.push_back(SDL_GameControllerGetAxis(c, e));
+        const auto lado = [&](const SDL_GameControllerButton b, const int bit) { return SDL_GameControllerGetButton(c, b) ? bit : 0; };
+        l.hats.push_back(static_cast<Uint8>(lado(SDL_CONTROLLER_BUTTON_DPAD_UP, SDL_HAT_UP) | lado(SDL_CONTROLLER_BUTTON_DPAD_DOWN, SDL_HAT_DOWN) |
+                                            lado(SDL_CONTROLLER_BUTTON_DPAD_LEFT, SDL_HAT_LEFT) |
+                                            lado(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, SDL_HAT_RIGHT)));
+        for (int b = SDL_CONTROLLER_BUTTON_A; b <= SDL_CONTROLLER_BUTTON_START; ++b) {
+            l.botoes.push_back(SDL_GameControllerGetButton(c, static_cast<SDL_GameControllerButton>(b)));
+        }
+        return l;
+    }
     SDL_Joystick* j = aberto.joystick;
     for (int e = 0; e < SDL_JoystickNumAxes(j); ++e) l.eixos.push_back(SDL_JoystickGetAxis(j, e));
     for (int h = 0; h < SDL_JoystickNumHats(j); ++h) l.hats.push_back(SDL_JoystickGetHat(j, h));
@@ -129,12 +234,18 @@ void Manches::Apertar(Uint8* teclado, const int quantasTeclas) {
     for (size_t p = 0; p < mConfiguracao.posicoes.size(); ++p) {
         const MapaDoManche::Posicao& posicao = mConfiguracao.posicoes[p];
         if (posicao.dispositivo < 0 || static_cast<size_t>(posicao.dispositivo) >= mAbertos.size()) continue;
-        MapaDoManche::Apertar(Ler(mAbertos[static_cast<size_t>(posicao.dispositivo)]), posicao, mConfiguracao.zonaMorta,
-                              Painel::kJogadores[p], teclado, quantasTeclas);
+        const Aberto& aberto = mAbertos[static_cast<size_t>(posicao.dispositivo)];
+        // Um controle e de um jogador so, mesmo que o painel.json de as duas posicoes ao mesmo encoder.
+        if (aberto.controle && DonoDe(posicao.dispositivo) != static_cast<int>(p)) continue;
+        MapaDoManche::Apertar(Ler(aberto), aberto.controle ? MapaDoManche::DoControle(posicao.dispositivo) : posicao,
+                              mConfiguracao.zonaMorta, Painel::kJogadores[p], teclado, quantasTeclas);
     }
 }
 
 void Manches::Fechar() {
-    for (const Aberto& a : mAbertos) SDL_JoystickClose(a.joystick);
+    for (const Aberto& a : mAbertos) {
+        if (a.controle) SDL_GameControllerClose(a.controle);
+        SDL_JoystickClose(a.joystick);
+    }
     mAbertos.clear();
 }

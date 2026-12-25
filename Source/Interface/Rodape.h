@@ -56,6 +56,6 @@ namespace Rodape {
 
     /// Poe os itens numa linha so, centrada, com a maior letra ate 'letra' que cabe em 'cabe' pixels.
     /// 'rotulo': de quem e o rodape, na frente ("J1"); vazio, de todos.
-    [[nodiscard]] Montagem Montar(const std::vector<Painel::Acao>& acoes, Painel::Jeito jeito, const std::string& rotulo,
+    [[nodiscard]] Montagem Montar(const std::vector<Painel::Acao>& acoes, const Painel::Jeitos& jeitos, const std::string& rotulo,
                                   int letra, float cabe, const Medir& medir);
 }

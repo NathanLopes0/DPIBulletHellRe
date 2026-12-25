@@ -129,7 +129,7 @@ void Generico::SetaAteOPontoExtra(const Player* a, const size_t i, const float t
     Circulo(ate, 22.0f + 3.0f * std::sin(te * 6.0f), kVerde, 26);
 }
 
-void Generico::MostrarOsControles(const Tutorial::Etapa etapa, const float te, const bool noComputador, const std::vector<Player*>& alunos) {
+void Generico::MostrarOsControles(const Tutorial::Etapa etapa, const float te, const Painel::Jeitos& jeitos, const std::vector<Player*>& alunos) {
     size_t tecla = 0;
     for (size_t i = 0; i < alunos.size(); ++i) {
         const Player* a = alunos[i];
@@ -139,29 +139,28 @@ void Generico::MostrarOsControles(const Tutorial::Etapa etapa, const float te, c
         switch (etapa) {
             case Tutorial::Etapa::Desviar:
                 Manche(sobre, Tutorial::LadoDoManche(te));
-                if (noComputador) EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(0.0f, kTeclaAbaixo));
+                if (jeitos.De(quem) == Painel::Jeito::ComATecla) EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(0.0f, kTeclaAbaixo));
                 break;
             case Tutorial::Etapa::Atirar: {
                 // O Botao 1 segurado: as Duvidas saem sozinhas, sem precisar apertar de novo.
-                BotaoSegurado(sobre, '1', noComputador ? Painel::NomeDaTecla(quem, Painel::Botao::Um) : nullptr, tecla, te);
+                BotaoSegurado(sobre, NaMao(quem, Painel::Botao::Um, jeitos), tecla, te);
                 LinhaAteOProfessor(sobre, te);
                 break;
             }
             case Tutorial::Etapa::SobeEDesce:
                 // Os dois juntos: desviar e atirar.
                 Manche(sobre + Vector2(-kLadoALado, 0.0f), Tutorial::LadoDoManche(te));
-                BotaoSegurado(sobre + Vector2(kLadoALado, 0.0f), '1',
-                              noComputador ? Painel::NomeDaTecla(quem, Painel::Botao::Um) : nullptr, tecla, te);
-                if (noComputador) EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(-kLadoALado, kTeclaAbaixo));
+                BotaoSegurado(sobre + Vector2(kLadoALado, 0.0f), NaMao(quem, Painel::Botao::Um, jeitos), tecla, te);
+                if (jeitos.De(quem) == Painel::Jeito::ComATecla) EscreverTecla(tecla, Painel::NomeDoManche(quem), sobre + Vector2(-kLadoALado, kTeclaAbaixo));
                 break;
             case Tutorial::Etapa::Foco: {
-                BotaoSegurado(sobre, '4', noComputador ? Painel::NomeDaTeclaDoFoco(quem) : nullptr, tecla, te);
+                BotaoSegurado(sobre, FocoNaMao(quem, jeitos), tecla, te);
                 break;
             }
             case Tutorial::Etapa::PontoExtra: {
                 if (a->PontosExtras() > 0) {
                     // Com ele na mao: o Botao 2, que limpa a chuva.
-                    Botao(sobre, '2', noComputador ? Painel::NomeDaTecla(quem, Painel::Botao::Dois) : nullptr, tecla,
+                    Botao(sobre, NaMao(quem, Painel::Botao::Dois, jeitos), tecla,
                           Tutorial::BotaoApertado(te));
                 } else if (i < mOndeDoPontoExtra.size()) {
                     SetaAteOPontoExtra(a, i, te);
@@ -250,7 +249,7 @@ void Generico::OnUpdate(const float deltaTime) {
             mNotaAntes = Tutorial::kNotaMinima;
         }
         AcompanharANota(deltaTime);
-        MostrarADupla(mDesempenhoDaDupla.naEtapa, !b->GetGame()->NoGabinete(), b->Jogadores());
+        MostrarADupla(mDesempenhoDaDupla.naEtapa, b->GetGame()->JeitosDosBotoes(), b->Jogadores());
         MostrarOsSinaisDaNota();
         if (TutorialDaDupla::Acabou(mTempoDaDupla) && !mEncerrou) {
             mEncerrou = true;
@@ -262,7 +261,7 @@ void Generico::OnUpdate(const float deltaTime) {
     const float t = mTempo;
     const Tutorial::Etapa etapa = mEtapa;
     const float te = mDesempenho.naEtapa;
-    const bool noComputador = !b->GetGame()->NoGabinete();
+    const Painel::Jeitos jeitos = b->GetGame()->JeitosDosBotoes();
 
     // O Ponto Extra da etapa dele: um para cada aluno, acima dele, uma vez.
     if (etapa == Tutorial::Etapa::PontoExtra && mOndeDoPontoExtra.empty()) {
@@ -283,7 +282,7 @@ void Generico::OnUpdate(const float deltaTime) {
     }
     if (etapa != Tutorial::Etapa::Chegada) AcompanharANota(deltaTime);
 
-    MostrarOsControles(etapa, te, noComputador, b->Jogadores());
+    MostrarOsControles(etapa, te, jeitos, b->Jogadores());
     MostrarOsSinaisDaNota();
     MostrarOFim(etapa, te);
     if (Tutorial::Acabou(t) && !mEncerrou) {
@@ -461,7 +460,7 @@ void Generico::Tracejado(const Vector2 de, const Vector2 ate, const float te, co
     Seta(ate - u * 48.0f, ate - u * 20.0f, cor);
 }
 
-void Generico::MostrarADupla(const float te, const bool noComputador, const std::vector<Player*>& alunos) {
+void Generico::MostrarADupla(const float te, const Painel::Jeitos& jeitos, const std::vector<Player*>& alunos) {
     using E = TutorialDaDupla::Etapa;
     Battle* b = Batalha();
     if (!b) return;
@@ -483,7 +482,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
                 if (a->PontosExtras() <= 0) continue;
-                Botao(acima(a), '2', noComputador ? Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Dois) : nullptr, tecla,
+                Botao(acima(a), NaMao(Painel::kJogadores[i], Painel::Botao::Dois, jeitos), tecla,
                       Tutorial::BotaoApertado(te));
                 Tracejado(a->GetPosition() + Vector2(0.0f, -26.0f), dupla[1 - i]->GetPosition() + Vector2(0.0f, -26.0f), te, kVerde);
             }
@@ -491,7 +490,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
         case E::Resposta:
             // Um comeca: o Botao 2 so no primeiro. O convite acende no outro sozinho (D17), com o Botao 2 dele.
             if (um->PontosExtras() > 0) {
-                Botao(acima(um), '2', noComputador ? Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Botao::Dois) : nullptr, tecla,
+                Botao(acima(um), NaMao(Painel::Jogador::Um, Painel::Botao::Dois, jeitos), tecla,
                       Tutorial::BotaoApertado(te));
                 Tracejado(um->GetPosition() + Vector2(0.0f, -26.0f), outro->GetPosition() + Vector2(0.0f, -26.0f), te, kAmarelo);
             }
@@ -500,7 +499,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             // Os dois Botoes 4 segurados, e a linha entre os dois: o fio, que a chuva vermelha cruza.
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
-                BotaoSegurado(acima(a), '4', noComputador ? Painel::NomeDaTeclaDoFoco(Painel::kJogadores[i]) : nullptr, tecla,
+                BotaoSegurado(acima(a), FocoNaMao(Painel::kJogadores[i], jeitos), tecla,
                               te);
             }
             if (!(um->Focado() && outro->Focado())) {
@@ -522,7 +521,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
             const float raio = (corpo ? corpo->GetRadius() : 40.0f) + Cadeado::kFolga;
             for (std::size_t i = 0; i < 2; ++i) {
                 const Player* a = dupla[i];
-                BotaoSegurado(acima(a), '1', noComputador ? Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Um) : nullptr, tecla,
+                BotaoSegurado(acima(a), NaMao(Painel::kJogadores[i], Painel::Botao::Um, jeitos), tecla,
                               te);
                 const Vector2 metade = centro + Vector2(i == 0 ? -0.6f * raio : 0.6f * raio, 0.8f * raio);
                 Tracejado(acima(a) + Vector2(0.0f, -kRaioDoBotao - 6.0f), metade, te, kAmarelo);
@@ -532,7 +531,7 @@ void Generico::MostrarADupla(const float te, const bool noComputador, const std:
         case E::Festa:
             // Os dois Botoes 3: o toca aqui.
             for (std::size_t i = 0; i < 2; ++i) {
-                Botao(acima(dupla[i]), '3', noComputador ? Painel::NomeDaTecla(Painel::kJogadores[i], Painel::Botao::Tres) : nullptr, tecla,
+                Botao(acima(dupla[i]), NaMao(Painel::kJogadores[i], Painel::Botao::Tres, jeitos), tecla,
                       Tutorial::BotaoApertado(te));
             }
             break;
@@ -605,8 +604,8 @@ void Generico::Seta(const Vector2 de, const Vector2 ate, const SDL_Color cor, co
     Linha(ate + n, ate - u * ponta - n * (ponta * 0.7f) + n, cor);
 }
 
-void Generico::Algarismo(const char d, const Vector2 centro, const float altura, const SDL_Color cor) {
-    for (const auto& [de, ate] : Botoes::Algarismo(d, centro, altura)) Linha(de, ate, cor);
+void Generico::Simbolo(const char d, const Vector2 centro, const float altura, const SDL_Color cor) {
+    for (const auto& [de, ate] : Botoes::Tracos(d, centro, altura)) Linha(de, ate, cor);
 }
 
 void Generico::Manche(const Vector2 centro, const Vector2 lado) {
@@ -621,7 +620,18 @@ void Generico::Manche(const Vector2 centro, const Vector2 lado) {
     Seta(topo + lado * (kBolaDoManche + 6.0f), topo + lado * (kBolaDoManche + 28.0f), kBranco, 9.0f);
 }
 
-void Generico::Botao(const Vector2 centro, const char numero, const char* nomeDaTecla, size_t& k, const bool apertado) {
+Generico::NaTela Generico::NaMao(const Painel::Jogador quem, const Painel::Botao botao, const Painel::Jeitos& jeitos) {
+    const Painel::Jeito jeito = jeitos.De(quem);
+    return {Painel::Simbolo(quem, botao, jeito), jeito == Painel::Jeito::ComATecla ? Painel::NomeDaTecla(quem, botao) : nullptr};
+}
+
+Generico::NaTela Generico::FocoNaMao(const Painel::Jogador quem, const Painel::Jeitos& jeitos) {
+    const Painel::Jeito jeito = jeitos.De(quem);
+    return {Painel::SimboloDoFoco(quem, jeito), jeito == Painel::Jeito::ComATecla ? Painel::NomeDaTeclaDoFoco(quem) : nullptr};
+}
+
+void Generico::Botao(const Vector2 centro, const NaTela& botao, size_t& k, const bool apertado) {
+    const char* nomeDaTecla = botao.nomeDaTecla;
     // No computador, a tecla com o nome dela no lugar do disco com o numero.
     if (nomeDaTecla) {
         const Vector2 meio = centro + Vector2(0.0f, apertado ? 3.0f : 0.0f);
@@ -642,15 +652,16 @@ void Generico::Botao(const Vector2 centro, const char numero, const char* nomeDa
     if (!apertado) Disco(centro + Vector2(0.0f, 3.0f), kRaioDoBotao, kEscuro);
     Disco(c, kRaioDoBotao, apertado ? kAmarelo : kApagado);
     Circulo(c, kRaioDoBotao, kBranco, 24);
-    Algarismo(numero, c, 24.0f, kEscuro);
+    Simbolo(botao.simbolo, c, 24.0f, kEscuro);
 }
 
 float Generico::LarguraDaTecla(const std::string& nome) { return nome.size() > 1 ? 92.0f : kAlturaDaTecla; }
 
-void Generico::BotaoSegurado(const Vector2 centro, const char numero, const char* nomeDaTecla, size_t& k, const float te) {
+void Generico::BotaoSegurado(const Vector2 centro, const NaTela& botao, size_t& k, const float te) {
     // Segurado: sempre aceso, com o anel de quem segura pulsando em volta. E o desenho do tiro
     // (o Botao 1 segurado atira sem parar) e o do foco.
-    Botao(centro, numero, nomeDaTecla, k, true);
+    const char* nomeDaTecla = botao.nomeDaTecla;
+    Botao(centro, botao, k, true);
     const float folga = 7.0f + 3.0f * std::sin(te * 6.0f);
     if (nomeDaTecla) {
         const Vector2 meio = centro + Vector2(0.0f, 3.0f);

@@ -235,9 +235,13 @@ public:
     /// E a nota extra desse recorde (Progresso::Marca::extra): zero se ele nao e um 100.
     [[nodiscard]] float ExtraDoRecordeDaPartida(int materia) const;
 
-    /// Como os rodapes nomeiam os botoes nesta sessao.
-    [[nodiscard]] Painel::Jeito JeitoDoRodape() const {
-        return mGabinete.arcade ? Painel::Jeito::SoOPainel : Painel::Jeito::ComATecla;
+    /// Como a tela mostra os botoes deste jogador agora: os do painel, no gabinete; no computador, os do que
+    /// ele tem na mao, a tecla ou o controle (Manches::JeitoDe). Muda com o jogo aberto.
+    [[nodiscard]] Painel::Jeito JeitoDosBotoes(const Painel::Jogador quem) const {
+        return mGabinete.arcade ? Painel::Jeito::SoOPainel : mManches.JeitoDe(quem);
+    }
+    [[nodiscard]] Painel::Jeitos JeitosDosBotoes() const {
+        return {JeitoDosBotoes(Painel::Jogador::Um), JeitoDosBotoes(Painel::Jogador::Dois)};
     }
 
     /// Se o jogo abriu no gabinete (--arcade). Quem precisa saber e quem muda de comportamento la -

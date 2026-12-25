@@ -92,6 +92,17 @@ Configuracao Padrao() {
     return c;
 }
 
+Posicao DoControle(const int dispositivo) {
+    // SDL_CONTROLLER_BUTTON_A, _B, _X e _Y sao 0 a 3; _BACK e 4 e _START e 6. O direcional chega como hat.
+    Posicao p;
+    p.dispositivo = dispositivo;
+    p.botoes = {0, 1, 2};
+    p.foco = 3;
+    p.select = 4;
+    p.start = 6;
+    return p;
+}
+
 Configuracao Ler(const std::string& texto, std::vector<std::string>* problemas) {
     Configuracao c = Padrao();
     nlohmann::json j;

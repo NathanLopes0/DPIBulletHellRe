@@ -22,6 +22,7 @@ namespace Botoes {
     std::vector<Segmento> Algarismo(char d, Vector2 centro, float altura);
 
     /// O mesmo, para o que Painel::Simbolo devolve: os algarismos, as letras das teclas de jogo (B, N, F, E e
-    /// H) e a barra de espaco ('_'). Outro caractere: nenhum traco.
+    /// H), a barra de espaco ('_') e os botoes dos controles (A, X e Y, e 'x', 'o', 'q' e 't' para a cruz, o
+    /// circulo, o quadrado e o triangulo). Outro caractere: nenhum traco.
     std::vector<Segmento> Tracos(char simbolo, Vector2 centro, float altura);
 }

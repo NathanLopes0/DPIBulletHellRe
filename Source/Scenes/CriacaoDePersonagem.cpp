@@ -342,8 +342,9 @@ void CriacaoDePersonagem::DesenharDica() {
 
     // O Botao 3, no vao entre as colunas. Apertado, afunda e acende, como o do tutorial.
     const bool aceso = DicaDaColuna::Aceso(mDesdeQueChegou, mDesdeQueApertou, mJaUsouOTres);
-    BotaoEmLinhas::Desenhar(*mDica, Vector2(largura * kBotaoX, y),
-                            Painel::Simbolo(PainelDaVez(), Painel::Botao::Tres, mGame->JeitoDoRodape()), !mGame->NoGabinete(),
+    const Painel::Jeito jeito = mGame->JeitoDosBotoes(PainelDaVez());
+    BotaoEmLinhas::Desenhar(*mDica, Vector2(largura * kBotaoX, y), Painel::Simbolo(PainelDaVez(), Painel::Botao::Tres, jeito),
+                            jeito == Painel::Jeito::ComATecla,
                             aceso, {kRaioDoDisco, kAlturaDoAlgarismo, kDiscoApagado});
 }
 

@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "../Entrada/Painel.h"
+
 /// O texto mora em Assets/como-jogar.json, e nao no C++.
 namespace Manual {
 
@@ -38,6 +40,8 @@ namespace Manual {
     /// "{start}") sai com o nome dele nesta maquina: "Botão 2" no gabinete, "B" no computador (as do
     /// jogador 1).
     std::vector<std::string> Linhas(const Pagina& p, bool arcade);
+    /// O mesmo, com os nomes do que o jogador 1 tem na mao: no controle da PlayStation, "Círculo".
+    std::vector<std::string> Linhas(const Pagina& p, bool arcade, Painel::Jeito jeito);
 
     /// Quantas linhas uma pagina mostra no maximo: e quantas a tela reserva.
     constexpr int kLinhasNoMaximo = 8;

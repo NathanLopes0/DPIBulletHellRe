@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "../../../Entrada/Painel.h"
 #include "../Boss.h"
 #include "../../../Attacks/Tutorial.h"
 #include "../../../Attacks/TutorialDaDupla.h"
@@ -51,7 +52,7 @@ private:
     void AndarORelogio(float deltaTime);
     void ComecarEtapa(Tutorial::Etapa e);
     /// O que cada etapa ensina, em cima de cada aluno: o manche, o botao e (no computador) a tecla dele.
-    void MostrarOsControles(Tutorial::Etapa etapa, float te, bool noComputador, const std::vector<Player*>& alunos);
+    void MostrarOsControles(Tutorial::Etapa etapa, float te, const Painel::Jeitos& jeitos, const std::vector<Player*>& alunos);
     /// A linha do aluno ao professor, tracejada e andando para cima: e para la que se atira.
     void LinhaAteOProfessor(Vector2 sobre, float te);
     /// A seta tracejada do aluno ate o Ponto Extra dele, que espera no campo.
@@ -66,16 +67,23 @@ private:
     /// O circulo do tutorial e mais redondo que o padrao.
     void Circulo(Vector2 centro, float raio, SDL_Color cor, int lados = 20) { Boss::Circulo(centro, raio, cor, lados); }
     void Seta(Vector2 de, Vector2 ate, SDL_Color cor, float ponta = 9.0f);
-    /// Um algarismo de sete segmentos (o 1, o 2 e o 4 dos botoes), de 'altura' pixels.
-    void Algarismo(char d, Vector2 centro, float altura, SDL_Color cor);
+    /// O que esta impresso no botao: o algarismo no painel, a letra ou o simbolo no controle.
+    void Simbolo(char d, Vector2 centro, float altura, SDL_Color cor);
 
     /// O manche, com a bola apontando para 'lado'.
     void Manche(Vector2 centro, Vector2 lado);
-    /// Um botao do painel com o numero dele, aceso quando apertado; no computador, a tecla 'nomeDaTecla'
-    /// (nula no gabinete), que gasta a etiqueta 'k'.
-    void Botao(Vector2 centro, char numero, const char* nomeDaTecla, size_t& k, bool apertado);
+    /// O botao de um aluno no que ele tem na mao: o simbolo do disco (Botoes::Tracos), e no teclado a tecla.
+    struct NaTela {
+        char simbolo;
+        const char* nomeDaTecla;   ///< nulo fora do teclado
+    };
+    [[nodiscard]] static NaTela NaMao(Painel::Jogador quem, Painel::Botao botao, const Painel::Jeitos& jeitos);
+    [[nodiscard]] static NaTela FocoNaMao(Painel::Jogador quem, const Painel::Jeitos& jeitos);
+    /// Um botao do painel com o numero dele, ou o do controle, aceso quando apertado; no teclado, a tecla, que
+    /// gasta a etiqueta 'k'.
+    void Botao(Vector2 centro, const NaTela& botao, size_t& k, bool apertado);
     /// O botao segurado: aceso, com o anel pulsando - o Botao 1 (atira sem parar) e o 4 (o foco).
-    void BotaoSegurado(Vector2 centro, char numero, const char* nomeDaTecla, size_t& k, float te);
+    void BotaoSegurado(Vector2 centro, const NaTela& botao, size_t& k, float te);
     [[nodiscard]] static float LarguraDaTecla(const std::string& nome);
     /// O "+" verde ou o "-" vermelho.
     void Sinal(Vector2 centro, bool mais, float tamanho);
@@ -137,7 +145,7 @@ private:
     void AndarADupla(float deltaTime);
     /// O branco e o cadeado: o professor os puxa na etapa deles.
     void PuxarOMomento();
-    void MostrarADupla(float te, bool noComputador, const std::vector<Player*>& alunos);
+    void MostrarADupla(float te, const Painel::Jeitos& jeitos, const std::vector<Player*>& alunos);
     /// O tracejado de 'de' a 'ate', andando para la, e a ponta.
     void Tracejado(Vector2 de, Vector2 ate, float te, SDL_Color cor);
     [[nodiscard]] TutorialDaDupla::Desempenho FeitosAgora() const;

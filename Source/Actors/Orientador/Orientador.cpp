@@ -292,7 +292,7 @@ void Orientador::AvisarSePronto() {
     mAvisouPronto = true;
     // Em dupla o poder e dos dois: as duas teclas.
     const Game* jogo = GetScene()->GetGame();
-    const auto tres = [&](const Painel::Jogador quem) { return Painel::NoTexto(quem, Painel::Botao::Tres, jogo->JeitoDoRodape()); };
+    const auto tres = [&](const Painel::Jogador quem) { return Painel::NoTexto(quem, Painel::Botao::Tres, jogo->JeitoDosBotoes(quem)); };
     std::string botao = tres(Painel::Jogador::Um);
     if (!jogo->NoGabinete() && jogo->QuantosJogadores() > 1) botao += " ou " + tres(Painel::Jogador::Dois);
     Anunciar("Aperte " + botao + ": " + mPoder.nome + "\n" + mProfessor + " está pronto");

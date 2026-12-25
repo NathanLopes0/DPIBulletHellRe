@@ -48,6 +48,9 @@ vezes do painel:
 | **Select** | O | R | nas telas de menu, abre as Opções; na batalha, pausa e abre as Opções |
 | — | Enter, Esc, 0–9, Backspace | — | atalhos de teclado para quem desenvolve |
 
+**Com um controle no computador**, a tela mostra os botões dele: os símbolos da PlayStation,
+ou as letras do Xbox e da Nintendo. Cada jogador vê o aparelho em que mexeu por último.
+
 > As setas **não são atalho do W A S D**: são o manche do jogador 1, e o W A S D é
 > o do jogador 2.
 

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "Scene.h"
+#include "../Entrada/Painel.h"
 #include "../Entrada/Borda.h"
 
 class Font;
@@ -61,6 +62,8 @@ private:
     DrawTextComponent* mSetaAnterior = nullptr;
     DrawTextComponent* mSetaProxima = nullptr;
     class DrawRodapeComponent* mRodape = nullptr;
+    /// Com que nomes de botao as linhas foram escritas: se o aparelho muda, elas sao escritas de novo.
+    Painel::Jeito mJeito = Painel::Jeito::ComATecla;
 
     /// As bordas, para uma acao por toque.
     Borda mBordaVoltar{true};

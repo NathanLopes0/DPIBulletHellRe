@@ -87,6 +87,43 @@ namespace Botoes {
                 grosso(w, -h, w, h);
                 grosso(-w, -h, w, h);
                 break;
+            case 'A':
+                grosso(-w, h, 0.0f, -h);
+                grosso(w, h, 0.0f, -h);
+                grosso(-w * 0.6f, h * 0.3f, w * 0.6f, h * 0.3f);
+                break;
+            case 'X':
+                grosso(-w, -h, w, h);
+                grosso(-w, h, w, -h);
+                break;
+            case 'Y':
+                grosso(-w, -h, 0.0f, 0.0f);
+                grosso(w, -h, 0.0f, 0.0f);
+                grosso(0.0f, 0.0f, 0.0f, h);
+                break;
+            case 'x':
+                grosso(-h * 0.8f, -h * 0.8f, h * 0.8f, h * 0.8f);
+                grosso(-h * 0.8f, h * 0.8f, h * 0.8f, -h * 0.8f);
+                break;
+            case 'o': {
+                constexpr int kLados = 16;
+                for (int k = 0; k < kLados; ++k) {
+                    const float a = Math::TwoPi * static_cast<float>(k) / kLados, b = Math::TwoPi * static_cast<float>(k + 1) / kLados;
+                    grosso(h * Math::Cos(a), h * Math::Sin(a), h * Math::Cos(b), h * Math::Sin(b));
+                }
+                break;
+            }
+            case 'q':
+                grosso(-h * 0.8f, -h * 0.8f, h * 0.8f, -h * 0.8f);
+                grosso(-h * 0.8f, h * 0.8f, h * 0.8f, h * 0.8f);
+                grosso(-h * 0.8f, -h * 0.8f, -h * 0.8f, h * 0.8f);
+                grosso(h * 0.8f, -h * 0.8f, h * 0.8f, h * 0.8f);
+                break;
+            case 't':
+                grosso(0.0f, -h, -h, h * 0.7f);
+                grosso(0.0f, -h, h, h * 0.7f);
+                grosso(-h, h * 0.7f, h, h * 0.7f);
+                break;
             case '_':
                 grosso(-altura * 0.5f, 0.0f, -altura * 0.5f, h * 0.6f);
                 grosso(altura * 0.5f, 0.0f, altura * 0.5f, h * 0.6f);

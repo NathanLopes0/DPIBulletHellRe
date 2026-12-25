@@ -103,10 +103,13 @@ void EscolhaDoOrientador::CriarCabecalho() {
         : std::string("A banca cobra monografias e perguntas.");
     Texto(banca, Vector2(meio, 68.0f), 20, 1000, Color::LightBlue);
 
-    Texto(EmDupla() ? std::string("Cada pessoa vota no poder que quer do lado: se discordarem, fica o da maior nota.")
-                    : "Quem luta ao seu lado? Cada professor traz um poder da matéria dele: é o " +
-                          Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Tres, mGame->JeitoDoRodape()) + ".",
-          Vector2(meio, 93.0f), 18, 1000, Color::LightYellow);
+    mExplicacao = Texto(Explicacao(), Vector2(meio, 93.0f), 18, 1000, Color::LightYellow);
+}
+
+std::string EscolhaDoOrientador::Explicacao() const {
+    if (EmDupla()) return "Cada pessoa vota no poder que quer do lado: se discordarem, fica o da maior nota.";
+    return "Quem luta ao seu lado? Cada professor traz um poder da matéria dele: é o " +
+           Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Tres, mGame->JeitoDosBotoes(Painel::Jogador::Um)) + ".";
 }
 
 Actor* EscolhaDoOrientador::Guardar(Actor* ator) {
@@ -385,6 +388,11 @@ void EscolhaDoOrientador::OnUpdate(const float deltaTime) {
 
     if (mSaindo) return;
 
+    // O botao do poder muda de nome com o que o aluno tem na mao.
+    if (const std::string agora = Explicacao(); agora != mExplicado) {
+        mExplicado = agora;
+        EscreverTexto(mExplicacao, agora, Color::LightYellow);
+    }
     mTempoDaPrevia += deltaTime;
     Deslizar(deltaTime);
     DesenharPrevias();

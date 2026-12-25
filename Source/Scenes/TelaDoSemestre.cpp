@@ -287,7 +287,7 @@ void TelaDoSemestre::MostrarRodape() {
     }
     if (mRodape) mRodape->SetAcoes(acoes);
     if (mAviso) {
-        const std::string dois = Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Dois, mGame->JeitoDoRodape());
+        const std::string dois = Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Dois, mGame->JeitoDosBotoes(Painel::Jogador::Um));
         mAviso->SetText(mTrancando > 0.0f ? "Aperte o " + dois + " de novo para trancar o semestre." : std::string(" "));
     }
 }
