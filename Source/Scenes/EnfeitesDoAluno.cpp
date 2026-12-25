@@ -36,20 +36,21 @@ namespace {
     const Vector2 kSapato(6.0f, 27.0f);
     const Vector2 kCabeca(16.0f, -24.0f);
 
-    /// O meio do chapeu, e ate onde ele vai, com a folga de um tiro pequeno.
-    const Vector2 kChapeu(0.0f, -42.0f);
-    constexpr float kRaioDoChapeu = 40.0f;
     constexpr float kChapeuTranslucido = 0.3f;
+    /// Do alto do desenho do aluno, de onde se mede o pe do chapeu, ao meio dele.
+    constexpr float kMeioDoDesenho = 32.0f;
 
-    // A fala: acima do cabelo, ou do chapeu, que passa dele.
-    constexpr float kAcimaDoCabelo = 54.0f;
-    constexpr float kFolgaDoChapeu = 26.0f;
     constexpr int kLetraDaFala = 17;
     constexpr int kAlturaDoBalao = 28;
     constexpr int kMaiorFala = 420;
     // Escuro e translucido: por baixo dos tiros, um balao branco os esconderia.
     constexpr SDL_Color kFundoDoBalao{18, 22, 38, 205};
     constexpr SDL_Color kBordaDoBalao{236, 240, 255, 170};
+
+    Vector2 Girar(const Vector2 v, const float angulo) {
+        const float c = std::cos(angulo), s = std::sin(angulo);
+        return Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+    }
 }
 
 void PorOChapeu(DrawSpriteComponent& desenho, const Cosmeticos::Item* chapeu) {
@@ -86,6 +87,7 @@ void EnfeitesDoAluno::Vestir(const std::vector<const Cosmeticos::Item*>& itens) 
         switch (lugar) {
             case Lugar::Cabeca:
                 if (auto* desenho = mAluno.GetComponent<DrawAnimatedComponent>()) PorOChapeu(*desenho, novo);
+                MedirOChapeu();
                 break;
             case Lugar::Mascote:
                 // Trocar de mascote nao o tira do lugar.
@@ -110,9 +112,11 @@ void EnfeitesDoAluno::Vestir(const std::vector<const Cosmeticos::Item*>& itens) 
 
 Vector2 EnfeitesDoAluno::NoAluno(const Vector2 desvio) const {
     // O giro do ator e anti-horario, e o y da tela desce (DrawAnimatedComponent).
-    const float a = -mAluno.GetRotation();
-    const float c = std::cos(a), s = std::sin(a);
-    return mAluno.GetPosition() + Vector2(desvio.x * c - desvio.y * s, desvio.x * s + desvio.y * c);
+    return mAluno.GetPosition() + Girar(desvio, -mAluno.GetRotation());
+}
+
+Vector2 EnfeitesDoAluno::DoAluno(const Vector2 onde) const {
+    return Girar(onde - mAluno.GetPosition(), mAluno.GetRotation());
 }
 
 void EnfeitesDoAluno::Atualizar(const float deltaTime) {
@@ -139,11 +143,22 @@ void EnfeitesDoAluno::Falar() {
 }
 
 bool EnfeitesDoAluno::AtrasDoChapeu(const Vector2 onde) const {
-    return mUsa[static_cast<std::size_t>(Lugar::Cabeca)] && (onde - NoAluno(kChapeu)).Length() < kRaioDoChapeu;
+    return mUsa[static_cast<std::size_t>(Lugar::Cabeca)] && Enfeites::AtrasDoChapeu(DoAluno(onde), mPeDoChapeu, mTopoDoChapeu);
 }
 
 void EnfeitesDoAluno::MostrarAtrasDoChapeu(const bool mostrar) {
     if (auto* desenho = mAluno.GetComponent<DrawAnimatedComponent>()) desenho->DefinirLuzDoGorro(mostrar ? kChapeuTranslucido : 1.0f);
+}
+
+void EnfeitesDoAluno::MedirOChapeu() {
+    const Cosmeticos::Item* chapeu = mUsa[static_cast<std::size_t>(Lugar::Cabeca)];
+    mPeDoChapeu = 0.0f;
+    mTopoDoChapeu = 0.0f;
+    if (!chapeu) return;
+    int altura = 0;
+    SDL_QueryTexture(Textura(*chapeu), nullptr, nullptr, nullptr, &altura);
+    mPeDoChapeu = kMeioDoDesenho - chapeu->pe;
+    mTopoDoChapeu = mPeDoChapeu + static_cast<float>(altura * kEscala);
 }
 
 void EnfeitesDoAluno::DesenharORastro() {
@@ -196,7 +211,7 @@ void EnfeitesDoAluno::MostrarAFala() {
     mBalao->SetTamanho(static_cast<int>(largura), kAlturaDoBalao);
 
     // Sempre na vertical e dentro do campo, mesmo com o aluno na borda ou de cabeca para baixo.
-    const float sobe = kAcimaDoCabelo + (mUsa[static_cast<std::size_t>(Lugar::Cabeca)] ? kFolgaDoChapeu : 0.0f);
+    const float sobe = Enfeites::AlturaDaFala(mTopoDoChapeu, static_cast<float>(kAlturaDoBalao));
     const SDL_FRect campo = mCena.GetPlayfieldBounds();
     const float meia = largura / 2.0f + 4.0f;
     Vector2 onde = mAluno.GetPosition() - Vector2(0.0f, sobe);

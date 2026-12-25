@@ -89,6 +89,14 @@ namespace Enfeites {
         int mProximo = 0;
     };
 
+    /// Quanto o meio do balao da fala fica acima do meio do aluno (px): em cima do cabelo, ou do chapeu, por
+    /// mais alto que ele seja. 'topoDoChapeu' tambem se mede do meio do aluno para cima; zero, sem chapeu.
+    float AlturaDaFala(float topoDoChapeu, float alturaDoBalao);
+
+    /// Se um tiro ali fica atras do chapeu, que nao pode esconde-lo. 'onde' e medido do meio do aluno, no giro
+    /// dele; o chapeu vai do 'pe' ao 'topo', tambem do meio dele para cima (px), com a folga de um tiro pequeno.
+    bool AtrasDoChapeu(Vector2 onde, float pe, float topo);
+
     /// Quem escolhe a frase, e por quanto tempo ela fica.
     class Fala {
     public:
