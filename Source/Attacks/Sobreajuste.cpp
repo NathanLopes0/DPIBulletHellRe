@@ -67,12 +67,11 @@ namespace Sobreajuste {
     }
 
     bool NaVez(const int k, const float t) {
-        return k == static_cast<int>(std::floor(std::max(0.0f, t) / kEntreAberturas)) % kNucleos;
+        return k == static_cast<int>(std::floor(std::max(0.0f, t) / kEntreVezes)) % kNucleos;
     }
 
-    bool Aberto(const int k, const float t, const float abertosAte) {
-        if (t >= kValidacao) return true;
-        return t < kTreino ? NaVez(k, t) : t < abertosAte;
+    bool Aberto(const float t, const float abertosAte) {
+        return t < kTreino || t < abertosAte;
     }
 
     Degrau DegrauDo(const Dificuldade::Nivel nivel) {
@@ -85,7 +84,7 @@ namespace Sobreajuste {
             g.entreTirosNoAlto = 1.0f;
             g.tirosNoAlto = 4;
             g.velocidadeNoAlto = 230.0f;
-            g.vidaDoNucleo = 30.0f;
+            g.vidaDoNucleo = 18.0f;
             g.premioDoNucleo = 2.0f;
             g.entreLeques = 1.5f;
             g.tirosDoLeque = 8;

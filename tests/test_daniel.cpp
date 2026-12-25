@@ -233,7 +233,7 @@ TEST_CASE("Sobreajuste: o modelo grava os passos, preve para onde vai, e erra qu
     CHECK(Errou(reta.pontos.back() - V(50.0f, 0.0f), prev));
 }
 
-TEST_CASE("Sobreajuste: a curva passa por todos os pontos, com voltas, e os nucleos abrem um por vez") {
+TEST_CASE("Sobreajuste: a curva passa por todos os pontos, com voltas, e os nucleos so fecham na previsao") {
     using namespace Sobreajuste;
     const std::vector<Vector2> pontos = {V(100, 500), V(200, 450), V(300, 520), V(420, 480), V(500, 500)};
     const auto curva = Curva(pontos, 8, 20.0f);
@@ -247,20 +247,18 @@ TEST_CASE("Sobreajuste: a curva passa por todos os pontos, com voltas, e os nucl
     float maisLonge = 0.0f;
     for (const Vector2& c : curva) maisLonge = std::max(maisLonge, std::fabs(c.y - 490.0f));
     CHECK(maisLonge > 30.0f);
-    // Os nucleos: no treino, um aberto de cada vez; na previsao, so depois de um erro do modelo, e todos;
-    // na validacao, todos.
-    const auto abertos = [](const float t, const float ate) {
-        int n = 0;
-        for (int k = 0; k < kNucleos; ++k) n += Aberto(k, t, ate) ? 1 : 0;
-        return n;
-    };
-    for (float t = 0.0f; t < kTreino; t += 0.3f) CHECK(abertos(t, -1.0f) == 1);
-    CHECK(abertos(kTreino + 2.0f, -1.0f) == 0);
-    CHECK(abertos(kTreino + 2.0f, kTreino + 2.5f) == kNucleos);
-    CHECK(abertos(kTreino + 3.0f, kTreino + 2.5f) == 0);
-    CHECK(abertos(kValidacao + 0.1f, -1.0f) == kNucleos);
-    CHECK(kTreino < kValidacao);
-    CHECK(kValidacao + kRiscando < 20.0f);
+    // Os nucleos so fecham na previsao, e um erro do modelo os abre por um tempo.
+    CHECK(Aberto(0.0f, -1.0f));
+    CHECK(Aberto(kTreino - 0.1f, -1.0f));
+    CHECK_FALSE(Aberto(kTreino + 2.0f, -1.0f));
+    CHECK(Aberto(kTreino + 2.0f, kTreino + 2.5f));
+    CHECK_FALSE(Aberto(kTreino + 3.0f, kTreino + 2.5f));
+    // Nas outras fases, atira um de cada vez.
+    for (float t = 0.0f; t < 20.0f; t += 0.3f) {
+        int naVez = 0;
+        for (int k = 0; k < kNucleos; ++k) naVez += NaVez(k, t) ? 1 : 0;
+        CHECK(naVez == 1);
+    }
     // Em volta do professor, na orbita.
     for (int k = 0; k < kNucleos; ++k) {
         const float d = (OndeDoNucleo(k, V(600, 100), 2.0f) - V(600, 100)).Length();
