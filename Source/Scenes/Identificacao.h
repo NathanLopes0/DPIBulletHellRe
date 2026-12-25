@@ -48,6 +48,9 @@ private:
     /// do gabinete e o enter do teclado chegam aqui iguais.
     void Acionar(const Teclado::Tecla& tecla);
 
+    /// Poe um digito no campo, com o som de confirmar. Com o campo cheio, nada muda e nada toca.
+    void Digitar(char digito);
+
     /// A navegacao do teclado digital, com o atraso de repeticao.
     void LerManche(const Uint8* keyState, float deltaTime);
 

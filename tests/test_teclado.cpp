@@ -137,9 +137,13 @@ TEST_CASE("Teclado: o Modo Visitante fica fora do bloco, e so se chega nele por 
     CHECK(Teclado::Esquerda(visitante) == visitante);
     CHECK(Teclado::Direita(visitante) == visitante);
 
+    // As acoes, de cima para baixo: entrar, apagar e voltar.
+    CHECK(Teclado::Baixo(IndiceDe("ENTRAR")) == IndiceDe("APAGAR"));
+    CHECK(Teclado::Baixo(IndiceDe("APAGAR")) == IndiceDe("VOLTAR"));
+
     // Embaixo de cada coluna, e em cima dela dando a volta.
     for (const char* ponta : {"7", "0", "9", "VOLTAR"}) { CAPTURE(ponta); CHECK(Teclado::Baixo(IndiceDe(ponta)) == visitante); }
-    for (const char* ponta : {"1", "2", "3", "APAGAR"}) { CAPTURE(ponta); CHECK(Teclado::Cima(IndiceDe(ponta)) == visitante); }
+    for (const char* ponta : {"1", "2", "3", "ENTRAR"}) { CAPTURE(ponta); CHECK(Teclado::Cima(IndiceDe(ponta)) == visitante); }
     CHECK(Teclado::Cima(visitante) == IndiceDe("0"));
     CHECK(Teclado::Baixo(visitante) == IndiceDe("2"));
 }

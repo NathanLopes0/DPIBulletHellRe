@@ -244,17 +244,25 @@ void Identificacao::Confirmar(const std::string& canonica) {
     mGame->AvancarEntrada();
 }
 
+void Identificacao::Digitar(const char digito) {
+
+    const std::string antes = mDigitado;
+    mDigitado = Matricula::Digitar(mDigitado, digito);
+    if (mDigitado == antes) return;
+
+    // Limpar o erro ao digitar evita a frase velha contradizendo o campo.
+    mErro.clear();
+    SonsDeMenu::Confirmar(mGame);
+}
+
 void Identificacao::Acionar(const Teclado::Tecla& tecla) {
 
     // Um lugar so decide o que cada acao faz.
     switch (tecla.acao) {
 
-        case Teclado::Acao::Digito: {
-            const std::string antes = mDigitado;
-            mDigitado = Matricula::Digitar(mDigitado, tecla.digito);
-            if (mDigitado != antes) mErro.clear();
+        case Teclado::Acao::Digito:
+            Digitar(tecla.digito);
             break;
-        }
 
         case Teclado::Acao::Apagar:
             mDigitado = Matricula::Apagar(mDigitado);
@@ -317,13 +325,7 @@ void Identificacao::LerTeclado(const Uint8* keyState) {
 
     for (int d = 0; d < 10; ++d) {
         const bool agora = keyState[kDigitos[d]] || keyState[kDigitosNumerico[d]];
-        if (mBordaDigito[d].Bateu(agora)) {
-            const std::string antes = mDigitado;
-            mDigitado = Matricula::Digitar(mDigitado, static_cast<char>('0' + d));
-
-            // Limpar o erro ao digitar evita a frase velha contradizendo o campo.
-            if (mDigitado != antes) mErro.clear();
-        }
+        if (mBordaDigito[d].Bateu(agora)) Digitar(static_cast<char>('0' + d));
     }
 
     // O Botao 2 do painel da vez apaga, como o backspace; com o campo vazio, ele volta (como o Esc):
