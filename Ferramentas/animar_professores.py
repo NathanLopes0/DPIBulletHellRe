@@ -280,7 +280,7 @@ def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None):
             for y in range(y1 + 1 + 2 * fala, y1 + 3 + 2 * fala):
                 px[x, y] = LABIO
     if brilho is not None:
-        cx, cy = (olhos[1][2] + 3, olhos[1][1] - 1) if olhos else (81, 32)
+        cx, cy = (olhos[1][2] + 3, olhos[1][1] - 1) if olhos else (77, 32)  # sem olhos, os oculos escuros do Daniel
         raio = (2, 6, 4)[brilho]
         for i in range(-raio, raio + 2):
             for j in (0, 1):
