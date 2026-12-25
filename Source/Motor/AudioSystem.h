@@ -85,6 +85,10 @@ public:
     SoundHandle PlaySound(const std::string& soundName, bool looping = false, const std::string& grupo = "",
                           const LimiteDeSom::Regra& regra = LimiteDeSom::kPadrao);
 
+    /// Toca, no 'volume' pedido, a variacao da vez de um som que toca muito ("tiro", "disparo"): um dos
+    /// arquivos dele (LimiteDeSom::Rodizio), todos no mesmo grupo do limite.
+    void TocarVariacao(const std::string& nome, const LimiteDeSom::Regra& regra, int volume);
+
     // Pauses the sound if it is currently playing.
     void PauseSound(SoundHandle sound);
 
@@ -152,4 +156,5 @@ private:
     /// Quantas copias do 'grupo' ainda tocam (a musica nao conta).
     [[nodiscard]] int TocandoNoGrupo(const std::string& grupo) const;
     LimiteDeSom::Controle mLimite;
+    LimiteDeSom::Rodizio mRodizio;
 };

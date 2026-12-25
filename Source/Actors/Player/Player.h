@@ -163,7 +163,8 @@ private:
     static constexpr float kEntreTiros = PontoExtra::kEntreTiros;
     /// De quanto em quanto tempo o aluno pisca enquanto esta invencivel.
     static constexpr float kPiscar = 0.1f;
-    static constexpr int kVolumeDoTiro = 10;
+    /// Baixo de proposito: ele toca oito vezes por segundo, a luta inteira.
+    static constexpr int kVolumeDoTiro = 11;
     /// A duracao de referencia da corrente, para o pulso dela acelerar ate o fim.
     static constexpr float kDuracaoTipicaDaCorrente = 3.5f;
 

@@ -133,6 +133,11 @@ SoundHandle AudioSystem::PlaySound(const std::string& soundName, bool looping, c
     return mLastHandle;
 }
 
+void AudioSystem::TocarVariacao(const std::string& nome, const LimiteDeSom::Regra& regra, const int volume)
+{
+    SetSoundVolume(PlaySound(mRodizio.Proximo(nome, LimiteDeSom::kVariacoes), false, nome, regra), volume);
+}
+
 // Pauses the sound if it is currently playing.
 void AudioSystem::PauseSound(SoundHandle sound)
 {

@@ -315,32 +315,20 @@ void Boss::ExecuteAttack(const AttackDefinition& attackDef, const std::string& s
     }
 
     // ---- Lidando com o audio do ataque -- // ----
-    // O sorteio vem antes de tudo, mesmo no disparo calado: o Random e o mesmo da luta, e tirar
-    // uma chamada dele mudaria todas as batalhas da linha de base.
-    std::string attackAudio;
-    {
-        if (auto choose = Random::GetIntRange(0,1)) attackAudio = "tan00.wav";
-        else attackAudio = "tan01.wav";
-    }
-    if (!attackDef.som) return;
+    // Este sorteio ja escolheu o som. Quem escolhe hoje e o LimiteDeSom::Rodizio, mas ele fica: o Random e
+    // o mesmo da luta, e tirar uma chamada dele mudaria todas as batalhas da linha de base.
+    Random::GetIntRange(0, 1);
     // O fluxo calado nao levanta os bracos; o disparo que se ouve, sim.
-    mPose.Atacou();
-    // O grupo do disparo: duas copias no maximo (LimiteDeSom.h), para a musica ainda se ouvir.
-    if (auto* audio = mScene->GetGame()->GetAudio()) {
-        audio->SetSoundVolume(audio->PlaySound(attackAudio, false, "disparo", LimiteDeSom::kDisparo), kVolumeDoDisparo);
-    }
+    if (attackDef.som) SomDoDisparo();
     // ---- // ----
 
 }
 
 void Boss::SomDoDisparo() {
     mPose.Atacou();
-    // Sem o Random: o som de um fluxo nao pode mudar a luta. Os dois disparos se revezam.
-    mSomDaVez = !mSomDaVez;
+    // Duas copias no maximo (LimiteDeSom.h), para a musica ainda se ouvir.
     if (auto* audio = mScene->GetGame()->GetAudio()) {
-        audio->SetSoundVolume(audio->PlaySound(mSomDaVez ? "tan00.wav" : "tan01.wav", false, "disparo",
-                                               LimiteDeSom::kDisparo),
-                              kVolumeDoDisparo);
+        audio->TocarVariacao(LimiteDeSom::kSomDoDisparo, LimiteDeSom::kDisparo, kVolumeDoDisparo);
     }
 }
 

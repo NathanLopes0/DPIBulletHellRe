@@ -56,7 +56,7 @@ namespace {
             if (!mClock.Raspou()) return;
             Agiu();
             mCarimbo.Bater("8 GHz", campo.LugarDoCarimbo(), kBranco);
-            campo.Tocar("powerup.wav", 40);
+            campo.Tocar("powerup.wav", 80);
         }
 
         void Atualizar(Campo& campo, const float deltaTime) override {

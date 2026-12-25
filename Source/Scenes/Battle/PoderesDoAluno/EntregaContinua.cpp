@@ -47,7 +47,7 @@ namespace {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             campo.batalha.SoltarPontoExtra(E::Lugar(campo.Centro(), f.x, f.x + f.w));
             mCarimbo.Bater("entregue!", campo.LugarDoCarimbo(), kBranco);
-            campo.Tocar("powerup.wav", 40);
+            campo.Tocar("powerup.wav", 80);
             Agiu();
         }
 

@@ -292,12 +292,11 @@ public:
 protected:
     // ---- O que todo chefe usa da batalha (Subclass Sandbox) ----
 
-    /// O som do disparo, fora de um disparo: o chefe que cala um fluxo ("som": false) marca com ele
-    /// o comeco do fluxo - a faixa que comeca a chover, a coluna que comeca a cair. Passa pelo mesmo
-    /// limite do disparo (LimiteDeSom::kDisparo).
+    /// O som do disparo, e os bracos que se levantam com ele. O chefe que cala um fluxo ("som": false)
+    /// marca com ele o comeco do fluxo - a faixa que comeca a chover, a coluna que comeca a cair. Passa
+    /// sempre pelo limite do disparo (LimiteDeSom::kDisparo).
     void SomDoDisparo();
-    bool mSomDaVez = false;
-    static constexpr int kVolumeDoDisparo = 10;
+    static constexpr int kVolumeDoDisparo = 32;
 
     /// A batalha em que este chefe luta.
     [[nodiscard]] Battle* Batalha() const { return mBatalha; }

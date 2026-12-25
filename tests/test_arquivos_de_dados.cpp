@@ -92,6 +92,7 @@
 #include "../Source/Aluno/Mencoes.h"
 #include "../Source/Aluno/ProvaDaSemana.h"
 #include "../Source/Motor/JsonDeDados.h"
+#include "../Source/Motor/LimiteDeSom.h"
 #include "../Source/Interface/Manual.h"
 #include "../Source/Attacks/Tutorial.h"
 
@@ -272,6 +273,16 @@ TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
     for (const std::string& musica : pedidas) {
         INFO(musica);
         CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + musica));
+    }
+}
+
+TEST_CASE("Dados: as variacoes dos sons de tiro estao em Assets/Sounds") {
+    for (const std::string nome : {LimiteDeSom::kSomDoTiro, LimiteDeSom::kSomDoDisparo}) {
+        for (int k = 1; k <= LimiteDeSom::kVariacoes; ++k) {
+            const std::string arquivo = nome + std::to_string(k) + ".wav";
+            INFO(arquivo);
+            CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + arquivo));
+        }
     }
 }
 

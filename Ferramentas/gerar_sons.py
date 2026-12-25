@@ -17,8 +17,12 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   explicou com mais um degrau, porque foram os dois.
 - Assets/Sounds/dano.wav: um tiro acertou o aluno, e a nota caiu. Um baque abafado que desce, com um
   estalo no comeco: mais grave que tudo o que toca na luta, para se ouvir sem subir o volume.
+- Assets/Sounds/tiro1.wav a tiro4.wav: o tiro do aluno. Um sopro curto e macio, com um "tup" que cai.
+- Assets/Sounds/disparo1.wav a disparo4.wav: o disparo do professor. O mesmo sopro, mais grave e mais longo.
 - Assets/Sounds/ponto_extra.wav: o aluno pegou um Ponto Extra. Um "pop" de bolha e quatro notas subindo,
-  re-sol-si-re, com a ultima acesa num acorde e um eco: a recompensa. Antes era o powerup.wav, um chiado.
+  re-sol-si-re, com a ultima acesa num acorde e um eco: a recompensa.
+- Assets/Sounds/powerup.wav: algo ficou mais forte (o poder do orientador, a compra, a carta escolhida, a
+  materia que abre). Tres assobios curtos, cada um saindo de mais alto, e um trinado que brilha e some.
 - Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
   que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
 - Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
@@ -134,6 +138,43 @@ VOLUME_DO_PONTO_EXTRA = 0.15
 
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
+
+
+# ---- Os tiros ----
+# O tiro do aluno e o disparo do professor tocam varias vezes por segundo, a luta inteira. Por isso sao um
+# sopro, e nao uma nota, que brigaria com a musica: a entrada e macia, sem estalo, quase tudo fica abaixo de
+# 5 kHz, onde a repeticao nao cansa, e a cauda de um encosta no comeco do seguinte. Cada um tem quatro
+# variacoes quase iguais, que o jogo sorteia (LimiteDeSom::Rodizio): a mesma amostra repetida soa como uma
+# maquina. Um valor que cai se escreve (de, ate, em quantos segundos).
+
+TONS_DAS_VARIACOES = [1.00, 1.06, 0.95, 1.02]
+
+TIRO = {
+    'duracao': 0.16, 'entrada': 0.003,
+    'graves': 700.0, 'agudos': (5200.0, 2600.0, 0.020),   # a faixa do sopro, em Hz
+    'some': (0.016, 0.060), 'cauda': 0.60,                # a pancada, a cauda, e quanto dela e cauda
+    'corpo': 0.15, 'tom': (900.0, 420.0, 0.014), 'some_o_corpo': 0.016,
+    'volume': 1.6,
+}
+DISPARO = {
+    'duracao': 0.24, 'entrada': 0.005,
+    'graves': 380.0, 'agudos': (2600.0, 700.0, 0.050),
+    'some': (0.045, 0.100), 'cauda': 0.30,
+    'corpo': 0.15, 'tom': (420.0, 190.0, 0.035), 'some_o_corpo': 0.050,
+    'volume': 1.6,
+}
+
+# ---- O powerup ----
+
+ASSOBIOS_DO_POWERUP = [          # sol, si, re: de onde cada um sai, e quando; todos sobem uma quinta
+    (392.0, 0.00),
+    (493.9, 0.075),
+    (587.3, 0.150),
+]
+DURACAO_DO_ASSOBIO = 0.07
+TRINADO_DO_POWERUP = (1174.7, 1568.0)   # re e sol, trocando a cada quadro de um console
+DURACAO_DO_POWERUP = 0.52
+VOLUME_DO_POWERUP = 0.30
 
 
 # ---- Os menus ----
@@ -393,6 +434,68 @@ def amostras_da_peca():
     return saida
 
 
+def cai(t, de, ate, segundos):
+    return ate + (de - ate) * math.exp(-t / segundos)
+
+
+def amostras_do_sopro(som, vez):
+    # A semente fixa, uma para cada variacao.
+    sorteio = random.Random(20261225 + vez)
+    n = int(TAXA * som['duracao'])
+    vez_do_tom = TONS_DAS_VARIACOES[vez]
+    pancada, cauda = som['some']
+    saida = []
+    fase = 0.0
+    a = b = c = 0.0
+    for i in range(n):
+        t = i / TAXA
+        # O chiado passa por dois filtros que tiram o agudo e um que tira o grave; o corte do agudo cai.
+        agudo = 1.0 - math.exp(-2 * math.pi * vez_do_tom * cai(t, *som['agudos']) / TAXA)
+        grave = 1.0 - math.exp(-2 * math.pi * vez_do_tom * som['graves'] / TAXA)
+        a += agudo * (sorteio.uniform(-1.0, 1.0) - a)
+        b += agudo * (a - b)
+        c += grave * (b - c)
+        sopro = (b - c) * ((1.0 - som['cauda']) * math.exp(-t / pancada) + som['cauda'] * math.exp(-t / cauda))
+        # O corpo: um tom que cai tao depressa que nao chega a ser nota.
+        fase += vez_do_tom * cai(t, *som['tom']) / TAXA
+        corpo = som['corpo'] * math.sin(2 * math.pi * fase) * math.exp(-t / som['some_o_corpo'])
+        entrada = 0.5 - 0.5 * math.cos(math.pi * min(1.0, t / som['entrada']))
+        fim = min(1.0, (n - i) / (0.02 * TAXA))
+        saida.append((sopro + corpo) * entrada * fim * som['volume'])
+    return saida
+
+
+def pulso_macio(fase, freq):
+    # O pulso de um quarto de ciclo, so com os harmonicos que cabem e com os de cima abafados.
+    total = 0.0
+    k = 1
+    while k <= 12 and k * freq < 9000.0:
+        total += math.sin(math.pi * k / 4) / k * math.cos(2 * math.pi * k * fase) / (1.0 + (k * freq / 4500.0) ** 2)
+        k += 1
+    return total
+
+
+def amostras_do_powerup():
+    n = int(TAXA * DURACAO_DO_POWERUP)
+    saida = []
+    fase = 0.0
+    trinado = ASSOBIOS_DO_POWERUP[-1][1] + DURACAO_DO_ASSOBIO
+    for i in range(n):
+        t = i / TAXA
+        if t < trinado:
+            de, inicio = [a for a in ASSOBIOS_DO_POWERUP if t >= a[1]][-1]
+            u = min(1.0, (t - inicio) / DURACAO_DO_ASSOBIO)
+            freq = de * 1.5 ** u
+            forca = min(1.0, (t - inicio) / 0.004) * min(1.0, max(0.0, inicio + DURACAO_DO_ASSOBIO - t) / 0.012)
+        else:
+            u = t - trinado
+            freq = TRINADO_DO_POWERUP[int(u * 30.0) % 2]
+            forca = min(1.0, u / 0.004) * math.exp(-u * 9.0) * min(1.0, (n - i) / (0.03 * TAXA))
+        fase += freq / TAXA
+        saida.append(pulso_macio(fase, freq) * forca * VOLUME_DO_POWERUP)
+    return saida
+
+
 def gravar(destino, amostras):
     quadros = bytearray()
     for v in amostras:
@@ -424,9 +527,13 @@ def main(pasta):
                   for i in range(int(TAXA * DURACAO_DO_DESTRANCOU))]
     gravar(os.path.join(pasta, 'destrancou.wav'), destrancou)
     gravar(os.path.join(pasta, 'dano.wav'), amostras_do_dano())
+    for vez in range(len(TONS_DAS_VARIACOES)):
+        gravar(os.path.join(pasta, f'tiro{vez + 1}.wav'), amostras_do_sopro(TIRO, vez))
+        gravar(os.path.join(pasta, f'disparo{vez + 1}.wav'), amostras_do_sopro(DISPARO, vez))
     gravar(os.path.join(pasta, 'carimbo.wav'), amostras_do_carimbo())
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
     gravar(os.path.join(pasta, 'ponto_extra.wav'), amostras_do_ponto_extra())
+    gravar(os.path.join(pasta, 'powerup.wav'), amostras_do_powerup())
     mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
              for i in range(int(TAXA * DURACAO_DE_MUDAR))]
     gravar(os.path.join(pasta, 'menu_mudar.wav'), mudar)

@@ -777,7 +777,8 @@ Difícil.
   do Modo Semestre e a da matéria secreta, que começa devagar e muda a cada prova da
   luta. As quatro variam o mesmo tema, e saem de `Ferramentas/gerar_musicas.py`.
 - **O som** tem limite: o disparo do professor e o tiro do aluno não empilham
-  cópias a ponto de cobrir a música.
+  cópias a ponto de cobrir a música. Cada um dos dois tem quatro variações, para não
+  cansar, e os efeitos também são do próprio jogo (`Ferramentas/gerar_sons.py`).
 
 ## O que fica gravado
 
