@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """
 Gera as musicas do jogo (Assets/Sounds/*.ogg), compostas para ele, em estilo de console de 16 bits. Cada
-uma repete sem emenda, e as cinco tem o mesmo tema, cada uma do seu jeito.
+uma repete sem emenda, e as seis tem o mesmo tema, cada uma do seu jeito.
 
 - selecao.ogg: a selecao de fases, calma (Source/Motor/MusicaDasTelas.h).
 - batalha.ogg: as batalhas (Materias::kMusicaPadrao).
 - prova_dificil.ogg: as provas mais dificeis do Modo Semestre ("musica" em Assets/semestre.json).
+- prova_final.ogg: a ultima prova do semestre, tambem no semestre.json.
 - secreta.ogg: a fase secreta, a INF 216 ("musica" em Assets/materias.json).
 - tcc.ogg: o TCC, tambem no materias.json.
 
-As duas ultimas acompanham a luta, com uma parte para cada fase dela: a duracao das partes sai do
-Assets/Attacks/<chefe>/fases.json, e quem muda a de uma fase gera a musica de novo.
+As tres ultimas acompanham a luta, com uma parte para cada fase dela: a duracao das partes sai do
+Assets/Attacks/<chefe>/fases.json (e do fases-semestre.json), e quem muda a de uma fase gera a musica de novo.
 
 A partitura de cada uma e o Ferramentas/musicas/<nome>.py; os instrumentos, a escrita das notas e a mesa de som
 ficam ao lado. Nenhum som e gravado: tudo sai de conta. Precisa do numpy e do ffmpeg.
 
-Uso:  python3 Ferramentas/gerar_musicas.py [--em pasta] [selecao batalha prova_dificil secreta tcc]
+Uso:  python3 Ferramentas/gerar_musicas.py [--em pasta] [selecao batalha prova_dificil prova_final secreta tcc]
 """
 
 import argparse
@@ -27,7 +28,7 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, 'Ferramentas'))
 
-MUSICAS = ('selecao', 'batalha', 'prova_dificil', 'secreta', 'tcc')
+MUSICAS = ('selecao', 'batalha', 'prova_dificil', 'prova_final', 'secreta', 'tcc')
 QUALIDADE = '5'   # do Vorbis: uns 160 kb/s
 
 

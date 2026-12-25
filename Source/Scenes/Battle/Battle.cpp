@@ -495,11 +495,11 @@ void Battle::TerminarCarregamento() {
     mTelaDeCarregamento->Remover();
     mTelaDeCarregamento.reset();
 
-    // A prova do semestre e a materia podem pedir a sua (as mais dificeis, a secreta e o TCC tem a delas).
+    // A etapa do semestre e a materia podem pedir a sua (as provas mais dificeis, a secreta e o TCC tem a delas).
     const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
-    const Semestre::Prova* prova = andamento ? andamento->Atual() : nullptr;
     mMusica = std::make_unique<MusicaDaBatalha>(mGame->GetAudio());
-    mMusica->Comecar(Materias::Carregadas().Por(mMateria), prova ? prova->musica : "");
+    mMusica->Comecar(Materias::Carregadas().Por(mMateria),
+                     andamento ? Semestre::Carregadas().EtapaDe(andamento->Feitas()) : nullptr);
 
     // Reativa o Player, pausado em ComecarCarregamento().
     for (Player* jogador : mJogadores) {
@@ -583,7 +583,7 @@ void Battle::OnUpdate(float deltaTime) {
     mEfeitos->Desenhar(deltaTime, mFaixa->Ponta(mConta.Valor()));
 
     if (mHUD) mHUD->OnUpdate(deltaTime, mChefe && mChefe->Congelado());
-    if (mMusica) mMusica->SeguirORelogio(mChefe && mChefe->Congelado());
+    if (mMusica) mMusica->SeguirORelogio(deltaTime, mChefe && mChefe->Congelado());
     if (mCapturando > 0.0f) mCapturando = std::max(0.0f, mCapturando - deltaTime);
 
     if (mRelogio && mChefe && mHUD) mRelogio->Seguir(*mChefe, mHUD->Restante());
@@ -1553,7 +1553,7 @@ void Battle::MostrarOResultado(const bool aprovado, const Resultado::Resumo& res
     const auto resultado = aprovado ? Tentativas::Resultado::Aprovado : Tentativas::Resultado::Reprovado;
     Avisar([&](OuvinteDaBatalha& o) { o.AoTerminar(*this, resultado, mConta.Valor() > 0.0f); });
     CongelarOCampo();
-    if (mMusica) mMusica->SeguirORelogio(false);
+    if (mMusica) mMusica->Soltar();
 
     mResumo = std::make_unique<Resultado::Resumo>(resumo);
     // Toda aprovacao na materia que forma tem a formatura, a primeira ou nao. Depois de o campo parar, para os

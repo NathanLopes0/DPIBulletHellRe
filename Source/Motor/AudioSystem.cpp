@@ -174,9 +174,9 @@ void AudioSystem::LevarA(const SoundHandle musica, const double segundo)
     if (LeitorDaMusica* leitor = LeitorDe(musica)) leitor->IrPara(static_cast<std::int64_t>(segundo * mTaxa));
 }
 
-void AudioSystem::Segurar(const SoundHandle musica, const bool segura)
+void AudioSystem::Ritmo(const SoundHandle musica, const double ritmo)
 {
-    if (LeitorDaMusica* leitor = LeitorDe(musica)) leitor->Segurar(segura);
+    if (LeitorDaMusica* leitor = LeitorDe(musica)) leitor->Ritmo(ritmo);
 }
 
 void AudioSystem::TocarVariacao(const std::string& nome, const LimiteDeSom::Regra& regra, const int volume)

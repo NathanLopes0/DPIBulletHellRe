@@ -40,6 +40,8 @@
   // "apertoDaDupla": 1 nas provas em que a dupla ganha menos nota e perde mais por acerto (Ajuste::ComADupla);
   // sozinho, nada muda.
   // "musica": o arquivo de Assets/Sounds que toca na prova, no lugar da de sempre. As tres ultimas tem a delas.
+  // "musicaPorFase": true na que foi composta para as fases da prova, uma parte para cada uma (a da ultima:
+  // Ferramentas/musicas/prova_final.py); ela anda junto com a luta.
   "etapas": [
     { "grupo": "faceis" },
     { "grupo": "faceis",    "nivel": "dificil" },
@@ -51,7 +53,7 @@
     { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1,
       "musica": "prova_dificil.ogg" },
     { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3, "apertoDaDupla": 1,
-      "musica": "prova_dificil.ogg" }
+      "musica": "prova_final.ogg", "musicaPorFase": true }
   ],
 
   // As horas complementares (requisitos-semestre.md, S14): quanto cada semestre rende. "porProva": as de

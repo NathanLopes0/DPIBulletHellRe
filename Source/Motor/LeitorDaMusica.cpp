@@ -34,7 +34,7 @@ void LeitorDaMusica::Ler(std::int16_t* saida, const std::int64_t quadros) {
         mPonto = static_cast<double>(pedido);
         mFaltaPassar = kPassagem;
     }
-    const double alvo = mSegura ? 0.0 : 1.0;
+    const double alvo = mAlvo;
 
     for (std::int64_t q = 0; q < quadros;) {
         std::int16_t* aqui = saida + q * mLados;
@@ -55,6 +55,8 @@ void LeitorDaMusica::Ler(std::int16_t* saida, const std::int64_t quadros) {
             // De volta ao ritmo dela, as amostras voltam a ser as da musica, sem nada entre duas.
             if (mRitmo == 1.0) mPonto = NaMusica(std::round(mPonto));
         }
+        // Mais devagar que a metade, mais baixo: parada, ela nao soa, e na camera lenta ainda se ouve.
+        const double volume = std::min(1.0, 2.0 * mRitmo);
         // O lugar novo entra depressa, para nao perder a batida em que comeca; o velho some mais devagar.
         const int passou = kPassagem - mFaltaPassar;
         const double entra = mFaltaPassar > 0 ? std::min(1.0, static_cast<double>(passou) / kEntrada) : 1.0;
@@ -62,8 +64,7 @@ void LeitorDaMusica::Ler(std::int16_t* saida, const std::int64_t quadros) {
         for (int lado = 0; lado < mLados; ++lado) {
             double v = Amostra(mPonto, lado) * entra;
             if (mFaltaPassar > 0) v += Amostra(mPontoAntes, lado) * some;
-            // Mais devagar, mais baixo: parada, ela nao soa.
-            aqui[lado] = static_cast<std::int16_t>(std::lround(std::clamp(v * mRitmo, -32768.0, 32767.0)));
+            aqui[lado] = static_cast<std::int16_t>(std::lround(std::clamp(v * volume, -32768.0, 32767.0)));
         }
         mPonto = NaMusica(mPonto + mRitmo);
         if (mFaltaPassar > 0) {
