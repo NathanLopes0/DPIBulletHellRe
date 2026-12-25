@@ -1290,6 +1290,12 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     quatro.RegistrarAtividade(Materias::ChaveDaCompra("INF425"));
     CHECK(l.Desbloqueada(ds, quatro));
 
+    // O painel explica so o desafio: a INF 213, o ouro e o Dificil se explicam sozinhos.
+    const auto itens = l.Itens(l.IndiceDe("INF425"), Progresso{});
+    REQUIRE(itens.size() == 4u);
+    for (size_t i = 0; i < itens.size(); ++i) CHECK(itens[i].explicacao.empty() == (i != 2));
+    CHECK(itens[2].explicacao == Mencoes::EmPoucasPalavras(Mencoes::Mencao::Mira));
+
     // A INF 429, o MaVIlab: 4 ouros (ja tem cinco), 2 no Dificil e 3 "sentar na frente" - sem a
     // INF 425, que nao entra na conta.
     CHECK_FALSE(l.Desbloqueada(mv, p));

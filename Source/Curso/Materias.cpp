@@ -350,7 +350,10 @@ std::vector<ItemDaExigencia> Lista::Itens(const int indice, const Progresso& pro
         const std::string prefixo = "pelo menos ";
         if (texto.rfind(prefixo, 0) == 0) texto.erase(0, prefixo.size());
         texto[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(texto[0])));
-        itens.push_back({texto + "  (tem " + std::to_string(Contagem(r, progresso)) + ")", Cumpre(r, progresso)});
+        const std::optional<Mencoes::Mencao> mencao =
+            r.tipo == TipoDeRequisito::Mencao ? Mencoes::PelaChave(r.mencao) : std::nullopt;
+        itens.push_back({texto + "  (tem " + std::to_string(Contagem(r, progresso)) + ")", Cumpre(r, progresso),
+                         mencao ? Mencoes::EmPoucasPalavras(*mencao) : ""});
     }
     return itens;
 }
