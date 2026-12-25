@@ -34,7 +34,7 @@ class PlayerProjectile;
 ///      da maioria, e os outliers puxam os centroides;
 ///   3. o overfitting (Sobreajuste.h) - o modelo do professor decora os passos do aluno, e a mira dele
 ///      fica onde o aluno vai estar se continuar igual; quem muda o caminho faz o modelo errar, e os
-///      nucleos abrem. Na validacao ele nao generaliza, a curva se desfaz, e eles ficam abertos;
+///      nucleos abrem;
 ///   e a repescagem, a matriz de confusao (Confusao.h) - o modelo classifica dados novos, e cada erro
 ///      dele, fora da diagonal, ataca ate o aluno corrigi-lo.
 /// Os efeitinhos de cada elemento (Tipos::Particula) contam o que aconteceu sem uma palavra.
@@ -216,20 +216,17 @@ private:
 
     void AtualizarSobreajuste(float t, float deltaTime);
     /// Os nucleos: tres, do tipo que vence o do aluno, girando em volta do professor das k-medias ate a
-    /// repescagem. O aberto apanha; o fechado, "tim". 'abertos': quais, agora.
-    void AtualizarOsNucleos(Vector2 professor, float achatado, const std::array<bool, Sobreajuste::kNucleos>& abertos);
-    /// Nas outras fases: um aberto por vez, e e ele que atira, no aluno.
+    /// repescagem. O aberto apanha; o fechado, "tim".
+    void AtualizarOsNucleos(Vector2 professor, float achatado, bool aberto);
+    /// Nas outras fases: todos abertos, e atira um por vez, no aluno.
     void NucleosNoAlto(float t);
+    void NucleoDaVezAtira(float t);
     [[nodiscard]] bool TemNucleo() const;
     /// O modelo grava os passos (os dados de treino) e desenha a curva que passa por todos.
-    void DesenharOModelo(float t, bool validando, const std::vector<Player*>& jogadores);
+    void DesenharOModelo(float t, const std::vector<Player*>& jogadores);
     /// Uma rodada da previsao: a mira segue, trava, os nucleos atiram nela, e o modelo acerta ou erra.
     void AtualizarAPrevisao(float t, const std::vector<Player*>& jogadores);
     void DesenharAMira(float t, const Player& aluno);
-    /// A validacao: os dados novos, o erro do modelo, a curva que se desfaz e o veredito.
-    void AtualizarAValidacao(float t, Vector2 professor, const std::vector<Player*>& jogadores);
-    /// Os dados novos aparecem longe da curva, e ela vira pedacos que caem.
-    void DesfazerACurva(float desde, bool temCurva, const std::vector<Player*>& jogadores);
     bool mModeloComecou = false;
     std::vector<Sobreajuste::Memoria> mMemorias;
     struct Nucleo {
@@ -256,11 +253,6 @@ private:
     float mJulgouEm = -10.0f;
     bool mErrou = false;
     Vector2 mOndeJulgou;
-    /// O modelo riscado: os pedacos da curva, que caem.
-    std::vector<std::pair<Vector2, Vector2>> mPedacos;
-    bool mRiscou = false;
-    /// O veredito da validacao, acima da curva: a culpa e do modelo, e nao do aluno.
-    EtiquetaDeCodigo* mVeredito = nullptr;
     /// Os rotulos curtos do campo (os da matriz de confusao), reaproveitados a cada quadro.
     std::vector<EtiquetaDeCodigo*> mRotulos;
     size_t mRotulosUsados = 0;

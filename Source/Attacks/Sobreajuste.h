@@ -22,20 +22,12 @@
 /// machucam, e os do aluno tiram a metade deles. Eles chegam nas k-medias e ficam ate a repescagem,
 /// atirando, com o dano guardado de uma fase para a outra; o quebrado nao volta. O aberto apanha, o
 /// fechado so faz "tim".
-///
-/// Na validacao, o modelo e posto diante do que nunca viu e nao generaliza: chegam dados novos, longe
-/// da curva, e ele erra todos. A curva cai aos pedacos, os nucleos param de atirar e ficam abertos: e a
-/// janela para quebra-los.
 namespace Sobreajuste {
 
     constexpr const char* kFase = "StateThree";
 
-    /// No comeco o modelo so grava; depois atira; na validacao, ele erra os dados novos.
+    /// No comeco o modelo so grava; depois vem as rodadas, ate o fim da fase.
     constexpr float kTreino = 4.0f;
-    constexpr float kValidacao = 14.0f;
-    /// Quanto os dados novos levam chegando, e quanto os pedacos da curva levam caindo.
-    constexpr float kRiscando = 0.9f;
-    constexpr float kCaindo = 1.4f;
 
     /// A memoria do modelo: um ponto a cada kEntreRegistros segundos, os ultimos kMaisRegistros.
     constexpr float kEntreRegistros = 0.25f;
@@ -63,19 +55,22 @@ namespace Sobreajuste {
     /// largura (nas outras fases o professor fica mais no alto, e ela e mais chata).
     constexpr int kNucleos = 3;
     constexpr float kRaioDaOrbita = 110.0f;
-    constexpr float kGiroDaOrbita = 40.0f;    ///< graus por segundo
+    constexpr float kGiroDaOrbita = 28.0f;    ///< graus por segundo
     constexpr float kAchatado = 0.7f;
     constexpr float kAchatadoNoAlto = 0.45f;
     Vector2 OndeDoNucleo(int k, Vector2 professor, float t, float achatado = kAchatado);
     /// O tipo do nucleo 'k': o que vence o do aluno. Em dupla, os nucleos se dividem entre os alunos.
     int TipoDoNucleo(int k, const std::vector<int>& tiposDosAlunos);
-    /// Um de cada vez, trocando a cada kEntreAberturas: nas outras fases e no treino.
-    constexpr float kEntreAberturas = 2.5f;
+    /// Qual atira nas outras fases: um de cada vez, trocando a cada kEntreVezes. Abertos, la, estao todos.
+    constexpr float kEntreVezes = 2.5f;
     bool NaVez(int k, float t);
-    /// Aberto nesta fase: no treino, um por vez; na previsao, todos, ate 'abertosAte' (o ultimo erro do
-    /// modelo); na validacao, todos.
-    constexpr float kAbertosPorErro = 1.8f;
-    bool Aberto(int k, float t, float abertosAte);
+    /// Se estao abertos nesta fase, os tres juntos: so fecham na previsao, ate o modelo errar
+    /// ('abertosAte'). Quem engana o modelo rodada atras de rodada nao os ve fechar.
+    constexpr float kAbertosPorErro = 2.8f;
+    bool Aberto(float t, float abertosAte);
+    /// A que distancia do centro o tiro do aluno pega no nucleo aberto: ate o anel do alvo, mais que o
+    /// desenho. O fechado para so o que bate nele.
+    constexpr float kAlcanceDoNucleo = 32.0f;
 
     struct Degrau {
         float mirando = 0.9f;               ///< quanto a mira segue o aluno antes de travar
@@ -85,9 +80,9 @@ namespace Sobreajuste {
         float entreTirosNoAlto = 1.0f;      ///< nas outras fases: o leque do nucleo aberto
         int tirosNoAlto = 3;
         float velocidadeNoAlto = 210.0f;
-        float vidaDoNucleo = 22.0f;         ///< o tiro do aluno tira a metade (Tipos::kDesvantagem)
+        float vidaDoNucleo = 13.0f;         ///< o tiro do aluno tira a metade (Tipos::kDesvantagem)
         float premioDoNucleo = 2.5f;
-        float entreLeques = 1.7f;           ///< o leque do professor, na validacao ou sem nucleos
+        float entreLeques = 1.7f;           ///< o leque do professor, sem nucleos
         int tirosDoLeque = 9;
     };
     Degrau DegrauDo(Dificuldade::Nivel nivel);
