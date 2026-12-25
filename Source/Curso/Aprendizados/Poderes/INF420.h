@@ -140,8 +140,8 @@ namespace Aprendizados {
     // ---- O lote (INF 420): a rede nao aprende um exemplo por vez, e sim um lote deles ----
     namespace Lote {
         /// Com o foco segurado o aluno nao atira, e as Duvidas vao para o lote: ele enche em kSegundos, com
-        /// kMaximo delas - no mesmo tempo, o botao atiraria umas 25. Ao soltar, o lote inteiro vai no professor
-        /// de uma vez.
+        /// kMaximo delas - no mesmo tempo, o botao atiraria umas 25. Ao soltar, o lote inteiro sai para cima
+        /// de uma vez, sem mirar: quem o faz seguir o professor sao os poderes de tiro.
         constexpr float kSegundos = 3.0f;
         constexpr int kMaximo = 32;
         /// Quantas ha no lote com 'fracao' (0 a 1) dele cheia.

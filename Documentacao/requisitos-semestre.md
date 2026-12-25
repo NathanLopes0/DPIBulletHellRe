@@ -1400,7 +1400,7 @@ todo, fecha um combo, e o primeiro dela libera o botão. Fora do semestre nada m
   | gerador | a cada 1 s, Dúvidas a mais: 1, 1, 2, 3, 5 e 8 | |
   | `while` | uma Dúvida por segundo, que gira em volta e barra um tiro, até quatro | as que sobraram vão no professor |
   | *mutex* | depois de 1 s, segura um acerto; volta em 10 s | o cadeado se abre |
-  | lote | ele não atira, e junta até 32 Dúvidas em 3 s | todas vão no professor |
+  | lote | ele não atira, e junta até 32 Dúvidas em 3 s | todas saem para cima |
   | amostragem | marca três tiros por segundo, até dez | os marcados viram Dúvidas |
   | *code freeze* | os tiros a até 170 px param por 1,5 s, e quebram; volta em 10 s | os parados quebram na hora |
   | `sleep()` | guarda até 3 s | por esse tempo, corre a 1,6 vez e atira em dobro |
@@ -1572,7 +1572,10 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   laço que sai do aluno e volta para ele; o carimbo `r = +14`.
 - **lote** (Foco; 4.10). *Joga*: a rede não aprende um exemplo por vez, e sim um lote deles. Com o
   foco segurado o aluno não atira, e as Dúvidas vão para o lote: 32 em 3 s, contra as 25 que o
-  botão atiraria. Ao soltar, ele inteiro vai no professor. *Se vê*: a matriz do lote em cima do
+  botão atiraria. Ao soltar, ele inteiro sai para cima, sem mirar (até 25/12/2026, ia no professor). Os
+  poderes de tiro que fazem a Dúvida seguir o professor valem para as do lote sem conexão nenhuma: o
+  ponteiro e a regressão as contam como as do gatilho (`Campo::ContaParaSeguir`), e a árvore de busca, a
+  predição e o guloso já contavam todas. *Se vê*: a matriz do lote em cima do
   aluno, quatro linhas de oito entre colchetes, enchendo; cheia, os colchetes ficam brancos. Ao
   soltar, sai uma linha por vez, com o carimbo `batch = 32`.
 
@@ -1793,9 +1796,10 @@ uma a cada duas.
 #### INF 332 · Arroyo · Projeto e Análise de Algoritmos (feito no passo 10)
 
 - **divisão e conquista** (tiro) — *do catálogo de antes*. *Joga*: uma Dúvida
-  do gatilho em cada quatro se divide no voo: depois de 0,15 s, vira duas,
+  do gatilho em cada quatro se divide no voo: depois de 0,075 s, vira duas,
   abertas 0,22 rad (uns 13 graus) para cada lado, e cada filha se divide de
-  novo depois do mesmo tempo — quatro no fim. A Dúvida do gatilho que derruba
+  novo depois do mesmo tempo — quatro no fim, uns 260 px acima do aluno. Até
+  25/12/2026 era 0,15 s, e a segunda divisão só vinha na altura do professor. A Dúvida do gatilho que derruba
   um tiro (o de contorno vermelho) também se divide, ali, em duas que não se
   dividem mais. Os poderes não recebem aviso da derrubada: a Dúvida que ia
   passar a até 40 px de um derrubável e some junto com ele o derrubou. Só

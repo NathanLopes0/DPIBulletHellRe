@@ -153,6 +153,13 @@ namespace PoderesDoAluno {
         void Soltar(std::uint64_t id) { mPresas.erase(id); }
         [[nodiscard]] bool Presa(std::uint64_t id) const { return mPresas.count(id) > 0; }
 
+        /// As Duvidas que o lote soltou, pelo Id: o aluno deixou de as atirar para as juntar. Os poderes que fazem uma
+        /// Duvida seguir o professor as contam como as do gatilho; os que multiplicam, nao. O Id nao se repete, e sao
+        /// poucas por luta: ninguem precisa esquece-las.
+        void MarcarDoLote(std::uint64_t id) { mDoLote.insert(id); }
+        [[nodiscard]] bool DoLote(std::uint64_t id) const { return mDoLote.count(id) > 0; }
+        [[nodiscard]] bool ContaParaSeguir(const PlayerProjectile& duvida) const;
+
         /// O que um poder fez no quadro e uma conexao pode querer saber (Aprendizados::Conexoes): o
         /// poder avisa, e quem nao tem conexao nenhuma nao muda nada. O AprendizadosEmCampo esquece os
         /// avisos depois que as conexoes os leram.
@@ -241,6 +248,7 @@ namespace PoderesDoAluno {
         Campo* mParceiro = nullptr;
         DrawLinhasComponent* mLinhas = nullptr;
         std::unordered_set<std::uint64_t> mPresas;
+        std::unordered_set<std::uint64_t> mDoLote;
         /// As linhas dos nomes das conexoes, uma por nome que ainda se le.
         Aprendizados::Andares mNomesDasConexoes{0.0f};
         int mOrdem = 0;

@@ -134,6 +134,10 @@ namespace PoderesDoAluno {
         return duvida && duvida->GetState() == ActorState::Active && duvida->Dono() == &aluno;
     }
 
+    bool Campo::ContaParaSeguir(const PlayerProjectile& duvida) const {
+        return !duvida.Extra() || DoLote(duvida.Id());
+    }
+
     void PassoDoProfessor::Medir(const Boss* professor, const float deltaTime) {
         if (professor != mProfessor) {
             mProfessor = professor;
