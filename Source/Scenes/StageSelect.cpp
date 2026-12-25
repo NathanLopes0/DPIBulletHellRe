@@ -401,8 +401,8 @@ size_t StageSelect::HandleSelectedChange(const Uint8 *keyState, const size_t cur
     // A selecao e sempre do jogador 1, tambem no co-op: a materia que ele abriu e a que a dupla joga.
     constexpr Painel::Jogador kQuem = Painel::Jogador::Um;
 
-    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Cima))     return Navegacao::Cima(mGrade, currSelected, mSeparados, mLados);
-    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Baixo))    return Navegacao::Baixo(mGrade, currSelected, mSeparados, mLados);
+    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Cima))     return Navegacao::SubirComSeparados(mGrade, currSelected, mSeparados, mLados);
+    if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Baixo))    return Navegacao::DescerComSeparados(mGrade, currSelected, mSeparados, mLados);
     if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Esquerda)) return Navegacao::Esquerda(mGrade, currSelected, mAlturas);
     if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Direita))  return Navegacao::Direita(mGrade, currSelected, mAlturas);
 
