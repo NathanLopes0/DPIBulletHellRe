@@ -231,8 +231,8 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
     // A sexta e a setima tem a mesma musica, e a ultima, uma so dela, que anda com as fases.
     for (std::size_t k = 0; k < r.etapas.size(); ++k) {
         CAPTURE(k);
-        CHECK(r.etapas[k].musica == (k == 7 ? "prova_final.ogg" : k >= 5 ? "prova_dificil.ogg" : ""));
-        CHECK(r.etapas[k].musicaPorFase == (k == 7));
+        CHECK(r.etapas[k].musica.arquivo == (k == 7 ? "prova_final.ogg" : k >= 5 ? "prova_dificil.ogg" : ""));
+        CHECK(r.etapas[k].musica.porFase == (k == 7));
     }
     for (std::uint32_t semente = 0; semente < 100; ++semente) {
         CAPTURE(semente);
@@ -274,9 +274,9 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
 TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     std::set<std::string> pedidas{Materias::kMusicaPadrao, Materias::kMusicaDaSelecao};
-    for (const Materias::Materia& m : materias.materias) pedidas.insert(Materias::MusicaDaBatalha(&m, ""));
+    for (const Materias::Materia& m : materias.materias) pedidas.insert(Materias::MusicaDaBatalha(&m, {}).arquivo);
     for (const Semestre::Etapa& e : Semestre::LerRegras(LerArquivo("semestre.json"), materias).etapas) {
-        pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica));
+        pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica).arquivo);
     }
     // A da selecao, a de sempre, a das provas dificeis, a da ultima do semestre, a do TCC e a da secreta.
     CHECK(pedidas.size() == 6);
@@ -334,11 +334,11 @@ TEST_CASE("Dados: a musica por fase do semestre serve a toda materia que pode ca
     const Semestre::Regras regras = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     int lutas = 0;
     for (const Semestre::Etapa& etapa : regras.etapas) {
-        if (!etapa.musicaPorFase) continue;
+        if (!etapa.musica.porFase) continue;
         for (const int materia : regras.GrupoDe(etapa.grupo)->materias) {
             const std::string& chefe = materias.materias[static_cast<std::size_t>(materia)].chefe;
             CAPTURE(chefe);
-            ConferirAsPartes(etapa.musica, FasesExtras::Juntar(FasesDoChefe(chefe).fases, FasesExtrasDoChefe(chefe).fases,
+            ConferirAsPartes(etapa.musica.arquivo, FasesExtras::Juntar(FasesDoChefe(chefe).fases, FasesExtrasDoChefe(chefe).fases,
                                                                etapa.fasesExtras).fases);
             ++lutas;
         }

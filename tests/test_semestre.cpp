@@ -161,15 +161,15 @@ TEST_CASE("Semestre: as regras lidas") {
     CHECK(r.etapas[0].fasesExtras == 0);
     CHECK(r.etapas[0].aperto == 0);
     CHECK(r.etapas[0].apertoDaDupla == 0);
-    CHECK(r.etapas[0].musica.empty());
+    CHECK(r.etapas[0].musica.arquivo.empty());
     CHECK(r.etapas[2].nivel == Dificuldade::Nivel::Dificil);
     CHECK(r.etapas[2].agravante == 2);
     CHECK(r.etapas[2].fasesExtras == 1);
     CHECK(r.etapas[2].aperto == 3);
     CHECK(r.etapas[2].apertoDaDupla == 1);
-    CHECK(r.etapas[2].musica == "brava.ogg");
-    CHECK(r.etapas[2].musicaPorFase);
-    CHECK_FALSE(r.etapas[0].musicaPorFase);
+    CHECK(r.etapas[2].musica.arquivo == "brava.ogg");
+    CHECK(r.etapas[2].musica.porFase);
+    CHECK_FALSE(r.etapas[0].musica.porFase);
     // A etapa de cada prova, e nenhuma depois da ultima.
     CHECK(r.EtapaDe(0) == &r.etapas[0]);
     CHECK(r.EtapaDe(2) == &r.etapas[2]);

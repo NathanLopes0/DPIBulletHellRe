@@ -61,6 +61,7 @@
 #include "../../Actors/Orientador/Orientador.h"
 #include "../../Curso/Aprendizados/Foco.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/SemestreArquivo.h"
 #include "../../Personagem/PersonagensArquivo.h"
 
 #include "../../Motor/CaminhosArquivo.h"
@@ -496,9 +497,9 @@ void Battle::TerminarCarregamento() {
 
     // A etapa do semestre e a materia podem pedir a sua (as provas mais dificeis, a secreta e o TCC tem a delas).
     const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
+    const Semestre::Etapa* etapa = andamento ? Semestre::Carregadas().EtapaDe(andamento->Feitas()) : nullptr;
     mMusica = std::make_unique<MusicaDaBatalha>(mGame->GetAudio());
-    mMusica->Comecar(Materias::Carregadas().Por(mMateria),
-                     andamento ? Semestre::Carregadas().EtapaDe(andamento->Feitas()) : nullptr);
+    mMusica->Comecar(Materias::Carregadas().Por(mMateria), etapa ? etapa->musica : Materias::Musica{});
 
     // Reativa o Player, pausado em ComecarCarregamento().
     for (Player* jogador : mJogadores) {

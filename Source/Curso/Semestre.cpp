@@ -156,13 +156,13 @@ namespace {
             e.aperto = LerQuantos(j, "aperto", Ajuste::kMaiorAperto, aEtapa, r.problemas);
             e.apertoDaDupla = LerQuantos(j, "apertoDaDupla", Ajuste::kMaiorApertoDaDupla, aEtapa, r.problemas);
             if (j.contains("musica")) {
-                if (j["musica"].is_string()) e.musica = j["musica"].get<std::string>();
-                if (e.musica.empty()) r.problemas.push_back(aEtapa + ": a \"musica\" e o nome de um arquivo de Assets/Sounds");
+                if (j["musica"].is_string()) e.musica.arquivo = j["musica"].get<std::string>();
+                if (e.musica.arquivo.empty()) r.problemas.push_back(aEtapa + ": a \"musica\" e o nome de um arquivo de Assets/Sounds");
             }
             if (j.contains("musicaPorFase")) {
-                if (j["musicaPorFase"].is_boolean()) e.musicaPorFase = j["musicaPorFase"].get<bool>();
+                if (j["musicaPorFase"].is_boolean()) e.musica.porFase = j["musicaPorFase"].get<bool>();
                 else r.problemas.push_back(aEtapa + ": a \"musicaPorFase\" e true ou false");
-                if (e.musicaPorFase && e.musica.empty()) r.problemas.push_back(aEtapa + ": a \"musicaPorFase\" pede uma \"musica\"");
+                if (e.musica.porFase && e.musica.arquivo.empty()) r.problemas.push_back(aEtapa + ": a \"musicaPorFase\" pede uma \"musica\"");
             }
             r.etapas.push_back(std::move(e));
         }

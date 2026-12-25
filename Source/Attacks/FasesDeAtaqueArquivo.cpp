@@ -323,10 +323,8 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
     return true;
 }
 
-double DuracaoDaLutaInteira(const std::string& chefe, const int fasesExtras) {
-    std::vector<DescricaoDeFase> fases = Lidas(chefe).fases;
-    if (fasesExtras > 0) fases = FasesExtras::Juntar(fases, Extras(chefe), fasesExtras).fases;
+double DuracaoDaLutaInteira(const std::string& chefe) {
     double soma = 0.0;
-    for (const DescricaoDeFase& fase : fases) soma += fase.duracao;
+    for (const DescricaoDeFase& fase : Lidas(chefe).fases) soma += fase.duracao;
     return soma;
 }

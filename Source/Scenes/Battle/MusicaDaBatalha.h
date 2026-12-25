@@ -11,9 +11,7 @@
 
 namespace Materias {
     struct Materia;
-}
-namespace Semestre {
-    struct Etapa;
+    struct Musica;
 }
 
 /// Toca a musica da luta. A que a materia traz ("musica" no materias.json) e a da ultima prova do semestre
@@ -24,15 +22,16 @@ public:
     /// 'audio' nulo: a maquina nao tem som, e ela nao faz nada.
     explicit MusicaDaBatalha(AudioSystem* audio) : mAudio(audio) {}
 
-    /// Comeca a musica: a que a 'etapa' do semestre pede (nula fora dele), a da materia ou a de sempre
+    /// Comeca a musica: a que a prova do semestre pede ('daProva'), a da materia ou a de sempre
     /// (Materias::MusicaDaBatalha).
-    void Comecar(const Materias::Materia* materia, const Semestre::Etapa* etapa);
+    void Comecar(const Materias::Materia* materia, const Materias::Musica& daProva);
 
     void Pausar();
     void Retomar();
     /// Tira da pausa, do comeco: depois da marcha da formatura.
     void Recomecar();
-    /// Vai para o ultimo acorde, que vem depois da ultima fase: a luta acabou, mesmo sem chegar a ela.
+    /// Vai para o ultimo acorde, que vem depois da ultima fase: a luta acabou, mesmo sem chegar a ela. E da
+    /// formatura, que o semestre nao tem: as fases a mais dele nao entram na conta.
     void TocarOUltimoAcorde();
 
     /// Comecou uma fase de 'duracao' s.
