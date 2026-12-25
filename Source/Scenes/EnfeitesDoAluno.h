@@ -51,6 +51,9 @@ private:
     [[nodiscard]] SDL_Texture* Textura(const Cosmeticos::Item& item) const;
     /// Um ponto do desenho do aluno (px a partir do meio dele), girado com ele.
     [[nodiscard]] Vector2 NoAluno(Vector2 desvio) const;
+    /// O contrario: um ponto da tela, medido do meio dele e no giro dele.
+    [[nodiscard]] Vector2 DoAluno(Vector2 onde) const;
+    void MedirOChapeu();
     void DesenharORastro();
     void DesenharABola();
     void DesenharOMascote();
@@ -59,6 +62,8 @@ private:
     Scene& mCena;
     Actor& mAluno;
     const Cosmeticos::Item* mUsa[Cosmeticos::kLugares.size()]{};
+    float mPeDoChapeu = 0.0f;     ///< do meio do aluno para cima (px)
+    float mTopoDoChapeu = 0.0f;   ///< o mesmo; zero, sem chapeu
 
     DrawFigurinhasComponent* mFigurinhas = nullptr;
     DrawCaixaComponent* mBalao = nullptr;

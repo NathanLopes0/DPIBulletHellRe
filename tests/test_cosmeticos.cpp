@@ -297,6 +297,37 @@ TEST_CASE("Enfeites: a bola rola a frente de quem anda, e sobe e desce com quem 
     CHECK(bola.Onde().x < pe.x);
 }
 
+TEST_CASE("Enfeites: a fala fica em cima do chapeu, por mais alto que ele seja") {
+    constexpr float kBalao = 28.0f;
+    const float semChapeu = Enfeites::AlturaDaFala(0.0f, kBalao);
+    CHECK(semChapeu > 0.0f);
+    // Um que nao chega ate ela nao a empurra.
+    CHECK(Enfeites::AlturaDaFala(20.0f, kBalao) == semChapeu);
+    // Da tela azul as pilastras, o balao inteiro passa do chapeu, e fica perto dele.
+    for (const float topo : {42.0f, 66.0f, 82.0f}) {
+        CAPTURE(topo);
+        const float embaixo = Enfeites::AlturaDaFala(topo, kBalao) - kBalao / 2.0f;
+        CHECK(embaixo > topo);
+        CHECK(embaixo < topo + 10.0f);
+    }
+}
+
+TEST_CASE("Enfeites: nenhum canto do chapeu esconde um tiro, e o que passa longe dele nao conta") {
+    using Enfeites::AtrasDoChapeu;
+    // As pilastras: um retangulo de 64 px de largura, de 20 a 82 acima do meio do aluno.
+    for (const float x : {-32.0f, 0.0f, 32.0f}) {
+        for (const float y : {-82.0f, -50.0f, -20.0f}) {
+            CAPTURE(x);
+            CAPTURE(y);
+            CHECK(AtrasDoChapeu(Vector2(x, y), 20.0f, 82.0f));
+        }
+    }
+    CHECK_FALSE(AtrasDoChapeu(Vector2(60.0f, -50.0f), 20.0f, 82.0f));
+    CHECK_FALSE(AtrasDoChapeu(Vector2(0.0f, 10.0f), 20.0f, 82.0f));
+    // Bem acima de um pato, que e baixinho.
+    CHECK_FALSE(AtrasDoChapeu(Vector2(0.0f, -80.0f), 22.0f, 50.0f));
+}
+
 TEST_CASE("Enfeites: a fala passa por todas as frases antes de repetir") {
     for (int quantas = 1; quantas <= 12; ++quantas) {
         CAPTURE(quantas);
