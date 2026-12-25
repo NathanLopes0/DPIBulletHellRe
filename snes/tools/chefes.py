@@ -495,7 +495,7 @@ b:}| k:while| t: (norma > eps);
 g:/* pergunte: vale bala */
 ''',
     'generico': '''
-g:/* Bem-vindo ao DPI! */
+g:/* Boas-vindas ao DPI! */
 
 k:int| t: main() |b:{
 t:  printf(|s:"Ola, mundo"|t:);

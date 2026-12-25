@@ -169,8 +169,9 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
     f.write('const unsigned char et_dificil[] = {' + ', '.join(str(int(e.get('nivel') == 'dificil')) for e in sem['etapas']) + '};\n')
     f.write('const unsigned char et_agravante[] = {' + ', '.join(str(e.get('agravante', 0)) for e in sem['etapas']) + '};\n')
     f.write('const unsigned char et_aperto[] = {' + ', '.join(str(e.get('aperto', 0)) for e in sem['etapas']) + '};\n')
+    f.write('const unsigned char et_musica[] = {' + ', '.join(str(int('musica' in e)) for e in sem['etapas']) + '};\n')
     h.write(f'#define NGRUPOS {len(grupos)}\n#define NETAPAS {len(sem["etapas"])}\n'
-            'extern const unsigned char sem_grupo[][6], sem_quantas[], et_grupo[], et_dificil[], et_agravante[], et_aperto[];\n')
+            'extern const unsigned char sem_grupo[][6], sem_quantas[], et_grupo[], et_dificil[], et_agravante[], et_aperto[], et_musica[];\n')
     # as regras de desbloqueio e as mencoes
     reg = curso.regras(sys.argv[2])
     h.write('extern const unsigned char reg_tipo[], reg_a[], reg_b[], reg_mencao[][4], reg_quantas[][4];\n'

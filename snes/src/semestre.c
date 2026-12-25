@@ -75,7 +75,7 @@ static void apanhou(void) {
     viu_h = hits_taken;
     if (TEM(C_ROLLBACK) && !voltou) {
         voltou = 1;
-        nota = antes;
+        if (nota < antes) nota = antes;
         hud_dirty = 1;
         message("ROLLBACK: a nota voltou", 5);
     }
@@ -100,7 +100,7 @@ static void dropout(void) {
     }
     if (dr_i < MAXB) return;
     dr_i = 0;
-    if (dr_m != 255 && (bf[dr_m] & F_ALIVE)) {
+    if (dr_m != 255 && (bf[dr_m] & (F_ALIVE | F_SOLID | F_HARMLESS)) == F_ALIVE) {
         fx_add(FX_SPARK, bx[dr_m] >> 4, by[dr_m] >> 4, TA(T_BRILHO, A_BRILHO), 12);
         bf[dr_m] = 0;
         dr_t = 60;

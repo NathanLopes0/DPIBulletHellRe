@@ -1,16 +1,19 @@
 """Monta o programa do SPC700 (o processador de som) e converte os .wav do jogo para BRR.
 
-Saida: build/gen/spc.bin = [endereco destino (2)] [tamanho (2)] [bytes...] carregados em $0200,
-e build/gen/sfx.h com os ids para o C.
+Saida: build/gen/spc.bin (o driver, os efeitos e os instrumentos), que vai para $0200; build/gen/musica.bin
+([endereco de destino (2)] [bytes...]), que vai para logo depois dele; e build/gen/sfx.h, com os ids para o C.
 
 Protocolo com o 65816: escreve id em $2141, canal em $2142 e um contador novo em $2140; o SPC
-devolve o contador em $2140 quando pegou o pedido.
+devolve o contador em $2140 quando pegou o pedido. Os ids a partir de $F0 sao as musicas, e $FF para a que toca.
 """
 import os
 import sys
 import wave
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import musica  # noqa: E402
 
 SND = sys.argv[1]       # Assets/Sounds
 OUT = sys.argv[2]
@@ -35,42 +38,48 @@ SFX = [  # (nome no C, arquivo, volume)
 ]
 
 
-# ---------------------------------------------------------------- a musica (original, la menor)
-ROWTICKS = 13            # linhas de 130 ms: colcheias a ~115 bpm
-NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
-# indice 1 = C2 ... ; instrumentos de 32 amostras por ciclo: P = f * 4,096
-PITCH = [0] + [min(0x3FFF, round(4.096 * 440 * 2 ** ((n - 45) / 12))) for n in range(24, 24 + 60)]
+# ---------------------------------------------------------------- a musica
+# As partituras vem de Ferramentas/musicas/ (ver tools/musica.py), em quatro vozes: 4 bateria, 5 solo, 6 baixo e
+# 7 arpejo. Os instrumentos afinados sao um ciclo de 32 amostras: P = f * 4,096.
+PITCH = [min(0x3FFF, round(4.096 * 440 * 2 ** ((musica.NOTA_1 + 1 + n - 69) / 12))) for n in range(musica.NOTAS)]
+INSTRUMENTOS = ['solo', 'macio', 'baixo', 'arpejo', 'bumbo', 'caixa', 'chimbal', 'aberto']
+MUSICA_PARA = 0xFF
 
-def nidx(name):
-    if name in ('-', ''):
-        return 0
-    if name == '.':
-        return 0xFE
-    note, octv = name[:-1], int(name[-1])
-    return 1 + (octv - 2) * 12 + NOTES.index(note)
+# O eco: 96 ms, uma semicolcheia da musica das provas. Ocupa 12 KB, no fim da memoria.
+ECO_ATRASO = 6
+ECO_AT = 0xFF00 - ECO_ATRASO * 0x800
 
-MELODIA = """
-A4 C5 E5 -  D5 C5 B4 C5 | A4 -  F4 A4 C5 -  A4 -  | G4 C5 E5 -  G5 -  E5 C5 | D5 -  B4 -  G4 -  .  .
-A4 C5 E5 -  A5 -  G5 E5 | F5 -  E5 D5 C5 -  A4 -  | B4 D5 G5 -  F5 E5 D5 B4 | E5 -  G#4 - B4 -  E5 .
-"""
-BAIXO = """
-A2 -  A3 A2 -  A2 A3 -  | F2 -  F3 F2 -  F2 F3 -  | C3 -  C4 C3 -  C3 C4 -  | G2 -  G3 G2 -  G2 G3 -
-A2 -  A3 A2 -  A2 A3 -  | F2 -  F3 F2 -  F2 F3 -  | G2 -  G3 G2 -  G2 G3 -  | E2 -  E3 E2 -  E2 G#2 B2
-"""
-HARMONIA = """
-A3 C4 E4 C4 A3 C4 E4 C4 | F3 A3 C4 A3 F3 A3 C4 A3 | C4 E4 G4 E4 C4 E4 G4 E4 | G3 B3 D4 B3 G3 B3 D4 B3
-A3 C4 E4 C4 A3 C4 E4 C4 | F3 A3 C4 A3 F3 A3 C4 A3 | G3 B3 D4 B3 G3 B3 D4 B3 | E3 G#3 B3 G#3 E3 G#3 B3 E4
-"""
 
-def track(txt):
-    return [nidx(t) for t in txt.replace('|', ' ').split()]
+def ciclo(f):
+    """Um ciclo de 32 amostras de uma onda, f(fase em radianos)."""
+    x = np.array([f(2 * np.pi * (i + 0.5) / 32) for i in range(32)])
+    x = x - x.mean()
+    return (x / np.abs(x).max() * 13000).astype(int)
 
-_m, _b, _h = track(MELODIA), track(BAIXO), track(HARMONIA)
-assert len(_m) == len(_b) == len(_h) == 64, (len(_m), len(_b), len(_h))
-SONG = []
-for i in range(64):
-    SONG += [_m[i], _b[i], _h[i]]
-SONG.append(0xFF)
+
+def instrumentos():
+    """(nome, BRR) de cada um. As ondas sao as dos instrumentos do PC paradas no tempo, e a bateria e a de la."""
+    from musicas import instrumentos as som
+
+    def solo(p):
+        return np.sin(p + 1.5 * np.sin(p + 0.55 * np.sin(p)))
+
+    def macio(p):
+        return np.sin(p + 0.6 * np.sin(p))
+
+    def baixo(p):
+        return 0.8 * np.sin(p + 1.6 * np.sin(p + 0.7 * np.sin(p))) + 0.62 * np.sin(p)
+
+    def arpejo(p):
+        return 1.0 if p < np.pi / 2 else -1.0
+
+    for nome, onda in (('solo', solo), ('macio', macio), ('baixo', baixo), ('arpejo', arpejo)):
+        yield nome, brr_encode(ciclo(onda), filters=(0,), loop=True)
+    pecas = (('bumbo', som.bumbo(0.3), 1.0), ('caixa', som.caixa(0.6), 1.0), ('chimbal', som.chimbal(), 1.0),
+             ('aberto', som.chimbal(True), 0.2))
+    for nome, onda, dura in pecas:
+        onda = onda[:int(dura * som.TAXA)] / np.abs(onda).max() * 28000
+        yield nome, brr_encode(reamostra(onda, som.TAXA))
 
 
 # ---------------------------------------------------------------- mini assembler SPC700
@@ -122,8 +131,8 @@ class Asm:
         return bytes(out)
 
 
-def driver(nsfx):
-    NSFX_SLOT = nsfx
+def driver(nsfx, enderecos):
+    srcn = {n: nsfx + i for i, n in enumerate(INSTRUMENTOS)}
     a = Asm(ORG)
     F2, F3, F4, F5, F6 = 0xF2, 0xF3, 0xF4, 0xF5, 0xF6
     a.L('start')
@@ -145,6 +154,10 @@ def driver(nsfx):
     a.b(0x8F, 0x01, 0xF1)        # liga o timer 0
     a.b(0x8F, 0x00, 0x11)        # musica desligada
     a.b(0xE4, F4, 0xC4, 0x00)    # mov a,$f4 ; mov $00,a
+    # o DSP so passa a usar o atraso do eco pedido depois de ate 240 ms: so entao o eco pode escrever
+    a.b(0xCD, 26); a.abs(0x3F, 'espera')         # mov x,#26 ; call espera
+    a.b(0x8F, 0x6C, F2, 0x8F, 0x00, F3)
+    a.b(0xCD, 11); a.abs(0x3F, 'espera')         # uma volta com ele mudo limpa a memoria dele
     a.L('main')
     a.b(0xE4, F4)                # mov a,$f4
     a.b(0x64, 0x00)              # cmp a,$00
@@ -157,14 +170,24 @@ def driver(nsfx):
     a.b(0xE4, 0x00, 0xC4, F4)    # devolve o contador (o pedido foi pego)
     a.b(0xE4, 0x01, 0x68, 0xF0)  # mov a,$01 ; cmp a,#$f0
     a.rel(0x90, 'sfx')           # bcc sfx
-    a.rel(0xD0, 'mstop')         # bne mstop ($f1)
-    # $f0: musica do comeco
-    a.b(0x8F, ('LO', 'song'), 0x30, 0x8F, ('HI', 'song'), 0x31)
-    a.b(0x8F, 0x01, 0x10, 0x8F, 0x01, 0x11)
+    a.b(0x68, MUSICA_PARA)
+    a.rel(0xF0, 'mstop')
+    a.b(0x64, 0x11)              # cmp a,$11: ja e a que toca?
+    a.rel(0xF0, 'tick_j')
+    a.b(0xC4, 0x11)              # $11 = a musica que toca, ou 0
+    a.b(0x28, 0x0F, 0x5D)        # and a,#$0f ; mov x,a
+    a.abs(0xF5, 'mus_l'); a.b(0xC4, 0x30, 0xC4, 0x34)
+    a.abs(0xF5, 'mus_h'); a.b(0xC4, 0x31, 0xC4, 0x35)
+    a.b(0x8F, 0x01, 0x10, 0x8F, 0x01, 0x32)
+    a.b(0x8F, 0x54, F2); a.abs(0xF5, 'mus_solo'); a.b(0xC4, F3)
+    a.b(0x8F, 0x5C, F2, 0x8F, 0xF0, F3)        # cala a anterior
+    for reg, v in ((0x2C, 0x16), (0x3C, 0x16), (0x0D, 0x30)):
+        a.b(0x8F, reg, F2, 0x8F, v, F3)        # o volume e a volta do eco
+    a.L('tick_j')
     a.abs(0x5F, 'tick')
     a.L('mstop')
     a.b(0x8F, 0x00, 0x11)                      # mov $11,#0
-    a.b(0x8F, 0x5C, F2, 0x8F, 0xE0, F3)        # KOFF vozes 5-7
+    a.b(0x8F, 0x5C, F2, 0x8F, 0xF0, F3)        # KOFF vozes 4-7
     a.abs(0x5F, 'tick')
     a.L('sfx')
     a.b(0xF8, 0x01)              # mov x,$01
@@ -192,73 +215,124 @@ def driver(nsfx):
     a.rel(0xF0, 'main_j')
     a.b(0x8B, 0x10)              # dec $10
     a.rel(0xD0, 'main_j')
-    a.b(0x8F, ROWTICKS, 0x10)    # mov $10,#ROWTICKS
+    a.b(0x8F, musica.TICKS, 0x10)
     a.abs(0x3F, 'mrow')
     a.L('main_j')
     a.abs(0x5F, 'main')
-    # ---- uma linha da musica: 3 bytes (voz 5, 6, 7): 0 segura, $fe solta, $ff volta ao comeco
+    # ---- uma semicolcheia. $30 a linha da lista, $32 quantas faltam no compasso; por voz (x = 0, 2, 4, 6):
+    # $50+x onde ela le, $60+x a duracao, $61+x quanto falta da nota
     a.L('mrow')
     a.b(0x8F, 0x00, 0x44, 0x8F, 0x00, 0x45)     # koff = kon = 0
     a.b(0x8F, 0x5C, F2, 0x8F, 0x00, F3)         # KOFF = 0
-    a.b(0x8D, 0x00)                             # mov y,#0
-    a.b(0xF7, 0x30, 0x68, 0xFF)                 # mov a,[$30]+y ; cmp a,#$ff
-    a.rel(0xD0, 'mr_go')
-    a.b(0x8F, ('LO', 'song'), 0x30, 0x8F, ('HI', 'song'), 0x31)
-    a.L('mr_go')
+    a.b(0x8B, 0x32)                             # dec $32
+    a.rel(0xD0, 'vozes')
+    a.L('lista')
+    a.b(0x8D, 0x01, 0xF7, 0x30)                 # mov y,#1 ; mov a,[$30]+y
+    a.rel(0xD0, 'compasso')
+    a.b(0xDC, 0xF7, 0x30)                       # dec y ; mov a,[$30]+y
+    a.rel(0xD0, 'andamento')
+    a.b(0xFA, 0x34, 0x30, 0xFA, 0x35, 0x31)     # volta ao comeco
+    a.rel(0x2F, 'lista')
+    a.L('andamento')
+    a.b(0x8F, 0x00, 0xF1, 0xC4, 0xFA, 0x8F, 0x01, 0xF1)
+    a.b(0x3A, 0x30, 0x3A, 0x30)                 # incw $30 (x2)
+    a.rel(0x2F, 'lista')
+    a.L('compasso')
+    a.b(0x8D, 0x00)
+    a.L('copia')
+    a.b(0xF7, 0x30, 0xD6, 0x50, 0x00)           # mov a,[$30]+y ; mov !$0050+y,a
+    a.b(0xFC, 0xAD, 0x08)                       # inc y ; cmp y,#8
+    a.rel(0xD0, 'copia')
+    a.b(0xE8, 0x08, 0x8D, 0x00, 0x7A, 0x30, 0xDA, 0x30)   # $30 += 8
+    a.b(0x8F, 16, 0x32)
+    a.b(0xE8, 0x01, 0xC4, 0x61, 0xC4, 0x63, 0xC4, 0x65, 0xC4, 0x67)
+    a.L('vozes')
     a.b(0xCD, 0x00)                             # mov x,#0
-    a.L('mr_ch')
-    a.b(0xF7, 0x30)                             # mov a,[$30]+y
+    a.L('voz')
+    a.b(0x9B, 0x61)                             # dec $61+x
+    a.rel(0xD0, 'mr_next')
+    a.L('le')
+    a.b(0xE7, 0x50, 0xBB, 0x50)                 # mov a,[$50+x] ; inc $50+x
+    a.rel(0xD0, 'le2')
+    a.b(0xBB, 0x51)
+    a.L('le2')
+    a.b(0x68, 0x80)                             # cmp a,#$80
+    a.rel(0x90, 'nota')
+    a.b(0x28, 0x1F, 0xD4, 0x60)                 # a duracao
+    a.rel(0x2F, 'le')
+    a.L('nota')
+    a.b(0xFD, 0xF4, 0x60, 0xD4, 0x61, 0xDD)     # mov y,a ; $61+x = $60+x ; mov a,y
+    a.rel(0xF0, 'pausa')
+    a.b(0x68, musica.NOTA_SEGURA)
     a.rel(0xF0, 'mr_next')
-    a.b(0x68, 0xFE)
-    a.rel(0xD0, 'mr_on')
-    a.abs(0xF5, 'mkbits'); a.b(0x04, 0x44, 0xC4, 0x44)   # koff |= bit
-    a.rel(0x2F, 'mr_next')
-    a.L('mr_on')
-    a.b(0xD8, 0x40, 0x5D)                       # mov $40,x ; mov x,a
-    a.abs(0xF5, 'ptl'); a.b(0xC4, 0x42)
-    a.abs(0xF5, 'pth'); a.b(0xC4, 0x43)
-    a.b(0xF8, 0x40)                             # mov x,$40
-    a.abs(0xF5, 'mvb'); a.b(0x08, 0x02, 0xC4, F2, 0xFA, 0x42, F3)
-    a.abs(0xF5, 'mvb'); a.b(0x08, 0x03, 0xC4, F2, 0xFA, 0x43, F3)
+    a.b(0xC8, 0x00)                             # cmp x,#0
+    a.rel(0xD0, 'afinada')
+    for reg, tab in ((0x44, 'peca_s'), (0x43, 'peca_p'), (0x40, 'peca_v'), (0x41, 'peca_v')):
+        a.b(0x8F, reg, F2); a.abs(0xF6, tab, -1); a.b(0xC4, F3)
+    a.rel(0x2F, 'liga')
+    a.L('afinada')
+    a.b(0x7D, 0x1C, 0x1C, 0x1C, 0x08, 0x42, 0xC4, F2)     # $f2 = x * 8 | $42
+    a.abs(0xF6, 'ptl', -1); a.b(0xC4, F3)
+    a.b(0xAB, F2)                               # inc $f2
+    a.abs(0xF6, 'pth', -1); a.b(0xC4, F3)
+    a.L('liga')
     a.abs(0xF5, 'mkbits'); a.b(0x04, 0x45, 0xC4, 0x45)   # kon |= bit
+    a.rel(0x2F, 'mr_next')
+    a.L('pausa')
+    a.abs(0xF5, 'mkbits'); a.b(0x04, 0x44, 0xC4, 0x44)   # koff |= bit
     a.L('mr_next')
-    a.b(0xFC, 0x3D, 0xC8, 0x03)                 # inc y ; inc x ; cmp x,#3
-    a.rel(0xD0, 'mr_ch')
-    a.b(0xE4, 0x30, 0x60, 0x88, 0x03, 0xC4, 0x30)   # ptr += 3
-    a.b(0xE4, 0x31, 0x88, 0x00, 0xC4, 0x31)
+    a.b(0x3D, 0x3D, 0xC8, 0x08)                 # inc x (x2) ; cmp x,#8
+    a.rel(0xD0, 'voz')
     a.b(0x8F, 0x5C, F2, 0xFA, 0x44, F3)         # KOFF
     a.b(0x8F, 0x4C, F2, 0xFA, 0x45, F3)         # KON
+    a.b(0x6F)
+    a.L('espera')                               # x centesimos de segundo
+    a.b(0xE4, 0xFD)                             # mov a,$fd
+    a.rel(0xF0, 'espera')
+    a.b(0x1D)                                   # dec x
+    a.rel(0xD0, 'espera')
     a.b(0x6F)
     a.L('wdsp')
     a.b(0xC4, F2, 0xCB, F3, 0x6F)                  # mov $f2,a ; mov $f3,y ; ret
     a.L('tab_bit')
     a.b(1, 2, 4, 8, 16, 32, 64, 128)
     a.L('tab_init')
-    a.b(0x6C, 0x20,   # FLG: sem mudo, sem escrita de eco
+    a.b(0x6C, 0x20,   # FLG: sem mudo, e o eco ainda sem escrever
         0x5C, 0x00,   # KOFF
         0x4C, 0x00,   # KON
         0x0C, 0x5A, 0x1C, 0x5A,   # volume principal
         0x2C, 0x00, 0x3C, 0x00,   # volume do eco
-        0x4D, 0x00, 0x3D, 0x00, 0x2D, 0x00,   # EON NON PMON
-        0x0D, 0x00, 0x7D, 0x00, 0x6D, 0xFE,   # EFB EDL ESA
+        0x4D, 0xA0, 0x3D, 0x00, 0x2D, 0x00,   # EON (solo e arpejo) NON PMON
+        0x0D, 0x00, 0x7D, ECO_ATRASO, 0x6D, ECO_AT >> 8,   # EFB EDL ESA
+        0x0F, 0x58, 0x1F, 0x20, 0x2F, 0x08, 0x3F, 0x00,    # o filtro do eco: cada volta sai mais abafada
+        0x4F, 0x00, 0x5F, 0x00, 0x6F, 0x00, 0x7F, 0x00,
         0x5D, DIR_PAGE,
-        # vozes da musica: 5 melodia, 6 baixo, 7 harmonia
-        0x54, NSFX_SLOT + 0, 0x50, 0x22, 0x51, 0x22, 0x55, 0xDF, 0x56, 0xAA,
-        0x64, NSFX_SLOT + 1, 0x60, 0x24, 0x61, 0x24, 0x65, 0xCF, 0x66, 0xE8,
-        0x74, NSFX_SLOT + 0, 0x70, 0x0E, 0x71, 0x10, 0x75, 0xDF, 0x76, 0x8C,
+        # vozes da musica: 4 bateria, 5 solo, 6 baixo, 7 arpejo
+        0x42, 0x00, 0x45, 0x8F, 0x46, 0xE0,
+        0x50, 0x28, 0x51, 0x28, 0x55, 0xDF, 0x56, 0xAA,
+        0x64, srcn['baixo'], 0x60, 0x2A, 0x61, 0x2A, 0x65, 0xCF, 0x66, 0xAE,
+        0x74, srcn['arpejo'], 0x70, 0x0C, 0x71, 0x14, 0x75, 0xDF, 0x76, 0x70,
         0xFF)
     a.L('tab_vol')
     a.b(*([0] * nsfx))
-    a.L('mvb')
-    a.b(0x50, 0x60, 0x70)
     a.L('mkbits')
-    a.b(0x20, 0x40, 0x80)
+    a.b(0x10, 0, 0x20, 0, 0x40, 0, 0x80)
     a.L('ptl')
     a.b(*[p & 255 for p in PITCH])
     a.L('pth')
     a.b(*[p >> 8 for p in PITCH])
-    a.L('song')
-    a.blob(SONG)
+    a.L('peca_s')
+    a.b(*[srcn[p[1]] for p in musica.PECAS])
+    a.L('peca_p')
+    a.b(*[p[2] for p in musica.PECAS])
+    a.L('peca_v')
+    a.b(*[p[3] for p in musica.PECAS])
+    a.L('mus_l')
+    a.b(*[e & 255 for e in enderecos])
+    a.L('mus_h')
+    a.b(*[e >> 8 for e in enderecos])
+    a.L('mus_solo')
+    a.b(*[srcn['macio' if m[2] else 'solo'] for m in musica.MUSICAS])
     return a
 
 
@@ -273,6 +347,10 @@ def load_wav(path):
         x = np.frombuffer(raw, np.int16).astype(float)
     if ch == 2:
         x = x.reshape(-1, 2).mean(1)
+    return reamostra(x, fr)
+
+
+def reamostra(x, fr):
     # filtro passa-baixa simples antes de reamostrar
     k = np.ones(3) / 3
     x = np.convolve(x, k, mode='same')
@@ -334,7 +412,17 @@ def brr_encode(samples, filters=(0, 1, 2, 3), loop=False):
 
 
 def main():
-    drv = driver(len(SFX))
+    brrs = [(n, f, brr_encode(load_wav(os.path.join(SND, f)))) for n, f, _ in SFX]
+    brrs += [(n, '(instrumento)', brr) for n, brr in instrumentos()]
+    directory, blobs, addr = bytearray(), bytearray(), SAMPLES_AT
+    for name, f, brr in brrs:
+        directory += bytes([addr & 255, addr >> 8, addr & 255, addr >> 8])
+        blobs += brr
+        print(f'{name:16s} {f:16s} {len(brr):6d} bytes @ ${addr:04X}')
+        addr += len(brr)
+    mus, enderecos = musica.monta(addr)
+    assert addr + len(mus) <= ECO_AT, hex(addr + len(mus))
+    drv = driver(len(SFX), enderecos)
     code = bytearray(drv.build())
     vol_off = drv.labels['tab_vol'] - ORG
     for i, (_, _, v) in enumerate(SFX):
@@ -342,36 +430,21 @@ def main():
     assert ORG + len(code) <= DIR_PAGE * 256, hex(ORG + len(code))
     image = bytearray(SAMPLES_AT - ORG)
     image[:len(code)] = code
-    directory = bytearray()
-    addr = SAMPLES_AT
-    blobs = bytearray()
-    for name, f, _ in SFX:
-        brr = brr_encode(load_wav(os.path.join(SND, f)))
-        directory += bytes([addr & 255, addr >> 8, addr & 255, addr >> 8])
-        blobs += brr
-        print(f'{name:16s} {f:16s} {len(brr):6d} bytes @ ${addr:04X}')
-        addr += len(brr)
-    # os instrumentos da musica: quadrada e triangular, 32 amostras por ciclo, em laco
-    sq = [9000 if i < 16 else -9000 for i in range(32)]
-    tri = [int(-14000 + 28000 * (i / 16)) if i < 16 else int(14000 - 28000 * ((i - 16) / 16)) for i in range(32)]
-    for name, wave_ in (('quadrada', sq), ('triangular', tri)):
-        brr = brr_encode(wave_, filters=(0,), loop=True)
-        directory += bytes([addr & 255, addr >> 8, addr & 255, addr >> 8])
-        blobs += brr
-        print(f'{name:16s} {"(instrumento)":16s} {len(brr):6d} bytes @ ${addr:04X}')
-        addr += len(brr)
     d0 = DIR_PAGE * 256 - ORG
     image[d0:d0 + len(directory)] = directory
     image += blobs
-    assert ORG + len(image) < 0xFF00, hex(ORG + len(image))
     with open(os.path.join(OUT, 'spc.bin'), 'wb') as fo:
         fo.write(bytes(image))
+    with open(os.path.join(OUT, 'musica.bin'), 'wb') as fo:
+        fo.write(bytes([addr & 255, addr >> 8]) + mus)
     with open(os.path.join(OUT, 'sfx.h'), 'w') as fo:
         fo.write('/* gerado por tools/spc.py */\n#ifndef SFX_H\n#define SFX_H\n')
         for i, (name, _, _) in enumerate(SFX):
             fo.write(f'#define {name} {i}\n')
-        fo.write('#endif\n')
-    print('spc: driver', len(code), 'bytes, imagem', len(image), 'bytes')
+        for i, m in enumerate(musica.MUSICAS):
+            fo.write(f'#define {m[0]} {0xF0 + i}\n')
+        fo.write(f'#define MUSICA_PARA {MUSICA_PARA}\n#endif\n')
+    print('spc: driver', len(code), 'bytes, imagem', len(image), 'bytes, musicas', len(mus), 'bytes')
 
 
 main()

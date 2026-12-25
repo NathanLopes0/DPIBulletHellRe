@@ -14,8 +14,6 @@
 #define FASE_QUADROS 1200          /* Fase::kDuracao = 20 s */
 #define NOTA_INICIAL 4000          /* toda prova comeca em 40 */
 #define TGT(p) ((u16)((p) + 1) << 8)
-#define MUSICA_LIGA 0xF0
-#define MUSICA_PARA 0xF1
 
 /* ---- quem joga e o que */
 extern u8 nplayers, materia, boss_id;
