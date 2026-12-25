@@ -467,14 +467,14 @@ testados):
     Acima de Tudo* (usando um cosmético) e *Look Completo* (usando um de cada lugar ao mesmo tempo).
 
   O que a marca não guarda sai de `Semestre::JeitoDe`, e a regra, de `RecordeDoSemestre::Ganhas`.
+  As das matérias (`Mencoes.h`) não mudam: estas são do semestre inteiro. A tela
+  do fim mostra, em dourado, o recorde novo e as menções novas.
 - **Os broches** (`Scenes/FileiraDeBroches`): no boletim, embaixo do nome, um por menção, com os que faltam em
   silhueta. Só para quem já abriu o modo. O Botão 1 leva o cursor a eles, com um quadro que diz como se ganha
   cada um, e ali ele põe um ganho ao lado do nome (`"broche"` na ficha), que aparece no boletim e na seleção
   de fases.
 - **Recusar a carta**: na escolha, o Botão 2 apertado duas vezes segue sem levar nenhuma. No gabinete, o tempo
   que acaba ainda leva a do cursor.
-  As das matérias (`Mencoes.h`) não mudam: estas são do semestre inteiro. A tela
-  do fim mostra, em dourado, o recorde novo e as menções novas.
 - **A sequência de provas** (22/12/2026, issue #13): quando a dificuldade das
   provas muda, o recorde de antes não se compara com o de agora. O
   `semestre.json` diz qual é a sequência (`"sequencia"`), a marca guarda a dela
