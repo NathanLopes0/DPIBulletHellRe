@@ -324,6 +324,7 @@ outra, e o caminho até o que a nova abre fica aceso: a trancada diz quanto falt
 | optativa | INF 425 — Ciência de Dados *(Daniel)* | INF 213, 5 menções de ouro, 3 "prestando atenção" e 1 no Difícil |
 | optativa | INF 429 — Visão Computacional *(Michel)* | INF 213, 4 menções de ouro, 3 "sentar na frente" e 2 no Difícil |
 | optativa | INF 491 — Tópicos Especiais, Bioinformática *(Sabrina)* | INF 213, 3 menções de ouro, 3 no Difícil, 2 "prestando atenção" e 2 "sentar na frente" |
+| optativa | INF 281 — Pesquisa Operacional 2 *(Mauro)* | INF 213, 2 menções de ouro, 1 "prestando atenção" e 1 "sentar na frente" |
 | secreta | INF 216 — Projeto e Implementação de Jogos Digitais *(Lucas Ferreira)* | **não aparece** até o aluno ter 10 matérias aprovadas no Difícil e 6 com a nota cheia |
 
 Quem decide tudo isso é `Assets/materias.json`: a ordem, as regras de
@@ -332,8 +333,8 @@ dos pré-requisitos dela, e a grade se ajeita sozinha quando entra uma matéria 
 Não há lista de matérias no C++.
 
 **As optativas** ficam numa ala à direita da grade: com o cursor passando do TCC, a
-seleção desliza até ela. São **mais difíceis** que as obrigatórias e pedem **menções**
-além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, explica
+seleção desliza até ela. São **mais difíceis** que as obrigatórias (a INF 281, do Mauro, é a
+mais tranquila) e pedem **menções** além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, explica
 os desafios que ela pede ("prestando atenção", "sentar na frente"), e
 a optativa abre sozinha com o último. Cada uma puxa para um jeito de jogar (a
 precisão, o de perto, o Difícil), e nenhuma é "a próxima" da outra. No dia em que ela
@@ -659,6 +660,21 @@ com G; no RNA, A com U) não machuca e vale nota; as outras machucam. Na
 **proteína**, a cadeia persegue o aluno, e o tiro dele é a protease. O exame é o
 **sequenciamento**: PCR, shotgun e CRISPR, em que a Cas9 só corta onde o guia casa.
 
+### Mauro — INF 281, optativa
+
+<img src="Documentacao/imagens/prof-mauro.png" width="480" alt="A prova do Mauro: a região viável no meio do campo, com o pivô do Simplex andando para o ótimo, onde está a bala de caramelo, e outra bala jogada para a turma">
+
+Pesquisa Operacional 2, a mais tranquila das optativas. O Mauro dá **bala de caramelo a quem
+pergunta**: a cada tantas dúvidas que ele ouve, joga uma para a turma, e ela é a única bala do
+jogo que se quer pegar (vale nota e solta uma onda que limpa os tiros em volta). O **Ponto Extra
+dele também é uma bala**, com o mesmo brinde. O resto é ler o problema antes de correr. Na
+**programação linear**, a região viável protege da chuva de restrições, o Simplex só anda pelos
+vértices, e a seta do objetivo diz em qual deles está a bala de verdade (as outras são só o
+papel); na **sensibilidade**, uma restrição aperta. Nas **redes**, os pacotes vão da fonte ao
+destino até alguém atirar nos arcos finos: é o corte mínimo. Na **programação inteira**, o campo
+se divide em dois ramos com o limite de cada um, e o pior é podado (cuidado com o "min z"). O
+exame é a **não linear**: tudo desce para o mínimo mais perto, e só um deles é o global.
+
 ### Lucas Ferreira — INF 216, a optativa secreta
 
 <p>
@@ -723,6 +739,7 @@ funcionando num campo em miniatura:
 | Daniel | k-médias: dezenas de tiros viram quatro |
 | Michel | câmera escura: o tiro que cruza a parede volta de cabeça para baixo |
 | Sabrina | dupla hélice: um rastro de bases que varre os tiros |
+| Mauro | balas de caramelo: os tiros em volta viram balas, e cada uma pega vale nota |
 | Lucas Ferreira | modo deus: 18 s invencível, com raios que apagam tiros e valem nota |
 
 **O Hugo é blindado**, porque o TCC ainda não está pronto, e cada etapa tem

@@ -558,6 +558,19 @@ sementes 101 a 103:
 | `segue` | 72 a 77 (aprova nas três) | 30 a 74 (aprova em duas) |
 | `esquiva` | 78 a 88 (aprova nas três) | 84 a 94 (aprova nas três) |
 
+A INF 281, do Mauro, é a mais fácil das optativas: aprova até com o `segue`, no Normal. Sozinho,
+com as sementes 101 a 103:
+
+| Piloto | Normal | Difícil |
+|---|---|---|
+| `segue` | 64 a 78 (aprova nas três) | 32 a 61 (aprova em uma) |
+| `esquiva` | 80 a 90 (aprova nas três) | 80 a 85 (aprova nas três) |
+
+Os dois leem uma coisa só da fase: na programação inteira, vão para o ramo que não vai ser
+podado (`Mauro::LugarDoPiloto`). Sem isso, a poda acertava o `segue` a cada divisão, e o número
+media quem não olha os limites. As balas de caramelo eles não procuram: quem joga e as pega
+passa deles. O `parado` zera, nos dois modos.
+
 A luta é feita de tiros com tipo, e o `esquiva` desvia de todos (ele só sabe
 que o do próprio tipo passa: não absorve nada). O `segue` fica embaixo do
 professor, no caminho dos leques e dos tiros que o modelo da fase 3 manda para

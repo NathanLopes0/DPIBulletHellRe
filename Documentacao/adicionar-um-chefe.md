@@ -108,7 +108,7 @@ animação própria: valem as poses de sempre.
 | Professores | Script | Molde |
 |---|---|---|
 | Goulart | `Ferramentas/desenhar_goulart.py` | Luizinho |
-| Thiago, Michel, Hugo, Sabrina, Vladimir, Vitor e Daniel | `Ferramentas/desenhar_retratos.py` | Arroyo |
+| Thiago, Michel, Hugo, Sabrina, Vladimir, Vitor, Daniel e Mauro | `Ferramentas/desenhar_retratos.py` | Arroyo |
 
 Esses retratos são arte final. Em cima do molde vem o que é de cada um:
 cabelo, barba, boca e as cores da roupa.

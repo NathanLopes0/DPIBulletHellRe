@@ -69,6 +69,7 @@ prof-goulart|1900|--batalha 12
 prof-daniel|700|--batalha 13
 prof-michel|3100|--batalha 14
 prof-sabrina|1900|--batalha 15
+prof-mauro|650|--batalha 18
 prof-ferreira-camera|2200|--batalha 16
 prof-ferreira-fps|7400|--batalha 16
 EOF
