@@ -428,11 +428,12 @@ namespace {
     }
 }
 
-TEST_CASE("Semestre: a tela diz a prova da vez e o CR ate ali") {
+TEST_CASE("Semestre: a tela diz a materia da vez") {
     const Materias::Lista c = Curso();
     Semestre::Andamento a = TresProvas(c);
     CHECK(QuadroDoSemestre::Titulo(a) == "SEMESTRE");
-    CHECK(QuadroDoSemestre::Subtitulo(a, c).find("A primeira: INF 1") != std::string::npos);
+    CHECK(QuadroDoSemestre::Subtitulo(a, c).rfind("INF 1", 0) == 0);
+    CHECK(QuadroDoSemestre::Subtitulo(a, c).find("matérias seguidas") == std::string::npos);
     CHECK(QuadroDoSemestre::EstadoDa(a, 0) == QuadroDoSemestre::Estado::DaVez);
     CHECK(QuadroDoSemestre::EstadoDa(a, 1) == QuadroDoSemestre::Estado::Futura);
     CHECK(QuadroDoSemestre::FimDoCartao(a, 0) == "PRÓXIMA");
@@ -440,8 +441,8 @@ TEST_CASE("Semestre: a tela diz a prova da vez e o CR ate ali") {
 
     a.Registrar(75.5f);
     const std::string s = QuadroDoSemestre::Subtitulo(a, c);
-    CHECK(s.find("Prova 2 de 3: INF 2") != std::string::npos);
-    CHECK(s.find("CR 75.50") != std::string::npos);
+    CHECK(s.rfind("INF 2", 0) == 0);
+    CHECK(s.find("CR") == std::string::npos);
     CHECK(QuadroDoSemestre::EstadoDa(a, 0) == QuadroDoSemestre::Estado::Aprovada);
     CHECK(QuadroDoSemestre::FimDoCartao(a, 0) == "75.50");
     CHECK(QuadroDoSemestre::EstadoDa(a, 1) == QuadroDoSemestre::Estado::DaVez);
