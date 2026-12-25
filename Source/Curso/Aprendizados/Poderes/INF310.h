@@ -125,7 +125,7 @@ namespace Aprendizados {
         /// conta, e o cadeado se abre. Soltar o foco tambem o abre, e a espera de trancar recomeca.
         constexpr float kTranca = 1.0f;
         /// Usado, ele leva kRecarga (s) ate poder trancar de novo, com o foco ou sem ele.
-        constexpr float kRecarga = 6.0f;
+        constexpr float kRecarga = 10.0f;
         /// Logo depois do acerto que ele segurou, o aluno passa este tempo (s) sem levar tiro.
         constexpr float kGraca = 0.6f;
     }

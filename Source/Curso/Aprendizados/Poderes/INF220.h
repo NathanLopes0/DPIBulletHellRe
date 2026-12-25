@@ -101,7 +101,7 @@ namespace Aprendizados {
     namespace Join {
         /// A cada kEntre s com o foco segurado, os dois tiros mais perto do aluno, a ate kAlcance (px), se
         /// juntam no meio do caminho entre eles, em kJunta (s), e saem dali como uma Duvida no professor.
-        constexpr float kEntre = 1.0f;
+        constexpr float kEntre = 1.5f;
         constexpr float kAlcance = 260.0f;
         constexpr float kJunta = 0.2f;
     }

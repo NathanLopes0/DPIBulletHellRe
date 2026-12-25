@@ -135,7 +135,7 @@ namespace Aprendizados {
     namespace While {
         /// A cada volta de kVolta (s) entra mais uma Duvida no laco, ate kMaximo; todas giram a kRaio (px) do
         /// aluno. Ao soltar o foco, break: elas vao no professor.
-        constexpr float kVolta = 0.8f;
+        constexpr float kVolta = 1.0f;
         constexpr int kMaximo = 4;
         constexpr float kRaio = 46.0f;
         /// Cada uma barra um tiro que encoste nela, e os dois somem: o raio dela (px).

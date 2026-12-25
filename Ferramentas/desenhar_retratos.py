@@ -101,6 +101,28 @@ def bermuda(g, pele, meia, ate=58):
                 g[Y][X] = meia if Y == 61 else (pele if X not in (31, 32) else c)
 
 
+def chinelo(g, tira, sola):
+    """O sapato vira chinelo de dedo: o pe de fora, a tira em V e a sola embaixo."""
+    pe = [X for X in range(64) if g[62][X][3]]
+    for X in pe:
+        g[63][X] = sola
+    for lado in ([X for X in pe if X < 32], [X for X in pe if X >= 32]):
+        meio = lado[len(lado) // 2]
+        g[61][lado[0]] = g[61][lado[-1]] = tira
+        for X in lado:
+            g[62][X] = tira if X == meio else g[60][meio]
+
+
+def afina(g, colunas, linhas):
+    """Tira do rosto as 'colunas' da grade, e cada lado encosta no meio: o rosto fica mais fino sem
+    entortar o que esta desenhado nele."""
+    for Y in linhas:
+        esquerda = [g[Y][X] for X in range(32) if X not in colunas]
+        direita = [g[Y][X] for X in range(32, 64) if X not in colunas]
+        vazio = (0, 0, 0, 0)
+        g[Y] = [vazio] * (32 - len(esquerda)) + esquerda + direita + [vazio] * (32 - len(direita))
+
+
 def linha(*trechos, fundo=" "):
     """Uma linha de desenho a partir de trechos (coluna, texto): o resto e 'fundo' (' ' apaga, '.'
     deixa o molde)."""
@@ -447,9 +469,24 @@ def salpica(desenho, de, para, passo=4, linhas=range(64)):
 
 # ---- Vladimir -----------------------------------------------------------------------------------
 # O cabelo grisalho bem curto, rente, com as entradas; a barba grisalha cheia, aparada, com o queixo
-# branco; a pele morena de sol e o sorriso fechado; a camiseta cinza-chumbo, a bermuda azul-acinzentada
-# e a sandalia. A estampa e de Linguagens Formais: o automato de dois estados, com a seta de inicio
-# no primeiro e o circulo duplo (o estado de aceitacao) no segundo - o motivo do cartao dele.
+# branco; a pele morena de sol e o sorriso fechado. A roupa e quase de praia: a camisa florida, azul-mar,
+# aberta no colarinho, com hibiscos e folhas; a bermuda cor de areia, larga na barra, com o cordao; e o
+# chinelo de dedo. O automato, o motivo do cartao dele, fica com o objeto que ele ergue no ataque.
+
+def florida(g, camisa, flores, folhas, miolo):
+    """A estampa florida: cada flor (x, y, cor) tem quatro petalas e o miolo, e as folhas ficam soltas.
+    So pinta por cima da camisa: o que cai fora dela, no braco ou no colarinho, nao aparece."""
+    def ponto(X, Y, cor):
+        if g[Y][X] in camisa:
+            g[Y][X] = cor
+    for X, Y, cor in folhas:
+        ponto(X, Y, cor)
+        ponto(X + 1, Y - 1, cor)
+    for X, Y, cor in flores:
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            ponto(X + dx, Y + dy, cor)
+        ponto(X, Y, miolo)
+
 
 def vladimir(g):
     pele, sombra = (226, 176, 134, 255), (206, 152, 112, 255)
@@ -477,22 +514,28 @@ def vladimir(g):
         25: [(4, "DDDDDDDDD"), (13, "kmmmmmmk"), (21, "DDDDDDDD")],
         26: [(5, "DDDDDDDD"), (13, "WWWWWWWW"), (21, "DDDDDDDD")],
     }, queixo="W"))
+    # A ponta da barba nao passa da largura da camisa: o que passa, animar_professores.py toma por braco.
+    junta(desenho, {30: [(22, "E"), (23, " ")]})
     salpica(desenho, "D", "E", 4, range(15, 32))
     salpica(desenho, "W", "E", 7, range(26, 32))
     pinta(g, desenho, pal)
-    chumbo = ((80, 84, 92, 255), (60, 63, 71, 255), (70, 74, 82, 255))
-    roupa(g, chumbo, ((138, 156, 174, 255), (110, 126, 146, 255)), ((118, 82, 54, 255), (150, 108, 74, 255)))
+    mar = ((28, 128, 150, 255), (18, 96, 118, 255), (24, 112, 134, 255))
+    areia, areia_sombra = (232, 206, 150, 255), (200, 170, 114, 255)
+    roupa(g, mar, (areia, areia_sombra), (SAPATO, SAPATO_LUZ))
     bermuda(g, pele, pele)
-    automato = dict(a=(236, 236, 232, 255), w=(236, 236, 232, 255), y=(244, 200, 84, 255))
-    estampa(g, [
-        ".........yyy..",
-        "........y...y.",
-        "..ww...y.yyy.y",
-        "aw..waay.y.y.y",
-        ".w..w..y.yyy.y",
-        "..ww....y...y.",
-        ".........yyy..",
-    ], automato, 26, 41)
+    # A barra larga da bermuda, um pixel para fora de cada perna, e o cordao.
+    for Y in range(56, 59):
+        g[Y][25], g[Y][38] = areia_sombra, areia_sombra
+    g[54][31] = g[55][30] = (250, 248, 240, 255)
+    chinelo(g, (226, 70, 60, 255), (70, 190, 230, 255))
+    coral, creme, amarelo = (244, 112, 96, 255), (250, 240, 222, 255), (252, 200, 84, 255)
+    folha, folha_clara = (52, 168, 96, 255), (120, 204, 116, 255)
+    florida(g, mar,
+            [(27, 38, coral), (35, 38, creme), (29, 43, creme), (36, 44, coral), (26, 48, coral),
+             (32, 48, amarelo), (37, 50, creme), (28, 52, amarelo), (23, 37, creme), (40, 37, coral)],
+            [(30, 40, folha), (33, 42, folha_clara), (26, 45, folha_clara), (33, 45, folha), (29, 47, folha),
+             (35, 48, folha_clara), (31, 52, folha), (25, 41, folha), (37, 41, folha), (34, 52, folha_clara)],
+            (196, 52, 72, 255))
 
 
 # ---- Vitor --------------------------------------------------------------------------------------
@@ -558,7 +601,7 @@ def vitor(g):
 
 
 # ---- Daniel -------------------------------------------------------------------------------------
-# A cabeca raspada, so com a sombra clara do cabelo rente; os oculos escuros; a barba curta,
+# O rosto fino, de cabeca raspada, so com a sombra clara do cabelo rente; os oculos escuros; a barba curta,
 # castanho-clara, mais clara no queixo; o sorriso aberto; a pele morena de sol; a camiseta laranja com
 # o casaco marrom jogado nos ombros, as mangas caindo na frente; o jeans e o tenis escuro. A estampa e
 # de Ciencia de Dados: o grafico de dispersao, tres grupos de pontos e a fronteira de decisao
@@ -618,6 +661,8 @@ def daniel(g):
             for X in (X0, X0 + 1):
                 if g[Y][X] in laranja:
                     g[Y][X] = dobra if (X == X0 + (X0 > 30)) else marrom
+    # O rosto dele e mais fino que o do molde: saem duas colunas de cada lado, uma da tempora e uma do meio.
+    afina(g, (22, 31, 32, 43), range(0, 30))
     dados = dict(e=(250, 236, 220, 255), a=(40, 86, 196, 255), v=(36, 128, 64, 255), w=(252, 252, 246, 255),
                  d=(88, 34, 16, 255))
     estampa(g, [

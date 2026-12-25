@@ -98,7 +98,7 @@ namespace Aprendizados {
     // ---- O polling (INF 321): perguntar ao servidor, de tempos em tempos, se ha novidade ----
     namespace Polling {
         /// A cada kEntre s com o foco segurado, uma onda apaga os tiros a ate kAlcance (px) do aluno.
-        constexpr float kEntre = 2.0f;
+        constexpr float kEntre = 4.0f;
         constexpr float kAlcance = 140.0f;
         /// A resposta do servidor, com 'tiros' na area: "200 OK", ou "304" sem nenhum - nada mudou.
         const char* Resposta(int tiros);

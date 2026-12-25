@@ -3,8 +3,8 @@
 
 O RETRATO e arte final, feito de uma foto, e quem o desenha e
 desenhar_retratos.py; este script so o grava junto com o resto. O motivo
-do antigo cartao provisorio (o automato de dois estados) virou a estampa da
-camiseta. Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
+do antigo cartao provisorio (o automato de dois estados) ficou no objeto que ele
+ergue no ataque (objetos_das_materias.py). Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
 gerar_*.py: trocar os PNG basta - os json de quadro continuam valendo.
 
 OS PROJETEIS SAO OS SIMBOLOS DO ALFABETO. Num chefe de linguagens formais, a

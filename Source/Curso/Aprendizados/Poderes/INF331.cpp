@@ -111,7 +111,7 @@ namespace Aprendizados {
     }
 
     float PalavraVazia::Raio(const float inteiro, const float aberta) {
-        return inteiro * (1.0f - (1.0f - kFracao) * std::clamp(aberta, 0.0f, 1.0f));
+        return inteiro - std::max(0.0f, inteiro - kRaio) * std::clamp(aberta, 0.0f, 1.0f);
     }
 
     bool PalavraVazia::Salvou(const float distancia, const float raio, const float inteiro, const float agora) {

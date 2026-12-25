@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Arte do Andre (INF 110 - Programacao 1) que nao veio do Aseprite.
+"""Arte do Andre (INF 110 - Programacao 1).
 
-O balao de DPIBHAndreBaloon.png e arte de verdade, e fica. O que sai daqui e o
-que as fases novas precisam e ele nao tem, no MESMO estilo de pixel dele (as
-mesmas cores, o mesmo brilho, o mesmo barbante):
+O balao de DPIBHAndreBaloon.png nasceu no Aseprite (o .ase e o desenho antigo) e
+foi redesenhado aqui, com volume, no mesmo quadro e do mesmo tamanho. O que sai
+daqui:
 
+  DPIBHAndreBaloon   o balao do BOCA que sobe em cacho, com o barbante ondulando
+                     (so o .png: o .json continua o do Aseprite)
   DPIBHAndreBaloes   o balao do BOCA com um numero pintado - o dado da fase 1
                      (Condicional.h), em quatro cores
   DPIBHAndreConfete  o confete do balao que estoura, girando
@@ -24,13 +26,12 @@ Os nomes das animacoes estao em Assets/Attacks/andre/projeteis.json, e um teste
 confere que toda cara que o Andre pede existe la.
 """
 from PIL import Image, ImageDraw, ImageFont
-import json, os
+import json, math, os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARLITO = os.path.join(RAIZ, "Assets", "Fonts", "Carlito-Regular.ttf")
 
-# As cores do balao original (DPIBHAndreBaloon.png): claro, meio, escuro. O
-# verde nao existia la, e segue a mesma receita.
+# As cores do confete do balao: claro, meio, escuro.
 CORES = {
     "Vermelho": ((246, 86, 71), (214, 47, 47), (200, 38, 52)),
     "Azul":     ((66, 122, 228), (50, 72, 205), (47, 34, 182)),
@@ -60,43 +61,78 @@ DIGITOS = {
     "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
 }
 
+# O balao com volume: do mais claro ao mais escuro. A sombra puxa para a cor
+# vizinha (o amarelo para o laranja, o vermelho para o vinho), e nao para o preto.
+TONS = {
+    "Cinza":    ((236, 238, 244), (204, 206, 214), (166, 168, 180), (122, 124, 142)),
+    "Vermelho": ((255, 122, 98), (236, 58, 54), (204, 34, 50), (150, 20, 54)),
+    "Azul":     ((104, 172, 255), (58, 104, 236), (44, 66, 200), (42, 36, 146)),
+    "Amarelo":  ((255, 250, 150), (252, 226, 48), (232, 188, 28), (196, 134, 26)),
+    "Verde":    ((142, 240, 140), (56, 194, 84), (30, 154, 72), (18, 106, 70)),
+}
+
+# A meia largura de cada linha do balao: redondo em cima, afinando ate o no.
+SILHUETA = [2, 4, 5, 5, 6, 6, 6, 6, 6, 5, 5, 4, 4, 3, 2]
+SILHUETA_GRANDE = [3, 5, 7, 8, 9, 9, 10, 10, 10, 10, 10, 10, 10, 9, 9, 8, 8, 7, 6, 5, 4, 3, 2]
+
 BW, BH = 24, 34   # o quadro do balao numerado
+OW, OH = 32, 32   # o quadro do balao do cacho
+
+
+def corpo_do_balao(largura, altura, meio_x, silhueta, cor, brilho, barbante):
+    """O balao sem numero: o corpo com a luz do alto a esquerda, o contorno
+    claro, o no e o barbante. O corpo comeca na linha 1; meio_x e a primeira
+    coluna a direita do eixo; brilho sao os pixels brancos do reflexo; barbante
+    e o desvio de cada linha dele em relacao a meio_x."""
+    claro, meio, escuro, sombra = (c + (255,) for c in TONS[cor])
+    im = Image.new("RGBA", (largura, altura), (0, 0, 0, 0))
+    px = im.load()
+    raio, n = max(silhueta), len(silhueta)
+    corpo = {(x, 1 + j) for j, m in enumerate(silhueta) for x in range(meio_x - m, meio_x + m)}
+    for x, y in corpo:
+        u, v = (x + 0.5 - meio_x) / raio, (y - 0.5 - n * 0.45) / (n * 0.5)
+        d = ((u + 0.35) ** 2 + (v + 0.4) ** 2) ** 0.5   # a distancia ate a luz
+        px[x, y] = claro if d < 0.42 else meio if d < 0.95 else escuro if d < 1.28 else sombra
+    # o no: um pescoco e a saia, na cor do balao
+    no = 1 + n
+    pes = {(x, no) for x in (meio_x - 1, meio_x)} | {(x, no + 1) for x in range(meio_x - 2, meio_x + 2)}
+    for x, y in pes:
+        px[x, y] = sombra if y == no else meio if x < meio_x else escuro
+    # o contorno claro, que separa o balao do fundo escuro; mais apagado na sombra
+    for x, y in corpo:
+        for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if (a, b) not in corpo and (a, b) not in pes:
+                px[a, b] = CINZA if a >= meio_x and b > n * 0.6 else BRANCO
+    for x, y in brilho:
+        px[x, y] = BRANCO
+    for y, desvio in zip(range(no + 2, altura), barbante):
+        px[meio_x + desvio, y] = CINZA if (y - no) % 4 == 0 else BRANCO
+    return im
+
+
+def cacho():
+    """O balao do while (1) e das funcoes (o "Baloes" de projeteis.json): seis
+    quadros por cor, com o barbante ondulando preso ao no. O JSON da folha e o do Aseprite,
+    e nao muda."""
+    brilho = [(12, 4), (13, 3), (12, 5), (13, 4), (12, 6), (15, 3)]
+    quadros = []
+    for cor in ("Cinza", "Vermelho", "Azul", "Amarelo"):
+        for q in range(6):
+            fase = 2 * math.pi * q / 6
+            onda = [round(min(1.0, k / 4) * 1.6 * math.sin(k * 0.62 - fase) - 0.5) for k in range(OH - 18)]
+            quadros.append(corpo_do_balao(OW, OH, 16, SILHUETA, cor, brilho, onda))
+    return folha(quadros, OW, OH, len(quadros))
 
 
 def balao(cor, texto):
-    """Um balao de 20 x 24 com o brilho do original, o no, o barbante e o
-    numero no meio, branco com contorno escuro."""
-    claro, meio, escuro = (c + (255,) for c in CORES[cor])
-    im = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+    """O balao numerado: o mesmo do cacho, maior, com o numero no meio, branco
+    com contorno escuro."""
+    brilho = [(5, 6), (5, 7), (6, 5), (6, 6), (6, 4), (7, 4), (7, 3), (7, 5), (8, 3), (11, 3), (12, 3)]
+    im = corpo_do_balao(BW, BH, 12, SILHUETA_GRANDE, cor, brilho, [0, 0, 1, 1, 0, -1, -1, 0])
     px = im.load()
-    cx, cy, rx, ry = 11.5, 12.0, 10.0, 12.0
-    for y in range(BH):
-        for x in range(BW):
-            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-            if d <= 1.0:
-                px[x, y] = meio
-                if d > 0.78:
-                    px[x, y] = escuro if (x > cx or y > cy + 4) else claro
-    # o contorno claro, como o do original
-    for y in range(BH):
-        for x in range(BW):
-            if px[x, y][3] == 0:
-                viz = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-                if any(0 <= a < BW and 0 <= b < BH and px[a, b][3] and px[a, b] not in (BRANCO, CINZA) for a, b in viz):
-                    px[x, y] = BRANCO if (x + y) % 3 else CINZA
-    # o brilho: a diagonal clara do alto a esquerda
-    for k in range(6):
-        x, y = 5 + k // 2, 9 - k
-        if px[x, y][3]:
-            px[x, y] = claro
-    # o no e o barbante
-    px[11, 25] = escuro
-    px[12, 25] = escuro
-    for y, x in zip(range(26, BH), [12, 12, 13, 13, 12, 11, 11, 12]):
-        px[x, y] = BRANCO if y % 3 else CINZA
     # o numero, com contorno escuro para ler sobre qualquer cor
     largura = 6 * len(texto) - 1
-    x0, y0 = int(round(cx - largura / 2 + 0.5)), 8
+    x0, y0 = int(round(12 - largura / 2)), 8
     contorno = (30, 24, 40, 255)
     pontos = []
     for i, ch in enumerate(texto):
@@ -344,6 +380,7 @@ if __name__ == "__main__":
     if "--animacoes" in sys.argv:
         print(json.dumps(animacoes(), ensure_ascii=False))
         sys.exit(0)
+    cacho().save(os.path.join(RAIZ, "Assets", "Teachers", "Projectiles", "DPIBHAndreBaloon.png"))
     im, n = baloes()
     grava_folha(im, "DPIBHAndreBaloes", BW, BH, n)
     im, n = confetes()
