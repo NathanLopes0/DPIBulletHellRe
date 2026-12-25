@@ -13,6 +13,7 @@
 #include "Random.h"
 #include "../Regras/Destrutivel.h"
 #include "AudioSystem.h"
+#include "MusicaDasTelas.h"
 #include "Font.h"
 #include "Daltonizar.h"
 #include "../Components/DrawComponents/DrawComponent.h"
@@ -138,6 +139,7 @@ bool Game::Initialize() {
     }
 
     mAudio = std::make_unique<AudioSystem>();
+    mMusicaDasTelas = std::make_unique<MusicaDasTelas>(*mAudio);
 
     // O sorteio: novo a cada abertura, ou preso pela simulacao (--semente).
     if (mSimulacao.semente) Random::Seed(*mSimulacao.semente);
@@ -751,6 +753,7 @@ void Game::Shutdown()
         mPlaceholderTexture = nullptr;
     }
 
+    mMusicaDasTelas.reset();
     mAudio.reset();
     mBossFactory.clear();
 
@@ -763,7 +766,7 @@ void Game::Shutdown()
 }
 void Game::ChangeScene(const Scene::SceneType sceneType)
 {
-    mAudio->StopAllSounds();
+    mMusicaDasTelas->TrocarDeCena(sceneType);
 
     // O daltonismo mudou: a tela de agora sai primeiro (ninguem mais usa as texturas dela), e a
     // proxima le as imagens de novo, corrigidas.

@@ -332,8 +332,8 @@ e usar o Ponto Extra.
   tem a sua folha de sprites: o aluno, o professor reduzidos a 1/3 dos originais, os projéteis, e o
   que é dela (a fênix, as peças da web, os balões, os losangos).
 - **Som**: um driver próprio para o SPC700 (`tools/spc.py` traz um mini-assembler) que toca os efeitos
-  originais convertidos para BRR e uma música original em lá menor, com três vozes. A música de
-  fundo do jogo original (um .ogg de 4,7 MB) não cabe nos 64 KB de RAM de áudio do SNES.
+  originais convertidos para BRR e uma música original em lá menor, com três vozes. As
+  músicas do jogo original (cada .ogg tem de 2 a 4 MB) não cabem nos 64 KB de RAM de áudio do SNES.
 
 ## Como compilar
 

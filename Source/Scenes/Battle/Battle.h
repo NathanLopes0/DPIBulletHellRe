@@ -600,8 +600,9 @@ private:
     void CongelarOCampo();
 
     SoundHandle mMusica;
-    /// O volume da musica (de 128): acima do disparo do chefe, que e limitado (LimiteDeSom.h).
-    static constexpr int kVolumeDaMusica = 40;
+    /// O volume da musica (de 128): acima do disparo do chefe, que e limitado (LimiteDeSom.h). As
+    /// musicas saem do gerador a uns -11 LUFS (Ferramentas/gerar_musicas.py), e aqui descem 3,7 dB.
+    static constexpr int kVolumeDaMusica = 84;
 
     // ---- Tela de Carregamento (pré-aquecimento dos pools de projétil) ----
     bool mCarregando = false;

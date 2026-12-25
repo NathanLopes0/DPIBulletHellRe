@@ -160,7 +160,7 @@
       "codigo": "INF216", "nome": "INF 216",
       "nomeCompleto": "Projeto e Implementação de Jogos Digitais", "professor": "Lucas Ferreira",
       "chefe": "ferreira", "optativa": true, "secreta": true, "atalho": "INF213",
-      "musica": "secret_stage_bgmusic.ogg",
+      "musica": "secreta.ogg",
       "desbloqueio": { "tipo": "sempre",
                        "requisitos": [ { "tipo": "mencao", "mencao": "dificil", "quantas": 10 },
                                        { "tipo": "mencao", "mencao": "notaCheia", "quantas": 6 } ] }

@@ -510,9 +510,11 @@ void Battle::TerminarCarregamento() {
     mTelaDeCarregamento.reset();
 
     if (mGame->GetAudio() && !mMusica.IsValid()) {
-        // A materia pode pedir a sua (a secreta tem a dela); senao, a de sempre.
-        const Materias::Materia* materia = Materias::Carregadas().Por(mMateria);
-        const std::string musica = materia && !materia->musica.empty() ? materia->musica : Materias::kMusicaPadrao;
+        // A prova do semestre e a materia podem pedir a sua (as mais dificeis e a secreta tem a delas).
+        const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
+        const Semestre::Prova* prova = andamento ? andamento->Atual() : nullptr;
+        const std::string musica =
+            Materias::MusicaDaBatalha(Materias::Carregadas().Por(mMateria), prova ? prova->musica : "");
         mMusica = mGame->GetAudio()->PlaySound(musica, true);
         if (!mMusica.IsValid() && musica != Materias::kMusicaPadrao) {
             SDL_Log("BATALHA: a musica %s nao tocou; vai a de sempre.", musica.c_str());
