@@ -107,10 +107,11 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
     for (std::size_t quem = 0; quem < dados.retrato.alunos.size(); ++quem) {
         alunos.push_back(DoAluno(quem < dados.matriculas.size() ? dados.matriculas[quem] : "", dados.retrato.alunos[quem]));
     }
-    const json j = {{"versao", kVersao},   {"semente", dados.semente},
+    json j = {{"versao", kVersao},   {"semente", dados.semente},
                     {"sequencia", dados.sequencia}, {"provas", provas},
                     {"notas", dados.retrato.notas}, {"substituida", dados.retrato.substituida},
                     {"alunos", alunos}};
+    if (!dados.registro.empty()) j["registro"] = dados.registro;
     return j.dump(2) + "\n";
 }
 
@@ -124,6 +125,7 @@ std::optional<Dados> Desserializar(const std::string& texto, const Materias::Lis
 
         Dados d;
         d.semente = j["semente"].get<std::uint32_t>();
+        d.registro = LeituraDeJson::Texto(j, "registro");
         d.sequencia = std::max(1, LeituraDeJson::Inteiro(j, "sequencia", 1));
         for (const json& p : j["provas"]) {
             d.retrato.provas.push_back(LerProva(p, materias));

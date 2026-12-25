@@ -812,6 +812,9 @@ Ao lado de `Assets/`, o jogo cria uma pasta `Saves/`:
   sem-brilho`). As colunas, as condições e o cuidado com a privacidade estão em
   `Documentacao/dados-das-tentativas.md`, e o relatório pronto sai de `python3
   Ferramentas/relatorio_tentativas.py`.
+- **`semestre_resumo.html`** e **`semestre_dados.csv`**: os dados gerais do Modo Semestre
+  (poderes, combos, notas, onde param e o que as horas compram), sem matrícula. O primeiro abre
+  no navegador; o segundo tem os dados brutos (`Documentacao/dados-do-semestre.md`).
 
 As chaves dos arquivos são sempre códigos, nunca posições: reordenar as matérias no
 JSON não muda a nota de ninguém.

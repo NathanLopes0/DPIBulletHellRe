@@ -28,6 +28,7 @@
 #include "Configuracao.h"
 #include "../Regras/Dificuldade.h"
 #include "../Curso/Semestre.h"
+#include "../Pesquisa/DadosDoSemestre.h"
 #include "../Curso/Aprendizados/Cartas.h"
 
 class Atualizador;
@@ -219,10 +220,10 @@ public:
                                                                          std::size_t quem = 0) const;
     /// Ele trocou: a mesma carta, e a troca foi usada.
     std::optional<Aprendizados::Id> TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
-    /// O aluno 'quem' aprendeu 'id' na escolha pendente dele (Semestre::Andamento::Escolher).
-    void AprenderNoSemestre(Aprendizados::Id id, std::size_t quem = 0);
-    /// O aluno 'quem' recusou as cartas da escolha pendente dele (Semestre::Andamento::PularEscolha).
-    void RecusarNoSemestre(std::size_t quem = 0);
+    /// O aluno 'quem' aprendeu 'id', uma das cartas 'naMesa', na escolha pendente dele (Semestre::Andamento::Escolher).
+    void AprenderNoSemestre(Aprendizados::Id id, const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
+    /// O aluno 'quem' recusou as cartas 'naMesa' da escolha pendente dele (Semestre::Andamento::PularEscolha).
+    void RecusarNoSemestre(const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
     /// A nota da reprovacao que a Prova Substitutiva vai refazer, para a tela do semestre mostrar a troca. Uma vez so:
     /// a tela pergunta quando abre.
     [[nodiscard]] std::optional<float> TirarNotaSubstituida() { return std::exchange(mNotaSubstituida, std::nullopt); }
@@ -561,6 +562,8 @@ private:
     /// A sequencia de provas dele (Semestre::Regras): a de quando ele comecou.
     int mSequenciaDoSemestre = 1;
     bool mSemestreGuardado = false;
+    /// Os dados gerais do modo, sem dizer de quem sao. Desligado na simulacao.
+    DadosDoSemestre::Diario mDiario;
     std::optional<float> mNotaSubstituida;
     /// O guardado deixa de valer: a prova comecou, ou o semestre foi trancado.
     void EsquecerSemestreGuardado();

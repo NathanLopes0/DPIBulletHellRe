@@ -517,7 +517,7 @@ void MesaDeCartas::Aprender() {
     const bool conectou = !conexoes.empty() || !comOParceiro.empty();
     const bool libera = caderno && Aprendizados::Estrelas::Libera(*caderno, carta.id);
     const bool liberaOFoco = caderno && Aprendizados::Foco::Libera(*caderno, carta.id);
-    mGame->AprenderNoSemestre(carta.id, mQuem);
+    mGame->AprenderNoSemestre(carta.id, NaMesa(), mQuem);
     if (auto* audio = mGame->GetAudio()) {
         audio->PlaySound("powerup.wav", false);
         // A conexao tem o som dela, por cima.
@@ -556,7 +556,7 @@ void MesaDeCartas::Recusar() {
     mRecusando = 0.0f;
     mRecusou = true;
     mAnunciando = 0.0f;
-    mGame->RecusarNoSemestre(mQuem);
+    mGame->RecusarNoSemestre(NaMesa(), mQuem);
     SonsDeMenu::Confirmar(mGame);
     mEstado->SetText("Você seguiu sem levar carta nenhuma.");
     mEstado->SetColor(kCinza);
