@@ -605,8 +605,7 @@ def vitor(g):
 # O rosto fino, de cabeca raspada, so com a sombra clara do cabelo rente; os oculos escuros; a barba curta,
 # castanho-clara, mais clara no queixo; o sorriso aberto; a pele morena de sol; a camiseta laranja com
 # o casaco marrom jogado nos ombros, as mangas caindo na frente; o jeans e o tenis escuro. A estampa e
-# de Ciencia de Dados: o grafico de dispersao, tres grupos de pontos e a fronteira de decisao
-# tracejada entre eles - o motivo do cartao dele.
+# a BOLA_DE_DADOS, em DETALHES.
 
 def daniel(g):
     pele, sombra = (230, 180, 140, 255), (208, 156, 116, 255)
@@ -669,18 +668,47 @@ def daniel(g):
                 g[Y][X] = pal["D"]
     # O rosto dele e mais fino que o do molde: saem duas colunas de cada lado, uma da tempora e uma do meio.
     afina(g, (22, 31, 32, 43), range(0, 30))
-    dados = dict(e=(250, 236, 220, 255), a=(40, 86, 196, 255), v=(36, 128, 64, 255), w=(252, 252, 246, 255),
-                 d=(88, 34, 16, 255))
-    estampa(g, [
-        "e....d....",
-        "ea.a..d.w.",
-        "e.aa..d.ww",
-        "ea....d.w.",
-        "e......d..",
-        "evv....d.w",
-        "e.v.v...d.",
-        "eeeeeeeeee",
-    ], dados, 28, 40)
+
+
+# A bola de capturar dados: um desenho nosso, e nao o de um jogo que existe. E indigo e verde-agua, as
+# metades separadas por uma costura dourada na diagonal, e no meio dela um visor quadrado com tres
+# barras de grafico. Sai em pixels de 1x1, para o visor caber no peito.
+BOLA_DE_DADOS = [
+    ".......kkkkkk.......",
+    ".....kkiiiiiikk.....",
+    "...kkiIIiiiiiiikk...",
+    "..kkiIIIiiiiiiiikk..",
+    "..kiIIIiiiiiiiiiyk..",
+    ".kiIIIiiiiiiiiiyyyk.",
+    ".kiIIiiiiiiiiiyyygk.",
+    "kiiIikkkkkkkkkkygggk",
+    "kiiiikwwwwwwwwkggggk",
+    "kiiiikwwwwwppwkggggk",
+    "kiiiikwwwwwppwkggggk",
+    "kiiiikwwwaappwkggggk",
+    "kiiyykwooaappwkggggk",
+    "kyyyykwooaappwkgggGk",
+    ".kyygkkkkkkkkkkggGk.",
+    ".kyggggggggggggGGGk.",
+    "..kggggggggggggGGk..",
+    "..kkgggggggggGGGkk..",
+    "...kkgggggggGGGkk...",
+    ".....kkggggggkk.....",
+    ".......kkkkkk.......",
+]
+CORES_DA_BOLA = {
+    "k": (40, 28, 70, 255), "i": (84, 72, 176, 255), "I": (142, 132, 226, 255),
+    "g": (92, 206, 178, 255), "G": (58, 160, 142, 255), "y": (255, 210, 96, 255),
+    "w": (250, 246, 236, 255), "o": (236, 128, 52, 255), "a": (52, 122, 220, 255), "p": (206, 66, 134, 255),
+}
+
+
+def bola_de_dados(px, x0=56, y0=77):
+    for dy, texto in enumerate(BOLA_DE_DADOS):
+        assert len(texto) == 20, (dy, len(texto))
+        for dx, ch in enumerate(texto):
+            if ch != ".":
+                px[x0 + dx, y0 + dy] = CORES_DA_BOLA[ch]
 
 
 # ---- Mauro --------------------------------------------------------------------------------------
@@ -750,6 +778,8 @@ def mauro(g):
 
 QUEM = {"Thiago": thiago, "Michel": michel, "Hugo": hugo, "Sabrina": sabrina,
         "Vladimir": vladimir, "Vitor": vitor, "Daniel": daniel, "Mauro": mauro}
+# O que se desenha em pixels de 1x1, por cima do retrato pronto.
+DETALHES = {"Daniel": bola_de_dados}
 
 
 def retrato(nome):
@@ -762,6 +792,8 @@ def retrato(nome):
             for dy in (0, 1):
                 for dx in (0, 1):
                     px[2 * X + dx, 2 * Y + dy] = g[Y][X]
+    if nome in DETALHES:
+        DETALHES[nome](px)
     return im
 
 
