@@ -12,17 +12,30 @@
 /// O texto mora em Assets/como-jogar.json, e nao no C++.
 namespace Manual {
 
+    /// O botao que um topico mostra desenhado.
+    enum class Comando { Nenhum, Manche, Um, Dois, Tres, Foco, Start, Select };
+
+    /// Um assunto da pagina: uma imagem ou um botao, um titulo curto e uma ou duas frases.
+    struct Topico {
+        /// O nome da folha em Assets/Manual (Ferramentas/gerar_manual.py), sem a extensao.
+        std::string imagem;
+        /// No lugar da imagem: o botao, desenhado como o jogador o tem na mao.
+        Comando botao = Comando::Nenhum;
+        std::string titulo;
+        std::string texto;
+    };
+
     struct Pagina {
         std::string titulo;
-        std::vector<std::string> linhas;
-        /// Linhas que so aparecem fora do gabinete: as que falam de teclas.
-        std::vector<std::string> noComputador;
+        /// Todos com imagem, ou todos com botao.
+        std::vector<Topico> topicos;
         /// "mostrar": "mencoes" - a pagina e a grade dos selos, com o nome e como ganhar cada um
-        /// (Mencoes::ComoGanhar), e as linhas, se houver, ficam de fora.
+        /// (Mencoes::ComoGanhar), e os topicos, se houver, ficam de fora.
         bool mencoes = false;
-        /// "mostrar": "dupla" - a pagina do Modo Dupla, a que a dupla ve depois do tutorial dela. As
-        /// linhas sao as de sempre.
+        /// "mostrar": "dupla" - uma pagina do Modo Dupla, das que a dupla ve depois do tutorial dela.
         bool dupla = false;
+
+        [[nodiscard]] bool DeBotoes() const { return !topicos.empty() && topicos.front().botao != Comando::Nenhum; }
     };
 
     struct Lido {
@@ -31,20 +44,25 @@ namespace Manual {
         std::vector<std::string> problemas;
     };
 
-    /// Le o texto de como-jogar.json. Pagina sem titulo ou sem linhas e descartada, com o motivo em
-    /// problemas.
+    /// Le o texto de como-jogar.json. O topico incompleto e a pagina sem titulo ou sem topicos sao
+    /// descartados, com o motivo em problemas; os topicos que nao cabem na tela tambem.
     Lido LerManual(const std::string& textoJson);
 
-    /// As linhas da pagina nesta maquina. No gabinete, so as de sempre: o painel nao tem teclado, e
-    /// nenhum texto anuncia tecla que ele nao tem. O botao escrito entre chaves ("{botao 2}", "{manche}",
-    /// "{start}") sai com o nome dele nesta maquina: "Botão 2" no gabinete, "B" no computador (as do
-    /// jogador 1).
-    std::vector<std::string> Linhas(const Pagina& p, bool arcade);
-    /// O mesmo, com os nomes do que o jogador 1 tem na mao: no controle da PlayStation, "Círculo".
-    std::vector<std::string> Linhas(const Pagina& p, bool arcade, Painel::Jeito jeito);
+    /// O texto com o nome dos botoes que o jogador 1 tem na mao: "{botao 2}" vira "Botão 2" no gabinete,
+    /// "B" no computador e "Círculo" no controle da PlayStation. Valem "{manche}", "{botao 1}" a
+    /// "{botao 4}", "{start}" e "{select}".
+    std::string Texto(const std::string& texto, Painel::Jeito jeito);
 
-    /// Quantas linhas uma pagina mostra no maximo: e quantas a tela reserva.
-    constexpr int kLinhasNoMaximo = 8;
+    /// O desenho do botao na mao de 'quem', com 'oQueFaz' ao lado (DrawRodapeComponent). 'comando' nao pode
+    /// ser Nenhum.
+    Painel::Acao AcaoDe(Comando comando, Painel::Jogador quem, std::string oQueFaz);
+
+    /// Quantos topicos cabem numa pagina: os de imagem, lado a lado, e os de botao, em duas colunas.
+    constexpr int kImagensNoMaximo = 3;
+    constexpr int kBotoesNoMaximo = 8;
+
+    /// Os quadros de cada imagem, tocados em laco (QUADROS, em Ferramentas/gerar_manual.py).
+    constexpr int kQuadrosDaImagem = 8;
 
     /// A pagina 'passo' depois da 'atual', parando nas pontas: o manual e uma sequencia, e dar a
     /// volta da ultima para a primeira desorienta.
@@ -57,6 +75,9 @@ namespace Manual {
     /// selecao de fases; -1 quando o manual nao tem nenhuma.
     int PaginaDasMencoes(const std::vector<Pagina>& paginas);
 
-    /// A pagina da dupla (Pagina::dupla), ou -1 se nao houver.
+    /// A primeira pagina da dupla (Pagina::dupla), ou -1 se nao houver.
     int PaginaDaDupla(const std::vector<Pagina>& paginas);
+
+    /// A ultima da sequencia de paginas da dupla que comeca em 'primeira'.
+    int UltimaDaDupla(const std::vector<Pagina>& paginas, int primeira);
 }

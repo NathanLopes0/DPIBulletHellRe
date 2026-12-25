@@ -1,0 +1,189 @@
+{
+ "frames": [
+  {
+   "filename": "presente 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  },
+  {
+   "filename": "presente 1",
+   "frame": {
+    "x": 290,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  },
+  {
+   "filename": "presente 2",
+   "frame": {
+    "x": 580,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  },
+  {
+   "filename": "presente 3",
+   "frame": {
+    "x": 870,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  },
+  {
+   "filename": "presente 4",
+   "frame": {
+    "x": 1160,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  },
+  {
+   "filename": "presente 5",
+   "frame": {
+    "x": 1450,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  },
+  {
+   "filename": "presente 6",
+   "frame": {
+    "x": 1740,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  },
+  {
+   "filename": "presente 7",
+   "frame": {
+    "x": 2030,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 190
+   },
+   "duration": 125
+  }
+ ],
+ "meta": {
+  "image": "presente.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2320,
+   "h": 190
+  },
+  "scale": "1"
+ }
+}

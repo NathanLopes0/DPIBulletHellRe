@@ -57,7 +57,8 @@ ou as letras do Xbox e da Nintendo. Cada jogador vê o aparelho em que mexeu por
 ### Uma partida, do começo ao fim
 
 O menu principal tem **Modo Solo**, **Modo Dupla**, **Como Jogar** (o manual, em
-cinco páginas: a matéria, os botões, a personagem, a dupla e as menções), o
+seis páginas de tópicos curtos com imagens: a matéria, os botões, a vida no curso,
+duas da dupla e as menções), o
 **Ranking** e as **Opções**. Uma partida segue assim:
 
 1. **A matrícula.** Cada aluno digita a sua no teclado da tela (o manche escolhe
@@ -911,6 +912,7 @@ Assets/          sprites, fontes, sons e os JSON que descrevem o jogo
   materias.json    o curso inteiro
   personagens.json o catálogo de peças da personagem
   como-jogar.json  o texto do Como Jogar
+  Manual/          as imagens do Como Jogar (Ferramentas/gerar_manual.py)
 Documentacao/    receitas para quem for mexer no código, e as imagens deste README
 Ferramentas/     os geradores de arte e de som, as medições (linha-de-base.sh,
                  parado-reprova.sh, medir-dificuldade.sh), a escolha das batalhas

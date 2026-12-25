@@ -12,6 +12,7 @@
 #include "FundoDeCena.h"
 #include "../Entrada/Painel.h"
 #include "../Interface/ManualArquivo.h"
+#include "../Motor/EscalaDaTela.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
 #include "../Motor/CaminhosArquivo.h"
@@ -34,14 +35,33 @@ namespace {
 
     /// A partir do topo da placa, em pixels.
     constexpr float kTituloNaPlaca = 52.0f;
-    constexpr float kPrimeiraLinha = 128.0f;
-    constexpr float kEntreLinhas = 44.0f;
     constexpr float kIndicadorNaPlaca = 520.0f;
     constexpr float kSetas = 90.0f;   ///< do meio do indicador ao meio de cada seta
 
     /// Larga, para nenhuma linha quebrar: a que nao cabe encolhe a letra
     /// (SetAjustarAoTexto) em vez de virar duas.
     constexpr unsigned kSemQuebra = 4000;
+
+    /// Os topicos com imagem, lado a lado: a imagem (Ferramentas/gerar_manual.py), o titulo e o texto.
+    constexpr float kLarguraDaImagem = 290.0f;
+    constexpr float kAlturaDaImagem = 190.0f;
+    constexpr float kEntreImagens = 25.0f;
+    constexpr float kTopoDaImagem = 92.0f;
+    constexpr float kTituloDoTopico = 294.0f;
+    constexpr float kTextoDoTopico = 332.0f;
+    constexpr int kLetraDoTopico = 25;
+    constexpr int kLetraDoTexto = 20;
+    constexpr float kQuadrosPorSegundo = 6.0f;
+
+    /// Os topicos com botao, em duas colunas de quatro.
+    constexpr int kBotoesPorColuna = Manual::kBotoesNoMaximo / 2;
+    constexpr float kTopoDosBotoes = 94.0f;
+    constexpr float kEntreBotoes = 98.0f;
+    constexpr float kLarguraDoBotao = 180.0f;   ///< o lugar do desenho; o texto vem depois
+    constexpr float kColunaDosBotoes = 480.0f;
+    constexpr int kLetraDoDesenho = 26;
+    constexpr int kLetraDoBotao = 24;
+    constexpr int kLetraDoTextoDoBotao = 18;
 
     /// A grade das mencoes, a partir do topo da placa: a primeira linha, o passo, o selo em 3x
     /// (39 x 30) e o texto depois dele.
@@ -80,6 +100,73 @@ DrawTextComponent* TelaComoJogar::TextoAEsquerda(const std::string& conteudo, co
     dc->SetLarguraDeQuebra(kSemQuebra);
     dc->SetAEsquerda(true);
     return dc;
+}
+
+DrawTextComponent* TelaComoJogar::Paragrafo(const std::string& conteudo, const float x, const float topo,
+                                            const int tamanho, const int largura) {
+    const float altura = mFonte->AlturaDe(conteudo, tamanho, static_cast<unsigned>(largura),
+                                          EscalaDaTela(mGame->GetRenderer()));
+    auto* dc = CriarTexto(*this, mFonte.get(), conteudo,
+                          Vector2(x + static_cast<float>(largura) / 2.0f, topo + altura / 2.0f), tamanho, largura,
+                          static_cast<int>(altura) + tamanho);
+    dc->SetAEsquerda(true);
+    return dc;
+}
+
+void TelaComoJogar::CriarOsTopicos(const Manual::Pagina& pagina, const float topo, const float meio) {
+    std::vector<DrawComponent*> pecas;
+    const bool deBotoes = pagina.DeBotoes();
+    const auto quantos = static_cast<float>(pagina.topicos.size());
+    const float esquerda = meio - (quantos * kLarguraDaImagem + (quantos - 1.0f) * kEntreImagens) / 2.0f;
+
+    for (size_t i = 0; i < pagina.topicos.size(); ++i) {
+        const Manual::Topico& t = pagina.topicos[i];
+        float x = 0.0f, yTitulo = 0.0f, yTexto = 0.0f, largura = kLarguraDaImagem;
+        if (deBotoes) {
+            const int coluna = static_cast<int>(i) / kBotoesPorColuna, linha = static_cast<int>(i) % kBotoesPorColuna;
+            const float daColuna = meio + (static_cast<float>(coluna) - 1.0f) * kColunaDosBotoes;
+            yTitulo = topo + kTopoDosBotoes + kEntreBotoes * static_cast<float>(linha);
+            yTexto = yTitulo + 34.0f;
+            x = daColuna + kLarguraDoBotao;
+            largura = kColunaDosBotoes - kLarguraDoBotao - 10.0f;
+            // No computador, as duas pessoas tem botoes diferentes; no gabinete, os mesmos.
+            std::vector<Painel::Acao> acoes;
+            if (mGame->NoGabinete()) {
+                acoes.push_back(Manual::AcaoDe(t.botao, Painel::Jogador::Um, ""));
+            } else {
+                acoes.push_back(Manual::AcaoDe(t.botao, Painel::Jogador::Um, "J1"));
+                acoes.push_back(Manual::AcaoDe(t.botao, Painel::Jogador::Dois, "J2"));
+            }
+            pecas.push_back(CriarDica(*this, mFonte.get(), std::move(acoes),
+                                      Vector2(daColuna + kLarguraDoBotao / 2.0f - 8.0f, yTitulo + 36.0f), kLetraDoDesenho,
+                                      static_cast<int>(kLarguraDoBotao) - 16));
+        } else {
+            x = esquerda + static_cast<float>(i) * (kLarguraDaImagem + kEntreImagens);
+            yTitulo = topo + kTituloDoTopico;
+            yTexto = topo + kTextoDoTopico;
+            auto ator = std::make_unique<Actor>(this);
+            ator->SetPosition(Vector2(x + kLarguraDaImagem / 2.0f, topo + kTopoDaImagem + kAlturaDaImagem / 2.0f));
+            const std::string folha = "Manual/" + t.imagem;
+            auto* imagem = ator->AddComponent<DrawAnimatedComponent>(Caminhos::Asset(folha + ".png"),
+                                                                     Caminhos::Asset(folha + ".json"), 200);
+            std::vector<int> quadros;
+            for (int k = 0; k < Manual::kQuadrosDaImagem; ++k) quadros.push_back(k);
+            imagem->AddAnimation("cena", quadros);
+            imagem->SetAnimation("cena");
+            imagem->SetAnimFPS(kQuadrosPorSegundo);
+            pecas.push_back(imagem);
+            AddActor(std::move(ator));
+        }
+
+        auto* titulo = Paragrafo(t.titulo, x, yTitulo, deBotoes ? kLetraDoBotao : kLetraDoTopico, static_cast<int>(largura));
+        titulo->SetColor(Color::Gold);
+        auto* texto = Paragrafo(Manual::Texto(t.texto, mJeito), x, yTexto, deBotoes ? kLetraDoTextoDoBotao : kLetraDoTexto,
+                                static_cast<int>(largura));
+        if (t.texto.find('{') != std::string::npos) mComBotao.push_back({texto, t.texto});
+        pecas.push_back(titulo);
+        pecas.push_back(texto);
+    }
+    mPecas.push_back(std::move(pecas));
 }
 
 void TelaComoJogar::CriarAsMencoes(const float topo, const float meio) {
@@ -137,19 +224,23 @@ void TelaComoJogar::MostrarAsMencoes(const bool mostrar) {
 
 void TelaComoJogar::Load() {
 
-    // Na entrada de uma matricula nova, so as mencoes; depois do tutorial da dupla, so a pagina da
-    // dupla. Sem a pagina, direto para as fases.
+    // Na entrada de uma matricula nova, so as mencoes; depois do tutorial da dupla, so as paginas da
+    // dupla. Sem elas, direto para as fases.
     mDaEntrada = mGame->TirarManualDaEntrada();
     const bool daDupla = mGame->TirarManualDaDupla();
+    const auto& paginas = Manual::Carregado().paginas;
+    mJeito = mGame->JeitoDosBotoes(Painel::Jogador::Um);
+    mUltima = static_cast<int>(paginas.size()) - 1;
     if (mDaEntrada) {
-        const int dupla = daDupla ? Manual::PaginaDaDupla(Manual::Carregado().paginas) : -1;
-        const int pagina = dupla >= 0 ? dupla : Manual::PaginaDasMencoes(Manual::Carregado().paginas);
+        const int dupla = daDupla ? Manual::PaginaDaDupla(paginas) : -1;
+        const int pagina = dupla >= 0 ? dupla : Manual::PaginaDasMencoes(paginas);
         if (pagina < 0) {
             mGame->RequestSceneChange(SceneType::StageSelect);
             return;
         }
-        mPagina = pagina;
         mEntradaDaDupla = dupla >= 0;
+        mPagina = mPrimeira = pagina;
+        mUltima = mEntradaDaDupla ? Manual::UltimaDaDupla(paginas, pagina) : pagina;
     }
 
     CriarFundoDoCorredor(*this);
@@ -169,10 +260,7 @@ void TelaComoJogar::Load() {
 
     mTitulo = Texto("", meio, topo + kTituloNaPlaca, 40, kLarguraDaPlaca - 60);
     mTitulo->SetColor(Color::Gold);
-    for (int i = 0; i < Manual::kLinhasNoMaximo; ++i) {
-        mLinhas.push_back(Texto("", meio, topo + kPrimeiraLinha + kEntreLinhas * static_cast<float>(i),
-                                26, kLarguraDaPlaca - 60));
-    }
+    for (const Manual::Pagina& p : paginas) CriarOsTopicos(p, topo, meio);
 
     const float yIndicador = topo + kIndicadorNaPlaca;
     mIndicador = Texto("", meio, yIndicador, 24, 200);
@@ -188,45 +276,40 @@ void TelaComoJogar::Load() {
 
 void TelaComoJogar::Mostrar() {
     const auto& paginas = Manual::Carregado().paginas;
-    const int quantas = static_cast<int>(paginas.size());
-    mJeito = mGame->JeitoDosBotoes(Painel::Jogador::Um);
+    if (const Painel::Jeito agora = mGame->JeitoDosBotoes(Painel::Jogador::Um); agora != mJeito) {
+        mJeito = agora;
+        for (const TextoComBotao& t : mComBotao) t.desenho->SetText(Manual::Texto(t.original, mJeito));
+    }
 
-    std::vector<std::string> linhas;
     bool mencoes = false;
-    if (quantas == 0) {
+    if (paginas.empty()) {
         // Sem o arquivo, a tela diz o que houve em vez de ficar em branco.
-        mTitulo->SetText("Manual indisponível");
-        linhas = {"O arquivo Assets/como-jogar.json não foi encontrado."};
-        mIndicador->SetIsVisible(false);
+        mTitulo->SetText("Manual indisponível: falta o arquivo Assets/como-jogar.json");
     } else {
         const Manual::Pagina& p = paginas[static_cast<size_t>(mPagina)];
         mTitulo->SetText(p.titulo);
         mencoes = p.mencoes;
-        if (!mencoes) linhas = Manual::Linhas(p, mGame->NoGabinete(), mJeito);
-        mIndicador->SetText(Manual::Indicador(mPagina, quantas));
-        mIndicador->SetIsVisible(!mDaEntrada);
+        mIndicador->SetText(Manual::Indicador(mPagina - mPrimeira, mUltima - mPrimeira + 1));
     }
-    for (size_t i = 0; i < mLinhas.size(); ++i) {
-        const bool usada = i < linhas.size();
-        mLinhas[i]->SetIsVisible(usada);
-        if (usada) mLinhas[i]->SetText(linhas[i].empty() ? " " : linhas[i]);
+    mIndicador->SetIsVisible(mUltima > mPrimeira);
+    for (size_t i = 0; i < mPecas.size(); ++i) {
+        const bool mostrar = !mencoes && static_cast<int>(i) == mPagina;
+        for (DrawComponent* peca : mPecas[i]) peca->SetIsVisible(mostrar);
     }
 
     MostrarAsMencoes(mencoes);
 
-    const bool temAnterior = !mDaEntrada && mPagina > 0;
-    const bool temProxima = !mDaEntrada && mPagina + 1 < quantas;
+    const bool temAnterior = mPagina > mPrimeira;
+    const bool temProxima = mPagina < mUltima;
     mSetaAnterior->SetIsVisible(temAnterior);
     mSetaProxima->SetIsVisible(temProxima);
 
-    if (mDaEntrada) {
-        mRodape->SetAcoes({{Painel::Jogador::Um, Painel::Botao::Um, "escolher a matéria"}});
-        return;
-    }
-
-    mRodape->SetAcoes({Painel::Manche(Painel::Jogador::Um, "páginas", Painel::kParaOsLados),
-                       {Painel::Jogador::Um, Painel::Botao::Um, temProxima ? "próxima" : "terminar"},
-                       {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}});
+    std::vector<Painel::Acao> acoes;
+    if (mUltima > mPrimeira) acoes.push_back(Painel::Manche(Painel::Jogador::Um, "páginas", Painel::kParaOsLados));
+    acoes.emplace_back(Painel::Jogador::Um, Painel::Botao::Um,
+                       temProxima ? "próxima" : mDaEntrada ? "escolher a matéria" : "terminar");
+    if (!mDaEntrada) acoes.emplace_back(Painel::Jogador::Um, Painel::Botao::Dois, "voltar");
+    mRodape->SetAcoes(std::move(acoes));
 }
 
 void TelaComoJogar::Sair() {
@@ -253,28 +336,19 @@ void TelaComoJogar::OnProcessInput(const Uint8* keyState) {
     }
     avancar = avancar || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
 
-    const int quantas = static_cast<int>(Manual::Carregado().paginas.size());
     int passo = 0;
     if (mBordaEsquerda.Bateu(esquerda)) passo -= 1;
     if (mBordaDireita.Bateu(direita)) passo += 1;
-    const bool avancou = mBordaAvancar.Bateu(avancar);
-
-    // Na entrada, a pagina nao vira: o botao 1 segue para a selecao.
-    if (mDaEntrada) {
-        if (avancou) Sair();
-        return;
-    }
-
-    if (avancou) {
+    if (mBordaAvancar.Bateu(avancar)) {
         // Na ultima (ou sem manual), o botao 1 termina: o leitor chegou ao fim.
-        if (mPagina + 1 >= quantas) {
+        if (mPagina >= mUltima) {
             Sair();
             return;
         }
         passo += 1;
     }
 
-    const int nova = Manual::Virar(mPagina, passo, quantas);
+    const int nova = mPrimeira + Manual::Virar(mPagina - mPrimeira, passo, mUltima - mPrimeira + 1);
     if (nova != mPagina) {
         mPagina = nova;
         Mostrar();

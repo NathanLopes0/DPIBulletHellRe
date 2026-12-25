@@ -399,9 +399,9 @@ Na implementação (`Attacks/TutorialDaDupla.h`, no `Generico`):
   visitante não pede o tutorial, como não pede o de sempre: no gabinete, cada
   partida de dois visitantes seria um tutorial inteiro; ele o faz junto com o
   colega que pede. No fim (ou abandonado
-  pela pausa), a atividade vai para a ficha dos dois, e o manual abre na página
-  nova **Em dupla** (`"mostrar": "dupla"` em `como-jogar.json`), com o branco, o
-  fio, a turma, o cadeado e o medidor em sete linhas.
+  pela pausa), a atividade vai para a ficha dos dois, e o manual abre nas páginas
+  **Em dupla** (`"mostrar": "dupla"` em `como-jogar.json`), com o Ponto Extra, o branco,
+  o medidor, a turma, o fio e o cadeado, cada um com a sua imagem.
 
 Com os pilotos da simulação (`--batalha 17 --jogadores 2 --tutorial dupla`), o
 branco e o cadeado passam antes do tempo — o piloto parceiro sabe
