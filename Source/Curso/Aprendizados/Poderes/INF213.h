@@ -146,7 +146,7 @@ namespace Aprendizados {
     namespace Recursao {
         /// Uma chamada a cada kChamada s com o foco segurado, ate kMaximo na pilha. Ao soltar, chega o caso
         /// base, e elas retornam, da ultima para a primeira, uma a cada kRetorno s.
-        constexpr float kChamada = 0.6f;
+        constexpr float kChamada = 1.0f;
         constexpr int kMaximo = 5;
         constexpr float kRetorno = 0.12f;
         /// Ate onde vai (px, do aluno) a onda do retorno 'k' (0 e o do caso base): cada uma cobre a de dentro,

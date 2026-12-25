@@ -133,6 +133,6 @@ namespace Aprendizados {
         constexpr float kDura = 1.5f;
         constexpr float kAbre = 0.25f;
         /// Depois de quebrar, quanto ate poder congelar de novo (s).
-        constexpr float kRecarga = 6.0f;
+        constexpr float kRecarga = 10.0f;
     }
 }

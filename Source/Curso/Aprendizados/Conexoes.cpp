@@ -269,8 +269,8 @@ namespace Aprendizados {
              {Quando::Serviu, Id::Mutex, Efeito::Encher, 1.0f, 1, 3.0f, "barrier()"}},
             {Conexao::LongPolling, Id::Polling, Id::Sleep, "long polling",
              "Cada onda do polling deixa mais longa a corrida do sleep().",
-             "Mais 1 s por onda, até 5 s de corrida.",
-             {Quando::Agiu, Id::Polling, Efeito::Encher, 0.34f, 1, 1.0f, "keep-alive"}},
+             "Mais 2 s por onda, até 5 s de corrida.",
+             {Quando::Agiu, Id::Polling, Efeito::Encher, 0.67f, 1, 1.0f, "keep-alive"}},
         };
         return lista;
     }
