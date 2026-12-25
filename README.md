@@ -63,7 +63,7 @@ cinco páginas: a matéria, os botões, a personagem, a dupla e as menções), o
 1. **A matrícula.** Cada aluno digita a sua no teclado da tela (o manche escolhe
    a tecla, o Botão 1 digita, o Botão 2 apaga) e confirma em **ENTRAR**. Se a
    matrícula já tem perfil, ele abre com a personagem de sempre; se não, o perfil
-   nasce ali. A tecla **VISITANTE** entra sem se identificar, e nada é gravado.
+   nasce ali. A tecla **MODO VISITANTE** entra sem se identificar, e nada é gravado.
 2. **A personagem.** Quem ainda não passou na INF 110 escolhe entre **Jogar
    agora** (uma personagem sorteada) e **Personalizar personagem**.
 3. **A dificuldade**: Normal ou Difícil (mais abaixo). A escolha é da partida e

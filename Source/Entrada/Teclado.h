@@ -33,7 +33,15 @@ namespace Teclado {
     const std::vector<Tecla>& Teclas();
 
     /// A grade para Navegacao, derivada de Teclas(). Grade[coluna][linha] = indice em Teclas().
+    /// A ultima coluna e so do Modo Visitante, que fica separado, embaixo das outras.
     Navegacao::Grade Grade();
+
+    /// Para onde a selecao vai. O Modo Visitante so se alcanca por cima e por baixo: os lados andam
+    /// entre os digitos e as acoes, e nele nao mudam nada.
+    size_t Cima(size_t atual);
+    size_t Baixo(size_t atual);
+    size_t Esquerda(size_t atual);
+    size_t Direita(size_t atual);
 
     /// O indice da tecla que comeca selecionada.
     size_t Inicial();

@@ -8,6 +8,8 @@ namespace Teclado {
 
 namespace {
 
+    constexpr int kColunaDoVisitante = 4;
+
     Tecla Numero(const char d, const int coluna, const int linha) {
         return Tecla{Acao::Digito, d, std::string(1, d), coluna, linha};
     }
@@ -23,12 +25,40 @@ namespace {
             Numero('7', 0, 2), Numero('8', 1, 2), Numero('9', 2, 2),
                                Numero('0', 1, 3),
 
-            Comando(Acao::Apagar,    "APAGAR",    0),
-            Comando(Acao::Entrar,    "ENTRAR",    1),
-            Comando(Acao::Visitante, "VISITANTE", 2),
-            Comando(Acao::Voltar,    "VOLTAR",    3),
+            Comando(Acao::Apagar, "APAGAR", 0),
+            Comando(Acao::Entrar, "ENTRAR", 1),
+            Comando(Acao::Voltar, "VOLTAR", 2),
+
+            // Fora do bloco: quem procura o ENTRAR nao passa por ele.
+            Tecla{Acao::Visitante, '0', "MODO VISITANTE", kColunaDoVisitante, 4},
         };
         return teclas;
+    }
+
+    /// Os indices do Modo Visitante, e as colunas em cima dele.
+    const Navegacao::Separados& Embaixo() {
+        static const Navegacao::Separados separados{{0, 1, 2, 3}, Grade()[kColunaDoVisitante]};
+        return separados;
+    }
+
+    /// O lado de cada tecla, em colunas. O Modo Visitante conta como a do 0, a tecla mais perto dele.
+    const std::vector<float>& Lados() {
+        static const std::vector<float> lados = [] {
+            std::vector<float> l;
+            for (const Tecla& t : Teclas()) l.push_back(t.acao == Acao::Visitante ? 1.0f : static_cast<float>(t.coluna));
+            return l;
+        }();
+        return lados;
+    }
+
+    /// A grade sem o Modo Visitante, por onde os lados andam.
+    const Navegacao::Grade& SoOBloco() {
+        static const Navegacao::Grade bloco = [] {
+            Navegacao::Grade g = Grade();
+            g[kColunaDoVisitante].clear();
+            return g;
+        }();
+        return bloco;
     }
 }
 
@@ -56,6 +86,12 @@ Navegacao::Grade Grade() {
 
     return grade;
 }
+
+size_t Cima(const size_t atual)  { return Navegacao::SubirComSeparados(Grade(), atual, Embaixo(), Lados()); }
+size_t Baixo(const size_t atual) { return Navegacao::DescerComSeparados(Grade(), atual, Embaixo(), Lados()); }
+
+size_t Esquerda(const size_t atual) { return Navegacao::Esquerda(SoOBloco(), atual); }
+size_t Direita(const size_t atual)  { return Navegacao::Direita(SoOBloco(), atual); }
 
 size_t Inicial() {
     return 0;   // o "1"
