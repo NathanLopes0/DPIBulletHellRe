@@ -19,6 +19,8 @@
 #   DPIBulletHellRe   o jogo (procura as bibliotecas em lib/, ao lado dele)
 #   lib/              libSDL2, libSDL2_image, libSDL2_mixer, libSDL2_ttf
 #   Assets/           os dados do jogo
+#   Atualizador/      o que o jogo usa para se atualizar ao abrir, e o versao.txt
+# e dist/versao.txt, o que se publica ao lado do pacote (.github/workflows/versao-linux.yml).
 # Roda em distribuicoes com a glibc igual ou mais nova que a da maquina que compilou.
 
 set -euo pipefail
@@ -96,6 +98,23 @@ DPI Bullet Hell - Linux (64 bits)
 Para jogar: ./DPIBulletHellRe  (ou dois cliques, se o gerenciador de arquivos
 deixar executar). Mantenha as pastas Assets e lib ao lado do executavel.
 O progresso fica na pasta Saves, criada ali mesmo na primeira vez.
+
+O jogo se atualiza sozinho ao abrir, quando ha internet e uma versao nova. Sem
+internet, ele abre na versao que esta aqui. A pasta Saves fica como esta.
 TXT
+cp -r "$RAIZ/Ferramentas/pacote-linux/." "$PACOTE/"
+# A primeira linha e o que a tela da atualizacao mostra: o numero que o workflow passa em VERSAO ou, num
+# pacote feito a mao, o commit. A ordem (quantos commits ha) decide qual versao e a mais nova: um
+# pacote a frente da master nao volta para tras.
+commit="$(git -C "$RAIZ" rev-parse --short=7 HEAD)"
+{
+    echo "${VERSAO:-$commit}"
+    TZ=America/Sao_Paulo git -C "$RAIZ" log -1 --date=format-local:'%d/%m/%Y %H:%M' --format='%cd'
+    echo "commit: $commit"
+    echo "ordem: $(git -C "$RAIZ" rev-list --count HEAD)"
+} > "$PACOTE/versao.txt"
 tar -czf "$PACOTE.tar.gz" -C "$DIST" "DPIBulletHellRe-linux"
+# O publicado diz ainda o tamanho e o resumo do pacote, que nao cabem dentro dele.
+{ cat "$PACOTE/versao.txt"; echo "download: $(stat -c %s "$PACOTE.tar.gz")"
+  echo "sha256: $(sha256sum "$PACOTE.tar.gz" | cut -d' ' -f1)"; } > "$DIST/versao.txt"
 echo "== pronto: $PACOTE.tar.gz ($(du -h "$PACOTE.tar.gz" | cut -f1))"

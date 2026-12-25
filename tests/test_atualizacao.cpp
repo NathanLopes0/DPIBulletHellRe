@@ -38,15 +38,15 @@ TEST_CASE("Atualizacao: le o versao.txt da pasta e o publicado") {
 
 TEST_CASE("Atualizacao: ha versao nova quando a publicada e outra") {
 
-    CHECK(Atualizacao::HaNova({"2.30", 0}, {"2.31", 100}));
-    CHECK_FALSE(Atualizacao::HaNova({"2.31", 0}, {"2.31", 100}));
+    CHECK(Atualizacao::HaNova({"2.30", 0, 0}, {"2.31", 100, 0}));
+    CHECK_FALSE(Atualizacao::HaNova({"2.31", 0, 0}, {"2.31", 100, 0}));
     // Antes dos numeros, a versao era o commit.
-    CHECK(Atualizacao::HaNova({"d5787b5", 0}, {"2.31", 100}));
+    CHECK(Atualizacao::HaNova({"d5787b5", 0, 0}, {"2.31", 100, 0}));
 }
 
 TEST_CASE("Atualizacao: uma resposta que nao e um versao.txt nao atualiza nada") {
 
-    const Versao daPasta{"2.30", 0};
+    const Versao daPasta{"2.30", 0, 0};
     CHECK_FALSE(Atualizacao::HaNova(daPasta, Atualizacao::Ler("")));
     CHECK_FALSE(Atualizacao::HaNova(daPasta, Atualizacao::Ler("<!DOCTYPE html>\ndownload: 100\n")));
     // Sem o tamanho do zip nao ha como mostrar o andamento nem conferir o que veio.
@@ -63,4 +63,14 @@ TEST_CASE("Atualizacao: o andamento do download") {
     constexpr long long MB = 1024 * 1024;
     CHECK(Atualizacao::Andamento(8 * MB + MB / 5, 17 * MB + 6 * MB / 10) == "8,2 de 17,6 MB");
     CHECK(Atualizacao::Andamento(0, 2 * MB) == "0,0 de 2,0 MB");
+}
+
+TEST_CASE("Atualizacao: com a ordem dos commits, so a mais nova conta") {
+
+    // O pacote do Linux segue a master. Um feito a mao, de um commit que ela ainda nao tem, fica.
+    CHECK(Atualizacao::HaNova({"2.0", 0, 900}, {"2.1", 100, 910}));
+    CHECK_FALSE(Atualizacao::HaNova({"abc1234", 0, 1200}, {"2.1", 100, 910}));
+    CHECK_FALSE(Atualizacao::HaNova({"abc1234", 0, 910}, {"2.1", 100, 910}));
+
+    CHECK(Atualizacao::Ler("2.1\ncommit: abc\nordem: 910\ndownload: 100\n").ordem == 910);
 }
