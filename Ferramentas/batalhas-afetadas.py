@@ -196,6 +196,7 @@ NENHUMA = [r'.*\.md$', r'^Documentacao/', r'^tests/', r'^Ferramentas/.*\.py$', r
 # O que aparece em jogo mas nao mexe na nota.
 FUMACA_REGRAS = [r'^\.github/', r'^Source/Personagem/', r'^Source/Interface/', r'^Source/Pesquisa/',
                  r'^Source/Scenes/(?!Battle/)', r'^Assets/personagens\.json$', r'^Assets/Player/',
+                 r'^Assets/como-jogar\.json$', r'^Assets/Manual/',   # so a tela Como Jogar os le
                  r'^Assets/.*\.(png|jpg|bmp|wav|ogg|mp3|ttf|otf)$', r'^Ferramentas/executavel-',
                  r'^Ferramentas/(titulo|icone)/']
 
