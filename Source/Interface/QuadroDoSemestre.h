@@ -20,6 +20,13 @@ namespace QuadroDoSemestre {
     /// SEMESTRE" (reprovou numa) ou "SEMESTRE TRANCADO" (desistiu).
     std::string Titulo(const Semestre::Andamento& a);
 
+    /// O titulo da faixa do modo, na tela de dificuldade: "MODO SEMESTRE" - ou, com um semestre guardado na prova
+    /// 'prova' (1, 2, 3...) de 'quantas', "CONTINUAR O SEMESTRE: PROVA 4 DE 8". Zero, sem nenhum.
+    std::string DaFaixa(int prova, int quantas);
+
+    /// Entre as provas, com o semestre guardado (Game::GuardarSemestre): que da para sair, e que no meio da prova nao.
+    std::string Guardado();
+
     /// A linha de baixo do titulo: a prova da vez e o CR ate aqui; no fim, como acabou.
     std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);
 

@@ -44,6 +44,7 @@
 #include "../Scenes/EscolhaDoAprendizado.h"
 #include "../Curso/Aprendizados/Cartas.h"
 #include "../Curso/SemestreArquivo.h"
+#include "../Curso/SemestreGuardadoArquivo.h"
 #include "../Regras/Variacao.h"
 #include "../Scenes/Battle/Battle.h"
 #include "../Actors/Teachers/BossFactory/Chefes.h"
@@ -469,8 +470,8 @@ void Game::AtualizarGabinete(const float deltaTime)
                 static_cast<double>(mGabinete.ociosidade), static_cast<int>(destino));
         mScene->AoSairPorOciosidade();
         // O semestre largado no meio acaba aqui, e vai para a ficha como trancado (D13) - antes de soltar o
-        // aluno: o proximo comeca do zero.
-        if (mSemestre && !mSemestre->Acabou()) TrancarSemestre();
+        // aluno: o proximo comeca do zero. O que parou entre as provas esta guardado, e espera por ele.
+        if (mSemestre && !mSemestre->Acabou() && !mSemestreGuardado) TrancarSemestre();
         SairDoSemestre();
         JogarComoVisitante();
         RequestSceneChange(destino);
@@ -1340,7 +1341,6 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         SDL_Log("SEMESTRE: as regras tem problema (Assets/semestre.json); o modo nao comeca.");
         return false;
     }
-    if (!mSemestre) mNivelAntesDoSemestre = mDificuldade;
     std::vector<std::string> codigos;
     for (const Semestre::Prova& p : provas) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
 
@@ -1370,11 +1370,9 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         melhorias.push_back(HorasDoSemestre::EfeitosDe(Semestre::Carregadas().horas, niveis));
         if (niveis.Soma() > 0) SDL_Log("SEMESTRE: com as melhorias %s", HorasDoSemestre::Chaves(niveis).c_str());
     }
-    mSemestre.emplace(std::move(provas), std::move(cadernos), std::move(melhorias));
-    mSementeDoSemestre = semente;
-    mFimDoSemestreRegistrado = false;
-    mFrasesDoFimDoSemestre.clear();
-    mHorasDoFimDoSemestre = 0;
+    const Semestre::Regras& regras = Semestre::Carregadas();
+    PorEmJogo(Semestre::Andamento(std::move(provas), std::move(cadernos), std::move(melhorias)), semente,
+              ModoDoRecorde() == Progresso::Modo::Dupla ? regras.sequenciaDaDupla : regras.sequencia);
     // --etapa: as provas de antes ficam aprovadas, raspando, e o que se escolheu nelas ja esta no caderno.
     for (int k = 1; k < etapa; ++k) {
         mSemestre->Registrar(Progresso::kNotaDeAprovacao);
@@ -1409,6 +1407,51 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     return true;
 }
 
+void Game::PorEmJogo(Semestre::Andamento a, const std::uint32_t semente, const int sequencia) {
+    if (!mSemestre) mNivelAntesDoSemestre = mDificuldade;
+    mSemestre.emplace(std::move(a));
+    mSementeDoSemestre = semente;
+    mSequenciaDoSemestre = sequencia;
+    mSemestreGuardado = false;
+    mFimDoSemestreRegistrado = false;
+    mFrasesDoFimDoSemestre.clear();
+    mHorasDoFimDoSemestre = 0;
+}
+
+std::vector<std::string> Game::MatriculasEmJogo() const {
+    std::vector<std::string> matriculas;
+    for (size_t quem = 0; quem < QuantosJogadores(); ++quem) matriculas.push_back(MatriculaDe(quem));
+    return matriculas;
+}
+
+bool Game::GuardarSemestre() {
+    if (!mSemestre || mSemestre->Acabou()) return false;
+    mSemestreGuardado = SemestreGuardadoArquivo::Gravar(
+        {mSementeDoSemestre, mSequenciaDoSemestre, MatriculasEmJogo(), mSemestre->Tirar()});
+    return mSemestreGuardado;
+}
+
+void Game::EsquecerSemestreGuardado() {
+    mSemestreGuardado = false;
+    SemestreGuardadoArquivo::Apagar(MatriculasEmJogo());
+}
+
+std::optional<Game::ProvaGuardada> Game::SemestreParaContinuar() const {
+    const auto guardado = SemestreGuardadoArquivo::Carregar(MatriculasEmJogo());
+    if (!guardado) return std::nullopt;
+    return ProvaGuardada{static_cast<int>(guardado->retrato.notas.size()) + 1,
+                         static_cast<int>(guardado->retrato.provas.size())};
+}
+
+bool Game::ContinuarSemestre() {
+    const auto guardado = SemestreGuardadoArquivo::Carregar(MatriculasEmJogo());
+    if (!guardado) return false;
+    PorEmJogo(Semestre::Andamento::De(guardado->retrato), guardado->semente, guardado->sequencia);
+    mSemestreGuardado = true;
+    SDL_Log("SEMESTRE: semente %u, de volta a prova %d", mSementeDoSemestre, mSemestre->Feitas() + 1);
+    return true;
+}
+
 bool Game::FocoDoPiloto() const {
     return mSimulacao.FocoDoPiloto(mQuadro);
 }
@@ -1428,6 +1471,8 @@ void Game::IrParaAProvaDoSemestre() {
         RequestSceneChange(Scene::SceneType::Semestre);
         return;
     }
+    // Da prova em diante nao ha volta: quem sai no meio dela nao a refaz.
+    EsquecerSemestreGuardado();
     mSelectedStage = prova->materia;
     mOrientador = -1;
     mDificuldade = prova->nivel;
@@ -1536,6 +1581,7 @@ void Game::SeguirNoSemestre() { RequestSceneChange(CenaDoSemestre()); }
 
 void Game::TrancarSemestre() {
     if (!mSemestre) return;
+    EsquecerSemestreGuardado();
     mSemestre->Trancar();
     SDL_Log("SEMESTRE: trancado depois de %d prova(s).", mSemestre->Feitas());
     RegistrarFimDoSemestre();
@@ -1559,8 +1605,7 @@ void Game::RegistrarFimDoSemestre() {
     marca.cr = mSemestre->CR();
     marca.concluido = mSemestre->Concluido();
     marca.quando = Relogio::Agora();
-    const Semestre::Regras& regras = Semestre::Carregadas();
-    marca.sequencia = ModoDoRecorde() == Progresso::Modo::Dupla ? regras.sequenciaDaDupla : regras.sequencia;
+    marca.sequencia = mSequenciaDoSemestre;
 
     // Em dupla as provas e o CR sao dos dois; o caderno, o recorde e as mencoes, de cada um.
     mFrasesDoFimDoSemestre.assign(mSessoes.size(), "");
@@ -1679,6 +1724,7 @@ void Game::SairSeOSemestreAcabou() const {
 void Game::SairDoSemestre() {
     if (!mSemestre) return;
     mSemestre.reset();
+    mSemestreGuardado = false;   // o do disco fica, para continuar
     mDificuldade = mNivelAntesDoSemestre;
 }
 

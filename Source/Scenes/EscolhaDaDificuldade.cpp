@@ -30,6 +30,7 @@
 #include "../Curso/SemestreArquivo.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/QuadroDasMelhorias.h"
+#include "../Interface/QuadroDoSemestre.h"
 #include "../Regras/Variacao.h"
 
 namespace {
@@ -205,6 +206,7 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
     for (const Semestre::Etapa& e : Semestre::Carregadas().etapas) niveis.push_back(e.nivel);
     const int quantas = static_cast<int>(niveis.size());
     const bool novidade = mGame->SemestreENovidade();
+    const auto guardado = mGame->SemestreParaContinuar();
     // Na revelacao quem poe a faixa em cena e ela, e nao a fila dos cartoes.
     const bool naFila = !mGame->SemestreParaRevelar();
     const auto acrescentar = [&](Actor* ator, const int fila) {
@@ -229,7 +231,8 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
         return acrescentar(Texto(conteudo, x + onde.x, y + onde.y, tamanho, larguraMaxima, 1, kOrdemDoTextoDaFaixa), kFaixa)
             ->GetComponent<DrawTextComponent>();
     };
-    mTextosDaFaixa.push_back(texto("MODO SEMESTRE", Vector2(0.0f, kTituloDaFaixaEm), 34, 600));
+    mTextosDaFaixa.push_back(texto(QuadroDoSemestre::DaFaixa(guardado ? guardado->prova : 0, guardado ? guardado->quantas : 0),
+                                   Vector2(0.0f, kTituloDaFaixaEm), 34, 700));
     mTextosDaFaixa.back()->SetColor(Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
     for (int k = 0; k < quantas; ++k) {
         const Vector2 lugar = DrawTrilhaDoSemestreComponent::LugarDaProva(k, quantas);
@@ -457,10 +460,11 @@ void EscolhaDaDificuldade::OnProcessInput(const Uint8* keyState) {
 
     if (mBordaConfirmar.Bateu(confirmar)) {
         if (mCursor.onde == Semestre::Cursor::Em::Semestre) {
+            // O que ficou no meio continua; para comecar outro, tranca-se esse na tela dele.
             // Cada semestre com a sua semente: o plano sorteado sai no log (Game::ComecarSemestre). Quem tem o
             // Veterano escolhe um poder antes da primeira prova.
             Confirmar([this] {
-                if (mGame->ComecarSemestre(Variacao::SementeNova())) mGame->SeguirNoSemestre();
+                if (mGame->ContinuarSemestre() || mGame->ComecarSemestre(Variacao::SementeNova())) mGame->SeguirNoSemestre();
             });
             return;
         }

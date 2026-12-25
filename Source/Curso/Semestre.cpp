@@ -444,6 +444,40 @@ Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Cadern
     mEstrelas.assign(mCadernos.size(), 0);
 }
 
+Retrato Andamento::Tirar() const {
+    Retrato r;
+    r.provas = mProvas;
+    r.notas = mNotas;
+    r.substituida = mSubstituida;
+    for (std::size_t quem = 0; quem < Alunos(); ++quem) {
+        r.alunos.push_back({mCadernos[quem], mMelhorias[quem], mEscolhas[quem], mPoderes[quem], mTrocas[quem],
+                            mTrocasDaMonitoria[quem], mSobrouTroca[quem], mEstrelas[quem]});
+    }
+    return r;
+}
+
+Andamento Andamento::De(const Retrato& r) {
+    std::vector<Aprendizados::Caderno> cadernos;
+    std::vector<HorasDoSemestre::Efeitos> melhorias;
+    for (const Retrato::Aluno& a : r.alunos) {
+        cadernos.push_back(a.caderno);
+        melhorias.push_back(a.melhorias);
+    }
+    Andamento volta(r.provas, std::move(cadernos), std::move(melhorias));
+    volta.mNotas = r.notas;
+    volta.mSubstituida = r.substituida;
+    for (std::size_t quem = 0; quem < r.alunos.size(); ++quem) {
+        const Retrato::Aluno& a = r.alunos[quem];
+        volta.mEscolhas[quem] = a.escolhas;
+        volta.mPoderes[quem] = a.poderes;
+        volta.mTrocas[quem] = a.trocas;
+        volta.mTrocasDaMonitoria[quem] = a.trocasDaMonitoria;
+        volta.mSobrouTroca[quem] = a.sobrouTroca;
+        volta.mEstrelas[quem] = a.estrelas;
+    }
+    return volta;
+}
+
 const Prova* Andamento::Atual() const {
     return Acabou() ? nullptr : &mProvas[mNotas.size()];
 }

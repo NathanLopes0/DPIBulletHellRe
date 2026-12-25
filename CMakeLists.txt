@@ -328,6 +328,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Agravantes/Zonas.h
         Source/Curso/SemestreArquivo.cpp
         Source/Curso/SemestreArquivo.h
+        Source/Curso/SemestreGuardado.cpp
+        Source/Curso/SemestreGuardado.h
+        Source/Curso/SemestreGuardadoArquivo.cpp
+        Source/Curso/SemestreGuardadoArquivo.h
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
@@ -1169,6 +1173,7 @@ add_executable(dpi_tests
         tests/test_semestre_aparece.cpp
         tests/test_nas_pilastras.cpp
         tests/test_semestre_em_dupla.cpp
+        tests/test_semestre_guardado.cpp
         tests/test_quadro_dos_poderes.cpp
         tests/test_agravantes.cpp
         tests/test_zonas.cpp
@@ -1335,6 +1340,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Previas/INF420.cpp
         Source/Curso/Aprendizados/Previas/INF451.cpp
         Source/Curso/Semestre.cpp
+        Source/Curso/SemestreGuardado.cpp
         Source/Curso/Agravantes/Agravantes.cpp
         Source/Curso/Agravantes/Zonas.cpp
         Source/Curso/Materias.h

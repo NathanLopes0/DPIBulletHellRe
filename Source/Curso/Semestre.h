@@ -160,6 +160,25 @@ namespace Semestre {
     Aprendizados::Caderno CadernoDoPiloto(const std::vector<std::string>& codigos, int aprovadas, std::uint32_t semente,
                                           Escolha escolha = Escolha::Rodizio, std::size_t quem = 0);
 
+    /// Um semestre em curso por inteiro, para guardar e continuar depois (SemestreGuardado.h).
+    struct Retrato {
+        /// O que e de cada aluno: os campos de Andamento de mesmo nome.
+        struct Aluno {
+            Aprendizados::Caderno caderno;
+            HorasDoSemestre::Efeitos melhorias;
+            int escolhas = 0;
+            int poderes = 0;
+            int trocas = kTrocas;
+            int trocasDaMonitoria = 0;
+            bool sobrouTroca = false;
+            int estrelas = 0;
+        };
+        std::vector<Prova> provas;
+        std::vector<float> notas;
+        int substituida = -1;
+        std::vector<Aluno> alunos;
+    };
+
     /// O semestre em curso: as provas, as notas tiradas, a prova da vez e o caderno do aluno. Na dupla
     /// (S11), as provas e as notas sao dos dois, e cada um tem o caderno e a escolha dele.
     class Andamento {
@@ -170,6 +189,11 @@ namespace Semestre {
         /// que as horas complementares de cada um compraram; quem falta nela nao tem nenhuma.
         Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Caderno> cadernos,
                   std::vector<HorasDoSemestre::Efeitos> melhorias = {});
+
+        /// Como ele esta agora. So de um semestre em curso: o que acabou nao se continua.
+        [[nodiscard]] Retrato Tirar() const;
+        /// O semestre continua de onde o retrato foi tirado, com as mesmas escolhas por fazer.
+        static Andamento De(const Retrato& r);
 
         [[nodiscard]] std::size_t Alunos() const { return mCadernos.size(); }
 
