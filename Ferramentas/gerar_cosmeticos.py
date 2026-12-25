@@ -644,44 +644,52 @@ def trem():
 
 
 def onibus():
-    """O Capivarao, com a cara, as orelhas e a laranja da capivara, levando gente para o RU 2."""
+    """O Capivarao, pela foto da UFV: branco, de para-choque azul, com as faixas coloridas atras e a capivara
+    no circulo. A do volante e invencao nossa."""
+    vidro, tijolo, ouro = (78, 98, 136, 255), (232, 82, 48, 255), (246, 186, 60, 255)
+    azul, claro = CORES["b"], CORES["c"]
     quadros = []
     for k in range(2):
-        img = vazia(46, 27)
+        img = vazia(52, 26)
         d = ImageDraw.Draw(img)
         # Tudo balanca, menos as rodas.
         y = 1 - k
-        d.ellipse((30, 3 + y, 33, 8 + y), fill=CORES["m"])
-        d.rectangle((31, 5 + y, 32, 7 + y), fill=CORES["M"])
-        d.ellipse((35, 2 + y, 39, 6 + y), fill=CORES["o"])
-        d.line((38, 1 + y, 39, 1 + y), fill=CORES["v"])
-        d.point((36, 3 + y), fill=CORES["y"])
-        d.rounded_rectangle((1, 8 + y, 38, 21 + y), 3, fill=CORES["m"])
-        d.rounded_rectangle((27, 7 + y, 44, 21 + y), 4, fill=CORES["m"])
-        d.line((4, 8 + y, 27, 8 + y), fill=CORES["n"])
-        d.line((31, 7 + y, 41, 7 + y), fill=CORES["n"])
-        d.rectangle((1, 19 + y, 41, 21 + y), fill=CORES["M"])
-        d.line((1, 17 + y, 28, 17 + y), fill=CORES["e"])
-        d.line((1, 18 + y, 28, 18 + y), fill=CORES["R"])
-        for x, pele, cabelo in ((3, "n", "k"), (10, "M", "k"), (17, "e", "o")):
-            d.rectangle((x, 10 + y, x + 5, 15 + y), fill=CORES["c"])
-            d.rectangle((x + 1, 11 + y, x + 4, 15 + y), fill=CORES[pele])
-            d.line((x + 1, 11 + y, x + 4, 11 + y), fill=CORES[cabelo])
-            d.line((x + 1, 11 + y, x + 1, 13 + y), fill=CORES[cabelo])
-            d.point([(x + 2, 13 + y), (x + 4, 13 + y)], fill=ESCURO)
-        # A porta.
-        d.rectangle((24, 10 + y, 28, 19 + y), fill=CORES["W"])
-        d.line((26, 10 + y, 26, 19 + y), fill=CORES["G"])
-        # O olho, o focinho e o farol.
-        d.rectangle((35, 10 + y, 36, 12 + y), fill=ESCURO)
-        d.point((35, 10 + y), fill=CORES["w"])
-        d.rectangle((42, 9 + y, 43, 10 + y), fill=ESCURO)
-        d.line((39, 16 + y, 44, 16 + y), fill=CORES["M"])
-        d.rectangle((43, 18 + y, 44, 19 + y), fill=CORES["y"])
-        for x in (6, 31):
-            d.ellipse((x, 18, x + 7, 25), fill=CORES["K"])
-            d.rectangle((x + 2, 20, x + 5, 23), fill=CORES["g"])
-            d.point((x + (2 if k else 5), 20), fill=CORES["w"])
+        # O ar condicionado e a lataria, inclinada na frente.
+        d.rectangle((9, 1 + y, 20, 2 + y), fill=CORES["W"])
+        d.polygon([(2, 3 + y), (45, 3 + y), (48, 6 + y), (50, 13 + y), (50, 20 + y), (1, 20 + y), (1, 4 + y)], fill=CORES["w"])
+        # As faixas: arcos na lataria, e em pe na beirada do teto.
+        arcos = (claro, azul, ouro, azul, tijolo, claro, azul, tijolo, ouro)
+        for px in range(1, 34):
+            for py in range(13, 21):
+                n = int((30.5 - math.hypot(px - 1, py - 24)) // 3)
+                if n >= 0:
+                    d.point((px, py + y), fill=arcos[n])
+        for n, cor in enumerate((ouro, azul, tijolo, azul, claro, tijolo, azul, claro, ouro)):
+            d.rectangle((2 + 3 * n, 4 + y, 4 + 3 * n, 5 + y), fill=cor)
+        # As janelas, com a turma e quem dirige.
+        d.rectangle((1, 6 + y, 40, 12 + y), fill=CORES["K"])
+        for x, pele, cabelo in ((3, "n", "k"), (10, "M", "k"), (17, "e", "o"), (24, "n", "M")):
+            d.rectangle((x, 7 + y, x + 5, 11 + y), fill=vidro)
+            d.rectangle((x + 1, 8 + y, x + 4, 11 + y), fill=CORES[pele])
+            d.line((x + 1, 8 + y, x + 4, 8 + y), fill=CORES[cabelo])
+            d.line((x + 1, 8 + y, x + 1, 10 + y), fill=CORES[cabelo])
+            d.point([(x + 2, 10 + y), (x + 4, 10 + y)], fill=ESCURO)
+        d.rectangle((32, 7 + y, 38, 12 + y), fill=claro)
+        por(img, arte([".m....", "mmmmm.", "mmkmmm", "mmmmmm", "mmmmM."]), 32, 8 + y)
+        d.polygon([(43, 5 + y), (47, 5 + y), (49, 12 + y), (43, 12 + y)], fill=claro)
+        d.line((45, 6 + y, 46, 9 + y), fill=CORES["w"])
+        # O nome vira um rabisco: quando ele anda para a esquerda, a arte sai espelhada.
+        d.rounded_rectangle((23, 13 + y, 34, 17 + y), 1, fill=tijolo)
+        por(img, arte(["w.w.w.w.w.", "wwwwwwwwww", ".w.w.w.w.w"]), 24, 14 + y)
+        por(img, arte(["..YYYYY..", ".YwwwwwY.", "YwwwwmwwY", "YwwmmmmmY", "YwmmmkmmY", "YmmmmmmmY", "YmmmmmMMY", ".YmmmmwY.",
+                       "..YYYYY.."]), 14, 12 + y)
+        d.polygon([(43, 18 + y), (50, 16 + y), (50, 20 + y), (43, 20 + y)], fill=azul)
+        d.rectangle((48, 14 + y, 49, 15 + y), fill=CORES["y"])
+        for x in (5, 35):
+            d.pieslice((x - 1, 15 + y, x + 8, 24 + y), 180, 360, fill=ESCURO)
+            d.ellipse((x, 17, x + 7, 24), fill=CORES["K"])
+            d.rectangle((x + 2, 19, x + 5, 22), fill=CORES["W"])
+            d.point([(x + (2 if k else 5), 19), (x + (5 if k else 2), 22)], fill=CORES["G"])
         quadros.append(contorno(img))
     return quadros
 
@@ -1292,27 +1300,20 @@ def icone_da_lata():
 
 
 def icone_do_capivarao():
-    # De frente, com o letreiro. Em jogo ele nao tem um: quando anda para a esquerda, sairia espelhado.
+    # De frente, com o letreiro, e a capivara no volante.
     img = vazia(24, 24)
     d = ImageDraw.Draw(img)
     for x in (4, 16):
         d.rectangle((x, 20, x + 3, 22), fill=CORES["K"])
-        d.ellipse((x - 1, 2, x + 4, 7), fill=CORES["m"])
-        d.rectangle((x + 1, 4, x + 2, 5), fill=CORES["M"])
-    d.ellipse((9, 1, 14, 6), fill=CORES["o"])
-    d.line((13, 1, 14, 1), fill=CORES["v"])
-    d.point((10, 2), fill=CORES["y"])
-    d.rounded_rectangle((2, 5, 21, 20), 3, fill=CORES["m"])
-    d.rectangle((2, 18, 21, 20), fill=CORES["M"])
-    d.rectangle((5, 5, 17, 11), fill=ESCURO)
-    por(img, escrito("RU2", "y"), 6, 6)
-    for x, brilho, farol in ((4, 4, 3), (18, 18, 19)):
-        d.rectangle((x, 13, x + 1, 15), fill=ESCURO)
-        d.point((brilho, 13), fill=CORES["w"])
-        d.rectangle((farol, 18, farol + 1, 19), fill=CORES["y"])
-    d.rounded_rectangle((7, 13, 16, 19), 2, fill=CORES["n"])
-    d.point([(10, 15), (13, 15)], fill=ESCURO)
-    d.line((10, 17, 13, 17), fill=CORES["M"])
+    d.rounded_rectangle((2, 1, 21, 20), 3, fill=CORES["w"])
+    d.rectangle((3, 2, 20, 14), fill=ESCURO)
+    por(img, escrito("RU2", "y"), 6, 3)
+    d.rectangle((4, 9, 19, 14), fill=CORES["c"])
+    por(img, arte([".m....m.", "mmmmmmmm", "mkmmmmkm", "mmmmmmmm", "mMMkkMMm", "mMMMMMMm"]), 8, 9)
+    d.rectangle((2, 18, 21, 20), fill=CORES["b"])
+    d.rectangle((8, 18, 15, 19), fill=CORES["K"])
+    for x in (3, 18):
+        d.rectangle((x, 16, x + 2, 17), fill=CORES["y"])
     return contorno(img)
 
 
