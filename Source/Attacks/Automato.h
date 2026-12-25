@@ -79,6 +79,29 @@ namespace Automato {
 
     void Trocar(Leitura& l);
 
+    // ---- O aviso da transicao ----
+
+    /// O passo que o proximo Ler vai dar, sem andar. 'trocaAntes': o intercambio cai antes dele, e a
+    /// letra ja vem trocada. Com a palavra no fim, a letra e 0.
+    Passo Previsto(const Leitura& l, bool trocaAntes);
+
+    struct Ponto { float x = 0.0f; float y = 0.0f; };
+
+    /// A seta de um estado a outro, como o diagrama a desenha (gerar_vladimir.py): uma curva de Bezier de
+    /// tres pontos, de borda a borda - ou o laco, embaixo do estado. De q1 a q0 nao ha seta no diagrama: e
+    /// a volta ao inicio depois da palavra, uma curva por cima.
+    struct Seta {
+        Ponto de;
+        Ponto controle;
+        Ponto ate;
+        /// O ponto 'u' (0 a 1) da curva.
+        [[nodiscard]] Ponto Em(float u) const;
+    };
+    Seta SetaDe(int de, int para);
+
+    /// O raio do anel de um estado no desenho.
+    constexpr float kRaioDoEstado = 84.0f;
+
     /// "q0", "q1"... com o indice em subscrito, em UTF-8: "q₁".
     std::string NomeDoEstado(int q);
 

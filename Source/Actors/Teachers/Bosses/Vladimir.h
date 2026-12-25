@@ -61,7 +61,11 @@ private:
     // ---- O automato da fase 1 ----
 
     void AtualizarAutomato();
-
+    /// Para onde ele vai no proximo passo: os pontos correm pela seta, e o estado de destino ganha um arco
+    /// que se enche ate a hora - o relogio do aviso da troca de lugar (EfeitoDaTroca).
+    void DesenharOAviso(float agora);
+    /// Um arco de 'fracao' de volta em volta de 'centro', a partir de cima, no sentido do relogio.
+    void Arco(Vector2 centro, float raio, float fracao, SDL_Color cor);
 
     [[nodiscard]] static Vector2 CentroDoEstado(int q);
 
@@ -72,6 +76,7 @@ private:
 
     Automato::Leitura mLeitura;
     Momento mMomento = Momento::Anuncio;
+    int mTrocas = 0;                  ///< quantos intercambios a fase ja teve
     bool mNoAutomato = false;
     bool mAutomatoFormado = false;
     float mProximoPasso = 0.0f;
@@ -92,11 +97,16 @@ private:
     static constexpr float kPasso = 1.1f;
     static constexpr float kVeredito = 1.3f;
 
+    /// Quanto do passo ele ainda gasta chegando ao estado: o aviso do proximo comeca depois.
+    static constexpr float kChegando = 0.3f;
+
     // ---- O compilador da fase 2 ----
 
     void AtualizarCompilador(float deltaTime);
     void ComecarRodada(int rodada, float inicio);
-    void DesenharArestas();
+    /// A arvore: as arestas, como as setas do automato, e o no que vai virar instrucao, 't' segundos
+    /// depois de a rodada comecar, com o arco que se enche ate ela sair.
+    void DesenharArvore(float t);
 
     /// Dispara 'gatilho' de 'onde', no rumo 'rumo' - ou mirado no aluno, sem rumo -, com a cara
     /// 'cara' no que nascer. Devolve o que nasceu.
@@ -134,6 +144,9 @@ private:
 
     /// Quao depressa um no chega ao lugar dele na arvore (Ancora::Aproximar).
     static constexpr float kRapidezDoNo = 9.0f;
+
+    /// O raio do anel de um no, no desenho (gerar_vladimir.py).
+    static constexpr float kRaioDoNo = 20.0f;
 
     // ---- A fita da fase 3 ----
 

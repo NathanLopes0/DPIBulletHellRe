@@ -5,6 +5,7 @@
 #include "Vladimir.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 #include "../../../Motor/Random.h"
@@ -22,9 +23,20 @@
 #include "BossesProjectiles/BossProjectile.h"
 
 namespace {
-    /// As arestas da arvore: o azul do diagrama do automato, esmaecido.
-    constexpr SDL_Color kAresta{150, 170, 230, 150};
-    constexpr int kOrdemDasLinhas = 84;   // embaixo dos nos e das marcas (ordemDeDesenho 88 e 90)
+    /// As arestas da arvore: a cor das setas do diagrama do automato.
+    constexpr SDL_Color kAresta{200, 215, 235, 150};
+    /// Por cima do diagrama e dos estados (85 e 86), e embaixo dos nos e de todo tiro (88 a 90).
+    constexpr int kOrdemDasLinhas = 87;
+
+    /// O aviso: a cor da letra que ele vai ler, e o claro do estado aceso.
+    constexpr SDL_Color kCorDoA{236, 196, 110, 255};
+    constexpr SDL_Color kCorDoB{150, 170, 240, 255};
+    constexpr SDL_Color kClaro{235, 245, 255, 255};
+
+    /// 'cor' com a opacidade 'a', de 0 a 1.
+    SDL_Color Com(const SDL_Color cor, const float a) {
+        return {cor.r, cor.g, cor.b, static_cast<Uint8>(std::clamp(a, 0.0f, 1.0f) * 255.0f)};
+    }
 
     /// A fita: as casas esmaecidas, e a cabeca no ambar do "a".
     constexpr SDL_Color kCasaDaFita{110, 120, 150, 110};
@@ -221,6 +233,7 @@ Vector2 Vladimir::CentroDoEstado(const int q) {
 }
 
 void Vladimir::OnIntercambio() {
+    ++mTrocas;
     const auto* batalha = Batalha();
     if (!batalha || !batalha->GerenteDeProjeteis()) return;
 
@@ -261,6 +274,7 @@ void Vladimir::AtualizarAutomato() {
     if (!noAutomato) {
         if (mNoAutomato) {
             for (BossProjectile* p : NoPosto(Automato::kPostoDosEstados)) p->Kill();
+            if (mLinhas) mLinhas->Limpar();
             if (!mAnuncioDoAutomato.empty()) RegistrarAnuncio(Automato::kFaseDoAutomato, mAnuncioDoAutomato);
             mNoAutomato = false;
             mAlvo.reset();
@@ -269,6 +283,7 @@ void Vladimir::AtualizarAutomato() {
     }
     if (!mNoAutomato) {
         mNoAutomato = true;
+        mTrocas = 0;
         mAutomatoFormado = false;
         mMomento = Momento::Anuncio;
         mProximoPasso = kPrimeiraPalavra;
@@ -321,6 +336,83 @@ void Vladimir::AtualizarAutomato() {
             if ((p->GetPosition() - CentroDoEstado(q)).LengthSq() > 1.0f) continue;
             const std::string cara = CaraDoEstado(q, lendo && q == mLeitura.estado);
             if (anim->GetAnimation() != cara) anim->SetAnimation(cara);
+        }
+    }
+    DesenharOAviso(agora);
+}
+
+void Vladimir::Arco(const Vector2 centro, const float raio, const float fracao, const SDL_Color cor) {
+    constexpr int kLados = 48;
+    const float cheio = std::clamp(fracao, 0.0f, 1.0f);
+    const auto ponto = [&](const float volta) {
+        const float a = Math::TwoPi * volta - Math::Pi / 2.0f;
+        return centro + Vector2(Math::Cos(a), Math::Sin(a)) * raio;
+    };
+    for (int k = 0; static_cast<float>(k) < cheio * kLados; ++k) {
+        Linha(ponto(static_cast<float>(k) / kLados), ponto(std::min(cheio, static_cast<float>(k + 1) / kLados)), cor);
+    }
+}
+
+void Vladimir::DesenharOAviso(const float agora) {
+    ComecarLinhas(kOrdemDasLinhas);
+    if (!mLinhas) return;
+
+    // Lendo, a proxima letra diz para onde; no veredito, ele volta ao inicio. Com a palavra lida e o
+    // veredito por dar, ele fica onde esta.
+    int para = Automato::kInicial;
+    SDL_Color cor = kClaro;
+    float passo = kVeredito;
+    if (mMomento == Momento::Lendo) {
+        if (Automato::Terminou(mLeitura)) return;
+        const auto troca = IntercambioDaFase(Automato::kFaseDoAutomato);
+        const bool trocaAntes = troca && troca->first > 0.0f &&
+                                std::floor(mProximoPasso / troca->first) > static_cast<float>(mTrocas);
+        const Automato::Passo previsto = Automato::Previsto(mLeitura, trocaAntes);
+        para = previsto.para;
+        cor = previsto.letra == 'a' ? kCorDoA : kCorDoB;
+        passo = kPasso;
+    } else if (mMomento == Momento::Anuncio || mLeitura.estado == Automato::kInicial) {
+        return;
+    }
+
+    const float proximidade = 1.0f - (mProximoPasso - agora) / (passo - kChegando);
+    if (proximidade <= 0.0f) return;
+    const float forca = std::min(1.0f, 0.5f + 0.7f * proximidade);
+
+    // A seta: os pontos correm por ela, e aparecem de onde ele esta para onde vai.
+    const Automato::Seta seta = Automato::SetaDe(mLeitura.estado, para);
+    const auto em = [&](const float u) {
+        const Automato::Ponto p = seta.Em(u);
+        return Vector2(p.x, p.y);
+    };
+    constexpr float kEntrePontos = 26.0f;
+    float comprimento = 0.0f;
+    for (int k = 0; k < 16; ++k) {
+        comprimento += (em(static_cast<float>(k + 1) / 16.0f) - em(static_cast<float>(k) / 16.0f)).Length();
+    }
+    const int pontos = std::max(3, static_cast<int>(comprimento / kEntrePontos));
+    const float andar = std::fmod(agora * 5.0f, 1.0f);
+    const float ate = std::min(1.0f, 2.5f * proximidade);
+    const float lado = 3.0f + 2.0f * proximidade;
+    for (int k = 0; k < pontos; ++k) {
+        const float u = (static_cast<float>(k) + andar) / static_cast<float>(pontos);
+        if (u > ate) break;
+        mLinhas->Preencher(em(u) - Vector2(lado, lado), em(u) + Vector2(lado, lado), Com(cor, forca));
+    }
+
+    // O destino: o arco se enche ate a hora, e os cantos se fecham nele.
+    const Vector2 centro = CentroDoEstado(para);
+    mLinhas->Clarear(centro, Automato::kRaioDoEstado, Com(cor, 0.35f * forca));
+    for (int k = 0; k < 5; ++k) Arco(centro, Automato::kRaioDoEstado + 4.0f + static_cast<float>(k), proximidade, Com(cor, forca));
+    const float fora = Automato::kRaioDoEstado + 12.0f + 26.0f * (1.0f - proximidade);
+    constexpr float kBraco = 24.0f;
+    for (const float sx : {-1.0f, 1.0f}) {
+        for (const float sy : {-1.0f, 1.0f}) {
+            for (const float g : {0.0f, 2.0f}) {
+                const Vector2 canto = centro + Vector2(sx * (fora + g), sy * (fora + g));
+                Linha(canto, canto - Vector2(sx * kBraco, 0.0f), Com(g > 0.0f ? cor : kClaro, forca));
+                Linha(canto, canto - Vector2(0.0f, sy * kBraco), Com(g > 0.0f ? cor : kClaro, forca));
+            }
         }
     }
 }
@@ -491,10 +583,10 @@ void Vladimir::AtualizarCompilador(const float deltaTime) {
         no->SetPosition(Ancora::Aproximar(no->GetPosition(), lugar(n), kRapidezDoNo, deltaTime));
         if (auto* rb = no->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
     }
-    DesenharArestas();
+    DesenharArvore(t);
 }
 
-void Vladimir::DesenharArestas() {
+void Vladimir::DesenharArvore(const float t) {
     if (!mLinhas) return;
     mLinhas->Limpar();
     for (size_t n = 0; n < mNos.size() && n < mArvore.nos.size(); ++n) {
@@ -502,9 +594,40 @@ void Vladimir::DesenharArestas() {
         const Compilador::No& no = mArvore.nos[n];
         for (const int f : {no.esq, no.dir}) {
             if (f < 0 || !mNos[static_cast<size_t>(f)]) continue;
-            mLinhas->Acrescentar(mNos[n]->GetPosition(), mNos[static_cast<size_t>(f)]->GetPosition(), kAresta);
+            // De anel a anel, curva para fora, com a ponta no filho.
+            const Vector2 pai = mNos[n]->GetPosition(), filho = mNos[static_cast<size_t>(f)]->GetPosition();
+            if ((filho - pai).Length() < 2.0f * kRaioDoNo + 8.0f) continue;
+            const Vector2 controle(pai.x + 0.72f * (filho.x - pai.x), pai.y + 0.28f * (filho.y - pai.y));
+            const auto borda = [&](const Vector2& c, const float raio) {
+                const Vector2 d = controle - c;
+                return c + d * (raio / std::max(1.0f, d.Length()));
+            };
+            const Vector2 a = borda(pai, kRaioDoNo + 2.0f), b = borda(filho, kRaioDoNo + 4.0f);
+            constexpr int kTrechos = 12;
+            Vector2 antes = a;
+            for (int k = 1; k <= kTrechos; ++k) {
+                const float u = static_cast<float>(k) / kTrechos, v = 1.0f - u;
+                const Vector2 p = a * (v * v) + controle * (2.0f * v * u) + b * (u * u);
+                Linha(antes, p, kAresta);
+                antes = p;
+            }
+            const Vector2 rumo = (b - controle) * (1.0f / std::max(1.0f, (b - controle).Length()));
+            const Vector2 lado(-rumo.y, rumo.x), base = b - rumo * 10.0f;
+            mLinhas->Triangulo(b, base + lado * 5.0f, base - lado * 5.0f, Com(kAresta, 0.9f));
         }
     }
+
+    // O proximo no a virar instrucao acende, como o estado em que o automato esta.
+    if (mEtapa != Compilador::Etapa::Codigo) return;
+    int k = mEmitidos;
+    while (k < static_cast<int>(mOrdem.size()) && Compilador::Instrucao(mArvore, mOrdem[static_cast<size_t>(k)]).empty()) ++k;
+    if (k >= static_cast<int>(mOrdem.size())) return;
+    const BossProjectile* no = mNos[static_cast<size_t>(mOrdem[static_cast<size_t>(k)])];
+    if (!no) return;
+    const float falta = mMarcos.codigo + static_cast<float>(k) * mDegrauDoCompilador.porInstrucao - t;
+    const float proximidade = std::clamp(1.0f - falta / mDegrauDoCompilador.porInstrucao, 0.0f, 1.0f);
+    mLinhas->Clarear(no->GetPosition(), kRaioDoNo + 10.0f, Com(kClaro, 0.5f));
+    for (int r = 0; r < 3; ++r) Arco(no->GetPosition(), kRaioDoNo + 4.0f + static_cast<float>(r), proximidade, kClaro);
 }
 
 void Vladimir::OnProjectilesCreated(std::vector<std::unique_ptr<Projectile>>& projectiles,

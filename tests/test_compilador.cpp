@@ -125,7 +125,7 @@ TEST_CASE("Compilador: cada luta sorteia tres linhas, e as folhas a e b tem fich
     const Arvore a = Sintatico(Lexico("x = a + b * 2;"));
     std::set<std::string> caras;
     for (int n = 0; n < static_cast<int>(a.nos.size()); ++n) caras.insert(CaraDoNo(a, n));
-    CHECK(caras == std::set<std::string>{"X", "Igual", "IdA", "Mais", "IdB", "Vezes", "N2"});
+    CHECK(caras == std::set<std::string>{"NoX", "NoIgual", "NoA", "NoMais", "NoB", "NoVezes", "NoN2"});
 }
 
 TEST_CASE("Compilador: cada no da arvore sabe de que token saiu, e todo token menos o ; vira um no") {
