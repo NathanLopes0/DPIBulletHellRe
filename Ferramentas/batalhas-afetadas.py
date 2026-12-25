@@ -113,7 +113,7 @@ SEMESTRE = [
      'as fases extras de um professor: so entram na luta se a prova do semestre as pede (IBossFactory)'),
 ]
 SEMESTRE_TELAS = [
-    (r'^Source/Scenes/(TelaDoSemestre|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
+    (r'^Source/Scenes/(TelaDoSemestre|TelaDosPoderes|PainelDosPoderes|PreviaDoPoder|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
      'as telas entre as provas: so o Game as abre, e so no semestre'),
     (r'^Source/(Scenes/(TelaDasMelhorias|ListaDeMelhorias)|Interface/QuadroDasMelhorias)\.(cpp|h)$',
      'onde se gastam as horas complementares: do botao embaixo da faixa do modo, e do fim de um semestre'),
@@ -121,7 +121,7 @@ SEMESTRE_TELAS = [
      'a loja dos cosmeticos, ao lado da tela das melhorias'),
     (r'^Source/Components/DrawComponents/DrawIconeDaMelhoriaComponent\.(cpp|h)$',
      'os icones das melhorias: so a ListaDeMelhorias os desenha'),
-    (r'^Source/Interface/QuadroDoSemestre\.(cpp|h)$', 'o quadro da luta do semestre'),
+    (r'^Source/Interface/(QuadroDoSemestre|QuadroDosPoderes)\.(cpp|h)$', 'o quadro da luta do semestre, e o que a tela dos poderes diz'),
     (r'^Source/(Interface/SemestreAparece|Scenes/RevelacaoDoSemestre)\.(cpp|h)$',
      'o modo aparecendo na tela de dificuldade, no dia em que o aluno o abre (Game::SemestreParaRevelar)'),
     (r'^Source/Scenes/Battle/GradeDoSemestre\.(cpp|h)$',

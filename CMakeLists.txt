@@ -183,6 +183,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDosPoderes.cpp
+        Source/Interface/QuadroDosPoderes.h
         Source/Interface/QuadroDosCosmeticos.cpp
         Source/Interface/QuadroDosCosmeticos.h
         Source/Interface/Enfeites.cpp
@@ -439,6 +441,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/EscolhaDoAprendizado.h
         Source/Scenes/MesaDeCartas.cpp
         Source/Scenes/MesaDeCartas.h
+        Source/Scenes/PreviaDoPoder.cpp
+        Source/Scenes/PreviaDoPoder.h
+        Source/Scenes/PainelDosPoderes.cpp
+        Source/Scenes/PainelDosPoderes.h
+        Source/Scenes/TelaDosPoderes.cpp
+        Source/Scenes/TelaDosPoderes.h
         Source/Aluno/CosmeticosArquivo.cpp
         Source/Aluno/CosmeticosArquivo.h
         Source/Scenes/BotaoDasHoras.cpp
@@ -1126,6 +1134,7 @@ add_executable(dpi_tests
         tests/test_semestre_aparece.cpp
         tests/test_nas_pilastras.cpp
         tests/test_semestre_em_dupla.cpp
+        tests/test_quadro_dos_poderes.cpp
         tests/test_agravantes.cpp
         tests/test_zonas.cpp
         tests/test_poderes_reativos.cpp
@@ -1199,6 +1208,8 @@ add_executable(dpi_tests
         Source/Interface/Resultado.h
         Source/Interface/QuadroDoSemestre.cpp
         Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDosPoderes.cpp
+        Source/Interface/QuadroDosPoderes.h
         Source/Interface/QuadroDosCosmeticos.cpp
         Source/Interface/QuadroDosCosmeticos.h
         Source/Interface/Enfeites.cpp

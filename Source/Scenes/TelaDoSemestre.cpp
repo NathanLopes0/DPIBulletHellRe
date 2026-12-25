@@ -23,6 +23,7 @@
 #include "../Curso/SemestreArquivo.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/QuadroDasMelhorias.h"
+#include "../Interface/QuadroDosPoderes.h"
 #include "../Interface/QuadroDoSemestre.h"
 #include "../Regras/Dificuldade.h"
 
@@ -35,6 +36,11 @@ namespace {
     constexpr float kRegraEm = 0.772f;
     /// Embaixo dela: o aviso do trancar e, no fim, as horas que o semestre rendeu.
     constexpr float kAvisoEm = 0.815f;
+    /// As duas opcoes, entre o aviso e o rodape (px).
+    constexpr float kOpcoesEm = 710.0f;
+    constexpr float kEntreOpcoes = 330.0f;
+    constexpr float kLarguraDaOpcao = 300.0f;
+    constexpr float kAlturaDaOpcao = 46.0f;
 
     // As cores da escolha da dificuldade: a da vez no mesmo dourado do cursor de la.
     const SDL_Color kFundo{34, 38, 48, 170};
@@ -98,6 +104,7 @@ void TelaDoSemestre::Load() {
             ->SetColor(a->TemSubstitutiva() || a->NaSubstitutiva() ? Color::LightBlue : kApagado);
         mAviso = Texto(" ", meio, altura * kAvisoEm, 24, 1000);
         mAviso->SetColor(kVermelho);
+        CriarOpcoes();
     } else {
         CriarFrasesDoFim(altura * kRegraEm);
         std::vector<int> saldos;
@@ -132,6 +139,19 @@ void TelaDoSemestre::CriarCadernos() {
         const std::string conexoes = QuadroDoSemestre::Conexoes(a, quem);
         if (!conexoes.empty()) Texto(conexoes, meio, altura * 0.737f, 16, 570)->SetColor(Color::LightBlue);
     }
+}
+
+void TelaDoSemestre::CriarOpcoes() {
+    if (!QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) return;
+    const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
+    const Vector2 tamanho(kLarguraDaOpcao, kAlturaDaOpcao);
+    mOpcoes.emplace_back(*this, mFonte.get(), "PRÓXIMA PROVA", Vector2(meio - kEntreOpcoes / 2.0f, kOpcoesEm), tamanho, 24);
+    mOpcoes.emplace_back(*this, mFonte.get(), "VER PODERES", Vector2(meio + kEntreOpcoes / 2.0f, kOpcoesEm), tamanho, 24);
+}
+
+void TelaDoSemestre::VerOsPoderes() {
+    SonsDeMenu::Confirmar(mGame);
+    mGame->RequestSceneChange(SceneType::Poderes);
 }
 
 void TelaDoSemestre::CriarFrasesDoFim(const float y) {
@@ -244,8 +264,14 @@ void TelaDoSemestre::MostrarRodape() {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     std::vector<Painel::Acao> acoes;
     if (a && !a->Acabou()) {
-        acoes = {{Painel::Jogador::Um, Painel::Botao::Um, "fazer a prova"},
-                 {Painel::Jogador::Um, Painel::Botao::Dois, "trancar o semestre"}};
+        if (mOpcoes.empty()) {
+            acoes = {{Painel::Jogador::Um, Painel::Botao::Um, "fazer a prova"}};
+        } else {
+            acoes = {Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kParaOsLados),
+                     {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                     {Painel::Jogador::Um, Painel::Botao::Tres, "ver poderes"}};
+        }
+        acoes.push_back({Painel::Jogador::Um, Painel::Botao::Dois, "trancar o semestre"});
     } else {
         if (TemOQueGastar()) {
             bool compra = false;
@@ -301,6 +327,7 @@ void TelaDoSemestre::OnUpdate(const float deltaTime) {
     mEntrada.Atualizar(mTempo);
     mConfirmacao.Atualizar(deltaTime);
     Brilhar();
+    for (std::size_t k = 0; k < mOpcoes.size(); ++k) mOpcoes[k].Atualizar(deltaTime, k == mOpcao, Destaque::Pulso(mTempo));
     if (mTrancando > 0.0f) {
         mTrancando -= deltaTime;
         if (mTrancando <= 0.0f) {
@@ -331,13 +358,29 @@ void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
         if (mBordaConfirmar.Bateu(confirmar)) mConfirmacao.Pular();
         return;
     }
+    const auto empurrou = [&](const Painel::Direcao lado) {
+        return Painel::Apertado(keyState, Painel::Jogador::Um, lado) ||
+               (mGame->QuantosJogadores() > 1 && Painel::Apertado(keyState, Painel::Jogador::Dois, lado));
+    };
+    const bool esquerda = mBordaEsquerda.Bateu(empurrou(Painel::Direcao::Esquerda));
+    const bool direita = mBordaDireita.Bateu(empurrou(Painel::Direcao::Direita));
+    if (esquerda != direita && !mOpcoes.empty()) {
+        mOpcao = 1 - mOpcao;
+        SonsDeMenu::Mudar(mGame);
+    }
     if (mBordaConfirmar.Bateu(confirmar)) {
-        Seguir();
+        if (mOpcao == 1) VerOsPoderes();
+        else Seguir();
         return;
     }
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    const bool tres = mBordaTres.Bateu(apertou(Painel::Botao::Tres));
+    if (tres && !mOpcoes.empty()) {
+        VerOsPoderes();
+        return;
+    }
     // No fim, o ranking de semestres; ele volta para esta tela, com o semestre ainda aberto.
-    if (mBordaRanking.Bateu(apertou(Painel::Botao::Tres)) && a && a->Acabou()) {
+    if (tres && a && a->Acabou()) {
         mGame->PedirRanking(Game::PedidoDeRanking{true, 0, SceneType::Semestre, true});
         mGame->RequestSceneChange(SceneType::Ranking);
         return;
