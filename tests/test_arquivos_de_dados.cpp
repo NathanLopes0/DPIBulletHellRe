@@ -69,6 +69,11 @@
 #include "../Source/Attacks/Difusao.h"
 #include "../Source/Attacks/Dobramento.h"
 #include "../Source/Attacks/Sequenciamento.h"
+#include "../Source/Attacks/BranchAndBound.h"
+#include "../Source/Attacks/Caramelo.h"
+#include "../Source/Attacks/Descida.h"
+#include "../Source/Attacks/FluxoEmRede.h"
+#include "../Source/Attacks/Simplex.h"
 #include "../Source/Attacks/Tipos.h"
 #include "../Source/Attacks/JogosDigitais.h"
 #include <regex>
@@ -347,15 +352,21 @@ TEST_CASE("Dados: tres provas pagam uma melhoria do nivel 1, o semestre inteiro 
     const std::size_t provas = r.etapas.size();
     CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == static_cast<int>(provas));
 
-    // Passar nas tres primeiras paga o nivel 1 de qualquer uma, mesmo zerando a quarta; o semestre inteiro nao
-    // paga tres deles, e leva muitos para ter tudo.
+    // Passar bem nas tres primeiras paga o nivel 1 de qualquer uma, mesmo zerando a quarta, e raspando, as
+    // quatro; o semestre inteiro sem nota de destaque nao paga tres deles, e leva muitos para ter tudo.
     std::vector<int> doNivel1;
     for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) doNivel1.push_back(t.De(m, 1).preco);
     std::sort(doNivel1.begin(), doNivel1.end());
-    const int inteiro = HorasDoSemestre::DoSemestre(t, std::vector<float>(provas, 60.0f));
-    CHECK(HorasDoSemestre::DoSemestre(t, {60.0f, 60.0f, 60.0f, 0.0f}) >= doNivel1.back());
+    const int inteiro = HorasDoSemestre::DoSemestre(t, std::vector<float>(provas, 89.0f));
+    CHECK(HorasDoSemestre::DoSemestre(t, {70.0f, 70.0f, 70.0f, 0.0f}) >= doNivel1.back());
+    CHECK(HorasDoSemestre::DoSemestre(t, {60.0f, 60.0f, 60.0f, 60.0f}) >= doNivel1.back());
     CHECK(inteiro < doNivel1[0] + doNivel1[1] + doNivel1[2]);
     CHECK(tudo > 10 * inteiro);
+    // O desempenho conta em toda prova: a de destaque rende mais que a raspando.
+    for (int prova = 0; prova < static_cast<int>(provas); ++prova) {
+        CAPTURE(prova);
+        CHECK(HorasDoSemestre::DaProva(t, prova, 90.0f) > HorasDoSemestre::DaProva(t, prova, 60.0f));
+    }
 }
 
 TEST_CASE("Dados: largar o semestre cedo nao rende mais horas por minuto que ir ate o fim") {
@@ -371,13 +382,20 @@ TEST_CASE("Dados: largar o semestre cedo nao rende mais horas por minuto que ir 
         return static_cast<float>(horas) / static_cast<float>(tempo[provas - 1]);
     };
     // Os dois limites do ritmo - tres provas pagam uma melhoria, e oito nao pagam tres - deixam esta folga.
-    const float inteiro = porFase(r.etapas.size(), 60.0f);
-    for (std::size_t k = 1; k < r.etapas.size(); ++k) {
-        CAPTURE(k);
-        CHECK(porFase(k, 60.0f) < 1.15f * inteiro);
+    // Vale para cada desempenho, comparado com ele mesmo; raspando, a primeira nao tem o desconto, e a folga e outra.
+    const float inteiro = porFase(r.etapas.size(), 70.0f);
+    for (const float nota : {70.0f, 90.0f}) {
+        CAPTURE(nota);
+        const float oDela = porFase(r.etapas.size(), nota);
+        for (std::size_t k = 1; k < r.etapas.size(); ++k) {
+            CAPTURE(k);
+            CHECK(porFase(k, nota) < (nota < 90.0f ? 1.15f : 1.2f) * oDela);
+        }
+        // Repetir so a primeira, a unica no Normal, rende menos que seguir.
+        CHECK(porFase(1, nota) < oDela);
     }
-    // Repetir so a primeira, a unica no Normal, rende menos que seguir; perder nela, bem menos; e zerar, nada.
     CHECK(porFase(1, 60.0f) < inteiro);
+    // Perder nela, bem menos; e zerar, nada.
     CHECK(porFase(1, 59.0f) < 0.6f * inteiro);
     CHECK(porFase(1, 0.0f) == 0.0f);
 }
@@ -1149,7 +1167,7 @@ TEST_CASE("Dados: as materias do curso estao la, com os codigos esperados") {
     const std::set<std::string> esperadas = {
         "INF110", "INF213", "INF250", "INF220", "INF340", "INF331",
         "INF420", "INF221", "INF321", "INF310", "TCC", "INF332", "INF451", "INF425", "INF429", "INF491",
-        "INF216", "INF191"
+        "INF216", "INF191", "INF281"
     };
 
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
@@ -1172,7 +1190,7 @@ TEST_CASE("Dados: toda materia com chefe aponta para uma pasta de chefe que exis
         CHECK_FALSE(FasesDoChefe(m.chefe).fases.empty());
         ++comChefe;
     }
-    CHECK(comChefe == 18);  // Todas as dezessete do curso, e a fase tutorial (INF 191, o professor generico).
+    CHECK(comChefe == 19);  // Todas as dezoito do curso, e a fase tutorial (INF 191, o professor generico).
 }
 
 TEST_CASE("Dados: todo chefe citado em materias.json tem fabrica registrada") {
@@ -1182,7 +1200,7 @@ TEST_CASE("Dados: todo chefe citado em materias.json tem fabrica registrada") {
                                                         "thiago", "vladimir", "vitor",
                                                         "marialucia", "lucas", "luizinho", "hugo",
                                                         "arroyo", "goulart", "daniel", "michel", "sabrina",
-                                                        "ferreira", "generico"};
+                                                        "ferreira", "generico", "mauro"};
 
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
 
@@ -1201,8 +1219,8 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     const std::vector<std::string> col3 = {"INF420", "INF221", "INF321", "INF310", "INF451"};
 
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
-    REQUIRE(l.Quantas() == 18);
-    REQUIRE(l.QuantasDoCurso() == 17);
+    REQUIRE(l.Quantas() == 19);
+    REQUIRE(l.QuantasDoCurso() == 18);
     // A primeira do curso, a de quem ainda escolhe entre montar a personagem e jogar agora.
     CHECK(l.CodigoDe(l.Primeira()) == "INF110");
 
@@ -1249,7 +1267,7 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
         }
     }
 
-    CHECK(comparacoes == (1 << 13) * 18);   // as 17 do curso e o tutorial
+    CHECK(comparacoes == (1 << 13) * 19);   // as 18 do curso e o tutorial
 
     // As optativas nao pedem materia alem da INF 213, nem uma a outra: pedem muitas mencoes, nenhuma
     // a nota cheia.
@@ -1280,6 +1298,18 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
         mencoes.push_back(total);
     }
     CHECK_FALSE((mencoes[0] < mencoes[1] && mencoes[1] < mencoes[2]));
+    // A INF 281, a mais tranquila, pede menos que qualquer uma delas: 2 ouros, 1 "prestando atencao" e 1
+    // "sentar na frente", sem o Dificil.
+    const int po = l.IndiceDe("INF281");
+    REQUIRE(po >= 0);
+    CHECK(l.Por(po)->optativa);
+    int daPo = 0;
+    for (const auto& r : l.Por(po)->desbloqueio.requisitos) {
+        CHECK(r.mencao != "notaCheia");
+        CHECK(r.mencao != "dificil");
+        daPo += r.quantas;
+    }
+    CHECK(daPo < *std::min_element(mencoes.begin(), mencoes.end()));
     const auto ouros = [&](Progresso& p, const std::vector<std::string>& codigos) {
         for (const auto& c : codigos) p.RegistrarNota(l.IndiceDe(c), 93.0f, Dificuldade::Nivel::Normal);
     };
@@ -1298,6 +1328,7 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     CHECK_FALSE(l.Desbloqueada(ds, p));           // tudo, menos a INF 213
     p.RegistrarNota(l.IndiceDe("INF213"), 80.0f, Dificuldade::Nivel::Normal);
     CHECK(l.Desbloqueada(ds, p));
+    CHECK_FALSE(l.Desbloqueada(po, p));           // a INF 281 ainda pede um "sentar na frente"
     Progresso quatro;                              // um ouro a menos, e nao abre
     quatro.RegistrarNota(l.IndiceDe("INF213"), 80.0f, Dificuldade::Nivel::Normal);
     ouros(quatro, {"INF110", "INF250", "INF220", "INF340"});
@@ -1320,6 +1351,7 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     dificeis(p, {"INF250"});
     desafio(p, Mencoes::Mencao::DePerto, {"INF110", "INF250"});
     CHECK_FALSE(l.Desbloqueada(mv, p));           // falta um "sentar na frente"
+    CHECK(l.Desbloqueada(po, p));
     desafio(p, Mencoes::Mencao::DePerto, {"INF220"});
     CHECK(l.Desbloqueada(mv, p));
     CHECK_FALSE(p.Aprovado(ds));                  // e a INF 425 nem foi feita
@@ -1718,9 +1750,11 @@ TEST_CASE("Dados: a grade sai dos pre-requisitos, e cada coluna se liga a de tra
 
     std::vector<size_t> quantas;
     for (int c = 0; c < l.QuantasColunas(); ++c) quantas.push_back(l.DaColuna(c).size());
-    CHECK(quantas == std::vector<size_t>{1, 1, 5, 5, 1, 1, 1, 1, 1});
+    CHECK(quantas == std::vector<size_t>{1, 1, 5, 5, 1, 2, 1, 1, 1});
     CHECK(l.CodigoDe(l.DaColuna(4).front()) == "TCC");
-    CHECK(l.CodigoDe(l.DaColuna(8).front()) == "INF216");
+    // As quatro optativas enchem a primeira linha da ala, e a secreta, quando aparece, vai para a de baixo.
+    CHECK(l.CodigoDe(l.DaColuna(8).front()) == "INF281");
+    CHECK(l.CodigoDe(l.DaColuna(5).back()) == "INF216");
 
     // Cabem todas, sem uma encostar na outra (a tela de test_mapa_da_grade.cpp).
     std::vector<MapaDaGrade::Pedido> pedidos;
@@ -2380,6 +2414,43 @@ TEST_CASE("Dados: o Arroyo - cada gatilho que ele puxa esta na fase dele, e cada
 
     // O caixeiro: a cidade apagada e a acesa.
     for (const char* c : {"Cidade", "Acesa"}) CHECK(carasDo(Caixeiro::kFase, Caixeiro::kGatilhoDaCidade).count(c) == 1);
+}
+
+TEST_CASE("Dados: o Mauro - cada gatilho que ele puxa esta na fase dele, e a bala de caramelo em todas") {
+
+    // A fase de cada gatilho, como o C++ os puxa (Mauro.cpp), e as caras que ele poe.
+    struct Puxa { std::string fase; std::string gatilho; std::vector<std::string> caras; };
+    std::vector<Puxa> gatilhos = {
+        {Simplex::kFase, Simplex::kGatilhoDaGota, {"Menor", "Maior"}}, {Simplex::kFase, Simplex::kGatilhoDoPivo, {"Pivo"}},
+        {Simplex::kFase, Simplex::kGatilhoDoAnel, {}}, {FluxoEmRede::kFase, FluxoEmRede::kGatilhoDoPacote, {"Pacote"}},
+        {FluxoEmRede::kFase, Simplex::kGatilhoDoAnel, {}}, {BranchAndBound::kFase, BranchAndBound::kGatilhoDaPoda, {"Poda"}},
+        {BranchAndBound::kFase, BranchAndBound::kGatilhoDaPena, {"Quebrado"}}, {Descida::kFase, Descida::kGatilhoDaBolinha, {"Bolinha"}},
+        {Descida::kFase, Simplex::kGatilhoDoAnel, {}},
+    };
+    for (const char* fase : {Simplex::kFase, FluxoEmRede::kFase, BranchAndBound::kFase, Descida::kFase}) {
+        gatilhos.push_back({fase, Simplex::kGatilhoDoLeque, {}});
+    }
+    // Quem pergunta ganha uma bala em qualquer fase, e as extras do semestre sao fases tambem.
+    const auto fases = TodasAsFasesDoChefe("mauro");
+    CHECK(fases.size() == 6u);
+    for (const auto& f : fases) gatilhos.push_back({f.nome, Caramelo::kGatilhoDaBala, {Caramelo::kCaraDaBala}});
+
+    const auto& tipos = ProjeteisDoChefe("mauro").projeteis;
+    for (const auto& p : gatilhos) {
+        CAPTURE(p.fase);
+        CAPTURE(p.gatilho);
+        CHECK(GatilhoExiste(p.gatilho));
+        std::vector<std::string> projeteis;
+        for (const auto& f : fases) {
+            if (f.nome != p.fase) continue;
+            for (const auto& a : f.ataques) if (a.gatilho == p.gatilho) projeteis.push_back(a.projetil);
+        }
+        REQUIRE(projeteis.size() == 1u);
+        REQUIRE(tipos.count(projeteis.front()) == 1);
+        std::set<std::string> caras;
+        for (const auto& a : tipos.at(projeteis.front()).animacoes) caras.insert(a.nome);
+        for (const auto& c : p.caras) CHECK(caras.count(c) == 1);
+    }
 }
 
 TEST_CASE("Dados: a escada tem um degrau por etapa, do tamanho da etapa") {
@@ -3252,7 +3323,7 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
         (l.Por(i)->optativa ? optativas : obrigatorias).push_back(i);
     }
     REQUIRE(obrigatorias.size() == 13);
-    REQUIRE(optativas.size() == 3);
+    REQUIRE(optativas.size() == 4);
 
     // Ninguem: escondida e fechada.
     Progresso p;
@@ -3310,19 +3381,19 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     CHECK_FALSE(l.Desbloqueada(l.IndiceDe("INF425"), atalhoNaOptativa));
 
     // A secreta conta nos numeros do curso desde o comeco, escondida ou nao - quem conta as materias
-    // da grade acha uma a menos: as 17, com o TCC sem a de orientar.
-    CHECK(Mencoes::DoCurso(Progresso{}, l).possiveis == 17 * Mencoes::kQuantas - 1);
-    CHECK(Mencoes::DoCurso(dev, l).possiveis == 17 * Mencoes::kQuantas - 1);
-    // E na media do curso: o ranking geral divide pelas 17.
+    // da grade acha uma a menos: as 18, com o TCC sem a de orientar.
+    CHECK(Mencoes::DoCurso(Progresso{}, l).possiveis == 18 * Mencoes::kQuantas - 1);
+    CHECK(Mencoes::DoCurso(dev, l).possiveis == 18 * Mencoes::kQuantas - 1);
+    // E na media do curso: o ranking geral divide pelas 18.
     const std::vector<int> doGeral = l.DoGeral();
-    CHECK(doGeral.size() == 17u);
+    CHECK(doGeral.size() == 18u);
     CHECK(static_cast<int>(doGeral.size()) == l.QuantasDoCurso());
     CHECK(l.Quantas() == l.QuantasDoCurso() + 1);   // a fase tutorial, fora do curso
     CHECK(std::find(doGeral.begin(), doGeral.end(), jd) != doGeral.end());
-    // O boletim de quem nem a viu diz "de 17", e mostra 16 linhas.
+    // O boletim de quem nem a viu diz "de 18", e mostra 17 linhas.
     const Boletim::Dados boletim = Boletim::Montar(Progresso{}, l);
-    CHECK(boletim.total == 17);
-    CHECK(boletim.linhas.size() == 16u);
+    CHECK(boletim.total == 18);
+    CHECK(boletim.linhas.size() == 17u);
     // A frase do que ela pede.
     const std::string exige = l.ExigenciaDe(jd);
     CAPTURE(exige);

@@ -19,7 +19,7 @@ namespace {
                               Materia::Thiago, Materia::Luizinho, Materia::Vladimir, Materia::Julio,
                               Materia::MariaLucia, Materia::Lucas, Materia::Vitor, Materia::Arroyo,
                               Materia::Goulart, Materia::Daniel, Materia::Michel, Materia::Sabrina,
-                              Materia::Ferreira};
+                              Materia::Ferreira, Materia::Mauro};
 
     /// Quantos tiros chegam a voar de um: a gramatica divide.
     int Finais(const Tiro& t) {
@@ -44,6 +44,7 @@ TEST_CASE("Golpe: cada professor de materias.json tem o golpe dele") {
     // O Lucas da web e o Lucas Ferreira dos jogos sao dois professores.
     CHECK(DoProfessor("Lucas Ferreira") == Materia::Ferreira);
     CHECK(DoProfessor("Lucas") == Materia::Lucas);
+    CHECK(DoProfessor("Mauro") == Materia::Mauro);
     CHECK(DoProfessor("Hugo") == Materia::Generico);
     CHECK(DoProfessor("") == Materia::Generico);
 }

@@ -143,11 +143,20 @@ public:
     /// caixa-preta do Daniel conta as perguntas.
     virtual void AoSerPerguntado() {}
 
+    /// A folha do Ponto Extra que cai deste professor, sem extensao (Caminhos::Asset), com a animacao da
+    /// estrela: nove quadros de 16 px. Nula, a estrela de sempre; a do Mauro e uma bala de caramelo.
+    [[nodiscard]] virtual const char* FolhaDoPontoExtra() const { return nullptr; }
+    /// Um aluno, em 'onde', pegou um Ponto Extra que coube no bolso (Battle::PontoExtraPego).
+    virtual void AoPegaremOPontoExtra(Vector2 /*onde*/) {}
+
     // ---- A pose (PoseDoProfessor.h) ----
 
     /// O desenho e uma folha animada (IBossFactory): a pose passa a seguir o que o professor faz.
     /// Sem isso, ele fica no quadro unico de sempre.
-    void LigarPoses() { mComPoses = true; }
+    void LigarPoses(const int quadrosDoAtaque) {
+        mComPoses = true;
+        mPose = PoseDoProfessor::Estado(quadrosDoAtaque);
+    }
     /// Uma pergunta chegou neste corpo e ele ouviu: a pose de quem recebe a pergunta. Nao e
     /// virtual, e nao passa pelo AoSerPerguntado de cada professor - e so o desenho.
     void FoiPerguntado() { mPose.FoiPerguntado(); }

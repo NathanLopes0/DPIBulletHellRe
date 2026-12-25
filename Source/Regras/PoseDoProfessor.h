@@ -5,8 +5,8 @@
 #pragma once
 
 /// Os professores de arte final tem uma folha de animacao (Assets/Teachers/DPIBH<Nome>Animado, de
-/// Ferramentas/animar_professores.py): quatro animacoes de quatro quadros, nesta ordem. Esta regra
-/// escolhe qual toca, pelo que o professor faz - so o enfeite: nada aqui muda uma colisao, um tiro
+/// Ferramentas/animar_professores.py) com quatro animacoes; quantos quadros cada uma tem, a folha diz
+/// (PosesDaFolha.h). Esta regra escolhe qual toca, pelo que o professor faz - so o enfeite: nada aqui muda uma colisao, um tiro
 /// ou um sorteio, e a linha de base nao muda com ela. Nao conhece SDL, ator nem cena.
 namespace PoseDoProfessor {
 
@@ -15,18 +15,27 @@ namespace PoseDoProfessor {
     /// O nome dela na folha: "Idle", "Andando", "Atacando", "Perguntado".
     const char* Nome(Animacao a);
 
-    /// Cada uma tem kQuadros quadros seguidos na folha, a partir de PrimeiroQuadro.
-    constexpr int kQuadros = 4;
-    int PrimeiroQuadro(Animacao a);
+    /// Uma folha curta tem ate estes quadros por animacao (a do Ferreira): o ritmo dela e o ataque dela
+    /// sao outros.
+    constexpr int kFolhaCurta = 4;
 
-    /// Quadros por segundo: a respiracao e devagar, o passo e o ataque sao rapidos.
-    float Ritmo(Animacao a);
+    /// Quadros por segundo de uma animacao com 'quadros' quadros na folha: a respiracao e devagar, e o
+    /// passo, o ataque e a resposta cabem no tempo deles, tenham os quadros que tiverem.
+    float Ritmo(Animacao a, int quadros);
 
-    /// O ataque toca uma vez (os quatro quadros, no Ritmo dele) e so volta depois de kEntreAtaques
-    /// desde o comeco do anterior: o fluxo continuo de um professor nao o deixa de bracos para cima
-    /// a luta inteira.
-    constexpr float kDuracaoDoAtaque = 0.5f;
-    constexpr float kEntreAtaques = 0.9f;
+    /// O ataque toca uma vez, em 'duracao' segundos, e so volta depois de 'entre' segundos desde o
+    /// comeco do anterior: o fluxo continuo de um professor nao o deixa de bracos para cima a luta
+    /// inteira. O da folha comprida prepara, ergue o objeto da materia e arremessa: demora mais.
+    struct Ataque {
+        float duracao;
+        float entre;
+    };
+    constexpr Ataque kAtaqueCurto{0.5f, 0.9f};
+    constexpr Ataque kAtaqueComObjeto{0.72f, 1.6f};
+    Ataque AtaqueDe(int quadros);
+
+    /// Um passo com cada perna, em segundos.
+    constexpr float kDuracaoDoPasso = 0.5f;
     /// Cada pergunta ouvida segura a pose por este tempo; o aluno perguntando sem parar a mantem.
     constexpr float kDuracaoDaPergunta = 0.8f;
 
@@ -40,6 +49,9 @@ namespace PoseDoProfessor {
 
     class Estado {
     public:
+        /// 'quadrosDoAtaque': quantos a folha do professor tem no ataque.
+        explicit Estado(int quadrosDoAtaque = kFolhaCurta);
+
         /// O professor soltou um disparo.
         void Atacou();
         /// Uma pergunta do aluno chegou nele, e ele ouviu.
@@ -51,8 +63,9 @@ namespace PoseDoProfessor {
         [[nodiscard]] Animacao Agora() const;
 
     private:
+        Ataque mTempos;
         float mAtaque = 0.0f;               ///< O que falta do ataque.
-        float mDesdeOAtaque = kEntreAtaques; ///< Desde o comeco do ultimo.
+        float mDesdeOAtaque;                ///< Desde o comeco do ultimo.
         float mPergunta = 0.0f;
         float mRapidez = 0.0f;
         bool mAndando = false;

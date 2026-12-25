@@ -72,6 +72,10 @@ namespace Poder {
                 d = {Tipo::ModoDeus, "modo deus", "invencível: raios apagam os tiros, e cada um vira nota",
                      kDuracaoDoModoDeus, 0.0f, RaiosDoModoDeus(), kEntreRaios};
                 break;
+            case Golpe::Materia::Mauro:
+                d = {Tipo::Caramelos, "balas de caramelo", "os tiros em volta viram balas com nota",
+                     kDuracaoDosCaramelos, kAlcanceDosCaramelos, 0, 0.0f};
+                break;
             case Golpe::Materia::Daniel:
                 d = {Tipo::KMedias, "k-médias", "os tiros do Hugo viram 4 centróides, 4 vezes",
                      static_cast<float>(kRodadasDasKMedias - 1) * kEntreRodadasDasKMedias + kJuntaDasKMedias, 0.0f,
@@ -144,6 +148,7 @@ namespace Poder {
         if (m == Golpe::Materia::Michel) return kQuadroDoMichel;
         if (m == Golpe::Materia::Sabrina) return kQuadroDaSabrina;
         if (m == Golpe::Materia::Ferreira) return kQuadroDoFerreira;
+        if (m == Golpe::Materia::Mauro) return kQuadroDoMauro;
         return 2 + static_cast<int>(m);
     }
 
@@ -171,6 +176,26 @@ namespace Poder {
 
     bool CarregaDuranteOPoder(const Tipo t) {
         return t != Tipo::ModoDeus;
+    }
+
+    std::vector<int> ViramCaramelos(const std::vector<Vector2>& tiros, const Vector2& de) {
+        std::vector<int> perto;
+        for (size_t k = 0; k < tiros.size(); ++k) {
+            if (NoAlcance(de, tiros[k], kAlcanceDosCaramelos)) perto.push_back(static_cast<int>(k));
+        }
+        std::stable_sort(perto.begin(), perto.end(), [&](const int a, const int b) {
+            return (tiros[static_cast<size_t>(a)] - de).LengthSq() < (tiros[static_cast<size_t>(b)] - de).LengthSq();
+        });
+        if (perto.size() > static_cast<size_t>(kCaramelos)) perto.resize(static_cast<size_t>(kCaramelos));
+        return perto;
+    }
+
+    Vector2 AndaOCaramelo(const Vector2& onde, const Vector2& aluno, const float dt) {
+        const Vector2 falta = aluno - onde;
+        const float longe = falta.Length();
+        if (longe > kPuxaoDosCaramelos) return onde + Vector2(0.0f, kQuedaDosCaramelos * dt);
+        const float passo = kVemParaOAluno * dt;
+        return longe <= passo ? aluno : onde + falta * (passo / longe);
     }
 
     NaHelice Base(const int fita, const float idade) {
@@ -651,6 +676,27 @@ namespace Poder {
             q.legenda = t < kSai + 0.9f ? "dupla hélice: A-T, C-G"
                                         : (t < kSai + 2.0f ? "5' ATGGATTACA 3'" : "a fita da frente varre os tiros do Hugo");
         }
+
+        void PreviaDosCaramelos(Quadro& q, const float t) {
+            // Os tiros em volta do aluno viram balas, que vem uma a uma para ele.
+            constexpr float kViram = 1.2f, kRaio = 0.26f;
+            const std::vector<Ponto> naHora = Chuva(std::min(t, kViram), 14);
+            const std::vector<Ponto> agora = Chuva(t, 14);
+            int pegas = 0, balas = 0;
+            for (size_t k = 0; k < naHora.size(); ++k) {
+                const float dx = naHora[k].x - kAlunoX, dy = (naHora[k].y - kAlunoY) / kAspecto;
+                if (t < kViram || dx * dx + dy * dy > kRaio * kRaio) {
+                    q.pontos.push_back(agora[k]);
+                    continue;
+                }
+                const float u = (t - kViram - 0.4f - 0.3f * static_cast<float>(balas++)) / 0.6f;
+                if (u >= 1.0f) ++pegas;
+                else q.pontos.push_back(Entre(Marca::Figura, naHora[k].x, naHora[k].y, kAlunoX, kAlunoY, std::max(0.0f, u)));
+            }
+            if (t >= kViram && t < kViram + 0.4f) Anel(q, Marca::Estrutura, kAlunoX, kAlunoY, kRaio * (t - kViram) / 0.4f);
+            q.legenda = t < kViram ? "quem pergunta ganha bala"
+                                   : (pegas == 0 ? "os tiros em volta viram balas" : "cada bala que você pega vale nota");
+        }
     }
 
     Quadro Previa(const Tipo tipo, const float tempo) {
@@ -675,6 +721,7 @@ namespace Poder {
             case Tipo::Mutex: PreviaDoMutex(q, t); break;
             case Tipo::ModoDeus: PreviaDoModoDeus(q, t); break;
             case Tipo::Helice: PreviaDaHelice(q, t); break;
+            case Tipo::Caramelos: PreviaDosCaramelos(q, t); break;
             case Tipo::Nenhum:
                 break;
         }

@@ -22,7 +22,8 @@ namespace Golpe {
         Daniel,  ///< a primeira optativa: o professor dela orienta quem passa nela
         Michel,  ///< a segunda optativa
         Sabrina, ///< a terceira optativa
-        Ferreira ///< a optativa secreta (INF 216)
+        Ferreira, ///< a optativa secreta (INF 216)
+        Mauro    ///< a quarta optativa (INF 281)
     };
 
     /// A materia pelo nome do professor em materias.json ("Andre", "Maria Lucia", com ou sem

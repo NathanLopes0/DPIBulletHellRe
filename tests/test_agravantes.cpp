@@ -395,3 +395,43 @@ TEST_CASE("Agravantes: o barramento desce um byte por vez, no ritmo do clock") {
         CHECK(B::Subindo(nivel, B::Clock(nivel) + 0.01f));
     }
 }
+
+TEST_CASE("Agravantes: o plano de corte desce de um canto por vez, inclinado e com um vao") {
+    namespace P = Agravantes::PlanoDeCorte;
+    CHECK(Agravantes::DaMateria("INF281") == Agravantes::Id::PlanoDeCorte);
+    CHECK(Agravantes::Projetil(Agravantes::Id::PlanoDeCorte) == "Restricao");
+    for (int n = 1; n < 3; ++n) {
+        CHECK(P::Periodo(n + 1) < P::Periodo(n));
+        CHECK(P::Casas(n + 1) > P::Casas(n));
+        CHECK(P::Rapidez(n + 1) > P::Rapidez(n));
+    }
+    for (int nivel = 1; nivel <= 3; ++nivel) {
+        const int casas = P::Casas(nivel);
+        // A reta toda sai antes da seguinte, e nao fecha o campo.
+        CHECK(P::kDegrau * static_cast<float>(casas) < P::Periodo(nivel));
+        CHECK(P::X(0, casas - 1, 0.0f, 1200.0f) < 800.0f);
+        for (int vez = 0; vez < 12; ++vez) {
+            CAPTURE(nivel);
+            CAPTURE(vez);
+            // As pontas existem, e entre elas falta um pedaco so, de kVao casas.
+            CHECK(P::Tem(nivel, vez, 0));
+            CHECK(P::Tem(nivel, vez, casas - 1));
+            CHECK_FALSE(P::Tem(nivel, vez, -1));
+            CHECK_FALSE(P::Tem(nivel, vez, casas));
+            int faltam = 0, trocas = 0;
+            bool mudou = false;
+            for (int c = 0; c < casas; ++c) {
+                if (!P::Tem(nivel, vez, c)) ++faltam;
+                if (c > 0 && P::Tem(nivel, vez, c) != P::Tem(nivel, vez, c - 1)) ++trocas;
+                mudou = mudou || P::Tem(nivel, vez, c) != P::Tem(nivel, vez + 1, c);
+            }
+            CHECK(faltam == P::kVao);
+            CHECK(trocas == 2);
+            CHECK(mudou);
+        }
+    }
+    // Um canto por vez, e a casa 0 e a do canto.
+    CHECK(P::X(0, 0, 0.0f, 1200.0f) < P::X(0, 1, 0.0f, 1200.0f));
+    CHECK(P::X(0, 0, 0.0f, 1200.0f) < 60.0f);
+    CHECK(P::X(1, 0, 0.0f, 1200.0f) > 1140.0f);
+}

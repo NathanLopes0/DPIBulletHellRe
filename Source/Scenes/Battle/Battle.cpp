@@ -59,6 +59,7 @@
 #include "../../Regras/Destrutivel.h"
 #include "../../Actors/Orientador/Orientador.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/SemestreArquivo.h"
 #include "../../Personagem/PersonagensArquivo.h"
 
 #include "../../Motor/CaminhosArquivo.h"
@@ -1096,6 +1097,7 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
 
 void Battle::PontoExtraPego(Player& aluno, const bool coube, const bool primeiroDoQuadro) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoPegarPontoExtra(*this, aluno, coube); });
+    if (coube && mChefe) mChefe->AoPegaremOPontoExtra(CentroDe(aluno));
     // O som toca uma vez por quadro, por mais Pontos Extras que se peguem nele.
     if (primeiroDoQuadro) mGame->GetAudio()->PlaySound("ponto_extra.wav", false);
 }
@@ -1445,7 +1447,7 @@ void Battle::Faiscar(const Vector2& onde, const Hud::Faisca tipo) {
 }
 
 void Battle::SoltarPontoExtra(Vector2 position) {
-    auto item = std::make_unique<ExtraPointItem>(this);
+    auto item = std::make_unique<ExtraPointItem>(this, mChefe ? mChefe->FolhaDoPontoExtra() : nullptr);
     item->SetPosition(position);
     // No jogo de plataforma do Lucas Ferreira, ja nasce caindo para o chao de agora; e, com o campo
     // pausado pelo menu da camera, nasce parada.
@@ -1534,11 +1536,13 @@ void Battle::EncerrarBatalha(bool aprovado) {
         resumo.temFicha = false;
         std::vector<int> estrelas;
         for (const Player* aluno : mJogadores) estrelas.push_back(aluno ? aluno->PontosExtras() : 0);
+        const int prova = mGame->SemestreEmCurso()->Feitas();
         const int horas = mGame->RegistrarNotaDoSemestre(mConta.Valor(), estrelas);
         // Reprovou, e a prova da vez continua sendo esta: a Prova Substitutiva a refaz.
         resumo.semestre = !aprovado && mGame->SemestreEmCurso()->NaSubstitutiva()
                               ? QuadroDasMelhorias::Substitutiva(mJogadores.size() > 1)
-                              : QuadroDasMelhorias::DaProva(horas);
+                              : QuadroDasMelhorias::DaProva(horas, HorasDoSemestre::ProximaFaixa(Semestre::Carregadas().horas,
+                                                                                                 prova, mConta.Valor()));
         MostrarOResultado(aprovado, resumo);
         return;
     }

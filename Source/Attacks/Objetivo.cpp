@@ -133,6 +133,9 @@ namespace Objetivo {
             case Golpe::Materia::Ferreira:
                 q.pergunta = "Cadê o playtest?";
                 r = {"cinco pessoas jogaram, anotei tudo", "eu joguei, tá ótimo", "o jogo é intuitivo"}; break;
+            case Golpe::Materia::Mauro:
+                q.pergunta = "E se a restrição mudar?";
+                r = {"fiz a análise de sensibilidade", "ela não vai mudar", "rodo tudo de novo"}; break;
             case Golpe::Materia::Arroyo:
                 q.pergunta = "Qual é a complexidade disso?";
                 r = {"Θ(n log n), pelo Teorema Mestre", "roda rápido no meu PC", "é polinomial, acho"}; break;

@@ -34,6 +34,11 @@ public:
     void AddAnimation(const std::string& name, const std::vector<int>& images);
     /// Se a folha tem uma animacao com esse nome (AddAnimation).
     [[nodiscard]] bool TemAnimacao(const std::string& name) const { return mAnimations.count(name) > 0; }
+    /// Quantos quadros ela tem; 0 se a folha nao a tem.
+    [[nodiscard]] int QuadrosDe(const std::string& name) const {
+        const auto it = mAnimations.find(name);
+        return it == mAnimations.end() ? 0 : static_cast<int>(it->second.size());
+    }
 
     /// Troca a folha de sprites desta componente.
     void LoadSpriteSheet(const std::string& texturePath, const std::string& dataPath);
