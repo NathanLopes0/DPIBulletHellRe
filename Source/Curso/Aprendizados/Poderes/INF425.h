@@ -152,7 +152,7 @@ namespace Aprendizados {
         /// A cada kEntre s com o foco segurado, o tiro mais perto do aluno que ainda nao esta na amostra, a ate
         /// kAlcance (px), entra nela; ate kMaximo. Marcado, ele ainda acerta. Ao soltar o foco, os da amostra
         /// viram Duvidas no professor.
-        constexpr float kEntre = 0.25f;
+        constexpr float kEntre = 1.0f / 3.0f;
         constexpr int kMaximo = 10;
         constexpr float kAlcance = 320.0f;
     }

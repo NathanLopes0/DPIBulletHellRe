@@ -140,11 +140,12 @@ namespace Aprendizados {
 
     // ---- A palavra vazia (INF 331): a unica de tamanho zero ----
     namespace PalavraVazia {
-        /// Com o foco segurado, o raio da hitbox do aluno cai a kFracao do de sempre, em kAbre (s), e volta no
-        /// mesmo tanto quando ele solta. Nao chega a zero: ela tem de se ver.
-        constexpr float kFracao = 0.15f;
+        /// Com o foco segurado, o raio da hitbox do aluno cai a kRaio (px), menos da metade do de sempre, em
+        /// kAbre (s), e volta no mesmo tanto quando ele solta. Menor que isso, desviar deixava de importar.
+        constexpr float kRaio = 3.0f;
         constexpr float kAbre = 0.25f;
-        /// O raio dela, com 'aberta' (0 a 1) do encolher feito e o de sempre 'inteiro' (px).
+        /// O raio dela, com 'aberta' (0 a 1) do encolher feito e o de sempre 'inteiro' (px). O que ja nao
+        /// passa de kRaio nao encolhe.
         float Raio(float inteiro, float aberta);
         /// Se o tiro a 'distancia' (px, entre os centros), de raio 'raio', acertaria a hitbox de sempre e passa
         /// pela de agora: foi ela que salvou o aluno.

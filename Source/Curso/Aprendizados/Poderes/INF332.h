@@ -103,7 +103,7 @@ namespace Aprendizados {
         /// Um passo a cada kPasso s com o foco segurado: a metade do trecho em que o aluno nao esta e
         /// descartada, com os tiros dela. Depois de kPassos, ou se o aluno saiu do trecho, a busca recomeca do
         /// campo inteiro.
-        constexpr float kPasso = 3.0f;
+        constexpr float kPasso = 5.0f;
         constexpr int kPassos = 4;
         /// O pedaco do campo, de parede a parede, que a busca ainda olha (px).
         struct Trecho {
