@@ -977,7 +977,9 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   para as cartas dele. A Substitutiva basta um ter, e é uma por semestre, e não uma para cada.
 - **A Substitutiva** (`Semestre::Andamento::Registrar`): a nota reprovada não entra, e a mesma
   prova volta a ser a da vez, com outra semente, os mesmos aprendizados e as estrelas que o
-  aluno tinha antes dela.
+  aluno tinha antes dela. A tela do semestre não avisa antes que ela existe (#89): quem reprova e
+  volta para lá vê o cartão da prova, com a nota, rachar e se quebrar, e o da substitutiva descer
+  no lugar dele (`Interface/SubstitutivaChega.h`). É uma vez só, e um botão pula.
 - **O Veterano** (`Semestre::MateriasDoVeterano`): as cartas saem de uma matéria que não cai
   no semestre, "que ele já tinha cursado"; o segundo poder, de outra. Assim nenhuma prova
   perde carta.

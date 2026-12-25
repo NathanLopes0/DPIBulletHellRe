@@ -124,6 +124,8 @@ SEMESTRE_TELAS = [
     (r'^Source/Interface/(QuadroDoSemestre|QuadroDosPoderes)\.(cpp|h)$', 'o quadro da luta do semestre, e o que a tela dos poderes diz'),
     (r'^Source/(Interface/SemestreAparece|Scenes/RevelacaoDoSemestre)\.(cpp|h)$',
      'o modo aparecendo na tela de dificuldade, no dia em que o aluno o abre (Game::SemestreParaRevelar)'),
+    (r'^Source/(Interface/SubstitutivaChega|Scenes/ChegadaDaSubstitutiva)\.(cpp|h)$',
+     'a Prova Substitutiva chegando na tela do semestre: so a TelaDoSemestre a cria'),
     (r'^Source/Scenes/Battle/GradeDoSemestre\.(cpp|h)$',
      'a grade da luta do semestre: a Battle so a cria com EmSemestre()'),
     (r'^Source/Components/DrawComponents/DrawGradeDoSemestreComponent\.(cpp|h)$',

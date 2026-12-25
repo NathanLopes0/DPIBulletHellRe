@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <memory>
+#include <utility>
 #include <vector>
 #include <SDL.h>
 #include "Math.h"
@@ -214,6 +215,9 @@ public:
     void AprenderNoSemestre(Aprendizados::Id id, std::size_t quem = 0);
     /// O aluno 'quem' recusou as cartas da escolha pendente dele (Semestre::Andamento::PularEscolha).
     void RecusarNoSemestre(std::size_t quem = 0);
+    /// A nota da reprovacao que a Prova Substitutiva vai refazer, para a tela do semestre mostrar a troca. Uma vez so:
+    /// a tela pergunta quando abre.
+    [[nodiscard]] std::optional<float> TirarNotaSubstituida() { return std::exchange(mNotaSubstituida, std::nullopt); }
     /// No comeco do semestre e depois do resultado de uma prova: a escolha do aprendizado, se algum aluno
     /// tem uma e carta para ela (sem carta - a materia ainda nao tem aprendizado -, ela e pulada); senao, a
     /// tela do semestre.
@@ -548,6 +552,7 @@ private:
     /// A sequencia de provas dele (Semestre::Regras): a de quando ele comecou.
     int mSequenciaDoSemestre = 1;
     bool mSemestreGuardado = false;
+    std::optional<float> mNotaSubstituida;
     /// O guardado deixa de valer: a prova comecou, ou o semestre foi trancado.
     void EsquecerSemestreGuardado();
     [[nodiscard]] std::vector<std::string> MatriculasEmJogo() const;

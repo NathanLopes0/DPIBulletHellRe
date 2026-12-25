@@ -1413,6 +1413,7 @@ void Game::PorEmJogo(Semestre::Andamento a, const std::uint32_t semente, const i
     mSementeDoSemestre = semente;
     mSequenciaDoSemestre = sequencia;
     mSemestreGuardado = false;
+    mNotaSubstituida.reset();
     mFimDoSemestreRegistrado = false;
     mFrasesDoFimDoSemestre.clear();
     mHorasDoFimDoSemestre = 0;
@@ -1483,6 +1484,7 @@ int Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estr
     if (!mSemestre) return 0;
     const int prova = mSemestre->Feitas() + 1;
     if (!mSemestre->Registrar(nota)) {
+        mNotaSubstituida = nota;
         SDL_Log("SEMESTRE: prova %d, nota %.2f; a Prova Substitutiva a refaz", prova, static_cast<double>(nota));
         return 0;
     }
