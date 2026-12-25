@@ -18,7 +18,7 @@ namespace Materias { struct Lista; }
 ///   - a caminhada: o aluno (na dupla, os dois, lado a lado) sobe a avenida, e a cada duas batidas da marcha
 ///     uma das pilastras acende;
 ///   - o capelo: o professor do TCC o joga, e ele cai na cabeca;
-///   - o diploma: quem orientou o joga (sem orientador, quem deu a primeira aula), e o aluno o ergue;
+///   - o diploma: quem orientou o joga (sem orientador, o da primeira materia aprovada), e o aluno o ergue;
 ///   - a festa: os professores pulam de bracos para cima, com papel picado, e o resultado abre por cima.
 /// Tudo e funcao do tempo, em poucos pixels por vez, e as batidas sao as da marcha (formatura.wav, de
 /// Ferramentas/gerar_sons.py). Puro: so numeros. Quem desenha e a Scenes/Battle/FormaturaNasPilastras.h.
@@ -79,9 +79,10 @@ namespace NasPilastras {
         int diploma = -1;
         std::vector<int> outros;
     };
-    /// Todos os do curso. O de uma materia secreta so vem se todos os alunos ja passaram nela: a festa nao conta
-    /// o segredo. Quem orientou vem sempre, porque ja lutou ao lado deles. Sem orientador ('orientador' < 0), quem
-    /// joga o diploma e quem deu a primeira aula do curso.
+    /// Os das materias em que ja passaram: na dupla, basta um dos dois. O de uma materia secreta so vem se todos
+    /// passaram nela: a festa nao conta o segredo. Quem orientou vem sempre, porque ja lutou ao lado deles. Sem
+    /// orientador ('orientador' < 0), quem joga o diploma e o da primeira materia aprovada, na ordem do curso; quem
+    /// so passou no TCC recebe os dois do professor dele ('diploma' igual a 'capelo').
     Convidados Convidar(const Materias::Lista& materias, const std::vector<const Progresso*>& alunos, int tcc,
                         int orientador);
 
@@ -102,7 +103,8 @@ namespace NasPilastras {
     enum class Gesto { Esperando, Acenando, Comemorando };
     /// 'k' e o do convidado; os que entregam tem os deles.
     Gesto GestoDoConvidado(int k, float t);
-    Gesto GestoDoCapelo(float t);
+    /// 'osDois': ele joga tambem o diploma.
+    Gesto GestoDoCapelo(float t, bool osDois);
     Gesto GestoDoDiploma(float t);
     /// Quanto o professor 'k' esta fora do chao na festa: cada um no tempo dele.
     float PuloDoProfessor(int k, float t);

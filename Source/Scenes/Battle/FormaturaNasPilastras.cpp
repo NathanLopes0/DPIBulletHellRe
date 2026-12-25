@@ -132,7 +132,9 @@ void FormaturaNasPilastras::Montar() {
     const NasPilastras::Convidados quem =
         NasPilastras::Convidar(Materias::Carregadas(), fichas, mTcc, mJogo.Orientador());
     mDoCapelo = Chamar(quem.capelo, NasPilastras::LugarDoCapelo());
-    mDoDiploma = Chamar(quem.diploma, NasPilastras::LugarDoDiploma());
+    // Quem joga os dois e um so: o diploma sai da mesma mao.
+    if (quem.diploma != quem.capelo) mDoDiploma = Chamar(quem.diploma, NasPilastras::LugarDoDiploma());
+    else mDoDiploma.pes = mDoCapelo.pes;
     for (std::size_t k = 0; k < quem.outros.size() && k < static_cast<std::size_t>(NasPilastras::kOutros); ++k) {
         mConvidados.push_back(Chamar(quem.outros[k], NasPilastras::LugarDoConvidado(static_cast<int>(k))));
     }
@@ -140,7 +142,7 @@ void FormaturaNasPilastras::Montar() {
     mAviso = CriarDica(mCena, mFonte, {{Painel::Jogador::Um, Painel::Botao::Um, "pular"}}, Vector2(largura / 2.0f, altura - 24.0f),
                        Rodape::kLetra, 400, kOrdemDoAviso);
     SDL_Log("FORMATURA: %zu aluno(s) nas Quatro Pilastras, com %zu professor(es).", mAlunos.size(),
-            mConvidados.size() + 2);
+            mConvidados.size() + (mDoDiploma.ator ? 2 : 1));
 }
 
 void FormaturaNasPilastras::ReceberOsAlunos() {
@@ -281,7 +283,7 @@ void FormaturaNasPilastras::MoverOsProfessores() {
         const auto i = static_cast<int>(k);
         mover(mConvidados[k], i, NasPilastras::GestoDoConvidado(i, mTempo));
     }
-    mover(mDoCapelo, NasPilastras::kOutros, NasPilastras::GestoDoCapelo(mTempo));
+    mover(mDoCapelo, NasPilastras::kOutros, NasPilastras::GestoDoCapelo(mTempo, !mDoDiploma.ator));
     mover(mDoDiploma, NasPilastras::kOutros + 1, NasPilastras::GestoDoDiploma(mTempo));
 }
 
