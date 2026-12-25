@@ -85,7 +85,7 @@ CHEFES_DO_PARADO = {'andre', 'salles', 'ricardo', 'thiago', 'luizinho', 'vladimi
 # O que so o Modo Semestre executa, e o porque. Conferido em 13/12/2026 (passo 10, e de novo quando os
 # aprendizados viraram uma pasta).
 SEMESTRE = [
-    (r'^Source/Curso/(Aprendizados|Semestre|SemestreArquivo)\.(cpp|h)$',
+    (r'^Source/Curso/(Aprendizados|Semestre|SemestreArquivo|SemestreGuardado|SemestreGuardadoArquivo)\.(cpp|h)$',
      'as regras e o andamento do semestre: o Game guarda o andamento num optional vazio fora dele, e o'
      ' semestre.json so e lido ao comecar um (Game::ComecarSemestre). O Aprendizados.cpp/.h e o de'
      ' antes da pasta: fica aqui para o diff que o apaga'),

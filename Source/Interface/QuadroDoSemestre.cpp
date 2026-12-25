@@ -193,6 +193,15 @@ std::string Titulo(const Semestre::Andamento& a) {
     return "FIM DO SEMESTRE";
 }
 
+std::string DaFaixa(const int prova, const int quantas) {
+    if (prova <= 0) return "MODO SEMESTRE";
+    return "CONTINUAR O SEMESTRE: PROVA " + std::to_string(prova) + " DE " + std::to_string(quantas);
+}
+
+std::string Guardado() {
+    return "Semestre guardado: dá para sair agora e voltar nesta prova. No meio dela, não.";
+}
+
 std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias) {
     const int total = static_cast<int>(a.Provas().size());
     const std::string cr = "CR " + Boletim::Nota(a.CR());

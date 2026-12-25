@@ -22,9 +22,11 @@ class DrawCursorDeMenuComponent;
 class DrawTextComponent;
 
 /// As provas do semestre (Curso/Semestre.h) lado a lado: as feitas com a nota, a da vez em
-/// destaque e as que faltam apagadas. Embaixo delas, duas opcoes: ir para a prova da vez, em que o cursor comeca, ou
-/// ver os poderes em detalhe (TelaDosPoderes), que o Botao 3 tambem abre; sem poder nenhum ainda, so ha a prova. O
-/// Botao 1 confirma; o Botao 2, apertado duas vezes, tranca o semestre. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
+/// destaque e as que faltam apagadas. Embaixo delas, as opcoes: ir para a prova da vez, em que o cursor comeca,
+/// ver os poderes em detalhe (TelaDosPoderes), que o Botao 3 tambem abre e so existe com algum poder, e trancar o
+/// semestre, confirmado duas vezes. Ela guarda o semestre ao abrir (Game::GuardarSemestre): fechar o jogo aqui nao o
+/// perde, e o Botao 2 sai para continuar depois. Quem joga sem matricula nao guarda: o Botao 2, apertado duas vezes,
+/// tranca. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
 /// complementares que ele rendeu, que o Botao 1 leva para gastar (TelaDasMelhorias) e o Botao 2 guarda, de volta
 /// a escolha da dificuldade. Sem horas, os dois voltam.
 /// Em dupla as provas e as notas sao dos dois, e cada um tem o caderno dele, na metade da tela em que
@@ -40,12 +42,14 @@ public:
     void OnProcessInput(const Uint8* keyState) override;
     void OnUpdate(float deltaTime) override;
 
-    /// Quanto o segundo aperto do Botao 2 tem para trancar o semestre.
+    /// Quanto o segundo aperto tem para trancar o semestre.
     static constexpr float kJanelaDeTrancar = 3.0f;
     /// Na simulacao com piloto, a tela segue sozinha para a prova da vez depois disto.
     static constexpr float kEsperaNaSimulacao = 1.5f;
 
 private:
+    enum class Opcao { Prova, Poderes, Trancar };
+
     /// Um texto centrado em (x, y), no molde da escolha da dificuldade.
     DrawTextComponent* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima,
                              int linhas = 1);
@@ -54,9 +58,11 @@ private:
     void CriarCadernos();
     /// No fim, o recorde e as mencoes que o semestre deu na ficha (S9).
     void CriarFrasesDoFim(float y);
-    /// As opcoes embaixo dos cartoes, quando ha poder para ver.
+    /// As opcoes embaixo dos cartoes, quando ha outra alem da prova.
     void CriarOpcoes();
     void VerOsPoderes();
+    /// O primeiro aperto avisa, e o segundo tranca: um so, sem querer, jogaria fora o semestre inteiro.
+    void Trancar();
     /// O brilho de cada cartao como ele esta agora.
     void Brilhar();
     /// O rodape e o aviso do trancar.
@@ -80,11 +86,12 @@ private:
     DrawCursorDeMenuComponent* mEstouro = nullptr;
     class DrawRodapeComponent* mRodape = nullptr;
     DrawTextComponent* mAviso = nullptr;
-    /// A de ir para a prova e a de ver os poderes; vazio quando so ha a prova.
+    /// Os botoes e o que cada um faz; vazios quando so ha a prova.
     std::vector<BotaoDasHoras> mOpcoes;
+    std::vector<Opcao> mQuais;
     std::size_t mOpcao = 0;
     float mTempo = 0.0f;
-    /// Os segundos que faltam para o segundo aperto do Botao 2 trancar; zero sem o primeiro.
+    /// Os segundos que faltam para o segundo aperto trancar; zero sem o primeiro.
     float mTrancando = 0.0f;
     /// A simulacao ja pediu a prova da vez.
     bool mSeguiu = false;

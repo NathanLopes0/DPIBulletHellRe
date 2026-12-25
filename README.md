@@ -415,7 +415,8 @@ de três poderes** da matéria em que acabou de passar, e eles se juntam em comb
 conexões; embaixo de cada carta há um botão para trocá-la por outra. Em dupla, as conexões
 valem também entre os dois: uma carta de cada um, e a escolha vira conversa. Reprovar encerra o
 semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
-o semestre tem o recorde e o ranking dele.
+o semestre tem o recorde e o ranking dele. Na tela entre as provas dá para sair, ou fechar o
+jogo, e continuar depois da mesma prova; no meio de uma, não.
 
 **As horas complementares** são o que fica de um semestre para o outro. Cada prova rende
 conforme a nota: 4 h com 90 ou mais, 3 h de 70 a 89 e 2 h de 60 a 69 (a primeira, 3, 2 e 2 h). A
@@ -795,6 +796,8 @@ Ao lado de `Assets/`, o jogo cria uma pasta `Saves/`:
   o ajuste de dificuldade), o melhor semestre, as horas e melhorias do Modo Semestre
   e os cosméticos.
   A nota vai para o disco **uma vez, no fim da batalha**.
+- **`semestre-<matrícula>.json`**: o Modo Semestre que parou entre duas provas, até ele
+  continuar (na dupla, com as duas matrículas). Some quando a prova começa.
 - **`notas.csv`**: a planilha do professor, uma linha por aluno e matéria, com os
   quatro recordes. É regravada a cada batalha e é **derivada** das fichas: apagá-la
   não perde nada.

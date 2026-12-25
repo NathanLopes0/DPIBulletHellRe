@@ -134,6 +134,20 @@ public:
     /// Comeca um semestre com a semente 'semente' (Semestre::Plano), guardando o nivel de agora, que
     /// volta no fim. Falso se as regras tem problema: o modo nao comeca.
     bool ComecarSemestre(std::uint32_t semente);
+    /// Guarda o semestre em curso no disco, para quem joga sair e continuar depois (SemestreGuardado.h). So a tela
+    /// entre as provas o chama; comecar a prova ou trancar o apaga, para sair no meio de uma prova nao dar outra
+    /// chance. Falso, sem guardar, se alguem joga sem matricula.
+    bool GuardarSemestre();
+    /// O semestre em curso esta guardado como esta agora: da para sair sem o perder.
+    [[nodiscard]] bool SemestreEstaGuardado() const { return mSemestreGuardado; }
+    /// A prova (1, 2, 3...) em que o semestre guardado de quem joga parou, e de quantas; vazio sem nenhum.
+    struct ProvaGuardada {
+        int prova = 0;
+        int quantas = 0;
+    };
+    [[nodiscard]] std::optional<ProvaGuardada> SemestreParaContinuar() const;
+    /// Volta ao semestre guardado, do ponto em que ele parou. Falso se nao ha nenhum.
+    bool ContinuarSemestre();
     /// As horas complementares do aluno 'quem' (HorasDoSemestre.h): as por gastar e as melhorias que elas
     /// compraram. As da ficha dele; as do visitante duram enquanto ele joga.
     [[nodiscard]] const HorasDoSemestre::Carteira& HorasDe(std::size_t quem) const;
@@ -531,6 +545,14 @@ private:
     /// volta em SairDoSemestre.
     std::optional<Semestre::Andamento> mSemestre;
     std::uint32_t mSementeDoSemestre = 0;
+    /// A sequencia de provas dele (Semestre::Regras): a de quando ele comecou.
+    int mSequenciaDoSemestre = 1;
+    bool mSemestreGuardado = false;
+    /// O guardado deixa de valer: a prova comecou, ou o semestre foi trancado.
+    void EsquecerSemestreGuardado();
+    [[nodiscard]] std::vector<std::string> MatriculasEmJogo() const;
+    /// Poe em jogo o semestre 'a', novo ou guardado, sem nada do que acabou antes.
+    void PorEmJogo(Semestre::Andamento a, std::uint32_t semente, int sequencia);
     /// A simulacao com --sair-no-fim, no semestre que acabou (numa nota ou trancado): a linha SEMESTRE, e sai.
     void SairSeOSemestreAcabou() const;
     /// O semestre que acabou vai para a ficha de cada aluno, uma vez (S9): o recorde e as mencoes dele.

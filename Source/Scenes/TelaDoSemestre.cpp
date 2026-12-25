@@ -5,6 +5,9 @@
 #include "TelaDoSemestre.h"
 #include "TextoDeCena.h"
 
+#include <algorithm>
+#include <utility>
+
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
@@ -36,7 +39,7 @@ namespace {
     constexpr float kRegraEm = 0.772f;
     /// Embaixo dela: o aviso do trancar e, no fim, as horas que o semestre rendeu.
     constexpr float kAvisoEm = 0.815f;
-    /// As duas opcoes, entre o aviso e o rodape (px).
+    /// As opcoes, entre o aviso e o rodape (px).
     constexpr float kOpcoesEm = 710.0f;
     constexpr float kEntreOpcoes = 330.0f;
     constexpr float kLarguraDaOpcao = 300.0f;
@@ -85,6 +88,9 @@ void TelaDoSemestre::Load() {
         return;
     }
 
+    // Antes de tudo: fechar o jogo nesta tela nao perde o semestre.
+    if (!a->Acabou()) mGame->GuardarSemestre();
+
     auto* titulo = Texto(QuadroDoSemestre::Titulo(*a), meio, altura * 0.12f, 52, 900);
     if (a->Concluido()) titulo->SetColor(Color::Gold);
     Texto(QuadroDoSemestre::Subtitulo(*a, Materias::Carregadas()), meio, altura * 0.21f, 24, 1100, 2);
@@ -103,7 +109,6 @@ void TelaDoSemestre::Load() {
         Texto(QuadroDoSemestre::Regra(*a), meio, altura * kRegraEm, 22, 900)
             ->SetColor(a->TemSubstitutiva() || a->NaSubstitutiva() ? Color::LightBlue : kApagado);
         mAviso = Texto(" ", meio, altura * kAvisoEm, 24, 1000);
-        mAviso->SetColor(kVermelho);
         CriarOpcoes();
     } else {
         CriarFrasesDoFim(altura * kRegraEm);
@@ -142,11 +147,28 @@ void TelaDoSemestre::CriarCadernos() {
 }
 
 void TelaDoSemestre::CriarOpcoes() {
-    if (!QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) return;
+    std::vector<std::pair<Opcao, const char*>> quais{{Opcao::Prova, "PRÓXIMA PROVA"}};
+    if (QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) quais.emplace_back(Opcao::Poderes, "VER PODERES");
+    // Sem guardar, quem tranca e o Botao 2.
+    if (mGame->SemestreEstaGuardado()) quais.emplace_back(Opcao::Trancar, "TRANCAR O SEMESTRE");
+    if (quais.size() < 2) return;
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
     const Vector2 tamanho(kLarguraDaOpcao, kAlturaDaOpcao);
-    mOpcoes.emplace_back(*this, mFonte.get(), "PRÓXIMA PROVA", Vector2(meio - kEntreOpcoes / 2.0f, kOpcoesEm), tamanho, 24);
-    mOpcoes.emplace_back(*this, mFonte.get(), "VER PODERES", Vector2(meio + kEntreOpcoes / 2.0f, kOpcoesEm), tamanho, 24);
+    for (std::size_t k = 0; k < quais.size(); ++k) {
+        const float x = meio + (static_cast<float>(k) - static_cast<float>(quais.size() - 1) / 2.0f) * kEntreOpcoes;
+        mOpcoes.emplace_back(*this, mFonte.get(), quais[k].second, Vector2(x, kOpcoesEm), tamanho, 24);
+        mQuais.push_back(quais[k].first);
+    }
+}
+
+void TelaDoSemestre::Trancar() {
+    if (mTrancando <= 0.0f) {
+        mTrancando = kJanelaDeTrancar;
+        MostrarRodape();
+        return;
+    }
+    mGame->TrancarSemestre();
+    mGame->RequestSceneChange(SceneType::Semestre);
 }
 
 void TelaDoSemestre::VerOsPoderes() {
@@ -268,10 +290,11 @@ void TelaDoSemestre::MostrarRodape() {
             acoes = {{Painel::Jogador::Um, Painel::Botao::Um, "fazer a prova"}};
         } else {
             acoes = {Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kParaOsLados),
-                     {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                     {Painel::Jogador::Um, Painel::Botao::Tres, "ver poderes"}};
+                     {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"}};
+            if (QuadroDosPoderes::TemOQueVer(*a)) acoes.push_back({Painel::Jogador::Um, Painel::Botao::Tres, "ver poderes"});
         }
-        acoes.push_back({Painel::Jogador::Um, Painel::Botao::Dois, "trancar o semestre"});
+        acoes.push_back({Painel::Jogador::Um, Painel::Botao::Dois,
+                         mGame->SemestreEstaGuardado() ? "sair e continuar depois" : "trancar o semestre"});
     } else {
         if (TemOQueGastar()) {
             bool compra = false;
@@ -287,8 +310,12 @@ void TelaDoSemestre::MostrarRodape() {
     }
     if (mRodape) mRodape->SetAcoes(acoes);
     if (mAviso) {
-        const std::string dois = Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Dois, mGame->JeitoDosBotoes(Painel::Jogador::Um));
-        mAviso->SetText(mTrancando > 0.0f ? "Aperte o " + dois + " de novo para trancar o semestre." : std::string(" "));
+        const bool guardado = mGame->SemestreEstaGuardado();
+        const std::string qual = Painel::NoTexto(Painel::Jogador::Um, guardado ? Painel::Botao::Um : Painel::Botao::Dois,
+                                                 mGame->JeitoDosBotoes(Painel::Jogador::Um));
+        const std::string parado = guardado ? QuadroDoSemestre::Guardado() : " ";
+        mAviso->SetText(mTrancando > 0.0f ? "Aperte o " + qual + " de novo para trancar o semestre." : parado);
+        mAviso->SetColor(mTrancando > 0.0f ? kVermelho : kApagado);
     }
 }
 
@@ -365,17 +392,23 @@ void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
     const bool esquerda = mBordaEsquerda.Bateu(empurrou(Painel::Direcao::Esquerda));
     const bool direita = mBordaDireita.Bateu(empurrou(Painel::Direcao::Direita));
     if (esquerda != direita && !mOpcoes.empty()) {
-        mOpcao = 1 - mOpcao;
+        mOpcao = (mOpcao + (direita ? 1 : mOpcoes.size() - 1)) % mOpcoes.size();
         SonsDeMenu::Mudar(mGame);
+        // Sair do botao de trancar desiste do primeiro aperto.
+        mTrancando = 0.0f;
+        MostrarRodape();
     }
     if (mBordaConfirmar.Bateu(confirmar)) {
-        if (mOpcao == 1) VerOsPoderes();
-        else Seguir();
+        switch (mQuais.empty() ? Opcao::Prova : mQuais[mOpcao]) {
+            case Opcao::Prova:   Seguir(); break;
+            case Opcao::Poderes: VerOsPoderes(); break;
+            case Opcao::Trancar: Trancar(); break;
+        }
         return;
     }
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     const bool tres = mBordaTres.Bateu(apertou(Painel::Botao::Tres));
-    if (tres && !mOpcoes.empty()) {
+    if (tres && std::find(mQuais.begin(), mQuais.end(), Opcao::Poderes) != mQuais.end()) {
         VerOsPoderes();
         return;
     }
@@ -387,16 +420,10 @@ void TelaDoSemestre::OnProcessInput(const Uint8* keyState) {
     }
     if (!mBordaVoltar.Bateu(voltar)) return;
 
-    if (!a || a->Acabou()) {
+    // Guardado, sair nao o perde: a faixa do modo, na tela de dificuldade, o continua.
+    if (!a || a->Acabou() || mGame->SemestreEstaGuardado()) {
         Sair();
         return;
     }
-    // Trancar pede dois apertos: um so, sem querer, jogaria fora o semestre inteiro.
-    if (mTrancando <= 0.0f) {
-        mTrancando = kJanelaDeTrancar;
-        MostrarRodape();
-        return;
-    }
-    mGame->TrancarSemestre();
-    mGame->RequestSceneChange(SceneType::Semestre);
+    Trancar();
 }

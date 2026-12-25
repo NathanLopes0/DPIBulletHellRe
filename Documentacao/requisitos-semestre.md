@@ -75,7 +75,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
 | D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
-| D13 | No gabinete | A escolha entre as provas tem tempo (acabou, escolhe sozinho; S4, feito), e o semestre largado pela ociosidade vai para a ficha como trancado (S9, feito). As horas das provas que ele já fez ficam (S14) |
+| D13 | No gabinete | A escolha entre as provas tem tempo (acabou, escolhe sozinho; S4, feito), e o semestre largado pela ociosidade vai para a ficha como trancado (S9, feito) — menos na tela entre as provas, em que ele fica guardado para continuar (#70). As horas das provas que ele já fez ficam (S14) |
 | D14 | Quantos poderes por matéria | **Decidido**: **sete** por matéria (cinco até a D16, e seis até a D20), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os sete são um de cada classe — tiro, defesa, campo, raspão, Ponto Extra e Foco — e mais um de qualquer das quatro primeiras |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), o quinto, o do Ponto Extra, veio com a D16, e o sexto, o do Foco, com a D20 |
 | D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
@@ -165,8 +165,19 @@ o andamento (D5, D7).
   os números e com o que se conecta. O Botão 2 ou o 3 volta.
 - **Trancar**: na pausa da prova, as linhas são **Continuar**, **Opções** e **Trancar o
   semestre** (recomeçar a fase seria a segunda chance que D5 não dá); na tela do
-  semestre, o Botão 2 apertado duas vezes em 3 segundos. O semestre trancado
-  acaba com as notas que tinha, e a prova do meio não conta.
+  semestre, a opção **Trancar o semestre**, confirmada duas vezes em 3 segundos (o
+  Botão 2, para quem joga sem matrícula). O semestre trancado acaba com as notas que
+  tinha, e a prova do meio não conta.
+- **Sair e continuar depois** (#70, pedido do Nathan em 25/12/2026): a tela do semestre o
+  guarda ao abrir (`Game::GuardarSemestre`), em `Saves/semestre-<matrícula>.json` (na
+  dupla, com as duas, em qualquer ordem). Dali se sai pelo Botão 2, fechando o jogo ou
+  pela ociosidade, e a faixa do modo passa a dizer **Continuar o semestre: prova 4 de 8**.
+  Voltam as provas, as notas, os poderes, as trocas, a Prova Substitutiva já gasta, as
+  estrelas, as melhorias de quando ele começou e a semente: sair e voltar não sorteia nada
+  de novo. **Começar a prova apaga o arquivo**, e trancar também: sair no meio de uma prova,
+  ou antes de chegar à tela seguinte, perde o semestre, para não dar outra chance.
+  Quem quer outro semestre tranca o que está no meio. Visitante não guarda. O formato é
+  puro, em `Curso/SemestreGuardado.h`.
 - **O fim**: a mesma tela, com o título do fim (concluído, trancado ou "fim do
   semestre"), as notas, o CR e a linha dos aprendizados juntados (a mesma das
   telas entre as provas).
@@ -466,7 +477,8 @@ testados):
 - **Quando grava** (`Game::RegistrarFimDoSemestre`): uma vez, quando o semestre
   acaba (reprovou, trancou ou concluiu), só com ficha (o visitante não grava) e
   nunca na simulação; o trancado antes da primeira prova não conta. O largado
-  pela ociosidade do gabinete conta como trancado, e grava igual (D13).
+  pela ociosidade do gabinete conta como trancado, e grava igual (D13), a não ser que
+  esteja guardado entre as provas (#70).
 - **As menções do semestre**: catorze, e uma dourada (issue #48). Pedem o semestre concluído, menos a Turma
   Fechada e a Indecise:
   - *Semestre Concluído*, *Com Distinção* (CR de 90 para cima) e *Um Aprendizado Só* (um ou nenhum);
