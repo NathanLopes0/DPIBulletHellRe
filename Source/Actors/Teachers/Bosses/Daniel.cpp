@@ -827,13 +827,10 @@ void Daniel::DesenharOsGrupos(const float t, const bool instavel, const std::vec
 void Daniel::AtualizarAgrupamento(const float t, const float deltaTime) {
     (void)deltaTime;
     const Agrupamento::Degrau& g = mDegrauDoAgrupamento;
-    mRotulosUsados = 0;
     VarrerOAlto(t, 0.3f, 12.0f);
     DesenharGrafico();
     MontarOsDados();
     NucleosNoAlto(t);
-    // A chegada deles, dita uma vez: valem a pena, e o alvo amarelo mostra qual apanha.
-    if (t < 4.0f && TemNucleo()) Rotulo("quebre as esferas: elas ficam!", GetPosition() + Vector2(0.0f, 88.0f), SDL_Color{255, 222, 60, 255}, 250);
     for (const Ponto& p : mPontos) if (p.p) p.p->RenovarTempoDeVida();
 
     const std::vector<Vector2> pesados = AtualizarOsOutliers(t);
@@ -859,7 +856,6 @@ void Daniel::AtualizarAgrupamento(const float t, const float deltaTime) {
         mProximoLeque = t + g.entreLeques;
         Leque(GetPosition() + Vector2(0.0f, 40.0f), g.tirosDoLeque, kAberturaDoLeque, kVelocidadeDoLeque);
     }
-    EsconderRotulosSobrando();
 }
 
 // ---- Fase 3: o overfitting ----
@@ -1005,10 +1001,6 @@ void Daniel::DesenharAMira(const float t, const Player& aluno) {
     } else if (t - mRodada.travou < 0.35f) {
         for (const Nucleo& n : mNucleos) if (!n.quebrado && n.p) Tracejada(n.p->GetPosition(), mira, kMiraTravada, 6.0f);
     }
-    const SDL_FRect c = Campo();
-    const Vector2 placa(std::clamp(mira.x, c.x + 90.0f, c.x + c.w - 90.0f), mira.y - r - 20.0f);
-    if (travada) Rotulo("mude o caminho!", placa, SDL_Color{255, 160, 150, 255}, 150);
-    else Rotulo("você vai pra cá", placa, SDL_Color{235, 240, 255, 255}, 150);
 }
 
 void Daniel::AtualizarAPrevisao(const float t, const std::vector<Player*>& jogadores) {
@@ -1167,7 +1159,6 @@ void Daniel::AtualizarAValidacao(const float t, const Vector2 professor, const s
 void Daniel::AtualizarSobreajuste(const float t, const float deltaTime) {
     const Battle* b = Batalha();
     if (!b) return;
-    mRotulosUsados = 0;
     const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
     const auto& jogadores = b->Jogadores();
     // Mais baixo que nas outras fases: os nucleos giram em volta dele inteiros, longe do alto.
@@ -1193,11 +1184,7 @@ void Daniel::AtualizarSobreajuste(const float t, const float deltaTime) {
     DesenharOModelo(t, validando, jogadores);
 
     if (!validando) {
-        if (t < Sobreajuste::kTreino) {
-            Rotulo("gravando os seus passos", professor + Vector2(0.0f, 118.0f), SDL_Color{235, 240, 255, 255}, 210);
-        } else {
-            AtualizarAPrevisao(t, jogadores);
-        }
+        if (t >= Sobreajuste::kTreino) AtualizarAPrevisao(t, jogadores);
         // Enquanto ha nucleos, todo tiro desta parte vem deles; sem eles, o professor atira, sem tipo.
         if (!TemNucleo() && t >= mProximoLeque) {
             mProximoLeque = t + g.entreLeques;
@@ -1208,15 +1195,13 @@ void Daniel::AtualizarSobreajuste(const float t, const float deltaTime) {
         if (mRodada.travou >= 0.0f) AtualizarAPrevisao(t, jogadores);
         AtualizarAValidacao(t, professor, jogadores);
     }
-    // O resultado da rodada, onde a mira estava; e, no erro, o que se ganhou com ele, nos nucleos.
+    // O resultado da rodada, onde a mira estava, sem texto: o anel verde e o modelo que errou (e os
+    // nucleos abrem), o vermelho e ele que acertou.
     if (const float desde = t - mJulgouEm; desde < kMostraOResultado) {
         const float u = std::clamp(desde / kMostraOResultado, 0.0f, 1.0f);
         const SDL_Color cor = mErrou ? kDadoNovo : kMiraTravada;
-        Circulo(mOndeJulgou, 18.0f + 40.0f * u, Alfa(cor, 1.0f - u), 24, true);
-        Rotulo(mErrou ? "o modelo errou!" : "ele previu você", mOndeJulgou + Vector2(0.0f, -36.0f - 14.0f * u), cor, 150);
+        for (const float a : {0.0f, 2.0f, 8.0f}) Circulo(mOndeJulgou, 18.0f + 40.0f * u + a, Alfa(cor, 1.0f - u), 24, true);
     }
-    if (!validando && t < mAbertosAte && TemNucleo()) Rotulo("abertas: atire!", professor + Vector2(0.0f, 118.0f), SDL_Color{255, 222, 60, 255}, 150);
-    EsconderRotulosSobrando();
     (void)deltaTime;
 }
 
