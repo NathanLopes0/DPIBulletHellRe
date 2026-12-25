@@ -82,7 +82,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D17 | Oito provas | **Decidido** (23/12/2026): oito matérias, e não seis, para caber mais de uma *build*. **Proposta**: três fáceis, duas médias, duas difíceis e uma optativa, com os extras da D4 subindo aos poucos e um **aperto** nas quatro últimas (1, 2, 2 e 3): cada grau põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota, porque quem chega lá tem até sete aprendizados (4.8, 7.9) |
 | D18 | A classe Raspão | **Decidido** (23/12/2026): os efeitos que acontecem quando o aluno passa de raspão em tantos tiros viram uma classe, com uma *build* só deles, **no lugar da de movimento** (4.9). Se a primeira carta de cada classe libera algo, como a do Ponto Extra libera, fica para depois (a da classe Foco libera; D20) |
 | D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre não paga três melhorias, passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
-| D20 | O Modo Foco no semestre | **Decidido** (25/12/2026): o aluno começa o semestre **sem** o Modo Foco, e ele é uma **classe de poderes**, com um em cada matéria que dá carta, como a do Ponto Extra (D16). O primeiro dela o libera, e a carta diz isso. Cada um faz alguma coisa enquanto o aluno segura o foco, ou quando ele solta, e três fecham um combo (4.10). Como o foco deixa o aluno mais lento, a recompensa tem de valer a lentidão, e a classe tem de ter como se defender dentro dele. **Proposta**: os treze poderes, as onze conexões, o combo e os números |
+| D20 | O Modo Foco no semestre | **Decidido** (25/12/2026): o aluno começa o semestre **sem** o Modo Foco, e ele é uma **classe de poderes**, com um em cada matéria que dá carta, como a do Ponto Extra (D16). O primeiro dela o libera, e a carta diz isso. Cada um faz alguma coisa enquanto o aluno segura o foco, ou quando ele solta, e três fecham um combo (4.10). Como o foco deixa o aluno mais lento, a recompensa tem de valer a lentidão, e a classe tem de ter como se defender dentro dele. **Depois de o Nathan jogar**, no mesmo dia: os poderes continuam fortes, mas os da classe juntos não podem proteger mais que uma *build* de defesa, e a hitbox nunca fica com menos de 3 px (4.10, 7.14). **Proposta**: os treze poderes, as onze conexões, o combo e os números |
 
 ## 3. Os sistemas
 
@@ -680,9 +680,9 @@ classe** dá o **combo** dela (D15).
     perder, estoura numa onda curta (260 px) em volta do aluno. O registrador de oito
     *bits* embaixo do professor conta até estourar.
   - **Foco → modo kernel** (o anel 0; 4.10): é o foco sem o preço dele. Segurando, o aluno anda
-    a 80% da velocidade de sempre, e não pela metade, e o tempo dos poderes da classe corre uma
-    vez e meia mais depressa (`Poder::AcelerarNoFoco`): a onda do *polling* vem a cada 1,3 s, e
-    o lote enche em 2 s.
+    a 80% da velocidade de sempre, e não pela metade, e o tempo dos poderes da classe corre um
+    quarto mais depressa (`Poder::AcelerarNoFoco`): a onda do *polling* vem a cada 3,2 s, e o lote
+    enche em 2,4 s.
 - **O que mudou depois da primeira medida** (seção 7.5): a linkagem era do tamanho de
   uma Dúvida e mirava onde o professor estava: lenta assim, errava, e mal mexeu na nota.
   Ficou grande, mira no encontro e elimina o código morto. O combo da classe de movimento,
@@ -806,7 +806,7 @@ as da proposta que o Nathan aprovou.
   | teste A/B | amostragem + entrega contínua | Gastar uma estrela transforma em Dúvidas até dez tiros em volta. | Os dez mais perto, sem marcar antes. |
   | versão estável | code freeze + snapshot | Quando o snapshot salva você, os tiros em volta congelam e quebram. | Mesmo com o foco solto. Uma vez a cada 8 s. |
   | barreira | mutex + lote | Quando o cadeado do mutex segura um tiro, o lote se completa na hora. | A rajada inteira, uma vez a cada 3 s. |
-  | long polling | polling + sleep() | Cada onda do polling deixa mais longa a corrida do sleep(). | Mais 1 s por onda, até 5 s de corrida. |
+  | long polling | polling + sleep() | Cada onda do polling deixa mais longa a corrida do sleep(). | Mais 2 s por onda, até 5 s de corrida. |
 
 - **Na luta**, as doze de código próprio: cada peça avisa o que fez (`Campo::Avisar`), e a conexão, um
   `Poder` sem barra na grade, lê os avisos do quadro depois dos poderes
@@ -1389,25 +1389,31 @@ todo, fecha um combo, e o primeiro dela libera o botão. Fora do semestre nada m
 
   | Poder | Enquanto o aluno segura | Quando ele solta |
   |---|---|---|
-  | `JOIN` | a cada 1 s, os dois tiros mais perto viram uma Dúvida | |
-  | recursão | uma chamada a cada 0,6 s, até cinco | uma onda por chamada, de 80 a 260 px |
+  | `JOIN` | a cada 1,5 s, os dois tiros mais perto viram uma Dúvida | |
+  | recursão | uma chamada por segundo, até cinco | uma onda por chamada, de 80 a 260 px |
   | SIMD | cada Dúvida do botão sai em duas | |
-  | palavra vazia | o ponto em que ele é acertado cai a 15% do raio | |
-  | busca binária | a cada 3 s, somem os tiros da metade longe dele | |
-  | *polling* | a cada 2 s, uma onda de 140 px | |
+  | palavra vazia | o raio da hitbox dele cai de 6,4 para 3 px | |
+  | busca binária | a cada 5 s, somem os tiros da metade longe dele | |
+  | *polling* | a cada 4 s, uma onda de 140 px | |
   | gerador | a cada 1 s, Dúvidas a mais: 1, 1, 2, 3, 5 e 8 | |
-  | `while` | a cada 0,8 s, uma Dúvida que gira em volta e barra um tiro, até quatro | as que sobraram vão no professor |
-  | *mutex* | depois de 1 s, segura um acerto; volta em 6 s | o cadeado se abre |
+  | `while` | uma Dúvida por segundo, que gira em volta e barra um tiro, até quatro | as que sobraram vão no professor |
+  | *mutex* | depois de 1 s, segura um acerto; volta em 10 s | o cadeado se abre |
   | lote | ele não atira, e junta até 32 Dúvidas em 3 s | todas vão no professor |
-  | amostragem | marca quatro tiros por segundo, até dez | os marcados viram Dúvidas |
-  | *code freeze* | os tiros a até 170 px param por 1,5 s, e quebram; volta em 6 s | os parados quebram na hora |
+  | amostragem | marca três tiros por segundo, até dez | os marcados viram Dúvidas |
+  | *code freeze* | os tiros a até 170 px param por 1,5 s, e quebram; volta em 10 s | os parados quebram na hora |
   | `sleep()` | guarda até 3 s | por esse tempo, corre a 1,6 vez e atira em dobro |
-  | modo kernel (o combo) | ele anda a 80%, e o tempo dos outros corre uma vez e meia mais depressa | |
+  | modo kernel (o combo) | ele anda a 80%, e o tempo dos outros corre um quarto mais depressa | |
 
 - **A lentidão se paga**: era o cuidado do pedido. Sete dos treze protegem enquanto o aluno segura (a
   palavra vazia, o *mutex*, o `while`, o *code freeze*, o *polling*, a busca binária e o `JOIN`), dois
   abrem espaço quando ele solta (a recursão e a amostragem), e o `sleep()` e o combo devolvem a
   velocidade.
+- **Paga, e não sobra.** Na primeira versão, os que protegem somavam demais: com três deles e o combo, o
+  Nathan tirou mais de 90 nas provas mais difíceis quase sem desviar, e pegar as de defesa deixava de valer
+  a pena. No mesmo dia (issue #72), as esperas e as cargas deles cresceram, de um quarto a mais (o `while`)
+  ao dobro (o *polling*), o combo passou a acelerar o tempo em um quarto, e não em metade, e a palavra
+  vazia, que deixava 1 px de raio, para em 3. Os que só atacam (o SIMD, o gerador, o lote e o `sleep()`)
+  ficaram como estavam. As medidas estão na 7.14.
 - **Só o lote para o tiro.** Se todos parassem, a classe brigaria com os poderes que contam as Dúvidas
   do aluno (o `SELECT`, o *pipeline*, a árvore).
 - **Soltar para desviar não custa caro**: quem age de tanto em tanto tempo para onde está, e continua
@@ -1433,9 +1439,10 @@ novas: as das quatro sementes em que os combos agora se fecham, no lugar de outr
 (`c9_e4`) e a das outras oito conexões da classe (`c9_e6`).
 
 **O que espera o Nathan**: jogar com a classe. O piloto segura o foco pelo relógio; na mão de alguém, o que
-carrega (o lote, a recursão, o `sleep()`) rende pela hora em que se solta. Os primeiros botões são os 3 s da
-busca binária, as 32 Dúvidas do lote e os 6 s do *mutex* e do *code freeze*; as medidas estão na 7.13. E três
-efeitos da classe no que já existia: em dupla, o fio da explicação só acende com o foco aberto nos dois; a
+carrega (o lote, a recursão, o `sleep()`) rende pela hora em que se solta. Os primeiros botões são os 4 s do
+*polling*, o 1,5 s do `JOIN` e o segundo da recursão, a *build* de que ele reclamou; as medidas estão na 7.13 e
+na 7.14. E três efeitos da classe no que já existia: em dupla, o fio da explicação só acende com o foco aberto
+nos dois; a
 *Turma Fechada* dourada pede seis classes, e não cinco; e, com uma carta a mais no sorteio, cada uma das
 outras classes aparece um pouco menos (S13).
 
@@ -1605,7 +1612,7 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   aluno. Buscar a estrela no meio dos tiros passa a compensar. *Se vê*: em cima do aluno,
   uma linha de três casas entra na tabela pela direita, com a estrela; a onda; o carimbo
   `AFTER INSERT`.
-- **`JOIN`** (Foco; 4.10). *Joga*: a cada 1 s com o foco segurado, os dois tiros mais perto do
+- **`JOIN`** (Foco; 4.10). *Joga*: a cada 1,5 s com o foco segurado, os dois tiros mais perto do
   aluno, a até 260 px, se juntam no meio do caminho entre eles, e saem dali como uma Dúvida no
   professor. Com menos de dois por perto, ele espera pronto. *Se vê*: o tracejado que liga os dois
   da vez, cada vez mais aceso; os dois correndo um para o outro, e o carimbo `JOIN` onde se juntam.
@@ -1654,8 +1661,8 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   `realloc()`: ele dobra, e não encolhe mais na prova. Gastar é um `pop_back()`: limpa
   100 px em volta, e mais 50 por estrela que havia. *Se vê*: as casas em cima do aluno,
   com uma estrela em cada ocupada; no `realloc()`, o vetor novo, com o dobro delas.
-- **recursão** (Foco; 4.10). *Joga*: com o foco segurado, a função chama ela mesma, uma vez a cada
-  0,6 s, até cinco. Ao soltar chega o caso base, e as chamadas retornam, uma atrás da outra: cada
+- **recursão** (Foco; 4.10). *Joga*: com o foco segurado, a função chama ela mesma, uma vez por
+  segundo, até cinco. Ao soltar chega o caso base, e as chamadas retornam, uma atrás da outra: cada
   retorno é uma onda que apaga os tiros, a primeira de 80 px e cada seguinte 45 px maior, até 260.
   *Se vê*: um quadrado dentro do outro em volta do aluno, um por chamada, com `f(4)`, `f(3)`… até
   `f(0)` ao lado; ao soltar, o carimbo `return` e as ondas.
@@ -1770,9 +1777,9 @@ uma a cada duas.
   *Se vê*: a palavra em cima do aluno, com o meio bombeado a cada onda: `uvwxy`,
   `uvvwxxy`, `uvvvwxxxy`.
 - **palavra vazia** (Foco; 4.10). *Joga*: a única palavra de tamanho zero. Com o foco segurado, o
-  ponto em que os tiros acertam o aluno encolhe para 15% do raio, em 0,25 s, e volta ao soltar. Não
-  chega a zero, porque ele tem de se ver. O tiro que passa por onde ele seria acertado conta como
-  raspão. *Se vê*: um par de aspas que se fecha dos dois lados do
+  ponto em que os tiros acertam o aluno encolhe, em 0,25 s, de 6,4 para 3 px de raio, e volta ao
+  soltar. Menos que isso, não, a pedido do Nathan: com 1 px, desviar deixava de importar. O tiro que
+  passa por onde ele seria acertado conta como raspão. *Se vê*: um par de aspas que se fecha dos dois lados do
   aluno, sem nada no meio; o tiro que acertaria, e passa, dá um clarão, com o carimbo `""`.
 
 #### INF 332 · Arroyo · Projeto e Análise de Algoritmos (feito no passo 10)
@@ -1824,7 +1831,7 @@ uma a cada duas.
   doze tiros mais perto do aluno, e cada um volta dali mesmo como Dúvida, no professor.
   *Se vê*: cada tiro vai para a casa dele numa mochila de quatro por três, à esquerda do
   aluno; o carimbo diz quantos couberam (`12/12`).
-- **busca binária** (Foco; 4.10). *Joga*: o professor procura o aluno no campo. A cada 3 s com o
+- **busca binária** (Foco; 4.10). *Joga*: o professor procura o aluno no campo. A cada 5 s com o
   foco segurado, a metade em que ele não está é descartada, com os tiros dela; depois, metade do que
   sobrou, até quatro passos, e a busca recomeça do campo inteiro. Sair do trecho também a faz
   recomeçar. *Se vê*: a metade descartada riscada por um instante; as divisas do trecho que resta,
@@ -1883,7 +1890,7 @@ uma a cada duas.
   para as que sobraram da prova em que ele foi aprendido. Gastar é um `clear()`, uma onda de
   240 px. *Se vê*: no começo da prova, por
   2,5 s, a gaveta em cima do aluno, com `estrelas: 3`, e o carimbo `getItem()`.
-- ***polling*** (Foco; 4.10). *Joga*: a cada 2 s com o foco segurado, o aluno pergunta ao servidor
+- ***polling*** (Foco; 4.10). *Joga*: a cada 4 s com o foco segurado, o aluno pergunta ao servidor
   se há novidade, e a resposta é uma onda que apaga os tiros a até 140 px dele. *Se vê*: as
   reticências da espera, acendendo em cima do aluno; a onda, com o carimbo `200 OK`, ou `304` (nada
   mudou) quando não havia tiro nenhum na área.
@@ -1978,7 +1985,7 @@ uma a cada duas.
   que o anterior: doze acertos o primeiro, como sempre, catorze o segundo, e assim até
   vinte e quatro. E limpa mais longe: 140 px, e mais 40 a cada um, até 380. *Se vê*: as parcelas em barras em cima do aluno, uma por gasto, cada uma
   mais alta que a de antes, e o carimbo `soma += 14`.
-- **`while`** (Foco; 4.10). *Joga*: enquanto o aluno segura o foco, o laço roda: a cada 0,8 s entra
+- **`while`** (Foco; 4.10). *Joga*: enquanto o aluno segura o foco, o laço roda: a cada segundo entra
   nele mais uma Dúvida, até quatro, girando a 46 px do aluno. Cada uma barra um tiro, e some com ele.
   Ao soltar, `break`: as que sobraram vão no professor. *Se vê*: o laço tracejado em volta do aluno,
   com a seta de quem volta ao começo, e as Dúvidas nele; o carimbo `break;`.
@@ -2033,7 +2040,7 @@ uma a cada duas.
   quando a estrela para nela, e `signal()`, quando é solta.
 - ***mutex*** (Foco; 4.10). *Joga*: a região crítica é o aluno. Depois de 1 s com o foco segurado,
   `lock()`: o próximo tiro que o acertar não conta, o cadeado se abre, e por 0,6 s nada acerta o
-  aluno. Usado, ele leva 6 s para poder trancar de novo, com o foco ou sem ele. Soltar o foco também
+  aluno. Usado, ele leva 10 s para poder trancar de novo, com o foco ou sem ele. Soltar o foco também
   o abre. *Se vê*: o cadeado em cima do aluno, que enche na recarga e baixa a alça ao trancar;
   trancado, um anel duplo em volta do aluno; os carimbos `lock()` e `unlock()`.
 
@@ -2082,7 +2089,7 @@ uma a cada duas.
   sorteia uma amostra: metade dos tiros em campo some. *Se vê*: a urna
   em cima do aluno, uma bolinha por gasto, e uma estrela no lugar da que vai voltar; quando
   volta, ela faz um arco até o bolso, com o carimbo `com reposição`.
-- **amostragem** (Foco; 4.10). *Joga*: com o foco segurado, quatro vezes por segundo o tiro mais
+- **amostragem** (Foco; 4.10). *Joga*: com o foco segurado, três vezes por segundo o tiro mais
   perto do aluno, a até 320 px, entra na amostra, até dez. Marcado, ele ainda acerta. Ao soltar, os
   da amostra viram Dúvidas no professor. *Se vê*: um círculo em volta de cada tiro da amostra, e
   `n = 7` em cima do aluno.
@@ -2128,7 +2135,7 @@ uma a cada duas.
 - ***code freeze*** (Foco; 4.10). *Joga*: na véspera do prazo, nada mais muda. Com o foco
   segurado, os tiros a até 170 px do aluno param, e os que entram também. Depois de 1,5 s, ou na
   hora em que ele solta o foco, todos quebram. Parado, o tiro não acerta: o que o aluno encosta
-  quebra antes. Volta em 6 s, e sem tiro nenhum por perto a vez espera. *Se vê*: um círculo com
+  quebra antes. Volta em 10 s, e sem tiro nenhum por perto a vez espera. *Se vê*: um círculo com
   cristais de gelo na borda, e um cristal em cada tiro parado, que treme antes de quebrar; os
   carimbos `freeze` e `release`.
 
@@ -3295,3 +3302,54 @@ custa. Quando não passa ele tira zero, e o erro é grande.
   bastou (8,9 ± 3,7). Parar todos e quebrar no fim resolveu.
 - **O que a medida não diz**: o piloto segura pelo relógio. Quem escolhe a hora, com o *mutex* ou o *code
   freeze* no aperto e o lote na folga, deve tirar mais de cada um.
+
+### 7.14 A classe Foco, depois de jogada
+
+O Nathan jogou com a recursão, o *polling*, o `JOIN` e mais uma carta, com o modo kernel fechado, e tirou mais
+de 90 nas provas mais difíceis quase sem desviar: a classe protegia mais que vários poderes de defesa juntos
+(issue #72). A 7.13 não mostrava isso, porque o piloto dela desvia, e para quem desvia a lentidão custa. Medida de
+novo em 25/12/2026, com dois pilotos: o `segue`, que só acompanha o professor, e o `esquiva`. É a oitava prova,
+com o aperto, nas sementes 1 a 6, e com o `--imortal`, para a luta não acabar quando a nota zera. Tiros levados a
+cada 100 s, e a nota no fim:
+
+| *Build* | Sem desviar | Desviando |
+|---|---|---|
+| sem poderes | 68,0 ± 3,0 · 3,3 | 17,5 ± 2,0 · 31,4 |
+| três de defesa e a redundância (duas *builds*) | 49,4 ± 2,5 · 5,1 | 5,6 ± 0,8 · 80,5 |
+| cinco de defesa e a redundância | 33,7 ± 4,4 · 18,9 | 0,3 ± 0,2 · 98,0 |
+| a dele, antes | 22,6 ± 3,2 · 69,5 | 7,2 ± 0,7 · 88,1 |
+| a dele, agora | 43,0 ± 2,5 · 12,4 | 10,8 ± 0,6 · 70,5 |
+| a dele e a palavra vazia, antes | 16,1 ± 3,2 · 85,3 | 5,0 ± 0,6 · 94,1 |
+| a dele e a palavra vazia, agora | 38,0 ± 2,2 · 20,0 | 10,8 ± 0,7 · 71,7 |
+
+- **A queixa se confirma.** Sem desviar, três cartas da classe e o combo protegiam mais que cinco de defesa e o
+  combo delas, e passavam em cinco das seis lutas. Agora ficam entre as três e as cinco, e não passam em
+  nenhuma: a prova volta a pedir que o aluno desvie.
+- **A espera do `JOIN` cresceu menos que a do *polling*** porque, das cartas dessa *build*, ele é o que mais ajuda
+  quem desvia (7.13) e o que menos ajuda quem não. A cada 2 s, quem desvia caía para 54,7, e quem não desvia
+  levava quase o mesmo (45,5). Com o *polling* a cada 3 s e a recursão a cada 0,8 s, a *build* ainda protegia como
+  cinco de defesa (35,3).
+
+Cada carta sozinha, na mesma prova, sem desviar: tiros levados a cada 100 s.
+
+| Carta | Antes | Agora |
+|---|---|---|
+| recursão | 44,2 ± 1,4 | 50,7 ± 1,1 |
+| *mutex* | 48,2 ± 2,5 | 51,5 ± 2,4 |
+| *code freeze* | 49,0 ± 2,3 | 53,0 ± 2,3 |
+| palavra vazia | 51,5 ± 2,3 | 55,0 ± 2,2 |
+| *polling* | 49,8 ± 2,3 | 57,5 ± 2,3 |
+| `JOIN` | 54,3 ± 2,8 | 57,7 ± 3,5 |
+| busca binária | 54,2 ± 1,2 | 58,8 ± 1,6 |
+| amostragem | 62,0 ± 2,1 | 61,2 ± 2,1 |
+| `while` | 59,0 ± 2,8 | 61,7 ± 2,8 |
+| SIMD, que não protege | 64,5 ± 2,7 | |
+| as oito de defesa | de 60,8 (o ECC) a 66,3 (os testes) | |
+
+- **Sozinha, uma carta da classe ainda protege mais que uma de defesa.** É de propósito: é o que paga a lentidão, e
+  o `segue`, que não desvia, não a sente. As de defesa valem com o foco solto também.
+- **A classe inteira continua junto das outras.** Refeita a conta da 7.13, com o mesmo piloto e os mesmos
+  cadernos, ela foi de 87,7 ± 3,2 para 83,3 ± 2,9, e passa nas dezesseis: abaixo da defesa (86,6), do campo e do
+  Ponto Extra, e acima do tiro, de quem procura conexão e do raspão.
+- **O que a medida não diz**: uma pessoa fica entre os dois pilotos, e segura o foco quando quer, e não pelo
+  relógio.
