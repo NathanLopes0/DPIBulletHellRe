@@ -18,7 +18,7 @@ namespace Poder {
 
     enum class Tipo {
         Nenhum, Matriz, Pilha, Congelar, Transacao, TryCatch, Converter, Agentes, BalaDePrata, PromiseAll, Mutex,
-        BuscaBinaria, Rodizio, KMedias, CameraEscura, Helice, ModoDeus
+        BuscaBinaria, Rodizio, KMedias, CameraEscura, Helice, ModoDeus, Caramelos
     };
 
     struct Descricao {
@@ -214,19 +214,38 @@ namespace Poder {
     /// carrega nesse meio-tempo; o acerto, sim - menos no modo deus, em que cada raio paga nota.
     bool CarregaDuranteOPoder(Tipo t);
 
+    // ---- Mauro: as balas de caramelo ----
+
+    /// Os tiros do Hugo em volta do aluno viram balas de caramelo: no maximo kCaramelos, os mais perto,
+    /// ate kAlcanceDosCaramelos dele. Elas caem devagar enquanto o poder dura, vem para quem chega perto,
+    /// e cada uma pega vale kNotaPorCaramelo.
+    constexpr int kCaramelos = 24;
+    constexpr float kAlcanceDosCaramelos = 300.0f;
+    constexpr float kDuracaoDosCaramelos = 6.0f;
+    constexpr float kNotaPorCaramelo = 0.5f;
+    constexpr float kQuedaDosCaramelos = 46.0f;    ///< px por segundo
+    constexpr float kPuxaoDosCaramelos = 150.0f;   ///< a essa distancia a bala vem para o aluno
+    constexpr float kVemParaOAluno = 330.0f;       ///< px por segundo, na mao dele
+    constexpr float kPegaOCaramelo = 30.0f;
+    /// Os indices dos tiros que viram balas: os mais perto de 'de' primeiro.
+    std::vector<int> ViramCaramelos(const std::vector<Vector2>& tiros, const Vector2& de);
+    /// Onde a bala em 'onde' esta 'dt' segundos depois, com o aluno em 'aluno': cai, ou vem para ele.
+    Vector2 AndaOCaramelo(const Vector2& onde, const Vector2& aluno, float dt);
+
     // ---- A cara ----
 
     /// A folha com o projetil de cada professor (Ferramentas/gerar_hugo.py): o
     /// tiro do orientador tem a cara da materia dele.
     constexpr const char* kFolhaDasMaterias = "Teachers/Projectiles/DPIBHHugoTcc";
     /// O ladrilho do Arroyo na folha: o quadro 22, depois da Caixa; o do Goulart, o 23; o do Daniel, o 24;
-    /// o do Michel, o 25; o da Sabrina, o 26; o do Lucas Ferreira, o 27.
+    /// o do Michel, o 25; o da Sabrina, o 26; o do Lucas Ferreira, o 27; o do Mauro, o 28.
     constexpr int kQuadroDoArroyo = 22;
     constexpr int kQuadroDoGoulart = 23;
     constexpr int kQuadroDoDaniel = 24;
     constexpr int kQuadroDoMichel = 25;
     constexpr int kQuadroDaSabrina = 26;
     constexpr int kQuadroDoFerreira = 27;
+    constexpr int kQuadroDoMauro = 28;
 
     /// O quadro da materia 'm' em kFolhaDasMaterias; -1 sem materia (o tiro de sempre).
     int QuadroDaMateria(Golpe::Materia m);

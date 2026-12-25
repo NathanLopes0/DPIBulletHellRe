@@ -20,7 +20,7 @@ namespace Agravantes {
     /// Os agravantes que ja existem, um por materia.
     enum class Id {
         MapaDeCalor, Overfitting, Deadlock, Paginacao, Convolucao, LacoInfinito, Vazamento, Mutacao, ScopeCreep,
-        Recursao, Fita, PopUp, Barramento
+        Recursao, Fita, PopUp, Barramento, PlanoDeCorte
     };
 
     /// O agravante da materia de codigo 'codigo' ("INF420"); sem um ainda, nada - a etapa vale so pelo
@@ -307,5 +307,23 @@ namespace Agravantes {
         std::vector<int> Byte(int nivel, int vez);
         /// Se aos 't' s da luta o clock esta na subida: e quando os bits andam.
         bool Subindo(int nivel, float t);
+    }
+
+    // ---- O plano de corte (INF 281, o Mauro): uma restricao a mais corta um canto do campo ----
+    namespace PlanoDeCorte {
+        /// O corte de Gomory: a cada tanto (s), por nivel, uma reta inclinada de Casas ladrilhos desce de um
+        /// canto do alto - uma vez do esquerdo, a outra do direito -, a Rapidez (px/s). Os ladrilhos estao a
+        /// kEspaco (px) um do outro, e cada um sai kDegrau (s) depois do vizinho do lado do canto: e o que a
+        /// inclina. Nela faltam kVao seguidos, e e por ali que se passa.
+        constexpr float kEspaco = 58.0f;
+        constexpr float kDegrau = 0.16f;
+        constexpr int kVao = 2;
+        float Periodo(int nivel);
+        int Casas(int nivel);
+        float Rapidez(int nivel);
+        /// Se a reta da vez 'vez' (0, 1, 2...) tem ladrilho na casa 'casa' (0, no canto).
+        bool Tem(int nivel, int vez, int casa);
+        /// O x da casa 'casa', no campo de 'esquerda' a 'direita'.
+        float X(int vez, int casa, float esquerda, float direita);
     }
 }

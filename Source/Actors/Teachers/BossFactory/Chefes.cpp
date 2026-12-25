@@ -8,6 +8,7 @@
 #include "../Bosses/Andre.h"
 #include "../Bosses/Arroyo.h"
 #include "../Bosses/Daniel.h"
+#include "../Bosses/Mauro.h"
 #include "../Bosses/Goulart.h"
 #include "../Bosses/Hugo.h"
 #include "../Bosses/Michel.h"
@@ -55,6 +56,7 @@ std::map<std::string, std::unique_ptr<IBossFactory>> Fabricas(Game* game) {
     Registrar<Michel>    (f, game, "michel",     "Michel");
     Registrar<Sabrina>   (f, game, "sabrina",    "Sabrina");
     Registrar<Ferreira>  (f, game, "ferreira",   "Ferreira");
+    Registrar<Mauro>     (f, game, "mauro",      "Mauro");
     Registrar<Generico>  (f, game, "generico",   "Generico");
     return f;
 }

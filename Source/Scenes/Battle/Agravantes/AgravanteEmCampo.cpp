@@ -88,6 +88,7 @@ AgravanteEmCampo::AgravanteEmCampo(Battle& batalha, const std::vector<Player*>& 
         case Agravantes::Id::Fita:        mAgravante = Agravantes::CriarFita(nivel); break;
         case Agravantes::Id::PopUp:       mAgravante = Agravantes::CriarPopUp(nivel, alunos); break;
         case Agravantes::Id::Barramento:  mAgravante = Agravantes::CriarBarramento(nivel); break;
+        case Agravantes::Id::PlanoDeCorte: mAgravante = Agravantes::CriarPlanoDeCorte(nivel); break;
     }
     if (Agravantes::Zonas::Periodo(id) <= 0.0f) return;
     mZonas = std::make_unique<ZonasEmCampo>(*mCampo, alunos, id, nivel);

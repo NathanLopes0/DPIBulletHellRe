@@ -10,7 +10,8 @@
 
 class ExtraPointItem : public Actor {
 public:
-    explicit ExtraPointItem(Scene* scene);
+    /// 'folha': o desenho dele, sem extensao (Boss::FolhaDoPontoExtra); nula, a estrela.
+    explicit ExtraPointItem(Scene* scene, const char* folha = nullptr);
 
     void OnUpdate(float deltaTime) override;
 

@@ -60,6 +60,9 @@ namespace {
                                                 "placa", "pedido", "bug", "rotulo", "balao", "confete",
                                                 "indice", "subir", "core", "cartao", "valor", "leque",
                                                 "trofeu", "resposta", "atribuicao",
+                                                // O Mauro: as balas de caramelo, o Simplex, a rede, a
+                                                // poda e a descida.
+                                                "caramelo", "restricao", "pivo", "pacote", "poda", "bolinha",
                                                 "anel", "erro",
                                                 "celula", "volta", "contradicao", "excecao", "destroco", "finally",
                                                 "instrucao", "corrente", "produzir", "fork", "trabalhador", "descarte",

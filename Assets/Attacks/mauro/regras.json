@@ -1,0 +1,13 @@
+{
+  // As regras de projetil do Mauro (INF 281 - Pesquisa Operacional 2, optativa).
+
+  // O anel do pivo, do destino e dos vales: sai devagar, com a cara dele, e depois acelera.
+  "anel": [
+    { "animacao": "Anel", "modifiers": [ { "tipo": "Accelerate", "atraso": 0.5, "fator": 1.4 } ] }
+  ],
+
+  // A carga do problema do transporte (fases-semestre.json).
+  "carga": [
+    { "animacao": "Pacote", "escala": 1.8 }
+  ]
+}

@@ -119,7 +119,7 @@ MATERIAS = [
 
 # Os professores que entraram depois: os ladrilhos vao no FIM da folha (o 22 em diante), para nenhum
 # quadro de antes mudar de numero (Poder::kQuadroDoArroyo, kQuadroDoGoulart, kQuadroDoDaniel, kQuadroDoMichel,
-# kQuadroDaSabrina, kQuadroDoFerreira).
+# kQuadroDaSabrina, kQuadroDoFerreira, kQuadroDoMauro).
 MATERIAS_NOVAS = [
     ("Arroyo",     "DPIBHArroyoNos",           0),   # o no da arvore de recursao (a folha saiu com as
                                                      # fases novas: fica o ladrilho que ja esta aqui)
@@ -128,6 +128,7 @@ MATERIAS_NOVAS = [
     ("Michel",     "DPIBHMichelNeuronios",     0),   # o neuronio da rede
     ("Sabrina",    "DPIBHSabrinaBases",        0),   # a base A, o nucleotideo
     ("Ferreira",   "DPIBHFerreiraTiros",       1),   # a moeda do jogo
+    ("Mauro",      "DPIBHMauroBalas",          0),   # a bala de caramelo
 ]
 
 
@@ -258,7 +259,7 @@ def folha():
         0 Pagina   1 Monografia   2 Pergunta   3 a 12 as materias (MATERIAS)
         13 Assinatura   14 A   15 B   16 C   17 Correcao   18 Bug
         19 Referencia   20 Versao   21 Caixa   22 Arroyo   23 Goulart   24 Daniel   25 Michel   26 Sabrina
-        27 Ferreira
+        27 Ferreira   28 Mauro
         (MATERIAS_NOVAS)
     """
     desenhos = ([pagina(), monografia(), pergunta()] + [ladrilho(f, q, 3 + i) for i, (_, f, q) in enumerate(MATERIAS)] +

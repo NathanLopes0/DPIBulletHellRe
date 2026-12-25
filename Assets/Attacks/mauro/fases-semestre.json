@@ -1,0 +1,117 @@
+{
+  // As fases extras do Mauro no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra 1 - o problema do transporte | gesto: achar o destino sem demanda. Tres origens despacham
+  // carga para quatro destinos, as colunas do campo. Em cada rota um destino ja foi atendido, e nele
+  // nao cai nada: quem le os avisos acha onde ficar. O destino seguinte e sempre vizinho do de agora: da
+  // tempo de chegar.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Problema do transporte: origens e destinos",
+    "etapas": [
+      { "nome": "Rota1", "duracao": 4 }, { "nome": "Rota2", "duracao": 4 }, { "nome": "Rota3", "duracao": 4 },
+      { "nome": "Rota4", "duracao": 4 }, { "nome": "Rota5", "duracao": 4 }
+    ],
+    "movimento": { "tipo": "HoverAbovePlayer", "a": 140, "b": 90 },
+    "ataques": [
+      // Quem pergunta ganha a bala nesta tambem (Caramelo.h).
+      { "som": false, "gatilho": "caramelo", "estrategia": "WaveAttack", "projetil": "Bala",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // As tres origens, ao lado do professor, e a carga mirada que cada uma despacha. Somem com a fase
+      // (Mauro::Desmontar).
+      { "som": false, "estrategia": "WaveAttack", "projetil": "Pivo",
+        "projeteis": 3, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 30,
+        "regras": [
+          { "animacao": "Pivo", "posto": "quadro" },
+          { "indices": [0], "motion": { "tipo": "Ancorar", "dx": -340, "dy": 40, "duracao": 60, "velocidade": 330 } },
+          { "indices": [1], "motion": { "tipo": "Ancorar", "dx": 0, "dy": 120, "duracao": 60, "velocidade": 330 } },
+          { "indices": [2], "motion": { "tipo": "Ancorar", "dx": 340, "dy": 40, "duracao": 60, "velocidade": 330 } }
+        ] },
+      { "estrategia": "PontosAttack", "projetil": "Pacote",
+        "projeteis": 3, "velocidade": 250, "angulo": 34, "cooldown": 1.6, "variar": { "giro": 12 }, "pontos": { "posto": "quadro", "mirar": true },
+        "regras": "carga" },
+      { "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 5, "velocidade": 270, "angulo": 50, "intervalo": 0, "cooldown": 1.2, "variar": { "giro": 12 }, "fio": 2 },
+      { "som": false, "etapa": "Rota1", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 0, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota1", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 2, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota1", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 3, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota2", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 0, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota2", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 1, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota2", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 3, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota3", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 0, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota3", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 1, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota3", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 2, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota4", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 0, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota4", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 1, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota4", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 3, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota5", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 0, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota5", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 2, "aviso": 0.9 }, "regras": "carga" },
+      { "som": false, "etapa": "Rota5", "estrategia": "ConsultaAttack", "projetil": "Pacote", "projeteis": 8, "velocidade": 400, "cooldown": 0.75,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 3, "aviso": 0.9 }, "regras": "carga" }
+    ]
+  },
+
+  // Fase extra 2 - a dualidade | gesto: transpor. O que no primal vem deitado, em linhas, no dual vem em
+  // pe, em colunas, e no lugar trocado. No fim, a dualidade forte: os dois juntos.
+  "StateFive": {
+    "duracao": 20,
+    "anuncio": "Dualidade: o primal e o dual",
+    "etapas": [
+      { "nome": "Primal1", "duracao": 4, "anuncio": "primal: as linhas" }, { "nome": "Dual1", "duracao": 4, "anuncio": "dual: as colunas" },
+      { "nome": "Primal2", "duracao": 4 }, { "nome": "Dual2", "duracao": 4 },
+      { "nome": "Forte", "duracao": 4, "anuncio": "dualidade forte: os dois juntos" }
+    ],
+    "movimento": { "tipo": "HoverAbovePlayer", "a": 130, "b": 90 },
+    "ataques": [
+      // Quem pergunta ganha a bala nesta tambem (Caramelo.h).
+      { "som": false, "gatilho": "caramelo", "estrategia": "WaveAttack", "projetil": "Bala",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 7, "velocidade": 280, "angulo": 60, "intervalo": 0, "cooldown": 0.95, "variar": { "giro": 10 }, "fio": 3 },
+      { "som": false, "etapa": "Primal1", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 14, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Linha", "linhas": 5, "colunas": 1, "indice": 0, "aviso": 0.8 }, "regras": [ { "animacao": "Menor" } ] },
+      { "som": false, "etapa": "Primal1", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 14, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Linha", "linhas": 5, "colunas": 1, "indice": 2, "aviso": 0.8 }, "regras": [ { "animacao": "Menor" } ] },
+      { "som": false, "etapa": "Primal1", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 14, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Linha", "linhas": 5, "colunas": 1, "indice": 4, "aviso": 0.8 }, "regras": [ { "animacao": "Menor" } ] },
+      { "som": false, "etapa": "Primal2", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 14, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Linha", "linhas": 5, "colunas": 1, "indice": 1, "aviso": 0.8 }, "regras": [ { "animacao": "Menor" } ] },
+      { "som": false, "etapa": "Primal2", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 14, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Linha", "linhas": 5, "colunas": 1, "indice": 3, "aviso": 0.8 }, "regras": [ { "animacao": "Menor" } ] },
+      { "som": false, "etapa": "Dual1", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 9, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 1, "aviso": 0.8 }, "regras": [ { "animacao": "Maior" } ] },
+      { "som": false, "etapa": "Dual1", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 9, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 3, "aviso": 0.8 }, "regras": [ { "animacao": "Maior" } ] },
+      { "som": false, "etapa": "Dual2", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 9, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 0, "aviso": 0.8 }, "regras": [ { "animacao": "Maior" } ] },
+      { "som": false, "etapa": "Dual2", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 9, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 2, "aviso": 0.8 }, "regras": [ { "animacao": "Maior" } ] },
+      { "som": false, "etapa": "Dual2", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 9, "velocidade": 380, "cooldown": 0.7,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 4, "aviso": 0.8 }, "regras": [ { "animacao": "Maior" } ] },
+      // Na dualidade forte, os dois valem o mesmo: o primal e o dual juntos.
+      { "etapa": "Forte", "estrategia": "CircleSpreadAttack", "projetil": "Tiro",
+        "projeteis": 30, "velocidade": 230, "cooldown": 0.8, "variar": { "giro": 6 },
+        "regras": "anel" },
+      { "som": false, "etapa": "Forte", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 14, "velocidade": 380, "cooldown": 0.8,
+        "consulta": { "eixo": "Linha", "linhas": 5, "colunas": 1, "indice": 2, "aviso": 0.8 }, "regras": [ { "animacao": "Menor" } ] },
+      { "som": false, "etapa": "Forte", "estrategia": "ConsultaAttack", "projetil": "Restricao", "projeteis": 9, "velocidade": 380, "cooldown": 0.8,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 2, "aviso": 0.8 }, "regras": [ { "animacao": "Maior" } ] }
+    ]
+  }
+}

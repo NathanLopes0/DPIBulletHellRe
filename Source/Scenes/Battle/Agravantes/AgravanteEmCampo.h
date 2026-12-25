@@ -79,6 +79,7 @@ namespace Agravantes {
     std::unique_ptr<Agravante> CriarFita(int nivel);
     std::unique_ptr<Agravante> CriarPopUp(int nivel, std::vector<Player*> alunos);
     std::unique_ptr<Agravante> CriarBarramento(int nivel);
+    std::unique_ptr<Agravante> CriarPlanoDeCorte(int nivel);
 }
 
 class AgravanteEmCampo : public OuvinteDaBatalha {

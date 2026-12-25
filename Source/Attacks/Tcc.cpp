@@ -287,6 +287,21 @@ namespace Tcc {
             }
         }
 
+        void DoMauro(Golpe::Rodada& r, const Dificuldade::Nivel n) {
+            auto& tiros = r.tiros;
+            const auto N = Nivelado(n);
+            // As restricoes que apertam: duas paredes de tiros, uma de cada lado, e a regiao viavel no
+            // meio delas vai fechando.
+            constexpr int kQuantos = 6;
+            for (int i = 0; i < kQuantos; ++i) {
+                for (const float lado : {-1.0f, 1.0f}) {
+                    Golpe::Tiro t = Tiro(0.10f * static_cast<float>(i), N(245.0f, 265.0f));
+                    t.desvio = lado * Passo(i, kQuantos, 32.0f, N(11.0f, 8.0f));
+                    tiros.push_back(t);
+                }
+            }
+        }
+
         void DoGenerico(Golpe::Rodada& r, const Dificuldade::Nivel n) {
             auto& tiros = r.tiros;
             const auto N = Nivelado(n);
@@ -320,6 +335,7 @@ namespace Tcc {
             case Materia::Michel: DoMichel(r, n); break;
             case Materia::Sabrina: DaSabrina(r, n); break;
             case Materia::Ferreira: DoFerreira(r, n); break;
+            case Materia::Mauro: DoMauro(r, n); break;
             case Materia::Generico:
             default: DoGenerico(r, n); break;
         }
@@ -373,6 +389,8 @@ namespace Tcc {
              "5'-AUG GCU UAA-3'",        "Cadê o controle negativo?",           "Sabrina"},
             {Materia::Ferreira,   "Lucas Ferreira", "Projeto e Implementação de Jogos Digitais",
              "while (jogando) { quadro(); }", "Cadê o playtest?",              "Ferreira"},
+            {Materia::Mauro,      "Mauro",       "Pesquisa Operacional 2",
+             "max c·x, s.a. Ax ≤ b",     "E se a restrição mudar?",             "Mauro"},
         };
 
         /// Sem orientador (o Generico), o proprio Hugo: tema livre.

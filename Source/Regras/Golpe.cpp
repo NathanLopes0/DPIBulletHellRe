@@ -27,6 +27,7 @@ namespace Golpe {
         if (professor == "Michel") return Materia::Michel;
         if (professor == "Sabrina") return Materia::Sabrina;
         if (professor == "Lucas Ferreira") return Materia::Ferreira;
+        if (professor == "Mauro") return Materia::Mauro;
         return Materia::Generico;
     }
 
@@ -228,6 +229,21 @@ namespace Golpe {
             }
         }
 
+        void DoMauro(Rodada& r) {
+            // O Simplex: os tiros saem de vertice em vertice de um losango em volta dele, um por vez, e
+            // o ultimo - o otimo - ainda acerta a mira no caminho.
+            r.duracao = 2.0f;
+            constexpr float kVertices[4][2] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
+            for (int i = 0; i < 4; ++i) {
+                Tiro t;
+                t.quando = 0.14f * static_cast<float>(i);
+                t.dx = 22.0f * kVertices[i][0];
+                t.dy = 22.0f * kVertices[i][1];
+                if (i == 3) t.reMira = 0.25f;
+                r.tiros.push_back(t);
+            }
+        }
+
         void DoGenerico(Rodada& r) {
             r.duracao = 1.5f;
             for (const float d : {-7.0f, 0.0f, 7.0f}) {
@@ -257,6 +273,7 @@ namespace Golpe {
             case Materia::Michel: DoMichel(r); break;
             case Materia::Sabrina: DaSabrina(r); break;
             case Materia::Ferreira: DoFerreira(r); break;
+            case Materia::Mauro: DoMauro(r); break;
             case Materia::Generico:
             default: DoGenerico(r); break;
         }
