@@ -23,14 +23,16 @@
 #
 # E uma luta por combo (S12), c<semente>_e<etapa> (SO='^c' so elas): a etapa de um semestre em que o
 # piloto que monta build ja fechou o combo (--aprendizados montador) - e, na oitava prova, a de um em que
-# ele fechou dois. O overflow ele nao fecha - a carta da classe Ponto Extra vem por ultimo na mao, e ele
-# comeca pela primeira -, e o caderno dele e montado a mao, com um poder da classe de cada materia facil.
+# ele fechou dois. O overflow e o modo kernel ele nao fecha - as cartas das classes Ponto Extra e Foco vem
+# por ultimo na mao, e ele comeca pela primeira -, e o caderno deles e montado a mao: o do overflow, com um
+# poder da classe de cada materia facil, e o do kernel, com cinco da classe e as tres conexoes que eles fecham.
 # A c2_e8 e a c23_e3, tambem do piloto que monta build, estao aqui pela materia: a INF 491 e a INF 331,
 # que o sorteio das outras lutas nao da. A c2_e8 passa pelas seis fases, e a c23_e3, pelas quatro, as
 # extras inclusive. Com elas, toda materia do semestre tem uma luta gravada.
 #
-# E duas com conexoes (S13), tambem c<semente>_e<etapa>, com o caderno montado a mao: o piloto quase
-# nunca junta uma.
+# E tres com conexoes (S13), tambem c<semente>_e<etapa>, com o caderno montado a mao: o piloto quase
+# nunca junta uma. Na c9_e6 estao os outros oito poderes da classe Foco, cada um com a conexao dele: com a
+# c9_e4, a do kernel, a classe inteira passa por aqui.
 #
 # E cinco em dupla (S11), d<semente>_e<etapa> (SO='^d' so elas): dois alunos, cada um com o caderno que
 # o piloto teria juntado com o sorteio dele. Na d3_e4 os dois cadernos sao montados a mao, para as
@@ -48,13 +50,13 @@ BASE="$RAIZ/Ferramentas/linha-de-base-semestre"
 SEMENTES="1 7"
 ETAPAS="1 2 3 4 5 6 7 8"   # as oito provas de Assets/semestre.json
 # Os combos: "semente:etapa:aprendizados", um de cada classe (compilacao, off-by-one, redundancia,
-# interrupcao e overflow), e uma prova com dois (compilacao e off-by-one). As cartas saem do sorteio (Cartas.h): se ele
+# interrupcao, overflow e modo kernel), e uma prova com dois (compilacao e off-by-one). As cartas saem do sorteio (Cartas.h): se ele
 # mudar, confira na tabela que cada um ainda fecha o dele, e troque a semente do que nao fechar. A 2:8 e a
 # da INF 491, e a 23:3, a da INF 331: se o sorteio das provas mudar, confira que elas ainda caem.
-COMBOS="6:4:montador 8:4:montador 5:4:montador 585:4:montador 7:4:trigger,mochila,dma,overflow 40:8:montador 2:8:montador 23:3:montador"
-# As conexoes que sao so dados (Conexoes::Regra): entre as duas lutas agem onze, com todo gatilho e todo
-# efeito. A linha MEDIDA do --relatorio diz quantas vezes cada uma agiu.
-CONEXOES="3:4:corrida,observer,promise,css,bootstrap,guloso,roundrobin,malloc,realloc 3:6:fork,kill9,overclock,bombeamento,trycatch,return,deadlock,neuronio,regressao"
+COMBOS="8:4:montador 17:4:montador 46:4:montador 41:4:montador 7:4:trigger,mochila,dma,overflow 9:4:join,avl,polling,mutex,lote,sleep,kernel 20:8:montador 2:8:montador 23:3:montador"
+# As conexoes que sao so dados (Conexoes::Regra): entre as duas primeiras lutas agem onze, com todo gatilho e
+# todo efeito, e na terceira, as da classe Foco. A linha MEDIDA do --relatorio diz quantas vezes cada uma agiu.
+CONEXOES="3:4:corrida,observer,promise,css,bootstrap,guloso,roundrobin,malloc,realloc 3:6:fork,kill9,overclock,bombeamento,trycatch,return,deadlock,neuronio,regressao 9:6:recursao,divisao,simd,neuronio,vazia,borda,binaria,testes,gerador,agentes,while,kill9,amostragem,entrega,freeze,snapshot"
 # As lutas em dupla: "semente:etapa", uma prova facil, uma facil com fase extra, uma dificil e uma optativa; e
 # "semente:etapa:aprendizados", com o caderno de cada um (J1;J2). Nesta agem oito conexoes entre os dois alunos,
 # cinco com codigo proprio e tres que sao so dados, e nenhum dos dois tem uma sozinho.
