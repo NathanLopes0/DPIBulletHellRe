@@ -206,13 +206,13 @@ eram 84; o trabalho inteiro das Batalhas, com a compilação e o piloto parado,
 | O que mudou | Tradicional | Semestre |
 |---|---|---|
 | documentação, `tests/`, os scripts em Python, a configuração do Claude Code | nada | nada |
-| o que só o Modo Semestre executa: `Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 44 lutas e o semestre inteiro |
+| o que só o Modo Semestre executa: `Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 45 lutas e o semestre inteiro |
 | as telas e o desenho do semestre: `TelaDoSemestre`, `EscolhaDoAprendizado`, `QuadroDoSemestre`, `GradeDoSemestre` | a fumaça | uma luta (`s1_e2_com`) e o semestre inteiro, que passa pelas telas |
 | a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | a fumaça | uma luta (`s1_e2_com`) |
 | um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |
 | uma gravada, ou o script de uma linha de base | ela, ou a linha de base toda | idem |
 | o `CMakeLists.txt` só na lista de fontes | o que os arquivos que entraram ou saíram escolhem | idem |
-| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 89 e o piloto parado | as 44 e o semestre inteiro |
+| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 89 e o piloto parado | as 45 e o semestre inteiro |
 
 As regras, com o porquê de cada arquivo do semestre, estão no cabeçalho do
 script; na dúvida, ele escolhe tudo, porque errar para mais só custa tempo. O
@@ -458,13 +458,14 @@ direto pela `--etapa`, sem aprendizado nenhum e com os que o piloto teria
 juntado até ali (`--aprendizados piloto`), e uma luta por combo (S12): a
 `c6_e4`, a `c8_e4`, a `c5_e4` e a `c585_e4`, com o caderno do piloto que monta
 *build* (`--aprendizados montador`), e a `c7_e4`, o *overflow*, com o caderno montado
-à mão; e a `c40_e8`, com dois combos. A `c2_e8` está na lista pela matéria: é a da
-INF 491, a optativa que o sorteio das outras não dá, e passa pelas seis fases dela.
+à mão; e a `c40_e8`, com dois combos. A `c2_e8` e a `c23_e3` estão na lista pela
+matéria: a INF 491 e a INF 331, que o sorteio das outras não dá. A primeira passa pelas
+seis fases, e a segunda, pelas quatro; com elas, toda matéria do semestre tem uma luta.
 Duas têm conexões (S13), também com o caderno montado à mão, porque o piloto quase
 nunca junta uma: a `c3_e4` e a `c3_e6`. Mais cinco em dupla (S11): a `d1_e2`, a
 `d7_e3`, a `d1_e6` e a `d7_e8`, com dois alunos e o caderno do piloto de cada um, e a
 `d3_e4`, com os dois cadernos montados à mão para as conexões entre os dois alunos (S13).
-São 44 lutas, uns 2 minutos com `PARALELO=3`: a janela é pequena e quem desenha é o
+São 45 lutas, uns 2 minutos com `PARALELO=3`: a janela é pequena e quem desenha é o
 SDL (`SDL_RENDER_DRIVER=software`, `--janela 150x100`), porque a nota não depende do desenho, e a luta que levava 25 s leva 6. Compara a nota, quadro a quadro, com a
 gravada em `Ferramentas/linha-de-base-semestre/`, e termina com a conta de P4: em cada
 etapa, a nota sem e com, a diferença, os acertos sofridos e o caderno; e a nota
@@ -472,7 +473,7 @@ de cada combo, conexão e dupla. A luta da lista que ainda não tem gravada (uma
 nova, antes do `--atualizar`) sai como `--- sem gravada` e conta como diferente.
 
 ```bash
-bash Ferramentas/linha-de-base-semestre.sh               # identicas=44 diferentes=0, e a tabela
+bash Ferramentas/linha-de-base-semestre.sh               # identicas=45 diferentes=0, e a tabela
 bash Ferramentas/linha-de-base-semestre.sh --atualizar   # grava a de agora
 bash Ferramentas/linha-de-base-semestre.sh --tabela      # só a tabela, da gravada
 SO='^s7_' bash Ferramentas/linha-de-base-semestre.sh     # só a semente 7
