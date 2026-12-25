@@ -1792,21 +1792,22 @@ TEST_CASE("Dados: a grade sai dos pre-requisitos, e cada coluna se liga a de tra
     // Ninguem escreve a coluna no materias.json. Uma materia nova muda estes numeros: confira a tela e
     // atualize-os.
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
-    REQUIRE(l.QuantasColunas() == 9);
+    REQUIRE(l.QuantasColunas() == 10);
     REQUIRE(l.QuantasColunasObrigatorias() == 5);
 
     std::vector<size_t> quantas;
     for (int c = 0; c < l.QuantasColunas(); ++c) quantas.push_back(l.DaColuna(c).size());
-    CHECK(quantas == std::vector<size_t>{1, 1, 5, 5, 1, 2, 1, 1, 1});
+    CHECK(quantas == std::vector<size_t>{1, 1, 5, 5, 1, 1, 1, 1, 1, 1});
     CHECK(l.CodigoDe(l.DaColuna(4).front()) == "TCC");
-    // As quatro optativas enchem a primeira linha da ala, e a secreta, quando aparece, vai para a de baixo.
+    // As quatro optativas enchem a primeira linha da ala, e a secreta fica numa coluna so dela.
     CHECK(l.CodigoDe(l.DaColuna(8).front()) == "INF281");
-    CHECK(l.CodigoDe(l.DaColuna(5).back()) == "INF216");
+    CHECK(l.CodigoDe(l.DaColuna(9).front()) == "INF216");
 
     // Cabem todas, sem uma encostar na outra (a tela de test_mapa_da_grade.cpp).
     std::vector<MapaDaGrade::Pedido> pedidos;
     for (int c = 0; c < l.QuantasColunas(); ++c) {
-        pedidos.push_back({static_cast<int>(quantas[static_cast<size_t>(c)]), c >= l.QuantasColunasObrigatorias()});
+        pedidos.push_back({static_cast<int>(quantas[static_cast<size_t>(c)]), c >= l.QuantasColunasObrigatorias(),
+                           l.Por(l.DaColuna(c).front())->secreta});
     }
     for (const auto& c : MapaDaGrade::Montar(pedidos, {1200.0f, 800.0f, {{68.0f, 468.0f, 501.0f}, {910.0f, 1182.0f, 564.0f}}})) {
         CHECK_FALSE(c.apertada);

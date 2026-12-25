@@ -30,6 +30,8 @@ LigacoesDaGrade::LigacoesDaGrade(Scene& cena, CameraDaGrade& camera, const Naveg
         const MapaDaGrade::Coluna& esta = mCamera.Colunas()[c];
         const MapaDaGrade::Coluna& seguinte = mCamera.Colunas()[c + 1];
         if (esta.pagina != seguinte.pagina && (esta.optativa || seguinte.optativa)) continue;
+        // A secreta fica separada: nenhuma linha chega nela.
+        if (esta.secreta || seguinte.secreta) continue;
 
         // So quem pede, e quem e pedido: uma linha a mais diria que uma materia depende de outra.
         std::vector<size_t> saem, chegam;

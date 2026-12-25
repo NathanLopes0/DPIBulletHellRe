@@ -85,20 +85,39 @@ namespace {
         const float primeiroMeio = Margem(tela) + kLarguraDoBotao / 2.0f;
         const float passo = (tela.largura - 2.0f * primeiroMeio) / static_cast<float>(kOptativasPorLinha);
         int k = 0;
+        std::vector<size_t> secretas;
         for (size_t c = 0; c < colunas.size(); ++c) {
             if (!pedidos[c].optativa || pedidos[c].materias <= 0) continue;
+            if (pedidos[c].secreta) { secretas.push_back(c); continue; }
             colunas[c].pagina = std::max(1, pagina) + k / kOptativasPorLinha;
             meios[c] = static_cast<float>(colunas[c].pagina) * tela.largura + primeiroMeio +
                        passo * static_cast<float>(1 + k % kOptativasPorLinha);
             ++k;
         }
+
+        // As secretas, no meio do espaco das optativas.
+        const int ultima = std::max(1, pagina) + std::max(0, k - 1) / kOptativasPorLinha;
+        const float meio = static_cast<float>(ultima) * tela.largura + primeiroMeio +
+                           passo * static_cast<float>(kOptativasPorLinha + 1) / 2.0f;
+        for (size_t i = 0; i < secretas.size(); ++i) {
+            colunas[secretas[i]].pagina = ultima;
+            meios[secretas[i]] = meio + passo * (static_cast<float>(i) - static_cast<float>(secretas.size() - 1) / 2.0f);
+        }
         return meios;
     }
 
     /// As materias da coluna, de cima para baixo. Devolve o passo que coube.
-    float Empilhar(Coluna& coluna, const float meio, const int materias, const Tela& tela) {
+    float Empilhar(Coluna& coluna, const float meio, const int materias, const Tela& tela, const bool comSecreta) {
+        if (coluna.secreta) {
+            coluna.lugares.clear();
+            for (int i = 0; i < materias; ++i) {
+                coluna.lugares.push_back({meio, std::round(tela.altura * kAlturaDaSecreta) + kPassoMinimo * static_cast<float>(i)});
+            }
+            return kPassoMinimo;
+        }
         const float topo = tela.altura * kTopo;
-        const float fundoDaPagina = tela.altura * (coluna.optativa ? kFundoDasOptativas : kFundo);
+        const float fundoDaPagina =
+            tela.altura * (!coluna.optativa ? kFundo : comSecreta ? kFundoAcimaDaSecreta : kFundoDasOptativas);
         // O cartao que esta embaixo da coluna a encurta.
         const float x = meio - static_cast<float>(coluna.pagina) * tela.largura;
         const float metade = LarguraDa(coluna) / 2.0f;
@@ -123,15 +142,22 @@ namespace {
     /// A grade com no maximo 'limite' colunas de obrigatorias em cada pagina.
     std::vector<Coluna> MontarCom(const std::vector<Pedido>& pedidos, const Tela& tela, const size_t limite) {
         std::vector<Coluna> colunas(pedidos.size());
-        for (size_t c = 0; c < pedidos.size(); ++c) colunas[c].optativa = pedidos[c].optativa;
+        for (size_t c = 0; c < pedidos.size(); ++c) {
+            colunas[c].optativa = pedidos[c].optativa;
+            colunas[c].secreta = pedidos[c].optativa && pedidos[c].secreta;
+        }
 
         // O zigue-zague alarga a coluna, e isso empurra as outras: refaz ate nenhuma mais precisar.
         for (bool mudou = true; mudou;) {
             mudou = false;
             const std::vector<float> meios = PorNasPaginas(pedidos, colunas, tela, limite);
+            int paginaDaSecreta = -1;
+            for (size_t c = 0; c < colunas.size(); ++c) {
+                if (colunas[c].secreta && pedidos[c].materias > 0) paginaDaSecreta = colunas[c].pagina;
+            }
             for (size_t c = 0; c < colunas.size(); ++c) {
                 if (pedidos[c].materias <= 0) continue;
-                const float passo = Empilhar(colunas[c], meios[c], pedidos[c].materias, tela);
+                const float passo = Empilhar(colunas[c], meios[c], pedidos[c].materias, tela, colunas[c].pagina == paginaDaSecreta);
                 if (pedidos[c].materias < 2) continue;
                 if (!colunas[c].zigueZague && passo < kPassoMinimo) colunas[c].zigueZague = mudou = true;
                 colunas[c].apertada = colunas[c].zigueZague && passo < kPassoMinimoEmZigueZague;

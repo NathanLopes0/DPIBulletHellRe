@@ -34,13 +34,31 @@ namespace {
         return std::min(linhaAtual, tamanhoDestino - 1);
     }
 
-    /// O botao da coluna de destino mais perto na altura; no empate, o de cima.
-    size_t MaisPerto(const std::vector<size_t>& destino, const size_t atual, const std::vector<float>& alturas) {
+    /// O botao de 'destino' mais perto na medida dada (a altura, ou o lado); no empate, o primeiro.
+    size_t MaisPerto(const std::vector<size_t>& destino, const size_t atual, const std::vector<float>& medida) {
         size_t melhor = destino.front();
         for (const size_t i : destino) {
-            if (std::fabs(alturas[i] - alturas[atual]) < std::fabs(alturas[melhor] - alturas[atual])) melhor = i;
+            if (std::fabs(medida[i] - medida[atual]) < std::fabs(medida[melhor] - medida[atual])) melhor = i;
         }
         return melhor;
+    }
+
+    /// A passagem entre as colunas e os separados embaixo delas; 'atual' quando a seta nao passa por ali.
+    size_t PelosSeparados(const Grade& grade, const size_t atual, const bool subindo, const Separados& separados,
+                          const std::vector<float>& lados) {
+        size_t coluna = 0, linha = 0;
+        if (separados.botoes.empty() || !Onde(grade, atual, coluna, linha)) return atual;
+
+        const auto tem = [](const std::vector<size_t>& v, const size_t i) { return std::find(v.begin(), v.end(), i) != v.end(); };
+        if (tem(separados.botoes, atual)) {
+            std::vector<size_t> pontas;
+            for (const size_t c : separados.acima) {
+                if (!grade[c].empty()) pontas.push_back(subindo ? grade[c].back() : grade[c].front());
+            }
+            return pontas.empty() ? atual : MaisPerto(pontas, atual, lados);
+        }
+        const bool naPonta = subindo ? linha == 0 : linha + 1 == grade[coluna].size();
+        return naPonta && tem(separados.acima, coluna) ? MaisPerto(separados.botoes, atual, lados) : atual;
     }
 
     /// 'alturas' vazia: vale a linha, e nao a altura.
@@ -98,6 +116,16 @@ size_t Baixo(const Grade& grade, const size_t atual) {
     if (minha.size() <= 1) return atual;
 
     return (linha + 1 >= minha.size()) ? minha.front() : minha[linha + 1];
+}
+
+size_t Cima(const Grade& grade, const size_t atual, const Separados& separados, const std::vector<float>& lados) {
+    const size_t destino = PelosSeparados(grade, atual, true, separados, lados);
+    return destino != atual ? destino : Cima(grade, atual);
+}
+
+size_t Baixo(const Grade& grade, const size_t atual, const Separados& separados, const std::vector<float>& lados) {
+    const size_t destino = PelosSeparados(grade, atual, false, separados, lados);
+    return destino != atual ? destino : Baixo(grade, atual);
 }
 
 size_t Esquerda(const Grade& grade, const size_t atual) { return AoLado(grade, atual, -1); }

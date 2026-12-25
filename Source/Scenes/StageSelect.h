@@ -106,6 +106,8 @@ private:
     /// indice em mButtonObservers.
     Navegacao::Grade mGrade;
     std::vector<float> mAlturas;   ///< o y de cada botao, na ordem deles
+    std::vector<float> mLados;     ///< e o x
+    Navegacao::Separados mSeparados;   ///< a secreta a vista, embaixo das optativas da pagina dela
 
     Actor* mTituloAtor = nullptr;
 

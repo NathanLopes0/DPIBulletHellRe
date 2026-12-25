@@ -676,9 +676,15 @@ namespace {
         for (const Materia& m : lista.materias) if (m.optativa && m.coluna != kSemColuna) fixadas.insert(m.coluna);
         const int primeira = lista.QuantasColunasObrigatorias();
         int lugar = 0;
+        std::vector<int> secretas;
         for (const int i : OptativasNaOrdem(lista)) {
+            if (lista.Por(i)->secreta) { secretas.push_back(i); continue; }
             while (fixadas.count(primeira + MapaDaGrade::ColunaDaOptativa(lugar)) > 0) ++lugar;
             lista.materias[static_cast<size_t>(i)].coluna = primeira + MapaDaGrade::ColunaDaOptativa(lugar++);
+        }
+        // As secretas, cada uma na sua coluna, depois de todas: o mapa lhes da um lugar separado.
+        for (const int i : secretas) {
+            lista.materias[static_cast<size_t>(i)].coluna = std::max(primeira, lista.QuantasColunas());
         }
 
         for (Materia& m : lista.materias) {

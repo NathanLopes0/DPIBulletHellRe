@@ -140,6 +140,35 @@ TEST_CASE("mapa: as optativas enchem uma linha, depois a de baixo, e so entao a 
     ConferirQueNadaSeCobre(Montar({{1, false}, {3, true}, {3, true}, {3, true}, {3, true}, {1, true}}, kTela));
 }
 
+TEST_CASE("mapa: a secreta fica separada, embaixo das optativas e no meio, na mesma pagina") {
+    for (int linhas = 1; linhas <= kLinhasDasOptativas; ++linhas) {
+        CAPTURE(linhas);
+        const auto c = Montar({{1, false}, {linhas, true}, {linhas, true}, {linhas, true}, {linhas, true}, {1, true, true}}, kTela);
+        CHECK(Paginas(c) == 2);
+        CHECK(c[5].pagina == 1);
+        CHECK(c[5].secreta);
+        CHECK(c[5].lugares[0].x == doctest::Approx((c[1].lugares[0].x + c[4].lugares[0].x) / 2.0f));
+        for (size_t i = 1; i <= 4; ++i) {
+            CHECK_FALSE(c[i].zigueZague);
+            // o nome da optativa de baixo ainda fica acima da moldura da secreta (60 acima do centro)
+            CHECK(c[i].lugares.back().y + 50.0f < c[5].lugares[0].y - 60.0f);
+        }
+        ConferirQueNadaSeCobre(c);
+    }
+    // a segunda pagina de optativas a leva junto, e sem optativa nenhuma ela ainda tem a ala
+    CHECK(Montar({{1, false}, {3, true}, {3, true}, {3, true}, {3, true}, {1, true}, {1, true, true}}, kTela)[6].pagina == 2);
+    CHECK(Montar({{1, false}, {1, true, true}}, kTela)[1].pagina == 1);
+}
+
+TEST_CASE("mapa: com a secreta fechada, as optativas ficam onde sempre ficaram") {
+    const auto sem = Montar({{1, false}, {1, true}, {1, true}}, kTela);
+    const auto fechada = Montar({{1, false}, {1, true}, {1, true}, {0, true, true}}, kTela);
+    for (size_t i = 0; i < sem.size(); ++i) {
+        CHECK(fechada[i].lugares[0].x == sem[i].lugares[0].x);
+        CHECK(fechada[i].lugares[0].y == sem[i].lugares[0].y);
+    }
+}
+
 TEST_CASE("mapa: a camera chega, e encosta no fim") {
     CHECK(DeslocamentoDa(2, 1200.0f) == doctest::Approx(-2400.0f));
     float x = 0.0f;
