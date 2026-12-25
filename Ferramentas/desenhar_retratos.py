@@ -448,7 +448,8 @@ def barba_cheia(boca, queixo="D"):
         27: [(6, "DDD"), (9, "EE"), (11, q * 12), (23, "EE"), (25, "DDD")],
         28: [(7, "DD"), (9, "E"), (10, q * 14), (24, "E"), (25, "DD")],
         29: [(9, "E"), (10, q * 14), (24, "E")],
-        30: [(10, "E"), (11, q * 12), (23, "E")],
+        # A ponta nao passa da largura da camisa: o que passa, animar_professores.py toma por braco.
+        30: [(10, "E"), (11, q * 11), (22, "E"), (23, " ")],
         31: [(12, q * 10)],
     })
     return b
@@ -514,8 +515,6 @@ def vladimir(g):
         25: [(4, "DDDDDDDDD"), (13, "kmmmmmmk"), (21, "DDDDDDDD")],
         26: [(5, "DDDDDDDD"), (13, "WWWWWWWW"), (21, "DDDDDDDD")],
     }, queixo="W"))
-    # A ponta da barba nao passa da largura da camisa: o que passa, animar_professores.py toma por braco.
-    junta(desenho, {30: [(22, "E"), (23, " ")]})
     salpica(desenho, "D", "E", 4, range(15, 32))
     salpica(desenho, "W", "E", 7, range(26, 32))
     pinta(g, desenho, pal)
@@ -661,6 +660,11 @@ def daniel(g):
             for X in (X0, X0 + 1):
                 if g[Y][X] in laranja:
                     g[Y][X] = dobra if (X == X0 + (X0 > 30)) else marrom
+    # A barba vai ate a beirada do queixo: do lado esquerdo o rosto do molde e uma coluna mais largo.
+    for Y in range(21, 30):
+        for X in range(22, 27):
+            if g[Y][X] in (pele, sombra) and all(g[Y][x] in (pele, sombra) or not g[Y][x][3] for x in range(20, X)):
+                g[Y][X] = pal["D"]
     # O rosto dele e mais fino que o do molde: saem duas colunas de cada lado, uma da tempora e uma do meio.
     afina(g, (22, 31, 32, 43), range(0, 30))
     dados = dict(e=(250, 236, 220, 255), a=(40, 86, 196, 255), v=(36, 128, 64, 255), w=(252, 252, 246, 255),

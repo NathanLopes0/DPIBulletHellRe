@@ -56,6 +56,8 @@ COLUNAS = 8
 ANIMACOES = [("Idle", 24), ("Andando", 8), ("Atacando", 10), ("Perguntado", 8)]
 # Quem usa oculos: a lente brilha uma vez por respiracao.
 OCULOS = {"Daniel", "Goulart", "Lucas", "Luizinho", "MariaLucia", "Mauro", "Sabrina", "Salles"}
+# Quem tem barba no queixo: ela desce quando a boca abre.
+BARBAS = {"Daniel", "Hugo", "Julio", "Michel", "Vitor", "Vladimir"}
 # O gorro de Natal acha a cabeca nas primeiras linhas opacas do quadro (Natal::NaCabeca): nada do que o
 # professor ergue chega a menos disto do alto da cabeca.
 FOLGA_DO_GORRO = 14
@@ -228,22 +230,42 @@ def achar_olhos(im):
     return olhos
 
 
+def labio(c):
+    return c[3] > 0 and c[0] > 175 and 60 < c[1] < 135 and c[2] < 135 and c[0] - c[1] > 75
+
+
+def tem_dentes(px, boca):
+    x0, y0, x1, y1 = boca
+    return any(min(px[x, y][:3]) >= 235 for x in range(x0, x1 + 1) for y in range(y0, y1 + 1))
+
+
+def descer_queixo(px, y1, quanto):
+    """A barba embaixo da boca (que acaba na linha y1) desce com o queixo, por cima do pescoco: sem
+    isso a boca aberta come a barba. Abaixo dos ombros ela fica na largura do tronco, para Partes nao
+    a tomar por braco."""
+    def pele(c):
+        return c[0] > 170 and c[0] - c[2] >= 66
+
+    barba = {(x, y): px[x, y] for y in range(y1 + 1, 64) for x in range(42, 84)
+             if px[x, y][3] and not pele(px[x, y])}
+    for (x, y), c in barba.items():
+        if y + quanto < 60 or 52 <= x <= 75:
+            px[x, y + quanto] = c
+
+
 def achar_boca(im):
     """A caixa (x0, y0, x1, y1) dos labios, pela cor, ou None."""
     px = im.load()
-
-    def labio(c):
-        return c[3] > 0 and c[0] > 175 and 60 < c[1] < 135 and c[2] < 135 and c[0] - c[1] > 75
-
     g = [(x, y) for y in range(44, 56) for x in range(44, 84) if labio(px[x, y])]
     if not g:
         return None
     return min(x for x, _ in g), min(y for _, y in g), max(x for x, _ in g), max(y for _, y in g)
 
 
-def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None):
+def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None, barba=False):
     """O retrato com o rosto mexido. 'palpebra': 0 aberta, 1 no meio, 2 fechada. 'olhar': -1 esquerda,
-    1 direita. 'fala': quanto a boca abre, de 0 a 2. 'brilho': o quadro (0 a 2) do brilho da lente."""
+    1 direita. 'fala': quanto a boca abre, de 0 a 2, e
+    com 'barba' o queixo desce junto. 'brilho': o quadro (0 a 2) do brilho da lente."""
     im = im.copy()
     px = im.load()
     for x0, y0, x1, y1 in olhos:
@@ -264,12 +286,21 @@ def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None):
         for y in range(y0, y0 + fecha):
             for x in range(x0, x1 + 1):
                 px[x, y] = cilio if palpebra == 2 and y > y1 - 2 else pele
-    if fala and boca and boca[2] - boca[0] > SORRISO_LARGO:
-        # O sorriso mais largo que o queixo (o do Mauro): os dentes ficam, e so o labio de baixo desce, em curva.
-        x0, _, x1, y1 = boca
+    if fala and boca and barba:
+        descer_queixo(px, boca[3], 2 * (fala - 1))
+    if fala and boca and tem_dentes(px, boca):
+        # O sorriso aberto: os dentes ficam, e so o labio de baixo desce, em curva. Sem isso a boca que
+        # abre vira uma segunda boca, embaixo do sorriso.
+        y1 = boca[3]
+        baixo = [x for x in range(boca[0], boca[2] + 1) if labio(px[x, y1])]
+        e, d = min(baixo), max(baixo)
+        meio = (e + d) // 2
+        topo = y1 - 1 if labio(px[meio, y1 - 1]) else y1
         for passo in range(fala + 1):
-            y, canto = y1 - 1 + 2 * passo, 6 + 2 * passo
-            for x in range(x0 + canto, x1 - canto + 1):
+            y = topo + 2 * passo
+            # O labio largo fecha aos poucos; o estreito, so no fim, para nao acabar em ponta.
+            canto = 2 * passo if d - e >= 18 else 2 * (passo == fala)
+            for x in range(e + canto, d - canto + 1):
                 px[x, y] = px[x, y + 1] = LABIO if passo == fala else DENTRO_DA_BOCA
     elif fala and boca:
         x0, y0, x1, y1 = boca
@@ -293,7 +324,6 @@ def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None):
 BRANCO = (255, 255, 255, 255)
 DENTRO_DA_BOCA = (110, 30, 42, 255)
 LABIO = (224, 125, 98, 255)
-SORRISO_LARGO = 28
 
 
 class Boneco:
@@ -303,6 +333,7 @@ class Boneco:
         self.base = base.convert("RGBA")
         self.olhos = [] if professor == "Daniel" else achar_olhos(self.base)  # os oculos dele sao escuros
         self.boca = achar_boca(self.base)
+        self.barba = professor in BARBAS
         self.objeto = objeto(professor)
         self.rabo = rabo
         self.guardadas = {}
@@ -311,7 +342,7 @@ class Boneco:
     def partes(self, rosto):
         chave = tuple(sorted(rosto.items()))
         if chave not in self.guardadas:
-            self.guardadas[chave] = Partes(expressao(self.base, self.olhos, self.boca, **rosto), self.rabo)
+            self.guardadas[chave] = Partes(expressao(self.base, self.olhos, self.boca, barba=self.barba, **rosto), self.rabo)
         return self.guardadas[chave]
 
     def pose(self, cabeca=0, tronco=0, pernaE=(0, 0), pernaD=(0, 0), bracoE=0, bracoD=0, ergueE=0, ergueD=0,
