@@ -558,8 +558,12 @@ sementes 101 a 103:
 
 | Piloto | Normal | Difícil |
 |---|---|---|
-| `segue` | 72 a 77 (aprova nas três) | 30 a 74 (aprova em duas) |
-| `esquiva` | 78 a 88 (aprova nas três) | 84 a 94 (aprova nas três) |
+| `segue` | 67 a 73 (aprova nas três) | 0 a 21 (reprova nas três) |
+| `esquiva` | 88 a 94 (aprova nas três) | 78 a 88 (aprova nas três) |
+
+Desde 25/12/2026 as três esferas são do tipo que vence o do aluno, atiram das k-médias à repescagem
+e guardam o dano de uma fase para a outra (`Sobreajuste.h`). O `segue` não desvia, e por isso cai no
+Difícil, em que antes tirava 30 a 74.
 
 Na INF 281, do Mauro, só as balas de caramelo dão nota (`Boss::SoPagaNoQueEntrega`). O acerto no
 professor, o raspão, a fase limpa e o Ponto Extra gasto não a sobem: enchem o anel em volta dele

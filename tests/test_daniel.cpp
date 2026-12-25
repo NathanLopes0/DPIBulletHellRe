@@ -209,7 +209,7 @@ TEST_CASE("Agrupamento: o tipo do grupo e o da maioria, as sementes nascem longe
 
 // ---- O overfitting ----
 
-TEST_CASE("Sobreajuste: o modelo grava os passos, preve para onde vai e decora onde mais passou") {
+TEST_CASE("Sobreajuste: o modelo grava os passos, preve para onde vai, e erra quem muda o caminho") {
     using namespace Sobreajuste;
     Memoria m;
     for (int k = 0; k < 100; ++k) Registrar(m, V(static_cast<float>(k) * 10.0f, 500.0f), static_cast<float>(k) * 0.1f);
@@ -221,13 +221,16 @@ TEST_CASE("Sobreajuste: o modelo grava os passos, preve para onde vai e decora o
     CHECK(prev.x > reta.pontos.back().x + 50.0f);
     CHECK(prev.y == doctest::Approx(400.0f));
     CHECK(Perto(Previsao(Memoria{}, 1.0f), Vector2::Zero));
-    // Parado num canto quase o tempo todo: e la que ele decorou.
+    // Quem para fica em cima da propria previsao; quem vira, sai dela logo.
     Memoria parado;
-    for (int k = 0; k < 20; ++k) Registrar(parado, k < 16 ? V(80, 600) : V(900, 300), kEntreRegistros * static_cast<float>(k));
-    const auto decorados = Decorados(parado, 60.0f, 2);
-    REQUIRE(decorados.size() == 2u);
-    CHECK(Perto(decorados[0], V(80, 600), 1.0f));
-    CHECK(Perto(decorados[1], V(900, 300), 1.0f));
+    for (int k = 0; k < 8; ++k) Registrar(parado, V(80, 600), kEntreRegistros * static_cast<float>(k));
+    CHECK(Perto(Previsao(parado, 1.0f), V(80, 600)));
+    Memoria virou = reta;
+    for (int k = 1; k <= 2; ++k) Registrar(virou, V(450.0f - 50.0f * static_cast<float>(k), 400.0f), kEntreRegistros * static_cast<float>(7 + k));
+    CHECK(Previsao(virou, 0.5f).x < virou.pontos.back().x);
+    // Quem continuou igual esta na mira; quem voltou, nao.
+    CHECK_FALSE(Errou(prev + V(20.0f, 0.0f), prev));
+    CHECK(Errou(reta.pontos.back() - V(50.0f, 0.0f), prev));
 }
 
 TEST_CASE("Sobreajuste: a curva passa por todos os pontos, com voltas, e os nucleos abrem um por vez") {
@@ -244,13 +247,18 @@ TEST_CASE("Sobreajuste: a curva passa por todos os pontos, com voltas, e os nucl
     float maisLonge = 0.0f;
     for (const Vector2& c : curva) maisLonge = std::max(maisLonge, std::fabs(c.y - 490.0f));
     CHECK(maisLonge > 30.0f);
-    // Os nucleos: um aberto de cada vez, todos na validacao.
-    for (float t = 0.0f; t < kValidacao; t += 0.3f) {
-        int abertos = 0;
-        for (int k = 0; k < kNucleos; ++k) abertos += Aberto(k, t) ? 1 : 0;
-        CHECK(abertos == 1);
-    }
-    for (int k = 0; k < kNucleos; ++k) CHECK(Aberto(k, kValidacao + 0.1f));
+    // Os nucleos: no treino, um aberto de cada vez; na previsao, so depois de um erro do modelo, e todos;
+    // na validacao, todos.
+    const auto abertos = [](const float t, const float ate) {
+        int n = 0;
+        for (int k = 0; k < kNucleos; ++k) n += Aberto(k, t, ate) ? 1 : 0;
+        return n;
+    };
+    for (float t = 0.0f; t < kTreino; t += 0.3f) CHECK(abertos(t, -1.0f) == 1);
+    CHECK(abertos(kTreino + 2.0f, -1.0f) == 0);
+    CHECK(abertos(kTreino + 2.0f, kTreino + 2.5f) == kNucleos);
+    CHECK(abertos(kTreino + 3.0f, kTreino + 2.5f) == 0);
+    CHECK(abertos(kValidacao + 0.1f, -1.0f) == kNucleos);
     CHECK(kTreino < kValidacao);
     CHECK(kValidacao + kRiscando < 20.0f);
     // Em volta do professor, na orbita.
@@ -260,8 +268,25 @@ TEST_CASE("Sobreajuste: a curva passa por todos os pontos, com voltas, e os nucl
         CHECK(d >= kRaioDaOrbita * 0.5f);
     }
     const Degrau n = DegrauDo(Dificuldade::Nivel::Normal), d = DegrauDo(Dificuldade::Nivel::Dificil);
-    CHECK(d.entreTiros < n.entreTiros);
+    CHECK(d.mirando < n.mirando);
+    CHECK(d.tirosNaMira > n.tirosNaMira);
     CHECK(d.vidaDoNucleo > n.vidaDoNucleo);
+    // A orbita do alto e mais chata.
+    CHECK(std::fabs(OndeDoNucleo(0, V(0, 0), 0.0f, kAchatadoNoAlto).y) < std::fabs(OndeDoNucleo(0, V(0, 0), 0.0f).y));
+}
+
+TEST_CASE("Sobreajuste: os nucleos sao sempre do tipo que machuca o aluno") {
+    using namespace Sobreajuste;
+    for (int tipo = 0; tipo < Tipos::kTipos; ++tipo) {
+        for (int k = 0; k < kNucleos; ++k) {
+            const int doNucleo = TipoDoNucleo(k, {tipo});
+            CHECK(Tipos::Contra(tipo, doNucleo) == Tipos::Efeito::Machuca);
+            CHECK(Tipos::FatorDoDano(tipo, doNucleo) == doctest::Approx(Tipos::kDesvantagem));
+        }
+    }
+    // Em dupla, cada um tem pelo menos um contra ele.
+    CHECK(TipoDoNucleo(0, {Tipos::kFogo, Tipos::kAgua}) == Tipos::QueVence(Tipos::kFogo));
+    CHECK(TipoDoNucleo(1, {Tipos::kFogo, Tipos::kAgua}) == Tipos::QueVence(Tipos::kAgua));
 }
 
 // ---- A matriz de confusao (a final) ----
