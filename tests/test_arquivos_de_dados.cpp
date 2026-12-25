@@ -245,6 +245,7 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CHECK(plano[k].fasesExtras == kFasesExtras[k]);
             CHECK(plano[k].aperto == kApertos[k]);
             CHECK(plano[k].apertoDaDupla == (k >= 3 ? 1 : 0));   // a dupla, da quarta em diante (7.12)
+            CHECK(plano[k].musica == (k >= 5 ? "prova_dificil.ogg" : ""));   // as tres mais dificeis tem a delas
             // Toda prova com agravante cai numa materia que tem o dela.
             const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
             CAPTURE(codigo);
@@ -257,6 +258,20 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
                 }));
             }
         }
+    }
+}
+
+TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    std::set<std::string> pedidas{Materias::kMusicaPadrao, Materias::kMusicaDaSelecao};
+    for (const Materias::Materia& m : materias.materias) pedidas.insert(Materias::MusicaDaBatalha(&m, ""));
+    for (const Semestre::Etapa& e : Semestre::LerRegras(LerArquivo("semestre.json"), materias).etapas) {
+        pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica));
+    }
+    CHECK(pedidas.size() == 4);   // a da selecao, a de sempre, a das provas dificeis e a da secreta
+    for (const std::string& musica : pedidas) {
+        INFO(musica);
+        CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + musica));
     }
 }
 
@@ -3346,13 +3361,8 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     // O codigo secreto do menu: com o atalho na ficha, ela abre assim que a INF 213 passa - antes,
     // nao; e sem o atalho, passar na INF 213 nao a abre.
     CHECK(m->atalho == "INF213");
-    // E a musica dela, que esta em Assets/Sounds - como a de qualquer materia que pede uma.
-    CHECK(m->musica == "secret_stage_bgmusic.ogg");
-    for (const Materias::Materia& comMusica : l.materias) {
-        if (comMusica.musica.empty()) continue;
-        INFO(comMusica.codigo);
-        CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + comMusica.musica));
-    }
+    // E a musica dela.
+    CHECK(m->musica == "secreta.ogg");
     Progresso konami;
     konami.RegistrarAtividade(Materias::ChaveDoAtalho("INF216"));
     CHECK(l.Escondida(jd, konami));

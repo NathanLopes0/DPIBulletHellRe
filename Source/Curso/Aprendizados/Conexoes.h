@@ -197,10 +197,13 @@ namespace Aprendizados {
         // ---- O await (HLT + Promise) ----
         namespace Await {
             /// Com o clock parado, as Duvidas novas do aluno voam kVoo (s) e esperam, ate kMaximo; quando ele
-            /// volta, todas saem no professor, kFator vezes mais rapidas.
+            /// volta, todas saem no professor, kFator vezes mais rapidas e valendo kVale.
             constexpr int kMaximo = 6;
             constexpr float kVoo = 0.12f;
             constexpr float kFator = 2.0f;
+            /// Cada uma que esperou vale por tantas: o professor congelado levaria as de sempre na hora, e a
+            /// espera sozinha so as atrasava.
+            constexpr float kVale = 2.0f;
         }
 
         // ---- O teste de Turing (Turing + neuronio) ----

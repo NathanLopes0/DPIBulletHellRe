@@ -72,6 +72,8 @@
 #include "../../Interface/QuadroDasMelhorias.h"
 #include "RelatorioDaSimulacao.h"
 #include "ClaroesDaMoldura.h"
+#include "FundoDaBatalha.h"
+#include "../../Components/DrawComponents/CenasDoFundo.h"
 #include "TelaDeCarregamento.h"
 #include "../../Components/AIComponents/FSMComponent.h"
 
@@ -336,10 +338,13 @@ void Battle::CriarHUD() {
 
     // Cria a HUD para segurar todas as infos.
     mHUD = std::make_unique<BattleHUD>(this);
+    const Materias::Materia* aqui = Materias::Carregadas().Por(mMateria);
     mMoldura = std::make_unique<MolduraDoCampo>(*this, GetPlayfieldBounds(), mGame->GetWindowWidth(),
-                                                mGame->GetWindowHeight(), mJogadores);
+                                                mGame->GetWindowHeight(), mJogadores,
+                                                aqui ? CenasDoFundo::Da(aqui->codigo) : nullptr);
     mEfeitos = std::make_unique<EfeitosDaBatalha>(*this);
     mOuvintes.push_back(std::make_unique<ClaroesDaMoldura>(mMoldura->Desenho()));
+    mOuvintes.push_back(std::make_unique<FundoDaBatalha>(mMoldura->Fundo()));
 
     // A capsula do tempo segue o professor, e o BattleHUD a esvazia.
     if (mChefe) {
@@ -510,9 +515,11 @@ void Battle::TerminarCarregamento() {
     mTelaDeCarregamento.reset();
 
     if (mGame->GetAudio() && !mMusica.IsValid()) {
-        // A materia pode pedir a sua (a secreta tem a dela); senao, a de sempre.
-        const Materias::Materia* materia = Materias::Carregadas().Por(mMateria);
-        const std::string musica = materia && !materia->musica.empty() ? materia->musica : Materias::kMusicaPadrao;
+        // A prova do semestre e a materia podem pedir a sua (as mais dificeis e a secreta tem a delas).
+        const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
+        const Semestre::Prova* prova = andamento ? andamento->Atual() : nullptr;
+        const std::string musica =
+            Materias::MusicaDaBatalha(Materias::Carregadas().Por(mMateria), prova ? prova->musica : "");
         mMusica = mGame->GetAudio()->PlaySound(musica, true);
         if (!mMusica.IsValid() && musica != Materias::kMusicaPadrao) {
             SDL_Log("BATALHA: a musica %s nao tocou; vai a de sempre.", musica.c_str());

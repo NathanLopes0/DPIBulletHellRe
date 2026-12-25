@@ -663,6 +663,11 @@ TEST_CASE("Aprendizados: a INF 340 - o thunk, o pato, o leque do finally, o mark
     CHECK_FALSE(P::Forca(false, true));
     CHECK_FALSE(P::Forca(true, false));
     CHECK_FALSE(P::Forca(false, false));
+    // Na alocacao preguicosa, cada uma no destrutivel livre mais perto dela; a que sobra, no professor.
+    const std::vector<Vector2> juntas(3, Vector2(100.0f, 500.0f));
+    CHECK(P::Repartir(juntas, {Vector2(100.0f, 100.0f), Vector2(120.0f, 480.0f)}) == std::vector<int>{1, 0, -1});
+    CHECK(P::Repartir(juntas, {}) == std::vector<int>{-1, -1, -1});
+    CHECK(P::Repartir({}, {Vector2(1.0f, 1.0f)}).empty());
     // A rajada: tres, unitarias, para cima, num leque simetrico da esquerda para a direita.
     for (int k = 0; k < P::kRajada; ++k) {
         CAPTURE(k);
@@ -1103,6 +1108,23 @@ TEST_CASE("Aprendizados: o relogio do poder e o da luta sem combo, e anda mais d
         if (r.Vezes(poder.t) >= 2) break;
     }
     CHECK(agindo == doctest::Approx(r.duracao * Aprendizados::Interrupcao::kNaVez).epsilon(0.01));
+}
+
+TEST_CASE("Aprendizados: a vez do pivo nao se gasta com os tiros congelados, e a espera anda igual") {
+    const Aprendizados::Ritmo r = Aprendizados::Particao::kRitmo;
+    Aprendizados::RelogioDoPoder poder;
+    poder.t = r.primeiro;
+    poder.naVez = Aprendizados::Interrupcao::kNaVez;
+    // O HLT dura a vez dele inteira: o pivo segue agindo, com a vez dele por gastar.
+    for (int k = 0; k < 225; ++k) poder.Andar(0.01f, r.Agindo(poder.t), true);
+    CHECK(poder.t == r.primeiro);
+    CHECK(r.Agindo(poder.t));
+    // O clock volta: agora ela corre.
+    poder.Andar(1.5f, true, false);
+    CHECK(poder.t == doctest::Approx(r.primeiro + 1.0f));
+    // Na espera, o clock parado nao segura nada.
+    poder.Andar(1.0f, false, true);
+    CHECK(poder.t == doctest::Approx(r.primeiro + 2.0f));
 }
 
 TEST_CASE("Aprendizados: a alavanca que um combo puxa no meio do quadro so vale no quadro seguinte") {

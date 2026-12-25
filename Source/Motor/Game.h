@@ -30,6 +30,7 @@
 #include "../Curso/Aprendizados/Cartas.h"
 
 class IBossFactory;
+class MusicaDasTelas;
 class Actor;
 
 class Game {
@@ -453,6 +454,7 @@ private:
     class SDL_Window* mWindow;
     SDL_Renderer* mRenderer;
     std::unique_ptr<AudioSystem> mAudio;
+    std::unique_ptr<MusicaDasTelas> mMusicaDasTelas;
 
     // Textura "faltando": xadrez magenta/preto gerado em memoria, devolvido sempre que um arquivo
     // de imagem nao carrega.

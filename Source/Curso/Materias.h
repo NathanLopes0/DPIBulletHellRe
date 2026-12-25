@@ -75,8 +75,12 @@ namespace Materias {
     /// materia secreta abre sem a regra assim que o aluno passa na materia do "atalho" dela.
     std::string ChaveDoAtalho(const std::string& codigo);
 
-    /// A musica de fundo das batalhas que nao pedem outra ("musica" no materias.json).
-    constexpr const char* kMusicaPadrao = "backgroundmusic.ogg";
+    // ---- As musicas (Assets/Sounds, de Ferramentas/gerar_musicas.py) ----
+
+    /// A de fundo das batalhas que nao pedem outra ("musica" no materias.json ou no semestre.json).
+    constexpr const char* kMusicaPadrao = "batalha.ogg";
+    /// A da selecao de fases (Motor/MusicaDasTelas.h).
+    constexpr const char* kMusicaDaSelecao = "selecao.ogg";
 
     struct Materia {
         /// A chave estavel. Vai para o save do aluno e para a exportacao do professor.
@@ -117,12 +121,16 @@ namespace Materias {
         /// So na secreta: o codigo da materia que, aprovada, a abre para quem digitou o codigo
         /// secreto no menu inicial (ChaveDoAtalho). Vazio: o codigo nao a abre.
         std::string atalho;
-        /// A musica de fundo da batalha, em Assets/Sounds ("secret_stage_bgmusic.ogg"). Vazio: a
+        /// A musica de fundo da batalha, em Assets/Sounds ("secreta.ogg"). Vazio: a
         /// de sempre (kMusicaPadrao).
         std::string musica;
 
         Desbloqueio desbloqueio;
     };
+
+    /// O arquivo da musica de fundo de uma batalha: a que a prova do semestre pede ('daProva', de
+    /// Semestre::Prova; vazia fora dele), senao a da materia, senao a de sempre. 'materia' pode ser nula.
+    std::string MusicaDaBatalha(const Materia* materia, const std::string& daProva);
 
     /// Quantas das aprovacoes que uma materia pede ja existem: "2 de 3".
     struct Andamento {

@@ -67,7 +67,8 @@ namespace {
                 campo.Avisar(Campo::Feito::ClockParou, campo.Centro());
                 mParou = true;
             }
-            if (mParou && !kRitmo.Agindo(t)) {
+            campo.clockParado = kRitmo.Agindo(t);
+            if (mParou && !campo.clockParado) {
                 mParou = false;
                 campo.Avisar(Campo::Feito::ClockVoltou, campo.Centro());
             }
@@ -97,6 +98,9 @@ namespace {
                     const Congelado novo{p->GetPosition(), velocidade, p->TempoDeVida(), t,
                                          campo.EmDupla() && velocidade.LengthSq() <= 0.0f};
                     achado = mCongelados.insert_or_assign(p, novo).first;
+                } else {
+                    // O pivo da particao o empurrou neste quadro: o lugar dele agora e o novo.
+                    achado->second.posicao.x += campo.Empurrao(*p);
                 }
                 p->SetPosition(achado->second.posicao);
                 if (corpo && !achado->second.jaParado) corpo->SetVelocity(Vector2::Zero);

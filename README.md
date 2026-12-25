@@ -188,7 +188,9 @@ contagem **3, 2, 1** dá tempo de achar o aluno no meio dos tiros.
   uma estrela e três riscos azuis quando um tiro passa raspando.
 
 O fundo do campo é um caderno quadriculado no escuro, para os tiros saltarem aos
-olhos.
+olhos. Na abertura e a cada troca de fase, um desenho da matéria aparece sem foco e
+some antes de a luta esquentar. Quando chega a prova final, o fundo esquenta para o
+vermelho escuro e fica assim até o fim.
 
 ## A nota
 
@@ -770,6 +772,10 @@ Difícil.
 - **Em dezembro**, os professores e o D do título ganham gorro, a linha do DPI
   encolhe para ele caber, e neva no menu, na seleção de fases e na atração, que troca
   a chamada por "Boas festas, DPI!".
+- **A trilha** é do próprio jogo, no estilo de um console de 16 bits: uma música calma
+  na seleção de fases, uma para as batalhas, uma mais pesada para as três últimas provas
+  do Modo Semestre e a da matéria secreta, que começa devagar e muda a cada prova da
+  luta. As quatro variam o mesmo tema, e saem de `Ferramentas/gerar_musicas.py`.
 - **O som** tem limite: o disparo do professor e o tiro do aluno não empilham
   cópias a ponto de cobrir a música.
 

@@ -36,6 +36,10 @@ namespace Aprendizados {
         constexpr float kEntreAsDaRajada = 10.0f;
         /// O rumo da Duvida 'k' (0 a kRajada - 1) da rajada: para cima, da esquerda para a direita.
         Vector2 Rumo(int k);
+        /// A alocacao preguicosa solta todas de uma vez, e cada uma persegue um destrutivel: o indice em 'alvos'
+        /// do mais perto da Duvida que outra antes dela ainda nao pegou; -1, no professor, quando nao sobra
+        /// nenhum. Uma por alvo: as que saem do mesmo lugar iriam todas no mesmo.
+        std::vector<int> Repartir(const std::vector<Vector2>& duvidas, const std::vector<Vector2>& alvos);
     }
 
     // ---- O duck typing (INF 340): se passa rente como um pato, e um pato ----

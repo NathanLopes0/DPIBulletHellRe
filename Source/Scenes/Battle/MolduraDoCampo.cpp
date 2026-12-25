@@ -18,11 +18,11 @@
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 
 MolduraDoCampo::MolduraDoCampo(Scene& cena, const SDL_FRect& campo, const int larguraDaTela, const int alturaDaTela,
-                               const std::vector<Player*>& jogadores)
+                               const std::vector<Player*>& jogadores, const CenasDoFundo::Cena* desenho)
     : mCena(cena) {
     // O caderno quadriculado embaixo de tudo, do tamanho do campo.
     auto fundo = std::make_unique<Actor>(&cena);
-    mFundo = fundo->AddComponent<DrawFundoDoCampoComponent>(campo, kOrdemDoFundo);
+    mFundo = fundo->AddComponent<DrawFundoDoCampoComponent>(campo, desenho, kOrdemDoFundo);
     cena.AddActor(std::move(fundo));
 
     float largura = 32.0f, altura = 48.0f;

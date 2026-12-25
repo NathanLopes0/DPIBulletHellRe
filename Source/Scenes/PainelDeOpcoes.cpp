@@ -138,7 +138,7 @@ void PainelDeOpcoes::Escrever() {
 
     switch (mLinhas[static_cast<size_t>(mEscolhida)].item) {
         case Item::Musica:
-            mDescricao->SetText("O volume da música da batalha, de mudo a 10.");
+            mDescricao->SetText("O volume da música, de mudo a 10.");
             break;
         case Item::Efeitos:
             mDescricao->SetText("O volume do tiro, do Ponto Extra e dos ataques.");

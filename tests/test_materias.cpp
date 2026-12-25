@@ -154,6 +154,16 @@ TEST_CASE("Materias: regra que cita codigo inexistente e relatada") {
     CHECK(Menciona(l.problemas, "nunca vai abrir"));
 }
 
+TEST_CASE("Materias: a musica da batalha - a da prova do semestre, a da materia ou a de sempre, nesta ordem") {
+    Materias::Materia semMusica, comMusica;
+    comMusica.musica = "dela.ogg";
+    CHECK(Materias::MusicaDaBatalha(&semMusica, "") == Materias::kMusicaPadrao);
+    CHECK(Materias::MusicaDaBatalha(nullptr, "") == Materias::kMusicaPadrao);
+    CHECK(Materias::MusicaDaBatalha(&comMusica, "") == "dela.ogg");
+    CHECK(Materias::MusicaDaBatalha(&semMusica, "da-prova.ogg") == "da-prova.ogg");
+    CHECK(Materias::MusicaDaBatalha(&comMusica, "da-prova.ogg") == "da-prova.ogg");
+}
+
 TEST_CASE("Materias: o atalho do codigo secreto - so na secreta, e de uma materia que existe") {
     const auto l = Materias::LerMaterias(R"({
       "materias": [
