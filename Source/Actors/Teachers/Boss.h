@@ -153,7 +153,10 @@ public:
 
     /// O desenho e uma folha animada (IBossFactory): a pose passa a seguir o que o professor faz.
     /// Sem isso, ele fica no quadro unico de sempre.
-    void LigarPoses() { mComPoses = true; }
+    void LigarPoses(const int quadrosDoAtaque) {
+        mComPoses = true;
+        mPose = PoseDoProfessor::Estado(quadrosDoAtaque);
+    }
     /// Uma pergunta chegou neste corpo e ele ouviu: a pose de quem recebe a pergunta. Nao e
     /// virtual, e nao passa pelo AoSerPerguntado de cada professor - e so o desenho.
     void FoiPerguntado() { mPose.FoiPerguntado(); }

@@ -21,6 +21,7 @@
 #include "../TextoDeCena.h"
 #include "../../Actors/Actor.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
+#include "../../Actors/Teachers/PosesDaFolha.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/DrawComponents/DrawFigurinhasComponent.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
@@ -191,13 +192,13 @@ FormaturaNasPilastras::Professor FormaturaNasPilastras::Chamar(const int materia
     p.desenho = ator->AddComponent<DrawAnimatedComponent>(retrato + (animada ? "Animado.png" : ".png"),
                                                           retrato + (animada ? "Animado.json" : ".json"),
                                                           lugar.atras ? kOrdemDeTras : kOrdemDaFrente);
-    for (const auto a : {PoseDoProfessor::Animacao::Parado, PoseDoProfessor::Animacao::Atacando,
-                         PoseDoProfessor::Animacao::Perguntado}) {
-        std::vector<int> quadros;
-        for (int i = 0; i < PoseDoProfessor::kQuadros; ++i) {
-            quadros.push_back(animada ? PoseDoProfessor::PrimeiroQuadro(a) + i : 0);
+    if (animada) {
+        PosesDaFolha::Registrar(*p.desenho, retrato + "Animado.json");
+    } else {
+        for (const auto a : {PoseDoProfessor::Animacao::Parado, PoseDoProfessor::Animacao::Atacando,
+                             PoseDoProfessor::Animacao::Perguntado}) {
+            p.desenho->AddAnimation(PoseDoProfessor::Nome(a), {0});
         }
-        p.desenho->AddAnimation(PoseDoProfessor::Nome(a), quadros);
     }
     p.desenho->SetAnimation(PoseDoProfessor::Nome(PoseDoProfessor::Animacao::Parado));
     p.ator = mCena.AddActor(std::move(ator));
@@ -271,7 +272,7 @@ void FormaturaNasPilastras::MoverOsProfessores() {
         p.ator->SetPosition(p.pes - Vector2(0.0f, kPesDoProfessor + pulo));
         const PoseDoProfessor::Animacao a = AnimacaoDe(gesto);
         p.desenho->SetAnimation(PoseDoProfessor::Nome(a));
-        p.desenho->SetAnimFPS(PoseDoProfessor::Ritmo(a));
+        p.desenho->SetAnimFPS(PoseDoProfessor::Ritmo(a, p.desenho->QuadrosDe(PoseDoProfessor::Nome(a))));
         DesenharASombra(p.pes, pulo, 30.0f);
     };
     for (std::size_t k = 0; k < mConvidados.size(); ++k) {

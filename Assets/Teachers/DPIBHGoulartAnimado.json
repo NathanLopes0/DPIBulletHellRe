@@ -20,7 +20,7 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 1.png",
@@ -42,7 +42,7 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 2.png",
@@ -64,7 +64,7 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 3.png",
@@ -86,13 +86,13 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 4.png",
    "frame": {
-    "x": 0,
-    "y": 128,
+    "x": 512,
+    "y": 0,
     "w": 128,
     "h": 128
    },
@@ -108,13 +108,13 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 5.png",
    "frame": {
-    "x": 128,
-    "y": 128,
+    "x": 640,
+    "y": 0,
     "w": 128,
     "h": 128
    },
@@ -130,13 +130,13 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 6.png",
    "frame": {
-    "x": 256,
-    "y": 128,
+    "x": 768,
+    "y": 0,
     "w": 128,
     "h": 128
    },
@@ -152,13 +152,13 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 7.png",
    "frame": {
-    "x": 384,
-    "y": 128,
+    "x": 896,
+    "y": 0,
     "w": 128,
     "h": 128
    },
@@ -174,13 +174,13 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 8.png",
    "frame": {
     "x": 0,
-    "y": 256,
+    "y": 128,
     "w": 128,
     "h": 128
    },
@@ -196,12 +196,166 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
    "filename": "DPIBHGoulartAnimado 9.png",
    "frame": {
     "x": 128,
+    "y": 128,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 10.png",
+   "frame": {
+    "x": 256,
+    "y": 128,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 11.png",
+   "frame": {
+    "x": 384,
+    "y": 128,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 12.png",
+   "frame": {
+    "x": 512,
+    "y": 128,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 13.png",
+   "frame": {
+    "x": 640,
+    "y": 128,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 14.png",
+   "frame": {
+    "x": 768,
+    "y": 128,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 15.png",
+   "frame": {
+    "x": 896,
+    "y": 128,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 16.png",
+   "frame": {
+    "x": 0,
     "y": 256,
     "w": 128,
     "h": 128
@@ -218,10 +372,32 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
-   "filename": "DPIBHGoulartAnimado 10.png",
+   "filename": "DPIBHGoulartAnimado 17.png",
+   "frame": {
+    "x": 128,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 18.png",
    "frame": {
     "x": 256,
     "y": 256,
@@ -240,10 +416,10 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
-   "filename": "DPIBHGoulartAnimado 11.png",
+   "filename": "DPIBHGoulartAnimado 19.png",
    "frame": {
     "x": 384,
     "y": 256,
@@ -262,10 +438,98 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
-   "filename": "DPIBHGoulartAnimado 12.png",
+   "filename": "DPIBHGoulartAnimado 20.png",
+   "frame": {
+    "x": 512,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 21.png",
+   "frame": {
+    "x": 640,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 22.png",
+   "frame": {
+    "x": 768,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 23.png",
+   "frame": {
+    "x": 896,
+    "y": 256,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 24.png",
    "frame": {
     "x": 0,
     "y": 384,
@@ -284,10 +548,10 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
-   "filename": "DPIBHGoulartAnimado 13.png",
+   "filename": "DPIBHGoulartAnimado 25.png",
    "frame": {
     "x": 128,
     "y": 384,
@@ -306,10 +570,10 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
-   "filename": "DPIBHGoulartAnimado 14.png",
+   "filename": "DPIBHGoulartAnimado 26.png",
    "frame": {
     "x": 256,
     "y": 384,
@@ -328,10 +592,10 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
   },
   {
-   "filename": "DPIBHGoulartAnimado 15.png",
+   "filename": "DPIBHGoulartAnimado 27.png",
    "frame": {
     "x": 384,
     "y": 384,
@@ -350,7 +614,491 @@
     "w": 128,
     "h": 128
    },
-   "duration": 150
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 28.png",
+   "frame": {
+    "x": 512,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 29.png",
+   "frame": {
+    "x": 640,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 30.png",
+   "frame": {
+    "x": 768,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 31.png",
+   "frame": {
+    "x": 896,
+    "y": 384,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 32.png",
+   "frame": {
+    "x": 0,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 33.png",
+   "frame": {
+    "x": 128,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 34.png",
+   "frame": {
+    "x": 256,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 35.png",
+   "frame": {
+    "x": 384,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 36.png",
+   "frame": {
+    "x": 512,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 37.png",
+   "frame": {
+    "x": 640,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 38.png",
+   "frame": {
+    "x": 768,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 39.png",
+   "frame": {
+    "x": 896,
+    "y": 512,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 40.png",
+   "frame": {
+    "x": 0,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 41.png",
+   "frame": {
+    "x": 128,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 42.png",
+   "frame": {
+    "x": 256,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 43.png",
+   "frame": {
+    "x": 384,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 44.png",
+   "frame": {
+    "x": 512,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 45.png",
+   "frame": {
+    "x": 640,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 46.png",
+   "frame": {
+    "x": 768,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 47.png",
+   "frame": {
+    "x": 896,
+    "y": 640,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 48.png",
+   "frame": {
+    "x": 0,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHGoulartAnimado 49.png",
+   "frame": {
+    "x": 128,
+    "y": 768,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   },
+   "duration": 100
   }
  ],
  "meta": {
@@ -359,33 +1107,33 @@
   "image": "DPIBHGoulartAnimado.png",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1024,
+   "h": 896
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "Idle",
     "from": 0,
-    "to": 3,
+    "to": 23,
     "direction": "forward"
    },
    {
     "name": "Andando",
-    "from": 4,
-    "to": 7,
+    "from": 24,
+    "to": 31,
     "direction": "forward"
    },
    {
     "name": "Atacando",
-    "from": 8,
-    "to": 11,
+    "from": 32,
+    "to": 41,
     "direction": "forward"
    },
    {
     "name": "Perguntado",
-    "from": 12,
-    "to": 15,
+    "from": 42,
+    "to": 49,
     "direction": "forward"
    }
   ]

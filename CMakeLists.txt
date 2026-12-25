@@ -650,6 +650,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/BossFactory/BossProjectileFactory/FabricaDeProjetil.h
         Source/Scenes/Battle/ProjectileManager.cpp
         Source/Scenes/Battle/ProjectileManager.h
+        Source/Actors/Teachers/PosesDaFolha.h
+        Source/Actors/Teachers/PosesDaFolha.cpp
         Source/Actors/Teachers/BossFactory/IBossFactory.h
         Source/Actors/Teachers/BossFactory/IBossFactory.cpp
         Source/Actors/Teachers/BossFactory/FabricaDeChefe.h
