@@ -515,6 +515,9 @@ TEST_CASE("Aprendizados: a INF 332 - a divisao, o guloso, o fecho convexo, as ra
     CHECK(a.y < -0.9f);
     CHECK(std::fabs(a.x) == doctest::Approx(std::sin(D::kAbertura)));
 
+    // As quatro aparecem antes do professor: a 1600 px/s, a ultima divisao cabe em 300 px de voo.
+    CHECK(static_cast<float>(D::kNiveis) * D::kVoo * 1600.0f <= 300.0f);
+
     namespace G = Aprendizados::Guloso;
     CHECK(G::Gulosa(2));
     CHECK_FALSE(G::Gulosa(3));

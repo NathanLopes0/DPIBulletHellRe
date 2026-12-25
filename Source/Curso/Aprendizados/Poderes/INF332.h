@@ -20,8 +20,9 @@ namespace Aprendizados {
     namespace Divisao {
         /// Uma Duvida em cada tanto se divide: depois de kVoo (s) de voo, em duas, abertas de kAbertura
         /// (rad) para cada lado; cada filha se divide de novo depois do mesmo tempo, ate kNiveis.
+        /// A segunda divisao tem de caber antes do professor: a 1600 px/s, ela vem uns 260 px acima do aluno.
         constexpr int kCadaQuantas = 4;
-        constexpr float kVoo = 0.15f;
+        constexpr float kVoo = 0.075f;
         constexpr float kAbertura = 0.22f;
         constexpr int kNiveis = 2;
         /// A Duvida que some a ate tanto (px) de um derrubavel que sumiu junto o derrubou: ela tambem se

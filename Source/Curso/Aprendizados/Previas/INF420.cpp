@@ -320,13 +320,13 @@ namespace Aprendizados {
                 constexpr float kMeiaA = 0.5f * static_cast<float>(Lote::kMaximo / Lote::kColunas) * 0.022f * kAspecto + 0.006f;
                 Retangulo(q, Marca::Apagado, kX - kMeiaL, kMatrizY - kMeiaA, kX + kMeiaL, kMatrizY + kMeiaA);
             } else {
-                // Ao soltar, o lote inteiro vai de uma vez.
+                // Ao soltar, o lote inteiro sai para cima de uma vez.
                 for (int k = 0; k < 16; ++k) {
                     const float u = Fase(t, kSolta + 0.02f * static_cast<float>(k), kSolta + 0.02f * static_cast<float>(k) + kAte);
                     if (u <= 0.0f || u >= 1.0f) continue;
                     const Vector2 lugar = Lote::Lugar(2 * k) * kCelula;
                     const float x = kX + lugar.x, y = kMatrizY + lugar.y * kAspecto;
-                    q.pontos.push_back({Marca::Duvida, x + (0.5f - x) * 0.6f * u, y + (kProfY + 0.05f - y) * u});
+                    q.pontos.push_back({Marca::Duvida, x, y + (kProfY + 0.05f - y) * u});
                 }
             }
             if (t < kSolta + 0.7f) {
