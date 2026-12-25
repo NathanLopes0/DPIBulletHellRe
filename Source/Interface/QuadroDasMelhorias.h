@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -52,8 +53,9 @@ namespace QuadroDasMelhorias {
 
     // ---- No semestre ----
 
-    /// O resultado de uma prova: "+3 h complementares.", ou vazio sem nenhuma.
-    std::string DaProva(int horas);
+    /// O resultado de uma prova: "+3 h complementares.", e com uma faixa de nota acima, o que ela daria:
+    /// "+2 h complementares (com nota 70, seriam 3 h).". Vazio sem nenhuma.
+    std::string DaProva(int horas, const std::optional<HorasDoSemestre::Proxima>& proxima = std::nullopt);
     /// O da prova reprovada que a Prova Substitutiva refaz: "Prova Substitutiva: você faz esta prova de
     /// novo.", ou "vocês fazem", na dupla.
     std::string Substitutiva(bool dupla);

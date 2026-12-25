@@ -56,7 +56,24 @@ Nivel Tabela::De(const Melhoria m, const int nivel) const {
 
 int DaProva(const Tabela& tabela, const int prova, const float nota) {
     if (prova < 0 || prova >= static_cast<int>(tabela.porProva.size()) || nota <= Nota::kNotaMinima) return 0;
-    return nota >= Nota::kNotaAprovacao ? tabela.porProva[static_cast<std::size_t>(prova)] : tabela.reprovada;
+    if (nota < Nota::kNotaAprovacao) return tabela.reprovada;
+    int daNota = 0;
+    for (const Faixa& f : tabela.porNota) {
+        if (nota >= f.de) daNota = f.horas;
+    }
+    // Passar raspando ainda rende mais que reprovar.
+    return std::max(tabela.porProva[static_cast<std::size_t>(prova)] + daNota, tabela.reprovada + 1);
+}
+
+std::optional<Proxima> ProximaFaixa(const Tabela& tabela, const int prova, const float nota) {
+    const int rendeu = DaProva(tabela, prova, nota);
+    if (rendeu <= 0) return std::nullopt;
+    if (nota < Nota::kNotaAprovacao) return Proxima{Nota::kNotaAprovacao, DaProva(tabela, prova, Nota::kNotaAprovacao)};
+    for (const Faixa& f : tabela.porNota) {
+        if (f.de <= nota) continue;
+        if (const int horas = DaProva(tabela, prova, f.de); horas > rendeu) return Proxima{f.de, horas};
+    }
+    return std::nullopt;
 }
 
 int DoSemestre(const Tabela& tabela, const std::vector<float>& notas) {

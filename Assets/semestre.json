@@ -51,12 +51,18 @@
   ],
 
   // As horas complementares (requisitos-semestre.md, S14): quanto cada semestre rende. "porProva": as de
-  // cada prova aprovada, na ordem das etapas. "reprovada": as da que reprovou sem zerar a nota. A zerada nao
-  // rende nada: e a unica que acaba antes do tempo, e perder de proposito nao pode render mais que jogar. As
-  // tres primeiras pagam o nivel 1 de qualquer melhoria, as oito nao pagam tres, e largar o semestre cedo nao
+  // cada prova aprovada, na ordem das etapas. "porNota": quantas a mais, ou a menos, conforme a nota dela; a
+  // aprovada rende sempre mais que a reprovada, e por isso a primeira nao cai de 2. "reprovada": as da que reprovou sem zerar a nota. A zerada nao
+  // rende nada: e a unica que acaba antes do tempo, e perder de proposito nao pode render mais que jogar. Com
+  // 70 de nota, as tres primeiras pagam o nivel 1 de qualquer melhoria (raspando, as quatro), as oito nao pagam tres, e largar o semestre cedo nao
   // compensa: test_arquivos_de_dados.cpp confere, entao rode a suite se mudar um numero.
   "horas": {
     "porProva": [2, 3, 3, 3, 3, 3, 3, 3],
+    "porNota": [
+      { "de": 60, "horas": -1 },
+      { "de": 70, "horas": 0 },
+      { "de": 90, "horas": 1 }
+    ],
     "reprovada": 1
   },
 

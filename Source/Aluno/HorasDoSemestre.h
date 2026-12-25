@@ -68,10 +68,18 @@ namespace HorasDoSemestre {
         int cartas = 0;
     };
 
+    /// Uma faixa da nota da prova aprovada: de 'de' ate a proxima faixa, a prova rende 'horas' a mais (ou a
+    /// menos, se negativo) do que diz o porProva.
+    struct Faixa {
+        float de = 0.0f;
+        int horas = 0;
+    };
+
     /// Os blocos "horas" e "melhorias". Vazia - um arquivo sem eles -, os semestres nao rendem nada.
     struct Tabela {
         std::vector<int> porProva;     ///< quanto rende cada prova aprovada, na ordem do semestre
         int reprovada = 0;             ///< quanto rende a que reprovou sem zerar a nota
+        std::vector<Faixa> porNota;    ///< o que a nota da aprovada muda, da menor para a maior; vazio, nada
         std::array<std::array<Nivel, kNiveis>, kTodas.size()> niveis{};
 
         [[nodiscard]] bool Vazia() const { return porProva.empty(); }
@@ -81,9 +89,17 @@ namespace HorasDoSemestre {
 
     // ---- Ganhar e gastar ----
 
-    /// Quanto rende a prova 'prova' (0, 1, 2...) com esta nota. A zerada, nada: e a unica que acaba antes do
+    /// Quanto rende a prova 'prova' (0, 1, 2...) com esta nota: a aprovada, as horas dela mais as da faixa da
+    /// nota (Tabela::porNota), e sempre mais que a reprovada. A zerada, nada: e a unica que acaba antes do
     /// tempo, e com horas nela perder de proposito renderia mais que jogar.
     int DaProva(const Tabela& tabela, int prova, float nota);
+    /// A menor nota que faria a prova render mais do que rendeu com esta, e quantas horas ela daria.
+    struct Proxima {
+        float nota = 0.0f;
+        int horas = 0;
+    };
+    /// Vazio na zerada e em quem ja ganhou o maximo.
+    std::optional<Proxima> ProximaFaixa(const Tabela& tabela, int prova, float nota);
     /// Quanto rende um semestre com estas notas.
     int DoSemestre(const Tabela& tabela, const std::vector<float>& notas);
 
