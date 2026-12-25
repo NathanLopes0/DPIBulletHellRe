@@ -1,5 +1,5 @@
 //
-// A musica que acompanha a luta: o leitor (Source/Motor/LeitorDaMusica.h) e as partes dela
+// A musica que acompanha a luta: o leitor (Source/Motor/LeitorDaMusica.h), e as partes e o ritmo dela
 // (Source/Regras/PartesDaMusica.h).
 //
 
@@ -9,8 +9,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 
+#include "../Source/Curso/Aprendizados/Poderes/INF250.h"
 #include "../Source/Motor/LeitorDaMusica.h"
 #include "../Source/Regras/PartesDaMusica.h"
 
@@ -81,19 +83,19 @@ TEST_CASE("LeitorDaMusica: vai para outro ponto sem estalo") {
     CHECK(MaiorDegrau(tudo) < 2 * MaiorDegrau(som));
 }
 
-TEST_CASE("LeitorDaMusica: segurada, ela para sem estalo, e volta de onde o relogio parou") {
+TEST_CASE("LeitorDaMusica: no ritmo zero ela para sem estalo, e volta de onde o relogio parou") {
     const auto som = Onda(441000);
     LeitorDaMusica leitor(som.data(), 441000, kLados);
     auto tudo = Tocar(leitor, 20000);
-    leitor.Segurar(true);
+    leitor.Ritmo(0.0);
     const auto parada = Tocar(leitor, 100000);
-    leitor.Segurar(false);
+    leitor.Ritmo(1.0);
     const auto depois = Tocar(leitor, 50000);
 
     // Parada, e silencio.
     const auto quieto = parada.begin() + LeitorDaMusica::kFreio * kLados;
     CHECK(std::all_of(quieto, parada.end(), [](const std::int16_t v) { return v == 0; }));
-    // O que andou foi so o tempo em que ninguem a segurava.
+    // O que andou foi so o tempo em que ela nao estava parada.
     const auto andou = leitor.Onde();
     CHECK(andou >= 70000 - 1);
     CHECK(andou <= 70000 + 1);
@@ -104,6 +106,73 @@ TEST_CASE("LeitorDaMusica: segurada, ela para sem estalo, e volta de onde o relo
     tudo.insert(tudo.end(), parada.begin(), parada.end());
     tudo.insert(tudo.end(), depois.begin(), depois.end());
     CHECK(MaiorDegrau(tudo) <= 2 * MaiorDegrau(som));
+}
+
+TEST_CASE("LeitorDaMusica: na camera lenta ela anda o que o ritmo pede, e ainda se ouve") {
+    const auto som = Onda(441000);
+    LeitorDaMusica leitor(som.data(), 441000, kLados);
+    auto tudo = Tocar(leitor, 20000);
+    leitor.Ritmo(0.25);
+    const auto lenta = Tocar(leitor, 100000);
+    leitor.Ritmo(1.0);
+    const auto depois = Tocar(leitor, 50000);
+
+    CHECK(leitor.Onde() == doctest::Approx(20000 + 25000 + 50000).epsilon(0.0001));
+    // Dois tercos do volume, no maximo, e um terco no minimo: a parada e que se cala.
+    const int pico = *std::max_element(lenta.begin() + LeitorDaMusica::kFreio * kLados, lenta.end());
+    CHECK(pico > 20000 / 3);
+    CHECK(pico < 20000 * 2 / 3);
+
+    tudo.insert(tudo.end(), lenta.begin(), lenta.end());
+    tudo.insert(tudo.end(), depois.begin(), depois.end());
+    CHECK(MaiorDegrau(tudo) <= 2 * MaiorDegrau(som));
+}
+
+TEST_CASE("RitmoDaMusica: com o relogio andando, o ritmo e o dela, exato") {
+    RitmoDaMusica ritmo;
+    // Quadros que nao duram todos o mesmo, como os de verdade.
+    for (int k = 0; k < 200; ++k) CHECK(ritmo.Andar(0.0163f + 0.0007f * static_cast<float>(k % 5), false) == 1.0);
+}
+
+TEST_CASE("RitmoDaMusica: a parada a para, e a camera lenta a deixa lenta por igual") {
+    constexpr float kQuadro = 1.0f / 60.0f;
+    RitmoDaMusica ritmo;
+    double relogio = 0.0, musica = 0.0;   // o que cada um andou (s)
+    float agora = 0.0f;
+    double ultimo = 1.0;
+    const auto passar = [&](const float segundos, const auto& parado) {
+        double menor = 1.0, maior = 0.0;
+        for (float t = 0.0f; t < segundos; t += kQuadro, agora += kQuadro) {
+            const bool para = parado(agora);
+            ultimo = ritmo.Andar(kQuadro, para);
+            relogio += para ? 0.0 : kQuadro;
+            musica += ultimo * kQuadro;
+            // Depois da passagem de um ritmo para o outro.
+            if (t < RitmoDaMusica::kInstante) continue;
+            menor = std::min(menor, ultimo);
+            maior = std::max(maior, ultimo);
+        }
+        return std::pair{menor, maior};
+    };
+    const auto anda = [](float) { return false; };
+
+    passar(1.0f, anda);
+    // O hlt.
+    const auto [menorNoHlt, maiorNoHlt] = passar(1.5f, [](float) { return true; });
+    CHECK(maiorNoHlt == 0.0);
+    CHECK(menorNoHlt == 0.0);
+    passar(1.0f, anda);
+    CHECK(ultimo == 1.0);
+    // O overclock: o professor so anda um quadro de cada quatro.
+    using namespace Aprendizados::Overclock;
+    const auto [menorNoTurbo, maiorNoTurbo] = passar(kTurbo, [](const float t) { return !ProfessorAnda(t); });
+    CHECK(menorNoTurbo > 0.10);
+    CHECK(maiorNoTurbo < 0.40);
+    passar(1.0f, anda);
+    CHECK(ultimo == 1.0);
+    // E as duas acabam juntas.
+    CHECK(relogio < 4.0);
+    CHECK(musica == doctest::Approx(relogio).epsilon(0.005));
 }
 
 TEST_CASE("PartesDaMusica: no lugar, a troca de fase nao mexe na musica") {

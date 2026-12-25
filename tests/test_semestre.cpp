@@ -46,7 +46,7 @@ namespace {
             { "grupo": "faceis" },
             { "grupo": "faceis" },
             { "grupo": "dificeis", "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 3, "apertoDaDupla": 1,
-              "musica": "brava.ogg" }
+              "musica": "brava.ogg", "musicaPorFase": true }
         ]
     })";
 
@@ -161,18 +161,20 @@ TEST_CASE("Semestre: as regras lidas") {
     CHECK(r.etapas[0].fasesExtras == 0);
     CHECK(r.etapas[0].aperto == 0);
     CHECK(r.etapas[0].apertoDaDupla == 0);
-    CHECK(r.etapas[0].musica.empty());
+    CHECK(r.etapas[0].musica.arquivo.empty());
     CHECK(r.etapas[2].nivel == Dificuldade::Nivel::Dificil);
     CHECK(r.etapas[2].agravante == 2);
     CHECK(r.etapas[2].fasesExtras == 1);
     CHECK(r.etapas[2].aperto == 3);
     CHECK(r.etapas[2].apertoDaDupla == 1);
-    CHECK(r.etapas[2].musica == "brava.ogg");
-    // E a prova leva a da etapa dela.
-    const std::vector<Semestre::Prova> plano = Semestre::Plano(r, 1);
-    REQUIRE(plano.size() == 3);
-    CHECK(plano[0].musica.empty());
-    CHECK(plano[2].musica == "brava.ogg");
+    CHECK(r.etapas[2].musica.arquivo == "brava.ogg");
+    CHECK(r.etapas[2].musica.porFase);
+    CHECK_FALSE(r.etapas[0].musica.porFase);
+    // A etapa de cada prova, e nenhuma depois da ultima.
+    CHECK(r.EtapaDe(0) == &r.etapas[0]);
+    CHECK(r.EtapaDe(2) == &r.etapas[2]);
+    CHECK(r.EtapaDe(3) == nullptr);
+    CHECK(r.EtapaDe(-1) == nullptr);
 }
 
 TEST_CASE("Semestre: a materia que nao se joga sozinha nao entra num grupo") {
@@ -204,7 +206,9 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras, aperto o
             { "grupo": "g", "aperto": 4 },
             { "grupo": "g", "apertoDaDupla": 2 },
             { "grupo": "g", "musica": 3 },
-            { "grupo": "g", "musica": "" }
+            { "grupo": "g", "musica": "" },
+            { "grupo": "g", "musica": "a.ogg", "musicaPorFase": 1 },
+            { "grupo": "g", "musicaPorFase": true }
         ]
     })", Curso());
     CHECK(Menciona(r.problemas, "a etapa 1 cita o grupo \"nenhum\""));
@@ -218,6 +222,8 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras, aperto o
     CHECK(Menciona(r.problemas, "a etapa 9: o \"apertoDaDupla\" e um inteiro de 0 a 1"));
     CHECK(Menciona(r.problemas, "a etapa 10: a \"musica\" e o nome de um arquivo de Assets/Sounds"));
     CHECK(Menciona(r.problemas, "a etapa 11: a \"musica\""));
+    CHECK(Menciona(r.problemas, "a etapa 12: a \"musicaPorFase\" e true ou false"));
+    CHECK(Menciona(r.problemas, "a etapa 13: a \"musicaPorFase\" pede uma \"musica\""));
 }
 
 TEST_CASE("Semestre: o arquivo sem grupos, sem etapas ou quebrado") {

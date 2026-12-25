@@ -105,8 +105,8 @@ public:
     /// Leva-a a outro segundo, sem estalo.
     void LevarA(SoundHandle musica, double segundo);
 
-    /// Segura-a, como a mao que para um disco, ou a solta.
-    void Segurar(SoundHandle musica, bool segura);
+    /// O ritmo dela, de 0 (parada, como um disco que a mao segura) a 1 (o dela).
+    void Ritmo(SoundHandle musica, double ritmo);
 
     /// Para todos os sons de todos os canais. 'menos': o que continua (a musica que atravessa a troca de
     /// tela); sem ele, nenhum.
