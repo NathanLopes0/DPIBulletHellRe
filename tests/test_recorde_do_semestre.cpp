@@ -4,6 +4,10 @@
 
 #include "doctest.h"
 
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -11,6 +15,10 @@
 #include "../Source/Aluno/Progresso.h"
 #include "../Source/Aluno/Ranking.h"
 #include "../Source/Aluno/RecordeDoSemestre.h"
+#include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Aluno/HorasDoSemestre.h"
+#include "../Source/Curso/Aprendizados/Conexoes.h"
+#include "../Source/Curso/Semestre.h"
 
 using RecordeDoSemestre::Marca;
 using RecordeDoSemestre::Mencao;
@@ -88,7 +96,7 @@ TEST_CASE("RecordeDoSemestre: as mencoes so vem com o semestre concluido") {
     CHECK(RecordeDoSemestre::Ganhas(Semestre(6, 6, 70.0f, "arvore")) ==
           std::vector<Mencao>{Mencao::Concluido, Mencao::UmAprendizado});
     CHECK(RecordeDoSemestre::Ganhas(Semestre(6, 6, 89.99f, "")) ==
-          std::vector<Mencao>{Mencao::Concluido, Mencao::UmAprendizado});
+          std::vector<Mencao>{Mencao::Concluido, Mencao::UmAprendizado, Mencao::Autodidata});
     CHECK(RecordeDoSemestre::QuantosAprendizados(Semestre(6, 6, 0.0f, "a,b,c")) == 3);
     CHECK(RecordeDoSemestre::QuantosAprendizados(Semestre(6, 6, 0.0f, "")) == 0);
 }
@@ -100,9 +108,185 @@ TEST_CASE("RecordeDoSemestre: as chaves vao e voltam, e a frase do fim diz o que
     CHECK_FALSE(RecordeDoSemestre::PelaChave("bronze").has_value());
     CHECK(RecordeDoSemestre::FraseDoFim(false, {}).empty());
     CHECK(RecordeDoSemestre::FraseDoFim(true, {}) == "Novo recorde de semestre!");
-    CHECK(RecordeDoSemestre::FraseDoFim(false, {Mencao::Concluido}) == "Nova menção: semestre concluído");
+    CHECK(RecordeDoSemestre::FraseDoFim(false, {Mencao::Concluido}) == "Nova menção: Semestre Concluído");
     CHECK(RecordeDoSemestre::FraseDoFim(true, {Mencao::Concluido, Mencao::Distincao}) ==
-          "Novo recorde de semestre! Novas menções: semestre concluído, com distinção");
+          "Novo recorde de semestre! Novas menções: Semestre Concluído, Com Distinção");
+    // Ate quatro nomes; com mais, tres e a conta.
+    CHECK(RecordeDoSemestre::FraseDoFim(false, {Mencao::Concluido, Mencao::Distincao, Mencao::Estilo, Mencao::EmGrupo}) ==
+          "Novas menções: Semestre Concluído, Com Distinção, Estilo Acima de Tudo, Trabalho em Grupo");
+    CHECK(RecordeDoSemestre::FraseDoFim(false, {Mencao::Concluido, Mencao::Distincao, Mencao::Estilo, Mencao::EmGrupo,
+                                                Mencao::Indecise}) ==
+          "Novas menções: Semestre Concluído, Com Distinção, Estilo Acima de Tudo e mais 2 (no boletim)");
+}
+
+// ---- As mencoes de como o semestre foi jogado, e os broches ----
+
+namespace {
+    bool Ganhou(const Marca& m, const RecordeDoSemestre::Jeito& jeito, const Mencao qual) {
+        const std::vector<Mencao> ganhas = RecordeDoSemestre::Ganhas(m, jeito);
+        return std::find(ganhas.begin(), ganhas.end(), qual) != ganhas.end();
+    }
+}
+
+TEST_CASE("RecordeDoSemestre: cada mencao tem chave, nome e dica so dela") {
+    std::set<std::string> chaves, nomes, dicas;
+    for (const Mencao m : RecordeDoSemestre::kTodas) {
+        chaves.insert(RecordeDoSemestre::Chave(m));
+        nomes.insert(RecordeDoSemestre::Nome(m));
+        dicas.insert(RecordeDoSemestre::ComoGanhar(m));
+    }
+    CHECK(chaves.size() == RecordeDoSemestre::kTodas.size());
+    CHECK(nomes.size() == RecordeDoSemestre::kTodas.size());
+    CHECK(dicas.size() == RecordeDoSemestre::kTodas.size());
+    // A dourada e a cor de outro broche: a ultima, fora da fileira.
+    CHECK(RecordeDoSemestre::kTodas[RecordeDoSemestre::kBroches] == Mencao::TurmaDourada);
+}
+
+TEST_CASE("RecordeDoSemestre: as mencoes de como o semestre foi jogado") {
+    Marca concluiu = Semestre(8, 8, 80.0f, "a,b,c");
+    concluiu.concluido = true;
+    const Marca reprovou = Semestre(8, 7, 80.0f, "a,b,c");
+    using RecordeDoSemestre::Jeito;
+
+    Jeito raspao;
+    raspao.fechou[RecordeDoSemestre::kRaspao] = true;
+    CHECK(Ganhou(concluiu, raspao, Mencao::TurmaFechada));
+    CHECK(Ganhou(concluiu, raspao, Mencao::PassouRaspando));
+    CHECK_FALSE(Ganhou(concluiu, raspao, Mencao::CacaDecimos));
+    // O combo vale pelo combo; passar com ele, so concluindo.
+    CHECK(Ganhou(reprovou, raspao, Mencao::TurmaFechada));
+    CHECK_FALSE(Ganhou(reprovou, raspao, Mencao::PassouRaspando));
+
+    Jeito extra;
+    extra.fechou[RecordeDoSemestre::kPontoExtra] = true;
+    CHECK(Ganhou(concluiu, extra, Mencao::CacaDecimos));
+    CHECK_FALSE(Ganhou(concluiu, extra, Mencao::PassouRaspando));
+
+    Jeito conexoes;
+    conexoes.conexoes = 2;
+    CHECK_FALSE(Ganhou(concluiu, conexoes, Mencao::TudoSeConecta));
+    conexoes.conexoes = 3;
+    CHECK(Ganhou(concluiu, conexoes, Mencao::TudoSeConecta));
+    CHECK_FALSE(Ganhou(reprovou, conexoes, Mencao::TudoSeConecta));
+
+    Jeito notas;
+    notas.notas = {90.0f, 95.0f, 100.0f};
+    CHECK(Ganhou(concluiu, notas, Mencao::DosSonhos));
+    CHECK_FALSE(Ganhou(concluiu, notas, Mencao::EuRecupero));
+    notas.notas = {69.9f, 95.0f, 100.0f};
+    CHECK_FALSE(Ganhou(concluiu, notas, Mencao::DosSonhos));
+    CHECK(Ganhou(concluiu, notas, Mencao::EuRecupero));
+    CHECK_FALSE(Ganhou(reprovou, notas, Mencao::EuRecupero));
+    // Refazer a primeira prova tambem e ir mal nela.
+    notas.notas = {95.0f, 95.0f, 60.0f};
+    CHECK_FALSE(Ganhou(concluiu, notas, Mencao::EuRecupero));
+    notas.refezAPrimeira = true;
+    CHECK(Ganhou(concluiu, notas, Mencao::EuRecupero));
+
+    Jeito outras;
+    CHECK_FALSE(Ganhou(concluiu, outras, Mencao::EmGrupo));
+    CHECK_FALSE(Ganhou(concluiu, outras, Mencao::Indecise));
+    CHECK_FALSE(Ganhou(concluiu, outras, Mencao::Estilo));
+    outras.emDupla = true;
+    outras.usouAsTrocas = true;
+    outras.cosmeticos = 4;
+    CHECK(Ganhou(concluiu, outras, Mencao::EmGrupo));
+    CHECK(Ganhou(concluiu, outras, Mencao::Estilo));
+    CHECK_FALSE(Ganhou(concluiu, outras, Mencao::LookCompleto));
+    outras.cosmeticos = static_cast<int>(Cosmeticos::kLugares.size());
+    CHECK(Ganhou(concluiu, outras, Mencao::LookCompleto));
+    CHECK_FALSE(Ganhou(reprovou, outras, Mencao::Estilo));
+    CHECK_FALSE(Ganhou(reprovou, outras, Mencao::EmGrupo));
+    // As trocas acabam na escolha antes da ultima prova: reprovar nela nao tira a mencao.
+    CHECK(Ganhou(reprovou, outras, Mencao::Indecise));
+    // A dourada e do progresso, que soma os semestres.
+    CHECK_FALSE(Ganhou(concluiu, raspao, Mencao::TurmaDourada));
+}
+
+TEST_CASE("Progresso: as classes fechadas somam entre semestres, e a quinta da a turma dourada") {
+    Progresso p;
+    const Marca m = Semestre(3, 2, 70.0f, "a,b,c");
+    for (std::size_t i = 0; i < RecordeDoSemestre::kClasses.size(); ++i) {
+        CAPTURE(i);
+        RecordeDoSemestre::Jeito jeito;
+        jeito.fechou[i] = true;
+        const std::vector<Mencao> novas = p.RegistrarMencoes(m, jeito);
+        if (i == 0) CHECK(novas == std::vector<Mencao>{Mencao::TurmaFechada});
+        else if (i + 1 < RecordeDoSemestre::kClasses.size()) CHECK(novas.empty());
+        else CHECK(novas == std::vector<Mencao>{Mencao::TurmaDourada});
+        if (i == 2) {
+            CHECK(RecordeDoSemestre::FaltaParaADourada(p.ClassesFechadas()) ==
+                  "Para a versão dourada, falta fechar: Campo, Ponto Extra.");
+        }
+    }
+    CHECK(RecordeDoSemestre::FaltaParaADourada(p.ClassesFechadas()).empty());
+}
+
+TEST_CASE("Progresso: o broche ao lado do nome e de uma mencao que ele tem, e escolher de novo o tira") {
+    Progresso p;
+    CHECK_FALSE(p.AlternarBroche(Mencao::Estilo));
+    CHECK(p.Broche().empty());
+    p.RegistrarMencaoDoSemestre("estilo");
+    p.RegistrarMencaoDoSemestre("emGrupo");
+    CHECK(p.AlternarBroche(Mencao::Estilo));
+    CHECK(p.Broche() == "estilo");
+    CHECK(p.AlternarBroche(Mencao::EmGrupo));
+    CHECK(p.Broche() == "emGrupo");
+    CHECK(p.AlternarBroche(Mencao::EmGrupo));
+    CHECK(p.Broche().empty());
+}
+
+TEST_CASE("Semestre: usar todas as trocas pede a de cada escolha e as da Monitoria") {
+    const std::vector<::Semestre::Prova> provas(3);
+    HorasDoSemestre::Efeitos monitoria;
+    monitoria.trocas = 1;
+    const auto jogar = [&](const std::vector<int>& trocas) {
+        ::Semestre::Andamento a(provas, std::vector<Aprendizados::Caderno>(1), {monitoria});
+        for (const int quantas : trocas) {
+            a.Registrar(80.0f);
+            for (int k = 0; k < quantas; ++k) a.Trocar();
+            CHECK_FALSE(a.UsouAsTrocas());   // a escolha ainda esta aberta
+            a.PularEscolha();
+        }
+        return a.UsouAsTrocas();
+    };
+    CHECK(jogar({1, 2}));
+    CHECK(jogar({2, 1}));
+    CHECK_FALSE(jogar({1, 1}));   // sobrou a da Monitoria
+    CHECK_FALSE(jogar({0, 2}));   // e a da primeira escolha
+    CHECK_FALSE(jogar({2}));      // falta uma escolha
+}
+
+TEST_CASE("Semestre: o jeito do aluno sai do andamento") {
+    using Aprendizados::Id;
+    const std::vector<::Semestre::Prova> provas(2);
+    // Tres de raspao, com o combo; e a predicao (tiro), que se conecta com o orderby.
+    Aprendizados::Caderno um;
+    for (const Id id : {Id::OrderBy, Id::Predicao, Id::Bolha, Id::Malloc, Id::OffByOne}) um.Aprender(id);
+    HorasDoSemestre::Efeitos substitutiva;
+    substitutiva.substitutivaAte = 1;
+    ::Semestre::Andamento a(provas, std::vector<Aprendizados::Caderno>{um, {}}, {substitutiva});
+    a.Registrar(20.0f);
+    a.Registrar(75.0f);
+    const RecordeDoSemestre::Jeito j = ::Semestre::JeitoDe(a, 0, 2);
+    CHECK(j.refezAPrimeira);
+    CHECK(j.FoiMalNaPrimeira());
+    CHECK(j.notas == std::vector<float>{75.0f});
+    CHECK(j.emDupla);
+    CHECK(j.cosmeticos == 2);
+    CHECK(j.fechou == std::array<bool, 5>{false, true, false, false, false});
+    CHECK(j.conexoes == static_cast<int>(Aprendizados::Conexoes::Ativas(um).size()));
+    CHECK(j.conexoes >= 1);
+    CHECK(::Semestre::JeitoDe(a, 1, 0).fechou == std::array<bool, 5>{});
+
+    // Recusar todas as cartas deixa o caderno vazio: a Autodidata.
+    ::Semestre::Andamento sem(provas);
+    sem.Registrar(80.0f);
+    sem.PularEscolha();
+    sem.Registrar(80.0f);
+    CHECK(sem.Concluido());
+    CHECK(sem.Caderno().Vazio());
+    CHECK_FALSE(::Semestre::JeitoDe(sem, 0, 0).emDupla);
 }
 
 TEST_CASE("Ranking: os semestres vao do melhor ao pior, o empate repete a posicao e quem nao terminou fica fora") {

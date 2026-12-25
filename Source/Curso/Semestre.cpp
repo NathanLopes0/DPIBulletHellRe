@@ -13,6 +13,7 @@
 
 #include "Aprendizados/Cartas.h"
 #include "Aprendizados/Combos.h"
+#include "Aprendizados/Conexoes.h"
 #include "Aprendizados/Estrelas.h"
 #include "../Motor/JsonDeDados.h"
 #include "../Regras/Ajuste.h"
@@ -412,6 +413,7 @@ Andamento::Andamento(std::vector<Prova> provas, std::vector<Aprendizados::Cadern
     mPoderes.assign(mCadernos.size(), 0);
     mTrocas.assign(mCadernos.size(), kTrocas);
     for (const HorasDoSemestre::Efeitos& e : mMelhorias) mTrocasDaMonitoria.push_back(e.trocas);
+    mSobrouTroca.assign(mCadernos.size(), false);
     mEstrelas.assign(mCadernos.size(), 0);
 }
 
@@ -495,6 +497,7 @@ void Andamento::PularEscolha(const std::size_t quem) {
 
 void Andamento::Escolheu(const std::size_t quem) {
     ++(EscolhaDoVeterano(quem) ? mPoderes : mEscolhas)[quem];
+    if (mTrocas[quem] > 0) mSobrouTroca[quem] = true;
     if (kTrocasVoltamACadaEscolha) mTrocas[quem] = kTrocas;
 }
 
@@ -507,12 +510,39 @@ void Andamento::Trocar(const std::size_t quem) {
     --(mTrocas[quem] > 0 ? mTrocas : mTrocasDaMonitoria)[quem];
 }
 
+bool Andamento::UsouAsTrocas(const std::size_t quem) const {
+    // A ultima prova nao deixa escolha.
+    return quem < Alunos() && mProvas.size() > 1 && mEscolhas[quem] + 1 >= static_cast<int>(mProvas.size()) &&
+           !mSobrouTroca[quem] && mTrocasDaMonitoria[quem] == 0;
+}
+
 void Andamento::GuardarEstrelas(const int quantas, const std::size_t quem) {
     if (quem < Alunos()) mEstrelas[quem] = std::max(0, quantas);
 }
 
 PontoExtra::Bolso Andamento::BolsoDe(const std::size_t quem) const {
     return Aprendizados::Estrelas::BolsoDe(mCadernos[quem], mEstrelas[quem]);
+}
+
+RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, const std::size_t quem, const int cosmeticos) {
+    using Aprendizados::Tipo;
+    static_assert(static_cast<std::size_t>(Tipo::Raspao) == RecordeDoSemestre::kRaspao &&
+                  static_cast<std::size_t>(Tipo::PontoExtra) == RecordeDoSemestre::kPontoExtra);
+    RecordeDoSemestre::Jeito j;
+    j.notas = a.Notas();
+    j.refezAPrimeira = a.SubstituiuAPrimeira();
+    const Aprendizados::Caderno& caderno = a.Caderno(quem);
+    for (std::size_t i = 0; i < j.fechou.size(); ++i) {
+        j.fechou[i] = caderno.Tem(Aprendizados::Combos::Do(static_cast<Tipo>(i)));
+    }
+    j.conexoes = static_cast<int>(Aprendizados::Conexoes::Ativas(caderno).size());
+    if (const Aprendizados::Caderno* parceiro = a.DoParceiro(quem)) {
+        j.conexoes += static_cast<int>(Aprendizados::Conexoes::EntreOsDois(caderno, *parceiro).size());
+    }
+    j.emDupla = a.Alunos() > 1;
+    j.usouAsTrocas = a.UsouAsTrocas(quem);
+    j.cosmeticos = cosmeticos;
+    return j;
 }
 
 }

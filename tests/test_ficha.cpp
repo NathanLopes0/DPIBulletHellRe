@@ -960,6 +960,24 @@ TEST_CASE("Ficha: o melhor semestre e as mencoes dele vao e voltam (versao 13), 
     CHECK(sem->aprendizados == "arvore,overclock");
     CHECK(sem->sequencia == 2);
     CHECK(lida.dados.progresso.MencoesDoSemestre() == std::set<std::string>{"concluido"});
+    CHECK(texto.find("classesFechadas") == std::string::npos);
+    CHECK(texto.find("broche") == std::string::npos);
+
+    // As classes fechadas e o broche ao lado do nome vao e voltam.
+    original.progresso.RestaurarClassesFechadas({"raspao", "tiro"});
+    original.progresso.AlternarBroche(RecordeDoSemestre::Mencao::Concluido);
+    const auto comBroche = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(comBroche.ok);
+    CHECK(comBroche.problemas.empty());
+    CHECK(comBroche.dados.progresso.ClassesFechadas() == std::set<std::string>{"raspao", "tiro"});
+    CHECK(comBroche.dados.progresso.Broche() == "concluido");
+    // O broche de uma mencao que ele nao tem, e a classe que nao existe, ficam de fora.
+    const auto torta = Ficha::Desserializar(
+        R"({ "versao": 13, "matricula": "89384", "classesFechadas": ["tiro", "magia", 3], "broche": "estilo" })", Curso());
+    REQUIRE(torta.ok);
+    CHECK(torta.problemas.size() == 3);
+    CHECK(torta.dados.progresso.ClassesFechadas() == std::set<std::string>{"tiro"});
+    CHECK(torta.dados.progresso.Broche().empty());
 
     // Sem semestre os campos nao sao escritos, e a versao 12 le sem eles.
     Ficha::Dados sem12;

@@ -61,6 +61,8 @@ namespace Simulacao {
                                       ///< Na dupla, as de cada um separadas por ';'; sem ele, nenhuma
         std::string cosmeticos;       ///< --cosmeticos "pato,capivara": os que o aluno tem e usa, em qualquer prova
                                       ///< (Cosmeticos::LerChaves); "todos" da tudo, sem por nada. Na dupla, por ';'
+        std::string mencoes;          ///< --mencoes "concluido,emGrupo": com --candidatos, as do semestre que o aluno tem
+                                      ///< (RecordeDoSemestre::Chave); a primeira vai ao lado do nome
         int horas = 0;                ///< --horas N: com --semestre ou --candidatos, as que ele tem para gastar
         int etapa = 0;                ///< --etapa K: com --semestre, direto na prova K, com as de antes aprovadas; o
                                       ///< relatorio sai no fim dela (a medida de uma etapa, requisitos-semestre.md S10)

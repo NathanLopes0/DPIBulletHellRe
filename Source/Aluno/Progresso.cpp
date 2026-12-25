@@ -138,6 +138,29 @@ bool Progresso::RegistrarSemestre(const RecordeDoSemestre::Marca& marca, const M
     return true;
 }
 
+std::vector<RecordeDoSemestre::Mencao> Progresso::RegistrarMencoes(const RecordeDoSemestre::Marca& marca,
+                                                                   const RecordeDoSemestre::Jeito& jeito) {
+    std::vector<RecordeDoSemestre::Mencao> ganhas = RecordeDoSemestre::Ganhas(marca, jeito);
+    for (size_t i = 0; i < RecordeDoSemestre::kClasses.size(); ++i) {
+        if (jeito.fechou[i]) mClassesFechadas.insert(RecordeDoSemestre::kClasses[i]);
+    }
+    if (mClassesFechadas.size() >= RecordeDoSemestre::kClasses.size()) {
+        ganhas.push_back(RecordeDoSemestre::Mencao::TurmaDourada);
+    }
+    std::vector<RecordeDoSemestre::Mencao> novas;
+    for (const RecordeDoSemestre::Mencao m : ganhas) {
+        if (RegistrarMencaoDoSemestre(RecordeDoSemestre::Chave(m))) novas.push_back(m);
+    }
+    return novas;
+}
+
+bool Progresso::AlternarBroche(const RecordeDoSemestre::Mencao m) {
+    if (!TemMencaoDoSemestre(m)) return false;
+    const std::string chave = RecordeDoSemestre::Chave(m);
+    mBroche = mBroche == chave ? std::string() : chave;
+    return true;
+}
+
 void Progresso::Restaurar(const std::vector<Entrada>& entradas) {
 
     mPorMateria.clear();

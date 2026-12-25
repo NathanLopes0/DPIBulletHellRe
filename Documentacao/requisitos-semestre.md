@@ -455,8 +455,24 @@ testados):
   acaba (reprovou, trancou ou concluiu), só com ficha (o visitante não grava) e
   nunca na simulação; o trancado antes da primeira prova não conta. O largado
   pela ociosidade do gabinete conta como trancado, e grava igual (D13).
-- **As menções do semestre** (só com o semestre concluído): *semestre concluído*,
-  *com distinção* (CR de 90 para cima) e *com um aprendizado só* (um ou nenhum).
+- **As menções do semestre**: catorze, e uma dourada (issue #48). Pedem o semestre concluído, menos a Turma
+  Fechada e a Indecise:
+  - *Semestre Concluído*, *Com Distinção* (CR de 90 para cima) e *Um Aprendizado Só* (um ou nenhum);
+  - pela build: *Turma Fechada* (o combo de uma classe, mesmo reprovando; as cinco classes, somando os
+    semestres em `"classesFechadas"`, dão a versão dourada), *Tudo se Conecta* (três conexões ativas, com as da
+    dupla), *Passou Raspando* (com o combo de Raspão) e *Caçador de Décimos* (com o de Ponto Extra);
+  - pelo desafio: *Autodidata* (sem carta nenhuma), *Semestre dos Sonhos* (90 ou mais em todas as provas) e
+    *Na Prova Final Eu Recupero* (menos de 70 na primeira prova, ou a Substitutiva gasta nela);
+  - pela graça: *Trabalho em Grupo* (em dupla), *Indecise* (a troca de cada escolha e as da Monitoria), *Estilo
+    Acima de Tudo* (usando um cosmético) e *Look Completo* (usando um de cada lugar ao mesmo tempo).
+
+  O que a marca não guarda sai de `Semestre::JeitoDe`, e a regra, de `RecordeDoSemestre::Ganhas`.
+- **Os broches** (`Scenes/FileiraDeBroches`): no boletim, embaixo do nome, um por menção, com os que faltam em
+  silhueta. Só para quem já abriu o modo. O Botão 1 leva o cursor a eles, com um quadro que diz como se ganha
+  cada um, e ali ele põe um ganho ao lado do nome (`"broche"` na ficha), que aparece no boletim e na seleção
+  de fases.
+- **Recusar a carta**: na escolha, o Botão 2 apertado duas vezes segue sem levar nenhuma. No gabinete, o tempo
+  que acaba ainda leva a do cursor.
   As das matérias (`Mencoes.h`) não mudam: estas são do semestre inteiro. A tela
   do fim mostra, em dourado, o recorde novo e as menções novas.
 - **A sequência de provas** (22/12/2026, issue #13): quando a dificuldade das

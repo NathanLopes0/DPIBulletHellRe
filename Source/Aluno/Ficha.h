@@ -21,7 +21,8 @@ namespace Ficha {
     /// 13: o Modo Semestre - o melhor semestre ("semestre") e as mencoes dele ("mencoesDoSemestre").
     /// A "sequencia" das provas dele entrou depois, opcional: sem ela, a primeira. E o melhor semestre em
     /// dupla ("semestreDupla", com o "parceiro") tambem, e depois as horas complementares dele, com as
-    /// melhorias que elas compraram ("horasDoSemestre"): sem elas, nenhuma. Os "cosmeticos", tambem.
+    /// melhorias que elas compraram ("horasDoSemestre"): sem elas, nenhuma. Os "cosmeticos", tambem, e as "classesFechadas" (as que ja
+    /// tiveram o combo, para a mencao dourada) e o "broche" que aparece ao lado do nome.
     inline constexpr int kVersaoAtual = 13;
 
     struct Dados {

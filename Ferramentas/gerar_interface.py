@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Arte da interface que sai de codigo, e nao do Aseprite.
 
+  DPIBHBroches    os broches das mencoes do semestre (FileiraDeBroches), em pixel
+                  art de 17 x 17: cada um aceso, na cor dele, e em silhueta
   DPIBHSelos      os selos das mencoes (SelosDeMencao), em pixel art de 13 x 10
                   desenhada em 2x: uma moeda para as notas (B, P, O, 100), uma
                   placa para o Dificil, a dupla e o TCC, e um escudo para os
@@ -207,6 +209,80 @@ def gerar_selos():
     for i, q in enumerate(quadros):
         folha.paste(q, (i * SL, 0))
     gravar("DPIBHSelos", folha, SL, SA, len(quadros))
+
+
+# ------------------------------------------------------------- os broches ----
+
+BL = 17   # o broche, redondo, em pixels de arte (o jogo desenha em 2x)
+
+# As mencoes do semestre, na ordem de RecordeDoSemestre::kTodas; a dourada, por ultimo, tem o desenho da
+# turma fechada. O desenho tem 9 x 9.
+BROCHES = [
+    ("concluido",      (120, 205, 135), ["....#....", "..#####..", "#########", "..#####..", "..#####.#", "..#####.#", "...###..#", "........#", "........."]),
+    ("distincao",      (240, 190, 90),  ["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..#####..", ".##...##.", ".#.....#."]),
+    ("umAprendizado",  (165, 185, 215), [".#######.", ".#.....#.", ".#..#..#.", ".#.##..#.", ".#..#..#.", ".#..#..#.", ".#.###.#.", ".#.....#.", ".#######."]),
+    ("turmaFechada",   (205, 130, 80),  ["...###...", "...###...", "...###...", ".........", "###...###", "###...###", "###...###", ".........", "........."]),
+    ("tudoSeConecta",  (110, 225, 235), ["##.....##", "##.....##", "..#...#..", "...#.#...", "....#....", "....#....", "....#....", "...###...", "...###..."]),
+    ("passouRaspando", (240, 140, 200), ["......#..", ".....#...", "....#..##", "...#..###", "..#..###.", ".#..###..", "#...##...", ".........", "........."]),
+    ("cacaDecimos",    (255, 225, 90),  [".........", "..#......", "..#....#.", "#####.##.", "..#....#.", "..#....#.", ".......#.", "......###", "........."]),
+    ("autodidata",     (185, 155, 250), [".........", ".##...##.", "####.####", "#..#.#..#", "####.####", "#..#.#..#", "####.####", "..##.##..", "....#...."]),
+    ("dosSonhos",      (125, 155, 250), ["...###...", "..##.....", ".##....#.", ".##......", ".##......", ".##......", "..##...#.", "...#####.", "........."]),
+    ("euRecupero",     (240, 110, 105), ["....#....", "...###...", "..#####..", "....#....", "....#....", "#...#...#", "#...#...#", "#.......#", "#########"]),
+    ("emGrupo",        (110, 185, 250), [".........", ".##...##.", ".##...##.", "####.####", "####.####", "####.####", ".##...##.", ".##...##.", "........."]),
+    ("indecise",       (255, 160, 75),  ["..####...", ".##..##..", ".....##..", "....##...", "...##....", "...##....", ".........", "...##....", "...##...."]),
+    ("estilo",         (235, 235, 245), [".........", ".........", "#########", "####.####", "####.####", ".##...##.", ".........", ".........", "........."]),
+    ("lookCompleto",   (100, 220, 175), ["..#...#..", ".#######.", "#########", "##.###.##", "...###...", "...###...", "...###...", "...###...", "........."]),
+    ("turmaDourada",   (255, 214, 72),  None),
+]
+
+
+def broche(cor, desenho, aceso):
+    im = Image.new("RGBA", (BL, BL), (0, 0, 0, 0))
+    px = im.load()
+    meio = (BL - 1) / 2
+
+    def longe(x, y):
+        return ((x - meio) ** 2 + (y - meio) ** 2) ** 0.5
+
+    if aceso:
+        contorno, aro = escurecer(cor, 0.72), clarear(cor, 0.35)
+        luz, base, sombra = clarear(cor, 0.25), cor, escurecer(cor, 0.25)
+        tinta = escurecer(cor, 0.84)
+    else:
+        contorno, aro = (58, 66, 92), (36, 42, 62)
+        luz, base, sombra = (30, 35, 52), (28, 33, 50), (22, 26, 40)
+        tinta = (74, 84, 110)
+    for y in range(BL):
+        for x in range(BL):
+            d = longe(x, y)
+            if d > meio + 0.35:
+                continue
+            if d > meio - 0.75:
+                c = contorno
+            elif d > meio - 1.7:
+                # O aro pega a luz de cima e da esquerda, e escurece do outro lado.
+                c = aro if x + y < BL - 1 else sombra
+            else:
+                c = luz if x + y < BL * 0.7 else base if x + y < BL * 1.25 else sombra
+            px[x, y] = c + (255,)
+    canto = (BL - 9) // 2
+    for y, linha in enumerate(desenho):
+        for x, ch in enumerate(linha):
+            if ch == "#":
+                px[canto + x, canto + y] = tinta + (255,)
+    return im
+
+
+def gerar_broches():
+    turma = next(d for nome, _, d in BROCHES if nome == "turmaFechada")
+    quadros = []
+    for _, cor, desenho in BROCHES:
+        quadros.append(broche(cor, desenho or turma, True))
+        quadros.append(broche(cor, desenho or turma, False))
+    folha = Image.new("RGBA", (BL * len(quadros), BL), (0, 0, 0, 0))
+    for i, q in enumerate(quadros):
+        folha.paste(q, (i * BL, 0))
+    gravar("DPIBHBroches", folha, BL, BL, len(quadros))
 
 
 # -------------------------------------------------------------- o losango ----
@@ -611,7 +687,8 @@ def gerar_carimbo():
 
 if __name__ == "__main__":
     gerar_selos()
+    gerar_broches()
     gerar_medalha()
     gerar_losango()
     gerar_carimbo()
-    print("ok: Assets/Icons/DPIBHSelos, DPIBHMedalha, DPIBHLosango e DPIBHCarimbo")
+    print("ok: Assets/Icons/DPIBHSelos, DPIBHBroches, DPIBHMedalha, DPIBHLosango e DPIBHCarimbo")

@@ -71,17 +71,19 @@ public:
 
     /// O tempo da escolha acabou (no gabinete): quem ainda nao escolheu fica com a carta do cursor.
     void AcabarOTempo() { Aprender(); }
+    /// Se o primeiro aperto do Botao 2 ja pediu para recusar: o segundo confirma.
+    [[nodiscard]] bool Recusando() const { return mRecusando > 0.0f; }
 
     /// O aluno nao tem o que escolher nesta materia.
     [[nodiscard]] bool Vazia() const { return mCartas.empty(); }
     /// O aluno ainda pode trocar a carta do cursor por outra da materia.
-    [[nodiscard]] bool PodeTrocar() const { return mPodeTrocar && mEscolhida < 0; }
+    [[nodiscard]] bool PodeTrocar() const { return mPodeTrocar && !Decidiu(); }
     /// O cursor esta no botao da troca, embaixo da carta, e nao nela.
     [[nodiscard]] bool NoBotaoDaTroca() const { return mNaTroca && PodeTrocar(); }
-    /// Escolheu, e o anuncio acabou; ou nao tinha o que escolher.
+    /// Escolheu ou recusou, e o anuncio acabou; ou nao tinha o que escolher.
     [[nodiscard]] bool Terminou() const;
     /// Ainda tem carta para escolher.
-    [[nodiscard]] bool Escolhendo() const { return !mCartas.empty() && mEscolhida < 0; }
+    [[nodiscard]] bool Escolhendo() const { return !mCartas.empty() && !Decidiu(); }
 
     /// A carta que o aluno esta olhando, antes de escolher; nada depois, ou sem carta nenhuma.
     [[nodiscard]] std::optional<Aprendizados::Id> NoCursor() const;
@@ -93,6 +95,9 @@ public:
     /// conexao fica mais.
     static constexpr float kAnuncio = 1.4f;
     static constexpr float kAnuncioDoCombo = 2.2f;
+    /// Quanto as cartas recusadas levam para sair de cena, e o prazo do segundo aperto que as recusa (s).
+    static constexpr float kAnuncioDaRecusa = 0.9f;
+    static constexpr float kJanelaDeRecusar = 3.0f;
     /// Na simulacao com piloto, a carta do rodizio (Semestre::CartaDoPiloto) e escolhida sozinha
     /// depois disto (s).
     static constexpr float kEsperaNaSimulacao = 1.5f;
@@ -176,10 +181,14 @@ private:
     /// 'lugar': o da carta na fila da meia tela; sozinho, ela inteira onde ja esta.
     void AnimarCarta(std::size_t indice, const Destaque::NaFila& lugar);
     /// Quanto dura o anuncio da escolhida.
-    [[nodiscard]] float DuracaoDoAnuncio() const { return mGrande ? kAnuncioDoCombo : kAnuncio; }
+    [[nodiscard]] float DuracaoDoAnuncio() const { return mRecusou ? kAnuncioDaRecusa : mGrande ? kAnuncioDoCombo : kAnuncio; }
+    /// Ja escolheu uma carta, ou recusou todas.
+    [[nodiscard]] bool Decidiu() const { return mEscolhida >= 0 || mRecusou; }
     /// A carta pousou no caderno: a linha dele mostra o que entrou.
     void Pousar();
     void Aprender();
+    /// O Botao 2: o primeiro aperto avisa, e o segundo segue sem carta nenhuma (a mencao Autodidata).
+    void Recusar();
     /// Os atores da carta 'indice' saem de cena.
     void Desmontar(std::size_t indice);
     /// A carta 'indice' de novo no lugar dela, com o que ela diz agora.
@@ -230,11 +239,15 @@ private:
     bool mGrande = false;
     bool mPousou = false;
     bool mPodeTrocar = false;
+    bool mRecusou = false;
+    /// Os segundos que faltam para o segundo aperto do Botao 2; zero sem o primeiro.
+    float mRecusando = 0.0f;
 
     // Comecam em true: o botao que trouxe ate aqui nao vale nesta tela.
     Borda mBordaEsquerda{true};
     Borda mBordaDireita{true};
     Borda mBordaConfirmar{true};
+    Borda mBordaRecusar{true};
     Borda mBordaCima{true};
     Borda mBordaBaixo{true};
 
