@@ -10,7 +10,7 @@
     "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
     // Luizinho 77,1 | Andre 74,5 | Vitor 72,4 | Julio 67,1
     "medias": ["INF340", "INF110", "INF310", "INF420"],
-    // Daniel 70,7 (o Dificil dele zera) | Maria Lucia 63,3 | Goulart 63,2
+    // Daniel 73,1 (o Dificil dele zera) | Maria Lucia 63,3 | Goulart 63,2
     "dificeis": ["INF425", "INF221", "INF451"],
     // Mauro 66,7 (e a mais facil delas, e ainda sem poderes: por isso aqui) | Michel 35,0 | Sabrina 4,0
     "optativas": ["INF281", "INF429", "INF491"]

@@ -20,9 +20,9 @@ q01080 nota=29.5854 sofridos=4
 q01140 nota=31.0134 sofridos=4
 q01200 nota=26.2281 sofridos=5
 q01260 nota=26.2281 sofridos=5
-q01320 nota=19.3801 sofridos=6
-q01380 nota=16.0228 sofridos=7
-q01440 nota=19.8308 sofridos=7
-q01500 nota=16.6321 sofridos=8
-q01560 nota=5.3161 sofridos=10
-FIM nota=0.0000 acertos_sofridos=11 acertos_dados=82 aprovado=0
+q01320 nota=18.9041 sofridos=6
+q01380 nota=14.1188 sofridos=7
+q01440 nota=17.9268 sofridos=7
+q01500 nota=14.7281 sofridos=8
+q01560 nota=10.4188 sofridos=9
+FIM nota=0.0000 acertos_sofridos=11 acertos_dados=79 aprovado=0

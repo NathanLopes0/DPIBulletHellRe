@@ -20,13 +20,13 @@ q01080 nota=88.6778 sofridos=0
 q01140 nota=89.5803 sofridos=0
 q01200 nota=93.1494 sofridos=0
 q01260 nota=94.6395 sofridos=0
-q01320 nota=94.7206 sofridos=0
-q01380 nota=96.4881 sofridos=0
-q01440 nota=97.5606 sofridos=0
-q01500 nota=97.9088 sofridos=0
-q01560 nota=98.8195 sofridos=0
-q01620 nota=99.2128 sofridos=0
-q01680 nota=99.4482 sofridos=0
+q01320 nota=94.8010 sofridos=0
+q01380 nota=96.4207 sofridos=0
+q01440 nota=97.5011 sofridos=0
+q01500 nota=97.7944 sofridos=0
+q01560 nota=98.6320 sofridos=0
+q01620 nota=99.0351 sofridos=0
+q01680 nota=99.2921 sofridos=0
 q01740 nota=100.0000 sofridos=0
 q01800 nota=100.0000 sofridos=0
 q01860 nota=100.0000 sofridos=0
@@ -101,6 +101,6 @@ q05940 nota=100.0000 sofridos=0
 q06000 nota=100.0000 sofridos=0
 q06060 nota=100.0000 sofridos=0
 q06120 nota=100.0000 sofridos=0
-q06180 nota=92.8900 sofridos=1
-q06240 nota=83.5430 sofridos=3
-FIM nota=77.2341 acertos_sofridos=4 acertos_dados=1557 aprovado=1
+q06180 nota=100.0000 sofridos=0
+q06240 nota=87.5916 sofridos=2
+FIM nota=89.9670 acertos_sofridos=2 acertos_dados=1606 aprovado=1
