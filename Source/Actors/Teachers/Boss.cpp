@@ -171,7 +171,7 @@ void Boss::AtualizarPose(const float deltaTime) {
     mAtacava = agora == PoseDoProfessor::Animacao::Atacando;
     desenho->DefinirBalanco(mBalanco.Inclinacao(), mBalanco.Recuo(), mBalanco.Respiro());
     std::string nome = PoseDoProfessor::Nome(agora);
-    float ritmo = PoseDoProfessor::Ritmo(agora);
+    float ritmo = PoseDoProfessor::Ritmo(agora, desenho->QuadrosDe(nome));
     if (agora != PoseDoProfessor::Animacao::Perguntado) {
         const std::string propria = AnimacaoPropria();
         if (!propria.empty() && desenho->TemAnimacao(propria)) {

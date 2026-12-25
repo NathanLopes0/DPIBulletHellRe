@@ -49,20 +49,21 @@ ganha quatro animações:
 
 | Animação | O que mexe | Quando toca |
 |---|---|---|
-| `Idle` | a respiração: o corpo de cima desce 2 px e volta | parado |
-| `Andando` | o passo: as pernas se revezam e os braços vão ao contrário | quando anda |
-| `Atacando` | os dois braços sobem e voltam, como quem lança as questões | a cada disparo que faz barulho, uma vez, com folga entre um e outro |
-| `Perguntado` | um aceno com a cabeça e uma das mãos levantada | quando a pergunta do aluno chega e ele ouve |
+| `Idle` | a respiração, com a cabeça um pouco atrasada; pisca, olha para os lados e, de óculos, a lente brilha | parado |
+| `Andando` | o passo: as pernas se revezam, o corpo balança e os braços vão ao contrário | quando anda |
+| `Atacando` | prepara, ergue o objeto da matéria e o arremessa | a cada disparo que faz barulho, uma vez, com folga entre um e outro |
+| `Perguntado` | acena com uma das mãos levantada e responde: a boca fala | quando a pergunta do aluno chega e ele ouve |
 
 `Perguntado` não pisca, não treme e não muda de cor, para não parecer que o
 professor se machucou.
 
 Elas **não são desenhadas à mão**. `Ferramentas/animar_professores.py` recorta
-as partes do retrato parado e só as desloca, de 2 em 2 px, para manter a grade
-do desenho. A saída é uma folha de 4×4 quadros:
+as partes do retrato parado e as desloca, de 2 em 2 px, para manter a grade
+do desenho; os olhos e a boca ele acha no próprio desenho, pelo branco e pela cor
+dos lábios. A saída é uma folha de 50 quadros, 8 por linha:
 
 ```
-Assets/Teachers/DPIBH<Nome>Animado.png   512x512: Idle 0-3, Andando 4-7, Atacando 8-11, Perguntado 12-15
+Assets/Teachers/DPIBH<Nome>Animado.png   1024x896: Idle 0-23, Andando 24-31, Atacando 32-41, Perguntado 42-49
 Assets/Teachers/DPIBH<Nome>Animado.json
 ```
 
@@ -74,6 +75,11 @@ python3 Ferramentas/animar_professores.py Goulart    # só um
 - **Quando rodar:** ao desenhar um professor novo de arte final, ponha o nome
   dele na lista `PROFESSORES` do script e rode. Ao mexer no retrato de alguém,
   rode de novo, senão a batalha mostra o desenho antigo.
+- **O objeto do ataque:** um por professor, desenhado em texto em
+  `Ferramentas/objetos_das_materias.py`. Quem não está lá ataca de mãos vazias.
+- **Quantos quadros:** o jogo lê nas `frameTags` do `.json`
+  (`Source/Actors/Teachers/PosesDaFolha.h`). Uma folha de 4 quadros por animação,
+  como a do Ferreira, continua valendo, com o ritmo de antes.
 - **O quadro 0 é sempre o retrato:** a folha começa igual ao `DPIBH<Nome>.png`.
 - **Quem fica de fora:** cartões e arte provisória não têm corpo para mexer.
   Sem a folha `Animado`, `IBossFactory` usa o retrato parado, como sempre.
@@ -92,8 +98,8 @@ de todo professor e, depois delas, **uma por comando**: cada etapa das provas
 disquete, os créditos). São 16 animações de 4 quadros. Os poderes não têm
 animação própria: valem as poses de sempre.
 
-- **Como entram no jogo:** `IBossFactory` registra toda `frameTag` da folha
-  `Animado.json` que não é uma das quatro, com o nome dela.
+- **Como entram no jogo:** `PosesDaFolha` registra toda `frameTag` da folha
+  `Animado.json`, com o nome dela.
 - **Qual toca:** `Source/Regras/PoseDoFerreira.h` dá o nome do comando pela
   prova e a etapa; o chefe o devolve em `Boss::AnimacaoPropria()`. Ela vale no
   lugar de parado, andando e atacando; quando o aluno pergunta, volta a pose

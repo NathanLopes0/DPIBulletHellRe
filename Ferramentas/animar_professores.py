@@ -6,23 +6,26 @@ mesmo molde de corpo: a cabeca, o tronco com a gola, os dois bracos abertos
 para baixo e as duas pernas, separadas por um vao no meio. Este script acha
 essas partes no desenho e as move, sem desenhar nada novo:
 
-    Idle        0-3    a respiracao: o corpo de cima desce 2 px e volta
-    Andando     4-7    o passo: uma perna sobe, o corpo balanca, os bracos
+    Idle        0-23   a respiracao, com a cabeca um pouco atrasada; pisca, olha
+                       para os lados e, quem usa oculos, brilha a lente (3 s)
+    Andando     24-31  o passo: uma perna sobe e avanca, o corpo balanca, os bracos
                        vao ao contrario
-    Atacando    8-11   os bracos sobem, como quem lanca as questoes
-    Perguntado  12-15  recebendo as perguntas: um aceno com a cabeca e a mao
-                       levantada, de quem pede a vez - sem tremer nem piscar,
-                       para nao parecer que doeu
+    Atacando    32-41  prepara, ergue o objeto da materia (objetos_das_materias.py),
+                       segura e arremessa
+    Perguntado  42-49  recebendo as perguntas: acena com a mao levantada, de quem pede
+                       a vez, e responde - sem tremer nem mudar de cor, para nao
+                       parecer que doeu
 
 Quem usa rabo de cavalo (RABOS: o Hugo) tem o rabo numa camada a parte, achada
 pelas cores so dele: ela vai por tras do corpo, anda com a cabeca e balanca no
 passo, no ataque e no aceno.
 
 O quadro 0 e o desenho de sempre. Todo deslocamento e de 2 px: a grade do
-desenho nao quebra. A folha (4x4 quadros de 128) vai para
+desenho nao quebra. O rosto se mexe no proprio desenho: os olhos sao achados pelo
+branco deles, e a boca, pela cor. A folha (8 quadros de 128 por linha) vai para
 Assets/Teachers/DPIBH<Nome>Animado.png e .json; o retrato parado continua sendo
-o DPIBH<Nome>.png, que e o que os menus e o Hugo mostram. A ordem dos quadros e
-a de PoseDoProfessor.h (Source/Regras): mudou aqui, muda la.
+o DPIBH<Nome>.png, que e o que os menus e o Hugo mostram. O jogo le quantos
+quadros cada animacao tem nas frameTags do .json (PosesDaFolha.h).
 
 Quem tem cartao ou arte provisoria fica de fora (nao ha corpo para mexer). Um
 professor desenhado de novo precisa rodar isto de novo:
@@ -38,6 +41,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 from desenhar_retratos import RABO_DO_HUGO  # noqa: E402
+from objetos_das_materias import objeto  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, "Assets", "Teachers")
@@ -48,7 +52,13 @@ PROFESSORES = ["Andre", "Arroyo", "Goulart", "Hugo", "Julio", "Lucas", "Luizinho
                "Sabrina", "Salles", "Thiago", "Vitor", "Vladimir", "Daniel"]
 
 LADO = 128
-ANIMACOES = [("Idle", 4), ("Andando", 4), ("Atacando", 4), ("Perguntado", 4)]
+COLUNAS = 8
+ANIMACOES = [("Idle", 24), ("Andando", 8), ("Atacando", 10), ("Perguntado", 8)]
+# Quem usa oculos: a lente brilha uma vez por respiracao.
+OCULOS = {"Daniel", "Goulart", "Lucas", "Luizinho", "MariaLucia", "Sabrina", "Salles"}
+# O gorro de Natal acha a cabeca nas primeiras linhas opacas do quadro (Natal::NaCabeca): nada do que o
+# professor ergue chega a menos disto do alto da cabeca.
+FOLGA_DO_GORRO = 14
 
 
 def opaco(px, x, y):
@@ -188,51 +198,192 @@ def compor(*camadas):
     return im
 
 
-def quadros(base, rabo=()):
-    p = Partes(base.convert("RGBA"), rabo)
-    cabecaTronco = p.corpo
-    e, d = p.bracoE, p.bracoD
-    pe, pd = p.pernaE, p.pernaD
+def achar_olhos(im):
+    """Os dois olhos, como caixas (x0, y0, x1, y1), pelo branco deles e a pupila encostada. Vazio em
+    quem esta de oculos escuros."""
+    px = im.load()
+
+    def branco(x, y):
+        return px[x, y][3] > 0 and min(px[x, y][:3]) >= 248
+
+    def escuro(x, y):
+        return px[x, y][3] > 0 and max(px[x, y][:3]) < 70
+
+    pontos = [(x, y) for y in range(24, 42) for x in range(40, 92) if branco(x, y)]
+    olhos = []
+    for direito in (False, True):
+        g = [p for p in pontos if (p[0] >= 64) == direito]
+        if not g:
+            return []
+        x0, x1 = min(x for x, _ in g), max(x for x, _ in g)
+        y0, y1 = min(y for _, y in g), max(y for _, y in g)
+        # A pupila que passa do branco, para cada lado e para baixo.
+        while x1 - x0 < 9 and any(escuro(x1 + 1, y) and (escuro(x1, y) or branco(x1, y)) for y in range(y0, y1 + 1)):
+            x1 += 1
+        while y1 - y0 < 7 and any(escuro(x, y1 + 1) and escuro(x, y1) for x in range(x0, x1 + 1)):
+            y1 += 1
+        while x1 - x0 < 9 and any(escuro(x0 - 1, y) and (escuro(x0, y) or branco(x0, y)) for y in range(y0, y1 + 1)):
+            x0 -= 1
+        olhos.append((x0, y0, x1, y1))
+    return olhos
+
+
+def achar_boca(im):
+    """A caixa (x0, y0, x1, y1) dos labios, pela cor, ou None."""
+    px = im.load()
+
+    def labio(c):
+        return c[3] > 0 and c[0] > 175 and 60 < c[1] < 135 and c[2] < 135 and c[0] - c[1] > 75
+
+    g = [(x, y) for y in range(44, 56) for x in range(44, 84) if labio(px[x, y])]
+    if not g:
+        return None
+    return min(x for x, _ in g), min(y for _, y in g), max(x for x, _ in g), max(y for _, y in g)
+
+
+def expressao(im, olhos, boca, palpebra=0, olhar=0, fala=0, brilho=None):
+    """O retrato com o rosto mexido. 'palpebra': 0 aberta, 1 no meio, 2 fechada. 'olhar': -1 esquerda,
+    1 direita. 'fala': quanto a boca abre, de 0 a 2. 'brilho': o quadro (0 a 2) do brilho da lente."""
+    im = im.copy()
+    px = im.load()
+    for x0, y0, x1, y1 in olhos:
+        abaixo = px[(x0 + x1) // 2, y1 + 1]
+        pele = abaixo if min(abaixo[:3]) > 90 else px[x0 - 1, y1]
+        if olhar:
+            pupila = [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) if max(px[x, y][:3]) < 70]
+            if pupila:
+                cor = px[pupila[0]]
+                dx = x0 - min(x for x, _ in pupila) if olhar < 0 else x1 - max(x for x, _ in pupila)
+                for p in pupila:
+                    px[p] = BRANCO
+                for x, y in pupila:
+                    px[x + dx, y] = cor
+        altura = y1 - y0 + 1
+        fecha = (0, altura // 4 * 2, altura)[palpebra]
+        cilio = tuple(c // 2 for c in pele[:3]) + (255,)
+        for y in range(y0, y0 + fecha):
+            for x in range(x0, x1 + 1):
+                px[x, y] = cilio if palpebra == 2 and y > y1 - 2 else pele
+    if fala and boca:
+        x0, y0, x1, y1 = boca
+        canto = 2 if x1 - x0 > 12 else 0
+        for x in range(x0 + canto, x1 - canto + 1):
+            for y in range(y1 + 1 - (0 if y1 - y0 > 2 else 1), y1 + 1 + 2 * fala):
+                px[x, y] = DENTRO_DA_BOCA
+            for y in range(y1 + 1 + 2 * fala, y1 + 3 + 2 * fala):
+                px[x, y] = LABIO
+    if brilho is not None:
+        cx, cy = (olhos[1][2] + 3, olhos[1][1] - 1) if olhos else (81, 32)
+        raio = (2, 6, 4)[brilho]
+        for i in range(-raio, raio + 2):
+            for j in (0, 1):
+                for x, y in ((cx + i, cy + j), (cx + j, cy + i)):
+                    if opaco(px, x, y):
+                        px[x, y] = BRANCO
+    return im
+
+
+BRANCO = (255, 255, 255, 255)
+DENTRO_DA_BOCA = (110, 30, 42, 255)
+LABIO = (224, 125, 98, 255)
+
+
+class Boneco:
+    """O professor pronto para posar: cada pose diz quanto cada parte se desloca (em passos de 2 px)."""
+
+    def __init__(self, base, professor, rabo=()):
+        self.base = base.convert("RGBA")
+        self.olhos = [] if professor == "Daniel" else achar_olhos(self.base)  # os oculos dele sao escuros
+        self.boca = achar_boca(self.base)
+        self.objeto = objeto(professor)
+        self.rabo = rabo
+        self.guardadas = {}
+        self.topo = next(y for y in range(LADO) if any(self.base.getpixel((x, y))[3] for x in range(LADO)))
+
+    def partes(self, rosto):
+        chave = tuple(sorted(rosto.items()))
+        if chave not in self.guardadas:
+            self.guardadas[chave] = Partes(expressao(self.base, self.olhos, self.boca, **rosto), self.rabo)
+        return self.guardadas[chave]
+
+    def pose(self, cabeca=0, tronco=0, pernaE=(0, 0), pernaD=(0, 0), bracoE=0, bracoD=0, ergueE=0, ergueD=0,
+             objeto=None, rabo=0, **rosto):
+        """'cabeca' e 'tronco' descem; 'braco*' desce o braco inteiro e 'ergue*' o gira (erguer); 'objeto'
+        e o deslocamento dele em relacao a mao da direita de quem olha; 'rabo' balanca o rabo de cavalo."""
+        p = self.partes(rosto)
+        corte = p.ombro - 12
+        acima = {k: c for k, c in p.corpo.items() if k[1] < corte}
+        abaixo = {k: c for k, c in p.corpo.items() if k[1] >= corte}
+        # O pescoco vai por baixo dos dois, para o vao nao abrir quando a cabeca se afasta do tronco.
+        pescoco = mover({k: c for k, c in abaixo.items() if k[1] < corte + 4}, 0, min(cabeca, tronco))
+        e = mover(erguer(p.bracoE, p.ombro, ergueE), 0, tronco + bracoE)
+        d = mover(erguer(p.bracoD, p.ombro, ergueD), 0, tronco + bracoD)
+        im = compor(p.barra, mover(p.pernaE, *pernaE), mover(p.pernaD, *pernaD), self.balanco(p, rabo, cabeca),
+                    pescoco, mover(abaixo, 0, tronco), mover(acima, 0, cabeca), e, d)
+        if objeto is not None and self.objeto is not None:
+            alto = ergueD >= 1.5
+            mao = min(y for _, y in d) if alto else max(y for _, y in d)
+            colunas = [x for x, y in d if abs(y - mao) < 6]
+            x = sum(colunas) // len(colunas) - 14 + objeto[0] + (14 if alto else 4)
+            y = mao - (24 if alto else 10) + objeto[1]
+            limite = LADO - self.objeto.width
+            im.alpha_composite(self.objeto, (min(limite, max(0, x)), min(limite, max(self.topo + FOLGA_DO_GORRO, y))))
+        return im
+
+    @staticmethod
+    def balanco(p, lado, dy):
+        """O rabo de cavalo anda com a cabeca e, da altura do elastico para baixo, balanca 'lado' pixels
+        (positivo = para fora do corpo). Ele fica atras da cabeca, e o rabo parado vai por baixo do que
+        balancou, para nao abrir buraco entre ele e a cabeca. Sem rabo, a camada e vazia."""
+        preso = min((y for (_, y) in p.rabo), default=0) + 8
+        fora = 1 if sum(x for (x, _) in p.rabo) >= 64 * len(p.rabo) else -1
+        rabo = mover(p.rabo, 0, dy)
+        rabo.update({(x + (fora * lado if y >= preso else 0), y + dy): c for (x, y), c in p.rabo.items()})
+        return rabo
+
+
+def quadros(base, professor, rabo=()):
+    b = Boneco(base, professor, rabo)
     q = []
-    barra = p.barra
-    # O rabo de cavalo anda com a cabeca e, da altura do elastico para baixo, balanca 'lado' pixels
-    # (positivo = para fora do corpo). Ele fica atras da cabeca: a camada vai por baixo do corpo, e o
-    # rabo parado fica por baixo do que balancou, para nao abrir buraco entre ele e a cabeca. Sem
-    # rabo, a camada e vazia.
-    preso = min((y for (_, y) in p.rabo), default=0) + 8
-    fora = 1 if sum(x for (x, _) in p.rabo) >= 64 * len(p.rabo) else -1
-
-    def balanco(lado, dy):
-        parado = mover(p.rabo, 0, dy)
-        parado.update({(x + (fora * lado if y >= preso else 0), y + dy): c for (x, y), c in p.rabo.items()})
-        return parado
-
-    # Idle: a respiracao.
-    for dy in (0, 0, 2, 2):
-        q.append(compor(barra, pe, pd, balanco(0, dy), mover(cabecaTronco, 0, dy), mover(e, 0, dy),
-                        mover(d, 0, dy)))
-    # Andando: o passo. A perna que sobe some um pouco por baixo do tronco; o rabo vai e volta.
-    passos = [(-2, 0, -2, 2), (0, 0, 0, 0), (0, -2, 2, -2), (0, 0, 0, 0)]
-    for i, (sobeE, sobeD, bE, bD) in enumerate(passos):
-        bob = -2 if i in (1, 3) else 0
-        q.append(compor(barra, mover(pe, 0, sobeE), mover(pd, 0, sobeD), balanco((2, 0, -2, 0)[i], bob),
-                        mover(cabecaTronco, 0, bob), mover(e, 0, bob + bE), mover(d, 0, bob + bD)))
-    # Atacando: os bracos sobem e voltam; no alto, o rabo abre para fora.
-    for quanto, dy in ((1, 0), (2, -2), (2, -2), (1, 0)):
-        q.append(compor(barra, pe, pd, balanco(2 if quanto == 2 else 0, dy), mover(cabecaTronco, 0, dy),
-                        mover(erguer(e, p.ombro, quanto), 0, dy), mover(erguer(d, p.ombro, quanto), 0, dy)))
-    # Perguntado: o aceno, e a mao (a da direita de quem olha) levantada; o rabo segue a cabeca.
-    for aceno, quanto in ((2, 1), (0, 2), (2, 1), (0, 2)):
-        cabeca = {k: c for k, c in cabecaTronco.items() if k[1] < p.ombro - 12}
-        resto = {k: c for k, c in cabecaTronco.items() if k[1] >= p.ombro - 12}
-        q.append(compor(barra, pe, pd, balanco(2 if aceno else 0, aceno), resto, mover(cabeca, 0, aceno), e,
-                        erguer(d, p.ombro, quanto)))
+    # Idle: duas respiracoes de 12 quadros. O tronco desce primeiro, e a cabeca, dois quadros depois.
+    for i in range(24):
+        rosto = {}
+        if i in (8, 9, 10):
+            rosto["palpebra"] = 2 if i == 9 else 1
+        if 13 <= i <= 17:
+            rosto["olhar"] = -1 if i <= 15 else 1
+        if professor in OCULOS and 19 <= i <= 21:
+            rosto["brilho"] = i - 19
+        q.append(b.pose(cabeca=2 if i % 12 >= 7 else 0, tronco=2 if i % 12 >= 5 else 0,
+                        rabo=2 if i // 3 % 4 == 3 else 0, **rosto))
+    # Andando: a perna sobe e avanca, o corpo sobe no meio do passo, e a cabeca chega um quadro depois.
+    pernas = [((0, -2), (0, 0)), ((2, -6), (-2, 0)), ((2, -2), (-2, 0)), ((0, 0), (0, 0)),
+              ((0, 0), (0, -2)), ((2, 0), (-2, -6)), ((2, 0), (-2, -2)), ((0, 0), (0, 0))]
+    for i, (e, d) in enumerate(pernas):
+        braco = (2, 4, 2, 0, -2, -4, -2, 0)[i]
+        q.append(b.pose(cabeca=(0, 0, -2, -2)[i % 4], tronco=(0, -2, -2, 0)[i % 4], pernaE=e, pernaD=d,
+                        bracoE=-braco, bracoD=braco, rabo=(2, 2, 0, 0, -2, -2, 0, 0)[i]))
+    # Atacando: abaixa, ergue o objeto, segura no alto, arremessa e volta.
+    q += [b.pose(cabeca=2, tronco=2, ergueE=0.5, ergueD=0.5),
+          b.pose(cabeca=2, ergueE=0.5, ergueD=1, objeto=(0, 0), fala=1),
+          b.pose(tronco=-2, ergueE=1, ergueD=2, objeto=(0, 0), fala=1),
+          b.pose(cabeca=-2, tronco=-2, ergueE=2, ergueD=2, objeto=(0, -2), fala=2, rabo=2),
+          b.pose(cabeca=-2, tronco=-2, ergueE=2, ergueD=2, objeto=(0, -4), fala=2, rabo=2),
+          b.pose(cabeca=-2, tronco=-2, ergueE=2, ergueD=2, objeto=(0, -2), fala=2),
+          b.pose(tronco=2, ergueE=1, ergueD=1, objeto=(4, 6), fala=2),
+          b.pose(cabeca=2, tronco=2, ergueE=0.5, fala=1),
+          b.pose(cabeca=2),
+          b.pose()]
+    # Perguntado: o aceno com a mao da direita de quem olha, e a resposta.
+    for i in range(8):
+        q.append(b.pose(cabeca=(0, 2, 2, 0)[i % 4], ergueD=(1, 1.5, 2, 1.5, 2, 1.5, 2, 1)[i],
+                        fala=(0, 1, 2, 1, 0, 2, 1, 0)[i], olhar=1 if i in (3, 4, 5) else 0))
     return q
 
 
-def folha(base, nome, app="animar_professores.py", rabo=()):
-    qs = quadros(base, rabo)
-    colunas = 4
+def folha(base, professor, nome, app="animar_professores.py", rabo=()):
+    qs = quadros(base, professor, rabo)
+    colunas = COLUNAS
     linhas = (len(qs) + colunas - 1) // colunas
     f = Image.new("RGBA", (colunas * LADO, linhas * LADO), (0, 0, 0, 0))
     frames = []
@@ -242,7 +393,7 @@ def folha(base, nome, app="animar_professores.py", rabo=()):
         frames.append({"filename": f"{nome} {i}.png", "frame": {"x": x, "y": y, "w": LADO, "h": LADO},
                        "rotated": False, "trimmed": False,
                        "spriteSourceSize": {"x": 0, "y": 0, "w": LADO, "h": LADO},
-                       "sourceSize": {"w": LADO, "h": LADO}, "duration": 150})
+                       "sourceSize": {"w": LADO, "h": LADO}, "duration": 100})
     tags, i = [], 0
     for anim, n in ANIMACOES:
         tags.append({"name": anim, "from": i, "to": i + n - 1, "direction": "forward"})
@@ -255,7 +406,7 @@ def folha(base, nome, app="animar_professores.py", rabo=()):
 def grava(professor):
     base = Image.open(os.path.join(PASTA, f"DPIBH{professor}.png"))
     nome = f"DPIBH{professor}Animado"
-    f, js, _ = folha(base, nome, rabo=RABOS.get(professor, ()))
+    f, js, _ = folha(base, professor, nome, rabo=RABOS.get(professor, ()))
     f.save(os.path.join(PASTA, nome + ".png"))
     with open(os.path.join(PASTA, nome + ".json"), "w", encoding="utf-8") as arq:
         json.dump(js, arq, indent=1)

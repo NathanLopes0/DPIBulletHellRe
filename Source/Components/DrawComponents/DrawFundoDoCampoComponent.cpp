@@ -3,7 +3,6 @@
 //
 
 #include "DrawFundoDoCampoComponent.h"
-#include "FundoDaMateria.h"
 
 #include <cmath>
 #include <cstdint>
@@ -49,7 +48,6 @@ void DrawFundoDoCampoComponent::Draw(SDL_Renderer* renderer) {
     if (!IsVisible()) return;
 
     const float escala = EscalaDaTela(renderer);
-    if (FundoDaMateria::Desenhar(renderer, mCampo, escala)) return;
     const int largura = static_cast<int>(std::lround(mCampo.w * escala));
     const int altura = static_cast<int>(std::lround(mCampo.h * escala));
     if (std::fabs(escala - mEscala) > 0.001f) {

@@ -18,29 +18,30 @@ const char* Nome(const Animacao a) {
     return "Idle";
 }
 
-int PrimeiroQuadro(const Animacao a) {
-    switch (a) {
-        case Animacao::Andando: return kQuadros;
-        case Animacao::Atacando: return 2 * kQuadros;
-        case Animacao::Perguntado: return 3 * kQuadros;
-        case Animacao::Parado: break;
-    }
-    return 0;
+Ataque AtaqueDe(const int quadros) {
+    return quadros > kFolhaCurta ? kAtaqueComObjeto : kAtaqueCurto;
 }
 
-float Ritmo(const Animacao a) {
+float Ritmo(const Animacao a, const int quadros) {
+    const auto n = static_cast<float>(std::max(1, quadros));
     switch (a) {
-        case Animacao::Andando: return 14.0f;
-        case Animacao::Atacando: return 14.0f;
-        case Animacao::Perguntado: return 10.0f;
+        case Animacao::Andando: return n / kDuracaoDoPasso;
+        case Animacao::Atacando: return n / AtaqueDe(quadros).duracao;
+        case Animacao::Perguntado: return n / kDuracaoDaPergunta;
         case Animacao::Parado: break;
     }
-    return 8.0f;
+    return quadros > kFolhaCurta ? 8.0f : 2.5f;
+}
+
+Estado::Estado(const int quadrosDoAtaque)
+    : mTempos(AtaqueDe(quadrosDoAtaque)),
+      mDesdeOAtaque(mTempos.entre)
+{
 }
 
 void Estado::Atacou() {
-    if (mDesdeOAtaque < 1.6f) return;
-    mAtaque = 0.72f;
+    if (mDesdeOAtaque < mTempos.entre) return;
+    mAtaque = mTempos.duracao;
     mDesdeOAtaque = 0.0f;
 }
 
@@ -51,7 +52,7 @@ void Estado::FoiPerguntado() {
 void Estado::Passar(const float dt, const float andou) {
     if (dt <= 0.0f) return;
     mAtaque = std::max(0.0f, mAtaque - dt);
-    mDesdeOAtaque = std::min(mDesdeOAtaque + dt, 1.6f);
+    mDesdeOAtaque = std::min(mDesdeOAtaque + dt, mTempos.entre);
     mPergunta = std::max(0.0f, mPergunta - dt);
 
     const float agora = andou > kSalto ? 0.0f : andou / dt;
