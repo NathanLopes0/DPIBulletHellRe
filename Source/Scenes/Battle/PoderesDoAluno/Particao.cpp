@@ -1,7 +1,8 @@
 //
 // A particao (INF 332, o Arroyo) valendo na luta: a cada 12 s, por 1,5 s, o aluno e o pivo do quicksort
 // - os tiros na faixa de 240 px acima dele, dentro do corredor, deslizam para o seu lado, e um corredor
-// se abre para cima.
+// se abre para cima. Com o HLT, ele abre caminho entre os tiros congelados, e a vez so se gasta quando o
+// clock volta.
 //
 
 #include "Campo.h"
@@ -44,7 +45,7 @@ namespace {
             for (BossProjectile* p : campo.TirosSoltos()) {
                 const Vector2 centro = CentroDe(*p);
                 const float x = Desliza(centro.x, c.y - centro.y, c.x, deltaTime);
-                if (x != centro.x) p->SetPosition(p->GetPosition() + Vector2(x - centro.x, 0.0f));
+                if (x != centro.x) campo.Empurrar(*p, x - centro.x);
             }
         }
 
@@ -78,6 +79,8 @@ namespace {
         }
 
         [[nodiscard]] const Aprendizados::Ritmo* SeuRitmo() const override { return &kRitmo; }
+
+        [[nodiscard]] bool EsperaOClock() const override { return true; }
 
     private:
         Carimbo mCarimbo;
