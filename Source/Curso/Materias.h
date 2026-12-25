@@ -41,6 +41,8 @@ namespace Materias {
     struct ItemDaExigencia {
         std::string texto;
         bool cumprido = false;
+        /// O que e o desafio pedido (Mencoes::EmPoucasPalavras); vazio no que se explica sozinho.
+        std::string explicacao = {};
     };
 
     struct Desbloqueio {

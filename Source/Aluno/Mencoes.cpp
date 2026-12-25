@@ -163,10 +163,20 @@ namespace Mencoes {
             case Mencao::Orientou:  return "Passe no TCC com o professor da matéria de orientador.";
             case Mencao::Pacifista: return "Passe sem fazer nenhuma pergunta.";
             case Mencao::Intocavel: return "Passe sem levar nenhum tiro.";
-            case Mencao::Mira:      return "70% das suas dúvidas chegam ao professor (de 50 ou mais).";
+            case Mencao::Mira:      return "Suas dúvidas não erram: até 3 erros a cada 10 (com 50 ou mais).";
             case Mencao::DePerto:   return "Metade dos acertos feitos de perto (de 50 ou mais).";
         }
         return "";
+    }
+
+    const char* EmPoucasPalavras(const Mencao m) {
+        switch (m) {
+            case Mencao::Pacifista: return "Passe sem fazer nenhuma pergunta";
+            case Mencao::Intocavel: return "Passe sem levar nenhum tiro";
+            case Mencao::Mira:      return "Suas dúvidas não erram: até 3 erros a cada 10";
+            case Mencao::DePerto:   return "Metade dos acertos feitos perto do professor";
+            default:                return "";
+        }
     }
 
     std::string Legenda() {

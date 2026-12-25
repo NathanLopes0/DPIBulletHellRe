@@ -36,14 +36,17 @@ PainelDaOptativa::PainelDaOptativa(Scene& cena, Font* fonte) : mCena(cena), mGam
     mTitulo = texto(Vector2(kX, topo + 14.0f), 17, static_cast<int>(kLargura) - 20,
                     Vector3(0.12f, 0.09f, 0.02f), false);
 
-    // O que a optativa pede: uma marca e uma linha por item.
+    // O que a optativa pede: uma marca e uma linha por item, e a do que e o desafio. A altura de cada
+    // uma sai em Mostrar, porque so alguns itens tem explicacao.
     const int larguraDoItem = static_cast<int>(kLargura) - 60;
     for (int k = 0; k < kItens; ++k) {
-        const float y = topo + 50.0f + 24.0f * static_cast<float>(k);
+        const float y = topo + kPrimeiroItem + kEntreItens * static_cast<float>(k);
         mMarcas.push_back(caixa(Vector2(esquerda + 24.0f, y), 14.0f, 14.0f, SDL_Color{0, 0, 0, 0}, SDL_Color{0, 0, 0, 0}, 2,
                                 kOrdem + 2));
         mItens.push_back(texto(Vector2(esquerda + 40.0f + static_cast<float>(larguraDoItem) / 2.0f, y), 16, larguraDoItem,
                                Color::White, true));
+        mExplicacoes.push_back(texto(Vector2(mItens.back()->GetPosition().x, y), 14, larguraDoItem,
+                                     Color::LightYellow, true));
     }
     mPremio = texto(Vector2(kX, topo + kAltura - 20.0f), 14, static_cast<int>(kLargura) - 24,
                     Color::LightGreen, false);
@@ -67,11 +70,21 @@ void PainelDaOptativa::Mostrar(const int materia) {
                                (mGame->QuantosJogadores() > 1 ? "  ·  J" + std::to_string(aluno + 1) : std::string()),
                   Vector3(0.12f, 0.09f, 0.02f));
     const std::vector<Materias::ItemDaExigencia> itens = materias.Itens(materia, mGame->Sessoes()[aluno].progresso);
+    float y = kY - kAltura / 2.0f + kPrimeiroItem;
     for (size_t k = 0; k < mItens.size(); ++k) {
         const bool tem = k < itens.size();
         if (auto* dc = mItens[k]->GetComponent<DrawTextComponent>()) dc->SetIsVisible(tem);
         mMarcas[k]->SetIsVisible(tem);
+        const bool explica = tem && !itens[k].explicacao.empty();
+        if (auto* dc = mExplicacoes[k]->GetComponent<DrawTextComponent>()) dc->SetIsVisible(explica);
         if (!tem) continue;
+        mMarcas[k]->GetOwner()->SetPosition(Vector2(mMarcas[k]->GetOwner()->GetPosition().x, y));
+        mItens[k]->SetPosition(Vector2(mItens[k]->GetPosition().x, y));
+        if (explica) {
+            mExplicacoes[k]->SetPosition(Vector2(mExplicacoes[k]->GetPosition().x, y + kAteAExplicacao));
+            EscreverTexto(mExplicacoes[k], itens[k].explicacao, Color::LightYellow);
+        }
+        y += kEntreItens + (explica ? kAlturaDaExplicacao : 0.0f);
         const bool ok = itens[k].cumprido;
         EscreverTexto(mItens[k], itens[k].texto, ok ? Color::LightGreen : Color::LightPink);
         // Cumprido: o quadrado cheio, verde. Faltando: so a borda, rosa.
