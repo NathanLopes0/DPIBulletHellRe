@@ -52,6 +52,11 @@ private:
     void DesenharCaderno(SDL_Renderer* renderer);
     /// Falso se o SDL nao desenha em textura: fica o caderno.
     bool PrepararSemFoco(SDL_Renderer* renderer);
+    /// A cena e repintada umas 30 vezes por segundo: e a parte cara do fundo num PC sem aceleracao de video.
+    static constexpr float kEntrePinturas = 0.031f;
+    static constexpr float kNunca = -1.0f;
+    float mPintadaEm = kNunca;   ///< O mTempo da ultima pintura.
+    void PintarACena(SDL_Renderer* renderer);
     void DesenharCena(SDL_Renderer* renderer);
     void DesenharPerigo(SDL_Renderer* renderer) const;
 };
