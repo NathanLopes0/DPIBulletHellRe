@@ -717,16 +717,7 @@ void MesaDeCartas::AtualizarEstado() {
         Dizer(recado.linha, ParaVector3(recado.lembrete.empty() ? kDourado : kCiano), recado.lembrete);
         return;
     }
-    // A que ainda nao fecha nada diz o que pode virar: com que carta das proximas provas ela se conecta, dele ou do
-    // parceiro.
-    const Semestre::Andamento* a = mGame->SemestreEmCurso();
-    const std::string plano =
-        a ? QuadroDoSemestre::Plano(*a, mQuem, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas())
-          : std::string();
-    if (!plano.empty()) {
-        Dizer(plano, Color::LightBlue);
-        return;
-    }
+    // Com que ela ainda pode se conectar, so a tela dos poderes diz (QuadroDosPoderes).
     Dizer("Os poderes agem sozinhos na prova. Só se aperta o Ponto Extra (" + BotaoDois() + "), e se segura o foco (" +
               BotaoDoFoco() + ").", kCinza);
 }

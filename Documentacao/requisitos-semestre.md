@@ -853,9 +853,8 @@ as da proposta que o Nathan aprovou.
   da confirmação, e outra, embaixo, lembra o que faz o outro poder
   (`Você já tem return: ...`; em dupla, `J2 tem return: ...`). A que fecha mais de uma diz
   quantas (`ATIVA 2 CONEXÕES`), e a linha mostra uma por vez, 7 s cada (`1/2`, `2/2`). A que
-  ainda não fecha nada diz o que pode virar, com as cartas das provas que faltam
-  (`Pode virar conexão: processo zumbi, com kill -9 (INF 451).`): é o que deixa escolher
-  por qual ir. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
+  ainda não fecha nada não diz o que pode virar, para não encher a escolha (#122): isso fica
+  na tela dos poderes, com o que o aluno já tem. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
   conexões ativas ficam numa linha própria na tela do semestre e no alto da
   escolha, com as duas peças, para consulta.
 - **Entre os dois alunos** (24/12/2026, pedido do Nathan: que a escolha vire conversa, sem
@@ -876,8 +875,6 @@ as da proposta que o Nathan aprovou.
     também com o que o aluno já tem diz `ATIVA 2 CONEXÕES, 1 COM J2`. **O parceiro também
     vê**: enquanto um está com o cursor nela, a linha das conexões do outro diz
     `J1 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).`.
-  - *Desde a primeira escolha*, quando ainda não há o que fechar, o plano da carta chama os
-    dois: `Pode virar conexão: pop guloso, se você ou J2 pegar algoritmo guloso (INF 332).`.
   - *No sorteio*, fechar com o parceiro pesa o mesmo que fechar sozinho, uma vez só. O
     caderno do piloto (`Semestre::CadernoDoPiloto`) não conta esse peso: as duplas da linha
     de base seguem com as mesmas cartas, mas agora com as conexões entre elas.
