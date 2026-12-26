@@ -427,6 +427,7 @@ TEST_CASE("Dados: tres provas pagam uma melhoria do nivel 1, o semestre inteiro 
             CHECK(t.De(m, nivel).preco > t.De(m, nivel - 1).preco);
             // Cada compra muda alguma coisa: nenhum nivel e igual ao de antes.
             CHECK(HorasDoSemestre::OQueFaz(t, m, nivel) != HorasDoSemestre::OQueFaz(t, m, nivel - 1));
+            CHECK(HorasDoSemestre::Quanto(t, m, nivel) != HorasDoSemestre::Quanto(t, m, nivel - 1));
             tudo += t.De(m, nivel).preco;
         }
     }

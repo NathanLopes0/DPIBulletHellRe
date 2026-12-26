@@ -26,7 +26,7 @@ class Game;
 class Scene;
 
 /// O lado de um aluno na tela das melhorias (TelaDasMelhorias): o saldo dele no alto e uma linha por
-/// melhoria - o icone, o nome, o que o proximo nivel faz, os niveis que ele tem e o preco. O manche anda pela
+/// melhoria - o icone, o nome, o que ela muda, como e hoje e como fica com a compra, os niveis que ele tem e o preco. O manche anda pela
 /// lista e, no fim dela, pelo botao da vitrine dos cosmeticos. O Botao 1 compra: as moedas saem do saldo e o nivel acende (DesenhoDaFesta.h), sem segurar o
 /// botao. Sozinho, ela ocupa o meio da tela; em dupla, cada um tem metade, com o proprio controle.
 class ListaDeMelhorias {
@@ -49,7 +49,7 @@ private:
     struct NaTela {
         Vector2 icone;   ///< onde ele esta: e la que a festa da compra acontece
         DrawCartaoComponent* caixa = nullptr;
-        DrawTextComponent* oQueFaz = nullptr;
+        DrawTextComponent* antesEDepois = nullptr;
         DrawTextComponent* preco = nullptr;
         std::array<DrawCaixaComponent*, HorasDoSemestre::kNiveis> niveis{};
         float foco = 0.0f;

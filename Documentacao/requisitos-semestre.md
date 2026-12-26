@@ -994,7 +994,8 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 - **Onde se gastam**: um botão embaixo da faixa do Modo Semestre, na tela da dificuldade,
   mostra as horas do aluno e acende em dourado quando alguma melhoria já cabe nelas. Ele
   abre a `TelaDasMelhorias` (em dupla, uma `ListaDeMelhorias` para cada um, com o próprio
-  controle): cada linha diz o que o próximo nível faz e quanto custa, e a compra paga em
+  controle): cada linha diz o que a melhoria muda, como é hoje e como fica
+  com a compra ("1 → 2") e quanto custa; o recado embaixo explica o próximo nível por extenso, e a compra paga em
   moedas que voam até ela. O fim do semestre diz quanto ele rendeu e leva para lá no Botão 1.
   A tela do semestre também a abre, antes da primeira prova e entre as provas, na opção **Horas
   complementares** (#98); de lá, sair volta para o semestre.

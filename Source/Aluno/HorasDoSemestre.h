@@ -126,8 +126,12 @@ namespace HorasDoSemestre {
     /// depois de ele comecar.
     Niveis NiveisDe(const Tabela& tabela, const Efeitos& efeitos);
 
-    /// O que 'm' faz no nivel 'nivel' (1 a kNiveis), para o cartao dela na tela das melhorias.
+    /// O que 'm' faz no nivel 'nivel' (1 a kNiveis), numa frase inteira, para o recado da tela das melhorias.
     std::string OQueFaz(const Tabela& tabela, Melhoria m, int nivel);
+    /// O que 'm' muda, sem dizer quanto: "Trocas de carta a mais por semestre".
+    const char* OQueMuda(Melhoria m);
+    /// Quanto disso o nivel 'nivel' da, de 0 (quem nao tem) a kNiveis: "nenhuma", "2", "até a 4ª", "+8%".
+    std::string Quanto(const Tabela& tabela, Melhoria m, int nivel);
 
     // ---- Como texto ----
 
