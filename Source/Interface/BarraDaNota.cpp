@@ -8,6 +8,8 @@
 #include <cmath>
 #include <cstdint>
 
+#include "../Regras/Nota.h"
+
 namespace {
     /// Um numero de 0 a 1 que so depende de 'a', 'b' e 'c'.
     float Ruido(const std::uint32_t a, const std::uint32_t b, const std::uint32_t c) {
@@ -19,6 +21,25 @@ namespace {
 }
 
 namespace BarraDaNota {
+
+    Tom Cor(const float nota) {
+        constexpr Tom kReprovadoDe{100, 0, 0}, kReprovadoAte{255, 0, 0};
+        constexpr Tom kFinalDe{180, 150, 0}, kFinalAte{255, 140, 0};
+        constexpr Tom kAprovadoDe{144, 238, 144}, kAprovadoAte{0, 255, 128};
+        constexpr Tom kCheia{255, 200, 30};
+        if (Nota::ECheia(nota)) return kCheia;
+        const auto entre = [](const Tom de, const Tom ate, const float fracao) {
+            const auto canal = [fracao](const std::uint8_t a, const std::uint8_t b) {
+                return static_cast<std::uint8_t>(static_cast<float>(a) + (static_cast<float>(b) - static_cast<float>(a)) * fracao);
+            };
+            return Tom{canal(de.r, ate.r), canal(de.g, ate.g), canal(de.b, ate.b)};
+        };
+        if (nota < kMarcaDoExame) return entre(kReprovadoDe, kReprovadoAte, nota / kMarcaDoExame);
+        if (nota < kMarcaDaAprovacao) {
+            return entre(kFinalDe, kFinalAte, (nota - kMarcaDoExame) / (kMarcaDaAprovacao - kMarcaDoExame));
+        }
+        return entre(kAprovadoDe, kAprovadoAte, (nota - kMarcaDaAprovacao) / (100.0f - kMarcaDaAprovacao));
+    }
 
     Estado Comecar(const float nota) {
         Estado e;

@@ -189,11 +189,14 @@ TEST_CASE("RecordeDoSemestre: as mencoes de como o semestre foi jogado") {
     CHECK_FALSE(Ganhou(concluiu, outras, Mencao::Estilo));
     outras.emDupla = true;
     outras.usouAsTrocas = true;
-    outras.cosmeticos = 4;
+    outras.cosmeticos = 6;
+    outras.naPersonagem = 4;
     CHECK(Ganhou(concluiu, outras, Mencao::EmGrupo));
     CHECK(Ganhou(concluiu, outras, Mencao::Estilo));
+    // A moldura e a barra nao completam o look: ele e o que vai na personagem.
     CHECK_FALSE(Ganhou(concluiu, outras, Mencao::LookCompleto));
-    outras.cosmeticos = static_cast<int>(Cosmeticos::kLugares.size());
+    outras.naPersonagem = static_cast<int>(std::count_if(Cosmeticos::kLugares.begin(), Cosmeticos::kLugares.end(),
+                                                         Cosmeticos::NaPersonagem));
     CHECK(Ganhou(concluiu, outras, Mencao::LookCompleto));
     CHECK_FALSE(Ganhou(reprovou, outras, Mencao::Estilo));
     CHECK_FALSE(Ganhou(reprovou, outras, Mencao::EmGrupo));
@@ -268,16 +271,17 @@ TEST_CASE("Semestre: o jeito do aluno sai do andamento") {
     Semestre::Andamento a(provas, std::vector<Aprendizados::Caderno>{um, {}}, {substitutiva});
     a.Registrar(20.0f);
     a.Registrar(75.0f);
-    const RecordeDoSemestre::Jeito j = Semestre::JeitoDe(a, 0, 2);
+    const RecordeDoSemestre::Jeito j = Semestre::JeitoDe(a, 0, 2, 1);
     CHECK(j.refezAPrimeira);
     CHECK(j.FoiMalNaPrimeira());
     CHECK(j.notas == std::vector<float>{75.0f});
     CHECK(j.emDupla);
     CHECK(j.cosmeticos == 2);
+    CHECK(j.naPersonagem == 1);
     CHECK(j.fechou == std::array<bool, 6>{false, true, false, false, false, false});
     CHECK(j.conexoes == static_cast<int>(Aprendizados::Conexoes::Ativas(um).size()));
     CHECK(j.conexoes >= 1);
-    CHECK(Semestre::JeitoDe(a, 1, 0).fechou == std::array<bool, 6>{});
+    CHECK(Semestre::JeitoDe(a, 1, 0, 0).fechou == std::array<bool, 6>{});
 
     // Recusar todas as cartas deixa o caderno vazio: a Autodidata.
     Semestre::Andamento sem(provas);
@@ -286,7 +290,7 @@ TEST_CASE("Semestre: o jeito do aluno sai do andamento") {
     sem.Registrar(80.0f);
     CHECK(sem.Concluido());
     CHECK(sem.Caderno().Vazio());
-    CHECK_FALSE(Semestre::JeitoDe(sem, 0, 0).emDupla);
+    CHECK_FALSE(Semestre::JeitoDe(sem, 0, 0, 0).emDupla);
 }
 
 TEST_CASE("Ranking: os semestres vao do melhor ao pior, o empate repete a posicao e quem nao terminou fica fora") {

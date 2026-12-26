@@ -5,6 +5,7 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 
 /// A nota pula; a barra, nao. Um acerto tira pontos de uma vez, e uma barra que pula junto nao
 /// conta o que aconteceu - so que o numero mudou.
@@ -31,6 +32,13 @@ namespace BarraDaNota {
     /// Uma queda menor que isto nao sacode (o ganho por segundo do chefe que
     /// oscila nao deve fazer a barra tremer).
     constexpr float kQuedaQueSacode = 0.5f;
+
+    /// A cor do cheio com a nota em 'nota': vermelho ate o exame, amarelo ate a aprovacao, verde dela em diante,
+    /// e dourado na nota cheia. Dentro de cada faixa ela vai de um tom ao outro.
+    struct Tom {
+        std::uint8_t r = 0, g = 0, b = 0;
+    };
+    Tom Cor(float nota);
 
     /// A barra parada em 'nota': sem rastro, sem brilho.
     Estado Comecar(float nota);

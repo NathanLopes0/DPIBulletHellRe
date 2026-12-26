@@ -19,7 +19,7 @@
 
 namespace {
     constexpr int kOrdemDoTexto = 120;
-    constexpr float kLarguraSozinho = 920.0f;
+    constexpr float kLarguraSozinho = 1040.0f;
     /// Em dupla, a folga de cada loja ate o meio da tela e ate a borda (px).
     constexpr float kFolgaDaMetade = 22.0f;
     const SDL_Color kDivisoria{96, 118, 170, 120};

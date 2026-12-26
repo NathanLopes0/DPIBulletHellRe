@@ -314,6 +314,6 @@ namespace Semestre {
     };
 
     /// Como o aluno 'quem' jogou o semestre 'a', para as mencoes dele (RecordeDoSemestre::Ganhas).
-    /// 'cosmeticos': em quantos lugares ele usa algum.
-    RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, std::size_t quem, int cosmeticos);
+    /// 'cosmeticos': em quantos lugares ele usa algum; 'naPersonagem': em quantos deles nela.
+    RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, std::size_t quem, int cosmeticos, int naPersonagem);
 }

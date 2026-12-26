@@ -27,6 +27,26 @@ namespace {
         return valor >= minimo && valor <= maximo;
     }
 
+    /// Um inteiro de 'minimo' a 'maximo'; ausente, 'valor' fica como esta. Falso se esta la e nao serve.
+    bool Inteiro(const nlohmann::json& j, const char* campo, const int minimo, const int maximo, int& valor) {
+        if (!j.contains(campo)) return true;
+        if (!j[campo].is_number_integer()) return false;
+        valor = j[campo].get<int>();
+        return valor >= minimo && valor <= maximo;
+    }
+
+    /// Duas cores "RRGGBB"; ausentes, 'cores' fica como esta.
+    bool DuasCores(const nlohmann::json& j, const char* campo, std::array<unsigned, 2>& cores) {
+        if (!j.contains(campo)) return true;
+        if (!j[campo].is_array() || j[campo].size() != cores.size()) return false;
+        for (std::size_t i = 0; i < cores.size(); ++i) {
+            const std::string cor = j[campo][i].is_string() ? j[campo][i].get<std::string>() : "";
+            if (cor.size() != 6 || cor.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos) return false;
+            cores[i] = static_cast<unsigned>(std::stoul(cor, nullptr, 16));
+        }
+        return true;
+    }
+
     constexpr const char* kNumeroDaPiada = "{n}";
 
     bool LerContagem(const nlohmann::json& j, Item& item) {
@@ -49,7 +69,7 @@ namespace {
         }
         const std::optional<Lugar> lugar = LugarPelaChave(Texto(j, "lugar"));
         if (!lugar) {
-            porque = "o \"lugar\" e cabeca, mascote, duvida, rastro ou fala";
+            porque = "o \"lugar\" e cabeca, mascote, duvida, rastro, fala, moldura ou barra";
             return std::nullopt;
         }
         item.lugar = *lugar;
@@ -95,6 +115,20 @@ namespace {
             item.quadros = static_cast<int>(quadros);
             item.rastro.naCabeca = j.contains("naCabeca") && j["naCabeca"].is_boolean() && j["naCabeca"].get<bool>();
         }
+        if (!NaPersonagem(item.lugar) && (!Inteiro(j, "quadros", 1, 8, item.quadros) ||
+                                          !Numero(j, "porSegundo", 0.1f, 30.0f, item.porSegundo) ||
+                                          (item.quadros > 1) != (item.porSegundo > 0.0f))) {
+            porque = "os \"quadros\" (1 a 8) e o \"porSegundo\" (0.1 a 30) vao juntos";
+            return std::nullopt;
+        }
+        if (item.lugar == Lugar::Barra) {
+            if (!Inteiro(j, "ponta", 1, 40, item.barra.ponta) || !Inteiro(j, "alem", 0, 40, item.barra.alem) ||
+                !DuasCores(j, "metal", item.barra.metal)) {
+                porque = "a barra tem a \"ponta\" (1 a 40), o \"alem\" (0 a 40) e o \"metal\" (duas cores RRGGBB)";
+                return std::nullopt;
+            }
+            item.barra.anda = j.contains("anda") && j["anda"].is_boolean() && j["anda"].get<bool>();
+        }
         if (item.lugar == Lugar::Fala) {
             const std::string quando = Texto(j, "quando");
             if (quando != "acerto" && quando != "tempo") {
@@ -123,6 +157,8 @@ const char* Chave(const Lugar lugar) {
         case Lugar::Duvida:  return "duvida";
         case Lugar::Rastro:  return "rastro";
         case Lugar::Fala:    return "fala";
+        case Lugar::Moldura: return "moldura";
+        case Lugar::Barra:   return "barra";
     }
     return "";
 }
@@ -141,6 +177,8 @@ const char* Nome(const Lugar lugar) {
         case Lugar::Duvida:  return "Dúvida";
         case Lugar::Rastro:  return "Rastro";
         case Lugar::Fala:    return "Fala";
+        case Lugar::Moldura: return "Moldura";
+        case Lugar::Barra:   return "Barra";
     }
     return "";
 }
@@ -154,6 +192,7 @@ std::string PiadaEm(const Item& item, const int ano) {
 
 std::string Arte(const Item& item) { return kPasta + item.chave + ".png"; }
 std::string Icone(const Item& item) { return kPasta + item.chave + "-icone.png"; }
+std::string Rodape(const Item& item) { return kPasta + item.chave + "-rodape.png"; }
 
 const Item* Catalogo::Por(const std::string& chave) const {
     const auto e = std::find_if(itens.begin(), itens.end(), [&](const Item& i) { return i.chave == chave; });
@@ -234,6 +273,10 @@ std::vector<const Item*> Usando(const Catalogo& catalogo, const Armario& armario
         if (item && item->lugar == l) usa.push_back(item);
     }
     return usa;
+}
+
+std::array<const Item*, 2> PorLado(const Item* doPrimeiro, const Item* doSegundo) {
+    return {doPrimeiro ? doPrimeiro : doSegundo, doSegundo ? doSegundo : doPrimeiro};
 }
 
 Armario ComAsChavesDeHoje(const Catalogo& catalogo, const Armario& armario) {

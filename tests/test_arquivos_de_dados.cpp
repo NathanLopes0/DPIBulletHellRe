@@ -17,6 +17,7 @@
 #include <string>
 
 #include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Interface/EnfeitesDaTela.h"
 #include "../Source/Interface/QuadroDosCosmeticos.h"
 #include "../Source/Attacks/FasesDeAtaque.h"
 #include "../Source/Attacks/FasesExtras.h"
@@ -3970,12 +3971,22 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
         if (item.lugar == Lugar::Rastro) CHECK(w % item.quadros == 0);
         // A folha da duvida de sempre: o raio do tiro sai do quadro dela.
         if (item.lugar == Lugar::Duvida) CHECK(std::pair<int, int>{w, h} == TamanhoDoPng("Player/PlayerProjectile1.png"));
+        // As medidas do lado do C++ e as do gerar_cosmeticos_da_tela.py.
+        if (item.lugar == Lugar::Moldura) {
+            CHECK(w == item.quadros * EnfeitesDaTela::kLarguraDaMoldura);
+            CHECK(h == EnfeitesDaTela::kAlturaDoLado);
+            CHECK(TamanhoDoPng(Cosmeticos::Rodape(item)).second == EnfeitesDaTela::kAlturaDoRodape);
+        }
+        if (item.lugar == Lugar::Barra) {
+            CHECK(EnfeitesDaTela::PecasDaBarra(w, item.barra.ponta, item.quadros).has_value());
+            CHECK(h == EnfeitesDaTela::kAlturaDaBarra);
+        }
     }
 }
 
 TEST_CASE("Dados: ha um cosmetico de doce de leite em cada lugar, para o conjunto completo") {
     const auto catalogo = Cosmeticos::LerCatalogo(LerArquivo("cosmeticos.json"));
-    const std::vector<std::string> conjunto{"lata", "vaca", "colher", "pingos", "prova-do-doce"};
+    const std::vector<std::string> conjunto{"lata", "vaca", "colher", "pingos", "prova-do-doce", "cascata", "barra-de-doce"};
     std::set<Cosmeticos::Lugar> lugares;
     for (const std::string& chave : conjunto) {
         CAPTURE(chave);

@@ -5,6 +5,7 @@
 #include "doctest.h"
 
 #include <algorithm>
+#include <array>
 #include <set>
 #include <string>
 #include <vector>
@@ -66,6 +67,52 @@ TEST_CASE("Cosmeticos: o catalogo le cada lugar, e o item com problema fica de f
     CHECK(repetido.problemas.size() == 1);
     REQUIRE(repetido.itens.size() == 1);
     CHECK(repetido.itens[0].preco == 3);
+}
+
+TEST_CASE("Cosmeticos: a moldura e a barra dizem como se animam, e a barra, como se veste") {
+    const Catalogo loja = Cosmeticos::LerCatalogo(R"({ "cosmeticos": [
+        { "chave": "varal", "lugar": "moldura", "preco": 3, "nome": "Varal", "piada": "Secando." },
+        { "chave": "fila", "lugar": "moldura", "preco": 4, "quadros": 2, "porSegundo": 1.5, "nome": "Fila", "piada": "Anda." },
+        { "chave": "ouro", "lugar": "barra", "preco": 9, "quadros": 4, "porSegundo": 5, "ponta": 13, "alem": 4, "anda": true,
+          "metal": ["FFE48A", "a8701a"], "nome": "Ouro", "piada": "Vale." },
+        { "chave": "lisa", "lugar": "barra", "preco": 1, "nome": "Lisa", "piada": "Nada." } ] })");
+    CHECK(loja.problemas.empty());
+    REQUIRE(loja.itens.size() == 4);
+    CHECK(loja.Por("varal")->quadros == 1);
+    CHECK(loja.Por("varal")->porSegundo == 0.0f);
+    CHECK(loja.Por("fila")->quadros == 2);
+    CHECK(loja.Por("fila")->porSegundo == doctest::Approx(1.5f));
+    const Cosmeticos::Barra& ouro = loja.Por("ouro")->barra;
+    CHECK(ouro.ponta == 13);
+    CHECK(ouro.alem == 4);
+    CHECK(ouro.anda);
+    CHECK(ouro.metal == std::array<unsigned, 2>{0xFFE48A, 0xA8701A});
+    // Sem dizer nada, a barra e a de sempre.
+    CHECK(loja.Por("lisa")->barra.ponta == 0);
+    CHECK(loja.Por("lisa")->barra.metal == Cosmeticos::Barra{}.metal);
+
+    const auto barra = [](const std::string& campos) {
+        return Problemas(R"({ "chave": "x", "lugar": "barra", "preco": 3, "nome": "a", "piada": "b", )" + campos + " }").size();
+    };
+    // Uma animacao sem ritmo, e um ritmo sem animacao.
+    CHECK(barra(R"("quadros": 2)") == 1);
+    CHECK(barra(R"("porSegundo": 2)") == 1);
+    CHECK(barra(R"("quadros": 9, "porSegundo": 2)") == 1);
+    CHECK(barra(R"("ponta": 0)") == 1);
+    CHECK(barra(R"("ponta": 4.5)") == 1);
+    CHECK(barra(R"("alem": -1)") == 1);
+    CHECK(barra(R"("metal": ["FFE48A"])") == 1);
+    CHECK(barra(R"("metal": ["FFE48A", "dourado"])") == 1);
+}
+
+TEST_CASE("Cosmeticos: em dupla, cada lado da tela da prova e de um, e quem nao usa nada cede o seu") {
+    const Catalogo loja = Loja();
+    const Cosmeticos::Item *pato = loja.Por("pato"), *cone = loja.Por("cone");
+    using Lados = std::array<const Cosmeticos::Item*, 2>;
+    CHECK(Cosmeticos::PorLado(pato, cone) == Lados{pato, cone});
+    CHECK(Cosmeticos::PorLado(pato, nullptr) == Lados{pato, pato});
+    CHECK(Cosmeticos::PorLado(nullptr, cone) == Lados{cone, cone});
+    CHECK(Cosmeticos::PorLado(nullptr, nullptr) == Lados{nullptr, nullptr});
 }
 
 TEST_CASE("Cosmeticos: comprar cobra uma vez so e ja poe; sem horas nada muda") {
@@ -184,8 +231,10 @@ TEST_CASE("Cosmeticos: a loja diz o estado de cada um, e o cursor da a volta") {
     // A coluna ao lado e mais curta: para na ultima linha dela.
     c = QuadroDosCosmeticos::Mover(loja, c, 1, 0);
     CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == loja.Por("gato"));
+    // Para a esquerda da primeira coluna esta a ultima.
     c = QuadroDosCosmeticos::Mover(loja, {}, -1, 0);
-    CHECK(QuadroDosCosmeticos::NoCursor(loja, c) == loja.Por("coach"));
+    CHECK(c.coluna == static_cast<int>(Cosmeticos::kLugares.size()) - 1);
+    CHECK(QuadroDosCosmeticos::NoCursor(loja, QuadroDosCosmeticos::Mover(loja, {}, -3, 0)) == loja.Por("coach"));
     // Uma coluna vazia nao derruba nada.
     CHECK(QuadroDosCosmeticos::NoCursor(loja, QuadroDosCosmeticos::Mover(loja, {}, 2, 1)) == nullptr);
 }
