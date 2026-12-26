@@ -13,28 +13,15 @@ namespace {
         return std::max(de, std::min(ate, x));
     }
 
-    /// 0 a 1, suave nas pontas.
-    float Suave(const float x) {
-        const float u = Limitar(x, 0.0f, 1.0f);
-        return u * u * (3.0f - 2.0f * u);
-    }
-
-    /// Um numero de 0 a 1 que so depende de 'k' e de 'semente': cada faisca tem o seu, e o mesmo
-    /// instante desenha sempre igual.
-    float Sorteio(const int k, const int semente) {
-        const float x = std::sin(static_cast<float>(k) * 12.9898f + static_cast<float>(semente) * 78.233f) * 43758.5453f;
-        return x - std::floor(x);
-    }
-
     constexpr float kVoltasDaCarga = 2.2f;
 }
 
 namespace Revelacao {
 
     float Veu(const float t, const float desdeOBotao) {
-        const float chegando = kVeuCheio * Suave(t / kEscuro);
+        const float chegando = kVeuCheio * Math::Suave(t / kEscuro);
         if (desdeOBotao < 0.0f) return chegando;
-        return chegando * (1.0f - Suave(desdeOBotao / kIda));
+        return chegando * (1.0f - Math::Suave(desdeOBotao / kIda));
     }
 
     std::vector<Pixel> Carga(const Vector2 centro, const float t, const int quantos) {
@@ -44,15 +31,15 @@ namespace Revelacao {
         pixels.reserve(static_cast<size_t>(quantos));
         for (int k = 0; k < quantos; ++k) {
             // Cada um parte um pouco depois, e todos chegam no estouro.
-            const float parte = kComecaACarga + 0.45f * duracao * Sorteio(k, 1);
+            const float parte = kComecaACarga + 0.45f * duracao * Math::RuidoFixo(k, 1);
             if (t < parte) continue;
             const float u = (t - parte) / (kEstouro - parte);   // 0 a 1
             const float perto = u * u * u;                      // acelera no fim
-            const float raio = kRaioDaCarga * (0.65f + 0.35f * Sorteio(k, 2)) * (1.0f - perto);
-            const float angulo = Math::TwoPi * (Sorteio(k, 3) + kVoltasDaCarga * perto);
+            const float raio = kRaioDaCarga * (0.65f + 0.35f * Math::RuidoFixo(k, 2)) * (1.0f - perto);
+            const float angulo = Math::TwoPi * (Math::RuidoFixo(k, 3) + kVoltasDaCarga * perto);
             Pixel p;
             p.onde = centro + Vector2(std::cos(angulo), std::sin(angulo)) * raio;
-            p.lado = 3.0f + 3.0f * Sorteio(k, 4) + 3.0f * perto;
+            p.lado = 3.0f + 3.0f * Math::RuidoFixo(k, 4) + 3.0f * perto;
             p.opacidade = Limitar(u * 4.0f, 0.0f, 1.0f);
             p.dourado = k % 2 == 0;
             pixels.push_back(p);
@@ -73,7 +60,7 @@ namespace Revelacao {
 
     float Tremor(const float t) {
         if (t < kComecaACarga) return 0.0f;
-        if (t < kEstouro) return 3.0f * Suave((t - kComecaACarga) / (kEstouro - kComecaACarga));
+        if (t < kEstouro) return 3.0f * Math::Suave((t - kComecaACarga) / (kEstouro - kComecaACarga));
         const float d = t - kEstouro;
         return d < 0.7f ? 12.0f * (1.0f - d / 0.7f) * (1.0f - d / 0.7f) : 0.0f;
     }
@@ -112,15 +99,15 @@ namespace Revelacao {
         if (d < 0.0f || d > kVidaDaFaisca || quantas <= 0) return faiscas;
         faiscas.reserve(static_cast<size_t>(quantas));
         for (int k = 0; k < quantas; ++k) {
-            const float vida = kVidaDaFaisca * (0.55f + 0.45f * Sorteio(k, 5));
+            const float vida = kVidaDaFaisca * (0.55f + 0.45f * Math::RuidoFixo(k, 5));
             if (d > vida) continue;
-            const float angulo = Math::TwoPi * Sorteio(k, 6);
-            const float rapidez = 260.0f + 520.0f * Sorteio(k, 7);
+            const float angulo = Math::TwoPi * Math::RuidoFixo(k, 6);
+            const float rapidez = 260.0f + 520.0f * Math::RuidoFixo(k, 7);
             Faisca f;
             f.onde = centro + Vector2(std::cos(angulo), std::sin(angulo)) * (rapidez * d) +
                      Vector2(0.0f, 0.5f * kGravidade * d * d);
             f.opacidade = 1.0f - d / vida;
-            f.lado = 2.0f + 3.0f * Sorteio(k, 8);
+            f.lado = 2.0f + 3.0f * Math::RuidoFixo(k, 8);
             f.cor = k % 3;
             faiscas.push_back(f);
         }
@@ -131,7 +118,7 @@ namespace Revelacao {
         const float d = t - kEstouro;
         if (d < 0.0f) return 0.0f;
         if (d < 0.18f) return kEscalaGrande * 1.3f * (d / 0.18f);                     // cresce de uma vez
-        if (d < 0.45f) return kEscalaGrande * (1.3f - 0.3f * Suave((d - 0.18f) / 0.27f));   // e volta
+        if (d < 0.45f) return kEscalaGrande * (1.3f - 0.3f * Math::Suave((d - 0.18f) / 0.27f));   // e volta
         return kEscalaGrande * (1.0f + 0.03f * std::sin((d - 0.45f) * 3.0f));          // respira
     }
 
@@ -147,11 +134,11 @@ namespace Revelacao {
     }
 
     float DescidaDoTitulo(const float t) {
-        return Suave((t - kTitulo) / 0.5f);
+        return Math::Suave((t - kTitulo) / 0.5f);
     }
 
     float Nome(const float t) {
-        return Suave((t - kNome) / 0.5f);
+        return Math::Suave((t - kNome) / 0.5f);
     }
 
     bool Aviso(const float t) {
@@ -160,7 +147,7 @@ namespace Revelacao {
 
     Ida IdaEm(const Vector2 meio, const Vector2 lugar, const float desdeOBotao) {
         Ida i;
-        const float u = Suave(desdeOBotao / kIda);
+        const float u = Math::Suave(desdeOBotao / kIda);
         // Um arco: sobe um pouco antes de descer no lugar.
         const Vector2 reta = meio + (lugar - meio) * u;
         i.onde = reta - Vector2(0.0f, 120.0f * std::sin(Math::Pi * u));

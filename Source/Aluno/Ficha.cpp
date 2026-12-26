@@ -56,6 +56,13 @@ namespace {
     /// A nota extra do recorde de solo no normal (versao 12).
     constexpr const char* kExtra = "extra";
 
+    /// O melhor semestre de cada modo (versao 13), com a mesma lista para gravar e para ler.
+    struct CampoDoSemestre {
+        Modo modo;
+        const char* chave;
+    };
+    constexpr CampoDoSemestre kSemestres[] = {{Modo::Solo, "semestre"}, {Modo::Dupla, "semestreDupla"}};
+
     /// A nota extra so existe num recorde 100, e nao e negativa: o resto e descartado em silencio.
     float LerExtra(const nlohmann::json& m, const char* chave, const float nota) {
         if (!Nota::ECheia(nota) || !m.contains(chave) || !m[chave].is_number()) return 0.0f;
@@ -95,6 +102,58 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
             primeiraAtividade = false;
         }
         s << "],\n";
+    }
+
+    // O melhor semestre de cada modo e as mencoes dele (versao 13): so quando ha.
+    for (const auto& [modo, chave] : kSemestres) {
+        const auto& sem = dados.progresso.MelhorSemestre(modo);
+        if (!sem) continue;
+        s << "  \"" << chave << "\": { \"provas\": " << sem->provas << ", \"aprovadas\": " << sem->aprovadas
+          << ", \"cr\": " << Numero(sem->cr) << ", \"concluido\": " << (sem->concluido ? "true" : "false");
+        if (!sem->parceiro.empty()) s << ", \"parceiro\": \"" << sem->parceiro << "\"";
+        if (!sem->quando.empty()) s << ", \"quando\": \"" << sem->quando << "\"";
+        if (!sem->aprendizados.empty()) s << ", \"aprendizados\": \"" << sem->aprendizados << "\"";
+        s << ", \"sequencia\": " << sem->sequencia << " },\n";
+    }
+    if (!dados.progresso.MencoesDoSemestre().empty()) {
+        s << "  \"mencoesDoSemestre\": [";
+        bool primeiraMencao = true;
+        for (const std::string& chave : dados.progresso.MencoesDoSemestre()) {
+            s << (primeiraMencao ? "" : ", ") << "\"" << chave << "\"";
+            primeiraMencao = false;
+        }
+        s << "],\n";
+    }
+    if (!dados.progresso.ClassesFechadas().empty()) {
+        s << "  \"classesFechadas\": [";
+        bool primeiraClasse = true;
+        for (const std::string& chave : dados.progresso.ClassesFechadas()) {
+            s << (primeiraClasse ? "" : ", ") << "\"" << chave << "\"";
+            primeiraClasse = false;
+        }
+        s << "],\n";
+    }
+    if (!dados.progresso.Broche().empty()) s << "  \"broche\": \"" << dados.progresso.Broche() << "\",\n";
+    // As horas por gastar e as melhorias compradas: so de quem ja ganhou alguma.
+    const HorasDoSemestre::Carteira& carteira = dados.progresso.CarteiraDoSemestre();
+    if (carteira.horas > 0 || carteira.niveis.Soma() > 0) {
+        s << "  \"horasDoSemestre\": { \"saldo\": " << carteira.horas << ", \"melhorias\": \""
+          << HorasDoSemestre::Chaves(carteira.niveis) << "\" },\n";
+    }
+    // Os cosmeticos: tudo o que ele tem, e o que usa em cada lugar.
+    if (const Cosmeticos::Armario& armario = dados.progresso.ArmarioDeCosmeticos(); !armario.Vazio()) {
+        s << "  \"cosmeticos\": { \"tem\": [";
+        bool primeiro = true;
+        for (const std::string& chave : armario.Tudo()) {
+            s << (primeiro ? "" : ", ") << "\"" << chave << "\"";
+            primeiro = false;
+        }
+        s << "]";
+        for (const Cosmeticos::Lugar lugar : Cosmeticos::kLugares) {
+            const std::string& usa = armario.Usando(lugar);
+            if (!usa.empty()) s << ", \"" << Cosmeticos::Chave(lugar) << "\": \"" << usa << "\"";
+        }
+        s << " },\n";
     }
 
     s << "  \"materias\": [";
@@ -360,6 +419,140 @@ namespace {
         }
         return e;
     }
+    /// As horas complementares do semestre, opcionais: a ficha de antes delas le zerada.
+    HorasDoSemestre::Carteira LerCarteira(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        HorasDoSemestre::Carteira carteira;
+        if (!raiz.contains("horasDoSemestre")) return carteira;
+        const nlohmann::json& j = raiz["horasDoSemestre"];
+        const std::string onde = "\"horasDoSemestre\"";
+        if (!j.is_object()) {
+            problemas.emplace_back(onde + " deveria ser um objeto; foi descartado");
+            return carteira;
+        }
+        // Um saldo estragado nao leva junto o que ele ja comprou, e a melhoria que nao se entende e descartada.
+        if (j.contains("saldo") && j["saldo"].is_number_integer() && j["saldo"].get<int>() >= 0) carteira.horas = j["saldo"].get<int>();
+        else problemas.emplace_back(onde + ": o \"saldo\" e um inteiro de 0 para cima; ficou em 0");
+        if (j.contains("melhorias") && j["melhorias"].is_string()) {
+            std::vector<std::string> desconhecidas;
+            carteira.niveis = HorasDoSemestre::LerChaves(j["melhorias"].get<std::string>(), &desconhecidas);
+            for (const std::string& d : desconhecidas) problemas.emplace_back(onde + ": nao ha a melhoria \"" + d + "\"; foi descartada");
+        } else {
+            problemas.emplace_back(onde + ": as \"melhorias\" deveriam ser um texto; ficou sem nenhuma");
+        }
+        return carteira;
+    }
+
+    /// Os cosmeticos, opcionais. Nao sao conferidos contra o catalogo: o que saiu dele fica na ficha.
+    Cosmeticos::Armario LerArmario(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        Cosmeticos::Armario armario;
+        if (!raiz.contains("cosmeticos")) return armario;
+        const nlohmann::json& j = raiz["cosmeticos"];
+        const std::string onde = "\"cosmeticos\"";
+        if (!j.is_object() || !j.contains("tem") || !j["tem"].is_array()) {
+            problemas.emplace_back(onde + " deveria ser um objeto com a lista \"tem\"; foi descartado");
+            return armario;
+        }
+        for (const auto& c : j["tem"]) {
+            if (c.is_string() && Cosmeticos::ChaveServe(c.get<std::string>())) armario.Ganhar(c.get<std::string>());
+            else problemas.emplace_back(onde + ": ha um que nao e uma chave; foi descartado");
+        }
+        for (const Cosmeticos::Lugar lugar : Cosmeticos::kLugares) {
+            const char* campo = Cosmeticos::Chave(lugar);
+            if (!j.contains(campo)) continue;
+            if (j[campo].is_string() && armario.Tem(j[campo].get<std::string>())) {
+                armario.Usar(lugar, j[campo].get<std::string>());
+            } else {
+                problemas.emplace_back(onde + ": o de \"" + campo + "\" nao esta entre os que ele tem; ficou sem");
+            }
+        }
+        return armario;
+    }
+
+    /// O melhor semestre de um modo (versao 13), opcional: o que nao fecha e descartado, com o motivo.
+    std::optional<RecordeDoSemestre::Marca> LerSemestre(const nlohmann::json& raiz, const std::string& chave,
+                                                        std::vector<std::string>& problemas) {
+        if (!raiz.contains(chave)) return std::nullopt;
+        const nlohmann::json& j = raiz[chave];
+        const std::string onde = "\"" + chave + "\"";
+        const auto inteiro = [&j](const char* campo) {
+            return j.contains(campo) && j[campo].is_number_integer() ? j[campo].get<int>() : -1;
+        };
+        RecordeDoSemestre::Marca m;
+        if (!j.is_object()) {
+            problemas.emplace_back(onde + " deveria ser um objeto; foi descartado");
+            return std::nullopt;
+        }
+        m.provas = inteiro("provas");
+        m.aprovadas = inteiro("aprovadas");
+        if (m.provas < 1 || m.aprovadas < 0 || m.aprovadas > m.provas) {
+            problemas.emplace_back(onde + ": \"provas\" e \"aprovadas\" nao fecham; foi descartado");
+            return std::nullopt;
+        }
+        if (!j.contains("cr") || !j["cr"].is_number() || !NotaServe(j["cr"].get<float>())) {
+            problemas.emplace_back(onde + ": o CR falta ou esta fora de 0 a 100; foi descartado");
+            return std::nullopt;
+        }
+        m.cr = j["cr"].get<float>();
+        m.concluido = j.contains("concluido") && j["concluido"].is_boolean() && j["concluido"].get<bool>();
+        // Concluir e passar em todas: um concluido com reprovada nao aconteceu.
+        if (m.concluido && m.aprovadas != m.provas) {
+            problemas.emplace_back(onde + ": concluido sem passar em todas; foi descartado");
+            return std::nullopt;
+        }
+        if (j.contains("parceiro") && j["parceiro"].is_string()) m.parceiro = j["parceiro"].get<std::string>();
+        if (j.contains("quando") && j["quando"].is_string()) m.quando = j["quando"].get<std::string>();
+        if (j.contains("aprendizados") && j["aprendizados"].is_string()) {
+            m.aprendizados = j["aprendizados"].get<std::string>();
+        }
+        if (j.contains("sequencia")) {
+            m.sequencia = inteiro("sequencia");
+            if (m.sequencia < 1) {
+                problemas.emplace_back(onde + ": a \"sequencia\" e um inteiro de 1 para cima; foi descartado");
+                return std::nullopt;
+            }
+        }
+        return m;
+    }
+
+    /// As mencoes do semestre (versao 13), opcionais: as chaves que nao existem sao descartadas.
+    std::set<std::string> LerMencoesDoSemestre(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        std::set<std::string> chaves;
+        if (!raiz.contains("mencoesDoSemestre")) return chaves;
+        if (!raiz["mencoesDoSemestre"].is_array()) {
+            problemas.emplace_back("\"mencoesDoSemestre\" deveria ser uma lista; foi descartada");
+            return chaves;
+        }
+        for (const auto& c : raiz["mencoesDoSemestre"]) {
+            if (c.is_string() && RecordeDoSemestre::PelaChave(c.get<std::string>())) chaves.insert(c.get<std::string>());
+            else problemas.emplace_back("ha uma mencao do semestre que nao existe; foi descartada");
+        }
+        return chaves;
+    }
+
+    /// As classes que ja tiveram o combo, opcionais: as que nao existem sao descartadas.
+    std::set<std::string> LerClassesFechadas(const nlohmann::json& raiz, std::vector<std::string>& problemas) {
+        std::set<std::string> chaves;
+        if (!raiz.contains("classesFechadas")) return chaves;
+        if (!raiz["classesFechadas"].is_array()) {
+            problemas.emplace_back("\"classesFechadas\" deveria ser uma lista; foi descartada");
+            return chaves;
+        }
+        const auto& todas = RecordeDoSemestre::kClasses;
+        for (const auto& c : raiz["classesFechadas"]) {
+            const std::string chave = c.is_string() ? c.get<std::string>() : std::string();
+            if (std::find(todas.begin(), todas.end(), chave) != todas.end()) chaves.insert(chave);
+            else problemas.emplace_back("ha uma classe fechada que nao existe; foi descartada");
+        }
+        return chaves;
+    }
+
+    /// O broche ao lado do nome, opcional: so uma mencao do semestre que a ficha tem.
+    void LerBroche(const nlohmann::json& raiz, Progresso& progresso, std::vector<std::string>& problemas) {
+        if (!raiz.contains("broche")) return;
+        const std::optional<RecordeDoSemestre::Mencao> m =
+            raiz["broche"].is_string() ? RecordeDoSemestre::PelaChave(raiz["broche"].get<std::string>()) : std::nullopt;
+        if (!m || !progresso.AlternarBroche(*m)) problemas.emplace_back("o \"broche\" nao e de uma mencao que ele tem; foi descartado");
+    }
 } // namespace
 
 Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
@@ -385,6 +578,16 @@ Lida Desserializar(const std::string& texto, const Materias::Lista& materias) {
         }
         saida.dados.progresso.RestaurarAtividades(std::move(atividades));
     }
+
+    // O Modo Semestre (versao 13), opcional: a ficha de antes dele le sem semestre.
+    for (const auto& [modo, chave] : kSemestres) {
+        saida.dados.progresso.RestaurarMelhorSemestre(LerSemestre(raiz, chave, saida.problemas), modo);
+    }
+    saida.dados.progresso.RestaurarMencoesDoSemestre(LerMencoesDoSemestre(raiz, saida.problemas));
+    saida.dados.progresso.RestaurarClassesFechadas(LerClassesFechadas(raiz, saida.problemas));
+    LerBroche(raiz, saida.dados.progresso, saida.problemas);
+    saida.dados.progresso.RestaurarCarteiraDoSemestre(LerCarteira(raiz, saida.problemas));
+    saida.dados.progresso.RestaurarArmario(LerArmario(raiz, saida.problemas));
 
     // Sem lista de materias e um aluno que se identificou e ainda nao jogou.
     if (!raiz.contains("materias")) {

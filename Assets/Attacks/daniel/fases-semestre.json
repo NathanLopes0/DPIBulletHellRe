@@ -1,0 +1,173 @@
+{
+  // As fases extras do Daniel no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra 1 - a validacao cruzada | gesto: revezar. O campo sao cinco dobras. Em cada rodada quatro
+  // treinam - nelas chovem dados dos tres tipos, e o aluno passa pelos do seu -, e na outra o professor
+  // aplica a prova, que vale contra todos. Cada dobra e a prova uma vez so: quem lembra disso acha
+  // onde ficar.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Validação cruzada: k = 5",
+    // As zonas da arena do semestre descansam: as cinco dobras sao a fase.
+    "zonas": false,
+    "etapas": [
+      { "nome": "Rodada1", "duracao": 4 }, { "nome": "Rodada2", "duracao": 4 }, { "nome": "Rodada3", "duracao": 4 },
+      { "nome": "Rodada4", "duracao": 4 }, { "nome": "Rodada5", "duracao": 4 }
+    ],
+    "movimento": { "tipo": "HoverAbovePlayer", "a": 150, "b": 90 },
+    "ataques": [
+      { "som": false, "gatilho": "selo", "estrategia": "WaveAttack", "projetil": "Selo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "amostra", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 250, "angulo": 30, "intervalo": 0, "cooldown": 1.4, "variar": { "giro": 12 }, "fio": 2 },
+
+      { "som": false, "etapa": "Rodada1", "estrategia": "ConsultaAttack", "projetil": "Tiro", "projeteis": 8, "velocidade": 520, "cooldown": 0.3,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 2, "aviso": 0.9 } },
+      { "som": false, "etapa": "Rodada1", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 0, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada1", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 1, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada1", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 3, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada1", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 4, "aviso": 0.65 }, "regras": "tipos" },
+
+      { "som": false, "etapa": "Rodada2", "estrategia": "ConsultaAttack", "projetil": "Tiro", "projeteis": 8, "velocidade": 520, "cooldown": 0.3,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 4, "aviso": 0.9 } },
+      { "som": false, "etapa": "Rodada2", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 0, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada2", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 1, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada2", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 2, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada2", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 3, "aviso": 0.65 }, "regras": "tipos" },
+
+      { "som": false, "etapa": "Rodada3", "estrategia": "ConsultaAttack", "projetil": "Tiro", "projeteis": 8, "velocidade": 520, "cooldown": 0.3,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 1, "aviso": 0.9 } },
+      { "som": false, "etapa": "Rodada3", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 0, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada3", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 2, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada3", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 3, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada3", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 4, "aviso": 0.65 }, "regras": "tipos" },
+
+      { "som": false, "etapa": "Rodada4", "estrategia": "ConsultaAttack", "projetil": "Tiro", "projeteis": 8, "velocidade": 520, "cooldown": 0.3,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 3, "aviso": 0.9 } },
+      { "som": false, "etapa": "Rodada4", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 0, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada4", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 1, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada4", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 2, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada4", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 4, "aviso": 0.65 }, "regras": "tipos" },
+
+      { "som": false, "etapa": "Rodada5", "estrategia": "ConsultaAttack", "projetil": "Tiro", "projeteis": 8, "velocidade": 520, "cooldown": 0.3,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 0, "aviso": 0.9 } },
+      { "som": false, "etapa": "Rodada5", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 1, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada5", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 2, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada5", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 3, "aviso": 0.65 }, "regras": "tipos" },
+      { "som": false, "etapa": "Rodada5", "estrategia": "ConsultaAttack", "projetil": "Monstrinho", "projeteis": 7, "velocidade": 350, "cooldown": 0.75, "variar": { "cadencia": 0.35 },
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 5, "indice": 4, "aviso": 0.65 }, "regras": "tipos" }
+    ]
+  },
+
+  // Fase extra 2 - a floresta aleatoria | gesto: votar. Cinco arvores crescem em volta do professor, e
+  // cada uma vota num tipo: enquanto a votacao dura, atira o tipo do seu voto no aluno. Fechada a
+  // urna, as arvores caem, e a floresta inteira responde com o tipo da maioria. Sao tres votacoes, e
+  // cada tipo ganha uma: quem conta os votos sabe se fica parado ou se procura uma fresta.
+  "StateFive": {
+    "duracao": 20,
+    "anuncio": "Floresta aleatória: as árvores votam",
+    "etapas": [
+      { "nome": "Votos1", "duracao": 4.6 }, { "nome": "Maioria1", "duracao": 2 },
+      { "nome": "Votos2", "duracao": 4.6 }, { "nome": "Maioria2", "duracao": 2 },
+      { "nome": "Votos3", "duracao": 4.6 }, { "nome": "Maioria3", "duracao": 2.2 }
+    ],
+    "movimento": { "tipo": "HoverAbovePlayer", "a": 130, "b": 90 },
+    "ataques": [
+      { "som": false, "gatilho": "selo", "estrategia": "WaveAttack", "projetil": "Selo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "amostra", "estrategia": "WaveAttack", "projetil": "Monstrinho",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 7, "velocidade": 290, "angulo": 54, "intervalo": 0, "cooldown": 0.95, "variar": { "giro": 9 }, "fio": 3 },
+
+      { "etapa": "Votos1", "estrategia": "WaveAttack", "projetil": "Nucleo",
+        "projeteis": 5, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "indices": [0], "animacao": "FogoAberto", "classe": 0, "posto": "quadro", "motion": { "tipo": "Ancorar", "dx": -330, "dy": 40, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [1], "animacao": "AguaAberto", "classe": 1, "posto": "vetor", "motion": { "tipo": "Ancorar", "dx": -170, "dy": 110, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [2], "animacao": "FogoAberto", "classe": 0, "posto": "quadro", "motion": { "tipo": "Ancorar", "dx": 0, "dy": 150, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [3], "animacao": "PlantaAberto", "classe": 2, "posto": "arvore", "motion": { "tipo": "Ancorar", "dx": 170, "dy": 110, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [4], "animacao": "FogoAberto", "classe": 0, "posto": "quadro", "motion": { "tipo": "Ancorar", "dx": 330, "dy": 40, "duracao": 4.4, "velocidade": 330 } }
+        ] },
+      { "etapa": "Votos1", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 0.8, "variar": { "giro": 14 }, "pontos": { "posto": "quadro", "mirar": true },
+        "regras": [ { "animacao": "Fogo", "classe": 0, "escala": 1.4 } ] },
+      { "etapa": "Votos1", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 0.9, "variar": { "giro": 14 }, "pontos": { "posto": "vetor", "mirar": true },
+        "regras": [ { "animacao": "Agua", "classe": 1, "escala": 1.4 } ] },
+      { "etapa": "Votos1", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 1.0, "variar": { "giro": 14 }, "pontos": { "posto": "arvore", "mirar": true },
+        "regras": [ { "animacao": "Planta", "classe": 2, "escala": 1.4 } ] },
+      { "etapa": "Maioria1", "estrategia": "CircleSpreadAttack", "projetil": "Monstrinho",
+        "projeteis": 40, "velocidade": 320, "cooldown": 0.45, "variar": { "giro": 5 },
+        "regras": [ { "animacao": "Fogo", "classe": 0, "escala": 1.6 } ] },
+
+      { "etapa": "Votos2", "estrategia": "WaveAttack", "projetil": "Nucleo",
+        "projeteis": 5, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "indices": [0], "animacao": "AguaAberto", "classe": 1, "posto": "vetor", "motion": { "tipo": "Ancorar", "dx": -330, "dy": 40, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [1], "animacao": "AguaAberto", "classe": 1, "posto": "vetor", "motion": { "tipo": "Ancorar", "dx": -170, "dy": 110, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [2], "animacao": "PlantaAberto", "classe": 2, "posto": "arvore", "motion": { "tipo": "Ancorar", "dx": 0, "dy": 150, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [3], "animacao": "AguaAberto", "classe": 1, "posto": "vetor", "motion": { "tipo": "Ancorar", "dx": 170, "dy": 110, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [4], "animacao": "FogoAberto", "classe": 0, "posto": "quadro", "motion": { "tipo": "Ancorar", "dx": 330, "dy": 40, "duracao": 4.4, "velocidade": 330 } }
+        ] },
+      { "etapa": "Votos2", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 0.8, "variar": { "giro": 14 }, "pontos": { "posto": "quadro", "mirar": true },
+        "regras": [ { "animacao": "Fogo", "classe": 0, "escala": 1.4 } ] },
+      { "etapa": "Votos2", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 0.9, "variar": { "giro": 14 }, "pontos": { "posto": "vetor", "mirar": true },
+        "regras": [ { "animacao": "Agua", "classe": 1, "escala": 1.4 } ] },
+      { "etapa": "Votos2", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 1.0, "variar": { "giro": 14 }, "pontos": { "posto": "arvore", "mirar": true },
+        "regras": [ { "animacao": "Planta", "classe": 2, "escala": 1.4 } ] },
+      { "etapa": "Maioria2", "estrategia": "CircleSpreadAttack", "projetil": "Monstrinho",
+        "projeteis": 40, "velocidade": 320, "cooldown": 0.45, "variar": { "giro": 5 },
+        "regras": [ { "animacao": "Agua", "classe": 1, "escala": 1.6 } ] },
+
+      { "etapa": "Votos3", "estrategia": "WaveAttack", "projetil": "Nucleo",
+        "projeteis": 5, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "indices": [0], "animacao": "PlantaAberto", "classe": 2, "posto": "arvore", "motion": { "tipo": "Ancorar", "dx": -330, "dy": 40, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [1], "animacao": "FogoAberto", "classe": 0, "posto": "quadro", "motion": { "tipo": "Ancorar", "dx": -170, "dy": 110, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [2], "animacao": "PlantaAberto", "classe": 2, "posto": "arvore", "motion": { "tipo": "Ancorar", "dx": 0, "dy": 150, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [3], "animacao": "AguaAberto", "classe": 1, "posto": "vetor", "motion": { "tipo": "Ancorar", "dx": 170, "dy": 110, "duracao": 4.4, "velocidade": 330 } },
+          { "indices": [4], "animacao": "PlantaAberto", "classe": 2, "posto": "arvore", "motion": { "tipo": "Ancorar", "dx": 330, "dy": 40, "duracao": 4.4, "velocidade": 330 } }
+        ] },
+      { "etapa": "Votos3", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 0.8, "variar": { "giro": 14 }, "pontos": { "posto": "quadro", "mirar": true },
+        "regras": [ { "animacao": "Fogo", "classe": 0, "escala": 1.4 } ] },
+      { "etapa": "Votos3", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 0.9, "variar": { "giro": 14 }, "pontos": { "posto": "vetor", "mirar": true },
+        "regras": [ { "animacao": "Agua", "classe": 1, "escala": 1.4 } ] },
+      { "etapa": "Votos3", "estrategia": "PontosAttack", "projetil": "Monstrinho",
+        "projeteis": 7, "velocidade": 280, "angulo": 66, "cooldown": 1.0, "variar": { "giro": 14 }, "pontos": { "posto": "arvore", "mirar": true },
+        "regras": [ { "animacao": "Planta", "classe": 2, "escala": 1.4 } ] },
+      { "etapa": "Maioria3", "estrategia": "CircleSpreadAttack", "projetil": "Monstrinho",
+        "projeteis": 40, "velocidade": 320, "cooldown": 0.45, "variar": { "giro": 5 },
+        "regras": [ { "animacao": "Planta", "classe": 2, "escala": 1.6 } ] }
+    ]
+  }
+}

@@ -12,13 +12,14 @@
 #include "SDL_image.h"
 #include "Random.h"
 #include "../Regras/Destrutivel.h"
+#include "Atualizador.h"
 #include "AudioSystem.h"
+#include "MusicaDasTelas.h"
 #include "Font.h"
 #include "Daltonizar.h"
 #include "../Components/DrawComponents/DrawComponent.h"
 #include "../Scenes/MainMenu.h"
 #include "../Aluno/FichaArquivo.h"
-#include "../Aluno/Horas.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Personagem/PersonagensArquivo.h"
 #include "../Aluno/ExportacaoArquivo.h"
@@ -28,7 +29,6 @@
 #include "../Scenes/Opcoes.h"
 #include "../Scenes/TelaDeRanking.h"
 #include "../Scenes/TelaDoBoletim.h"
-#include "../Scenes/TelaDasHoras.h"
 #include "../Scenes/TelaComoJogar.h"
 #include "../Scenes/Atracao.h"
 #include "../Scenes/CriacaoDePersonagem.h"
@@ -37,14 +37,30 @@
 #include "../Scenes/EscolhaDoComeco.h"
 #include "../Scenes/EscolhaDoOrientador.h"
 #include "../Scenes/EscolhaDaDificuldade.h"
+#include "../Scenes/TelaDasMelhorias.h"
+#include "../Scenes/TelaDosCosmeticos.h"
+#include "../Scenes/TelaDeAtualizacao.h"
+#include "../Aluno/CosmeticosArquivo.h"
+#include "../Scenes/TelaDoSemestre.h"
+#include "../Scenes/TelaDosPoderes.h"
+#include "../Scenes/EscolhaDoAprendizado.h"
+#include "../Curso/Aprendizados/Cartas.h"
+#include "../Curso/SemestreArquivo.h"
+#include "../Curso/SemestreGuardadoArquivo.h"
+#include "../Pesquisa/DadosDoSemestreArquivo.h"
+#include "../Regras/Variacao.h"
 #include "../Scenes/Battle/Battle.h"
 #include "../Actors/Teachers/BossFactory/Chefes.h"
 #include "../Actors/Actor.h"
 
 #include "CaminhosArquivo.h"
-#include "Relogio.h"
 #include "../Regras/Natal.h"
 #include "ConfiguracaoArquivo.h"
+
+// O commit de onde o executavel saiu (CMakeLists.txt).
+#ifndef DPI_VERSAO
+#define DPI_VERSAO "dev"
+#endif
 
 Game::Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabinete,
            const Simulacao::Configuracao& simulacao)
@@ -52,7 +68,6 @@ Game::Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabi
     mRenderer(nullptr),
     mWindowWidth(windowWidth),
     mWindowHeight(windowHeight),
-    mTicksCount(0),
     mIsGameRunning(true),
     mScene(nullptr),
     mSelectedStage(0),
@@ -70,6 +85,13 @@ Game::Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabi
 
 Game::~Game() = default;
 
+void Game::DefinirAtualizador(std::unique_ptr<Atualizador> atualizador) { mAtualizador = std::move(atualizador); }
+
+void Game::SeguirSemAtualizar() {
+    const auto semestre = mSimulacao.semestre ? EntrarNoSemestreDoParametro() : std::nullopt;
+    RequestSceneChange(semestre.value_or(Scene::SceneType::MainMenu));
+}
+
 bool Game::Initialize() {
 
     // A condicao do experimento vai para o log no comeco: quem aplica o estudo confere ali.
@@ -80,13 +102,15 @@ bool Game::Initialize() {
         SDL_Log("EXPERIMENTO: condicao %s.", mCondicao.Nome().c_str());
     }
     if (mSimulacao.Ativa()) SDL_Log("SIMULACAO: o jogo esta rodando com parametros de simulacao.");
+    else mDiario.Ligar([](const std::vector<DadosDoSemestre::Linha>& linhas) { DadosDoSemestreArquivo::Gravar(linhas, DPI_VERSAO); });
     mEmNatal = ::Natal::Ativo(Relogio::Mes(std::time(nullptr)), mSimulacao.natal, mSimulacao.Ativa());
     if (mEmNatal) SDL_Log("NATAL: os professores estao de gorro, e neva na selecao de fases.");
 
     // O joystick e o encoder do painel, quando ele nao se apresenta como teclado (Manches.h). Sem
     // foco ele continua valendo: no gabinete, nao ha quem clique de volta na janela.
+    // O GAMECONTROLLER traz o JOYSTICK junto, e o mapa dos botoes dos controles conhecidos.
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
-    if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK) != 0)
+    if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
     {
         SDL_Log("Unable to initialize SDL: %s", SDL_GetError());
         return false;
@@ -134,13 +158,14 @@ bool Game::Initialize() {
     }
 
     mAudio = std::make_unique<AudioSystem>();
+    mMusicaDasTelas = std::make_unique<MusicaDasTelas>(*mAudio);
 
     // O sorteio: novo a cada abertura, ou preso pela simulacao (--semente).
     if (mSimulacao.semente) Random::Seed(*mSimulacao.semente);
     else Random::Init();
 
-    // Start counter for deltaTime.
-    mTicksCount = SDL_GetTicks64();
+    AcertarACadencia();
+    mInicioDoQuadro = SDL_GetPerformanceCounter();
 
     LoadInitialScene();
 
@@ -158,7 +183,7 @@ void Game::LoadInitialScene()
     }
 
     // O mapa do joystick do painel (MapaDoManche.h); os joysticks em si chegam como eventos.
-    mManches.Carregar(Caminhos::Asset("painel.json"));
+    mManches.Carregar(Caminhos::Asset("painel.json"), mGabinete.arcade);
 
     // As opcoes depois da base: o arquivo mora em Saves, que e relativa a ela.
     mConfiguracao = ConfiguracaoArquivo::Carregar();
@@ -171,6 +196,19 @@ void Game::LoadInitialScene()
     mAudio->CacheAllSounds();
 
     InitializeBossFactory();
+
+    // Uma versao nova vem antes de tudo; a tela dela segue para a primeira do jogo (SeguirSemAtualizar).
+    if (mAtualizador && mAtualizador->HaVersaoNova()) {
+        ChangeScene(Scene::SceneType::Atualizacao);
+        return;
+    }
+
+    if (mSimulacao.semestre) {
+        if (const auto cena = EntrarNoSemestreDoParametro()) {
+            ChangeScene(*cena);
+            return;
+        }
+    }
 
     // A simulacao pode entrar direto numa batalha (--batalha), pelo mesmo caminho do jogo: as sessoes
     // refeitas por DefinirModoDeJogo, que e o que a batalha pergunta para criar os alunos.
@@ -196,10 +234,23 @@ void Game::LoadInitialScene()
                 nota -= 8.0f;
                 resto = virgula == std::string::npos ? std::string() : resto.substr(virgula + 1);
             }
-            // --atividades: as horas complementares que ele ja cumpriu (para fotografar a compra).
+            DarAsHorasDaSimulacao();
+            // --atividades: os desafios que ele ja cumpriu e o que a ficha marca (para fotografar uma optativa).
             for (std::string resto2 = mSimulacao.atividades; !resto2.empty();) {
                 const size_t virgula = resto2.find(',');
                 mSessoes.front().progresso.RegistrarAtividade(resto2.substr(0, virgula));
+                resto2 = virgula == std::string::npos ? std::string() : resto2.substr(virgula + 1);
+            }
+            // --mencoes: os broches do semestre que ele ja tem, com o primeiro ao lado do nome.
+            for (std::string resto2 = mSimulacao.mencoes; !resto2.empty();) {
+                const size_t virgula = resto2.find(',');
+                Progresso& progresso = mSessoes.front().progresso;
+                if (const auto m = RecordeDoSemestre::PelaChave(resto2.substr(0, virgula))) {
+                    progresso.RegistrarMencaoDoSemestre(RecordeDoSemestre::Chave(*m));
+                    if (progresso.Broche().empty()) progresso.AlternarBroche(*m);
+                } else {
+                    SDL_Log("BROCHES: --mencoes: nao ha a '%s'.", resto2.substr(0, virgula).c_str());
+                }
                 resto2 = virgula == std::string::npos ? std::string() : resto2.substr(virgula + 1);
             }
             // Com --orientador a batalha comeca direto, ja com as notas: e como se confere o resultado.
@@ -209,13 +260,17 @@ void Game::LoadInitialScene()
                 ChangeScene(Scene::SceneType::StageSelect);
             }
             else if (mSimulacao.cena == "boletim") ChangeScene(Scene::SceneType::Boletim);
-            else if (mSimulacao.cena == "horas") ChangeScene(Scene::SceneType::Horas);
             // A atracao do gabinete, com as fichas que estiverem na pasta dos saves.
             else if (mSimulacao.cena == "atracao") ChangeScene(Scene::SceneType::Atracao);
             // A pagina das mencoes que a matricula nova ve antes da selecao (IrParaASelecao).
             else if (mSimulacao.cena == "comojogar") ChangeScene(Scene::SceneType::ComoJogar);
             else if (mSimulacao.cena == "troca") ChangeScene(Scene::SceneType::TrocaDeAlunos);
             else if (mSimulacao.cena == "comeco") ChangeScene(Scene::SceneType::EscolhaDoComeco);
+            // A escolha da dificuldade: com o TCC nos --candidatos, ela mostra a entrada do semestre.
+            else if (mSimulacao.cena == "dificuldade") ChangeScene(Scene::SceneType::EscolhaDaDificuldade);
+            // Onde se gastam as horas complementares: com --horas e --melhorias, para ela ter o que mostrar.
+            else if (mSimulacao.cena == "melhorias") ChangeScene(Scene::SceneType::Melhorias);
+            else if (mSimulacao.cena == "cosmeticos") ChangeScene(Scene::SceneType::Cosmeticos);
             else if (mSimulacao.cena == "personagem") ChangeScene(Scene::SceneType::CriacaoDePersonagem);
             else if (mSimulacao.cena == "entrada") {
                 mManualDaEntrada = true;
@@ -225,6 +280,7 @@ void Game::LoadInitialScene()
             else ChangeScene(Scene::SceneType::Battle);
             return;
         }
+        if (!mSimulacao.cosmeticos.empty()) DarAsHorasDaSimulacao();
         ChangeScene(Scene::SceneType::Battle);
         return;
     }
@@ -232,14 +288,57 @@ void Game::LoadInitialScene()
 
 }
 
+std::optional<Scene::SceneType> Game::EntrarNoSemestreDoParametro() {
+    // --semestre: o Modo Semestre, direto na tela dele, sozinho ou em dupla (--jogadores 2). A semente do
+    // semestre e a --semente; sem ela, uma nova (e o log diz qual foi).
+    DefinirModoDeJogo(mSimulacao.jogadores >= 2 ? Sessao::Modo::Dois : Sessao::Modo::Um);
+    DarAsHorasDaSimulacao();
+    const std::uint32_t semente = mSimulacao.semente ? *mSimulacao.semente : Variacao::SementeNova();
+    if (!ComecarSemestre(semente)) return std::nullopt;
+    return CenaDoSemestre();
+}
+
 void Game::RunLoop() {
     while (mIsGameRunning)
     {
+        // A espera vem antes de ler os botoes: o quadro responde ao que esta apertado agora, e nao ao
+        // que estava antes de esperar.
+        EsperarOQuadro();
         ProcessInput();
         UpdateGame();
         GenerateOutput();
     }
 }
+
+void Game::EsperarOQuadro() {
+    const auto frequencia = static_cast<double>(SDL_GetPerformanceFrequency());
+    const auto desde = [&] {
+        return static_cast<double>(SDL_GetPerformanceCounter() - mInicioDoQuadro) / frequencia;
+    };
+    // Com passo fixo (--passo), nao ha relogio a esperar: o quadro anda o quanto a maquina der.
+    if (mSimulacao.passo > 0.0f) {
+        mPasso = mSimulacao.passo;
+        return;
+    }
+    // Dorme o grosso da espera, e so os ultimos 2 ms giram: o sono do sistema passa do pedido.
+    const double espera = mCadencia.Espera();
+    for (double falta = espera - desde(); falta > 0.0; falta = espera - desde()) {
+        if (falta > 0.003) SDL_Delay(static_cast<Uint32>((falta - 0.002) * 1000.0));
+    }
+    const Uint64 agora = SDL_GetPerformanceCounter();
+    mPasso = mCadencia.Passo(static_cast<double>(agora - mInicioDoQuadro) / frequencia);
+    mInicioDoQuadro = agora;
+}
+
+void Game::AcertarACadencia() {
+    SDL_RendererInfo desenho{};
+    const bool espera = SDL_GetRendererInfo(mRenderer, &desenho) == 0 && (desenho.flags & SDL_RENDERER_PRESENTVSYNC) != 0;
+    SDL_DisplayMode monitor{};
+    const int qual = SDL_GetWindowDisplayIndex(mWindow);
+    const bool sabe = qual >= 0 && SDL_GetCurrentDisplayMode(qual, &monitor) == 0;
+    mCadencia.DefinirMonitor(sabe ? monitor.refresh_rate : 0, espera);
+}
+
 namespace {
     bool SelectAbreAsOpcoes(Scene::SceneType atual);   // com a tabela da ociosidade, mais abaixo
 }
@@ -259,6 +358,10 @@ void Game::ProcessInput()
             case SDL_WINDOWEVENT:
                 // Quem sai da janela no meio da luta nao quer voltar e achar a nota no chao.
                 if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST && mScene) mScene->AoPerderOFoco();
+                // Outro monitor pode ter outra taxa.
+                if (event.window.event == SDL_WINDOWEVENT_MOVED || event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+                    AcertarACadencia();
+                }
                 break;
             default: ;
         }
@@ -303,37 +406,7 @@ void Game::ProcessInput()
 
 void Game::UpdateGame()
 {
-    float deltaTime = 0.0f;
-    // Calculo de deltaTime pro resto do jogo.
-    {
-        // Com passo fixo (--passo), nao ha relogio a esperar: o quadro anda o quanto a maquina der.
-        if (mSimulacao.passo <= 0.0f)
-        {
-            // Espera pelo menos 16 ms desde o quadro anterior.
-            const Uint64 limite = mTicksCount + 16;
-
-            while (SDL_GetTicks64() < limite) {}
-        }
-
-        // Lê o relógio uma única vez.
-        const Uint64 agora = SDL_GetTicks64();
-
-        // Faz a subtração ainda em inteiro.
-        const Uint64 decorridoMs = agora - mTicksCount;
-
-        mTicksCount = agora;
-
-        // Somente o intervalo pequeno entre quadros vira float.
-        const double segundos =
-            static_cast<double>(decorridoMs) / 1000.0;
-
-        deltaTime = static_cast<float>(
-            std::clamp(segundos, 0.0, 0.05)
-        );
-
-        if (mSimulacao.passo > 0.0f)
-            deltaTime = mSimulacao.passo;
-    }
+    const float deltaTime = mPasso;
 
     // A cena velha fica parada enquanto a tela cobre (Transicao.h).
     if (mScene && !mTransicao.Cobrindo()) {
@@ -368,7 +441,7 @@ namespace {
     /// Para onde a ociosidade leva, conforme a tela em que ela acontece. None quer dizer "fica onde
     /// esta".
     /// De onde o SELECT abre as opcoes: das telas de menu, que se refazem iguais na volta. Nao da
-    /// batalha (o START e que pausa), nem do meio de uma escolha - a matricula sendo digitada, a
+    /// batalha (la ele abre as opcoes na propria pausa, PausaDaBatalha), nem do meio de uma escolha - a matricula sendo digitada, a
     /// personagem sendo montada, o orientador sendo votado -, que se perderia.
     bool SelectAbreAsOpcoes(const Scene::SceneType atual) {
         switch (atual) {
@@ -376,19 +449,22 @@ namespace {
             case Scene::SceneType::StageSelect:
             case Scene::SceneType::EscolhaDaDificuldade:
             case Scene::SceneType::Boletim:
-            case Scene::SceneType::Horas:
             case Scene::SceneType::ComoJogar:
+            case Scene::SceneType::Melhorias:
+            case Scene::SceneType::Cosmeticos:
                 return true;
             default:
                 return false;
         }
     }
 
-    Scene::SceneType ParaOndeAOciosidadeLeva(const Scene::SceneType atual, const bool pausada) {
+    Scene::SceneType ParaOndeAOciosidadeLeva(const Scene::SceneType atual, const bool pausada, const bool arcade) {
         switch (atual) {
             // A luta em andamento nao e interrompida; a pausada que ninguem retomou, sim.
             case Scene::SceneType::Battle:   return pausada ? Scene::SceneType::MainMenu : Scene::SceneType::None;
             case Scene::SceneType::Atracao:  return Scene::SceneType::None;
+            // No gabinete a escolha da carta tem o tempo dela, e segue sozinha para a tela do semestre.
+            case Scene::SceneType::Aprendizado: return arcade ? Scene::SceneType::None : Scene::SceneType::MainMenu;
             case Scene::SceneType::MainMenu: return Scene::SceneType::Atracao;
             default:                         return Scene::SceneType::MainMenu;
         }
@@ -407,7 +483,7 @@ void Game::AtualizarGabinete(const float deltaTime)
 
     if (!mOciosidade.Ligada() || !mScene) return;
 
-    const Scene::SceneType destino = ParaOndeAOciosidadeLeva(GetCurrSceneType(), mScene->Pausada());
+    const Scene::SceneType destino = ParaOndeAOciosidadeLeva(GetCurrSceneType(), mScene->Pausada(), mGabinete.arcade);
 
     // Um pedido de troca ja feito pela cena nao pode ser atropelado por este.
     if (destino == Scene::SceneType::None || mPendingSceneChange) {
@@ -420,6 +496,10 @@ void Game::AtualizarGabinete(const float deltaTime)
         SDL_Log("GABINETE: %.0fs parado, indo para a cena %d.",
                 static_cast<double>(mGabinete.ociosidade), static_cast<int>(destino));
         mScene->AoSairPorOciosidade();
+        // O semestre largado no meio acaba aqui, e vai para a ficha como trancado (D13) - antes de soltar o
+        // aluno: o proximo comeca do zero. O que parou entre as provas esta guardado, e espera por ele.
+        if (mSemestre && !mSemestre->Acabou() && !mSemestreGuardado) TrancarSemestre();
+        SairDoSemestre();
         JogarComoVisitante();
         RequestSceneChange(destino);
     }
@@ -703,6 +783,7 @@ void Game::Shutdown()
         mPlaceholderTexture = nullptr;
     }
 
+    mMusicaDasTelas.reset();
     mAudio.reset();
     mBossFactory.clear();
 
@@ -715,7 +796,7 @@ void Game::Shutdown()
 }
 void Game::ChangeScene(const Scene::SceneType sceneType)
 {
-    mAudio->StopAllSounds();
+    mMusicaDasTelas->TrocarDeCena(sceneType);
 
     // O daltonismo mudou: a tela de agora sai primeiro (ninguem mais usa as texturas dela), e a
     // proxima le as imagens de novo, corrigidas.
@@ -744,9 +825,6 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
         case Scene::SceneType::Boletim:
             mScene = std::make_unique<TelaDoBoletim>(this);
             break;
-        case Scene::SceneType::Horas:
-            mScene = std::make_unique<TelaDasHoras>(this);
-            break;
         case Scene::SceneType::ComoJogar:
             mScene = std::make_unique<TelaComoJogar>(this);
             break;
@@ -772,6 +850,24 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
             break;
         case Scene::SceneType::Battle:
             mScene = std::make_unique<Battle>(this, mSelectedStage);
+            break;
+        case Scene::SceneType::Semestre:
+            mScene = std::make_unique<TelaDoSemestre>(this);
+            break;
+        case Scene::SceneType::Aprendizado:
+            mScene = std::make_unique<EscolhaDoAprendizado>(this);
+            break;
+        case Scene::SceneType::Poderes:
+            mScene = std::make_unique<TelaDosPoderes>(this);
+            break;
+        case Scene::SceneType::Melhorias:
+            mScene = std::make_unique<TelaDasMelhorias>(this);
+            break;
+        case Scene::SceneType::Cosmeticos:
+            mScene = std::make_unique<TelaDosCosmeticos>(this);
+            break;
+        case Scene::SceneType::Atualizacao:
+            mScene = std::make_unique<TelaDeAtualizacao>(this);
             break;
         default:
             mScene = std::make_unique<MainMenu>(this);
@@ -844,48 +940,56 @@ std::vector<size_t> Game::FechadaPara(const int subject) const {
     return quem;
 }
 
-bool Game::ComprarMateria(const int subject) {
+int Game::OptativaParaFestejar() {
     const Materias::Lista& materias = Materias::Carregadas();
-    const std::vector<size_t> quem = FechadaPara(subject);
-    if (quem.empty()) return false;
-    for (const size_t i : quem) {
-        if (Horas::PodeComprar(materias, subject, mSessoes[i].progresso) != Horas::Compra::Pode) return false;
-    }
-    const std::string chave = Materias::ChaveDaCompra(materias.CodigoDe(subject));
-    for (const size_t i : quem) {
-        mSessoes[i].progresso.RegistrarAtividade(chave);
-        if (ProgressoEGravado(i) && !GravarFicha(i)) {
-            SDL_Log("GAME: nao consegui gravar a compra de %s na ficha de %s; ela vale para esta sessao.",
-                    chave.c_str(), mSessoes[i].matricula.c_str());
+    for (int i = 0; i < materias.Quantas(); ++i) {
+        const Materias::Materia* m = materias.Por(i);
+        // A secreta tem a revelacao dela (SecretaParaRevelar).
+        if (!m || !m->optativa || m->secreta || !IsStageUnlocked(i)) continue;
+        for (const Sessao::Dados& s : mSessoes) {
+            // Quem a comprou quando ela custava horas ja teve a festa.
+            const std::set<std::string>& chaves = s.progresso.Atividades();
+            if (chaves.count(Materias::ChaveDaAbertura(m->codigo)) == 0 && chaves.count(Materias::ChaveDaCompra(m->codigo)) == 0) {
+                return i;
+            }
         }
     }
-    SDL_Log("GAME: %s comprada com %d h por %zu aluno(s).", chave.c_str(), materias.PrecoDe(subject), quem.size());
-    return true;
+    return -1;
 }
 
-int Game::DesfazerMatriculas() {
-    const Materias::Lista& materias = Materias::Carregadas();
-    int desfeitas = 0;
+void Game::MarcarFestejada(const int subject) {
+    const std::string codigo = Materias::Carregadas().CodigoDe(subject);
+    if (codigo.empty()) return;
     for (size_t i = 0; i < mSessoes.size(); ++i) {
-        bool mudou = false;
+        if (mSessoes[i].progresso.RegistrarAtividade(Materias::ChaveDaAbertura(codigo)) && ProgressoEGravado(i)) {
+            GravarFicha(i);
+        }
+    }
+}
+
+int Game::RefazerAsFestas() {
+    const Materias::Lista& materias = Materias::Carregadas();
+    int refeitas = 0;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        // O Modo Semestre volta a aparecer, para quem ja o abriu.
+        bool mudou = mSessoes[i].progresso.EsquecerAtividade(Semestre::kChaveDaRevelacao);
         for (const Materias::Materia& m : materias.materias) {
             // A secreta aberta a mao (F10) fecha junto - e a revelacao volta a acontecer.
             if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaLiberacao(m.codigo))) {
                 mudou = true;
-                ++desfeitas;
+                ++refeitas;
             }
             if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaRevelacao(m.codigo))) mudou = true;
             if (m.secreta && mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDoAtalho(m.codigo))) mudou = true;
-            if (!m.optativa) continue;
-            if (mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaCompra(m.codigo))) {
+            if (mSessoes[i].progresso.EsquecerAtividade(Materias::ChaveDaAbertura(m.codigo))) {
                 mudou = true;
-                ++desfeitas;
+                ++refeitas;
             }
         }
         if (mudou && ProgressoEGravado(i)) GravarFicha(i);
     }
-    SDL_Log("GAME: (dev) %d matricula(s) em optativa desfeita(s).", desfeitas);
-    return desfeitas;
+    SDL_Log("GAME: (dev) %d festa(s) para ver de novo.", refeitas);
+    return refeitas;
 }
 
 int Game::LiberarSecretas() {
@@ -904,6 +1008,25 @@ int Game::LiberarSecretas() {
     }
     SDL_Log("GAME: (dev) %d materia(s) secreta(s) aberta(s).", abertas);
     return abertas;
+}
+
+bool Game::DesfazerAsMelhorias() {
+    bool havia = false;
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        const HorasDoSemestre::Carteira antes = HorasDe(i);
+        const Cosmeticos::Armario armario = ArmarioDe(i);
+        if (antes.horas == 0 && antes.niveis.Soma() == 0 && armario.Vazio()) continue;
+        havia = true;
+        mSessoes[i].progresso.RestaurarCarteiraDoSemestre({});
+        mSessoes[i].progresso.RestaurarArmario({});
+        if (ProgressoEGravado(i)) GravarFicha(i);
+        // O que havia fica no log, para quem quiser devolver a mao na ficha.
+        std::string cosmeticos;
+        for (const std::string& chave : armario.Tudo()) cosmeticos += (cosmeticos.empty() ? "" : ",") + chave;
+        SDL_Log("GAME: (dev) aluno %zu sem as %d hora(s), as melhorias \"%s\" e os cosmeticos \"%s\".", i + 1,
+                antes.horas, HorasDoSemestre::Chaves(antes.niveis).c_str(), cosmeticos.c_str());
+    }
+    return havia;
 }
 
 int Game::SecretaParaRevelar() const {
@@ -999,12 +1122,6 @@ void Game::LimparTexturas() {
         if (texture && texture != mPlaceholderTexture) SDL_DestroyTexture(texture);
     }
     mTextureCache.clear();
-}
-
-void Game::DefinirHitbox(const bool mostrar) {
-    if (mConfiguracao.mostrarHitbox == mostrar) return;
-    mConfiguracao.mostrarHitbox = mostrar;
-    ConfiguracaoArquivo::Gravar(mConfiguracao);
 }
 
 void Game::DefinirModoDeJogo(const Sessao::Modo modo) {
@@ -1155,13 +1272,11 @@ void Game::TerminarEdicaoDePersonagem() {
 }
 
 float Game::RecordeDaPartida(const int materia) const {
-    const auto modo = QuantosJogadores() > 1 ? Progresso::Modo::Dupla : Progresso::Modo::Solo;
-    return ProgressoDoMapa().Recorde(materia, modo, NivelDeDificuldade()).nota;
+    return ProgressoDoMapa().Recorde(materia, ModoDoRecorde(), NivelDeDificuldade()).nota;
 }
 
 float Game::ExtraDoRecordeDaPartida(const int materia) const {
-    const auto modo = QuantosJogadores() > 1 ? Progresso::Modo::Dupla : Progresso::Modo::Solo;
-    return ProgressoDoMapa().Recorde(materia, modo, NivelDeDificuldade()).extra;
+    return ProgressoDoMapa().Recorde(materia, ModoDoRecorde(), NivelDeDificuldade()).extra;
 }
 
 std::vector<std::string> Game::RegistrarAtividades(const size_t posicao, const std::vector<std::string>& chaves) {
@@ -1214,6 +1329,479 @@ void Game::RegistrarNota(const int subject, const float nota, const float extra)
 
     // A planilha do professor e regravada uma vez, e nao uma por aluno.
     if (gravouAlguma) Exportacao::Regravar(Materias::Carregadas());
+}
+
+// ---- O Modo Semestre ----
+
+namespace {
+    /// Um codigo sorteado para o semestre nos dados gerais. A semente dele nao serve: ela esta no tentativas.csv,
+    /// ao lado da matricula.
+    std::string NovoCodigoDoDiario() {
+        char codigo[20];
+        std::snprintf(codigo, sizeof(codigo), "%08x%08x", static_cast<unsigned>(Variacao::SementeNova()),
+                      static_cast<unsigned>(Variacao::SementeNova()));
+        return codigo;
+    }
+}
+
+bool Game::SemestreLiberado() const {
+    std::vector<const Progresso*> alunos;
+    for (const auto& sessao : mSessoes) alunos.push_back(&sessao.progresso);
+    return Semestre::Liberado(Materias::Carregadas(), alunos);
+}
+
+bool Game::SemestreENovidade() const {
+    return std::none_of(mSessoes.begin(), mSessoes.end(), [this](const Sessao::Dados& sessao) {
+        return sessao.progresso.MelhorSemestre(ModoDoRecorde()).has_value();
+    });
+}
+
+bool Game::SemestreParaRevelar() const {
+    return std::any_of(mSessoes.begin(), mSessoes.end(), [](const Sessao::Dados& sessao) {
+        return Semestre::FaltaRevelar(Materias::Carregadas(), sessao.progresso);
+    });
+}
+
+void Game::MarcarSemestreRevelado() {
+    for (size_t i = 0; i < mSessoes.size(); ++i) {
+        if (!Semestre::FaltaRevelar(Materias::Carregadas(), mSessoes[i].progresso)) continue;
+        mSessoes[i].progresso.RegistrarAtividade(Semestre::kChaveDaRevelacao);
+        if (ProgressoEGravado(i)) GravarFicha(i);
+    }
+}
+
+bool Game::ComecarSemestre(const std::uint32_t semente) {
+    std::vector<Semestre::Prova> provas = Semestre::Plano(Semestre::Carregadas(), semente);
+    if (provas.empty()) {
+        SDL_Log("SEMESTRE: as regras tem problema (Assets/semestre.json); o modo nao comeca.");
+        return false;
+    }
+    std::vector<std::string> codigos;
+    for (const Semestre::Prova& p : provas) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
+
+    // Na simulacao, cada aluno pode ja comecar sabendo alguma coisa (--aprendizados): para fotografar e
+    // medir um poder sem jogar as provas antes dele. "piloto": o que o piloto do rodizio teria juntado
+    // ate a --etapa, passando em todas as de antes (requisitos-semestre.md, S10); "montador": o mesmo,
+    // com o piloto que monta build (S12).
+    const int etapa = std::clamp(mSimulacao.etapa, 0, static_cast<int>(provas.size()));
+    std::vector<Aprendizados::Caderno> cadernos;
+    for (size_t quem = 0; quem < QuantosJogadores(); ++quem) {
+        const std::string pedido = mSimulacao.CadernoDe(quem);
+        if (pedido == "piloto" || pedido == "montador") {
+            // O piloto que monta build (S12) fica com a carta da classe que ele mais tem.
+            const auto escolha = pedido == "montador" ? Semestre::Escolha::Montador : Semestre::Escolha::Rodizio;
+            cadernos.push_back(Semestre::CadernoDoPiloto(codigos, std::max(0, etapa - 1), semente, escolha, quem));
+            continue;
+        }
+        std::vector<std::string> desconhecidas;
+        cadernos.push_back(Aprendizados::LerChaves(pedido, &desconhecidas));
+        for (const std::string& chave : desconhecidas) {
+            SDL_Log("SEMESTRE: --aprendizados: nao ha aprendizado '%s'.", chave.c_str());
+        }
+    }
+    for (const Sessao::Dados& sessao : mSessoes) {
+        const HorasDoSemestre::Niveis& niveis = sessao.progresso.CarteiraDoSemestre().niveis;
+        if (niveis.Soma() > 0) SDL_Log("SEMESTRE: com as melhorias %s", HorasDoSemestre::Chaves(niveis).c_str());
+    }
+    const Semestre::Regras& regras = Semestre::Carregadas();
+    PorEmJogo(Semestre::Andamento(std::move(provas), std::move(cadernos), MelhoriasEmJogo()), semente,
+              ModoDoRecorde() == Progresso::Modo::Dupla ? regras.sequenciaDaDupla : regras.sequencia);
+    if (mDiario.Ligado()) mDiario.Comecou(NovoCodigoDoDiario(), *mSemestre, mSequenciaDoSemestre);
+    // --etapa: as provas de antes ficam aprovadas, raspando, e o que se escolheu nelas ja esta no caderno.
+    for (int k = 1; k < etapa; ++k) {
+        mSemestre->Registrar(Progresso::kNotaDeAprovacao);
+        for (size_t quem = 0; quem < mSemestre->Alunos(); ++quem) mSemestre->PularEscolha(quem);
+    }
+
+    std::string plano;
+    for (const Semestre::Prova& p : mSemestre->Provas()) {
+        if (!plano.empty()) plano += ", ";
+        plano += Materias::Carregadas().CodigoDe(p.materia) + " " + Dificuldade::Chave(p.nivel);
+        if (p.agravante > 0) plano += " +" + std::to_string(p.agravante);
+        if (p.fasesExtras > 0) plano += " (" + std::to_string(p.fasesExtras) + " a mais)";
+        if (p.aperto > 0) plano += " aperto " + std::to_string(p.aperto);
+    }
+    SDL_Log("SEMESTRE: semente %u: %s", semente, plano.c_str());
+
+    // A medida de uma etapa (Ferramentas/linha-de-base-semestre.sh) diz o que mediu: a prova e o caderno,
+    // escrito como o --aprendizados que o refaz.
+    if (const Semestre::Prova* p = etapa > 0 ? mSemestre->Atual() : nullptr) {
+        std::string chaves;
+        for (size_t quem = 0; quem < mSemestre->Alunos(); ++quem) {
+            const std::string dele = Aprendizados::Chaves(mSemestre->Caderno(quem));
+            chaves += (quem > 0 ? ";" : "") + (dele.empty() ? "-" : dele);
+        }
+        std::string aMais = p->fasesExtras > 0 ? " fasesExtras=" + std::to_string(p->fasesExtras) : "";
+        if (p->aperto > 0) aMais += " aperto=" + std::to_string(p->aperto);
+        std::printf("ETAPA %d materia=%s nivel=%s agravante=%d%s aprendizados=%s\n", etapa,
+                    codigos[static_cast<size_t>(etapa - 1)].c_str(), Dificuldade::Chave(p->nivel), p->agravante,
+                    aMais.c_str(), chaves.c_str());
+        std::fflush(stdout);
+    }
+    return true;
+}
+
+void Game::PorEmJogo(Semestre::Andamento a, const std::uint32_t semente, const int sequencia) {
+    if (!mSemestre) mNivelAntesDoSemestre = mDificuldade;
+    mSemestre.emplace(std::move(a));
+    mSementeDoSemestre = semente;
+    mSequenciaDoSemestre = sequencia;
+    mSemestreGuardado = false;
+    mNotaSubstituida.reset();
+    mFimDoSemestreRegistrado = false;
+    mFrasesDoFimDoSemestre.clear();
+    mHorasDoFimDoSemestre = 0;
+}
+
+std::vector<std::string> Game::MatriculasEmJogo() const {
+    std::vector<std::string> matriculas;
+    for (size_t quem = 0; quem < QuantosJogadores(); ++quem) matriculas.push_back(MatriculaDe(quem));
+    return matriculas;
+}
+
+bool Game::GuardarSemestre() {
+    if (!mSemestre || mSemestre->Acabou()) return false;
+    mSemestreGuardado = SemestreGuardadoArquivo::Gravar(
+        {mSementeDoSemestre, mSequenciaDoSemestre, MatriculasEmJogo(), mSemestre->Tirar(), mDiario.Codigo()});
+    return mSemestreGuardado;
+}
+
+void Game::EsquecerSemestreGuardado() {
+    mSemestreGuardado = false;
+    SemestreGuardadoArquivo::Apagar(MatriculasEmJogo());
+}
+
+std::optional<Game::ProvaGuardada> Game::SemestreParaContinuar() const {
+    const auto guardado = SemestreGuardadoArquivo::Carregar(MatriculasEmJogo());
+    if (!guardado) return std::nullopt;
+    return ProvaGuardada{static_cast<int>(guardado->retrato.notas.size()) + 1,
+                         static_cast<int>(guardado->retrato.provas.size())};
+}
+
+bool Game::ContinuarSemestre() {
+    const auto guardado = SemestreGuardadoArquivo::Carregar(MatriculasEmJogo());
+    if (!guardado) return false;
+    PorEmJogo(Semestre::Andamento::De(guardado->retrato), guardado->semente, guardado->sequencia);
+    mSemestreGuardado = true;
+    if (!guardado->registro.empty()) mDiario.Continuou(guardado->registro, *mSemestre, mSequenciaDoSemestre);
+    else if (mDiario.Ligado()) mDiario.Comecou(NovoCodigoDoDiario(), *mSemestre, mSequenciaDoSemestre);
+    SDL_Log("SEMESTRE: semente %u, de volta a prova %d", mSementeDoSemestre, mSemestre->Feitas() + 1);
+    return true;
+}
+
+bool Game::FocoDoPiloto() const {
+    return mSimulacao.FocoDoPiloto(mQuadro);
+}
+
+bool Game::PilotoNoFoco() const {
+    return Simulacao::NoCicloDoFoco(mQuadro, mSimulacao.passo, Simulacao::kSeguraOFoco, Simulacao::kSoltaOFoco);
+}
+
+std::uint32_t Game::SementeDaProvaDoSemestre() const {
+    if (!mSemestre) return Semestre::SementeDaProva(mSementeDoSemestre, 0);
+    return Semestre::SementeDaProva(mSementeDoSemestre, mSemestre->Feitas(), mSemestre->NaSubstitutiva());
+}
+
+void Game::IrParaAProvaDoSemestre() {
+    const Semestre::Prova* prova = mSemestre ? mSemestre->Atual() : nullptr;
+    if (!prova) {
+        RequestSceneChange(Scene::SceneType::Semestre);
+        return;
+    }
+    // Da prova em diante nao ha volta: quem sai no meio dela nao a refaz.
+    EsquecerSemestreGuardado();
+    mSelectedStage = prova->materia;
+    mOrientador = -1;
+    mDificuldade = prova->nivel;
+    mDiario.EntrouNaProva(*mSemestre, Materias::Carregadas());
+    RequestSceneChange(Scene::SceneType::Battle);
+}
+
+int Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estrelas) {
+    if (!mSemestre) return 0;
+    const int prova = mSemestre->Feitas() + 1;
+    const std::optional<Semestre::Prova> feita = mSemestre->Atual() ? std::optional(*mSemestre->Atual()) : std::nullopt;
+    if (!mSemestre->Registrar(nota)) {
+        mNotaSubstituida = nota;
+        if (feita) mDiario.TirouNota(*feita, prova, nota, false, 0, Materias::Carregadas());
+        SDL_Log("SEMESTRE: prova %d, nota %.2f; a Prova Substitutiva a refaz", prova, static_cast<double>(nota));
+        return 0;
+    }
+    for (size_t quem = 0; quem < estrelas.size(); ++quem) mSemestre->GuardarEstrelas(estrelas[quem], quem);
+    SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
+            mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
+
+    // As horas entram a cada prova, e nao so no fim: quem larga o semestre no meio fica com as das que fez.
+    const int horas = HorasDoSemestre::DaProva(Semestre::Carregadas().horas, prova - 1, nota);
+    CreditarHoras(horas);
+    if (feita) mDiario.TirouNota(*feita, prova, nota, true, horas, Materias::Carregadas());
+    RegistrarFimDoSemestre();
+    SairSeOSemestreAcabou();
+    return horas;
+}
+
+void Game::CreditarHoras(const int horas) {
+    if (horas <= 0) return;
+    for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
+        HorasDoSemestre::Carteira carteira = HorasDe(quem);
+        carteira.horas += horas;
+        mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
+        if (mSimulacao.Ativa() || !ProgressoEGravado(quem)) continue;
+        if (!GravarFicha(quem)) {
+            SDL_Log("SEMESTRE: nao consegui gravar as horas na ficha de %s.", mSessoes[quem].matricula.c_str());
+        }
+    }
+}
+
+Game::SorteioDaEscolha Game::DaEscolhaDoSemestre(const size_t quem) const {
+    // O sorteio da escolha e preso na semente do semestre, na prova que a deu (a ultima feita) e no aluno.
+    const int etapa = mSemestre->Feitas() - 1;
+    std::vector<std::string> codigos;
+    for (const Semestre::Prova& p : mSemestre->Provas()) codigos.push_back(Materias::Carregadas().CodigoDe(p.materia));
+    const std::vector<std::string> aFrente = Semestre::MateriasAFrente(codigos, etapa);
+    if (mSemestre->EscolhaDoVeterano(quem)) {
+        // A de antes da primeira prova: cada poder de uma materia que nao cai no semestre.
+        const std::vector<std::string> cursadas = Semestre::MateriasDoVeterano(codigos, mSementeDoSemestre, quem);
+        const int poder = mSemestre->PoderesDoVeterano(quem);
+        const bool ha = poder < static_cast<int>(cursadas.size());
+        return {ha ? cursadas[static_cast<size_t>(poder)] : "", Semestre::SementeDoVeterano(mSementeDoSemestre, poder, quem),
+                aFrente, mSemestre->Melhorias(quem).cartas};
+    }
+    const Semestre::Prova* prova = mSemestre->ProvaDaEscolha();
+    const std::string codigo = prova ? Materias::Carregadas().CodigoDe(prova->materia) : std::string();
+    return {codigo, Semestre::SementeDaEscolha(mSementeDoSemestre, etapa, quem), aFrente};
+}
+
+std::vector<Aprendizados::Id> Game::CartasDoSemestre(const size_t quem) const {
+    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return {};
+    const SorteioDaEscolha s = DaEscolhaDoSemestre(quem);
+    return Aprendizados::Cartas(mSemestre->Caderno(quem), s.materia, s.semente, s.aFrente, s.quantas,
+                                mSemestre->DoParceiro(quem));
+}
+
+std::optional<Aprendizados::Id> Game::CartaDaTrocaDoSemestre(const std::vector<Aprendizados::Id>& naMesa,
+                                                             const size_t quem) const {
+    if (!mSemestre || mSemestre->Trocas(quem) <= 0) return std::nullopt;
+    const SorteioDaEscolha s = DaEscolhaDoSemestre(quem);
+    return Aprendizados::CartaDaTroca(mSemestre->Caderno(quem), s.materia,
+                                      Semestre::SementeDaTroca(s.semente, mSemestre->Trocas(quem)), naMesa, s.aFrente,
+                                      mSemestre->DoParceiro(quem));
+}
+
+std::optional<Aprendizados::Id> Game::TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, const size_t quem) {
+    const std::optional<Aprendizados::Id> nova = CartaDaTrocaDoSemestre(naMesa, quem);
+    if (!nova) return std::nullopt;
+    mSemestre->Trocar(quem);
+    mDiario.Trocou(*mSemestre, quem, naMesa, *nova);
+    SDL_Log("SEMESTRE: trocou uma carta por %s%s", Aprendizados::Da(*nova).chave.c_str(), quem > 0 ? " (aluno 2)" : "");
+    return nova;
+}
+
+void Game::AprenderNoSemestre(const Aprendizados::Id id, const std::vector<Aprendizados::Id>& naMesa, const size_t quem) {
+    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return;
+    mDiario.VaiAprender(*mSemestre, quem, naMesa, id);
+    mSemestre->Escolher(id, quem);
+    SDL_Log("SEMESTRE: aprendeu %s%s", Aprendizados::Da(id).chave.c_str(), quem > 0 ? " (aluno 2)" : "");
+}
+
+void Game::RecusarNoSemestre(const std::vector<Aprendizados::Id>& naMesa, const size_t quem) {
+    if (!mSemestre || !mSemestre->EscolhaPendente(quem)) return;
+    mDiario.VaiRecusar(*mSemestre, quem, naMesa);
+    mSemestre->PularEscolha(quem);
+    SDL_Log("SEMESTRE: recusou as cartas%s", quem > 0 ? " (aluno 2)" : "");
+}
+
+Scene::SceneType Game::CenaDoSemestre() {
+    bool escolhe = false;
+    for (size_t quem = 0; mSemestre && quem < mSemestre->Alunos(); ++quem) {
+        if (!mSemestre->EscolhaPendente(quem)) continue;
+        // A materia ainda nao tem aprendizado: nao ha o que escolher, e o semestre segue.
+        if (CartasDoSemestre(quem).empty()) mSemestre->PularEscolha(quem);
+        else escolhe = true;
+    }
+    return escolhe ? Scene::SceneType::Aprendizado : Scene::SceneType::Semestre;
+}
+
+void Game::SeguirNoSemestre() {
+    if (mSemestre) mSemestre->PorMelhorias(MelhoriasEmJogo());
+    RequestSceneChange(CenaDoSemestre());
+}
+
+void Game::TrancarSemestre() {
+    if (!mSemestre) return;
+    EsquecerSemestreGuardado();
+    mSemestre->Trancar();
+    SDL_Log("SEMESTRE: trancado depois de %d prova(s).", mSemestre->Feitas());
+    RegistrarFimDoSemestre();
+    SairSeOSemestreAcabou();
+}
+
+void Game::RegistrarFimDoSemestre() {
+    if (!mSemestre || !mSemestre->Acabou() || mFimDoSemestreRegistrado) return;
+    mFimDoSemestreRegistrado = true;
+    mDiario.Acabou(*mSemestre);
+    // O semestre trancado antes da primeira prova nao e um semestre.
+    if (mSemestre->Feitas() == 0) return;
+
+    // As horas ja entraram, uma prova de cada vez (RegistrarNotaDoSemestre): aqui, so a soma, para a tela do fim.
+    mHorasDoFimDoSemestre = HorasDoSemestre::DoSemestre(Semestre::Carregadas().horas, mSemestre->Notas());
+    // So vai para a ficha de quem tem uma, e nunca da simulacao: o placar e de gente jogando.
+    if (mSimulacao.Ativa()) return;
+
+    RecordeDoSemestre::Marca marca;
+    marca.provas = mSemestre->Feitas();
+    marca.aprovadas = mSemestre->Aprovadas();
+    marca.cr = mSemestre->CR();
+    marca.concluido = mSemestre->Concluido();
+    marca.quando = Relogio::Agora();
+    marca.sequencia = mSequenciaDoSemestre;
+
+    // Em dupla as provas e o CR sao dos dois; o caderno, o recorde e as mencoes, de cada um.
+    mFrasesDoFimDoSemestre.assign(mSessoes.size(), "");
+    for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
+        if (!ProgressoEGravado(quem)) continue;
+        marca.aprendizados = Aprendizados::Chaves(mSemestre->Caderno(quem));
+        marca.parceiro = Sessao::ParceiroDe(mSessoes, quem);
+
+        Progresso& progresso = mSessoes[quem].progresso;
+        const bool recorde = progresso.RegistrarSemestre(marca, ModoDoRecorde());
+        const auto cosmeticos = std::count_if(Cosmeticos::kLugares.begin(), Cosmeticos::kLugares.end(), [&](const auto lugar) {
+            return CosmeticoDe(quem, lugar) != nullptr;
+        });
+        const std::vector<RecordeDoSemestre::Mencao> novas =
+            progresso.RegistrarMencoes(marca, Semestre::JeitoDe(*mSemestre, quem, static_cast<int>(cosmeticos)));
+        mFrasesDoFimDoSemestre[quem] = RecordeDoSemestre::FraseDoFim(recorde, novas);
+        SDL_Log("SEMESTRE: %d de %d, CR %.2f%s; %zu mencao(oes) nova(s); %d hora(s) complementar(es).", marca.aprovadas,
+                marca.provas, static_cast<double>(marca.cr), recorde ? ", recorde novo" : "", novas.size(), mHorasDoFimDoSemestre);
+        if (!GravarFicha(quem)) {
+            SDL_Log("SEMESTRE: nao consegui gravar o semestre na ficha de %s.", mSessoes[quem].matricula.c_str());
+        }
+    }
+}
+
+std::vector<HorasDoSemestre::Efeitos> Game::MelhoriasEmJogo() const {
+    std::vector<HorasDoSemestre::Efeitos> melhorias;
+    for (const Sessao::Dados& sessao : mSessoes) {
+        melhorias.push_back(HorasDoSemestre::EfeitosDe(Semestre::Carregadas().horas, sessao.progresso.CarteiraDoSemestre().niveis));
+    }
+    return melhorias;
+}
+
+const HorasDoSemestre::Carteira& Game::HorasDe(const std::size_t quem) const {
+    static const HorasDoSemestre::Carteira kNenhuma;
+    return quem < mSessoes.size() ? mSessoes[quem].progresso.CarteiraDoSemestre() : kNenhuma;
+}
+
+int Game::ComprarMelhoria(const HorasDoSemestre::Melhoria m, const std::size_t quem) {
+    if (quem >= mSessoes.size()) return 0;
+    HorasDoSemestre::Carteira carteira = HorasDe(quem);
+    const int preco = HorasDoSemestre::Comprar(Semestre::Carregadas().horas, carteira, m);
+    if (preco == 0) return 0;
+    mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
+    mDiario.ComprouMelhoria(quem, mSessoes.size() > 1, m, carteira.niveis.De(m), preco);
+    SDL_Log("SEMESTRE: %s no nivel %d, por %d hora(s); sobraram %d.", HorasDoSemestre::Chave(m), carteira.niveis.De(m), preco,
+            carteira.horas);
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("SEMESTRE: nao consegui gravar a compra na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return preco;
+}
+
+const Cosmeticos::Armario& Game::ArmarioDe(const std::size_t quem) const {
+    static const Cosmeticos::Armario kNenhum;
+    return quem < mSessoes.size() ? mSessoes[quem].progresso.ArmarioDeCosmeticos() : kNenhum;
+}
+
+const Cosmeticos::Item* Game::CosmeticoDe(const std::size_t quem, const Cosmeticos::Lugar lugar) const {
+    const std::string& chave = ArmarioDe(quem).Usando(lugar);
+    if (chave.empty()) return nullptr;
+    const Cosmeticos::Item* item = Cosmeticos::Carregados().Por(chave);
+    return item && item->lugar == lugar ? item : nullptr;
+}
+
+bool Game::AlternarBroche(const RecordeDoSemestre::Mencao m, const std::size_t quem) {
+    if (quem >= mSessoes.size() || !mSessoes[quem].progresso.AlternarBroche(m)) return false;
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("BROCHES: nao consegui gravar o broche na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return true;
+}
+
+int Game::ComprarCosmetico(const Cosmeticos::Item& item, const std::size_t quem) {
+    if (quem >= mSessoes.size()) return 0;
+    HorasDoSemestre::Carteira carteira = HorasDe(quem);
+    Cosmeticos::Armario armario = ArmarioDe(quem);
+    const int preco = Cosmeticos::Comprar(item, carteira.horas, armario);
+    if (preco == 0) return 0;
+    mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
+    mSessoes[quem].progresso.RestaurarArmario(std::move(armario));
+    mDiario.ComprouCosmetico(quem, mSessoes.size() > 1, item, preco);
+    SDL_Log("COSMETICOS: %s, por %d hora(s); sobraram %d.", item.chave.c_str(), preco, carteira.horas);
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("COSMETICOS: nao consegui gravar a compra na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return preco;
+}
+
+bool Game::AlternarCosmetico(const Cosmeticos::Item& item, const std::size_t quem) {
+    if (quem >= mSessoes.size()) return false;
+    Cosmeticos::Armario armario = ArmarioDe(quem);
+    if (!Cosmeticos::Alternar(item, armario)) return false;
+    mSessoes[quem].progresso.RestaurarArmario(std::move(armario));
+    if (ProgressoEGravado(quem) && !GravarFicha(quem)) {
+        SDL_Log("COSMETICOS: nao consegui gravar a troca na ficha de %s.", mSessoes[quem].matricula.c_str());
+    }
+    return true;
+}
+
+void Game::DarAsHorasDaSimulacao() {
+    for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
+        std::vector<std::string> desconhecidas;
+        HorasDoSemestre::Carteira carteira;
+        carteira.horas = mSimulacao.horas;
+        carteira.niveis = HorasDoSemestre::LerChaves(mSimulacao.MelhoriasDe(quem), &desconhecidas);
+        for (const std::string& d : desconhecidas) SDL_Log("SEMESTRE: --melhorias: nao ha a melhoria '%s'.", d.c_str());
+        desconhecidas.clear();
+        mSessoes[quem].progresso.RestaurarArmario(
+            Cosmeticos::LerChaves(Cosmeticos::Carregados(), mSimulacao.CosmeticosDe(quem), &desconhecidas));
+        for (const std::string& d : desconhecidas) SDL_Log("COSMETICOS: --cosmeticos: nao ha o '%s'.", d.c_str());
+        mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
+    }
+}
+
+void Game::SairSeOSemestreAcabou() const {
+    // A simulacao com --sair-no-fim mede o semestre inteiro: a linha do fim, e sai (como a
+    // RelatorioDaSimulacao faz com a luta).
+    if (!mSemestre || !mSemestre->Acabou() || !mSimulacao.sairNoFim) return;
+    std::printf("SEMESTRE provas=%d aprovadas=%d cr=%.4f concluido=%d trancado=%d\n", mSemestre->Feitas(),
+                mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Concluido() ? 1 : 0,
+                mSemestre->Trancado() ? 1 : 0);
+    std::fflush(stdout);
+    std::exit(0);
+}
+
+void Game::SairDoSemestre() {
+    if (!mSemestre) return;
+    mSemestre.reset();
+    mDiario.Saiu();
+    mSemestreGuardado = false;   // o do disco fica, para continuar
+    mDificuldade = mNivelAntesDoSemestre;
+}
+
+void Game::VoltarAoModoSemestre() {
+    mVoltandoAoModoSemestre = true;
+    RequestSceneChange(Scene::SceneType::EscolhaDaDificuldade);
+}
+
+void Game::SairDaLojaDasHoras() {
+    if (mSemestre) SeguirNoSemestre();
+    else VoltarAoModoSemestre();
+}
+
+bool Game::TirarVoltaAoModoSemestre() {
+    const bool era = mVoltandoAoModoSemestre;
+    mVoltandoAoModoSemestre = false;
+    return era;
 }
 
 bool Game::GravarFicha(const size_t posicao) {

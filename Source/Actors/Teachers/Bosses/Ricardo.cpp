@@ -77,6 +77,7 @@ void Ricardo::OnUpdate(const float deltaTime) {
     AtualizarRelogio();
     AtualizarPipeline(deltaTime);
     AtualizarBlink();
+    DesenharCenario();
 }
 
 void Ricardo::AtualizarBlink() {
@@ -248,16 +249,6 @@ void Ricardo::AtualizarPipeline(const float deltaTime) {
         chip->SetPosition(Ancora::Aproximar(chip->GetPosition(), centros[static_cast<size_t>(s)], kRapidezDoChip, deltaTime));
         if (auto* rb = chip->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
     }
-}
-
-std::vector<BossProjectile*> Ricardo::NoPosto(const char* posto) const {
-    std::vector<BossProjectile*> achados;
-    const auto* batalha = Batalha();
-    if (!batalha || !batalha->GerenteDeProjeteis()) return achados;
-    for (const auto& p : batalha->GerenteDeProjeteis()->GetBossProjectiles()) {
-        if (p && p->GetState() == ActorState::Active && p->Posto() == posto) achados.push_back(p.get());
-    }
-    return achados;
 }
 
 Logica::Porta Ricardo::PortaEm(const float t) const {

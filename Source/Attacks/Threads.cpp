@@ -8,6 +8,8 @@
 #include <cmath>
 #include <limits>
 
+#include "../Motor/Math.h"
+
 namespace Threads {
 
     std::string Nome(const int i) { return "T" + std::to_string(i + 1); }
@@ -339,8 +341,7 @@ namespace Threads {
     }
 
     float Balanco(const float cpu) {
-        constexpr float kDoisPi = 6.28318530718f;
-        return kBalanco * std::sin(kDoisPi * cpu / kPeriodoDoBalanco);
+        return kBalanco * std::sin(Math::TwoPi * cpu / kPeriodoDoBalanco);
     }
 
     std::string Placar(const Escalonador& e, const float t) {

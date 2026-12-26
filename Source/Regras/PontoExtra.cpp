@@ -1,5 +1,5 @@
 //
-// O Ponto Extra do co-op: o feixe ate o parceiro e o escudo em volta dele.
+// O Ponto Extra (PontoExtra.h).
 //
 
 #include "PontoExtra.h"
@@ -53,6 +53,23 @@ namespace PontoExtra {
         return std::clamp(1.0f - (agora - deQuem) / janela, 0.0f, 1.0f);
     }
 
+    int MaisUm(const Bolso& bolso, const int tem) {
+        return tem < bolso.cabem ? tem + 1 : tem;
+    }
+
+    float RaioDaOnda(const float t, const float alcance) {
+        return alcance <= kTelaToda ? RaioDaOnda(t) : std::min(alcance, t * kRapidezDaCurta);
+    }
+
+    float DuracaoDaOnda(const float alcance) {
+        return alcance <= kTelaToda ? kDuracaoDaOnda : alcance / kRapidezDaCurta + kCurtaSeApaga;
+    }
+
+    float BrilhoDaOnda(const float t, const float alcance) {
+        if (alcance <= kTelaToda) return 1.0f - t / kDuracaoDaOnda;
+        return std::clamp((DuracaoDaOnda(alcance) - t) / kCurtaSeApaga, 0.0f, 1.0f);
+    }
+
     int TirosNaSobrecarga(const float sobrecarga, const float entreTiros) {
         if (entreTiros <= 0.0f || sobrecarga <= 0.0f) return 0;
         return static_cast<int>(sobrecarga / entreTiros + 1e-4f);
@@ -61,6 +78,14 @@ namespace PontoExtra {
     float NotaDepois(float nota, const int acertosSofridos, const float porAcerto, const int tiros) {
         for (int i = 0; i < tiros; ++i) nota = Nota::Somar(nota, porAcerto, acertosSofridos);
         return nota;
+    }
+
+    Vector2 Puxao(const Vector2 estrela, const Vector2 aluno, const float dt) {
+        const Vector2 falta = aluno - estrela;
+        const float distancia = falta.Length();
+        if (distancia >= kPuxaDe || distancia <= 0.0f || dt <= 0.0f) return Vector2::Zero;
+        const float rapidez = kPuxaDePerto + (kPuxaDeLonge - kPuxaDePerto) * distancia / kPuxaDe;
+        return falta * std::min(1.0f, rapidez * dt / distancia);
     }
 
     Estrela CairAteOChao(Estrela e, const Vector2 g, const float chao, const float dt) {

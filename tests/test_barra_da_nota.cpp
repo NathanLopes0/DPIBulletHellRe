@@ -49,6 +49,37 @@ TEST_CASE("BarraDaNota: duas quedas seguidas guardam o rastro da primeira, e a q
     CHECK(BarraDaNota::X(-5.0f, 1000) == doctest::Approx(0.0f));
 }
 
+TEST_CASE("BarraDaNota: os raios da nota cheia andam para a direita e nao fogem da altura da barra") {
+    constexpr int kLargura = 1000, kAltura = 28;
+    for (int r = 0; r < BarraDaNota::kRaios; ++r) {
+        for (int q = 0; q < 600; ++q) {
+            const auto raio = BarraDaNota::Raio(r, static_cast<float>(q) * 0.016f, kLargura, kAltura);
+            for (std::size_t i = 0; i < raio.size(); ++i) {
+                CHECK(raio[i].y >= -BarraDaNota::kSobraDoRaio);
+                CHECK(raio[i].y <= static_cast<float>(kAltura) + BarraDaNota::kSobraDoRaio);
+                if (i > 0) CHECK(raio[i].x > raio[i - 1].x);
+            }
+        }
+    }
+    const auto antes = BarraDaNota::Raio(1, 0.10f, kLargura, kAltura);
+    const auto depois = BarraDaNota::Raio(1, 0.20f, kLargura, kAltura);
+    CHECK(depois[0].x > antes[0].x);
+    CHECK(depois[3].y != doctest::Approx(antes[3].y));   // muda de forma
+}
+
+TEST_CASE("BarraDaNota: o 100 perdido aparece inteiro, racha, cai e some") {
+    CHECK(BarraDaNota::QuebraDoCem(-1.0f).opacidade == doctest::Approx(0.0f));
+    const auto inteiro = BarraDaNota::QuebraDoCem(0.1f);
+    CHECK(inteiro.opacidade == doctest::Approx(1.0f));
+    CHECK(inteiro.afastamento == doctest::Approx(0.0f));
+    const auto rachado = BarraDaNota::QuebraDoCem(BarraDaNota::kRachaEm + 0.01f);
+    CHECK(rachado.afastamento > 0.0f);
+    const auto caindo = BarraDaNota::QuebraDoCem(BarraDaNota::kDuracaoDaQuebra - 0.05f);
+    CHECK(caindo.queda > rachado.queda);
+    CHECK(caindo.opacidade < rachado.opacidade);
+    CHECK(BarraDaNota::QuebraDoCem(BarraDaNota::kDuracaoDaQuebra).opacidade == doctest::Approx(0.0f));
+}
+
 TEST_CASE("Carregamento: a barra nao enche num piscar, segura cheia, e o veu some depois") {
     Carregamento::Estado e;
     // O carregamento de verdade acaba de uma vez...

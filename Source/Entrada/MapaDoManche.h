@@ -45,6 +45,8 @@ struct Posicao {
     /// O botao do joystick que e o foco (Painel::TeclaDoFoco): o primeiro livre depois dos tres, no
     /// padrao. No gabinete, o que fica mais perto do manche.
     int foco = 3;
+    /// Outro botao que tambem e o foco: o gatilho esquerdo de um controle (Manches). O painel.json nao o tem.
+    int focoTambem = kNenhum;
 };
 
 struct Configuracao {
@@ -61,6 +63,15 @@ Configuracao Padrao();
 /// O texto de Assets/painel.json. O que falta ou nao se le fica no padrao, e e dito em 'problemas':
 /// um erro no arquivo nao pode impedir o gabinete de abrir.
 Configuracao Ler(const std::string& texto, std::vector<std::string>* problemas);
+
+/// O controle reconhecido (Controles.h) nao usa os numeros do painel.json: o SDL ja sabe onde cada botao
+/// dele fica, e a Leitura sai sempre nesta ordem, a do SDL_GameController. O Botao 1 e o de confirmar (a
+/// cruz, o A), o 2 o de voltar (o circulo, o B), o 3 o quadrado ou o X, e o foco o L2; o triangulo ou o Y e o
+/// Botao 4 das telas, e tambem foca.
+[[nodiscard]] Posicao DoControle(int dispositivo);
+
+/// Onde a Leitura do controle traz o L2, depois dos botoes do SDL.
+constexpr int kGatilhoDoControle = 7;
 
 /// O estado de um joystick num quadro, como o SDL o da.
 struct Leitura {

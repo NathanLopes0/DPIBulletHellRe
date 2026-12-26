@@ -10,7 +10,8 @@
 
 class ExtraPointItem : public Actor {
 public:
-    explicit ExtraPointItem(Scene* scene);
+    /// 'folha': o desenho dele, sem extensao (Boss::FolhaDoPontoExtra); nula, a estrela.
+    explicit ExtraPointItem(Scene* scene, const char* folha = nullptr);
 
     void OnUpdate(float deltaTime) override;
 
@@ -25,9 +26,15 @@ public:
     void Congelar(bool parada);
 
 private:
+    /// O centro do aluno mais perto dos que tem lugar no bolso; vazio, sem nenhum.
+    [[nodiscard]] std::optional<Vector2> QuemPega() const;
+    /// Anda para 'aluno', se ele esta perto (PontoExtra::Puxao); no jogo de plataforma, so ao longo do chao.
+    void IrAte(Vector2 aluno, float deltaTime);
+
     /// A queda no jogo de plataforma (PontoExtra::CairAteOChao).
     void CairNoChao(float deltaTime);
 
+    class DrawBolhaDaEstrelaComponent* mBolha = nullptr;
     std::optional<Plataforma::Lado> mChao;
     float mMargem = 0.0f;
     bool mParada = false;

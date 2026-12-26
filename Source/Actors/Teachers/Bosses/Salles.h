@@ -24,7 +24,6 @@ public:
     explicit Salles(Scene* scene);
     ~Salles() override = default;
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
 
 protected:
     void CustomizeAttackParams(AttackParams &params, const std::string &stateName) override;
@@ -81,7 +80,6 @@ private:
     Pilha::Degrau mDegrauDaPilha;
 
     /// Para onde o professor vai: uma das colunas, e quando ele muda.
-    std::optional<Vector2> mAlvo;
     float mProximaMudanca = 0.0f;
     int mColuna = 1;
     int mLadoDaPilha = 1;   ///< de que lado do professor a pilha pende (Pilha::LadoDaPilha)

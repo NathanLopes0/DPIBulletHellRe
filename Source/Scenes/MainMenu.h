@@ -7,6 +7,7 @@
 #include "Scene.h"
 #include "../Entrada/Borda.h"
 #include "../Entrada/CodigoSecreto.h"
+#include "../Interface/Confirmacao.h"
 #include <memory> // Necessário para std::unique_ptr
 
 #include "NeveDeCena.h"
@@ -17,6 +18,8 @@
 class Font;
 class Actor;
 class DrawCaixaComponent;
+class DrawCartaoComponent;
+class DrawCursorDeMenuComponent;
 class DrawTextComponent;
 
 /// O menu de entrada: por onde o aluno escolhe como comeca.
@@ -60,7 +63,17 @@ private:
     /// A moldura que mostra qual opcao esta em foco. Uma so, que muda de lugar: uma por opcao
     /// obrigaria a apagar e acender todas a cada passo.
     Actor* mSelecaoAtor{};
-    /// "BOTAO 1 confirmar", ao lado da moldura, andando com ela: quem chega ao gabinete nao sabe o que
+    DrawCartaoComponent* mMoldura{};
+    /// As setas de pixels dentro da moldura, e ha quanto tempo elas chegaram nesta opcao.
+    DrawCursorDeMenuComponent* mCursor{};
+    float mNoCursor = 0.0f;
+    /// O pisca da opcao escolhida, antes de a tela trocar.
+    Confirmacao mConfirmacao;
+    /// Anda 'passo' opcoes, dando a volta.
+    void Andar(int passo);
+    /// O que a opcao em foco faz, depois do pisca.
+    void Escolher();
+    /// O Botao 1 e "confirmar", ao lado da moldura, andando com ela: quem chega ao gabinete nao sabe o que
     /// apertar.
     Actor* mDicaAtor{};
     /// O Modo Dupla em foco ganha a moldura e a letra douradas, num pulso lento: o convite para jogar

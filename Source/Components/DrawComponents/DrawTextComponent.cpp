@@ -60,6 +60,13 @@ void DrawTextComponent::SetColor(const Vector3& cor)
     Redesenhar();
 }
 
+float DrawTextComponent::LarguraNatural() const
+{
+    int w = 0;
+    if (!mTextSurface || SDL_QueryTexture(mTextSurface, nullptr, nullptr, &w, nullptr) != 0) return 0.0f;
+    return static_cast<float>(w) / mEscala;
+}
+
 void DrawTextComponent::Draw(SDL_Renderer *renderer)
 {
     if (!IsVisible()) return;

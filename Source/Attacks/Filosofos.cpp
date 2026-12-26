@@ -7,12 +7,14 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../Motor/Math.h"
+
 namespace Filosofos {
 
     namespace {
         const char* const kPonto = " · ";
 
-        constexpr float kGrau = 3.14159265f / 180.0f;
+        constexpr float kGrau = Math::Pi / 180.0f;
 
         int Antes(const int f) { return (f + kFilosofos - 1) % kFilosofos; }
 

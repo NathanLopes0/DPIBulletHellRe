@@ -44,6 +44,42 @@ namespace BarraDaNota {
     /// E as finas, a cada 10.
     constexpr std::array<float, 9> kMarcasFinas = {10, 20, 30, 40, 50, 60, 70, 80, 90};
 
+    // ---- Os raios da nota cheia ----
+    //
+    // Com a nota em 100 a barra fica dourada, e uns raiozinhos a atravessam, da esquerda para a
+    // direita. Saem so do tempo, sem o sorteio da luta: desenhar nao muda a partida.
+
+    struct Ponto {
+        float x = 0.0f;
+        float y = 0.0f;
+    };
+    constexpr int kRaios = 4;
+    constexpr int kPontosDoRaio = 10;
+    constexpr float kComprimentoDoRaio = 150.0f;
+    /// Quantas vezes por segundo o raio muda de forma.
+    constexpr float kFormasPorSegundo = 14.0f;
+    /// Quanto o raio pode passar da barra, para cima e para baixo.
+    constexpr float kSobraDoRaio = 5.0f;
+    /// Os pontos do raio 'qual' (0 a kRaios - 1) no instante 'tempo', a partir do canto de cima da
+    /// barra. Nas pontas da barra parte dele cai fora dela (x < 0 ou x > largura): isso nao se desenha.
+    std::array<Ponto, kPontosDoRaio> Raio(int qual, float tempo, int largura, int altura);
+
+    // ---- O 100 que se perde ----
+
+    /// No acerto que tira o 100 do alcance (Nota::PerdeuACheia), um "100" dourado aparece em cima da
+    /// ponta da barra, racha ao meio, e as metades caem.
+    constexpr float kDuracaoDaQuebra = 1.1f;
+    constexpr float kRachaEm = 0.35f;
+    struct Quebra {
+        float afastamento = 0.0f;   ///< px que cada metade andou para o lado dela
+        float queda = 0.0f;         ///< px que elas cairam
+        float giro = 0.0f;          ///< radianos, cada metade para o lado dela
+        float cinza = 0.0f;         ///< 0 dourado, 1 apagado
+        float opacidade = 0.0f;     ///< 0 a 1
+    };
+    /// A quebra 't' segundos depois do acerto. Antes de 0 e depois de kDuracaoDaQuebra, invisivel.
+    Quebra QuebraDoCem(float t);
+
     /// Onde, em pixels a partir do comeco da barra, cai a nota 'nota' numa barra de 'largura'.
     float X(float nota, int largura);
 }

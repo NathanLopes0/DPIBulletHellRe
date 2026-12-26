@@ -12,15 +12,21 @@
 #include <random>
 
 #include "BattleHUD.h"
+#include "AprendizadosEmCampo.h"
+#include "Agravantes/AgravanteEmCampo.h"
 #include "DesenhoSobreOsAlunos.h"
+#include "EfeitoDaTroca.h"
 #include "EfeitosDaBatalha.h"
 #include "FaixaDaNota.h"
 #include "MolduraDoCampo.h"
+#include "MusicaDaBatalha.h"
 #include "PausaDaBatalha.h"
 #include "PlacarDaFase.h"
+#include "GradeDoSemestre.h"
 #include "RelogioDaFase.h"
 #include "ProjectileManager.h"
 #include "TelaDoResultado.h"
+#include "FormaturaNasPilastras.h"
 #include "../../Motor/AudioSystem.h"
 #include "../../Motor/Font.h"
 #include "../../Interface/Pausa.h"
@@ -30,10 +36,10 @@
 #include "../../Actors/Teachers/Boss.h"
 #include "../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Actors/Teachers/BossFactory/IBossFactory.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
-#include "../../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../../Components/DrawComponents/DrawMolduraDoCampoComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Actors/Teachers/ExtraPointItem.h"
@@ -45,7 +51,6 @@
 #include "../../Regras/Cobertura.h"
 #include "../../Aluno/Matricula.h"
 #include "../../Aluno/Mencoes.h"
-#include "../../Aluno/Horas.h"
 #include "../../Aluno/Rival.h"
 #include "../../Aluno/FichaArquivo.h"
 #include "../../Aluno/ProvaDaSemanaArquivo.h"
@@ -54,14 +59,23 @@
 #include "../../Motor/Relogio.h"
 #include "../../Regras/Destrutivel.h"
 #include "../../Actors/Orientador/Orientador.h"
+#include "../../Curso/Aprendizados/Foco.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/SemestreArquivo.h"
+#include "../../Personagem/PersonagensArquivo.h"
 
 #include "../../Motor/CaminhosArquivo.h"
 #include "../../Motor/Fontes.h"
 #include "DevolutivaDaBatalha.h"
 #include "RegistroDaTentativa.h"
+#include "MedidaDoSemestre.h"
+#include "MelhoriasEmCampo.h"
+#include "CosmeticosEmCampo.h"
+#include "../../Interface/QuadroDasMelhorias.h"
 #include "RelatorioDaSimulacao.h"
 #include "ClaroesDaMoldura.h"
+#include "FundoDaBatalha.h"
+#include "../../Components/DrawComponents/CenasDoFundo.h"
 #include "TelaDeCarregamento.h"
 #include "../../Components/AIComponents/FSMComponent.h"
 
@@ -97,21 +111,7 @@ void Battle::Load() {
     // 1.
     mProjeteis = std::make_unique<ProjectileManager>(this);
 
-    // O registro da tentativa ouve a batalha desde o comeco. Na simulacao ele nao grava: os dados da
-    // pesquisa sao so de gente jogando.
-    mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa()));
-    // E o relatorio da simulacao, quando pedido (--relatorio).
-    if (mGame->ConfiguracaoDaSimulacao().relatorio) {
-        mOuvintes.push_back(std::make_unique<RelatorioDaSimulacao>(mGame->ConfiguracaoDaSimulacao().sairNoFim));
-    }
-    // E a devolutiva, que a tela do resultado mostra no fim.
-    auto devolutiva = std::make_unique<DevolutivaDaBatalha>(mGame->QuantosJogadores(), mCondicao);
-    mDevolutiva = devolutiva.get();
-    mOuvintes.push_back(std::move(devolutiva));
-    // E a contagem das horas complementares.
-    auto contagem = std::make_unique<ContagemDaProva>();
-    mContagem = contagem.get();
-    mOuvintes.push_back(std::move(contagem));
+    MedidaDoSemestre* const medidaDoSemestre = CriarOuvintes();
 
     // Toda batalha comeca em 40, mesmo que o aluno ja tenha tirado mais nesta materia, e sem os
     // acertos de ontem: quem foi atingido ontem nao perde a nota cheia de hoje.
@@ -121,46 +121,21 @@ void Battle::Load() {
     // O modo e a semente antes do chefe: a fabrica e o chefe podem perguntar pelos dois.
     mNivel = mGame->NivelDeDificuldade();
 
-    // O ajuste automatico de dificuldade (Ajuste.h): quem vem reprovando nesta materia ganha uma prova
-    // um pouco mais leve. Na dupla, o menor dos dois degraus; a simulacao diz o dela (--ajuste).
-    {
-        std::vector<int> degraus;
-        for (const Sessao::Dados& s : mGame->Sessoes()) {
-            degraus.push_back(Ajuste::NivelPara(s.progresso.ReprovacoesSeguidas(mMateria),
-                                                s.progresso.Aprovado(mMateria), mNivel));
-        }
-        int degrau = Ajuste::DaDupla(degraus);
-        if (!mCondicao.Ligada(Experimento::Mecanica::Ajuste)) degrau = 0;
-        if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
-        mAjuste = Ajuste::Do(degrau);
-        mConta.DefinirAlivio(mAjuste.perda);
-        if (mAjuste.nivel > 0) {
-            SDL_Log("BATALHA: ajuste de dificuldade no degrau %d (velocidade x%.2f, perda x%.2f)", mAjuste.nivel,
-                    static_cast<double>(mAjuste.velocidade), static_cast<double>(mAjuste.perda));
-        }
-    }
-    // A simulacao prende a semente da luta (--variacao, ou a --semente); o jogo, nao.
-    const auto& sim = mGame->ConfiguracaoDaSimulacao();
-    mSemente = sim.variacao ? *sim.variacao
-             : sim.semente  ? *sim.semente
-                            : Variacao::SementeNova();
-    // A prova da semana: na materia dela, a semente e a da semana - a mesma luta para todo mundo -, e
-    // o sorteador global comeca dela tambem. A simulacao nao a faz: mede com a semente que pediu.
-    mProvaDaSemana = false;
-    if (!sim.Ativa()) {
-        const ProvaDaSemana::Semana semana = ProvaDaSemana::Da(Relogio::Agora());
-        if (ProvaDaSemana::MateriaDa(semana, Materias::Carregadas()) == mMateria) {
-            mProvaDaSemana = true;
-            mSemanaDaProva = semana;
-            mSemente = ProvaDaSemana::Semente(semana);
-            Random::Seed(mSemente);
-        }
-    }
-    SDL_Log("BATALHA: semente %u, modo %s%s", mSemente, Dificuldade::Chave(mNivel),
-            mProvaDaSemana ? " (prova da semana)" : "");
+    EscolherOAjuste();
+    EscolherASemente();
 
     // 2.
     CriarJogadores();
+    // No semestre, o bolso de cada aluno e o do caderno dele: sem a classe Ponto Extra, fechado
+    // (Aprendizados::Estrelas; requisitos-semestre.md, D16). E o Botao 4 so vale com a classe Foco
+    // (Aprendizados::Foco, D20).
+    if (const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr) {
+        for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
+            if (!mJogadores[quem]) continue;
+            mJogadores[quem]->DefinirBolso(andamento->BolsoDe(quem));
+            mJogadores[quem]->LiberarOFoco(Aprendizados::Foco::Liberado(andamento->Caderno(quem)));
+        }
+    }
     // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start). Sorteados
     // so nas materias em que cabem; nas outras, so os que o tutorial da dupla pede.
     if (mJogadores.size() >= 2) {
@@ -176,7 +151,12 @@ void Battle::Load() {
     mColisoes = std::make_unique<Colisoes>(mJogadores, mCorpos, mPontosExtras, *mEfeitos, regras);
     mDesenhoSobreOsAlunos = std::make_unique<DesenhoSobreOsAlunos>(*this);
     mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
-    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), mGame->JeitoDoRodape(), GetPlayfieldBounds());
+    mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), GetPlayfieldBounds(),
+                                              mGame->EmSemestre());
+    if (mGame->EmSemestre()) LigarOSemestre(medidaDoSemestre);
+
+    // Os cosmeticos (CosmeticosEmCampo.h): so com alguem usando algum. Valem em qualquer prova, e so desenham.
+    if (CosmeticosEmCampo::Ha(*this)) mOuvintes.push_back(std::make_unique<CosmeticosEmCampo>(*this));
 
     // Tocando desde o Load, ela comecava por cima de uma tela parada.
 
@@ -184,6 +164,136 @@ void Battle::Load() {
     ComecarCarregamento();
 
 }
+
+MedidaDoSemestre* Battle::CriarOuvintes() {
+    const bool semestre = mGame->EmSemestre();
+    // O registro da tentativa ouve a batalha desde o comeco. Na simulacao ele nao grava: os dados da
+    // pesquisa sao so de gente jogando. A prova do semestre grava, com as colunas que a separam das do
+    // curso (o formato 7 do tentativas.csv; requisitos-semestre.md, S9).
+    mOuvintes.push_back(std::make_unique<RegistroDaTentativa>(!mGame->ConfiguracaoDaSimulacao().Ativa()));
+    // E o relatorio da simulacao, quando pedido (--relatorio). No semestre, a luta nao fecha o jogo: quem
+    // sai no fim e o semestre (Game::RegistrarNotaDoSemestre) - menos na medida de uma etapa so (--etapa).
+    MedidaDoSemestre* medidaDoSemestre = nullptr;
+    if (mGame->ConfiguracaoDaSimulacao().relatorio) {
+        const auto& sim = mGame->ConfiguracaoDaSimulacao();
+        // No semestre, tambem a medida dos poderes: antes do relatorio, que pode fechar o jogo no fim.
+        if (semestre) {
+            auto medida = std::make_unique<MedidaDoSemestre>();
+            medidaDoSemestre = medida.get();
+            mOuvintes.push_back(std::move(medida));
+        }
+        mOuvintes.push_back(std::make_unique<RelatorioDaSimulacao>(sim.sairNoFim && (!semestre || sim.etapa > 0)));
+    }
+    // E a devolutiva, que a tela do resultado mostra no fim.
+    auto devolutiva = std::make_unique<DevolutivaDaBatalha>(mGame->QuantosJogadores(), mCondicao);
+    mDevolutiva = devolutiva.get();
+    mOuvintes.push_back(std::move(devolutiva));
+    // E a contagem que os desafios pedem.
+    auto contagem = std::make_unique<ContagemDaProva>();
+    mContagem = contagem.get();
+    mOuvintes.push_back(std::move(contagem));
+    return medidaDoSemestre;
+}
+
+void Battle::EscolherOAjuste() {
+    const bool semestre = mGame->EmSemestre();
+    // O ajuste automatico de dificuldade (Ajuste.h): quem vem reprovando nesta materia ganha uma prova
+    // um pouco mais leve. Na dupla, o menor dos dois degraus; a simulacao diz o dela (--ajuste).
+    std::vector<int> degraus;
+    for (const Sessao::Dados& s : mGame->Sessoes()) {
+        degraus.push_back(Ajuste::NivelPara(s.progresso.ReprovacoesSeguidas(mMateria),
+                                            s.progresso.Aprovado(mMateria), mNivel));
+    }
+    int degrau = Ajuste::DaDupla(degraus);
+    if (!mCondicao.Ligada(Experimento::Mecanica::Ajuste)) degrau = 0;
+    // O semestre tem a curva dele (Assets/semestre.json), igual para todo mundo: nunca alivia, e nas
+    // ultimas provas aperta.
+    if (semestre) degrau = 0;
+    if (mGame->ConfiguracaoDaSimulacao().ajuste >= 0) degrau = mGame->ConfiguracaoDaSimulacao().ajuste;
+    mAjuste = Ajuste::Do(degrau);
+    const Semestre::Andamento* andamento = semestre ? mGame->SemestreEmCurso() : nullptr;
+    if (andamento && andamento->Atual() && degrau == 0) {
+        mAjuste = Ajuste::ComADupla(Ajuste::Apertada(andamento->Atual()->aperto), andamento->Atual()->apertoDaDupla,
+                                    mGame->QuantosJogadores());
+    }
+    mConta.DefinirAlivio(mAjuste.perda);
+    mConta.DefinirGanho(mAjuste.ganho);
+    if (mAjuste.nivel > 0) {
+        SDL_Log("BATALHA: ajuste de dificuldade no degrau %d (velocidade x%.2f, perda x%.2f)", mAjuste.nivel,
+                static_cast<double>(mAjuste.velocidade), static_cast<double>(mAjuste.perda));
+    }
+}
+
+void Battle::EscolherASemente() {
+    const bool semestre = mGame->EmSemestre();
+    // A simulacao prende a semente da luta (--variacao, ou a --semente); o jogo, nao.
+    const auto& sim = mGame->ConfiguracaoDaSimulacao();
+    mSemente = sim.variacao ? *sim.variacao
+             : sim.semente  ? *sim.semente
+                            : Variacao::SementeNova();
+    // A prova da semana: na materia dela, a semente e a da semana - a mesma luta para todo mundo -, e
+    // o sorteador global comeca dela tambem. A simulacao nao a faz: mede com a semente que pediu.
+    mProvaDaSemana = false;
+    if (semestre) {
+        // A prova do semestre tem a semente dela, presa na do semestre (Semestre::SementeDaProva), e o
+        // sorteador global comeca dela: a mesma semente, o mesmo semestre. E nunca e a prova da semana.
+        mSemente = mGame->SementeDaProvaDoSemestre();
+        Random::Seed(mSemente);
+    } else if (!sim.Ativa()) {
+        const ProvaDaSemana::Semana semana = ProvaDaSemana::Da(Relogio::Agora());
+        if (ProvaDaSemana::MateriaDa(semana, Materias::Carregadas()) == mMateria) {
+            mProvaDaSemana = true;
+            mSemanaDaProva = semana;
+            mSemente = ProvaDaSemana::Semente(semana);
+            Random::Seed(mSemente);
+        }
+    }
+    SDL_Log("BATALHA: semente %u, modo %s%s", mSemente, Dificuldade::Chave(mNivel),
+            mProvaDaSemana ? " (prova da semana)" : semestre ? " (semestre)" : "");
+}
+
+void Battle::LigarOSemestre(MedidaDoSemestre* medidaDoSemestre) {
+    const Semestre::Andamento* andamento = mGame->SemestreEmCurso();
+    if (!andamento) return;
+
+    // O que cada aluno aprendeu no semestre vale na luta (AprendizadosEmCampo.h): so no semestre, e so
+    // com algum aprendizado - fora dele, nada disto nasce (requisitos-semestre.md, P1).
+    mAprendizados.assign(mJogadores.size(), nullptr);
+    for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
+        if (!mJogadores[quem] || andamento->Caderno(quem).Vazio()) continue;
+        auto aprendizados = std::make_unique<AprendizadosEmCampo>(
+            *this, *mJogadores[quem], andamento->Caderno(quem), quem > 0 ? &andamento->Caderno(0) : nullptr);
+        aprendizados->Medir(medidaDoSemestre);
+        mAprendizados[quem] = aprendizados.get();
+        mOuvintes.push_back(std::move(aprendizados));
+    }
+    // As conexoes com uma peca em cada caderno.
+    if (mAprendizados.size() == 2 && mAprendizados[0] && mAprendizados[1]) {
+        AprendizadosEmCampo::Ligar(*mAprendizados[0], *mAprendizados[1]);
+    }
+
+    // O agravante da etapa (S7, AgravanteEmCampo.h): so no semestre, na etapa com agravante e na materia
+    // que ja tem o dela - fora disso, nada disto nasce (P1).
+    if (andamento->Atual() && andamento->Atual()->agravante > 0 && !mJogadores.empty() && mJogadores[0]) {
+        const Semestre::Prova& prova = *andamento->Atual();
+        if (const Materias::Materia* m = Materias::Carregadas().Por(prova.materia)) {
+            if (const auto id = Agravantes::DaMateria(m->codigo)) {
+                mOuvintes.push_back(std::make_unique<AgravanteEmCampo>(*this, mJogadores, *id, prova.agravante));
+            }
+        }
+    }
+
+    // O que as horas complementares de cada um compraram e que mexe na nota (MelhoriasEmCampo.h): so no
+    // semestre, e so com quem tenha alguma dessas (P1).
+    std::vector<HorasDoSemestre::Efeitos> melhorias;
+    for (size_t quem = 0; quem < andamento->Alunos(); ++quem) melhorias.push_back(andamento->Melhorias(quem));
+    if (std::any_of(melhorias.begin(), melhorias.end(), [](const auto& e) { return e.NaLuta(); })) {
+        auto emCampo = std::make_unique<MelhoriasEmCampo>(*this, std::move(melhorias));
+        mMelhorias = emCampo.get();
+        mOuvintes.push_back(std::move(emCampo));
+    }
+}
+
 void Battle::CriarChefe() {
 
     if (IBossFactory *factory = mGame->GetFactory(mMateria)) {
@@ -194,6 +304,7 @@ void Battle::CriarChefe() {
         // O original e o primeiro corpo.
         mCorpos.clear();
         if (mChefe) mCorpos.push_back(mChefe);
+        if (mChefe && mChefe->SoPagaNoQueEntrega()) mConta.GuardarOsGanhos();
 
         mChefe->SetPosition(Vector2(static_cast<float>(mGame->GetWindowWidth())/2.0f,
                                         static_cast<float>(mGame->GetWindowHeight())/6.0f));
@@ -233,10 +344,13 @@ void Battle::CriarHUD() {
 
     // Cria a HUD para segurar todas as infos.
     mHUD = std::make_unique<BattleHUD>(this);
+    const Materias::Materia* aqui = Materias::Carregadas().Por(mMateria);
     mMoldura = std::make_unique<MolduraDoCampo>(*this, GetPlayfieldBounds(), mGame->GetWindowWidth(),
-                                                mGame->GetWindowHeight(), mJogadores);
+                                                mGame->GetWindowHeight(), mJogadores,
+                                                aqui ? CenasDoFundo::Da(aqui->codigo) : nullptr);
     mEfeitos = std::make_unique<EfeitosDaBatalha>(*this);
     mOuvintes.push_back(std::make_unique<ClaroesDaMoldura>(mMoldura->Desenho()));
+    mOuvintes.push_back(std::make_unique<FundoDaBatalha>(mMoldura->Fundo()));
 
     // A capsula do tempo segue o professor, e o BattleHUD a esvazia.
     if (mChefe) {
@@ -254,7 +368,13 @@ void Battle::CriarHUD() {
     mFonteDoPlacar = std::make_unique<Font>();
     mFonteDoPlacar->Load(Caminhos::Asset(Fontes::kPlacar));
     mPlacar = std::make_unique<PlacarDaFase>(*this, mFonteDoPlacar.get(), mMoldura->AreaDoAluno().esquerda);
-    CriarIntercambio();
+    // No semestre, no canto de cima a direita, a grade das provas e o caderno (requisitos-semestre.md, S8).
+    // Fora dele, nada nasce.
+    if (const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr) {
+        mGradeDoSemestre = std::make_unique<GradeDoSemestre>(*this, mFonteDaNota.get(), mMoldura->AreaDoAluno().direita,
+                                                             *andamento, Materias::Carregadas());
+    }
+    mEfeitoDaTroca = std::make_unique<EfeitoDaTroca>(*this);
 
 }
 void Battle::CriarJogadores() {
@@ -290,26 +410,6 @@ void Battle::AtualizarPlacar() {
                                                                   : mChefe->TituloDaFase(mChefe->FaseAtual()));
 }
 
-void Battle::CriarIntercambio() {
-
-    // Um marcador por aluno, do tamanho dele.
-    for (const Player* jogador : mJogadores) {
-        if (!jogador) continue;
-        const auto* sprite = jogador->GetComponent<DrawAnimatedComponent>();
-        const int largura = sprite ? sprite->GetSpriteWidth()  : 32;
-        const int altura  = sprite ? sprite->GetSpriteHeight() : 48;
-
-        auto marcador = std::make_unique<Actor>(this);
-        auto contorno = marcador->AddComponent<DrawCaixaComponent>(
-            largura + 8, altura + 8, SDL_Color{235, 235, 225, 220}, SDL_Color{0, 0, 0, 0},
-            2, kOrdemDoMarcador);
-        contorno->SetIsVisible(false);
-
-        mMarcadoresDoIntercambio.push_back(marcador.get());
-        this->AddActor(std::move(marcador));
-    }
-}
-
 void Battle::AtualizarIntercambio(const float deltaTime) {
     if (!mChefe) return;
 
@@ -338,17 +438,12 @@ void Battle::AtualizarIntercambio(const float deltaTime) {
         for (size_t i = 0; i < mJogadores.size() && i < destinos.size(); ++i) {
             if (mJogadores[i]) mJogadores[i]->SetPosition(destinos[i]);
         }
+        mEfeitoDaTroca->Trocou(posicoes, destinos);
         // O chefe fica sabendo, depois que os alunos ja estao no lugar novo.
         mChefe->OnIntercambio();
     }
 
-    const bool aceso = Intercambio::Avisando(mRelogioDoIntercambio);
-    for (size_t i = 0; i < mMarcadoresDoIntercambio.size(); ++i) {
-        Actor* marcador = mMarcadoresDoIntercambio[i];
-        if (!marcador) continue;
-        if (i < destinos.size()) marcador->SetPosition(destinos[i]);
-        marcador->GetComponent<DrawCaixaComponent>()->SetIsVisible(aceso && i < destinos.size());
-    }
+    mEfeitoDaTroca->Atualizar(deltaTime, Intercambio::Proximidade(mRelogioDoIntercambio), posicoes, destinos);
 }
 
 void Battle::ComecarCarregamento() {
@@ -400,19 +495,11 @@ void Battle::TerminarCarregamento() {
     mTelaDeCarregamento->Remover();
     mTelaDeCarregamento.reset();
 
-    if (mGame->GetAudio() && !mMusica.IsValid()) {
-        // A materia pode pedir a sua (a secreta tem a dela); senao, a de sempre.
-        const Materias::Materia* materia = Materias::Carregadas().Por(mMateria);
-        const std::string musica = materia && !materia->musica.empty() ? materia->musica : Materias::kMusicaPadrao;
-        mMusica = mGame->GetAudio()->PlaySound(musica, true);
-        if (!mMusica.IsValid() && musica != Materias::kMusicaPadrao) {
-            SDL_Log("BATALHA: a musica %s nao tocou; vai a de sempre.", musica.c_str());
-            mMusica = mGame->GetAudio()->PlaySound(Materias::kMusicaPadrao, true);
-        } else if (mMusica.IsValid()) {
-            SDL_Log("BATALHA: tocando %s.", musica.c_str());
-        }
-        mGame->GetAudio()->SetSoundVolume(mMusica, kVolumeDaMusica);
-    }
+    // A etapa do semestre e a materia podem pedir a sua (as provas mais dificeis, a secreta e o TCC tem a delas).
+    const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
+    const Semestre::Etapa* etapa = andamento ? Semestre::Carregadas().EtapaDe(andamento->Feitas()) : nullptr;
+    mMusica = std::make_unique<MusicaDaBatalha>(mGame->GetAudio());
+    mMusica->Comecar(Materias::Carregadas().Por(mMateria), etapa ? etapa->musica : Materias::Musica{});
 
     // Reativa o Player, pausado em ComecarCarregamento().
     for (Player* jogador : mJogadores) {
@@ -459,6 +546,10 @@ void Battle::OnUpdate(float deltaTime) {
     if (mAcabando) {
         // O ClearBossProjectiles() de EncerrarBatalha apenas marca os projeteis.
         if (mProjeteis) mProjeteis->Cleanup();
+        if (mFormatura) {
+            mFormatura->Atualizar(deltaTime);
+            if (!mResultado && mFormatura->Terminou()) AbrirOPainelDoResultado();
+        }
         if (mResultado) mResultado->Avancar(deltaTime);
         return;
     }
@@ -480,7 +571,7 @@ void Battle::OnUpdate(float deltaTime) {
     MostrarOsConvites();
     AtualizarOsBrancos(deltaTime);
     AtualizarOsMomentos(deltaTime);
-    mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira(), mGame && mGame->MostrarHitbox());
+    mDesenhoSobreOsAlunos->Atualizar(deltaTime, mJogadores, FocoDaMira());
     mEstudoEmGrupo = std::max(0.0f, mEstudoEmGrupo - deltaTime);
     if (mMedidorDaDupla && mCondicao.Ligada(Experimento::Mecanica::Medidor)) {
         mMedidorDaDupla->Atualizar(deltaTime, mMedidorDaAjuda.Fracao(0), mMedidorDaAjuda.Fracao(1),
@@ -492,10 +583,11 @@ void Battle::OnUpdate(float deltaTime) {
     mEfeitos->Desenhar(deltaTime, mFaixa->Ponta(mConta.Valor()));
 
     if (mHUD) mHUD->OnUpdate(deltaTime, mChefe && mChefe->Congelado());
+    if (mMusica) mMusica->SeguirORelogio(deltaTime, mChefe && mChefe->Congelado());
     if (mCapturando > 0.0f) mCapturando = std::max(0.0f, mCapturando - deltaTime);
 
     if (mRelogio && mChefe && mHUD) mRelogio->Seguir(*mChefe, mHUD->Restante());
-    mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f);
+    mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f, Nota::PerdeuACheia(mConta.AcertosSofridos()));
 
     AtualizarIntercambio(deltaTime);
     AtualizarPlacar();
@@ -508,6 +600,10 @@ void Battle::OnUpdate(float deltaTime) {
 
     if (mAvisoDeFaseLimpa > 0.0f) mAvisoDeFaseLimpa -= deltaTime;
     Avisar([&](OuvinteDaBatalha& o) { o.AoFimDoQuadro(*this); });
+    // No semestre, a recarga de cada aprendizado na grade do canto (requisitos-semestre.md, S8).
+    for (size_t quem = 0; mGradeDoSemestre && quem < mAprendizados.size(); ++quem) {
+        if (mAprendizados[quem]) mGradeDoSemestre->Recarregar(quem, mAprendizados[quem]->Recargas());
+    }
 
     // Se a nota cair a 0, termina a fase.
     if (mConta.Valor() <= 0 && !mGame->ConfiguracaoDaSimulacao().imortal) {
@@ -524,19 +620,27 @@ void Battle::OnProcessInput(const Uint8* keyState) {
     // abriria e fecharia a pausa a cada quadro.
     const bool esc = keyState[SDL_SCANCODE_ESCAPE] != 0 || Painel::AlgumApertado(keyState, Painel::Sistema::Start);
     const bool escNovo = mBordaEsc.Bateu(esc);
+    const bool selectNovo = mBordaSelect.Bateu(Painel::AlgumApertado(keyState, Painel::Sistema::Select));
 
     if (mAcabando) {
         if (mResultado) mResultado->Processar(keyState);
+        else if (mFormatura) mFormatura->Processar(keyState);
         return;
     }
     if (!mPausa) return;
     if (mPausa->Aberta()) {
-        switch (mPausa->Processar(keyState, escNovo)) {
+        switch (mPausa->Processar(keyState, escNovo, selectNovo)) {
             case PausaDaBatalha::Pedido::Recomecar:
                 // A mesma materia, de novo e do zero: a troca de cena refaz a batalha com o que o Game guarda.
                 SairDaBatalha(SceneType::Battle);
                 break;
             case PausaDaBatalha::Pedido::Sair:
+                // No semestre, quem sai pela pausa tranca o semestre, e ve o fim dele.
+                if (mGame->EmSemestre()) {
+                    mGame->TrancarSemestre();
+                    SairDaBatalha(SceneType::Semestre);
+                    break;
+                }
                 SairDaBatalha(SceneType::StageSelect);
                 break;
             case PausaDaBatalha::Pedido::Nada:
@@ -545,7 +649,11 @@ void Battle::OnProcessInput(const Uint8* keyState) {
         return;
     }
     // Na contagem, a pausa reabre o menu: quem se arrependeu de voltar nao precisa esperar o 1.
-    if (escNovo && Pausa::PodePausar(mGame->NoGabinete(), EmCombate())) AbrirPausa();
+    if ((escNovo || selectNovo) && Pausa::PodePausar(mGame->NoGabinete(), EmCombate())) {
+        AbrirPausa();
+        // O SELECT vai direto para as opcoes; a volta delas e para o menu da pausa.
+        if (selectNovo) mPausa->AbrirAsOpcoes();
+    }
 }
 
 void Battle::AoPerderOFoco() {
@@ -562,12 +670,12 @@ void Battle::AbrirPausa() {
     for (Player* jogador : mJogadores) {
         if (jogador) if (auto* rb = jogador->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
     }
-    if (mGame->GetAudio()) mGame->GetAudio()->PauseSound(mMusica);
+    if (mMusica) mMusica->Pausar();
 }
 
 void Battle::Retomar() {
     mAtoresCongelados = false;
-    if (mGame->GetAudio()) mGame->GetAudio()->ResumeSound(mMusica);
+    if (mMusica) mMusica->Retomar();
 }
 
 void Battle::SairDaBatalha(const SceneType destino) {
@@ -611,8 +719,7 @@ void Battle::VerificarColisoes() {
     }
 }
 
-std::string Battle::EntrarNoRankingDaSemana(int& posicao) {
-    posicao = 0;
+std::string Battle::EntrarNoRankingDaSemana() {
     const bool dupla = mJogadores.size() > 1;
     const bool dificil = mNivel == Dificuldade::Nivel::Dificil;
     const std::string quando = Relogio::Agora();
@@ -636,16 +743,22 @@ std::string Battle::EntrarNoRankingDaSemana(int& posicao) {
     if (quem.empty()) return "";
 
     const auto ranking = ProvaDaSemana::Ranking(ProvaDaSemana::Carregar(), mSemanaDaProva, dupla, dificil);
-    posicao = ProvaDaSemana::PosicaoDe(ranking, quem);
+    const int posicao = ProvaDaSemana::PosicaoDe(ranking, quem);
     if (posicao <= 0) return "";
     return std::to_string(posicao) + "º de " + std::to_string(ranking.size());
 }
 
+void Battle::DeixarPendencia(std::function<void()> fechar, const void* dono) {
+    mPendencias.erase(std::remove_if(mPendencias.begin(), mPendencias.end(),
+                                     [dono](const auto& pendencia) { return pendencia.first == dono; }),
+                      mPendencias.end());
+    if (fechar) mPendencias.emplace_back(dono, std::move(fechar));
+}
+
 void Battle::FecharPendencias() {
-    if (!mPendencia) return;
-    const auto fechar = std::move(mPendencia);
-    mPendencia = nullptr;
-    fechar();
+    const auto pendencias = std::move(mPendencias);
+    mPendencias.clear();
+    for (const auto& [dono, fechar] : pendencias) fechar();
 }
 
 void Battle::CapturarAcertos(const float segundos, std::function<void(Player&)> aoCapturar) {
@@ -659,8 +772,16 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
         if (mAoCapturar) mAoCapturar(aluno);
         return;
     }
-    const float perda = mConta.Descer(multiplicador);
+    // O snapshot do semestre desfaz o acerto: a VM restaura, e a nota fica (AprendizadosEmCampo.h).
+    for (AprendizadosEmCampo* aprendizados : mAprendizados) {
+        if (aprendizados && aprendizados->DesfazerOAcerto(aluno)) return;
+    }
+    // O atestado das horas complementares: o acerto conta, e a nota fica.
+    const bool perdoado = mMelhorias && mMelhorias->Perdoar(PosicaoDoAluno(&aluno), aluno.GetPosition());
+    const float perda = mConta.Descer(perdoado ? 0.0f : multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
+    // O perdoado ja tem o som dele (MelhoriasEmCampo).
+    if (!perdoado) TocarODano();
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
     ErrouNoBranco(aluno);
 }
@@ -668,8 +789,7 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
 bool Battle::AcertarOAluno(Player& aluno, const std::string& causa) {
     if (!EmCombate() || aluno.EstaInvencivel()) return false;
     aluno.DefinirInvencivel(true);
-    const auto* colisor = ColisorDe(&aluno);
-    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     AlunoAcertado(aluno, causa, 1.0f, false);
     return true;
 }
@@ -678,9 +798,13 @@ void Battle::GolpearSemContar(Player& aluno, const float nota) {
     if (!EmCombate()) return;
     mConta.Definir(nota);
     aluno.DefinirInvencivel(true);
-    const auto* colisor = ColisorDe(&aluno);
-    Faiscar(colisor ? colisor->GetCenter() : aluno.GetPosition(), Hud::Faisca::Dano);
+    Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     if (mMoldura) mMoldura->Desenho().Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
+    TocarODano();
+}
+
+void Battle::TocarODano() {
+    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("dano.wav", false);
 }
 
 void Battle::ErrouNoBranco(Player& aluno) {
@@ -698,11 +822,7 @@ void Battle::ErrouNoBranco(Player& aluno) {
 void Battle::AtualizarOsBrancos(const float deltaTime) {
     if (mJogadores.size() < 2 || !mJogadores[0] || !mJogadores[1]) return;
     const bool ligado = mCondicao.Ligada(Experimento::Mecanica::Branco);
-    const auto centro = [&](const Player* p) {
-        const auto* c = ColisorDe(p);
-        return c ? c->GetCenter() : p->GetPosition();
-    };
-    const bool perto = (centro(mJogadores[0]) - centro(mJogadores[1])).Length() <= Branco::kAlcance;
+    const bool perto = (CentroDe(*mJogadores[0]) - CentroDe(*mJogadores[1])).Length() <= Branco::kAlcance;
 
     bool explicou = false;
     for (size_t i = 0; i < 2; ++i) {
@@ -739,8 +859,7 @@ void Battle::AtualizarOsBrancos(const float deltaTime) {
 }
 
 Vector2 Battle::CentroDoAluno(const Player* p) const {
-    const auto* c = p ? ColisorDe(p) : nullptr;
-    return c ? c->GetCenter() : (p ? p->GetPosition() : Vector2::Zero);
+    return p ? CentroDe(*p) : Vector2::Zero;
 }
 
 bool Battle::NaTurma(const Player* quem) const {
@@ -876,8 +995,7 @@ bool Battle::CadeadoAcertado(const PlayerProjectile& tiro, const std::size_t met
 }
 
 void Battle::CortadoPeloFio(const BossProjectile& projetil) {
-    const auto* c = projetil.GetComponent<CircleColliderComponent>();
-    CortouComOFio(c ? c->GetCenter() : projetil.GetPosition());
+    CortouComOFio(CentroDe(projetil));
 }
 
 void Battle::CortouComOFio(const Vector2 onde) {
@@ -894,17 +1012,16 @@ void Battle::ExplicouAMateria(const std::size_t explicador, const std::size_t ex
     Player* colega = mJogadores[explicado];
     Avisar([&](OuvinteDaBatalha& o) { o.AoExplicar(*this, *quem, *colega); });
     ++mFeitos.explicacoes;
-    const auto* c = ColisorDe(colega);
-    const Vector2 onde = c ? c->GetCenter() : colega->GetPosition();
+    const Vector2 onde = CentroDe(*colega);
     EncherOMedidor(explicador, Ajuda::Pontos(Ajuda::Tipo::Explicacao) * fracao, onde);
     mEfeitos->Faiscar(onde, Hud::Faisca::Coleta);
-    // O valeu: o coracao sobe de quem foi ajudado, na cor de quem ajudou.
+    // O valeu: a joinha sobe de quem foi ajudado, na cor de quem ajudou.
     if (mCondicao.Ligada(Experimento::Mecanica::Valeu)) mDesenhoSobreOsAlunos->Valeu(colega, explicador);
 }
 
-void Battle::AlunoRaspou(Player& aluno, const Vector2& onde) {
+void Battle::AlunoRaspou(Player& aluno, const BossProjectile& projetil, const Vector2& onde) {
     // A medida conta sempre; o experimento sem raspao so nao paga nem acende.
-    Avisar([&](OuvinteDaBatalha& o) { o.AoRaspar(*this, aluno); });
+    Avisar([&](OuvinteDaBatalha& o) { o.AoRaspar(*this, aluno, projetil); });
     if (!mCondicao.Ligada(Experimento::Mecanica::Raspao)) return;
     mConta.Subir(mConta.PorJogador(Raspao::kGanho));
     mEfeitos->Faiscar(onde, Hud::Faisca::Raspao);
@@ -935,8 +1052,10 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
         const float fator = mCondicao.Ligada(Experimento::Mecanica::Perto) ? fatorDaDistancia : 1.0f;
         // A Duvida da turma vale mais, e e uma ajuda: enche o lado de quem perguntou.
         const float turma = tiro.DaTurma() ? Juntos::kFatorDaTurma : 1.0f;
+        // E a de quem tem a Bolsa de Pesquisa, um pouco mais.
+        const float bolsa = mMelhorias ? mMelhorias->Ganho(quem) : 1.0f;
         mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f) *
-                                       FatorDaDupla() * turma));
+                                       FatorDaDupla() * turma * tiro.Peso() * bolsa));
         if (tiro.DaTurma() && quem >= 0) {
             const Player& aluno = *mJogadores[static_cast<size_t>(quem)];
             Avisar([&](OuvinteDaBatalha& o) { o.AoPerguntarEmTurma(*this, aluno); });
@@ -953,10 +1072,11 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
     if (mOrientador && PosicaoDoAluno(tiro.Dono()) >= 0) mOrientador->Carregar();
 }
 
-void Battle::PontoExtraPego(Player& aluno, const bool primeiroDoQuadro) {
-    Avisar([&](OuvinteDaBatalha& o) { o.AoPegarPontoExtra(*this, aluno); });
+void Battle::PontoExtraPego(Player& aluno, const bool coube, const bool primeiroDoQuadro) {
+    Avisar([&](OuvinteDaBatalha& o) { o.AoPegarPontoExtra(*this, aluno, coube); });
+    if (coube && mChefe) mChefe->AoPegaremOPontoExtra(CentroDe(aluno));
     // O som toca uma vez por quadro, por mais Pontos Extras que se peguem nele.
-    if (primeiroDoQuadro) mGame->GetAudio()->PlaySound("powerup.wav", false);
+    if (primeiroDoQuadro) mGame->GetAudio()->PlaySound("ponto_extra.wav", false);
 }
 
 Cobertura::Aluno Battle::AlunoDaCobertura(const Player* aluno) const {
@@ -967,6 +1087,7 @@ Cobertura::Aluno Battle::AlunoDaCobertura(const Player* aluno) const {
 }
 
 bool Battle::ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectile& projetil) {
+    Avisar([&](OuvinteDaBatalha& o) { o.AoDerrubar(*this, tiro.Dono(), projetil.GetPosition()); });
     // So na dupla, e so o tiro de um aluno.
     const int quem = PosicaoDoAluno(tiro.Dono());
     if (quem < 0 || mJogadores.size() < 2) return false;
@@ -1087,6 +1208,7 @@ void Battle::AoMudarDeFase(const float novaDuracao) {
     if (mHUD) {
         mHUD->ResetTimeBar(novaDuracao);
     }
+    if (mMusica) mMusica->AoMudarDeFase(novaDuracao);
 
     // O FSM ja esta na fase nova quando avisa (FSMComponent::SetState).
     const auto* fsm = mChefe ? mChefe->GetComponent<FSMComponent>() : nullptr;
@@ -1199,10 +1321,11 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     Player* oOutro = OutroJogador(quemGastou);
 
     if (!oOutro) {
-        // Sozinho, o Ponto Extra limpa a tela, como sempre fez.
-        const auto* colisor = ColisorDe(quemGastou);
-        mEfeitos->SoltarOnda(colisor ? colisor->GetCenter() : quemGastou->GetPosition());
-        mEfeitos->Faiscar(colisor ? colisor->GetCenter() : quemGastou->GetPosition(), Hud::Faisca::Coleta);
+        // Sozinho, o Ponto Extra limpa a tela, como sempre fez. No semestre, quem diz o que ele faz sao os
+        // poderes do aluno, no aviso ai em cima (AprendizadosEmCampo::AoUsarPontoExtra).
+        const Vector2 centro = CentroDe(*quemGastou);
+        if (!mGame->EmSemestre()) mEfeitos->SoltarOnda(centro);
+        mEfeitos->Faiscar(centro, Hud::Faisca::Coleta);
         return;
     }
 
@@ -1229,10 +1352,7 @@ void Battle::AoGastarPontoExtra(Player* quemGastou) {
     Avisar([&](OuvinteDaBatalha& o) { o.AoSincronizar(*this); });
     ++mFeitos.sincronias;
     if (!mCondicao.Ligada(Experimento::Mecanica::Sincronia)) return;
-    const auto* a = ColisorDe(quemGastou);
-    const auto* b = ColisorDe(oOutro);
-    const Vector2 meio = ((a ? a->GetCenter() : quemGastou->GetPosition()) +
-                          (b ? b->GetCenter() : oOutro->GetPosition())) * 0.5f;
+    const Vector2 meio = (CentroDe(*quemGastou) + CentroDe(*oOutro)) * 0.5f;
     mEfeitos->SoltarOnda(meio);
     mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
     // A sincronia e dos dois: metade para cada lado do medidor.
@@ -1261,13 +1381,12 @@ void Battle::ComecarOEstudoEmGrupo() {
     Vector2 meio = Vector2::Zero;
     for (Player* p : mJogadores) {
         if (!p) continue;
-        const auto* c = ColisorDe(p);
-        meio += (c ? c->GetCenter() : p->GetPosition()) * (1.0f / static_cast<float>(mJogadores.size()));
+        meio += CentroDe(*p) * (1.0f / static_cast<float>(mJogadores.size()));
         p->GanharPontoExtra();
     }
     mEfeitos->SoltarOnda(meio);
     mEfeitos->Faiscar(meio, Hud::Faisca::Coleta);
-    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("powerup.wav", false);
+    if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("ponto_extra.wav", false);
 }
 
 float Battle::FatorDaDupla() const {
@@ -1290,7 +1409,7 @@ void Battle::MostrarOsConvites() {
         Player* parceiro = mJogadores[1 - i];
         const float resto = PontoExtra::RestoDoConvite(mRelogioDaLuta, mUltimoPontoExtra[i], JanelaDaSincronia());
         if (!parceiro || resto <= 0.0f || !parceiro->PodeGastarPontoExtra()) continue;
-        mDesenhoSobreOsAlunos->Convite(parceiro, resto);
+        mDesenhoSobreOsAlunos->Convite(parceiro, 1 - i, resto);
     }
 }
 
@@ -1306,7 +1425,7 @@ void Battle::Faiscar(const Vector2& onde, const Hud::Faisca tipo) {
 }
 
 void Battle::SoltarPontoExtra(Vector2 position) {
-    auto item = std::make_unique<ExtraPointItem>(this);
+    auto item = std::make_unique<ExtraPointItem>(this, mChefe ? mChefe->FolhaDoPontoExtra() : nullptr);
     item->SetPosition(position);
     // No jogo de plataforma do Lucas Ferreira, ja nasce caindo para o chao de agora; e, com o campo
     // pausado pelo menu da camera, nasce parada.
@@ -1316,6 +1435,14 @@ void Battle::SoltarPontoExtra(Vector2 position) {
     mPontosExtras.emplace_back(item.get());
 
     AddActor(std::move(item));
+}
+
+void Battle::ProfessorSoltaPontoExtra(const Vector2 position) {
+    if (!mGame->EmSemestre()) SoltarPontoExtra(position);
+}
+
+void Battle::SoltarOnda(const Vector2 centro, const float alcance, const std::optional<SDL_Color> cor) {
+    if (mEfeitos) mEfeitos->SoltarOnda(centro, alcance, cor);
 }
 
 void Battle::DefinirChaoDosPontosExtras(const std::optional<Plataforma::Lado> lado, const float margem) {
@@ -1332,12 +1459,6 @@ void Battle::MoverPontosExtras(const Vector2 passo) {
     }
 }
 
-void Battle::DefinirVolumeDaMusica(const float fator) {
-    if (!mGame->GetAudio() || !mMusica.IsValid()) return;
-    const int volume = static_cast<int>(std::lround(static_cast<float>(kVolumeDaMusica) * std::max(0.0f, fator)));
-    mGame->GetAudio()->SetSoundVolume(mMusica, std::clamp(volume, 0, 128));
-}
-
 void Battle::CongelarPontosExtras(const bool parada) {
     mPontosExtrasParados = parada;
     for (ExtraPointItem* item : mPontosExtras) {
@@ -1351,7 +1472,7 @@ void Battle::DestruirANota(std::string frase) {
     mNotaDestruida = true;
     mConta.Definir(0.0f);
     // A faixa para de andar com a luta: o zero tem de estar nela antes.
-    if (mFaixa) mFaixa->Atualizar(0.0f, false);
+    if (mFaixa) mFaixa->Atualizar(0.0f, false, Nota::PerdeuACheia(mConta.AcertosSofridos()));
     EncerrarBatalha(false);
 }
 
@@ -1381,13 +1502,27 @@ void Battle::EncerrarBatalha(bool aprovado) {
 
     Resultado::Resumo resumo = ResumoDaLuta(aprovado);
 
+    // O semestre se registra a parte (requisitos-semestre.md, D11): nada vai para a ficha - nem a nota,
+    // nem o recorde, as mencoes, o rival ou o capelo -, e a nota vai para o andamento dele.
+    if (mGame->EmSemestre()) {
+        resumo.temFicha = false;
+        std::vector<int> estrelas;
+        for (const Player* aluno : mJogadores) estrelas.push_back(aluno ? aluno->PontosExtras() : 0);
+        const int horas = mGame->RegistrarNotaDoSemestre(mConta.Valor(), estrelas);
+        // Reprovou, e a prova da vez continua sendo esta: a Prova Substitutiva a refaz.
+        resumo.semestre = !aprovado && mGame->SemestreEmCurso()->NaSubstitutiva()
+                              ? QuadroDasMelhorias::Substitutiva(mJogadores.size() > 1)
+                              : QuadroDasMelhorias::DaProva(horas);
+        MostrarOResultado(aprovado, resumo);
+        return;
+    }
+
     // Quem ja usava o capelo antes desta nota (Personagens::Formatura).
     std::vector<bool> formadoAntes;
     for (size_t i = 0; i < mJogadores.size(); ++i) formadoAntes.push_back(mGame->Formado(i));
 
     // A prova da semana: a nota entra no ranking dela, e o lugar vai ao lado da nota.
-    int lugarNaSemana = 0;
-    if (mProvaDaSemana) resumo.provaDaSemana = EntrarNoRankingDaSemana(lugarNaSemana);
+    if (mProvaDaSemana) resumo.provaDaSemana = EntrarNoRankingDaSemana();
 
     // As mencoes de antes desta nota (Mencoes.h): as da materia, e as da materia do orientador.
     const Materias::Lista& materias = Materias::Carregadas();
@@ -1397,7 +1532,7 @@ void Battle::EncerrarBatalha(bool aprovado) {
         orientouAntes.push_back(Mencoes::Da(sessao.progresso, materias, mGame->Orientador()));
     }
 
-    if (aprovado) resumo.horas = RegistrarHorasEDesafios(lugarNaSemana);
+    if (aprovado) RegistrarDesafios();
     resumo.rival = FraseDoRival(resumo.temFicha);
 
     // O unico ponto em que a nota vai para o armazenamento persistente.
@@ -1407,21 +1542,45 @@ void Battle::EncerrarBatalha(bool aprovado) {
         resumo.mencoes = FraseDasMencoesNovas(mencoesAntes, orientouAntes);
         Formar(formadoAntes, resumo);
     }
+    MostrarOResultado(aprovado, resumo);
+}
+
+void Battle::MostrarOResultado(const bool aprovado, const Resultado::Resumo& resumo) {
     // E a tentativa, com o resultado.
     Avisar([&](OuvinteDaBatalha& o) { o.AoFimDoQuadro(*this); });
     const auto resultado = aprovado ? Tentativas::Resultado::Aprovado : Tentativas::Resultado::Reprovado;
     Avisar([&](OuvinteDaBatalha& o) { o.AoTerminar(*this, resultado, mConta.Valor() > 0.0f); });
     CongelarOCampo();
+    if (mMusica) mMusica->Soltar();
 
+    mResumo = std::make_unique<Resultado::Resumo>(resumo);
+    // Toda aprovacao na materia que forma tem a formatura, a primeira ou nao. Depois de o campo parar, para os
+    // atores dela andarem; e com a marcha no lugar da musica, que antes da o ultimo acorde.
+    if (aprovado && !mGame->EmSemestre() && EhDaFormatura()) {
+        if (mMusica) mMusica->TocarOUltimoAcorde();
+        mFormatura = std::make_unique<FormaturaNasPilastras>(*this, mFonteDaNota.get(), mMateria,
+                                                             [this]() { if (mMusica) mMusica->Pausar(); });
+        return;
+    }
+    AbrirOPainelDoResultado();
+}
+
+bool Battle::EhDaFormatura() const {
+    const Personagens::Formatura& formatura = Personagens::Carregado().formatura;
+    return formatura.Existe() && Materias::Carregadas().IndiceDe(formatura.materia) == mMateria;
+}
+
+void Battle::AbrirOPainelDoResultado() {
+    if (mFormatura && mMusica) mMusica->Recomecar();
     mResultado = std::make_unique<TelaDoResultado>(
         *this, *mGame, mFonteDaNota.get(), mJogadores.size(), mCondicao.Ligada(Experimento::Mecanica::Toque),
         [this]() { Avisar([&](OuvinteDaBatalha& o) { o.AoTocarAqui(*this); }); });
-    mResultado->Mostrar(resumo, mChefe);
+    mResultado->Mostrar(*mResumo, mChefe);
 }
 
 std::string Battle::NomeDoAluno(const size_t i) const {
     const std::string& m = mGame->MatriculaDe(i);
-    return (m.empty() || m == Matricula::kVisitante) ? "Aluno " + std::to_string(i + 1) : m;
+    return (m.empty() || m == Matricula::kVisitante) ? "Estudante " + std::to_string(i + 1) : m;
 }
 
 Resultado::Resumo Battle::ResumoDaLuta(const bool aprovado) const {
@@ -1453,43 +1612,17 @@ Resultado::Resumo Battle::ResumoDaLuta(const bool aprovado) const {
     return resumo;
 }
 
-std::string Battle::RegistrarHorasEDesafios(const int lugarNaSemana) {
-    const Materias::Lista& materias = Materias::Carregadas();
-    // As horas complementares (Horas.h): o que esta prova cumpriu, para cada aluno. Entram na ficha
-    // junto com a nota; a tela diz as novas (na dupla, as de qualquer um dos dois).
-    Horas::Feito feito;
-    feito.materia = materias.CodigoDe(mMateria);
-    feito.aprovado = true;
-    feito.dupla = mJogadores.size() > 1;
-    feito.acertosSofridos = mConta.AcertosSofridos();
-    feito.fasesLimpas = mConta.FasesLimpas();
-    feito.menorNota = mContagem ? mContagem->MenorNota() : 100.0f;
-    feito.raspoes = mContagem ? mContagem->Raspoes() : 0;
-    feito.pontosExtras = mContagem ? mContagem->PontosExtras() : 0;
-    feito.coberturas = mContagem ? mContagem->Coberturas() : 0;
-    feito.poderes = mOrientador ? mOrientador->Poderes() : 0;
-    feito.provaDaSemana = mProvaDaSemana;
-    feito.posicaoNaSemana = lugarNaSemana;
-    std::vector<std::string> novas;
-    for (size_t i = 0; i < mGame->Sessoes().size(); ++i) {
-        const Progresso& p = mGame->Sessoes()[i].progresso;
-        feito.aprovacoesNaMateria = p.Tentativas(mMateria) - p.Reprovacoes(mMateria) + 1;
-        for (const std::string& chave : mGame->RegistrarAtividades(i, Horas::Cumpridas(feito))) {
-            if (std::find(novas.begin(), novas.end(), chave) == novas.end()) novas.push_back(chave);
-        }
-    }
-
-    // Os desafios (Mencoes.h): como a prova foi jogada, da dupla inteira. Entram na ficha como as
-    // horas; a linha das mencoes novas os anuncia.
+void Battle::RegistrarDesafios() {
+    // Os desafios (Mencoes.h): como a prova foi jogada, da dupla inteira. Entram na ficha junto com a
+    // nota; a linha das mencoes novas os anuncia.
     Mencoes::Prova prova;
     prova.aprovado = true;
     for (const Player* aluno : mJogadores) if (aluno) prova.tiros += aluno->Disparos();
     prova.acertosNoProfessor = mContagem ? mContagem->AcertosNoProfessor() : 0;
     prova.acertosDePerto = mContagem ? mContagem->AcertosDePerto() : 0;
     prova.acertosSofridos = mConta.AcertosSofridos();
-    const std::vector<std::string> desafios = Mencoes::Desafios(prova, feito.materia);
+    const std::vector<std::string> desafios = Mencoes::Desafios(prova, Materias::Carregadas().CodigoDe(mMateria));
     for (size_t i = 0; i < mGame->Sessoes().size(); ++i) mGame->RegistrarAtividades(i, desafios);
-    return Horas::FraseDasNovas(novas, materias);
 }
 
 std::string Battle::FraseDoRival(const bool temFicha) const {
@@ -1498,7 +1631,8 @@ std::string Battle::FraseDoRival(const bool temFicha) const {
     const Materias::Lista& materias = Materias::Carregadas();
     const Rival::Turma turma = Rival::DaTurma(FichaArquivo::TodasAsFichas(materias), mMateria, mNivel, alunos,
                                               mGame->Sessoes().front().progresso);
-    return Rival::FraseDoResultado(turma.colegas, turma.nota, std::max(turma.nota, mConta.Valor()), temFicha);
+    const bool entra = temFicha && std::none_of(alunos.begin(), alunos.end(), Matricula::ForaDoRanking);
+    return Rival::FraseDoResultado(turma.colegas, turma.nota, std::max(turma.nota, mConta.Valor()), entra);
 }
 
 std::string Battle::FraseDasMencoesNovas(const std::vector<Mencoes::DaMateria>& antes,
@@ -1529,7 +1663,6 @@ void Battle::Formar(const std::vector<bool>& formadoAntes, Resultado::Resumo& re
         if (formadoAntes[i] || !mGame->Formado(i)) continue;
         resumo.formados.push_back(NomeDoAluno(i));
         todosGravados = todosGravados && mGame->ProgressoEGravado(i);
-        if (mJogadores[i]) mJogadores[i]->RecomporPersonagem();
     }
     resumo.formaturaGravada = !resumo.formados.empty() && todosGravados;
 }

@@ -13,6 +13,8 @@ class Font
 public:
 	Font();
 	~Font();
+	Font(const Font&) = delete;
+	Font& operator=(const Font&) = delete;
 
 	/// Guarda o arquivo e confere que ele abre. Os tamanhos abrem sob demanda; o destrutor os fecha.
 	bool Load(const std::string& fileName);
@@ -24,6 +26,9 @@ public:
 
 	/// A largura do texto, em pixels do jogo, numa linha so. 0 se a fonte nao abre.
 	int LarguraDe(const std::string& text, int pointSize);
+	/// A altura do texto, em pixels do jogo, como o RenderText o desenha: a quebra em 'wrapLength' e a mesma,
+	/// na 'escala' da tela (EscalaDaTela). 0 se a fonte nao abre.
+	float AlturaDe(const std::string& text, int pointSize, unsigned wrapLength, float escala = 1.0f);
 
 private:
 	/// A fonte no tamanho pedido, aberta agora se ainda nao estava.

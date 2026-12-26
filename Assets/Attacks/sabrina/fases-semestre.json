@@ -1,0 +1,112 @@
+{
+  // As fases extras da Sabrina no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra 1 - o BLAST | gesto: estender. Procurar uma sequencia num banco comeca por palavras
+  // curtas que casam, as sementes: elas param no campo, e dali o alinhamento se estende para os dois
+  // lados, letra por letra. Cada linha fecha uma altura do campo, e o aluno vive no vao entre duas.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "BLAST: a semente e a extensão",
+    "etapas": [
+      { "nome": "Semente1", "duracao": 1.9 }, { "nome": "Extensao1", "duracao": 3.0 },
+      { "nome": "Semente2", "duracao": 1.5 }, { "nome": "Extensao2", "duracao": 3.3 },
+      { "nome": "Semente3", "duracao": 1.5 }, { "nome": "Extensao3", "duracao": 3.5 },
+      { "nome": "Semente4", "duracao": 1.5 }, { "nome": "Extensao4", "duracao": 3.8 }
+    ],
+    "movimento": { "tipo": "Varredura", "a": 180, "b": 440 },
+    "ataques": [
+      { "estrategia": "WaveAttack", "projetil": "Base",
+        "projeteis": 17, "velocidade": 260, "angulo": 126, "intervalo": 0, "cooldown": 0.65, "variar": { "giro": 9 }, "fio": 3,
+        "regras": [ { "quando": "pares", "animacao": "G" }, { "quando": "impares", "animacao": "C" } ] },
+      { "estrategia": "WaveAttack", "projetil": "Base",
+        "projeteis": 5, "velocidade": 280, "angulo": 130, "intervalo": 0, "cooldown": 1.0, "variar": { "giro": 14 },
+        "regras": [ { "animacao": "T", "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 380, "atraso": 0.4, "mira": "MirarNoJogador" } } ] },
+
+      { "etapa": "Semente1", "estrategia": "WaveAttack", "projetil": "Capsula",
+        "projeteis": 2, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "posto": "agentes" },
+          { "indices": [0], "animacao": "CA", "motion": { "tipo": "Ancorar", "dx": -300, "dy": 400, "duracao": 4.25, "velocidade": 420 } },
+          { "indices": [1], "animacao": "CC", "motion": { "tipo": "Ancorar", "dx": 300, "dy": 540, "duracao": 4.25, "velocidade": 420 } }
+        ] },
+      { "som": false, "etapa": "Extensao1", "estrategia": "PontosAttack", "projetil": "Letra",
+        "projeteis": 2, "velocidade": 330, "angulo": 180, "anguloCentral": 90, "cooldown": 0.11, "pontos": { "posto": "agentes" }, "regras": "letras" },
+
+      { "etapa": "Semente2", "estrategia": "WaveAttack", "projetil": "Capsula",
+        "projeteis": 3, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "posto": "agentes" },
+          { "indices": [0], "animacao": "CC", "motion": { "tipo": "Ancorar", "dx": -380, "dy": 300, "duracao": 4.55, "velocidade": 420 } },
+          { "indices": [1], "animacao": "CG", "motion": { "tipo": "Ancorar", "dx": 0, "dy": 430, "duracao": 4.55, "velocidade": 420 } },
+          { "indices": [2], "animacao": "CT", "motion": { "tipo": "Ancorar", "dx": 380, "dy": 575, "duracao": 4.55, "velocidade": 420 } }
+        ] },
+      { "som": false, "etapa": "Extensao2", "estrategia": "PontosAttack", "projetil": "Letra",
+        "projeteis": 2, "velocidade": 330, "angulo": 180, "anguloCentral": 90, "cooldown": 0.11, "pontos": { "posto": "agentes" }, "regras": "letras" },
+
+      { "etapa": "Semente3", "estrategia": "WaveAttack", "projetil": "Capsula",
+        "projeteis": 4, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "posto": "agentes" },
+          { "indices": [0], "animacao": "CG", "motion": { "tipo": "Ancorar", "dx": 380, "dy": 270, "duracao": 4.75, "velocidade": 420 } },
+          { "indices": [1], "animacao": "CT", "motion": { "tipo": "Ancorar", "dx": -380, "dy": 400, "duracao": 4.75, "velocidade": 420 } },
+          { "indices": [2], "animacao": "CA", "motion": { "tipo": "Ancorar", "dx": 160, "dy": 520, "duracao": 4.75, "velocidade": 420 } },
+          { "indices": [3], "animacao": "CC", "motion": { "tipo": "Ancorar", "dx": -160, "dy": 640, "duracao": 4.75, "velocidade": 420 } }
+        ] },
+      { "som": false, "etapa": "Extensao3", "estrategia": "PontosAttack", "projetil": "Letra",
+        "projeteis": 2, "velocidade": 330, "angulo": 180, "anguloCentral": 90, "cooldown": 0.11, "pontos": { "posto": "agentes" }, "regras": "letras" },
+
+      { "etapa": "Semente4", "estrategia": "WaveAttack", "projetil": "Capsula",
+        "projeteis": 4, "velocidade": 200, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "posto": "agentes" },
+          { "indices": [0], "animacao": "CT", "motion": { "tipo": "Ancorar", "dx": -420, "dy": 250, "duracao": 5.05, "velocidade": 420 } },
+          { "indices": [1], "animacao": "CA", "motion": { "tipo": "Ancorar", "dx": 420, "dy": 370, "duracao": 5.05, "velocidade": 420 } },
+          { "indices": [2], "animacao": "CC", "motion": { "tipo": "Ancorar", "dx": -160, "dy": 485, "duracao": 5.05, "velocidade": 420 } },
+          { "indices": [3], "animacao": "CG", "motion": { "tipo": "Ancorar", "dx": 160, "dy": 610, "duracao": 5.05, "velocidade": 420 } }
+        ] },
+      { "som": false, "etapa": "Extensao4", "estrategia": "PontosAttack", "projetil": "Letra",
+        "projeteis": 2, "velocidade": 330, "angulo": 180, "anguloCentral": 90, "cooldown": 0.11, "pontos": { "posto": "agentes" }, "regras": "letras" }
+    ]
+  },
+
+  // Fase extra 2 - a evolucao | gesto: selecionar. Cada anel e uma geracao, e cada letra, um jeito de
+  // voar: o A vai reto, o C ondula, o G dispara e o T persegue. No comeco ha de tudo; depois ficam os
+  // que mais acertam; no fim, a especie que sobrou persegue e dispara. E a ultima fase do semestre.
+  "StateFive": {
+    "duracao": 20,
+    "anuncio": "Evolução: mutação e seleção",
+    // As zonas da arena do semestre descansam: as bases que perseguem pedem o campo todo.
+    "zonas": false,
+    "etapas": [
+      { "nome": "Variacao",  "duracao": 6, "anuncio": "geração 1: de tudo um pouco" },
+      { "nome": "Selecao",   "duracao": 7, "anuncio": "geração 100: ficam os que acertam" },
+      { "nome": "Adaptacao", "duracao": 7, "anuncio": "geração 10 mil: a espécie que sobrou" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 2.0, "b": 150 },
+    "ataques": [
+      { "etapa": "Variacao", "estrategia": "CircleSpreadAttack", "projetil": "Base",
+        "projeteis": 26, "velocidade": 250, "cooldown": 0.7, "variar": { "giro": 6.9 }, "fio": 4,
+        "regras": [
+          { "animacao": "A" },
+          { "indices": [1, 5, 9, 13, 17, 21, 25], "animacao": "C", "motion": { "tipo": "Wobble", "atraso": 0.05, "amplitude": 45, "frequencia": 0.9, "duracao": 6 } },
+          { "indices": [2, 6, 10, 14, 18, 22], "animacao": "G", "modifiers": [ { "tipo": "Accelerate", "atraso": 0.6, "fator": 1.6 } ] },
+          { "indices": [3, 7, 11, 15, 19, 23], "animacao": "T", "motion": { "tipo": "Tracking", "atraso": 0.35, "forca": 1.6, "duracao": 2.0 } }
+        ] },
+
+      { "etapa": "Selecao", "estrategia": "CircleSpreadAttack", "projetil": "Base",
+        "projeteis": 30, "velocidade": 260, "cooldown": 0.68, "variar": { "giro": 6.0 }, "fio": 4,
+        "regras": [
+          { "quando": "pares", "animacao": "T", "motion": { "tipo": "Tracking", "atraso": 0.35, "forca": 1.8, "duracao": 2.0 } },
+          { "quando": "impares", "animacao": "G", "modifiers": [ { "tipo": "Accelerate", "atraso": 0.6, "fator": 1.6 } ] }
+        ] },
+
+      { "etapa": "Adaptacao", "estrategia": "CircleSpreadAttack", "projetil": "Base",
+        "projeteis": 30, "velocidade": 250, "cooldown": 0.68, "variar": { "giro": 6.0 }, "fio": 4,
+        "regras": [
+          { "animacao": "T", "motion": { "tipo": "Tracking", "atraso": 0.35, "forca": 2.0, "duracao": 2.2 }, "modifiers": [ { "tipo": "Accelerate", "atraso": 0.7, "fator": 1.5 } ] }
+        ] }
+    ]
+  }
+}

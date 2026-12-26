@@ -3,24 +3,34 @@
 //
 
 #include "ExtraPointItem.h"
+
+#include <string>
+
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../../Components/DrawComponents/DrawBolhaDaEstrelaComponent.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Motor/Game.h"
 #include "../../Regras/PontoExtra.h"
+#include "../../Scenes/Battle/Battle.h"
+#include "../Player/Player.h"
 
 #include "../../Motor/CaminhosArquivo.h"
 
-ExtraPointItem::ExtraPointItem(Scene* scene) : Actor(scene) {
+ExtraPointItem::ExtraPointItem(Scene* scene, const char* folha) : Actor(scene) {
 
     SetScale(2.0f);
     // Visual.
+    const std::string desenho = folha ? folha : "Icons/DPIBHPowerIcon";
     auto dc = AddComponent<DrawAnimatedComponent>(
-        Caminhos::Asset("Icons/DPIBHPowerIcon.png"),
-        Caminhos::Asset("Icons/DPIBHPowerIcon.json")
+        Caminhos::Asset(desenho + ".png"),
+        Caminhos::Asset(desenho + ".json")
     );
     dc->AddAnimation("Idle", {0,1,2,3,4,5,6,7,8});
     dc->SetAnimation("Idle");
+    // A bolha em volta: o convite para pegar.
+    mBolha = AddComponent<DrawBolhaDaEstrelaComponent>();
 
     // Um empurrãozinho pra cima quando ele nasce, pra ficar bonitinho.
     auto rb = AddComponent<RigidBodyComponent>();
@@ -47,6 +57,7 @@ void ExtraPointItem::DefinirChao(const std::optional<Plataforma::Lado> lado, con
 void ExtraPointItem::Congelar(const bool parada) {
     if (parada == mParada) return;
     mParada = parada;
+    if (mBolha) mBolha->Parar(parada);
     auto* rb = GetComponent<RigidBodyComponent>();
     if (!rb) return;
     if (parada) {
@@ -71,9 +82,35 @@ void ExtraPointItem::CairNoChao(const float deltaTime) {
     rb->SetVelocity(agora.velocidade);
 }
 
+std::optional<Vector2> ExtraPointItem::QuemPega() const {
+    const auto* batalha = dynamic_cast<Battle*>(mScene);
+    if (!batalha) return std::nullopt;
+    std::optional<Vector2> perto;
+    for (const Player* aluno : batalha->Jogadores()) {
+        // Com o bolso cheio, ou sem ele (o Modo Semestre), a estrela se perderia: ela fica para o parceiro.
+        if (!aluno || aluno->PontosExtras() >= aluno->CabemNoBolso()) continue;
+        const Vector2 onde = CentroDe(*aluno);
+        if (!perto || (onde - GetPosition()).LengthSq() < (*perto - GetPosition()).LengthSq()) perto = onde;
+    }
+    return perto;
+}
+
+void ExtraPointItem::IrAte(const Vector2 aluno, const float deltaTime) {
+    Vector2 passo = PontoExtra::Puxao(GetPosition(), aluno, deltaTime);
+    // No jogo de plataforma, a queda e o chao sao da gravidade: ela so desliza para o lado dele.
+    if (mChao) {
+        const Vector2 g = Plataforma::Direcao(*mChao);
+        passo = passo - g * Vector2::Dot(passo, g);
+    }
+    SetPosition(GetPosition() + passo);
+}
+
 void ExtraPointItem::OnUpdate(float deltaTime) {
+    const std::optional<Vector2> aluno = QuemPega();
+    if (mBolha) mBolha->Chamar(aluno);
     // Pausada, nao cai: o corpo ja esta parado (Congelar).
     if (mParada) return;
+    if (aluno) IrAte(*aluno, deltaTime);
     // No jogo de plataforma, cai para o chao de agora e fica nele.
     if (mChao) {
         CairNoChao(deltaTime);

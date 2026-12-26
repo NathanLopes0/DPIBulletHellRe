@@ -46,7 +46,7 @@ TEST_CASE("rival: o lider ve quem vem atras") {
     CHECK(s.alvo.quem == "77002");
     CHECK(s.distancia == doctest::Approx(5.0f));
     CHECK(Frase(s).rfind("1º da turma", 0) == 0);
-    CHECK(Frase(Da(kTurma, 90.0f)) == "1º da turma, empatado com 77002");
+    CHECK(Frase(Da(kTurma, 90.0f)) == "1º da turma, em empate com 77002");
 }
 
 TEST_CASE("rival: quem a nota nova passou") {
@@ -58,13 +58,13 @@ TEST_CASE("rival: quem a nota nova passou") {
 }
 
 TEST_CASE("rival: a frase do resultado") {
-    CHECK(FraseDoResultado(kTurma, 60.0f, 73.0f) == "Você passou 90112 e mais 2: agora é o 2º da turma");
-    CHECK(FraseDoResultado(kTurma, 70.0f, 73.0f) == "Você passou 90112: agora é o 2º da turma");
+    CHECK(FraseDoResultado(kTurma, 60.0f, 73.0f) == "Você passou 90112 e mais 2: agora está em 2º na turma");
+    CHECK(FraseDoResultado(kTurma, 70.0f, 73.0f) == "Você passou 90112: agora está em 2º na turma");
     CHECK(FraseDoResultado(kTurma, 50.0f, 62.0f) == "Faltaram 2.00 para passar 88001");
     CHECK(FraseDoResultado(kTurma, 30.0f, 40.0f).empty());   // longe demais
     CHECK(FraseDoResultado({}, 0.0f, 80.0f).empty());
     // O visitante nao entra no ranking: le no condicional.
-    CHECK(FraseDoResultado(kTurma, 70.0f, 73.0f, false) == "Com essa nota você passaria 90112 e seria o 2º");
+    CHECK(FraseDoResultado(kTurma, 70.0f, 73.0f, false) == "Com essa nota você passaria 90112 e ficaria em 2º");
 }
 
 TEST_CASE("rival: os colegas saem do ranking sem o proprio aluno") {

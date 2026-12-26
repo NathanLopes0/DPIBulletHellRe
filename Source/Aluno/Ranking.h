@@ -79,15 +79,47 @@ namespace Ranking {
                               const std::vector<int>& contadas, Dificuldade::Nivel nivel,
                               const std::string& um, const std::string& dois);
 
-    // ---- As quatro listas ----
+    // ---- O ranking de semestres (requisitos-semestre.md, S9) ----
 
-    /// Uma das quatro listas: o modo e o nivel em que as notas foram feitas. Quatro, e nao duas.
+    /// Uma linha do ranking de semestres: o melhor semestre de cada aluno (Progresso::MelhorSemestre).
+    struct LinhaDeSemestre {
+        int posicao = 1;        ///< 1 para o primeiro. Empate (as mesmas aprovadas e o mesmo CR) repete.
+        std::string matricula;
+        RecordeDoSemestre::Marca marca;
+    };
+    /// Os melhores semestres, do melhor para o pior (RecordeDoSemestre::Melhor). Quem nunca terminou um
+    /// nao entra, nem a marca de uma sequencia de provas mais velha que a do primeiro: elas nao se
+    /// comparam.
+    std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, size_t quantas = 0);
+    /// Em que posicao esta uma matricula no ranking de semestres. Zero se ela nunca terminou um.
+    int PosicaoNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& matricula);
+
+    /// O mesmo para as duplas, a parte: um semestre a dois nao se compara com um sozinho. As duas matriculas
+    /// na ordem de LinhaDeDupla; a dupla aparece uma vez, com o melhor semestre dela nas duas fichas, e quem
+    /// jogou com um visitante fica fora.
+    struct LinhaDeSemestreEmDupla {
+        int posicao = 0;
+        std::string um;
+        std::string dois;
+        RecordeDoSemestre::Marca marca;
+    };
+    std::vector<LinhaDeSemestreEmDupla> DuplasNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas,
+                                                           size_t quantas = 0);
+    /// A posicao de uma dupla. Zero se os dois nunca terminaram um semestre juntos.
+    int PosicaoDaDuplaNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& um,
+                                   const std::string& dois);
+
+    // ---- As listas ----
+
+    /// Uma lista: o modo e o nivel em que as notas foram feitas; ou a dos melhores semestres daquele
+    /// modo, em que o nivel nao conta.
     struct Lista {
         Progresso::Modo modo;
         Dificuldade::Nivel nivel;
+        bool semestre = false;
     };
 
-    /// As listas, na ordem das abas da tela: primeiro os dois niveis do solo,
+    /// As quatro das notas, na ordem das abas da tela: primeiro os dois niveis do solo,
     /// depois os da dupla.
     constexpr Lista kListas[] = {
         {Progresso::Modo::Solo,  Dificuldade::Nivel::Normal},
@@ -97,13 +129,17 @@ namespace Ranking {
     };
     constexpr int kQuantasListas = static_cast<int>(sizeof(kListas) / sizeof(kListas[0]));
 
+    /// As abas da tela: as quatro das notas, se 'dasNotas', e depois as duas dos semestres (sozinho e em
+    /// dupla), se 'dosSemestres'.
+    std::vector<Lista> Abas(bool dasNotas, bool dosSemestres);
+
     /// "Normal", "Dificil", "Normal em dupla", "Dificil em dupla" - com o i
-    /// agudo, em UTF-8.
+    /// agudo, em UTF-8. As dos semestres: "Semestre" e "Semestre em dupla".
     std::string NomeDaLista(Lista l);
 
     /// A posicao da lista de um modo e nivel em kListas.
     int IndiceDaLista(Progresso::Modo modo, Dificuldade::Nivel nivel);
 
-    /// A lista 'passo' abas depois da 'atual', dando a volta nas pontas.
-    int MoverLista(int atual, int passo);
+    /// A aba 'passo' depois da 'atual', entre 'quantas', dando a volta nas pontas.
+    int MoverLista(int atual, int passo, int quantas = kQuantasListas);
 }

@@ -22,6 +22,7 @@
 #include "Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Regras/Dificuldade.h"
 #include "../../Regras/Variacao.h"
+#include "../../Regras/Balanco.h"
 #include "../../Regras/PoseDoProfessor.h"
 
 class Battle;
@@ -142,11 +143,20 @@ public:
     /// caixa-preta do Daniel conta as perguntas.
     virtual void AoSerPerguntado() {}
 
+    /// A folha do Ponto Extra que cai deste professor, sem extensao (Caminhos::Asset), com a animacao da
+    /// estrela: nove quadros de 16 px. Nula, a estrela de sempre; a do Mauro e uma bala de caramelo.
+    [[nodiscard]] virtual const char* FolhaDoPontoExtra() const { return nullptr; }
+    /// Um aluno, em 'onde', pegou um Ponto Extra que coube no bolso (Battle::PontoExtraPego).
+    virtual void AoPegaremOPontoExtra(Vector2 /*onde*/) {}
+
     // ---- A pose (PoseDoProfessor.h) ----
 
     /// O desenho e uma folha animada (IBossFactory): a pose passa a seguir o que o professor faz.
     /// Sem isso, ele fica no quadro unico de sempre.
-    void LigarPoses() { mComPoses = true; }
+    void LigarPoses(const int quadrosDoAtaque) {
+        mComPoses = true;
+        mPose = PoseDoProfessor::Estado(quadrosDoAtaque);
+    }
     /// Uma pergunta chegou neste corpo e ele ouviu: a pose de quem recebe a pergunta. Nao e
     /// virtual, e nao passa pelo AoSerPerguntado de cada professor - e so o desenho.
     void FoiPerguntado() { mPose.FoiPerguntado(); }
@@ -165,14 +175,22 @@ public:
     /// Ferreira duram o dobro: o acerto vale pouco mais que a metade, e a nota anda no ritmo das outras.
     [[nodiscard]] virtual float FatorDoGanho() const { return 1.0f; }
 
+    /// Este professor so da nota no que ele mesmo entrega (as balas de caramelo do Mauro): nada mais sobe a
+    /// nota - nem o acerto nele, nem o raspao, nem a fase limpa. O que pagariam fica guardado
+    /// (Battle::GanhoGuardado), e e ele quem o troca por entregas. O que
+    /// sobra guardado quando a luta acaba se perde, com o bonus da ultima fase.
+    [[nodiscard]] virtual bool SoPagaNoQueEntrega() const { return false; }
+
     // ---- As fases ----
 
     /// A fase em cujo fim a nota decide (Nota::AposTerceiraFase): a terceira, para quase todos; o
-    /// Lucas Ferreira tem sete.
-    [[nodiscard]] virtual const char* UltimaFaseRegular() const { return "StateThree"; }
+    /// Lucas Ferreira tem sete, e as fases extras (FasesExtras.h) entram antes da decisao.
+    [[nodiscard]] virtual const char* UltimaFaseRegular() const;
     /// Quanto do bonus de fase limpa (Nota::kBonusDeFaseLimpa) a fase 'fase' paga. Quem tem mais
     /// fases paga menos em cada uma, para o bonus da luta inteira ser o mesmo.
-    [[nodiscard]] virtual float FatorDaFaseLimpa(const std::string& /*fase*/) const { return 1.0f; }
+    [[nodiscard]] virtual float FatorDaFaseLimpa(const std::string& fase) const;
+    /// Quantas fases extras este chefe joga depois da terceira (ConfigurarFasesDeArquivo).
+    void DefinirFasesExtras(const int quantas) { mFasesExtras = quantas; }
 
     /// Alguem de fora quebrou o escudo - a bala de prata da Maria Lucia, como orientadora. Devolve
     /// se havia escudo para quebrar.
@@ -215,6 +233,14 @@ public:
     /// As etapas registradas da fase (onde cada uma acaba e o texto dela), ou vazia.
     [[nodiscard]] std::vector<std::pair<float, std::string>> EtapasDa(const std::string& fase) const;
 
+    // ---- A arena do semestre ----
+
+    /// Anota em que trechos [de, ate) da fase, em segundos desde o comeco dela, as zonas da arena descansam
+    /// (DescansosDasZonas).
+    void RegistrarDescansos(const std::string& fase, std::vector<std::pair<float, float>> trechos);
+    /// Se elas descansam agora.
+    [[nodiscard]] bool ZonasDescansam() const;
+
     // ---- O intercambio ----
 
     /// Anota que nesta fase os alunos trocam de lugar a cada 'aCada' segundos, com aviso 'aviso'
@@ -246,7 +272,7 @@ public:
 
     /// Para onde o professor quer ir, quando e ele quem diz - o movimento "Conduzido" de fases.json
     /// o leva ate la. Sem alvo, o Conduzido o deixa parado.
-    [[nodiscard]] virtual std::optional<Vector2> AlvoDoMovimento() const { return std::nullopt; }
+    [[nodiscard]] const std::optional<Vector2>& AlvoDoMovimento() const { return mAlvo; }
 
     /// A fase em que o chefe esta agindo - a mesma que escolhe o movimento e os ataques do quadro.
     /// Vazio antes do primeiro OnUpdate.
@@ -272,12 +298,11 @@ public:
 protected:
     // ---- O que todo chefe usa da batalha (Subclass Sandbox) ----
 
-    /// O som do disparo, fora de um disparo: o chefe que cala um fluxo ("som": false) marca com ele
-    /// o comeco do fluxo - a faixa que comeca a chover, a coluna que comeca a cair. Passa pelo mesmo
-    /// limite do disparo (LimiteDeSom::kDisparo).
+    /// O som do disparo, e os bracos que se levantam com ele. O chefe que cala um fluxo ("som": false)
+    /// marca com ele o comeco do fluxo - a faixa que comeca a chover, a coluna que comeca a cair. Passa
+    /// sempre pelo limite do disparo (LimiteDeSom::kDisparo).
     void SomDoDisparo();
-    bool mSomDaVez = false;
-    static constexpr int kVolumeDoDisparo = 10;
+    static constexpr int kVolumeDoDisparo = 32;
 
     /// A batalha em que este chefe luta.
     [[nodiscard]] Battle* Batalha() const { return mBatalha; }
@@ -291,9 +316,27 @@ protected:
     /// Onde esta o aluno mirado; sem aluno, o meio do pe do campo.
     [[nodiscard]] Vector2 PosicaoDoAluno() const;
 
+    /// Os alunos da luta, sem os vazios. Fora de uma batalha, nenhum.
+    [[nodiscard]] std::vector<Player*> Jogadores() const;
+
+    /// O rumo de 'de' a 'para', em graus.
+    [[nodiscard]] static float AnguloAte(Vector2 de, Vector2 para);
+    /// O rumo de 'de' ao aluno mirado (PosicaoDoAluno), em graus.
+    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
+
+    /// Se 'p' esta no campo, com 'folga' (px) para fora dele.
+    [[nodiscard]] bool DentroDoCampo(Vector2 p, float folga = 0.0f) const;
+
     /// Aponta 'd' de 'de' para o aluno, normalizado; sem aluno, deixa 'd' como esta.
     void ApontarParaOAluno(const Vector2& de, Vector2& d) const;
 
+    /// Para onde o movimento "Conduzido" leva o professor (AlvoDoMovimento).
+    std::optional<Vector2> mAlvo;
+    /// Poe o alvo a varrer o alto do campo: 'periodo' segundos de um lado ao outro e de volta.
+    void VarrerOAlto(float t, float amplitude, float periodo);
+
+    /// Troca o texto do placar da fase, se ele e outro, sem guardar o do arquivo.
+    void PlacarDaFase(const std::string& fase, const std::string& texto);
     /// Troca o texto do placar de uma fase, guardando o do arquivo para RestaurarAnuncio.
     void TrocarAnuncio(const std::string& fase, const std::string& texto);
 
@@ -329,6 +372,10 @@ protected:
                                             std::optional<float> abertura = std::nullopt,
                                             std::optional<float> velocidade = std::nullopt, int alvo = -1,
                                             float rapidez = 1.0f);
+    /// Puxa 'gatilho' e fica com um projetil so, parado em 'onde'; nulo se nenhum nasceu. Com 'velocidade', o
+    /// disparo sai no rumo e na rapidez dela; sem ela, na rapidez 'semRumo' - vazia, a de fases.json.
+    BossProjectile* SoltarUm(const char* gatilho, Vector2 onde, std::optional<Vector2> velocidade,
+                             std::optional<float> semRumo = std::nullopt);
     /// Se um disparo dirigido esta em curso: o chefe que acrescenta algo a ele, no CustomizeAttackParams.
     [[nodiscard]] bool EmDisparoDirigido() const { return mDirigido.has_value(); }
 
@@ -343,11 +390,22 @@ protected:
     static void Cara(BossProjectile* p, const std::string& cara);
     static void Andar(BossProjectile* p, Vector2 velocidade);
     static void Parar(BossProjectile* p);
+    /// Poe 'p' em 'onde'. Quem o leva e o chefe: a 'velocidade' so serve ao raspao e ao desenho.
+    static void Mover(BossProjectile* p, Vector2 onde, Vector2 velocidade);
+    /// Os 'ps' de um disparo de 'centro' e 'abertura' (graus) ja andando, no leque do WaveAttack: ele so poe a
+    /// velocidade no primeiro quadro do tiro, e quem le o tiro no quadro em que ele nasce precisa dela ja.
+    static void AndarEmLeque(const std::vector<BossProjectile*>& ps, float centro, float abertura, float velocidade);
+    /// Os projeteis do chefe que estao no posto 'posto', na ordem em que nasceram.
+    [[nodiscard]] std::vector<BossProjectile*> NoPosto(const std::string& posto) const;
 
     // ---- O desenho de linhas no campo ----
 
     /// As linhas do quadro: o chefe que desenha a cria na primeira vez e a limpa a cada quadro.
     DrawLinhasComponent* mLinhas = nullptr;
+    /// Cria as linhas, na ordem de desenho 'ordem', se ainda nao existem.
+    void CriarLinhas(int ordem);
+    /// O comeco do quadro de quem desenha: cria as linhas, se for a primeira vez, e as limpa.
+    void ComecarLinhas(int ordem);
     void Linha(Vector2 de, Vector2 ate, SDL_Color cor);
     void Tracejada(Vector2 de, Vector2 ate, SDL_Color cor, float traco = 8.0f);
     void Circulo(Vector2 centro, float raio, SDL_Color cor, int lados = 16);
@@ -384,6 +442,7 @@ private:
     int mNextDropThreshold = 0;
 
     std::string mInitialState;
+    int mFasesExtras = 0;
 
     /// Por fase, de qual fase o clone dela tira os ataques.
     std::map<std::string, std::string> mClonePorFase;
@@ -396,6 +455,9 @@ private:
     /// Por fase, as etapas: onde cada uma acaba e o texto dela.
     std::map<std::string, std::vector<std::pair<float, std::string>>> mEtapasPorFase;
 
+    /// Por fase, onde as zonas da arena descansam.
+    std::map<std::string, std::vector<std::pair<float, float>>> mDescansosPorFase;
+
     /// Por fase, o periodo e o aviso do intercambio.
     std::map<std::string, std::pair<float, float>> mIntercambioPorFase;
 
@@ -403,6 +465,8 @@ private:
     /// A pose: o que ela decide e onde o desenho estava no quadro anterior, para medir o passo.
     PoseDoProfessor::Estado mPose;
     bool mComPoses = false;
+    Balanco mBalanco{Balanco::kDoProfessor};
+    bool mAtacava = false;
     std::optional<Vector2> mOndeEstava;
     void AtualizarPose(float deltaTime);
     float mCongelado = 0.0f;   ///< Os segundos de hlt que faltam.

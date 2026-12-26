@@ -244,7 +244,7 @@ TEST_CASE("Semaforo: as rodadas cabem na fase, e os textos") {
     Escalonador e = Comecar(RodadaDaVez(0), 3, 0, 5u);
     e.fila = {2, 0, 1};
     CHECK(Placar(e, false) == "s = 1 · fila: T3 T1 T2");
-    CHECK(Placar(e, true) == "aluno em P(s) · s = 1 · fila: T3 T1 T2");
+    CHECK(Placar(e, true) == "você em P(s) · s = 1 · fila: T3 T1 T2");
     CHECK(CodigoDaSecao(Tipo::Mutex) == "P(s);  saldo++;  V(s);");
     Escalonador g = Comecar(RodadaDaVez(2), 2, 0, 5u);
     g.fila = {1};

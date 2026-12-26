@@ -38,7 +38,7 @@ namespace {
 
 void Ferreira::AtualizarPoderes(const float te, const float deltaTime) {
     using namespace TresPoderes;
-    Varrer(te, 0.3f, 8.0f);
+    VarrerOAlto(te, 0.3f, 8.0f);
     AtualizarAsCapsulas(te);
     // Na escolha ele espera dentro de um escudo claro: nem atira, nem leva tiro - quem demora para
     // escolher nao ganha nada com isso.

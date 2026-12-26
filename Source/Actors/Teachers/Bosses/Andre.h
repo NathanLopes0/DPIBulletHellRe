@@ -29,7 +29,6 @@ public:
     ~Andre() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
 
 protected:
 
@@ -62,7 +61,6 @@ private:
                                             float rapidez = 1.0f);
 
 
-    std::optional<Vector2> mAlvo;
 
     /// O professor vai para um x sorteado entre 'de' e 'ate', na altura 'y'.
     void MudarDeLugar(float de, float ate, float y);
@@ -83,7 +81,7 @@ private:
     /// O i passou pela casa 'casa' em 'quando' (no relogio da batalha): ela
     /// acende, e kAviso depois sobe o cacho. 'dono' diz de quem ele e.
     void AgendarCacho(int casa, float quando, int dono);
-    void SoltarCacho(int casa, int dono);
+    void SoltarCacho(int casa);
 
     std::vector<BossProjectile*> mIndices;      ///< um por casa do vetor
     std::vector<float> mAcesoDoIndice;          ///< ate quando cada um fica aceso
@@ -92,9 +90,6 @@ private:
 
     struct Cacho { int casa = 0; float quando = 0.0f; int dono = 0; bool aceso = false; };
     std::vector<Cacho> mCachos;                 ///< os que ainda vao subir
-    struct Subindo { BossProjectile* p = nullptr; int dono = 0; };
-    std::vector<Subindo> mSubindo;              ///< os do while (1), que o juiz mata
-    int mDonoQueOJuizMata = -1;
 
     // ---- A fase 1: o desvio condicional ----
 

@@ -9,6 +9,7 @@
 #include <string>
 #include <utility>
 
+#include "../EnfeitesDoAluno.h"
 #include "../PainelDeMenu.h"
 #include "../Scene.h"
 #include "../TextoDeCena.h"
@@ -33,26 +34,26 @@ TelaDoResultado::~TelaDoResultado() = default;
 
 void TelaDoResultado::CriarPainel(const int linhas, const bool comToque) {
     std::vector<std::string> opcoes;
-    for (const Resultado::Opcao o : Resultado::kOpcoes) opcoes.emplace_back(Resultado::Texto(o));
+    // No semestre nao ha tentar de novo nem voltar as materias: a luta leva a tela do semestre.
+    if (mJogo.EmSemestre()) opcoes.emplace_back("Continuar");
+    else for (const Resultado::Opcao o : Resultado::kOpcoes) opcoes.emplace_back(Resultado::Texto(o));
 
-    // Sem o ESC no rodape: a luta acabou, e quem escolhe e o painel.
-    std::vector<Painel::Acao> acoes = {Painel::Manche(Painel::Jogador::Um, "escolher"),
-                                       {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"}};
+    // Sem o ESC no rodape: a luta acabou, e quem escolhe e o painel. No semestre a opcao e uma so,
+    // e o manche nao tem o que escolher.
+    std::vector<Painel::Acao> acoes;
+    if (!mJogo.EmSemestre()) acoes.push_back(Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo));
+    acoes.emplace_back(Painel::Jogador::Um, Painel::Botao::Um, "confirmar");
     // O toca aqui se ensina no proprio rodape: o Botao 3 dos dois, juntos.
-    if (comToque) {
-        acoes.emplace_back("BOTAO 3 JUNTOS",
-                           std::string(Painel::NomeDaTecla(Painel::Jogador::Um, Painel::Botao::Tres)) + " + " +
-                               Painel::NomeDaTecla(Painel::Jogador::Dois, Painel::Botao::Tres),
-                           "toca aqui");
-    }
-    const std::string rodape = Painel::Rodape(acoes, mJogo.JeitoDoRodape());
+    if (comToque) acoes.push_back(Painel::OsDois(Painel::Botao::Tres, "juntos: toca aqui"));
 
-    // Mais alta que a da pausa: cabem as linhas do resumo entre o titulo e as opcoes.
+    // Mais alta que a da pausa: cabem as linhas do resumo entre o titulo e as opcoes. A do semestre
+    // tem uma opcao so: encolhe o passo da que falta, para o vao nao ficar acima dela.
     PainelDeMenu::Medidas medidas;
     medidas.larguraDaPlaca = kLargura;
-    medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(linhas);
+    const int faltam = std::max(0, Resultado::kQuantas - static_cast<int>(opcoes.size()));
+    medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(linhas) - PainelDeMenu::PassoDasOpcoes() * faltam;
     medidas.ordem = kOrdem;
-    mPainel = std::make_unique<PainelDeMenu>(mCena, mFonte, " ", opcoes, rodape, linhas, medidas);
+    mPainel = std::make_unique<PainelDeMenu>(mCena, mFonte, " ", opcoes, std::move(acoes), linhas, medidas);
 }
 
 void TelaDoResultado::Mostrar(const Resultado::Resumo& resumo, Boss* chefe) {
@@ -71,10 +72,10 @@ void TelaDoResultado::Mostrar(const Resultado::Resumo& resumo, Boss* chefe) {
     mPainel->SetLinhas(linhas, Resultado::LinhaEmDestaque(resumo));
     if (formou) mPainel->ColorirLinha(Resultado::LinhaDaFormatura(resumo), Color::Gold);
     if (Resultado::LinhaDasMencoes(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDasMencoes(resumo), Color::Gold);
-    if (Resultado::LinhaDasHoras(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDasHoras(resumo), Color::Gold);
     if (Resultado::LinhaDoRival(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDoRival(resumo), Color::LightGreen);
+    if (Resultado::LinhaDoSemestre(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDoSemestre(resumo), Color::Gold);
     if (Resultado::LinhaDaFraseDoFim(resumo) >= 0) mPainel->ColorirLinha(Resultado::LinhaDaFraseDoFim(resumo), Color::LightPink);
-    if (formou || duplaAprovada) MostrarAlunos();
+    if (formou || duplaAprovada) MostrarAlunos(formou);
     // A justica: cada aluno na cor dele, com o titulo e os numeros.
     for (size_t i = 0; i < resumo.partes.size(); ++i) {
         const Hud::Rgb c = Hud::CorDoAluno(i);
@@ -90,7 +91,7 @@ void TelaDoResultado::Mostrar(const Resultado::Resumo& resumo, Boss* chefe) {
     if (linhaDasCausas >= 0) MostrarCausas(resumo.causas, mPainel->OndeDaLinha(linhaDasCausas), chefe);
 }
 
-void TelaDoResultado::MostrarAlunos() {
+void TelaDoResultado::MostrarAlunos(const bool formou) {
     if (mJogadores == 0 || !mPainel) return;
     const Vector2 titulo = mPainel->OndeDoTitulo();
     const size_t ultimo = mJogadores - 1;
@@ -98,8 +99,11 @@ void TelaDoResultado::MostrarAlunos() {
     // aluno estava quando a luta acabou.
     const std::pair<size_t, float> lados[] = {{0, -1.0f}, {ultimo, 1.0f}};
     for (const auto& [quem, lado] : lados) {
+        // Na formatura, quem tem o capelo vai com ele; fora dela, ou sem ele, com o chapeu dos cosmeticos.
+        const bool capelo = formou ? mJogo.Formado(quem) : mJogo.ComCapelo(quem);
         const Personagens::Composta c = Personagens::Compor(&mJogo, Personagens::Carregado(),
-                                                            mJogo.AparenciaDe(quem), mJogo.Formado(quem));
+                                                            mJogo.AparenciaDe(quem),
+                                                            capelo);
         if (!c.ok) continue;
         auto formando = std::make_unique<Actor>(&mCena);
         formando->SetPosition(titulo + Vector2(lado * kAfastamentoDoFormando, 0.0f));
@@ -108,6 +112,7 @@ void TelaDoResultado::MostrarAlunos() {
         desenho->AddAnimation("Andando", {0, 1, 2, 3});
         desenho->SetAnimFPS(6.0f);
         desenho->SetAnimation("Andando");
+        if (!capelo) PorOChapeu(*desenho, mJogo.CosmeticoDe(quem, Cosmeticos::Lugar::Cabeca));
         const Vector2 base = formando->GetPosition();
         mAvatares.push_back(Avatar{mCena.AddActor(std::move(formando)), base});
     }
@@ -122,8 +127,9 @@ void TelaDoResultado::MostrarCausas(const std::vector<Devolutiva::Causa>& causas
         const std::string vezes = "×" + std::to_string(c.acertos);
         const auto* fabrica = chefe ? dynamic_cast<FabricaDeProjetil*>(chefe->GetProjectileFactory(c.causa)) : nullptr;
         if (c.causa == Devolutiva::kEsbarrao || !fabrica) {
-            // O esbarrao nao tem desenho de projetil: o nome dele.
-            CriarTexto(mCena, mFonte, "encostar " + vezes, Vector2(x + 50.0f, onde.y), 26, 150, 34, ordem);
+            // O esbarrao e a zona da arena nao tem desenho de projetil: o nome.
+            CriarTexto(mCena, mFonte, Devolutiva::NomeDaCausa(c.causa) + " " + vezes, Vector2(x + 50.0f, onde.y), 26, 150, 34,
+                       ordem);
             x += 170.0f;
             continue;
         }
@@ -145,9 +151,22 @@ void TelaDoResultado::MostrarCausas(const std::vector<Devolutiva::Causa>& causas
 void TelaDoResultado::Avancar(const float deltaTime) {
     mTempo += deltaTime;
     AtualizarToque(deltaTime);
-    if (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo)) {
-        mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
+    if (mJogo.EmSemestre()) {
+        // O semestre segue sozinho no gabinete, como o resultado de sempre volta; e na simulacao com
+        // piloto, que joga o semestre inteiro (--semestre --piloto segue).
+        const bool piloto = mJogo.ConfiguracaoDaSimulacao().piloto != Simulacao::Piloto::Nenhum;
+        if (!mSeguiu && (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo) || (piloto && mTempo >= kEsperaNaSimulacao))) {
+            mSeguiu = true;
+            mJogo.SeguirNoSemestre();
+        }
+        return;
     }
+    if (Resultado::VoltaSozinha(mJogo.NoGabinete(), mTempo, mJogo.SemestreParaRevelar())) VoltarASelecao();
+}
+
+void TelaDoResultado::VoltarASelecao() {
+    mJogo.RequestSceneChange(mJogo.SemestreParaRevelar() ? Scene::SceneType::EscolhaDaDificuldade
+                                                         : Scene::SceneType::StageSelect);
 }
 
 void TelaDoResultado::Processar(const Uint8* keyState) {
@@ -157,17 +176,25 @@ void TelaDoResultado::Processar(const Uint8* keyState) {
     if (mTempo < Resultado::kTravaDoMenu) return;
 
     if (!mPainel) return;
-    if (b.cima) mSelecionada = Resultado::Mover(mSelecionada, -1);
-    if (b.baixo) mSelecionada = Resultado::Mover(mSelecionada, 1);
+    // No semestre, uma opcao so.
+    if (b.cima && !mJogo.EmSemestre()) mSelecionada = Resultado::Mover(mSelecionada, -1);
+    if (b.baixo && !mJogo.EmSemestre()) mSelecionada = Resultado::Mover(mSelecionada, 1);
     mPainel->Selecionar(mSelecionada);
     if (b.confirmar) Escolher();
 }
 
 void TelaDoResultado::Escolher() {
+    // No semestre, a nota ja esta no andamento dele (Game::RegistrarNotaDoSemestre); a aprovada
+    // ainda passa pela escolha do aprendizado.
+    if (mJogo.EmSemestre()) {
+        mJogo.SeguirNoSemestre();
+        return;
+    }
     // A nota ja esta na ficha e a tentativa ja esta nos dados (Battle::EncerrarBatalha).
-    // A luta que abriu a materia secreta leva a selecao de qualquer jeito: a revelacao e la.
-    if (mJogo.SecretaParaRevelar() >= 0) {
-        mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
+    // A luta que abriu a materia secreta, ou o Modo Semestre, sai daqui de qualquer jeito: a revelacao
+    // e na outra tela.
+    if (mJogo.SecretaParaRevelar() >= 0 || mJogo.SemestreParaRevelar()) {
+        VoltarASelecao();
         return;
     }
     switch (Resultado::kOpcoes[mSelecionada]) {
@@ -175,7 +202,7 @@ void TelaDoResultado::Escolher() {
             mJogo.RequestSceneChange(Scene::SceneType::Battle);
             break;
         case Resultado::Opcao::Voltar:
-            mJogo.RequestSceneChange(Scene::SceneType::StageSelect);
+            VoltarASelecao();
             break;
     }
 }

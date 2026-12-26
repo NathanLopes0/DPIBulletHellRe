@@ -1,0 +1,111 @@
+{
+  // O Modo Semestre (Documentacao/requisitos-semestre.md): oito provas seguidas, para quem ja
+  // passou no TCC.
+
+  // Os grupos, cada um da materia mais facil para a mais dificil - a ordem pela linha de base de
+  // 12/12/2026, sozinho, no Normal (requisitos-semestre.md, secao 6). Fora: o TCC (pede orientador),
+  // a INF 216 (a secreta) e a INF 191 (o tutorial).
+  "grupos": {
+    // Thiago 88,2 | Salles 85,1 | Arroyo 82,7 | Vladimir 82,5 | Lucas 82,2 | Ricardo 81,1
+    "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
+    // Luizinho 77,1 | Andre 74,5 | Vitor 72,4 | Julio 67,1
+    "medias": ["INF340", "INF110", "INF310", "INF420"],
+    // Daniel 73,1 (o Dificil dele zera) | Maria Lucia 63,3 | Goulart 63,2
+    "dificeis": ["INF425", "INF221", "INF451"],
+    // Mauro 66,7 (e a mais facil delas, e ainda sem poderes: por isso aqui) | Michel 35,0 | Sabrina 4,0
+    "optativas": ["INF281", "INF429", "INF491"]
+  },
+
+  // Qual sequencia de provas e esta. Suba quando a dificuldade delas mudar: o recorde de semestre so se
+  // compara com o da mesma sequencia (RecordeDoSemestre.h). A 1, sem numero nas fichas, tinha as tres
+  // primeiras provas no Normal e nenhuma fase extra; a 2, a de 22/12/2026, ainda nao tinha as zonas da
+  // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8); a 3, a de 23/12/2026,
+  // tinha seis provas, e o Ponto Extra desde o comeco (7.9); a 4, a de 24/12/2026, ainda nao tinha a INF 281
+  // entre as optativas; na 5, a mesma INF 281 dava nota por acerto, e era mais facil.
+  "sequencia": 6,
+  // A de quem joga em dupla, que sobe tambem quando so a dupla muda. A 5, a de 24/12/2026, tem o
+  // "apertoDaDupla" (7.12), e a 6, a INF 281; a 7, ela mais dificil.
+  "sequenciaDaDupla": 7,
+
+  // As oito etapas, na ordem do semestre (D17). "nivel": "normal" (o padrao) ou "dificil". "agravante":
+  // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
+  // materia que nao tem o dela vale so pelo nivel. "fasesExtras": quantas fases o professor ganha
+  // depois da terceira, de 0 (o padrao) a 2, de Assets/Attacks/<professor>/fases-semestre.json; quem
+  // nao tem o arquivo joga as de sempre. "aperto": de 0 (o padrao) a 3 - cada grau poe 5% na rapidez dos
+  // tiros do professor e 15% no que um acerto tira da nota (Ajuste::Apertada): quem chega ali tem o caderno
+  // cheio, e a prova acompanha. As etapas seguidas do mesmo grupo sorteiam materias diferentes e as jogam na
+  // ordem do grupo: na terceira caem so as quatro ultimas das faceis, que sao as que tem agravante e fase
+  // extra. So a primeira e no Normal; da segunda em diante, tudo no Dificil (D3, D4), e a cada etapa a prova
+  // piora em alguma coisa: o grupo, o agravante, as fases ou o aperto.
+  // "apertoDaDupla": 1 nas provas em que a dupla ganha menos nota e perde mais por acerto (Ajuste::ComADupla);
+  // sozinho, nada muda.
+  // "musica": o arquivo de Assets/Sounds que toca na prova, no lugar da de sempre. As tres ultimas tem a delas.
+  // "musicaPorFase": true na que foi composta para as fases da prova, uma parte para cada uma (a da ultima:
+  // Ferramentas/musicas/prova_final.py); ela anda junto com a luta.
+  "etapas": [
+    { "grupo": "faceis" },
+    { "grupo": "faceis",    "nivel": "dificil" },
+    { "grupo": "faceis",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "apertoDaDupla": 1 },
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 1, "apertoDaDupla": 1 },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1,
+      "musica": "prova_dificil.ogg" },
+    { "grupo": "dificeis",  "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1,
+      "musica": "prova_dificil.ogg" },
+    { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3, "apertoDaDupla": 1,
+      "musica": "prova_final.ogg", "musicaPorFase": true }
+  ],
+
+  // As horas complementares (requisitos-semestre.md, S14): quanto cada semestre rende. "porProva": as de
+  // cada prova aprovada, na ordem das etapas. "porNota": quantas a mais, ou a menos, conforme a nota dela; a
+  // aprovada rende sempre mais que a reprovada, e por isso a primeira nao cai de 2. "reprovada": as da que reprovou sem zerar a nota. A zerada nao
+  // rende nada: e a unica que acaba antes do tempo, e perder de proposito nao pode render mais que jogar. Com
+  // 70 de nota, as tres primeiras pagam o nivel 1 de qualquer melhoria (raspando, as quatro), as oito nao pagam tres, e largar o semestre cedo nao
+  // compensa: test_arquivos_de_dados.cpp confere, entao rode a suite se mudar um numero.
+  "horas": {
+    "porProva": [2, 3, 3, 3, 3, 3, 3, 3],
+    "porNota": [
+      { "de": 60, "horas": -1 },
+      { "de": 70, "horas": 0 },
+      { "de": 90, "horas": 1 }
+    ],
+    "reprovada": 1
+  },
+
+  // O que se compra com elas, em tres niveis: o "preco" do nivel, em horas, e o que ele da. A soma dos
+  // precos e 280 h. Os efeitos sao pequenos de proposito: o semestre tem de continuar possivel sem
+  // nenhum (P4), e a linha de base e a de quem nao comprou nada.
+  "melhorias": {
+    // "trocas": de carta, no semestre inteiro, alem da de cada escolha.
+    "monitoria": [
+      { "preco": 8,  "trocas": 1 },
+      { "preco": 16, "trocas": 2 },
+      { "preco": 32, "trocas": 3 }
+    ],
+    // "ateAProva": a ultima prova que da para refazer, uma vez por semestre.
+    "substitutiva": [
+      { "preco": 8,  "ateAProva": 4 },
+      { "preco": 16, "ateAProva": 6 },
+      { "preco": 32, "ateAProva": 8 }
+    ],
+    // "porCento": a mais no que cada Duvida respondida vale.
+    "bolsa": [
+      { "preco": 8,  "porCento": 4 },
+      { "preco": 16, "porCento": 8 },
+      { "preco": 32, "porCento": 12 }
+    ],
+    // "acertos": em cada prova, os primeiros que o aluno sofre e que nao tiram nota.
+    "atestado": [
+      { "preco": 8,  "acertos": 1 },
+      { "preco": 16, "acertos": 2 },
+      { "preco": 32, "acertos": 3 }
+    ],
+    // "poderes": os que ele escolhe antes da primeira prova, cada um entre tantas "cartas" de uma materia
+    // que nao cai no semestre.
+    "veterano": [
+      { "preco": 8,  "poderes": 1, "cartas": 2 },
+      { "preco": 16, "poderes": 1, "cartas": 3 },
+      { "preco": 32, "poderes": 2, "cartas": 3 }
+    ]
+  }
+}

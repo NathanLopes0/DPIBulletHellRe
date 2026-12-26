@@ -41,9 +41,10 @@ cat <<EOF
 menu|400|
 menu-natal|400|--natal
 mapa-do-curso|400|--batalha 7 --candidatos $CURSO --cena selecao
-optativa|400|--batalha 13 --candidatos $CURSO --cena selecao --atividades virada,podio,de-raspao,ponto-extra,cobertura
+optativa|400|--batalha 13 --candidatos $CURSO --cena selecao --atividades desafio-mira@INF110,desafio-mira@INF213,desafio-mira@INF250
 boletim|150|--batalha 0 --candidatos $CURSO --cena boletim
-horas|150|--batalha 0 --candidatos $CURSO --cena horas --atividades virada,podio,de-raspao
+horas|150|--batalha 0 --candidatos $CURSO,TCC --cena melhorias --horas 14 --melhorias monitoria:1,atestado:2
+cosmeticos|150|--batalha 0 --candidatos $CURSO,TCC --cena cosmeticos --horas 14 --cosmeticos bandeja,vaca,pao-de-queijo,ipe
 personagem|60|--batalha 0 --candidatos INF110 --cena personagem --teclas Down@20
 orientador|400|--batalha 10 --candidatos INF110,INF420,INF321,INF425
 tutorial|900|--batalha 17
@@ -68,6 +69,7 @@ prof-goulart|1900|--batalha 12
 prof-daniel|700|--batalha 13
 prof-michel|3100|--batalha 14
 prof-sabrina|1900|--batalha 15
+prof-mauro|650|--batalha 18
 prof-ferreira-camera|2200|--batalha 16
 prof-ferreira-fps|7400|--batalha 16
 EOF
@@ -88,8 +90,9 @@ tirar() {
         return 1
     fi
     # 256 cores bastam para a pixel art e cortam o PNG pela metade (os fundos de foto das telas de menu
-    # pesavam 700 KB).
-    python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(sys.argv[2], optimize=True)' \
+    # pesavam 700 KB). Escolhidas pela cobertura, e nao pela mediana: ela gastava todas no fundo, e um icone
+    # pequeno perdia a cor.
+    python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").quantize(256, method=Image.Quantize.MAXCOVERAGE, kmeans=4, dither=Image.Dither.FLOYDSTEINBERG).save(sys.argv[2], optimize=True)' \
         "$bmp" "$DESTINO/$nome.png" && echo "ok  $nome.png"
 }
 export -f tirar

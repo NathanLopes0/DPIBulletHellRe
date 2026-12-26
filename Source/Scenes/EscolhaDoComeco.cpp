@@ -11,6 +11,7 @@
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Actors/Actor.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
@@ -45,10 +46,9 @@ void EscolhaDoComeco::Load() {
     CriarFundoDoCorredor(*this);
     mQuem = mGame->PosicaoEntrando();
 
-    const std::string rodape = Painel::Rodape({Painel::Manche(PainelDaVez(), "escolher"),
-                                               {PainelDaVez(), Painel::Botao::Um, "confirmar"},
-                                               {PainelDaVez(), Painel::Botao::Dois, "voltar"}},
-                                              mGame->JeitoDoRodape());
+    const std::vector<Painel::Acao> rodape{Painel::Manche(PainelDaVez(), "escolher", Painel::kCimaEBaixo),
+                                           {PainelDaVez(), Painel::Botao::Um, "confirmar"},
+                                           {PainelDaVez(), Painel::Botao::Dois, "voltar"}};
     PainelDeMenu::Medidas medidas;
     medidas.larguraDaPlaca = kLargura;
     medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(kLinhas);
@@ -57,7 +57,7 @@ void EscolhaDoComeco::Load() {
                                              std::vector<std::string>{"Jogar agora", "Personalizar personagem"},
                                              rodape, kLinhas, medidas);
     const bool emDupla = mGame->QuantosJogadores() > 1;
-    mPainel->SetTitulo(emDupla ? "JOGADOR " + std::to_string(mQuem + 1) + ": COMO COMEÇAR?"
+    mPainel->SetTitulo(emDupla ? "J" + std::to_string(mQuem + 1) + ": COMO COMEÇAR?"
                                : std::string("COMO VOCÊ QUER COMEÇAR?"),
                        Vector3(1.0f, 0.86f, 0.42f));
     mPainel->SetLinhas({"Jogar agora: uma personagem sorteada, sem montar nada.",
@@ -93,11 +93,13 @@ void EscolhaDoComeco::OnProcessInput(const Uint8* keyState) {
     if (passo != 0 && mPainel) {
         mSelecionada = (mSelecionada + passo + kQuantas) % kQuantas;
         mPainel->Selecionar(mSelecionada);
+        SonsDeMenu::Mudar(mGame);
     }
 
     const bool confirmar = Painel::Apertado(keyState, quem, Painel::Botao::Um)
                         || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     if (mBordaConfirmar.Bateu(confirmar)) {
+        SonsDeMenu::Confirmar(mGame);
         if (mSelecionada == kJogarAgora) JogarAgora();
         else mGame->RequestSceneChange(SceneType::CriacaoDePersonagem);
     }

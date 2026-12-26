@@ -16,7 +16,10 @@
 #include <sstream>
 #include <string>
 
+#include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Interface/QuadroDosCosmeticos.h"
 #include "../Source/Attacks/FasesDeAtaque.h"
+#include "../Source/Attacks/FasesExtras.h"
 #include "../Source/Attacks/PathShapes.h"
 #include "../Source/Attacks/RegrasDeAtaque.h"
 #include "../Source/Attacks/ProjeteisDeChefe.h"
@@ -59,17 +62,29 @@
 #include "../Source/Attacks/Prova.h"
 #include "../Source/Attacks/Amarracao.h"
 #include "../Source/Attacks/Termina.h"
-#include "../Source/Attacks/Coercao.h"
+#include "../Source/Attacks/Conjuntos.h"
 #include "../Source/Attacks/Excecao.h"
 #include "../Source/Attacks/Helice.h"
 #include "../Source/Attacks/Pareamento.h"
+#include "../Source/Attacks/Difusao.h"
 #include "../Source/Attacks/Dobramento.h"
 #include "../Source/Attacks/Sequenciamento.h"
+#include "../Source/Attacks/BranchAndBound.h"
+#include "../Source/Attacks/Caramelo.h"
+#include "../Source/Attacks/Descida.h"
+#include "../Source/Attacks/FluxoEmRede.h"
+#include "../Source/Attacks/Simplex.h"
+#include "../Source/Attacks/Tipos.h"
 #include "../Source/Attacks/JogosDigitais.h"
 #include <regex>
 #include "../Source/Attacks/PastaDoChefe.h"
+#include "../Source/Curso/MapaDaGrade.h"
 #include "../Source/Curso/Materias.h"
 #include "../Source/Curso/Orientacao.h"
+#include "../Source/Curso/Agravantes/Agravantes.h"
+#include "../Source/Curso/Agravantes/Zonas.h"
+#include "../Source/Curso/Aprendizados/Combos.h"
+#include "../Source/Curso/Semestre.h"
 #include "../Source/Entrada/Navegacao.h"
 #include "../Source/Personagem/Personagens.h"
 #include "../Source/Aluno/Boletim.h"
@@ -77,6 +92,7 @@
 #include "../Source/Aluno/Mencoes.h"
 #include "../Source/Aluno/ProvaDaSemana.h"
 #include "../Source/Motor/JsonDeDados.h"
+#include "../Source/Motor/LimiteDeSom.h"
 #include "../Source/Interface/Manual.h"
 #include "../Source/Attacks/Tutorial.h"
 
@@ -86,9 +102,9 @@
 
 namespace {
 
-    std::string LerArquivo(const std::string& caminhoRelativo) {
+    std::string LerArquivo(const std::string& caminhoRelativo, const std::ios::openmode modo = std::ios::in) {
         const std::string caminho = std::string(DPI_ASSETS_DIR) + "/" + caminhoRelativo;
-        std::ifstream arquivo(caminho);
+        std::ifstream arquivo(caminho, modo);
         REQUIRE_MESSAGE(arquivo.is_open(), "nao consegui abrir " << caminho);
         std::ostringstream conteudo;
         conteudo << arquivo.rdbuf();
@@ -129,6 +145,30 @@ namespace {
         return LerFases(LerArquivo(PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFases)));
     }
 
+    /// As fases extras do semestre de um chefe (fases-semestre.json); vazia se ele nao tem o arquivo.
+    FasesLidas FasesExtrasDoChefe(const std::string& chefe) {
+        const std::string arquivo = PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFasesExtras);
+        if (!std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/" + arquivo)) return {};
+        return LerFases(LerArquivo(arquivo));
+    }
+
+    /// Todas as fases que um chefe joga: as de sempre, com as extras do semestre emendadas depois da
+    /// terceira. O que vale para uma fase vale para as duas especies.
+    std::vector<DescricaoDeFase> TodasAsFasesDoChefe(const std::string& chefe) {
+        return FasesExtras::Juntar(FasesDoChefe(chefe).fases, FasesExtrasDoChefe(chefe).fases,
+                                   Semestre::kMaximoDeFasesExtras).fases;
+    }
+
+    /// As regras que vestem um ataque: as escritas nele e as do conjunto que ele nomeia.
+    std::vector<Regra> RegrasDoAtaque(const DescricaoDeAtaque& a, const RegrasLidas& doChefe) {
+        std::vector<Regra> todas = a.regras;
+        const auto conjunto = doChefe.conjuntos.find(a.regrasNome);
+        if (conjunto != doChefe.conjuntos.end()) {
+            todas.insert(todas.end(), conjunto->second.begin(), conjunto->second.end());
+        }
+        return todas;
+    }
+
     /// Os projeteis de um chefe, da pasta dele.
     ProjeteisLidos ProjeteisDoChefe(const std::string& chefe) {
         return LerProjeteis(LerArquivo(PastaDoChefe::Arquivo(chefe, PastaDoChefe::kProjeteis)));
@@ -145,34 +185,318 @@ TEST_CASE("Dados: Assets/como-jogar.json nao tem problema nenhum") {
     // precisa saber como voltar (requisitos-coop-2.md, D19).
     const int dupla = Manual::PaginaDaDupla(r.paginas);
     REQUIRE(dupla >= 0);
-    const auto& linhas = r.paginas[static_cast<std::size_t>(dupla)].linhas;
-    CHECK(linhas.size() <= static_cast<std::size_t>(Manual::kLinhasNoMaximo));
     bool branco = false;
-    for (const auto& linha : linhas) branco = branco || linha.find("branco") != std::string::npos;
+    for (int k = dupla; k <= Manual::UltimaDaDupla(r.paginas, dupla); ++k) {
+        for (const auto& t : r.paginas[static_cast<std::size_t>(k)].topicos) branco = branco || t.imagem == "branco";
+    }
     CHECK(branco);
     CHECK(r.paginas.size() > 0);
     // Quem entra com uma matricula nova ve a pagina das mencoes antes das fases (Game::IrParaASelecao).
     CHECK(Manual::PaginaDasMencoes(r.paginas) >= 0);
 
-    // O gabinete tambem tem o que ler: uma pagina so de teclas ficaria vazia la (Manual::Linhas). A
-    // das mencoes e escrita pelo jogo, e nao tem linhas.
     for (const auto& p : r.paginas) {
         CAPTURE(p.titulo);
-        CHECK((p.mencoes || !Manual::Linhas(p, true).empty()));
-        for (const auto& linha : p.linhas) {
-            CAPTURE(linha);
-            for (const char* tecla : {"Esc ", "Espaço", "W A S D", "setas"}) {
-                CHECK(linha.find(tecla) == std::string::npos);
+        std::vector<std::string> textos = {p.titulo};
+        for (const auto& t : p.topicos) {
+            textos.push_back(t.titulo);
+            textos.push_back(t.texto);
+            // A imagem existe, com os quadros que a tela toca.
+            if (t.imagem.empty()) continue;
+            CAPTURE(t.imagem);
+            CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Manual/" + t.imagem + ".png"));
+            const auto folha = nlohmann::json::parse(LerArquivo("Manual/" + t.imagem + ".json"));
+            CHECK(folha.at("frames").size() == static_cast<std::size_t>(Manual::kQuadrosDaImagem));
+        }
+        for (const auto& texto : textos) {
+            CAPTURE(texto);
+            // O gabinete nao tem teclado: nenhum texto cita uma tecla.
+            for (const char* tecla : {"Esc ", "Espaço", "W A S D", "setas"}) CHECK(texto.find(tecla) == std::string::npos);
+            // So o que a fonte desenha, e nenhuma marca sobra.
+            for (const auto jeito : {Painel::Jeito::SoOPainel, Painel::Jeito::ComATecla}) {
+                CHECK(Manual::Texto(texto, jeito).find_first_of("#$%&*+/;=@[\\]^_`{}~") == std::string::npos);
+            }
+            // No computador nenhum botao e chamado pelo numero.
+            CHECK(Manual::Texto(texto, Painel::Jeito::ComATecla).find("Botão ") == std::string::npos);
+        }
+    }
+}
+
+TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre tem as oito provas") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    CHECK_MESSAGE(r.problemas.empty(), "problemas em semestre.json:" << Juntar(r.problemas));
+    REQUIRE(r.etapas.size() == 8);
+    CHECK(r.sequenciaDaDupla > r.sequencia);   // a dupla mudou sozinha (7.12)
+    CHECK(r.sequencia >= 4);   // as de antes tinham seis provas: o recorde delas nao se compara com o desta
+    // A sexta e a setima tem a mesma musica, e a ultima, uma so dela, que anda com as fases.
+    for (std::size_t k = 0; k < r.etapas.size(); ++k) {
+        CAPTURE(k);
+        CHECK(r.etapas[k].musica.arquivo == (k == 7 ? "prova_final.ogg" : k >= 5 ? "prova_dificil.ogg" : ""));
+        CHECK(r.etapas[k].musica.porFase == (k == 7));
+    }
+    for (std::uint32_t semente = 0; semente < 100; ++semente) {
+        CAPTURE(semente);
+        const auto plano = Semestre::Plano(r, semente);
+        REQUIRE(plano.size() == 8);
+        // So a primeira e no Normal; da segunda em diante, no Dificil (requisitos-semestre.md, D3)...
+        CHECK(plano[0].nivel == Dificuldade::Nivel::Normal);
+        for (std::size_t k = 1; k < plano.size(); ++k) {
+            CAPTURE(k);
+            CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
+        }
+        // ...os projeteis e as fases a mais, da terceira em diante (D4), e o aperto, da quinta (D17).
+        constexpr std::array<int, 8> kAgravantes{0, 0, 1, 1, 2, 2, 3, 3};
+        constexpr std::array<int, 8> kFasesExtras{0, 0, 1, 1, 1, 2, 2, 2};
+        constexpr std::array<int, 8> kApertos{0, 0, 0, 0, 1, 2, 2, 3};
+        for (std::size_t k = 0; k < plano.size(); ++k) {
+            CAPTURE(k);
+            CHECK(plano[k].agravante == kAgravantes[k]);
+            CHECK(plano[k].fasesExtras == kFasesExtras[k]);
+            CHECK(plano[k].aperto == kApertos[k]);
+            CHECK(plano[k].apertoDaDupla == (k >= 3 ? 1 : 0));   // a dupla, da quarta em diante (7.12)
+            // Toda prova com agravante cai numa materia que tem o dela.
+            const std::string& codigo = materias.materias[static_cast<std::size_t>(plano[k].materia)].codigo;
+            CAPTURE(codigo);
+            if (plano[k].agravante > 0) CHECK(Agravantes::DaMateria(codigo).has_value());
+            // Toda escolha tem um poder que libera o Ponto Extra (D16) e um que libera o Modo Foco (D20): sao
+            // sete chances de cada.
+            const std::vector<Aprendizados::Id> daMateria = Aprendizados::DaMateria(codigo);
+            if (k + 1 < plano.size()) {
+                for (const Aprendizados::Tipo tipo : {Aprendizados::Tipo::PontoExtra, Aprendizados::Tipo::Foco}) {
+                    CHECK(std::any_of(daMateria.begin(), daMateria.end(),
+                                      [tipo](const Aprendizados::Id id) { return Aprendizados::Da(id).tipo == tipo; }));
+                }
             }
         }
+    }
+}
 
-        // So o que a fonte desenha.
-        std::vector<std::string> todas = Manual::Linhas(p, false);
-        todas.push_back(p.titulo);
-        for (const auto& linha : todas) {
-            CAPTURE(linha);
-            CHECK(linha.find_first_of("#$%&*+/;=@[\\]^_`{}~") == std::string::npos);
+TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    std::set<std::string> pedidas{Materias::kMusicaPadrao, Materias::kMusicaDaSelecao};
+    for (const Materias::Materia& m : materias.materias) pedidas.insert(Materias::MusicaDaBatalha(&m, {}).arquivo);
+    for (const Semestre::Etapa& e : Semestre::LerRegras(LerArquivo("semestre.json"), materias).etapas) {
+        pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica).arquivo);
+    }
+    // A da selecao, a de sempre, a das provas dificeis, a da ultima do semestre, a do TCC e a da secreta.
+    CHECK(pedidas.size() == 6);
+    for (const std::string& musica : pedidas) {
+        INFO(musica);
+        CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + musica));
+    }
+}
+
+namespace {
+    /// Confere que a 'musica' tem uma parte para cada fase de 'lista', no segundo em que ela comeca, e o ultimo
+    /// acorde no fim da luta. O gerador os escreve no .ogg (Ferramentas/gerar_musicas.py).
+    void ConferirAsPartes(const std::string& musica, const std::vector<DescricaoDeFase>& lista) {
+        const std::string marca = "PARTES=";
+        const std::string ogg = LerArquivo("Sounds/" + musica, std::ios::binary);
+        const std::size_t onde = ogg.find(marca);
+        REQUIRE_MESSAGE(onde != std::string::npos, "a musica nao diz onde comeca cada parte");
+        std::istringstream partes(ogg.substr(onde + marca.size(), 256));
+        // A luta comeca na StateOne, segue o "proximo" de cada fase, e a ultima e a StateFinal.
+        std::map<std::string, DescricaoDeFase> fases;
+        for (const DescricaoDeFase& f : lista) fases[f.nome] = f;
+        double comeco = 0.0;
+        for (std::string nome = "StateOne"; !fases.empty();) {
+            CAPTURE(nome);
+            REQUIRE(fases.count(nome) == 1);
+            const DescricaoDeFase fase = fases.at(nome);
+            fases.erase(nome);
+            double parte = -1.0;
+            partes >> parte;
+            CHECK(parte == doctest::Approx(comeco).epsilon(0.0001));
+            comeco += fase.duracao;
+            nome = fase.proximo.empty() ? "StateFinal" : fase.proximo;
         }
+        // E o ultimo acorde, com o fim da luta.
+        double fim = -1.0;
+        partes >> fim;
+        CHECK(fim == doctest::Approx(comeco).epsilon(0.0001));
+        CHECK_FALSE(static_cast<bool>(partes >> fim));
+    }
+}
+
+TEST_CASE("Dados: cada parte da musica de uma materia comeca com uma fase da luta") {
+    int comMusica = 0;
+    for (const Materias::Materia& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
+        if (m.musica.empty()) continue;
+        ++comMusica;
+        CAPTURE(m.codigo);
+        ConferirAsPartes(m.musica, FasesDoChefe(m.chefe).fases);
+    }
+    CHECK(comMusica == 2);   // o TCC e a secreta
+}
+
+TEST_CASE("Dados: a musica por fase do semestre serve a toda materia que pode cair na prova dela") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const Semestre::Regras regras = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    int lutas = 0;
+    for (const Semestre::Etapa& etapa : regras.etapas) {
+        if (!etapa.musica.porFase) continue;
+        for (const int materia : regras.GrupoDe(etapa.grupo)->materias) {
+            const std::string& chefe = materias.materias[static_cast<std::size_t>(materia)].chefe;
+            CAPTURE(chefe);
+            ConferirAsPartes(etapa.musica.arquivo, FasesExtras::Juntar(FasesDoChefe(chefe).fases, FasesExtrasDoChefe(chefe).fases,
+                                                               etapa.fasesExtras).fases);
+            ++lutas;
+        }
+    }
+    CHECK(lutas == 3);   // as optativas, na ultima prova
+}
+
+TEST_CASE("Dados: as variacoes dos sons de tiro estao em Assets/Sounds") {
+    for (const std::string nome : {LimiteDeSom::kSomDoTiro, LimiteDeSom::kSomDoDisparo}) {
+        for (int k = 1; k <= LimiteDeSom::kVariacoes; ++k) {
+            const std::string arquivo = nome + std::to_string(k) + ".wav";
+            INFO(arquivo);
+            CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + arquivo));
+        }
+    }
+}
+
+TEST_CASE("Dados: a zona da arena entra em pelo menos dois quintos da prova de quem a tem, e nunca na repescagem") {
+    int comZona = 0;
+    for (const auto& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
+        const auto id = Agravantes::DaMateria(m.codigo);
+        const bool tem = id && Agravantes::Zonas::Periodo(*id) > 0.0f;
+        CAPTURE(m.codigo);
+        float duracao = 0.0f;
+        float descansa = 0.0f;
+        for (const auto& f : TodasAsFasesDoChefe(m.chefe)) {
+            const auto trechos = DescansosDasZonas(f);
+            if (f.nome == "StateFinal") {
+                CHECK_FALSE(trechos.empty());
+                continue;
+            }
+            // Quem nao tem zona nao diz onde ela descansa.
+            if (!tem) CHECK(trechos.empty());
+            duracao += f.duracao;
+            for (const auto& [de, ate] : trechos) descansa += std::min(ate, f.duracao) - de;
+        }
+        if (!tem) continue;
+        ++comZona;
+        CHECK(descansa <= 0.6f * duracao);
+    }
+    CHECK(comZona == 9);
+}
+
+TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {
+    for (const auto& m : Materias::LerMaterias(LerArquivo("materias.json")).materias) {
+        const auto id = Agravantes::DaMateria(m.codigo);
+        if (!id) continue;
+        CAPTURE(m.codigo);
+        const std::string tipo = Agravantes::Projetil(*id);
+        const auto projeteis = ProjeteisDoChefe(m.chefe).projeteis;
+        // So os dois que mexem nos tiros do proprio chefe nao pedem nenhum.
+        const bool reaproveita = *id == Agravantes::Id::LacoInfinito || *id == Agravantes::Id::Vazamento;
+        CHECK(tipo.empty() == reaproveita);
+        if (tipo.empty()) continue;
+        CAPTURE(tipo);
+        REQUIRE(projeteis.count(tipo) == 1);
+        // Quem diz se o tiro e derrubavel e o agravante, e o tiro dele cai com uma Duvida so.
+        CHECK(projeteis.at(tipo).resistencia == 1);
+        // As animacoes que o agravante troca no tiro.
+        const auto anima = [&](const std::string& nome) {
+            const auto& animacoes = projeteis.at(tipo).animacoes;
+            return std::any_of(animacoes.begin(), animacoes.end(), [&](const auto& a) { return a.nome == nome; });
+        };
+        if (*id == Agravantes::Id::PopUp) CHECK(anima("Regra"));
+        if (*id == Agravantes::Id::Barramento) CHECK(anima("Um"));
+        if (*id == Agravantes::Id::Mutacao) {
+            for (const char* base : {"A", "C", "G", "T"}) CHECK(anima(base));
+        }
+        if (*id == Agravantes::Id::Paginacao) {
+            for (int p = 0; p < Agravantes::Paginacao::kPaginas; ++p) CHECK(anima("Pg" + std::to_string(p)));
+        }
+    }
+}
+
+TEST_CASE("Dados: tres provas pagam uma melhoria do nivel 1, o semestre inteiro nao paga tres, e nenhum preco cai") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    const HorasDoSemestre::Tabela& t = r.horas;
+    REQUIRE_FALSE(t.Vazia());
+    int tudo = 0;
+    for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) {
+        CAPTURE(HorasDoSemestre::Chave(m));
+        for (int nivel = 1; nivel <= HorasDoSemestre::kNiveis; ++nivel) {
+            CAPTURE(nivel);
+            CHECK(t.De(m, nivel).preco > t.De(m, nivel - 1).preco);
+            // Cada compra muda alguma coisa: nenhum nivel e igual ao de antes.
+            CHECK(HorasDoSemestre::OQueFaz(t, m, nivel) != HorasDoSemestre::OQueFaz(t, m, nivel - 1));
+            tudo += t.De(m, nivel).preco;
+        }
+    }
+    // A Prova Substitutiva do ultimo nivel alcanca o semestre inteiro.
+    const std::size_t provas = r.etapas.size();
+    CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == static_cast<int>(provas));
+
+    // Passar bem nas tres primeiras paga o nivel 1 de qualquer uma, mesmo zerando a quarta, e raspando, as
+    // quatro; o semestre inteiro sem nota de destaque nao paga tres deles, e leva muitos para ter tudo.
+    std::vector<int> doNivel1;
+    for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) doNivel1.push_back(t.De(m, 1).preco);
+    std::sort(doNivel1.begin(), doNivel1.end());
+    const int inteiro = HorasDoSemestre::DoSemestre(t, std::vector<float>(provas, 89.0f));
+    CHECK(HorasDoSemestre::DoSemestre(t, {70.0f, 70.0f, 70.0f, 0.0f}) >= doNivel1.back());
+    CHECK(HorasDoSemestre::DoSemestre(t, {60.0f, 60.0f, 60.0f, 60.0f}) >= doNivel1.back());
+    CHECK(inteiro < doNivel1[0] + doNivel1[1] + doNivel1[2]);
+    CHECK(tudo > 10 * inteiro);
+    // O desempenho conta em toda prova: a de destaque rende mais que a raspando.
+    for (int prova = 0; prova < static_cast<int>(provas); ++prova) {
+        CAPTURE(prova);
+        CHECK(HorasDoSemestre::DaProva(t, prova, 90.0f) > HorasDoSemestre::DaProva(t, prova, 60.0f));
+    }
+}
+
+TEST_CASE("Dados: largar o semestre cedo nao rende mais horas por minuto que ir ate o fim") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    REQUIRE_FALSE(r.horas.Vazia());
+    // O tempo em fases, de 20 s: as tres de sempre, as extras da etapa e mais uma, que e o que levam as telas
+    // entre uma prova e a proxima.
+    std::vector<int> tempo;
+    for (const Semestre::Etapa& e : r.etapas) tempo.push_back((tempo.empty() ? 0 : tempo.back()) + 3 + e.fasesExtras + 1);
+    const auto porFase = [&](const std::size_t provas, const float nota) {
+        const int horas = HorasDoSemestre::DoSemestre(r.horas, std::vector<float>(provas, nota));
+        return static_cast<float>(horas) / static_cast<float>(tempo[provas - 1]);
+    };
+    // Os dois limites do ritmo - tres provas pagam uma melhoria, e oito nao pagam tres - deixam esta folga.
+    // Vale para cada desempenho, comparado com ele mesmo; raspando, a primeira nao tem o desconto, e a folga e outra.
+    const float inteiro = porFase(r.etapas.size(), 70.0f);
+    for (const float nota : {70.0f, 90.0f}) {
+        CAPTURE(nota);
+        const float oDela = porFase(r.etapas.size(), nota);
+        for (std::size_t k = 1; k < r.etapas.size(); ++k) {
+            CAPTURE(k);
+            CHECK(porFase(k, nota) < (nota < 90.0f ? 1.15f : 1.2f) * oDela);
+        }
+        // Repetir so a primeira, a unica no Normal, rende menos que seguir.
+        CHECK(porFase(1, nota) < oDela);
+    }
+    CHECK(porFase(1, 60.0f) < inteiro);
+    // Perder nela, bem menos; e zerar, nada.
+    CHECK(porFase(1, 59.0f) < 0.6f * inteiro);
+    CHECK(porFase(1, 0.0f) == 0.0f);
+}
+
+TEST_CASE("Dados: cada aprendizado vem de uma materia que o semestre sorteia") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        CAPTURE(d.chave);
+        // O combo (S12) nao vem de materia: vem junto com a terceira da classe.
+        if (Aprendizados::Combos::E(d.id)) continue;
+        const auto m = std::find_if(materias.materias.begin(), materias.materias.end(),
+                                    [&d](const auto& x) { return x.codigo == d.materia; });
+        REQUIRE(m != materias.materias.end());
+        const int indice = static_cast<int>(m - materias.materias.begin());
+        // As cartas da materia (D8) so saem se o semestre pode sortea-la.
+        const bool noSemestre = std::any_of(r.grupos.begin(), r.grupos.end(), [indice](const auto& g) {
+            return std::find(g.materias.begin(), g.materias.end(), indice) != g.materias.end();
+        });
+        CHECK(noSemestre);
     }
 }
 
@@ -203,13 +527,85 @@ TEST_CASE("Dados: o fases.json de cada chefe nao tem problema nenhum") {
     }
 }
 
+TEST_CASE("Dados: o fases-semestre.json de quem o tem nao tem problema nenhum, e cada fase extra tem um titulo so dela") {
+    int comExtras = 0;
+    for (const auto& chefe : Chefes()) {
+        CAPTURE(chefe);
+        const auto extras = FasesExtrasDoChefe(chefe);
+        if (extras.fases.empty() && extras.problemas.empty()) continue;
+        ++comExtras;
+        CHECK_MESSAGE(extras.problemas.empty(), "problemas em " << chefe << "/fases-semestre.json:"
+                                                                << Juntar(extras.problemas));
+        const auto daOrdem = FasesExtras::Conferir(extras.fases);
+        CHECK_MESSAGE(daOrdem.empty(), "problemas em " << chefe << "/fases-semestre.json:" << Juntar(daOrdem));
+        // Todas entram na luta (nenhuma some na emenda), e o placar diz de cada uma o que ela e.
+        const auto deSempre = FasesDoChefe(chefe).fases;
+        CHECK(TodasAsFasesDoChefe(chefe).size() == deSempre.size() + extras.fases.size());
+        std::set<std::string> titulos;
+        for (const auto& f : deSempre) titulos.insert(f.anuncio);
+        for (const auto& f : extras.fases) {
+            CAPTURE(f.nome);
+            CHECK_FALSE(f.anuncio.empty());
+            CHECK(titulos.insert(f.anuncio).second);
+        }
+    }
+    CHECK(comExtras >= 1);
+}
+
+TEST_CASE("Dados: nas fases extras do Daniel, o tiro com tipo tem a classe da cara dele") {
+    // O aluno le o tipo pela cara e passa pelos do seu: um fogo que machucasse quem e de fogo mentiria.
+    const auto regras = RegrasDoChefe("daniel");
+    const auto extras = FasesExtrasDoChefe("daniel");
+    int comTipo = 0;
+    for (const auto& f : extras.fases) {
+        for (const auto& a : f.ataques) {
+            if (!a.gatilho.empty() || a.projetil == "Tiro") continue;   // os do Daniel.cpp, e o tiro sem tipo
+            CAPTURE(f.nome);
+            CAPTURE(a.etapa);
+            CAPTURE(a.projetil);
+            const auto doAtaque = RegrasDoAtaque(a, regras);
+            // Sem regra ele sairia com a cara de fogo, a inicial, e sem classe nenhuma.
+            CHECK_FALSE(doAtaque.empty());
+            for (const auto& r : doAtaque) {
+                CAPTURE(r.animacao);
+                int daCara = -1;
+                for (int t = 0; t < Tipos::kTipos; ++t) {
+                    if (r.animacao.rfind(Tipos::kCaras[static_cast<size_t>(t)], 0) == 0) daCara = t;
+                }
+                REQUIRE(daCara >= 0);
+                CHECK(r.classe == daCara);
+                ++comTipo;
+            }
+        }
+    }
+    CHECK(comTipo > 0);
+}
+
+TEST_CASE("Dados: a imagem da difusao do Michel para com cada tiro no pixel dele") {
+    // Parando noutro ponto do caminho, o que cairia seria a nuvem, e nao o desenho.
+    int imagens = 0;
+    for (const auto& f : FasesExtrasDoChefe("michel").fases) {
+        for (const auto& a : f.ataques) {
+            for (const auto& r : a.regras) {
+                if (!r.temMotion || r.motion.formaPorIndice.rfind("Difusao", 0) != 0) continue;
+                CAPTURE(a.etapa);
+                CAPTURE(r.motion.formaPorIndice);
+                CHECK(r.motion.pararNoPonto == Difusao::kPontoDoPixel);
+                CHECK(r.motion.pararPor > 0.0f);
+                ++imagens;
+            }
+        }
+    }
+    CHECK(imagens > 0);
+}
+
 // Os chefes.
 
 TEST_CASE("Dados: todo chefe tem fases e as transicoes delas fecham") {
     // Sem a reserva em C++, um conjunto recusado aqui e um chefe parado em tela.
     for (const auto& chefe : Chefes()) {
         CAPTURE(chefe);
-        const auto& fases = FasesDoChefe(chefe).fases;
+        const auto fases = TodasAsFasesDoChefe(chefe);
         REQUIRE_MESSAGE(!fases.empty(), "nao ha fases em " << chefe << "/fases.json");
 
         const auto problemas = ValidarTransicoes(fases, chefe);
@@ -240,7 +636,7 @@ TEST_CASE("Dados: todo chefe tem as quatro fases") {
 TEST_CASE("Dados: toda fase tem de onde tirar pelo menos um ataque") {
     // LerFases ja descarta fase sem ataque, entao isto pega o descarte.
     for (const auto& chefe : Chefes()) {
-        const auto& fases = FasesDoChefe(chefe).fases;
+        const auto fases = TodasAsFasesDoChefe(chefe);
         for (const auto& f : fases) {
             CAPTURE(chefe);
             CAPTURE(f.nome);
@@ -263,7 +659,7 @@ TEST_CASE("Dados: na dupla, toda fase de todo chefe tem o que o fio desfazer") {
     };
     for (const auto& chefe : Chefes()) {
         const auto& projeteis = ProjeteisDoChefe(chefe).projeteis;
-        const auto& fases = FasesDoChefe(chefe).fases;
+        const auto fases = TodasAsFasesDoChefe(chefe);
         for (const auto& f : fases) {
             // A fase que repete os ataques de outra ("ataquesDe") tem o que a outra tem.
             const std::vector<DescricaoDeAtaque>* ataques = &f.ataques;
@@ -291,7 +687,7 @@ TEST_CASE("Dados: na dupla, toda fase de todo chefe tem o que o fio desfazer") {
 TEST_CASE("Dados: todo conjunto de regras citado em fases.json existe em regras.json") {
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (size_t k = 0; k < f.ataques.size(); ++k) {
                 const auto& a = f.ataques[k];
@@ -336,7 +732,7 @@ TEST_CASE("Dados: as formas citadas nas regras EM LINHA de fases.json tambem exi
     const auto formas = PathShapes::LerFormas(LerArquivo("Paths/formas.json"));
 
     for (const auto& chefe : Chefes()) {
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (const auto& a : f.ataques) {
                 for (const auto& r : a.regras) {
@@ -358,18 +754,14 @@ TEST_CASE("Dados: uma regra por indice nao aponta para fora da rajada") {
     // Se diminuir para 2, a regra do indice 2 nunca se aplica.
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (const auto& a : f.ataques) {
 
                 // Quantos projeteis o ataque dispara.
                 const int n = a.projeteis.value_or(10);
 
-                std::vector<Regra> aplicaveis = a.regras;
-                if (!a.regrasNome.empty() && regras.conjuntos.count(a.regrasNome)) {
-                    const auto& r = regras.conjuntos.at(a.regrasNome);
-                    aplicaveis.insert(aplicaveis.end(), r.begin(), r.end());
-                }
+                const std::vector<Regra> aplicaveis = RegrasDoAtaque(a, regras);
 
                 bool usaIndices = false;
                 int maiorIndice = -1;
@@ -398,7 +790,7 @@ TEST_CASE("Dados: uma regra por indice nao aponta para fora da rajada") {
 TEST_CASE("Dados: um cooldown derivado do ritmo tem mesmo um ritmo para derivar") {
     // LerFases ja recusa isso, entao este teste confere que nenhum ataque real caiu na armadilha.
     for (const auto& chefe : Chefes()) {
-        const auto& lista = FasesDoChefe(chefe).fases;
+        const auto lista = TodasAsFasesDoChefe(chefe);
         for (const auto& f : lista) {
             for (const auto& a : f.ataques) {
                 CAPTURE(chefe);
@@ -433,7 +825,7 @@ TEST_CASE("Dados: todo projetil citado nas fases existe na pasta do chefe") {
     for (const auto& chefe : Chefes()) {
         const auto& disponiveis = ProjeteisDoChefe(chefe).projeteis;
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
                 const std::string onde = chefe + "/" + f.nome;
                 CAPTURE(onde);
@@ -619,11 +1011,10 @@ TEST_CASE("Dados: num WaveAttack, o atraso do caminho supera o despertar do ulti
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
 
                 if (a.estrategia != "WaveAttack") continue;
-                if (a.regrasNome.empty() || regras.conjuntos.count(a.regrasNome) == 0) continue;
 
                 // Sem intervalo, a WaveAttack dispara tudo junto e nao ha onda -
                 // nada a conferir.
@@ -635,7 +1026,7 @@ TEST_CASE("Dados: num WaveAttack, o atraso do caminho supera o despertar do ulti
                 const float ultimoDespertar =
                     static_cast<float>(quantos - 1) * (*a.intervalo);
 
-                for (const auto& r : regras.conjuntos.at(a.regrasNome)) {
+                for (const auto& r : RegrasDoAtaque(a, regras)) {
                     if (!r.temMotion || r.motion.tipo != "Path") continue;
 
                     const std::string onde = chefe + "/" + f.nome + " -> " + a.regrasNome;
@@ -663,7 +1054,7 @@ TEST_CASE("Dados: todo projetil e todo conjunto de regras de um chefe e usado po
     // Quem tira a ultima fase que usa um tipo, tira o tipo junto (ou o teste diz qual sobrou).
     for (const auto& chefe : Chefes()) {
         std::set<std::string> projeteis, conjuntos;
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
                 projeteis.insert(a.projetil);
                 if (!a.regrasNome.empty()) conjuntos.insert(a.regrasNome);
@@ -693,7 +1084,7 @@ TEST_CASE("Dados: toda animacao pedida por uma regra existe no projetil que o at
 
         const auto doChefe = ProjeteisDoChefe(chefe);
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
 
                 const auto projetil = doChefe.projeteis.find(a.projetil);
@@ -703,13 +1094,7 @@ TEST_CASE("Dados: toda animacao pedida por uma regra existe no projetil que o at
                 for (const auto& anim : projetil->second.animacoes) tem.insert(anim.nome);
 
                 // As regras em linha contam igual as de conjunto nomeado.
-                std::vector<Regra> todas = a.regras;
-                if (!a.regrasNome.empty() && regras.conjuntos.count(a.regrasNome) == 1) {
-                    const auto& doConjunto = regras.conjuntos.at(a.regrasNome);
-                    todas.insert(todas.end(), doConjunto.begin(), doConjunto.end());
-                }
-
-                for (const auto& r : todas) {
+                for (const auto& r : RegrasDoAtaque(a, regras)) {
                     if (r.animacao.empty()) continue;
 
                     const std::string onde = chefe + "/" + f.nome + " projetil \"" + a.projetil + "\"";
@@ -811,12 +1196,10 @@ TEST_CASE("Dados: um ataque que usa familia dispara exatamente o tamanho dela") 
     for (const auto& chefe : Chefes()) {
         const auto regras = RegrasDoChefe(chefe);
 
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
 
-                if (a.regrasNome.empty() || regras.conjuntos.count(a.regrasNome) == 0) continue;
-
-                for (const auto& r : regras.conjuntos.at(a.regrasNome)) {
+                for (const auto& r : RegrasDoAtaque(a, regras)) {
                     if (!r.temMotion || r.motion.formaPorIndice.empty()) continue;
 
                     const auto familia = formas.familias.find(r.motion.formaPorIndice);
@@ -865,7 +1248,7 @@ TEST_CASE("Dados: as materias do curso estao la, com os codigos esperados") {
     const std::set<std::string> esperadas = {
         "INF110", "INF213", "INF250", "INF220", "INF340", "INF331",
         "INF420", "INF221", "INF321", "INF310", "TCC", "INF332", "INF451", "INF425", "INF429", "INF491",
-        "INF216", "INF191"
+        "INF216", "INF191", "INF281"
     };
 
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
@@ -888,7 +1271,7 @@ TEST_CASE("Dados: toda materia com chefe aponta para uma pasta de chefe que exis
         CHECK_FALSE(FasesDoChefe(m.chefe).fases.empty());
         ++comChefe;
     }
-    CHECK(comChefe == 18);  // Todas as dezessete do curso, e a fase tutorial (INF 191, o professor generico).
+    CHECK(comChefe == 19);  // Todas as dezoito do curso, e a fase tutorial (INF 191, o professor generico).
 }
 
 TEST_CASE("Dados: todo chefe citado em materias.json tem fabrica registrada") {
@@ -898,7 +1281,7 @@ TEST_CASE("Dados: todo chefe citado em materias.json tem fabrica registrada") {
                                                         "thiago", "vladimir", "vitor",
                                                         "marialucia", "lucas", "luizinho", "hugo",
                                                         "arroyo", "goulart", "daniel", "michel", "sabrina",
-                                                        "ferreira", "generico"};
+                                                        "ferreira", "generico", "mauro"};
 
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
 
@@ -917,8 +1300,8 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     const std::vector<std::string> col3 = {"INF420", "INF221", "INF321", "INF310", "INF451"};
 
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
-    REQUIRE(l.Quantas() == 18);
-    REQUIRE(l.QuantasDoCurso() == 17);
+    REQUIRE(l.Quantas() == 19);
+    REQUIRE(l.QuantasDoCurso() == 18);
     // A primeira do curso, a de quem ainda escolhe entre montar a personagem e jogar agora.
     CHECK(l.CodigoDe(l.Primeira()) == "INF110");
 
@@ -935,7 +1318,7 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
         for (const auto& c : col2) if (c == codigo) return aprovado("INF213");
         for (const auto& c : col3) if (c == codigo) return quantas(col2) >= 2;
         if (codigo == "TCC") return quantas(col3) >= 2;
-        // As optativas pedem ouro e a compra, e a secreta o 100 e o Dificil: com 80 em tudo, nunca abrem
+        // As optativas pedem ouro, e a secreta o 100 e o Dificil: com 80 em tudo, nunca abrem
         // (o teste delas vem abaixo).
         return false;
     };
@@ -965,10 +1348,10 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
         }
     }
 
-    CHECK(comparacoes == (1 << 13) * 18);   // as 17 do curso e o tutorial
+    CHECK(comparacoes == (1 << 13) * 19);   // as 18 do curso e o tutorial
 
-    // As optativas nao pedem materia alem da INF 213, nem uma a outra: pedem muitas mencoes - nenhuma
-    // a nota cheia - e a compra.
+    // As optativas nao pedem materia alem da INF 213, nem uma a outra: pedem muitas mencoes, nenhuma
+    // a nota cheia.
     const int ds = l.IndiceDe("INF425");
     const int mv = l.IndiceDe("INF429");
     REQUIRE(ds >= 0);
@@ -978,9 +1361,9 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     CHECK(l.Por(ds)->optativa);
     CHECK(l.Por(mv)->optativa);
     CHECK(l.Por(bio)->optativa);
-    // As tres pedem mais ou menos o mesmo - nove ou dez mencoes e de 20 a 25 h -, sem crescer de uma
-    // para a outra, e todas pedem o Dificil.
-    std::vector<int> precos, mencoes;
+    // As tres pedem mais ou menos o mesmo - nove ou dez mencoes -, sem crescer de uma para a outra, e
+    // todas pedem o Dificil.
+    std::vector<int> mencoes;
     for (const int o : {ds, mv, bio}) {
         CAPTURE(l.CodigoDe(o));
         int total = 0;
@@ -993,13 +1376,21 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
         CHECK(dificil);
         CHECK(total >= 8);
         CHECK(total <= 11);
-        CHECK(l.PrecoDe(o) >= 20);
-        CHECK(l.PrecoDe(o) <= 25);
-        precos.push_back(l.PrecoDe(o));
         mencoes.push_back(total);
     }
-    CHECK_FALSE((precos[0] < precos[1] && precos[1] < precos[2]));
     CHECK_FALSE((mencoes[0] < mencoes[1] && mencoes[1] < mencoes[2]));
+    // A INF 281, a mais tranquila, pede menos que qualquer uma delas: 2 ouros, 1 "prestando atencao" e 1
+    // "sentar na frente", sem o Dificil.
+    const int po = l.IndiceDe("INF281");
+    REQUIRE(po >= 0);
+    CHECK(l.Por(po)->optativa);
+    int daPo = 0;
+    for (const auto& r : l.Por(po)->desbloqueio.requisitos) {
+        CHECK(r.mencao != "notaCheia");
+        CHECK(r.mencao != "dificil");
+        daPo += r.quantas;
+    }
+    CHECK(daPo < *std::min_element(mencoes.begin(), mencoes.end()));
     const auto ouros = [&](Progresso& p, const std::vector<std::string>& codigos) {
         for (const auto& c : codigos) p.RegistrarNota(l.IndiceDe(c), 93.0f, Dificuldade::Nivel::Normal);
     };
@@ -1015,31 +1406,36 @@ TEST_CASE("Dados: a progressao do curso e a que o arquivo diz que e") {
     ouros(p, {"INF110", "INF250", "INF220", "INF340", "INF331"});
     dificeis(p, {"INF110"});
     desafio(p, Mencoes::Mencao::Mira, {"INF110", "INF250", "INF220"});
-    CHECK_FALSE(l.RegraCumprida(ds, p));          // tudo, menos a INF 213
+    CHECK_FALSE(l.Desbloqueada(ds, p));           // tudo, menos a INF 213
     p.RegistrarNota(l.IndiceDe("INF213"), 80.0f, Dificuldade::Nivel::Normal);
-    CHECK(l.RegraCumprida(ds, p));
+    CHECK(l.Desbloqueada(ds, p));
+    CHECK_FALSE(l.Desbloqueada(po, p));           // a INF 281 ainda pede um "sentar na frente"
     Progresso quatro;                              // um ouro a menos, e nao abre
     quatro.RegistrarNota(l.IndiceDe("INF213"), 80.0f, Dificuldade::Nivel::Normal);
     ouros(quatro, {"INF110", "INF250", "INF220", "INF340"});
     dificeis(quatro, {"INF110"});
     desafio(quatro, Mencoes::Mencao::Mira, {"INF110", "INF250", "INF220"});
-    CHECK_FALSE(l.RegraCumprida(ds, quatro));
-    CHECK_FALSE(l.Desbloqueada(ds, p));           // falta comprar
-    p.RegistrarAtividade(Materias::ChaveDaCompra("INF425"));
-    CHECK(l.Desbloqueada(ds, p));
+    CHECK_FALSE(l.Desbloqueada(ds, quatro));
+    // Quem a comprou quando ela custava horas continua com ela, tenha as mencoes de hoje ou nao.
+    quatro.RegistrarAtividade(Materias::ChaveDaCompra("INF425"));
+    CHECK(l.Desbloqueada(ds, quatro));
+
+    // O painel explica so o desafio: a INF 213, o ouro e o Dificil se explicam sozinhos.
+    const auto itens = l.Itens(l.IndiceDe("INF425"), Progresso{});
+    REQUIRE(itens.size() == 4u);
+    for (size_t i = 0; i < itens.size(); ++i) CHECK(itens[i].explicacao.empty() == (i != 2));
+    CHECK(itens[2].explicacao == Mencoes::EmPoucasPalavras(Mencoes::Mencao::Mira));
 
     // A INF 429, o MaVIlab: 4 ouros (ja tem cinco), 2 no Dificil e 3 "sentar na frente" - sem a
     // INF 425, que nao entra na conta.
-    CHECK_FALSE(l.RegraCumprida(mv, p));
+    CHECK_FALSE(l.Desbloqueada(mv, p));
     dificeis(p, {"INF250"});
     desafio(p, Mencoes::Mencao::DePerto, {"INF110", "INF250"});
-    CHECK_FALSE(l.RegraCumprida(mv, p));          // falta um "sentar na frente"
+    CHECK_FALSE(l.Desbloqueada(mv, p));           // falta um "sentar na frente"
+    CHECK(l.Desbloqueada(po, p));
     desafio(p, Mencoes::Mencao::DePerto, {"INF220"});
-    CHECK(l.RegraCumprida(mv, p));
-    CHECK_FALSE(p.Aprovado(ds));                  // e a INF 425 nem foi feita
-    CHECK_FALSE(l.Desbloqueada(mv, p));
-    p.RegistrarAtividade(Materias::ChaveDaCompra("INF429"));
     CHECK(l.Desbloqueada(mv, p));
+    CHECK_FALSE(p.Aprovado(ds));                  // e a INF 425 nem foi feita
 }
 
 TEST_CASE("Dados: a prova da semana nunca e o TCC nem uma optativa, e passa por todas as outras") {
@@ -1425,18 +1821,39 @@ TEST_CASE("Dados: toda materia com professor ja tem batalha - o TCC foi a ultima
     CHECK(comProfessorSemChefe == 0);
 }
 
-TEST_CASE("Dados: toda coluna do curso depende da anterior, entao a grade pode ser ligada") {
+TEST_CASE("Dados: a grade sai dos pre-requisitos, e cada coluna se liga a de tras") {
 
-    // E o que autoriza a tela de selecao a desenhar o tronco entre as colunas.
-    // As optativas ficam de fora: estao em outra pagina, e nao se ligam ao TCC.
+    // Ninguem escreve a coluna no materias.json. Uma materia nova muda estes numeros: confira a tela e
+    // atualize-os.
     const auto l = Materias::LerMaterias(LerArquivo("materias.json"));
-    REQUIRE(l.QuantasColunas() == 9);
+    REQUIRE(l.QuantasColunas() == 10);
     REQUIRE(l.QuantasColunasObrigatorias() == 5);
 
-    CHECK_FALSE(l.ColunaDependeDaAnterior(0));
+    std::vector<size_t> quantas;
+    for (int c = 0; c < l.QuantasColunas(); ++c) quantas.push_back(l.DaColuna(c).size());
+    CHECK(quantas == std::vector<size_t>{1, 1, 5, 5, 1, 1, 1, 1, 1, 1});
+    CHECK(l.CodigoDe(l.DaColuna(4).front()) == "TCC");
+    // As quatro optativas enchem a primeira linha da ala, e a secreta fica numa coluna so dela.
+    CHECK(l.CodigoDe(l.DaColuna(8).front()) == "INF281");
+    CHECK(l.CodigoDe(l.DaColuna(9).front()) == "INF216");
+
+    // Cabem todas, sem uma encostar na outra (a tela de test_mapa_da_grade.cpp).
+    std::vector<MapaDaGrade::Pedido> pedidos;
+    for (int c = 0; c < l.QuantasColunas(); ++c) {
+        pedidos.push_back({static_cast<int>(quantas[static_cast<size_t>(c)]), c >= l.QuantasColunasObrigatorias(),
+                           l.Por(l.DaColuna(c).front())->secreta});
+    }
+    for (const auto& c : MapaDaGrade::Montar(pedidos, {1200.0f, 800.0f, {{68.0f, 468.0f, 501.0f}, {910.0f, 1182.0f, 564.0f}}})) {
+        CHECK_FALSE(c.apertada);
+    }
+
+    // Todas as obrigatorias tem linha chegando da coluna de tras.
     for (int c = 1; c < l.QuantasColunasObrigatorias(); ++c) {
-        CAPTURE(c);
-        CHECK(l.ColunaDependeDaAnterior(c));
+        for (const int m : l.DaColuna(c)) {
+            CAPTURE(l.CodigoDe(m));
+            const std::vector<int> antes = l.DaColuna(c - 1);
+            CHECK(std::any_of(antes.begin(), antes.end(), [&](const int a) { return l.Pede(m, a); }));
+        }
     }
 }
 
@@ -1982,7 +2399,7 @@ TEST_CASE("Dados: toda fase de todo chefe dura Fase::kDuracao (o TCC, kDuracaoDo
 
     // Uma fase de outro tamanho faria um deles acabar antes - ou depois - dela.
     for (const auto& chefe : Chefes()) {
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             CAPTURE(chefe);
             CAPTURE(f.nome);
             // As excecoes declaradas: o TCC (Fase::kDuracaoDoTcc) e o Lucas Ferreira, cujas oito
@@ -2081,11 +2498,48 @@ TEST_CASE("Dados: o Arroyo - cada gatilho que ele puxa esta na fase dele, e cada
     for (const char* c : {"Cidade", "Acesa"}) CHECK(carasDo(Caixeiro::kFase, Caixeiro::kGatilhoDaCidade).count(c) == 1);
 }
 
+TEST_CASE("Dados: o Mauro - cada gatilho que ele puxa esta na fase dele, e a bala de caramelo em todas") {
+
+    // A fase de cada gatilho, como o C++ os puxa (Mauro.cpp), e as caras que ele poe.
+    struct Puxa { std::string fase; std::string gatilho; std::vector<std::string> caras; };
+    std::vector<Puxa> gatilhos = {
+        {Simplex::kFase, Simplex::kGatilhoDaGota, {"Menor", "Maior"}}, {Simplex::kFase, Simplex::kGatilhoDoPivo, {"Pivo"}},
+        {Simplex::kFase, Simplex::kGatilhoDoAnel, {}}, {FluxoEmRede::kFase, FluxoEmRede::kGatilhoDoPacote, {"Pacote"}},
+        {FluxoEmRede::kFase, Simplex::kGatilhoDoAnel, {}}, {BranchAndBound::kFase, BranchAndBound::kGatilhoDaPoda, {"Poda"}},
+        {BranchAndBound::kFase, BranchAndBound::kGatilhoDaPena, {"Quebrado"}}, {Descida::kFase, Descida::kGatilhoDaBolinha, {"Bolinha"}},
+        {Descida::kFase, Simplex::kGatilhoDoAnel, {}},
+    };
+    for (const char* fase : {Simplex::kFase, FluxoEmRede::kFase, BranchAndBound::kFase, Descida::kFase}) {
+        gatilhos.push_back({fase, Simplex::kGatilhoDoLeque, {}});
+    }
+    // Quem pergunta ganha uma bala em qualquer fase, e as extras do semestre sao fases tambem.
+    const auto fases = TodasAsFasesDoChefe("mauro");
+    CHECK(fases.size() == 6u);
+    for (const auto& f : fases) gatilhos.push_back({f.nome, Caramelo::kGatilhoDaBala, {Caramelo::kCaraDaBala}});
+
+    const auto& tipos = ProjeteisDoChefe("mauro").projeteis;
+    for (const auto& p : gatilhos) {
+        CAPTURE(p.fase);
+        CAPTURE(p.gatilho);
+        CHECK(GatilhoExiste(p.gatilho));
+        std::vector<std::string> projeteis;
+        for (const auto& f : fases) {
+            if (f.nome != p.fase) continue;
+            for (const auto& a : f.ataques) if (a.gatilho == p.gatilho) projeteis.push_back(a.projetil);
+        }
+        REQUIRE(projeteis.size() == 1u);
+        REQUIRE(tipos.count(projeteis.front()) == 1);
+        std::set<std::string> caras;
+        for (const auto& a : tipos.at(projeteis.front()).animacoes) caras.insert(a.nome);
+        for (const auto& c : p.caras) CHECK(caras.count(c) == 1);
+    }
+}
+
 TEST_CASE("Dados: a escada tem um degrau por etapa, do tamanho da etapa") {
 
     // A escada e o diagrama da cascata: um degrau por etapa.
     for (const auto& chefe : Chefes()) {
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             if (f.movimento.tipo != "Escada") continue;
             CAPTURE(chefe);
             CAPTURE(f.nome);
@@ -2431,7 +2885,7 @@ TEST_CASE("Dados: toda fase com ataque de notificacao tem o de consulta, e cada 
     // O observer e o polling sao a mesma fase.
     bool achou = false;
     for (const auto& chefe : Chefes()) {
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             bool notifica = false, consulta = false;
             for (const auto& a : f.ataques) {
                 if (a.gatilho == Observer::kGatilhoDaNotificacao) notifica = true;
@@ -2463,7 +2917,7 @@ TEST_CASE("Dados: toda palavra da frase de uma TokenAttack e uma animacao do tok
     bool achou = false;
     for (const auto& chefe : Chefes()) {
         const auto tipos = ProjeteisDoChefe(chefe).projeteis;
-        for (const auto& f : FasesDoChefe(chefe).fases) {
+        for (const auto& f : TodasAsFasesDoChefe(chefe)) {
             for (const auto& a : f.ataques) {
                 if (a.estrategia != "TokenAttack" || !a.tokens) continue;
                 CAPTURE(chefe);
@@ -2935,7 +3389,6 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     CHECK(m->optativa);
     CHECK(m->chefe == "ferreira");
     CHECK(m->professor == "Lucas Ferreira");
-    CHECK(l.PrecoDe(jd) == 0);   // quem chegou ate aqui ja pagou
     REQUIRE(m->desbloqueio.requisitos.size() == 2);
     CHECK(m->desbloqueio.requisitos[0].mencao == "dificil");
     CHECK(m->desbloqueio.requisitos[0].quantas == 10);
@@ -2952,7 +3405,7 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
         (l.Por(i)->optativa ? optativas : obrigatorias).push_back(i);
     }
     REQUIRE(obrigatorias.size() == 13);
-    REQUIRE(optativas.size() == 3);
+    REQUIRE(optativas.size() == 4);
 
     // Ninguem: escondida e fechada.
     Progresso p;
@@ -2982,7 +3435,7 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     dev.RegistrarAtividade(Materias::ChaveDaLiberacao("INF216"));
     CHECK(l.Desbloqueada(jd, dev));
     CHECK_FALSE(l.Escondida(jd, dev));
-    // A liberacao so vale para a secreta: a INF 425 continua pedindo a regra e a compra.
+    // A liberacao so vale para a secreta: a INF 425 continua pedindo a regra.
     Progresso outra;
     outra.RegistrarAtividade(Materias::ChaveDaLiberacao("INF425"));
     CHECK_FALSE(l.Desbloqueada(l.IndiceDe("INF425"), outra));
@@ -2990,13 +3443,8 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     // O codigo secreto do menu: com o atalho na ficha, ela abre assim que a INF 213 passa - antes,
     // nao; e sem o atalho, passar na INF 213 nao a abre.
     CHECK(m->atalho == "INF213");
-    // E a musica dela, que esta em Assets/Sounds - como a de qualquer materia que pede uma.
-    CHECK(m->musica == "secret_stage_bgmusic.ogg");
-    for (const Materias::Materia& comMusica : l.materias) {
-        if (comMusica.musica.empty()) continue;
-        INFO(comMusica.codigo);
-        CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + comMusica.musica));
-    }
+    // E a musica dela.
+    CHECK(m->musica == "secreta.ogg");
     Progresso konami;
     konami.RegistrarAtividade(Materias::ChaveDoAtalho("INF216"));
     CHECK(l.Escondida(jd, konami));
@@ -3015,19 +3463,19 @@ TEST_CASE("Dados: a INF 216 e secreta - abre com 10 materias no Dificil e 6 com 
     CHECK_FALSE(l.Desbloqueada(l.IndiceDe("INF425"), atalhoNaOptativa));
 
     // A secreta conta nos numeros do curso desde o comeco, escondida ou nao - quem conta as materias
-    // da grade acha uma a menos: as 17, com o TCC sem a de orientar.
-    CHECK(Mencoes::DoCurso(Progresso{}, l).possiveis == 17 * Mencoes::kQuantas - 1);
-    CHECK(Mencoes::DoCurso(dev, l).possiveis == 17 * Mencoes::kQuantas - 1);
-    // E na media do curso: o ranking geral divide pelas 17.
+    // da grade acha uma a menos: as 18, com o TCC sem a de orientar.
+    CHECK(Mencoes::DoCurso(Progresso{}, l).possiveis == 18 * Mencoes::kQuantas - 1);
+    CHECK(Mencoes::DoCurso(dev, l).possiveis == 18 * Mencoes::kQuantas - 1);
+    // E na media do curso: o ranking geral divide pelas 18.
     const std::vector<int> doGeral = l.DoGeral();
-    CHECK(doGeral.size() == 17u);
+    CHECK(doGeral.size() == 18u);
     CHECK(static_cast<int>(doGeral.size()) == l.QuantasDoCurso());
     CHECK(l.Quantas() == l.QuantasDoCurso() + 1);   // a fase tutorial, fora do curso
     CHECK(std::find(doGeral.begin(), doGeral.end(), jd) != doGeral.end());
-    // O boletim de quem nem a viu diz "de 17", e mostra 16 linhas.
+    // O boletim de quem nem a viu diz "de 18", e mostra 17 linhas.
     const Boletim::Dados boletim = Boletim::Montar(Progresso{}, l);
-    CHECK(boletim.total == 17);
-    CHECK(boletim.linhas.size() == 16u);
+    CHECK(boletim.total == 18);
+    CHECK(boletim.linhas.size() == 17u);
     // A frase do que ela pede.
     const std::string exige = l.ExigenciaDe(jd);
     CAPTURE(exige);
@@ -3096,74 +3544,39 @@ TEST_CASE("Dados: as amarracoes do Luizinho - o gatilho da resposta, a velocidad
     for (int v = Amarracao::kMenorValor; v <= Amarracao::kMaiorValor; ++v) CHECK(caras.count("X" + std::to_string(v)) == 1);
 }
 
-TEST_CASE("Dados: a coercao do Luizinho - gatilhos, velocidades e caras sao os de Coercao.h") {
-
-    // O Luizinho puxa os gatilhos e pinta cada chip pelo nome de Coercao.h.
+TEST_CASE("Dados: os conjuntos do Luizinho - gatilhos, velocidades e caras sao os de Conjuntos.h") {
     const auto lidas = FasesDoChefe("luizinho");
     const DescricaoDeFase* fase = nullptr;
-    for (const auto& f : lidas.fases) if (f.nome == Coercao::kFaseDosTipos) fase = &f;
+    for (const auto& f : lidas.fases) if (f.nome == Conjuntos::kFaseDosConjuntos) fase = &f;
     REQUIRE(fase != nullptr);
     CHECK(fase->movimento.tipo == "Conduzido");
+    // Uma zona da arena do semestre podia cair no unico abrigo da chuva.
+    CHECK_FALSE(fase->zonas);
 
     const std::map<std::string, float> velocidades = {
-        {Coercao::kGatilhoDoOperador, 0.0f},
-        {Coercao::kGatilhoDoOperando, 0.0f},
-        {Coercao::kGatilhoDoAnel, Coercao::kVelocidadeDoAnel},
-        {Coercao::kGatilhoDoTexto, Coercao::kVelocidadeDoTexto},
-        {Coercao::kGatilhoDoErro, Coercao::kVelocidadeDoErro},
-        {Coercao::kGatilhoDaCompilacao, Coercao::kVelocidadeDaCompilacao},
+        {Conjuntos::kGatilhoDaChuva, Conjuntos::kVelocidadeDaChuva},
+        {Conjuntos::kGatilhoDaAtribuicao, Conjuntos::kVelocidadeDaAtribuicao},
     };
-    std::map<std::string, std::string> projetilDe;
-    for (const auto& a : fase->ataques) CHECK(!a.gatilho.empty());
-    for (const auto& [g, v] : velocidades) {
-        CAPTURE(g);
-        CHECK(GatilhoExiste(g));
-        int quantos = 0;
-        for (const auto& a : fase->ataques) {
-            if (a.gatilho != g) continue;
-            ++quantos;
-            projetilDe[g] = a.projetil;
-            REQUIRE(a.velocidade.has_value());
-            CHECK(*a.velocidade == doctest::Approx(v));
-        }
-        CHECK(quantos == 1);
+    CHECK(fase->ataques.size() == velocidades.size());
+    std::string chip;
+    for (const auto& a : fase->ataques) {
+        CAPTURE(a.gatilho);
+        REQUIRE(velocidades.count(a.gatilho) == 1);
+        CHECK(GatilhoExiste(a.gatilho));
+        REQUIRE(a.velocidade.has_value());
+        CHECK(*a.velocidade == doctest::Approx(velocidades.at(a.gatilho)));
+        if (a.gatilho == Conjuntos::kGatilhoDaChuva) chip = a.projetil;
     }
 
     const auto& tipos = ProjeteisDoChefe("luizinho").projeteis;
-    auto caras = [&tipos](const std::string& tipo) {
-        std::set<std::string> nomes;
-        REQUIRE(tipos.count(tipo) == 1);
-        for (const auto& a : tipos.at(tipo).animacoes) nomes.insert(a.nome);
-        return nomes;
-    };
-
-    const auto operandos = caras(projetilDe[Coercao::kGatilhoDoOperando]);
-    const auto aneis = caras(projetilDe[Coercao::kGatilhoDoAnel]);
-    const auto letras = caras(projetilDe[Coercao::kGatilhoDoTexto]);
-    for (std::uint32_t s = 0; s < 200; ++s) {
-        for (int v = 0; v < Coercao::kComandos; ++v) {
-            const auto c = Coercao::Proximo(v, s * 2654435761u + static_cast<std::uint32_t>(v));
-            const auto r = Coercao::Avaliar(c);
-            CHECK(operandos.count(Coercao::CaraDoOperando(Coercao::Esquerdo(c))) == 1);
-            CHECK(operandos.count(Coercao::CaraDoOperando(Coercao::Direito(c))) == 1);
-            CHECK(operandos.count(Coercao::CaraDoOperando(r.esquerdoDepois)) == 1);
-            CHECK(operandos.count(Coercao::CaraDoOperando(r.direitoDepois)) == 1);
-            if (r.desfecho != Coercao::Desfecho::Valor) continue;
-            if (r.valor.tipo == Coercao::Tipo::Numero) {
-                CHECK(aneis.count(Coercao::CaraDoNumero(r.valor.numero)) == 1);
-            } else {
-                for (const char l : Coercao::Letras(r.valor)) CHECK(letras.count(Coercao::CaraDaLetra(l)) == 1);
-            }
+    REQUIRE(tipos.count(chip) == 1);
+    std::set<std::string> caras;
+    for (const auto& a : tipos.at(chip).animacoes) caras.insert(a.nome);
+    for (int t = 0; t < Conjuntos::kIndices; ++t) {
+        for (int i = 0; i < Conjuntos::kColunas; ++i) {
+            CHECK(caras.count(Conjuntos::Cara(static_cast<Conjuntos::Indice>(t), i)) == 1);
         }
     }
-
-    const auto operadores = caras(projetilDe[Coercao::kGatilhoDoOperador]);
-    for (const auto op : {Coercao::Operacao::Soma, Coercao::Operacao::Produto}) {
-        CHECK(operadores.count(Coercao::CaraDoOperador(op, false)) == 1);
-        CHECK(operadores.count(Coercao::CaraDoOperador(op, true)) == 1);
-    }
-    CHECK(caras(projetilDe[Coercao::kGatilhoDoErro]).count(Coercao::kCaraDoTypeError) == 1);
-    CHECK(caras(projetilDe[Coercao::kGatilhoDaCompilacao]).count(Coercao::kCaraDaCompilacao) == 1);
 }
 
 TEST_CASE("Dados: o Termina do Luizinho - os gatilhos da volta e da contradicao, e a velocidade da espiral") {
@@ -3531,4 +3944,44 @@ TEST_CASE("Dados: a Sabrina - cada gatilho que ela puxa esta na fase dela, e cad
     CHECK(tipos.at(projetil[Sequenciamento::kGatilhoDoGenoma]).derrubavel);
     CHECK(tipos.at(projetil[Dobramento::kGatilhoDoSitio]).abrigo);
     CHECK_FALSE(tipos.at(projetil[Dobramento::kGatilhoDoAtomo]).derrubavel);
+}
+
+TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmetico tem a arte do lugar dele") {
+    using Cosmeticos::Lugar;
+    const auto catalogo = Cosmeticos::LerCatalogo(LerArquivo("cosmeticos.json"));
+    CHECK_MESSAGE(catalogo.problemas.empty(), "problemas em cosmeticos.json:" << Juntar(catalogo.problemas));
+    for (const Lugar lugar : Cosmeticos::kLugares) {
+        CAPTURE(Cosmeticos::Chave(lugar));
+        // Colunas do mesmo tamanho: sem buraco na grade da loja.
+        const auto coluna = catalogo.Do(lugar);
+        CHECK(static_cast<int>(coluna.size()) == QuadroDosCosmeticos::Linhas(catalogo));
+        // Do mais barato ao mais caro: a vitrine rola ate os de luxo.
+        CHECK(std::is_sorted(coluna.begin(), coluna.end(), [](const auto* a, const auto* b) { return a->preco < b->preco; }));
+    }
+    for (const auto& item : catalogo.itens) {
+        CAPTURE(item.chave);
+        // O substituido saiu mesmo da lista.
+        if (!item.antes.empty()) CHECK(catalogo.Por(item.antes) == nullptr);
+        CHECK(TamanhoDoPng(Cosmeticos::Icone(item)) == std::pair<int, int>{24, 24});
+        if (item.lugar == Lugar::Fala) continue;
+        const auto [w, h] = TamanhoDoPng(Cosmeticos::Arte(item));
+        if (item.lugar == Lugar::Cabeca) CHECK(w == 32);
+        if (item.lugar == Lugar::Mascote) CHECK(w % 2 == 0);
+        if (item.lugar == Lugar::Rastro) CHECK(w % item.quadros == 0);
+        // A folha da duvida de sempre: o raio do tiro sai do quadro dela.
+        if (item.lugar == Lugar::Duvida) CHECK(std::pair<int, int>{w, h} == TamanhoDoPng("Player/PlayerProjectile1.png"));
+    }
+}
+
+TEST_CASE("Dados: ha um cosmetico de doce de leite em cada lugar, para o conjunto completo") {
+    const auto catalogo = Cosmeticos::LerCatalogo(LerArquivo("cosmeticos.json"));
+    const std::vector<std::string> conjunto{"lata", "vaca", "colher", "pingos", "prova-do-doce"};
+    std::set<Cosmeticos::Lugar> lugares;
+    for (const std::string& chave : conjunto) {
+        CAPTURE(chave);
+        const auto* item = catalogo.Por(chave);
+        CHECK(item != nullptr);
+        if (item != nullptr) lugares.insert(item->lugar);
+    }
+    CHECK(lugares.size() == Cosmeticos::kLugares.size());
 }

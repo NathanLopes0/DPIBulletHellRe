@@ -28,8 +28,9 @@ namespace Raspao {
     inline constexpr float kMemoria = 20.0f;
 
     /// Se o projetil de raio 'raio' em 'projetil' esta na faixa do raspao do aluno em 'aluno', de
-    /// colisor 'raioDoAluno': perto o bastante, e sem encostar no colisor.
-    bool NaFaixa(const Vector2& aluno, float raioDoAluno, const Vector2& projetil, float raio);
+    /// colisor 'raioDoAluno': perto o bastante, e sem encostar no colisor. 'alcance': ate onde vai a faixa
+    /// dele, que um combo do semestre alarga (Player::AlcanceDoRaspao).
+    bool NaFaixa(const Vector2& aluno, float raioDoAluno, const Vector2& projetil, float raio, float alcance = kAlcance);
 
     /// Onde a faisca do raspao nasce: na borda do desenho do aluno, do lado do projetil.
     Vector2 OndeFaisca(const Vector2& aluno, const Vector2& projetil);

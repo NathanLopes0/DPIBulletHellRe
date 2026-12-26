@@ -5,5 +5,13 @@
   // acelera.
   "anel": [
     { "modifiers": [ { "tipo": "Accelerate", "atraso": 0.5, "fator": 1.5 } ] }
+  ],
+
+  // Os dados da validacao cruzada (fases-semestre.json): cada um de um tipo, sorteado por igual. A
+  // classe vai com a cara, para o do tipo do aluno passar por ele.
+  "tipos": [
+    { "animacao": "Fogo", "classe": 0, "escala": 1.4 },
+    { "chance": 0.5, "animacao": "Agua", "classe": 1 },
+    { "chance": 0.3333, "animacao": "Planta", "classe": 2 }
   ]
 }

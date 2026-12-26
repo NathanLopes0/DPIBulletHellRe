@@ -228,7 +228,7 @@ namespace HudHostil {
     QuadroDoMenu MenuDaCamera(int menu, float s, bool dificil);
     /// A pausa ganha uma linha, depois das de sempre (Pausa::kOpcoes): a dele.
     constexpr const char* kOpcaoDoProfessor = "Opções da câmera";
-    constexpr int kLinhaDoProfessor = 3;
+    constexpr int kLinhaDoProfessor = 4;
     /// As linhas das opcoes da camera, de cima para baixo; a ultima volta ao jogo.
     std::array<std::string, 4> LinhasDasOpcoes(const OpcoesDaCamera& o);
     constexpr int kLinhaDeVoltar = 3;
@@ -302,6 +302,14 @@ namespace HudHostil {
     /// 'antes', o meio do vao anterior na tela de agora. Se nada da faixa esta ao alcance (o aluno longe
     /// de onde devia estar), ela vira o ponto dela mais perto de 'antes'.
     void PertoDoVaoAnterior(float& de, float& ate, float antes, float entreParedes);
+    /// A altura, na tela, em que a parede nasce: a partir do alto do campo.
+    constexpr float kAlturaDaParede = 150.0f;
+    /// E o relogio sozinho nao separa duas paredes: no menu do professor o campo para e o relogio nao, e
+    /// a camera que desce traz a parede de antes de volta ao alto. A seguinte so nasce com a de antes
+    /// ('yDaMaisAlta', na tela) ja longe de onde ela nasce ('yOndeNasce'): o que a parede desce em
+    /// 'entreParedes', com a folga do tremor e do quadro. Senao duas nascem coladas, e os vaos nao casam.
+    constexpr float kFolgaEntreAsParedes = 0.9f;
+    bool CabeOutraParede(float yDaMaisAlta, float yOndeNasce, float entreParedes, float velocidade);
 
     struct Degrau {
         int passadasDeitada = 4;

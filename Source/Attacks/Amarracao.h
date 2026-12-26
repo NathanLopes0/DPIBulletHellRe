@@ -16,14 +16,16 @@
 /// A que declaracao um nome se refere. O x e procurado no bloco em que e usado e, se ali nao
 /// houver, no de fora, ate achar quem o declara - e quem responde e esse bloco, atirando o valor
 /// dele. No escopo estatico, "o de fora" e o que envolve o bloco no texto; no dinamico, o do LISP
-/// antigo, e quem chamou a funcao.
+/// antigo, e quem chamou o procedimento. O programa e Pascal, que so tem o estatico e deixa declarar
+/// um procedimento dentro do outro.
 namespace Amarracao {
 
     /// Os nomes que o codigo e os dados dividem. Um teste confere cada um.
     constexpr const char* kFaseDasAmarracoes = "StateOne";
     constexpr const char* kGatilhoDaResposta = "resposta";
 
-    /// O programa no campo: o global, a funcao f com um bloco dentro dela, e a funcao g.
+    /// O programa no campo: o global, o procedimento F com o H declarado dentro dele (o Interno), e o
+    /// procedimento G.
     enum class Bloco { Global, F, Interno, G };
     constexpr int kBlocos = 4;
 
@@ -64,8 +66,8 @@ namespace Amarracao {
     std::vector<Bloco> Busca(const Programa& p, const Comando& c);
     Bloco Dono(const Programa& p, const Comando& c);
 
-    /// O canto do painel de cada bloco: "int x = 4;  // global", "void f() {", "{ int x = 6;" (so
-    /// "{" se ele nao declara) e "void g() { int x = 5;".
+    /// O canto do painel de cada bloco: "const x = 4;  { programa }", "procedure F;", "procedure H; const
+    /// x = 6;" (so "procedure H;" se ele nao declara) e "procedure G; const x = 5;".
     std::string Declaracao(const Programa& p, Bloco b);
 
     /// O placar: a linha que roda e, achado o x, de onde ele veio na linha de baixo. Na chamada de f

@@ -22,6 +22,13 @@ bool Font::Load(const std::string& fileName)
 	return NoTamanho(24) != nullptr;
 }
 
+namespace {
+	/// O tamanho na tela de verdade: o texto nasce nitido, em vez de ser ampliado depois.
+	int NaTela(const int pointSize, const float escala) {
+		return std::max(1, static_cast<int>(std::lround(static_cast<float>(pointSize) * escala)));
+	}
+}
+
 TTF_Font* Font::NoTamanho(const int pointSize)
 {
 	const auto iter = mFontData.find(pointSize);
@@ -48,9 +55,7 @@ SDL_Texture* Font::RenderText(SDL_Renderer* renderer, const std::string& text, c
 	sdlColor.a = 255;
 	sdlColor = Daltonizar::NaTela(sdlColor);
 
-	// O tamanho na tela de verdade: o texto nasce nitido, em vez de ser ampliado depois.
-	const int tamanho = std::max(1, static_cast<int>(std::lround(static_cast<float>(pointSize) * escala)));
-	TTF_Font* font = NoTamanho(tamanho);
+	TTF_Font* font = NoTamanho(NaTela(pointSize, escala));
 	if (!font) return nullptr;
 
 	const auto quebra = static_cast<Uint32>(std::lround(static_cast<float>(wrapLength) * escala));
@@ -79,4 +84,16 @@ int Font::LarguraDe(const std::string& text, const int pointSize) {
 	int w = 0, h = 0;
 	if (!fonte || text.empty() || TTF_SizeUTF8(fonte, text.c_str(), &w, &h) != 0) return 0;
 	return w;
+}
+
+float Font::AlturaDe(const std::string& text, const int pointSize, const unsigned wrapLength, const float escala) {
+	TTF_Font* fonte = NoTamanho(NaTela(pointSize, escala));
+	if (!fonte || text.empty()) return 0.0f;
+	// O SDL_ttf so diz onde quebra desenhando.
+	const auto quebra = static_cast<Uint32>(std::lround(static_cast<float>(wrapLength) * escala));
+	SDL_Surface* surf = TTF_RenderUTF8_Blended_Wrapped(fonte, text.c_str(), SDL_Color{255, 255, 255, 255}, quebra);
+	if (!surf) return 0.0f;
+	const float altura = static_cast<float>(surf->h) / escala;
+	SDL_FreeSurface(surf);
+	return altura;
 }

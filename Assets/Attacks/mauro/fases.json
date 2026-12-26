@@ -1,0 +1,100 @@
+{
+  // As fases do Mauro (INF 281 - Pesquisa Operacional 2, optativa). Tudo e de gatilho: quem decide
+  // quando cada coisa nasce e onde e o Mauro.cpp (Simplex.h, FluxoEmRede.h, BranchAndBound.h,
+  // Descida.h e Caramelo.h dizem as contas), e aqui fica so a forma de cada disparo.
+
+  // Fase 1 - a programacao linear: a regiao viavel protege da chuva, e o Simplex anda pelos vertices.
+  "StateOne": {
+    "duracao": 20,
+    "proximo": "StateTwo",
+    "anuncio": "Programação linear: a região viável",
+    "etapas": [
+      { "nome": "Simplex", "duracao": 11.0, "anuncio": "Simplex: a seta diz qual vértice é o ótimo" },
+      { "nome": "Sensibilidade", "duracao": 9.0, "anuncio": "Sensibilidade: uma restrição aperta" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 200 },
+    "ataques": [
+      { "som": false, "gatilho": "caramelo", "estrategia": "WaveAttack", "projetil": "Bala",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "restricao", "estrategia": "WaveAttack", "projetil": "Restricao",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "pivo", "estrategia": "WaveAttack", "projetil": "Pivo",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "anel", "estrategia": "CircleSpreadAttack", "projetil": "Tiro",
+        "projeteis": 10, "velocidade": 120, "variar": { "giro": 18 },
+        "regras": "anel" },
+      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 215, "angulo": 24, "intervalo": 0, "fio": 2 }
+    ]
+  },
+
+  // Fase 2 - as redes: os pacotes vao da fonte ao destino ate alguem fazer o corte minimo.
+  "StateTwo": {
+    "duracao": 20,
+    "proximo": "StateThree",
+    "anuncio": "Redes: fluxo máximo, corte mínimo",
+    "etapas": [
+      { "nome": "Fluxo", "duracao": 20.0, "anuncio": "Fluxo máximo: atire nos arcos finos" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 220 },
+    "ataques": [
+      { "som": false, "gatilho": "caramelo", "estrategia": "WaveAttack", "projetil": "Bala",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "pacote", "estrategia": "WaveAttack", "projetil": "Pacote",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 7, "velocidade": 170, "angulo": 150, "intervalo": 0,
+        "regras": "anel" },
+      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 215, "angulo": 24, "intervalo": 0, "fio": 2 }
+    ]
+  },
+
+  // Fase 3 - a programacao inteira: o campo se divide, e o ramo de pior limite e podado.
+  "StateThree": {
+    "duracao": 20,
+    "proximo": "",
+    "anuncio": "Programação inteira: branch and bound",
+    "etapas": [
+      { "nome": "Ramos", "duracao": 20.0, "anuncio": "Branch and bound: fique no ramo de melhor z" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 200 },
+    "ataques": [
+      { "som": false, "gatilho": "caramelo", "estrategia": "WaveAttack", "projetil": "Bala",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "poda", "estrategia": "WaveAttack", "projetil": "Poda",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // Os numeros quebrados que caem no que ainda esta aberto.
+      { "som": false, "gatilho": "chuva", "estrategia": "WaveAttack", "projetil": "Quebrado",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // O anel do ramo que se fecha.
+      { "gatilho": "anel", "estrategia": "CircleSpreadAttack", "projetil": "Tiro",
+        "projeteis": 10, "velocidade": 130, "variar": { "giro": 18 },
+        "regras": "anel" },
+      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 215, "angulo": 24, "intervalo": 0, "fio": 2 }
+    ]
+  },
+
+  // Fase final - a programacao nao linear: tudo desce para o vale mais perto, e so um e o global.
+  "StateFinal": {
+    "duracao": 20,
+    "proximo": "StateOne",
+    "anuncio": "Programação não linear: mínimos locais",
+    "etapas": [
+      { "nome": "Descida", "duracao": 20.0, "anuncio": "Não linear: o mínimo global é o mais fundo" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 200 },
+    "ataques": [
+      { "som": false, "gatilho": "caramelo", "estrategia": "WaveAttack", "projetil": "Bala",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "bolinha", "estrategia": "WaveAttack", "projetil": "Bolinha",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "anel", "estrategia": "CircleSpreadAttack", "projetil": "Tiro",
+        "projeteis": 10, "velocidade": 120, "variar": { "giro": 18 },
+        "regras": "anel" },
+      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 4, "velocidade": 215, "angulo": 24, "intervalo": 0, "fio": 2 }
+    ]
+  }
+}

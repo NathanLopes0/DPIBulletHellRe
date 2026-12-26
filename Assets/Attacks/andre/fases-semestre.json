@@ -1,0 +1,58 @@
+{
+  // As fases extras do Andre no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra - a matriz | gesto: percorrer. O campo inteiro e uma matriz, e dois lacos aninhados
+  // passam por ela: primeiro linha por linha, de cima para baixo, com o numero da linha esperando na
+  // borda; depois a transposta, coluna por coluna. O aluno passa para tras do indice que acabou de
+  // correr, antes de o seguinte chegar.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Matrizes: m[i][j]",
+    // As zonas da arena do semestre descansam: a matriz inteira ja fecha o campo.
+    "zonas": false,
+    "etapas": [
+      { "nome": "Linhas",  "duracao": 10, "anuncio": "for (i) for (j): linha por linha" },
+      { "nome": "Colunas", "duracao": 10, "anuncio": "for (j) for (i): coluna por coluna" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 280 },
+    "ataques": [
+      { "etapa": "Linhas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Linha", "linhas": 4, "colunas": 1, "indice": 0, "aviso": 0.9 },
+        "regras": [ { "animacao": "N0" } ] },
+      { "etapa": "Linhas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Linha", "linhas": 4, "colunas": 1, "indice": 1, "aviso": 1.4 },
+        "regras": [ { "animacao": "N1" } ] },
+      { "etapa": "Linhas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Linha", "linhas": 4, "colunas": 1, "indice": 2, "aviso": 1.9 },
+        "regras": [ { "animacao": "N2" } ] },
+      { "etapa": "Linhas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Linha", "linhas": 4, "colunas": 1, "indice": 3, "aviso": 2.4 },
+        "regras": [ { "animacao": "N3" } ], "fio": 3 },
+      { "etapa": "Linhas", "estrategia": "WaveAttack", "projetil": "Ponto",
+        "projeteis": 5, "velocidade": 230, "angulo": 90, "intervalo": 0, "cooldown": 1.4, "variar": { "giro": 15, "cadencia": 0.2 } },
+
+      { "etapa": "Colunas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 6, "indice": 0, "aviso": 0.8 },
+        "regras": [ { "animacao": "N0" } ] },
+      { "etapa": "Colunas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 6, "indice": 1, "aviso": 1.15 },
+        "regras": [ { "animacao": "N1" } ] },
+      { "etapa": "Colunas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 6, "indice": 2, "aviso": 1.5 },
+        "regras": [ { "animacao": "N2" } ], "fio": 3 },
+      { "etapa": "Colunas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 6, "indice": 3, "aviso": 1.85 },
+        "regras": [ { "animacao": "N3" } ] },
+      { "etapa": "Colunas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 6, "indice": 4, "aviso": 2.2 },
+        "regras": [ { "animacao": "N4" } ] },
+      { "etapa": "Colunas", "estrategia": "ConsultaAttack", "projetil": "Valor", "projeteis": 5, "velocidade": 600, "cooldown": 3.0,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 6, "indice": 5, "aviso": 2.55 },
+        "regras": [ { "animacao": "N5" } ] },
+      { "etapa": "Colunas", "estrategia": "WaveAttack", "projetil": "Ponto",
+        "projeteis": 5, "velocidade": 230, "angulo": 70, "intervalo": 0, "cooldown": 1.4, "variar": { "giro": 15, "cadencia": 0.2 } }
+    ]
+  }
+}

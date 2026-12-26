@@ -15,8 +15,28 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   toques curtos e secos descendo, "tric-trac": a tranca.
 - Assets/Sounds/destrancou.wav: o cadeado abriu a tempo. Quatro toques subindo, do-mi-sol-do: o
   explicou com mais um degrau, porque foram os dois.
+- Assets/Sounds/dano.wav: um tiro acertou o aluno, e a nota caiu. Um baque abafado que desce, com um
+  estalo no comeco: mais grave que tudo o que toca na luta, para se ouvir sem subir o volume.
+- Assets/Sounds/tiro1.wav a tiro4.wav: o tiro do aluno. Um sopro curto e macio, com um "tup" que cai.
+- Assets/Sounds/disparo1.wav a disparo4.wav: o disparo do professor. O mesmo sopro, mais grave e mais longo.
+- Assets/Sounds/ponto_extra.wav: o aluno pegou um Ponto Extra. Um "pop" de bolha e quatro notas subindo,
+  re-sol-si-re, com a ultima acesa num acorde e um eco: a recompensa.
+- Assets/Sounds/powerup.wav: algo ficou mais forte (o poder do orientador, a compra, a carta escolhida, a
+  materia que abre). Tres assobios curtos, cada um saindo de mais alto, e um trinado que brilha e some.
 - Assets/Sounds/peca.wav: um estalo so, mais curto que a palma. Era o da peca do cerco da prova oral,
   que saiu do jogo; o porte do SNES (snes/tools/spc.py) o usa no projetil derrubado.
+- Assets/Sounds/menu_mudar.wav: o cursor de um menu mudou de opcao. Um bip curto de onda quadrada,
+  como nos consoles de 8 bits, baixo: toca a cada passo.
+- Assets/Sounds/menu_confirmar.wav: a opcao foi escolhida. Dois bips da mesma onda, subindo.
+- Assets/Sounds/carimbo.wav: o "MATRICULADE" batendo na selecao de fases (Source/Interface/Carimbo.h). Uma
+  pancada grave e curta na mesa, com o estalo da borracha no papel.
+- Assets/Sounds/prova1.wav a prova8.wav: as provas do Modo Semestre pousando, no dia em que ele
+  aparece (Source/Interface/SemestreAparece.h). Um baque e um bip, cada um uma nota acima do anterior.
+- Assets/Sounds/semestre.wav: a faixa do modo se abre. A fanfarra: a mesma escala, ate o acorde.
+- Assets/Sounds/formatura.wav: a cena de quem passa no TCC (Source/Interface/NasPilastras.h). O comeco do
+  tema de Pompa e Circunstancia (Elgar, 1901, em dominio publico), no dobro da pressa e em 8 bits, com a
+  caixa da marcha, uma nota por palavra que acende, a do capelo e, no fim, o acorde e as palmas. As batidas
+  sao as da cena: quem muda a BATIDA_DA_MARCHA muda a kBatida de la.
 
 Uso:  python3 Ferramentas/gerar_sons.py [pasta de destino]
 """
@@ -90,8 +110,228 @@ TOQUES_DO_DESTRANCOU = [         # do-mi-sol-do
 DURACAO_DO_DESTRANCOU = 0.33
 VOLUME_DO_DESTRANCOU = 0.28
 
+VOLUME_DO_DANO = 0.55
+DURACAO_DO_DANO = 0.24
+
+# ---- O carimbo ----
+
+VOLUME_DO_CARIMBO = 0.8
+DURACAO_DO_CARIMBO = 0.26
+
+# ---- O Ponto Extra ----
+
+SUBIDA_DO_PONTO_EXTRA = [        # re-sol-si, depressa, e o re de cima
+    (1174.7, 0.03, 0.055),
+    (1568.0, 0.085, 0.055),
+    (1975.5, 0.14, 0.055),
+    (2349.3, 0.195, 0.24),
+]
+SINOS_DO_PONTO_EXTRA = [         # o acorde de sol embaixo da ultima nota
+    (784.0, 0.03, 0.20),
+    (1174.7, 0.195, 0.40),
+    (1568.0, 0.195, 0.40),
+    (2349.3, 0.195, 0.40),
+]
+ECO_DO_PONTO_EXTRA = 0.11
+DURACAO_DO_PONTO_EXTRA = 0.62
+VOLUME_DO_PONTO_EXTRA = 0.15
+
 VOLUME_DA_PECA = 0.40
 DURACAO_DA_PECA = 0.07
+
+
+# ---- Os tiros ----
+# O tiro do aluno e o disparo do professor tocam varias vezes por segundo, a luta inteira. Por isso sao um
+# sopro, e nao uma nota, que brigaria com a musica: a entrada e macia, sem estalo, quase tudo fica abaixo de
+# 5 kHz, onde a repeticao nao cansa, e a cauda de um encosta no comeco do seguinte. Cada um tem quatro
+# variacoes quase iguais, que o jogo sorteia (LimiteDeSom::Rodizio): a mesma amostra repetida soa como uma
+# maquina. Um valor que cai se escreve (de, ate, em quantos segundos).
+
+TONS_DAS_VARIACOES = [1.00, 1.06, 0.95, 1.02]
+
+TIRO = {
+    'duracao': 0.16, 'entrada': 0.003,
+    'graves': 700.0, 'agudos': (5200.0, 2600.0, 0.020),   # a faixa do sopro, em Hz
+    'some': (0.016, 0.060), 'cauda': 0.60,                # a pancada, a cauda, e quanto dela e cauda
+    'corpo': 0.15, 'tom': (900.0, 420.0, 0.014), 'some_o_corpo': 0.016,
+    'volume': 1.6,
+}
+DISPARO = {
+    'duracao': 0.24, 'entrada': 0.005,
+    'graves': 380.0, 'agudos': (2600.0, 700.0, 0.050),
+    'some': (0.045, 0.100), 'cauda': 0.30,
+    'corpo': 0.15, 'tom': (420.0, 190.0, 0.035), 'some_o_corpo': 0.050,
+    'volume': 1.6,
+}
+
+# ---- O powerup ----
+
+ASSOBIOS_DO_POWERUP = [          # sol, si, re: de onde cada um sai, e quando; todos sobem uma quinta
+    (392.0, 0.00),
+    (493.9, 0.075),
+    (587.3, 0.150),
+]
+DURACAO_DO_ASSOBIO = 0.07
+TRINADO_DO_POWERUP = (1174.7, 1568.0)   # re e sol, trocando a cada quadro de um console
+DURACAO_DO_POWERUP = 0.52
+VOLUME_DO_POWERUP = 0.30
+
+
+# ---- Os menus ----
+
+TOQUES_DE_MUDAR = [              # mi, um so
+    (659.3, 0.00, 0.045),
+]
+DURACAO_DE_MUDAR = 0.05
+VOLUME_DE_MUDAR = 0.13
+
+TOQUES_DE_CONFIRMAR = [          # si e mi, o "moeda!" dos fliperamas
+    (987.8, 0.00, 0.06),
+    (1318.5, 0.06, 0.16),
+]
+DURACAO_DE_CONFIRMAR = 0.22
+VOLUME_DE_CONFIRMAR = 0.15
+
+
+def amostra_quadrada(t, toques, volume):
+    for freq, inicio, dur in toques:
+        u = t - inicio
+        if u < 0.0 or u >= dur:
+            continue
+        # Um quarto do ciclo em cima, o timbre dos canais de pulso. O volume cai em oito degraus, e o
+        # ultimo e o silencio: nao estala no fim.
+        onda = 1.0 if (freq * u) % 1.0 < 0.25 else -1.0
+        degrau = 1.0 - math.floor(8.0 * u / dur) / 7.0
+        return onda * degrau * volume
+    return 0.0
+
+
+# ---- O Modo Semestre aparece ----
+
+NOTAS_DAS_PROVAS = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5]   # do, re, mi, sol, la, do, re, mi
+DURACAO_DA_PROVA = 0.17
+VOLUME_DA_PROVA = 0.17
+VOLUME_DO_BAQUE = 0.22
+
+FANFARRA = [                     # sol-do-mi-sol, mi, e o do de cima
+    (784.0, 0.00, 0.09),
+    (1046.5, 0.09, 0.09),
+    (1318.5, 0.18, 0.09),
+    (1568.0, 0.27, 0.20),
+    (1318.5, 0.47, 0.10),
+    (1568.0, 0.57, 0.12),
+    (2093.0, 0.69, 0.70),
+]
+# A segunda voz, uma terca ou uma quarta abaixo, e o baixo, em onda triangular.
+SEGUNDA_VOZ = [
+    (523.3, 0.00, 0.09),
+    (784.0, 0.09, 0.09),
+    (1046.5, 0.18, 0.09),
+    (1318.5, 0.27, 0.20),
+    (1046.5, 0.47, 0.10),
+    (1318.5, 0.57, 0.12),
+    (1568.0, 0.69, 0.70),
+]
+BAIXO = [
+    (130.8, 0.00, 0.25),
+    (196.0, 0.27, 0.20),
+    (174.6, 0.47, 0.20),
+    (261.6, 0.69, 0.70),
+]
+DURACAO_DA_FANFARRA = 1.40
+VOLUME_DA_FANFARRA = 0.12
+
+
+def amostra_triangular(t, toques, volume):
+    for freq, inicio, dur in toques:
+        u = t - inicio
+        if u < 0.0 or u >= dur:
+            continue
+        # O canal do baixo dos 8 bits: um triangulo em dezesseis degraus, sem envelope, so com o fim suave.
+        fase = (freq * u) % 1.0
+        onda = round((4.0 * abs(fase - 0.5) - 1.0) * 8.0) / 8.0
+        return onda * min(1.0, (dur - u) / 0.02) * volume
+    return 0.0
+
+
+def amostra_da_prova(t, nota):
+    # O baque: um grave que cai depressa. O bip entra junto, por cima.
+    baque = 0.0
+    if t < 0.08:
+        fase = (180.0 * t - 700.0 * t * t) % 1.0
+        baque = (1.0 if fase < 0.5 else -1.0) * (1.0 - math.floor(8.0 * t / 0.08) / 7.0) * VOLUME_DO_BAQUE
+    return baque + amostra_quadrada(t, [(nota, 0.01, DURACAO_DA_PROVA - 0.01)], VOLUME_DA_PROVA)
+
+
+def amostra_da_fanfarra(t):
+    return (amostra_quadrada(t, FANFARRA, VOLUME_DA_FANFARRA) + amostra_quadrada(t, SEGUNDA_VOZ, 0.6 * VOLUME_DA_FANFARRA)
+            + amostra_triangular(t, BAIXO, 1.6 * VOLUME_DA_FANFARRA))
+
+
+# ---- A formatura ----
+
+BATIDA_DA_MARCHA = 0.275         # NasPilastras::kBatida
+CAPELO_POUSA = 10                # em batidas, como NasPilastras::kCapelo e kDiploma, da marcha em diante
+DIPLOMA_CHEGA = 12
+DURACAO_DAS_PALMAS = 2.6
+DURACAO_DA_MARCHA = DIPLOMA_CHEGA * BATIDA_DA_MARCHA + DURACAO_DAS_PALMAS
+VOLUME_DA_MARCHA = 0.12
+
+
+def em_batidas(notas):
+    # (frequencia, batida em que entra, quantas dura) -> (frequencia, inicio em s, duracao em s)
+    return [(f, b * BATIDA_DA_MARCHA, d * BATIDA_DA_MARCHA) for f, b, d in notas]
+
+
+MARCHA = em_batidas([            # do, si-do-re, la, sol, fa, mi-fa-sol, e o arpejo ate o do de cima
+    (1046.5, 0, 2), (987.8, 2, 0.5), (1046.5, 2.5, 0.5), (1174.7, 3, 1),
+    (880.0, 4, 2), (784.0, 6, 2),
+    (698.5, 8, 2), (659.3, 10, 0.5), (698.5, 10.5, 0.5), (784.0, 11, 1),
+    (1046.5, 12, 0.35), (1318.5, 12.35, 0.35), (1568.0, 12.7, 0.35), (2093.0, 13.05, 4.0),
+])
+SEGUNDA_VOZ_DA_MARCHA = em_batidas([
+    (659.3, 0, 2), (587.3, 2, 0.5), (659.3, 2.5, 0.5), (698.5, 3, 1),
+    (698.5, 4, 2), (659.3, 6, 2),
+    (587.3, 8, 2), (523.3, 10, 0.5), (587.3, 10.5, 0.5), (493.9, 11, 1),
+    (659.3, 12, 0.35), (784.0, 12.35, 0.35), (1046.5, 12.7, 0.35), (1318.5, 13.05, 4.0),
+])
+BAIXO_DA_MARCHA = em_batidas(
+    [(f, b, 0.7) for b, f in enumerate([130.8, 196.0, 130.8, 196.0, 174.6, 130.8, 164.8, 196.0, 146.8, 220.0, 196.0, 196.0])]
+    + [(130.8, 12, 1.0), (130.8, 13.05, 4.0)])
+PALAVRAS = em_batidas([(1568.0, 0, 1), (1760.0, 2, 1), (2093.0, 4, 1), (2349.3, 6, 1)])
+CAPELO = em_batidas([(2093.0, CAPELO_POUSA, 1.5)])
+
+
+def amostras_da_marcha():
+    sorteio = random.Random(20261224)
+    n = int(TAXA * DURACAO_DA_MARCHA)
+    # A caixa: uma por batida, e o rufo na batida antes do diploma.
+    caixa = [b * BATIDA_DA_MARCHA for b in range(DIPLOMA_CHEGA - 1)]
+    caixa += [(DIPLOMA_CHEGA - 1 + k / 6) * BATIDA_DA_MARCHA for k in range(7)]
+    ruido = [0.0] * n
+    for inicio in caixa:
+        for i in range(int(TAXA * 0.05)):
+            onde = int(inicio * TAXA) + i
+            if onde < n:
+                ruido[onde] += 0.10 * sorteio.uniform(-1.0, 1.0) * math.exp(-i / TAXA * 90.0)
+    # As palmas: muita gente, cada uma com o estalo dela; enchem depressa e vao embora aos poucos.
+    comeca = DIPLOMA_CHEGA * BATIDA_DA_MARCHA
+    for _ in range(700):
+        u = sorteio.random()
+        forca = min(1.0, u / 0.08) * (1.0 - u) ** 0.8 * sorteio.uniform(0.4, 1.0)
+        onde = int((comeca + u * DURACAO_DAS_PALMAS) * TAXA)
+        for i in range(int(TAXA * 0.02)):
+            if onde + i < n:
+                ruido[onde + i] += 0.20 * forca * sorteio.uniform(-1.0, 1.0) * math.exp(-i / TAXA * 260.0)
+    saida = []
+    for i in range(n):
+        t = i / TAXA
+        saida.append(amostra_quadrada(t, MARCHA, VOLUME_DA_MARCHA)
+                     + amostra_quadrada(t, SEGUNDA_VOZ_DA_MARCHA, 0.55 * VOLUME_DA_MARCHA)
+                     + amostra_triangular(t, BAIXO_DA_MARCHA, 1.6 * VOLUME_DA_MARCHA)
+                     + amostra_do_sinal(t, PALAVRAS, 0.10, 14.0) + amostra_do_sinal(t, CAPELO, 0.20, 10.0)
+                     + ruido[i])
+    return saida
 
 
 # ---- O toque ----
@@ -124,6 +364,60 @@ def amostras_do_toque():
     return saida
 
 
+def amostras_do_dano():
+    sorteio = random.Random(20261224)
+    saida = []
+    fase = 0.0
+    for i in range(int(TAXA * DURACAO_DO_DANO)):
+        t = i / TAXA
+        # O tom cai de 330 a 110 Hz, com um harmonico para se ouvir em alto-falante pequeno.
+        fase += (110.0 + 220.0 * math.exp(-t * 22.0)) / TAXA
+        corpo = math.sin(2 * math.pi * fase) + 0.35 * math.sin(4 * math.pi * fase)
+        corpo *= min(1.0, t / 0.002) * math.exp(-t * 15.0) / 1.35
+        estalo = sorteio.uniform(-1.0, 1.0) * math.exp(-t * 160.0)
+        fim = min(1.0, (DURACAO_DO_DANO - t) / 0.02)
+        saida.append((corpo + 0.35 * estalo) * fim * VOLUME_DO_DANO)
+    return saida
+
+
+def amostras_do_carimbo():
+    sorteio = random.Random(20261110)
+    saida = []
+    fase = 0.0
+    anterior = 0.0
+    for i in range(int(TAXA * DURACAO_DO_CARIMBO)):
+        t = i / TAXA
+        # A mesa: um tom que cai de 210 a 70 Hz, com um harmonico para se ouvir em alto-falante pequeno.
+        fase += (70.0 + 140.0 * math.exp(-t * 40.0)) / TAXA
+        mesa = math.sin(2 * math.pi * fase) + 0.4 * math.sin(6 * math.pi * fase)
+        mesa *= min(1.0, t / 0.001) * math.exp(-t * 20.0) / 1.4
+        # A borracha no papel: um ruido abafado, que some bem antes.
+        anterior += 0.45 * (sorteio.uniform(-1.0, 1.0) - anterior)
+        borracha = anterior * math.exp(-t * 70.0)
+        fim = min(1.0, (DURACAO_DO_CARIMBO - t) / 0.02)
+        saida.append((0.75 * mesa + 0.6 * borracha) * fim * VOLUME_DO_CARIMBO)
+    return saida
+
+
+def amostras_do_ponto_extra():
+    n = int(TAXA * DURACAO_DO_PONTO_EXTRA)
+    seco = []
+    fase = 0.0
+    for i in range(n):
+        t = i / TAXA
+        # O pop da bolha: um tom curto que sobe de 300 a 900 Hz.
+        fase += (300.0 + 600.0 * min(1.0, t / 0.045)) / TAXA
+        pop = math.sin(2 * math.pi * fase) * min(1.0, t / 0.003) * max(0.0, 1.0 - t / 0.05)
+        seco.append(0.28 * pop + amostra_quadrada(t, SUBIDA_DO_PONTO_EXTRA, VOLUME_DO_PONTO_EXTRA)
+                    + amostra_do_sinal(t, SINOS_DO_PONTO_EXTRA, 0.22, 9.0))
+    atraso = int(TAXA * ECO_DO_PONTO_EXTRA)
+    saida = []
+    for i, v in enumerate(seco):
+        eco = 0.28 * seco[i - atraso] if i >= atraso else 0.0
+        saida.append((v + eco) * min(1.0, (n - i) / (0.08 * TAXA)))
+    return saida
+
+
 def amostras_da_peca():
     # O mesmo estalo da palma, um so e mais curto.
     sorteio = random.Random(20261201)
@@ -137,6 +431,68 @@ def amostras_da_peca():
         filtrado = 0.80 * (anterior_saida + ruido - anterior_entrada)
         anterior_entrada, anterior_saida = ruido, filtrado
         saida.append(filtrado * VOLUME_DA_PECA)
+    return saida
+
+
+def cai(t, de, ate, segundos):
+    return ate + (de - ate) * math.exp(-t / segundos)
+
+
+def amostras_do_sopro(som, vez):
+    # A semente fixa, uma para cada variacao.
+    sorteio = random.Random(20261225 + vez)
+    n = int(TAXA * som['duracao'])
+    vez_do_tom = TONS_DAS_VARIACOES[vez]
+    pancada, cauda = som['some']
+    saida = []
+    fase = 0.0
+    a = b = c = 0.0
+    for i in range(n):
+        t = i / TAXA
+        # O chiado passa por dois filtros que tiram o agudo e um que tira o grave; o corte do agudo cai.
+        agudo = 1.0 - math.exp(-2 * math.pi * vez_do_tom * cai(t, *som['agudos']) / TAXA)
+        grave = 1.0 - math.exp(-2 * math.pi * vez_do_tom * som['graves'] / TAXA)
+        a += agudo * (sorteio.uniform(-1.0, 1.0) - a)
+        b += agudo * (a - b)
+        c += grave * (b - c)
+        sopro = (b - c) * ((1.0 - som['cauda']) * math.exp(-t / pancada) + som['cauda'] * math.exp(-t / cauda))
+        # O corpo: um tom que cai tao depressa que nao chega a ser nota.
+        fase += vez_do_tom * cai(t, *som['tom']) / TAXA
+        corpo = som['corpo'] * math.sin(2 * math.pi * fase) * math.exp(-t / som['some_o_corpo'])
+        entrada = 0.5 - 0.5 * math.cos(math.pi * min(1.0, t / som['entrada']))
+        fim = min(1.0, (n - i) / (0.02 * TAXA))
+        saida.append((sopro + corpo) * entrada * fim * som['volume'])
+    return saida
+
+
+def pulso_macio(fase, freq):
+    # O pulso de um quarto de ciclo, so com os harmonicos que cabem e com os de cima abafados.
+    total = 0.0
+    k = 1
+    while k <= 12 and k * freq < 9000.0:
+        total += math.sin(math.pi * k / 4) / k * math.cos(2 * math.pi * k * fase) / (1.0 + (k * freq / 4500.0) ** 2)
+        k += 1
+    return total
+
+
+def amostras_do_powerup():
+    n = int(TAXA * DURACAO_DO_POWERUP)
+    saida = []
+    fase = 0.0
+    trinado = ASSOBIOS_DO_POWERUP[-1][1] + DURACAO_DO_ASSOBIO
+    for i in range(n):
+        t = i / TAXA
+        if t < trinado:
+            de, inicio = [a for a in ASSOBIOS_DO_POWERUP if t >= a[1]][-1]
+            u = min(1.0, (t - inicio) / DURACAO_DO_ASSOBIO)
+            freq = de * 1.5 ** u
+            forca = min(1.0, (t - inicio) / 0.004) * min(1.0, max(0.0, inicio + DURACAO_DO_ASSOBIO - t) / 0.012)
+        else:
+            u = t - trinado
+            freq = TRINADO_DO_POWERUP[int(u * 30.0) % 2]
+            forca = min(1.0, u / 0.004) * math.exp(-u * 9.0) * min(1.0, (n - i) / (0.03 * TAXA))
+        fase += freq / TAXA
+        saida.append(pulso_macio(fase, freq) * forca * VOLUME_DO_POWERUP)
     return saida
 
 
@@ -170,7 +526,26 @@ def main(pasta):
     destrancou = [amostra_do_sinal(i / TAXA, TOQUES_DO_DESTRANCOU, VOLUME_DO_DESTRANCOU)
                   for i in range(int(TAXA * DURACAO_DO_DESTRANCOU))]
     gravar(os.path.join(pasta, 'destrancou.wav'), destrancou)
+    gravar(os.path.join(pasta, 'dano.wav'), amostras_do_dano())
+    for vez in range(len(TONS_DAS_VARIACOES)):
+        gravar(os.path.join(pasta, f'tiro{vez + 1}.wav'), amostras_do_sopro(TIRO, vez))
+        gravar(os.path.join(pasta, f'disparo{vez + 1}.wav'), amostras_do_sopro(DISPARO, vez))
+    gravar(os.path.join(pasta, 'carimbo.wav'), amostras_do_carimbo())
     gravar(os.path.join(pasta, 'peca.wav'), amostras_da_peca())
+    gravar(os.path.join(pasta, 'ponto_extra.wav'), amostras_do_ponto_extra())
+    gravar(os.path.join(pasta, 'powerup.wav'), amostras_do_powerup())
+    mudar = [amostra_quadrada(i / TAXA, TOQUES_DE_MUDAR, VOLUME_DE_MUDAR)
+             for i in range(int(TAXA * DURACAO_DE_MUDAR))]
+    gravar(os.path.join(pasta, 'menu_mudar.wav'), mudar)
+    confirmar = [amostra_quadrada(i / TAXA, TOQUES_DE_CONFIRMAR, VOLUME_DE_CONFIRMAR)
+                 for i in range(int(TAXA * DURACAO_DE_CONFIRMAR))]
+    gravar(os.path.join(pasta, 'menu_confirmar.wav'), confirmar)
+    for k, nota in enumerate(NOTAS_DAS_PROVAS):
+        prova = [amostra_da_prova(i / TAXA, nota) for i in range(int(TAXA * DURACAO_DA_PROVA))]
+        gravar(os.path.join(pasta, f'prova{k + 1}.wav'), prova)
+    fanfarra = [amostra_da_fanfarra(i / TAXA) for i in range(int(TAXA * DURACAO_DA_FANFARRA))]
+    gravar(os.path.join(pasta, 'semestre.wav'), fanfarra)
+    gravar(os.path.join(pasta, 'formatura.wav'), amostras_da_marcha())
 
 
 if __name__ == '__main__':

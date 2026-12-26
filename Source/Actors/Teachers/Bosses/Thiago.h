@@ -27,7 +27,6 @@ public:
     ~Thiago() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void AoTerminarABatalha() override;
     void OnDerrubou(BossProjectile* qual) override;
 
@@ -228,7 +227,6 @@ private:
     struct Agendada { Banco::Casa casa; float marca = 0.0f; };
     std::vector<Agendada> mAgendadas;
 
-    std::optional<Vector2> mAlvo;
 
     /// Quao depressa uma casa chega ao lugar dela (Ancora::Aproximar): devagar, para o order by ser
     /// visto.

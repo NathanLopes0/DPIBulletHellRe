@@ -9,17 +9,20 @@
 #include <vector>
 
 #include "Player.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/RigidBodyComponent.h"
 #include "../../Motor/Game.h"
 #include "../../Regras/Destrutivel.h"
 #include "../../Scenes/Battle/Battle.h"
+#include "../../Scenes/Battle/Agravantes/ZonasEmCampo.h"
 #include "../../Scenes/Battle/ProjectileManager.h"
 #include "../Teachers/Boss.h"
 #include "../Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../Teachers/Bosses/Ferreira.h"
 #include "../Teachers/Bosses/Hugo.h"
+#include "../Teachers/Bosses/Mauro.h"
 
 namespace {
 
@@ -31,8 +34,8 @@ namespace {
         const Vector2 eu = aluno.GetPosition();
         for (const auto& p : gerente->GetBossProjectiles()) {
             if (!p || p->GetState() != ActorState::Active) continue;
-            // O que nao machuca: o enfeite, o abrigo e o tiro da classe do aluno.
-            if (p->Enfeite() || p->Abrigo()) continue;
+            // O que nao machuca: o enfeite, o abrigo, o tiro falso da alucinacao e o da classe do aluno.
+            if (p->Enfeite() || p->Abrigo() || p->Falso()) continue;
             if (p->Classe() >= 0 && p->Classe() == aluno.Classe()) continue;
             const Vector2 onde = p->GetPosition();
             if ((onde - eu).Length() > Simulacao::kAlcanceDoOlhar) continue;
@@ -40,13 +43,32 @@ namespace {
             a.x = onde.x;
             a.y = onde.y;
             if (const auto* rb = p->GetComponent<RigidBodyComponent>()) {
-                a.vx = rb->GetVelocity().x;
-                a.vy = rb->GetVelocity().y;
+                // Freados (o overclock e o code freeze do semestre), ele ve os tiros lentos, ou parados, como
+                // todo mundo.
+                const float andam = gerente->FreadoEm(onde);
+                a.vx = rb->GetVelocity().x * andam;
+                a.vy = rb->GetVelocity().y * andam;
             }
             if (const auto* colisor = p->GetComponent<CircleColliderComponent>()) a.raio = colisor->GetRadius();
             ameacas.push_back(a);
         }
         return ameacas;
+    }
+
+    /// As zonas da arena que o piloto que desvia ja notou (so na prova do semestre que as tem), no eixo
+    /// da posicao do aluno: quem elas olham e o centro do colisor.
+    std::vector<Simulacao::ZonaVista> ZonasAVista(const Player& aluno, const Battle* batalha) {
+        std::vector<Simulacao::ZonaVista> vistas;
+        const ZonasEmCampo* zonas = batalha ? batalha->Zonas() : nullptr;
+        if (!zonas) return vistas;
+        const auto* colisor = aluno.GetComponent<CircleColliderComponent>();
+        const Vector2 desvio = colisor ? colisor->GetCenter() - aluno.GetPosition() : Vector2::Zero;
+        for (const ZonasEmCampo::Vista& v : zonas->Vistas(Simulacao::kReacaoAZona)) {
+            const Vector2 de = v.de - desvio;
+            const Vector2 ate = v.ate - desvio;
+            vistas.push_back({de.x, de.y, ate.x, ate.y, v.vale, v.some});
+        }
+        return vistas;
     }
 
     /// Os projeteis de contorno vermelho em campo (Destrutivel::Pode): o que o piloto que caca procura.
@@ -68,6 +90,15 @@ namespace {
         const auto* b = dynamic_cast<const Battle*>(aluno.GetScene());
         const auto* f = b ? dynamic_cast<const Ferreira*>(b->Chefe()) : nullptr;
         if (f && aluno.NaCamera() && f->CameraInvertida()) corpo.SetVelocity(corpo.GetVelocity() * -1.0f);
+    }
+
+    /// Se quem joga e um piloto que joga de verdade - o que segue, o que desvia ou o que caca -, no Modo
+    /// Semestre: so la ele usa os botoes dos aprendizados.
+    bool JogaOSemestre(Player& aluno) {
+        const Game* jogo = aluno.GetScene()->GetGame();
+        if (!jogo || !jogo->EmSemestre()) return false;
+        const Simulacao::Piloto piloto = jogo->ConfiguracaoDaSimulacao().piloto;
+        return piloto == Simulacao::Piloto::Segue || piloto == Simulacao::Piloto::Esquiva || piloto == Simulacao::Piloto::Caca;
     }
 }
 
@@ -120,19 +151,20 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
                 if (auto x = ferreira->MiraDoPiloto(aluno.GetPosition())) { alvo = *x; segueOChefe = false; }
                 if (auto o = ferreira->LugarDoPiloto(aluno.GetPosition())) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
             }
+            // Com o Mauro, a bala de caramelo mais perto: so ela da nota. Na programacao inteira, dentro do ramo
+            // que fica.
+            if (const auto* mauro = dynamic_cast<const Mauro*>(b->Chefe())) {
+                if (auto o = mauro->LugarDoPiloto(Vector2(alvo, alvoY), aluno.GetPosition())) { alvo = o->x; alvoY = o->y; segueOChefe = false; }
+            }
             // Na dupla, o piloto parceiro (Simulacao::AlvoNaDupla): cada um do seu lado, e indo ate o
             // colega que precisa dele. As contas sao nos centros dos colisores; o alvo volta para a
             // posicao do ator, que e o que o piloto compara.
             if (const Player* outro = b->JogadorEm(1) ? b->OutroJogador(&aluno) : nullptr) {
-                const auto centro = [](const Player& p) {
-                    const auto* c = p.GetComponent<CircleColliderComponent>();
-                    return c ? c->GetCenter() : p.GetPosition();
-                };
-                const Vector2 desvio = centro(aluno) - aluno.GetPosition();
+                const Vector2 desvio = CentroDe(aluno) - aluno.GetPosition();
                 Simulacao::NaDupla d;
                 d.eu = b->JogadorEm(1) == &aluno ? 1 : 0;
-                d.onde = centro(aluno);
-                d.parceiro = centro(*outro);
+                d.onde = CentroDe(aluno);
+                d.parceiro = CentroDe(*outro);
                 d.deBranco = aluno.DeBranco();
                 d.parceiroDeBranco = outro->DeBranco();
                 d.emFoco = aluno.GetScene()->GetGame()->ConfiguracaoDaSimulacao().emFoco;
@@ -166,6 +198,27 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
     return true;
 }
 
+bool PilotoDoAluno::GastaOPontoExtra(Player& aluno) const {
+    if (!JogaOSemestre(aluno)) return false;
+    auto* batalha = dynamic_cast<Battle*>(aluno.GetScene());
+    // Na dupla, ele protege o parceiro: e o aperto dele que conta.
+    const Player* outro = batalha ? batalha->OutroJogador(&aluno) : nullptr;
+    if (outro && outro->TempoDeImunidade() > 0.0f) return false;
+    const Player& quem = outro ? *outro : aluno;
+    const std::vector<Simulacao::Ameaca> ameacas = AmeacasPerto(quem, batalha);
+    const auto perto = std::count_if(ameacas.begin(), ameacas.end(), [&](const Simulacao::Ameaca& a) {
+        return (Vector2(a.x, a.y) - quem.GetPosition()).Length() <= Simulacao::kPertoDemais;
+    });
+    return Simulacao::GastarPontoExtra(aluno.PontosExtras(), aluno.CabemNoBolso(), static_cast<int>(perto),
+                                       static_cast<int>(ameacas.size()));
+}
+
+bool PilotoDoAluno::SeguraOFoco(Player& aluno) const {
+    const Game* jogo = aluno.GetScene()->GetGame();
+    // Com o foco pedido na linha de comando, e ela quem diz.
+    return JogaOSemestre(aluno) && !jogo->ConfiguracaoDaSimulacao().FocoPedido() && jogo->PilotoNoFoco();
+}
+
 bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& andando, const float alvoX, const float alvoY) {
     auto* batalha = dynamic_cast<Battle*>(aluno.GetScene());
     const Vector2 eu = aluno.GetPosition();
@@ -178,8 +231,13 @@ bool PilotoDoAluno::Desviar(Player& aluno, RigidBodyComponent& corpo, bool& anda
     }
     float raio = 6.0f;
     if (const auto* colisor = aluno.GetComponent<CircleColliderComponent>()) raio = colisor->GetRadius();
+    // O impulso que desce tem hora de acabar; o que alguem renova a cada quadro nao desce.
+    Simulacao::Impulso impulso;
+    const float resta = aluno.RestaDoImpulso();
+    if (resta > 0.0f && resta < mRestaDoImpulso) impulso = {aluno.FatorDoImpulso(), resta};
+    mRestaDoImpulso = resta;
     const Simulacao::Rumo r = Simulacao::Desviar(eu.x, eu.y, raio, aluno.VelocidadeDeAndar(), ameacas, alvoX, alvoY, faixa,
-                                                 Simulacao::Rumo{mRumoX, mRumoY});
+                                                 Simulacao::Rumo{mRumoX, mRumoY}, ZonasAVista(aluno, batalha), impulso);
     mRumoX = r.dx;
     mRumoY = r.dy;
     const float n = (r.dx != 0 && r.dy != 0) ? 0.70710678f : 1.0f;

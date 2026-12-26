@@ -31,9 +31,18 @@ namespace {
     constexpr const char* kFolhaDosAgentes = "Teachers/Projectiles/DPIBHJulioToken";
     constexpr const char* kFolhaDaBala = "Teachers/Projectiles/DPIBHMariaLuciaRequisito";
     constexpr int kQuadroDaBala = 44;
+    constexpr const char* kFolhaDoCaramelo = "Teachers/Projectiles/DPIBHMauroBalas";
 
     /// O tiro do hlt: o tiro guardado ainda e o mesmo se a idade bate.
     constexpr float kFolgaDaIdade = 0.15f;
+
+    /// O pool recicla o projetil: o ponteiro guardado ('p') so e o mesmo tiro se ainda esta ativo e a idade
+    /// dele bate com a que tinha ('idade') quando foi guardado ('desde').
+    template <typename Guardado>
+    bool Mesmo(const Orientador& o, const Guardado& c) {
+        if (!c.p || c.p->GetState() != ActorState::Active) return false;
+        return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
+    }
 
     /// As figuras de um poder (a capivara, os agentes) saem quando ele acaba.
     void Desfazer(std::vector<Actor*>& figuras) {
@@ -200,12 +209,6 @@ namespace {
             float idade = 0.0f;
             float desde = 0.0f;
         };
-        /// O pool recicla o projetil: o ponteiro guardado so e o mesmo tiro se ainda esta ativo e a
-        /// idade dele bate com a de quando congelou.
-        static bool Mesmo(const Orientador& o, const Congelado& c) {
-            if (!c.p || c.p->GetState() != ActorState::Active) return false;
-            return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
-        }
         std::vector<Congelado> mCongelados;
         std::unordered_set<const BossProjectile*> mJaCongelados;
     };
@@ -414,7 +417,7 @@ namespace {
             if (!mAtivo) return;
             const float t = o.Tempo() - mInicio;
             const float u = std::clamp(t / Poder::kJuntaDasKMedias, 0.0f, 1.0f);
-            const float suave = u * u * (3.0f - 2.0f * u);
+            const float suave = Math::Suave(u);
             for (const Membro& m : mMembros) {
                 if (!Vivo(o, m) || m.grupo < 0) continue;
                 const Vector2 c = mCentros[static_cast<size_t>(m.grupo)];
@@ -536,11 +539,6 @@ namespace {
             float idade = 0.0f;
             float desde = 0.0f;
         };
-        /// O pool recicla o projetil: o guardado so e o mesmo tiro se esta ativo e a idade bate.
-        static bool Mesmo(const Orientador& o, const Tiro& c) {
-            if (!c.p || c.p->GetState() != ActorState::Active) return false;
-            return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
-        }
         float mInicio = 0.0f;
         int mProximoGrupo = 0;
         std::vector<Tiro> mTiros;
@@ -838,6 +836,49 @@ namespace {
         std::unordered_map<const BossProjectile*, float> mInvertidos;
     };
 
+    // ---- Mauro: as balas de caramelo ----
+
+    class Caramelos final : public PoderEmCampo {
+    public:
+        void Soltar(Orientador& o, Battle& batalha, const Vector2& aluno, const Vector2&) override {
+            Desfazer(mFiguras);
+            const std::vector<BossProjectile*> tiros = o.TirosSoltos(batalha);
+            std::vector<Vector2> onde;
+            onde.reserve(tiros.size());
+            for (const BossProjectile* p : tiros) onde.push_back(p->GetPosition());
+            for (const int k : Poder::ViramCaramelos(onde, aluno)) {
+                const Vector2 lugar = onde[static_cast<size_t>(k)];
+                tiros[static_cast<size_t>(k)]->Kill();
+                batalha.Faiscar(lugar, Hud::Faisca::Dissolvido);
+                Actor* bala = o.Figura(kFolhaDoCaramelo, {0}, 1.8f);
+                bala->SetPosition(lugar);
+                mFiguras.push_back(bala);
+            }
+            o.AbrirAnel();
+        }
+        void Atualizar(Orientador& o, Battle& batalha, const float deltaTime, const bool ativo) override {
+            if (!ativo) Desfazer(mFiguras);
+            // Cada bala vai com o aluno mais perto dela: na dupla, os dois comem.
+            std::vector<Vector2> alunos;
+            for (const Player* a : batalha.Jogadores()) if (a) alunos.push_back(a->GetPosition());
+            if (alunos.empty()) return;
+            for (Actor*& bala : mFiguras) {
+                const Vector2 onde = bala->GetPosition();
+                const Vector2 aluno = alunos[static_cast<size_t>(Poder::MaisPerto(alunos, onde))];
+                const Vector2 agora = Poder::AndaOCaramelo(onde, aluno, deltaTime);
+                bala->SetPosition(agora);
+                if (!Poder::NoAlcance(aluno, agora, Poder::kPegaOCaramelo)) continue;
+                batalha.Conquistar(Poder::kNotaPorCaramelo);
+                batalha.Faiscar(agora, Hud::Faisca::Coleta);
+                bala->SetState(ActorState::Destroy);
+                bala = nullptr;
+            }
+            mFiguras.erase(std::remove(mFiguras.begin(), mFiguras.end(), nullptr), mFiguras.end());
+        }
+    private:
+        std::vector<Actor*> mFiguras;
+    };
+
     // ---- Julio: agentes autonomos ----
 
     class Agentes final : public PoderEmCampo {
@@ -1024,11 +1065,6 @@ namespace {
             float idade = 0.0f;
             float desde = 0.0f;
         };
-        /// O pool recicla o projetil: o guardado so e o mesmo tiro se esta ativo e a idade bate.
-        static bool Mesmo(const Orientador& o, const Parado& c) {
-            if (!c.p || c.p->GetState() != ActorState::Active) return false;
-            return std::fabs(c.p->TempoDeVida() - (c.idade + (o.Tempo() - c.desde))) <= kFolgaDaIdade;
-        }
 
         float mPorta = 0.0f;
         bool mFechada = false;
@@ -1057,6 +1093,7 @@ std::unique_ptr<PoderEmCampo> PoderEmCampo::Do(const Poder::Tipo t) {
         case Poder::Tipo::CameraEscura: return std::make_unique<CameraEscura>();
         case Poder::Tipo::Helice:      return std::make_unique<Helice>();
         case Poder::Tipo::ModoDeus:    return std::make_unique<ModoDeus>();
+        case Poder::Tipo::Caramelos:   return std::make_unique<Caramelos>();
         case Poder::Tipo::Nenhum:      break;
     }
     return nullptr;

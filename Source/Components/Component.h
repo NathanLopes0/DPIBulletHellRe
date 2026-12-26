@@ -13,6 +13,8 @@ public:
     explicit Component(class Actor* owner, int updateOrder = 100);
     // Destructor.
     virtual ~Component();
+    Component(const Component&) = delete;
+    Component& operator=(const Component&) = delete;
     // Update this component by delta time.
     virtual void Update(float deltaTime);
     // Process input for this component (if needed)

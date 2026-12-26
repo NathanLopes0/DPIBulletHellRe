@@ -37,7 +37,6 @@ public:
     ~Sabrina() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void OnDerrubou(BossProjectile* qual) override;
     void AoTerminarABatalha() override;
 
@@ -67,11 +66,6 @@ private:
     std::vector<BossProjectile*> Bases(const char* gatilho, Vector2 de, Pareamento::Base b, int quantos,
                                        float centro, float abertura, float velocidade, bool comClasse);
 
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
-    [[nodiscard]] static float AnguloAte(Vector2 de, Vector2 para);
-    static void Mover(BossProjectile* p, Vector2 onde, Vector2 velocidade);
-    [[nodiscard]] std::vector<Player*> Jogadores() const;
-    [[nodiscard]] bool NoCampo(Vector2 p, float folga = 0.0f) const;
 
     std::string mFase;
     void Desmontar();
@@ -84,9 +78,6 @@ private:
     float mRelogio = 0.0f;
     int mEtapaAnterior = -1;
 
-    std::optional<Vector2> mAlvo;
-    /// A professora varre o alto: 'periodo' segundos de um lado ao outro e de volta.
-    void Varrer(float t, float amplitude, float periodo);
 
     /// A cor de cada base (A verde, C azul, G ambar, T e U vermelho), como nos cromatogramas.
     [[nodiscard]] static SDL_Color CorDa(Pareamento::Base b, Uint8 alfa = 255);

@@ -117,4 +117,8 @@ std::string ParaOutros(const std::string& canonica) {
     return exibida;
 }
 
+bool ForaDoRanking(const std::string& canonica) {
+    return canonica == kDeDesenvolvimento;
+}
+
 }

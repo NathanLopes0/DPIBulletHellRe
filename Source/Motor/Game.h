@@ -4,15 +4,19 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <memory>
+#include <utility>
 #include <vector>
 #include <SDL.h>
 #include "Math.h"
 #include "../Scenes/Scene.h"
 #include "../Personagem/Personagens.h"
 #include "../Aluno/Progresso.h"
+#include "Cadencia.h"
 #include "Gabinete.h"
 #include "../Pesquisa/Experimento.h"
 #include "../Simulacao/Simulacao.h"
@@ -23,8 +27,13 @@
 #include "../Aluno/Sessao.h"
 #include "Configuracao.h"
 #include "../Regras/Dificuldade.h"
+#include "../Curso/Semestre.h"
+#include "../Pesquisa/DadosDoSemestre.h"
+#include "../Curso/Aprendizados/Cartas.h"
 
+class Atualizador;
 class IBossFactory;
+class MusicaDasTelas;
 class Actor;
 
 class Game {
@@ -36,6 +45,15 @@ public:
     Game(int windowWidth, int windowHeight, const Gabinete::Configuracao& gabinete = {},
          const Simulacao::Configuracao& simulacao = {});
     ~Game();
+    Game(const Game&) = delete;
+    Game& operator=(const Game&) = delete;
+
+    /// A versao nova que se procura ao abrir (Atualizador.h); nulo, o jogo abre como sempre. Antes de
+    /// Initialize.
+    void DefinirAtualizador(std::unique_ptr<Atualizador> atualizador);
+    [[nodiscard]] Atualizador* AtualizadorDoJogo() const { return mAtualizador.get(); }
+    /// Da TelaDeAtualizacao para a primeira tela do jogo.
+    void SeguirSemAtualizar();
 
     bool Initialize();
     void RunLoop();
@@ -110,6 +128,122 @@ public:
     void DefinirOrientador(const int materia) { mOrientador = materia; }
     [[nodiscard]] int Orientador() const { return mOrientador; }
 
+    // ---- O Modo Semestre (Curso/Semestre.h) ----
+
+    /// Se esta partida pode abrir o semestre: quem joga ja passou no TCC (D1); em dupla, basta um dos
+    /// dois (S11).
+    [[nodiscard]] bool SemestreLiberado() const;
+    /// Se o semestre ainda e novidade: quem joga nunca terminou um assim, sozinho ou em dupla
+    /// (Progresso::MelhorSemestre).
+    [[nodiscard]] bool SemestreENovidade() const;
+    /// Se alguem em jogo abriu o modo e ainda nao o viu aparecer (Semestre::FaltaRevelar): a luta que o
+    /// abriu volta para a tela de dificuldade, que faz a revelacao.
+    [[nodiscard]] bool SemestreParaRevelar() const;
+    /// A revelacao terminou: grava na ficha de quem abriu o modo, e ela nao se repete.
+    void MarcarSemestreRevelado();
+    /// Comeca um semestre com a semente 'semente' (Semestre::Plano), guardando o nivel de agora, que
+    /// volta no fim. Falso se as regras tem problema: o modo nao comeca.
+    bool ComecarSemestre(std::uint32_t semente);
+    /// Guarda o semestre em curso no disco, para quem joga sair e continuar depois (SemestreGuardado.h). So a tela
+    /// entre as provas o chama; comecar a prova ou trancar o apaga, para sair no meio de uma prova nao dar outra
+    /// chance. Falso, sem guardar, se alguem joga sem matricula.
+    bool GuardarSemestre();
+    /// O semestre em curso esta guardado como esta agora: da para sair sem o perder.
+    [[nodiscard]] bool SemestreEstaGuardado() const { return mSemestreGuardado; }
+    /// A prova (1, 2, 3...) em que o semestre guardado de quem joga parou, e de quantas; vazio sem nenhum.
+    struct ProvaGuardada {
+        int prova = 0;
+        int quantas = 0;
+    };
+    [[nodiscard]] std::optional<ProvaGuardada> SemestreParaContinuar() const;
+    /// Volta ao semestre guardado, do ponto em que ele parou. Falso se nao ha nenhum.
+    bool ContinuarSemestre();
+    /// As horas complementares do aluno 'quem' (HorasDoSemestre.h): as por gastar e as melhorias que elas
+    /// compraram. As da ficha dele; as do visitante duram enquanto ele joga.
+    [[nodiscard]] const HorasDoSemestre::Carteira& HorasDe(std::size_t quem) const;
+    /// Compra para ele o proximo nivel de 'm', e grava. Antes da primeira prova, vale ja neste semestre
+    /// (SeguirNoSemestre); depois dela, do proximo em diante. Devolve quantas horas custou; zero, sem mudar nada, se elas nao pagam ou se ele ja tem o ultimo.
+    int ComprarMelhoria(HorasDoSemestre::Melhoria m, std::size_t quem);
+    /// Os cosmeticos do aluno 'quem' (Cosmeticos.h): o que ele tem e o que usa. Valem em qualquer prova, e
+    /// ficam na ficha dele; os do visitante duram enquanto ele joga.
+    [[nodiscard]] const Cosmeticos::Armario& ArmarioDe(std::size_t quem) const;
+    /// O que ele usa nesse lugar; nulo, nada.
+    [[nodiscard]] const Cosmeticos::Item* CosmeticoDe(std::size_t quem, Cosmeticos::Lugar lugar) const;
+    /// Compra o cosmetico para ele, ja o poe, e grava. Devolve quantas horas custou; zero, sem mudar nada, se
+    /// elas nao pagam ou se ele ja o tem.
+    int ComprarCosmetico(const Cosmeticos::Item& item, std::size_t quem);
+    /// Poe ou tira um cosmetico que ele tem, e grava. Devolve se mudou.
+    bool AlternarCosmetico(const Cosmeticos::Item& item, std::size_t quem);
+    /// Poe a mencao do semestre ao lado do nome dele, ou a tira, e grava (Progresso::AlternarBroche).
+    bool AlternarBroche(RecordeDoSemestre::Mencao m, std::size_t quem);
+    /// O semestre em curso (ou acabado, ate SairDoSemestre), ou nulo fora dele.
+    [[nodiscard]] const Semestre::Andamento* SemestreEmCurso() const { return mSemestre ? &*mSemestre : nullptr; }
+    [[nodiscard]] bool EmSemestre() const { return mSemestre.has_value(); }
+    /// Se o piloto da simulacao segura o foco agora: o da linha de comando (Simulacao::FocoDoPiloto).
+    [[nodiscard]] bool FocoDoPiloto() const;
+    /// O mesmo, para o piloto que aprendeu a usar o foco no Modo Semestre: em ciclos (Simulacao::kSeguraOFoco).
+    [[nodiscard]] bool PilotoNoFoco() const;
+    /// A semente da batalha da prova da vez (Semestre::SementeDaProva).
+    [[nodiscard]] std::uint32_t SementeDaProvaDoSemestre() const;
+    /// A semente do semestre em curso: a que o tentativas.csv grava (formato 7).
+    [[nodiscard]] std::uint32_t SementeDoSemestre() const { return mSementeDoSemestre; }
+    /// O que o fim do semestre deu na ficha do aluno 'quem' (RecordeDoSemestre::FraseDoFim): o recorde e
+    /// as mencoes novas. Vazio antes do fim, sem nada novo, ou sem ficha (o visitante, a simulacao).
+    [[nodiscard]] std::string FraseDoFimDoSemestre(const size_t quem = 0) const {
+        return quem < mFrasesDoFimDoSemestre.size() ? mFrasesDoFimDoSemestre[quem] : "";
+    }
+    /// Quantas horas complementares o semestre que acabou rendeu a cada aluno; zero antes do fim.
+    [[nodiscard]] int HorasDoFimDoSemestre() const { return mHorasDoFimDoSemestre; }
+    /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
+    void IrParaAProvaDoSemestre();
+    /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
+    /// para a ficha (D11). 'estrelas': as do Ponto Extra que sobraram no bolso de cada aluno. A prova que
+    /// a Prova Substitutiva refaz (Semestre::Andamento::Registrar) nao deixa nota, e comeca de novo com as
+    /// estrelas de antes dela. Devolve quantas horas complementares a prova rendeu a cada aluno.
+    int RegistrarNotaDoSemestre(float nota, const std::vector<int>& estrelas);
+    /// As cartas da escolha pendente do aluno 'quem' (Aprendizados::Cartas): tres sorteadas entre os
+    /// aprendizados da materia em que ele acabou de passar, com a semente do semestre e a dele
+    /// (Semestre::SementeDaEscolha); nenhuma sem escolha pendente. Na do Veterano, de uma materia que nao
+    /// cai no semestre (Semestre::MateriasDoVeterano).
+    [[nodiscard]] std::vector<Aprendizados::Id> CartasDoSemestre(std::size_t quem = 0) const;
+    /// O que o sorteio das cartas da escolha pendente do aluno 'quem' olha.
+    struct SorteioDaEscolha {
+        std::string materia;
+        std::uint32_t semente = 0;
+        std::vector<std::string> aFrente;
+        int quantas = Aprendizados::kCartas;
+    };
+    [[nodiscard]] SorteioDaEscolha DaEscolhaDoSemestre(std::size_t quem) const;
+    /// A carta que entraria no lugar de uma das 'naMesa' do aluno 'quem' (Aprendizados::CartaDaTroca); nada sem
+    /// troca para fazer (Semestre::Andamento::Trocas) ou sem outra carta na materia.
+    [[nodiscard]] std::optional<Aprendizados::Id> CartaDaTrocaDoSemestre(const std::vector<Aprendizados::Id>& naMesa,
+                                                                         std::size_t quem = 0) const;
+    /// Ele trocou: a mesma carta, e a troca foi usada.
+    std::optional<Aprendizados::Id> TrocarCartaDoSemestre(const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
+    /// O aluno 'quem' aprendeu 'id', uma das cartas 'naMesa', na escolha pendente dele (Semestre::Andamento::Escolher).
+    void AprenderNoSemestre(Aprendizados::Id id, const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
+    /// O aluno 'quem' recusou as cartas 'naMesa' da escolha pendente dele (Semestre::Andamento::PularEscolha).
+    void RecusarNoSemestre(const std::vector<Aprendizados::Id>& naMesa, std::size_t quem = 0);
+    /// A nota da reprovacao que a Prova Substitutiva vai refazer, para a tela do semestre mostrar a troca. Uma vez so:
+    /// a tela pergunta quando abre.
+    [[nodiscard]] std::optional<float> TirarNotaSubstituida() { return std::exchange(mNotaSubstituida, std::nullopt); }
+    /// No comeco do semestre e depois do resultado de uma prova: a escolha do aprendizado, se algum aluno
+    /// tem uma e carta para ela (sem carta - a materia ainda nao tem aprendizado -, ela e pulada); senao, a
+    /// tela do semestre. Antes da primeira prova, as melhorias compradas ate aqui passam a valer nele.
+    void SeguirNoSemestre();
+    /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
+    void TrancarSemestre();
+    /// Sai do semestre, acabado ou nao: o nivel de antes volta.
+    void SairDoSemestre();
+    /// Para a tela de dificuldade, com o cursor no Modo Semestre: a volta do fim de um semestre e da loja
+    /// das horas, para o proximo ficar a um botao.
+    void VoltarAoModoSemestre();
+    /// Da loja das horas complementares (TelaDasMelhorias e TelaDosCosmeticos) para onde ela foi aberta: o semestre em
+    /// curso, ou a tela de dificuldade.
+    void SairDaLojaDasHoras();
+    /// Se e essa a volta. Uma vez so: a tela de dificuldade pergunta quando abre.
+    [[nodiscard]] bool TirarVoltaAoModoSemestre();
+
     // ---- Notas ----
 
     /// A maior nota que o jogador ja tirou. Zero se nunca jogou.
@@ -131,9 +265,13 @@ public:
     /// E a nota extra desse recorde (Progresso::Marca::extra): zero se ele nao e um 100.
     [[nodiscard]] float ExtraDoRecordeDaPartida(int materia) const;
 
-    /// Como os rodapes nomeiam os botoes nesta sessao.
-    [[nodiscard]] Painel::Jeito JeitoDoRodape() const {
-        return mGabinete.arcade ? Painel::Jeito::SoOPainel : Painel::Jeito::ComATecla;
+    /// Como a tela mostra os botoes deste jogador agora: os do painel, no gabinete; no computador, os do que
+    /// ele tem na mao, a tecla ou o controle (Manches::JeitoDe). Muda com o jogo aberto.
+    [[nodiscard]] Painel::Jeito JeitoDosBotoes(const Painel::Jogador quem) const {
+        return mGabinete.arcade ? Painel::Jeito::SoOPainel : mManches.JeitoDe(quem);
+    }
+    [[nodiscard]] Painel::Jeitos JeitosDosBotoes() const {
+        return {JeitoDosBotoes(Painel::Jogador::Um), JeitoDosBotoes(Painel::Jogador::Dois)};
     }
 
     /// Se o jogo abriu no gabinete (--arcade). Quem precisa saber e quem muda de comportamento la -
@@ -164,12 +302,10 @@ public:
     [[nodiscard]] int VolumeDaMusica() const { return mConfiguracao.volumeMusica; }
     [[nodiscard]] int VolumeDosEfeitos() const { return mConfiguracao.volumeEfeitos; }
     [[nodiscard]] bool TelaCheia() const { return mConfiguracao.telaCheia; }
-    [[nodiscard]] bool MostrarHitbox() const { return mConfiguracao.mostrarHitbox; }
 
     void DefinirVolumeDaMusica(int volume);
     void DefinirVolumeDosEfeitos(int volume);
     void DefinirTelaCheia(bool cheia);
-    void DefinirHitbox(bool mostrar);
     /// O modo daltonismo. As linhas, as caixas e o texto mudam na hora; as imagens ja carregadas sao
     /// refeitas na proxima troca de tela (LimparTexturas).
     void DefinirDaltonismo(Daltonismo::Modo modo);
@@ -211,6 +347,10 @@ public:
     /// O aluno desta posicao ja se formou: passou na materia da formatura (Personagens::Formatura) e
     /// usa o capelo. Vale para o visitante tambem, enquanto a sessao dura.
     [[nodiscard]] bool Formado(size_t posicao) const;
+    /// Se ele aparece de capelo: formado, e sem um chapeu dos cosmeticos, que vai no lugar dele.
+    [[nodiscard]] bool ComCapelo(const size_t posicao) const {
+        return Formado(posicao) && !CosmeticoDe(posicao, Cosmeticos::Lugar::Cabeca);
+    }
 
     /// Abre a criacao de personagem para quem ja entrou: e assim que um perfil que ja existia troca de
     /// personagem, da dificuldade (Botao 3) ou do boletim (manche para cima). A volta e para 'voltarPara'.
@@ -264,6 +404,7 @@ public:
         bool geral = true;                                 ///< media do curso, e nao uma materia
         int  materia = 0;                                  ///< so vale quando geral e falso
         Scene::SceneType voltarPara = Scene::SceneType::MainMenu;
+        bool semestre = false;                             ///< o ranking de semestres (S9), no lugar das listas
     };
 
     void PedirRanking(const PedidoDeRanking& pedido) { mPedidoDeRanking = pedido; }
@@ -278,9 +419,8 @@ public:
     /// Troca a aparencia e grava, se o aluno estiver identificado.
     void DefinirAparencia(const Personagens::Aparencia& aparencia);
 
-    /// As atividades complementares (Horas.h) que o aluno desta posicao acabou de cumprir: entram no
-    /// progresso dele, e vao para o disco com a nota (RegistrarNota, que vem depois). Devolve as que
-    /// ele ainda nao tinha.
+    /// Os desafios (Mencoes.h) que o aluno desta posicao acabou de cumprir: entram no progresso dele, e
+    /// vao para o disco com a nota (RegistrarNota, que vem depois). Devolve os que ele ainda nao tinha.
     std::vector<std::string> RegistrarAtividades(size_t posicao, const std::vector<std::string>& chaves);
 
     /// Se o progresso desta posicao vai para o disco. Visitante nao grava.
@@ -293,18 +433,23 @@ public:
     /// Na dupla, as posicoes para quem a materia ainda esta fechada (vazio se esta aberta para todos).
     [[nodiscard]] std::vector<size_t> FechadaPara(int subject) const;
 
-    /// Compra a optativa com horas para quem ainda nao a tem (Horas::PodeComprar): cada aluno paga
-    /// o preco com o proprio saldo, e a ficha vai para o disco. Compra para todos ou para ninguem:
-    /// se um da dupla nao pode, nada muda. Devolve se comprou.
-    bool ComprarMateria(int subject);
-    /// Para quem desenvolve (F9 na selecao de fases): desfaz a matricula em todas as optativas de
-    /// todos os alunos em jogo - as horas voltam, e a optativa fecha de novo. Grava a ficha.
-    /// Devolve quantas matriculas desfez.
-    int DesfazerMatriculas();
+    /// A optativa que abriu para todos em jogo e ainda nao teve a festa para alguem deles
+    /// (Materias::ChaveDaAbertura): a selecao de fases a faz. -1 quando nao ha.
+    [[nodiscard]] int OptativaParaFestejar();
+    /// A festa da optativa comecou: grava na ficha de todos em jogo, e ela nao se repete.
+    void MarcarFestejada(int subject);
+    /// Para quem desenvolve (F9 na selecao de fases): as festas das optativas e as revelacoes (a da
+    /// secreta, que fecha de novo se foi aberta a mao, e a do Modo Semestre) voltam a acontecer, para
+    /// todos os alunos em jogo. Grava a ficha. Devolve quantas festas e secretas voltaram.
+    int RefazerAsFestas();
     /// Para quem desenvolve (F10 na selecao de fases): abre as materias secretas para todos os
     /// alunos em jogo, sem a regra (Materias::ChaveDaLiberacao). Grava a ficha; o F9 fecha de novo.
     /// Devolve quantas abriu.
     int LiberarSecretas();
+    /// Para quem desenvolve (F8 na dificuldade, nas telas das melhorias e dos cosmeticos e na selecao de
+    /// fases): tira as melhorias e os cosmeticos e zera as horas complementares de todos os alunos em jogo,
+    /// para a progressao do semestre comecar de novo. Grava a ficha; o resto do progresso fica. Devolve se havia o que desfazer.
+    bool DesfazerAsMelhorias();
     /// Se a materia e secreta e ainda esta fechada para alguem em jogo: a selecao de fases nao a mostra.
     [[nodiscard]] bool MateriaEscondida(int subject) const;
     /// A materia secreta que acabou de aparecer e ainda nao foi revelada para alguem em jogo
@@ -331,6 +476,10 @@ private:
     /// A sessao da posicao que esta na tela de matricula ou de personagem.
     [[nodiscard]] Sessao::Dados& SessaoEntrando();
 
+    /// Espera a hora do quadro (Cadencia.h) e mede o passo dele, mPasso.
+    void EsperarOQuadro();
+    /// A cadencia do monitor em que a janela esta.
+    void AcertarACadencia();
     void ProcessInput();
     void UpdateGame();
     void GenerateOutput();
@@ -339,6 +488,7 @@ private:
     class SDL_Window* mWindow;
     SDL_Renderer* mRenderer;
     std::unique_ptr<AudioSystem> mAudio;
+    std::unique_ptr<MusicaDasTelas> mMusicaDasTelas;
 
     // Textura "faltando": xadrez magenta/preto gerado em memoria, devolvido sempre que um arquivo
     // de imagem nao carrega.
@@ -355,8 +505,10 @@ private:
     int mWindowWidth;
     int mWindowHeight;
 
-    // Track elapsed time since game start.
-    Uint64 mTicksCount;
+    // O comeco do quadro anterior (SDL_GetPerformanceCounter), a cadencia e o passo deste quadro.
+    Uint64 mInicioDoQuadro = 0;
+    Cadencia mCadencia;
+    float mPasso = 0.0f;
 
     // Track if game is running.
     bool mIsGameRunning;
@@ -403,6 +555,46 @@ private:
 
     int mOrientador = -1;
 
+    /// O semestre (Curso/Semestre.h): vazio fora dele. O nivel e trocado a cada prova, e o de antes
+    /// volta em SairDoSemestre.
+    std::optional<Semestre::Andamento> mSemestre;
+    std::uint32_t mSementeDoSemestre = 0;
+    /// A sequencia de provas dele (Semestre::Regras): a de quando ele comecou.
+    int mSequenciaDoSemestre = 1;
+    bool mSemestreGuardado = false;
+    /// Os dados gerais do modo, sem dizer de quem sao. Desligado na simulacao.
+    DadosDoSemestre::Diario mDiario;
+    std::optional<float> mNotaSubstituida;
+    /// O guardado deixa de valer: a prova comecou, ou o semestre foi trancado.
+    void EsquecerSemestreGuardado();
+    [[nodiscard]] std::vector<std::string> MatriculasEmJogo() const;
+    /// Poe em jogo o semestre 'a', novo ou guardado, sem nada do que acabou antes.
+    void PorEmJogo(Semestre::Andamento a, std::uint32_t semente, int sequencia);
+    /// A simulacao com --sair-no-fim, no semestre que acabou (numa nota ou trancado): a linha SEMESTRE, e sai.
+    void SairSeOSemestreAcabou() const;
+    /// O semestre que acabou vai para a ficha de cada aluno, uma vez (S9): o recorde e as mencoes dele.
+    void RegistrarFimDoSemestre();
+    bool mFimDoSemestreRegistrado = false;
+    std::vector<std::string> mFrasesDoFimDoSemestre;
+    int mHorasDoFimDoSemestre = 0;
+    bool mVoltandoAoModoSemestre = false;
+    /// A cena para onde o semestre segue (SeguirNoSemestre).
+    [[nodiscard]] Scene::SceneType CenaDoSemestre();
+    /// O --semestre: comeca o semestre e diz a tela dele, ou nullopt se nao deu.
+    [[nodiscard]] std::optional<Scene::SceneType> EntrarNoSemestreDoParametro();
+    /// O que as melhorias de cada aluno em jogo valem num semestre.
+    [[nodiscard]] std::vector<HorasDoSemestre::Efeitos> MelhoriasEmJogo() const;
+    /// Da 'horas' a cada aluno, e grava: iguais para os dois da dupla, que as provas sao dos dois. As do
+    /// visitante duram enquanto ele joga.
+    void CreditarHoras(int horas);
+    /// Na simulacao, as --horas, as --melhorias e os --cosmeticos de cada aluno.
+    void DarAsHorasDaSimulacao();
+    /// Em que recorde esta partida conta: o de solo ou o de dupla.
+    [[nodiscard]] Progresso::Modo ModoDoRecorde() const {
+        return QuantosJogadores() > 1 ? Progresso::Modo::Dupla : Progresso::Modo::Solo;
+    }
+    Dificuldade::Nivel mNivelAntesDoSemestre = Dificuldade::Nivel::Normal;
+
     /// As opcoes da maquina (Configuracao.h). Lidas do disco em
     /// LoadInitialScene, depois que a pasta base e descoberta.
     Configuracao::Dados mConfiguracao{};
@@ -413,6 +605,8 @@ private:
     bool mRecarregarTexturas = false;
     void LimparTexturas();
     Scene::SceneType mNextScene;
+
+    std::unique_ptr<Atualizador> mAtualizador;
 
     // ---- Gabinete ----
 

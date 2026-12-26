@@ -2,9 +2,8 @@
 """O Daniel (INF 425 - Ciencia de Dados, optativa): o retrato e os projeteis.
 
 O RETRATO e arte final, feito de uma foto, e quem o desenha e
-desenhar_retratos.py; este script so o grava junto com o resto. O motivo
-do antigo cartao provisorio (o grafico de dispersao) virou a estampa da
-camiseta. Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
+desenhar_retratos.py; este script so o grava junto com o resto. A
+estampa da camiseta e uma bola de capturar dados, desenho nosso. Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
 gerar_*.py: trocar os PNG basta - os json de quadro continuam valendo.
 
 OS PROJETEIS (Assets/Teachers/Projectiles/DPIBHDaniel*), uma folha por assunto:

@@ -929,3 +929,233 @@ TEST_CASE("Ficha: a nota extra fora de um 100, ou negativa, e descartada; o save
         CHECK(lida.dados.progresso.Recorde(m, Progresso::Modo::Solo, Dificuldade::Nivel::Normal).extra == doctest::Approx(0.0f));
     }
 }
+
+TEST_CASE("Ficha: o melhor semestre e as mencoes dele vao e voltam (versao 13), e a ficha de antes le sem eles") {
+    Ficha::Dados original;
+    original.matricula = "89384";
+    RecordeDoSemestre::Marca m;
+    m.provas = 6;
+    m.aprovadas = 6;
+    m.cr = 87.5f;
+    m.concluido = true;
+    m.quando = "2026-12-22 14:30:00";
+    m.aprendizados = "arvore,overclock";
+    m.sequencia = 2;
+    original.progresso.RegistrarSemestre(m);
+    original.progresso.RegistrarMencaoDoSemestre("concluido");
+    const std::string texto = Ficha::Serializar(original, Curso());
+    CHECK(texto.find("\"versao\": 13") != std::string::npos);
+    CHECK(texto.find("\"mencoesDoSemestre\": [\"concluido\"]") != std::string::npos);
+
+    const auto lida = Ficha::Desserializar(texto, Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    const auto& sem = lida.dados.progresso.MelhorSemestre();
+    REQUIRE(sem.has_value());
+    CHECK(sem->provas == 6);
+    CHECK(sem->aprovadas == 6);
+    CHECK(sem->cr == doctest::Approx(87.5f));
+    CHECK(sem->concluido);
+    CHECK(sem->quando == "2026-12-22 14:30:00");
+    CHECK(sem->aprendizados == "arvore,overclock");
+    CHECK(sem->sequencia == 2);
+    CHECK(lida.dados.progresso.MencoesDoSemestre() == std::set<std::string>{"concluido"});
+    CHECK(texto.find("classesFechadas") == std::string::npos);
+    CHECK(texto.find("broche") == std::string::npos);
+
+    // As classes fechadas e o broche ao lado do nome vao e voltam.
+    original.progresso.RestaurarClassesFechadas({"raspao", "tiro"});
+    original.progresso.AlternarBroche(RecordeDoSemestre::Mencao::Concluido);
+    const auto comBroche = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(comBroche.ok);
+    CHECK(comBroche.problemas.empty());
+    CHECK(comBroche.dados.progresso.ClassesFechadas() == std::set<std::string>{"raspao", "tiro"});
+    CHECK(comBroche.dados.progresso.Broche() == "concluido");
+    // O broche de uma mencao que ele nao tem, e a classe que nao existe, ficam de fora.
+    const auto torta = Ficha::Desserializar(
+        R"({ "versao": 13, "matricula": "89384", "classesFechadas": ["tiro", "magia", 3], "broche": "estilo" })", Curso());
+    REQUIRE(torta.ok);
+    CHECK(torta.problemas.size() == 3);
+    CHECK(torta.dados.progresso.ClassesFechadas() == std::set<std::string>{"tiro"});
+    CHECK(torta.dados.progresso.Broche().empty());
+
+    // Sem semestre os campos nao sao escritos, e a versao 12 le sem eles.
+    Ficha::Dados sem12;
+    sem12.matricula = "89384";
+    CHECK(Ficha::Serializar(sem12, Curso()).find("semestre") == std::string::npos);
+    CHECK(Ficha::Serializar(sem12, Curso()).find("Semestre") == std::string::npos);
+    const auto antiga = Ficha::Desserializar(R"({ "versao": 12, "matricula": "89384" })", Curso());
+    REQUIRE(antiga.ok);
+    CHECK(antiga.problemas.empty());
+    CHECK_FALSE(antiga.dados.progresso.MelhorSemestre().has_value());
+    CHECK(antiga.dados.progresso.MencoesDoSemestre().empty());
+}
+
+TEST_CASE("Ficha: as horas complementares e as melhorias vao e voltam, e a ficha de antes le zerada") {
+    using HorasDoSemestre::Melhoria;
+    Ficha::Dados original;
+    original.matricula = "89384";
+    HorasDoSemestre::Carteira carteira;
+    carteira.horas = 17;
+    carteira.niveis.Por(Melhoria::Monitoria, 2);
+    carteira.niveis.Por(Melhoria::Veterano, 1);
+    original.progresso.RestaurarCarteiraDoSemestre(carteira);
+
+    const auto lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    CHECK(lida.dados.progresso.CarteiraDoSemestre().horas == 17);
+    CHECK(HorasDoSemestre::Chaves(lida.dados.progresso.CarteiraDoSemestre().niveis) == "monitoria:2,veterano:1");
+
+    // So horas, sem compra nenhuma, e so compras, sem hora nenhuma, tambem ficam.
+    for (const auto& [horas, nivel] : {std::pair{5, 0}, std::pair{0, 3}}) {
+        CAPTURE(horas);
+        HorasDoSemestre::Carteira uma;
+        uma.horas = horas;
+        uma.niveis.Por(Melhoria::Bolsa, nivel);
+        original.progresso.RestaurarCarteiraDoSemestre(uma);
+        const auto volta = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+        CHECK(volta.dados.progresso.CarteiraDoSemestre().horas == horas);
+        CHECK(volta.dados.progresso.CarteiraDoSemestre().niveis.De(Melhoria::Bolsa) == nivel);
+    }
+
+    const auto antiga = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5 } })", Curso());
+    CHECK(antiga.problemas.empty());
+    CHECK(antiga.dados.progresso.CarteiraDoSemestre().horas == 0);
+    CHECK(antiga.dados.progresso.CarteiraDoSemestre().niveis.Soma() == 0);
+
+    // As fichas de 24/12/2026 diziam com que melhorias o recorde foi feito, para o ranking as marcar: hoje isso
+    // nao se le, e o recorde fica.
+    const auto marcada = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5, "melhorias": "monitoria:1" } })", Curso());
+    CHECK(marcada.problemas.empty());
+    REQUIRE(marcada.dados.progresso.MelhorSemestre().has_value());
+    CHECK(marcada.dados.progresso.MelhorSemestre()->provas == 2);
+}
+
+TEST_CASE("Ficha: o saldo estragado nao leva junto as melhorias, e a que nao existe e descartada") {
+    using HorasDoSemestre::Melhoria;
+    const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "horasDoSemestre": { "saldo": -3, "melhorias": "atestado:2,estagio:1,bolsa:7" } })", Curso());
+    REQUIRE(r.ok);
+    CHECK(Menciona(r.problemas, "\"saldo\""));
+    CHECK(Menciona(r.problemas, "estagio:1"));
+    CHECK(Menciona(r.problemas, "bolsa:7"));
+    CHECK(r.dados.progresso.CarteiraDoSemestre().horas == 0);
+    CHECK(HorasDoSemestre::Chaves(r.dados.progresso.CarteiraDoSemestre().niveis) == "atestado:2");
+
+    const auto outra = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384", "horasDoSemestre": 12 })", Curso());
+    REQUIRE(outra.ok);
+    CHECK(Menciona(outra.problemas, "horasDoSemestre"));
+    CHECK(Menciona(Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "horasDoSemestre": { "saldo": 12, "melhorias": 3 } })", Curso()).problemas, "\"melhorias\" deveriam ser um texto"));
+    CHECK(outra.dados.progresso.CarteiraDoSemestre().horas == 0);
+}
+
+TEST_CASE("Ficha: o melhor semestre em dupla vai e volta com o parceiro, ao lado do de solo") {
+    Ficha::Dados original;
+    original.matricula = "12345";
+    RecordeDoSemestre::Marca aDois;
+    aDois.provas = 5;
+    aDois.aprovadas = 4;
+    aDois.cr = 71.25f;
+    aDois.aprendizados = "hlt,ecc";
+    aDois.parceiro = "67890";
+    aDois.sequencia = 2;
+    original.progresso.RegistrarSemestre(aDois, Progresso::Modo::Dupla);
+
+    // So com o de dupla, o de solo nao aparece no arquivo nem na leitura.
+    Ficha::Lida lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    CHECK_FALSE(lida.dados.progresso.MelhorSemestre().has_value());
+    const auto& dupla = lida.dados.progresso.MelhorSemestre(Progresso::Modo::Dupla);
+    REQUIRE(dupla.has_value());
+    CHECK(dupla->provas == 5);
+    CHECK(dupla->aprovadas == 4);
+    CHECK(dupla->cr == doctest::Approx(71.25f));
+    CHECK(dupla->aprendizados == "hlt,ecc");
+    CHECK(dupla->parceiro == "67890");
+    CHECK(dupla->sequencia == 2);
+
+    // Com os dois, cada um no lugar dele.
+    RecordeDoSemestre::Marca sozinho;
+    sozinho.provas = 2;
+    sozinho.aprovadas = 1;
+    sozinho.cr = 55.0f;
+    original.progresso.RegistrarSemestre(sozinho);
+    lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.dados.progresso.MelhorSemestre().has_value());
+    CHECK(lida.dados.progresso.MelhorSemestre()->provas == 2);
+    CHECK(lida.dados.progresso.MelhorSemestre()->parceiro.empty());
+    CHECK(lida.dados.progresso.MelhorSemestre(Progresso::Modo::Dupla)->provas == 5);
+
+    // O de dupla que nao fecha e descartado, e o motivo diz qual dos dois.
+    const Ficha::Lida r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "12345",
+        "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5 },
+        "semestreDupla": { "provas": 3, "aprovadas": 4, "cr": 70, "parceiro": "67890" } })", Curso());
+    CHECK(Menciona(r.problemas, "semestreDupla"));
+    CHECK(r.dados.progresso.MelhorSemestre().has_value());
+    CHECK_FALSE(r.dados.progresso.MelhorSemestre(Progresso::Modo::Dupla).has_value());
+}
+
+TEST_CASE("Ficha: o semestre que nao fecha e a mencao que nao existe sao descartados, e a ficha fica") {
+    const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "semestre": { "provas": 3, "aprovadas": 4, "cr": 70 },
+        "mencoesDoSemestre": ["concluido", "bronze", 7] })", Curso());
+    REQUIRE(r.ok);
+    CHECK(Menciona(r.problemas, "semestre"));
+    CHECK(Menciona(r.problemas, "mencao do semestre"));
+    CHECK_FALSE(r.dados.progresso.MelhorSemestre().has_value());
+    CHECK(r.dados.progresso.MencoesDoSemestre() == std::set<std::string>{"concluido"});
+
+    // Concluido com reprovada nao aconteceu; CR fora de 0 a 100 tambem nao.
+    CHECK_FALSE(Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 6, "aprovadas": 5, "cr": 70, "concluido": true } })", Curso())
+                    .dados.progresso.MelhorSemestre().has_value());
+    CHECK_FALSE(Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 6, "aprovadas": 5, "cr": 170 } })", Curso())
+                    .dados.progresso.MelhorSemestre().has_value());
+    CHECK_FALSE(Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 6, "aprovadas": 5, "cr": 70, "sequencia": 0 } })", Curso())
+                    .dados.progresso.MelhorSemestre().has_value());
+    // O que fecha, sem os opcionais, entra: sem a sequencia, e da primeira.
+    const auto minimo = Ficha::Desserializar(R"({ "versao": 13, "matricula": "1",
+        "semestre": { "provas": 2, "aprovadas": 1, "cr": 51.5 } })", Curso());
+    REQUIRE(minimo.dados.progresso.MelhorSemestre().has_value());
+    CHECK_FALSE(minimo.dados.progresso.MelhorSemestre()->concluido);
+    CHECK(minimo.dados.progresso.MelhorSemestre()->aprendizados.empty());
+    CHECK(minimo.dados.progresso.MelhorSemestre()->sequencia == 1);
+}
+
+TEST_CASE("Ficha: os cosmeticos vao e voltam, e o que nao se entende e descartado com o motivo") {
+    using Cosmeticos::Lugar;
+    Ficha::Dados original;
+    original.matricula = "12345";
+    CHECK(Ficha::Serializar(original, Curso()).find("cosmeticos") == std::string::npos);
+
+    Cosmeticos::Armario armario;
+    armario.Ganhar("pato");
+    armario.Ganhar("tela-azul");
+    armario.Usar(Lugar::Cabeca, "pato");
+    original.progresso.RestaurarArmario(armario);
+    const auto lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
+    REQUIRE(lida.ok);
+    CHECK(lida.problemas.empty());
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Tudo() == armario.Tudo());
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Cabeca) == "pato");
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Fala).empty());
+
+    const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
+        "cosmeticos": { "tem": ["pato", "a\"b", 3], "cabeca": "cone", "mascote": "pato" } })", Curso());
+    REQUIRE(r.ok);
+    CHECK(r.problemas.size() == 3);
+    CHECK(Menciona(r.problemas, "\"cabeca\""));
+    CHECK(r.dados.progresso.ArmarioDeCosmeticos().Tudo() == std::set<std::string>{"pato"});
+    CHECK(r.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Cabeca).empty());
+
+    const auto outra = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384", "cosmeticos": "pato" })", Curso());
+    REQUIRE(outra.ok);
+    CHECK(Menciona(outra.problemas, "\"cosmeticos\""));
+}

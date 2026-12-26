@@ -26,4 +26,19 @@ Degrau Do(const int nivel) {
     return d;
 }
 
+Degrau Apertada(const int aperto) {
+    const auto quanto = static_cast<float>(std::clamp(aperto, 0, kMaiorAperto));
+    Degrau d;
+    d.velocidade = 1.0f + kVelocidadePorAperto * quanto;
+    d.perda = 1.0f + kPerdaPorAperto * quanto;
+    return d;
+}
+
+Degrau ComADupla(Degrau degrau, const int aperto, const std::size_t jogadores) {
+    if (aperto <= 0 || jogadores < 2) return degrau;
+    degrau.ganho *= kGanhoDaDupla;
+    degrau.perda *= kPerdaDaDupla;
+    return degrau;
+}
+
 }

@@ -1,0 +1,76 @@
+{
+  // As fases extras da Maria Lucia no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra 1 - a divida tecnica | gesto: pagar. Junto com os requisitos novos ela deixa divida pelo
+  // campo: o bloco para, espera, e quem nao o derruba a tempo (dois tiros) paga os juros - ele vira
+  // bug e vem atras do aluno. A cada etapa a divida e maior, e os juros chegam antes. Pagar gasta os
+  // tiros que iriam nela: e a escolha de todo time.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Dívida técnica: pague antes dos juros",
+    "etapas": [
+      { "nome": "Simples",   "duracao": 6, "anuncio": "juros simples" },
+      { "nome": "Compostos", "duracao": 7, "anuncio": "juros compostos" },
+      { "nome": "BolaDeNeve", "duracao": 7, "anuncio": "a bola de neve" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 2.5, "b": 190 },
+    "ataques": [
+      { "etapa": "Simples", "estrategia": "WaveAttack", "projetil": "Mudanca",
+        "projeteis": 6, "velocidade": 260, "angulo": 124, "intervalo": 0, "cooldown": 1.6, "variar": { "giro": 10, "velocidade": 0.25 },
+        "regras": [ { "animacao": "Debito", "modifiers": [ { "tipo": "SlowDown", "atraso": 1.0, "fator": 0 },
+                                                        { "tipo": "Promessa", "atraso": 3.0, "resolve": 1, "velocidade": 400, "escreve": "Bug" } ] } ] },
+      { "etapa": "Simples", "estrategia": "WaveAttack", "projetil": "Requisito",
+        "projeteis": 9, "velocidade": 240, "angulo": 110, "intervalo": 0, "cooldown": 0.95, "variar": { "giro": 8 }, "fio": 3,
+        "regras": [ { "animacao": "Novo", "escala": 0.8 } ] },
+
+      { "etapa": "Compostos", "estrategia": "WaveAttack", "projetil": "Mudanca",
+        "projeteis": 8, "velocidade": 260, "angulo": 140, "intervalo": 0, "cooldown": 1.4, "variar": { "giro": 10, "velocidade": 0.25 },
+        "regras": [ { "animacao": "Debito", "modifiers": [ { "tipo": "SlowDown", "atraso": 1.0, "fator": 0 },
+                                                        { "tipo": "Promessa", "atraso": 2.5, "resolve": 1, "velocidade": 440, "escreve": "Bug" } ] } ] },
+      { "etapa": "Compostos", "estrategia": "WaveAttack", "projetil": "Requisito",
+        "projeteis": 9, "velocidade": 250, "angulo": 110, "intervalo": 0, "cooldown": 0.85, "variar": { "giro": 8 }, "fio": 3,
+        "regras": [ { "animacao": "Novo", "escala": 0.8 } ] },
+
+      { "etapa": "BolaDeNeve", "estrategia": "WaveAttack", "projetil": "Mudanca",
+        "projeteis": 11, "velocidade": 260, "angulo": 156, "intervalo": 0, "cooldown": 1.2, "variar": { "giro": 10, "velocidade": 0.25 },
+        "regras": [ { "animacao": "Debito", "modifiers": [ { "tipo": "SlowDown", "atraso": 1.0, "fator": 0 },
+                                                        { "tipo": "Promessa", "atraso": 2.0, "resolve": 1, "velocidade": 480, "escreve": "Bug" } ] } ] },
+      { "etapa": "BolaDeNeve", "estrategia": "WaveAttack", "projetil": "Requisito",
+        "projeteis": 11, "velocidade": 260, "angulo": 130, "intervalo": 0, "cooldown": 0.8, "variar": { "giro": 8 }, "fio": 3,
+        "regras": [ { "animacao": "Novo", "escala": 0.8 } ] }
+    ]
+  },
+
+  // Fase extra 2 - o codigo espaguete | gesto: emaranhar. As setas sao o fluxo do programa. No primeiro
+  // commit cada caminho desce reto, e se anda entre eles; tres anos depois os caminhos se cruzam, e o
+  // que sobra sao as bolhas entre um no e o seguinte, que andam com a professora. Os bugs moram nele.
+  "StateFive": {
+    "duracao": 20,
+    "anuncio": "Código espaguete",
+    // As zonas da arena do semestre descansam: so sobram as bolhas entre as setas.
+    "zonas": false,
+    "etapas": [
+      { "nome": "Limpo",     "duracao": 7,  "anuncio": "primeiro commit: tudo em ordem" },
+      { "nome": "Espaguete", "duracao": 13, "anuncio": "três anos depois: só goto" }
+    ],
+    "movimento": { "tipo": "Varredura", "a": 150, "b": 260 },
+    "ataques": [
+      { "som": false, "etapa": "Limpo", "estrategia": "WaveAttack", "projetil": "Seta",
+        "projeteis": 11, "velocidade": 270, "angulo": 120, "intervalo": 0, "cooldown": 0.12,
+        "regras": [ { "escala": 0.8 } ] },
+      { "etapa": "Limpo", "estrategia": "WaveAttack", "projetil": "Bug",
+        "projeteis": 3, "velocidade": 250, "angulo": 40, "intervalo": 0, "cooldown": 1.3, "variar": { "giro": 10 }, "fio": 2 },
+
+      { "som": false, "etapa": "Espaguete", "estrategia": "WaveAttack", "projetil": "Seta",
+        "projeteis": 12, "velocidade": 270, "angulo": 126, "intervalo": 0, "cooldown": 0.12,
+        "regras": [
+          { "quando": "pares",   "escala": 0.8, "motion": { "tipo": "Wobble", "atraso": 0.02, "amplitude": 62, "frequencia": 0.75, "duracao": 9 } },
+          { "quando": "impares", "escala": 0.8, "motion": { "tipo": "Wobble", "atraso": 0.02, "amplitude": -62, "frequencia": 0.75, "duracao": 9 } }
+        ] },
+      { "etapa": "Espaguete", "estrategia": "WaveAttack", "projetil": "Bug",
+        "projeteis": 3, "velocidade": 250, "angulo": 40, "intervalo": 0, "cooldown": 1.5, "variar": { "giro": 10 }, "fio": 2 }
+    ]
+  }
+}

@@ -12,11 +12,11 @@ namespace Termina {
 
 std::string Codigo(const Programa p) {
     switch (p) {
-        case Programa::Contagem:     return "enquanto (n > 0) n = n - 1;";
-        case Programa::DeDoisEmDois: return "enquanto (n != 0) n = n - 2;";
-        case Programa::Metade:       return "enquanto (n > 1) n = n / 2;";
-        case Programa::Crescente:    return "enquanto (n > 0) n = n + 1;";
-        case Programa::DeTresEmTres: return "enquanto (n != 10) n = n + 3;";
+        case Programa::Contagem:     return "while n > 0 do n := n - 1;";
+        case Programa::DeDoisEmDois: return "while n <> 0 do n := n - 2;";
+        case Programa::Metade:       return "while n > 1 do n := n div 2;";
+        case Programa::Crescente:    return "while n > 0 do n := n + 1;";
+        case Programa::DeTresEmTres: return "while n <> 10 do n := n + 3;";
     }
     return "";
 }
@@ -85,8 +85,8 @@ std::string Placar(const Rodada& r, const std::optional<bool> veredito) {
 
 std::string PlacarDoParadoxo(const std::optional<bool> veredito, const bool contradicao) {
     if (contradicao) return "Termina não pode existir.\ncontradição!";
-    const std::string programa = "Paradoxo: se Termina(Paradoxo)\n";
-    if (!veredito) return programa + "repete; senão, para.";
+    const std::string programa = "Paradoxo: while Termina(Paradoxo) do;\n";
+    if (!veredito) return programa + "repete enquanto a resposta for SIM";
     return programa + (*veredito ? "SIM → o Paradoxo repete" : "NÃO → o Paradoxo para");
 }
 

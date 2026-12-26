@@ -32,9 +32,9 @@ class PlayerProjectile;
 ///      em ondas que ensinam o triangulo: absorver, atravessar, desviar, e tudo junto;
 ///   2. as k-medias (Agrupamento.h) - os pontos da coleta viram tres grupos, cada um ataca com o tipo
 ///      da maioria, e os outliers puxam os centroides;
-///   3. o overfitting (Sobreajuste.h) - o modelo do professor decora os passos do aluno e atira onde
-///      ele esteve e para onde ia; na validacao ele nao generaliza, a curva se desfaz, e os tres
-///      nucleos ficam abertos;
+///   3. o overfitting (Sobreajuste.h) - o modelo do professor decora os passos do aluno, e a mira dele
+///      fica onde o aluno vai estar se continuar igual; quem muda o caminho faz o modelo errar, e os
+///      nucleos abrem;
 ///   e a repescagem, a matriz de confusao (Confusao.h) - o modelo classifica dados novos, e cada erro
 ///      dele, fora da diagonal, ataca ate o aluno corrigi-lo.
 /// Os efeitinhos de cada elemento (Tipos::Particula) contam o que aconteceu sem uma palavra.
@@ -44,7 +44,6 @@ public:
     ~Daniel() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override { return mAlvo; }
     void AoTerminarABatalha() override;
 
 protected:
@@ -72,15 +71,14 @@ private:
     /// Um leque do professor, mirado no aluno.
     void Leque(Vector2 de, int quantos, float abertura, float velocidade);
 
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
 
     std::string mFase;
     float mRelogio = 0.0f;
+    /// Antes de qualquer disparo do quadro: o que morreu no quadro passado e esquecido (o pool o reaproveita,
+    /// e o ponteiro passaria a ser de outro projetil).
+    void EsquecerOsMortos();
     /// 'manterOsPontos': da coleta para as k-medias, os pontos do grafico ficam.
     void Desmontar(bool manterOsPontos = false);
-    std::optional<Vector2> mAlvo;
-    /// O professor varre o alto devagar: 'periodo' segundos de um lado ao outro e de volta.
-    void Varrer(float t, float amplitude, float periodo);
 
     // O desenho: o das linhas (Boss::mLinhas) embaixo dos projeteis, e o dos efeitos por cima.
     DrawLinhasComponent* mEfeitos = nullptr;
@@ -217,55 +215,45 @@ private:
     // ---- Fase 3: o overfitting ----
 
     void AtualizarSobreajuste(float t, float deltaTime);
-    /// Os nucleos: um de cada tipo, girando em volta do professor. O aberto apanha; o fechado, "tim".
-    void AtualizarOsNucleos(float t, Vector2 professor);
+    /// Os nucleos: tres, do tipo que vence o do aluno, girando em volta do professor das k-medias ate a
+    /// repescagem. O aberto apanha; o fechado, "tim".
+    void AtualizarOsNucleos(Vector2 professor, float achatado, bool aberto);
+    /// Nas outras fases: todos abertos, e atira um por vez, no aluno.
+    void NucleosNoAlto(float t);
+    void NucleoDaVezAtira(float t);
+    [[nodiscard]] bool TemNucleo() const;
     /// O modelo grava os passos (os dados de treino) e desenha a curva que passa por todos.
-    void DesenharOModelo(float t, bool validando, const std::vector<Player*>& jogadores);
-    /// A previsao: os tres nucleos atiram juntos para onde o aluno estava indo.
-    void DispararAPrevisao(float t);
-    /// O que ele decorou: a mira aparece onde o aluno mais passou, e os nucleos atiram la.
-    void AtualizarODecorado(float t);
-    /// A validacao: os dados novos, o erro do modelo, a curva que se desfaz e o veredito.
-    void AtualizarAValidacao(float t, Vector2 professor, const std::vector<Player*>& jogadores);
-    /// Os dados novos aparecem longe da curva, e ela vira pedacos que caem.
-    void DesfazerACurva(float desde, bool temCurva, const std::vector<Player*>& jogadores);
-    /// Os fantasmas da previsao: quando a rajada chega e o aluno nao esta la, "errou!".
-    void JulgarOsFantasmas(float t, const std::vector<Player*>& jogadores);
+    void DesenharOModelo(float t, const std::vector<Player*>& jogadores);
+    /// Uma rodada da previsao: a mira segue, trava, os nucleos atiram nela, e o modelo acerta ou erra.
+    void AtualizarAPrevisao(float t, const std::vector<Player*>& jogadores);
+    void DesenharAMira(float t, const Player& aluno);
     bool mModeloComecou = false;
     std::vector<Sobreajuste::Memoria> mMemorias;
     struct Nucleo {
         BossProjectile* p = nullptr;
         float vida = 0.0f;
+        int tipo = 0;
         bool quebrado = false;
     };
     std::array<Nucleo, Sobreajuste::kNucleos> mNucleos{};
+    bool mTemNucleos = false;                ///< ja montados: a vida deles vale para a luta inteira
     float mProximoTiro = 0.0f;
-    int mAlunoDaVez = 0;
-    float mProximoDecorado = 0.0f;
-    float mDecoradoEm = -1.0f;               ///< quando os tiros no lugar decorado saem (-1: nenhum)
-    Vector2 mDecorado;
-    /// O modelo riscado: os pedacos da curva, que caem.
-    std::vector<std::pair<Vector2, Vector2>> mPedacos;
-    bool mRiscou = false;
-    /// O veredito da validacao, acima da curva: a culpa e do modelo, e nao do aluno.
-    EtiquetaDeCodigo* mVeredito = nullptr;
-    /// A fase 3 explicada no campo: cada rajada da previsao deixa um fantasma onde o modelo acha que o
-    /// aluno vai estar, e quando ela chega e o aluno nao esta la, "errou!".
-    struct Fantasma {
-        Vector2 onde;
+    /// A rodada da previsao, no relogio da fase.
+    struct Rodada {
         size_t aluno = 0;
-        float saiu = 0.0f;      ///< quando a rajada saiu (no relogio da fase)
-        float chega = 0.0f;     ///< quando ela chega la
-        bool julgado = false;
-        bool errou = false;
+        float comecou = 0.0f;
+        Vector2 mira;
+        bool temMira = false;
+        float travou = -1.0f;                ///< quando a mira travou e os nucleos atiraram (-1: ainda segue)
+        float chega = 0.0f;                  ///< quando os tiros chegam nela
     };
-    std::vector<Fantasma> mFantasmas;
-    /// So as primeiras rajadas dizem "previsão"; e um "errou!" de cada vez, para nao encher a tela.
-    int mRajadasDaPrevisao = 0;
-    float mUltimoErrou = -10.0f;
-    static constexpr int kRajadasComNome = 3;
-    static constexpr float kEntreErrous = 1.2f;
-    /// Os rotulos curtos do campo ("previsão", "errou!", "decorado"), reaproveitados a cada quadro.
+    Rodada mRodada;
+    float mAbertosAte = -1.0f;               ///< o modelo errou: os nucleos abertos ate aqui
+    /// O resultado da ultima rodada, por um instante, onde a mira estava.
+    float mJulgouEm = -10.0f;
+    bool mErrou = false;
+    Vector2 mOndeJulgou;
+    /// Os rotulos curtos do campo (os da matriz de confusao), reaproveitados a cada quadro.
     std::vector<EtiquetaDeCodigo*> mRotulos;
     size_t mRotulosUsados = 0;
     void Rotulo(const std::string& texto, Vector2 onde, SDL_Color tinta, int largura = 96);

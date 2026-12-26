@@ -14,12 +14,6 @@
 #include "BossesProjectiles/BossProjectile.h"
 
 namespace {
-    /// Comeca e termina devagar: o passo que o olho acompanha.
-    float Suave(const float u) {
-        const float v = std::clamp(u, 0.0f, 1.0f);
-        return v * v * (3.0f - 2.0f * v);
-    }
-
     Vector2 Entre(const Vector2& a, const Vector2& b, const float u) {
         return a + (b - a) * u;
     }
@@ -58,26 +52,11 @@ Variacao::Sorteio Arroyo::SorteioDaVez(const char* fase) const {
 
 BossProjectile* Arroyo::Um(const char* gatilho, const Vector2 onde, const std::string& cara, const float escala,
                            const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez);
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade);
+    if (!p) return nullptr;
     p->SetScale(escala);
-    if (!cara.empty()) {
-        if (auto* anim = p->GetComponent<DrawAnimatedComponent>()) anim->SetAnimation(cara);
-    }
+    Cara(p, cara);
     return p;
-}
-
-float Arroyo::AnguloAteOAluno(const Vector2 de) const {
-    const Vector2 d = PosicaoDoAluno() - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
 void Arroyo::LequeNoAluno(const char* gatilho, const Vector2 de, const int quantos) {
@@ -95,10 +74,6 @@ void Arroyo::Grossa(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
 
 float Arroyo::AlturaDoProfessor() const {
     return Campo().y + 62.0f;
-}
-
-std::optional<Vector2> Arroyo::AlvoDoMovimento() const {
-    return mAlvo;
 }
 
 void Arroyo::Desmontar() {
@@ -142,12 +117,7 @@ void Arroyo::OnUpdate(const float deltaTime) {
         if (fase == Hanoi::kFase && !mFase.empty()) ++mVez;
         mFase = fase;
     }
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
 
     if (fase == Hanoi::kFase) AtualizarTorre(t);
     else if (fase == Paradigmas::kFase) AtualizarParadigmas(t);
@@ -190,6 +160,7 @@ void Arroyo::PorODisco(const int disco, const Vector2 centro, const bool voando)
             const char* parte = j == 0 ? "E" : (j == 2 * disco ? "D" : (j == disco ? "N" : "M"));
             conta = Um(Hanoi::kGatilhoDaConta, onde, parte + cor);
             if (!conta) continue;
+            conta->DefinirCenario(true);
         }
         // So o disco no ar machuca, e aceso; o que esta na pilha e cenario, apagado - e tapa o tiro:
         // quem se esconde no pe da torre nao alcanca o professor.
@@ -451,7 +422,7 @@ void Arroyo::AtualizarQuicksort(const float t) {
 
     // Onde cada valor esta: parado com o pivo aceso, e depois descendo para a linha de baixo.
     const float local = nivel >= 0 && nivel < niveis ? dt - static_cast<float>(nivel) * porNivel : 0.0f;
-    const float u = Suave((local - kAcender) / std::max(0.05f, porNivel - kAcender));
+    const float u = Math::Suave((local - kAcender) / std::max(0.05f, porNivel - kAcender));
     float somaDosPivos = 0.0f;
     int pivos = 0;
     for (int v = 1; v <= kElementos; ++v) {
@@ -759,7 +730,7 @@ void Arroyo::AtualizarCaixeiro(const float t, const float deltaTime) {
     // O cliente que se muda desliza ate o endereco novo.
     if (mMudanca) {
         const float u = (t - mMudanca->comeco) / kMudanca;
-        mOndeCidades[static_cast<size_t>(mMudanca->cidade)] = Entre(mMudanca->de, mMudanca->para, Suave(u));
+        mOndeCidades[static_cast<size_t>(mMudanca->cidade)] = Entre(mMudanca->de, mMudanca->para, Math::Suave(u));
         if (u >= 1.0f) mMudanca.reset();
     }
     // As cidades: o Ponto Extra pode leva-las, e elas voltam.
@@ -856,6 +827,7 @@ void Arroyo::AtualizarCaixeiro(const float t, const float deltaTime) {
             }
             if (Vivo(v.p)) v.p->SetPosition(v.onde);
             else v.p = Um(kGatilhoDoCaixeiro, v.onde, "");
+            if (v.p) v.p->DefinirCenario(true);
         }
         for (size_t k = 0; k < mRota.size(); ++k) {
             Linha(cidade(mRota[k]), cidade(mRota[(k + 1) % mRota.size()]), kRota);

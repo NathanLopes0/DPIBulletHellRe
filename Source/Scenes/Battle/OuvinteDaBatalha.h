@@ -6,10 +6,12 @@
 
 #include <string>
 
+#include "../../Motor/Math.h"
 #include "../../Pesquisa/Tentativas.h"
 
 class Actor;
 class Battle;
+class BossProjectile;
 class Player;
 
 /// O que acontece na batalha, anunciado a quem quiser ouvir (padrao observer). Por que ouvintes.
@@ -45,20 +47,23 @@ public:
     /// Um tiro de 'quemAtirou' (um aluno ou o orientador) acertou um corpo do chefe. 'ouviu': o chefe
     /// aceitou a pergunta, e ela pagou a nota - o escudo nao ouve.
     virtual void AoAcertarOProfessor(Battle&, const Actor* quemAtirou, bool ouviu) {}
+    /// Um tiro de 'quemAtirou' derrubou um projetil do professor, em 'onde'.
+    virtual void AoDerrubar(Battle&, const Actor* quemAtirou, const Vector2& onde) {}
 
     /// O tiro do aluno acertou o professor de perto - o "!!" (Nota::kFatorDaRespostaDupla). Conta
     /// pela distancia, mesmo que a condicao do experimento nao pague o perto.
     virtual void AoAcertarDePerto(Battle&, const Player& aluno) {}
 
-    /// Um projetil passou rente ao aluno sem acerta-lo (Raspao.h). Conta mesmo que a condicao nao
+    /// 'projetil' passou rente ao aluno sem acerta-lo (Raspao.h). Conta mesmo que a condicao nao
     /// pague o raspao.
-    virtual void AoRaspar(Battle&, const Player& aluno) {}
+    virtual void AoRaspar(Battle&, const Player& aluno, const BossProjectile& projetil) {}
 
     /// Na dupla, um projetil destrutivel passou a ir no aluno 'alvo' (Cobertura::AlunoNoCaminho):
     /// para o parceiro, uma chance de cobri-lo. Uma vez por projetil, brilhe ele ou nao.
     virtual void AoIrNoAluno(Battle&, const Player& alvo) {}
 
-    virtual void AoPegarPontoExtra(Battle&, const Player& aluno) {}
+    /// O aluno pegou uma estrela do Ponto Extra. 'coube': falso com o bolso cheio.
+    virtual void AoPegarPontoExtra(Battle&, const Player& aluno, bool coube) {}
     /// Na dupla, o tiro de 'quemCobriu' derrubou um projetil que ia em 'parceiro' (Cobertura.h). Conta
     /// mesmo que a condicao do experimento nao pague a cobertura.
     virtual void AoCobrir(Battle&, const Player& quemCobriu, const Player& parceiro) {}

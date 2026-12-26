@@ -17,6 +17,8 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 | `Assets/Attacks/<professor>/regras.json` | o que cada projétil daquele professor faz depois de criado |
 | `Assets/Attacks/<professor>/projeteis.json` | o catálogo de projéteis daquele professor |
 | `Assets/personagens.json` | as peças de que o personagem do aluno é montado |
+| `Assets/semestre.json` | o Modo Semestre: os grupos de matérias e as oito etapas |
+| `Assets/Attacks/<professor>/fases-semestre.json` | as fases a mais do professor no Modo Semestre |
 
 ---
 
@@ -27,18 +29,17 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
   "materias": [
     { "codigo": "INF110", "nome": "INF 110",
       "nomeCompleto": "Programação 1", "professor": "André",
-      "coluna": 0, "chefe": "andre",
+      "chefe": "andre",
       "desbloqueio": { "tipo": "sempre" } },
 
     { "codigo": "INF340", "nome": "INF 340",
       "nomeCompleto": "Linguagens de Programação", "professor": "Luizinho",
-      "coluna": 2,
       "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"] } },
 
     { "codigo": "TCC", "nome": "TCC",
       "nomeCompleto": "Trabalho de Conclusão de Curso", "professor": "Hugo",
-      "coluna": 4, "orientacao": true,
-      "desbloqueio": { "tipo": "aprovadasNaColuna", "coluna": 3, "quantas": 2 } }
+      "orientacao": true,
+      "desbloqueio": { "tipo": "aprovadasNaColuna", "colunaDe": "INF420", "quantas": 2 } }
   ]
 }
 ```
@@ -49,60 +50,65 @@ lê os `Assets/` de verdade e quebra a suíte ao primeiro.
 | `nome` | o que aparece no botão |
 | `nomeCompleto` | o nome da disciplina. Pode faltar — é só não mostrar. |
 | `professor` | quem dá a matéria. **Não** escolhe chefe nenhum; ver abaixo. |
-| `coluna` | em que coluna da grade o botão fica (0 é a da esquerda) |
+| `coluna` | **opcional, e quase nunca se escreve**: a coluna da grade sai do `desbloqueio` (veja "A grade se monta sozinha", abaixo). Escrita, ela fixa a coluna à mão (0 é a da esquerda): serve para o período de uma matéria que não pede nenhuma outra. |
 | `chefe` | o nome do chefe, como registrado em `Source/Actors/Teachers/BossFactory/Chefes.cpp` (é também a pasta dele em `Assets/Attacks/`). Pode faltar: a matéria aparece e espera uma batalha. |
 | `orientacao` | `true` se a batalha pede um **orientador** antes de começar — o TCC. Entrar nela pela seleção de fases abre antes a tela de escolha: os três professores das maiores notas aprovadas (em dupla, a maior nota dos dois em cada matéria), e em dupla os dois votam. O escolhido entra na batalha voando ao lado do aluno, invulnerável, e os tiros dele pagam a nota como os do aluno. Cada um ataca com a matéria dele (`Golpe.h`), todos com o mesmo peso: o `for` do André, a pilha do Salles (LIFO), o barramento do Ricardo, a transação do Thiago (tudo sai no COMMIT), o ponteiro do Luizinho, a gramática `S → S S` do Vladimir, a descida do gradiente do Júlio, o Observer da Maria Lúcia (atira a cada quatro tiros do aluno), o `fetch` do Lucas e a janela do TCP do Vitor — e o tiro dele tem a cara da matéria. E cada um traz um **poder** (`Poder.h`), que carrega a cada acerto no chefe e sai no botão 3: o laço sem fim do André, a capivara do Salles, o `HLT` do Ricardo (que congela o chefe e os tiros dele), o `ROLLBACK` do Thiago, o `free()` do Luizinho, o autômato do Vladimir, os agentes do Júlio (os tiros caçam o alvo), a bala de prata da Maria Lúcia (que quebra o escudo do Hugo), o `Promise.all()` do Lucas (doze promessas que vão até o Hugo e voltam, desfazendo os tiros dele pelo caminho) e o `socket()` do Vitor (as paredes dos lados viram rede). Opcional, falso por padrão; um valor que não é booleano vira aviso. |
-| `optativa` | `true` para uma **disciplina optativa**. Ela não entra na grade das obrigatórias: fica na **ala das optativas**, à direita do TCC na seleção de fases, e a câmera desliza até ela quando o cursor passa do TCC (`MapaDaGrade.h`). As optativas usam as colunas **depois** das obrigatórias (com o TCC na 4, a primeira optativa é a 5); cada página da ala tem quatro colunas, nos lugares das colunas 1 a 4 da primeira — o da coluna 0 fica livre para o cartão da matéria —, e a grade delas fica acima dos cartões. Uma optativa numa coluna das obrigatórias vira aviso. Ela conta no "Aprovadas: N de M", como as obrigatórias. Opcional, falso por padrão. |
-| `tutorial` | `true` só na **fase tutorial** (INF 191, `chefe: "generico"`): a primeira entrada de uma matrícula a joga uma vez (`Game::IrParaASelecao`), e ela fica **fora do curso** — `Lista::Escondida` a esconde da seleção e do boletim, `DaColuna` não lhe dá lugar na grade, `DoCurso`/`QuantasDoCurso` a tiram das aprovadas, da média, das menções, das horas e da prova da semana, e a batalha dela acaba sem resultado e sem ir para a ficha (`Battle::EhTutorial`). O chefe é o `Generico.cpp`, e o ritmo das etapas, `Tutorial.h` (o mesmo de `Assets/Attacks/generico/fases.json`). Opcional, falso por padrão |
-| `secreta` | `true` para uma **matéria secreta**: enquanto a regra dela não estiver cumprida, ela não aparece — nem o losango na seleção de fases, nem a linha no boletim (`Lista::Escondida`). Cumprida, surge aberta, com a revelação na seleção de fases (`Curso/Revelacao.h`, uma vez só: `revelada@<código>` na ficha). Os números do curso a contam desde o começo (o "Aprovadas: N de M", as menções possíveis, as horas por matéria e a média do ranking geral, `Lista::DoGeral`): quem conta a grade acha uma a menos, de propósito. Para testá-la, o **F10** da seleção de fases a abre sem a regra, para quem está jogando (`liberada@INF216` na ficha), e o **F9** a fecha de novo. Hoje é a INF 216, do Lucas Ferreira. |
+| `optativa` | `true` para uma **disciplina optativa**. Ela não entra na grade das obrigatórias: fica na **ala das optativas**, à direita do TCC na seleção de fases, e a câmera desliza até ela quando o cursor passa do TCC (`MapaDaGrade.h`). As optativas entram na ala na ordem da lista (a que pede outra optativa, depois dela): quatro por linha e até três linhas por página, com o lugar da esquerda livre para o cartão da matéria e a grade acima dos cartões. A secreta não entra nessas linhas: tem um lugar separado, com moldura, embaixo delas (`LugarDaSecreta.h`). Uma optativa com `coluna` escrita no meio das obrigatórias vira aviso. Ela conta no "Aprovadas: N de M", como as obrigatórias. Opcional, falso por padrão. |
+| `tutorial` | `true` só na **fase tutorial** (INF 191, `chefe: "generico"`): a primeira entrada de uma matrícula a joga uma vez (`Game::IrParaASelecao`), e ela fica **fora do curso** — `Lista::Escondida` a esconde da seleção e do boletim, `DaColuna` não lhe dá lugar na grade, `DoCurso`/`QuantasDoCurso` a tiram das aprovadas, da média, das menções e da prova da semana, e a batalha dela acaba sem resultado e sem ir para a ficha (`Battle::EhTutorial`). O chefe é o `Generico.cpp`, e o ritmo das etapas, `Tutorial.h` (o mesmo de `Assets/Attacks/generico/fases.json`). Opcional, falso por padrão |
+| `secreta` | `true` para uma **matéria secreta**: enquanto a regra dela não estiver cumprida, ela não aparece — nem o losango na seleção de fases, nem a linha no boletim (`Lista::Escondida`). Cumprida, surge aberta, com a revelação na seleção de fases (`Curso/Revelacao.h`, uma vez só: `revelada@<código>` na ficha). Os números do curso a contam desde o começo (o "Aprovadas: N de M", as menções possíveis e a média do ranking geral, `Lista::DoGeral`): quem conta a grade acha uma a menos, de propósito. Para testá-la, o **F10** da seleção de fases a abre sem a regra, para quem está jogando (`liberada@INF216` na ficha), e o **F9** a fecha de novo. Hoje é a INF 216, do Lucas Ferreira. |
 | `atalho` | opcional, só na secreta: o código de uma matéria. Quem digita o **código secreto** no menu inicial (cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A — `Entrada/CodigoSecreto.h`) leva `atalho@<código da secreta>` para a ficha ao entrar na partida, e a secreta abre, sem a regra, assim que essa matéria for aprovada. Fora da secreta, ou com um código que não existe, é relatado e ignorado. O F9 da seleção de fases o apaga junto. A INF 216 tem `"atalho": "INF213"`. |
-| `musica` | opcional: o arquivo de `Assets/Sounds` que toca de fundo na batalha da matéria, no lugar do `backgroundmusic.ogg`. Se não tocar (o arquivo sumiu), o log diz e vai a de sempre; um teste confere que o arquivo existe. Hoje só a INF 216 tem a dela: `"musica": "secret_stage_bgmusic.ogg"`. |
+| `musica` | opcional: o arquivo de `Assets/Sounds` que toca de fundo na batalha da matéria, no lugar do `batalha.ogg`. Se não tocar (o arquivo sumiu), o log diz e vai a de sempre; um teste confere que o arquivo existe. Ela **acompanha a luta**: tem uma parte para cada fase do `fases.json` do chefe, segue o relógio da fase (para com ele, e na câmera lenta do overclock vai devagar) e, a cada troca, vai para o começo da parte certa, se as duas se separaram (`MusicaDaBatalha.h`). Por isso, quem muda a `duracao` de uma fase, ou a ordem delas, gera a música de novo — um teste compara as duas. Hoje são duas: a do TCC (`tcc.ogg`) e a da INF 216 (`secreta.ogg`). No Modo Semestre, a `musica` da etapa vale mais, e a da última prova também acompanha a luta (`musicaPorFase`, no `semestre.json`). As músicas saem de `Ferramentas/gerar_musicas.py`. |
 | `desbloqueio` | quando ela abre |
 
 **Tipos de desbloqueio:**
 
 - `"sempre"` — sempre aberta
 - `"aprovadoEm"` com `"materias": [...]` — abre quando todas elas estiverem aprovadas
-- `"aprovadasNaColuna"` com `"coluna"` e `"quantas"` — abre com N aprovações naquela coluna
+- `"aprovadasNaColuna"` com `"colunaDe"` e `"quantas"` — abre com N aprovações na coluna em que
+  está a matéria `"colunaDe"` (um código). Assim a regra continua certa quando a grade muda. O número
+  da coluna, em `"coluna"`, também é aceito, mas não acompanha a grade
 
-**O preço, só nas optativas.** Qualquer tipo aceita `"preco"`, em horas
-complementares: cumprida a regra, a optativa ainda precisa ser **comprada**.
-Na seleção de fases, o losango fechado diz quanto custa ("INF 480 · 20 h") e o
-**painel de matrícula**, ao lado do cartão, mostra item por item o que ela pede (verde o
-cumprido, rosa o que falta), as horas do aluno em blocos contra o preço, o prêmio
-(o orientador novo) e o botão de matricular-se, que acende quando dá; o losango que já
-pode ser comprado pisca "MATRÍCULAS ABERTAS" — o Botão 1 duas vezes compra, e
-mudar o cursor desfaz a primeira. A compra vai para a ficha entre as atividades
-(`compra@INF480`); as horas gastas são a soma dos preços das compradas, e o
-saldo, as ganhas menos as gastas (`Horas::Saldo`). Na dupla, cada aluno que
-ainda não a tem paga com o próprio saldo, e a compra é de todos ou de ninguém.
-Numa obrigatória, o preço vira aviso e é ignorado: ninguém tranca o curso por
-falta de horas.
+**A grade se monta sozinha.** Uma matéria nova entra no **fim da lista**, com o
+`desbloqueio` dela, e a seleção de fases lhe dá um lugar:
 
-```json
-{ "codigo": "INF480", "nome": "INF 480", "coluna": 5, "optativa": true,
-  "desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 20 } }
-```
+- **A coluna** é uma depois da mais adiantada das matérias que ela pede (`PorNasColunas`, em
+  `Materias.cpp`). Quem não pede nada fica na primeira. Se ela entrar no meio de uma cadeia, as
+  seguintes andam uma coluna para a direita.
+- **A posição** sai de quantas matérias há em cada coluna (`Curso/MapaDaGrade.h`): elas se espaçam em
+  volta do meio, sem passar por cima dos cartões. As que não cabem uma embaixo da outra vão em
+  zigue-zague, e as colunas que não cabem na tela continuam numa página à direita.
+- **As linhas** ligam só quem pede a quem é pedido, entre colunas vizinhas.
+- **O limite:** seis matérias numa coluna cabem em qualquer lugar da grade; longe dos cartões, até nove.
+  Passando disso os losangos se encostam, e o log e um teste avisam.
+- Pré-requisito que não existe no jogo (uma MAT, uma EST) não se escreve: um código desconhecido deixa a
+  matéria trancada para sempre, com aviso. Pré-requisitos em círculo também viram aviso.
+- O mesmo `professor` pode estar em mais de uma matéria; cada uma aponta para o seu `chefe`.
 
 **Os requisitos, além da regra.** O desbloqueio aceita também `"requisitos"`, uma
-lista do que o aluno já conquistou no curso — todos valem junto com a regra, e
-só então a optativa pode ser comprada:
+lista do que o aluno já conquistou no curso — todos valem junto com a regra. Só
+as optativas e a secreta os usam:
 
 | `tipo` | o que pede |
 |---|---|
 | `"mencao"` | `"quantas"` matérias (1, se faltar) com a menção `"mencao"`: `bronze`, `prata`, `ouro`, `notaCheia`, `dificil`, `dupla`, `orientou`, `pacifista`, `intocavel`, `mira` ou `dePerto` (`Mencoes::PelaChave`). Em vez de `"quantas"`, `"fracao"` (de 0 a 1) pede essa parte das matérias com batalha — o leitor conta quando a lista inteira está lida, sem as secretas, e a regra acompanha o curso. Com `"de": "obrigatorias"`, só as obrigatórias contam (e, com `"fracao": 1`, a frase é "em todas as 13 obrigatórias") |
-| `"horas"` | `"quantas"` horas complementares **ganhas** — a carga, e não o saldo: gastar horas numa optativa não fecha outra |
 | `"aprovadas"` | `"quantas"` obrigatórias aprovadas no curso inteiro (as optativas não contam) |
 
-A frase do cartão junta tudo o que falta ("Precisa passar em INF 213, pelo menos
-1 menção de ouro e 20 h"). As optativas do curso não pedem umas às outras, nem
-matéria além da INF 213: o que as separa são as menções e o preço. O requisito que não existe, ou com uma
+A frase do cartão junta tudo o que falta ("Precisa passar em INF 213 e pelo menos
+1 menção de ouro"), e o painel ao lado dele mostra item por item o que ela pede: verde
+o cumprido, rosa o que falta. A optativa abre sozinha com o último item, e a seleção de
+fases leva o cursor até ela e faz a festa, uma vez. Na dupla, ela tem de estar aberta
+para os dois. As optativas do curso não pedem umas às outras, nem matéria além da
+INF 213: o que as separa são as menções. O requisito que não existe, ou com uma
 menção que não existe, vira aviso e fica de fora — a matéria não.
 
 ```json
-"desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"], "preco": 20,
+"desbloqueio": { "tipo": "aprovadoEm", "materias": ["INF213"],
                  "requisitos": [ { "tipo": "mencao", "mencao": "ouro", "quantas": 1 } ] }
 ```
+
+Até dezembro de 2026 as optativas também se compravam, com as horas complementares do
+curso. Quem comprou uma tem `compra@<código>` na ficha, e ela continua aberta para ele
+(`Materias::ChaveDaCompra`); ninguém mais ganha essa chave.
 
 **A optativa dá orientador.** O professor de uma optativa aprovada é um candidato
 a orientador do TCC **a mais** (`Orientacao::Candidatos`): os três das maiores
@@ -168,6 +174,7 @@ arquivo já é o mapa de fases, com quatro nomes fixos: `StateOne`, `StateTwo`,
 | `anuncio` | opcional. O **título** da fase, no quadro do canto de cima, enquanto ela dura: o que a parte da prova é ("Tabela hash"), e não o que acontece a cada ataque. A etapa de ao menos 6 s (`Boss::kEtapaLegivel`) com `anuncio` troca o quadro pelo dela enquanto dura; o que o professor reescreve durante a luta não chega ao quadro (`Boss::TituloDaFase`). Sem ele o quadro fica apagado |
 | `intercambio` | opcional. `{ "aCada": 8, "aviso": 1.5 }`: os alunos **trocam de lugar** a cada `aCada` segundos da fase, com aviso `aviso` segundos antes |
 | `etapas` | opcional. A fase em **trechos com nome**, em ordem: `[ { "nome": "Requisitos", "duracao": 4.0, "anuncio": "1 · Requisitos" }, ... ]`. Cada ataque que diz `"etapa"` só dispara na sua, e o placar mostra o `anuncio` da etapa corrente (sem ele, o `nome`). A leitura recusa etapas que passam da fase, e um teste cobra que elas a **cubram inteira** |
+| `zonas` | opcional; `false` faz as zonas da arena do Modo Semestre (`requisitos-semestre.md`, S7) descansarem na fase, ou só numa etapa dela (`{ "nome": "Escolha", ..., "zonas": false }`). É para a fase que já fecha o campo de parede a parede ou pede que o aluno fique num lugar dele. Na `StateFinal` elas descansam sempre; fora do semestre, o campo não muda nada. Só `true` ou `false`: outro valor é recusado na leitura |
 | `movimento` | como o professor anda. Um bloco `"dificil": { "a": 280 }` dentro dele troca o `a` e/ou o `b` no modo Difícil (o Salles vai aos baldes a 220 no Normal e a 280 no Difícil); chave que não é `a` nem `b` é avisada e ignorada |
 | `ataques` | lista; todos disparam na mesma fase, cada um no seu cooldown |
 
@@ -192,7 +199,10 @@ arquivo já é o mapa de fases, com quatro nomes fixos: `StateOne`, `StateTwo`,
 > lugar; sozinho, o aluno vai para a posição espelhada (`x` vira
 > `largura − x`, na mesma altura) — o lugar onde o outro aluno estaria. Durante
 > o aviso o placar diz "Programa de Intercâmbio" (ou o que o professor disser,
-> em `Boss::AvisoDoIntercambio`) e um contorno marca onde cada um vai cair. No
+> em `Boss::AvisoDoIntercambio`). No campo o aviso cresce nos últimos 3 s
+> (`Intercambio::kPreparo`): um anel se fecha em volta do aluno, um caminho de
+> pontos mostra para onde ele vai e quatro cantos marcam onde ele cai; na troca,
+> um rastro e um clarão (`EfeitoDaTroca.h`). No
 > Vladimir o intercâmbio vale nas quatro fases, e no quadro da troca as letras
 > em voo trocam também — o "a" passa a perseguir e o "b" segue reto
 > (`Alfabeto.h`, `Vladimir::OnIntercambio`); por isso o placar dele avisa
@@ -281,7 +291,7 @@ mensagens. Isso é código dele (`Vitor::ComecarOFork`, com os tempos em
 | Campo | Vai para |
 |---|---|
 | `etapa` | opcional. Em qual etapa da fase o ataque dispara. Sem ela, a fase inteira |
-| `gatilho` | opcional. O ataque **não dispara pelo relógio**: dispara quando o professor puxa o gatilho (`Boss::Disparar`), e o `cooldown` é ignorado. Só existem os gatilhos que algum professor puxa — `notificacao` e `consulta` (o padrão Observer da Maria Lúcia), `agir` (os agentes do Júlio), `token` (cada token da fase 1 dele, que nasce na ponta da frase gerada), `nuvens` (as duas nuvens do fork do Vitor, no começo da fase 3 dele), `portas` (a fileira de portas lógicas do Ricardo), `contador` (o leque do clock dele, a cada segundo), `estagios`, `buscar`, `lw`, `sw`, `add` e `addi` (o pipeline dele: as molduras, a busca e o ataque de cada instrução no seu estágio), `acender` (o LED das placas do Blink dele), `estados`, `diagrama`, `ler_a`, `ler_b`, `aceita` e `rejeita` (o autômato da fase 1 do Vladimir: o mapa, a letra lida e o veredito), `lexema`, `arvore`, `reduzir`, `emitir` e `store` (o compilador da fase 2 dele: o token que cai no léxico — o `a` e o `b` caem por `ler_a` e `ler_b` —, o nó que voa até a árvore sintática, o leque de cada operador reduzido, a instrução que cada nó vira na geração de código e o anel do STORE), `escrever`, `apagar`, `reescrever`, `reler` e `pare` (o castor mais ocupado da fase 3 dele, uma máquina de Turing de verdade: a marca escrita na casa, a marca apagada que cai reta, a apagada que no Difícil vira um "b" que persegue, a cópia da marca relida e o anel de quando a máquina para), `metade`, `triplo` e `parou` (o 3x + 1 da repescagem dele), `capivara` (a que atravessa o campo do Salles em qualquer fase), `push` e `estourar` (a pilha da fase 1 dele: o bloco empilhado, e o desempilhado que estoura em lascas), `baldes`, `chave`, `percorrer` e `nulo` (a tabela hash da fase 2: os baldes, a chave inserida, cada nó lido na busca e o NULL do fim da lista), `no`, `visitar`, `aresta`, `folha_nula` e `achado` (a árvore de busca da fase 3: a chave que desce e vira nó, cada nó por onde ela passa, os pontos da aresta, a busca que não acha e a que acha), `elemento`, `trocar` e `assentar` (o bubble sort da repescagem dele: o elemento do vetor, a capivara de cada troca e o anel de quem chega ao lugar), `cabecalho` e `registro` (a tabela escrita no campo do Thiago: o cabeçalho de cada coluna e o valor de cada casa), `marcar` (o marcador da casa que a consulta vai ler), `selecionar`, `projetar` e `celula` (as três formas do SELECT dele: a linha do WHERE, a coluna projetada e a casa do cruzamento), `caco` (os cacos de um valor que o DELETE dele derrubou e se espatifou no chão), `selo` (o selo de uma transação aberta na fase 3 dele, que o aluno derruba para provocar o ROLLBACK), `bala` e `estilhaco` (a repescagem dela, "não há bala de prata": a bala com o nome de uma promessa, e o leque de bugs em que ela se desfaz), `rotulo`, `balao` e `confete` (o fluxograma da fase 1 do André: o cabeçalho de cada ramo, o balão numerado que a condição manda para um ramo e o confete dele estourado), `indice`, `subir` e `core` (o vetor no chão da fase 2 dele: o índice de cada casa, o cacho de balões que sobe da casa por onde o `i` passa e a memória despejada pelo segfault), `cartao`, `valor` e `leque` (as funções da fase 3 dele: o cartão com a assinatura de cada função, o valor que vai como argumento e volta como retorno, e o leque de ponto-e-vírgulas), `trofeu` (o balão de cada problema da prova no BOCA, que sobe no YES), `resposta` (o valor de x que o bloco dono atira na fase 1 do Luizinho, as amarrações: o x é procurado de bloco em bloco, e quem o declara responde com um leque de tantos tiros quanto o valor, mirado em você), `operador`, `operando`, `anel`, `texto`, `erro` e `compilacao` (a coerção da fase 2 dele: o operador em cima do aluno, os dois operandos que voam até ele, o anel do resultado número, a palavra do resultado texto, os estilhaços do TypeError onde a conta roda e os do erro de compilação no professor), `volta` e `contradicao` (o programa Termina da fase 3 dele: cada volta do laço é um anel saindo do professor, e o laço que roda desenha uma espiral; a `contradicao` é o anel de cacos do Termina, que estoura quando o Paradoxo o contradiz), `excecao`, `destroco` e `finally` (a pilha de chamadas da final dele: a exceção que sobe, a cortina de cada faixa desempilhada e o anel do `finally`), `instrucao` (a instrução de uma thread na fase 1 do Vitor, os semáforos: desce até a seção crítica, e sem o semáforo para na borda e se empilha), `corrente` (a algema na ponta de cada corrente das fases 1 e 2 dele, que sai de um canto do campo: nasce parada e quem a move é o professor), `produzir`, `fork` e `trabalhador` (as threads da fase 2 dele: o item que o produtor põe no buffer limitado e o consumidor tira mirado no aluno, a tarefa do fork/join que se divide e se junta na mira, e o trabalhador que espera na barreira até chegarem todos — as cópias do professor que viram as threads saem do mesmo `copia` da Sabrina), `envelope`, `processar`, `encontro` e `descarte` (a troca de mensagens da fase 3 dele: o envelope que corre pelo canal entre o cliente e o servidor, a mensagem processada que vai para o aluno, o anel do rendezvous e o anel de cacos do envelope que chega com a caixa postal cheia), `garfo`, `garfada` e `espera` (o jantar dos filósofos da final dele: o garfo que anda de mão em mão, o leque de quem come e o cerco do deadlock), `peca`, `transbordo`, `regra` e `tag` (a `<div>` da fase 1 do Lucas, a Programação Web: cada peça sem cara do corpo da div, que machuca, cada gota do overflow que transborda dela — da borda de baixo, ou do círculo inteiro na redonda —, a regra de CSS que o professor joga no campo — derrubável; na div, muda a div, sempre para pior, e as mudanças se acumulam; no aluno, pesa nele por uns segundos — e o leque de tags do professor), `setinterval`, `foreach`, `mouseover`, `explosao` e `revide` (a fase 2 dele, o JavaScript, em que as regras mudam o comportamento da mesma div: o anel do `setInterval`, o leque mirado do `forEach`, a coluna que o `onmouseover` despeja com o aluno embaixo, os cacos do `setTimeout` que a faz estourar — e ela continua lá — e o leque do `onclick`, que devolve o tiro do aluno que passa por ela), `gosma`, `item`, `tocha`, `furia` e `anel_furia` (a sala do Elixir da fase 3, uma homenagem às masmorras dos jogos de aventura: as gosmas que guardam a chave pequena, cada item — o baú, a chave, o baú aberto e o Elixir erguido acima da cabeça —, as tochas que o professor acende antes de ir ao baú e que o tiro do aluno apaga, e a espiral e o anel do professor que bebe o Elixir primeiro; o leque com que ele atrapalha a caçada sai pelo `leque`), `fenix`, `cinzas`, `pena`, `socket` e `renascer` (o Phoenix da final: a fênix que voa em oito atrás do aluno, as cinzas que o aluno apaga antes de ela renascer, o leque de penas, o anel de cada socket do broadcast e o anel de quando ela renasce), `tarefa` (uma página de uma barra do cronograma da proposta do Hugo, que cai quando o prazo vence) e `questao` (cada tiro de um padrão de matéria do TCC: o tema do orientador, as perguntas da banca e as correções) `rascunho` (cada página que escorre embaixo do Hugo enquanto ele escreve um capítulo, e o rascunho de uma operação preparada por uma transação do Thiago, na cor dela, ou o risco da linha que o DELETE dele vai apagar) e `alvo` (o alvo do objetivo de cada etapa do TCC — a assinatura, a resposta A, B ou C, a correção —, que abre o escudo do Hugo, e também o que o aluno pega nos objetivos de andar: a referência, a versão final e a caixa da secretaria, que o Hugo marca como enfeite; o bug dos experimentos sai pelo `bug`), e os do Arroyo: `bloco` e `rotulo` (as Torres de Hanói da fase 1: cada conta de um disco — só o disco no ar machuca, no caminho dele de um pino ao outro; os das pilhas são cenário, mas tapam a Dúvida — e o nome de cada pino), `moeda`, `anel`, `valor`, `leque`, `queda`, `celula`, `chuva`, `casou` e `solucao` (a técnica da fase 2, uma só por luta: no guloso, a moeda do troco, que cai do alto e persegue o aluno, e o anel do desperdício quando o guloso dá moeda a mais que o ótimo; no quicksort, o valor do vetor, o leque das comparações do pivô e a queda de quem chegou ao lugar; na programação dinâmica, a casa da tabela, a chuva dela, o leque da casa que casou letra com letra e o anel de cada casa do caminho de volta), `rainha`, `ataque`, `solucao` e `trocar` (o backtracking das N rainhas da fase 3, no campo inteiro: a rainha colocada, os tiros dela pelas oito direções, os da solução achada e o anel da rainha que sai quando a busca volta atrás), `cidade`, `caixeiro`, `visita`, `trocar` e `rota` (o caixeiro viajante da final: a cidade, o caixeiro que corre a rota e machuca, o leque de cada cidade visitada, o anel de cada troca do 2-opt, no cruzamento desfeito, e o de cada cidade quando a rota chega a um ótimo local), e os do Goulart: `processo`, `titulo` e `instrucao` (o escalonador da fase 1: o cartão do processo, o título de cada fila e a chuva de instruções na faixa de quem roda), `moldura`, `entrada`, `acesso`, `pagina` e `vitima` (a paginação: a moldura da memória física, a entrada da tabela de páginas no chão, o leque com que o professor lê a página do aluno, a página que chega do disco e os pedaços da vítima, que desabam na coluna dela), `requisicao` e `leitura` (o braço do disco: o pedido na trilha e o bloco lido, que cai na coluna do pedido), `vm`, `kernel`, `trap` e `emulacao` (a nuvem da final: o sistema convidado, os tiros do kernel presos na caixa dele, a instrução privilegiada que voa ao hipervisor e o leque de três que o hipervisor atira quando a emula), e os da Maria Lúcia refeita: `placa`, `queda`, `pedido`, `custo` e `estouro` (a cascata: as caixas, o que cai da caixa da etapa, a mudança de escopo, o custo que ela paga em cada caixa e o estouro na etapa da vez), `historia`, `cursor`, `titulo`, `trabalho`, `entrega` e `daily` (o Scrum: a história com os pontos, o cursor dela, o título de cada coluna, o tiro da história na FAZENDO, o incremento que estoura e as mensagens da daily), `inscrever`, `notificacao` e `consulta` (o Observer: o olho que se inscreve e orbita o aluno, e o aviso de todos quando ele muda de estado), `componente` e `dividida` (o Decorator: a bala, e a metade que a Dividida solta), `lobisomem` e `uivo` (o lobisomem de Brooks da final e o anel do uivo dele), além de `bala` e `estilhaco`; e os do Daniel, a optativa de Ciência de Dados: `selo` (o selo do tipo — fogo, água ou planta — que o aluno escolhe no começo, ao lado dele), `amostra` (o monstrinho de um tipo: a amostra que voa de uma fonte até o lugar dela no gráfico e pousa como ponto, os três da escolha e os do triângulo do canto), `fonte` (o sensor, a planilha e a API, no alto) e `estouro` (o leque do próprio professor, sem tipo) — a coleta da fase 1 —; `centroide`, `convergiu` e `outlier` (as k-médias da fase 2: o centróide de cada grupo, na cor do tipo dele, o anel de monstrinhos que cada grupo atira no tipo da maioria, e o outlier que pousa longe de tudo e puxa a média); `nucleo`, `previsao` e `decorado` (o overfitting da fase 3: os três núcleos do modelo, um de cada tipo, o tiro de um núcleo para onde o aluno estava indo e os tiros no lugar por onde ele mais passou); `classificar`, `erro` e `vazou` (a matriz de confusão da final: o monstrinho que o modelo classifica, que voa até a casa da matriz, o tiro de cada erro do modelo fora da diagonal, no tipo de verdade dele, e o anel do erro que ninguém corrigiu, que vaza para a produção); e os do Michel, a optativa de visão computacional: `objeto`, `imagem` e `enfeite` (a câmera escura da fase 1: o objeto que ele arremessa na cena, a imagem dele do outro lado do furo, de cabeça para baixo — e a ponta do anel do desfoque —, e a câmera e o reflexo invertido do professor), `fluxo`, `ativacao`, `vetor` e `leque` (os descritores da fase 2: o tiro que anda pela seta do gradiente, o anel da célula que passou do limiar da convolução — a do filtro gaussiano ou, no Difícil, a do filtro de borda — ou do pooling, o anel do vetor de features — no Difícil, dois, um por mapa — e o leque do professor), `neuronio`, `sinal` e `saida` (a rede da fase 3, que cobre o campo: o neurônio, que o aluno derruba ou encosta para o dropout, cada vagão do pulso — o trem de tiros que o neurônio que dispara manda por uma ligação forte ou por um atalho, e que o dropout de uma das pontas corta —, e o leque da camada de saída), `pixel`, `previsao`, `colega`, `cerco` e `ruido` (o MaVIlab da final: o pixel da máscara da segmentação, a previsão da recorrente, os colegas do laboratório, o cerco e o rastreador do detector e a garoa do ruído); e os da Sabrina, a optativa de bioinformática: `fita`, `base` e `leque` (a dupla hélice da fase 1: a conta de cada fita, que só existe na frente do modelo 3D, a base que o par solta pela borda ou ao desnaturar, e o leque da professora na torção), `onda`, `rna`, `codon`, `cadeia`, `capsula`, `selo`, `letra` e `maquina` (o código da fase 2: a onda de uma base só, o RNA que a polimerase solta, as bases de cada códon traduzido, a cadeia nascente que pende do ribossomo, o nucleotídeo livre que troca a base do aluno, o selo dessa base ao lado dele, as letras das fitas no alto e a polimerase e o ribossomo), `residuo`, `solto`, `atomo`, `agua`, `sitio`, `inibidor` e `aminoacido` (a proteína da fase 3: o resíduo da cadeia, que o tiro do aluno corta, o pedaço solto que se desfaz, o átomo do glóbulo que rola, a água do borrifo e do movimento browniano, a parede do sítio ativo, o inibidor e o leque da professora), `copia`, `primer`, `read`, `contig`, `genoma`, `estilhaco` e `tesoura` (o sequenciamento da final: a cópia da PCR, o primer que o aluno derruba, o read do shotgun, a conta do contig, a fita do genoma do CRISPR, o estilhaço do corte fora do alvo e a Cas9 que corta); e os do Lucas Ferreira, a optativa secreta de jogos digitais, que mexe nos sistemas do próprio jogo — uma prova (um State) por padrão de ataque: `barra` e `leque` (a interface, prova 1: cada segmento sem cara embaixo da barra da nota de verdade — a da HUD, que o professor arranca do rodapé e com que varre o campo — e o leque do professor), `anel`, `leque` e `caixa` (a câmera, prova 2: o anel e o leque do professor e a caixa parada do mundo, que só a câmera move — e, das mesmas caixas, as paredes do cenário que rolam com um vão), `caixa`, `espinho`, `lanca`, `bloco`, `fagulha`, `moeda` e `tiro` (a física, prova 3, o jogo de plataforma: cada caixa de colisão das pilhas que deslizam pelo chão e do moedor da esteira, cada espinho dos buracos da esteira, a lança que corre rente à parede, o bloco que cai do céu, a fagulha em que ele estilhaça, a moeda da chuva e o leque do professor, do lado oposto ao chão), `tiro`, `retorno` e `cobra` (o fogo amigo, prova 4: o leque do professor, que sai por baixo e volta por cima, a dúvida do aluno que errou o professor e volta por baixo, e cada bloco da cobrinha que entra por uma borda, vai atrás do aluno dando a volta no campo e cresce — o professor a desenha, o tiro do aluno passa por ela, e a onda do Ponto Extra a desfaz), `vermelho` e `azul` (o FPS, prova 5: o vermelho, feito sem deltaTime, que corre com o FPS em espiral, e o azul, com deltaTime, cada tiro de uma parede com um vão), `anel`, `tiro` e `disquete` (o save, prova 6: o anel e o leque do professor e o disquete do quick save, que anda — foge do aluno quando a nota dele é maior que a de agora e persegue quando é menor, sem nunca ir aonde o aluno não alcança; encurralado num canto ele trava, o tiro do aluno o faz engasgar, e quem ele encosta volta para o save), `capsula`, `anel`, `tiro` e `drone` (os poderes, prova 7: a cápsula de cada um dos três poderes sorteados, que o aluno pega encostando — a que ninguém pega voa para o professor —, o anel e o leque dele, com os poderes que ganhou, e o tiro do drone dele) e `letra` (os créditos da final: cada letra dos créditos que sobem, enfeite que o tiro do aluno acende — e cada letra acesa vale um pouco de nota); e os do professor genérico da fase tutorial (INF 191), que os puxa no ritmo de cada etapa (`Tutorial::GatilhoDe`): `chuva`, `mirado` (o leque mirado no aluno), `anel` e `cheia` (a chuva cheia que o Ponto Extra limpa) — e, no tutorial da dupla (`TutorialDaDupla::GatilhoDe`), `garoa` (a chuva rala das etapas que ensinam outra coisa) e `fio` (a chuva vermelha que o fio entre os dois desfaz); um nome desconhecido é recusado |
+| `gatilho` | opcional. O ataque **não dispara pelo relógio**: dispara quando o professor puxa o gatilho (`Boss::Disparar`), e o `cooldown` é ignorado. Só existem os gatilhos que algum professor puxa — `notificacao` e `consulta` (o padrão Observer da Maria Lúcia), `agir` (os agentes do Júlio), `token` (cada token da fase 1 dele, que nasce na ponta da frase gerada), `nuvens` (as duas nuvens do fork do Vitor, no começo da fase 3 dele), `portas` (a fileira de portas lógicas do Ricardo), `contador` (o leque do clock dele, a cada segundo), `estagios`, `buscar`, `lw`, `sw`, `add` e `addi` (o pipeline dele: as molduras, a busca e o ataque de cada instrução no seu estágio), `acender` (o LED das placas do Blink dele), `estados`, `diagrama`, `ler_a`, `ler_b`, `aceita` e `rejeita` (o autômato da fase 1 do Vladimir: o mapa, a letra lida e o veredito), `lexema`, `arvore`, `reduzir`, `emitir` e `store` (o compilador da fase 2 dele: o token que cai no léxico — o `a` e o `b` caem por `ler_a` e `ler_b` —, o nó que voa até a árvore sintática, o leque de cada operador reduzido, a instrução que cada nó vira na geração de código e o anel do STORE), `escrever`, `apagar`, `reescrever`, `reler` e `pare` (o castor mais ocupado da fase 3 dele, uma máquina de Turing de verdade: a marca escrita na casa, a marca apagada que cai reta, a apagada que no Difícil vira um "b" que persegue, a cópia da marca relida e o anel de quando a máquina para), `metade`, `triplo` e `parou` (o 3x + 1 da repescagem dele), `capivara` (a que atravessa o campo do Salles em qualquer fase), `push` e `estourar` (a pilha da fase 1 dele: o bloco empilhado, e o desempilhado que estoura em lascas), `baldes`, `chave`, `percorrer` e `nulo` (a tabela hash da fase 2: os baldes, a chave inserida, cada nó lido na busca e o NULL do fim da lista), `no`, `visitar`, `aresta`, `folha_nula` e `achado` (a árvore de busca da fase 3: a chave que desce e vira nó, cada nó por onde ela passa, os pontos da aresta, a busca que não acha e a que acha), `elemento`, `trocar` e `assentar` (o bubble sort da repescagem dele: o elemento do vetor, a capivara de cada troca e o anel de quem chega ao lugar), `cabecalho` e `registro` (a tabela escrita no campo do Thiago: o cabeçalho de cada coluna e o valor de cada casa), `marcar` (o marcador da casa que a consulta vai ler), `selecionar`, `projetar` e `celula` (as três formas do SELECT dele: a linha do WHERE, a coluna projetada e a casa do cruzamento), `caco` (os cacos de um valor que o DELETE dele derrubou e se espatifou no chão), `selo` (o selo de uma transação aberta na fase 3 dele, que o aluno derruba para provocar o ROLLBACK), `bala` e `estilhaco` (a repescagem dela, "não há bala de prata": a bala com o nome de uma promessa, e o leque de bugs em que ela se desfaz), `rotulo`, `balao` e `confete` (o fluxograma da fase 1 do André: o cabeçalho de cada ramo, o balão numerado que a condição manda para um ramo e o confete dele estourado), `indice`, `subir` e `core` (o vetor no chão da fase 2 dele: o índice de cada casa, o cacho de balões que sobe da casa por onde o `i` passa e a memória despejada pelo segfault), `cartao`, `valor` e `leque` (as funções da fase 3 dele: o cartão com a assinatura de cada função, o valor que vai como argumento e volta como retorno, e o leque de ponto-e-vírgulas), `trofeu` (o balão de cada problema da prova no BOCA, que sobe no YES), `resposta` (o valor de x que o bloco dono atira na fase 1 do Luizinho, as amarrações: o x é procurado de bloco em bloco, e quem o declara responde com um leque de tantos tiros quanto o valor, mirado em você), `atribuicao` (o `:=` que o professor atira na fase 2 dele, a dos conjuntos do Pascal, que também usa `chuva`: as colunas do campo que estão no conjunto), `volta` e `contradicao` (o programa Termina da fase 3 dele: cada volta do laço é um anel saindo do professor, e o laço que roda desenha uma espiral; a `contradicao` é o anel de cacos do Termina, que estoura quando o Paradoxo o contradiz), `excecao`, `destroco` e `finally` (a pilha de chamadas da final dele: a exceção que sobe, a cortina de cada faixa desempilhada e o anel do `finally`), `instrucao` (a instrução de uma thread na fase 1 do Vitor, os semáforos: desce até a seção crítica, e sem o semáforo para na borda e se empilha), `corrente` (a algema na ponta de cada corrente das fases 1 e 2 dele, que sai de um canto do campo: nasce parada e quem a move é o professor), `produzir`, `fork` e `trabalhador` (as threads da fase 2 dele: o item que o produtor põe no buffer limitado e o consumidor tira mirado no aluno, a tarefa do fork/join que se divide e se junta na mira, e o trabalhador que espera na barreira até chegarem todos — as cópias do professor que viram as threads saem do mesmo `copia` da Sabrina), `envelope`, `processar`, `encontro` e `descarte` (a troca de mensagens da fase 3 dele: o envelope que corre pelo canal entre o cliente e o servidor, a mensagem processada que vai para o aluno, o anel do rendezvous e o anel de cacos do envelope que chega com a caixa postal cheia), `garfo`, `garfada` e `espera` (o jantar dos filósofos da final dele: o garfo que anda de mão em mão, o leque de quem come e o cerco do deadlock), `peca`, `transbordo`, `regra` e `tag` (a `<div>` da fase 1 do Lucas, a Programação Web: cada peça sem cara do corpo da div, que machuca, cada gota do overflow que transborda dela — da borda de baixo, ou do círculo inteiro na redonda —, a regra de CSS que o professor joga no campo — derrubável; na div, muda a div, sempre para pior, e as mudanças se acumulam; no aluno, pesa nele por uns segundos — e o leque de tags do professor), `setinterval`, `foreach`, `mouseover`, `explosao` e `revide` (a fase 2 dele, o JavaScript, em que as regras mudam o comportamento da mesma div: o anel do `setInterval`, o leque mirado do `forEach`, a coluna que o `onmouseover` despeja com o aluno embaixo, os cacos do `setTimeout` que a faz estourar — e ela continua lá — e o leque do `onclick`, que devolve o tiro do aluno que passa por ela), `gosma`, `item`, `tocha`, `furia` e `anel_furia` (a sala do Elixir da fase 3, uma homenagem às masmorras dos jogos de aventura: as gosmas que guardam a chave pequena, cada item — o baú, a chave, o baú aberto e o Elixir erguido acima da cabeça —, as tochas que o professor acende antes de ir ao baú e que o tiro do aluno apaga, e a espiral e o anel do professor que bebe o Elixir primeiro; o leque com que ele atrapalha a caçada sai pelo `leque`), `fenix`, `cinzas`, `pena`, `socket` e `renascer` (o Phoenix da final: a fênix que voa em oito atrás do aluno, as cinzas que o aluno apaga antes de ela renascer, o leque de penas, o anel de cada socket do broadcast e o anel de quando ela renasce), `tarefa` (uma página de uma barra do cronograma da proposta do Hugo, que cai quando o prazo vence) e `questao` (cada tiro de um padrão de matéria do TCC: o tema do orientador, as perguntas da banca e as correções) `rascunho` (cada página que escorre embaixo do Hugo enquanto ele escreve um capítulo, e o rascunho de uma operação preparada por uma transação do Thiago, na cor dela, ou o risco da linha que o DELETE dele vai apagar) e `alvo` (o alvo do objetivo de cada etapa do TCC — a assinatura, o slide, a correção —, que abre o escudo do Hugo, e também o que o aluno pega nos objetivos de andar: a referência, a versão final e a caixa da secretaria, que o Hugo marca como enfeite; o bug dos experimentos sai pelo `bug`), e os do Arroyo: `bloco` e `rotulo` (as Torres de Hanói da fase 1: cada conta de um disco — só o disco no ar machuca, no caminho dele de um pino ao outro; os das pilhas são cenário, mas tapam a Dúvida — e o nome de cada pino), `moeda`, `anel`, `valor`, `leque`, `queda`, `celula`, `chuva`, `casou` e `solucao` (a técnica da fase 2, uma só por luta: no guloso, a moeda do troco, que cai do alto e persegue o aluno, e o anel do desperdício quando o guloso dá moeda a mais que o ótimo; no quicksort, o valor do vetor, o leque das comparações do pivô e a queda de quem chegou ao lugar; na programação dinâmica, a casa da tabela, a chuva dela, o leque da casa que casou letra com letra e o anel de cada casa do caminho de volta), `rainha`, `ataque`, `solucao` e `trocar` (o backtracking das N rainhas da fase 3, no campo inteiro: a rainha colocada, os tiros dela pelas oito direções, os da solução achada e o anel da rainha que sai quando a busca volta atrás), `cidade`, `caixeiro`, `visita`, `trocar` e `rota` (o caixeiro viajante da final: a cidade, o caixeiro que corre a rota e machuca, o leque de cada cidade visitada, o anel de cada troca do 2-opt, no cruzamento desfeito, e o de cada cidade quando a rota chega a um ótimo local), e os do Goulart: `processo`, `titulo` e `instrucao` (o escalonador da fase 1: o cartão do processo, o título de cada fila e a chuva de instruções na faixa de quem roda), `moldura`, `entrada`, `acesso`, `pagina` e `vitima` (a paginação: a moldura da memória física, a entrada da tabela de páginas no chão, o leque com que o professor lê a página do aluno, a página que chega do disco e os pedaços da vítima, que desabam na coluna dela), `requisicao` e `leitura` (o braço do disco: o pedido na trilha e o bloco lido, que cai na coluna do pedido), `vm`, `kernel`, `trap` e `emulacao` (a nuvem da final: o sistema convidado, os tiros do kernel presos na caixa dele, a instrução privilegiada que voa ao hipervisor e o leque de três que o hipervisor atira quando a emula), e os da Maria Lúcia refeita: `placa`, `queda`, `pedido`, `custo` e `estouro` (a cascata: as caixas, o que cai da caixa da etapa, a mudança de escopo, o custo que ela paga em cada caixa e o estouro na etapa da vez), `historia`, `cursor`, `titulo`, `trabalho`, `entrega` e `daily` (o Scrum: a história com os pontos, o cursor dela, o título de cada coluna, o tiro da história na FAZENDO, o incremento que estoura e as mensagens da daily), `inscrever`, `notificacao` e `consulta` (o Observer: o olho que se inscreve e orbita o aluno, e o aviso de todos quando ele muda de estado), `componente` e `dividida` (o Decorator: a bala, e a metade que a Dividida solta), `lobisomem` e `uivo` (o lobisomem de Brooks da final e o anel do uivo dele), além de `bala` e `estilhaco`; e os do Daniel, a optativa de Ciência de Dados: `selo` (o selo do tipo — fogo, água ou planta — que o aluno escolhe no começo, ao lado dele), `amostra` (o monstrinho de um tipo: a amostra que voa de uma fonte até o lugar dela no gráfico e pousa como ponto, os três da escolha e os do triângulo do canto), `fonte` (o sensor, a planilha e a API, no alto) e `estouro` (o leque do próprio professor, sem tipo) — a coleta da fase 1 —; `centroide`, `convergiu` e `outlier` (as k-médias da fase 2: o centróide de cada grupo, na cor do tipo dele, o anel de monstrinhos que cada grupo atira no tipo da maioria, e o outlier que pousa longe de tudo e puxa a média); `nucleo`, `previsao` e `esfera` (o overfitting da fase 3: os três núcleos do modelo, do tipo que vence o do aluno, e os tiros deles na mira que travou; e, nas k-médias e na repescagem, o leque de um núcleo por vez); `classificar`, `erro` e `vazou` (a matriz de confusão da final: o monstrinho que o modelo classifica, que voa até a casa da matriz, o tiro de cada erro do modelo fora da diagonal, no tipo de verdade dele, e o anel do erro que ninguém corrigiu, que vaza para a produção); e os do Michel, a optativa de visão computacional: `objeto`, `imagem` e `enfeite` (a câmera escura da fase 1: o objeto que ele arremessa na cena, a imagem dele do outro lado do furo, de cabeça para baixo — e a ponta do anel do desfoque —, e a câmera e o reflexo invertido do professor), `fluxo`, `ativacao`, `vetor` e `leque` (os descritores da fase 2: o tiro que anda pela seta do gradiente, o anel da célula que passou do limiar da convolução — a do filtro gaussiano ou, no Difícil, a do filtro de borda — ou do pooling, o anel do vetor de features — no Difícil, dois, um por mapa — e o leque do professor), `neuronio`, `sinal` e `saida` (a rede da fase 3, que cobre o campo: o neurônio, que o aluno derruba ou encosta para o dropout, cada vagão do pulso — o trem de tiros que o neurônio que dispara manda por uma ligação forte ou por um atalho, e que o dropout de uma das pontas corta —, e o leque da camada de saída), `pixel`, `previsao`, `colega`, `cerco` e `ruido` (o MaVIlab da final: o pixel da máscara da segmentação, a previsão da recorrente, os colegas do laboratório, o cerco e o rastreador do detector e a garoa do ruído); e os da Sabrina, a optativa de bioinformática: `fita`, `base` e `leque` (a dupla hélice da fase 1: a conta de cada fita, que só existe na frente do modelo 3D, a base que o par solta pela borda ou ao desnaturar, e o leque da professora na torção), `onda`, `rna`, `codon`, `cadeia`, `capsula`, `selo`, `letra` e `maquina` (o código da fase 2: a onda de uma base só, o RNA que a polimerase solta, as bases de cada códon traduzido, a cadeia nascente que pende do ribossomo, o nucleotídeo livre que troca a base do aluno, o selo dessa base ao lado dele, as letras das fitas no alto e a polimerase e o ribossomo), `residuo`, `solto`, `atomo`, `agua`, `sitio`, `inibidor` e `aminoacido` (a proteína da fase 3: o resíduo da cadeia, que o tiro do aluno corta, o pedaço solto que se desfaz, o átomo do glóbulo que rola, a água do borrifo e do movimento browniano, a parede do sítio ativo, o inibidor e o leque da professora), `copia`, `primer`, `read`, `contig`, `genoma`, `estilhaco` e `tesoura` (o sequenciamento da final: a cópia da PCR, o primer que o aluno derruba, o read do shotgun, a conta do contig, a fita do genoma do CRISPR, o estilhaço do corte fora do alvo e a Cas9 que corta); os do Mauro, da Pesquisa Operacional 2: `caramelo` (a bala de caramelo, a única que se quer pegar), `restricao` e `pivo` (a programação linear: o ladrilho que chove fora da região viável e o pivô que anda pelos vértices), `pacote` (o que anda pela rede), `poda` (cada ladrilho do ramo podado) e `bolinha` (a que desce o terreno da não linear), com o `leque`, o `anel` e a `chuva` de outros; e os do Lucas Ferreira, a optativa secreta de jogos digitais, que mexe nos sistemas do próprio jogo — uma prova (um State) por padrão de ataque: `barra` e `leque` (a interface, prova 1: cada segmento sem cara embaixo da barra da nota de verdade — a da HUD, que o professor arranca do rodapé e com que varre o campo — e o leque do professor), `anel`, `leque` e `caixa` (a câmera, prova 2: o anel e o leque do professor e a caixa parada do mundo, que só a câmera move — e, das mesmas caixas, as paredes do cenário que rolam com um vão), `caixa`, `espinho`, `lanca`, `bloco`, `fagulha`, `moeda` e `tiro` (a física, prova 3, o jogo de plataforma: cada caixa de colisão das pilhas que deslizam pelo chão e do moedor da esteira, cada espinho dos buracos da esteira, a lança que corre rente à parede, o bloco que cai do céu, a fagulha em que ele estilhaça, a moeda da chuva e o leque do professor, do lado oposto ao chão), `tiro`, `retorno` e `cobra` (o fogo amigo, prova 4: o leque do professor, que sai por baixo e volta por cima, a dúvida do aluno que errou o professor e volta por baixo, e cada bloco da cobrinha que entra por uma borda, vai atrás do aluno dando a volta no campo e cresce — o professor a desenha, o tiro do aluno passa por ela, e a onda do Ponto Extra a desfaz), `vermelho` e `azul` (o FPS, prova 5: o vermelho, feito sem deltaTime, que corre com o FPS em espiral, e o azul, com deltaTime, cada tiro de uma parede com um vão), `anel`, `tiro` e `disquete` (o save, prova 6: o anel e o leque do professor e o disquete do quick save, que anda — foge do aluno quando a nota dele é maior que a de agora e persegue quando é menor, sem nunca ir aonde o aluno não alcança; encurralado num canto ele trava, o tiro do aluno o faz engasgar, e quem ele encosta volta para o save), `capsula`, `anel`, `tiro` e `drone` (os poderes, prova 7: a cápsula de cada um dos três poderes sorteados, que o aluno pega encostando — a que ninguém pega voa para o professor —, o anel e o leque dele, com os poderes que ganhou, e o tiro do drone dele) e `letra` (os créditos da final: cada letra dos créditos que sobem, enfeite que o tiro do aluno acende — e cada letra acesa vale um pouco de nota); e os do professor genérico da fase tutorial (INF 191), que os puxa no ritmo de cada etapa (`Tutorial::GatilhoDe`): `chuva`, `mirado` (o leque mirado no aluno), `anel` e `cheia` (a chuva cheia que o Ponto Extra limpa) — e, no tutorial da dupla (`TutorialDaDupla::GatilhoDe`), `garoa` (a chuva rala das etapas que ensinam outra coisa) e `fio` (a chuva vermelha que o fio entre os dois desfaz); um nome desconhecido é recusado |
 | `estrategia` | qual padrão: `CircleSpreadAttack`, `WaveAttack`, `ConsultaAttack`, `CaixaAttack`, `PontosAttack`, `TokenAttack`, `PalavraAttack` |
 | `projetil` | o nome dentro do conjunto deste professor em `projeteis.json` |
 | `projeteis` | quantos por disparo |
@@ -344,7 +354,7 @@ mirado no aluno sai até `giro` graus torto, em volta dele. O anel da
 ângulo, e a fresta entre dois projéteis fica no mesmo lugar a luta inteira;
 com `giro` de meio espaço (180 dividido pela quantidade: 15 num anel de 12),
 cada anel sai num ângulo qualquer. Já o anel **mirado** (um caco no aluno,
-`Coercao::CentroDoAnel`) perde a mira com qualquer giro: nele, varie a
+`Anel::Centro`) perde a mira com qualquer giro: nele, varie a
 `velocidade`. E o ritmo que é o tema da fase fica fixo — o clock do Ricardo, as
 dailies da Maria Lúcia. Os valores fora
 da faixa, de tipo errado ou de nome desconhecido não recusam a fase: saem no log
@@ -483,6 +493,36 @@ dispara nada, e esse disparo vazio não passa a vez nem faz barulho.
 
 ---
 
+## `<professor>/fases-semestre.json`
+
+As **fases extras** do professor no Modo Semestre (`requisitos-semestre.md`, D4):
+as que entram depois da terceira, antes de a nota decidir. O formato é o do
+`fases.json`, com três diferenças:
+
+- As chaves são só `StateFour` e, se houver a segunda, `StateFive`. A quinta sem
+  a quarta é um problema de leitura: ela nunca entraria.
+- **Sem `proximo`**: a terceira passa para a quarta, a quarta para a quinta, e a
+  última fica com o fim que era o da terceira (`FasesExtras::Juntar`). Quantas
+  entram é a prova que diz, em `"fasesExtras"` no `semestre.json`.
+- As `regras` costumam ir **escritas no próprio ataque**, para o `regras.json`,
+  que o jogo de sempre lê, não mudar. Os projéteis são os do `projeteis.json`.
+
+O arquivo é opcional: o professor sem ele joga as fases de sempre, sem travar, e
+o log diz (`FASES: o chefe "..." não tem fases extras`). Um arquivo com problema
+também fica de fora inteiro. O jogo de sempre nunca o lê: quem pede as fases
+extras é o `IBossFactory`, só no semestre. Os testes que valem para toda fase
+(`tests/test_arquivos_de_dados.cpp`) valem para estas também, e cada uma tem de
+ter um título só dela.
+
+O bônus de fase limpa se reparte entre todas as fases regulares
+(`FasesExtras::FatorDaFaseLimpa`), para a luta limpa inteira continuar valendo o
+mesmo que valia com três.
+
+Para ver uma fase sozinha: `--semestre --semente S --etapa K --estado StateFour`,
+com uma semente em que a matéria caia na etapa.
+
+---
+
 ## `<professor>/regras.json`
 
 **Uma pasta por professor**: `Assets/Attacks/salles/regras.json`. Cada chave é um
@@ -541,6 +581,7 @@ Escolha no máximo uma forma:
 | `escala` | multiplica o tamanho — e a hitbox junto, porque o colisor multiplica o raio pela escala |
 | `rotacionar` | `true`/`false`: se o sprite gira para acompanhar a direção do voo. **Ausente = não mexe** e vale o que `projeteis.json` pediu |
 | `posto` | o **posto** em que o projétil entra ao nascer: um lugar de onde uma `PontosAttack` atira, ou onde o professor o procura. Existem `quadro`, `observadores`, `agentes`, `nuvens`, `palavra`, `portas`, `registradores`, `estagios`, `pipeline`, `placas`, `acesas`, `fita`, `estados`, `derivacao`, `pilha`, `baldes`, `chaves`, `arvore`, `vetor`, `cronograma` (as páginas das barras do cronograma da proposta do Hugo), `objetivo` (os alvos que abrem o escudo dele), `tabela` e `aviso`; um nome desconhecido é recusado. Volta a vazio quando o pool recicla o projétil |
+| `classe` | a **classe** do tiro, um inteiro de zero para cima: o aluno da mesma classe passa por ele sem se machucar (`BossProjectile::DefinirClasse`). No Daniel são os tipos (0 fogo, 1 água, 2 planta), e o do tipo que o aluno vence ainda é absorvido; a classe tem de ser a da `animacao`, e um teste confere. Volta a nenhuma quando o pool recicla o projétil |
 
 > **`rotacionar` existe porque girar é da rajada, e não do tipo.** Nasceu
 > com o `Estruturas` do Salles antigo, que servia a duas fases com
@@ -686,6 +727,40 @@ mudar um e esquecer o outro faz a mirada acontecer fora do mergulho.
 
 ---
 
+## `Paths/formas.json`
+
+As formas que um `Path` percorre, de todos os professores. Os pontos são no
+**espaço do caminho**: o x é o rumo em que o projétil saiu, e o y, a perpendicular
+(num tiro que sai para baixo, y positivo é a esquerda). Uma **forma** vale para
+todo projétil da rajada (`forma`); uma **família**, uma por projétil, pelo índice
+(`formaPorIndice`), e o `projeteis` do ataque tem de ser o tamanho dela.
+
+| A entrada tem | É | O que diz |
+|---|---|---|
+| `pontos` | uma forma | os pontos, na ordem: `[[80, 0], [150, 30], ...]` |
+| `gerador` | uma forma | `tipo` (`Reta`, `Arc`, `Loop` ou `Zigzag`) e os números dele em `a`, `b` e `n` |
+| `arvore` | uma família | uma árvore binária: `divisoes` (4 dá 16 folhas), `tronco`, `passo`, `espacamento` e `saida` |
+| `caminhos` | uma família | uma lista de listas de pontos, escrita à mão |
+| `desenho` | uma família | uma imagem que sai do ruído (`Source/Attacks/Difusao.h`): cada `#` das `linhas` é um projétil |
+
+O `desenho` é o modelo de difusão do Michel:
+
+```json
+"DifusaoVila": {
+  "desenho": { "espacamento": 40, "altura": 90, "percurso": 760, "queda": 900, "semente": 5,
+               "linhas": [ "...#...", "..#.#..", ".#...#." ] }
+}
+```
+
+Cada tiro passa por um ponto do ruído e chega ao pixel dele tendo andado
+exatamente `percurso`, para a imagem ficar pronta de uma vez; depois desce `queda`.
+`espacamento` é a distância entre dois pixels, `altura`, a do professor à primeira
+linha, e `semente`, a da nuvem. O desenho sai centrado embaixo do professor, num
+ataque com `angulo` 0, e a regra o segura no lugar com `"pararNoPonto": 2`. Um
+`percurso` curto demais para o pixel mais longe é recusado.
+
+---
+
 ## `<professor>/projeteis.json`
 
 **Uma pasta por professor**: `Assets/Attacks/thiago/projeteis.json`. A pasta diz
@@ -778,7 +853,7 @@ camada de arte, e a aparência final é a pilha dessas camadas tingidas.
       "pecas": [ { "id": "corpo", "nome": "Corpo", "arte": "Player/Camadas/corpo" } ] }
   ],
   "predefinidas": [
-    { "id": "a", "nome": "Aluno 1",
+    { "id": "a", "nome": "Estudante 1",
       "escolhas": { "pele": { "peca": "corpo", "cor": "tom2" } } }
   ]
 }
@@ -825,6 +900,116 @@ o `nome` é o que aparece. A arte das peças sai de `Ferramentas/gerar_camadas.p
 
 ---
 
+## `semestre.json`
+
+As provas do Modo Semestre (`Documentacao/requisitos-semestre.md`): oito matérias
+seguidas, para quem já passou no TCC. São tantas provas quantas forem as
+`etapas`; o exemplo tem três.
+
+```json
+{
+  "sequencia": 4,
+  "grupos": {
+    "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
+    "medias": ["INF340", "INF110", "INF310", "INF420"]
+  },
+  "etapas": [
+    { "grupo": "faceis" },
+    { "grupo": "faceis" },
+    { "grupo": "medias", "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "aperto": 1 }
+  ],
+  "horas": {
+    "porProva": [2, 3, 3],
+    "reprovada": 1
+  },
+  "melhorias": {
+    "monitoria":    [ { "preco": 8, "trocas": 1 }, { "preco": 16, "trocas": 2 }, { "preco": 32, "trocas": 3 } ],
+    "substitutiva": [ { "preco": 8, "ateAProva": 1 }, { "preco": 16, "ateAProva": 2 }, { "preco": 32, "ateAProva": 3 } ],
+    "bolsa":        [ { "preco": 8, "porCento": 4 }, { "preco": 16, "porCento": 8 }, { "preco": 32, "porCento": 12 } ],
+    "atestado":     [ { "preco": 8, "acertos": 1 }, { "preco": 16, "acertos": 2 }, { "preco": 32, "acertos": 3 } ],
+    "veterano":     [ { "preco": 8, "poderes": 1, "cartas": 2 }, { "preco": 16, "poderes": 1, "cartas": 3 },
+                      { "preco": 32, "poderes": 2, "cartas": 3 } ]
+  }
+}
+```
+
+| | |
+|---|---|
+| `grupos` | cada grupo, uma lista de códigos de `materias.json`, **da matéria mais fácil para a mais difícil**. Só entra matéria que se joga sem mais nada: com `chefe`, sem `orientacao` (o TCC) e fora do `tutorial` |
+| `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3), as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2), o `aperto` (de 0, o padrão, a 3), o `apertoDaDupla` (0, o padrão, ou 1), a `musica` (o arquivo de `Assets/Sounds` que toca na prova; sem ela, a da matéria — hoje, a sexta e a sétima têm a `prova_dificil.ogg`, e a última, a `prova_final.ogg`) e a `musicaPorFase` (`true` na que foi composta para as fases da prova, e por isso acompanha a luta como a `musica` de uma matéria; toda matéria do grupo tem de ter fases da mesma duração, e um teste confere) |
+| `sequencia` | qual sequência de provas é esta, de 1 (o padrão) para cima. **Suba quando a dificuldade das provas mudar**: o recorde de semestre guarda a dele, e só se compara com o da mesma |
+| `sequenciaDaDupla` | a de quem joga em dupla: suba também quando só a dupla mudar. Sem ela, vale a `sequencia` |
+
+Cada semestre sorteia uma matéria do grupo de cada etapa, **sem repetir nenhuma**
+(`Semestre::Plano`). Etapas seguidas do mesmo grupo jogam as sorteadas na ordem
+do grupo: a mais fácil primeiro. A mesma semente dá sempre o mesmo semestre.
+
+> **As etapas têm de caber.** Três etapas de um grupo de duas matérias não têm
+> como não repetir, e isso é um problema de leitura, e não uma surpresa no meio do
+> semestre: a leitura confere que existe um sorteio que dá certo.
+
+O agravante são os projéteis a mais da matéria da etapa
+(`requisitos-semestre.md`, S7 e 5.4), nos níveis 1 a 3. Uma matéria sem o dela
+(`Agravantes::DaMateria`) vale só pelo nível do chefe.
+
+As fases extras vêm do `fases-semestre.json` do professor. Quem não tem o
+arquivo, ou tem menos fases do que a etapa pede, joga com as que há.
+
+O `aperto` é para as últimas etapas, em que o aluno já tem o caderno cheio: cada grau
+põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota
+(`Ajuste::Apertada`). Os projéteis do agravante têm a rapidez deles, e não mudam.
+
+O `apertoDaDupla` só vale com dois alunos: tudo o que sobe a nota vale 60%, e cada acerto sofrido tira 4
+pontos, e não 2,4, antes do `aperto` (`Ajuste::ComADupla`; as medidas em `requisitos-semestre.md`, 7.12).
+
+**As horas complementares** (`requisitos-semestre.md`, S14). `"horas"` diz quanto cada
+semestre rende, e `"melhorias"`, o que se compra com isso. Os dois blocos andam juntos:
+sem nenhum, o semestre não rende nada e o botão da tela de dificuldade some.
+
+| | |
+|---|---|
+| `horas.porProva` | as horas de cada prova aprovada, na ordem das `etapas`: uma para cada, de 1 para cima |
+| `horas.porNota` | opcional: as faixas da nota da prova aprovada, da menor para a maior. Cada uma vale da nota `de` (60 a 100) até a próxima, e soma `horas` (ou tira, se negativo) às de `porProva`. Nenhuma rende menos que a anterior, e a aprovada rende sempre pelo menos 1 h a mais que a reprovada |
+| `horas.reprovada` | as horas da prova que reprovou sem zerar a nota: de 0 a menos que a menor de `porProva`. A zerada não rende nada, sempre: é a única que acaba antes do tempo, e perder de propósito não pode render mais que jogar |
+| `melhorias.<chave>` | três níveis, cada um com o `preco` em horas e o que ele dá no total (e não a mais que o de antes): `trocas` de carta por semestre (`monitoria`), `ateAProva` que a Prova Substitutiva alcança (`substitutiva`), `porCento` a mais em cada Dúvida respondida (`bolsa`), `acertos` por prova que não tiram nota (`atestado`), e `poderes` de antes da primeira prova, cada um escolhido entre tantas `cartas` (`veterano`). Um nível não pode dar menos que o anterior |
+
+As melhorias são as cinco de `HorasDoSemestre::kTodas`: uma chave que falta ou que não
+existe é um problema de leitura, e o modo não começa.
+
+> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): com 70 de nota, as três primeiras provas têm de
+> pagar o nível 1 de qualquer melhoria (com 60, as quatro primeiras), o semestre inteiro abaixo de 90 não pode pagar três, e largar o
+> semestre cedo não pode render mais horas por minuto que ir até o fim. Mudou um número,
+> rode a suíte.
+
+---
+
+## `cosmeticos.json`
+
+O que as horas complementares compram só de aparência (`Source/Aluno/Cosmeticos.h`). Nenhum
+muda colisão, nota ou sorteio, e eles valem em qualquer prova. Mudar um nome, uma piada, um
+preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`:
+
+| Campo | |
+|---|---|
+| `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou, a não ser com o `antes` |
+| `antes` | opcional: a chave do cosmético que este substituiu. Quem tinha o antigo fica com este ao abrir a ficha |
+| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada. A loja os mostra na ordem do arquivo, que é do mais barato ao mais caro, com o mesmo tanto em cada lugar (a suíte confere) |
+| `preco` | em horas complementares, de 1 para cima |
+| `nome`, `piada` | o que a loja diz dele |
+| `contagem` | opcional: o `{n}` da piada vale `de` no ano `em`, e desce um a cada ano, até 1 |
+| `pe` | da `cabeca`: a altura, no desenho do aluno (64 px), em que o pé da arte encosta |
+| `passo`, `aCada` | do `rastro`: quantos pixels o aluno anda entre um pedaço e outro, e de quantos em quantos segundos sai um, mesmo parado. Um dos dois, ou a `bola` |
+| `bola` | do `rastro`: `true` para, em vez de um rastro, uma bola no pé. Ela rola à frente do aluno, e parado ele faz embaixadinha. Os `quadros` são um quinto de volta |
+| `vida`, `sobe`, `naCabeca`, `quadros` | do `rastro`: quanto o pedaço dura (s), quanto sobe (px/s), se sai da cabeça e não do pé, e quantos desenhos a arte tem |
+| `quando`, `frases` | da `fala`: `acerto` (quando o professor o acerta) ou `tempo` (de tempos em tempos), e o que ele diz. Todas saem antes de uma repetir |
+
+A arte fica em `Player/Cosmeticos/` (`<chave>.png` e `<chave>-icone.png`), e sai de
+`Ferramentas/gerar_cosmeticos.py`, que diz as medidas de cada lugar. A da `duvida` tem de ter
+o tamanho da folha de sempre, porque o raio do tiro sai dela. A suíte confere as medidas. Um
+item com problema fica de fora, com o motivo no log.
+
+---
+
 ## Onde cada um é lido
 
 Todo arquivo tem um par: uma função **pura** que recebe o texto e devolve dados
@@ -835,9 +1020,12 @@ motor.
 |---|---|---|
 | `materias.json` | `Materias::LerMaterias` | `MateriasArquivo.cpp` |
 | `<professor>/fases.json` | `LerFases` | `FasesDeAtaqueArquivo.cpp` |
+| `<professor>/fases-semestre.json` | `LerFases`, `FasesExtras::Conferir` e `FasesExtras::Juntar` | `FasesDeAtaqueArquivo.cpp` |
 | `<professor>/regras.json` | `LerRegras` | `RegrasDeAtaqueArquivo.cpp` |
 | `<professor>/projeteis.json` | `LerProjeteis` | `ProjeteisDeChefeArquivo.cpp` |
 | `personagens.json` | `Personagens::LerCatalogo` | `PersonagensArquivo.cpp` |
+| `semestre.json` | `Semestre::LerRegras` | `SemestreArquivo.cpp` (`Semestre::Carregadas`) |
+| `cosmeticos.json` | `Cosmeticos::LerCatalogo` | `CosmeticosArquivo.cpp` (`Cosmeticos::Carregados`) |
 
 É essa divisão que permite testar a leitura sem SDL e sem disco: os testes
 entregam o texto do JSON direto para a função pura.

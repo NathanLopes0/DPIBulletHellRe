@@ -50,9 +50,9 @@ TEST_CASE("Dificuldade: Escolher devolve o valor do nivel") {
 
 TEST_CASE("Configuracao: a dificuldade nao e opcao da maquina") {
     CHECK(Configuracao::Serializar(Configuracao::Dados{}).find("dificuldade") == std::string::npos);
-    const auto antigo = Configuracao::Ler("dificuldade=dificil\nhitbox=sim\n");
+    const auto antigo = Configuracao::Ler("dificuldade=dificil\ntela_cheia=sim\n");
     CHECK(antigo.problemas.size() == 1u);
-    CHECK(antigo.dados.mostrarHitbox);
+    CHECK(antigo.dados.telaCheia);
 }
 
 TEST_CASE("Configuracao: arquivo vazio, comentario e linha em branco dao o padrao, sem problema") {
@@ -89,34 +89,40 @@ TEST_CASE("Configuracao: o que nao se entende vira problema, e o resto vale") {
     }
 }
 
-TEST_CASE("Configuracao: o volume, a tela cheia e a hitbox vao e voltam, e o padrao e o jogo de sempre") {
+TEST_CASE("Configuracao: o volume e a tela cheia vao e voltam, e o padrao e o jogo de sempre") {
     const Configuracao::Dados padrao;
     CHECK(padrao.volumeMusica == Configuracao::kVolumeMaximo);
     CHECK(padrao.volumeEfeitos == Configuracao::kVolumeMaximo);
     CHECK_FALSE(padrao.telaCheia);
-    CHECK_FALSE(padrao.mostrarHitbox);
 
     Configuracao::Dados d;
     d.volumeMusica = 0;
     d.volumeEfeitos = 7;
     d.telaCheia = true;
-    d.mostrarHitbox = true;
     const auto lida = Configuracao::Ler(Configuracao::Serializar(d));
     CHECK(lida.problemas.empty());
     CHECK(lida.dados.volumeMusica == 0);
     CHECK(lida.dados.volumeEfeitos == 7);
     CHECK(lida.dados.telaCheia);
-    CHECK(lida.dados.mostrarHitbox);
 
 }
 
+TEST_CASE("Configuracao: a hitbox, que ja foi opcao, some do arquivo e a linha antiga nao vira problema") {
+    CHECK(Configuracao::Serializar(Configuracao::Dados{}).find("hitbox") == std::string::npos);
+    for (const char* texto : {"hitbox=sim\nvolume_musica=3\n", "hitbox=nao\nvolume_musica=3\n"}) {
+        CAPTURE(texto);
+        const auto antigo = Configuracao::Ler(texto);
+        CHECK(antigo.problemas.empty());
+        CHECK(antigo.dados.volumeMusica == 3);
+    }
+}
+
 TEST_CASE("Configuracao: volume fora da faixa e sim/nao estranho viram problema e ficam no padrao") {
-    const auto lida = Configuracao::Ler("volume_musica=11\nvolume_efeitos=-1\ntela_cheia=talvez\nhitbox=1\n");
-    CHECK(lida.problemas.size() == 4u);
+    const auto lida = Configuracao::Ler("volume_musica=11\nvolume_efeitos=-1\ntela_cheia=talvez\n");
+    CHECK(lida.problemas.size() == 3u);
     CHECK(lida.dados.volumeMusica == Configuracao::kVolumeMaximo);
     CHECK(lida.dados.volumeEfeitos == Configuracao::kVolumeMaximo);
     CHECK_FALSE(lida.dados.telaCheia);
-    CHECK_FALSE(lida.dados.mostrarHitbox);
 }
 
 TEST_CASE("Configuracao: o volume anda preso entre mudo e o maximo, e o fator vai de 0 a 1") {

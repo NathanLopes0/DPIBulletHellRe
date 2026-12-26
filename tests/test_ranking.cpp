@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "../Source/Aluno/Matricula.h"
 #include "../Source/Aluno/Ranking.h"
 
 namespace {
@@ -34,12 +35,12 @@ namespace {
 
 TEST_CASE("Ranking: a maior nota vem primeiro") {
 
-    const auto r = Ranking::DaMateria(Turma({{"1", 71.0f}, {"2", 100.0f}, {"3", 94.5f}}), 0, Dificuldade::Nivel::Normal);
+    const auto r = Ranking::DaMateria(Turma({{"15", 71.0f}, {"2", 100.0f}, {"3", 94.5f}}), 0, Dificuldade::Nivel::Normal);
 
     REQUIRE(r.size() == 3);
     CHECK(r[0].matricula == "2");
     CHECK(r[1].matricula == "3");
-    CHECK(r[2].matricula == "1");
+    CHECK(r[2].matricula == "15");
     CHECK(r[0].posicao == 1);
     CHECK(r[1].posicao == 2);
     CHECK(r[2].posicao == 3);
@@ -47,7 +48,7 @@ TEST_CASE("Ranking: a maior nota vem primeiro") {
 
 TEST_CASE("Ranking: quem nunca jogou a materia nao aparece") {
 
-    const auto r = Ranking::DaMateria(Turma({{"1", 80.0f}, {"2", 0.0f}, {"3", 60.0f}}), 0, Dificuldade::Nivel::Normal);
+    const auto r = Ranking::DaMateria(Turma({{"15", 80.0f}, {"2", 0.0f}, {"3", 60.0f}}), 0, Dificuldade::Nivel::Normal);
 
     REQUIRE(r.size() == 2);
     for (const auto& l : r) { CAPTURE(l.matricula); CHECK(l.matricula != "2"); }
@@ -80,7 +81,7 @@ TEST_CASE("Ranking: a ordem entre empatados e sempre a mesma") {
 TEST_CASE("Ranking: o limite corta o fim, nao o comeco") {
 
     const auto r = Ranking::DaMateria(
-        Turma({{"1", 10.0f}, {"2", 100.0f}, {"3", 50.0f}, {"4", 90.0f}}), 0, Dificuldade::Nivel::Normal, 2);
+        Turma({{"15", 10.0f}, {"2", 100.0f}, {"3", 50.0f}, {"4", 90.0f}}), 0, Dificuldade::Nivel::Normal, 2);
 
     REQUIRE(r.size() == 2);
     CHECK(r[0].matricula == "2");
@@ -89,12 +90,12 @@ TEST_CASE("Ranking: o limite corta o fim, nao o comeco") {
 
 TEST_CASE("Ranking: limite zero devolve a lista inteira") {
 
-    CHECK(Ranking::DaMateria(Turma({{"1", 10.0f}, {"2", 20.0f}}), 0, Dificuldade::Nivel::Normal, 0).size() == 2);
+    CHECK(Ranking::DaMateria(Turma({{"15", 10.0f}, {"2", 20.0f}}), 0, Dificuldade::Nivel::Normal, 0).size() == 2);
 }
 
 TEST_CASE("Ranking: limite maior que a turma nao inventa linha") {
 
-    CHECK(Ranking::DaMateria(Turma({{"1", 10.0f}}), 0, Dificuldade::Nivel::Normal, 50).size() == 1);
+    CHECK(Ranking::DaMateria(Turma({{"15", 10.0f}}), 0, Dificuldade::Nivel::Normal, 50).size() == 1);
 }
 
 TEST_CASE("Ranking: turma vazia devolve lista vazia") {
@@ -106,18 +107,18 @@ TEST_CASE("Ranking: turma vazia devolve lista vazia") {
 TEST_CASE("Ranking: a posicao de quem nao esta no topo e a da lista completa") {
 
     // O ranking tem de falar com quem nao esta bem.
-    const auto turma = Turma({{"1", 100.0f}, {"2", 90.0f}, {"3", 80.0f},
+    const auto turma = Turma({{"15", 100.0f}, {"2", 90.0f}, {"3", 80.0f},
                               {"4", 70.0f},  {"5", 60.0f}});
 
     // O topo mostra tres, mas a posicao do quinto continua sendo 5.
     CHECK(Ranking::DaMateria(turma, 0, Dificuldade::Nivel::Normal, 3).size() == 3);
     CHECK(Ranking::PosicaoDe(turma, 0, Dificuldade::Nivel::Normal, "5") == 5);
-    CHECK(Ranking::PosicaoDe(turma, 0, Dificuldade::Nivel::Normal, "1") == 1);
+    CHECK(Ranking::PosicaoDe(turma, 0, Dificuldade::Nivel::Normal, "15") == 1);
 }
 
 TEST_CASE("Ranking: posicao de quem nunca jogou a materia e zero") {
 
-    const auto turma = Turma({{"1", 100.0f}, {"2", 0.0f}});
+    const auto turma = Turma({{"15", 100.0f}, {"2", 0.0f}});
     CHECK(Ranking::PosicaoDe(turma, 0, Dificuldade::Nivel::Normal, "2") == 0);
     CHECK(Ranking::PosicaoDe(turma, 0, Dificuldade::Nivel::Normal, "999") == 0);
 }
@@ -127,7 +128,7 @@ TEST_CASE("Ranking: cada materia tem a sua ordem") {
     // As notas sao por materia, e misturar duas faria o ranking de uma mostrar a outra.
     std::vector<Exportacao::FichaDeAluno> fichas;
 
-    Exportacao::FichaDeAluno a; a.matricula = "1";
+    Exportacao::FichaDeAluno a; a.matricula = "15";
     a.progresso.RegistrarNota(0, 100.0f, Dificuldade::Nivel::Normal);
     a.progresso.RegistrarNota(1, 50.0f, Dificuldade::Nivel::Normal);
 
@@ -138,13 +139,13 @@ TEST_CASE("Ranking: cada materia tem a sua ordem") {
     fichas.push_back(a);
     fichas.push_back(b);
 
-    CHECK(Ranking::DaMateria(fichas, 0, Dificuldade::Nivel::Normal)[0].matricula == "1");
+    CHECK(Ranking::DaMateria(fichas, 0, Dificuldade::Nivel::Normal)[0].matricula == "15");
     CHECK(Ranking::DaMateria(fichas, 1, Dificuldade::Nivel::Normal)[0].matricula == "2");
 }
 
 TEST_CASE("Ranking: o teto por dano fica abaixo da nota cheia, tambem aqui") {
 
-    const auto r = Ranking::DaMateria(Turma({{"1", 99.99f}, {"2", 100.0f}}), 0, Dificuldade::Nivel::Normal);
+    const auto r = Ranking::DaMateria(Turma({{"15", 99.99f}, {"2", 100.0f}}), 0, Dificuldade::Nivel::Normal);
 
     REQUIRE(r.size() == 2);
     CHECK(r[0].matricula == "2");
@@ -187,7 +188,7 @@ TEST_CASE("Ranking geral: a media divide pelo CURSO, nao pelas materias jogadas"
 
 TEST_CASE("Ranking geral: materia nao jogada vale zero, e nao e ignorada") {
 
-    const std::vector<Exportacao::FichaDeAluno> turma = { Aluno("1", {{0, 100.0f}, {1, 100.0f}}) };
+    const std::vector<Exportacao::FichaDeAluno> turma = { Aluno("15", {{0, 100.0f}, {1, 100.0f}}) };
 
     CHECK(Ranking::Geral(turma, Primeiras(2), Dificuldade::Nivel::Normal)[0].nota  == doctest::Approx(100.0f));
     CHECK(Ranking::Geral(turma, Primeiras(4), Dificuldade::Nivel::Normal)[0].nota  == doctest::Approx(50.0f));
@@ -197,7 +198,7 @@ TEST_CASE("Ranking geral: materia nao jogada vale zero, e nao e ignorada") {
 TEST_CASE("Ranking geral: avancar no curso sempre sobe a media") {
 
     // A propriedade que faz o numero medir avanco.
-    auto so3 = Aluno("1", {{0, 90.0f}, {1, 90.0f}, {2, 90.0f}});
+    auto so3 = Aluno("15", {{0, 90.0f}, {1, 90.0f}, {2, 90.0f}});
     auto com4 = so3;
     com4.progresso.RegistrarNota(3, 10.0f, Dificuldade::Nivel::Normal);   // Uma materia ruim a mais.
 
@@ -250,8 +251,8 @@ TEST_CASE("Ranking geral: a posicao vem da lista completa, nao do topo exibido")
 TEST_CASE("Ranking geral: curso de zero materias nao divide por zero") {
 
     // Nao deveria acontecer - materias.json sempre tem materia.
-    CHECK(Ranking::Geral({Aluno("1", {{0, 50.0f}})}, Primeiras(0), Dificuldade::Nivel::Normal).empty());
-    CHECK(Ranking::PosicaoNoGeral({Aluno("1", {{0, 50.0f}})}, Primeiras(0), Dificuldade::Nivel::Normal, "1") == 0);
+    CHECK(Ranking::Geral({Aluno("15", {{0, 50.0f}})}, Primeiras(0), Dificuldade::Nivel::Normal).empty());
+    CHECK(Ranking::PosicaoNoGeral({Aluno("15", {{0, 50.0f}})}, Primeiras(0), Dificuldade::Nivel::Normal, "15") == 0);
 }
 
 TEST_CASE("Ranking geral: so as materias contadas entram, e a media divide por elas") {
@@ -278,7 +279,7 @@ TEST_CASE("Ranking geral: a contagem de materias jogadas acompanha a media") {
 
     // 17,10 sozinho parece uma nota pessima.
     const std::vector<Exportacao::FichaDeAluno> turma = {
-        Aluno("1", {{0, 100.0f}, {1, 88.0f}}),
+        Aluno("15", {{0, 100.0f}, {1, 88.0f}}),
         Aluno("2", {{0, 90.0f}}),
     };
 
@@ -290,7 +291,7 @@ TEST_CASE("Ranking geral: a contagem de materias jogadas acompanha a media") {
 
 TEST_CASE("Ranking de materia: a contagem nao e usada, e vale 1") {
 
-    const auto r = Ranking::DaMateria(Turma({{"1", 80.0f}}), 0, Dificuldade::Nivel::Normal);
+    const auto r = Ranking::DaMateria(Turma({{"15", 80.0f}}), 0, Dificuldade::Nivel::Normal);
     REQUIRE(r.size() == 1);
     CHECK(r[0].materiasJogadas == 1);
 }
@@ -664,11 +665,41 @@ TEST_CASE("Ranking: as quatro listas, na ordem das abas, e o manche da a volta")
     CHECK(Ranking::MoverLista(1, 1) == 2);
 }
 
+TEST_CASE("Ranking: as abas do curso levam as dos semestres no fim, e o manche passa por todas") {
+    using Modo = Progresso::Modo;
+    const auto soNotas = Ranking::Abas(true, false);
+    REQUIRE(soNotas.size() == 4u);
+    for (const auto& l : soNotas) CHECK_FALSE(l.semestre);
+
+    const auto todas = Ranking::Abas(true, true);
+    REQUIRE(todas.size() == 6u);
+    // As das notas nao mudam de lugar: IndiceDaLista continua valendo.
+    for (size_t i = 0; i < 4u; ++i) {
+        CHECK_FALSE(todas[i].semestre);
+        CHECK(todas[i].modo == Ranking::kListas[i].modo);
+        CHECK(todas[i].nivel == Ranking::kListas[i].nivel);
+    }
+    CHECK(todas[4].semestre);
+    CHECK(todas[4].modo == Modo::Solo);
+    CHECK(Ranking::NomeDaLista(todas[4]) == "Semestre");
+    CHECK(todas[5].semestre);
+    CHECK(todas[5].modo == Modo::Dupla);
+    CHECK(Ranking::NomeDaLista(todas[5]) == "Semestre em dupla");
+    CHECK(Ranking::MoverLista(3, 1, 6) == 4);
+    CHECK(Ranking::MoverLista(5, 1, 6) == 0);
+    CHECK(Ranking::MoverLista(0, -1, 6) == 5);
+
+    const auto soSemestres = Ranking::Abas(false, true);
+    REQUIRE(soSemestres.size() == 2u);
+    CHECK(soSemestres[0].modo == Modo::Solo);
+    CHECK(soSemestres[1].modo == Modo::Dupla);
+}
+
 TEST_CASE("Ranking: a nota do Dificil fica na lista do Dificil, e so nela") {
     using Dificuldade::Nivel;
 
     std::vector<Exportacao::FichaDeAluno> fichas(2);
-    fichas[0].matricula = "1";
+    fichas[0].matricula = "15";
     fichas[0].progresso.RegistrarNota(0, 90.0f, Nivel::Normal);
     fichas[1].matricula = "2";
     fichas[1].progresso.RegistrarNota(0, 75.0f, Nivel::Dificil);
@@ -677,7 +708,7 @@ TEST_CASE("Ranking: a nota do Dificil fica na lista do Dificil, e so nela") {
     const auto dificil = Ranking::DaMateria(fichas, 0, Nivel::Dificil);
     REQUIRE(normal.size() == 1u);
     REQUIRE(dificil.size() == 1u);
-    CHECK(normal[0].matricula == "1");
+    CHECK(normal[0].matricula == "15");
     CHECK(dificil[0].matricula == "2");
 
     // E a posicao e a da lista: o 2 e o primeiro do Dificil, e nem aparece no Normal.
@@ -690,17 +721,17 @@ TEST_CASE("Ranking: a dupla do Dificil fica na lista de duplas do Dificil") {
     using Dificuldade::Nivel;
 
     std::vector<Exportacao::FichaDeAluno> fichas(2);
-    fichas[0].matricula = "1";
+    fichas[0].matricula = "15";
     fichas[0].progresso.RegistrarNotaDeDupla(0, 70.0f, Nivel::Dificil, "2");
     fichas[1].matricula = "2";
-    fichas[1].progresso.RegistrarNotaDeDupla(0, 70.0f, Nivel::Dificil, "1");
+    fichas[1].progresso.RegistrarNotaDeDupla(0, 70.0f, Nivel::Dificil, "15");
 
     CHECK(Ranking::DuplasDaMateria(fichas, 0, Nivel::Normal).empty());
     const auto d = Ranking::DuplasDaMateria(fichas, 0, Nivel::Dificil);
     REQUIRE(d.size() == 1u);                 // A mesma dupla nas duas fichas e uma linha.
-    CHECK(d[0].um == "1");
+    CHECK(d[0].um == "15");
     CHECK(d[0].dois == "2");
-    CHECK(Ranking::PosicaoDaDupla(fichas, 0, Nivel::Dificil, "2", "1") == 1);
+    CHECK(Ranking::PosicaoDaDupla(fichas, 0, Nivel::Dificil, "2", "15") == 1);
     CHECK(Ranking::DuplasGeral(fichas, Primeiras(1), Nivel::Dificil).size() == 1u);
 }
 
@@ -708,26 +739,26 @@ TEST_CASE("Ranking: entre os 100, a nota extra decide; a mesma extra divide a po
     std::vector<Exportacao::FichaDeAluno> fichas(4);
     const float extras[4] = {5.0f, 40.0f, 12.0f, 12.0f};
     for (int i = 0; i < 4; ++i) {
-        fichas[static_cast<size_t>(i)].matricula = std::to_string(i + 1);
+        fichas[static_cast<size_t>(i)].matricula = std::to_string(i + 11);
         fichas[static_cast<size_t>(i)].progresso.RegistrarNota(0, 100.0f, Dificuldade::Nivel::Normal, "", extras[i]);
     }
     const auto r = Ranking::DaMateria(fichas, 0, Dificuldade::Nivel::Normal);
     REQUIRE(r.size() == 4);
-    CHECK(r[0].matricula == "2");
+    CHECK(r[0].matricula == "12");
     CHECK(r[0].posicao == 1);
     CHECK(r[1].posicao == 2);
-    CHECK(r[2].posicao == 2);   // 3 e 4, com a mesma extra
-    CHECK(r[3].matricula == "1");
+    CHECK(r[2].posicao == 2);   // 13 e 14, com a mesma extra
+    CHECK(r[3].matricula == "11");
     CHECK(r[3].posicao == 4);
     CHECK(r[0].extra == doctest::Approx(40.0f));
 }
 
 TEST_CASE("Ranking: na dupla, a nota extra tambem desempata os 100") {
     std::vector<Exportacao::FichaDeAluno> fichas(4);
-    const char* nomes[4] = {"1", "2", "3", "4"};
+    const char* nomes[4] = {"15", "2", "3", "4"};
     for (int i = 0; i < 4; ++i) fichas[static_cast<size_t>(i)].matricula = nomes[i];
     fichas[0].progresso.RegistrarNotaDeDupla(0, 100.0f, Dificuldade::Nivel::Normal, "2", "", 3.0f);
-    fichas[1].progresso.RegistrarNotaDeDupla(0, 100.0f, Dificuldade::Nivel::Normal, "1", "", 3.0f);
+    fichas[1].progresso.RegistrarNotaDeDupla(0, 100.0f, Dificuldade::Nivel::Normal, "15", "", 3.0f);
     fichas[2].progresso.RegistrarNotaDeDupla(0, 100.0f, Dificuldade::Nivel::Normal, "4", "", 20.0f);
     fichas[3].progresso.RegistrarNotaDeDupla(0, 100.0f, Dificuldade::Nivel::Normal, "3", "", 20.0f);
     const auto r = Ranking::DuplasDaMateria(fichas, 0, Dificuldade::Nivel::Normal);
@@ -735,4 +766,49 @@ TEST_CASE("Ranking: na dupla, a nota extra tambem desempata os 100") {
     CHECK(r[0].um == "3");
     CHECK(r[0].posicao == 1);
     CHECK(r[1].posicao == 2);
+}
+
+TEST_CASE("Ranking: a matricula de desenvolvimento nao aparece nem ocupa posicao") {
+    using Nivel = Dificuldade::Nivel;
+    const std::string dev = Matricula::kDeDesenvolvimento;
+
+    const auto turma = Turma({{dev, 100.0f}, {"2", 90.0f}, {"3", 80.0f}});
+    for (const auto& r : {Ranking::DaMateria(turma, 0, Nivel::Normal),
+                          Ranking::Geral(turma, Primeiras(1), Nivel::Normal)}) {
+        REQUIRE(r.size() == 2);
+        CHECK(r[0].matricula == "2");
+        CHECK(r[0].posicao == 1);
+    }
+    CHECK(Ranking::PosicaoDe(turma, 0, Nivel::Normal, dev) == 0);
+
+    // Na dupla, basta um dos dois, e em qualquer das duas fichas.
+    std::vector<Exportacao::FichaDeAluno> fichas(3);
+    fichas[0].matricula = dev;
+    fichas[0].progresso.RegistrarNotaDeDupla(0, 100.0f, Nivel::Normal, "2");
+    fichas[1].matricula = "2";
+    fichas[1].progresso.RegistrarNotaDeDupla(0, 100.0f, Nivel::Normal, dev);
+    fichas[2].matricula = "3";
+    fichas[2].progresso.RegistrarNotaDeDupla(0, 70.0f, Nivel::Normal, "4");
+    const auto d = Ranking::DuplasDaMateria(fichas, 0, Nivel::Normal);
+    REQUIRE(d.size() == 1);
+    CHECK(d[0].um == "3");
+    CHECK(d[0].posicao == 1);
+
+    // Os semestres, sozinho e em dupla.
+    RecordeDoSemestre::Marca marca;
+    marca.aprovadas = marca.provas = 8;
+    fichas[0].progresso.RestaurarMelhorSemestre(marca);
+    fichas[1].progresso.RestaurarMelhorSemestre(marca);
+    marca.parceiro = "2";
+    fichas[0].progresso.RestaurarMelhorSemestre(marca, Progresso::Modo::Dupla);
+    marca.parceiro = dev;
+    fichas[1].progresso.RestaurarMelhorSemestre(marca, Progresso::Modo::Dupla);
+    const auto s = Ranking::DeSemestres(fichas);
+    REQUIRE(s.size() == 1);
+    CHECK(s[0].matricula == "2");
+    CHECK(Ranking::DuplasNosSemestres(fichas).empty());
+
+    // So a matricula inteira: 10 e 15 sao alunos como os outros.
+    CHECK_FALSE(Matricula::ForaDoRanking("10"));
+    CHECK_FALSE(Matricula::ForaDoRanking(""));
 }

@@ -6,28 +6,16 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iomanip>
 #include <memory>
-#include <sstream>
 #include <string>
 
 #include "../Scene.h"
 #include "../../Actors/Actor.h"
 #include "../../Components/DrawComponents/DrawBarraDaNotaComponent.h"
 #include "../../Components/DrawComponents/DrawCaixaComponent.h"
+#include "../../Components/DrawComponents/DrawCemPerdidoComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../Regras/Nota.h"
-
-namespace {
-
-/// Duas casas, e nao uma.
-std::string ComDuasCasas(const float nota) {
-    std::stringstream ss;
-    ss << std::fixed << std::setprecision(2) << nota;
-    return ss.str();
-}
-
-} // namespace
 
 FaixaDaNota::FaixaDaNota(Scene& cena, Font* fonte, const int larguraDaTela, const int alturaDaTela,
                          const float nota, const Dificuldade::Nivel nivel)
@@ -61,7 +49,7 @@ FaixaDaNota::FaixaDaNota(Scene& cena, Font* fonte, const int larguraDaTela, cons
         kPlacaLargura, kPlacaAltura - 4, kMolduraDaPlacaDaNota, kFundoDaPlacaDaNota, 1, kOrdemDaPlaca);
     // A nota de partida desde o primeiro quadro.
     auto* numero = texto->AddComponent<DrawTextComponent>(
-        ComDuasCasas(nota), fonte, 200, tamanhoDaNota + 8, tamanhoDaNota, 304);
+        Nota::ComDuasCasas(nota), fonte, 200, tamanhoDaNota + 8, tamanhoDaNota, 304);
     numero->SetAjustarAoTexto(true);
 
     const auto textoX = static_cast<float>(larguraDaTela) / 2.f;
@@ -70,18 +58,13 @@ FaixaDaNota::FaixaDaNota(Scene& cena, Font* fonte, const int larguraDaTela, cons
     mTexto = texto.get();
     cena.AddActor(std::move(texto));
 
-    // O anuncio do teste final, escondido ate a nota chegar a 100.
-    auto teste = std::make_unique<Actor>(&cena);
-    teste->AddComponent<DrawCaixaComponent>(
-        kPlacaDoAvisoLargura, kPlacaAltura, kSemMoldura, kFundoDaPlaca, 0, kOrdemDaPlaca)->SetIsVisible(false);
-    auto* aviso = teste->AddComponent<DrawTextComponent>(
-        "TESTE FINAL", fonte, 260, tamanhoDaNota + 8, tamanhoDaNota, 304);
-    aviso->SetAjustarAoTexto(true);
-    aviso->SetColor(Color::Gold);
-    aviso->SetIsVisible(false);
-    teste->SetPosition(Vector2(static_cast<float>(larguraDaTela) / 4.f, textoY));
-    mTesteFinal = teste.get();
-    cena.AddActor(std::move(teste));
+    // O "100" que se quebra, em cima do fim da barra, onde a nota cheia fica. Fora da barra: o Lucas
+    // Ferreira a arranca dali.
+    auto cem = std::make_unique<Actor>(&cena);
+    cem->AddComponent<DrawCemPerdidoComponent>(kOrdemDaPlaca);
+    cem->SetPosition(Vector2(static_cast<float>(barraX + barraLargura - 60), static_cast<float>(barraY - 38)));
+    mCemPerdido = cem.get();
+    cena.AddActor(std::move(cem));
 
     // O aviso de fase limpa, na direita da faixa.
     auto limpa = std::make_unique<Actor>(&cena);
@@ -112,7 +95,7 @@ FaixaDaNota::FaixaDaNota(Scene& cena, Font* fonte, const int larguraDaTela, cons
     }
 }
 
-void FaixaDaNota::Atualizar(const float daConta, const bool faseLimpa) {
+void FaixaDaNota::Atualizar(const float daConta, const bool faseLimpa, const bool perdeuACheia) {
     const float nota = mNoLugar.value_or(daConta);
     auto* barra = mBarra ? mBarra->GetComponent<DrawBarraDaNotaComponent>() : nullptr;
     if (!barra) {
@@ -128,6 +111,7 @@ void FaixaDaNota::Atualizar(const float daConta, const bool faseLimpa) {
     static const SDL_Color kFinalAte = {255, 140, 0, 255};
     static const SDL_Color kAprovadoDe = {144, 238, 144, 255};
     static const SDL_Color kAprovadoAte = {0, 255, 128, 255};
+    static const SDL_Color kCheia = {255, 200, 30, 255};
 
     float fracao = 0.0f;
     SDL_Color de = kAprovadoDe, ate = kAprovadoAte;
@@ -143,26 +127,24 @@ void FaixaDaNota::Atualizar(const float daConta, const bool faseLimpa) {
     const auto lerp = [fracao](const Uint8 a, const Uint8 b) {
         return static_cast<Uint8>(static_cast<float>(a) + (static_cast<float>(b) - static_cast<float>(a)) * fracao);
     };
-    const SDL_Color cor{lerp(de.r, ate.r), lerp(de.g, ate.g), lerp(de.b, ate.b), 255};
+    const bool cheia = Nota::ECheia(nota);
+    const SDL_Color cor = cheia ? kCheia : SDL_Color{lerp(de.r, ate.r), lerp(de.g, ate.g), lerp(de.b, ate.b), 255};
 
-    barra->SetNota(nota, cor, nota < 40.f, Nota::ECheia(nota));
+    barra->SetNota(nota, cor, nota < 40.f, cheia);
+    // So na virada: o rollback do Thiago devolve o 100 ao alcance, e ele pode se perder de novo.
+    if (perdeuACheia && !mPerdeuACheia && mCemPerdido) {
+        mCemPerdido->GetComponent<DrawCemPerdidoComponent>()->Quebrar();
+    }
+    mPerdeuACheia = perdeuACheia;
     AtualizarTexto(nota, faseLimpa);
 }
 
 void FaixaDaNota::AtualizarTexto(const float nota, const bool faseLimpa) {
     auto* texto = mTexto->GetComponent<DrawTextComponent>();
-    texto->SetText(ComDuasCasas(nota));
+    texto->SetText(Nota::ComDuasCasas(nota));
 
     // O dourado segue a nota, em vez de ser ligado uma vez e ficar aceso.
-    const bool cheia = Nota::ECheia(nota);
-    texto->SetColor(cheia ? Color::Gold : Color::White);
-
-    // O anuncio, ao contrario, nao volta atras.
-    if (cheia && mTesteFinal) {
-        // A placa acende junto.
-        mTesteFinal->GetComponent<DrawCaixaComponent>()->SetIsVisible(true);
-        mTesteFinal->GetComponent<DrawTextComponent>()->SetIsVisible(true);
-    }
+    texto->SetColor(Nota::ECheia(nota) ? Color::Gold : Color::White);
 
     // O aviso de fase limpa some sozinho.
     if (mFaseLimpa) {

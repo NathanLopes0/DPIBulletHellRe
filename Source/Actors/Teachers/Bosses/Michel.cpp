@@ -43,35 +43,11 @@ void Michel::SortearALuta() {
 
 BossProjectile* Michel::Um(const char* gatilho, const Vector2 onde, const std::string& cara,
                            const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez.value_or(0.0f));
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade, 0.0f);
+    if (!p) return nullptr;
     Cara(p, cara);
     if (!velocidade) Parar(p);
     return p;
-}
-
-float Michel::AnguloAteOAluno(const Vector2 de) const {
-    return AnguloAte(de, PosicaoDoAluno());
-}
-
-float Michel::AnguloAte(const Vector2 de, const Vector2 para) {
-    const Vector2 d = para - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
-}
-
-void Michel::Mover(BossProjectile* p, const Vector2 onde, const Vector2 velocidade) {
-    if (!p) return;
-    p->SetPosition(onde);
-    // A velocidade so serve ao raspao e ao desenho: a posicao quem manda e o professor.
-    if (auto* rb = p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(velocidade);
 }
 
 std::vector<Vector2> Michel::Alunos() const {
@@ -85,11 +61,6 @@ std::vector<Vector2> Michel::Alunos() const {
     return onde;
 }
 
-bool Michel::NoCampo(const Vector2 p, const float folga) const {
-    const SDL_FRect c = Campo();
-    return p.x >= c.x - folga && p.x <= c.x + c.w + folga && p.y >= c.y - folga && p.y <= c.y + c.h + folga;
-}
-
 void Michel::Retangulo(const Vector2 de, const Vector2 ate, const SDL_Color cor, const bool tracejado) {
     const Vector2 cantos[4] = {de, Vector2(ate.x, de.y), ate, Vector2(de.x, ate.y)};
     for (int k = 0; k < 4; ++k) {
@@ -100,15 +71,6 @@ void Michel::Retangulo(const Vector2 de, const Vector2 ate, const SDL_Color cor,
 
 void Michel::Preencher(const Vector2 de, const Vector2 ate, const SDL_Color cor) {
     if (mLinhas) mLinhas->Preencher(de, ate, cor);
-}
-
-std::optional<Vector2> Michel::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
-void Michel::Varrer(const float t, const float amplitude, const float periodo) {
-    const SDL_FRect c = Campo();
-    mAlvo = Vector2(c.x + c.w * (0.5f + amplitude * Math::Sin(Math::TwoPi * t / periodo)), c.y + 62.0f);
 }
 
 void Michel::Desmontar() {
@@ -138,12 +100,7 @@ void Michel::OnUpdate(const float deltaTime) {
         Desmontar();
         mFase = fase;
     }
-    if (!mLinhas && mScene) {
-        auto ator = std::make_unique<Actor>(mScene);
-        mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-        mScene->AddActor(std::move(ator));
-    }
-    if (mLinhas) mLinhas->Limpar();
+    ComecarLinhas(kOrdemDasLinhas);
 
     if (fase == CameraEscura::kFase) AtualizarCamera(t, deltaTime);
     else if (fase == Convolucao::kFase) AtualizarConvolucao(t, deltaTime);
@@ -220,7 +177,7 @@ void Michel::AtualizarImagens(ObjetoNaCena& o, const int etapa, const float delt
     for (size_t k = 0; k < pontos.size(); ++k) {
         BossProjectile*& im = o.imagens[k];
         // So existe imagem do lado de dentro da camera: abaixo do furo, e no campo.
-        const bool dentro = NoCampo(pontos[k], -6.0f) && pontos[k].y > mFuro.y + 0.5f * kMargemDoFuro;
+        const bool dentro = DentroDoCampo(pontos[k], -6.0f) && pontos[k].y > mFuro.y + 0.5f * kMargemDoFuro;
         if (!dentro) {
             Matar(im);
             continue;
@@ -232,7 +189,7 @@ void Michel::AtualizarImagens(ObjetoNaCena& o, const int etapa, const float delt
         Mover(im, pontos[k], velocidade);
     }
     // O raio de luz: do objeto, pelo furo, ate a imagem.
-    if (NoCampo(centro, 0.0f)) {
+    if (DentroDoCampo(centro, 0.0f)) {
         Linha(p, mFuro, kRaio);
         Linha(mFuro, centro, kRaio);
     }
@@ -246,7 +203,7 @@ void Michel::AtualizarCamera(const float t, const float deltaTime) {
     const int etapa = EtapaNoTempo(t);
     const float inicio = etapa == 0 ? 0.0f : etapa == 1 ? kDuracoes[0] : kDuracoes[0] + kDuracoes[1];
     const float tEtapa = t - inicio;
-    Varrer(t, 0.28f, 7.5f);
+    VarrerOAlto(t, 0.28f, 7.5f);
 
     // O furo e o aumento. Com o aumento 1, a imagem do professor fica no chao: a imagem de tudo o que
     // ele arremessa nasce embaixo e sobe.
@@ -322,7 +279,7 @@ void Michel::AtualizarCamera(const float t, const float deltaTime) {
             continue;
         }
         const Vector2 p = o.objeto->GetPosition();
-        if (p.y >= furo.y - kMargemDoFuro || !NoCampo(p, 20.0f)) {
+        if (p.y >= furo.y - kMargemDoFuro || !DentroDoCampo(p, 20.0f)) {
             Matar(o.objeto);
             for (BossProjectile*& i : o.imagens) Matar(i);
             continue;
@@ -635,7 +592,7 @@ void Michel::AtualizarConvolucao(const float t, const float deltaTime) {
         mAtivacao = Vazia(kColunas, kLinhas);
         mBins.assign(static_cast<size_t>(kColunas * kLinhas), 0);
     }
-    Varrer(t, 0.33f, 6.2f);
+    VarrerOAlto(t, 0.33f, 6.2f);
     const Vector2 aluno = PosicaoDoAluno();
 
     // A grade da imagem.
@@ -996,7 +953,7 @@ void Michel::AtualizarRede(const float t, const float deltaTime) {
     if (mEtapaDaRede != forma) {
         MontarARede(forma);
     }
-    Varrer(t, 0.3f, 6.8f);
+    VarrerOAlto(t, 0.3f, 6.8f);
     DesenharAsLigacoes(etapa);
     SoltarOsPulsos();
     AtualizarOsNeuronios();
@@ -1390,7 +1347,7 @@ void Michel::AtualizarLaboratorio(const float t, const float deltaTime) {
     const int etapa = EtapaNoTempo(t);
     const float t1 = kDuracoes[0], t2 = kDuracoes[0] + kDuracoes[1];
     const std::vector<Vector2> alunos = Alunos();
-    Varrer(t, 0.28f, 7.0f);
+    VarrerOAlto(t, 0.28f, 7.0f);
 
     // ---- A segmentacao: a mascara do decoder, da grade grossa a fina ----
     SegmentarComODecoder(t, etapa, c, alunos);

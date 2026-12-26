@@ -22,7 +22,7 @@ namespace Experimento {
         Perto,       ///< a duvida de perto vale mais
         Devolutiva,  ///< quem reprova ve onde a nota caiu e o que mais o acertou
         Sincronia,   ///< os dois Pontos Extras juntos soltam a onda
-        Valeu,       ///< quem foi coberto solta um coracao na cor de quem cobriu
+        Valeu,       ///< quem foi coberto solta uma joinha na cor de quem cobriu
         Sinal,       ///< o Botao 3, na dupla, da um sinal na cor do aluno
         Toque,       ///< no resultado da dupla aprovada, o toca aqui com o Botao 3 dos dois
         Titulos,     ///< no resultado da dupla, cada aluno ganha um titulo pelo que mais fez

@@ -154,6 +154,27 @@ TEST_CASE("Materias: regra que cita codigo inexistente e relatada") {
     CHECK(Menciona(l.problemas, "nunca vai abrir"));
 }
 
+TEST_CASE("Materias: a musica da batalha - a da prova do semestre, a da materia ou a de sempre, nesta ordem") {
+    Materias::Materia semMusica, comMusica;
+    comMusica.musica = "dela.ogg";
+    CHECK(Materias::MusicaDaBatalha(&semMusica, {}).arquivo == Materias::kMusicaPadrao);
+    CHECK(Materias::MusicaDaBatalha(nullptr, {}).arquivo == Materias::kMusicaPadrao);
+    CHECK(Materias::MusicaDaBatalha(&comMusica, {}).arquivo == "dela.ogg");
+    CHECK(Materias::MusicaDaBatalha(&semMusica, {"da-prova.ogg", false}).arquivo == "da-prova.ogg");
+    CHECK(Materias::MusicaDaBatalha(&comMusica, {"da-prova.ogg", false}).arquivo == "da-prova.ogg");
+}
+
+TEST_CASE("Materias: so acompanha a luta a musica composta para as fases dela - a da materia, e a da prova que o diz") {
+    Materias::Materia semMusica, comMusica;
+    comMusica.musica = "dela.ogg";
+    CHECK(Materias::MusicaDaBatalha(&comMusica, {}).porFase);
+    CHECK_FALSE(Materias::MusicaDaBatalha(&semMusica, {}).porFase);
+    CHECK_FALSE(Materias::MusicaDaBatalha(nullptr, {}).porFase);
+    // A da prova diz por si, seja qual for a materia sorteada.
+    CHECK(Materias::MusicaDaBatalha(&semMusica, {"da-prova.ogg", true}).porFase);
+    CHECK_FALSE(Materias::MusicaDaBatalha(&comMusica, {"da-prova.ogg", false}).porFase);
+}
+
 TEST_CASE("Materias: o atalho do codigo secreto - so na secreta, e de uma materia que existe") {
     const auto l = Materias::LerMaterias(R"({
       "materias": [
@@ -233,11 +254,13 @@ TEST_CASE("Materias: tipo de desbloqueio desconhecido e recusado") {
     CHECK(Menciona(l.problemas, "quandoEuQuiser"));
 }
 
-TEST_CASE("Materias: falta coluna e a materia cai") {
+TEST_CASE("Materias: coluna negativa e avisada, e vale a dos pre-requisitos") {
     const auto l = Materias::LerMaterias(R"({
-      "materias": [ { "codigo": "A", "desbloqueio": { "tipo": "sempre" } } ]
+      "materias": [ { "codigo": "A", "coluna": -2, "desbloqueio": { "tipo": "sempre" } } ]
     })");
     CHECK(Menciona(l.problemas, "coluna"));
+    REQUIRE(l.Quantas() == 1);
+    CHECK(l.materias[0].coluna == 0);
 }
 
 TEST_CASE("Materias: texto que nao e JSON e relatado, nao lancado") {
@@ -318,7 +341,7 @@ TEST_CASE("Materias: aprovacoes na coluna de tras sao 'a coluna anterior'") {
           "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "coluna": 0 } }
       ]
     })");
-    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovacoes na coluna anterior");
+    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovações na coluna anterior");
 }
 
 TEST_CASE("Materias: coluna que NAO e a anterior aparece numerada a partir de 1") {
@@ -331,7 +354,7 @@ TEST_CASE("Materias: coluna que NAO e a anterior aparece numerada a partir de 1"
           "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "coluna": 0 } }
       ]
     })");
-    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovacoes na coluna 1");
+    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 2 aprovações na coluna 1");
 }
 
 TEST_CASE("Materias: uma aprovacao so e dita no singular") {
@@ -342,7 +365,7 @@ TEST_CASE("Materias: uma aprovacao so e dita no singular") {
           "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "coluna": 0 } }
       ]
     })");
-    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 1 aprovacao na coluna anterior");
+    CHECK(l.ExigenciaDe(l.IndiceDe("C")) == "Precisa de 1 aprovação na coluna anterior");
 }
 
 TEST_CASE("Materias: indice fora da lista nao tem exigencia nem quebra") {
@@ -422,71 +445,280 @@ TEST_CASE("Materias: ter professor NAO e ter batalha") {
     CHECK(m->chefe.empty());
 }
 
-// A ligacao desenhada entre duas colunas. A tela de selecao liga as colunas vizinhas com um tronco.
+// A grade sai dos pre-requisitos: ninguem escreve a coluna.
 
-TEST_CASE("Materias: coluna que depende toda da anterior pode ser ligada") {
-    const auto l = Materias::LerMaterias(R"({
-      "materias": [
-        { "codigo": "A", "nome": "A", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
-        { "codigo": "B", "nome": "B", "coluna": 1,
-          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
-        { "codigo": "C", "nome": "C", "coluna": 1,
-          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } }
-      ]
-    })");
-    CHECK(l.ColunaDependeDaAnterior(1));
+namespace {
+    int ColunaDe(const Materias::Lista& l, const std::string& codigo) {
+        const Materias::Materia* m = l.Por(l.IndiceDe(codigo));
+        return m ? m->coluna : -99;
+    }
 }
 
-TEST_CASE("Materias: a coluna 0 nunca e ligada - ela nao tem anterior") {
-    const auto l = Materias::LerMaterias(R"({
-      "materias": [
-        { "codigo": "A", "nome": "A", "coluna": 0, "desbloqueio": { "tipo": "sempre" } }
-      ]
-    })");
-    CHECK_FALSE(l.ColunaDependeDaAnterior(0));
-    CHECK_FALSE(l.ColunaDependeDaAnterior(-1));
-    CHECK_FALSE(l.ColunaDependeDaAnterior(9));   // coluna vazia
+TEST_CASE("Materias: sem coluna no arquivo, ela fica uma depois da mais adiantada das que pede") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
+        { "codigo": "C", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A", "B"] } },
+        { "codigo": "D", "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "colunaDe": "C" } }
+    ] })");
+    CHECK(l.problemas.empty());
+    CHECK(ColunaDe(l, "A") == 0);
+    CHECK(ColunaDe(l, "B") == 1);
+    CHECK(ColunaDe(l, "C") == 2);
+    CHECK(ColunaDe(l, "D") == 3);
 }
 
-TEST_CASE("Materias: dependencia que PULA uma coluna nao vira linha") {
-    // O caso que faria o desenho mentir: a linha sairia da coluna 1 e a regra
-    // olharia para a 0.
-    const auto l = Materias::LerMaterias(R"({
-      "materias": [
-        { "codigo": "A", "nome": "A", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
-        { "codigo": "B", "nome": "B", "coluna": 1,
-          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
-        { "codigo": "C", "nome": "C", "coluna": 2,
-          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } }
-      ]
-    })");
-    CHECK(l.ColunaDependeDaAnterior(1));
-    CHECK_FALSE(l.ColunaDependeDaAnterior(2));
+TEST_CASE("Materias: a ordem do arquivo nao importa para a coluna") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "C", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["B"] } },
+        { "codigo": "B", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
+        { "codigo": "A", "desbloqueio": { "tipo": "sempre" } }
+    ] })");
+    CHECK(l.problemas.empty());
+    CHECK(ColunaDe(l, "C") == 2);
+    CHECK(ColunaDe(l, "B") == 1);
+    CHECK(ColunaDe(l, "A") == 0);
 }
 
-TEST_CASE("Materias: basta UMA materia fora do padrao para nao ligar a coluna") {
-    const auto l = Materias::LerMaterias(R"({
-      "materias": [
-        { "codigo": "A", "nome": "A", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
-        { "codigo": "B", "nome": "B", "coluna": 1,
-          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
-        { "codigo": "C", "nome": "C", "coluna": 1, "desbloqueio": { "tipo": "sempre" } }
-      ]
-    })");
-    CHECK_FALSE(l.ColunaDependeDaAnterior(1));
+TEST_CASE("Materias: uma materia nova no meio empurra as seguintes, e a regra da coluna vai junto") {
+    // A N entra entre a A e a B; a D conta aprovacoes na coluna da B, que passou de 1 para 2.
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "nome": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "nome": "B", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["N"] } },
+        { "codigo": "C", "nome": "C", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["N"] } },
+        { "codigo": "D", "nome": "D", "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "colunaDe": "B" } },
+        { "codigo": "N", "nome": "N", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } }
+    ] })");
+    CHECK(l.problemas.empty());
+    CHECK(ColunaDe(l, "B") == 2);
+    CHECK(ColunaDe(l, "D") == 3);
+    CHECK(l.Por(l.IndiceDe("D"))->desbloqueio.coluna == 2);
+    Progresso p;
+    p.RegistrarNota(l.IndiceDe("B"), 70.0f, Dificuldade::Nivel::Normal);
+    CHECK_FALSE(l.Desbloqueada(l.IndiceDe("D"), p));
+    p.RegistrarNota(l.IndiceDe("C"), 70.0f, Dificuldade::Nivel::Normal);
+    CHECK(l.Desbloqueada(l.IndiceDe("D"), p));
 }
 
-TEST_CASE("Materias: aprovadasNaColuna so liga quando aponta para a coluna de tras") {
-    const auto l = Materias::LerMaterias(R"({
-      "materias": [
-        { "codigo": "A", "nome": "A", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
-        { "codigo": "B", "nome": "B", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
-        { "codigo": "C", "nome": "C", "coluna": 1,
-          "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 2, "coluna": 0 } },
-        { "codigo": "D", "nome": "D", "coluna": 2,
-          "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "coluna": 0 } }
-      ]
-    })");
-    CHECK(l.ColunaDependeDaAnterior(1));
-    CHECK_FALSE(l.ColunaDependeDaAnterior(2));
+TEST_CASE("Materias: quem escreve a coluna a fixa, e quem pede essa materia vem depois") {
+    // O periodo de uma materia sem pre-requisito, no meio do curso.
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "P", "coluna": 3, "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "Q", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A", "P"] } }
+    ] })");
+    CHECK(l.problemas.empty());
+    CHECK(ColunaDe(l, "P") == 3);
+    CHECK(ColunaDe(l, "Q") == 4);
+}
+
+TEST_CASE("Materias: as optativas vao para depois das obrigatorias, com a secreta no fim") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "S", "optativa": true, "secreta": true, "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "O2", "optativa": true, "desbloqueio": { "tipo": "aprovadoEm", "materias": ["O1"] } },
+        { "codigo": "O1", "optativa": true, "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
+        { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } }
+    ] })");
+    CHECK(l.problemas.empty());
+    CHECK(l.QuantasColunasObrigatorias() == 2);
+    CHECK(ColunaDe(l, "O1") == 2);
+    CHECK(ColunaDe(l, "O2") == 3);   // pede a O1: vem depois dela
+    CHECK(ColunaDe(l, "S") == 4);
+}
+
+TEST_CASE("Materias: a quinta optativa vai para a linha de baixo, e a decima terceira para a outra pagina") {
+    std::string texto = R"({ "materias": [ { "codigo": "A", "desbloqueio": { "tipo": "sempre" } })";
+    for (int i = 0; i < 13; ++i) {
+        texto += R"(, { "codigo": "O)" + std::to_string(i) + R"(", "optativa": true, "desbloqueio": { "tipo": "sempre" } })";
+    }
+    const auto l = Materias::LerMaterias(texto + "] }");
+    CHECK(l.problemas.empty());
+    CHECK(ColunaDe(l, "O3") == 4);
+    CHECK(ColunaDe(l, "O4") == 1);
+    CHECK(ColunaDe(l, "O11") == 4);
+    CHECK(ColunaDe(l, "O12") == 5);
+}
+
+TEST_CASE("Materias: a secreta tem uma coluna so dela, mesmo com lugar nas linhas das optativas") {
+    std::string texto = R"({ "materias": [ { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "S", "optativa": true, "secreta": true, "desbloqueio": { "tipo": "sempre" } })";
+    for (int i = 0; i < 5; ++i) {
+        texto += R"(, { "codigo": "O)" + std::to_string(i) + R"(", "optativa": true, "desbloqueio": { "tipo": "sempre" } })";
+    }
+    const auto l = Materias::LerMaterias(texto + "] }");
+    CHECK(l.problemas.empty());
+    CHECK(ColunaDe(l, "O4") == 1);
+    CHECK(ColunaDe(l, "S") == 5);
+}
+
+TEST_CASE("Materias: pre-requisito que da a volta e avisado, e nao trava a leitura") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "X", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "A", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["B"] } },
+        { "codigo": "B", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } }
+    ] })");
+    CHECK(l.Quantas() == 3);
+    CHECK(l.problemas.size() == 2);
+    CHECK(Menciona(l.problemas, "materia A: os pre-requisitos dela nunca se cumprem"));
+    CHECK(Menciona(l.problemas, "materia B: os pre-requisitos dela nunca se cumprem"));
+}
+
+TEST_CASE("Materias: optativas que pedem uma a outra tambem sao avisadas") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "X", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "O1", "optativa": true, "desbloqueio": { "tipo": "aprovadoEm", "materias": ["O2"] } },
+        { "codigo": "O2", "optativa": true, "desbloqueio": { "tipo": "aprovadoEm", "materias": ["O1"] } }
+    ] })");
+    CHECK(l.Quantas() == 3);
+    CHECK(l.problemas.size() == 2);
+}
+
+TEST_CASE("Materias: colunaDe de uma materia que nao existe e avisado, e a regra nunca abre") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "colunaDe": "SUMIU" } }
+    ] })");
+    CHECK(l.problemas.size() == 1);
+    CHECK(Menciona(l.problemas, "SUMIU"));
+    Progresso p;
+    p.RegistrarNota(0, 100.0f, Dificuldade::Nivel::Normal);
+    CHECK_FALSE(l.Desbloqueada(1, p));
+}
+
+TEST_CASE("Materias: uma obrigatoria que pede uma optativa e avisada") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "OPT", "optativa": true, "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["OPT"] } }
+    ] })");
+    CHECK(Menciona(l.problemas, "OPT"));
+}
+
+// As linhas entre duas colunas: a tela liga so quem pede a quem e pedido.
+
+TEST_CASE("Materias: uma pede a outra pela aprovacao nela, ou por contar a coluna dela") {
+    const auto l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
+        { "codigo": "C", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A"] } },
+        { "codigo": "D", "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "colunaDe": "B" } },
+        { "codigo": "E", "coluna": 2, "desbloqueio": { "tipo": "sempre" } }
+    ] })");
+    const auto pede = [&](const char* quem, const char* qual) { return l.Pede(l.IndiceDe(quem), l.IndiceDe(qual)); };
+    CHECK(pede("B", "A"));
+    CHECK_FALSE(pede("A", "B"));
+    CHECK_FALSE(pede("B", "C"));
+    CHECK(pede("D", "B"));
+    CHECK(pede("D", "C"));        // a coluna inteira conta
+    CHECK_FALSE(pede("D", "A"));  // pula uma coluna: sem linha
+    CHECK_FALSE(pede("E", "B"));  // ao lado, mas nao pede nada
+    CHECK_FALSE(l.Pede(0, 99));
+    CHECK_FALSE(l.Pede(-1, 0));
+}
+
+// ---- As optativas: a regra e os requisitos, sem nada a pagar ----
+
+namespace {
+    /// A1 e B1 abrem sempre; a optativa O1 pede A1 e um ouro; a O2, duas aprovacoes e uma no Dificil.
+    Materias::Lista ComOptativas() {
+        return Materias::LerMaterias(R"({ "materias": [
+            { "codigo": "A1", "nome": "INF 1", "professor": "Ana", "chefe": "ana", "coluna": 0,
+              "desbloqueio": { "tipo": "sempre" } },
+            { "codigo": "B1", "nome": "INF 2", "professor": "Bia", "chefe": "bia", "coluna": 0,
+              "desbloqueio": { "tipo": "sempre" } },
+            { "codigo": "O1", "nome": "INF 9", "professor": "Oto", "chefe": "oto", "coluna": 1, "optativa": true,
+              "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A1"],
+                               "requisitos": [ { "tipo": "mencao", "mencao": "ouro" } ] } },
+            { "codigo": "O2", "nome": "INF 8", "professor": "Rui", "chefe": "rui", "coluna": 1, "optativa": true,
+              "desbloqueio": { "tipo": "sempre",
+                               "requisitos": [ { "tipo": "aprovadas", "quantas": 2 }, { "tipo": "mencao", "mencao": "dificil" },
+                                               { "tipo": "mencao", "mencao": "platina" }, { "tipo": "horas", "quantas": 6 } ] } }
+        ] })");
+    }
+}
+
+TEST_CASE("Materias: a optativa abre com a regra e os requisitos, sem pagar nada") {
+    const Materias::Lista c = ComOptativas();
+    // A mencao que nao existe e o requisito de horas, que saiu do curso, ficam de fora, avisados.
+    CHECK(c.problemas.size() == 2u);
+    const int a1 = c.IndiceDe("A1"), b1 = c.IndiceDe("B1"), o1 = c.IndiceDe("O1"), o2 = c.IndiceDe("O2");
+    CHECK(c.Por(o2)->desbloqueio.requisitos.size() == 2u);
+
+    // A frase diz tudo o que falta: a regra e os requisitos.
+    const std::string frase = c.ExigenciaDe(o1);
+    CHECK(frase.find("INF 1") != std::string::npos);
+    CHECK(frase.find("pelo menos 1 menção de ouro") != std::string::npos);
+    CHECK(c.ExigenciaDe(o2).rfind("Precisa de 2 aprova", 0) == 0);
+
+    Progresso p;
+    p.RegistrarNota(a1, 80.0f, Dificuldade::Nivel::Normal);
+    CHECK_FALSE(c.Desbloqueada(o1, p));                   // passou, mas sem ouro
+    p.RegistrarNota(a1, 92.0f, Dificuldade::Nivel::Normal);
+    CHECK(c.Desbloqueada(o1, p));                         // o ouro veio, e ela abre sozinha
+
+    // A outra pede duas aprovacoes (a optativa nao conta) e uma no Dificil.
+    CHECK_FALSE(c.Desbloqueada(o2, p));
+    p.RegistrarNota(b1, 70.0f, Dificuldade::Nivel::Dificil);
+    CHECK(c.Desbloqueada(o2, p));
+}
+
+TEST_CASE("Materias: a optativa comprada quando custava horas continua aberta; a chave so vale nela") {
+    const Materias::Lista c = ComOptativas();
+    Progresso p;
+    p.RegistrarAtividade(Materias::ChaveDaCompra("O1"));
+    CHECK_FALSE(c.RegraCumprida(c.IndiceDe("O1"), p));
+    CHECK(c.Desbloqueada(c.IndiceDe("O1"), p));
+    CHECK_FALSE(c.Desbloqueada(c.IndiceDe("O2"), p));
+    // Uma obrigatoria nunca se comprou: a chave dela nao abre nada.
+    const Materias::Lista obrigatoria = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A1", "nome": "INF 1", "chefe": "ana", "coluna": 0, "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "P1", "nome": "INF 2", "chefe": "pia", "coluna": 1,
+          "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A1"] } } ] })");
+    p.RegistrarAtividade(Materias::ChaveDaCompra("P1"));
+    CHECK_FALSE(obrigatoria.Desbloqueada(obrigatoria.IndiceDe("P1"), p));
+}
+
+TEST_CASE("Materias: a lista da optativa diz item por item o que ja foi cumprido e o que falta") {
+    const Materias::Lista c = ComOptativas();
+    const int o1 = c.IndiceDe("O1");
+    Progresso p;
+    p.RegistrarNota(c.IndiceDe("A1"), 80.0f, Dificuldade::Nivel::Normal);
+    auto itens = c.Itens(o1, p);
+    REQUIRE(itens.size() == 2u);
+    CHECK(itens[0].texto == "Passar em INF 1");
+    CHECK(itens[0].cumprido);
+    CHECK(itens[1].texto.rfind("1 men", 0) == 0);
+    CHECK(itens[1].texto.find("tem 0") != std::string::npos);
+    CHECK_FALSE(itens[1].cumprido);
+    p.RegistrarNota(c.IndiceDe("B1"), 95.0f, Dificuldade::Nivel::Normal);
+    itens = c.Itens(o1, p);
+    for (const auto& i : itens) CHECK(i.cumprido);
+    CHECK(itens[1].texto.find("tem 1") != std::string::npos);
+    CHECK(c.Itens(c.IndiceDe("A1"), p).empty());   // a que abre sempre nao pede nada
+}
+
+TEST_CASE("Materias: quanto falta conta as aprovacoes da regra, e na dupla vale o mais atrasado") {
+    const Materias::Lista l = Materias::LerMaterias(R"({ "materias": [
+        { "codigo": "A", "nome": "A", "chefe": "ana", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "B", "nome": "B", "chefe": "bia", "desbloqueio": { "tipo": "sempre" } },
+        { "codigo": "C", "nome": "C", "chefe": "cid", "desbloqueio": { "tipo": "aprovadoEm", "materias": ["A", "B"] } },
+        { "codigo": "D", "nome": "D", "chefe": "dora",
+          "desbloqueio": { "tipo": "aprovadasNaColuna", "quantas": 1, "coluna": 0 } } ] })");
+    const int c = l.IndiceDe("C"), d = l.IndiceDe("D");
+    Progresso adiantado, atrasado;
+    CHECK(l.AndamentoDe(c, {&adiantado}).tem == 0);
+    CHECK(l.AndamentoDe(c, {&adiantado}).precisa == 2);
+    adiantado.RegistrarNota(l.IndiceDe("A"), 70.0f, Dificuldade::Nivel::Normal);
+    atrasado.RegistrarNota(l.IndiceDe("A"), 59.0f, Dificuldade::Nivel::Normal);
+    CHECK(l.AndamentoDe(c, {&adiantado}).tem == 1);
+    CHECK(l.AndamentoDe(c, {&adiantado, &atrasado}).tem == 0);
+    CHECK(l.AndamentoDe(d, {&adiantado}).tem == 1);
+    // Nunca passa do que ela pede: "1 de 1", e nao "2 de 1".
+    adiantado.RegistrarNota(l.IndiceDe("B"), 70.0f, Dificuldade::Nivel::Normal);
+    CHECK(l.AndamentoDe(d, {&adiantado}).tem == 1);
+    // A que abre sempre nao pede nada, e sem aluno ninguem tem nada.
+    CHECK(l.AndamentoDe(l.IndiceDe("A"), {&adiantado}).precisa == 0);
+    CHECK(l.AndamentoDe(c, {}).tem == 0);
+    CHECK(l.AndamentoDe(99, {&adiantado}).precisa == 0);
 }

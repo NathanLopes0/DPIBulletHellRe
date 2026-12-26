@@ -101,6 +101,28 @@ def bermuda(g, pele, meia, ate=58):
                 g[Y][X] = meia if Y == 61 else (pele if X not in (31, 32) else c)
 
 
+def chinelo(g, tira, sola):
+    """O sapato vira chinelo de dedo: o pe de fora, a tira em V e a sola embaixo."""
+    pe = [X for X in range(64) if g[62][X][3]]
+    for X in pe:
+        g[63][X] = sola
+    for lado in ([X for X in pe if X < 32], [X for X in pe if X >= 32]):
+        meio = lado[len(lado) // 2]
+        g[61][lado[0]] = g[61][lado[-1]] = tira
+        for X in lado:
+            g[62][X] = tira if X == meio else g[60][meio]
+
+
+def afina(g, colunas, linhas):
+    """Tira do rosto as 'colunas' da grade, e cada lado encosta no meio: o rosto fica mais fino sem
+    entortar o que esta desenhado nele."""
+    for Y in linhas:
+        esquerda = [g[Y][X] for X in range(32) if X not in colunas]
+        direita = [g[Y][X] for X in range(32, 64) if X not in colunas]
+        vazio = (0, 0, 0, 0)
+        g[Y] = [vazio] * (32 - len(esquerda)) + esquerda + direita + [vazio] * (32 - len(direita))
+
+
 def linha(*trechos, fundo=" "):
     """Uma linha de desenho a partir de trechos (coluna, texto): o resto e 'fundo' (' ' apaga, '.'
     deixa o molde)."""
@@ -426,7 +448,8 @@ def barba_cheia(boca, queixo="D"):
         27: [(6, "DDD"), (9, "EE"), (11, q * 12), (23, "EE"), (25, "DDD")],
         28: [(7, "DD"), (9, "E"), (10, q * 14), (24, "E"), (25, "DD")],
         29: [(9, "E"), (10, q * 14), (24, "E")],
-        30: [(10, "E"), (11, q * 12), (23, "E")],
+        # A ponta nao passa da largura da camisa: o que passa, animar_professores.py toma por braco.
+        30: [(10, "E"), (11, q * 11), (22, "E"), (23, " ")],
         31: [(12, q * 10)],
     })
     return b
@@ -447,9 +470,24 @@ def salpica(desenho, de, para, passo=4, linhas=range(64)):
 
 # ---- Vladimir -----------------------------------------------------------------------------------
 # O cabelo grisalho bem curto, rente, com as entradas; a barba grisalha cheia, aparada, com o queixo
-# branco; a pele morena de sol e o sorriso fechado; a camiseta cinza-chumbo, a bermuda azul-acinzentada
-# e a sandalia. A estampa e de Linguagens Formais: o automato de dois estados, com a seta de inicio
-# no primeiro e o circulo duplo (o estado de aceitacao) no segundo - o motivo do cartao dele.
+# branco; a pele morena de sol e o sorriso fechado. A roupa e quase de praia: a camisa florida, azul-mar,
+# aberta no colarinho, com hibiscos e folhas; a bermuda cor de areia, larga na barra, com o cordao; e o
+# chinelo de dedo. O automato, o motivo do cartao dele, fica com o objeto que ele ergue no ataque.
+
+def florida(g, camisa, flores, folhas, miolo):
+    """A estampa florida: cada flor (x, y, cor) tem quatro petalas e o miolo, e as folhas ficam soltas.
+    So pinta por cima da camisa: o que cai fora dela, no braco ou no colarinho, nao aparece."""
+    def ponto(X, Y, cor):
+        if g[Y][X] in camisa:
+            g[Y][X] = cor
+    for X, Y, cor in folhas:
+        ponto(X, Y, cor)
+        ponto(X + 1, Y - 1, cor)
+    for X, Y, cor in flores:
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            ponto(X + dx, Y + dy, cor)
+        ponto(X, Y, miolo)
+
 
 def vladimir(g):
     pele, sombra = (226, 176, 134, 255), (206, 152, 112, 255)
@@ -480,19 +518,25 @@ def vladimir(g):
     salpica(desenho, "D", "E", 4, range(15, 32))
     salpica(desenho, "W", "E", 7, range(26, 32))
     pinta(g, desenho, pal)
-    chumbo = ((80, 84, 92, 255), (60, 63, 71, 255), (70, 74, 82, 255))
-    roupa(g, chumbo, ((138, 156, 174, 255), (110, 126, 146, 255)), ((118, 82, 54, 255), (150, 108, 74, 255)))
+    # O rosto mais fino que o do molde, como o do Daniel; aqui a barba desce ate a linha 31.
+    afina(g, (22, 31, 32, 43), range(0, 32))
+    mar = ((28, 128, 150, 255), (18, 96, 118, 255), (24, 112, 134, 255))
+    areia, areia_sombra = (232, 206, 150, 255), (200, 170, 114, 255)
+    roupa(g, mar, (areia, areia_sombra), (SAPATO, SAPATO_LUZ))
     bermuda(g, pele, pele)
-    automato = dict(a=(236, 236, 232, 255), w=(236, 236, 232, 255), y=(244, 200, 84, 255))
-    estampa(g, [
-        ".........yyy..",
-        "........y...y.",
-        "..ww...y.yyy.y",
-        "aw..waay.y.y.y",
-        ".w..w..y.yyy.y",
-        "..ww....y...y.",
-        ".........yyy..",
-    ], automato, 26, 41)
+    # A barra larga da bermuda, um pixel para fora de cada perna, e o cordao.
+    for Y in range(56, 59):
+        g[Y][25], g[Y][38] = areia_sombra, areia_sombra
+    g[54][31] = g[55][30] = (250, 248, 240, 255)
+    chinelo(g, (226, 70, 60, 255), (70, 190, 230, 255))
+    coral, creme, amarelo = (244, 112, 96, 255), (250, 240, 222, 255), (252, 200, 84, 255)
+    folha, folha_clara = (52, 168, 96, 255), (120, 204, 116, 255)
+    florida(g, mar,
+            [(27, 38, coral), (35, 38, creme), (29, 43, creme), (36, 44, coral), (26, 48, coral),
+             (32, 48, amarelo), (37, 50, creme), (28, 52, amarelo), (23, 37, creme), (40, 37, coral)],
+            [(30, 40, folha), (33, 42, folha_clara), (26, 45, folha_clara), (33, 45, folha), (29, 47, folha),
+             (35, 48, folha_clara), (31, 52, folha), (25, 41, folha), (37, 41, folha), (34, 52, folha_clara)],
+            (196, 52, 72, 255))
 
 
 # ---- Vitor --------------------------------------------------------------------------------------
@@ -558,11 +602,10 @@ def vitor(g):
 
 
 # ---- Daniel -------------------------------------------------------------------------------------
-# A cabeca raspada, so com a sombra clara do cabelo rente; os oculos escuros; a barba curta,
+# O rosto fino, de cabeca raspada, so com a sombra clara do cabelo rente; os oculos escuros; a barba curta,
 # castanho-clara, mais clara no queixo; o sorriso aberto; a pele morena de sol; a camiseta laranja com
 # o casaco marrom jogado nos ombros, as mangas caindo na frente; o jeans e o tenis escuro. A estampa e
-# de Ciencia de Dados: o grafico de dispersao, tres grupos de pontos e a fronteira de decisao
-# tracejada entre eles - o motivo do cartao dele.
+# a BOLA_DE_DADOS, em DETALHES.
 
 def daniel(g):
     pele, sombra = (230, 180, 140, 255), (208, 156, 116, 255)
@@ -613,27 +656,131 @@ def daniel(g):
         for X in range(64):
             if g[Y][X] in laranja:
                 g[Y][X] = marrom if Y < 35 else dobra
-    for X0 in (26, 38):
+    # Uma de cada lado, na beirada do tronco: as duas somem debaixo do ombro.
+    for X0 in (24, 38):
         for Y in range(35, 47):
             for X in (X0, X0 + 1):
                 if g[Y][X] in laranja:
                     g[Y][X] = dobra if (X == X0 + (X0 > 30)) else marrom
-    dados = dict(e=(250, 236, 220, 255), a=(40, 86, 196, 255), v=(36, 128, 64, 255), w=(252, 252, 246, 255),
-                 d=(88, 34, 16, 255))
+    # A barba vai ate a beirada do queixo: do lado esquerdo o rosto do molde e uma coluna mais largo.
+    for Y in range(21, 30):
+        for X in range(22, 27):
+            if g[Y][X] in (pele, sombra) and all(g[Y][x] in (pele, sombra) or not g[Y][x][3] for x in range(20, X)):
+                g[Y][X] = pal["D"]
+    # O rosto dele e mais fino que o do molde: saem duas colunas de cada lado, uma da tempora e uma do meio.
+    afina(g, (22, 31, 32, 43), range(0, 30))
+
+
+# A bola de capturar dados: um desenho nosso, e nao o de um jogo que existe. E indigo e verde-agua, as
+# metades separadas por uma costura dourada na diagonal, e no meio dela um visor quadrado com tres
+# barras de grafico. Sai em pixels de 1x1, para o visor caber no peito.
+BOLA_DE_DADOS = [
+    ".......kkkkkk.......",
+    ".....kkiiiiiikk.....",
+    "...kkiIIiiiiiiikk...",
+    "..kkiIIIiiiiiiiikk..",
+    "..kiIIIiiiiiiiiiyk..",
+    ".kiIIIiiiiiiiiiyyyk.",
+    ".kiIIiiiiiiiiiyyygk.",
+    "kiiIikkkkkkkkkkygggk",
+    "kiiiikwwwwwwwwkggggk",
+    "kiiiikwwwwwppwkggggk",
+    "kiiiikwwwwwppwkggggk",
+    "kiiiikwwwaappwkggggk",
+    "kiiyykwooaappwkggggk",
+    "kyyyykwooaappwkgggGk",
+    ".kyygkkkkkkkkkkggGk.",
+    ".kyggggggggggggGGGk.",
+    "..kggggggggggggGGk..",
+    "..kkgggggggggGGGkk..",
+    "...kkgggggggGGGkk...",
+    ".....kkggggggkk.....",
+    ".......kkkkkk.......",
+]
+CORES_DA_BOLA = {
+    "k": (40, 28, 70, 255), "i": (84, 72, 176, 255), "I": (142, 132, 226, 255),
+    "g": (92, 206, 178, 255), "G": (58, 160, 142, 255), "y": (255, 210, 96, 255),
+    "w": (250, 246, 236, 255), "o": (236, 128, 52, 255), "a": (52, 122, 220, 255), "p": (206, 66, 134, 255),
+}
+
+
+def bola_de_dados(px, x0=56, y0=77):
+    for dy, texto in enumerate(BOLA_DE_DADOS):
+        assert len(texto) == 20, (dy, len(texto))
+        for dx, ch in enumerate(texto):
+            if ch != ".":
+                px[x0 + dx, y0 + dy] = CORES_DA_BOLA[ch]
+
+
+# ---- Mauro --------------------------------------------------------------------------------------
+# O rosto comprido, com as entradas fundas e o bico de cabelo castanho-escuro no meio; as costeletas
+# curtas e a sombra da barba feita; os oculos sem aro (so a ponte, as hastes e o brilho da lente); o
+# sorriso aberto, de quem e da galera; a camisa social azul-petroleo de manga curta, com a gola de
+# botao, e a calca cinza. No bolso do peito, a caneta e uma bala de caramelo; no pulso, o relogio.
+
+def mauro(g):
+    pele, sombra = (240, 196, 158, 255), (222, 170, 130, 255)
+    troca(g, {PELE: pele, PELE_SOMBRA: sombra, (224, 172, 134, 255): (208, 154, 116, 255)})
+    pal = dict(PALETA, s=pele, o=sombra, L=(252, 220, 186, 255), H=(54, 38, 32, 255), G=(82, 60, 48, 255),
+               b=(66, 46, 38, 255), D=(214, 172, 142, 255), v=(178, 190, 204, 255), V=(236, 244, 250, 255))
+    sem_cabelo(g)
+    desenho = {
+        2:  linha((11, "HHHHHHHHHHHH"), fundo="."),
+        3:  linha((8, "HHHGHHHHGHHHHHGHHH"), fundo="."),
+        4:  linha((6, "HHHGHHHGHHHHHGHHHGHHHH"), fundo="."),
+        5:  linha((5, "HHHGHHHHGHHHHHHGHHHHGHHH"), fundo="."),
+        6:  linha((5, "HHHHss"), (11, "sHHHGHHHGHHs"), (23, "ssHHHH"), fundo="."),
+        7:  linha((4, "HHHH"), (8, "sLLsssHHGHHHssssss"), (26, "HHHH"), fundo="."),
+        8:  linha((4, "HHH"), (7, "sLLLssssHHHHssssssss"), (27, "HHH"), fundo="."),
+        9:  linha((4, "HHG"), (7, "ssLssssssHHsssssssss"), (27, "GHH"), fundo="."),
+        10: linha((4, "HHG"), (7, "s" * 20), (27, "GHH"), fundo="."),
+        11: linha((4, "HH"), (6, "s" * 22), (28, "HH"), fundo="."),
+        12: linha((4, "HH"), (6, "s" * 22), (28, "HH"), fundo="."),
+        13: linha((4, "HH"), (6, "ss"), (8, "bbbbbb"), (14, "s" * 6), (20, "bbbbbb"), (26, "ss"), (28, "HH"),
+                  fundo="."),
+        14: linha((4, "HH"), (6, "s" * 22), (28, "HH"), fundo="."),
+    }
+    # As costeletas, os oculos (a haste, a borda de baixo, a ponte) e a sombra da barba.
+    junta(desenho, {Y: [(5, "H"), (28, "H")] for Y in (15, 16, 17)})
+    junta(desenho, {
+        15: [(6, "vv"), (26, "vv")],
+        16: [(7, "v"), (14, "v"), (15, "vvvv"), (19, "v"), (26, "v")],
+        17: [(7, "v"), (14, "v"), (19, "v"), (26, "v")],
+        18: [(7, "v"), (14, "v"), (19, "v"), (26, "v")],
+        19: [(8, "vvvvvv"), (20, "vvvvvv")],
+        22: [(6, "D"), (27, "D")],
+        23: [(6, "DD"), (9, "k"), (10, "D" * 14), (24, "k"), (26, "DD")],
+        24: [(6, "DD"), (9, "mttttttttttttttm"), (26, "DD")],
+        25: [(7, "DD"), (10, "mmttttttttttmm"), (25, "DD")],
+        26: [(8, "DD"), (12, "mmmmmmmmmm"), (24, "DD")],
+        27: [(9, "DDDD"), (13, "D" * 8), (21, "DDDD")],
+    })
+    pinta(g, desenho, pal)
+    petroleo = ((52, 118, 148, 255), (36, 90, 118, 255), (44, 104, 132, 255))
+    roupa(g, petroleo, ((92, 92, 100, 255), (68, 68, 78, 255)), ((52, 36, 30, 255), (86, 62, 50, 255)))
+    botoes(g, petroleo[1], range(37, 53))
+    bolso = dict(d=petroleo[1], c=(236, 240, 244, 255), a=(214, 142, 52, 255), A=(250, 196, 92, 255),
+                 r=(250, 232, 190, 255))
     estampa(g, [
-        "e....d....",
-        "ea.a..d.w.",
-        "e.aa..d.ww",
-        "ea....d.w.",
-        "e......d..",
-        "evv....d.w",
-        "e.v.v...d.",
-        "eeeeeeeeee",
-    ], dados, 28, 40)
+        ".....c",
+        ".aA..c",
+        "raaarc",
+        "dddddd",
+        "d....d",
+        "d....d",
+        "d....d",
+        ".dddd.",
+    ], bolso, 33, 38)
+    # O relogio de metal, no pulso.
+    for X, Y in ((43, 42), (43, 41), (44, 41), (44, 40), (45, 40), (45, 39)):
+        if g[Y][X] in (pele, sombra):
+            g[Y][X] = (206, 212, 220, 255) if (X + Y) % 2 else (150, 160, 172, 255)
 
 
 QUEM = {"Thiago": thiago, "Michel": michel, "Hugo": hugo, "Sabrina": sabrina,
-        "Vladimir": vladimir, "Vitor": vitor, "Daniel": daniel}
+        "Vladimir": vladimir, "Vitor": vitor, "Daniel": daniel, "Mauro": mauro}
+# O que se desenha em pixels de 1x1, por cima do retrato pronto.
+DETALHES = {"Daniel": bola_de_dados}
 
 
 def retrato(nome):
@@ -646,6 +793,8 @@ def retrato(nome):
             for dy in (0, 1):
                 for dx in (0, 1):
                     px[2 * X + dx, 2 * Y + dy] = g[Y][X]
+    if nome in DETALHES:
+        DETALHES[nome](px)
     return im
 
 

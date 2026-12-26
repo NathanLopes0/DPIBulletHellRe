@@ -87,6 +87,22 @@ TEST_CASE("Conta: o Ponto Extra vale os acertos da sobrecarga, repartidos") {
     }
 }
 
+TEST_CASE("Conta: os acertos a mais do acumulador pagam como tiros no professor, pela curva") {
+    Nota::Conta conta(75.0f), umAUm(75.0f);
+    conta.PagarAcertos(7);
+    for (int k = 0; k < 7; ++k) umAUm.Subir(Nota::kGanhoPorAcerto);
+    CHECK(conta.Valor() == doctest::Approx(umAUm.Valor()));
+    // O Ponto Extra sao os da sobrecarga; com mais alguns, vale mais.
+    Nota::Conta deSempre(75.0f), somado(75.0f);
+    deSempre.GastarPontoExtra();
+    somado.GastarPontoExtra();
+    somado.PagarAcertos(12);
+    CHECK(somado.Valor() > deSempre.Valor());
+    const float antes = conta.Valor();
+    conta.PagarAcertos(0);
+    CHECK(conta.Valor() == antes);
+}
+
 TEST_CASE("Conta: a transacao - ROLLBACK se a nota caiu (e os acertos deixam de contar), COMMIT se nao") {
     // Caiu: volta a nota, o teto e a fase limpa.
     Nota::Conta c(60.0f);
@@ -174,4 +190,52 @@ TEST_CASE("Nota: a extra aparece com uma casa e o sinal") {
     CHECK(Nota::TextoDaExtra(37.46f) == "+37.5");
     CHECK(Nota::TextoDaExtra(0.0f) == "+0.0");
     CHECK(Nota::TextoDaExtra(120.04f) == "+120.0");
+}
+
+TEST_CASE("Conta: o fator do ganho vale para tudo o que sobe a nota, e nao para o que ela perde") {
+    Nota::Conta conta(40.0f, 2);
+    conta.DefinirGanho(0.6f);
+    conta.Subir(5.0f);
+    CHECK(conta.Valor() == doctest::Approx(43.0f));
+    conta.FecharFase();
+    conta.FecharFase();   // o bonus de fase limpa
+    CHECK(conta.Valor() == doctest::Approx(43.0f + 0.6f * Nota::kBonusDeFaseLimpa));
+    const float antes = conta.Valor();
+    conta.PagarAcertos(10);
+    CHECK(conta.Valor() == doctest::Approx(PontoExtra::NotaDepois(antes, 0, 0.6f * Nota::kGanhoPorAcerto / 2.0f, 10)));
+    Nota::Conta cheia(100.0f, 2);
+    cheia.DefinirGanho(0.6f);
+    cheia.Subir(5.0f);
+    CHECK(cheia.Extra() == doctest::Approx(3.0f));
+    CHECK(cheia.Descer() == doctest::Approx(Nota::PerdaPorJogador(Nota::kPerdaPorAcerto, 2)));
+}
+
+TEST_CASE("Conta: com os ganhos guardados, so o que o professor entrega sobe a nota") {
+    Nota::Conta conta(40.0f);
+    conta.GuardarOsGanhos();
+    conta.FecharFase();
+    conta.Subir(1.0f);
+    CHECK(conta.FecharFase());   // a fase foi limpa, e conta como limpa
+    conta.PagarAcertos(2);
+    CHECK(conta.Valor() == doctest::Approx(40.0f));
+    const float guardado = 1.0f + Nota::kBonusDeFaseLimpa + 2.0f * Nota::kGanhoPorAcerto;
+    CHECK(conta.Guardado() == doctest::Approx(guardado));
+
+    CHECK_FALSE(conta.Resgatar(guardado + 1.0f));
+    CHECK(conta.Guardado() == doctest::Approx(guardado));
+    CHECK(conta.Resgatar(10.0f));
+    CHECK(conta.Guardado() == doctest::Approx(guardado - 10.0f));
+    CHECK(conta.Valor() == doctest::Approx(40.0f));   // resgatar nao paga: quem paga e a bala pega
+
+    conta.Entregar(5.0f);
+    CHECK(conta.Valor() == doctest::Approx(45.0f));
+    conta.Descer();   // o acerto sofrido cobra como sempre
+    CHECK(conta.Valor() == doctest::Approx(45.0f - Nota::kPerdaPorAcerto));
+}
+
+TEST_CASE("Conta: sem guardar, Subir paga na hora e nada fica guardado") {
+    Nota::Conta conta(40.0f);
+    conta.Subir(5.0f);
+    CHECK(conta.Valor() == doctest::Approx(45.0f));
+    CHECK(conta.Guardado() == 0.0f);
 }

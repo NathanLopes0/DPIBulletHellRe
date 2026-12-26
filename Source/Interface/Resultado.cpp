@@ -5,18 +5,8 @@
 #include "Resultado.h"
 #include "../Regras/Nota.h"
 
-#include <cstdio>
 
 namespace Resultado {
-
-    namespace {
-        /// Com duas casas e ponto, como a barra da nota.
-        std::string Nota(const float n) {
-            char b[16];
-            std::snprintf(b, sizeof(b), "%.2f", static_cast<double>(n));
-            return b;
-        }
-    }
 
     const char* Texto(const Opcao o) {
         switch (o) {
@@ -49,6 +39,12 @@ namespace Resultado {
         bool TemLinhaDaFase(const Resumo& r) {
             return !r.aprovado && (r.piorFase || !r.fraseDoFim.empty());
         }
+        /// As linhas de antes da devolutiva: as de sempre - tres sem ficha, quatro com -, a da formatura, a
+        /// das mencoes, a do rival e a do semestre.
+        int AntesDaDevolutiva(const Resumo& r) {
+            return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) +
+                   (LinhaDoRival(r) >= 0 ? 1 : 0) + (LinhaDoSemestre(r) >= 0 ? 1 : 0);
+        }
     }
 
     bool NovoRecorde(const Resumo& r) {
@@ -60,8 +56,8 @@ namespace Resultado {
     namespace {
         /// A nota com a extra ao lado, quando ela e um 100 com extra: "100.00  +37.5".
         std::string ComExtra(const float nota, const float extra) {
-            if (!::Nota::ECheia(nota) || extra <= 0.0f) return Nota(nota);
-            return Nota(nota) + "  " + ::Nota::TextoDaExtra(extra);
+            if (!::Nota::ECheia(nota) || extra <= 0.0f) return Nota::ComDuasCasas(nota);
+            return Nota::ComDuasCasas(nota) + "  " + ::Nota::TextoDaExtra(extra);
         }
     }
 
@@ -85,8 +81,8 @@ namespace Resultado {
                              (r.formaturaGravada ? ", para sempre." : "."));
         }
         if (LinhaDasMencoes(r) >= 0) linhas.push_back(r.mencoes);
-        if (LinhaDasHoras(r) >= 0) linhas.push_back(r.horas);
         if (LinhaDoRival(r) >= 0) linhas.push_back(r.rival);
+        if (LinhaDoSemestre(r) >= 0) linhas.push_back(r.semestre);
         // A devolutiva: so de quem reprovou.
         if (TemLinhaDaFase(r)) {
             linhas.push_back(!r.fraseDoFim.empty() ? r.fraseDoFim : Devolutiva::LinhaDaFase(*r.piorFase));
@@ -110,22 +106,16 @@ namespace Resultado {
 
     int LinhaDasCausas(const Resumo& r) {
         if (r.aprovado || r.causas.empty()) return -1;
-        // Depois das de sempre (tres sem ficha, quatro com) e da fase.
-        const int base = r.temFicha ? 4 : 3;
-        return base + (LinhaDoRival(r) >= 0 ? 1 : 0) + (TemLinhaDaFase(r) ? 1 : 0);
+        return AntesDaDevolutiva(r) + (TemLinhaDaFase(r) ? 1 : 0);
     }
 
     int LinhaDaFraseDoFim(const Resumo& r) {
-        if (r.aprovado || r.fraseDoFim.empty()) return -1;
-        return (r.temFicha ? 4 : 3) + (LinhaDoRival(r) >= 0 ? 1 : 0);
+        return r.aprovado || r.fraseDoFim.empty() ? -1 : AntesDaDevolutiva(r);
     }
 
     int LinhaDaParte(const Resumo& r, const size_t quem) {
         if (quem >= r.partes.size()) return -1;
-        const int causas = LinhaDasCausas(r);
-        const int antes = (r.temFicha ? 4 : 3) + (TemLinhaDaFase(r) ? 1 : 0) + (causas >= 0 ? 1 : 0) +
-                          (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) + (LinhaDasHoras(r) >= 0 ? 1 : 0) +
-                          (LinhaDoRival(r) >= 0 ? 1 : 0);
+        const int antes = AntesDaDevolutiva(r) + (TemLinhaDaFase(r) ? 1 : 0) + (LinhaDasCausas(r) >= 0 ? 1 : 0);
         return antes + static_cast<int>(quem) * LinhasPorParte(r);
     }
 
@@ -140,15 +130,15 @@ namespace Resultado {
         return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0);
     }
 
-    int LinhaDasHoras(const Resumo& r) {
-        if (!r.aprovado || r.horas.empty()) return -1;
+    int LinhaDoRival(const Resumo& r) {
+        if (r.rival.empty()) return -1;
         return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0);
     }
 
-    int LinhaDoRival(const Resumo& r) {
-        if (r.rival.empty()) return -1;
+    int LinhaDoSemestre(const Resumo& r) {
+        if (r.semestre.empty()) return -1;
         return (r.temFicha ? 4 : 3) + (Formou(r) ? 1 : 0) + (LinhaDasMencoes(r) >= 0 ? 1 : 0) +
-               (LinhaDasHoras(r) >= 0 ? 1 : 0);
+               (LinhaDoRival(r) >= 0 ? 1 : 0);
     }
 
     int LinhaEmDestaque(const Resumo& r) {
@@ -156,7 +146,8 @@ namespace Resultado {
         return NovoRecorde(r) ? 1 : -1;
     }
 
-    bool VoltaSozinha(const bool arcade, const float segundosNaTela) {
+    bool VoltaSozinha(const bool arcade, const float segundosNaTela, const bool haRevelacao) {
+        if (haRevelacao) return segundosNaTela >= kEsperaDaRevelacao;
         return arcade && segundosNaTela >= kEsperaNoGabinete;
     }
 }

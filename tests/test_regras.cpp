@@ -509,6 +509,23 @@ TEST_CASE("Regras: uma regra pode por o projetil num posto, e so num posto que e
     CHECK_FALSE(PostoExiste(""));
 }
 
+TEST_CASE("Regras: uma regra pode dar a classe do tiro, de zero para cima") {
+    // A classe sozinha ja e uma regra que faz alguma coisa; quem nao a diz nao mexe nela.
+    const auto ok = LerRegras(R"({"tipos":[{"classe":0},{"chance":0.5,"animacao":"Agua","classe":1},{"animacao":"Agua"}]})");
+    CHECK(ok.problemas.empty());
+    REQUIRE(ok.conjuntos.at("tipos").size() == 3);
+    CHECK(ok.conjuntos.at("tipos")[0].classe == 0);
+    CHECK(ok.conjuntos.at("tipos")[1].classe == 1);
+    CHECK_FALSE(ok.conjuntos.at("tipos")[2].classe.has_value());
+
+    for (const char* json : { R"({"x":[{"classe":-1}]})", R"({"x":[{"classe":1.5}]})", R"({"x":[{"classe":"Fogo"}]})" }) {
+        CAPTURE(json);
+        const auto r = LerRegras(json);
+        REQUIRE(r.problemas.size() == 1);
+        CHECK(r.problemas[0].find("classe") != std::string::npos);
+    }
+}
+
 TEST_CASE("Regras: Ancorar e uma Motion com lugar, duracao e queda") {
     const auto ok = LerRegras(R"({"m":[{"motion":{"tipo":"Ancorar","dx":-100,"dy":120,"duracao":5.5,"velocidade":220}}]})");
     CHECK(ok.problemas.empty());

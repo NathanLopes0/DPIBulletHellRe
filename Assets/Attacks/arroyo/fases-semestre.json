@@ -1,0 +1,53 @@
+{
+  // As fases extras do Arroyo no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra - a busca em grafos | gesto: visitar. Na busca em largura, oito vertices saem dele e
+  // param no alto do campo, e ele os visita camada por camada, dos mais perto para os mais longe: cada
+  // visitado atira no aluno. Na busca em profundidade ele larga as camadas e desce por um caminho so
+  // ate o fundo, com a profundidade escrita em cada tiro; do fundo, o caminho todo volta para cima.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Grafos: largura e profundidade",
+    "etapas": [
+      { "nome": "Largura",      "duracao": 10, "anuncio": "busca em largura: camada por camada" },
+      { "nome": "Profundidade", "duracao": 10, "anuncio": "busca em profundidade: ao fundo e de volta" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 110 },
+    "ataques": [
+      { "etapa": "Largura", "estrategia": "WaveAttack", "projetil": "Cidade",
+        "projeteis": 8, "velocidade": 420, "angulo": 0, "intervalo": 0, "cooldown": 20,
+        "regras": [
+          { "motion": { "tipo": "Path", "formaPorIndice": "RotasDeDiagrama", "velocidade": 420, "atraso": 0.05,
+                        "pararNoPonto": 1, "pararPor": 7.5 } },
+          { "indices": [0, 1], "posto": "quadro" },
+          { "indices": [2, 3], "posto": "vetor" },
+          { "indices": [4, 5], "posto": "arvore" },
+          { "indices": [6, 7], "posto": "pilha" }
+        ] },
+      { "etapa": "Largura", "estrategia": "PontosAttack", "projetil": "Ataque",
+        "projeteis": 1, "velocidade": 1, "angulo": 0, "cooldown": 2.0, "pontos": { "posto": "quadro", "mirar": true },
+        "regras": [ { "modifiers": [ { "tipo": "Promessa", "atraso": 0.3, "resolve": 1, "velocidade": 380 } ] } ], "fio": 2 },
+      { "etapa": "Largura", "estrategia": "PontosAttack", "projetil": "Ataque",
+        "projeteis": 1, "velocidade": 1, "angulo": 0, "cooldown": 2.0, "pontos": { "posto": "vetor", "mirar": true },
+        "regras": [ { "modifiers": [ { "tipo": "Promessa", "atraso": 0.65, "resolve": 1, "velocidade": 380 } ] } ] },
+      { "etapa": "Largura", "estrategia": "PontosAttack", "projetil": "Ataque",
+        "projeteis": 1, "velocidade": 1, "angulo": 0, "cooldown": 2.0, "pontos": { "posto": "arvore", "mirar": true },
+        "regras": [ { "modifiers": [ { "tipo": "Promessa", "atraso": 1.0, "resolve": 1, "velocidade": 380 } ] } ] },
+      { "etapa": "Largura", "estrategia": "PontosAttack", "projetil": "Ataque",
+        "projeteis": 1, "velocidade": 1, "angulo": 0, "cooldown": 2.0, "pontos": { "posto": "pilha", "mirar": true },
+        "regras": [ { "modifiers": [ { "tipo": "Promessa", "atraso": 1.35, "resolve": 1, "velocidade": 380 } ] } ] },
+      { "etapa": "Largura", "estrategia": "CircleSpreadAttack", "projetil": "Trabalho",
+        "projeteis": 18, "velocidade": 210, "cooldown": 1.0, "variar": { "giro": 10 } },
+
+      { "etapa": "Profundidade", "estrategia": "WaveAttack", "projetil": "Valor",
+        "projeteis": 16, "velocidade": 400, "angulo": 0, "intervalo": 0.06, "cooldown": 0.9, "variar": { "giro": 34 }, "fio": 4,
+        "regras": [
+          { "motion": { "tipo": "Path", "forma": "Reta", "velocidade": 320, "atraso": 1.6, "mira": "AnguloFixo", "antecipacao": -1.5708 } },
+          { "indices": [0, 8], "animacao": "V1" }, { "indices": [1, 9], "animacao": "V2" }, { "indices": [2, 10], "animacao": "V3" }, { "indices": [3, 11], "animacao": "V4" },
+          { "indices": [4, 12], "animacao": "V5" }, { "indices": [5, 13], "animacao": "V6" }, { "indices": [6, 14], "animacao": "V7" }, { "indices": [7, 15], "animacao": "V8" }
+        ] }
+    ]
+  }
+}

@@ -179,3 +179,35 @@ TEST_CASE("Navegacao: a grade antiga tambem funciona, se um dia voltar") {
     CHECK(Navegacao::Baixo(antiga, 4) == 1);      // volta na coluna
     CHECK(Navegacao::Direita(antiga, 8) == 9);
 }
+
+TEST_CASE("Navegacao: para baixo das optativas esta a secreta, e dela se volta") {
+
+    // Uma obrigatoria, tres colunas de optativas (a primeira com duas) e a secreta separada embaixo delas.
+    const Navegacao::Grade grade = { {0}, {1,2}, {3}, {4}, {5} };
+    const std::vector<float> lados = { 100, 300, 300, 500, 700, 480 };
+    const Navegacao::Separados separados{ {1,2,3}, {5} };
+    CHECK(Navegacao::DescerComSeparados(grade, 1, separados, lados) == 2);   // ainda ha uma na coluna
+    CHECK(Navegacao::DescerComSeparados(grade, 2, separados, lados) == 5);
+    CHECK(Navegacao::DescerComSeparados(grade, 4, separados, lados) == 5);
+    CHECK(Navegacao::SubirComSeparados(grade, 3, separados, lados) == 5);    // a volta
+    CHECK(Navegacao::SubirComSeparados(grade, 5, separados, lados) == 3);    // a mais perto
+    CHECK(Navegacao::DescerComSeparados(grade, 5, separados, lados) == 3);
+    CHECK(Navegacao::DescerComSeparados(grade, 0, separados, lados) == 0);   // a obrigatoria nao esta em cima dela
+    // sem secreta a vista, como sempre
+    CHECK(Navegacao::DescerComSeparados(grade, 2, {}, lados) == 1);
+    CHECK(Navegacao::DescerComSeparados(grade, 3, {}, lados) == 3);
+}
+
+TEST_CASE("Navegacao: com as alturas, a seta do lado vai para o mais perto na tela") {
+
+    // A coluna de quatro e a de dois sao centradas: as linhas nao se alinham.
+    const Navegacao::Grade grade = { {0,1,2,3}, {4,5}, {6} };
+    const std::vector<float> alturas = { 211, 329, 447, 565, 329, 447, 388 };
+    CHECK(Navegacao::Direita(grade, 0, alturas) == 4);
+    CHECK(Navegacao::Direita(grade, 1, alturas) == 4);
+    CHECK(Navegacao::Direita(grade, 2, alturas) == 5);
+    CHECK(Navegacao::Direita(grade, 3, alturas) == 5);
+    CHECK(Navegacao::Esquerda(grade, 5, alturas) == 2);
+    CHECK(Navegacao::Esquerda(grade, 6, alturas) == 4);   // no empate, o de cima
+    CHECK(Navegacao::Direita(grade, 6, alturas) == 1);    // e a volta continua valendo
+}

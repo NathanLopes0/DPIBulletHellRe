@@ -4,6 +4,9 @@
 
 #include "BattleHUD.h"
 
+#include <algorithm>
+#include <array>
+
 #include "Battle.h"
 #include "../../Attacks/Fase.h"
 #include "../Scene.h"
@@ -21,12 +24,16 @@ BattleHUD::BattleHUD(Scene *scene)
 {
     // ---- Criação de objetos POWER_ICON que seguem o player ----- // ----
     const size_t quantos = scene->GetGame() ? scene->GetGame()->QuantosJogadores() : 1;
+    const auto* battle = dynamic_cast<const Battle*>(scene);
 
     for (size_t quem = 0; quem < quantos; ++quem) {
 
         std::vector<Actor*> doJogador;
+        const Player* player = battle ? battle->JogadorEm(quem) : nullptr;
+        const size_t cabem = player ? static_cast<size_t>(std::max(0, player->CabemNoBolso())) : 0;
+        const size_t orbes = std::clamp(cabem, kOrbesPorJogador, kMaximoDeOrbes);
 
-        for (size_t i = 0; i < kOrbesPorJogador; ++i) {
+        for (size_t i = 0; i < orbes; ++i) {
 
             // Cria o Actor que vai segurar a sprite e a posição.
             auto orbActor = std::make_unique<Actor>(scene);
@@ -76,11 +83,15 @@ void BattleHUD::UpdateVisualOrbs(float deltaTime) {
     const float breathing = std::sin(mPulseTimer * 3.0f) * 5.0f;
     const float currentDist = ORB_DISTANCE + breathing;
 
-    // Offsets (Direita, Baixo, Esquerda)
-    const std::vector<Vector2> offsets = {
+    // Offsets (Direita, Baixo, Esquerda), e os do bolso maior: as duas diagonais de baixo e em cima.
+    const float diagonal = currentDist * 0.70710678f;
+    const std::array<Vector2, kMaximoDeOrbes> offsets = {
         Vector2(currentDist, 0.0f),
         Vector2(0.0f, currentDist),
-        Vector2(-currentDist, 0.0f)
+        Vector2(-currentDist, 0.0f),
+        Vector2(diagonal, diagonal),
+        Vector2(-diagonal, diagonal),
+        Vector2(0.0f, -currentDist)
     };
 
     for (size_t quem = 0; quem < jogadores.size() && quem < mOrbesPorJogador.size(); ++quem) {

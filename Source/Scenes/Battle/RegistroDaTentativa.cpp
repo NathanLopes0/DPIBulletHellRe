@@ -9,6 +9,8 @@
 #include "Battle.h"
 #include "../../Motor/Game.h"
 #include "../../Curso/MateriasArquivo.h"
+#include "../../Curso/SemestreArquivo.h"
+#include "../../Curso/Aprendizados/Caderno.h"
 #include "../../Aluno/Matricula.h"
 #include "../../Regras/Nota.h"
 #include "../../Motor/Relogio.h"
@@ -41,6 +43,14 @@ void RegistroDaTentativa::AoComecar(Battle& b) {
     t.ajuste = b.AjusteDaProva().nivel;
     t.comPapeis = b.GetGame()->Condicao().Ligada(Experimento::Mecanica::Papeis);
     if (const Orientador* o = b.OrientadorEmCampo()) t.orientador = o->Professor();
+    // A prova do Modo Semestre diz que e do semestre, qual e e com que caderno comecou (formato 7): a
+    // analise a separa das do curso (requisitos-semestre.md, D11).
+    const Semestre::Andamento* semestre = b.GetGame()->EmSemestre() ? b.GetGame()->SemestreEmCurso() : nullptr;
+    if (semestre) {
+        t.etapa = semestre->Feitas() + 1;
+        t.semestre = b.GetGame()->SementeDoSemestre();
+        t.substitutiva = semestre->NaSubstitutiva();
+    }
 
     // O jogador i E a sessao i: e assim que Battle::CriarJogadores os cria.
     const auto& sessoes = b.GetGame()->Sessoes();
@@ -50,6 +60,11 @@ void RegistroDaTentativa::AoComecar(Battle& b) {
         j.matricula = i < sessoes.size() ? sessoes[i].matricula : "";
         if (j.matricula.empty()) j.matricula = Matricula::kVisitante;
         j.visitante = j.matricula == Matricula::kVisitante;
+        if (semestre) {
+            j.aprendizados = Aprendizados::Chaves(semestre->Caderno(i));
+            j.melhorias = HorasDoSemestre::Chaves(
+                HorasDoSemestre::NiveisDe(Semestre::Carregadas().horas, semestre->Melhorias(i)));
+        }
         t.jogadores.push_back(j);
     }
     if (t.jogadores.size() == 2) {
@@ -136,7 +151,7 @@ void RegistroDaTentativa::AoAcertarDePerto(Battle& b, const Player& aluno) {
     if (!mTentativa.fases.empty()) ++mTentativa.fases.back().acertosDePerto;
 }
 
-void RegistroDaTentativa::AoRaspar(Battle& b, const Player& aluno) {
+void RegistroDaTentativa::AoRaspar(Battle& b, const Player& aluno, const BossProjectile&) {
     if (!Anotando()) return;
     if (auto* r = De(b, &aluno)) ++r->raspoes;
     if (!mTentativa.fases.empty()) ++mTentativa.fases.back().raspoes;
@@ -157,7 +172,7 @@ void RegistroDaTentativa::AoIrNoAluno(Battle& b, const Player& alvo) {
     }
 }
 
-void RegistroDaTentativa::AoPegarPontoExtra(Battle& b, const Player& aluno) {
+void RegistroDaTentativa::AoPegarPontoExtra(Battle& b, const Player& aluno, const bool /*coube*/) {
     if (!Anotando()) return;
     if (auto* r = De(b, &aluno)) ++r->pontosExtrasPegos;
 }

@@ -73,3 +73,45 @@ TEST_CASE("Intercambio: um relogio invalido nunca troca nem avisa") {
         CHECK_FALSE(Intercambio::Avisando(r));
     }
 }
+
+TEST_CASE("Intercambio: a proximidade cresce por igual ate a troca, e recomeca do zero") {
+    Intercambio::Relogio r{8.0f, 1.5f, 0.0f};
+    CHECK(Intercambio::Proximidade(r, 3.0f) == doctest::Approx(0.0f));
+    r.t = 5.0f;
+    CHECK(Intercambio::Proximidade(r, 3.0f) == doctest::Approx(0.0f));
+    r.t = 6.5f;
+    CHECK(Intercambio::Proximidade(r, 3.0f) == doctest::Approx(0.5f));
+    r.t = 7.999f;
+    CHECK(Intercambio::Proximidade(r, 3.0f) > 0.99f);
+    REQUIRE(Intercambio::Avancar(r, 0.01f));
+    CHECK(Intercambio::Proximidade(r, 3.0f) == doctest::Approx(0.0f));
+
+    // Um periodo mais curto que o preparo, e um relogio que nunca troca.
+    CHECK(Intercambio::Proximidade({2.0f, 0.5f, 1.0f}, 3.0f) == doctest::Approx(0.5f));
+    CHECK(Intercambio::Proximidade({}, 3.0f) == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Intercambio: o pulso acelera, e chega a troca aceso") {
+    int primeira = 0, segunda = 0;
+    bool subindo = true;
+    float antes = Intercambio::Pulso(0.0f);
+    CHECK(antes == doctest::Approx(0.0f));
+    for (int k = 1; k <= 1000; ++k) {
+        const float p = static_cast<float>(k) / 1000.0f;
+        const float agora = Intercambio::Pulso(p);
+        if (subindo && agora < antes) ++(p < 0.5f ? primeira : segunda);
+        subindo = agora >= antes;
+        antes = agora;
+    }
+    CHECK(segunda > primeira);
+    CHECK(Intercambio::Pulso(1.0f) == doctest::Approx(1.0f));
+}
+
+TEST_CASE("Intercambio: o caminho sai do aluno, chega no destino e passa por cima") {
+    const Vector2 de(200, 680), ate(1000, 600);
+    CHECK(Intercambio::NoCaminho(de, ate, 46.0f, 0.0f).x == doctest::Approx(200.0f));
+    CHECK(Intercambio::NoCaminho(de, ate, 46.0f, 1.0f).y == doctest::Approx(600.0f));
+    const Vector2 meio = Intercambio::NoCaminho(de, ate, 46.0f, 0.5f);
+    CHECK(meio.x == doctest::Approx(600.0f));
+    CHECK(meio.y == doctest::Approx(594.0f));
+}

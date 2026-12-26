@@ -39,7 +39,7 @@ Player::Player(Scene* scene, const size_t quem) : Actor(scene), mQuem(quem) {
     // A aparencia vem do perfil, e nao de um caminho fixo; o sprite antigo e o plano B.
     std::string folha = Caminhos::Asset("Player/DPIBHPlayer.png");
     std::string atlas = Caminhos::Asset("Player/DPIBHPlayer.json");
-    const Personagens::Composta composta = MinhaPersonagem();
+    const Personagens::Composta composta = MinhaPersonagem(GetScene()->GetGame()->ComCapelo(mQuem));
     if (composta.ok) {
         folha = composta.chaveDaTextura;   // ja esta no cache de texturas
         atlas = composta.atlas;
@@ -58,17 +58,9 @@ Player::Player(Scene* scene, const size_t quem) : Actor(scene), mQuem(quem) {
     colisor->SetTag(ColliderTag::Player);
 }
 
-Personagens::Composta Player::MinhaPersonagem() {
+Personagens::Composta Player::MinhaPersonagem(const bool comCapelo) {
     Game* game = GetScene()->GetGame();
-    return Personagens::Compor(game, Personagens::Carregado(), game->AparenciaDe(mQuem), game->Formado(mQuem));
-}
-
-void Player::RecomporPersonagem() {
-    const Personagens::Composta composta = MinhaPersonagem();
-    if (!composta.ok) return;   // fica a de antes
-    mDesenho->LoadSpriteSheet(composta.chaveDaTextura, composta.atlas);
-    // Mesmo que a luta tenha acabado no meio de uma piscada.
-    mDesenho->SetIsVisible(true);
+    return Personagens::Compor(game, Personagens::Carregado(), game->AparenciaDe(mQuem), comCapelo);
 }
 
 void Player::DefinirInvencivel(const bool invencivel) {
@@ -93,6 +85,7 @@ void Player::OnUpdate(const float deltaTime) {
     AtualizarCamera();
     PrenderNoCampo();
     AndarNaPlataforma(deltaTime);
+    AtualizarBalanco(deltaTime);
     // Cada um so anda o relogio dele; quem pinta e um so.
     AtualizarCorrente(deltaTime);
     mTempoDeImpulso = std::max(0.0f, mTempoDeImpulso - deltaTime);
@@ -111,8 +104,9 @@ void Player::LerManche(const Uint8* keyState) {
     // e o piloto da simulacao, que a escreve direto, a devolve.
     const Vector2 daPlataforma = mCorpo->GetVelocity();
     // O piloto da simulacao nao segura o foco: a medida e a de sempre. Com --em-foco, segura - a
-    // medida do fio da dupla. Sem piloto, o manche abaixo decide.
-    mFocado = GetScene()->GetGame()->ConfiguracaoDaSimulacao().emFoco;
+    // medida do fio da dupla (Game::FocoDoPiloto) -, e com a classe Foco do semestre tambem. Sem piloto, o
+    // manche abaixo decide.
+    mFocado = mFocoLiberado && (GetScene()->GetGame()->FocoDoPiloto() || mPiloto.SeguraOFoco(*this));
     if (mPiloto.Dirigir(*this, *mCorpo, mAndando)) {
         if (mChao) {
             mIntencao = mCorpo->GetVelocity();
@@ -123,15 +117,14 @@ void Player::LerManche(const Uint8* keyState) {
 
     // A velocidade e lida com o fator da corrente e o do foco; kVelocidade fica intacta.
     const Painel::Jogador eu = MeuPainel();
-    mFocado = Painel::FocoApertado(keyState, eu);
+    mFocado = mFocoLiberado && Painel::FocoApertado(keyState, eu);
     const float velocidade = VelocidadeDeAndar();
 
-    float vx = 0.0f;
-    float vy = 0.0f;
-    if (Painel::Apertado(keyState, eu, Painel::Direcao::Cima)) vy -= velocidade;
-    else if (Painel::Apertado(keyState, eu, Painel::Direcao::Baixo)) vy += velocidade;
-    if (Painel::Apertado(keyState, eu, Painel::Direcao::Esquerda)) vx -= velocidade;
-    else if (Painel::Apertado(keyState, eu, Painel::Direcao::Direita)) vx += velocidade;
+    const auto apertado = [&](const Painel::Direcao d) { return Painel::Apertado(keyState, eu, d); };
+    const int x = mEixoX.Ler(apertado(Painel::Direcao::Esquerda), apertado(Painel::Direcao::Direita));
+    const int y = mEixoY.Ler(apertado(Painel::Direcao::Cima), apertado(Painel::Direcao::Baixo));
+    const float vx = velocidade * static_cast<float>(x);
+    const float vy = velocidade * static_cast<float>(y);
 
     mAndando = vx != 0.0f || vy != 0.0f;
     if (mChao) {
@@ -172,8 +165,9 @@ void Player::AndarNaPlataforma(const float deltaTime) {
 }
 
 void Player::LerBotaoDeTiro(const Uint8* keyState) {
-    // A sobrecarga trava o tiro, e o branco tambem. O piloto da simulacao atira sempre que pode (--atira).
-    if (mTempoDeSobrecarga > 0.0f || mDeBranco) return;
+    // A sobrecarga trava o tiro, o branco tambem, e o foco de quem enche o lote. O piloto da simulacao atira
+    // sempre que pode (--atira).
+    if (TiroTravado() || (mFocado && mSeguraOTiroNoFoco)) return;
     const bool atira = GetScene()->GetGame()->ConfiguracaoDaSimulacao().atira ||
                        Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Um);
     if (atira) Atirar();
@@ -214,16 +208,17 @@ void Player::Atirar() {
         ++mDisparos;
     }
 
-    auto* audio = mScene->GetGame()->GetAudio();
-    audio->SetSoundVolume(audio->PlaySound("plst00.wav", false, "tiro", LimiteDeSom::kTiro), kVolumeDoTiro);
+    mScene->GetGame()->GetAudio()->TocarVariacao(LimiteDeSom::kSomDoTiro, LimiteDeSom::kTiro, kVolumeDoTiro);
 
     mRecargaDoTiro = kEntreTiros;
+    // No foco o aluno mira um vao: o corpo fica quieto.
+    if (!mFocado) mBalanco.Golpear();
 }
 
 void Player::LerBotaoDoPontoExtra(const Uint8* keyState) {
 
-    if (!Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Dois)) return;
-    if (mPontosExtras <= 0 || mEsperaDoPontoExtra > 0.0f) return;
+    if (!PodeGastarPontoExtra()) return;
+    if (!Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Dois) && !mPiloto.GastaOPontoExtra(*this)) return;
 
     mPontosExtras--;
     auto* battle = dynamic_cast<Battle*>(GetScene());
@@ -268,6 +263,17 @@ void Player::AtualizarInvencibilidade(const float deltaTime) {
 
 void Player::AtualizarAnimacao() {
     mDesenho->SetAnimation(mAndando ? "Moving" : "Idle");
+}
+
+void Player::AtualizarBalanco(const float deltaTime) {
+    Vector2 andou = mOndeEstava ? GetPosition() - *mOndeEstava : Vector2::Zero;
+    mOndeEstava = GetPosition();
+    // Preso na camera, quem anda e o mundo.
+    if (mNaCamera) andou = mIntencaoDaCamera * deltaTime;
+    // A direita dele, que gira com ele no modo de plataforma.
+    const float giro = -GetRotation();
+    mBalanco.Passar(deltaTime, Vector2::Dot(andou, Vector2(std::cos(giro), std::sin(giro))), andou.Length());
+    mDesenho->DefinirBalanco(mBalanco.Inclinacao(), mBalanco.Recuo(), mBalanco.Respiro());
 }
 
 void Player::DescontarRecarga(const float deltaTime) {
@@ -338,7 +344,7 @@ void Player::AtualizarCorDoEstado() {
         mDesenho->SetColor(rg, rg, 255);
         return;
     }
-    if (mTempoDeSobrecarga > 0.0f) {
+    if (TravadoPelaSobrecarga()) {
         const Uint8 gb = Onda(mPulsoDaSobrecarga);
         mDesenho->SetColor(255, gb, gb);
         return;
@@ -383,6 +389,7 @@ PlayerProjectile* Player::DispararExtra(const Vector2 onde, const Vector2 rumo) 
     auto* projeteis = battle ? battle->GerenteDeProjeteis() : nullptr;
     if (!projeteis) return nullptr;
     auto tiro = std::make_unique<PlayerProjectile>(GetScene(), this, mQuem, false);
+    tiro->mExtra = true;
     // Ativar poe o tiro onde o dono esta: o lugar dele vem depois.
     tiro->ActivateProjectile();
     tiro->SetPosition(onde);
@@ -424,6 +431,13 @@ void Player::AtualizarReforco(const float deltaTime) {
     if (mTempoDeReforco <= 0.0f && mDesenho) mDesenho->DefinirRastroDeCor(false, SDL_Color{});
 }
 
-void Player::GanharPontoExtra() {
-    mPontosExtras = Math::Clamp(mPontosExtras + 1, 0, kMaximoDePontosExtras);
+bool Player::GanharPontoExtra() {
+    const int antes = mPontosExtras;
+    mPontosExtras = PontoExtra::MaisUm(mBolso, antes);
+    return mPontosExtras > antes;
+}
+
+void Player::DefinirBolso(const PontoExtra::Bolso& bolso) {
+    mBolso = bolso;
+    mPontosExtras = bolso.comeca;
 }

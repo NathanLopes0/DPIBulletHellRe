@@ -6,10 +6,14 @@
 
 #include <array>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "Cosmeticos.h"
+#include "HorasDoSemestre.h"
+#include "RecordeDoSemestre.h"
 #include "../Regras/Dificuldade.h"
 #include "../Regras/Nota.h"
 
@@ -81,12 +85,59 @@ public:
     /// Quantos TCCs aprovados do aluno o professor desta materia orientou.
     [[nodiscard]] int Orientacoes(int materia) const;
 
-    /// As atividades complementares cumpridas (Horas.h), pela chave. Devolve se a chave e nova.
+    /// O que a ficha marca pela chave: os desafios (Mencoes.h), o que ja foi revelado e festejado
+    /// (Materias::ChaveDaRevelacao e as vizinhas dela). Devolve se a chave e nova.
     bool RegistrarAtividade(const std::string& chave) { return !chave.empty() && mAtividades.insert(chave).second; }
-    /// Tira uma atividade (a tecla de desenvolvedor que desfaz as matriculas). Devolve se havia.
+    /// Tira uma atividade (a tecla de desenvolvedor que refaz as festas). Devolve se havia.
     bool EsquecerAtividade(const std::string& chave) { return mAtividades.erase(chave) > 0; }
     [[nodiscard]] const std::set<std::string>& Atividades() const { return mAtividades; }
     void RestaurarAtividades(std::set<std::string> chaves) { mAtividades = std::move(chaves); }
+
+    // ---- O Modo Semestre (RecordeDoSemestre.h; versao 13 da ficha) ----
+    // As provas do semestre nao mexem nos recordes das materias (D11): o semestre tem o recorde dele.
+
+    // Sozinho e em dupla sao dois recordes, como nas materias.
+
+    /// Um semestre que acabou: fica, se for o melhor naquele modo (RecordeDoSemestre::Melhor). Devolve se
+    /// ficou.
+    bool RegistrarSemestre(const RecordeDoSemestre::Marca& marca, Modo modo = Modo::Solo);
+    /// O melhor semestre num modo; vazio se o aluno nunca terminou um assim.
+    [[nodiscard]] const std::optional<RecordeDoSemestre::Marca>& MelhorSemestre(const Modo modo = Modo::Solo) const {
+        return modo == Modo::Dupla ? mMelhorSemestreEmDupla : mMelhorSemestre;
+    }
+    void RestaurarMelhorSemestre(std::optional<RecordeDoSemestre::Marca> marca, const Modo modo = Modo::Solo) {
+        (modo == Modo::Dupla ? mMelhorSemestreEmDupla : mMelhorSemestre) = std::move(marca);
+    }
+
+    /// As mencoes do semestre ganhas, pela chave (RecordeDoSemestre::Chave). Devolve se a chave e nova.
+    bool RegistrarMencaoDoSemestre(const std::string& chave) {
+        return !chave.empty() && mMencoesDoSemestre.insert(chave).second;
+    }
+    [[nodiscard]] const std::set<std::string>& MencoesDoSemestre() const { return mMencoesDoSemestre; }
+    void RestaurarMencoesDoSemestre(std::set<std::string> chaves) { mMencoesDoSemestre = std::move(chaves); }
+    [[nodiscard]] bool TemMencaoDoSemestre(const RecordeDoSemestre::Mencao m) const {
+        return mMencoesDoSemestre.count(RecordeDoSemestre::Chave(m)) > 0;
+    }
+    /// As mencoes de um semestre que acabou, e as classes que ele fechou: a que completa todas da a dourada.
+    /// Devolve so as novas, na ordem de RecordeDoSemestre::kTodas.
+    std::vector<RecordeDoSemestre::Mencao> RegistrarMencoes(const RecordeDoSemestre::Marca& marca,
+                                                            const RecordeDoSemestre::Jeito& jeito);
+    /// As classes de que ele ja fechou o combo, em qualquer semestre (RecordeDoSemestre::kClasses).
+    [[nodiscard]] const std::set<std::string>& ClassesFechadas() const { return mClassesFechadas; }
+    void RestaurarClassesFechadas(std::set<std::string> chaves) { mClassesFechadas = std::move(chaves); }
+    /// O broche que aparece ao lado do nome: a chave de uma mencao do semestre que ele tem; vazia, nenhum.
+    [[nodiscard]] const std::string& Broche() const { return mBroche; }
+    /// Poe a mencao ao lado do nome, ou a tira se ja e ela. Sem a mencao, nada muda. Devolve se mudou.
+    bool AlternarBroche(RecordeDoSemestre::Mencao m);
+
+    /// As horas complementares por gastar e as melhorias que elas compraram (HorasDoSemestre.h). Do aluno,
+    /// e as mesmas sozinho e em dupla.
+    [[nodiscard]] const HorasDoSemestre::Carteira& CarteiraDoSemestre() const { return mCarteiraDoSemestre; }
+    void RestaurarCarteiraDoSemestre(HorasDoSemestre::Carteira carteira) { mCarteiraDoSemestre = carteira; }
+
+    /// Os cosmeticos que as horas compraram, e os que ele usa (Cosmeticos.h). So aparencia.
+    [[nodiscard]] const Cosmeticos::Armario& ArmarioDeCosmeticos() const { return mArmario; }
+    void RestaurarArmario(Cosmeticos::Armario armario) { mArmario = std::move(armario); }
 
     /// Quantas das materias listadas estao aprovadas.
     [[nodiscard]] int QuantasAprovadas(const std::vector<int>& materias) const;
@@ -149,8 +200,18 @@ private:
     /// Um registro por materia, e nao mapas paralelos.
     std::map<int, Entrada> mPorMateria;
 
-    /// As chaves das atividades complementares cumpridas: do aluno, e nao de uma materia.
+    /// As chaves do que a ficha marca: do aluno, e nao de uma materia. As das horas complementares de
+    /// antes ("virada", "fase-limpa@INF213") ficam na ficha de quem as tem, e nao valem nada.
     std::set<std::string> mAtividades;
+
+    /// O melhor semestre e as mencoes dele: do aluno, e nao de uma materia.
+    std::optional<RecordeDoSemestre::Marca> mMelhorSemestre;
+    std::optional<RecordeDoSemestre::Marca> mMelhorSemestreEmDupla;
+    std::set<std::string> mMencoesDoSemestre;
+    std::set<std::string> mClassesFechadas;
+    std::string mBroche;
+    HorasDoSemestre::Carteira mCarteiraDoSemestre;
+    Cosmeticos::Armario mArmario;
 
     /// O registro de uma materia, ou um vazio.
     [[nodiscard]] const Entrada& Ver(int materia) const;

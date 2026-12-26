@@ -106,14 +106,12 @@ private:
     static constexpr Uint8 kRetratoApagado = 90;
 
     [[nodiscard]] static Painel::Jogador DoAluno(int aluno);
-    [[nodiscard]] static Vector3 ParaVector3(const SDL_Color& cor);
     [[nodiscard]] SDL_Color CorDoAluno(int aluno) const;
     [[nodiscard]] bool EmDupla() const { return mVotacao.Alunos() > 1; }
 
     /// Um texto centrado em 'onde', que encolhe para caber na largura.
     Actor* Texto(const std::string& conteudo, const Vector2& onde, int tamanho,
                  int largura, const Vector3& cor, int linhas = 1);
-    static void Escrever(Actor* ator, const std::string& texto, const Vector3& cor);
 
     void CriarCabecalho();
     void CriarCartao(int indice);
@@ -124,6 +122,10 @@ private:
     [[nodiscard]] static SDL_Color CorDaMarca(Poder::Marca marca);
     void CriarCursores();
     void CriarRodape();
+    /// O que se escolhe aqui, com o nome do botao do poder.
+    [[nodiscard]] std::string Explicacao() const;
+    Actor* mExplicacao = nullptr;
+    std::string mExplicado;
 
     /// Redesenha cursores, selos e a linha de estado a partir da votacao.
     void Atualizar();

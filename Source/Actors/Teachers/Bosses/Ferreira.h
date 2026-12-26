@@ -51,7 +51,6 @@ public:
     ~Ferreira() override;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     /// O de cada prova: na dos poderes, menos (o poder ja multiplica os acertos).
     [[nodiscard]] float FatorDoGanho() const override { return JogosDigitais::FatorDoGanhoDa(mFase); }
     /// De lado nos creditos o tiro nele nao conta; com o menu dele aberto o jogo esta pausado; e com o
@@ -111,17 +110,12 @@ private:
     /// Uma peca que anda sozinha, em linha reta: o motor a move, e quem olha o campo (o piloto da
     /// simulacao) ve para onde ela vai.
     BossProjectile* PecaAndando(const char* gatilho, Vector2 onde, const std::string& cara, Vector2 velocidade);
-    /// Os 'ps' de um disparo de 'centro' e 'abertura' (graus) ja andando, como o WaveAttack os poria.
-    static void DarVelocidade(const std::vector<BossProjectile*>& ps, float centro, float abertura, float velocidade);
     /// Um anel inteiro e um leque mirado no aluno, saindo do professor.
     std::vector<BossProjectile*> Anel(const char* gatilho, int quantos, float velocidade, const std::string& cara);
     std::vector<BossProjectile*> Leque(const char* gatilho, int quantos, float abertura, float velocidade,
                                        const std::string& cara);
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
     [[nodiscard]] static Vector2 VelocidadeDe(const BossProjectile* p);
-    [[nodiscard]] std::vector<Player*> Jogadores() const;
     [[nodiscard]] static float RaioDe(const Player* aluno);
-    [[nodiscard]] bool NoCampo(Vector2 p, float folga = 0.0f) const;
     [[nodiscard]] float Nota() const;
     /// O campo, para a camada pura.
     [[nodiscard]] JogosDigitais::Campo CampoPuro() const;
@@ -165,9 +159,6 @@ private:
     static constexpr int kOrdemDasEtiquetas = 98;
 
     float mRelogio = 0.0f;
-    std::optional<Vector2> mAlvo;
-    /// O professor varre o alto: 'periodo' segundos de um lado ao outro e de volta.
-    void Varrer(float t, float amplitude, float periodo);
 
     /// Os tiros soltos da prova em curso (os aneis e os leques), para quem precisa deles depois.
     std::vector<BossProjectile*> mTiros;

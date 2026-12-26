@@ -18,7 +18,12 @@ namespace Ficha {
     /// A versao do formato, gravada em todo arquivo.
     /// 12: a nota extra dos recordes 100 ("extra", "extraDupla", "extraDificil",
     /// "extraDuplaDificil"), que desempata os 100 no ranking.
-    inline constexpr int kVersaoAtual = 12;
+    /// 13: o Modo Semestre - o melhor semestre ("semestre") e as mencoes dele ("mencoesDoSemestre").
+    /// A "sequencia" das provas dele entrou depois, opcional: sem ela, a primeira. E o melhor semestre em
+    /// dupla ("semestreDupla", com o "parceiro") tambem, e depois as horas complementares dele, com as
+    /// melhorias que elas compraram ("horasDoSemestre"): sem elas, nenhuma. Os "cosmeticos", tambem, e as "classesFechadas" (as que ja
+    /// tiveram o combo, para a mencao dourada) e o "broche" que aparece ao lado do nome.
+    inline constexpr int kVersaoAtual = 13;
 
     struct Dados {
         std::string matricula;   ///< A forma canonica, ver Matricula.h.

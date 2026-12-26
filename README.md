@@ -42,11 +42,14 @@ vezes do painel:
 | **Manche** | setas | W A S D | move o aluno e escolhe nas telas |
 | **Botão 1** | Espaço | F | lança Dúvidas (segurado, atira sem parar); confirma; digita |
 | **Botão 2** | B | E | volta e apaga; na batalha, gasta um Ponto Extra |
-| **Botão 3** | N | H | na criação da personagem, passa do objeto para a cor; na dificuldade, troca a personagem; na seleção, abre o boletim; na dupla, dá um sinal ao parceiro; no TCC, solta o poder do orientador; os dois juntos, no fim da dupla aprovada, fazem o toca aqui |
-| **Botão 4 (foco)** | Shift | Q | segurado na batalha, o aluno anda na **metade da velocidade** e a hitbox aparece; na seleção de fases, troca de aluno(s) |
+| **Botão 3** | N | H | na criação da personagem, passa do objeto para a cor; na dificuldade, troca a personagem; na seleção, abre o boletim; entre as provas do Modo Semestre, abre os seus poderes em detalhe; na dupla, dá um sinal ao parceiro; no TCC, solta o poder do orientador; os dois juntos, no fim da dupla aprovada, fazem o toca aqui |
+| **Botão 4 (foco)** | Shift | Q | segurado na batalha, o aluno anda na **metade da velocidade** e a hitbox (o círculo onde um tiro acerta de verdade, bem menor que o desenho) aparece, só enquanto ele segura; na seleção de fases, troca de aluno(s) |
 | **Start** | P | T | pausa a batalha; na seleção de fases, volta ao menu principal (depois de um "Tem certeza?") |
-| **Select** | O | R | nas telas de menu, abre as Opções |
+| **Select** | O | R | nas telas de menu, abre as Opções; na batalha, pausa e abre as Opções |
 | — | Enter, Esc, 0–9, Backspace | — | atalhos de teclado para quem desenvolve |
+
+**Com um controle no computador**, a tela mostra os botões dele: os símbolos da PlayStation,
+ou as letras do Xbox e da Nintendo. Cada jogador vê o aparelho em que mexeu por último.
 
 > As setas **não são atalho do W A S D**: são o manche do jogador 1, e o W A S D é
 > o do jogador 2.
@@ -54,13 +57,14 @@ vezes do painel:
 ### Uma partida, do começo ao fim
 
 O menu principal tem **Modo Solo**, **Modo Dupla**, **Como Jogar** (o manual, em
-cinco páginas: a matéria, os botões, a personagem, a dupla e as menções), o
+seis páginas de tópicos curtos com imagens: a matéria, os botões, a vida no curso,
+duas da dupla e as menções), o
 **Ranking** e as **Opções**. Uma partida segue assim:
 
 1. **A matrícula.** Cada aluno digita a sua no teclado da tela (o manche escolhe
    a tecla, o Botão 1 digita, o Botão 2 apaga) e confirma em **ENTRAR**. Se a
    matrícula já tem perfil, ele abre com a personagem de sempre; se não, o perfil
-   nasce ali. A tecla **VISITANTE** entra sem se identificar, e nada é gravado.
+   nasce ali. A tecla **MODO VISITANTE** entra sem se identificar, e nada é gravado.
 2. **A personagem.** Quem ainda não passou na INF 110 escolhe entre **Jogar
    agora** (uma personagem sorteada) e **Personalizar personagem**.
 3. **A dificuldade**: Normal ou Difícil (mais abaixo). A escolha é da partida e
@@ -107,16 +111,19 @@ Jogar, e então as matérias. A dupla tem um tutorial próprio (em
 [Em dupla](#em-dupla)).
 
 **O resultado** mostra a nota, se ela bateu o recorde, as fases limpas, os
-acertos sofridos e o que a luta deu: menções novas, horas complementares, o lugar
-na prova da semana e o rival que ficou para trás. Quem reprovou vê a
+acertos sofridos e o que a luta deu: menções novas, o lugar na prova da semana e o
+rival que ficou para trás. Quem reprovou vê a
 **devolutiva**, como numa prova corrigida: a fase em que a nota mais caiu, quanto
-ela custou e o desenho do que mais acertou o aluno. Quem passa no TCC vê
-**FORMADE!**, com a personagem de capelo dos dois lados. O menu só aceita o botão
-depois de um instante, para o tiro que estava apertado não escolher sozinho; no
-gabinete, sem ninguém escolher em 20 segundos, ele volta às matérias.
+ela custou e o desenho do que mais acertou o aluno. Quem passa no TCC vê antes a
+**formatura**: atravessa as Quatro Pilastras da UFV e, do outro lado, recebe o
+capelo e o diploma dos professores das matérias em que já passou, que comemoram
+junto. São cinco segundos, e o Botão 1 pula; o resultado abre por cima da festa,
+com o título **FORMADE!** na primeira vez. O menu só aceita o botão depois de um
+instante, para o tiro que estava apertado não escolher sozinho; no gabinete, sem
+ninguém escolher em 20 segundos, ele volta às matérias.
 
 <p align="center">
-  <img src="Documentacao/imagens/resultado.png" width="49%" alt="A tela de resultado: aprovade, a nota final, as menções novas e as horas complementares">
+  <img src="Documentacao/imagens/resultado.png" width="49%" alt="A tela de resultado: aprovade, a nota final e as menções novas">
   <img src="Documentacao/imagens/dificil.png" width="49%" alt="Uma prova no Difícil, com o selo DIFÍCIL na ponta da faixa da nota">
 </p>
 
@@ -132,9 +139,8 @@ pergunta se quem vem joga sozinho ou em dupla e segue para a matrícula, sem vol
 ao menu. Num gabinete com fila, quem acabou de jogar deixa o próximo entrar na
 hora. Ao voltar de uma batalha, o cursor fica na última matéria escolhida.
 
-**As Opções** (do menu, ou do Select em qualquer tela de menu) têm o volume da
-música e o dos efeitos, a tela cheia (só no computador), a **hitbox** (o círculo
-onde um tiro acerta o aluno de verdade, bem menor que o desenho) e o
+**As Opções** (do menu, da pausa da batalha, ou do Select em qualquer tela de menu e na luta) têm o volume da
+música e o dos efeitos, a tela cheia (só no computador) e o
 **daltonismo**: deuteranopia, protanopia ou tritanopia. Ligado, o jogo ajusta
 todas as cores — imagens, linhas, caixas e texto — para aquela visão (a simulação
 de Machado, Oliveira e Fernandes e a correção de Fidaner). As opções são da
@@ -185,7 +191,9 @@ contagem **3, 2, 1** dá tempo de achar o aluno no meio dos tiros.
   uma estrela e três riscos azuis quando um tiro passa raspando.
 
 O fundo do campo é um caderno quadriculado no escuro, para os tiros saltarem aos
-olhos.
+olhos. Na abertura e a cada troca de fase, um desenho da matéria aparece sem foco e
+some antes de a luta esquentar. Quando chega a prova final, o fundo esquenta para o
+vermelho escuro e fica assim até o fim.
 
 ## A nota
 
@@ -194,13 +202,14 @@ anterior fica guardada na ficha, mas não é o ponto de partida). Cada professor
 **três fases de 20 segundos** (as etapas do TCC duram 30), e o fim da terceira
 decide: abaixo de 40 reprova, e com 60 ou mais aprova. Entre 40 e 59, vem a **fase
 final**, o exame, a última chance de passar. Quem termina com **100** também a joga:
-é o **teste final**, que acende na faixa da nota quando ela chega à nota cheia.
+é o **teste final**.
 
 A **barra da nota**, na base da tela, tem duas marcas: a âmbar no 40 (o exame) e a
 verde no 60 (a aprovação). Ela corre atrás da nota em vez de saltar: um acerto
 sofrido deixa um **rastro vermelho** do que foi perdido, e a barra sacode; a nota
-que sobe dá um clarão. Abaixo do 40 a moldura pulsa em vermelho, e no 100 brilha em
-ouro.
+que sobe dá um clarão. Abaixo do 40 a moldura pulsa em vermelho, e no 100 a barra
+inteira fica dourada, com raiozinhos passando por ela. No terceiro acerto sofrido,
+quando o 100 deixa de ser possível, um "100" dourado se quebra em cima da ponta da barra.
 
 - **Subir até 60 é fácil**: 43 acertos. Acima disso cada ponto custa mais que o
   anterior, e a nota cheia sai por **301 acertos**. Uma batalha de 60 segundos tem
@@ -260,8 +269,8 @@ estão em `Documentacao/requisitos-coop.md` e `requisitos-coop-2.md`.
 professor** (um **v** vermelho em cima do aluno avisa), e, quando os dois acertam
 parecido, ele reveza. O outro fica livre para **cobrir**: derrubar um projétil que
 ia no parceiro vale inteiro, como a fase limpa. Para isso se ver, o projétil
-destrutível que vai num aluno **brilha na cor dele**. Quem foi coberto solta um
-**coração** na cor de quem cobriu: o valeu.
+destrutível que vai num aluno **brilha na cor dele**. Quem foi coberto solta uma
+**joinha** na cor de quem cobriu: o valeu.
 
 **O Ponto Extra é do outro.** Em vez de limpar a tela, um feixe sai de quem o
 gastou e dá ao parceiro um **escudo** que destrói os projéteis do chefe por três
@@ -302,12 +311,14 @@ título estoura em dourado e se ouve uma palma.
 
 <p align="center">
   <img src="Documentacao/imagens/mapa-do-curso.png" width="49%" alt="O mapa do curso, com as matérias aprovadas em verde e a prova da semana marcada">
-  <img src="Documentacao/imagens/optativa.png" width="49%" alt="A ala das optativas, com o painel de matrícula da INF 425: os requisitos e as horas">
+  <img src="Documentacao/imagens/optativa.png" width="49%" alt="A ala das optativas, com o painel do que a INF 425 pede: as menções que o aluno já tem e as que faltam">
 </p>
 
 As matérias formam uma grade, e cada uma abre conforme o que já foi aprovado. Na
-seleção de fases cada matéria é um losango em pixel art, e trocar de matéria acende,
-num lampejo, só a ligação entre as duas.
+seleção de fases cada matéria é um losango em pixel art, verde quando o aluno já passou
+nela, com a maior nota embaixo. Ao trocar de matéria, um risco de luz corre de uma à
+outra, e o caminho até o que a nova abre fica aceso: a trancada diz quanto falta ("TCC
+0 de 2"). Quem escolhe uma leva um carimbo de MATRICULADE antes da batalha.
 
 | Coluna | Matérias | Abre quando |
 |---|---|---|
@@ -316,23 +327,24 @@ num lampejo, só a ligação entre as duas.
 | 2 | INF 250 — Organização de Computadores *(Ricardo)*, INF 220 — Banco de Dados *(Thiago)*, INF 340 — Linguagens de Programação *(Luizinho)*, INF 331 — Linguagens Formais e Autômatos *(Vladimir)*, INF 332 — Projeto e Análise de Algoritmos *(Arroyo)* | INF 213 aprovada |
 | 3 | INF 420 — Inteligência Artificial *(Júlio)*, INF 221 — Engenharia de Software *(Maria Lúcia)*, INF 321 — Programação Web *(Lucas)*, INF 310 — Programação Concorrente e Distribuída *(Vitor)*, INF 451 — Sistemas Operacionais *(Goulart)* | 2 aprovações na coluna 2 |
 | 4 | TCC — Trabalho de Conclusão de Curso *(Hugo)* | 2 aprovações na coluna 3 |
-| optativa | INF 425 — Ciência de Dados *(Daniel)* | INF 213, 5 menções de ouro, 3 "prestando atenção", 1 no Difícil e **25 h** |
-| optativa | INF 429 — Visão Computacional *(Michel)* | INF 213, 4 menções de ouro, 3 "sentar na frente", 2 no Difícil e **20 h** |
-| optativa | INF 491 — Tópicos Especiais, Bioinformática *(Sabrina)* | INF 213, 3 menções de ouro, 3 no Difícil, 2 "prestando atenção", 2 "sentar na frente" e **22 h** |
+| optativa | INF 425 — Ciência de Dados *(Daniel)* | INF 213, 5 menções de ouro, 3 "prestando atenção" e 1 no Difícil |
+| optativa | INF 429 — Visão Computacional *(Michel)* | INF 213, 4 menções de ouro, 3 "sentar na frente" e 2 no Difícil |
+| optativa | INF 491 — Tópicos Especiais, Bioinformática *(Sabrina)* | INF 213, 3 menções de ouro, 3 no Difícil, 2 "prestando atenção" e 2 "sentar na frente" |
+| optativa | INF 281 — Pesquisa Operacional 2 *(Mauro)* | INF 213, 2 menções de ouro, 1 "prestando atenção" e 1 "sentar na frente" |
 | secreta | INF 216 — Projeto e Implementação de Jogos Digitais *(Lucas Ferreira)* | **não aparece** até o aluno ter 10 matérias aprovadas no Difícil e 6 com a nota cheia |
 
-Quem decide tudo isso é `Assets/materias.json`: a ordem, as colunas, as regras de
-desbloqueio, o professor e qual chefe atende cada matéria. Não há lista de
-matérias no C++.
+Quem decide tudo isso é `Assets/materias.json`: a ordem, as regras de
+desbloqueio, o professor e qual chefe atende cada matéria. A coluna de cada uma sai
+dos pré-requisitos dela, e a grade se ajeita sozinha quando entra uma matéria nova.
+Não há lista de matérias no C++.
 
 **As optativas** ficam numa ala à direita da grade: com o cursor passando do TCC, a
-seleção desliza até ela. São **mais difíceis** que as obrigatórias, pedem menções
-além das aprovações e se **compram com horas complementares**: o painel de
-matrícula mostra o que ela pede, item por item, as horas contra o preço e o botão
-de matricular-se. Cada uma puxa para um jeito de jogar (a precisão, o de perto, o
-Difícil), e nenhuma é "a próxima" da outra. A matrícula é uma festinha: as horas
-pagam em fichas douradas, que saltam até o losango. O prêmio é um **orientador
-novo** no TCC.
+seleção desliza até ela. São **mais difíceis** que as obrigatórias e pedem **menções** além das aprovações: o painel ao lado do cartão mostra o que falta, item por item, explica
+os desafios que ela pede ("prestando atenção", "sentar na frente"), e
+a optativa abre sozinha com o último. Cada uma puxa para um jeito de jogar (a
+precisão, o de perto, o Difícil), e nenhuma é "a próxima" da outra. No dia em que ela
+abre há uma festinha: o cursor vai até o losango, que pula e solta faíscas douradas. O
+prêmio é um **orientador novo** no TCC.
 
 **A optativa secreta.** A INF 216 nem aparece, nem no mapa nem no boletim, até a
 regra estar cumprida. Mas os números do jogo **a contam desde o começo** ("Aprovadas:
@@ -352,7 +364,9 @@ INF 213, sem a regra. Vale para uma partida só.
 
 <p align="center">
   <img src="Documentacao/imagens/boletim.png" width="49%" alt="O boletim do semestre: as matérias período a período, as notas, a situação e as menções">
-  <img src="Documentacao/imagens/horas.png" width="49%" alt="O quadro das horas complementares, com o que cada atividade pede e quanto vale">
+  <img src="Documentacao/imagens/horas.png" width="49%" alt="A tela das horas complementares: as cinco melhorias do Modo Semestre, o nível de cada uma e o preço do próximo">
+  <br>
+  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com uma bandeja do RU na cabeça e a vaca do doce de leite atrás, e o começo da grade de cosméticos, com o preço em horas">
 </p>
 
 **As menções.** Passar abre a matéria seguinte; as menções são o que ainda há para
@@ -360,8 +374,8 @@ buscar depois disso. São sete selos por matéria: **B** bronze (aprovação), *
 prata (80), **O** ouro (90), **100** nota cheia, **D** aprovado no Difícil, **2**
 aprovado em dupla e **T** (o professor daquela matéria orientou um TCC seu
 aprovado; o TCC não tem este). E quatro **desafios**, passar jogando de outro
-jeito: **Q** quietinho da turma, sem fazer nenhuma pergunta; **I** intocável, sem
-ser acertado; **A** prestando atenção, com 70% das Dúvidas chegando ao professor; e
+jeito: **Q** quietinhe da turma, sem fazer nenhuma pergunta; **I** intocável, sem
+ser acertado; **A** prestando atenção, com Dúvidas que não erram (até 3 erros a cada 10); e
 **F** sentar na frente, com metade dos acertos feitos de perto. São onze selos por
 matéria e **186 no curso**. Os selos são pixel art pintada por código (moeda para as
 notas, placa para o Difícil, a dupla e o TCC, escudo para os desafios), e quem tira
@@ -371,17 +385,7 @@ matéria.
 **O boletim** (Botão 3 na seleção de fases) mostra as matérias período a período:
 a melhor nota, a situação (aprovade, reprovade, a cursar ou fechada), quantas
 provas foram feitas, o **CR** (a média das melhores notas), as menções e a posição
-no curso. Do boletim, o Botão 3 leva ao ranking da matéria, e o Botão 1, às horas.
-
-**As horas complementares** são feitos de uma prova aprovada, cada um valendo horas
-uma vez. Três contam **por matéria**: uma fase sem levar acerto (2 h), aprovado com
-até 10 acertos sofridos (3 h) e três aprovações na matéria (3 h). As outras valem
-uma vez no curso: a virada (aprovado depois de a nota cair abaixo de 25, 6 h), 15
-raspões numa prova (4 h), 2 Pontos Extras usados (4 h), 10 coberturas ao parceiro
-(5 h), 3 poderes do orientador num TCC (5 h), a prova da semana (5 h) e o pódio
-dela (8 h). A meta é de **100 horas**, e as horas também são **moeda**: as optativas
-se compram com elas. A carga conta tudo o que foi ganho e nunca desce; o que se gasta
-sai do saldo.
+no curso. Do boletim, o Botão 3 leva ao ranking da matéria.
 
 **A prova da semana.** Toda semana, de segunda a domingo, uma matéria obrigatória é
 a prova da semana, e quem a joga enfrenta **a mesma prova**: a mesma semente, a
@@ -395,9 +399,55 @@ pontos.
 
 **O ranking** (do menu, a média do curso; do boletim, a matéria em foco) tem
 **quatro listas**: Normal, Difícil, Normal em dupla e Difícil em dupla. Cada nível
-tem o seu topo. Cada linha traz a personagem do aluno, de capelo para quem já se
-formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
-borrados.
+tem o seu topo. O do curso ganha mais duas, **Semestre** e **Semestre em dupla**, quando
+alguém libera o Modo Semestre. Cada linha traz a personagem do aluno, de capelo para quem
+já se formou, e as matrículas dos **outros** alunos aparecem com os dois últimos dígitos
+borrados. A matrícula **1**, de quem desenvolve o jogo, fica fora de todos os rankings,
+sozinha ou em dupla.
+
+## O Modo Semestre
+
+Quem passa no TCC abre uma terceira resposta na tela da dificuldade: um
+semestre inteiro de uma vez, **oito provas seguidas**, sorteadas das mais fáceis às
+optativas, cada uma mais apertada que a anterior. A cada aprovação o aluno escolhe **um
+de três poderes** da matéria em que acabou de passar, e eles se juntam em combos e
+conexões; embaixo de cada carta há um botão para trocá-la por outra. Em dupla, as conexões
+valem também entre os dois: uma carta de cada um, e a escolha vira conversa. Reprovar encerra o
+semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
+o semestre tem o recorde e o ranking dele. Na tela entre as provas dá para sair, ou fechar o
+jogo, e continuar depois da mesma prova; no meio de uma, não.
+
+**As horas complementares** são o que fica de um semestre para o outro. Cada prova rende
+conforme a nota: 4 h com 90 ou mais, 3 h de 70 a 89 e 2 h de 60 a 69 (a primeira, 3, 2 e 2 h). A
+reprovada rende 1 h, menos com a nota zerada: perder de propósito não rende nada. Três provas com
+70 ou mais já pagam o nível 1 de qualquer melhoria. As horas se
+gastam embaixo da faixa do Modo Semestre, em cinco melhorias de três níveis, que ficam na
+ficha de cada aluno e só valem ali:
+
+| Melhoria | Nível 1 (8 h) | Nível 2 (16 h) | Nível 3 (32 h) |
+|---|---|---|---|
+| **Monitoria** | 1 troca de carta a mais por semestre | 2 trocas | 3 trocas |
+| **Prova Substitutiva** | refaz uma prova reprovada, uma vez por semestre, até a 4ª | até a 6ª | qualquer uma |
+| **Bolsa de Pesquisa** | cada Dúvida respondida vale 4% a mais | 8% | 12% |
+| **Atestado** | o primeiro acerto sofrido em cada prova não tira nota | os 2 primeiros | os 3 primeiros |
+| **Veterane** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
+
+**Os cosméticos** ficam na vitrine, que o botão embaixo das melhorias abre: só aparência, e valem em todas
+as provas do jogo. O aluno usa um de cada tipo ao mesmo tempo, e o provador mostra como fica
+antes de comprar:
+
+| | 3 h | 5 h | 8 h |
+|---|---|---|---|
+| **Cabeça** | Em Obras (um cone) | Pato de Borracha | Tela Azul |
+| | Café na Cabeça | Abacaxi Herdado | Wi-Fi da UFV |
+| **Mascote** | Capivara Veterana | Xerox da Florestal | Colega do Trabalho em Grupo |
+| | Cachorro Gordo do RU | Bug de Estimação | BUG ao Contrário (um dinossauro) |
+| **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Puxa-Saco |
+| | Caneta Emprestada | Lista Voadora | Boleto |
+| **Rastro** | Papel Embaixo da Mesa Bamba | Sono Atrasado | Estudante Gaymer |
+| | Fila do RU | Craque do Intervalo (uma bola no pé) | Prazo Queimando |
+| **Fala** | Kit de Desculpas | Isso Cai na Prova? | Coach de Palco |
+| | Reunião On-line | Veterane Eterne | Saga de Vilão |
 
 ## Os professores
 
@@ -458,18 +508,18 @@ produto cartesiano, casa por casa.
 
 <img src="Documentacao/imagens/prof-luizinho.png" width="480" alt="A prova do Luizinho: o laço que gira desenhando uma espiral de tiros">
 
-Linguagens de Programação, e Teoria da Computação, que ele também dá. Cada fase abre
-com a palavra latina por trás do assunto, e quase tudo é sorteado por luta. Na
-primeira, as **amarrações**: o campo é um programa, cada bloco com a sua declaração
-de `x`, e a busca do nome anda do bloco de dentro para fora até achar quem declara;
-esse bloco responde com um leque de tantos tiros quanto o valor. No fim, `g()` chama
-`f()`, e o escopo estático e o dinâmico dão respostas diferentes. Na segunda, a mesma
-conta em JavaScript, PHP, Python e Haskell: o convertido troca de cor no voo, e o
-resultado ataca do jeito do tipo dele. Na terceira, o programa **Termina** responde
-se cada laço para, e o laço roda, desenhando uma espiral; no fim, o Paradoxo
-pergunta ao Termina sobre ele mesmo até ele se contradizer e estourar. O exame é uma
-exceção subindo pela pilha de chamadas, e cada faixa que não a trata cai em cima do
-aluno.
+Linguagens de Programação, e Teoria da Computação, que ele também dá. Quase tudo é
+sorteado por luta, e todo código do campo é **Pascal**, a linguagem favorita dele, no azul e amarelo do Turbo
+Pascal. Na primeira, as **amarrações**: o campo é um programa com um procedimento
+declarado dentro do outro, e a busca do `x` anda do de dentro para fora até achar quem
+o declara; esse responde com um leque de tantos tiros quanto o valor. No fim, `G`
+chama `F`, e o escopo estático e o dinâmico dão respostas diferentes. Na segunda, os
+**conjuntos**: o campo é um vetor de nove colunas, que pode começar em `1`, em `'a'`
+ou em `60`, e chove nas que cumprem a condição, como `x in ['a'..'c', 'g'..'i']`. Na
+terceira, o programa **Termina** responde se cada laço para, e o laço roda, desenhando
+uma espiral; no fim, o Paradoxo pergunta ao Termina sobre ele mesmo até ele se
+contradizer e estourar. O exame é uma exceção subindo pela pilha de chamadas: cada
+faixa que não a trata cai em cima do aluno, e o programa acaba em `end.`
 
 ### Vladimir — INF 331
 
@@ -520,7 +570,7 @@ deixá-la passar, derrubá-la ou atirar no professor é escolha do aluno. No
 **JavaScript** é a **mesma** `<div>`, com tudo o que o CSS fez, e as regras mudam o
 comportamento dela: o `setInterval` a faz atirar, o `mousemove` a faz seguir o
 aluno, o `Math.random()` a teletransporta, o `cloneNode` a duplica. O **Elixir** é
-uma sala de masmorra ("É perigoso ir sozinho!"): o aluno derrota as gosmas, pega a
+uma sala de masmorra ("É perigoso ir sem ajuda!"): o aluno derrota as gosmas, pega a
 chave e abre o baú antes do professor, que precisa acender as tochas primeiro (o
 tiro as apaga). Com o Elixir, as Dúvidas saem de duas em duas. O exame é o
 **Phoenix**: uma fênix que segue o aluno como o LiveView segue o estado e, se as
@@ -590,9 +640,12 @@ de fogo, água e planta. No começo, o aluno fica em cima de um até o anel fech
 esse é o tipo dele até o fim: o tiro do seu tipo passa, o do tipo que você vence
 você **absorve**, e o do que vence o seu machuca. Depois vêm as **k-médias** (os
 grupos atacam com o tipo da maioria, e os outliers puxam um centróide para fora), o
-**overfitting** (o modelo decora os passos do aluno e atira onde ele costuma estar:
-quem muda o caminho faz o modelo errar) e, no exame, a **matriz de confusão**: cada
-monstrinho mal classificado atira, e o tiro do aluno o corrige.
+**overfitting** (a mira do modelo fica onde o aluno vai estar se continuar andando
+igual; ela trava, e as esferas atiram nela: quem muda o caminho faz o modelo errar, e
+elas abrem) e, no exame, a **matriz de confusão**: cada
+monstrinho mal classificado atira, e o tiro do aluno o corrige. Das k-médias em
+diante, três **esferas** do tipo que vence o do aluno giram em volta do professor e
+atiram: o dano nelas se guarda de uma fase para a outra, e a quebrada não volta.
 
 ### Michel — INF 429, optativa
 
@@ -617,6 +670,21 @@ machuca. No **código**, o aluno carrega uma base: a que pareia com ela (A com T
 com G; no RNA, A com U) não machuca e vale nota; as outras machucam. Na
 **proteína**, a cadeia persegue o aluno, e o tiro dele é a protease. O exame é o
 **sequenciamento**: PCR, shotgun e CRISPR, em que a Cas9 só corta onde o guia casa.
+
+### Mauro — INF 281, optativa
+
+<img src="Documentacao/imagens/prof-mauro.png" width="480" alt="A prova do Mauro: a região viável no meio do campo, com o pivô do Simplex andando para o ótimo, onde está a bala de caramelo, e outra bala jogada para a turma">
+
+Pesquisa Operacional 2. O Mauro dá **bala de caramelo a quem pergunta**, e nesta prova **só as
+balas dão nota**: acertar o professor enche o anel em volta dele, e a cada tantas dúvidas ele joga
+uma em algum lugar do campo. É preciso ir buscá-la, e ela solta uma onda que limpa os tiros em volta. O **Ponto Extra
+dele também é uma bala**, com o mesmo brinde. O resto é ler o problema antes de correr. Na
+**programação linear**, a região viável protege da chuva de restrições, o Simplex só anda pelos
+vértices, e a seta do objetivo diz em qual deles está a bala de verdade (as outras são só o
+papel); na **sensibilidade**, uma restrição aperta. Nas **redes**, os pacotes vão da fonte ao
+destino até alguém atirar nos arcos finos: é o corte mínimo. Na **programação inteira**, o campo
+se divide em dois ramos com o limite de cada um, e o pior é podado (cuidado com o "min z"). O
+exame é a **não linear**: tudo desce para o mínimo mais perto, e só um deles é o global.
 
 ### Lucas Ferreira — INF 216, a optativa secreta
 
@@ -682,11 +750,12 @@ funcionando num campo em miniatura:
 | Daniel | k-médias: dezenas de tiros viram quatro |
 | Michel | câmera escura: o tiro que cruza a parede volta de cabeça para baixo |
 | Sabrina | dupla hélice: um rastro de bases que varre os tiros |
+| Mauro | balas de caramelo: os tiros em volta viram balas, e cada uma pega vale nota |
 | Lucas Ferreira | modo deus: 18 s invencível, com raios que apagam tiros e valem nota |
 
 **O Hugo é blindado**, porque o TCC ainda não está pronto, e cada etapa tem
 objetivos que abrem uma janela em que ele toma dano. Uma maneira é derrubar a tiro
-(as assinaturas, os bugs, a resposta certa da banca, as marcas em vermelho); a outra
+(as assinaturas, os bugs, os slides da apresentação na ordem, as marcas em vermelho); a outra
 é **andar** no meio dos tiros (a reunião de orientação, as referências, a arguição,
 a entrega da versão final). Blindado, ele fica escuro, com um cadeado no peito e um
 escudo de placas, uma por coisa a fazer; aberto, uma mira dourada o cerca com o
@@ -710,8 +779,14 @@ Difícil.
 - **Em dezembro**, os professores e o D do título ganham gorro, a linha do DPI
   encolhe para ele caber, e neva no menu, na seleção de fases e na atração, que troca
   a chamada por "Boas festas, DPI!".
+- **A trilha** é do próprio jogo, no estilo de um console de 16 bits: uma música calma
+  na seleção de fases, uma para as batalhas, uma mais pesada para a sexta e a sétima
+  provas do Modo Semestre, a da última prova dele, a do TCC e a da matéria secreta, que
+  começa devagar. Nas três últimas, a música muda junto com cada fase da luta. As seis
+  variam o mesmo tema, e saem de `Ferramentas/gerar_musicas.py`.
 - **O som** tem limite: o disparo do professor e o tiro do aluno não empilham
-  cópias a ponto de cobrir a música.
+  cópias a ponto de cobrir a música. Cada um dos dois tem quatro variações, para não
+  cansar, e os efeitos também são do próprio jogo (`Ferramentas/gerar_sons.py`).
 
 ## O que fica gravado
 
@@ -719,9 +794,12 @@ Ao lado de `Assets/`, o jogo cria uma pasta `Saves/`:
 
 - **`<matrícula>.json`**: uma ficha por aluno, com a personagem, os recordes de
   cada matéria (sozinho e em dupla, no Normal e no Difícil), as tentativas, as
-  datas de aprovação, o currículo de orientações, as horas complementares e as
-  reprovações seguidas (de onde sai o ajuste de dificuldade). A nota vai para o
-  disco **uma vez, no fim da batalha**.
+  datas de aprovação, o currículo de orientações, as reprovações seguidas (de onde sai
+  o ajuste de dificuldade), o melhor semestre, as horas e melhorias do Modo Semestre
+  e os cosméticos.
+  A nota vai para o disco **uma vez, no fim da batalha**.
+- **`semestre-<matrícula>.json`**: o Modo Semestre que parou entre duas provas, até ele
+  continuar (na dupla, com as duas matrículas). Some quando a prova começa.
 - **`notas.csv`**: a planilha do professor, uma linha por aluno e matéria, com os
   quatro recordes. É regravada a cada batalha e é **derivada** das fichas: apagá-la
   não perde nada.
@@ -734,6 +812,9 @@ Ao lado de `Assets/`, o jogo cria uma pasta `Saves/`:
   sem-brilho`). As colunas, as condições e o cuidado com a privacidade estão em
   `Documentacao/dados-das-tentativas.md`, e o relatório pronto sai de `python3
   Ferramentas/relatorio_tentativas.py`.
+- **`semestre_resumo.html`** e **`semestre_dados.csv`**: os dados gerais do Modo Semestre
+  (poderes, combos, notas, onde param e o que as horas compram), sem matrícula. O primeiro abre
+  no navegador; o segundo tem os dados brutos (`Documentacao/dados-do-semestre.md`).
 
 As chaves dos arquivos são sempre códigos, nunca posições: reordenar as matérias no
 JSON não muda a nota de ninguém.
@@ -769,9 +850,11 @@ acidental e voltando ao menu quando fica parado. O que isso muda, como sair da
 máquina e o pacote para o Ubuntu 20.04 do gabinete, sem internet
 (`Ferramentas/executavel-gabinete.sh`), estão em `Documentacao/gabinete.md`.
 
-Atalhos de desenvolvimento na seleção de fases: **F9** desfaz as matrículas nas
-optativas (as horas voltam) e fecha as secretas; **F10** abre as secretas, com a
-revelação.
+Atalhos de desenvolvimento na seleção de fases: **F9** faz as festas das optativas e
+as revelações acontecerem de novo, e fecha a secreta que o F10 abriu; **F10** abre as
+secretas, com a revelação; **F8** tira as melhorias e os cosméticos e zera as horas
+complementares do Modo Semestre, de quem está jogando, e vale também na tela da
+dificuldade, na das melhorias e na dos cosméticos. Nenhum pede confirmação.
 
 ### Os testes
 
@@ -791,7 +874,7 @@ confiando.
 
 O jogo também **roda sozinho**, sem tela (o modo de simulação: `--batalha`,
 `--piloto`, `--semente`, `--fotos`...), para medir a dificuldade e fotografar. É
-assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 84 batalhas,
+assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 89 batalhas,
 cada professor no Normal e no Difícil, sozinho e em dupla, e o TCC com cada
 orientador, comparadas byte a byte com as gravadas. Uma refatoração tem de dar todas
 idênticas. As fotos deste README saem do mesmo modo:
@@ -801,7 +884,7 @@ idênticas. As fotos deste README saem do mesmo modo:
 AddressSanitizer e UBSan, e as batalhas. As batalhas rodam só as que a mudança pode
 ter mexido (`Ferramentas/batalhas-afetadas.py`): nenhuma para documentação, uma para
 a criação de personagem ou as telas, as do professor para uma mudança num professor,
-e as 84 para o motor e as regras. Os detalhes estão em
+e as 89 para o motor e as regras. Os detalhes estão em
 `Documentacao/build-e-testes.md`.
 
 ### Organização do código
@@ -825,6 +908,7 @@ Source/          o jogo
   Actors/          o aluno, os professores, o orientador, os projéteis
   Attacks/         as estratégias de ataque e os comportamentos de projétil
   Scenes/          as telas: menu, matrícula, personagem, seleção, batalha...
+    Selecao/       as partes da seleção de fases (StageSelect): câmera, linhas, rótulos, cartões...
   Components/      desenho, colisão, física, máquina de estados
   Movements/       o movimento dos professores
 Assets/          sprites, fontes, sons e os JSON que descrevem o jogo
@@ -832,6 +916,7 @@ Assets/          sprites, fontes, sons e os JSON que descrevem o jogo
   materias.json    o curso inteiro
   personagens.json o catálogo de peças da personagem
   como-jogar.json  o texto do Como Jogar
+  Manual/          as imagens do Como Jogar (Ferramentas/gerar_manual.py)
 Documentacao/    receitas para quem for mexer no código, e as imagens deste README
 Ferramentas/     os geradores de arte e de som, as medições (linha-de-base.sh,
                  parado-reprova.sh, medir-dificuldade.sh), a escolha das batalhas
@@ -871,7 +956,7 @@ mora em colaboradores, um por assunto:
 | `DesenhoSobreOsAlunos` | o feixe e o escudo da dupla, o sinal, o valeu, a mira presa |
 | `MedidorDaDupla` | a barra das ajudas e o estudo em grupo |
 | `MomentosDaDupla` | o cadeado duplo e o professor sem resposta |
-| `PausaDaBatalha` | o menu da pausa e a contagem 3-2-1 |
+| `PausaDaBatalha` | o menu da pausa, as opções dentro dela (`PainelDeOpcoes`) e a contagem 3-2-1 |
 | `TelaDoResultado` | o resumo, a devolutiva e o toca aqui |
 | `TelaDeCarregamento` | o véu enquanto os projéteis são preparados |
 
@@ -891,12 +976,13 @@ ser editado no C++ mesmo.
 ## Versão Super Nintendo
 
 A pasta [`snes/`](snes/README.md) tem uma versão experimental do jogo para o SNES
-(em desenvolvimento), com a grade do curso e duas provas, INF 110 (André) e INF 321
-(Lucas), em modo solo e dupla. A ROM roda em emulador ou em flash card (EverDrive,
-FXPAK Pro). Detalhes e o que ainda falta estão no [README dela](snes/README.md).
+(em desenvolvimento), com a grade do curso inteira: as 12 obrigatórias, as 4 optativas e o
+tutorial, em modo solo e dupla, no Normal e no Difícil, com o desbloqueio, as menções e o
+boletim. A ROM roda em emulador ou em flash card (EverDrive, FXPAK Pro). Detalhes e o que
+ainda falta estão no [README dela](snes/README.md).
 
 <p align="center">
-  <img src="snes/docs/prints/02-grade.png" width="32%" alt="A grade do curso na versão SNES">
-  <img src="snes/docs/prints/03-andre-condicionais.png" width="32%" alt="A prova do André na versão SNES">
-  <img src="snes/docs/prints/10-lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
+  <img src="snes/docs/prints/grade.png" width="32%" alt="A grade do curso na versão SNES">
+  <img src="snes/docs/prints/arroyo.png" width="32%" alt="As Torres de Hanói do Arroyo na versão SNES">
+  <img src="snes/docs/prints/lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
 </p>

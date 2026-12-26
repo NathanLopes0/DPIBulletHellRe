@@ -19,28 +19,34 @@ class Actor;
 class DrawLinhasComponent;
 class Font;
 class PainelDeMenu;
+class PainelDeOpcoes;
 class Scene;
 
 /// O menu da pausa (Pausa.h) e o numero da contagem 3-2-1 no meio do campo. Quem congela e solta a
 /// luta, e para e solta a musica, e a batalha: isto mostra o menu, le o que o aluno escolhe e conta.
 /// O chefe pode por linhas depois das de sempre (ExtrasDaPausa): as com valor se ajustam pelos lados
 /// do manche (e o confirmar as abaixa), com a barra do volume e o cadeado; a que abre leva a um
-/// submenu, com o "Voltar" no fim.
+/// submenu, com o "Voltar" no fim. As Opcoes da maquina (PainelDeOpcoes) abrem por cima do menu, e a
+/// volta delas e para ele.
 class PausaDaBatalha {
 public:
     /// O que o aluno pediu no menu, alem de continuar (que a pausa resolve sozinha).
     enum class Pedido { Nada, Recomecar, Sair };
 
-    /// 'jeito': como o rodape mostra as teclas (Painel.h). 'campo': a contagem fica no meio dele.
-    PausaDaBatalha(Scene& cena, Font* fonte, Painel::Jeito jeito, const SDL_FRect& campo);
+    /// 'campo': a contagem fica no meio dele.
+    /// 'noSemestre': sem o Recomecar (a prova do semestre nao se refaz), e o Sair tranca o semestre.
+    PausaDaBatalha(Scene& cena, Font* fonte, const SDL_FRect& campo, bool noSemestre = false);
     ~PausaDaBatalha();
 
     /// Abre o menu com o foco no Continuar. A contagem, se corria, para: ao fechar de novo ela
     /// recomeca do 3. 'extras': as linhas do chefe (nullptr: so as de sempre).
     void Abrir(ExtrasDaPausa* extras = nullptr);
 
-    /// Le o menu neste quadro. O ESC e o Continuar fecham o menu e comecam a contagem.
-    Pedido Processar(const Uint8* keyState, bool escNovo);
+    /// Abre as opcoes da maquina por cima do menu, que ja esta aberto (o SELECT, ou a linha dele).
+    void AbrirAsOpcoes();
+
+    /// Le o menu neste quadro. Nas opcoes, o ESC volta ao menu; nele, o ESC e o Continuar fecham o menu e comecam a contagem.
+    Pedido Processar(const Uint8* keyState, bool escNovo, bool selectNovo);
 
     /// Anda a contagem (e o desenho das linhas do chefe); true no quadro em que ela acaba e a luta volta.
     bool Avancar(float deltaTime);
@@ -64,6 +70,7 @@ private:
     void LerAsLinhas();
     void AbrirOSubmenu(int linha);
     void FecharOSubmenu();
+    void FecharAsOpcoes();
     void ProcessarOSubmenu(const LeitorDoMenu::Batidas& b);
     void Ajustar(int linha, int sub, int passo);
     void Desenhar();
@@ -71,9 +78,14 @@ private:
     /// O texto do numero ao lado da barra 'k' (criado na primeira vez).
     Actor* NumeroDaBarra(size_t k);
 
+    /// As opcoes de sempre (Pausa::kOpcoes), ou as do semestre; e o nome do Sair.
+    [[nodiscard]] int Quantas() const { return static_cast<int>(mOpcoes.size()); }
+    [[nodiscard]] Pausa::Opcao Escolhida() const;
+
     Scene& mCena;
     Font* mFonte = nullptr;
-    Painel::Jeito mJeito;
+    std::vector<Pausa::Opcao> mOpcoes;
+    std::string mTextoDoSair;
     ExtrasDaPausa* mExtras = nullptr;
     std::vector<ExtrasDaPausa::Linha> mLinhas;
     /// O submenu aberto: a linha da pausa que o abriu (-1: nenhum), o foco e as linhas dele.
@@ -84,6 +96,9 @@ private:
     std::map<size_t, std::unique_ptr<PainelDeMenu>> mSubmenus;
     PainelDeMenu* mAberto = nullptr;
     PainelDeMenu* mSubAberto = nullptr;
+    /// As opcoes da maquina, criadas na primeira vez que se abrem.
+    std::unique_ptr<PainelDeOpcoes> mOpcoesDaMaquina;
+    bool mNasOpcoes = false;
     /// As barras, as setas e o cadeado, por cima do painel; e o numero de cada barra.
     DrawLinhasComponent* mDesenho = nullptr;
     std::vector<Actor*> mNumerosDasBarras;

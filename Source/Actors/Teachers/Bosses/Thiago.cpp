@@ -58,10 +58,6 @@ void Thiago::OnUpdate(const float deltaTime) {
     AtualizarVoos(deltaTime);
 }
 
-std::optional<Vector2> Thiago::AlvoDoMovimento() const {
-    return mAlvo;
-}
-
 // A tabela visivel.
 
 Vector2 Thiago::CentroDaCasa(const int linha, const int coluna) const {
@@ -316,10 +312,6 @@ void Thiago::AtualizarCasas(const float agora) {
 }
 
 namespace {
-    std::uint32_t Sorteio() {
-        return static_cast<std::uint32_t>(Random::GetIntRange(0, std::numeric_limits<int>::max()));
-    }
-
     constexpr int kNota = static_cast<int>(Banco::Coluna::Nota);
 }
 
@@ -527,7 +519,7 @@ void Thiago::AtualizarEscrita() {
 
     // O comando novo: o placar o escreve, e o que ele vai mexer e marcado.
     if (agora >= mProximaEscrita && mExecucoes.empty()) {
-        const Banco::Escrita e = Banco::ProximaEscrita(mRegistros, Sorteio());
+        const Banco::Escrita e = Banco::ProximaEscrita(mRegistros, Random::GetSeed());
         RegistrarAnuncio(Banco::kFaseDaEscrita, Banco::Sql(e));
         mProximaEscrita = agora + mDegrau.passoDaEscrita;
 
@@ -601,7 +593,7 @@ Vector2 Thiago::OndeFicaOSelo(const Aberta& tx) const {
 
 void Thiago::Preparar(Aberta& tx, const float agora) {
     Transacao::Operacao op;
-    if (!Transacao::Proxima(mRegistros, Pendentes(), Sorteio(), op, mPlanoDasTransacoes)) {
+    if (!Transacao::Proxima(mRegistros, Pendentes(), Random::GetSeed(), op, mPlanoDasTransacoes)) {
         // Nada mais cabe: a transacao segue para o COMMIT com o que tem.
         tx.preparada = true;
         tx.proxima = agora + mDegrauDasTransacoes.ateOCommit;
@@ -780,7 +772,7 @@ void Thiago::AtualizarTransacoes() {
         while (static_cast<int>(mRegistros.size()) < Banco::kLinhas) {
             Banco::Escrita poe;
             poe.comando = Banco::Comando::Insert;
-            poe.novo = Banco::NovoRegistro(mRegistros, Sorteio());
+            poe.novo = Banco::NovoRegistro(mRegistros, Random::GetSeed());
             const auto linhas = Banco::Executar(mRegistros, poe);
             if (linhas.empty()) break;
             mCasas.resize(mRegistros.size());
@@ -793,7 +785,7 @@ void Thiago::AtualizarTransacoes() {
     if (agora >= mProximaTransacao && static_cast<int>(mAbertas.size()) < Transacao::kMaximo) {
         mProximaTransacao = agora + mDegrauDasTransacoes.novaTransacao;
         Transacao::Operacao cabe;
-        if (Transacao::Proxima(mRegistros, Pendentes(), Sorteio(), cabe, mPlanoDasTransacoes)) {
+        if (Transacao::Proxima(mRegistros, Pendentes(), Random::GetSeed(), cabe, mPlanoDasTransacoes)) {
             Aberta tx;
             tx.id = mProximoId;
             mProximoId = mProximoId % Transacao::kIds + 1;
@@ -804,7 +796,7 @@ void Thiago::AtualizarTransacoes() {
                 if (!usada) { tx.cor = c; break; }
             }
             for (const Aberta& a : mAbertas) ocupadas.push_back(a.posicao);
-            tx.posicao = Transacao::PosicaoDoSelo(ocupadas, Sorteio());
+            tx.posicao = Transacao::PosicaoDoSelo(ocupadas, Random::GetSeed());
             tx.proxima = agora + Transacao::kPrimeiraOperacao;
             for (BossProjectile* p : DispararEm(Transacao::kGatilhoDoSelo, OndeFicaOSelo(tx))) {
                 tx.selo = p;

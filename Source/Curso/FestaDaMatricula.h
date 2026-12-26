@@ -1,5 +1,5 @@
 //
-// A festa da matricula: o que a selecao de fases desenha quando uma optativa acaba de ser comprada.
+// A festa da matricula: a da optativa que acaba de abrir e a da melhoria que acaba de ser comprada.
 //
 
 #pragma once
@@ -8,12 +8,11 @@
 
 #include "../Motor/Math.h"
 
-/// A compra de uma optativa vira uma pequena festa no losango dela, em tres tempos:
-///   - as horas pagam: uma ficha dourada por kHorasPorFicha horas do preco sai dos blocos de horas do
-///     painel de matricula e salta em arco ate o losango, girando como moeda, uma atras da outra;
-///   - o carimbo: quando a ultima chega, o losango da dois pulinhos, um anel dourado em losango se
-///     abre em volta dele e as faiscas espirram e caem;
-///   - e a faixa de "matriculado" fica no alto.
+/// Duas cenas a usam, desenhada por DesenharAFesta. Na compra de uma melhoria (ListaDeMelhorias), as horas
+/// pagam: uma ficha dourada por kHorasPorFicha horas do preco sai do saldo e salta em arco ate ela,
+/// girando como moeda, uma atras da outra, e quando a ultima chega vem o carimbo - um anel dourado em
+/// losango se abre e as faiscas espirram e caem. Na optativa que acabou de abrir (StageSelect) nao ha o
+/// que pagar: e so o carimbo, com o losango dela dando dois pulinhos.
 /// Tudo e funcao do tempo desde o comeco da festa: a cena so pergunta onde cada coisa esta.
 namespace FestaDaMatricula {
 

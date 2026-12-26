@@ -11,6 +11,7 @@ namespace Pausa {
     const char* Texto(const Opcao o) {
         switch (o) {
             case Opcao::Continuar: return "Continuar";
+            case Opcao::Opcoes:    return "Opções";
             case Opcao::Recomecar: return "Recomeçar a fase";
             case Opcao::Sair:      return "Sair da fase";
         }

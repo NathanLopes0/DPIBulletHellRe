@@ -8,6 +8,8 @@
 #include <map>
 #include <utility>
 
+#include "Matricula.h"
+
 namespace Ranking {
 
 namespace {
@@ -40,6 +42,7 @@ namespace {
         linhas.reserve(fichas.size());
 
         for (const auto& f : fichas) {
+            if (Matricula::ForaDoRanking(f.matricula)) continue;
             // Nao disputou: fora.
             if (const float nota = notaDe(f); nota > 0.0f) {
                 linhas.push_back(Linha{1, f.matricula, nota, extraDe(f), jogadasDe(f)});
@@ -134,6 +137,8 @@ namespace {
 
             // Parceiro igual ao proprio aluno so sai de ficha editada a mao.
             if (parceiro == f.matricula) continue;
+
+            if (Matricula::ForaDoRanking(f.matricula) || Matricula::ForaDoRanking(parceiro)) continue;
 
             const Chave chave = ChaveDa(f.matricula, parceiro);
             // As duas fichas guardam a mesma prova; vale a melhor, pela mesma regra do ranking.
@@ -262,7 +267,19 @@ std::vector<LinhaDeDupla> DuplasGeral(const std::vector<Exportacao::FichaDeAluno
     return Cortar(OrdenarDuplas(std::move(linhas)), quantas);
 }
 
+std::vector<Lista> Abas(const bool dasNotas, const bool dosSemestres) {
+    std::vector<Lista> abas;
+    if (dasNotas) abas.assign(std::begin(kListas), std::end(kListas));
+    if (dosSemestres) {
+        for (const Progresso::Modo modo : {Progresso::Modo::Solo, Progresso::Modo::Dupla}) {
+            abas.push_back({modo, Dificuldade::Nivel::Normal, true});
+        }
+    }
+    return abas;
+}
+
 std::string NomeDaLista(const Lista l) {
+    if (l.semestre) return l.modo == Progresso::Modo::Dupla ? "Semestre em dupla" : "Semestre";
     const std::string nivel = l.nivel == Dificuldade::Nivel::Dificil ? "Difícil" : "Normal";
     return l.modo == Progresso::Modo::Dupla ? nivel + " em dupla" : nivel;
 }
@@ -274,9 +291,73 @@ int IndiceDaLista(const Progresso::Modo modo, const Dificuldade::Nivel nivel) {
     return 0;
 }
 
-int MoverLista(const int atual, const int passo) {
-    const int r = (atual + passo) % kQuantasListas;
-    return r < 0 ? r + kQuantasListas : r;
+int MoverLista(const int atual, const int passo, const int quantas) {
+    if (quantas <= 0) return 0;
+    const int r = (atual + passo) % quantas;
+    return r < 0 ? r + quantas : r;
+}
+
+namespace {
+    /// As linhas de semestre, de solo ou de dupla, do melhor para o pior e numeradas. Elas chegam na ordem
+    /// das matriculas, e e ela que fica no empate inteiro: a ordem nao depende do disco.
+    template <typename L>
+    std::vector<L> OrdenarSemestres(std::vector<L> linhas, const size_t quantas) {
+        std::stable_sort(linhas.begin(), linhas.end(),
+                         [](const L& a, const L& b) { return RecordeDoSemestre::Melhor(a.marca, b.marca); });
+        // A sequencia mais nova vem na frente (Melhor), e so ela entra: as marcas de outra nao se comparam.
+        while (!linhas.empty() && linhas.back().marca.sequencia != linhas.front().marca.sequencia) linhas.pop_back();
+        for (size_t i = 0; i < linhas.size(); ++i) {
+            const bool empata = i > 0 && !RecordeDoSemestre::Melhor(linhas[i - 1].marca, linhas[i].marca);
+            linhas[i].posicao = empata ? linhas[i - 1].posicao : static_cast<int>(i) + 1;
+        }
+        return Cortar(std::move(linhas), quantas);
+    }
+}
+
+std::vector<LinhaDeSemestre> DeSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const size_t quantas) {
+    std::map<std::string, RecordeDoSemestre::Marca> porAluno;
+    for (const auto& f : fichas) {
+        if (Matricula::ForaDoRanking(f.matricula)) continue;
+        if (const auto& m = f.progresso.MelhorSemestre()) porAluno.emplace(f.matricula, *m);
+    }
+    std::vector<LinhaDeSemestre> linhas;
+    for (const auto& [matricula, marca] : porAluno) linhas.push_back(LinhaDeSemestre{1, matricula, marca});
+    return OrdenarSemestres(std::move(linhas), quantas);
+}
+
+std::vector<LinhaDeSemestreEmDupla> DuplasNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas,
+                                                       const size_t quantas) {
+    std::map<Chave, RecordeDoSemestre::Marca> porDupla;
+    for (const auto& f : fichas) {
+        const auto& m = f.progresso.MelhorSemestre(Progresso::Modo::Dupla);
+        // O visitante e a ficha editada a mao ficam fora, como em DuplasDe.
+        if (!m || m->parceiro.empty() || m->parceiro == f.matricula) continue;
+        if (Matricula::ForaDoRanking(f.matricula) || Matricula::ForaDoRanking(m->parceiro)) continue;
+        const auto [it, nova] = porDupla.try_emplace(ChaveDa(f.matricula, m->parceiro), *m);
+        if (!nova && RecordeDoSemestre::Melhor(*m, it->second)) it->second = *m;
+    }
+    std::vector<LinhaDeSemestreEmDupla> linhas;
+    for (const auto& [chave, marca] : porDupla) {
+        linhas.push_back(LinhaDeSemestreEmDupla{1, chave.first, chave.second, marca});
+    }
+    return OrdenarSemestres(std::move(linhas), quantas);
+}
+
+int PosicaoDaDuplaNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& um,
+                               const std::string& dois) {
+    if (um.empty() || dois.empty()) return 0;
+    const Chave chave = ChaveDa(um, dois);
+    for (const auto& l : DuplasNosSemestres(fichas)) {
+        if (l.um == chave.first && l.dois == chave.second) return l.posicao;
+    }
+    return 0;
+}
+
+int PosicaoNosSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::string& matricula) {
+    for (const auto& l : DeSemestres(fichas)) {
+        if (l.matricula == matricula) return l.posicao;
+    }
+    return 0;
 }
 
 }

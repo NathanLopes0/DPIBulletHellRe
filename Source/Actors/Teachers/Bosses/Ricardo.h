@@ -15,6 +15,8 @@
 #include "../../../Attacks/Pipeline.h"
 #include "../../../Attacks/Blink.h"
 
+class DrawLinhasComponent;
+
 /// O professor de Organizacao de Computadores (INF 250). Ele tambem da Sistemas Logicos e
 /// Arquitetura, e pesquisa hardware.
 class Ricardo : public Boss {
@@ -43,8 +45,6 @@ private:
 
     void AtualizarPortas();
 
-    /// Os projeteis do chefe que estao no posto nomeado.
-    [[nodiscard]] std::vector<BossProjectile*> NoPosto(const char* posto) const;
 
     /// A porta escrita no placar no instante 't' da fase 1 - o placar e a porta (Logica::LerPorta).
     [[nodiscard]] Logica::Porta PortaEm(float t) const;
@@ -122,4 +122,18 @@ private:
     /// Quanto abaixo do professor a placa ja esta solta: a mais funda das
     /// presas fica a 100 px (regras.json), e a Ancorar nao passa do lugar.
     static constexpr float kSoltaAbaixo = 160.0f;
+
+    // ---- O cenario (RicardoCenario.cpp): so desenho, atras dos tiros ----
+
+    void DesenharCenario();
+    /// Fase 1: a trilha de cada coluna, por onde os bits descem.
+    void DesenharTrilhas();
+    /// Fase 2: a onda quadrada do clock, passando pelo professor: o sobe e desce dele e o nivel dela.
+    void DesenharOnda(float agora);
+    /// Fase 3: as setas entre os estagios, com o pulso do ciclo.
+    void DesenharSetas();
+    /// A final: os fios do professor as placas, e a luz dos leds acesos.
+    void DesenharFios();
+
+    DrawLinhasComponent* mCenario = nullptr;
 };

@@ -3,6 +3,7 @@
 //
 
 #include "Materias.h"
+#include "MapaDaGrade.h"
 
 #include <algorithm>
 #include <cctype>
@@ -10,19 +11,13 @@
 #include <optional>
 #include <set>
 
-#include "../Aluno/Horas.h"
 #include "../Aluno/Mencoes.h"
 #include "../Motor/JsonDeDados.h"
 
 namespace {
 
-    std::string Texto(const nlohmann::json& j, const char* nome, const std::string& padrao = "") {
-        return (j.contains(nome) && j[nome].is_string()) ? j[nome].get<std::string>() : padrao;
-    }
-
-    int Inteiro(const nlohmann::json& j, const char* nome, const int padrao) {
-        return (j.contains(nome) && j[nome].is_number_integer()) ? j[nome].get<int>() : padrao;
-    }
+    using LeituraDeJson::Inteiro;
+    using LeituraDeJson::Texto;
 }
 
 namespace Materias {
@@ -128,7 +123,7 @@ namespace {
         }
     }
 
-    /// "pelo menos 1 mencao de ouro", "40 h ganhas", "6 aprovacoes no curso".
+    /// "pelo menos 1 mencao de ouro", "6 aprovacoes no curso".
     std::string FraseDoRequisito(const Requisito& r) {
         const std::string n = std::to_string(r.quantas);
         switch (r.tipo) {
@@ -142,8 +137,6 @@ namespace {
                 return "pelo menos " + n + (r.quantas == 1 ? " menção " : " menções ") +
                        MencaoNaFrase(*m) + (r.soObrigatorias ? " nas obrigatórias" : "");
             }
-            case TipoDeRequisito::Horas:
-                return n + " h de atividades complementares";
             case TipoDeRequisito::Aprovadas:
                 return n + (r.quantas == 1 ? " aprovação" : " aprovações") + " no curso";
         }
@@ -194,8 +187,8 @@ std::string Lista::FraseDaRegra(const int indice) const {
 
         case TipoDeDesbloqueio::AprovadasNaColuna: {
             std::string frase = (regra.quantas == 1)
-                                    ? "Precisa de 1 aprovacao "
-                                    : "Precisa de " + std::to_string(regra.quantas) + " aprovacoes ";
+                                    ? "Precisa de 1 aprovação "
+                                    : "Precisa de " + std::to_string(regra.quantas) + " aprovações ";
 
             // "A coluna anterior" so quando ela e mesmo a anterior.
             frase += (regra.coluna == m->coluna - 1)
@@ -208,38 +201,41 @@ std::string Lista::FraseDaRegra(const int indice) const {
     return {};
 }
 
-bool Lista::ColunaDependeDaAnterior(const int coluna) const {
-
-    if (coluna <= 0) return false;
-
-    const std::vector<int> daColuna = DaColuna(coluna);
-    if (daColuna.empty()) return false;
-
-    for (const int indice : daColuna) {
-        const Materia* m = Por(indice);
-        if (!m) return false;
-
-        switch (m->desbloqueio.tipo) {
-
-            case TipoDeDesbloqueio::Sempre:
-                return false;
-
-            case TipoDeDesbloqueio::AprovadasNaColuna:
-                if (m->desbloqueio.coluna != coluna - 1) return false;
-                break;
-
-            case TipoDeDesbloqueio::AprovadoEm: {
-                if (m->desbloqueio.materias.empty()) return false;
-                for (const auto& codigo : m->desbloqueio.materias) {
-                    const Materia* exigida = Por(IndiceDe(codigo));
-                    if (!exigida || exigida->coluna != coluna - 1) return false;
-                }
-                break;
-            }
-        }
+bool Lista::Pede(const int quem, const int qual) const {
+    const Materia* m = Por(quem);
+    const Materia* pedida = Por(qual);
+    if (!m || !pedida || pedida->tutorial) return false;
+    const Desbloqueio& d = m->desbloqueio;
+    switch (d.tipo) {
+        case TipoDeDesbloqueio::Sempre:
+            return false;
+        case TipoDeDesbloqueio::AprovadoEm:
+            return std::find(d.materias.begin(), d.materias.end(), pedida->codigo) != d.materias.end();
+        case TipoDeDesbloqueio::AprovadasNaColuna:
+            return pedida->coluna == d.coluna;
     }
+    return false;
+}
 
-    return true;
+Andamento Lista::AndamentoDe(const int indice, const std::vector<const Progresso*>& progressos) const {
+    const Materia* m = Por(indice);
+    if (!m) return {};
+    const Desbloqueio& d = m->desbloqueio;
+    Andamento a;
+    if (d.tipo == TipoDeDesbloqueio::AprovadoEm) a.precisa = static_cast<int>(d.materias.size());
+    if (d.tipo == TipoDeDesbloqueio::AprovadasNaColuna) a.precisa = d.quantas;
+    a.tem = progressos.empty() ? 0 : a.precisa;
+    for (const Progresso* p : progressos) {
+        int tem = 0;
+        if (d.tipo == TipoDeDesbloqueio::AprovadoEm) {
+            tem = static_cast<int>(std::count_if(d.materias.begin(), d.materias.end(),
+                                                 [&](const std::string& codigo) { return p->Aprovado(IndiceDe(codigo)); }));
+        } else if (d.tipo == TipoDeDesbloqueio::AprovadasNaColuna) {
+            tem = p->QuantasAprovadas(DaColuna(d.coluna));
+        }
+        a.tem = std::min(a.tem, tem);
+    }
+    return a;
 }
 
 bool Lista::DesbloqueadaParaTodos(const int indice, const std::vector<const Progresso*>& progressos) const {
@@ -254,6 +250,10 @@ std::string ChaveDaCompra(const std::string& codigo) {
     return "compra@" + codigo;
 }
 
+std::string ChaveDaAbertura(const std::string& codigo) {
+    return "aberta@" + codigo;
+}
+
 std::string ChaveDaLiberacao(const std::string& codigo) {
     return "liberada@" + codigo;
 }
@@ -266,14 +266,10 @@ std::string ChaveDoAtalho(const std::string& codigo) {
     return "atalho@" + codigo;
 }
 
-int Lista::PrecoDe(const int indice) const {
-    const Materia* m = Por(indice);
-    return m ? m->desbloqueio.preco : 0;
-}
-
-bool Lista::Comprada(const int indice, const Progresso& progresso) const {
-    const Materia* m = Por(indice);
-    return m && progresso.Atividades().count(ChaveDaCompra(m->codigo)) > 0;
+Musica MusicaDaBatalha(const Materia* materia, const Musica& daProva) {
+    if (!daProva.arquivo.empty()) return daProva;
+    if (materia && !materia->musica.empty()) return {materia->musica, true};
+    return {kMusicaPadrao, false};
 }
 
 bool Lista::Escondida(const int indice, const Progresso& progresso) const {
@@ -293,8 +289,11 @@ bool Lista::Desbloqueada(const int indice, const Progresso& progresso) const {
         const int atalho = IndiceDe(m->atalho);
         if (atalho >= 0 && progresso.Aprovado(atalho)) return true;
     }
-    if (!RegraCumprida(indice, progresso)) return false;
-    return PrecoDe(indice) <= 0 || Comprada(indice, progresso);
+    // Quem comprou a optativa quando ela custava horas continua com ela.
+    if (const Materia* m = Por(indice); m && m->optativa && progresso.Atividades().count(ChaveDaCompra(m->codigo)) > 0) {
+        return true;
+    }
+    return RegraCumprida(indice, progresso);
 }
 
 int Lista::Contagem(const Requisito& r, const Progresso& progresso) const {
@@ -309,9 +308,6 @@ int Lista::Contagem(const Requisito& r, const Progresso& progresso) const {
             }
             return com;
         }
-        case TipoDeRequisito::Horas:
-            // A carga, e nao o saldo: gastar horas numa optativa nao fecha outra.
-            return Horas::De(progresso.Atividades());
         case TipoDeRequisito::Aprovadas: {
             int aprovadas = 0;
             for (int i = 0; i < Quantas(); ++i) {
@@ -360,7 +356,10 @@ std::vector<ItemDaExigencia> Lista::Itens(const int indice, const Progresso& pro
         const std::string prefixo = "pelo menos ";
         if (texto.rfind(prefixo, 0) == 0) texto.erase(0, prefixo.size());
         texto[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(texto[0])));
-        itens.push_back({texto + "  (tem " + std::to_string(Contagem(r, progresso)) + ")", Cumpre(r, progresso)});
+        const std::optional<Mencoes::Mencao> mencao =
+            r.tipo == TipoDeRequisito::Mencao ? Mencoes::PelaChave(r.mencao) : std::nullopt;
+        itens.push_back({texto + "  (tem " + std::to_string(Contagem(r, progresso)) + ")", Cumpre(r, progresso),
+                         mencao ? Mencoes::EmPoucasPalavras(*mencao) : ""});
     }
     return itens;
 }
@@ -409,13 +408,6 @@ namespace {
 
         const std::string tipo = Texto(j, "tipo");
 
-        // O preco vale para qualquer tipo: e o que se paga depois de cumprida a regra.
-        saida.preco = Inteiro(j, "preco", 0);
-        if (saida.preco < 0) {
-            problemas.emplace_back(onde + "\"preco\" e em horas, 0 ou mais; ficou sem preco");
-            saida.preco = 0;
-        }
-
         // Os requisitos, que valem junto com a regra. O que esta errado fica de fora, com aviso -
         // mas a materia nao: sem o requisito, ela so fica mais facil de abrir.
         if (j.contains("requisitos")) {
@@ -450,13 +442,11 @@ namespace {
                                 continue;
                             }
                         }
-                    } else if (tipoDoRequisito == "horas") {
-                        req.tipo = TipoDeRequisito::Horas;
                     } else if (tipoDoRequisito == "aprovadas") {
                         req.tipo = TipoDeRequisito::Aprovadas;
                     } else {
                         problemas.emplace_back(onde + "requisito \"" + tipoDoRequisito + "\" nao existe "
-                                                      "(use mencao, horas ou aprovadas); ignorado");
+                                                      "(use mencao ou aprovadas); ignorado");
                         continue;
                     }
                     if (req.quantas < 1) {
@@ -494,12 +484,13 @@ namespace {
             saida.tipo = TipoDeDesbloqueio::AprovadasNaColuna;
             saida.quantas = Inteiro(j, "quantas", 0);
             saida.coluna  = Inteiro(j, "coluna", -1);
+            saida.colunaDe = Texto(j, "colunaDe");
             if (saida.quantas <= 0) {
                 problemas.emplace_back(onde + "\"quantas\" precisa ser 1 ou mais");
                 return false;
             }
-            if (saida.coluna < 0) {
-                problemas.emplace_back(onde + "falta \"coluna\"");
+            if (saida.coluna < 0 && saida.colunaDe.empty()) {
+                problemas.emplace_back(onde + "falta \"colunaDe\" (o codigo de uma materia da coluna) ou \"coluna\"");
                 return false;
             }
             return true;
@@ -523,6 +514,9 @@ namespace {
             problemas.emplace_back(onde + "\"" + campo + "\" e true ou false; " + senao);
         }
     }
+
+    /// A coluna de uma materia que o arquivo nao fixou, ate PorNasColunas.
+    constexpr int kSemColuna = -1;
 
     /// Uma materia do arquivo. Vazio se ela foi descartada - o motivo vai para 'problemas'.
     std::optional<Materia> LerUmaMateria(const nlohmann::json& j, std::set<std::string>& codigosVistos,
@@ -585,10 +579,13 @@ namespace {
         // "optativa": vai para a ala das optativas, depois das obrigatorias.
         LerBooleano(j, "optativa", m.optativa, onde, "ficou obrigatoria", problemas);
 
-        m.coluna = Inteiro(j, "coluna", -1);
+        // "coluna": quase nunca se escreve - sem ela, sai dos pre-requisitos (PorNasColunas).
+        m.coluna = Inteiro(j, "coluna", kSemColuna);
         if (m.coluna < 0) {
-            problemas.emplace_back(onde + "falta \"coluna\" (0 e a primeira); descartada");
-            return std::nullopt;
+            if (j.contains("coluna")) {
+                problemas.emplace_back(onde + "\"coluna\" vai de 0 em diante; ficou a dos pre-requisitos");
+            }
+            m.coluna = kSemColuna;
         }
 
         if (!j.contains("desbloqueio")) {
@@ -598,17 +595,111 @@ namespace {
         if (!LerDesbloqueio(j["desbloqueio"], onde, problemas, m.desbloqueio)) {
             return std::nullopt;
         }
-        // So optativa se compra: uma obrigatoria que custasse horas trancaria o curso de quem nao as tem.
-        if (m.desbloqueio.preco > 0 && !m.optativa) {
-            problemas.emplace_back(onde + "so optativa tem \"preco\"; esta abre so com a regra");
-            m.desbloqueio.preco = 0;
-        }
         return m;
     }
 
     // ---- Conferencias que so dao para fazer com a lista inteira em maos ----
 
-    /// 0. A fracao de um requisito vira "quantas": a parte das materias com batalha (as secretas nao
+    // A grade: a coluna de cada materia, pelos pre-requisitos.
+
+    /// Os indices das materias que a regra de 'm' cita: as do "aprovadoEm" e a do "colunaDe".
+    std::vector<int> Citadas(const Lista& lista, const Materia& m) {
+        std::vector<int> citadas;
+        for (const std::string& codigo : m.desbloqueio.materias) citadas.push_back(lista.IndiceDe(codigo));
+        if (!m.desbloqueio.colunaDe.empty()) citadas.push_back(lista.IndiceDe(m.desbloqueio.colunaDe));
+        citadas.erase(std::remove(citadas.begin(), citadas.end(), -1), citadas.end());   // a que nao existe e avisada a parte
+        return citadas;
+    }
+
+    /// Uma obrigatoria fica uma coluna depois da mais adiantada das que ela pede; quem nao pede nada, na
+    /// primeira. 'abertas' sao as que estao sendo resolvidas: encontrar uma delas e a exigencia dar a volta.
+    int ColunaDaObrigatoria(Lista& lista, const int indice, std::set<int>& abertas) {
+        Materia& m = lista.materias[static_cast<size_t>(indice)];
+        if (m.coluna != kSemColuna) return m.coluna;
+        abertas.insert(indice);
+        int coluna = 0;
+        if (m.desbloqueio.tipo == TipoDeDesbloqueio::AprovadasNaColuna && m.desbloqueio.colunaDe.empty()) {
+            coluna = m.desbloqueio.coluna + 1;
+        }
+        for (const int i : Citadas(lista, m)) {
+            const Materia& pedida = lista.materias[static_cast<size_t>(i)];
+            if (pedida.tutorial) continue;
+            if (pedida.optativa) {
+                lista.problemas.emplace_back("materia " + m.codigo + ": e obrigatoria e pede a optativa " + pedida.codigo +
+                                             ", que fica depois dela na grade");
+                continue;
+            }
+            if (abertas.count(i) > 0) continue;   // ConferirQueTodasAbrem avisa
+            coluna = std::max(coluna, ColunaDaObrigatoria(lista, i, abertas) + 1);
+        }
+        abertas.erase(indice);
+        m.coluna = coluna;
+        return coluna;
+    }
+
+    /// As optativas sem coluna, na ordem em que entram na ala: a da lista, com a que pede outra optativa
+    /// depois dela, e as secretas no fim - a que ainda nao apareceu nao deixa um buraco no meio.
+    std::vector<int> OptativasNaOrdem(const Lista& lista) {
+        std::vector<int> faltam;
+        for (const bool secretas : {false, true}) {
+            for (int i = 0; i < lista.Quantas(); ++i) {
+                const Materia* m = lista.Por(i);
+                if (m->optativa && !m->tutorial && m->coluna == kSemColuna && m->secreta == secretas) faltam.push_back(i);
+            }
+        }
+        std::vector<int> ordem;
+        while (!faltam.empty()) {
+            auto proxima = std::find_if(faltam.begin(), faltam.end(), [&](const int i) {
+                const std::vector<int> citadas = Citadas(lista, *lista.Por(i));
+                return std::none_of(citadas.begin(), citadas.end(), [&](const int c) {
+                    return std::find(faltam.begin(), faltam.end(), c) != faltam.end();
+                });
+            });
+            if (proxima == faltam.end()) proxima = faltam.begin();   // umas pedem as outras em roda
+            ordem.push_back(*proxima);
+            faltam.erase(proxima);
+        }
+        return ordem;
+    }
+
+    /// 0. A coluna de quem nao a fixou no arquivo, e o "colunaDe" das regras virando numero.
+    void PorNasColunas(Lista& lista) {
+        for (int i = 0; i < lista.Quantas(); ++i) {
+            Materia& m = lista.materias[static_cast<size_t>(i)];
+            if (m.tutorial && m.coluna == kSemColuna) m.coluna = 0;   // fora da grade
+            if (m.tutorial || m.optativa) continue;
+            std::set<int> abertas;
+            ColunaDaObrigatoria(lista, i, abertas);
+        }
+
+        // A ala das optativas: uma linha enche a pagina, depois a linha de baixo, e so entao a pagina seguinte.
+        std::set<int> fixadas;
+        for (const Materia& m : lista.materias) if (m.optativa && m.coluna != kSemColuna) fixadas.insert(m.coluna);
+        const int primeira = lista.QuantasColunasObrigatorias();
+        int lugar = 0;
+        std::vector<int> secretas;
+        for (const int i : OptativasNaOrdem(lista)) {
+            if (lista.Por(i)->secreta) { secretas.push_back(i); continue; }
+            while (fixadas.count(primeira + MapaDaGrade::ColunaDaOptativa(lugar)) > 0) ++lugar;
+            lista.materias[static_cast<size_t>(i)].coluna = primeira + MapaDaGrade::ColunaDaOptativa(lugar++);
+        }
+        // As secretas, cada uma na sua coluna, depois de todas: o mapa lhes da um lugar separado.
+        for (const int i : secretas) {
+            lista.materias[static_cast<size_t>(i)].coluna = std::max(primeira, lista.QuantasColunas());
+        }
+
+        for (Materia& m : lista.materias) {
+            if (m.desbloqueio.colunaDe.empty()) continue;
+            const Materia* citada = lista.Por(lista.IndiceDe(m.desbloqueio.colunaDe));
+            m.desbloqueio.coluna = citada ? citada->coluna : kSemColuna;
+            if (!citada) {
+                lista.problemas.emplace_back("materia " + m.codigo + ": o desbloqueio conta a coluna de \"" +
+                                             m.desbloqueio.colunaDe + "\", que nao existe - ela nunca vai abrir");
+            }
+        }
+    }
+
+    /// 1. A fracao de um requisito vira "quantas": a parte das materias com batalha (as secretas nao
     /// entram na conta, e com "de": "obrigatorias" as optativas tambem nao).
     void ResolverAsFracoes(Lista& lista) {
         for (auto& m : lista.materias) {
@@ -625,7 +716,7 @@ namespace {
         }
     }
 
-    /// 1. O que o desbloqueio exige, e o atalho, existem.
+    /// 2. O que o desbloqueio exige, e o atalho, existem.
     void ConferirAsExigencias(Lista& lista) {
         for (const auto& m : lista.materias) {
             for (const auto& exigida : m.desbloqueio.materias) {
@@ -641,10 +732,10 @@ namespace {
         }
     }
 
-    /// 2. A coluna pedida tem materias bastantes.
+    /// 3. A coluna pedida tem materias bastantes.
     void ConferirAsColunas(Lista& lista) {
         for (const auto& m : lista.materias) {
-            if (m.desbloqueio.tipo != TipoDeDesbloqueio::AprovadasNaColuna) continue;
+            if (m.desbloqueio.tipo != TipoDeDesbloqueio::AprovadasNaColuna || m.desbloqueio.coluna < 0) continue;
             const int disponiveis = static_cast<int>(lista.DaColuna(m.desbloqueio.coluna).size());
             if (m.desbloqueio.quantas > disponiveis) {
                 lista.problemas.emplace_back(
@@ -656,7 +747,7 @@ namespace {
         }
     }
 
-    /// 3. As optativas vem depois das obrigatorias: uma no meio delas quebraria a grade.
+    /// 4. As optativas vem depois das obrigatorias: uma no meio delas quebraria a grade.
     void ConferirAsOptativas(Lista& lista) {
         const int primeiraDasOptativas = lista.QuantasColunasObrigatorias();
         for (const auto& m : lista.materias) {
@@ -668,7 +759,7 @@ namespace {
         }
     }
 
-    /// 4. Alguma abre sem nada: senao o jogo comecaria com tudo trancado.
+    /// 5. Alguma abre sem nada: senao o jogo comecaria com tudo trancado.
     void ConferirQueAlgumaAbre(Lista& lista) {
         bool algumaAbre = false;
         for (const auto& m : lista.materias) {
@@ -677,6 +768,46 @@ namespace {
         if (!algumaAbre) {
             lista.problemas.emplace_back("nenhuma materia tem desbloqueio \"sempre\": o jogo comecaria"
                                          " com todas trancadas e sem como abrir a primeira");
+        }
+    }
+}
+
+namespace {
+
+    /// 6. Toda materia pode abrir: passando em tudo o que ja abriu, uma hora chega a vez dela. Pega as que
+    /// pedem uma a outra em roda, as optativas inclusive.
+    void ConferirQueTodasAbrem(Lista& lista) {
+        std::set<int> abrem;
+        const auto podeAbrir = [&](const Materia& m) {
+            const Desbloqueio& d = m.desbloqueio;
+            switch (d.tipo) {
+                case TipoDeDesbloqueio::Sempre:
+                    return true;
+                case TipoDeDesbloqueio::AprovadoEm:
+                    return std::all_of(d.materias.begin(), d.materias.end(), [&](const std::string& codigo) {
+                        return abrem.count(lista.IndiceDe(codigo)) > 0;
+                    });
+                case TipoDeDesbloqueio::AprovadasNaColuna: {
+                    const std::vector<int> col = lista.DaColuna(d.coluna);
+                    return std::count_if(col.begin(), col.end(), [&](const int i) { return abrem.count(i) > 0; }) >= d.quantas;
+                }
+            }
+            return false;
+        };
+        for (bool mudou = true; mudou;) {
+            mudou = false;
+            for (int i = 0; i < lista.Quantas(); ++i) {
+                if (abrem.count(i) == 0 && podeAbrir(*lista.Por(i))) mudou = abrem.insert(i).second;
+            }
+        }
+        for (int i = 0; i < lista.Quantas(); ++i) {
+            const Materia* m = lista.Por(i);
+            const std::vector<int> citadas = Citadas(lista, *m);
+            // A que pede um codigo que nao existe ja foi avisada.
+            if (abrem.count(i) > 0 || citadas.empty()) continue;
+            if (citadas.size() < m->desbloqueio.materias.size()) continue;
+            lista.problemas.emplace_back("materia " + m->codigo + ": os pre-requisitos dela nunca se cumprem (uma pede "
+                                         "a outra em roda, ou pede uma que nunca abre) - ela nunca vai abrir");
         }
     }
 }
@@ -709,11 +840,13 @@ Lista LerMaterias(const std::string& textoJson) {
         return lista;
     }
 
+    PorNasColunas(lista);
     ResolverAsFracoes(lista);
     ConferirAsExigencias(lista);
     ConferirAsColunas(lista);
     ConferirAsOptativas(lista);
     ConferirQueAlgumaAbre(lista);
+    ConferirQueTodasAbrem(lista);
     return lista;
 }
 

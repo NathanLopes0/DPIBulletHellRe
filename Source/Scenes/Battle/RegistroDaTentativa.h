@@ -23,10 +23,10 @@ public:
     void AoSerAcertado(Battle& b, const Player& aluno, bool porUmTiro) override;
     void AoAcertarOProfessor(Battle& b, const Actor* quemAtirou, bool ouviu) override;
     void AoAcertarDePerto(Battle& b, const Player& aluno) override;
-    void AoRaspar(Battle& b, const Player& aluno) override;
+    void AoRaspar(Battle& b, const Player& aluno, const BossProjectile& projetil) override;
     void AoCobrir(Battle& b, const Player& quemCobriu, const Player& parceiro) override;
     void AoIrNoAluno(Battle& b, const Player& alvo) override;
-    void AoPegarPontoExtra(Battle& b, const Player& aluno) override;
+    void AoPegarPontoExtra(Battle& b, const Player& aluno, bool coube) override;
     void AoUsarPontoExtra(Battle& b, const Player& aluno) override;
     void AoSincronizar(Battle& b) override;
     void AoSinalizar(Battle& b, const Player& aluno) override;

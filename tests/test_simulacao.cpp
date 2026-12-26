@@ -24,6 +24,17 @@ TEST_CASE("Simulacao: sem parametros, o jogo de sempre") {
     CHECK_FALSE(Ler({"--arcade", "--ociosidade", "30", "--condicao", "sem-brilho"}).Ativa());
 }
 
+TEST_CASE("Simulacao: no semestre, o piloto gasta o Ponto Extra no aperto, ou com o bolso cheio e o que limpar") {
+    // Apertado, gasta com qualquer bolso.
+    CHECK(GastarPontoExtra(1, 3, kAperto, kAperto));
+    CHECK_FALSE(GastarPontoExtra(1, 3, kAperto - 1, 40));
+    // Cheio, a proxima se perderia: basta haver o que limpar.
+    CHECK(GastarPontoExtra(3, 3, 0, kValeAPena));
+    CHECK_FALSE(GastarPontoExtra(3, 3, 0, kValeAPena - 1));
+    CHECK_FALSE(GastarPontoExtra(3, 6, 0, 40));
+    CHECK(GastarPontoExtra(6, 6, 0, 40));
+}
+
 TEST_CASE("Simulacao: o enfeite de dezembro se liga e desliga, sem virar simulacao") {
     CHECK_FALSE(Ler({}).natal.has_value());
     const Configuracao liga = Ler({"--natal"});
@@ -111,6 +122,75 @@ TEST_CASE("Simulacao: cada tecla do roteiro fica apertada tres quadros") {
     CHECK_FALSE(Apertada(t, 100 + kQuadrosDeTecla));
 }
 
+TEST_CASE("Simulacao: --etapa le a prova do semestre, de 1 em diante") {
+    std::vector<std::string> problemas;
+    const Configuracao c = Ler({"--semestre", "--etapa", "3", "--aprendizados", "piloto"}, &problemas);
+    CHECK(problemas.empty());
+    CHECK(c.etapa == 3);
+    CHECK(c.aprendizados == "piloto");
+    CHECK(Ler({"--etapa", "2"}).Ativa());
+    CHECK(Ler({}).etapa == 0);
+    for (const char* errado : {"0", "-1", "cem", "100"}) {
+        CAPTURE(errado);
+        std::vector<std::string> p;
+        CHECK(Ler({"--etapa", errado}, &p).etapa == 0);
+        CHECK(p.size() == 1u);
+    }
+}
+
+TEST_CASE("Simulacao: na dupla, os --aprendizados de cada aluno sao separados por ponto e virgula") {
+    const Configuracao dois = Ler({"--semestre", "--jogadores", "2", "--aprendizados", "hlt,limit;overclock"});
+    CHECK(dois.CadernoDe(0) == "hlt,limit");
+    CHECK(dois.CadernoDe(1) == "overclock");
+    // Uma parte so vale para os dois, e uma vazia e um caderno vazio.
+    const Configuracao um = Ler({"--semestre", "--jogadores", "2", "--aprendizados", "piloto"});
+    CHECK(um.CadernoDe(0) == "piloto");
+    CHECK(um.CadernoDe(1) == "piloto");
+    const Configuracao soODois = Ler({"--semestre", "--jogadores", "2", "--aprendizados", ";hlt"});
+    CHECK(soODois.CadernoDe(0).empty());
+    CHECK(soODois.CadernoDe(1) == "hlt");
+    CHECK(Ler({"--semestre"}).CadernoDe(1).empty());
+}
+
+TEST_CASE("Simulacao: as --melhorias sao de cada aluno, como os --aprendizados, e as --horas, um numero") {
+    std::vector<std::string> problemas;
+    const Configuracao dois = Ler({"--semestre", "--jogadores", "2", "--melhorias", "todas;bolsa:1", "--horas", "40"}, &problemas);
+    CHECK(problemas.empty());
+    CHECK(dois.MelhoriasDe(0) == "todas");
+    CHECK(dois.MelhoriasDe(1) == "bolsa:1");
+    CHECK(dois.horas == 40);
+    // Sem os dois, ninguem tem nada: e o que mantem as linhas de base.
+    CHECK(Ler({"--semestre"}).MelhoriasDe(0).empty());
+    CHECK(Ler({"--semestre"}).horas == 0);
+    for (const char* errado : {"-1", "dez", "10000"}) {
+        CAPTURE(errado);
+        std::vector<std::string> p;
+        CHECK(Ler({"--horas", errado}, &p).horas == 0);
+        CHECK(p.size() == 1u);
+    }
+}
+
+TEST_CASE("Simulacao: o ciclo do foco segura, solta e recomeca") {
+    // Um quarto de segundo por quadro: 1 s segurado sao os quadros 0 a 3, e 0,5 s solto, o 4 e o 5.
+    CHECK(NoCicloDoFoco(0, 0.25f, 1.0f, 0.5f));
+    CHECK(NoCicloDoFoco(3, 0.25f, 1.0f, 0.5f));
+    CHECK_FALSE(NoCicloDoFoco(4, 0.25f, 1.0f, 0.5f));
+    CHECK_FALSE(NoCicloDoFoco(5, 0.25f, 1.0f, 0.5f));
+    CHECK(NoCicloDoFoco(6, 0.25f, 1.0f, 0.5f));
+    // Sem tempo segurado, nunca; sem passo, o relogio de 60 quadros por segundo.
+    CHECK_FALSE(NoCicloDoFoco(0, 0.25f, 0.0f, 0.5f));
+    CHECK(NoCicloDoFoco(59, 0.0f, 1.0f, 0.5f));
+    CHECK_FALSE(NoCicloDoFoco(61, 0.0f, 1.0f, 0.5f));
+
+    // O foco pedido na linha de comando: --em-foco sempre, --foco-em-ciclos no ciclo.
+    CHECK_FALSE(Ler({}).FocoPedido());
+    CHECK(Ler({"--em-foco"}).FocoPedido());
+    const Configuracao c = Ler({"--foco-em-ciclos", "1,0.5", "--passo", "0.25"});
+    CHECK(c.FocoPedido());
+    CHECK(c.FocoDoPiloto(3));
+    CHECK_FALSE(c.FocoDoPiloto(4));
+}
+
 TEST_CASE("Simulacao: o piloto anda para o alvo e para perto dele; o vai e vem vira nas bordas") {
     CHECK(Direcao(100.0f, 300.0f) == 1);
     CHECK(Direcao(300.0f, 100.0f) == -1);
@@ -150,6 +230,28 @@ TEST_CASE("Simulacao: o piloto que desvia sai da frente do tiro, e sem tiro vai 
     // Encostado na parede da direita, nao foge para ela.
     const std::vector<Ameaca> deLado = {Ameaca{960.0f, 540.0f, 0.0f, 260.0f, 8.0f}};
     CHECK(Desviar(990.0f, 600.0f, 6.0f, 300.0f, deLado, 990.0f, 600.0f, faixa, Rumo{}).dx <= 0);
+    // Fugindo do que vem de baixo, ele passa da borda de cima da faixa; dali ele volta, e nao segue subindo
+    // para tras do professor. Subindo e o que o empate manteria.
+    const Faixa daMetade{0.0f, 240.0f, 1000.0f, 800.0f};
+    const Rumo subindo{0, -1};
+    CHECK(Desviar(500.0f, 235.0f, 6.0f, 300.0f, {}, 500.0f, 600.0f, daMetade, subindo).dy == 1);
+    CHECK(Desviar(500.0f, 60.0f, 6.0f, 300.0f, {}, 500.0f, 600.0f, daMetade, subindo).dy == 1);
+}
+
+TEST_CASE("Simulacao: o piloto que desvia conta com o impulso so ate ele acabar") {
+    const Faixa faixa{0.0f, 0.0f, 1000.0f, 800.0f};
+    // Encostado no chao, com o alvo a direita e uma coluna de tiros caindo no meio. A 480 px/s, ele passa antes
+    // do primeiro; a 300, ficaria embaixo dele.
+    std::vector<Ameaca> coluna;
+    for (int k = 0; k < 6; ++k) coluna.push_back(Ameaca{545.0f, 719.0f - 30.0f * static_cast<float>(k), 0.0f, 400.0f, 14.0f});
+    const auto rumo = [&](const float rapidez, const Impulso& impulso) {
+        return Desviar(500.0f, 795.0f, 6.0f, rapidez, coluna, 700.0f, 795.0f, faixa, Rumo{}, {}, impulso).dx;
+    };
+    CHECK(rumo(480.0f, {}) == 1);
+    CHECK(rumo(300.0f, {}) == 0);
+    // O impulso que dura mais que o olhar dele leva ate o outro lado; o que acaba no meio do caminho, nao.
+    CHECK(rumo(480.0f, {1.6f, 1.0f}) == 1);
+    CHECK(rumo(480.0f, {1.6f, 0.05f}) == 0);
 }
 
 TEST_CASE("Simulacao: o piloto que caca mira o contorno vermelho mais perto acima dele") {

@@ -1,0 +1,116 @@
+# A VERSAO DO LINUX, sempre na mesma pagina, pela master:
+#   https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/linux-master
+#
+# A cada push na master que mexe no jogo: compila o .tar.gz, testa a atualizacao com o executavel de
+# verdade e troca os arquivos da pagina. O jogo, ao abrir, compara o versao.txt da pasta dele com o
+# de la (Ferramentas/pacote-linux/Atualizador/atualizar.sh).
+#
+# Num pull request que mexe no atualizador, compila e testa, sem publicar.
+#
+# O numero e o mesmo da versao do Windows (versao-de-teste.yml): sai do Ferramentas/proxima-versao.py,
+# contado desde a ultima publicada la.
+name: Versao do Linux
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "**.md"
+      - "Documentacao/**"
+      - "tests/**"
+      - "Ferramentas/linha-de-base/**"
+      - "Ferramentas/linha-de-base-semestre/**"
+      - ".github/workflows/testes.yml"
+      - ".github/workflows/versao-de-teste.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/versao-linux.yml"
+      - "Ferramentas/executavel-linux.sh"
+      - "Ferramentas/pacote-linux/**"
+      - "Ferramentas/testes/atualizar-ao-abrir.sh"
+      - "Source/Motor/Atualiza*"
+      - "Source/Motor/SistemaDoAtualizador*"
+      - "Source/Scenes/TelaDeAtualizacao.*"
+
+# Uma publicacao por vez, sem interromper a que ja esta trocando os arquivos da pagina.
+concurrency:
+  group: versao-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pacote:
+    name: Compilar, testar e publicar
+    # O 22.04 de proposito: o executavel roda em toda distribuicao com a glibc 2.35 ou mais nova.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: linux-master
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # o numero e a ordem da versao contam os commits
+
+      - name: Ferramentas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
+            libxfixes-dev libxkbcommon-dev libwayland-dev wayland-protocols \
+            libdecor-0-dev libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            libdbus-1-dev libudev-dev libgl-dev libegl-dev libgles-dev libdrm-dev libgbm-dev
+
+      - name: O SDL2 ja compilado
+        uses: actions/cache@v4
+        with:
+          path: build-pacotes/sdl-linux
+          key: sdl-linux-22.04-${{ hashFiles('Ferramentas/executavel-linux.sh') }}
+
+      # Sem conseguir ler a publicada, para aqui: seguir recomecaria a contagem.
+      - name: Numero da versao
+        run: |
+          # O versao.txt do Windows some da pagina por um instante enquanto e trocado.
+          for vez in 1 2 3 4; do
+            if erro="$(gh release download teste-semestre -p versao.txt -D publicada 2>&1)"; then break; fi
+            echo "$erro"
+            [[ "$erro" != *"release not found"* ]] || break
+            [ "$vez" -lt 4 ] || exit 1
+            sleep 15
+          done
+          versao="$(python3 Ferramentas/proxima-versao.py publicada/versao.txt)"
+          rm -rf publicada
+          echo "Versao $versao"
+          echo "VERSAO=$versao" >> "$GITHUB_ENV"
+
+      - name: Compilar e montar o pacote
+        run: bash Ferramentas/executavel-linux.sh
+
+      - name: Testar o jogo se atualizando ao abrir
+        run: bash Ferramentas/testes/atualizar-ao-abrir.sh dist
+
+      - name: Publicar
+        if: github.event_name == 'push'
+        run: |
+          titulo="DPI Bullet Hell para Linux $VERSAO"
+          notas="Gerada a cada mudanca da master. Extraia o .tar.gz e abra o DPIBulletHellRe; depois, o jogo se atualiza sozinho ao abrir, sem mexer nos saves."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Uma execucao antiga rodada de novo nao pode voltar a pagina para tras.
+            if gh release download "$TAG" -p versao.txt -D atual 2>/dev/null; then
+              la="$(sed -n 's/^ordem: \([0-9]*\).*/\1/p' atual/versao.txt)"
+              if [ "${la:-0}" -gt "$(git rev-list --count HEAD)" ]; then
+                echo "A pagina ja tem uma versao mais nova ($(head -1 atual/versao.txt))."
+                exit 0
+              fi
+            fi
+          else
+            gh release create "$TAG" --latest=false --target "$GITHUB_SHA" --title "$titulo" --notes "$notas"
+          fi
+          # O versao.txt por ultimo: quem atualiza no meio so ve a versao nova com o pacote dela no lugar.
+          gh release upload "$TAG" dist/DPIBulletHellRe-linux.tar.gz --clobber
+          gh release upload "$TAG" dist/versao.txt --clobber
+          gh release edit "$TAG" --title "$titulo" --notes "$notas"

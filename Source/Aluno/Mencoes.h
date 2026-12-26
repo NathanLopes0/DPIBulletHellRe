@@ -28,9 +28,9 @@ namespace Mencoes {
         // ---- Os desafios: aprovado jogando de um jeito diferente (Desafios) ----
         // Os nomes dos tres de baixo ficaram da primeira versao, e continuam nas chaves da ficha
         // (desafio-pacifista, -mira, -de-perto): o aluno ve os de Nome.
-        Pacifista,   ///< "quietinho da turma": aprovado sem fazer nenhuma pergunta
+        Pacifista,   ///< "quietinhe da turma": aprovado sem fazer nenhuma pergunta
         Intocavel,   ///< aprovado sem ser acertado nenhuma vez
-        Mira,        ///< "prestando atencao": kPrecisaoDaMira das duvidas acertando o professor
+        Mira,        ///< "prestando atencao": as duvidas nao erram (kPrecisaoDaMira delas, ou mais, no professor)
         DePerto      ///< "sentar na frente": kFracaoDePerto dos acertos feitos de perto (o "!!")
     };
     constexpr int kQuantas = 11;
@@ -96,7 +96,7 @@ namespace Mencoes {
     /// O que vai escrito no selo: "B", "P", "O", "100", "D", "2", "T", "Q", "I", "A", "F".
     const char* Selo(Mencao m);
 
-    /// O nome, para a frase do resultado e o manual: "bronze", "prata", ..., "quietinho da turma",
+    /// O nome, para a frase do resultado e o manual: "bronze", "prata", ..., "quietinhe da turma",
     /// "intocavel", "prestando atencao", "sentar na frente".
     const char* Nome(Mencao m);
 
@@ -109,6 +109,10 @@ namespace Mencoes {
     /// Como se ganha, numa frase curta, para a pagina das mencoes do manual.
     const char* ComoGanhar(Mencao m);
 
+    /// O que e o desafio, para caber embaixo do nome dele no painel da optativa trancada; vazio nas
+    /// outras mencoes, que o nome ja explica.
+    const char* EmPoucasPalavras(Mencao m);
+
     /// A legenda do boletim, numa linha.
     std::string Legenda();
 
@@ -119,6 +123,8 @@ namespace Mencoes {
         unsigned char b = 255;
     };
     Cor CorDa(Mencao m);
+    /// A mencao que esta nota da, entre as que saem so dela (bronze, prata, ouro e 100); sem aprovacao, nenhuma.
+    std::optional<Mencao> DaNota(float nota);
 
     /// "Nova menção: prata" / "Novas menções: ouro, em dupla"; vazio sem nenhuma.
     std::string FraseDasNovas(const std::vector<Mencao>& novas);

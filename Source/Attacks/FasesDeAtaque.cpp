@@ -8,12 +8,17 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <limits>
 
 #include "../Regras/Tabela.h"
 
 #include "../Motor/JsonDeDados.h"
 
 namespace {
+
+    using LeituraDeJson::Contem;
+    using LeituraDeJson::Numero;
+    using LeituraDeJson::Texto;
 
     const std::vector<std::string> kEstrategias = {
         "CircleSpreadAttack", "WaveAttack", "ConsultaAttack",
@@ -54,8 +59,11 @@ namespace {
                                                 "projetar", "celula", "selo", "caco",
                                                 "placa", "pedido", "bug", "rotulo", "balao", "confete",
                                                 "indice", "subir", "core", "cartao", "valor", "leque",
-                                                "trofeu", "resposta", "operador", "operando",
-                                                "anel", "texto", "erro", "compilacao",
+                                                "trofeu", "resposta", "atribuicao",
+                                                // O Mauro: as balas de caramelo, o Simplex, a rede, a
+                                                // poda e a descida.
+                                                "caramelo", "restricao", "pivo", "pacote", "poda", "bolinha",
+                                                "anel", "erro",
                                                 "celula", "volta", "contradicao", "excecao", "destroco", "finally",
                                                 "instrucao", "corrente", "produzir", "fork", "trabalhador", "descarte",
                                                 "garfo", "garfada", "espera", "envelope", "processar", "encontro",
@@ -78,7 +86,7 @@ namespace {
                                                 "uivo",
                                                 // O Daniel: a coleta, as k-medias e o overfitting.
                                                 "fonte", "amostra", "centroide", "convergiu", "outlier",
-                                                "nucleo", "previsao", "decorado", "classificar", "vazou", "barra", "caixa",
+                                                "nucleo", "previsao", "esfera", "classificar", "vazou", "barra", "caixa",
                                                 // O Michel: a camera escura, a convolucao, a rede e o
                                                 // MaVIlab.
                                                 "objeto", "imagem", "enfeite", "fluxo", "ativacao", "vetor",
@@ -115,19 +123,6 @@ namespace {
         "StateOne", "StateTwo", "StateThree", "StateFour", "StateFive", "StateSix", "StateSeven", "StateFinal"
     };
 
-    bool Contem(const std::vector<std::string>& lista, const std::string& v) {
-        for (const auto& x : lista) if (x == v) return true;
-        return false;
-    }
-
-    float Campo(const nlohmann::json& j, const char* nome, const float padrao) {
-        return (j.contains(nome) && j[nome].is_number()) ? j[nome].get<float>() : padrao;
-    }
-
-    std::string Texto(const nlohmann::json& j, const char* nome, const std::string& padrao = "") {
-        return (j.contains(nome) && j[nome].is_string()) ? j[nome].get<std::string>() : padrao;
-    }
-
     /// Le um numero opcional. Ausente devolve nullopt, e nao um padrao inventado: e o que garante
     /// que a ponte nao sobrescreva o padrao do AttackParams.
     std::optional<float> Opcional(const nlohmann::json& j, const char* nome) {
@@ -148,8 +143,8 @@ namespace {
                                    "\" nao existe (use " + Aceitos(kMovimentos) + ")");
             m.tipo = "GoToCenter";
         }
-        m.a = Campo(j, "a", 0.0f);
-        m.b = Campo(j, "b", 0.0f);
+        m.a = Numero(j, "a", 0.0f);
+        m.b = Numero(j, "b", 0.0f);
 
         // O bloco "dificil": so "a" e "b", numeros. O que ele tem de errado fica de fora, com aviso.
         if (j.contains("dificil")) {
@@ -276,15 +271,15 @@ namespace {
             }
 
             const float valorBase = (base == "total") ? ritmo->DuracaoTotal() : ritmo->Ciclo();
-            const float divisor = Campo(c, "dividirPor", 1.0f);
+            const float divisor = Numero(c, "dividirPor", 1.0f);
             if (divisor <= 0.0f) {
                 problemas.emplace_back(onde + "\"dividirPor\" precisa ser maior que zero");
                 return false;
             }
-            saida.cooldown = valorBase / divisor + Campo(c, "mais", 0.0f);
+            saida.cooldown = valorBase / divisor + Numero(c, "mais", 0.0f);
         }
         else {
-            saida.cooldown = Campo(j, "cooldown", 1.0f);
+            saida.cooldown = Numero(j, "cooldown", 1.0f);
         }
 
         if (saida.cooldown <= 0.0f) {
@@ -737,7 +732,8 @@ namespace {
             for (size_t k = 0; boas && k < lista.size(); ++k) {
                 const auto& e = lista[k];
                 if (!e.is_object() || !e.contains("nome") || !e["nome"].is_string() || !e.contains("duracao") ||
-                    !e["duracao"].is_number() || (e.contains("anuncio") && !e["anuncio"].is_string())) {
+                    !e["duracao"].is_number() || (e.contains("anuncio") && !e["anuncio"].is_string()) ||
+                    (e.contains("zonas") && !e["zonas"].is_boolean())) {
                     boas = false;
                     break;
                 }
@@ -745,6 +741,7 @@ namespace {
                 etapa.nome = e["nome"].get<std::string>();
                 etapa.duracao = e["duracao"].get<float>();
                 etapa.anuncio = Texto(e, "anuncio");
+                etapa.zonas = e.value("zonas", true);
                 if (etapa.nome.empty() || etapa.duracao <= 0.0f) {
                     boas = false;
                     break;
@@ -756,8 +753,9 @@ namespace {
             }
             if (!boas) {
                 problemas.emplace_back(onde + "\"etapas\" precisa ser uma lista de objetos "
-                                              "com \"nome\" (sem repetir) e \"duracao\" maior "
-                                              "que zero");
+                                              "com \"nome\" (sem repetir), \"duracao\" maior "
+                                              "que zero e, se quiser, \"anuncio\" (um texto) e "
+                                              "\"zonas\" (true ou false)");
                 return false;
             }
             // A ultima etapa tem de caber na fase.
@@ -844,7 +842,7 @@ namespace {
 
         DescricaoDeFase f;
         f.nome = nomeFase;
-        f.duracao = Campo(corpoFase, "duracao", Fase::kDuracao);
+        f.duracao = Numero(corpoFase, "duracao", Fase::kDuracao);
         f.proximo = Texto(corpoFase, "proximo");
 
         if (f.duracao <= 0.0f) {
@@ -858,6 +856,13 @@ namespace {
             return std::nullopt;
         }
         f.anuncio = Texto(corpoFase, "anuncio");
+
+        // "zonas": se as zonas da arena do semestre entram nesta fase.
+        if (corpoFase.contains("zonas") && !corpoFase["zonas"].is_boolean()) {
+            problemas.emplace_back(onde + "\"zonas\" deveria ser true ou false");
+            return std::nullopt;
+        }
+        f.zonas = corpoFase.value("zonas", true);
 
         if (!LerIntercambioDaFase(corpoFase, onde, problemas, f)) return std::nullopt;
 
@@ -1005,6 +1010,17 @@ bool JanelaDaEtapa(const std::vector<DescricaoDeEtapa>& etapas, const std::strin
         t += e.duracao;
     }
     return false;
+}
+
+std::vector<std::pair<float, float>> DescansosDasZonas(const DescricaoDeFase& f) {
+    if (!f.zonas || f.nome == "StateFinal") return {{0.0f, std::numeric_limits<float>::max()}};
+    std::vector<std::pair<float, float>> descansos;
+    float t = 0.0f;
+    for (const auto& e : f.etapas) {
+        if (!e.zonas) descansos.emplace_back(t, t + e.duracao);
+        t += e.duracao;
+    }
+    return descansos;
 }
 
 int EtapaNoTempo(const std::vector<DescricaoDeEtapa>& etapas, const float t) {

@@ -14,7 +14,7 @@
 
 #include "../Boss.h"
 #include "../../../Attacks/Amarracao.h"
-#include "../../../Attacks/Coercao.h"
+#include "../../../Attacks/Conjuntos.h"
 #include "../../../Attacks/Excecao.h"
 #include "../../../Attacks/Termina.h"
 
@@ -24,14 +24,14 @@ class EtiquetaDeCodigo;
 class PainelDeCodigo;
 
 /// O professor de Linguagens de Programacao (INF 340). A ideia do chefe: ele e conhecido por saber
-/// de onde vem cada expressao, quase sempre do latim.
+/// de onde vem cada expressao, quase sempre do latim - e a linguagem favorita dele e o Pascal: os
+/// programas do campo sao todos em Pascal.
 class Luizinho : public Boss {
 public:
     explicit Luizinho(Scene* scene);
     ~Luizinho() override = default;
 
     void OnUpdate(float deltaTime) override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
     void AoTerminarABatalha() override;
 
 protected:
@@ -44,12 +44,11 @@ private:
     bool mLutaSorteada = false;
     Amarracao::Programa mPrograma;
     bool mFAEsquerda = true;
-    std::vector<int> mOrdemDosTipos;
     Variacao::Sorteio mSorteioDasRodadas{0u};
 
     /// O degrau do modo, fase por fase (o do Normal e o de sempre).
     Amarracao::Degrau mDegrauDasAmarracoes;
-    Coercao::Degrau mDegrauDosTipos;
+    Conjuntos::Degrau mDegrauDosConjuntos;
     Termina::Degrau mDegrauDoTermina;
     Excecao::Degrau mDegrauDasExcecoes;
 
@@ -62,13 +61,14 @@ private:
                                             float rapidez = 1.0f);
 
 
-    /// O angulo, em graus, de 'de' ate o aluno.
-    [[nodiscard]] float AnguloAteOAluno(Vector2 de) const;
 
-    /// Para onde o movimento "Conduzido" leva o professor.
-    std::optional<Vector2> mAlvo;
 
     static constexpr int kOrdemDasLinhas = 80;
+
+    /// A linha de codigo que roda agora, no alto do campo, ao lado do placar - que so diz o titulo da
+    /// fase. Vazia, some.
+    void EscreverOCodigo(const std::string& linha);
+    EtiquetaDeCodigo* mCodigo = nullptr;
 
     // ---- A fase 1: as amarracoes ----
 
@@ -91,7 +91,7 @@ private:
     std::vector<Amarracao::Bloco> mBuscaDoComando;
     size_t mSaltos = 0;
     int mRajadas = 0;
-    int mChamadas = 0;   ///< quantas das duas chamadas de f por g ja rodaram
+    int mChamadas = 0;   ///< quantas das duas chamadas de F por G ja rodaram
 
     /// Um painel por bloco (o global nao tem: e o campo) e um canto por bloco, com a declaracao.
     std::array<PainelDeCodigo*, Amarracao::kBlocos> mPaineis{};
@@ -100,42 +100,31 @@ private:
     static constexpr int kOrdemDosPaineis = 52;
     static constexpr int kOrdemDoInterno = 54;
 
-    // ---- A fase 2: os sistemas de tipos ----
+    // ---- A fase 2: os conjuntos ----
 
-    void AtualizarTipos();
-    void DesmontarTipos();
-    void ComecarConta(int k);
-    void LancarOperandos();
-    void Compilar();
-    void FazerAConta();
-    void LimparConta();
+    void AtualizarConjuntos();
+    void MontarConjuntos();
+    void DesmontarConjuntos();
+    void ComecarComandoDosConjuntos(int k);
+    /// Uma linha da chuva, em todas as colunas acesas.
+    void ChoverUmaLinha(int linha);
+    /// O professor atira o ":=" num leque mirado no aluno.
+    void Atribuir();
+    void PintarColunas(int colunaDoAluno);
 
-    bool mNosTipos = false;
-    int mContaDaVez = -1;
-    std::vector<float> mHorariosDosTipos;   ///< quando cada conta comeca (Coercao::Horarios)
-    float mInicioDaConta = 0.0f;
-    Coercao::Comando mConta;
-    Vector2 mOndeDaConta;
-    Vector2 mBaseDoProfessor;   ///< o meio do balanco dele nesta conta
+    bool mNosConjuntos = false;
+    std::vector<Conjuntos::Forma> mFormasDosConjuntos;
+    std::vector<Conjuntos::Indice> mIndicesDosConjuntos;
+    std::vector<float> mHorariosDosConjuntos;   ///< quando cada comando comeca (Conjuntos::Horarios)
+    int mComandoDosConjuntos = -1;
+    Conjuntos::Comando mConjunto;
+    Conjuntos::Colunas mColunasDaChuva{};
+    int mLinhasDaChuva = 0;
+    bool mAtribuiu = false;
 
-    /// A conta: espera a saida, os operandos voam (ou, na tipagem estatica,
-    /// esperam o compilador no professor), e ela roda.
-    enum class EtapaDaConta { Esperando, Voando, Checando, Feita };
-    EtapaDaConta mEtapa = EtapaDaConta::Esperando;
-
-    struct Operando {
-        BossProjectile* p = nullptr;
-        Vector2 de;
-        Vector2 para;
-        float lado = 0.0f;           ///< -1 o da esquerda, +1 o da direita: o arco do voo
-        std::string depois;          ///< a cara depois da coercao; vazia se nao converte
-        bool trocou = false;
-    };
-    std::array<Operando, 2> mOperandos{};
-    BossProjectile* mOperador = nullptr;
-
-    /// O arco do voo dos operandos, para os dois nao andarem na mesma linha.
-    static constexpr float kArcoDoVoo = 46.0f;
+    /// Uma coluna por elemento do vetor, acesa enquanto chove nela, e o indice dela no pe do campo.
+    std::array<PainelDeCodigo*, Conjuntos::kColunas> mColunas{};
+    std::array<EtiquetaDeCodigo*, Conjuntos::kColunas> mIndices{};
 
     // ---- A fase 3: o programa Termina ----
 

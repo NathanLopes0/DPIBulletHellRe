@@ -274,7 +274,7 @@ TEST_CASE("Banco: o que cada comando faz com a tabela, e o SQL dele") {
     Banco::Escrita poe;
     poe.comando = Banco::Comando::Insert;
     poe.novo = {50, 4, 2, 66, 3};
-    CHECK(Banco::Sql(poe) == "INSERT INTO alunos: Eva");
+    CHECK(Banco::Sql(poe) == "INSERT INTO turma: Eva");
     CHECK(Banco::Executar(regs, poe) == std::vector<int>{2});
     CHECK(regs.back().mat == 50);
 }

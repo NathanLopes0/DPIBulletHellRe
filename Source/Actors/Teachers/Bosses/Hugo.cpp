@@ -8,16 +8,12 @@
 #include <cmath>
 
 #include "../../../Motor/CaminhosArquivo.h"
-#include "../../../Motor/Fontes.h"
 #include "../../../Motor/Game.h"
 #include "../../../Curso/MateriasArquivo.h"
 #include "../../../Attacks/Flex.h"
 #include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
-#include "../../../Motor/Font.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
-#include "../../../Components/DrawComponents/DrawCaixaComponent.h"
-#include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawSpriteComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
@@ -60,8 +56,6 @@ namespace {
 Hugo::Hugo(Scene* scene) : Boss(scene) {
 }
 
-// A fonte e dele, e os rotulos a usam: o destrutor nao mexe nos atores (a cena os apaga junto), so
-// precisa existir onde Font e um tipo completo.
 Hugo::~Hugo() = default;
 
 // ---------------------------------------------------------------------------
@@ -80,8 +74,6 @@ void Hugo::SortearALuta() {
     mDegrauDoCronograma = Cronograma::DegrauDo(NivelDeDificuldade());
     mDegrau = Tcc::DegrauDo(NivelDeDificuldade());
     mSorteioDoObjetivo = SorteioDaFase("objetivo");
-    mFonte = std::make_unique<Font>();
-    mFonte->Load(Caminhos::Asset(Fontes::kPlacar));
 
     // O desenho do escudo, por um ator a parte, em coordenadas de tela.
     auto ator = std::make_unique<Actor>(mScene);
@@ -162,7 +154,7 @@ void Hugo::TrocarDeFase(const std::string& nova) {
 
     // Entrando.
     if (nova == Cronograma::kFaseDaProposta) {
-        CriarLinhas();
+        CriarLinhas(kOrdemDasLinhas);
         NovoCronograma();
     } else if (nova == Tcc::kFaseDoTema) {
         mProximoTema = Tcc::kPrimeiro;
@@ -200,24 +192,13 @@ bool Hugo::Vivo(const BossProjectile* p, const float idade) {
 }
 
 void Hugo::MatarPosto(const std::string& posto) {
-    if (const auto* batalha = Batalha(); batalha && batalha->GerenteDeProjeteis()) {
-        for (const auto& p : batalha->GerenteDeProjeteis()->GetBossProjectiles()) {
-            if (p && p->GetState() == ActorState::Active && p->Posto() == posto) p->Kill();
-        }
-    }
+    for (BossProjectile* p : NoPosto(posto)) p->Kill();
 }
 
 void Hugo::EscreverNoPlacar(const std::string& fase, const std::string& texto) {
     (void)fase;
     mPrincipal = texto;
     RefazerPlacar();
-}
-
-void Hugo::CriarLinhas() {
-    if (mLinhas || !mScene) return;
-    auto ator = std::make_unique<Actor>(mScene);
-    mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdemDasLinhas);
-    mScene->AddActor(std::move(ator));
 }
 
 std::vector<BossProjectile*> Hugo::DispararDe(const char* gatilho, const Vector2 onde, const float rumo) {
@@ -558,13 +539,7 @@ void Hugo::NovoObjetivo() {
         return;
     }
 
-    if (mEtapa == Objetivo::Etapa::Defesa) {
-        // A banca se alterna nas perguntas, como nos ataques.
-        mQuemPergunta = mBanca[static_cast<size_t>(mQuestoes++ % 2)];
-        mQuestao = Objetivo::Perguntar(mQuemPergunta, mSorteioDoObjetivo);
-    }
-    ApagarRotulos();
-    const auto alvos = Objetivo::Gerar(mEtapa, mSorteioDoObjetivo, Largura(), NivelDeDificuldade(), mQuestao.certa);
+    const auto alvos = Objetivo::Gerar(mEtapa, mSorteioDoObjetivo, Largura(), NivelDeDificuldade());
     for (size_t k = 0; k < alvos.size(); ++k) {
         const Objetivo::Alvo& a = alvos[k];
         const char* gatilho = a.animacao == "Bug" ? Objetivo::kGatilhoDoBug : Objetivo::kGatilhoDoAlvo;
@@ -579,35 +554,29 @@ void Hugo::NovoObjetivo() {
             mAlvos.push_back(e);
         }
     }
-    if (mEtapa == Objetivo::Etapa::Defesa) Rotular();
+    if (mEtapa == Objetivo::Etapa::Defesa) AcenderOSlide();
     int certos = 0;
     for (const Objetivo::Alvo& a : alvos) certos += a.certo ? 1 : 0;
     mPlacas = Objetivo::Placas(mTipo, nivel, certos);
     RefazerPlacar();
 }
 
-void Hugo::Rotular() {
-    ApagarRotulos();
-    if (!mFonte) return;
-    constexpr int kLargura = 210, kAltura = 26;
-    for (int i = 0; i < 3; ++i) {
-        auto rotulo = std::make_unique<Actor>(mScene);
-        rotulo->AddComponent<DrawCaixaComponent>(kLargura, kAltura, SDL_Color{110, 170, 240, 200},
-                                                SDL_Color{12, 20, 40, 190}, 1, kOrdemDasLinhas + 3);
-        auto* texto = rotulo->AddComponent<DrawTextComponent>(
-            std::string(1, static_cast<char>('A' + i)) + ") " + mQuestao.respostas[static_cast<size_t>(i)],
-            mFonte.get(), kLargura - 10, kAltura - 4, 18, kOrdemDasLinhas + 4);
-        texto->SetAjustarAoTexto(true);
-        rotulo->SetPosition(Vector2(-500.0f, -500.0f));
-        mRotulos[static_cast<size_t>(i)] = mScene->AddActor(std::move(rotulo));
+void Hugo::AcenderOSlide() {
+    std::vector<bool> passados;
+    for (const AlvoEmCampo& a : mAlvos) passados.push_back(a.caiu);
+    const int vez = Objetivo::SlideDaVez(passados);
+    for (AlvoEmCampo& a : mAlvos) {
+        if (a.caiu || !Vivo(a.p, mRelogio - a.nasceu)) continue;
+        a.espera = a.k != vez;
+        a.p->DefinirEnfeite(a.espera);
+        if (auto* anim = a.p->GetComponent<DrawAnimatedComponent>()) {
+            anim->SetAnimation(Objetivo::AnimacaoDoSlide(a.k, !a.espera));
+        }
     }
 }
 
-void Hugo::ApagarRotulos() {
-    for (Actor*& r : mRotulos) {
-        if (r) r->SetState(ActorState::Destroy);
-        r = nullptr;
-    }
+bool Hugo::PorDerrubar(const AlvoEmCampo& a) const {
+    return !a.caiu && !a.espera && a.alvo.certo && Vivo(a.p, mRelogio - a.nasceu);
 }
 
 void Hugo::MatarAlvos() {
@@ -615,7 +584,6 @@ void Hugo::MatarAlvos() {
         if (!a.caiu && Vivo(a.p, mRelogio - a.nasceu)) a.p->Kill();
     }
     mAlvos.clear();
-    ApagarRotulos();
     EncerrarAndar();
     mObjetivoEmCurso = false;
 }
@@ -636,7 +604,7 @@ void Hugo::AbrirJanela() {
             switch (mEtapa) {
                 case Objetivo::Etapa::Proposta:        mPrincipal = "Proposta aprovada!"; break;
                 case Objetivo::Etapa::Desenvolvimento: mPrincipal = "Os testes passaram!"; break;
-                case Objetivo::Etapa::Defesa:          mPrincipal = "Resposta aceita!"; break;
+                case Objetivo::Etapa::Defesa:          mPrincipal = "Apresentação feita!"; break;
                 case Objetivo::Etapa::Correcoes:       mPrincipal = "Correções feitas!"; break;
                 default: break;
             }
@@ -660,18 +628,6 @@ void Hugo::OnDerrubou(BossProjectile* qual) {
         if (a.alvo.certo) {
             if (auto* batalha = Batalha()) batalha->Conquistar(Objetivo::PorAlvo(NivelDeDificuldade()));
         }
-        if (!a.alvo.certo) {
-            // A resposta errada: quem perguntou insiste, e a pergunta continua.
-            if (a.k < 3 && mRotulos[static_cast<size_t>(a.k)]) {
-                mRotulos[static_cast<size_t>(a.k)]->SetState(ActorState::Destroy);
-                mRotulos[static_cast<size_t>(a.k)] = nullptr;
-            }
-            const Fonte f = mQuemPergunta == mBanca[0] ? Fonte::Banca0 : Fonte::Banca1;
-            Lancar(mQuemPergunta, f);
-            mPrincipal = "Resposta errada!";
-            RefazerPlacar();
-            return;
-        }
         break;
     }
     // Todo alvo certo no chao: o objetivo esta cumprido.
@@ -682,8 +638,12 @@ void Hugo::OnDerrubou(BossProjectile* qual) {
         caidos += (a.alvo.certo && a.caiu) ? 1 : 0;
     }
     mProgresso = static_cast<float>(caidos) / static_cast<float>(std::max(1, mPlacas));
-    if (!falta && !mAlvos.empty()) AbrirJanela();
-    else RefazerPlacar();
+    if (!falta && !mAlvos.empty()) {
+        AbrirJanela();
+        return;
+    }
+    if (mEtapa == Objetivo::Etapa::Defesa) AcenderOSlide();
+    RefazerPlacar();
 }
 
 void Hugo::AtualizarObjetivo(const float deltaTime) {
@@ -723,9 +683,6 @@ void Hugo::AtualizarObjetivo(const float deltaTime) {
         }
         a.p->SetPosition(onde);
         if (auto* rb = a.p->GetComponent<RigidBodyComponent>()) rb->SetVelocity(Vector2::Zero);
-        if (mEtapa == Objetivo::Etapa::Defesa && a.k < 3 && mRotulos[static_cast<size_t>(a.k)]) {
-            mRotulos[static_cast<size_t>(a.k)]->SetPosition(onde + Vector2(0.0f, 40.0f));
-        }
     }
     bool sumiu = false;
     for (const AlvoEmCampo& a : mAlvos) sumiu = sumiu || (!a.caiu && !Vivo(a.p, mRelogio - a.nasceu));
@@ -749,7 +706,7 @@ std::vector<Vector2> Hugo::AlvosDestrutiveis() const {
     std::vector<Vector2> alvos;
     if (!mEscudo || mTipo != Objetivo::Tipo::Derrubar) return alvos;
     for (const AlvoEmCampo& a : mAlvos) {
-        if (!a.caiu && a.alvo.certo && Vivo(a.p, mRelogio - a.nasceu)) alvos.push_back(a.p->GetPosition());
+        if (PorDerrubar(a)) alvos.push_back(a.p->GetPosition());
     }
     return alvos;
 }
@@ -757,7 +714,7 @@ std::vector<Vector2> Hugo::AlvosDestrutiveis() const {
 std::optional<Vector2> Hugo::ObjetivoAtual() const {
     if (!mEscudo || mTipo != Objetivo::Tipo::Derrubar) return std::nullopt;
     for (const AlvoEmCampo& a : mAlvos) {
-        if (!a.caiu && a.alvo.certo && Vivo(a.p, mRelogio - a.nasceu)) return a.p->GetPosition();
+        if (PorDerrubar(a)) return a.p->GetPosition();
     }
     return std::nullopt;
 }
@@ -782,9 +739,6 @@ void Hugo::RefazerPlacar() {
             default: break;
         }
         texto = (mPrincipal.empty() ? std::string() : mPrincipal + "\n") + Objetivo::Pede(mTipo, faltam);
-    } else if (mEtapa == Objetivo::Etapa::Defesa && !mAlvos.empty()) {
-        texto = Tcc::Professor(mQuemPergunta) + ": " + mQuestao.pergunta + "\n" +
-                (mPrincipal == "Resposta errada!" ? "errada! acerte a certa" : "acerte a resposta certa");
     } else {
         int faltam = 0;
         for (const AlvoEmCampo& a : mAlvos) faltam += (a.alvo.certo && !a.caiu) ? 1 : 0;
@@ -1039,9 +993,7 @@ void Hugo::DesenharFios() {
     switch (mTipo) {
         case Objetivo::Tipo::Derrubar:
             for (const AlvoEmCampo& a : mAlvos) {
-                // Na defesa, as tres respostas: o fio nao entrega a certa.
-                const bool conta = mEtapa == Objetivo::Etapa::Defesa || a.alvo.certo;
-                if (conta && !a.caiu && Vivo(a.p, mRelogio - a.nasceu)) pontas.push_back(a.p->GetPosition());
+                if (PorDerrubar(a)) pontas.push_back(a.p->GetPosition());
             }
             break;
         case Objetivo::Tipo::Referencias:
@@ -1076,6 +1028,15 @@ void Hugo::DesenharFios() {
 void Hugo::DesenharAndar() {
     const float pulso = 0.5f + 0.5f * std::sin(mRelogio * 6.0f);
     switch (mTipo) {
+        case Objetivo::Tipo::Derrubar:
+            // Na defesa, o anel mostra o slide da vez; nas outras etapas todo alvo vale a qualquer hora.
+            if (mEtapa != Objetivo::Etapa::Defesa) break;
+            for (const AlvoEmCampo& a : mAlvos) {
+                if (!PorDerrubar(a)) continue;
+                Arco(*mEscudoLinhas, a.p->GetPosition(), 36.0f + 5.0f * pulso, 0.0f, 2.0f * Math::Pi,
+                     ComAlfa(kOuro, 150.0f + 100.0f * pulso), 20);
+            }
+            break;
         case Objetivo::Tipo::Reuniao: {
             // O lugar da reuniao: o anel tracejado, e o progresso por cima, grosso.
             const float r = Objetivo::kRaioDaReuniao;

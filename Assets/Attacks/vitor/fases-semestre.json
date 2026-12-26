@@ -1,0 +1,58 @@
+{
+  // As fases extras do Vitor no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra - o monitor | gesto: acordar. As threads saem em anel e dormem no meio do campo
+  // (wait); quem as acorda e o professor, e cada uma acorda mirada no aluno. Na primeira metade ele
+  // acorda duas de cada vez, uma de cada lado do anel (notify); na segunda, o anel inteiro de uma vez
+  // (notifyAll), com o seguinte ja indo dormir.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "Monitores: wait() e notify()",
+    "etapas": [
+      { "nome": "Notify",    "duracao": 10, "anuncio": "notify(): uma thread de cada vez" },
+      { "nome": "NotifyAll", "duracao": 10, "anuncio": "notifyAll(): todas de uma vez" }
+    ],
+    "movimento": { "tipo": "RandomWander", "a": 3.0, "b": 280 },
+    "ataques": [
+      { "etapa": "Notify", "estrategia": "CircleSpreadAttack", "projetil": "Instrucao",
+        "projeteis": 10, "velocidade": 300, "cooldown": 2.0, "variar": { "giro": 18 }, "fio": 2,
+        "regras": [
+          { "modifiers": [ { "tipo": "SlowDown", "atraso": 0.75, "fator": 0 } ] },
+          { "indices": [0, 5], "animacao": "T1",
+            "modifiers": [ { "tipo": "Promessa", "atraso": 1.3, "resolve": 1, "velocidade": 330 } ] },
+          { "indices": [1, 6], "animacao": "T2",
+            "modifiers": [ { "tipo": "Promessa", "atraso": 1.7, "resolve": 1, "velocidade": 330 } ] },
+          { "indices": [2, 7], "animacao": "T3",
+            "modifiers": [ { "tipo": "Promessa", "atraso": 2.1, "resolve": 1, "velocidade": 330 } ] },
+          { "indices": [3, 8], "animacao": "T4",
+            "modifiers": [ { "tipo": "Promessa", "atraso": 2.5, "resolve": 1, "velocidade": 330 } ] },
+          { "indices": [4, 9], "animacao": "T5",
+            "modifiers": [ { "tipo": "Promessa", "atraso": 2.9, "resolve": 1, "velocidade": 330 } ] }
+        ] },
+      { "etapa": "Notify", "estrategia": "WaveAttack", "projetil": "Dado",
+        "projeteis": 5, "velocidade": 230, "angulo": 80, "anguloCentral": 90, "intervalo": 0,
+        "cooldown": 1.5, "variar": { "giro": 14 } },
+
+      { "etapa": "NotifyAll", "estrategia": "CircleSpreadAttack", "projetil": "Instrucao",
+        "projeteis": 15, "velocidade": 300, "cooldown": 1.8, "variar": { "giro": 12 }, "fio": 3,
+        "regras": [
+          { "quando": "pares",
+            "modifiers": [ { "tipo": "SlowDown", "atraso": 0.6, "fator": 0 },
+                           { "tipo": "Promessa", "atraso": 1.7, "resolve": 1, "velocidade": 300 } ] },
+          { "quando": "impares",
+            "modifiers": [ { "tipo": "SlowDown", "atraso": 1.0, "fator": 0 },
+                           { "tipo": "Promessa", "atraso": 1.7, "resolve": 1, "velocidade": 380 } ] },
+          { "indices": [0, 5, 10], "animacao": "T1" },
+          { "indices": [1, 6, 11], "animacao": "T2" },
+          { "indices": [2, 7, 12], "animacao": "T3" },
+          { "indices": [3, 8, 13], "animacao": "T4" },
+          { "indices": [4, 9, 14], "animacao": "T5" }
+        ] },
+      { "etapa": "NotifyAll", "estrategia": "WaveAttack", "projetil": "Dado",
+        "projeteis": 7, "velocidade": 250, "angulo": 110, "anguloCentral": 90, "intervalo": 0,
+        "cooldown": 1.3, "variar": { "giro": 12 } }
+    ]
+  }
+}

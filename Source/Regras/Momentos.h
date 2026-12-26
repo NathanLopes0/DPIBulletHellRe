@@ -8,7 +8,8 @@
 #include <string>
 
 /// O cadeado duplo (requisitos-coop-2.md, 2.7) sempre na primeira fase regular, em metade das lutas
-/// na terceira, e nunca na segunda nem na prova final. Cada um a partir de kComeco segundos da fase,
+/// na terceira, e nunca na segunda nem na prova final. As fases extras do semestre sao como a terceira:
+/// em metade das lutas, sorteada uma a uma. Cada um a partir de kComeco segundos da fase,
 /// mais ate kFolga sorteados, para a dupla nao decorar o instante. Tudo sai da semente da luta
 /// (Variacao.h): a mesma semente, os mesmos momentos. Nao conhece batalha nem SDL.
 namespace Momentos {
@@ -28,8 +29,11 @@ namespace Momentos {
     /// Ferreira mexe no proprio jogo), nem o tutorial.
     bool Cabem(bool orientacao, bool secreta, bool tutorial);
 
+    /// A ultima ordem com momento: a segunda fase extra.
+    constexpr int kUltimaOrdem = 5;
     /// A ordem de uma fase pelo nome do estado: 1, 2 e 3 as regulares (StateOne, StateTwo,
-    /// StateThree); 0 a prova final e qualquer outra.
+    /// StateThree), 4 e 5 as extras do semestre (StateFour, StateFive; Attacks/FasesExtras.h); 0 a prova
+    /// final e qualquer outra.
     int Ordem(const std::string& estado);
 
     struct Plano {

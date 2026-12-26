@@ -17,7 +17,7 @@ TEST_CASE("Comunicacao: o primeiro sinal sai sempre, e o proximo so depois da es
     CHECK(PodeSinalizar(10.0f + kEsperaDoSinal, 10.0f));
 }
 
-TEST_CASE("Comunicacao: o anel do sinal abre e apaga, e o coracao sobe e apaga") {
+TEST_CASE("Comunicacao: o anel do sinal abre e apaga, e a joinha sobe e apaga") {
     CHECK(RaioDoSinal(0.0f) < RaioDoSinal(kDuracaoDoSinal * 0.5f));
     CHECK(RaioDoSinal(kDuracaoDoSinal * 0.5f) < RaioDoSinal(kDuracaoDoSinal));
     CHECK(AlfaDoSinal(0.0f) == doctest::Approx(1.0f));
@@ -30,26 +30,33 @@ TEST_CASE("Comunicacao: o anel do sinal abre e apaga, e o coracao sobe e apaga")
     CHECK(AlfaDoValeu(0.1f) == doctest::Approx(1.0f));
     CHECK(AlfaDoValeu(kDuracaoDoValeu * 0.9f) < 1.0f);
     CHECK(AlfaDoValeu(kDuracaoDoValeu) == doctest::Approx(0.0f));
-    // Ele nasce acima do "v" da mira (Battle::kAlturaDaMira, 44), e nao em cima dele.
-    CHECK(kAlturaDoValeu - kPixelDoCoracao * kAlturaDoCoracao / 2.0f > 44.0f + 8.0f);
+    // Ela nasce acima do "v" da mira (Battle::kAlturaDaMira, 44), e nao em cima dele.
+    CHECK(kAlturaDoValeu - kPixelDaJoinha * kAlturaDaJoinha / 2.0f > 44.0f + 8.0f);
 }
 
-TEST_CASE("Comunicacao: o coracao e simetrico e cabe na grade dele") {
+TEST_CASE("Comunicacao: a joinha cabe na grade dela, com o polegar para cima") {
     std::set<std::pair<int, int>> pixels;
-    for (const Faixa& f : Coracao()) {
+    for (const Faixa& f : Joinha()) {
         CHECK(f.linha >= 0);
-        CHECK(f.linha < kAlturaDoCoracao);
+        CHECK(f.linha < kAlturaDaJoinha);
         CHECK(f.de >= 0);
         CHECK(f.de <= f.ate);
-        CHECK(f.ate < kLarguraDoCoracao);
+        CHECK(f.ate < kLarguraDaJoinha);
         for (int x = f.de; x <= f.ate; ++x) pixels.insert({x, f.linha});
     }
-    // Espelhado no meio: um coracao torto se le como mancha.
-    for (const auto& [x, y] : pixels) CHECK(pixels.count({kLarguraDoCoracao - 1 - x, y}) == 1);
-    // A ponta embaixo e um pixel so.
-    int naUltima = 0;
-    for (const auto& [x, y] : pixels) if (y == kAlturaDoCoracao - 1) ++naUltima;
-    CHECK(naUltima == 1);
+    // Em cima, so o polegar, na metade do pulso: no meio da mao, ele se leria como outro dedo.
+    int noAlto = 0;
+    for (const auto& [x, y] : pixels) {
+        if (y != 0) continue;
+        ++noAlto;
+        CHECK(x <= kLarguraDaJoinha / 2);
+    }
+    CHECK(noAlto == 2);
+    // A mao vai de ponta a ponta, e entre um dedo e outro ha um vao.
+    CHECK(pixels.count({0, 5}) == 1);
+    CHECK(pixels.count({kLarguraDaJoinha - 1, 5}) == 1);
+    CHECK(pixels.count({kLarguraDaJoinha - 1, 6}) == 0);
+    CHECK(pixels.count({kLarguraDaJoinha - 1, 7}) == 1);
 }
 
 TEST_CASE("Comunicacao: o toca aqui e dos dois apertos juntos, e o pulo sobe e volta ao chao") {

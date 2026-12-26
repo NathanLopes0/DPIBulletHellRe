@@ -190,8 +190,22 @@ TEST_CASE("Mencoes: os desafios cumpridos acendem o selo, e contam no curso") {
     CHECK(a.Ganhas() == 2);   // bronze e intocavel
     CHECK(DoCurso(p, curso).ganhas == 3);
     CHECK(std::string(Selo(Mencao::DePerto)) == "F");
-    CHECK(std::string(Nome(Mencao::Pacifista)) == "quietinho da turma");
+    CHECK(std::string(Nome(Mencao::Pacifista)) == "quietinhe da turma");
     CHECK(std::string(Nome(Mencao::DePerto)) == "sentar na frente");
     for (const Mencao m : kTodas) CHECK(std::string(ComoGanhar(m)).size() > 10u);
+    // "Prestando atencao" se explica pelas duvidas que nao erram; o painel da optativa explica os desafios.
+    CHECK(std::string(ComoGanhar(Mencao::Mira)).find("não erram") != std::string::npos);
+    CHECK(std::string(EmPoucasPalavras(Mencao::Mira)).find("não erram") != std::string::npos);
+    for (const Mencao m : kDesafios) CHECK(std::string(EmPoucasPalavras(m)).size() > 10u);
+    CHECK(std::string(EmPoucasPalavras(Mencao::Ouro)).empty());
     CHECK(FraseDasNovas({Mencao::Intocavel}) == "Nova menção: intocável");
+}
+
+TEST_CASE("Mencoes: a nota sozinha ja diz de que cor ela e") {
+    CHECK_FALSE(Mencoes::DaNota(0.0f).has_value());
+    CHECK_FALSE(Mencoes::DaNota(59.9f).has_value());
+    CHECK(Mencoes::DaNota(60.0f) == Mencoes::Mencao::Bronze);
+    CHECK(Mencoes::DaNota(80.0f) == Mencoes::Mencao::Prata);
+    CHECK(Mencoes::DaNota(90.0f) == Mencoes::Mencao::Ouro);
+    CHECK(Mencoes::DaNota(100.0f) == Mencoes::Mencao::NotaCheia);
 }

@@ -2,7 +2,7 @@
 """Arte PROVISORIA dos projeteis novos do Julio (INF 420 - Inteligencia
 Artificial).
 
-O cartao do professor (DPIBHJulio.png) e os dados (DPIBHJulioDado.png) sao a
+O retrato do professor (DPIBHJulio.png; o cabelo e de desenhar_julio.py) e os dados (DPIBHJulioDado.png) sao a
 arte de antes e NAO sao gerados aqui: este script so desenha a folha nova,
 DPIBHJulioToken.png. Mesmo estilo de placeholder dos outros gerar_*.py - trocar
 o PNG basta, o json de quadro continua valendo.

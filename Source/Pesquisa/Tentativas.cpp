@@ -96,6 +96,10 @@ namespace Tentativas {
             // cabecalho continuar o do formato 6 e os arquivos ja coletados seguirem abrindo.
             "convites", "estudos_em_grupo", "cadeados", "cadeados_abertos", "cercos", "cercos_quebrados",
             "brancos", "explicacoes", "cortes_do_fio", "duvidas_da_turma", "pecas_do_cerco",
+            // Formato 7: o Modo Semestre. Vazias nas provas do curso.
+            "semestre", "etapa", "aprendizados",
+            // Formato 8: as horas complementares dele. Vazias nas provas do curso.
+            "melhorias", "substitutiva",
         };
 
         const std::vector<std::string> kColunasDosToques = {
@@ -148,6 +152,7 @@ namespace Tentativas {
         // O que so existe na dupla fica vazio no solo: ali nao ha o que medir, e zero seria um dado falso.
         const bool dupla = t.jogadores.size() > 1;
         const auto daDupla = [dupla](const std::string& valor) { return dupla ? valor : std::string(); };
+        const bool semestre = t.etapa > 0;
         for (size_t i = 0; i < t.jogadores.size(); ++i) {
             const Jogador& j = t.jogadores[i];
             const int vez = i < vezes.size() ? vezes[i] : 0;
@@ -179,6 +184,9 @@ namespace Tentativas {
                 daDupla(std::to_string(j.brancos)), daDupla(std::to_string(j.explicacoes)),
                 daDupla(std::to_string(j.cortesDoFio)), daDupla(std::to_string(j.duvidasDaTurma)),
                 "",  // pecas_do_cerco
+                semestre ? std::to_string(t.semestre) : "", semestre ? std::to_string(t.etapa) : "",
+                semestre ? j.aprendizados : "",
+                semestre ? j.melhorias : "", semestre ? Bit(t.substitutiva) : "",
             }));
         }
         return linhas;
@@ -293,6 +301,8 @@ namespace Tentativas {
             l.inicio = campo("inicio");
             l.nota = Numero(campo("nota_final"));
             l.duracao = Numero(campo("duracao_s"));
+            // O arquivo de antes do formato 7 nao tem a coluna: tudo nele e do curso.
+            l.doSemestre = coluna.count("etapa") && !campo("etapa").empty();
             linhas.push_back(std::move(l));
         }
         return linhas;
@@ -301,7 +311,7 @@ namespace Tentativas {
     int ProximaVez(const std::vector<Linha>& linhas, const std::string& matricula, const std::string& materia) {
         int vez = 1;
         for (const Linha& l : linhas) {
-            if (!l.visitante && l.matricula == matricula && l.materia == materia) ++vez;
+            if (!l.visitante && !l.doSemestre && l.matricula == matricula && l.materia == materia) ++vez;
         }
         return vez;
     }
@@ -322,6 +332,7 @@ namespace Tentativas {
 
         for (const Linha& l : linhas) {
             if (l.visitante) continue;   // visitantes nao sao a mesma pessoa
+            if (l.doSemestre) continue;  // o semestre nao se mistura com o curso (D11)
             Conta& c = contas[Chave{l.matricula, l.materia, l.dificuldade, l.modo}];
             c.nomeDaMateria = l.nomeDaMateria;
             ++c.tentativas;

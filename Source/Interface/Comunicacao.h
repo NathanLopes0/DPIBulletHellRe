@@ -8,7 +8,7 @@
 
 /// Dois desconhecidos no gabinete nao tem como se chamar dentro do jogo, e quem cobre o parceiro so
 /// ve que contou no resultado. Um canal minimo resolve os dois (requisitos-coop, 2.8): o sinal, que
-/// o aluno da com o Botao 3, e o coracao que sobe de quem foi coberto, na cor de quem cobriu. Nao
+/// o aluno da com o Botao 3, e a joinha que sobe de quem foi coberto, na cor de quem cobriu. Nao
 /// conhece batalha, aluno nem SDL.
 namespace Comunicacao {
 
@@ -34,30 +34,31 @@ namespace Comunicacao {
 
     // ---- O valeu ----
 
-    /// Quanto o coracao leva para subir e sumir.
+    /// Quanto a joinha leva para subir e sumir.
     constexpr float kDuracaoDoValeu = 0.9f;
 
-    /// Onde ele nasce, acima do centro do aluno coberto: acima do "v" da mira, que fica em 44.
+    /// Onde ela nasce, acima do centro do aluno coberto: acima do "v" da mira, que fica em 44.
     constexpr float kAlturaDoValeu = 64.0f;
 
-    /// Quanto ele ja subiu 't' segundos depois de nascer.
+    /// Quanto ela ja subiu 't' segundos depois de nascer.
     float SubidaDoValeu(float t);
 
-    /// Quao aceso ele esta (0 a 1): inteiro, e apaga no fim.
+    /// Quao acesa ela esta (0 a 1): inteira, e apaga no fim.
     float AlfaDoValeu(float t);
 
-    /// Uma linha do coracao em pixel art: na 'linha', os pixels de 'de' a 'ate'.
+    /// Um trecho da joinha em pixel art: na 'linha', os pixels de 'de' a 'ate'.
     struct Faixa {
         int linha;
         int de;
         int ate;
     };
 
-    /// O coracao, 9 x 8 pixels, linha a linha. Cada pixel ocupa kPixelDoCoracao pixels de tela.
-    const std::vector<Faixa>& Coracao();
-    constexpr int kLarguraDoCoracao = 9;
-    constexpr int kAlturaDoCoracao = 8;
-    constexpr int kPixelDoCoracao = 2;
+    /// A joinha, o polegar para cima: 11 x 10 pixels, linha a linha. Ja foi um coracao, que numa dupla
+    /// de amigos se lia como romance (#80). Cada pixel ocupa kPixelDaJoinha pixels de tela.
+    const std::vector<Faixa>& Joinha();
+    constexpr int kLarguraDaJoinha = 11;
+    constexpr int kAlturaDaJoinha = 10;
+    constexpr int kPixelDaJoinha = 2;
 
     // ---- O toca aqui ----
 

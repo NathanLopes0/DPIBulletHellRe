@@ -6,5 +6,13 @@
   // O pedaco da cadeia cortada: balanca enquanto se desfaz.
   "desfazer": [
     { "motion": { "tipo": "Wobble", "amplitude": 12, "frequencia": 2.4, "duracao": 2.0 } }
+  ],
+
+  // A extensao do BLAST (fases-semestre.json): cada letra da sequencia, sorteada.
+  "letras": [
+    { "animacao": "LA" },
+    { "chance": 0.5,  "animacao": "LC" },
+    { "chance": 0.33, "animacao": "LG" },
+    { "chance": 0.25, "animacao": "LT" }
   ]
 }

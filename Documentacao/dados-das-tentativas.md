@@ -54,7 +54,7 @@ gabinete não mistura batalhas de mentira com as dos alunos.
 
 | Coluna | O que é |
 |---|---|
-| `formato` | A versão do formato em que **esta linha** foi gravada (hoje `5`). Muda quando uma coluna muda; ver **Quando o formato muda**. |
+| `formato` | A versão do formato em que **esta linha** foi gravada (hoje `8`). Muda quando uma coluna muda; ver **Quando o formato muda**. |
 | `id` | O identificador da tentativa, por exemplo `20261028-140322-0f3a9c21`. O começo é a data e a hora, então ordenar por `id` é ordenar no tempo. |
 | `versao_do_jogo` | O commit de onde o executável foi compilado, ou `dev`. Serve para separar as tentativas de antes e de depois de uma mudança de balanceamento. É lido quando o CMake **configura** o projeto: depois de um `git pull`, rode o `cmake` de novo antes de compilar. |
 | `matricula` | A matrícula do aluno, ou `visitante`. |
@@ -62,7 +62,7 @@ gabinete não mistura batalhas de mentira com as dos alunos.
 | `posicao` | `1` ou `2`: o lado do painel em que o aluno jogou. |
 | `parceiro` | Em dupla, a matrícula do outro aluno. Vazia no solo. |
 | `modo` | `solo` ou `dupla`. |
-| `vez` | Quantas vezes o aluno já tinha tentado esta matéria, contando esta: `1` na primeira. Conta todas as dificuldades e os dois modos, e conta os abandonos. É `0` para visitante. |
+| `vez` | Quantas vezes o aluno já tinha tentado esta matéria, contando esta: `1` na primeira. Conta todas as dificuldades e os dois modos, e conta os abandonos. É `0` para visitante e na prova do Modo Semestre, que não conta (formato 7). |
 | `materia` | O código da matéria (`INF110`, `TCC`...). É a chave estável: o nome pode mudar, o código não. |
 | `nome_da_materia` | O nome da disciplina, para quem lê. |
 | `professor` | O professor da matéria. |
@@ -117,6 +117,11 @@ o bônus do raspão. O que só existe na dupla fica **vazio** no solo.
 | `cortes_do_fio` | As questões que o **fio da explicação** desfez enquanto os dois seguravam o foco (D21). O fio é dos dois: o mesmo número nas duas linhas. |
 | `duvidas_da_turma` | As Dúvidas da **turma** deste aluno (os dois a até 70 px) que acertaram o professor, e ele ouviu (D21). |
 | `pecas_do_cerco` | **Sempre vazia**, como `cercos`. Era o número de peças do cerco do colega que **este** aluno quebrou (D23). |
+| `semestre` | Desde o formato 7, e daqui para baixo só nas provas do **Modo Semestre** (vazias nas do curso). A semente do semestre: a mesma semente, as mesmas provas, na mesma sequência (requisitos-semestre.md, S9): seis até 23/12/2026, e oito desde então. |
+| `etapa` | A prova do semestre, de `1` a `8` (de `1` a `6`, até 23/12/2026). É ela que separa: com `etapa` preenchida, a linha é do semestre, tem `vez` `0` e fica fora do resumo (D11). |
+| `aprendizados` | O caderno do aluno ao **começar** esta prova, escrito como o `--aprendizados` da simulação (`arvore,overclock`); vazio sem nenhum. Em dupla, cada linha traz o do aluno dela. |
+| `melhorias` | Desde o formato 8. As melhorias das **horas complementares** que o aluno tinha neste semestre, com o nível de cada uma, como o `--melhorias` da simulação (`monitoria:2,bolsa:1`); vazia sem nenhuma. Quem compara notas do semestre separa por ela: as melhorias ajudam (requisitos-semestre.md, S14). |
+| `substitutiva` | Desde o formato 8. `1` quando esta é a prova que a **Prova Substitutiva** refez; a reprovada, a de antes dela, tem a mesma `etapa` e `0`. |
 
 ## `tentativas_fases.csv`
 
@@ -156,7 +161,9 @@ comemorou (ou que não passou).
 
 Uma linha por aluno, matéria, dificuldade e modo. Os **visitantes ficam de
 fora**: várias pessoas diferentes jogam como visitante, e somá-las seria somar
-alunos diferentes.
+alunos diferentes. As provas do **Modo Semestre** (formato 7, `etapa`
+preenchida) também: elas têm a curva, os aprendizados e os agravantes do
+semestre, e não se misturam com as do curso (D11).
 
 | Coluna | O que é |
 |---|---|
@@ -200,7 +207,7 @@ variável do estudo —, o gabinete abre com `--condicao` (ver `gabinete.md`):
 | `sem-perto` | A dúvida de perto vale o mesmo que a de longe, e o "!!" some. |
 | `sem-devolutiva` | Quem reprova não vê onde a nota mais caiu nem o que mais o acertou. |
 | `sem-sincronia` | Os dois Pontos Extras gastos juntos dão só os dois escudos: a onda não sai. As `sincronias` continuam contadas. |
-| `sem-valeu` | Quem foi coberto não solta o coração na cor de quem cobriu. |
+| `sem-valeu` | Quem foi coberto não solta a joinha na cor de quem cobriu. |
 | `sem-sinal` | O Botão 3 não mostra o anel nem toca o som na batalha em dupla. Os `sinais` continuam contados. |
 | `sem-toque` | No resultado da dupla aprovada, o Botão 3 dos dois não faz os avatares pularem, nem estoura, nem toca a palma, e o rodapé não ensina. Os toques continuam contados em `tentativas_toques.csv`. |
 | `sem-ajuste` | O ajuste automático de dificuldade não entra: quem vem reprovando joga a prova de sempre, e a coluna `ajuste` fica em `0`. As reprovações seguidas continuam contadas na ficha. |

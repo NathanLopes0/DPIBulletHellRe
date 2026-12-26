@@ -21,7 +21,8 @@ class Font;
 class Actor;
 
 /// As maiores notas, uma materia por vez, em quatro listas: Normal, Dificil, Normal em dupla e
-/// Dificil em dupla (Ranking::kListas).
+/// Dificil em dupla (Ranking::kListas). A do curso tem mais duas, as dos melhores semestres, sozinho e
+/// em dupla, se alguem ja liberou o Modo Semestre; aberta do fim de um semestre, so estas (Ranking::Abas).
 class TelaDeRanking : public Scene {
 public:
     explicit TelaDeRanking(Game* game);
@@ -35,16 +36,28 @@ private:
     Actor* Texto(const std::string& conteudo, float x, float y, int tamanho,
                  int larguraMaxima, bool aEsquerda = false);
 
+    static void Escrever(Actor* ator, const std::string& texto);
+    static void Pintar(Actor* ator, const Vector3& cor);
+    void ApagarAvatares();
+
     /// Reescreve as linhas a partir da materia selecionada e da lista.
     void Redesenhar();
+    /// O ranking de semestres (Ranking::DeSemestres e DuplasNosSemestres; S9, S11).
+    void RedesenharSemestres();
+    /// No rodape, a posicao de quem esta jogando, quando ela nao cabe no topo. 'contadas': as materias da media.
+    void EscreverASuaPosicao(const std::vector<int>& contadas);
+    /// A aba aberta acende.
+    void AcenderAAba();
 
     /// A personagem do aluno 'matricula' em 'onde' - de capelo, se ele se formou. Quem nao tem ficha
     /// (o visitante) nao tem avatar.
     void Avatar(const std::string& matricula, const Vector2& onde);
 
-    /// A lista em exibicao (Ranking::kListas).
-    [[nodiscard]] const Ranking::Lista& ListaAtual() const { return Ranking::kListas[mLista]; }
+    /// A lista em exibicao.
+    [[nodiscard]] const Ranking::Lista& ListaAtual() const { return mListas[static_cast<size_t>(mLista)]; }
     [[nodiscard]] bool EmDupla() const { return ListaAtual().modo == Progresso::Modo::Dupla; }
+    /// Se as listas dos semestres entram: o modo e segredo ate alguem da turma, ou em jogo, o liberar.
+    [[nodiscard]] bool ComSemestres() const;
 
     std::unique_ptr<Font> mFonte;
 
@@ -60,10 +73,11 @@ private:
     /// O que mostrar e para onde voltar, posto por quem pediu a tela.
     Game::PedidoDeRanking mPedido{};
 
-    /// Qual das quatro listas esta aberta: o indice em Ranking::kListas.
+    /// As listas desta tela (Ranking::Abas), e o indice da que esta aberta.
+    std::vector<Ranking::Lista> mListas;
     int mLista = 0;
 
-    /// As quatro abas, na ordem de kListas: a moldura e o nome de cada uma.
+    /// As abas, na ordem das listas: a moldura e o nome de cada uma.
     std::vector<class DrawCaixaComponent*> mAbas;
     std::vector<class DrawTextComponent*> mNomesDasAbas;
 
@@ -81,7 +95,6 @@ private:
     std::vector<Actor*> mJogadasAtores;
     std::vector<Actor*> mNotaAtores;
 
-    Actor* mRodapeAtor{};
 
     Borda mBordaVoltar{true};
     Borda mBordaAlternar{true};

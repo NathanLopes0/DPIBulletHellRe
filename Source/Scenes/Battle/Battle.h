@@ -44,9 +44,15 @@ class ProjectileManager;
 class BattleHUD;
 class FaixaDaNota;
 class MolduraDoCampo;
+class MusicaDaBatalha;
 class PlacarDaFase;
+class GradeDoSemestre;
 class RelogioDaFase;
+class EfeitoDaTroca;
 class EfeitosDaBatalha;
+class AprendizadosEmCampo;
+class MedidaDoSemestre;
+class MelhoriasEmCampo;
 class DesenhoSobreOsAlunos;
 class MedidorDaDupla;
 class MomentosDaDupla;
@@ -54,11 +60,13 @@ class ExtraPointItem;
 class Orientador;
 class PausaDaBatalha;
 class TelaDoResultado;
+class FormaturaNasPilastras;
 namespace Resultado { struct Resumo; }
 namespace Mencoes { struct DaMateria; }
 class DevolutivaDaBatalha;
 class BossProjectile;
 class PlayerProjectile;
+class ZonasEmCampo;
 
 /// A cena da luta. Ela orquestra o quadro e guarda o estado da prova; quem conta a nota, mostra a
 /// faixa, os menus e os efeitos, e acha as colisoes, sao os colaboradores dela (FaixaDaNota,
@@ -82,8 +90,13 @@ public:
     [[nodiscard]] Orientador* OrientadorEmCampo() const { return mOrientador; }
 
     /// Paga uma conquista da dupla: um ganho bruto, inteiro (nao passa por Nota::PorJogador - ver
-    /// Nota::Conta::Subir).
-    void Conquistar(const float bruto) { if (EmCombate()) mConta.Subir(bruto); }
+    /// Nota::Conta::Subir). Vale tambem com o professor que so paga no que entrega: e a entrega dele.
+    void Conquistar(const float bruto) { if (EmCombate()) mConta.Entregar(bruto); }
+
+    /// O que os alunos fizeram por merecer com o professor que so paga no que entrega
+    /// (Boss::SoPagaNoQueEntrega), em bruto: quanto ha, e tirar 'quanto' dali para uma entrega.
+    [[nodiscard]] float GanhoGuardado() const { return mConta.Guardado(); }
+    bool ResgatarGanho(const float quanto) { return EmCombate() && mConta.Resgatar(quanto); }
 
     /// A nota desce 'perda' sem ser um acerto sofrido: o teto e a fase limpa nao mudam (as regras
     /// invertidas do Lucas Ferreira, em que o acerto no professor cobra).
@@ -129,8 +142,8 @@ public:
 
     /// O que tem de se resolver antes de a nota decidir a luta (a transacao aberta): 'fechar' e
     /// chamado uma vez, no fim da fase que decide - ou nunca, se quem deixou a pendencia a tirar
-    /// antes (com nulo).
-    void DeixarPendencia(std::function<void()> fechar) { mPendencia = std::move(fechar); }
+    /// antes (com nulo). Cada 'dono' tem uma: na dupla, os dois alunos podem ter a transacao aberta.
+    void DeixarPendencia(std::function<void()> fechar, const void* dono = nullptr);
     void FecharPendencias();
 
     /// O try/catch do Luizinho (Poder.h): por 'segundos', o acerto que um aluno levaria nao tira
@@ -141,6 +154,11 @@ public:
     /// o lancamento do Lucas Ferreira): o acerto de sempre, se o aluno nao esta invencivel - a nota
     /// desce, conta, e ele pisca. Diz se acertou.
     bool AcertarOAluno(Player& aluno, const std::string& causa);
+
+    /// As zonas da arena (ZonasEmCampo.h), que o agravante da prova do semestre mostra aqui; fora dele, e
+    /// na materia que nao as tem, nulo. Quem olha: o piloto e os poderes que mudam o aluno de lugar.
+    void DefinirZonas(const ZonasEmCampo* zonas) { mZonas = zonas; }
+    [[nodiscard]] const ZonasEmCampo* Zonas() const { return mZonas; }
 
     /// Se a luta esta valendo: nem carregando os projeteis, nem na tela de fim.
     /// Quem age por conta propria (o orientador) so age enquanto isto vale.
@@ -211,6 +229,17 @@ public:
     /// O outro aluno em campo, ou nullptr se este estiver sozinho.
     [[nodiscard]] Player* OutroJogador(const Player* quem) const;
     void SoltarPontoExtra(Vector2 position);
+    /// O professor, em 'position', ouviu perguntas bastantes e solta uma estrela (Boss::OnCollision). No Modo
+    /// Semestre nao: la quem conta e quem solta e cada aluno, e so com a classe Ponto Extra
+    /// (AprendizadosEmCampo).
+    void ProfessorSoltaPontoExtra(Vector2 position);
+    /// As estrelas do Ponto Extra no campo. As que ja sairam dele nao estao ativas.
+    [[nodiscard]] const std::vector<ExtraPointItem*>& EstrelasEmCampo() const { return mPontosExtras; }
+    /// Uma onda como a do Ponto Extra, de 'centro' ate 'alcance' px dele (PontoExtra::RaioDaOnda). Com 'cor', a
+    /// de outro poder, nessa cor (EfeitosDaBatalha::SoltarOnda).
+    void SoltarOnda(Vector2 centro, float alcance, std::optional<SDL_Color> cor = std::nullopt);
+    /// A nota sobe como com mais 'quantos' acertos de um aluno no professor.
+    void PagarAcertos(int quantos) { mConta.PagarAcertos(quantos); }
 
     /// O jogo de plataforma do Lucas Ferreira (INF 216): a estrela do Ponto Extra cai para o lado
     /// 'lado' e para no chao, a 'margem' da borda (ExtraPointItem::DefinirChao) - as que ja estao no
@@ -220,9 +249,6 @@ public:
     void MoverPontosExtras(Vector2 passo);
     /// O menu da camera dele pausa o campo: a estrela para junto, e volta com a velocidade que tinha.
     void CongelarPontosExtras(bool parada);
-    /// A musica dele: o volume dela vezes 'fator' (1: o de sempre, kVolumeDaMusica). Vale ate outra
-    /// chamada - a dele volta ao 1 no fim da etapa.
-    void DefinirVolumeDaMusica(float fator);
 
     /// Na dupla, o aluno 'quem' (0 ou 1) ajudou com 'tipo' em 'onde': enche o lado dele do medidor
     /// (Ajuda.h), com o "+" voando de 'onde' ate a barra; cheio, comeca o estudo em grupo.
@@ -300,16 +326,24 @@ private:
     // ---- As colisoes (Colisoes.h): elas acham, a batalha paga e cobra ----
     std::unique_ptr<Colisoes> mColisoes;
     void AlunoAcertado(Player& aluno, const std::string& causa, float multiplicador, bool porUmTiro) override;
-    void AlunoRaspou(Player& aluno, const Vector2& onde) override;
+    void AlunoRaspou(Player& aluno, const BossProjectile& projetil, const Vector2& onde) override;
     /// Se o projetil ia no parceiro de quem o derrubou, e uma cobertura (Cobertura.h): paga inteira, com
     /// a faisca dela e o valeu. Devolve se foi.
     bool ProjetilDerrubado(const PlayerProjectile& tiro, const BossProjectile& projetil) override;
     void ProfessorAcertado(const PlayerProjectile& tiro, const CircleColliderComponent& corpo, bool ouviu) override;
-    void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) override;
+    void PontoExtraPego(Player& aluno, bool coube, bool primeiroDoQuadro) override;
     void CortadoPeloFio(const BossProjectile& projetil) override;
     bool CadeadoAcertado(const PlayerProjectile& tiro, std::size_t metade) override;
 
     // ---- Funções Auxiliares de Lógica Interna ----
+    // Os passos do Load, na ordem dele.
+    /// Quem ouve a luta: o registro, o relatorio, a devolutiva e a contagem. Devolve a medida dos poderes, se a
+    /// simulacao a pediu no semestre.
+    MedidaDoSemestre* CriarOuvintes();
+    void EscolherOAjuste();
+    void EscolherASemente();
+    /// O que so existe no semestre (P1): os aprendizados, o agravante e as melhorias.
+    void LigarOSemestre(MedidaDoSemestre* medidaDoSemestre);
     void CriarHUD();
     void CriarJogadores();
     void CriarChefe();
@@ -325,7 +359,6 @@ private:
     void AtualizarPlacar();
 
     // ---- O intercambio: os alunos trocam de lugar ("intercambio" em fases.json) ----
-    void CriarIntercambio();
     void AtualizarIntercambio(float deltaTime);
 
     // ---- Membros de Estado da Batalha ----
@@ -348,6 +381,14 @@ private:
     // ---- Quem ouve a batalha (OuvinteDaBatalha) ----
 
     std::vector<std::unique_ptr<OuvinteDaBatalha>> mOuvintes;
+    /// As zonas da arena, de um dos ouvintes (AgravanteEmCampo).
+    const ZonasEmCampo* mZonas = nullptr;
+    /// Os aprendizados do semestre de cada aluno (dos ouvintes), na ordem de mJogadores: so no semestre,
+    /// e nulo para quem nao tem nenhum; vazio fora dele.
+    std::vector<AprendizadosEmCampo*> mAprendizados;
+    /// As melhorias das horas complementares que mexem na nota (dos ouvintes): so no semestre, e so com
+    /// um aluno que tenha alguma; nulo fora disso.
+    MelhoriasEmCampo* mMelhorias = nullptr;
 
     /// Anuncia a todos os ouvintes, na ordem em que entraram:
     /// Avisar([&](OuvinteDaBatalha& o) { o.AoLimparFase(*this); }).
@@ -376,8 +417,11 @@ private:
     std::unique_ptr<RelogioDaFase> mRelogio;
     /// O quadro com o anuncio da fase (PlacarDaFase.h).
     std::unique_ptr<PlacarDaFase> mPlacar;
+    /// No semestre, a grade das provas e o caderno, no outro canto (GradeDoSemestre.h).
+    std::unique_ptr<GradeDoSemestre> mGradeDoSemestre;
 
-    std::function<void()> mPendencia;
+    /// As pendencias, na ordem em que foram deixadas, e de quem e cada uma.
+    std::vector<std::pair<const void*, std::function<void()>>> mPendencias;
 
     /// O try do Luizinho: quanto falta dele, e quem fica sabendo de cada captura.
     float mCapturando = 0.0f;
@@ -419,6 +463,8 @@ private:
     std::array<Branco::Estado, 2> mBrancos;
     /// 'aluno' errou uma questao: na dupla, pode dar branco.
     void ErrouNoBranco(Player& aluno);
+    /// O baque de quem levou um tiro.
+    void TocarODano();
     /// Um quadro do branco dos dois: quem esta perto de quem, quem sai sozinho, quem foi explicado, e o
     /// desenho de quem esta de branco.
     void AtualizarOsBrancos(float deltaTime);
@@ -492,16 +538,9 @@ private:
     std::string mFraseDoFim;
     bool mNotaDestruida = false;
 
-    /// Um marcador por aluno, no lugar onde ele vai cair. So aparecem durante
-    /// o aviso, e andam junto com o destino - que muda quando os alunos andam.
-    std::vector<Actor*> mMarcadoresDoIntercambio;
-
-    // O que o placar diz enquanto o aviso esta aceso e do chefe: ver
-    // Boss::AvisoDoIntercambio.
-
-    /// Logo acima dos projeteis (88 a 92) e abaixo do aluno (100).
-    static constexpr int kOrdemDoMarcador = 95;
-
+    /// O aviso que cresce ate a troca, e o efeito no quadro dela (EfeitoDaTroca.h). O que o placar diz
+    /// enquanto o aviso esta aceso e do chefe: ver Boss::AvisoDoIntercambio.
+    std::unique_ptr<EfeitoDaTroca> mEfeitoDaTroca;
 
     std::vector<ExtraPointItem*> mPontosExtras;
     /// O chao das estrelas no jogo de plataforma, e se o menu da camera as parou: valem tambem para
@@ -516,11 +555,15 @@ private:
     /// O painel do resultado, com o toca aqui (TelaDoResultado.h): criado no fim, quando se sabe o
     /// resumo.
     std::unique_ptr<TelaDoResultado> mResultado;
+    /// A cena de quem passou no TCC (FormaturaNasPilastras.h): vem antes do resultado, que espera por ela em
+    /// mResumo, e continua em volta dele.
+    std::unique_ptr<FormaturaNasPilastras> mFormatura;
+    std::unique_ptr<Resultado::Resumo> mResumo;
 
     /// A devolutiva (onde a nota caiu e por que) e a justica da dupla (o que cada aluno fez): um
     /// ouvinte da batalha, que esta guarda em mOuvintes (DevolutivaDaBatalha.h).
     DevolutivaDaBatalha* mDevolutiva = nullptr;
-    /// O que as horas complementares perguntam da prova (Horas.h).
+    /// O que os desafios perguntam da prova (Mencoes.h).
     class ContagemDaProva* mContagem = nullptr;
 
     /// Esta luta e a prova da semana (ProvaDaSemana.h): a materia dela, na semana dela - a semente e
@@ -528,30 +571,33 @@ private:
     bool mProvaDaSemana = false;
     ProvaDaSemana::Semana mSemanaDaProva;
     /// Poe a nota no ranking da semana e devolve o lugar de quem jogou ("2o de 5"); vazio para o
-    /// visitante. 'posicao' sai com o lugar, ou zero.
-    std::string EntrarNoRankingDaSemana(int& posicao);
+    /// visitante.
+    std::string EntrarNoRankingDaSemana();
 
     // ---- O fim da batalha (EncerrarBatalha), em pedacos ----
     /// A matricula do aluno da posicao 'i'; o visitante e "Aluno 1" ou "Aluno 2".
     [[nodiscard]] std::string NomeDoAluno(size_t i) const;
     /// O resumo da tela de resultado: a nota, o recorde de antes, a devolutiva e a parte de cada um.
     [[nodiscard]] Resultado::Resumo ResumoDaLuta(bool aprovado) const;
-    /// As horas complementares e os desafios que esta prova cumpriu (Horas.h, Mencoes.h), na ficha de
-    /// cada aluno; devolve a frase das horas novas.
-    std::string RegistrarHorasEDesafios(int lugarNaSemana);
+    /// O fim de EncerrarBatalha: a tentativa avisada, o campo parado e a tela do resultado.
+    void MostrarOResultado(bool aprovado, const Resultado::Resumo& resumo);
+    void AbrirOPainelDoResultado();
+    /// Esta luta e a da materia que forma (Personagens::Formatura), o TCC.
+    [[nodiscard]] bool EhDaFormatura() const;
+    /// Os desafios que esta prova cumpriu (Mencoes.h), na ficha de cada aluno.
+    void RegistrarDesafios();
     /// O rival da turma (Rival.h), antes de a nota entrar: o recorde de antes contra o de agora.
     [[nodiscard]] std::string FraseDoRival(bool temFicha) const;
     /// As mencoes novas de quem jogou e o orientador novo no curriculo, depois de a nota entrar.
     [[nodiscard]] std::string FraseDasMencoesNovas(const std::vector<Mencoes::DaMateria>& antes,
                                                    const std::vector<Mencoes::DaMateria>& orientouAntes) const;
-    /// Quem se formou agora ganha o capelo ali mesmo, e o resumo diz.
+    /// Quem se formou agora ganha o capelo, e o resumo diz.
     void Formar(const std::vector<bool>& formadoAntes, Resultado::Resumo& resumo);
     /// O campo para: os atores, os projeteis do chefe, o que ele desenhou, e os alunos invenciveis.
     void CongelarOCampo();
 
-    SoundHandle mMusica;
-    /// O volume da musica (de 128): acima do disparo do chefe, que e limitado (LimiteDeSom.h).
-    static constexpr int kVolumeDaMusica = 40;
+    /// A musica, do fim do carregamento em diante (MusicaDaBatalha.h).
+    std::unique_ptr<MusicaDaBatalha> mMusica;
 
     // ---- Tela de Carregamento (pré-aquecimento dos pools de projétil) ----
     bool mCarregando = false;
@@ -581,6 +627,8 @@ private:
 
     /// O ESC e borda, e nao estado: segurado, ele abriria e fecharia a pausa a cada quadro.
     Borda mBordaEsc{true};
+    /// O SELECT, que pausa direto nas opcoes.
+    Borda mBordaSelect{true};
 };
 
 #endif // DPIBULLETHELLRE_BATTLE_H.

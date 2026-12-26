@@ -1,0 +1,56 @@
+{
+  // As fases extras do Lucas no Modo Semestre (Source/Attacks/FasesExtras.h): entram depois da
+  // terceira, so na prova que as pede (Assets/semestre.json). O formato e o do fases.json, sem o
+  // "proximo".
+
+  // Fase extra - o layout responsivo | gesto: encolher. As media queries fecham o campo: no desktop ele
+  // e quase todo do aluno; no tablet, metade; no celular, uma coluna no meio. Fora dela cai a folha de
+  // estilo sem parar, e as regras novas aparecem no alto antes de descer.
+  "StateFour": {
+    "duracao": 20,
+    "anuncio": "@media: a tela encolhe",
+    "etapas": [
+      { "nome": "Desktop", "duracao": 6, "anuncio": "@media (min-width: 1200px)" },
+      { "nome": "Tablet",  "duracao": 7, "anuncio": "@media (max-width: 768px)" },
+      { "nome": "Celular", "duracao": 7, "anuncio": "@media (max-width: 360px)" }
+    ],
+    "movimento": { "tipo": "HoverAbovePlayer", "a": 170, "b": 90 },
+    "ataques": [
+      { "etapa": "Desktop", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 4, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 8, "indice": 0, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Desktop", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 4, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 8, "indice": 7, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Desktop", "estrategia": "WaveAttack", "projetil": "Codigo",
+        "projeteis": 11, "velocidade": 260, "angulo": 120, "intervalo": 0, "cooldown": 0.75, "variar": { "giro": 9, "cadencia": 0.2 },
+        "regras": [ { "animacao": "Tag" } ], "fio": 3 },
+
+      { "etapa": "Tablet", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 8, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 0, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Tablet", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 8, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 3, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Tablet", "estrategia": "WaveAttack", "projetil": "Codigo",
+        "projeteis": 9, "velocidade": 280, "angulo": 72, "intervalo": 0, "cooldown": 0.65, "variar": { "giro": 9, "cadencia": 0.2 },
+        "regras": [ { "animacao": "Tag" } ], "fio": 3 },
+      { "etapa": "Tablet", "estrategia": "WaveAttack", "projetil": "Codigo",
+        "projeteis": 3, "velocidade": 210, "angulo": 90, "intervalo": 0, "cooldown": 1.7,
+        "regras": [ { "animacao": "Promessa", "modifiers": [ { "tipo": "SlowDown", "atraso": 0.5, "fator": 0 },
+                                                          { "tipo": "Promessa", "atraso": 1.1, "resolve": 1, "velocidade": 350, "escreve": "Mensagem" } ] } ] },
+
+      { "etapa": "Celular", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 8, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 0, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Celular", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 4, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 8, "indice": 2, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Celular", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 4, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 8, "indice": 5, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Celular", "estrategia": "ConsultaAttack", "projetil": "Codigo", "projeteis": 8, "velocidade": 520, "cooldown": 0.35, "som": false,
+        "consulta": { "eixo": "Coluna", "linhas": 1, "colunas": 4, "indice": 3, "aviso": 0.65 }, "regras": [ { "animacao": "Regra" } ] },
+      { "etapa": "Celular", "estrategia": "WaveAttack", "projetil": "Codigo",
+        "projeteis": 7, "velocidade": 290, "angulo": 42, "intervalo": 0, "cooldown": 0.6, "variar": { "giro": 9, "cadencia": 0.2 },
+        "regras": [ { "animacao": "Tag" } ], "fio": 2 },
+      { "etapa": "Celular", "estrategia": "WaveAttack", "projetil": "Codigo",
+        "projeteis": 3, "velocidade": 210, "angulo": 90, "intervalo": 0, "cooldown": 1.5,
+        "regras": [ { "animacao": "Promessa", "modifiers": [ { "tipo": "SlowDown", "atraso": 0.5, "fator": 0 },
+                                                          { "tipo": "Promessa", "atraso": 1.1, "resolve": 1, "velocidade": 350, "escreve": "Mensagem" } ] } ] }
+    ]
+  }
+}

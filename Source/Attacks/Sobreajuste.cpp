@@ -6,7 +6,8 @@
 
 #include <algorithm>
 #include <cmath>
-#include <map>
+
+#include "Tipos.h"
 
 namespace Sobreajuste {
 
@@ -17,31 +18,18 @@ namespace Sobreajuste {
         if (static_cast<int>(m.pontos.size()) > kMaisRegistros) m.pontos.erase(m.pontos.begin());
     }
 
-    Vector2 Previsao(const Memoria& m, const float adiante) {
+    Vector2 Previsao(const Memoria& m, const float adiante, const int janela) {
         if (m.pontos.empty()) return Vector2::Zero;
         const Vector2 ultimo = m.pontos.back();
         if (m.pontos.size() < 2) return ultimo;
-        const size_t n = std::min<size_t>(4, m.pontos.size() - 1);
+        const size_t n = std::min<size_t>(static_cast<size_t>(std::max(1, janela)), m.pontos.size() - 1);
         const Vector2 antes = m.pontos[m.pontos.size() - 1 - n];
         const Vector2 velocidade = (ultimo - antes) * (1.0f / (static_cast<float>(n) * kEntreRegistros));
         return ultimo + velocidade * adiante;
     }
 
-    std::vector<Vector2> Decorados(const Memoria& m, const float lado, const int quantas) {
-        const float l = std::max(1.0f, lado);
-        std::map<std::pair<int, int>, std::pair<int, Vector2>> celulas;
-        for (const Vector2& p : m.pontos) {
-            const auto chave = std::make_pair(static_cast<int>(std::floor(p.x / l)), static_cast<int>(std::floor(p.y / l)));
-            auto& c = celulas[chave];
-            ++c.first;
-            c.second += p;
-        }
-        std::vector<std::pair<int, Vector2>> v;
-        for (const auto& [chave, c] : celulas) v.emplace_back(c.first, c.second * (1.0f / static_cast<float>(c.first)));
-        std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-        std::vector<Vector2> saida;
-        for (size_t i = 0; i < v.size() && static_cast<int>(i) < quantas; ++i) saida.push_back(v[i].second);
-        return saida;
+    bool Errou(const Vector2 aluno, const Vector2 mira) {
+        return (aluno - mira).Length() > kFolga;
     }
 
     std::vector<Vector2> Curva(const std::vector<Vector2>& pontos, const int porTrecho, const float exagero) {
@@ -68,26 +56,35 @@ namespace Sobreajuste {
         return v;
     }
 
-    Vector2 OndeDoNucleo(const int k, const Vector2 professor, const float t) {
+    Vector2 OndeDoNucleo(const int k, const Vector2 professor, const float t, const float achatado) {
         const float a = Math::ToRadians(kGiroDaOrbita * t + 120.0f * static_cast<float>(k) + 90.0f);
-        return professor + Vector2(std::cos(a), std::sin(a) * 0.7f) * kRaioDaOrbita;
+        return professor + Vector2(std::cos(a), std::sin(a) * achatado) * kRaioDaOrbita;
     }
 
-    bool Aberto(const int k, const float t) {
-        if (t >= kValidacao) return true;
-        return k == static_cast<int>(std::floor(std::max(0.0f, t) / kEntreAberturas)) % kNucleos;
+    int TipoDoNucleo(const int k, const std::vector<int>& tiposDosAlunos) {
+        const int doAluno = tiposDosAlunos.empty() ? 0 : tiposDosAlunos[static_cast<size_t>(k) % tiposDosAlunos.size()];
+        return Tipos::QueVence(std::clamp(doAluno, 0, Tipos::kTipos - 1));
+    }
+
+    bool NaVez(const int k, const float t) {
+        return k == static_cast<int>(std::floor(std::max(0.0f, t) / kEntreVezes)) % kNucleos;
+    }
+
+    bool Aberto(const float t, const float abertosAte) {
+        return t < kTreino || t < abertosAte;
     }
 
     Degrau DegrauDo(const Dificuldade::Nivel nivel) {
         Degrau g;
         if (nivel == Dificuldade::Nivel::Dificil) {
-            g.entreTiros = 0.45f;
-            g.velocidade = 310.0f;
-            g.adiante = 1.0f;
-            g.entreDecorados = 0.9f;
-            g.tirosNoDecorado = 9;
-            g.avisoDoDecorado = 0.5f;
-            g.vidaDoNucleo = 40.0f;
+            g.mirando = 0.75f;
+            g.velocidade = 390.0f;
+            g.tirosNaMira = 6;
+            g.entreRodadas = 0.1f;
+            g.entreTirosNoAlto = 1.0f;
+            g.tirosNoAlto = 4;
+            g.velocidadeNoAlto = 230.0f;
+            g.vidaDoNucleo = 18.0f;
             g.premioDoNucleo = 2.0f;
             g.entreLeques = 1.5f;
             g.tirosDoLeque = 8;

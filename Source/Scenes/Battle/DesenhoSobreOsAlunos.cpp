@@ -11,24 +11,16 @@
 #include "../Scene.h"
 #include "../../Actors/Actor.h"
 #include "../../Actors/Player/Player.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../Components/DrawComponents/BotaoEmLinhas.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
-#include "../../Interface/Botoes.h"
 #include "../../Interface/Comunicacao.h"
 #include "../../Interface/Hud.h"
+#include "../../Motor/Game.h"
 #include "../../Regras/Branco.h"
 #include "../../Regras/Juntos.h"
 #include "../../Regras/PontoExtra.h"
-
-namespace {
-
-/// O centro do colisor do aluno, ou a posicao dele se nao houver colisor.
-Vector2 CentroDe(const Player* p) {
-    const auto* c = p->GetComponent<CircleColliderComponent>();
-    return c ? c->GetCenter() : p->GetPosition();
-}
-
-} // namespace
 
 DesenhoSobreOsAlunos::DesenhoSobreOsAlunos(Scene& cena) : mCena(cena) {}
 
@@ -44,8 +36,8 @@ void DesenhoSobreOsAlunos::Valeu(const Player* coberto, const std::size_t cor) {
     mValeus.push_back(ValeuEmCampo{coberto, cor, 0.0f});
 }
 
-void DesenhoSobreOsAlunos::Convite(const Player* quem, const float resto) {
-    mConvites.push_back(ConviteNoQuadro{quem, resto});
+void DesenhoSobreOsAlunos::Convite(const Player* quem, const std::size_t posicao, const float resto) {
+    mConvites.push_back(ConviteNoQuadro{quem, posicao, resto});
 }
 
 void DesenhoSobreOsAlunos::Branco(const Player* quem, const std::size_t cor, const float resto, const Player* parceiro,
@@ -53,13 +45,12 @@ void DesenhoSobreOsAlunos::Branco(const Player* quem, const std::size_t cor, con
     mBrancos.push_back(BrancoNoQuadro{quem, cor, resto, parceiro, explicado, corDeQuemExplica});
 }
 
-void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Player*>& jogadores, const int foco,
-                                     const bool hitbox) {
-    // Quem segura o foco ve a propria hitbox, mesmo com a opcao desligada: o classico dos bullet hell.
+void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Player*>& jogadores, const int foco) {
+    // Quem segura o foco ve a propria hitbox: o classico dos bullet hell.
     const bool algumFocado = std::any_of(jogadores.begin(), jogadores.end(),
                                          [](const Player* p) { return p && p->Focado(); });
     if (!mLinhas) {
-        if (jogadores.size() < 2 && !hitbox && !algumFocado) return;   // so a dupla tem feixe e escudo
+        if (jogadores.size() < 2 && !algumFocado) return;   // so a dupla tem feixe e escudo
         auto ator = std::make_unique<Actor>(&mCena);
         mLinhas = ator->AddComponent<DrawLinhasComponent>(kOrdem);
         mCena.AddActor(std::move(ator));
@@ -72,7 +63,7 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
         [](const FeixeEmCampo& f) { return !PontoExtra::FeixeAceso(f.t); }), mFeixes.end());
     for (const FeixeEmCampo& f : mFeixes) {
         if (!f.de || !f.ate) continue;
-        const Vector2 de = CentroDe(f.de), ate = CentroDe(f.ate);
+        const Vector2 de = CentroDe(*f.de), ate = CentroDe(*f.ate);
         const PontoExtra::Feixe feixe = PontoExtra::FeixeEm(de, ate, f.t);
         const auto alfa = static_cast<Uint8>(110.0f * feixe.rastro);
         if (alfa > 0) mLinhas->Acrescentar(de, ate, SDL_Color{150, 210, 255, alfa});
@@ -92,10 +83,10 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
         const float pulso = 0.5f + 0.5f * Math::Sin(mPulso * (p->TempoDeImunidade() < 0.8f ? 22.0f : 8.0f));
         const auto alfa = static_cast<Uint8>(120.0f + 120.0f * pulso);
         // Dois aneis, o de dentro mais apagado: a borda do escudo tem espessura.
-        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(p), PontoExtra::kRaioDoEscudo)) {
+        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(*p), PontoExtra::kRaioDoEscudo)) {
             mLinhas->Acrescentar(a, b, SDL_Color{120, 190, 255, alfa});
         }
-        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(p), PontoExtra::kRaioDoEscudo - 3.0f)) {
+        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(*p), PontoExtra::kRaioDoEscudo - 3.0f)) {
             mLinhas->Acrescentar(a, b, SDL_Color{120, 190, 255, static_cast<Uint8>(alfa / 2)});
         }
     }
@@ -108,7 +99,7 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
     // A mira presa (Papeis.h): um "v" vermelho em cima de quem o professor esta olhando. So quando ela
     // esta presa - enquanto os dois revezam ele piscaria a cada disparo, e nao diria nada.
     if (foco >= 0 && static_cast<size_t>(foco) < jogadores.size() && jogadores[static_cast<size_t>(foco)]) {
-        const Vector2 c = CentroDe(jogadores[static_cast<size_t>(foco)]) + Vector2(0.0f, -kAlturaDaMira);
+        const Vector2 c = CentroDe(*jogadores[static_cast<size_t>(foco)]) + Vector2(0.0f, -kAlturaDaMira);
         const float pulso = 0.5f + 0.5f * Math::Sin(mPulso * 6.0f);
         const auto alfa = static_cast<Uint8>(170.0f + 85.0f * pulso);
         const auto v = [&](const float dy, const float abre, const SDL_Color cor) {
@@ -119,10 +110,10 @@ void DesenhoSobreOsAlunos::Atualizar(const float deltaTime, const std::vector<Pl
         for (float dy = 0.0f; dy <= 2.0f; dy += 1.0f) v(dy, 7.0f, SDL_Color{255, 80, 70, alfa});
     }
 
-    // A hitbox (opcao da tela de Opcoes, ou o foco segurado): o circulo de colisao de verdade, cheio,
+    // A hitbox, so com o foco segurado: o circulo de colisao de verdade, cheio,
     // com a borda e um ponto no meio.
     for (const Player* p : jogadores) {
-        if (!p || (!hitbox && !p->Focado())) continue;
+        if (!p || !p->Focado()) continue;
         const auto* c = p->GetComponent<CircleColliderComponent>();
         if (!c) continue;
         const SDL_Color vermelho{255, 70, 70, 230};
@@ -157,27 +148,27 @@ void DesenhoSobreOsAlunos::DesenharComunicacao(const float deltaTime) {
         if (!s.quem) continue;
         const float raio = Comunicacao::RaioDoSinal(s.t);
         const float alfa = Comunicacao::AlfaDoSinal(s.t);
-        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(s.quem), raio, 28)) {
+        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(*s.quem), raio, 28)) {
             mLinhas->Acrescentar(a, b, corDe(s.cor, alfa));
         }
-        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(s.quem), raio - 5.0f, 28)) {
+        for (const auto& [a, b] : PontoExtra::Anel(CentroDe(*s.quem), raio - 5.0f, 28)) {
             mLinhas->Acrescentar(a, b, corDe(s.cor, alfa * 0.5f));
         }
     }
 
-    // O valeu: o coracao sobe da cabeca de quem foi coberto, na cor de quem cobriu, e apaga.
+    // O valeu: a joinha sobe da cabeca de quem foi coberto, na cor de quem cobriu, e apaga.
     for (ValeuEmCampo& v : mValeus) v.t += deltaTime;
     mValeus.erase(std::remove_if(mValeus.begin(), mValeus.end(),
         [](const ValeuEmCampo& v) { return Comunicacao::AlfaDoValeu(v.t) <= 0.0f; }), mValeus.end());
-    constexpr float p = static_cast<float>(Comunicacao::kPixelDoCoracao);
+    constexpr float p = static_cast<float>(Comunicacao::kPixelDaJoinha);
     for (const ValeuEmCampo& v : mValeus) {
         if (!v.coberto) continue;
-        const Vector2 meio = CentroDe(v.coberto) -
+        const Vector2 meio = CentroDe(*v.coberto) -
                              Vector2(0.0f, Comunicacao::kAlturaDoValeu + Comunicacao::SubidaDoValeu(v.t));
-        const Vector2 canto = meio - Vector2(p * Comunicacao::kLarguraDoCoracao, p * Comunicacao::kAlturaDoCoracao) * 0.5f;
+        const Vector2 canto = meio - Vector2(p * Comunicacao::kLarguraDaJoinha, p * Comunicacao::kAlturaDaJoinha) * 0.5f;
         const SDL_Color cor = corDe(v.cor, Comunicacao::AlfaDoValeu(v.t));
-        for (const Comunicacao::Faixa& f : Comunicacao::Coracao()) {
-            for (int dy = 0; dy < Comunicacao::kPixelDoCoracao; ++dy) {
+        for (const Comunicacao::Faixa& f : Comunicacao::Joinha()) {
+            for (int dy = 0; dy < Comunicacao::kPixelDaJoinha; ++dy) {
                 const float y = canto.y + p * static_cast<float>(f.linha) + static_cast<float>(dy);
                 mLinhas->Acrescentar(Vector2(canto.x + p * static_cast<float>(f.de), y),
                                      Vector2(canto.x + p * static_cast<float>(f.ate + 1) - 1.0f, y),
@@ -193,33 +184,22 @@ void DesenhoSobreOsAlunos::DesenharConvites() {
     const SDL_Color dourado{255, 214, 90, 235};
     for (const ConviteNoQuadro& c : mConvites) {
         if (!c.quem || c.resto <= 0.0f) continue;
-        const Vector2 centro = CentroDe(c.quem);
+        const Vector2 centro = CentroDe(*c.quem);
         Arco(centro, kRaioDoConvite, c.resto, dourado);
         // O botao pisca no ritmo de quem aperta: aperte agora.
         const bool apertado = std::fmod(mPulso, 0.5f) < 0.25f;
-        BotaoPequeno(centro + Vector2(0.0f, -kAlturaDoBotao), '2', apertado);
+        BotaoPequeno(centro + Vector2(0.0f, -kAlturaDoBotao), c.posicao, Painel::Botao::Dois, apertado);
     }
     mConvites.clear();
 }
 
-void DesenhoSobreOsAlunos::BotaoPequeno(const Vector2 centro, const char numero, const bool apertado) {
-    // Como o botao do tutorial, menor: a sombra embaixo, o disco (aceso quando apertado), a borda e o
-    // numero escuro.
-    const SDL_Color escuro{18, 20, 30, 235}, apagado{150, 156, 176, 220}, aceso{255, 214, 90, 255},
-                    branco{240, 244, 255, 255};
-    const Vector2 c = centro + Vector2(0.0f, apertado ? 2.0f : 0.0f);
-    const auto disco = [&](const Vector2 meio, const SDL_Color cor) {
-        const float r = kRaioDoBotao;
-        for (float dy = -r; dy < r; dy += 1.0f) {
-            const float y = dy + 0.5f;
-            const float meia = std::sqrt(std::max(0.0f, r * r - y * y));
-            mLinhas->Preencher(meio + Vector2(-meia, dy), meio + Vector2(meia, dy + 1.0f), cor);
-        }
-    };
-    if (!apertado) disco(centro + Vector2(0.0f, 2.0f), escuro);
-    disco(c, apertado ? aceso : apagado);
-    for (const auto& [a, b] : PontoExtra::Anel(c, kRaioDoBotao, 20)) mLinhas->Acrescentar(a, b, branco);
-    for (const auto& [a, b] : Botoes::Algarismo(numero, c, 14.0f)) mLinhas->Acrescentar(a, b, escuro);
+void DesenhoSobreOsAlunos::BotaoPequeno(const Vector2 centro, const std::size_t quem, const Painel::Botao botao,
+                                        const bool apertado) {
+    // Como o do tutorial, menor: a tecla de quem o ve, no computador; o numero, no gabinete; o botao, no controle.
+    const Painel::Jogador dele = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
+    const Painel::Jeito jeito = mCena.GetGame()->JeitoDosBotoes(dele);
+    BotaoEmLinhas::Desenhar(*mLinhas, centro, Painel::Simbolo(dele, botao, jeito), jeito == Painel::Jeito::ComATecla, apertado,
+                            {kRaioDoBotao, 14.0f, SDL_Color{150, 156, 176, 220}});
 }
 
 void DesenhoSobreOsAlunos::Arco(const Vector2 centro, const float raio, const float fracao, const SDL_Color cor) {
@@ -247,13 +227,13 @@ void DesenhoSobreOsAlunos::DesenharBrancos() {
     };
     for (const BrancoNoQuadro& b : mBrancos) {
         if (!b.quem) continue;
-        const Vector2 centro = CentroDe(b.quem);
+        const Vector2 centro = CentroDe(*b.quem);
         const Hud::Rgb rgb = Hud::CorDoAluno(b.cor);
 
         // Para o parceiro: a linha tracejada ate o colega, andando para ele, e o circulo de ate onde
         // chegar para explicar (Branco::kAlcance), pulsando na cor de quem deu branco - "vem aqui".
         if (b.parceiro) {
-            const Vector2 de = CentroDe(b.parceiro);
+            const Vector2 de = CentroDe(*b.parceiro);
             const Vector2 d = centro - de;
             const float comprimento = d.Length();
             const SDL_Color corDoColega{rgb.r, rgb.g, rgb.b, 220};
@@ -296,7 +276,7 @@ void DesenhoSobreOsAlunos::DesenharBrancos() {
         mLinhas->Preencher(q + Vector2(-1.0f, 6.0f), q + Vector2(1.0f, 8.0f), escuro);
         // ... e, ao lado dela, o Botao 1 riscado: perguntar, agora, nao da.
         const Vector2 botao = n + Vector2(34.0f, 4.0f);
-        BotaoPequeno(botao, '1', false);
+        BotaoPequeno(botao, b.cor, Painel::Botao::Um, false);
         for (float s = -1.0f; s <= 1.0f; s += 1.0f) {
             mLinhas->Acrescentar(botao + Vector2(-12.0f + s, -12.0f), botao + Vector2(12.0f + s, 12.0f), vermelho);
             mLinhas->Acrescentar(botao + Vector2(12.0f + s, -12.0f), botao + Vector2(-12.0f + s, 12.0f), vermelho);
@@ -320,7 +300,7 @@ void DesenhoSobreOsAlunos::DesenharJuntos() {
     if (mFioDe && mFioAte) {
         // O fio: cinco linhas paralelas, de borda a borda dos dois (Juntos::Aparado), cada metade na
         // cor de um aluno, com um brilho que corre nele.
-        const Juntos::Trecho fio = Juntos::Aparado(CentroDe(mFioDe), CentroDe(mFioAte));
+        const Juntos::Trecho fio = Juntos::Aparado(CentroDe(*mFioDe), CentroDe(*mFioAte));
         const Vector2 a = fio.de, b = fio.ate;
         const Vector2 meio = (a + b) * 0.5f;
         Vector2 lado(a.y - b.y, b.x - a.x);
@@ -335,7 +315,7 @@ void DesenhoSobreOsAlunos::DesenharJuntos() {
         mLinhas->Acrescentar(brilho - lado * 4.0f, brilho + lado * 4.0f, SDL_Color{255, 255, 255, 230});
     } else if (mTurmaDe && mTurmaAte) {
         // A turma: pontinhos entre os dois, alternando as cores, na altura da cabeca.
-        const Vector2 a = CentroDe(mTurmaDe) + Vector2(0.0f, -30.0f), b = CentroDe(mTurmaAte) + Vector2(0.0f, -30.0f);
+        const Vector2 a = CentroDe(*mTurmaDe) + Vector2(0.0f, -30.0f), b = CentroDe(*mTurmaAte) + Vector2(0.0f, -30.0f);
         for (int k = 1; k < 6; ++k) {
             const Vector2 p = a + (b - a) * (static_cast<float>(k) / 6.0f);
             const Hud::Rgb c = k % 2 ? c0 : c1;

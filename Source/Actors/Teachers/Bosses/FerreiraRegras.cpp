@@ -31,7 +31,7 @@ void Ferreira::AtualizarFogoAmigo(const float te, const float /*deltaTime*/) {
     using namespace RegrasTrocadas;
     const Degrau& g = mDegrauDasRegras;
     const SDL_FRect c = Campo();
-    Varrer(te, 0.32f, 8.0f);
+    VarrerOAlto(te, 0.32f, 8.0f);
     const bool ligado = te >= kAvisoDoFogoAmigo;
     const Battle* b = Batalha();
     ProjectileManager* gerente = b ? b->GerenteDeProjeteis() : nullptr;
@@ -59,7 +59,7 @@ void Ferreira::AtualizarFogoAmigo(const float te, const float /*deltaTime*/) {
         if (!q.voltou && SaiuPorBaixo(onde.y, c.y + c.h)) {
             q.voltou = true;
             q.p->SetPosition(Vector2(onde.x, c.y - 8.0f));
-        } else if (!NoCampo(onde, 40.0f)) {
+        } else if (!DentroDoCampo(onde, 40.0f)) {
             Matar(q.p);
         }
     }
@@ -158,6 +158,7 @@ void Ferreira::AtualizarCobras(const float te) {
                     c.blocos[i]->SetPosition(onde);
                 } else {
                     c.blocos[i] = Peca(kGatilhoDaCobra, onde, "Vazia");
+                    if (c.blocos[i]) c.blocos[i]->DefinirCenario(true);
                 }
             }
         }
@@ -228,7 +229,7 @@ void Ferreira::AtualizarFps(const float te, const float deltaTime) {
     const Degrau& g = mDegrauDasRegras;
     const SDL_FRect c = Campo();
     const std::vector<Player*> alunos = Jogadores();
-    Varrer(te, 0.32f, 8.0f);
+    VarrerOAlto(te, 0.32f, 8.0f);
 
     // O FPS e do aluno: quem segura o foco liga o modo economia. Em dupla, ele so cai inteiro com os
     // dois focados.
@@ -262,7 +263,7 @@ void Ferreira::AtualizarFps(const float te, const float deltaTime) {
             mGiroDaEspiral = std::fmod(mGiroDaEspiral + g.giroDaEspiral, 360.0f);
             auto par = DispararEm(kGatilhoDoVermelho, GetPosition() + Vector2(0.0f, 30.0f), 2, mGiroDaEspiral, 180.0f,
                                   g.velocidadeVermelha);
-            DarVelocidade(par, mGiroDaEspiral, 180.0f, g.velocidadeVermelha);
+            AndarEmLeque(par, mGiroDaEspiral, 180.0f, g.velocidadeVermelha);
             for (BossProjectile* p : par) {
                 Cara(p, "SemDt");
                 mVermelhos.push_back({p, VelocidadeDe(p)});
@@ -349,7 +350,7 @@ void Ferreira::AtualizarSaveLoad(const float te, const float deltaTime) {
     const Degrau& g = mDegrauDasRegras;
     const JogosDigitais::Campo campo = CampoPuro();
     const std::vector<Player*> alunos = Jogadores();
-    Varrer(te, 0.32f, 8.0f);
+    VarrerOAlto(te, 0.32f, 8.0f);
 
     if (te >= 0.5f && te >= mProximoAnel) {
         mProximoAnel = te + g.entreAneisDoMotor;

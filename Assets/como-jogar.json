@@ -1,53 +1,67 @@
-// O manual do jogo: as paginas da tela "Como Jogar", do menu principal. Cada pagina tem um titulo e
-// as linhas, de cima para baixo; a de "mostrar": "mencoes" e a grade dos selos, escrita pelo jogo
-// (Mencoes::ComoGanhar). Curto de proposito: o resto o aluno descobre jogando.
+// O manual do jogo: as paginas da tela "Como Jogar", do menu principal. Cada pagina tem um titulo e os
+// topicos: uma "imagem" (a folha com esse nome em Assets/Manual, de Ferramentas/gerar_manual.py) ou um
+// "botao" (o jogo desenha o da maquina, ou o do controle que esta na mao), um titulo curto e uma ou duas
+// frases. Ate 3 topicos com imagem ou 8 com botao, sem misturar. A de "mostrar": "mencoes" e a grade dos
+// selos, escrita pelo jogo (Mencoes::ComoGanhar). O botão vai entre chaves ("{botao 2}") no meio de um texto
+// e sai com o nome que tem na máquina. Curto de proposito: o resto o aluno descobre jogando.
 {
   "paginas": [
     {
       "titulo": "A matéria",
-      "linhas": [
-        "Cada matéria é um professor do DPI, e você é o aluno.",
-        "Ele passa três provas seguidas, e uma prova final se você precisar.",
-        "Você tem uma nota. Ela começa em 40, e se terminar as 3 provas com mais de 60, você passa.",
-        "Acerte o professor com as suas Dúvidas e masterize a matéria para não perder nota.",
-        "Passar numa matéria abre as seguintes, até o TCC."
+      "topicos": [
+        { "imagem": "perguntar", "titulo": "Encha de perguntas",
+          "texto": "Cada matéria é com alguém do DPI. Acerte suas Dúvidas em quem está dando a aula e a nota sobe." },
+        { "imagem": "desviar", "titulo": "Desvie do resto",
+          "texto": "Vem de tudo na sua direção, e cada coisa que acerta você tira nota." },
+        { "imagem": "nota", "titulo": "Chegue aos 60",
+          "texto": "Você começa com 40 e tem três provas para passar. Faltou pouco? Ainda tem a prova final." }
       ]
     },
     {
       "titulo": "Os botões",
-      "linhas": [
-        "Manche: mover o aluno, e escolher nas telas.",
-        "Botão 1: lançar Dúvidas (é só segurar: elas saem sem parar), e confirmar.",
-        "Botão 2: gastar um Ponto Extra, e voltar nas telas.",
-        "Botão 3: em algumas provas, ele faz algo a mais.",
-        "Botão 4: o foco. Segurado, você anda devagar e vê onde pode ser acertado.",
-        "Start pausa a prova, e Select abre as opções. O rodapé de cada tela diz o resto."
-      ],
-      "no_computador": [
-        "Jogador 1: setas, Espaço, B e N.   Jogador 2: W A S D, F, E e H.",
-        "Foco: Shift e Q.   Start: P e T.   Select: O e R.   Esc também pausa."
+      "topicos": [
+        { "botao": "manche", "titulo": "Andar", "texto": "Nas telas, serve para escolher." },
+        { "botao": "botao 1", "titulo": "Perguntar", "texto": "Segure que as Dúvidas não param. Nas telas, confirma." },
+        { "botao": "botao 2", "titulo": "Usar um Ponto Extra", "texto": "É a estrela que cai na prova. Nas telas, serve para voltar." },
+        { "botao": "botao 4", "titulo": "Focar", "texto": "Segure para andar devagar e ver onde podem acertar você." },
+        { "botao": "botao 3", "titulo": "Surpresa", "texto": "Só faz algo em algumas provas. Experimente!" },
+        { "botao": "start", "titulo": "Pausar", "texto": "Para respirar no meio da prova." },
+        { "botao": "select", "titulo": "Abrir as opções", "texto": "Som, cores e outros ajustes." }
       ]
     },
     {
-      "titulo": "Você, e quem vier junto",
-      "linhas": [
-        "Entre com a sua matrícula e monte a sua personagem.",
-        "Troque de visual quando quiser.",
-        "Como visitante você joga tudo, mas nada fica guardado.",
-        "Chame alguém para o Modo Dupla: tem coisas que só se descobre com um amigo."
+      "titulo": "Sua vida no curso",
+      "topicos": [
+        { "imagem": "personagem", "titulo": "Do seu jeito",
+          "texto": "Entre com a matrícula, monte sua personagem e mude o visual quando quiser. Visitante joga tudo, mas não guarda nada." },
+        { "imagem": "caminho", "titulo": "Rumo ao TCC",
+          "texto": "Passou numa matéria? Ela abre as próximas, até chegar no TCC." },
+        { "imagem": "companhia", "titulo": "Chame mais alguém",
+          "texto": "No Modo Dupla tem jogada que só dá para fazer em equipe." }
       ]
     },
     {
-      "titulo": "Em dupla",
+      "titulo": "Em dupla: uma pessoa ajuda a outra",
       "mostrar": "dupla",
-      "linhas": [
-        "O Ponto Extra é do colega: gaste e ele ganha um escudo. Se ele responder com o dele, sai a onda.",
-        "Deu branco (três erros em pouco tempo)? Você não pergunta. Fique perto do colega: ele explica.",
-        "Os dois de branco, juntos, se lembram devagar. Sozinho, o branco passa em seis segundos.",
-        "Os dois no foco, perto: o fio entre vocês desfaz as questões de contorno vermelho.",
-        "Bem pertinho, vocês perguntam como turma: a Dúvida sai maior e vale mais.",
-        "O cadeado duplo: cada um abre a sua metade, na sua cor. Aberto, o professor fica sem resposta.",
-        "Cada ajuda enche o medidor da dupla. Cheio, vem o estudo em grupo: cada Dúvida vale o dobro."
+      "topicos": [
+        { "imagem": "presente", "titulo": "Dê um Ponto Extra",
+          "texto": "Quando você usa o seu, a outra pessoa ganha um escudo. Se ela responder na hora com o dela, sai uma onda." },
+        { "imagem": "branco", "titulo": "Deu branco?",
+          "texto": "Três erros em pouco tempo e você não consegue perguntar. Com alguém do lado explicando, passa logo." },
+        { "imagem": "medidor", "titulo": "Estudo em grupo",
+          "texto": "Cada ajuda enche o medidor da dupla. Quando ele enche, as Dúvidas valem o dobro por um tempo." }
+      ]
+    },
+    {
+      "titulo": "Em dupla: jogadas de equipe",
+      "mostrar": "dupla",
+      "topicos": [
+        { "imagem": "turma", "titulo": "Perguntem como turma",
+          "texto": "Lado a lado, as Dúvidas saem maiores e valem mais." },
+        { "imagem": "fio", "titulo": "Armem a rede",
+          "texto": "Segurem o foco sem se afastar muito. O fio entre J1 e J2 desfaz o que tem contorno vermelho." },
+        { "imagem": "cadeado", "titulo": "Abram o cadeado",
+          "texto": "Cada pessoa abre a metade da sua cor. Aberto, as Dúvidas valem o dobro." }
       ]
     },
     {

@@ -3,8 +3,8 @@
 
 O RETRATO e arte final, feito de uma foto, e quem o desenha e
 desenhar_retratos.py; este script so o grava junto com o resto. O motivo
-do antigo cartao provisorio (o automato de dois estados) virou a estampa da
-camiseta. Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
+do antigo cartao provisorio (o automato de dois estados) ficou no objeto que ele
+ergue no ataque (objetos_das_materias.py). Os projeteis continuam PROVISORIOS, no estilo de placeholder dos outros
 gerar_*.py: trocar os PNG basta - os json de quadro continuam valendo.
 
 OS PROJETEIS SAO OS SIMBOLOS DO ALFABETO. Num chefe de linguagens formais, a
@@ -286,11 +286,13 @@ def diagrama():
 
 # ---- O COMPILADOR (a fase 2, Compilador.h) ----------------------------------
 #
-# DUAS FAMILIAS DE FICHA, porque sao duas coisas: o LEXEMA - o pedaco do codigo
-# fonte, num cartao claro como papel - e a INSTRUCAO que o gerador de codigo
-# emite, num terminal escuro de letra verde. Os identificadores a e b nao tem
-# ficha: sao as proprias letras do Vladimir (alfabeto()), que caem e trocam no
-# Intercambio como toda letra.
+# TRES FAMILIAS, no desenho das outras fases. O LEXEMA que cai e um disco, como
+# as letras do alfabeto - e tiro. O NO da arvore e um anel vazado, como os
+# estados do automato da fase 1 - e mapa, e nao machuca. A INSTRUCAO e o disco
+# esticado numa capsula, para caber a palavra. A cor diz o que e: verde o
+# operador, roxo o resto, e o a e o b nas cores deles. Os identificadores a e b
+# nao tem disco aqui: sao as proprias letras do Vladimir (alfabeto()), que caem e
+# trocam no Intercambio como toda letra.
 
 LEXEMAS = [("X", "x"), ("Igual", "="), ("Mais", "+"), ("Menos", "-"), ("Vezes", "*"),
            ("Fim", ";")] + [(f"N{d}", str(d)) for d in range(1, 10)]
@@ -298,29 +300,68 @@ INSTRUCOES = ["LOAD", "PUSH", "ADD", "SUB", "MUL", "STORE"]
 LADO_DA_FICHA = 48
 
 
-def ficha(texto, terminal, borda=None):
-    """Uma ficha de 44 x 26 num quadro de 48: o lexema no cartao claro, ou a
-    instrucao no terminal escuro. A borda colorida e a das folhas a e b da
-    arvore, na cor da letra."""
+COR_DO_OPERADOR = ACEITA
+
+
+def cor_do_lexema(texto):
+    return {"a": COR_A, "b": COR_B}.get(texto, COR_DO_OPERADOR if texto in "+-*" else COR_S)
+
+
+def _peca(desenha):
+    """Uma peca de 48 x 48, desenhada em quatro vezes o tamanho e reduzida."""
     s = 4
-    L = LADO_DA_FICHA
-    im = Image.new("RGBA", (L * s, L * s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    fundo = (24, 32, 30, 255) if terminal else (232, 236, 244, 255)
-    borda = borda or ((110, 220, 140, 255) if terminal else (90, 110, 150, 255))
-    tinta = (140, 240, 160, 255) if terminal else (34, 44, 64, 255)
-    d.rounded_rectangle([2 * s, 11 * s, (L - 3) * s, (L - 12) * s], radius=4 * s,
-                        fill=fundo, outline=borda, width=2 * s)
-    tamanho = 15 if terminal else 19
-    d.text((L * s // 2, L * s // 2), texto, fill=tinta,
-           font=ImageFont.truetype(CARLITO, tamanho * s), anchor="mm")
-    return im.resize((L, L), Image.LANCZOS)
+    im = Image.new("RGBA", (LADO_DA_FICHA * s, LADO_DA_FICHA * s), (0, 0, 0, 0))
+    desenha(ImageDraw.Draw(im), s, LADO_DA_FICHA * s / 2)
+    return im.resize((LADO_DA_FICHA, LADO_DA_FICHA), Image.LANCZOS)
+
+
+def _texto(d, c, texto, tamanho, cor):
+    letra = ImageFont.truetype(CARLITO, tamanho)
+    # Pelo meio da tinta, e nao da linha: o * e escrito no alto dela.
+    x0, y0, x1, y1 = d.textbbox((c, c), texto, font=letra, anchor="mm")
+    d.text((2 * c - (x0 + x1) / 2, 2 * c - (y0 + y1) / 2), texto, fill=cor, font=letra, anchor="mm",
+           stroke_width=tamanho // 40, stroke_fill=cor)
+
+
+def lexema(texto):
+    """O lexema que cai: o disco do simbolo(), com o texto no meio."""
+    def desenha(d, s, c):
+        r = 15 * s
+        d.ellipse([c - r, c - r, c + r, c + r], fill=cor_do_lexema(texto), outline=TRACO, width=2 * s)
+        r = 11 * s
+        d.arc([c - r, c - r, c + r, c + r], start=200, end=330, fill=(255, 255, 255, 120), width=2 * s)
+        _texto(d, c, texto, 22 * s, TRACO)
+    return _peca(desenha)
+
+
+def instrucao(texto):
+    """A instrucao: uma capsula na cor do no de onde ela sai."""
+    cor = COR_S if texto in ("LOAD", "PUSH", "STORE") else COR_DO_OPERADOR
+
+    def desenha(d, s, c):
+        d.rounded_rectangle([c - 23 * s, c - 11 * s, c + 23 * s, c + 11 * s], radius=11 * s, fill=cor,
+                            outline=TRACO, width=2 * s)
+        _texto(d, c, texto, (13 if texto == "STORE" else 15) * s, TRACO)
+    return _peca(desenha)
+
+
+def no_da_arvore(texto):
+    """O no da arvore: um estado() pequeno, com o texto dentro. A raiz, o =, tem o anel duplo da
+    aceitacao: e onde a linha termina."""
+    def desenha(d, s, c):
+        r = 20 * s
+        d.ellipse([c - r, c - r, c + r, c + r], fill=(30, 38, 54, 235), outline=ESTADO, width=3 * s)
+        if texto == "=":
+            r = 15 * s
+            d.ellipse([c - r, c - r, c + r, c + r], outline=ACEITA, width=2 * s)
+        _texto(d, c, texto, 23 * s, cor_do_lexema(texto))
+    return _peca(desenha)
 
 
 def fichas():
-    """Os lexemas, depois as instrucoes e as folhas a e b, quatro por linha."""
-    todas = ([ficha(t, False) for _, t in LEXEMAS] + [ficha(i, True) for i in INSTRUCOES]
-             + [ficha("a", False, COR_A), ficha("b", False, COR_B)])
+    """Os lexemas, as instrucoes e os nos da arvore, quatro por linha."""
+    nos = [t for _, t in LEXEMAS if t != ";"] + ["a", "b"]
+    todas = [lexema(t) for _, t in LEXEMAS] + [instrucao(i) for i in INSTRUCOES] + [no_da_arvore(t) for t in nos]
     L = LADO_DA_FICHA
     linhas = (len(todas) + 3) // 4
     f = Image.new("RGBA", (4 * L, linhas * L), (0, 0, 0, 0))

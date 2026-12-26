@@ -93,7 +93,7 @@ private:
 
     Actor* mPersonagemAtor{};
     Actor* mSelecaoAtor{};
-    Actor* mRodapeAtor{};
+    class DrawRodapeComponent* mRodape = nullptr;
 
     /// O botao CONFIRMAR, depois da ultima linha: so nele o Botao 1 grava a personagem.
     Actor* mBotaoAtor{};

@@ -67,7 +67,7 @@ silêncio. D2 e D4 mudaram de resposta, não de pergunta.
 | D12 | O que paga cuidar do outro | **A cobertura**: derrubar o projétil que ia no parceiro vale inteiro (2.6) |
 | D13 | Como o aluno sabe o que cobrir | O projétil destrutível que vai num aluno **brilha na cor dele**, com a mesma conta da cobertura (2.6) |
 | D14 | O que paga agir junto | **A sincronia**: os dois Pontos Extras gastos com até meio segundo de diferença soltam, além dos escudos, a onda do solo, do meio dos dois (2.7) |
-| D15 | Como os dois se falam dentro do jogo | **Um canal mínimo**: o coração de quem foi coberto, na cor de quem cobriu, e o sinal do Botão 3 — um anel e um som, sem texto (2.8) |
+| D15 | Como os dois se falam dentro do jogo | **Um canal mínimo**: a joinha de quem foi coberto, na cor de quem cobriu, e o sinal do Botão 3 — um anel e um som, sem texto (2.8) |
 | D16 | Como a dupla comemora | **O toca aqui**: no resultado da dupla aprovada, os dois apertam o Botão 3 juntos, os avatares pulam e o título estoura em dourado (2.9) |
 
 ### 2.1 — Uma regra só para a nota compartilhada (D2, D4)
@@ -328,11 +328,12 @@ contou no resultado. Um canal mínimo resolve os dois — como em Journey, em qu
 um único "canto" basta para dois estranhos se acompanharem (Isbister) — e é a
 vocalização que faltava entre os padrões de cooperação (El-Nasr et al.).
 
-**O valeu é automático** (`Interface/Comunicacao.h`). A cobertura paga, e um
-**coração** sobe da cabeça de quem foi coberto, na **cor de quem cobriu**, e
+**O valeu é automático** (`Interface/Comunicacao.h`). A cobertura paga, e uma
+**joinha** sobe da cabeça de quem foi coberto, na **cor de quem cobriu**, e
 apaga em menos de um segundo. Os dois veem, no instante, que a ajuda aconteceu
-— gratidão sem precisar dizer. Ele nasce acima do "v" da mira, que costuma
-estar sobre o mesmo aluno.
+— gratidão sem precisar dizer. Ela nasce acima do "v" da mira, que costuma
+estar sobre o mesmo aluno. Até 25/12/2026 era um coração: numa dupla de amigos,
+ele se lia como romance (#80).
 
 **O sinal é do aluno.** O **Botão 3**, na batalha em dupla, solta um anel na
 cor de quem apertou e um som curto (`Assets/Sounds/sinal.wav`, gerado por
@@ -346,7 +347,7 @@ vez por poluir o campo; um anel e um ícone se leem de relance. No solo não há
 nem um nem outro: não há com quem falar.
 
 Os sinais são contados no `tentativas.csv` (`sinais`). `--condicao sem-valeu`
-tira o coração, e `--condicao sem-sinal` tira o anel e o som — os sinais
+tira a joinha, e `--condicao sem-sinal` tira o anel e o som — os sinais
 continuam contados, para comparar quanto a dupla tenta se chamar com e sem
 resposta do jogo. Sem a cobertura (`sem-cobertura`), não há valeu: ele é a
 parte visível dela.
@@ -360,7 +361,7 @@ Emmerich e Masuch, "compartilhar o sucesso" é uma categoria própria de
 interação; e movimento coordenado aproxima (Isbister).
 
 **Na dupla aprovada, o resultado mostra os dois avatares** dos lados do título,
-como na formatura. O rodapé ensina: **"BOTÃO 3 JUNTOS — toca aqui"**. Os dois
+como na formatura. O rodapé ensina: **os Botões 3 dos dois, "juntos: toca aqui"**. Os dois
 apertando com até meio segundo de diferença (`Comunicacao::kJanelaDoToque`), os
 avatares **pulam**, o título **estoura em dourado** — uma coroa de raios em cima
 e embaixo dele, que não cobre a palavra nem os avatares — e se ouve uma

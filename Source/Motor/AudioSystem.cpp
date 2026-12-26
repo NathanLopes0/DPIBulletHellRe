@@ -11,12 +11,23 @@
 
 SoundHandle SoundHandle::Invalid;
 
+namespace {
+    /// O efeito do canal da musica (Mix_RegisterEffect), na thread do som: troca o pedaco que o SDL_mixer separou
+    /// pelo que o leitor escolhe. O volume do canal vem depois.
+    void LerAMusica(int /*canal*/, void* saida, const int bytes, void* leitor) {
+        auto* l = static_cast<LeitorDaMusica*>(leitor);
+        l->Ler(static_cast<Sint16*>(saida), bytes / (static_cast<int>(sizeof(Sint16)) * l->Lados()));
+    }
+}
+
 // Create the AudioSystem with specified number of channels
 // (Defaults to 8 channels)
 AudioSystem::AudioSystem(int numChannels)
 {
     Mix_Init(MIX_INIT_OGG | MIX_INIT_MP3);
-    Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
+    // 1024 amostras: o som sai uns 23 ms depois do que o causou. Com 2048 eram 46, e o tiro se ouvia
+    // atrasado.
+    Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024);
     Mix_AllocateChannels(numChannels);
     mChannels.resize(numChannels);
 }
@@ -121,14 +132,56 @@ SoundHandle AudioSystem::PlaySound(const std::string& soundName, bool looping, c
     // Create handle info.
     HandleInfo hi = {soundName, availableChannel, looping};
     hi.mGrupo = doGrupo;
-    mHandleMap.emplace(mLastHandle, hi);
-    mChannels[availableChannel] = mLastHandle;
+    if (looping) hi.mLeitor = AbrirLeitor(availableChannel, *sound);
 
     // Play sound on selected channel, ja no volume da opcao.
     Mix_Volume(availableChannel, VolumeAplicado(hi.mVolume, looping));
+    mHandleMap.emplace(mLastHandle, std::move(hi));
+    mChannels[availableChannel] = mLastHandle;
     Mix_PlayChannel(availableChannel, sound, looping ? -1 : 0);
 
     return mLastHandle;
+}
+
+std::unique_ptr<LeitorDaMusica> AudioSystem::AbrirLeitor(const int canal, const Mix_Chunk& som)
+{
+    int lados = 0;
+    Uint16 formato = 0;
+    if (!Mix_QuerySpec(&mTaxa, &formato, &lados) || formato != AUDIO_S16SYS || lados < 1) return nullptr;
+    const auto quadros = static_cast<std::int64_t>(som.alen / (sizeof(Sint16) * static_cast<size_t>(lados)));
+    if (quadros == 0) return nullptr;
+    auto leitor = std::make_unique<LeitorDaMusica>(reinterpret_cast<const Sint16*>(som.abuf), quadros, lados);
+    // O canal esta livre: o efeito fica nele ate o som acabar, e sai antes de o leitor morrer.
+    if (!Mix_RegisterEffect(canal, &LerAMusica, nullptr, leitor.get())) return nullptr;
+    return leitor;
+}
+
+LeitorDaMusica* AudioSystem::LeitorDe(const SoundHandle musica) const
+{
+    const auto achado = mHandleMap.find(musica);
+    return achado != mHandleMap.end() ? achado->second.mLeitor.get() : nullptr;
+}
+
+std::optional<double> AudioSystem::Onde(const SoundHandle musica) const
+{
+    const LeitorDaMusica* leitor = LeitorDe(musica);
+    if (!leitor) return std::nullopt;
+    return static_cast<double>(leitor->Onde()) / mTaxa;
+}
+
+void AudioSystem::LevarA(const SoundHandle musica, const double segundo)
+{
+    if (LeitorDaMusica* leitor = LeitorDe(musica)) leitor->IrPara(static_cast<std::int64_t>(segundo * mTaxa));
+}
+
+void AudioSystem::Ritmo(const SoundHandle musica, const double ritmo)
+{
+    if (LeitorDaMusica* leitor = LeitorDe(musica)) leitor->Ritmo(ritmo);
+}
+
+void AudioSystem::TocarVariacao(const std::string& nome, const LimiteDeSom::Regra& regra, const int volume)
+{
+    SetSoundVolume(PlaySound(mRodizio.Proximo(nome, LimiteDeSom::kVariacoes), false, nome, regra), volume);
 }
 
 // Pauses the sound if it is currently playing.
@@ -164,16 +217,15 @@ void AudioSystem::ResumeSound(SoundHandle sound)
 }
 
 // Stops all sounds on all channels.
-void AudioSystem::StopAllSounds()
+void AudioSystem::StopAllSounds(const SoundHandle menos)
 {
-    Mix_HaltChannel(-1);
-
-    for(auto & mChannel : mChannels)
+    for (int i = 0; i < static_cast<int>(mChannels.size()); i++)
     {
-        mChannel.Reset();
+        if (menos.IsValid() && mChannels[i] == menos) continue;
+        Mix_HaltChannel(i);
+        mHandleMap.erase(mChannels[i]);
+        mChannels[i].Reset();
     }
-
-    mHandleMap.clear();
 }
 
 // Cache all sounds under Assets/Sounds.

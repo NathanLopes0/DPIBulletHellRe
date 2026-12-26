@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,9 +47,25 @@ namespace Simulacao {
         std::string candidatos;       ///< --candidatos "INF110,INF213": abre a tela que escolhe o orientador,
                                       ///< como se o aluno tivesse passado nessas materias (para fotografa-la),
                                       ///< no nivel de --dificil: o 100 da primeira no Dificil e a medalha do cartao
-        std::string cena;             ///< --cena selecao|boletim|horas|atracao|entrada|personagem|comojogar|troca|comeco: com --candidatos, abre essa tela no lugar
-        std::string atividades;       ///< --atividades "virada,podio": com --candidatos, as horas que o aluno ja tem
+        std::string cena;             ///< --cena selecao|boletim|atracao|entrada|personagem|comojogar|troca|comeco|dificuldade|melhorias|cosmeticos: com --candidatos, abre essa tela no lugar
+        std::string atividades;       ///< --atividades "desafio-mira@INF213,aberta@INF425": com --candidatos, os desafios e o que mais a ficha do aluno ja marca
         bool dificil = false;         ///< --dificil; sem ele, Normal
+        bool semestre = false;        ///< --semestre: o Modo Semestre, direto na tela dele (a semente e a --semente)
+        std::string aprendizados;     ///< --aprendizados "overclock,agentes": com --semestre, o que o aluno ja sabe
+                                      ///< ao comecar (Aprendizados::DaChave); uma chave repetida vale uma vez.
+                                      ///< "piloto": o que o piloto teria juntado ate a --etapa (Semestre::CadernoDoPiloto);
+                                      ///< "montador": o do piloto que monta build (S12), que tambem escolhe assim.
+                                      ///< Na dupla, os de cada um separados por ';'; sem ele, os dois iguais
+        std::string melhorias;        ///< --melhorias "monitoria:2,atestado:1" ou "todas": com --semestre ou --candidatos,
+                                      ///< o que as horas complementares do aluno ja compraram (HorasDoSemestre::LerChaves).
+                                      ///< Na dupla, as de cada um separadas por ';'; sem ele, nenhuma
+        std::string cosmeticos;       ///< --cosmeticos "pato,capivara": os que o aluno tem e usa, em qualquer prova
+                                      ///< (Cosmeticos::LerChaves); "todos" da tudo, sem por nada. Na dupla, por ';'
+        std::string mencoes;          ///< --mencoes "concluido,emGrupo": com --candidatos, as do semestre que o aluno tem
+                                      ///< (RecordeDoSemestre::Chave); a primeira vai ao lado do nome
+        int horas = 0;                ///< --horas N: com --semestre ou --candidatos, as que ele tem para gastar
+        int etapa = 0;                ///< --etapa K: com --semestre, direto na prova K, com as de antes aprovadas; o
+                                      ///< relatorio sai no fim dela (a medida de uma etapa, requisitos-semestre.md S10)
         std::string estado;           ///< --estado: a fase em que o chefe comeca ("StateTwo")
         std::string tutorial;         ///< --tutorial solo|dupla|os-dois: as partes do tutorial (INF 191); sem
                                       ///< ele, em dupla, as duas, e sozinho, a de sempre
@@ -64,6 +81,10 @@ namespace Simulacao {
         Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|caca
         bool atira = false;           ///< --atira: atira sempre que pode
         bool emFoco = false;          ///< --em-foco: segura o foco; na dupla, de onde o fio aparece
+        /// --foco-em-ciclos 1.2,0.8: o piloto segura o foco 1,2 s e solta 0,8 s, sem parar. Zero: o foco
+        /// e o do --em-foco.
+        float focoSegurado = 0.0f;
+        float focoSolto = 0.0f;
         bool poder = false;           ///< --poder: no TCC, o orientador solta o poder quando ele serve
 
         // ---- O relatorio ----
@@ -90,9 +111,27 @@ namespace Simulacao {
         /// simulacao.
         std::optional<bool> natal;
 
+        /// Os --aprendizados do aluno 'quem' (0 ou 1): a parte dele, entre os ';'. Quem nao tem parte fica
+        /// com a ultima.
+        [[nodiscard]] std::string CadernoDe(std::size_t quem) const;
+        /// O mesmo, das --melhorias.
+        [[nodiscard]] std::string MelhoriasDe(std::size_t quem) const;
+        /// O mesmo, dos --cosmeticos.
+        [[nodiscard]] std::string CosmeticosDe(std::size_t quem) const;
+
         /// Algum parametro de simulacao veio? So para o log de quem abriu o jogo.
         [[nodiscard]] bool Ativa() const;
+
+        /// Se o piloto segura o foco no quadro 'quadro': o --em-foco sempre, ou o ciclo do
+        /// --foco-em-ciclos.
+        [[nodiscard]] bool FocoDoPiloto(int quadro) const;
+        /// Se o foco foi pedido na linha de comando (--em-foco, --foco-em-ciclos).
+        [[nodiscard]] bool FocoPedido() const { return emFoco || focoSegurado > 0.0f; }
     };
+
+    /// O ciclo do foco: segurado 'segurado' segundos, solto 'solto', sem parar, com 'passo' segundos por
+    /// quadro (zero: o relogio de verdade, uns 60 quadros por segundo). Se esta segurado no quadro 'quadro'.
+    [[nodiscard]] bool NoCicloDoFoco(int quadro, float passo, float segurado, float solto);
 
     /// Le a linha de comando. O que nao e daqui e ignorado (Gabinete::Ler le o resto); o que e daqui
     /// e nao se le vai para 'problemas'.
@@ -139,12 +178,51 @@ namespace Simulacao {
         float direita = 0.0f;
         float chao = 0.0f;
     };
+    /// Uma zona da arena (so no semestre, ZonasEmCampo.h): o pedaco do campo, e daqui a quantos segundos ela
+    /// comeca e deixa de machucar.
+    struct ZonaVista {
+        float esquerda = 0.0f;
+        float topo = 0.0f;
+        float direita = 0.0f;
+        float chao = 0.0f;
+        float vale = 0.0f;
+        float some = 0.0f;
+    };
+    /// Um impulso valendo (Player::Impulsionar): quantas vezes mais rapido o aluno anda, e por quantos segundos
+    /// ainda. O que se renova a cada quadro nao tem hora de acabar, e e o padrao.
+    struct Impulso {
+        float fator = 1.0f;
+        float resta = std::numeric_limits<float>::max();
+    };
     /// O piloto que desvia: dos nove rumos, o de menor custo - o perigo de cada tiro nos proximos
     /// kOlharAdiante segundos (cada tiro anda em linha reta), mais a distancia ate o alvo e a parede.
-    /// O rumo de antes ganha um empate apertado, para ele nao tremer.
+    /// O rumo de antes ganha um empate apertado, para ele nao tremer. Com 'zonas' a vista, ele tambem nao
+    /// entra na que machuca, e troca o alvo pelo de ForaDasZonas, com mais pressa quanto mais perto de valer.
+    /// 'rapidez' e a deste instante, ja com o 'impulso': quando ele acaba, o resto do caminho e sem ele.
     Rumo Desviar(float x, float y, float raio, float rapidez, const std::vector<Ameaca>& ameacas, float alvoX,
-                 float alvoY, const Faixa& faixa, Rumo anterior);
+                 float alvoY, const Faixa& faixa, Rumo anterior, const std::vector<ZonaVista>& zonas = {},
+                 const Impulso& impulso = {});
+    /// Para onde o piloto em ('x', 'y') vai com as 'zonas' a vista: o alvo dele, se nem ele nem o alvo estao
+    /// numa; dentro de uma, o lugar mais perto fora de todas; com o alvo dentro de uma, o lugar de fora mais
+    /// perto do alvo. Nunca por dentro de uma que machuca no caminho, se ha outro jeito. A que acaba a tempo de
+    /// ele sair da sua depois nao fecha nada: ele espera na beira dela, e entra quando ela abre.
+    struct Destino {
+        float x = 0.0f;
+        float y = 0.0f;
+        bool fugindo = false;   ///< ele esta dentro de uma
+        float folga = 0.0f;     ///< fugindo: os segundos que sobram depois de chegar
+    };
+    Destino ForaDasZonas(float x, float y, float alvoX, float alvoY, float rapidez, const std::vector<ZonaVista>& zonas,
+                         const Faixa& faixa);
     constexpr float kOlharAdiante = 0.45f;
+    /// O tempo que o piloto leva para reagir a uma zona que comecou a avisar (s), e a folga com que ele sai
+    /// dela (px).
+    constexpr float kReacaoAZona = 0.35f;
+    constexpr float kFolgaDaZona = 16.0f;
+    /// Ele so larga o que fazia para sair quando sobraria menos que isto (s) depois de chegar.
+    constexpr float kSobraNaZona = 0.5f;
+    /// Quanto (s) antes de a dele valer a zona do lado precisa acabar para ele contar com ela.
+    constexpr float kTrocaDeZona = 0.3f;
     /// Os tiros mais longe que isto nem entram na conta.
     constexpr float kAlcanceDoOlhar = 260.0f;
 
@@ -161,6 +239,25 @@ namespace Simulacao {
     /// o protege.
     std::optional<float> MiraDaCaca(float x, float y, const std::vector<Presa>& presas);
     constexpr float kAlcanceDaCaca = 450.0f;
+
+    // ---- O Ponto Extra do piloto, no Modo Semestre ----
+
+    /// Se o piloto gasta um Ponto Extra agora, com 'noBolso' de 'cabem', 'perto' ameacas a ate kPertoDemais
+    /// px e 'aVista' no alcance do olhar: apertado (kAperto delas perto), ou com o bolso cheio - a proxima
+    /// estrela se perderia - e o que limpar (kValeAPena a vista). E o jeito de quem aprendeu a usa-lo, sem
+    /// guardar para a prova seguinte.
+    bool GastarPontoExtra(int noBolso, int cabem, int perto, int aVista);
+    constexpr float kPertoDemais = 140.0f;
+    constexpr int kAperto = 4;
+    constexpr int kValeAPena = 6;
+
+    // ---- O foco do piloto, no Modo Semestre ----
+
+    /// Com algum aprendizado da classe Foco, o piloto segura o foco por kSeguraOFoco s e o solta por
+    /// kSoltaOFoco, sem parar: o bastante para encher o que se enche nele, e um folego para correr. E o jeito de
+    /// quem montou a build dele, e nao olha os tiros para decidir.
+    constexpr float kSeguraOFoco = 3.2f;
+    constexpr float kSoltaOFoco = 0.8f;
 
     // ---- O piloto que desvia, no jogo de plataforma ----
 

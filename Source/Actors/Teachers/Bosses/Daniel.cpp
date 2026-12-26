@@ -30,10 +30,8 @@ namespace {
     constexpr SDL_Color kGrade{110, 125, 160, 40};
     constexpr SDL_Color kMemoria{235, 240, 255, 210};
     constexpr SDL_Color kCurva{150, 225, 255, 200};
-    /// Na validacao, os dados novos (verdes, como quem acertou) e o erro do modelo ate eles.
-    constexpr SDL_Color kDadoNovo{120, 235, 140, 240};
-    constexpr SDL_Color kErroDoModelo{200, 205, 220, 150};
-    constexpr int kDadosNovos = 5;
+    /// O anel do modelo que errou (verde, como quem acertou).
+    constexpr SDL_Color kModeloErrou{120, 235, 140, 240};
     constexpr SDL_Color kTim{190, 195, 210, 220};
 
     SDL_Color CorDo(const int tipo) {
@@ -46,9 +44,14 @@ namespace {
     constexpr float kRaioDaAmostra = 15.0f;
     constexpr float kRaioDoOutlier = 15.0f;
     constexpr float kRaioDoNucleo = 20.0f;
-    constexpr float kYDoProfessor = 62.0f;
     constexpr float kYDasFontes = 118.0f;
     constexpr float kYDoProfessorNoModelo = 150.0f;
+    /// Nas outras fases com nucleos: a orbita chata cabe entre o alto e o que o campo desenha.
+    constexpr float kYDoProfessorComNucleos = 80.0f;
+    /// Quanto o "errou!" fica no campo, e a cor da mira travada.
+    constexpr float kMostraOResultado = 1.1f;
+    constexpr SDL_Color kMiraSolta{255, 255, 255, 220};
+    constexpr SDL_Color kMiraTravada{255, 95, 80, 245};
     /// O leque do professor, sem tipo: fechado o bastante para quem fica parado embaixo dele levar.
     constexpr float kAberturaDoLeque = 26.0f;
     constexpr float kVelocidadeDoLeque = 230.0f;
@@ -58,7 +61,7 @@ namespace {
     constexpr const char* kGatilhoDoLeque = "estouro";
     constexpr const char* kGatilhoDoNucleo = "nucleo";
     constexpr const char* kGatilhoDaPrevisao = "previsao";
-    constexpr const char* kGatilhoDoDecorado = "decorado";
+    constexpr const char* kGatilhoDaEsfera = "esfera";
 }
 
 Daniel::Daniel(Scene* scene) : Boss(scene) {}
@@ -80,10 +83,7 @@ void Daniel::SortearALuta() {
 
 // ---- O quadro ----
 
-void Daniel::OnUpdate(const float deltaTime) {
-    if (!mLutaSorteada && !EhClone()) SortearALuta();
-    // Antes de qualquer disparo deste quadro: o que morreu no quadro passado e esquecido (o pool o
-    // reaproveita, e o ponteiro passaria a ser de outro projetil).
+void Daniel::EsquecerOsMortos() {
     for (BossProjectile*& s : mSelos) if (!Vivo(s)) s = nullptr;
     for (BossProjectile*& e : mEscolhas) if (!Vivo(e)) e = nullptr;
     for (BossProjectile*& l : mLegenda) if (!Vivo(l)) l = nullptr;
@@ -96,6 +96,11 @@ void Daniel::OnUpdate(const float deltaTime) {
                     mOutliers.end());
     for (Nucleo& n : mNucleos) if (!Vivo(n.p)) n.p = nullptr;
     for (auto it = mJaPassou.begin(); it != mJaPassou.end();) it = Vivo(*it) ? std::next(it) : mJaPassou.erase(it);
+}
+
+void Daniel::OnUpdate(const float deltaTime) {
+    if (!mLutaSorteada && !EhClone()) SortearALuta();
+    EsquecerOsMortos();
 
     Boss::OnUpdate(deltaTime);
     if (EhClone()) return;
@@ -167,24 +172,22 @@ void Daniel::Desmontar(const bool manterOsPontos) {
     for (Outlier& o : mOutliers) Matar(o.p);
     mOutliers.clear();
     mOutliersFeitos = 0;
+    // So o desenho: a vida de cada nucleo fica para a fase seguinte.
     for (Nucleo& n : mNucleos) Matar(n.p);
+    mProximoTiro = 0.0f;
     mModeloComecou = false;
     mMemorias.clear();
-    mPedacos.clear();
-    mRiscou = false;
-    mDecoradoEm = -1.0f;
+    mRodada = Rodada{};
+    mAbertosAte = -1.0f;
+    mJulgouEm = -10.0f;
     mAmostrasFeitas = 0;
     mProximaAmostra = 0.0f;
     mProximoLeque = 0.0f;
     for (EtiquetaDeCodigo* e : mEtiquetas) if (e) e->Mostrar(false);
-    if (mVeredito) mVeredito->Mostrar(false);
     for (Classificado& cl : mClassificados) Matar(cl.p);
     mClassificados.clear();
     mMatriz = Confusao::Matriz{};
     mProximaClassificada = 1.0f;
-    mFantasmas.clear();
-    mRajadasDaPrevisao = 0;
-    mUltimoErrou = -10.0f;
     mRotulosUsados = 0;
     EsconderRotulosSobrando();
     mAlvo.reset();
@@ -192,25 +195,12 @@ void Daniel::Desmontar(const bool manterOsPontos) {
     if (mEfeitos) mEfeitos->Limpar();
 }
 
-void Daniel::Varrer(const float t, const float amplitude, const float periodo) {
-    const SDL_FRect c = Campo();
-    mAlvo = Vector2(c.x + c.w * (0.5f + amplitude * Math::Sin(Math::TwoPi * t / periodo)), c.y + kYDoProfessor);
-}
-
 // ---- O que as fases dividem ----
 
 BossProjectile* Daniel::Um(const char* gatilho, const Vector2 onde, const std::string& cara,
                            const std::optional<Vector2> velocidade) {
-    std::optional<float> centro, rapidez;
-    if (velocidade) {
-        centro = Math::ToDegrees(Math::Atan2(velocidade->y, velocidade->x));
-        rapidez = velocidade->Length();
-    }
-    const auto criados = DispararEm(gatilho, onde, 1, centro, 0.0f, rapidez.value_or(0.0f));
-    if (criados.empty()) return nullptr;
-    BossProjectile* p = criados.front();
-    for (size_t i = 1; i < criados.size(); ++i) criados[i]->Kill();
-    p->SetPosition(onde);
+    BossProjectile* p = SoltarUm(gatilho, onde, velocidade, 0.0f);
+    if (!p) return nullptr;
     Cara(p, cara);
     Andar(p, velocidade.value_or(Vector2::Zero));
     return p;
@@ -226,19 +216,8 @@ BossProjectile* Daniel::Monstrinho(const char* gatilho, const Vector2 onde, cons
 void Daniel::Leque(const Vector2 de, const int quantos, const float abertura, const float velocidade) {
     const float centro = AnguloAteOAluno(de);
     const auto criados = DispararEm(kGatilhoDoLeque, de, std::max(1, quantos), centro, abertura, velocidade);
-    const size_t n = criados.size();
-    const float inicio = centro - abertura / 2.0f;
-    const float passo = n > 1 ? abertura / static_cast<float>(n - 1) : 0.0f;
-    for (size_t i = 0; i < n; ++i) {
-        const float a = Math::ToRadians(inicio + passo * static_cast<float>(i));
-        Andar(criados[i], Vector2(Math::Cos(a), Math::Sin(a)) * velocidade);
-    }
+    AndarEmLeque(criados, centro, abertura, velocidade);
     SomDoDisparo();
-}
-
-float Daniel::AnguloAteOAluno(const Vector2 de) const {
-    const Vector2 d = PosicaoDoAluno() - de;
-    return Math::ToDegrees(Math::Atan2(d.y, d.x));
 }
 
 void Daniel::Linha(const Vector2 de, const Vector2 ate, const SDL_Color cor, const bool emCima) {
@@ -454,7 +433,7 @@ void Daniel::AtualizarTipos() {
         for (BossProjectile*& s : mSelos) Matar(s);
         mSelos.assign(jogadores.size(), nullptr);
     }
-    ProjectileManager* gerente = const_cast<Battle*>(b)->GerenteDeProjeteis();
+    ProjectileManager* gerente = b->GerenteDeProjeteis();
     for (size_t i = 0; i < jogadores.size(); ++i) {
         Player* aluno = jogadores[i];
         if (!aluno) continue;
@@ -554,7 +533,7 @@ void Daniel::AndarOsEfeitos(const float deltaTime) {
 void Daniel::RastroDosTiros() {
     const Battle* b = Batalha();
     if (!b) return;
-    ProjectileManager* gerente = const_cast<Battle*>(b)->GerenteDeProjeteis();
+    ProjectileManager* gerente = b->GerenteDeProjeteis();
     if (!gerente) return;
     // O tiro do aluno deixa um rastro pequeno do elemento dele: a fagulha, a gota, a folha.
     for (const auto& tiro : gerente->GetPlayerProjectiles()) {
@@ -568,7 +547,7 @@ void Daniel::RastroDosTiros() {
 float Daniel::Golpear(const Vector2 onde, const float raio, const int tipo, const bool fechado) {
     const Battle* b = Batalha();
     if (!b) return 0.0f;
-    ProjectileManager* gerente = const_cast<Battle*>(b)->GerenteDeProjeteis();
+    ProjectileManager* gerente = b->GerenteDeProjeteis();
     if (!gerente) return 0.0f;
     float dano = 0.0f;
     for (const auto& tiro : gerente->GetPlayerProjectiles()) {
@@ -623,7 +602,7 @@ void Daniel::Pousar(Amostra& a) {
 void Daniel::AtualizarColeta(const float t, const float deltaTime) {
     const SDL_FRect c = Campo();
     const Ecossistema::Degrau& g = mDegrauDaColeta;
-    Varrer(t, 0.3f, 10.0f);
+    VarrerOAlto(t, 0.3f, 10.0f);
     DesenharGrafico();
 
     // As fontes, no alto: o sensor, a planilha e a API.
@@ -786,7 +765,7 @@ void Daniel::Iterar(const float t, const bool instavel, const std::vector<Vector
     }
     if (mDeslizeDesde >= 0.0f) {
         const float u = std::clamp((t - mDeslizeDesde) / std::max(0.05f, g.deslize), 0.0f, 1.0f);
-        const float suave = u * u * (3.0f - 2.0f * u);
+        const float suave = Math::Suave(u);
         for (size_t k = 0; k < mCentros.size(); ++k) mCentros[k] = mDeOnde[k] + (mParaOnde[k] - mDeOnde[k]) * suave;
         if (u >= 1.0f) {
             mDeslizeDesde = -1.0f;
@@ -843,9 +822,10 @@ void Daniel::DesenharOsGrupos(const float t, const bool instavel, const std::vec
 void Daniel::AtualizarAgrupamento(const float t, const float deltaTime) {
     (void)deltaTime;
     const Agrupamento::Degrau& g = mDegrauDoAgrupamento;
-    Varrer(t, 0.3f, 12.0f);
+    VarrerOAlto(t, 0.3f, 12.0f);
     DesenharGrafico();
     MontarOsDados();
+    NucleosNoAlto(t);
     for (const Ponto& p : mPontos) if (p.p) p.p->RenovarTempoDeVida();
 
     const std::vector<Vector2> pesados = AtualizarOsOutliers(t);
@@ -894,24 +874,60 @@ void Daniel::EsconderRotulosSobrando() {
     for (size_t i = mRotulosUsados; i < mRotulos.size(); ++i) if (mRotulos[i]) mRotulos[i]->Mostrar(false);
 }
 
-void Daniel::AtualizarOsNucleos(const float t, const Vector2 professor) {
+bool Daniel::TemNucleo() const {
+    return std::any_of(mNucleos.begin(), mNucleos.end(), [](const Nucleo& n) { return n.p && !n.quebrado; });
+}
+
+void Daniel::NucleosNoAlto(const float t) {
+    if (mAlvo && (!mTemNucleos || TemNucleo())) mAlvo->y = Campo().y + kYDoProfessorComNucleos;
+    AtualizarOsNucleos(GetPosition(), Sobreajuste::kAchatadoNoAlto, true);
+    NucleoDaVezAtira(t);
+}
+
+void Daniel::NucleoDaVezAtira(const float t) {
     const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
-    // Os nucleos: um de cada tipo, girando em volta do professor. O aberto apanha; o fechado, "tim".
+    if (t < 1.0f || t < mProximoTiro) return;
+    mProximoTiro = t + g.entreTirosNoAlto;
+    // So o da vez atira: na vez de um quebrado, ninguem - e o que se ganha quebrando.
+    for (int k = 0; k < Sobreajuste::kNucleos; ++k) {
+        const Nucleo& n = mNucleos[static_cast<size_t>(k)];
+        if (!Sobreajuste::NaVez(k, t) || n.quebrado || !n.p) continue;
+        const Vector2 de = n.p->GetPosition();
+        // Em dupla, cada nucleo atira no aluno de quem ele tem o tipo contrario (TipoDoNucleo).
+        const auto alunos = Jogadores();
+        const Vector2 alvo = alunos.empty() ? PosicaoDoAluno() : alunos[static_cast<size_t>(k) % alunos.size()]->GetPosition();
+        const float centro = Math::ToDegrees(Math::Atan2(alvo.y - de.y, alvo.x - de.x));
+        for (int s = 0; s < g.tirosNoAlto; ++s) {
+            const float a = Math::ToRadians(centro + (static_cast<float>(s) - static_cast<float>(g.tirosNoAlto - 1) * 0.5f) * 12.0f);
+            if (BossProjectile* p = Monstrinho(kGatilhoDaEsfera, de, n.tipo, Vector2(Math::Cos(a), Math::Sin(a)) * g.velocidadeNoAlto)) p->SetScale(1.4f);
+        }
+        SomDoDisparo();
+    }
+}
+
+void Daniel::AtualizarOsNucleos(const Vector2 professor, const float achatado, const bool aberto) {
+    const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
+    if (!mTemNucleos) {
+        mTemNucleos = true;
+        for (int k = 0; k < Sobreajuste::kNucleos; ++k) {
+            mNucleos[static_cast<size_t>(k)] = Nucleo{nullptr, g.vidaDoNucleo, Sobreajuste::TipoDoNucleo(k, mTipos), false};
+        }
+    }
     for (int k = 0; k < Sobreajuste::kNucleos; ++k) {
         Nucleo& n = mNucleos[static_cast<size_t>(k)];
         if (n.quebrado) continue;
-        const Vector2 onde = Sobreajuste::OndeDoNucleo(k, professor, mRelogio);
-        const bool aberto = Sobreajuste::Aberto(k, t);
+        const Vector2 onde = Sobreajuste::OndeDoNucleo(k, professor, mRelogio, achatado);
+        const std::string cara = Tipos::kCaras[static_cast<size_t>(n.tipo)];
         if (!n.p) {
-            n.p = Um(kGatilhoDoNucleo, onde, std::string(Tipos::kCaras[static_cast<size_t>(k)]) + "Fechado");
+            n.p = Um(kGatilhoDoNucleo, onde, cara + "Fechado");
             if (n.p) n.p->DefinirEnfeite(true);
         }
         if (!n.p) continue;
         n.p->SetPosition(onde);
         n.p->RenovarTempoDeVida();
-        Cara(n.p, std::string(Tipos::kCaras[static_cast<size_t>(k)]) + (aberto ? "Aberto" : "Fechado"));
+        Cara(n.p, cara + (aberto ? "Aberto" : "Fechado"));
         if (aberto) {
-            Circulo(onde, kRaioDoNucleo + 5.0f + 2.0f * Math::Sin(mRelogio * 9.0f), kCor[k], 20, true);
+            Circulo(onde, kRaioDoNucleo + 5.0f + 2.0f * Math::Sin(mRelogio * 9.0f), kCor[n.tipo], 20, true);
             // O alvo amarelo piscando: e este que apanha.
             const float r = kRaioDoNucleo + 18.0f + 3.0f * Math::Sin(mRelogio * 7.0f);
             const SDL_Color alvo{255, 222, 60, static_cast<Uint8>(170.0f + 80.0f * (0.5f + 0.5f * Math::Sin(mRelogio * 10.0f)))};
@@ -929,11 +945,11 @@ void Daniel::AtualizarOsNucleos(const float t, const Vector2 professor) {
                       onde + Vector2(Math::Cos(a1), Math::Sin(a1)) * (kRaioDoNucleo + 10.0f), SDL_Color{255, 255, 255, 200}, true);
             }
         }
-        n.vida -= Golpear(onde, kRaioDoNucleo, k, !aberto);
+        n.vida -= Golpear(onde, aberto ? Sobreajuste::kAlcanceDoNucleo : kRaioDoNucleo, n.tipo, !aberto);
         if (n.vida <= 0.0f) {
             // Quebrou: o elemento explode, e vale muita nota.
             n.quebrado = true;
-            Efeito(k, onde, 50, 240.0f);
+            Efeito(n.tipo, onde, 50, 240.0f);
             if (Battle* bb = Batalha()) {
                 bb->Faiscar(onde, Hud::Faisca::Coleta);
                 bb->Conquistar(g.premioDoNucleo);
@@ -943,266 +959,143 @@ void Daniel::AtualizarOsNucleos(const float t, const Vector2 professor) {
     }
 }
 
-void Daniel::DesenharOModelo(const float t, const bool validando, const std::vector<Player*>& jogadores) {
+void Daniel::DesenharOModelo(const float t, const std::vector<Player*>& jogadores) {
     for (size_t i = 0; i < jogadores.size() && i < mMemorias.size(); ++i) {
         if (!jogadores[i]) continue;
-        if (!validando) Sobreajuste::Registrar(mMemorias[i], jogadores[i]->GetPosition(), t);
-        if (mRiscou) continue;
+        Sobreajuste::Registrar(mMemorias[i], jogadores[i]->GetPosition(), t);
         const auto& pontos = mMemorias[i].pontos;
         for (const Vector2& p : pontos) Disco(p, 2.0f, kMemoria);
-        const float tremor = validando ? 3.0f * Math::Sin(mRelogio * 40.0f) : 0.0f;
-        const auto curva = Sobreajuste::Curva(pontos, 6, 12.0f + (validando ? 10.0f : 0.0f));
-        // Na validacao ela treme, na cor dela: quem falhou foi o modelo, e nao o aluno.
-        const SDL_Color cor = kCurva;
+        const auto curva = Sobreajuste::Curva(pontos, 6, 12.0f);
         for (size_t k = 1; k < curva.size(); ++k) {
-            Linha(curva[k - 1] + Vector2(0.0f, tremor), curva[k] + Vector2(0.0f, tremor), cor);
-            Linha(curva[k - 1] + Vector2(0.0f, tremor + 1.0f), curva[k] + Vector2(0.0f, tremor + 1.0f), Alfa(cor, 0.5f));
+            Linha(curva[k - 1], curva[k], kCurva);
+            Linha(curva[k - 1] + Vector2(0.0f, 1.0f), curva[k] + Vector2(0.0f, 1.0f), Alfa(kCurva, 0.5f));
         }
     }
 }
 
-void Daniel::DispararAPrevisao(const float t) {
+void Daniel::DesenharAMira(const float t, const Player& aluno) {
     const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
-    // A previsao: os tres nucleos atiram juntos para onde o aluno estava indo - um tiro de cada
-    // tipo, e o do tipo que vence o seu e o que importa desviar.
-    if (t >= mProximoTiro && !mMemorias.empty()) {
-        mProximoTiro = t + g.entreTiros;
-        const size_t i = static_cast<size_t>(mAlunoDaVez) % mMemorias.size();
-        mAlunoDaVez = (mAlunoDaVez + 1) % static_cast<int>(mMemorias.size());
-        if (!mMemorias[i].pontos.empty()) {
-            bool marcou = false;
-            for (int k = 0; k < Sobreajuste::kNucleos; ++k) {
-                const Nucleo& n = mNucleos[static_cast<size_t>(k)];
-                if (n.quebrado || !n.p) continue;
-                const Vector2 de = n.p->GetPosition();
-                // Mira onde o aluno vai estar quando o tiro chegar (o tempo de viagem ate ele).
-                const float viagem = (mMemorias[i].pontos.back() - de).Length() / std::max(1.0f, g.velocidade);
-                const Vector2 para = Sobreajuste::Previsao(mMemorias[i], viagem * g.adiante);
-                Vector2 rumo = para - de;
-                rumo = rumo * (g.velocidade / std::max(1.0f, rumo.Length()));
-                if (BossProjectile* p = Monstrinho(kGatilhoDaPrevisao, de, k, rumo)) p->SetScale(1.4f);
-                // O fantasma: onde o modelo acha que o aluno vai estar quando a rajada chegar.
-                if (!marcou) {
-                    marcou = true;
-                    mFantasmas.push_back(Fantasma{para, i, t, t + (para - de).Length() / std::max(1.0f, g.velocidade)});
-                    ++mRajadasDaPrevisao;
-                }
-            }
-        }
+    const Vector2 mira = mRodada.mira;
+    const bool travada = mRodada.travou >= 0.0f;
+    const SDL_Color cor = travada ? kMiraTravada : kMiraSolta;
+    // Solta, ela fecha ate travar; travada, fica do tamanho da folga: sair de dentro dela e o modelo errar.
+    const float falta = travada ? 0.0f : std::clamp(1.0f - (t - mRodada.comecou) / std::max(0.05f, g.mirando), 0.0f, 1.0f);
+    const float r = Sobreajuste::kFolga * (travada ? 1.0f : 0.45f + 0.55f * falta);
+    Circulo(mira, r, cor, 28, true);
+    if (travada) Circulo(mira, r - 2.0f, Alfa(cor, 0.6f), 28, true);
+    for (const Vector2 d : {Vector2(1.0f, 0.0f), Vector2(-1.0f, 0.0f), Vector2(0.0f, 1.0f), Vector2(0.0f, -1.0f)}) {
+        Linha(mira + d * (r - 8.0f), mira + d * (r + 8.0f), cor, true);
+    }
+    // O caminho que o modelo imagina: do aluno ate a mira, enquanto ela o segue. E de onde vem os
+    // tiros: de cada nucleo ate a mira, no instante em que ela trava.
+    if (!travada) {
+        Tracejada(aluno.GetPosition(), mira, kMiraSolta, 6.0f);
+    } else if (t - mRodada.travou < 0.35f) {
+        for (const Nucleo& n : mNucleos) if (!n.quebrado && n.p) Tracejada(n.p->GetPosition(), mira, kMiraTravada, 6.0f);
     }
 }
 
-void Daniel::AtualizarODecorado(const float t) {
+void Daniel::AtualizarAPrevisao(const float t, const std::vector<Player*>& jogadores) {
     const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
-    // O que ele decorou: a mira aparece onde o aluno mais passou, e os nucleos atiram la.
-    if (t >= mProximoDecorado && mDecoradoEm < 0.0f && !mMemorias.empty()) {
-        mProximoDecorado = t + g.entreDecorados;
-        const size_t i = static_cast<size_t>(mSorteio.Inteiro(0, static_cast<int>(mMemorias.size()) - 1));
-        const auto decorados = Sobreajuste::Decorados(mMemorias[i], 70.0f, 1);
-        if (!decorados.empty()) {
-            mDecorado = decorados.front();
-            mDecoradoEm = t + g.avisoDoDecorado;
-        }
+    Rodada& rodada = mRodada;
+    // Sem nucleos, o modelo nao tem com que atirar.
+    if (!TemNucleo() || rodada.aluno >= jogadores.size() || rodada.aluno >= mMemorias.size()) return;
+    const Player* aluno = jogadores[rodada.aluno];
+    const auto proxima = [&]() {
+        const size_t vez = (rodada.aluno + 1) % std::max<size_t>(1, jogadores.size());
+        rodada = Rodada{};
+        rodada.aluno = vez;
+        rodada.comecou = t + g.entreRodadas;
+    };
+    if (!aluno) {
+        proxima();
+        return;
     }
-    if (mDecoradoEm >= 0.0f) {
-        const float falta = std::max(0.0f, mDecoradoEm - t);
-        const float r = 14.0f + 30.0f * falta / std::max(0.05f, g.avisoDoDecorado);
-        Circulo(mDecorado, r, SDL_Color{255, 255, 255, 200}, 20, true);
-        Rotulo("decorado", mDecorado + Vector2(0.0f, -r - 22.0f), SDL_Color{235, 240, 255, 255});
-        Linha(mDecorado + Vector2(-r - 6.0f, 0.0f), mDecorado + Vector2(-r + 6.0f, 0.0f), SDL_Color{255, 255, 255, 220}, true);
-        Linha(mDecorado + Vector2(r - 6.0f, 0.0f), mDecorado + Vector2(r + 6.0f, 0.0f), SDL_Color{255, 255, 255, 220}, true);
-        Linha(mDecorado + Vector2(0.0f, -r - 6.0f), mDecorado + Vector2(0.0f, -r + 6.0f), SDL_Color{255, 255, 255, 220}, true);
-        Linha(mDecorado + Vector2(0.0f, r - 6.0f), mDecorado + Vector2(0.0f, r + 6.0f), SDL_Color{255, 255, 255, 220}, true);
-        if (t >= mDecoradoEm) {
-            mDecoradoEm = -1.0f;
-            for (int k = 0; k < Sobreajuste::kNucleos; ++k) {
-                const Nucleo& n = mNucleos[static_cast<size_t>(k)];
+    if (t < rodada.comecou) return;
+    if (rodada.travou < 0.0f) {
+        // A mira segue: onde ele vai estar quando os tiros chegarem, se continuar igual.
+        Vector2 meio;
+        int vivos = 0;
+        for (const Nucleo& n : mNucleos) {
+            if (n.quebrado || !n.p) continue;
+            meio += n.p->GetPosition();
+            ++vivos;
+        }
+        meio = meio * (1.0f / static_cast<float>(std::max(1, vivos)));
+        const float viagem = (aluno->GetPosition() - meio).Length() / std::max(1.0f, g.velocidade);
+        const SDL_FRect c = Campo();
+        Vector2 alvo = aluno->GetPosition() + (Sobreajuste::Previsao(mMemorias[rodada.aluno], viagem) - Sobreajuste::Previsao(mMemorias[rodada.aluno], 0.0f));
+        alvo = Vector2(std::clamp(alvo.x, c.x + 12.0f, c.x + c.w - 12.0f), std::clamp(alvo.y, c.y + 12.0f, c.y + c.h - 12.0f));
+        // Os registros sao espacados: ela desliza de um alvo para o outro, sem pular.
+        rodada.mira = rodada.temMira ? rodada.mira + (alvo - rodada.mira) * 0.2f : alvo;
+        rodada.temMira = true;
+        if (t >= rodada.comecou + g.mirando) {
+            rodada.travou = t;
+            rodada.chega = t + (rodada.mira - meio).Length() / std::max(1.0f, g.velocidade);
+            // No tipo que machuca o aluno da rodada: em dupla, o do nucleo pode ser contra o outro.
+            const int tipo = rodada.aluno < mTipos.size() ? Tipos::QueVence(std::clamp(mTipos[rodada.aluno], 0, Tipos::kTipos - 1)) : -1;
+            for (const Nucleo& n : mNucleos) {
                 if (n.quebrado || !n.p) continue;
                 const Vector2 de = n.p->GetPosition();
-                const float centro = Math::ToDegrees(Math::Atan2(mDecorado.y - de.y, mDecorado.x - de.x));
-                for (int s = 0; s < g.tirosNoDecorado; ++s) {
-                    const float a = Math::ToRadians(centro + (static_cast<float>(s) - (g.tirosNoDecorado - 1) * 0.5f) * 6.0f);
-                    Monstrinho(kGatilhoDoDecorado, de, k, Vector2(Math::Cos(a), Math::Sin(a)) * g.velocidade * 0.9f);
+                const float centro = Math::ToDegrees(Math::Atan2(rodada.mira.y - de.y, rodada.mira.x - de.x));
+                for (int s = 0; s < g.tirosNaMira; ++s) {
+                    const float a = Math::ToRadians(centro + (static_cast<float>(s) - static_cast<float>(g.tirosNaMira - 1) * 0.5f) * 4.0f);
+                    if (BossProjectile* p = Monstrinho(kGatilhoDaPrevisao, de, tipo < 0 ? n.tipo : tipo, Vector2(Math::Cos(a), Math::Sin(a)) * g.velocidade)) p->SetScale(1.4f);
                 }
             }
             SomDoDisparo();
         }
+    } else if (t >= rodada.chega) {
+        // Os tiros chegaram: quem mudou o caminho nao esta la, o modelo errou, e os nucleos abrem.
+        mJulgouEm = t;
+        mOndeJulgou = rodada.mira;
+        mErrou = Sobreajuste::Errou(aluno->GetPosition(), rodada.mira);
+        if (mErrou) mAbertosAte = t + Sobreajuste::kAbertosPorErro;
+        proxima();
+        return;
     }
-}
-
-void Daniel::DesfazerACurva(const float desde, const bool temCurva, const std::vector<Player*>& jogadores) {
-    if (!mRiscou && temCurva) {
-        const float u = std::clamp(desde / Sobreajuste::kRiscando, 0.0f, 1.0f);
-        for (const auto& m : mMemorias) {
-            const auto curva = Sobreajuste::Curva(m.pontos, 6, 22.0f);
-            if (curva.size() < 3) continue;
-            // Os dados novos aparecem um a um, cada um de um lado da curva, longe dela.
-            for (int k = 0; k < kDadosNovos; ++k) {
-                if (u < static_cast<float>(k) / static_cast<float>(kDadosNovos)) break;
-                const size_t i = 1 + (curva.size() - 2) * static_cast<size_t>(k) / static_cast<size_t>(kDadosNovos);
-                Vector2 tangente = curva[i + 1] - curva[i - 1];
-                const float comprimento = std::max(1.0f, tangente.Length());
-                tangente = tangente * (1.0f / comprimento);
-                const Vector2 normal(-tangente.y, tangente.x);
-                const float lado = (k % 2 == 0 ? 1.0f : -1.0f) * (42.0f + 14.0f * static_cast<float>(k % 3));
-                const Vector2 novo = curva[i] + normal * lado;
-                Tracejada(curva[i], novo, kErroDoModelo, 5.0f);
-                Disco(novo, 5.0f, kDadoNovo, true);
-                Circulo(novo, 9.0f, kDadoNovo, 16, true);
-            }
-        }
-        if (u >= 1.0f) {
-            // Nao generalizou: a curva vira pedacos, que caem.
-            mRiscou = true;
-            for (const auto& m : mMemorias) {
-                const auto curva = Sobreajuste::Curva(m.pontos, 6, 22.0f);
-                for (size_t k = 1; k < curva.size(); k += 2) mPedacos.emplace_back(curva[k - 1], curva[k]);
-            }
-            if (Battle* bb = Batalha()) {
-                for (const Player* aluno : jogadores) if (aluno) bb->Faiscar(aluno->GetPosition(), Hud::Faisca::Coleta);
-            }
-        }
-    }
-    if (mRiscou) {
-        const float caiu = std::max(0.0f, desde - Sobreajuste::kRiscando);
-        if (caiu < Sobreajuste::kCaindo) {
-            // Os pedacos se espalham - um pulinho para cima e para os lados - e caem devagar,
-            // apagando: a curva fica la embaixo, e eles nao podem sumir da tela de uma vez.
-            const float a = 1.0f - caiu / Sobreajuste::kCaindo;
-            for (size_t k = 0; k < mPedacos.size(); ++k) {
-                const float lado = (k % 2 == 0 ? 1.0f : -1.0f) * (25.0f + 20.0f * static_cast<float>(k % 3)) * caiu;
-                const float y = -70.0f * caiu + 0.5f * 160.0f * caiu * caiu;
-                const Vector2 d(lado, y);
-                const Vector2 meio = (mPedacos[k].first + mPedacos[k].second) * 0.5f;
-                const Vector2 giro = (mPedacos[k].second - meio) * std::max(0.2f, 1.0f - caiu);
-                Linha(meio - giro + d, meio + giro + d, Alfa(kCurva, a));
-            }
-        }
-    }
-}
-
-void Daniel::AtualizarAValidacao(const float t, const Vector2 professor, const std::vector<Player*>& jogadores) {
-    const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
-    // A validacao: chegam dados novos - o aluno de verdade, que mudou de caminho -, e o modelo,
-    // que so decorou o treino, erra todos: o tracejado e o erro dele ate cada um. Quem falha e o
-    // modelo, e o aluno ganhou: a curva se desfaz na cor dela, e um brilho dourado sai dele.
-    const float desde = t - Sobreajuste::kValidacao;
-    Vector2 de(1e9f, 1e9f), ate(-1e9f, -1e9f);
-    for (const auto& m : mMemorias) {
-        for (const Vector2& p : m.pontos) {
-            de = Vector2(std::min(de.x, p.x), std::min(de.y, p.y));
-            ate = Vector2(std::max(ate.x, p.x), std::max(ate.y, p.y));
-        }
-    }
-    const bool temCurva = de.x <= ate.x;
-    DesfazerACurva(desde, temCurva, jogadores);
-    // O veredito, acima da curva, enquanto ela se desfaz: o overfitting e do modelo.
-    if (mScene && !mVeredito) {
-        auto nova = std::make_unique<EtiquetaDeCodigo>(mScene, " ", 340, 26, kOrdemDasLinhas + 2, 20);
-        nova->Pintar(SDL_Color{150, 225, 255, 200}, SDL_Color{10, 18, 32, 215}, SDL_Color{180, 235, 255, 255});
-        nova->Escrever("overfitting: o modelo decorou, não generalizou");
-        mVeredito = nova.get();
-        mScene->AddActor(std::move(nova));
-    }
-    if (mVeredito) {
-        const bool mostrar = temCurva && desde < Sobreajuste::kRiscando + Sobreajuste::kCaindo + 0.8f;
-        if (mostrar) {
-            const SDL_FRect c = Campo();
-            const float x = std::clamp((de.x + ate.x) * 0.5f, c.x + 180.0f, c.x + c.w - 180.0f);
-            const float y = std::clamp(de.y - 60.0f, c.y + 200.0f, c.y + c.h - 40.0f);
-            mVeredito->SetPosition(Vector2(x, y));
-        }
-        mVeredito->Mostrar(mostrar);
-    }
-    // Sem o modelo, o professor atira ele mesmo, sem tipo.
-    if (t >= mProximoLeque) {
-        mProximoLeque = t + g.entreLeques;
-        Leque(professor + Vector2(0.0f, 40.0f), g.tirosDoLeque, kAberturaDoLeque, kVelocidadeDoLeque);
-    }
-}
-
-void Daniel::JulgarOsFantasmas(const float t, const std::vector<Player*>& jogadores) {
-    // Os fantasmas da previsao: o modelo mostra onde acha que o aluno vai estar, e quando a rajada
-    // chega e ele nao esta la, "errou!" - mudar o caminho e o jeito de ganhar dele.
-    for (size_t q = 0; q < mFantasmas.size(); ++q) {
-        Fantasma& f = mFantasmas[q];
-        const Player* aluno = f.aluno < jogadores.size() ? jogadores[f.aluno] : nullptr;
-        // So o da rajada mais nova aparece; os outros so sao julgados.
-        const bool maisNovo = q + 1 == mFantasmas.size();
-        if (t < f.chega) {
-            if (!maisNovo) continue;
-            const float pulso = 0.5f + 0.5f * Math::Sin(mRelogio * 12.0f);
-            Circulo(f.onde, 18.0f, SDL_Color{235, 240, 255, static_cast<Uint8>(120.0f + 80.0f * pulso)}, 20, true);
-            Disco(f.onde, 6.0f, SDL_Color{235, 240, 255, 110}, true);
-            // O tracejado dos nucleos ate ele, so no instante do tiro.
-            if (t - f.saiu < 0.3f) {
-                for (const Nucleo& n : mNucleos) {
-                    if (!n.quebrado && n.p) Tracejada(n.p->GetPosition(), f.onde, SDL_Color{235, 240, 255, 80}, 6.0f);
-                }
-            }
-            if (mRajadasDaPrevisao <= kRajadasComNome) {
-                Rotulo("previsão", f.onde + Vector2(0.0f, -36.0f), SDL_Color{235, 240, 255, 255});
-            }
-        } else {
-            if (!f.julgado) {
-                f.julgado = true;
-                f.errou = aluno && (aluno->GetPosition() - f.onde).Length() > 48.0f && t - mUltimoErrou >= kEntreErrous;
-                if (f.errou) mUltimoErrou = t;
-            }
-            if (f.errou) {
-                const float u = std::clamp((t - f.chega) / 0.9f, 0.0f, 1.0f);
-                Circulo(f.onde, 18.0f + 26.0f * u, Alfa(kDadoNovo, 1.0f - u), 20, true);
-                Rotulo("errou!", f.onde + Vector2(0.0f, -36.0f - 14.0f * u), kDadoNovo);
-            }
-        }
-    }
-    mFantasmas.erase(std::remove_if(mFantasmas.begin(), mFantasmas.end(),
-                                    [t](const Fantasma& f) { return t > f.chega + 0.9f; }),
-                     mFantasmas.end());
+    DesenharAMira(t, *aluno);
 }
 
 void Daniel::AtualizarSobreajuste(const float t, const float deltaTime) {
     const Battle* b = Batalha();
     if (!b) return;
-    mRotulosUsados = 0;
     const Sobreajuste::Degrau& g = mDegrauDoSobreajuste;
     const auto& jogadores = b->Jogadores();
     // Mais baixo que nas outras fases: os nucleos giram em volta dele inteiros, longe do alto.
-    Varrer(t, 0.22f, 14.0f);
+    VarrerOAlto(t, 0.22f, 14.0f);
     if (mAlvo) mAlvo->y = Campo().y + kYDoProfessorNoModelo;
     const Vector2 professor = GetPosition();
 
     if (!mModeloComecou) {
         mModeloComecou = true;
         mMemorias.assign(jogadores.size(), Sobreajuste::Memoria{});
-        for (int k = 0; k < Sobreajuste::kNucleos; ++k) mNucleos[static_cast<size_t>(k)] = Nucleo{nullptr, g.vidaDoNucleo, false};
-        mProximoTiro = Sobreajuste::kTreino;
-        mProximoDecorado = Sobreajuste::kTreino + 1.5f;
-        mDecoradoEm = -1.0f;
-        mAlunoDaVez = 0;
+        mRodada = Rodada{};
+        mRodada.comecou = Sobreajuste::kTreino;
         mProximoLeque = Sobreajuste::kTreino + 1.0f;
     }
     if (mMemorias.size() < jogadores.size()) mMemorias.resize(jogadores.size());
 
-    AtualizarOsNucleos(t, professor);
+    AtualizarOsNucleos(professor, Sobreajuste::kAchatado, Sobreajuste::Aberto(t, mAbertosAte));
 
     // O modelo grava os passos (os dados de treino) e desenha a curva que passa por todos.
-    const bool validando = t >= Sobreajuste::kValidacao;
-    DesenharOModelo(t, validando, jogadores);
+    DesenharOModelo(t, jogadores);
 
-    if (!validando) {
-        DispararAPrevisao(t);
-        // E o leque do proprio professor, sem tipo.
-        if (t >= mProximoLeque) {
-            mProximoLeque = t + g.entreLeques;
-            Leque(professor + Vector2(0.0f, 40.0f), g.tirosDoLeque, kAberturaDoLeque, kVelocidadeDoLeque);
-        }
-        AtualizarODecorado(t);
-    } else {
-        AtualizarAValidacao(t, professor, jogadores);
+    // No treino o campo nao fica vazio: um nucleo atira por vez, como nas outras fases.
+    if (t < Sobreajuste::kTreino) NucleoDaVezAtira(t);
+    else AtualizarAPrevisao(t, jogadores);
+    // Enquanto ha nucleos, todo tiro desta fase vem deles; sem eles, o professor atira, sem tipo.
+    if (!TemNucleo() && t >= mProximoLeque) {
+        mProximoLeque = t + g.entreLeques;
+        Leque(professor + Vector2(0.0f, 40.0f), g.tirosDoLeque, kAberturaDoLeque, kVelocidadeDoLeque);
     }
-    JulgarOsFantasmas(t, jogadores);
-    EsconderRotulosSobrando();
+    // O resultado da rodada, onde a mira estava, sem texto: o anel verde e o modelo que errou (e os
+    // nucleos abrem), o vermelho e ele que acertou.
+    if (const float desde = t - mJulgouEm; desde < kMostraOResultado) {
+        const float u = std::clamp(desde / kMostraOResultado, 0.0f, 1.0f);
+        const SDL_Color cor = mErrou ? kModeloErrou : kMiraTravada;
+        for (const float a : {0.0f, 2.0f, 8.0f}) Circulo(mOndeJulgou, 18.0f + 40.0f * u + a, Alfa(cor, 1.0f - u), 24, true);
+    }
     (void)deltaTime;
 }
 
@@ -1392,7 +1285,8 @@ void Daniel::AtualizarConfusao(const float t, const float deltaTime) {
     const Confusao::Degrau& g = mDegrauDaConfusao;
     const Confusao::Grade grade = GradeDaMatriz();
     const auto& jogadores = b->Jogadores();
-    Varrer(t, 0.3f, 10.0f);
+    VarrerOAlto(t, 0.3f, 10.0f);
+    NucleosNoAlto(t);
 
     // Os erros de cada casa, agora: a casa acende enquanto tem um.
     Confusao::Matriz errosNaCasa{};

@@ -7,11 +7,11 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../Motor/Math.h"
+
 namespace Correntes {
 
     namespace {
-        constexpr float kPi = 3.14159265358979f;
-
         float Distancia(const Ponto a, const Ponto b) { return std::hypot(b.x - a.x, b.y - a.y); }
 
         Ponto Entre(const Ponto a, const Ponto b, const float u) {
@@ -47,7 +47,7 @@ namespace Correntes {
         void Contorno(std::vector<Traco>& tracos, const Ponto c, const Ponto u, const float a, const float b,
                       const int lados, const bool claro) {
             const auto ponto = [&](const int k) {
-                const float th = 2.0f * kPi * static_cast<float>(k) / static_cast<float>(lados);
+                const float th = Math::TwoPi * static_cast<float>(k) / static_cast<float>(lados);
                 const float ca = std::cos(th) * a;
                 const float sb = std::sin(th) * b;
                 return Ponto{c.x + u.x * ca - u.y * sb, c.y + u.y * ca + u.x * sb};

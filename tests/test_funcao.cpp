@@ -53,7 +53,7 @@ TEST_CASE("Funcao: o retorno da de dentro vira o argumento da de fora") {
 TEST_CASE("Funcao: por valor a funcao recebe a casa do aluno na hora da chamada; por referencia, um endereco") {
     const Comando valor{Forma::PorValor, 0, 0};
     CHECK(ArgumentosDaExterna(valor, 6) == std::vector<int>{5, 7});
-    CHECK(PlacarComValores(valor, 6) == "aluno = 6: baloes(5, 7);");
+    CHECK(PlacarComValores(valor, 6) == "voce = 6: baloes(5, 7);");
     // Na ponta, a copia sai do vetor, e o baloes corta.
     CHECK(ArgumentosDaExterna(valor, 0) == std::vector<int>{-1, 1});
     CHECK(CasasDosBaloes(-1, 1) == std::vector<int>{0, 1});
@@ -62,7 +62,7 @@ TEST_CASE("Funcao: por valor a funcao recebe a casa do aluno na hora da chamada;
     const Comando referencia{Forma::PorReferencia, 0, 0};
     CHECK(Externa(referencia) == Nome::Segue);
     CHECK(ArgumentosDaExterna(referencia, 6).empty());
-    CHECK(Placar(referencia).find("&aluno") != std::string::npos);
+    CHECK(Placar(referencia).find("&voce") != std::string::npos);
 }
 
 TEST_CASE("Funcao: o baloes de tras para a frente nao roda") {

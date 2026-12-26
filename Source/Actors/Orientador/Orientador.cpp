@@ -290,7 +290,12 @@ void Orientador::EncherComOTempo(const float deltaTime) {
 void Orientador::AvisarSePronto() {
     if (!PoderPronto() || mAvisouPronto) return;
     mAvisouPronto = true;
-    Anunciar("BOTÃO 3: " + mPoder.nome + "\n" + mProfessor + " está pronto");
+    // Em dupla o poder e dos dois: as duas teclas.
+    const Game* jogo = GetScene()->GetGame();
+    const auto tres = [&](const Painel::Jogador quem) { return Painel::NoTexto(quem, Painel::Botao::Tres, jogo->JeitoDosBotoes(quem)); };
+    std::string botao = tres(Painel::Jogador::Um);
+    if (!jogo->NoGabinete() && jogo->QuantosJogadores() > 1) botao += " ou " + tres(Painel::Jogador::Dois);
+    Anunciar("Aperte " + botao + ": " + mPoder.nome + "\n" + mProfessor + " está pronto");
     GetScene()->GetGame()->GetAudio()->PlaySound("powerup.wav", false);
 }
 
@@ -319,7 +324,7 @@ Actor* Orientador::Figura(const std::string& folha, const std::vector<int>& quad
 std::vector<BossProjectile*> Orientador::TirosSoltos(Battle& batalha) const {
     std::vector<BossProjectile*> soltos;
     if (const ProjectileManager* tiros = batalha.GerenteDeProjeteis()) {
-        for (const auto& p : const_cast<ProjectileManager*>(tiros)->GetBossProjectiles()) {
+        for (const auto& p : tiros->GetBossProjectiles()) {
             if (!p || p->GetState() != ActorState::Active) continue;
             if (!p->Posto().empty() || p->Enfeite() || p->Abrigo()) continue;
             soltos.push_back(p.get());

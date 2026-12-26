@@ -60,16 +60,17 @@ namespace Resultado {
         /// curriculo): uma linha dourada, so de quem passou. Vazia quando nao deu nada.
         std::string mencoes;
 
-        /// As horas complementares que a luta deu (Horas::FraseDasNovas): outra linha dourada, depois
-        /// da das mencoes. Vazia sem nenhuma.
-        std::string horas;
-
         /// Na prova da semana, o lugar de quem jogou no ranking dela ("2º de 5"), que vai ao
         /// lado da nota; vazio fora dela, e para o visitante.
         std::string provaDaSemana;
         /// O rival da turma (Rival::FraseDoResultado): quem esta nota passou no ranking da materia, ou
         /// quanto faltou para o mais perto. Vazia quando nao ha o que dizer.
         std::string rival;
+
+        /// No semestre, o que a prova deu: as horas complementares (QuadroDasMelhorias::DaProva) ou, na
+        /// reprovada que a Prova Substitutiva refaz, o aviso dela. Uma linha dourada, antes da devolutiva;
+        /// vazia fora dele.
+        std::string semestre;
 
         /// O que o chefe quis dizer no fim (Battle::DefinirFraseDoFim): toma o lugar da linha da
         /// devolutiva, em quem reprovou. Vazia, a devolutiva de sempre.
@@ -97,9 +98,9 @@ namespace Resultado {
     std::vector<std::string> Linhas(const Resumo& r);
 
     /// Quantas Linhas um resumo tem no maximo: as quatro de sempre, a do rival, as duas da devolutiva e
-    /// as quatro da dupla com titulos - ou, para quem passou, a da formatura, a das mencoes e a das horas
-    /// no lugar das duas da devolutiva.
-    constexpr int kLinhasNoMaximo = 12;
+    /// as quatro da dupla com titulos - ou, para quem passou, a da formatura e a das mencoes no lugar das
+    /// duas da devolutiva. No semestre nao ha recorde nem rival, e a dele cabe.
+    constexpr int kLinhasNoMaximo = 11;
 
     /// Quantas linhas a parte de cada aluno ocupa: duas com o titulo, uma sem.
     int LinhasPorParte(const Resumo& r);
@@ -110,10 +111,11 @@ namespace Resultado {
     /// A linha das mencoes novas, dourada tambem, logo depois da da formatura; -1 sem nenhuma.
     int LinhaDasMencoes(const Resumo& r);
 
-    /// A linha das horas complementares, dourada, depois da das mencoes; -1 sem nenhuma.
-    int LinhaDasHoras(const Resumo& r);
-    /// A linha do rival da turma, dourada, depois das horas (e antes da devolutiva); -1 sem ela.
+    /// A linha do rival da turma, dourada, depois das mencoes (e antes da devolutiva); -1 sem ela.
     int LinhaDoRival(const Resumo& r);
+
+    /// A linha do que a prova do semestre deu, dourada, depois da do rival; -1 sem ela.
+    int LinhaDoSemestre(const Resumo& r);
 
     /// A linha da frase do chefe (Resumo::fraseDoFim), que vai vermelha no lugar da da fase; -1 sem ela.
     int LinhaDaFraseDoFim(const Resumo& r);
@@ -134,5 +136,8 @@ namespace Resultado {
 
     /// No gabinete, o resultado volta sozinho para as materias.
     constexpr float kEsperaNoGabinete = 20.0f;
-    bool VoltaSozinha(bool arcade, float segundosNaTela);
+    /// A luta que abriu o Modo Semestre volta sozinha em qualquer lugar, e antes: ha uma revelacao
+    /// esperando na tela de dificuldade (Interface/SemestreAparece.h). O botao vai na hora.
+    constexpr float kEsperaDaRevelacao = 6.0f;
+    bool VoltaSozinha(bool arcade, float segundosNaTela, bool haRevelacao = false);
 }

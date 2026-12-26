@@ -87,6 +87,46 @@ TEST_CASE("PontoExtra: de solo, paga o que o aluno ganharia acertando todos os t
     CHECK(PontoExtra::RaioDaOnda(0.5f) > PontoExtra::RaioDaOnda(0.1f));
 }
 
+TEST_CASE("PontoExtra: o bolso de sempre comeca com um e cabe tres; o cheio e o fechado nao ganham nenhum") {
+    const PontoExtra::Bolso deSempre;
+    CHECK(deSempre.comeca == 1);
+    CHECK(deSempre.cabem == 3);
+    CHECK(deSempre.menor == 0);
+    CHECK(PontoExtra::MaisUm(deSempre, 0) == 1);
+    CHECK(PontoExtra::MaisUm(deSempre, 2) == 3);
+    CHECK(PontoExtra::MaisUm(deSempre, 3) == 3);
+    CHECK(PontoExtra::MaisUm({0, 0, 0}, 0) == 0);
+    // A divida se paga com o primeiro que entra.
+    CHECK(PontoExtra::MaisUm({1, 3, -1}, -1) == 0);
+}
+
+TEST_CASE("PontoExtra: a onda curta para no alcance e se apaga; a de sempre cobre a tela") {
+    using PontoExtra::RaioDaOnda;
+    using PontoExtra::DuracaoDaOnda;
+    using PontoExtra::BrilhoDaOnda;
+    using PontoExtra::kTelaToda;
+    // A de sempre, do mesmo jeito.
+    for (float t = 0.0f; t < 1.0f; t += 0.1f) CHECK(RaioDaOnda(t, kTelaToda) == RaioDaOnda(t));
+    CHECK(DuracaoDaOnda(kTelaToda) == PontoExtra::kDuracaoDaOnda);
+    CHECK(BrilhoDaOnda(0.0f, kTelaToda) == doctest::Approx(1.0f));
+    CHECK(BrilhoDaOnda(PontoExtra::kDuracaoDaOnda, kTelaToda) == doctest::Approx(0.0f));
+
+    constexpr float kAlcance = 200.0f;
+    const float dura = DuracaoDaOnda(kAlcance);
+    CHECK(dura < 0.5f);
+    float antes = -1.0f;
+    for (float t = 0.0f; t < dura; t += 0.01f) {
+        const float raio = RaioDaOnda(t, kAlcance);
+        CHECK(raio >= antes);
+        CHECK(raio <= kAlcance);
+        // Acesa ate chegar; so entao ela se apaga.
+        if (raio < kAlcance) CHECK(BrilhoDaOnda(t, kAlcance) == doctest::Approx(1.0f));
+        antes = raio;
+    }
+    CHECK(antes == doctest::Approx(kAlcance));
+    CHECK(BrilhoDaOnda(dura, kAlcance) == doctest::Approx(0.0f));
+}
+
 TEST_CASE("PontoExtra: os dois gastando juntos, dentro da janela, e a sincronia") {
     // O parceiro gastou em 10 s.
     CHECK(PontoExtra::EmSincronia(10.0f, 10.0f));                          // no mesmo quadro
@@ -193,4 +233,22 @@ TEST_CASE("PontoExtra: com o chao embaixo, a queda e a conta de sempre da estrel
     CHECK(subindo.velocidade.y == doctest::Approx(-PontoExtra::kPuloDaEstrela + PontoExtra::kGravidadeDaEstrela * kQuadro));
     const auto noMaximo = PontoExtra::CairAteOChao({Vector2(0.0f, 0.0f), Vector2(0.0f, PontoExtra::kQuedaDaEstrela)}, baixo, 1.0e6f, kQuadro);
     CHECK(noMaximo.velocidade.y == doctest::Approx(PontoExtra::kQuedaDaEstrela));
+}
+
+TEST_CASE("PontoExtra: a estrela so e puxada de perto, cada vez mais depressa, sem passar do aluno") {
+    using PontoExtra::Puxao;
+    const Vector2 aluno(400.0f, 600.0f);
+    const auto a = [&](const float px) { return aluno - Vector2(px, 0.0f); };
+    CHECK(Puxao(a(PontoExtra::kPuxaDe), aluno, kQuadro).Length() == 0.0f);
+    CHECK(Puxao(a(500.0f), aluno, kQuadro).Length() == 0.0f);
+    CHECK(Puxao(aluno, aluno, kQuadro).Length() == 0.0f);
+
+    const Vector2 longe = Puxao(a(140.0f), aluno, kQuadro), perto = Puxao(a(40.0f), aluno, kQuadro);
+    CHECK(longe.x > 0.0f);
+    CHECK(longe.y == doctest::Approx(0.0f));
+    CHECK(perto.x > longe.x);
+    // O aluno corre mais que ela (300 px/s): da para fugir, e e preciso chegar perto.
+    CHECK(perto.x < 300.0f * kQuadro);
+    // Um quadro longo para nele.
+    CHECK((a(40.0f) + Puxao(a(40.0f), aluno, 1.0f)).x == doctest::Approx(aluno.x));
 }

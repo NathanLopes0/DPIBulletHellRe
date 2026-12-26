@@ -1,0 +1,27 @@
+ETAPA 8 materia=INF429 nivel=dificil agravante=3 fasesExtras=2 aperto=3 aprendizados=-
+q00060 nota=40.0000 sofridos=0
+q00120 nota=40.9520 sofridos=0
+q00180 nota=44.2840 sofridos=0
+q00240 nota=44.2840 sofridos=0
+q00300 nota=44.2840 sofridos=0
+q00360 nota=45.7120 sofridos=0
+q00420 nota=48.5680 sofridos=0
+q00480 nota=48.5680 sofridos=0
+q00540 nota=40.0267 sofridos=1
+q00600 nota=33.2307 sofridos=2
+q00660 nota=36.0867 sofridos=2
+q00720 nota=27.5454 sofridos=3
+q00780 nota=27.5454 sofridos=3
+q00840 nota=29.9254 sofridos=3
+q00900 nota=32.9401 sofridos=3
+q00960 nota=26.1441 sofridos=4
+q01020 nota=26.1441 sofridos=4
+q01080 nota=28.5241 sofridos=4
+q01140 nota=31.2214 sofridos=4
+q01200 nota=13.9801 sofridos=6
+q01260 nota=6.2321 sofridos=7
+q01320 nota=7.1841 sofridos=7
+q01380 nota=7.1841 sofridos=7
+q01440 nota=8.6121 sofridos=7
+q01500 nota=0.2294 sofridos=8
+FIM nota=0.0000 acertos_sofridos=9 acertos_dados=54 aprovado=0

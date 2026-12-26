@@ -11,6 +11,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Fase.h"
@@ -181,6 +182,7 @@ struct DescricaoDeEtapa {
     std::string nome;
     float duracao = 0.0f;
     std::string anuncio;   ///< o texto do placar; vazio = o proprio nome
+    bool zonas = true;     ///< como o da fase, so nesta etapa
 };
 
 /// O trecho [de, ate) da fase em que a etapa nomeada acontece, contado do comeco da fase. Devolve
@@ -210,6 +212,10 @@ struct DescricaoDeFase {
     /// As etapas da fase, em ordem. Vazio = a fase e um trecho so, como sempre.
     std::vector<DescricaoDeEtapa> etapas;
 
+    /// So conta no Modo Semestre: se as zonas da arena (Curso/Agravantes/Zonas.h) entram nesta fase. A que ja
+    /// fecha o campo, ou que pede um lugar dele, diz que nao.
+    bool zonas = true;
+
     /// O que o placar da batalha mostra enquanto esta fase dura - a linguagem de que cada rajada e
     /// uma palavra, no caso do Vladimir.
     std::string anuncio;
@@ -222,6 +228,10 @@ struct DescricaoDeFase {
     /// Presente so nas fases com Intercambio.
     std::optional<DescricaoDeIntercambio> intercambio;
 };
+
+/// Os trechos [de, ate) da fase, em segundos desde o comeco dela, em que as zonas da arena descansam: ela
+/// inteira, com "zonas": false ou na repescagem, que e a segunda chance; senao, as etapas que dizem que nao.
+std::vector<std::pair<float, float>> DescansosDasZonas(const DescricaoDeFase& f);
 
 /// As fases de um chefe, lidas do arquivo dele.
 struct FasesLidas {

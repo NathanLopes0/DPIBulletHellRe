@@ -12,7 +12,7 @@
 #include "../Scene.h"
 #include "../../Actors/Actor.h"
 #include "../../Actors/Player/Player.h"
-#include "../../Components/ColliderComponents/CircleColliderComponent.h"
+#include "../../Components/ColliderComponents/CentroDe.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../Interface/Hud.h"
 #include "../../Regras/PontoExtra.h"
@@ -22,11 +22,6 @@ namespace {
     SDL_Color CorDe(const std::size_t quem, const Uint8 alfa) {
         const Hud::Rgb c = Hud::CorDoAluno(quem);
         return SDL_Color{c.r, c.g, c.b, alfa};
-    }
-
-    Vector2 CentroDe(const Player* p) {
-        const auto* c = p->GetComponent<CircleColliderComponent>();
-        return c ? c->GetCenter() : p->GetPosition();
     }
 }
 
@@ -80,7 +75,7 @@ void MedidorDaDupla::Atualizar(const float deltaTime, const float ladoDo1, const
         // E o anel dourado nos dois: quem estuda junto pergunta em dobro.
         for (const Player* p : alunos) {
             if (!p) continue;
-            for (const auto& [a, b] : PontoExtra::Anel(CentroDe(p), 50.0f + 2.0f * std::sin(mPulso * 8.0f), 28)) {
+            for (const auto& [a, b] : PontoExtra::Anel(CentroDe(*p), 50.0f + 2.0f * std::sin(mPulso * 8.0f), 28)) {
                 mLinhas->Acrescentar(a, b, SDL_Color{255, 214, 90, alfa});
             }
         }

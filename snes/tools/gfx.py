@@ -13,6 +13,8 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
 import font
+import chefes
+import profs
 
 ORIG = sys.argv[1]            # Assets/ do jogo original
 OUT = sys.argv[2]             # build/gen
@@ -71,6 +73,25 @@ def down(img, f):
     for y in range(H):
         for x in range(W):
             blk = a[y * f:(y + 1) * f, x * f:(x + 1) * f].reshape(-1, 4)
+            op = blk[blk[:, 3] > 127]
+            if len(op) * 2 < len(blk):
+                continue
+            out[y, x] = Counter(map(tuple, op)).most_common(1)[0][0]
+    return Image.fromarray(out)
+
+
+def reduz(img, W, H):
+    """Como down, mas para um tamanho qualquer: a cor mais comum de cada pedaco da celula."""
+    a = np.array(img.convert('RGBA'))
+    h, w = a.shape[:2]
+    out = np.zeros((H, W, 4), np.uint8)
+    for y in range(H):
+        y0 = y * h // H
+        y1 = max(y0 + 1, (y + 1) * h // H)
+        for x in range(W):
+            x0 = x * w // W
+            x1 = max(x0 + 1, (x + 1) * w // W)
+            blk = a[y0:y1, x0:x1].reshape(-1, 4)
             op = blk[blk[:, 3] > 127]
             if len(op) * 2 < len(blk):
                 continue
@@ -270,14 +291,14 @@ for sfx, L in (('1', FX1), ('2', FX2)):
         'DBWBBWBD',
         '.DDDDDD.',
         '.D......'))
-    small('CORACAO' + sfx, 4, art(L,
-        '........',
-        '.DD.DD..',
-        'DHHDHHD.',
-        'DHWHHHD.',
-        '.DHHHD..',
+    small('JOINHA' + sfx, 4, art(L,
+        '...DD...',
         '..DHD...',
-        '...D....',
+        '..DHDDD.',
+        'DDHHHHHD',
+        'DHHHWWHD',
+        'DHHHHHD.',
+        '.DDDDD..',
         '........'))
 small('ESTRELA', 4, art(FX1,
     '...GG...',
@@ -536,6 +557,40 @@ class Sheet:
         save_prev(name, prev, 4)
 
 
+# ---- o kit: os desenhos que toda folha de chefe novo tem, nas linhas 8 e 9 (tiles 128 a 159)
+def glifo_halo(ch):
+    """Uma letra da fonte em escuro, com um halo branco: le-se sobre qualquer fundo."""
+    m = np.zeros((10, 10), np.uint8)
+    for y, r in enumerate(font.G[ch]):
+        for x, c in enumerate(r):
+            if c == '#':
+                m[1 + y, 2 + x] = 1
+    halo = np.zeros((10, 10), np.uint8)
+    for y in range(1, 9):
+        for x in range(1, 9):
+            if not m[y, x] and m[y - 1:y + 2, x - 1:x + 2].any():
+                halo[y, x] = 2
+    return np.where(m > 0, 1, halo)[1:9, 1:9].astype(np.uint8)
+
+
+BOLA = ('..DDDD..', '.DXXXXD.', 'DXWWXXXD', 'DXWXXXZD', 'DXXXXXZD', 'DXXXXZZD', '.DZZZZD.', '..DDDD..')
+K3 = dict(D=1, W=2)
+KIT = [(f'NUM{d}' if d < 10 else 'NUM' + 'ABCDEF'[d - 10], 3, glifo_halo('0123456789ABCDEF'[d])) for d in range(16)]
+KIT += [('BOLA_' + n, p, art(dict(K3, X=x, Z=z), *BOLA)) for n, p, x, z in (
+    ('VERMELHA', 3, 12, 4), ('AZUL', 3, 5, 6), ('AMARELA', 3, 7, 8), ('ROXA', 3, 11, 9),
+    ('LARANJA', 3, 13, 3), ('BRANCA', 3, 2, 10), ('CIANO', 3, 15, 5), ('VERDE', 4, 13, 14))]
+KIT += [
+    ('LOSANGO', 3, art(BL, '...DD...', '..DRRD..', '.DRFFRD.', 'DRFWWFRD', 'DRFWWFRD', '.DRFFRD.', '..DRRD..', '...DD...')),
+    ('SETA', 3, art(BL, '..DDDD..', '..DYYD..', '..DYYD..', 'DDDYYDDD', 'DYYYYYYD', '.DYYYYD.', '..DYYD..', '...DD...')),
+    ('BLOCO', 3, art(BL, 'DDDDDDDD', 'DBBBBBBD', 'DBCCCCbD', 'DBCCCCbD', 'DBCCCCbD', 'DBCCCCbD', 'DbbbbbbD', 'DDDDDDDD')),
+    ('XIS', 3, art(BL, 'DD....DD', 'DRD..DRD', '.DRDDRD.', '..DRRD..', '..DRRD..', '.DRDDRD.', 'DRD..DRD', 'DD....DD')),
+    ('LINHA', 3, art(BL, '........', '........', 'DDDDDDDD', 'FFFFFFFF', 'GGGGGGGG', 'DDDDDDDD', '........', '........')),
+    ('PONTO', 4, art(FX1, '........', '........', '...LL...', '..LGGL..', '..LGGL..', '...LL...', '........', '........')),
+    ('CADEADO', 4, art(FX1, '..WWWW..', '.WW..WW.', '.WW..WW.', 'KKKKKKKK', 'KGGGGGGK', 'KGGKKGGK', 'KGGGGGGK', 'KKKKKKKK')),
+    ('CAPSULA', 4, art(FX1, '..KKKK..', '.KGGGGK.', 'KGWGGGGK', 'KGGGGGGK', 'KBBBBBBK', 'KBBBBBBK', '.KBBBBK.', '..KKKK..')),
+]
+
+
 def cell_of(img, fx, fy, w, h):
     return img.crop((fx, fy, fx + w, fy + h))
 
@@ -565,36 +620,96 @@ for i, fr in enumerate(frames):
 pidx, ppal = quantize_rgba(strip, 15)
 PLAYER_CELLS = [fit(pidx[:, i * 21:(i + 1) * 21], 16, 32, bottom=True) for i in range(4)]
 
+# A personagem montavel: o corpo, a calca, a camiseta, o sapato e cada corte de cabelo de
+# personagens.json, em 1/3. Cada camada tem tres tons de cinza no original; aqui cada uma ganha tres
+# cores da paleta (pele 1-3, cabelo 4-6, camisa 7-9, calca 10-12, sapato 13-15), e as telas
+# trocam a cor na CGRAM (data.py, pc_cor). O capelo de quem se formou usa as cores do sapato.
+import json
+import re
+_pers = json.loads(re.sub(r'^\s*//.*$', '', open(os.path.join(ORIG, 'personagens.json'), encoding='utf-8').read(), flags=re.M))
+CORTES = [p['arte'] for c in _pers['categorias'] if c['id'] == 'cabelo' for p in c['pecas']]
+
+
+def camada(arte, base):
+    a = np.array(Image.open(os.path.join(ORIG, arte + '.png')).convert('RGBA'))
+    v = a[:, :, :3].max(2)
+    idx = np.where(v > 220, base, np.where(v > 145, base + 1, base + 2)).astype(np.uint8)
+    return np.where(a[:, :, 3] > 127, idx, 0)
+
+
+def monta_aluno(corte, capelo):
+    m = np.zeros((128, 128), np.uint8)
+    pecas = [('Player/Camadas/corpo', 1), ('Player/Camadas/sapato_tenis', 13), ('Player/Camadas/calca_longa', 10),
+             ('Player/Camadas/camisa_camiseta', 7), (corte, 4)]
+    for arte, base in pecas:
+        c = camada(arte, base)
+        m = np.where(c > 0, c, m)
+    if capelo:
+        c = camada('Player/Camadas/capelo', 13)
+        m = np.where(c > 0, np.where(c == 15, 15, 14), m)
+    folha = np.zeros((32, 64), np.uint8)
+    for f in range(4):
+        cel = m[(f // 2) * 64:(f // 2) * 64 + 64, (f % 2) * 64:(f % 2) * 64 + 64]
+        peq = np.zeros((21, 21), np.uint8)
+        for y in range(21):
+            for x in range(21):
+                blk = cel[y * 3:y * 3 + 3, x * 3:x * 3 + 3].ravel()
+                op = blk[blk > 0]
+                if len(op) * 2 >= len(blk):
+                    peq[y, x] = Counter(op.tolist()).most_common(1)[0][0]
+        folha[:, f * 16:f * 16 + 16] = fit(peq, 16, 32, bottom=True)
+    return folha
+
+
+for cap in (0, 1):
+    write(f'alunos{cap}.bin', b''.join(
+        tile_4bpp(fo[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8])
+        for fo in (monta_aluno(c, cap) for c in CORTES) for ty in range(4) for tx in range(8)))
+
+
 def recolor(c):
     r, g, b = c
     if b > r + 40 and b > g:            # azuis -> laranja
         return snap((min(255, b + 30), int(g * 0.75 + 40), int(r * 0.5)))
     return c
 
-def boss_cell(png):
-    img = down(Image.open(os.path.join(ORIG, png)), 3)
-    idx, pal = quantize_rgba(img, 15)
-    return fit(idx, 32, 48, top=2), pal
+def professor(key, foto):
+    """Os quadros do professor, em prof_<key>.bin, e a paleta. Cada quadro tem seis pecas de 16x16 em
+    duas linhas de 12 tiles: o vblank copia so o quadro da vez para a VRAM (crt0.s, prof_n)."""
+    qs, pal = profs.quadros(ORIG, foto, snap)
+    dados = b''
+    for q in qs:
+        for meia in (0, 8):
+            for p in range(6):
+                for t in (0, 8):
+                    y, x = p // 2 * 16 + meia, p % 2 * 16 + t
+                    dados += tile_4bpp(q[y:y + 8, x:x + 8])
+    write(f'prof_{key}.bin', dados)
+    cores = np.array([BACKDROP] + pal, np.uint8)
+    save_prev(f'prof_{key}.png', np.concatenate([cores[q] for q in qs], 1), 4)
+    return pal
 
 FLASH = lambda pal: [snap(tuple(min(255, int(v * 0.35 + 190)) for v in c)) for c in pal]
 COMMON_PALS = {0: ppal, 1: [recolor(c) for c in ppal],
                3: [hexrgb(c) for c in PAL_BULLET[1:]], 4: [hexrgb(c) for c in PAL_FX[1:]]}
 
 
-def base_sheet(boss_png=None):
+def base_sheet(prof=None, kit=False):
     sh = Sheet()
     for i, c in enumerate(PLAYER_CELLS):
         sh.put(c, i * 2, 0, 0)
     pals = dict(COMMON_PALS)
-    if boss_png:
-        cell, bpal = boss_cell(boss_png)
-        sh.put(cell, 8, 0, 2)
+    if prof:
+        bpal = professor(*prof)
         pals[2] = bpal
         pals[7] = FLASH(bpal)
     for i, (name, m, pal) in enumerate(SMALL):
         t = 96 + i
         sh.put(m, t % 16, t // 16, pal)
         sh.names[name] = (t, pal)
+    if kit:
+        for i, (name, pal, m) in enumerate(KIT):
+            sh.put(m, i % 16, 8 + i // 16, pal)
     return sh, pals
 
 
@@ -617,7 +732,7 @@ def web_items(names, png, cw, ch, scale):
 SHEETS = {}
 
 # ---- Lucas
-sh, pals = base_sheet('Teachers/DPIBHLucas.png')
+sh, pals = base_sheet(('lucas', 'Lucas'))
 fen_cells, fen_pal = web_items(range(4), 'Teachers/Projectiles/DPIBHLucasFenix.png', 64, 64, 2)
 for i, c in enumerate(fen_cells):
     sh.add(f'FENIX{i}', fit(c, 32, 32), 6)
@@ -633,7 +748,7 @@ for name, m, pal in EXTRA_SMALL['lucas']:
 SHEETS['lucas'] = (sh, pals)
 
 # ---- Andre
-sh, pals = base_sheet('Teachers/DPIBHAndre.png')
+sh, pals = base_sheet(('andre', 'Andre'))
 bal_cells, bal_pal = web_items([0, 6, 12, 18], 'Teachers/Projectiles/DPIBHAndreBaloon.png', 32, 32, 2)
 for name, c in zip(['BALAO_BRANCO', 'BALAO_VERMELHO', 'BALAO_AZUL', 'BALAO_AMARELO'], bal_cells):
     sh.add(name, fit(c, 16, 16, top=1), 5)
@@ -645,6 +760,40 @@ pals[6] = dec_pal
 for name, m, pal in EXTRA_SMALL['andre']:
     sh.add(name, m, pal)
 SHEETS['andre'] = (sh, pals)
+
+# ---- Os outros professores: a foto, o kit e os desenhos de chefes.ARTE
+for key, _, prefixo, foto, _ in chefes.NOVOS:
+    sh, pals = base_sheet((key, foto), kit=True)
+    for pal_no in (5, 6):
+        itens = [a for a in chefes.ARTE[key] if a[7] == pal_no]
+        if not itens:
+            continue
+        celulas = []
+        for name, arq, cw, ch, i, w, h, _ in itens:
+            src = Image.open(os.path.join(ORIG, f'Teachers/Projectiles/DPIBH{arq}.png')).convert('RGBA')
+            cols = src.width // cw
+            cel = cell_of(src, (i % cols) * cw, (i // cols) * ch, cw, ch)
+            # as celulas deitadas (as paginas, os processos) guardam a proporcao
+            if (w, h) == (16, 16) and cw != ch:
+                k = 16 / max(cw, ch)
+                r = reduz(cel, max(1, round(cw * k)), max(1, round(ch * k)))
+                cel = Image.new('RGBA', (16, 16))
+                cel.paste(r, ((16 - r.width) // 2, (16 - r.height) // 2))
+            elif cel.size != (w, h):
+                cel = reduz(cel, w, h)
+            celulas.append(cel)
+        larg = sum(c.width for c in celulas)
+        strip = Image.new('RGBA', (larg, max(c.height for c in celulas)))
+        x = 0
+        for c in celulas:
+            strip.paste(c, (x, 0))
+            x += c.width
+        idx, pals[pal_no] = quantize_rgba(strip, 15)
+        x = 0
+        for (name, *_), c in zip(itens, celulas):
+            sh.add(name, idx[:c.height, x:x + c.width], pal_no)
+            x += c.width
+    SHEETS[key] = (sh, pals)
 
 # ---- A grade: o aluno e os losangos (32x16)
 sh, pals = base_sheet(None)
@@ -888,6 +1037,9 @@ def editor(name, text):
 editor('lucas', CODE_LUCAS)
 editor('andre', CODE_ANDRE)
 
+for _c in chefes.NOVOS:
+    editor(_c[0], chefes.CODIGO[_c[0]])
+
 # As cores do editor nas fases do Lucas: a masmorra do Elixir (ambar) e o fogo do Phoenix
 def shade(cols, tint):
     out = []
@@ -990,6 +1142,89 @@ cgram_obj(cg, SHEETS['andre'][1])
 write('cgram_andre.bin', cg.bin())
 
 
+# ---- o kit do BG2: caixas, linhas e faixas que os chefes montam no mapa (core.c, bg2n)
+# indices: 1 contorno, 2 brilho, 3 pontilhado fraco, 4 cheio
+def kit_tile(k):
+    m = np.zeros((8, 8), np.uint8)
+    pontos = lambda passo: [m.__setitem__((y, x), 3) for y in range(8) for x in range(8) if (x + y) % passo == 0]
+    if k in ('PONTOS', 'T', 'B', 'L', 'R', 'TL', 'TR', 'BL', 'BR'):
+        pontos(4)
+    if k == 'DENSO':
+        pontos(2)
+    if k == 'CHEIO':
+        m[:] = 4
+    if k in ('T', 'TL', 'TR'):
+        m[0, :] = 1
+    if k in ('B', 'BL', 'BR'):
+        m[7, :] = 1
+    if k in ('L', 'TL', 'BL'):
+        m[:, 0] = 1
+    if k in ('R', 'TR', 'BR'):
+        m[:, 7] = 1
+    if k in ('H', 'CRUZ'):
+        m[3:5, :] = 1
+    if k in ('V', 'CRUZ'):
+        m[:, 3:5] = 1
+    if k == 'HT':
+        m[3:5, 1:5] = 1
+    if k == 'VT':
+        m[1:5, 3:5] = 1
+    if k == 'SOBE':
+        for i in range(8):
+            m[7 - i, i] = 1
+            m[7 - i, min(7, i + 1)] = 1
+    if k == 'DESCE':
+        for i in range(8):
+            m[i, i] = 1
+            m[i, min(7, i + 1)] = 1
+    if k == 'XIS':
+        for i in range(8):
+            m[i, i] = m[i, 7 - i] = 1
+            m[i, min(7, i + 1)] = m[i, max(0, 6 - i)] = 1
+    if k == 'PONTO':
+        m[2:6, 2:6] = 1
+        m[3:5, 3:5] = 2
+    if k == 'SETAV':
+        for y, r in enumerate(('........', '#######.', '.#####..', '..###...', '...#....', '........')):
+            for x, c in enumerate(r):
+                if c == '#':
+                    m[y + 1, x] = 1
+    if k == 'SETAH':
+        for y, r in enumerate(('.#......', '.##.....', '.###....', '.####...', '.###....', '.##.....', '.#......')):
+            for x, c in enumerate(r):
+                if c == '#':
+                    m[y, x + 2] = 1
+    if k[0] == 'O' and len(k) == 3:           # um quarto do circulo de 16x16
+        for y in range(8):
+            for x in range(8):
+                dx = 7.5 - x if k[2] == 'L' else x + 0.5
+                dy = 7.5 - y if k[1] == 'T' else y + 0.5
+                d = (dx * dx + dy * dy) ** 0.5
+                if d < 6.2:
+                    m[y, x] = 3 if (x + y) % 4 == 0 else 0
+                elif d < 8.0:
+                    m[y, x] = 1
+    return m
+
+
+KIT_BG = ['VAZIO', 'PONTOS', 'DENSO', 'CHEIO', 'T', 'B', 'L', 'R', 'TL', 'TR', 'BL', 'BR', 'H', 'V', 'CRUZ',
+          'HT', 'VT', 'SOBE', 'DESCE', 'XIS', 'PONTO', 'SETAV', 'SETAH', 'OTL', 'OTR', 'OBL', 'OBR']
+write('kit.bin', b''.join(tile_4bpp(kit_tile(k)) for k in KIT_BG))
+KIT_PALS = {   # 3 azul, 4 amarelo (aviso), 5 vermelho (perigo), 6 verde, 7 cinza
+    3: ('6fa8ff', 'd8e8ff', '3c5c9c', '24406c'), 4: ('ffd84a', 'fff4c0', '94802c', '6c5a18'),
+    5: ('ff6060', 'ffd0d0', 'a83c3c', '8c2830'), 6: ('74e884', 'd8ffe0', '3c8448', '205c30'),
+    7: ('9a9ab8', 'e0e0f0', '4c4c68', '34344c'),
+}
+for _k, *_ in chefes.NOVOS:
+    cg = Cgram()
+    font_into(cg)
+    cg.set(2 * 16, shade(EDITOR_COLS, chefes.TOM[_k]))
+    for p, cols in KIT_PALS.items():
+        cg.set(p * 16 + 1, [hexrgb(c) for c in cols])
+    cgram_obj(cg, SHEETS[_k][1])
+    write(f'cgram_{_k}.bin', cg.bin())
+
+
 # ---- a grade: as ligacoes entre as colunas (BG2), com a foto escura atras
 import curso
 lay = curso.layout()
@@ -1029,7 +1264,7 @@ write('cgram_grade.bin', cg.bin())
 
 # ---------------------------------------------------------------- tabelas de cores para o C
 with open(os.path.join(OUT, 'pal_fases.s'), 'w') as f:
-    f.write('; gerado por tools/gfx.py\n.export _pal_editor\n.segment "RODATA"\n_pal_editor:\n')
+    f.write('; gerado por tools/gfx.py\n.export _pal_editor\n.segment "LUCASRO"\n_pal_editor:\n')
     for key in ('normal', 'masmorra', 'fenix'):
         f.write(f'; {key}\n  .word ' + ', '.join(f'${bgr555(c):04X}' for c in EDITOR_PALS[key][:9]) + '\n')
 
@@ -1039,18 +1274,24 @@ with open(os.path.join(OUT, 'gfx.h'), 'w') as f:
     f.write('/* gerado por tools/gfx.py */\n#ifndef GFX_H\n#define GFX_H\n\n')
     for i in range(4):
         f.write(f'#define T_PLAYER{i} {i * 2}\n')
-    f.write('#define T_BOSS 8\n')
+    for i, n in enumerate(profs.NOMES):
+        f.write(f'#define Q_{n} {i}\n')
     for name, m, pal in SMALL:
         t, _ = SHEETS['lucas'][0].names[name]
         f.write(f'#define T_{name} {t}\n#define A_{name} 0x{0x30 | (pal << 1):02X}\n')
-    for key, prefix in (('lucas', 'L'), ('andre', 'D'), ('grade', 'G')):
+    for i, (name, pal, _) in enumerate(KIT):
+        f.write(f'#define T_{name} {128 + i}\n#define A_{name} 0x{0x30 | (pal << 1):02X}\n#define K_{name} 0x{0x30 | (pal << 1):02X}{128 + i:02X}\n')
+    for i, k in enumerate(KIT_BG):
+        f.write(f'#define BG_{k} {i}\n')
+    for key, prefix in [(c[0], c[2]) for c in chefes.CHEFES] + [('grade', 'G')]:
         sh = SHEETS[key][0]
         f.write(f'\n/* folha {key} */\n')
         common = {n for n, _, _ in SMALL}
         for name, (t, pal) in sh.names.items():
             if name in common:
                 continue
-            f.write(f'#define {prefix}T_{name} {t}\n#define {prefix}A_{name} 0x{0x30 | (pal << 1):02X}\n')
+            f.write(f'#define {prefix}T_{name} {t}\n#define {prefix}A_{name} 0x{0x30 | (pal << 1):02X}\n'
+                    f'#define {prefix}K_{name} 0x{0x30 | (pal << 1):02X}{t:02X}\n')
     f.write('\n/* a <div>: os tiles do BG2 */\n')
     for i, k in enumerate(DIV_KINDS):
         f.write(f'#define DIV_{k.upper()} {i}\n')

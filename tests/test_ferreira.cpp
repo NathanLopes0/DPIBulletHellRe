@@ -1113,7 +1113,7 @@ TEST_CASE("HudHostil: o menu do professor - a pausa, a linha dele, e cada clique
                 CHECK(q.cliques <= cliques + 1);   // um clique de cada vez
                 cliques = q.cliques;
                 CHECK(q.foco >= 0);
-                CHECK(q.foco <= kLinhaDeVoltar);
+                CHECK(q.foco <= (q.tela == TelaDoMenu::Pausa ? kLinhaDoProfessor : kLinhaDeVoltar));
                 if (q.tela == TelaDoMenu::Pausa && q.foco == kLinhaDoProfessor) linhaDele = true;
                 if (q.tela == TelaDoMenu::Opcoes) opcoes = true;
             }
@@ -1285,6 +1285,25 @@ TEST_CASE("HudHostil: o vao de cada parede fica ao alcance do da anterior - a ca
             // Ate a proxima parede, a camera faz parte do caminho ate este vao.
             camera += (CameraNoMundo(Vector2(vao - ancora, 0.0f)).x - camera) * s.Real(0.0f, 1.0f);
         }
+    }
+}
+
+TEST_CASE("HudHostil: duas paredes nunca nascem coladas - nem depois do menu, nem com a camera descendo") {
+    using namespace HudHostil;
+    for (const Dificuldade::Nivel nivel : {Dificuldade::Nivel::Normal, Dificuldade::Nivel::Dificil}) {
+        CAPTURE(static_cast<int>(nivel));
+        const Degrau g = DegrauDo(nivel);
+        const auto cabe = [&g](const float y) { return CabeOutraParede(y, kAlturaDaParede, g.entreParedes, g.velocidadeDaParede); };
+        // No ritmo de sempre, com a camera parada, a separacao nao atrasa ninguem - nem com o tremor.
+        CHECK(cabe(kAlturaDaParede + g.entreParedes * g.velocidadeDaParede - g.tremorDaCamera));
+        // O menu congelou a de antes meio segundo depois de nascer: a seguinte espera.
+        CHECK_FALSE(cabe(kAlturaDaParede + 0.5f * g.velocidadeDaParede));
+        // A camera desceu e levou a de antes para o alto (ou para acima dele): a seguinte espera.
+        CHECK_FALSE(cabe(kAlturaDaParede));
+        CHECK_FALSE(cabe(kAlturaDaParede + g.entreParedes * g.velocidadeDaParede - 2.0f * kLimiteDaCameraY));
+        // Na menor separacao que passa, a camera ainda vai de um vao ao outro, o mais longe que se sorteia.
+        const float tempo = kFolgaEntreAsParedes * g.entreParedes;
+        CHECK(kRapidezDaCamera * (tempo - kPresoNoVao) > AlcanceEntreVaos(g.entreParedes));
     }
 }
 

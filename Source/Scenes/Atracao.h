@@ -22,7 +22,7 @@ class Font;
 
 /// A tela de atracao do gabinete. Um arcade parado num corredor tem um trabalho: convidar quem
 /// passa. Os cartazes se revezam: a chamada, os melhores do curso (no Normal, no Dificil e nas duas
-/// listas de dupla) e o mural dos formados.
+/// listas de dupla), os melhores semestres e o mural dos formados.
 class Atracao : public Scene {
 public:
     explicit Atracao(Game* game);
@@ -62,6 +62,10 @@ private:
     /// A personagem parada de 'matricula' em (x, y), entrando no cartaz; nada se ela nao tem uma.
     void Avatar(Cartaz& cartaz, const std::vector<Ficha::Dados>& dados, const std::string& matricula,
                 Vector2 onde, int formatura);
+    /// Os melhores semestres, sozinho ou em dupla (Ranking::DeSemestres e DuplasNosSemestres; S9, S11).
+    /// Vazio se ninguem terminou um assim.
+    Cartaz CriarSemestres(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::vector<Ficha::Dados>& dados,
+                          bool dupla);
     /// Quem passou no TCC, de capelo, dos mais recentes (Mural.h). Vazio se ninguem se formou.
     Cartaz CriarMural(const std::vector<Exportacao::FichaDeAluno>& fichas, const std::vector<Ficha::Dados>& dados);
 

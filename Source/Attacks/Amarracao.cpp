@@ -103,12 +103,12 @@ Bloco Dono(const Programa& p, const Comando& c) {
 }
 
 std::string Declaracao(const Programa& p, const Bloco b) {
-    const std::string x = p.Declara(b) ? "int x = " + std::to_string(p.Valor(b)) + ";" : "";
+    const std::string x = p.Declara(b) ? "const x = " + std::to_string(p.Valor(b)) + ";" : "";
     switch (b) {
-        case Bloco::Global:  return x + "  // global";
-        case Bloco::F:       return "void f() {";
-        case Bloco::Interno: return x.empty() ? "{" : "{ " + x;
-        case Bloco::G:       return "void g() { " + x;
+        case Bloco::Global:  return x + "  { programa }";
+        case Bloco::F:       return "procedure F;";
+        case Bloco::Interno: return x.empty() ? "procedure H;" : "procedure H; " + x;
+        case Bloco::G:       return "procedure G; " + x;
     }
     return "";
 }
@@ -117,10 +117,10 @@ std::string Placar(const Programa& p, const Comando& c, const bool achou) {
     const Bloco dono = Dono(p, c);
     std::string de;
     switch (dono) {
-        case Bloco::Global:  de = "do global"; break;
-        case Bloco::F:       de = "de f()"; break;
-        case Bloco::Interno: de = "do bloco de dentro de f"; break;
-        case Bloco::G:       de = "de g()"; break;
+        case Bloco::Global:  de = "do programa"; break;
+        case Bloco::F:       de = "de F"; break;
+        case Bloco::Interno: de = "de H, dentro de F"; break;
+        case Bloco::G:       de = "de G"; break;
     }
     const std::string valor = "x = " + std::to_string(p.Valor(dono)) + ", ";
 
@@ -128,17 +128,17 @@ std::string Placar(const Programa& p, const Comando& c, const bool achou) {
     if (c.chamada) {
         const bool estatico = c.regra == Regra::Estatico;
         const std::string regra = estatico ? "estático" : "dinâmico";
-        const std::string linha = "g() chama f(): atira(x);\n";
-        if (!achou) return linha + "escopo " + regra;
+        const std::string linha = "G chama F: atira(x);\n";
+        if (!achou) return linha + (estatico ? "escopo estático, o do Pascal" : "e se o escopo fosse dinâmico?");
         return linha + regra + ": " + valor + (estatico ? de : "de quem chamou");
     }
 
     std::string linha;
     switch (c.onde) {
-        case Bloco::Global:  linha = "atira(x);  // no global"; break;
-        case Bloco::F:       linha = "void f() { atira(x); }"; break;
-        case Bloco::Interno: linha = "void f() { { atira(x); } }"; break;
-        case Bloco::G:       linha = "void g() { atira(x); }"; break;
+        case Bloco::Global:  linha = "begin atira(x) end."; break;
+        case Bloco::F:       linha = "procedure F; begin atira(x) end;"; break;
+        case Bloco::Interno: linha = "procedure H; begin atira(x) end;"; break;
+        case Bloco::G:       linha = "procedure G; begin atira(x) end;"; break;
     }
     return achou ? linha + "\n" + valor + de : linha;
 }

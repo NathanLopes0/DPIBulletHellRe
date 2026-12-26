@@ -16,7 +16,19 @@ namespace Nota {
         return Nota::PorJogador(bruto, mJogadores);
     }
 
-    void Conta::Subir(const float bruto) {
+    void Conta::Subir(const float inteiro) {
+        if (mGuarda) mGuardado += inteiro;
+        else Entregar(inteiro);
+    }
+
+    bool Conta::Resgatar(const float quanto) {
+        if (mGuardado < quanto) return false;
+        mGuardado -= quanto;
+        return true;
+    }
+
+    void Conta::Entregar(const float inteiro) {
+        const float bruto = inteiro * mFatorDoGanho;
         // A extra so existe acima da nota cheia: com o teto de quem levou dano, nao ha.
         if (bruto > 0.0f && TetoCom(mAcertosSofridos) >= kNotaMaxima) {
             // Ja na cheia, o ganho bruto inteiro; chegando nela, so o que passa do 100.
@@ -37,9 +49,14 @@ namespace Nota {
         return antes - mNota;
     }
 
-    void Conta::GastarPontoExtra() {
-        mNota = PontoExtra::NotaDepois(mNota, mAcertosSofridos, PorJogador(kGanhoPorAcerto),
-                                       PontoExtra::TirosNaSobrecarga());
+    void Conta::GastarPontoExtra() { PagarAcertos(PontoExtra::TirosNaSobrecarga()); }
+
+    void Conta::PagarAcertos(const int quantos) {
+        if (mGuarda) {
+            mGuardado += PorJogador(kGanhoPorAcerto) * static_cast<float>(std::max(0, quantos));
+            return;
+        }
+        mNota = PontoExtra::NotaDepois(mNota, mAcertosSofridos, PorJogador(kGanhoPorAcerto) * mFatorDoGanho, quantos);
     }
 
     bool Conta::Desfazer(const Marca& marca) {

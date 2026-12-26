@@ -83,7 +83,7 @@ namespace Hud {
 
     float EscalaDaVirada(const float desde) {
         if (desde < 0.0f || desde >= kVirada) return 1.0f;
-        return std::fabs(std::cos(3.14159265f * desde / kVirada));
+        return std::fabs(std::cos(Math::Pi * desde / kVirada));
     }
 
     bool JaVirou(const float desde) { return desde >= kVirada * 0.5f; }

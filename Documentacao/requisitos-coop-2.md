@@ -122,7 +122,7 @@ prêmio, e as ajudas continuam contadas.
 
 O parceiro que **encosta nele** (até 90 px de centro a centro) por **0,8 s**
 **explica a matéria**: o branco acaba, quem explicou solta o "valeu" (D15) ao
-contrário — o coração sobe de quem foi ajudado, na cor de quem ajudou — e o
+contrário — a joinha sobe de quem foi ajudado, na cor de quem ajudou — e o
 medidor ganha 3. Depois de sair do branco, explicado ou não, o aluno tem **6 s
 de calma**, em que não dá branco de novo. Só na dupla: sozinho não há quem
 explique, e o branco seria só castigo.
@@ -330,10 +330,11 @@ valendo, cada Dúvida vale o dobro, e não o quádruplo.
 
 **Quando o cadeado acontece.** Sempre na primeira fase regular e, em metade das
 provas, na terceira (nunca na segunda nem no exame), sorteado da semente da
-prova (Variacao.h), a partir dos 6 s da fase. Não acontece no TCC (o Hugo tem o
-escudo dele), na INF 216 (o Lucas Ferreira mexe no próprio jogo) nem no
-tutorial. O aviso é o de sempre: o contorno do cadeado pisca meio segundo antes
-de valer.
+prova (Variacao.h), a partir dos 6 s da fase. As fases extras do Modo Semestre
+(a quarta e a quinta) seguem a regra da terceira, cada uma com o sorteio dela.
+Não acontece no TCC (o Hugo tem o escudo dele), na INF 216 (o Lucas Ferreira
+mexe no próprio jogo) nem no tutorial. O aviso é o de sempre: o contorno do
+cadeado pisca meio segundo antes de valer.
 
 O instante é `Momentos::kComeco` (6 s) mais até `Momentos::kFolga` (3 s)
 sorteados, e cada volta da luta (ela volta à primeira fase depois da final)
@@ -398,9 +399,9 @@ Na implementação (`Attacks/TutorialDaDupla.h`, no `Generico`):
   visitante não pede o tutorial, como não pede o de sempre: no gabinete, cada
   partida de dois visitantes seria um tutorial inteiro; ele o faz junto com o
   colega que pede. No fim (ou abandonado
-  pela pausa), a atividade vai para a ficha dos dois, e o manual abre na página
-  nova **Em dupla** (`"mostrar": "dupla"` em `como-jogar.json`), com o branco, o
-  fio, a turma, o cadeado e o medidor em sete linhas.
+  pela pausa), a atividade vai para a ficha dos dois, e o manual abre nas páginas
+  **Em dupla** (`"mostrar": "dupla"` em `como-jogar.json`), com o Ponto Extra, o branco,
+  o medidor, a turma, o fio e o cadeado, cada um com a sua imagem.
 
 Com os pilotos da simulação (`--batalha 17 --jogadores 2 --tutorial dupla`), o
 branco e o cadeado passam antes do tempo — o piloto parceiro sabe

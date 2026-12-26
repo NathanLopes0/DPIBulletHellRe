@@ -168,6 +168,10 @@ std::function<void(Projectile*, int)> ConfiguratorDeRegras(const std::vector<Reg
                 if (const auto b = dynamic_cast<BossProjectile*>(p)) b->DefinirPosto(r.posto);
             }
 
+            if (r.classe) {
+                if (const auto b = dynamic_cast<BossProjectile*>(p)) b->DefinirClasse(*r.classe);
+            }
+
             if (r.temMotion) Inserir(p, r.motion, indice);
             for (const auto& m : r.modifiers) Inserir(p, m, indice);
 

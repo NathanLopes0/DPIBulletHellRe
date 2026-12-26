@@ -44,6 +44,8 @@ executável, que acha o `Assets/` ao lado dele e cria o `Saves/` ali mesmo.
   baixa o SDL2 para MinGW das releases oficiais. O `.exe` sai com
   `DPI_SEM_CONSOLE=ON` (sem a janela preta do console) e com o runtime do C++
   dentro dele; ao lado vão as DLLs do SDL2 e a `libwinpthread-1.dll`.
+  O ícone do `.exe`, que a janela e a barra de tarefas também usam, é o
+  `Ferramentas/icone/icone.ico`, desenhado por `Ferramentas/gerar_icone.py`.
 - **Linux**: o script compila o próprio SDL2 (em `build-pacotes/sdl-linux/`,
   uns minutos na primeira vez) com o mínimo: imagens pelo stb_image, OGG, MP3,
   FLAC e WAV pelos decodificadores embutidos do SDL_mixer, e o freetype e o
@@ -56,6 +58,45 @@ executável, que acha o `Assets/` ao lado dele e cria o `Saves/` ali mesmo.
 O workflow `.github/workflows/executaveis.yml` roda os dois scripts no GitHub:
 numa tag `v*` publica os pacotes numa Release; pela aba Actions (**Run
 workflow**) deixa os pacotes nos *Artifacts* da execução.
+
+**A versão do Windows** sai sozinha: a cada push na `master` que mexe no jogo, o `.github/workflows/versao-de-teste.yml`
+compila o pacote do Windows e troca o que está na página
+[teste-semestre](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre),
+sem esperar os Testes. (O nome é do tempo em que ela seguia a `feat/modo-semestre`; ele
+fica porque é o endereço que os jogos já instalados procuram.) O pacote leva o que há em `Ferramentas/pacote-de-teste/`:
+o `Atualizar.bat` compara o `versao.txt` da pasta com o da página, baixa o zip e
+troca só os arquivos do jogo (o `Saves/` fica). O `versao.txt` traz também os
+tamanhos, e o atualizador mostra quanto a versão nova cresce em relação à
+instalada. O `Ferramentas/testes/atualizador.ps1`
+o testa num Windows, no mesmo workflow, antes de publicar.
+
+**O jogo se atualiza ao abrir**, nesse mesmo pacote. Enquanto carrega, ele lê o
+`versao.txt` da página (`Source/Motor/Atualizador.cpp`), por no máximo 3 segundos;
+sem resposta, abre na versão que tem. Se há outra versão, a `TelaDeAtualizacao`
+baixa e prepara tudo na pasta `.atualizacao/`, com o mesmo `atualizar.ps1`. Só então
+o jogo se fecha, e o script troca os arquivos e o abre de novo com
+`--sem-atualizar`. Uma troca que falha ou é interrompida devolve os arquivos de
+antes. Só procura quem abre o jogo sem parâmetros ou com `--semestre`: o gabinete,
+as simulações e a pasta de quem desenvolve ficam de fora. O
+`Ferramentas/testes/atualizar-ao-abrir.ps1` testa isso com o executável de verdade,
+nos pull requests que mexem no atualizador.
+
+**No Linux**, o `.tar.gz` do `executavel-linux.sh` também se atualiza ao abrir,
+pela `master`, com o mesmo número do Windows: a cada push nela que mexe no jogo, o
+`.github/workflows/versao-linux.yml` gera o pacote, testa a atualização
+(`Ferramentas/testes/atualizar-ao-abrir.sh`) e troca o que está na página
+[linux-master](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/linux-master).
+Quem baixa e troca é o `Ferramentas/pacote-linux/Atualizador/atualizar.sh`, com o
+`curl` ou o `wget` da máquina. A linha `ordem:` do `versao.txt` conta os commits: um
+pacote feito à mão de um commit que a `master` ainda não tem não volta para trás. O
+pacote do gabinete não leva o atualizador.
+
+Cada versão publicada ganha um número, que o `Ferramentas/proxima-versao.py` tira
+dos commits que entraram desde a anterior: com um `feat`, sobe o segundo (1.1 →
+1.2); sem nenhum, o terceiro (1.1 → 1.1.1). O primeiro só sobe à mão, no `GRANDE`
+do script, para marcar uma mudança grande: a 1 é o jogo só com o Normal e
+o Difícil, e a 2, o Modo Semestre. O commit de cada versão está na
+linha `commit:` do `versao.txt`.
 
 O Windows avisa "o Windows protegeu o computador" em todo programa sem
 assinatura digital: "Mais informações" e "Executar assim mesmo". O
@@ -164,43 +205,104 @@ uma numa máquina Ubuntu 24.04 limpa:
 |---|---|
 | **Suíte (dpi_tests)** | a suíte inteira, no build Release |
 | **Suíte com AddressSanitizer e UBSan** | `bash Ferramentas/qualidade.sh testes` |
-| **Batalhas** | as batalhas da [linha de base](#a-linha-de-base) que a mudança pode ter mexido e, se for o caso, o portão do piloto parado, com o jogo rodando sem tela |
+| **Batalhas** | o que a mudança pode ter mexido nas duas linhas de base — a [tradicional](#a-linha-de-base) e a [do semestre](#a-linha-de-base-do-semestre) —, o portão do piloto parado e o semestre inteiro, com o jogo rodando sem tela e compilado uma vez para tudo |
+
+A Suíte também roda os testes da própria escolha (`Ferramentas/testes/`, em
+Python): é ela que decide o que o CI deixa de rodar.
 
 O resultado aparece ao lado de cada commit (o ✓ verde ou o ✗ vermelho) e na
-aba **Actions**. A página de uma execução das Batalhas tem um resumo: quais
-batalhas mudaram, com a linha `FIM` de antes e de agora, e a tabela do piloto
-parado; quando algo falha, as saídas de cada batalha ficam nos *Artifacts*.
-Pela aba Actions também dá para rodar de novo à mão (**Run workflow**).
+aba **Actions**. A página de uma execução das Batalhas tem um resumo: o que foi
+escolhido e por quê, as lutas que mudaram, com a linha `FIM` de antes e de
+agora, a tabela do piloto parado e o fim do semestre inteiro; quando algo falha
+(ou uma luta do semestre muda), as saídas ficam nos *Artifacts*. Pela aba
+Actions também dá para rodar de novo à mão (**Run workflow**).
 
-#### Só as batalhas que a mudança mexe
+#### Só o que a mudança mexe, nas duas linhas de base
 
-As 84 batalhas levam uns 30 minutos; por isso as Batalhas não rodam todas a
-cada push. O `Ferramentas/batalhas-afetadas.py` lê os arquivos que mudaram e
-escolhe — vale a regra mais forte entre os arquivos:
+As 89 batalhas levam uns 38 minutos no GitHub (36 medidos em 13/12/2026, quando
+eram 84; o trabalho inteiro das Batalhas, com a compilação e o piloto parado,
+42). Por isso elas não rodam todas a cada push. O
+`Ferramentas/batalhas-afetadas.py` lê os arquivos que mudaram e escolhe, em cada linha de base; as escolhas dos arquivos se somam:
 
-| O que mudou | Batalhas | Tempo |
+| O que mudou | Tradicional | Semestre |
 |---|---|---|
-| documentação, `tests/`, os scripts que geram arte, o `CMakeLists.txt` só acrescentando ou tirando arquivos da lista | nenhuma | segundos |
-| a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | uma (`b0_N_1`), para ver o jogo abrir e o aluno lutar | ~5 min |
-| um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele de orientador (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | ~6 min |
-| uma batalha gravada em `Ferramentas/linha-de-base/` | ela | ~5 min |
-| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake de verdade — e tudo o que não cai acima | as 84 | ~30 min |
+| documentação, `tests/`, os scripts em Python, a configuração do Claude Code | nada | nada |
+| o que só o Modo Semestre executa: `Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 47 lutas e o semestre inteiro |
+| as telas e o desenho do semestre: `TelaDoSemestre`, `EscolhaDoAprendizado`, `QuadroDoSemestre`, `GradeDoSemestre` | a fumaça | uma luta (`s1_e2_com`) e o semestre inteiro, que passa pelas telas |
+| a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | a fumaça | uma luta (`s1_e2_com`) |
+| um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |
+| uma gravada, ou o script de uma linha de base | ela, ou a linha de base toda | idem |
+| o `CMakeLists.txt` só na lista de fontes | o que os arquivos que entraram ou saíram escolhem | idem |
+| o motor, as regras, o jogador, a cena da batalha, os projéteis, o `materias.json`, o CMake fora da lista — e tudo o que não cai acima | as 89 e o piloto parado | as 47 e o semestre inteiro |
 
-Na dúvida, o script escolhe todas: errar para mais só custa tempo. O resumo
-da execução começa pela escolha, arquivo por arquivo, para dar para conferir.
-Para ver a escolha antes do push:
+As regras, com o porquê de cada arquivo do semestre, estão no cabeçalho do
+script; na dúvida, ele escolhe tudo, porque errar para mais só custa tempo. O
+resumo da execução começa pela escolha, arquivo por arquivo. Para ver a escolha
+antes do push, e para rodar os testes dela:
 
 ```bash
-python3 Ferramentas/batalhas-afetadas.py origin/master
+python3 Ferramentas/batalhas-afetadas.py origin/feat/modo-semestre
+```
+```bash
+python3 -B -m unittest discover -s Ferramentas/testes -v
 ```
 
-"Mudou" conta a partir de: num push na master, o commit de antes do push; num
-push noutra branch, o ponto em que ela saiu da master (a branch inteira, a cada
-push); num pull request, o ponto em que ele sai da branch de destino. Um push
-novo numa branch cancela a execução anterior, que ainda rodava; na master não,
-para nenhum push ficar sem teste. As 84 rodam inteiras quando se pede à mão
+**O portão das `PORTAS`.** Um arquivo do semestre só pula as 89 se nada de fora
+do semestre o usar sem guarda. A cada execução, o script procura em `Source/`
+quem, fora da lista do semestre, cita um nome dele no código (`Semestre`,
+`Aprendizad…`, `PoderesDoAluno`; comentário não conta) ou inclui um arquivo
+dele, e compara com a lista `PORTAS`: o `Game`, a `Battle`, a `TelaDoResultado`
+e os outros que chamam o semestre só sob `EmSemestre()` ou `mAprendizados`,
+conferidos à mão. Se aparecer um arquivo que não está lá, o semestre deixa de
+ser exclusivo (tudo roda) até alguém conferir a guarda dele e acrescentá-lo,
+com o porquê; um teste da Suíte também acusa a diferença.
+
+"Mudou" conta a partir de:
+
+- num push na master, o commit de antes do push;
+- num push na `feat/modo-semestre` (a branch de integração, `INTEGRACAO` no
+  workflow), o commit de antes do push, se ele existe e é ancestral do `HEAD`:
+  só o que aquele push trouxe, inclusive o que o merge de um passo trouxe. Um
+  passo já testado num push anterior não roda de novo, e o merge de um passo só
+  de semestre roda as lutas do semestre e a fumaça, sem as 89; um merge que
+  traz código compartilhado, ou um arquivo desconhecido, continua rodando tudo.
+  Se o commit de antes não serve (branch nova, push forçado, história
+  reescrita), o ponto em que ela saiu da master: a branch inteira, como antes;
+- num push noutra branch, o ponto em que ela saiu da master ou da
+  `feat/modo-semestre`, o mais recente: uma branch de passo testa só o passo;
+- num pull request, o ponto em que ele sai da branch de destino: o PR inteiro.
+  O PR da `feat/modo-semestre` para a master é a validação do conjunto: ele
+  classifica tudo o que o semestre mudou desde a master (as 89 inclusive, se
+  algo compartilhado mudou).
+
+Quem escolhe esse ponto é o `Ferramentas/base-da-mudanca.py` (as regras estão
+no cabeçalho dele, e os testes em `Ferramentas/testes/`); o que rodar a partir
+dele continua com o `batalhas-afetadas.py`.
+
+Um push novo numa branch cancela a execução anterior, que ainda rodava (ela já
+não interessa: a próxima testa a branch inteira de novo); o mesmo num pull
+request. Na master e na `feat/modo-semestre`, não: cada push só testa o que ele
+trouxe, então cada execução delas tem um grupo de `concurrency` só seu
+(`github.run_id`), e nenhum push fica sem teste. A lista de branches do
+`concurrency` tem de ser a mesma do `INTEGRACAO`; um teste confere. **Uma
+execução que falhou na `feat/modo-semestre` tem de ser rodada de novo**
+(**Re-run** na página dela, que repete o mesmo ponto de partida), e não deixada
+para o próximo push, que não a cobre. Tudo roda quando se pede à mão
 (**Run workflow**, que já vem com "todas" marcado) e todo domingo de
-madrugada, na master, para pegar o que a escolha deixasse passar.
+madrugada, na master.
+
+**A linha de base do semestre reprova como a tradicional** (`SEMESTRE_ESTRITO: sim`
+no workflow), desde que foi regravada com a nova sequência das provas: uma luta
+diferente da gravada, ou que ainda não tem gravada, deixa a execução vermelha.
+Quando vários passos seguidos forem mudar o balanceamento do semestre, `nao` faz
+dela só um aviso no resumo, até a próxima gravação; uma luta que não chega ao fim
+reprova de qualquer jeito. O semestre inteiro (`Ferramentas/semestre-inteiro.sh`)
+reprova sempre que não chega à linha `SEMESTRE`.
+
+**O que fica sem cobertura automática:** o desenho (o CI vê que as telas não
+quebram, e não que ficaram certas) e a entrada do semestre no menu
+(`EscolhaDaDificuldade`), que a simulação pula, porque `--semestre` começa na
+tela do semestre.
 
 As duas Suítes levam uns 3 minutos cada.
 
@@ -287,8 +389,8 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--jogadores 1\|2` | solo ou dupla; os alunos são visitantes |
 | `--orientador <código>` | o orientador do TCC, como se escolhido na tela |
 | `--candidatos <códigos>` | abre a **tela que escolhe o orientador**, como se o aluno tivesse passado nessas matérias (`INF110,INF213,INF310`; a primeira com a maior nota). Com `--fotos`, é como se confere a prévia animada dos poderes |
-| `--cena selecao\|boletim\|horas\|entrada\|personagem\|comojogar\|troca\|comeco` | com `--candidatos`, abre a seleção de fases (com o cursor na matéria de `--batalha`), o boletim, as horas complementares, a página das menções que a matrícula nova vê antes da seleção (`entrada`, que leva à seleção) a criação de personagem do aluno 1 (`personagem`) o "Como Jogar" do menu (`comojogar`) a troca de aluno(s) do Botão 4 da seleção (`troca`) ou a escolha entre personalizar e jogar agora (`comeco`) no lugar da tela do orientador — a primeira matéria da lista com 100, e cada uma 8 a menos |
-| `--atividades "virada,podio"` | com `--candidatos`, as horas complementares que o aluno já cumpriu — para fotografar a compra de uma optativa |
+| `--cena selecao\|boletim\|entrada\|personagem\|comojogar\|troca\|comeco\|dificuldade\|melhorias\|cosmeticos` | com `--candidatos`, abre a seleção de fases (com o cursor na matéria de `--batalha`), o boletim, a página das menções que a matrícula nova vê antes da seleção (`entrada`, que leva à seleção) a criação de personagem do aluno 1 (`personagem`) o "Como Jogar" do menu (`comojogar`) a troca de aluno(s) do Botão 4 da seleção (`troca`), a escolha entre personalizar e jogar agora (`comeco`), a escolha da dificuldade (`dificuldade`; com o TCC entre os candidatos, com a faixa do Modo Semestre e o botão das horas complementares) a tela onde elas se gastam (`melhorias`) ou a loja dos cosméticos (`cosmeticos`) no lugar da tela do orientador — a primeira matéria da lista com 100, e cada uma 8 a menos |
+| `--atividades "desafio-mira@INF213,aberta@INF425"` | com `--candidatos`, os desafios que o aluno já cumpriu e o que mais a ficha dele marca — para fotografar uma optativa, aberta ou pela metade. Com o `TCC` nos candidatos, `revelado@semestre` pula o Modo Semestre aparecendo na `--cena dificuldade` |
 | `--dificil` | o modo Difícil; sem ele, Normal |
 | `--natal` / `--sem-natal` | liga ou desliga o enfeite de dezembro (`Regras/Natal.h`: os professores e o D do título de gorro, e neve na seleção de fases) em qualquer mês. Sem nenhum dos dois, ele liga sozinho em dezembro, menos na simulação, para as fotos e as medidas não mudarem com o mês. Não é um parâmetro de simulação: dá para jogar com ele |
 | `--estado <fase>` | o chefe começa nesta fase (`StateTwo`, `StateFinal`...) |
@@ -301,7 +403,15 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--em-foco` | o piloto segura o foco (Botão 4). Na dupla, os dois ficam mais longe um do outro (`Simulacao::kLadoNoFio`, ao alcance do fio da explicação) — um de cada lado do professor, ou do lugar exato a que o piloto iria (o objetivo do TCC), sem empilhar —, e a linha `FIO cortes=N` do relatório diz quanto o fio desfez na luta — ela só aparece quando o fio desfez alguma coisa, e por isso a saída de sempre não muda |
 | `--poder` | no TCC, o orientador solta o poder sozinho quando ele serve |
 | `--relatorio` | escreve a nota a cada 60 quadros de luta e a linha `FIM` |
-| `--sair-no-fim` | fecha o jogo assim que a luta se decide, antes de gravar ficha ou tentativa |
+| `--sair-no-fim` | fecha o jogo assim que a luta se decide, antes de gravar ficha ou tentativa. No semestre, quando o semestre acaba |
+| `--semestre` | entra direto no Modo Semestre (`requisitos-semestre.md`), sozinho ou, com `--jogadores 2`, em dupla, na tela de antes da primeira prova; as oito provas saem da `--semente` (sem ela, de uma nova). Com um piloto, as telas entre as provas seguem sozinhas, e a escolha do aprendizado fica com a carta do rodízio entre as três sorteadas (`Semestre::CartaDoPiloto`: a primeira na 1ª prova, a segunda na 2ª, a terceira na 3ª, de novo a primeira na 4ª; com menos cartas, a última que houver); com `--aprendizados montador`, a do piloto que monta *build* (`Semestre::CartaDoMontador`: a da classe de que o caderno mais tem, para fechar um combo, e no empate a primeira). O sorteio das cartas sai da `--semente` (`Semestre::SementeDaEscolha`): a mesma semente, as mesmas cartas. Com `--relatorio`, cada prova escreve a sua linha `FIM`; com `--sair-no-fim`, o jogo fecha quando o semestre acaba, numa nota ou trancado, com a linha `SEMESTRE provas=4 aprovadas=3 cr=71.5900 concluido=0 trancado=0` |
+| `--aprendizados overclock,agentes` | com `--semestre`, o caderno já começa com esses aprendizados (`Aprendizados::DaChave`, na ordem do catálogo: `select`, `orderby`, `rollback`, `distinct`, `limit`, `trigger`, `join`, `arvore`, `avl`, `lista`, `heap`, `pilha`, `realloc`, `recursao`, `pipeline`, `predicao`, `overclock`, `ecc`, `hlt`, `dma`, `simd`, `turing`, `kleene`, `naodeterminismo`, `rejeita`, `estadomorto`, `bombeamento`, `vazia`, `divisao`, `guloso`, `fecho`, `nrainhas`, `particao`, `mochila`, `binaria`, `css`, `promise`, `bolha`, `404`, `301`, `localstorage`, `polling`, `preguicosa`, `pato`, `trycatch`, `coletor`, `escopo`, `sobrecarga`, `gerador`, `return`, `ponteiro`, `malloc`, `breakpoint`, `erro`, `acumulador`, `while`, `fork`, `rpc`, `deadlock`, `corrida`, `semaforo`, `produtor`, `mutex`, `agentes`, `retropropagacao`, `neuronio`, `guardrails`, `alucinacao`, `reforco`, `lote`, `regressao`, `correlacao`, `outlier`, `kmedias`, `histograma`, `bootstrap`, `amostragem`, `observer`, `prata`, `borda`, `testes`, `kanban`, `entrega`, `freeze`, `swap`, `chmod`, `snapshot`, `kill9`, `roundrobin`, `overcommit`, `sleep`, e os combos `compilacao`, `offbyone`, `redundancia`, `interrupcao`, `overflow` e `kernel`); uma chave repetida vale uma vez (não há níveis). Aqui o combo só entra pela chave dele: três da mesma classe não o trazem junto, como a escolha traz (`Aprendizados::Combos::Aprender`), e assim dá para medir a mesma *build* com e sem ele (`select,arvore,pipeline` e `select,arvore,pipeline,compilacao`). Para fotografar e medir um poder sem jogar as provas antes dele. `--aprendizados piloto`: o caderno que o piloto teria juntado até a `--etapa`, com as mesmas cartas sorteadas da tela e escolhendo pelo rodízio (`Semestre::CadernoDoPiloto`); `--aprendizados montador`: o mesmo, com o piloto que monta *build* (S12), que também escolhe assim nas telas do semestre. Sem `--aprendizados`, o caderno começa vazio, mesmo com `--etapa`. Em dupla, ponto e vírgula separa o de cada aluno (`"overclock;hlt,ecc"`, entre aspas, por causa do terminal); um só vale para os dois, e o `piloto` de cada um usa o sorteio dele |
+| `--melhorias "monitoria:2,atestado:1"` | com `--semestre` ou `--candidatos`, o que as horas complementares do aluno já compraram (`requisitos-semestre.md`, S14): `monitoria`, `substitutiva`, `bolsa`, `atestado` e `veterano`, de 1 a 3, ou `todas`, no último nível. Na dupla, as de cada um separadas por `;`. Sem ele, nenhuma: é assim que a linha de base mede |
+| `--cosmeticos "pato,capivara"` | os cosméticos que o aluno tem e usa (`cosmeticos.json`), em qualquer prova; `todos` dá todos, sem pôr nenhum. Na dupla, os de cada um separados por `;`. Sem ele, nenhum: é assim que as linhas de base medem |
+| `--mencoes "concluido,emGrupo"` | com `--candidatos`, as menções do semestre que o aluno tem (`RecordeDoSemestre::Chave`), com a primeira ao lado do nome, para fotografar os broches na `--cena boletim` e na `selecao` |
+| `--horas N` | com `--semestre` ou `--candidatos`, quantas horas complementares cada aluno tem para gastar, para fotografar a `--cena melhorias` e a `dificuldade` |
+| `--etapa K` | com `--semestre`, direto na prova `K` (de 1 a 8): as de antes ficam aprovadas, raspando, e a escolha de cada uma, feita. O log diz o que mediu — `ETAPA 3 materia=INF250 nivel=normal agravante=0 aprendizados=arvore,overclock`, o caderno escrito como o `--aprendizados` que o refaz —, e com `--sair-no-fim` o jogo fecha no fim dessa prova. É a medida de uma etapa da [linha de base do semestre](#a-linha-de-base-do-semestre) |
+| `--foco-em-ciclos 1.2,0.6` | o piloto segura o foco 1,2 s e solta 0,6 s, de novo e de novo. Sem ele, o foco é o de `--em-foco`. No semestre, o foco só vale com algum aprendizado da classe Foco no caderno; com um, o piloto que joga já o segura sozinho, em ciclos de 3,2 s e 0,8 s solto (`Simulacao::kSeguraOFoco`), e este parâmetro troca o ciclo |
 | `--imortal` | a nota a zero não encerra a luta (para fotografar o fim de uma fase) |
 | `--ajuste <n>` | o degrau do ajuste automático de dificuldade (`Ajuste.h`, de 0 a 2), no lugar do que sairia das reprovações seguidas. Sem ele, a simulação não tem reprovação nenhuma, e o degrau é 0 |
 | `--teclas "Space@100,B@200"` | aperta teclas por roteiro: nome (do SDL) e quadro; cada uma fica apertada três quadros |
@@ -342,17 +452,17 @@ dois jogadores há mais colisões, e cada uma consome números do mesmo sorteado
 
 ### A linha de base
 
-`Ferramentas/linha-de-base.sh` roda **84 batalhas** — as dezessete matérias (as
-optativas INF 425, INF 429 e INF 491 e a secreta INF 216 inclusive), solo e
-dupla, Normal e Difícil, e o TCC com cada um dos dezesseis orientadores — e compara
+`Ferramentas/linha-de-base.sh` roda **89 batalhas** — as dezoito matérias (as
+optativas INF 281, INF 425, INF 429 e INF 491 e a secreta INF 216 inclusive), solo e
+dupla, Normal e Difícil, e o TCC com cada um dos dezessete orientadores — e compara
 a nota, quadro a quadro, com a gravada em `Ferramentas/linha-de-base/`:
 
 ```bash
-bash Ferramentas/linha-de-base.sh               # identicas=84 diferentes=0
+bash Ferramentas/linha-de-base.sh               # identicas=89 diferentes=0
 bash Ferramentas/linha-de-base.sh --atualizar   # grava a de agora
 ```
 
-**Uma refatoração tem de dar 84 idênticas, byte a byte.** Uma mudança de
+**Uma refatoração tem de dar 89 idênticas, byte a byte.** Uma mudança de
 balanceamento muda algumas de propósito: confira quais mudaram, e quanto — o
 script mostra a linha `FIM` de antes e de agora —, e só então grave a nova com
 `--atualizar`, no mesmo commit. Cada batalha ocupa uns 2,5 GB; `PARALELO=3` é o
@@ -360,6 +470,54 @@ padrão.
 
 `Ferramentas/parado-reprova.sh` é o outro portão: o piloto parado não pode
 aprovar em professor nenhum.
+
+### A linha de base do semestre
+
+`Ferramentas/linha-de-base-semestre.sh` mede o Modo Semestre etapa por etapa
+(`requisitos-semestre.md`, S10): as oito provas das sementes 1 e 7, cada uma
+direto pela `--etapa`, sem aprendizado nenhum e com os que o piloto teria
+juntado até ali (`--aprendizados piloto`), e uma luta por combo (S12): a
+`c8_e4`, a `c17_e4`, a `c46_e4` e a `c41_e4`, com o caderno do piloto que monta
+*build* (`--aprendizados montador`), e a `c7_e4`, o *overflow*, e a `c9_e4`, o modo
+kernel, com o caderno montado à mão; e a `c20_e8`, com dois combos. A `c2_e8` e a `c23_e3` estão na lista pela
+matéria: a INF 491 e a INF 331, que o sorteio das outras não dá. A primeira passa pelas
+seis fases, e a segunda, pelas quatro; com elas, toda matéria do semestre tem uma luta.
+Três têm conexões (S13), também com o caderno montado à mão, porque o piloto quase
+nunca junta uma: a `c3_e4`, a `c3_e6` e a `c9_e6`. A `c9_e4` e a `c9_e6` têm, juntas, os
+treze poderes da classe Foco e as onze conexões deles. Mais cinco em dupla (S11): a `d1_e2`, a
+`d7_e3`, a `d1_e6` e a `d7_e8`, com dois alunos e o caderno do piloto de cada um, e a
+`d3_e4`, com os dois cadernos montados à mão para as conexões entre os dois alunos (S13).
+São 47 lutas, uns 2 minutos com `PARALELO=3`: a janela é pequena e quem desenha é o
+SDL (`SDL_RENDER_DRIVER=software`, `--janela 150x100`), porque a nota não depende do desenho, e a luta que levava 25 s leva 6. Compara a nota, quadro a quadro, com a
+gravada em `Ferramentas/linha-de-base-semestre/`, e termina com a conta de P4: em cada
+etapa, a nota sem e com, a diferença, os acertos sofridos e o caderno; e a nota
+de cada combo, conexão e dupla. A luta da lista que ainda não tem gravada (uma
+nova, antes do `--atualizar`) sai como `--- sem gravada` e conta como diferente.
+
+```bash
+bash Ferramentas/linha-de-base-semestre.sh               # identicas=45 diferentes=0, e a tabela
+bash Ferramentas/linha-de-base-semestre.sh --atualizar   # grava a de agora
+bash Ferramentas/linha-de-base-semestre.sh --tabela      # só a tabela, da gravada
+SO='^s7_' bash Ferramentas/linha-de-base-semestre.sh     # só a semente 7
+SO='^c' bash Ferramentas/linha-de-base-semestre.sh       # só os combos e as conexões
+SO='^d' bash Ferramentas/linha-de-base-semestre.sh       # só as duplas
+bash Ferramentas/linha-de-base-semestre.sh --lista       # só os nomes das lutas
+bash Ferramentas/semestre-inteiro.sh                     # as oito provas seguidas, com as telas
+```
+
+A linha de base vai direto a cada prova, e por isso pula as telas entre elas e
+a escolha do aprendizado. O `semestre-inteiro.sh` cobre esse caminho: joga o
+semestre da semente 1 inteiro com o piloto (13 minutos no GitHub, medido em
+23/12/2026), sozinho e em dupla ao mesmo tempo, e só confere que os dois chegam
+à linha `SEMESTRE`, sem comparar nota com gravada nenhuma (`ALUNOS=2`: só em
+dupla).
+
+A pasta é outra porque o `linha-de-base.sh` compara tudo o que está na dele, e
+as duas mudam por razões diferentes: um aprendizado, um agravante ou uma regra
+do semestre mudam esta de propósito, e as 89 não podem mudar com nada do
+semestre. Uma mudança numa matéria do semestre muda as duas: grave as duas, no
+mesmo commit. O workflow do GitHub roda esta quando a mudança mexe no semestre, e
+uma luta diferente da gravada reprova ([No GitHub, a cada push](#no-github-a-cada-push)).
 
 ### O perfil das optativas
 
@@ -370,6 +528,11 @@ só anda atrás do professor, atirando. Para elas há um segundo perfil,
 `--piloto esquiva`: o mesmo alvo do `segue`, mas a cada quadro ele olha os tiros
 que machucam — meio segundo adiante — e escolhe o rumo mais seguro
 (`Simulacao::Desviar`). É o teto de quem **só desvia**: vê tudo e reage na hora.
+Ele anda do terço de cima do campo para baixo, e quem foge para além dele volta;
+com um impulso, conta com ele só até acabar. As duas coisas são da revisão do
+equilíbrio do semestre (`requisitos-semestre.md`, 7.8). Antes, às vezes ele ficava
+preso atrás do professor, atirando para fora, e uma luta ou outra das medidas até
+ali, como as destas tabelas, saía baixa por isso.
 A linha de base continua com o `segue`; o `esquiva` é a segunda leitura de uma
 optativa. Na INF 429, sozinho, com as sementes 101 a 106 no `esquiva` e 101 a
 103 no `segue`:
@@ -416,8 +579,38 @@ sementes 101 a 103:
 
 | Piloto | Normal | Difícil |
 |---|---|---|
-| `segue` | 72 a 77 (aprova nas três) | 30 a 74 (aprova em duas) |
-| `esquiva` | 78 a 88 (aprova nas três) | 84 a 94 (aprova nas três) |
+| `segue` | 62 a 76 (aprova nas três) | 0 a 13 (reprova nas três) |
+| `esquiva` | 86 a 91 (aprova nas três) | 76 a 83 (aprova nas três) |
+
+Desde 25/12/2026 as três esferas são do tipo que vence o do aluno, atiram das k-médias à repescagem
+e guardam o dano de uma fase para a outra (`Sobreajuste.h`). O `segue` não desvia, e por isso cai no
+Difícil, em que antes tirava 30 a 74.
+Cada esfera pede 26 acertos no Normal e 36 no Difícil, e só fecha no overfitting, até o modelo errar.
+Sem mirar nelas, o `esquiva` quebra uma ou duas por luta. Com 44 e 60, uma aberta por vez, não quebrava
+nenhuma.
+
+Na INF 281, do Mauro, só as balas de caramelo dão nota (`Boss::SoPagaNoQueEntrega`). O acerto no
+professor, o raspão, a fase limpa e o Ponto Extra gasto não a sobem: enchem o anel em volta dele
+(`Nota::Conta::Guardado`), e a cada `Caramelo::kCusto`, o que pagariam 12 Dúvidas de longe, ele joga uma
+bala em algum lugar do campo, a 190 px ou mais de quem joga. Cada bala pega vale 4 de bruto, e a do
+Ponto Extra, 2; com o anel cheio duas vezes, a jogada é recheada ("x2") e vale por duas. O que ainda está no anel quando a luta acaba se perde. Sozinho, com as sementes 101 a 103:
+
+| Piloto | Normal | Difícil |
+|---|---|---|
+| `segue` | 2 a 30 (reprova nas três) | 0 (zera nas três) |
+| `esquiva` | 56 a 73 (aprova em duas) | 44 a 67 (aprova em uma) |
+
+É o tamanho da INF 429. Antes de 25/12/2026, com nota por acerto, o `esquiva` tirava 80 a 90 no Normal e
+80 a 85 no Difícil. Em dupla, o `esquiva` tira 75 e 82 no Normal e 72 e 85 no Difícil (sementes 101 e
+102). Na oitava prova do semestre, com o caderno do piloto, o `esquiva` aprova em três de quatro
+(sementes 20, 34, 35 e 36: 81, 0, 71 e 64), e sem nenhum poder zera: os poderes de ataque servem para as
+balas virem mais depressa, e recheadas. Nas duas fases extras de lá, cada etapa deixa uma bala no lugar que
+a conta poupa (`Caramelo::DaExtra`).
+
+Os dois pilotos vão até a bala de verdade mais perto e, na programação inteira, sem sair do ramo que não
+vai ser podado (`Mauro::LugarDoPiloto`). Eles sabem qual é a do ótimo e a do mínimo global: quem joga
+precisa ler a fase. O `caca` prefere o contorno vermelho no x, e nesta prova mede mal. O `parado` zera,
+nos dois modos.
 
 A luta é feita de tiros com tipo, e o `esquiva` desvia de todos (ele só sabe
 que o do próprio tipo passa: não absorve nada). O `segue` fica embaixo do

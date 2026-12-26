@@ -3,6 +3,7 @@
 //
 
 #include "Identificacao.h"
+#include "SonsDeMenu.h"
 #include "TextoDeCena.h"
 #include "../Entrada/Painel.h"
 #include "FundoDeCena.h"
@@ -45,12 +46,16 @@ namespace {
     /// Quanto tempo o cursor fica aceso e apagado. --- O teclado digital ---.
     constexpr int kTeclaLargura  = 90;    // as teclas de digito
     constexpr int kAcaoLargura   = 240;   // a coluna de acoes, que tem rotulo
-    constexpr int kTeclaAltura   = 70;
-    constexpr int kVao           = 14;    // entre teclas
+    constexpr int kTeclaAltura   = 60;
+    constexpr int kVao           = 12;    // entre teclas
     constexpr int kVaoDaColuna   = 40;    // entre os digitos e as acoes
     // O teclado comeca abaixo da caixa da matricula, que vai ate 319 (centro em 0,33 da altura, 110
     // de alto).
-    constexpr int kTopoDoTeclado = 380;
+    constexpr int kTopoDoTeclado = 376;
+    // O Modo Visitante, separado do bloco e centrado, acima da faixa do rodape (752).
+    constexpr int kVisitanteLargura = 340;
+    constexpr int kVisitanteAltura  = 52;
+    constexpr int kVisitanteMeio    = 714;
 
     constexpr SDL_Color kTeclaBorda   = { 90,  96, 110, 255};
     constexpr SDL_Color kTeclaAcesa   = {255, 214,   0, 255};   // Color::Gold, em SDL_Color
@@ -94,7 +99,7 @@ void Identificacao::CriarTextos() {
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
 
     // O titulo tinha sumido por causa disso.
-    const std::string titulo = mEmDupla ? ("JOGADOR " + std::to_string(mQuem + 1))
+    const std::string titulo = mEmDupla ? ("MATRICULA DE J" + std::to_string(mQuem + 1))
                                         : std::string("SUA MATRICULA");
 
     const char* ajuda = "Digite sua matricula, ou entre como visitante";
@@ -113,12 +118,10 @@ void Identificacao::CriarTextos() {
 
     mErroAtor  = Texto(" ", altura * 0.425f, 26, 1040, 40);
 
-    // Linhas proprias em vez de uma longa.
-    Texto(Painel::Rodape({Painel::Manche(PainelDaVez(), "escolher"),
-                          {PainelDaVez(), Painel::Botao::Um,   "digitar"},
-                          {PainelDaVez(), Painel::Botao::Dois, "apagar / voltar"}},
-                         mGame->JeitoDoRodape()),
-          altura * 0.955f, 22, 1100, 34);
+    CriarRodape(*this, mFonte.get(),
+                {Painel::Manche(PainelDaVez(), "escolher"),
+                 {PainelDaVez(), Painel::Botao::Um,   "digitar"},
+                 {PainelDaVez(), Painel::Botao::Dois, "apagar / voltar"}});
 
     CriarTeclado();
 }
@@ -127,7 +130,6 @@ void Identificacao::CriarTeclado() {
 
     const auto largura = static_cast<float>(mGame->GetWindowWidth());
 
-    mGradeDoTeclado = Teclado::Grade();
     mTeclaSelecionada = Teclado::Inicial();
 
     const int blocoDeDigitos = 3 * kTeclaLargura + 2 * kVao;
@@ -142,21 +144,27 @@ void Identificacao::CriarTeclado() {
         const Teclado::Tecla& tecla = teclas[i];
         const bool ehAcao = (tecla.acao != Teclado::Acao::Digito);
 
-        const int larguraDaTecla = ehAcao ? kAcaoLargura : kTeclaLargura;
+        const bool ehVisitante = (tecla.acao == Teclado::Acao::Visitante);
+
+        const int larguraDaTecla = ehVisitante ? kVisitanteLargura : ehAcao ? kAcaoLargura : kTeclaLargura;
+        const int alturaDaTecla = ehVisitante ? kVisitanteAltura : kTeclaAltura;
         // O meio da tecla em pixels inteiros: a divisao e inteira de proposito.
         const int meioDaAcao = kAcaoLargura / 2;
         const int meioDaTecla = kTeclaLargura / 2;
         const int meioDaAltura = kTeclaAltura / 2;
-        const float cx = ehAcao
+        const float cx = ehVisitante
+            ? largura / 2.0f
+            : ehAcao
             ? x0 + static_cast<float>(blocoDeDigitos + kVaoDaColuna + meioDaAcao)
             : x0 + static_cast<float>(tecla.coluna * (kTeclaLargura + kVao) + meioDaTecla);
-        const float cy = static_cast<float>(kTopoDoTeclado + tecla.linha * (kTeclaAltura + kVao)
-                                            + meioDaAltura);
+        const float cy = static_cast<float>(ehVisitante
+            ? kVisitanteMeio
+            : kTopoDoTeclado + tecla.linha * (kTeclaAltura + kVao) + meioDaAltura);
 
         auto caixa = std::make_unique<Actor>(this);
         caixa->SetPosition(Vector2(cx, cy));
         mCaixasDasTeclas[i] = caixa->AddComponent<DrawCaixaComponent>(
-            larguraDaTecla, kTeclaAltura, kTeclaBorda, kTeclaFundo, 3, 110);
+            larguraDaTecla, alturaDaTecla, kTeclaBorda, kTeclaFundo, 3, 110);
         AddActor(std::move(caixa));
 
         // O rotulo e um ator proprio, por cima da caixa.
@@ -236,17 +244,25 @@ void Identificacao::Confirmar(const std::string& canonica) {
     mGame->AvancarEntrada();
 }
 
+void Identificacao::Digitar(const char digito) {
+
+    const std::string antes = mDigitado;
+    mDigitado = Matricula::Digitar(mDigitado, digito);
+    if (mDigitado == antes) return;
+
+    // Limpar o erro ao digitar evita a frase velha contradizendo o campo.
+    mErro.clear();
+    SonsDeMenu::Confirmar(mGame);
+}
+
 void Identificacao::Acionar(const Teclado::Tecla& tecla) {
 
     // Um lugar so decide o que cada acao faz.
     switch (tecla.acao) {
 
-        case Teclado::Acao::Digito: {
-            const std::string antes = mDigitado;
-            mDigitado = Matricula::Digitar(mDigitado, tecla.digito);
-            if (mDigitado != antes) mErro.clear();
+        case Teclado::Acao::Digito:
+            Digitar(tecla.digito);
             break;
-        }
 
         case Teclado::Acao::Apagar:
             mDigitado = Matricula::Apagar(mDigitado);
@@ -282,18 +298,19 @@ void Identificacao::LerManche(const Uint8* keyState, const float deltaTime) {
         const Painel::Jogador kQuem = PainelDaVez();
 
         if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Cima))
-            mTeclaSelecionada = Navegacao::Cima(mGradeDoTeclado, mTeclaSelecionada);
+            mTeclaSelecionada = Teclado::Cima(mTeclaSelecionada);
         else if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Baixo))
-            mTeclaSelecionada = Navegacao::Baixo(mGradeDoTeclado, mTeclaSelecionada);
+            mTeclaSelecionada = Teclado::Baixo(mTeclaSelecionada);
         else if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Esquerda))
-            mTeclaSelecionada = Navegacao::Esquerda(mGradeDoTeclado, mTeclaSelecionada);
+            mTeclaSelecionada = Teclado::Esquerda(mTeclaSelecionada);
         else if (Painel::Apertado(keyState, kQuem, Painel::Direcao::Direita))
-            mTeclaSelecionada = Navegacao::Direita(mGradeDoTeclado, mTeclaSelecionada);
+            mTeclaSelecionada = Teclado::Direita(mTeclaSelecionada);
     }
 
     if (mTeclaSelecionada != antes) {
         mPassoTimer = 0.0f;
         PintarSelecao();
+        SonsDeMenu::Mudar(mGame);
     }
 
     // Botao 1 - digita a tecla acesa.
@@ -308,13 +325,7 @@ void Identificacao::LerTeclado(const Uint8* keyState) {
 
     for (int d = 0; d < 10; ++d) {
         const bool agora = keyState[kDigitos[d]] || keyState[kDigitosNumerico[d]];
-        if (mBordaDigito[d].Bateu(agora)) {
-            const std::string antes = mDigitado;
-            mDigitado = Matricula::Digitar(mDigitado, static_cast<char>('0' + d));
-
-            // Limpar o erro ao digitar evita a frase velha contradizendo o campo.
-            if (mDigitado != antes) mErro.clear();
-        }
+        if (mBordaDigito[d].Bateu(agora)) Digitar(static_cast<char>('0' + d));
     }
 
     // O Botao 2 do painel da vez apaga, como o backspace; com o campo vazio, ele volta (como o Esc):

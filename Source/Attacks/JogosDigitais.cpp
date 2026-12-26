@@ -13,12 +13,6 @@ namespace {
         return a + (b - a) * u;
     }
 
-    /// O vai e vem que acelera e freia: comeca e termina parado.
-    float Suave(const float u) {
-        const float x = std::clamp(u, 0.0f, 1.0f);
-        return x * x * (3.0f - 2.0f * x);
-    }
-
     Vector2 EixoDe(const float angulo) {
         const float a = Math::ToRadians(angulo);
         return Vector2(std::cos(a), std::sin(a));
@@ -105,10 +99,6 @@ namespace HudHostil {
     NumeroDaAbertura NumeroEm(const float te, const Vector2 placa, const Vector2 professor, const float nota) {
         NumeroDaAbertura n;
         const Vector2 destino = professor + Vector2(0.0f, 120.0f);
-        const auto suave = [](const float u) {
-            const float k = std::clamp(u, 0.0f, 1.0f);
-            return k * k * (3.0f - 2.0f * k);
-        };
         // O arco: o meio do caminho sobe, como quem puxa o numero por um fio.
         const auto arco = [&](const Vector2 de, const Vector2 para, const float u) {
             const Vector2 meio = (de + para) * 0.5f + Vector2(0.0f, -160.0f);
@@ -121,7 +111,7 @@ namespace HudHostil {
             n.onde = placa;
             n.valor = nota;
         } else if (te < t2) {
-            const float u = suave((te - t1) / kVaiAteEle);
+            const float u = Math::Suave((te - t1) / kVaiAteEle);
             n.momento = Momento::Indo;
             n.onde = arco(placa, destino, u);
             n.valor = nota;
@@ -134,7 +124,7 @@ namespace HudHostil {
             n.valor = std::round(nota + (kNotaDaAbertura - nota) * (u * u));
             n.tamanho = kTamanhoNoProfessor;
         } else if (te < kNotaEditada) {
-            const float u = suave((te - t3) / kVoltaAPlaca);
+            const float u = Math::Suave((te - t3) / kVoltaAPlaca);
             n.momento = Momento::Voltando;
             n.onde = arco(destino, placa, u);
             n.valor = kNotaDaAbertura;
@@ -240,12 +230,16 @@ namespace HudHostil {
         }
     }
 
+    bool CabeOutraParede(const float yDaMaisAlta, const float yOndeNasce, const float entreParedes, const float velocidade) {
+        return yDaMaisAlta - yOndeNasce >= kFolgaEntreAsParedes * entreParedes * velocidade;
+    }
+
     bool CameraAnda(const Camera c) {
         return c == Camera::Livre || c == Camera::Invertida || c == Camera::Suave;
     }
 
     Vector2 CameraNaVolta(const Vector2 de, const float s) {
-        return de * (1.0f - Suave(s / kVoltaDaCamera));
+        return de * (1.0f - Math::Suave(s / kVoltaDaCamera));
     }
 
     namespace {
@@ -259,9 +253,9 @@ namespace HudHostil {
         };
         /// O primeiro: a pausa da batalha, o cursor desce ate a opcao dele, e nas opcoes da camera so
         /// inverte os eixos.
-        constexpr std::array<PassoDoMenu, 10> kPrimeiroMenu = {{
-            {0.00f, 0, Clique::Nenhum}, {0.25f, 1, Clique::Nenhum}, {0.40f, 2, Clique::Nenhum},
-            {0.55f, kLinhaDoProfessor, Clique::Nenhum}, {0.80f, 0, Clique::AbrirAsOpcoes},
+        constexpr std::array<PassoDoMenu, 11> kPrimeiroMenu = {{
+            {0.00f, 0, Clique::Nenhum}, {0.25f, 1, Clique::Nenhum}, {0.35f, 2, Clique::Nenhum},
+            {0.45f, 3, Clique::Nenhum}, {0.55f, kLinhaDoProfessor, Clique::Nenhum}, {0.80f, 0, Clique::AbrirAsOpcoes},
             {1.15f, 0, Clique::Inverter}, {1.45f, 1, Clique::Nenhum}, {1.60f, 2, Clique::Nenhum},
             {1.75f, kLinhaDeVoltar, Clique::Nenhum}, {2.00f, kLinhaDeVoltar, Clique::Voltar},
         }};
@@ -453,14 +447,14 @@ namespace HudHostil {
             }
             if (te < kTremorDaBarra + kArrancadaDaBarra) {
                 // Arrancada: sobe o campo inteiro ate o alto, esticando ate a largura dele.
-                const float u = Suave((te - kTremorDaBarra) / kArrancadaDaBarra);
+                const float u = Math::Suave((te - kTremorDaBarra) / kArrancadaDaBarra);
                 p.centro = Vector2::Lerp(encaixe, alto, u);
                 p.comprimento = Mistura(noEncaixe, c.w, u);
                 return p;
             }
             // A varredura: a passada 0 desce do alto.
             const Varredura v = NaVarredura(te - kComecoDeitada, IdaDeitada(g));
-            p.centro = Vector2::Lerp(alto, baixo, Suave(v.onde));
+            p.centro = Vector2::Lerp(alto, baixo, Math::Suave(v.onde));
             p.comprimento = c.w;
             p.espelhada = v.espelhada;
             p.perigo = true;
@@ -472,7 +466,7 @@ namespace HudHostil {
         const PoseDaBarra fim = Pose(kEtapaDaBarraDeitada, kDuracoes[kEtapaDaBarraDeitada], c, encaixe, noEncaixe, g);
         const int deslocamento = fim.espelhada ? 1 : 0;
         if (te < kGiroDaBarra) {
-            const float u = Suave(te / kGiroDaBarra);
+            const float u = Math::Suave(te / kGiroDaBarra);
             p.centro = Vector2::Lerp(fim.centro, esquerda, u);
             p.comprimento = Mistura(fim.comprimento, c.h, u);
             p.angulo = Mistura(0.0f, -90.0f, u);
@@ -483,8 +477,8 @@ namespace HudHostil {
         const float idaDePe = IdaDePe(g);
         const float voltaEm = kDuracoes[kEtapaDaBarraDePe] - kVoltaDaBarra;
         const Varredura v = NaVarredura(std::min(te, voltaEm) - kComecoDePe, idaDePe);
-        const Vector2 aqui = Vector2::Lerp(esquerda, direita, Suave(v.onde));
-        const bool espelhada = (v.espelhada ? 1 : 0) != deslocamento ? true : false;
+        const Vector2 aqui = Vector2::Lerp(esquerda, direita, Math::Suave(v.onde));
+        const bool espelhada = (v.espelhada ? 1 : 0) != deslocamento;
         if (te < voltaEm) {
             p.centro = aqui;
             p.comprimento = c.h;
@@ -495,7 +489,7 @@ namespace HudHostil {
             return p;
         }
         // A volta para o rodape. Espelhada, ela gira para o outro lado: a meia volta desfaz o espelho.
-        const float u = Suave((te - voltaEm) / kVoltaDaBarra);
+        const float u = Math::Suave((te - voltaEm) / kVoltaDaBarra);
         p.centro = Vector2::Lerp(aqui, encaixe, u);
         p.comprimento = Mistura(c.h, noEncaixe, u);
         p.angulo = Mistura(-90.0f, espelhada ? -180.0f : 0.0f, u);
@@ -1117,7 +1111,7 @@ namespace TresPoderes {
         const float x = c.x + c.w * (static_cast<float>(std::clamp(k, 0, 2)) + 1.0f) / 4.0f;
         const float pouso = c.y + c.h * kAlturaDasCapsulas;
         // Desce de cima do campo e boia, cada uma no seu tempo.
-        const float y = Mistura(c.y - 2.0f * kRaioDaCapsula, pouso, Suave(te / kChegadaDasCapsulas));
+        const float y = Mistura(c.y - 2.0f * kRaioDaCapsula, pouso, Math::Suave(te / kChegadaDasCapsulas));
         const float boia = te > kChegadaDasCapsulas
                                ? 6.0f * std::sin((te - kChegadaDasCapsulas) * 3.0f + static_cast<float>(k) * 2.1f)
                                : 0.0f;
@@ -1125,7 +1119,7 @@ namespace TresPoderes {
     }
 
     Vector2 NoVoo(const Vector2 de, const Vector2 para, const float s) {
-        return Vector2::Lerp(de, para, Suave(s / kVooDaCapsula));
+        return Vector2::Lerp(de, para, Math::Suave(s / kVooDaCapsula));
     }
 
     bool EscudoLigado(const float s) {

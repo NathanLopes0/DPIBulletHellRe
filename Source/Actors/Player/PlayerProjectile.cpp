@@ -14,6 +14,7 @@
 
 #include "../../Motor/CaminhosArquivo.h"
 #include "../../Interface/Hud.h"
+#include "../../Aluno/Cosmeticos.h"
 #include "../../Regras/Acerto.h"
 #include "../../Regras/Juntos.h"
 
@@ -36,6 +37,13 @@ PlayerProjectile::PlayerProjectile(Scene *scene, Actor *owner, const size_t quem
     const std::string folha = daTurma ? "Player/PlayerProjectileTurma"
                                       : (quem == 1 ? "Player/PlayerProjectile2" : "Player/PlayerProjectile1");
     std::string spritePath = Caminhos::Asset(folha + ".png");
+    // O cosmetico troca so a cara da duvida de um aluno (Cosmeticos.h): a folha tem os quadros da de sempre,
+    // e o raio, que sai deles, nao muda. A da turma continua a dos dois.
+    if (!daTurma && dynamic_cast<Player*>(owner)) {
+        if (const auto* cosmetico = scene->GetGame()->CosmeticoDe(quem, Cosmeticos::Lugar::Duvida)) {
+            spritePath = Caminhos::Asset(Cosmeticos::Arte(*cosmetico));
+        }
+    }
     std::string dataPath = Caminhos::Asset(folha + ".json");
 
     auto drawComp = AddComponent<DrawAnimatedComponent>(spritePath, dataPath, 50);
@@ -167,6 +175,12 @@ void PlayerProjectile::Voltar() {
     }
     if (auto* d = GetComponent<DrawAnimatedComponent>()) d->DefinirContorno(true, SDL_Color{255, 215, 80, 255});
     SetScale(GetScale() * 1.25f);
+}
+
+void PlayerProjectile::Carregar(const float peso) {
+    mPeso = peso;
+    // So o desenho: o colisor tem raio proprio.
+    SetScale(GetScale() * 1.3f);
 }
 
 void PlayerProjectile::Murchar() {

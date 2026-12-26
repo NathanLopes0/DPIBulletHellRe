@@ -10,6 +10,7 @@
 
 #include <SDL_pixels.h>
 
+#include "../../Entrada/Painel.h"
 #include "../../Motor/Math.h"
 
 class DrawLinhasComponent;
@@ -17,7 +18,7 @@ class Player;
 class Scene;
 
 /// Linhas na frente do aluno (100): o escudo e o que se le, e nao o sprite. So a dupla tem feixe,
-/// escudo, sinal e valeu - sozinho, so com a hitbox ligada ha o que desenhar, e o desenho nem nasce.
+/// escudo, sinal e valeu - sozinho, so com o foco segurado ha o que desenhar, e o desenho nem nasce.
 class DesenhoSobreOsAlunos {
 public:
     explicit DesenhoSobreOsAlunos(Scene& cena);
@@ -26,13 +27,13 @@ public:
     void Feixe(const Player* de, const Player* ate);
     /// O sinal do Botao 3: um anel em volta de quem chamou, na cor da posicao 'cor' (Comunicacao.h).
     void Sinal(const Player* quem, std::size_t cor);
-    /// O valeu: o coracao sobe de quem foi coberto, na cor da posicao de quem cobriu.
+    /// O valeu: a joinha sobe de quem foi coberto, na cor da posicao de quem cobriu.
     void Valeu(const Player* coberto, std::size_t cor);
     /// O convite da sincronia (requisitos-coop-2.md, D17), so neste quadro: um anel dourado - a cor
     /// do Ponto Extra e da onda, e nao a do aluno, que se confundiria com o azul do escudo - em volta
-    /// de 'quem', com 'resto' (de 1 a 0) ainda por fechar, e o Botao 2 piscando em cima dele. Quem
+    /// de 'quem', da posicao 'posicao', com 'resto' (de 1 a 0) ainda por fechar, e o Botao 2 piscando em cima dele. Quem
     /// chama, chama a cada quadro em que o convite vale.
-    void Convite(const Player* quem, float resto);
+    void Convite(const Player* quem, std::size_t posicao, float resto);
     /// O branco (requisitos-coop-2.md, D19), so neste quadro. Em 'quem', da posicao 'cor': a nuvem com
     /// o "?", o Botao 1 riscado e o anel que se esvazia com 'resto' (o que falta para passar sozinho).
     /// Se 'parceiro' pode explicar, a linha tracejada dele ate 'quem' e o circulo do alcance, na cor de
@@ -46,8 +47,8 @@ public:
     void Turma(const Player* um, const Player* outro);
 
     /// Um quadro: anda e redesenha tudo. 'foco': em quem a mira do professor esta presa (Papeis.h), -1
-    /// se em ninguem. 'hitbox': a opcao da tela de Opcoes.
-    void Atualizar(float deltaTime, const std::vector<Player*>& jogadores, int foco, bool hitbox);
+    /// se em ninguem.
+    void Atualizar(float deltaTime, const std::vector<Player*>& jogadores, int foco);
 
     /// O relogio do pulso do escudo, que tambem pulsa o brilho dos projeteis a caminho de um aluno.
     [[nodiscard]] float Pulso() const { return mPulso; }
@@ -67,11 +68,12 @@ private:
     };
     struct ValeuEmCampo {
         const Player* coberto = nullptr;
-        std::size_t cor = 0;             ///< a posicao de quem cobriu: a cor do coracao
+        std::size_t cor = 0;             ///< a posicao de quem cobriu: a cor da joinha
         float t = 0.0f;
     };
     struct ConviteNoQuadro {
         const Player* quem = nullptr;
+        std::size_t posicao = 0;         ///< a dele: de quem e o Botao 2
         float resto = 0.0f;
     };
     struct BrancoNoQuadro {
@@ -92,8 +94,8 @@ private:
     /// espessura em volta de 'raio'.
     void Arco(Vector2 centro, float raio, float fracao, SDL_Color cor);
     void DesenharConvites();
-    /// Um botao do painel, pequeno, com o numero dele: aceso quando 'apertado' (Botoes.h).
-    void BotaoPequeno(Vector2 centro, char numero, bool apertado);
+    /// O botao do aluno 'quem', pequeno: aceso quando 'apertado' (BotaoEmLinhas.h).
+    void BotaoPequeno(Vector2 centro, std::size_t quem, Painel::Botao botao, bool apertado);
 
     Scene& mCena;
     DrawLinhasComponent* mLinhas = nullptr;

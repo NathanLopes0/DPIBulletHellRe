@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "../Entrada/Painel.h"
 #include "../Motor/Math.h"
 
 class Actor;
@@ -25,7 +26,7 @@ public:
     };
 
     PainelDeMenu(Scene& cena, Font* fonte, const std::string& titulo,
-                 const std::vector<std::string>& opcoes, const std::string& rodape,
+                 const std::vector<std::string>& opcoes, std::vector<Painel::Acao> rodape,
                  int linhas, Medidas medidas);
 
     void Mostrar(bool visivel);
@@ -42,11 +43,18 @@ public:
     /// A altura da placa para 'opcoes' opcoes: a de sempre tem tres, e cada uma a mais pede um passo.
     [[nodiscard]] static int AlturaParaOpcoes(int opcoes);
 
+    /// Como AlturaParaOpcoes, mas com menos de tres opcoes a placa tambem encolhe um passo por
+    /// opcao que falta (a pausa do semestre tem duas): o titulo fica perto da primeira, como sempre.
+    [[nodiscard]] static int AlturaJustaParaOpcoes(int opcoes);
+
     /// O centro da opcao 'indice': o que aponta para ela desenha ali.
     [[nodiscard]] Vector2 OndeDaOpcao(int indice) const;
 
     /// A metade da largura da moldura de foco.
     [[nodiscard]] static float MeiaLarguraDaSelecao() { return static_cast<float>(kLarguraDaSelecao) / 2.0f; }
+
+    /// O passo de uma opcao a outra: a placa com uma opcao a menos que a de sempre encolhe isso.
+    [[nodiscard]] static int PassoDasOpcoes() { return static_cast<int>(kPassoDasOpcoes); }
 
     void SetTitulo(const std::string& texto, const Vector3& cor);
 

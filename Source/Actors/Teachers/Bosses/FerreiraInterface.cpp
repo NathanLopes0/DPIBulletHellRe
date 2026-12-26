@@ -38,7 +38,7 @@ void Ferreira::AtualizarABarraDaNota(const float t, const float deltaTime) {
     const int etapa = JogosDigitais::Etapa(kDuracoes, t);
     const float te = JogosDigitais::NaEtapa(kDuracoes, t);
     TrocouDeEtapa(etapa);
-    Varrer(t, 0.3f, 9.0f);
+    VarrerOAlto(t, 0.3f, 9.0f);
 
     if (etapa == kEtapaDaAbertura) {
         AtualizarAbertura(te);
@@ -65,7 +65,7 @@ void Ferreira::TocarSom(const char* som) {
 void Ferreira::AtualizarCamera(const float te, const float deltaTime) {
     using namespace HudHostil;
     const Camera momento = CameraEm(te);
-    Varrer(te, 0.3f, 9.0f);
+    VarrerOAlto(te, 0.3f, 9.0f);
     if (!mCameraAvisada) {
         // O aviso tem som: ninguem pode ser pego de surpresa.
         mCameraAvisada = true;
@@ -174,7 +174,7 @@ void Ferreira::AtualizarOMenuDaCamera(const float te, const float deltaTime) {
         for (const Pausa::Opcao o : Pausa::kOpcoes) pausa.emplace_back(Pausa::Texto(o));
         pausa.emplace_back(kOpcaoDoProfessor);
         const auto linhas = LinhasDasOpcoes(OpcoesDaCamera{});
-        const std::string rodape = "o professor está com o controle";
+        const std::vector<Painel::Acao> rodape{{std::vector<Painel::Acao::Peca>{}, "o professor está com o controle"}};
         mPausaDoProfessor = std::make_unique<PainelDeMenu>(*mScene, b->FonteDaNota(), "PAUSA", pausa, rodape, 0, medidas);
         mOpcoesDoProfessor = std::make_unique<PainelDeMenu>(*mScene, b->FonteDaNota(), "OPÇÕES DA CÂMERA",
                                                             std::vector<std::string>(linhas.begin(), linhas.end()), rodape, 0,
@@ -237,7 +237,7 @@ void Ferreira::EnquadrarOAluno(const float te) {
         return;
     }
     const float v = std::clamp((te - desliza) / kDeslizaAteAAncora, 0.0f, 1.0f);
-    const float u = v * v * (3.0f - 2.0f * v);
+    const float u = Math::Suave(v);
     // O aluno desliza ate a ancora e fica; o mundo desliza o mesmo (na dupla, a media dos dois): e a
     // camera que vai ate ele, e nao ele que anda.
     Vector2 total = Vector2::Zero;
@@ -390,7 +390,15 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
     // O cenario rola: a parede desce do alto, presa no mundo, com um vao. Nasce contorno e acende.
     const JogosDigitais::Campo cp = CampoPuro();
     const bool rola = momento == Camera::Livre || momento == Camera::Invertida || momento == Camera::Suave;
-    if (rola && te >= kAvisoDaCamera + g.primeiraParede && te >= mProximaParedeDaCamera) {
+    const float ondeNasce = c.y + kAlturaDaParede;
+    // Nunca colada na de antes: a pausa do professor e a camera que desce as juntariam (CabeOutraParede).
+    bool cabe = true;
+    for (const ParedeDaCamera& parede : mParedesDaCamera) {
+        for (const BossProjectile* p : parede.caixas) {
+            if (p) cabe = cabe && CabeOutraParede(p->GetPosition().y, ondeNasce, g.entreParedes, g.velocidadeDaParede);
+        }
+    }
+    if (rola && cabe && te >= kAvisoDaCamera + g.primeiraParede && te >= mProximaParedeDaCamera) {
         mProximaParedeDaCamera = te + g.entreParedes;
         // O vao nasce onde a camera, presa no mundo, ainda o leva ate o aluno. Na dupla sao dois, um
         // para cada um - e a camera e uma so.
@@ -405,7 +413,7 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
         mVaoAnteriorDaCamera = MeioDoVao(cp, primeira, g.vaoDaParede, dupla) + mCameraNoMundo.x;
         ParedeDaCamera parede;
         parede.nasceu = te;
-        for (const Vector2& onde : CaixasDaParede(cp, c.y + 150.0f, primeira, g.vaoDaParede, dupla)) {
+        for (const Vector2& onde : CaixasDaParede(cp, ondeNasce, primeira, g.vaoDaParede, dupla)) {
             if (BossProjectile* p = PecaAndando(kGatilhoDaCaixa, onde, "Caixa", Vector2(0.0f, g.velocidadeDaParede))) {
                 p->DefinirEnfeite(true);
                 parede.caixas.push_back(p);
@@ -579,7 +587,10 @@ void Ferreira::AtualizarBarra(const int etapa, const float te) {
             continue;
         }
         const Vector2 onde = CentroDoSegmento(pose, k, n);
-        if (!p) p = Peca(kGatilhoDaBarra, onde, "Vazia");
+        if (!p) {
+            p = Peca(kGatilhoDaBarra, onde, "Vazia");
+            if (p) p->DefinirCenario(true);
+        }
         if (p) {
             p->SetPosition(onde);
             Parar(p);
@@ -647,7 +658,7 @@ void Ferreira::AtualizarQuebra(const float deltaTime) {
     const SDL_Color vazio{120, 120, 150, 255};
     for (const Caco& c : mCacos) {
         const Vector2 centro = OndeDoCaco(c, mQuebrada);
-        if (!NoCampo(centro, 40.0f)) continue;
+        if (!DentroDoCampo(centro, 40.0f)) continue;
         const float a = Math::ToRadians(c.giro * mQuebrada);
         const Vector2 u = Vector2(Math::Cos(a), Math::Sin(a)) * (c.lado / 2.0f);
         const Vector2 v(-u.y, u.x);

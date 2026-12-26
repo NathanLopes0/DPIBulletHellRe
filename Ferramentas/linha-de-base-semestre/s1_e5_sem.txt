@@ -1,0 +1,15 @@
+ETAPA 5 materia=INF420 nivel=dificil agravante=2 fasesExtras=1 aperto=1 aprendizados=-
+q00060 nota=42.3800 sofridos=0
+q00120 nota=45.8707 sofridos=0
+q00180 nota=36.1960 sofridos=2
+q00240 nota=32.7867 sofridos=3
+q00300 nota=30.1707 sofridos=4
+q00360 nota=19.7027 sofridos=6
+q00420 nota=16.6107 sofridos=7
+q00480 nota=13.2014 sofridos=8
+q00540 nota=17.0094 sofridos=8
+q00600 nota=13.4414 sofridos=9
+q00660 nota=17.2494 sofridos=9
+q00720 nota=6.7814 sofridos=11
+q00780 nota=3.6894 sofridos=12
+FIM nota=0.0000 acertos_sofridos=13 acertos_dados=97 aprovado=0

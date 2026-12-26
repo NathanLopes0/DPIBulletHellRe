@@ -10,6 +10,7 @@
 #include <map>
 #include <sstream>
 
+#include "Matricula.h"
 #include "../Regras/Variacao.h"
 
 namespace ProvaDaSemana {
@@ -129,6 +130,7 @@ namespace ProvaDaSemana {
         std::map<std::string, float> melhor;
         for (const Entrada& e : entradas) {
             if (e.semana != s.segunda || e.dupla != dupla || e.dificil != dificil) continue;
+            if (Matricula::ForaDoRanking(e.matricula) || Matricula::ForaDoRanking(e.parceiro)) continue;
             float& nota = melhor[Quem(e)];
             nota = std::max(nota, e.nota);
         }

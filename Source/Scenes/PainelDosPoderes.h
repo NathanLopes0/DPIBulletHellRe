@@ -1,0 +1,106 @@
+//
+// O que um aluno tem no semestre, na tela dos poderes.
+//
+
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <SDL_pixels.h>
+#include <SDL_stdinc.h>
+
+#include "PreviaDoPoder.h"
+#include "../Entrada/Borda.h"
+#include "../Interface/QuadroDosPoderes.h"
+#include "../Motor/Math.h"
+
+class Actor;
+class DrawCartaoComponent;
+class DrawComponent;
+class DrawLinhasComponent;
+class DrawTextComponent;
+class Font;
+class Game;
+class Scene;
+
+/// O lado de um aluno na tela dos poderes (TelaDosPoderes): a esquerda, a lista dos poderes, dos combos e das conexoes
+/// dele, em que o manche anda; a direita, o detalhe do que esta no cursor, com a previa animada. A lista comprida rola.
+/// Sozinho, a tela inteira; em dupla, metade dela para cada um.
+class PainelDosPoderes {
+public:
+    struct Lugar {
+        float x = 0.0f;         ///< a beira esquerda (px)
+        float largura = 0.0f;
+        bool metade = false;    ///< em dupla
+    };
+    struct Letras {
+        Font* texto = nullptr;
+        Font* rotulo = nullptr;   ///< a dos rotulos das previas (Fontes::kPlacar)
+    };
+
+    PainelDosPoderes(Scene& cena, const Letras& letras, std::size_t quem, const Lugar& lugar);
+
+    void ProcessarInput(const Uint8* keyState);
+    void Atualizar(float deltaTime);
+
+private:
+    /// Uma linha da lista: os desenhos dela, e onde cada ator fica a partir do meio dela.
+    struct LinhaNaTela {
+        std::vector<DrawComponent*> desenhos;
+        std::vector<std::pair<Actor*, Vector2>> atores;
+    };
+    /// Uma previa do detalhe: a de um poder, ou a de cada um de uma classe, um depois do outro (o combo).
+    struct PreviaNaTela {
+        PreviaDoPoder previa;
+        Vector2 canto;
+        Vector2 tamanho;
+        std::vector<Aprendizados::Id> poderes;
+        DrawTextComponent* nome = nullptr;
+        std::size_t mostrando = 0;
+    };
+
+    /// Um texto numa linha so, que encolhe se nao couber.
+    DrawTextComponent* Texto(const std::string& conteudo, const Vector2& onde, int letra, float largura, const Vector3& cor);
+    Actor* NovoAtor(const Vector2& onde);
+    void CriarLista();
+    void CriarLinha(const QuadroDosPoderes::Linha& linha);
+    /// As linhas nos lugares delas, com a lista rolada, e o cursor na do item.
+    void ArrumarLista();
+    /// Refaz o lado direito para o item do cursor.
+    void CriarDetalhe();
+    void CriarPrevias(const QuadroDosPoderes::Item& item);
+    [[nodiscard]] SDL_Color CorDo(const QuadroDosPoderes::Item& item) const;
+
+    Scene& mCena;
+    Game* mGame;
+    Letras mLetras;
+    std::size_t mQuem;
+    Lugar mLugar;
+    float mLarguraDaLista;
+    /// O meio e a largura do detalhe.
+    float mMeioDoDetalhe;
+    float mLarguraDoDetalhe;
+
+    std::vector<QuadroDosPoderes::Item> mItens;
+    std::vector<QuadroDosPoderes::Linha> mLinhas;
+    std::vector<LinhaNaTela> mNaTela;
+    int mCursor = 0;
+    int mTopo = 0;
+    DrawCartaoComponent* mFoco = nullptr;
+    /// As setas de que ha mais para cima e para baixo.
+    DrawLinhasComponent* mSetas = nullptr;
+
+    /// Os atores do detalhe, que saem quando o cursor muda.
+    std::vector<Actor*> mDetalhe;
+    std::vector<PreviaNaTela> mPrevias;
+    float mTempo = 0.0f;
+    /// Segundos desde que o cursor chegou ao item: a previa comeca do comeco.
+    float mNoItem = 0.0f;
+
+    Borda mBordaCima{true};
+    Borda mBordaBaixo{true};
+};

@@ -40,9 +40,9 @@ public:
         /// dele) ou esbarrando no professor (Devolutiva::kEsbarrao, 'porUmTiro' falso).
         virtual void AlunoAcertado(Player& aluno, const std::string& causa, float multiplicador, bool porUmTiro) = 0;
 
-        /// Um projetil passou rente ao aluno sem acerta-lo, a primeira vez (Raspao.h). 'onde': a
+        /// 'projetil' passou rente ao aluno sem acerta-lo, a primeira vez (Raspao.h). 'onde': a
         /// borda do aluno, do lado do projetil.
-        virtual void AlunoRaspou(Player& aluno, const Vector2& onde) = 0;
+        virtual void AlunoRaspou(Player& aluno, const BossProjectile& projetil, const Vector2& onde) = 0;
 
         /// O tiro de um aluno derrubou um projetil do chefe. Devolve se foi uma cobertura (Cobertura.h),
         /// que tem a faisca dela no lugar da derrubada.
@@ -53,8 +53,9 @@ public:
         virtual void ProfessorAcertado(const PlayerProjectile& tiro, const CircleColliderComponent& corpo,
                                        bool ouviu) = 0;
 
-        /// O aluno pegou um Ponto Extra. 'primeiroDoQuadro': o primeiro deste quadro (o som toca um so).
-        virtual void PontoExtraPego(Player& aluno, bool primeiroDoQuadro) = 0;
+        /// O aluno pegou um Ponto Extra. 'coube': se havia lugar no bolso dele. 'primeiroDoQuadro': o
+        /// primeiro deste quadro (o som toca um so).
+        virtual void PontoExtraPego(Player& aluno, bool coube, bool primeiroDoQuadro) = 0;
         /// Na dupla, o fio da explicacao desfez 'projetil' (Juntos.h).
         virtual void CortadoPeloFio(const BossProjectile& projetil) = 0;
         /// A Duvida 'tiro' bateu na metade 'metade' do cadeado duplo (Cadeado.h). Devolve se acendeu

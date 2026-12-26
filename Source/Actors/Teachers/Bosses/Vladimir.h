@@ -28,7 +28,6 @@ public:
 
     [[nodiscard]] std::string AvisoDoIntercambio() const override;
     void OnIntercambio() override;
-    [[nodiscard]] std::optional<Vector2> AlvoDoMovimento() const override;
 
     /// O Tracking que o "a" ganha ao virar "b" na troca: a forca e a duracao do "b" da fase 1, que
     /// e o que o aluno aprendeu a esperar de um "b".
@@ -62,9 +61,11 @@ private:
     // ---- O automato da fase 1 ----
 
     void AtualizarAutomato();
-
-    /// Os projeteis do chefe que estao no posto nomeado.
-    [[nodiscard]] std::vector<BossProjectile*> NoPosto(const char* posto) const;
+    /// Para onde ele vai no proximo passo: os pontos correm pela seta, e o estado de destino ganha um arco
+    /// que se enche ate a hora - o relogio do aviso da troca de lugar (EfeitoDaTroca).
+    void DesenharOAviso(float agora);
+    /// Um arco de 'fracao' de volta em volta de 'centro', a partir de cima, no sentido do relogio.
+    void Arco(Vector2 centro, float raio, float fracao, SDL_Color cor);
 
     [[nodiscard]] static Vector2 CentroDoEstado(int q);
 
@@ -75,12 +76,12 @@ private:
 
     Automato::Leitura mLeitura;
     Momento mMomento = Momento::Anuncio;
+    int mTrocas = 0;                  ///< quantos intercambios a fase ja teve
     bool mNoAutomato = false;
     bool mAutomatoFormado = false;
     float mProximoPasso = 0.0f;
     std::string mAnuncioDoAutomato;   ///< o da fase em fases.json, devolvido no fim
 
-    std::optional<Vector2> mAlvo;
 
     /// Formando o automato: de onde sai o que nasce, e com que cara.
     bool mFormando = false;
@@ -96,11 +97,16 @@ private:
     static constexpr float kPasso = 1.1f;
     static constexpr float kVeredito = 1.3f;
 
+    /// Quanto do passo ele ainda gasta chegando ao estado: o aviso do proximo comeca depois.
+    static constexpr float kChegando = 0.3f;
+
     // ---- O compilador da fase 2 ----
 
     void AtualizarCompilador(float deltaTime);
     void ComecarRodada(int rodada, float inicio);
-    void DesenharArestas();
+    /// A arvore: as arestas, como as setas do automato, e o no que vai virar instrucao, 't' segundos
+    /// depois de a rodada comecar, com o arco que se enche ate ela sair.
+    void DesenharArvore(float t);
 
     /// Dispara 'gatilho' de 'onde', no rumo 'rumo' - ou mirado no aluno, sem rumo -, com a cara
     /// 'cara' no que nascer. Devolve o que nasceu.
@@ -127,7 +133,6 @@ private:
     std::vector<BossProjectile*> mLexemas;   ///< a ficha de cada token caindo, por indice
     bool mFilaParada = false;            ///< os tokens ja pararam para o parser
 
-    void CriarLinhas();
 
     /// Disparando de um lugar (DispararDe): de onde e para onde sai o que
     /// nasce, com que cara, e quem nasceu.
@@ -139,6 +144,9 @@ private:
 
     /// Quao depressa um no chega ao lugar dele na arvore (Ancora::Aproximar).
     static constexpr float kRapidezDoNo = 9.0f;
+
+    /// O raio do anel de um no, no desenho (gerar_vladimir.py).
+    static constexpr float kRaioDoNo = 20.0f;
 
     // ---- A fita da fase 3 ----
 

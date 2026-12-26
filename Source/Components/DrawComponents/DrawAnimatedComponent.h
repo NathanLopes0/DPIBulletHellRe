@@ -34,6 +34,11 @@ public:
     void AddAnimation(const std::string& name, const std::vector<int>& images);
     /// Se a folha tem uma animacao com esse nome (AddAnimation).
     [[nodiscard]] bool TemAnimacao(const std::string& name) const { return mAnimations.count(name) > 0; }
+    /// Quantos quadros ela tem; 0 se a folha nao a tem.
+    [[nodiscard]] int QuadrosDe(const std::string& name) const {
+        const auto it = mAnimations.find(name);
+        return it == mAnimations.end() ? 0 : static_cast<int>(it->second.size());
+    }
 
     /// Troca a folha de sprites desta componente.
     void LoadSpriteSheet(const std::string& texturePath, const std::string& dataPath);
@@ -45,6 +50,10 @@ public:
     /// Um brilho na cor 'cor', por fora do contorno, ate 'alcance' pixels de tela alem do desenho:
     /// na dupla, o do projetil que vai num aluno (Battle::MarcarOCaminhoDosAlunos).
     void DefinirBrilho(bool ligado, SDL_Color cor = SDL_Color{0, 0, 0, 0}, int alcance = 0);
+
+    /// O corpo deste desenho em volta do ator, que nao sai do lugar (Balanco.h): inclinado 'inclinacao'
+    /// graus para a direita, 'recuo' px para os pes e 'respiro' px mais alto, com os pes no chao.
+    void DefinirBalanco(float inclinacao, float recuo, float respiro);
 
     /// O rastro do modo deus (Poder::Tipo::ModoDeus): a cada kEntreEcos uma copia do desenho fica para
     /// tras, tingida da cor seguinte do arco-iris (Hud::ArcoIris), e some em kVidaDoEco. Desligado, as
@@ -58,6 +67,13 @@ public:
     void DefinirRastroDeCor(bool ligado, SDL_Color cor);
 
 private:
+    /// Os graus do desenho, no sentido do SDL (horario): o giro do ator mais a inclinacao do corpo.
+    [[nodiscard]] double Angulo() const;
+
+    float mInclinacao = 0.0f;
+    float mRecuo = 0.0f;
+    float mRespiro = 0.0f;
+
     /// O quadro da folha e o retangulo na tela do desenho de agora; false sem desenho.
     bool QuadroAtual(SDL_Rect& quadro, SDL_Rect& destino) const;
     void DesenharEcos(SDL_Renderer* renderer);
@@ -86,7 +102,7 @@ private:
 
     /// A silhueta da folha deslocada 'distancia' pixels nas oito direcoes, na cor 'cor': e do que o
     /// contorno e o brilho sao feitos.
-    void DesenharSilhueta(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_Rect& destino,
+    void DesenharSilhueta(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_FRect& destino,
                           double angulo, SDL_RendererFlip flip, int distancia, SDL_Color cor);
     /// A silhueta da folha (Game::LoadSilhueta), carregada so na primeira vez que alguem a usa.
     SDL_Texture* Silhueta();

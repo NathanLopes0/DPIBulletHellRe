@@ -7,6 +7,7 @@
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Entrada/Painel.h"
 #include "../Aluno/Sessao.h"
 #include "../Motor/Game.h"
@@ -40,10 +41,9 @@ void TrocaDeAlunos::Load() {
 
     CriarFundoDoCorredor(*this);
 
-    const std::string rodape = Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                                               {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                                               {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}},
-                                              mGame->JeitoDoRodape());
+    const std::vector<Painel::Acao> rodape{Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo),
+                                           {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                                           {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"}};
     PainelDeMenu::Medidas medidas;
     medidas.larguraDaPlaca = kLargura;
     medidas.alturaDaPlaca = PainelDeMenu::AlturaPara(kLinhas);
@@ -51,7 +51,7 @@ void TrocaDeAlunos::Load() {
     mPainel = std::make_unique<PainelDeMenu>(*this, mFonte.get(), " ",
                                              std::vector<std::string>(kNomes, kNomes + kQuantas), rodape,
                                              kLinhas, medidas);
-    mPainel->SetTitulo("TROCAR ALUNO(S)", Vector3(1.0f, 0.86f, 0.42f));
+    mPainel->SetTitulo("TROCAR QUEM JOGA", Vector3(1.0f, 0.86f, 0.42f));
     mPainel->SetLinhas({"Quem joga agora? Escolha o modo e entre com a matrícula.",
                         "O progresso de quem estava jogando já está guardado."});
     mPainel->Selecionar(mSelecionada);
@@ -76,11 +76,13 @@ void TrocaDeAlunos::OnProcessInput(const Uint8* keyState) {
     if (passo != 0 && mPainel) {
         mSelecionada = (mSelecionada + passo + kQuantas) % kQuantas;
         mPainel->Selecionar(mSelecionada);
+        SonsDeMenu::Mudar(mGame);
     }
 
     const bool confirmar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Um)
                         || keyState[SDL_SCANCODE_RETURN] || keyState[SDL_SCANCODE_KP_ENTER];
     if (mBordaConfirmar.Bateu(confirmar)) {
+        SonsDeMenu::Confirmar(mGame);
         // Como no menu principal: as sessoes sao refeitas, e a entrada comeca do primeiro aluno.
         mGame->DefinirModoDeJogo(kModos[mSelecionada]);
         mGame->RequestSceneChange(SceneType::Identificacao);

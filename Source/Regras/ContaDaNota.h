@@ -31,8 +31,18 @@ namespace Nota {
         [[nodiscard]] float PorJogador(float bruto) const;
 
         /// Soma um ganho bruto, inteiro: o que e de um jogador passa antes por PorJogador. O teto cai
-        /// com os acertos sofridos (Nota::Somar). O que passa da nota cheia vai para a extra.
+        /// com os acertos sofridos (Nota::Somar). O que passa da nota cheia vai para a extra. Vale vezes o
+        /// fator de DefinirGanho.
         void Subir(float bruto);
+
+        /// O professor que so da nota no que ele entrega (Boss::SoPagaNoQueEntrega): dai em diante, o que Subir
+        /// e PagarAcertos pagariam nao sobe a nota, e fica guardado com ele, bruto, ate Resgatar.
+        void GuardarOsGanhos() { mGuarda = true; }
+        /// Tira do que esta guardado 'quanto' de bruto, e devolve true; sem tanto, nao tira nada.
+        bool Resgatar(float quanto);
+        [[nodiscard]] float Guardado() const { return mGuardado; }
+        /// Sobe a nota como Subir, mesmo com os ganhos guardados: o que o professor entregou.
+        void Entregar(float bruto);
 
         /// Cobra um acerto sofrido: a perda dividida e aliviada (Nota::PerdaPorJogador), vezes
         /// 'multiplicador'. Devolve quanto a nota caiu - perto do zero, menos que a perda. A extra
@@ -42,6 +52,8 @@ namespace Nota {
         /// Um aluno gastou o Ponto Extra: a sobrecarga vale os acertos que ele daria nela
         /// (PontoExtra::NotaDepois), repartidos como os de um jogador.
         void GastarPontoExtra();
+        /// A nota sobe como com mais 'quantos' acertos no professor, um a um pela curva.
+        void PagarAcertos(int quantos);
 
         /// A fase em curso acabou. Sem acerto sofrido nela, paga o bonus de fase limpa vezes 'fator'
         /// (Boss::FatorDaFaseLimpa: 1, a nao ser num chefe de mais fases) e devolve true. Com 'fator'
@@ -66,18 +78,24 @@ namespace Nota {
         /// A nota em 'nota', sem conta nenhuma. So a simulacao faz isto (--fim-nota).
         void Definir(const float nota) { mNota = nota; }
 
-        /// O ajuste automatico de dificuldade (Ajuste.h): cada acerto sofrido tira 'fatorDaPerda' do
-        /// que tiraria. 1 e a prova de sempre.
+        /// O ajuste automatico de dificuldade e o aperto do semestre (Ajuste.h): cada acerto sofrido tira
+        /// 'fatorDaPerda' do que tiraria. 1 e a prova de sempre.
         void DefinirAlivio(const float fatorDaPerda) { mFatorDaPerda = fatorDaPerda; }
+        /// O aperto da dupla no semestre (Ajuste::ComADupla): tudo o que sobe a nota vale 'fatorDoGanho' do
+        /// que valeria. 1 e a prova de sempre.
+        void DefinirGanho(const float fatorDoGanho) { mFatorDoGanho = fatorDoGanho; }
 
     private:
         float mNota;
         float mExtra = 0.0f;
         float mFatorDaPerda = 1.0f;
+        float mFatorDoGanho = 1.0f;
         std::size_t mJogadores;
         int mAcertosSofridos = 0;
         int mAcertosNaFase = 0;
         bool mPrimeiraFase = true;
         int mFasesLimpas = 0;
+        bool mGuarda = false;
+        float mGuardado = 0.0f;
     };
 }

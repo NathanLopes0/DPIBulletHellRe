@@ -22,7 +22,6 @@ namespace Materias {
     /// O que uma optativa pede alem da regra: o que o aluno ja conquistou no curso.
     enum class TipoDeRequisito {
         Mencao,      ///< 'quantas' materias com a mencao 'mencao' ("ouro", "dificil", ...: Mencoes::PelaChave)
-        Horas,       ///< 'quantas' horas complementares ganhas: a carga, e nao o saldo
         Aprovadas    ///< 'quantas' obrigatorias aprovadas no curso
     };
 
@@ -42,6 +41,8 @@ namespace Materias {
     struct ItemDaExigencia {
         std::string texto;
         bool cumprido = false;
+        /// O que e o desafio pedido (Mencoes::EmPoucasPalavras); vazio no que se explica sozinho.
+        std::string explicacao = {};
     };
 
     struct Desbloqueio {
@@ -50,17 +51,20 @@ namespace Materias {
         std::vector<std::string> materias;   ///< AprovadoEm: os codigos exigidos
         int quantas = 0;                     ///< AprovadasNaColuna
         int coluna = 0;                      ///< AprovadasNaColuna
+        /// AprovadasNaColuna, em vez do numero: a coluna em que esta materia esta ("colunaDe"). O leitor
+        /// a troca por 'coluna' quando a grade esta montada, e a regra acompanha a grade se ela mudar.
+        std::string colunaDe;
 
-        /// So nas optativas: as horas complementares que o aluno gasta para abri-la, depois de
-        /// cumprida a regra. 0: abre so com a regra, como as obrigatorias.
-        int preco = 0;
         /// O que mais a regra pede ("requisitos"), todos juntos: "pelo menos 1 mencao de ouro".
         std::vector<Requisito> requisitos;
     };
 
-    /// A chave da compra de uma optativa na ficha, entre as atividades: "compra@INF480". As horas
-    /// gastas sao a soma dos precos das compradas (Horas::Gastas).
+    /// A chave de uma optativa que o aluno comprou quando elas custavam horas (ate 24/12/2026):
+    /// "compra@INF480". Ninguem mais a ganha, mas quem a tem na ficha continua com a optativa aberta.
     std::string ChaveDaCompra(const std::string& codigo);
+    /// A chave da festa de uma optativa, depois que o aluno a viu abrir (a selecao de fases a festeja
+    /// uma vez so, Curso/FestaDaMatricula.h): "aberta@INF480".
+    std::string ChaveDaAbertura(const std::string& codigo);
     /// A chave de uma materia secreta aberta a mao por quem desenvolve (F10 na selecao de fases):
     /// "liberada@INF216". Com ela na ficha, a materia abre sem a regra.
     std::string ChaveDaLiberacao(const std::string& codigo);
@@ -71,8 +75,19 @@ namespace Materias {
     /// materia secreta abre sem a regra assim que o aluno passa na materia do "atalho" dela.
     std::string ChaveDoAtalho(const std::string& codigo);
 
-    /// A musica de fundo das batalhas que nao pedem outra ("musica" no materias.json).
-    constexpr const char* kMusicaPadrao = "backgroundmusic.ogg";
+    // ---- As musicas (Assets/Sounds, de Ferramentas/gerar_musicas.py) ----
+
+    /// A de fundo das batalhas que nao pedem outra ("musica" no materias.json ou no semestre.json).
+    constexpr const char* kMusicaPadrao = "batalha.ogg";
+    /// A da selecao de fases (Motor/MusicaDasTelas.h).
+    constexpr const char* kMusicaDaSelecao = "selecao.ogg";
+
+    /// A musica de fundo de uma batalha: o arquivo de Assets/Sounds, e se ela foi composta para as fases da luta, uma
+    /// parte para cada uma, e por isso a acompanha (Scenes/Battle/MusicaDaBatalha.h).
+    struct Musica {
+        std::string arquivo;
+        bool porFase = false;
+    };
 
     struct Materia {
         /// A chave estavel. Vai para o save do aluno e para a exportacao do professor.
@@ -87,8 +102,9 @@ namespace Materias {
         /// Quem da a materia. Independente de 'chefe': o TCC e do Hugo e nao tem batalha.
         std::string professor;
 
-        /// A posicao na grade da selecao de fase, a partir de 0. A coluna tambem e o que as regras
-        /// de desbloqueio usam, entao ela e declarada uma vez.
+        /// A coluna na grade da selecao de fases, a partir de 0. Sai dos pre-requisitos: uma depois da
+        /// mais adiantada das que ela pede; as optativas, na ala depois das obrigatorias (MapaDaGrade.h).
+        /// Quem escreve "coluna" no arquivo a fixa a mao: o periodo de uma materia que nao pede nada.
         int coluna = 0;
 
         /// Qual chefe esta materia usa. Vazio = batalha ainda nao feita, que e o caso de seis das
@@ -106,17 +122,27 @@ namespace Materias {
         bool secreta = false;
         /// A fase tutorial (INF 191): joga-se uma vez, na primeira entrada de uma matricula
         /// (Game::IrParaASelecao), e nada mais. Nunca aparece na selecao nem no boletim, nao entra em
-        /// conta nenhuma do curso (as aprovadas, a media, as mencoes, as horas, a prova da semana) e a
+        /// conta nenhuma do curso (as aprovadas, a media, as mencoes, a prova da semana) e a
         /// nota dela nao vai para a ficha.
         bool tutorial = false;
         /// So na secreta: o codigo da materia que, aprovada, a abre para quem digitou o codigo
         /// secreto no menu inicial (ChaveDoAtalho). Vazio: o codigo nao a abre.
         std::string atalho;
-        /// A musica de fundo da batalha, em Assets/Sounds ("secret_stage_bgmusic.ogg"). Vazio: a
-        /// de sempre (kMusicaPadrao).
+        /// A musica de fundo da batalha, em Assets/Sounds ("secreta.ogg"), composta para as
+        /// fases dela. Vazio: a de sempre (kMusicaPadrao).
         std::string musica;
 
         Desbloqueio desbloqueio;
+    };
+
+    /// A musica de fundo de uma batalha: a que a prova do semestre pede ('daProva', de Semestre::Etapa;
+    /// vazia fora dele), senao a da materia, senao a de sempre. 'materia' pode ser nula.
+    Musica MusicaDaBatalha(const Materia* materia, const Musica& daProva);
+
+    /// Quantas das aprovacoes que uma materia pede ja existem: "2 de 3".
+    struct Andamento {
+        int tem = 0;
+        int precisa = 0;   ///< zero: ela nao pede nenhuma
     };
 
     /// A lista lida, mais as consultas que o jogo faz sobre ela.
@@ -160,26 +186,20 @@ namespace Materias {
         [[nodiscard]] std::vector<int> DoGeral() const;
 
         /// Esta materia esta liberada para este progresso? Nao recorre: "aprovado em X" olha a nota
-        /// de X, e nao se X esta desbloqueada. A optativa com preco abre com a regra cumprida e
-        /// comprada.
+        /// de X, e nao se X esta desbloqueada. A optativa comprada quando custava horas continua aberta.
         [[nodiscard]] bool Desbloqueada(int indice, const Progresso& progresso) const;
-        /// So a regra (aprovacoes e requisitos), sem olhar a compra: a optativa com preco ja pode
-        /// ser comprada.
+        /// So a regra: as aprovacoes e os requisitos.
         [[nodiscard]] bool RegraCumprida(int indice, const Progresso& progresso) const;
         /// Se o aluno cumpre este requisito.
         [[nodiscard]] bool Cumpre(const Requisito& r, const Progresso& progresso) const;
-        /// Quanto o aluno ja tem do que o requisito conta (as mencoes, as horas, as aprovacoes).
+        /// Quanto o aluno ja tem do que o requisito conta (as mencoes, as aprovacoes).
         [[nodiscard]] int Contagem(const Requisito& r, const Progresso& progresso) const;
         /// A lista do que a materia pede, item por item, cada um cumprido ou nao: a regra (uma linha
-        /// por materia exigida, ou a das aprovacoes na coluna) e os requisitos. Sem o preco.
+        /// por materia exigida, ou a das aprovacoes na coluna) e os requisitos.
         [[nodiscard]] std::vector<ItemDaExigencia> Itens(int indice, const Progresso& progresso) const;
         /// A materia secreta que este aluno ainda nao abriu, e a fase tutorial: nao se mostram.
         [[nodiscard]] bool Escondida(int indice, const Progresso& progresso) const;
 
-        /// O aluno ja comprou esta optativa?
-        [[nodiscard]] bool Comprada(int indice, const Progresso& progresso) const;
-        /// O preco em horas (0: nao se compra).
-        [[nodiscard]] int PrecoDe(int indice) const;
         /// Liberada para todos estes alunos - a dupla: a materia so abre se estiver aberta para os
         /// dois, e o mapa e o de quem esta mais atras. Sem ninguem, fechada.
         [[nodiscard]] bool DesbloqueadaParaTodos(int indice, const std::vector<const Progresso*>& progressos) const;
@@ -190,8 +210,13 @@ namespace Materias {
         /// So a frase da regra (as aprovacoes), sem os requisitos.
         [[nodiscard]] std::string FraseDaRegra(int indice) const;
 
-        /// Se toda materia desta coluna depende apenas da coluna de tras.
-        [[nodiscard]] bool ColunaDependeDaAnterior(int coluna) const;
+        /// Quanto da regra ja esta cumprido, na conta do mais atrasado destes alunos. So as aprovacoes: os
+        /// requisitos ficam de fora.
+        [[nodiscard]] Andamento AndamentoDe(int indice, const std::vector<const Progresso*>& progressos) const;
+
+        /// Se a regra de 'quem' passa por 'qual': pede a aprovacao nela, ou conta a coluna dela. E o que
+        /// as linhas da selecao de fases mostram.
+        [[nodiscard]] bool Pede(int quem, int qual) const;
     };
 
     /// Interpreta o texto de materias.json. Nunca lanca.

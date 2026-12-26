@@ -1,0 +1,104 @@
+//
+// As regras dos poderes da INF 310, o Vitor (INF310.h).
+//
+
+#include "INF310.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace Aprendizados {
+
+    int Fork::Pid(const int vez) { return vez + 1; }
+
+    void Fork::Rastro::Guardar(const float t, const Vector2 onde) {
+        mPontos.emplace_back(t, onde);
+        // O atraso pede o caminho de kAtraso atras, com folga: o mais velho que ainda cerca esse tempo
+        // fica.
+        constexpr float kFolga = 0.25f;
+        while (mPontos.size() >= 2 && mPontos[1].first <= t - kAtraso - kFolga) mPontos.pop_front();
+    }
+
+    std::optional<Vector2> Fork::Rastro::Em(const float t) const {
+        if (mPontos.empty()) return std::nullopt;
+        if (t <= mPontos.front().first) return mPontos.front().second;
+        if (t >= mPontos.back().first) return mPontos.back().second;
+        // O primeiro guardado depois de 't', e o de antes dele.
+        const auto depois = std::upper_bound(mPontos.begin(), mPontos.end(), t,
+                                             [](const float x, const std::pair<float, Vector2>& p) { return x < p.first; });
+        const auto antes = std::prev(depois);
+        const float entre = depois->first - antes->first;
+        const float u = entre > 0.0f ? (t - antes->first) / entre : 1.0f;
+        return antes->second + (depois->second - antes->second) * u;
+    }
+
+    bool Rpc::Remota(const int n) { return n >= 0 && n % kCadaQuantas == kCadaQuantas - 1; }
+
+    std::optional<Vector2> Rpc::Onde(const Vector2 aluno, const Vector2 professor) {
+        Vector2 rumo = aluno - professor;
+        if (rumo.LengthSq() <= kDoProfessor * kDoProfessor) return std::nullopt;
+        rumo.Normalize();
+        return professor + rumo * kDoProfessor;
+    }
+
+    std::vector<std::size_t> Deadlock::Ciclo(const std::vector<Vector2>& onde) {
+        std::vector<std::size_t> ciclo(onde.size());
+        Vector2 meio(0.0f, 0.0f);
+        for (std::size_t k = 0; k < onde.size(); ++k) {
+            ciclo[k] = k;
+            meio += onde[k] * (1.0f / static_cast<float>(onde.size()));
+        }
+        const auto angulo = [&](const std::size_t k) { return std::atan2(onde[k].y - meio.y, onde[k].x - meio.x); };
+        std::stable_sort(ciclo.begin(), ciclo.end(),
+                         [&](const std::size_t a, const std::size_t b) { return angulo(a) < angulo(b); });
+        return ciclo;
+    }
+
+    bool CondicaoDeCorrida::Cruzam(const Tiro& a, const Tiro& b) {
+        const Vector2 entre = b.onde - a.onde;
+        const float perto = a.raio + b.raio + kFolga;
+        if (entre.LengthSq() > perto * perto) return false;
+        if (Vector2::Dot(entre, b.velocidade - a.velocidade) >= 0.0f) return false;
+        const float rapidez = a.velocidade.Length() * b.velocidade.Length();
+        if (rapidez <= 1.0f) return false;
+        static const float kCosseno = std::cos(Math::ToRadians(kAngulo));
+        return Vector2::Dot(a.velocidade, b.velocidade) <= rapidez * kCosseno;
+    }
+
+    std::optional<std::pair<std::size_t, std::size_t>> CondicaoDeCorrida::Par(const Vector2 aluno,
+                                                                               const std::vector<Tiro>& tiros) {
+        std::vector<std::size_t> perto;
+        for (std::size_t k = 0; k < tiros.size(); ++k) {
+            if ((tiros[k].onde - aluno).LengthSq() <= kAlcance * kAlcance) perto.push_back(k);
+        }
+        std::optional<std::pair<std::size_t, std::size_t>> melhor;
+        float menor = 0.0f;
+        for (std::size_t i = 0; i < perto.size(); ++i) {
+            for (std::size_t j = i + 1; j < perto.size(); ++j) {
+                const Tiro& a = tiros[perto[i]];
+                const Tiro& b = tiros[perto[j]];
+                if (!Cruzam(a, b)) continue;
+                const float d = ((a.onde + b.onde) * 0.5f - aluno).LengthSq();
+                if (melhor && d >= menor) continue;
+                menor = d;
+                melhor = {perto[i], perto[j]};
+            }
+        }
+        return melhor;
+    }
+
+    bool Semaforo::Chegou(const float antes, const float agora, const float porta) {
+        return antes < porta && agora >= porta;
+    }
+
+    int Semaforo::Passaram(const float desde) {
+        if (desde <= 0.0f) return 0;
+        return static_cast<int>(std::floor(desde / kVez + 1.0e-4f));
+    }
+
+    float Produtor::AMais(const int noBolso) { return noBolso <= 0 ? kAMais : 0.0f; }
+
+    bool Produtor::Segura(const int noBolso, const int cabem, const int esperando) {
+        return noBolso >= cabem && esperando < kEspera;
+    }
+}

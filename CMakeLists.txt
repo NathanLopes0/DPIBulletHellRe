@@ -22,6 +22,7 @@ if(DPI_SANITIZE AND NOT MSVC)
 endif()
 
 add_executable(DPIBulletHellRe Source/Motor/main.cpp
+        Ferramentas/icone/icone.rc
         Source/Motor/Game.cpp
         Source/Motor/Game.h
         Source/Motor/Json.h
@@ -42,24 +43,55 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawTextComponent.cpp
         Source/Components/DrawComponents/DrawCaixaComponent.cpp
         Source/Components/DrawComponents/DrawCaixaComponent.h
+        Source/Components/DrawComponents/BotaoEmLinhas.cpp
+        Source/Components/DrawComponents/BotaoEmLinhas.h
+        Source/Components/DrawComponents/DrawRodapeComponent.cpp
+        Source/Components/DrawComponents/DrawRodapeComponent.h
+        Source/Components/DrawComponents/DrawCartaoComponent.cpp
+        Source/Components/DrawComponents/DrawCartaoComponent.h
+        Source/Components/DrawComponents/DrawFaiscasComponent.cpp
+        Source/Components/DrawComponents/DrawFaiscasComponent.h
+        Source/Components/DrawComponents/DrawCursorDeMenuComponent.cpp
+        Source/Components/DrawComponents/DrawCursorDeMenuComponent.h
+        Source/Components/DrawComponents/DrawFiguraDoNivelComponent.cpp
+        Source/Components/DrawComponents/DrawFiguraDoNivelComponent.h
+        Source/Components/DrawComponents/Pixels.h
+        Source/Components/DrawComponents/DrawFolhaComponent.cpp
+        Source/Components/DrawComponents/DrawFolhaComponent.h
+        Source/Components/DrawComponents/DrawSimboloDaClasseComponent.cpp
+        Source/Components/DrawComponents/DrawSimboloDaClasseComponent.h
+        Source/Components/DrawComponents/DrawIconeDoPoderComponent.cpp
+        Source/Components/DrawComponents/DrawIconeDoPoderComponent.h
+        Source/Components/DrawComponents/DrawSimboloDaTrocaComponent.cpp
+        Source/Components/DrawComponents/DrawSimboloDaTrocaComponent.h
+        Source/Components/DrawComponents/DrawIconeDaMelhoriaComponent.cpp
+        Source/Components/DrawComponents/DrawIconeDaMelhoriaComponent.h
+        Source/Components/DrawComponents/SimboloDaClasse.cpp
+        Source/Components/DrawComponents/SimboloDaClasse.h
+        Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.cpp
+        Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent.h
+        Source/Components/DrawComponents/DrawBolhaDaEstrelaComponent.cpp
+        Source/Components/DrawComponents/DrawBolhaDaEstrelaComponent.h
         Source/Components/DrawComponents/DrawLinhasComponent.cpp
         Source/Components/DrawComponents/DrawLinhasComponent.h
         Source/Components/DrawComponents/DrawTextComponent.h
         Source/Components/ColliderComponents/CircleColliderComponent.cpp
         Source/Components/ColliderComponents/CircleColliderComponent.h
+        Source/Components/ColliderComponents/CentroDe.h
         Source/Scenes/MainMenu.cpp
         Source/Scenes/Identificacao.cpp
         Source/Scenes/Identificacao.h
         Source/Scenes/Opcoes.cpp
+        Source/Scenes/PainelDeOpcoes.cpp
         Source/Scenes/TelaDeRanking.cpp
-        Source/Scenes/TelaDasHoras.cpp
-        Source/Scenes/TelaDasHoras.h
         Source/Scenes/TelaDoBoletim.cpp
         Source/Scenes/TelaDoBoletim.h
         Source/Scenes/TelaComoJogar.cpp
         Source/Scenes/TrocaDeAlunos.cpp
         Source/Scenes/EscolhaDoComeco.cpp
         Source/Scenes/EscolhaDoComeco.h
+        Source/Scenes/TelaDeAtualizacao.cpp
+        Source/Scenes/TelaDeAtualizacao.h
         Source/Actors/Teachers/Bosses/Generico.cpp
         Source/Actors/Teachers/Bosses/Generico.h
         Source/Attacks/Tutorial.cpp
@@ -78,9 +110,14 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/FundoDeCena.h
         Source/Scenes/PainelDeMenu.cpp
         Source/Scenes/PainelDeMenu.h
+        Source/Scenes/SonsDeMenu.cpp
+        Source/Scenes/SonsDeMenu.h
+        Source/Scenes/DesenhoDaFesta.cpp
+        Source/Scenes/DesenhoDaFesta.h
         Source/Scenes/TextoDeCena.cpp
         Source/Scenes/TextoDeCena.h
         Source/Scenes/Opcoes.h
+        Source/Scenes/PainelDeOpcoes.h
         Source/Scenes/CriacaoDePersonagem.cpp
         Source/Scenes/CriacaoDePersonagem.h
         Source/Scenes/MainMenu.h
@@ -88,8 +125,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Font.h
         Source/Motor/AudioSystem.cpp
         Source/Motor/AudioSystem.h
+        Source/Motor/MusicaDasTelas.cpp
+        Source/Motor/MusicaDasTelas.h
+        Source/Motor/Cadencia.cpp
+        Source/Motor/Cadencia.h
         Source/Motor/LimiteDeSom.cpp
         Source/Motor/LimiteDeSom.h
+        Source/Motor/LeitorDaMusica.cpp
+        Source/Motor/LeitorDaMusica.h
+        Source/Regras/PartesDaMusica.cpp
+        Source/Regras/PartesDaMusica.h
         Source/Motor/Random.cpp
         Source/Motor/Math.cpp
         Source/Aluno/Progresso.cpp
@@ -111,6 +156,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Branco.h
         Source/Regras/Juntos.cpp
         Source/Regras/Juntos.h
+        Source/Regras/Balanco.cpp
+        Source/Regras/Balanco.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
         Source/Regras/PoseDoFerreira.cpp
@@ -135,11 +182,33 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Entrada/Teclado.h
         Source/Motor/Gabinete.cpp
         Source/Motor/Gabinete.h
+        Source/Motor/Atualizacao.cpp
+        Source/Motor/Atualizacao.h
+        Source/Motor/Atualizador.cpp
+        Source/Motor/Atualizador.h
+        Source/Motor/SistemaDoAtualizador.h
+        Source/Motor/SistemaDoAtualizadorWindows.cpp
+        Source/Motor/SistemaDoAtualizadorLinux.cpp
         Source/Interface/Pausa.cpp
         Source/Interface/Resultado.cpp
         Source/Interface/Devolutiva.cpp
         Source/Interface/Devolutiva.h
         Source/Interface/Resultado.h
+        Source/Interface/QuadroDoSemestre.cpp
+        Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDosPoderes.cpp
+        Source/Interface/QuadroDosPoderes.h
+        Source/Interface/QuadroDosCosmeticos.cpp
+        Source/Interface/QuadroDosCosmeticos.h
+        Source/Interface/Enfeites.cpp
+        Source/Interface/Enfeites.h
+        Source/Interface/QuadroDasMelhorias.cpp
+        Source/Interface/QuadroDasMelhorias.h
+        Source/Interface/SemestreAparece.cpp
+        Source/Interface/SemestreAparece.h
+        Source/Interface/SubstitutivaChega.h
+        Source/Interface/NasPilastras.cpp
+        Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/ManualArquivo.cpp
@@ -155,6 +224,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Configuracao.h
         Source/Entrada/Painel.cpp
         Source/Entrada/Painel.h
+        Source/Entrada/Controles.cpp
+        Source/Entrada/Controles.h
         Source/Entrada/MapaDoManche.cpp
         Source/Entrada/MapaDoManche.h
         Source/Entrada/CodigoSecreto.cpp
@@ -162,13 +233,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Entrada/Manches.cpp
         Source/Entrada/Manches.h
         Source/Entrada/Borda.h
+        Source/Entrada/EixoDoManche.h
         Source/Aluno/Sessao.cpp
         Source/Aluno/Sessao.h
         Source/Aluno/Ranking.cpp
-        Source/Aluno/Horas.cpp
         Source/Aluno/Rival.cpp
         Source/Aluno/Rival.h
-        Source/Aluno/Horas.h
         Source/Aluno/ProvaDaSemana.cpp
         Source/Aluno/ProvaDaSemana.h
         Source/Aluno/Mencoes.cpp
@@ -181,10 +251,97 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Materias.cpp
         Source/Curso/MapaDaGrade.cpp
         Source/Curso/MapaDaGrade.h
+        Source/Curso/CaminhoDaGrade.cpp
+        Source/Curso/CaminhoDaGrade.h
         Source/Curso/FestaDaMatricula.cpp
         Source/Curso/FestaDaMatricula.h
         Source/Curso/Revelacao.cpp
         Source/Curso/Revelacao.h
+        Source/Curso/Aprendizados/Aprendizados.h
+        Source/Curso/Aprendizados/Catalogo.cpp
+        Source/Curso/Aprendizados/Catalogo.h
+        Source/Curso/Aprendizados/Caderno.cpp
+        Source/Curso/Aprendizados/Caderno.h
+        Source/Curso/Aprendizados/Cartas.cpp
+        Source/Curso/Aprendizados/Cartas.h
+        Source/Curso/Aprendizados/Combos.cpp
+        Source/Curso/Aprendizados/Combos.h
+        Source/Curso/Aprendizados/Estrelas.cpp
+        Source/Curso/Aprendizados/Estrelas.h
+        Source/Curso/Aprendizados/Foco.cpp
+        Source/Curso/Aprendizados/Foco.h
+        Source/Curso/Aprendizados/Andares.cpp
+        Source/Curso/Aprendizados/Andares.h
+        Source/Curso/Aprendizados/Conexoes.cpp
+        Source/Curso/Aprendizados/Conexoes.h
+        Source/Curso/Aprendizados/Ritmo.cpp
+        Source/Curso/Aprendizados/Ritmo.h
+        Source/Curso/Aprendizados/Alvos.cpp
+        Source/Curso/Aprendizados/Alvos.h
+        Source/Curso/Aprendizados/Rumo.cpp
+        Source/Curso/Aprendizados/Rumo.h
+        Source/Curso/Aprendizados/Raspoes.cpp
+        Source/Curso/Aprendizados/Raspoes.h
+        Source/Curso/Aprendizados/Sinais.cpp
+        Source/Curso/Aprendizados/Sinais.h
+        Source/Curso/Aprendizados/Poderes/INF213.cpp
+        Source/Curso/Aprendizados/Poderes/INF213.h
+        Source/Curso/Aprendizados/Poderes/INF220.cpp
+        Source/Curso/Aprendizados/Poderes/INF220.h
+        Source/Curso/Aprendizados/Poderes/INF250.cpp
+        Source/Curso/Aprendizados/Poderes/INF250.h
+        Source/Curso/Aprendizados/Poderes/INF321.cpp
+        Source/Curso/Aprendizados/Poderes/INF321.h
+        Source/Curso/Aprendizados/Poderes/INF331.cpp
+        Source/Curso/Aprendizados/Poderes/INF331.h
+        Source/Curso/Aprendizados/Poderes/INF332.cpp
+        Source/Curso/Aprendizados/Poderes/INF332.h
+        Source/Curso/Aprendizados/Poderes/INF340.cpp
+        Source/Curso/Aprendizados/Poderes/INF340.h
+        Source/Curso/Aprendizados/Poderes/INF110.cpp
+        Source/Curso/Aprendizados/Poderes/INF110.h
+        Source/Curso/Aprendizados/Poderes/INF310.cpp
+        Source/Curso/Aprendizados/Poderes/INF310.h
+        Source/Curso/Aprendizados/Poderes/INF425.cpp
+        Source/Curso/Aprendizados/Poderes/INF425.h
+        Source/Curso/Aprendizados/Poderes/INF221.cpp
+        Source/Curso/Aprendizados/Poderes/INF221.h
+        Source/Curso/Aprendizados/Poderes/INF420.cpp
+        Source/Curso/Aprendizados/Poderes/INF420.h
+        Source/Curso/Aprendizados/Poderes/INF451.cpp
+        Source/Curso/Aprendizados/Poderes/INF451.h
+        Source/Curso/Aprendizados/Poderes/CombosEmCampo.cpp
+        Source/Curso/Aprendizados/Poderes/CombosEmCampo.h
+        Source/Curso/Aprendizados/Previas/Previa.cpp
+        Source/Curso/Aprendizados/Previas/Previa.h
+        Source/Curso/Aprendizados/Previas/PreviasDosPoderes.h
+        Source/Curso/Aprendizados/Previas/Desenho.cpp
+        Source/Curso/Aprendizados/Previas/Desenho.h
+        Source/Curso/Aprendizados/Previas/INF213.cpp
+        Source/Curso/Aprendizados/Previas/INF220.cpp
+        Source/Curso/Aprendizados/Previas/INF250.cpp
+        Source/Curso/Aprendizados/Previas/INF321.cpp
+        Source/Curso/Aprendizados/Previas/INF331.cpp
+        Source/Curso/Aprendizados/Previas/INF332.cpp
+        Source/Curso/Aprendizados/Previas/INF340.cpp
+        Source/Curso/Aprendizados/Previas/INF110.cpp
+        Source/Curso/Aprendizados/Previas/INF310.cpp
+        Source/Curso/Aprendizados/Previas/INF425.cpp
+        Source/Curso/Aprendizados/Previas/INF221.cpp
+        Source/Curso/Aprendizados/Previas/INF420.cpp
+        Source/Curso/Aprendizados/Previas/INF451.cpp
+        Source/Curso/Semestre.cpp
+        Source/Curso/Semestre.h
+        Source/Curso/Agravantes/Agravantes.cpp
+        Source/Curso/Agravantes/Agravantes.h
+        Source/Curso/Agravantes/Zonas.cpp
+        Source/Curso/Agravantes/Zonas.h
+        Source/Curso/SemestreArquivo.cpp
+        Source/Curso/SemestreArquivo.h
+        Source/Curso/SemestreGuardado.cpp
+        Source/Curso/SemestreGuardado.h
+        Source/Curso/SemestreGuardadoArquivo.cpp
+        Source/Curso/SemestreGuardadoArquivo.h
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
@@ -201,6 +358,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Destaque.cpp
         Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
@@ -208,12 +366,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Daltonismo.h
         Source/Motor/Daltonizar.cpp
         Source/Motor/Daltonizar.h
+        Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
+        Source/Interface/BolhaDaEstrela.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
         Source/Interface/Botoes.cpp
         Source/Interface/Botoes.h
+        Source/Interface/Rodape.cpp
+        Source/Interface/Rodape.h
         Source/Interface/DicaDaColuna.cpp
         Source/Interface/DicaDaColuna.h
         Source/Regras/Acerto.cpp
@@ -222,10 +384,17 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Pesquisa/Tentativas.h
         Source/Pesquisa/Experimento.cpp
         Source/Pesquisa/Experimento.h
+        Source/Pesquisa/DadosDoSemestre.cpp
+        Source/Pesquisa/DadosDoSemestre.h
+        Source/Pesquisa/ResumoDoSemestre.cpp
         Source/Simulacao/Simulacao.cpp
         Source/Simulacao/Simulacao.h
         Source/Pesquisa/TentativasArquivo.cpp
         Source/Pesquisa/TentativasArquivo.h
+        Source/Pesquisa/PlanilhaNoDisco.cpp
+        Source/Pesquisa/PlanilhaNoDisco.h
+        Source/Pesquisa/DadosDoSemestreArquivo.cpp
+        Source/Pesquisa/DadosDoSemestreArquivo.h
         Source/Personagem/Personagens.cpp
         Source/Personagem/Personagens.h
         Source/Personagem/PersonagensArquivo.cpp
@@ -244,6 +413,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/MateriasArquivo.h
         Source/Aluno/Ficha.cpp
         Source/Aluno/Ficha.h
+        Source/Aluno/RecordeDoSemestre.cpp
+        Source/Aluno/RecordeDoSemestre.h
+        Source/Aluno/Cosmeticos.cpp
+        Source/Aluno/Cosmeticos.h
+        Source/Aluno/HorasDoSemestre.cpp
+        Source/Aluno/HorasDoSemestre.h
         Source/Aluno/FichaArquivo.cpp
         Source/Aluno/FichaArquivo.h
         Source/Motor/ConfiguracaoArquivo.cpp
@@ -256,11 +431,73 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/Fontes.h
         Source/Motor/EscalaDaTela.h
         Source/Scenes/StageSelect.cpp
+        Source/Scenes/Selecao/CameraDaGrade.cpp
+        Source/Scenes/Selecao/CameraDaGrade.h
+        Source/Scenes/Selecao/CarimboDaMatricula.cpp
+        Source/Scenes/Selecao/CarimboDaMatricula.h
+        Source/Scenes/Selecao/CartaoDaMateria.cpp
+        Source/Scenes/Selecao/CartaoDaMateria.h
+        Source/Scenes/Selecao/CartaoDaProvaDaSemana.cpp
+        Source/Scenes/Selecao/CartaoDaProvaDaSemana.h
+        Source/Scenes/Selecao/CursorDaGrade.cpp
+        Source/Scenes/Selecao/CursorDaGrade.h
+        Source/Scenes/Selecao/LigacoesDaGrade.cpp
+        Source/Scenes/Selecao/LigacoesDaGrade.h
+        Source/Scenes/Selecao/LugarDaSecreta.cpp
+        Source/Scenes/Selecao/LugarDaSecreta.h
+        Source/Scenes/Selecao/MateriaAberta.cpp
+        Source/Scenes/Selecao/MateriaAberta.h
+        Source/Scenes/Selecao/PainelDaOptativa.cpp
+        Source/Scenes/Selecao/PainelDaOptativa.h
+        Source/Scenes/Selecao/PerguntaDeSaida.cpp
+        Source/Scenes/Selecao/PerguntaDeSaida.h
+        Source/Scenes/Selecao/RevelacaoDaSecreta.cpp
+        Source/Scenes/Selecao/RevelacaoDaSecreta.h
+        Source/Scenes/Selecao/RotulosDaGrade.cpp
+        Source/Scenes/Selecao/RotulosDaGrade.h
         Source/Scenes/EscolhaDoOrientador.cpp
+        Source/Scenes/FileiraDeBroches.cpp
+        Source/Scenes/FileiraDeBroches.h
         Source/Scenes/SelosDeMencao.cpp
         Source/Scenes/SelosDeMencao.h
+        Source/Scenes/EntradaEmFila.cpp
+        Source/Scenes/EntradaEmFila.h
+        Source/Scenes/RevelacaoDoSemestre.cpp
+        Source/Scenes/RevelacaoDoSemestre.h
         Source/Scenes/EscolhaDaDificuldade.cpp
         Source/Scenes/EscolhaDaDificuldade.h
+        Source/Scenes/ChegadaDaSubstitutiva.cpp
+        Source/Scenes/ChegadaDaSubstitutiva.h
+        Source/Scenes/TelaDoSemestre.cpp
+        Source/Scenes/TelaDoSemestre.h
+        Source/Scenes/EscolhaDoAprendizado.cpp
+        Source/Scenes/EscolhaDoAprendizado.h
+        Source/Scenes/MesaDeCartas.cpp
+        Source/Scenes/MesaDeCartas.h
+        Source/Scenes/PreviaDoPoder.cpp
+        Source/Scenes/PreviaDoPoder.h
+        Source/Scenes/PainelDosPoderes.cpp
+        Source/Scenes/PainelDosPoderes.h
+        Source/Scenes/TelaDosPoderes.cpp
+        Source/Scenes/TelaDosPoderes.h
+        Source/Aluno/CosmeticosArquivo.cpp
+        Source/Aluno/CosmeticosArquivo.h
+        Source/Scenes/BotaoDasHoras.cpp
+        Source/Scenes/BotaoDasHoras.h
+        Source/Scenes/EnfeitesDoAluno.cpp
+        Source/Scenes/EnfeitesDoAluno.h
+        Source/Scenes/TelaDosCosmeticos.cpp
+        Source/Scenes/TelaDosCosmeticos.h
+        Source/Scenes/ListaDeCosmeticos.cpp
+        Source/Scenes/ListaDeCosmeticos.h
+        Source/Components/DrawComponents/DrawFigurinhasComponent.cpp
+        Source/Components/DrawComponents/DrawFigurinhasComponent.h
+        Source/Components/DrawComponents/DrawRecorteComponent.cpp
+        Source/Components/DrawComponents/DrawRecorteComponent.h
+        Source/Scenes/TelaDasMelhorias.cpp
+        Source/Scenes/TelaDasMelhorias.h
+        Source/Scenes/ListaDeMelhorias.cpp
+        Source/Scenes/ListaDeMelhorias.h
         Source/Actors/Orientador/Orientador.cpp
         Source/Actors/Orientador/PoderEmCampo.cpp
         Source/Actors/Orientador/PoderEmCampo.h
@@ -280,8 +517,14 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/RegistroDaTentativa.h
         Source/Scenes/Battle/RelatorioDaSimulacao.cpp
         Source/Scenes/Battle/RelatorioDaSimulacao.h
+        Source/Scenes/Battle/MedidaDoSemestre.cpp
+        Source/Scenes/Battle/MedidaDoSemestre.h
         Source/Scenes/Battle/ClaroesDaMoldura.cpp
         Source/Scenes/Battle/ClaroesDaMoldura.h
+        Source/Scenes/Battle/MusicaDaBatalha.cpp
+        Source/Scenes/Battle/MusicaDaBatalha.h
+        Source/Scenes/Battle/FundoDaBatalha.cpp
+        Source/Scenes/Battle/FundoDaBatalha.h
         Source/Scenes/Battle/Colisoes.cpp
         Source/Scenes/Battle/Colisoes.h
         Source/Scenes/Battle/DesenhoSobreOsAlunos.cpp
@@ -294,8 +537,142 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/ContagemDaProva.h
         Source/Scenes/Battle/DevolutivaDaBatalha.cpp
         Source/Scenes/Battle/DevolutivaDaBatalha.h
+        Source/Scenes/Battle/EfeitoDaTroca.cpp
+        Source/Scenes/Battle/EfeitoDaTroca.h
         Source/Scenes/Battle/EfeitosDaBatalha.cpp
         Source/Scenes/Battle/EfeitosDaBatalha.h
+        Source/Scenes/Battle/AprendizadosEmCampo.cpp
+        Source/Scenes/Battle/Agravantes/AgravanteEmCampo.cpp
+        Source/Scenes/Battle/Agravantes/AgravanteEmCampo.h
+        Source/Scenes/Battle/Agravantes/ZonasEmCampo.cpp
+        Source/Scenes/Battle/Agravantes/ZonasEmCampo.h
+        Source/Scenes/Battle/Agravantes/MapaDeCalor.cpp
+        Source/Scenes/Battle/Agravantes/Overfitting.cpp
+        Source/Scenes/Battle/Agravantes/Deadlock.cpp
+        Source/Scenes/Battle/Agravantes/Paginacao.cpp
+        Source/Scenes/Battle/Agravantes/Convolucao.cpp
+        Source/Scenes/Battle/Agravantes/LacoInfinito.cpp
+        Source/Scenes/Battle/Agravantes/Vazamento.cpp
+        Source/Scenes/Battle/Agravantes/Mutacao.cpp
+        Source/Scenes/Battle/Agravantes/ScopeCreep.cpp
+        Source/Scenes/Battle/Agravantes/Recursao.cpp
+        Source/Scenes/Battle/Agravantes/Fita.cpp
+        Source/Scenes/Battle/Agravantes/PopUp.cpp
+        Source/Scenes/Battle/Agravantes/Barramento.cpp
+        Source/Scenes/Battle/Agravantes/PlanoDeCorte.cpp
+        Source/Scenes/Battle/AprendizadosEmCampo.h
+        Source/Scenes/Battle/CosmeticosEmCampo.cpp
+        Source/Scenes/Battle/CosmeticosEmCampo.h
+        Source/Scenes/Battle/MelhoriasEmCampo.cpp
+        Source/Scenes/Battle/MelhoriasEmCampo.h
+        Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Campo.h
+        Source/Scenes/Battle/PoderesDoAluno/TirosDoProfessor.cpp
+        Source/Scenes/Battle/PoderesDoAluno/TirosDoProfessor.h
+        Source/Scenes/Battle/PoderesDoAluno/RaspaoEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/RaspaoEmCampo.h
+        Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.h
+        Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.h
+        Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Overclock.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Agentes.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Retropropagacao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Neuronio.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Guardrails.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Alucinacao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Snapshot.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Select.cpp
+        Source/Scenes/Battle/PoderesDoAluno/OrderBy.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Rollback.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Distinct.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Limit.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Avl.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Lista.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Heap.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Pilha.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Pipeline.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Predicao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Ecc.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Hlt.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Turing.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Kleene.cpp
+        Source/Scenes/Battle/PoderesDoAluno/NaoDeterminismo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Rejeita.cpp
+        Source/Scenes/Battle/PoderesDoAluno/EstadoMorto.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Divisao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Guloso.cpp
+        Source/Scenes/Battle/PoderesDoAluno/FechoConvexo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/NRainhas.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Particao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Css.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Promise.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Bolha.cpp
+        Source/Scenes/Battle/PoderesDoAluno/NaoEncontrado.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Redirecionado.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Preguicosa.cpp
+        Source/Scenes/Battle/PoderesDoAluno/DuckTyping.cpp
+        Source/Scenes/Battle/PoderesDoAluno/TryCatch.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ColetorDeLixo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Escopo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Return.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Ponteiro.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Malloc.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Breakpoint.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ErroDeCompilacao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Fork.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Rpc.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Deadlock.cpp
+        Source/Scenes/Battle/PoderesDoAluno/CondicaoDeCorrida.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Semaforo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Regressao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Correlacao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Outlier.cpp
+        Source/Scenes/Battle/PoderesDoAluno/KMedias.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Histograma.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Observer.cpp
+        Source/Scenes/Battle/PoderesDoAluno/BalaDePrata.cpp
+        Source/Scenes/Battle/PoderesDoAluno/CasoDeBorda.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Testes.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Kanban.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Swap.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Chmod.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Kill9.cpp
+        Source/Scenes/Battle/PoderesDoAluno/RoundRobin.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Trigger.cpp
+        Source/Scenes/Battle/PoderesDoAluno/VetorDinamico.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Dma.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Bombeamento.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Mochila.cpp
+        Source/Scenes/Battle/PoderesDoAluno/LocalStorage.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Sobrecarga.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Acumulador.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Produtor.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Reforco.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Bootstrap.cpp
+        Source/Scenes/Battle/PoderesDoAluno/EntregaContinua.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Overcommit.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Join.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Recursao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Simd.cpp
+        Source/Scenes/Battle/PoderesDoAluno/PalavraVazia.cpp
+        Source/Scenes/Battle/PoderesDoAluno/BuscaBinaria.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Polling.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Gerador.cpp
+        Source/Scenes/Battle/PoderesDoAluno/While.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Mutex.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Lote.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Amostragem.cpp
+        Source/Scenes/Battle/PoderesDoAluno/CodeFreeze.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Sleep.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Compilacao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/OffByOne.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Redundancia.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Interrupcao.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Overflow.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ModoKernel.cpp
+        Source/Scenes/Battle/PoderesDoAluno/Conexoes.cpp
         Source/Scenes/Battle/FaixaDaNota.cpp
         Source/Scenes/Battle/FaixaDaNota.h
         Source/Scenes/Battle/MolduraDoCampo.cpp
@@ -307,12 +684,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/ExtrasDaPausa.h
         Source/Scenes/Battle/BarraDoVolume.cpp
         Source/Scenes/Battle/BarraDoVolume.h
+        Source/Scenes/Battle/GradeDoSemestre.cpp
+        Source/Scenes/Battle/GradeDoSemestre.h
         Source/Scenes/Battle/PlacarDaFase.cpp
         Source/Scenes/Battle/PlacarDaFase.h
         Source/Scenes/Battle/RelogioDaFase.cpp
         Source/Scenes/Battle/RelogioDaFase.h
         Source/Scenes/Battle/TelaDoResultado.cpp
         Source/Scenes/Battle/TelaDoResultado.h
+        Source/Scenes/Battle/FormaturaNasPilastras.cpp
+        Source/Scenes/Battle/FormaturaNasPilastras.h
         Source/Scenes/Battle/Battle.h
         Source/Actors/Teachers/Boss.cpp
         Source/Actors/Teachers/Boss.h
@@ -335,6 +716,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/BossFactory/BossProjectileFactory/FabricaDeProjetil.h
         Source/Scenes/Battle/ProjectileManager.cpp
         Source/Scenes/Battle/ProjectileManager.h
+        Source/Actors/Teachers/PosesDaFolha.h
+        Source/Actors/Teachers/PosesDaFolha.cpp
         Source/Actors/Teachers/BossFactory/IBossFactory.h
         Source/Actors/Teachers/BossFactory/IBossFactory.cpp
         Source/Actors/Teachers/BossFactory/FabricaDeChefe.h
@@ -342,6 +725,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/BossFactory/Chefes.h
         Source/Attacks/IAttackStrategy.h
         Source/Attacks/Behaviors.cpp
+        Source/Attacks/Difusao.cpp
+        Source/Attacks/Difusao.h
         Source/Attacks/PathShapes.cpp
         Source/Attacks/PathShapesArquivo.cpp
         Source/Attacks/RegrasDeAtaque.cpp
@@ -442,8 +827,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Prova.h
         Source/Attacks/Amarracao.cpp
         Source/Attacks/Amarracao.h
-        Source/Attacks/Coercao.cpp
-        Source/Attacks/Coercao.h
+        Source/Attacks/Anel.h
+        Source/Attacks/Conjuntos.cpp
+        Source/Attacks/Conjuntos.h
         Source/Attacks/Termina.cpp
         Source/Attacks/Termina.h
         Source/Attacks/Hanoi.cpp
@@ -460,6 +846,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Paginacao.h
         Source/Attacks/Disco.cpp
         Source/Attacks/Disco.h
+        Source/Attacks/Etapas.h
         Source/Attacks/Agrupamento.cpp
         Source/Attacks/Agrupamento.h
         Source/Attacks/Tipos.cpp
@@ -470,6 +857,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Sobreajuste.h
         Source/Attacks/Confusao.cpp
         Source/Attacks/Confusao.h
+        Source/Attacks/Simplex.cpp
+        Source/Attacks/Simplex.h
+        Source/Attacks/FluxoEmRede.cpp
+        Source/Attacks/FluxoEmRede.h
+        Source/Attacks/BranchAndBound.cpp
+        Source/Attacks/BranchAndBound.h
+        Source/Attacks/Descida.cpp
+        Source/Attacks/Descida.h
+        Source/Attacks/Caramelo.cpp
+        Source/Attacks/Caramelo.h
         Source/Attacks/CameraEscura.cpp
         Source/Attacks/CameraEscura.h
         Source/Attacks/Convolucao.cpp
@@ -496,6 +893,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Intercambio.h
         Source/Attacks/FasesDeAtaque.cpp
         Source/Attacks/FasesDeAtaque.h
+        Source/Attacks/FasesExtras.cpp
+        Source/Attacks/FasesExtras.h
         Source/Attacks/Fase.h
         Source/Attacks/FasesDeAtaqueArquivo.cpp
         Source/Attacks/FasesDeAtaqueArquivo.h
@@ -521,12 +920,20 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/ProgressBarComponent.h
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.cpp
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.h
+        Source/Components/DrawComponents/DrawCemPerdidoComponent.cpp
+        Source/Components/DrawComponents/DrawCemPerdidoComponent.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.h
+        Source/Components/DrawComponents/CenasDoFundo.cpp
+        Source/Components/DrawComponents/CenasDoFundo.h
+        Source/Components/DrawComponents/PincelDoFundo.cpp
+        Source/Components/DrawComponents/PincelDoFundo.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.h
         Source/Components/DrawComponents/DrawRelogioDaFaseComponent.cpp
         Source/Components/DrawComponents/DrawRelogioDaFaseComponent.h
+        Source/Components/DrawComponents/DrawGradeDoSemestreComponent.cpp
+        Source/Components/DrawComponents/DrawGradeDoSemestreComponent.h
         Source/Components/DrawComponents/DrawQuadroComponent.cpp
         Source/Components/DrawComponents/DrawQuadroComponent.h
         Source/Components/DrawComponents/Pincel.h
@@ -536,11 +943,14 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/ExtraPointItem.cpp
         Source/Actors/Teachers/ExtraPointItem.h
         Source/Actors/Teachers/Bosses/Ricardo.cpp
+        Source/Actors/Teachers/Bosses/RicardoCenario.cpp
         Source/Actors/Teachers/Bosses/Ricardo.h
         Source/Actors/Teachers/Bosses/Andre.cpp
         Source/Actors/Teachers/Bosses/Arroyo.cpp
         Source/Actors/Teachers/Bosses/Arroyo.h
         Source/Actors/Teachers/Bosses/Goulart.cpp
+        Source/Actors/Teachers/Bosses/Mauro.cpp
+        Source/Actors/Teachers/Bosses/Mauro.h
         Source/Actors/Teachers/Bosses/Daniel.cpp
         Source/Actors/Teachers/Bosses/Daniel.h
         Source/Actors/Teachers/Bosses/Michel.cpp
@@ -609,6 +1019,13 @@ endif()
 target_compile_definitions(${PROJECT_NAME} PRIVATE DPI_VERSAO="${DPI_VERSAO}")
 
 target_link_libraries(${PROJECT_NAME} ${SDL2_LIBRARIES} SDL2_image::SDL2_image SDL2_mixer::SDL2_mixer SDL2_ttf::SDL2_ttf)
+if(WIN32)
+    # A versao nova procurada ao abrir (Source/Motor/SistemaDoAtualizadorWindows.cpp).
+    target_link_libraries(${PROJECT_NAME} winhttp)
+else()
+    find_package(Threads REQUIRED)
+    target_link_libraries(${PROJECT_NAME} Threads::Threads)
+endif()
 
 # OS EXECUTAVEIS PARA DISTRIBUIR (Ferramentas/executavel-windows.sh e -linux.sh).
 # DPI_SEM_CONSOLE: no Windows, o jogo abre sem a janela preta do console (os SDL_Log
@@ -646,11 +1063,14 @@ add_executable(dpi_tests
         tests/test_arroyo.cpp
         tests/test_goulart.cpp
         tests/test_daniel.cpp
+        tests/test_mauro.cpp
         tests/test_michel.cpp
         tests/test_sabrina.cpp
         tests/test_ferreira.cpp
         tests/test_festa_da_matricula.cpp
+        tests/test_cadencia.cpp
         tests/test_limite_de_som.cpp
+        tests/test_leitor_da_musica.cpp
         tests/test_path_aim.cpp
         tests/test_motion_contract.cpp
         tests/test_investida.cpp
@@ -701,10 +1121,12 @@ add_executable(dpi_tests
         tests/test_funcao.cpp
         tests/test_prova.cpp
         tests/test_amarracao.cpp
-        tests/test_coercao.cpp
+        tests/test_anel.cpp
+        tests/test_conjuntos.cpp
         tests/test_termina.cpp
         tests/test_excecao.cpp
         tests/test_fases.cpp
+        tests/test_fases_extras.cpp
         tests/test_projeteis.cpp
         tests/test_pasta_do_chefe.cpp
         tests/test_arquivos_de_dados.cpp
@@ -714,9 +1136,13 @@ add_executable(dpi_tests
         tests/test_nota.cpp
         tests/test_natal.cpp
         tests/test_titulo.cpp
+        tests/test_destaque.cpp
         tests/test_transicao.cpp
         tests/test_ponto_extra.cpp
+        tests/test_estrelas.cpp
+        tests/test_foco.cpp
         tests/test_ajuda.cpp
+        tests/test_ajudas_puras.cpp
         tests/test_branco.cpp
         tests/test_juntos.cpp
         tests/test_pose_do_professor.cpp
@@ -730,7 +1156,10 @@ add_executable(dpi_tests
         tests/test_tabela.cpp
         tests/test_teclado.cpp
         tests/test_gabinete.cpp
+        tests/test_atualizacao.cpp
         tests/test_painel.cpp
+        tests/test_controles.cpp
+        tests/test_rodape.cpp
         tests/test_mapa_do_manche.cpp
         tests/test_codigo_secreto.cpp
         tests/test_revelacao.cpp
@@ -741,6 +1170,9 @@ add_executable(dpi_tests
         tests/test_ranking.cpp
         tests/test_matricula.cpp
         tests/test_ficha.cpp
+        tests/test_recorde_do_semestre.cpp
+        tests/test_cosmeticos.cpp
+        tests/test_horas_do_semestre.cpp
         tests/test_materias.cpp
         tests/test_orientacao.cpp
         tests/test_escolta.cpp
@@ -754,25 +1186,44 @@ add_executable(dpi_tests
         tests/test_plataforma.cpp
         tests/test_objetivo.cpp
         tests/test_tentativas.cpp
+        tests/test_dados_do_semestre.cpp
         tests/test_experimento.cpp
         tests/test_comunicacao.cpp
         tests/test_simulacao.cpp
         tests/test_conta_da_nota.cpp
         tests/test_leitor_do_menu.cpp
-        tests/test_horas.cpp
         tests/test_rival.cpp
         tests/test_mapa_da_grade.cpp
+        tests/test_caminho_da_grade.cpp
+        tests/test_substitutiva_chega.cpp
         tests/test_ajuste.cpp
         tests/test_prova_da_semana.cpp
+        tests/test_semestre.cpp
+        tests/test_semestre_aparece.cpp
+        tests/test_nas_pilastras.cpp
+        tests/test_semestre_em_dupla.cpp
+        tests/test_semestre_guardado.cpp
+        tests/test_quadro_dos_poderes.cpp
+        tests/test_agravantes.cpp
+        tests/test_zonas.cpp
+        tests/test_poderes_reativos.cpp
+        tests/test_aprendizados.cpp
+        tests/test_sinais_dos_poderes.cpp
+        tests/test_alvos.cpp
+        tests/test_conexoes.cpp
         tests/test_mencoes.cpp
         tests/test_mural.cpp
         tests/test_resultado.cpp
         tests/test_devolutiva.cpp
         tests/test_manual.cpp
+        tests/test_balanco.cpp
         tests/test_borda.cpp
+        tests/test_eixo_do_manche.cpp
         tests/test_barra_da_nota.cpp
+        tests/test_bolha_da_estrela.cpp
         tests/test_hud.cpp
         tests/test_fundo_do_campo.cpp
+        tests/test_aparicao_do_fundo.cpp
         tests/test_personagens.cpp
         tests/test_dica_da_coluna.cpp
         tests/test_exportacao.cpp
@@ -793,6 +1244,8 @@ add_executable(dpi_tests
         Source/Regras/Branco.h
         Source/Regras/Juntos.cpp
         Source/Regras/Juntos.h
+        Source/Regras/Balanco.cpp
+        Source/Regras/Balanco.h
         Source/Regras/PoseDoProfessor.cpp
         Source/Regras/PoseDoProfessor.h
         Source/Regras/PoseDoFerreira.cpp
@@ -817,11 +1270,28 @@ add_executable(dpi_tests
         Source/Entrada/Teclado.h
         Source/Motor/Gabinete.cpp
         Source/Motor/Gabinete.h
+        Source/Motor/Atualizacao.cpp
+        Source/Motor/Atualizacao.h
         Source/Interface/Pausa.cpp
         Source/Interface/Resultado.cpp
         Source/Interface/Devolutiva.cpp
         Source/Interface/Devolutiva.h
         Source/Interface/Resultado.h
+        Source/Interface/QuadroDoSemestre.cpp
+        Source/Interface/QuadroDoSemestre.h
+        Source/Interface/QuadroDosPoderes.cpp
+        Source/Interface/QuadroDosPoderes.h
+        Source/Interface/QuadroDosCosmeticos.cpp
+        Source/Interface/QuadroDosCosmeticos.h
+        Source/Interface/Enfeites.cpp
+        Source/Interface/Enfeites.h
+        Source/Interface/QuadroDasMelhorias.cpp
+        Source/Interface/QuadroDasMelhorias.h
+        Source/Interface/SemestreAparece.cpp
+        Source/Interface/SemestreAparece.h
+        Source/Interface/SubstitutivaChega.h
+        Source/Interface/NasPilastras.cpp
+        Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp
         Source/Interface/Manual.h
         Source/Interface/Pausa.h
@@ -835,6 +1305,8 @@ add_executable(dpi_tests
         Source/Entrada/Painel.cpp
         Source/Scenes/Battle/LeitorDoMenu.cpp
         Source/Entrada/Painel.h
+        Source/Entrada/Controles.cpp
+        Source/Entrada/Controles.h
         Source/Entrada/MapaDoManche.cpp
         Source/Entrada/MapaDoManche.h
         Source/Entrada/CodigoSecreto.cpp
@@ -842,9 +1314,7 @@ add_executable(dpi_tests
         Source/Aluno/Sessao.cpp
         Source/Aluno/Sessao.h
         Source/Aluno/Ranking.cpp
-        Source/Aluno/Horas.cpp
         Source/Aluno/Rival.cpp
-        Source/Aluno/Horas.h
         Source/Aluno/ProvaDaSemana.cpp
         Source/Aluno/ProvaDaSemana.h
         Source/Aluno/Mencoes.cpp
@@ -856,8 +1326,55 @@ add_executable(dpi_tests
         Source/Aluno/Matricula.h
         Source/Curso/Materias.cpp
         Source/Curso/MapaDaGrade.cpp
+        Source/Curso/CaminhoDaGrade.cpp
         Source/Curso/FestaDaMatricula.cpp
         Source/Curso/Revelacao.cpp
+        Source/Curso/Aprendizados/Catalogo.cpp
+        Source/Curso/Aprendizados/Caderno.cpp
+        Source/Curso/Aprendizados/Cartas.cpp
+        Source/Curso/Aprendizados/Combos.cpp
+        Source/Curso/Aprendizados/Estrelas.cpp
+        Source/Curso/Aprendizados/Foco.cpp
+        Source/Curso/Aprendizados/Andares.cpp
+        Source/Curso/Aprendizados/Conexoes.cpp
+        Source/Curso/Aprendizados/Alvos.cpp
+        Source/Curso/Aprendizados/Ritmo.cpp
+        Source/Curso/Aprendizados/Rumo.cpp
+        Source/Curso/Aprendizados/Raspoes.cpp
+        Source/Curso/Aprendizados/Sinais.cpp
+        Source/Curso/Aprendizados/Poderes/INF213.cpp
+        Source/Curso/Aprendizados/Poderes/INF220.cpp
+        Source/Curso/Aprendizados/Poderes/INF250.cpp
+        Source/Curso/Aprendizados/Poderes/INF321.cpp
+        Source/Curso/Aprendizados/Poderes/INF331.cpp
+        Source/Curso/Aprendizados/Poderes/INF332.cpp
+        Source/Curso/Aprendizados/Poderes/INF340.cpp
+        Source/Curso/Aprendizados/Poderes/INF110.cpp
+        Source/Curso/Aprendizados/Poderes/INF310.cpp
+        Source/Curso/Aprendizados/Poderes/INF425.cpp
+        Source/Curso/Aprendizados/Poderes/INF221.cpp
+        Source/Curso/Aprendizados/Poderes/INF451.cpp
+        Source/Curso/Aprendizados/Poderes/INF420.cpp
+        Source/Curso/Aprendizados/Poderes/CombosEmCampo.cpp
+        Source/Curso/Aprendizados/Previas/Previa.cpp
+        Source/Curso/Aprendizados/Previas/Desenho.cpp
+        Source/Curso/Aprendizados/Previas/INF213.cpp
+        Source/Curso/Aprendizados/Previas/INF220.cpp
+        Source/Curso/Aprendizados/Previas/INF250.cpp
+        Source/Curso/Aprendizados/Previas/INF321.cpp
+        Source/Curso/Aprendizados/Previas/INF331.cpp
+        Source/Curso/Aprendizados/Previas/INF332.cpp
+        Source/Curso/Aprendizados/Previas/INF340.cpp
+        Source/Curso/Aprendizados/Previas/INF110.cpp
+        Source/Curso/Aprendizados/Previas/INF310.cpp
+        Source/Curso/Aprendizados/Previas/INF425.cpp
+        Source/Curso/Aprendizados/Previas/INF221.cpp
+        Source/Curso/Aprendizados/Previas/INF420.cpp
+        Source/Curso/Aprendizados/Previas/INF451.cpp
+        Source/Curso/Semestre.cpp
+        Source/Curso/SemestreGuardado.cpp
+        Source/Curso/Agravantes/Agravantes.cpp
+        Source/Curso/Agravantes/Zonas.cpp
         Source/Curso/Materias.h
         Source/Curso/Orientacao.cpp
         Source/Curso/Orientacao.h
@@ -874,6 +1391,7 @@ add_executable(dpi_tests
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Destaque.cpp
         Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
@@ -881,12 +1399,16 @@ add_executable(dpi_tests
         Source/Attacks/TutorialDaDupla.cpp
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
+        Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
+        Source/Interface/BolhaDaEstrela.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
         Source/Interface/Botoes.cpp
         Source/Interface/Botoes.h
+        Source/Interface/Rodape.cpp
+        Source/Interface/Rodape.h
         Source/Interface/DicaDaColuna.cpp
         Source/Interface/DicaDaColuna.h
         Source/Regras/Acerto.cpp
@@ -895,23 +1417,40 @@ add_executable(dpi_tests
         Source/Pesquisa/Tentativas.h
         Source/Pesquisa/Experimento.cpp
         Source/Pesquisa/Experimento.h
+        Source/Pesquisa/DadosDoSemestre.cpp
+        Source/Pesquisa/DadosDoSemestre.h
+        Source/Pesquisa/ResumoDoSemestre.cpp
         Source/Simulacao/Simulacao.cpp
         Source/Simulacao/Simulacao.h
         Source/Personagem/Personagens.cpp
         Source/Personagem/Personagens.h
         Source/Motor/Relogio.cpp
         Source/Motor/Relogio.h
+        Source/Motor/Cadencia.cpp
+        Source/Motor/Cadencia.h
         Source/Motor/LimiteDeSom.cpp
         Source/Motor/LimiteDeSom.h
+        Source/Motor/LeitorDaMusica.cpp
+        Source/Motor/LeitorDaMusica.h
+        Source/Regras/PartesDaMusica.cpp
+        Source/Regras/PartesDaMusica.h
         Source/Aluno/Exportacao.cpp
         Source/Aluno/Exportacao.h
         Source/Aluno/Ficha.cpp
         Source/Aluno/Ficha.h
+        Source/Aluno/RecordeDoSemestre.cpp
+        Source/Aluno/RecordeDoSemestre.h
+        Source/Aluno/Cosmeticos.cpp
+        Source/Aluno/Cosmeticos.h
+        Source/Aluno/HorasDoSemestre.cpp
+        Source/Aluno/HorasDoSemestre.h
         Source/Aluno/Progresso.h
         Source/Motor/Caminhos.cpp
         Source/Motor/Caminhos.h
         Source/Attacks/PathAim.cpp
         Source/Attacks/PathAim.h
+        Source/Attacks/Difusao.cpp
+        Source/Attacks/Difusao.h
         Source/Attacks/PathShapes.cpp
         Source/Attacks/PathShapes.h
         Source/Attacks/RegrasDeAtaque.cpp
@@ -1010,8 +1549,9 @@ add_executable(dpi_tests
         Source/Attacks/Prova.h
         Source/Attacks/Amarracao.cpp
         Source/Attacks/Amarracao.h
-        Source/Attacks/Coercao.cpp
-        Source/Attacks/Coercao.h
+        Source/Attacks/Anel.h
+        Source/Attacks/Conjuntos.cpp
+        Source/Attacks/Conjuntos.h
         Source/Attacks/Termina.cpp
         Source/Attacks/Termina.h
         Source/Attacks/Hanoi.cpp
@@ -1028,6 +1568,7 @@ add_executable(dpi_tests
         Source/Attacks/Paginacao.h
         Source/Attacks/Disco.cpp
         Source/Attacks/Disco.h
+        Source/Attacks/Etapas.h
         Source/Attacks/Agrupamento.cpp
         Source/Attacks/Agrupamento.h
         Source/Attacks/Tipos.cpp
@@ -1038,6 +1579,16 @@ add_executable(dpi_tests
         Source/Attacks/Sobreajuste.h
         Source/Attacks/Confusao.cpp
         Source/Attacks/Confusao.h
+        Source/Attacks/Simplex.cpp
+        Source/Attacks/Simplex.h
+        Source/Attacks/FluxoEmRede.cpp
+        Source/Attacks/FluxoEmRede.h
+        Source/Attacks/BranchAndBound.cpp
+        Source/Attacks/BranchAndBound.h
+        Source/Attacks/Descida.cpp
+        Source/Attacks/Descida.h
+        Source/Attacks/Caramelo.cpp
+        Source/Attacks/Caramelo.h
         Source/Attacks/CameraEscura.cpp
         Source/Attacks/CameraEscura.h
         Source/Attacks/Convolucao.cpp
@@ -1064,6 +1615,8 @@ add_executable(dpi_tests
         Source/Regras/Intercambio.h
         Source/Attacks/FasesDeAtaque.cpp
         Source/Attacks/FasesDeAtaque.h
+        Source/Attacks/FasesExtras.cpp
+        Source/Attacks/FasesExtras.h
         Source/Attacks/Fase.h
         Source/Attacks/ProjeteisDeChefe.cpp
         Source/Attacks/PastaDoChefe.cpp

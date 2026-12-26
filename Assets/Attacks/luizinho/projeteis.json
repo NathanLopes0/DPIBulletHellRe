@@ -13,45 +13,27 @@
     "posicionarNoDono": false
   },
 
-  // Os valores da fase 2 (Coercao.h): o numero num chip azul, o texto num verde.
+  // O indice da coluna em que o chip cai, na fase 2 (Conjuntos.h): de 1 a 9, de 'a' a 'i' ou de 60 a 68.
+  // O zero e o da coleta de lixo do Modo Semestre.
   "Valor": {
     "sprite": "Teachers/Projectiles/DPIBHLuizinhoValores.png",
     "dados":  "Teachers/Projectiles/DPIBHLuizinhoValores.json",
     "animacoes": {
-      "Numero0": [0], "Numero1": [1], "Numero2": [2], "Numero3": [3], "Numero4": [4], "Numero5": [5],
-      "Numero6": [6], "Numero7": [7], "Numero8": [8], "Numero9": [9], "Numero10": [10], "Numero11": [11],
-      "Numero12": [12], "Numero13": [13], "Numero14": [14], "Numero15": [15], "Numero16": [16], "Numero17": [17],
-      "Numero18": [18], "Numero19": [19], "Numero20": [20], "Texto0": [21], "Texto1": [22], "Texto2": [23],
-      "Texto3": [24], "Texto4": [25], "Texto5": [26], "Texto6": [27], "Texto7": [28], "Texto8": [29],
-      "Texto9": [30], "Letra0": [31], "Letra1": [32], "Letra2": [33], "Letra3": [34], "Letra4": [35],
-      "Letra5": [36], "Letra6": [37], "Letra7": [38], "Letra8": [39], "Letra9": [40], "Aspas": [41]
+      "Numero0": [0], "Numero1": [1], "Numero2": [2], "Numero3": [3], "Numero4": [4], "Numero5": [5], "Numero6": [6],
+      "Numero7": [7], "Numero8": [8], "Numero9": [9], "LetraA": [10], "LetraB": [11], "LetraC": [12], "LetraD": [13],
+      "LetraE": [14], "LetraF": [15], "LetraG": [16], "LetraH": [17], "LetraI": [18], "Nota60": [19], "Nota61": [20],
+      "Nota62": [21], "Nota63": [22], "Nota64": [23], "Nota65": [24], "Nota66": [25], "Nota67": [26], "Nota68": [27]
     },
     "animacaoInicial": "Numero0",
     "ordemDeDesenho": 90
   },
 
-  // O operador: onde a conta roda, em cima do aluno - o aviso de onde o resultado vai estourar.
-  // "MaisErro" e "VezesErro" quando ela da erro.
-  "Operador": {
-    "sprite": "Teachers/Projectiles/DPIBHLuizinhoOperadores.png",
-    "dados":  "Teachers/Projectiles/DPIBHLuizinhoOperadores.json",
-    "animacoes": {
-      "Mais": [0], "Vezes": [1], "MaisErro": [2], "VezesErro": [3]
-    },
-    "animacaoInicial": "Mais",
-    "ordemDeDesenho": 87
-  },
-
-  // Os erros: o "TypeError" estoura onde a conta rodou, e o "erro de tipo" da compilacao no
-  // professor.
-  "Erro": {
-    "sprite": "Teachers/Projectiles/DPIBHLuizinhoErros.png",
-    "dados":  "Teachers/Projectiles/DPIBHLuizinhoErros.json",
-    "animacoes": {
-      "TypeError": [0], "Compilacao": [1]
-    },
-    "animacaoInicial": "TypeError",
-    "colisorDimensao": "altura",
+  // A atribuicao do Pascal, que o professor atira na fase 2.
+  "Atribuicao": {
+    "sprite": "Teachers/Projectiles/DPIBHLuizinhoAtribuicao.png",
+    "dados":  "Teachers/Projectiles/DPIBHLuizinhoAtribuicao.json",
+    "animacoes": { "Atribuicao": [0] },
+    "animacaoInicial": "Atribuicao",
     "ordemDeDesenho": 91
   },
 
@@ -83,8 +65,8 @@
     "sprite": "Teachers/Projectiles/DPIBHLuizinhoExcecoes.png",
     "dados":  "Teachers/Projectiles/DPIBHLuizinhoExcecoes.json",
     "animacoes": {
-      "Exception": [0], "IOException": [1], "RuntimeException": [2],
-      "NullPointerException": [3], "Reprovado": [4]
+      "Exception": [0], "EInOutError": [1], "EExternal": [2],
+      "EAccessViolation": [3], "EDivByZero": [4], "EReprovade": [5]
     },
     "animacaoInicial": "Exception",
     "ordemDeDesenho": 92

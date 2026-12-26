@@ -27,7 +27,13 @@ public:
 
     /// Um gorro de Natal neste desenho, no lugar 'gorro' (em pixels da imagem): o do D do titulo
     /// (MainMenu). As folhas de professor ganham o delas sozinhas, em dezembro (PrepararGorro).
-    void DefinirGorro(const Natal::Gorro& gorro);
+    /// 'arte' (em Assets) troca o gorro por outra coisa na cabeca, com as medidas do gorro (Natal::kAbaDe e
+    /// kAbaAte): o chapeu dos cosmeticos do aluno.
+    void DefinirGorro(const Natal::Gorro& gorro, const std::string& arte = Natal::kFolhaDoGorro);
+    /// Tira o de DefinirGorro.
+    void TirarGorro() { mGorroDefinido.reset(); }
+    /// Quanto do gorro se ve, de 0 a 1, sobre a transparencia do desenho.
+    void DefinirLuzDoGorro(const float luz) { mLuzDoGorro = luz; }
 
 protected:
     /// Uma folha nova: com o jogo no Natal e a folha de um professor (Natal::FolhaDeProfessor), o
@@ -36,7 +42,7 @@ protected:
 
     /// O gorro por cima do desenho que acabou de sair: o quadro 'quadro' da folha, desenhado em
     /// 'destino', girado 'angulo' graus em volta do meio e talvez espelhado. Sem gorro, nada.
-    void DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_Rect& destino, double angulo,
+    void DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_FRect& destino, double angulo,
                        bool espelhado);
 
     // Aplica o color mod deste componente na textura, imediatamente antes de desenhar.
@@ -59,5 +65,7 @@ protected:
     /// O gorro do ultimo quadro desenhado, para nao perguntar a cada quadro.
     SDL_Rect mQuadroDoGorro{-1, -1, 0, 0};
     std::optional<Natal::Gorro> mGorroDoQuadro;
+    std::string mArteDoGorro = Natal::kFolhaDoGorro;
+    float mLuzDoGorro = 1.0f;
     SDL_Texture* mTexturaDoGorro = nullptr;
 };

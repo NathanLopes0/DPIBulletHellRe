@@ -20,8 +20,8 @@ bash Ferramentas/executavel-gabinete.sh   # dist/DPIBulletHellRe-gabinete.tar.gz
 e é compilado com `DPI_GABINETE` (no `CMakeLists.txt`). Esse executável **já abre no
 modo gabinete**, sem precisar do `--arcade`, e não tem nada do que é para quem
 desenvolve: o modo de simulação (a batalha direta, os pilotos, as fotos) é
-ignorado, e as teclas F9 e F10 da seleção de fases não existem. Ele leva o SDL2
-junto (em `lib/`) e não pede nada além do que o Ubuntu já tem.
+ignorado, e as teclas F8, F9 e F10 (README, § "Para quem desenvolve") não existem. Ele
+leva o SDL2 junto (em `lib/`) e não pede nada além do que o Ubuntu já tem.
 
 **Rode o script num Ubuntu 20.04** — uma máquina, um container ou um chroot
 (`debootstrap focal`): o executável funciona na glibc de quem compilou ou numa
@@ -91,10 +91,17 @@ curioso mostraria a área de trabalho. Ver **Como sair**, abaixo.
 **Volta ao menu sozinha.** Passado o tempo de `--ociosidade` sem ninguém mexer,
 a tela volta ao menu principal **e o perfil do aluno é solto**. Sem isso, quem
 chegasse depois encontraria a sessão de outra pessoa e jogaria no nome dela.
+Um semestre em andamento é trancado antes disso, e fica na ficha do aluno com as
+provas que ele fez.
 
 A **batalha não volta sozinha**: ficar parado é uma forma legítima de desviar, e
 ela já termina por tempo. A exceção é a batalha **pausada**, que ninguém retomou
 (ver a pausa, abaixo).
+
+**A escolha da carta do Modo Semestre segue sozinha.** Ela tem 90 segundos, com a
+contagem no canto de cima da tela (`QuadroDoSemestre::kTempoDaEscolha`). Quando o tempo
+acaba, quem ainda não confirmou fica com a carta do cursor, e o jogo vai para a tela do
+semestre, onde a ociosidade de sempre assume.
 
 **Do menu a ociosidade leva para a frente**, não de volta: passado o mesmo tempo
 parado no menu principal, entra a **tela de atração** — o título com a chamada,
@@ -123,7 +130,7 @@ lá, e é por isso que nenhuma tela pode exigir outra tecla.
 | **Botão 2** | `B` | `E` | voltar, apagar, sobrecarga |
 | **Botão 3** | `N` | `H` | o extra de cada tela (hoje, o ranking da matéria) |
 | **Start** | `P` | `T` | pausa a batalha (abaixo) |
-| **Select** | `O` | `R` | abre as opções, das telas de menu (abaixo) |
+| **Select** | `O` | `R` | abre as opções, das telas de menu e da batalha (abaixo) |
 | **Foco** | `Shift` esquerdo | `Q` | segurado, o aluno anda devagar e vê a hitbox |
 
 São essas as teclas que o encoder do painel manda quando ele se apresenta como
@@ -174,9 +181,9 @@ o log diz o que foi.
 **As duas posições são usadas** no Modo Dupla; no Modo Solo, só a do jogador 1.
 
 **Toda tela é inteiramente operável com os três.** Nenhuma ação fica só no
-teclado, e nenhum rodapé anuncia tecla que o painel não tem — `Painel::Rodape`
-monta o texto a partir do próprio botão que a cena escuta, então as duas coisas
-não têm como divergir. `ENTER` e `ESC` continuam valendo para quem desenvolve,
+teclado, e nenhum rodapé anuncia tecla que o painel não tem — a imagem sai do próprio
+botão que a cena escuta (`Painel::Acao`), então as duas coisas não têm como
+divergir. `ENTER` e `ESC` continuam valendo para quem desenvolve,
 mas **não aparecem escritos em lugar nenhum**.
 
 **Cada posição tem um Start e um Select** (`Painel::Sistema`), fora dos botões
@@ -186,15 +193,16 @@ numeração comum dos encoders "zero delay"; o nome antigo `"pausa"` ainda vale
 como o Start).
 
 **O Start pausa a batalha**, de qualquer jogador: abre o mesmo menu do
-computador — continuar, recomeçar a fase, sair dela —, o rodapé diz
-"START continuar", e apertá-lo de novo também continua, com a contagem 3, 2, 1.
+computador — continuar, opções, recomeçar a fase, sair dela —, o rodapé mostra
+o START com "continuar", e apertá-lo de novo também continua, com a contagem 3, 2, 1.
 No computador o `ESC` faz o mesmo, sem aparecer escrito.
 
 **O Select abre as opções**, de qualquer jogador, nas telas de menu — o menu
-principal, a seleção de fases, a dificuldade, o boletim, as horas e o Como
-Jogar —, e voltar delas (o Botão 2, ou o Select de novo) leva à mesma tela de
-onde se veio (`Game::AbrirOpcoes`). Na batalha ele não faz nada, e também não
-no meio de uma escolha — a matrícula sendo digitada, a personagem sendo
+principal, a seleção de fases, a dificuldade, o boletim, o Como Jogar e as horas
+complementares do Modo Semestre —, e voltar delas (o Botão 2, ou o Select de novo) leva à mesma tela de
+onde se veio (`Game::AbrirOpcoes`). Na batalha ele pausa a luta e abre
+as mesmas opções por cima dela; voltar leva ao menu da pausa, e continuar conta
+3, 2, 1. Ele não faz nada no meio de uma escolha — a matrícula sendo digitada, a personagem sendo
 montada, o orientador sendo votado —, que se perderia. No gabinete as opções
 não têm a linha da tela cheia: o jogo está sempre em tela cheia.
 
@@ -217,11 +225,36 @@ Cada tela dá o significado dos botões no rodapé. O Botão 2 é quase sempre
 "voltar" — na seleção de fases, voltar é trocar de aluno, e o rodapé diz isso
 com todas as letras, porque a sessão do aluno acaba ali.
 
-**Fora do gabinete, o rodapé mostra também a tecla**: "BOTÃO 1 (ESPAÇO)
-jogar". Quem está testando no computador não tem botão na mão e não tem como
-saber qual é o Botão 2. Com `--arcade` a tecla some, porque lá não há teclado e
-ela seria ruído. Quem decide isso é o `Game`, numa linha só
-(`JeitoDoRodape`) — não cada tela.
+**O rodapé mostra a imagem do botão, a da máquina em que se joga.** No gabinete
+(`--arcade`), um disco com o número, o START e o SELECT com o nome e o manche com
+uma seta em cada lado que vale. No computador, a tecla: o mesmo "voltar" é um disco
+**2** lá e uma tecla **B** aqui. Nunca os dois juntos. Quem decide é o `Game`, num
+lugar só (`JeitoDosBotoes`) — não cada tela. A regra vale para tudo que fala de um
+botão: os avisos (`Painel::NoTexto`), o "Como Jogar" (`"{botao 2}"` no
+`como-jogar.json`), o tutorial e os convites da dupla (`Painel::Simbolo`).
+
+**No computador, quem joga com um controle vê os botões dele.** O jogo reconhece os da
+PlayStation (3, 4 e 5), os do Xbox (360 e do One em diante) e os da Nintendo, e troca as
+teclas pelos símbolos ou letras impressos no controle, com o START e o SELECT pelo nome de
+cada um (OPTIONS e SHARE, por exemplo). Cada jogador vê o aparelho em que mexeu por último
+(`Manches::JeitoDe`): ligar o controle já mostra os botões dele, e apertar uma tecla do jogo
+traz as teclas de volta. O controle sem marca conhecida mostra os discos com número, também ao
+ser ligado; o joystick que nem o SDL conhece, depois do primeiro toque. O tipo vem do SDL e, no que ele não sabe, de
+`Source/Entrada/Controles.h`; um controle que se apresenta como o de Xbox 360 (os que passam
+por um programa de emulação, por exemplo) aparece como tal. O reconhecido não usa os números
+do `painel.json`, só o `dispositivo`: o SDL sabe onde cada botão fica, e o Botão 1 é a cruz ou o A, o
+2 o círculo ou o B, o 3 o quadrado ou o X, e o 4 o triângulo ou o Y
+(`MapaDoManche::DoControle`). O **foco** é o gatilho esquerdo (L2, LT ou ZL), e o Botão 4 também
+foca. O aluno e os menus andam pelo direcional e pelo analógico esquerdo.
+
+**No gabinete nada disso vale** (`--arcade`): todo joystick é o encoder do painel, mesmo o que se
+apresenta como um controle de marca, e valem só os números do `painel.json` e as imagens do painel.
+
+**O rodapé tem o espaço dele**: uma faixa de 48 px (`Rodape::kAltura`) no pé da tela,
+ou no pé da placa, nos menus por cima da cena. Nada mais entra nela: numa tela nova, o
+conteúdo acaba em y = 752. As telas a criam com `CriarRodape` (`TextoDeCena.h`), e em
+dupla cada aluno tem a sua metade, na cor dele (`CriarRodapeDoAluno`). As contas estão
+em `Interface/Rodape.h`, e o desenho em `DrawRodapeComponent`.
 
 ---
 
@@ -256,8 +289,8 @@ leva em cada tela está numa tabela só, em `ParaOndeAOciosidadeLeva`.
 condição sempre verdadeira.
 
 `Source/Entrada/Painel.h` tem os botões: a tecla de cada um, o nome com que cada um
-aparece escrito, e o montador de rodapé. Nenhuma cena escreve `SDL_SCANCODE_`
+aparece escrito, e a imagem dele em cada máquina. Nenhuma cena escreve `SDL_SCANCODE_`
 para os botões do painel.
 
-Os testes estão em `tests/test_gabinete.cpp`, `tests/test_painel.cpp` e
-`tests/test_mapa_do_manche.cpp`.
+Os testes estão em `tests/test_gabinete.cpp`, `tests/test_painel.cpp`,
+`tests/test_rodape.cpp` e `tests/test_mapa_do_manche.cpp`.

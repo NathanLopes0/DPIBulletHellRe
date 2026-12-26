@@ -12,7 +12,7 @@ using namespace Amarracao;
 
 namespace {
     Programa ExemploDeAula() {
-        // int x = 2;  void f() { { int x = 6; } }  void g() { int x = 5; }
+        // const x = 2;  procedure F; (procedure H; const x = 6;)  procedure G; const x = 5;
         Programa p;
         p.x = {2, 0, 6, 5};
         return p;
@@ -106,19 +106,19 @@ TEST_CASE("Amarracao: o placar diz onde roda e, achado o x, de onde ele veio") {
     const Programa p = ExemploDeAula();
     Comando c;
     c.onde = Bloco::Interno;
-    CHECK(Placar(p, c, false) == "void f() { { atira(x); } }");
-    CHECK(Placar(p, c, true) == "void f() { { atira(x); } }\nx = 6, do bloco de dentro de f");
+    CHECK(Placar(p, c, false) == "procedure H; begin atira(x) end;");
+    CHECK(Placar(p, c, true) == "procedure H; begin atira(x) end;\nx = 6, de H, dentro de F");
     c.onde = Bloco::F;
-    CHECK(Placar(p, c, true) == "void f() { atira(x); }\nx = 2, do global");
-    CHECK(Placar(p, Chamada(Regra::Estatico), false) == "g() chama f(): atira(x);\nescopo estático");
-    CHECK(Placar(p, Chamada(Regra::Dinamico), true) == "g() chama f(): atira(x);\ndinâmico: x = 5, de quem chamou");
-    CHECK(Declaracao(p, Bloco::Global) == "int x = 2;  // global");
-    CHECK(Declaracao(p, Bloco::F) == "void f() {");
-    CHECK(Declaracao(p, Bloco::Interno) == "{ int x = 6;");
-    CHECK(Declaracao(p, Bloco::G) == "void g() { int x = 5;");
+    CHECK(Placar(p, c, true) == "procedure F; begin atira(x) end;\nx = 2, do programa");
+    CHECK(Placar(p, Chamada(Regra::Estatico), false) == "G chama F: atira(x);\nescopo estático, o do Pascal");
+    CHECK(Placar(p, Chamada(Regra::Dinamico), true) == "G chama F: atira(x);\ndinâmico: x = 5, de quem chamou");
+    CHECK(Declaracao(p, Bloco::Global) == "const x = 2;  { programa }");
+    CHECK(Declaracao(p, Bloco::F) == "procedure F;");
+    CHECK(Declaracao(p, Bloco::Interno) == "procedure H; const x = 6;");
+    CHECK(Declaracao(p, Bloco::G) == "procedure G; const x = 5;");
     Programa semInterno = p;
     semInterno.x[static_cast<size_t>(Bloco::Interno)] = 0;
-    CHECK(Declaracao(semInterno, Bloco::Interno) == "{");
+    CHECK(Declaracao(semInterno, Bloco::Interno) == "procedure H;");
 }
 
 TEST_CASE("Amarracao: os paineis ficam no campo, o bloco de dentro em f, e o professor no bloco dele") {

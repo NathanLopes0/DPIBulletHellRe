@@ -8,15 +8,12 @@
 #include <cmath>
 #include <limits>
 
+#include "Etapas.h"
+
 namespace RedeNeural {
 
     int EtapaNoTempo(const float t) {
-        float fim = 0.0f;
-        for (size_t k = 0; k < kDuracoes.size(); ++k) {
-            fim += kDuracoes[k];
-            if (t < fim) return static_cast<int>(k);
-        }
-        return static_cast<int>(kDuracoes.size()) - 1;
+        return Etapas::NoTempo(kDuracoes, t);
     }
 
     std::vector<int> CamadasDa(const int etapa) {

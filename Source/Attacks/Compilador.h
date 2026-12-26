@@ -82,8 +82,8 @@ namespace Compilador {
     /// A animacao da instrucao: "LOAD", "PUSH", "ADD", "SUB", "MUL", "STORE".
     std::string CaraDaInstrucao(const std::string& instrucao);
 
-    /// A animacao do no da arvore: a do lexema dele, menos as folhas a e b, que tem ficha propria
-    /// na cor da letra - "IdA" e "IdB".
+    /// A animacao do no da arvore: um anel, como o estado do automato, e nao o disco do lexema que cai.
+    /// "No" e a cara do lexema ("NoMais", "NoN2"), e "NoA" e "NoB" nas folhas a e b.
     std::string CaraDoNo(const Arvore& a, int no);
 
     // ---- As posicoes ----

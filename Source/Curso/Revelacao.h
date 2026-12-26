@@ -98,7 +98,7 @@ namespace Revelacao {
     float DescidaDoTitulo(float t);
     /// A opacidade do nome e do professor (0 a 1).
     float Nome(float t);
-    /// Se o "BOTAO 1 continuar" aparece neste instante: pisca, depois de kPodeSeguir.
+    /// Se o Botao 1 de continuar aparece neste instante: pisca, depois de kPodeSeguir.
     bool Aviso(float t);
 
     /// A ida: onde o losango esta 'desdeOBotao' segundos depois do botao, de 'meio' ate 'lugar', em

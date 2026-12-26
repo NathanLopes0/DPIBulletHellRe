@@ -23,6 +23,10 @@ namespace Devolutiva {
         }
     }
 
+    std::string NomeDaCausa(const std::string& causa) {
+        return causa.compare(0, kZona.size(), kZona) == 0 ? causa.substr(kZona.size()) : "encostar";
+    }
+
     void Caderno::ComecarFase(const std::string& anuncio, const bool final) {
         Fase f;
         f.ordem = static_cast<int>(mFases.size()) + 1;

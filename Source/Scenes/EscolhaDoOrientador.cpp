@@ -7,12 +7,11 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iomanip>
-#include <sstream>
 
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
+#include "SonsDeMenu.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
 #include "../Regras/Nota.h"
@@ -37,11 +36,6 @@ EscolhaDoOrientador::EscolhaDoOrientador(Game* game)
 
 Painel::Jogador EscolhaDoOrientador::DoAluno(const int aluno) {
     return aluno == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
-}
-
-Vector3 EscolhaDoOrientador::ParaVector3(const SDL_Color& cor) {
-    return Vector3(static_cast<float>(cor.r) / 255.0f, static_cast<float>(cor.g) / 255.0f,
-                   static_cast<float>(cor.b) / 255.0f);
 }
 
 SDL_Color EscolhaDoOrientador::CorDoAluno(const int aluno) const {
@@ -97,15 +91,6 @@ Actor* EscolhaDoOrientador::Texto(const std::string& conteudo, const Vector2& on
     return dc->GetOwner();
 }
 
-void EscolhaDoOrientador::Escrever(Actor* ator, const std::string& texto, const Vector3& cor) {
-    if (!ator) return;
-    if (const auto dc = ator->GetComponent<DrawTextComponent>()) {
-        // Espaco, e nao vazio: ver StageSelect::EscreverNoCartao.
-        dc->SetText(texto.empty() ? std::string(" ") : texto);
-        dc->SetColor(cor);
-    }
-}
-
 void EscolhaDoOrientador::CriarCabecalho() {
 
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
@@ -118,9 +103,13 @@ void EscolhaDoOrientador::CriarCabecalho() {
         : std::string("A banca cobra monografias e perguntas.");
     Texto(banca, Vector2(meio, 68.0f), 20, 1000, Color::LightBlue);
 
-    Texto(EmDupla() ? "Cada um vota no poder que quer do lado: se discordarem, fica o da maior nota."
-                    : "Quem luta ao seu lado? Cada professor traz um poder da matéria dele: é o botão 3.",
-          Vector2(meio, 93.0f), 18, 1000, Color::LightYellow);
+    mExplicacao = Texto(Explicacao(), Vector2(meio, 93.0f), 18, 1000, Color::LightYellow);
+}
+
+std::string EscolhaDoOrientador::Explicacao() const {
+    if (EmDupla()) return "Cada pessoa vota no poder que quer do lado: se discordarem, fica o da maior nota.";
+    return "Quem luta ao seu lado? Cada professor traz um poder da matéria dele: é o " +
+           Painel::NoTexto(Painel::Jogador::Um, Painel::Botao::Tres, mGame->JeitoDosBotoes(Painel::Jogador::Um)) + ".";
 }
 
 Actor* EscolhaDoOrientador::Guardar(Actor* ator) {
@@ -195,11 +184,10 @@ void EscolhaDoOrientador::CriarCartao(const int indice) {
     Guardar(Texto(m ? m->nomeCompleto : std::string(), topo + Vector2(0.0f, kNomeDaMateriaEm), 16, largura,
                   Color::LightBlue, 2));
 
-    std::stringstream nota;
-    nota << "Nota " << std::fixed << std::setprecision(2) << c.nota;
-    if (EmDupla()) nota << "  (de J" << c.deQuem + 1 << ")";
+    std::string nota = "Nota " + Nota::ComDuasCasas(c.nota);
+    if (EmDupla()) nota += "  (de J" + std::to_string(c.deQuem + 1) + ")";
     const Vector3 corDaNota = Nota::ECheia(c.nota) ? Color::Gold : Color::LightGreen;
-    Guardar(Texto(nota.str(), topo + Vector2(0.0f, kNotaEm), 20, largura, corDaNota));
+    Guardar(Texto(nota, topo + Vector2(0.0f, kNotaEm), 20, largura, corDaNota));
 
     CriarCurriculo(indice, topo);
     CriarPrevia(indice, topo);
@@ -316,7 +304,7 @@ void EscolhaDoOrientador::DesenharPrevias() {
         // A legenda so e reescrita quando o passo muda.
         if (quadro.legenda != previa.escrita) {
             previa.escrita = quadro.legenda;
-            Escrever(previa.legenda, quadro.legenda, Color::White);
+            EscreverTexto(previa.legenda, quadro.legenda, Color::White);
         }
     }
 }
@@ -343,28 +331,20 @@ void EscolhaDoOrientador::CriarCursores() {
 
 void EscolhaDoOrientador::CriarRodape() {
 
-    const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
-    const float base = static_cast<float>(mGame->GetWindowHeight()) - 34.0f;
-
     if (!EmDupla()) {
-        Texto(Painel::Rodape({Painel::Manche(Painel::Jogador::Um, "escolher"),
-                              {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
-                              {Painel::Jogador::Um, Painel::Botao::Dois, "desfazer ou voltar"}},
-                             mGame->JeitoDoRodape()),
-              Vector2(meio, base), 22, 1100, Color::White);
+        ::CriarRodape(*this, mFonte.get(), {Painel::Manche(Painel::Jogador::Um, "escolher"),
+                                            {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"},
+                                            {Painel::Jogador::Um, Painel::Botao::Dois, "desfazer ou voltar"}});
         return;
     }
 
-    // Uma linha por aluno, da cor dele.
+    // Metade da faixa para cada aluno, na cor dele.
     for (int a = 0; a < mVotacao.Alunos(); ++a) {
         const Painel::Jogador quem = DoAluno(a);
-        const std::string linha = "J" + std::to_string(a + 1) + "   " + Painel::Rodape(
-            {Painel::Manche(quem, "escolher"),
-             {quem, Painel::Botao::Um, "votar"},
-             {quem, Painel::Botao::Dois, a == 0 ? "desfazer ou voltar" : "desfazer"}},
-            mGame->JeitoDoRodape());
-        Texto(linha, Vector2(meio, base - 34.0f * static_cast<float>(mVotacao.Alunos() - 1 - a)),
-              20, 1100, ParaVector3(CorDoAluno(a)));
+        CriarRodapeDoAluno(*this, mFonte.get(), static_cast<std::size_t>(a),
+                           {Painel::Manche(quem, "escolher"),
+                            {quem, Painel::Botao::Um, "votar"},
+                            {quem, Painel::Botao::Dois, a == 0 ? "desfazer ou voltar" : "desfazer"}});
     }
 }
 
@@ -386,9 +366,9 @@ void EscolhaDoOrientador::OnProcessInput(const Uint8* keyState) {
             desfazer = desfazer || keyState[SDL_SCANCODE_ESCAPE];
         }
 
-        if (esquerda && !antes.esquerda) { mVotacao.Mover(a, -1); mMudou = true; }
-        if (direita && !antes.direita)   { mVotacao.Mover(a, +1); mMudou = true; }
-        if (votar && !antes.votar)       { mVotacao.Votar(a);     mMudou = true; }
+        if (esquerda && !antes.esquerda) { mVotacao.Mover(a, -1); mMudou = true; SonsDeMenu::Mudar(mGame); }
+        if (direita && !antes.direita)   { mVotacao.Mover(a, +1); mMudou = true; SonsDeMenu::Mudar(mGame); }
+        if (votar && !antes.votar)       { mVotacao.Votar(a);     mMudou = true; SonsDeMenu::Confirmar(mGame); }
         if (desfazer && !antes.desfazer) {
             if (mVotacao.Desfazer(a)) {
                 mMudou = true;
@@ -408,6 +388,11 @@ void EscolhaDoOrientador::OnUpdate(const float deltaTime) {
 
     if (mSaindo) return;
 
+    // O botao do poder muda de nome com o que o aluno tem na mao.
+    if (const std::string agora = Explicacao(); agora != mExplicado) {
+        mExplicado = agora;
+        EscreverTexto(mExplicacao, agora, Color::LightYellow);
+    }
     mTempoDaPrevia += deltaTime;
     Deslizar(deltaTime);
     DesenharPrevias();
@@ -446,7 +431,7 @@ std::string EscolhaDoOrientador::FraseDoEstado(Vector3& cor) const {
         cor = Color::Gold;
         const std::string quem = "Prof. " + mCandidatos[static_cast<size_t>(mEscolhido)].professor;
         if (!EmDupla())               return "Orientador: " + quem;
-        if (mVotacao.Concordaram())   return "Os dois escolheram o " + quem;
+        if (mVotacao.Concordaram())   return "Vocês escolheram o " + quem;
         return "Votos diferentes: fica o " + quem + ", da maior nota";
     }
 
@@ -456,7 +441,7 @@ std::string EscolhaDoOrientador::FraseDoEstado(Vector3& cor) const {
     const bool um = mVotacao.Votou(0);
     const bool dois = mVotacao.Votou(1);
     if (!um && !dois) return "Faltam os dois votos";
-    return um ? "Falta o voto do J2" : "Falta o voto do J1";
+    return um ? "Falta o voto de J2" : "Falta o voto de J1";
 }
 
 void EscolhaDoOrientador::Atualizar() {
@@ -494,5 +479,5 @@ void EscolhaDoOrientador::Atualizar() {
 
     Vector3 cor = Color::White;
     const std::string frase = FraseDoEstado(cor);
-    Escrever(mEstado, frase, cor);
+    EscreverTexto(mEstado, frase, cor);
 }

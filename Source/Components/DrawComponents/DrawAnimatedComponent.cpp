@@ -3,10 +3,12 @@
 //
 
 #include <algorithm>
+#include <cmath>
 
 #include "../../Motor/Game.h"
 #include "../../Interface/Hud.h"
 #include "../../Motor/Daltonizar.h"
+#include "../../Motor/EscalaDaTela.h"
 #include "../../Actors/Actor.h"
 #include "../../Regras/Destrutivel.h"
 #include "DrawAnimatedComponent.h"
@@ -81,25 +83,32 @@ void DrawAnimatedComponent::Draw(SDL_Renderer *renderer) {
 
     if (spriteIdx >= 0 && static_cast<size_t>(spriteIdx) < mSpriteSheetData.size())
     {
-        Vector2 pos = mOwner->GetPosition();
+        // O recuo e o respiro vao na direcao dos pes, que gira com o ator. O que cresce, cresce para cima.
+        const float giro = -mOwner->GetRotation();
+        const float paraOsPes = mRecuo - mRespiro / 2.0f;
+        const Vector2 pos = mOwner->GetPosition() + Vector2(-std::sin(giro), std::cos(giro)) * paraOsPes;
 
         const float scale = mOwner->GetScale() * mEscalaPropria;
 
         const SDL_Rect& clipRect = mSpriteSheetData[spriteIdx];
 
         int scaledWidth = static_cast<int>(clipRect.w * scale);
-        int scaledHeight = static_cast<int>(clipRect.h * scale);
+        int scaledHeight = static_cast<int>(clipRect.h * scale + mRespiro);
 
-        SDL_Rect renderQuad = {
-            static_cast<int>(pos.x - scaledWidth/2.0f),
-            static_cast<int>(pos.y - scaledHeight/2.0f),
-            scaledWidth,  // Largura Final
-            scaledHeight  // Altura Final
+        // Na grade de pixels do monitor, e nao na de 1200x800: com a tela ampliada, um tiro lento
+        // anda de pixel em pixel do monitor, em vez de aos saltos.
+        float escalaX = 1.0f, escalaY = 1.0f;
+        SDL_RenderGetScale(renderer, &escalaX, &escalaY);
+        const SDL_FRect renderQuad = {
+            NoPixelDaTela(pos.x - scaledWidth/2.0f, escalaX),
+            NoPixelDaTela(pos.y - scaledHeight/2.0f, escalaY),
+            static_cast<float>(scaledWidth),  // Largura Final
+            static_cast<float>(scaledHeight)  // Altura Final
         };
 
         SDL_RendererFlip flip = SDL_FLIP_NONE;
 
-        const double angulo = -Math::ToDegrees(mOwner->GetRotation());
+        const double angulo = Angulo();
         if (mBrilho && mAlcanceDoBrilho > Destrutivel::kEspessura) {
             // Dois aneis, o de fora mais apagado: o brilho some com a distancia, e o contorno vem
             // por cima dele.
@@ -115,12 +124,21 @@ void DrawAnimatedComponent::Draw(SDL_Renderer *renderer) {
 
         ApplyColorMod();
 
-        // MRotation e guardado em radianos; SDL_RenderCopyEx espera graus.
-        SDL_RenderCopyEx(renderer, mSpriteSheetSurface, &clipRect, &renderQuad,
-                         -Math::ToDegrees(mOwner->GetRotation()), nullptr, flip);
+        SDL_RenderCopyExF(renderer, mSpriteSheetSurface, &clipRect, &renderQuad, angulo, nullptr, flip);
 
         DesenharGorro(renderer, clipRect, renderQuad, angulo, false);
     }
+}
+
+void DrawAnimatedComponent::DefinirBalanco(const float inclinacao, const float recuo, const float respiro) {
+    mInclinacao = inclinacao;
+    mRecuo = recuo;
+    mRespiro = respiro;
+}
+
+double DrawAnimatedComponent::Angulo() const {
+    // O giro do ator e em radianos e anti-horario; o SDL quer graus, no sentido horario.
+    return static_cast<double>(mInclinacao) - Math::ToDegrees(mOwner->GetRotation());
 }
 
 void DrawAnimatedComponent::DefinirRastro(const bool ligado) {
@@ -207,7 +225,7 @@ void DrawAnimatedComponent::DefinirBrilho(const bool ligado, const SDL_Color cor
 }
 
 void DrawAnimatedComponent::DesenharSilhueta(SDL_Renderer* renderer, const SDL_Rect& quadro,
-                                             const SDL_Rect& destino, const double angulo,
+                                             const SDL_FRect& destino, const double angulo,
                                              const SDL_RendererFlip flip, const int distancia,
                                              const SDL_Color cor) {
     if (distancia <= 0) return;
@@ -220,10 +238,10 @@ void DrawAnimatedComponent::DesenharSilhueta(SDL_Renderer* renderer, const SDL_R
     for (int dy = -e; dy <= e; dy += e) {
         for (int dx = -e; dx <= e; dx += e) {
             if (dx == 0 && dy == 0) continue;
-            SDL_Rect deslocado = destino;
-            deslocado.x += dx;
-            deslocado.y += dy;
-            SDL_RenderCopyEx(renderer, mSilhueta, &quadro, &deslocado, angulo, nullptr, flip);
+            SDL_FRect deslocado = destino;
+            deslocado.x += static_cast<float>(dx);
+            deslocado.y += static_cast<float>(dy);
+            SDL_RenderCopyExF(renderer, mSilhueta, &quadro, &deslocado, angulo, nullptr, flip);
         }
     }
 }
@@ -239,7 +257,7 @@ void DrawAnimatedComponent::Update(float deltaTime)
         Eco e;
         if (mProximoEco <= 0.0f && QuadroAtual(e.quadro, e.destino)) {
             mProximoEco = kEntreEcos;
-            e.angulo = -Math::ToDegrees(mOwner->GetRotation());
+            e.angulo = Angulo();
             const Hud::Rgb c = Hud::ArcoIris(mMatiz);
             e.cor = SDL_Color{c.r, c.g, c.b, kLuzDoEco};
             mMatiz += 0.06f;
@@ -254,7 +272,7 @@ void DrawAnimatedComponent::Update(float deltaTime)
         if (mProximoEco <= 0.0f && andou && QuadroAtual(e.quadro, e.destino)) {
             mProximoEco = kEntreEcos;
             mOndeFicouOEco = aqui;
-            e.angulo = -Math::ToDegrees(mOwner->GetRotation());
+            e.angulo = Angulo();
             e.cor = *mCorDoRastro;
             e.deCor = true;
             mEcos.push_back(e);

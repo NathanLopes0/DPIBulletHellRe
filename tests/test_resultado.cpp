@@ -137,14 +137,14 @@ TEST_CASE("Resultado: com os titulos, a parte de cada aluno e o titulo e, embaix
     r.aprovado = true;
     r.temFicha = true;
     r.recordeAntes = 80.0f;
-    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
     r.titulos = {"quem mais cobriu", "fez 95 perguntas"};
     const auto l = Linhas(r);
     REQUIRE(l.size() == 8u);
     CHECK(LinhasPorParte(r) == 2);
     CHECK(l[4] == "89384, quem mais cobriu");
     CHECK(l[5] == "120 acertos, 8 coberturas, 3 sofridos");
-    CHECK(l[6] == "Aluno 2, fez 95 perguntas");
+    CHECK(l[6] == "Estudante 2, fez 95 perguntas");
     CHECK(l[7] == "95 acertos, 2 coberturas, 5 sofridos");
     CHECK(LinhaDaParte(r, 0) == 4);
     CHECK(LinhaDaParte(r, 1) == 6);
@@ -197,8 +197,8 @@ TEST_CASE("Resultado: na dupla, a formatura diz quem se formou, antes da parte d
     r.aprovado = true;
     r.temFicha = true;
     r.recordeAntes = 80.0f;
-    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
-    r.formados = {"89384", "Aluno 2"};
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
+    r.formados = {"89384", "Estudante 2"};
     auto l = Linhas(r);
     REQUIRE(l.size() == 7u);
     CHECK(l[4] == "A dupla ganhou o chapéu de formatura.");
@@ -212,9 +212,9 @@ TEST_CASE("Resultado: na dupla, a formatura diz quem se formou, antes da parte d
     r.formados = {"89384"};
     r.formaturaGravada = true;
     CHECK(Linhas(r)[4] == "89384 ganhou o chapéu de formatura, para sempre.");
-    r.formados = {"Aluno 2"};
+    r.formados = {"Estudante 2"};
     r.formaturaGravada = false;
-    CHECK(Linhas(r)[4] == "Aluno 2 ganhou o chapéu de formatura.");
+    CHECK(Linhas(r)[4] == "Estudante 2 ganhou o chapéu de formatura.");
 }
 
 TEST_CASE("Resultado: so o gabinete volta sozinho, e so depois da espera") {
@@ -224,6 +224,15 @@ TEST_CASE("Resultado: so o gabinete volta sozinho, e so depois da espera") {
     CHECK_FALSE(VoltaSozinha(false, 10.0f * kEsperaNoGabinete));   // no computador, nunca
     // A espera tem de passar da trava do menu.
     CHECK(kEsperaNoGabinete > kTravaDoMenu);
+}
+
+TEST_CASE("Resultado: a luta que abriu o Modo Semestre volta sozinha em qualquer lugar, depois de se ler a nota") {
+    for (const bool arcade : {false, true}) {
+        CHECK_FALSE(VoltaSozinha(arcade, kEsperaDaRevelacao - 0.1f, true));
+        CHECK(VoltaSozinha(arcade, kEsperaDaRevelacao, true));
+    }
+    CHECK(kEsperaDaRevelacao < kEsperaNoGabinete);
+    CHECK(kEsperaDaRevelacao > kTravaDoMenu);
 }
 
 TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e antes da parte de cada um") {
@@ -243,7 +252,7 @@ TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e a
 
     // Com a formatura, vem logo depois dela; e a parte de cada um desce uma linha.
     r.formados = {"89384"};
-    r.partes = {{"89384", 120, 8, 3}, {"Aluno 2", 95, 2, 5}};
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
     r.titulos = {"quem mais perguntou", "quem mais cobriu"};
     l = Linhas(r);
     CHECK(LinhaDaFormatura(r) == 4);
@@ -251,25 +260,21 @@ TEST_CASE("Resultado: as mencoes novas ganham uma linha, depois da formatura e a
     CHECK(l[5] == r.mencoes);
     CHECK(LinhaDaParte(r, 0) == 6);
     CHECK(LinhaDaParte(r, 1) == 8);
-    // As horas complementares vem depois das mencoes, e o lugar na prova da semana ao lado da nota.
-    r.horas = "Horas complementares: +2 h (Fase limpa em INF 213)";
+    // O lugar na prova da semana vai ao lado da nota.
     r.provaDaSemana = "2º de 5";
     l = Linhas(r);
-    CHECK(LinhaDasHoras(r) == 6);
-    CHECK(l[6] == r.horas);
     CHECK(l[0] == "Nota final: 85.00  ·  prova da semana: 2º de 5");
-    CHECK(LinhaDaParte(r, 0) == 7);
+    CHECK(LinhaDaParte(r, 0) == 6);
     // O rival da turma vem por ultimo, antes da parte de cada um.
-    r.rival = "Você passou 90112: agora é o 2º da turma";
+    r.rival = "Você passou 90112: agora está em 2º na turma";
     l = Linhas(r);
-    CHECK(LinhaDoRival(r) == 7);
-    CHECK(l[7] == r.rival);
-    CHECK(LinhaDaParte(r, 0) == 8);
+    CHECK(LinhaDoRival(r) == 6);
+    CHECK(l[6] == r.rival);
+    CHECK(LinhaDaParte(r, 0) == 7);
     CHECK(l.size() == static_cast<size_t>(kLinhasNoMaximo));   // o resumo mais cheio que existe ainda cabe
-    r.rival.clear();
     r.mencoes.clear();
-    CHECK(LinhaDasHoras(r) == 5);                              // sem as mencoes, sobe uma
-    r.horas.clear();
+    CHECK(LinhaDoRival(r) == 5);                               // sem as mencoes, sobe uma
+    r.rival.clear();
     r.provaDaSemana.clear();
     r.mencoes = "Nova menção: prata";
 
@@ -293,6 +298,37 @@ TEST_CASE("Resultado: quem reprovou ve o rival antes da devolutiva") {
     r.rival.clear();
     CHECK(LinhaDoRival(r) == -1);
     CHECK(LinhaDasCausas(r) == 5);
+}
+
+TEST_CASE("Resultado: o que a prova do semestre deu vem antes da devolutiva, dourado") {
+    Resumo r;
+    r.nota = 82.0f;
+    r.aprovado = true;
+    CHECK(LinhaDoSemestre(r) == -1);
+    r.semestre = "+3 h complementares.";
+    CHECK(LinhaDoSemestre(r) == 3);   // o semestre nao tem a linha do recorde
+    CHECK(Linhas(r)[3] == r.semestre);
+
+    // Quem reprovou a ve do mesmo jeito, e a devolutiva desce uma.
+    r.aprovado = false;
+    r.nota = 41.0f;
+    r.piorFase = Devolutiva::Fase{};
+    r.causas = {Devolutiva::Causa{}};
+    auto l = Linhas(r);
+    CHECK(l[3] == r.semestre);
+    CHECK(LinhaDasCausas(r) == 5);
+    CHECK(l[5].empty());
+
+    // Na dupla, com a frase do professor e os titulos, o resumo mais cheio do semestre ainda cabe.
+    r.fraseDoFim = "Você destruiu a sua própria nota.";
+    r.partes = {{"89384", 120, 8, 3}, {"Estudante 2", 95, 2, 5}};
+    r.titulos = {"quem mais perguntou", "quem mais cobriu"};
+    l = Linhas(r);
+    CHECK(LinhaDaFraseDoFim(r) == 4);
+    CHECK(l[4] == r.fraseDoFim);
+    CHECK(LinhaDaParte(r, 0) == 6);
+    CHECK(LinhaDaParte(r, 1) == 8);
+    CHECK(l.size() <= static_cast<size_t>(kLinhasNoMaximo));
 }
 
 TEST_CASE("Resultado: a frase do chefe toma o lugar da devolutiva, com ou sem a fase") {

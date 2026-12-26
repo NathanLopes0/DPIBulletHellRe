@@ -1,0 +1,181 @@
+# A VERSAO DO WINDOWS, pela master, sempre na mesma pagina:
+#   https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre
+#
+# A cada push na master que mexe no jogo: compila o pacote (com o Atualizar.bat dentro), testa o
+# atualizador num Windows e troca o zip e o versao.txt da pagina. O jogo, ao abrir, e o Atualizar.bat
+# comparam o versao.txt da pasta com o de la. Nao espera os Testes (testes.yml).
+#
+# O nome teste-semestre (e o deste arquivo) e do tempo em que a pagina seguia a feat/modo-semestre. Ele
+# fica: e o endereco que os jogos ja instalados procuram, e por ele todos passam para a master.
+#
+# Um push cujo ultimo commit diz "skip ci" (entre colchetes) nao gera a versao.
+#
+# Num pull request que mexe no atualizador, compila e testa, sem publicar.
+#
+# Cada versao publicada ganha um numero (2.0, 2.1, 2.1.1...), que sai do Ferramentas/proxima-versao.py
+# e aparece no titulo da pagina. O Linux usa o mesmo (versao-linux.yml).
+#
+# A tag fica no commit da primeira publicacao (nao e movida); o commit do pacote e o da linha
+# "commit:" do versao.txt. Os lancamentos de verdade sao os do executaveis.yml, com as tags v*.
+name: Versao do Windows
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "**.md"
+      - "Documentacao/**"
+      - "tests/**"
+      - "Ferramentas/linha-de-base/**"
+      - "Ferramentas/linha-de-base-semestre/**"
+      - ".github/workflows/testes.yml"
+      - ".github/workflows/versao-linux.yml"
+      - "Ferramentas/pacote-linux/**"
+  pull_request:
+    paths:
+      - ".github/workflows/versao-de-teste.yml"
+      - "Ferramentas/executavel-windows.sh"
+      - "Ferramentas/mingw64.cmake"
+      - "Ferramentas/proxima-versao.py"
+      - "Ferramentas/pacote-de-teste/**"
+      - "Ferramentas/testes/atualizador.ps1"
+      - "Ferramentas/testes/atualizar-ao-abrir.ps1"
+      - "Source/Motor/Atualiza*"
+      - "Source/Motor/SistemaDoAtualizador*"
+      - "Source/Scenes/TelaDeAtualizacao.*"
+
+# Uma publicacao por vez, sem interromper a que ja esta trocando os arquivos da pagina. Das que
+# esperam, o GitHub guarda so a mais nova.
+concurrency:
+  group: versao-de-teste-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    name: Compilar para Windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # o numero da versao conta os commits desde a publicada
+
+      - name: Ferramentas
+        run: |
+          sudo apt-get update
+          # So o compilador que o mingw64.cmake usa. O pacote mingw-w64 traz mais tres (277 MB ao
+          # todo), e num dia de rede lenta o download passou do limite de tempo do job.
+          sudo apt-get install -y --no-install-recommends ninja-build zip \
+            g++-mingw-w64-x86-64-posix mingw-w64-x86-64-dev binutils-mingw-w64-x86-64
+
+      # Sem conseguir ler a publicada, para aqui: seguir recomecaria a contagem. Se uma publicacao
+      # morreu no meio e o versao.txt sumiu da pagina, rode de novo o job Publicar dela.
+      - name: Numero da versao
+        run: |
+          if ! erro="$(gh release download teste-semestre -p versao.txt -D publicada 2>&1)"; then
+            echo "$erro"
+            [[ "$erro" == *"release not found"* ]] || exit 1
+          fi
+          versao="$(python3 Ferramentas/proxima-versao.py publicada/versao.txt)"
+          rm -rf publicada
+          echo "Versao $versao"
+          echo "VERSAO=$versao" >> "$GITHUB_ENV"
+
+      - name: Compilar e montar o pacote
+        run: PACOTE_DE_TESTE=1 bash Ferramentas/executavel-windows.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versao-de-teste
+          path: |
+            dist/DPIBulletHellRe-windows.zip
+            dist/versao.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  atualizador:
+    name: Testar o atualizador no Windows
+    needs: compilar
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: versao-de-teste
+          path: publicado
+
+      - name: Testar
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File Ferramentas/testes/atualizador.ps1 -Publicado publicado
+          exit $LASTEXITCODE
+
+      # Num pull request que mexe nisso. Na publicacao, nao: ele baixa a versao da pagina, e uma rede
+      # ruim naquela hora seguraria a versao nova.
+      - name: Testar o jogo se atualizando ao abrir
+        if: github.event_name == 'pull_request'
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File Ferramentas/testes/atualizar-ao-abrir.ps1 -Publicado publicado -Fotos fotos
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: fotos-da-atualizacao
+          path: fotos
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publicar:
+    name: Publicar
+    needs: [compilar, atualizador]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: teste-semestre
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: versao-de-teste
+          path: publicado
+
+      - name: Trocar os arquivos da pagina
+        run: |
+          versao="$(head -1 publicado/versao.txt | tr -d '\r')"
+          commit="$(git rev-parse HEAD)"
+          titulo="DPI Bullet Hell para Windows $versao"
+          notas="Gerada a cada mudanca da master. Extraia o zip numa pasta e abra o DPIBulletHellRe.exe; depois, o jogo se atualiza sozinho ao abrir, sem mexer nos saves."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Uma execucao antiga rodada de novo nao pode voltar a pagina para tras.
+            if gh release download "$TAG" -p versao.txt -D atual 2>/dev/null; then
+              # Antes dos numeros, a primeira linha era o commit.
+              la="$(sed -n 's/^commit: \([0-9a-f]*\).*/\1/p' atual/versao.txt)"
+              la="$(git rev-parse "${la:-$(head -1 atual/versao.txt | tr -d '\r')}")"
+              if [ "$la" != "$commit" ] && git merge-base --is-ancestor HEAD "$la"; then
+                echo "A pagina ja tem uma versao mais nova ($(head -1 atual/versao.txt))."
+                exit 0
+              fi
+            fi
+          else
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "$titulo" --notes "$notas"
+          fi
+          # O versao.txt por ultimo: quem atualiza no meio so ve a versao nova com o zip dela no lugar.
+          gh release upload "$TAG" publicado/DPIBulletHellRe-windows.zip --clobber
+          gh release upload "$TAG" publicado/versao.txt --clobber
+          gh release edit "$TAG" --prerelease --title "$titulo" --notes "$notas"

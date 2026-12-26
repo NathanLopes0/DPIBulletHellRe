@@ -55,7 +55,7 @@ private:
     void CriarPainel(int linhas, bool comToque);
     /// A personagem dos alunos dos dois lados do titulo - no solo, a mesma; na dupla, cada aluno do
     /// seu lado: na formatura, de capelo, e na dupla aprovada, para o toca aqui.
-    void MostrarAlunos();
+    void MostrarAlunos(bool formou);
     /// O que mais acertou o aluno, na linha da devolutiva: o desenho de cada projetil e quantas vezes.
     void MostrarCausas(const std::vector<Devolutiva::Causa>& causas, const Vector2& onde, Boss* chefe);
     /// Os dois Botoes 3 juntos sao o toca aqui.
@@ -63,6 +63,9 @@ private:
     void TocarAqui();
     void AtualizarToque(float deltaTime);
     void Escolher();
+    /// Para a selecao de fases - ou, no dia em que a luta abriu o Modo Semestre, para a tela de
+    /// dificuldade, que o mostra aparecendo (Game::SemestreParaRevelar).
+    void VoltarASelecao();
 
     Scene& mCena;
     Game& mJogo;
@@ -70,6 +73,10 @@ private:
     std::size_t mJogadores;
     bool mToque;
     std::function<void()> mAoTocarAqui;
+    /// No semestre, a tela ja pediu a tela do semestre (sozinha: no gabinete ou com o piloto).
+    bool mSeguiu = false;
+    /// Na simulacao com piloto, o resultado do semestre segue sozinho depois disto.
+    static constexpr float kEsperaNaSimulacao = 2.0f;
 
     std::unique_ptr<PainelDeMenu> mPainel;
     LeitorDoMenu mLeitor;

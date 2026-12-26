@@ -14,7 +14,9 @@ namespace Tentativas {
 
     /// A versao do formato, gravada em toda linha: mudar uma coluna e mudar isto. Coluna nova vai
     /// sempre no fim (TrocarCabecalho).
-    constexpr int kVersaoDoFormato = 6;
+    /// 7: o Modo Semestre - "semestre", "etapa" e "aprendizados", vazias nas provas do curso.
+    /// 8: as horas complementares do semestre - "melhorias" e "substitutiva", vazias nas provas do curso.
+    constexpr int kVersaoDoFormato = 8;
 
     enum class Resultado { Aprovado, Reprovado, Abandonou };
     const char* Nome(Resultado r);
@@ -62,6 +64,12 @@ namespace Tentativas {
         int explicacoes = 0;         ///< as vezes que ele explicou a materia ao colega de branco (D19, D20)
         int cortesDoFio = 0;         ///< as questoes que o fio desfez enquanto ele segurava o foco (D21)
         int duvidasDaTurma = 0;      ///< as Duvidas da turma dele que acertaram o professor (D21)
+
+        /// No Modo Semestre, o caderno dele ao comecar a prova, como o --aprendizados ("arvore,overclock"):
+        /// em dupla, cada um tem o seu.
+        std::string aprendizados;
+        /// Desde o formato 8: as melhorias dele neste semestre, como o --melhorias ("monitoria:2,bolsa:1").
+        std::string melhorias;
     };
 
     struct Tentativa {
@@ -99,6 +107,10 @@ namespace Tentativas {
         int estudosEmGrupo = 0;      ///< as vezes que o medidor da dupla encheu (D18)
         int cadeados = 0;            ///< os cadeados duplos que o professor fechou (D22)
         int cadeadosAbertos = 0;     ///< os abertos a tempo
+        // Desde o formato 7: o Modo Semestre (requisitos-semestre.md, S9 e D11).
+        int etapa = 0;               ///< a prova do semestre (1 a 8); 0 numa prova do curso
+        std::uint32_t semestre = 0;  ///< a semente do semestre; so com etapa
+        bool substitutiva = false;   ///< a prova que a Prova Substitutiva refez (formato 8)
         std::vector<Jogador> jogadores;
         std::vector<Fase> fases;
     };
@@ -146,16 +158,18 @@ namespace Tentativas {
         std::string inicio;
         float nota = 0.0f;
         float duracao = 0.0f;
+        /// Uma prova do Modo Semestre (formato 7): fica fora da vez e do resumo, que sao do curso (D11).
+        bool doSemestre = false;
         [[nodiscard]] bool Aprovou() const { return resultado == "aprovado"; }
     };
 
     /// As linhas de um tentativas.csv (o cabecalho e o que nao se le sao pulados).
     std::vector<Linha> Ler(const std::string& csv);
 
-    /// A proxima vez de 'matricula' em 'materia': 1 + as que ja houve.
+    /// A proxima vez de 'matricula' em 'materia': 1 + as que ja houve no curso (as do semestre nao contam).
     int ProximaVez(const std::vector<Linha>& linhas, const std::string& matricula, const std::string& materia);
 
-    /// O resumo: uma linha por aluno, materia, dificuldade e modo.
+    /// O resumo: uma linha por aluno, materia, dificuldade e modo. So as provas do curso.
     std::string Resumo(const std::vector<Linha>& linhas);
 
     /// Os campos de uma linha CSV (aspas e aspas dobradas respeitadas).

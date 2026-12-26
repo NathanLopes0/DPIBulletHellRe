@@ -249,3 +249,32 @@ TEST_CASE("MapaDoManche: o SELECT e o START acham o dono mesmo com o joystick nu
     CHECK(DonoDoSistema(c, 0, -1, Painel::Sistema::Select) == -1);
     CHECK(DonoDoSistema(c, 0, 8, Painel::Sistema::Select) == -1);
 }
+
+TEST_CASE("Manche: o controle reconhecido e lido na ordem do SDL, com o START e o SELECT dele") {
+    const MapaDoManche::Posicao p = MapaDoManche::DoControle(1);
+    CHECK(p.dispositivo == 1);
+    // Os botoes de SDL_GameController: A, B, X, Y, BACK, GUIDE e START; e o L2.
+    const std::vector<SDL_Scancode> esperadas = {
+        Painel::Tecla(Painel::Jogador::Dois, Painel::Botao::Um), Painel::Tecla(Painel::Jogador::Dois, Painel::Botao::Dois),
+        Painel::Tecla(Painel::Jogador::Dois, Painel::Botao::Tres), Painel::TeclaDoFoco(Painel::Jogador::Dois),
+        Painel::Tecla(Painel::Jogador::Dois, Painel::Sistema::Select), SDL_SCANCODE_UNKNOWN,
+        Painel::Tecla(Painel::Jogador::Dois, Painel::Sistema::Start), Painel::TeclaDoFoco(Painel::Jogador::Dois)};
+    for (size_t b = 0; b < esperadas.size(); ++b) {
+        MapaDoManche::Leitura l;
+        l.eixos = {0, 0};
+        l.hats = {0};
+        l.botoes.assign(esperadas.size(), 0);
+        l.botoes[b] = 1;
+        std::vector<Uint8> teclado(SDL_NUM_SCANCODES, 0);
+        MapaDoManche::Apertar(l, p, 0.5f, Painel::Jogador::Dois, teclado.data(), SDL_NUM_SCANCODES);
+        for (int t = 1; t < SDL_NUM_SCANCODES; ++t) {
+            CAPTURE(b);
+            CAPTURE(t);
+            CHECK((teclado[static_cast<size_t>(t)] != 0) == (t == esperadas[b]));
+        }
+    }
+}
+
+TEST_CASE("Manche: o painel do gabinete nao tem outro foco alem do numero dele") {
+    for (const MapaDoManche::Posicao& p : MapaDoManche::Padrao().posicoes) CHECK(p.focoTambem == MapaDoManche::kNenhum);
+}

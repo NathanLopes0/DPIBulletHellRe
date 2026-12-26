@@ -4,7 +4,6 @@
 
 #include "Simulacao.h"
 
-
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
@@ -12,6 +11,7 @@
 #include <cstdlib>
 #include <iterator>
 #include <limits>
+#include <utility>
 
 namespace Simulacao {
 
@@ -45,14 +45,40 @@ namespace Simulacao {
             valor = static_cast<float>(v);
             return true;
         }
+
+        /// A parte do aluno 'quem' num texto de partes separadas por ';', ou a ultima.
+        std::string ParteDe(std::string resto, const std::size_t quem) {
+            for (std::size_t k = 0;; ++k) {
+                const std::size_t corte = resto.find(';');
+                if (k == quem || corte == std::string::npos) return resto.substr(0, corte);
+                resto = resto.substr(corte + 1);
+            }
+        }
     }
 
     bool Configuracao::Ativa() const {
         return !batalha.empty() || semente || variacao || passo > 0.0f || piloto != Piloto::Nenhum ||
                atira || emFoco || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
-               !estado.empty() || ajuste >= 0 || !tutorial.empty();
+               !estado.empty() || ajuste >= 0 || !tutorial.empty() || semestre || !aprendizados.empty() ||
+               focoSegurado > 0.0f || etapa > 0;
     }
+
+    bool NoCicloDoFoco(const int quadro, const float passo, const float segurado, const float solto) {
+        if (segurado <= 0.0f) return false;
+        // Sem --passo, o relogio de verdade anda uns 60 quadros por segundo.
+        const float segundos = static_cast<float>(quadro) * (passo > 0.0f ? passo : 1.0f / 60.0f);
+        return std::fmod(segundos, segurado + std::max(0.0f, solto)) < segurado;
+    }
+
+    bool Configuracao::FocoDoPiloto(const int quadro) const {
+        if (emFoco) return true;
+        return NoCicloDoFoco(quadro, passo, focoSegurado, focoSolto);
+    }
+
+    std::string Configuracao::CadernoDe(const std::size_t quem) const { return ParteDe(aprendizados, quem); }
+    std::string Configuracao::MelhoriasDe(const std::size_t quem) const { return ParteDe(melhorias, quem); }
+    std::string Configuracao::CosmeticosDe(const std::size_t quem) const { return ParteDe(cosmeticos, quem); }
 
     std::vector<int> LerQuadros(const std::string& lista, std::vector<std::string>* problemas) {
         std::vector<int> quadros;
@@ -123,8 +149,86 @@ namespace Simulacao {
         return mira;
     }
 
+    bool GastarPontoExtra(const int noBolso, const int cabem, const int perto, const int aVista) {
+        return perto >= kAperto || (noBolso >= cabem && aVista >= kValeAPena);
+    }
+
+    namespace {
+        /// Se ('x', 'y') esta na zona, com 'folga' (px) para fora dela.
+        bool Na(const ZonaVista& z, const float x, const float y, const float folga) {
+            return x > z.esquerda - folga && x < z.direita + folga && y > z.topo - folga && y < z.chao + folga;
+        }
+        bool EmAlguma(const std::vector<ZonaVista>& zonas, const float x, const float y, const float folga) {
+            return std::any_of(zonas.begin(), zonas.end(), [&](const ZonaVista& z) { return Na(z, x, y, folga); });
+        }
+    }
+
+    Destino ForaDasZonas(const float x, const float y, const float alvoX, const float alvoY, const float rapidez,
+                         const std::vector<ZonaVista>& zonas, const Faixa& faixa) {
+        constexpr int kColunas = 36;
+        constexpr int kLinhas = 16;
+        const bool dentro = EmAlguma(zonas, x, y, kFolgaDaZona);
+        const float ax = std::clamp(alvoX, faixa.esquerda, faixa.direita);
+        const float ay = std::clamp(alvoY, faixa.topo, faixa.chao);
+        if (!dentro && !EmAlguma(zonas, ax, ay, kFolgaDaZona)) return {alvoX, alvoY, false, 0.0f};
+        // Quando a dele comeca a machucar; as que acabam antes disso, com folga para entrar, estao abertas.
+        float vale = std::numeric_limits<float>::max();
+        for (const ZonaVista& z : zonas) {
+            if (Na(z, x, y, kFolgaDaZona)) vale = std::min(vale, z.vale);
+        }
+        std::vector<ZonaVista> fechadas;
+        std::copy_if(zonas.begin(), zonas.end(), std::back_inserter(fechadas),
+                     [&](const ZonaVista& z) { return !dentro || z.some + kTrocaDeZona > vale; });
+        // Se o caminho reto ate (cx, cy) passa por dentro de uma que machuca quando ele chega la. Nas abertas,
+        // ele espera na beira.
+        const auto atravessa = [&](const float cx, const float cy) {
+            const float tempo = std::hypot(cx - x, cy - y) / std::max(1.0f, rapidez);
+            for (int k = 1; k <= 8; ++k) {
+                const float u = static_cast<float>(k) / 8.0f;
+                const float t = tempo * u;
+                for (const ZonaVista& z : fechadas) {
+                    if (t >= z.vale && t < z.some && Na(z, x + (cx - x) * u, y + (cy - y) * u, 2.0f)) return true;
+                }
+            }
+            return false;
+        };
+        Destino melhor{x, y, dentro, 0.0f};
+        float menor = std::numeric_limits<float>::max();
+        for (int c = 0; c <= kColunas; ++c) {
+            for (int l = 0; l <= kLinhas; ++l) {
+                const float cx = faixa.esquerda + (faixa.direita - faixa.esquerda) * static_cast<float>(c) / kColunas;
+                const float cy = faixa.topo + (faixa.chao - faixa.topo) * static_cast<float>(l) / kLinhas;
+                if (EmAlguma(fechadas, cx, cy, kFolgaDaZona)) continue;
+                const float daqui = std::hypot(cx - x, cy - y);
+                const float aoAlvo = std::hypot(cx - ax, cy - ay);
+                float custo = dentro ? daqui + 0.3f * aoAlvo : aoAlvo + 0.3f * daqui;
+                if (custo >= menor) continue;
+                if (atravessa(cx, cy)) custo += 5000.0f;
+                if (custo >= menor) continue;
+                menor = custo;
+                melhor.x = cx;
+                melhor.y = cy;
+            }
+        }
+        if (!dentro) return melhor;
+        // Quanto sobra: da primeira que machuca, das em que ele esta, tirado o tempo de sair.
+        melhor.folga = vale - std::hypot(melhor.x - x, melhor.y - y) / std::max(1.0f, rapidez);
+        return melhor;
+    }
+
     Rumo Desviar(const float x, const float y, const float raio, const float rapidez, const std::vector<Ameaca>& ameacas,
-                 const float alvoX, const float alvoY, const Faixa& faixa, const Rumo anterior) {
+                 const float alvoX, const float alvoY, const Faixa& faixa, const Rumo anterior,
+                 const std::vector<ZonaVista>& zonas, const Impulso& impulso) {
+        // Fugindo de uma zona, o alvo puxa mais - tanto mais quanto menos tempo sobra - e nos dois eixos.
+        // Sobrando bastante, ele ainda joga onde estava.
+        Destino destino{alvoX, alvoY, false, 0.0f};
+        if (!zonas.empty()) {
+            const Destino fora = ForaDasZonas(x, y, alvoX, alvoY, rapidez, zonas, faixa);
+            if (!fora.fugindo || fora.folga < kSobraNaZona) destino = fora;
+        }
+        const float pressa = destino.fugindo ? std::clamp(0.03f - 0.03f * destino.folga, 0.008f, 0.03f) : 0.0f;
+        const float puxaX = destino.fugindo ? pressa : 0.004f;
+        const float puxaY = destino.fugindo ? pressa : 0.002f;
         // Olha quatro instantes adiante; o mais perto pesa mais. A folga e a distancia em que um tiro
         // ja comeca a preocupar.
         constexpr float kOlhar[] = {0.08f, 0.18f, 0.3f, kOlharAdiante};
@@ -135,9 +239,15 @@ namespace Simulacao {
         for (int dy = -1; dy <= 1; ++dy) {
             for (int dx = -1; dx <= 1; ++dx) {
                 const float n = (dx != 0 && dy != 0) ? 0.70710678f : 1.0f;
+                // A faixa segura quem esta nela. Quem passou dela - fugindo do que vem de baixo - conta de onde
+                // esta: preso a borda, todo rumo daria no mesmo lugar, e ele seguiria subindo, para tras do
+                // professor, sem voltar.
                 const auto onde = [&](const float t) {
-                    return std::make_pair(std::clamp(x + static_cast<float>(dx) * n * rapidez * t, faixa.esquerda, faixa.direita),
-                                          std::clamp(y + static_cast<float>(dy) * n * rapidez * t, faixa.topo, faixa.chao));
+                    const float anda = n * rapidez * (std::min(t, impulso.resta) + std::max(0.0f, t - impulso.resta) / impulso.fator);
+                    return std::make_pair(std::clamp(x + static_cast<float>(dx) * anda, std::min(x, faixa.esquerda),
+                                                     std::max(x, faixa.direita)),
+                                          std::clamp(y + static_cast<float>(dy) * anda, std::min(y, faixa.topo),
+                                                     std::max(y, faixa.chao)));
                 };
                 float custo = 0.0f;
                 for (size_t k = 0; k < std::size(kOlhar); ++k) {
@@ -149,10 +259,14 @@ namespace Simulacao {
                         const float u = (kFolga - d) / kFolga;
                         custo += kPeso[k] * u * u * (d < 0.0f ? 4.0f : 1.0f);
                     }
+                    // A zona que machuca custa como um tiro em cima dele.
+                    for (const ZonaVista& z : zonas) {
+                        if (t >= z.vale - 0.05f && t < z.some && Na(z, px, py, 4.0f)) custo += kPeso[k] * 3.0f;
+                    }
                 }
                 // O alvo puxa de leve, e a parede empurra: encostado nela nao ha para onde fugir.
                 const auto [fx, fy] = onde(0.3f);
-                custo += 0.004f * std::fabs(fx - alvoX) + 0.002f * std::fabs(fy - alvoY);
+                custo += puxaX * std::fabs(fx - destino.x) + puxaY * std::fabs(fy - destino.y);
                 const float margem = std::min({fx - faixa.esquerda, faixa.direita - fx, fy - faixa.topo, faixa.chao - fy});
                 if (margem < 30.0f) custo += 0.01f * (30.0f - margem);
                 if (dx == anterior.dx && dy == anterior.dy) doAnterior = custo;
@@ -217,6 +331,34 @@ namespace Simulacao {
         return doAnterior <= menor + 0.02f ? anterior : melhor;
     }
 
+    namespace {
+        /// Os parametros que so guardam um texto.
+        constexpr std::pair<const char*, std::string Configuracao::*> kTextos[] = {
+            {"--batalha", &Configuracao::batalha},           {"--orientador", &Configuracao::orientador},
+            {"--candidatos", &Configuracao::candidatos},     {"--cena", &Configuracao::cena},
+            {"--atividades", &Configuracao::atividades},     {"--estado", &Configuracao::estado},
+            {"--fotos-em", &Configuracao::pastaDasFotos},    {"--aprendizados", &Configuracao::aprendizados},
+            {"--melhorias", &Configuracao::melhorias},       {"--cosmeticos", &Configuracao::cosmeticos},
+            {"--mencoes", &Configuracao::mencoes},
+        };
+        /// Os que so ligam alguma coisa.
+        constexpr std::pair<const char*, bool Configuracao::*> kBandeiras[] = {
+            {"--dificil", &Configuracao::dificil},       {"--semestre", &Configuracao::semestre},
+            {"--atira", &Configuracao::atira},           {"--em-foco", &Configuracao::emFoco},
+            {"--poder", &Configuracao::poder},           {"--relatorio", &Configuracao::relatorio},
+            {"--sair-no-fim", &Configuracao::sairNoFim}, {"--imortal", &Configuracao::imortal},
+            {"--fim-aprovado", &Configuracao::fimAprovado},
+        };
+
+        /// O campo do parametro 'nome' em 'tabela', ou nulo.
+        template <typename Campo, std::size_t N>
+        Campo Configuracao::* Achar(const std::pair<const char*, Campo Configuracao::*> (&tabela)[N],
+                                    const std::string& nome) {
+            for (const auto& [parametro, campo] : tabela) if (nome == parametro) return campo;
+            return nullptr;
+        }
+    }
+
     Configuracao Ler(const std::vector<std::string>& argumentos, std::vector<std::string>* problemas) {
         Configuracao c;
         const auto problema = [&](const std::string& p) { if (problemas) problemas->push_back(p); };
@@ -231,12 +373,8 @@ namespace Simulacao {
             };
             std::string v;
 
-            if (a == "--batalha") { valor(c.batalha); }
-            else if (a == "--orientador") { valor(c.orientador); }
-            else if (a == "--candidatos") { valor(c.candidatos); }
-            else if (a == "--cena") { valor(c.cena); }
-            else if (a == "--atividades") { valor(c.atividades); }
-            else if (a == "--estado") { valor(c.estado); }
+            if (const auto texto = Achar(kTextos, a)) { valor(c.*texto); }
+            else if (const auto bandeira = Achar(kBandeiras, a)) { c.*bandeira = true; }
             else if (a == "--tutorial") {
                 if (!valor(c.tutorial)) continue;
                 if (c.tutorial != "solo" && c.tutorial != "dupla" && c.tutorial != "os-dois") {
@@ -244,8 +382,29 @@ namespace Simulacao {
                     c.tutorial.clear();
                 }
             }
-            else if (a == "--fotos-em") { valor(c.pastaDasFotos); }
-            else if (a == "--dificil") { c.dificil = true; }
+            else if (a == "--horas") {
+                long n = 0;
+                if (!valor(v)) continue;
+                if (LerInteiro(v, n) && n >= 0 && n <= 9999) c.horas = static_cast<int>(n);
+                else problema("--horas precisa de um numero de 0 a 9999");
+            }
+            else if (a == "--etapa") {
+                long n = 0;
+                if (!valor(v)) continue;
+                if (LerInteiro(v, n) && n >= 1 && n <= 99) c.etapa = static_cast<int>(n);
+                else problema("--etapa precisa de um numero de 1 em diante");
+            }
+            else if (a == "--foco-em-ciclos") {
+                if (!valor(v)) continue;
+                float segurado = 0.0f;
+                float solto = 0.0f;
+                if (std::sscanf(v.c_str(), "%f,%f", &segurado, &solto) == 2 && segurado > 0.0f && solto > 0.0f) {
+                    c.focoSegurado = segurado;
+                    c.focoSolto = solto;
+                } else {
+                    problema(a + " precisa de dois tempos positivos, como 1.2,0.8");
+                }
+            }
             else if (a == "--natal") { c.natal = true; }
             else if (a == "--sem-natal") { c.natal = false; }
             else if (a == "--ajuste") {
@@ -254,13 +413,6 @@ namespace Simulacao {
                 if (LerSemSinal(v, n)) c.ajuste = static_cast<int>(n);
                 else problema(a + " precisa de um numero inteiro sem sinal");
             }
-            else if (a == "--atira") { c.atira = true; }
-            else if (a == "--em-foco") { c.emFoco = true; }
-            else if (a == "--poder") { c.poder = true; }
-            else if (a == "--relatorio") { c.relatorio = true; }
-            else if (a == "--sair-no-fim") { c.sairNoFim = true; }
-            else if (a == "--imortal") { c.imortal = true; }
-            else if (a == "--fim-aprovado") { c.fimAprovado = true; }
             else if (a == "--jogadores") {
                 long n = 0;
                 if (!valor(v)) continue;

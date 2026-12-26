@@ -15,16 +15,14 @@ OS PROJETEIS, um par de animacoes por assunto:
     Resposta  X1..X9    o valor de x que o bloco dono atira na fase 1, as
                         amarracoes: o algarismo num hexagono ambar
                         (DPIBHLuizinhoRespostas).
-    Valor     Numero0   o numero num chip azul (o operando, e o anel do
-              ...20     resultado com o n escrito), o texto num verde com as
-              Texto0    aspas (o operando), e as letras da palavra do
-              ...9      resultado, sem aspas, com as aspas em chips proprios
-              Letra0..9 (DPIBHLuizinhoValores).
-              Aspas
-    Operador  Mais      o losango onde a conta roda; MaisErro e VezesErro
-              Vezes     quando ela da erro (DPIBHLuizinhoOperadores).
-    Erro      TypeError o estilhaco do erro de execucao, e o "erro de tipo"
-              Compilacao da compilacao (DPIBHLuizinhoErros).
+    Valor     Numero0..9    o indice da coluna em que o chip cai na fase 2, os
+              LetraA..I     conjuntos do Pascal: o numero num chip azul, a
+              Nota60..68    letra num verde e a nota num ambar
+                            (DPIBHLuizinhoValores).
+    Atribuicao  o ":=" que o professor atira na fase 2
+              (DPIBHLuizinhoAtribuicao).
+    Operador  so o jogo de SNES usa (snes/tools/chefes.py): o losango da conta
+              da fase 2 antiga (DPIBHLuizinhoOperadores).
     Volta     uma volta do laco da fase 3, o programa Termina: um anel com
               a ponta de seta (DPIBHLuizinhoVoltas).
     Contradicao  o caco do Termina que se contradiz e estoura: o simbolo da
@@ -100,7 +98,7 @@ def luizinho():
     return im
 
 
-# ---- A FASE 2: OS SISTEMAS DE TIPOS -----------------------------------------
+# ---- A FASE 2: OS CONJUNTOS DO PASCAL ----------------------------------------
 
 VW = 28   # o chip do valor: o colisor e metade disto
 
@@ -109,7 +107,7 @@ TEXTO  = ((22, 70, 40, 240), (110, 220, 130, 255), (214, 255, 220, 255))
 
 
 def chip(texto, cores, tamanho=19):
-    """Um valor num chip: o numero no azul, o texto no verde."""
+    """O indice de uma coluna num chip."""
     s = 4
     fundo, borda, tinta = cores
     im = Image.new("RGBA", (VW * s, VW * s), (0, 0, 0, 0))
@@ -121,17 +119,15 @@ def chip(texto, cores, tamanho=19):
     return im.resize((VW, VW), Image.LANCZOS)
 
 
-MAIOR_NUMERO = 20   # Coercao::kMaiorNumero
+NOTA = ((92, 60, 12, 240), (255, 206, 92, 255), (255, 244, 214, 255))
 
 
 def valores_quadros():
-    """Os quadros, na ordem das animacoes: Numero0 a Numero20, Texto0 a Texto9
-    (o algarismo entre aspas: o operando), Letra0 a Letra9 (a letra da palavra,
-    sem aspas) e Aspas."""
-    q = [(f"Numero{n}", chip(str(n), NUMERO, 19 if n < 10 else 16)) for n in range(MAIOR_NUMERO + 1)]
-    q += [(f"Texto{n}", chip(f'"{n}"', TEXTO, 15)) for n in range(10)]
-    q += [(f"Letra{n}", chip(str(n), TEXTO, 19)) for n in range(10)]
-    q += [("Aspas", chip('"', TEXTO, 24))]
+    """Os quadros, na ordem das animacoes: Numero0 a Numero9, LetraA a LetraI e
+    Nota60 a Nota68 (Conjuntos::Cara)."""
+    q = [(f"Numero{n}", chip(str(n), NUMERO)) for n in range(10)]
+    q += [(f"Letra{c.upper()}", chip(c, TEXTO)) for c in "abcdefghi"]
+    q += [(f"Nota{n}", chip(str(n), NOTA, 16)) for n in range(60, 69)]
     return q
 
 
@@ -162,23 +158,9 @@ def operador(simbolo, erro):
 OPERADORES = [("Mais", "+", False), ("Vezes", "*", False), ("MaisErro", "+", True), ("VezesErro", "*", True)]
 
 
-EW, EH = 84, 22   # o estilhaco do erro: largo, e o colisor e a altura
-
-
-def estilhaco(texto, cores):
-    s = 4
-    fundo, borda, tinta = cores
-    im = Image.new("RGBA", (EW * s, EH * s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([1 * s, 1 * s, (EW - 2) * s, (EH - 2) * s], radius=5 * s,
-                        fill=fundo, outline=borda, width=2 * s)
-    d.text((EW * s // 2, EH * s // 2), texto, fill=tinta,
-           font=ImageFont.truetype(CARLITO, 15 * s), anchor="mm")
-    return im.resize((EW, EH), Image.LANCZOS)
-
-
-ERROS = [("TypeError", "TypeError", ((150, 24, 30, 240), (255, 110, 90, 255), (255, 232, 226, 255))),
-         ("Compilacao", "erro de tipo", ((70, 20, 60, 235), (220, 120, 230, 255), (250, 226, 255, 255)))]
+def atribuicao():
+    """O ":=" do Pascal, nas cores do editor do Turbo Pascal."""
+    return chip(":=", ((0, 0, 128, 245), (255, 255, 85, 255), (255, 255, 85, 255)), 18)
 
 
 # ---- AS FASES 1 E 3: AS AMARRACOES E O PROGRAMA TERMINA ----------------------
@@ -253,7 +235,7 @@ def contradicao():
 # ---- A FINAL: AS EXCECOES ---------------------------------------------------
 
 XW, XH = 168, 24   # a excecao: o nome do tipo num chip; e enfeite, sem colisor
-EXCECOES = ["Exception", "IOException", "RuntimeException", "NullPointerException", "Reprovado"]
+EXCECOES = ["Exception", "EInOutError", "EExternal", "EAccessViolation", "EDivByZero", "EReprovade"]
 
 
 def excecao(nome):
@@ -274,14 +256,14 @@ PW = 18   # o destroco e o anel do finally: o colisor e metade disto
 
 
 def destroco():
-    """Um pedaco da faixa desempilhada: uma chave quebrada."""
+    """Um pedaco da faixa desempilhada: um "end" quebrado."""
     s = 4
     im = Image.new("RGBA", (PW * s, PW * s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.polygon([(2 * s, 4 * s), (14 * s, 1 * s), (16 * s, 13 * s), (5 * s, 16 * s)],
-              fill=(52, 60, 86, 245), outline=(150, 170, 220, 255))
-    d.text((PW * s // 2, PW * s // 2), "}", fill=(214, 226, 250, 255),
-           font=ImageFont.truetype(CARLITO, 13 * s), anchor="mm")
+              fill=(0, 0, 170, 250), outline=(255, 255, 85, 255), width=5)
+    d.text((PW * s // 2, PW * s // 2), "end", fill=(255, 255, 85, 255),
+           font=ImageFont.truetype(CARLITO, 9 * s), anchor="mm")
     return im.resize((PW, PW), Image.LANCZOS)
 
 
@@ -341,7 +323,7 @@ def animacoes():
     return {
         "Valor": {nome: [i] for i, (nome, _) in enumerate(valores_quadros())},
         "Operador": {nome: [i] for i, (nome, _, _) in enumerate(OPERADORES)},
-        "Erro": {nome: [i] for i, (nome, _, _) in enumerate(ERROS)},
+        "Atribuicao": {"Atribuicao": [0]},
         "Resposta": {f"X{v}": [i] for i, v in enumerate(VALORES_DE_X)},
         "Volta": {"Volta": [0]},
         "Contradicao": {"Contradicao": [0]},
@@ -368,7 +350,7 @@ if __name__ == "__main__":
     grava_tira([resposta(v) for v in VALORES_DE_X], "DPIBHLuizinhoRespostas", AW, AW, len(VALORES_DE_X))
     grava_tira([im for _, im in valores_quadros()], "DPIBHLuizinhoValores", VW, VW, 10)
     grava_tira([operador(sim, erro) for _, sim, erro in OPERADORES], "DPIBHLuizinhoOperadores", OW, OW, 4)
-    grava_tira([estilhaco(t, c) for _, t, c in ERROS], "DPIBHLuizinhoErros", EW, EH, 2)
+    grava_tira([atribuicao()], "DPIBHLuizinhoAtribuicao", VW, VW, 1)
     grava_tira([volta()], "DPIBHLuizinhoVoltas", LW, LW, 1)
     grava_tira([contradicao()], "DPIBHLuizinhoContradicao", CW, CW, 1)
     grava_tira([excecao(n) for n in EXCECOES], "DPIBHLuizinhoExcecoes", XW, XH, 1)

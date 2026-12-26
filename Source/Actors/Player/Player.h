@@ -11,8 +11,10 @@
 
 #include "../Actor.h"
 #include "PilotoDoAluno.h"
+#include "../../Entrada/EixoDoManche.h"
 #include "../../Entrada/Painel.h"
 #include "../../Regras/Acerto.h"
+#include "../../Regras/Balanco.h"
 #include "../../Regras/Plataforma.h"
 #include "../../Regras/PontoExtra.h"
 #include "../../Regras/Raspao.h"
@@ -34,10 +36,6 @@ public:
     /// esta invencivel nao estende nada.
     void DefinirInvencivel(bool invencivel);
 
-    /// Monta a personagem de novo, da sessao: e assim que o aluno que acabou de se formar aparece
-    /// de capelo ainda na tela do resultado.
-    void RecomporPersonagem();
-
     /// Invencivel por qualquer motivo: os quadros de graca depois de apanhar ou a imunidade dada
     /// pelo parceiro.
     [[nodiscard]] bool EstaInvencivel() const { return mInvencivel || mTempoDeImunidade > 0.0f; }
@@ -57,8 +55,14 @@ public:
 
     /// Um projetil raspa o aluno uma vez so (Raspao.h): a mesma memoria dos acertos, com o prazo da
     /// vida de um projetil.
+    /// A posicao deste aluno no painel: 0 ou 1.
+    [[nodiscard]] size_t Quem() const { return mQuem; }
+
     [[nodiscard]] bool JaRaspou(const void* quem, const float idade) const { return mRaspoes.Lembra(quem, idade); }
     void Raspou(const void* quem, const float idade) { mRaspoes.Lembrar(quem, idade); }
+    /// Ate onde vai a faixa do raspao deste aluno (px). Quem a alarga e o combo de raspao do semestre.
+    [[nodiscard]] float AlcanceDoRaspao() const { return mAlcanceDoRaspao; }
+    void DefinirAlcanceDoRaspao(const float alcance) { mAlcanceDoRaspao = alcance; }
 
     /// Protege este aluno por um tempo, as custas do Ponto Extra do parceiro. Renova, nao acumula.
     void Proteger(float segundos);
@@ -77,6 +81,10 @@ public:
     /// quem solta o foco no FPS da INF 216). Renova, nao acumula.
     void Impulsionar(float segundos, float fator);
     [[nodiscard]] bool Impulsionado() const { return mTempoDeImpulso > 0.0f; }
+    /// Quantas vezes mais rapido o impulso valendo faz o aluno andar; 1 sem impulso.
+    [[nodiscard]] float FatorDoImpulso() const { return mTempoDeImpulso > 0.0f ? mFatorDoImpulso : 1.0f; }
+    /// Quanto ainda falta do impulso (s); zero sem ele.
+    [[nodiscard]] float RestaDoImpulso() const { return mTempoDeImpulso; }
 
     /// O reforco do tiro (o Elixir do Lucas): por 'segundos', cada tiro sai em duas duvidas lado a
     /// lado, tingidas de 'tinta', e um rastro fraco da cor 'rastro' fica para tras quando ele anda
@@ -101,26 +109,47 @@ public:
 
     /// Se o aluno segura o foco neste quadro (Painel::TeclaDoFoco): anda devagar e mostra a hitbox.
     [[nodiscard]] bool Focado() const { return mFocado; }
+    /// Se o Botao 4 vale para ele. De sempre, sim; quem o tranca e o Modo Semestre, ate o primeiro aprendizado
+    /// da classe Foco (Aprendizados::Foco): trancado, segurar nao faz nada.
+    void LiberarOFoco(const bool liberado) { mFocoLiberado = liberado; }
+    [[nodiscard]] bool FocoLiberado() const { return mFocoLiberado; }
+    /// Se ele para de atirar enquanto segura o foco: as Duvidas vao para o lote (INF 420).
+    void SegurarOTiroNoFoco(const bool segura) { mSeguraOTiroNoFoco = segura; }
+    /// A que fracao da velocidade ele anda no foco. Quem a muda e o combo da classe Foco.
+    void DefinirFatorDoFoco(const float fator) { mFatorDoFoco = fator; }
 
     /// Quao rapido o aluno anda neste instante, ja com a corrente e o foco. Fonte unica.
     [[nodiscard]] float VelocidadeDeAndar() const {
-        return kVelocidade * (mTempoDeCorrente > 0.0f ? mFatorDaCorrente : 1.0f) * (mFocado ? kFatorDoFoco : 1.0f) *
+        return kVelocidade * (mTempoDeCorrente > 0.0f ? mFatorDaCorrente : 1.0f) * (mFocado ? mFatorDoFoco : 1.0f) *
                (mTempoDeImpulso > 0.0f ? mFatorDoImpulso : 1.0f);
     }
 
     /// Quanto ainda falta da imunidade do parceiro. Zero quer dizer desprotegido.
     [[nodiscard]] float TempoDeImunidade() const { return mTempoDeImunidade; }
 
+    /// Quantos Pontos Extras ele tem. Abaixo de zero, esta devendo (PontoExtra::Bolso).
     [[nodiscard]] int PontosExtras() const { return mPontosExtras; }
-    void GanharPontoExtra();
+    /// Mais um no bolso. Devolve se coube.
+    bool GanharPontoExtra();
+    /// O bolso dele nesta batalha, no lugar do de sempre: comeca com os que 'bolso' diz. Quem muda e o
+    /// Modo Semestre, antes de a luta comecar.
+    void DefinirBolso(const PontoExtra::Bolso& bolso);
+    /// Quantos Pontos Extras cabem no bolso; zero, ele nao pega nenhum.
+    [[nodiscard]] int CabemNoBolso() const { return mBolso.cabem; }
+    /// Se ele continua atirando na sobrecarga do Ponto Extra, que de costume trava o tiro.
+    void AtirarNaSobrecarga(const bool atira) { mAtiraNaSobrecarga = atira; }
     /// O branco da dupla (Branco.h, requisitos-coop-2.md D19): de branco, o Botao 1 nao lanca Duvidas
     /// e o aluno fica cinza - mas continua andando. Quem decide entrar e sair e a batalha.
     void DefinirDeBranco(bool deBranco) { mDeBranco = deBranco; }
     [[nodiscard]] bool DeBranco() const { return mDeBranco; }
+    /// Se o botao de tiro nao vale agora: na sobrecarga, ou de branco.
+    [[nodiscard]] bool TiroTravado() const { return TravadoPelaSobrecarga() || mDeBranco; }
 
-    /// Se o Botao 2 gastaria um Ponto Extra agora: ha um no estoque, e a espera do ultimo ja passou.
+    /// Se o Botao 2 gastaria um Ponto Extra agora: ha um no bolso, e a espera do ultimo ja passou.
     /// E o que o convite da sincronia pergunta antes de acender (requisitos-coop-2.md, D17).
-    [[nodiscard]] bool PodeGastarPontoExtra() const { return mPontosExtras > 0 && mEsperaDoPontoExtra <= 0.0f; }
+    [[nodiscard]] bool PodeGastarPontoExtra() const {
+        return mPontosExtras > mBolso.menor && mEsperaDoPontoExtra <= 0.0f;
+    }
 
     /// Quantos tiros ele ja deu na batalha. O Observer da Maria Lucia, como
     /// orientadora do TCC, atira a cada tantos (Golpe::Notificacoes).
@@ -144,8 +173,8 @@ private:
     static constexpr float kEntreTiros = PontoExtra::kEntreTiros;
     /// De quanto em quanto tempo o aluno pisca enquanto esta invencivel.
     static constexpr float kPiscar = 0.1f;
-    static constexpr int kMaximoDePontosExtras = 3;
-    static constexpr int kVolumeDoTiro = 10;
+    /// Baixo de proposito: ele toca oito vezes por segundo, a luta inteira.
+    static constexpr int kVolumeDoTiro = 11;
     /// A duracao de referencia da corrente, para o pulso dela acelerar ate o fim.
     static constexpr float kDuracaoTipicaDaCorrente = 3.5f;
 
@@ -159,8 +188,8 @@ private:
     DrawAnimatedComponent* mDesenho = nullptr;
     RigidBodyComponent* mCorpo = nullptr;
 
-    /// A personagem da sessao deste aluno (ComporPersonagem.h), com o capelo de quem se formou.
-    Personagens::Composta MinhaPersonagem();
+    /// A personagem da sessao deste aluno (ComporPersonagem.h), com ou sem o capelo de quem se formou.
+    Personagens::Composta MinhaPersonagem(bool comCapelo);
 
     // ---- A entrada ----
     void LerManche(const Uint8* state);
@@ -171,10 +200,15 @@ private:
     /// nao o botao segurado.
     void LerBotaoDoSinal(const Uint8* state);
     bool mSinalAntes = false;
+    EixoDoManche mEixoX, mEixoY;
     /// Quem anda no lugar do manche quando o jogo roda sozinho.
     PilotoDoAluno mPiloto;
     /// Se o aluno esta andando: decide a animacao.
     bool mAndando = false;
+    /// O balanco do desenho, e onde ele estava no quadro anterior.
+    Balanco mBalanco{Balanco::kDoAluno};
+    std::optional<Vector2> mOndeEstava;
+    void AtualizarBalanco(float deltaTime);
 
     // ---- O modo de plataforma ----
     std::optional<Plataforma::Lado> mChao;
@@ -186,12 +220,16 @@ private:
     // ---- O tiro e o Ponto Extra ----
     float mRecargaDoTiro = kEntreTiros;
     int mDisparos = 0;
-    int mPontosExtras = 1;
+    PontoExtra::Bolso mBolso;
+    int mPontosExtras = mBolso.comeca;
     /// Quanto falta para este aluno poder gastar outro Ponto Extra.
     float mEsperaDoPontoExtra = 0.0f;
     /// A sobrecarga do solo: o tempo que falta e o pulso do vermelho.
     float mTempoDeSobrecarga = 0.0f;
     float mPulsoDaSobrecarga = 0.0f;
+    bool mAtiraNaSobrecarga = false;
+    /// Se a sobrecarga trava o tiro agora.
+    [[nodiscard]] bool TravadoPelaSobrecarga() const { return mTempoDeSobrecarga > 0.0f && !mAtiraNaSobrecarga; }
 
     // ---- Os estados que o corpo mostra ----
     bool mInvencivel = false;
@@ -219,12 +257,16 @@ private:
     SDL_Color mTintaDoReforco{255, 255, 255, 255};
     /// O foco segurado neste quadro: anda devagar e mostra a hitbox.
     bool mFocado = false;
+    bool mFocoLiberado = true;
+    bool mSeguraOTiroNoFoco = false;
+    float mFatorDoFoco = kFatorDoFoco;
     /// De branco: nao pergunta (DefinirDeBranco).
     bool mDeBranco = false;
     float mPulsoDoBranco = 0.0f;
     float mPulsoDaCorrente = 0.0f;
     Acerto::Memoria mAcertos;
     Acerto::Memoria mRaspoes{Raspao::kMemoria};
+    float mAlcanceDoRaspao = Raspao::kAlcance;
 
     // ---- O quadro ----
     void AtualizarInvencibilidade(float deltaTime);

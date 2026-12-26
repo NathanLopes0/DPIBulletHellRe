@@ -130,6 +130,7 @@ void Colisoes::TiroDoChefeNoAluno(const std::vector<std::unique_ptr<BossProjecti
             if (projetil->GetState() != ActorState::Active) continue;
             if (projetil->Enfeite()) continue;   // o cursor da sprint e a mao, nao um tiro
             if (projetil->Abrigo()) continue;    // a capivara nao machuca ninguem
+            if (projetil->Falso()) continue;     // a alucinacao do semestre: nem acerta, nem raspa
             // A classe do aluno: o tiro da mesma classe passa por ele (BossProjectile::Classe).
             if (projetil->Classe() >= 0 && projetil->Classe() == jogador->Classe()) continue;
             const auto* colisorDoProjetil = projetil->GetComponent<CircleColliderComponent>();
@@ -163,13 +164,13 @@ void Colisoes::Raspar(Player& aluno, const CircleColliderComponent& colisor, Bos
     if (aluno.EstaInvencivel() || !projetil.Posto().empty()) return;
     // A conta da faixa antes de procurar o corpo rigido: quase todo projetil passa longe.
     if (!Raspao::NaFaixa(colisor.GetCenter(), colisor.GetRadius(), colisorDoProjetil.GetCenter(),
-                         colisorDoProjetil.GetRadius())) return;
+                         colisorDoProjetil.GetRadius(), aluno.AlcanceDoRaspao())) return;
     const auto* rb = projetil.GetComponent<RigidBodyComponent>();
     if (!rb || rb->GetVelocity().Length() < Raspao::kRapidezMinima) return;
     if (aluno.JaRaspou(&projetil, projetil.TempoDeVida())) return;
 
     aluno.Raspou(&projetil, projetil.TempoDeVida());
-    mRegras.AlunoRaspou(aluno, Raspao::OndeFaisca(colisor.GetCenter(), colisorDoProjetil.GetCenter()));
+    mRegras.AlunoRaspou(aluno, projetil, Raspao::OndeFaisca(colisor.GetCenter(), colisorDoProjetil.GetCenter()));
 }
 
 void Colisoes::TiroDoAlunoNosProjeteis(Boss* chefe, const std::vector<std::unique_ptr<PlayerProjectile>>& dosAlunos,
@@ -284,18 +285,21 @@ void Colisoes::PontosExtras() {
     bool primeiro = true;
     for (Player* jogador : mJogadores) {
         const auto* colisor = ColisorDe(jogador);
-        if (!colisor) continue;
+        // Quem ainda nao tem o Ponto Extra (o Modo Semestre) deixa a estrela para o parceiro.
+        if (!colisor || jogador->CabemNoBolso() <= 0) continue;
 
-        for (ExtraPointItem* item : mPontosExtras) {
+        // Pela posicao, e nao com um iterador: quem ouve pode soltar outra estrela.
+        for (std::size_t i = 0; i < mPontosExtras.size(); ++i) {
+            ExtraPointItem* item = mPontosExtras[i];
             if (item->GetState() != ActorState::Active) continue;
             const auto* colisorDoItem = item->GetComponent<CircleColliderComponent>();
             if (!colisorDoItem || !colisor->Intersect(*colisorDoItem)) continue;
 
-            jogador->GanharPontoExtra();
-            mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Coleta);
-            mRegras.PontoExtraPego(*jogador, primeiro);
-            primeiro = false;
             item->SetState(ActorState::Destroy);
+            const bool coube = jogador->GanharPontoExtra();
+            mEfeitos.Faiscar(colisor->GetCenter(), Hud::Faisca::Coleta);
+            mRegras.PontoExtraPego(*jogador, coube, primeiro);
+            primeiro = false;
         }
     }
 }
