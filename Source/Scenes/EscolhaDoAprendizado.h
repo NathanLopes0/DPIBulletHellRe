@@ -21,6 +21,7 @@ class Font;
 /// (Aprendizados::Previa), o que ele faz numa frase e os numeros dele, com icones, no molde das cartas do orientador. O manche escolhe e o
 /// Botao 1 aprende - ou, no botao embaixo da carta, a troca por outra da materia, uma vez por escolha; depois, a
 /// tela do semestre.
+/// O Botao 3 abre, por cima das cartas, os poderes que o aluno ja tem (#125), e o 2 ou o 3 volta para elas.
 /// Em dupla a tela se divide: cada um escolhe o seu na metade dele, com o proprio controle, e ela so
 /// segue quando os dois confirmarem (S11). As cartas, o cursor e o anuncio de cada um sao da
 /// MesaDeCartas.
@@ -51,9 +52,20 @@ private:
     std::unique_ptr<Font> mFonte;
     std::unique_ptr<Font> mFonteDosRotulos;
     std::vector<std::unique_ptr<MesaDeCartas>> mMesas;
-    /// O rodape de cada mesa, e se ele fala da troca.
+    /// O que o rodape de uma mesa diz depende disto.
+    struct EstadoDoRodape {
+        bool naTroca = false;       ///< o Botao 1 troca a carta
+        bool temPoderes = false;    ///< o Botao 3 os abre
+        bool vendoPoderes = false;  ///< o manche anda neles
+        [[nodiscard]] bool operator==(const EstadoDoRodape& o) const {
+            return naTroca == o.naTroca && temPoderes == o.temPoderes && vendoPoderes == o.vendoPoderes;
+        }
+    };
+    [[nodiscard]] EstadoDoRodape EstadoDe(std::size_t quem) const;
+
+    /// O rodape de cada mesa, e o que ele diz agora.
     std::vector<class DrawRodapeComponent*> mRodapes;
-    std::vector<bool> mNaTroca;
+    std::vector<EstadoDoRodape> mNoRodape;
     /// A contagem da escolha; nulo fora do gabinete.
     DrawTextComponent* mRelogio = nullptr;
     std::string mRelogioEscrito;

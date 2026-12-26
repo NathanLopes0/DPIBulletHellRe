@@ -11,6 +11,7 @@
 
 #include <SDL_scancode.h>
 
+#include "PainelDosPoderes.h"
 #include "Scene.h"
 #include "SonsDeMenu.h"
 #include "TextoDeCena.h"
@@ -31,6 +32,8 @@
 #include "../Entrada/Painel.h"
 #include "../Interface/Hud.h"
 #include "../Interface/QuadroDoSemestre.h"
+#include "../Interface/QuadroDosPoderes.h"
+#include "../Interface/Rodape.h"
 #include "../Motor/AudioSystem.h"
 #include "../Motor/EscalaDaTela.h"
 #include "../Motor/Font.h"
@@ -91,6 +94,16 @@ namespace {
     constexpr Medidas kTelaInteira{{88.0f, 18, 1100, 1}, {110.0f, 16, 1100, 1}, 398.0f, {733.0f, 18, 1170, 1}, 721.0f, {742.0f, 16, 1170, 1}};
     constexpr Medidas kMetade{{80.0f, 16, 570, 2}, {110.0f, 14, 570, 1}, 398.0f, {729.0f, 15, 570, 2}, 720.0f, {742.0f, 14, 570, 1}};
     const Medidas& MedidasDa(const MesaDeCartas::Lugar& lugar) { return lugar.metade ? kMetade : kTelaInteira; }
+
+    // ---- Os poderes, por cima da mesa ----
+
+    /// O fundo que cobre a mesa, do titulo da tela ao rodape. Sozinho, a mesa e a tela inteira, e o titulo acaba aqui (px).
+    const SDL_Color kFundoDosPoderes{8, 10, 24, 255};
+    constexpr float kTituloDaTela = 76.0f;
+    /// O titulo deles, logo acima do painel, que comeca em y = 116; e a margem dos lados (px).
+    constexpr float kTituloDosPoderesEm = 95.0f;
+    constexpr float kMargemDosPoderes = 40.0f;
+    constexpr float kMargemNaMetade = 12.0f;
 
     // ---- O botao da troca ----
 
@@ -184,6 +197,8 @@ MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t 
     if (!mCartas.empty()) mCartas[static_cast<std::size_t>(mCursor)].foco = 1.0f;
     Animar(0.0f);
 }
+
+MesaDeCartas::~MesaDeCartas() = default;
 
 const Aprendizados::Caderno* MesaDeCartas::Caderno() const {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
@@ -509,6 +524,7 @@ void MesaDeCartas::DesenharPrevias() {
 void MesaDeCartas::Aprender() {
 
     if (Decidiu() || mCartas.empty()) return;
+    FecharOsPoderes();
     mEscolhida = mCursor;
     mAnunciando = 0.0f;
     CartaNaTela& carta = mCartas[static_cast<std::size_t>(mEscolhida)];
@@ -737,12 +753,30 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
     const bool subiu = mBordaCima.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Cima));
     const bool desceu = mBordaBaixo.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Baixo));
     const bool recusou = mBordaRecusar.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Dois));
+    const bool foiEsquerda = mBordaEsquerda.Bateu(esquerda);
+    const bool foiDireita = mBordaDireita.Bateu(direita);
+    const bool poderes = mBordaPoderes.Bateu(Painel::Apertado(keyState, eu, Painel::Botao::Tres));
+    const bool esc = mBordaEsc.Bateu(mQuem == 0 && keyState[SDL_SCANCODE_ESCAPE]);
     if (Decidiu()) {
         // Quem ja viu o anuncio segue na hora.
         if (confirmou) mAnunciando = std::max(mAnunciando, DuracaoDoAnuncio());
         return;
     }
 
+    if (VendoOsPoderes()) {
+        // Voltam como na TelaDosPoderes: com o Botao 2, o 3 ou o Esc.
+        if (recusou || poderes || esc) {
+            FecharOsPoderes();
+            SonsDeMenu::Mudar(mGame);
+        } else {
+            mPoderes->ProcessarInput(keyState);
+        }
+        return;
+    }
+    if (poderes && PodeVerOsPoderes()) {
+        AbrirOsPoderes();
+        return;
+    }
     if (recusou) {
         Recusar();
         return;
@@ -753,12 +787,12 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
         AtualizarEstado();
     }
 
-    if (mBordaEsquerda.Bateu(esquerda) && mCursor > 0) {
+    if (foiEsquerda && mCursor > 0) {
         --mCursor;
         SonsDeMenu::Mudar(mGame);
         AtualizarEstado();
     }
-    if (mBordaDireita.Bateu(direita) && mCursor + 1 < static_cast<int>(mCartas.size())) {
+    if (foiDireita && mCursor + 1 < static_cast<int>(mCartas.size())) {
         ++mCursor;
         SonsDeMenu::Mudar(mGame);
         AtualizarEstado();
@@ -772,6 +806,38 @@ void MesaDeCartas::ProcessarInput(const Uint8* keyState) {
     if (!confirmou || Virando()) return;
     if (NoBotaoDaTroca()) Trocar();
     else Aprender();
+}
+
+bool MesaDeCartas::PodeVerOsPoderes() const {
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    return a && Escolhendo() && QuadroDosPoderes::TemOQueVer(*a, mQuem);
+}
+
+void MesaDeCartas::AbrirOsPoderes() {
+    // Quem foi olhar os poderes desistiu de recusar.
+    mRecusando = 0.0f;
+    AtualizarEstado();
+
+    const float topo = mLugar.metade ? mLugar.tela.y : kTituloDaTela;
+    const float pe = mLugar.tela.y + mLugar.tela.h - static_cast<float>(Rodape::kAltura);
+    mAtrasDosPoderes.push_back(CriarCaixa(mCena, Vector2(mMeio, (topo + pe) / 2.0f), mLugar.tela.w, pe - topo, kFundoDosPoderes,
+                                          kFundoDosPoderes, 0, kOrdemDosPoderes)->GetOwner());
+    mAtrasDosPoderes.push_back(Texto(mLugar.metade ? "PODERES DE " + QuadroDoSemestre::NomeDoAluno(mQuem) : "SEUS PODERES",
+                                     Vector2(mMeio, kTituloDosPoderesEm), 24, static_cast<int>(mLugar.tela.w) - 40,
+                                     mLugar.metade ? CorDoTextoDoAluno(mQuem) : Color::White, 1, kOrdemDosPoderes + 1)->GetOwner());
+    const float margem = mLugar.metade ? kMargemNaMetade : kMargemDosPoderes;
+    mPoderes = std::make_unique<PainelDosPoderes>(
+        mCena, PainelDosPoderes::Letras{mLetras.texto, mLetras.rotulo}, mQuem,
+        PainelDosPoderes::Lugar{mLugar.tela.x + margem, mLugar.tela.w - 2.0f * margem, mLugar.metade, kOrdemDosPoderes});
+    SonsDeMenu::Mudar(mGame);
+}
+
+void MesaDeCartas::FecharOsPoderes() {
+    if (!mPoderes) return;
+    mPoderes->Fechar();
+    mPoderes.reset();
+    for (Actor* ator : mAtrasDosPoderes) ator->SetState(ActorState::Destroy);
+    mAtrasDosPoderes.clear();
 }
 
 bool MesaDeCartas::Virando() const {
@@ -855,5 +921,7 @@ void MesaDeCartas::Atualizar(const float deltaTime) {
         AtualizarEstado();
     }
     Animar(deltaTime);
-    DesenharPrevias();
+    // Com os poderes por cima, as previas das cartas nao se veem.
+    if (mPoderes) mPoderes->Atualizar(deltaTime);
+    else DesenharPrevias();
 }

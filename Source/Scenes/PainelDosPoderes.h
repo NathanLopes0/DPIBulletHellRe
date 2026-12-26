@@ -36,6 +36,7 @@ public:
         float x = 0.0f;         ///< a beira esquerda (px)
         float largura = 0.0f;
         bool metade = false;    ///< em dupla
+        int ordem = 0;          ///< soma na ordem de desenho: por cima de outra coisa da cena
     };
     struct Letras {
         Font* texto = nullptr;
@@ -46,6 +47,8 @@ public:
 
     void ProcessarInput(const Uint8* keyState);
     void Atualizar(float deltaTime);
+    /// Tira da cena tudo o que ele desenha. Depois disto, so resta destrui-lo.
+    void Fechar();
 
 private:
     /// Uma linha da lista: os desenhos dela, e onde cada ator fica a partir do meio dela.
@@ -63,6 +66,8 @@ private:
         std::size_t mostrando = 0;
     };
 
+    [[nodiscard]] int Ordem(const int dela) const { return mLugar.ordem + dela; }
+    void CriarQuadro(const Vector2& meio, float largura);
     /// Um texto numa linha so, que encolhe se nao couber.
     DrawTextComponent* Texto(const std::string& conteudo, const Vector2& onde, int letra, float largura, const Vector3& cor);
     Actor* NovoAtor(const Vector2& onde);
@@ -88,6 +93,8 @@ private:
     std::vector<QuadroDosPoderes::Item> mItens;
     std::vector<QuadroDosPoderes::Linha> mLinhas;
     std::vector<LinhaNaTela> mNaTela;
+    /// Os atores que ficam ate o painel fechar: os quadros e a lista.
+    std::vector<Actor*> mFixos;
     int mCursor = 0;
     int mTopo = 0;
     DrawCartaoComponent* mFoco = nullptr;

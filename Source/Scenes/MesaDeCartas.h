@@ -36,6 +36,7 @@ class DrawTextComponent;
 class DrawVersoDaCartaComponent;
 class Font;
 class Game;
+class PainelDosPoderes;
 class Scene;
 
 /// O lado de um aluno na escolha do aprendizado (EscolhaDoAprendizado): as cartas dele, o cursor, a
@@ -66,6 +67,7 @@ public:
     /// A mesa do aluno 'quem' da dupla (0, 1), ou do unico. As mesas de uma cena usam a mesma 'textura'.
     MesaDeCartas(Scene& cena, const Letras& letras, std::size_t quem, const Lugar& lugar,
                  std::shared_ptr<DrawFolhaComponent::Textura> textura);
+    ~MesaDeCartas();
 
     void ProcessarInput(const Uint8* keyState);
     void Atualizar(float deltaTime);
@@ -74,6 +76,11 @@ public:
     void AcabarOTempo() { Aprender(); }
     /// Se o primeiro aperto do Botao 2 ja pediu para recusar: o segundo confirma.
     [[nodiscard]] bool Recusando() const { return mRecusando > 0.0f; }
+
+    /// Se ha poderes dele para ver antes de escolher: o Botao 3 os abre por cima das cartas.
+    [[nodiscard]] bool PodeVerOsPoderes() const;
+    /// Os poderes dele estao abertos, e o manche e deles.
+    [[nodiscard]] bool VendoOsPoderes() const { return mPoderes != nullptr; }
 
     /// O aluno nao tem o que escolher nesta materia.
     [[nodiscard]] bool Vazia() const { return mCartas.empty(); }
@@ -197,6 +204,9 @@ private:
     /// A carta que entrou na troca ainda esta de costas: o aluno nao a viu, e confirmar nao vale.
     [[nodiscard]] bool Virando() const;
     [[nodiscard]] std::vector<Aprendizados::Id> NaMesa() const;
+    /// Os poderes que ele ja tem por cima da mesa dele (PainelDosPoderes), e as mesmas cartas de volta.
+    void AbrirOsPoderes();
+    void FecharOsPoderes();
     /// A simulacao com piloto escolhe sozinha.
     void EscolherPeloPiloto();
     /// O cursor, as molduras e a linha de estado.
@@ -255,12 +265,17 @@ private:
     bool mRecusou = false;
     /// Os segundos que faltam para o segundo aperto do Botao 2; zero sem o primeiro.
     float mRecusando = 0.0f;
+    /// Os poderes dele, enquanto os ve; e o fundo e o titulo atras deles.
+    std::unique_ptr<PainelDosPoderes> mPoderes;
+    std::vector<Actor*> mAtrasDosPoderes;
 
     // Comecam em true: o botao que trouxe ate aqui nao vale nesta tela.
     Borda mBordaEsquerda{true};
     Borda mBordaDireita{true};
     Borda mBordaConfirmar{true};
     Borda mBordaRecusar{true};
+    Borda mBordaPoderes{true};
+    Borda mBordaEsc{true};
     Borda mBordaCima{true};
     Borda mBordaBaixo{true};
 
@@ -271,6 +286,8 @@ private:
     static constexpr int kOrdemDasCartas = 200;
     static constexpr int kOrdensPorCarta = 40;
     static constexpr std::size_t kCartasPorMesa = 3;
+    // Os poderes abertos, por cima de todas as cartas das duas mesas.
+    static constexpr int kOrdemDosPoderes = kOrdemDasCartas + kOrdensPorCarta * static_cast<int>(2 * kCartasPorMesa);
     static constexpr int kDaCartaAFolha = 0;
     static constexpr int kDaCartaACaixa = 1;
     static constexpr int kDaCartaAPrevia = 10;

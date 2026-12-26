@@ -69,6 +69,9 @@ TEST_CASE("Quadro dos poderes: em dupla, a conexao entre os dois aparece para os
     CHECK(QuadroDosPoderes::Detalhar(a, 1, dois[2], {}, {}).deOnde == "301 (J1) + guardrails (J2)");
 
     CHECK(QuadroDosPoderes::TemOQueVer(Andamento({{}, {Id::Guardrails}})));
+    // Na escolha da carta cada um so abre os dele.
+    CHECK_FALSE(QuadroDosPoderes::TemOQueVer(Andamento({{}, {Id::Guardrails}}), 0));
+    CHECK(QuadroDosPoderes::TemOQueVer(Andamento({{}, {Id::Guardrails}}), 1));
     CHECK_FALSE(QuadroDosPoderes::TemOQueVer(Andamento({{}, {}})));
     CHECK(QuadroDosPoderes::Itens(Andamento({{}, {Id::Guardrails}}), 0).empty());
 }
