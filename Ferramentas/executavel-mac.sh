@@ -33,8 +33,10 @@ APP="$PACOTE/DPI Bullet Hell.app"
 MINIMO=10.15
 
 SDL=2.32.10; IMAGE=2.8.8; MIXER=2.8.1; TTF=2.24.0
+# O freetype do SDL_ttf pede um minimo que o CMake 4 ja nao aceita: dai o CMAKE_POLICY_VERSION_MINIMUM.
 PARA_MAC=(-G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
-    "-DCMAKE_OSX_DEPLOYMENT_TARGET=$MINIMO" "-DCMAKE_PREFIX_PATH=$PREFIXO")
+    "-DCMAKE_OSX_DEPLOYMENT_TARGET=$MINIMO" "-DCMAKE_PREFIX_PATH=$PREFIXO"
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5)
 
 compilar() { # repositorio pacote versao opcoes...
     local repo="$1" nome="$2" versao="$3"; shift 3
