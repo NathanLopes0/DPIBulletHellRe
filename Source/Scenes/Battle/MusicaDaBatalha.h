@@ -23,15 +23,15 @@ public:
     explicit MusicaDaBatalha(AudioSystem* audio) : mAudio(audio) {}
 
     /// Comeca a musica: a que a prova do semestre pede ('daProva'), a da materia ou a de sempre
-    /// (Materias::MusicaDaBatalha).
-    void Comecar(const Materias::Materia* materia, const Materias::Musica& daProva);
+    /// (Materias::MusicaDaBatalha). 'fasesExtras': quantas o professor ganhou nela.
+    void Comecar(const Materias::Materia* materia, const Materias::Musica& daProva, int fasesExtras);
 
     void Pausar();
     void Retomar();
     /// Tira da pausa, do comeco: depois da marcha da formatura.
     void Recomecar();
-    /// Vai para o ultimo acorde, que vem depois da ultima fase: a luta acabou, mesmo sem chegar a ela. E da
-    /// formatura, que o semestre nao tem: as fases a mais dele nao entram na conta.
+    /// Vai para o ultimo acorde, que vem depois da ultima fase: a luta acabou, mesmo sem chegar a ela. E o da
+    /// formatura e o de quem passa na ultima prova do semestre.
     void TocarOUltimoAcorde();
 
     /// Comecou uma fase de 'duracao' s.
