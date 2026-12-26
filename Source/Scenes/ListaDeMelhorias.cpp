@@ -51,14 +51,16 @@ namespace {
     struct Medidas {
         Letra saldo;
         Letra nome;
-        Letra oQueFaz;
+        Letra oQueMuda;
+        Letra antesEDepois;
+        float larguraDoAntesEDepois;   ///< a coluna dele, antes da do preco; zero: embaixo do que ela muda
         Letra recado;
         int preco;
         float precoEm;
         float larguraDoPreco;
     };
-    constexpr Medidas kTelaInteira{{0.0f, 34, 42}, {-18.0f, 26, 32}, {17.0f, 19, 28}, {0.0f, 21, 30}, 26, 74.0f, 124.0f};
-    constexpr Medidas kMetade{{0.0f, 28, 42}, {-21.0f, 21, 32}, {15.0f, 15, 42}, {0.0f, 17, 48}, 22, 58.0f, 88.0f};
+    constexpr Medidas kTelaInteira{{0.0f, 34, 42}, {-17.0f, 26, 32}, {17.0f, 18, 28}, {0.0f, 23, 34}, 350.0f, {0.0f, 21, 30}, 26, 74.0f, 124.0f};
+    constexpr Medidas kMetade{{0.0f, 28, 42}, {-23.0f, 20, 28}, {0.0f, 15, 22}, {22.0f, 18, 26}, 0.0f, {0.0f, 17, 48}, 22, 58.0f, 88.0f};
     const Medidas& MedidasDe(const ListaDeMelhorias::Lugar& lugar) { return lugar.metade ? kMetade : kTelaInteira; }
 
     // Dentro da linha, a partir da borda esquerda dela: o icone e os textos.
@@ -143,17 +145,21 @@ void ListaDeMelhorias::CriarLinha(const std::size_t k, EntradaEmFila& entrada) {
 
     // Os textos encostam na mesma margem; a caixa deles vai ate o preco.
     const float larguraDoTexto = mLugar.largura - kTextoEm - medidas.precoEm - medidas.larguraDoPreco / 2.0f;
-    const float meioDoTexto = esquerda + kTextoEm + larguraDoTexto / 2.0f;
-    const auto texto = [&](const std::string& conteudo, const Letra& letra) {
-        DrawTextComponent* t = CriarTexto(mCena, mFonte, conteudo, Vector2(meioDoTexto, y + letra.y), letra.tamanho,
-                                          static_cast<int>(larguraDoTexto), letra.altura, kOrdemDoTexto);
-        t->SetAEsquerda(true);
+    const auto texto = [&](const std::string& conteudo, const Letra& letra, const float recuo, const float largura) {
+        DrawTextComponent* t = CriarTexto(mCena, mFonte, conteudo,
+                                          Vector2(esquerda + kTextoEm + recuo + largura / 2.0f, y + letra.y), letra.tamanho,
+                                          static_cast<int>(largura), letra.altura, kOrdemDoTexto);
+        t->SetAEsquerda(recuo <= 0.0f);
         entrada.Acrescentar(t->GetOwner(), fila);
         return t;
     };
-    texto(HorasDoSemestre::Nome(m), medidas.nome);
-    linha.oQueFaz = texto(" ", medidas.oQueFaz);
-    linha.oQueFaz->SetColor(kDaFrase);
+    // Na tela inteira, o antes e depois tem uma coluna so dele, centrado nela.
+    const float larguraDoNome = larguraDoTexto - medidas.larguraDoAntesEDepois;
+    const bool naColuna = medidas.larguraDoAntesEDepois > 0.0f;
+    texto(HorasDoSemestre::Nome(m), medidas.nome, 0.0f, larguraDoNome);
+    texto(HorasDoSemestre::OQueMuda(m), medidas.oQueMuda, 0.0f, larguraDoNome)->SetColor(kDaFrase);
+    linha.antesEDepois = texto(" ", medidas.antesEDepois, naColuna ? larguraDoNome : 0.0f,
+                               naColuna ? medidas.larguraDoAntesEDepois : larguraDoTexto);
 
     const float meioDoPreco = direita - medidas.precoEm;
     linha.preco = CriarTexto(mCena, mFonte, " ", Vector2(meioDoPreco, y - 14.0f), medidas.preco,
@@ -176,7 +182,8 @@ void ListaDeMelhorias::Escrever() {
     for (std::size_t k = 0; k < mLinhas.size(); ++k) {
         const QuadroDasMelhorias::Linha& l = linhas[k];
         NaTela& naTela = mLinhas[k];
-        naTela.oQueFaz->SetText(l.oQueFaz);
+        naTela.antesEDepois->SetText(l.antesEDepois);
+        naTela.antesEDepois->SetColor(l.estado == Estado::Completa ? kVerde : Color::Gold);
         naTela.preco->SetText(l.preco);
         naTela.preco->SetColor(l.estado == Estado::Compravel ? Color::Gold : l.estado == Estado::Completa ? kVerde : kSemHoras);
         for (int n = 0; n < HorasDoSemestre::kNiveis; ++n) {

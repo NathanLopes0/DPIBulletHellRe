@@ -145,6 +145,36 @@ std::string OQueFaz(const Tabela& tabela, const Melhoria m, const int nivel) {
     return "";
 }
 
+const char* OQueMuda(const Melhoria m) {
+    switch (m) {
+        case Melhoria::Monitoria:    return "Trocas de carta a mais por semestre";
+        case Melhoria::Substitutiva: return "Refaz uma prova por semestre";
+        case Melhoria::Bolsa:        return "Valor de cada Dúvida respondida";
+        case Melhoria::Atestado:     return "Acertos sofridos sem perder nota, por prova";
+        case Melhoria::Veterano:     return "Poderes no começo do semestre";
+    }
+    return "";
+}
+
+std::string Quanto(const Tabela& tabela, const Melhoria m, const int nivel) {
+    const Nivel n = tabela.De(m, nivel);
+    const std::string quanto = std::to_string(n.valor);
+    switch (m) {
+        case Melhoria::Monitoria:
+            return n.valor <= 0 ? "nenhuma" : quanto;
+        case Melhoria::Substitutiva:
+            if (n.valor <= 0) return "nenhuma";
+            return n.valor >= static_cast<int>(tabela.porProva.size()) ? "qualquer uma" : "até a " + quanto + "ª";
+        case Melhoria::Bolsa:
+            return n.valor <= 0 ? "normal" : "+" + quanto + "%";
+        case Melhoria::Atestado:
+            return n.valor <= 0 ? "nenhum" : quanto;
+        case Melhoria::Veterano:
+            return n.valor <= 0 ? "nenhum" : quanto + " (entre " + std::to_string(n.cartas) + " cartas)";
+    }
+    return "";
+}
+
 std::string Chaves(const Niveis& niveis) {
     std::string texto;
     for (const Melhoria m : kTodas) {
