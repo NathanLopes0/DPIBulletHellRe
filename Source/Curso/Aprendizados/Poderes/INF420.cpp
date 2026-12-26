@@ -79,11 +79,15 @@ namespace Aprendizados {
     // ---- A alucinacao ----
 
     bool Alucinacao::Falso(const int n) {
-        return n >= 0 && n % 3 == 0;
+        return n >= 0 && n % kUmEmCada == 0;
     }
 
-    float Alucinacao::Desdobrado(const float t) {
-        return std::clamp(t / kDesdobrar, 0.0f, 1.0f);
+    float Alucinacao::Opacidade(const float t) {
+        return 1.0f - (1.0f - kDesbotado) * std::clamp(t / kDesbotar, 0.0f, 1.0f);
+    }
+
+    float Alucinacao::LuzDoContorno(const float t) {
+        return kPulsoFraco + (1.0f - kPulsoFraco) * (0.5f + 0.5f * std::cos(Math::TwoPi * t / kPulso));
     }
 
     // ---- O aprendizado por reforco ----

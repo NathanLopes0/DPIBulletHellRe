@@ -231,21 +231,23 @@ OBJETOS = {
         "...a.aaaa.a...",
         ".....aaaa.....",
     ]),
-    # INF 425: o grafico
-    "Daniel": ({"a": (200, 210, 230), "b": (28, 34, 54), "c": (255, 95, 110), "d": (255, 170, 70), "e": (120, 230, 130), "f": (90, 200, 255)}, [
+    # INF 425: o grafico SHAP (o beeswarm): uma nuvem de pontos por variavel, gorda onde eles se juntam, do azul
+    # (valor baixo) ao vermelho (valor alto), em volta da linha do zero
+    "Daniel": ({"a": (200, 210, 230), "b": (28, 34, 54), "z": (110, 120, 150), "c": (0, 150, 255), "d": (110, 95, 240),
+                "e": (200, 50, 190), "f": (255, 40, 100)}, [
         "aaaaaaaaaaaaaa",
-        "abbbbbbbbbbbba",
-        "abbbbbbbbbbcca",
-        "abbbbbbbbbbcca",
-        "abbbbbbbbbbcca",
-        "abbbbddbbbbcca",
-        "abbbbddbbbbcca",
-        "abbbbddbeebcca",
-        "abffbddbeebcca",
-        "abffbddbeebcca",
-        "abffbddbeebcca",
-        "abffbddbeebcca",
-        "abffbddbeebcca",
+        "abbbbbzbbbbbba",
+        "abbccdzbbbbbba",
+        "abcccddebbbbba",
+        "acccccddeefffa",
+        "abcccddebbbbba",
+        "abbccdzbbbbbba",
+        "abbbbbzbefbbba",
+        "abbbbbzeefffba",
+        "abccddeefffffa",
+        "abbbbbzeefffba",
+        "abbbbbzbefbbba",
+        "abbbbbzbbbbbba",
         "aaaaaaaaaaaaaa",
     ]),
     # INF 429: a camera
