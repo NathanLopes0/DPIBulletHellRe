@@ -129,7 +129,7 @@ std::vector<Painel::Acao> EscolhaDoAprendizado::Acoes(const std::size_t quem) co
     std::vector<Painel::Acao> acoes = {Painel::Manche(eu, "escolher"),
                                        {eu, Painel::Botao::Um, estado.naTroca ? "trocar a carta" : "aprender"},
                                        {eu, Painel::Botao::Dois, "recusar"}};
-    if (estado.temPoderes) acoes.push_back({eu, Painel::Botao::Tres, "ver poderes"});
+    if (estado.temPoderes) acoes.push_back({eu, Painel::Botao::Tres, "ver aprendizados"});
     return acoes;
 }
 

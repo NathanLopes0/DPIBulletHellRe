@@ -158,7 +158,7 @@ o andamento (D5, D7).
   tem **Continuar**, que volta à tela do semestre — depois de uma aprovada,
   passando antes pela escolha do aprendizado (S4, `Game::SeguirNoSemestre`).
 - **Ver os poderes** (#57): com algum poder no caderno, a tela do semestre tem, embaixo dos
-  cartões, a opção **Ver poderes**, ao lado de **Próxima prova** (onde o cursor começa), e o
+  cartões, a opção **Ver aprendizados**, ao lado de **Próxima prova** (onde o cursor começa), e o
   Botão 3 também a abre; antes do primeiro poder não há o que ver, e ela não aparece. A
   `TelaDosPoderes` (um `PainelDosPoderes` por aluno, com os textos em
   `Interface/QuadroDosPoderes.h`) lista os poderes, os combos, fechados ou pela metade, e as
@@ -600,7 +600,7 @@ caderno de cada um e também entre os dois (S13, "Entre os dois alunos").
   *PRONTO*, e a tela só segue quando os dois confirmarem. As cartas, o cursor e o
   anúncio de um aluno são uma `MesaDeCartas`; sozinho, a mesa é a tela inteira.
 - **A tela do semestre** mostra no fim o que cada um ganhou, na cor dele; os dois cadernos
-  ficam em **Ver poderes** (#92). Qualquer um dos dois segue.
+  ficam em **Ver aprendizados** (#92). Qualquer um dos dois segue.
 - **Na luta**, os poderes dos dois valem ao mesmo tempo, cada um na cor do dono
   (V2): um `AprendizadosEmCampo` por aluno. **O poder que os dois têm se reveza**:
   o relógio do segundo aluno começa meio período atrás
