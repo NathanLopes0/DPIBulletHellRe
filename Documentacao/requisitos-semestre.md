@@ -490,7 +490,8 @@ testados):
   - pelo desafio: *Autodidata* (sem carta nenhuma), *Semestre dos Sonhos* (90 ou mais em todas as provas) e
     *Na Prova Final Eu Recupero* (menos de 70 na primeira prova, ou a Substitutiva gasta nela);
   - pela graça: *Trabalho em Grupo* (em dupla), *Indecise* (a troca de cada escolha e as da Monitoria), *Estilo
-    Acima de Tudo* (usando um cosmético) e *Look Completo* (usando um de cada lugar ao mesmo tempo).
+    Acima de Tudo* (usando um cosmético) e *Look Completo* (usando um de cada lugar da
+    personagem ao mesmo tempo; a moldura e a barra não contam, porque em dupla são dos dois).
 
   O que a marca não guarda sai de `Semestre::JeitoDe`, e a regra, de `RecordeDoSemestre::Ganhas`.
   As das matérias (`Mencoes.h`) não mudam: estas são do semestre inteiro. A tela
@@ -1001,20 +1002,26 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   (`build-e-testes.md`). Sem eles o aluno não tem nenhuma.
 - **Os cosméticos** (24/12/2026): as mesmas horas compram também só aparência, na vitrine
   (`TelaDosCosmeticos`), que se abre no botão embaixo da lista das melhorias e tem um igual
-  para voltar. São 70, catorze por lugar (cabeça, mascote, dúvida, rastro e fala), numa grade
-  que rola com o cursor e deixa um pedaço da linha vizinha à mostra. Cada coluna vai do mais
-  barato ao mais caro, de 1 a 50 h: uma run curta já paga algum, e os de luxo pedem mais que
-  um semestre inteiro com 70 em tudo, que rende 23 h. As piadas são com lugares, comidas e
-  costumes da UFV e de Viçosa, e nunca com pessoas: o jogo fica anos num gabinete da
-  universidade. Falam com quem ainda está na graduação, e não desfazem de uma comida que todo
-  mundo ama. Em cada lugar há um de doce de leite (`lata`, `vaca`, `colher`, `pingos` e
-  `prova-do-doce`), para quem quiser o conjunto completo: quem tirar um põe outro. Diferente
-  das melhorias, valem em qualquer prova, porque não mudam colisão, nota nem sorteio: na
+  para voltar. São 98, catorze por lugar (cabeça, mascote, dúvida, rastro, fala, moldura e
+  barra), numa grade que rola com o cursor e deixa um pedaço da linha vizinha à mostra. Cada
+  coluna vai do mais barato ao mais caro, de 1 a 50 h: uma run curta já paga algum, e os de
+  luxo pedem mais que um semestre inteiro com 70 em tudo, que rende 23 h. As piadas são com
+  lugares, comidas e costumes da UFV e de Viçosa, e nunca com pessoas: o jogo fica anos num
+  gabinete da universidade. Falam com quem ainda está na graduação, e não desfazem de uma comida que todo
+  mundo ama. Em cada lugar há um de doce de leite (`lata`, `vaca`, `colher`, `pingos`,
+  `prova-do-doce`, `cascata` e `barra-de-doce`), para quem quiser o conjunto completo: quem
+  tirar um põe outro. Diferente das melhorias, valem em qualquer prova, porque não mudam colisão, nota nem sorteio: na
   luta, o `CosmeticosEmCampo` só nasce com alguém usando algum, e desenha por baixo dos tiros
   do professor. O chapéu, que passa da cabeça, fica translúcido enquanto há um tiro atrás
   dele, e a fala sobe para cima dele: as duas contas seguem o tamanho de cada um
   (`Enfeites::AtrasDoChapeu` e `AlturaDaFala`). Ele vai no lugar do capelo, menos na festa da
-  formatura. Os nomes, as piadas e as frases estão em `cosmeticos.json`
+  formatura. A **moldura** e a **barra** (26/12/2026) são da tela da prova: a moldura cobre os
+  trilhos e o rodapé, e em tela cheia as faixas pretas dos lados do jogo, que acompanham a luta
+  (apagadas no carregamento e no resultado, e à meia-luz na pausa); nada dela entra no campo.
+  A barra veste a da nota sem esconder a cor, o número nem as marcas de 40 e 60, e na luta do Ferreira, em que
+  ela vira um golpe, o pedaço vazio volta a ser o de sempre. Em dupla o lado esquerdo é do
+  primeiro aluno e o direito, do segundo; quem não usa nada cede o seu (`Cosmeticos::PorLado`).
+  Os nomes, as piadas e as frases estão em `cosmeticos.json`
   (`arquivos-de-dados.md`), e o que o aluno tem e usa, na ficha (`"cosmeticos"`).
 - **Para testar a progressão**: o **F8** tira as melhorias e os cosméticos e zera as horas de
   quem está jogando, na ficha também, e o resto do progresso fica

@@ -1,6 +1,6 @@
 //
-// Os cosmeticos do aluno: o chapeu, o mascote, a cara da duvida, o rastro e a fala, comprados com as
-// horas complementares.
+// Os cosmeticos do aluno: o chapeu, o mascote, a cara da duvida, o rastro, a fala, a moldura do campo e a
+// barra da nota, comprados com as horas complementares.
 //
 
 #pragma once
@@ -18,11 +18,14 @@
 namespace Cosmeticos {
 
     /// Onde ele vai. O aluno usa um de cada ao mesmo tempo.
-    enum class Lugar { Cabeca, Mascote, Duvida, Rastro, Fala };
+    enum class Lugar { Cabeca, Mascote, Duvida, Rastro, Fala, Moldura, Barra };
     /// Na ordem das colunas da loja.
-    constexpr std::array<Lugar, 5> kLugares{Lugar::Cabeca, Lugar::Mascote, Lugar::Duvida, Lugar::Rastro, Lugar::Fala};
+    constexpr std::array<Lugar, 7> kLugares{Lugar::Cabeca, Lugar::Mascote, Lugar::Duvida, Lugar::Rastro,
+                                            Lugar::Fala,   Lugar::Moldura, Lugar::Barra};
+    /// Se ele vai na personagem. A moldura e a barra sao da tela da prova, que em dupla e dos dois (PorLado).
+    constexpr bool NaPersonagem(const Lugar lugar) { return lugar != Lugar::Moldura && lugar != Lugar::Barra; }
 
-    /// A chave, no catalogo e na ficha: "cabeca", "mascote", "duvida", "rastro", "fala".
+    /// A chave, no catalogo e na ficha: "cabeca", "mascote", "duvida", "rastro", "fala", "moldura", "barra".
     const char* Chave(Lugar lugar);
     std::optional<Lugar> LugarPelaChave(const std::string& chave);
     /// O nome, na loja: "Cabeça", "Mascote"...
@@ -38,6 +41,14 @@ namespace Cosmeticos {
         bool bola = false;       ///< nao solta nada: e uma bola no pe dele (Enfeites::Bola)
     };
 
+    /// Como uma barra da nota se veste. A cor do cheio nao e dela: e a da nota (BarraDaNota::Cor).
+    struct Barra {
+        int ponta = 0;           ///< a largura do desenho que anda na ponta (px da arte); zero, nenhum
+        int alem = 0;            ///< quanto dele passa a frente da nota (px da arte)
+        bool anda = false;       ///< o desenho do cheio anda com a ponta, e nao fica parado na barra
+        std::array<unsigned, 2> metal{0x606888, 0x282C3E};   ///< o contorno, em cima e embaixo (0xRRGGBB)
+    };
+
     struct Item {
         std::string chave;       ///< e tambem o nome da arte dele (Arte, Icone)
         Lugar lugar = Lugar::Cabeca;
@@ -48,8 +59,10 @@ namespace Cosmeticos {
         int contagem = 0;        ///< o "{n}" da piada no ano 'anoDaContagem'; zero, sem contagem
         int anoDaContagem = 0;
         float pe = 0.0f;         ///< da cabeca: a altura, no quadro do aluno (px), em que o pe da arte encosta
-        int quadros = 1;         ///< do rastro: quantos desenhos a arte tem, lado a lado
+        int quadros = 1;         ///< do rastro, da moldura e da ponta da barra: quantos desenhos a arte tem, lado a lado
+        float porSegundo = 0.0f; ///< da moldura e da ponta da barra: quantos desses desenhos passam por segundo
         Rastro rastro;
+        Barra barra;
         std::vector<std::string> frases;   ///< da fala
         bool aoSerAcertado = false;        ///< da fala: quando o professor o acerta, e nao de tempos em tempos
     };
@@ -57,9 +70,10 @@ namespace Cosmeticos {
     /// A piada nesse ano: o "{n}" desce um a cada ano que passa, ate 1. Um relogio atrasado nao o aumenta.
     std::string PiadaEm(const Item& item, int ano);
 
-    /// Os caminhos, em Assets, da arte em jogo e do icone da loja.
+    /// Os caminhos, em Assets, da arte em jogo, do icone da loja e, da moldura, da arte embaixo da barra da nota.
     std::string Arte(const Item& item);
     std::string Icone(const Item& item);
+    std::string Rodape(const Item& item);
 
     struct Catalogo {
         std::vector<Item> itens;
@@ -106,6 +120,10 @@ namespace Cosmeticos {
 
     /// O que ele usa, de cada lugar em que usa algo que existe.
     std::vector<const Item*> Usando(const Catalogo& catalogo, const Armario& armario);
+
+    /// Um cosmetico da tela da prova, no lado esquerdo e no direito: em dupla o esquerdo e do primeiro aluno, e o
+    /// direito, do segundo. Com um so dos dois usando (o outro e nulo), os dois lados sao dele.
+    std::array<const Item*, 2> PorLado(const Item* doPrimeiro, const Item* doSegundo);
 
     /// O mesmo armario com as chaves de hoje: quem tinha um item substituido (Item::antes) fica com o novo, e o
     /// usa se usava o antigo.

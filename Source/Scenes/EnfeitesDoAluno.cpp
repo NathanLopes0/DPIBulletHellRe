@@ -105,7 +105,9 @@ void EnfeitesDoAluno::Vestir(const std::vector<const Cosmeticos::Item*>& itens) 
                 // O relogio, e nao o sorteio do jogo: a fala nao pode mudar a prova.
                 if (novo) mFala.emplace(static_cast<int>(novo->frases.size()), novo->aoSerAcertado, SDL_GetTicks());
                 break;
-            case Lugar::Duvida: break;
+            case Lugar::Duvida:
+            case Lugar::Moldura:
+            case Lugar::Barra: break;
         }
     }
 }

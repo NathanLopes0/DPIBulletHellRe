@@ -993,7 +993,7 @@ preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`
 |---|---|
 | `chave` | minúsculas, algarismos e traços. É o nome da arte e o que vai para a ficha: trocá-la tira o cosmético de quem o comprou, a não ser com o `antes` |
 | `antes` | opcional: a chave do cosmético que este substituiu. Quem tinha o antigo fica com este ao abrir a ficha |
-| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro` ou `fala`. O aluno usa um de cada. A loja os mostra na ordem do arquivo, que é do mais barato ao mais caro, com o mesmo tanto em cada lugar (a suíte confere) |
+| `lugar` | `cabeca`, `mascote`, `duvida`, `rastro`, `fala`, `moldura` (em volta do campo da prova) ou `barra` (a da nota). O aluno usa um de cada. A loja os mostra na ordem do arquivo, que é do mais barato ao mais caro, com o mesmo tanto em cada lugar (a suíte confere) |
 | `preco` | em horas complementares, de 1 para cima |
 | `nome`, `piada` | o que a loja diz dele |
 | `contagem` | opcional: o `{n}` da piada vale `de` no ano `em`, e desce um a cada ano, até 1 |
@@ -1002,11 +1002,18 @@ preço ou uma frase é só aqui, sem compilar. Cada item da lista `"cosmeticos"`
 | `bola` | do `rastro`: `true` para, em vez de um rastro, uma bola no pé. Ela rola à frente do aluno, e parado ele faz embaixadinha. Os `quadros` são um quinto de volta |
 | `vida`, `sobe`, `naCabeca`, `quadros` | do `rastro`: quanto o pedaço dura (s), quanto sobe (px/s), se sai da cabeça e não do pé, e quantos desenhos a arte tem |
 | `quando`, `frases` | da `fala`: `acerto` (quando o professor o acerta) ou `tempo` (de tempos em tempos), e o que ele diz. Todas saem antes de uma repetir |
+| `quadros`, `porSegundo` | da `moldura` e da ponta da `barra`: quantos desenhos a animação tem (até 8), e quantos passam por segundo. Os dois ou nenhum; sem eles, ela fica parada |
+| `ponta`, `alem` | da `barra`: a largura do desenho que anda na frente da nota, e quanto dele passa dela (px da arte). O que sobra da folha são os dois ladrilhos, o do cheio e o do vazio |
+| `anda` | da `barra`: `true` para o enfeite do cheio andar com a ponta, em vez de ficar parado |
+| `metal` | da `barra`: as duas cores do aro (`"RRGGBB"`), em cima e embaixo |
 
-A arte fica em `Player/Cosmeticos/` (`<chave>.png` e `<chave>-icone.png`), e sai de
-`Ferramentas/gerar_cosmeticos.py`, que diz as medidas de cada lugar. A da `duvida` tem de ter
-o tamanho da folha de sempre, porque o raio do tiro sai dela. A suíte confere as medidas. Um
-item com problema fica de fora, com o motivo no log.
+A arte fica em `Player/Cosmeticos/` (`<chave>.png`, `<chave>-icone.png` e, da `moldura`,
+`<chave>-rodape.png`). A da personagem sai de `Ferramentas/gerar_cosmeticos.py`, e a da
+`moldura` e da `barra`, de `Ferramentas/gerar_cosmeticos_da_tela.py`; cada um diz as medidas dos
+seus lugares. A da `duvida` tem de ter o tamanho da folha de sempre, porque o raio do tiro sai
+dela. O cheio da `barra` vai por cima da cor da nota, que é quem diz se o aluno está passando:
+deixe-a aparecer. A suíte confere as medidas. Um item com problema fica de fora, com o motivo no
+log.
 
 ---
 

@@ -355,6 +355,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Plataforma.h
         Source/Interface/BarraDaNota.cpp
         Source/Interface/BarraDaNota.h
+        Source/Interface/EnfeitesDaTela.cpp
+        Source/Interface/EnfeitesDaTela.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
@@ -563,6 +565,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/AprendizadosEmCampo.h
         Source/Scenes/Battle/CosmeticosEmCampo.cpp
         Source/Scenes/Battle/CosmeticosEmCampo.h
+        Source/Scenes/CosmeticosDaTela.cpp
+        Source/Scenes/CosmeticosDaTela.h
         Source/Scenes/Battle/MelhoriasEmCampo.cpp
         Source/Scenes/Battle/MelhoriasEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/Campo.cpp
@@ -920,6 +924,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/ProgressBarComponent.h
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.cpp
         Source/Components/DrawComponents/DrawBarraDaNotaComponent.h
+        Source/Components/DrawComponents/DrawMolduraEnfeitadaComponent.cpp
+        Source/Components/DrawComponents/DrawMolduraEnfeitadaComponent.h
+        Source/Components/DrawComponents/Recortando.h
         Source/Components/DrawComponents/DrawCemPerdidoComponent.cpp
         Source/Components/DrawComponents/DrawCemPerdidoComponent.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.cpp
@@ -1172,6 +1179,7 @@ add_executable(dpi_tests
         tests/test_ficha.cpp
         tests/test_recorde_do_semestre.cpp
         tests/test_cosmeticos.cpp
+        tests/test_enfeites_da_tela.cpp
         tests/test_horas_do_semestre.cpp
         tests/test_materias.cpp
         tests/test_orientacao.cpp
@@ -1388,6 +1396,8 @@ add_executable(dpi_tests
         Source/Regras/Plataforma.h
         Source/Interface/BarraDaNota.cpp
         Source/Interface/BarraDaNota.h
+        Source/Interface/EnfeitesDaTela.cpp
+        Source/Interface/EnfeitesDaTela.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp

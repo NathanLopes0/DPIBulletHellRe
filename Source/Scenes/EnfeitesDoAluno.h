@@ -27,7 +27,8 @@ class Scene;
 void PorOChapeu(DrawSpriteComponent& desenho, const Cosmeticos::Item* chapeu);
 
 /// O chapeu, o mascote, o rastro e a fala de um aluno, na luta (CosmeticosEmCampo) e no provador da loja
-/// (ListaDeCosmeticos). A duvida nao e daqui: quem a veste e o tiro. O movimento e do Enfeites.h.
+/// (ListaDeCosmeticos). A duvida nao e daqui: quem a veste e o tiro. A moldura e a barra tambem nao: sao da tela
+/// (CosmeticosDaTela). O movimento e do Enfeites.h.
 class EnfeitesDoAluno {
 public:
     /// 'aluno': o ator com o desenho dele. Tudo fica entre as ordens 'ordem' e 'ordem' + 3.

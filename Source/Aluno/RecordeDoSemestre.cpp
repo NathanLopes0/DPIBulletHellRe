@@ -43,7 +43,7 @@ namespace {
             case Mencao::EuRecupero:     return m.concluido && jeito.FoiMalNaPrimeira();
             case Mencao::EmGrupo:        return m.concluido && jeito.emDupla;
             case Mencao::Estilo:         return m.concluido && jeito.cosmeticos > 0;
-            case Mencao::LookCompleto:   return m.concluido && jeito.cosmeticos >= kLugaresDoLook;
+            case Mencao::LookCompleto:   return m.concluido && jeito.naPersonagem >= kLugaresDoLook;
             case Mencao::TurmaDourada:   return false;
         }
         return false;

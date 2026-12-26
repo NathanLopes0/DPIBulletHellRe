@@ -11,7 +11,6 @@
 
 #include "../Scene.h"
 #include "../../Actors/Actor.h"
-#include "../../Components/DrawComponents/DrawBarraDaNotaComponent.h"
 #include "../../Components/DrawComponents/DrawCaixaComponent.h"
 #include "../../Components/DrawComponents/DrawCemPerdidoComponent.h"
 #include "../../Components/DrawComponents/DrawTextComponent.h"
@@ -103,40 +102,20 @@ void FaixaDaNota::Atualizar(const float daConta, const bool faseLimpa, const boo
         return;
     }
 
-    // A cor vai de um extremo ao outro da faixa em que a nota esta. O sulco e a moldura sao da
-    // barra (DrawBarraDaNotaComponent).
-    static const SDL_Color kReprovadoDe = {100, 0, 0, 255};
-    static const SDL_Color kReprovadoAte = {255, 0, 0, 255};
-    static const SDL_Color kFinalDe = {180, 150, 0, 255};
-    static const SDL_Color kFinalAte = {255, 140, 0, 255};
-    static const SDL_Color kAprovadoDe = {144, 238, 144, 255};
-    static const SDL_Color kAprovadoAte = {0, 255, 128, 255};
-    static const SDL_Color kCheia = {255, 200, 30, 255};
-
-    float fracao = 0.0f;
-    SDL_Color de = kAprovadoDe, ate = kAprovadoAte;
-    if (nota < 40.f) {
-        fracao = nota / 40.f;
-        de = kReprovadoDe; ate = kReprovadoAte;
-    } else if (nota < 60.f) {
-        fracao = (nota - 40.f) / 20.f;
-        de = kFinalDe; ate = kFinalAte;
-    } else {
-        fracao = (nota - 60.f) / 40.f;
-    }
-    const auto lerp = [fracao](const Uint8 a, const Uint8 b) {
-        return static_cast<Uint8>(static_cast<float>(a) + (static_cast<float>(b) - static_cast<float>(a)) * fracao);
-    };
+    // O sulco e a moldura sao da barra (DrawBarraDaNotaComponent).
     const bool cheia = Nota::ECheia(nota);
-    const SDL_Color cor = cheia ? kCheia : SDL_Color{lerp(de.r, ate.r), lerp(de.g, ate.g), lerp(de.b, ate.b), 255};
-
-    barra->SetNota(nota, cor, nota < 40.f, cheia);
+    const BarraDaNota::Tom tom = BarraDaNota::Cor(nota);
+    barra->SetNota(nota, {tom.r, tom.g, tom.b, 255}, nota < BarraDaNota::kMarcaDoExame, cheia);
     // So na virada: o rollback do Thiago devolve o 100 ao alcance, e ele pode se perder de novo.
     if (perdeuACheia && !mPerdeuACheia && mCemPerdido) {
         mCemPerdido->GetComponent<DrawCemPerdidoComponent>()->Quebrar();
     }
     mPerdeuACheia = perdeuACheia;
     AtualizarTexto(nota, faseLimpa);
+}
+
+void FaixaDaNota::Vestir(const DrawBarraDaNotaComponent::Roupa& esquerda, const DrawBarraDaNotaComponent::Roupa& direita) {
+    if (auto* barra = mBarra ? mBarra->GetComponent<DrawBarraDaNotaComponent>() : nullptr) barra->Vestir(esquerda, direita);
 }
 
 void FaixaDaNota::AtualizarTexto(const float nota, const bool faseLimpa) {

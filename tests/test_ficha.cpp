@@ -1138,7 +1138,11 @@ TEST_CASE("Ficha: os cosmeticos vao e voltam, e o que nao se entende e descartad
     Cosmeticos::Armario armario;
     armario.Ganhar("pato");
     armario.Ganhar("tela-azul");
+    armario.Ganhar("varal");
+    armario.Ganhar("barra-de-ouro");
     armario.Usar(Lugar::Cabeca, "pato");
+    armario.Usar(Lugar::Moldura, "varal");
+    armario.Usar(Lugar::Barra, "barra-de-ouro");
     original.progresso.RestaurarArmario(armario);
     const auto lida = Ficha::Desserializar(Ficha::Serializar(original, Curso()), Curso());
     REQUIRE(lida.ok);
@@ -1146,6 +1150,8 @@ TEST_CASE("Ficha: os cosmeticos vao e voltam, e o que nao se entende e descartad
     CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Tudo() == armario.Tudo());
     CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Cabeca) == "pato");
     CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Fala).empty());
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Moldura) == "varal");
+    CHECK(lida.dados.progresso.ArmarioDeCosmeticos().Usando(Lugar::Barra) == "barra-de-ouro");
 
     const auto r = Ficha::Desserializar(R"({ "versao": 13, "matricula": "89384",
         "cosmeticos": { "tem": ["pato", "a\"b", 3], "cabeca": "cone", "mascote": "pato" } })", Curso());
