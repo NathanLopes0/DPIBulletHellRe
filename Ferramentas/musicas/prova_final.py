@@ -1,9 +1,10 @@
 """
-A musica da ultima prova do Modo Semestre: de si menor a si maior, 96 compassos.
+A musica da ultima prova do Modo Semestre: de si menor a si maior, 86 compassos.
 
 Ela acompanha a luta, como a da INF 216 e a do TCC: seis partes de 20 s, uma para cada fase - as tres de sempre, as
 duas que o professor ganha no semestre e a prova final. Qualquer das tres optativas pode cair nela, e as tres duram
-o mesmo. O orgao e o cravo sao a prova; o metal e quem estuda.
+o mesmo. O orgao e o cravo sao a prova; o metal e quem estuda. Um sino de torre marca cada fase, e nas duas ultimas
+ele nao para: quem reprova ali perde o semestre.
 
   compasso   segundo   bpm   parte
         0         0    168   a tocata: o tema, todos em unissono, e o orgao em tres voltas sobre um baixo que desce de
@@ -12,10 +13,11 @@ o mesmo. O orgao e o cravo sao a prova; o metal e quem estuda.
                              uma oitava inteira, degrau por degrau
        30        40    192   o refrao, em la maior: o tema na metade da velocidade
        46        60    180   a valsa: aqui a prova de sempre acabava, e esta vira a pagina - fa menor, tres por quatro
-       61        80    204   a fuga, em sol sustenido menor: cada voz entra com o tema atras da outra
-       78       100    192   o refrao de novo, um tom acima, em si maior. O das batalhas de sempre toca junto com ele, e
-                             depois toma a frente
-       94       120          o ultimo acorde, com o fim da luta
+       61        80    120   a fuga, em sol sustenido menor: um relogio conta os segundos que faltam, e o tema entra do
+                             fundo para cima, uma voz atras da outra
+       71       100    156   o unissono da abertura, e o refrao de novo, agora em si menor, sobre o baixo da tocata; nos
+                             quatro ultimos o baixo, que so descia, sobe
+       84       120          o ultimo acorde, em si maior, com o fim da luta
 """
 
 from . import instrumentos as som
@@ -26,7 +28,7 @@ from .partitura import a_partir, arpejo, baixo, base, cifra, notas, raizes, segu
 ARQUIVO = 'prova_final.ogg'
 
 # Quantos compassos tem cada fase. Os dois do ultimo acorde vem depois da luta.
-COMPASSOS = (14, 16, 16, 15, 17, 16)
+COMPASSOS = (14, 16, 16, 15, 10, 13)
 DEPOIS = 2
 VALSA = 12   # as semicolcheias de um compasso dela
 
@@ -181,68 +183,65 @@ D#4:4 F#4:4 G#4:2 E#4:2 D#4:2 C#4:2 |
 DO_SUJEITO = 'G#m G#m C#m D#7 | G#m G#m C#m A#7'
 DA_RESPOSTA = 'D#m D#m G#m A#7 | D#m D#m G#m D#7'
 
-# As vozes se atropelam: uma entrada a cada meio compasso, numa volta de quintas.
-APERTADAS = 'G#m C#m | F#7 B | E A#m7b5 | D#7 G#m'
-ENTRADAS = (
-    ('solo', 0, '>G#5:3 >D#6:3 C#6:2 B5:2 C#6:2 A#5:4 |'),
-    ('orgao', 8, '>C#5:3 >G#5:3 F#5:2 E5:2 F#5:2 D#5:4 |'),
-    ('resposta', 16, '>F#5:3 >C#6:3 B5:2 A#5:2 B5:2 G#5:4 |'),
-    ('metais', 24, '>B3:3 >F#4:3 E4:2 D#4:2 E4:2 C#4:4 |'),
-    ('solo', 32, '>E6:3 >B6:3 A6:2 G#6:2 A#6:2 E6:4 |'),
-    ('orgao', 40, '>A#4:3 >E5:3 D#5:2 C#5:2 D#5:2 A#4:4 |'),
-    ('resposta', 48, '>D#5:3 >A#5:3 G#5:2 F#5:2 G#5:2 D#5:4 |'),
-    ('metais', 56, '>G#3:3 >D#4:3 C#4:2 B3:2 C#4:2 F#3:4 |'),
-)
+# O comeco do Dies irae, o canto do dia do juizo: quatro notas, que andam com o sujeito e, uma quinta acima, com a
+# resposta.
+DIA_DO_JUIZO = 'B3:8 A#3:8 | B3:8 G#3:8 |'
+TORRE = 'G#3:16 | G#3:16 |'
 
-# O fa sustenido no pe do orgao, e tudo sobe em cima dele.
-PEDAL = 'C#m/F# | D#m/F# | E/F# | F#7 | F#7'
-SOLO_DO_PEDAL = '''
->C#6:2 G#6:1 F#6:1 E6:1 F#6:1 D#6:2 >C#6:2 G#6:1 F#6:1 E6:1 F#6:1 D#6:2 |
->D#6:2 A#6:1 G#6:1 F#6:1 G#6:1 E#6:2 >D#6:2 A#6:1 G#6:1 F#6:1 G#6:1 E#6:2 |
->E6:2 B6:1 A#6:1 G#6:1 A#6:1 F#6:2 >E6:2 B6:1 A#6:1 G#6:1 A#6:1 F#6:2 |
->F#6:1 C#6:1 A#5:1 C#6:1 F#6:1 A#6:1 F#6:1 A#6:1 >C#7:4 A#6:4 |
->F#6:2 r:2 >F#6:2 r:2 F#5:1 G#5:1 A#5:1 B5:1 C#6:1 D#6:1 E6:1 F#6:1 |
+# O baixo sobe de meio em meio tom ate o fa sustenido, e so o relogio fica.
+CHEGADA = 'E E C#7/E# C#7/E# | F#7sus4 F#7 F#7 -'
+SOLO_DA_CHEGADA = '''
+>B4:3 >G#5:3 F#5:2 >G#5:4 >B5:4 |
+>B5:4 >A#5:4 >G5:4 r:4 |
 '''
 
 # ---- A prova final ----
 
-FINAL = 'E | F#sus4 F# | G#m G#m G#m E | B E F# F# | E | F# | G#m | D#m7'
-FINAL_DAS_BATALHAS = 'E | F#sus4 F# | D#m7 | G#m | C#m7 | B/D# E | F#7sus4 | F#7'
-# O refrao das batalhas de sempre (batalha.py), embaixo do novo: os dois andam nos mesmos acordes.
-REFRAO_DAS_BATALHAS = '''
->D#5:6 E5:2 D#5:4 B4:4 |
->C#5:6 D#5:2 C#5:4 A#4:4 |
->B4:4 A#4:2 G#4:2 >D#5:4 B4:4 |
->F#5:6 E5:2 D#5:4 C#5:4 |
->B4:6 C#5:2 D#5:4 G#5:4 |
->A#5:6 G#5:2 F#5:4 C#5:4 |
->D#5:3 >F#5:3 G#5:10 |
-r:4 G#4:2 A#4:2 B4:2 C#5:2 D#5:2 F#5:2 |
-'''
-# E a segunda metade dele, em cima.
+# O refrao em si menor, a mesma melodia, por cima do baixo da tocata: ele desce de meio em meio tom do si ao sol, e
+# volta do do ao fa sustenido.
+FINAL = 'Bm | F#aug/A# F#7/A# | D/A D/A D/A A7 | Em/G | C | F#7/C# | Bm/D | Em F#7'
 SOLO_DO_FINAL = '''
->G#6:6 A#6:2 G#6:4 E6:4 |
->F#6:6 G#6:2 F#6:4 C#6:4 |
->D#6:4 C#6:2 A#5:2 >F#6:8 |
->G#6:6 F#6:2 D#6:4 B5:4 |
->E6:4 G#6:4 B6:4 G#6:4 |
->F#6:4 B6:4 >G#6:4 B6:4 |
->B6:8 >C#7:8 |
->A#6:6 C#7:2 >A#6:4 F#6:4 |
+>B4:6 >F#5:6 E5:4 |
+D5:4 E5:4 >C#5:8 |
+>D5:6 >A5:6 G5:4 |
+F#5:4 G5:4 >E5:8 |
+>G5:6 F#5:2 E5:4 D5:4 |
+>E5:6 D5:2 C#5:4 A#4:4 |
+>B4:4 D5:4 >F#5:8 |
+r:2 B4:2 E5:2 G5:2 >F#5:4 >A#5:4 |
 '''
-TEMA_EMBAIXO = '''
->G#4:6 >D#5:6 C#5:4 |
-B4:4 C#5:4 >A#4:8 |
->D#5:6 >A#5:6 G#5:4 |
-F#5:4 G#5:4 >D#5:8 |
->E5:8 G#5:8 |
->F#5:8 E5:8 |
->F#5:8 >E5:8 |
->C#5:6 E5:2 >F#5:8 |
+RESPOSTA_DO_FINAL = '''
+r:16 |
+r:8 F#5:2 C#6:1 B5:1 A#5:1 B5:1 C#6:2 |
+r:16 |
+r:8 E5:2 B5:1 A5:1 G5:1 A5:1 F#5:2 |
+r:16 |
+r:16 |
+r:8 B4:2 F#5:1 E5:1 D5:1 E5:1 C#5:2 |
+r:16 |
+'''
+# O baixo, que so descia, sobe uma oitava inteira, cada vez mais depressa, ate o ultimo acorde.
+ULTIMA_SUBIDA = 'Bm F#7/C# | Bm/D Em | Bm/F# G E7/G# D/A | F#7/A# F#7/A# F#7/A# -'
+SOLO_DA_ULTIMA_SUBIDA = '''
+>B4:3 >F#5:3 E5:2 >C#5:2 E5:2 F#5:4 |
+>D5:3 >B5:3 A5:2 >G5:2 A5:2 B5:4 |
+>B5:4 >B5:4 >B5:4 >D6:4 |
+>C#6:4 >E6:4 >A#5:4 r:4 |
+'''
+METAIS_DA_ULTIMA_SUBIDA = '''
+>B3:8 >C#4:8 |
+>D4:8 >E4:8 |
+>F#4:4 >G4:4 >G#4:4 >A4:4 |
+>A#4:4 >C#5:4 >F#4:4 r:4 |
+'''
+# O sino da torre: a terca menor que ele tem cabe no acorde.
+TORRE_DO_FINAL = '''
+B3:16 | r:16 | F#3:16 | r:16 | E3:16 | r:16 | B3:16 | r:16 |
+B3:16 | B3:16 | B3:16 | C#4:16 |
 '''
 SINO_DO_FIM = '''
-r:8 B5:3 F#6:3 (E6:2 |
-(D#6:16 |
+r:8 B4:3 F#5:3 (E5:2 |
+(D#5:16 |
 '''
 
 
@@ -257,6 +256,7 @@ def _bateria():
         'S': (som.caixa(1.15), 0.95, 0.05), 'H': (som.chimbal(), 0.50, -0.25),
         'O': (som.chimbal(True), 0.50, -0.25), 'C': (som.prato(), 0.80, 0.2), 'R': (som.conducao(), 0.5, 0.3),
         '1': (som.tom(220.0), 0.8, -0.35), '2': (som.tom(155.0), 0.85, 0.0), '3': (som.tom(105.0), 0.9, 0.35),
+        'T': (som.relogio(1450.0), 1.0, -0.1), 't': (som.relogio(1080.0), 1.0, 0.1),
         **{nota: (som.timpano(hz), 1.0, 0.0) for nota, hz in TIMPANOS.items()},
     }
 
@@ -264,10 +264,12 @@ def _bateria():
 PRATO = dict(C='X...............')
 CORRE = dict(K='x.x...x.x.x...x.', S='....X..o....X.o.', H='x.o.x.o.x.o.x.o.', O='..x...x...x...x.')
 GALOPA = dict(K='x.xxx.xxx.xxx.xx', S='....X.......X...', R='x...x...x...x...', H='..x...x...x...x.')
-METRALHA = dict(k='xoxoxoxoxoxoxoxo', S='....X.......X...', O='..x...x...x...x.', H='x...x...x...x...')
+PESADA = dict(K='X.xX..X...xX..X.', S='........X.......', R='x...x...x...x...', H='x.o.x.o.x.o.x.o.',
+              **{'3': '.............x.x'})
+MARCHA = dict(K='X..x..x.x.x...x.', S='....X.......X...', R='x...x...x...x...', H='..x...x...x...x.')
+RELOGIO = dict(T='X.......X.......', t='....X.......X...')
 VIRA = dict(K='x.......x.......', S='x.xx..xx..xxxxxX',
             **{'1': '....x...........', '2': '........xx......', '3': '..........x.....'})
-ROLA = dict(K='x...x...x...x...', S='xoxoxoxoxxxxXXXX')
 
 
 def compor():
@@ -279,7 +281,7 @@ def compor():
     m.faixa('percussao', None, -19.0, sala=0.30)
     m.faixa('baixo', som.baixo_fm, -16.8, cede=0.30)
     m.faixa('guitarra', som.guitarra(False), -18.3, cede=0.20)
-    m.faixa('solo', som.solo_fm, -13.6, eco=0.20, sala=0.08, corte=(200.0, 0.0))
+    m.faixa('solo', som.solo_fm, -14.6, eco=0.20, sala=0.08, corte=(200.0, 0.0))
     m.faixa('dobra', som.solo_pulso, -19.0, lado=0.35, eco=0.18, corte=(250.0, 0.0))
     m.faixa('resposta', som.solo_pulso, -15.5, lado=-0.35, eco=0.20, corte=(250.0, 0.0))
     m.faixa('metais', som.solo_fm, -17.0, eco=0.12, sala=0.35, corte=(110.0, 4200.0))
@@ -290,38 +292,48 @@ def compor():
     m.faixa('cordas', som.cordas(2300.0, 0.05, 0.25), -20.5, sala=0.22, cede=0.25, corte=(220.0, 0.0))
     m.faixa('coro', som.coro, -19.0, sala=0.35, cede=0.30, corte=(180.0, 0.0))
     m.faixa('sino', som.sino, -21.0, eco=0.35, sala=0.40)
+    m.faixa('relogio', None, -28.0, sala=0.25)
+    m.faixa('torre', som.sino_grande, -18.5, sala=0.40)
     m.faixa('efeitos', None, -20.0, sala=0.25)
 
-    pecas, abafada = _bateria(), som.guitarra(True)
+    pecas, abafada, oitavada = _bateria(), som.guitarra(True), som.guitarra(False, ((0, 1.0), (12, 0.55)))
     tocata, tema, refrao, valsa, fuga, final, fim = m.partes
     _tocata(m, tocata, pecas, abafada)
     _tema(m, tema, pecas, abafada)
     _refrao(m, refrao, pecas)
     _valsa(m, valsa, pecas, abafada)
-    _fuga(m, fuga, pecas, abafada)
-    _final(m, final, pecas)
+    _fuga(m, fuga, pecas, abafada, oitavada)
+    _final(m, final, pecas, oitavada)
     _ultimo_acorde(m, fim, pecas)
 
     for parte in m.partes:
         m.soltar('efeitos', parte * 16, som.impacto(), 1.0)
+    # O sino da torre, que nas duas ultimas nao para, marca o comeco de cada uma das outras.
+    for parte, nota in ((tocata, 'B3'), (tema, 'F#3'), (refrao, 'F#3'), (valsa, 'F3')):
+        m.tocar('torre', parte, notas(nota + ':16'))
     m.soltar('efeitos', tema * 16, som.subida(2.6), 0.5, ate=True)
     m.soltar('efeitos', refrao * 16, som.subida(4.0), 0.55, ate=True)
     m.soltar('efeitos', valsa * 16, som.ao_contrario(0.9), 0.8, ate=True)
     m.soltar('efeitos', fuga * 16, som.ao_contrario(0.9), 0.7, ate=True)
-    m.soltar('efeitos', final * 16, som.subida(5.8), 0.65, ate=True)
+    m.soltar('efeitos', final * 16, som.subida(3.5, 200.0, 2600.0), 0.6, ate=True)
     return m
 
 
-def _tocata(m, onde, pecas, abafada):
-    unissono = notas(UNISSONO)
-    m.tocar('guitarra', onde, unissono, solta=0.90)
-    m.tocar('baixo', onde, unissono, solta=0.90)
-    for tom, forca in ((24, 0.8), (36, 1.0), (48, 0.8)):
-        m.tocar('orgao', onde, unissono, tom=tom, forca=forca, solta=0.90)
-    m.tocar('metais', onde, unissono, tom=24, solta=0.90)
+def _unissono(m, onde, pecas, oitavas):
+    """O tema, com todos na mesma nota. 'oitavas': o tom e a forca de cada uma, no orgao."""
+    linha = notas(UNISSONO)
+    m.tocar('guitarra', onde, linha, solta=0.90)
+    m.tocar('baixo', onde, linha, solta=0.90)
+    for tom, forca in oitavas:
+        m.tocar('orgao', onde, linha, tom=tom, forca=forca, solta=0.90)
+    m.tocar('metais', onde, linha, tom=24, solta=0.90)
     ataque = 'X..X..X.X.X.X...'
     m.bater('bateria', onde, dict(K=ataque, S=ataque, C='X..X........X...'), pecas)
     m.bater('percussao', onde, dict(si='X...............', fas='...X........X...'), pecas)
+
+
+def _tocata(m, onde, pecas, abafada):
+    _unissono(m, onde, pecas, ((24, 0.8), (36, 1.0), (48, 0.8)))
     # O orgao sozinho, com o cravo.
     c, cascata = cifra(ENTRADA), notas(CASCATA)
     m.tocar('orgao', onde, cascata)
@@ -415,7 +427,7 @@ def _tema(m, onde, pecas, abafada):
 def _refrao(m, onde, pecas):
     c, solo = cifra(REFRAO), notas(SOLO_DO_REFRAO)
     m.tocar('solo', onde, solo)
-    m.tocar('solo', onde, solo, tom=12, forca=0.35)
+    m.crescer('solo', onde, onde + 16, 3.0, 3.0)
     m.tocar('dobra', onde, segunda_voz(solo, c))
     m.tocar('cravo', onde, notas(RESPOSTA_DO_REFRAO), tom=12)
     m.tocar('cravo', onde + 8, notas(RESPOSTA_DO_REFRAO), tom=12)
@@ -484,114 +496,139 @@ def _valsa(m, onde, pecas, abafada):
             m.bater('percussao', daqui + 3, dict(res='................' 'X.......X.......' 'X.x.x.x.xxxxxxxX'), pecas)
 
 
-def _fuga(m, onde, pecas, abafada):
+def _fuga(m, onde, pecas, abafada, oitavada):
+    """O relogio conta os segundos que faltam, dois estalos em cada um, e o tema sobe do fundo, uma voz de cada vez."""
     sujeito, resposta = notas(SUJEITO), notas(RESPOSTA)
     contra_o_sujeito, contra_a_resposta = notas(CONTRA_O_SUJEITO), notas(CONTRA_A_RESPOSTA)
     do_sujeito, da_resposta = cifra(DO_SUJEITO), cifra(DA_RESPOSTA)
+    m.bater('relogio', onde, RELOGIO, pecas, 9)
+    m.bater('relogio', onde + 9, dict(T='X.......X.....X.', t='....X.......X...'), pecas)
+    for vez, tom in enumerate((0, 7, 0, 7)):
+        m.tocar('coro', onde + 2 * vez, notas(DIA_DO_JUIZO), tom=tom, solta=0.98)
+        m.tocar('coro', onde + 2 * vez, notas(DIA_DO_JUIZO), tom=tom - 12, solta=0.98)
+        m.tocar('torre', onde + 2 * vez, notas(TORRE), tom=-5 if tom else 0)
 
-    # As quatro entradas: o cravo, o orgao, o baixo com a guitarra, e o metal.
-    m.tocar('resposta', onde, sujeito)
-    m.tocar('cravo', onde, sujeito)
-    m.tocar('cravo', onde, sujeito, tom=-12)
-    m.tocar('orgao', onde + 2, resposta)
-    m.tocar('orgao', onde + 2, resposta, tom=12, forca=0.8)
-    m.tocar('resposta', onde + 2, contra_a_resposta)
-    m.tocar('cravo', onde + 2, contra_a_resposta)
-    for faixa, tom in (('baixo', -24), ('guitarra', -24), ('metais', -12)):
-        m.tocar(faixa, onde + 4, sujeito, tom=tom, solta=0.90)
-    m.tocar('orgao', onde + 4, contra_o_sujeito, tom=12)
-    m.tocar('cravo', onde + 4, arpejo(do_sujeito, '0213243524354657', 62), solta=0.95, forca=0.8)
-    m.tocar('solo', onde + 6, resposta, tom=12)
-    m.tocar('orgao', onde + 6, contra_a_resposta, tom=12)
-    m.tocar('metais', onde + 6, contra_a_resposta)
-    m.tocar('baixo', onde + 6, baixo(da_resposta, 'X.xxo.x5X.xxo.x5', 28), solta=0.80)
-    m.tocar('guitarra', onde + 6, raizes(da_resposta, 'X.xxX.xxX.xxX.xx', 33), solta=0.95, instrumento=abafada)
-    m.tocar('cravo', onde + 6, arpejo(da_resposta, '0213243524354657', 62), solta=0.95, forca=0.8)
-    m.tocar('coro', onde + 6, base(da_resposta, 57, 4), solta=0.98)
+    m.crescer('coro', onde, onde + 8, 5.0, 5.0)
+    m.crescer('metais', onde, onde + 4, 3.0, 3.0)
+    m.crescer('solo', onde + 6, onde + 10, 3.0, 3.0)
 
-    m.bater('bateria', onde, dict(C='X...............', K='X...X...X...X...', H='x.x.x.x.x.x.x.x.'), pecas)
-    m.bater('bateria', onde + 1, dict(K='X...X...X...X...', H='x.x.x.x.x.x.x.x.', S='............x.xx'), pecas)
-    m.bater('bateria', onde + 2, dict(K='x...x...x...x...', S='....X.......X...', H='xoxoxoxoxoxoxoxo'), pecas, 2)
-    m.bater('bateria', onde + 4, GALOPA, pecas, 2)
-    m.bater('bateria', onde + 6, METRALHA, pecas)
-    m.bater('bateria', onde + 7, dict(k='xoxoxoxoxoxoxoxo', S='....X...x.x.xxxX', H='x...x...........'), pecas)
-    for compasso in (2, 4, 6):
+    # O baixo, com a guitarra e o metal.
+    m.tocar('baixo', onde, sujeito, tom=-36, solta=0.90)
+    m.tocar('metais', onde, sujeito, tom=-24, solta=0.90)
+    m.tocar('guitarra', onde, sujeito, tom=-24, solta=0.90, instrumento=oitavada)
+    m.bater('bateria', onde, dict(K='X..x............'), pecas, 2)
+    m.bater('percussao', onde, dict(sols='X..x............' 'X..x......x.x.x.'), pecas)
+
+    # O metal, e a caixa marcha.
+    m.tocar('metais', onde + 2, resposta, tom=-24, solta=0.95)
+    m.tocar('cordas', onde + 2, resposta, tom=-12, solta=0.95)
+    m.tocar('baixo', onde + 2, contra_a_resposta, tom=-24, solta=0.90)
+    m.tocar('guitarra', onde + 2, raizes(da_resposta, 'X..X..X.X.X.X...', 33), solta=0.95, instrumento=abafada)
+    m.bater('bateria', onde + 2, dict(K='X.......X.......', S='o..oo..oo.o.oooo'), pecas)
+    m.bater('bateria', onde + 3, dict(K='X.......X.......', S='o..oo..oo.x.xxxX'), pecas)
+    m.bater('percussao', onde + 2, dict(res='X.....x.X.....x.'), pecas, 2)
+
+    # O orgao, e a bateria inteira, na metade do andamento.
+    m.tocar('orgao', onde + 4, sujeito)
+    m.tocar('orgao', onde + 4, sujeito, tom=-12, forca=0.8)
+    m.tocar('metais', onde + 4, contra_o_sujeito, tom=-12)
+    m.tocar('baixo', onde + 4, baixo(do_sujeito, 'X.xxX.xxX.xxX.xx', 28), solta=0.80)
+    m.tocar('guitarra', onde + 4, raizes(do_sujeito, 'X--X--X-X-X-X---', 33), solta=0.90)
+    m.tocar('cravo', onde + 4, arpejo(do_sujeito, '0213243524354657', 50), solta=0.95, forca=0.8)
+    m.bater('bateria', onde + 4, PESADA, pecas, 2)
+    m.bater('percussao', onde + 4, dict(sols='X.....x.x.......'), pecas, 2)
+
+    # E quem estuda.
+    m.tocar('solo', onde + 6, resposta)
+    m.tocar('dobra', onde + 6, segunda_voz(resposta, da_resposta))
+    m.tocar('metais', onde + 6, resposta, tom=-12)
+    m.tocar('orgao', onde + 6, contra_a_resposta)
+    m.tocar('orgao', onde + 6, contra_a_resposta, tom=-12, forca=0.8)
+    m.tocar('baixo', onde + 6, baixo(da_resposta, 'X.xxX.xxX.xxX.xx', 28), solta=0.80)
+    m.tocar('guitarra', onde + 6, raizes(da_resposta, 'X--X--X-X-X-X---', 33), solta=0.90)
+    m.tocar('cravo', onde + 6, arpejo(da_resposta, '0213243524354657', 50), solta=0.95, forca=0.8)
+    m.tocar('registros', onde + 6, base(da_resposta, 51, 4), solta=0.98)
+    m.bater('bateria', onde + 6, MARCHA, pecas)
+    m.bater('bateria', onde + 7, VIRA, pecas)
+    m.bater('percussao', onde + 6, dict(res='X.....x.x.......'), pecas, 2)
+
+    daqui, c, solo = onde + 8, cifra(CHEGADA), notas(SOLO_DA_CHEGADA)
+    m.tocar('solo', daqui, solo)
+    m.tocar('metais', daqui, solo, tom=-12)
+    m.tocar('orgao', daqui, solo)
+    m.tocar('dobra', daqui, segunda_voz(solo, c))
+    batidas = 'X--X--X-X-X-X---' 'X---X---X---....'
+    m.tocar('baixo', daqui, baixo(c, batidas, 28), solta=0.90)
+    m.tocar('guitarra', daqui, raizes(cifra('E E C# C# | F# F# F# -'), batidas, 33), solta=0.90)
+    m.tocar('registros', daqui, base(c, 52, 5, batidas), solta=0.90)
+    m.tocar('coro', daqui, base(c, 54, 4), solta=0.98)
+    m.tocar('cravo', daqui, arpejo(trechos(c, 0, 1), '0123123423453456', 50), solta=0.95)
+    m.tocar('torre', daqui, notas('G#3:16 | C#4:16 |'))
+    m.bater('bateria', daqui, dict(K='X...X...X...X...', S='o.o.o.o.xoxoxxxX', C='X...............'), pecas)
+    m.bater('bateria', daqui + 1, dict(K='X...X...X.......', S='X..xX..xX.......', C='X...X...X.......'), pecas)
+    m.bater('percussao', daqui, dict(mi='X...x...........', fa='........X.x.x.xx'), pecas)
+    m.bater('percussao', daqui + 1, dict(fas='X..xX..xX.......'), pecas)
+    for compasso in (4, 6):
         m.bater('bateria', onde + compasso, PRATO, pecas)
 
-    # As vozes se atropelam.
-    daqui, c = onde + 8, cifra(APERTADAS)
-    for faixa, passo, linha in ENTRADAS:
-        entrada = [(passo + p, d, a, f, l) for p, d, a, f, l in notas(linha)]
-        m.tocar(faixa, daqui, entrada)
-        m.tocar(faixa, daqui, entrada, tom=-12 if faixa == 'solo' else 12, forca=0.8)
-    m.tocar('baixo', daqui, baixo(c, 'X.xxo.xxX.xxo.xx', 28), solta=0.80)
-    m.tocar('guitarra', daqui, raizes(c, 'X.xxX.xxX.xxX.xx', 33), solta=0.95, instrumento=abafada)
-    m.tocar('guitarra', daqui, raizes(c, 'X.xxX.xxX.xxX.xx', 33, firmes=False), solta=0.95,
-            instrumento=som.guitarra(True, ((0, 1.0), (6, 0.8), (12, 0.55))))
-    m.tocar('coro', daqui, base(c, 57, 4), solta=0.98)
-    m.tocar('cravo', daqui, arpejo(c, '0213243524354657', 62), solta=0.95, forca=0.8)
-    m.bater('bateria', daqui, METRALHA, pecas, 3)
-    m.bater('bateria', daqui + 3, dict(k='xoxoxoxoxoxoxoxo', S='....X...x.x.xxxX', H='x...x...........'), pecas)
-    m.bater('bateria', daqui, dict(C='X.......x.......'), pecas, 4)
 
-    # O pedal: o fa sustenido embaixo, e o resto sobe.
-    daqui, c, solo = onde + 12, cifra(PEDAL), notas(SOLO_DO_PEDAL)
-    sobe = trechos(c, 0, 4)
+def _final(m, onde, pecas, oitavada):
+    # O mesmo unissono que abriu a prova.
+    _unissono(m, onde, pecas, ((24, 1.0), (36, 0.7)))
+
+    m.crescer('bateria', onde, onde + 13, 1.5, 1.5)
+    m.crescer('solo', onde + 1, onde + 13, 4.0, 3.0)
+    m.crescer('coro', onde + 1, onde + 13, 2.0, 2.0)
+    m.crescer('torre', onde + 1, onde + 13, -2.0, -2.0)
+
+    # O refrao: primeiro no fundo, e na segunda metade quem estuda o toma.
+    daqui, c, solo = onde + 1, cifra(FINAL), notas(SOLO_DO_FINAL)
+    m.tocar('metais', daqui, solo, tom=-12)
+    m.tocar('orgao', daqui, solo)
+    m.tocar('solo', daqui, trecho(solo, 0, 4), tom=-12)
+    m.tocar('solo', daqui + 4, trecho(solo, 4, 8))
+    m.tocar('dobra', daqui + 4, segunda_voz(trecho(solo, 4, 8), a_partir(c, 4)))
+    m.tocar('resposta', daqui, notas(RESPOSTA_DO_FINAL))
+    m.tocar('coro', daqui, base(c, 54, 5), solta=0.98)
+    m.tocar('registros', daqui, base(c, 54, 4), solta=0.98)
+    m.tocar('cordas', daqui, base(c, 57, 4, 'X.x.x.x.X.x.x.x.'), solta=0.70)
+    m.tocar('guitarra', daqui, raizes(c, 'X--X--X-X-X-X---', 33), solta=0.90)
+    m.tocar('guitarra', daqui, raizes(c, 'X--X--X-X-X-X---', 33, firmes=False), solta=0.90,
+            instrumento=oitavada)
+    m.tocar('baixo', daqui, baixo(c, 'X.xxX.xxX.xxX.xx', 31), solta=0.80)
+    m.tocar('cravo', daqui, arpejo(c, '0213243524354657', 50), solta=0.95, forca=0.8)
+    m.tocar('torre', daqui, notas(TORRE_DO_FINAL))
+    m.bater('bateria', daqui, PESADA, pecas, 3)
+    m.bater('bateria', daqui + 3, {**PESADA, 'S': '........X...x.xX'}, pecas)
+    m.bater('bateria', daqui + 4, MARCHA, pecas, 3)
+    m.bater('bateria', daqui + 7, VIRA, pecas)
+    for compasso, nota in enumerate(('si', 'fas', 'la', 'mi', 'do', 'dos', 're', 'mi')):
+        m.bater('percussao', daqui + compasso, {nota: 'X.....x.x.......'}, pecas)
+
+    # Os quatro ultimos sobem.
+    daqui, c = onde + 9, cifra(ULTIMA_SUBIDA)
+    solo, metais = notas(SOLO_DA_ULTIMA_SUBIDA), notas(METAIS_DA_ULTIMA_SUBIDA)
     m.tocar('solo', daqui, solo)
     m.tocar('dobra', daqui, segunda_voz(solo, c))
-    m.tocar('baixo', daqui, baixo(sobe, 'X.xxX.xxX.xxX.xx', 28), solta=0.80)
-    m.tocar('guitarra', daqui, raizes(sobe, 'X-------X-------', 33), solta=0.95)
-    m.tocar('registros', daqui, base(sobe, 54, 5), solta=0.98)
-    m.tocar('coro', daqui, base(sobe, 57, 4), solta=0.98)
-    m.tocar('cravo', daqui, arpejo(sobe, '0213243524354657', 62), solta=0.95)
-    m.crescer('coro', daqui, daqui + 4, -5.0, 1.0)
-    m.crescer('registros', daqui, daqui + 4, -5.0, 1.0)
-    m.bater('bateria', daqui, dict(K='x...x...x...x...', S='x...x...x...x...', H='x.x.x.x.x.x.x.x.'), pecas, 2)
-    m.bater('bateria', daqui + 2, dict(K='x...x...x...x...', S='x.x.x.x.x.x.x.x.'), pecas)
-    m.bater('bateria', daqui + 3, ROLA, pecas)
-    m.bater('bateria', daqui, PRATO, pecas)
-    m.bater('percussao', daqui, dict(fas='X...............' 'X.......X.......' 'X...X...X...X...' 'x.x.x.x.xxxxxxxX'), pecas)
-    # Tudo para, duas pancadas, e a escala que cai no refrao.
-    batida = 'X...X...........'
-    m.bater('bateria', daqui + 4, dict(K=batida, S='X...X.....x.xxxX', C=batida), pecas)
-    m.bater('percussao', daqui + 4, dict(fas=batida), pecas)
-    ultimo = trechos(cifra('F#7'), 0, 1)
-    m.tocar('guitarra', daqui + 4, raizes(ultimo, 'X-..X-..........', 33), solta=0.90)
-    m.tocar('baixo', daqui + 4, baixo(ultimo, 'X-..X-..........', 28), solta=0.90)
-    m.tocar('registros', daqui + 4, base(ultimo, 54, 5, 'X-..X-..........'), solta=0.90)
-
-
-def _final(m, onde, pecas):
-    c, solo = cifra(FINAL), notas(SOLO_DO_REFRAO, 2)
-    solo = trecho(solo, 0, 8)
-    m.tocar('solo', onde, solo)
-    m.tocar('solo', onde, solo, tom=12, forca=0.5)
-    m.tocar('resposta', onde, notas(REFRAO_DAS_BATALHAS))
-    m.tocar('metais', onde, notas(REFRAO_DAS_BATALHAS), forca=0.8)
-
-    metade, c2, solo = onde + 8, cifra(FINAL_DAS_BATALHAS), notas(SOLO_DO_FINAL)
-    m.tocar('solo', metade, solo)
-    m.tocar('solo', metade, solo, tom=-12, forca=0.6)
-    m.tocar('dobra', metade + 1, segunda_voz(trecho(solo, 1, 8), a_partir(c2, 1)))
-    m.tocar('resposta', metade, notas(TEMA_EMBAIXO))
-    m.tocar('metais', metade, notas(TEMA_EMBAIXO), forca=0.8)
-
-    for daqui, acordes in ((onde, c), (metade, c2)):
-        m.tocar('registros', daqui, base(acordes, 52, 5), solta=0.98)
-        m.tocar('coro', daqui, base(acordes, 54, 5), solta=0.98)
-        m.tocar('guitarra', daqui, raizes(acordes, 'X-------x-------', 33), solta=0.95)
-        m.tocar('baixo', daqui, baixo(acordes, 'X.xxo.xxX.xxo.x5', 28), solta=0.80)
-        m.tocar('arpejo', daqui, arpejo(acordes, '0213243524354657', 62), solta=0.9)
-        m.tocar('cravo', daqui, arpejo(acordes, '7.5.6.4.5.3.4.2.', 62), solta=0.95, forca=0.8)
-    m.bater('bateria', onde, METRALHA, pecas, 7)
-    m.bater('bateria', onde + 7, VIRA, pecas)
-    m.bater('bateria', metade, METRALHA, pecas, 6)
-    m.bater('bateria', metade + 6, dict(K='x...x...x...x...', S='x..x..x.x..x..x.', C='X.......x.......'), pecas)
-    m.bater('bateria', metade + 7, dict(K='x...x...x...x...', S='x.x.x.x.xxxxxxXX', C='X...............'), pecas)
-    for compasso in (0, 4, 8, 12):
+    m.tocar('orgao', daqui, solo)
+    m.tocar('metais', daqui, metais)
+    m.tocar('metais', daqui, metais, tom=-12, forca=0.8)
+    m.tocar('coro', daqui, base(c, 57, 4), solta=0.98)
+    m.tocar('registros', daqui, base(c, 54, 4), solta=0.98)
+    batidas = 'X--X--X-X-X-X---' * 2 + 'X---X---X---X---' + 'X---X---X---....'
+    m.tocar('guitarra', daqui, raizes(c, batidas, 33), solta=0.90)
+    m.tocar('baixo', daqui, baixo(c, 'X.xxX.xxX.xxX.xx' * 3 + 'X---X---X---....', 35), solta=0.80)
+    m.tocar('cravo', daqui, arpejo(trechos(c, 0, 3), '0213243524354657', 52), solta=0.95)
+    m.bater('bateria', daqui, GALOPA, pecas, 2)
+    m.bater('bateria', daqui + 2, dict(K='x.xxx.xxx.xxx.xx', S='o.o.X.o.o.o.XoXX', H='x.x.x.x.x.x.x.x.'), pecas)
+    m.bater('bateria', daqui + 3, dict(K='X...X...X.......', S='X..xX..xX.......', C='X...X...X.......'), pecas)
+    m.bater('percussao', daqui, dict(si='X...x...........', dos='........X...x...'), pecas)
+    m.bater('percussao', daqui + 1, dict(re='X...x...........', mi='........X...x...'), pecas)
+    m.bater('percussao', daqui + 2, dict(fas='X.x.............', sols='........X.x.....', la='............X.xx'), pecas)
+    m.bater('percussao', daqui + 3, dict(fas='X..xX..xX.......'), pecas)
+    m.bater('relogio', daqui + 3, dict(T='............X...', t='..............X.'), pecas)
+    for compasso in (0, 1, 5, 9, 11):
         m.bater('bateria', onde + compasso, PRATO, pecas)
-        m.bater('percussao', onde + compasso, dict(mi='X...............'), pecas)
-    m.bater('percussao', metade + 6, dict(fas='X..x..x.X..x..x.' 'X...X...x.x.xxxX'), pecas)
 
 
 def _ultimo_acorde(m, fim, pecas):
@@ -599,7 +636,8 @@ def _ultimo_acorde(m, fim, pecas):
     c = cifra('B')
     for faixa, linha in (('coro', base(c, 54, 5)), ('registros', base(c, 47, 6)), ('cordas', base(c, 59, 4)),
                          ('guitarra', raizes(c, 'X---------------', 33)), ('baixo', baixo(c, 'X---------------', 28)),
-                         ('solo', notas('>B6:16')), ('dobra', notas('>F#6:16')), ('resposta', notas('>D#6:16'))):
+                         ('solo', notas('>B5:16')), ('dobra', notas('>F#5:16')), ('resposta', notas('>D#5:16')),
+                         ('torre', notas('>D#4:16'))):
         m.tocar(faixa, fim, [(p, 18, a, 1.0, l) for p, d, a, f, l in linha])
     m.crescer('baixo', fim, fim + 2, -4.0, -4.0)
     m.tocar('sino', fim, notas(SINO_DO_FIM))

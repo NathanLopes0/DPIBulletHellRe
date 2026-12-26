@@ -2,6 +2,7 @@
 
 #include "FasesDeAtaqueArquivo.h"
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <SDL_log.h>
@@ -323,8 +324,13 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
     return true;
 }
 
-double DuracaoDaLutaInteira(const std::string& chefe) {
+double DuracaoDaLutaInteira(const std::string& chefe, const int fasesExtras) {
     double soma = 0.0;
     for (const DescricaoDeFase& fase : Lidas(chefe).fases) soma += fase.duracao;
+    if (fasesExtras > 0) {
+        const std::vector<DescricaoDeFase>& extras = Extras(chefe);
+        const std::size_t quantas = std::min(extras.size(), static_cast<std::size_t>(fasesExtras));
+        for (std::size_t k = 0; k < quantas; ++k) soma += extras[k].duracao;
+    }
     return soma;
 }

@@ -345,6 +345,21 @@ def sino(altura, dur, forca, _de):
     return estereo(s * v, s * v)
 
 
+def sino_grande(altura, _dur, forca, _de):
+    """O sino de bronze de uma torre: o zumbido uma oitava abaixo, a terca menor que todo sino tem, e a cauda."""
+    n = int(3.6 * TAXA)
+    t = tempo(n)
+    s = np.zeros(n)
+    for parcial, peso, queda in ((0.5, 0.55, 2.0), (1.0, 0.60, 1.2), (1.19, 0.50, 0.9), (1.5, 0.22, 0.6),
+                                 (2.0, 0.85, 0.8), (2.52, 0.22, 0.40), (3.01, 0.30, 0.35), (4.15, 0.22, 0.22),
+                                 (5.40, 0.12, 0.12)):
+        # Cada parcial sao dois quase iguais, que batem um contra o outro: nenhum sino e bem redondo.
+        for desvio in (-0.0011, 0.0011):
+            s += 0.5 * peso * np.exp(-t / queda) * np.sin(2 * np.pi * hertz(altura) * parcial * (1.0 + desvio) * t)
+    v = np.minimum(1.0, t / 0.002) * np.minimum(1.0, (n - np.arange(n)) / 12000.0) * (0.45 + 0.55 * forca)
+    return estereo(s * v, s * v)
+
+
 def corda_solta(altura, dur, forca, _de):
     """A corda dedilhada: abre brilhante e fecha redonda."""
     solta = int(dur * TAXA)
@@ -417,6 +432,15 @@ def aro():
     t = tempo(n)
     s = np.sin(2 * np.pi * 820.0 * t) * np.exp(-t / 0.012) + 0.6 * np.sin(2 * np.pi * 1730.0 * t) * np.exp(-t / 0.007)
     return s + 0.5 * _ruido(n, 3, 1800.0, 8000.0) * np.exp(-t / 0.010)
+
+
+def relogio(hz):
+    """O ponteiro de um relogio de parede: um estalo seco, e a madeira da caixa."""
+    n = int(0.08 * TAXA)
+    t = tempo(n)
+    s = np.sin(2 * np.pi * hz * t) * np.exp(-t / 0.007) + 0.4 * np.sin(2 * np.pi * 2.7 * hz * t) * np.exp(-t / 0.003)
+    s += 0.5 * np.sin(2 * np.pi * 0.31 * hz * t) * np.exp(-t / 0.014)
+    return s + 0.4 * _ruido(n, 14, 1500.0, 7000.0) * np.exp(-t / 0.002)
 
 
 def _metal(n, semente):
