@@ -16,15 +16,13 @@ namespace {
 
     namespace R = Aprendizados::Reforco;
 
-    /// O medidor da recompensa, ao lado do aluno, por fora das estrelas do bolso: onde, a meia largura e a
-    /// altura dele cheio (px).
-    constexpr float kAoLado = 66.0f;
+    /// O medidor da recompensa, a direita do aluno: a meia largura e a altura dele cheio (px).
     constexpr float kMeiaLargura = 5.0f;
     constexpr float kAltura = 48.0f;
 
     class Reforco final : public Poder {
     public:
-        explicit Reforco(Campo& campo) : mCarimbo(campo) {}
+        explicit Reforco(Campo& campo) : mCarimbo(campo), mColuna(campo.aDireita.Reservar(2.0f * kMeiaLargura + 5.0f, false)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -47,7 +45,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const float u = mIdade / R::kMostra;
             const float alfa = u < 0.7f ? 1.0f : (1.0f - u) / 0.3f;
-            const Vector2 pe = campo.Centro() + Vector2(kAoLado, 0.5f * kAltura);
+            const Vector2 pe = campo.Centro() + Vector2(campo.aDireita.Pe(mColuna) + kMeiaLargura, 0.5f * kAltura);
             const float cheio = static_cast<float>(mRecompensa) / static_cast<float>(R::kTeto) * std::min(1.0f, u / 0.3f);
             Retangulo(l, pe + Vector2(-kMeiaLargura, -kAltura), pe + Vector2(kMeiaLargura, 0.0f), ComAlfa(campo.Cor(180), alfa));
             l.Preencher(pe + Vector2(-kMeiaLargura, -kAltura * cheio), pe + Vector2(kMeiaLargura, 0.0f),
@@ -75,6 +73,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
+        int mColuna = 0;
         int mRecompensa = 0;
         float mIdade = -1.0f;
     };

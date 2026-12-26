@@ -25,26 +25,27 @@ namespace {
     /// O acerto desfeito: a protecao curta, como a do ECC - o tiro que encostou nao acerta de novo
     /// no quadro seguinte (s).
     constexpr float kProtecao = 0.5f;
-    /// Os dois discos, ao lado do aluno, na altura das pernas - mais longe que a coluna do SELECT, do
-    /// lado esquerdo, e a do pipeline, do direito: o tamanho, o vao entre eles, e quanto o meio do par
-    /// fica do centro dele (px). Embaixo dos pes nao cabem: o aluno anda no chao do campo.
+    /// Os dois discos, a esquerda do aluno, na altura das pernas: o tamanho, o vao entre eles, e quanto
+    /// abaixo do centro dele ficam (px). Embaixo dos pes nao cabem: o aluno anda no chao do campo.
     constexpr float kLargura = 9.0f;
     constexpr float kAltura = 11.0f;
     constexpr float kVao = 4.0f;
-    constexpr float kAoLado = 56.0f;
+    constexpr float kMeioPar = kLargura + kVao / 2.0f;
     constexpr float kAbaixo = 6.0f;
 
-    /// O meio, em cima, do par de discos: do lado esquerdo do aluno, ou do direito perto da parede.
-    Vector2 OndeOsDiscos(Campo& campo) {
+    /// O meio, em cima, do par de discos: na coluna deles, ou, perto da parede, do lado direito,
+    /// depois de tudo o que ha la.
+    Vector2 OndeOsDiscos(const Campo& campo, const int coluna) {
         const Vector2 c = campo.Centro();
         const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
-        const bool cabe = c.x - kAoLado - kLargura - kVao / 2.0f >= f.x;
-        return Vector2(cabe ? c.x - kAoLado : c.x + kAoLado, c.y + kAbaixo);
+        const float daEsquerda = campo.aEsquerda.Pe(coluna) + kMeioPar;
+        const bool cabe = c.x - daEsquerda - kMeioPar >= f.x;
+        return Vector2(cabe ? c.x - daEsquerda : c.x + campo.aDireita.Topo() + kMeioPar, c.y + kAbaixo);
     }
 
     class Redundancia final : public Poder {
     public:
-        explicit Redundancia(Campo& campo) : mCarimbo(campo) {}
+        explicit Redundancia(Campo& campo) : mCarimbo(campo), mColuna(campo.aEsquerda.Reservar(2.0f * kMeioPar + 5.0f, true)) {}
 
         void Reger(Campo& /*campo*/, const std::vector<Poder*>& classe) override {
             mClasse = classe;
@@ -67,7 +68,7 @@ namespace {
                 if (vazio < 0) continue;
                 mClasse[static_cast<size_t>(vazio)]->Encher(campo, kEncher);
                 mProximo = campo.Relogio() + kEntre;
-                if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", OndeOsDiscos(campo) + Vector2(0.0f, -14.0f), campo.Cor());
+                if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", OndeOsDiscos(campo, mColuna) + Vector2(0.0f, -14.0f), campo.Cor());
                 mEspelhou = 0.0f;
             }
         }
@@ -79,7 +80,7 @@ namespace {
             mEspelhou = 0.0f;
             campo.aluno.DefinirInvencivel(false);
             campo.aluno.Proteger(kProtecao);
-            mCarimbo.Bater("RAID 1", campo.Centro() + Vector2(0.0f, -60.0f), kBranco);
+            mCarimbo.Bater("RAID 1", campo.LugarDoCarimbo(), kBranco);
             campo.Tocar("destrancou.wav");
             return true;
         }
@@ -89,7 +90,7 @@ namespace {
             // acesos quando espelham.
             if (!TemACopia(campo) && mEspelhou < 0.0f) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 c = OndeOsDiscos(campo);
+            const Vector2 c = OndeOsDiscos(campo, mColuna);
             const SDL_Color cor = mEspelhou >= 0.0f ? kBranco : campo.Cor(200);
             for (const float lado : {-1.0f, 1.0f}) {
                 const float x0 = c.x + lado * (kVao / 2.0f) - (lado < 0.0f ? kLargura : 0.0f);
@@ -108,6 +109,7 @@ namespace {
         [[nodiscard]] bool TemACopia(const Campo& campo) const { return campo.Relogio() >= mVolta; }
 
         Carimbo mCarimbo;
+        int mColuna = 0;
         std::vector<Poder*> mClasse;
         /// As vezes uteis de cada um no quadro passado.
         std::vector<int> mVezes;

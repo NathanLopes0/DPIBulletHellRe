@@ -47,7 +47,7 @@ namespace {
                 mFilho = true;
                 const std::string pid = "pid " + std::to_string(Pid(vezes));
                 mPid->SetText(pid);
-                mCarimbo.Bater("fork()", campo.Centro() + Vector2(0.0f, -66.0f), campo.Cor());
+                mCarimbo.Bater("fork()", campo.LugarDoCarimbo(), campo.Cor());
                 campo.Tocar("toque.wav", 40);
             }
             if (mFilho && !kRitmo.Agindo(t)) {

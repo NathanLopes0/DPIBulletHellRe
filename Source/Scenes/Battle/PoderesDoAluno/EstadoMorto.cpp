@@ -31,9 +31,8 @@ namespace {
     constexpr float kVidaDoX = 0.35f;
     /// O raio da volta em si mesmo, em cima do estado (px).
     constexpr float kVolta = 9.0f;
-    /// O automato que le o aluno, em cima dele: quanto acima do centro, o vao entre os estados e o raio de
+    /// O automato que le o aluno, em cima dele: o vao entre os estados e o raio de
     /// cada um (px).
-    constexpr float kAcima = 50.0f;
     constexpr float kEntreEstados = 20.0f;
     constexpr float kEstado = 6.0f;
     /// Aceita a palavra, os estados ficam acesos por tanto (s).
@@ -41,7 +40,8 @@ namespace {
 
     class EstadoMorto final : public Poder {
     public:
-        explicit EstadoMorto(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(14, 80)) {
+        explicit EstadoMorto(Campo& campo)
+            : mCarimbo(campo), mRotulo(campo.Texto(14, 80)), mAndar(campo.andares.Reservar(2.0f * kEstado + 6.0f, true)) {
             mRotulo->SetText("sem saída");
             mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
@@ -130,7 +130,7 @@ namespace {
             mComecando = true;
             mLeitura = {};
             Agiu();
-            mCarimbo.Bater("sem saída", campo.Centro() + Vector2(0.0f, -kAcima - 24.0f), campo.Cor());
+            mCarimbo.Bater("sem saída", campo.LugarDoCarimbo(), campo.Cor());
             campo.Tocar("toque.wav", 45);
         }
 
@@ -142,7 +142,7 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const float some = completa ? 1.0f - mDesdeAPalavra / kVidaDaPalavra : 1.0f;
             const int lidas = completa ? kPalavra : static_cast<int>(mLeitura.letras.size());
-            const Vector2 meio = campo.Centro() + Vector2(0.0f, -kAcima);
+            const Vector2 meio = campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar) + kEstado);
             const float primeiro = -kEntreEstados * static_cast<float>(kPalavra - 1) / 2.0f;
             for (int k = 0; k < kPalavra; ++k) {
                 const Vector2 onde = meio + Vector2(primeiro + kEntreEstados * static_cast<float>(k), 0.0f);
@@ -157,6 +157,7 @@ namespace {
 
         Carimbo mCarimbo;
         DrawTextComponent* mRotulo = nullptr;
+        int mAndar = 0;
         Leitura mLeitura;
         /// Quando o professor caiu pela ultima vez (negativo: nunca) e quando o automato volta a ler (s do
         /// relogio do poder).

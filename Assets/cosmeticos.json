@@ -211,7 +211,7 @@
         "Esqueci a carteirinha!",
         "Vou repetir!",
         "Acabou a sobremesa!",
-        "A fila está na rua!",
+        "A fila está lá na BBT!",
         "Abre que horas?"
       ] },
     { "chave": "desculpas", "lugar": "fala", "preco": 3, "quando": "acerto",

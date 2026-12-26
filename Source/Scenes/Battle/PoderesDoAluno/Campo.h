@@ -115,11 +115,14 @@ namespace PoderesDoAluno {
         /// Ate onde vai a onda do gasto, e esquece; nada se nenhum poder a pediu.
         [[nodiscard]] std::optional<float> OndaDoGasto();
 
-        /// Os andares em cima do aluno: os poderes do Ponto Extra agem todos no mesmo gasto, e os de raspao as
-        /// vezes no mesmo raspao. Cada um reserva o lugar do que desenha ali.
+        /// Os andares em cima do aluno, e as colunas de cada lado dele: cada poder reserva o lugar do que desenha
+        /// ali, para um nao ficar por cima do outro. So o desenho: a Duvida que sai dele sai de onde sempre saiu.
         Aprendizados::Andares andares{38.0f};
-        /// Onde bater o carimbo de um deles: acima dos desenhos, e dos carimbos que ainda se leem.
-        [[nodiscard]] Vector2 LugarDoCarimbo();
+        Aprendizados::Andares aEsquerda{34.0f};
+        Aprendizados::Andares aDireita{34.0f};
+        /// Onde bater o carimbo de um deles: acima dos desenhos, e dos carimbos que ainda se leem. 'aoMenos': quao
+        /// longe do aluno (px), para quem desenha uma figura em volta dele.
+        [[nodiscard]] Vector2 LugarDoCarimbo(float aoMenos = 0.0f);
         /// Onde bater o nome dourado de uma conexao: acima dos carimbos dos poderes. As duas pecas dela agem na
         /// mesma hora, e o nome ficaria por cima do que elas escrevem.
         [[nodiscard]] Vector2 LugarDoNomeDaConexao();

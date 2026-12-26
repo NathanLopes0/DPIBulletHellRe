@@ -45,6 +45,8 @@ namespace {
     class Lista final : public Poder {
     public:
         explicit Lista(Campo& campo) : mCarimbo(campo) {
+            // Os nos barram tiros, e ficam onde estao: os desenhos dos outros poderes vao por cima deles.
+            campo.andares.Livrar(kRaio + kAlturaDoNo);
             for (int k = 0; k < kNos; ++k) mNos.push_back(Lugar(k, kNos));
         }
 
@@ -62,7 +64,7 @@ namespace {
                     mNos.push_back(mNos.empty() ? Lugar(0, 1) : mNos.back());
                     mNovo = 0.0f;
                     const int n = static_cast<int>(mNos.size());
-                    mCarimbo.Bater("malloc()", campo.Centro() + Lugar(n - 1, n) + Vector2(0.0f, -22.0f), campo.Cor());
+                    mCarimbo.Bater("malloc()", campo.LugarDoCarimbo(), campo.Cor());
                 }
             } else {
                 mEspera = 0.0f;

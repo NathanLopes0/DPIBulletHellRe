@@ -22,10 +22,15 @@ namespace {
     /// A copia do realloc(): quanto leva (s), e de quanto acima vem o vetor velho (px).
     constexpr float kCopia = 0.7f;
     constexpr float kSobe = 20.0f;
+    /// Ate onde vai a estrela do bolso que fica em cima do aluno (px do centro dele).
+    constexpr float kEstrelaEmCima = 62.0f;
 
     class VetorDinamico final : public Poder {
     public:
-        explicit VetorDinamico(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kCasa + 6.0f, true)) {}
+        explicit VetorDinamico(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kCasa + 6.0f, true)) {
+            // A sexta estrela do bolso gira em cima do aluno (BattleHUD).
+            campo.andares.Livrar(kEstrelaEmCima);
+        }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -40,8 +45,7 @@ namespace {
         }
 
         void AoGastarPontoExtra(Campo& campo) override {
-            // O bolso ja tem um a menos.
-            campo.AlargarAOnda(V::Onda(campo.aluno.PontosExtras() + 1));
+            // Uma casa esvazia. O que o gasto limpa e dos outros poderes: o trigger conta as estrelas daqui.
             mCarimbo.Bater("pop_back()", campo.LugarDoCarimbo(), campo.Cor());
             Agiu();
         }

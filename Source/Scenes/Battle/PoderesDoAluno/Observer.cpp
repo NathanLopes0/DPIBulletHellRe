@@ -107,7 +107,7 @@ namespace {
     private:
         void Inscrever(Campo& campo) {
             mOlhos.push_back(campo.Centro());
-            mCarimbo.Bater("subscribe()", campo.Centro() + Vector2(0.0f, -40.0f), campo.Cor());
+            mCarimbo.Bater("subscribe()", campo.LugarDoCarimbo(), campo.Cor());
             campo.Tocar("toque.wav", 30);
         }
 

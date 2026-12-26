@@ -109,7 +109,7 @@ namespace {
                 if (auto* corpo = duvida->GetComponent<RigidBodyComponent>()) corpo->SetVelocity(rumo * kRapidez);
                 mDuvidas.push_back(duvida->Id());
             }
-            mCarimbo.Bater("gcc -O2", de + Vector2(0.0f, -56.0f), campo.Cor());
+            mCarimbo.Bater("gcc -O2", campo.LugarDoCarimbo(), campo.Cor());
             campo.Tocar("toque.wav", 60);
         }
 

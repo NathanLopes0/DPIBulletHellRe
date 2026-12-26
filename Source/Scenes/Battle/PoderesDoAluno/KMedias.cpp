@@ -137,7 +137,7 @@ namespace {
                     tiros[fica]->SetPosition(tiros[fica]->GetPosition() + (centro - pontos[fica]));
                 }
             }
-            mCarimbo.Bater("k = 3", aluno + Vector2(0.0f, -60.0f), campo.Cor());
+            mCarimbo.Bater("k = 3", campo.LugarDoCarimbo(), campo.Cor());
             campo.Tocar("toque.wav", 40);
         }
 

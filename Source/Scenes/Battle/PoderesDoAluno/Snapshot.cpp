@@ -202,7 +202,7 @@ namespace {
             mVolta.clear();
             mSao = 0.0f;
             mEsperaDaVm = kEspera;
-            mCarimbo.Bater("restaurado", centro + Vector2(0.0f, -48.0f), kVerde);
+            mCarimbo.Bater("restaurado", campo.LugarDoCarimbo(), kVerde);
             mReboot = 0.0f;
             mCentroDoReboot = centro;
         }

@@ -49,7 +49,7 @@ namespace {
                 campo.batalha.Faiscar(onde[par.sai], Hud::Faisca::Dissolvido);
                 mDesfeitos.push_back({onde[par.fica], onde[par.sai], 0.0f});
             }
-            mCarimbo.Bater("DISTINCT", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
+            mCarimbo.Bater("DISTINCT", campo.LugarDoCarimbo(), campo.Cor());
         }
 
         void Desenhar(Campo& campo) override {

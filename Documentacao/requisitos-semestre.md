@@ -1289,8 +1289,8 @@ nada muda.
 
   | Poder | O que o gasto faz |
   |---|---|
-  | `TRIGGER` | onda de 200 px (`AFTER DELETE`) |
-  | vetor dinâmico | onda de 100 px, mais 50 por estrela que havia no bolso |
+  | `TRIGGER` | onda de 100 px, mais 50 por estrela que havia no bolso (`AFTER DELETE`) |
+  | vetor dinâmico | nada: ele aumenta o bolso, e o `TRIGGER` conta as estrelas |
   | DMA | apaga a faixa de 140 px entre o aluno e o professor |
   | lema do bombeamento | onda de 300 px, e mais duas, uma por segundo |
   | problema da mochila | os 12 tiros mais perto voltam como Dúvidas |
@@ -1319,6 +1319,12 @@ nada muda.
   estoura. Quanto ele solta é uma constante (`Overflow::kVezes`).
 - **Os andares** (`Andares`): os poderes da classe agem todos no mesmo gasto. Cada desenho em
   cima do aluno reserva o andar dele, e os carimbos sobem por cima de todos, um por linha.
+  Desde 26/12/2026 vale para os poderes de todas as classes, e também dos lados
+  (`Campo::aEsquerda` e `Campo::aDireita`), por fora das estrelas do bolso. Quem solta Dúvidas
+  do próprio desenho (a fita da máquina de Turing, o disco do *swap*) fica colado no aluno
+  (`Colar`), e o que não sai do lugar (os nós da lista) empurra os outros (`Livrar`). Só o
+  desenho muda de lugar: a Dúvida sai de onde sempre saiu. Poder novo que desenha perto do
+  aluno reserva o lugar dele e bate o carimbo em `Campo::LugarDoCarimbo`.
 - **As oito provas** (D17): três fáceis, duas médias, duas difíceis e uma optativa. A cada uma, a
   prova piora em alguma coisa: o grupo, o agravante, as fases extras ou o aperto.
 - **O aperto** (`"aperto"` no `semestre.json`, `Ajuste::Apertada`): o contrário do ajuste automático de
@@ -1642,9 +1648,11 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   vaga; um anel em cada tiro que espera, aceso nos três que vão sair; e o carimbo
   dela em cima do aluno no começo.
 - **`TRIGGER`** (Ponto Extra; passo 16). *Joga*: `AFTER INSERT OR DELETE ON bolso`: a estrela que
-  entra no bolso, e a que é gasta, dispara o gatilho, uma onda curta que apaga os tiros a até 200 px do
-  aluno. Buscar a estrela no meio dos tiros passa a compensar. *Se vê*: em cima do aluno,
-  uma linha de três casas entra na tabela pela direita, com a estrela; a onda; o carimbo
+  entra no bolso, e a que é gasta, dispara o gatilho, uma onda que apaga os tiros em volta do aluno: 100 px, e
+  mais 50 por estrela no bolso, até 400. Até 26/12/2026 eram 200 px fixos, e a que cresce era do vetor
+  dinâmico, que fazia coisa demais; agora as duas cartas, das primeiras provas, se somam sem ser uma
+  conexão: o vetor dá as seis casas, e o `TRIGGER`, a onda. Não foi medido; as duas lutas gravadas que têm uma delas, `c3_e4` e `c7_e4`, mudaram menos de 2 pontos. Buscar a estrela no meio dos tiros passa a compensar. *Se vê*: em cima do aluno,
+  uma linha entra na tabela pela direita, com as estrelas do bolso; a onda; o carimbo
   `AFTER INSERT`.
 - **`JOIN`** (Foco; 4.10). *Joga*: a cada 1,5 s com o foco segurado, os dois tiros mais perto do
   aluno, a até 260 px, se juntam no meio do caminho entre eles, e saem dali como uma Dúvida no
@@ -1692,8 +1700,8 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   numa faísca, com o carimbo `extractMin()`.
 - **vetor dinâmico** (Ponto Extra; passo 16). *Joga*: a prova começa com duas estrelas, e
   cabem seis. O vetor nasce com as três casas de sempre; quando chega a quarta estrela,
-  `realloc()`: ele dobra, e não encolhe mais na prova. Gastar é um `pop_back()`: limpa
-  100 px em volta, e mais 50 por estrela que havia. *Se vê*: as casas em cima do aluno,
+  `realloc()`: ele dobra, e não encolhe mais na prova. Gastar é um `pop_back()`, e só
+  esvazia uma casa: a onda que cresce com as estrelas é do `TRIGGER`. *Se vê*: as casas em cima do aluno,
   com uma estrela em cada ocupada; no `realloc()`, o vetor novo, com o dobro delas.
 - **recursão** (Foco; 4.10). *Joga*: com o foco segurado, a função chama ela mesma, uma vez por
   segundo, até cinco. Ao soltar chega o caso base, e as chamadas retornam, uma atrás da outra: cada

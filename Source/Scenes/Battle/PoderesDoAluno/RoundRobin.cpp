@@ -25,9 +25,8 @@ namespace {
 
     /// O tiro guardado so e o mesmo se a idade bate (o pool recicla). A folga do semaforo.
     constexpr float kFolgaDaIdade = 0.15f;
-    /// O relogio de quatro fatias perto do aluno: o raio e onde (px).
+    /// O relogio de quatro fatias a direita do aluno: o raio e quanto abaixo do centro dele (px).
     constexpr float kRelogio = 19.0f;
-    constexpr float kDoAlunoX = 50.0f;
     constexpr float kDoAlunoY = 24.0f;
     /// O anel de quem anda (px).
     constexpr float kAnel = 13.0f;
@@ -48,7 +47,7 @@ namespace {
 
     class RoundRobin final : public Poder {
     public:
-        explicit RoundRobin(Campo& campo) : mCarimbo(campo) {}
+        explicit RoundRobin(Campo& campo) : mCarimbo(campo), mColuna(campo.aDireita.Reservar(2.0f * kRelogio + 5.0f, false)) {}
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -58,7 +57,7 @@ namespace {
                 mVezes = vezes;
                 mTiros.clear();
                 mProximo = 0;
-                mCarimbo.Bater("quantum", campo.Centro() + Vector2(0.0f, -56.0f), campo.Cor());
+                mCarimbo.Bater("quantum", campo.LugarDoCarimbo(), campo.Cor());
                 campo.Tocar("toque.wav", 35);
             }
             if (!R::kRitmo.Agindo(t)) mTiros.clear();
@@ -101,7 +100,7 @@ namespace {
                 else Arco(l, e.posicao, kAnel, e.grupo, campo.Cor(150));
             }
             // O relogio de quatro fatias, perto do aluno, girando com o quantum.
-            const Vector2 c = campo.Centro() + Vector2(kDoAlunoX, kDoAlunoY);
+            const Vector2 c = campo.Centro() + Vector2(campo.aDireita.Pe(mColuna) + kRelogio, kDoAlunoY);
             Circulo(l, c, kRelogio, campo.Cor(200), 20);
             // A fatia da vez, cheia.
             const float fatia = Math::TwoPi / static_cast<float>(R::kGrupos);
@@ -136,6 +135,7 @@ namespace {
         };
 
         Carimbo mCarimbo;
+        int mColuna = 0;
         std::unordered_map<const BossProjectile*, Estado> mTiros;
         int mProximo = 0;
         int mVezes = 0;

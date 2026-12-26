@@ -45,7 +45,8 @@ namespace {
 
     class Swap final : public Poder {
     public:
-        explicit Swap(Campo& campo) : mContador(campo.Texto(17, 30)), mVistos(Raspao::kMemoria) {
+        explicit Swap(Campo& campo)
+            : mContador(campo.Texto(17, 30)), mColuna(campo.aEsquerda.Colar(2.0f * kDiscoX + 5.0f)), mVistos(Raspao::kMemoria) {
             mContador->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -74,7 +75,9 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            const Vector2 disco = Disco(campo);
+            // Desenhado por fora das estrelas do bolso, na coluna dele; as Duvidas saem de onde sempre sairam
+            // (Disco).
+            const Vector2 disco = Disco(campo, std::max(kAoLado, campo.aEsquerda.Pe(mColuna) + kDiscoX));
             DrawLinhasComponent& l = campo.Linhas();
             // O risco de cada um encolhendo ate o disco.
             for (const Risco& r : mRiscos) {
@@ -116,9 +119,9 @@ namespace {
         };
 
         /// O disco fica no pe do campo, a esquerda do aluno.
-        static Vector2 Disco(const Campo& campo) {
+        static Vector2 Disco(const Campo& campo, const float aoLado = kAoLado) {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
-            return Vector2(std::max(campo.Centro().x - kAoLado, f.x + kDaBorda), f.y + f.h - kDoPe);
+            return Vector2(std::max(campo.Centro().x - aoLado, f.x + kDaBorda), f.y + f.h - kDoPe);
         }
 
         /// 'quantos' voltam do disco como Duvidas, direto no professor.
@@ -155,6 +158,7 @@ namespace {
         }
 
         DrawTextComponent* mContador = nullptr;
+        int mColuna = 0;
         S::Disco mDisco;
         Acerto::Memoria mVistos;
         std::vector<Risco> mRiscos;

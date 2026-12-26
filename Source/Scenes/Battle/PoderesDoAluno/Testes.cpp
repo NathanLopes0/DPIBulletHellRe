@@ -17,8 +17,8 @@ namespace {
 
     namespace T = Aprendizados::Testes;
 
-    /// Os testes em cima do aluno: a altura e o espaco entre eles (px).
-    constexpr float kAcima = 48.0f;
+    /// Os testes em cima do aluno: a meia altura e o espaco entre eles (px).
+    constexpr float kMeia = 9.0f;
     constexpr float kEntre = 24.0f;
     /// O que quebrou fica com o x por tanto (s).
     constexpr float kQuebrado = 0.8f;
@@ -32,7 +32,7 @@ namespace {
     /// A marca de um teste em 'c', na caixa dele: o visto de quem passa, ou o x de quem quebrou. Em tracos: a
     /// fonte do placar nao tem os dois sinais.
     void Marcar(DrawLinhasComponent& l, const Vector2 c, const bool quebrou, const SDL_Color cor) {
-        const Vector2 meia(9.0f, 9.0f);
+        const Vector2 meia(kMeia, kMeia);
         l.Preencher(c - meia, c + meia, ComAlfa(cor, 0.25f));
         if (quebrou) {
             Xis(l, c, 5.5f, cor);
@@ -44,7 +44,7 @@ namespace {
 
     class Testes final : public Poder {
     public:
-        explicit Testes(Campo& campo) : mCarimbo(campo) {}
+        explicit Testes(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(2.0f * kMeia + 5.0f, true)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -65,7 +65,7 @@ namespace {
             // O acerto nao houve: sem o pisca, so uma protecao curta, como o ECC.
             campo.aluno.DefinirInvencivel(false);
             campo.aluno.Proteger(T::kProtecao);
-            mCarimbo.Bater("teste quebrou", campo.Centro() + Vector2(0.0f, -kAcima - 22.0f), kVermelho);
+            mCarimbo.Bater("teste quebrou", campo.LugarDoCarimbo(), kVermelho);
             campo.Tocar("toque.wav", 40);
             return true;
         }
@@ -78,7 +78,7 @@ namespace {
         void Desenhar(Campo& campo) override {
             const int quebrado = mQuebrou >= 0.0f ? 1 : 0;
             const int mostra = std::min(T::kMaximo, mSuite.passando + quebrado);
-            const Vector2 c = campo.Centro() + Vector2(0.0f, -kAcima);
+            const Vector2 c = campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar) + kMeia);
             for (int k = 0; k < mostra; ++k) {
                 const bool x = quebrado && k == mostra - 1;
                 const float dx = kEntre * (static_cast<float>(k) - static_cast<float>(mostra - 1) / 2.0f);
@@ -96,6 +96,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
+        int mAndar = 0;
         T::Suite mSuite;
         float mUltimo = 0.0f;
         float mQuebrou = -1.0f;

@@ -35,7 +35,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 Marcar(campo);
-                mCarimbo.Bater("GC", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
+                mCarimbo.Bater("GC", campo.LugarDoCarimbo(), campo.Cor());
             }
             if (!mMarcados.empty()) Varrer(campo, Linha(campo));
         }
