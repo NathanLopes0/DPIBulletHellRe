@@ -717,9 +717,8 @@ void MesaDeCartas::AtualizarEstado() {
         Dizer(recado.linha, ParaVector3(recado.lembrete.empty() ? kDourado : kCiano), recado.lembrete);
         return;
     }
-    // Com que ela ainda pode se conectar, so a tela dos poderes diz (QuadroDosPoderes).
-    Dizer("Os poderes agem sozinhos na prova. Só se aperta o Ponto Extra (" + BotaoDois() + "), e se segura o foco (" +
-              BotaoDoFoco() + ").", kCinza);
+    // A que nao fecha nada nao diz nada. Com que ela ainda pode se conectar fica na tela dos poderes (QuadroDosPoderes).
+    Dizer(" ", kCinza);
 }
 
 bool MesaDeCartas::Terminou() const {

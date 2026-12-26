@@ -266,8 +266,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   (tiro, raspão, defesa, campo, Ponto Extra ou Foco), o nome, a matéria e o
   professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
   poder em miniatura, em pontos, traços e rótulos curtos), o que ele faz numa frase e os
-  números dele. Embaixo, a dica: "Os poderes agem sozinhos na prova. Só se aperta o Ponto
-  Extra (Botão 2), e se segura o foco (Botão 4)." O manche escolhe e o Botão 1 aprende.
+  números dele. Embaixo, só o que a carta do cursor ativa ou libera; se nada, nenhum
+  texto (#124). O manche escolhe e o Botão 1 aprende.
 - **O texto da carta** (24/12/2026, pedido do usuário: havia texto demais) é para quem não
   cursa Computação: o tema fica no nome e na prévia, e a frase (`Descricao::linha`, até 80
   letras) só diz o que acontece. Os números (`Descricao::numeros`, até três) são um ícone com
