@@ -281,12 +281,14 @@ TEST_CASE("Estrelas: um gasto nao paga o seguinte - a sobrecarga nao conta, e a 
 }
 
 TEST_CASE("Estrelas: o que o gasto limpa cresce com o que cada poder conta") {
-    // O vetor: quanto mais cheio, mais longe - e devendo, o minimo.
-    namespace V = Aprendizados::VetorDinamico;
-    CHECK(V::Onda(-1) == V::kOnda);
-    CHECK(V::Onda(1) == doctest::Approx(150.0f));
-    CHECK(V::Onda(V::kMaximo) == doctest::Approx(400.0f));
-    CHECK(V::Onda(99) == V::Onda(V::kMaximo));
+    // O trigger: quanto mais estrelas no bolso, mais longe - e devendo, o minimo. O bolso inteiro do vetor
+    // dinamico conta, e o de sempre para na metade.
+    namespace T = Aprendizados::Trigger;
+    CHECK(T::Onda(-1) == T::kOnda);
+    CHECK(T::Onda(1) == doctest::Approx(150.0f));
+    CHECK(T::Onda(Aprendizados::VetorDinamico::kMaximo) == doctest::Approx(400.0f));
+    CHECK(T::Onda(99) == T::Onda(Aprendizados::VetorDinamico::kMaximo));
+    CHECK(T::Onda(Aprendizados::VetorDinamico::kMaximo) > T::Onda(PontoExtra::Bolso{}.cabem));
 
     // O acumulador para de crescer junto com a nota.
     namespace A = Aprendizados::Acumulador;

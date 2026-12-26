@@ -10,6 +10,12 @@
 
 namespace Aprendizados {
 
+    // ---- O TRIGGER ----
+
+    float Trigger::Onda(const int estrelas) {
+        return kOnda + kPorEstrela * static_cast<float>(std::clamp(estrelas, 0, kEstrelas));
+    }
+
     // ---- O SELECT ----
 
     bool Select::Consulta(const int n) {

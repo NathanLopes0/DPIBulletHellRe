@@ -254,21 +254,33 @@ namespace Aprendizados {
             Quadro q;
             constexpr float kX = 0.5f;
             constexpr float kY = 0.7f;
-            constexpr float kPega = 1.3f;
+            constexpr float kPega[] = {0.9f, 2.1f};
+            constexpr float kRaio[] = {0.16f, 0.3f};
             q.pontos.push_back({Marca::Professor, 0.5f, 0.12f});
-            const float cai = Fase(t, 0.2f, kPega);
-            const float raio = 0.24f * Fase(t, kPega, kPega + 0.45f);
-            ForaDaOnda(q, CampoCheio(), kX, kY, raio);
-            if (t >= kPega && t < kPega + 0.6f) Onda(q, kX, kY, raio);
-            if (t < kPega) q.pontos.push_back({Marca::Estrela, kX, 0.16f + (kY - 0.16f) * cai});
-            // A linha que entrou na tabela.
-            if (t >= kPega) {
-                const float vem = 0.12f * (1.0f - Fase(t, kPega, kPega + 0.3f));
+            // Duas estrelas, uma depois da outra: com mais no bolso, a segunda onda vai mais longe.
+            float limpo = 0.0f;
+            int estrelas = 0;
+            for (int k = 0; k < 2; ++k) {
+                const float raio = kRaio[k] * Fase(t, kPega[k], kPega[k] + 0.45f);
+                limpo = std::max(limpo, raio);
+                if (t < kPega[k]) continue;
+                ++estrelas;
+                if (t < kPega[k] + 0.6f) Onda(q, kX, kY, raio);
+            }
+            ForaDaOnda(q, CampoCheio(), kX, kY, limpo);
+            if (estrelas < 2) {
+                const float cai = Fase(t, kPega[estrelas] - 0.8f, kPega[estrelas]);
+                q.pontos.push_back({Marca::Estrela, kX, 0.16f + (kY - 0.16f) * cai});
+            }
+            // A linha da tabela, com as estrelas que ja entraram.
+            if (estrelas > 0) {
+                const float entrou = kPega[estrelas - 1];
+                const float vem = 0.12f * (1.0f - Fase(t, entrou, entrou + 0.3f));
                 for (int k = 0; k < 3; ++k) {
                     const float x = kX - 0.09f + vem + 0.06f * static_cast<float>(k);
                     Retangulo(q, Marca::Efeito, x, kY - 0.19f, x + 0.06f, kY - 0.12f);
+                    if (k < estrelas) q.pontos.push_back({Marca::Estrela, x + 0.03f, kY - 0.155f});
                 }
-                q.pontos.push_back({Marca::Estrela, kX - 0.06f + vem, kY - 0.155f});
                 q.rotulos.push_back({"AFTER INSERT", kX, kY + 0.17f});
             }
             q.pontos.push_back({Marca::Aluno, kX, kY});
