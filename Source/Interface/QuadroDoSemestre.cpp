@@ -65,9 +65,9 @@ namespace {
         return linha + ".";
     }
 
-    /// O nome da peca da conexao que nao e a 'carta'.
-    std::string NomeDoPar(const Aprendizados::Conexoes::Descricao& d, const Aprendizados::Id carta) {
-        return Aprendizados::Da(d.a == carta ? d.b : d.a).nome;
+    /// A peca da conexao que nao e a 'carta'.
+    const Aprendizados::Descricao& ParDa(const Aprendizados::Conexoes::Descricao& d, const Aprendizados::Id carta) {
+        return Aprendizados::Da(d.a == carta ? d.b : d.a);
     }
 }
 
@@ -164,13 +164,24 @@ std::string EtiquetaDasConexoes(const std::vector<Aprendizados::Conexao>& minhas
     return "ATIVA " + std::to_string(todas) + " CONEXÕES, " + std::to_string(comOParceiro.size()) + com;
 }
 
-std::string ComOParceiro(const Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes,
-                         const std::size_t parceiro) {
-    if (conexoes.empty()) return "";
-    const std::string outro = NomeDoAluno(parceiro);
-    if (conexoes.size() > 1) return "CONEXÕES COM " + outro + ": " + Nomes(conexoes) + ".";
-    const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes.front());
-    return "CONEXÃO COM " + outro + ", " + d.nome + " (" + NomeDoPar(d, carta) + " de " + outro + "): " + d.linha;
+std::vector<Recado> RecadosDasConexoes(const Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& minhas,
+                                       const std::vector<Aprendizados::Conexao>& comOParceiro, const std::size_t parceiro) {
+    std::vector<Recado> recados;
+    const auto somar = [&](const std::vector<Aprendizados::Conexao>& conexoes, const std::string& deQuem) {
+        for (const Aprendizados::Conexao c : conexoes) {
+            const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
+            const Aprendizados::Descricao& par = ParDa(d, carta);
+            recados.push_back({d.nome + ": " + d.linha, deQuem + par.nome + ": " + par.linha});
+        }
+    };
+    somar(minhas, "Você já tem ");
+    somar(comOParceiro, NomeDoAluno(parceiro) + " tem ");
+    return recados;
+}
+
+std::size_t RecadoDaVez(const std::size_t quantos, const float segundos) {
+    if (quantos <= 1 || segundos <= 0.0f) return 0;
+    return static_cast<std::size_t>(segundos / kTempoDoRecado) % quantos;
 }
 
 std::string Convite(const Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes,
@@ -179,7 +190,7 @@ std::string Convite(const Aprendizados::Id carta, const std::vector<Aprendizados
     const std::string comeco = NomeDoAluno(parceiro) + " pode pegar " + Aprendizados::Da(carta).nome + ": conecta com ";
     if (conexoes.size() > 1) return comeco + "as suas cartas (" + Nomes(conexoes) + ").";
     const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes.front());
-    return comeco + "a sua carta " + NomeDoPar(d, carta) + " (" + d.nome + ").";
+    return comeco + "a sua carta " + ParDa(d, carta).nome + " (" + d.nome + ").";
 }
 
 std::string Aprovacoes(const int n) {

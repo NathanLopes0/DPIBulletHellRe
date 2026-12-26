@@ -83,10 +83,13 @@ namespace {
         Linha conexoes;
         float cartas;
         Linha estado;
+        /// A altura da linha de estado com o lembrete da conexao embaixo dela, e a dele.
+        float estadoComLembrete;
+        Linha lembrete;
     };
     // Tudo acima do rodape (Rodape::kAltura), que comeca em y = 752.
-    constexpr Medidas kTelaInteira{{88.0f, 18, 1100, 1}, {110.0f, 16, 1100, 1}, 402.0f, {733.0f, 18, 1170, 1}};
-    constexpr Medidas kMetade{{80.0f, 16, 570, 2}, {110.0f, 14, 570, 1}, 398.0f, {729.0f, 15, 570, 2}};
+    constexpr Medidas kTelaInteira{{88.0f, 18, 1100, 1}, {110.0f, 16, 1100, 1}, 398.0f, {733.0f, 18, 1170, 1}, 721.0f, {742.0f, 16, 1170, 1}};
+    constexpr Medidas kMetade{{80.0f, 16, 570, 2}, {110.0f, 14, 570, 1}, 398.0f, {729.0f, 15, 570, 2}, 720.0f, {742.0f, 14, 570, 1}};
     const Medidas& MedidasDa(const MesaDeCartas::Lugar& lugar) { return lugar.metade ? kMetade : kTelaInteira; }
 
     // ---- O botao da troca ----
@@ -171,6 +174,8 @@ MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t 
     for (std::size_t i = 0; i < mCartas.size(); ++i) CriarCarta(i);
     mEstado = Texto(" ", Vector2(mMeio, medidas.estado.y), medidas.estado.letra, medidas.estado.largura, kCinza,
                     medidas.estado.linhas, kOrdemDasFaiscas);
+    mLembrete = Texto(" ", Vector2(mMeio, medidas.lembrete.y), medidas.lembrete.letra, medidas.lembrete.largura,
+                      Color::LightYellow, medidas.lembrete.linhas, kOrdemDasFaiscas);
     if (mLugar.metade) CriarEspera();
     CriarBotaoDaTroca();
 
@@ -456,42 +461,41 @@ std::string MesaDeCartas::BotaoDoFoco() const {
     return Painel::FocoNoTexto(PainelDele(), mGame->JeitoDosBotoes(PainelDele()));
 }
 
-std::string MesaDeCartas::ExplicacaoDaCarta(const CartaNaTela& carta) const {
+std::vector<QuadroDoSemestre::Recado> MesaDeCartas::RecadosDaCarta(const CartaNaTela& carta) const {
     const Aprendizados::Caderno* caderno = Caderno();
-    if (!caderno) return "";
-    const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Fecha(*caderno, carta.id);
-    const std::optional<Aprendizados::Id> combo = Aprendizados::Combos::Fecha(*caderno, carta.id);
-    const bool libera = Aprendizados::Estrelas::Libera(*caderno, carta.id);
-    const bool liberaOFoco = Aprendizados::Foco::Libera(*caderno, carta.id);
-    if (!carta.comOParceiro.empty()) {
-        const std::vector<Aprendizados::Conexao>& comOParceiro = carta.comOParceiro;
-        if (conexoes.empty() && !combo && !libera && !liberaOFoco) return QuadroDoSemestre::ComOParceiro(carta.id, comOParceiro, Parceiro());
-        // Junto com outra coisa, so os nomes: as frases nao cabem.
-        std::string linha = "Conecta com " + QuadroDoSemestre::NomeDoAluno(Parceiro()) + ": " + QuadroDoSemestre::Nomes(comOParceiro) + ".";
-        if (!conexoes.empty()) linha += (conexoes.size() == 1 ? " Ativa a conexão " : " Ativa as conexões ") + QuadroDoSemestre::Nomes(conexoes) + ".";
-        if (combo) linha += " Fecha o combo " + Aprendizados::Da(*combo).nome + ".";
-        if (libera) linha += " Libera o Ponto Extra: acerte o professor para ganhar estrelas, e gaste no " + BotaoDois() + ".";
-        if (liberaOFoco) linha += " Libera o Modo Foco: segure " + BotaoDoFoco() + " na prova.";
-        return linha;
+    if (!caderno) return {};
+    std::vector<QuadroDoSemestre::Recado> recados = QuadroDoSemestre::RecadosDasConexoes(
+        carta.id, Aprendizados::Conexoes::Fecha(*caderno, carta.id), carta.comOParceiro, Parceiro());
+    if (const std::optional<Aprendizados::Id> combo = Aprendizados::Combos::Fecha(*caderno, carta.id)) {
+        recados.push_back({"FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha, ""});
     }
-    if (!conexoes.empty() && combo) {
-        return (conexoes.size() == 1 ? "Ativa a conexão " : "Ativa as conexões ") + QuadroDoSemestre::Nomes(conexoes) + " e fecha o combo " +
-               Aprendizados::Da(*combo).nome + ".";
+    if (Aprendizados::Estrelas::Libera(*caderno, carta.id)) {
+        recados.push_back({"LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no " + BotaoDois() + "." +
+                               (mLugar.metade ? " Gastar também protege a outra pessoa." : ""), ""});
     }
-    if (conexoes.size() > 1) return "ATIVA AS CONEXÕES " + QuadroDoSemestre::Nomes(conexoes) + ".";
-    if (!conexoes.empty()) {
-        const Aprendizados::Conexoes::Descricao& c = Aprendizados::Conexoes::Da(conexoes.front());
-        return "ATIVA CONEXÃO " + c.nome + ": " + c.linha;
+    if (Aprendizados::Foco::Libera(*caderno, carta.id)) {
+        recados.push_back({"LIBERA O MODO FOCO: segure " + BotaoDoFoco() +
+                               " na prova para andar devagar, ver onde pode ser acertado e usar este poder.", ""});
     }
-    if (combo) return "FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha;
-    if (libera) {
-        return std::string("LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no ") + BotaoDois() + "." +
-               (mLugar.metade ? " Gastar também protege a outra pessoa." : "");
+    // Eles se revezam: o numero diz que ha mais.
+    if (recados.size() > 1) {
+        for (std::size_t k = 0; k < recados.size(); ++k) {
+            recados[k].linha = std::to_string(k + 1) + "/" + std::to_string(recados.size()) + "  " + recados[k].linha;
+        }
     }
-    if (liberaOFoco) {
-        return "LIBERA O MODO FOCO: segure " + BotaoDoFoco() + " na prova para andar devagar, ver onde pode ser acertado e usar este poder.";
-    }
-    return "";
+    return recados;
+}
+
+void MesaDeCartas::Dizer(const std::string& linha, const Vector3& cor, const std::string& lembrete) {
+    const Medidas& medidas = MedidasDa(mLugar);
+    mEstado->SetText(linha);
+    mEstado->SetColor(cor);
+    // Com o lembrete embaixo, a linha sobe para dar lugar a ele, e nao se quebra em duas.
+    const bool numaSo = medidas.estado.linhas == 1 || !lembrete.empty();
+    mEstado->SetLarguraDeQuebra(static_cast<unsigned>(medidas.estado.largura) * (numaSo ? 2 : 1));
+    mEstado->GetOwner()->SetPosition(Vector2(mMeio, lembrete.empty() ? medidas.estado.y : medidas.estadoComLembrete));
+    mLembrete->SetText(lembrete.empty() ? " " : lembrete);
+    mLembrete->SetIsVisible(!lembrete.empty());
 }
 
 void MesaDeCartas::DesenharPrevias() {
@@ -540,8 +544,7 @@ void MesaDeCartas::Aprender() {
     }
     if (libera) feito += " e liberou o Ponto Extra: " + BotaoDois();
     if (liberaOFoco) feito += " e liberou o Modo Foco: segure " + BotaoDoFoco();
-    mEstado->SetText(feito + ".");
-    mEstado->SetColor(ParaVector3(kDourado));
+    Dizer(feito + ".", ParaVector3(kDourado));
 }
 
 void MesaDeCartas::Recusar() {
@@ -558,8 +561,7 @@ void MesaDeCartas::Recusar() {
     mAnunciando = 0.0f;
     mGame->RecusarNoSemestre(NaMesa(), mQuem);
     SonsDeMenu::Confirmar(mGame);
-    mEstado->SetText("Você seguiu sem levar carta nenhuma.");
-    mEstado->SetColor(kCinza);
+    Dizer("Você seguiu sem levar carta nenhuma.", kCinza);
 }
 
 void MesaDeCartas::Animar(const float deltaTime) {
@@ -690,34 +692,43 @@ void MesaDeCartas::AtualizarEstado() {
     mCursor = std::clamp(mCursor, 0, static_cast<int>(mCartas.size()) - 1);
     if (Decidiu()) return;
     if (Recusando()) {
-        mEstado->SetText("Seguir sem levar nenhuma carta? Aperte o " + BotaoDois() + " de novo.");
-        mEstado->SetColor(ParaVector3(kDourado));
+        Dizer("Seguir sem levar nenhuma carta? Aperte o " + BotaoDois() + " de novo.", ParaVector3(kDourado));
         return;
     }
     if (NoBotaoDaTroca()) {
         const Semestre::Andamento* a = mGame->SemestreEmCurso();
-        mEstado->SetText("Trocar esta carta por outra da mesma matéria. " +
-                         (a ? QuadroDoSemestre::Trocas(a->Trocas(mQuem), a->TrocasDaMonitoria(mQuem)) : ""));
-        mEstado->SetColor(ParaVector3(kDourado));
+        Dizer("Trocar esta carta por outra da mesma matéria. " +
+                  (a ? QuadroDoSemestre::Trocas(a->Trocas(mQuem), a->TrocasDaMonitoria(mQuem)) : ""), ParaVector3(kDourado));
         return;
     }
     // A carta no cursor que fecha conexao ou combo, ou libera o Ponto Extra ou o Modo Foco, explica o que vem,
     // antes da confirmacao.
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
-    const std::string explicacao = ExplicacaoDaCarta(carta);
-    const Aprendizados::Caderno* caderno = Caderno();
+    if (mRecadosDe != carta.id) {
+        mRecadosDe = carta.id;
+        mRecadosDesde = mTempo;
+    }
+    const std::vector<QuadroDoSemestre::Recado> recados = RecadosDaCarta(carta);
+    mQuantosRecados = recados.size();
+    mRecado = QuadroDoSemestre::RecadoDaVez(mQuantosRecados, mTempo - mRecadosDesde);
+    if (!recados.empty()) {
+        // Na cor da etiqueta: ciano a conexao, dourado o combo e o que a carta libera.
+        const QuadroDoSemestre::Recado& recado = recados[mRecado];
+        Dizer(recado.linha, ParaVector3(recado.lembrete.empty() ? kDourado : kCiano), recado.lembrete);
+        return;
+    }
     // A que ainda nao fecha nada diz o que pode virar: com que carta das proximas provas ela se conecta, dele ou do
     // parceiro.
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
-    const std::string plano = a && explicacao.empty()
-        ? QuadroDoSemestre::Plano(*a, mQuem, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas())
-        : std::string();
-    mEstado->SetText(!explicacao.empty() ? explicacao : !plano.empty() ? plano
-                     : "Os poderes agem sozinhos na prova. Só se aperta o Ponto Extra (" + BotaoDois() + "), e se segura o foco (" +
-                           BotaoDoFoco() + ").");
-    // Na cor da etiqueta: ciano a conexao, dourado o combo e o que a carta libera.
-    const bool conexao = caderno && (!Aprendizados::Conexoes::Fecha(*caderno, carta.id).empty() || !ComOParceiro(carta.id).empty());
-    mEstado->SetColor(!explicacao.empty() ? ParaVector3(conexao ? kCiano : kDourado) : plano.empty() ? kCinza : Color::LightBlue);
+    const std::string plano =
+        a ? QuadroDoSemestre::Plano(*a, mQuem, carta.id, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas())
+          : std::string();
+    if (!plano.empty()) {
+        Dizer(plano, Color::LightBlue);
+        return;
+    }
+    Dizer("Os poderes agem sozinhos na prova. Só se aperta o Ponto Extra (" + BotaoDois() + "), e se segura o foco (" +
+              BotaoDoFoco() + ").", kCinza);
 }
 
 bool MesaDeCartas::Terminou() const {
@@ -846,7 +857,12 @@ void MesaDeCartas::Atualizar(const float deltaTime) {
         if (!Recusando()) AtualizarEstado();
     }
     // Trocou o teclado pelo controle, ou o contrario: a linha chama os botoes pelo nome novo.
-    if (mJeito != mGame->JeitoDosBotoes(PainelDele())) AtualizarEstado();
+    // E a carta com mais de um recado passa para o proximo.
+    const bool lendoOsRecados = !Recusando() && !NoBotaoDaTroca();
+    if (mJeito != mGame->JeitoDosBotoes(PainelDele()) ||
+        (lendoOsRecados && mRecado != QuadroDoSemestre::RecadoDaVez(mQuantosRecados, mTempo - mRecadosDesde))) {
+        AtualizarEstado();
+    }
     Animar(deltaTime);
     DesenharPrevias();
 }
