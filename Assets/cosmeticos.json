@@ -53,9 +53,9 @@
       "piada": "Estudar, Saber, Agir, Vencer. Dormir também ia, mas faltou pilastra." },
 
     // "contagem": o {n} da piada vale "de" no ano "em", e um a menos a cada ano que passa.
-    { "chave": "quero-quero", "lugar": "mascote", "preco": 1,
-      "nome": "Quero-Quero do Gramado",
-      "piada": "O gramado é dele. Você já foi avisade duas vezes, e a terceira vem voando." },
+    { "chave": "siriema", "antes": "quero-quero", "lugar": "mascote", "preco": 1,
+      "nome": "Siriema do Gramado",
+      "piada": "Corre pelo gramado aos gritos. Em semana de prova, ninguém nem repara." },
     { "chave": "frango", "lugar": "mascote", "preco": 2,
       "nome": "Frango do RU",
       "piada": "É frango de novo. Só que hoje ele tem outro nome no cardápio." },
