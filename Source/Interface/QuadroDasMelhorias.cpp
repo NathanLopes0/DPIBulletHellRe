@@ -4,8 +4,6 @@
 
 #include "QuadroDasMelhorias.h"
 
-#include <cctype>
-
 namespace QuadroDasMelhorias {
 
 using HorasDoSemestre::EmHoras;
@@ -26,12 +24,6 @@ namespace {
     std::string Complementares(const int horas) {
         return EmHoras(horas) + (horas == 1 ? " complementar" : " complementares");
     }
-
-    /// A frase com a primeira letra minuscula, para o meio de outra. So as que comecam sem acento.
-    std::string NoMeio(std::string frase) {
-        if (!frase.empty()) frase[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(frase[0])));
-        return frase;
-    }
 }
 
 std::vector<Linha> Linhas(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre::Carteira& carteira) {
@@ -45,7 +37,9 @@ std::vector<Linha> Linhas(const HorasDoSemestre::Tabela& tabela, const HorasDoSe
         l.estado = completa                                            ? Estado::Completa
                  : HorasDoSemestre::PodeComprar(tabela, carteira, m) ? Estado::Compravel
                                                                        : Estado::FaltamHoras;
-        l.oQueFaz = HorasDoSemestre::OQueFaz(tabela, m, completa ? l.nivel : l.nivel + 1);
+        l.oQueMuda = HorasDoSemestre::OQueMuda(m);
+        l.antesEDepois = HorasDoSemestre::Quanto(tabela, m, l.nivel);
+        if (!completa) l.antesEDepois += " → " + HorasDoSemestre::Quanto(tabela, m, l.nivel + 1);
         l.preco = completa ? "completa" : EmHoras(HorasDoSemestre::Preco(tabela, carteira.niveis, m));
         linhas.push_back(std::move(l));
     }
@@ -58,11 +52,9 @@ std::string Recado(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre:
     const int falta = HorasDoSemestre::Preco(tabela, carteira.niveis, m) - carteira.horas;
     std::string recado;
     if (falta > 0) {
-        recado = (falta == 1 ? "Falta " : "Faltam ") + EmHoras(falta) + " para o nível " + std::to_string(nivel + 1) + ".";
+        recado = (falta == 1 ? "Falta " : "Faltam ") + EmHoras(falta) + " para o nível " + std::to_string(nivel + 1) + ". ";
     }
-    if (nivel == 0) return recado;
-    if (!recado.empty()) recado += " ";
-    return recado + "Hoje: " + NoMeio(HorasDoSemestre::OQueFaz(tabela, m, nivel));
+    return recado + HorasDoSemestre::OQueFaz(tabela, m, nivel + 1);
 }
 
 std::string Comprou(const Melhoria m, const int nivel) {

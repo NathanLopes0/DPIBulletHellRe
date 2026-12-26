@@ -54,6 +54,10 @@ def cena(c):
             b0 |= bit(A)
             b1 |= bit(A)
         g.r.run(1, b0, b1)
+    while g.u8('_boss_flash'):                          # o professor pisca de branco ao ser acertado
+        g.r.run(1)
+        g.refresh()
+    g.r.run(1)
     g.r.screenshot(f'{OUT}/{nome}.png')
     return nome
 

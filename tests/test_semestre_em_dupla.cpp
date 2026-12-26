@@ -223,11 +223,14 @@ TEST_CASE("Semestre em dupla: as telas dizem o que se conecta entre os dois") {
     CHECK(QuadroDoSemestre::Conexoes(a, 1) == "Conexão: dados de treino. Com J1: desvio 301.");
 
     // Na escolha, quem olha a carta le o que ela faz, e o parceiro le o convite.
-    CHECK(QuadroDoSemestre::ComOParceiro(Id::Guardrails, {Conexao::Desvio}, 0) ==
-          "CONEXÃO COM J1, desvio 301 (301 de J1): Cada tiro que a grade dos guardrails barra volta como Dúvida no professor.");
-    CHECK(QuadroDoSemestre::ComOParceiro(Id::Redirecionado, {Conexao::Desvio, Conexao::ProxyReverso}, 1) ==
-          "CONEXÕES COM J2: desvio 301 e proxy reverso.");
-    CHECK(QuadroDoSemestre::ComOParceiro(Id::Guardrails, {}, 0).empty());
+    const auto recados = QuadroDoSemestre::RecadosDasConexoes(Id::Redirecionado, {Conexao::ProxyReverso}, {Conexao::Desvio}, 1);
+    REQUIRE(recados.size() == 2);
+    CHECK(recados[0].linha == "proxy reverso: Cada 301 também acerta o professor três vezes.");
+    CHECK(recados[0].lembrete == "Você já tem RPC: A Dúvida some e reaparece perto do professor.");
+    CHECK(recados[1].linha ==
+          "desvio 301: Cada tiro que a grade dos guardrails barra volta como Dúvida no professor.");
+    CHECK(recados[1].lembrete == "J2 tem guardrails: Uma grade em volta de você barra os tiros.");
+    CHECK(QuadroDoSemestre::RecadosDasConexoes(Id::Guardrails, {}, {}, 0).empty());
     CHECK(QuadroDoSemestre::Convite(Id::Guardrails, {Conexao::Desvio}, 1) ==
           "J2 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).");
     CHECK(QuadroDoSemestre::Convite(Id::Guardrails, {}, 1).empty());

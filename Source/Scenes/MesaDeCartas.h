@@ -24,6 +24,7 @@
 #include "../Curso/Aprendizados/Conexoes.h"
 #include "../Entrada/Borda.h"
 #include "../Interface/Destaque.h"
+#include "../Interface/QuadroDoSemestre.h"
 #include "../Motor/Math.h"
 
 class Actor;
@@ -200,8 +201,6 @@ private:
     void EscolherPeloPiloto();
     /// O cursor, as molduras e a linha de estado.
     void AtualizarEstado();
-    /// A linha de estado da carta no cursor, antes de escolher: o que a conexao e o combo que ela
-    /// fecha fazem, para o aluno saber antes de confirmar.
     [[nodiscard]] Painel::Jogador PainelDele() const;
     /// O que ele tinha na mao quando a linha de estado foi escrita.
     Painel::Jeito mJeito = Painel::Jeito::ComATecla;
@@ -209,7 +208,10 @@ private:
     [[nodiscard]] std::string BotaoDois() const;
     /// O mesmo, do Botao 4: o foco.
     [[nodiscard]] std::string BotaoDoFoco() const;
-    [[nodiscard]] std::string ExplicacaoDaCarta(const CartaNaTela& carta) const;
+    /// O que a carta fecha ou libera, um recado por coisa, para o aluno saber antes de confirmar; vazio se nada.
+    [[nodiscard]] std::vector<QuadroDoSemestre::Recado> RecadosDaCarta(const CartaNaTela& carta) const;
+    /// Escreve a linha de estado e, embaixo dela, o lembrete do outro poder da conexao, se ha.
+    void Dizer(const std::string& linha, const Vector3& cor, const std::string& lembrete = "");
 
     Scene& mCena;
     Game* mGame;
@@ -232,6 +234,12 @@ private:
     std::string mConexoesEscritas;
     std::size_t mDoParceiroVistos = 0;
     DrawTextComponent* mEstado = nullptr;
+    DrawTextComponent* mLembrete = nullptr;
+    /// De que carta sao os recados na linha de estado, desde quando (s), quantos sao e qual aparece.
+    std::optional<Aprendizados::Id> mRecadosDe;
+    float mRecadosDesde = 0.0f;
+    std::size_t mQuantosRecados = 0;
+    std::size_t mRecado = 0;
     /// Escurece a mesa, atras das cartas, quando a escolhida fecha um combo ou uma conexao.
     DrawCaixaComponent* mVeuDaTela = nullptr;
     /// Em dupla, no lugar das cartas de quem ja terminou.

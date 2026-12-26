@@ -25,15 +25,15 @@ namespace QuadroDasMelhorias {
         std::string nome;
         int nivel = 0;             ///< o que o aluno tem, de 0 a HorasDoSemestre::kNiveis
         Estado estado = Estado::FaltamHoras;
-        std::string oQueFaz;       ///< o que o proximo nivel faz; na completa, o que ela faz
+        std::string oQueMuda;      ///< "Trocas de carta a mais por semestre"
+        std::string antesEDepois;  ///< como e hoje e como fica com a compra: "1 → 2"; na completa, so como e
         std::string preco;         ///< "10 h", ou "completa"
     };
     /// Uma por melhoria, na ordem de HorasDoSemestre::kTodas.
     std::vector<Linha> Linhas(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre::Carteira& carteira);
 
-    /// O recado embaixo da lista, sobre a melhoria do cursor: quanto falta para o proximo nivel e o que o
-    /// aluno ja tem dela. "Faltam 3 h para o nível 2. Hoje: mais 1 troca de carta por semestre." Vazio na
-    /// que ele nao tem e ja pode comprar.
+    /// O recado embaixo da lista, sobre a melhoria do cursor: quanto falta para o proximo nivel e o que
+    /// ele faz, na frase inteira. "Faltam 3 h para o nível 2. Mais 2 trocas de carta por semestre."
     std::string Recado(const HorasDoSemestre::Tabela& tabela, const HorasDoSemestre::Carteira& carteira,
                        HorasDoSemestre::Melhoria m);
     /// O recado de quem acabou de comprar: "Monitoria no nível 2!".

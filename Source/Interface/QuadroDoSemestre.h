@@ -83,9 +83,19 @@ namespace QuadroDoSemestre {
     /// sem nenhuma.
     std::string EtiquetaDasConexoes(const std::vector<Aprendizados::Conexao>& minhas,
                                     const std::vector<Aprendizados::Conexao>& comOParceiro, std::size_t parceiro);
-    /// O que a 'carta' de um aluno faz com o caderno do parceiro, que e o aluno 'parceiro': "CONEXÃO COM J2,
-    /// desvio 301 (guardrails de J2): " e a linha dela; com mais de uma, so os nomes. Vazia sem nenhuma.
-    std::string ComOParceiro(Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes, std::size_t parceiro);
+    /// O que a carta do cursor faz alem do poder dela, embaixo da mesa.
+    struct Recado {
+        std::string linha;      ///< "finally: Quando o try/catch salva você, ..."
+        std::string lembrete;   ///< "Você já tem return: ...": o que faz a outra peca da conexao; vazio nos outros
+    };
+    /// Um recado por conexao que a 'carta' fecha: as 'minhas', e as que ela fecha com o caderno do parceiro, que e o
+    /// aluno 'parceiro' ("J2 tem guardrails: ..."). Que ela ativa a conexao, e com quem, ja o diz a etiqueta da carta.
+    std::vector<Recado> RecadosDasConexoes(Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& minhas,
+                                           const std::vector<Aprendizados::Conexao>& comOParceiro, std::size_t parceiro);
+    /// Com mais de um recado, eles se revezam, cada um por kTempoDoRecado (s): qual dos 'quantos' aparece depois de
+    /// 'segundos' com o cursor na carta.
+    constexpr float kTempoDoRecado = 7.0f;
+    std::size_t RecadoDaVez(std::size_t quantos, float segundos);
     /// O que o aluno le enquanto o parceiro, o aluno 'parceiro', olha a 'carta': "J1 pode pegar guardrails:
     /// conecta com a sua carta 301 (desvio 301).". Vazia sem nenhuma.
     std::string Convite(Aprendizados::Id carta, const std::vector<Aprendizados::Conexao>& conexoes, std::size_t parceiro);

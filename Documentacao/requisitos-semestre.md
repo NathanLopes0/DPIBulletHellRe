@@ -850,7 +850,9 @@ as da proposta que o Nathan aprovou.
 - **Na tela**: a carta que fecha conexão tem a etiqueta ciano
   `ATIVA CONEXÃO: nome` no pé; com o cursor nela, a linha de baixo explica o
   efeito (e, na que fecha combo, `FECHA O COMBO nome:` e o que ele faz) **antes**
-  da confirmação. A que fecha mais de uma diz quantas (`ATIVA 2 CONEXÕES`) e quais. A que
+  da confirmação, e outra, embaixo, lembra o que faz o outro poder
+  (`Você já tem return: ...`; em dupla, `J2 tem return: ...`). A que fecha mais de uma diz
+  quantas (`ATIVA 2 CONEXÕES`), e a linha mostra uma por vez, 7 s cada (`1/2`, `2/2`). A que
   ainda não fecha nada diz o que pode virar, com as cartas das provas que faltam
   (`Pode virar conexão: processo zumbi, com kill -9 (INF 451).`): é o que deixa escolher
   por qual ir. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
@@ -994,7 +996,8 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 - **Onde se gastam**: um botão embaixo da faixa do Modo Semestre, na tela da dificuldade,
   mostra as horas do aluno e acende em dourado quando alguma melhoria já cabe nelas. Ele
   abre a `TelaDasMelhorias` (em dupla, uma `ListaDeMelhorias` para cada um, com o próprio
-  controle): cada linha diz o que o próximo nível faz e quanto custa, e a compra paga em
+  controle): cada linha diz o que a melhoria muda, como é hoje e como fica
+  com a compra ("1 → 2") e quanto custa; o recado embaixo explica o próximo nível por extenso, e a compra paga em
   moedas que voam até ela. O fim do semestre diz quanto ele rendeu e leva para lá no Botão 1.
   A tela do semestre também a abre, antes da primeira prova e entre as provas, na opção **Horas
   complementares** (#98); de lá, sair volta para o semestre.

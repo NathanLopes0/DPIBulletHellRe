@@ -43,6 +43,9 @@ Tiradas do emulador (snes9x) por `tools/prints.py`, com o bot jogando. As das pr
 | **Y** | sinal para o parceiro (dupla; fora do TCC, o X também serve); na grade, volta ao título |
 | **Start** | pausa (Select na pausa sai da prova) |
 
+No Snes9x do Windows, com as teclas de fábrica: setas no direcional, **C** é o B, **V** o A, **X** o Y,
+**D** o X, **A** e **S** o L e o R, **Espaço** o Start e **Enter** o Select.
+
 O modo dupla usa os dois controles. Quem nunca jogou pode começar pelo **Tutorial**, no menu.
 
 ## A grade do curso
@@ -394,7 +397,7 @@ e usar o Ponto Extra.
   (`tools/profs.py`). São seis quadros (parado, piscando, respirando, dois passos e o ataque), no
   fim do banco de cada chefe; o vblank copia o da vez para a VRAM.
 - **Som**: um driver próprio para o SPC700 (`tools/spc.py` traz um mini-assembler) que toca os efeitos
-  originais convertidos para BRR e as cinco músicas do PC: a da seleção, a das provas, a das três
+  originais convertidos para BRR e cinco das seis músicas do PC: a da seleção, a das provas, a das três
   últimas provas do semestre, a da fase secreta e a do TCC. Os .ogg (de 2 a 4 MB cada) não caberiam nos
   64 KB de RAM de áudio, então `tools/musica.py` lê as partituras de `Ferramentas/musicas/` e as reduz a
   quatro vozes (bateria, solo, baixo e arpejo). As cinco inteiras ocupam 12,5 KB, porque cada compasso
@@ -497,4 +500,6 @@ em 43 no fim da terceira fase, para o exame final entrar. Medido com ele:
   e os agravantes de cada matéria. No cartucho ficam as oito provas e doze aprendizados.
 - **Raspão, nota extra e ajuste automático da dificuldade**: ficam no PC.
 - **A música acompanhando cada fase**: no PC, a do TCC e a da fase secreta mudam junto com a prova. Aqui elas
-  tocam inteiras, no tempo delas.
+  tocam inteiras, no tempo delas. A sexta música, a da última prova do Modo Semestre, também só existe no PC: aqui
+  essa prova toca a mesma das duas anteriores.
+- **Cosméticos**: a vitrine se paga com as horas complementares, que não há aqui.

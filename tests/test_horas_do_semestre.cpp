@@ -452,6 +452,21 @@ TEST_CASE("Horas do semestre: cada melhoria diz o que o proximo nivel faz") {
     CHECK(diz(Melhoria::Veterano, 3) == "Começa o semestre com 2 poderes, cada um escolhido entre 3 cartas.");
 }
 
+TEST_CASE("Horas do semestre: quanto cada nivel da, para o como e hoje e o como fica") {
+    const Tabela t = ATabela();
+    const auto quanto = [&](const Melhoria m, const int nivel) { return HorasDoSemestre::Quanto(t, m, nivel); };
+    CHECK(quanto(Melhoria::Monitoria, 0) == "nenhuma");
+    CHECK(quanto(Melhoria::Monitoria, 3) == "3");
+    CHECK(quanto(Melhoria::Substitutiva, 0) == "nenhuma");
+    CHECK(quanto(Melhoria::Substitutiva, 3) == "qualquer uma");
+    CHECK(quanto(Melhoria::Bolsa, 0) == "normal");
+    CHECK(quanto(Melhoria::Bolsa, 2) == "+8%");
+    CHECK(quanto(Melhoria::Atestado, 0) == "nenhum");
+    CHECK(quanto(Melhoria::Atestado, 2) == "2");
+    CHECK(quanto(Melhoria::Veterano, 0) == "nenhum");
+    CHECK(quanto(Melhoria::Veterano, 3) == "2 (entre 3 cartas)");
+}
+
 TEST_CASE("Horas do semestre: a lista mostra o nivel, o preco e se da para comprar") {
     using QuadroDasMelhorias::Estado;
     const Tabela t = ATabela();
@@ -463,19 +478,25 @@ TEST_CASE("Horas do semestre: a lista mostra o nivel, o preco e se da para compr
     CHECK(linhas[0].nivel == 1);
     CHECK(linhas[0].preco == "10 h");
     CHECK(linhas[0].estado == Estado::FaltamHoras);
-    CHECK(linhas[0].oQueFaz == "Mais 2 trocas de carta por semestre.");
+    CHECK(linhas[0].oQueMuda == "Trocas de carta a mais por semestre");
+    CHECK(linhas[0].antesEDepois == "1 → 2");
+    CHECK(linhas[1].antesEDepois == "nenhuma → até a 1ª");
+    CHECK(linhas[2].antesEDepois == "normal → +4%");
     CHECK(linhas[2].preco == "6 h");
     CHECK(linhas[2].estado == Estado::Compravel);
     CHECK(linhas[3].estado == Estado::Completa);
     CHECK(linhas[3].preco == "completa");
-    CHECK(linhas[3].oQueFaz == "Os 3 primeiros acertos sofridos em cada prova não tiram nota.");
+    CHECK(linhas[3].antesEDepois == "3");   // na completa nao ha depois
+    CHECK(linhas[4].antesEDepois == "nenhum → 1 (entre 2 cartas)");
     CHECK(linhas[4].estado == Estado::Compravel);   // as 8 h pagam exatamente
 
     CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Monitoria) ==
-          "Faltam 2 h para o nível 2. Hoje: mais 1 troca de carta por semestre.");
-    CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Substitutiva) == "Faltam 2 h para o nível 1.");
-    CHECK(QuadroDasMelhorias::Recado(t, Carteira{9, {}}, Melhoria::Substitutiva) == "Falta 1 h para o nível 1.");
-    CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Bolsa).empty());
+          "Faltam 2 h para o nível 2. Mais 2 trocas de carta por semestre.");
+    CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Substitutiva) ==
+          "Faltam 2 h para o nível 1. Uma vez por semestre, refaz a prova em que reprovar, até a 1ª.");
+    CHECK(QuadroDasMelhorias::Recado(t, Carteira{9, {}}, Melhoria::Substitutiva) ==
+          "Falta 1 h para o nível 1. Uma vez por semestre, refaz a prova em que reprovar, até a 1ª.");
+    CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Bolsa) == "Cada Dúvida respondida vale 4% a mais.");
     CHECK(QuadroDasMelhorias::Recado(t, c, Melhoria::Atestado) == "No último nível: não há mais o que comprar aqui.");
     CHECK(QuadroDasMelhorias::Comprou(Melhoria::Bolsa, 1) == "Bolsa de Pesquisa no nível 1!");
 
