@@ -10,9 +10,9 @@
 
 /// Duas cenas a usam, desenhada por DesenharAFesta. Na compra de uma melhoria (ListaDeMelhorias), as horas
 /// pagam: uma ficha dourada por kHorasPorFicha horas do preco sai do saldo e salta em arco ate ela,
-/// girando como moeda, uma atras da outra, e quando a ultima chega vem o carimbo - um anel dourado em
-/// losango se abre e as faiscas espirram e caem. Na optativa que acabou de abrir (StageSelect) nao ha o
-/// que pagar: e so o carimbo, com o losango dela dando dois pulinhos.
+/// girando como moeda, uma atras da outra, e quando a ultima chega vem o carimbo: as faiscas espirram
+/// e caem. Na optativa que acabou de abrir (StageSelect) nao ha o que pagar: e so o carimbo, com um anel
+/// dourado em losango que se abre em volta do losango dela, que da dois pulinhos.
 /// Tudo e funcao do tempo desde o comeco da festa: a cena so pergunta onde cada coisa esta.
 namespace FestaDaMatricula {
 
