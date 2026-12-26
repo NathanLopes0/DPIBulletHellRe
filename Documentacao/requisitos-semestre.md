@@ -850,7 +850,9 @@ as da proposta que o Nathan aprovou.
 - **Na tela**: a carta que fecha conexão tem a etiqueta ciano
   `ATIVA CONEXÃO: nome` no pé; com o cursor nela, a linha de baixo explica o
   efeito (e, na que fecha combo, `FECHA O COMBO nome:` e o que ele faz) **antes**
-  da confirmação. A que fecha mais de uma diz quantas (`ATIVA 2 CONEXÕES`) e quais. A que
+  da confirmação, e outra, embaixo, lembra o que faz o outro poder
+  (`Você já tem return: ...`; em dupla, `J2 tem return: ...`). A que fecha mais de uma diz
+  quantas (`ATIVA 2 CONEXÕES`), e a linha mostra uma por vez, 7 s cada (`1/2`, `2/2`). A que
   ainda não fecha nada diz o que pode virar, com as cartas das provas que faltam
   (`Pode virar conexão: processo zumbi, com kill -9 (INF 451).`): é o que deixa escolher
   por qual ir. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As

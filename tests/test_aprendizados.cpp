@@ -2293,3 +2293,31 @@ TEST_CASE("Semestre: a tela diz o que o aluno aprendeu") {
           "Pode virar conexão: proxy reverso, com RPC (INF310).");
     CHECK(QuadroDoSemestre::Plano({}, Id::Redirecionado, {"INF451"}, {}, 2).empty());
 }
+
+TEST_CASE("Aprendizados: na escolha, a conexao lembra o que faz o outro poder") {
+    using Aprendizados::Conexao;
+    namespace C = Aprendizados::Conexoes;
+    const auto daReturn = QuadroDoSemestre::RecadosDasConexoes(Id::TryCatch, {Conexao::Finally}, {}, 1);
+    REQUIRE(daReturn.size() == 1);
+    CHECK(daReturn[0].linha == "finally: Quando o try/catch salva você, a Dúvida do return é lançada na hora.");
+    CHECK(daReturn[0].lembrete == "Você já tem return: Uma Dúvida especial acerta e volta. Pegue-a para lançar de novo.");
+    // Em todas, com qualquer das duas pecas na mesa, o lembrete e o da outra.
+    for (const C::Descricao& d : C::Lista()) {
+        CAPTURE(d.nome);
+        const auto comA = QuadroDoSemestre::RecadosDasConexoes(d.a, {d.id}, {}, 1);
+        const auto comB = QuadroDoSemestre::RecadosDasConexoes(d.b, {}, {d.id}, 0);
+        CHECK(comA.at(0).lembrete == "Você já tem " + Aprendizados::Da(d.b).nome + ": " + Aprendizados::Da(d.b).linha);
+        CHECK(comB.at(0).lembrete == "J1 tem " + Aprendizados::Da(d.a).nome + ": " + Aprendizados::Da(d.a).linha);
+    }
+}
+
+TEST_CASE("Aprendizados: os recados da carta se revezam") {
+    const float vez = QuadroDoSemestre::kTempoDoRecado;
+    CHECK(QuadroDoSemestre::RecadoDaVez(0, 100.0f) == 0);
+    CHECK(QuadroDoSemestre::RecadoDaVez(1, 100.0f) == 0);
+    CHECK(QuadroDoSemestre::RecadoDaVez(3, 0.0f) == 0);
+    CHECK(QuadroDoSemestre::RecadoDaVez(3, vez * 0.9f) == 0);
+    CHECK(QuadroDoSemestre::RecadoDaVez(3, vez * 1.1f) == 1);
+    CHECK(QuadroDoSemestre::RecadoDaVez(3, vez * 2.1f) == 2);
+    CHECK(QuadroDoSemestre::RecadoDaVez(3, vez * 3.1f) == 0);
+}
