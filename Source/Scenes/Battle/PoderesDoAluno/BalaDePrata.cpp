@@ -84,7 +84,7 @@ namespace {
                 mDuvidas.push_back(duvida->Id());
             }
             Agiu();
-            mCarimbo.Bater("no silver bullet?", de + Vector2(0.0f, -56.0f), kPrata);
+            mCarimbo.Bater("no silver bullet?", campo.LugarDoCarimbo(), kPrata);
             campo.Tocar("toque.wav", 50);
         }
 

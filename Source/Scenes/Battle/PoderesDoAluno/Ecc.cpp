@@ -18,8 +18,7 @@ namespace {
 
     using namespace Aprendizados::Ecc;
 
-    /// A palavra em cima do aluno: quanto acima do centro, o lado de cada bit e o vao entre eles (px).
-    constexpr float kAcima = 34.0f;
+    /// A palavra em cima do aluno: o lado de cada bit e o vao entre eles (px).
     constexpr float kBit = 7.0f;
     constexpr float kVaoDoBit = 2.5f;
     /// O clarao da correcao em volta do aluno (px).
@@ -29,14 +28,14 @@ namespace {
 
     class Ecc final : public Poder {
     public:
-        explicit Ecc(Campo& campo) : mCarimbo(campo) {}
+        explicit Ecc(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kBit + 5.0f, true)) {}
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
             // Na metade da correcao, o bit volta: corrigido.
             if (mUltima >= 0.0f && !mAvisouCorrigido && Agora() - mUltima >= kCorrigindo / 2.0f) {
                 mAvisouCorrigido = true;
-                mCarimbo.Bater("ECC: corrigido", campo.Centro() + Vector2(0.0f, -kAcima - 20.0f), kVerde);
+                mCarimbo.Bater("ECC: corrigido", campo.LugarDoCarimbo(), kVerde);
             }
         }
 
@@ -52,7 +51,7 @@ namespace {
             // curta - o tiro que encostou nao acerta de novo no quadro seguinte.
             campo.aluno.DefinirInvencivel(false);
             campo.aluno.Proteger(kCorrigindo);
-            mCarimbo.Bater("bit virado", campo.Centro() + Vector2(0.0f, -kAcima - 20.0f), kVermelho);
+            mCarimbo.Bater("bit virado", campo.LugarDoCarimbo(), kVermelho);
             campo.Tocar("destrancou.wav");
             return true;
         }
@@ -68,7 +67,7 @@ namespace {
             const int acesos = armado ? kBits : static_cast<int>(std::floor(r.cheia * static_cast<float>(kBits)));
             const float largura = static_cast<float>(kBits + 1) * kBit + static_cast<float>(kBits) * kVaoDoBit + 3.0f;
             const float x0 = c.x - largura / 2.0f;
-            const float y = c.y - kAcima - kBit / 2.0f;
+            const float y = c.y - campo.andares.Pe(mAndar) - kBit;
             for (int k = 0; k <= kBits; ++k) {
                 const bool paridade = k == kBits;
                 const float x = x0 + static_cast<float>(k) * (kBit + kVaoDoBit) + (paridade ? 3.0f : 0.0f);
@@ -104,6 +103,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
+        int mAndar = 0;
         /// Quando corrigiu pela ultima vez (s de luta); negativo nunca.
         float mUltima = -1.0f;
         bool mAvisouCorrigido = true;

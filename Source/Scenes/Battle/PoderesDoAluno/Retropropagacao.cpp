@@ -90,7 +90,7 @@ namespace {
             mUltimo = Agora();
             mFaltam = kDuvidas;
             mProxima = 0.0f;
-            mCarimbo.Bater("backward()", campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
+            mCarimbo.Bater("backward()", campo.LugarDoCarimbo(), campo.Cor());
             campo.Avisar(Campo::Feito::Retropropagou, campo.Centro());
         }
     };

@@ -1319,6 +1319,12 @@ nada muda.
   estoura. Quanto ele solta é uma constante (`Overflow::kVezes`).
 - **Os andares** (`Andares`): os poderes da classe agem todos no mesmo gasto. Cada desenho em
   cima do aluno reserva o andar dele, e os carimbos sobem por cima de todos, um por linha.
+  Desde 26/12/2026 vale para os poderes de todas as classes, e também dos lados
+  (`Campo::aEsquerda` e `Campo::aDireita`), por fora das estrelas do bolso. Quem solta Dúvidas
+  do próprio desenho (a fita da máquina de Turing, o disco do *swap*) fica colado no aluno
+  (`Colar`), e o que não sai do lugar (os nós da lista) empurra os outros (`Livrar`). Só o
+  desenho muda de lugar: a Dúvida sai de onde sempre saiu. Poder novo que desenha perto do
+  aluno reserva o lugar dele e bate o carimbo em `Campo::LugarDoCarimbo`.
 - **As oito provas** (D17): três fáceis, duas médias, duas difíceis e uma optativa. A cada uma, a
   prova piora em alguma coisa: o grupo, o agravante, as fases extras ou o aperto.
 - **O aperto** (`"aperto"` no `semestre.json`, `Ajuste::Apertada`): o contrário do ajuste automático de

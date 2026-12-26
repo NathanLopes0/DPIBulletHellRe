@@ -27,15 +27,17 @@ namespace {
     /// O que entrou vai ate a mochila neste tanto (s), e ela some depois de mais kMostra.
     constexpr float kEntra = 0.25f;
     constexpr float kMostra = 0.9f;
-    /// A mochila, do lado do aluno, por fora das estrelas do bolso: onde, as casas por fileira e o lado de
-    /// cada uma (px).
-    const Vector2 kOnde(-80.0f, -10.0f);
+    /// A mochila, a esquerda do aluno: quanto acima do centro dele, as casas por fileira, o lado de cada uma e a
+    /// folga de cada lado dela (px).
+    constexpr float kAcima = 10.0f;
     constexpr int kPorFileira = 4;
     constexpr float kCasa = 8.0f;
+    constexpr float kFolga = 5.0f;
+    constexpr float kLargura = kCasa * static_cast<float>(kPorFileira) + 2.0f * kFolga;
 
     class Mochila final : public Poder {
     public:
-        explicit Mochila(Campo& campo) : mCarimbo(campo) {}
+        explicit Mochila(Campo& campo) : mCarimbo(campo), mColuna(campo.aEsquerda.Reservar(kLargura, false)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -68,14 +70,14 @@ namespace {
             }
             mIdade = 0.0f;
             mCarimbo.Bater(std::to_string(dentro.size()) + "/" + std::to_string(M::kCabem),
-                           c + kOnde + Vector2(0.0f, -26.0f), dentro.size() == static_cast<std::size_t>(M::kCabem) ? kBranco : campo.Cor());
+                           Meio(campo) + Vector2(0.0f, -26.0f), dentro.size() == static_cast<std::size_t>(M::kCabem) ? kBranco : campo.Cor());
             Agiu();
         }
 
         void Desenhar(Campo& campo) override {
             if (mIdade < 0.0f) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 meio = campo.Centro() + kOnde;
+            const Vector2 meio = Meio(campo);
             const float u = std::min(1.0f, mIdade / kEntra);
             const float alfa = mIdade < kEntra ? 1.0f : 1.0f - (mIdade - kEntra) / (kMostra - kEntra);
             // Cada um que entrou vai ate a casa dele.
@@ -106,7 +108,12 @@ namespace {
         }
 
     private:
+        [[nodiscard]] Vector2 Meio(const Campo& campo) const {
+            return campo.Centro() - Vector2(campo.aEsquerda.Pe(mColuna) + 0.5f * kLargura, kAcima);
+        }
+
         Carimbo mCarimbo;
+        int mColuna = 0;
         /// De onde veio cada um dos que entraram, e ha quanto tempo (s); negativo sem mochila.
         std::vector<Vector2> mLevados;
         float mIdade = -1.0f;

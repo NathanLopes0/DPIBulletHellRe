@@ -29,16 +29,15 @@ namespace {
     using namespace Aprendizados::Select;
 
     /// As casas da consulta, numa coluna do lado esquerdo do aluno (o pipeline fica do direito): o
-    /// lado de cada uma, o vao entre elas e quanto ficam do centro (px).
+    /// lado de cada uma e o vao entre elas (px).
     constexpr float kCasa = 6.0f;
     constexpr float kVao = 2.0f;
-    constexpr float kAoLado = 30.0f;
     /// As linhas da tabela na coluna acesa, uma a cada tanto (px).
     constexpr float kEntreLinhas = 26.0f;
 
     class Select final : public Poder {
     public:
-        explicit Select(Campo& campo) : mCabecalho(campo.Texto(16, 120)) {
+        explicit Select(Campo& campo) : mCabecalho(campo.Texto(16, 120)), mColuna(campo.aEsquerda.Reservar(kCasa + 5.0f, true)) {
             mCabecalho->SetText("SELECT");
             mCabecalho->SetColor(ParaVector3(campo.Cor()));
         }
@@ -92,7 +91,7 @@ namespace {
             // As casas da consulta, de baixo para cima: quantas Duvidas ja foram desde a ultima.
             const int cheias = Cheias(mDuvidas);
             const float altura = static_cast<float>(kCasas) * kCasa + static_cast<float>(kCasas - 1) * kVao;
-            const float x = c.x - kAoLado - kCasa;
+            const float x = c.x - campo.aEsquerda.Pe(mColuna) - kCasa;
             for (int k = 0; k < kCasas; ++k) {
                 const float y = c.y + altura / 2.0f - kCasa - static_cast<float>(k) * (kCasa + kVao);
                 const bool cheia = k < cheias;
@@ -115,6 +114,7 @@ namespace {
 
     private:
         DrawTextComponent* mCabecalho = nullptr;
+        int mColuna = 0;
         /// As Duvidas do aluno ja vistas (e as respostas da consulta, que nao contam).
         std::unordered_set<std::uint64_t> mVistas;
         int mDuvidas = 0;

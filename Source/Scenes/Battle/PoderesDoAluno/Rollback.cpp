@@ -97,7 +97,7 @@ namespace {
             mMarca = campo.batalha.MarcarNota();
             mAberta = true;
             campo.batalha.DeixarPendencia([this, &campo] { Fechar(campo); }, this);
-            mCarimbo.Bater("BEGIN", campo.Centro() + Vector2(0.0f, -kMeiaMoldura - 16.0f), campo.Cor());
+            mCarimbo.Bater("BEGIN", campo.LugarDoCarimbo(kMeiaMoldura + 16.0f), campo.Cor());
         }
 
         /// O fim: ROLLBACK se a nota caiu, COMMIT se nao.
@@ -105,7 +105,7 @@ namespace {
             if (!mAberta) return;
             mAberta = false;
             const bool voltou = campo.batalha.DesfazerNota(mMarca);
-            mCarimbo.Bater(voltou ? "ROLLBACK" : "COMMIT", campo.Centro() + Vector2(0.0f, -kMeiaMoldura - 16.0f),
+            mCarimbo.Bater(voltou ? "ROLLBACK" : "COMMIT", campo.LugarDoCarimbo(kMeiaMoldura + 16.0f),
                            voltou ? kVerde : campo.Cor());
             if (!voltou) return;
             Agiu();

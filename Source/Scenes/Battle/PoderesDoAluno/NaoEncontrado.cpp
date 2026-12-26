@@ -27,6 +27,8 @@ namespace {
     constexpr float kVidaDaInterrogacao = 0.4f;
     /// O lugar vazio em volta do aluno, tracejado: o raio (px), os tracos e quanto gira (rad/s).
     constexpr float kVazio = 36.0f;
+    /// A altura do 404, em cima do aluno (px).
+    constexpr float kRotulo = 28.0f;
     constexpr int kTracos = 12;
     constexpr float kGira = 1.6f;
 
@@ -40,7 +42,8 @@ namespace {
 
     class NaoEncontrado final : public Poder {
     public:
-        explicit NaoEncontrado(Campo& campo) : mCarimbo(campo), m404(campo.Texto(22, 70)) {
+        explicit NaoEncontrado(Campo& campo)
+            : mCarimbo(campo), m404(campo.Texto(22, 70)), mAndar(campo.andares.Reservar(kRotulo, false)) {
             m404->SetText("404");
             m404->SetColor(ParaVector3(campo.Cor()));
         }
@@ -54,7 +57,7 @@ namespace {
             const int vezes = kRitmo.Vezes(Agora());
             if (vezes > mVezes) {
                 mVezes = vezes;
-                mCarimbo.Bater("Not Found", campo.Centro() + Vector2(0.0f, -70.0f), campo.Cor());
+                mCarimbo.Bater("Not Found", campo.LugarDoCarimbo(), campo.Cor());
             }
         }
 
@@ -105,7 +108,7 @@ namespace {
                 Grossa(l, c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kVazio,
                        c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kVazio, 2.5f, campo.Cor(210));
             }
-            m404->GetOwner()->SetPosition(c + Vector2(0.0f, -kVazio - 16.0f));
+            m404->GetOwner()->SetPosition(c - Vector2(0.0f, campo.andares.Pe(mAndar) + 0.5f * kRotulo));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
@@ -117,6 +120,7 @@ namespace {
     private:
         Carimbo mCarimbo;
         DrawTextComponent* m404 = nullptr;
+        int mAndar = 0;
         int mVezes = 0;
         int mUtilNaVez = 0;
         struct Passou {
