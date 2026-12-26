@@ -1645,7 +1645,7 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   entra no bolso, e a que é gasta, dispara o gatilho, uma onda que apaga os tiros em volta do aluno: 100 px, e
   mais 50 por estrela no bolso, até 400. Até 26/12/2026 eram 200 px fixos, e a que cresce era do vetor
   dinâmico, que fazia coisa demais; agora as duas cartas, das primeiras provas, se somam sem ser uma
-  conexão: o vetor dá as seis casas, e o `TRIGGER`, a onda. Não foi medido. Buscar a estrela no meio dos tiros passa a compensar. *Se vê*: em cima do aluno,
+  conexão: o vetor dá as seis casas, e o `TRIGGER`, a onda. Não foi medido; as duas lutas gravadas que têm uma delas, `c3_e4` e `c7_e4`, mudaram menos de 2 pontos. Buscar a estrela no meio dos tiros passa a compensar. *Se vê*: em cima do aluno,
   uma linha entra na tabela pela direita, com as estrelas do bolso; a onda; o carimbo
   `AFTER INSERT`.
 - **`JOIN`** (Foco; 4.10). *Joga*: a cada 1,5 s com o foco segurado, os dois tiros mais perto do
