@@ -54,6 +54,7 @@ void DrawFundoDoCampoComponent::Soltar() {
         if (t) SDL_DestroyTexture(t);
         t = nullptr;
     }
+    mPintadaEm = kNunca;
 }
 
 void DrawFundoDoCampoComponent::Mostrar(const float desenho, const float perigo, const float tempo) {
@@ -64,7 +65,9 @@ void DrawFundoDoCampoComponent::Mostrar(const float desenho, const float perigo,
 
 void DrawFundoDoCampoComponent::Draw(SDL_Renderer* renderer) {
     if (!IsVisible()) return;
-    DesenharCaderno(renderer);
+    // Inteira, a cena cobre o caderno: ele nem precisa ser pintado.
+    const bool cobre = mCena && mDesenho >= 1.0f && PrepararSemFoco(renderer);
+    if (!cobre) DesenharCaderno(renderer);
     if (mCena && mDesenho > 0.0f) DesenharCena(renderer);
     if (mPerigo > 0.0f) DesenharPerigo(renderer);
 }
@@ -87,15 +90,17 @@ bool DrawFundoDoCampoComponent::PrepararSemFoco(SDL_Renderer* renderer) {
     return true;
 }
 
-void DrawFundoDoCampoComponent::DesenharCena(SDL_Renderer* renderer) {
-    if (!PrepararSemFoco(renderer)) return;
+void DrawFundoDoCampoComponent::PintarACena(SDL_Renderer* renderer) {
     SDL_Texture* antes = SDL_GetRenderTarget(renderer);
     SDL_BlendMode mistura = SDL_BLENDMODE_NONE;
     SDL_GetRenderDrawBlendMode(renderer, &mistura);
 
     // O degrade (o mesmo do caderno, para o tom nao mudar quando a cena some) e a cena, pequenos;
     // depois, de textura em textura, ate perder o foco.
-    if (SDL_SetRenderTarget(renderer, mSemFoco[0]) != 0) return;
+    if (SDL_SetRenderTarget(renderer, mSemFoco[0]) != 0) {
+        mCena = nullptr;   // Fica o caderno.
+        return;
+    }
     constexpr float kReduzido = 1.0f / static_cast<float>(kReducoes[0]);
     SDL_RenderSetScale(renderer, kReduzido, kReduzido);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
@@ -114,9 +119,19 @@ void DrawFundoDoCampoComponent::DesenharCena(SDL_Renderer* renderer) {
 
     SDL_SetRenderTarget(renderer, antes);
     SDL_SetRenderDrawBlendMode(renderer, mistura);
+    mPintadaEm = mTempo;
+}
+
+void DrawFundoDoCampoComponent::DesenharCena(SDL_Renderer* renderer) {
+    if (!PrepararSemFoco(renderer)) return;
+    // Sem foco e devagar, a cena nao precisa de todo quadro; entre uma pintura e outra vale a ultima.
+    if (mTempo - mPintadaEm >= kEntrePinturas) PintarACena(renderer);
+    if (mPintadaEm < 0.0f) return;
     SDL_Texture* pronto = mSemFoco.back();
-    SDL_SetTextureBlendMode(pronto, SDL_BLENDMODE_BLEND);
-    SDL_SetTextureAlphaMod(pronto, static_cast<Uint8>(std::lround(std::clamp(mDesenho, 0.0f, 1.0f) * 255.0f)));
+    // Inteira, vai sem mistura: num PC sem aceleracao de video, misturar o campo todo custava meio quadro.
+    const auto alfa = static_cast<Uint8>(std::lround(std::clamp(mDesenho, 0.0f, 1.0f) * 255.0f));
+    SDL_SetTextureBlendMode(pronto, alfa < 255 ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
+    SDL_SetTextureAlphaMod(pronto, alfa);
     SDL_RenderCopyF(renderer, pronto, nullptr, &mCampo);
     SDL_SetTextureBlendMode(pronto, SDL_BLENDMODE_NONE);
 }
