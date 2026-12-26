@@ -61,7 +61,7 @@ namespace RecordeDoSemestre {
         EmGrupo,         ///< concluido em dupla
         Indecise,        ///< usou todas as trocas de carta do semestre, mesmo reprovando na ultima prova
         Estilo,          ///< concluido usando um cosmetico
-        LookCompleto,    ///< concluido usando um cosmetico de cada lugar
+        LookCompleto,    ///< concluido usando um cosmetico em cada lugar da personagem (Cosmeticos::NaPersonagem)
         // ---- A versao dourada da TurmaFechada: o mesmo broche, noutra cor ----
         TurmaDourada,    ///< fechou o combo das kClasses classes, somando os semestres
     };
@@ -77,7 +77,7 @@ namespace RecordeDoSemestre {
     /// Ir mal na primeira prova: passar com menos que isto, ou precisar da Prova Substitutiva nela.
     constexpr float kNotaRuim = 70.0f;
     constexpr int kConexoes = 3;
-    /// Os lugares de cosmetico (Cosmeticos::kLugares).
+    /// Os lugares de cosmetico na personagem (Cosmeticos::NaPersonagem).
     constexpr int kLugaresDoLook = 5;
 
     /// As classes dos aprendizados, na ordem de Aprendizados::Tipo: as chaves na ficha ("classesFechadas").
@@ -94,6 +94,7 @@ namespace RecordeDoSemestre {
         bool emDupla = false;
         bool usouAsTrocas = false;             ///< todas as trocas de todas as escolhas do semestre
         int cosmeticos = 0;                    ///< em quantos lugares ele usa algum
+        int naPersonagem = 0;                  ///< e em quantos deles na personagem
 
         [[nodiscard]] bool FoiMalNaPrimeira() const;
     };

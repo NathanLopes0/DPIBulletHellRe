@@ -1177,14 +1177,23 @@ def pingos():
         [".......", "....l..", "...ld..", "..lwdd.", "..lddD.", "...DD..", ".l.....", "ldD....", ".D....."])]
 
 
-def petalas():
-    # Do ipe amarelo e do rosa.
-    flor = [".x.x.", "xxxxx", ".xzx.", "xxxxx", ".x.x."]
-    petala = ["..xx", ".xxz", "xxx.", ".x.."]
+def contas():
+    """O que passa pela cabeca de quem faz a conta da nota que falta."""
+    sinais = dict(LETRAS)
+    sinais.update({"9": ["xxx", "x.x", "xxx", "..x", "xxx"], "7": ["xxx", "..x", ".x.", ".x.", ".x."], "5": ["xxx", "x..", "xxx", "..x", "xxx"],
+                   "3": ["xxx", "..x", "xxx", "..x", "xxx"], "6": ["xxx", "x..", "xxx", "x.x", "xxx"], "0": ["xxx", "x.x", "x.x", "x.x", "xxx"],
+                   ",": [".", ".", ".", "x", "x"], "/": ["...", ".x.", "xxx", ".x.", "..."], ":": [".x.", "...", "xxx", "...", ".x."],
+                   "=": ["...", "xxx", "...", "xxx", "..."], "?": ["xxx", "..x", ".xx", "...", ".x."], "x": ["...", "x.x", ".x.", "x.x", "..."],
+                   "r": ["..xx", "..x.", "..x.", "x.x.", ".x.."]})
     quadros = []
-    for x, z, linhas in (("y", "o", flor), ("p", "u", petala), ("y", "Y", petala), ("p", "y", flor)):
-        q = vazia(7, 7)
-        quadros.append(contorno(por(q, arte([l.replace("x", x).replace("z", z) for l in linhas]), 1, 1)))
+    for texto, cor in (("97?", "r"), (":3", "c"), ("59,9", "y"), ("x=?", "v"), ("r60", "p")):
+        partes = [arte([l.replace("x", cor) for l in sinais[c]]) for c in texto]
+        q = vazia(18, 9)
+        x = (18 - sum(p.width + 1 for p in partes) + 1) // 2
+        for p in partes:
+            por(q, p, x, 2)
+            x += p.width + 1
+        quadros.append(contorno(q))
     return quadros
 
 
@@ -1421,8 +1430,7 @@ def main():
                                   ("neblina", neblina(), icone_da_neblina()),
                                   ("violao", notas(), icone_do_violao()),
                                   ("pingos", pingos(), espalhados((ampliado(pingos()[0]), 0, 0), (pingos()[1], 15, 2), (pingos()[2], 15, 12))),
-                                  ("ipe", petalas(), espalhados((ampliado(petalas()[0]), 0, 0), (ampliado(petalas()[3]), 10, 9),
-                                                                (petalas()[1], 15, 1), (petalas()[2], 2, 15))),
+                                  ("contas", contas(), espalhados((contas()[0], 3, 0), (contas()[2], 3, 8), (contas()[1], 3, 16))),
                                   ("confete", confete(), espalhados((confete()[0], 0, 0), (confete()[1], 9, 1), (confete()[3], 1, 11),
                                                                     (confete()[4], 9, 11))),
                                   ("sem-toalha", molhadas(), espalhados((ampliado(molhadas()[0]), 0, 0), (molhadas()[1], 14, 1),

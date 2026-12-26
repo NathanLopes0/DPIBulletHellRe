@@ -8,7 +8,9 @@
 #include <cmath>
 
 #include "../../Actors/Actor.h"
+#include "../../Interface/Destaque.h"
 #include "Pincel.h"
+#include "Recortando.h"
 
 namespace {
     /// O raio das pontas, em pixels. Nunca mais que meia altura.
@@ -107,9 +109,54 @@ void DrawBarraDaNotaComponent::Draw(SDL_Renderer* renderer) {
                       mEspelhada ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
-void DrawBarraDaNotaComponent::Desenhar(SDL_Renderer* renderer, const int x, const int y) {
+void DrawBarraDaNotaComponent::Desenhar(SDL_Renderer* renderer, const int x, const int y) const {
+    if (mRoupas[0].textura == mRoupas[1].textura) {
+        DesenharCom(renderer, mRoupas[0], x, y);
+        return;
+    }
+    // Uma barra inteira em cada metade; a emenda fica atras do numero. A folga e a do halo e das marcas.
+    constexpr int kEmVolta = 40;
+    const int meio = mLargura / 2;
+    for (int lado = 0; lado < 2; ++lado) {
+        const Recortando metade(renderer, {lado == 0 ? x - kEmVolta : x + meio, y - kEmVolta,
+                                           (lado == 0 ? meio : mLargura - meio) + kEmVolta, mAltura + 2 * kEmVolta});
+        DesenharCom(renderer, mRoupas[static_cast<std::size_t>(lado)], x, y);
+    }
+}
+
+void DrawBarraDaNotaComponent::Ladrilhar(SDL_Renderer* renderer, const Roupa& roupa, const int peca, const int x, const int y,
+                                         const int de, const int ate, const int ancora) {
+    using namespace EnfeitesDaTela;
+    const int passo = roupa.pecas.ladrilho * kEscala;
+    if (!roupa.textura || passo <= 0 || ate <= de) return;
+    const Recortando recorte(renderer, {x + de, y - kFolga * kEscala, ate - de, kAlturaDaBarra * kEscala});
+    const SDL_Rect src{peca * roupa.pecas.ladrilho, 0, roupa.pecas.ladrilho, kAlturaDaBarra};
+    // O primeiro que ainda aparece: a ancora pode estar no meio.
+    const int antes = (ancora - de) % passo;
+    for (int t = de + (antes > 0 ? antes - passo : antes); t < ate; t += passo) {
+        const SDL_Rect destino{x + t, y - kFolga * kEscala, passo, kAlturaDaBarra * kEscala};
+        SDL_RenderCopy(renderer, roupa.textura, &src, &destino);
+    }
+}
+
+void DrawBarraDaNotaComponent::DesenharAPonta(SDL_Renderer* renderer, const Roupa& roupa, const int x, const int y,
+                                              const int xNota) const {
+    using namespace EnfeitesDaTela;
+    if (!roupa.textura || roupa.pecas.ponta <= 0) return;
+    const int quadro = roupa.pecas.quadros > 1 ? Destaque::QuadroEm(mTempo, roupa.porSegundo, roupa.pecas.quadros) : 0;
+    const SDL_Rect src{2 * roupa.pecas.ladrilho + quadro * roupa.pecas.ponta, 0, roupa.pecas.ponta, kAlturaDaBarra};
+    const int largura = roupa.pecas.ponta * kEscala;
+    const SDL_Rect destino{x + Ponta(xNota, mLargura, largura, roupa.alem * kEscala), y - kFolga * kEscala, largura,
+                           kAlturaDaBarra * kEscala};
+    SDL_RenderCopy(renderer, roupa.textura, &src, &destino);
+}
+
+void DrawBarraDaNotaComponent::DesenharCom(SDL_Renderer* renderer, const Roupa& roupa, const int x, const int y) const {
     const Misturando misturando(renderer);
     const int w = mLargura, h = mAltura;
+    // O ladrilho comeca um pouco para dentro, por causa das pontas redondas.
+    constexpr int kDentro = 2;
+    if (roupa.textura) Daltonizar::Tinto(roupa.textura, 255, 255, 255);
 
     // 1.
     if (mPerigo || mCheia) {
@@ -125,9 +172,10 @@ void DrawBarraDaNotaComponent::Desenhar(SDL_Renderer* renderer, const int x, con
 
     // 2.
     Caixa(renderer, x - kMoldura, y - kMoldura, w + 2 * kMoldura, h + 2 * kMoldura, kRaio + kMoldura,
-          [](const float t) { return Misturar({96, 104, 136, 255}, {40, 44, 62, 255}, t); });
+          [&](const float t) { return Misturar(roupa.metal[0], roupa.metal[1], t); });
     Caixa(renderer, x, y, w, h, kRaio,
           [](const float t) { return Misturar({8, 9, 15, 255}, {30, 33, 48, 255}, t); });
+    Ladrilhar(renderer, roupa, 1, x, y, kDentro, w - kDentro, 0);
 
     // 3.
     for (const float n : BarraDaNota::kMarcasFinas) {
@@ -178,6 +226,7 @@ void DrawBarraDaNotaComponent::Desenhar(SDL_Renderer* renderer, const int x, con
             Cor(renderer, {255, 255, 255, 255}, 0.35f);
             SDL_RenderDrawLine(renderer, x + recuo + 1, y + 2, std::min(x + xNota - 2, x + w - 2 - recuo), y + 2);
         }
+        Ladrilhar(renderer, roupa, 0, x, y, kDentro, std::min(xNota, w - kDentro), roupa.anda ? xNota : 0);
         // A ponta acesa, onde o olho procura a nota.
         if (xNota > 3 && xNota < w - 2) {
             Cor(renderer, Clarear(base, 0.85f));
@@ -201,6 +250,8 @@ void DrawBarraDaNotaComponent::Desenhar(SDL_Renderer* renderer, const int x, con
     };
     marca(BarraDaNota::kMarcaDoExame, kAmbar);
     marca(BarraDaNota::kMarcaDaAprovacao, kVerdeDaAprovacao);
+
+    DesenharAPonta(renderer, roupa, x, y, xNota);
 
     // 7.
     if (mCheia) DesenharOsRaios(renderer, x, y);

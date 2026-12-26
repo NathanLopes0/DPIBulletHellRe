@@ -601,7 +601,7 @@ PontoExtra::Bolso Andamento::BolsoDe(const std::size_t quem) const {
     return Aprendizados::Estrelas::BolsoDe(mCadernos[quem], mEstrelas[quem]);
 }
 
-RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, const std::size_t quem, const int cosmeticos) {
+RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, const std::size_t quem, const int cosmeticos, const int naPersonagem) {
     using Aprendizados::Tipo;
     static_assert(static_cast<std::size_t>(Tipo::Raspao) == RecordeDoSemestre::kRaspao &&
                   static_cast<std::size_t>(Tipo::PontoExtra) == RecordeDoSemestre::kPontoExtra &&
@@ -620,6 +620,7 @@ RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, const std::size_t quem, con
     j.emDupla = a.Alunos() > 1;
     j.usouAsTrocas = a.UsouAsTrocas(quem);
     j.cosmeticos = cosmeticos;
+    j.naPersonagem = naPersonagem;
     return j;
 }
 

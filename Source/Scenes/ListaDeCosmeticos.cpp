@@ -11,6 +11,7 @@
 
 #include <SDL_scancode.h>
 
+#include "CosmeticosDaTela.h"
 #include "Scene.h"
 #include "SonsDeMenu.h"
 #include "TextoDeCena.h"
@@ -23,6 +24,7 @@
 #include "../Components/DrawComponents/DrawRecorteComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Entrada/Painel.h"
+#include "../Interface/BarraDaNota.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/QuadroDasMelhorias.h"
 #include "../Motor/AudioSystem.h"
@@ -31,6 +33,7 @@
 #include "../Motor/Relogio.h"
 #include "../Personagem/ComporPersonagem.h"
 #include "../Personagem/PersonagensArquivo.h"
+#include "../Regras/Nota.h"
 
 namespace {
     using QuadroDosCosmeticos::Estado;
@@ -53,9 +56,11 @@ namespace {
     constexpr float kBarraAoLado = 10.0f;
     constexpr SDL_Color kTrilho{40, 48, 70, 200};
     constexpr SDL_Color kCorDaBarra{150, 176, 226, 255};
-    constexpr float kEntreLinhas = 69.0f;
-    constexpr int kAlturaDaCelula = 61;
     constexpr int kFolgaDaCelula = 8;
+    /// Entre uma linha da grade e a outra. Em dupla a coluna e estreita, e o texto da celula fica embaixo do icone.
+    constexpr float kEntreLinhas = 69.0f;
+    constexpr float kEntreLinhasDaMetade = 84.0f;
+    constexpr float kEntreLinhasDe(const bool metade) { return metade ? kEntreLinhasDaMetade : kEntreLinhas; }
     constexpr float kNomeEm = 643.0f;
     constexpr float kPiadaEm = 675.0f;
     constexpr float kRecadoEm = 712.0f;
@@ -64,6 +69,7 @@ namespace {
     constexpr float kIconeNaTela = 2.0f;   ///< o icone e de 24 px
 
     constexpr int kOrdemDaCaixa = 100;
+    constexpr int kOrdemDaTela = 101;   ///< a moldura e a barra, atras de quem anda
     constexpr int kOrdemDosTiros = 101;
     constexpr int kOrdemDosEnfeites = 102;
     constexpr int kOrdemDoAluno = 108;
@@ -90,6 +96,18 @@ namespace {
     constexpr float kRapidezDaDuvida = 260.0f;
     constexpr int kLadoDaDuvida = 24;
     constexpr int kQuadrosDaDuvida = 7;
+
+    // A moldura e a barra do provador.
+    constexpr int kColunasDaMoldura = 40;          ///< px da arte de cada lado
+    constexpr int kColunasDaMetade = 22;
+    constexpr int kEspessuraDaBarra = 28;
+    constexpr float kBarraAcimaDoFim = 42.0f;      ///< do fim do provador ao topo dela
+    constexpr float kAoLadoDaBarra = 18.0f;        ///< da moldura ao comeco dela
+    /// Quanto o aluno sobe para ela caber embaixo dele (px), e quao depressa (por segundo).
+    constexpr float kSobeComABarra = 34.0f;
+    constexpr float kPressaDaSubida = 12.0f;
+    /// A nota de mentira vai e volta neste tempo (s), e para um pouco nas pontas.
+    constexpr float kVoltaDaNota = 11.0f;
 
     constexpr float kPiscaDoNegado = 0.45f;
     constexpr float kPiscadasPorSegundo = 9.0f;
@@ -136,6 +154,23 @@ void ListaDeCosmeticos::CriarOProvador() {
                                              kOrdemDaCaixa);
     mCena.AddActor(std::move(caixa));
 
+    // Um fio para dentro da caixa do provador.
+    const int colunas = mLugar.metade ? kColunasDaMetade : kColunasDaMoldura;
+    const SDL_Rect dentro{static_cast<int>(mLugar.meio - mLugar.largura / 2.0f) + 4,
+                          static_cast<int>(kProvadorEm) - kAlturaDoProvador / 2 + 4, static_cast<int>(mLugar.largura) - 8,
+                          kAlturaDoProvador - 8};
+    auto moldura = std::make_unique<Actor>(&mCena);
+    mMoldura = moldura->AddComponent<DrawMolduraEnfeitadaComponent>(kOrdemDaTela);
+    mMoldura->NaVitrine(dentro, colunas);
+    mCena.AddActor(std::move(moldura));
+    auto barra = std::make_unique<Actor>(&mCena);
+    const float margem = static_cast<float>(colunas * EnfeitesDaTela::kEscala) + kAoLadoDaBarra;
+    barra->SetPosition(Vector2(static_cast<float>(dentro.x) + margem,
+                               kProvadorEm + static_cast<float>(kAlturaDoProvador) / 2.0f - kBarraAcimaDoFim));
+    mBarraDaNota = barra->AddComponent<DrawBarraDaNotaComponent>(dentro.w - static_cast<int>(2.0f * margem), kEspessuraDaBarra,
+                                                                 kOrdemDaTela);
+    mCena.AddActor(std::move(barra));
+
     auto tiros = std::make_unique<Actor>(&mCena);
     mTiros = tiros->AddComponent<DrawFigurinhasComponent>(kOrdemDosTiros);
     mCena.AddActor(std::move(tiros));
@@ -168,6 +203,7 @@ void ListaDeCosmeticos::CriarAGrade() {
     const Cosmeticos::Catalogo& catalogo = Cosmeticos::Carregados();
     const float passo = mLugar.largura / static_cast<float>(Cosmeticos::kLugares.size());
     const float esquerda = mLugar.meio - mLugar.largura / 2.0f;
+    const float entreLinhas = kEntreLinhasDe(mLugar.metade);
     for (std::size_t coluna = 0; coluna < Cosmeticos::kLugares.size(); ++coluna) {
         const float x = esquerda + passo * (static_cast<float>(coluna) + 0.5f);
         CriarTexto(mCena, mFonte, Cosmeticos::Nome(Cosmeticos::kLugares[coluna]), Vector2(x, kNomesEm),
@@ -179,21 +215,23 @@ void ListaDeCosmeticos::CriarAGrade() {
             c.onde = {static_cast<int>(coluna), linha};
             auto caixa = std::make_unique<Actor>(&mCena);
             caixa->SetPosition(Vector2(x, kGradeEm));
-            c.caixa = caixa->AddComponent<DrawCartaoComponent>(static_cast<int>(passo) - kFolgaDaCelula, kAlturaDaCelula, kParada,
-                                                               kComCursor, kOrdemDaCelula);
+            c.caixa = caixa->AddComponent<DrawCartaoComponent>(static_cast<int>(passo) - kFolgaDaCelula,
+                                                               static_cast<int>(entreLinhas) - kFolgaDaCelula, kParada, kComCursor,
+                                                               kOrdemDaCelula);
             c.caixa->SetCantoneiras(false);
             mCena.AddActor(std::move(caixa));
 
-            // O icone e o texto, lado a lado, no meio da celula.
-            const float larguraDoTexto = mLugar.metade ? 46.0f : 66.0f;
+            // O icone e o texto no meio da celula: lado a lado, ou, em dupla, um em cima do outro.
+            const float larguraDoTexto = mLugar.metade ? passo - static_cast<float>(kFolgaDaCelula) : 66.0f;
             const float comeco = x - (kLadoDoIcone + larguraDoTexto) / 2.0f;
+            c.doIcone = mLugar.metade ? Vector2(0.0f, -10.0f) : Vector2(comeco + kLadoDoIcone / 2.0f - x, 0.0f);
+            c.doTexto = mLugar.metade ? Vector2(0.0f, 25.0f) : Vector2(comeco + kLadoDoIcone + larguraDoTexto / 2.0f + 2.0f - x, 0.0f);
             auto icone = std::make_unique<Actor>(&mCena);
-            icone->SetPosition(Vector2(comeco + kLadoDoIcone / 2.0f, kGradeEm));
             c.icone = icone->AddComponent<DrawSpriteComponent>(Caminhos::Asset(Cosmeticos::Icone(*c.item)), kOrdemDoIcone);
             c.icone->SetEscalaPropria(kIconeNaTela);
             mCena.AddActor(std::move(icone));
-            c.texto = CriarTexto(mCena, mFonte, " ", Vector2(comeco + kLadoDoIcone + larguraDoTexto / 2.0f + 2.0f, kGradeEm),
-                                 mLugar.metade ? 15 : 20, static_cast<int>(larguraDoTexto), 28, kOrdemDoTextoDaCelula);
+            c.texto = CriarTexto(mCena, mFonte, " ", Vector2(x, kGradeEm), mLugar.metade ? 15 : 20,
+                                 static_cast<int>(larguraDoTexto), mLugar.metade ? 20 : 28, kOrdemDoTextoDaCelula);
             mCelulas.push_back(c);
         }
     }
@@ -206,7 +244,7 @@ void ListaDeCosmeticos::CriarAGrade() {
     recorte->AddComponent<DrawRecorteComponent>(std::nullopt, kOrdemDoFimDoRecorte);
     mCena.AddActor(std::move(recorte));
 
-    const float tudo = kEntreLinhas * static_cast<float>(QuadroDosCosmeticos::Linhas(catalogo));
+    const float tudo = entreLinhas * static_cast<float>(QuadroDosCosmeticos::Linhas(catalogo));
     if (tudo > kAlturaDaGrade) {
         const float x = mLugar.meio + mLugar.largura / 2.0f + kBarraAoLado;
         auto trilho = std::make_unique<Actor>(&mCena);
@@ -224,17 +262,18 @@ void ListaDeCosmeticos::CriarAGrade() {
 
 void ListaDeCosmeticos::Rolar(const float deltaTime) {
     const int linhas = QuadroDosCosmeticos::Linhas(Cosmeticos::Carregados());
-    const float ate = QuadroDosCosmeticos::Rolagem(mRolagem, mCursor.linha, linhas, kEntreLinhas, kAlturaDaGrade, kEspia);
+    const float entreLinhas = kEntreLinhasDe(mLugar.metade);
+    const float ate = QuadroDosCosmeticos::Rolagem(mRolagem, mCursor.linha, linhas, entreLinhas, kAlturaDaGrade, kEspia);
     mRolagem += (ate - mRolagem) * (1.0f - std::exp(-kPressaDaRolagem * deltaTime));
     for (const Celula& c : mCelulas) {
-        const float y = kGradeEm + kEntreLinhas * (static_cast<float>(c.onde.linha) + 0.5f) - mRolagem;
-        for (DrawComponent* parte : std::initializer_list<DrawComponent*>{c.caixa, c.icone, c.texto}) {
-            Actor* dono = parte->GetOwner();
-            dono->SetPosition(Vector2(dono->GetPosition().x, y));
-        }
+        Actor* caixa = c.caixa->GetOwner();
+        const Vector2 meio(caixa->GetPosition().x, kGradeEm + entreLinhas * (static_cast<float>(c.onde.linha) + 0.5f) - mRolagem);
+        caixa->SetPosition(meio);
+        c.icone->GetOwner()->SetPosition(meio + c.doIcone);
+        c.texto->GetOwner()->SetPosition(meio + c.doTexto);
     }
     if (!mBarra) return;
-    const float tudo = kEntreLinhas * static_cast<float>(linhas);
+    const float tudo = entreLinhas * static_cast<float>(linhas);
     Actor* barra = mBarra->GetOwner();
     barra->SetPosition(Vector2(barra->GetPosition().x, kGradeEm + kAlturaDaGrade * (mRolagem + kAlturaDaGrade / 2.0f) / tudo));
 }
@@ -251,6 +290,16 @@ void ListaDeCosmeticos::Provar() {
                                       [](const auto* i) { return i->lugar == Cosmeticos::Lugar::Cabeca; });
     PorACara(mGame->Formado(mQuem) && !deChapeu);
     mEnfeites->Vestir(veste);
+    const auto daTela = [&](const Cosmeticos::Lugar lugar) {
+        const auto e = std::find_if(veste.begin(), veste.end(), [&](const auto* i) { return i->lugar == lugar; });
+        return e == veste.end() ? nullptr : *e;
+    };
+    const auto moldura = CosmeticosDaTela::Moldura(*mGame, daTela(Cosmeticos::Lugar::Moldura));
+    mMoldura->Vestir(moldura, moldura);
+    const Cosmeticos::Item* barra = daTela(Cosmeticos::Lugar::Barra);
+    const auto roupa = CosmeticosDaTela::Barra(*mGame, barra);
+    mBarraDaNota->Vestir(roupa, roupa);
+    mBarraDaNota->SetIsVisible(barra != nullptr);
 }
 
 void ListaDeCosmeticos::Escrever() {
@@ -341,7 +390,11 @@ void ListaDeCosmeticos::AndarNoProvador(const float deltaTime) {
     // De um lado ao outro, freando nas pontas: o rastro e o mascote precisam de caminho.
     mPasseio += deltaTime * kVoltasPorSegundo;
     const float ate = mLugar.largura / 2.0f - kMargemDoPasseio;
-    mAluno->SetPosition(Vector2(mLugar.meio + ate * Math::Sin(mPasseio * Math::TwoPi), kProvadorEm + kAlunoAbaixoDoMeio));
+    const float sobe = mBarraDaNota->IsVisible() ? 1.0f : 0.0f;
+    mSubiu += (sobe - mSubiu) * (1.0f - std::exp(-kPressaDaSubida * deltaTime));
+    mAluno->SetPosition(Vector2(mLugar.meio + ate * Math::Sin(mPasseio * Math::TwoPi),
+                                kProvadorEm + kAlunoAbaixoDoMeio - kSobeComABarra * mSubiu));
+    MoverANota(deltaTime);
     mProximaFala -= deltaTime;
     if (mProximaFala <= 0.0f) {
         mProximaFala = kEntreFalas;
@@ -371,4 +424,13 @@ void ListaDeCosmeticos::AndarNoProvador(const float deltaTime) {
                              SDL_Rect{static_cast<int>(d.x) - kLadoDaDuvida / 2, static_cast<int>(d.y) - kLadoDaDuvida / 2,
                                       kLadoDaDuvida, kLadoDaDuvida}, 1.0f, false});
     }
+}
+
+void ListaDeCosmeticos::MoverANota(const float deltaTime) {
+    mTempoDaNota += deltaTime;
+    // Passa das pontas, e para nelas: sobra tempo para ver o 100.
+    const float vai = 0.5f - 0.7f * std::cos(Math::TwoPi * mTempoDaNota / kVoltaDaNota);
+    const float nota = std::clamp(vai, 0.0f, 1.0f) * 100.0f;
+    const BarraDaNota::Tom tom = BarraDaNota::Cor(nota);
+    mBarraDaNota->SetNota(nota, {tom.r, tom.g, tom.b, 255}, nota < BarraDaNota::kMarcaDoExame, Nota::ECheia(nota));
 }

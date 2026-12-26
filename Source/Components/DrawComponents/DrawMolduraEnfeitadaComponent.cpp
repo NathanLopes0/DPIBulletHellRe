@@ -1,0 +1,89 @@
+//
+// A moldura dos cosmeticos.
+//
+
+#include "DrawMolduraEnfeitadaComponent.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "Recortando.h"
+#include "../../Interface/Destaque.h"
+#include "../../Interface/EnfeitesDaTela.h"
+#include "../../Motor/Daltonizar.h"
+
+using namespace EnfeitesDaTela;
+
+namespace {
+    /// Mais apagada que os tiros e que o aluno: ela fica no canto do olho de quem desvia.
+    constexpr Uint8 kLuz = 200;
+}
+
+DrawMolduraEnfeitadaComponent::DrawMolduraEnfeitadaComponent(Actor* owner, const int drawOrder)
+    : DrawComponent(owner, drawOrder) {}
+
+void DrawMolduraEnfeitadaComponent::Update(const float deltaTime) { mTempo += deltaTime; }
+
+void DrawMolduraEnfeitadaComponent::Draw(SDL_Renderer* renderer) {
+    if (!IsVisible()) return;
+    constexpr int alturaDoRodape = kAlturaDoRodape * kEscala;
+    if (mVitrine) {
+        const auto& [c, colunas] = *mVitrine;
+        const Recortando recorte(renderer, c);
+        const int linhas = (c.h + kEscala - 1) / kEscala, largura = colunas * kEscala;
+        const int de = AlturaDaVitrine(mTempo, linhas);
+        DesenharLado(renderer, 0, {kLado - colunas, de, colunas, linhas}, static_cast<float>(c.x), static_cast<float>(c.y));
+        DesenharLado(renderer, 1, {0, de, colunas, linhas}, static_cast<float>(c.x + c.w - largura), static_cast<float>(c.y));
+        DesenharRodape(renderer, {c.x + largura, c.y + (kAlturaDoLado - de) * kEscala - alturaDoRodape, c.w - 2 * largura, alturaDoRodape});
+        return;
+    }
+    int w = 0, h = 0;
+    SDL_RenderGetLogicalSize(renderer, &w, &h);
+    if (w <= 0 || h <= 0) return;
+    constexpr int trilho = kTrilho * kEscala;
+    DesenharLado(renderer, 0, {kFora, 0, kTrilho, kAlturaDoLado}, 0.0f, 0.0f);
+    DesenharLado(renderer, 1, {0, 0, kTrilho, kAlturaDoLado}, static_cast<float>(w - trilho), 0.0f);
+    DesenharRodape(renderer, {trilho, h - alturaDoRodape, w - 2 * trilho, alturaDoRodape});
+    DesenharForaDoJogo(renderer, w, h);
+}
+
+void DrawMolduraEnfeitadaComponent::DesenharLado(SDL_Renderer* r, const std::size_t qual, const SDL_Rect& pedaco, const float x,
+                                                 const float y) const {
+    const Lado& lado = mLados[qual];
+    if (!lado.textura) return;
+    const int quadro = lado.quadros > 1 ? Destaque::QuadroEm(mTempo, lado.porSegundo, lado.quadros) : 0;
+    const SDL_Rect src{quadro * kLarguraDaMoldura + (qual == 0 ? 0 : kLado) + pedaco.x, pedaco.y, pedaco.w, pedaco.h};
+    const SDL_FRect destino{x, y, static_cast<float>(pedaco.w * kEscala), static_cast<float>(pedaco.h * kEscala)};
+    // A textura e do cache, e outro desenho pode te-la deixado de outra cor.
+    Daltonizar::Tinto(lado.textura, kLuz, kLuz, kLuz);
+    SDL_RenderCopyF(r, lado.textura, &src, &destino);
+}
+
+void DrawMolduraEnfeitadaComponent::DesenharRodape(SDL_Renderer* r, const SDL_Rect& faixa) const {
+    const int meio = faixa.x + faixa.w / 2;
+    for (std::size_t qual = 0; qual < mLados.size(); ++qual) {
+        SDL_Texture* textura = mLados[qual].rodape;
+        int w = 0;
+        if (!textura || SDL_QueryTexture(textura, nullptr, nullptr, &w, nullptr) != 0 || w <= 0) continue;
+        Daltonizar::Tinto(textura, kLuz, kLuz, kLuz);
+        const Recortando recorte(r, qual == 0 ? SDL_Rect{faixa.x, faixa.y, meio - faixa.x, faixa.h}
+                                              : SDL_Rect{meio, faixa.y, faixa.x + faixa.w - meio, faixa.h});
+        for (int x = faixa.x; x < faixa.x + faixa.w; x += w * kEscala) {
+            const SDL_Rect destino{x, faixa.y, w * kEscala, faixa.h};
+            SDL_RenderCopy(r, textura, nullptr, &destino);
+        }
+    }
+}
+
+void DrawMolduraEnfeitadaComponent::DesenharForaDoJogo(SDL_Renderer* r, const int w, const int h) const {
+    int larguraReal = 0, alturaReal = 0;
+    if (SDL_GetRenderTarget(r) || SDL_GetRendererOutputSize(r, &larguraReal, &alturaReal) != 0) return;
+    const float sobra = SobraDoLado(larguraReal, alturaReal, w, h);
+    const int colunas = std::min(kFora, static_cast<int>(std::ceil(sobra / static_cast<float>(kEscala))));
+    if (colunas <= 0) return;
+    // Sem a janela do jogo, as coordenadas comecam no canto do monitor. O tamanho logico a poe de volta.
+    SDL_RenderSetViewport(r, nullptr);
+    DesenharLado(r, 0, {kFora - colunas, 0, colunas, kAlturaDoLado}, sobra - static_cast<float>(colunas * kEscala), 0.0f);
+    DesenharLado(r, 1, {kTrilho, 0, colunas, kAlturaDoLado}, sobra + static_cast<float>(w), 0.0f);
+    SDL_RenderSetLogicalSize(r, w, h);
+}

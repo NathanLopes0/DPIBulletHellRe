@@ -1665,11 +1665,14 @@ void Game::RegistrarFimDoSemestre() {
 
         Progresso& progresso = mSessoes[quem].progresso;
         const bool recorde = progresso.RegistrarSemestre(marca, ModoDoRecorde());
-        const auto cosmeticos = std::count_if(Cosmeticos::kLugares.begin(), Cosmeticos::kLugares.end(), [&](const auto lugar) {
-            return CosmeticoDe(quem, lugar) != nullptr;
-        });
+        int cosmeticos = 0, naPersonagem = 0;
+        for (const Cosmeticos::Lugar lugar : Cosmeticos::kLugares) {
+            if (!CosmeticoDe(quem, lugar)) continue;
+            ++cosmeticos;
+            if (Cosmeticos::NaPersonagem(lugar)) ++naPersonagem;
+        }
         const std::vector<RecordeDoSemestre::Mencao> novas =
-            progresso.RegistrarMencoes(marca, Semestre::JeitoDe(*mSemestre, quem, static_cast<int>(cosmeticos)));
+            progresso.RegistrarMencoes(marca, Semestre::JeitoDe(*mSemestre, quem, cosmeticos, naPersonagem));
         mFrasesDoFimDoSemestre[quem] = RecordeDoSemestre::FraseDoFim(recorde, novas);
         SDL_Log("SEMESTRE: %d de %d, CR %.2f%s; %zu mencao(oes) nova(s); %d hora(s) complementar(es).", marca.aprovadas,
                 marca.provas, static_cast<double>(marca.cr), recorde ? ", recorde novo" : "", novas.size(), mHorasDoFimDoSemestre);

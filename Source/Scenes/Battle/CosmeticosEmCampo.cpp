@@ -5,9 +5,13 @@
 #include "CosmeticosEmCampo.h"
 
 #include <algorithm>
+#include <memory>
+#include <utility>
 
 #include "Battle.h"
+#include "FaixaDaNota.h"
 #include "ProjectileManager.h"
+#include "../CosmeticosDaTela.h"
 #include "../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Actors/Player/Player.h"
 #include "../../Aluno/CosmeticosArquivo.h"
@@ -17,6 +21,8 @@ namespace {
     /// Na frente do fundo e atras dos poderes do semestre (30), dos tiros e do aluno: nada daqui esconde um
     /// projetil.
     constexpr int kOrdem = 26;
+    /// Logo acima da moldura do campo (40), que ela enfeita, e atras de tudo o que se mexe.
+    constexpr int kOrdemDaMoldura = 41;
 
     std::vector<const Cosmeticos::Item*> DoAluno(const Battle& batalha, const std::size_t quem) {
         return Cosmeticos::Usando(Cosmeticos::Carregados(), batalha.GetGame()->ArmarioDe(quem));
@@ -37,6 +43,25 @@ CosmeticosEmCampo::CosmeticosEmCampo(Battle& batalha) {
         if (usa.empty() || !batalha.Jogadores()[quem]) continue;
         mAlunos.back() = std::make_unique<EnfeitesDoAluno>(batalha, batalha.FonteDoPlacar(), *batalha.Jogadores()[quem], kOrdem);
         mAlunos.back()->Vestir(usa);
+    }
+    VestirATela(batalha);
+}
+
+void CosmeticosEmCampo::VestirATela(Battle& batalha) {
+    Game& jogo = *batalha.GetGame();
+    const bool dupla = batalha.Jogadores().size() > 1;
+    const auto dosDois = [&](const Cosmeticos::Lugar lugar) {
+        return Cosmeticos::PorLado(jogo.CosmeticoDe(0, lugar), dupla ? jogo.CosmeticoDe(1, lugar) : nullptr);
+    };
+    if (const auto m = dosDois(Cosmeticos::Lugar::Moldura); m[0]) {
+        auto ator = std::make_unique<Actor>(&batalha);
+        ator->AddComponent<DrawMolduraEnfeitadaComponent>(kOrdemDaMoldura)
+            ->Vestir(CosmeticosDaTela::Moldura(jogo, m[0]), CosmeticosDaTela::Moldura(jogo, m[1]));
+        batalha.AddActor(std::move(ator));
+    }
+    const auto b = dosDois(Cosmeticos::Lugar::Barra);
+    if (FaixaDaNota* faixa = batalha.Faixa(); faixa && b[0]) {
+        faixa->Vestir(CosmeticosDaTela::Barra(jogo, b[0]), CosmeticosDaTela::Barra(jogo, b[1]));
     }
 }
 
