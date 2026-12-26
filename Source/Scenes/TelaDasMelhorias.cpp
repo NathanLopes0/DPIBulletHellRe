@@ -4,8 +4,6 @@
 
 #include "TelaDasMelhorias.h"
 
-#include <string>
-
 #include <SDL_scancode.h>
 
 #include "FundoDeCena.h"
@@ -49,8 +47,7 @@ void TelaDasMelhorias::Load() {
     for (std::size_t quem = 0; quem < mGame->QuantosJogadores(); ++quem) semFicha = semFicha || !mGame->ProgressoEGravado(quem);
     CriarTexto(*this, mFonte.get(), "HORAS COMPLEMENTARES", Vector2(meio, 48.0f), 42, static_cast<int>(largura), 52, kOrdemDoTexto);
     CriarTexto(*this, mFonte.get(),
-               std::string("Toda prova rende horas, menos a de nota zerada. ") +
-                   (semFicha ? "Sem matrícula, as melhorias valem só até sair." : "As melhorias ficam para sempre."),
+               semFicha ? "Sem matrícula, as melhorias valem só até sair." : "As melhorias ficam para sempre.",
                Vector2(meio, 92.0f), 20, static_cast<int>(largura), 28, kOrdemDoTexto)->SetColor(Color::LightBlue);
 
     if (!emDupla) {
