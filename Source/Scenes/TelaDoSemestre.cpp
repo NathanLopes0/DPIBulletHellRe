@@ -134,7 +134,7 @@ void TelaDoSemestre::Load() {
 
 void TelaDoSemestre::CriarOpcoes() {
     std::vector<std::pair<Opcao, const char*>> quais{{Opcao::Prova, "PRÓXIMA PROVA"}};
-    if (QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) quais.emplace_back(Opcao::Poderes, "VER PODERES");
+    if (QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) quais.emplace_back(Opcao::Poderes, "VER APRENDIZADOS");
     if (!Semestre::Carregadas().horas.Vazia()) quais.emplace_back(Opcao::Horas, "HORAS COMPLEMENTARES");
     // Sem guardar, quem tranca e o Botao 2.
     if (mGame->SemestreEstaGuardado()) quais.emplace_back(Opcao::Trancar, "TRANCAR O SEMESTRE");
@@ -311,7 +311,7 @@ void TelaDoSemestre::MostrarRodape() {
         } else {
             acoes = {Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kParaOsLados),
                      {Painel::Jogador::Um, Painel::Botao::Um, "confirmar"}};
-            if (QuadroDosPoderes::TemOQueVer(*a)) acoes.push_back({Painel::Jogador::Um, Painel::Botao::Tres, "ver poderes"});
+            if (QuadroDosPoderes::TemOQueVer(*a)) acoes.push_back({Painel::Jogador::Um, Painel::Botao::Tres, "ver aprendizados"});
         }
         acoes.push_back({Painel::Jogador::Um, Painel::Botao::Dois,
                          mGame->SemestreEstaGuardado() ? "sair e continuar depois" : "trancar o semestre"});
