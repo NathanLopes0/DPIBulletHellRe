@@ -35,11 +35,17 @@ disciplina INF 216.
 |---|---|
 | **Windows** | [`DPIBulletHellRe-windows.zip`](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre) |
 | **Linux** | [`DPIBulletHellRe-linux.tar.gz`](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/linux-master) |
+| **Mac** (chip Apple ou Intel) | [`DPIBulletHellRe-mac.zip`](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/mac-master) |
 | **Super Nintendo** | [`DPI-Bullet-Hell-SNES.sfc`](snes/rom/DPI-Bullet-Hell-SNES.sfc), uma versão à parte ([mais abaixo](#versão-super-nintendo)) |
 
 É só descompactar e abrir. As versões de Windows e Linux saem sempre da `master` e **se
 atualizam ao abrir**: se há uma versão nova, o jogo a baixa, troca os arquivos e abre de
 novo, sem mexer nas fichas em `Saves/`. Sem internet, ele abre na versão que tem.
+
+A do **Mac** também sai da `master`, mas não se atualiza sozinha: baixe de novo e troque o
+aplicativo. Da primeira vez o macOS o bloqueia, porque ele não tem a assinatura paga da
+Apple: feche o aviso e clique em **Abrir Mesmo Assim** em Ajustes do Sistema > Privacidade
+e Segurança.
 
 ## Como jogar
 

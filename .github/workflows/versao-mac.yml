@@ -1,0 +1,187 @@
+# A VERSAO DO MAC, sempre na mesma pagina, pela master:
+#   https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/mac-master
+#
+# A cada push na master que mexe no jogo: compila o aplicativo universal (Ferramentas/executavel-mac.sh),
+# abre-o num Mac com chip Apple e num com Intel, e troca o .zip da pagina.
+#
+# Num pull request que mexe no pacote do Mac, compila e testa, sem publicar: o .zip fica nos
+# Artifacts da execucao.
+#
+# O numero e o mesmo da versao do Windows (versao-de-teste.yml).
+name: Versao do Mac
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "**.md"
+      - "Documentacao/**"
+      - "tests/**"
+      - "Ferramentas/linha-de-base/**"
+      - "Ferramentas/linha-de-base-semestre/**"
+      - ".github/workflows/testes.yml"
+      - ".github/workflows/versao-de-teste.yml"
+      - ".github/workflows/versao-linux.yml"
+      - "Ferramentas/pacote-de-teste/**"
+      - "Ferramentas/pacote-linux/**"
+  pull_request:
+    paths:
+      - ".github/workflows/versao-mac.yml"
+      - "Ferramentas/executavel-mac.sh"
+      - "Source/Motor/Caminhos*"
+      - "Source/Motor/SistemaDoAtualizadorMac.cpp"
+
+# Uma publicacao por vez, sem interromper a que ja esta trocando os arquivos da pagina.
+concurrency:
+  group: versao-mac-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    name: Compilar para Mac
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # o numero e a ordem da versao contam os commits
+
+      - name: Ferramentas
+        run: |
+          command -v ninja || brew install ninja
+          cmake --version
+
+      - name: O SDL2 ja compilado
+        uses: actions/cache@v4
+        with:
+          path: build-pacotes/sdl-mac
+          key: sdl-mac-15-${{ hashFiles('Ferramentas/executavel-mac.sh') }}
+
+      # Sem conseguir ler a publicada, para aqui: seguir recomecaria a contagem.
+      - name: Numero da versao
+        run: |
+          # O versao.txt do Windows some da pagina por um instante enquanto e trocado.
+          for vez in 1 2 3 4; do
+            if erro="$(gh release download teste-semestre -p versao.txt -D publicada 2>&1)"; then break; fi
+            echo "$erro"
+            [[ "$erro" != *"release not found"* ]] || break
+            [ "$vez" -lt 4 ] || exit 1
+            sleep 15
+          done
+          versao="$(python3 Ferramentas/proxima-versao.py publicada/versao.txt)"
+          echo "Versao $versao"
+          echo "VERSAO=$versao" >> "$GITHUB_ENV"
+
+      - name: Compilar e montar o pacote
+        run: bash Ferramentas/executavel-mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versao-mac
+          path: |
+            dist/DPIBulletHellRe-mac.zip
+            dist/versao.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  abrir:
+    name: Abrir o jogo (${{ matrix.nome }})
+    needs: compilar
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: chip Apple, maquina: macos-15, processador: arm64 }
+          - { nome: Intel, maquina: macos-15-intel, processador: x86_64 }
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: versao-mac
+          path: publicado
+
+      # Longe do repositorio, para o jogo so achar os Assets de dentro do aplicativo.
+      - name: Jogar uma batalha, abrir o menu e conferir os saves
+        run: |
+          [ "$(uname -m)" = "${{ matrix.processador }}" ]
+          mkdir -p /tmp/jogo /tmp/fotos
+          ditto -x -k publicado/DPIBulletHellRe-mac.zip /tmp/jogo
+          app="/tmp/jogo/DPIBulletHellRe-mac/DPI Bullet Hell.app"
+          codesign --verify --deep --strict "$app"
+          SDL_AUDIODRIVER=dummy "$app/Contents/MacOS/DPIBulletHellRe" --batalha 0 --semente 1 --passo 0.016 \
+            --piloto caca --atira --relatorio --fotos 200,600 --fotos-em /tmp/fotos \
+            > /tmp/fotos/luta.txt 2> /tmp/fotos/log.txt || { tail -40 /tmp/fotos/log.txt; exit 1; }
+          grep CAMINHOS /tmp/fotos/log.txt
+          tail -2 /tmp/fotos/luta.txt
+          [ -s /tmp/fotos/foto_00600.bmp ]
+          # O menu, aberto pelo proprio macOS, como quem joga abre.
+          open "$app"
+          sleep 12
+          pgrep -x DPIBulletHellRe
+          screencapture -x /tmp/fotos/tela.png || true
+          pkill -x DPIBulletHellRe
+          ls -R "$HOME/Library/Application Support/DPIBulletHellRe"
+          codesign --verify --deep --strict "$app"   # nada foi gravado dentro dele
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-do-mac-${{ matrix.processador }}
+          path: /tmp/fotos
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publicar:
+    name: Publicar
+    needs: [compilar, abrir]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: mac-master
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: versao-mac
+          path: publicado
+
+      - name: Trocar os arquivos da pagina
+        run: |
+          titulo="DPI Bullet Hell para Mac $(head -1 publicado/versao.txt)"
+          cat > notas.md <<'NOTAS'
+          Gerada a cada mudança da master, para Mac com chip Apple ou Intel (macOS 10.15 ou mais novo).
+
+          1. Baixe o `DPIBulletHellRe-mac.zip`, abra-o e arraste o **DPI Bullet Hell** para a pasta Aplicativos.
+          2. Abra o jogo. Da primeira vez o macOS o bloqueia, porque ele não tem a assinatura paga da Apple: feche o aviso, sem mover para o Lixo.
+          3. Em **Ajustes do Sistema > Privacidade e Segurança**, desça até Segurança e clique em **Abrir Mesmo Assim**.
+
+          Dali em diante ele abre com dois cliques. Esta versão não se atualiza sozinha: para atualizar, baixe de novo e troque o aplicativo. O progresso continua.
+          NOTAS
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Uma execucao antiga rodada de novo nao pode voltar a pagina para tras.
+            if gh release download "$TAG" -p versao.txt -D atual 2>/dev/null; then
+              la="$(sed -n 's/^ordem: \([0-9]*\).*/\1/p' atual/versao.txt)"
+              if [ "${la:-0}" -gt "$(git rev-list --count HEAD)" ]; then
+                echo "A pagina ja tem uma versao mais nova ($(head -1 atual/versao.txt))."
+                exit 0
+              fi
+            fi
+          else
+            gh release create "$TAG" --latest=false --target "$GITHUB_SHA" --title "$titulo" --notes-file notas.md
+          fi
+          gh release upload "$TAG" publicado/DPIBulletHellRe-mac.zip --clobber
+          gh release upload "$TAG" publicado/versao.txt --clobber
+          gh release edit "$TAG" --title "$titulo" --notes-file notas.md

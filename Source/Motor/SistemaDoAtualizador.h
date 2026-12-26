@@ -9,7 +9,7 @@
 #include <optional>
 #include <string>
 
-/// Um .cpp por sistema (SistemaDoAtualizadorWindows.cpp e SistemaDoAtualizadorLinux.cpp).
+/// Um .cpp por sistema (SistemaDoAtualizadorWindows.cpp, ...Linux.cpp e ...Mac.cpp).
 namespace SistemaDoAtualizador {
     namespace fs = std::filesystem;
 

@@ -22,6 +22,8 @@ namespace {
     const char* kMarcador = "Assets";
 
     std::string gBase;
+    /// Onde fica a pasta Saves; vazia, e a gBase.
+    std::string gBaseDosSaves;
     bool gInicializado = false;
 
     /// Esta e a unica funcao que olha o disco.
@@ -45,6 +47,15 @@ bool Inicializar() {
         gBase = ProcurarSubindo(partida, kMaxNiveis, TemAssets);
         if (!gBase.empty()) {
             SDL_Log("CAMINHOS: base em %s (achada a partir do executavel)", gBase.c_str());
+#ifdef __APPLE__
+            // ~/Library/Application Support/DPIBulletHellRe/
+            if (DentroDeUmApp(gBase)) {
+                if (char* daConta = SDL_GetPrefPath(nullptr, "DPIBulletHellRe")) {
+                    gBaseDosSaves = daConta;
+                    SDL_free(daConta);
+                }
+            }
+#endif
             return true;
         }
     }
@@ -87,7 +98,8 @@ std::string Asset(const std::string& relativo) {
 
 std::string Save(const std::string& relativo) {
 
-    const std::string pasta = Juntar(gBase.empty() ? ".." : gBase, "Saves");
+    const std::string& base = gBaseDosSaves.empty() ? gBase : gBaseDosSaves;
+    const std::string pasta = Juntar(base.empty() ? ".." : base, "Saves");
 
     std::error_code ec;
     std::filesystem::create_directories(pasta, ec);
