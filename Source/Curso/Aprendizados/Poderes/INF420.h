@@ -116,11 +116,16 @@ namespace Aprendizados {
         /// Se o tiro de numero 'n' (0, 1, 2... dos que a alucinacao viu) e falso: um em cada kUmEmCada.
         constexpr int kUmEmCada = 5;
         bool Falso(int n);
-        /// O falso so desbota, sem nada em volta: 't' s depois de virar falso, quanto dele se ve (1 a
+        /// O falso desbota, com um contorno fino que pulsa: 't' s depois de virar falso, quanto dele se ve (1 a
         /// kDesbotado).
         float Opacidade(float t);
         constexpr float kDesbotar = 0.25f;
         constexpr float kDesbotado = 0.3f;
+        /// A luz do contorno 't' s depois de virar falso: vai e volta entre kPulsoFraco e 1, uma vez a cada
+        /// kPulso (s). Nunca apaga: o falso se reconhece em qualquer momento.
+        float LuzDoContorno(float t);
+        constexpr float kPulso = 0.7f;
+        constexpr float kPulsoFraco = 0.25f;
     }
 
     // ---- O aprendizado por reforco (INF 420): gastar o Ponto Extra na hora certa traz a proxima estrela ----

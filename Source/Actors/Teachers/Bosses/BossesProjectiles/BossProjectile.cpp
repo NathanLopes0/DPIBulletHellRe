@@ -52,8 +52,8 @@ void BossProjectile::Reset() {
         anim->SetColor(255, 255, 255);
         // O brilho de quem ia num aluno (Battle::MarcarOCaminhoDosAlunos) nao volta do pool.
         anim->DefinirBrilho(false);
-        // Nem a transparencia do tiro falso.
-        anim->DefinirOpacidade(1.0f);
+        // Nem o fantasma do tiro falso.
+        anim->TirarFantasma();
     }
     mCaminhos = 0;
 }

@@ -86,6 +86,10 @@ namespace Aprendizados {
         return 1.0f - (1.0f - kDesbotado) * std::clamp(t / kDesbotar, 0.0f, 1.0f);
     }
 
+    float Alucinacao::LuzDoContorno(const float t) {
+        return kPulsoFraco + (1.0f - kPulsoFraco) * (0.5f + 0.5f * std::cos(Math::TwoPi * t / kPulso));
+    }
+
     // ---- O aprendizado por reforco ----
 
     float Reforco::Onda(const int recompensa) { return kOnda + kPorAcerto * static_cast<float>(recompensa); }

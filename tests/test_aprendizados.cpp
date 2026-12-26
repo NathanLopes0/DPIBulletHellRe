@@ -1505,6 +1505,10 @@ TEST_CASE("Aprendizados: na alucinacao, um em cada cinco tiros e falso, e o fals
     // Transparente o bastante para nao parecer um tiro de verdade, mas nunca invisivel.
     CHECK(kDesbotado > 0.15f);
     CHECK(kDesbotado < 0.5f);
+    CHECK(LuzDoContorno(0.0f) == doctest::Approx(1.0f));
+    CHECK(LuzDoContorno(kPulso / 2.0f) == doctest::Approx(kPulsoFraco));
+    CHECK(LuzDoContorno(kPulso) == doctest::Approx(1.0f));
+    CHECK(kPulsoFraco > 0.1f);
     CHECK(kRitmo.duracao < kRitmo.periodo);
 }
 

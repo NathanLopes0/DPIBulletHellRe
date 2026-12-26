@@ -1569,8 +1569,8 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   refletores âmbar no alto da faixa — apaga.
 - **alucinação** (campo). *Joga*: a cada 12 s, por 2,5 s, o professor alucina:
   um em cada cinco tiros dele vira falso e passa pelo aluno sem acertar. Os que
-  nascem nesse tempo também. *Se vê*: o tiro falso desbota (fica a 30% e perde
-  o contorno), sem nada desenhado em volta; o carimbo `alucinação` sai em cima do
+  nascem nesse tempo também. *Se vê*: o tiro falso desbota (fica a 30%) e
+  ganha um contorno roxo fino, que pulsa; o carimbo `alucinação` sai em cima do
   professor. Era um em cada três, com cópias fantasmas e um `?`: poluía a tela e
   tirava tiro demais.
 - **retropropagação** (tiro; passo 7). *Joga*: cada acerto que o aluno sofre

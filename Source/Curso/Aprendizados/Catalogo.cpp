@@ -212,7 +212,7 @@ namespace Aprendizados {
              "Uma grade em volta de você barra os tiros.",
              {{Icone::Espera, "a cada 15 s"}, {Icone::Duracao, "por 5 s"}, {Icone::Escudo, "até 3 tiros"}}},
             {Id::Alucinacao, "alucinacao", "INF420", "alucinação", "alucinação", Tipo::Campo,
-             "Alguns tiros do professor ficam transparentes e não acertam você.",
+             "Os tiros do professor com contorno roxo não acertam você.",
              {{Icone::Espera, "a cada 12 s"}, {Icone::Duracao, "por 2,5 s"}, {Icone::Tiro, "1 em cada 5"}}},
             {Id::Reforco, "reforco", "INF420", "aprendizado por reforço", "reforço", Tipo::PontoExtra,
              "Gaste com muitos tiros em campo: limpa mais e adianta a próxima estrela.",

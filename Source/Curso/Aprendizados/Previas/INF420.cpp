@@ -256,8 +256,10 @@ namespace Aprendizados {
                 const float x = kProfX + rumoX / norma * d;
                 const float y = kProfY + 0.05f + rumoY / norma * d;
                 if (y > 0.98f || x < 0.02f || x > 0.98f) continue;
-                // O falso desbota, e passa pelo aluno.
-                q.pontos.push_back({falso && t >= kComeca ? Marca::Apagado : Marca::TiroDoProfessor, x, y});
+                // O falso desbota, com um contorno roxo que pulsa, e passa pelo aluno.
+                const bool desbotado = falso && t >= kComeca;
+                q.pontos.push_back({desbotado ? Marca::Apagado : Marca::TiroDoProfessor, x, y});
+                if (desbotado) Circulo(q, Marca::Professor, x, y, 0.024f + 0.008f * Alucinacao::LuzDoContorno(t), 10);
             }
             q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
             if (q.rotulos.size() > static_cast<size_t>(kRotulos)) q.rotulos.resize(static_cast<size_t>(kRotulos));

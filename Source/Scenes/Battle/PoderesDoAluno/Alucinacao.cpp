@@ -1,6 +1,6 @@
 //
 // A alucinacao (INF 420, o Julio) valendo na luta: o professor alucina, e um em cada cinco tiros e falso.
-// O falso so desbota: nada e desenhado em volta dele, para o campo continuar limpo.
+// O falso desbota e leva um contorno roxo fino, que pulsa: nada mais em volta, para o campo continuar limpo.
 //
 
 #include "Campo.h"
@@ -22,6 +22,8 @@ namespace {
 
     /// O lilas do que nao existe: o das cartas de campo.
     constexpr SDL_Color kLilas{200, 160, 255, 255};
+    /// O roxo do contorno do tiro falso.
+    constexpr SDL_Color kRoxo{170, 90, 255, 255};
 
     class Alucinacao final : public Poder {
     public:
@@ -48,7 +50,9 @@ namespace {
                                          }),
                           mFalsos.end());
             for (const Falso& f : mFalsos) {
-                if (auto* desenho = f.tiro->GetComponent<DrawAnimatedComponent>()) desenho->DefinirOpacidade(Opacidade(t - f.desde));
+                if (auto* desenho = f.tiro->GetComponent<DrawAnimatedComponent>()) {
+                    desenho->DefinirFantasma(Opacidade(t - f.desde), ComAlfa(kRoxo, LuzDoContorno(t - f.desde)));
+                }
             }
         }
 
@@ -68,7 +72,7 @@ namespace {
             }
         }
 
-        /// Nada em volta do falso: quem o mostra e a transparencia dele (Atualizar).
+        /// Nada em volta do falso: quem o mostra e o proprio desenho dele (Atualizar).
         void Desenhar(Campo& /*campo*/) override {}
 
         /// Esperando, enche ate a proxima vez; alucinando, acesa, esvaziando.
