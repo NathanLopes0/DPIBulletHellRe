@@ -1568,10 +1568,11 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   sai o carimbo `bloqueado`, e um dos três olhos-de-gato do contador — os
   refletores âmbar no alto da faixa — apaga.
 - **alucinação** (campo). *Joga*: a cada 12 s, por 2,5 s, o professor alucina:
-  um em cada três tiros dele vira falso e passa pelo aluno sem acertar. Os que
-  nascem nesse tempo também. *Se vê*: o tiro falso treme e se desdobra em duas
-  cópias fantasmas, com um `?` pequeno; o carimbo `alucinação` sai em cima do
-  professor.
+  um em cada cinco tiros dele vira falso e passa pelo aluno sem acertar. Os que
+  nascem nesse tempo também. *Se vê*: o tiro falso desbota (fica a 30% e perde
+  o contorno), sem nada desenhado em volta; o carimbo `alucinação` sai em cima do
+  professor. Era um em cada três, com cópias fantasmas e um `?`: poluía a tela e
+  tirava tiro demais.
 - **retropropagação** (tiro; passo 7). *Joga*: cada acerto que o aluno sofre
   volta para o professor — o erro propagando para trás: três Dúvidas saem do
   aluno, uma a cada 0,1 s, miradas no professor mais perto. Uma vez a cada

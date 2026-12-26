@@ -1489,19 +1489,22 @@ TEST_CASE("Aprendizados: os guardrails barram o que encosta na grade, de fora ou
     CHECK(kRitmo.duracao < kRitmo.periodo);
 }
 
-TEST_CASE("Aprendizados: na alucinacao, um em cada tres tiros e falso, e o falso se desdobra") {
+TEST_CASE("Aprendizados: na alucinacao, um em cada cinco tiros e falso, e o falso desbota") {
     using namespace Aprendizados::Alucinacao;
     int falsos = 0;
     for (int n = 0; n < 30; ++n) falsos += Falso(n) ? 1 : 0;
-    CHECK(falsos == 10);
+    CHECK(falsos == 6);
     CHECK(Falso(0));
     CHECK_FALSE(Falso(1));
-    CHECK_FALSE(Falso(2));
-    CHECK(Falso(3));
-    CHECK_FALSE(Falso(-3));
-    CHECK(Desdobrado(0.0f) == doctest::Approx(0.0f));
-    CHECK(Desdobrado(kDesdobrar / 2.0f) == doctest::Approx(0.5f));
-    CHECK(Desdobrado(kDesdobrar * 4.0f) == doctest::Approx(1.0f));
+    CHECK_FALSE(Falso(4));
+    CHECK(Falso(5));
+    CHECK_FALSE(Falso(-5));
+    CHECK(Opacidade(0.0f) == doctest::Approx(1.0f));
+    CHECK(Opacidade(kDesbotar / 2.0f) == doctest::Approx((1.0f + kDesbotado) / 2.0f));
+    CHECK(Opacidade(kDesbotar * 4.0f) == doctest::Approx(kDesbotado));
+    // Transparente o bastante para nao parecer um tiro de verdade, mas nunca invisivel.
+    CHECK(kDesbotado > 0.15f);
+    CHECK(kDesbotado < 0.5f);
     CHECK(kRitmo.duracao < kRitmo.periodo);
 }
 

@@ -1,20 +1,18 @@
 //
-// A alucinacao (INF 420, o Julio) valendo na luta: o professor alucina, e um em cada tres tiros e falso.
+// A alucinacao (INF 420, o Julio) valendo na luta: o professor alucina, e um em cada cinco tiros e falso.
+// O falso so desbota: nada e desenhado em volta dele, para o campo continuar limpo.
 //
 
 #include "Campo.h"
 
 #include <algorithm>
-#include <cmath>
-#include <iterator>
 #include <unordered_map>
 #include <vector>
 
 #include "../Battle.h"
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
-#include "../../../Components/ColliderComponents/CircleColliderComponent.h"
-#include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF420.h"
 
 namespace PoderesDoAluno {
@@ -49,11 +47,14 @@ namespace {
                                                     f.tiro->TempoDeVida() < f.idade;
                                          }),
                           mFalsos.end());
+            for (const Falso& f : mFalsos) {
+                if (auto* desenho = f.tiro->GetComponent<DrawAnimatedComponent>()) desenho->DefinirOpacidade(Opacidade(t - f.desde));
+            }
         }
 
         void AntesDasColisoes(Campo& campo) override {
             // Enquanto ele alucina, cada tiro que aparece conta - os que ja estavam e os que nascem -,
-            // e um em cada tres vira falso antes de chegar no aluno.
+            // e um em cada kUmEmCada vira falso antes de chegar no aluno.
             const float t = Agora();
             if (!kRitmo.Agindo(t)) return;
             for (BossProjectile* p : campo.TirosSoltos()) {
@@ -67,29 +68,8 @@ namespace {
             }
         }
 
-        void Desenhar(Campo& campo) override {
-            DrawLinhasComponent& l = campo.Linhas();
-            const float t = Agora();
-            for (size_t i = 0; i < mFalsos.size(); ++i) {
-                const Falso& f = mFalsos[i];
-                const auto* colisor = f.tiro->GetComponent<CircleColliderComponent>();
-                const Vector2 c = colisor ? colisor->GetCenter() : f.tiro->GetPosition();
-                const float r = colisor ? std::max(4.0f, colisor->GetRadius()) : 8.0f;
-                // Treme e se desdobra em duas copias fantasmas.
-                const float treme = 1.5f * Math::Sin(t * 55.0f + static_cast<float>(i) * 1.7f);
-                const float d = kDesdobra * Desdobrado(t - f.desde) + treme;
-                const SDL_Color fantasma = ComAlfa(kLilas, 0.55f);
-                Circulo(l, c + Vector2(-d, -2.0f), r, fantasma, 10);
-                Circulo(l, c + Vector2(d, -2.0f), r, fantasma, 10);
-                // O '?' pequeno, em traco, em cima a direita.
-                const Vector2 q = c + Vector2(r + 5.0f, -r - 7.0f);
-                const Vector2 pontos[] = {Vector2(-2.5f, -3.0f), Vector2(-1.5f, -4.5f), Vector2(0.5f, -5.0f),
-                                          Vector2(2.5f, -4.0f), Vector2(2.5f, -2.5f), Vector2(0.0f, -1.0f),
-                                          Vector2(0.0f, 1.0f)};
-                for (size_t k = 1; k < std::size(pontos); ++k) l.Acrescentar(q + pontos[k - 1], q + pontos[k], kLilas);
-                l.Preencher(q + Vector2(-1.0f, 2.5f), q + Vector2(1.0f, 4.5f), kLilas);
-            }
-        }
+        /// Nada em volta do falso: quem o mostra e a transparencia dele (Atualizar).
+        void Desenhar(Campo& /*campo*/) override {}
 
         /// Esperando, enche ate a proxima vez; alucinando, acesa, esvaziando.
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {

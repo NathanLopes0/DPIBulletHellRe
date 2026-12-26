@@ -243,30 +243,21 @@ namespace Aprendizados {
             constexpr float kAcaba = 2.6f;
             if (t >= kComeca && t < kComeca + 0.6f) q.rotulos.push_back({"alucinação", kProfX, kProfY - 0.08f});
 
-            // Seis tiros em leque; os que vao no aluno sao os falsos: um em cada tres.
+            // Seis tiros em leque; os que vao no aluno sao os falsos: um em cada cinco.
             constexpr float kRapidez = 0.5f;
             for (int n = 0; n < 6; ++n) {
                 const float sai = 0.15f + 0.3f * static_cast<float>(n);
                 if (t < sai) continue;
                 const bool falso = Alucinacao::Falso(n) && sai + 0.6f >= kComeca && sai < kAcaba;
-                const float rumoX = falso ? (kAlunoX - kProfX) : (n % 3 == 1 ? -0.32f : 0.32f);
+                const float rumoX = falso ? (kAlunoX - kProfX) : (n % 2 == 1 ? -0.32f : 0.32f);
                 const float rumoY = kAlunoY - kProfY;
                 const float norma = std::hypot(rumoX, rumoY);
                 const float d = (t - sai) * kRapidez;
                 const float x = kProfX + rumoX / norma * d;
                 const float y = kProfY + 0.05f + rumoY / norma * d;
                 if (y > 0.98f || x < 0.02f || x > 0.98f) continue;
-                if (!falso || t < kComeca) {
-                    q.pontos.push_back({Marca::TiroDoProfessor, x, y});
-                    continue;
-                }
-                // O falso treme e se desdobra em duas copias fantasmas, com um '?'.
-                const float desdobra = 0.03f * Alucinacao::Desdobrado((t - std::max(sai, kComeca)) / 0.6f);
-                const float treme = 0.004f * std::sin(t * 60.0f + static_cast<float>(n));
-                q.pontos.push_back({Marca::TiroDoProfessor, x + treme, y});
-                q.pontos.push_back({Marca::Apagado, x - desdobra, y - 0.01f});
-                q.pontos.push_back({Marca::Apagado, x + desdobra, y - 0.01f});
-                q.rotulos.push_back({"?", x + 0.04f, y - 0.04f});
+                // O falso desbota, e passa pelo aluno.
+                q.pontos.push_back({falso && t >= kComeca ? Marca::Apagado : Marca::TiroDoProfessor, x, y});
             }
             q.pontos.push_back({Marca::Aluno, kAlunoX, kAlunoY});
             if (q.rotulos.size() > static_cast<size_t>(kRotulos)) q.rotulos.resize(static_cast<size_t>(kRotulos));

@@ -51,6 +51,10 @@ public:
     /// na dupla, o do projetil que vai num aluno (Battle::MarcarOCaminhoDosAlunos).
     void DefinirBrilho(bool ligado, SDL_Color cor = SDL_Color{0, 0, 0, 0}, int alcance = 0);
 
+    /// Quanto deste desenho se ve, de 0 a 1. Abaixo de 1 ele sai sem o contorno e sem o brilho: o tiro falso da
+    /// alucinacao, no semestre (PoderesDoAluno/Alucinacao.cpp).
+    void DefinirOpacidade(const float opacidade) { mOpacidade = opacidade; }
+
     /// O corpo deste desenho em volta do ator, que nao sai do lugar (Balanco.h): inclinado 'inclinacao'
     /// graus para a direita, 'recuo' px para os pes e 'respiro' px mais alto, com os pes no chao.
     void DefinirBalanco(float inclinacao, float recuo, float respiro);
@@ -73,6 +77,7 @@ private:
     float mInclinacao = 0.0f;
     float mRecuo = 0.0f;
     float mRespiro = 0.0f;
+    float mOpacidade = 1.0f;
 
     /// O quadro da folha e o retangulo na tela do desenho de agora; false sem desenho.
     bool QuadroAtual(SDL_Rect& quadro, SDL_Rect& destino) const;

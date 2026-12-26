@@ -109,17 +109,18 @@ namespace Aprendizados {
         int Trecho(Vector2 centro, Vector2 onde);
     }
 
-    // ---- A alucinacao (INF 420): o professor alucina, e um em cada tres tiros e falso ----
+    // ---- A alucinacao (INF 420): o professor alucina, e um em cada cinco tiros e falso ----
     namespace Alucinacao {
         /// A cada 12 s, por 2,5 s.
         constexpr Ritmo kRitmo{6.0f, 12.0f, 2.5f};
-        /// Se o tiro de numero 'n' (0, 1, 2... dos que a alucinacao viu) e falso: um em cada tres.
+        /// Se o tiro de numero 'n' (0, 1, 2... dos que a alucinacao viu) e falso: um em cada kUmEmCada.
+        constexpr int kUmEmCada = 5;
         bool Falso(int n);
-        /// O falso treme e se desdobra em duas copias, a esta distancia dele (px)...
-        constexpr float kDesdobra = 9.0f;
-        /// ...depois de 't' s de falso: o desdobrar (0 a 1).
-        float Desdobrado(float t);
-        constexpr float kDesdobrar = 0.25f;
+        /// O falso so desbota, sem nada em volta: 't' s depois de virar falso, quanto dele se ve (1 a
+        /// kDesbotado).
+        float Opacidade(float t);
+        constexpr float kDesbotar = 0.25f;
+        constexpr float kDesbotado = 0.3f;
     }
 
     // ---- O aprendizado por reforco (INF 420): gastar o Ponto Extra na hora certa traz a proxima estrela ----
