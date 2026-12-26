@@ -520,37 +520,26 @@ def dinossauro():
 
 
 def siriema():
-    """Topete em leque, bico vermelho e perna que nao acaba. A cabeca vai para a frente a cada passo."""
+    """Topete em leque, bico vermelho e perna fina. A cabeca vai para a frente a cada passo."""
     cabeca = [
-        "......................q..q..",
-        "....................q.q.q...",
-        ".....................qqq....",
-        "..................EEEEqq....",
-        ".................EEwwEErr...",
-        ".................EEEkEErrrr.",
-        ".................EEEEEE...r.",
-        "..................eEEee.....",
-        "..................eEE.......",
-        ".................eEE........",
+        "...............q..q.",
+        "..............q.qq..",
+        ".............EEqq...",
+        ".............EwkErrr",
+        ".............EEEe..r",
     ]
     corpo = [
-        ".................eEE........",
-        "................eEEE........",
-        ".......qqqqqqqq.eEEE........",
-        ".....qqqqqqqqqqqeEEe........",
-        "..QQqqqQqqqqqqqqeeee........",
-        ".KQQQQqqQQqqqqqeeee.........",
-        "wKKQQQQkwkwkwQeeee..........",
-        "wwKK.....eeeeeeee...........",
-        ".ww........eeee.............",
+        ".............eE.....",
+        "............eEE.....",
+        "....qqqqqq..eEE.....",
+        "..QqqqqqqqqqeEe.....",
+        ".KQQqQqqqqqeee......",
+        "wKQQkwkwkQeee.......",
+        "ww.....eeee.........",
     ]
-    pes = [["...........S..s.............", "...........S..s.............", "...........S..s.............",
-            "..........S...s.............", "...........S...s............", "...........S...s............",
-            "...........SS..ss..........."],
-           ["...........S..s.............", "...........S...s............", "..........S....s............",
-            ".........S......s...........", ".........S.....s............", "........S......s............",
-            "........SS.....ss..........."]]
-    return [contorno(por(por(vazia(30, 28), arte(corpo + p), 1, 11), arte(cabeca), 1 + k, 1)) for k, p in enumerate(pes)]
+    pes = [["........S.s.........", "........S.s.........", ".......S...s........", "........S..s........", "........SS.ss......."],
+           ["........S.s.........", ".......S...s........", "......S.....s.......", "......S....s........", ".....SS....ss......."]]
+    return [contorno(por(por(vazia(23, 19), arte(corpo + p), 1, 6), arte(cabeca), 1 + k, 1)) for k, p in enumerate(pes)]
 
 
 def icone_da_siriema():
