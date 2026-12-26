@@ -42,7 +42,7 @@ void TelaDosPoderes::Load() {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     const std::size_t alunos = a ? a->Alunos() : 1;
 
-    CriarTexto(*this, mFonte.get(), "PODERES DO SEMESTRE", Vector2(meio, 40.0f), 38, 900, 48, kOrdemDoTexto);
+    CriarTexto(*this, mFonte.get(), "APRENDIZADOS DO SEMESTRE", Vector2(meio, 40.0f), 38, 900, 48, kOrdemDoTexto);
     CriarTexto(*this, mFonte.get(), "Três da mesma classe fecham um combo. Dois que combinam ativam uma conexão.", Vector2(meio, 82.0f), 19,
                1100, 27, kOrdemDoTexto)->SetColor(Color::LightBlue);
 
