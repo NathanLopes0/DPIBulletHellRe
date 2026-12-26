@@ -821,7 +821,7 @@ void MesaDeCartas::AbrirOsPoderes() {
     const float pe = mLugar.tela.y + mLugar.tela.h - static_cast<float>(Rodape::kAltura);
     mAtrasDosPoderes.push_back(CriarCaixa(mCena, Vector2(mMeio, (topo + pe) / 2.0f), mLugar.tela.w, pe - topo, kFundoDosPoderes,
                                           kFundoDosPoderes, 0, kOrdemDosPoderes)->GetOwner());
-    mAtrasDosPoderes.push_back(Texto(mLugar.metade ? "PODERES DE " + QuadroDoSemestre::NomeDoAluno(mQuem) : "SEUS PODERES",
+    mAtrasDosPoderes.push_back(Texto(mLugar.metade ? "APRENDIZADOS DE " + QuadroDoSemestre::NomeDoAluno(mQuem) : "SEUS APRENDIZADOS",
                                      Vector2(mMeio, kTituloDosPoderesEm), 24, static_cast<int>(mLugar.tela.w) - 40,
                                      mLugar.metade ? CorDoTextoDoAluno(mQuem) : Color::White, 1, kOrdemDosPoderes + 1)->GetOwner());
     const float margem = mLugar.metade ? kMargemNaMetade : kMargemDosPoderes;
