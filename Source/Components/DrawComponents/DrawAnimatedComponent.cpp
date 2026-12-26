@@ -109,7 +109,8 @@ void DrawAnimatedComponent::Draw(SDL_Renderer *renderer) {
         SDL_RendererFlip flip = SDL_FLIP_NONE;
 
         const double angulo = Angulo();
-        if (mBrilho && mAlcanceDoBrilho > Destrutivel::kEspessura) {
+        const bool inteiro = mOpacidade >= 1.0f;
+        if (inteiro && mBrilho && mAlcanceDoBrilho > Destrutivel::kEspessura) {
             // Dois aneis, o de fora mais apagado: o brilho some com a distancia, e o contorno vem
             // por cima dele.
             SDL_Color fora = mCorDoBrilho;
@@ -118,15 +119,26 @@ void DrawAnimatedComponent::Draw(SDL_Renderer *renderer) {
             DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip,
                              (mAlcanceDoBrilho + Destrutivel::kEspessura) / 2, mCorDoBrilho);
         }
-        if (mContorno) {
+        if (inteiro && mContorno) {
             DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip, Destrutivel::kEspessura, mCorDoContorno);
         }
 
+        if (!inteiro && Silhueta()) {
+            DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip, Destrutivel::kEspessura, mContornoDoFantasma);
+            // O miolo escuro: sem ele, a cor do contorno apareceria por dentro do desenho transparente.
+            Daltonizar::Tinto(mSilhueta, 16, 16, 28);
+            SDL_SetTextureAlphaMod(mSilhueta, 255);
+            SDL_RenderCopyExF(renderer, mSilhueta, &clipRect, &renderQuad, angulo, nullptr, flip);
+        }
+
         ApplyColorMod();
+        // A folha e de todos os que a usam: a transparencia vale so para este desenho, e volta depois.
+        if (!inteiro) SDL_SetTextureAlphaMod(mSpriteSheetSurface, static_cast<Uint8>(std::clamp(mOpacidade, 0.0f, 1.0f) * 255.0f));
 
         SDL_RenderCopyExF(renderer, mSpriteSheetSurface, &clipRect, &renderQuad, angulo, nullptr, flip);
 
         DesenharGorro(renderer, clipRect, renderQuad, angulo, false);
+        if (!inteiro) SDL_SetTextureAlphaMod(mSpriteSheetSurface, 255);
     }
 }
 
