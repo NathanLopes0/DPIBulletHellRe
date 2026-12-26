@@ -500,6 +500,10 @@ testados):
   silhueta. Só para quem já abriu o modo. O Botão 1 leva o cursor a eles, com um quadro que diz como se ganha
   cada um, e ali ele põe um ganho ao lado do nome (`"broche"` na ficha), que aparece no boletim e na seleção
   de fases.
+- **Ver os poderes na escolha** (#125): na tela da carta, o Botão 3 abre, por cima das cartas, os poderes que a
+  pessoa já tem (o mesmo `PainelDosPoderes`), e o Botão 2 ou o 3 volta para as mesmas cartas, com o cursor no
+  lugar. Antes do primeiro poder ele não aparece. Em dupla, cada um abre os dele na própria metade. No gabinete a
+  contagem segue, e quando ela acaba vale a carta do cursor.
 - **Recusar a carta**: na escolha, o Botão 2 apertado duas vezes segue sem levar nenhuma. No gabinete, o tempo
   que acaba ainda leva a do cursor.
 - **A sequência de provas** (22/12/2026, issue #13): quando a dificuldade das

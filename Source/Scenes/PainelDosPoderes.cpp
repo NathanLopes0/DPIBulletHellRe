@@ -82,16 +82,31 @@ PainelDosPoderes::PainelDosPoderes(Scene& cena, const Letras& letras, const std:
     if (a) mItens = QuadroDosPoderes::Itens(*a, mQuem);
     const Vector2 meio(mLugar.x + mLugar.largura / 2.0f, kTopo + kAltura / 2.0f);
     if (mItens.empty()) {
-        CriarCaixa(mCena, meio, mLugar.largura, kAltura, kMoldura, kFundo, 2, kOrdem);
-        Texto(mLugar.metade ? QuadroDoSemestre::NomeDoAluno(mQuem) + " ainda não tem poderes." : "Você ainda não tem poderes.",
+        CriarQuadro(meio, mLugar.largura);
+        DrawTextComponent* vazio = Texto(mLugar.metade ? QuadroDoSemestre::NomeDoAluno(mQuem) + " ainda não tem poderes." : "Você ainda não tem poderes.",
               meio, 22, mLugar.largura - 40.0f, kCinza);
+        mFixos.push_back(vazio->GetOwner());
         return;
     }
     mLinhas = QuadroDosPoderes::Linhas(mItens);
     CriarLista();
-    CriarCaixa(mCena, Vector2(mMeioDoDetalhe, meio.y), mLarguraDoDetalhe, kAltura, kMoldura, kFundo, 2, kOrdem);
+    CriarQuadro(Vector2(mMeioDoDetalhe, meio.y), mLarguraDoDetalhe);
     ArrumarLista();
     CriarDetalhe();
+}
+
+void PainelDosPoderes::CriarQuadro(const Vector2& meio, const float largura) {
+    mFixos.push_back(CriarCaixa(mCena, meio, largura, kAltura, kMoldura, kFundo, 2, Ordem(kOrdem))->GetOwner());
+}
+
+void PainelDosPoderes::Fechar() {
+    // A cena os leva no fim do quadro, antes de desenhar.
+    for (const std::vector<Actor*>* atores : {&mFixos, &mDetalhe}) {
+        for (Actor* ator : *atores) ator->SetState(ActorState::Destroy);
+    }
+    mFixos.clear();
+    mDetalhe.clear();
+    mPrevias.clear();
 }
 
 SDL_Color PainelDosPoderes::CorDo(const QuadroDosPoderes::Item& item) const {
@@ -104,7 +119,7 @@ SDL_Color PainelDosPoderes::CorDo(const QuadroDosPoderes::Item& item) const {
 
 DrawTextComponent* PainelDosPoderes::Texto(const std::string& conteudo, const Vector2& onde, const int letra, const float largura,
                                            const Vector3& cor) {
-    DrawTextComponent* t = CriarTexto(mCena, mLetras.texto, conteudo, onde, letra, static_cast<int>(largura), letra + 8, kOrdemDoTexto);
+    DrawTextComponent* t = CriarTexto(mCena, mLetras.texto, conteudo, onde, letra, static_cast<int>(largura), letra + 8, Ordem(kOrdemDoTexto));
     t->SetColor(cor);
     t->SetLarguraDeQuebra(static_cast<unsigned>(largura) * 3);
     return t;
@@ -118,12 +133,18 @@ Actor* PainelDosPoderes::NovoAtor(const Vector2& onde) {
 
 void PainelDosPoderes::CriarLista() {
     const Vector2 meio(mLugar.x + mLarguraDaLista / 2.0f, kTopo + kAltura / 2.0f);
-    CriarCaixa(mCena, meio, mLarguraDaLista, kAltura, kMoldura, kFundo, 2, kOrdem);
-    mFoco = NovoAtor(meio)->AddComponent<DrawCartaoComponent>(static_cast<int>(mLarguraDaLista) - 24, static_cast<int>(kAlturaDaLinha) - 4,
-                                                             kDoCursor, kDoCursor, kOrdem + 5);
+    CriarQuadro(meio, mLarguraDaLista);
+    Actor* foco = NovoAtor(meio);
+    mFoco = foco->AddComponent<DrawCartaoComponent>(static_cast<int>(mLarguraDaLista) - 24, static_cast<int>(kAlturaDaLinha) - 4,
+                                                             kDoCursor, kDoCursor, Ordem(kOrdem + 5));
     mFoco->SetCantoneiras(false);
-    mSetas = NovoAtor(meio)->AddComponent<DrawLinhasComponent>(kOrdemDoTexto);
+    Actor* setas = NovoAtor(meio);
+    mSetas = setas->AddComponent<DrawLinhasComponent>(Ordem(kOrdemDoTexto));
+    mFixos.insert(mFixos.end(), {foco, setas});
     for (const QuadroDosPoderes::Linha& linha : mLinhas) CriarLinha(linha);
+    for (const LinhaNaTela& linha : mNaTela) {
+        for (const auto& [ator, onde] : linha.atores) mFixos.push_back(ator);
+    }
 }
 
 void PainelDosPoderes::CriarLinha(const QuadroDosPoderes::Linha& linha) {
@@ -148,7 +169,7 @@ void PainelDosPoderes::CriarLinha(const QuadroDosPoderes::Linha& linha) {
     if (item.grupo != Grupo::Conexao) {
         const float dx = 32.0f - mLarguraDaLista / 2.0f;
         Actor* simbolo = NovoAtor(Vector2(meio + dx, kTopo));
-        naTela.desenhos.push_back(simbolo->AddComponent<DrawSimboloDaClasseComponent>(Aprendizados::Da(item.id).tipo, kRaioDaLista, kOrdemDoTexto));
+        naTela.desenhos.push_back(simbolo->AddComponent<DrawSimboloDaClasseComponent>(Aprendizados::Da(item.id).tipo, kRaioDaLista, Ordem(kOrdemDoTexto)));
         naTela.atores.emplace_back(simbolo, Vector2(dx, 0.0f));
     }
     const Vector3 cor = !item.ativo ? kCinza : item.grupo == Grupo::Conexao ? ParaVector3(CorDo(item)) : Color::White;
@@ -205,7 +226,7 @@ void PainelDosPoderes::CriarDetalhe() {
         const float metade = std::min(etiqueta->LarguraNatural(), largura - 60.0f) / 2.0f;
         const float x = dx - metade - kDoSimboloAEtiqueta - kRaioDoSimbolo;
         Actor* simbolo = NovoAtor(Vector2(mMeioDoDetalhe + x, kTopo + kEtiquetaEm));
-        simbolo->AddComponent<DrawSimboloDaClasseComponent>(Aprendizados::Da(item.id).tipo, kRaioDoSimbolo, kOrdemDoTexto);
+        simbolo->AddComponent<DrawSimboloDaClasseComponent>(Aprendizados::Da(item.id).tipo, kRaioDoSimbolo, Ordem(kOrdemDoTexto));
         mDetalhe.push_back(simbolo);
     }
     texto(item.nome, 0.0f, kNomeEm, 30, largura, Color::White);
@@ -213,14 +234,14 @@ void PainelDosPoderes::CriarDetalhe() {
     CriarPrevias(item);
 
     DrawTextComponent* frase = CriarTexto(mCena, mLetras.texto, d.frase, Vector2(mMeioDoDetalhe, kTopo + kFraseEm), mLugar.metade ? 18 : 22,
-                                          static_cast<int>(largura), static_cast<int>(kAlturaDaFrase), kOrdemDoTexto);
+                                          static_cast<int>(largura), static_cast<int>(kAlturaDaFrase), Ordem(kOrdemDoTexto));
     frase->SetLarguraDeQuebra(static_cast<unsigned>(largura));
     frase->SetColor(Color::LightYellow);
     mDetalhe.push_back(frase->GetOwner());
 
     if (!d.conta.empty()) {
         DrawTextComponent* conta = CriarTexto(mCena, mLetras.texto, d.conta, Vector2(mMeioDoDetalhe, kTopo + kContaEm), 17,
-                                              static_cast<int>(largura), 50, kOrdemDoTexto);
+                                              static_cast<int>(largura), 50, Ordem(kOrdemDoTexto));
         conta->SetLarguraDeQuebra(static_cast<unsigned>(largura));
         conta->SetColor(Color::LightBlue);
         mDetalhe.push_back(conta->GetOwner());
@@ -230,7 +251,7 @@ void PainelDosPoderes::CriarDetalhe() {
     for (std::size_t k = 0; k < d.numeros.size(); ++k) {
         const float x = (static_cast<float>(k) - 0.5f * static_cast<float>(d.numeros.size() - 1)) * coluna;
         Actor* icone = NovoAtor(Vector2(mMeioDoDetalhe + x, kTopo + kIconesEm));
-        icone->AddComponent<DrawIconeDoPoderComponent>(d.numeros[k].icone, kOrdemDoTexto);
+        icone->AddComponent<DrawIconeDoPoderComponent>(d.numeros[k].icone, Ordem(kOrdemDoTexto));
         mDetalhe.push_back(icone);
         texto(d.numeros[k].texto, x, kNumerosEm, 16, d.numeros.size() > 1 ? coluna - 4.0f : largura, Color::LightBlue);
     }
@@ -250,9 +271,9 @@ void PainelDosPoderes::CriarPrevias(const QuadroDosPoderes::Item& item) {
         const Vector2 meio(mMeioDoDetalhe + x, kTopo + kPreviaEm);
         Actor* campo = NovoAtor(meio);
         campo->AddComponent<DrawCaixaComponent>(static_cast<int>(tamanho.x) + 8, static_cast<int>(tamanho.y) + 8, kMolduraDaPrevia,
-                                                kFundoDaPrevia, 1, kOrdem + 10);
+                                                kFundoDaPrevia, 1, Ordem(kOrdem + 10));
         PreviaNaTela p;
-        p.previa.Criar(mCena, campo, mLetras.rotulo, kOrdem + 11);
+        p.previa.Criar(mCena, campo, mLetras.rotulo, Ordem(kOrdem + 11));
         p.canto = meio - tamanho * 0.5f;
         p.poderes = quantas == 1 ? item.pecas : std::vector<Aprendizados::Id>{item.pecas[k]};
         mDetalhe.push_back(campo);
