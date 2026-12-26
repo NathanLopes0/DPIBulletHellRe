@@ -37,6 +37,8 @@ namespace QuadroDosPoderes {
     std::vector<Item> Itens(const Semestre::Andamento& a, std::size_t quem);
     /// Algum aluno ja tem um poder para ver.
     bool TemOQueVer(const Semestre::Andamento& a);
+    /// O aluno 'quem' ja tem.
+    bool TemOQueVer(const Semestre::Andamento& a, std::size_t quem);
 
     /// Uma linha da lista: um item, ou o titulo de um grupo ("PODERES").
     struct Linha {

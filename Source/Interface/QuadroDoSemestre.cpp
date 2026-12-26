@@ -106,31 +106,6 @@ std::string Nomes(const std::vector<Aprendizados::Conexao>& conexoes) {
     return nomes;
 }
 
-std::string Plano(const Aprendizados::Caderno& caderno, const Aprendizados::Id carta, const std::vector<std::string>& aFrente,
-                  const Materias::Lista& materias, const std::size_t quantas, const std::string& parceiro) {
-    const std::vector<Aprendizados::Conexao> prepara = Aprendizados::Conexoes::Prepara(caderno, carta, aFrente);
-    std::string linha;
-    std::size_t ditas = 0;
-    for (const std::string& materia : aFrente) {
-        for (const Aprendizados::Conexao c : prepara) {
-            const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(c);
-            const Aprendizados::Descricao& par = Aprendizados::Da(d.a == carta ? d.b : d.a);
-            if (par.materia != materia || ditas >= quantas) continue;
-            const Materias::Materia* m = materias.Por(materias.IndiceDe(materia));
-            linha += (ditas++ == 0 ? "Pode virar conexão: " : "; ") + d.nome +
-                     (parceiro.empty() ? ", com " : ", se você ou " + parceiro + " pegar ") + par.nome + " (" + (m ? m->nome : materia) + ")";
-        }
-    }
-    return linha.empty() ? linha : linha + ".";
-}
-
-std::string Plano(const Semestre::Andamento& a, const std::size_t quem, const Aprendizados::Id carta,
-                  const std::vector<std::string>& aFrente, const Materias::Lista& materias) {
-    const Aprendizados::Caderno* parceiro = a.DoParceiro(quem);
-    const bool dosDois = parceiro && !parceiro->Tem(carta);
-    return Plano(a.Caderno(quem), carta, aFrente, materias, parceiro ? 1 : 2, dosDois ? NomeDoAluno(1 - quem) : "");
-}
-
 std::string Caderno(const Semestre::Andamento& a, const std::size_t quem) {
     const Aprendizados::Caderno& dele = a.Caderno(quem);
     if (a.Alunos() == 1) return Caderno(dele);

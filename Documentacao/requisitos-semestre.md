@@ -158,7 +158,7 @@ o andamento (D5, D7).
   tem **Continuar**, que volta à tela do semestre — depois de uma aprovada,
   passando antes pela escolha do aprendizado (S4, `Game::SeguirNoSemestre`).
 - **Ver os poderes** (#57): com algum poder no caderno, a tela do semestre tem, embaixo dos
-  cartões, a opção **Ver poderes**, ao lado de **Próxima prova** (onde o cursor começa), e o
+  cartões, a opção **Ver aprendizados**, ao lado de **Próxima prova** (onde o cursor começa), e o
   Botão 3 também a abre; antes do primeiro poder não há o que ver, e ela não aparece. A
   `TelaDosPoderes` (um `PainelDosPoderes` por aluno, com os textos em
   `Interface/QuadroDosPoderes.h`) lista os poderes, os combos, fechados ou pela metade, e as
@@ -266,8 +266,8 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   (tiro, raspão, defesa, campo, Ponto Extra ou Foco), o nome, a matéria e o
   professor de onde ele vem, uma **prévia animada** (`Aprendizados::Previa`, o
   poder em miniatura, em pontos, traços e rótulos curtos), o que ele faz numa frase e os
-  números dele. Embaixo, a dica: "Os poderes agem sozinhos na prova. Só se aperta o Ponto
-  Extra (Botão 2), e se segura o foco (Botão 4)." O manche escolhe e o Botão 1 aprende.
+  números dele. Embaixo, só o que a carta do cursor ativa ou libera; se nada, nenhum
+  texto (#124). O manche escolhe e o Botão 1 aprende.
 - **O texto da carta** (24/12/2026, pedido do usuário: havia texto demais) é para quem não
   cursa Computação: o tema fica no nome e na prévia, e a frase (`Descricao::linha`, até 80
   letras) só diz o que acontece. Os números (`Descricao::numeros`, até três) são um ícone com
@@ -500,6 +500,10 @@ testados):
   silhueta. Só para quem já abriu o modo. O Botão 1 leva o cursor a eles, com um quadro que diz como se ganha
   cada um, e ali ele põe um ganho ao lado do nome (`"broche"` na ficha), que aparece no boletim e na seleção
   de fases.
+- **Ver os poderes na escolha** (#125): na tela da carta, o Botão 3 abre, por cima das cartas, os poderes que a
+  pessoa já tem (o mesmo `PainelDosPoderes`), e o Botão 2 ou o 3 volta para as mesmas cartas, com o cursor no
+  lugar. Antes do primeiro poder ele não aparece. Em dupla, cada um abre os dele na própria metade. No gabinete a
+  contagem segue, e quando ela acaba vale a carta do cursor.
 - **Recusar a carta**: na escolha, o Botão 2 apertado duas vezes segue sem levar nenhuma. No gabinete, o tempo
   que acaba ainda leva a do cursor.
 - **A sequência de provas** (22/12/2026, issue #13): quando a dificuldade das
@@ -596,7 +600,7 @@ caderno de cada um e também entre os dois (S13, "Entre os dois alunos").
   *PRONTO*, e a tela só segue quando os dois confirmarem. As cartas, o cursor e o
   anúncio de um aluno são uma `MesaDeCartas`; sozinho, a mesa é a tela inteira.
 - **A tela do semestre** mostra no fim o que cada um ganhou, na cor dele; os dois cadernos
-  ficam em **Ver poderes** (#92). Qualquer um dos dois segue.
+  ficam em **Ver aprendizados** (#92). Qualquer um dos dois segue.
 - **Na luta**, os poderes dos dois valem ao mesmo tempo, cada um na cor do dono
   (V2): um `AprendizadosEmCampo` por aluno. **O poder que os dois têm se reveza**:
   o relógio do segundo aluno começa meio período atrás
@@ -853,9 +857,8 @@ as da proposta que o Nathan aprovou.
   da confirmação, e outra, embaixo, lembra o que faz o outro poder
   (`Você já tem return: ...`; em dupla, `J2 tem return: ...`). A que fecha mais de uma diz
   quantas (`ATIVA 2 CONEXÕES`), e a linha mostra uma por vez, 7 s cada (`1/2`, `2/2`). A que
-  ainda não fecha nada diz o que pode virar, com as cartas das provas que faltam
-  (`Pode virar conexão: processo zumbi, com kill -9 (INF 451).`): é o que deixa escolher
-  por qual ir. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
+  ainda não fecha nada não diz o que pode virar, para não encher a escolha (#122): isso fica
+  na tela dos poderes, com o que o aluno já tem. Escolhida, o carimbo é `CONEXÃO!`, com um som a mais. As
   conexões ativas ficam numa linha própria na tela do semestre e no alto da
   escolha, com as duas peças, para consulta.
 - **Entre os dois alunos** (24/12/2026, pedido do Nathan: que a escolha vire conversa, sem
@@ -876,8 +879,6 @@ as da proposta que o Nathan aprovou.
     também com o que o aluno já tem diz `ATIVA 2 CONEXÕES, 1 COM J2`. **O parceiro também
     vê**: enquanto um está com o cursor nela, a linha das conexões do outro diz
     `J1 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).`.
-  - *Desde a primeira escolha*, quando ainda não há o que fechar, o plano da carta chama os
-    dois: `Pode virar conexão: pop guloso, se você ou J2 pegar algoritmo guloso (INF 332).`.
   - *No sorteio*, fechar com o parceiro pesa o mesmo que fechar sozinho, uma vez só. O
     caderno do piloto (`Semestre::CadernoDoPiloto`) não conta esse peso: as duplas da linha
     de base seguem com as mesmas cartas, mas agora com as conexões entre elas.

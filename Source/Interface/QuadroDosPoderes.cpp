@@ -122,10 +122,12 @@ std::vector<Item> Itens(const Semestre::Andamento& a, const std::size_t quem) {
 
 bool TemOQueVer(const Semestre::Andamento& a) {
     for (std::size_t quem = 0; quem < a.Alunos(); ++quem) {
-        if (!a.Caderno(quem).Vazio()) return true;
+        if (TemOQueVer(a, quem)) return true;
     }
     return false;
 }
+
+bool TemOQueVer(const Semestre::Andamento& a, const std::size_t quem) { return !a.Caderno(quem).Vazio(); }
 
 std::vector<Linha> Linhas(const std::vector<Item>& itens) {
     std::vector<Linha> linhas;

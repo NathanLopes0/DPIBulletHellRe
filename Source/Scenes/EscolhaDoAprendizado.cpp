@@ -102,7 +102,7 @@ void EscolhaDoAprendizado::CriarMesas() {
 
 void EscolhaDoAprendizado::CriarRodapes() {
 
-    for (const auto& mesa : mMesas) mNaTroca.push_back(mesa->NoBotaoDaTroca());
+    for (std::size_t quem = 0; quem < mMesas.size(); ++quem) mNoRodape.push_back(EstadoDe(quem));
     if (mMesas.size() == 1) {
         mRodapes.push_back(CriarRodape(*this, mFonte.get(), Acoes(0), kOrdemDoTexto));
         return;
@@ -113,19 +113,31 @@ void EscolhaDoAprendizado::CriarRodapes() {
     }
 }
 
+EscolhaDoAprendizado::EstadoDoRodape EscolhaDoAprendizado::EstadoDe(const std::size_t quem) const {
+    const MesaDeCartas& mesa = *mMesas[quem];
+    return {mesa.NoBotaoDaTroca(), mesa.PodeVerOsPoderes(), mesa.VendoOsPoderes()};
+}
+
 std::vector<Painel::Acao> EscolhaDoAprendizado::Acoes(const std::size_t quem) const {
     // Em dupla, so um dos dois pode ter o Veterano: o outro espera, e nao tem o que apertar.
     if (mMesas[quem]->Vazia()) return {};
     const Painel::Jogador eu = quem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
-    return {Painel::Manche(eu, "escolher"),
-            {eu, Painel::Botao::Um, mNaTroca[quem] ? "trocar a carta" : "aprender"},
-            {eu, Painel::Botao::Dois, "recusar"}};
+    const EstadoDoRodape& estado = mNoRodape[quem];
+    if (estado.vendoPoderes) {
+        return {Painel::Manche(eu, "escolher", Painel::kCimaEBaixo), {eu, Painel::Botao::Dois, "voltar às cartas"}};
+    }
+    std::vector<Painel::Acao> acoes = {Painel::Manche(eu, "escolher"),
+                                       {eu, Painel::Botao::Um, estado.naTroca ? "trocar a carta" : "aprender"},
+                                       {eu, Painel::Botao::Dois, "recusar"}};
+    if (estado.temPoderes) acoes.push_back({eu, Painel::Botao::Tres, "ver aprendizados"});
+    return acoes;
 }
 
 void EscolhaDoAprendizado::AtualizarRodapes() {
     for (std::size_t quem = 0; quem < mRodapes.size(); ++quem) {
-        if (mMesas[quem]->NoBotaoDaTroca() == mNaTroca[quem]) continue;
-        mNaTroca[quem] = mMesas[quem]->NoBotaoDaTroca();
+        const EstadoDoRodape agora = EstadoDe(quem);
+        if (agora == mNoRodape[quem]) continue;
+        mNoRodape[quem] = agora;
         mRodapes[quem]->SetAcoes(Acoes(quem));
     }
 }

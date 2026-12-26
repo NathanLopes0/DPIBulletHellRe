@@ -54,11 +54,11 @@ float DesenharAFesta(DrawLinhasComponent& linhas, const Vector2& base, const Vec
     using namespace FestaDaMatricula;
     for (int k = 0; k < fichas; ++k) DesenharAFicha(linhas, k, fichas, t, de, base);
 
-    // O carimbo: o anel abre e as faiscas espirram.
+    // O carimbo: o anel abre, se ha um, e as faiscas espirram.
     const float d = t - Carimbo(fichas);
     if (d < 0.0f) return 0.0f;
     const Anel a = AnelEm(d, raio);
-    if (a.opacidade > 0.0f) {
+    if (raio > 0.0f && a.opacidade > 0.0f) {
         const SDL_Color cor{kOuro.r, kOuro.g, kOuro.b, static_cast<Uint8>(255.0f * a.opacidade)};
         // O anel tem a forma do losango: duas vezes mais largo que alto.
         const Vector2 pontas[4] = {base + Vector2(a.raio, 0.0f), base + Vector2(0.0f, a.raio * 0.5f),

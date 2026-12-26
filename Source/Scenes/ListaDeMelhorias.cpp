@@ -73,8 +73,6 @@ namespace {
     constexpr int kOrdemDoIcone = 110;
     constexpr int kOrdemDoTexto = 120;
     constexpr int kOrdemDaFesta = 290;
-    /// O anel da festa nasce em volta do icone (px).
-    constexpr float kRaioDaFesta = 34.0f;
     /// O preco que as horas nao pagam pisca por este tempo (s), nesta frequencia (Hz).
     constexpr float kPiscaDoNegado = 0.45f;
     constexpr float kPiscadasPorSegundo = 9.0f;
@@ -270,6 +268,6 @@ void ListaDeMelhorias::Mostrar(const float deltaTime) {
     }
     mFesta->Limpar();
     if (mTempoDaFesta < 0.0f) return;
-    // O pulo da festa e do losango do mapa: aqui a linha fica no lugar.
-    DesenharAFesta(*mFesta, mLinhas[mNaFesta].icone, Vector2(mLugar.meio, kSaldoEm + 16.0f), mMoedas, mTempoDaFesta, kRaioDaFesta);
+    // O anel e o pulo da festa sao do losango do mapa: aqui a linha fica no lugar e clareia, com as faiscas.
+    DesenharAFesta(*mFesta, mLinhas[mNaFesta].icone, Vector2(mLugar.meio, kSaldoEm + 16.0f), mMoedas, mTempoDaFesta, 0.0f);
 }

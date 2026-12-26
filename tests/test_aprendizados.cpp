@@ -2293,12 +2293,6 @@ TEST_CASE("Semestre: a tela diz o que o aluno aprendeu") {
     using Aprendizados::Conexao;
     CHECK(QuadroDoSemestre::Nomes({Conexao::Desvio}) == "desvio 301");
     CHECK(QuadroDoSemestre::Nomes({Conexao::Desvio, Conexao::Await, Conexao::Finally}) == "desvio 301, await e finally");
-    // E o plano da carta: as provas que vem, da mais proxima para a mais longe.
-    CHECK(QuadroDoSemestre::Plano({}, Id::Redirecionado, {"INF310", "INF420"}, {}, 2) ==
-          "Pode virar conexão: proxy reverso, com RPC (INF310); desvio 301, com guardrails (INF420).");
-    CHECK(QuadroDoSemestre::Plano({}, Id::Redirecionado, {"INF310", "INF420"}, {}, 1) ==
-          "Pode virar conexão: proxy reverso, com RPC (INF310).");
-    CHECK(QuadroDoSemestre::Plano({}, Id::Redirecionado, {"INF451"}, {}, 2).empty());
 }
 
 TEST_CASE("Aprendizados: na escolha, a conexao lembra o que faz o outro poder") {
