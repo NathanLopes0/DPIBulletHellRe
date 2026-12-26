@@ -40,6 +40,8 @@ CORES = {
     "p": (246, 130, 190, 255), "u": (160, 92, 230, 255),
     "f": (222, 234, 255, 190), "F": (168, 188, 236, 190),
     "d": (226, 156, 62, 255), "D": (178, 108, 34, 255), "l": (246, 192, 104, 255),
+    # As penas e as pernas da siriema.
+    "q": (150, 124, 96, 255), "Q": (108, 86, 68, 255), "s": (238, 124, 104, 255), "S": (190, 88, 78, 255),
 }
 
 
@@ -517,25 +519,57 @@ def dinossauro():
     return [contorno(arte([""] + alto + p + [""], 24)) for p in pes]
 
 
-def quero_quero():
-    alto = [
-        "..............kk........",
-        "............kk..........",
-        "............KKKKK.......",
-        "...........GKKKrKK......",
-        "...........GGKKKKrrr....",
-        "...........GKKKK........",
-        ".........nnGKKK.........",
-        "....nnnnnnnGKKKw........",
-        "..nnnnnnnnnnKKKw........",
-        "KKnnnnnnnnnnwwww........",
-        "KKKWnnnnnnnwwww.........",
-        "..KWWwwwwwwwww..........",
-        "......wwwwww............",
+def siriema():
+    """Topete em leque, bico vermelho e perna fina. A cabeca vai para a frente a cada passo."""
+    cabeca = [
+        "...............q..q.",
+        "..............q.qq..",
+        ".............EEqq...",
+        ".............EwkErrr",
+        ".............EEEe..r",
     ]
-    pes = [[".......r..r.............", ".......r..r.............", ".......r..r.............", ".......rr.rr............"],
-           [".......r..r.............", "......r....r............", ".....r......r...........", ".....rr.....rr.........."]]
-    return [contorno(arte([""] + alto + p + [""], 24)) for p in pes]
+    corpo = [
+        ".............eE.....",
+        "............eEE.....",
+        "....qqqqqq..eEE.....",
+        "..QqqqqqqqqqeEe.....",
+        ".KQQqQqqqqqeee......",
+        "wKQQkwkwkQeee.......",
+        "ww.....eeee.........",
+    ]
+    pes = [["........S.s.........", "........S.s.........", ".......S...s........", "........S..s........", "........SS.ss......."],
+           ["........S.s.........", ".......S...s........", "......S.....s.......", "......S....s........", ".....SS....ss......."]]
+    return [contorno(por(por(vazia(23, 19), arte(corpo + p), 1, 6), arte(cabeca), 1 + k, 1)) for k, p in enumerate(pes)]
+
+
+def icone_da_siriema():
+    """So a cabeca, no meio do grito."""
+    return contorno(arte([
+        "",
+        "............q....q......",
+        ".........q...q...q..q...",
+        "..........q..qq.qq.q....",
+        "......q....q..q.q.qq....",
+        ".......qq..qq.qqqqq.....",
+        ".........EEEqqqqqq......",
+        "......EEEEEEEEEqqq......",
+        "....EEEEEwwwwwEEE.......",
+        "...EEEEEwwkkkwEErrrr....",
+        "...EEEEEEkkwkEErrrrrrr..",
+        "...EEEEEEEkkkEErRrrrrrr.",
+        "...EEEEEEEEEEEEERRR.rrr.",
+        "...eEEEEEEEEEEEERR...r..",
+        "...eeEEEEEEEEEEE........",
+        "...eeEEEEEEEEEE.........",
+        "...eeEEEEEEEE...........",
+        "..eeEEEEEEE.............",
+        "..eeEEEEEE..............",
+        "..eeEEEEEE..............",
+        ".eeeEEEEEE..............",
+        ".eeEEEEEEEE.............",
+        ".eeEEEEEEEE.............",
+        "eeeEEEEEEEEE............",
+    ], 24))
 
 
 def frango():
@@ -1410,11 +1444,11 @@ def main():
         gravar(chave + "-icone", {"pilastras": icone_das_pilastras, "lata": icone_da_lata}.get(chave, lambda: no_icone(img))())
     for chave, quadros in (("capivara", capivara()), ("impressora", impressora()), ("fantasma", fantasma()),
                            ("cachorro", cachorro()), ("bug", bug()), ("dinossauro", dinossauro()),
-                           ("quero-quero", quero_quero()), ("frango", frango()), ("cigarra", cigarra()),
+                           ("siriema", siriema()), ("frango", frango()), ("cigarra", cigarra()),
                            ("vaca", vaca()), ("trem", trem()), ("onibus", onibus()), ("piscina", piscina()),
                            ("mapa", mapa())):
         gravar(chave, lado_a_lado(quadros))
-        gravar(chave + "-icone", icone_do_capivarao() if chave == "onibus" else no_icone(quadros[0]))
+        gravar(chave + "-icone", {"onibus": icone_do_capivarao, "siriema": icone_da_siriema}.get(chave, lambda: no_icone(quadros[0]))())
     for chave, img, giros in (("coxinha", coxinha(), BALANCO), ("email", email(), BALANCO), ("puxa-saco", coracao(), BALANCO),
                               ("caneta", caneta(), BALANCO), ("aviao", aviao(), BALANCO), ("boleto", boleto(), BALANCO),
                               ("pao-de-queijo", pao_de_queijo(), BALANCO), ("laranja", laranja(), BALANCO), ("suco", suco(), BALANCO),
