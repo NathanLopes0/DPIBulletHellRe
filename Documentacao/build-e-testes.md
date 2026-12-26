@@ -34,8 +34,9 @@ cobre o caminho.
 |---|---|---|
 | `Ferramentas/executavel-windows.sh` | `dist/DPIBulletHellRe-windows.zip` | `DPIBulletHellRe.exe`, as DLLs do SDL2 e `Assets/` |
 | `Ferramentas/executavel-linux.sh` | `dist/DPIBulletHellRe-linux.tar.gz` | `DPIBulletHellRe`, `lib/` com o SDL2 e `Assets/` |
+| `Ferramentas/executavel-mac.sh` | `dist/DPIBulletHellRe-mac.zip` | `DPI Bullet Hell.app`, com o SDL2 e `Assets/` dentro, e o `LEIA-ME.txt` |
 
-Os dois rodam no **Linux** e compilam em `Release`, em `build-pacotes/` (fora
+Os dois primeiros rodam no **Linux**; o do Mac, só num **Mac**. Compilam em `Release`, em `build-pacotes/` (fora
 do `build/` de desenvolvimento). Quem recebe o pacote não instala nada: abre o
 executável, que acha o `Assets/` ao lado dele e cria o `Saves/` ali mesmo.
 
@@ -54,6 +55,12 @@ executável, que acha o `Assets/` ao lado dele e cria o `Saves/` ali mesmo.
   bibliotecas em `lib/` (RPATH `$ORIGIN/lib`). Roda em distribuições com a
   glibc igual ou mais nova que a da máquina que compilou: por isso o workflow
   compila no Ubuntu 22.04 (glibc 2.35).
+- **Mac**: um executável universal (chip Apple e Intel, macOS 10.15 ou mais novo), com o
+  mesmo SDL2 mínimo do Linux. A assinatura é a local (*ad-hoc*): sem a conta paga de
+  desenvolvedor da Apple, o macOS bloqueia a primeira abertura, e quem joga a libera em
+  Ajustes do Sistema > Privacidade e Segurança. Os saves ficam em
+  `~/Library/Application Support/DPIBulletHellRe/Saves`, porque dentro do aplicativo não se
+  grava (`Caminhos::DentroDeUmApp`).
 
 O workflow `.github/workflows/executaveis.yml` roda os dois scripts no GitHub:
 numa tag `v*` publica os pacotes numa Release; pela aba Actions (**Run
@@ -90,6 +97,12 @@ Quem baixa e troca é o `Ferramentas/pacote-linux/Atualizador/atualizar.sh`, com
 `curl` ou o `wget` da máquina. A linha `ordem:` do `versao.txt` conta os commits: um
 pacote feito à mão de um commit que a `master` ainda não tem não volta para trás. O
 pacote do gabinete não leva o atualizador.
+
+**No Mac**, o `.github/workflows/versao-mac.yml` compila o aplicativo a cada push na
+`master` que mexe no jogo, joga uma batalha com ele num Mac com chip Apple e num com Intel
+e troca o que está na página
+[mac-master](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/mac-master). Ele
+não se atualiza ao abrir (`SistemaDoAtualizadorMac.cpp`).
 
 Cada versão publicada ganha um número, que o `Ferramentas/proxima-versao.py` tira
 dos commits que entraram desde a anterior: com um `feat`, sobe o segundo (1.1 →

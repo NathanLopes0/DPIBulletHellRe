@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""O ICONE DO JOGO NO WINDOWS: um mini "DPIBH" em pixel art, "DPI" em cima e "BH" embaixo, cada letra
+"""O ICONE DO JOGO NO WINDOWS E NO MAC: um mini "DPIBH" em pixel art, "DPI" em cima e "BH" embaixo, cada letra
 de uma cor, num azulejo escuro.
 
 Escreve Ferramentas/icone/icone.ico, que o icone.rc poe dentro do DPIBulletHellRe.exe. O Explorer,
-a barra de tarefas e a janela usam esse icone: o SDL pega o primeiro do executavel.
+a barra de tarefas e a janela usam esse icone: o SDL pega o primeiro do executavel. Escreve tambem o
+icone.icns, que o executavel-mac.sh poe no aplicativo do Mac.
 
 Cada tamanho sai de uma grade (GRADES) com letras do tamanho dela, e so e ampliado em numero
 inteiro, para o pixel ficar inteiro.
@@ -18,6 +19,7 @@ from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = os.path.join(RAIZ, "Ferramentas", "icone", "icone.ico")
+SAIDA_MAC = os.path.join(RAIZ, "Ferramentas", "icone", "icone.icns")
 
 AZULEJO = (30, 34, 72, 255)
 CONTORNO = (12, 14, 34, 255)
@@ -116,6 +118,10 @@ def main():
     imagens[0].save(SAIDA, format="ICO", bitmap_format="bmp", append_images=imagens[1:],
                     sizes=[i.size for i in imagens])
     print(SAIDA, [i.width for i in imagens])
+    # O Pillow tira os tamanhos menores do de 1024; os que passamos prontos ficam com o pixel inteiro.
+    mac = [desenhar(32).resize((t, t), Image.NEAREST) for t in (1024, 512, 256, 128, 64, 32)]
+    mac[0].save(SAIDA_MAC, format="ICNS", append_images=mac[1:])
+    print(SAIDA_MAC)
 
 
 if __name__ == "__main__":

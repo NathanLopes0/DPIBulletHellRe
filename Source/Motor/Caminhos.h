@@ -24,4 +24,8 @@ namespace Caminhos {
     std::string ProcurarSubindo(const std::string& partida, int maxNiveis,
                                const Predicado& serve);
 
+    /// Se a pasta fica dentro de um aplicativo do Mac (Jogo.app/Contents/...), onde nao se grava:
+    /// o sistema pode abri-lo de uma copia so de leitura, e trocar o aplicativo levaria os saves.
+    bool DentroDeUmApp(const std::string& pasta);
+
 }

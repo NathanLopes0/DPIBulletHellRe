@@ -2,7 +2,7 @@
 // O que o Atualizador pede ao Linux.
 //
 
-#if !defined(_WIN32)
+#if defined(__linux__)
 
 #include "SistemaDoAtualizador.h"
 

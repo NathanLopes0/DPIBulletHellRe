@@ -122,3 +122,11 @@ TEST_CASE("Procurar: aceita barra invertida na partida") {
     CHECK(ProcurarSubindo("C:\\jogo\\cmake-build-debug\\", 5, Disco({"C:/jogo"}))
           == "C:/jogo");
 }
+
+TEST_CASE("DentroDeUmApp: so a pasta de dentro do aplicativo do Mac") {
+    CHECK(Caminhos::DentroDeUmApp("/Applications/DPI Bullet Hell.app/Contents/Resources/"));
+    CHECK(Caminhos::DentroDeUmApp("/Users/x/Jogo.app/Contents"));
+    CHECK_FALSE(Caminhos::DentroDeUmApp("/Users/x/DPIBulletHellRe"));
+    CHECK_FALSE(Caminhos::DentroDeUmApp("/Users/x/meu.app/build"));
+    CHECK_FALSE(Caminhos::DentroDeUmApp(""));
+}

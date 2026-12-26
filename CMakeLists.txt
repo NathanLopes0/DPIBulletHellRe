@@ -189,6 +189,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/SistemaDoAtualizador.h
         Source/Motor/SistemaDoAtualizadorWindows.cpp
         Source/Motor/SistemaDoAtualizadorLinux.cpp
+        Source/Motor/SistemaDoAtualizadorMac.cpp
         Source/Interface/Pausa.cpp
         Source/Interface/Resultado.cpp
         Source/Interface/Devolutiva.cpp

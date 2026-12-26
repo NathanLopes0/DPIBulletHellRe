@@ -66,4 +66,8 @@ std::string ProcurarSubindo(const std::string& partida, const int maxNiveis,
     return "";
 }
 
+bool DentroDeUmApp(const std::string& pasta) {
+    return (Normalizar(pasta) + "/").find(".app/Contents/") != std::string::npos;
+}
+
 }
