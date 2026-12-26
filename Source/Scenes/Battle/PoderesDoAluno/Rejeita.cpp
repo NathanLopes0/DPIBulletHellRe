@@ -120,7 +120,7 @@ namespace {
                 }
                 campo.aluno.DispararExtra(onde[k], rumo);
             }
-            mCarimbo.Bater("rejeita", c + Vector2(0.0f, -kAnel - 24.0f), campo.Cor());
+            mCarimbo.Bater("rejeita", campo.LugarDoCarimbo(kAnel + 24.0f), campo.Cor());
         }
 
         Carimbo mCarimbo;

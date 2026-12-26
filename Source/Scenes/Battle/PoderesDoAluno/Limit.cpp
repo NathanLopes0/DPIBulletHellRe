@@ -50,7 +50,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 mComecando = true;
-                mCarimbo.Bater("LIMIT " + std::to_string(kLimite), campo.Centro() + Vector2(0.0f, -50.0f), campo.Cor());
+                mCarimbo.Bater("LIMIT " + std::to_string(kLimite), campo.LugarDoCarimbo(), campo.Cor());
             }
             if (!kRitmo.Agindo(t)) mIdades.clear();
         }

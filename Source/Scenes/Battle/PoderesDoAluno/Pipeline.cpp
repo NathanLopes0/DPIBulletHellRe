@@ -26,10 +26,10 @@ namespace {
     using namespace Aprendizados::Pipeline;
 
     /// Os estagios, numa coluna do lado direito do aluno (o SELECT fica do esquerdo): o lado de cada
-    /// um, o vao entre eles e quanto ficam do centro (px).
+    /// um, o vao entre eles e a largura do nome do estagio, por fora deles (px).
     constexpr float kCasa = 11.0f;
     constexpr float kVao = 3.0f;
-    constexpr float kAoLado = 32.0f;
+    constexpr float kNome = 40.0f;
     /// A luz de quem esta cheio e a do flush (px).
     constexpr float kLuz = 46.0f;
     /// A Duvida a mais sai logo atras da que a puxou (s), ao lado dela.
@@ -39,7 +39,8 @@ namespace {
 
     class Pipeline final : public Poder {
     public:
-        explicit Pipeline(Campo& campo) : mCarimbo(campo), mRotulo(campo.Texto(17, 60)) {
+        explicit Pipeline(Campo& campo)
+            : mCarimbo(campo), mRotulo(campo.Texto(17, 60)), mColuna(campo.aDireita.Reservar(kCasa + kNome, true)) {
             mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -84,7 +85,7 @@ namespace {
             mPendentes.clear();
             if (!Hazard(mEstado)) return;
             mFlush = 0.0f;
-            mCarimbo.Bater("flush", campo.Centro() + Vector2(kAoLado + 26.0f, -34.0f), kBranco);
+            mCarimbo.Bater("flush", campo.Centro() + Vector2(campo.aDireita.Pe(mColuna) + 26.0f, -44.0f), kBranco);
         }
 
         void Desenhar(Campo& campo) override {
@@ -93,7 +94,7 @@ namespace {
             // Os cinco, de baixo (IF) para cima (WB); cheio, todos em branco; no flush, os que havia
             // apagando.
             const float altura = static_cast<float>(kEstagios) * kCasa + static_cast<float>(kEstagios - 1) * kVao;
-            const float x = c.x + kAoLado;
+            const float x = c.x + campo.aDireita.Pe(mColuna);
             const bool cheio = mEstado.estagios >= kEstagios;
             const Vector2 meio(x + kCasa / 2.0f, c.y);
             if (cheio) l.Clarear(meio, kLuz, campo.Cor(120));
@@ -129,6 +130,7 @@ namespace {
     private:
         Carimbo mCarimbo;
         DrawTextComponent* mRotulo = nullptr;
+        int mColuna = 0;
         /// As Duvidas do aluno ja vistas (e as que este pipeline soltou).
         std::unordered_set<std::uint64_t> mVistas;
         /// Os estagios, a conta das que puxam e a bolha (Aprendizados::Pipeline::Estado).

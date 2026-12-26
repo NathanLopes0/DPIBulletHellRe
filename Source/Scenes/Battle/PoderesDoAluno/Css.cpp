@@ -143,7 +143,7 @@ namespace {
                     break;
             }
             if (media != mUltimaMedia || Agora() - mCarimbado >= kEntreCarimbos) {
-                mCarimbo.Bater(Regra(media), campo.Centro() + Vector2(0.0f, -kGiro - 26.0f), campo.Cor());
+                mCarimbo.Bater(Regra(media), campo.LugarDoCarimbo(kGiro + 26.0f), campo.Cor());
                 mUltimaMedia = media;
                 mCarimbado = Agora();
             }

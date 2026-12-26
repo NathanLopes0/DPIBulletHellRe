@@ -133,12 +133,11 @@ namespace {
                 ++sumiram;
             }
             const int acertos = std::min(sumiram, std::exchange(mAcertaram, 0));
-            const Vector2 onde = campo.Centro() + Vector2(0.0f, -52.0f);
             for (int k = 0; k < acertos; ++k) {
-                if (mModelo.Acertou() && mModelo.cadaQuantas == 1) mCarimbo.Bater("R² = 0,99", onde, kBranco);
+                if (mModelo.Acertou() && mModelo.cadaQuantas == 1) mCarimbo.Bater("R² = 0,99", campo.LugarDoCarimbo(), kBranco);
             }
             for (int k = 0; k < erraram; ++k) {
-                if (mModelo.Errou()) mCarimbo.Bater("R² = 0", onde, campo.Cor());
+                if (mModelo.Errou()) mCarimbo.Bater("R² = 0", campo.LugarDoCarimbo(), campo.Cor());
             }
         }
 

@@ -1,23 +1,32 @@
 //
-// Os andares em cima do aluno (Andares.h).
+// Os andares em volta do aluno (Andares.h).
 //
 
 #include "Andares.h"
 
+#include <algorithm>
 #include <cstddef>
 
 namespace Aprendizados {
 
     int Andares::Reservar(const float altura, const bool sempre) {
-        mAndares.push_back({altura, sempre});
+        return Por(altura, sempre ? Vez::Sempre : Vez::SoAoAgir);
+    }
+
+    int Andares::Colar(const float altura) { return Por(altura, Vez::Colado); }
+
+    int Andares::Por(const float altura, const Vez vez) {
+        mAndares.push_back({altura, vez});
         return static_cast<int>(mAndares.size()) - 1;
     }
+
+    void Andares::Livrar(const float ate) { mComeca = std::max(mComeca, ate); }
 
     float Andares::Pe(const int andar) const {
         const auto este = static_cast<std::size_t>(andar);
         float pe = mComeca;
         for (std::size_t k = 0; k < mAndares.size() && este < mAndares.size(); ++k) {
-            const bool antes = mAndares[k].sempre == mAndares[este].sempre ? k < este : mAndares[k].sempre;
+            const bool antes = mAndares[k].vez == mAndares[este].vez ? k < este : mAndares[k].vez < mAndares[este].vez;
             if (antes) pe += mAndares[k].altura;
         }
         return pe;

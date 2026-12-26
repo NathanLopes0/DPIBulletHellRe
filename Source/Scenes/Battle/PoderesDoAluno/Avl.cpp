@@ -22,16 +22,18 @@ namespace {
 
     using namespace Aprendizados::Avl;
 
-    /// O peso ao lado do aluno: a que distancia dele fica o primeiro, entre um e outro, e o raio (px).
-    constexpr float kDoAluno = 48.0f;
+    /// O peso ao lado do aluno: entre um e outro, e o raio (px).
     constexpr float kEntrePesos = 12.0f;
     constexpr float kPeso = 4.5f;
+    /// Os que cabem de cada lado, com a folga (px).
+    constexpr float kLargura = 2.0f * kPeso + kEntrePesos * static_cast<float>(kLimite - 1) + 5.0f;
     /// O no em volta de cada tiro que gira (px).
     constexpr float kNo = 15.0f;
 
     class Avl final : public Poder {
     public:
-        explicit Avl(Campo& campo) : mCarimbo(campo) {}
+        explicit Avl(Campo& campo)
+            : mCarimbo(campo), mEsquerda(campo.aEsquerda.Reservar(kLargura, true)), mDireita(campo.aDireita.Reservar(kLargura, true)) {}
 
         void AoRaspar(Campo& /*campo*/, const BossProjectile& /*tiro*/, const Aprendizados::Raspoes::TiroRente& rente) override {
             // Desequilibrada, ela espera a rotacao: outro raspao so pesa na arvore ja balanceada.
@@ -74,8 +76,9 @@ namespace {
             // Os pesos do lado em que ela pende.
             const int fator = mFator.Quanto();
             const float lado = fator < 0 ? -1.0f : 1.0f;
+            const float pe = fator < 0 ? campo.aEsquerda.Pe(mEsquerda) : campo.aDireita.Pe(mDireita);
             for (int k = 0; k < std::abs(fator); ++k) {
-                Disco(l, aluno + Vector2(lado * (kDoAluno + kEntrePesos * static_cast<float>(k)), 0.0f), kPeso, campo.Cor(230));
+                Disco(l, aluno + Vector2(lado * (pe + kPeso + kEntrePesos * static_cast<float>(k)), 0.0f), kPeso, campo.Cor(230));
             }
             // Girando: o aluno e a raiz, e cada tiro, um no preso nela por um galho.
             for (const No& no : mNos) {
@@ -139,6 +142,8 @@ namespace {
         }
 
         Carimbo mCarimbo;
+        int mEsquerda = 0;
+        int mDireita = 0;
         Fator mFator;
         /// Para que lado ela vai girar (Fator::Pesar); zero, balanceada.
         int mGiro = 0;

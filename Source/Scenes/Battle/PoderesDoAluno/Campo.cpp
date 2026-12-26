@@ -39,12 +39,19 @@ namespace PoderesDoAluno {
         /// Os carimbos em cima do aluno: do ultimo desenho ao primeiro, e de um ao outro (px).
         constexpr float kFolga = 8.0f;
         constexpr float kEntreLinhas = 20.0f;
-        /// O nome de uma conexao nunca bate mais perto do aluno que isto (px): os carimbos que os poderes
-        /// batem sempre no mesmo lugar vao ate 74 px dele (o do estado morto).
+        /// O nome de uma conexao nunca bate mais perto do aluno que isto (px): os carimbos de quem desenha uma
+        /// figura em volta dele vao ate 70 px (o do automato que rejeita).
         constexpr float kNomeDaConexao = 96.0f;
+        /// Ate onde vao as estrelas do bolso, do centro do aluno (px).
+        constexpr float kEstrelasDoBolso = 62.0f;
     }
 
     Campo::Campo(Battle& b, Player& a, const int ordem) : batalha(b), aluno(a), mOrdem(ordem) {
+        // As estrelas do bolso giram dos lados do aluno (BattleHUD): as colunas comecam por fora delas.
+        if (a.CabemNoBolso() > 0) {
+            aEsquerda.Livrar(kEstrelasDoBolso);
+            aDireita.Livrar(kEstrelasDoBolso);
+        }
         auto efeitos = std::make_unique<Actor>(&b);
         mLinhas = efeitos->AddComponent<DrawLinhasComponent>(ordem);
         b.AddActor(std::move(efeitos));
@@ -201,9 +208,9 @@ namespace PoderesDoAluno {
         return soma > 0.0f ? std::optional<float>(soma) : std::nullopt;
     }
 
-    Vector2 Campo::LugarDoCarimbo() {
+    Vector2 Campo::LugarDoCarimbo(const float aoMenos) {
         const int linha = andares.Linha(mRelogio, Carimbo::kVida);
-        return Centro() - Vector2(0.0f, andares.Topo() + kFolga + kEntreLinhas * static_cast<float>(linha));
+        return Centro() - Vector2(0.0f, std::max(andares.Topo() + kFolga, aoMenos) + kEntreLinhas * static_cast<float>(linha));
     }
 
     Vector2 Campo::LugarDoNomeDaConexao() {

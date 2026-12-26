@@ -222,7 +222,7 @@ namespace {
         void Pegar(Campo& campo) {
             const int seguidas = mRetorno->seguidas + 1;
             mRetorno.reset();
-            mCarimbo.Bater("{ f(x) }", campo.Centro() + Vector2(0.0f, -48.0f), campo.Cor());
+            mCarimbo.Bater("{ f(x) }", campo.LugarDoCarimbo(), campo.Cor());
             campo.Tocar("toque.wav", 40);
             Chamar(campo, seguidas);
         }

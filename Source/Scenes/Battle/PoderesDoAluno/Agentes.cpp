@@ -64,7 +64,7 @@ namespace {
             if (vezes > mVezes) {
                 mVezes = vezes;
                 for (size_t k = 0; k < mDesde.size(); ++k) mDesde[k] = kDefasagem * static_cast<float>(k);
-                mCarimbo.Bater("agentes", campo.Centro() + Vector2(0.0f, -54.0f), campo.Cor());
+                mCarimbo.Bater("agentes", campo.LugarDoCarimbo(), campo.Cor());
             }
             const bool agindo = kRitmo.Agindo(t);
             const float vida = agindo ? t - kRitmo.Comeco(vezes - 1) : 0.0f;

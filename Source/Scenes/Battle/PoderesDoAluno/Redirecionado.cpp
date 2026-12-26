@@ -88,7 +88,7 @@ namespace {
                 d.depois = d.depois * (1.0f / d.depois.Length());
                 mDesvios.push_back(d);
             }
-            mCarimbo.Bater("301", c + Vector2(0.0f, -60.0f), campo.Cor());
+            mCarimbo.Bater("301", campo.LugarDoCarimbo(), campo.Cor());
         }
 
         Carimbo mCarimbo;

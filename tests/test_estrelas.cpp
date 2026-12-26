@@ -389,3 +389,23 @@ TEST_CASE("Estrelas: os desenhos em cima do aluno nao se cobrem, e os carimbos v
     CHECK(andares.Linhas(12.1f) == 0);
     CHECK(Aprendizados::Andares(38.0f).Linhas(0.0f) == 0);
 }
+
+TEST_CASE("Andares: o que solta Duvidas fica colado no aluno, e ninguem fica por cima do que nao sai do lugar") {
+    // O vetor dinamico entrou antes da fita da maquina de Turing: ela vem antes assim mesmo, e os dois nao se tocam.
+    Aprendizados::Andares andares(38.0f);
+    const int vetor = andares.Reservar(20.0f, true);
+    const int leque = andares.Reservar(26.0f, false);
+    const int fita = andares.Colar(30.0f);
+    CHECK(andares.Pe(fita) == doctest::Approx(38.0f));
+    CHECK(andares.Pe(vetor) == doctest::Approx(68.0f));
+    CHECK(andares.Pe(leque) == doctest::Approx(88.0f));
+    CHECK(andares.Topo() == doctest::Approx(114.0f));
+
+    // Os nos da lista e as estrelas do bolso nao saem do lugar: os andares todos sobem para depois deles.
+    andares.Livrar(64.0f);
+    CHECK(andares.Pe(fita) == doctest::Approx(64.0f));
+    CHECK(andares.Topo() == doctest::Approx(140.0f));
+    // O que vai menos longe nao os traz de volta.
+    andares.Livrar(50.0f);
+    CHECK(andares.Pe(fita) == doctest::Approx(64.0f));
+}

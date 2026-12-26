@@ -26,12 +26,15 @@ namespace {
     constexpr float kLargura = static_cast<float>(kCasas) * kCasa;
     /// A cabeca: o triangulo em cima da casa lida (px).
     constexpr float kCabeca = 6.0f;
+    /// Entre o comeco do andar e a fita (px).
+    constexpr float kFolga = 5.0f;
     /// O 1 lido pisca por este tempo (s).
     constexpr float kPisca = 0.18f;
 
     class Turing final : public Poder {
     public:
-        explicit Turing(Campo& campo) : mRotulo(campo.Texto(12, 40)) {
+        explicit Turing(Campo& campo)
+            : mRotulo(campo.Texto(12, 40)), mAndar(campo.andares.Colar(kFolga + kCasa + kCabeca + 5.0f)) {
             mRotulo->SetColor(ParaVector3(campo.Cor()));
             mPiscas.fill(-1.0f);
         }
@@ -53,7 +56,7 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 meio = Meio(campo);
+            const Vector2 meio = Meio(campo, campo.andares.Pe(mAndar) + kFolga + kCasa / 2.0f);
             const int uns = Uns(mPasso / kPassosPorVolta);
             const int cabeca = Cabeca(mPasso);
             const float x0 = meio.x - kLargura / 2.0f;
@@ -103,23 +106,25 @@ namespace {
         }
 
     private:
-        /// O meio da fita: em cima do aluno, sem sair do campo.
-        [[nodiscard]] static Vector2 Meio(const Campo& campo) {
+        /// O meio da fita, 'acima' px do aluno, sem sair do campo.
+        [[nodiscard]] static Vector2 Meio(const Campo& campo, const float acima) {
             const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
             const Vector2 c = campo.Centro();
             const float topo = f.y + kCasa / 2.0f + kCabeca + 3.0f;
-            return Vector2(c.x, std::max(c.y - kAcima, topo));
+            return Vector2(c.x, std::max(c.y - acima, topo));
         }
 
-        /// A Duvida sai da casa 'casa', para cima, e o 1 pisca.
+        /// A Duvida sai da casa 'casa', para cima, e o 1 pisca. Ela sai sempre a kAcima do aluno, mesmo com a
+        /// fita num andar mais alto: o lugar do desenho nao muda o tiro.
         void Soltar(Campo& campo, const int casa) {
-            const Vector2 meio = Meio(campo);
+            const Vector2 meio = Meio(campo, kAcima);
             const float x = meio.x - kLargura / 2.0f + (static_cast<float>(casa) + 0.5f) * kCasa;
             campo.aluno.DispararExtra(Vector2(x, meio.y - kCasa / 2.0f), Vector2(0.0f, -1.0f));
             mPiscas[static_cast<size_t>(casa)] = 0.0f;
         }
 
         DrawTextComponent* mRotulo = nullptr;
+        int mAndar = 0;
         int mEstadoEscrito = -1;
         /// O ultimo passo da cabeca ja feito.
         int mPasso = 0;
