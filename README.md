@@ -20,13 +20,26 @@ Autor: Nathan da Silva Lopes. Esta é uma reescrita do
 [projeto original](https://github.com/ufv-inf216/projeto-final-NathanLopes0), feito na
 disciplina INF 216.
 
-**Sumário:** [Como jogar](#como-jogar) · [A batalha](#a-batalha) ·
+**Sumário:** [Baixar](#baixar) · [Como jogar](#como-jogar) · [A batalha](#a-batalha) ·
 [A nota](#a-nota) · [Em dupla](#em-dupla) · [O curso](#o-curso) ·
-[O que se conquista](#o-que-se-conquista) · [Os professores](#os-professores) ·
+[O que se conquista](#o-que-se-conquista) ·
+[O Modo Semestre](#o-modo-semestre) · [Os professores](#os-professores) ·
 [O visual](#o-visual) · [O que fica gravado](#o-que-fica-gravado) ·
 [Para quem desenvolve](#para-quem-desenvolve) · [Versão Super Nintendo](#versão-super-nintendo)
 
 ---
+
+## Baixar
+
+| Sistema | Pacote |
+|---|---|
+| **Windows** | [`DPIBulletHellRe-windows.zip`](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/teste-semestre) |
+| **Linux** | [`DPIBulletHellRe-linux.tar.gz`](https://github.com/NathanLopes0/DPIBulletHellRe/releases/tag/linux-master) |
+| **Super Nintendo** | [`DPI-Bullet-Hell-SNES.sfc`](snes/rom/DPI-Bullet-Hell-SNES.sfc), uma versão à parte ([mais abaixo](#versão-super-nintendo)) |
+
+É só descompactar e abrir. As versões de Windows e Linux saem sempre da `master` e **se
+atualizam ao abrir**: se há uma versão nova, o jogo a baixa, troca os arquivos e abre de
+novo, sem mexer nas fichas em `Saves/`. Sem internet, ele abre na versão que tem.
 
 ## Como jogar
 
@@ -168,8 +181,8 @@ sai do aluno e desfaz os tiros do professor por onde passa; o aluno fica 1,5 s s
 atirar e, em troca, ganha a nota que ganharia acertando todos os tiros desse
 tempo. Em dupla ele vira um presente para o parceiro ([Em dupla](#em-dupla)).
 
-**A pausa** (Start, ou Esc no computador) tem Continuar, Recomeçar a fase e Sair
-da fase sem registrar a nota. A batalha também pausa sozinha quando a janela
+**A pausa** (Start, ou Esc no computador) tem Continuar, Opções, Recomeçar a fase e
+Sair da fase sem registrar a nota. A batalha também pausa sozinha quando a janela
 perde o foco; no gabinete, a pausa esquecida volta ao menu. Ao continuar, uma
 contagem **3, 2, 1** dá tempo de achar o aluno no meio dos tiros.
 
@@ -348,7 +361,7 @@ prêmio é um **orientador novo** no TCC.
 
 **A optativa secreta.** A INF 216 nem aparece, nem no mapa nem no boletim, até a
 regra estar cumprida. Mas os números do jogo **a contam desde o começo** ("Aprovadas:
-N de 17"), e quem conta os losangos acha 16: a conta não fecha de propósito. A luta
+N de 18"), e quem conta os losangos acha 17: a conta não fecha de propósito. A luta
 que cumpre a regra leva a uma **revelação**: a tela escurece, quadradinhos dourados
 giram em espiral, tudo estoura num clarão e o losango da INF 216 nasce no meio da
 tela, com **"MATÉRIA SECRETA DESBLOQUEADA!"**. Depois disso o cartão dela na seleção
@@ -377,7 +390,7 @@ aprovado; o TCC não tem este). E quatro **desafios**, passar jogando de outro
 jeito: **Q** quietinhe da turma, sem fazer nenhuma pergunta; **I** intocável, sem
 ser acertado; **A** prestando atenção, com Dúvidas que não erram (até 3 erros a cada 10); e
 **F** sentar na frente, com metade dos acertos feitos de perto. São onze selos por
-matéria e **186 no curso**. Os selos são pixel art pintada por código (moeda para as
+matéria e **197 no curso**. Os selos são pixel art pintada por código (moeda para as
 notas, placa para o Difícil, a dupla e o TCC, escudo para os desafios), e quem tira
 **100 no Difícil** ganha ainda uma **medalha de ouro** com fita no cartão da
 matéria.
@@ -407,6 +420,14 @@ sozinha ou em dupla.
 
 ## O Modo Semestre
 
+<p align="center">
+  <img src="Documentacao/imagens/semestre-entrada.png" width="49%" alt="A tela da dificuldade com a faixa do Modo Semestre: as oito provas em fila até o capelo, e embaixo o botão das horas complementares">
+  <img src="Documentacao/imagens/semestre.png" width="49%" alt="A tela entre as provas: as oito matérias do semestre, três já aprovadas e a quarta, a INF 310, marcada como a próxima">
+  <br>
+  <img src="Documentacao/imagens/semestre-escolha.png" width="49%" alt="A escolha depois da INF 310: as cartas fork(), deadlock e condição de corrida, cada uma com a prévia animada, a classe e o botão de trocar">
+  <img src="Documentacao/imagens/semestre-luta.png" width="49%" alt="A sétima prova do semestre, a da Maria Lúcia: Dúvidas que se ramificam como uma árvore de busca, e a grade do canto com as notas e a recarga dos poderes">
+</p>
+
 Quem passa no TCC abre uma terceira resposta na tela da dificuldade: um
 semestre inteiro de uma vez, **oito provas seguidas**, sorteadas das mais fáceis às
 optativas, cada uma mais apertada que a anterior. A cada aprovação o aluno escolhe **um
@@ -416,6 +437,30 @@ valem também entre os dois: uma carta de cada um, e a escolha vira conversa. Re
 semestre, e o próximo começa do zero, com outras provas. As notas dele não mexem no curso:
 o semestre tem o recorde e o ranking dele. Na tela entre as provas dá para sair, ou fechar o
 jogo, e continuar depois da mesma prova; no meio de uma, não.
+
+**Os poderes** são conceitos do curso: a árvore de busca ramifica as Dúvidas, o `ROLLBACK`
+desfaz o acerto sofrido, o `fork()` põe em campo uma cópia do aluno. São sete em cada uma das
+treze matérias que dão carta, 91 ao todo, e agem sozinhos. O semestre começa **sem o Ponto Extra e
+sem o Modo Foco**: o primeiro poder de cada uma dessas classes devolve o botão. Três poderes
+da mesma classe fecham o **combo** dela:
+
+| Classe | O que os poderes fazem | O combo |
+|---|---|---|
+| **Tiro** | mudam as Dúvidas ou lançam mais | **linkagem**: os poderes de tiro agem juntos numa Dúvida grande e lenta, o `a.out` |
+| **Defesa** | barram, apagam ou desfazem o que chega no aluno | **redundância**: o poder que serviu recarrega outro, e um acerto sofrido é desfeito de tempos em tempos |
+| **Campo** | mexem nos tiros do professor, ou nele | **interrupção**: o professor para, e os poderes de campo agem juntos |
+| **Raspão** | contam os tiros que passam rente | ***off-by-one***: a conta começa em 1, a faixa do raspão cresce, e cada um solta uma Dúvida |
+| **Ponto Extra** | mudam as estrelas e o que gastá-las faz | ***overflow***: o professor solta o dobro, e a que não cabe no bolso estoura em volta do aluno |
+| **Foco** | agem enquanto o aluno segura o foco, ou quando ele solta | **modo kernel**: segurar o foco quase não deixa mais lento |
+
+As **conexões** são pares de poderes que mudam um ao outro, 65 ao todo, e se ativam sozinhas
+quando o aluno tem os dois. Do outro lado, a prova também aperta: da terceira em diante o
+professor ganha fases extras e ataques a mais, e nas quatro últimas os tiros correm mais.
+
+**As menções do semestre** são catorze, à parte das matérias: concluir com CR de 90 para cima,
+com um aprendizado só ou recusando todas as cartas, em dupla, com três conexões ativas... A
+**Turma Fechada** (fechar um combo) tem uma versão dourada, para quem fecha os seis. Cada uma é
+um **broche** no boletim, e o aluno escolhe um para levar ao lado do nome.
 
 **As horas complementares** são o que fica de um semestre para o outro. Cada prova rende
 conforme a nota: 4 h com 90 ou mais, 3 h de 70 a 89 e 2 h de 60 a 69 (a primeira, 3, 2 e 2 h). A
@@ -670,7 +715,7 @@ com G; no RNA, A com U) não machuca e vale nota; as outras machucam. Na
 
 ### Mauro — INF 281, optativa
 
-<img src="Documentacao/imagens/prof-mauro.png" width="480" alt="A prova do Mauro: a região viável no meio do campo, com o pivô do Simplex andando para o ótimo, onde está a bala de caramelo, e outra bala jogada para a turma">
+<img src="Documentacao/imagens/prof-mauro.png" width="480" alt="A prova do Mauro: a região viável no meio do campo, a seta do objetivo e o aluno pegando a bala de caramelo no vértice ótimo, com o professor sorrindo no alto">
 
 Pesquisa Operacional 2. O Mauro dá **bala de caramelo a quem pergunta**, e nesta prova **só as
 balas dão nota**: acertar o professor enche o anel em volta dele, e a cada tantas dúvidas ele joga
@@ -840,7 +885,8 @@ O executável acha a pasta `Assets/` subindo os diretórios a partir de onde est
 **Para distribuir**, `bash Ferramentas/executavel-windows.sh` e `bash
 Ferramentas/executavel-linux.sh` montam um pacote pronto, com as bibliotecas e os
 `Assets/`. O GitHub também os gera: uma tag que comece com `v` publica uma Release
-com os dois, ou rode o workflow **Executaveis** na aba Actions.
+com os dois, ou rode o workflow **Executaveis** na aba Actions. Os pacotes da seção
+[Baixar](#baixar) saem a cada push na `master` que mexe no jogo.
 
 **No gabinete**, o jogo abre com `--arcade`: tela cheia, sem cursor, sem saída
 acidental e voltando ao menu quando fica parado. O que isso muda, como sair da
@@ -859,7 +905,7 @@ dificuldade, na das melhorias e na dos cosméticos. Nenhum pede confirmação.
 ./build/dpi_tests
 ```
 
-São **1519 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
+São **1956 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
 (a aritmética da nota, as regras de desbloqueio, a navegação da seleção, a
 montagem da personagem, as regras da dupla, o poder do orientador) e também **leem
 os arquivos de `Assets/` de verdade**: um JSON com erro de digitação, um chefe sem
@@ -874,7 +920,8 @@ O jogo também **roda sozinho**, sem tela (o modo de simulação: `--batalha`,
 assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 89 batalhas,
 cada professor no Normal e no Difícil, sozinho e em dupla, e o TCC com cada
 orientador, comparadas byte a byte com as gravadas. Uma refatoração tem de dar todas
-idênticas. As fotos deste README saem do mesmo modo:
+idênticas. O Modo Semestre tem a dele (`Ferramentas/linha-de-base-semestre.sh`), com 47
+lutas, sozinho, em dupla e com cada combo. As fotos deste README saem do mesmo modo:
 `bash Ferramentas/fotos-do-readme.sh` as refaz.
 
 **No GitHub, a cada push**, o workflow **Testes** roda a suíte, a suíte com
@@ -893,7 +940,9 @@ Source/          o jogo
   Entrada/         o painel do gabinete, o teclado da matrícula, o código secreto
   Aluno/           matrícula, sessão, ficha, progresso, menções, horas, ranking,
                    rival, prova da semana e a planilha
-  Curso/           as matérias, o mapa, a revelação e quem pode orientar o TCC
+  Curso/           as matérias, o mapa, a revelação, quem pode orientar o TCC e as
+                   regras do Modo Semestre
+    Aprendizados/  os poderes do semestre, os combos e as conexões
   Personagem/      o catálogo de peças e a montagem da personagem
   Regras/          as regras puras: a nota, o Ponto Extra, o raspão, o ajuste, a
                    dupla (o branco, o fio, a turma, o cadeado), o poder
@@ -905,12 +954,15 @@ Source/          o jogo
   Actors/          o aluno, os professores, o orientador, os projéteis
   Attacks/         as estratégias de ataque e os comportamentos de projétil
   Scenes/          as telas: menu, matrícula, personagem, seleção, batalha...
+    Battle/        a luta, e o desenho de cada poder do semestre (PoderesDoAluno/)
     Selecao/       as partes da seleção de fases (StageSelect): câmera, linhas, rótulos, cartões...
   Components/      desenho, colisão, física, máquina de estados
   Movements/       o movimento dos professores
 Assets/          sprites, fontes, sons e os JSON que descrevem o jogo
   Attacks/         uma pasta por professor, com as fases e os projéteis dele
   materias.json    o curso inteiro
+  semestre.json    as oito provas do Modo Semestre, as horas e as melhorias
+  cosmeticos.json  a vitrine de cosméticos
   personagens.json o catálogo de peças da personagem
   como-jogar.json  o texto do Como Jogar
   Manual/          as imagens do Como Jogar (Ferramentas/gerar_manual.py)
@@ -973,13 +1025,18 @@ ser editado no C++ mesmo.
 ## Versão Super Nintendo
 
 A pasta [`snes/`](snes/README.md) tem uma versão experimental do jogo para o SNES
-(em desenvolvimento), com a grade do curso inteira: as 12 obrigatórias, as 4 optativas e o
-tutorial, em modo solo e dupla, no Normal e no Difícil, com o desbloqueio, as menções e o
-boletim. A ROM roda em emulador ou em flash card (EverDrive, FXPAK Pro). Detalhes e o que
+(em desenvolvimento), com a grade do curso inteira: as 12 obrigatórias, as 5 optativas, a
+secreta incluída, e o tutorial, em modo solo e dupla, no Normal e no Difícil, com o
+desbloqueio, as menções e o boletim. Tem também um Modo Semestre reduzido, de oito provas e
+doze aprendizados, e a trilha sonora do jogo em quatro vozes. A ROM roda em emulador ou em flash card (EverDrive, FXPAK Pro). Detalhes e o que
 ainda falta estão no [README dela](snes/README.md).
 
 <p align="center">
   <img src="snes/docs/prints/grade.png" width="32%" alt="A grade do curso na versão SNES">
   <img src="snes/docs/prints/arroyo.png" width="32%" alt="As Torres de Hanói do Arroyo na versão SNES">
+  <img src="snes/docs/prints/semestre.png" width="32%" alt="A escolha de um aprendizado no Modo Semestre da versão SNES">
+  <br>
+  <img src="snes/docs/prints/vladimir.png" width="32%" alt="A prova do Vladimir na versão SNES: a árvore sintática vira instruções">
+  <img src="snes/docs/prints/mauro.png" width="32%" alt="A prova do Mauro na versão SNES: o Simplex e as balas de caramelo">
   <img src="snes/docs/prints/lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
 </p>

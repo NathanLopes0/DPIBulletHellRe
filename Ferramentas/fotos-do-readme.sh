@@ -44,6 +44,10 @@ mapa-do-curso|400|--batalha 7 --candidatos $CURSO --cena selecao
 optativa|400|--batalha 13 --candidatos $CURSO --cena selecao --atividades desafio-mira@INF110,desafio-mira@INF213,desafio-mira@INF250
 boletim|150|--batalha 0 --candidatos $CURSO --cena boletim
 horas|150|--batalha 0 --candidatos $CURSO,TCC --cena melhorias --horas 14 --melhorias monitoria:1,atestado:2
+semestre-entrada|150|--batalha 0 --candidatos INF110,TCC,INF213,INF250 --cena dificuldade --atividades revelado@semestre --horas 14
+semestre|60|--semestre --etapa 4 --aprendizados piloto
+semestre-escolha|1495|--semestre --etapa 4 --aprendizados piloto --fim-em 1300 --fim-aprovado --fim-nota 91
+semestre-luta|1500|--semestre --etapa 7 --aprendizados montador
 cosmeticos|150|--batalha 0 --candidatos $CURSO,TCC --cena cosmeticos --horas 14 --cosmeticos bandeja,vaca,pao-de-queijo,contas,plateia,barra-de-doce
 personagem|60|--batalha 0 --candidatos INF110 --cena personagem --teclas Down@20
 orientador|400|--batalha 10 --candidatos INF110,INF420,INF321,INF425
@@ -60,7 +64,7 @@ prof-thiago|700|--batalha 3
 prof-luizinho|3100|--batalha 4
 prof-vladimir|700|--batalha 5
 prof-julio|700|--batalha 6
-prof-marialucia|1900|--batalha 7
+prof-marialucia|2050|--batalha 7
 prof-lucas|1900|--batalha 8
 prof-vitor|700|--batalha 9
 prof-hugo|4600|--batalha 10 --orientador INF213 --poder
