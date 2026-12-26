@@ -498,8 +498,10 @@ void Battle::TerminarCarregamento() {
     // A etapa do semestre e a materia podem pedir a sua (as provas mais dificeis, a secreta e o TCC tem a delas).
     const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr;
     const Semestre::Etapa* etapa = andamento ? Semestre::Carregadas().EtapaDe(andamento->Feitas()) : nullptr;
+    const Semestre::Prova* prova = andamento ? andamento->Atual() : nullptr;
     mMusica = std::make_unique<MusicaDaBatalha>(mGame->GetAudio());
-    mMusica->Comecar(Materias::Carregadas().Por(mMateria), etapa ? etapa->musica : Materias::Musica{});
+    mMusica->Comecar(Materias::Carregadas().Por(mMateria), etapa ? etapa->musica : Materias::Musica{},
+                     prova ? prova->fasesExtras : 0);
 
     // Reativa o Player, pausado em ComecarCarregamento().
     for (Player* jogador : mJogadores) {
@@ -1551,7 +1553,11 @@ void Battle::MostrarOResultado(const bool aprovado, const Resultado::Resumo& res
     const auto resultado = aprovado ? Tentativas::Resultado::Aprovado : Tentativas::Resultado::Reprovado;
     Avisar([&](OuvinteDaBatalha& o) { o.AoTerminar(*this, resultado, mConta.Valor() > 0.0f); });
     CongelarOCampo();
-    if (mMusica) mMusica->Soltar();
+    if (mMusica) {
+        mMusica->Soltar();
+        // Na ultima prova do semestre, quem passa ouve o ultimo acorde. A quem reprova, a musica segue na prova final.
+        if (aprovado && mGame->EmSemestre()) mMusica->TocarOUltimoAcorde();
+    }
 
     mResumo = std::make_unique<Resultado::Resumo>(resumo);
     // Toda aprovacao na materia que forma tem a formatura, a primeira ou nao. Depois de o campo parar, para os
