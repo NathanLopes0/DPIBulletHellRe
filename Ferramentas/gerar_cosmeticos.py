@@ -1197,19 +1197,21 @@ def contas():
     return quadros
 
 
-def confete():
+def memorias():
+    """As fotos da marcha no meio do confete: a da turma, a borrada, a do dedo na lente e a que ninguem lembra."""
+    fotos = (["ccccccc", "cyccrcc", "cnccmcc", "bbrrvvv", "bbrrvvv"], ["uuppppu", "upppuuu", "pppuucc", "ppuuccc", "puucccc"], None,
+             ["cccccnn", "cccnnnn", "ccnnnnn", "cnnnnnn", "cnnnnnn"], ["KKyyKKK", "KKKKyKK", "KKKyKKK", "KKKKKKK", "KKKyKKK"], None)
     quadros = []
-    for k in range(6):
+    for k, foto in enumerate(fotos):
         q = vazia(15, 13)
-        for i in range(9):
+        for i in range(9 if foto is None else 5):
             cor = CORES["ryvcpuo"[(i + k) % 7]]
             x, y = (2 + 5 * i + 7 * k) % 13, (1 + 7 * i + 4 * k) % 11
             q.putpixel((x, y), cor)
             q.putpixel((x + 1, y + (i + k) % 2), cor)
-        if k % 2 == 0:
-            # Uma serpentina.
-            for t, y in enumerate((6, 5, 4, 4, 5, 6, 7, 7, 6, 5)):
-                q.putpixel((2 + t, y), CORES["ocp"[k // 2]])
+        if foto:
+            papel = arte(["w" * 9] + ["w" + linha + "w" for linha in foto] + ["w" * 9, "W" * 9])
+            por(q, contorno(por(vazia(11, 10), papel, 1, 1)), 2, 1 + k % 2)
         quadros.append(q)
     return quadros
 
@@ -1431,8 +1433,8 @@ def main():
                                   ("violao", notas(), icone_do_violao()),
                                   ("pingos", pingos(), espalhados((ampliado(pingos()[0]), 0, 0), (pingos()[1], 15, 2), (pingos()[2], 15, 12))),
                                   ("contas", contas(), espalhados((contas()[0], 3, 0), (contas()[2], 3, 8), (contas()[1], 3, 16))),
-                                  ("confete", confete(), espalhados((confete()[0], 0, 0), (confete()[1], 9, 1), (confete()[3], 1, 11),
-                                                                    (confete()[4], 9, 11))),
+                                  ("memorias", memorias(), espalhados((memorias()[2], 9, 11), (memorias()[5], 0, 0),
+                                                                      (memorias()[0], 0, 0), (memorias()[4], 9, 10))),
                                   ("sem-toalha", molhadas(), espalhados((ampliado(molhadas()[0]), 0, 0), (molhadas()[1], 14, 1),
                                                                         (molhadas()[2], 14, 12)))):
         gravar(chave, lado_a_lado(quadros))

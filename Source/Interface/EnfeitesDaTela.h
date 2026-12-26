@@ -7,7 +7,7 @@
 #include <optional>
 
 /// Puro: quem desenha sao o DrawMolduraEnfeitadaComponent e o DrawBarraDaNotaComponent. As medidas sao as
-/// mesmas do Ferramentas/gerar_cosmeticos.py.
+/// mesmas do Ferramentas/gerar_cosmeticos_da_tela.py.
 namespace EnfeitesDaTela {
 
     /// Um pixel da arte vale dois da tela, como no desenho do aluno.

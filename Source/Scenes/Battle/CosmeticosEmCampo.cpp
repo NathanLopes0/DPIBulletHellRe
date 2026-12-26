@@ -23,6 +23,10 @@ namespace {
     constexpr int kOrdem = 26;
     /// Logo acima da moldura do campo (40), que ela enfeita, e atras de tudo o que se mexe.
     constexpr int kOrdemDaMoldura = 41;
+    /// Em quanto tempo ela acende do lado de fora do jogo quando a luta comeca (s), e a luz que sobra dela na
+    /// pausa: a do campo embaixo do veu (PainelDeMenu).
+    constexpr float kAcendeLaFora = 0.5f;
+    constexpr float kLuzNaPausa = 0.35f;
 
     std::vector<const Cosmeticos::Item*> DoAluno(const Battle& batalha, const std::size_t quem) {
         return Cosmeticos::Usando(Cosmeticos::Carregados(), batalha.GetGame()->ArmarioDe(quem));
@@ -55,8 +59,10 @@ void CosmeticosEmCampo::VestirATela(Battle& batalha) {
     };
     if (const auto m = dosDois(Cosmeticos::Lugar::Moldura); m[0]) {
         auto ator = std::make_unique<Actor>(&batalha);
-        ator->AddComponent<DrawMolduraEnfeitadaComponent>(kOrdemDaMoldura)
-            ->Vestir(CosmeticosDaTela::Moldura(jogo, m[0]), CosmeticosDaTela::Moldura(jogo, m[1]));
+        mMoldura = ator->AddComponent<DrawMolduraEnfeitadaComponent>(kOrdemDaMoldura);
+        mMoldura->Vestir(CosmeticosDaTela::Moldura(jogo, m[0]), CosmeticosDaTela::Moldura(jogo, m[1]));
+        // Na tela de carregamento ela ainda nao aparece la fora.
+        IluminarLaFora(0.0f);
         batalha.AddActor(std::move(ator));
     }
     const auto b = dosDois(Cosmeticos::Lugar::Barra);
@@ -65,7 +71,13 @@ void CosmeticosEmCampo::VestirATela(Battle& batalha) {
     }
 }
 
+void CosmeticosEmCampo::IluminarLaFora(const float luz) {
+    mLuzDeFora = luz;
+    if (mMoldura) mMoldura->SetLuzDeFora(luz);
+}
+
 void CosmeticosEmCampo::AoPassarOTempo(Battle& b, const float deltaTime, const bool emPausa) {
+    IluminarLaFora(emPausa ? kLuzNaPausa : std::min(1.0f, mLuzDeFora + deltaTime / kAcendeLaFora));
     if (emPausa) return;
     auto* projeteis = b.GerenteDeProjeteis();
     for (const auto& aluno : mAlunos) {
@@ -80,6 +92,7 @@ void CosmeticosEmCampo::AoPassarOTempo(Battle& b, const float deltaTime, const b
 }
 
 void CosmeticosEmCampo::AoDecidir(Battle& /*b*/, const bool /*aprovado*/) {
+    IluminarLaFora(0.0f);
     for (const auto& aluno : mAlunos) {
         if (aluno) aluno->MostrarAtrasDoChapeu(false);
     }

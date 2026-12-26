@@ -48,26 +48,30 @@ void DrawMolduraEnfeitadaComponent::Draw(SDL_Renderer* renderer) {
 }
 
 void DrawMolduraEnfeitadaComponent::DesenharLado(SDL_Renderer* r, const std::size_t qual, const SDL_Rect& pedaco, const float x,
-                                                 const float y) const {
+                                                 const float y, const float luz) const {
     const Lado& lado = mLados[qual];
     if (!lado.textura) return;
     const int quadro = lado.quadros > 1 ? Destaque::QuadroEm(mTempo, lado.porSegundo, lado.quadros) : 0;
     const SDL_Rect src{quadro * kLarguraDaMoldura + (qual == 0 ? 0 : kLado) + pedaco.x, pedaco.y, pedaco.w, pedaco.h};
     const SDL_FRect destino{x, y, static_cast<float>(pedaco.w * kEscala), static_cast<float>(pedaco.h * kEscala)};
     // A textura e do cache, e outro desenho pode te-la deixado de outra cor.
-    Daltonizar::Tinto(lado.textura, kLuz, kLuz, kLuz);
+    const auto brilho = static_cast<Uint8>(static_cast<float>(kLuz) * std::clamp(luz, 0.0f, 1.0f));
+    Daltonizar::Tinto(lado.textura, brilho, brilho, brilho);
     SDL_RenderCopyF(r, lado.textura, &src, &destino);
 }
 
 void DrawMolduraEnfeitadaComponent::DesenharRodape(SDL_Renderer* r, const SDL_Rect& faixa) const {
     const int meio = faixa.x + faixa.w / 2;
-    for (std::size_t qual = 0; qual < mLados.size(); ++qual) {
+    // Os dois lados iguais saem de uma vez: em tela cheia, o corte no meio deixaria um risco.
+    const bool inteiro = mLados[0].rodape == mLados[1].rodape;
+    for (std::size_t qual = 0; qual < (inteiro ? 1 : mLados.size()); ++qual) {
         SDL_Texture* textura = mLados[qual].rodape;
         int w = 0;
         if (!textura || SDL_QueryTexture(textura, nullptr, nullptr, &w, nullptr) != 0 || w <= 0) continue;
         Daltonizar::Tinto(textura, kLuz, kLuz, kLuz);
-        const Recortando recorte(r, qual == 0 ? SDL_Rect{faixa.x, faixa.y, meio - faixa.x, faixa.h}
-                                              : SDL_Rect{meio, faixa.y, faixa.x + faixa.w - meio, faixa.h});
+        const Recortando recorte(r, inteiro     ? faixa
+                                    : qual == 0 ? SDL_Rect{faixa.x, faixa.y, meio - faixa.x, faixa.h}
+                                                : SDL_Rect{meio, faixa.y, faixa.x + faixa.w - meio, faixa.h});
         for (int x = faixa.x; x < faixa.x + faixa.w; x += w * kEscala) {
             const SDL_Rect destino{x, faixa.y, w * kEscala, faixa.h};
             SDL_RenderCopy(r, textura, nullptr, &destino);
@@ -76,6 +80,7 @@ void DrawMolduraEnfeitadaComponent::DesenharRodape(SDL_Renderer* r, const SDL_Re
 }
 
 void DrawMolduraEnfeitadaComponent::DesenharForaDoJogo(SDL_Renderer* r, const int w, const int h) const {
+    if (mLuzDeFora <= 0.0f) return;
     int larguraReal = 0, alturaReal = 0;
     if (SDL_GetRenderTarget(r) || SDL_GetRendererOutputSize(r, &larguraReal, &alturaReal) != 0) return;
     const float sobra = SobraDoLado(larguraReal, alturaReal, w, h);
@@ -83,7 +88,7 @@ void DrawMolduraEnfeitadaComponent::DesenharForaDoJogo(SDL_Renderer* r, const in
     if (colunas <= 0) return;
     // Sem a janela do jogo, as coordenadas comecam no canto do monitor. O tamanho logico a poe de volta.
     SDL_RenderSetViewport(r, nullptr);
-    DesenharLado(r, 0, {kFora - colunas, 0, colunas, kAlturaDoLado}, sobra - static_cast<float>(colunas * kEscala), 0.0f);
-    DesenharLado(r, 1, {kTrilho, 0, colunas, kAlturaDoLado}, sobra + static_cast<float>(w), 0.0f);
+    DesenharLado(r, 0, {kFora - colunas, 0, colunas, kAlturaDoLado}, sobra - static_cast<float>(colunas * kEscala), 0.0f, mLuzDeFora);
+    DesenharLado(r, 1, {kTrilho, 0, colunas, kAlturaDoLado}, sobra + static_cast<float>(w), 0.0f, mLuzDeFora);
     SDL_RenderSetLogicalSize(r, w, h);
 }

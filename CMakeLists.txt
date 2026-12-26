@@ -1179,6 +1179,7 @@ add_executable(dpi_tests
         tests/test_ficha.cpp
         tests/test_recorde_do_semestre.cpp
         tests/test_cosmeticos.cpp
+        tests/test_enfeites_da_tela.cpp
         tests/test_horas_do_semestre.cpp
         tests/test_materias.cpp
         tests/test_orientacao.cpp

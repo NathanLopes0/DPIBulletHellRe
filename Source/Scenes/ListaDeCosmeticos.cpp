@@ -87,7 +87,9 @@ namespace {
 
     // O passeio do provador.
     constexpr float kVoltasPorSegundo = 0.11f;
-    constexpr float kMargemDoPasseio = 96.0f;
+    /// Da beirada do provador ao ponto em que ele volta: o aluno e o chapeu param antes da moldura.
+    constexpr float kMargemDoPasseio = 132.0f;
+    constexpr float kMargemDaMetade = 96.0f;
     /// Do meio do provador ao meio do aluno: o chapeu e a fala ficam em cima.
     constexpr float kAlunoAbaixoDoMeio = 62.0f;
     constexpr float kPrimeiraFala = 0.35f;
@@ -138,6 +140,8 @@ ListaDeCosmeticos::ListaDeCosmeticos(Scene& cena, Font* fonte, const std::size_t
     mNome = texto(kNomeEm, 26, 32);
     mPiada = texto(kPiadaEm, mLugar.metade ? 17 : 20, 44);
     mPiada->SetColor(kDaFrase);
+    // Sempre numa linha so: a frase comprida demais para a metade da tela encolhe, em vez de quebrar.
+    mPiada->SetLarguraDeQuebra(static_cast<unsigned>(mLugar.largura) * 2);
     mRecado = texto(kRecadoEm, mLugar.metade ? 17 : 19, 26);
     Provar();
     Escrever();
@@ -389,7 +393,7 @@ void ListaDeCosmeticos::Atualizar(const float deltaTime) {
 void ListaDeCosmeticos::AndarNoProvador(const float deltaTime) {
     // De um lado ao outro, freando nas pontas: o rastro e o mascote precisam de caminho.
     mPasseio += deltaTime * kVoltasPorSegundo;
-    const float ate = mLugar.largura / 2.0f - kMargemDoPasseio;
+    const float ate = mLugar.largura / 2.0f - (mLugar.metade ? kMargemDaMetade : kMargemDoPasseio);
     const float sobe = mBarraDaNota->IsVisible() ? 1.0f : 0.0f;
     mSubiu += (sobe - mSubiu) * (1.0f - std::exp(-kPressaDaSubida * deltaTime));
     mAluno->SetPosition(Vector2(mLugar.meio + ate * Math::Sin(mPasseio * Math::TwoPi),

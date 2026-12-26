@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 #include "../../Actors/Actor.h"
 #include "../../Interface/Destaque.h"
@@ -146,7 +147,11 @@ void DrawBarraDaNotaComponent::DesenharAPonta(SDL_Renderer* renderer, const Roup
     const int quadro = roupa.pecas.quadros > 1 ? Destaque::QuadroEm(mTempo, roupa.porSegundo, roupa.pecas.quadros) : 0;
     const SDL_Rect src{2 * roupa.pecas.ladrilho + quadro * roupa.pecas.ponta, 0, roupa.pecas.ponta, kAlturaDaBarra};
     const int largura = roupa.pecas.ponta * kEscala;
-    const SDL_Rect destino{x + Ponta(xNota, mLargura, largura, roupa.alem * kEscala), y - kFolga * kEscala, largura,
+    // Pelo mesmo motivo, no golpe nada passa da nota: nem a ponta inteira, quando o cheio e menor que ela.
+    const int alem = mPosada ? 0 : roupa.alem * kEscala;
+    std::optional<Recortando> noCheio;
+    if (mPosada) noCheio.emplace(renderer, SDL_Rect{x, y - kFolga * kEscala, xNota, kAlturaDaBarra * kEscala});
+    const SDL_Rect destino{x + Ponta(xNota, mLargura, largura, alem), y - kFolga * kEscala, largura,
                            kAlturaDaBarra * kEscala};
     SDL_RenderCopy(renderer, roupa.textura, &src, &destino);
 }
@@ -175,7 +180,8 @@ void DrawBarraDaNotaComponent::DesenharCom(SDL_Renderer* renderer, const Roupa& 
           [&](const float t) { return Misturar(roupa.metal[0], roupa.metal[1], t); });
     Caixa(renderer, x, y, w, h, kRaio,
           [](const float t) { return Misturar({8, 9, 15, 255}, {30, 33, 48, 255}, t); });
-    Ladrilhar(renderer, roupa, 1, x, y, kDentro, w - kDentro, 0);
+    // Fora do rodape ela e um golpe do Ferreira, e o aluno passa pelo pedaco vazio: la o vazio e o de sempre.
+    if (!mPosada) Ladrilhar(renderer, roupa, 1, x, y, kDentro, w - kDentro, 0);
 
     // 3.
     for (const float n : BarraDaNota::kMarcasFinas) {

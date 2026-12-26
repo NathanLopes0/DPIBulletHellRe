@@ -366,7 +366,7 @@ INF 213, sem a regra. Vale para uma partida só.
   <img src="Documentacao/imagens/boletim.png" width="49%" alt="O boletim do semestre: as matérias período a período, as notas, a situação e as menções">
   <img src="Documentacao/imagens/horas.png" width="49%" alt="A tela das horas complementares: as cinco melhorias do Modo Semestre, o nível de cada uma e o preço do próximo">
   <br>
-  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com uma bandeja do RU na cabeça e a vaca do doce de leite atrás, e o começo da grade de cosméticos, com o preço em horas">
+  <img src="Documentacao/imagens/cosmeticos.png" width="60%" alt="A loja de cosméticos: o aluno no provador com uma bandeja do RU na cabeça e a vaca do doce de leite atrás, a plateia de vacas dos lados e a barra da nota coberta de doce de leite, e o começo da grade de cosméticos, com o preço em horas">
 </p>
 
 **As menções.** Passar abre a matéria seguinte; as menções são o que ainda há para
@@ -433,21 +433,18 @@ ficha de cada aluno e só valem ali:
 | **Veterane** | começa com um poder, escolhido entre 2 cartas | entre 3 cartas | dois poderes |
 
 **Os cosméticos** ficam na vitrine, que o botão embaixo das melhorias abre: só aparência, e valem em todas
-as provas do jogo. O aluno usa um de cada tipo ao mesmo tempo, e o provador mostra como fica
-antes de comprar:
+as provas do jogo. São 98, de 1 a 50 h. O aluno usa um de cada tipo ao mesmo tempo, e o
+provador mostra como fica antes de comprar:
 
-| | 3 h | 5 h | 8 h |
+| | Para começar | Para juntar | De luxo |
 |---|---|---|---|
-| **Cabeça** | Em Obras (um cone) | Pato de Borracha | Tela Azul |
-| | Café na Cabeça | Abacaxi Herdado | Wi-Fi da UFV |
-| **Mascote** | Capivara Veterana | Xerox da Florestal | Colega do Trabalho em Grupo |
-| | Cachorro Gordo do RU | Bug de Estimação | BUG ao Contrário (um dinossauro) |
-| **Dúvida** | Coxinha da Cantina | E-mail das 3h58 | Puxa-Saco |
-| | Caneta Emprestada | Lista Voadora | Boleto |
-| **Rastro** | Papel Embaixo da Mesa Bamba | Sono Atrasado | Estudante Gaymer |
-| | Fila do RU | Craque do Intervalo (uma bola no pé) | Prazo Queimando |
-| **Fala** | Kit de Desculpas | Isso Cai na Prova? | Coach de Palco |
-| | Reunião On-line | Veterane Eterne | Saga de Vilão |
+| **Cabeça** | Bandeja do RU, Pato de Borracha | Tela Azul, Lata do Recorde | As Quatro Pilastras |
+| **Mascote** | Capivara Veterana, Bug de Estimação | Cigarra do Recanto, Vaca do Doce de Leite | Capivarão, Piscina do DCE |
+| **Dúvida** | Pão de Queijo, E-mail das 3h58 | Pastel do Vitamina Silva, Queijo Minas | Vaga em Turma Lotada |
+| **Rastro** | Cafezinho do DCE, Craque do Intervalo | Pingos de Doce de Leite, Contas da Final | Memórias da Nico Lopes |
+| **Fala** | Fome de RU, Isso Cai na Prova? | Mineirês Fluente, Coach de Palco | Discurso de Formatura |
+| **Moldura**, em volta do campo | Varal da República, A Fila Deu a Volta | Plateia de Vacas, Arraiá do Fim do Período | Entre as Quatro Pilastras |
+| **Barra**, a da nota | Barra de Cereal, Barra de Rolagem | Barra de Chocolate, Barra de Vida | Barra de Ouro |
 
 ## Os professores
 
