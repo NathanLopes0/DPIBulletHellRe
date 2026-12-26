@@ -29,7 +29,7 @@ namespace {
 
     class Deadlock final : public ACadaRaspoes {
     public:
-        explicit Deadlock(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit Deadlock(Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
         /// Antes das colisoes: cada um continua onde travou.
         void AntesDasColisoes(Campo& campo) override {

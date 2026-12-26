@@ -24,6 +24,10 @@ namespace {
     constexpr float kLargura = 22.0f;
     constexpr float kVao = 8.0f;
     constexpr float kMeiaAltura = 4.0f;
+    constexpr float kInteiro = static_cast<float>(E::kEtapas) * kLargura + static_cast<float>(E::kEtapas - 1) * kVao;
+    /// A estrela do fim dele: quanto depois da ultima etapa, e o raio dela (px).
+    constexpr float kEstrela = 12.0f;
+    constexpr float kRaioDaEstrela = 7.0f;
     /// O build quebrado fica em vermelho por tanto (s).
     constexpr float kQuebrado = 0.8f;
     constexpr SDL_Color kVermelho{230, 90, 90, 255};
@@ -31,7 +35,8 @@ namespace {
     class EntregaContinua final : public Poder {
     public:
         explicit EntregaContinua(Campo& campo)
-            : mCarimbo(campo), mEtapa(campo.Texto(16, 80)), mAndar(campo.andares.Reservar(kAltura, true)) {
+            : mCarimbo(campo), mEtapa(campo.Texto(16, 80)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kInteiro + 2.0f * (kEstrela + kRaioDaEstrela), kAltura, Campo::Vez::Sempre)) {
             mEtapa->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -70,8 +75,10 @@ namespace {
                 mEscrita = agora;
                 mEtapa->SetText(E::Etapa(agora));
             }
-            const float inteiro = static_cast<float>(E::kEtapas) * kLargura + static_cast<float>(E::kEtapas - 1) * kVao;
-            const Vector2 canto = campo.Centro() + Vector2(-0.5f * inteiro, -campo.andares.Pe(mAndar) - kMeiaAltura - 4.0f);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            mEtapa->SetIsVisible(lugar.has_value());
+            if (!lugar) return;
+            const Vector2 canto = *lugar + Vector2(-0.5f * kInteiro, -kMeiaAltura - 4.0f);
             const SDL_Color cor = mVermelho > 0.0f ? kVermelho : campo.Cor();
             const float porEtapa = E::kEntre / static_cast<float>(E::kEtapas);
             for (int k = 0; k < E::kEtapas; ++k) {
@@ -82,8 +89,7 @@ namespace {
                 if (k + 1 < E::kEtapas) l.Acrescentar(meio + Vector2(kLargura, 0.0f), meio + Vector2(kLargura + kVao, 0.0f), ComAlfa(cor, 0.5f));
             }
             // A estrela do fim do pipeline, em contorno ate sair.
-            Estrela(l, canto + Vector2(inteiro + 12.0f, 0.0f), 7.0f, ComAlfa(kAmareloDaEstrela, 0.5f), false);
-            mEtapa->SetIsVisible(true);
+            Estrela(l, canto + Vector2(kInteiro + kEstrela, 0.0f), kRaioDaEstrela, ComAlfa(kAmareloDaEstrela, 0.5f), false);
             mEtapa->GetOwner()->SetPosition(canto + Vector2((static_cast<float>(agora) + 0.5f) * kLargura + static_cast<float>(agora) * kVao, -14.0f));
         }
 
@@ -94,7 +100,7 @@ namespace {
     private:
         Carimbo mCarimbo;
         DrawTextComponent* mEtapa = nullptr;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         /// Ha quanto tempo o aluno nao leva tiro nem recebe uma estrela (s), e o relogio do poder no quadro anterior.
         float mSem = 0.0f;
         float mUltimo = 0.0f;

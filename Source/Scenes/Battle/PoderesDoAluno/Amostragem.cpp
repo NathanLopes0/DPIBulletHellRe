@@ -26,12 +26,14 @@ namespace {
     /// O circulo em volta de cada um da amostra: quanto maior que o tiro; e a altura do "n = k" em cima do aluno
     /// (px).
     constexpr float kFolga = 6.0f;
+    constexpr float kLargura = 60.0f;
     constexpr float kAltura = 16.0f;
 
     class Amostragem final : public PoderDoFoco {
     public:
         explicit Amostragem(Campo& campo)
-            : PoderDoFoco(campo), mTexto(campo.Texto(17, 80)), mAndar(campo.andares.Reservar(kAltura, true)) {
+            : PoderDoFoco(campo), mTexto(campo.Texto(17, 80)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kLargura, kAltura, Campo::Vez::Sempre)) {
             mTexto->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -45,11 +47,13 @@ namespace {
                 Circulo(l, onde, raio + 1.5f, campo.Cor(140), 14);
             }
             // n = k, em cima do aluno, enquanto ele escolhe.
-            mTexto->SetIsVisible(Segurando() && !amostra.empty());
-            if (!Segurando() || amostra.empty()) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            const bool mostra = Segurando() && !amostra.empty() && lugar;
+            mTexto->SetIsVisible(mostra);
+            if (!mostra) return;
             const std::string n = "n = " + std::to_string(amostra.size());
             if (n != mEscrito) mTexto->SetText(mEscrito = n);
-            mTexto->GetOwner()->SetPosition(campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar) + 0.5f * kAltura));
+            mTexto->GetOwner()->SetPosition(*lugar - Vector2(0.0f, 0.5f * kAltura));
         }
 
         /// Puxada por uma conexao, os mais perto viram Duvidas ja.
@@ -116,7 +120,7 @@ namespace {
         }
 
         DrawTextComponent* mTexto = nullptr;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         std::string mEscrito;
         Aprendizados::Foco::Conta mConta{kEntre};
         std::vector<Lembrado> mAmostra;

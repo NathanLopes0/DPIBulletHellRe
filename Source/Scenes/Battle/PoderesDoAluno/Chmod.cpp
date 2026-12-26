@@ -28,7 +28,7 @@ namespace {
 
     class Chmod final : public ACadaRaspoes {
     public:
-        explicit Chmod(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit Chmod(Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
         void Desenhar(Campo& campo) override {
             if (mAbertos.empty()) return;

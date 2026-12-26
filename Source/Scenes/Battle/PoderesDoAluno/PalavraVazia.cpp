@@ -33,9 +33,9 @@ namespace {
 
     class PalavraVazia final : public PoderDoFoco {
     public:
-        explicit PalavraVazia(const Campo& campo)
+        explicit PalavraVazia(Campo& campo)
             : PoderDoFoco(campo), mColisor(campo.aluno.GetComponent<CircleColliderComponent>()),
-              mInteiro(mColisor ? mColisor->GetRadius() : 0.0f) {}
+              mInteiro(mColisor ? mColisor->GetRadius() : 0.0f) { campo.EmVolta(kDeLonge + 4.0f); }
 
         /// Os tiros que estao por cima de onde a hitbox estaria: os que vao passar.
         void AntesDasColisoes(Campo& campo) override {

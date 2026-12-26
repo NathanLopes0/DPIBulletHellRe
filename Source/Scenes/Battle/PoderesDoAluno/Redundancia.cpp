@@ -33,19 +33,18 @@ namespace {
     constexpr float kMeioPar = kLargura + kVao / 2.0f;
     constexpr float kAbaixo = 6.0f;
 
-    /// O meio, em cima, do par de discos: na coluna deles, ou, perto da parede, do lado direito,
-    /// depois de tudo o que ha la.
-    Vector2 OndeOsDiscos(const Campo& campo, const int coluna) {
-        const Vector2 c = campo.Centro();
-        const SDL_FRect f = campo.batalha.GetPlayfieldBounds();
-        const float daEsquerda = campo.aEsquerda.Pe(coluna) + kMeioPar;
-        const bool cabe = c.x - daEsquerda - kMeioPar >= f.x;
-        return Vector2(cabe ? c.x - daEsquerda : c.x + campo.aDireita.Topo() + kMeioPar, c.y + kAbaixo);
+    /// O meio, em cima, do par de discos, no lugar deles. Encostado na parede ele nao cabe no campo, e nao aparece.
+    std::optional<Vector2> OndeOsDiscos(const Campo& campo, const Campo::Reserva& reserva) {
+        const std::optional<Vector2> lugar = campo.Onde(reserva);
+        if (!lugar || lugar->x - 2.0f * kMeioPar < campo.batalha.GetPlayfieldBounds().x) return std::nullopt;
+        return *lugar + Vector2(-kMeioPar, kAbaixo);
     }
 
     class Redundancia final : public Poder {
     public:
-        explicit Redundancia(Campo& campo) : mCarimbo(campo), mColuna(campo.aEsquerda.Reservar(2.0f * kMeioPar + 5.0f, true)) {}
+        explicit Redundancia(Campo& campo)
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::AEsquerda, 2.0f * kMeioPar + 5.0f, kAltura, Campo::Vez::Sempre)) {}
 
         void Reger(Campo& /*campo*/, const std::vector<Poder*>& classe) override {
             mClasse = classe;
@@ -68,7 +67,7 @@ namespace {
                 if (vazio < 0) continue;
                 mClasse[static_cast<size_t>(vazio)]->Encher(campo, kEncher);
                 mProximo = campo.Relogio() + kEntre;
-                if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", OndeOsDiscos(campo, mColuna) + Vector2(0.0f, -14.0f), campo.Cor());
+                if (mEspelhou < 0.0f) mCarimbo.Bater("espelho", campo.LugarDoCarimbo(), campo.Cor());
                 mEspelhou = 0.0f;
             }
         }
@@ -90,7 +89,9 @@ namespace {
             // acesos quando espelham.
             if (!TemACopia(campo) && mEspelhou < 0.0f) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 c = OndeOsDiscos(campo, mColuna);
+            const std::optional<Vector2> onde = OndeOsDiscos(campo, mLugar);
+            if (!onde) return;
+            const Vector2 c = *onde;
             const SDL_Color cor = mEspelhou >= 0.0f ? kBranco : campo.Cor(200);
             for (const float lado : {-1.0f, 1.0f}) {
                 const float x0 = c.x + lado * (kVao / 2.0f) - (lado < 0.0f ? kLargura : 0.0f);
@@ -109,7 +110,7 @@ namespace {
         [[nodiscard]] bool TemACopia(const Campo& campo) const { return campo.Relogio() >= mVolta; }
 
         Carimbo mCarimbo;
-        int mColuna = 0;
+        Campo::Reserva mLugar;
         std::vector<Poder*> mClasse;
         /// As vezes uteis de cada um no quadro passado.
         std::vector<int> mVezes;

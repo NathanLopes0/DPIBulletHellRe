@@ -44,6 +44,25 @@ public:
     /// embaixo, sem cobrir nada.
     void Clarear(const Vector2& centro, const float raio, const SDL_Color cor) { mLuzes.push_back({centro, raio, cor}); }
     [[nodiscard]] size_t Quantas() const { return mLinhas.size(); }
+    /// Quanto ja se desenhou no quadro, para saber depois o que veio desde aqui.
+    struct Marca {
+        size_t linhas;
+        size_t retangulos;
+        size_t vertices;
+    };
+    [[nodiscard]] Marca Marcar() const { return {mLinhas.size(), mRetangulos.size(), mCheios.size()}; }
+    /// Chama 'ver' com dois pontos opostos de cada linha, retangulo e lado de triangulo desde 'marca'. A luz, que nao
+    /// cobre nada, fica de fora.
+    template <typename Ver>
+    void Desde(const Marca& marca, Ver&& ver) const {
+        for (size_t k = marca.linhas; k < mLinhas.size(); ++k) ver(mLinhas[k].de, mLinhas[k].ate);
+        for (size_t k = marca.retangulos; k < mRetangulos.size(); ++k) ver(mRetangulos[k].de, mRetangulos[k].ate);
+        for (size_t k = marca.vertices; k < mCheios.size(); ++k) {
+            const SDL_FPoint& a = mCheios[k].position;
+            const SDL_FPoint& b = mCheios[k % 3 == 2 ? k - 2 : k + 1].position;
+            ver(Vector2(a.x, a.y), Vector2(b.x, b.y));
+        }
+    }
     /// As linhas em pixels grandes, de 'lado' px, com um pixel de brilho de cada lado: a cor da linha com
     /// 'forca' (0 a 1) da opacidade dela, somando como a luz. Sem chamar, a linha e fina e sem brilho.
     void DefinirPixels(const int lado, const float forca) {

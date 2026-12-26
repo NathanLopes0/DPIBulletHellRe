@@ -29,7 +29,7 @@ namespace {
 
     class Join final : public PoderDoFoco {
     public:
-        explicit Join(const Campo& campo) : PoderDoFoco(campo) {}
+        explicit Join(Campo& campo) : PoderDoFoco(campo) {}
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();

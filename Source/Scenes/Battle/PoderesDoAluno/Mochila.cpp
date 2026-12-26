@@ -37,7 +37,8 @@ namespace {
 
     class Mochila final : public Poder {
     public:
-        explicit Mochila(Campo& campo) : mCarimbo(campo), mColuna(campo.aEsquerda.Reservar(kLargura, false)) {}
+        explicit Mochila(Campo& campo)
+            : mCarimbo(campo), mLugar(campo.Reservar(Campo::Lado::AEsquerda, kLargura, 4.0f * kCasa, Campo::Vez::SoAoAgir)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -70,14 +71,15 @@ namespace {
             }
             mIdade = 0.0f;
             mCarimbo.Bater(std::to_string(dentro.size()) + "/" + std::to_string(M::kCabem),
-                           Meio(campo) + Vector2(0.0f, -26.0f), dentro.size() == static_cast<std::size_t>(M::kCabem) ? kBranco : campo.Cor());
+                           campo.LugarDoCarimbo(), dentro.size() == static_cast<std::size_t>(M::kCabem) ? kBranco : campo.Cor());
             Agiu();
         }
 
         void Desenhar(Campo& campo) override {
-            if (mIdade < 0.0f) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (mIdade < 0.0f || !lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 meio = Meio(campo);
+            const Vector2 meio = *lugar - Vector2(0.5f * kLargura, kAcima);
             const float u = std::min(1.0f, mIdade / kEntra);
             const float alfa = mIdade < kEntra ? 1.0f : 1.0f - (mIdade - kEntra) / (kMostra - kEntra);
             // Cada um que entrou vai ate a casa dele.
@@ -108,12 +110,8 @@ namespace {
         }
 
     private:
-        [[nodiscard]] Vector2 Meio(const Campo& campo) const {
-            return campo.Centro() - Vector2(campo.aEsquerda.Pe(mColuna) + 0.5f * kLargura, kAcima);
-        }
-
         Carimbo mCarimbo;
-        int mColuna = 0;
+        Campo::Reserva mLugar;
         /// De onde veio cada um dos que entraram, e ha quanto tempo (s); negativo sem mochila.
         std::vector<Vector2> mLevados;
         float mIdade = -1.0f;

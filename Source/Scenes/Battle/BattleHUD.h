@@ -36,16 +36,11 @@ private:
     // ---- Sistema de orbes visuais ----
     void UpdateVisualOrbs(float deltaTime);
 
-    /// Quantas orbes giram em volta de cada aluno: as do bolso de sempre. No Modo Semestre um bolso pode
-    /// ser maior (Player::CabemNoBolso), ate kMaximoDeOrbes.
-    static constexpr size_t kOrbesPorJogador = 3;
-    static constexpr size_t kMaximoDeOrbes = 6;
-
-    /// As orbes de cada jogador, um conjunto por posicao do painel.
+    /// As orbes de cada jogador, um conjunto por posicao do painel: as do bolso de sempre, ou, no Modo Semestre, as de
+    /// um bolso maior (Player::CabemNoBolso). Onde elas ficam: Interface/EstrelasDoBolso.h.
     std::vector<std::vector<Actor*>> mOrbesPorJogador;
 
     float mPulseTimer = 0.0f;
     const float ORB_SMOOTH_SPEED = 20.0f;
-    const float ORB_DISTANCE = 45.0f;
 
 };

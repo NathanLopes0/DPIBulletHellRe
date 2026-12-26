@@ -27,10 +27,13 @@ namespace {
     constexpr float kVao = 3.0f;
     constexpr float kPorAcerto = 1.2f;
     constexpr float kAltura = 36.0f;
+    constexpr float kFolga = 4.0f;
+    constexpr float kLarguraDoLugar = static_cast<float>(kParcelas) * (kLargura + kVao) - kVao + 2.0f * kFolga;
 
     class Acumulador final : public Poder {
     public:
-        explicit Acumulador(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kAltura, false)) {}
+        explicit Acumulador(Campo& campo)
+            : mCarimbo(campo), mLugar(campo.Reservar(Campo::Lado::EmCima, kLarguraDoLugar, kAltura, Campo::Vez::SoAoAgir)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -51,14 +54,14 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            if (mIdade < 0.0f) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (mIdade < 0.0f || !lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
             const float alfa = std::min(1.0f, 3.0f * (1.0f - mIdade / kMostra));
             const float cresce = std::min(1.0f, mIdade / 0.2f);
             // Uma barra por gasto, a de agora crescendo: cada uma mais alta que a de antes.
             const auto n = static_cast<float>(mParcelas.size());
-            const Vector2 pe = campo.Centro() + Vector2(-0.5f * (n * kLargura + (n - 1.0f) * kVao),
-                                                        -campo.andares.Pe(mAndar) - 4.0f);
+            const Vector2 pe = *lugar + Vector2(-0.5f * (n * kLargura + (n - 1.0f) * kVao), -kFolga);
             for (std::size_t k = 0; k < mParcelas.size(); ++k) {
                 const bool deAgora = k + 1 == mParcelas.size();
                 const float alto = kPorAcerto * static_cast<float>(mParcelas[k]) * (deAgora ? cresce : 1.0f);
@@ -66,7 +69,7 @@ namespace {
                 l.Preencher(Vector2(x, pe.y - alto), Vector2(x + kLargura, pe.y),
                             ComAlfa(deAgora ? kAmareloDaEstrela : campo.Cor(170), alfa));
             }
-            l.Acrescentar(pe + Vector2(-4.0f, 2.0f), pe + Vector2(n * kLargura + (n - 1.0f) * kVao + 4.0f, 2.0f),
+            l.Acrescentar(pe + Vector2(-kFolga, 2.0f), pe + Vector2(n * kLargura + (n - 1.0f) * kVao + kFolga, 2.0f),
                           ComAlfa(campo.Cor(220), alfa));
         }
 
@@ -78,7 +81,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         int mGastos = 0;
         /// Quantos acertos cada gasto pagou, os ultimos kParcelas.
         std::vector<int> mParcelas;

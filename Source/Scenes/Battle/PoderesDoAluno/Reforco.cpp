@@ -19,10 +19,16 @@ namespace {
     /// O medidor da recompensa, a direita do aluno: a meia largura e a altura dele cheio (px).
     constexpr float kMeiaLargura = 5.0f;
     constexpr float kAltura = 48.0f;
+    /// O laco em volta do aluno (px).
+    constexpr float kLaco = 32.0f;
 
     class Reforco final : public Poder {
     public:
-        explicit Reforco(Campo& campo) : mCarimbo(campo), mColuna(campo.aDireita.Reservar(2.0f * kMeiaLargura + 5.0f, false)) {}
+        explicit Reforco(Campo& campo)
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::ADireita, 2.0f * kMeiaLargura + 5.0f, kAltura, Campo::Vez::SoAoAgir)) {
+            campo.EmVolta(kLaco + 6.0f);
+        }
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -45,17 +51,20 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const float u = mIdade / R::kMostra;
             const float alfa = u < 0.7f ? 1.0f : (1.0f - u) / 0.3f;
-            const Vector2 pe = campo.Centro() + Vector2(campo.aDireita.Pe(mColuna) + kMeiaLargura, 0.5f * kAltura);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
             const float cheio = static_cast<float>(mRecompensa) / static_cast<float>(R::kTeto) * std::min(1.0f, u / 0.3f);
-            Retangulo(l, pe + Vector2(-kMeiaLargura, -kAltura), pe + Vector2(kMeiaLargura, 0.0f), ComAlfa(campo.Cor(180), alfa));
-            l.Preencher(pe + Vector2(-kMeiaLargura, -kAltura * cheio), pe + Vector2(kMeiaLargura, 0.0f),
-                        ComAlfa(kAmareloDaEstrela, 0.8f * alfa));
+            if (lugar) {
+                const Vector2 pe = *lugar + Vector2(kMeiaLargura, 0.5f * kAltura);
+                Retangulo(l, pe + Vector2(-kMeiaLargura, -kAltura), pe + Vector2(kMeiaLargura, 0.0f), ComAlfa(campo.Cor(180), alfa));
+                l.Preencher(pe + Vector2(-kMeiaLargura, -kAltura * cheio), pe + Vector2(kMeiaLargura, 0.0f),
+                            ComAlfa(kAmareloDaEstrela, 0.8f * alfa));
+            }
             // O laco: a acao do aluno volta como recompensa.
             const float volta = Math::TwoPi * std::min(1.0f, u / 0.6f);
-            Vector2 antes = campo.Centro() + Vector2(0.0f, -32.0f);
+            Vector2 antes = campo.Centro() + Vector2(0.0f, -kLaco);
             for (int k = 1; k <= 24; ++k) {
                 const float a = volta * static_cast<float>(k) / 24.0f;
-                const Vector2 agora = campo.Centro() + Vector2(Math::Sin(a), -Math::Cos(a)) * 32.0f;
+                const Vector2 agora = campo.Centro() + Vector2(Math::Sin(a), -Math::Cos(a)) * kLaco;
                 l.Acrescentar(antes, agora, ComAlfa(campo.Cor(210), alfa));
                 if (k == 24) {
                     PontaDeSeta(l, agora + Vector2(Math::Cos(a), Math::Sin(a)) * 5.0f, Vector2(Math::Cos(a), Math::Sin(a)), 9.0f,
@@ -73,7 +82,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
-        int mColuna = 0;
+        Campo::Reserva mLugar;
         int mRecompensa = 0;
         float mIdade = -1.0f;
     };

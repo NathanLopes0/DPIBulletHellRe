@@ -34,7 +34,7 @@ namespace PoderesDoAluno {
     /// com a barra cheia, e os raspoes enquanto isso nao contam.
     class ACadaRaspoes : public Poder {
     public:
-        ACadaRaspoes(const Campo& campo, const int raspoes) : mCarimbo(campo), mConta(raspoes) {}
+        ACadaRaspoes(Campo& campo, const int raspoes) : mCarimbo(campo), mConta(raspoes) {}
 
         void Atualizar(Campo& campo, float deltaTime) final;
         void AoRaspar(Campo& campo, const BossProjectile& tiro, const Aprendizados::Raspoes::TiroRente& rente) final;

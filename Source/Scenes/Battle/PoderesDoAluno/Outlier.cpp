@@ -23,12 +23,12 @@ namespace {
 
     using namespace Aprendizados::Outlier;
 
-    /// O sino da gaussiana embaixo do aluno: a meia largura, a altura e a grossura (px), quanto abaixo do
-    /// centro, e de quantos sigmas em diante e cauda - la esta o aluno.
-    constexpr float kMeiaLargura = 64.0f;
-    constexpr float kAltura = 40.0f;
+    /// O sino da gaussiana em cima do aluno: a meia largura, a altura e a grossura (px), o lugar do 3 sigma ao lado
+    /// dele, e de quantos sigmas em diante e cauda - la esta o aluno.
+    constexpr float kMeiaLargura = 40.0f;
+    constexpr float kAltura = 24.0f;
     constexpr float kGrossura = 2.5f;
-    constexpr float kAbaixo = 40.0f;
+    constexpr float kRotulo = 28.0f;
     constexpr float kCauda = 1.8f;
     /// O traco curvo de quem desviou fica tanto (s), em pontos deste raio (px).
     constexpr float kVidaDoTraco = 0.4f;
@@ -36,7 +36,9 @@ namespace {
 
     class Outlier final : public Poder {
     public:
-        explicit Outlier(Campo& campo) : mSigma(campo.Texto(20, 40)) {
+        explicit Outlier(Campo& campo)
+            : mSigma(campo.Texto(18, 40)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, 2.0f * kMeiaLargura + kRotulo, kAltura + 6.0f, Campo::Vez::SoAoAgir)) {
             mSigma->SetText("3σ");
             mSigma->SetColor(ParaVector3(kBranco));
         }
@@ -82,12 +84,12 @@ namespace {
             for (const Marca& m : mTracos) {
                 Disco(l, m.onde, kPonto, ComAlfa(campo.Cor(), 0.8f * (1.0f - m.idade / kVidaDoTraco)));
             }
-            const bool agindo = kRitmo.Agindo(Agora());
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            const bool agindo = kRitmo.Agindo(Agora()) && lugar;
             mSigma->SetIsVisible(agindo);
             if (!agindo) return;
-            // O sino da gaussiana embaixo do aluno, e ele na cauda: o 3 sigma.
-            const Vector2 c = campo.Centro();
-            const Vector2 base(c.x - kMeiaLargura * 0.75f, std::min(c.y + kAbaixo, campo.DentroDaMoldura().baixo - 3.0f));
+            // O sino da gaussiana, com a cauda acesa: o 3 sigma.
+            const Vector2 base = *lugar + Vector2(-0.5f * kRotulo, -3.0f);
             Vector2 anterior;
             constexpr int kPedacos = 20;
             for (int k = 0; k <= kPedacos; ++k) {
@@ -102,7 +104,7 @@ namespace {
                 anterior = p;
             }
             l.Acrescentar(base + Vector2(-kMeiaLargura, 0.0f), base + Vector2(kMeiaLargura, 0.0f), campo.Cor(150));
-            mSigma->GetOwner()->SetPosition(base + Vector2(kMeiaLargura + 18.0f, -12.0f));
+            mSigma->GetOwner()->SetPosition(base + Vector2(kMeiaLargura + 0.5f * kRotulo, -10.0f));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
@@ -118,6 +120,7 @@ namespace {
         };
 
         DrawTextComponent* mSigma = nullptr;
+        Campo::Reserva mLugar;
         std::vector<Marca> mTracos;
         int mVezes = 0;
         int mUtilNaVez = 0;

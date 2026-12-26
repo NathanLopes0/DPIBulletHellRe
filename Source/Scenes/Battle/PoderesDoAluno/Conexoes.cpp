@@ -71,8 +71,8 @@ namespace {
                 const std::string com =
                     mDaDupla ? "conexão com " + QuadroDoSemestre::NomeDoAluno(1 - campo.aluno.Quem()) + ": " : "conexão: ";
                 mLigou = 0.0f;
-                const float acima = std::max(92.0f, campo.andares.Topo() + 28.0f) + linha;
-                mAnuncio.Bater(com + C::Da(mId).nome, campo.Centro() - Vector2(0.0f, acima), kDouradoDaConexao);
+                const float acima = std::max(92.0f, campo.Andares(Campo::Lado::EmCima).Topo() + 28.0f) + linha;
+                mAnuncio.Bater(com + C::Da(mId).nome, campo, acima, kDouradoDaConexao);
             }
             LerEMarcar(campo, deltaTime);
         }
@@ -108,8 +108,8 @@ namespace {
         static constexpr float kVidaDaLinha = 0.6f;
 
         /// Mais largo que o dos carimbos, e numa linha so: "conexão com J1: balanceamento de carga".
-        static DrawTextComponent* TextoDoAnuncio(const Campo& campo) {
-            DrawTextComponent* texto = campo.Texto(18, 360);
+        static DrawTextComponent* TextoDoAnuncio(Campo& campo) {
+            DrawTextComponent* texto = campo.Texto(18, 360, true);
             texto->SetLarguraDeQuebra(720);
             return texto;
         }
@@ -188,14 +188,16 @@ namespace {
     public:
         DadosDeTreino(Campo& campo, const int linha)
             : ConexaoEmCampo(campo, Aprendizados::Conexao::DadosDeTreino, linha), mCarimbo(campo),
-              mColuna(campo.aEsquerda.Reservar(11.0f, true)) {}
+              mLugar(campo.Reservar(Campo::Lado::AEsquerda, 11.0f, 60.0f, Campo::Vez::Sempre)) {}
 
         void Tracar(Campo& campo) override {
             // Os dados guardados: um quadradinho cada, numa coluna a esquerda do aluno, como pontos de
             // um conjunto de treino.
             if (mDados <= 0) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 base = campo.Centro() + Vector2(-campo.aEsquerda.Pe(mColuna) - 3.0f, 10.0f);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (!lugar) return;
+            const Vector2 base = *lugar + Vector2(-3.0f, 10.0f);
             for (int k = 0; k < mDados; ++k) {
                 const Vector2 p = base + Vector2(0.0f, -12.0f * static_cast<float>(k));
                 Retangulo(l, p - Vector2(3.0f, 3.0f), p + Vector2(3.0f, 3.0f), kDouradoDaConexao);
@@ -231,7 +233,7 @@ namespace {
 
         Carimbo mCarimbo;
         /// Os dados guardados (ate o teto), e as Duvidas a mais que ainda nao sairam.
-        int mColuna = 0;
+        Campo::Reserva mLugar;
         int mDados = 0;
         int mFaltam = 0;
         float mProxima = 0.0f;

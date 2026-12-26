@@ -29,7 +29,9 @@ namespace {
 
     class Bootstrap final : public Poder {
     public:
-        explicit Bootstrap(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kAltura, true)) {}
+        explicit Bootstrap(Campo& campo)
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kEntre * static_cast<float>(B::kACada), kAltura, Campo::Vez::Sempre)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -58,10 +60,11 @@ namespace {
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
             // As bolinhas da urna: acesa, a que ja saiu; o proximo que volta tem a estrela.
-            for (int k = 0; k < B::kACada; ++k) {
-                const Vector2 onde = c + Vector2(kEntre * (static_cast<float>(k) - 0.5f * static_cast<float>(B::kACada - 1)),
-                                                 -campo.andares.Pe(mAndar) - 0.5f * kAltura);
+            for (int k = 0; lugar && k < B::kACada; ++k) {
+                const Vector2 onde = *lugar + Vector2(kEntre * (static_cast<float>(k) - 0.5f * static_cast<float>(B::kACada - 1)),
+                                                      -0.5f * kAltura);
                 const bool volta = B::Volta(mGastos - mGastos % B::kACada + k);
                 const bool saiu = k < mGastos % B::kACada;
                 if (volta && !saiu) Estrela(l, onde, 6.0f, campo.Cor(230));
@@ -91,7 +94,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         int mGastos = 0;
         float mIdade = -1.0f;
     };

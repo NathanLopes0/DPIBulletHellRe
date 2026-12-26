@@ -20,6 +20,7 @@
 #include <SDL_pixels.h>
 
 #include "../../../Curso/Aprendizados/Andares.h"
+#include "../../../Curso/Aprendizados/DesenhosPresos.h"
 #include "../../../Curso/Aprendizados/Caderno.h"
 #include "../../../Curso/Aprendizados/Conexoes.h"
 #include "../../../Curso/Aprendizados/Estrelas.h"
@@ -69,8 +70,9 @@ namespace PoderesDoAluno {
         [[nodiscard]] SDL_Color Cor(Uint8 alfa = 255) const;
         /// Se ha dois alunos na luta: os poderes do outro tambem mexem nos tiros e no professor (S11).
         [[nodiscard]] bool EmDupla() const;
-        /// Um texto do poder, escondido ate ele o usar.
-        [[nodiscard]] DrawTextComponent* Texto(int tamanho, int largura) const;
+        /// Um texto do poder, escondido ate ele o usar. O 'doCarimbo' fica onde o campo manda (LugarDoCarimbo), e nao
+        /// num lugar do poder: a conferencia dos desenhos nao o ve.
+        [[nodiscard]] DrawTextComponent* Texto(int tamanho, int largura, bool doCarimbo = false);
         /// Os tiros soltos do professor - ativos, fora de posto, que nao sao enfeite nem abrigo -, e
         /// sem os falsos da alucinacao.
         /// O pedaco do cenario (BossProjectile::Cenario) tambem fica de fora (Aprendizados::Alvos).
@@ -115,17 +117,53 @@ namespace PoderesDoAluno {
         /// Ate onde vai a onda do gasto, e esquece; nada se nenhum poder a pediu.
         [[nodiscard]] std::optional<float> OndaDoGasto();
 
-        /// Os andares em cima do aluno, e as colunas de cada lado dele: cada poder reserva o lugar do que desenha
-        /// ali, para um nao ficar por cima do outro. So o desenho: a Duvida que sai dele sai de onde sempre saiu.
-        Aprendizados::Andares andares{38.0f};
-        Aprendizados::Andares aEsquerda{34.0f};
-        Aprendizados::Andares aDireita{34.0f};
-        /// Onde bater o carimbo de um deles: acima dos desenhos, e dos carimbos que ainda se leem. 'aoMenos': quao
+        // ---- O lugar dos desenhos perto do aluno (Aprendizados::Andares) ----
+
+        /// Onde um desenho pode morar perto do aluno: em cima dele, ou de um dos lados, por fora das estrelas do bolso.
+        enum class Lado { EmCima, AEsquerda, ADireita };
+        using Vez = Aprendizados::Andares::Vez;
+        /// O lugar que um poder reservou, ao ser criado.
+        struct Reserva {
+            Lado lado = Lado::EmCima;
+            int andar = 0;
+        };
+        /// Reserva um lugar de 'largura' por 'altura' px para o que o poder desenha, para um nao ficar por cima do
+        /// outro nem longe do aluno. E so do desenho: a Duvida que sai dele sai de onde sempre saiu.
+        [[nodiscard]] Reserva Reservar(Lado lado, float largura, float altura, Vez vez);
+        /// O ponto do lugar mais perto do aluno: em cima, o meio do pe dele; de um lado, a beirada de dentro, na altura
+        /// do centro do aluno. Vazio se ele nao coube perto do aluno: o poder nao o desenha, e a grade do canto conta.
+        [[nodiscard]] std::optional<Vector2> Onde(const Reserva& reserva) const;
+        /// O poder tem um desenho que nao sai do lugar, a ate 'ate' px do aluno desse lado: os outros vao depois dele.
+        void Livrar(Lado lado, float ate);
+        /// O poder desenha uma figura em volta do aluno, ate 'raio' px dele. Os outros vao depois dela, de todos os lados;
+        /// a que vai mais longe que as estrelas do bolso marca uma area do campo, e eles ficam dentro.
+        void EmVolta(float raio);
+        /// O poder desenha de proposito longe do aluno: um ajudante, uma linha que cruza o campo. Quem desenha preso a
+        /// ele e nao reserva nem declara nada e acusado pela conferencia dos desenhos (ConferenciaDosDesenhos.h).
+        void DesenhaLonge();
+        [[nodiscard]] const Aprendizados::Andares& Andares(Lado lado) const;
+        /// O que os poderes ja reservaram, declararam e escreveram, na ordem: para a conferencia dos desenhos.
+        [[nodiscard]] const std::vector<Reserva>& Reservas() const { return mReservas; }
+        [[nodiscard]] const std::vector<Aprendizados::DesenhosPresos::Traco>& Proprios() const { return mProprios; }
+        [[nodiscard]] const std::vector<const DrawTextComponent*>& Textos() const { return mTextos; }
+        /// Os cantos do lugar reservado, a partir do aluno. De um lado, ele vai de onde comecam os de cima ate o chao.
+        [[nodiscard]] std::optional<Aprendizados::DesenhosPresos::Traco> Ocupa(const Reserva& reserva) const;
+
+        /// Um lugar para um carimbo em cima do aluno, numa das linhas de la. A linha so se toma ao bater
+        /// (AcimaDoAluno): o carimbo que ainda se le e bate de novo continua na dele.
+        struct LinhaDeCarimbo {
+            Campo* campo = nullptr;
+            float aoMenos = 0.0f;
+            bool daConexao = false;
+        };
+        /// Onde bater o carimbo de um poder: acima dos desenhos, e dos carimbos que ainda se leem. 'aoMenos': quao
         /// longe do aluno (px), para quem desenha uma figura em volta dele.
-        [[nodiscard]] Vector2 LugarDoCarimbo(float aoMenos = 0.0f);
+        [[nodiscard]] LinhaDeCarimbo LugarDoCarimbo(const float aoMenos = 0.0f) { return {this, aoMenos, false}; }
         /// Onde bater o nome dourado de uma conexao: acima dos carimbos dos poderes. As duas pecas dela agem na
         /// mesma hora, e o nome ficaria por cima do que elas escrevem.
-        [[nodiscard]] Vector2 LugarDoNomeDaConexao();
+        [[nodiscard]] LinhaDeCarimbo LugarDoNomeDaConexao() { return {this, kNomeDaConexao, true}; }
+        /// Quanto acima do centro do aluno (px) o carimbo 'quem' bate agora em 'linha'; vazio sem linha livre.
+        [[nodiscard]] std::optional<float> AcimaDoAluno(const LinhaDeCarimbo& linha, const void* quem);
 
         /// O snapshot diz onde esta o titulo da janela da VM, e se ela esta restaurando: o mostrador
         /// do overclock nao fica por cima de um nem aparece na outra.
@@ -235,6 +273,9 @@ namespace PoderesDoAluno {
         }
 
     private:
+        /// O nome de uma conexao nunca bate mais perto do aluno que isto (px): os carimbos de quem desenha uma
+        /// figura em volta dele vao ate 70 px (o do automato que rejeita).
+        static constexpr float kNomeDaConexao = 96.0f;
         /// Por quanto tempo depois do puxao a vez ainda e dele (s): o de ritmo age no quadro seguinte.
         static constexpr float kPuxado = 0.25f;
         std::unordered_map<const Poder*, float> mPuxados;
@@ -249,8 +290,15 @@ namespace PoderesDoAluno {
         DrawLinhasComponent* mLinhas = nullptr;
         std::unordered_set<std::uint64_t> mPresas;
         std::unordered_set<std::uint64_t> mDoLote;
+        Aprendizados::Andares mEmCima;
+        Aprendizados::Andares mAEsquerda;
+        Aprendizados::Andares mADireita;
+        std::vector<Reserva> mReservas;
+        /// Os cantos do que cada um declarou (Livrar, EmVolta, DesenhaLonge), a partir do aluno.
+        std::vector<Aprendizados::DesenhosPresos::Traco> mProprios;
+        std::vector<const DrawTextComponent*> mTextos;
         /// As linhas dos nomes das conexoes, uma por nome que ainda se le.
-        Aprendizados::Andares mNomesDasConexoes{0.0f};
+        Aprendizados::Andares mNomesDasConexoes{0.0f, 0.0f, 0.0f};
         int mOrdem = 0;
         float mRelogio = 0.0f;
     };
@@ -259,17 +307,24 @@ namespace PoderesDoAluno {
     /// some em menos de um segundo. Um por poder.
     class Carimbo {
     public:
-        explicit Carimbo(const Campo& campo);
+        explicit Carimbo(Campo& campo);
         /// O de quem nao e um poder (MelhoriasEmCampo): 'texto' vem escondido.
         explicit Carimbo(DrawTextComponent* texto) : mTexto(texto) {}
-        void Bater(const std::string& texto, Vector2 onde, SDL_Color cor);
+        /// Num ponto do campo: no professor, num tiro.
+        void Bater(const std::string& texto, const Vector2& onde, SDL_Color cor);
+        /// Em cima do aluno, e anda com ele. Com carimbos demais ao mesmo tempo, nao aparece: iria longe dele.
+        void Bater(const std::string& texto, const Campo::LinhaDeCarimbo& linha, SDL_Color cor);
+        /// O mesmo, a 'acima' px do centro do aluno de 'campo'.
+        void Bater(const std::string& texto, const Campo& campo, float acima, SDL_Color cor);
         void Andar(float deltaTime);
         static constexpr float kVida = 0.8f;
 
     private:
         DrawTextComponent* mTexto = nullptr;
         float mIdade = -1.0f;
+        /// Onde ele bateu: no campo, ou, com 'mCampo', a partir do centro do aluno de la.
         Vector2 mOnde;
+        const Campo* mCampo = nullptr;
     };
 
     /// Esquece, das Duvidas que um poder ja viu ('vistas'), as que nao estao mais entre as 'vivas' do quadro.

@@ -44,6 +44,8 @@ namespace {
     class Agentes final : public Poder {
     public:
         explicit Agentes(Campo& campo) : mCarimbo(campo) {
+            // Cada um e um ajudante, com o lugar dele perto do aluno.
+            campo.DesenhaLonge();
             for (Actor*& figura : mFiguras) {
                 auto agente = std::make_unique<Actor>(&campo.batalha);
                 agente->SetScale(0.0f);
