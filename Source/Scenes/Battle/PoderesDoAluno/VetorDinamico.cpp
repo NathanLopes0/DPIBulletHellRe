@@ -40,8 +40,7 @@ namespace {
         }
 
         void AoGastarPontoExtra(Campo& campo) override {
-            // O bolso ja tem um a menos.
-            campo.AlargarAOnda(V::Onda(campo.aluno.PontosExtras() + 1));
+            // Uma casa esvazia. O que o gasto limpa e dos outros poderes: o trigger conta as estrelas daqui.
             mCarimbo.Bater("pop_back()", campo.LugarDoCarimbo(), campo.Cor());
             Agiu();
         }

@@ -108,8 +108,12 @@ namespace Aprendizados {
 
     // ---- O TRIGGER (INF 220): pegar uma estrela apaga os tiros em volta ----
     namespace Trigger {
-        /// AFTER INSERT OR DELETE ON bolso: a cada estrela que entra, e a cada uma que o aluno gasta, uma onda
-        /// curta ate tantos px dele.
-        constexpr float kAlcance = 200.0f;
+        /// AFTER INSERT OR DELETE ON bolso: a cada estrela que entra, e a cada uma que o aluno gasta, uma onda.
+        /// Ela vai a kOnda px do aluno, e mais kPorEstrela por estrela no bolso, ate kEstrelas: com a que entrou,
+        /// e com a que esta saindo. O bolso de sempre tem 3; com o vetor dinamico (INF213.h), 6.
+        constexpr float kOnda = 100.0f;
+        constexpr float kPorEstrela = 50.0f;
+        constexpr int kEstrelas = 6;
+        float Onda(int estrelas);
     }
 }
